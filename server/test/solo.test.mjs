@@ -144,4 +144,26 @@ assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).len
   console.log(`✓ solo：我「做一回」的 ${slots} 段里电脑过来一起 ${joined} 段（长卷里搭伴 ${together} 条）`);
 }
 
+// 8. 我连着但五分钟一下没点（菜单开着、手机放一边）：日子停着等我，影子不替我定这一段、不替我选事件（电脑那边早定了也一样）
+{
+  const ME3 = "user-solo-idle";
+  const made3 = rpc("rpcLifelineCreate", ME3, { name: "小满", solo: true });
+  const r3 = room(nk, rpc("rpcLifelineOpen", ME3, { lifelineId: made3.lifelineId }).matchId);
+  const me3 = { userId: ME3, sessionId: "s-idle", username: "me3", node: "n" };
+  r3.attempt(me3, { protocol: String(G("PROTOCOL_VERSION")) });
+  r3.join([me3]);
+  for (let i = 0; i < 12 * TICK; i++) r3.loop();
+  r3.loop([r3.msg(me3, OP.ROLL, { confirm: true })]);
+  const t3 = r3.life().turn;
+  let shadowed3 = 0;
+  for (let i = 0; i < 5 * 60 * TICK; i++) {
+    r3.loop();
+    const w = r3.life().world;
+    if (w && w.actors.qing && w.actors.qing.shadow) shadowed3++;
+  }
+  assert.equal(shadowed3, 0, "人在、只是没点：影子不替我定这一段");
+  assert.equal(r3.life().turn, t3, "日子停着等我");
+  assert.equal(r3.life().log.filter((e) => (e.shadow || []).includes("qing")).length, 0, "影子也不替我选事件");
+}
+
 console.log(`✓ solo：开线即投胎、电脑定投胎、${ticks} 跳过三天（走路 ${palMoves}、做事 ${palActs}）、没让影子替、人走日子停`);

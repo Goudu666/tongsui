@@ -28,6 +28,8 @@ interface PalState {
   againSent: boolean;
   /** 调试（TONGSUI_DEBUG 的自动驾驶）：只走路做事，事件和投胎、再来一世留给真人的界面 */
   hands?: boolean;
+  /** 上回写信是哪一天（分在两片的那几年：收到信隔天回一封，好些天没写也写一封） */
+  letterTurn?: number;
 }
 
 interface PalPlan {
@@ -244,6 +246,20 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   // 5. 你在做正经事：多半过来一起
   var yours = palYourThing(pal, s, c);
   if (yours && Math.random() < 0.8) { pal.joinedYou = true; return { spot: yours.spot, act: yours.act, why: "together" }; }
+  // 5½. 两个人分在两片（一个去了外地）：收到你的信就回一封，好些天没写了也写一封（原来电脑从不写信，那几年你的信等不到回音）
+  var lastLetter = pal.letterTurn === undefined ? -1 : pal.letterTurn;
+  if (s.turn > lastLetter && postApart(s, c, role)) {
+    var got = false;
+    for (var li = s.log.length - 1; li >= Math.max(0, s.log.length - 40) && !got; li--) {
+      var le = s.log[li];
+      if (le.turn <= lastLetter) break;
+      if (le.post) for (var lj = 0; lj < le.post.length; lj++) if (le.post[lj].to === role) got = true;
+    }
+    if (got || s.turn - lastLetter >= 3) {
+      var ls = palNearest(palSpots(s, c, role, function (act) { return act.id === "letter"; }), a);
+      if (ls && Math.random() < 0.7) { pal.letterTurn = s.turn; return { spot: ls.spot, act: ls.act, why: "letter" }; }
+    }
+  }
   // 6. 自己的事：朝下一道关使劲，心情差了先玩
   var free = palSpots(s, c, role, function (act) { return !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money); });
   if (!free.length) return { pass: true, why: "nothing" };

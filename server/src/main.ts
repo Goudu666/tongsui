@@ -397,11 +397,19 @@ var rpcServerInfo: nkruntime.RpcFunction = function () {
 /** 列出我的人生线（大厅里的「继续」），带上两人名字和走到了哪一天 */
 var rpcLifelineList: nkruntime.RpcFunction = function (ctx, logger, nk) {
   if (!ctx.userId) throw new Error("需要登录");
-  var list = nk.storageList(ctx.userId, COL_MINE, 50);
-  var objs = list.objects || [];
-  var recs = objs.length
-    ? nk.storageRead(objs.map(function (o) { return { collection: COL_LIFELINES, key: o.key, userId: SYSTEM_USER }; }))
-    : [];
+  // 翻页取全：一页最多 100 条、按键（随机 id）排，只取一页的话「一个人过」开多了会把联机的线挤出列表
+  var objs: nkruntime.StorageObject[] = [];
+  var cursor: string | undefined = undefined;
+  for (var page = 0; page < 20; page++) {
+    var list: nkruntime.StorageObjectList = nk.storageList(ctx.userId, COL_MINE, 100, cursor);
+    objs = objs.concat(list.objects || []);
+    cursor = list.cursor || undefined;
+    if (!cursor) break;
+  }
+  var recs: nkruntime.StorageObject[] = [];
+  for (var b = 0; b < objs.length; b += 100) {
+    recs = recs.concat(nk.storageRead(objs.slice(b, b + 100).map(function (o) { return { collection: COL_LIFELINES, key: o.key, userId: SYSTEM_USER }; })));
+  }
   var byId: { [id: string]: LifelineRecord } = {};
   for (var i = 0; i < recs.length; i++) byId[recs[i].key] = recs[i].value as LifelineRecord;
   var items = objs.map(function (o) {
@@ -955,7 +963,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     }
 
     if (state.presences.qing || state.presences.mei) {
-      var t = worldAdvance(life, CONTENT, (state.speed || 1) / TICK_RATE, steering(state));
+      var t = worldAdvance(life, CONTENT, (state.speed || 1) / TICK_RATE, steering(state), state.record.solo && !state.record.pilot ? lifeOther(state.record.solo) : null);
       if (t.started) send(dispatcher, OP.EVENT, { event: t.started, locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT) });
       broadcastLog(dispatcher, t.entries);
       if (t.dayEnded) {

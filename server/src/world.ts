@@ -1407,7 +1407,11 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
   return out;
 }
 
-function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in Role]: boolean }): WorldTick {
+/**
+ * unhurried：一个人过的那个真人——没有另一个真人等着，在场的人慢慢想，等多久影子都不替他定（菜单上写着「日子停着等你」）。
+ * 电脑那个座位照旧：万一它卡住了，等够了影子替它定
+ */
+function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in Role]: boolean }, unhurried?: Role | null): WorldTick {
   var out: WorldTick = { entries: [], started: null, dayEnded: false };
   if (s.phase !== "life") return out;
   var w = s.world!;
@@ -1436,7 +1440,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var waiting = roles.filter(function (r) { return !worldReady(s, r); });
   if (waiting.length > 0 && waiting.length < roles.length) {
     w.wait += Math.max(dtSec, 0);
-    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) worldShadowAct(s, c, waiting[wi]);
+    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) if (waiting[wi] !== unhurried) worldShadowAct(s, c, waiting[wi]);
   } else {
     w.wait = 0;
   }

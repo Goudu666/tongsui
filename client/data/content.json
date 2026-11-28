@@ -1,5 +1,5 @@
 {
- "version": "683dd49f106c",
+ "version": "eda5130cf059",
  "events": [
   {
    "id": "m_rise",
@@ -61586,7 +61586,7 @@
    {
     "id": "e_same_year",
     "title": "同岁",
-    "text": "同一年出生，在同一条楼道里长大，后来住进同一扇门。小时候拉过的那个钩，一百年，真的没变。",
+    "text": "同一年出生，在同一条楼道里长大，后来住进了同一扇门。楼顶上拉的那个钩，一直勾到头发全白。",
     "requires": {
      "flags": [
       "p_married",
@@ -61769,6 +61769,32 @@
     }
    },
    {
+    "id": "e_knock",
+    "title": "敲三下",
+    "text": "三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。",
+    "requires": {
+     "flags": [
+      "p_knock"
+     ],
+     "minClose": 50,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_car_key",
+    "title": "车和钥匙",
+    "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。",
+    "requires": {
+     "flags": [
+      "fam_rich",
+      "fam_poor"
+     ],
+     "minClose": 50
+    }
+   },
+   {
     "id": "e_lifelong",
     "title": "一辈子的发小",
     "text": "从穿开裆裤到拄拐棍，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。",
@@ -61782,7 +61808,7 @@
    {
     "id": "e_far",
     "title": "远方",
-    "text": "一个留在天津，一个去了远方。每年腊月二十九，三楼的楼道会亮一整夜的灯。",
+    "text": "一个留在天津，一个去了远方。信越写越短，到后来只剩一句：河开了没有？",
     "requires": {
      "minDistance": 3,
      "minClose": 15
@@ -61791,12 +61817,38 @@
    {
     "id": "e_drifted",
     "title": "走散",
-    "text": "吵完那一架，就再也没有见过。只有楼道墙上的两个名字，挨得很近。",
+    "text": "吵完那一架，就不来往了。后来在菜市场碰上过一回，回去走的是同一座桥，前后隔着半座桥。",
     "requires": {
      "flags": [
       "p_estranged"
      ],
      "maxClose": 30
+    }
+   },
+   {
+    "id": "e_two_roads",
+    "title": "两条路",
+    "text": "一个坐车上学，一个挂着钥匙走着去。后来路越分越开，在菜市场碰上，客客气气问一句家里老人好，就各自挑菜了。",
+    "requires": {
+     "flags": [
+      "fam_rich",
+      "fam_poor"
+     ],
+     "maxClose": 30
+    }
+   },
+   {
+    "id": "e_knock_far",
+    "title": "三下",
+    "text": "后来住远了，不怎么走动。有一回在医院走廊里，有人在门上敲了三下，隔着半条走廊，两个人同时回了头。",
+    "requires": {
+     "flags": [
+      "p_knock"
+     ],
+     "maxClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
     }
    },
    {
@@ -63794,6 +63846,8 @@
   ],
   "sad": [
    "e_drifted",
+   "e_two_roads",
+   "e_knock_far",
    "e_nod",
    "l_early"
   ],
@@ -63808,9 +63862,13 @@
    "e_unsaid": "有句话，只有一个人说出了口。",
    "e_letter": "离得远，有封信没回。",
    "e_kindred": "不常见面，心里有数。",
+   "e_knock": "隔着门敲过三下，到老还这么敲。",
+   "e_car_key": "家底差得远，照样走动了一辈子。",
    "e_lifelong": "从小到老，一直走动。",
    "e_far": "一个走远了，还惦记着。",
-   "e_drifted": "吵翻了，再没见过。",
+   "e_drifted": "吵翻了，就不来往了。",
+   "e_two_roads": "家底差得远，路越走越开。",
+   "e_knock_far": "生分了，那三下还记得。",
    "e_nod": "慢慢地，就生分了。",
    "e_doors": "住过对门。",
    "l_two_shops": "半路辞了事由，开了第二家铺子。",
@@ -63868,6 +63926,7 @@
    "p_missed": "有句话说出口",
    "p_unanswered": "一封没回的信",
    "p_capsule": "去河边埋个盒子",
+   "p_knock": "三岁时隔着门敲三下",
    "p_estranged": "吵翻过那一回",
    "x_same_year": "同一年走",
    "x_many_mirrors": "多遇上几回想到一块儿的事",

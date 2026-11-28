@@ -15,7 +15,7 @@
 pair:
   - id: e_same_year
     title: 同岁
-    text: 同一年出生，在同一条楼道里长大，后来住进同一扇门。小时候拉过的那个钩，一百年，真的没变。
+    text: 同一年出生，在同一条楼道里长大，后来住进了同一扇门。楼顶上拉的那个钩，一直勾到头发全白。
     requires: { flags: [p_married, p_promise], minClose: 65, minRate: 50 }
 
   # 藏着：带着「两张合影」出生，又成了一家（老物件会变，见 heirlooms.yaml）
@@ -101,6 +101,18 @@ pair:
     text: 一辈子没几回想到一块儿去。一个说东，一个准说西。说了几十年，谁也没换过搭档。
     requires: { flags: [x_many_mirrors], maxRate: 30, minClose: 60 }
 
+  # 主线第一件（s1_door）：三岁隔着门板敲了三下，到老还亲（docs/tianjin_style.md §7 形没神在：门换了，三下没换）
+  - id: e_knock
+    title: 敲三下
+    text: 三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。
+    requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
+
+  # 家底差得远的两个人（一个殷实、一个清贫，两人标记的并集），到老还亲。主线第二章「上学的路」那两样东西
+  - id: e_car_key
+    title: 车和钥匙
+    text: 一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。
+    requires: { flags: [fam_rich, fam_poor], minClose: 50 }
+
   # 藏着：同一年走的
   - id: e_lifelong
     title: 一辈子的发小
@@ -109,13 +121,25 @@ pair:
 
   - id: e_far
     title: 远方
-    text: 一个留在天津，一个去了远方。每年腊月二十九，三楼的楼道会亮一整夜的灯。
+    text: 一个留在天津，一个去了远方。信越写越短，到后来只剩一句：河开了没有？
     requires: { minDistance: 3, minClose: 15 }
 
   - id: e_drifted
     title: 走散
-    text: 吵完那一架，就再也没有见过。只有楼道墙上的两个名字，挨得很近。
+    text: 吵完那一架，就不来往了。后来在菜市场碰上过一回，回去走的是同一座桥，前后隔着半座桥。
     requires: { flags: [p_estranged], maxClose: 30 }
+
+  # 家底差得远的两个人，路越分越开（并集里一个殷实一个清贫）
+  - id: e_two_roads
+    title: 两条路
+    text: 一个坐车上学，一个挂着钥匙走着去。后来路越分越开，在菜市场碰上，客客气气问一句家里老人好，就各自挑菜了。
+    requires: { flags: [fam_rich, fam_poor], maxClose: 30 }
+
+  # 生分了，三岁那三下还在（p_knock）
+  - id: e_knock_far
+    title: 三下
+    text: 后来住远了，不怎么走动。有一回在医院走廊里，有人在门上敲了三下，隔着半条走廊，两个人同时回了头。
+    requires: { flags: [p_knock], maxClose: 30, notFlags: [p_estranged] }
 
   - id: e_nod
     title: 点头之交

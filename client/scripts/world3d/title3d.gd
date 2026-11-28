@@ -40,13 +40,17 @@ const TITLE := {
 	"sun": Vector3(0.284, 0.1, -0.959),
 	# 天：头顶深蓝 → 半空玫瑰 → 天边橙金；对岸的城沉成暗紫的剪影，雾是暖的；环境光一半取天、一半偏冷：亮面暖、暗面冷
 	"sky_top": Color("#13264c"), "sky_mid": Color("#c07078"), "sky_hor": Color("#ffa058"),
-	"fog_col": Color("#6a4a62"), "fog": 0.0045, "amb_sky": 0.5,
+	"fog_col": Color("#6a4a62"), "fog": 0.0045, "amb_sky": 0.5, "amb_col": Color("#8a90b8"),
+	# 人：逆光里脸别发橙——补光偏冷、亮一点，轮廓光淡一点的暖，整体饱和度收一点
+	"fill": 1.2, "fill_col": Color("#c8d4ff"), "rim_col": Color("#ffe2c8"), "sat": 0.98,
 	"focus": 0.5, "band": 0.24, "tilt": 0.55,
 	"fig_scale": 1.12,
 	"leaves": true,
 }
 
 signal gave_up                ## 自动模式量出来太卡
+
+static var settings_gen := 0  ## 菜单里改一次画面加一（title_art 看到变了就照新设置来：改成 2D 就拆、选了实时 3D 就不量）
 
 var shot: Dictionary = TITLE
 var quality := "auto"         ## auto 跟着设备 / keyart 出图（满分辨率、8x 抗锯齿、没有颗粒）
@@ -79,6 +83,8 @@ static func live_ok() -> bool:
 		return false
 	if Stage3D.mode == "on":
 		return true
+	if not FileAccess.file_exists(CFG):  # 头一回打开：还没量过（别让 ConfigFile.load 报 ERR_CANT_OPEN）
+		return true
 	var cf := ConfigFile.new()
 	if cf.load(CFG) == OK and bool(cf.get_value("title", "slow", false)):
 		return false
@@ -87,6 +93,7 @@ static func live_ok() -> bool:
 
 ## 菜单里重新选画面时清掉「标题页太卡」的记录（再给一次机会）
 static func forget_slow() -> void:
+	settings_gen += 1
 	var cf := ConfigFile.new()
 	cf.set_value("title", "slow", false)
 	cf.save(CFG)
@@ -297,12 +304,12 @@ func _apply_light() -> void:
 	sun.shadow_opacity = lerpf(0.92, 0.55, maxf(overcast, night))
 	# 补光：从镜头左上方来，偏冷的白，让逆光里的脸不黑
 	fill.look_at_from_position(Vector3.ZERO, -(Vector3(0.35, 0.45, 1.0).normalized()), Vector3.UP)
-	fill.light_color = Color(0.94, 0.93, 1.0).lerp(Color(0.9, 0.88, 1.0), night)
+	fill.light_color = (shot.get("fill_col", Color(0.94, 0.93, 1.0)) as Color).lerp(Color(0.9, 0.88, 1.0), night)
 	fill.light_energy = float(shot.get("fill", 0.55)) * lerpf(1.0, 0.7, night) * (1.0 + overcast * 0.3)
 	# 轮廓光：从太阳那边、比太阳高一点打过来
 	var rim_from := (to_sun + Vector3(0.0, 0.35, 0.0)).normalized()
 	rim.look_at_from_position(Vector3.ZERO, -rim_from, Vector3.UP)
-	rim.light_color = Color(1.0, 0.86, 0.68).lerp(Color(0.62, 0.74, 1.0), night)
+	rim.light_color = (shot.get("rim_col", Color(1.0, 0.86, 0.68)) as Color).lerp(Color(0.62, 0.74, 1.0), night)
 	rim.light_energy = float(shot.get("rim", 0.9)) * lerpf(1.0, 0.5, night) * (1.0 - overcast * 0.5)
 	# 天：头顶深蓝、半空粉紫、天边橙金；夜里深蓝（镜头可以自己给 sky_top / sky_mid / sky_hor）
 	var top: Color = shot.get("sky_top", Color(0.25, 0.4, 0.7).lerp(Color(0.07, 0.13, 0.36), warm)).lerp(Color(0.02, 0.03, 0.08), night)

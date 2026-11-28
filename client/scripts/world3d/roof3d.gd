@@ -33,6 +33,7 @@ var clouds: Array = []
 var kite: Node3D           ## 河边有人放风筝：风一阵一阵，风筝跟着摆
 var _kite_line: MeshInstance3D
 var _t := 0.0
+var _lofts := {}          ## 放样的东西（圆树冠、凉席卷）按材质各一批：loft 不带法线，不能和 bx/tube 并在一个批次里
 
 ## 楼顶多出来的几种材质（街上没有的）：[花纹, 主色, 第二色, 一块多大, 粗糙, 起伏, 脏, 颜色差, 金属]（同 MATS）
 const ROOF_MATS := {
@@ -52,12 +53,14 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_tank_and_antenna()
 	_scallions()
 	_bags()
+	_coop()
 	_laundry_poles()
 	_neighbors()
 	_riverside()
 	_bridge()
 	_far_city()
 	_commit(self)
+	_commit_lofts()
 	_laundry()
 	_pigeons()
 	_flock()
@@ -72,6 +75,26 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 		m.set_shader_parameter("sway", 2.2)
 	set_look(look)
 	set_season(season)
+
+
+func _loft(key: String) -> SurfaceTool:
+	if not _lofts.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_lofts[key] = st
+	return _lofts[key]
+
+
+func _commit_lofts() -> void:
+	for key in _lofts:
+		var st: SurfaceTool = _lofts[key]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = _mat(key)
+		mi.name = "loft_" + key
+		add_child(mi)
+	_lofts = {}
 
 
 ## 材质：楼顶自己的几种先找，其余照街上的
@@ -217,6 +240,59 @@ func _bags() -> void:
 		tube("rubber", PackedVector3Array([xf * Vector3(-0.12, 0.36, -0.06), xf * Vector3(-0.17, 0.14, 0.12), xf * Vector3(-0.1, 0.01, 0.24)]), 0.012, 4)
 
 
+## 鸽子棚（文风手册 §10：楼顶是鸽子棚、晾衣绳、凉席）：在画面右边探进来一截，墙头那几只鸽子就是这儿养的。
+## 木框、铁丝网的前脸、斜着的油毡顶，底下垫两块砖架空；棚边立着一卷夏天收起来的凉席
+func _coop() -> void:
+	var x0 := 4.4
+	var x1 := 5.6
+	var z0 := PT + 0.08
+	var z1 := PT + 0.78
+	var y0 := 0.14
+	var y1 := 0.9    # 前沿（朝镜头）
+	var y2 := 1.04   # 后沿（靠墙，高一点，雨水往前流）
+	# 架空的腿（砖垛）
+	for px in [x0 + 0.12, x1 - 0.12]:
+		for pz in [z0 + 0.12, z1 - 0.12]:
+			bx("brick", px - 0.12, px + 0.12, 0.0, y0, pz - 0.06, pz + 0.06)
+	# 底板、两侧和后背：横木板
+	bx("wood_light", x0, x1, y0, y0 + 0.04, z0, z1)
+	bx("wood_light", x0, x0 + 0.03, y0, y1, z0, z1)
+	bx("wood_light", x1 - 0.03, x1, y0, y1, z0, z1)
+	bx("wood_light", x0, x1, y0, y2, z0, z0 + 0.03)
+	# 前脸：木框分两格，格里是铁丝网（细管子拉的网格），中间一扇小门
+	var zf := z1 - 0.015
+	for fx in [x0 + 0.02, (x0 + x1) * 0.5, x1 - 0.02]:
+		bx("wood", fx - 0.025, fx + 0.025, y0, y1, zf - 0.02, zf + 0.02)
+	for fy in [y0 + 0.03, y0 + 0.34, y1 - 0.03]:
+		bx("wood", x0, x1, fy - 0.022, fy + 0.022, zf - 0.02, zf + 0.02)
+	var gx := x0 + 0.06
+	while gx < x1 - 0.04:
+		tube("metal", PackedVector3Array([Vector3(gx, y0 + 0.37, zf), Vector3(gx, y1 - 0.05, zf)]), 0.004, 3)
+		gx += 0.055
+	var gy := y0 + 0.39
+	while gy < y1 - 0.04:
+		tube("metal", PackedVector3Array([Vector3(x0 + 0.04, gy, zf), Vector3(x1 - 0.04, gy, zf)]), 0.004, 3)
+		gy += 0.055
+	# 下半截是木板（窝在里面），挂一个搪瓷水碗
+	bx("wood_light", x0 + 0.03, x1 - 0.03, y0 + 0.04, y0 + 0.32, zf - 0.03, zf - 0.01)
+	cyl("paint", Vector3(x0 + 0.3, y0 + 0.35, zf + 0.06), 0.06, 0.075, 0.045, 12)
+	# 顶：油毡压在斜木板上，前后都探出去一点，压几块砖
+	var rise := y2 - y1
+	var run := z1 - z0
+	var tilt := atan2(rise, run)
+	var rl := sqrt(rise * rise + run * run) + 0.22
+	bc("tar", Vector3((x0 + x1) * 0.5, (y1 + y2) * 0.5 + 0.03, (z0 + z1) * 0.5), Vector3(x1 - x0 + 0.16, 0.035, rl), 0.0, tilt)
+	for bxp in [x0 + 0.35, x1 - 0.4]:
+		bc("brick", Vector3(bxp, (y1 + y2) * 0.5 + 0.09, (z0 + z1) * 0.5), Vector3(0.24, 0.065, 0.115), 0.3, tilt)
+	# 一卷凉席：竹篾横着一道道，两根布条捆着，靠在棚子左边
+	var mat_at := Vector3(x0 - 0.42, 0.0, PT + 0.3)
+	var lean := Basis(Vector3.UP, 0.4) * Basis(Vector3.RIGHT, -0.1) * Basis(Vector3.FORWARD, 0.3)
+	var mx := Transform3D(lean, mat_at)
+	Kit.loft_into(_loft("bamboo"), [[0.0, 0.07, 0.07, 0, 0, 0.8], [0.02, 0.075, 0.075], [0.98, 0.075, 0.075], [1.0, 0.068, 0.068, 0, 0, 0.85]], 14, true, true, mx)
+	for ty in [0.24, 0.76]:
+		Kit.loft_into(_loft("sign_red"), [[ty - 0.02, 0.079, 0.079], [ty + 0.02, 0.079, 0.079]], 14, false, false, mx)
+
+
 func _laundry_poles() -> void:
 	for x in [-10.6, -3.9]:
 		cyl("metal", Vector3(x, 0, 1.7), 0.03, 0.03, 2.05, 6)
@@ -304,11 +380,15 @@ func _riverside() -> void:
 	bx("stone", -400.0, 400.0, WATER_Y - 2.0, WATER_Y + 2.0, RIVER_FAR - 4.0, RIVER_FAR)
 	bx("pavers", -400.0, 400.0, WATER_Y + 2.0, WATER_Y + 2.15, RIVER_FAR - 14.0, RIVER_FAR)
 	# 对岸一溜树（海绵团，不晃：太远）
+	# 圆顶的树冠一团挨一团、高矮胖瘦不一，有的两团挤在一起：远看是一溜起伏的树梢，不是一排方块，也不是一排棒棒糖
 	x = -260.0
 	while x < 300.0:
-		var r := _rng.randf_range(2.2, 3.4)
-		bc("leaf_far", Vector3(x, WATER_Y + 2.15 + r * 0.85, RIVER_FAR - 7.0), Vector3(r * 2.0, r * 1.7, r * 1.6), _rng.randf() * PI)
-		x += _rng.randf_range(4.0, 7.5)
+		var r := _rng.randf_range(2.0, 3.8)
+		var tall := _rng.randf_range(0.9, 2.3)
+		var base := Vector3(x, WATER_Y + 2.15, RIVER_FAR - 7.0 + _rng.randf_range(-2.5, 2.5))
+		var lean := _rng.randf_range(-0.3, 0.3) * r
+		Kit.loft_into(_loft("leaf_far"), [[0.0, r * 0.5, r * 0.45], [r * 0.45, r * 0.92, r * 0.84], [r * (0.3 + tall * 0.35), r, r * 0.9, lean * 0.6], [r * (0.4 + tall * 0.62), r * 0.88, r * 0.8, lean], [r * (0.4 + tall * 0.86), r * 0.55, r * 0.5, lean * 1.3], [r * (0.4 + tall), r * 0.1, r * 0.1, lean * 1.4]], 13, true, true, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), base))
+		x += _rng.randf_range(2.6, 6.2) * (1.0 if _rng.randf() < 0.85 else 2.6)
 	# 对岸的路灯：一溜小亮点
 	x = -240.0
 	while x < 280.0:
@@ -389,9 +469,33 @@ func _far_city() -> void:
 				while wx < x + w - 1.3 * k:
 					bx("glass_far", wx, wx + 1.0 * k, y0 + f * fh + 0.9 * k, y0 + f * fh + 2.1 * k, bz, bz + 0.05, Color(_rng.randf(), _rng.randf(), _rng.randf()))
 					wx += 1.8 * k
+			var top := y0 + h
+			var d := 12.0 * k
+			var roll := _rng.randf()
+			if floors <= 4 and roll < 0.3:
+				# 矮楼：两坡瓦顶（屋脊顺着河）
+				var pitch := 0.55
+				var half := d * 0.5 / cos(pitch) + 0.2
+				for sgn in [-1.0, 1.0]:
+					bc("tiles", Vector3(x + w * 0.5, top + tan(pitch) * d * 0.25, bz - d * 0.5 + sgn * d * 0.25), Vector3(w + 0.4, 0.18, half), 0.0, sgn * pitch)
+			elif floors >= 6 and roll < 0.35:
+				# 退台：顶上两三层收进去一截
+				var inset := w * _rng.randf_range(0.18, 0.3)
+				var extra := _rng.randi_range(1, 3) * fh
+				bx(key, x + inset, x + w - inset, top, top + extra, bz - d + 1.0, bz - 1.2)
+				top += extra
+			if roll > 0.25 and roll < 0.75:
+				# 楼顶的小屋 / 水箱
+				var hx := x + w * _rng.randf_range(0.15, 0.6)
+				var hw := minf(w * 0.3, _rng.randf_range(2.0, 4.0) * k)
+				bx("concrete", hx, hx + hw, top, top + _rng.randf_range(1.4, 2.6) * k, bz - d * 0.7, bz - d * 0.3)
+			if _rng.randf() < 0.3:
+				# 天线 / 避雷针
+				var axp := x + w * _rng.randf_range(0.2, 0.8)
+				tube("metal", PackedVector3Array([Vector3(axp, top, bz - d * 0.5), Vector3(axp, top + _rng.randf_range(2.5, 5.0) * k, bz - d * 0.5)]), 0.12 * k, 3)
 			if floors > 11 and _rng.randf() < 0.6:
 				# 高楼楼顶的红灯
-				bc("lantern", Vector3(x + w * 0.5, y0 + h + 0.4, bz - 3.0), Vector3(0.5, 0.5, 0.5))
+				bc("lantern", Vector3(x + w * 0.5, top + 0.4, bz - 3.0), Vector3(0.5, 0.5, 0.5))
 			x += w + _rng.randf_range(2.0, 14.0) * k
 	# 老厂子：锯齿屋顶的厂房、两根烟囱、一座水塔（离桥不远，在人的左后方）
 	var fz := RIVER_FAR - 22.0

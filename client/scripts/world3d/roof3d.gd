@@ -173,8 +173,10 @@ func _tank_and_antenna() -> void:
 ## 泡沫箱里种的葱、一盆蒜苗（楼顶的小菜园）
 func _scallions() -> void:
 	for p in [Vector3(-1.7, 0, 0.42), Vector3(-1.05, 0, 0.42), Vector3(-6.9, 0, 0.42)]:
-		bx("paint", p.x - 0.28, p.x + 0.28, 0.0, 0.3, p.z - 0.2, p.z + 0.2)
-		bx("tar", p.x - 0.25, p.x + 0.25, 0.27, 0.29, p.z - 0.17, p.z + 0.17)
+		bx("paint", p.x - 0.28, p.x + 0.28, 0.0, 0.27, p.z - 0.2, p.z + 0.2)
+		# 泡沫箱的口沿：比箱身宽一圈（不然就是一块白方块）
+		bx("paint", p.x - 0.3, p.x + 0.3, 0.27, 0.31, p.z - 0.22, p.z + 0.22)
+		bx("tar", p.x - 0.25, p.x + 0.25, 0.28, 0.315, p.z - 0.17, p.z + 0.17)
 		for k in 14:
 			var q: Vector3 = p + Vector3(_rng.randf_range(-0.22, 0.22), 0.28, _rng.randf_range(-0.14, 0.14))
 			var h := _rng.randf_range(0.22, 0.42)
@@ -185,18 +187,34 @@ func _scallions() -> void:
 		tube("leaf", PackedVector3Array([q2, q2 + Vector3(_rng.randf_range(-0.1, 0.1), 0.3, _rng.randf_range(-0.05, 0.05))]), 0.01, 4, 0.004)
 
 
-## 两个书包：放学直接上的楼顶，书包靠着墙根一扔（绿的是他的、红的是她的）
+## 两个书包：放学直接上的楼顶，书包靠着墙根一扔（绿的是他的、红的是她的）。
+## 鼓鼓囊囊的圆角包身 + 前兜 + 顶上的提手 + 一根垂下来的背带，不是方块
 func _bags() -> void:
 	for b in [[1.62, Color("#2f6b5c"), 0.2], [3.55, Color("#b8424f"), -0.25]]:
 		var x: float = b[0]
 		var c: Color = b[1]
 		var yaw: float = b[2]
-		var bs := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -0.32)
-		Kit.box_into(_tool("goods"), Vector3(0.34, 0.4, 0.15), Transform3D(bs, Vector3(x, 0.19, PT + 0.16)), c)
-		Kit.box_into(_tool("goods"), Vector3(0.3, 0.17, 0.06), Transform3D(bs, Vector3(x, 0.12, PT + 0.26)), c.darkened(0.15))
-		Kit.box_into(_tool("goods"), Vector3(0.35, 0.1, 0.16), Transform3D(bs, Vector3(x, 0.36, PT + 0.2)), c.darkened(0.08))
-		# 一根带子垂下来
-		tube("rubber", PackedVector3Array([Vector3(x - 0.12, 0.36, PT + 0.08), Vector3(x - 0.16, 0.12, PT + 0.3), Vector3(x - 0.1, 0.01, PT + 0.42)]), 0.012, 4)
+		var bag := MeshInstance3D.new()
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# 包身：底下收一点、肚子鼓、顶上圆过去
+		Kit.loft_into(st, [[0.0, 0.13, 0.055, 0, 0, 0.8], [0.025, 0.165, 0.075], [0.2, 0.172, 0.088], [0.33, 0.165, 0.08], [0.385, 0.13, 0.062], [0.415, 0.06, 0.03, 0, 0, 0.9]], 20)
+		# 前兜：贴在肚子上一块小一点的
+		Kit.loft_into(st, [[0.04, 0.11, 0.03, 0, 0.075, 0.75], [0.06, 0.125, 0.04, 0, 0.08], [0.2, 0.125, 0.042, 0, 0.082], [0.225, 0.105, 0.03, 0, 0.078, 0.85]], 16)
+		st.generate_normals()
+		bag.mesh = st.commit()
+		var m: ShaderMaterial = (_mat("goods") as ShaderMaterial).duplicate()
+		m.set_shader_parameter("col_a", c)
+		m.set_shader_parameter("rough", 0.85)
+		bag.material_override = m
+		# 往墙上一靠：底在地上，顶歪向墙
+		bag.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -0.3), Vector3(x, 0.0, PT + 0.2))
+		add_child(bag)
+		var xf := bag.transform
+		# 提手、拉链、背带（深一点的织带色）
+		tube("rubber", PackedVector3Array([xf * Vector3(-0.05, 0.4, 0.0), xf * Vector3(0.0, 0.46, 0.0), xf * Vector3(0.05, 0.4, 0.0)]), 0.01, 4)
+		tube("metal", PackedVector3Array([xf * Vector3(-0.1, 0.205, 0.124), xf * Vector3(0.0, 0.212, 0.127), xf * Vector3(0.1, 0.205, 0.124)]), 0.004, 3)
+		tube("rubber", PackedVector3Array([xf * Vector3(-0.12, 0.36, -0.06), xf * Vector3(-0.17, 0.14, 0.12), xf * Vector3(-0.1, 0.01, 0.24)]), 0.012, 4)
 
 
 func _laundry_poles() -> void:
@@ -601,7 +619,8 @@ func tick(delta: float, _cam_x: float) -> void:
 	var center := Vector3(2.0, 0.0, -22.0)
 	if kite != null:
 		var g := sin(_t * 0.7) * 0.6 + sin(_t * 1.9) * 0.25
-		kite.position = Vector3(13.0 + g * 0.9, 9.5 + sin(_t * 0.9) * 0.5, -34.0)
+		# 在太阳右边、画面右上角（别压着太阳）
+		kite.position = Vector3(22.0 + g * 0.9, 6.6 + sin(_t * 0.9) * 0.45, -34.0)
 		kite.rotation = Vector3(0.2, 0.0, g * 0.35)
 		for c in kite.get_children():
 			if c.name.begins_with("tail"):

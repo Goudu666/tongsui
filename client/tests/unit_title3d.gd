@@ -2,9 +2,11 @@ extends SceneTree
 ## 标题页的活 3D（world3d/title3d.gd + roof3d.gd）：楼顶搭得起来、两个人坐在女儿墙上（胯落在墙头）、
 ## 镜头推拉一来一回都在墙这边朝河看；姿势演一会儿关节都是有限数。
 ## 手机扛不住就一直是静帧：自动模式量出来太卡 → gave_up、记下来，下次不开；选「实时 3D」照开；选 2D 不开；菜单里再选一次就重试。
+## 标题页藏起来（进了街）就拆掉活的 3D，不在后台接着画；再露出来重新搭。
 
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const TitleArt := preload("res://scripts/ui/title_art.gd")
 
 var fails := 0
 
@@ -67,7 +69,25 @@ func _initialize() -> void:
 	Title3D.forget_slow()
 	check(Title3D.live_ok(), "菜单里再选一次自动该重试")
 	t3.free()
+	# 标题页藏起来（点「先逛逛」进了街，标题页只是 visible = false）：活的 3D 要拆掉，不能在后台接着画；再露出来重新搭
+	Stage3D.set_mode("on", false)
+	var holder := Control.new()
+	root.add_child(holder)
+	var art := TitleArt.new()
+	holder.add_child(art)
+	for i in 3:
+		await process_frame
+	check(art.live != null, "标题页该搭起活的 3D")
+	holder.visible = false
+	await process_frame
+	check(art.live == null, "标题页藏起来以后活的 3D 该拆掉")
+	holder.visible = true
+	for i in 2:
+		await process_frame
+	check(art.live != null, "标题页再露出来该重新搭活的 3D")
+	holder.queue_free()
+	await process_frame
 	Stage3D.set_mode("auto")
 	if fails == 0:
-		print("✓ unit_title3d：楼顶两个人坐在墙头、镜头推拉朝河、太卡退回静帧和画面设置")
+		print("✓ unit_title3d：楼顶两个人坐在墙头、镜头推拉朝河、太卡退回静帧和画面设置、标题页藏起来就拆掉 3D")
 	quit(1 if fails > 0 else 0)

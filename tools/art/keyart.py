@@ -211,9 +211,10 @@ def store(src, out):
     t = Image.open(os.path.join(src, "title.png")).convert("RGB")
     t = center_crop(t, W, H, cx=t.width - W / 2)
     img = fade_left(t, 0.5)
-    logo(img, 330, 380, 150)
-    riso_text(img, TAG, (120, 620), 44, INK)
-    riso_text(img, "两个人的人生模拟 · 联机 / 单机", (120, 700), 30, (90, 88, 98))
+    logo(img, 330, 300, 150)
+    # 字压在鸽子和他的手上面一截（画里墙头在 650 上下）
+    riso_text(img, TAG, (120, 520), 42, INK)
+    riso_text(img, "两个人的人生模拟 · 联机 / 单机", (120, 590), 30, (90, 88, 98))
     color_bar(img, 120, 960)
     img.save(os.path.join(out, "store_1_keyart.jpg"), quality=90)
 

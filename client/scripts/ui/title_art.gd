@@ -32,6 +32,8 @@ var live: Control = null  ## 活的 3D（title3d.gd）；null = 只有静帧
 var _live_a := 0.0       ## 3D 盖住静帧几成（0 只有静帧 → 1 只有 3D）
 var _live_frames := 0
 var _live_gone := false  ## 量出来太卡、拆掉了：静帧再化回来
+var _was_live := false   ## 搭过活的 3D（藏起来时拆了，再露出来要重新搭）
+var _drift := 0.0        ## 只有静帧时才走的钟（静帧慢慢推拉用）：3D 退回静帧那一刻从 0 起，画面不跳
 
 
 func _ready() -> void:
@@ -59,6 +61,9 @@ func _ready() -> void:
 func _start_live() -> void:
 	if not is_inside_tree() or live != null:
 		return
+	_was_live = true
+	if not is_visible_in_tree():
+		return  # 一出来就藏着（比如直接进了街）：先不搭，露出来时 _process 再搭
 	live = Title3D.new()
 	live.show_behind_parent = true  # 画在这一层的 _draw（静帧、纸、标志、字）底下
 	live.visible = false            # 头几帧（编译 shader）先藏在静帧后面画着，画顺了静帧再化开
@@ -86,12 +91,12 @@ func buttons_rect() -> Rect2:
 
 
 ## 静帧铺在哪儿：盖满屏幕、居中裁（和 3D 镜头一样按高度定取景：宽屏多看两边），只有静帧时慢慢推拉。
-## 一开始（_t = 0）正好是 3D 镜头的起点，静帧化成 3D 时对得上
+## 推拉从 _drift = 0（正好是 3D 镜头的起点）开始：静帧化成 3D、3D 退回静帧，两头都对得上
 func art_rect() -> Rect2:
 	if _tex == null:
 		return Rect2(Vector2.ZERO, size)
 	var ts := Vector2(_tex.get_size())
-	var k := 0.0 if live != null else 0.5 - 0.5 * cos(_t / DRIFT * TAU)
+	var k := 0.0 if live != null else 0.5 - 0.5 * cos(_drift / DRIFT * TAU)
 	var s := maxf(size.x / ts.x, size.y / ts.y) * lerpf(1.0, 1.045, k)
 	var sz := ts * s
 	var x := (size.x - sz.x) * lerpf(0.5, 0.62, k)
@@ -101,12 +106,25 @@ func art_rect() -> Rect2:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# 标题页被藏起来了（进了街、开了别的页）：活的 3D 别在后台接着画，拆掉；再露出来时重新搭
+	if not is_visible_in_tree():
+		if live != null:
+			live.queue_free()
+			live = null
+			_live_a = 0.0
+			_live_frames = 0
+		return
+	if live == null and not _live_gone and _was_live and Title3D.live_ok():
+		_start_live()
+	if live == null:
+		_drift += delta
 	if live != null:
 		if _live_gone:
 			_live_a = maxf(0.0, _live_a - delta / LIVE_IN)
 			if _live_a <= 0.0:
 				live.queue_free()
 				live = null
+				_was_live = false
 		else:
 			_live_frames += 1
 			if _live_frames > LIVE_WAIT:

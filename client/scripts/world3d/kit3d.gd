@@ -587,15 +587,58 @@ static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
 
 
 ## 裙子：腰往下撑开，裙摆按 pleats 个褶起伏（越往下褶越深），裙摆里面一圈压暗（裙子里的影）
-static func skirt(waist_y: float, length: float, waist: Vector2, hem: Vector2, pleats := 14, depth := 0.12, seg := 56) -> ArrayMesh:
+## push > 0：再带两个 blend shape（0「前」1「后」）：裙子前半边 / 后半边往前 / 往后荡出去 push 米（膝盖往下最多、腰上不动），
+## 走路时腿顶到哪、figure3d 就把权重推到哪：只鼓被膝盖、小腿顶着的那一块，不用把整条裙子撑成灯笼
+static func skirt(waist_y: float, length: float, waist: Vector2, hem: Vector2, pleats := 14, depth := 0.12, seg := 56, push := 0.0) -> ArrayMesh:
 	var rings: Array = []
-	var steps := 6
+	var steps := 10
 	for i in steps + 1:
 		var t := float(i) / float(steps)
-		var e := 1.0 - pow(1.0 - t, 2.2)  # 上头贴腰、过了胯往下撑开
-		var r := waist.lerp(hem, e)
+		var r := skirt_ring(t, waist, hem)
 		rings.append([waist_y - t * length, r.x, r.y, 0.0, 0.0, lerpf(1.0, 0.94, t), depth * smoothstep(0.0, 0.6, t)])
 	# 裙摆往里折一点（布有厚度）
 	rings.append([waist_y - length - 0.004, hem.x * 0.97, hem.y * 0.97, 0.0, 0.0, 0.75, depth])
 	rings.reverse()
-	return loft(rings, seg, false, false, pleats)
+	var mesh := loft(rings, seg, false, false, pleats)
+	if push <= 0.0:
+		return mesh
+	var arr := mesh.surface_get_arrays(0)
+	var base: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var shapes: Array = []
+	for sgn in [1.0, -1.0]:
+		var pos := PackedVector3Array()
+		pos.resize(base.size())
+		for k in base.size():
+			var v := base[k]
+			var u := clampf((waist_y - v.y) / length, 0.0, 1.0)
+			var c := v.z / maxf(Vector2(v.x, v.z).length(), 1e-5)
+			pos[k] = v + Vector3(0.0, 0.0, sgn * push * skirt_push(u, sgn * c))
+		# 荡出去以后的法线照样按位置平滑。存的是整张网格荡到头的样子（位置、法线都是绝对的）：
+		# 相对模式下法线的差值会被当成单位向量压缩，混出来的法线是歪的（裙子上一道道发亮）
+		var moved := arr.duplicate()
+		moved[Mesh.ARRAY_VERTEX] = pos
+		var st := SurfaceTool.new()
+		st.create_from_arrays(moved)
+		st.generate_normals()
+		var bs := []
+		bs.resize(Mesh.ARRAY_MAX)
+		bs[Mesh.ARRAY_VERTEX] = pos
+		bs[Mesh.ARRAY_NORMAL] = st.commit_to_arrays()[Mesh.ARRAY_NORMAL]
+		shapes.append(bs)
+	var out := ArrayMesh.new()
+	out.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	out.add_blend_shape("front")
+	out.add_blend_shape("back")
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, shapes)
+	return out
+
+
+## 裙子在 t（0 腰 … 1 裙摆）那一圈的半径（横、前后）：上头贴腰、过了胯往下撑开
+static func skirt_ring(t: float, waist: Vector2, hem: Vector2) -> Vector2:
+	return waist.lerp(hem, 1.0 - pow(1.0 - t, 2.2))
+
+
+## 裙子被腿顶出去多少（push 的几分之几）：u 0 腰 … 1 裙摆：胯以上不动，从胯到膝盖那么高斜着出去，再往下顺着垂（像布搭在膝盖上）；
+## c 这一点朝推的方向的 cos（1 正对着 … 0 侧面 … -1 背面）：前半边一大片一起荡，侧面带一点，背面不动
+static func skirt_push(u: float, c: float) -> float:
+	return smoothstep(0.12, 0.72, u) * smoothstep(-0.3, 1.0, c)

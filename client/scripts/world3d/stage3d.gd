@@ -37,6 +37,9 @@ const VIDEO_CFG := "user://video.cfg"
 const SLOW_MS := 45.0       ## 平均一帧超过这么久（不到 22 帧）算太卡
 const WATCH_SKIP := 1.5     ## 刚搭好的头一秒半不算（编译 shader、建阴影图会卡一下）
 const WATCH_LEN := 4.0      ## 量多久
+const WATCH_CAP := 0.25     ## 一帧最多算这么久：搭一张新图、编 shader 偶尔卡一下，不该一帧就把平均拉过线（真慢的机器每帧都慢，照样退）
+## 菜单里每选一次画面就加一：自动模式该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
+static var _watch_gen := 0
 
 signal fell_back            ## 自动模式测出太卡，刚退回 2D（world_view 换回 2D、提示一句）
 
@@ -44,6 +47,7 @@ var _watch_t := 0.0
 var _watch_sum := 0.0
 var _watch_n := 0
 var _watched := false
+var _seen_gen := 0
 
 var world: Node = null          ## world_view
 var vp: SubViewport             ## 实时 3D
@@ -237,6 +241,7 @@ static func set_mode(m: String, save := true) -> void:
 	_load_mode()
 	mode = m if m in ["auto", "on", "off"] else "auto"
 	auto_off = false
+	_watch_gen += 1
 	if save:
 		_save_mode()
 
@@ -248,14 +253,18 @@ static func _save_mode() -> void:
 	cf.save(VIDEO_CFG)
 
 
-## 自动模式：3D 开着的头几秒量平均帧时间，太卡就记下来、退回 2D（一次运行只量一回）
+## 自动模式：3D 开着的头几秒量平均帧时间，太卡就记下来、退回 2D（一次运行只量一回；菜单里再选一次就再量）
 func _watch(delta: float) -> void:
+	if _seen_gen != _watch_gen:
+		_seen_gen = _watch_gen
+		_watched = false
+		_restart_watch()
 	if _watched or mode != "auto" or auto_off:
 		return
 	_watch_t += delta
 	if _watch_t < WATCH_SKIP:
 		return
-	_watch_sum += delta
+	_watch_sum += minf(delta, WATCH_CAP)
 	_watch_n += 1
 	if _watch_t < WATCH_SKIP + WATCH_LEN:
 		return
@@ -266,6 +275,13 @@ func _watch(delta: float) -> void:
 		auto_off = true
 		_save_mode()
 		fell_back.emit()
+
+
+## 从头量：跳过头一秒半再量四秒
+func _restart_watch() -> void:
+	_watch_t = 0.0
+	_watch_sum = 0.0
+	_watch_n = 0
 
 
 ## 换图：有 3D 的搭起来，没有的整层藏起来、2D 接手。
@@ -302,6 +318,10 @@ func show_scene(sc: Dictionary) -> void:
 			root3d.add_child(set3d)
 			set3d.build(sc, look, season)
 			_sets[id] = set3d
+			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
+			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
+			if not _watched:
+				_restart_watch()
 		_recent.erase(id)
 		_recent.append(id)
 		while _recent.size() > KEEP_SETS:

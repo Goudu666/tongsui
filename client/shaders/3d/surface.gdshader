@@ -2,6 +2,8 @@ shader_type spatial;
 // 实时 3D 街景的「真材质」：红砖、灰砖、抹灰墙、水泥方砖、柏油、木板、波纹铁皮、漆过的铁、玻璃、雨棚帆布、油毡屋顶。
 // 不用贴图：按世界坐标现算花纹（砖缝、板缝、方砖缝），再用屏幕导数把花纹的高低变成法线起伏（砖缝凹进去、接得住光），
 // 所以放多近都不糊，也不占手机显存。全局参数：g_wet 下雨地湿反光、g_snow 朝上的面积雪、g_night 夜里亮窗。
+// 屋里（楼里各家、教室、广播站、铺面里头、车棚底下）不下雪也不淋雨：set3d._dry 按世界坐标登记几个盒子，落在盒子里的面不湿不积雪。
+// 按位置挡、不按材质挡：屋里屋外好些料是同一种（并批的素料、水泥、木头），按材质会漏也会误伤。
 render_mode diffuse_burley, specular_schlick_ggx;
 
 global uniform float g_wet;
@@ -22,6 +24,9 @@ uniform vec3 lit_col : source_color = vec3(1.0, 0.66, 0.36);
 uniform float emit = 0.0;         // 自己发光（灯罩、招牌灯）乘 g_night
 uniform vec3 emit_col : source_color = vec3(1.0, 0.8, 0.5);
 uniform float ground_y = 0.0;     // 墙根在哪个高度
+uniform int dry_n = 0;            // 屋里的盒子有几个（最多 8）
+uniform vec3 dry_lo[8];           // 每个盒子的最小角（世界坐标，米）
+uniform vec3 dry_hi[8];           // 最大角
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -43,6 +48,15 @@ float fbm(vec2 p) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+// 1 = 屋外（会湿、会积雪），0 = 在哪个屋里的盒子里
+float outdoor(vec3 p) {
+	for (int i = 0; i < 8; i++) {
+		if (i >= dry_n) break;
+		if (all(greaterThanEqual(p, dry_lo[i])) && all(lessThanEqual(p, dry_hi[i]))) return 0.0;
+	}
+	return 1.0;
 }
 
 // 没有切线也能做凹凸：按屏幕导数把高度的变化折进法线（Mikkelsen 的做法）
@@ -179,14 +193,16 @@ void fragment() {
 	if (relief > 0.0) {
 		n = bump(NORMAL, VERTEX, h * 0.004 * relief);
 	}
+	// 屋里不淋雨也不积雪（没下雨、没雪的时候不用查盒子）
+	float out_k = (g_wet + g_snow > 0.0) ? outdoor(wpos) : 1.0;
 	// 下雨：地面变深、亮、像镜子；墙也深一点
 	float up = smoothstep(0.6, 0.9, wnrm.y);
-	float wet = g_wet * (up * 0.9 + 0.25);
+	float wet = g_wet * out_k * (up * 0.9 + 0.25);
 	col *= 1.0 - wet * 0.38;
 	r = mix(r, 0.12, wet * up);
 	spec = mix(spec, 0.7, wet * up);
 	// 积雪：朝上的面盖白，沿着噪声有薄有厚
-	float snow = g_snow * smoothstep(0.55, 0.85, wnrm.y) * smoothstep(0.3, 0.6, noise(wpos.xz * 3.0) * 0.6 + g_snow * 0.6);
+	float snow = g_snow * out_k * smoothstep(0.55, 0.85, wnrm.y) * smoothstep(0.3, 0.6, noise(wpos.xz * 3.0) * 0.6 + g_snow * 0.6);
 	// 夜里的雪别比白天的墙还亮：反照率跟着 g_night 压成月光下的灰蓝（不然冬夜整条街白得像大白天）
 	col = mix(col, mix(vec3(0.8, 0.83, 0.87), vec3(0.34, 0.38, 0.48), g_night * 0.85), snow);
 	r = mix(r, 0.8, snow);

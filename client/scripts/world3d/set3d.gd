@@ -6,6 +6,7 @@ extends Node3D
 ##   材质表 MATS 是大家共用的；派生的图要自己的材质就在 build() 开头往 extra_mats / extra_glow 里加（同样的格式），别改 MATS 的老条目。
 ## 灯：_add_lamp 加进 lamps，stage3d 按钟点开、tick 只开镜头附近的（兼容渲染器一个东西最多吃八盏灯）。
 ## 年代：_era_nodes 里 [节点, 从第几个年代起有, 到第几个止]，set_look 整批开关。季节：_foliage 里的树冠换颜色、冬天藏起来。
+## 屋里：_dry(lo, hi) 登记一个盒子（set 坐标 = 世界坐标，set 节点都在原点），盒子里的面下雪不白、下雨不湿；_room() 自动登记。
 ## stage：Stage3D（build 之前塞进来），要读世界的状态（屋里有什么、谁在哪）从 stage.world 拿。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
@@ -71,6 +72,9 @@ var _era_nodes: Array = []    ## [节点, 从哪个年代起有, 到哪个年代
 var _foliage: Array = []      ## 树冠（季节换颜色）
 var _rng := RandomNumberGenerator.new()
 var _labels: Dictionary = {}  ## 店招 → Label3D
+var _dry_lo := PackedVector3Array()  ## 屋里的盒子（surface.gdshader 的 dry_lo / dry_hi）
+var _dry_hi := PackedVector3Array()
+const DRY_MAX := 8            ## 和 surface.gdshader 里数组一样长
 var look := "childhood"
 const LOOKS := ["childhood", "teen", "young", "middle", "old"]
 
@@ -105,8 +109,34 @@ func _mat(key: String) -> Material:
 	if not g.is_empty():
 		m.set_shader_parameter("emit", float(g[0]))
 		m.set_shader_parameter("emit_col", Color(str(g[1])))
+	_apply_dry(m)
 	_mats[key] = m
 	return m
+
+
+## 屋里：这个盒子里朝上的面冬天不积雪、下雨不湿（楼里的地砖、床面、课桌面）。
+## 盒子用 set 自己的坐标（set 节点都在世界原点，等于世界坐标）；已经建好的材质、以后新建的都带上
+func _dry(lo: Vector3, hi: Vector3) -> void:
+	if _dry_lo.size() >= DRY_MAX:
+		push_warning("屋里的盒子超过 %d 个，多的不挡雪" % DRY_MAX)
+		return
+	_dry_lo.append(Vector3(minf(lo.x, hi.x), minf(lo.y, hi.y), minf(lo.z, hi.z)))
+	_dry_hi.append(Vector3(maxf(lo.x, hi.x), maxf(lo.y, hi.y), maxf(lo.z, hi.z)))
+	for m in _mats.values():
+		_apply_dry(m)
+
+
+func _apply_dry(m: Material) -> void:
+	if _dry_lo.is_empty() or not (m is ShaderMaterial) or (m as ShaderMaterial).shader != SURF:
+		return
+	# 数组按 8 个整写（没用到的填 0，dry_n 管用几个）
+	var lo := _dry_lo.duplicate()
+	var hi := _dry_hi.duplicate()
+	lo.resize(DRY_MAX)
+	hi.resize(DRY_MAX)
+	m.set_shader_parameter("dry_n", _dry_lo.size())
+	m.set_shader_parameter("dry_lo", lo)
+	m.set_shader_parameter("dry_hi", hi)
 
 
 func _begin() -> void:
@@ -266,8 +296,9 @@ func _background() -> void:
 # 小零件
 # ======================================================================
 
-## 一间敞着的屋子（铺面里头）：后墙、两侧、天花、地面
+## 一间敞着的屋子（铺面里头）：后墙、两侧、天花、地面。屋里自动登记成不下雪、不淋雨的盒子
 func _room(x0: float, x1: float, y0: float, y1: float, z: float, depth: float, wall_key: String, floor_key: String) -> void:
+	_dry(Vector3(x0, y0 - 0.05, z - depth), Vector3(x1, y1 - 0.05, z))
 	bx(wall_key, x0, x1, y0, y1, z - depth - 0.1, z - depth)
 	bx(wall_key, x0 - 0.1, x0, y0, y1, z - depth, z - 0.3)
 	bx(wall_key, x1, x1 + 0.1, y0, y1, z - depth, z - 0.3)

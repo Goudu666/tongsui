@@ -45,6 +45,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"shiny": [0, "#ffffff", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.55],
 	}
 	extra_glow = {"warm_win": [2.4, "#ffc983"]}
+	# 教室里不下雪、不淋雨（课桌面、水磨石地）
+	_dry(Vector3(8.1, 0.0, ZB - 0.2), Vector3(18.3, FLOOR_H - 0.03, ZF + 0.05))
 	_begin()
 	_ground()
 	_street_mouth()

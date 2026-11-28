@@ -338,7 +338,7 @@ func _build() -> void:
 		vb.add_theme_font_size_override("font_size", P.FS_BODY)
 		vb.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var vnote := "楼下这条街是实时 3D 的；手机吃力会自动换回 2D"
+	var vnote := "楼里、楼下、海河边和两所学校是实时 3D；手机吃力会自动换回 2D"
 	if Stage3D.mode == "auto" and Stage3D.auto_off:
 		vnote = "这台手机跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
 	Kit.label(_body, vnote, P.FS_CAPTION, P.INK_MID)

@@ -61,6 +61,9 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"shiny": [0, "#ffffff", "#000000", Vector2.ONE, 0.35, 0.0, 0.0, 0.0, 0.8],
 	}
 	extra_glow = {"bulb": [3.0, "#ffd9a0"]}
+	# 屋里不下雪、不淋雨：三楼两家和楼道（楼顶板顶面 4.6 在盒子外，照旧积雪），楼梯间往下到二楼
+	_dry(Vector3(-1.0, -0.05, ZB - 0.35), Vector3(W + 1.0, CEIL + 0.05, ZF + 0.5))
+	_dry(Vector3(12.0, -3.4, ZB - 0.35), Vector3(20.0, 0.05, ZF + 0.5))
 	_pane_mat = StandardMaterial3D.new()
 	_pane_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_pane_mat.albedo_color = Color(0.78, 0.86, 0.9, 0.1)

@@ -45,6 +45,9 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"dusty": [0, "#8a8377", "#000000", Vector2.ONE, 0.98, 0.0, 0.9, 0.1, 0.0],
 	}
 	extra_glow = {"ftube": [3.5, "#eef4ff"]}
+	# 屋里不下雪、不淋雨：一层教室连广播站；车棚的石棉瓦底下（文具店走 _room 自己登记）
+	_dry(Vector3(B0, -0.05, BACK - 0.1), Vector3(R1, 2.95, BZ + 0.06))
+	_dry(Vector3(23.3, -0.05, -3.9), Vector3(28.6, 2.25, -0.55))
 	_begin()
 	_ground()
 	_stationery(-2.6, 1.6)

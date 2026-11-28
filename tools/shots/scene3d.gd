@@ -77,8 +77,10 @@ func _run() -> void:
 		var other: Node2D = w.actors.mei
 		me.position = Vector2(float(s.x), y)
 		me.walk_target = me.position
-		other.visible = s.get("gap", 130) != null
-		other.position = Vector2(float(s.x) + float(s.get("gap", 130)), oy)
+		# gap: null = 这张不拍另一个人（挪到图外头、藏起来）
+		var gap: Variant = s.get("gap", 130)
+		other.visible = gap != null
+		other.position = Vector2(float(s.x) + (float(gap) if gap != null else 4000.0), oy)
 		other.net_target = other.position
 		other.walk_target = other.position
 		w._enter_scene(sc)
@@ -99,9 +101,10 @@ func _run() -> void:
 			a.action_label = "" if act == "" else str(w.actions.get(act, {}).get("label", act))
 			a.together = act != "" and a_me == a_ot
 		w._pair_faces(a_me != "" and a_me == a_ot)
-		if s.get("asleep", false):
-			me.asleep = true
-			other.asleep = true
+		# 每张都按这张的设：上一张睡着了，这张不该还睡着
+		var asleep := bool(s.get("asleep", false))
+		me.asleep = asleep
+		other.asleep = asleep
 		if not hud:
 			main.hud.visible = false
 			for n in ["toast", "action_btn", "slot_btn", "goal_panel", "fill_btn", "menu_box"]:

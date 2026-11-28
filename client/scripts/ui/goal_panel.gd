@@ -105,6 +105,15 @@ static func target_line(g: Variant) -> Dictionary:
 	return best
 
 
+## 这一关里已经有一条线够着了（盯着的是下一条）
+static func has_kept(g: Variant) -> bool:
+	if g is Dictionary:
+		for l in g.get("lines", []):
+			if l is Dictionary and bool(l.get("ok", false)) and int(l.get("short", 0)) <= 0:
+				return true
+	return false
+
+
 ## 同一条线上对门的数（对门没有这条线返回 -1：TA 过的不是这一关，或者这条路不给 TA 留）
 static func their_have(g: Variant, line_id: String) -> float:
 	if g is Dictionary:
@@ -220,6 +229,9 @@ func _draw() -> void:
 		lead = Kit.text(self, Vector2(x0, low - k * 6.0), gain_text, P.FS_LABEL, Color(my_color.darkened(0.2), 1.0 - k * k)) + 10.0
 	var reached := have >= float(line.need) - 0.001
 	var sub := "够着了" if reached else "还差 %d %s" % [int(ceil(float(line.need) - have)), unit]
+	var kept := not reached and has_kept(goal)
+	if kept:
+		sub = "有一条够着了"  # 盯的是下一条，可这一关已经稳了：别让人以为自己落下了（差多少看前面的数和中间的尺）
 	var pull: Variant = line.get("pull")
 	var short := int(line.get("short", 0))  # 线够了、要交的钱还差（服务器 GoalLine.short：坐办公室头一年垫的那一笔）
 	if reached and short > 0:
@@ -229,7 +241,7 @@ func _draw() -> void:
 	var eff_text := _eff_text(" · ")
 	if lead + f.get_string_size(sub + eff_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x > side - 6.0:
 		eff_text = ""  # 放不下就只说还差多少
-	Kit.text(self, Vector2(x0 + lead, low), sub + eff_text, P.FS_CAPTION, my_color.darkened(0.25) if not reached else P.INK, false, side - 6.0 - lead)
+	Kit.text(self, Vector2(x0 + lead, low), sub + eff_text, P.FS_CAPTION, my_color.darkened(0.25) if not reached and not kept else P.INK, false, side - 6.0 - lead)
 	# 靠右：对门。空心点 + TA 在这条线上的分
 	var theirs := their_have(their_goal if _same_gate() else null, str(line.id))
 	if both:

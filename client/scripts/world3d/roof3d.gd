@@ -389,10 +389,11 @@ func _riverside() -> void:
 		var lean := _rng.randf_range(-0.3, 0.3) * r
 		Kit.loft_into(_loft("leaf_far"), [[0.0, r * 0.5, r * 0.45], [r * 0.45, r * 0.92, r * 0.84], [r * (0.3 + tall * 0.35), r, r * 0.9, lean * 0.6], [r * (0.4 + tall * 0.62), r * 0.88, r * 0.8, lean], [r * (0.4 + tall * 0.86), r * 0.55, r * 0.5, lean * 1.3], [r * (0.4 + tall), r * 0.1, r * 0.1, lean * 1.4]], 13, true, true, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), base))
 		x += _rng.randf_range(2.6, 6.2) * (1.0 if _rng.randf() < 0.85 else 2.6)
-	# 对岸的路灯：一溜小亮点
+	# 对岸的路灯：一溜小亮点，各有一根灯杆，矮在树冠下面（不然浮在树上像一块块窗光）
 	x = -240.0
 	while x < 280.0:
-		Kit.box_into(_tool("lamp"), Vector3(0.5, 0.5, 0.5), Transform3D(Basis(), Vector3(x, WATER_Y + 6.2, RIVER_FAR - 2.0)))
+		cyl("metal", Vector3(x, WATER_Y + 2.15, RIVER_FAR - 1.5), 0.09, 0.07, 3.4, 5)
+		Kit.box_into(_tool("lamp"), Vector3(0.42, 0.42, 0.42), Transform3D(Basis(), Vector3(x, WATER_Y + 5.7, RIVER_FAR - 1.5)))
 		x += 14.0
 
 
@@ -512,13 +513,13 @@ func _far_city() -> void:
 	var wt := Vector3(-30.0, y0, fz - 6.0)
 	cyl("concrete", wt, 1.1, 0.95, 15.0, 10)
 	cyl("concrete", wt + Vector3(0, 15.0, 0), 2.6, 2.9, 3.4, 14)
-	# 塔吊：新楼在起来（桥的右后方）
-	var cr := Vector3(70.0, y0, RIVER_FAR - 90.0)
+	# 塔吊：新楼在起来（太阳左边；长臂朝左伸，别横穿太阳——太阳在 x≈60 一带）
+	var cr := Vector3(22.0, y0, RIVER_FAR - 90.0)
 	for dx in [-0.6, 0.6]:
 		for dz in [-0.6, 0.6]:
 			tube("sign_red", PackedVector3Array([cr + Vector3(dx, 0, dz), cr + Vector3(dx, 38.0, dz)]), 0.09, 4)
-	tube("sign_red", PackedVector3Array([cr + Vector3(-9.0, 38.0, 0), cr + Vector3(26.0, 38.0, 0)]), 0.18, 4)
-	bx("concrete", cr.x - 10.5, cr.x - 7.0, cr.y + 36.6, cr.y + 38.0, cr.z - 0.9, cr.z + 0.9)
+	tube("sign_red", PackedVector3Array([cr + Vector3(-26.0, 38.0, 0), cr + Vector3(9.0, 38.0, 0)]), 0.18, 4)
+	bx("concrete", cr.x + 7.0, cr.x + 10.5, cr.y + 36.6, cr.y + 38.0, cr.z - 0.9, cr.z + 0.9)
 
 
 # ======================================================================

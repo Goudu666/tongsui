@@ -314,13 +314,17 @@ function lifeStats(C, seen) {
   for (const p of persons) { const c = new Map(); for (const id of p.ids) c.set(id, (c.get(id) ?? 0) + 1); for (const [id, n] of c) if (n > 1) repeats.set(id, (repeats.get(id) ?? 0) + 1); }
   out.repeatedEvents = [...repeats].map(([id, n]) => ({ id, title: byId.get(id)?.title, lives: n, share: n / persons.length })).sort((a, b) => b.lives - a.lives);
   out.repeatPerLife = mean(persons.map((p) => p.ids.length - new Set(p.ids).size));
-  // 两世之间有多像：随机池事件集合的 Jaccard（同一个角色比）
-  const sets = persons.map((p) => new Set(p.ids.filter((id) => pool.has(id))));
+  // 两世之间有多像：随机池事件集合的 Jaccard。只拿同一个角色、不同的世比（同一世的青和梅共享 mirror，比了会把数拉高）
   const sims = [], sameFam = [];
-  for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length && j < i + 40; j++) {
-    const s = jaccard(sets[i], sets[j]);
-    sims.push(s);
-    if (persons[i].family && persons[i].family === persons[j].family) sameFam.push(s);
+  for (const role of ["qing", "mei"]) {
+    const ps = persons.filter((p) => p.role === role);
+    const sets = ps.map((p) => new Set(p.ids.filter((id) => pool.has(id))));
+    for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length && j < i + 40; j++) {
+      if (ps[i].seed === ps[j].seed) continue;
+      const s = jaccard(sets[i], sets[j]);
+      sims.push(s);
+      if (ps[i].family && ps[i].family === ps[j].family) sameFam.push(s);
+    }
   }
   out.crossLife = mean(sims);
   out.crossLifeSameFamily = sameFam.length ? mean(sameFam) : null;

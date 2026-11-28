@@ -56,6 +56,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"brass": [0, "#b48c40", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.85],
 		"screen": [0, "#1d2422", "#000000", Vector2.ONE, 0.12, 0.0, 0.0, 0.0, 0.0],
 		"coal": [0, "#2a2725", "#000000", Vector2.ONE, 0.95, 0.0, 0.0, 0.0, 0.0],
+		"coal_face": [0, "#55504a", "#000000", Vector2.ONE, 0.95, 0.0, 0.0, 0.0, 0.0],  # 蜂窝煤朝外的圆脸：比缝里、煤眼儿亮一截
 		"bulb": [0, "#fff4d8", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.0],
 		# 合批用的三种素料（见 _commit）：底色乘进顶点色
 		"matte": [0, "#ffffff", "#000000", Vector2.ONE, 0.82, 0.0, 0.0, 0.0, 0.0],
@@ -112,7 +113,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 ## 小物件都投影的话阴影那一遍要多画一百多次
 const NO_SHADOW := ["pane", "bulb", "cloth_thin", "tint", "paper", "enamel", "sign_ink", "sign_red", "brass", "chrome",
 	"silver", "rubber", "bamboo", "water", "lacquer", "screen", "metal", "glass", "gloss", "shiny", "glass_far", "lamp", "floor_home",
-	"floor_hall", "lino", "wain", "wain_hall", "asphalt", "stone", "coal"]
+	"floor_hall", "lino", "wain", "wain_hall", "asphalt", "stone", "coal", "coal_face"]
 
 
 func _fix_shadows(n: Node) -> void:
@@ -189,6 +190,19 @@ func _ell(key: String, c: Vector3, r: Vector3, color := Color.WHITE, seg := 10, 
 				st.add_vertex(c + u * r)
 
 
+## 一片朝镜头（+Z）的圆（蜂窝煤的圆脸、煤眼儿）：没有厚度，贴在别的东西前脸上
+func _disc(key: String, c: Vector3, r: float, seg := 10, color := Color.WHITE) -> void:
+	var st := _tool(key)
+	for i in seg:
+		var a0 := TAU * float(i) / float(seg)
+		var a1 := TAU * float(i + 1) / float(seg)
+		for p in [c, c + Vector3(cos(a1), sin(a1), 0.0) * r, c + Vector3(cos(a0), sin(a0), 0.0) * r]:
+			st.set_color(color)
+			st.set_normal(Vector3.BACK)
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(p)
+
+
 ## 绕 Z 转的盒子（钟的指针、斜靠的东西）
 func _roll(key: String, c: Vector3, size: Vector3, a: float, color := Color.WHITE) -> void:
 	Kit.box_into(_tool(key), size, Transform3D(Basis(Vector3.BACK, a), c), color)
@@ -240,9 +254,11 @@ func _shell() -> void:
 	var holes := [Rect2(13.95, 1.25, 0.8, 1.2), Rect2(12.6, 0.0, 0.8, 2.1), Rect2(18.6, 0.0, 0.8, 2.1)]
 	wall("wall_hall", 12.12, 19.88, 0.0, CEIL, ZB, 0.3, holes)
 	bx("wall_hall", h0 - 0.3, h1 + 0.4, -2.6, 0.0, ZB, ZB - 0.3)
-	bx("wain_hall", 12.12, 19.88, 0.0, 1.2, ZB, ZB + 0.012)
+	# 墙裙和上沿那道线：两个门洞空出来（门板缩在洞里，墙裙别把门下半截糊上）
+	var doors := [holes[1], holes[2]]
+	wall("wain_hall", 12.12, 19.88, 0.0, 1.2, ZB + 0.012, 0.012, doors)
 	bx("wain_hall", h0 - 0.3, h1 + 0.4, -2.6, 0.0, ZB, ZB + 0.012)
-	bx("sign_ink", 12.12, 19.88, 1.2, 1.225, ZB, ZB + 0.016)
+	wall("sign_ink", 12.12, 19.88, 1.2, 1.225, ZB + 0.016, 0.016, doors)
 	_win_frame(13.95, 1.25, 0.8, 1.2, ZB, false)
 	bx("concrete", 13.9, 14.8, 1.19, 1.25, ZB, ZB + 0.09)
 
@@ -425,7 +441,7 @@ func _home(role: String) -> void:
 ## 床：靠左墙，床头板、床尾板、褥子床单、叠好的被子枕头；床后头一口樟木箱，墙上奖状
 func _bed(acc: Color, other: Color) -> void:
 	var z0 := -1.68
-	var z1 := 0.04   ## 床沿伸到走道线上一点：打盹的人（figure3d 的 asleep 是坐着歪头）正好坐在床沿上
+	var z1 := -0.2   ## 床沿在走道线后头二十厘米：站在床前的人（对方走在 Z = -0.08）腿不插进床帮；打盹（坐着歪头）屁股正好落在床沿上
 	bx("furn", 0.05, 0.12, 0.0, 1.05, z0, z1)
 	bx("furn", 0.03, 0.14, 1.05, 1.1, z0 - 0.02, z1 + 0.02)
 	bx("furn", 2.18, 2.25, 0.0, 0.68, z0, z1)
@@ -455,13 +471,14 @@ func _bed(acc: Color, other: Color) -> void:
 	bx("brass", 0.84, 0.92, 0.4, 0.5, ZB + 0.6, ZB + 0.62)
 	bx("cloth", 0.45, 1.0, 0.55, 0.68, ZB + 0.1, ZB + 0.5, Color("#5f6f8a"))
 	bx("cloth", 0.48, 0.98, 0.68, 0.74, ZB + 0.12, ZB + 0.48, Color("#c9b48a"))
-	# 墙上：两张奖状、一张合影
+	# 墙上：两张奖状（下沿高过书柜顶）、一张合影
 	for k in 2:
 		var ax := 0.45 + k * 0.78
-		bx("paper", ax, ax + 0.62, 2.0, 2.45, ZB, ZB + 0.008, Color("#f1e7cc"))
-		bx("paper", ax + 0.03, ax + 0.59, 2.03, 2.42, ZB + 0.008, ZB + 0.01, Color("#c8483a"))
-		bx("paper", ax + 0.06, ax + 0.56, 2.06, 2.39, ZB + 0.01, ZB + 0.012, Color("#f6eed8"))
-		bx("paper", ax + 0.2, ax + 0.42, 2.3, 2.35, ZB + 0.012, ZB + 0.014, Color("#b8402f"))
+		var ay := 2.1
+		bx("paper", ax, ax + 0.62, ay, ay + 0.45, ZB, ZB + 0.008, Color("#f1e7cc"))
+		bx("paper", ax + 0.03, ax + 0.59, ay + 0.03, ay + 0.42, ZB + 0.008, ZB + 0.01, Color("#c8483a"))
+		bx("paper", ax + 0.06, ax + 0.56, ay + 0.06, ay + 0.39, ZB + 0.01, ZB + 0.012, Color("#f6eed8"))
+		bx("paper", ax + 0.2, ax + 0.42, ay + 0.3, ay + 0.35, ZB + 0.012, ZB + 0.014, Color("#b8402f"))
 	bx("furn", 0.75, 1.3, 2.7, 3.15, ZB, ZB + 0.03)
 	bx("paper", 0.8, 1.25, 2.75, 3.1, ZB + 0.03, ZB + 0.035, Color("#8d8a80"))
 
@@ -671,9 +688,9 @@ func _hall_doors() -> void:
 		bx("furn_light", dx - 0.46, dx + 0.46, 2.1, 2.18, ZB - 0.05, ZB + 0.04)
 		bx("furn_light", dx - 0.46, dx - 0.4, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
 		bx("furn_light", dx + 0.4, dx + 0.46, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
-		# 春联、横批、门牌
-		bx("paper", dx - 0.62, dx - 0.5, 0.55, 2.0, ZB, ZB + 0.006, Color("#c8352c"))
-		bx("paper", dx + 0.5, dx + 0.62, 0.55, 2.0, ZB, ZB + 0.006, Color("#c8352c"))
+		# 春联（贴在墙裙外头）、横批、门牌
+		bx("paper", dx - 0.62, dx - 0.5, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
+		bx("paper", dx + 0.5, dx + 0.62, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
 		bx("paper", dx - 0.4, dx + 0.4, 2.22, 2.36, ZB, ZB + 0.006, Color("#c8352c"))
 		bx("metal_white", dx - 0.14, dx + 0.14, 2.42, 2.56, ZB, ZB + 0.012)
 		_commit(keep)
@@ -682,7 +699,7 @@ func _hall_doors() -> void:
 		var lines := ["一帆风顺年年好", "万事如意步步高"] if role == "qing" else ["春回大地千山秀", "福满人间万户欢"]
 		for k in 2:
 			var cx := dx - 0.56 if k == 0 else dx + 0.56
-			var l := _label(_vert(str(lines[k])), Vector3(cx, 1.28, ZB + 0.008), 0.0026, Color("#1d1a18"))
+			var l := _label(_vert(str(lines[k])), Vector3(cx, 1.28, ZB + 0.02), 0.0026, Color("#1d1a18"))
 			l.line_spacing = 0.0
 			l.reparent(keep, false)
 		var hp := _label("吉祥如意" if role == "qing" else "四季平安", Vector3(dx, 2.29, ZB + 0.008), 0.0025, Color("#1d1a18"))
@@ -722,29 +739,40 @@ func _hall_doors() -> void:
 		_era_nodes.append([steel, 2, 4])
 
 
+## 小广告能贴的地方：后墙上小窗（堆东西那块）右边到对门的春联之间（左头两扇门、春联、窗户挤着没空，右头过了墙角就是梅家）；
+## 刷在墙上的「开锁」「通下水」那两块空着
+const AD_SPAN := Vector2(14.88, 18.32)
+const AD_KEEP := [Rect2(17.82, 1.8, 0.36, 0.2), Rect2(15.42, 1.25, 0.56, 0.2)]
+
+
 ## 楼道里一个年代一换的：堆的东西（hall_pile 14.0）和墙上的小广告
 func _hall_era() -> void:
 	var px := 14.35
-	# 小时候：蜂窝煤码到窗台，上头两棵白菜；一辆二八车
+	# 车停在楼梯口左边：车长一米七多，前轮别伸过楼梯口的栏杆（x 14.95）悬到洞上头
+	var bike_x := 13.72
+	# 小时候：蜂窝煤码到窗台（一块块侧立着、朝外一面圆脸带眼儿，缝里黑），上头两棵白菜；一辆二八车
 	var n := Node3D.new()
 	add_child(n)
 	_begin()
-	bx("coal", 13.92, 14.78, 0.0, 1.18, ZB + 0.02, ZB + 0.4)
-	for r in 13:
+	bx("coal", 13.92, 14.78, 0.0, 1.18, ZB + 0.02, ZB + 0.4, Color(0.6, 0.6, 0.6))
+	for r in 10:
 		for c in 7:
-			cyl("coal", Vector3(13.98 + c * 0.12, 0.05 + r * 0.088, ZB + 0.4), 0.058, 0.058, 0.0, 8)
-			_ell("rubber", Vector3(13.98 + c * 0.12, 0.05 + r * 0.088, ZB + 0.402), Vector3(0.01, 0.01, 0.003), Color.WHITE, 5, 3)
+			var cc := Vector3(13.98 + c * 0.12, 0.06 + r * 0.118, ZB + 0.401)
+			_disc("coal_face", cc, 0.056, 10)
+			for h in 7:
+				var hp := cc + (Vector3.ZERO if h == 6 else Vector3(cos(TAU * h / 6.0 + 0.5), sin(TAU * h / 6.0 + 0.5), 0.0) * 0.03)
+				_disc("coal", hp + Vector3(0, 0, 0.001), 0.009, 5)
 	_ell("tint", Vector3(14.15, 1.3, ZB + 0.2), Vector3(0.12, 0.13, 0.22), Color("#c9d6a4"), 10, 6)
 	_ell("tint", Vector3(14.48, 1.28, ZB + 0.22), Vector3(0.11, 0.12, 0.21), Color("#b9cc8e"), 10, 6)
-	_bike(Vector3(px - 0.1, 0, -1.55), 0.05, false, "metal")
-	bx("tint", px - 0.38, px - 0.16, 0.98, 1.03, -1.6, -1.48, Color("#3c6aa8"))
+	_bike(Vector3(bike_x, 0, -1.55), 0.05, false, "metal")
+	bx("tint", bike_x - 0.28, bike_x - 0.06, 0.98, 1.03, -1.6, -1.48, Color("#3c6aa8"))
 	_commit(n)
 	_era_nodes.append([n, 0, 0])
 	# 少年：山地车锁在暖气管上，几个纸箱「别扔」
 	n = Node3D.new()
 	add_child(n)
 	_begin()
-	_bike(Vector3(px + 0.05, 0, -1.6), -0.05, false, "sign_red")
+	_bike(Vector3(bike_x + 0.03, 0, -1.6), -0.05, false, "sign_red")
 	for k in 3:
 		var bw := 0.42 - k * 0.06
 		var by := k * 0.3
@@ -757,8 +785,8 @@ func _hall_era() -> void:
 	n = Node3D.new()
 	add_child(n)
 	_begin()
-	_ebike(Vector3(px, 0, -1.55))
-	tube("rubber", PackedVector3Array([Vector3(13.4, 0.9, ZB), Vector3(13.6, 0.02, -1.6), Vector3(14.0, 0.02, -1.6), Vector3(14.2, 0.55, -1.55)]), 0.006, 4)
+	_ebike(Vector3(bike_x + 0.05, 0, -1.55))
+	tube("rubber", PackedVector3Array([Vector3(13.4, 0.9, ZB), Vector3(13.45, 0.02, -2.1), Vector3(13.6, 0.02, -1.72), Vector3(13.72, 0.5, -1.68)]), 0.006, 4)
 	_commit(n)
 	_era_nodes.append([n, 2, 2])
 	# 中年：快递盒子、婴儿车、一把折起来的轮椅
@@ -773,7 +801,7 @@ func _hall_era() -> void:
 		bc("tint", Vector3(ox + w / 2.0, oy + h / 2.0, ZB + 0.3), Vector3(w, h, 0.35), _rng.randf_range(-0.2, 0.2), 0.0, Color("#b89466").darkened(_rng.randf() * 0.15))
 		bx("paper", ox + 0.05, ox + 0.15, oy + h * 0.3, oy + h * 0.7, ZB + 0.476, ZB + 0.48, Color("#f2f0ea"))
 	# 婴儿车：车架、篷、四个小轮
-	var bp := Vector3(14.55, 0, -1.45)
+	var bp := Vector3(14.45, 0, -1.45)  # 推把（+0.42）别插进楼梯口的扶手
 	for dx in [-0.22, 0.22]:
 		for dz in [-0.2, 0.2]:
 			cyl("rubber", bp + Vector3(dx, 0.0, dz), 0.06, 0.06, 0.03, 8)
@@ -810,16 +838,27 @@ func _hall_era() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 77 + e
 		for k in int(counts[e]):
-			var ax := rng.randf_range(12.3, 19.6)
-			if absf(ax - 13.0) < 0.55 or absf(ax - 19.0) < 0.55 or (ax > 13.85 and ax < 14.85):
-				ax += 1.1
-			var ay := rng.randf_range(0.5, 2.2)
 			var aw := rng.randf_range(0.1, 0.22)
+			var ax := 0.0
+			var ay := 0.0
+			var ok := false
+			for t in 8:
+				ax = rng.randf_range(AD_SPAN.x, AD_SPAN.y - aw)
+				ay = rng.randf_range(0.5, 2.2)
+				ok = true
+				for r in AD_KEEP:
+					if (r as Rect2).intersects(Rect2(ax, ay, aw, aw * 1.3)):
+						ok = false
+				if ok:
+					break
+			if not ok:
+				continue
 			var col: Color = [Color("#f1ece0"), Color("#efe6a8"), Color("#f2c9b8"), Color("#dfe6ee")][rng.randi() % 4]
 			if e == 4:
 				col = col.darkened(0.15)
-			bx("paper", ax, ax + aw, ay, ay + aw * 1.3, ZB, ZB + 0.004 + k * 0.0002, col)
-			bx("sign_ink", ax + 0.02, ax + aw - 0.02, ay + aw * 0.9, ay + aw * 0.98, ZB + 0.005, ZB + 0.006 + k * 0.0002)
+			var az := ZB + (0.012 if ay < 1.23 else 0.0)  # 墙裙那一截贴在墙裙外头
+			bx("paper", ax, ax + aw, ay, ay + aw * 1.3, az, az + 0.004 + k * 0.0002, col)
+			bx("sign_ink", ax + 0.02, ax + aw - 0.02, ay + aw * 0.9, ay + aw * 0.98, az + 0.005, az + 0.006 + k * 0.0002)
 		_commit(n)
 		if e == 2 or e == 3:
 			var t1 := _label("开锁", Vector3(18.0, 1.9, ZB + 0.006), 0.003, Color("#c03a2e"))
@@ -896,10 +935,14 @@ func _roof() -> void:
 	bx("tar", hx0 - 0.1, hx1 + 0.1, top + 0.14, top + 0.16, hz0 - 0.08, hz1 + 0.1)
 	bx("coal", hx0 + 0.24, hx1 - 0.24, ROOF, top, hz0, hz0 + 0.05)
 	bx("concrete", 16.9, 17.9, ROOF + 2.05, ROOF + 2.13, hz1 - 0.24, hz1 + 0.04)
-	Kit.box_into(_tool("iron"), Vector3(0.84, 2.0, 0.035), Transform3D(Basis(Vector3.UP, -1.1), Vector3(16.97 + 0.42 * cos(1.1) - 0.02, ROOF + 1.02, hz1 + 0.42 * sin(1.1) - 0.02)))
+	# 门往外推到底（开了一百五十度，快贴着墙）：门边离走道线还有三十厘米，从楼道上来落脚那儿（x 17.4）门洞整个空着
+	var da := -2.62
+	var dd := Vector3(cos(da), 0.0, -sin(da))
+	Kit.box_into(_tool("iron"), Vector3(0.84, 2.0, 0.035), Transform3D(Basis(Vector3.UP, da), Vector3(16.97, ROOF + 1.02, hz1 + 0.02) + dd * 0.42))
 	bx("metal", 17.35, 17.45, ROOF + 2.2, ROOF + 2.28, hz1, hz1 + 0.15)
 	_ell("bulb", Vector3(17.4, ROOF + 2.17, hz1 + 0.12), Vector3(0.04, 0.05, 0.04))
-	_add_lamp(Vector3(17.4, ROOF + 1.9, hz1 + 0.6), Color(1.0, 0.78, 0.5), 5.5, 1.0)
+	# 灯光就在灯头底下一点：照门口、照人的头顶，别落到人脖子后头（人站在 Z = 0）
+	_add_lamp(Vector3(17.4, ROOF + 2.12, hz1 + 0.3), Color(1.0, 0.78, 0.5), 5.5, 1.0)
 	# 晾衣绳：两根铁杆，一根绳，床单、被单、毛巾（小屋门前留空）
 	var l0 := 13.95
 	var l1 := 21.7
@@ -1242,6 +1285,7 @@ func _draw_item(key: String, acc: Color) -> Vector3:
 
 
 const CAB_TOP := {0: 0.5, 1: 0.62, 2: 0.6}
+const CAB_CLOTH := {0: 0.012, 1: 0.01, 2: 0.0}  ## 柜面上苫的布多厚（玻璃门柜不苫）：电视、游戏机搁在布上
 const TV_X := {0: 9.4, 1: 9.52, 2: 9.52}
 
 
@@ -1264,11 +1308,14 @@ func _cab(w: int) -> Vector3:
 			bx("brass", cx + dx * 0.15 - 0.015, cx + dx * 0.15 + 0.015, 0.3, 0.42, ZB + 0.675, ZB + 0.69)
 		bx("cloth", cx - 0.56, cx + 0.56, t, t + 0.01, ZB + 0.02, ZB + 0.68, Color("#efe9dc"))
 	else:
-		# 玻璃门柜：细腿、两扇推拉玻璃、里头摆着杯子、酒瓶
-		bx("furn", cx - 0.6, cx + 0.6, 0.12, t, ZB + 0.03, ZB + 0.6)
+		# 玻璃门柜：细腿、两扇推拉玻璃、里头摆着杯子、酒瓶（柜子是空心的：顶、底、两帮、深色的后背板）
+		bx("furn", cx - 0.6, cx + 0.6, t - 0.03, t, ZB + 0.03, ZB + 0.6)
+		bx("furn", cx - 0.6, cx + 0.6, 0.12, 0.17, ZB + 0.03, ZB + 0.6)
+		for sx in [-1.0, 1.0]:
+			bx("furn", cx + sx * 0.56, cx + sx * 0.6, 0.17, t - 0.03, ZB + 0.03, ZB + 0.6)
 		for dx in [-0.55, 0.55]:
 			cyl("furn", Vector3(cx + dx, 0.0, ZB + 0.55), 0.025, 0.02, 0.12, 6)
-		bx("tint", cx - 0.55, cx + 0.55, 0.17, t - 0.04, ZB + 0.58, ZB + 0.6, Color("#2a1a12"))
+		bx("tint", cx - 0.56, cx + 0.56, 0.17, t - 0.03, ZB + 0.03, ZB + 0.05, Color("#2a1a12"))
 		for k in 5:
 			cyl("pane", Vector3(cx - 0.42 + k * 0.2, 0.18, ZB + 0.45), 0.035, 0.035, 0.16 + (k % 2) * 0.12, 8)
 			cyl("tint", Vector3(cx - 0.32 + k * 0.2, 0.18, ZB + 0.4), 0.03, 0.025, 0.08, 8, Color("#e8e2d0"))
@@ -1279,7 +1326,7 @@ func _cab(w: int) -> Vector3:
 
 func _tv(kind: String, w: int) -> Vector3:
 	var cx: float = TV_X[w]
-	var y: float = float(CAB_TOP[w]) + 0.012
+	var y: float = float(CAB_TOP[w]) + float(CAB_CLOTH[w])
 	var z := ZB + 0.33
 	if kind == "bw":
 		# 黑白小方盒：奶白壳、深灰屏、右边一竖排旋钮、兔耳朵天线
@@ -1315,7 +1362,7 @@ func _tv(kind: String, w: int) -> Vector3:
 
 func _console(w: int) -> Vector3:
 	var cx: float = TV_X[w] - 0.28
-	var y: float = float(CAB_TOP[w]) + 0.012
+	var y: float = float(CAB_TOP[w]) + float(CAB_CLOTH[w])
 	var z := ZB + 0.6
 	bx("tint", cx - 0.12, cx + 0.12, y, y + 0.05, z - 0.08, z + 0.03, Color("#d8d2c0"))
 	bx("tint", cx - 0.05, cx + 0.05, y + 0.05, y + 0.11, z - 0.06, z - 0.03, Color("#d0a63a"))
@@ -1333,9 +1380,9 @@ func _radio(how: String) -> Vector3:
 	var y := 1.17
 	if how == "piano":
 		cx = 3.75
-		y = 1.27
+		y = 1.3
 	elif how == "case":
-		y = 2.02
+		y = 2.04
 	var z := ZB + 0.25
 	# 木壳收音机：前脸布网、刻度窗、两个旋钮
 	bx("furn", cx - 0.2, cx + 0.2, y, y + 0.24, z - 0.09, z + 0.09)
@@ -1378,13 +1425,19 @@ func _chest(acc: Color) -> Vector3:
 	return Vector3((x0 + x1) / 2.0, 0, (z0 + z1) / 2.0)
 
 
+## by_bed：殷实人家屋角摆了琴，书柜挪到床后头、樟木箱右边（樟木箱 0.3~1.45，琴 2.7 起）
 func _bookcase(by_bed: bool) -> Vector3:
-	var x0 := 0.35 if by_bed else 2.92
+	var x0 := 1.5 if by_bed else 2.92
 	var x1 := x0 + 1.15
 	var z0 := ZB + 0.02
 	var z1 := ZB + 0.42
 	var top := 2.0
-	bx("furn", x0, x1, 0.0, top, z0, z1)
+	# 下半截实心的柜子；上半截是空的格子（两帮、顶、后背板），隔着玻璃看得见书
+	bx("furn", x0, x1, 0.0, 0.78, z0, z1)
+	bx("furn", x0, x0 + 0.03, 0.78, top, z0, z1)
+	bx("furn", x1 - 0.03, x1, 0.78, top, z0, z1)
+	bx("furn", x0, x1, top - 0.03, top, z0, z1)
+	bx("furn", x0, x1, 0.78, top, z0, z0 + 0.01)
 	bx("furn", x0 - 0.02, x1 + 0.02, top, top + 0.04, z0, z1 + 0.02)
 	# 上头玻璃门里一层层书，下头两扇木门
 	var cols := [Color("#a8452f"), Color("#e2d5b5"), Color("#3f5f86"), Color("#d6a446"), Color("#5d7a54"), Color("#7b5a8c"), Color("#c9c3b2"), Color("#2f3b4c")]
@@ -1545,15 +1598,15 @@ func _clock_pendulum() -> Vector3:
 
 
 func _boxes() -> Vector3:
-	# 清贫人家糊纸盒的活儿：一摞摞压扁的纸盒、糨糊盆、几个糊好的
+	# 清贫人家糊纸盒的活儿：一摞摞压扁的纸盒（饭桌后头，别顶进右边的木箱子）、糨糊盆、桌上一摞糊好的
 	for k in 4:
-		var bxp := 7.9 + k * 0.42
+		var bxp := 7.5 + k * 0.42
 		var h := 0.25 + _rng.randf() * 0.35
 		bc("tint", Vector3(bxp, h / 2.0, -1.95), Vector3(0.36, h, 0.28), _rng.randf_range(-0.08, 0.08), 0.0, Color("#c9a978").darkened(_rng.randf() * 0.12))
 		for s in int(h / 0.04):
 			bx("paper", bxp - 0.18, bxp + 0.18, s * 0.04, s * 0.04 + 0.004, -1.81, -1.805, Color("#8a6f4c"))
 	for k in 3:
-		bc("tint", Vector3(8.0 + k * 0.22, 0.9, -1.0), Vector3(0.12, 0.08, 0.16), 0.3 * k, 0.0, Color("#e6d6b0"))
+		bc("tint", Vector3(7.66, 0.725 + 0.04 + k * 0.08, -1.12), Vector3(0.12, 0.08, 0.16), 0.25 * k - 0.2, 0.0, Color("#e6d6b0").darkened(0.04 * k))
 	cyl("enamel", Vector3(9.45, 0.0, -1.7), 0.11, 0.13, 0.1, 12, Color("#e9e4d6"))
 	return Vector3(8.6, 0, -1.9)
 

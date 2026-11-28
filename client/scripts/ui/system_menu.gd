@@ -350,7 +350,7 @@ func _build() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", P.SP_M)
 		_body.add_child(row)
-		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"]]:
+		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["怎么玩", "show_intro"]]:
 			var fn: String = pair[1]
 			var b := Kit.button(row, pair[0], func(): _then(func(): main.call(fn)))
 			Kit.make_option(b)

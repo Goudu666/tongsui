@@ -1614,6 +1614,14 @@ func _show_roll() -> void:
 		_scroll_into_view(last)
 	else:
 		_scroll_back(body, keep)
+	# 这台手机上头一回投胎：先翻几张墨卡说说这辈子怎么过（ui/guide.gd 的 INTRO；看过就不再放，菜单里「怎么玩」能再看）
+	if int(life.get("life", 1)) <= 1 and not bool(mine.confirmed):
+		guide.intro()
+
+
+## 菜单里的「怎么玩」
+func show_intro() -> void:
+	guide.intro(true)
 
 ## 滚动页上把某一行（通常是页脚的按钮）滚进画面；等容器排好版再滚
 func _scroll_into_view(c: Control) -> void:

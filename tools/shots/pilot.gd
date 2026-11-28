@@ -210,6 +210,10 @@ const NEVER := ["回到标题", "回标题", "退出", "复制", "回大厅", "�
 
 
 func _act(phase: String, page: String) -> void:
+	# 年代卡、怎么玩的墨卡：「点一下接着过」，往屏幕正中点一下
+	if main.fx != null and main.fx.era_up():
+		await _tap(root.get_visible_rect().get_center())
+		return
 	if main.screen.visible:
 		match page:
 			"roll":
@@ -272,6 +276,18 @@ func _press_text(words: Array) -> bool:
 				await _press(b)
 				return true
 	return false
+
+
+func _tap(pos: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = pos
+		e.global_position = pos
+		Input.parse_input_event(e)
+		await process_frame
+	_pressed_texts["(tap card)"] = int(_pressed_texts.get("(tap card)", 0)) + 1
 
 
 ## 像人一样点：往按钮正中间发一次按下、抬起。点了以后按钮的 pressed 没响（被别的东西挡住了）就记一笔

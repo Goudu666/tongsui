@@ -1,5 +1,5 @@
 {
- "version": "667507cca67a",
+ "version": "61cff4fded83",
  "events": [
   {
    "id": "m_rise",
@@ -62407,7 +62407,18 @@
      "to": 11,
      "x": 1.8
     }
-   ]
+   ],
+   "truant": {
+    "ages": [
+     6,
+     17
+    ],
+    "x": 0.12,
+    "mood": -8,
+    "notFlags": [
+     "dropout"
+    ]
+   }
   },
   "aging": {
    "body": [

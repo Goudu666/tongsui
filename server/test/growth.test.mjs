@@ -407,6 +407,64 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
     const back = off(); const offv = skipOnce(10); back();
     assert.ok(on > 0 && Math.abs(on - offv) < 1e-9, `十岁逃了学写作业不乘：${on.toFixed(3)} / ${offv.toFixed(3)}`);
   }
+  // 逃学（rules.yaml → growth.truant，world.ts → worldTruant / worldTruantDay）：该上学的那几段做别的长的乘 x，
+  // 一整天逃学在家写作业比去上一天学长得少（main 0433914 上十岁是 0.196 对 0.029，逃学稳赚）；
+  // 一整天没去报到的收工时心情掉、那一页写着「逃了一天学」。歇着的日子、放了一天的、辍学的、去报到了的都不算
+  {
+    const tr = R.growth.truant;
+    assert.ok(tr && tr.x > 0 && tr.x < 0.5 && tr.mood < 0, `规则表里写着逃学：${JSON.stringify(tr)}`);
+    const on = skipOnce(10);
+    R.growth.truant = undefined; const raw = skipOnce(10); R.growth.truant = tr;
+    assert.ok(Math.abs(on / raw - tr.x) < 0.02, `十岁逃了学写一回作业长的乘 ${tr.x}：${on.toFixed(3)} / ${raw.toFixed(3)}`);
+    const wholeDay = (age, skip) => {
+      const t = room(age, false);
+      const d = G("worldDuty")(t, C, "qing");
+      const ds = G("worldDutySlots")(d);
+      const sum = () => t.persons.qing.stats.mind + t.persons.qing.stats.body + t.persons.qing.stats.charm;
+      const m0 = sum();
+      for (let slot = ds[0]; slot <= ds[1]; slot++) {
+        t.world.slot = slot; t.world.minute = SLOTS[slot][0]; t.world.ready = {};
+        const a = t.world.actors.qing;
+        if (!skip && slot === ds[0]) { [a.x, a.y] = spotAt(d.spot); assert.equal(G("worldAct")(t, C, "qing", d.spot).error, null); }
+        if (skip) { [a.x, a.y] = spotAt("desk_qing"); t.persons.qing.needs.energy = 90; assert.equal(G("worldAct")(t, C, "qing", "desk_qing").error, null); }
+        G("worldPass")(t, C, "mei");
+        for (let i = 0; i < 4000 && t.world.slot === slot; i++) G("worldAdvance")(t, C, 0.5, ON);
+      }
+      return sum() - m0;
+    };
+    // 三项加起来比（十六岁走的路看人家抽到什么：上中专的那份日程长的是体魄魅力，不光是心智）
+    for (const age of [8, 10, 13, 16]) {
+      const school = wholeDay(age, false), skip = wholeDay(age, true);
+      assert.ok(school > 0 && skip < school, `${age} 岁逃了一整天学写作业（${skip.toFixed(3)}）不如去上学（${school.toFixed(3)}）`);
+    }
+    const truantDay = (age, rest, tweak) => { const t = room(age, rest); if (tweak) tweak(t); return G("worldTruantDay")(t, C, "qing"); };
+    assert.equal(truantDay(10, false), tr.mood, "该上学的日子没去报到：心情掉");
+    assert.equal(truantDay(10, false, (t) => { t.world.dutyDone.qing = true; }), 0, "去报到了不算");
+    assert.equal(truantDay(10, true), 0, "歇着的日子不算");
+    assert.equal(truantDay(10, false, (t) => { t.world.off = { qing: true }; }), 0, "放了一天的（跟家里出门、碰上主线）不算");
+    assert.equal(truantDay(13, false, (t) => { t.persons.qing.flags.push("dropout"); }), 0, "辍学打零工的不算");
+    assert.equal(truantDay(tr.ages[1] + 1, false), 0, "过了上学的岁数不归它管");
+    // 歇着的日子在上学的钟点写作业照样是自己的时间，不打折
+    {
+      const t = room(10, true);
+      t.world.slot = 1; t.world.minute = SLOTS[1][0];
+      const a = t.world.actors.qing;
+      [a.x, a.y] = spotAt("desk_qing");
+      const m0 = t.persons.qing.stats.mind;
+      assert.equal(G("worldAct")(t, C, "qing", "desk_qing", true).error, null);
+      const restGain = t.persons.qing.stats.mind - m0;
+      assert.ok(restGain > raw * 1.5, `歇着的日子上午写一回作业不打折（还乘 chosenWeight）：${restGain.toFixed(3)} / 逃学不打折时 ${raw.toFixed(3)}`);
+    }
+    // 收工那一页：逃学的写着，心情比去了的低
+    {
+      const t = room(10, false);
+      t.world.dutyDone.mei = true;
+      const day = G("lifeEndDay")(t, C).find((e) => e.kind === "day");
+      assert.ok(day.text.includes(t.persons.qing.name + "逃了一天学") && !day.text.includes(t.persons.mei.name + "逃了"), `收工那一页写着谁逃了学：${day.text}`);
+      assert.ok(t.persons.qing.needs.mood < t.persons.mei.needs.mood, "逃了学的心情低一截");
+    }
+    console.log(`✓ 逃学：该上学的那几段做别的长的乘 ${tr.x}，一整天逃学写作业不如去上学 / 没去报到心情 ${tr.mood}、收工那一页写着 / 歇着的日子、放了一天的、辍学的、去报到了的不算`);
+  }
   // 爸妈报的班（primary_class_* 上到 1110，比 primary 多占了傍晚那段）：多出来的那份是放了学的时间，照样乘（world.ts → worldDutyAfter），
   // 不然报了班反倒不如回家写作业；就上到 930 的普通上学、歇着的日子、那几岁以外都不拆
   {

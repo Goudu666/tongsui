@@ -822,7 +822,10 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     if (!p.alive) continue;
     // 晚上过完都去睡了。累狠了的人倒头就睡，第二天也缓不过来
     var tired = p.needs.energy < 15;
-    sleeps.push(tired ? "累得倒头就睡" : "睡得很香");
+    // 该上学的日子一整天没去报到：班主任晚上找上门来（rules.yaml → growth.truant，world.ts → worldTruantDay）。那几段长的本来就打了折（乘 truant.x）
+    var truant = worldTruantDay(s, c, ROLES[i]);
+    if (truant < 0) lifeApplySelf(p, { mood: truant });
+    sleeps.push(truant < 0 ? "逃了一天学，晚上班主任找上门来，" + (tired ? "挨完说累得倒头就睡" : "挨了一顿说才睡下") : tired ? "累得倒头就睡" : "睡得很香");
     sleepers.push(p.name);
     if (p.dayStart) {
       var gain: Partial<Stats> = {};

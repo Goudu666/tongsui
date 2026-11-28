@@ -244,6 +244,11 @@ interface Rules {
     turnWeight?: { [S in Stage]: number };
     /** 自己挑的事（不是日程、不是事件）在 from~to 岁再乘 x。老内容没写按 1 */
     chosenWeight?: { from: number; to: number; x: number }[];
+    /**
+     * 逃学：ages 岁里（带着 notFlags 的不算），不是歇着的日子、该上学的那几段去做了别的，那几段长的乘 x；
+     * 一整天没去报到的，收工时心情再掉 mood（班主任找上门来，写在收工那一页上）。老内容没写不管
+     */
+    truant?: { ages: [number, number]; x: number; mood: number; notFlags?: string[] };
   };
   /** [从几岁起, 每年掉多少] */
   aging: { body: number[][]; mind: number[][]; activeFactor: number };

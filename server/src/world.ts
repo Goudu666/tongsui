@@ -558,6 +558,28 @@ function worldChosen(s: LifeState, c: Content, role: Role, act: Action, slot: nu
 }
 
 /**
+ * 逃学（rules.yaml → growth.truant）：今天该上学（不是歇着的日子、没被放一天），这一段是上学的钟点，人却在做别的。
+ * 那几段长的打折（growthCtx 的 truant，乘 truant.x）；一整天没去报到的，收工时班主任找上门来（worldTruantDay）。
+ * 歇着的日子看摊（restDuty）、跟家里出门、碰上主线放了一天（w.off）、辍学打零工的都不算
+ */
+function worldTruant(s: LifeState, c: Content, role: Role, act: Action, slot: number): boolean {
+  if (act.duty || act.sleep || s.world!.rest) return false;
+  var d = worldDuty(s, c, role);
+  if (!d) return false;
+  var ds = worldDutySlots(d);
+  return slot >= ds[0] && slot <= ds[1] && growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age);
+}
+
+/** 今天一整天没去上学（该上学的日子、没去报到）：返回心情掉多少（负数），不算逃学返回 0。lifeEndDay 在收工那一页写上 */
+function worldTruantDay(s: LifeState, c: Content, role: Role): number {
+  var w = s.world!;
+  var tr = c.rules.growth.truant;
+  if (!tr || w.rest || w.dutyDone[role] || !s.persons![role].alive || !w.actors[role]) return 0;
+  if (!worldDuty(s, c, role) || !growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age)) return 0;
+  return tr.mood;
+}
+
+/**
  * 日程里放了学那一截（殷实人家爸妈报的班、清贫人家帮家里）：比同组本来那条（id 等于 group、下学早的那条）多长的那部分。
  * growth.chosenWeight 那几岁里这一截也按放了学的时间算重，不然爸妈报的班反倒不如回家写作业，跟爸妈摊牌倒成了划算的事。
  * 歇着的日子（restDuty）、不在那几岁、没有同组本来那条的，返回 null
@@ -805,7 +827,8 @@ function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run) {
     (extra as any)[k] = ((run.raw as any)[k] as number) * (m - 1);
   }
   var before = worldStatsCopy(p);
-  lifeApplySelf(p, extra, growthCtx(s, c, "action", worldChosen(s, c, role, worldFindAction(c, run.a), s.world!.slot)));
+  var ra = worldFindAction(c, run.a);
+  lifeApplySelf(p, extra, growthCtx(s, c, "action", worldChosen(s, c, role, ra, s.world!.slot), worldTruant(s, c, role, ra, s.world!.slot)));
   // 带孩子的那一份也补上搭伴（长在这个人自己的孩子身上）
   var kd: Partial<Stats> | null = null;
   var kid = run.kr ? kidOf(s, role) : null;
@@ -902,7 +925,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
-  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot)));
+  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot)));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
   p.money += Math.round(Math.max(0, act.money) * times * 10) / 10;
@@ -1112,7 +1135,10 @@ function worldFinish(s: LifeState, c: Content, role: Role) {
     }
     lifeApplySelf(p, sBase, growthCtx(s, c, "action", false));
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
-  } else lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot)));
+  } else {
+    var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot)));
+  }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上
   var kid = act.kid && !act.duty ? kidOf(s, role) : null;

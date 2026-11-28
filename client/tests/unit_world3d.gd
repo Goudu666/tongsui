@@ -123,6 +123,7 @@ func _initialize() -> void:
 	sd.build({"id": "street", "width": 4000, "floors": [760]}, "childhood", "winter")
 	check(not sd._dry_lo.is_empty(), "街上铺面里头该登记成不积雪")
 	sd.queue_free()
+	_home_grow()
 	# 只有有 3D 的图走 3D（不看这台机器上存的画面设置）
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "楼下这条街该有 3D")
@@ -155,11 +156,11 @@ func _initialize() -> void:
 		check(absf(sx - want.x) < 0.001 and absf(-sy - want.y) < 0.001, "3D 相机和 2D 镜头没对上：%s" % p)
 	st3.free()
 	# 远处的街坊换低模：部件并成几块（照样描边），骨头跟着关节走；走近了换回手办（部件原样还在）；重搭以后旧的低模作废
-	var st7 := Stage3D.new()
+	var stl := Stage3D.new()
 	var who := Node2D.new()
 	var folk := Figure.new()
 	root.add_child(folk)
-	folk.build("folk", "young", st7._folk_look(who))
+	folk.build("folk", "young", stl._folk_look(who))
 	var full_n := _shown_meshes(folk)
 	folk.set_lite(true)
 	var lite_n := _shown_meshes(folk)
@@ -189,46 +190,46 @@ func _initialize() -> void:
 	folk.set_lite(false)
 	check(not folk.lite and _shown_meshes(folk).size() == full_n.size(), "换回手办该和原来一样")
 	folk.set_lite(true)
-	folk.build("folk", "old", st7._folk_look(who))
+	folk.build("folk", "old", stl._folk_look(who))
 	check(not folk.lite and folk._skel == null, "重搭以后旧的低模作废")
 	# 远近分档：跟主角近的原样，远的低模，中间那截不来回换；出了镜头、影子也落不进来的藏起来、不摆姿势
-	st7.vp.size = Vector2i(1920, 1080)
-	st7.cam.position = Vector3(10.0, 1.0 + Stage3D.LIFT, Stage3D.DIST)
-	st7.cam.size = 6.8 * Stage3D.NEAR / Stage3D.DIST
-	st7.minute = 720.0
-	st7._apply_time()
-	var sh := st7._shadow_dir()
+	stl.vp.size = Vector2i(1920, 1080)
+	stl.cam.position = Vector3(10.0, 1.0 + Stage3D.LIFT, Stage3D.DIST)
+	stl.cam.size = 6.8 * Stage3D.NEAR / Stage3D.DIST
+	stl.minute = 720.0
+	stl._apply_time()
+	var sh := stl._shadow_dir()
 	var mains: Array = [10.0]
 	folk.position = Vector3(10.0 + Stage3D.LOD_NEAR * 0.4, 0, 0.6)
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(folk.visible and not folk.lite, "跟主角站一块的街坊该是手办")
 	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(not folk.lite, "中间那一截还是手办（走开时不急着换）")
 	folk.position.x = 10.0 + Stage3D.LOD_FAR + 1.0
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(folk.visible and folk.lite, "镜头里离主角远的该换低模")
 	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(folk.lite, "中间那一截不换回来（不来回闪）")
 	folk.position.x = 10.0 + Stage3D.LOD_NEAR - 0.3
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(not folk.lite, "走近了换回手办")
 	folk.position.x = 40.0
-	st7._folk_lod(folk, true, mains, sh)
+	stl._folk_lod(folk, true, mains, sh)
 	check(not folk.visible and not folk.is_processing(), "出了镜头、影子也落不进来的该藏起来、不摆姿势")
-	var fr := st7._frame_x(0.6)
+	var fr := stl._frame_x(0.6)
 	folk.position.x = fr.y + Stage3D.CULL_PAD + 0.3
-	st7.minute = 420.0  # 早上：太阳在左边低低的，影子往左拖，框外右边一点的人影子落进镜头
-	st7._apply_time()
-	st7._folk_lod(folk, true, mains, st7._shadow_dir())
+	stl.minute = 420.0  # 早上：太阳在左边低低的，影子往左拖，框外右边一点的人影子落进镜头
+	stl._apply_time()
+	stl._folk_lod(folk, true, mains, stl._shadow_dir())
 	check(folk.visible and folk.lite, "框外的人影子落进镜头：留着影子（低模）")
-	st7.folk_lod = false
-	st7._folk_lod(folk, true, mains, sh)
+	stl.folk_lod = false
+	stl._folk_lod(folk, true, mains, sh)
 	check(folk.visible and not folk.lite and folk.is_processing(), "关掉分档就全是手办")
 	folk.queue_free()
 	who.free()
-	st7.free()
+	stl.free()
 	# 移轴：对准人身上，不是对准墙头（地面在屏幕下半截，焦线在地面往上一点）
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
@@ -307,3 +308,39 @@ func _initialize() -> void:
 	if fails == 0:
 		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
+
+
+## 楼里家里的东西：头一回拿到服务器的单子、换家境、换年代都直接摆着，只有真新进门的从 0.85 倍长出来（和 2D 的 HomeLife 一个规矩）
+func _home_grow() -> void:
+	var holder := GDScript.new()
+	holder.source_code = "extends Node\nvar world: Node\nvar home: Node\nvar night := 0.0\nvar weather := \"\"\n"
+	holder.reload()
+	var fst: Node = holder.new()
+	var fw: Node = holder.new()
+	var hm: Node2D = preload("res://scripts/world/home_life.gd").new()
+	fst.world = fw
+	fw.home = hm
+	hm.set_look({"qing": 1, "mei": 1}, "八十年代", "childhood")
+	var hb: Node3D = Stage3D.BUILDERS["building"].new()
+	hb.stage = fst
+	root.add_child(hb)
+	hb.build({"id": "building", "width": 3200, "floors": [260, 720]}, "childhood", "spring")
+	var grew := func() -> Array:
+		hb.tick(0.31, 6.0)
+		var names: Array = []
+		for g in hb._grow:
+			names.append(str((g[0] as Node).name))
+		for i in 3:
+			hb.tick(0.5, 6.0)
+		return names
+	hm.set_items({"qing": ["tv", "radio", "books"], "mei": ["tv"]})
+	check(grew.call().is_empty(), "头一回拿到单子（本来就有的）不该长出来")
+	hm.set_look({"qing": 2, "mei": 1}, "九十年代", "teen")
+	check(grew.call().is_empty(), "换家境、换年代（黑白换彩电）不该长出来")
+	hm.set_items({"qing": ["tv", "radio", "books", "fridge"], "mei": ["tv"]})
+	var g2: Array = grew.call()
+	check(g2 == ["qing_fridge"], "新买的冰箱该长出来，别的不长：%s" % [g2])
+	hb.queue_free()
+	hm.free()
+	fw.free()
+	fst.free()

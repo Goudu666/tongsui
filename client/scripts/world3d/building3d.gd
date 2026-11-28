@@ -28,6 +28,8 @@ var _shown: Dictionary = {}     ## role -> 现在摆着的键单（含样子）
 var _grow: Array = []           ## [节点, 已经长了几秒, x 方向（梅家 -1）]
 var _home_t := 0.0
 var _home_sig := ""
+var _have: Dictionary = {}      ## role -> 上回对过的单子（HomeLife 的物件 id：tv、radio…）
+var _have_ok := false           ## 上回对的时候 2D 那边已经拿到过服务器的单子（没拿到之前是空的，不算「没有」）
 var _fills: Array = []         ## [OmniLight3D, 亮度]：白天屋里的天光（自己按钟点调）
 var _pane_mat: StandardMaterial3D
 
@@ -1074,17 +1076,25 @@ func _bg() -> void:
 # 家里的东西：HomeLife.pick 的键单，每样一个节点
 # ======================================================================
 
-## 两家现在该摆什么：{role: [键@样子…]}；stage 没有（单测里）就按年代摆个小康的底子
-func _wanted() -> Dictionary:
-	var wealth := {"qing": 1, "mei": 1}
-	var items := {"qing": [], "mei": []}
-	var dec: int = int(HomeLife.LOOK_DECADE.get(look, 3))
+## 2D 那边（HomeLife）现在的家境、两家的单子、年代，seen = 拿到过服务器的单子没有；
+## stage 没有（单测里）就按年代摆个小康的底子
+func _home_src() -> Dictionary:
+	var src := {"wealth": {"qing": 1, "mei": 1}, "items": {"qing": [], "mei": []}, "dec": int(HomeLife.LOOK_DECADE.get(look, 3)), "seen": true}
 	if stage != null and "world" in stage and stage.world != null:
 		var hm: Variant = stage.world.get("home")
 		if hm != null and is_instance_valid(hm):
-			wealth = hm.wealth
-			items = hm.items
-			dec = int(hm.decade)
+			src.wealth = hm.wealth
+			src.items = hm.items
+			src.dec = int(hm.decade)
+			src.seen = hm.get("_seen") != false
+	return src
+
+
+## 两家现在该摆什么：{role: [键@样子…]}
+func _wanted(src: Dictionary) -> Dictionary:
+	var wealth: Dictionary = src.wealth
+	var items: Dictionary = src.items
+	var dec: int = src.dec
 	var out := {}
 	for role in ["qing", "mei"]:
 		var w := clampi(int(wealth.get(role, 1)), 0, 2)
@@ -1108,8 +1118,24 @@ func _wanted() -> Dictionary:
 	return out
 
 
+## 对一遍两家的单子。animate 时只有真新进门的东西（这回单子上有、上回对的时候没有）从 0.85 倍长出来，
+## 和 2D 那边（HomeLife._seen）一个规矩：头一回拿到单子（进门时本来就有的）、换家境、换年代（黑白换彩电）、
+## 藏着的时候买的，都直接摆着
 func _update_home(animate: bool) -> void:
-	var want := _wanted()
+	var src := _home_src()
+	var want := _wanted(src)
+	var fresh := {}
+	for role in ["qing", "mei"]:
+		var have: Array = src.items.get(role, []) if src.items.get(role) is Array else []
+		var had: Array = _have.get(role, [])
+		var f: Array = []
+		if animate and _have_ok:
+			for k in have:
+				if not had.has(k):
+					f.append(str(k))
+		fresh[role] = f
+		_have[role] = have.duplicate()
+	_have_ok = bool(src.seen)
 	for role in ["qing", "mei"]:
 		var now: Array = want[role]
 		var before: Array = _shown.get(role, [])
@@ -1128,7 +1154,7 @@ func _update_home(animate: bool) -> void:
 				continue
 			nd.visible = true
 			var m := -1.0 if role == "mei" else 1.0
-			if animate and not before.has(key) and _is_thing(str(key)):
+			if not before.has(key) and (fresh[role] as Array).has(_item_id(str(key))):
 				nd.scale = Vector3(0.85 * m, 0.85, 0.85)
 				_grow.append([nd, 0.0, m])
 			else:
@@ -1136,8 +1162,15 @@ func _update_home(animate: bool) -> void:
 		_shown[role] = now
 
 
-static func _is_thing(key: String) -> bool:
-	return HomeLife._is_item(key.get_slice("@", 0))
+## 摆的键（tv_color_1、radio_case@chest、bookcase@bed、pc_lcd…）是单子上的哪样东西；家境陈设回它自己（单子上没有）
+static func _item_id(key: String) -> String:
+	var k := key.get_slice("@", 0)
+	if k == "bookcase":
+		return "books"
+	for p in ["tv_", "console_", "radio", "pc_"]:
+		if k.begins_with(p):
+			return p.trim_suffix("_")
+	return k
 
 
 ## 搭一样东西：按青家坐标画，节点原点挪到东西的底座中心（长出来的时候按这儿缩放），梅家翻过来
@@ -1648,7 +1681,7 @@ func tick(delta: float, cam_x: float) -> void:
 	_home_t += delta
 	if _home_t >= 0.3:
 		_home_t = 0.0
-		var sig := str(_wanted())
+		var sig := str(_home_src())
 		if sig != _home_sig:
 			_home_sig = sig
 			_update_home(true)

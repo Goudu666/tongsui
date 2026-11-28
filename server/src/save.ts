@@ -149,8 +149,8 @@ function lifeRepair(s: LifeState, c: Content): string[] {
           if (picked && !lifeFindOption(ev, picked)) {
             notes.push("event " + ev.id + " 的选项 " + picked + " 已不存在，重选");
             delete w.event.choices[ROLES[k]];
-            var si = w.event.shadow.indexOf(ROLES[k]);
-            if (si >= 0) w.event.shadow.splice(si, 1);
+            var gone = ROLES[k];
+            w.event.shadow = w.event.shadow.filter(function (x) { return x !== gone; }); // 不原地 splice（宿主对象上会留空位）
           }
         }
       }

@@ -229,6 +229,45 @@ function restart(env, id) {
     assert.throws(() => env.rpc("rpcLifelineOpen", "user-a", { lifelineId: env.id }), /暂时打不开[\s\S]*存档版本 99/);
     assert.equal(env.record(env.id).life.version, 99, "打不开的存档不能被改写");
   }
+
+  // 4d. 欠着的话里有空位（11-28 真机：旧服务器在 Goja 宿主对象上 splice 回过的话，存档里留下 owed.qing = [null]，
+  // 下一个快照崩、房间出错，lifeline_open 每回都在 duetRepair 上抛，这条线再也打不开）：照样拉得起来、空位放下、过得下去
+  {
+    const env = startedRoom();
+    env.R.leave([pa, pb]);
+    restart(env, env.id);
+    const saved = env.record(env.id).life;
+    const real = { turn: saved.turn, age: 3, label: "3 岁 · 立春", eventId: "s1_door", shadow: "knock", partner: "candy", guess: null, outcome: "miss" };
+    saved.duet = { know: { qing: [0, 0], mei: [0, 0] }, like: { qing: [0, 1], mei: [0, 0] }, owed: { qing: [null, real], mei: [null] }, epitaph: [] };
+    logger.lines.length = 0;
+    const open = env.rpc("rpcLifelineOpen", "user-a", { lifelineId: env.id });
+    const R3 = room(env.nk, open.matchId);
+    const sa3 = { userId: "user-a", sessionId: "sa3" };
+    R3.join([sa3]);
+    assert.deepEqual(J(R3.life().duet.owed), { qing: [real], mei: [] }, "空位放下，真的那句还欠着");
+    assert.ok(logger.lines.some(([lv, t]) => lv === "info" && t.includes("空的")), "放下空位要写进服务器日志");
+    const snap = R3.to(sa3, OP.SNAPSHOT).at(-1).data;
+    assert.equal(snap.life.duet.owed.qing.length, 1, "快照里照样有那句欠着的话");
+    R3.loop([R3.msg(sa3, OP.ECHO, { turn: real.turn, optionId: "candy" })]);
+    assert.deepEqual(J(R3.life().duet.owed.qing), [], "回完话拿掉，不留空位");
+    for (let i = 0; i < 2000; i++) assert.equal(R3.loop(), true, "回完话的房间要能一直跑下去");
+  }
+  // 存档里的数组不许原地缩短：真 Nakama 上存档是 Goja 宿主对象，splice / shift 改长短会留下 undefined 空位（本地 V8 测不出来）。
+  // 要拿掉东西就整条换成 filter / slice 出来的新数组。只在函数里自己建的临时数组上用的，写进白名单
+  {
+    const ok = new Set(["pal.ts:todo.shift"]);
+    const files = ["duet.ts", "legacy.ts", "save.ts", "sim.ts", "world.ts", "growth.ts", "main.ts", "family.ts", "pull.ts", "era.ts", "home.ts", "pal.ts"];
+    const bad = [];
+    for (const f of files) {
+      let src;
+      try { src = repo("server/src/" + f); } catch { continue; }
+      for (const m of src.matchAll(/([\w.\]\[]+)\.(splice\(|shift\(\)|pop\(\)|unshift\(|length = )/g)) {
+        const key = `${f}:${m[1].split(".").pop()}.${m[2].replace(/\W/g, "")}`;
+        if (!ok.has(key)) bad.push(`${f}: ${m[0]}`);
+      }
+    }
+    assert.deepEqual(bad, [], "存档里的数组别原地缩短，换成 filter / slice 出来的新数组再赋回去");
+  }
   console.log(`✓ 内容变更：12 条人生中途删掉正在用的事件/行动（共摘掉 ${fixedTotal} 处悬空引用）仍过完一生 / 抽卡阶段重抽 / v2 存档升级 / 悬空引用经 lifeline_open 自动修复并记日志 / 未来版本存档拒绝打开`);
 }
 

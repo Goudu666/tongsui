@@ -15,6 +15,7 @@ var out_dir := "user://pilot"
 var every := 20.0
 var max_minutes := 240.0
 var lives := 1
+var resume := ""  ## --resume=<线 id>：接着过一条已经开了的线（查卡住的那一刻用），不新开
 var main: Node
 var t0 := 0
 var _log: FileAccess
@@ -45,6 +46,8 @@ func _initialize() -> void:
 			max_minutes = float(a.trim_prefix("--minutes="))
 		elif a.begins_with("--lives="):
 			lives = int(a.trim_prefix("--lives="))
+		elif a.begins_with("--resume="):
+			resume = a.trim_prefix("--resume=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	DirAccess.remove_absolute("user://guide.cfg")  # 小纸条从头出，和头一回玩的人一样
 	_log = FileAccess.open(out_dir + "/timeline.jsonl", FileAccess.WRITE)
@@ -80,7 +83,10 @@ func _run() -> void:
 		print("PILOT 标题页找不到「一个人过」")
 	await _wait(4.0)
 	await _snap("001_solo")
-	main.net.create_lifeline("小满", true, "阿蘅")
+	if resume != "":
+		main.net.open_lifeline(resume)
+	else:
+		main.net.create_lifeline("小满", true, "阿蘅")
 	while not _done:
 		await _wait(0.5)
 		_tick()
@@ -180,6 +186,29 @@ func _describe() -> String:
 	for b in _buttons():
 		out.append("[%s]" % str(b.text).replace("\n", " ").substr(0, 16))
 	return "page=%s modal=%s card=%s buttons=%s" % [main._page_id, _modal_title(), str(main.day_card != null), " ".join(out)]
+
+
+## 点不着的时候看看那一点上是谁：Godot 认的「鼠标底下那个」，再加上所有盖着这一点、会吃点击的界面节点（层号、路径、透明度）
+func _under(pos: Vector2) -> String:
+	var mv := InputEventMouseMotion.new()
+	mv.position = pos
+	mv.global_position = pos
+	Input.parse_input_event(mv)
+	var hov: Control = root.gui_get_hovered_control()
+	var out := ["hovered=%s" % (str(hov.get_path()) if hov != null else "null")]
+	for c in _find(root, func(n): return n is Control and n.is_visible_in_tree() and n.mouse_filter != Control.MOUSE_FILTER_IGNORE and n.get_global_rect().has_point(pos)):
+		var layer := 0
+		var p: Node = c
+		while p != null:
+			if p is CanvasLayer:
+				layer = p.layer
+				break
+			p = p.get_parent()
+		var ctl: Control = c
+		if ctl is BaseButton or ctl == main.modal_body:
+			continue
+		out.append("L%d %s(%s a=%.2f)" % [layer, str(ctl.get_path()).replace("/root/Main/", ""), "STOP" if ctl.mouse_filter == Control.MOUSE_FILTER_STOP else "PASS", ctl.modulate.a * ctl.self_modulate.a])
+	return " | ".join(out)
 
 
 ## 只找界面：3D 街景、2D 地图里的节点成千上万，不往里钻（钻一回要几百毫秒）
@@ -315,5 +344,7 @@ func _press(b: BaseButton) -> void:
 		if is_instance_valid(b) and b.pressed.is_connected(cb):
 			b.pressed.disconnect(cb)
 		print("PILOT 点了没反应：「%s」 at %s  %s" % [label, str(pos), _describe()])
+		if _ignored <= 40 or _ignored % 20 == 0:
+			print("PILOT   底下是：%s" % _under(pos))
 		if _ignored <= 12:
 			_shot("ignored")

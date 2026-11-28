@@ -49,6 +49,10 @@ func _ready() -> void:
 	_card.alignment = BoxContainer.ALIGNMENT_CENTER
 	_card.add_theme_constant_override("separation", 24)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 卡上的字、画、成绩单一律不接点击（点击都归 _sheet）。卡揭开以后这些节点还挂着、只是透明了：
+	# 里头有一个默认吃点击的（空白的 Control、竖线 ColorRect），就会隐身盖在屏幕正中，吞掉底下弹窗选项的点击，
+	# 一直吞到下一张卡来把它们换掉（真机试玩里一件默契事件因此三分钟点不动）
+	_card.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_card.modulate.a = 0.0
 	add_child(_card)
 
@@ -158,6 +162,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(col)
 		var bar := ColorRect.new()
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.color = Color(P.PAPER, 0.35)
 		bar.custom_minimum_size = Vector2(3, 520)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -313,8 +318,10 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	cap.add_theme_font_override("font", f)
 	cap.add_theme_font_size_override("font_size", 24)
 	cap.add_theme_color_override("font_color", Color(P.PAPER, 0.45))
-	col.add_child(Control.new())  # 和正文隔开一点
-	col.get_child(-1).custom_minimum_size.y = 24
+	var gap := Control.new()  # 和正文隔开一点
+	gap.custom_minimum_size.y = 24
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(gap)
 	col.add_child(cap)
 	return col
 

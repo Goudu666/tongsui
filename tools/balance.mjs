@@ -24,6 +24,9 @@ const QUIET = args.includes("--quiet");
 const TRACE = arg("trace", null);
 const CHAIN = Math.max(1, Number(arg("chain", 1)));
 const MARKS = args.includes("--marks");
+// --from K：种子从第 K 条人生起编（几个进程分头跑同一批人生）；--raw <路径>：把每条人生、每个人的原始一行写出来（tools/variety.mjs 读）
+const FROM = Number(arg("from", 0));
+const RAW_OUT = arg("raw", null);
 const traceLog = [];
 
 // --build <路径>：换一份编译好的规则来跑（比如拿改之前的分支做对照）
@@ -250,7 +253,7 @@ const pairs = []; // 每条人生一行
 let legacy = undefined;
 const t0 = Date.now();
 for (let i = 0; i < LIVES; i++) {
-  const seed = (i + 1) * 2654435761 >>> 0;
+  const seed = (FROM + i + 1) * 2654435761 >>> 0;
   const R = rng(seed);
   const cfg = {
     bots: { qing: BOTS[Math.floor(R() * BOTS.length)], mei: BOTS[Math.floor(R() * BOTS.length)] },
@@ -271,6 +274,8 @@ for (let i = 0; i < LIVES; i++) {
     seed, cfg, turns: s.turn, ending: s.ending.pair, bond: { ...s.bond }, memories: s.memories.length, rate: st.rate, mirrors: st.mirrors, together: st.together,
     bondTrack: out.bondTrack, helps: has("legacyHelps") ? G("legacyHelps")(s) : 0, noted: s.noted ?? [], life: s.life ?? 1, traces: [...(s.legacy?.traces ?? [])], marks: [...(s.legacy?.marks ?? [])],
     seenEvents: s.log.filter((e) => e.kind !== "day").flatMap((e) => [e.events.qing, e.events.mei]).filter(Boolean),
+    // 每个人各自碰上的事和那天几岁（tools/variety.mjs 量一局一局有多不一样）
+    seenBy: Object.fromEntries(ROLES.map((r) => [r, s.log.filter((e) => e.events[r] && (e.kind === "mirror" || e.kind === "solo")).map((e) => [e.events[r], e.age])])),
   });
   for (const r of ROLES) {
     const p = s.persons[r];
@@ -278,6 +283,7 @@ for (let i = 0; i < LIVES; i++) {
       seed, role: r, bot: cfg.bots[r], pairing: cfg.pairing, family: p.familyId, talent: p.talentId, born: out.born[r], final: { ...p.stats },
       died: p.diedAtAge, money: p.money, mood: out.mood[r], ending: s.ending.lives[r], track: out.track[r],
       wealth: C.families.find((f) => f.id === p.familyId).wealth, heirloom: out.rolls[r].heirloomId ?? null, left: s.left ? s.left[r] : null,
+      ...(RAW_OUT ? { flags: [...p.flags] } : {}),
     });
   }
 }
@@ -446,6 +452,7 @@ if (C.remembered) {
   }
 }
 
+if (RAW_OUT) writeFileSync(RAW_OUT, JSON.stringify({ pairs, people }));
 if (JSON_OUT) {
   writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
   log(`\n原始统计写到了 ${JSON_OUT}`);

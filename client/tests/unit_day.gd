@@ -46,6 +46,19 @@ func _card() -> void:
 	_check(DayCard.pace_text(g).contains("来得及"), "三个日子够得上、还剩四个：来得及")
 	g.pace = 6
 	_check(DayCard.pace_text(g).contains("加把劲"), "要六个、只剩四个：加把劲")
+	# 要的日子比剩下的两倍还多：不说加把劲，照实说够不着，指一条近一点的（服务器的 alt）
+	g.pace = 20
+	var far := DayCard.pace_text(g)
+	_check(not far.contains("加把劲") and far.contains("够不着") and far.contains("纸带"), "要二十个、只剩四个：够不着，没有 alt 让人看纸带：%s" % far)
+	g.alt = {"line": "普通班", "unit": "分", "have": 65, "need": 68, "ok": false}
+	_check(DayCard.pace_text(g).contains("近一点的是「普通班」，还差 3 分"), "指那条近一点的：%s" % DayCard.pace_text(g))
+	g.alt = {"line": "普通班", "unit": "分", "have": 70, "need": 68, "ok": true}
+	_check(DayCard.pace_text(g).contains("「普通班」已经够着了"), "近的那条已经够着了：守住它")
+	g.erase("alt")
+	g.pace = 2
+	g.turns = 0
+	_check(DayCard.pace_text(g).contains("明天就是") and not DayCard.pace_text(g).contains("加把劲"), "明天开考、今天挪过：不说加把劲")
+	g.turns = 4
 	g.erase("pace")
 	_check(DayCard.pace_text(g).contains("没往上挪"), "今天没挪")
 	g.turns = 0

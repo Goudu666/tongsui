@@ -664,6 +664,12 @@ interface DayGoal {
   pace?: number;
   /** 今天新够上的线 */
   crossed?: string[];
+  /**
+   * 照今天这样来不及（pace 比剩下的日子多）时，纸带上近一点、够得着的那条（world.ts → worldDayAlt）：
+   * 没够着的线里照今天挪的速度剩下的日子够得上、差得最少的那条；没有就是已经够着的线里最高的那条（守住它）。
+   * 客户端（day_card.gd → pace_text）在「这一回多半够不着了」后面指给人看。旧安装包不认也不碍事
+   */
+  alt?: { line: string; unit: string; have: number; need: number; ok: boolean };
 }
 
 interface LifeState {

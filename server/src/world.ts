@@ -449,7 +449,31 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
     if (g.lines[j].ok && h0 !== undefined && h0 < g.lines[j].need) crossed.push(g.lines[j].text);
   }
   if (crossed.length) out.crossed = crossed;
+  if (out.pace !== undefined && out.pace > g.turns) {
+    var alt = worldDayAlt(g, pick, gain, moved);
+    if (alt) out.alt = { line: alt.text, unit: alt.unit, have: alt.have, need: alt.need, ok: alt.ok };
+  }
   return out;
+}
+
+/**
+ * 正在冲的那条照今天这样来不及：纸带上近一点、够得着的那条。没够着的线里，今天挪过的照它自己的速度、
+ * 没挪过的（同一个单位）照今天冲的那条挪的速度，剩下的日子够得上的，差得最少的那条；
+ * 一条都没有就是已经够着的线里最高的（先守住它）。都没有返回 null
+ */
+function worldDayAlt(g: GoalView, pick: GoalLine, gain: (l: GoalLine) => number, moved: number): GoalLine | null {
+  var near: GoalLine | null = null, kept: GoalLine | null = null;
+  var room = Math.max(g.turns, 0);
+  for (var i = 0; i < g.lines.length; i++) {
+    var l = g.lines[i];
+    if (l === pick) continue;
+    if (l.ok) { if (!kept || l.need > kept.need) kept = l; continue; }
+    var short = l.need - l.have;
+    var rate = gain(l) > 0 ? gain(l) : l.unit === pick.unit ? moved : 0;
+    if (rate <= 0 || short > rate * room) continue;
+    if (!near || short < near.need - near.have) near = l;
+  }
+  return near || kept;
 }
 
 // ---------- 走动 ----------

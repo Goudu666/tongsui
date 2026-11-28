@@ -1,6 +1,6 @@
 extends SceneTree
 ## 「接话」界面的单测（不需要服务器）：godot --headless --path client -s res://tests/unit_duet.gd
-## 用真的主场景 + 一个只记账的假联机层，把 默契事件选项 / 三种结算 / 回话 / 结局闲话 各走一遍。
+## 用真的主场景 + 一个只记账的假联机层，把 默契事件选项 / 三种结算 / 回话 各走一遍。
 
 const Op := preload("res://scripts/net/protocol.gd")
 const Resonance := preload("res://scripts/ui/resonance.gd")
@@ -160,13 +160,12 @@ func _run() -> void:
 	main._on_log_entries({"entries": [theirs]})
 	check(not main.modal.visible and main.toast_label.text.contains("梅回了「%s」那天的话" % ev.title), "没补上只提一句：" + main.toast_label.text)
 
-	# ---- 结局多出来的几句 ----
-	check(main.duet.ending_lines() == ["影子替梅去过 1 回，有 0 回选得跟本人一样。"], "结局闲话")
+	# ---- 老服务器没有 duet ----（结局那几句闲话归 ui/life_summary.gd 读，见 unit_summary.gd）
 	main.life.erase("duet")
-	check(main.duet.ending_lines().is_empty() and main.duet.owed_list().is_empty(), "老服务器没有 duet 也不出错")
+	check(main.duet.owed_list().is_empty(), "老服务器没有 duet 也不出错")
 
 	if fails == 0:
-		print("✓ 接话界面：默契事件选了就发 / 三种结算和印 / 回话（盲答、先不说、不提了、过期不问）/ 对门回话 / 结局闲话")
+		print("✓ 接话界面：默契事件选了就发 / 三种结算和印 / 回话（盲答、先不说、不提了、过期不问）/ 对门回话 / 老服务器")
 	main.queue_free()
 	await process_frame
 	quit(1 if fails > 0 else 0)

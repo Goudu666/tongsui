@@ -20,6 +20,8 @@ const args = process.argv.slice(2);
 const arg = (name, dflt) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : dflt; };
 const LIVES = Number(arg("lives", 1200));
 const JSON_OUT = arg("json", null);
+// --seen <路径>：每世两个人各自按先后碰上的事和读到的结果（tools/text-lint.mjs --seen 拿它量一世里读到的重复、两世之间有多像）
+const SEEN_OUT = arg("seen", null);
 const QUIET = args.includes("--quiet");
 const TRACE = arg("trace", null);
 const CHAIN = Math.max(1, Number(arg("chain", 1)));
@@ -271,6 +273,7 @@ for (let i = 0; i < LIVES; i++) {
     seed, cfg, turns: s.turn, ending: s.ending.pair, bond: { ...s.bond }, memories: s.memories.length, rate: st.rate, mirrors: st.mirrors, together: st.together,
     bondTrack: out.bondTrack, helps: has("legacyHelps") ? G("legacyHelps")(s) : 0, noted: s.noted ?? [], life: s.life ?? 1, traces: [...(s.legacy?.traces ?? [])], marks: [...(s.legacy?.marks ?? [])],
     seenEvents: s.log.filter((e) => e.kind !== "day").flatMap((e) => [e.events.qing, e.events.mei]).filter(Boolean),
+    read: SEEN_OUT ? { families: { qing: s.persons.qing.familyId, mei: s.persons.mei.familyId }, log: s.log.filter((e) => e.kind !== "day" && (e.events.qing || e.events.mei)).map((e) => [e.age, e.events.qing, e.events.mei, e.choices.qing, e.choices.mei, e.text || ""]) } : null,
   });
   for (const r of ROLES) {
     const p = s.persons[r];
@@ -449,6 +452,10 @@ if (C.remembered) {
 if (JSON_OUT) {
   writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
   log(`\n原始统计写到了 ${JSON_OUT}`);
+}
+if (SEEN_OUT) {
+  writeFileSync(SEEN_OUT, JSON.stringify({ lives: pairs.map((p) => ({ seed: p.seed, bots: p.cfg.bots, pairing: p.cfg.pairing, ...p.read })) }));
+  log(`\n每世碰上的事写到了 ${SEEN_OUT}`);
 }
 export { report };
 

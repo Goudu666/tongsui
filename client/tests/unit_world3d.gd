@@ -273,28 +273,28 @@ func _initialize() -> void:
 	# 搭新图、编 shader 偶尔卡一两帧几百毫秒：一帧最多算 WATCH_CAP，不该就此退回 2D
 	Stage3D.set_mode("auto", false)
 	fell[0] = false
-	var st7 := Stage3D.new()
-	root.add_child(st7)
-	st7.fell_back.connect(func(): fell[0] = true)
+	var stw := Stage3D.new()
+	root.add_child(stw)
+	stw.fell_back.connect(func(): fell[0] = true)
 	# 一台 33 帧的手机：窗口里卡一下 1.5 秒（不夹的话平均 47 ms，过线）
 	for i in 260:
-		st7._watch(1.5 if i == 80 else 0.03)
+		stw._watch(1.5 if i == 80 else 0.03)
 	check(not fell[0] and not Stage3D.auto_off, "33 帧的手机测速时卡一下 1.5 秒不该退回 2D")
 	# 量完以后菜单里再选一次「自动」：从头再量（以前这次运行就不量了）
-	check(st7._watched, "量完该记下量过了")
+	check(stw._watched, "量完该记下量过了")
 	Stage3D.set_mode("auto", false)
-	st7._watch(0.016)
-	check(not st7._watched and st7._watch_n == 0, "再选一次自动该从头量")
+	stw._watch(0.016)
+	check(not stw._watched and stw._watch_n == 0, "再选一次自动该从头量")
 	# 还没量完就搭了一张新图（出生在楼里、一开局下楼）：从头量（跳过头一秒半），不把搭图那几帧算进去
-	st7._watch_t = 3.0
-	st7._watch_n = 50
-	st7.show_scene({"id": "street", "width": 4000, "floors": [760]})
-	check(st7._watch_t == 0.0 and st7._watch_n == 0, "搭了新图该从头量")
-	st7._watch_t = 3.0
-	st7.show_scene({"id": "hospital", "width": 2800, "floors": [760]})
-	st7.show_scene({"id": "street", "width": 4000, "floors": [760]})
-	check(st7._watch_t == 3.0, "回到留着的图不重搭，也不用重量")
-	st7.free()
+	stw._watch_t = 3.0
+	stw._watch_n = 50
+	stw.show_scene({"id": "street", "width": 4000, "floors": [760]})
+	check(stw._watch_t == 0.0 and stw._watch_n == 0, "搭了新图该从头量")
+	stw._watch_t = 3.0
+	stw.show_scene({"id": "hospital", "width": 2800, "floors": [760]})
+	stw.show_scene({"id": "street", "width": 4000, "floors": [760]})
+	check(stw._watch_t == 3.0, "回到留着的图不重搭，也不用重量")
+	stw.free()
 	Stage3D.set_mode("on", false)
 	var st6 := Stage3D.new()
 	for i in 120:

@@ -815,12 +815,15 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
   var prevAge = lifeTimeAt(s.turn).age;
+  var sleeps: string[] = [];
+  var sleepers: string[] = [];
   for (var i = 0; i < ROLES.length; i++) {
     var p = persons[ROLES[i]];
     if (!p.alive) continue;
     // 晚上过完都去睡了。累狠了的人倒头就睡，第二天也缓不过来
     var tired = p.needs.energy < 15;
-    parts.push(p.name + (tired ? "累得倒头就睡" : "睡得很香"));
+    sleeps.push(tired ? "累得倒头就睡" : "睡得很香");
+    sleepers.push(p.name);
     if (p.dayStart) {
       var gain: Partial<Stats> = {};
       for (var gk = 0; gk < STAT_KEYS.length; gk++) {
@@ -835,6 +838,9 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     p.needs.energy = tired ? 65 : 90;
     p.needs.mood = Math.round(p.needs.mood * 0.6 + 60 * 0.4);
   }
+  // 两个人一个样就并成一句（「两个人都睡得很香」），不一样才各说各的
+  if (sleeps.length === 2 && sleeps[0] === sleeps[1]) parts.push("两个人都" + sleeps[0]);
+  else for (var si = 0; si < sleeps.length; si++) parts.push(sleepers[si] + sleeps[si]);
   summary.text = "这一天过去了。" + parts.join("，") + "。";
   out.push(summary);
   s.log.push(summary);

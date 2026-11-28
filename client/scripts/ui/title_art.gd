@@ -1,13 +1,16 @@
 extends Control
 ## 标题页的画面（横屏；按钮由 main.gd 摆在 buttons_rect() 里）：
-##   整屏铺一张主视觉 res://art/keyart/title.jpg：傍晚的河边，两个半大孩子背着书包往铁桥走
-##   （tools/shots/keyart.gd 在游戏里摆拍，tools/art/keyart.py 出图，和商店图是同一张底片）
-##   左边一层纸色慢慢盖上来，标志、一句话、按钮印在纸上；画从右边透出来
-##   画面慢慢推拉，夕阳那边飘着光里的尘；四角裁切线、一排色标：这是一张还没裁的印刷打样
-## 没有这张图时退回纯纸色。
+##   底下是活的 3D（world3d/title3d.gd）：3 号楼楼顶的傍晚，两个刚上中学的孩子坐在女儿墙上说话，
+##   背后是海河、铁桥、对岸一格格亮起来的窗；镜头慢慢推近、退回，风吹着晾的床单、落叶、鸽子。
+##   一打开先铺静帧 res://art/keyart/title.jpg（同一个镜头拍下来的，tools/shots/keyart3d.gd），
+##   3D 搭好、头几帧画出来以后静帧化开，画面就「活」了；手机扛不住（画面设成 2D、自动模式量出来太卡）就一直是静帧。
+##   左边一层纸色盖上来，标志、一句话、按钮印在纸上；画从右边透出来；夕阳那边飘着光里的尘；
+##   四角裁切线、一排色标：这是一张还没裁的印刷打样。
+## 没有静帧、也没有 3D 时退回纯纸色。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Title3D := preload("res://scripts/world3d/title3d.gd")
 
 const ART := "res://art/keyart/title.jpg"
 const LEFT := 96.0       ## 左栏离屏幕左边
@@ -17,12 +20,18 @@ const LOGO_R := 150.0
 const FADE_SOLID := 0.62  ## 纸色从左往右：这一段几乎盖满（相对左栏右边）
 const DRIFT := 46.0      ## 一来一回推拉一次（秒）
 const MOTES := 34
+const LIVE_IN := 1.2     ## 静帧化成活的 3D 用多久（秒）
+const LIVE_WAIT := 4     ## 3D 搭好以后先画几帧（头几帧编译 shader 会卡）再化开
 
 var _t := 0.0
 var _inset := Vector2.ZERO
 var _tex: Texture2D
 var _fade: GradientTexture2D
 var _motes: Array = []
+var live: Control = null  ## 活的 3D（title3d.gd）；null = 只有静帧
+var _live_a := 0.0       ## 3D 盖住静帧几成（0 只有静帧 → 1 只有 3D）
+var _live_frames := 0
+var _live_gone := false  ## 量出来太卡、拆掉了：静帧再化回来
 
 
 func _ready() -> void:
@@ -42,6 +51,24 @@ func _ready() -> void:
 	rng.seed = 11
 	for i in MOTES:
 		_motes.append(Vector4(rng.randf(), rng.randf(), rng.randf_range(1.6, 4.2), rng.randf() * TAU))
+	# 先把静帧铺上（这一帧就看得见），下一帧再搭 3D（主线程上搭一整片楼顶要几百毫秒）
+	if Title3D.live_ok():
+		_start_live.call_deferred()
+
+
+func _start_live() -> void:
+	if not is_inside_tree() or live != null:
+		return
+	live = Title3D.new()
+	live.show_behind_parent = true  # 画在这一层的 _draw（静帧、纸、标志、字）底下
+	live.visible = false            # 头几帧（编译 shader）先藏在静帧后面画着，画顺了静帧再化开
+	add_child(live)
+	live.gave_up.connect(_on_live_gave_up)
+
+
+## 手机扛不住：3D 化回静帧、拆掉
+func _on_live_gave_up() -> void:
+	_live_gone = true
 
 
 ## 屏幕比 16:9 高（平板）时，整个版面往下挪，上下居中
@@ -58,31 +85,45 @@ func buttons_rect() -> Rect2:
 	return Rect2(_left(), 600.0 + _drop(), COL_W, 0.0)
 
 
-## 画铺在哪儿：盖满屏幕，右边对齐（两个人在画的右三分之二处），慢慢推拉
+## 静帧铺在哪儿：盖满屏幕、居中裁（和 3D 镜头一样按高度定取景：宽屏多看两边），只有静帧时慢慢推拉。
+## 一开始（_t = 0）正好是 3D 镜头的起点，静帧化成 3D 时对得上
 func art_rect() -> Rect2:
 	if _tex == null:
 		return Rect2(Vector2.ZERO, size)
 	var ts := Vector2(_tex.get_size())
-	var k := 0.5 - 0.5 * cos(_t / DRIFT * TAU)
+	var k := 0.0 if live != null else 0.5 - 0.5 * cos(_t / DRIFT * TAU)
 	var s := maxf(size.x / ts.x, size.y / ts.y) * lerpf(1.0, 1.045, k)
 	var sz := ts * s
-	# 宽出来的部分大多裁左边（左边反正盖着纸）
-	var x := (size.x - sz.x) * lerpf(0.86, 0.94, k)
-	var y := (size.y - sz.y) * 0.62
+	var x := (size.x - sz.x) * lerpf(0.5, 0.62, k)
+	var y := (size.y - sz.y) * 0.5
 	return Rect2(Vector2(x, y), sz)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	if live != null:
+		if _live_gone:
+			_live_a = maxf(0.0, _live_a - delta / LIVE_IN)
+			if _live_a <= 0.0:
+				live.queue_free()
+				live = null
+		else:
+			_live_frames += 1
+			if _live_frames > LIVE_WAIT:
+				_live_a = minf(1.0, _live_a + delta / LIVE_IN)
+		if live != null:
+			live.visible = _live_a > 0.0
 	queue_redraw()
 
 
 func _draw() -> void:
 	var f := P.font()
 	var a := clampf(_t / 0.9, 0.0, 1.0)
-	if _tex != null:
+	if _tex != null or live != null:
 		var r := art_rect()
-		draw_texture_rect(_tex, r, false, Color(1, 1, 1, a))
+		# 静帧：3D 完全盖住以后就不画了（省一张满屏贴图）
+		if _tex != null and _live_a < 1.0:
+			draw_texture_rect(_tex, r, false, Color(1, 1, 1, a * (1.0 - _live_a)))
 		_draw_motes(r, a)
 		# 左边铺纸：标志和按钮印在纸上
 		var fw := _left() + COL_W + 420.0

@@ -16,6 +16,21 @@ func check(ok: bool, what: String) -> void:
 		printerr("✗ ", what)
 
 
+## 看得见的网格（父节点一路都没藏）
+func _shown_meshes(n: Node3D) -> Array:
+	var res: Array = []
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var on := true
+		var cur: Node = mi
+		while cur != null and cur != n.get_parent():
+			if cur is Node3D and not (cur as Node3D).visible:
+				on = false
+			cur = cur.get_parent()
+		if on:
+			res.append(mi)
+	return res
+
+
 func _initialize() -> void:
 	# 小人：每个人每个岁数都有完整的关节；身高照 actor.gd 的 HEIGHT（梅矮 6 厘米）
 	for r in ["qing", "mei"]:
@@ -139,6 +154,81 @@ func _initialize() -> void:
 		var want := (p - center) / view.y
 		check(absf(sx - want.x) < 0.001 and absf(-sy - want.y) < 0.001, "3D 相机和 2D 镜头没对上：%s" % p)
 	st3.free()
+	# 远处的街坊换低模：部件并成几块（照样描边），骨头跟着关节走；走近了换回手办（部件原样还在）；重搭以后旧的低模作废
+	var st7 := Stage3D.new()
+	var who := Node2D.new()
+	var folk := Figure.new()
+	root.add_child(folk)
+	folk.build("folk", "young", st7._folk_look(who))
+	var full_n := _shown_meshes(folk)
+	folk.set_lite(true)
+	var lite_n := _shown_meshes(folk)
+	check(folk.lite and lite_n.size() <= (6 if folk.j.has("skirt") else 5) and full_n.size() >= 20, "低模该只剩身子、头发、脸、（裙子、）脚底的影子几块：手办 %d 块，低模 %d 块" % [full_n.size(), lite_n.size()])
+	var lined := 0
+	for mi: MeshInstance3D in lite_n:
+		var all := true
+		for k in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(k)
+			all = all and m != null and m.next_pass != null
+		if all:
+			lined += 1
+	check(lined == lite_n.size() - 1, "低模照样描边（脚底的影子除外）：%d / %d 块" % [lined, lite_n.size()])
+	folk.walking = true
+	for i in 8:
+		folk.phase = fmod(folk.phase + 0.07, 1.0)
+		folk._process(0.033)
+	for jn in ["hand_l", "an_r", "head"]:
+		var jt: Node3D = folk.j[jn]
+		var want3 := Transform3D.IDENTITY
+		var cur: Node = jt
+		while cur != folk:
+			want3 = (cur as Node3D).transform * want3
+			cur = cur.get_parent()
+		var got: Vector3 = folk._skel.get_bone_global_pose(folk._bones.find(jt)).origin
+		check(got.distance_to(want3.origin) < 0.001, "低模的骨头 %s 没跟上关节：%s ≠ %s" % [jn, got, want3.origin])
+	folk.set_lite(false)
+	check(not folk.lite and _shown_meshes(folk).size() == full_n.size(), "换回手办该和原来一样")
+	folk.set_lite(true)
+	folk.build("folk", "old", st7._folk_look(who))
+	check(not folk.lite and folk._skel == null, "重搭以后旧的低模作废")
+	# 远近分档：跟主角近的原样，远的低模，中间那截不来回换；出了镜头、影子也落不进来的藏起来、不摆姿势
+	st7.vp.size = Vector2i(1920, 1080)
+	st7.cam.position = Vector3(10.0, 1.0 + Stage3D.LIFT, Stage3D.DIST)
+	st7.cam.size = 6.8 * Stage3D.NEAR / Stage3D.DIST
+	st7.minute = 720.0
+	st7._apply_time()
+	var sh := st7._shadow_dir()
+	var mains: Array = [10.0]
+	folk.position = Vector3(10.0 + Stage3D.LOD_NEAR * 0.4, 0, 0.6)
+	st7._folk_lod(folk, true, mains, sh)
+	check(folk.visible and not folk.lite, "跟主角站一块的街坊该是手办")
+	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
+	st7._folk_lod(folk, true, mains, sh)
+	check(not folk.lite, "中间那一截还是手办（走开时不急着换）")
+	folk.position.x = 10.0 + Stage3D.LOD_FAR + 1.0
+	st7._folk_lod(folk, true, mains, sh)
+	check(folk.visible and folk.lite, "镜头里离主角远的该换低模")
+	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
+	st7._folk_lod(folk, true, mains, sh)
+	check(folk.lite, "中间那一截不换回来（不来回闪）")
+	folk.position.x = 10.0 + Stage3D.LOD_NEAR - 0.3
+	st7._folk_lod(folk, true, mains, sh)
+	check(not folk.lite, "走近了换回手办")
+	folk.position.x = 40.0
+	st7._folk_lod(folk, true, mains, sh)
+	check(not folk.visible and not folk.is_processing(), "出了镜头、影子也落不进来的该藏起来、不摆姿势")
+	var fr := st7._frame_x(0.6)
+	folk.position.x = fr.y + Stage3D.CULL_PAD + 0.3
+	st7.minute = 420.0  # 早上：太阳在左边低低的，影子往左拖，框外右边一点的人影子落进镜头
+	st7._apply_time()
+	st7._folk_lod(folk, true, mains, st7._shadow_dir())
+	check(folk.visible and folk.lite, "框外的人影子落进镜头：留着影子（低模）")
+	st7.folk_lod = false
+	st7._folk_lod(folk, true, mains, sh)
+	check(folk.visible and not folk.lite and folk.is_processing(), "关掉分档就全是手办")
+	folk.queue_free()
+	who.free()
+	st7.free()
 	# 移轴：对准人身上，不是对准墙头（地面在屏幕下半截，焦线在地面往上一点）
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
@@ -215,5 +305,5 @@ func _initialize() -> void:
 	st5.free()
 	st6.free()
 	if fails == 0:
-		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学 3D、年代季节、相机对齐、画面设置和太卡退回 2D")
+		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)

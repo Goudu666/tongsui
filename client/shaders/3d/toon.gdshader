@@ -35,9 +35,11 @@ uniform float crease = 0.7;       // 网格顶点色压暗多少（关节、领�
 uniform float grad = 0.2;         // 亮面里头也有一点渐变（正对光最亮，往交界慢慢暗）：手办上色的感觉
 uniform float hem = 0.0;          // 下摆 / 袖口一道深一点的边（物体空间 y 低于 hem_y）
 uniform float hem_y = -10.0;
+uniform float vcol = 0.0;         // 远处街坊的低模（figure3d 的 set_lite）：各部件并成一张蒙皮网格，底色在 UV、UV2.x，下摆压暗在 UV2.y
 
 varying vec3 obj;
 varying vec3 objn;
+varying vec3 vbase;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -50,10 +52,11 @@ float noise(vec2 p) {
 void vertex() {
 	obj = VERTEX;
 	objn = NORMAL;
+	vbase = vec3(UV, UV2.x) * UV2.y;
 }
 
 void fragment() {
-	vec3 c = base;
+	vec3 c = vcol > 0.5 ? vbase : base;
 	if (stripes > 0.5) {
 		float y = obj.y / stripe_pitch;
 		float aa = fwidth(y) * 0.8;

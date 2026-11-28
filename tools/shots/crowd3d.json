@@ -1,0 +1,11 @@
+[
+  {"name": "pri_morning", "scene": "primary", "x": 420, "gap": 110, "minute": 455, "stage": "childhood", "season": "autumn",
+   "walkers": [{"x": 640, "kind": "kid", "back": true, "dir": -1}, {"x": 980, "kind": "student", "dir": -1}, {"x": 1700, "kind": "kid", "back": true, "dir": -1}]},
+  {"name": "pri_pickup", "scene": "primary", "x": 560, "gap": 120, "minute": 980, "stage": "middle", "season": "spring",
+   "walkers": [{"x": 300, "kind": "kid", "dir": 1}, {"x": 900, "kind": "bag_man", "back": true, "dir": -1}, {"x": 2300, "kind": "coat_woman", "dir": -1}]},
+  {"name": "mid_morning", "scene": "middle", "x": 330, "gap": 120, "minute": 450, "stage": "teen", "season": "autumn",
+   "walkers": [{"x": 150, "kind": "student", "back": true, "dir": 1}, {"x": 760, "kind": "student", "dir": -1}, {"x": 1500, "kind": "bag_man", "back": true, "dir": -1}]},
+  {"name": "corridor", "scene": "building", "floor": 1, "x": 1540, "gap": 150, "minute": 540, "stage": "childhood", "season": "winter"},
+  {"name": "street_market", "scene": "street", "x": 1500, "gap": 120, "minute": 600, "stage": "childhood", "season": "summer",
+   "walkers": [{"x": 1250, "kind": "basket_aunt", "dir": -1}, {"x": 1950, "kind": "cane_old", "back": true, "dir": 1}, {"x": 3200, "kind": "student", "dir": -1}]}
+]

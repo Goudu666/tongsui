@@ -593,7 +593,7 @@
     - id: back
       text: 辞了工作回天津
       tags: [gentle]
-      effects: { self: { mood: 10, luck: -1 }, bond: { distance: -2 }, flags: [came_back] }
+      effects: { self: { mood: 10, luck: -1 }, bond: { distance: -2 }, flags: [came_back], goto: building }
     - id: ticket
       text: 订一张过年的票
       tags: [patient]

@@ -812,7 +812,7 @@
     - id: return
       text: 辞了工作，回天津
       tags: [gentle, responsible]
-      effects: { self: { mood: 10, luck: -1 }, other: { mood: 5 }, bond: { distance: -1 }, flags: [came_back] }
+      effects: { self: { mood: 10, luck: -1 }, other: { mood: 5 }, bond: { distance: -1 }, flags: [came_back], goto: building }
     - id: weekend
       text: 订张票回去换个灯
       tags: [gentle]

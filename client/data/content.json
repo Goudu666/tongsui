@@ -1,5 +1,5 @@
 {
- "version": "683dd49f106c",
+ "version": "f015cae2d02a",
  "events": [
   {
    "id": "m_rise",
@@ -24574,7 +24574,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -31892,7 +31893,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -44340,7 +44342,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {

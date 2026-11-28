@@ -388,8 +388,13 @@ func _build_body() -> void:
 		var skirt_m := _cloth(dress)
 		skirt_m.set_shader_parameter("hem", 1.0)
 		skirt_m.set_shader_parameter("hem_y", -L + 0.012 * height)
-		var skirt := _mesh(hips, Kit.skirt(0.2 * T, L + 0.2 * T, Vector2(wa * 0.97, wa * 0.76), Vector2(flare, flare * 0.9), 16 if kid else 20, pl, 60), skirt_m)
+		var w0 := Vector2(wa * 0.97, wa * 0.76)
+		var w1 := Vector2(flare, flare * 0.9)
+		# 裙子前后两片能荡出去（blend shape）：走路时膝盖、小腿顶到哪，那半边裙子就荡到哪
+		var push := flare * 0.9
+		var skirt := _mesh(hips, Kit.skirt(0.2 * T, L + 0.2 * T, w0, w1, 16 if kid else 20, pl, 60, push), skirt_m)
 		skirt.material_override.set_shader_parameter("double", 1.0)
+		skirt.set_meta("fit", {"top": 0.2 * T, "len": L + 0.2 * T, "w0": w0, "w1": w1, "pl": pl, "push": push})
 		j["skirt"] = skirt
 	# 上身：腰细、肋骨往上撑开、胸口（女孩有一点胸型、男孩胸口平而宽）、肩线、斜方肌收到脖子
 	var spine := _joint("spine", hips, Vector3(0, 0.26 * T, 0))
@@ -1202,11 +1207,13 @@ func animate(delta: float) -> void:
 	if j.has("skirt"):
 		# 裙摆跟着腿撑开：走路、站着时膝盖、小腿顶到哪，裙子就鼓到哪（腿别从裙子里戳出来）；坐、蹲、做事照旧
 		if walking or (loop == "" and emote == "" and not asleep):
-			(j.skirt as Node3D).scale = _skirt_scale()
+			_skirt_fit()
 		else:
 			var spread := absf(((j.th_l as Node3D).rotation.x - (j.th_r as Node3D).rotation.x))
 			var lift := maxf(0.0, -minf((j.th_l as Node3D).rotation.x, (j.th_r as Node3D).rotation.x))
 			(j.skirt as Node3D).scale = Vector3(1.0 + lift * 0.25, 1.0 - lift * 0.08, 1.0 + spread * 0.55 + lift * 0.5)
+			(j.skirt as MeshInstance3D).set_blend_shape_value(0, 0.0)
+			(j.skirt as MeshInstance3D).set_blend_shape_value(1, 0.0)
 
 
 func _face(delta: float, target: Dictionary) -> void:
@@ -1464,6 +1471,11 @@ func _gait() -> Dictionary:
 		g.toe_out = float(g.toe_out) * 0.3
 		g.clr = float(g.clr) * 0.85
 		g.dip = float(g.dip) * 0.8
+	if look.get("dress") != null and float(look.get("dress_len", 0.0)) >= 0.6:
+		# 长裙：脚抬得低一点、蹬地脚跟翻得少一点（穿长裙的人都这么走，膝盖、后跟不去顶裙摆）
+		g.clr = float(g.clr) * 0.8
+		g.toe = float(g.toe) * 0.85
+		g.heel = float(g.heel) * 0.85
 	return g
 
 
@@ -1539,40 +1551,74 @@ func _leg_ik(p: Dictionary, n: String, sg: float, foot: Vector3, pitch: float, t
 	p["an_" + n] = Vector3(pitch - tx - k, 0, -tz - hp.z)
 
 
-## 裙子该撑多大：量两条腿（膝盖、小腿到裙摆那一截）在胯的坐标里离中线多远，比裙子那一圈的半径大就把裙子撑开
-func _skirt_scale() -> Vector3:
+## 裙子跟着腿（走路、站着）：量两条腿（大腿、膝盖、小腿到裙摆那一截）在胯的坐标里在哪。
+## 横着顶出去就把裙子横着撑一点（最多 1.15）；前后顶出去不再把整条裙子前后撑大（腰上也跟着鼓，像灯笼），
+## 而是推裙子的两个 blend shape：只让前半边 / 后半边从胯往下荡出去，正好盖住膝盖、小腿顶到的地方
+func _skirt_fit() -> void:
+	var sk: MeshInstance3D = j.skirt
+	var fit: Dictionary = sk.get_meta("fit")
 	var s := _spec
-	var hh: float = s.hip_half
-	var flare: float = hh * (1.9 if stage == "childhood" else 1.55)
-	var Ld: float = (s.thigh + s.shin) * float(look.get("dress_len", 0.6))
-	var lr: float = s.leg_r * 1.15
-	var sx := 1.0
-	var sz := 1.0
-	var lift := 0.0
+	var top: float = fit.top
+	var ln: float = fit.len
+	var w0: Vector2 = fit.w0
+	var w1: Vector2 = fit.w1
+	var pl: float = fit.pl
+	var push: float = fit.push
+	var lr: float = s.leg_r
+	# 大腿抬起来裙子往上缩一点（腿一抬布就被提起来）；下面量的时候把腿的高度按这个缩放折回裙子网格里
+	var lift := maxf(0.0, -minf((j.th_l as Node3D).rotation.x, (j.th_r as Node3D).rotation.x))
+	var sy := 1.0 - minf(lift, 1.0) * 0.06
+	var hem_y := (top - ln) * sy
+	var pts := []  # [这一点, 腿在这儿多粗]
 	for n in ["l", "r"]:
 		var th: Node3D = j["th_" + n]
 		var kn: Node3D = j["kn_" + n]
-		var kp: Vector3 = th.position + th.basis * kn.position
+		var hp: Vector3 = th.position
+		var kp: Vector3 = hp + th.basis * kn.position
 		var ap: Vector3 = kp + th.basis * kn.basis * Vector3(0, -s.shin, 0)
-		lift = maxf(lift, -th.rotation.x)
-		var pts := [kp, (kp + ap) * 0.5]
-		if ap.y < -Ld and kp.y > -Ld:
-			pts.append(kp.lerp(ap, (kp.y + Ld) / (kp.y - ap.y)))
-		for q: Vector3 in pts:
-			if q.y < -Ld * 1.02:
+		for f in [0.4, 0.7, 1.0]:
+			pts.append([hp.lerp(kp, f), lr * lerpf(1.08, 0.84, f)])
+		for f in [0.25, 0.5, 0.75, 1.0]:
+			pts.append([kp.lerp(ap, f), lr * lerpf(0.86, 0.74, f)])
+		# 后跟：蹬地时脚跟抬起来往后翻，长裙后摆也得盖住
+		var an: Node3D = j["an_" + n]
+		pts.append([ap + th.basis * kn.basis * an.basis * Vector3(0, -s.ankle * 0.5, -s.foot * 0.28), lr * 0.7])
+		# 小腿穿过裙摆那一圈的那一点（裙摆最容易漏）
+		if ap.y < hem_y and kp.y > hem_y:
+			pts.append([kp.lerp(ap, (kp.y - hem_y) / (kp.y - ap.y)), lr * 0.8])
+	var sx := 1.0
+	var need := [0.0, 0.0]  # 前、后那片要荡出去多少
+	for pr in pts:
+		var q: Vector3 = pr[0]
+		var u := (top - q.y / sy) / ln
+		if u < 0.0 or u > 1.002:
+			continue
+		u = minf(u, 1.0)
+		var rq: float = float(pr[1]) * 1.12  # 裙子比腿再宽一点点（布有厚度，腿是斜着穿过这一圈的）
+		var rr := Kit.skirt_ring(u, w0, w1) * (1.0 - 0.6 * pl * smoothstep(0.0, 0.6, u))  # 褶往里折的地方也得盖住
+		# 横着：腿的外沿要在裙子里
+		sx = maxf(sx, (absf(q.x) + rq) / (rr.x * 0.92))
+		# 前后：腿这一圈朝前（朝后）的那半边，几个点各自量一下裙子在那个 x 上有多深，不够就让那半边裙子荡出去
+		# （只量正对着的那一点不够：膝盖在侧前方时，裙子鼓出来的那块的斜边会先碰到它）
+		var rx: float = rr.x * minf(sx, 1.15)
+		var side := 0 if q.z > 0.0 else 1
+		for a in [0.0, 0.6, 1.1]:
+			var px := absf(q.x) + rq * sin(a)
+			var xx := px / rx
+			if xx > 0.9:
+				continue  # 快到侧面了：那是横着撑的事
+			var deep := rr.y * sqrt(1.0 - xx * xx)
+			var over := absf(q.z) + rq * cos(a) - deep
+			if over <= 0.0:
 				continue
-			var t := smoothstep(0.15, 1.0, clampf(-q.y / Ld, 0.0, 1.0))
-			var rx := lerpf(hh * 1.18, flare, t)
-			var rz := lerpf(hh * 1.0, flare * 0.92, t)
-			# 裙子一圈是椭圆：横着先撑到 0.9，剩下的前后补
-			var ax := (absf(q.x) + lr) / rx
-			var az := (absf(q.z) + lr) / rz
-			var kx := maxf(1.0, ax / 0.9)
-			var ux := ax / kx
-			sx = maxf(sx, kx)
-			sz = maxf(sz, az / sqrt(1.0 - ux * ux))
-	# 撑得太开像灯笼裙：横着最多 1.12、前后最多 1.4（迈到最大那一下膝盖顶一点裙摆，比整条裙子鼓成钟好看）
-	return Vector3(minf(sx, 1.15), 1.0 - minf(lift, 1.0) * 0.06, minf(sz, 1.65))
+			var k := Kit.skirt_push(u, deep / Vector2(px, deep).length())
+			if k < 0.1:
+				continue  # 胯上头那一截裙子荡不动（也用不着）
+			need[side] = maxf(need[side], over / (push * k))
+	# 横着撑得太开像灯笼裙：最多 1.15
+	sk.scale = Vector3(minf(sx, 1.15), sy, 1.0)
+	sk.set_blend_shape_value(0, minf(need[0], 1.0))
+	sk.set_blend_shape_value(1, minf(need[1], 1.0))
 
 
 func _pose_sleep(p: Dictionary) -> void:

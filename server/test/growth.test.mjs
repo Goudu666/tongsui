@@ -485,3 +485,29 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
   }
   console.log(`✓ 自己挑的事：${band.from}~${band.to} 岁乘 ${band.x}，前后一岁不乘 / 上学上班的日程、事件、老的调用都不乘 / 房间里一回回按、整段押上的写作业都乘上了，逃了学去写的不乘 / 爸妈报的班放了学那份照样乘`);
 }
+
+// ---------- 影子挑练哪项：长得动的那项（11-28 关口冲刺调数） ----------
+// 原来只看线的权重：心智顶到 10 的人冲「心智魅力各半」的线，天天去念书，一分不挪。现在按 权重 × 这项现在长得多快 挑
+{
+  const s = newLife(7);
+  s.turn = turnAtAge(39);
+  G("worldStartDay")(s, C);
+  const p = s.persons.qing;
+  const stage = lifeTimeAt(s.turn).stage;
+  const rate = G("growthRate");
+  p.money = 0;
+  p.stats = { body: 6, mind: 10, charm: 7.5, luck: 5 };
+  const g = G("lifeGoal")(s, C, "qing");
+  assert.equal(g.id, "m_midlife", `三十九岁纸带上是四十五那道关（${g.id}）`);
+  const post = g.lines.find((l) => l.id === "post");
+  assert.ok(post && !post.ok && post.by.includes("心智") && post.by.includes("魅力"), "争位子看心智魅力，还没够着");
+  assert.equal(rate(C, p, stage, "mind"), 0, "顶到 10 的长不动");
+  assert.ok(rate(C, p, stage, "charm") > 0);
+  assert.equal(G("worldShadowNeed")(s, C, "qing"), "charm", "心智满了去练魅力");
+  p.stats = { body: 6, mind: 7.5, charm: 10, luck: 5 };
+  assert.equal(G("worldShadowNeed")(s, C, "qing"), "mind", "魅力满了去练心智");
+  p.stats = { body: 6, mind: 9.5, charm: 7.5, luck: 5 };
+  assert.ok(rate(C, p, stage, "mind") < rate(C, p, stage, "charm"), "离底子越远长得越慢");
+  assert.equal(G("worldShadowNeed")(s, C, "qing"), "charm", "两项一样重，挑长得快的那项");
+  console.log("✓ 影子挑练哪项：权重 × 这项现在长得多快，顶到 10 的不练");
+}

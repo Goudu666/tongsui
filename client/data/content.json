@@ -1,5 +1,5 @@
 {
- "version": "61cff4fded83",
+ "version": "f6dfcbbe05a0",
  "events": [
   {
    "id": "m_rise",
@@ -27487,7 +27487,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 7.4,
+     "min": 9.6,
      "tags": [
       "competitive"
      ],
@@ -27806,7 +27806,7 @@
      "score": {
       "body": 1
      },
-     "min": 7.5,
+     "min": 8.5,
      "tags": [
       "patient"
      ],
@@ -62387,7 +62387,7 @@
      "luck": 1
     },
     "old": {
-     "body": 0.3,
+     "body": 0.45,
      "mind": 0.5,
      "charm": 0.6,
      "luck": 1
@@ -62399,7 +62399,7 @@
     "teen": 2.2,
     "young": 2.5,
     "middle": 2,
-    "old": 1.5
+    "old": 8
    },
    "chosenWeight": [
     {

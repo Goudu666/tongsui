@@ -120,7 +120,7 @@ func stage_card(big: String, small: String, color: Color, swap := Callable()) ->
 
 
 ## 进了新的一章：上面一行小字（几岁），然后「第几章」、章名、章首那一句，最底下七个点
-## pair：两个圆隔多远（按半径算，0.5 叠得多、2.5 分得最开），这一章两个人大概的远近；less 是底下一行小字（新去处、这一章到哪道关）
+## pair：两个圆隔多远（按半径算，0.5 叠得多、2.5 分得最开），这一章两个人大概的远近；less 是底下的小字（新去处一行、这一章到哪道关一行）
 ## art：第几章（1~7），卡上放这一章的画（res://art/keyart/ch{N}.jpg，tools/art/keyart.py 出的横条）
 func chapter_card(num: String, title: String, intro: String, dots: String, small := "", pair := -1.0, less := "", art := 0) -> void:
 	_busy_card = true

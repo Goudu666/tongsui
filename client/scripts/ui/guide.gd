@@ -195,7 +195,8 @@ func chapter_more(ch: int) -> String:
 		parts.append("新去处　" + "　".join(names))
 	if not gates.is_empty():
 		parts.append("这一章到　" + "　".join(gates))
-	return "　·　".join(parts)
+	# 一样一行：挤成一行在窄的那一栏（带成绩单）里会从「18 岁」中间折断
+	return "\n".join(parts)
 
 
 func _dots(ch: int) -> String:

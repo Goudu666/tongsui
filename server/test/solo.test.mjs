@@ -1,7 +1,7 @@
 // 一个人过（pal.ts）：安装包里不用配对码，对门由服务器上的电脑陪着。
 // 查：开线就投胎、列表认得出、配对码进不来；电脑自己定投胎、过日子、做事，不是影子在替；真人走了房间停着；事件里电脑不被影子抢先。
 import assert from "node:assert/strict";
-import { G, fakeNakama, room, logger } from "./harness.mjs";
+import { G, C, fakeNakama, room, logger } from "./harness.mjs";
 
 const OP = G("OP");
 const TICK = G("TICK_RATE");
@@ -92,5 +92,56 @@ const frozen = JSON.stringify([r.life().turn, r.life().world.minute, r.life().wo
 for (let i = 0; i < 30 * TICK; i++) r.loop();
 assert.equal(JSON.stringify([r.life().turn, r.life().world.minute, r.life().world.actors.mei]), frozen, "人不在，日子不走");
 assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).length, 0, "电脑没报错");
+
+// 7. 我用「做一回」做正经事（现在的客户端都这么发，不写 a.action，只在这一段的 runs 里记一条）：电脑看得见，多半过来一起，搭得上伴
+{
+  const ME2 = "user-solo-once";
+  const made2 = rpc("rpcLifelineCreate", ME2, { name: "小满", solo: true });
+  const r2 = room(nk, rpc("rpcLifelineOpen", ME2, { lifelineId: made2.lifelineId }).matchId);
+  const me2 = { userId: ME2, sessionId: "s-once", username: "me2", node: "n" };
+  r2.attempt(me2, { protocol: String(G("PROTOCOL_VERSION")) });
+  r2.join([me2]);
+  for (let i = 0; i < 12 * TICK; i++) r2.loop();
+  r2.loop([r2.msg(me2, OP.ROLL, { confirm: true })]);
+  const t0 = r2.life().turn;
+  let n = 0, slots = 0, joined = 0, together = 0, key = "", mine = null, same = false;
+  const close = () => { if (mine) { slots++; if (same) joined++; } };
+  while (r2.life().turn < t0 + 3 && n < 40 * 60 * TICK) {
+    const life = r2.life();
+    const w = life.world;
+    const msgs = [];
+    if (w && life.turn + ":" + w.slot !== key) { close(); key = life.turn + ":" + w.slot; mine = null; same = false; }
+    if (w && w.event && w.event.roles.includes("qing") && !w.event.choices.qing) {
+      const ev = G("lifeFindEvent")(C, w.event.eventId);
+      const locks = (G("lifeMilestoneLocks")(life, C) || {}).qing || {};
+      const ok = ev.options.filter((o) => !locks[o.id] && !(o.requires && o.requires.flags) && !o.cost);
+      msgs.push(r2.msg(me2, OP.CHOOSE, { optionId: (ok[0] || ev.options.at(-1)).id }));
+    } else if (w && !w.event && !w.playing && !G("worldReady")(life, "qing") && n % TICK === 0) {
+      const a = w.actors.qing;
+      const duty = G("worldDutyOpen")(life, C, "qing");
+      const opts = duty && w.slot >= G("worldDutySlots")(duty)[0] || w.slot === 4 ? [] : G("palSpots")(life, C, "qing", (act, sp) => {
+        const z = C.map.zones.find((x) => x.id === sp.zone);
+        return !act.duty && !act.sleep && !act.quick && !(z && z.owner) && act.money >= 0 && sp.scene === (G("palSceneAt")(C, a.y) || {}).id;
+      });
+      if (!opts.length) msgs.push(r2.msg(me2, OP.PASS, {}));
+      else {
+        const o = mine ? opts.find((x) => x.spot.id === mine.sp) || opts[0] : opts[0];
+        mine = { a: o.act.id, sp: o.spot.id };
+        a.x = o.spot.at[0]; a.y = o.spot.at[1]; // 直接站到点位上（省掉走路）
+        msgs.push(r2.msg(me2, OP.ACT, { spot: o.spot.id, once: true }));
+      }
+    }
+    r2.loop(msgs);
+    n++;
+    const w2 = r2.life().world;
+    // 电脑自己做事走的是「做到点」（写 a.action），也可能是一回一回的 runs
+    if (w2 && mine && ((w2.actors.mei && w2.actors.mei.action === mine.a) || ((w2.runs && w2.runs.mei) || []).some((x) => x.a === mine.a))) same = true;
+  }
+  close();
+  together = r2.life().log.filter((e) => e.kind === "together").length;
+  assert.ok(slots >= 4, `做一回的段数够看（${slots}）`);
+  assert.ok(joined >= Math.ceil(slots * 0.6), `电脑看得见「做一回」，多半过来做同一件事（${joined}/${slots}）`);
+  console.log(`✓ solo：我「做一回」的 ${slots} 段里电脑过来一起 ${joined} 段（长卷里搭伴 ${together} 条）`);
+}
 
 console.log(`✓ solo：开线即投胎、电脑定投胎、${ticks} 跳过三天（走路 ${palMoves}、做事 ${palActs}）、没让影子替、人走日子停`);

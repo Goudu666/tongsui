@@ -163,11 +163,21 @@ function palPick<T>(list: T[]): T {
 /** 你（另一边）现在在做的、TA 可以过来一起做的正经事 */
 function palYourThing(pal: PalState, s: LifeState, c: Content): { spot: Spot; act: Action } | null {
   var me = pal.role;
-  var a = s.world!.actors[lifeOther(me)];
-  if (!a || !a.action || !a.spot || a.asleep) return null;
-  var act = palActionOf(c, a.action);
+  var w = s.world!;
+  var a = w.actors[lifeOther(me)];
+  if (!a || a.asleep) return null;
+  var actId = a.action, spotId = a.spot;
+  if (!actId || !spotId) {
+    // 「做一回」（客户端做正经事都这么发）不写 a.action，只在这一段的 runs 里记一条：看你这一段刚做完的那一回
+    var rs = (w.runs && w.runs[lifeOther(me)]) || [];
+    var last = rs.length ? rs[rs.length - 1] : null;
+    if (!last) return null;
+    actId = last.a;
+    spotId = last.sp;
+  }
+  var act = palActionOf(c, actId);
   if (!act || act.quick || act.sleep || act.duty) return null;
-  var sp = palSpotOf(c, a.spot);
+  var sp = palSpotOf(c, spotId);
   if (!sp) return null;
   var same = palSpots(s, c, me, function (act2, sp2) {
     var z2 = palZoneOf(c, sp2.zone);
@@ -357,9 +367,12 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   if (pal.wait > 0) { pal.wait--; return out; }
   // 走在路上看见你开始做正经事了：改主意，过去一起
   if (pal.plan && !pal.plan.sent && !pal.joinedYou && pal.plan.why !== "story" && pal.plan.why !== "duty" && pal.plan.why !== "sleep") {
+    // 没看见你在做事就下一跳接着看（原来一段只看一回，你晚几秒开始做 TA 就看不见了）；看见了才定下来跟不跟
     var yours = palYourThing(pal, s, c);
-    if (yours && Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
-    pal.joinedYou = true;
+    if (yours) {
+      if (Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
+      pal.joinedYou = true;
+    }
   }
   if (!pal.plan) pal.plan = palDecide(pal, s, c);
   var plan = pal.plan;

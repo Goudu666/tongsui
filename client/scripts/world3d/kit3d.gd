@@ -331,38 +331,41 @@ static func anime_head(r: Vector3, jaw := 1.0, seg := 32, rings := 22) -> ArrayM
 	# 下半：脸颊鼓一点，从颧骨往下顺顺地收到一个小而圆的下巴，下巴略往前、往下；后面下颌往脖子收。
 	# 脸的正面稍平一点（眼睛画在一个面上，侧过去也不显小）。jaw：0 小孩（圆、下巴宽、脸颊肉）… 1 大人（脸长一点、下颌清楚）。
 	# 网格比参数给的细一点：轮廓是曲线不是折线（手办的脸边要圆润）。
+	# 下巴不起折：所有的「收」都用一阶、二阶导都连续的曲线（不用 clamp 的折角、不在颧骨那一下拐弯）；
+	# 法线按网格的经纬方向量（不靠三角形平均），正脸正中那道缝、下巴底下那个点都接得上。
 	seg = maxi(seg, 56)
 	rings = maxi(rings, 40)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var grid: Array = []
 	var kid := 1.0 - clampf(jaw, 0.0, 1.0)
 	for j in rings + 1:
 		var theta := PI * float(j) / float(rings)
 		var row := PackedVector3Array()
-		for i in seg + 1:
+		for i in seg:
 			var phi := TAU_ * float(i) / float(seg)
 			var d := Vector3(sin(theta) * sin(phi), cos(theta), sin(theta) * cos(phi))
 			var c := cos(phi)                                # 1 正脸 … 0 两侧 … -1 后脑
-			var front := clampf(c, 0.0, 1.0)
-			var back := clampf(-c, 0.0, 1.0)
+			# 前、后半边的分量：两侧（c = 0）那儿顺顺地接上（clamp 在耳朵下面会留一道棱）
+			var front := _soft_pos(c)
+			var back := _soft_pos(-c)
 			var t := clampf(-d.y, 0.0, 1.0)                  # 0 眼睛那一圈 … 1 下巴底下
 			var up := clampf(d.y, 0.0, 1.0)
 			var p := Vector3(d.x * r.x, d.y * r.y, d.z * r.z)
 			# 脸正面略平：额头到嘴这一块往里收一点点（只收正中，两侧不动）
 			var mid := (1.0 - smoothstep(0.35, 0.85, up)) * (1.0 - smoothstep(0.55, 0.95, t))
 			p.z -= r.z * 0.045 * pow(front, 3.0) * mid
-			# 下半张脸往里收：颧骨下面才开始，越往下越窄，到下巴是一个小圆
-			var taper := pow(smoothstep(0.12, 1.0, t), 1.25)
+			# 下半张脸往里收：从眼睛那一圈就慢慢开始、越往下收得越快，到下巴是一个小圆
+			# （以前从颧骨才开始、一下收进去：正脸的轮廓在颧骨那儿折一个角，下面一截直线到下巴）
+			var taper := _jaw_taper(t)
 			var narrow := lerpf(0.12, 0.29, jaw) * taper
 			# 正面比两侧略多收一点：下颌线从耳朵下面斜着走向下巴；但到下巴尖又放回来一点（圆下巴，不是尖锥）
 			narrow += lerpf(0.0, 0.06, jaw) * taper * front * (1.0 - smoothstep(0.75, 1.0, t))
 			p.x *= 1.0 - narrow
-			# 脸颊：眼睛下面、偏外的那一块鼓一点（小孩更肉）
-			var cheek := exp(-pow((t - 0.32) / 0.2, 2.0)) * exp(-pow((absf(sin(phi)) - 0.62) / 0.3, 2.0)) * front
+			# 脸颊：眼睛下面、偏外的那一块鼓一点（小孩更肉）；往上过了眼睛那一圈也顺着淡掉（不在那一圈折一下）
+			var cheek := exp(-pow((-d.y - 0.32) / 0.2, 2.0)) * exp(-pow((absf(sin(phi)) - 0.62) / 0.3, 2.0)) * front
 			p += Vector3(d.x * r.x, 0.0, d.z * r.z * 0.6) * cheek * lerpf(0.022, 0.065, kid)
 			# 下巴往前、往下一点（大人多一点，脸显得长、下巴尖而不锐）
-			var fw := smoothstep(-0.1, 0.75, c)                # 前半边一大片一起动（不只正中一条），下巴才是圆的
+			# 前半边一大片一起动（不只正中一条），下巴才是圆的；两头用五次的 smoothstep：脸颊上不留一道弯折的线
+			var fw := _smoother(-0.1, 0.75, c)
 			p.z += r.z * lerpf(0.08, 0.16, jaw) * pow(t, 2.2) * fw
 			p.y -= r.y * lerpf(0.0, 0.035, jaw) * pow(t, 3.0) * fw
 			# 后面、下面往脖子收：下颌底下斜着往后上走
@@ -370,18 +373,77 @@ static func anime_head(r: Vector3, jaw := 1.0, seg := 32, rings := 22) -> ArrayM
 			p.y *= 1.0 - 0.1 * pow(t, 2.0) * back
 			row.append(p)
 		grid.append(row)
+	# 头顶、下巴底下那一圈收成一个点（下巴往前推了，底下那圈本来散成一条线，两边各算各的法线，就是一道棱）
+	for j in [0, rings]:
+		var avg := Vector3.ZERO
+		for q: Vector3 in grid[j]:
+			avg += q
+		avg /= float(seg)
+		var row: PackedVector3Array = grid[j]
+		row.fill(avg)
+		grid[j] = row
+	# 法线：经、纬两个方向各取前后两个点的差（正脸正中那一列首尾接着算），两极取旁边一圈的平均
+	var nrm: Array = [PackedVector3Array()]
+	for j in range(1, rings):
+		var row := PackedVector3Array()
+		for i in seg:
+			var dt: Vector3 = grid[j + 1][i] - grid[j - 1][i]
+			var dp: Vector3 = grid[j][(i + 1) % seg] - grid[j][(i + seg - 1) % seg]
+			row.append(dt.cross(dp).normalized())
+		nrm.append(row)
+	nrm.append(PackedVector3Array())
+	for jj in [[0, 1], [rings, rings - 1]]:
+		var avg := Vector3.ZERO
+		for q: Vector3 in nrm[jj[1]]:
+			avg += q
+		var row := PackedVector3Array()
+		row.resize(seg)
+		row.fill(avg.normalized())
+		nrm[jj[0]] = row
+	# 网格上每个点只放一份顶点（正脸正中那一列首尾接着），三角形按序号连：比一个角一个角加再合并快
+	var verts := PackedVector3Array()
+	var nrms := PackedVector3Array()
+	for j in rings + 1:
+		verts.append_array(grid[j])
+		nrms.append_array(nrm[j])
+	var uvs := PackedVector2Array()
+	uvs.resize(verts.size())
+	var idx := PackedInt32Array()
 	for j in rings:
 		for i in seg:
-			var a: Vector3 = grid[j][i]
-			var b: Vector3 = grid[j][i + 1]
-			var c: Vector3 = grid[j + 1][i + 1]
-			var d: Vector3 = grid[j + 1][i]
-			for p in [a, b, c, a, c, d]:
-				st.set_uv(Vector2.ZERO)
-				st.add_vertex(p)
-	st.index()
-	st.generate_normals()
-	return st.commit()
+			var a := j * seg + i
+			var b := j * seg + (i + 1) % seg
+			idx.append_array([a, b, b + seg, a, b + seg, a + seg])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = nrms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+## max(x, 0) 的光滑版：[-k, k] 里用一段抛物线接上（斜率连续），外面一模一样
+static func _soft_pos(x: float, k := 0.3) -> float:
+	if x <= -k:
+		return 0.0
+	if x >= k:
+		return x
+	return (x + k) * (x + k) / (4.0 * k)
+
+
+## 五次的 smoothstep：两头一阶、二阶导都是 0（曲面上看不出从哪儿开始、到哪儿停）
+static func _smoother(a: float, b: float, x: float) -> float:
+	var t := clampf((x - a) / (b - a), 0.0, 1.0)
+	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+## 脸往下巴收多少（0 眼睛那一圈 … 1 下巴底下）：从眼睛那一圈就慢慢收，到下巴收满；
+## 颧骨那一段先多收一点点（把原来那个拐角削圆），往下回到原来的线：下颌、下巴尖的轮廓和以前一样
+static func _jaw_taper(t: float) -> float:
+	return pow(smoothstep(0.0, 1.0, t), 1.8) + 0.02 * smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.18, 1.0, t))
 
 
 ## 一缕头发：沿 path 走的扁管子。截面上面鼓、底下平（像手办雕出来的一片），宽的一边横着贴头皮，鼓的一边朝 outs（往外）；

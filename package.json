@@ -9,6 +9,7 @@
     "server:test": "npm --prefix server run test",
     "test": "npm run content && npm run server:test",
     "balance": "node tools/balance.mjs",
+    "lint:text": "node tools/text-lint.mjs",
     "build": "npm run content && npm run server:build",
     "web": "bash web/build.sh"
   },

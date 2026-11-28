@@ -20,6 +20,8 @@ const args = process.argv.slice(2);
 const arg = (name, dflt) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : dflt; };
 const LIVES = Number(arg("lives", 1200));
 const JSON_OUT = arg("json", null);
+// --seen <路径>：每世两个人各自按先后碰上的事和读到的结果（tools/text-lint.mjs --seen 拿它量一世里读到的重复、两世之间有多像）
+const SEEN_OUT = arg("seen", null);
 const QUIET = args.includes("--quiet");
 const TRACE = arg("trace", null);
 const CHAIN = Math.max(1, Number(arg("chain", 1)));
@@ -276,6 +278,7 @@ for (let i = 0; i < LIVES; i++) {
     seenEvents: s.log.filter((e) => e.kind !== "day").flatMap((e) => [e.events.qing, e.events.mei]).filter(Boolean),
     // 每个人各自碰上的事和那天几岁（tools/variety.mjs 量一局一局有多不一样）
     seenBy: Object.fromEntries(ROLES.map((r) => [r, s.log.filter((e) => e.events[r] && (e.kind === "mirror" || e.kind === "solo")).map((e) => [e.events[r], e.age])])),
+    read: SEEN_OUT ? { families: { qing: s.persons.qing.familyId, mei: s.persons.mei.familyId }, log: s.log.filter((e) => e.kind !== "day" && (e.events.qing || e.events.mei)).map((e) => [e.age, e.events.qing, e.events.mei, e.choices.qing, e.choices.mei, e.text || ""]) } : null,
   });
   for (const r of ROLES) {
     const p = s.persons[r];
@@ -456,6 +459,10 @@ if (RAW_OUT) writeFileSync(RAW_OUT, JSON.stringify({ pairs, people }));
 if (JSON_OUT) {
   writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
   log(`\n原始统计写到了 ${JSON_OUT}`);
+}
+if (SEEN_OUT) {
+  writeFileSync(SEEN_OUT, JSON.stringify({ lives: pairs.map((p) => ({ seed: p.seed, bots: p.cfg.bots, pairing: p.cfg.pairing, ...p.read })) }));
+  log(`\n每世碰上的事写到了 ${SEEN_OUT}`);
 }
 export { report };
 

@@ -93,6 +93,8 @@ var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
 var lobby_list: VBoxContainer  ## 大厅里「继续」的人生线列表
+var _lobby_solo := false       ## 这一页列的是一个人过的线（不是就列两个人的）
+var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
 var net: NetClient
@@ -638,13 +640,11 @@ func _show_title() -> void:
 	if content.is_empty():
 		_label(col, "没有找到 data/content.json，请先在仓库根目录运行 npm run content", 32, P.MEI)
 		return
-	if NetClient.local_available():
-		# 网页版：页面里带着单机服务器，打开就能从投胎过到结局
-		_primary(col, "一个人过 · 对门有人陪着", _show_solo)
-		_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
-	else:
-		_primary(col, "联机 · 和 TA 一起过一辈子", _show_online)
-		_button(col, "先逛逛河畔里（不联网）", _start_preview)
+	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
+	_primary(col, "一个人过 · 对门有人陪着", _show_solo)
+	_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
+	if not NetClient.local_available():
+		_quiet(col, "先逛逛河畔里（不联网）", _start_preview)
 
 
 # ======================================================================
@@ -1218,22 +1218,46 @@ func _make_net() -> void:
 
 
 # ======================================================================
-# 一个人过（网页版）：服务器规则在页面里跑（web/local.js），对门由电脑陪着
+# 一个人过：对门由电脑陪着。网页版服务器规则在页面里跑（web/local.js），安装包连服务器（server/src/pal.ts）
 # ======================================================================
 
 func _show_solo() -> void:
-	if net != null and not net.is_local():
-		_drop_net()
-	_make_net()
-	net.use_local()
-	await net.connect_server()
+	var local := NetClient.local_available()
+	if local:
+		if net != null and not net.is_local():
+			_drop_net()
+		_make_net()
+		net.use_local()
+		await net.connect_server()
+	else:
+		_online_gen += 1
+		var gen := _online_gen
+		_show_screen("solo", true, COLUMN_WIDTH)
+		_label(body, "一个人过", 96)
+		if not NetClient.addon_available():
+			_label(body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。", 36, P.MEI)
+			_quiet(body, "返回", _show_title)
+			return
+		if net != null and net.is_local():
+			_drop_net()
+		_make_net()
+		_status(body)
+		var ok: bool = await net.connect_server()
+		if gen != _online_gen or _page_id != "solo" or body == null:
+			return
+		if not ok:
+			_server_row(body)
+			_primary(body, "重试", _show_solo)
+			_quiet(body, "返回", _show_title)
+			return
 	_show_screen("solo")
 	var cols := _columns(body, 1.0, 1.0)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	_label(left, "一个人过", 96)
 	_label(left, "你住三楼，是青。对门的梅由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
-	_label(left, "不用联网，存档留在这个浏览器里。", 28, P.INK_SOFT)
+	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
+	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
 	lobby_list.add_theme_constant_override("separation", 20)
 	left.add_child(lobby_list)
@@ -1244,9 +1268,16 @@ func _show_solo() -> void:
 	name_edit.placeholder_text = "你的名字（空着就叫小满）"
 	name_edit.max_length = 12
 	right.add_child(name_edit)
+	var partner_edit: LineEdit = null
+	if not local:
+		partner_edit = LineEdit.new()
+		partner_edit.placeholder_text = "对门叫什么（空着就叫阿蘅）"
+		partner_edit.max_length = 12
+		right.add_child(partner_edit)
 	Kit.tint(_primary(right, "从三岁开始（我是青）", func():
 		var nm := name_edit.text.strip_edges()
-		net.create_lifeline(nm if nm != "" else "小满")), P.QING)
+		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
+		net.create_lifeline(nm if nm != "" else "小满", true, pn)), P.QING)
 	_status(right)
 
 
@@ -1258,6 +1289,7 @@ func _show_lobby() -> void:
 	var right: VBoxContainer = cols[1]
 	_label(left, "联机", 96)
 	_label(left, "一个人开一条人生线，把配对码发给另一个人。", 32, P.INK_SOFT)
+	_lobby_solo = false
 
 	# 继续之前的人生线
 	lobby_list = VBoxContainer.new()
@@ -1292,7 +1324,7 @@ func _show_lobby() -> void:
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
 func leave_to_lobby() -> void:
-	var solo := net != null and net.is_local()
+	var solo := net != null and (net.is_local() or solo_line)
 	_leave_world()
 	banner.visible = false
 	if net != null:
@@ -1371,6 +1403,11 @@ func _on_lifelines(items: Array) -> void:
 	_clear(lobby_list)
 	if items.is_empty():
 		return
+	# 一个人过那页只列一个人过的线，联机大厅只列两个人的（网页版全是电脑陪着的，都列）
+	if not net.is_local():
+		items = items.filter(func(it): return bool(it.get("solo", false)) == _lobby_solo)
+		if items.is_empty():
+			return
 	_label(lobby_list, "继续", 40, P.INK_SOFT)
 	var last := net.last_lifeline()
 	# 上次玩的放最上面
@@ -1464,6 +1501,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	juice.on_snapshot(data)
 	life = data.life
 	_partner_online = bool(data.online[_other()])
+	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
 	match str(life.phase):
 		"roll":

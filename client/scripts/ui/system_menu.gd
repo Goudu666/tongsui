@@ -282,6 +282,8 @@ func _mode() -> String:
 	if main.get("offline_preview") == true:
 		return "preview"
 	var net: Variant = main.get("net")
+	if main.get("solo_line") == true:
+		return "solo"
 	return "solo" if net != null and net.has_method("is_local") and net.is_local() else "online"
 
 
@@ -387,7 +389,9 @@ func _build() -> void:
 	if mode == "online":
 		Kit.label(_body, "离开以后，影子替你照常过；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
 	elif mode == "solo":
-		Kit.label(_body, "存档在这个浏览器里；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+		var local: bool = main.get("net") != null and main.net.has_method("is_local") and main.net.is_local()
+		var where := "存档在这个浏览器里" if local else "你不在的时候日子停着等你"
+		Kit.label(_body, where + "；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _set_video(m: String) -> void:

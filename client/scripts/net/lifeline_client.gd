@@ -431,10 +431,18 @@ func _rpc(id: String, payload: Dictionary) -> Variant:
 	return JSON.parse_string(res.payload)
 
 
-func create_lifeline(player_name: String) -> void:
-	var r = await _rpc("lifeline_create", {"name": player_name})
-	if r != null and local != null:
-		# 单机：对门的电脑已经输好配对码了，直接进屋投胎
+## solo：一个人过，对门由电脑陪着（服务器上的 pal.ts；网页版是页面里的 web/local.js）。partner 是给对门起的名字
+func create_lifeline(player_name: String, solo := false, partner := "") -> void:
+	var payload := {"name": player_name}
+	if solo and local == null:
+		payload["solo"] = true
+		if partner != "":
+			payload["partner"] = partner
+		if OS.get_environment("TONGSUI_PILOT") == "1":
+			payload["pilot"] = true  # 真机自动试玩（只有开了 TONGSUI_DEBUG 的服务器认）
+	var r = await _rpc("lifeline_create", payload)
+	if r != null and (local != null or r.get("solo") == true):
+		# 单机 / 一个人过：对门已经在屋里了，直接进屋投胎
 		_remember(str(r.lifelineId))
 		await open_lifeline(str(r.lifelineId))
 		return
@@ -442,6 +450,9 @@ func create_lifeline(player_name: String) -> void:
 		waiting_lifeline = str(r.lifelineId)
 		_remember(waiting_lifeline)
 		created.emit(r.code, r.lifelineId)
+		if solo and local == null:
+			# 服务器还是旧的，不认「一个人过」：开出来的是一条等人的线，照联机那样给配对码
+			failed.emit("服务器还没更新到能一个人过的版本，这条线先等 TA 输配对码")
 
 
 func join_lifeline(code: String, player_name: String) -> void:

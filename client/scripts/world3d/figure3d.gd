@@ -120,6 +120,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	if not from_glb:
 		_build_body()
 	_layers(self)
+	_drop_lite(false)  # 旧的低模跟着旧部件一起拆了
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）
@@ -1157,6 +1158,8 @@ func _build_props() -> void:
 
 func _process(delta: float) -> void:
 	animate(delta)
+	if lite:
+		_pose_lite()
 
 
 func animate(delta: float) -> void:
@@ -1864,3 +1867,346 @@ func _forward(dist: float) -> Vector3:
 ## 头顶在哪（世界坐标）：气泡、名字牌对齐用
 func head_top() -> Vector3:
 	return global_position + Vector3(0, height, 0)
+
+
+# ======================================================================
+# 远处的街坊换低模（stage3d._folk_lod 按离主角多远、在不在镜头里切；两个主角不用）
+# ======================================================================
+## 低模不是另搭一个人：还是这些网格，形状、颜色、明暗、勾线都不变，只是
+##   身子上二十来节（各挂在自己的关节上、各带一圈描边）并成一张蒙皮网格——皮肤一块、布一块，骨头就是那串关节，
+##   底色烤进顶点（toon.gdshader / outline.gdshader 的 vcol：线色也按顶点里的底色配），下摆、袖口压暗的那一圈也烤进去，
+##   顶点去重加索引（程序搭的部件都是一个三角形三个顶点，并起来以后同一个点只算一遍），再减掉一半的面（_reduce）；
+##   发壳和发束并成一块、也减一半面；脸照旧（眨眼、笑都在脸的材质上，面数也不动）。
+##   丢掉的只有布的细织纹、下摆那道缝线和一些圆润（远处不到一个像素）。
+## 一个街坊从四十多个 draw call（阴影图里再二十多个）降到十个上下。全模的部件只是藏起来：走近了换回去不用重搭。
+var lite := false
+var _lite_of: Node3D = null      ## 并的是哪一次 build 的部件（重搭以后旧的作废）
+var _lite_nodes: Array = []      ## 低模才显示的：蒙皮的身子、并好的头发
+var _full_parts: Array = []      ## 全模才显示的部件（并进低模的那些）
+var _bones: Array = []           ## 骨头序号 → 关节
+var _skel: Skeleton3D = null
+
+
+## 换成低模 / 换回全模（头一回换低模时现并，以后只是换着藏）
+func set_lite(on: bool) -> void:
+	if j.is_empty() or from_glb:
+		return
+	if on and _lite_of != j.get("root"):
+		_bake_lite()
+	if _lite_of == null:
+		lite = false
+		return
+	lite = on
+	for mi in _full_parts:
+		(mi as Node3D).visible = not on
+	for n in _lite_nodes:
+		(n as Node3D).visible = on
+	if on:
+		_pose_lite()
+
+
+## 关节在小人自己坐标里的整个变换（_local_of 只要位置）
+func _fig_xf(n: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != self:
+		xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+## 骨头跟着关节走（关节还是 animate 在摆，骨头每帧抄一遍）
+func _pose_lite() -> void:
+	if _skel == null:
+		return
+	for i in _bones.size():
+		_skel.set_bone_pose(i, (_bones[i] as Node3D).transform)
+
+
+func _drop_lite(free_nodes := true) -> void:
+	if free_nodes:
+		for mi in _full_parts:
+			if is_instance_valid(mi):
+				(mi as Node3D).visible = true
+		if _skel != null and is_instance_valid(_skel):
+			_skel.queue_free()
+		for n in _lite_nodes:
+			if is_instance_valid(n):
+				(n as Node).queue_free()
+	lite = false
+	_lite_of = null
+	_lite_nodes.clear()
+	_full_parts.clear()
+	_bones.clear()
+	_skel = null
+
+
+func _bake_lite() -> void:
+	_drop_lite()
+	var root: Node3D = j.get("root")
+	if root == null:
+		return
+	var joints := {}
+	for k in j:
+		if not j[k] is VisualInstance3D:  # 裙子（j.skirt）是网格，每帧撑开，不并
+			joints[j[k]] = k
+	# 骨头：从 root 往下一节一节（父亲总在前头）
+	_skel = Skeleton3D.new()
+	_skel.name = "lite_skel"
+	add_child(_skel)
+	var bone_of := {}
+	var todo: Array = [[root, -1]]
+	while not todo.is_empty():
+		var it: Array = todo.pop_back()
+		var n: Node3D = it[0]
+		var b := _skel.get_bone_count()
+		_skel.add_bone(str(joints[n]))
+		if int(it[1]) >= 0:
+			_skel.set_bone_parent(b, int(it[1]))
+		bone_of[n] = b
+		_bones.append(n)
+		for c in n.get_children():
+			if joints.has(c):
+				todo.append([c, b])
+	# 挂在关节上的部件：布、皮肤并进身子；头上的发壳、发束并成一块；脸、裙子（走起来每帧撑开）、辫子（挂在会甩的节点上）、手上的东西不动
+	var skin_parts: Array = []
+	var cloth_parts: Array = []
+	var hair_parts: Array = []
+	var head: Node3D = j.get("head")
+	var skirt: Node = j.get("skirt")
+	for n in bone_of:
+		for c in (n as Node).get_children():
+			var mi := c as MeshInstance3D
+			if mi == null or mi == _shadow or mi == skirt or mi.mesh == null:
+				continue
+			var m := mi.material_override as ShaderMaterial
+			if m == null:
+				continue
+			if m.shader == TOON:
+				var sk = m.get_shader_parameter("skin_k")
+				(skin_parts if sk != null and float(sk) > 0.5 else cloth_parts).append([mi, bone_of[n], m, _fig_xf(n) * mi.transform])
+			elif m.shader == HAIR_SHADER and n == head:
+				if hair_parts.is_empty() or (m == hair_parts[0].material_override and mi.transform.is_equal_approx(hair_parts[0].transform)):
+					hair_parts.append(mi)
+	if skin_parts.is_empty() and cloth_parts.is_empty():
+		_skel.queue_free()
+		_skel = null
+		_bones.clear()
+		return
+	var body := ArrayMesh.new()
+	for grp in [skin_parts, cloth_parts]:
+		if grp.is_empty():
+			continue
+		body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _lite_body_arrays(grp))
+		body.surface_set_material(body.get_surface_count() - 1, _lite_mat(grp[0][2]))
+		for p in grp:
+			_full_parts.append(p[0])
+	var skin := Skin.new()
+	for i in _bones.size():
+		skin.add_bind(i, _fig_xf(_bones[i]).affine_inverse())  # 顶点摆在并的那一刻的姿势里（左右腿不叠在一块，减面才不会并错）
+	var bm := MeshInstance3D.new()
+	bm.name = "lite_body"
+	bm.mesh = body
+	bm.skin = skin
+	bm.skeleton = NodePath("..")  # 挂在骨架底下（默认是空的，不指就不蒙皮）
+	_skel.add_child(bm)
+	# 蒙皮网格的包围盒按人站的那一圈给死（不用每帧按骨头重算）
+	bm.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.5, 1.8))
+	_lite_nodes.append(bm)
+	if hair_parts.size() > 1:
+		var hmi := MeshInstance3D.new()
+		hmi.name = "lite_hair"
+		hmi.mesh = _merge_meshes(hair_parts)
+		hmi.material_override = (hair_parts[0] as MeshInstance3D).material_override  # 同一份材质（带描边）
+		hmi.transform = (hair_parts[0] as MeshInstance3D).transform
+		head.add_child(hmi)
+		_lite_nodes.append(hmi)
+		_full_parts.append_array(hair_parts)
+	for n in _lite_nodes:
+		(n as VisualInstance3D).layers = 1 | 2
+		(n as Node3D).visible = false
+	_lite_of = root
+
+
+## 低模的材质：同一套明暗（皮肤的、布的），底色和线色从顶点来；靠部件自己坐标的花样（织纹、条纹、前襟、侧条、下摆线）关掉
+## （蒙皮以后的「物体坐标」是整个人的，不再是那一节自己的；街坊的衣服本来就没有条纹、前襟、侧条，那是主角的校服）
+func _lite_mat(src: ShaderMaterial) -> ShaderMaterial:
+	var m: ShaderMaterial = src.duplicate()
+	for k in ["stripes", "panel", "side", "hem", "weave"]:
+		m.set_shader_parameter(k, 0.0)
+	m.set_shader_parameter("vcol", 1.0)
+	var line := src.next_pass as ShaderMaterial
+	if line != null:
+		line = line.duplicate()
+		line.set_shader_parameter("vcol", 1.0)
+		line.set_shader_parameter("line_k", float((STYLES.get(style, STYLES.qingtou) as Dictionary).line_k))
+		m.next_pass = line
+	return m
+
+
+## 一组部件并成一张蒙皮网格的数组：顶点、法线摆到并的那一刻人身上的位置（xf），每个顶点只认自己那节骨头；
+## 底色放 UV、UV2.x，下摆压暗放 UV2.y，顶点色照旧是关节窝的压暗；最后去重加索引
+func _lite_body_arrays(parts: Array) -> Array:
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var cs := PackedColorArray()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var bones := PackedInt32Array()
+	var ws := PackedFloat32Array()
+	for p in parts:
+		var mi: MeshInstance3D = p[0]
+		var b: int = p[1]
+		var xf: Transform3D = p[3]
+		var m: ShaderMaterial = p[2]
+		var lin := Color(m.get_shader_parameter("base"))  # 和 base 一样原样交给 shader（兼容渲染器不另外转线性）
+		var hem = m.get_shader_parameter("hem")
+		var hem_y = m.get_shader_parameter("hem_y")
+		for s in mi.mesh.get_surface_count():
+			var a := _flat_arrays(mi.mesh.surface_get_arrays(s))
+			var v: PackedVector3Array = a[0]
+			var cnt := v.size()
+			vs.append_array(xf * v)
+			ns.append_array(Transform3D(xf.basis, Vector3.ZERO) * (a[1] as PackedVector3Array))
+			cs.append_array(a[2])
+			var u := PackedVector2Array()
+			u.resize(cnt)
+			u.fill(Vector2(lin.r, lin.g))
+			uv.append_array(u)
+			var u2 := PackedVector2Array()
+			u2.resize(cnt)
+			u2.fill(Vector2(lin.b, 1.0))
+			if hem != null and float(hem) > 0.5 and hem_y != null:
+				# 和 toon.gdshader 的 hem 一样：部件自己坐标里低于 hem_y 的压暗一档
+				for i in cnt:
+					if v[i].y < float(hem_y):
+						u2[i] = Vector2(lin.b, 0.84)
+			uv2.append_array(u2)
+			var bi := PackedInt32Array()
+			bi.resize(cnt * 4)
+			bi.fill(b)
+			bones.append_array(bi)
+			var w := PackedFloat32Array()
+			w.resize(cnt * 4)
+			w.fill(0.25)  # 四个槽都是同一节骨头
+			ws.append_array(w)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = ns
+	arr[Mesh.ARRAY_COLOR] = cs
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_BONES] = bones
+	arr[Mesh.ARRAY_WEIGHTS] = ws
+	# 去重加索引：同一个点（位置、法线、颜色、骨头都一样）只留一份
+	var st := SurfaceTool.new()
+	st.create_from_arrays(arr, Mesh.PRIMITIVE_TRIANGLES)
+	st.index()
+	return _reduce(st.commit_to_arrays())
+
+
+## 一块网格摊成不带索引的三角形：[顶点, 法线, 顶点色]（没颜色的补白：shader 里没颜色就是白）
+static func _flat_arrays(a: Array) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n = a[Mesh.ARRAY_NORMAL]
+	var c = a[Mesh.ARRAY_COLOR]
+	if n == null or (n as PackedVector3Array).size() != v.size():
+		n = PackedVector3Array()
+		n.resize(v.size())
+		n.fill(Vector3.UP)
+	if c == null or (c as PackedColorArray).size() != v.size():
+		c = PackedColorArray()
+		c.resize(v.size())
+		c.fill(Color.WHITE)
+	var ix = a[Mesh.ARRAY_INDEX]
+	if ix == null or (ix as PackedInt32Array).is_empty():
+		return [v, n, c]
+	var v2 := PackedVector3Array()
+	var n2 := PackedVector3Array()
+	var c2 := PackedColorArray()
+	v2.resize(ix.size())
+	n2.resize(ix.size())
+	c2.resize(ix.size())
+	for i in ix.size():
+		var k: int = ix[i]
+		v2[i] = v[k]
+		n2[i] = n[k]
+		c2[i] = c[k]
+	return [v2, n2, c2]
+
+
+## 几块同材质、同摆法的网格并成一块（头发：发束在前、发壳接在后面，索引往后挪），再减面
+static func _merge_meshes(mis: Array) -> ArrayMesh:
+	var parts: Array = []
+	for mi in mis:
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			parts.append(mesh.surface_get_arrays(s))
+	parts.sort_custom(func(a, b): return a[Mesh.ARRAY_VERTEX].size() > b[Mesh.ARRAY_VERTEX].size())
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var cs := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ids := PackedInt32Array()
+	for a in parts:
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var cnt := v.size()
+		var off := vs.size()
+		vs.append_array(v)
+		var n = a[Mesh.ARRAY_NORMAL]
+		if n == null or (n as PackedVector3Array).size() != cnt:
+			n = PackedVector3Array()
+			n.resize(cnt)
+			n.fill(Vector3.UP)
+		ns.append_array(n)
+		var c = a[Mesh.ARRAY_COLOR]
+		if c == null or (c as PackedColorArray).size() != cnt:
+			c = PackedColorArray()
+			c.resize(cnt)
+			c.fill(Color.WHITE)
+		cs.append_array(c)
+		var u = a[Mesh.ARRAY_TEX_UV]
+		if u == null or (u as PackedVector2Array).size() != cnt:
+			u = PackedVector2Array()
+			u.resize(cnt)
+		uv.append_array(u)
+		var ix = a[Mesh.ARRAY_INDEX]
+		if ix == null or (ix as PackedInt32Array).is_empty():
+			ix = PackedInt32Array(range(cnt))
+		if off == 0:
+			ids.append_array(ix)
+		else:
+			var ix2: PackedInt32Array = (ix as PackedInt32Array).duplicate()
+			for i in ix2.size():
+				ix2[i] += off
+			ids.append_array(ix2)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = ns
+	arr[Mesh.ARRAY_COLOR] = cs
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = ids
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _reduce(arr))
+	return mesh
+
+
+## 减面：网格简化（ImporterMesh 的 LOD，按形状和法线挑着并点）取面数剩一半上下的那一级；
+## 剩下的点、法线、颜色还是原来的，远处轮廓、明暗不变。这台机器的引擎没带简化就原样返回
+const LITE_KEEP := 0.55   ## 面数最多留几成
+static func _reduce(arr: Array) -> Array:
+	var ix = arr[Mesh.ARRAY_INDEX]
+	if ix == null or (ix as PackedInt32Array).size() < 300:
+		return arr
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(25.0, 60.0, [])
+	for l in im.get_surface_lod_count(0):
+		var lod := im.get_surface_lod_indices(0, l)
+		if lod.size() <= int((ix as PackedInt32Array).size() * LITE_KEEP) and lod.size() >= 3:
+			var out := im.get_surface_arrays(0)
+			out[Mesh.ARRAY_INDEX] = lod
+			return out
+	return arr

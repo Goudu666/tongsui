@@ -557,6 +557,14 @@ func _sync_folks() -> void:
 	var street = world.street
 	if street == null:
 		return
+	var mains: Array = []
+	for r in figures:
+		var mf: Node3D = figures[r]
+		if is_instance_valid(mf) and mf.visible:
+			mains.append(mf.position.x)
+	if mains.is_empty():
+		mains.append(cam.position.x)
+	var shadow := _shadow_dir()
 	var live := {}
 	var nodes: Array = []
 	nodes.append_array(street._people)
@@ -614,11 +622,76 @@ func _sync_folks() -> void:
 		if f.loop != want:
 			f.loop_t = 0.0
 		f.loop = want
-		f.visible = n.visible
+		_folk_lod(f, n.visible, mains, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):
 			folk_figs[n].queue_free()
 			folk_figs.erase(n)
+
+
+## 人多的镜头（校门口、楼道、街上）大半的开销在小人身上：一个手办二十来节、每节一圈描边、再进一遍阴影图。
+## 街坊、路人照远近分三档（主角不动）：
+##   跟主角隔得近（LOD_NEAR 以内）：手办原样；
+##   离主角远（过了 LOD_FAR；中间那一截保持原样，不在人跟前来回换）、或者人在镜头外只有影子落进来：低模（figure3d.set_lite，
+##     还是那些网格和勾线，并成几块，只丢了布的细织纹和下摆缝线，远处看不出来）；
+##   出了镜头、影子也落不进镜头：整个藏起来，不进阴影图、不摆姿势。
+## folk_lod 关掉就全是手办（性能探针对比用）。
+var folk_lod := true
+const LOD_NEAR := 2.5   ## 米（默认镜头一米一百六十像素：两米半是小半个屏幕）
+const LOD_FAR := 3.5
+const CULL_PAD := 0.9   ## 镜头框外再留这么宽（米）才算出了镜头：半个身子、伸出去的胳膊还在框里
+
+
+func _folk_lod(f: Node3D, shown: bool, mains: Array, shadow: Vector2) -> void:
+	if not folk_lod:
+		if f.lite:
+			f.set_lite(false)
+		f.visible = shown
+		f.set_process(true)
+		return
+	var x := f.position.x
+	var fr := _frame_x(f.position.z)
+	var on_screen := x > fr.x - CULL_PAD and x < fr.y + CULL_PAD
+	var reach := on_screen
+	if not reach and shadow != Vector2.ZERO:
+		# 影子从脚底拖到影子尖：这一截落没落进镜头（影子往后墙那边去，那儿镜头框更宽，按影子尖的深度量）
+		var h: float = f.height * f.scale.y + 0.15
+		var tip := x + shadow.x * h
+		var fb := _frame_x(f.position.z + shadow.y * h)
+		reach = maxf(x, tip) > fb.x - CULL_PAD and minf(x, tip) < fb.y + CULL_PAD
+	shown = shown and reach
+	f.visible = shown
+	f.set_process(shown)  # 藏着的不摆姿势；再露面前姿势还是走之前的，几帧就追上（那时还在框外）
+	if not shown:
+		return
+	var near := INF
+	for mx in mains:
+		near = minf(near, absf(x - float(mx)))
+	if not on_screen:
+		if not f.lite:
+			f.set_lite(true)  # 只有影子在镜头里：低模的影子和手办一模一样
+	elif f.lite and near < LOD_NEAR:
+		f.set_lite(false)
+	elif not f.lite and near > LOD_FAR:
+		f.set_lite(true)
+
+
+## 镜头框在 Z = z 那个面上的左右边（世界 x，米）
+func _frame_x(z: float) -> Vector2:
+	var aspect := float(vp.size.x) / maxf(1.0, float(vp.size.y))
+	var half := cam.size * 0.5 * aspect * maxf(cam.position.z - z, NEAR) / NEAR
+	return Vector2(cam.position.x - half, cam.position.x + half)
+
+
+## 太阳（夜里是月光）的影子往哪拖：人每高 1 米，影子尖在地上挪 (x, z) 米；太阳贴着地平线时按 6 倍封顶
+func _shadow_dir() -> Vector2:
+	if sun == null or not sun.shadow_enabled or not sun.visible:
+		return Vector2.ZERO
+	var d := -(sun.global_transform if sun.is_inside_tree() else sun.transform).basis.z
+	if d.y > -0.02:
+		return Vector2.ZERO
+	var v := Vector2(d.x, d.z) / -d.y
+	return v.limit_length(6.0)
 
 
 ## 街坊长什么样：按 id 挑一套（衣服颜色、身高、胖瘦、发型）；行当决定手上干什么

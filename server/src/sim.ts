@@ -843,6 +843,9 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   else for (var si = 0; si < sleeps.length; si++) parts.push(sleepers[si] + sleeps[si]);
   summary.text = "这一天过去了。" + parts.join("，") + "。";
   out.push(summary);
+  // 先占好位置（死讯、年代大事排在它后面），下面还要往上挂 goal、post：挂完再 s.log[si0] = summary 写回去。
+  // 长卷是宿主数组（见 main.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
+  var si0 = s.log.length;
   s.log.push(summary);
 
   s.turn += 1;
@@ -871,6 +874,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
 
   // 路上的信：今天早上该到的送到（post.ts），挂在「这一天过去了」那条上
   postDeliver(s, c, summary);
+  s.log[si0] = summary; // goal、post 挂好了，写回长卷（见上面 si0）
   // 今天的时间花在了哪：只发给客户端的那一份带上，长卷里那一份不带（一辈子七十几天，存档不用背着）
   if (w.segs) {
     var si = out.indexOf(summary);

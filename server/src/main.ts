@@ -121,10 +121,47 @@ function loadLifeline(nk: nkruntime.Nakama, id: string): LifelineRecord | null {
   return r ? r.rec : null;
 }
 
-function loadLifelineVersioned(nk: nkruntime.Nakama, id: string): { rec: LifelineRecord; version: string } | null {
+/** meta：只看 matchId、版本号、改几个数（存档冲突、记一笔出错），不整份拷——存档每天整份重写，长卷占了大半 */
+function loadLifelineVersioned(nk: nkruntime.Nakama, id: string, meta?: boolean): { rec: LifelineRecord; version: string } | null {
   if (!id) return null;
   var r = nk.storageRead([{ collection: COL_LIFELINES, key: id, userId: SYSTEM_USER }]);
-  return r.length ? { rec: r[0].value as LifelineRecord, version: r[0].version } : null;
+  if (!r.length) return null;
+  return { rec: (meta ? r[0].value : hostPlain(r[0].value)) as LifelineRecord, version: r[0].version };
+}
+
+/**
+ * goja 宿主对象 → 普通 JS 对象。
+ * 真 Nakama 上，storageRead 读出来的、房间每一跳交进来的局面都是 Go 的 map / slice 包出来的宿主对象（不是 JS 对象）：
+ * 同一跳里刚整条赋进去的数组（x.f = [...]、x.f = x.f.filter(...)、x.f || (x.f = [])、带着数组的新对象）读回来是一份值拷贝，
+ * 往上 push 的东西静悄悄丢了，splice/shift 在尾巴留个空位（11-28：投胎时 14 个标记剩 5 个、每世第一封信丢、owed=[null] 房间崩）。
+ * Node 单测里没有宿主对象，测不出来。所以局面进门先换成普通 JS 对象，规则代码里怎么改都和 Node 里一样；
+ * 回去的时候 Nakama 照常把它导出成 Go 的值，下一跳再交进来。tools/goja/ 用真 goja 对照纯 JS 跑整局，查这一类。
+ */
+function hostPlain<T>(x: T): T {
+  return x === undefined || x === null ? x : JSON.parse(JSON.stringify(x));
+}
+
+/**
+ * 房间的局面进门换成普通对象（见 hostPlain）。长卷 life.log 原样留着宿主数组：它占了存档大半、每一跳整份拷太贵
+ * （真 goja 上 50 万字的存档整份拷一跳 30~90 ms，留着长卷拷其余的约 1 ms），而它是上一跳交进来的（Go 那边是指针），
+ * 原地 push 是对的。规矩：往 s.log 里 push 的那一条，push 完就别再改（要改先改好再 push，或者改完 s.log[i] = 它 再写回去）
+ */
+function roomPlain(state: LifelineMatch): LifelineMatch {
+  var out: any = {};
+  for (var k in state) {
+    var v = (state as any)[k];
+    if (k !== "record" || !v) { out[k] = hostPlain(v); continue; }
+    var rec: any = {};
+    for (var rk in v) {
+      var rv = v[rk];
+      if (rk !== "life" || !rv) { rec[rk] = hostPlain(rv); continue; }
+      var life: any = {};
+      for (var lk in rv) life[lk] = lk === "log" ? rv.log : hostPlain(rv[lk]);
+      rec.life = life;
+    }
+    out.record = rec;
+  }
+  return out as LifelineMatch;
 }
 
 /** 房间还活着吗（Nakama 重启、房间超时关闭后，存档里的 matchId 会失效） */
@@ -595,7 +632,7 @@ function save(nk: nkruntime.Nakama, logger: nkruntime.Logger, s: LifelineMatch, 
     return true;
   } catch (e) {
     try {
-      var cur = loadLifelineVersioned(nk, s.lifelineId);
+      var cur = loadLifelineVersioned(nk, s.lifelineId, true);
       if (cur && cur.rec.matchId === s.matchId) {
         s.version = saveLifeline(nk, s.record, cur.version);
         return true;
@@ -644,6 +681,7 @@ var matchInit: nkruntime.MatchInitFunction<LifelineMatch> = function (ctx, logge
 };
 
 var matchJoinAttempt: nkruntime.MatchJoinAttemptFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presence, metadata) {
+  state = roomPlain(state);
   var role = roleOf(state.record, presence.userId);
   if (!role) return { state: state, accept: false, rejectMessage: "not a member" };
   // 进房时报上安装包的协议版本（3 起才报）。报了又比能进来的最旧版本还旧的挡在门外（lifeline_open 已经拦过一道，这里防绕过去的）；
@@ -655,6 +693,7 @@ var matchJoinAttempt: nkruntime.MatchJoinAttemptFunction<LifelineMatch> = functi
 };
 
 var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
+  state = roomPlain(state);
   state.tick = tick;
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId)!;
@@ -688,6 +727,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
 };
 
 var matchLeave: nkruntime.MatchLeaveFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
+  state = roomPlain(state);
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId);
     if (role && state.presences[role] && state.presences[role]!.sessionId === presences[i].sessionId) {
@@ -730,7 +770,7 @@ function faultClose(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     // 通知发不出去也要把下面的善后做完
   }
   try {
-    var cur = loadLifelineVersioned(nk, state.lifelineId);
+    var cur = loadLifelineVersioned(nk, state.lifelineId, true);
     if (cur && cur.rec.matchId === state.matchId) {
       cur.rec.matchId = null;
       cur.rec.matchClaimedAt = 0;
@@ -745,6 +785,7 @@ function faultClose(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
 }
 
 var matchLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, messages) {
+  state = roomPlain(state); // 见 hostPlain：宿主对象进门先换成普通对象
   try {
     return lifelineLoop(ctx, logger, nk, dispatcher, tick, state, messages);
   } catch (e) {
@@ -939,6 +980,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
 };
 
 var matchTerminate: nkruntime.MatchTerminateFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state) {
+  state = roomPlain(state);
   closeRoom(nk, logger, state, "terminate");
   return { state: state };
 };
@@ -952,6 +994,7 @@ function closeRoom(nk: nkruntime.Nakama, logger: nkruntime.Logger, state: Lifeli
 }
 
 var matchSignal: nkruntime.MatchSignalFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, data) {
+  state = roomPlain(state);
   return { state: state, data: data };
 };
 

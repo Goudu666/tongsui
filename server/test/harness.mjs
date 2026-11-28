@@ -83,7 +83,8 @@ export function room(nk, matchId) {
     join: (ps) => { m.state = G("matchJoin")({}, logger, nk, dispatcher, tick, m.state, ps).state; },
     leave: (ps) => { m.state = G("matchLeave")({}, logger, nk, dispatcher, tick, m.state, ps).state; },
     /** 进房前的那一步。metadata 是客户端进房时带的（3 版起带 protocol） */
-    attempt: (p, metadata) => G("matchJoinAttempt")({}, logger, nk, dispatcher, tick, m.state, p, metadata),
+    // Nakama 拿 matchJoinAttempt 回的 state 接着用（房间回调进门先换一份普通对象，见 main.ts roomPlain）
+    attempt: (p, metadata) => { const res = G("matchJoinAttempt")({}, logger, nk, dispatcher, tick, m.state, p, metadata); m.state = res.state; return res; },
     loop: (msgs = []) => {
       const res = G("matchLoop")({}, logger, nk, dispatcher, tick++, m.state, msgs);
       if (res === null) { nk.matches.delete(matchId); return false; }

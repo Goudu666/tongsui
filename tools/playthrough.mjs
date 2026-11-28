@@ -328,8 +328,10 @@ function playLife(seed) {
     // 事件
     if (w.event) {
       const pe = w.event;
-      if (curEvent !== pe) {
-        curEvent = pe; eventSince = seconds();
+      // 认事件用键不用对象：房间每一跳交回来的是新的一份（main.ts roomPlain）
+      const peKey = pe.eventId + "@" + s.turn + ":" + w.slot + ":" + pe.roles.join(",");
+      if (curEvent !== peKey) {
+        curEvent = peKey; eventSince = seconds();
         const ev = evOf(pe.eventId);
         const st = storyOf(pe.eventId);
         const kind = pe.kind === "milestone" ? "milestone" : st ? "story" : pe.kind;

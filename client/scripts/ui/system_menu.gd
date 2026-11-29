@@ -13,6 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Title3D := preload("res://scripts/world3d/title3d.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
@@ -396,6 +397,7 @@ func _build() -> void:
 
 func _set_video(m: String) -> void:
 	Stage3D.set_mode(m)
+	Title3D.forget_slow()  # 标题页量出来太卡记下的那一笔也清掉：再给一次机会
 	var w: Variant = main.get("world")
 	if w != null and is_instance_valid(w) and w.has_method("reapply_3d"):
 		w.reapply_3d()

@@ -24,8 +24,8 @@ void fragment() {
 	// 一截一截：波峰把光打断
 	float dash = sin(wpos.z * 5.5 + t * 2.2 + seed + sin(wpos.z * 1.3 + t) * 2.0) * 0.5 + 0.5;
 	dash = smoothstep(0.25, 0.75, dash) * 0.75 + 0.25;
-	// 灯脚最亮，往镜头这边渐渐没了
-	float along = smoothstep(0.0, 0.06, v) * pow(1.0 - v, 1.4);
+	// 灯脚最亮，往镜头这边渐渐没了（多重采样在四边形边上会把 UV 外推出 0..1，负数开 pow 是 NaN，叠加上去一个黑点、泛光再糊开一片）
+	float along = smoothstep(0.0, 0.06, v) * pow(max(1.0 - v, 0.0), 1.4);
 	float on = smoothstep(0.35, 0.7, g_night) * (1.0 - smoothstep(0.25, 0.33, g_snow) * 0.85);
 	ALBEDO = COLOR.rgb * across * dash * along * on * 1.6;
 }

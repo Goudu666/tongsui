@@ -20,7 +20,12 @@ uniform float refl = 1.35;      // 天光倒影多亮
 
 varying vec3 wpos;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// 不用 sin 的哈希：格点坐标到了对岸、雨点那层能有几百上千，点乘出来几十万，sin 这么大的数手机 GPU 上算不准，远处水纹会成块、一格一格的
+float hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -70,7 +75,8 @@ void fragment() {
 	vec3 sky = mix(sky_hor, sky_top, clamp(R.y * 2.2, 0.0, 1.0));
 	// 对岸的倒影：贴着对岸一溜暗，边上被波纹揉碎
 	float wob = (noise(vec2(wpos.x * 0.6, wpos.z * 2.5 + t * 0.4)) - 0.5) * 4.0;
-	float bank = smoothstep(far_z + 13.0, far_z + 1.5, wpos.z + wob);
+	// （smoothstep 的两个边不能倒着写：GLSL 里 edge0 >= edge1 结果没定义，有的手机驱动就是乱的）
+	float bank = 1.0 - smoothstep(far_z + 1.5, far_z + 13.0, wpos.z + wob);
 	sky = mix(sky, bank_col * (1.0 - 0.6 * g_night), bank * 0.8);
 	// 水本身：近处深、有一块块浑的
 	float m = noise(wpos.xz * 0.12 + vec2(t * 0.02, 0.0));

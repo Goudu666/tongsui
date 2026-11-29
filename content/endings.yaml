@@ -55,8 +55,8 @@ pair:
 
   - id: e_reunited
     title: 重逢
-    text: 走散过很多年。后来在海河边又碰上了，谁也没提那些年，只说了一句：「吃了吗您？」
-    requires: { flags: [p_reunited], minClose: 25 }
+    text: 走散过很多年。后来又说上了话，那些年的事一句没提。再碰上，头一句还是：「吃了吗您？」
+    requires: { flags: [p_reunited], minClose: 10 }
 
   - id: e_partners
     title: 合伙人
@@ -113,10 +113,10 @@ pair:
     text: 一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。
     requires: { flags: [fam_rich, fam_poor], minClose: 50 }
 
-  # 藏着：同一年走的
+  # 到老还亲、没吵翻过（不看两个人是不是都活到了老：对门五十出头走了的也会落到这里）
   - id: e_lifelong
     title: 一辈子的发小
-    text: 从穿开裆裤到拄拐棍，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。
+    text: 从穿开裆裤起，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。
     requires: { minClose: 60, notFlags: [p_estranged] }
 
   - id: e_far
@@ -126,8 +126,8 @@ pair:
 
   - id: e_drifted
     title: 走散
-    text: 吵完那一架，就不来往了。后来在菜市场碰上过一回，回去走的是同一座桥，前后隔着半座桥。
-    requires: { flags: [p_estranged], maxClose: 30 }
+    text: 吵完那一架，就不来往了。后来碰上过好些回，回去走的都是同一座桥，前后隔着半座桥。
+    requires: { flags: [p_estranged], notFlags: [p_reunited], maxClose: 30 }
 
   # 家底差得远的两个人，路越分越开（并集里一个殷实一个清贫）
   - id: e_two_roads
@@ -138,7 +138,7 @@ pair:
   # 生分了，三岁那三下还在（p_knock）
   - id: e_knock_far
     title: 三下
-    text: 后来住远了，不怎么走动。有一回在医院走廊里，有人在门上敲了三下，隔着半条走廊，两个人同时回了头。
+    text: 后来住远了，不怎么走动。有一回在医院走廊里，有人在门上敲了三下。走廊两头，各有一个人回了头。
     requires: { flags: [p_knock], maxClose: 30, notFlags: [p_estranged] }
 
   - id: e_nod

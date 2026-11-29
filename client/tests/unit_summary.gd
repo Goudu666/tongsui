@@ -203,7 +203,11 @@ func _initialize() -> void:
 				ok = false
 			if ln.contains("200") and not ln.contains("2008"):
 				ok = false
-			if i < lines.size() - 1 and f.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w + fs * 1.2:
+			# 只许行尾挂出去的标点（不在行首的那几个）超出宽度；字体不同（CI 上没装字，用的是方块）也一样
+			var core := ln
+			while core.length() > 1 and LifeSummary.NO_HEAD.contains(core[core.length() - 1]):
+				core = core.substr(0, core.length() - 1)
+			if i < lines.size() - 1 and f.get_string_size(core, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w + 1.0:
 				ok = false
 		check(ok, "折行 %d：标点不在行首、「不在行尾、数字不拆、不丢字：%s" % [int(w), str(lines)])
 	var bal := LifeSummary.balanced(text, 900.0, fs)
@@ -274,11 +278,16 @@ func _initialize() -> void:
 	var tp: Control = LifeSummary.new()
 	tp.setup(tl, content, names, 1488.0)
 	var tfs := int(tp._layout.title_fs)
-	var title_ok := tfs < P.FS_TITLE
+	var title_ok := true
+	var shrunk_for := ""  # 缩了字号，就得有一边在原来的字号下放不下（多宽算放不下看装的是哪个字体）
 	for r in ["qing", "mei"]:
 		var person: Dictionary = tp.model.people[r]
 		var room := float(tp._layout.card_w) - 56.0 - LifeSummary._age_w(person)
-		title_ok = title_ok and LifeSummary._sw("「%s」" % str(person.title), tfs) <= room
+		var t := "「%s」" % str(person.title)
+		title_ok = title_ok and LifeSummary._sw(t, tfs) <= room
+		if LifeSummary._sw(t, tfs + 2) > room:
+			shrunk_for = r
+	title_ok = title_ok and (tfs == P.FS_TITLE or shrunk_for != "")
 	check(title_ok, "称号两边一个字号、都放得下（%d）" % tfs)
 	tp.free()
 	var narrow: Control = LifeSummary.new()

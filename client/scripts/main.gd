@@ -1255,7 +1255,7 @@ func _show_solo() -> void:
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	_label(left, "一个人过", 96)
-	_label(left, "你住三楼，是青。对门的梅由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
+	_label(left, "你住三楼，是青。对门由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
 	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
@@ -1341,7 +1341,11 @@ func _show_server_settings() -> void:
 	panel.done.connect(func(changed: bool):
 		if changed:
 			_drop_net()
-		_show_online())
+		# 从哪页点进来的回哪页（一个人过那页连不上时也有这个按钮）
+		if _lobby_solo:
+			_show_solo()
+		else:
+			_show_online())
 	body.add_child(panel)
 
 
@@ -1442,6 +1446,8 @@ func _on_partner_joined(_lifeline_id: String, partner_name: String) -> void:
 
 
 func _on_connection_changed(is_online: bool) -> void:
+	# 一个人过：人不在，房间里的日子停着（不是影子替你过）
+	banner.text = "连接断了，正在重连……日子停着等你" if solo_line else "连接断了，正在重连……你的影子先替你过着"
 	banner.visible = not is_online
 	if is_online and world != null:
 		_toast("连回来了")

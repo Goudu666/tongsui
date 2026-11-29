@@ -226,6 +226,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_report_up = false
 		_busy_card = false
+		_clear_card()
 		_next_era())
 
 
@@ -276,7 +277,14 @@ func _close_era() -> void:
 		_sheet.visible = false
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_busy_card = false
+		_clear_card()
 		_next_era())
+
+
+## 卡揭开了：卡上的字、画、成绩单都拿掉（原来一直挂到下一张卡来，章首卡的画每帧还在重画）
+func _clear_card() -> void:
+	for c in _card.get_children():
+		c.queue_free()
 
 
 ## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。

@@ -1,0 +1,593 @@
+# 兴趣分支 A：童年迷上的一样东西（蛐蛐、糖纸、象棋）
+#
+# 每一世童年碰上的事大半一样。五到八岁「迷上一样东西」，往后几年的事跟着这样东西走；
+# 每一世迷上的不一样，童年就不一样。到了少年，接着弄还是收起来是个取舍；成年以后它回来一次。
+#
+# 每条链：
+#   引子（5~8 岁，谁都可能碰上）     两个选项打 rx_ha_<样>，一个不迷。三样互斥：迷上一样，另两样的引子就不来了
+#   童年跟进两件（读 rx_ha_<样>）     其中一件按家境走得不一样：殷实花钱买、小康够一点、清贫自己做（费精力）
+#   一件 mirror                      一个人迷着、教另一个（requires.either）
+#   少年一件取舍（13~16 岁）          接着弄打 rx_ha_<样>_kept（费精力、抢功课），收起来不打
+#   回收两件                          读 _kept 的一件；读 rx_ha_<样> + notFlags [_kept] 的一件（没接着弄、少年那件没碰上的都算）
+#
+# 数值：一条链里同一项属性，任何一条走法加起来不超过 +3。
+# 标记：rx_ha_cr / rx_ha_cr_kept（蛐蛐）、rx_ha_tz / rx_ha_tz_kept（糖纸）、rx_ha_ch / rx_ha_ch_kept（象棋）。
+
+# ======================== 一、蛐蛐 ========================
+
+- id: ha_cr_wall
+  kind: solo
+  stage: childhood
+  seasons: [summer, autumn]
+  weight: 3
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_ha_tz, rx_ha_ch] }
+  title: 墙根底下
+  text: 楼后墙根的砖缝里有一只在叫，叫一声，停一下。二子趴在地上，攥着个纸筒冲你摆手，不让出声。
+  options:
+    - id: listen
+      text: 趴下，跟着听
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 4 }, flags: [rx_ha_cr] }
+    - id: brick
+      text: 帮他掀砖头
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 4, energy: -5 }, flags: [rx_ha_cr] }
+    - id: home
+      text: 嫌脏，回屋吃饭
+      tags: [solitude]
+      effects: { self: { hunger: 10, mood: 2 } }
+
+# 按家境走得不一样：殷实的买一只老罐，小康的买个最便宜的，清贫的和泥自己捏（费精力）
+- id: ha_cr_jar
+  kind: solo
+  stage: childhood
+  seasons: [summer, autumn]
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_cr] }
+  title: 蛐蛐罐
+  text: 逮着的那只搁在火柴盒里，一夜没吭声。二子说，蛐蛐得住罐，土烧的，底下垫一层湿泥，它才肯叫。
+  options:
+    - id: old
+      text: 买一只带盖的老罐
+      requires: { flags: [fam_rich] }
+      cost: 2
+      tags: [competitive]
+      effects: { self: { mood: 8 } }
+    - id: tile
+      text: 买个最便宜的瓦罐
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { mood: 5 } }
+    - id: clay
+      text: 和一团黄泥自己捏
+      requires: { flags: [fam_poor] }
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 4, energy: -8 } }
+    - id: share
+      text: 跟对门合养一只
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: give
+      text: 送给有罐的二子
+      tags: [solitude]
+      effects: { self: { charm: 1, mood: -3 } }
+
+- id: ha_cr_cold
+  kind: solo
+  stage: childhood
+  seasons: [autumn, winter]
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_cr] }
+  title: 两根须子
+  text: 天一凉，窗台上那只一天比一天叫得少。这天揭开盖，它趴着不动，两根须子还一下一下地挑。
+  options:
+    - id: warm
+      text: 挪到炉子边上
+      tags: [gentle]
+      effects: { self: { luck: 1, mood: 3, energy: -4 } }
+    - id: ask
+      text: 捧去楼下问二子
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: -2, energy: -4 } }
+    - id: free
+      text: 放回楼后墙根
+      tags: [solitude]
+      effects: { self: { mood: -4 } }
+
+- id: ha_cr_night
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [900, 1260]
+  seasons: [summer, autumn]
+  hint: 暖气片后头有东西在叫。
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, either: { flags: [rx_ha_cr] } }
+  title: 一只手电
+  text: 楼道里钻进来一只蛐蛐，躲在暖气片后头叫。会逮的那个攥着手电趴下去，回过身比了个手势：先听，别照。
+  options:
+    - id: hush
+      text: 屏住气，跟着听
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: grab
+      text: 看准了扑上去
+      tags: [adventure]
+      effects: { self: { body: 1, energy: -5 } }
+    - id: torch
+      text: 把手电塞给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 } }
+  resonance:
+    hush:
+      text: 两个人趴在地上，谁也不喘大气。那只叫一声，停一下，再叫一声，离你们的手不到一拃。
+      memory: 不到一拃
+      bond: { sync: 3, close: 2 }
+    grab:
+      text: 两双手一齐扑下去，按住的是谁家的一只拖鞋。蛐蛐在暖气片后头又叫了一声。
+      memory: 一只拖鞋
+      bond: { sync: 2, close: 2 }
+    torch:
+      text: 手电你推给我，我推给你，最后谁也没开。暖气片后头叫了一晚上。
+      memory: 没开的手电
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 蛐蛐不叫了，钻进了墙缝。手电横在两个人中间，照着那道缝，一直趴到大人喊回家。
+    bond: { close: 0 }
+
+# 少年的取舍：接着逮（费精力、抢功课；买一只好的花钱），还是收起来
+- id: ha_cr_teen
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_ha_cr] }
+  title: 窗台上的罐
+  text: 作业一写写到十点。窗台上那只罐，今年还没装过东西。楼后墙根又叫开了，一声一声往屋里钻。
+  options:
+    - id: go
+      text: 拿手电下楼去逮
+      tags: [adventure]
+      effects: { self: { mind: -0.5, mood: 6, energy: -10 }, flags: [rx_ha_cr_kept] }
+    - id: buy
+      text: 攒钱买一只好的
+      cost: 2
+      tags: [competitive]
+      effects: { self: { mind: -0.5, mood: 6 }, flags: [rx_ha_cr_kept] }
+    - id: shut
+      text: 关上窗，接着写
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -3 } }
+    - id: give
+      text: 把墙根那只让给小四儿
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 2 } }
+
+# 回收：接着逮的人
+- id: ha_cr_old_one
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 20, maxAge: 29, flags: [rx_ha_cr_kept] }
+  title: 路边的草
+  text: 天黑往回走，路边草里有一只在叫。你站住听了一会儿，听出来是只老的，叫到第三声就短一截。
+  options:
+    - id: listen
+      text: 站着听它叫完
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: catch
+      text: 蹲下拿手拢住
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 4, energy: -6 } }
+    - id: tell
+      text: 回去说给对门听
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 回收：迷过、后来没接着逮的人
+- id: ha_cr_jar_back
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 31, flags: [rx_ha_cr], notFlags: [rx_ha_cr_kept], alone: false }
+  title: 小土罐
+  text: 收拾阳台，一摞旧花盆底下压着一只小土罐。盖子早没了，里头一层干泥，裂成了四瓣。
+  options:
+    - id: sill
+      text: 擦干净搁窗台上
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: show
+      text: 拿过去给对门看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: dump
+      text: 连泥倒进垃圾桶
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 4 } }
+
+# ======================== 二、糖纸 ========================
+
+- id: ha_tz_window
+  kind: solo
+  stage: childhood
+  seasons: [winter, spring]
+  weight: 3
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_ha_cr, rx_ha_ch] }
+  title: 窗玻璃上
+  text: 三楼的小姐姐把糖纸泡在脸盆里，捞出来一张一张贴在窗玻璃上。晾干了揭下来，平得跟新的一样。
+  options:
+    - id: learn
+      text: 跟她学，回家也泡
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 3 }, flags: [rx_ha_tz] }
+    - id: swap
+      text: 拿块糖跟她换一张
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 4 }, flags: [rx_ha_tz] }
+    - id: eat
+      text: 剥块糖吃，看个热闹
+      tags: [solitude]
+      effects: { self: { hunger: 5, mood: 4 } }
+
+# 按家境走得不一样：殷实的买一盒带金纸的，小康的挑一块，清贫的蹲下捡、拿水洗（费精力）
+- id: ha_tz_gold
+  kind: solo
+  stage: childhood
+  seasons: [winter, spring]
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_tz] }
+  title: 缺一张金的
+  text: 过完年，楼道里扫出来的瓜子皮里夹着好些糖纸。家里那本厚词典里已经夹了三十来张，还缺一张金的。
+  options:
+    - id: box
+      text: 买一盒带金纸的糖
+      requires: { flags: [fam_rich] }
+      cost: 2
+      tags: [competitive]
+      effects: { self: { mood: 8, hunger: 6 } }
+    - id: one
+      text: 去小卖部挑一块
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { mood: 5, hunger: 3 } }
+    - id: pick
+      text: 蹲下一张张捡，拿水洗
+      requires: { flags: [fam_poor] }
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -8 } }
+    - id: trade
+      text: 拿重样的跟人换
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: share
+      text: 让对门先挑两张
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 } }
+
+- id: ha_tz_kept_for
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_tz] }
+  title: 留着的糖纸
+  text: 楼里都知道你攒糖纸了。谁家吃了糖都给你留着：下棋的大爷给的折了个角，三楼的奶奶给的沾着面。
+  options:
+    - id: thank
+      text: 挨家去道谢
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -6 } }
+    - id: note
+      text: 记下哪张是谁给的
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 2 } }
+    - id: bed
+      text: 挑最好的贴在床头
+      tags: [solitude]
+      effects: { self: { mood: 6 } }
+
+- id: ha_tz_glass
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [900, 1080]
+  seasons: [spring, summer, autumn]
+  hint: 楼道窗户上花花绿绿的。
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, either: { flags: [rx_ha_tz] } }
+  title: 楼道的窗户
+  text: 楼道的窗玻璃上贴满了湿糖纸，一张挨一张，太阳一照，墙上一片红一片绿。贴的那个蹲在底下等它干。
+  options:
+    - id: wait
+      text: 蹲下一块儿等
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: peel
+      text: 揭一张看看干没干
+      tags: [adventure]
+      effects: { self: { mood: 3, energy: -2 } }
+    - id: give
+      text: 挑一张送给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 } }
+  resonance:
+    wait:
+      text: 两个人蹲在窗台底下，看墙上那片红绿一点一点往上爬，爬过了半面墙。
+      memory: 半面墙
+      bond: { sync: 3, close: 2 }
+    peel:
+      text: 两个人同时伸手，揭的是同一张。揭下来一半，另一半还粘在玻璃上。
+      memory: 半张糖纸
+      bond: { sync: 2, close: 2 }
+    give:
+      text: 你挑了一张绿的递过去，对门手里递过来的那张也是绿的。
+      memory: 两张绿的
+      bond: { sync: 3, close: 3 }
+  dissonance:
+    text: 太阳挪了，墙上那片红绿爬到了两个人身上。一个脸上红，一个脸上绿，都盯着对方的脸看。
+    bond: { close: 0 }
+
+# 少年的取舍：接着攒（抢功课；把票根也攒上的要花钱看电影），还是收起来
+- id: ha_tz_teen
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_ha_tz] }
+  title: 票根
+  text: 班里没人攒糖纸了。同桌攒的是电影票根，一张一张插在本子的塑料皮里。那本厚词典夹得合不上了。
+  options:
+    - id: keep
+      text: 接着攒，一张不落
+      tags: [patient]
+      effects: { self: { mind: -0.5, mood: 4, energy: -6 }, flags: [rx_ha_tz_kept] }
+    - id: stub
+      text: 把票根也攒上
+      cost: 2
+      tags: [adventure]
+      effects: { self: { mood: 6, energy: -4 }, flags: [rx_ha_tz_kept] }
+    - id: tie
+      text: 捆好塞进床底下
+      tags: [responsible]
+      effects: { self: { mind: 0.7, mood: -3 } }
+    - id: give
+      text: 送给楼下的小孩
+      tags: [gentle]
+      effects: { self: { luck: 0.5, mood: 2 } }
+
+# 回收：接着攒的人
+- id: ha_tz_wedding
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 23, maxAge: 29, flags: [rx_ha_tz_kept] }
+  title: 喜糖
+  text: 老同学结婚，你分到一把喜糖。头一块剥开，手已经把糖纸抹平了。
+  options:
+    - id: count
+      text: 夹进那本旧词典
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: bring
+      text: 给对门也捎两块
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: toss
+      text: 揉了，扔进烟灰缸
+      tags: [solitude]
+      effects: { self: { mood: -3, energy: 4 } }
+
+# 回收：攒过、后来没接着攒的人
+- id: ha_tz_dict
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 31, flags: [rx_ha_tz], notFlags: [rx_ha_tz_kept], alone: false }
+  title: 查个字
+  text: 翻那本旧词典查个字，掉出一张糖纸，压得比书页还薄。对着灯一照，还是绿的。
+  options:
+    - id: back
+      text: 夹回原来那页
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: show
+      text: 拿过去给对门看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: look
+      text: 接着查那个字
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -1 } }
+
+# ======================== 三、象棋（楼下下棋的大爷们：楼里的事他们都知道） ========================
+
+- id: ha_ch_board
+  kind: solo
+  stage: childhood
+  seasons: [spring, summer, autumn]
+  weight: 2
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_ha_cr, rx_ha_tz] }
+  title: 树底下的棋
+  text: 楼下树底下摆着一盘棋。大爷们一边下一边说楼里的事，谁家换了煤气罐，谁家孩子考了双百。一个抬头看你：「会走马吗？」
+  options:
+    - id: learn
+      text: 蹲下，看马怎么走
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 3 }, flags: [rx_ha_ch] }
+    - id: point
+      text: 伸手指一步
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 4 }, flags: [rx_ha_ch] }
+    - id: run
+      text: 摇摇头，跑开了
+      tags: [solitude]
+      effects: { self: { mood: 3, energy: 5 } }
+
+# 按家境走得不一样：殷实的买木头的，小康的买塑料的，清贫的攒瓶盖写字（费精力）
+- id: ha_ch_set
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_ch] }
+  title: 一副棋
+  text: 大爷说光看不行，得自己回家摆。楼里的孩子没几个有棋的，有的那个不往外借。
+  options:
+    - id: wood
+      text: 买一副木头的
+      requires: { flags: [fam_rich] }
+      cost: 2
+      tags: [competitive]
+      effects: { self: { mood: 8 } }
+    - id: plastic
+      text: 买一副塑料的
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { mood: 5 } }
+    - id: caps
+      text: 攒瓶盖写上字当棋子
+      requires: { flags: [fam_poor] }
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -8 } }
+    - id: table
+      text: 蹭大爷们的棋下
+      tags: [adventure]
+      effects: { self: { charm: 1, energy: -4 } }
+    - id: pair
+      text: 拉对门一块儿学
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: ha_ch_win
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [rx_ha_ch] }
+  title: 码回盒里
+  text: 下了好些日子，你头一回赢了楼下的大爷。他没吭声，把棋子一颗一颗码回盒里，码完了说：「明儿还来。」
+  options:
+    - id: again
+      text: 第二天接着去
+      tags: [competitive]
+      effects: { self: { mind: 1, energy: -5 } }
+    - id: yield
+      text: 让他赢回去一盘
+      tags: [gentle]
+      effects: { self: { luck: 1, mood: 3 } }
+    - id: tell
+      text: 跑回去告诉对门
+      tags: [adventure]
+      effects: { self: { mood: 4 }, other: { mood: 4 } }
+
+- id: ha_ch_teach
+  kind: mirror
+  stage: childhood
+  where: alley
+  when: [840, 1200]
+  seasons: [spring, summer, autumn]
+  hint: 棋桌那边没人。
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, either: { flags: [rx_ha_ch] } }
+  title: 空着的棋桌
+  text: 大爷们散了，楼下棋桌空着。棋盒还在，缺一个卒，拿瓶盖顶着。会下的那个把棋摆开：「你先走。」
+  options:
+    - id: follow
+      text: 照着教的走
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: wild
+      text: 不管了，先拱卒
+      tags: [adventure]
+      effects: { self: { mood: 6, energy: -3 } }
+    - id: yield
+      text: 把先手让给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 } }
+  resonance:
+    follow:
+      text: 一个教一步，一个走一步，下到天黑才走了十几步。大爷回来看了一眼，没让收。
+      memory: 十几步
+      bond: { sync: 3, close: 2 }
+    wild:
+      text: 两个人都乱走，马跳过了河，车钻进了九宫。下完了，谁赢了谁也说不清。
+      memory: 说不清的输赢
+      bond: { sync: 2, close: 2 }
+    yield:
+      text: 先手推过来推过去，那个瓶盖卒掉到了地上。两个人一块儿趴下去找。
+      memory: 那个瓶盖
+      bond: { sync: 3, close: 3 }
+  dissonance:
+    text: 棋盘上才挪了两颗子，就停住了。大爷回来，把瓶盖卒摆正，坐下替你们下，你俩一边一个看着。
+    bond: { close: 0 }
+
+# 少年的取舍：接着下（放了学那一段搭进去；去茶馆要一碗茶钱），还是收起来
+- id: ha_ch_teen
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_ha_ch] }
+  title: 留着的位子
+  text: 楼下的棋还天天摆着。大爷们给你留着靠墙那个马扎，你一礼拜也坐不上一回。
+  options:
+    - id: keep
+      text: 放了学先下一盘
+      tags: [adventure]
+      effects: { self: { mood: 5, energy: -10 }, flags: [rx_ha_ch_kept] }
+    - id: tea
+      text: 去茶馆跟大人下
+      cost: 1
+      tags: [competitive]
+      effects: { self: { charm: 0.5, mood: 4, energy: -6 }, flags: [rx_ha_ch_kept] }
+    - id: shelf
+      text: 把棋盒搁上书架
+      tags: [responsible]
+      effects: { self: { mind: 0.5, mood: -3 } }
+    - id: later
+      text: 跟大爷说放了假再来
+      tags: [gentle]
+      effects: { self: { mood: 3, energy: 5 } }
+
+# 回收：接着下的人。当年的大爷们不在了，如今你坐那个马扎
+- id: ha_ch_seat
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { flags: [rx_ha_ch_kept] }
+  title: 靠墙的马扎
+  text: 楼下棋桌靠墙那个马扎，如今是你的。楼里的事，你比楼长先知道。
+  options:
+    - id: hush
+      text: 听见了，不往外说
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: kid
+      text: 教楼下孩子走马
+      tags: [gentle]
+      effects: { self: { mind: 0.2, mood: 6 } }
+    - id: home
+      text: 收了棋，回家吃饭
+      tags: [solitude]
+      effects: { self: { body: 0.5, mood: 4 } }
+
+# 回收：学过、后来没接着下的人。楼下又摆开了棋，问的还是引子里那句
+- id: ha_ch_horse
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 31, flags: [rx_ha_ch], notFlags: [rx_ha_ch_kept], alone: false }
+  title: 走马
+  text: 楼下树底下又摆开了一盘棋，下棋的换了一茬人。一个抬头看见你：「会走马吗？」
+  options:
+    - id: play
+      text: 坐下，杀一盘
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: 4, energy: -8 } }
+    - id: pass
+      text: 说不会，上楼了
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 3 } }
+    - id: show
+      text: 回去叫对门来下
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }

@@ -71,16 +71,20 @@
     - id: note
       text: 记下老师的话念给她听
       tags: [patient]
-      effects: { self: { mind: 0.1, charm: 0.1, mood: -1 } }
+      effects: { self: { mind: 0.1, charm: 0.1, mood: -1, energy: -8 } }
     - id: sit
       text: 坐到那把椅子上去
       tags: [solitude]
-      effects: { self: { mood: -3 } }
+      effects: { self: { mind: 0.2, mood: -4 } }
+    - id: wait
+      text: 去她上班的地方等她
+      tags: [gentle]
+      effects: { self: { mood: 3, energy: -10 } }
 
 - id: c_meeting_grandma
   kind: solo
   stage: childhood
-  weight: 3
+  weight: 6
   requires: { minAge: 7, maxAge: 11, flags: [fam_grandma], notFlags: [tie_teacher] }
   title: 最后一排
   text: 家长会是姥姥去的，坐在最后一排。老师讲了一个钟头，她回来只说了一句：「老师说你坐得直。」
@@ -117,7 +121,7 @@
     - id: room
       text: 躲进屋里写作业
       tags: [solitude]
-      effects: { self: { mood: -1 } }
+      effects: { self: { mind: 0.15, mood: -1 } }
     - id: share
       text: 拿两盒点心给对门
       tags: [gentle]
@@ -138,11 +142,15 @@
     - id: quiet
       text: 一路什么也不问
       tags: [patient]
-      effects: { self: { mood: -3 } }
+      effects: { self: { mind: 0.1, mood: -3 } }
     - id: knock
-      text: 说下回我去敲门
+      text: 说下回我替你送进去
       tags: [adventure]
-      effects: { self: { charm: 0.1, mood: -1 } }
+      effects: { self: { charm: 0.2, mood: -2 } }
+    - id: shelf
+      text: 回家把酒搁回柜顶
+      tags: [responsible]
+      effects: { self: { mood: -1 }, flags: [rx_r8_wine] }
 
 - id: c_newyear_kin
   kind: solo
@@ -188,11 +196,11 @@
     - id: duty
       text: 推说那天值班
       tags: [solitude]
-      effects: { self: { mood: -2 } }
+      effects: { self: { charm: -0.1, mood: -2, energy: 8 } }
     - id: card
       text: 写张贺卡递过去
       tags: [gentle]
-      effects: { self: { mood: 1 } }
+      effects: { self: { charm: 0.05, mood: 1 } }
 
 - id: c_wedding_poor
   kind: solo
@@ -217,9 +225,31 @@
       tags: [gentle]
       effects: { self: { body: 0.1, energy: -15, mood: -1 } }
     - id: letter
-      text: 写信说回不去
+      text: 托别的同学带句话
       tags: [solitude]
-      effects: { self: { mood: -3 } }
+      effects: { self: { charm: 0.05, mood: -2 } }
+
+# 少年时跟着去拜年、酒又拎回来的（c_newyear_poor 选了搁回柜顶）：头一回为自己的事去求人，那两瓶酒从柜顶上下来
+- id: c_newyear_wine
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 23, maxAge: 29, flags: [rx_r8_wine] }
+  title: 柜顶的酒
+  text: 有件自己的事得去求人。你回家提了一句，你妈踩着凳子，从柜顶够下那两瓶酒，拿袖子擦了擦灰。
+  options:
+    - id: carry
+      text: 拎着这两瓶去
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: -3 } }
+    - id: empty
+      text: 放回柜顶，空手去
+      tags: [solitude]
+      effects: { self: { charm: 0.1, mood: 1 } }
+    - id: drink
+      text: 开一瓶，陪她喝一盅
+      tags: [gentle]
+      effects: { self: { mood: 6, energy: -5 } }
 
 # ---------- 求到你门上（有了位子，轮到别人来求你） ----------
 
@@ -474,20 +504,20 @@
   stage: middle
   weight: 5
   requires: { minAge: 33, maxAge: 59, flags: [owe_street] }
-  title: 陪床
-  text: 当年帮过你家的那户，老人夜里犯了病，儿子在外地。他家敲开了你的门。
+  title: 走丢
+  text: 当年帮过你家的那户，老人傍晚出门没回来，儿子在外地。他家的人站在你门口。
   options:
     - id: night
-      text: 去医院陪一宿
+      text: 骑车沿河找一圈
       tags: [responsible]
-      effects: { self: { energy: -25, mood: -1 }, drop: [owe_street] }
+      effects: { self: { body: 0.2, energy: -25, mood: -1 }, drop: [owe_street] }
     - id: money
-      text: 塞个信封过去
+      text: 塞个信封让他们雇人找
       tags: [patient]
       cost: 15
       effects: { self: { mood: -1 }, drop: [owe_street] }
     - id: word
-      text: 说明天一早再去
+      text: 说明天一早去贴寻人启事
       tags: [solitude]
       effects: { self: { mood: -4 }, drop: [owe_street] }
 

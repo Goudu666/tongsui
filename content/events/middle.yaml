@@ -33,14 +33,14 @@
   stage: middle
   where: breakfast
   when: [390, 600]
-  hint: 年三十，早点铺排起了长队。
+  hint: 早点铺门口排起了队。
   weight: 3
   requires: { minDistance: 2, notFlags: [p_reunited] }
-  title: 年三十的队
-  text: 年三十早上，早点铺门口排着长队。前头那个人拎着行李箱，背影你看了好一会儿，越看越眼熟。
+  title: 行李箱
+  text: 礼拜天早上，早点铺门口排着队。前头那人脚边立着个行李箱，背影你越看越眼熟。
   options:
     - id: name
-      text: 喊一声小时候的外号
+      text: 喊一声TA的小名
       tags: [adventure]
       effects: { self: { mood: 10 } }
     - id: wait
@@ -48,13 +48,13 @@
       tags: [patient]
       effects: { self: { mood: 5 } }
     - id: phone
-      text: 认错了吧，低头看手机
+      text: 认错了吧，低头数零钱
       tags: [solitude]
       effects: { self: { mood: -5 } }
   resonance:
     name:
-      text: 两个人同时喊出了对方的外号，排队的人全回了头。轮到你们，还是那句：「俩鸡蛋，多放葱花。」
-      memory: 年三十的队
+      text: 两个人同时喊出了对方的小名，排队的人全回了头。轮到你们，还是那句：「俩鸡蛋，多放葱花。」
+      memory: 早点铺的队
       bond: { sync: 3, close: 4, distance: -2 }
       flags: [p_reunited]
     wait:
@@ -67,7 +67,7 @@
       memory: 楼门口那一下
       bond: { sync: 2 }
   dissonance:
-    text: 一个人回了头，一个人正好低下头。队伍往前挪了一步，你们就这么错开了。
+    text: 队伍往前挪了一步，行李箱的轱辘咯噔一响。两个人中间隔着几个人，手心的零钱都攥出了汗。
     bond: { close: -1 }
 
 - id: m_reunion_estranged
@@ -79,7 +79,7 @@
   weight: 3
   requires: { flags: [p_estranged], notFlags: [p_reunited] }
   title: 黑着的楼道
-  text: 你回来看爸妈。楼道的声控灯坏了，黑地里有人在对门掏钥匙，半天没掏出来。那么多年没说话，你还认得那串钥匙的响声。
+  text: 楼道的声控灯坏了。黑地里有人在对门掏钥匙，半天没掏出来。那串钥匙的响声，你还认得。
   options:
     - id: speak
       text: 说一句「是我」
@@ -95,7 +95,7 @@
       effects: { self: { mood: -5 } }
   resonance:
     speak:
-      text: 「是我。」「我知道。」当年吵翻的到底是嘛事，两个人站在黑地里，谁也想不太起来了。
+      text: 「是我。」「我知道。」当年吵翻的到底是什么事，两个人站在黑地里，谁也想不太起来了。
       memory: 是我
       bond: { sync: 4, close: 4, distance: -2 }
       flags: [p_reunited]
@@ -109,7 +109,7 @@
       memory: 门后
       bond: { sync: 2, close: -1 }
   dissonance:
-    text: 黑地里有一句话说出了口，或者没有。等灯再亮起来，楼道里只剩一个人。
+    text: 第二天，楼道的声控灯修好了。两家门口的垃圾袋里，各露着一个新灯泡的纸盒。
     bond: { close: -1 }
 
 # ---------- 老街坊 ----------
@@ -123,12 +123,14 @@
   weight: 2
   requires: { minAge: 36 }
   title: 车铺爷爷
-  text: 修车的爷爷走了。来送的人排到了街口：这一片儿的车胎，都是他补的。墙上的二胡还挂着，门边支着一辆没修完的二八车。
+  text: 修车爷爷走了，来送的人排到了街口。墙上的二胡还挂着，门边支着一辆没修完的二八车。
   options:
     - id: fix
       text: 把那辆车修完
       tags: [responsible]
       effects: { self: { mood: -5, body: 1 } }
+    # grandpa_erhu：老年 echoes.yaml 的 ec_erhu_dust（墙上那把落了灰）收它。
+    # 不打 erhu：erhu 是小时候跟爷爷学过琴（childhood c_guitar），o_erhu_river「拉车铺爷爷教的那支」、结局 l_erhu 都按学过写
     - id: erhu
       text: 摘下墙上的二胡
       tags: [patient]
@@ -151,7 +153,7 @@
       memory: 车铃响了一下
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 你在人群里找了一圈对门。找到的时候，TA 正低着头，忙着别的。
+    text: 人散了，车铺门口就剩你俩。一个靠着门框，一个蹲在路边，谁也没先说走。
     bond: { close: 0 }
 
 - id: m_breakfast_third
@@ -161,14 +163,16 @@
   when: [390, 600]
   hint: 早点铺的鏊子后面换了人。
   weight: 2
-  requires: { minAge: 42 }
+  # 接下了早点铺的（family.yaml 的 zhou_kept）自己就站在鏊子后头，碰不上这件
+  requires: { minAge: 42, notFlags: [zhou_kept] }
   title: 第三代
-  text: 早点铺的鏊子后面换了个年轻人，是老板的孙子。面糊摊得太厚，鸡蛋磕了一手，后面排队的直嘬牙花子。
+  text: 早点铺的鏊子后头换了老板的孙子。面糊摊得太厚，鸡蛋磕了一手，排队的直看表。
   options:
+    # rx_r4_scraper：老年那件「刮子」（本文件末尾 o_jianbing_scraper）读它
     - id: teach
       text: 教他「刮子再斜点」
       tags: [responsible]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 5 }, flags: [rx_r4_scraper] }
     - id: order
       text: 俩鸡蛋，多放葱花
       tags: [gentle]
@@ -179,58 +183,18 @@
       effects: { self: { hunger: 15 } }
   resonance:
     teach:
-      text: 你们一左一右在摊子边比划，说的全是他爷爷当年的话。年轻人憋红了脸，摊出来一张，倍儿圆。
-      memory: 倍儿圆
+      text: 你们一左一右在摊子边比划，说的全是他爷爷当年的话。年轻人憋红了脸，摊出来一张，滚圆。
+      memory: 滚圆的一张
       bond: { sync: 3, close: 2 }
     order:
       text: 两个人同时开口。年轻人愣了一下：「我爷爷说过，有两位老主顾，就这么点。」
       memory: 两位老主顾
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个在边上指点，一个在后头催。年轻人手一抖，又磕破了一个鸡蛋。
+    text: 年轻人手一抖，又磕破了一个鸡蛋。你俩都伸手去接，蛋黄落在了鏊子边上。
     bond: { close: 0 }
 
 # ---------- 共同标记的后来 ----------
-
-- id: m_two_mothers
-  kind: mirror
-  stage: middle
-  where: hallway
-  when: [1020, 1260]
-  hint: 楼道里飘着两股饺子味。
-  weight: 2
-  requires: { flags: [p_married] }
-  title: 两家的饺子
-  text: 过年回楼里。两扇门同时开了，两家老人各端着一盘饺子，都喊你们俩先上自己家吃。
-  options:
-    - id: mine
-      text: 先回自己爸妈那屋
-      tags: [responsible]
-      effects: { self: { hunger: 20 } }
-    - id: theirs
-      text: 先去对门那屋
-      tags: [gentle]
-      effects: { self: { hunger: 20 }, other: { mood: 5 } }
-    - id: hall
-      text: 把桌子搬到楼道里
-      tags: [adventure]
-      effects: { self: { mood: 10, energy: -10 } }
-  resonance:
-    mine:
-      text: 两个人同时往两扇门里走，在楼道中间撞了一下肩。两家老人在门口乐：「得，各回各家，跟小时候一样。」
-      memory: 各回各家
-      bond: { sync: 2, close: 2 }
-    theirs:
-      text: 你们都往对方家里走，又在楼道中间撞上。两家老人笑出了眼泪：「这回换着当孩子了。」
-      memory: 换着当孩子
-      bond: { sync: 3, close: 3 }
-    hall:
-      text: 两张桌子在楼道里拼成一张，暖气片上搁着醋碟。整栋楼都闻着味儿出来了。
-      memory: 楼道里的年夜饭
-      bond: { sync: 4, close: 3 }
-  dissonance:
-    text: 两个人进了同一扇门。另一扇门里，饺子慢慢凉了。
-    bond: { close: 0 }
 
 - id: m_partners_shop
   kind: mirror
@@ -238,10 +202,10 @@
   where: alley
   when: [600, 1080]
   hint: 小铺子的卷帘门拉了一半。
-  weight: 2
+  weight: 10   # young.yaml 的 y_partners 打 p_partners，这是它唯一的回收（2 的时候 400 世一回没碰上；中年的 mirror 本来就难凑）
   requires: { flags: [p_partners] }
   title: 合伙的铺子
-  text: 年轻时一起盘下的小铺子，开了十几年。街口新开了一家大店，灯亮得晃眼。账本摊在柜台上，两个人谁也没翻。
+  text: 一起盘下的铺子开了十几年。街口新开的大店灯亮得晃眼。账本摊在柜台上，谁也没翻。
   options:
     - id: hold
       text: 再撑一年
@@ -265,11 +229,11 @@
       memory: 卸招牌
       bond: { sync: 3, close: 2 }
     change:
-      text: 卖嘛还没想好，两个人已经趴在柜台上画起了新招牌。跟当年一模一样。
+      text: 卖什么还没想好，两个人已经趴在柜台上画起了新招牌。
       memory: 新招牌
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个想留，一个想撤。账本合上了。那天晚上谁也没提散伙，可谁都听见了。
+    text: 账本合上了。那天晚上关门，卷帘门一人拉一边，拉到一半，都停了一下。
     bond: { close: -2 }
 
 - id: m_bridge_words
@@ -278,10 +242,10 @@
   where: river
   when: [1020, 1260]
   hint: 铁桥上的灯亮了。
-  weight: 2
+  weight: 8   # p_missed 的回收
   requires: { flags: [p_missed] }
   title: 铁桥上
-  text: 铁桥上的灯亮了，对岸的高楼一栋比一栋亮。你们靠着栏杆，像当年那样站着。当年没说出口的那句话，就在嘴边。
+  text: 铁桥上的灯亮了。你们靠着栏杆，跟当年一样站着。当年没说出口的那句话，就在嘴边。
   options:
     - id: say
       text: 说出来
@@ -293,7 +257,7 @@
       effects: {}
   resonance:
     say:
-      text: 两个人同时开口，又同时停下。谁也没说完，可都听懂了。河上的风很凉，你们笑出了声。
+      text: 两个人同时开口，又同时停下。河上的风很凉，你们笑出了声。
       memory: 迟到的话
       bond: { sync: 4, close: 3 }
     not:
@@ -305,134 +269,240 @@
     bond: { close: -1 }
 
 # ---------- 拆迁 ----------
+# 主线第五章（30~44 岁）有红纸（s5_notice）和搬空的楼道（s5_empty）；签字夹在两件之间（39~42 岁）。
+# 三档人家各一版：清贫按平米补、钱够不上回迁房；小康是添不添钱换大的；殷实另有房，签字走个过场。
+# 都打 demo_signed（回迁新楼 m_new_building 读）；清贫拿了钱搬远郊的另打 rx_r4_cashout（不回迁，m_far_suburb 读）。
+# 只有 39、42 两个日子，所以权重给到 5（人人的楼都要拆，这是主线红纸的下文）。
+# 家里不管了的（fam_cut）没有这一件：字是家里签的，没叫你（server/test/means.test.mjs：二十二岁以后殷实专属的事都挡 fam_cut）
 
-- id: m_moving_day
-  kind: mirror
-  stage: middle
-  where: hallway
-  when: [600, 1080]
-  hint: 楼道里堆满了纸箱。
-  weight: 3
-  requires: { flags: [demo_signed] }
-  title: 搬走那天
-  text: 搬家的车停在楼下。三楼楼道里堆满纸箱，暖气片拆下来靠在墙边。两扇门都敞着，屋里空得能听见回声。
-  options:
-    - id: plate
-      text: 把门牌拧下来带走
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: meal
-      text: 在楼道里最后吃顿饭
-      tags: [patient]
-      effects: { self: { hunger: 20, mood: 5 } }
-    - id: go
-      text: 头也不回地下楼
-      tags: [solitude]
-      effects: { self: { mood: -10 } }
-  resonance:
-    plate:
-      text: 你们蹲在各自门口拧螺丝，拧到一半抬头对看了一眼。两块门牌，后来都收在抽屉最里头。
-      memory: 两块门牌
-      bond: { sync: 3, close: 3 }
-    meal:
-      text: 纸箱当桌子，坐在台阶上吃了最后一套煎饼果子。煤气罐早搬走了，楼道里还是那股味儿。
-      memory: 台阶上的早饭
-      bond: { sync: 3, close: 3 }
-    go:
-      text: 谁也没回头。一个先下楼，一个后下楼，在楼门口撞上，眼睛都红着。
-      memory: 都没回头
-      bond: { sync: 2, close: 2 }
-  dissonance:
-    text: 你回头的时候，对门那间屋已经空了。
-    bond: { close: -1 }
-
-- id: m_sign
+- id: m_sign_poor
   kind: solo
   stage: middle
-  weight: 2
-  requires: { minAge: 39, notFlags: [demo_signed] }
-  title: 签字
-  text: 拆迁办的人坐在你家饭桌边，把协议推过来，笔帽已经拔了。爸妈在旁边看着你，谁也没说话。
+  weight: 5
+  requires: { minAge: 39, maxAge: 42, flags: [fam_poor], notFlags: [demo_signed] }
+  title: 按平米算
+  text: 动迁组的人把协议推过来，笔帽已经拔了。按平米算，补的钱够不上一套回迁房。
   options:
     - id: sign
-      text: 签
+      text: 签了，拿钱搬去远郊
       tags: [responsible]
-      effects: { self: { mood: -5 }, flags: [demo_signed] }
+      effects: { self: { mood: -5 }, money: 3, flags: [demo_signed, rx_r4_cashout] }
     - id: haggle
-      text: 再掰扯掰扯
+      text: 再去争一间房
       tags: [competitive]
-      effects: { self: { luck: 1, mood: -5, energy: -10 }, flags: [demo_signed] }
+      effects: { self: { luck: 0.3, mood: -3, energy: -10 }, flags: [demo_signed] }
     - id: wait
       text: 等对门签了再说
       tags: [patient]
       effects: { bond: { sync: 1 }, flags: [demo_signed] }
 
+- id: m_sign
+  kind: solo
+  stage: middle
+  weight: 5
+  requires: { minAge: 39, maxAge: 42, notFlags: [fam_poor, fam_rich, demo_signed] }
+  title: 签字
+  text: 动迁组的人坐在饭桌边，笔帽已经拔了。补的平米刚够回迁一套一居，添点钱能换两居。
+  options:
+    - id: sign
+      text: 签
+      tags: [responsible]
+      effects: { self: { mood: -3 }, flags: [demo_signed] }
+    - id: add
+      text: 添钱换个两居
+      tags: [competitive]
+      cost: 20
+      effects: { self: { mood: 3 }, flags: [demo_signed] }
+    - id: wait
+      text: 等对门签了再说
+      tags: [patient]
+      effects: { bond: { sync: 1 }, flags: [demo_signed] }
+
+- id: m_sign_rich
+  kind: solo
+  stage: middle
+  weight: 5
+  requires: { minAge: 39, maxAge: 42, flags: [fam_rich], notFlags: [fam_cut, demo_signed] }
+  title: 另一把钥匙
+  text: 动迁组的人来了一趟。协议推到面前，家里谁也没细看：新房的钥匙早挂在门边了。
+  options:
+    - id: sign
+      text: 当场签
+      tags: [responsible]
+      effects: { self: { mood: 2 }, flags: [demo_signed] }
+    - id: haggle
+      text: 陪老街坊去谈条件
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -10 }, flags: [demo_signed] }
+    - id: wait
+      text: 等对门签了再说
+      tags: [patient]
+      effects: { bond: { sync: 1 }, flags: [demo_signed] }
+
+# 签了字回迁的（拿钱搬去远郊的不在这儿）
 - id: m_new_building
   kind: solo
   stage: middle
-  weight: 2
-  requires: { minAge: 48, flags: [demo_signed] }
+  weight: 9   # demo_signed 的回收
+  requires: { minAge: 48, flags: [demo_signed], notFlags: [rx_r4_cashout], alone: false }
   title: 回迁新楼
-  text: 回迁的新楼十八层，有电梯，有物业。楼道白得发亮，没有暖气片，没有煤气罐，邻居家的门一年开不了几回。
+  text: 回迁的新楼十八层。老街坊抓阄分楼层，对门那家抓到了九楼，你家在十四楼。
   options:
-    - id: knock
-      text: 挨家敲门送饺子
+    - id: stairs
+      text: 走楼梯下到九楼串门
       tags: [gentle]
-      effects: { self: { charm: 1, energy: -10 } }
+      effects: { self: { energy: -8 }, other: { mood: 3 }, bond: { close: 1 } }
     - id: close
       text: 关上门，挺清净
       tags: [solitude]
       effects: { self: { mood: 5 } }
-    - id: stairs
-      text: 不坐电梯，爬楼梯
+    - id: swap
+      text: 托楼长换到九楼
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: -2 } }
+
+# 清贫人家签了字、拿钱搬去远郊的（m_sign_poor 的 rx_r4_cashout）
+- id: m_far_suburb
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 46, flags: [rx_r4_cashout] }   # 45 岁是关口，没写 where 的从 46 起
+  title: 倒两回车
+  text: 搬到远郊这些年，回一趟老街得倒两回车。早点铺搬了地方，你找了半天。
+  options:
+    - id: monthly
+      text: 往后每月回来一趟
+      tags: [responsible]
+      effects: { self: { energy: -10 }, bond: { distance: -1 } }
+    - id: garden
+      text: 在楼下开一小块菜地
       tags: [patient]
-      effects: { self: { body: 1, energy: -15 } }
+      effects: { self: { body: 0.5, mood: 3 } }
+    - id: less
+      text: 往后少回来了
+      tags: [solitude]
+      effects: { self: { mood: -3, energy: 6 }, bond: { distance: 1 } }
 
 # ---------- 爸妈 ----------
+# 半夜的电话：三档人家各一版（清贫押金差一截，小康动自己的积蓄，殷实熟人一个接一个打来），家里不管了的（fam_cut）另一版（电话是老街坊打的）。
+# 陪床、换单间留给主线 s6_ward。parent_sick 让这几件互相挡着（家道中落的人不会碰上两回）。托对门那项要对门还在（alone: false）
 
+- id: m_parent_ill_poor
+  kind: solo
+  stage: middle
+  weight: 3
+  requires: { minAge: 33, flags: [fam_poor], notFlags: [parent_gone, parent_sick], alone: false }
+  title: 押金单
+  text: 电话是半夜来的：老人住院了，押金还差一截。那头一个劲说别着急。越说别着急，你越睡不着。
+  options:
+    - id: advance
+      text: 先跟单位预支工钱
+      tags: [patient]
+      effects: { self: { mood: -6 }, flags: [parent_sick] }
+    - id: door
+      text: 托对门先垫上押金
+      tags: [gentle]
+      effects: { self: { mood: -2 }, other: { energy: -10 }, bond: { close: 2 }, flags: [parent_sick] }
+    # 请一天假扣一天工钱
+    - id: back
+      text: 请假连夜赶过去
+      tags: [responsible]
+      cost: 4
+      effects: { self: { mood: -2, energy: -12 }, flags: [parent_sick] }
+
+# 爸妈那本存折十五、十八岁给你念书用了的（nest_used）走 tier_poor_mid.yaml 的 tp_mid_deposit（柜顶那本早空了），不碰这件
 - id: m_parent_ill
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 33, notFlags: [parent_gone, parent_sick] }
+  requires: { minAge: 33, notFlags: [fam_poor, fam_rich, fam_cut, nest_used, parent_gone, parent_sick], alone: false }
   title: 半夜的电话
   text: 半夜接到家里的电话，说老人住院了，让你别着急。越说别着急，你越睡不着。
   options:
-    - id: back
-      text: 请假回去陪床
-      tags: [responsible]
-      effects: { self: { mood: -5, energy: -15 }, flags: [parent_sick] }
     - id: pay
-      text: 打钱请个护工
-      tags: [competitive]
-      cost: 10
-      effects: { self: { mood: -10 }, flags: [parent_sick] }
+      text: 取了存款交押金
+      tags: [responsible]
+      cost: 15
+      effects: { self: { mood: -2 }, flags: [parent_sick] }
+    - id: wage
+      text: 先拿这个月工资顶上
+      tags: [patient]
+      effects: { self: { mood: -5, energy: -4 }, flags: [parent_sick] }
     - id: door
       text: 托对门先去看一眼
       tags: [gentle]
       effects: { self: { mood: -5 }, other: { energy: -10 }, bond: { close: 2 }, flags: [parent_sick] }
+
+- id: m_parent_ill_rich
+  kind: solo
+  stage: middle
+  weight: 3
+  requires: { minAge: 33, flags: [fam_rich], notFlags: [fam_cut, parent_gone, parent_sick], alone: false }
+  title: 熟人的电话
+  text: 半夜电话一个接一个，都是熟人打来的：老人住院了，安排好了，别着急。越说别着急，你越睡不着。
+  options:
     - id: ward
-      text: 托人换个单间病房
-      tags: [responsible]
-      requires: { flags: [fam_rich], notFlags: [fam_cut] }
+      text: 照安排的，天亮再去
+      tags: [patient]
       effects: { self: { mood: -3 }, flags: [parent_sick] }
+    - id: pay
+      text: 先打一笔钱过去
+      tags: [competitive]
+      cost: 10
+      effects: { self: { mood: -2 }, flags: [parent_sick] }
+    - id: door
+      text: 托对门先去看一眼
+      tags: [gentle]
+      effects: { self: { mood: -5 }, other: { energy: -10 }, bond: { close: 2 }, flags: [parent_sick] }
+    - id: back
+      text: 连夜赶过去
+      tags: [responsible]
+      effects: { self: { mood: -2, energy: -15 }, flags: [parent_sick] }
+
+# 家里不管了的（fam_cut）：家里没告诉你
+- id: m_parent_ill_cut
+  kind: solo
+  stage: middle
+  weight: 3
+  requires: { minAge: 33, flags: [fam_cut], notFlags: [parent_gone, parent_sick], alone: false }
+  title: 老街坊的电话
+  text: 半夜电话是老街坊打来的：老人住院了，家里没让告诉你。那头一直说别着急，你越听越睡不着。
+  options:
+    - id: back
+      text: 连夜赶过去
+      tags: [adventure]
+      effects: { self: { mood: -3, energy: -15 }, flags: [parent_sick] }
+    - id: door
+      text: 托对门先去看一眼
+      tags: [gentle]
+      effects: { self: { mood: -5 }, other: { energy: -10 }, bond: { close: 2 }, flags: [parent_sick] }
+    - id: pay
+      text: 托老街坊把钱捎过去
+      tags: [responsible]
+      cost: 10
+      effects: { self: { mood: -2 }, flags: [parent_sick] }
+    - id: wait
+      text: 等家里来电话
+      tags: [patient]
+      effects: { self: { mood: -6 }, flags: [parent_sick] }
 
 - id: m_parent_gone
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 39, notFlags: [parent_gone] }
+  requires: { minAge: 39, notFlags: [parent_gone], alone: false }
   title: 老屋
-  text: 事办完了。帮忙的街坊码好最后一把椅子，说了句「有事喊一声」，也走了。饭桌上还有半碗没喝完的粥，碗边搁着老花镜。
+  text: 事办完了。帮忙的街坊码好最后一把椅子，也走了。桌上半碗粥，碗边搁着老花镜。
   options:
+    # rx_r4_coat：老年那件「旧棉袄」（本文件末尾 o_old_coat）读它
     - id: coat
       text: 把那件旧棉袄留下
       tags: [gentle]
-      effects: { self: { mood: -10 }, flags: [parent_gone] }
-    - id: clean
-      text: 把屋子收拾干净
+      effects: { self: { mood: -10 }, flags: [parent_gone, rx_r4_coat] }
+    - id: call
+      text: 叫对门来帮着收拾
       tags: [responsible]
-      effects: { self: { mood: -10, energy: -15 }, flags: [parent_gone] }
+      effects: { self: { mood: -8 }, other: { energy: -5 }, bond: { close: 2 }, flags: [parent_gone] }
     - id: sit
       text: 什么也不动，坐会儿
       tags: [solitude]
@@ -461,27 +531,6 @@
       effects: { self: { mood: -10 } }
 
 # ---------- 自己的日子 ----------
-
-- id: m_kid_leaves
-  kind: solo
-  stage: middle
-  weight: 2
-  requires: { flags: [has_kid, kid_away], kidAge: [16, 28] }
-  title: 送站
-  text: 孩子考到外地去了。站台上一直嫌你絮叨，脸扭到一边。车门关了，孩子隔着玻璃冲你比了个心。
-  options:
-    - id: wave
-      text: 挥手挥到看不见
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: turn
-      text: 先转身，别让孩子看见
-      tags: [patient]
-      effects: { self: { mood: -5 } }
-    - id: note
-      text: 隔着玻璃比划：兜里有东西
-      tags: [responsible]
-      effects: { self: { mood: 10 } }
 
 # 下岗换掉这个人走的路（content/events/lives.yaml 文件头）：支摊是 job_stall，去南方是 job_away，回家睡一觉以后是 job_lost（打零工），
 # 后面接「再就业」。自己挣饭吃的（教书、做买卖、手艺、零工、自己的铺子）不在名单上。殷实人家多一条：家里托人另找了个地方
@@ -544,9 +593,11 @@
   where: school
   when: [600, 1080]
   weight: 2
-  requires: { minAge: 36 }
+  # 问的是不在身边的对门：对门在外地（minDistance）、还在（alone）的才碰上；平常天赋的人另有一回同学会（talent.yaml 的 f_tal_plain_reunion）
+  # 选项别挂 requires / cost：server/test/lives.test.mjs 拿它当没有门槛的事件测 locks
+  requires: { minAge: 36, minDistance: 2, notFlags: [tal_plain], alone: false }
   title: 同学聚会
-  text: 小学早搬走了，操场成了停车场。老同学在原来的校门口合影，有人问：「你对门那位，今年回来没？」
+  text: 小学早搬走了，操场成了停车场。老同学在原来的校门口合影，有人问：「你对门那位，回来没？」
   options:
     - id: middle
       text: 往中间站
@@ -557,7 +608,7 @@
       tags: [solitude]
       effects: { self: { mood: 5 } }
     - id: forward
-      text: 把合影发给对门
+      text: 替对门多要一张合影
       tags: [gentle]
       effects: { other: { mood: 10 }, bond: { close: 1 } }
 
@@ -588,7 +639,7 @@
   weight: 2
   requires: { minDistance: 2, flags: [left_city], notFlags: [came_back] }
   title: 在外地的人
-  text: 在外地十几年，口音淡了，吃嘛都不挑了。深夜加完班，忽然特别想喝一碗嘎巴菜。
+  text: 在外地十几年，口音淡了，吃什么都不挑了。深夜加完班，忽然特别想喝一碗嘎巴菜。
   options:
     - id: back
       text: 辞了工作回天津
@@ -603,45 +654,70 @@
       tags: [competitive]
       effects: { self: { charm: 1, mood: -5 } }
 
-- id: m_married_other
-  kind: solo
-  stage: middle
-  where: hallway
-  weight: 2
-  requires: { flags: [married_other] }
-  title: 带回来的人
-  text: 过年带爱人回楼里。上楼的时候，爱人指着对门那扇贴着旧福字的门问：「这家住的谁？」
-  options:
-    - id: story
-      text: 讲一晚上小时候的事
-      tags: [gentle]
-      effects: { self: { mood: 5, energy: -10 } }
-    - id: short
-      text: 「就一个邻居。」
-      tags: [solitude]
-      effects: { self: { mood: -5 } }
-    - id: knock
-      text: 干脆敲门进去坐坐
-      tags: [adventure]
-      effects: { other: { mood: 5 }, bond: { close: 1 } }
-
 - id: m_unanswered
   kind: solo
   stage: middle
-  weight: 2
-  requires: { flags: [p_unanswered] }
+  weight: 6   # young.yaml 的 y_unanswered 打 p_unanswered，这是它唯一的回收
+  requires: { flags: [p_unanswered], alone: false }
   title: 那封信
   text: 收拾旧屋，柜子底下掉出一个泛黄的信封。是那年那封信，后来谁也没再提起的那封。
   options:
-    - id: write
-      text: 现在补一封回去
+    - id: hand
+      text: 留着，等对门回来递给TA
       tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 10 }, bond: { close: 2 } }
-    - id: photo
-      text: 拍下来发给对门
-      tags: [adventure]
-      effects: { other: { mood: 5 }, bond: { sync: 1, close: 1 } }
+      effects: { other: { mood: 10 }, bond: { close: 2 } }
+    - id: album
+      text: 夹回那本旧相册里
+      tags: [patient]
+      effects: { self: { mood: 3 } }
     - id: box
       text: 放回纸箱
       tags: [solitude]
       effects: { self: { mood: -5 } }
+
+# ---------- 老年的回收（老年的事，跟着中年埋的标记写在这儿） ----------
+
+# 中年教过早点铺老板的孙子摊煎饼（m_breakfast_third 的 teach，rx_r4_scraper）
+- id: o_jianbing_scraper
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [rx_r4_scraper] }   # 六十岁那天早上是退休的关口
+  title: 刮子
+  text: 去买早点，老板的孙子也白了头。刮子斜着走，是你当年教的。
+  options:
+    - id: watch
+      text: 站着看他摊完这张
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+    - id: egg
+      text: 「这回一个鸡蛋。」
+      tags: [responsible]
+      effects: { self: { hunger: 15, body: 0.5 } }
+    - id: tell
+      text: 跟他提当年那回
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 3 } }
+
+# 爸妈走的那年留下的旧棉袄（m_parent_gone 的 coat，rx_r4_coat）
+- id: o_old_coat
+  kind: solo
+  stage: old
+  hint: 柜子里一股樟脑味。
+  weight: 10
+  requires: { minAge: 61, flags: [rx_r4_coat] }
+  title: 旧棉袄
+  text: 翻出老人留下的那件棉袄。袖口磨得发亮，扣子还是原来那几颗。
+  options:
+    - id: wear
+      text: 留着入冬穿
+      tags: [patient]
+      effects: { self: { body: 0.5, mood: 4 } }
+    - id: button
+      text: 把松了的扣子缝紧
+      tags: [responsible]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: fold
+      text: 叠好，压回柜子底
+      tags: [solitude]
+      effects: { self: { mood: 3 } }

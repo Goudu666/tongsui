@@ -38,7 +38,7 @@
       memory: 当中一座桥
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个画满了报头，一个抄满了字。最后报头挤在角上，像一张邮票。
+    text: 黑板上还空着一块。红黄两根粉笔，谁也没舍得用完，都搁在了对方那头。
     bond: { close: 0 }
 
 - id: pl_pr_pencilbox
@@ -78,7 +78,7 @@
       memory: 纸板文具盒
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个挤在人堆里，一个在座位上拿纸板比画。上课铃响，两个人都没看够。
+    text: 那天放学，两个人一路学那一声「啪」给对方听，一个学得响，一个学得闷。
     bond: { close: 0 }
 
 - id: pl_pr_photo
@@ -118,7 +118,7 @@
       memory: 踮着的脚
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个往前挤，一个往旁边找。照片上两个人隔着三个人，都在往一边看。
+    text: 照片上，两个人中间隔着三个人，都没看镜头，都在找对方。
     bond: { close: 0 }
 
 - id: pl_pr_keys
@@ -145,29 +145,10 @@
       tags: [gentle]
       effects: { self: { mind: 1 } }
 
-- id: pl_pr_pickup
-  kind: solo
-  stage: old
-  where: school
-  when: [930, 1080]
-  hint: 校门口站满了老人。
-  weight: 2
-  title: 接孩子
-  text: 校门口等孩子的，一半是老人。你站在当年等人的那棵树底下。
-  options:
-    - id: wave
-      text: 朝门里招手
-      tags: [gentle]
-      effects: { self: { mood: 6 } }
-    - id: sit
-      text: 坐在花坛边上等
-      tags: [patient]
-      effects: { self: { energy: 3 } }
-
 # ---------- 补空档（11-11）：少年、青年、中年 ----------
 # 少年两件挂在中考（15）前：旧习题集拿精力换心智，也能让给对门；操场那件给体魄。
-# 青年：当了老师的人头一年（挂在四十五岁那道看心智魅力的关上），和人人都碰得上的旧课桌。
-# 中年：补课的副业（job_teach 晚上在教室后排）拿精力换心智、或者换人缘；家长会给有孩子的人。
+# 青年：人人都碰得上的旧课桌（教书头一年归 lives.yaml 的 lv_teach_plane）。
+# 中年：补课的副业（job_teach 晚上在教室后排）拿精力换心智、或者换人缘（家长会归 kids.yaml 的 kd_meeting）。
 
 - id: pl_pr_workbook
   kind: solo
@@ -230,7 +211,7 @@
       memory: 地上的比分
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在篮下投个不停，一个坐在台阶上看。球滚过去，坐着的那个伸脚挡住了。
+    text: 天黑了，一个球从篮筐底下滚出来，停在两个人中间。一个捡起来，递给了另一个。
     bond: { close: 0 }
 
 - id: pl_pr_desks
@@ -270,32 +251,8 @@
       memory: 碰着的胳膊肘
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在桌子堆里翻，一个已经扛起一张走了。翻的那个找着时，扛走的那张就是。
+    text: 那一堆里有一张桌子，桌面当中刻着一道线。两个人一前一后在它跟前停过，灰上按着两只手印。
     bond: { close: 0 }
-
-- id: pl_pr_firstyear
-  kind: solo
-  stage: young
-  where: school
-  when: [420, 1020]
-  hint: 预备铃响了。
-  weight: 2
-  requires: { minAge: 22, maxAge: 25, flags: [job_teach] }
-  title: 头一年
-  text: 头一年上讲台。最后一排那个男孩在桌肚里弹玻璃球，跟你当年一个样。
-  options:
-    - id: take
-      text: 收了，下课还他
-      tags: [patient]
-      effects: { self: { charm: 1 } }
-    - id: ask
-      text: 叫他上来做这道题
-      tags: [competitive]
-      effects: { self: { mind: 1, energy: -4 } }
-    - id: let
-      text: 装没看见，接着讲
-      tags: [gentle]
-      effects: { self: { mood: 3 } }
 
 - id: pl_pr_window
   kind: solo
@@ -320,27 +277,3 @@
       text: 把窗关上
       tags: [competitive]
       effects: { self: { energy: 3, mood: -2 } }
-
-- id: pl_pr_parents
-  kind: solo
-  stage: middle
-  where: classroom
-  when: [1080, 1260]
-  hint: 教室里点着灯，人坐满了。
-  weight: 2
-  requires: { minAge: 32, maxAge: 42, flags: [has_kid] }
-  title: 家长会
-  text: 家长会。你坐在孩子的座位上，膝盖顶着桌板。还是你当年那间教室。
-  options:
-    - id: note
-      text: 记满一页纸
-      tags: [responsible]
-      effects: { self: { mind: 1 } }
-    - id: hand
-      text: 举手说一句
-      tags: [competitive]
-      effects: { self: { charm: 1 } }
-    - id: desk
-      text: 伸手摸摸桌肚
-      tags: [patient]
-      effects: { self: { mood: 5 } }

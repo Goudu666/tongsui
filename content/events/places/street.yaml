@@ -39,7 +39,7 @@
       memory: 剩下的那根
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个已经把冰棍掰开了，一个说留着明天。半根冰棍化在手里，滴了一路。
+    text: 阿姨扶着冰柜盖子等着，白气一股一股往外冒。凑起来的零钱还摊在柜台上，两个人都没往回拿。
     bond: { close: 0 }
 
 - id: pl_st_chess
@@ -79,7 +79,7 @@
       memory: 一个眼色
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个张嘴要说，一个在底下踩了TA一脚。大爷全看见了，假装没看见。
+    text: 两个人的胳膊肘在人堆里碰了一下。大爷全看见了，自己把马落了下去。
     bond: { close: 0 }
 
 - id: pl_st_cloth
@@ -134,30 +134,30 @@
   stage: old
   where: shop
   when: [780, 1110]
-  hint: 便利店门口的长凳空着。
+  hint: 冰柜的压缩机响了一声。
   weight: 2
-  title: 门口的长凳
-  text: 小卖部改成了便利店，门口那条长凳没撤。你们一人坐一头。
+  title: 门口的冰柜
+  text: 小卖部改成了便利店。冰柜换了个新的，还摆在门口老地方。
   options:
     - id: soda
       text: 买两瓶汽水
       tags: [gentle]
       effects: { self: { mood: 6 } }
-    - id: sit
-      text: 就这么坐着
+    - id: ask
+      text: 问还有没有当年那种冰棍
       tags: [patient]
-      effects: { self: { energy: 4 } }
+      effects: { self: { charm: 0.5, mood: 2 } }
   resonance:
     soda:
       text: 汽水换了瓶子，还是那个甜。你们喝得很慢。
       memory: 两瓶汽水
       bond: { sync: 2, close: 1 }
-    sit:
-      text: 坐了一下午。过去的人，有一半认得你们。
-      memory: 一下午
+    ask:
+      text: 店员说那种早不做了。你们在冰柜底下翻出一根绿豆的，掰开，一长一短。
+      memory: 绿豆冰棍
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个进去买汽水，出来时另一个靠着长凳打起了盹。汽水就搁在TA手边。
+    text: 一个拎着两瓶汽水出来，一个还趴在冰柜上翻。汽水瓶贴到TA脸上，凉得一缩。
     bond: { close: 0 }
 
 # ---------- 补空档（11-11）：青年、中年 ----------
@@ -201,7 +201,7 @@
       memory: 抱走的一摞
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一摞已经上了秤，另一摞的绳子又被解开了。收书的蹲着等，没催。
+    text: 收书的蹲在秤边等，没催。两摞课本还挨着，一摞上头压着另一摞的绳头。
     bond: { close: 0 }
 
 - id: pl_st_minding
@@ -275,7 +275,7 @@
       memory: 一刻钟
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个站在门口吃完就走了，一个坐下才发现对面空着，桌上留了一份没动的果子。
+    text: 两份老样子摆上了那张桌。两个人各忙各的，却都先往对方那碗豆浆里舀了一勺糖。
     bond: { close: 0 }
 
 - id: pl_st_tab_owed
@@ -285,7 +285,7 @@
   when: [1110, 1320]
   hint: 便利店的灯还亮着。
   weight: 2
-  requires: { minAge: 38 }
+  requires: { minAge: 38, notFlags: [parent_gone] }
   title: 垫上的两块
   text: 便利店的小伙子叫住你：「你爸下午来买药，差两块钱，我先垫上了。」
   options:

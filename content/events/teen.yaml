@@ -1,31 +1,6 @@
 # 少年篇事件（12–17 岁，一回合 = 半年里被记住的一天）
 # 字段说明见 docs/TECH.md「内容格式」，写作约定见 childhood.yaml 文件头。
 
-- id: t_note
-  kind: mirror
-  stage: teen
-  where: school
-  weight: 2
-  title: 课本上的纸条
-  text: 物理课，老师背着身画滑轮。一张纸条从后排一站一站传过来，传到你手里，就一个问号。没写给谁，也没落款。
-  options:
-    - id: reply
-      text: 在问号后面画一个笑脸
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: ignore
-      text: 认真听课，假装没看见
-      tags: [responsible]
-      effects: { self: { mind: 1 } }
-  resonance:
-    reply:
-      text: 那张纸条来回传了一整节课，最后变成一整页的小人。
-      memory: 一整页的小人
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 纸条在课桌角上躺了一节课。下课时，它不见了。
-    bond: { close: -1 }
-
 # ---------------------------------------------------------------
 # 12 岁：小升初、分班
 # ---------------------------------------------------------------
@@ -92,7 +67,7 @@
       tags: [patient]
       effects: { self: { mood: -3, mind: 1 } }
     - id: laugh
-      text: "「画得也忒难看了。」"
+      text: "「画得也太难看了。」"
       tags: [adventure]
       effects: { self: { charm: 1 } }
   resonance:
@@ -106,10 +81,10 @@
       bond: { sync: 2, close: 1 }
     laugh:
       text: 你们俩说了同一句话。全班愣了一下，然后笑得更凶了。那把伞一直留到了下午。
-      memory: 忒难看的伞
+      memory: 太难看的伞
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个人冲上去擦了黑板，另一个人坐着没动。擦完回座位时，觉得全班都在看自己，只有对门没看。
+    text: 老师进门，往黑板角上看了一眼，什么也没说。两个人都坐得笔直，拿余光往对方那边瞄。
     bond: { close: -1 }
 
 - id: t_growth_spurt
@@ -169,7 +144,7 @@
       memory: 咔哒一声
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个人把本子原样还了回去。另一个人还回来的那本，有一页的页角折起了一小块。
+    text: 那天晚上，两个本子都多写了一页，写的都是楼道里撞的那一下。
     bond: { close: -2 }
 
 - id: t_walkman
@@ -208,7 +183,7 @@
   text: "你的作文和后排那人的几乎一字不差。老师把两张纸举起来：「谁抄的谁？」后排那人低着头，不吭声。"
   options:
     - id: stand
-      text: 站起来掰扯清楚
+      text: 站起来说清楚
       tags: [competitive]
       effects: { self: { charm: 1, mood: -3 } }
     - id: swallow
@@ -261,7 +236,7 @@
       memory: 没回头
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人掀开门帘进去了。门帘落下来，把另一个人留在了外头的大太阳底下。
+    text: 门帘后头的键盘声一阵紧一阵慢。两个人在门口站了半天，影子叠在那张掉漆的台球桌上。
     bond: { close: -1 }
 
 - id: t_netcafe_night
@@ -313,7 +288,9 @@
   kind: solo
   stage: teen
   weight: 2
-  requires: { minAge: 12, maxAge: 16 }
+  # 只给下岗那几年（era_xiagang）、爸爸在厂里上班的人家：殷实的厂长家是 means.yaml f_dong_quiet_phone；
+  # 单亲的、跟姥姥过的、教书的、自家开铺子摆摊说相声的，字面对不上。没写 where，十二岁是小升初那道关的当天，从十三起
+  requires: { minAge: 13, maxAge: 16, flags: [era_xiagang], notFlags: [fam_rich, fam_single, fam_grandma, fam_strict, fam_breakfast, fam_shop, fam_crosstalk, fam_handy] }
   title: 厂子黄了
   text: 不年不节的下午，爸爸居然在家，坐在床沿上擦他那个铝饭盒，擦了一遍又一遍。妈妈在厨房小声说：厂子黄了。
   options:
@@ -331,7 +308,7 @@
       effects: { self: { body: 1, energy: -10 } }
 
 # ---------------------------------------------------------------
-# 楼顶、鸽子、楼道墙
+# 楼顶、鸽子
 # ---------------------------------------------------------------
 
 - id: t_roof_fireworks
@@ -379,7 +356,8 @@
   where: roof
   hint: 鸽子笼那边很安静。
   weight: 3
-  requires: { minAge: 13, flags: [p_pigeon] }
+  # 小灰小时候飞丢了的（c_xiaohui_gone）没有这件
+  requires: { minAge: 13, flags: [p_pigeon], notFlags: [rx_r5_xiaohui_lost] }
   title: 小灰老了
   text: 小灰老了，羽毛没了光。别的鸽子飞出去三圈，它只在笼顶上扑腾两下。今天天很好，笼门开着。
   options:
@@ -409,69 +387,8 @@
       memory: 别家的鸽哨
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个想让它飞，一个想留下它。笼门开了又关，小灰在里面看着你们俩。
+    text: 小灰自己踱到笼门口，望了望天，又踱了回去。两个人一左一右蹲着，手都搁在膝盖上。
     bond: { close: -1 }
-
-- id: t_wall_names
-  kind: mirror
-  stage: teen
-  where: hallway
-  hint: 楼道里一股石灰味。
-  weight: 3
-  requires: { minAge: 12, flags: [p_wall_names] }
-  title: 刷墙
-  text: 楼长请人来刷楼道，白灰桶就搁在你们两家门口。粉刷师傅的刷子，离墙上那两个歪歪扭扭的名字只剩一胳膊远。
-  options:
-    - id: stop
-      text: "「师傅，介块儿别刷！」"
-      tags: [adventure]
-      effects: { self: { mood: 5 } }
-    - id: let
-      text: 让他刷吧
-      tags: [solitude]
-      effects: { self: { mood: -5, mind: 1 } }
-    - id: redo
-      text: 等刷完了再刻一遍
-      tags: [patient]
-      effects: { self: { mood: 3 } }
-  resonance:
-    stop:
-      text: 你们同时喊出了声。师傅乐了，绕着那两个名字刷了一圈，白墙上留下一块灰扑扑的方框。
-      memory: 墙上的方框
-      bond: { sync: 4, close: 3 }
-    redo:
-      text: 半夜，两扇门同时开了条缝。你们各攥着一根钉子，在新墙上把名字又刻了一遍，比原来深。
-      memory: 刻得更深
-      bond: { sync: 3, close: 3 }
-    let:
-      text: 名字没了。第二天早上出门，你们都朝那块白墙看了一眼，然后各自下楼。
-      memory: 一面白墙
-      bond: { sync: 2, close: 1 }
-  dissonance:
-    text: 师傅的刷子悬在半空，看看左边这个，又看看右边那个。最后那面墙刷了一半。
-    bond: { close: -1 }
-
-- id: t_empty_flat
-  kind: solo
-  stage: teen
-  where: hallway
-  weight: 2
-  requires: { minAge: 14, flags: [p_promise] }
-  title: 空出来的屋
-  text: 楼道尽头的老李家搬进了新楼，三楼第一次有了一间空屋，门上贴着「出售」。你站在门口，想起小时候拉过的那个钩。
-  options:
-    - id: knock
-      text: 去敲对门的门
-      tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
-    - id: nothing
-      text: 什么也没说，回屋
-      tags: [solitude]
-      effects: { self: { mood: -3, mind: 1 } }
-    - id: diary
-      text: 把那个钩写进日记
-      tags: [patient]
-      effects: { self: { mood: 3 } }
 
 # ---------------------------------------------------------------
 # 14 岁起：海边、腰上的小玩意儿
@@ -515,27 +432,30 @@
       memory: 靠在一起的车
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人已经跨上了车，另一个人还站在车铺门口。爷爷看看两个人，低下头接着补他的胎。
+    text: 两个人各扶着一辆车，车头碰着车头，说了半天没说到一块儿。爷爷低下头，接着补他的胎。
     bond: { close: -1 }
 
 - id: t_pager
   kind: solo
   stage: teen
   weight: 2
-  requires: { minAge: 15, maxAge: 17 }
+  # 别呼机那几年：借 era_xiagang 的日历（九六到〇五年）当窗口，十六七岁落在里头的只有八十年代中生（十五岁是中考那道关的当天，不从那天起）。
+  # 不用「网吧以前」：那样六十年代生的（八〇年前后，还没呼机）碰得上，八十年代中生的（〇〇年前后，正别着）反倒碰不上
+  requires: { minAge: 16, maxAge: 17, flags: [era_xiagang] }
   title: 腰上的小玩意儿
   text: 班里好几个人腰上别着那个会「嘀嘀」响的小玩意儿。一响就低头看，看完就往外跑，神神秘秘的。
   options:
     - id: ask
       text: 跟家里开口要
       tags: [adventure]
-      effects: { self: { charm: 1, mood: 5 }, other: { mood: -3 } }
+      requires: { notFlags: [fam_poor] }
+      effects: { self: { charm: 1, mood: 5 } }
     - id: save
       text: 自己一分一分攒
       tags: [patient]
       effects: { self: { mind: 1, mood: -3 } }
     - id: door
-      text: 不要，有事敲门就行
+      text: 不要，有事喊一嗓子
       tags: [gentle]
       effects: { self: { mood: 3 }, bond: { close: 1 } }
 
@@ -601,7 +521,7 @@
       memory: 凉煎饼
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个吃得满嘴是酱，一个攥着煎饼进了考场。出来时，谁也没问对方考得怎么样。
+    text: 进考场前，两个人隔着人群都回头找了找对方。手心里还是煎饼的热乎气。
     bond: { close: 0 }
 
 - id: t_near_morning
@@ -641,7 +561,7 @@
       memory: 又撞上了
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个人在早点铺门口等，等到煎饼都凉了。另一个人早就骑出去了。
+    text: 两个人前后脚进的校门，中间差了一个红灯。先到的那个在车棚里锁了半天车，煎饼还挂在车把上。
     bond: { close: -1 }
 
 - id: t_near_school
@@ -696,7 +616,7 @@
   weight: 3
   requires: { minAge: 15, flags: [school_far] }
   title: 周末回来
-  text: 周五晚上，住校的人回来了。楼道的灯坏了一半，你们在两扇门中间撞了个正着。才一个月，好像谁都高了一点，又好像哪儿不太一样了。
+  text: 周五晚上，住校的人回来了。楼道的灯坏了一半，你们在两扇门中间撞了个正着，书包都换了一边背。
   options:
     - id: talk
       text: 先开口说话
@@ -724,7 +644,7 @@
       memory: 隔着门
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人还想说点什么，另一个人的门已经关上了。那句话留在楼道里，跟煤气罐一起待了一宿。
+    text: 楼道的灯又灭了一盏。两串钥匙在黑里响了好一阵，两扇门才先后打开。
     bond: { close: -1 }
 
 # ---------------------------------------------------------------
@@ -763,7 +683,7 @@
   weight: 2
   requires: { minAge: 16 }
   title: 对岸的高楼
-  text: 海河对岸起了第一栋高楼，楼顶一闪一闪地亮着红灯。你们骑车走在堤岸上，风把校服吹得鼓鼓的。
+  text: 海河对岸又起了一栋楼，脚手架上挂着一闪一闪的红灯。你们骑车走在堤岸上，风把校服吹得鼓鼓的。
   options:
     - id: count
       text: 停下来数有几层
@@ -791,16 +711,17 @@
       memory: 张开的胳膊
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个人停在了堤岸上，一个人骑远了。回过头喊了一声，声音被河风吹散了。
+    text: 脚手架上的红灯还闪着。两个人隔着一段堤岸，冲对方喊的话，都让河风吹散了。
     bond: { close: 0 }
 
+# 家里出事了：三档人家各一版。只有清贫的这版会走到辍学（dropout）
 - id: t_family_trouble
   kind: solo
   stage: teen
-  weight: 2
-  requires: { minAge: 16, notFlags: [dropout] }
+  weight: 3
+  requires: { minAge: 16, flags: [fam_poor], notFlags: [dropout] }
   title: 家里出事了
-  text: 妈妈在车间里伤了手。夜里你听见爸妈在隔壁小声算账——学费、药费、下个月的煤气罐。算到后来，就没声了。
+  text: 妈妈在车间里伤了手。夜里隔着帘子，大人小声算账：学费、药费、下个月的煤气罐。算到后来，就没声了。
   options:
     - id: quit
       text: 不念了，去打工
@@ -814,6 +735,52 @@
       text: 白天上学，晚上帮工
       tags: [patient]
       effects: { self: { body: 1, energy: -20, mood: -5 } }
+
+# 小康：那本存折（fam_nest）还在的人家。中考那年动过存折的（nest_used，fam_nest 已摘）碰不上
+- id: t_family_trouble_mid
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 16, flags: [fam_nest], notFlags: [fam_poor, fam_rich, dropout] }
+  title: 拿出来又放回去
+  text: 你爸骑车摔断了腿，得歇三个月。夜里外屋的灯亮到很晚，柜子里那本存折拿出来，又放了回去。
+  options:
+    - id: hongbao
+      text: 把攒的压岁钱拿出来
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 2 } }
+    - id: study
+      text: 埋头念书，不添乱
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: -3 } }
+    - id: sunday
+      text: 礼拜天出去帮工
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -10 } }
+
+# 殷实：出事的是家里请的阿姨
+- id: t_family_trouble_rich
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 16, flags: [fam_rich], notFlags: [dropout] }
+  title: 切了一半的菜
+  text: 家里请的阿姨切菜切了手，血滴在砧板上。客厅里，大人压着嗓子商量：给她多少钱，往后还用不用她。
+  options:
+    - id: chop
+      text: 替她把菜切完
+      tags: [responsible]
+      effects: { self: { body: 0.5, energy: -6 } }
+    - id: pocket
+      text: 把零花钱塞给她
+      tags: [gentle]
+      cost: 5
+      effects: { self: { mood: 3 } }
+    - id: room
+      text: 回屋写作业
+      tags: [solitude]
+      effects: { self: { mind: 1, mood: -3 } }
 
 - id: t_first_paycheck
   kind: solo
@@ -873,7 +840,7 @@
       memory: 两个背影
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人抬起手想打招呼，另一个人已经低头扎进了人群。那只手在半空停了一会儿，挠了挠头。
+    text: 学生一拨一拨从中间涌过去。等人散干净了，铁栅栏门两边，两个人都还站在原地。
     bond: { close: -1 }
 
 - id: t_gaokao

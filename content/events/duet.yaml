@@ -41,7 +41,7 @@
       memory: 桶里的风筝
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个上了树，一个说等风。树上的喊了三声「接着」，末了是钓鱼的伸手接的。
+    text: 钓鱼的把竿子一伸，风筝从树杈上挑下来了。线还在两个人手里，绕成了一团。
     bond: { close: 0 }
 
 - id: d_broken_window
@@ -53,7 +53,7 @@
   weight: 2
   requires: { minAge: 6 }
   title: 一楼的玻璃
-  text: 皮球把一楼马奶奶家的玻璃砸了个窟窿。球是你俩一块儿踢的，最后那一脚是谁的，说不清。
+  text: 皮球把一楼老太太家的玻璃砸了个窟窿。球是你俩一块儿踢的，最后那一脚是谁的，说不清。
   options:
     - id: own
       text: 上去敲门认了
@@ -69,19 +69,19 @@
       effects: { self: { body: 1, mood: 3 } }
   resonance:
     own:
-      text: 你俩并排站在门口。马奶奶看了半天：「一块玻璃，来俩认的。得，一人半块。」
+      text: 你俩并排站在门口。老太太看了半天：「一块玻璃，来俩认的。得，一人半块。」
       memory: 一人半块玻璃
       bond: { sync: 3, close: 3 }
     cover:
-      text: 俩人抢着说「是我一个人踢的」。马奶奶乐了：「一个球，俩人都是一个人踢的？」
+      text: 俩人抢着说「是我一个人踢的」。老太太乐了：「一个球，俩人都是一个人踢的？」
       memory: 一个人踢的
       bond: { sync: 3, close: 4 }
     run:
-      text: 你俩跑出去两条街才停下。球忘在马奶奶窗根底下了，上头写着俩人的名字。
+      text: 你俩跑出去两条街才停下。球忘在老太太窗根底下了，上头写着俩人的名字。
       memory: 写着名字的球
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个站在门口认了，一个已经跑没影了。马奶奶说：「那个跑的，鞋掉了一只。」
+    text: 那个窟窿拿报纸糊上了。两个人各去窗根底下转了一圈，一个赶在早上，一个赶在傍晚。
     bond: { close: 0 }
 
 - id: d_radio_show
@@ -94,7 +94,7 @@
   weight: 2
   requires: { minAge: 6 }
   title: 没电的收音机
-  text: 楼顶的收音机正说着相声，说到一半，电池没电了。逗哏的那句刚抛出来，还悬在半空。
+  text: 楼顶的收音机正说着相声，说到一半，电池没电了。一句话刚抛出来，还悬在半空。
   options:
     - id: pick
       text: 你来往下编
@@ -110,8 +110,8 @@
       effects: { self: { mind: 1 } }
   resonance:
     pick:
-      text: 俩人抢着往下编，编的不是一个包袱。楼顶乘凉的都乐了，比原来那段还逗。
-      memory: 两个包袱
+      text: 俩人抢着往下编，编的不是一回事。楼顶乘凉的都乐了，比原来那段还逗。
+      memory: 两种编法
       bond: { sync: 3, close: 2 }
     clap:
       text: 你俩一个「嗯」，一个「啊」，等了半天，没人说正文。
@@ -122,7 +122,7 @@
       memory: 四节旧电池
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个接着往下说，一个下楼找电池去了。说的人回头一看，捧着的是马爷爷。
+    text: 两个人对看了一眼，想的不是一回事。那句话还悬在半空，乘凉的老爷子摇着蒲扇等下文。
     bond: { close: 0 }
 
 - id: d_teen_bike
@@ -160,7 +160,7 @@
       memory: 四站地
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个蹬上走了，一个还在说「推着走吧」。蹬出去半条街，又拐回来了。
+    text: 一个攥着车把，一个扶着后座，车往前挪了几步，又停下了。书包在车把上来回晃。
     bond: { close: 0 }
 
 - id: d_wheel_steps
@@ -175,11 +175,11 @@
     - id: front
       text: 你抬前头
       tags: [responsible]
-      effects: { self: { energy: -8 } }
+      effects: { self: { body: 0.3, energy: -10 } }
     - id: back
       text: 你抬后头
       tags: [gentle]
-      effects: { self: { energy: -8 } }
+      effects: { self: { energy: -5 }, other: { mood: 3 } }
     - id: call
       text: 喊个年轻的来
       tags: [solitude]
@@ -198,26 +198,26 @@
       memory: 歇了两回
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个弯下腰了，一个还在喊人。老楼长自己攥着扶手站了起来：「别抬了，我下来。」
+    text: 两个人的话撞在一块儿，谁也没听清谁的。老楼长攥着扶手自己站了起来：「别抬了，我下来。」
     bond: { close: 0 }
 
 - id: d_old_bench
   kind: mirror
   stage: old
-  where: river
-  hint: 河边的长椅空着。
+  where: alley
+  hint: 楼门口的太阳正好。
   weight: 2
-  title: 河边的长椅
-  text: 河边的长椅。坐下，就不大想起来。对岸的灯比去年又高了一截。
+  title: 两只马扎
+  text: 楼门口晒太阳，两只马扎挨着。谁家孩子跑过去，带起一阵风。
   options:
     - id: talk
       text: 说点什么
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 5 }, bond: { close: 1 } }
     - id: quiet
       text: 就这么坐着
       tags: [patient]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 3, energy: 3 } }
     - id: go
       text: 该回了
       tags: [responsible]
@@ -228,13 +228,13 @@
       memory: 同一件事
       bond: { sync: 3, close: 3 }
     quiet:
-      text: 坐到路灯亮。谁也没说话，也没觉得缺什么。
-      memory: 路灯亮了
+      text: 坐了一下午，谁也没说话。太阳挪一回，两只马扎跟着挪一回。
+      memory: 跟着太阳挪
       bond: { sync: 3, close: 3 }
     go:
-      text: 你俩一块儿撑着膝盖站起来，一块儿「哎哟」了一声。
+      text: 你俩一块儿扶着门框起来，一块儿「哎哟」了一声。
       memory: 一声哎哟
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个起身了，一个还坐着。走出去十来步，又回来坐下了。
+    text: 那天是各回各家的。第二天一早，先下楼的那个，把两只马扎都摆好了。
     bond: { close: 0 }

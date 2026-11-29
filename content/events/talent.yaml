@@ -16,7 +16,7 @@
   where: hallway
   when: [930, 1140]
   hint: 暖气片上搁着一大串钥匙。
-  weight: 2
+  weight: 6
   requires: { minAge: 6, flags: [fam_head] }
   title: 楼长的钥匙串
   text: 楼长的钥匙串忘在了楼道暖气片上，叮当一大把，每把都缠着胶布写了字。最小的那把写着「顶」。
@@ -51,7 +51,7 @@
   stage: teen
   where: hallway
   when: [930, 1200]
-  weight: 2
+  weight: 8
   requires: { flags: [fam_head] }
   title: 替爸抄电表
   text: 楼长闪了腰，抄电表的本子到了你手上。挨家敲门，你第一次知道哪家的灯总亮到后半夜，哪家一个月只走了三度电。
@@ -72,17 +72,17 @@
 - id: f_head_handover
   kind: solo
   stage: middle
-  weight: 2
+  weight: 8
   requires: { flags: [fam_head, head_keys] }
   title: 最后一串钥匙
-  text: 拆迁那年，老楼长把钥匙串放进你手心。胶布上的字都磨没了，只有最小那把「顶」还认得出。「楼里还剩六户，你管不管？」
+  text: 老楼长爬不动楼了，把钥匙串放进你手心。胶布上的字都磨没了，只有最小那把「顶」还认得出。
   options:
     - id: take
-      text: 接过来，管到最后一户
+      text: 接过来，管这栋楼
       tags: [responsible]
       effects: { self: { charm: 1, mood: -5, energy: -10 }, flags: [took_over] }
     - id: hand_in
-      text: 替他交到拆迁办
+      text: 替他交给居委会
       tags: [solitude]
       effects: { self: { mood: -5, energy: 5 } }
     - id: last_roof
@@ -126,14 +126,14 @@
       memory: 叫煎饼果子的鸽子
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个喊小灰，一个喊煎饼果子。爷爷说那就叫「小灰煎饼」，鸽子扑棱一下飞了，好像不太满意。
+    text: 两个人的话碰在一起，都让对方先说。刚出壳的那只在爷爷手心里缩了缩脖子。
     bond: { close: 1 }
 
 - id: f_ma_sell
   kind: solo
   stage: teen
   where: roof
-  weight: 2
+  weight: 8
   requires: { flags: [fam_pigeon] }
   title: 卖鸽子
   text: 学费差一截。爷爷在鸽子棚前蹲了一下午，说卖五只。他把记名字的小本递给你：「你念，念到谁是谁。」
@@ -156,7 +156,7 @@
   stage: middle
   where: roof
   when: [1020, 1200]
-  weight: 2
+  weight: 8
   requires: { flags: [fam_pigeon, pigeon_book] }
   title: 空了一半的棚
   text: 爷爷走了。鸽子每天傍晚还是绕楼飞三圈，落回棚门口，等那个撒玉米的人。小本最后一页还空着。
@@ -182,7 +182,7 @@
   where: alley
   when: [1140, 1320]
   hint: 楼下出租车的顶灯亮着。
-  weight: 2
+  weight: 6
   requires: { minAge: 5, flags: [fam_taxi] }
   title: 后座兜一圈
   text: 夜里九点，楼下那辆出租车的顶灯亮着「空车」。车窗摇下来，是那张熬夜熬黄了的脸：「俩小崽儿，上来，兜一圈海河。」
@@ -209,13 +209,13 @@
       memory: 挤一个副驾
       bond: { sync: 2, close: 3 }
   dissonance:
-    text: 一个钻进了后座，一个转身上了楼。车开出去的时候，后车窗上贴着一张扁扁的脸。
+    text: 车门开了又关，关了又开，门把手上搭着两只手。开车的人不催，顶灯的「空车」一直亮着。
     bond: { close: 0 }
 
 - id: f_meng_night
   kind: solo
   stage: young
-  weight: 2
+  weight: 8
   requires: { flags: [fam_taxi] }
   title: 夜班
   text: 爸爸的腰坏了，车的份子钱还押着。他把车钥匙搁在饭桌上，没说话，拿胶布把后座那个洞又粘了一遍。
@@ -236,23 +236,23 @@
 - id: f_meng_directions
   kind: solo
   stage: middle
-  weight: 2
-  requires: { flags: [fam_taxi, taxi_seat] }
+  weight: 8
+  requires: { alone: false, flags: [fam_taxi, taxi_seat] }
   title: 换你开
-  text: 爸爸记性坏了，叫不全楼里人的名字。可一坐进后座，哪个路口往哪拐他都记得。你开，他一个路口一个路口地指。
+  text: 爸爸记性坏了，叫不全楼里人的名字。一坐进后座，哪个路口往哪拐，他都记得。
   options:
     - id: follow
       text: 照他指的拐
       tags: [patient]
-      effects: { self: { mood: 10, energy: -5 } }
+      effects: { self: { mind: 0.3, mood: 10, energy: -5 } }
     - id: highway
       text: 走新修的高架，快
       tags: [competitive]
       effects: { self: { mood: -5, energy: 5 } }
     - id: bridge
-      text: 停在铁桥边坐一会儿
+      text: 捎上对门，去铁桥边坐会儿
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 1 } }
 
 # ===================== 刘家 · 楼下小卖部 =====================
 
@@ -263,7 +263,7 @@
   when: [840, 1140]
   hint: 小卖部的冰柜嗡嗡响。
   seasons: [summer]
-  weight: 2
+  weight: 6
   requires: { flags: [fam_shop] }
   title: 最后两根冰棍
   text: 三伏天，小卖部的冰柜嗡嗡响，柜台后头没人。冰柜最底下压着最后两根奶油冰棍，蓝格子纸包着。
@@ -290,16 +290,16 @@
       memory: 账本上的「欠」
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一只手已经伸进冰柜，另一个人在门口喊了声「来人了」。柜门砰地合上，谁也没吃着。
+    text: 冰柜盖子掀开一道缝，冷气扑在挨着的两张脸上。盖子又轻轻合上了，那两根还压在最底下。
     bond: { close: 0 }
 
 - id: f_liu_friends
   kind: solo
   stage: teen
-  weight: 2
+  weight: 8
   requires: { flags: [fam_shop] }
   title: 突然的朋友
-  text: 这学期班里好几个人突然对你倍儿好，放学非跟你一道走，走到小卖部门口，就挪不动脚了。
+  text: 这学期班里好几个人突然对你格外好，放学非跟你一道走，走到小卖部门口，就挪不动脚了。
   options:
     - id: treat
       text: 一人请一瓶汽水
@@ -318,7 +318,7 @@
   kind: solo
   stage: middle
   where: alley
-  weight: 2
+  weight: 8
   requires: { flags: [fam_shop, shop_ice] }
   title: 折角的那一页
   text: 街口开了大超市，小卖部一天卖不出十瓶汽水。妈妈翻着旧账本，翻到那年夏天，有一页折着角。
@@ -343,30 +343,30 @@
   stage: childhood
   where: alley
   weight: 2
-  requires: { minAge: 6, flags: [tal_memory] }
-  title: 一百道菜
-  text: 楼下收音机里一段贯口，一口气报了一百多道菜。你只听了一遍，一个字不差，连人家哪儿偷的气都记住了。
+  requires: { minAge: 6, flags: [tal_memory], notFlags: [fam_shop] }
+  title: 赊账的本子
+  text: 小卖部的阿姨找不着赊账的本子了。你听她念过一遍，谁家欠几毛，一家一家全背得出来。
   options:
     - id: show
-      text: 站楼下给大伙来一段
-      tags: [adventure]
-      effects: { self: { charm: 1, mood: 5 } }
+      text: 一笔一笔背给她听
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: 3 } }
     - id: tell
-      text: 只背给对门一个人听
+      text: 单漏掉对门家那一笔
       tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
     - id: keep
-      text: 憋在肚子里不说
+      text: 说记不清了
       tags: [solitude]
-      effects: { self: { mind: 1 } }
+      effects: { self: { charm: 1, mood: -2 } }
 
 - id: f_tal_memory_alone
   kind: solo
   stage: old
-  weight: 2
+  weight: 5   # 老了、对门不在了、还过目不忘：本来就少，2 在 400 世里一回没抽着（同 f_tal_pigeon_alone）
   requires: { alone: true, flags: [tal_memory] }
   title: 每一样
-  text: 别人说，日子久了就淡了。你记得TA走那天的每一样：窗外第三只鸽子，床头半杯没喝完的水。
+  text: 你记得TA走那天的每一样：窗外第三只鸽子，床头半杯水。
   options:
     - id: write
       text: 一样一样写下来
@@ -411,19 +411,19 @@
   where: alley
   weight: 2
   requires: { flags: [tal_strong] }
-  title: 搬家那天
-  text: 拆迁搬家那天，楼里一半是老人，谁家的大衣柜都往你这儿看。你的腰，早就不是二十岁的腰了。
+  title: 大衣柜
+  text: 楼里老人多了，谁家挪个大衣柜都往你这儿看。你的腰早不是二十岁的腰了。
   options:
     - id: all
-      text: 一家一家扛下来
+      text: 一家一家去挪
       tags: [gentle]
       effects: { self: { charm: 1, body: -1, mood: 5, energy: -20 } }
     - id: own
-      text: 只搬自家的
+      text: 就说腰不行了
       tags: [solitude]
-      effects: { self: { mood: -5, energy: -5 } }
+      effects: { self: { mood: -5, energy: 5 } }
     - id: organize
-      text: 张罗着找搬家的人
+      text: 张罗着找人来搬
       tags: [responsible]
       effects: { self: { mind: 1, energy: -5 } }
 
@@ -435,9 +435,9 @@
   where: roof
   when: [1140, 1320]
   weight: 2
-  requires: { flags: [tal_sunny] }
-  title: 不哏儿的时候
-  text: 谁都说你没心没肺，天塌了也乐呵。只有这会儿，一个人在楼顶，你才不哏儿了。
+  requires: { alone: false, flags: [tal_sunny] }
+  title: 楼顶上没人
+  text: 谁都说你没心没肺，天塌了也乐呵。这会儿一个人在楼顶，你没乐。
   options:
     - id: call
       text: 给对门打个电话
@@ -448,7 +448,7 @@
       tags: [solitude]
       effects: { self: { mood: 5, energy: -5 } }
     - id: smile
-      text: 回屋，明儿接着乐
+      text: 回屋，明天接着乐
       tags: [responsible]
       effects: { self: { charm: 1, mood: -5 } }
 
@@ -484,11 +484,11 @@
       memory: 空白的冰棍棒
       bond: { sync: 3, close: 3 }
     split:
-      text: 一根冰棍掰成两半，断得一边长一边短。长的那半推来推去，化了。
-      memory: 推来推去的半根
+      text: 一掰，「再来一根」正好断在当中，一人两个字。拿去换，卖冰棍的对了半天，给了一根。
+      memory: 一人两个字
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个把好运往外递，一个已经跑去换下一根了。小棉被掀开又盖上，中的还是那一个人。
+    text: 那根「再来一根」的棍儿在两个人手里递过来又递过去，字都让汗洇模糊了。卖冰棍的掀着小棉被等着。
     bond: { close: 0 }
 
 - id: f_tal_koi_coin
@@ -497,7 +497,7 @@
   weight: 2
   requires: { flags: [tal_koi] }
   title: 枕头底下
-  text: 你这辈子抽签抽上上签，排队排到最后一个，下雨总带着伞。那年妈妈住院，你把揣了半辈子的那枚硬币塞进她枕头底下。
+  text: 你抽签总抽上上签。家里老人住院那天，你把揣了半辈子的那枚硬币塞进病床的枕头底下。
   options:
     - id: wait
       text: 守着，等它灵
@@ -508,9 +508,9 @@
       tags: [responsible]
       effects: { self: { mind: 1, luck: -1 } }
     - id: night
-      text: 在走廊坐一宿
-      tags: [solitude]
-      effects: { self: { mood: -10, energy: -20 } }
+      text: 把硬币塞给隔壁床
+      tags: [gentle]
+      effects: { self: { charm: 0.3, luck: -0.5 } }
 
 # ===================== 天赋 · 夜猫子 =====================
 
@@ -560,25 +560,6 @@
       tags: [gentle]
       effects: { self: { hunger: 10, mood: 5 }, other: { hunger: 10, mood: 5 }, bond: { close: 1 } }
 
-- id: f_tal_foodie_alone
-  kind: solo
-  stage: old
-  where: breakfast
-  when: [390, 600]
-  weight: 2
-  requires: { alone: true, flags: [tal_foodie] }
-  title: 摊得软点
-  text: 牙口不好了，还是馋。早点铺的小伙子不用问就知道：俩鸡蛋，多放葱花，摊得软点。
-  options:
-    - id: one
-      text: 一套，慢慢嚼
-      tags: [patient]
-      effects: { self: { hunger: 30, mood: 5 } }
-    - id: two
-      text: 还是要了两套
-      tags: [gentle]
-      effects: { self: { hunger: 20, mood: 5 } }
-
 # ===================== 天赋 · 鸽子缘 =====================
 
 - id: f_tal_pigeon_shoulder
@@ -588,7 +569,7 @@
   when: [900, 1200]
   hint: 楼顶有只鸽子不肯走。
   weight: 2
-  requires: { minAge: 4, flags: [tal_pigeon] }
+  requires: { minAge: 4, flags: [tal_pigeon], notFlags: [p_pigeon] }
   title: 肩上的鸽子
   text: 一只灰鸽子落下来，没落栏杆上，偏偏落在你们俩里那个招鸽子的人肩上。它一条腿上缠着断了的线。
   options:
@@ -611,12 +592,12 @@
       bond: { sync: 3, close: 3 }
       flags: [p_pigeon]
     untie:
-      text: 线解开了，它绕着楼顶飞了三圈，又落回那个肩膀上。得，这是赖上了。那就叫它小灰吧。
-      memory: 赖上了
+      text: 线解开了，腿上勒出一道白印。你们管它叫小灰。它没飞，蹲在那个肩膀上打起了盹。
+      memory: 腿上的白印
       bond: { sync: 3, close: 2 }
       flags: [p_pigeon]
   dissonance:
-    text: 一个想留，一个想放。鸽子在两个人中间看了看，扑棱飞了。第二天傍晚，它又落回了那个肩膀。
+    text: 还没商量出个主意，鸽子扑棱一下，落到了对面楼的檐上。两个人一块儿仰着头，看那截断线晃。
     bond: { close: 0 }
 
 - id: f_tal_pigeon_alone
@@ -626,7 +607,7 @@
   weight: 5   # 老了、对门不在了、还养过小灰：本来就少；主线占了六十五岁那天以后，3 在 1500 条人生里也常常一次碰不上（随机数一挪就没了）
   requires: { alone: true, flags: [tal_pigeon, p_pigeon] }
   title: 小灰
-  text: 一只灰鸽子落在你肩上，不走了。你喊了一声「小灰」，它歪了歪头。
+  text: 鸽群从楼顶上过，你喊了声「小灰」。有一只掉了头，落在你肩上。
   options:
     - id: stay
       text: 就让它站着
@@ -668,7 +649,7 @@
       effects: { self: { body: 1, mood: 5 } }
   resonance:
     again:
-      text: 第二嗓子是两个人一块儿喊的，喊的是嘛谁也说不清。二楼的奶奶说，那天她的假牙都震掉了。
+      text: 第二嗓子是两个人一块儿喊的，喊的是什么谁也说不清。二楼的奶奶说，那天她的假牙都震掉了。
       memory: 震掉的假牙
       bond: { sync: 3, close: 3 }
     run:
@@ -680,7 +661,7 @@
       memory: 小点声儿
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个还仰着脖子喊，一个已经跑没影了。从那天起，整栋楼都记住了那个名字。
+    text: 窗户一扇一扇关上了。那个名字还在楼道里打转，喊的和被喊的，耳朵一样红。
     bond: { close: 1 }
 
 - id: f_tal_loud_old
@@ -688,18 +669,18 @@
   stage: old
   where: alley
   weight: 2
-  requires: { flags: [tal_loud] }
+  requires: { alone: false, flags: [tal_loud] }
   title: 喊一声
   text: 你的嗓门还是那么大。只是在楼下喊一声，应的人一年比一年少了。
   options:
     - id: call
       text: 再喊一声
       tags: [adventure]
-      effects: { self: { mood: 5, energy: -5 } }
+      effects: { self: { mood: 5, energy: -5 }, other: { mood: 3 }, bond: { close: 1 } }
     - id: quiet
-      text: 不喊了，上楼
+      text: 自己一级一级爬上楼
       tags: [solitude]
-      effects: { self: { mood: -5, energy: 5 } }
+      effects: { self: { body: 0.5, mood: -3, energy: -5 } }
 
 # ===================== 天赋 · 巧手 =====================
 
@@ -708,35 +689,35 @@
   stage: young
   where: bikeshop
   when: [600, 1080]
-  hint: 车铺的卷帘门半开着。
+  hint: 车铺里一地辐条。
   weight: 2
   requires: { flags: [tal_crafty] }
-  title: 拆了一半的车
-  text: 过年回来，车铺爷爷的手抖得拿不住扳子了。他拆了一半的那辆二八车立在墙角，等了一冬。你们俩里手巧的那个已经蹲下了。
+  title: 穿辐条
+  text: 车铺爷爷的手抖了，一根辐条穿了半天也穿不进去。你俩里手巧的那个蹲到了他边上。
   options:
     - id: fix
-      text: 把它装回去
+      text: 接过来，一根根穿
       tags: [patient]
       effects: { self: { mind: 1 } }
     - id: bell
-      text: 拆下车铃留个念想
+      text: 递辐条，让他自己穿
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 5, charm: 0.3 } }
     - id: leave
       text: 别动，等爷爷自己来
       tags: [responsible]
       effects: { self: { mood: -3 } }
   resonance:
     fix:
-      text: 一个扶车一个拧螺丝，装到最后多出一颗。谁也没扔，那颗螺丝后来一直挂在一个人的钥匙链上。
-      memory: 多出来的螺丝
+      text: 一个穿一个紧，爷爷在边上数。数到第三十六根，他说：齐了。扳子往你们手里一搁，没要回去。
+      memory: 爷爷的扳子
       bond: { sync: 3, close: 3 }
     leave:
-      text: 你们把车擦了一遍，链条上了油，又靠回墙角。爷爷从里屋探头：「擦介么亮，有嘛用？」嘴角翘着。
+      text: 你们没碰辐条，把车擦了一遍，链条上了油。爷爷穿完最后一根：「擦这么亮干什么？」嘴角翘着。
       memory: 擦亮的二八车
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个已经拧下了第一颗螺丝，一个说「别价」。螺丝在手心里攥热了，又拧了回去。
+    text: 一个已经捏起了一根辐条，一个按住了那只手。辐条在手心里攥热了，又搁回了地上。
     bond: { close: 0 }
 
 # ===================== 天赋 · 老好人 =====================
@@ -766,7 +747,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { flags: [tal_kind] }
+  requires: { alone: false, flags: [tal_kind] }
   title: 电话还在响
   text: 楼里谁家有事都找你：换锁、跑医院、吵架评理。那天你自己烧到三十九度，电话还在响。
   options:
@@ -775,13 +756,13 @@
       tags: [gentle]
       effects: { self: { charm: 1, body: -1, energy: -15 } }
     - id: off
-      text: 关机，睡一觉
+      text: 拔了电话线睡一觉
       tags: [solitude]
       effects: { self: { energy: 20, mood: 5 } }
     - id: call
-      text: 给对门打电话说难受
+      text: 打给对门，说难受
       tags: [gentle]
-      effects: { self: { mood: 10 }, other: { mood: -3 }, bond: { close: 1 } }
+      effects: { self: { mood: 10 }, other: { mood: -3 }, bond: { close: 2 } }
 
 # ===================== 天赋 · 犟脾气 =====================
 
@@ -790,73 +771,37 @@
   stage: childhood
   where: river
   when: [930, 1140]
-  hint: 铁桥的钢梁上挂着只风筝。
+  hint: 河边风大，线绷得嗡嗡响。
   seasons: [spring]
   weight: 2
   requires: { minAge: 5, flags: [tal_stubborn] }
-  title: 钢梁上的风筝
-  text: 风筝挂在铁桥的钢梁上了。你们俩里那个犟的已经说了三遍「我非把它够下来不可」，天快黑了。
+  title: 追风筝
+  text: 风筝线断了，风筝顺着海河往下游飘。你们俩里那个犟的说了三遍「我非追上它不可」，天快黑了。
   options:
     - id: help
-      text: 陪着一块儿够
+      text: 陪着沿河往下追
       tags: [adventure]
       effects: { self: { body: 1, energy: -10 } }
     - id: home
-      text: 劝回家，明儿再说
+      text: 劝回家，明天再说
       tags: [patient]
       effects: { self: { mood: -3 } }
     - id: pole
-      text: 跑回家拿晾衣杆
+      text: 抄近道去前头截
       tags: [responsible]
       effects: { self: { mind: 1, energy: -5 } }
   resonance:
     help:
-      text: 够到天黑，没够着。第二天一早，风筝自己掉下来了，落在河边，好像在等你们。
-      memory: 自己掉下来的风筝
+      text: 追到下游的闸口，风筝落在水上，漂远了。犟的那个蹲在岸边说：明年再扎一个。
+      memory: 漂远的风筝
       bond: { sync: 3, close: 3 }
     pole:
-      text: 两根晾衣杆绑成一根，一个扶一个捅，风筝下来了，晾衣杆折了。回家两个人一块儿挨的骂。
-      memory: 折了的晾衣杆
+      text: 两个人抄近道跑到前头，蹲在河坡上等。风筝一点一点矮下来，落进了芦苇里，线还拖着半截。
+      memory: 芦苇里的风筝
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个踮着脚够，一个拽着胳膊往回拉。谁也没拗过谁，风筝在钢梁上挂了一整个春天。
+    text: 天黑透了，两个人在楼门口碰上。那截断线还攥在一个人手里，另一个接过去，绕成了一小团。
     bond: { close: 0 }
-
-- id: f_tal_stubborn_bow
-  kind: mirror
-  stage: middle
-  where: hallway
-  hint: 楼道里有人在搬纸箱。
-  weight: 2
-  requires: { flags: [tal_stubborn, p_estranged] }
-  title: 先开口
-  text: 拆迁前回来收拾东西，在楼道里撞了个正着。好些年没说过话了。你们俩里犟了半辈子的那个，攥着门把手站了很久。
-  options:
-    - id: speak
-      text: 先开口
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: wait
-      text: 等对方先开口
-      tags: [patient]
-      effects: { self: { mood: -3 } }
-    - id: leave
-      text: 抱着箱子下楼
-      tags: [solitude]
-      effects: { self: { mood: -10 } }
-  resonance:
-    speak:
-      text: 两个人同时开口，说的都是「那个……」。然后谁也没往下说，就在楼道里站着，乐了。
-      memory: 那个……
-      bond: { sync: 3, close: 4 }
-      flags: [p_reunited]
-    wait:
-      text: 你们各自等着，等到楼道的声控灯灭了。黑里不知道谁咳嗽了一声，灯又亮了。
-      memory: 声控灯
-      bond: { sync: 2, close: 1 }
-  dissonance:
-    text: 一个终于开了口，另一个已经抱着纸箱下了楼。那句话在楼道里撞了两下，没人接。
-    bond: { close: -1 }
 
 # ===================== 天赋 · 普通的孩子 =====================
 
@@ -887,8 +832,8 @@
   stage: middle
   weight: 2
   requires: { flags: [tal_plain] }
-  title: 同学会
-  text: 同学会上，大家记得谁考过第一，谁翻过墙。说到你，想了半天，没想起什么事。后来有人说，我那年的学费是你先垫的。又有人说，我也借过。
+  title: 先垫的学费
+  text: 同学会上，大家说谁考过第一、谁翻过墙。说到你，想了半天。有人说：那年我的学费，是你先垫的。
   options:
     - id: laugh
       text: 笑笑，说都忘了

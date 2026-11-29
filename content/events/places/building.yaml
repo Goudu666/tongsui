@@ -4,47 +4,6 @@
 # 新加的 mirror 错位亲近给 0，童年默契权重给 2（见剧情写法的平衡约定）。
 # 主线（敲对门、楼顶拉钩、刻名字、拆迁、搬空的楼道）归主线剧情，这里不写。
 
-- id: pl_bd_coal
-  kind: mirror
-  stage: childhood
-  where: hallway
-  when: [480, 900]
-  hint: 楼下停着一车蜂窝煤。
-  seasons: [autumn, winter]
-  weight: 2
-  requires: { minAge: 5 }
-  title: 蜂窝煤
-  text: 送煤的车停在楼下。楼里的孩子排成一串，一人捧两块，从一楼递到三楼。送煤的说，摔一块赔一块。
-  options:
-    - id: four
-      text: 一次捧四块
-      tags: [competitive]
-      effects: { self: { body: 1 } }
-    - id: slow
-      text: 两块，走慢点
-      tags: [patient]
-      effects: { self: { mood: 3 } }
-    - id: count
-      text: 站在楼梯口数数
-      tags: [responsible]
-      effects: { self: { mind: 1 } }
-  resonance:
-    four:
-      text: 你们一人捧四块，在二楼拐角撞了个满怀。煤一块没碎，两张脸全黑了。
-      memory: 两张黑脸
-      bond: { sync: 3, close: 2 }
-    slow:
-      text: 你们走得最慢。送煤的走前塞给你俩一人一块糖，糖纸上也是黑手印。
-      memory: 黑手印糖纸
-      bond: { sync: 3, close: 2 }
-    count:
-      text: 一个在楼下喊，一个在楼上应，二百一十块，一块不差。送煤的让你们在账本上画了个圈。
-      memory: 二百一十块
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 一个抢着往上跑，一个守在楼梯口数。数到一半就乱了，送煤的说不要紧，他心里有数。
-    bond: { close: 0 }
-
 - id: pl_bd_stool
   kind: solo
   stage: childhood
@@ -127,7 +86,7 @@
       memory: 对岸的亮
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在屋里翻抽屉找蜡烛，一个已经摸黑上了楼顶。来电的时候，两个人都在找对方。
+    text: 来电了。两个人一个在楼上喊，一个在楼下喊，喊的都是对方的名字。
     bond: { close: 0 }
 
 - id: pl_bd_stairs
@@ -135,10 +94,10 @@
   stage: old
   where: hallway
   weight: 2
-  requires: { minAge: 65 }
+  requires: { minAge: 75 }
   title: 一层一歇
   hint: 楼梯上有人在喘气。
-  text: 三楼爬到一半，你在二楼拐角歇一歇。窗台上换了一盆花。
+  text: 二楼拐角是你歇脚的地方。窗台上那盆花，又换了一盆。
   options:
     - id: rest
       text: 歇够了再走
@@ -213,7 +172,7 @@
       memory: 挨着的桶
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个已经拎着桶上了三楼，一个还在楼门口排着。上去的那个又下来了，接过一只桶。
+    text: 楼梯湿了一整天。两个人在楼梯上碰见好几回，回回都侧身让对方，回回让到了同一边。
     bond: { close: 0 }
 
 - id: pl_bd_chair
@@ -279,9 +238,9 @@
       memory: 换着挂的手电
       bond: { sync: 3, close: 2 }
     count:
-      text: 一共四十六级。两个人数的都是四十六，不用开灯也到得了门口。
-      memory: 四十六级
+      text: 一共四十二级。两个人数的都是四十二，不用开灯也到得了门口。
+      memory: 四十二级
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个换好了灯泡，一个摸黑上楼时还在数台阶，数到一半，灯亮了。
+    text: 那几天下了夜班，两个人上到自家门口，都要先扶着栏杆，往楼梯底下望一眼。
     bond: { close: 0 }

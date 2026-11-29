@@ -59,7 +59,8 @@
     - id: pay
       text: 认了
       tags: [responsible]
-      effects: { self: { mood: -4 } }
+      cost: 3
+      effects: { self: { mood: -2 } }
     - id: talk
       text: 找房东说说
       tags: [competitive]
@@ -67,7 +68,7 @@
     - id: move
       text: 开始看房子
       tags: [adventure]
-      effects: { self: { mind: 1, mood: -2 } }
+      effects: { self: { mind: 0.5, energy: -10 }, flags: [rx_r9_moved] }
 
 # ---------- 补空档（11-11）：中年（去了外地没回来的人，三十到五十九住这儿） ----------
 # 住外地的人跟对门的亲近最容易淡（七十那道看亲近的关，外地的只有五到二十五）。这两件各留一条往家里够的路。
@@ -79,7 +80,7 @@
   when: [930, 1200]
   hint: 有人敲门，是个生面孔。
   weight: 2
-  requires: { minAge: 34 }
+  requires: { minAge: 34, notFlags: [rx_r9_moved] }
   title: 房东的儿子
   text: 房东换成了房东的儿子。他翻着本子说，你在这屋住的年头，比他在家住的还长。
   options:

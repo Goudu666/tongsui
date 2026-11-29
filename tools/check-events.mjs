@@ -5,7 +5,7 @@
 //   node tools/check-events.mjs --all          # 全部事件文件都过一遍（旧事件超字数的只算提醒）
 //
 // 查的（错误会让退出码非零）：
-//   字数上限（§9.1 / §4.1）：hint 15、title 7、正文按阶段 60/55/50/45/30、选项 15、共鸣 48、memory 8、错位 48
+//   字数上限（§9.1 / §4.1）：hint 15、title 7、正文按阶段 60/55/50/45/30、选项 15、共鸣 48、memory 8、错位 47
 //   方言（§1.2）：旁白和选项不用；对白一个事件至多一个，只许小词表里的
 //   mirror 里不写「你爸」「你妈」「你家」（两位玩家读同一段字，§4.4）
 //   不写年份（§12）
@@ -27,7 +27,7 @@ const targets = ALL ? allFiles : args.filter((a) => !a.startsWith("--")).map((a)
 if (!targets.length) { console.error("用法：node tools/check-events.mjs <事件文件…> | --all"); process.exit(2); }
 
 const TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
-const MAX = { hint: 15, title: 7, option: 15, resonance: 48, memory: 8, dissonance: 48 };
+const MAX = { hint: 15, title: 7, option: 15, resonance: 48, memory: 8, dissonance: 47 };
 const DIALECT_OK = ["嘛", "倍儿", "哏儿", "甭", "您了", "得嘞"];
 const DIALECT_NO = ["介", "崴泥", "打镲", "拔创", "褶子了", "好么", "嚯", "话匣子", "园子", "大了"];
 // 「介」常出现在「介绍」「中介」里：只在单独成词时算

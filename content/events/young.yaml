@@ -341,7 +341,7 @@
       memory: 背错的路线
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个人已经跨上了车座，一个人在看城铁时刻表。那天谁也没去成海边。
+    text: 说着说着，两个人都揉了一下屁股，又都笑了。卖旧车的在边上按了两声车铃。
     bond: { close: 0 }
 
 - id: y_fireworks
@@ -470,7 +470,7 @@
       memory: 不准的弦
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个人推着车来了，一个人已经在搬箱子。爷爷看看这个又看看那个：「行，都是好孩子。」
+    text: 两个人先后到了车铺，各张罗各的。爷爷攥着擦了一半的扳手：「行，都是好孩子。」
     bond: { close: 1 }
 
 - id: y_overtime
@@ -617,7 +617,7 @@
       memory: 半罐酸梅粉
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人已经在跟房东谈价，一个人站在门口说「我再想想」。那天的话，谁也没说完。
+    text: 两个人在柜台前说了半天，说的不是一回事，嗓门都压得低低的。那半罐酸梅粉一动没动。
     bond: { close: -1 }
 
 - id: y_big_fight
@@ -658,7 +658,7 @@
       memory: 路灯下的外套
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人想把话收回来，另一个人没给这个机会。从那以后过年回来，三楼的两扇门再没同时开过。
+    text: 楼下剩了两个空酒瓶。三楼对门两家的灯，过了半夜都还亮着。
     bond: { close: -2 }
     flags: [p_estranged]
 
@@ -766,7 +766,7 @@
       memory: 很慢的一顿饭
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一只杯子举着等了很久，另一个人一直没抬头。那杯酒最后是自己喝的。
+    text: 流水席的菜上了一道又一道。隔着几张桌子，两个人往对方那边看了好几回，一回也没对上。
     bond: { close: -1 }
 
 - id: y_promise_door

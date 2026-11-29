@@ -95,7 +95,7 @@
   weight: 20
   requires: { minAge: 20, maxAge: 21, flags: [hb_saved], notFlags: [fam_rich, fam_poor] }
   title: 那本存折
-  text: 你妈从柜底翻出那本存折，一行一行全是过年存的。她说：拿着，上班用得着。
+  text: 家里大人从抽屉里翻出那本存折，一行一行全是过年存的。「拿着，上班用得着。」
   options:
     - id: take
       text: 收下，揣好
@@ -104,11 +104,33 @@
     - id: half
       text: 留一半给家里
       tags: [responsible]
-      effects: { self: { mood: 4 }, money: 3 }
+      effects: { self: { mood: 4 }, money: 3, flags: [rx_r8_hb_half] }
     - id: treat
       text: 请对门吃顿好的
       tags: [gentle]
-      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 1 }, money: 4 }
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 1 }, money: 2 }
+
+# 留给家里的那一半：安家前又塞回来（三十岁那道关之前）
+- id: ho_hb_half_back
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 25, maxAge: 29, flags: [rx_r8_hb_half], notFlags: [fam_rich, fam_poor] }
+  title: 那一半
+  text: 眼看要安家了。家里大人塞给你一卷钱，拿皮筋扎着：「那年你留下的那一半，一张没动。」
+  options:
+    - id: take
+      text: 收下，留着安家用
+      tags: [patient]
+      effects: { self: { mood: 3 }, money: 3 }
+    - id: back
+      text: 趁人不注意塞回去
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: treat
+      text: 这回请对门吃顿好的
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 5 }, bond: { close: 1 } }
 
 # ======================== 饭桌 ========================
 
@@ -201,31 +223,27 @@
       tags: [solitude]
       effects: { self: { mind: 0.15, mood: 2 } }
 
-# 家里有电视的：十六七岁，晚上看哪个台，往后就往哪边多使一把劲（18 岁当兵看体魄，考大学看心智，22 岁进单位、做买卖看魅力）
+# 家里有电视的：十六七岁，一台电视两个人要。陪着看、回屋做题、出门找对门，往后就往哪边多使一把劲（18 岁当兵看体魄，考大学看心智，22 岁进单位、做买卖看魅力）
 - id: ho_tv_channel
   kind: solo
   stage: teen
   weight: 3
-  requires: { minAge: 16, maxAge: 17, flags: [hm_tv] }
+  requires: { minAge: 16, maxAge: 17, flags: [hm_tv], notFlags: [fam_grandma, fam_father_away] }
   title: 换台
-  text: 晚上电视换着台：一个台演军营，一个台在答题，一个台在唱歌。你爸说看一个，看完睡觉。
+  text: 晚上就一台电视。你爸要看演军营的那个台，你想看唱歌的。他先换了过去：「看完这集睡觉。」
   options:
     - id: army
-      text: 看完下楼跑两圈
+      text: 陪他看完，下楼跑两圈
       tags: [adventure]
-      effects: { self: { body: 0.3, mood: 2 } }
+      effects: { self: { body: 0.3, mood: 1, energy: -5 } }
     - id: quiz
-      text: 跟着答，记下不会的
+      text: 回屋把明天的题做完
       tags: [competitive]
-      effects: { self: { mind: 0.2 } }
+      effects: { self: { mind: 0.2, mood: -3 } }
     - id: sing
-      text: 跟着学唱
+      text: 拉对门去楼顶自己唱
       tags: [gentle]
-      effects: { self: { charm: 0.25, mood: 4 } }
-    - id: off
-      text: 关了电视去找对门
-      tags: [solitude]
-      effects: { self: { mood: 3 }, bond: { close: 1 } }
+      effects: { self: { charm: 0.2, energy: -8 }, bond: { close: 1 } }
 
 # ======================== 书 ========================
 

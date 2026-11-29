@@ -228,11 +228,12 @@
 # 下海：坐办公室、托关系进单位、教书的人才碰得上（notFlags 把别的路挡在外面）。
 # 跟着同学干要看手气（checks.yaml），殷实人家「家里出本钱」不看手气。走了这条路就是 job_own：一天 22 块，比坐办公室少两块，
 # 可后面那件「月底」会来——除非手气好。挂在 45 岁那道关（110 块）和 70 岁那道关（160 块）上。
+# 二十几岁在下海那几年碰上过「停薪留职」、选了不去的（rx_r8_tingxin_no），碰上的是 eras.yaml 的 lv_sea_back，不再原样读一遍。
 - id: lv_sea
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 33, maxAge: 45, notFlags: [job_trade, job_craft, job_labor, job_odd, job_succeed, left_city, own_shop, own_stall, laid_off, no_job] }
+  requires: { minAge: 33, maxAge: 45, notFlags: [job_trade, job_craft, job_labor, job_odd, job_succeed, left_city, own_shop, own_stall, laid_off, no_job, rx_r8_tingxin_no] }
   title: 来不来
   text: 一块儿念书的同学辞了职自己干，回来请客，手腕上一块新表。散席时他问你：来不来？
   options:
@@ -485,7 +486,7 @@
 - id: lv_old_plane
   kind: solo
   stage: old
-  weight: 3
+  weight: 8
   requires: { flags: [teach_plane] }
   title: 够远了吗
   text: 门口站着个中年人，手里一架纸飞机。他说：老师，现在够远了吧？
@@ -493,24 +494,24 @@
     - id: throw
       text: 接过来往楼道里扔
       tags: [adventure]
-      effects: { self: { mood: 10 } }
+      effects: { self: { mood: 10 }, other: { mood: 4 }, bond: { close: 1 } }
     - id: sit
       text: 让他进屋坐
       tags: [gentle]
-      effects: { self: { mood: 8 } }
+      effects: { self: { charm: 0.3, mood: 8 } }
 
 - id: lv_old_tower
   kind: solo
   stage: old
   weight: 3
-  requires: { flags: [job_labor] }
+  requires: { flags: [job_labor], alone: false }
   title: 那栋楼
   text: 河对岸最高的那栋楼，有一层是你砌的。你没跟人说过。
   options:
     - id: tell
-      text: 跟楼下孩子说一回
+      text: 指给对门看一回
       tags: [gentle]
-      effects: { self: { mood: 8 } }
+      effects: { self: { mood: 6 }, bond: { close: 1 } }
     - id: keep
       text: 还是不说
       tags: [solitude]
@@ -519,19 +520,19 @@
 - id: lv_old_note
   kind: solo
   stage: old
-  weight: 3
+  weight: 6
   requires: { flags: [trade_note] }
   title: 信封
-  text: 有人敲门，是当年赊账的熟客。头发全白了，手里攥着个信封。
+  text: 当年赊账的熟客找上门来。头发全白了，手里攥着个信封。
   options:
     - id: take
       text: 收下
       tags: [patient]
-      effects: { self: { mood: 8 } }
+      effects: { self: { mood: 6 }, money: 5 }
     - id: back
       text: 推回去，留他吃饭
       tags: [gentle]
-      effects: { self: { mood: 10 } }
+      effects: { self: { charm: 0.3, mood: 10 } }
 
 - id: lv_old_shop
   kind: solo
@@ -549,11 +550,11 @@
     - id: clerk
       text: 交给跟了多年的伙计
       tags: [gentle]
-      effects: { self: { mood: 6 } }
+      effects: { self: { charm: 0.3, mood: 5 } }
     - id: shut
-      text: 关了门，自己歇着
+      text: 把铺子盘出去
       tags: [solitude]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 2 }, money: 8 }
 
 - id: lv_old_factory
   kind: solo
@@ -564,18 +565,23 @@
   text: 老工友聚了一桌，比上回少了四个。散的时候谁也没先起身。
   options:
     - id: toast
-      text: 挨个敬一圈
+      text: 散了替大伙把账结了
       tags: [gentle]
-      effects: { self: { mood: 6 } }
+      cost: 3
+      effects: { self: { charm: 0.3, mood: 4 } }
     - id: stay
       text: 坐到最后
       tags: [patient]
       effects: { self: { mood: 5 } }
+    - id: walk
+      text: 送最老的那位回家
+      tags: [responsible]
+      effects: { self: { body: 0.5, mood: 4, energy: -8 } }
 
 - id: lv_old_army
   kind: solo
   stage: old
-  weight: 3
+  weight: 7
   requires: { flags: [army_blister] }
   title: 还磨吗
   text: 战友聚会，班长拄着拐来了。他低头看你的鞋：脚还磨吗？
@@ -583,11 +589,11 @@
     - id: laugh
       text: 跺两下脚给他看
       tags: [adventure]
-      effects: { self: { mood: 8 } }
+      effects: { self: { body: 0.5, mood: 6 } }
     - id: help
       text: 扶他坐下
       tags: [gentle]
-      effects: { self: { mood: 6 } }
+      effects: { self: { charm: 0.3, mood: 6 } }
 
 - id: lv_old_abroad
   kind: solo
@@ -615,13 +621,13 @@
   text: 摊子交出去那天，你在灶前站到火灭了。
   options:
     - id: watch
-      text: 看着火灭
+      text: 把灶擦干净再走
       tags: [patient]
-      effects: { self: { mood: 4 } }
+      effects: { self: { charm: 0.2, mood: 4, energy: -5 } }
     - id: last
       text: 给楼里每家送一份
       tags: [gentle]
-      effects: { self: { mood: 8 } }
+      effects: { self: { mood: 8, energy: -10 }, other: { mood: 5 }, bond: { close: 1 } }
 
 - id: lv_old_desk
   kind: solo
@@ -636,6 +642,6 @@
       tags: [patient]
       effects: { self: { mood: 5 } }
     - id: go
-      text: 看一眼就走
-      tags: [solitude]
-      effects: { self: { mood: 3 } }
+      text: 跟坐这张桌的年轻人说两句
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3, energy: -5 } }

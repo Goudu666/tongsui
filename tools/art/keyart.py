@@ -1,18 +1,20 @@
 """主视觉：标题页底图、七章章首横条、长卷首尾的小画、商店宣传图。
 
-底片是游戏里真的画面（tools/shots/keyart.gd 摆拍：同一套底图、光与空气、人），这里只做裁切和排字，
-不另画。排字也照孔版的规矩：只用纸、墨、青、梅，大字青梅两块版各错一点位，像套印。
+底片是游戏里真的实时 3D 画面（tools/shots/keyart3d.gd 拍：标题就是标题页活 3D 的那个镜头停在起点；
+章首、商店图是游戏里那张图的 3D，换一台低一点、近一点的透视镜头对着两个人），这里只做裁切和排字，不另画。
+排字照孔版的规矩：只用纸、墨、青、梅，大字青梅两块版各错一点位，像套印。
 
-    godot --path client --rendering-driver opengl3 --resolution 2400x1080 \\
-          --script res://../tools/shots/keyart.gd -- --out=/tmp/keyart
-    python3 tools/art/keyart.py /tmp/keyart [--store OUT_DIR] [--ui SHOTS_DIR]
+    xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 2400x1080 \\
+          -s res://../tools/shots/keyart3d.gd -- --out=/tmp/keyart3d
+    python3 tools/art/keyart.py /tmp/keyart3d [--store OUT_DIR]
 
 安装包里的（client/art/keyart/）：title.jpg（2400×1080）、ch1~ch7.jpg（1200×360 横条）。
-商店宣传图（--store，1920×1080 五张）不进安装包。--ui 是 tools/shots/run.sh 的截图目录（长卷那张用它）。
+商店宣传图（--store，1920×1080 五张）不进安装包。
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 
@@ -25,11 +27,10 @@ from riso import COLORS, PAPER, ROOT, font_path  # noqa: E402
 OUT = os.path.join(ROOT, "client", "art", "keyart")
 INK, QING, MEI = COLORS["ink"], COLORS["qing"], COLORS["mei"]
 PURPLE = tuple(int(a * b / 255) for a, b in zip(QING, MEI))
-# 章首横条从底片里裁哪一截：2400×1080 底片里以人为中心裁 CH_W×CH_H（再缩成 CH_SIZE），
-# CH_FEET 是两个人脚底在底片里的 y、CH_X 是两个人中间的 x；脚放在横条从上往下 80% 的地方
-CH_W, CH_H = 1600, 480
-CH_FEET = {"ch1": 890, "ch2": 820, "ch3": 890, "ch4": 816, "ch5": 810, "ch6": 816, "ch7": 894}
-CH_X = {"ch1": 1185, "ch2": 1150, "ch3": 1185, "ch4": 1170, "ch5": 1170, "ch6": 1170, "ch7": 1250}
+# 章首横条：从 2400×1080 底片里裁一条 10:3（keyart3d.gd 的 meta.json 记着两个人脚底、头顶在哪），再缩成 CH_SIZE。
+# CH_ZOOM 裁多宽（1 = 整幅宽；大一点就裁窄一点、人显得大）；脚放在横条从上往下 CH_FOOT 的地方
+CH_ZOOM = {"ch1": 1.0, "ch2": 1.0, "ch3": 1.0, "ch4": 1.0, "ch5": 1.0, "ch6": 1.0, "ch7": 1.0}
+CH_FOOT = 0.86
 CH_SIZE = (1200, 360)
 
 
@@ -140,17 +141,36 @@ def fade_left(img: Image.Image, upto: float, color=PAPER, strength=0.94):
 # 安装包里的
 # ----------------------------------------------------------------------
 
+def load_meta(src):
+    p = os.path.join(src, "meta.json")
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def band(im: Image.Image, m: dict, aspect: float, zoom=1.0, foot=CH_FOOT, cx=None):
+    """以两个人为准裁一条 aspect（宽/高）的横条：脚在 foot 高处，头顶不出框，左右以两个人中间为中心。"""
+    w = min(im.width, int(im.width / zoom))
+    h = int(w / aspect)
+    fx, fy = (m.get("feet") or [im.width // 2, int(im.height * 0.8)])[:2]
+    if cx is not None:
+        fx = cx
+    head = m.get("head", fy - h * 0.6)
+    top = int(fy - h * foot)
+    top = min(top, int(head - h * 0.08))  # 头顶上留一点
+    top = max(0, min(im.height - h, top))
+    x0 = max(0, min(im.width - w, int(fx - w / 2)))
+    return im.crop((x0, top, x0 + w, top + h))
+
+
 def build_game(src):
     os.makedirs(OUT, exist_ok=True)
+    meta = load_meta(src)
     t = Image.open(os.path.join(src, "title.png")).convert("RGB")
-    t.save(os.path.join(OUT, "title.jpg"), quality=86, optimize=True)
+    t.save(os.path.join(OUT, "title.jpg"), quality=88, optimize=True)
     for k in range(1, 8):
         n = f"ch{k}"
         im = Image.open(os.path.join(src, n + ".png")).convert("RGB")
-        top = min(im.height - CH_H, CH_FEET[n] - int(CH_H * 0.8))
-        x0 = max(0, min(im.width - CH_W, CH_X[n] - CH_W // 2))
-        strip = im.crop((x0, top, x0 + CH_W, top + CH_H)).resize(CH_SIZE, Image.LANCZOS)
-        strip.save(os.path.join(OUT, n + ".jpg"), quality=86, optimize=True)
+        strip = band(im, meta.get(n, {}), CH_SIZE[0] / CH_SIZE[1], CH_ZOOM.get(n, 1.0))
+        strip.resize(CH_SIZE, Image.LANCZOS).save(os.path.join(OUT, n + ".jpg"), quality=88, optimize=True)
     print("✓", OUT)
 
 
@@ -160,64 +180,90 @@ def build_game(src):
 TAG = "同一栋楼，同一年出生，同一生。"
 
 
-def store(src, ui, out):
+def center_crop(im: Image.Image, W, H, cx=None):
+    """按高度缩到 H，横向以 cx（底片像素）为中心裁 W 宽。"""
+    k = H / im.height
+    im = im.resize((round(im.width * k), H), Image.LANCZOS)
+    cx = im.width / 2 if cx is None else cx * k
+    x0 = max(0, min(im.width - W, int(cx - W / 2)))
+    return im.crop((x0, 0, x0 + W, H))
+
+
+def shade(img: Image.Image, h, color=(24, 26, 44), strength=0.78, bottom=False):
+    """顶上（bottom=True 底下）压一层渐变的暗色，越往里越淡，白字放在上面看得清。"""
+    W, H = img.size
+    ys = np.linspace(0, 1, h, dtype=np.float32)
+    a = strength * (1 - ys) ** 1.6
+    if bottom:
+        a = a[::-1]
+    y0 = H - h if bottom else 0
+    band = np.asarray(img.crop((0, y0, W, y0 + h)), np.float32)
+    out = band * (1 - a[:, None, None]) + np.array(color, np.float32) * a[:, None, None]
+    img.paste(Image.fromarray(out.astype(np.uint8), "RGB"), (0, y0))
+
+
+def store(src, out):
     os.makedirs(out, exist_ok=True)
+    meta = load_meta(src)
     W, H = 1920, 1080
 
-    # 1 主视觉：傍晚的河边 + 标志
+    # 1 主视觉：楼顶的傍晚 + 标志（人在画面右边，左边铺纸放标志）
     t = Image.open(os.path.join(src, "title.png")).convert("RGB")
-    t = t.crop((t.width - W, 0, t.width, H))  # 人在右边三分之二处，左边留给标志
+    t = center_crop(t, W, H, cx=t.width - W / 2)
     img = fade_left(t, 0.5)
-    logo(img, 330, 380, 150)
-    riso_text(img, TAG, (120, 620), 44, INK)
-    riso_text(img, "两个人的人生模拟 · 联机 / 单机", (120, 700), 30, (90, 88, 98))
+    logo(img, 330, 300, 150)
+    # 字压在鸽子和他的手上面一截（画里墙头在 650 上下）
+    riso_text(img, TAG, (120, 520), 42, INK)
+    riso_text(img, "两个人的人生模拟 · 联机 / 单机", (120, 590), 30, (90, 88, 98))
     color_bar(img, 120, 960)
     img.save(os.path.join(out, "store_1_keyart.jpg"), quality=90)
 
-    # 2 一辈子：四个年纪四条横条
+    # 2 一辈子：四个年纪四张章首
     img = paper(W, H, 5)
-    riso_text(img, "从三岁到七十岁", (120, 96), 76, QING, misreg=(4, 3), second=MEI)
-    riso_text(img, "七章，一章一幕。楼下那条街跟着你们一起老。", (124, 214), 34, INK)
-    rows = [("ch1", "4 岁", "对门"), ("ch3", "15 岁", "过桥"), ("ch4", "24 岁", "远近"), ("ch7", "70 岁", "河边")]
-    y, bw, bh0 = 266, 1200, 192
-    for n, age, title in rows:
-        # 从底片整宽裁一溜（大人有两百多像素高，章首横条那么近放不下）
+    riso_text(img, "从三岁到七十岁", (120, 90), 76, QING, misreg=(4, 3), second=MEI)
+    riso_text(img, "七章，一章一幕。楼下那条街跟着你们一起老。", (124, 206), 34, INK)
+    cards = [("ch1", "4 岁", "对门"), ("ch3", "15 岁", "过桥"), ("ch5", "36 岁", "安家"), ("ch7", "70 岁", "河边")]
+    cw, gap = 810, 60
+    chh = int(cw * 0.3)
+    for i, (n, age, title) in enumerate(cards):
+        x = 120 + (i % 2) * (cw + gap)
+        y = 300 + (i // 2) * (chh + 118)
         im = Image.open(os.path.join(src, n + ".png")).convert("RGB")
-        bh = im.width * bh0 // bw
-        top = min(im.height - bh, CH_FEET[n] + 20 - bh)
-        band = im.crop((0, top, im.width, top + bh))
-        inset(img, band, (560, y, 560 + bw, y + bh0), shadow=False)
-        riso_text(img, age, (500, y + 54), 52, INK, anchor="ra")
-        riso_text(img, title, (500, y + 120), 30, (110, 108, 118), anchor="ra")
-        y += bh0 + 10
+        strip = band(im, meta.get(n, {}), 10 / 3, CH_ZOOM.get(n, 1.0))
+        inset(img, strip, (x, y, x + cw, y + chh), shadow=i % 2 == 0)
+        riso_text(img, age, (x, y + chh + 30), 40, INK)
+        riso_text(img, title, (x + 150, y + chh + 38), 30, (110, 108, 118))
     img.save(os.path.join(out, "store_2_lifetime.jpg"), quality=90)
 
     # 3 下雨的晚上
-    r = Image.open(os.path.join(src, "store_rain.png")).convert("RGB").crop((240, 0, 2160, 1080))
-    img = r.copy()
-    band = Image.new("L", (W, 260), 0)
-    ImageDraw.Draw(band).rectangle([0, 0, W, 260], fill=150)
-    band = band.filter(ImageFilter.GaussianBlur(40))
-    dark = Image.new("RGB", (W, 260), (24, 26, 44))
-    img.paste(Image.composite(dark, img.crop((0, 0, W, 260)), band), (0, 0))
+    r = Image.open(os.path.join(src, "store_rain.png")).convert("RGB")
+    fx = (meta.get("store_rain", {}).get("feet") or [None])[0]
+    img = center_crop(r, W, H, None if fx is None else fx - 300)  # 两个人往右让一点，左下放字
+    shade(img, 460, bottom=True, strength=0.85)
     d = ImageDraw.Draw(img)
-    d.text((120, 92), "下雨的晚上，对门的灯还亮着", font=font(64), fill=(244, 238, 225))
-    d.text((124, 184), "一天五段，按一下做一回；天会黑，季节会换，灯一盏盏亮起来。", font=font(32), fill=(220, 214, 200))
+    d.text((120, 744), "下雨的晚上，", font=font(64), fill=(244, 238, 225))
+    d.text((120, 826), "对门的灯还亮着", font=font(64), fill=(244, 238, 225))
+    d.text((124, 930), "一天五段，按一下做一回；", font=font(32), fill=(220, 214, 200))
+    d.text((124, 976), "天会黑，季节会换，灯一盏盏亮起来。", font=font(32), fill=(220, 214, 200))
     img.save(os.path.join(out, "store_3_night.jpg"), quality=90)
 
-    # 4 人生长卷（游戏里的截图贴在纸上）
+    # 4 游戏里的样子（侧视、界面都在）贴在纸上
     img = paper(W, H, 7)
-    riso_text(img, "两条线并成一条的地方", (120, 96), 72, QING, misreg=(4, 3), second=MEI)
-    riso_text(img, "是你们走了同一条路。每道关口各选各的，一辈子画成一张长卷。", (124, 206), 34, INK)
-    sp = os.path.join(ui, "46_scroll_head.png") if ui else ""
-    if sp and os.path.exists(sp):
-        s = Image.open(sp).convert("RGB").crop((0, 0, 1920, 1000))
-        inset(img, s, (270, 290, 270 + 1380, 290 + 719))
-    img.save(os.path.join(out, "store_4_scroll.jpg"), quality=90)
+    riso_text(img, "就在楼下这条街", (120, 90), 72, QING, misreg=(4, 3), second=MEI)
+    riso_text(img, "下棋、早点铺、自行车铺、茶社……两个人一天天一起过，一起长大、变老。", (124, 200), 34, INK)
+    sp = os.path.join(src, "store_play.png")
+    if os.path.exists(sp):
+        s = Image.open(sp).convert("RGB")
+        s = s.resize((1920, round(1920 * s.height / s.width)), Image.LANCZOS)
+        bw = 1380
+        inset(img, s, (270, 290, 270 + bw, 290 + round(bw * s.height / s.width)))
+    img.save(os.path.join(out, "store_4_play.jpg"), quality=90)
 
     # 5 老了，还是对门
-    p = Image.open(os.path.join(src, "store_park.png")).convert("RGB").crop((240, 0, 2160, 1080))
-    img = fade_left(p, 0.36, strength=0.82)
+    p = Image.open(os.path.join(src, "store_old.png")).convert("RGB")
+    fx = (meta.get("store_old", {}).get("feet") or [None])[0]
+    img = center_crop(p, W, H, None if fx is None else fx - 400)
+    img = fade_left(img, 0.42, strength=0.9)
     riso_text(img, "老了，", (120, 300), 92, INK)
     riso_text(img, "还是对门。", (120, 420), 92, QING, misreg=(4, 3), second=MEI)
     riso_text(img, "一辈子的远近，都记在两个人身上。", (124, 580), 34, INK)
@@ -228,13 +274,14 @@ def store(src, ui, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", help="keyart.gd 拍的底片目录")
+    ap.add_argument("src", help="keyart3d.gd 拍的底片目录（有 meta.json）")
     ap.add_argument("--store", help="商店宣传图输出目录（不给就不出）")
-    ap.add_argument("--ui", help="tools/shots/run.sh 的截图目录（长卷那张）")
+    ap.add_argument("--no-game", action="store_true", help="只出商店图，不动安装包里的")
     a = ap.parse_args()
-    build_game(a.src)
+    if not a.no_game:
+        build_game(a.src)
     if a.store:
-        store(a.src, a.ui, a.store)
+        store(a.src, a.store)
 
 
 if __name__ == "__main__":

@@ -45,6 +45,9 @@ interface PalPlan {
 
 interface PalOp { op: number; body: any }
 
+/** 电脑走在路上看见你做正经事，哪几种打算可以改成过去陪你（见 palStep） */
+var PAL_YIELDS: { [why: string]: boolean } = { grow: true, fun: true, variety: true };
+
 function palUserId(lifelineId: string): string {
   return PAL_USER_PREFIX + lifelineId;
 }
@@ -382,7 +385,9 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   if (!a || worldReady(s, role)) return out;
   if (pal.wait > 0) { pal.wait--; return out; }
   // 走在路上看见你开始做正经事了：改主意，过去一起
-  if (pal.plan && !pal.plan.sent && !pal.joinedYou && pal.plan.why !== "story" && pal.plan.why !== "duty" && pal.plan.why !== "sleep") {
+  // 只有自己随便找的事（练、玩、换换花样）才让给你；去主线那张图、吃饭、命运提示、上学上班、睡觉、写信都不被你拉走
+  // （原来只挡了 story/duty/sleep：走到主线那张图会被你刚做完的那一回拉走，30 个种子里 18 个第一回主线没发生）
+  if (pal.plan && !pal.plan.sent && !pal.joinedYou && PAL_YIELDS[pal.plan.why]) {
     // 没看见你在做事就下一跳接着看（原来一段只看一回，你晚几秒开始做 TA 就看不见了）；看见了才定下来跟不跟
     var yours = palYourThing(pal, s, c);
     if (yours) {

@@ -415,7 +415,8 @@
     if (!a || S.worldReady(s, role)) return out;
     if (this.wait > 0) { this.wait--; return out; }
     // 走在路上看见你开始做正经事了：改主意，过去一起
-    if (this.plan && !this.plan.sent && !this.joinedYou && this.plan.why !== "story" && this.plan.why !== "duty" && this.plan.why !== "sleep") {
+    // 只有自己随便找的事（练、玩、换换花样）才让给你；去主线那张图、吃饭、提示、上学上班、睡觉、写信都不被你拉走
+    if (this.plan && !this.plan.sent && !this.joinedYou && (this.plan.why === "grow" || this.plan.why === "fun" || this.plan.why === "variety")) {
       // 没看见你在做事就下一跳接着看；看见了才定下来跟不跟
       var yours = this.yourThing(s);
       if (yours) {

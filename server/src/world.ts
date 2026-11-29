@@ -947,6 +947,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
     var mates = w.quick.indexOf(partner + ":" + act.id) >= 0 && near;
     return { error: null, together: mates ? worldTogetherBonus(s, c, act) : null };
   }
+  var tgEntry: LogEntry | null = null;
   a.action = act.id;
   a.spot = sp.id;
   a.from = w.slot;
@@ -973,7 +974,8 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
       if (ov * 2 < rr.t - rr.f) continue;
       worldJoinLate(s, c, lifeOther(role), rr);
       a.tgMin = (a.tgMin || 0) + (rr.t - rr.f);
-      worldTogetherBonus(s, c, act);
+      // 搭上了的那一笔要发出去（原来丢了：一个人过时电脑先做、你整段押上，「同框」提示、车铃、搭伴计数都收不到）
+      tgEntry = worldTogetherBonus(s, c, act) || tgEntry;
     }
   }
   // 搭伴：先定后定都算，两个人这一段做的是同一件事
@@ -981,7 +983,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   var same = worldSameThing(s, c, a, b);
   a.together = same;
   if (b && b.from === w.slot) b.together = same;
-  return { error: null, together: null };
+  return { error: null, together: tgEntry };
 }
 
 /** 这一段先歇着：不做正经事，等这一段过去 */
@@ -1594,8 +1596,11 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   var pe = w.event;
   var missing = pe.roles.filter(function (r) { return !pe.choices[r]; });
   if (missing.length > 0) return { error: null, entry: null };
+  var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  // 长卷是宿主数组（main.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
+  if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）

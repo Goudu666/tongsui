@@ -72,6 +72,7 @@ func _process(delta: float) -> void:
 		if not animating and _gain != 0.0:
 			_gain = 0.0
 			_have = real
+			queue_redraw()  # 「+0.9」那一帧拿掉
 	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size]
 	if animating or sig != _sig:
 		_sig = sig

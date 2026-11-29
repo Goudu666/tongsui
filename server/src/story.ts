@@ -93,11 +93,17 @@ function storyBeats(c: Content, n: number): StoryEvent[][] {
   return out;
 }
 
-/** 这个日子是不是关口那天：到了有关口的那个年纪的第一天 */
+/**
+ * 这个日子是不是关口那天：到了有关口的那个年纪的第一天。
+ * 要带着某个标记才过的关口（19 岁再考一回只有复读的人过）不算：大多数人那天是空着的，
+ * 原来算进去，第四章第一件「送行」最早 20 岁才排上，两成拖到 23~25 岁、排在工作以后。
+ * 复读的人那天照样让给关口（storyToday 的 milestone），主线挪到下一天。
+ */
 function storyMilestoneDay(c: Content, turn: number): boolean {
   var age = lifeTimeAt(turn).age;
   var ms = lifeMilestoneAt(c, age);
-  return !!ms && !ms.withStory && (turn === 0 || lifeTimeAt(turn - 1).age < age);
+  if (!ms || ms.withStory || (ms.requires && ms.requires.flags && ms.requires.flags.length)) return false;
+  return turn === 0 || lifeTimeAt(turn - 1).age < age;
 }
 
 /** 这一章的日子（withMilestones 为假时关口那天不算），按先后 */

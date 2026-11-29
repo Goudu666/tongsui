@@ -324,6 +324,20 @@ var rpcLifelineJoin: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
 };
 
 /**
+ * 拉不起房间的原因给玩家看的那一句。Nakama 包的「error creating match: 」、JS 的「TypeError: 」、
+ * goja 的调用栈「 at fn (index.js:…)」都去掉；剩下没有中文的就是程序自己的毛病，换一句人话（原文在 logger.error 里）。
+ * 有意写给人看的中文原因照原样带出去（比如存档比服务器新：save.ts「存档版本 … 比服务器支持的 … 新」）
+ */
+function openReason(raw: string): string {
+  var out = String(raw || "")
+    .replace(/\s+at \S+ \([^)]*\)+/g, "")
+    .replace(/^(\s*error creating match:\s*)+/i, "")
+    .replace(/^\s*(\w*Error:\s*)+/, "")
+    .trim();
+  return /[\u4e00-\u9fff]/.test(out) ? out : "服务器出了点小毛病，已经记下了，过一会儿再试";
+}
+
+/**
  * 打开人生线：返回正在运行的房间，没有就从存档拉起一个。
  * 两个人可能同一瞬间打开，所以「谁拉起房间」由 matchInit 里带版本号的条件写入决定：
  * 输掉的那个房间在 matchInit 里抛 DUP_MATCH，这里重新读一次存档，返回赢家的房间。
@@ -364,7 +378,7 @@ var rpcLifelineOpen: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
   }
   // 四次都没拉起来就不是「撞车」了（比如存档升级失败）：把真正的原因带出去，别只说「正忙」
   logger.error("lifeline_open failed on %s: %s", rec.id, lastError);
-  throw new Error("这条人生线暂时打不开：" + lastError);
+  throw new Error("这条人生线暂时打不开：" + openReason(lastError));
 };
 
 /**
@@ -670,7 +684,13 @@ var matchInit: nkruntime.MatchInitFunction<LifelineMatch> = function (ctx, logge
   var rec = got.rec;
   if (rec.matchId && rec.matchId !== ctx.matchId && roomUsable(nk, rec)) throw new Error(DUP_MATCH + rec.matchId);
   // 存档可能是旧结构、旧剧情下存的：先升级结构，再摘掉新内容里已经不存在的引用（见 save.ts）
-  var fixed = lifeUpgrade(rec.life).concat(lifeRepair(rec.life!, CONTENT));
+  var fixed = lifeUpgrade(rec.life);
+  // 修复本身出了毛病（比如没想到的坏数据）不能把这条线永远锁住：记下来，照常开房间
+  try {
+    fixed = fixed.concat(lifeRepair(rec.life!, CONTENT));
+  } catch (e) {
+    logger.error("lifeline %s repair failed, opening as is: %s", rec.id, String(e && (e as any).stack ? (e as any).stack : e));
+  }
   if (fixed.length > 0) logger.info("lifeline %s save brought up to date: %s", rec.id, fixed.join("; "));
   // 一条人生线同一时间只能有一个房间：带版本号写入，和另一个同时拉起的房间比快
   rec.matchId = ctx.matchId || null;

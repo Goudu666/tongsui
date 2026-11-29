@@ -73,14 +73,6 @@ function growthRoom(c: Content, stage: Stage): number {
   return typeof r === "number" ? r : r[stage];
 }
 
-/** 这个人这项属性现在长得多快（年纪 × 离底子多远，和 growthApply 一个算法）；顶到 10 的是 0。影子挑练哪项用 */
-function growthRate(c: Content, p: Person, stage: Stage, k: StatKey): number {
-  var before = p.stats[k];
-  if (before >= 10) return 0;
-  var room = lifeClamp(1 - (before - growthBase(c, p, k)) / (growthRoom(c, stage) + legacyRoom(c, p, stage)), c.rules.growth.floor, 1);
-  return growthPlasticity(c, p, stage, k) * room;
-}
-
 /** 给一个人长（或掉）一项属性。raw 是内容里写的数，返回实际变化 */
 function growthApply(p: Person, k: StatKey, raw: number, g: GrowCtx): number {
   var before = p.stats[k];

@@ -1219,14 +1219,15 @@ function worldShadowNeed(s: LifeState, c: Content, role: Role): string | null {
   var best: string | null = null;
   // 孩子的关口是最近要冲的那道：去做带孩子的事（返回 kid_mind 这样的键）
   var keys: string[] = goal.kid ? ["kid_body", "kid_mind", "kid_charm"] : STAT_KEYS;
-  // 自己的线按「这一段押上去线能挪多少」挑：权重 × 这项现在长得多快（growthRate：年纪、离底子多远，顶到 10 的是 0）。
-  // 原来只看权重，心智顶到 10 的人冲「心七魅三」那条线天天去念书，一分不挪（11-28 关口冲刺调数）。孩子的关口照旧看权重
-  var t = lifeTimeAt(s.turn);
-  var pull = function (key: string) { return goal!.kid ? w[key] : w[key] * growthRate(c, p, t.stage, key as StatKey); };
-  for (var k = 0; k < keys.length; k++) {
-    var key = keys[k];
-    if (key === "luck" || !w[key]) continue;
-    if (!best || pull(key) > pull(best)) best = key;
+  // 顶到 10 的那项不练（11-28 关口冲刺调数）：原来只看权重，心智顶到 10 的人冲「心七魅三」那条线天天去念书，一分不挪。
+  // 跳过顶满的，剩下的照旧挑权重最重的；全顶满了（线也就够着了）照旧。孩子的关口看的是孩子，不跳
+  for (var pass = 0; pass < 2 && !best; pass++) {
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      if (key === "luck" || !w[key]) continue;
+      if (pass === 0 && !goal.kid && p.stats[key as StatKey] >= 10) continue;
+      if (!best || w[key] > w[best]) best = key;
+    }
   }
   return best;
 }

@@ -413,6 +413,11 @@ func _initialize() -> void:
 	check(am.fresh == [str(pair_end.title), str(content.endings.lives[0].title)], "头一回走到的：这一世的结局和这一世头一回的一生：%s" % str(am.fresh))
 	var at_text := LifeSummary.atlas_text(am)
 	check(at_text.contains("2 / %d" % content.endings.pair.size()) and at_text.contains("还有 %d 种没见过" % (content.endings.pair.size() - 2)) and at_text.contains("走过 2 种组合"), "图鉴那行字：" + at_text)
+	check(at_text.contains("最近 2 世走过"), "服务器没记跨世组合：只说最近几世：" + at_text)
+	var at_kept := at_life.duplicate(true)
+	at_kept.legacy.seen.combos = {"e_nod|x|y": 1, "e_old|a|b": 1, "e_older|c|d": 2}
+	var ak: Dictionary = LifeSummary.build(at_kept, content, names).atlas
+	check(int(ak.combos) == 4 and not LifeSummary.atlas_text(ak).contains("最近"), "服务器记着的组合并进来（小传里的不重算）：%d %s" % [int(ak.combos), LifeSummary.atlas_text(ak)])
 	check(m.atlas.is_empty(), "没有图鉴（老服务器）就不画")
 	var ap: Control = LifeSummary.new()
 	ap.setup(at_life, content, names, 1488.0)

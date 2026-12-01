@@ -347,8 +347,9 @@ static func atlas_of(life: Dictionary, content: Dictionary) -> Dictionary:
 		var state := "seen" if got else ("hidden" if hidden.has(id) else "none")
 		if id == this_pair:
 			state = "this"
-			if got and _num(sp[id]) and int(sp[id]) == n:
-				fresh.append(str(e.get("title", "")))
+		# 记的是头一回走到那是第几世：等于这一世就是头一回（不靠 life.ending，老快照里没有也照样认）
+		if got and _num(sp[id]) and int(sp[id]) == n:
+			fresh.append(str(e.get("title", "")))
 		cells.append({"id": id, "state": state})
 	var lives_total := 0
 	var lives_have := 0
@@ -359,10 +360,7 @@ static func atlas_of(life: Dictionary, content: Dictionary) -> Dictionary:
 		lives_total += 1
 		if sl.has(id):
 			lives_have += 1
-			var mine := false
-			for r in ROLES:
-				mine = mine or str(this_lives.get(r, "")) == id
-			if mine and _num(sl[id]) and int(sl[id]) == n and not fresh.has(str(e.get("title", ""))):
+			if _num(sl[id]) and int(sl[id]) == n and not fresh.has(str(e.get("title", ""))):
 				fresh.append(str(e.get("title", "")))
 	# 走过几种组合：小传里一世一条（这一世走完也在里头），再把这一世补上（老服务器小传里可能还没有）
 	var combos := {}
@@ -372,8 +370,13 @@ static func atlas_of(life: Dictionary, content: Dictionary) -> Dictionary:
 			combos["%s|%s|%s" % [str(past.get("pair", "")), str(_dict(pp.get("qing")).get("ending", "")), str(_dict(pp.get("mei")).get("ending", ""))]] = true
 	if this_pair != "":
 		combos["%s|%s|%s" % [this_pair, str(this_lives.get("qing", "")), str(this_lives.get("mei", ""))]] = true
+	# 服务器记着跨世的组合（seen.combos，不像小传只留最近几世）就合在一起算；老服务器没有，就只能说「最近几世」
+	var kept := _dict(seen.get("combos"))
+	for k in kept:
+		combos[str(k)] = true
+	var recent := 0 if not kept.is_empty() else _list(lg.get("past")).size()
 	return {"cells": cells, "have": have, "total": cells.size(), "lives_have": lives_have, "lives_total": lives_total,
-		"combos": combos.size(), "fresh": fresh}
+		"combos": combos.size(), "combos_recent": recent, "fresh": fresh}
 
 
 ## 一路走过的路，按先后排：关口上走上的路（milestone 的 results.track），和服务器每天收工记下的换了的路（day 的 track：
@@ -722,7 +725,8 @@ static func atlas_text(a: Dictionary) -> String:
 	var left := int(a.total) - int(a.have)
 	var bits: Array = ["两个人的结局见过 %d / %d" % [int(a.have), int(a.total)] + ("，还有 %d 种没见过" % left if left > 0 else "，都见过了")]
 	bits.append("各自的一生 %d / %d" % [int(a.lives_have), int(a.lives_total)])
-	bits.append("走过 %d 种组合" % int(a.combos))
+	var recent := int(a.get("combos_recent", 0))
+	bits.append(("最近 %d 世走过 %d 种组合" % [recent, int(a.combos)]) if recent > 1 else ("走过 %d 种组合" % int(a.combos)))
 	return "　·　".join(bits)
 
 
@@ -1188,10 +1192,15 @@ func _draw_lines() -> void:
 		var col := P.role_color(r)
 		var end_age := float(ln.end[r])
 		var line := PackedVector2Array()
+		var held := -1.0  # 先走的那位走了以后，剩下的这条线不再跟着「一块儿做事」晃，停在那年的远近上
 		for i in pts.size():
 			var pa: Vector2 = pts[i]
 			if pa.x > end_age:
 				break
+			if pa.x > stop:
+				if held < 0.0:
+					held = pa.y if i == 0 else float((pts[i - 1] as Vector2).y)
+				pa.y = held
 			var gap := lerpf(far, near, pa.y)
 			line.append(Vector2(xa.call(pa.x), cy + side * gap * 0.5))
 		if line.size() < 2:

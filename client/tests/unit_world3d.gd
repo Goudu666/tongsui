@@ -82,11 +82,11 @@ func _initialize() -> void:
 	check(bare, "冬天树冠该藏起来只剩枝子")
 	s.queue_free()
 	# 别的几张图：搭得起来、有灯，五个年代、四季都换得动；没有 stage（不在游戏里）tick 也不出错
-	for id in ["building", "river", "primary", "middle", "across"]:
+	for id in ["building", "river", "primary", "middle", "across", "market"]:
 		var b: Node3D = Stage3D.BUILDERS[id].new()
 		root.add_child(b)
 		var floors: Array = [260, 720] if id == "building" else [760]
-		b.build({"id": id, "width": {"building": 3200, "across": 5600}.get(id, 2800), "floors": floors}, "childhood", "spring")
+		b.build({"id": id, "width": {"building": 3200, "across": 5600, "market": 3200}.get(id, 2800), "floors": floors}, "childhood", "spring")
 		check(b.get_child_count() > 10, "%s 东西太少：%d" % [id, b.get_child_count()])
 		check(not b.lamps.is_empty(), "%s 没有灯" % id)
 		for lk in Actor.STAGES:
@@ -102,8 +102,8 @@ func _initialize() -> void:
 				if m is ShaderMaterial and (m as ShaderMaterial).shader == b.SURF:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
-		# 敞着前脸的屋里（学校教室剖面、车棚）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle"])
+		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子）：2D 的雪片不往里落，登记的得是真有的盒子
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
@@ -132,7 +132,7 @@ func _initialize() -> void:
 	# 只有有 3D 的图走 3D（不看这台机器上存的画面设置）
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "楼下这条街该有 3D")
-	for id in ["building", "river", "primary", "middle", "across"]:
+	for id in ["building", "river", "primary", "middle", "across", "market"]:
 		check(Stage3D.supports(id), "%s 该有 3D" % id)
 	check(not Stage3D.supports("hospital"), "医院还没有 3D，该走 2D")
 	# 楼里那张图（屋里，天不阴）：外头今天下雪，楼顶、楼下照样积满；不下的冬天只一层薄雪
@@ -330,7 +330,7 @@ func _initialize() -> void:
 	st5.free()
 	st6.free()
 	if fails == 0:
-		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
+		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学/河对岸/早市 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
 
 

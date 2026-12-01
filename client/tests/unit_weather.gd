@@ -59,7 +59,7 @@ func _run() -> void:
 	w.set_scene("building")
 	check(w.kind == "" and not w._p.emitting, "进楼里不下")
 	check(not w._p.visible, "进楼里已经撒出去的雨丝也收掉（不在屋里接着落）")
-	check(w.today() == "rain", "人在楼里，外头今天照样下着（3D 那边按这个积雪、淋湿楼顶）")
+	check(w.today() == "rain", "人在楼里，外头今天照样下着（声音听得见窗外的雨）")
 	w.set_scene("street")
 	check(w.kind == "rain" and w.restarts == n1 + 1 and w._p.visible, "出来接着下（重撒一回）")
 	w.free()

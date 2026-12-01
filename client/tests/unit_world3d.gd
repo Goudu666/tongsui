@@ -102,6 +102,11 @@ func _initialize() -> void:
 				if m is ShaderMaterial and (m as ShaderMaterial).shader == b.SURF:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
+		# 敞着前脸的屋里（学校教室剖面、车棚）：2D 的雪片不往里落，登记的得是真有的盒子
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle"])
+		for i in b.open_dry:
+			od_ok = od_ok and int(i) < b._dry_lo.size()
+		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
 		b.queue_free()
 	# 屋里的盒子：楼里三楼的地砖在盒子里，楼顶板顶面在外头（楼顶照旧积雪）
 	var bd: Node3D = Stage3D.BUILDERS["building"].new()
@@ -130,6 +135,13 @@ func _initialize() -> void:
 	for id in ["building", "river", "primary", "middle", "across"]:
 		check(Stage3D.supports(id), "%s 该有 3D" % id)
 	check(not Stage3D.supports("hospital"), "医院还没有 3D，该走 2D")
+	# 楼里那张图（屋里，天不阴）：外头今天下雪，楼顶、楼下照样积满；不下的冬天只一层薄雪
+	var sn := Stage3D.new()
+	sn.set_season("winter", "", "snow")
+	check(is_equal_approx(sn.snow_cover(), 1.0), "屋里的图，外头下雪天楼顶该积满雪")
+	sn.set_season("winter", "", "")
+	check(sn.snow_cover() < 0.5 and sn.snow_cover() > 0.0, "不下雪的冬天只一层薄雪")
+	sn.free()
 	Stage3D.enabled = false
 	check(not Stage3D.supports("street"), "关掉 3D 后都走 2D")
 	Stage3D.enabled = true

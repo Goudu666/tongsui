@@ -47,6 +47,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	extra_glow = {"warm_win": [2.4, "#ffc983"]}
 	# 教室里不下雪、不淋雨（课桌面、水磨石地）
 	_dry(Vector3(8.1, 0.0, ZB - 0.2), Vector3(18.3, FLOOR_H - 0.03, ZF + 0.05))
+	open_dry = [0]  # 教室剖面敞着前脸，2D 的雪片、柳絮也别画进去
 	_begin()
 	_ground()
 	_street_mouth()

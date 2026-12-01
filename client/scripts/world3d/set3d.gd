@@ -74,6 +74,7 @@ var _rng := RandomNumberGenerator.new()
 var _labels: Dictionary = {}  ## 店招 → Label3D
 var _dry_lo := PackedVector3Array()  ## 屋里的盒子（surface.gdshader 的 dry_lo / dry_hi）
 var _dry_hi := PackedVector3Array()
+var open_dry: Array = []     ## 哪几个屋里的盒子敞着前脸（教室剖面、车棚）：2D 的雨雪不往里落（stage3d.weather_mask）
 const DRY_MAX := 8            ## 和 surface.gdshader 里数组一样长
 var look := "childhood"
 const LOOKS := ["childhood", "teen", "young", "middle", "old"]

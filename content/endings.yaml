@@ -131,7 +131,7 @@ pair:
   # 中年学手艺没学成（rx_fw_trade_back）
   - id: e_trade_back
     title: 坐一晚上
-    text: 一个中年想改行，没改成，又回了老单位。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。
+    text: 一个中年想改行，没改成，镊子还给了师傅。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。
     requires: { flags: [rx_fw_trade_back], minClose: 30, notFlags: [p_estranged] }
   # 年轻时在报上登过（rx_fw_write_in）
   - id: e_write_in

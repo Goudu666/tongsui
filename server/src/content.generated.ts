@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "897a92116b6e",
+ "version": "f95a87329ce7",
  "events": [
   {
    "id": "m_rise",
@@ -84797,7 +84797,7 @@ var CONTENT: Content = {
    {
     "id": "e_trade_back",
     "title": "坐一晚上",
-    "text": "一个中年想改行，没改成，又回了老单位。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。",
+    "text": "一个中年想改行，没改成，镊子还给了师傅。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。",
     "requires": {
      "flags": [
       "rx_fw_trade_back"

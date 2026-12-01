@@ -2131,7 +2131,9 @@ func _on_world_state(data: Dictionary) -> void:
 func _on_event_started(data: Dictionary) -> void:
 	var pe: Dictionary = data.event
 	if not pe.roles.has(my_role):
-		_toast("TA 那边好像遇到了一件事……")
+		# 开着弹窗（日结卡、自己的事件）时不说：那时提示条只能贴到顶上，正好盖住纸带；对门卡上看得见 TA 在忙
+		if not modal.visible:
+			_toast("TA 那边好像遇到了一件事……")
 		return
 	if day_card != null and modal.visible:
 		_held_event = data

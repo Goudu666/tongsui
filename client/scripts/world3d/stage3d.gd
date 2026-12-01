@@ -10,7 +10,7 @@ extends CanvasLayer
 ## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
-## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
+## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学、河对岸；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Street3D := preload("res://scripts/world3d/street3d.gd")
@@ -18,11 +18,12 @@ const Building3D := preload("res://scripts/world3d/building3d.gd")
 const River3D := preload("res://scripts/world3d/river3d.gd")
 const Primary3D := preload("res://scripts/world3d/primary3d.gd")
 const Middle3D := preload("res://scripts/world3d/middle3d.gd")
+const Across3D := preload("res://scripts/world3d/across3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 
-const BUILDERS := {"street": Street3D, "building": Building3D, "river": River3D, "primary": Primary3D, "middle": Middle3D}
+const BUILDERS := {"street": Street3D, "building": Building3D, "river": River3D, "primary": Primary3D, "middle": Middle3D, "across": Across3D}
 const DIST := 15.0    ## 相机离人走的那条线多远（米）
 const LIFT := 2.6     ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
@@ -74,6 +75,7 @@ var minute := 480.0
 var night := 0.0
 var season := "spring"
 var weather := ""
+var today := ""                   ## 外头今天下的（只管积雪，不管天阴不阴）
 var look := "childhood"
 var _ball: MeshInstance3D       ## 两人对踢的那个球
 var _render_scale := 1.0
@@ -345,6 +347,19 @@ func show_scene(sc: Dictionary) -> void:
 		_sync_actors(0.0)
 
 
+## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。
+## 屋里的盒子按 Z = 0 面换算（前脸离那个面不到半米，差几个像素）
+func weather_mask() -> Array:
+	var out: Array = []
+	if set3d == null or not ("open_dry" in set3d):
+		return out
+	for i in set3d.open_dry:
+		var lo: Vector3 = set3d._dry_lo[i]
+		var hi: Vector3 = set3d._dry_hi[i]
+		out.append(Rect2(lo.x * 100.0, ground_y - hi.y * 100.0, (hi.x - lo.x) * 100.0, (hi.y - lo.y) * 100.0))
+	return out
+
+
 ## 眼前这张图收起来（留着下回用），街坊路人拆掉（下张图的人不一样）
 func _hide_set() -> void:
 	if set3d != null and is_instance_valid(set3d):
@@ -381,15 +396,22 @@ func set_look(p_look: String) -> void:
 		set3d.set_look(look)
 
 
-func set_season(p_season: String, p_weather: String) -> void:
+## p_weather：这张图上正下着的（屋里的图是 ""，天不阴）；p_today：外头今天下的（楼里那张图下雪天楼顶、楼下照样积满）
+func set_season(p_season: String, p_weather: String, p_today := "") -> void:
 	season = p_season
 	weather = p_weather
+	today = p_today
 	_apply_season()
+
+
+## 积雪多厚（g_snow）：这张图上或外头今天下雪就积满，不下的冬天一层薄雪
+func snow_cover() -> float:
+	return 1.0 if "snow" in [weather, today] else (0.35 if season == "winter" else 0.0)
 
 
 func _apply_season() -> void:
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)
-	RenderingServer.global_shader_parameter_set("g_snow", 1.0 if weather == "snow" else (0.35 if season == "winter" else 0.0))
+	RenderingServer.global_shader_parameter_set("g_snow", snow_cover())
 	if set3d != null and set3d.has_method("set_season"):
 		set3d.set_season(season)
 	_apply_time()

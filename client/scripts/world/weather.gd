@@ -6,6 +6,7 @@ extends Node2D
 
 const P := preload("res://scripts/ui/palette.gd")
 const INDOOR := ["building", "rental", "hospital"]
+const MASK := preload("res://shaders/weather_mask.gdshader")
 
 var art = null            ## scene_art：阴天要告诉它
 var light = null          ## print_light：雨雪天灯晕大一点、地面湿（atmos 读 light.wet 画倒影）
@@ -16,6 +17,7 @@ var _scene := ""
 var _p: CPUParticles2D
 var _tex := {}
 var restarts := 0         ## 粒子重撒过几回（单测看：同一天反复设不该重撒）
+var mask: Array = []      ## 不下的框（世界坐标 Rect2）：3D 学校教室剖面、车棚这些敞着前脸的屋里（stage3d.weather_mask）
 
 
 func _ready() -> void:
@@ -25,7 +27,30 @@ func _ready() -> void:
 	_p.emitting = false
 	_p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	add_child(_p)
+	set_mask(mask)
 	_apply()  # 进树之前就设过季节和图的，这会儿补上
+
+
+## 敞着前脸的屋里不下：粒子照旧撒，落进这些框里的那几块不画（框最多 8 个）
+func set_mask(rects: Array) -> void:
+	mask = rects.slice(0, 8)
+	if _p == null:
+		return
+	if mask.is_empty():
+		_p.material = null
+		return
+	var m := _p.material as ShaderMaterial
+	if m == null:
+		m = ShaderMaterial.new()
+		m.shader = MASK
+		_p.material = m
+	var v: Array[Vector4] = []
+	for r in mask:
+		var rr: Rect2 = r
+		v.append(Vector4(rr.position.x, rr.position.y, rr.end.x, rr.end.y))
+	v.resize(8)
+	m.set_shader_parameter("n", mask.size())
+	m.set_shader_parameter("rects", v)
 
 
 ## 换图、换季节、换回合都可能每秒被调好几次（WORLD 5Hz 刷 HUD），没变就不动

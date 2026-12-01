@@ -48,6 +48,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	# 屋里不下雪、不淋雨：一层教室连广播站；车棚的石棉瓦底下（文具店走 _room 自己登记）
 	_dry(Vector3(B0, -0.05, BACK - 0.1), Vector3(R1, 2.95, BZ + 0.06))
 	_dry(Vector3(23.3, -0.05, -3.9), Vector3(28.6, 2.25, -0.55))
+	open_dry = [0, 1]  # 这两块是敞着前脸的剖面，2D 的雪片、柳絮也别画进去
 	_begin()
 	_ground()
 	_stationery(-2.6, 1.6)

@@ -3,7 +3,7 @@
 // 5) 规则出错时回滚到上一次存档  6) 一条人生线只有一个房间能写存档  7) 客户端和服务端手抄的常量没有走样
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { G, C, J, NAMES, SYSTEM_USER, fakeNakama, room, logger } from "./harness.mjs";
 
 const repo = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
@@ -218,7 +218,7 @@ function restart(env, id) {
     Object.assign(life.world.actors.qing, { x: table.at[0], y: table.at[1] });
     life.persons.qing.needs.hunger = 10;
     R2.loop([R2.msg({ userId: "user-a", sessionId: "sa2" }, OP.ACT, { spot: table.id })]);
-    assert.ok(life.persons.qing.needs.hunger > 10, "饭吃上了（顺手的事当场吃完）");
+    assert.ok(R2.life().persons.qing.needs.hunger > 10, "饭吃上了（顺手的事当场吃完）"); // 房间每一跳换一份普通对象（roomPlain），拿新的看
     for (let i = 0; i < 3000; i++) assert.equal(R2.loop(), true, "修复后的房间要能一直跑下去");
     assert.equal(env.record(env.id).life.version, G("LIFE_VERSION"), "升级后的结构写回了存档");
 
@@ -228,6 +228,63 @@ function restart(env, id) {
     env.record(env.id).life.version = 99;
     assert.throws(() => env.rpc("rpcLifelineOpen", "user-a", { lifelineId: env.id }), /暂时打不开[\s\S]*存档版本 99/);
     assert.equal(env.record(env.id).life.version, 99, "打不开的存档不能被改写");
+  }
+
+  // 4d. 欠着的话里有空位（11-28 真机：旧服务器在 Goja 宿主对象上 splice 回过的话，存档里留下 owed.qing = [null]，
+  // 下一个快照崩、房间出错，lifeline_open 每回都在 duetRepair 上抛，这条线再也打不开）：照样拉得起来、空位放下、过得下去
+  {
+    const env = startedRoom();
+    env.R.leave([pa, pb]);
+    restart(env, env.id);
+    const saved = env.record(env.id).life;
+    const real = { turn: saved.turn, age: 3, label: "3 岁 · 立春", eventId: "s1_door", shadow: "knock", partner: "candy", guess: null, outcome: "miss" };
+    saved.duet = { know: { qing: [0, 0], mei: [0, 0] }, like: { qing: [0, 1], mei: [0, 0] }, owed: { qing: [null, real], mei: [null] }, epitaph: [] };
+    logger.lines.length = 0;
+    const open = env.rpc("rpcLifelineOpen", "user-a", { lifelineId: env.id });
+    const R3 = room(env.nk, open.matchId);
+    const sa3 = { userId: "user-a", sessionId: "sa3" };
+    R3.join([sa3]);
+    assert.deepEqual(J(R3.life().duet.owed), { qing: [real], mei: [] }, "空位放下，真的那句还欠着");
+    assert.ok(logger.lines.some(([lv, t]) => lv === "info" && t.includes("空的")), "放下空位要写进服务器日志");
+    const snap = R3.to(sa3, OP.SNAPSHOT).at(-1).data;
+    assert.equal(snap.life.duet.owed.qing.length, 1, "快照里照样有那句欠着的话");
+    R3.loop([R3.msg(sa3, OP.ECHO, { turn: real.turn, optionId: "candy" })]);
+    assert.deepEqual(J(R3.life().duet.owed.qing), [], "回完话拿掉，不留空位");
+    for (let i = 0; i < 2000; i++) assert.equal(R3.loop(), true, "回完话的房间要能一直跑下去");
+  }
+  // 真 Nakama 上局面是 goja 宿主对象（Go 的 map / slice）：同一跳里整条赋进去的数组读回来是值拷贝，push 丢、splice 留空位
+  // （11-28：投胎 14 个标记剩 5 个、每世第一封信丢、owed=[null] 房间崩）。Node 里测不出来，所以规矩改成「进门先换成普通对象」：
+  // 每个房间回调第一句 state = roomPlain(state)，读存档 loadLifelineVersioned 整份拷（meta 的只看 matchId/版本号）。
+  // 长卷 life.log 留着宿主数组（太大，每跳拷不起）：只许往后 push，不许整条换、不许原地缩短。真 goja 对照整局见 tools/goja/
+  {
+    const main = repo("server/src/main.ts");
+    const handlers = [...main.matchAll(/var (match\w+): nkruntime\.Match\w+Function<LifelineMatch> = function \(([^)]*)\) \{\n([^\n]*)/g)];
+    assert.ok(handlers.length >= 6, `找得到房间回调（${handlers.map((h) => h[1])}）`);
+    for (const h of handlers) {
+      if (!/\bstate\b/.test(h[2])) continue; // matchInit 没有交进来的局面
+      assert.match(h[3], /^\s*state = roomPlain\(state\);/, `${h[1]} 第一句要把宿主对象换成普通对象：state = roomPlain(state)`);
+    }
+    const metas = [...main.matchAll(/loadLifelineVersioned\([^)]*, true\)/g)].length;
+    assert.equal(metas, 2, "只有存档冲突和记一笔出错（只看 matchId、版本号、改几个数）可以不拷存档");
+    const bad = [];
+    for (const f of readdirSync(new URL("../src/", import.meta.url))) {
+      if (!f.endsWith(".ts") || f.endsWith(".generated.ts")) continue;
+      const src = repo("server/src/" + f);
+      for (const m of src.matchAll(/\.log(\s*=[^=]|\.(splice|shift|pop|unshift)\(|\.length\s*[-+]?=[^=])/g)) {
+        const line = src.slice(src.lastIndexOf("\n", m.index) + 1, src.indexOf("\n", m.index));
+        if (/\bview\.log\s*=/.test(line)) continue; // 快照里拼给客户端的那份
+        bad.push(`${f}: ${line.trim()}`);
+      }
+    }
+    assert.deepEqual(bad, [], "长卷 life.log 是宿主数组：只许往后 push，别整条换、别原地缩短");
+    // roomPlain 拷出来的东西除了长卷，和交进来的那份不共用任何对象
+    const st = { record: { life: { log: [{ a: [1] }], persons: { qing: { flags: ["x"] } } }, members: { qing: "u" } }, pals: { mei: { todo: [1] } }, presences: {} };
+    const out = G("roomPlain")(st);
+    assert.equal(out.record.life.log, st.record.life.log, "长卷原样留着");
+    const seen = new Set();
+    (function walk(x) { if (x && typeof x === "object" && x !== st.record.life.log) { seen.add(x); for (const k in x) walk(x[k]); } })(st);
+    (function walk(x) { if (x && typeof x === "object" && x !== out.record.life.log) { assert.ok(!seen.has(x), "拷出来的局面不和宿主那份共用对象"); for (const k in x) walk(x[k]); } })(out);
+    assert.deepEqual(J(out), J(st), "拷出来的和原来的一样");
   }
   console.log(`✓ 内容变更：12 条人生中途删掉正在用的事件/行动（共摘掉 ${fixedTotal} 处悬空引用）仍过完一生 / 抽卡阶段重抽 / v2 存档升级 / 悬空引用经 lifeline_open 自动修复并记日志 / 未来版本存档拒绝打开`);
 }

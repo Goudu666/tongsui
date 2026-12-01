@@ -414,8 +414,9 @@ function legacyAbsorb(s: LifeState, c: Content) {
     if (left[r] && lg.heirlooms.indexOf(left[r]!) < 0) lg.heirlooms.push(left[r]!);
     persons[r] = { name: p.name, familyId: p.familyId, talentId: p.talentId, diedAtAge: p.diedAtAge, ending: ending.lives[r], job: legacyJob(p), heirloom: left[r] };
   }
-  lg.past.push({ life: s.life || lg.lives, pair: ending.pair, close: Math.round(s.bond.close), memories: titles, persons: persons });
-  while (lg.past.length > c.rules.legacy.pastKept) lg.past.shift();
+  // 整条换掉、不在原地 shift：真 Nakama 上存档是 Goja 宿主对象，原地改长短会留下空位（见 duet.ts → duetOwedOf）
+  var past = lg.past.concat([{ life: s.life || lg.lives, pair: ending.pair, close: Math.round(s.bond.close), memories: titles, persons: persons }]);
+  lg.past = past.slice(Math.max(0, past.length - c.rules.legacy.pastKept));
   s.left = left;
   legacyNote(s, c); // 痕迹、出过的事、街坊记住的事
 }

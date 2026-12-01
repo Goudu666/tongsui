@@ -24,6 +24,7 @@ var _flash: Dictionary = {}     ## key -> 闪到多久
 var _delta: Dictionary = {}     ## key -> 刚落下来的那一截（+3），在格子上方挂一会儿
 var _t := 0.0
 var _sig: Array = []
+var _was_moving := false
 
 
 func _ready() -> void:
@@ -125,9 +126,11 @@ func _process(delta: float) -> void:
 		if _t < float(_delta[k][1]):
 			moving = true
 	var sig := [stats.hash(), fine.hash(), color, size]
-	if moving or sig != _sig:
+	# 动画刚停的那一帧再画一回：不然「+3」、闪光停在最后一帧，属性名一直回不来
+	if moving or _was_moving or sig != _sig:
 		_sig = sig
 		queue_redraw()
+	_was_moving = moving
 
 
 func _draw() -> void:

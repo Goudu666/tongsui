@@ -65,6 +65,8 @@ var content_version := ""    ## 界面现在用的是哪一版内容（main.gd �
 
 var _want_online := false
 var _reconnecting := false
+var _reconnect_said := ""  # 这一轮重连已经说过的那句错
+const RECONNECT_REFUSED_SAY := 4  # 连上了却打不开几回以后说一句「先回大厅」
 var _opening := false  ## 正在等 socket.connect_async：这时候来的切回前台不另起炉灶
 var _last_rx := 0.0
 var _ping_timer := 0.0
@@ -199,7 +201,20 @@ func _err_text(ex) -> String:
 	var msg := str(ex.message) if ex != null else ""
 	if msg.is_empty() or "connect" in msg.to_lower() or "timeout" in msg.to_lower():
 		return "连不上服务器（%s）" % Config.url()
-	return msg
+	return err_clean(msg)
+
+
+## 服务器抛的错到这儿会带上 JS 运行时加的「Error: 」和「 at rpcX (index.js:…)」调用栈，玩家看不懂，去掉。
+## 只剩英文的（程序自己的毛病）换一句人话；原文在服务器日志里
+static func err_clean(msg: String) -> String:
+	var frames := RegEx.create_from_string("\\s+at [^\\s(]+ \\([^)]*\\)+")
+	var out := frames.sub(msg, "", true).strip_edges()
+	while out.begins_with("Error: "):
+		out = out.trim_prefix("Error: ").strip_edges()
+	var han := RegEx.create_from_string("[\\x{4e00}-\\x{9fff}]")
+	if han.search(out) == null:
+		return "服务器出了点小毛病，过一会儿再试"
+	return out
 
 
 # ======================================================================
@@ -351,8 +366,10 @@ func _reconnect() -> void:
 	if _reconnecting or not _want_online:
 		return
 	_reconnecting = true
+	_reconnect_said = ""
 	connection_changed.emit(false)
 	var attempt := 0
+	var refused := 0
 	while _want_online:
 		var wait: float = BACKOFF[mini(attempt, BACKOFF.size() - 1)]
 		attempt += 1
@@ -367,6 +384,10 @@ func _reconnect() -> void:
 				_reconnecting = false
 				connection_changed.emit(true)
 				return
+			# 连得上服务器、这条线却打不开（服务器那边出了毛病）：说一回能做什么，接着慢慢试
+			refused += 1
+			if refused == RECONNECT_REFUSED_SAY:
+				failed.emit("这条人生线一时打不开，可以先回大厅，过一会儿再进")
 	_reconnecting = false
 
 
@@ -426,15 +447,27 @@ func _rpc(id: String, payload: Dictionary) -> Variant:
 		return null
 	var res = await client.rpc_async(session, id, JSON.stringify(payload))
 	if res.is_exception():
-		failed.emit(_err_text(res.get_exception()))
+		var text := _err_text(res.get_exception())
+		# 重连时每回重试都失败，同一句只说一回（原来每 10 秒弹一次，一直盖在地图上）
+		if not _reconnecting or text != _reconnect_said:
+			_reconnect_said = text if _reconnecting else ""
+			failed.emit(text)
 		return null
 	return JSON.parse_string(res.payload)
 
 
-func create_lifeline(player_name: String) -> void:
-	var r = await _rpc("lifeline_create", {"name": player_name})
-	if r != null and local != null:
-		# 单机：对门的电脑已经输好配对码了，直接进屋投胎
+## solo：一个人过，对门由电脑陪着（服务器上的 pal.ts；网页版是页面里的 web/local.js）。partner 是给对门起的名字
+func create_lifeline(player_name: String, solo := false, partner := "") -> void:
+	var payload := {"name": player_name}
+	if solo and local == null:
+		payload["solo"] = true
+		if partner != "":
+			payload["partner"] = partner
+		if OS.get_environment("TONGSUI_PILOT") == "1":
+			payload["pilot"] = true  # 真机自动试玩（只有开了 TONGSUI_DEBUG 的服务器认）
+	var r = await _rpc("lifeline_create", payload)
+	if r != null and (local != null or r.get("solo") == true):
+		# 单机 / 一个人过：对门已经在屋里了，直接进屋投胎
 		_remember(str(r.lifelineId))
 		await open_lifeline(str(r.lifelineId))
 		return
@@ -442,6 +475,9 @@ func create_lifeline(player_name: String) -> void:
 		waiting_lifeline = str(r.lifelineId)
 		_remember(waiting_lifeline)
 		created.emit(r.code, r.lifelineId)
+		if solo and local == null:
+			# 服务器还是旧的，不认「一个人过」：开出来的是一条等人的线，照联机那样给配对码
+			failed.emit("服务器还没更新到能一个人过的版本，这条线先等 TA 输配对码")
 
 
 func join_lifeline(code: String, player_name: String) -> void:

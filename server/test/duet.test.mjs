@@ -251,16 +251,16 @@ function play(s, eventId, pick, { shadow = [] } = {}) {
   const pa = { userId: "user-a", sessionId: "sa" }, pb = { userId: "user-b", sessionId: "sb" };
   R.join([pa, pb]);
   R.loop([R.msg(pa, OP.ROLL, { confirm: true }), R.msg(pb, OP.ROLL, { confirm: true })]);
-  const L = R.life();
-  L.world.fate = { mirror: null, qing: null, mei: null };
-  const stage = (eventId) => { L.world.event = { eventId, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] }; };
+  const L = () => R.life(); // 房间每一跳换一份普通对象（main.ts roomPlain），每回拿新的
+  L().world.fate = { mirror: null, qing: null, mei: null };
+  const stage = (eventId) => { L().world.event = { eventId, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] }; };
   const lastLog = () => R.sent.filter((m) => m.op === OP.LOG).at(-1).data.entries.at(-1);
 
   // 两人都在：旧客户端还会带 guess，服务器不认
   stage("d_kite_tree");
   R.loop([R.msg(pa, OP.CHOOSE, { optionId: "climb", guess: "hold" })]);
   const mid = R.sent.filter((m) => m.op === OP.SNAPSHOT).length;
-  assert.equal(L.world.event.guess, undefined, "猜 TA 砍了");
+  assert.equal(L().world.event.guess, undefined, "猜 TA 砍了");
   R.loop([R.msg(pb, OP.CHOOSE, { optionId: "hold", guess: "wait" })]);
   let e = lastLog();
   assert.equal(e.duet.outcome, "catch");
@@ -277,15 +277,15 @@ function play(s, eventId, pick, { shadow = [] } = {}) {
   for (let i = 0; i < 200 && R.state.presences.mei; i++) R.loop(); // 过掉断线宽限
   assert.equal(R.state.presences.mei, undefined);
   stage("d_wheel_steps");
-  const turn = L.turn;
+  const turn = L().turn;
   R.loop([R.msg(pa, OP.CHOOSE, { optionId: "front" })]);
-  for (let i = 0; i < 2000 && L.world.event; i++) R.loop();
-  assert.equal(L.world.event, null, "影子应该替梅选了");
+  for (let i = 0; i < 2000 && L().world.event; i++) R.loop();
+  assert.equal(L().world.event, null, "影子应该替梅选了");
   e = lastLog();
   assert.deepEqual(e.shadow, ["mei"]);
   assert.equal(e.duet.owed, "mei");
-  assert.equal(L.duet.owed.mei.length, 1);
-  const shadowPick = L.duet.owed.mei[0].shadow;
+  assert.equal(L().duet.owed.mei.length, 1);
+  const shadowPick = L().duet.owed.mei[0].shadow;
 
   // 梅回来：快照里带着欠的那句；回话后两个人都收到日志
   const pb2 = { userId: "user-b", sessionId: "sb2" };
@@ -300,7 +300,7 @@ function play(s, eventId, pick, { shadow = [] } = {}) {
   // 青不能替梅回
   R.loop([R.msg(pa, OP.ECHO, { turn, optionId: "back" })]);
   assert.ok(R.to(pa, OP.ERROR).at(-1).to[0] === "sa");
-  assert.equal(L.duet.owed.mei.length, 1);
+  assert.equal(L().duet.owed.mei.length, 1);
   R.loop([R.msg(pb2, OP.ECHO, { turn, optionId: "back" })]);
   e = lastLog();
   assert.equal(e.duet.echo, true);
@@ -309,7 +309,7 @@ function play(s, eventId, pick, { shadow = [] } = {}) {
   assert.equal(e.duet.like, shadowPick === "back");
   assert.equal(e.duet.partnerKnew, null);
   assert.equal(R.sent.filter((m) => m.op === OP.LOG).at(-1).to, null, "回话的结果两个人都看得到");
-  assert.equal(L.duet.owed.mei.length, 0);
+  assert.equal(L().duet.owed.mei.length, 0);
   // 乱发：不崩，只回错误
   const errs = R.to(pb2, OP.ERROR).length;
   R.loop([R.msg(pb2, OP.ECHO, { turn: "x", optionId: {} }), R.msg(pb2, OP.ECHO, {})]);

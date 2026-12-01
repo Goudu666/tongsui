@@ -30,11 +30,23 @@ const TIPS := {
 	"gate": ["这是一道关口。选的路管接下来几年。和 TA 选了同一条，两条线就并在一起。", "modal"],
 	"need": ["圆表红了：饿了回家吃饭，累了就早点睡，闷了出门走走。不管它，做什么都事倍功半。", "top"],
 	"night": ["晚上了。回家上床睡下，这一天就到头了。", "act"],
-	"day": ["这一天过去了。这辈子只过被记住的日子：小时候一年四天，上了中学一年两天，长大了一年一天，再往后三年一天。", "top"],
+	"day": ["这一天过去了。这辈子只过被记住的日子：小时候一年四天，上了中学一年两天，长大了一年一天，再往后三年一天，老了五年一天。", "top"],
 	"goal": ["最上面那条是下一道关口：还有几个日子、分数线在哪。平时做的事都在往上攒。", "goal"],
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
 	"free": ["放了学的时间是你自己的。", "goal"],
 }
+
+## 头一回投胎前的几张墨卡：这个游戏怎么玩（一辈子只过被记住的日子、一道关一条路、和 TA 一块儿）。
+## 这台手机上头一回看到投胎页时放一遍（记在 user://guide.cfg 的 intro），菜单里「怎么玩」随时再看。字号、颜色按 Fx.era_column 的 [字, 字号, 颜色]
+const INTRO := [
+	[["同一栋楼，同一年出生", 60], ["你家住三楼。对门也有个孩子，和你同一年生。", 36], ["三岁那年开春，两扇门头一回一块儿开了。", 36]],
+	[["只过被记住的日子", 60], ["小时候一季一天，上了中学半年一天，长大了一年一天，三十以后三年一天，老了五年一天。", 36],
+		["一天五段：早上、上午、下午、傍晚、晚上。每一段做点什么，写作业、踢球、帮家里、陪对门，钟就往前走。", 32]],
+	[["一道关，一条路", 60], ["上小学、中考、高考、找事由、安家……每个阶段走到头，都有一道关。", 36],
+		["平时做的事都在攒分。分数够哪条线，才走得了哪条路。顶上那条纸带，写着下一道关还差多少。", 32]],
+	[["和 TA 一块儿", 60], ["一起做同一件事，两个人都长得快些，也更近些。", 36],
+		["这一辈子会印成一张长卷，你们各是上面的一条线。关口上选了同一条路，两条线就并到一块儿。", 32]],
+]
 
 var main  ## main.gd（单测里是个只带 content 的假的）
 var _done: Dictionary = {}
@@ -102,6 +114,34 @@ func enter() -> void:
 		_seen_chapter = ch
 
 
+## 怎么玩的那几张墨卡。force = 菜单里点的「怎么玩」（看过也再放）；不然这台手机上只放头一回
+func intro(force := false) -> void:
+	if main == null or main.fx == null:
+		return
+	if not force:
+		if _done.has("intro"):
+			return
+		_done["intro"] = true
+		var cfg := ConfigFile.new()
+		cfg.load(SAVE)
+		cfg.set_value("tips", "intro", true)
+		cfg.save(SAVE)
+	main.fx.era_cards(intro_pages())
+
+
+static func intro_pages() -> Array:
+	var pages: Array = []
+	for page in INTRO:
+		var specs: Array = []
+		for i in page.size():
+			var line: Array = page[i]
+			if i == 1:
+				specs.append(["@rule", 0, Color(P.PAPER, 0.35)])
+			specs.append([line[0], line[1], P.PAPER if i == 0 else Color(P.PAPER, 0.82)])
+		pages.append(specs)
+	return pages
+
+
 # ---------- 章 ----------
 
 func chapters() -> Array:
@@ -155,7 +195,8 @@ func chapter_more(ch: int) -> String:
 		parts.append("新去处　" + "　".join(names))
 	if not gates.is_empty():
 		parts.append("这一章到　" + "　".join(gates))
-	return "　·　".join(parts)
+	# 一样一行：挤成一行在窄的那一栏（带成绩单）里会从「18 岁」中间折断
+	return "\n".join(parts)
 
 
 func _dots(ch: int) -> String:

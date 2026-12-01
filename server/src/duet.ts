@@ -63,6 +63,19 @@ interface LogEntry { duet?: any }
 
 // ---------- 小工具 ----------
 
+/**
+ * 一个人欠着的话：只给出真的条目（存档里要是有空位就跳过去）。
+ * 真 Nakama 上存档是 Goja 宿主对象，数组原地 splice / shift 改长短会留下 undefined 空位（11-28 真机试玩：回完话的下一个快照就崩，
+ * 房间出错以后这条线再也打不开）。所以 duet 里改 owed 一律整条换成新数组，读的时候也滤一遍
+ */
+function duetOwedOf(d: DuetState, role: Role): DuetOwed[] {
+  var list = d.owed && d.owed[role];
+  if (!list || !list.length) return [];
+  var out: DuetOwed[] = [];
+  for (var i = 0; i < list.length; i++) if (list[i] && typeof list[i] === "object") out.push(list[i]);
+  return out;
+}
+
 /** 旧存档没有 duet：用到时才建（可选字段，不需要升存档版本） */
 function duetOf(s: LifeState): DuetState {
   if (!s.duet) s.duet = { know: { qing: [0, 0], mei: [0, 0] }, like: { qing: [0, 0], mei: [0, 0] }, owed: { qing: [], mei: [] }, epitaph: [] };
@@ -120,11 +133,12 @@ function duetAfterEvent(s: LifeState, c: Content, pe: PendingEvent, entry: LogEn
   // 影子替选的：这句话先悬着，等本人回来接（两个人都是影子就算了，没人在场）
   if (pe.shadow.length === 1) {
     var sr = pe.shadow[0], other = lifeOther(sr);
-    d.owed[sr].push({
+    // 整条换掉、不在原地 push / shift：真 Nakama 上存档是 Goja 宿主对象，原地改长短会留下空位（见 duetOwedOf）
+    var grown = duetOwedOf(d, sr).concat([{
       turn: s.turn, age: entry.age, label: entry.label, eventId: pe.eventId,
       shadow: pe.choices[sr]!, partner: pe.choices[other]!, guess: null, outcome: info.outcome,
-    });
-    while (d.owed[sr].length > DUET_OWED_MAX) d.owed[sr].shift();
+    }]);
+    d.owed[sr] = grown.slice(Math.max(0, grown.length - DUET_OWED_MAX));
     info.owed = sr;
   }
   duetPrune(s);
@@ -138,7 +152,7 @@ function duetPrune(s: LifeState) {
   var d = duetOf(s);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i];
-    d.owed[r] = d.owed[r].filter(function (o) { return s.turn - o.turn < DUET_ECHO_KEEP; });
+    d.owed[r] = duetOwedOf(d, r).filter(function (o) { return s.turn - o.turn < DUET_ECHO_KEEP; });
   }
 }
 
@@ -152,14 +166,16 @@ function duetEcho(s: LifeState, c: Content, role: Role, turn: number, optionId: 
   for (var i = 0; i < list.length; i++) if (list[i].turn === turn) idx = i;
   if (idx < 0) return { error: "这句话已经接不上了", entry: null };
   var o = list[idx];
+  // 回过的这一句拿掉：整条换成新的，不用 splice（Goja 宿主对象上原地 splice 会留一个空位，下一个快照就崩，这条线再也打不开）
+  var drop = function () { d.owed[role] = list.filter(function (_x, j) { return j !== idx; }); };
   // 「不提了」只认 null / 不带；别的类型是发错了，不能把这句话就这么丢掉
-  if (optionId === null || optionId === undefined) { list.splice(idx, 1); return { error: null, entry: null }; }
+  if (optionId === null || optionId === undefined) { drop(); return { error: null, entry: null }; }
   if (typeof optionId !== "string") return { error: "没有这个选项", entry: null };
   var ev: LifeEvent;
-  try { ev = lifeFindEvent(c, o.eventId); } catch (e) { list.splice(idx, 1); return { error: "那件事已经记不清了", entry: null }; }
+  try { ev = lifeFindEvent(c, o.eventId); } catch (e) { drop(); return { error: "那件事已经记不清了", entry: null }; }
   var opt = lifeFindOption(ev, optionId);
   if (!opt) return { error: "没有这个选项", entry: null };
-  list.splice(idx, 1);
+  drop();
 
   var other = lifeOther(role);
   var me = s.persons[role];
@@ -262,7 +278,7 @@ function duetEpitaph(s: LifeState, c: Content): string[] {
 function duetView(s: LifeState, role: Role): any {
   var d: DuetState = s.duet || { know: { qing: [0, 0], mei: [0, 0] }, like: { qing: [0, 0], mei: [0, 0] }, owed: { qing: [], mei: [] }, epitaph: [] };
   var owed: any = { qing: [], mei: [] };
-  owed[role] = d.owed[role].filter(function (o) { return s.turn - o.turn < DUET_ECHO_KEEP; }).map(function (o) {
+  owed[role] = duetOwedOf(d, role).filter(function (o) { return s.turn - o.turn < DUET_ECHO_KEEP; }).map(function (o) {
     return { turn: o.turn, age: o.age, label: o.label, eventId: o.eventId, shadow: o.shadow, partner: o.partner, outcome: o.outcome };
   });
   return { know: d.know, like: d.like, owed: owed, epitaph: d.epitaph, keep: DUET_ECHO_KEEP };
@@ -273,8 +289,8 @@ function duetView(s: LifeState, role: Role): any {
  * 不改存档里的日志，只在要摘的那几条上做一份浅拷贝。
  */
 function duetLogView(s: LifeState, role: Role, log: LogEntry[]): LogEntry[] {
-  var owed = s.duet ? s.duet.owed[role] : [];
-  if (!owed || owed.length === 0) return log;
+  var owed = s.duet ? duetOwedOf(s.duet, role) : [];
+  if (owed.length === 0) return log;
   return log.map(function (e) {
     if (e.kind !== "mirror" || !e.duet) return e;
     var mine = false;
@@ -298,6 +314,7 @@ function duetRepair(s: LifeState, c: Content, notes: string[]) {
     var list = s.duet.owed[r] || [];
     for (var j = 0; j < list.length; j++) {
       var o = list[j];
+      if (!o || typeof o !== "object") { notes.push("duet.owed." + r + " 第 " + j + " 条是空的，放下"); continue; } // 旧服务器在宿主对象上 splice 留下的空位
       var ok = lifeHasEvent(c, o.eventId);
       if (ok) {
         var ev = lifeFindEvent(c, o.eventId);

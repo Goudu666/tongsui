@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "683dd49f106c",
+ "version": "667507cca67a",
  "events": [
   {
    "id": "m_rise",
@@ -24575,7 +24575,8 @@ var CONTENT: Content = {
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -27696,7 +27697,7 @@ var CONTENT: Content = {
     },
     {
      "id": "trip",
-     "text": "和对门搭个伴，出去走走",
+     "text": "把攒的钱拿出来，出去走走",
      "score": {
       "money": 1
      },
@@ -31893,7 +31894,8 @@ var CONTENT: Content = {
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -44341,7 +44343,8 @@ var CONTENT: Content = {
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {

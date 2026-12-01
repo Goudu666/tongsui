@@ -312,9 +312,31 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 19, maxAge: 21, notFlags: [fam_rich, fam_poor, dropout, work_early] }
+  # 只给念大学的：当兵、中专分配、职专、复读、先干着的人没有「家里给生活费」这回事（评审 #98）
+  requires: { minAge: 19, maxAge: 21, flags: [uni_away], notFlags: [fam_rich, fam_poor] }
   title: 生活费
   text: 家里按月寄来的生活费不多不少。汇款单背面总有一行字：别省着，吃好。
+  options:
+    - id: save
+      text: 每月扣下一截存着
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 4 }
+    - id: books
+      text: 都换成了书
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 2 } }
+    - id: eat
+      text: 照那行字，吃好
+      tags: [gentle]
+      effects: { self: { body: 0.5, mood: 4 } }
+
+- id: tp_mid_allowance_home
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 21, flags: [uni_near], notFlags: [fam_rich, fam_poor] }
+  title: 生活费
+  text: 每月头一天，饭桌上压着一个信封，生活费不多不少。信封背面总有一行字：别省着，吃好。
   options:
     - id: save
       text: 每月扣下一截存着

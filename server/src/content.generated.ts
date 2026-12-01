@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "5627e7569572",
+ "version": "c1634c0854ed",
  "events": [
   {
    "id": "m_rise",
@@ -57161,15 +57161,92 @@ var CONTENT: Content = {
    "requires": {
     "minAge": 19,
     "maxAge": 21,
+    "flags": [
+     "uni_away"
+    ],
     "notFlags": [
      "fam_rich",
-     "fam_poor",
-     "dropout",
-     "work_early"
+     "fam_poor"
     ]
    },
    "title": "生活费",
    "text": "家里按月寄来的生活费不多不少。汇款单背面总有一行字：别省着，吃好。",
+   "options": [
+    {
+     "id": "save",
+     "text": "每月扣下一截存着",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 4
+     }
+    },
+    {
+     "id": "books",
+     "text": "都换成了书",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "eat",
+     "text": "照那行字，吃好",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "tp_mid_allowance_home",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 19,
+    "maxAge": 21,
+    "flags": [
+     "uni_near"
+    ],
+    "notFlags": [
+     "fam_rich",
+     "fam_poor"
+    ]
+   },
+   "title": "生活费",
+   "text": "每月头一天，饭桌上压着一个信封，生活费不多不少。信封背面总有一行字：别省着，吃好。",
    "options": [
     {
      "id": "save",

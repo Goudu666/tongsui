@@ -504,14 +504,19 @@ if (CHECK) {
     const beats = new Set(r.story.map((x) => x.chapter + "-" + x.beat));
     // 人走得早，排在那之后的主线（第七章 70 岁傍晚的长椅）本来就过不到：只数两个人里后走的那个还活着时排得上的
     const lastAge = r.end.died ? Math.max(...Object.values(r.end.died)) : 999;
-    let want = 0;
+    // 前三章躲不过（must）必须一件不少；成年以后的主线能错过（用户 12-01：不必按主线走），这个通关玩家奔着主线去，最多错过 3 件
+    let want = 0, wantMust = 0, gotMust = 0;
     C.story.chapters.forEach((ch, i) => {
       const n = G("storyBeats")(C, i + 1).length;
-      for (let k = 0; k < n; k++) if (G("lifeTimeAt")(G("storyOpenTurn")(C, ch, k, n)).age <= lastAge) want++;
+      for (let k = 0; k < n; k++) if (G("lifeTimeAt")(G("storyOpenTurn")(C, ch, k, n)).age <= lastAge) {
+        want++;
+        if (ch.must) { wantMust++; if (beats.has(i + 1 + "-" + (k + 1))) gotMust++; }
+      }
     });
-    if (beats.size < want) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}）`);
+    if (gotMust < wantMust) bad.push(`seed ${r.seed} 躲不过的主线只走了 ${gotMust}/${wantMust} 件`);
+    if (beats.size < want - 3) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
     if (r.again !== "roll") bad.push(`seed ${r.seed} 再来一世没进投胎：${r.again}`);
   }
   if (bad.length) { console.error("✗ 通关：\n  " + bad.join("\n  ")); process.exit(1); }
-  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，主线 21 件都走到`);
+  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，前三章主线一件不少、成年以后最多错过 3 件`);
 }

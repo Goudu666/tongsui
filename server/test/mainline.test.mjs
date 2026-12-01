@@ -169,14 +169,14 @@ let knows = "";
 console.log(`✓ 主线：${S.chapters.length} 章 ${S.events.length} 个变体，${combos} 种两人组合都有得过`);
 console.log(`✓ 主线认得两个人：${knows}`);
 
-// ---------- 5) 引擎：全影子人生里每章三件都过到 ----------
+// ---------- 5) 引擎：全影子人生里每章三件按顺序过（第一章躲不过，别的章没去就错过、记 sm_） ----------
 {
   const NAMES = { qing: "青", mei: "梅" };
   const OFF = { qing: false, mei: false };
   const byId = new Map(S.events.map((e) => [e.id, e]));
   const replaced = new Set(S.events.flatMap((e) => e.replaces));
   const SLOT_AT = [[390, 480], [480, 720], [720, 930], [930, 1110], [1110, 1320]], SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
-  let lives = 0, beats = 0, there = 0;
+  let lives = 0, beats = 0, there = 0, missed = 0;
   const forced = S.chapters.map(() => [0, 0]); // 每章 [硬塞的, 一共]：有人被叫醒、撤下手上的事、被挪过去
   const due = S.chapters.map(() => 0); // 每章躲不过的（fate.force），其中人本来就在那儿的不算硬塞
   for (let seed = 1; seed <= 12; seed++) {
@@ -204,8 +204,16 @@ console.log(`✓ 主线认得两个人：${knows}`);
       for (const [ci, ch] of S.chapters.entries()) {
         const last = Math.min(ch.ages[1], ch.ages[0] + 14);
         if (died <= last) continue; // 这一章没活完：后面的件可能还没排到
-        for (let b = 1; b <= 3; b++) assert.ok(keys.includes((ci + 1) * 10 + b), `${seed}/${r}：第${ci + 1}章第${b}件没过到（活到 ${died === 999 ? "最后" : died} 岁）`);
+        for (let b = 1; b <= 3; b++) {
+          const k = (ci + 1) * 10 + b;
+          if (keys.includes(k)) continue;
+          // 能错过的章：没去就错过了，记一个 sm_<章>_<件>；开场那一章躲不过
+          assert.ok(!ch.must, `${seed}/${r}：第${ci + 1}章第${b}件没过到（活到 ${died === 999 ? "最后" : died} 岁），这一章躲不过`);
+          if (ci + 1 < S.chapters.length) assert.ok(s.persons[r].flags.includes(`sm_${ci + 1}_${b}`), `${seed}/${r}：错过了第${ci + 1}章第${b}件，没记 sm_${ci + 1}_${b}`);
+          missed++;
+        }
       }
+      for (const f of s.persons[r].flags) { const m = /^sm_(\d+)_(\d+)$/.exec(f); if (m) assert.ok(!keys.includes(Number(m[1]) * 10 + Number(m[2])), `${seed}/${r}：过了的 ${f} 不该记成错过`); }
       for (const g of got) {
         const open = G("storyOpenTurn")(C, S.chapters[g.ev.chapter - 1], g.ev.beat - 1, 3);
         assert.ok(g.turn >= open, `${g.ev.id}：第 ${g.turn} 个日子就发生了，第${g.ev.beat}件要到第 ${open} 个日子才排上`);
@@ -224,7 +232,9 @@ console.log(`✓ 主线认得两个人：${knows}`);
   const rate = forced.map(([f, n]) => f / Math.max(n, 1));
   for (const i of [0, 1, 2, 3]) assert.ok(rate[i] <= 0.15, `第${i + 1}章强制的有 ${Math.round(rate[i] * 100)}%：日子够多的章，主线该是走到那儿碰上的`);
   console.log(`  各章硬塞的比例：${rate.map((x, i) => `${i + 1} ${Math.round(x * 100)}%`).join(" / ")}（章末躲不过的：${due.map((d, i) => `${i + 1} ${Math.round((d / Math.max(forced[i][1], 1)) * 100)}%`).join(" / ")}，人本来就在那儿的照常发生、不算）`);
-  console.log(`✓ 引擎：${lives} 条全影子人生、${beats} 件主线，每章三件按顺序都过到，除了第七章没有一件在关口那天，${Math.round((there / beats) * 100)}% 发生在它写的那一段 / 被顶替的旧事件一次没出`);
+  // 影子是跟着纸带走的，错过的该是少数（真人不去才错过）
+  assert.ok(missed / (beats + missed) < 0.2, `影子人生错过了 ${missed}/${beats + missed} 件主线`);
+  console.log(`✓ 引擎：${lives} 条全影子人生、${beats} 件主线，每章三件按顺序过，错过的 ${missed} 件都记了 sm_，除了第七章没有一件在关口那天，${Math.round((there / beats) * 100)}% 发生在它写的那一段 / 被顶替的旧事件一次没出`);
 }
 
 // ---------- 6) 引擎的几条规矩 ----------
@@ -348,5 +358,24 @@ console.log(`✓ 主线认得两个人：${knows}`);
     assert.match(G("worldChoose")(s, C, "qing", "frog", false).error || "", /走不了/);
     assert.equal(G("worldChoose")(s, C, "qing", "knock", false).error, null);
   }
-  console.log("✓ 引擎规矩：一章三件按章里的日子摊开 / 关口那天不排 / 章末躲不过的到了它那一段才发生、人放到那张图上 / 段过去了才马上发生 / 第七章一天一件（退休那天、65、70） / 主线那张图当天开着 / 家底门槛服务器也拦");
+  // 能错过（用户 12-01：自由度高，不必按主线走）：第四章第一件排上了没去，到了第二件排得上的日子它就过去了，
+  // 两个人都记 sm_4_1，纸带接着排第二件、不硬塞；前三章住对门躲不过（must）
+  {
+    const s = fresh();
+    for (const e of S.events) if (e.chapter < 4) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+    assert.ok(S.chapters.slice(0, 3).every((c) => c.must) && !S.chapters.slice(3).some((c) => c.must), "前三章躲不过，成年以后能错过");
+    s.turn = G("storyOpenTurn")(C, S.chapters[3], 1, 3);
+    const got = today(s);
+    const ev = S.events.find((e) => e.id === (got.mirror || got.qing));
+    assert.equal(ev.chapter * 10 + ev.beat, 42, `第一件没去，排上的是第二件（${ev.id}）`);
+    for (const r of ["qing", "mei"]) assert.ok(s.persons[r].flags.includes("sm_4_1") && !s.persons[r].flags.includes("sm_4_2"), `${r} 记了错过第四章第一件`);
+    s.turn = G("storyOpenTurn")(C, S.chapters[4], 0, 3); // 第四章过完了：没去的三件都记上
+    today(s);
+    for (const r of ["qing", "mei"]) assert.ok(["sm_4_1", "sm_4_2", "sm_4_3"].every((f) => s.persons[r].flags.includes(f)), `${r}：第四章三件都错过了`);
+    assert.ok(!s.persons.qing.flags.includes("sm_drift"), "错过 3 件还不算 sm_drift");
+    s.persons.qing.flags.push("sm_6_1");
+    today(s);
+    assert.ok(s.persons.qing.flags.includes("sm_drift") && !s.persons.mei.flags.includes("sm_drift"), "错过 4 件打 sm_drift，只打自己");
+  }
+  console.log("✓ 引擎规矩：前三章躲不过、成年以后没去就错过、记 sm_ / 一章三件按章里的日子摊开 / 关口那天不排 / 章末躲不过的到了它那一段才发生、人放到那张图上 / 段过去了才马上发生 / 第七章一天一件（退休那天、65、70） / 主线那张图当天开着 / 家底门槛服务器也拦");
 }

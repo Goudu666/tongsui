@@ -29,18 +29,22 @@ chapters:
   - id: door
     title: 对门
     ages: [ 3, 5 ]
+    # 小时候住对门躲不开：一直没去，章末硬塞（前三章都是）。成年以后去了才有、不去就错过（sm_ 标记，见 server/src/story.ts）
+    must: true
     opens: [ building, street ]
     intro: 三楼两扇门，门对着门。
     closes: [ m_school ]
   - id: class
     title: 一个班
     ages: [ 6, 11 ]
+    must: true
     opens: [ primary, river ]
     intro: 从楼门口到校门口，一走六年。
     closes: [ m_club, m_junior ]
   - id: bridge
     title: 过桥
     ages: [ 12, 17 ]
+    must: true
     opens: [ middle, across ]
     intro: 楼顶上看了好些年的灯，在桥那边。
     closes: [ m_senior, m_gaokao ]
@@ -2732,6 +2736,48 @@ events:
       text: 先上去的那个进了门，好一阵，楼梯底下才又有了脚步声，走得很慢。
       bond:
         close: 0
+  # 不怎么跟着主线走的（错过 4 件以上，sm_drift）：三十来岁在楼底下碰上，愣一下才认出来
+  - id: s5_hello
+    kind: mirror
+    chapter: 5
+    beat: 1
+    scene: street
+    slot: evening
+    next: 傍晚，楼底下
+    requires:
+      flags: [sm_drift]
+      notFlags: [p_married, p_estranged]
+    title: 认出来了
+    text: 楼底下碰上了，愣了一下才认出来。上回站着说话是哪一年，想不起来了。
+    options:
+      - id: talk
+        text: 站下来说两句
+        tags: [gentle]
+        effects: { self: { mood: 4 } }
+      - id: carry
+        text: 帮着拎一把东西
+        tags: [responsible]
+        effects: { self: { energy: -3 }, other: { mood: 3 } }
+      - id: go
+        text: 笑笑，各自上楼
+        tags: [solitude]
+        effects: { self: { energy: 3 } }
+    resonance:
+      talk:
+        text: 说的是楼里谁搬走了、谁家添了孩子。说完了，才想起没问对方过得怎么样。
+        memory: 没问的那句
+        bond: { sync: 2, close: 2 }
+      carry:
+        text: 东西换着拎上了三楼。到了门口，又各自接了回去。
+        memory: 换着拎
+        bond: { sync: 2, close: 2 }
+      go:
+        text: 笑了笑，进了楼道，各开各的门。门关上的两声，隔了两秒。
+        memory: 隔了两秒
+        bond: { sync: 2, close: 1 }
+    dissonance:
+      text: 楼道灯亮了又灭。台阶上落着一张小票，谁回头看，都已经上到了三楼。
+      bond: { close: 0 }
   - id: s5_back_to_back
     kind: mirror
     chapter: 5
@@ -6399,6 +6445,57 @@ events:
       text: 路灯从这头往那头一盏一盏亮过来，亮到当中那条长椅，顿了一下，才亮过去。
       bond:
         close: 0
+  # 错过了大半条主线的（sm_far）：老了在河边长椅上，坐下才认出是从前对门的
+  - id: s7_bench_far
+    kind: mirror
+    chapter: 7
+    beat: 3
+    scene: river
+    slot: evening
+    next: 傍晚，河边的长椅
+    requires:
+      flags: [sm_far]
+      notFlags: [p_married, p_estranged, p_reunited]
+    title: 长椅
+    text: 长椅上坐着个老人，看着眼熟。坐下才想起来，是从前对门的。
+    options:
+      - id: sit
+        text: 坐着看河
+        tags: [patient]
+        effects: { self: { mood: 5 } }
+      - id: ask
+        text: 问问那栋老楼
+        tags: [gentle]
+        effects: { self: { mood: 4 } }
+      - id: leave
+        text: 起身回家
+        tags: [solitude]
+        effects: { self: { energy: 5 } }
+      - id: knock
+        text: 在椅背上敲三下
+        requires: { flags: [p_knock] }
+        tags: [gentle]
+        effects: { self: { mood: 8 } }
+    resonance:
+      sit:
+        text: 坐到对岸的灯亮齐了，起身各走一头。
+        memory: 各走一头
+        bond: { sync: 2, close: 1 }
+      ask:
+        text: 说起那栋楼的楼梯，这边记得是二十四级，那边记得是二十六。
+        memory: 二十几级
+        bond: { sync: 2, close: 2 }
+      leave:
+        text: 走出去几步，两头都回了一下头。
+        memory: 回了一下头
+        bond: { sync: 2, close: 1 }
+      knock:
+        text: 你敲了三下。那头愣了愣，也敲了三下。
+        memory: 愣了愣
+        bond: { sync: 3, close: 2 }
+    dissonance:
+      text: 长椅上空出来一截，柳条在当中扫来扫去。
+      bond: { close: 0 }
   - id: s7_bench_cold
     kind: mirror
     chapter: 7

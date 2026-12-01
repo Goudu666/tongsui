@@ -114,11 +114,21 @@ pair:
     requires: { flags: [fam_rich, fam_poor], minClose: 50 }
 
   # 到老还亲、没吵翻过（不看两个人是不是都活到了老：对门五十出头走了的也会落到这里）
+  # 各自成了家、还常走动的（不在一起，也没走散）
+  - id: e_two_families
+    title: 两家人
+    text: 后来各有各的家。逢年过节凑一桌，孩子们管对方叫叔叔阿姨，叫得比亲戚还顺口。
+    requires: { flags: [married_other], notFlags: [p_married, p_estranged], minClose: 45 }
   - id: e_lifelong
     title: 一辈子的发小
     text: 从穿开裆裤起，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。
     requires: { minClose: 60, notFlags: [p_estranged] }
 
+  # 主线错过了大半（sm_far，见 server/src/story.ts）：做了几十年邻居，也就是邻居
+  - id: e_strangers
+    title: 楼里的邻居
+    text: 同一年生，做了几十年邻居。见了面点个头，知道对方家里几口人。别的，也就不知道了。
+    requires: { flags: [sm_far], notFlags: [p_married, p_estranged], maxClose: 45 }
   - id: e_far
     title: 远方
     text: 一个留在天津，一个去了远方。信越写越短，到后来只剩一句：河开了没有？
@@ -141,6 +151,11 @@ pair:
     text: 后来住远了，不怎么走动。有一回在医院走廊里，有人在门上敲了三下。走廊两头，各有一个人回了头。
     requires: { flags: [p_knock], maxClose: 30, notFlags: [p_estranged] }
 
+  # 主线错过了不少（sm_drift）：小时候疯过几年，后来各有各的路
+  - id: e_own_ways
+    title: 各走各的
+    text: 小时候在楼道里疯过几年，后来各有各的路。过年碰上，站着说几句，各回各的门。
+    requires: { flags: [sm_drift], notFlags: [p_married], maxClose: 40 }
   - id: e_nod
     title: 点头之交
     text: 后来在街上碰见，你们都愣了一下，然后点点头，各自走了。那一下愣，是一整个童年。

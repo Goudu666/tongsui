@@ -107,6 +107,8 @@ const ENGINE_FLAGS = ["tal_sunny", "tal_memory", "tal_foodie", "tal_owl", "tal_p
 // 成家和下一代（server/src/family.ts）：has_kid 一拿到就生孩子（内容里要有事件发它），kids_same_age 由引擎打
 const FAMILY_ENGINE_FLAGS = ["has_kid"];
 const FAMILY_DERIVED_FLAGS = ["kids_same_age"];
+// 错过的主线（server/src/story.ts 的 storyMarkMissed）：sm_<章>_<件> 每件一个，错过 4 件 sm_drift、8 件 sm_far
+const STORY_MISSED_FLAGS = ["sm_drift", "sm_far"];
 
 const errors = [];
 const events = [];
@@ -354,7 +356,7 @@ for (const file of eventFiles) {
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
 const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village"];
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
-const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes"];
+const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];
 const STORY_OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost"];
 const STORY_TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
@@ -399,7 +401,7 @@ const story = { chapters: [], events: [] };
       else if (milestoneAge[m] <= ch.ages[0] || milestoneAge[m] > ch.ages[1] + 1) errors.push(`${at}.closes: ${m} 在 ${milestoneAge[m]} 岁，不在这一章（${ch.ages[0]}–${ch.ages[1]}，或下一章头一天）`);
     }
     if (!(ch.closes?.length > 0)) errors.push(`${at}: 每章要以一道关收尾（closes）`);
-    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [] });
+    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}) });
   }
 
   const beats = new Map(); // "章.件" → 变体
@@ -741,6 +743,8 @@ if (remembered.length > REMEMBERED_MAX) errors.push(`remembered.yaml: ${remember
 // ---------- 地图 ----------
 for (const f of PENDING_FLAGS) produced.add(f);
 for (const f of FAMILY_DERIVED_FLAGS) produced.add(f);
+for (const f of STORY_MISSED_FLAGS) produced.add(f);
+for (const ch of story.chapters) if (!ch.must) for (const e of story.events) if (e.chapter === story.chapters.indexOf(ch) + 1) produced.add(`sm_${e.chapter}_${e.beat}`);
 // ---------- 家里的东西（home.yaml）：一样东西哪一年进这户人家的门（规则在 server/src/home.ts，说明见 docs/HOME.md） ----------
 const home = { items: [] };
 {

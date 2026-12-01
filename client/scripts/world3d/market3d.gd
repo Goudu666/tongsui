@@ -73,6 +73,13 @@ func _houses() -> void:
 	var x := -6.0
 	while x < 38.0:
 		var w := _rng.randf_range(3.2, 5.0)
+		# 胡同口门洞后头让出一条胡同（回楼下的路），不贴着砖墙
+		if x < 1.9 and x + w > -0.9:
+			if -0.95 - x >= 1.6:
+				w = -0.95 - x
+			else:
+				x = 1.95
+				continue
 		var h := _rng.randf_range(2.7, 3.1)
 		bx("brick" if _rng.randf() < 0.7 else "brick_grey", x, x + w, 0.0, h, HZ - 4.5, HZ)
 		# 坡顶（瓦）：前坡朝镜头
@@ -118,8 +125,10 @@ func _canopy(x0: float, x1: float, tint: Color) -> void:
 	for px in [x0 + 0.05, x1 - 0.05]:
 		for pz in [BZ - 0.05, -2.9]:
 			cyl("metal", Vector3(px, 0.0, pz), 0.025, 0.025, 2.35 if pz > -1.0 else 2.6, 5)
+	# 棚子底下不积雪、不淋湿（案子、地面）
+	_dry(Vector3(x0, -0.05, -2.9), Vector3(x1, 2.3, BZ - 0.08))
 	var mid := Vector3((x0 + x1) / 2.0, 2.48, (BZ - 2.9) / 2.0)
-	Kit.box_into(_tool("tarp"), Vector3(x1 - x0 + 0.1, 0.03, 2.7), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-5.5)), mid), tint)
+	Kit.box_into(_tool("tarp"), Vector3(x1 - x0 + 0.1, 0.03, 2.7), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(5.5)), mid), tint)
 	bx("tarp", x0 - 0.05, x1 + 0.05, 2.08, 2.36, BZ - 0.06, BZ - 0.03, tint.darkened(0.08))
 
 
@@ -207,7 +216,7 @@ func _produce_sets() -> void:
 			bc("produce", p, Vector3(0.18, 0.2, 0.42), 0.0, 0.0, Color("#e9ecd2"))
 			bc("produce", p + Vector3(0, 0.02, 0.24), Vector3(0.17, 0.19, 0.08), 0.0, 0.0, Color("#86a85c"))
 		x += 2.35
-	for st in [[6.2, 6], [10.9, 5], [13.0, 4]]:
+	for st in [[6.2, 6], [14.0, 4]]:  # 让开看摊的（9 米）、卖菜的（11.2 米）、转转的（13 米）
 		var sx: float = st[0]
 		for row in int(st[1]):
 			for k in int(st[1]) - row:
@@ -223,15 +232,16 @@ func _produce_sets() -> void:
 
 func _wholesale(x0: float, x1: float) -> void:
 	var top := 4.0
-	for px in [x0 + 0.2, (x0 + x1) / 2.0, x1 - 0.2]:
+	for px in [x0 + 0.2, x1 - 0.2]:  # 中间不立柱子：卸货的人（haul_dock 19 米）就站在那儿
 		for pz in [BZ - 0.1, -7.5]:
 			cyl("metal", Vector3(px, 0.0, pz), 0.06, 0.06, top + (0.0 if pz > -1.0 else 0.6), 8)
-	Kit.box_into(_tool("iron"), Vector3(x1 - x0 + 0.6, 0.05, 7.8), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-4.5)), Vector3((x0 + x1) / 2.0, top + 0.3, -3.8)))
+	Kit.box_into(_tool("iron"), Vector3(x1 - x0 + 0.6, 0.05, 7.8), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(4.5)), Vector3((x0 + x1) / 2.0, top + 0.3, -3.8)))
 	bx("metal", x0 - 0.3, x1 + 0.3, top - 0.12, top, BZ - 0.16, BZ - 0.04)
 	# 横梁上挂的牌子
 	bx("sign_red", (x0 + x1) / 2.0 - 1.1, (x0 + x1) / 2.0 + 1.1, top - 0.62, top - 0.15, BZ - 0.12, BZ - 0.08)
 	_label("蔬 菜 批 发", Vector3((x0 + x1) / 2.0, top - 0.385, BZ - 0.075), 0.0075, Color("#f3d98a"))
 	bx("concrete", x0, x1, -0.01, 0.01, -7.6, BZ)
+	open_dry.append(_dry_lo.size())  # 敞着前脸：2D 的雪片也别画进棚子底下
 	_dry(Vector3(x0, -0.05, -7.6), Vector3(x1, top - 0.2, BZ - 0.2))
 	# 卡车：倒着进来，车厢门开着，车头在后头
 	var tx := x0 + 4.2
@@ -253,11 +263,11 @@ func _wholesale(x0: float, x1: float) -> void:
 		while cx < float(side[1]) - 0.3:
 			var hh := _rng.randi_range(4, 7)
 			for ky in hh:
-				bx("cardboard", cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.0, Color.WHITE.darkened(_rng.randf() * 0.18))
+				bx("cardboard", cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.2, Color.WHITE.darkened(_rng.randf() * 0.18))
 			cx += 0.52
 	var crx := x0 + 0.6
 	while crx < x1 - 0.6:
-		if absf(crx - 19.0) > 1.0:
+		if absf(crx - 19.0) > 1.0 and absf(crx + 0.27 - 21.4) > 1.0:  # 让开卸货的人、叉车
 			var c: Color = [Color("#c9473c"), Color("#3f6b9a"), Color("#3f8a5a")][_rng.randi() % 3]
 			for ky in _rng.randi_range(1, 3):
 				bx("crate", crx, crx + 0.55, ky * 0.3, ky * 0.3 + 0.28, -1.35, -0.85, c)
@@ -277,16 +287,16 @@ func _forklift() -> void:
 	add_child(n)
 	_begin()
 	var fx := 21.4
-	bx("fork", fx - 0.5, fx + 0.5, 0.3, 1.1, -2.6, -1.4)
-	bx("metal", fx - 0.45, fx + 0.45, 1.1, 1.18, -2.5, -1.5)
+	bx("fork", fx - 0.5, fx + 0.5, 0.3, 1.1, -2.05, -0.85)
+	bx("metal", fx - 0.45, fx + 0.45, 1.1, 1.18, -1.95, -0.95)
 	for px in [fx - 0.42, fx + 0.42]:
-		bx("metal", px - 0.03, px + 0.03, 1.18, 2.1, -2.55, -2.45)
-		bx("metal", px - 0.03, px + 0.03, 1.18, 2.1, -1.55, -1.45)
-	bx("metal", fx - 0.45, fx + 0.45, 2.1, 2.16, -2.55, -1.45)
-	bx("metal", fx - 0.4, fx + 0.4, 0.3, 1.9, -1.4, -1.32)
+		bx("metal", px - 0.03, px + 0.03, 1.18, 2.1, -2, -1.9)
+		bx("metal", px - 0.03, px + 0.03, 1.18, 2.1, -1, -0.9)
+	bx("metal", fx - 0.45, fx + 0.45, 2.1, 2.16, -2, -0.9)
+	bx("metal", fx - 0.4, fx + 0.4, 0.3, 1.9, -0.85, -0.77)
 	for tx in [fx - 0.25, fx + 0.25]:
-		bx("metal", tx - 0.05, tx + 0.05, 0.08, 0.12, -1.32, -0.6)
-	for wz in [-2.3, -1.6]:
+		bx("metal", tx - 0.05, tx + 0.05, 0.08, 0.12, -0.77, -0.05)
+	for wz in [-1.75, -1.05]:
 		for wx in [fx - 0.52, fx + 0.52]:
 			_ring_b("rubber", Vector3(wx, 0.25, wz), 0.22, 0.08, Basis(Vector3.UP, PI / 2.0))
 	_commit(n)
@@ -298,32 +308,37 @@ func _forklift() -> void:
 # ======================================================================
 
 func _scrap(x0: float, x1: float) -> void:
+	# 从左到右：墙上的字和底下捆好的旧报纸、纸壳山、大秤（28.6，_scale_eras）、瓶子堆；互相让开，不埋秤
 	bx("brick", x0 + 0.2, x1, 0.0, 1.9, -3.4, -3.1)
 	bx("concrete", x0 + 0.1, x1, 1.9, 2.0, -3.45, -3.05)
-	bx("paint", x0 + 1.0, x0 + 3.4, 0.9, 1.6, -3.09, -3.08, Color("#efe9dc"))
-	_label("收  废  品", Vector3(x0 + 2.2, 1.25, -3.075), 0.0075, Color("#b53a30"))
-	# 纸壳山：压平的纸壳一摞摞歪着码
-	for k in 34:
-		var p := Vector3(x0 + 4.6 + _rng.randf_range(-1.6, 1.6), 0.0, _rng.randf_range(-2.9, -1.6))
-		var hh := _rng.randf_range(0.2, 1.7) * (1.0 - absf(p.x - x0 - 4.6) / 2.2)
-		bc("cardboard", p + Vector3(0, maxf(hh, 0.08) / 2.0, 0), Vector3(_rng.randf_range(0.6, 1.0), maxf(hh, 0.08), _rng.randf_range(0.5, 0.8)), _rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.1, 0.1), Color.WHITE.darkened(_rng.randf() * 0.2))
-	# 绳子捆的旧报纸
-	for k in 5:
-		bx("paper", x0 + 2.6 + k * 0.42, x0 + 2.98 + k * 0.42, 0.0, 0.3, -2.0, -1.55, Color("#d9d2c0"))
+	bx("paint", x0 + 0.4, x0 + 2.6, 1.12, 1.78, -3.09, -3.08, Color("#efe9dc"))
+	_label("收  废  品", Vector3(x0 + 1.5, 1.45, -3.075), 0.0075, Color("#b53a30"))
+	# 绳子捆的旧报纸：墙根底下一溜
+	for k in 4:
+		bx("paper", x0 + 0.5 + k * 0.45, x0 + 0.9 + k * 0.45, 0.0, 0.3, -3.05, -2.6, Color("#d9d2c0"))
+	# 纸壳山：压平的纸壳一摞摞歪着码，中间高
+	var cx := x0 + 3.2
+	for k in 30:
+		var p := Vector3(cx + _rng.randf_range(-1.1, 1.1), 0.0, _rng.randf_range(-2.9, -1.7))
+		var hh := _rng.randf_range(0.25, 1.35) * (1.0 - absf(p.x - cx) / 1.6)
+		bc("cardboard", p + Vector3(0, maxf(hh, 0.08) / 2.0, 0), Vector3(_rng.randf_range(0.5, 0.8), maxf(hh, 0.08), _rng.randf_range(0.5, 0.7)), _rng.randf_range(-0.3, 0.3), _rng.randf_range(-0.1, 0.1), Color.WHITE.darkened(_rng.randf() * 0.2))
 	# 瓶子堆：绿的、棕的、白的
+	var bxc := x1 - 1.1
 	for k in 70:
-		var p := Vector3(x0 + 7.4 + _rng.randf_range(-0.9, 0.9), 0.0, _rng.randf_range(-2.6, -1.7))
-		var up := 0.25 * (1.0 - absf(p.x - x0 - 7.4) / 1.0)
+		var p := Vector3(bxc + _rng.randf_range(-0.7, 0.7), 0.0, _rng.randf_range(-2.7, -1.8))
+		var up := 0.25 * (1.0 - absf(p.x - bxc) / 0.8)
 		p.y = maxf(up, 0.0) * _rng.randf()
 		var c: Color = [Color("#3f7a4a"), Color("#7a4a2a"), Color("#d8e0dc")][_rng.randi() % 3]
 		cyl("bottle", p, 0.035, 0.035, 0.24, 6, c)
-	_tricycle(Vector3(x1 - 1.6, 0.0, -2.0), [Color("#b08a5c"), Color("#a98457")], "cardboard")
-	_add_lamp(Vector3(x0 + 3.0, 2.2, -2.0), Color(1.0, 0.8, 0.55), 6.0, 1.1, 0.2)
+	# 墙头伸出来一个灯泡
+	tube("metal", PackedVector3Array([Vector3(x0 + 1.5, 1.95, -3.1), Vector3(x0 + 1.5, 2.15, -2.85), Vector3(x0 + 1.5, 2.1, -2.6)]), 0.012, 4)
+	cyl("lamp", Vector3(x0 + 1.5, 1.94, -2.6), 0.035, 0.04, 0.12, 8)
+	_add_lamp(Vector3(x0 + 1.5, 1.8, -2.3), Color(1.0, 0.8, 0.55), 6.0, 1.1, 0.2)
 
 
 ## 大秤：童年到中年是一杆吊在三脚架上的大杆秤、秤砣比人头大；老了换成电子台秤，老秤靠在墙上
 func _scale_eras() -> void:
-	var sx := 28.2
+	var sx := 28.6
 	var old := Node3D.new()
 	add_child(old)
 	_begin()
@@ -358,7 +373,7 @@ func _scale_eras() -> void:
 
 func _bulbs() -> void:
 	var y := 2.62
-	var z := BZ - 0.3
+	var z := BZ + 0.08  # 挂在棚子帘子前头（不然灯泡全让帘子挡了）
 	var pts: Array = [-0.5, 4.0, 8.4, 12.8, 15.2]
 	for i in pts.size() - 1:
 		var a := Vector3(pts[i], y, z)

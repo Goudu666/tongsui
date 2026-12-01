@@ -102,8 +102,8 @@ func _initialize() -> void:
 				if m is ShaderMaterial and (m as ShaderMaterial).shader == b.SURF:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
-		# 敞着前脸的屋里（学校教室剖面、车棚）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle"])
+		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子）：2D 的雪片不往里落，登记的得是真有的盒子
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
@@ -330,7 +330,7 @@ func _initialize() -> void:
 	st5.free()
 	st6.free()
 	if fails == 0:
-		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
+		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学/河对岸/早市 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
 
 

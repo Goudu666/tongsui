@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "e3eca2d5e44a",
+ "version": "c80e73d347f7",
  "events": [
   {
    "id": "m_rise",
@@ -84597,6 +84597,18 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_car_key",
+    "title": "车和钥匙",
+    "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。",
+    "requires": {
+     "flags": [
+      "fam_rich",
+      "fam_poor"
+     ],
+     "minClose": 50
+    }
+   },
+   {
     "id": "e_sea",
     "title": "海那边",
     "text": "一个去了海那边，扎下了根。隔些日子来个电话，问河边那棵柳树还在不在。",
@@ -84712,6 +84724,77 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_sing_out",
+    "title": "点一首",
+    "text": "一个唱出了点名气，台底下有人举牌子。回老楼那回，对门只点了一首：小时候楼道里唱的那个。",
+    "requires": {
+     "flags": [
+      "rx_fw_sing_out"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_sea_back",
+    "title": "下船",
+    "text": "一个去海那边干了些年，又回来了。下船那天没告诉家里，码头上倒站着一个人，手里攥着张船期表。",
+    "requires": {
+     "flags": [
+      "rx_fa_sea",
+      "came_back"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_south",
+    "title": "一箱橘子",
+    "text": "一个去了南边的厂，在那边扎下了。每年冬天寄来一箱橘子，箱子上写的还是三楼对门。",
+    "requires": {
+     "flags": [
+      "rx_fh_road_settle"
+     ],
+     "minClose": 25,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_north_up",
+    "title": "头一顿",
+    "text": "一个往北边倒货挣着了钱。头一顿像样的饭，没下馆子，是在对门家饭桌上吃的。",
+    "requires": {
+     "flags": [
+      "rx_fa_north_up"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_night_school",
+    "title": "十点的灯",
+    "text": "一个白天上班，晚上念夜大。那三年，对门的灯总陪着亮到十点，等楼道里响起自行车的铃。",
+    "requires": {
+     "flags": [
+      "rx_fh_quota_done"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
     "id": "e_confidant",
     "title": "老朋友",
     "text": "没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是对门。",
@@ -84811,18 +84894,6 @@ var CONTENT: Content = {
      ],
      "maxRate": 30,
      "minClose": 60
-    }
-   },
-   {
-    "id": "e_car_key",
-    "title": "车和钥匙",
-    "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。",
-    "requires": {
-     "flags": [
-      "fam_rich",
-      "fam_poor"
-     ],
-     "minClose": 50
     }
    },
    {
@@ -87534,6 +87605,11 @@ var CONTENT: Content = {
    "e_watch": "半路学了门手艺。",
    "e_other_one": "心里先装过另一个人。",
    "e_late_pair": "老了，有人搭了伙。",
+   "e_sing_out": "唱出了名，回来只点一首。",
+   "e_sea_back": "码头上有人等。",
+   "e_south": "去了南边，冬天有箱橘子。",
+   "e_north_up": "头一顿饭。",
+   "e_night_school": "有人念夜大，有灯陪着。",
    "e_two_families": "各自成了家，还常走动。",
    "e_strangers": "对门的事，一回回都没赶上。",
    "e_own_ways": "长大以后，各忙各的。",

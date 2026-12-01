@@ -333,7 +333,12 @@ static func _stats(life: Dictionary, p: Dictionary, r: String) -> Dictionary:
 		var fin := float(now.get(k, 0.0)) if _num(now.get(k)) else 0.0
 		var b := float(born.get(k, fin)) if _num(born.get(k)) else fin
 		if _num(kept.get(k)):
-			out[k] = {"born": points(b), "peak": maxi(points(fin), points(minf(10.0, float(kept[k])))), "final": points(fin)}
+			# 部署那天还在过的一辈子：服务器从那天才开始记，前半辈子到过的高点只有日志里加回去的知道。
+			# 加回去的比记的高出 2 分以上才信它（差一两分是每天按 0.01 存出来的零头）
+			var pk := float(kept[k])
+			if float(peak[k]) - pk >= 0.2:
+				pk = float(peak[k])
+			out[k] = {"born": points(b), "peak": maxi(points(fin), points(minf(10.0, pk))), "final": points(fin)}
 			continue
 		# 一天天加回去，封顶的那项常差个零点零几到不了 10：离 10 不到 0.05 就算到过顶
 		var pk := float(peak[k])

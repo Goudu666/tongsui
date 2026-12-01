@@ -379,6 +379,15 @@ func _initialize() -> void:
 	check(int(kq.mind.peak) == 94 and int(kq.body.peak) == 63 and int(kq.body.final) == 50, "服务器记的最高是准数，半截日志也用：%s" % str(kq))
 	kept.persons.qing.peak = {"body": 4.0}
 	check(int(LifeSummary.build(kept, content, names).people.qing.stats.body.peak) == 50, "记的最高比现在还低：取现在的")
+	# 部署那天还在过的一辈子：服务器从那天才开始记（心智记的 8.9），日志加回去前半辈子到过 10：信日志的
+	var mid := life.duplicate(true)
+	mid.persons.qing.peak = {"body": 5.0, "mind": 8.9, "charm": 3.0, "luck": 2.0}
+	var mq: Dictionary = LifeSummary.build(mid, content, names).people.qing.stats
+	check(int(mq.mind.peak) == 100, "半路才开始记的：日志里加回去更高就用加回去的：%s" % str(mq.mind))
+	var drift_kept := drift.duplicate(true)
+	drift_kept.persons.qing.peak = {"body": 5.0, "mind": 10.0, "charm": 2.99, "luck": 2.0}
+	var dk: Dictionary = LifeSummary.build(drift_kept, content, names).people.qing.stats.charm
+	check(int(dk.peak) == int(dk.final), "加回去的只多零头：用记的：%s" % str(dk))
 
 	# 积蓄两边一个字号
 	var rich := life.duplicate(true)

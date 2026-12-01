@@ -97,7 +97,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，`eff[r]` 是现在做事的效率 |
 | 8 EVENT | s→c | `{event, locks}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的 |
 | 9 ERROR | s→c | `{message}` |
-| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track}}`，一天结束带 `gains`（每人今天长了多少） |
+| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track}}`，一天结束带 `gains`（每人今天长了多少）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
 | 11 PRESENCE | s→c | `{online, protocols}` |
 | 12 PING | c→s | `{t}` 每 2 秒，测延迟 |
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |

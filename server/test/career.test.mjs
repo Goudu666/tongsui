@@ -434,3 +434,31 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   assert.equal(meet(back, "qing", "m_rise").up_away, opt(RISE, "up_away").lock);
   console.log(`✓ 老存档：${JOBS.length} 个行当没 rank 还是原来那条路、原来的工钱、争到位子照旧乘 / 过了 26 岁的只看得见熬出来 / 36 岁照样过 / 回了城的不看外地的路`);
 }
+
+// ---------- 每天收工记下走的路（day 的 track）：关口以外换的路（辍学、下岗、摆摊）也留得下，结局页「一生」的一路按它画 ----------
+{
+  const s = G("lifeCreate")(21, C);
+  G("lifeConfirm")(s, C, "qing", NAMES);
+  G("lifeConfirm")(s, C, "mei", NAMES);
+  for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+  s.turn = turnAtAge(16);
+  for (const r of ROLES) s.persons[r].flags.push("school_near");
+  const endDay = () => { G("worldStartDay")(s, C); s.world.fate = { mirror: null, qing: null, mei: null }; return G("lifeEndDay")(s, C).find((e) => e.kind === "day"); };
+  const d1 = endDay();
+  assert.ok(d1.track && d1.track.qing.startsWith("senior") && d1.track.mei.startsWith("senior"), `头一回记：两个人都记上 ${JSON.stringify(d1.track)}`);
+  assert.equal(endDay().track, undefined, "路没变的日子不记");
+  s.persons.qing.flags.push("dropout");
+  const d3 = endDay();
+  assert.deepEqual(J(d3.track), { qing: "dropout" }, "只记换了路的那个人");
+  assert.equal(G("lifeLastTrack")(s, "qing"), "dropout");
+  // 关口上记的路也算「上回记下的」：关口刚记过就不重复记
+  s.log.push({ turn: s.turn, age: G("lifeTimeAt")(s.turn).age, kind: "milestone", events: { qing: "m_x", mei: null }, choices: {}, results: { qing: { track: "first_job" } } });
+  assert.equal(G("lifeLastTrack")(s, "qing"), "first_job");
+  assert.equal(G("lifeLastTrack")(s, "mei"), d1.track.mei);
+  // 走了的人不记
+  s.persons.mei.alive = false;
+  s.persons.mei.flags.push("dropout");
+  const d4 = endDay();
+  assert.ok(!d4.track || d4.track.mei === undefined, "走了的人不记");
+  console.log("✓ 一天收工记走的路：头一回都记 / 没变不记 / 只记换了的人 / 关口记过的算数 / 走了的不记");
+}

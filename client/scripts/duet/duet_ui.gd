@@ -8,7 +8,7 @@ extends RefCounted
 ##   _on_log_entries       回话的结算（solo 且带 duet.echo）→ show_echo
 ##   _on_snapshot          进了世界以后 → on_snapshot（有欠着的话就问）
 ##   _close_modal          弹窗关了 → check_owed（下一句）
-##   _show_ending          → ending_lines
+##   （结局页那几句闲话由 ui/life_summary.gd 自己从 life.duet.epitaph 读：最后一句放纸底下，前面的跟着写小字）
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -219,14 +219,3 @@ func show_echo(e: Dictionary) -> void:
 		m._label(box, "\n".join(lines.map(func(l): return str(l))), 32, P.INK_SOFT)
 	m._primary(box, "嗯", m._close_modal)
 	m._gap(box, 4)
-
-
-# ----------------------------------------------------------------------
-# 一生结束时多出来的几句
-# ----------------------------------------------------------------------
-
-func ending_lines() -> Array:
-	var d: Variant = m.life.get("duet")
-	if d is Dictionary and d.get("epitaph") is Array:
-		return d.epitaph
-	return []

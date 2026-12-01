@@ -213,6 +213,16 @@ function lifeTrack(c: Content, p: Person, age: number): Track {
   return c.tracks[c.tracks.length - 1];
 }
 
+/** 日志里最后记下的这个人走的路：关口上的 results.track，或者一天小结里的 track。都没有是 "" */
+function lifeLastTrack(s: LifeState, role: Role): string {
+  for (var i = s.log.length - 1; i >= 0; i--) {
+    var e = s.log[i];
+    if (e.track && e.track[role]) return e.track[role]!;
+    if (e.kind === "milestone" && e.results && e.results[role]) return e.results[role]!.track;
+  }
+  return "";
+}
+
 function lifeRound1(v: number): number {
   return Math.round(v * 10) / 10;
 }
@@ -832,6 +842,13 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
       }
       if (!summary.gains) summary.gains = {};
       summary.gains[ROLES[i]] = gain;
+    }
+    // 这一天收工时走在哪条路上：和上回记下的不一样才记。关口以外换的路（辍学、下岗、摆摊、到岁数退下来）只有这里记得住，
+    // 结局页「一生」那张纸的「一路」按它画（client/scripts/ui/life_summary.gd）
+    var road = lifeTrack(c, p, prevAge).id;
+    if (road !== lifeLastTrack(s, ROLES[i])) {
+      if (!summary.track) summary.track = {};
+      summary.track[ROLES[i]] = road;
     }
     // 回合之间的日子：需求回到日常水平，心情慢慢回归
     p.needs.hunger = 75;

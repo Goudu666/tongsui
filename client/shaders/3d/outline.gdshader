@@ -5,11 +5,17 @@ render_mode unshaded, cull_front, shadows_disabled, fog_disabled;
 
 uniform vec3 col : source_color = vec3(0.2, 0.15, 0.15);
 uniform float width = 0.005;
+// 远处街坊的低模（figure3d 的 set_lite）：部件并成一张网格，线色按顶点里的底色（UV、UV2.x）配，配法同 figure3d._outline
+uniform float vcol = 0.0;
+uniform float line_k = 0.42;
+
+varying vec3 vline;
 
 void vertex() {
 	VERTEX += normalize(NORMAL) * width;
+	vline = vec3(UV.x * line_k + 0.07, UV.y * line_k * 0.9 + 0.035, UV2.x * line_k * 0.84 + 0.03);
 }
 
 void fragment() {
-	ALBEDO = col;
+	ALBEDO = vcol > 0.5 ? vline : col;
 }

@@ -131,7 +131,43 @@ const bench = S.events.find((e) => e.id === "s7_bench");
 assert.ok(bench.options.some((o) => o.requires?.flags?.includes("p_knock")) && bench.options.some((o) => o.requires?.flags?.includes("p_note")));
 assert.ok(S.events.some((e) => e.chapter === 7 && (e.requires.flags ?? []).includes("p_capsule")));
 
+// ---------- 3b) 主线认得这两个人：家境差、处淡了、吵翻了、对门不在了，读到的是不一样的那一份 ----------
+// 按章里最后一天挑一遍 21 件，跟「小康对小康、处得一般」那一世比，看有几件换了写法
+let knows = "";
+{
+  const run = (Pq, Pm, close, meiAlive = true) => {
+    const ids = [];
+    for (let n = 1; n <= 7; n++) for (const v of beatsOf(n)) {
+      const g = pick(v, n === 7 ? 70 : S.chapters[n - 1].ages[1], { qing: { alive: true, flags: Pq }, mei: { alive: meiAlive, flags: Pm } }, { close, sync: 30, distance: 0 });
+      ids.push(g.mirror ? g.mirror : g.qing);
+    }
+    return ids;
+  };
+  const changed = (a, b) => a.filter((e, i) => e.id !== b[i].id);
+  const base = run([], [], 40);
+  // 一个殷实一个清贫：一起过的那一份写的是两家的差别（条件里两个标记都要）
+  const gap = changed(run(["fam_rich"], ["fam_poor"], 40), base);
+  assert.ok(gap.length >= 6, `殷实对清贫只有 ${gap.length} 件换了写法：${gap.map((e) => e.id).join(" ")}`);
+  for (const e of gap) assert.ok(["fam_rich", "fam_poor"].some((f) => (e.requires.flags ?? []).includes(f)), `${e.id}：殷实对清贫换上的变体应该看家境`);
+  // 处淡了（亲近 5）：第三章起读到的是淡了的那一份
+  const thin = changed(run([], [], 5), base);
+  assert.ok(thin.length >= 10, `处淡了只有 ${thin.length} 件换了写法：${thin.map((e) => e.id).join(" ")}`);
+  for (const e of thin) assert.ok(e.requires.maxClose != null, `${e.id}：处淡了换上的变体应该有 maxClose`);
+  // 吵翻了：从第四章年三十起，大多数件读到的是冷的那一份
+  const shut = run(["p_estranged"], ["p_estranged"], 5).slice(11);
+  const cold = shut.filter((e) => e.requires.maxClose != null || (e.requires.flags ?? []).includes("p_estranged"));
+  assert.ok(cold.length >= 8, `吵翻以后只有 ${cold.length}/${shut.length} 件是冷的：${shut.map((e) => e.id).join(" ")}`);
+  assert.ok(shut.some((e) => (e.requires.flags ?? []).includes("p_estranged")), "吵翻了要有专门写给吵翻的变体");
+  // 对门不在了：埋过的线（敲门、刻名字、盒子、纸条……）在一个人的那一份里还接得上
+  const P_ALL = ["p_knock", "p_capsule", "p_wall_names", "p_note", "p_promise", "p_bridge"];
+  const lone = changed(run(P_ALL, [], 40, false).slice(12), run([], [], 40, false).slice(12));
+  assert.ok(lone.length >= 4, `对门不在了，埋过的线只在 ${lone.length} 件里接上：${lone.map((e) => e.id).join(" ")}`);
+  for (const e of lone) assert.ok(e.requires.alone === true && (e.requires.flags ?? []).some((f) => P_ALL.includes(f)), `${e.id}：应该是写给一个人、读埋线标记的`);
+  knows = `殷实对清贫 ${gap.length} 件换写法 / 处淡了 ${thin.length} 件 / 吵翻以后 ${cold.length}/${shut.length} 件是冷的 / 对门不在了 ${lone.length} 件接上埋下的线`;
+}
+
 console.log(`✓ 主线：${S.chapters.length} 章 ${S.events.length} 个变体，${combos} 种两人组合都有得过`);
+console.log(`✓ 主线认得两个人：${knows}`);
 
 // ---------- 5) 引擎：全影子人生里每章三件都过到 ----------
 {
@@ -267,7 +303,7 @@ console.log(`✓ 主线：${S.chapters.length} 章 ${S.events.length} 个变体�
     assert.ok(!G("storyTight")(C, S.chapters[4]) && !G("storyTight")(C, S.chapters[5]), "第五、六章各有四个空日子，不紧");
     G("worldStartDay")(s, C);
     assert.ok(s.world.fate.milestone, "60 岁那天有关口");
-    assert.equal(s.world.fate.mirror, "s7_park", "退休那天也排上第七章第一件");
+    assert.ok(String(s.world.fate.mirror).startsWith("s7_park"), `退休那天也排上第七章第一件：${s.world.fate.mirror}`);
     const SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
     const seen = [];
     for (let k = 0; G("lifeTimeAt")(s.turn).age <= 70 && s.phase === "life" && k < 400000; k++) {
@@ -284,7 +320,7 @@ console.log(`✓ 主线：${S.chapters.length} 章 ${S.events.length} 个变体�
     // （只剩一条路的关口不弹窗、直接记进长卷，所以按长卷 s.log 的先后查，不按弹出来的事件）
     const logged = s.log.map((e) => `${e.age}:${e.events.qing}`);
     for (const [age, ms, id] of [[60, "m_retire", "s7_park"], [70, "m_evening", "s7_bench"]]) {
-      const a = logged.indexOf(`${age}:${ms}`), b = logged.indexOf(`${age}:${id}`);
+      const a = logged.indexOf(`${age}:${ms}`), b = logged.findIndex((x) => x.startsWith(`${age}:${id}`));
       assert.ok(a >= 0 && b > a, `${age} 岁那天关口要在 ${id} 前面：${logged.filter((x) => x.startsWith(age + ":")).join(" ")}`);
     }
     for (const x of seen) { const [, got, want] = x.match(/(\w+)=(\w+)/); assert.equal(got, want, `发生在自己那一段：${seen.join(" ")}`); }

@@ -23,7 +23,7 @@ hidden:
   - r_again
   - r_four_names
 
-sad: [e_drifted, e_nod, l_early]
+sad: [e_drifted, e_two_roads, e_knock_far, e_nod, l_early]
 
 riddles:
   # 两个人
@@ -31,15 +31,19 @@ riddles:
   e_white_hair: 成了一家，到老还亲。
   e_dinner_table: 成了一家，吵也吵不散。
   e_confidant: 没成一家，做了一辈子的老朋友。
-  e_reunited: 走散了，又在河边碰上。
+  e_reunited: 走散了，后来又说上了话。
   e_partners: 两个人合开一间铺子。
   e_neighbors: 拉过钩，后来也没搬远。
   e_unsaid: 有句话，只有一个人说出了口。
   e_letter: 离得远，有封信没回。
   e_kindred: 不常见面，心里有数。
+  e_knock: 隔着门敲过三下，到老还这么敲。
+  e_car_key: 家底差得远，照样走动了一辈子。
   e_lifelong: 从小到老，一直走动。
   e_far: 一个走远了，还惦记着。
-  e_drifted: 吵翻了，再没见过。
+  e_drifted: 吵翻了，就不来往了。
+  e_two_roads: 家底差得远，路越走越开。
+  e_knock_far: 生分了，那三下还记得。
   e_nod: 慢慢地，就生分了。
   e_doors: 住过对门。
   # 一个人
@@ -81,6 +85,7 @@ says:
   p_missed: 有句话说出口
   p_unanswered: 一封没回的信
   p_capsule: 去河边埋个盒子
+  p_knock: 三岁时隔着门敲三下
   p_estranged: 吵翻过那一回
   x_same_year: 同一年走
   x_many_mirrors: 多遇上几回想到一块儿的事

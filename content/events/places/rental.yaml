@@ -59,7 +59,7 @@
     - id: pay
       text: 认了
       tags: [responsible]
-      cost: 3
+      cost: 2
       effects: { self: { mood: -2 } }
     - id: talk
       text: 找房东说说

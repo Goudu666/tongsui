@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "b734d0373285",
+ "version": "ff614e7219d7",
  "events": [
   {
    "id": "m_rise",
@@ -7390,7 +7390,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 8,
+     "cost": 4,
      "effects": {
       "self": {
        "body": 0.5,
@@ -7574,7 +7574,7 @@ var CONTENT: Content = {
      "tags": [
       "solitude"
      ],
-     "cost": 6,
+     "cost": 3,
      "effects": {
       "self": {
        "mood": 2,
@@ -14651,7 +14651,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "mind": 0.5
@@ -15193,7 +15193,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "charm": 0.3,
@@ -15212,7 +15212,7 @@ var CONTENT: Content = {
      "tags": [
       "patient"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "mood": 3
@@ -15976,7 +15976,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "mood": 5
@@ -19777,7 +19777,7 @@ var CONTENT: Content = {
     {
      "id": "buy",
      "text": "攒钱买一只好的",
-     "cost": 2,
+     "cost": 1,
      "tags": [
       "competitive"
      ],
@@ -20416,7 +20416,7 @@ var CONTENT: Content = {
     {
      "id": "stub",
      "text": "把票根也攒上",
-     "cost": 2,
+     "cost": 1,
      "tags": [
       "adventure"
      ],
@@ -32970,7 +32970,8 @@ var CONTENT: Content = {
    "hint": "对门在楼道里站着。",
    "requires": {
     "minAge": 51,
-    "maxAge": 57
+    "maxAge": 57,
+    "alone": false
    },
    "title": "看海",
    "text": "楼道里，对门说退了休想去看一回海。说完自己先笑了：说说而已。",
@@ -33023,8 +33024,8 @@ var CONTENT: Content = {
    ],
    "resonance": {
     "save": {
-     "text": "两个人各找了个铁盒子。谁也没说存了多少，路过楼道都拍一下对方的门。",
-     "memory": "两个铁盒子",
+     "text": "两个人各在褥子底下压了一沓钱。谁也不说存了多少，楼道里碰见，只问一句：够了没？",
+     "memory": "褥子底下的钱",
      "bond": {
       "close": 3,
       "sync": 2
@@ -33429,12 +33430,12 @@ var CONTENT: Content = {
     "maxAge": 78,
     "alone": false
    },
-   "title": "陪床",
-   "text": "楼里老刘住院了，儿女在外地，床边一下午没人。",
+   "title": "三瓶奶",
+   "text": "楼里一位老街坊住院了，儿女在外地。他家门口的奶瓶攒了三瓶。",
    "options": [
     {
      "id": "both",
-     "text": "叫上对门一块儿去",
+     "text": "叫上对门去医院看看",
      "tags": [
       "gentle"
      ],
@@ -33452,7 +33453,7 @@ var CONTENT: Content = {
     },
     {
      "id": "self",
-     "text": "自己去坐一下午",
+     "text": "熬锅汤送过去",
      "tags": [
       "responsible"
      ],
@@ -33468,7 +33469,7 @@ var CONTENT: Content = {
     },
     {
      "id": "phone",
-     "text": "打个电话问问",
+     "text": "替他把奶瓶收进来",
      "tags": [
       "solitude"
      ],
@@ -36931,6 +36932,7 @@ var CONTENT: Content = {
      ],
      "effects": {
       "self": {
+       "body": 0.3,
        "energy": -10
       },
       "other": {},
@@ -37296,21 +37298,22 @@ var CONTENT: Content = {
    "kind": "mirror",
    "stage": "middle",
    "seasons": [],
-   "weight": 2,
+   "weight": 6,
    "where": "river",
    "when": [
     1080,
     1320
    ],
-   "hint": "河边的长椅有人坐着。",
+   "hint": "河边风大。",
    "requires": {
     "minAge": 39,
     "flags": [
-     "p_married"
-    ]
+     "laid_off"
+    ],
+    "alone": false
    },
    "title": "存折",
-   "text": "家里的积蓄赔进去一大半。晚上两个人在河边坐着，存折在一个人兜里，谁也没拿出来。",
+   "text": "丢了一份活儿，存折上的数一月比一月小。晚上两个人靠着河边栏杆，谁也没把它掏出来。",
    "options": [
     {
      "id": "work",
@@ -37362,8 +37365,8 @@ var CONTENT: Content = {
    ],
    "resonance": {
     "work": {
-     "text": "两个人同时说明天去找活。说完对着看了一眼，又同时说：你在家歇着。",
-     "memory": "你在家歇着",
+     "text": "两个人同时说明天去找活。说完对着看了一眼，又同时说：你先歇两天。",
+     "memory": "你先歇两天",
      "bond": {
       "sync": 3,
       "close": 4
@@ -37390,7 +37393,7 @@ var CONTENT: Content = {
     }
    },
    "dissonance": {
-    "text": "话说岔了，就没再往下说。回家的路上，两只手揣在一个兜里，存折在另一个兜里。",
+    "text": "话说岔了，就没再往下说。回去的路上，两个人走得很慢。那本存折一直揣在兜里，没掏出来。",
     "bond": {
      "close": 1
     },
@@ -46323,7 +46326,7 @@ var CONTENT: Content = {
      "tags": [
       "adventure"
      ],
-     "cost": 6,
+     "cost": 3,
      "effects": {
       "self": {
        "mood": 10,
@@ -46356,7 +46359,7 @@ var CONTENT: Content = {
      "tags": [
       "gentle"
      ],
-     "cost": 4,
+     "cost": 2,
      "effects": {
       "self": {
        "mood": 5,
@@ -55837,7 +55840,7 @@ var CONTENT: Content = {
      "tags": [
       "gentle"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "mood": 2
@@ -57145,6 +57148,81 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "tp_mid_allowance",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 19,
+    "maxAge": 21,
+    "notFlags": [
+     "fam_rich",
+     "fam_poor",
+     "dropout",
+     "work_early"
+    ]
+   },
+   "title": "生活费",
+   "text": "家里按月寄来的生活费不多不少。汇款单背面总有一行字：别省着，吃好。",
+   "options": [
+    {
+     "id": "save",
+     "text": "每月扣下一截存着",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 4
+     }
+    },
+    {
+     "id": "books",
+     "text": "都换成了书",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "eat",
+     "text": "照那行字，吃好",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "tp_mid_tutor",
    "kind": "solo",
    "stage": "teen",
@@ -57186,7 +57264,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
+     "cost": 1,
      "effects": {
       "self": {
        "mind": 0.8
@@ -57269,7 +57347,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 10,
+     "cost": 5,
      "effects": {
       "self": {
        "charm": 0.3
@@ -61600,112 +61678,6 @@ var CONTENT: Content = {
    "catches": []
   },
   {
-   "id": "y_last_jianbing",
-   "kind": "mirror",
-   "stage": "young",
-   "seasons": [],
-   "weight": 3,
-   "where": "breakfast",
-   "when": [
-    390,
-    600
-   ],
-   "hint": "早点铺的鏊子刚烧热。",
-   "requires": {
-    "maxAge": 19
-   },
-   "title": "最后一套",
-   "text": "要走的那个早上，早点铺老板一眼认出了你们：「还是老样子？」鏊子上的面糊滋滋地响，脚边各立着一只行李箱。",
-   "options": [
-    {
-     "id": "eat",
-     "text": "俩鸡蛋，多放葱花",
-     "tags": [
-      "gentle"
-     ],
-     "effects": {
-      "self": {
-       "hunger": 20,
-       "mood": 10
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "pack",
-     "text": "打包，路上吃",
-     "tags": [
-      "responsible"
-     ],
-     "effects": {
-      "self": {
-       "hunger": 10,
-       "mood": 5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "treat",
-     "text": "抢着给对门付钱",
-     "tags": [
-      "competitive"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5
-      },
-      "other": {
-       "mood": 5
-      },
-      "bond": {},
-      "flags": []
-     }
-    }
-   ],
-   "resonance": {
-    "eat": {
-     "text": "你们蹲在铺子门口的台阶上吃，跟八岁那年一样烫嘴。谁也没提几点的车。",
-     "memory": "最后一套煎饼",
-     "bond": {
-      "sync": 3,
-      "close": 3
-     },
-     "flags": []
-    },
-    "pack": {
-     "text": "两个塑料袋，挂在两只行李箱的拉杆上，晃晃悠悠地往两个方向去了。",
-     "memory": "两个塑料袋",
-     "bond": {
-      "sync": 3,
-      "close": 2
-     },
-     "flags": []
-    },
-    "treat": {
-     "text": "两只手同时把钱拍在案板上。老板谁的也没收：「走吧，回来再说。」",
-     "memory": "回来再说",
-     "bond": {
-      "sync": 2,
-      "close": 3
-     },
-     "flags": []
-    }
-   },
-   "dissonance": {
-    "text": "一个人蹲在台阶上吃，一个人拎着袋子站着，说了句「我得走了」。葱花还在鏊子上冒热气。",
-    "bond": {
-     "close": 0
-    },
-    "flags": []
-   },
-   "catches": []
-  },
-  {
    "id": "y_dorm_good",
    "kind": "solo",
    "stage": "young",
@@ -61719,14 +61691,17 @@ var CONTENT: Content = {
     "maxAge": 21,
     "flags": [
      "uni_away"
+    ],
+    "notFlags": [
+     "retake"
     ]
    },
-   "title": "上铺的问题",
-   "text": "大学的图书馆比整片河畔里还大。宿舍熄了灯，上铺的同学探下头来问：「你们天津人，是不是都会说相声？」",
+   "title": "梦话",
+   "text": "大学宿舍熄了灯，上铺的同学探下头来：「你昨晚说梦话，喊了个名字。」",
    "options": [
     {
      "id": "study",
-     "text": "不会，我得看书",
+     "text": "拧开手电，接着看书",
      "tags": [
       "competitive"
      ],
@@ -61742,14 +61717,14 @@ var CONTENT: Content = {
     },
     {
      "id": "guankou",
-     "text": "当场来一段贯口",
+     "text": "说是对门的，一块儿长大",
      "tags": [
       "adventure"
      ],
      "effects": {
       "self": {
        "charm": 1,
-       "mood": 10
+       "mood": 5
       },
       "other": {},
       "bond": {},
@@ -61943,80 +61918,6 @@ var CONTENT: Content = {
    "catches": []
   },
   {
-   "id": "y_dorm_first",
-   "kind": "solo",
-   "stage": "young",
-   "seasons": [],
-   "weight": 2,
-   "where": null,
-   "when": null,
-   "hint": null,
-   "requires": {
-    "maxAge": 21,
-    "flags": [
-     "school_far"
-    ]
-   },
-   "title": "新宿舍",
-   "text": "新宿舍的第一晚，对床的同学蒙着被子哭。你高中住了三年校，本以为自己早就不会想家了。",
-   "options": [
-    {
-     "id": "tissue",
-     "text": "递过去一包纸",
-     "tags": [
-      "gentle"
-     ],
-     "effects": {
-      "self": {
-       "charm": 1,
-       "mood": 5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "cry",
-     "text": "也蒙上被子",
-     "tags": [
-      "solitude"
-     ],
-     "effects": {
-      "self": {
-       "mood": -10
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "write",
-     "text": "爬起来给对门写信",
-     "tags": [
-      "gentle",
-      "patient"
-     ],
-     "effects": {
-      "self": {
-       "mind": 1
-      },
-      "other": {
-       "mood": 5
-      },
-      "bond": {
-       "close": 1
-      },
-      "flags": []
-     }
-    }
-   ],
-   "resonance": null,
-   "dissonance": null,
-   "catches": []
-  },
-  {
    "id": "y_homesick",
    "kind": "solo",
    "stage": "young",
@@ -62034,7 +61935,7 @@ var CONTENT: Content = {
    "options": [
     {
      "id": "argue",
-     "text": "跟摊主掰扯掰扯",
+     "text": "跟摊主说该怎么摊",
      "tags": [
       "competitive"
      ],
@@ -62084,111 +61985,6 @@ var CONTENT: Content = {
    ],
    "resonance": null,
    "dissonance": null,
-   "catches": []
-  },
-  {
-   "id": "y_hallway_29",
-   "kind": "mirror",
-   "stage": "young",
-   "seasons": [],
-   "weight": 3,
-   "where": "hallway",
-   "when": [
-    600,
-    1080
-   ],
-   "hint": "楼道里一股浆糊味。",
-   "requires": {
-    "minAge": 19
-   },
-   "title": "腊月二十九",
-   "text": "腊月二十九，楼道里一股浆糊味。两家门上的旧春联都褪成了粉色，暖气片上晾着刚买回来的福字。都回来了。",
-   "options": [
-    {
-     "id": "paste",
-     "text": "帮对门把福字贴上",
-     "tags": [
-      "gentle"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5
-      },
-      "other": {
-       "mood": 5
-      },
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "mark",
-     "text": "比比门框上的刻度",
-     "tags": [
-      "adventure"
-     ],
-     "effects": {
-      "self": {
-       "mood": 10
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "talk",
-     "text": "靠着暖气片说话",
-     "tags": [
-      "patient"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5,
-       "energy": 5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    }
-   ],
-   "resonance": {
-    "paste": {
-     "text": "一个扶梯子一个贴，退后一看，两家的福字一个歪左一个歪右，像在互相点头。",
-     "memory": "点头的福字",
-     "bond": {
-      "sync": 3,
-      "close": 2
-     },
-     "flags": []
-    },
-    "mark": {
-     "text": "门框上最高那道铅笔印是十二岁画的。你们都比它高出一头，谁也不肯承认对方更高。",
-     "memory": "门框上的刻度",
-     "bond": {
-      "sync": 3,
-      "close": 3
-     },
-     "flags": []
-    },
-    "talk": {
-     "text": "外地的事说了一下午，浆糊在碗里干成了一块饼。暖气片还是那么烫手。",
-     "memory": "干掉的浆糊",
-     "bond": {
-      "sync": 2,
-      "close": 3
-     },
-     "flags": []
-    }
-   },
-   "dissonance": {
-    "text": "一个人搬来了梯子，一个人已经回了屋。福字最后是一个人贴的，有点歪。",
-    "bond": {
-     "close": 0
-    },
-    "flags": []
-   },
    "catches": []
   },
   {
@@ -62313,7 +62109,7 @@ var CONTENT: Content = {
     },
     {
      "id": "taste",
-     "text": "尝一口：介味儿不对",
+     "text": "尝一口：味儿不对",
      "tags": [
       "competitive"
      ],
@@ -62356,8 +62152,8 @@ var CONTENT: Content = {
      "flags": []
     },
     "taste": {
-     "text": "两个人同时说「介味儿不对」。小老板脸一红，老板在门口乐出了声：「听见没？」",
-     "memory": "介味儿不对",
+     "text": "两个人同时说「味儿不对」。小老板脸一红，老板在门口乐出了声：「听见没？」",
+     "memory": "味儿不对",
      "bond": {
       "sync": 3,
       "close": 3
@@ -62375,7 +62171,7 @@ var CONTENT: Content = {
     }
    },
    "dissonance": {
-    "text": "一个人在屋里吃，一个人在门口剥蒜，中间隔着一扇挂满哈气的玻璃。",
+    "text": "出门时，两个人都伸手替对方撩着棉门帘。老板攥着一把蒜在后头喊：「过年好！」",
     "bond": {
      "close": 0
     },
@@ -62676,7 +62472,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "新楼底下",
-   "text": "海河对岸又起了一栋楼，比楼顶能望见的一切都高。留下的那个人领着回来的那个人沿河走，一路都在说「这儿原来是……」",
+   "text": "海河对岸又起了一栋楼。留下的那个领着回来的那个沿河走，一路都在说「这儿原来是……」",
    "options": [
     {
      "id": "walk",
@@ -62721,7 +62517,7 @@ var CONTENT: Content = {
      "flags": []
     },
     "bridge": {
-     "text": "铁桥的漆刷新了，栏杆上那道小时候拿钥匙划的印子还在。一个走了一个留下，桥还是那座。",
+     "text": "铁桥的漆刷新了，栏杆上那道小时候拿钥匙划的印子还在。",
      "memory": "铁桥上的印子",
      "bond": {
       "sync": 3,
@@ -62750,12 +62546,12 @@ var CONTENT: Content = {
     600,
     1080
    ],
-   "hint": "车铺门口贴了张红纸。",
+   "hint": "车铺里扳手叮当响。",
    "requires": {
     "minAge": 22
    },
    "title": "车铺歇业",
-   "text": "车铺门口贴了张红纸：歇业。修车爷爷正把扳手一把一把擦干净，码进铁皮箱子。墙上的二胡还挂着。",
+   "text": "车铺门口贴了张纸：歇业。修车爷爷正把扳手一把一把擦干净，码进工具箱。墙上的二胡还挂着。",
    "options": [
     {
      "id": "fix",
@@ -62815,8 +62611,8 @@ var CONTENT: Content = {
      "flags": []
     },
     "carry": {
-     "text": "铁皮箱子死沉。爷爷在前头领路，你们一人抬一头，跟小时候抬西瓜一个姿势。",
-     "memory": "铁皮箱子",
+     "text": "工具箱死沉。爷爷在前头领路，你们一人抬一头，跟小时候抬西瓜一个姿势。",
+     "memory": "死沉的工具箱",
      "bond": {
       "sync": 3,
       "close": 2
@@ -62843,84 +62639,6 @@ var CONTENT: Content = {
    "catches": []
   },
   {
-   "id": "y_overtime",
-   "kind": "solo",
-   "stage": "young",
-   "seasons": [],
-   "weight": 3,
-   "where": null,
-   "when": null,
-   "hint": null,
-   "requires": {
-    "minAge": 22,
-    "maxAge": 27,
-    "notFlags": [
-     "dropout"
-    ]
-   },
-   "title": "最后一盏灯",
-   "text": "写字楼里只剩你这一盏灯。保洁阿姨把拖把推到你脚边，抬头问：「孩子，饭吃了吗？」",
-   "options": [
-    {
-     "id": "finish",
-     "text": "再撑一个钟头",
-     "tags": [
-      "competitive",
-      "responsible"
-     ],
-     "effects": {
-      "self": {
-       "mind": 1,
-       "energy": -20,
-       "mood": -5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "walk",
-     "text": "关电脑，走回去",
-     "tags": [
-      "solitude"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5,
-       "energy": 5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "text",
-     "text": "给对门发「睡了吗」",
-     "tags": [
-      "gentle"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5
-      },
-      "other": {
-       "mood": 5,
-       "energy": -5
-      },
-      "bond": {
-       "close": 1
-      },
-      "flags": []
-     }
-    }
-   ],
-   "resonance": null,
-   "dissonance": null,
-   "catches": []
-  },
-  {
    "id": "y_shared_flat",
    "kind": "solo",
    "stage": "young",
@@ -62935,7 +62653,7 @@ var CONTENT: Content = {
     "minDistance": 2
    },
    "title": "冰箱那一格",
-   "text": "合租屋的冰箱里，每样东西都贴着名字。你那一格放着家里寄来的一罐虾酱，室友说味儿太冲，熏得牛奶都不香了。",
+   "text": "合租屋的冰箱里，每样东西都贴着名字。你那格放着家里寄来的一罐虾酱，室友说熏得牛奶都不香了。",
    "options": [
     {
      "id": "hide",
@@ -62977,10 +62695,10 @@ var CONTENT: Content = {
      "tags": [
       "competitive"
      ],
+     "cost": 4,
      "effects": {
       "self": {
-       "mood": 5,
-       "luck": -1
+       "mood": 5
       },
       "other": {},
       "bond": {},
@@ -63149,7 +62867,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "周末的鱼",
-   "text": "留在天津的好处是每周都能回家吃饭，坏处是每周都要被问一句「打算嘛时候……」后半句随你妈心情换。今天熬的是鱼。",
+   "text": "礼拜天回家吃饭，鱼刚端上桌。你妈夹了一筷子搁你碗里：「打算嘛时候……」后半句没说出来。",
    "options": [
     {
      "id": "soon",
@@ -63333,7 +63051,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "你变了",
-   "text": "初二晚上，两个人在楼下喝了点酒。不知道谁先说了句「你变了」，话就收不住了，从这几年一直翻到小时候那只风筝。",
+   "text": "初二晚上，两个人在楼下喝了点酒。不知谁先说了句「你变了」，话就收不住了，一直翻到小时候那只风筝。",
    "options": [
     {
      "id": "sorry",
@@ -63345,7 +63063,9 @@ var CONTENT: Content = {
       "self": {
        "mood": -5
       },
-      "other": {},
+      "other": {
+       "mood": 3
+      },
       "bond": {},
       "flags": []
      }
@@ -63373,7 +63093,8 @@ var CONTENT: Content = {
      ],
      "effects": {
       "self": {
-       "mood": -5
+       "mood": -3,
+       "energy": -8
       },
       "other": {},
       "bond": {},
@@ -63519,7 +63240,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "楼顶的喜事",
-   "text": "楼顶晾床单的铁丝上挂满了红灯笼，两家的饭桌都搬了上来。两家的妈逢人就说：打这俩三岁起，我就知道有今天。",
+   "text": "楼顶晾床单的铁丝上挂满了红灯笼，两家的饭桌都搬了上来。两家的妈逢人就说：打这俩三岁起就知道有今天。",
    "options": [
     {
      "id": "vow",
@@ -63604,7 +63325,7 @@ var CONTENT: Content = {
     }
    },
    "dissonance": {
-    "text": "一个人还在认认真真念誓词，另一个人已经攥着手往楼梯口拽。满楼顶的人笑成一片，日子就这么开始了。",
+    "text": "红灯笼底下，两个人乱成了一团，手却一直攥着没松。满楼顶的人笑成一片。",
     "bond": {
      "close": 1
     },
@@ -63725,91 +63446,6 @@ var CONTENT: Content = {
    "catches": []
   },
   {
-   "id": "y_promise_door",
-   "kind": "mirror",
-   "stage": "young",
-   "seasons": [],
-   "weight": 2,
-   "where": "hallway",
-   "when": [
-    1080,
-    1320
-   ],
-   "hint": "楼道的声控灯亮了。",
-   "requires": {
-    "minAge": 25,
-    "flags": [
-     "p_promise"
-    ],
-    "notFlags": [
-     "p_estranged"
-    ]
-   },
-   "title": "还算数吗",
-   "text": "声控灯亮了又灭。站在两扇门中间，忽然想起小时候在这儿拉过钩：长大了也住对门。如今这层楼，只剩两家的爸妈。",
-   "options": [
-    {
-     "id": "mean",
-     "text": "那话我还算数",
-     "tags": [
-      "responsible"
-     ],
-     "effects": {
-      "self": {
-       "mood": 5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    },
-    {
-     "id": "laugh",
-     "text": "笑说小孩儿话",
-     "tags": [
-      "solitude"
-     ],
-     "effects": {
-      "self": {
-       "mood": -5
-      },
-      "other": {},
-      "bond": {},
-      "flags": []
-     }
-    }
-   ],
-   "resonance": {
-    "mean": {
-     "text": "两个人同时说了「算数」。没商量怎么算，可第二年，楼下中介的电话就多了起来。",
-     "memory": "还算数",
-     "bond": {
-      "sync": 3,
-      "close": 3,
-      "distance": -1
-     },
-     "flags": []
-    },
-    "laugh": {
-     "text": "「小孩儿话。」两个人都这么说，又都伸出了小拇指，在灯灭之前勾了一下。",
-     "memory": "黑里的拉钩",
-     "bond": {
-      "sync": 3,
-      "close": 2
-     },
-     "flags": []
-    }
-   },
-   "dissonance": {
-    "text": "一个说算数，一个笑着说小孩儿话。声控灯灭了，谁也没跺脚让它再亮。",
-    "bond": {
-     "close": -1
-    },
-    "flags": []
-   },
-   "catches": []
-  },
-  {
    "id": "y_come_back",
    "kind": "solo",
    "stage": "young",
@@ -63826,7 +63462,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "够不着的灯",
-   "text": "外地的房租又涨了。你爸在电话里说楼道的灯坏了，他够不着，等你回来再说。他没说是过年回来，还是别的什么回来。",
+   "text": "房租又涨了。你爸在电话里说楼道的灯坏了，他够不着，等你回来再说。没说是过年回来，还是别的什么回来。",
    "options": [
     {
      "id": "return",
@@ -63898,7 +63534,17 @@ var CONTENT: Content = {
    "when": null,
    "hint": null,
    "requires": {
-    "minAge": 26
+    "minAge": 27,
+    "notFlags": [
+     "job_labor",
+     "job_odd",
+     "army_placed",
+     "job_teach",
+     "job_trade",
+     "job_craft",
+     "job_succeed",
+     "dropout"
+    ]
    },
    "title": "抽屉里的信",
    "text": "公司要派你去更远的城市带一个新组，回来能升一级。工位的抽屉里，还压着一封写好没交的辞职信。",
@@ -63952,6 +63598,97 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "y_crossroad_sign",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "flags": [
+     "rx_r3_sign"
+    ],
+    "alone": false
+   },
+   "title": "门后的招牌",
+   "text": "那块招牌在门后头立了好些年，上头挂着雨衣。漆掉了一半，字还认得出来。",
+   "options": [
+    {
+     "id": "wall",
+     "text": "擦擦灰，挂到墙上",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "shelf",
+     "text": "锯开，钉个鞋架",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "mood": 2,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "show",
+     "text": "扛过去给对门看",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    },
+    {
+     "id": "sell",
+     "text": "卖给收旧货的",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
      }
     }
    ],
@@ -69025,7 +68762,7 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 3,
+     "cost": 2,
      "effects": {
       "self": {
        "mood": -2
@@ -82009,9 +81746,9 @@ var CONTENT: Content = {
    "option": "guankou",
    "stat": "charm",
    "dc": 6,
-   "pass": "一口气没换。上铺的鼓掌，床板直往下掉灰。",
+   "pass": "上铺的「哦」了一声，缩回去了，再没问过。",
    "fail": {
-    "text": "背到第七道菜卡了壳，上铺的替你接了下半句。",
+    "text": "越说越乱，上铺的笑出了声。往后谁接电话都喊：对门的找你。",
     "self": {
      "mood": -3
     },
@@ -82029,7 +81766,9 @@ var CONTENT: Content = {
     "self": {
      "mood": -10
     },
-    "flags": []
+    "flags": [
+     "rx_r3_sign"
+    ]
    }
   },
   {

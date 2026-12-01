@@ -615,7 +615,7 @@
     - id: crab
       text: 一咬牙，全买了
       tags: [adventure]
-      cost: 6
+      cost: 3
       effects: { self: { mood: 10, hunger: 15 } }
     - id: save
       text: 咽口唾沫，存起来
@@ -624,7 +624,7 @@
     - id: four
       text: 买四只，两只送对门
       tags: [gentle]
-      cost: 4
+      cost: 2
       effects: { self: { mood: 5, hunger: 10 }, other: { mood: 8, hunger: 10 }, bond: { close: 1 } }
     - id: shout
       text: 帮他吆喝，换两只

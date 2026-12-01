@@ -96,15 +96,15 @@
   option: guankou
   stat: charm
   dc: 6
-  pass: 一口气没换。上铺的鼓掌，床板直往下掉灰。
-  fail: { text: 背到第七道菜卡了壳，上铺的替你接了下半句。, self: { mood: -3 } }
+  pass: 上铺的「哦」了一声，缩回去了，再没问过。
+  fail: { text: 越说越乱，上铺的笑出了声。往后谁接电话都喊：对门的找你。, self: { mood: -3 } }
 
 - event: y_crossroad
   option: quit
   stat: luck
   dc: 5.5
   pass: 头一个月就开了张。
-  fail: { text: 铺子撑了半年。关门那天，你把招牌扛回了家。, self: { mood: -10 }, flags: [] }
+  fail: { text: 铺子撑了半年。关门那天，你把招牌扛回了家。, self: { mood: -10 }, flags: [rx_r3_sign] }
 
 - event: pl_rt_note
   option: talk

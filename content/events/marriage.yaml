@@ -88,7 +88,7 @@
     - id: bucket
       text: 拎桶接水
       tags: [responsible]
-      effects: { self: { energy: -10 } }
+      effects: { self: { body: 0.3, energy: -10 } }
     - id: wrench
       text: 去楼长家借扳手
       tags: [adventure]
@@ -222,11 +222,13 @@
   stage: middle
   where: river
   when: [1080, 1320]
-  hint: 河边的长椅有人坐着。
-  weight: 2
-  requires: { minAge: 39, flags: [p_married] }
+  hint: 河边风大。
+  weight: 6
+  # 两个人里有一个下了岗（laid_off：m_layoff、eras 的下岗、厂子没撑住的检定都打）：这件是那一步的下文，权重按伏笔回收给。
+  # 原来还要 p_married，两样都有的人太少，1500 世碰不上一回；成没成两口子，河边这一晚都说得通
+  requires: { minAge: 39, flags: [laid_off], alone: false }
   title: 存折
-  text: 家里的积蓄赔进去一大半。晚上两个人在河边坐着，存折在一个人兜里，谁也没拿出来。
+  text: 丢了一份活儿，存折上的数一月比一月小。晚上两个人靠着河边栏杆，谁也没把它掏出来。
   options:
     - id: work
       text: 说明天去找活
@@ -242,8 +244,8 @@
       effects: { self: { mood: 3 } }
   resonance:
     work:
-      text: 两个人同时说明天去找活。说完对着看了一眼，又同时说：你在家歇着。
-      memory: 你在家歇着
+      text: 两个人同时说明天去找活。说完对着看了一眼，又同时说：你先歇两天。
+      memory: 你先歇两天
       bond: { sync: 3, close: 4 }
     count:
       text: 一个念数，一个在手心里记。算到最后，还够过个年。
@@ -254,7 +256,7 @@
       memory: 明年也省
       bond: { sync: 4, close: 3 }
   dissonance:
-    text: 话说岔了，就没再往下说。回家的路上，两只手揣在一个兜里，存折在另一个兜里。
+    text: 话说岔了，就没再往下说。回去的路上，两个人走得很慢。那本存折一直揣在兜里，没掏出来。
     bond: { close: 1 }
 
 # ---------- 和别人成了家 ----------

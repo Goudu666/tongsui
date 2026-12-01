@@ -307,6 +307,28 @@
 
 # ======================== 小康：少年 ========================
 
+# 小康人家念书那几年：家里按月寄生活费，不多不少。能不能攒下一截，是二十二岁那道关上垫不垫得起头一年的钱
+- id: tp_mid_allowance
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 21, notFlags: [fam_rich, fam_poor, dropout, work_early] }
+  title: 生活费
+  text: 家里按月寄来的生活费不多不少。汇款单背面总有一行字：别省着，吃好。
+  options:
+    - id: save
+      text: 每月扣下一截存着
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 4 }
+    - id: books
+      text: 都换成了书
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 2 } }
+    - id: eat
+      text: 照那行字，吃好
+      tags: [gentle]
+      effects: { self: { body: 0.5, mood: 4 } }
+
 - id: tp_mid_tutor
   kind: solo
   stage: teen
@@ -322,7 +344,7 @@
     - id: more
       text: 压岁钱出两块，再续一个月
       tags: [responsible]
-      cost: 2
+      cost: 1
       effects: { self: { mind: 0.8 } }
     - id: share
       text: 回来讲给对门听
@@ -347,7 +369,7 @@
     - id: part
       text: 从自己的积蓄里拿
       tags: [responsible]
-      cost: 10
+      cost: 5
       effects: { self: { charm: 0.3 }, flags: [rx_tp_lent] }
     - id: keep
       text: 说那笔钱得留着

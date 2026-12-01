@@ -57,7 +57,7 @@
     - id: buy
       text: 进去挑双最结实的
       tags: [responsible]
-      cost: 8
+      cost: 4
       effects: { self: { body: 0.5, mood: 5 } }
     - id: card
       text: 剪块硬纸板垫上
@@ -113,7 +113,7 @@
     - id: new
       text: 算了，再买辆旧的
       tags: [solitude]
-      cost: 6
+      cost: 3
       effects: { self: { mood: 2, energy: 3 } }
     - id: door
       text: 叫上对门一块儿去要

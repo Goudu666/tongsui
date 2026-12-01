@@ -748,7 +748,7 @@
     - id: hongbao
       text: 把攒的压岁钱拿出来
       tags: [gentle]
-      cost: 2
+      cost: 1
       effects: { self: { mood: 2 } }
     - id: study
       text: 埋头念书，不添乱

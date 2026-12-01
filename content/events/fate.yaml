@@ -261,7 +261,7 @@
     - id: stone
       text: 去买块磨刀石
       tags: [responsible]
-      cost: 2
+      cost: 1
       effects: { self: { mind: 0.5 }, flags: [rx_ft_grind_hone] }
     - id: all
       text: 顺手把楼里的刀都磨了
@@ -420,12 +420,12 @@
     - id: ask
       text: 赎回来，去河边问人
       tags: [responsible]
-      cost: 2
+      cost: 1
       effects: { self: { charm: 0.3, energy: -6 }, flags: [rx_ft_medal_ask] }
     - id: keep
       text: 赎回来收着
       tags: [patient]
-      cost: 2
+      cost: 1
       effects: { self: { mood: 3 }, flags: [rx_ft_medal_drawer] }
     - id: leave
       text: 让他留着
@@ -655,7 +655,7 @@
     - id: new
       text: 带他去买本新的
       tags: [responsible]
-      cost: 2
+      cost: 1
       effects: { self: { mood: 5 }, flags: [rx_ft_dict_his] }
 
 - id: ft_dict_stall

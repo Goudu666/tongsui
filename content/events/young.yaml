@@ -41,64 +41,25 @@
       tags: [solitude]
       effects: { self: { mood: -10, mind: 1 } }
 
-- id: y_last_jianbing
-  kind: mirror
-  stage: young
-  where: breakfast
-  when: [390, 600]
-  hint: 早点铺的鏊子刚烧热。
-  weight: 3
-  requires: { maxAge: 19 }
-  title: 最后一套
-  text: 要走的那个早上，早点铺老板一眼认出了你们：「还是老样子？」鏊子上的面糊滋滋地响，脚边各立着一只行李箱。
-  options:
-    - id: eat
-      text: 俩鸡蛋，多放葱花
-      tags: [gentle]
-      effects: { self: { hunger: 20, mood: 10 } }
-    - id: pack
-      text: 打包，路上吃
-      tags: [responsible]
-      effects: { self: { hunger: 10, mood: 5 } }
-    - id: treat
-      text: 抢着给对门付钱
-      tags: [competitive]
-      effects: { self: { mood: 5 }, other: { mood: 5 } }
-  resonance:
-    eat:
-      text: 你们蹲在铺子门口的台阶上吃，跟八岁那年一样烫嘴。谁也没提几点的车。
-      memory: 最后一套煎饼
-      bond: { sync: 3, close: 3 }
-    pack:
-      text: 两个塑料袋，挂在两只行李箱的拉杆上，晃晃悠悠地往两个方向去了。
-      memory: 两个塑料袋
-      bond: { sync: 3, close: 2 }
-    treat:
-      text: 两只手同时把钱拍在案板上。老板谁的也没收：「走吧，回来再说。」
-      memory: 回来再说
-      bond: { sync: 2, close: 3 }
-  dissonance:
-    text: 一个人蹲在台阶上吃，一个人拎着袋子站着，说了句「我得走了」。葱花还在鏊子上冒热气。
-    bond: { close: 0 }
-
 # ---------- 19–22：上大学或者工作 ----------
 
 - id: y_dorm_good
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 19, maxAge: 21, flags: [uni_away] }
-  title: 上铺的问题
-  text: 大学的图书馆比整片河畔里还大。宿舍熄了灯，上铺的同学探下头来问：「你们天津人，是不是都会说相声？」
+  # 复读的人十九岁那天早上（m_retake）才拿到 uni_away，不让它当天冒出来
+  requires: { minAge: 19, maxAge: 21, flags: [uni_away], notFlags: [retake] }
+  title: 梦话
+  text: 大学宿舍熄了灯，上铺的同学探下头来：「你昨晚说梦话，喊了个名字。」
   options:
     - id: study
-      text: 不会，我得看书
+      text: 拧开手电，接着看书
       tags: [competitive]
       effects: { self: { mind: 2, energy: -10 } }
     - id: guankou
-      text: 当场来一段贯口
+      text: 说是对门的，一块儿长大
       tags: [adventure]
-      effects: { self: { charm: 1, mood: 10 } }
+      effects: { self: { charm: 1, mood: 5 } }
     - id: call
       text: 溜出去给对门打电话
       tags: [gentle]
@@ -149,27 +110,6 @@
       tags: [patient]
       effects: { self: { mind: 2, energy: -15 } }
 
-- id: y_dorm_first
-  kind: solo
-  stage: young
-  weight: 2
-  requires: { maxAge: 21, flags: [school_far] }
-  title: 新宿舍
-  text: 新宿舍的第一晚，对床的同学蒙着被子哭。你高中住了三年校，本以为自己早就不会想家了。
-  options:
-    - id: tissue
-      text: 递过去一包纸
-      tags: [gentle]
-      effects: { self: { charm: 1, mood: 5 } }
-    - id: cry
-      text: 也蒙上被子
-      tags: [solitude]
-      effects: { self: { mood: -10 } }
-    - id: write
-      text: 爬起来给对门写信
-      tags: [gentle, patient]
-      effects: { self: { mind: 1 }, other: { mood: 5 }, bond: { close: 1 } }
-
 - id: y_homesick
   kind: solo
   stage: young
@@ -179,7 +119,7 @@
   text: 外地的街口有个摊子，招牌上写着「正宗天津煎饼果子」。你买了一套，薄脆是软的，还刷了一层甜面酱。
   options:
     - id: argue
-      text: 跟摊主掰扯掰扯
+      text: 跟摊主说该怎么摊
       tags: [competitive]
       effects: { self: { charm: 1, mood: 5 } }
     - id: eat
@@ -190,46 +130,6 @@
       text: 拍下来发回家
       tags: [gentle]
       effects: { self: { mood: 5 }, other: { mood: 5 } }
-
-- id: y_hallway_29
-  kind: mirror
-  stage: young
-  where: hallway
-  when: [600, 1080]
-  hint: 楼道里一股浆糊味。
-  weight: 3
-  requires: { minAge: 19 }
-  title: 腊月二十九
-  text: 腊月二十九，楼道里一股浆糊味。两家门上的旧春联都褪成了粉色，暖气片上晾着刚买回来的福字。都回来了。
-  options:
-    - id: paste
-      text: 帮对门把福字贴上
-      tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5 } }
-    - id: mark
-      text: 比比门框上的刻度
-      tags: [adventure]
-      effects: { self: { mood: 10 } }
-    - id: talk
-      text: 靠着暖气片说话
-      tags: [patient]
-      effects: { self: { mood: 5, energy: 5 } }
-  resonance:
-    paste:
-      text: 一个扶梯子一个贴，退后一看，两家的福字一个歪左一个歪右，像在互相点头。
-      memory: 点头的福字
-      bond: { sync: 3, close: 2 }
-    mark:
-      text: 门框上最高那道铅笔印是十二岁画的。你们都比它高出一头，谁也不肯承认对方更高。
-      memory: 门框上的刻度
-      bond: { sync: 3, close: 3 }
-    talk:
-      text: 外地的事说了一下午，浆糊在碗里干成了一块饼。暖气片还是那么烫手。
-      memory: 干掉的浆糊
-      bond: { sync: 2, close: 3 }
-  dissonance:
-    text: 一个人搬来了梯子，一个人已经回了屋。福字最后是一个人贴的，有点歪。
-    bond: { close: 0 }
 
 - id: y_unanswered
   kind: mirror
@@ -280,7 +180,7 @@
       tags: [gentle]
       effects: { self: { hunger: 20, mood: 5 } }
     - id: taste
-      text: 尝一口：介味儿不对
+      text: 尝一口：味儿不对
       tags: [competitive]
       effects: { self: { hunger: 10, charm: 1 } }
     - id: garlic
@@ -293,15 +193,15 @@
       memory: 初一的嘎巴菜
       bond: { sync: 3, close: 2 }
     taste:
-      text: 两个人同时说「介味儿不对」。小老板脸一红，老板在门口乐出了声：「听见没？」
-      memory: 介味儿不对
+      text: 两个人同时说「味儿不对」。小老板脸一红，老板在门口乐出了声：「听见没？」
+      memory: 味儿不对
       bond: { sync: 3, close: 3 }
     garlic:
       text: 蒜剥了一大碗，老板讲了一早上你们小时候赊账的事。你们谁也不记得欠过那两块钱。
       memory: 赊的两块钱
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个人在屋里吃，一个人在门口剥蒜，中间隔着一扇挂满哈气的玻璃。
+    text: 出门时，两个人都伸手替对方撩着棉门帘。老板攥着一把蒜在后头喊：「过年好！」
     bond: { close: 0 }
 
 - id: y_seaside_again
@@ -410,7 +310,7 @@
   weight: 2
   requires: { minAge: 21, flags: [left_city, stayed] }
   title: 新楼底下
-  text: 海河对岸又起了一栋楼，比楼顶能望见的一切都高。留下的那个人领着回来的那个人沿河走，一路都在说「这儿原来是……」
+  text: 海河对岸又起了一栋楼。留下的那个领着回来的那个沿河走，一路都在说「这儿原来是……」
   options:
     - id: walk
       text: 走到新楼底下看看
@@ -426,7 +326,7 @@
       memory: 认不出的地方
       bond: { sync: 3, close: 2 }
     bridge:
-      text: 铁桥的漆刷新了，栏杆上那道小时候拿钥匙划的印子还在。一个走了一个留下，桥还是那座。
+      text: 铁桥的漆刷新了，栏杆上那道小时候拿钥匙划的印子还在。
       memory: 铁桥上的印子
       bond: { sync: 3, close: 3 }
   dissonance:
@@ -438,11 +338,11 @@
   stage: young
   where: bikeshop
   when: [600, 1080]
-  hint: 车铺门口贴了张红纸。
+  hint: 车铺里扳手叮当响。
   weight: 2
   requires: { minAge: 22 }
   title: 车铺歇业
-  text: 车铺门口贴了张红纸：歇业。修车爷爷正把扳手一把一把擦干净，码进铁皮箱子。墙上的二胡还挂着。
+  text: 车铺门口贴了张纸：歇业。修车爷爷正把扳手一把一把擦干净，码进工具箱。墙上的二胡还挂着。
   options:
     - id: fix
       text: 推辆车来让爷爷修
@@ -462,8 +362,8 @@
       memory: 最后一遍油
       bond: { sync: 3, close: 3 }
     carry:
-      text: 铁皮箱子死沉。爷爷在前头领路，你们一人抬一头，跟小时候抬西瓜一个姿势。
-      memory: 铁皮箱子
+      text: 工具箱死沉。爷爷在前头领路，你们一人抬一头，跟小时候抬西瓜一个姿势。
+      memory: 死沉的工具箱
       bond: { sync: 3, close: 2 }
     erhu:
       text: 爷爷调了半天弦，拉的还是你们小时候蹲在门口听的那段。拉完他说：「不准了，跟我一样。」
@@ -473,34 +373,13 @@
     text: 两个人先后到了车铺，各张罗各的。爷爷攥着擦了一半的扳手：「行，都是好孩子。」
     bond: { close: 1 }
 
-- id: y_overtime
-  kind: solo
-  stage: young
-  weight: 3
-  requires: { minAge: 22, maxAge: 27, notFlags: [dropout] }
-  title: 最后一盏灯
-  text: 写字楼里只剩你这一盏灯。保洁阿姨把拖把推到你脚边，抬头问：「孩子，饭吃了吗？」
-  options:
-    - id: finish
-      text: 再撑一个钟头
-      tags: [competitive, responsible]
-      effects: { self: { mind: 1, energy: -20, mood: -5 } }
-    - id: walk
-      text: 关电脑，走回去
-      tags: [solitude]
-      effects: { self: { mood: 5, energy: 5 } }
-    - id: text
-      text: 给对门发「睡了吗」
-      tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5, energy: -5 }, bond: { close: 1 } }
-
 - id: y_shared_flat
   kind: solo
   stage: young
   weight: 2
   requires: { minAge: 22, maxAge: 27, minDistance: 2 }
   title: 冰箱那一格
-  text: 合租屋的冰箱里，每样东西都贴着名字。你那一格放着家里寄来的一罐虾酱，室友说味儿太冲，熏得牛奶都不香了。
+  text: 合租屋的冰箱里，每样东西都贴着名字。你那格放着家里寄来的一罐虾酱，室友说熏得牛奶都不香了。
   options:
     - id: hide
       text: 收起来自己吃
@@ -513,7 +392,8 @@
     - id: move
       text: 搬出去自己住
       tags: [competitive]
-      effects: { self: { mood: 5, luck: -1 } }
+      cost: 4
+      effects: { self: { mood: 5 } }
 
 - id: y_gas_tank
   kind: solo
@@ -564,7 +444,7 @@
   weight: 2
   requires: { minAge: 20, flags: [stayed] }
   title: 周末的鱼
-  text: 留在天津的好处是每周都能回家吃饭，坏处是每周都要被问一句「打算嘛时候……」后半句随你妈心情换。今天熬的是鱼。
+  text: 礼拜天回家吃饭，鱼刚端上桌。你妈夹了一筷子搁你碗里：「打算嘛时候……」后半句没说出来。
   options:
     - id: soon
       text: 快了快了
@@ -629,12 +509,12 @@
   weight: 2
   requires: { minAge: 22, notFlags: [p_estranged, p_married] }
   title: 你变了
-  text: 初二晚上，两个人在楼下喝了点酒。不知道谁先说了句「你变了」，话就收不住了，从这几年一直翻到小时候那只风筝。
+  text: 初二晚上，两个人在楼下喝了点酒。不知谁先说了句「你变了」，话就收不住了，一直翻到小时候那只风筝。
   options:
     - id: sorry
       text: 先说对不起
       tags: [gentle]
-      effects: { self: { mood: -5 } }
+      effects: { self: { mood: -5 }, other: { mood: 3 } }
     - id: leave
       text: 转身就走
       tags: [competitive]
@@ -642,7 +522,7 @@
     - id: sit
       text: 不吭声，坐着
       tags: [patient]
-      effects: { self: { mood: -5 } }
+      effects: { self: { mood: -3, energy: -8 } }
   resonance:
     sorry:
       text: 两句「对不起」撞在一起，两个人都愣住了，然后笑得蹲在地上。酒全醒了。
@@ -694,7 +574,7 @@
   weight: 3
   requires: { minAge: 24, flags: [p_lovers], notFlags: [p_married, married_other] }
   title: 楼顶的喜事
-  text: 楼顶晾床单的铁丝上挂满了红灯笼，两家的饭桌都搬了上来。两家的妈逢人就说：打这俩三岁起，我就知道有今天。
+  text: 楼顶晾床单的铁丝上挂满了红灯笼，两家的饭桌都搬了上来。两家的妈逢人就说：打这俩三岁起就知道有今天。
   options:
     - id: vow
       text: 当着全楼说我愿意
@@ -725,7 +605,7 @@
       bond: { sync: 3, close: 4 }
       flags: [p_married]
   dissonance:
-    text: 一个人还在认认真真念誓词，另一个人已经攥着手往楼梯口拽。满楼顶的人笑成一片，日子就这么开始了。
+    text: 红灯笼底下，两个人乱成了一团，手却一直攥着没松。满楼顶的人笑成一片。
     bond: { close: 1 }
     flags: [p_married]
 
@@ -769,45 +649,13 @@
     text: 流水席的菜上了一道又一道。隔着几张桌子，两个人往对方那边看了好几回，一回也没对上。
     bond: { close: -1 }
 
-- id: y_promise_door
-  kind: mirror
-  stage: young
-  where: hallway
-  when: [1080, 1320]
-  hint: 楼道的声控灯亮了。
-  weight: 2
-  requires: { minAge: 25, flags: [p_promise], notFlags: [p_estranged] }
-  title: 还算数吗
-  text: 声控灯亮了又灭。站在两扇门中间，忽然想起小时候在这儿拉过钩：长大了也住对门。如今这层楼，只剩两家的爸妈。
-  options:
-    - id: mean
-      text: 那话我还算数
-      tags: [responsible]
-      effects: { self: { mood: 5 } }
-    - id: laugh
-      text: 笑说小孩儿话
-      tags: [solitude]
-      effects: { self: { mood: -5 } }
-  resonance:
-    mean:
-      text: 两个人同时说了「算数」。没商量怎么算，可第二年，楼下中介的电话就多了起来。
-      memory: 还算数
-      bond: { sync: 3, close: 3, distance: -1 }
-    laugh:
-      text: 「小孩儿话。」两个人都这么说，又都伸出了小拇指，在灯灭之前勾了一下。
-      memory: 黑里的拉钩
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 一个说算数，一个笑着说小孩儿话。声控灯灭了，谁也没跺脚让它再亮。
-    bond: { close: -1 }
-
 - id: y_come_back
   kind: solo
   stage: young
   weight: 2
   requires: { minAge: 25, minDistance: 1, flags: [left_city] }
   title: 够不着的灯
-  text: 外地的房租又涨了。你爸在电话里说楼道的灯坏了，他够不着，等你回来再说。他没说是过年回来，还是别的什么回来。
+  text: 房租又涨了。你爸在电话里说楼道的灯坏了，他够不着，等你回来再说。没说是过年回来，还是别的什么回来。
   options:
     - id: return
       text: 辞了工作，回天津
@@ -826,7 +674,9 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 26 }
+  # 派人带新组、工位的抽屉：只给坐办公室、进单位、在外地公司的；干体力活、打零工、教书、做买卖、学手艺、接班、当兵安置的不碰上
+  # 二十六岁那天早上是 m_rise（站住脚：往上走、换地方、就这么干）的关口，这件从二十七起，接在它后头
+  requires: { minAge: 27, notFlags: [job_labor, job_odd, army_placed, job_teach, job_trade, job_craft, job_succeed, dropout] }
   title: 抽屉里的信
   text: 公司要派你去更远的城市带一个新组，回来能升一级。工位的抽屉里，还压着一封写好没交的辞职信。
   options:
@@ -842,6 +692,34 @@
       text: 哪儿也不去
       tags: [patient]
       effects: { self: { mood: 5 } }
+
+# y_crossroad 的下文（中年的事，跟着埋的那件写在这儿）：交了辞职信、铺子没撑住、把招牌扛回了家的那个人
+# （checks.yaml 里 quit 的运气检定没过，打 rx_r3_sign）。撑住了的那个（own_business）在 echoes.yaml 的 ec_own_resign
+- id: y_crossroad_sign
+  kind: solo
+  stage: middle
+  weight: 7
+  # 不封顶（五十几岁也碰得上，回收要过半）；有一项是扛去给对门看，对门走了的人不碰上
+  requires: { minAge: 31, flags: [rx_r3_sign], alone: false }
+  title: 门后的招牌
+  text: 那块招牌在门后头立了好些年，上头挂着雨衣。漆掉了一半，字还认得出来。
+  options:
+    - id: wall
+      text: 擦擦灰，挂到墙上
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: shelf
+      text: 锯开，钉个鞋架
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: 2, energy: -8 } }
+    - id: show
+      text: 扛过去给对门看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: sell
+      text: 卖给收旧货的
+      tags: [solitude]
+      effects: { self: { mood: -3 }, money: 2 }
 
 - id: y_kid
   kind: solo

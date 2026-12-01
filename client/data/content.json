@@ -1,5 +1,5 @@
 {
- "version": "c80e73d347f7",
+ "version": "897a92116b6e",
  "events": [
   {
    "id": "m_rise",
@@ -84794,6 +84794,34 @@
     }
    },
    {
+    "id": "e_trade_back",
+    "title": "坐一晚上",
+    "text": "一个中年想改行，没改成，又回了老单位。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。",
+    "requires": {
+     "flags": [
+      "rx_fw_trade_back"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_write_in",
+    "title": "剪下来",
+    "text": "一个年轻时在报上登过一篇。那块豆腐干大的字，对门剪下来夹进了自家相册，比本人收得还仔细。",
+    "requires": {
+     "flags": [
+      "rx_fw_write_in"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
     "id": "e_confidant",
     "title": "老朋友",
     "text": "没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是对门。",
@@ -87609,6 +87637,8 @@
    "e_south": "去了南边，冬天有箱橘子。",
    "e_north_up": "头一顿饭。",
    "e_night_school": "有人念夜大，有灯陪着。",
+   "e_trade_back": "没改成行的那阵子。",
+   "e_write_in": "登过一回报。",
    "e_two_families": "各自成了家，还常走动。",
    "e_strangers": "对门的事，一回回都没赶上。",
    "e_own_ways": "长大以后，各忙各的。",

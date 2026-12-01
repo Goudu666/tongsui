@@ -128,6 +128,16 @@ pair:
     title: 十点的灯
     text: 一个白天上班，晚上念夜大。那三年，对门的灯总陪着亮到十点，等楼道里响起自行车的铃。
     requires: { flags: [rx_fh_quota_done], minClose: 30, notFlags: [p_estranged] }
+  # 中年学手艺没学成（rx_fw_trade_back）
+  - id: e_trade_back
+    title: 坐一晚上
+    text: 一个中年想改行，没改成，又回了老单位。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。
+    requires: { flags: [rx_fw_trade_back], minClose: 30, notFlags: [p_estranged] }
+  # 年轻时在报上登过（rx_fw_write_in）
+  - id: e_write_in
+    title: 剪下来
+    text: 一个年轻时在报上登过一篇。那块豆腐干大的字，对门剪下来夹进了自家相册，比本人收得还仔细。
+    requires: { flags: [rx_fw_write_in], minClose: 30, notFlags: [p_estranged] }
   # 二十八岁「成家」两个人都选了做一辈子的老朋友（milestones.yaml 的 m_wed）：和成一家并列的好结局。
   # 排在藏着的那几条后面，不挡它们；排在重逢、合伙这些前面
   - id: e_confidant

@@ -2493,8 +2493,11 @@ func _on_log_entries(data: Dictionary) -> void:
 					LetterCard.build(desk, l, names)
 				if e.get("crossed") is String:
 					_label(desk, str(e.crossed), 30, P.INK_SOFT)
-			_primary(side if side != null else page, "下一个被记住的日子", _close_modal)
+			# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
+			# 得往下滚才看得见（真客户端试玩二十一岁那天就卡在这儿）。放到信底下；还是出了屏幕就滚到它
+			var go := _primary(side if side != null else (desk if desk != null else page), "下一个被记住的日子", _close_modal)
 			_gap(page, 4)
+			_scroll_into_view(go)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:

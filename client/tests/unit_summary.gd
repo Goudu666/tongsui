@@ -389,6 +389,40 @@ func _initialize() -> void:
 	var dk: Dictionary = LifeSummary.build(drift_kept, content, names).people.qing.stats.charm
 	check(int(dk.peak) == int(dk.final), "加回去的只多零头：用记的：%s" % str(dk))
 
+	# 两条线：按日子记那天几岁、有没有一块儿做事；最后一回一块儿做事那年；各自画到几岁
+	var tl2: Dictionary = m.lines
+	check(tl2.ages.size() == 40 and int(tl2.last) == 5 and tl2.with.count(true) == 3, "两条线：一个日子一个点，搭伴的那几天：%s" % str(tl2.last))
+	check(int(tl2.end.qing) == 81 and bool(tl2.gone.qing) and not bool(tl2.gone.mei) and int(tl2.end.mei) == 39, "走了的画到走的那年，还在的画到最后一个日子")
+	check(hm.lines.is_empty() and LifeSummary.build({"log": [{"turn": 1, "age": 3, "kind": "day"}]}, content, names).lines.is_empty(), "半截日志、日子太少不画两条线")
+	var cl := LifeSummary.closeness_by_age([5, 5, 6, 7, 20, 26], [true, true, true, false, false, false], 30)
+	var cl_ok := cl.size() == 31 and float(cl[0].y) > 0.8 and float(cl[5].y) > float(cl[25].y) and float(cl[25].y) < 0.05
+	for v in cl:
+		cl_ok = cl_ok and float(v.y) >= 0.0 and float(v.y) <= 1.0
+	check(cl_ok, "每一岁挨得多近：小时候挨着、后来分开，都在 0~1：%s" % str(cl.slice(0, 8)))
+	# 结局图鉴：一格一个结局，这一回的、见过的、藏着的；头一回走到的；组合数
+	var at_life := life.duplicate(true)
+	var hid := str(content.atlas.hidden[0])
+	at_life.legacy = {"seen": {"pair": {str(pair_end.id): 2, "e_nod": 1}, "lives": {str(content.endings.lives[0].id): 2, str(content.endings.lives[1].id): 1}},
+		"past": [{"life": 1, "pair": "e_nod", "persons": {"qing": {"ending": "x"}, "mei": {"ending": "y"}}}, {"life": 1, "pair": "e_nod", "persons": {"qing": {"ending": "x"}, "mei": {"ending": "y"}}}]}
+	var am: Dictionary = LifeSummary.build(at_life, content, names).atlas
+	var states := {}
+	for c in am.cells:
+		states[str(c.id)] = str(c.state)
+	check(am.cells.size() == content.endings.pair.size() and states[str(pair_end.id)] == "this" and states["e_nod"] == "seen" and (states[hid] == "hidden" or not states.has(hid)), "图鉴的格：这一回、见过、藏着：%s" % str(states))
+	check(int(am.have) == 2 and int(am.lives_have) == 2 and int(am.combos) == 2, "见过几种、一生几种、组合（小传里重复的算一种，这一世补上）：%d %d %d" % [int(am.have), int(am.lives_have), int(am.combos)])
+	check(am.fresh == [str(pair_end.title), str(content.endings.lives[0].title)], "头一回走到的：这一世的结局和这一世头一回的一生：%s" % str(am.fresh))
+	var at_text := LifeSummary.atlas_text(am)
+	check(at_text.contains("2 / %d" % content.endings.pair.size()) and at_text.contains("还有 %d 种没见过" % (content.endings.pair.size() - 2)) and at_text.contains("走过 2 种组合"), "图鉴那行字：" + at_text)
+	check(m.atlas.is_empty(), "没有图鉴（老服务器）就不画")
+	var ap: Control = LifeSummary.new()
+	ap.setup(at_life, content, names, 1488.0)
+	var plain: Control = LifeSummary.new()
+	plain.setup(life, content, names, 1488.0)
+	check(int(ap._layout.atlas_rows) >= 1 and ap.custom_minimum_size.y > plain.custom_minimum_size.y, "有图鉴的纸更高，格子排得下")
+	check(int(ap._layout.atlas_per) * (LifeSummary.CELL + LifeSummary.CELL_GAP) - LifeSummary.CELL_GAP <= float(ap._layout.tw) + 0.5, "一行的格子不宽过那几段字")
+	ap.free()
+	plain.free()
+
 	# 积蓄两边一个字号
 	var rich := life.duplicate(true)
 	rich.persons.qing.money = 98765432

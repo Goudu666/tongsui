@@ -1,5 +1,5 @@
 {
- "version": "ff614e7219d7",
+ "version": "5627e7569572",
  "events": [
   {
    "id": "m_rise",
@@ -41274,7 +41274,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -44461,7 +44462,7 @@
     },
     {
      "id": "trip",
-     "text": "和对门搭个伴，出去走走",
+     "text": "把攒的钱拿出来，出去走走",
      "score": {
       "money": 1
      },
@@ -48593,7 +48594,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {
@@ -63483,7 +63485,8 @@
       },
       "flags": [
        "came_back"
-      ]
+      ],
+      "goto": "building"
      }
     },
     {

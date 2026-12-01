@@ -238,7 +238,7 @@
     - id: back
       text: 搬回去
       tags: [gentle]
-      effects: { self: { mood: 10 }, other: { mood: 10 }, bond: { distance: -2 }, flags: [came_back] }
+      effects: { self: { mood: 10 }, other: { mood: 10 }, bond: { distance: -2 }, flags: [came_back], goto: building }
     - id: visit
       text: 回去住一阵
       tags: [patient]

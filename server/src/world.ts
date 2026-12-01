@@ -947,6 +947,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
     var mates = w.quick.indexOf(partner + ":" + act.id) >= 0 && near;
     return { error: null, together: mates ? worldTogetherBonus(s, c, act) : null };
   }
+  var tgEntry: LogEntry | null = null;
   a.action = act.id;
   a.spot = sp.id;
   a.from = w.slot;
@@ -973,7 +974,8 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
       if (ov * 2 < rr.t - rr.f) continue;
       worldJoinLate(s, c, lifeOther(role), rr);
       a.tgMin = (a.tgMin || 0) + (rr.t - rr.f);
-      worldTogetherBonus(s, c, act);
+      // 搭上了的那一笔要发出去（原来丢了：一个人过时电脑先做、你整段押上，「同框」提示、车铃、搭伴计数都收不到）
+      tgEntry = worldTogetherBonus(s, c, act) || tgEntry;
     }
   }
   // 搭伴：先定后定都算，两个人这一段做的是同一件事
@@ -981,7 +983,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   var same = worldSameThing(s, c, a, b);
   a.together = same;
   if (b && b.from === w.slot) b.together = same;
-  return { error: null, together: null };
+  return { error: null, together: tgEntry };
 }
 
 /** 这一段先歇着：不做正经事，等这一段过去 */
@@ -1407,7 +1409,11 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
   return out;
 }
 
-function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in Role]: boolean }): WorldTick {
+/**
+ * unhurried：一个人过的那个真人——没有另一个真人等着，在场的人慢慢想，等多久影子都不替他定（菜单上写着「日子停着等你」）。
+ * 电脑那个座位照旧：万一它卡住了，等够了影子替它定
+ */
+function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in Role]: boolean }, unhurried?: Role | null): WorldTick {
   var out: WorldTick = { entries: [], started: null, dayEnded: false };
   if (s.phase !== "life") return out;
   var w = s.world!;
@@ -1436,7 +1442,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var waiting = roles.filter(function (r) { return !worldReady(s, r); });
   if (waiting.length > 0 && waiting.length < roles.length) {
     w.wait += Math.max(dtSec, 0);
-    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) worldShadowAct(s, c, waiting[wi]);
+    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) if (waiting[wi] !== unhurried) worldShadowAct(s, c, waiting[wi]);
   } else {
     w.wait = 0;
   }
@@ -1448,7 +1454,11 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     out.dayEnded = true;
     return out;
   }
-  if (roles.every(function (r) { return worldReady(s, r); })) worldStartPlay(s, c, out);
+  if (roles.every(function (r) { return worldReady(s, r); })) {
+    // 这一段的主角是一件躲不过、又还没碰上的主线：开始过这一段之前先硬塞（影子刚在上面定下来的也一样）
+    if (worldStoryForce(s, c, out)) return out;
+    worldStartPlay(s, c, out);
+  }
   return out;
 }
 
@@ -1473,14 +1483,18 @@ function worldStoryForce(s: LifeState, c: Content, out: WorldTick): boolean {
     if (w.done.indexOf(id) >= 0) continue;
     var ev = storyFindEvent(c, id);
     if (!ev) continue;
+    var roles = ev.kind === "mirror" ? worldAliveRoles(s) : ROLES.filter(function (r) { return w.fate[r] === id && s.persons![r].alive; });
     if (storySlotIndex(ev) > w.slot) {
       if (!sleeping) continue; // 还没到它那一段
       // 人都早早睡下了：钟往后拨到它那一段（这中间睡着的人照睡，什么也不做），再把人叫起来
       w.slot = storySlotIndex(ev);
       w.minute = SLOTS[w.slot][0];
       worldSlotReset(w);
+    } else if (storySlotIndex(ev) === w.slot && !sleeping && roles.some(function (r) { return !worldReady(s, r); })) {
+      // 到了它自己那一段：先把这一段给人，让他自己走过去（纸带、路标都指着那儿），走到了就是照常碰上（worldFate）。
+      // 轮得到的人这一段都定了、要开始过了还没碰上，才硬塞（原来一到这一段开头就硬塞，第七章回回是硬塞的）
+      continue;
     }
-    var roles = ev.kind === "mirror" ? worldAliveRoles(s) : ROLES.filter(function (r) { return w.fate[r] === id && s.persons![r].alive; });
     if (roles.length === 0 || (ev.kind === "mirror" && roles.length < 2)) { w.done.push(id); continue; }
     var spot0: Spot | null = null;
     // 硬塞：有人被叫醒、手上的事被撤下来、或者被挪到那张图上。人本来就在那张图上、闲着，就是照常碰上的，不算
@@ -1582,8 +1596,11 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   var pe = w.event;
   var missing = pe.roles.filter(function (r) { return !pe.choices[r]; });
   if (missing.length > 0) return { error: null, entry: null };
+  var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  // 长卷是宿主数组（main.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
+  if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）

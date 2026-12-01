@@ -17,6 +17,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
+const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const ServerConfig := preload("res://scripts/net/config.gd")
@@ -87,12 +88,14 @@ var _toast_over := false        ## 提示条是不是贴在顶上（开着弹窗
 var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
-var _scroll_saving := false  ## 长卷正在存图，再点不重来
+var _scroll_saving := false  ## 长卷 / 一生那张纸正在存图，再点不重来
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
 var lobby_list: VBoxContainer  ## 大厅里「继续」的人生线列表
+var _lobby_solo := false       ## 这一页列的是一个人过的线（不是就列两个人的）
+var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
 var net: NetClient
@@ -638,13 +641,11 @@ func _show_title() -> void:
 	if content.is_empty():
 		_label(col, "没有找到 data/content.json，请先在仓库根目录运行 npm run content", 32, P.MEI)
 		return
-	if NetClient.local_available():
-		# 网页版：页面里带着单机服务器，打开就能从投胎过到结局
-		_primary(col, "一个人过 · 对门有人陪着", _show_solo)
-		_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
-	else:
-		_primary(col, "联机 · 和 TA 一起过一辈子", _show_online)
-		_button(col, "先逛逛河畔里（不联网）", _start_preview)
+	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
+	_primary(col, "一个人过 · 对门有人陪着", _show_solo)
+	_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
+	if not NetClient.local_available():
+		_quiet(col, "先逛逛河畔里（不联网）", _start_preview)
 
 
 # ======================================================================
@@ -1218,22 +1219,46 @@ func _make_net() -> void:
 
 
 # ======================================================================
-# 一个人过（网页版）：服务器规则在页面里跑（web/local.js），对门由电脑陪着
+# 一个人过：对门由电脑陪着。网页版服务器规则在页面里跑（web/local.js），安装包连服务器（server/src/pal.ts）
 # ======================================================================
 
 func _show_solo() -> void:
-	if net != null and not net.is_local():
-		_drop_net()
-	_make_net()
-	net.use_local()
-	await net.connect_server()
+	var local := NetClient.local_available()
+	if local:
+		if net != null and not net.is_local():
+			_drop_net()
+		_make_net()
+		net.use_local()
+		await net.connect_server()
+	else:
+		_online_gen += 1
+		var gen := _online_gen
+		_show_screen("solo", true, COLUMN_WIDTH)
+		_label(body, "一个人过", 96)
+		if not NetClient.addon_available():
+			_label(body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。", 36, P.MEI)
+			_quiet(body, "返回", _show_title)
+			return
+		if net != null and net.is_local():
+			_drop_net()
+		_make_net()
+		_status(body)
+		var ok: bool = await net.connect_server()
+		if gen != _online_gen or _page_id != "solo" or body == null:
+			return
+		if not ok:
+			_server_row(body)
+			_primary(body, "重试", _show_solo)
+			_quiet(body, "返回", _show_title)
+			return
 	_show_screen("solo")
 	var cols := _columns(body, 1.0, 1.0)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	_label(left, "一个人过", 96)
-	_label(left, "你住三楼，是青。对门的梅由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
-	_label(left, "不用联网，存档留在这个浏览器里。", 28, P.INK_SOFT)
+	_label(left, "你住三楼，是青。对门由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
+	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
+	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
 	lobby_list.add_theme_constant_override("separation", 20)
 	left.add_child(lobby_list)
@@ -1244,9 +1269,16 @@ func _show_solo() -> void:
 	name_edit.placeholder_text = "你的名字（空着就叫小满）"
 	name_edit.max_length = 12
 	right.add_child(name_edit)
+	var partner_edit: LineEdit = null
+	if not local:
+		partner_edit = LineEdit.new()
+		partner_edit.placeholder_text = "对门叫什么（空着就叫阿蘅）"
+		partner_edit.max_length = 12
+		right.add_child(partner_edit)
 	Kit.tint(_primary(right, "从三岁开始（我是青）", func():
 		var nm := name_edit.text.strip_edges()
-		net.create_lifeline(nm if nm != "" else "小满")), P.QING)
+		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
+		net.create_lifeline(nm if nm != "" else "小满", true, pn)), P.QING)
 	_status(right)
 
 
@@ -1258,6 +1290,7 @@ func _show_lobby() -> void:
 	var right: VBoxContainer = cols[1]
 	_label(left, "联机", 96)
 	_label(left, "一个人开一条人生线，把配对码发给另一个人。", 32, P.INK_SOFT)
+	_lobby_solo = false
 
 	# 继续之前的人生线
 	lobby_list = VBoxContainer.new()
@@ -1292,7 +1325,7 @@ func _show_lobby() -> void:
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
 func leave_to_lobby() -> void:
-	var solo := net != null and net.is_local()
+	var solo := net != null and (net.is_local() or solo_line)
 	_leave_world()
 	banner.visible = false
 	if net != null:
@@ -1309,7 +1342,11 @@ func _show_server_settings() -> void:
 	panel.done.connect(func(changed: bool):
 		if changed:
 			_drop_net()
-		_show_online())
+		# 从哪页点进来的回哪页（一个人过那页连不上时也有这个按钮）
+		if _lobby_solo:
+			_show_solo()
+		else:
+			_show_online())
 	body.add_child(panel)
 
 
@@ -1371,6 +1408,11 @@ func _on_lifelines(items: Array) -> void:
 	_clear(lobby_list)
 	if items.is_empty():
 		return
+	# 一个人过那页只列一个人过的线，联机大厅只列两个人的（网页版全是电脑陪着的，都列）
+	if not net.is_local():
+		items = items.filter(func(it): return bool(it.get("solo", false)) == _lobby_solo)
+		if items.is_empty():
+			return
 	_label(lobby_list, "继续", 40, P.INK_SOFT)
 	var last := net.last_lifeline()
 	# 上次玩的放最上面
@@ -1405,6 +1447,8 @@ func _on_partner_joined(_lifeline_id: String, partner_name: String) -> void:
 
 
 func _on_connection_changed(is_online: bool) -> void:
+	# 一个人过：人不在，房间里的日子停着（不是影子替你过）
+	banner.text = "连接断了，正在重连……日子停着等你" if solo_line else "连接断了，正在重连……你的影子先替你过着"
 	banner.visible = not is_online
 	if is_online and world != null:
 		_toast("连回来了")
@@ -1464,6 +1508,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	juice.on_snapshot(data)
 	life = data.life
 	_partner_online = bool(data.online[_other()])
+	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
 	match str(life.phase):
 		"roll":
@@ -1576,6 +1621,14 @@ func _show_roll() -> void:
 		_scroll_into_view(last)
 	else:
 		_scroll_back(body, keep)
+	# 这台手机上头一回投胎：先翻几张墨卡说说这辈子怎么过（ui/guide.gd 的 INTRO；看过就不再放，菜单里「怎么玩」能再看）
+	if int(life.get("life", 1)) <= 1 and not bool(mine.confirmed):
+		guide.intro()
+
+
+## 菜单里的「怎么玩」
+func show_intro() -> void:
+	guide.intro(true)
 
 ## 滚动页上把某一行（通常是页脚的按钮）滚进画面；等容器排好版再滚
 func _scroll_into_view(c: Control) -> void:
@@ -2756,107 +2809,83 @@ func _show_scroll() -> void:
 	_primary(bar, "往下看", _show_ending_page)
 
 
-## 把整张长卷存进相册。桌面版相册写不进去就放游戏自己的目录；
-## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去
+## 把整张长卷存进相册
 func _save_scroll(scroll: Control) -> void:
+	_save_picture(scroll, "长卷", "scroll")
+
+
+## 把一张自己画的纸（长卷、一生那张）存进相册。桌面版相册写不进去就放游戏自己的目录；
+## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去。page 是存的时候在哪一页：存完人已经翻走了就不吭声
+func _save_picture(paper: Control, what: String, page: String) -> void:
 	if _scroll_saving:
 		return
 	_scroll_saving = true
 	_toast("正在存……")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if not is_instance_valid(scroll) or not scroll.is_inside_tree():
+	if not is_instance_valid(paper) or not paper.is_inside_tree():
 		_scroll_saving = false
 		return
-	var name := "同岁_长卷_%s.png" % Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	var name := "同岁_%s_%s.png" % [what, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")]
+	if OS.has_feature("web"):
+		# 网页上没有相册（get_system_dir 给的是「.」，存进去玩家也拿不到）：先存进浏览器里的 user://，再交给浏览器下载
+		var tmp := "user://" + name
+		var web_err: Error = await paper.save_png(tmp)
+		var bytes := FileAccess.get_file_as_bytes(tmp) if web_err == OK else PackedByteArray()
+		var ud := DirAccess.open("user://")
+		if ud != null:
+			ud.remove(name)
+		if not bytes.is_empty():
+			JavaScriptBridge.download_buffer(bytes, name, "image/png")
+		_scroll_saving = false
+		if _page_id == page:
+			_toast("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
+		return
 	var err := ERR_CANT_CREATE
 	var path := ""
 	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
-	if pictures != "":
+	# 没有相册：空串，或者给个「.」这样的相对路径（存进去的地方玩家找不着），都不往那儿存
+	if pictures != "" and pictures.is_absolute_path():
 		var dir := pictures.path_join("同岁")
 		if DirAccess.make_dir_recursive_absolute(dir) == OK:
 			path = dir.path_join(name)
-			err = await scroll.save_png(path)
+			err = await paper.save_png(path)
 	if err != OK and not OS.has_feature("mobile"):
-		err = await scroll.save_png("user://" + name)
+		err = await paper.save_png("user://" + name)
 		path = ProjectSettings.globalize_path("user://" + name)
 	_scroll_saving = false
-	if _page_id == "scroll":
-		_toast("长卷存好了：%s" % path if err == OK else "没能存进相册，截个屏吧。")
+	if _page_id == page:
+		_toast("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
 
 
 func _show_ending_page() -> void:
 	_leave_world()
 	_show_screen("ending")
-	# 左边是这一生怎么收的尾，右边是两个人的共同回忆
+	_scroll_saving = false  # 上一页没存完就被换掉了（纸跟着收走，那次存图不会再回来）：别让它一直占着
+	# 最上面是「一生」那张纸（ui/life_summary.gd）：一起走到的结局、两个人各自的一生、两个人之间
+	var paper := LifeSummary.new()
+	paper.name = "LifeSummary"
+	paper.setup(life, content, names, body.custom_minimum_size.x)
+	body.add_child(paper)
+	var tools := HBoxContainer.new()
+	tools.alignment = BoxContainer.ALIGNMENT_END
+	tools.add_theme_constant_override("separation", 40)
+	body.add_child(tools)
+	if _has_scroll():
+		var again_scroll := _quiet(tools, "再看一眼长卷", _show_scroll)
+		again_scroll.size_flags_horizontal = Control.SIZE_SHRINK_END
+		again_scroll.autowrap_mode = TextServer.AUTOWRAP_OFF  # Kit.button 默认会折行，缩在一排里宽度就成了 0
+	var save := _quiet(tools, "存成一张图", func(): _save_picture(paper, "一生", "ending"))
+	save.size_flags_horizontal = Control.SIZE_SHRINK_END
+	save.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# 纸底下：左边是再来一世（街坊记住的事、头一回走到、差一点、两个圆），右边是各自留给河畔里的老物件。
+	# 共同回忆已经串在纸上了（ui/life_summary.gd 的页脚），这里不再列一遍
 	var cols := _columns(body, 1.0, 1.1)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
-	left.add_child(_EndMark.new())
-	_label(left, "一生", 110, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	for e in life.get("log", []):
-		if e.kind == "end":
-			_label(left, str(e.text), 40, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	for line in duet.ending_lines():
-		_label(left, str(line), 34, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	_gap(left, 10)
-	var memories: Array = life.get("memories", [])
-	var card := Kit.card(P.OVERLAP, 44.0)
-	right.add_child(card)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 18)
-	card.add_child(col)
-	Kit.chip(col, "共同回忆", P.OVERLAP, 32)
-	if memories.is_empty():
-		_label(col, "（你们没有在同一件事上选到一起过）", 36, P.INK_SOFT)
-	else:
-		col.add_child(_MemoryLine.new(memories))
-	# 各自留给河畔里的老物件，跟共同回忆放一栏：都是这一世剩下的东西
-	legacy.left_behind(right)
-	if _has_scroll():
-		_quiet(right, "再看一眼长卷", _show_scroll)
 	# 服务器支持的话，再来一世；那样「回到标题」退成小字
 	if legacy.again(left):
 		_quiet(left, "回到标题", _show_title)
 	else:
 		_primary(left, "回到标题", _show_title)
-
-
-## 结局页顶上：两个圆完全叠在一起
-class _EndMark extends Control:
-	func _init() -> void:
-		custom_minimum_size = Vector2(0, 190)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		Kit.draw_pair(self, Vector2(size.x / 2.0, 100), 78.0, 26.0, 1.0, 3.0)
-
-
-## 共同回忆：一条时间线。记得清的是实心叠印色，褪色的只剩一个空圈和灰字
-class _MemoryLine extends Control:
-	const ROW := 76.0
-	var memories: Array = []
-
-	func _init(p_memories: Array) -> void:
-		memories = p_memories
-		custom_minimum_size = Vector2(0, memories.size() * ROW + 8.0)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var f := P.font()
-		var x := 22.0
-		draw_line(Vector2(x, ROW * 0.5), Vector2(x, (memories.size() - 0.5) * ROW), Color(P.INK, 0.5), 2.0)
-		for i in memories.size():
-			var m: Dictionary = memories[i]
-			var vivid := int(m.vivid) > 0
-			var c := Vector2(x, (i + 0.5) * ROW)
-			draw_circle(c, 14.0, P.PAPER, true, -1.0, true)
-			if vivid:
-				draw_circle(c + Vector2(2, 2), 11.0, P.MEI, true, -1.0, true)
-				draw_circle(c, 11.0, P.OVERLAP, true, -1.0, true)
-			else:
-				draw_arc(c, 10.0, 0, TAU, 20, P.INK_SOFT, 2.0, true)
-			var age := "%d 岁" % int(m.age)
-			draw_string(f, c + Vector2(34, 13), age, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, P.INK_SOFT)
-			var text := str(m.title) + ("" if vivid else "（已褪色）")
-			draw_string(f, c + Vector2(150, 14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, P.INK if vivid else P.INK_SOFT)
+	legacy.left_behind(right)

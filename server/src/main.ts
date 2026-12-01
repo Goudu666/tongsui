@@ -75,6 +75,10 @@ interface LifelineRecord {
   /** matchId 写进存档的时间（ms）。刚拉起的房间要等 matchInit 返回后才能被 matchGet 查到，这段时间也算「活着」 */
   matchClaimedAt?: number;
   life: LifeState | null;
+  /** 一个人过（pal.ts）：这个座位由电脑陪着过，members 里记的是 palUserId。没有的是两个人的人生线 */
+  solo?: Role;
+  /** 调试自动驾驶（只有服务器开了 TONGSUI_DEBUG 才认）：真人那个座位也由电脑走路做事，事件留给界面 */
+  pilot?: boolean;
   /** 房间因为规则代码出错而回滚过几次、最近一次的原因（排查用，见 faultClose） */
   faults?: number;
   lastFault?: string;
@@ -104,6 +108,10 @@ interface LifelineMatch {
   leftAt: { [R in Role]?: number };
   /** 各自这次连接的安装包协议版本（join 时报的；没报的是 3 以前的旧包）。连接状态，不进存档 */
   protocols: { [R in Role]?: number };
+  /** 电脑陪着的座位（一个人过、调试自动驾驶）：这一跳要想的事。连接状态，不进存档；房间重拉 TA 从头想 */
+  pals?: { [R in Role]?: PalState };
+  /** 调试快进（TONGSUI_DEBUG + TONGSUI_SPEED）：日子过得快几倍。1 = 正常 */
+  speed?: number;
 }
 
 // ---------- 存储 ----------
@@ -113,10 +121,47 @@ function loadLifeline(nk: nkruntime.Nakama, id: string): LifelineRecord | null {
   return r ? r.rec : null;
 }
 
-function loadLifelineVersioned(nk: nkruntime.Nakama, id: string): { rec: LifelineRecord; version: string } | null {
+/** meta：只看 matchId、版本号、改几个数（存档冲突、记一笔出错），不整份拷——存档每天整份重写，长卷占了大半 */
+function loadLifelineVersioned(nk: nkruntime.Nakama, id: string, meta?: boolean): { rec: LifelineRecord; version: string } | null {
   if (!id) return null;
   var r = nk.storageRead([{ collection: COL_LIFELINES, key: id, userId: SYSTEM_USER }]);
-  return r.length ? { rec: r[0].value as LifelineRecord, version: r[0].version } : null;
+  if (!r.length) return null;
+  return { rec: (meta ? r[0].value : hostPlain(r[0].value)) as LifelineRecord, version: r[0].version };
+}
+
+/**
+ * goja 宿主对象 → 普通 JS 对象。
+ * 真 Nakama 上，storageRead 读出来的、房间每一跳交进来的局面都是 Go 的 map / slice 包出来的宿主对象（不是 JS 对象）：
+ * 同一跳里刚整条赋进去的数组（x.f = [...]、x.f = x.f.filter(...)、x.f || (x.f = [])、带着数组的新对象）读回来是一份值拷贝，
+ * 往上 push 的东西静悄悄丢了，splice/shift 在尾巴留个空位（11-28：投胎时 14 个标记剩 5 个、每世第一封信丢、owed=[null] 房间崩）。
+ * Node 单测里没有宿主对象，测不出来。所以局面进门先换成普通 JS 对象，规则代码里怎么改都和 Node 里一样；
+ * 回去的时候 Nakama 照常把它导出成 Go 的值，下一跳再交进来。tools/goja/ 用真 goja 对照纯 JS 跑整局，查这一类。
+ */
+function hostPlain<T>(x: T): T {
+  return x === undefined || x === null ? x : JSON.parse(JSON.stringify(x));
+}
+
+/**
+ * 房间的局面进门换成普通对象（见 hostPlain）。长卷 life.log 原样留着宿主数组：它占了存档大半、每一跳整份拷太贵
+ * （真 goja 上 50 万字的存档整份拷一跳 30~90 ms，留着长卷拷其余的约 1 ms），而它是上一跳交进来的（Go 那边是指针），
+ * 原地 push 是对的。规矩：往 s.log 里 push 的那一条，push 完就别再改（要改先改好再 push，或者改完 s.log[i] = 它 再写回去）
+ */
+function roomPlain(state: LifelineMatch): LifelineMatch {
+  var out: any = {};
+  for (var k in state) {
+    var v = (state as any)[k];
+    if (k !== "record" || !v) { out[k] = hostPlain(v); continue; }
+    var rec: any = {};
+    for (var rk in v) {
+      var rv = v[rk];
+      if (rk !== "life" || !rv) { rec[rk] = hostPlain(rv); continue; }
+      var life: any = {};
+      for (var lk in rv) life[lk] = lk === "log" ? rv.log : hostPlain(rv[lk]);
+      rec.life = life;
+    }
+    out.record = rec;
+  }
+  return out as LifelineMatch;
 }
 
 /** 房间还活着吗（Nakama 重启、房间超时关闭后，存档里的 matchId 会失效） */
@@ -189,9 +234,40 @@ function cleanName(v: any, fallback: string): string {
 // ---------- RPC ----------
 
 /** 青：创建一条人生线，拿到 6 位配对码发给 TA */
+/** 服务器开了调试（--runtime.env TONGSUI_DEBUG=1）：认自动驾驶和快进。线上不开 */
+function debugOn(ctx: nkruntime.Context): boolean {
+  return !!(ctx && ctx.env && ctx.env["TONGSUI_DEBUG"] === "1");
+}
+
+/**
+ * 一个人过：青是你，对门的梅由电脑陪着（pal.ts）。不用配对码，人生线一开就投胎。
+ * pilot（只在调试服务器上认）：你那个座位也由电脑走路做事，界面只管看和点事件（真机自动试玩用）
+ */
+function lifelineCreateSolo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, p: { [k: string]: any }): string {
+  var id = nk.uuidv4();
+  var seed = Math.floor(Math.random() * 0x7fffffff);
+  var rec: LifelineRecord = {
+    id: id,
+    code: "",
+    members: { qing: ctx.userId!, mei: palUserId(id) },
+    names: { qing: cleanName(p.name, "小满"), mei: cleanName(p.partner, PAL_NAME) },
+    matchId: null,
+    life: lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed)),
+    solo: "mei",
+  };
+  if (p.pilot === true && debugOn(ctx)) rec.pilot = true;
+  saveLifeline(nk, rec);
+  nk.storageWrite([
+    { collection: COL_MINE, key: rec.id, userId: ctx.userId!, value: { role: "qing", code: "", solo: true }, permissionRead: 1, permissionWrite: 0 },
+  ]);
+  logger.info("lifeline created %s solo%s", rec.id, rec.pilot ? " (pilot)" : "");
+  return JSON.stringify({ lifelineId: rec.id, code: "", role: "qing", solo: true });
+}
+
 var rpcLifelineCreate: nkruntime.RpcFunction = function (ctx, logger, nk, payload) {
   if (!ctx.userId) throw new Error("需要登录");
   var p = parsePayload(payload);
+  if (p.solo === true) return lifelineCreateSolo(ctx, logger, nk, p);
   var code = "";
   for (var tries = 0; tries < 8; tries++) {
     code = randomCode();
@@ -248,6 +324,20 @@ var rpcLifelineJoin: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
 };
 
 /**
+ * 拉不起房间的原因给玩家看的那一句。Nakama 包的「error creating match: 」、JS 的「TypeError: 」、
+ * goja 的调用栈「 at fn (index.js:…)」都去掉；剩下没有中文的就是程序自己的毛病，换一句人话（原文在 logger.error 里）。
+ * 有意写给人看的中文原因照原样带出去（比如存档比服务器新：save.ts「存档版本 … 比服务器支持的 … 新」）
+ */
+function openReason(raw: string): string {
+  var out = String(raw || "")
+    .replace(/\s+at \S+ \([^)]*\)+/g, "")
+    .replace(/^(\s*error creating match:\s*)+/i, "")
+    .replace(/^\s*(\w*Error:\s*)+/, "")
+    .trim();
+  return /[\u4e00-\u9fff]/.test(out) ? out : "服务器出了点小毛病，已经记下了，过一会儿再试";
+}
+
+/**
  * 打开人生线：返回正在运行的房间，没有就从存档拉起一个。
  * 两个人可能同一瞬间打开，所以「谁拉起房间」由 matchInit 里带版本号的条件写入决定：
  * 输掉的那个房间在 matchInit 里抛 DUP_MATCH，这里重新读一次存档，返回赢家的房间。
@@ -288,7 +378,7 @@ var rpcLifelineOpen: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
   }
   // 四次都没拉起来就不是「撞车」了（比如存档升级失败）：把真正的原因带出去，别只说「正忙」
   logger.error("lifeline_open failed on %s: %s", rec.id, lastError);
-  throw new Error("这条人生线暂时打不开：" + lastError);
+  throw new Error("这条人生线暂时打不开：" + openReason(lastError));
 };
 
 /**
@@ -321,11 +411,19 @@ var rpcServerInfo: nkruntime.RpcFunction = function () {
 /** 列出我的人生线（大厅里的「继续」），带上两人名字和走到了哪一天 */
 var rpcLifelineList: nkruntime.RpcFunction = function (ctx, logger, nk) {
   if (!ctx.userId) throw new Error("需要登录");
-  var list = nk.storageList(ctx.userId, COL_MINE, 50);
-  var objs = list.objects || [];
-  var recs = objs.length
-    ? nk.storageRead(objs.map(function (o) { return { collection: COL_LIFELINES, key: o.key, userId: SYSTEM_USER }; }))
-    : [];
+  // 翻页取全：一页最多 100 条、按键（随机 id）排，只取一页的话「一个人过」开多了会把联机的线挤出列表
+  var objs: nkruntime.StorageObject[] = [];
+  var cursor: string | undefined = undefined;
+  for (var page = 0; page < 20; page++) {
+    var list: nkruntime.StorageObjectList = nk.storageList(ctx.userId, COL_MINE, 100, cursor);
+    objs = objs.concat(list.objects || []);
+    cursor = list.cursor || undefined;
+    if (!cursor) break;
+  }
+  var recs: nkruntime.StorageObject[] = [];
+  for (var b = 0; b < objs.length; b += 100) {
+    recs = recs.concat(nk.storageRead(objs.slice(b, b + 100).map(function (o) { return { collection: COL_LIFELINES, key: o.key, userId: SYSTEM_USER }; })));
+  }
   var byId: { [id: string]: LifelineRecord } = {};
   for (var i = 0; i < recs.length; i++) byId[recs[i].key] = recs[i].value as LifelineRecord;
   var items = objs.map(function (o) {
@@ -337,6 +435,8 @@ var rpcLifelineList: nkruntime.RpcFunction = function (ctx, logger, nk) {
       code: o.value.code,
       names: rec ? rec.names : null,
       paired: !!(rec && rec.members.mei),
+      /** 一个人过（对门由电脑陪着） */
+      solo: !!(rec && rec.solo),
       phase: life ? life.phase : "waiting",
       turn: life ? life.turn : 0,
       /** 第几世 */
@@ -379,13 +479,21 @@ var rpcLifelinePast: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
 
 // ---------- 权威房间 ----------
 
-function online(s: LifelineMatch): { [R in Role]: boolean } {
-  return { qing: !!s.presences.qing, mei: !!s.presences.mei };
+/** 这个人「在」：真人连着，或者是电脑陪着的那个座位（一个人过）。电脑的座位只在真人在的时候动，所以真人走了它也不算在 */
+function present(s: LifelineMatch, r: Role): boolean {
+  if (s.presences[r]) return true;
+  return s.record.solo === r && !!s.presences[lifeOther(r)];
 }
 
-/** 在线的人各自的安装包协议版本（不在线的是 0）。客户端据此知道对门的包懂不懂新东西，比如「再来一世」 */
+function online(s: LifelineMatch): { [R in Role]: boolean } {
+  return { qing: present(s, "qing"), mei: present(s, "mei") };
+}
+
+/** 在线的人各自的安装包协议版本（不在线的是 0）。客户端据此知道对门的包懂不懂新东西，比如「再来一世」。电脑陪着的座位什么都懂 */
 function protocols(s: LifelineMatch): { [R in Role]: number } {
-  return { qing: s.presences.qing ? s.protocols.qing || 0 : 0, mei: s.presences.mei ? s.protocols.mei || 0 : 0 };
+  var out = { qing: s.presences.qing ? s.protocols.qing || 0 : 0, mei: s.presences.mei ? s.protocols.mei || 0 : 0 };
+  if (s.record.solo && present(s, s.record.solo)) out[s.record.solo] = PROTOCOL_VERSION;
+  return out;
 }
 
 /** 只发给安装包够新的连接：旧包不认识的消息号不往它那儿送 */
@@ -455,7 +563,8 @@ function snapshot(s: LifelineMatch, role: Role) {
   } else {
     view.world = null;
   }
-  return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick };
+  // solo：一个人过（对门由电脑陪着，pal.ts），客户端据此把「回大厅」带回一个人过那页。新加的可选字段，旧包不认也不碍事
+  return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick, solo: !!s.record.solo };
 }
 
 /** 两个人这一段定了没有（客户端画在对门的牌子上：「定了」） */
@@ -545,7 +654,7 @@ function save(nk: nkruntime.Nakama, logger: nkruntime.Logger, s: LifelineMatch, 
     return true;
   } catch (e) {
     try {
-      var cur = loadLifelineVersioned(nk, s.lifelineId);
+      var cur = loadLifelineVersioned(nk, s.lifelineId, true);
       if (cur && cur.rec.matchId === s.matchId) {
         s.version = saveLifeline(nk, s.record, cur.version);
         return true;
@@ -560,13 +669,28 @@ function save(nk: nkruntime.Nakama, logger: nkruntime.Logger, s: LifelineMatch, 
   }
 }
 
+/** 这条人生线上哪些座位由电脑陪着：一个人过的对门；调试服务器上的自动驾驶连真人那个座位也算（只走路做事） */
+function roomPals(ctx: nkruntime.Context, rec: LifelineRecord): { [R in Role]?: PalState } | undefined {
+  var pals: { [R in Role]?: PalState } = {};
+  var any = false;
+  if (rec.solo) { pals[rec.solo] = palNew(rec.solo, TICK_RATE); any = true; }
+  if (rec.solo && rec.pilot && debugOn(ctx)) { var h = lifeOther(rec.solo); pals[h] = palNew(h, TICK_RATE, true); any = true; }
+  return any ? pals : undefined;
+}
+
 var matchInit: nkruntime.MatchInitFunction<LifelineMatch> = function (ctx, logger, nk, params) {
   var got = loadLifelineVersioned(nk, params.lifelineId);
   if (!got || !got.rec.life) throw new Error("lifeline not ready: " + params.lifelineId);
   var rec = got.rec;
   if (rec.matchId && rec.matchId !== ctx.matchId && roomUsable(nk, rec)) throw new Error(DUP_MATCH + rec.matchId);
   // 存档可能是旧结构、旧剧情下存的：先升级结构，再摘掉新内容里已经不存在的引用（见 save.ts）
-  var fixed = lifeUpgrade(rec.life).concat(lifeRepair(rec.life!, CONTENT));
+  var fixed = lifeUpgrade(rec.life);
+  // 修复本身出了毛病（比如没想到的坏数据）不能把这条线永远锁住：记下来，照常开房间
+  try {
+    fixed = fixed.concat(lifeRepair(rec.life!, CONTENT));
+  } catch (e) {
+    logger.error("lifeline %s repair failed, opening as is: %s", rec.id, String(e && (e as any).stack ? (e as any).stack : e));
+  }
   if (fixed.length > 0) logger.info("lifeline %s save brought up to date: %s", rec.id, fixed.join("; "));
   // 一条人生线同一时间只能有一个房间：带版本号写入，和另一个同时拉起的房间比快
   rec.matchId = ctx.matchId || null;
@@ -577,6 +701,7 @@ var matchInit: nkruntime.MatchInitFunction<LifelineMatch> = function (ctx, logge
     state: {
       lifelineId: rec.id, matchId: ctx.matchId || null, record: rec, version: version, superseded: false,
       presences: {}, lastMoveTick: {}, moveSeq: {}, eventWaitSince: null, lastSaveTick: 0, emptyTicks: 0, tick: 0, leftAt: {}, protocols: {},
+      pals: roomPals(ctx, rec), speed: debugOn(ctx) ? Math.max(1, Math.min(20, Number(ctx.env["TONGSUI_SPEED"]) || 1)) : 1,
     },
     tickRate: TICK_RATE,
     label: JSON.stringify({ lifeline: rec.id }),
@@ -584,6 +709,7 @@ var matchInit: nkruntime.MatchInitFunction<LifelineMatch> = function (ctx, logge
 };
 
 var matchJoinAttempt: nkruntime.MatchJoinAttemptFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presence, metadata) {
+  state = roomPlain(state);
   var role = roleOf(state.record, presence.userId);
   if (!role) return { state: state, accept: false, rejectMessage: "not a member" };
   // 进房时报上安装包的协议版本（3 起才报）。报了又比能进来的最旧版本还旧的挡在门外（lifeline_open 已经拦过一道，这里防绕过去的）；
@@ -595,6 +721,7 @@ var matchJoinAttempt: nkruntime.MatchJoinAttemptFunction<LifelineMatch> = functi
 };
 
 var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
+  state = roomPlain(state);
   state.tick = tick;
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId)!;
@@ -609,7 +736,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     // TA 不在房间里：发一条通知，TA 在大厅也能知道「对门上线了」
     var other = lifeOther(role);
     var otherId = state.record.members[other];
-    if (otherId && !state.presences[other]) {
+    if (otherId && !palIsUser(otherId) && !state.presences[other]) {
       try {
         nk.notificationsSend([
           { userId: otherId, subject: "partner_online", content: { lifelineId: state.lifelineId, name: state.record.names[role] }, code: NOTIFY_PARTNER_ONLINE, persistent: false },
@@ -628,6 +755,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
 };
 
 var matchLeave: nkruntime.MatchLeaveFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
+  state = roomPlain(state);
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId);
     if (role && state.presences[role] && state.presences[role]!.sessionId === presences[i].sessionId) {
@@ -640,7 +768,8 @@ var matchLeave: nkruntime.MatchLeaveFunction<LifelineMatch> = function (ctx, log
   return { state: state };
 };
 
-function sendError(dispatcher: nkruntime.MatchDispatcher, to: nkruntime.Presence, msg: string) {
+function sendError(dispatcher: nkruntime.MatchDispatcher, to: nkruntime.Presence | null, msg: string) {
+  if (!to) return; // 电脑陪着的座位：不用回话
   send(dispatcher, OP.ERROR, { message: msg }, [to]);
 }
 
@@ -669,7 +798,7 @@ function faultClose(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     // 通知发不出去也要把下面的善后做完
   }
   try {
-    var cur = loadLifelineVersioned(nk, state.lifelineId);
+    var cur = loadLifelineVersioned(nk, state.lifelineId, true);
     if (cur && cur.rec.matchId === state.matchId) {
       cur.rec.matchId = null;
       cur.rec.matchClaimedAt = 0;
@@ -684,12 +813,90 @@ function faultClose(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
 }
 
 var matchLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, messages) {
+  state = roomPlain(state); // 见 hostPlain：宿主对象进门先换成普通对象
   try {
     return lifelineLoop(ctx, logger, nk, dispatcher, tick, state, messages);
   } catch (e) {
     return faultClose(nk, logger, dispatcher, state, tick, e);
   }
 };
+
+/**
+ * 一条房间消息（客户端发来的，或者电脑陪着的座位想做的）：按消息号交给规则。
+ * sender 是真人的连接；电脑的座位是 null（出错不用回话，TA 下一跳自己换主意）
+ */
+function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role, op: number, body: any, sender: nkruntime.Presence | null): void {
+  var life = state.record.life!;
+  var tick = state.tick;
+
+  if (op === OP.ROLL) {
+    if (body.reroll) {
+      var err = lifeReroll(life, CONTENT, role);
+      if (err) sendError(dispatcher, sender, err);
+      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+    } else if (body.heirloom !== undefined) {
+      var perr = legacyPick(life, role, body.heirloom === null ? null : String(body.heirloom));
+      if (perr) sendError(dispatcher, sender, perr);
+      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+    } else if (body.confirm) {
+      var started = lifeConfirm(life, CONTENT, role, state.record.names);
+      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+      if (started) {
+        save(nk, logger, state, tick);
+        for (var rr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, rr as Role), [state.presences[rr as Role]!]);
+      }
+    }
+  } else if (op === OP.MOVE) {
+    var seq = Number(body.seq) || 0;
+    var lastSeq = state.moveSeq[role] || 0;
+    if (seq > 0 && seq <= lastSeq) return; // 乱序或重复的旧包
+    var last = state.lastMoveTick[role];
+    var dt = last === undefined ? 0.2 : Math.min((tick - last) / TICK_RATE, MOVE_MAX_DT);
+    state.lastMoveTick[role] = tick;
+    if (seq > 0) state.moveSeq[role] = seq;
+    worldMove(life, CONTENT, role, Number(body.x), Number(body.y), dt);
+  } else if (op === OP.ACT) {
+    // once：做一回当场结算（协议 7）；旧包不带，整段做到点。action：点位菜单上点的那一件（协议 8）；不带就是菜单头一件
+    var res = worldAct(life, CONTENT, role, String(body.spot), body.once === true, typeof body.action === "string" && body.action ? body.action : undefined);
+    if (res.error) sendError(dispatcher, sender, res.error);
+    if (res.together) broadcastLog(dispatcher, [res.together]);
+    if (res.logs && res.logs.length) broadcastLog(dispatcher, res.logs); // 攒钱买回来的东西（home.ts）
+  } else if (op === OP.CHOOSE) {
+    var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
+    if (ch.error) sendError(dispatcher, sender, ch.error);
+    if (ch.entry) {
+      state.eventWaitSince = null;
+      broadcastLog(dispatcher, [ch.entry]);
+    }
+  } else if (op === OP.PASS) {
+    var pe1 = worldPass(life, CONTENT, role);
+    if (pe1) sendError(dispatcher, sender, pe1);
+  } else if (op === OP.CANCEL) {
+    var ce = worldCancel(life, CONTENT, role);
+    if (ce) sendError(dispatcher, sender, ce);
+  } else if (op === OP.EXIT) {
+    var xe = worldExit(life, CONTENT, role, String(body.exit));
+    if (xe) sendError(dispatcher, sender, xe);
+    else {
+      // 走之前路上发出去的 MOVE 还会陆续到：那是上一张图里的横坐标，不能拿来挪这边的人
+      var xs = Number(body.seq) || 0;
+      if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;
+    }
+  } else if (op === OP.ECHO) {
+    var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
+    if (echo.error) sendError(dispatcher, sender, echo.error);
+    if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
+  } else if (op === OP.AGAIN) {
+    if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
+    // 票记在存档里（重连、重启、回滚都不丢），变了就马上存一次；换世在下面，两票齐了就换。
+    // 没变的（连着点）不写存储，回执照发：客户端拿它对齐自己的按钮
+    var want = body.yes !== false;
+    var had = !!(life.again && life.again[role]);
+    legacyAgain(life, role, want);
+    if (had !== want) save(nk, logger, state, tick);
+    sendSince(dispatcher, state, LEGACY_SINCE_PROTOCOL, OP.AGAIN, { again: life.again });
+  }
+}
 
 var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, messages) {
   var life = state.record.life!;
@@ -720,73 +927,25 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     // 旧连接（已被同一个人的新连接顶掉）发来的东西不算数
     var current = state.presences[role];
     if (!current || current.sessionId !== msg.sender.sessionId) continue;
+    roomHandle(nk, logger, dispatcher, state, role, msg.opCode, body, msg.sender);
+  }
 
-    if (msg.opCode === OP.ROLL) {
-      if (body.reroll) {
-        var err = lifeReroll(life, CONTENT, role);
-        if (err) sendError(dispatcher, msg.sender, err);
-        send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
-      } else if (body.heirloom !== undefined) {
-        var perr = legacyPick(life, role, body.heirloom === null ? null : String(body.heirloom));
-        if (perr) sendError(dispatcher, msg.sender, perr);
-        send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
-      } else if (body.confirm) {
-        var started = lifeConfirm(life, CONTENT, role, state.record.names);
-        send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
-        if (started) {
-          save(nk, logger, state, tick);
-          for (var rr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, rr as Role), [state.presences[rr as Role]!]);
-        }
+  // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
+  if (state.pals) {
+    for (var pr0 in state.pals) {
+      var palRole = pr0 as Role;
+      var pal = state.pals[palRole]!;
+      var human = state.record.solo ? lifeOther(state.record.solo) : palRole;
+      if (!state.presences[human]) continue;
+      var ops: PalOp[] = [];
+      try {
+        ops = palThink(pal, life, CONTENT, TICK_RATE, state.speed);
+      } catch (e) {
+        logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));
+        pal.plan = null;
       }
-    } else if (msg.opCode === OP.MOVE) {
-      var seq = Number(body.seq) || 0;
-      var lastSeq = state.moveSeq[role] || 0;
-      if (seq > 0 && seq <= lastSeq) continue; // 乱序或重复的旧包
-      var last = state.lastMoveTick[role];
-      var dt = last === undefined ? 0.2 : Math.min((tick - last) / TICK_RATE, MOVE_MAX_DT);
-      state.lastMoveTick[role] = tick;
-      if (seq > 0) state.moveSeq[role] = seq;
-      worldMove(life, CONTENT, role, Number(body.x), Number(body.y), dt);
-    } else if (msg.opCode === OP.ACT) {
-      // once：做一回当场结算（协议 7）；旧包不带，整段做到点。action：点位菜单上点的那一件（协议 8）；不带就是菜单头一件
-      var res = worldAct(life, CONTENT, role, String(body.spot), body.once === true, typeof body.action === "string" && body.action ? body.action : undefined);
-      if (res.error) sendError(dispatcher, msg.sender, res.error);
-      if (res.together) broadcastLog(dispatcher, [res.together]);
-      if (res.logs && res.logs.length) broadcastLog(dispatcher, res.logs); // 攒钱买回来的东西（home.ts）
-    } else if (msg.opCode === OP.CHOOSE) {
-      var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
-      if (ch.error) sendError(dispatcher, msg.sender, ch.error);
-      if (ch.entry) {
-        state.eventWaitSince = null;
-        broadcastLog(dispatcher, [ch.entry]);
-      }
-    } else if (msg.opCode === OP.PASS) {
-      var pe1 = worldPass(life, CONTENT, role);
-      if (pe1) sendError(dispatcher, msg.sender, pe1);
-    } else if (msg.opCode === OP.CANCEL) {
-      var ce = worldCancel(life, CONTENT, role);
-      if (ce) sendError(dispatcher, msg.sender, ce);
-    } else if (msg.opCode === OP.EXIT) {
-      var xe = worldExit(life, CONTENT, role, String(body.exit));
-      if (xe) sendError(dispatcher, msg.sender, xe);
-      else {
-        // 走之前路上发出去的 MOVE 还会陆续到：那是上一张图里的横坐标，不能拿来挪这边的人
-        var xs = Number(body.seq) || 0;
-        if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;
-      }
-    } else if (msg.opCode === OP.ECHO) {
-      var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
-      if (echo.error) sendError(dispatcher, msg.sender, echo.error);
-      if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
-    } else if (msg.opCode === OP.AGAIN) {
-      if (life.phase !== "ended") { sendError(dispatcher, msg.sender, "这一世还没走完"); continue; }
-      // 票记在存档里（重连、重启、回滚都不丢），变了就马上存一次；换世在下面，两票齐了就换。
-      // 没变的（连着点）不写存储，回执照发：客户端拿它对齐自己的按钮
-      var want = body.yes !== false;
-      var had = !!(life.again && life.again[role]);
-      legacyAgain(life, role, want);
-      if (had !== want) save(nk, logger, state, tick);
-      sendSince(dispatcher, state, LEGACY_SINCE_PROTOCOL, OP.AGAIN, { again: life.again });
+      for (var oi = 0; oi < ops.length; oi++) roomHandle(nk, logger, dispatcher, state, palRole, ops[oi].op, ops[oi].body, null);
+      life = state.record.life!;
     }
   }
 
@@ -807,7 +966,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       // 事件里还没选的人如果都离线了，等一会儿让影子替他选
       var pe = w.event;
       var missing = pe.roles.filter(function (r) { return !pe.choices[r]; });
-      var offlineMissing = missing.filter(function (r) { return !state.presences[r]; });
+      var offlineMissing = missing.filter(function (r) { return !present(state, r); });
       if (missing.length > 0 && offlineMissing.length === missing.length) {
         if (state.eventWaitSince === null) state.eventWaitSince = tick;
         if (tick - state.eventWaitSince >= SHADOW_WAIT_SECONDS * TICK_RATE) {
@@ -824,7 +983,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     }
 
     if (state.presences.qing || state.presences.mei) {
-      var t = worldAdvance(life, CONTENT, 1 / TICK_RATE, steering(state));
+      var t = worldAdvance(life, CONTENT, (state.speed || 1) / TICK_RATE, steering(state), state.record.solo && !state.record.pilot ? lifeOther(state.record.solo) : null);
       if (t.started) send(dispatcher, OP.EVENT, { event: t.started, locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT) });
       broadcastLog(dispatcher, t.entries);
       if (t.dayEnded) {
@@ -849,6 +1008,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
 };
 
 var matchTerminate: nkruntime.MatchTerminateFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state) {
+  state = roomPlain(state);
   closeRoom(nk, logger, state, "terminate");
   return { state: state };
 };
@@ -862,6 +1022,7 @@ function closeRoom(nk: nkruntime.Nakama, logger: nkruntime.Logger, state: Lifeli
 }
 
 var matchSignal: nkruntime.MatchSignalFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, data) {
+  state = roomPlain(state);
   return { state: state, data: data };
 };
 

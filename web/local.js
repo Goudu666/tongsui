@@ -253,10 +253,18 @@
   Pal.prototype.yourThing = function (s) {
     var other = this.role === "qing" ? "mei" : "qing";
     var a = s.world.actors[other];
-    if (!a || !a.action || !a.spot || a.asleep) return null;
-    var act = actionOf.get(a.action);
+    if (!a || a.asleep) return null;
+    var actId = a.action, spotId = a.spot;
+    if (!actId || !spotId) {
+      // 「做一回」不写 a.action，只在这一段的 runs 里记一条：看你这一段刚做完的那一回
+      var rs = (s.world.runs && s.world.runs[other]) || [];
+      var last = rs.length ? rs[rs.length - 1] : null;
+      if (!last) return null;
+      actId = last.a; spotId = last.sp;
+    }
+    var act = actionOf.get(actId);
     if (!act || act.quick || act.sleep || act.duty) return null;
-    var sp = C.map.spots.find(function (x) { return x.id === a.spot; });
+    var sp = C.map.spots.find(function (x) { return x.id === spotId; });
     if (!sp) return null;
     var me = this.role;
     var same = spotsFor(s, me, function (act2, sp2) { return act2.id === act.id && (sp2.id === sp.id || !zoneOf.get(sp2.zone).owner); });
@@ -407,10 +415,14 @@
     if (!a || S.worldReady(s, role)) return out;
     if (this.wait > 0) { this.wait--; return out; }
     // 走在路上看见你开始做正经事了：改主意，过去一起
-    if (this.plan && !this.plan.sent && !this.joinedYou && this.plan.why !== "story" && this.plan.why !== "duty" && this.plan.why !== "sleep") {
+    // 只有自己随便找的事（练、玩、换换花样）才让给你；去主线那张图、吃饭、提示、上学上班、睡觉、写信都不被你拉走
+    if (this.plan && !this.plan.sent && !this.joinedYou && (this.plan.why === "grow" || this.plan.why === "fun" || this.plan.why === "variety")) {
+      // 没看见你在做事就下一跳接着看；看见了才定下来跟不跟
       var yours = this.yourThing(s);
-      if (yours && rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
-      this.joinedYou = true;
+      if (yours) {
+        if (rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
+        this.joinedYou = true;
+      }
     }
     if (!this.plan) this.plan = this.decide(s);
     var plan = this.plan;

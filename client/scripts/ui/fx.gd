@@ -49,6 +49,10 @@ func _ready() -> void:
 	_card.alignment = BoxContainer.ALIGNMENT_CENTER
 	_card.add_theme_constant_override("separation", 24)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 卡上的字、画、成绩单一律不接点击（点击都归 _sheet）。卡揭开以后这些节点还挂着、只是透明了：
+	# 里头有一个默认吃点击的（空白的 Control、竖线 ColorRect），就会隐身盖在屏幕正中，吞掉底下弹窗选项的点击，
+	# 一直吞到下一张卡来把它们换掉（真机试玩里一件默契事件因此三分钟点不动）
+	_card.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_card.modulate.a = 0.0
 	add_child(_card)
 
@@ -116,7 +120,7 @@ func stage_card(big: String, small: String, color: Color, swap := Callable()) ->
 
 
 ## 进了新的一章：上面一行小字（几岁），然后「第几章」、章名、章首那一句，最底下七个点
-## pair：两个圆隔多远（按半径算，0.5 叠得多、2.5 分得最开），这一章两个人大概的远近；less 是底下一行小字（新去处、这一章到哪道关）
+## pair：两个圆隔多远（按半径算，0.5 叠得多、2.5 分得最开），这一章两个人大概的远近；less 是底下的小字（新去处一行、这一章到哪道关一行）
 ## art：第几章（1~7），卡上放这一章的画（res://art/keyart/ch{N}.jpg，tools/art/keyart.py 出的横条）
 func chapter_card(num: String, title: String, intro: String, dots: String, small := "", pair := -1.0, less := "", art := 0) -> void:
 	_busy_card = true
@@ -158,6 +162,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(col)
 		var bar := ColorRect.new()
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.color = Color(P.PAPER, 0.35)
 		bar.custom_minimum_size = Vector2(3, 520)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -221,6 +226,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_report_up = false
 		_busy_card = false
+		_clear_card()
 		_next_era())
 
 
@@ -271,7 +277,14 @@ func _close_era() -> void:
 		_sheet.visible = false
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_busy_card = false
+		_clear_card()
 		_next_era())
+
+
+## 卡揭开了：卡上的字、画、成绩单都拿掉（原来一直挂到下一张卡来，章首卡的画每帧还在重画）
+func _clear_card() -> void:
+	for c in _card.get_children():
+		c.queue_free()
 
 
 ## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
@@ -313,8 +326,10 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	cap.add_theme_font_override("font", f)
 	cap.add_theme_font_size_override("font_size", 24)
 	cap.add_theme_color_override("font_color", Color(P.PAPER, 0.45))
-	col.add_child(Control.new())  # 和正文隔开一点
-	col.get_child(-1).custom_minimum_size.y = 24
+	var gap := Control.new()  # 和正文隔开一点
+	gap.custom_minimum_size.y = 24
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(gap)
 	col.add_child(cap)
 	return col
 

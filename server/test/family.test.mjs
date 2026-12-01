@@ -348,3 +348,25 @@ function pass(s) {
   assert.ok(hit > 0, `中年两家各有孩子：${tried} 天里至少有一天命运那一格是家里的事`);
   console.log(`✓ 中年家里的默契事出得来：主线今天不是非过不可的，两家孩子的事先过（试到第 ${tried} 天碰上）`);
 }
+
+// ---------- 孩子不跟爹妈、对门那个人同名（「小满家的孩子 · 小满」），两家孩子也不同名 ----------
+{
+  const names = C.rules.family.names;
+  let hit = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = grown(28, seed);
+    s.persons.qing.name = names[0];
+    s.persons.mei.name = names[1];
+    G("lifeAddFlags")(s.persons.qing, ["has_kid"]);
+    G("lifeAddFlags")(s.persons.mei, ["has_kid", "p_x"]);
+    G("kidSync")(s, C);
+    for (const k of s.kids) {
+      assert.ok(k.name !== names[0] && k.name !== names[1], `seed ${seed}：孩子 ${k.name} 和大人撞名`);
+      if (k.name === names[2]) hit++;
+    }
+    const kq = kidOf(s, "qing"), km = kidOf(s, "mei");
+    if (kq && km && kq !== km) assert.notEqual(kq.name, km.name, `seed ${seed}：两家孩子同名`);
+  }
+  assert.ok(hit > 0, "撞了名的往后挪：挪到下一个名字");
+  console.log("✓ 孩子不跟大人同名、两家孩子不同名，撞了往后挪一个");
+}

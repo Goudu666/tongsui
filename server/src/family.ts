@@ -83,9 +83,11 @@ function kidSync(s: LifeState, c: Content) {
       stats[key] = lifeClamp(Math.round(v * 1000) / 1000, 0, 10);
     }
     var name = fr.names[Math.floor(lifeRand(s) * fr.names.length)] || "孩子";
-    // 两家孩子同名不好认：撞了就往后挪一个
+    // 不好认的名字往后挪一个：和另一家的孩子同名，或者和爹妈、对门那个人同名（「小满家的孩子 · 小满」）
     var twin = kidOf(s, other);
-    if (twin && twin.name === name && fr.names.length > 1) name = fr.names[(fr.names.indexOf(name) + 1) % fr.names.length];
+    var taken = [s.persons.qing.name, s.persons.mei.name];
+    if (twin) taken.push(twin.name);
+    for (var tries = 0; tries < fr.names.length && taken.indexOf(name) >= 0; tries++) name = fr.names[(fr.names.indexOf(name) + 1) % fr.names.length];
     s.kids.push({ id: "kid" + (s.kids.length + 1), name: name, of: of, bornAge: age, stats: stats });
     if (couple) lifeAddFlags(s.persons[other], ["has_kid"]);
   }

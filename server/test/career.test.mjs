@@ -462,3 +462,31 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   assert.ok(!d4.track || d4.track.mei === undefined, "走了的人不记");
   console.log("✓ 一天收工记走的路：头一回都记 / 没变不记 / 只记换了的人 / 关口记过的算数 / 走了的不记");
 }
+
+// ---------- 每天收工记下一辈子最高到过的属性（persons.peak）：结局页的圆表画浅色那一截 ----------
+{
+  const s = G("lifeCreate")(23, C);
+  G("lifeConfirm")(s, C, "qing", NAMES);
+  G("lifeConfirm")(s, C, "mei", NAMES);
+  for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+  s.turn = turnAtAge(30);
+  const q = s.persons.qing;
+  const endDay = () => { G("worldStartDay")(s, C); s.world.fate = { mirror: null, qing: null, mei: null }; G("lifeEndDay")(s, C); };
+  q.born = { body: 3, mind: 3, charm: 3, luck: 3 };
+  q.stats = { body: 9.7, mind: 4, charm: 3, luck: 3 };
+  endDay();
+  assert.ok(q.peak && q.peak.body >= 9.6 && q.peak.mind >= 3.9, `头一天：最高至少是今天的 ${JSON.stringify(q.peak)}`);
+  const top = q.peak.body;
+  q.stats = { ...q.stats, body: 5 };
+  endDay();
+  assert.equal(q.peak.body, top, "往下掉了，最高还记着原来的");
+  q.stats = { ...q.stats, mind: 9.9 };
+  endDay();
+  assert.ok(q.peak.mind >= 9.8, "又长上去了，最高跟着走");
+  for (const k of ["body", "mind", "charm", "luck"]) assert.ok(q.peak[k] >= q.born[k] && q.peak[k] >= q.stats[k] - 1e-9, `${k}：最高不低于生来和现在`);
+  const before = JSON.stringify(s.persons.mei.peak);
+  s.persons.mei.alive = false;
+  endDay();
+  assert.equal(JSON.stringify(s.persons.mei.peak), before, "走了的人不再更新");
+  console.log("✓ 每天收工记最高：头一天就有 / 掉了还记着 / 长上去跟着走 / 不低于生来和现在 / 走了的不动");
+}

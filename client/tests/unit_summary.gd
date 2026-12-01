@@ -371,6 +371,15 @@ func _initialize() -> void:
 				e.gains = {"qing": {"mind": -1.97}}
 	var cm: Dictionary = LifeSummary.build(cap, content, names).people.qing.stats.mind
 	check(int(cm.peak) == 100 and int(cm.final) == 80, "离 10 不到 0.05 就算到过顶：%s" % str(cm))
+	# 服务器记着最高（persons.peak）：用它，半截日志也照用；老存档没有才从日志加回去
+	var kept := life.duplicate(true)
+	kept.persons.qing.peak = {"body": 6.3, "mind": 9.42, "charm": 3.0, "luck": 2.0}
+	kept.logTotal = entries.size() + 500
+	var kq: Dictionary = LifeSummary.build(kept, content, names).people.qing.stats
+	check(int(kq.mind.peak) == 94 and int(kq.body.peak) == 63 and int(kq.body.final) == 50, "服务器记的最高是准数，半截日志也用：%s" % str(kq))
+	kept.persons.qing.peak = {"body": 4.0}
+	check(int(LifeSummary.build(kept, content, names).people.qing.stats.body.peak) == 50, "记的最高比现在还低：取现在的")
+
 	# 积蓄两边一个字号
 	var rich := life.duplicate(true)
 	rich.persons.qing.money = 98765432

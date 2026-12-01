@@ -843,6 +843,14 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
       if (!summary.gains) summary.gains = {};
       summary.gains[ROLES[i]] = gain;
     }
+    // 一辈子最高到过多少（结局页「一生」的圆表画浅色那一截）：每天收工时和今天的比一比。整条换掉，不在宿主对象上原地改
+    var best = p.peak || p.born;
+    var peak: Stats = { body: 0, mind: 0, charm: 0, luck: 0 };
+    for (var pk = 0; pk < STAT_KEYS.length; pk++) {
+      var sk = STAT_KEYS[pk];
+      peak[sk] = Math.max(best ? best[sk] : p.stats[sk], p.stats[sk]);
+    }
+    p.peak = peak;
     // 这一天收工时走在哪条路上：和上回记下的不一样才记。关口以外换的路（辍学、下岗、摆摊、到岁数退下来）只有这里记得住，
     // 结局页「一生」那张纸的「一路」按它画（client/scripts/ui/life_summary.gd）
     var road = lifeTrack(c, p, prevAge).id;

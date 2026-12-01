@@ -306,7 +306,7 @@ static func _stops(life: Dictionary, r: String, tracks: Dictionary, events: Dict
 
 
 ## 四项：生来多少（born）、最高到过多少、走的时候多少（stats），都是百分制。
-## 最高的那个数是拿每个日子的小结（day 那条的 gains）从生来往上一天一天加出来的；日志里没有就当最后就是最高
+## 最高的那个数先看服务器记的 persons.peak；老存档没有，就拿每个日子的小结（day 那条的 gains）从生来往上一天一天加出来；日志里也没有就当最后就是最高
 static func _stats(life: Dictionary, p: Dictionary, r: String) -> Dictionary:
 	var now := _dict(p.get("stats"))
 	if now.is_empty():
@@ -326,10 +326,15 @@ static func _stats(life: Dictionary, p: Dictionary, r: String) -> Dictionary:
 				if acc.has(k) and _num(g[k]):
 					acc[k] = float(acc[k]) + float(g[k])
 					peak[k] = maxf(float(peak[k]), float(acc[k]))
+	# 服务器记着的最高（persons.peak，每天收工时更新）是准数，有就用它；老存档没有才用上面加回去的
+	var kept := _dict(p.get("peak"))
 	var out := {}
 	for k in STATS:
 		var fin := float(now.get(k, 0.0)) if _num(now.get(k)) else 0.0
 		var b := float(born.get(k, fin)) if _num(born.get(k)) else fin
+		if _num(kept.get(k)):
+			out[k] = {"born": points(b), "peak": maxi(points(fin), points(minf(10.0, float(kept[k])))), "final": points(fin)}
+			continue
 		# 一天天加回去，封顶的那项常差个零点零几到不了 10：离 10 不到 0.05 就算到过顶
 		var pk := float(peak[k])
 		if pk >= 9.95:

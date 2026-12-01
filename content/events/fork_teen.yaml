@@ -1,0 +1,240 @@
+# 岔路：少年的岔路（体校、学手艺）。前缀 fy_，标记 rx_fy_。每条链：路口 → 半路（检定分两支）→ 落脚 → 一生小结（fork_teen.endings.yaml）。
+#   体校：路口按人挑三件，都在少年 14~16（一年两天，实际六天）：
+#         fy_sport_meal（清贫人家，体校管一顿饭，权重 4）/ fy_sport_coach（天生有劲儿 tal_strong 的、不是清贫的，教练看上了，权重 6：
+#         这拨人少，120 世里权重 4 只有一成多的人碰上）/ fy_sport_club（小学三年级进过体校少年班的 club_sport，教练捎话，权重 4）
+#         走 rx_fy_sport → 半路 fy_sport_meet（青年 19~23，没出去念书、当兵、去外地的；19 岁起，高考那道关的路线标记已经打上了）：
+#           往前冲（体魄检定，难度 11）/ 按教练说的跑（体魄检定，难度 10，长得少）：成了进专业队 rx_fy_sport_team，没成伤了 rx_fy_sport_hurt；
+#           退赛直接 rx_fy_sport_hurt。「专业队来人要人」只写在检定的成了那句里。
+#         → 落脚 fy_sport_whistle（带孩子）/ fy_sport_knee（阴天腿疼）（中年 30~57）→ l_fy_sport_team / l_fy_sport_hurt
+#         去了体校的人照样过中考关口（关口不读这里的标记），所以正文只写「放了学、周末去练」，不写不念书了。
+#   学手艺：fy_cook_stove（少年 15~17，不是殷实的、没辍学的、没去体校的，权重 3）：街口饭馆后厨帮工，跟大师傅学颠勺
+#         清贫的、爱吃的（tal_foodie）各多一个「走」的选项。走 rx_fy_cook
+#         → 半路 fy_cook_wok（青年 19~25，没出去念书、当兵、去外地的；心智或魅力检定）：自己掌勺成了 rx_fy_cook_own / 砸了回去打下手 rx_fy_cook_back
+#         → 落脚 fy_cook_sign（小门脸）/ fy_cook_board（别人后厨）（中年 30~57）→ l_fy_cook_own / l_fy_cook_back
+#   饭馆后厨，不写车铺（陈家 fam_handy）、裁缝（苏家 fam_tailor），也不写早点铺（周家）。
+#   不打路线标记。一生小结直接读半路的标记。检定在 fork_teen.checks.yaml，图鉴谜面在 fork_teen.atlas.yaml。
+
+# ======================== 体校 ========================
+
+- id: fy_sport_meal
+  kind: solo
+  stage: teen
+  weight: 4
+  hint: 操场边有人掐着秒表。
+  requires: { minAge: 14, maxAge: 16, flags: [fam_poor], notFlags: [dropout] }
+  title: 管一顿饭
+  text: 操场边站着个穿运动服的，看你跑完一圈，问你家几口人。体校招人，周末去练，中午管一顿饭。
+  options:
+    - id: go
+      text: 礼拜六就去
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -8 }, flags: [rx_fy_sport] }
+    - id: home
+      text: 说礼拜六得帮家里糊纸盒
+      tags: [responsible]
+      effects: { self: { mood: -2 }, money: 2 }
+    - id: lap
+      text: 当场再跑一圈给他看
+      tags: [adventure]
+      requires: { flags: [tal_strong] }
+      effects: { self: { body: 1, mood: 3, energy: -10 }, flags: [rx_fy_sport] }
+
+- id: fy_sport_coach
+  kind: solo
+  stage: teen
+  weight: 6
+  hint: 跑道上有人吹了声哨。
+  requires: { minAge: 14, maxAge: 16, flags: [tal_strong], notFlags: [fam_poor, dropout] }
+  title: 一块秒表
+  text: 体育课跑完八百米，操场边一个拿秒表的人叫住你，把秒表翻过来给你看，问你放了学愿不愿意去体校练。
+  options:
+    - id: go
+      text: 放了学就去
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -8 }, flags: [rx_fy_sport] }
+    - id: book
+      text: 说功课要紧
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: -2 } }
+
+- id: fy_sport_club
+  kind: solo
+  stage: teen
+  weight: 4
+  hint: 体校门口的铁栅栏刷了新漆。
+  requires: { minAge: 14, maxAge: 16, flags: [club_sport], notFlags: [rx_fy_sport, dropout] }
+  title: 少年班
+  text: 小学在体校少年班练过的那几个，教练还记着名字。他托人捎话：放了学还来练，周末有比赛。
+  options:
+    - id: go
+      text: 把钉鞋从床底下翻出来
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -8 }, flags: [rx_fy_sport] }
+    - id: no
+      text: 让捎话的人说声谢谢
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: -2 } }
+
+- id: fy_sport_meet
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 看台上有人拍巴掌。
+  requires: { minAge: 19, maxAge: 23, flags: [rx_fy_sport], notFlags: [uni_away, uni_abroad, army, left_city] }
+  title: 发令枪
+  text: 体校练了这些年，市里比赛，你站在第四道。发令的人把枪举起来了。
+  options:
+    - id: all
+      text: 头一圈就往前冲
+      tags: [competitive]
+      effects: { self: { body: 0.5, mood: 3, energy: -10 }, flags: [rx_fy_sport_team] }
+    - id: coach
+      text: 按教练说的跑
+      tags: [patient]
+      effects: { self: { body: 0.2, energy: -8 }, flags: [rx_fy_sport_team] }
+    - id: knee
+      text: 揉揉旧伤，退了赛
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -5 }, flags: [rx_fy_sport_hurt] }
+
+- id: fy_sport_whistle
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 操场上一声哨响。
+  requires: { minAge: 30, maxAge: 57, flags: [rx_fy_sport_team] }
+  title: 一只哨子
+  text: 从专业队退下来，在体校带孩子。哨子挂在脖子上，绳子换过三回。
+  options:
+    - id: lap
+      text: 吹哨，让孩子再跑一圈
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -6 } }
+    - id: bun
+      text: 给最瘦的那个塞个馒头
+      tags: [gentle]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: medal
+      text: 把奖牌拿给对门看
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: fy_sport_knee
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 窗外的天阴下来了。
+  requires: { minAge: 30, maxAge: 57, flags: [rx_fy_sport_hurt] }
+  title: 阴天
+  text: 体校那几年落下的伤，腿一到阴天就疼。上了一天班，回家先拿热毛巾捂上。
+  options:
+    - id: towel
+      text: 热毛巾捂一宿
+      tags: [patient]
+      effects: { self: { body: 0.3, mood: -1 } }
+    - id: walk
+      text: 下楼慢慢走两圈
+      tags: [adventure]
+      effects: { self: { body: 0.5, energy: -6 } }
+    - id: door
+      text: 告诉对门要下雨了
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+
+# ======================== 学手艺 ========================
+
+- id: fy_cook_stove
+  kind: solo
+  stage: teen
+  weight: 3
+  hint: 饭馆后门一股油烟。
+  requires: { minAge: 15, maxAge: 17, notFlags: [fam_rich, dropout, rx_fy_sport] }
+  title: 后厨
+  text: 街口饭馆后厨缺个帮工，放了学去洗菜剥蒜。大师傅颠勺，火苗蹿起来半人高。
+  options:
+    - id: go
+      text: 放了学去后厨帮工
+      tags: [responsible]
+      effects: { self: { body: 0.5, energy: -8 }, money: 1, flags: [rx_fy_cook] }
+    - id: book
+      text: 回家写作业
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: -1 } }
+    - id: pay
+      text: 问一晚上给几块
+      tags: [responsible]
+      requires: { flags: [fam_poor] }
+      effects: { self: { energy: -8 }, money: 3, flags: [rx_fy_cook] }
+    - id: watch
+      text: 凑过去看他颠勺
+      tags: [adventure]
+      requires: { flags: [tal_foodie] }
+      effects: { self: { mind: 0.5, mood: 4 }, flags: [rx_fy_cook] }
+
+- id: fy_cook_wok
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 后厨的灶全点着了。
+  requires: { minAge: 19, maxAge: 25, flags: [rx_fy_cook], notFlags: [uni_away, uni_abroad, army, left_city] }
+  title: 掌勺
+  text: 晚上订了十桌，大师傅病倒了。老板在后厨看了一圈，把勺递到你手里。
+  options:
+    - id: recipe
+      text: 照师傅教的一样样做
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -10 }, flags: [rx_fy_cook_own] }
+    - id: table
+      text: 上完菜出去敬一圈
+      tags: [adventure]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fy_cook_own] }
+    - id: pass
+      text: 把勺推给二灶
+      tags: [solitude]
+      effects: { self: { mood: -3 }, money: 2, flags: [rx_fy_cook_back] }
+
+- id: fy_cook_sign
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 门脸里一股葱花味。
+  requires: { minAge: 30, maxAge: 57, flags: [rx_fy_cook_own] }
+  title: 四张桌子
+  text: 盘下街口一间小门脸，四张桌子。你掌勺，灶上的火一直没灭过。
+  options:
+    - id: market
+      text: 天不亮去早市挑菜
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -8 }, money: 3 }
+    - id: extra
+      text: 给熟客多添一勺
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: door
+      text: 给对门留一碗
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: fy_cook_board
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 后厨里咚咚的切墩声。
+  requires: { minAge: 30, maxAge: 57, flags: [rx_fy_cook_back] }
+  title: 一块菜墩
+  text: 在别人后厨干了这些年，换过三家馆子。菜墩换了好几块，刀还是那一把。
+  options:
+    - id: knife
+      text: 下了班磨刀
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 1 } }
+    - id: teach
+      text: 教新来的切丝
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -6 } }
+    - id: door
+      text: 给对门捎两个菜
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }

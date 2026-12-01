@@ -245,7 +245,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 不靠抽样：钉住标记发得出来（kids.yaml 的共鸣），读它的事只要这一个稀有标记卡着（下面的一生小结、街坊记住的事同理）
   const kidsRare = (flags) => (flags ?? []).includes("p_kids_tongsui");
   assert.ok(C.events.some((e) => Object.values(e.resonance ?? {}).some((r) => (r.flags ?? []).includes("p_kids_tongsui"))), "p_kids_tongsui 有共鸣发得出来");
-  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !kidsRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 离了的那条（fork_heart.yaml）：要先在「一句吃了」里不说话、再在「两个碗」里去办手续，离婚本来就该少见。
+  // 读 rx_fh_split 的老年那件（早市上的老来伴）1500 条里 0 到几回，跟着随机数跳。钉住标记发得出，不靠抽样
+  const splitRare = (flags) => (flags ?? []).includes("rx_fh_split") && byId.get("fh_split_bowl")?.options.some((o) => (o.effects?.flags ?? []).includes("rx_fh_split"));
+  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世

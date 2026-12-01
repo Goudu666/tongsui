@@ -65,6 +65,11 @@ riddles:
   # 一个人
   l_two_shops: 半路辞了事由，开了第二家铺子。
   l_restart: 丢了饭碗，又在楼下支起摊。
+  # 岔路：少年的岔路（fork_teen.endings.yaml）
+  l_fy_sport_team: 体校出来，后来带孩子跑圈。
+  l_fy_sport_hurt: 练过体校，腿一到阴天就疼。
+  l_fy_cook_own: 学过颠勺，后来自己掌勺。
+  l_fy_cook_back: 学过颠勺，给人打了一辈子下手。
   # 走出去（fork_away.endings.yaml）
   l_fa_north_up: 往北边倒货，倒出了头一笔钱。
   l_fa_north_down: 往北边倒货赔了，一笔笔还清。

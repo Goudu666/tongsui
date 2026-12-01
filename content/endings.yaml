@@ -61,7 +61,7 @@ pair:
   # 去海那边干活、留在了那边
   - id: e_sea
     title: 海那边
-    text: 一个去了海那边，扎下了根。电话里问得最多的，是楼下那家早点铺还开不开。
+    text: 一个去了海那边，扎下了根。隔些日子来个电话，问河边那棵柳树还在不在。
     requires: { flags: [rx_fa_sea_stay], minClose: 30, notFlags: [p_married, p_estranged] }
   # 一辈子跑长途大车
   - id: e_truck
@@ -81,23 +81,23 @@ pair:
   # 自费印了本书
   - id: e_book
     title: 头一本
-    text: 一个自费印了本书，印了三百本，头一本送到了对门。扉页上没写字，书里写着那栋楼。
+    text: 一个自费印了本书，头一本送到了对门。扉页上一个字没写，对门翻了一宿。
     requires: { flags: [rx_fw_write_book], minClose: 15, notFlags: [p_estranged] }
   # 中年跟师傅学修表、接下了摊子
   - id: e_watch
     title: 修表摊
-    text: 一个中年改行，在路口支了个修表摊。对门的表坏了一辈子，没收过一分钱。
+    text: 一个中年改行，在路口支了个修表摊。对门的表坏了就往摊上一放，修了一辈子，没收过一分钱。
     requires: { flags: [rx_fw_trade_ok], minClose: 15, notFlags: [p_estranged] }
-  # 少年时心里有过另一个人，后来各自成了家
+  # 少年时心里有过另一个人，后来有了自己的日子（并集：不硬说两个人都成了家）
   - id: e_other_one
     title: 另一个人
-    text: 十五六岁，心里装过班上另一个人。后来各自成了家，对门还是对门，那点事，谁也没跟谁说过。
+    text: 十五六岁，心里装过班上另一个人。后来都有了自己的日子，对门还是对门。那点事，一辈子没跟对门提过。
     requires: { flags: [rx_fh_other_with, married_other], notFlags: [p_married, p_estranged] }
-  # 老来各自搭了伴
+  # 老来有一个搭了伴（并集：只说一个人）
   - id: e_late_pair
     title: 搭伙
-    text: 老了，各自有了个搭伙过日子的人。天好的傍晚，四个老人坐在河边，两两一边。
-    requires: { flags: [rx_fh_late_with], notFlags: [p_married, p_estranged] }
+    text: 一个老了以后，有了个搭伙过日子的人。天好的傍晚，河边长椅上坐着三个老人。
+    requires: { flags: [rx_fh_late_with], minClose: 20, notFlags: [p_married, p_estranged] }
   # 二十八岁「成家」两个人都选了做一辈子的老朋友（milestones.yaml 的 m_wed）：和成一家并列的好结局。
   # 排在藏着的那几条后面，不挡它们；排在重逢、合伙这些前面
   - id: e_confidant

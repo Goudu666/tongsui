@@ -265,6 +265,108 @@ lives:
     text: "{name} 跟家里断了来往，后来坐进了办公室，靠的是自己那张卷子。逢年过节回去，饭桌上谁也不提当年。"
     requires: { flags: [fam_cut, job_desk] }
 
+  # ---- 走出去（content/events/fork_away.yaml）：往北边倒货、跑长途大车、去海那边干活 ----
+  - id: l_fa_north_up
+    title: 往北边的车
+    text: "{name} 年轻时往北边倒过货，那几年在火车上睡的觉比在家里多。挣的头一笔钱，给家里换了台冰箱。"
+    requires: { flags: [rx_fa_north_up] }
+  - id: l_fa_north_down
+    title: 画了个勾
+    text: "{name} 年轻时往北边倒过一趟货，赔了。账记在一个小本上，还了好些年。最后一页没写数，画了个勾。"
+    requires: { flags: [rx_fa_north_down] }
+  - id: l_fa_truck_long
+    title: 方向盘
+    text: "{name} 开了一辈子大车，国道边上哪家面馆的面硬，{name} 都说得上来。方向盘左上那一块，磨得发亮。"
+    requires: { flags: [rx_fa_truck_long] }
+  - id: l_fa_truck_off
+    title: 跑过大车
+    text: "{name} 年轻时跑过几年大车，后来下来了。一辈子坐不惯软沙发。阴天下雨，{name} 的腰比天先知道。"
+    requires: { flags: [rx_fa_truck_off] }
+  - id: l_fa_sea_home
+    title: 帆布箱
+    text: "{name} 去海那边干过活，后来回来了。那边的话忘得差不多，只剩数钱那几个词，打牌时嘴里还念叨。"
+    requires: { flags: [rx_fa_sea, came_back] }
+  - id: l_fa_sea_stay
+    title: 一抽屉存根
+    text: "{name} 在海那边干了大半辈子，汇款单的存根攒了一抽屉。过年托人捎话回来，头一句问早点铺还开不开。"
+    requires: { flags: [rx_fa_sea_stay], notFlags: [came_back] }
+
+  # ---- 岔路：换一种活法（content/events/fork_ways.yaml）：唱的、写的、半路改了行的 ----
+  - id: l_fw_sing_out
+    title: 年年那台晚会
+    text: "{name} 唱了一辈子，区里的晚会年年请。后台有人喊老师，{name} 摆摆手。散了场，把演出服叠好塞回包里。"
+    requires: { flags: [rx_fw_sing_old] }
+  - id: l_fw_sing_small
+    title: 茶馆里唱
+    text: "{name} 后来在茶馆唱，周六晚上两段。台下下棋的换了一茬又一茬，点的还是那几首，茶续到第三回水。"
+    requires: { flags: [rx_fw_sing_tea] }
+  - id: l_fw_write_book
+    title: 薄薄一本
+    text: "{name} 自己掏钱印过一本书，薄薄的，两百本。送出去一百多本，剩下的码在床底下。楼里有人翻过，说写的就是这栋楼。"
+    requires: { flags: [rx_fw_write_book] }
+  - id: l_fw_write_kept
+    title: 三十篇
+    text: "{name} 登过的那些，挑出三十篇，改了一辈子，一本也没印。稿纸换了好几沓，最上面那张的边上，还有一行新改的字。"
+    requires: { flags: [rx_fw_write_kept] }
+  - id: l_fw_write_paper
+    title: 一摞小报
+    text: "{name} 给区里的小报写了好些年，一期一篇，写的都是身边的人。那些旧报一期一期摞在门后头，拿绳子捆了好几捆。"
+    requires: { flags: [rx_fw_write_paper] }
+  - id: l_fw_trade_life
+    title: 修表的
+    text: "{name} 人到中年才学的修表，街口那个摊子一摆就没再挪过。修好一块，先看秒针走一圈，才递回人家手里。"
+    requires: { flags: [rx_fw_trade_life] }
+  - id: l_fw_trade_back
+    title: 一套螺丝刀
+    text: "{name} 学过两年修表，摊子没接下来。那套小螺丝刀一直在抽屉里，自己的表慢了，对门的表慢了，都拿它拨一拨。"
+    requires: { flags: [rx_fw_trade_kept] }
+
+  # ---- 岔路：心里的人、各走各的（content/events/fork_heart.yaml）。老来伴排在前头：走到老的那一段算数 ----
+  - id: l_fh_late_with
+    title: 两个药盒
+    text: "{name} 老了以后，跟晚年认识的一个人搭伙过日子，没领证。窗台上两个药盒并排摆着，谁先想起来，谁给对方倒水。"
+    requires: { flags: [rx_fh_late_with], notFlags: [p_old_pair] }
+  - id: l_fh_late_near
+    title: 半张报纸
+    text: "{name} 老了以后有个伴，各住各的，隔着两条街。一张报纸两个人看，{name} 看的总是后半张，看完再捎回去。"
+    requires: { flags: [rx_fh_late_near], notFlags: [p_old_pair] }
+  - id: l_fh_split_kid
+    title: 两副碗筷
+    text: "{name} 中年离了，孩子跟着{name}过。饭桌上两副碗筷，盛饭先盛孩子那一碗。孩子成家那天，{name} 坐的是主桌。"
+    requires: { flags: [rx_fh_split_kid] }
+  - id: l_fh_split_again
+    title: 又走了一步
+    text: "{name} 离过一回，中年又成了家。两个人都是过来人，饭桌上不提从前。碗谁闲着谁刷，酱油谁看见空了谁买。"
+    requires: { flags: [rx_fh_split_again] }
+  - id: l_fh_apart
+    title: 礼拜天的饭
+    text: "{name} 中年以后和爱人分开住了，手续一直没办，那边的钥匙也没交。礼拜天回去吃顿饭，吃完把碗刷了再走。"
+    requires: { flags: [rx_fh_apart_sun] }
+  - id: l_fh_road_settle
+    title: 一张电话条
+    text: "{name} 二十出头撕了张招工的电话条，去了南边的厂，后来在那边扎下了。过年回来，进楼门先跟下棋的几位打招呼。"
+    requires: { flags: [rx_fh_road_settle], notFlags: [came_back] }
+  - id: l_fh_road_back
+    title: 一块工牌
+    text: "{name} 年轻时去南边的厂干过几年，后来回来了。那边的工牌一直收在抽屉里，照片上的人，领子扣到最上头。"
+    requires: { flags: [rx_fh_road_go, came_back] }
+  - id: l_fh_quota_done
+    title: 晚上三节课
+    text: "{name} 二十几岁念了三年夜大，白天上班，晚上骑车去上课。毕业证压在玻璃板底下，边角让茶缸子洇黄了。"
+    requires: { flags: [rx_fh_quota_done] }
+  - id: l_fh_quota_half
+    title: 念到一半
+    text: "{name} 年轻时考上过夜大，念到第二年停了。那套课本一直码在书架顶上，最上头那本，页边的字写到一半。"
+    requires: { flags: [rx_fh_quota_half] }
+  - id: l_fh_other_with
+    title: 处过三年
+    text: "{name} 中学时心里有过一个人，后来处了三年，散了。几十年后老同学攒了一桌，那个人坐斜对面，鬓角白了几根。"
+    requires: { flags: [rx_fh_other_with, rx_fh_other_old], notFlags: [p_married] }
+  - id: l_fh_other_gone
+    title: 那个人
+    text: "{name} 中学时心里有过一个人，借过一块橡皮。后来各走各的，没打听过。借了本旧书，借书卡上那个人的名字就在前头一行。"
+    requires: { flags: [rx_fh_other_gone, rx_fh_other_name], notFlags: [p_married] }
+
   # ---- 活成了什么样 ----
   - id: l_early
     title: 早走的人

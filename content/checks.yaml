@@ -237,3 +237,97 @@
   dc: 5
   pass: 卷子发下来，最后那道大题，你妈买的那套里做过。
   fail: { text: 题做到后半夜。考场上一闭眼，全是没做完的那几页。, self: { energy: -10, mood: -5 } }
+
+# ---------- 走出去（fork_away.yaml）：一趟货成不成、国道上修不修得好 ----------
+- event: fa_north_haul
+  option: hold
+  stat: charm
+  dc: 5
+  pass: 他抽完两根烟，按原价点了钱。
+  fail: { text: 你一松口，他又往下压了一成。回来的车票钱是借的。, self: { mood: -6 }, flags: [rx_fa_north_down] }
+
+- event: fa_north_haul
+  option: walk
+  stat: luck
+  dc: 5
+  pass: 第二个市场，一下午就清了货。
+  fail: { text: 半道上下了场雨，货泡了，最后按斤处理的。, self: { mood: -6, energy: -10 }, flags: [rx_fa_north_down] }
+
+- event: fa_truck_night
+  option: fix
+  stat: body
+  dc: 5.5
+  pass: 天亮前修好了。手背蹭掉一块皮，你没觉着。
+  fail: { text: 地上冰凉，你在车底躺了半宿，起来腰直不起来了。, self: { body: -0.3, mood: -6 }, flags: [rx_fa_truck_off] }
+
+# ---------- 岔路：换一种活法（fork_ways.yaml） ----------
+# 唱：上台那一回看魅力。唱下来了打 rx_fw_sing_out，没唱下来改打 rx_fw_sing_small（往后在小场子唱）
+- event: fw_sing_stage
+  option: own
+  stat: charm
+  dc: 8.5
+  pass: 高音那句上去了，台下有人先拍了巴掌。
+  fail: { text: 高音那句劈了。你笑了一下，接着唱完。, self: { mood: -5 }, flags: [rx_fw_sing_small] }
+
+- event: fw_sing_stage
+  option: duet
+  stat: charm
+  dc: 8
+  pass: 一高一低两个嗓子，评委抬头看了一眼。
+  fail: { text: 弹琴的错了一个拍子，你等了他半句。没进名次。, self: { mood: -3 }, flags: [rx_fw_sing_small] }
+
+# 写：登没登看心智。登了打 rx_fw_write_in，又退回来改打 rx_fw_write_drawer
+- event: fw_write_reject
+  option: street
+  stat: mind
+  dc: 9
+  pass: 登在副刊右下角，豆腐块大小。你买了五份。
+  fail: { text: 第十二封，信封还是那个样。, self: { mood: -4 }, flags: [rx_fw_write_drawer] }
+
+- event: fw_write_reject
+  option: door
+  stat: mind
+  dc: 9.5
+  pass: 登出来了。你没给对门看，买了一份夹在抽屉里。
+  fail: { text: 退回来了。批语就一行：写得太近。, self: { mood: -3 }, flags: [rx_fw_write_drawer] }
+
+- event: fw_write_reject
+  option: memo
+  stat: mind
+  dc: 8.5
+  pass: 登了。编辑在回信里说，这回像你自己写的。
+  fail: { text: 第十二封。批语跟第三封一个字不差。, self: { mood: -4 }, flags: [rx_fw_write_drawer] }
+
+# 这几道检定在二十到四十几岁。tools/balance 200 世量的：青年末魅力约 8.4、心智约 9.2，中年心智约 9.4，所以难度摆在 8~9.5，两支差不多各一半。
+# 改行：出师看心智。修好了打 rx_fw_trade_ok，修不好摊子没接下来，改打 rx_fw_trade_back；再跟一年的，一年后也要过这一关
+- event: fw_trade_master
+  option: open
+  stat: mind
+  dc: 9.5
+  pass: 秒针走起来那一下，老师傅把放大镜摘了。
+  fail: { text: 修了一个礼拜，表没走。摊子给了别人。, self: { mood: -5 }, flags: [rx_fw_trade_back] }
+
+- event: fw_trade_master
+  option: year
+  stat: mind
+  dc: 9
+  pass: 又跟了一年。第二块表，你一个人修好了。
+  fail: { text: 又跟了一年，镊子还是抖。摊子给了别人。, self: { mood: -4 }, flags: [rx_fw_trade_back] }
+
+# ---------- 岔路：心里的人（fork_heart.yaml） ----------
+# 另一个人：换了件衣裳去看电影，成不成看魅力。成了照旧打 rx_fh_other_with，没成改打 rx_fh_other_gone（散了那一支）
+# 二十出头属性多在 8.5~10，难度 8.5，两支差不多各一半。
+- event: fh_other_date
+  option: shirt
+  stat: charm
+  dc: 8.5
+  pass: 散场出来，那个人说下礼拜还来。
+  fail: { text: 电影散场，两个人一路没话。过了夏天，那个人家搬走了。, self: { mood: -4 }, flags: [rx_fh_other_gone] }
+
+# 夜大：咬着牙念下去，成不成看心智。成了照旧打 rx_fh_quota_done，没成改打 rx_fh_quota_half（念到一半）
+- event: fh_quota_night
+  option: keep
+  stat: mind
+  dc: 9
+  pass: 期末四门都过了。成绩单折了两折，夹进课本里。
+  fail: { text: 考到第三门脑子一片白，补考也没过，课就停了。, self: { mood: -5, energy: -6 }, flags: [rx_fh_quota_half] }

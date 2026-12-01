@@ -1,0 +1,308 @@
+# 岔路：换一种活法（唱、写、半路改行）。每条链：路口 → 半路（检定分两支）→ 落脚 → 一生小结（fork_ways.endings.yaml）。
+#   唱：fw_sing_hall（19~22，没出去念书当兵的）→ fw_sing_stage（21~29，魅力检定）→ fw_sing_out_late / fw_sing_small_late（36~57）
+#   写：fw_write_post（14~17，进了重点班的 junior_key）→ fw_write_reject（19~26，心智检定）→ fw_write_book（36~57：自己掏钱印 / 改了不印）/ fw_write_paper（30~57）
+#   改行：fw_trade_door（37~48，挑大梁那道关〔36〕没挑上的 notFlags rank2；下了岗的、小时候迷过修东西的各多一条路）
+#         → fw_trade_master（40~57，心智检定）→ fw_trade_stall（摊子接下来了）/ fw_trade_screw（摊子没接下来）（老年 60~80：中年的日子被半路那件占满了）
+#   改行这条的路口在中年，不在少年青年：「半路改行」本来就是三四十岁才有的事。
+#   年代：〇〇后碰上这个路口在很多年以后，正文只写老师傅、玻璃柜和表，不写哪年的街景。
+# 天赋和家里的东西只在路口多摆一个「走上去」的选项：大嗓门、爱笑的多一条唱的路，家里有书、老灵魂多一条写的路，
+# 记性好的在退稿那一回多一条，小时候修东西修下来的（hobby_b 的 rx_hb_fix_kept）在修表摊多一条。
+
+# ======================== 唱 ========================
+
+- id: fw_sing_hall
+  kind: solo
+  stage: young
+  weight: 3
+  hint: 河对岸传来一阵鼓点。
+  requires: { minAge: 19, maxAge: 22, notFlags: [uni_away, uni_abroad, army, left_city] }
+  title: 招唱歌的
+  text: 河对岸新开了家歌厅，门口立着块牌子：招唱歌的，晚上八点到十二点，一晚上八块。
+  options:
+    - id: try
+      text: 晚上去试一嗓子
+      tags: [adventure]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fw_sing] }
+    - id: sleep
+      text: 看了眼牌子，回家睡觉
+      tags: [patient]
+      effects: { self: { body: 0.2, mood: -2 } }
+    - id: loud
+      text: 站在牌子跟前唱开了
+      tags: [competitive]
+      requires: { flags: [tal_loud] }
+      effects: { self: { charm: 0.5, energy: -6 }, flags: [rx_fw_sing] }
+    - id: sunny
+      text: 上台唱，叫对门坐台下
+      tags: [gentle]
+      requires: { flags: [tal_sunny] }
+      effects: { self: { charm: 0.3, mood: 3 }, other: { mood: 2 }, bond: { close: 1 }, flags: [rx_fw_sing] }
+
+- id: fw_sing_stage
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 后台一股发胶味儿。
+  requires: { minAge: 21, maxAge: 29, flags: [rx_fw_sing] }
+  title: 报幕
+  text: 文化宫办歌咏比赛，歌厅老板替你报了名。台下坐了四五百人，下一个就是你。
+  options:
+    - id: own
+      text: 唱自己练的那首
+      tags: [competitive]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fw_sing_out] }
+    - id: duet
+      text: 拉上歌厅弹琴的一块儿唱
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 3 }, flags: [rx_fw_sing_out] }
+    - id: quit
+      text: 临上场把名退了
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: -4 }, flags: [rx_fw_sing_small] }
+
+- id: fw_sing_out_late
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 后台有人在开嗓。
+  requires: { minAge: 36, maxAge: 57, flags: [rx_fw_sing_out] }
+  title: 一身演出服
+  text: 区里年年办晚会，年年请你。演出服的腰身放过两回，后台的小姑娘管你叫老师。
+  options:
+    - id: last
+      text: 还唱最后那一首
+      tags: [competitive]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fw_sing_old] }
+    - id: teach
+      text: 教小姑娘怎么换气
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 3 }, flags: [rx_fw_sing_old] }
+    - id: open
+      text: 把最后一首让出去
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: -2 }, flags: [rx_fw_sing_old] }
+
+- id: fw_sing_small_late
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 茶馆里有人调弦。
+  requires: { minAge: 36, maxAge: 57, flags: [rx_fw_sing_small] }
+  title: 周六两段
+  text: 茶馆周六晚上，你唱两段。台下是下棋那几位，一壶茶续三回水，点的总是那几首。
+  options:
+    - id: asked
+      text: 唱他们点的那首
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 4 }, flags: [rx_fw_sing_tea] }
+    - id: new
+      text: 唱一首新学的
+      tags: [adventure]
+      effects: { self: { mind: 0.2, energy: -6 }, flags: [rx_fw_sing_tea] }
+    - id: door
+      text: 给对门留个座
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 }, flags: [rx_fw_sing_tea] }
+
+# ======================== 写 ========================
+
+- id: fw_write_post
+  kind: solo
+  stage: teen
+  weight: 4
+  hint: 作文本上一个红圈。
+  requires: { minAge: 14, maxAge: 17, flags: [junior_key] }
+  title: 抄干净
+  text: 语文老师把你那篇作文念完，合上本子说：抄干净，寄给报纸副刊试试。
+  options:
+    - id: send
+      text: 抄三遍，挑一遍寄
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -6 }, flags: [rx_fw_write] }
+    - id: keep
+      text: 夹回作文本里
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: -2 } }
+    - id: books
+      text: 翻出书架上那本旧副刊
+      tags: [solitude]
+      requires: { flags: [hm_books] }
+      effects: { self: { mind: 1, energy: -8 }, flags: [rx_fw_write] }
+    - id: old
+      text: 改写楼下下棋那几位
+      tags: [adventure]
+      requires: { flags: [tal_oldsoul] }
+      effects: { self: { mind: 0.5, charm: 0.5 }, flags: [rx_fw_write] }
+
+- id: fw_write_reject
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 信箱里一个牛皮纸信封。
+  requires: { minAge: 19, maxAge: 26, flags: [rx_fw_write] }
+  title: 一摞退稿
+  text: 退稿攒了十一封，都是一样的牛皮纸信封。这回副刊征稿，题目是：身边的人。
+  options:
+    - id: street
+      text: 写楼里的老街坊
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -8 }, flags: [rx_fw_write_in] }
+    - id: door
+      text: 写对门那个人
+      tags: [gentle]
+      effects: { self: { mind: 0.2 }, bond: { close: 1 }, flags: [rx_fw_write_in] }
+    - id: drawer
+      text: 不寄了，写给自己看
+      tags: [solitude]
+      effects: { self: { mind: 0.2, mood: -3 }, flags: [rx_fw_write_drawer] }
+    - id: memo
+      text: 把十一封批语对着改
+      tags: [competitive]
+      requires: { flags: [tal_memory] }
+      effects: { self: { mind: 0.5, energy: -10 }, flags: [rx_fw_write_in] }
+
+- id: fw_write_book
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 抽屉里一股糨糊味儿。
+  requires: { minAge: 36, maxAge: 57, flags: [rx_fw_write_in] }
+  title: 两本剪报
+  text: 登过的那些，你剪下来贴了两大本。印刷厂的老同学说，凑一凑能印一本，薄的。
+  options:
+    - id: print
+      text: 自己掏钱印两百本
+      tags: [adventure]
+      cost: 15
+      effects: { self: { charm: 0.3, mood: 5 }, flags: [rx_fw_write_book] }
+    - id: pick
+      text: 挑三十篇再改一遍
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -8 }, flags: [rx_fw_write_kept] }
+    - id: shelf
+      text: 剪报本搁回柜顶
+      tags: [solitude]
+      effects: { self: { mind: 0.2, mood: -2 } }
+
+- id: fw_write_paper
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 墙上贴着新一期小报。
+  requires: { minAge: 30, maxAge: 57, flags: [rx_fw_write_drawer] }
+  title: 一期一篇
+  text: 区文化馆办了份小报，四个版，缺个写稿的。管事的托人找到你：听说你年轻时投过稿？
+  options:
+    - id: take
+      text: 接下来，一期一篇
+      tags: [responsible]
+      effects: { self: { mind: 0.3, energy: -6 }, flags: [rx_fw_write_paper] }
+    - id: near
+      text: 只写身边的人
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 2 }, flags: [rx_fw_write_paper] }
+    - id: wave
+      text: 摆摆手说早不写了
+      tags: [patient]
+      effects: { self: { mood: -2 }, drop: [rx_fw_write_drawer] }
+
+# ======================== 半路改行 ========================
+
+- id: fw_trade_door
+  kind: solo
+  stage: middle
+  weight: 4
+  hint: 玻璃柜里一排表在走。
+  requires: { minAge: 37, maxAge: 48, notFlags: [rank2, own_shop, left_city, job_craft] }
+  title: 修表摊
+  text: 街口修表的老师傅眼睛花了，想找个人接手。他看你蹲着看了半天：学不学？
+  options:
+    - id: learn
+      text: 下了班就过来学
+      tags: [patient]
+      requires: { notFlags: [laid_off, no_job] }
+      effects: { self: { mind: 0.3, energy: -8 }, flags: [rx_fw_trade] }
+    - id: fix
+      text: 把家里的旧表拿来修
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+    - id: sunday
+      text: 礼拜天来帮着看摊
+      tags: [gentle]
+      effects: { self: { charm: 0.2, energy: -6 }, flags: [rx_fw_trade] }
+    - id: idle
+      text: 天天来，反正闲着
+      tags: [responsible]
+      requires: { flags: [laid_off] }
+      effects: { self: { mind: 0.3, mood: 3 }, flags: [rx_fw_trade] }
+    - id: hands
+      text: 接过镊子，当场拆一块
+      tags: [competitive]
+      requires: { flags: [rx_hb_fix_kept] }
+      effects: { self: { mind: 0.5, energy: -6 }, flags: [rx_fw_trade] }
+
+- id: fw_trade_master
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 镊子夹着一根游丝。
+  requires: { minAge: 40, maxAge: 57, flags: [rx_fw_trade] }
+  title: 停了的表
+  text: 老师傅把一块停了的表推过来：修好了，摊子归你；修不好，再跟一年。
+  options:
+    - id: open
+      text: 拆开，自己修
+      tags: [competitive]
+      effects: { self: { mind: 0.3, energy: -8 }, flags: [rx_fw_trade_ok] }
+    - id: year
+      text: 请师傅再带一年
+      tags: [patient]
+      effects: { self: { mind: 0.2, energy: -10 }, flags: [rx_fw_trade_ok] }
+    - id: back
+      text: 把镊子还给师傅
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: -3 }, flags: [rx_fw_trade_back] }
+
+- id: fw_trade_stall
+  kind: solo
+  stage: old
+  weight: 10
+  hint: 玻璃柜里滴答滴答。
+  requires: { minAge: 60, maxAge: 80, flags: [rx_fw_trade_ok] }
+  title: 一块玻璃板
+  text: 街口的修表摊，你一直摆着。玻璃板底下的价钱改过四回。
+  options:
+    - id: late
+      text: 收摊前再修一块
+      tags: [responsible]
+      effects: { self: { mood: 4, body: -0.5 }, money: 3, flags: [rx_fw_trade_life] }
+    - id: pass
+      text: 教楼下的孩子认表
+      tags: [gentle]
+      effects: { self: { mood: 5 }, flags: [rx_fw_trade_life] }
+    - id: free
+      text: 不收楼里的钱
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 3 }, flags: [rx_fw_trade_life] }
+
+- id: fw_trade_screw
+  kind: solo
+  stage: old
+  weight: 10
+  hint: 抽屉里一声轻响。
+  requires: { minAge: 60, maxAge: 80, flags: [rx_fw_trade_back] }
+  title: 一套螺丝刀
+  text: 那套小螺丝刀还在抽屉里。你手上那块表，又慢了两分钟。
+  options:
+    - id: night
+      text: 戴上花镜拆开擦擦油
+      tags: [patient]
+      effects: { self: { mood: 4, body: -0.5 }, flags: [rx_fw_trade_kept] }
+    - id: kid
+      text: 贴在耳朵边听一会儿
+      tags: [solitude]
+      effects: { self: { mood: 5, mind: 0.2 }, flags: [rx_fw_trade_kept] }
+    - id: door
+      text: 顺手把对门的表也拨准
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 1 }, flags: [rx_fw_trade_kept] }

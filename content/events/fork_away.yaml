@@ -1,0 +1,323 @@
+# 走出去：三条往外走的岔路。前缀 fa_，标记 rx_fa_。
+#   一、往北边倒货：下海那几年（era_xiahai）的人碰得上；那几年以外，只有摆摊做买卖的（job_trade）碰上另一张脸。
+#       两张脸互斥：走了（rx_fa_north）或在一张脸前不走（rx_fa_north_no）的，不会再碰上另一张。
+#       路口 → 一趟货（检定：赚了 rx_fa_north_up / 赔了 rx_fa_north_down）→ 门脸 / 小本上的账
+#   二、跑长途大车：没上大学、没坐办公室、没当兵的人（23 岁起，工作关口之后）。
+#       路口 → 国道上的后半夜（开下去 rx_fa_truck_long / 下了车 rx_fa_truck_off）→ 方向盘 / 腰
+#   三、去海那边干活：清贫、小康，不坐办公室、不教书的人。走的打 left_city。
+#       路口 → 合同到期（留下 rx_fa_sea_stay / 回来 came_back）→ 一抽屉存根 / 帆布箱
+#       帆布箱是中年（≤57）的事：合同到期回来的、中年经 m_far_call 回来的碰得上；
+#       老年经 o_come_home 回来的碰不上帆布箱，只走得到一生小结 l_fa_sea_home。
+#   三条路口互相排除：走上一条的人，不会再站到另两条的路口。
+# 一生小结在 fork_away.endings.yaml，检定在 fork_away.checks.yaml，图鉴谜面在 fork_away.atlas.yaml（插进 content/atlas.yaml 的 riddles）。
+
+# ======================== 一、往北边倒货 ========================
+
+# 下海那几年：七十年代中生的 21~25、六十年代中生的 27 岁碰得上。不读 job_* （21 岁早于工作关口）
+- id: fa_north_ticket
+  kind: solo
+  stage: young
+  weight: 4
+  hint: 楼下有人喊你的小名。
+  requires: { minAge: 21, maxAge: 27, flags: [era_xiahai], notFlags: [uni_abroad, left_city, rx_fa_north, rx_fa_north_no, rx_fa_truck, rx_fa_sea] }
+  title: 两张硬座票
+  text: 老同学攥着两张往北边去的硬座票找来：倒一趟皮夹克和罐头，来回半个月，顶半年工钱。
+  options:
+    - id: carry
+      text: 跟着去扛货
+      tags: [competitive]
+      effects: { self: { body: 0.3, energy: -10 }, bond: { distance: 1 }, flags: [rx_fa_north] }
+    - id: stake
+      text: 掏出积蓄入一股
+      tags: [adventure]
+      cost: 8
+      effects: { self: { mind: 0.2, mood: 3 }, bond: { distance: 1 }, flags: [rx_fa_north] }
+    - id: no
+      text: 把票退给他
+      tags: [patient]
+      effects: { self: { mood: -2, energy: 5 }, flags: [rx_fa_north_no] }
+
+# 那几年以外：摆摊做买卖的，隔壁摊的同学拉着走一趟。〇〇后二十出头已是二〇年代（era_yanchi 已打上），不碰这张脸
+- id: fa_north_stall
+  kind: solo
+  stage: young
+  weight: 4
+  hint: 编织袋拖过水泥地。
+  requires: { minAge: 23, maxAge: 27, flags: [job_trade], notFlags: [era_xiahai, era_yanchi, rx_fa_north, rx_fa_north_no, rx_fa_truck, rx_fa_sea, left_city] }
+  title: 一编织袋货
+  text: 隔壁摊的同学要往北边倒一趟货，衣裳、罐头、小电器，一个人扛不动。他拍着编织袋问你去不去。
+  options:
+    - id: go
+      text: 收了摊跟他走
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 2 }, bond: { distance: 1 }, flags: [rx_fa_north] }
+    - id: mind
+      text: 替他看两天摊
+      tags: [gentle]
+      effects: { self: { charm: 0.2, energy: -6 }, money: 2 }
+    - id: no
+      text: 守着自己的摊
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 1, flags: [rx_fa_north_no] }
+
+# 半路：头一趟大货。咬价看魅力、换市场看手气（fork_away.checks.yaml），没成改打 rx_fa_north_down
+- id: fa_north_haul
+  kind: solo
+  stage: young
+  weight: 10
+  hint: 车厢连接处一股煤烟味。
+  requires: { minAge: 22, maxAge: 29, flags: [rx_fa_north] }
+  title: 座位底下
+  text: 火车走了三天两夜，货塞在座位底下，你脚踩着它打盹。到了地方，收货的只肯给七成价。
+  options:
+    - id: hold
+      text: 咬住原价不松口
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 2 }, money: 6, flags: [rx_fa_north_up] }
+    - id: walk
+      text: 扛着货换个市场
+      tags: [adventure]
+      effects: { self: { body: 0.3, energy: -10 }, money: 5, flags: [rx_fa_north_up] }
+    - id: sell
+      text: 认了七成，出手
+      tags: [patient]
+      effects: { self: { mood: -4 }, money: 1, flags: [rx_fa_north_down] }
+
+# 落脚（赚了）：门脸，或者再跑一趟
+- id: fa_north_door
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 街口卷帘门哗啦一声。
+  requires: { minAge: 33, maxAge: 48, flags: [rx_fa_north_up] }
+  title: 卷帘门
+  text: 往北边跑了七八趟，攒下的钱够在街口盘一间门脸，也够再进一趟大货。
+  options:
+    - id: door
+      text: 盘下门脸
+      tags: [responsible]
+      cost: 10
+      effects: { self: { charm: 0.3, mood: 5 }, other: { mood: 2 } }
+    - id: again
+      text: 再跑一趟北边
+      tags: [adventure]
+      effects: { self: { body: -0.3, energy: -10 }, money: 6 }
+    - id: keep
+      text: 存着钱，先不动
+      tags: [patient]
+      effects: { self: { luck: 0.3, mood: -1 } }
+
+# 落脚（赔了）：一笔一笔还
+- id: fa_north_debt
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 抽屉里一个卷了边的小本。
+  requires: { minAge: 33, maxAge: 48, flags: [rx_fa_north_down] }
+  title: 小本上的账
+  text: 那趟货赔的钱，你记在一个小本上，一月还一笔。还到最后一笔，债主说零头算了。
+  options:
+    - id: pay
+      text: 零头也塞给他
+      tags: [responsible]
+      cost: 2
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: take
+      text: 收下这份情
+      tags: [gentle]
+      effects: { self: { mood: 4 }, money: 1 }
+    - id: tear
+      text: 把中间那几页撕了
+      tags: [adventure]
+      effects: { self: { mind: 0.2, mood: 6 } }
+
+# ======================== 二、跑长途大车 ========================
+
+# 没念大学、没坐办公室、没当兵的人。23 岁起，读的 job_* 是 22 岁那道关发的
+- id: fa_truck_join
+  kind: solo
+  stage: young
+  weight: 4
+  hint: 街口停着一辆大车，没熄火。
+  requires: { minAge: 23, maxAge: 28, notFlags: [uni_away, uni_near, uni_abroad, army, job_desk, job_pull, job_teach, left_city, rx_fa_north, rx_fa_sea] }
+  title: 跟车的学徒
+  text: 运输队招跟车的学徒，管吃住，学会了开大车。师傅蹲在车轱辘边上抽烟，看了你一眼。
+  options:
+    - id: smoke
+      text: 递上一根烟
+      tags: [adventure]
+      effects: { self: { body: 0.3, energy: -8 }, bond: { distance: 1 }, flags: [rx_fa_truck] }
+    - id: short
+      text: 先跟一趟短途
+      tags: [patient]
+      effects: { self: { mind: 0.2, energy: -5 }, flags: [rx_fa_truck] }
+    - id: pass
+      text: 绕开那辆车走
+      tags: [solitude]
+      effects: { self: { mood: -1, energy: 5 }, other: { mood: 1 } }
+
+# 半路：夜里的国道。修车看体魄（fork_away.checks.yaml），没成改打 rx_fa_truck_off
+- id: fa_truck_night
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 远处一声长喇叭。
+  requires: { minAge: 24, maxAge: 29, flags: [rx_fa_truck] }
+  title: 国道上的后半夜
+  text: 后半夜，车在国道上趴了窝，师傅发着烧睡在铺上。路边过来一个背铺盖卷的人，问能不能捎他一段。
+  options:
+    - id: ride
+      text: 叫他打着手电搭把手
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fa_truck_long] }
+    - id: fix
+      text: 自己钻到车底下修
+      tags: [competitive]
+      effects: { self: { body: 0.3, energy: -12 }, money: 3, flags: [rx_fa_truck_long] }
+    - id: quit
+      text: 跑完这趟就不干了
+      tags: [patient]
+      effects: { self: { mood: 2 }, bond: { distance: -1 }, flags: [rx_fa_truck_off] }
+
+# 落脚（开下去了）：方向盘上那一块
+- id: fa_truck_wheel
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 楼下大车熄火，喘了一声。
+  requires: { minAge: 30, maxAge: 48, flags: [rx_fa_truck_long] }
+  title: 方向盘上那一块
+  text: 方向盘左上那一块磨得发亮，是你手常搭的地方。徒弟接过钥匙，问那块是不是换过。
+  options:
+    - id: touch
+      text: 让他自己摸一摸
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: ride
+      text: 再跟他跑一趟
+      tags: [responsible]
+      effects: { self: { body: -0.3, energy: -10 }, money: 4 }
+    - id: back
+      text: 把钥匙要回来
+      tags: [competitive]
+      effects: { self: { body: -0.5, mood: 2 }, money: 6 }
+
+# 落脚（下了车）：腰
+- id: fa_truck_waist
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 早点铺的长凳吱了一声。
+  requires: { minAge: 30, maxAge: 48, flags: [rx_fa_truck_off] }
+  title: 一副腰
+  text: 下了大车这些年，腰还记着那几年。阴天先知道，长凳坐不住，你站着吃完一套煎饼果子。
+  options:
+    - id: plaster
+      text: 垫个棉垫子再坐
+      tags: [patient]
+      cost: 1
+      effects: { self: { body: 0.3, mood: 2 } }
+    - id: walk
+      text: 早上去河边倒着走
+      tags: [adventure]
+      effects: { self: { body: 0.5, energy: -8 } }
+    - id: let
+      text: 不管它
+      tags: [solitude]
+      effects: { self: { body: -0.3, mood: 3, energy: 5 } }
+
+# ======================== 三、去海那边干活 ========================
+
+# 清贫、小康（殷实的有自己的出国路），不坐办公室、不教书的人。走的打 left_city
+- id: fa_sea_quota
+  kind: solo
+  stage: young
+  weight: 4
+  hint: 街口有人在刷糨子。
+  requires: { minAge: 24, maxAge: 28, notFlags: [fam_rich, uni_abroad, left_city, job_desk, job_pull, job_teach, rx_fa_truck, rx_fa_north] }
+  title: 三年的合同
+  text: 街口贴了劳务单子：去海那边的工地，签三年，挣这边的五六倍。你领回一张表。表舅也捎了话，那边有人照应。
+  options:
+    - id: sign
+      text: 按手印签三年
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: -2 }, bond: { distance: 1 }, flags: [left_city, rx_fa_sea] }
+    - id: kin
+      text: 凑路费投奔表舅
+      tags: [gentle]
+      cost: 5
+      effects: { self: { charm: 0.2, mood: 2 }, bond: { distance: 1 }, flags: [left_city, rx_fa_sea] }
+    - id: give
+      text: 把表塞回去
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: -2 }, other: { mood: 1 } }
+
+# 半路：合同到期，留下还是回来。回来的打 came_back，和 m_far_call 一样送回楼里
+- id: fa_sea_contract
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 宿舍里有人在捆行李。
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fa_sea], notFlags: [came_back] }
+  title: 下铺的老乡
+  text: 在海那边，合同又到期了。工头问你续不续，下铺的老乡已经把回去的票压在了枕头底下。
+  options:
+    - id: renew
+      text: 续签，再干三年
+      tags: [competitive]
+      effects: { self: { body: -0.3, mood: -2 }, money: 6, flags: [rx_fa_sea_stay] }
+    - id: settle
+      text: 在这边找个长活
+      tags: [adventure]
+      effects: { self: { mind: 0.3, charm: 0.2 }, bond: { distance: 1 }, flags: [rx_fa_sea_stay] }
+    - id: home
+      text: 跟老乡一块儿回去
+      tags: [gentle]
+      effects: { self: { mood: 8, luck: -0.3 }, bond: { distance: -2 }, flags: [came_back], goto: building }
+
+# 落脚（留下）：一抽屉存根
+- id: fa_sea_stubs
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 抽屉拉开，一股纸味。
+  requires: { minAge: 33, maxAge: 57, flags: [rx_fa_sea_stay], notFlags: [came_back] }
+  title: 一抽屉存根
+  text: 汇款单的存根用皮筋捆着，攒了一抽屉。那边的话你说得比家里话利索了，数钱还用家里话数。
+  options:
+    - id: count
+      text: 把存根再数一遍
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 3 } }
+    - id: send
+      text: 再寄一笔回去
+      tags: [responsible]
+      cost: 5
+      effects: { self: { charm: 0.2, mood: 5 }, other: { mood: 2 } }
+    - id: shut
+      text: 推上抽屉睡觉
+      tags: [solitude]
+      effects: { self: { energy: 8, mood: -2 }, bond: { distance: 1 } }
+
+# 落脚（回来了）：帆布箱。从 fa_sea_contract 回来的，和中年经 m_far_call 回来的都碰得上
+- id: fa_sea_trunk
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 床底下拖出一样东西。
+  requires: { minAge: 33, maxAge: 57, flags: [rx_fa_sea, came_back] }
+  title: 帆布箱
+  text: 从海那边扛回来的帆布箱，一直塞在床底下。今天翻出来，夹层里还有半包那边的烟。
+  options:
+    - id: light
+      text: 点上一根
+      tags: [adventure]
+      effects: { self: { body: -0.2, mood: 5 } }
+    - id: give
+      text: 送给楼下下棋的
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: back
+      text: 塞回夹层里
+      tags: [solitude]
+      effects: { self: { mind: 0.2 }, bond: { close: 1 } }

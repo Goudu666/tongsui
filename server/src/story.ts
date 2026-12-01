@@ -93,11 +93,17 @@ function storyBeats(c: Content, n: number): StoryEvent[][] {
   return out;
 }
 
-/** 这个日子是不是关口那天：到了有关口的那个年纪的第一天 */
+/**
+ * 这个日子是不是关口那天：到了有关口的那个年纪的第一天。
+ * 要带着某个标记才过的关口（19 岁再考一回只有复读的人过）不算：大多数人那天是空着的，
+ * 原来算进去，第四章第一件「送行」最早 20 岁才排上，两成拖到 23~25 岁、排在工作以后。
+ * 复读的人那天照样让给关口（storyToday 的 milestone），主线挪到下一天。
+ */
 function storyMilestoneDay(c: Content, turn: number): boolean {
   var age = lifeTimeAt(turn).age;
   var ms = lifeMilestoneAt(c, age);
-  return !!ms && !ms.withStory && (turn === 0 || lifeTimeAt(turn - 1).age < age);
+  if (!ms || ms.withStory || (ms.requires && ms.requires.flags && ms.requires.flags.length)) return false;
+  return turn === 0 || lifeTimeAt(turn - 1).age < age;
 }
 
 /** 这一章的日子（withMilestones 为假时关口那天不算），按先后 */
@@ -250,12 +256,38 @@ function storyPlace(c: Content, scene: string, role: Role): Spot | null {
   return null;
 }
 
-/** 过完一件主线：同一天后面的段还能接着排下一件。随机的那一格已经让给主线了，排不上就空着 */
+/** 这个人这一章剩下的几件，从明天起一天一件还排得下（排不下的今天就得接着来） */
+function storyRoomFromTomorrow(s: LifeState, c: Content, role: Role): boolean {
+  var n = storyChapterAt(c, lifeTimeAt(s.turn).age);
+  if (n === 0 || !s.persons![role].alive) return true;
+  var ch = c.story.chapters[n - 1];
+  var beats = storyBeats(c, n);
+  var remain = beats.length - storyNextBeat(s, beats, role);
+  if (remain <= 0) return true;
+  return storyDaysLeft(c, s.turn + 1, storyChapterLast(ch), remain, storyTight(c, ch)) >= remain;
+}
+
+/**
+ * 过完一件主线：同一天后面的段还能接着排下一件。随机的那一格已经让给主线了，排不上就空着。
+ * 下一件写在这一段或更早的段（第三章三件都在晚上）：今天不接着来——一件刚完下一件马上又来，三件能挤进同一个晚上、同一分钟里。
+ * 挪到往后的日子，只要这一章从明天起还排得下；排不下的照旧今天接着来
+ */
 function storyAfter(s: LifeState, c: Content, eventId: string) {
   var w = s.world;
   if (!w || !storyFindEvent(c, eventId)) return;
   var t = lifeTimeAt(s.turn);
   var next = storyToday(s, c, t, !!w.fate.milestone && !kidIsGate(lifeFindEvent(c, w.fate.milestone)) && !lifeFindEvent(c, w.fate.milestone).withStory); // 孩子的关口、withStory 的关口那天主线照排
+  var nowSlot = w.slot;
+  var keys: ("mirror" | "qing" | "mei")[] = ["mirror", "qing", "mei"];
+  for (var ki = 0; ki < keys.length; ki++) {
+    var nid = next[keys[ki]];
+    var nev = nid ? storyFindEvent(c, nid) : null;
+    if (!nev || storySlotIndex(nev) > nowSlot) continue;
+    var who: Role[] = keys[ki] === "mirror" ? ROLES.slice() : [keys[ki] as Role];
+    if (!who.every(function (r) { return storyRoomFromTomorrow(s, c, r); })) continue;
+    next[keys[ki]] = null;
+    next.force = next.force.filter(function (x) { return x !== nid; });
+  }
   var slots: ("mirror" | "qing" | "mei")[] = ["mirror", "qing", "mei"];
   for (var i = 0; i < slots.length; i++) {
     var cur = w.fate[slots[i]];

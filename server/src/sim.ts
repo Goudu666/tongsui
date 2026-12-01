@@ -213,6 +213,16 @@ function lifeTrack(c: Content, p: Person, age: number): Track {
   return c.tracks[c.tracks.length - 1];
 }
 
+/** 日志里最后记下的这个人走的路：关口上的 results.track，或者一天小结里的 track。都没有是 "" */
+function lifeLastTrack(s: LifeState, role: Role): string {
+  for (var i = s.log.length - 1; i >= 0; i--) {
+    var e = s.log[i];
+    if (e.track && e.track[role]) return e.track[role]!;
+    if (e.kind === "milestone" && e.results && e.results[role]) return e.results[role]!.track;
+  }
+  return "";
+}
+
 function lifeRound1(v: number): number {
   return Math.round(v * 10) / 10;
 }
@@ -815,12 +825,15 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
   var prevAge = lifeTimeAt(s.turn).age;
+  var sleeps: string[] = [];
+  var sleepers: string[] = [];
   for (var i = 0; i < ROLES.length; i++) {
     var p = persons[ROLES[i]];
     if (!p.alive) continue;
     // 晚上过完都去睡了。累狠了的人倒头就睡，第二天也缓不过来
     var tired = p.needs.energy < 15;
-    parts.push(p.name + (tired ? "累得倒头就睡" : "睡得很香"));
+    sleeps.push(tired ? "累得倒头就睡" : "睡得很香");
+    sleepers.push(p.name);
     if (p.dayStart) {
       var gain: Partial<Stats> = {};
       for (var gk = 0; gk < STAT_KEYS.length; gk++) {
@@ -830,13 +843,26 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
       if (!summary.gains) summary.gains = {};
       summary.gains[ROLES[i]] = gain;
     }
+    // 这一天收工时走在哪条路上：和上回记下的不一样才记。关口以外换的路（辍学、下岗、摆摊、到岁数退下来）只有这里记得住，
+    // 结局页「一生」那张纸的「一路」按它画（client/scripts/ui/life_summary.gd）
+    var road = lifeTrack(c, p, prevAge).id;
+    if (road !== lifeLastTrack(s, ROLES[i])) {
+      if (!summary.track) summary.track = {};
+      summary.track[ROLES[i]] = road;
+    }
     // 回合之间的日子：需求回到日常水平，心情慢慢回归
     p.needs.hunger = 75;
     p.needs.energy = tired ? 65 : 90;
     p.needs.mood = Math.round(p.needs.mood * 0.6 + 60 * 0.4);
   }
+  // 两个人一个样就并成一句（「两个人都睡得很香」），不一样才各说各的
+  if (sleeps.length === 2 && sleeps[0] === sleeps[1]) parts.push("两个人都" + sleeps[0]);
+  else for (var si = 0; si < sleeps.length; si++) parts.push(sleepers[si] + sleeps[si]);
   summary.text = "这一天过去了。" + parts.join("，") + "。";
   out.push(summary);
+  // 先占好位置（死讯、年代大事排在它后面），下面还要往上挂 goal、post：挂完再 s.log[si0] = summary 写回去。
+  // 长卷是宿主数组（见 main.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
+  var si0 = s.log.length;
   s.log.push(summary);
 
   s.turn += 1;
@@ -865,6 +891,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
 
   // 路上的信：今天早上该到的送到（post.ts），挂在「这一天过去了」那条上
   postDeliver(s, c, summary);
+  s.log[si0] = summary; // goal、post 挂好了，写回长卷（见上面 si0）
   // 今天的时间花在了哪：只发给客户端的那一份带上，长卷里那一份不带（一辈子七十几天，存档不用背着）
   if (w.segs) {
     var si = out.indexOf(summary);

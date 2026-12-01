@@ -4,6 +4,7 @@ extends SceneTree
 const SnapshotBuffer := preload("res://scripts/net/snapshot_buffer.gd")
 const ServerClock := preload("res://scripts/net/server_clock.gd")
 const Config := preload("res://scripts/net/config.gd")
+const LifelineClient := preload("res://scripts/net/lifeline_client.gd")
 
 var fails := 0
 
@@ -48,6 +49,12 @@ func _init() -> void:
 	d = Config.parse_address("https://tongsui.example.com/")
 	check(d.port == 443 and d.scheme == "https", "填域名")
 	check(Config.parse_address("10.0.0.2:9000").port == 9000, "IP:端口")
+
+	# 服务器的错给玩家看之前去掉 JS 的前缀和调用栈（11-28 真机：整段英文和 index.js 行号盖在地图上）
+	var raw := "Error: 这条人生线暂时打不开：存档版本 99 比服务器支持的 12 新 at rpcLifelineOpen (index.js:71881:11(188))"
+	check(LifelineClient.err_clean(raw) == "这条人生线暂时打不开：存档版本 99 比服务器支持的 12 新", "去掉 Error: 和调用栈：%s" % LifelineClient.err_clean(raw))
+	check(LifelineClient.err_clean("Error: 人生线不存在 at rpcLifelineOpen (index.js:1:2(3))") == "人生线不存在", "中文原因留着")
+	check(LifelineClient.err_clean("TypeError: Cannot read property 'x' of undefined at f (index.js:1:2(3))") == "服务器出了点小毛病，过一会儿再试", "只剩英文换人话")
 
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)

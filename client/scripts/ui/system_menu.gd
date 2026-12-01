@@ -13,6 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Title3D := preload("res://scripts/world3d/title3d.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
@@ -282,6 +283,8 @@ func _mode() -> String:
 	if main.get("offline_preview") == true:
 		return "preview"
 	var net: Variant = main.get("net")
+	if main.get("solo_line") == true:
+		return "solo"
 	return "solo" if net != null and net.has_method("is_local") and net.is_local() else "online"
 
 
@@ -348,7 +351,7 @@ func _build() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", P.SP_M)
 		_body.add_child(row)
-		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"]]:
+		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["怎么玩", "show_intro"]]:
 			var fn: String = pair[1]
 			var b := Kit.button(row, pair[0], func(): _then(func(): main.call(fn)))
 			Kit.make_option(b)
@@ -387,11 +390,14 @@ func _build() -> void:
 	if mode == "online":
 		Kit.label(_body, "离开以后，影子替你照常过；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
 	elif mode == "solo":
-		Kit.label(_body, "存档在这个浏览器里；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+		var local: bool = main.get("net") != null and main.net.has_method("is_local") and main.net.is_local()
+		var where := "存档在这个浏览器里" if local else "你不在的时候日子停着等你"
+		Kit.label(_body, where + "；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _set_video(m: String) -> void:
 	Stage3D.set_mode(m)
+	Title3D.forget_slow()  # 标题页量出来太卡记下的那一笔也清掉：再给一次机会
 	var w: Variant = main.get("world")
 	if w != null and is_instance_valid(w) and w.has_method("reapply_3d"):
 		w.reapply_3d()

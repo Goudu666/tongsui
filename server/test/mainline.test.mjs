@@ -276,8 +276,11 @@ console.log(`✓ 主线认得两个人：${knows}`);
     assert.equal(G("worldAdvance")(s, C, 0.1, ON).started, null, "早上还不到它那一段");
     s.world.slot = 1;
     s.world.minute = 480;
+    assert.equal(G("worldAdvance")(s, C, 0.1, ON).started, null, "到了上午：这一段先给人自己走过去，不一开头就硬塞");
+    for (const r of ["qing", "mei"]) assert.equal(G("worldPass")(s, C, r), null);
     const tick = G("worldAdvance")(s, C, 0.1, ON);
-    assert.ok(tick.started && tick.started.eventId === "s1_door", "到了上午，躲不过的那件就发生");
+    assert.ok(tick.started && tick.started.eventId === "s1_door", "上午都定了、要开始过了还没碰上：躲不过的那件就发生");
+    assert.ok(tick.started.forced, "这是硬塞的");
     assert.equal(sceneOf(s, "qing"), "building", "在楼下的人被放回楼里");
   }
   // 那一段过去了才马上发生；人都睡下了也是

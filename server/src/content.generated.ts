@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "ad4b8136db3b",
+ "version": "d5433adc9f1f",
  "events": [
   {
    "id": "m_rise",
@@ -17884,7 +17884,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": [
-       "rx_fh_split_on"
+       "rx_fh_split_on",
+       "rx_fh_split_alone"
       ]
      }
     }
@@ -85285,7 +85286,8 @@ var CONTENT: Content = {
       "has_kid"
      ],
      "notFlags": [
-      "rx_fh_split_again"
+      "rx_fh_split_again",
+      "rx_fh_split_alone"
      ]
     }
    },

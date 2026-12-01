@@ -1,5 +1,5 @@
 {
- "version": "ad4b8136db3b",
+ "version": "d5433adc9f1f",
  "events": [
   {
    "id": "m_rise",
@@ -17883,7 +17883,8 @@
       "other": {},
       "bond": {},
       "flags": [
-       "rx_fh_split_on"
+       "rx_fh_split_on",
+       "rx_fh_split_alone"
       ]
      }
     }
@@ -85284,7 +85285,8 @@
       "has_kid"
      ],
      "notFlags": [
-      "rx_fh_split_again"
+      "rx_fh_split_again",
+      "rx_fh_split_alone"
      ]
     }
    },

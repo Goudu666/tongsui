@@ -348,7 +348,7 @@ lives:
   - id: l_fh_split_kid
     title: 两副碗筷
     text: "{name} 中年离了，孩子跟着{name}过。饭桌上两副碗筷，盛饭先盛孩子那一碗。孩子成家那天，{name} 坐的是主桌。"
-    requires: { flags: [rx_fh_split, has_kid], notFlags: [rx_fh_split_again] }
+    requires: { flags: [rx_fh_split, has_kid], notFlags: [rx_fh_split_again, rx_fh_split_alone] }
   - id: l_fh_split_again
     title: 又走了一步
     text: "{name} 离过一回，中年又成了家。两个人都是过来人，饭桌上不提从前。碗谁闲着谁刷，酱油谁看见空了谁买。"

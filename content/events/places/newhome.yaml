@@ -5,7 +5,7 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { flags: [home_own] }
+  requires: { minAge: 33, flags: [home_own] }
   title: 隔壁姓什么
   hint: 电梯间里没有人说话。
   text: 住进新楼三年，还不知道隔壁姓什么。今天电梯里碰上了，两个人一齐看着数字往上跳。
@@ -29,7 +29,7 @@
   where: flat
   when: [1110, 1320]
   weight: 2
-  requires: { flags: [home_own] }
+  requires: { minAge: 31, flags: [home_own], alone: false }
   title: 阳台
   hint: 阳台的门开着。
   text: 新家的阳台朝着河。晚上站出去，看得见对岸老楼那一片，亮着的窗比从前少了。
@@ -47,45 +47,6 @@
       tags: [solitude]
       effects: { self: { energy: 3 } }
 
-- id: pl_nh_garden
-  kind: mirror
-  stage: middle
-  where: garden
-  when: [1080, 1260]
-  hint: 花园里有人在遛狗。
-  weight: 2
-  title: 又在楼下
-  text: 两家买在了同一个小区，隔着两栋楼。晚饭后在花园里碰上，跟小时候在楼下一个点儿。
-  options:
-    - id: walk
-      text: 一起绕一圈
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: bench
-      text: 找条长椅坐
-      tags: [patient]
-      effects: { self: { energy: 3 } }
-    - id: race
-      text: 比谁先走到河边
-      tags: [competitive]
-      effects: { self: { body: 1 } }
-  resonance:
-    walk:
-      text: 绕了一圈又一圈，说的全是小时候那栋楼。
-      memory: 一圈又一圈
-      bond: { sync: 3, close: 2 }
-    bench:
-      text: 长椅太新，坐着有点硌。你们都说，还是楼道的台阶好坐。
-      memory: 楼道的台阶
-      bond: { sync: 3, close: 2 }
-    race:
-      text: 两个人都快走，谁也不肯跑。到了河边，都喘了。
-      memory: 都喘了
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 一个往长椅走，一个已经迈开步子绕圈。绕回来，长椅上那个正给TA留着座。
-    bond: { close: 0 }
-
 # ---------- 补空档（11-11）：老年 ----------
 # 七十岁那道关看体魄（自己下楼）、亲近（搭伙过）、积蓄（请人照应）。停电梯那件三样各给一条路。
 
@@ -96,7 +57,7 @@
   when: [480, 930]
   hint: 电梯间贴了张新条。
   weight: 2
-  requires: { flags: [home_own] }
+  requires: { flags: [home_own], alone: false }
   title: 停电梯
   text: 电梯间贴了张条：礼拜三检修，停一天。你家在十六楼。
   options:
@@ -154,5 +115,5 @@
       memory: 葱花饼
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个蹲着种，一个蹲着掐。掐的那个，掐的是刚种下的。
+    text: 两个人在那垄葱的两头蹲着，忙的不是一样的活儿。起身的时候，都先伸手去扶对方。
     bond: { close: 0 }

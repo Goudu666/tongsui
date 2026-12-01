@@ -88,7 +88,7 @@
     - id: bucket
       text: 拎桶接水
       tags: [responsible]
-      effects: { self: { energy: -10 } }
+      effects: { self: { body: 0.3, energy: -10 } }
     - id: wrench
       text: 去楼长家借扳手
       tags: [adventure]
@@ -111,7 +111,7 @@
       memory: 压着的照片
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个在楼下找扳手，一个在屋里拿脸盆舀水。水停了，两个人裤腿都湿到了膝盖。
+    text: 水停了，两个人的裤腿都湿到了膝盖。楼道地上，一边一串湿脚印，都朝着对方的门。
     bond: { close: 1 }
 
 - id: mw_paper
@@ -174,7 +174,7 @@
       memory: 楼门口碰上
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在楼道里等着对方先开门，一个在门后等着对方先敲门。灯一直亮着。
+    text: 楼道里那个等着门先开，门后头那个等着外头先出声。灯一直亮着。
     bond: { close: -1 }
 
 - id: mw_chores
@@ -214,7 +214,7 @@
       memory: 没照着来
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个把碗刷了，一个把地拖了，垃圾谁都没倒。第二天早上，楼道里一股味儿。
+    text: 那天屋里两个人忙得团团转，撞了好几回肩膀。垃圾谁都没倒，第二天楼道里一股味儿。
     bond: { close: 0 }
 
 - id: mw_savings
@@ -222,11 +222,13 @@
   stage: middle
   where: river
   when: [1080, 1320]
-  hint: 河边的长椅有人坐着。
-  weight: 2
-  requires: { minAge: 39, flags: [p_married] }
+  hint: 河边风大。
+  weight: 6
+  # 两个人里有一个下了岗（laid_off：m_layoff、eras 的下岗、厂子没撑住的检定都打）：这件是那一步的下文，权重按伏笔回收给。
+  # 原来还要 p_married，两样都有的人太少，1500 世碰不上一回；成没成两口子，河边这一晚都说得通
+  requires: { minAge: 39, flags: [laid_off], alone: false }
   title: 存折
-  text: 家里的积蓄赔进去一大半。晚上两个人在河边坐着，存折在一个人兜里，谁也没拿出来。
+  text: 丢了一份活儿，存折上的数一月比一月小。晚上两个人靠着河边栏杆，谁也没把它掏出来。
   options:
     - id: work
       text: 说明天去找活
@@ -242,8 +244,8 @@
       effects: { self: { mood: 3 } }
   resonance:
     work:
-      text: 两个人同时说明天去找活。说完对着看了一眼，又同时说：你在家歇着。
-      memory: 你在家歇着
+      text: 两个人同时说明天去找活。说完对着看了一眼，又同时说：你先歇两天。
+      memory: 你先歇两天
       bond: { sync: 3, close: 4 }
     count:
       text: 一个念数，一个在手心里记。算到最后，还够过个年。
@@ -254,7 +256,7 @@
       memory: 明年也省
       bond: { sync: 4, close: 3 }
   dissonance:
-    text: 一个在算往后的日子，一个在说宽心的话。回家的路上，两个人的手揣在一个兜里。
+    text: 话说岔了，就没再往下说。回去的路上，两个人走得很慢。那本存折一直揣在兜里，没掏出来。
     bond: { close: 1 }
 
 # ---------- 和别人成了家 ----------
@@ -349,7 +351,7 @@
   kind: solo
   stage: old
   weight: 2
-  requires: { minAge: 65, flags: [single_life] }
+  requires: { minAge: 65, flags: [single_life], alone: false }
   title: 一把钥匙
   text: 一个人过了大半辈子。备用钥匙只配了一把，挂在对门。
   options:
@@ -401,7 +403,7 @@
       memory: 半瓶酒
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在门口站住了，一个已经进屋开了灯。那辆婴儿车，第二天让人推走了。
+    text: 钥匙插进锁眼，半天没拧。一个看着那辆车，一个看着对方的侧脸。第二天，车让人推走了。
     bond: { close: 0 }
 
 # 两口子要孩子的 solo：mw_pram 要两个人傍晚都在楼道，碰不上的人家多，这件一个人在家里也遇得到（kidSync 让两口子共用一个孩子）

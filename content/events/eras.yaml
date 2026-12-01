@@ -5,27 +5,49 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 22, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, left_city, own_shop, own_stall, laid_off, no_job, quit_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, left_city, own_shop, own_stall, laid_off, no_job, quit_job] }
   title: 停薪留职
   text: 同屋的老同事办了停薪留职，在街口盘了个门脸卖衣裳。他来找你：缺个合伙的。
   options:
     - id: go
-      text: 办了手续跟他干
+      text: 办了停薪留职跟他干
       tags: [adventure]
       effects: { self: { charm: 0.2 }, flags: [own_shop, quit_job] }
+    - id: night
+      text: 白天上班，晚上帮他看店
+      tags: [responsible]
+      effects: { self: { energy: -15 }, money: 3 }
     - id: family
       text: 家里出本钱，自己开
       tags: [competitive]
       requires: { flags: [fam_rich], notFlags: [fam_cut] }
-      effects: { self: { charm: 0.2 }, flags: [own_shop, quit_job] }
+      effects: { self: { mind: 0.2, mood: 2 }, flags: [own_shop, quit_job] }
     - id: stay
       text: 不去，接着上班
       tags: [patient]
-      effects: { self: { mood: -2 } }
-    - id: ask
-      text: 回去问问对门
+      effects: { self: { mood: -2 }, flags: [rx_r8_tingxin_no] }
+
+# 二十几岁没跟他走的（lv_era_tingxin 选了不去）：三十几岁那件「来不来」（lv_sea）换成当年那个同事又找上门。条件照抄 lv_sea，go 跟 lv_sea 一样看手气（checks.yaml）
+- id: lv_sea_back
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, maxAge: 45, flags: [rx_r8_tingxin_no], notFlags: [job_trade, job_craft, job_labor, job_odd, job_succeed, left_city, own_shop, own_stall, laid_off, no_job] }
+  title: 三间门脸
+  text: 当年停薪留职的那个同事又来了。门脸从一间开成了三间，他说：这回还缺个人。
+  options:
+    - id: go
+      text: 这回跟他干
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 2 }, flags: [own_shop, quit_job] }
+    - id: stay
+      text: 还是不去
+      tags: [patient]
+      effects: { self: { mood: -1 } }
+    - id: send
+      text: 给他荐个年轻人
       tags: [gentle]
-      effects: { self: { mood: 2 }, bond: { close: 1 } }
+      effects: { self: { charm: 0.1, mood: 1, energy: -6 } }
 
 # 分房那几年（era_fenfang）：在厂里的人二十几岁排的队，三十岁那道关的 unit 接着它
 - id: lv_era_queue
@@ -37,9 +59,10 @@
   text: 分房的榜贴在食堂门口，按工龄排。你从上往下数，数到第四十几个才是自己。
   options:
     - id: ask
-      text: 托老师傅说句话
+      text: 买两条烟托老师傅
       tags: [gentle]
-      effects: { self: { charm: 0.1, mood: -2 } }
+      cost: 4
+      effects: { self: { charm: 0.2, mood: -2 }, flags: [rx_r8_queue_ask] }
     - id: wait
       text: 接着排
       tags: [patient]
@@ -47,7 +70,30 @@
     - id: dorm
       text: 先住单身宿舍
       tags: [solitude]
-      effects: { self: { body: 0.1, mood: -1 } }
+      effects: { self: { body: 0.1, mood: -1 }, money: 3 }
+
+# 托过老师傅的（lv_era_queue 选了 ask）：下一张榜
+- id: lv_era_queue_word
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 25, maxAge: 29, flags: [job_succeed, era_fenfang, rx_r8_queue_ask], notFlags: [left_city, laid_off] }
+  title: 新榜
+  text: 新榜贴出来，你往前挪了十几个。托过的老师傅这个月退休，在食堂门口叫住你：看见了？
+  options:
+    - id: treat
+      text: 请他吃顿饭
+      tags: [responsible]
+      cost: 3
+      effects: { self: { charm: 0.2, mood: 1 } }
+    - id: carry
+      text: 帮他把东西搬回家
+      tags: [gentle]
+      effects: { self: { body: 0.1, charm: 0.1, energy: -10 } }
+    - id: nod
+      text: 点点头，说看见了
+      tags: [patient]
+      effects: { self: { mood: 3 } }
 
 # 下岗那几年（era_xiagang）：六十年代生的三十出头就碰上了（m_layoff 要 39 岁以后）。发的标记和 m_layoff 一样，后面接「再就业」
 - id: lv_era_list
@@ -71,27 +117,70 @@
       tags: [patient]
       effects: { self: { mood: 2, energy: 10 }, flags: [laid_off, no_job] }
 
-# 抢购那两年（era_qianggou）：七十年代生的这时候上初中
+# 抢购那两年（era_qianggou）：七十年代生的这时候上初中。三档人家各一件：
+#   小康揣着家里抽屉里的钱去排（t_era_queue），清贫兜里只够两袋盐（_poor），殷实家里早备下了、队里站的是别人（_rich）
 - id: t_era_queue
   kind: solo
   stage: teen
   weight: 3
-  requires: { minAge: 12, maxAge: 17, flags: [era_qianggou] }
+  requires: { minAge: 12, maxAge: 17, flags: [era_qianggou], notFlags: [fam_poor, fam_rich] }
   title: 排队
-  text: 副食店门口的队排到了拐角。你被派来排着，前头的人也说不清在买什么。
+  text: 副食店门口的队排到了拐角。家里把抽屉里的钱全塞给你：「能买多少买多少。」前头的人也说不清在买什么。
   options:
     - id: stay
-      text: 排到底
+      text: 排到底，全换成东西
       tags: [patient]
-      effects: { self: { body: 0.1, mood: -2 } }
+      effects: { self: { body: 0.1, mood: -2, energy: -8 } }
     - id: swap
       text: 叫对门来替一会儿
       tags: [gentle]
       effects: { bond: { close: 1 } }
     - id: home
-      text: 先回家报个信
+      text: 买够一个月的就回家
       tags: [responsible]
-      effects: { self: { mood: 1 } }
+      effects: { self: { mind: 0.1, mood: 1 } }
+
+- id: t_era_queue_poor
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 12, maxAge: 17, flags: [era_qianggou, fam_poor] }
+  title: 两袋盐
+  text: 副食店门口的队排到了拐角。你兜里的钱只够两袋盐。前头的人扛走一箱火柴，又回来排第二趟。
+  options:
+    - id: salt
+      text: 买两袋盐回家
+      tags: [responsible]
+      effects: { self: { mood: 2, energy: -5 } }
+    - id: pocket
+      text: 把钱揣回去
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 1 }
+    - id: carry
+      text: 替前头的人扛回家
+      tags: [adventure]
+      effects: { self: { body: 0.1, energy: -10 }, money: 2 }
+
+- id: t_era_queue_rich
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 12, maxAge: 17, flags: [era_qianggou, fam_rich] }
+  title: 队尾
+  text: 副食店门口的队排到了拐角，楼里一半的大人都在队里。你家用不着排，东西早备下了。
+  options:
+    - id: line
+      text: 去替对门家排一会儿
+      tags: [responsible]
+      effects: { self: { energy: -10 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: bring
+      text: 拎两袋盐给对门送去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 5 } }
+    - id: watch
+      text: 站在楼门口看一会儿
+      tags: [solitude]
+      effects: { self: { mind: 0.2, mood: -1 } }
 
 # 手机那些年（era_shouji）：〇〇后的少年没有网吧（t_netcafe_door 要 era_wangba），有这个
 - id: t_era_phone
@@ -103,9 +192,9 @@
   text: 课间，有人把手机从书包夹层里掏出来，一圈人围着看。晚上的作业答案在群里传。
   options:
     - id: look
-      text: 凑过去看一眼
+      text: 把答案抄回来
       tags: [adventure]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mind: -0.1, energy: 10 } }
     - id: own
       text: 接着写自己的
       tags: [patient]

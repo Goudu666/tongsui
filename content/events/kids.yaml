@@ -78,27 +78,6 @@
       tags: [gentle]
       effects: { self: { mood: 3, charm: 0.3 } }
 
-- id: kd_meeting
-  kind: solo
-  stage: middle
-  weight: 3
-  requires: { flags: [has_kid], kidAge: [6, 12] }
-  title: 家长会
-  text: 家长会，你坐在孩子的小椅子上，膝盖顶着桌板。老师念了一串名字，没有你家的。
-  options:
-    - id: stay
-      text: 散了会留下来问问
-      tags: [responsible]
-      effects: { self: { mood: -2, energy: -5 } }
-    - id: quiet
-      text: 回家什么也不提
-      tags: [gentle]
-      effects: { self: { mood: 3 } }
-    - id: office
-      text: 散了会回单位加班
-      tags: [competitive]
-      effects: { self: { mood: -5, mind: 0.8 } }
-
 - id: kd_slam
   kind: solo
   stage: middle
@@ -110,11 +89,7 @@
     - id: sit
       text: 在门口坐着等
       tags: [patient]
-      effects: { self: { mood: -3 } }
-    - id: heat
-      text: 把饭再热一回
-      tags: [gentle]
-      effects: { self: { mood: 3, energy: -5 } }
+      effects: { self: { mood: -3, energy: -5, mind: 0.3 } }
     - id: walk
       text: 自己出门去河边走走
       tags: [solitude]
@@ -122,7 +97,7 @@
     - id: bowl
       text: 在门口放下一碗热饭
       tags: [gentle]
-      effects: { self: { mood: 4, energy: -3 } }
+      effects: { self: { mood: 4, energy: -3 }, flags: [rx_r6_bowl] }
 
 - id: kd_far_talk
   kind: solo
@@ -152,13 +127,13 @@
   stage: middle
   weight: 6
   requires: { flags: [has_kid, kid_prim_key], kidAge: [4, 13] }
-  title: 过桥上学
+  title: 后座
   text: 小学在河对岸，早上得早起四十分钟。孩子在后座上又睡着了，书包还抱在怀里。
   options:
     - id: early
       text: 再早起二十分钟
       tags: [responsible]
-      effects: { self: { mood: 2, energy: -10 } }
+      effects: { self: { mood: 2, energy: -10, body: 0.3 } }
     - id: ride
       text: 骑慢点，让孩子睡
       tags: [gentle]
@@ -328,36 +303,97 @@
     - id: call
       text: 打过去
       tags: [adventure]
-      effects: { self: { mood: 3 } }
+      cost: 1
+      effects: { self: { mood: 5 } }
     - id: wait
       text: 再等一会儿
       tags: [patient]
-      effects: { self: { mood: -3, energy: -5 } }
+      effects: { self: { mood: -3, energy: -5 }, flags: [rx_r6_pillow] }
     - id: sleep
       text: 关灯睡觉
       tags: [solitude]
       effects: { self: { mood: -2, energy: 10 } }
 
+# 孩子头一个月的工资：三档人家各一版（小康是原件）。摔门那回在门口放过一碗热饭的（rx_r6_bowl），各版多一项
 - id: kd_work
   kind: solo
   stage: middle
   weight: 6
-  requires: { flags: [has_kid, kid_work], kidAge: [16, 25] }
+  requires: { flags: [has_kid, kid_work], notFlags: [fam_rich, fam_poor], kidAge: [16, 25] }
   title: 一兜水果
   text: 孩子头一个月的工资，买了一兜水果拎回来。在门口换鞋，说下个月给你买件衣裳。
   options:
     - id: keep
       text: 「留着自己花。」
       tags: [responsible]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 3, mind: 0.3 } }
     - id: eat
       text: 洗一个，当面吃了
       tags: [gentle]
-      effects: { self: { mood: 8 } }
+      effects: { self: { mood: 8 }, flags: [rx_r6_coat] }
     - id: kitchen
       text: 转身进了厨房
       tags: [solitude]
-      effects: { self: { mood: 6 } }
+      effects: { self: { mood: 6, energy: -5 } }
+    - id: bowl
+      text: 拿那只碗盛饭
+      tags: [gentle]
+      requires: { flags: [rx_r6_bowl] }
+      effects: { self: { mood: 8, energy: -3 } }
+
+- id: kd_work_poor
+  kind: solo
+  stage: middle
+  weight: 6
+  requires: { flags: [has_kid, kid_work, fam_poor], kidAge: [16, 25] }
+  title: 没拆的工资袋
+  text: 孩子头一个月的工资袋，没拆，搁在饭桌上。人已经去洗手了。
+  options:
+    - id: take
+      text: 收下，压进箱底
+      tags: [patient]
+      effects: { self: { mood: 2 }, money: 4 }
+    - id: back
+      text: 抽两张塞回孩子兜里
+      tags: [gentle]
+      effects: { self: { mood: 5 }, money: 2 }
+    - id: medicine
+      text: 拿去给老人买药
+      tags: [responsible]
+      requires: { notFlags: [parent_gone] }
+      effects: { self: { mood: 3, energy: -5, charm: 0.3 } }
+    - id: bowl
+      text: 拿那只碗盛饭
+      tags: [gentle]
+      requires: { flags: [rx_r6_bowl] }
+      effects: { self: { mood: 8, energy: -3 } }
+
+- id: kd_work_rich
+  kind: solo
+  stage: middle
+  weight: 6
+  requires: { flags: [has_kid, kid_work, fam_rich], kidAge: [16, 25] }
+  title: 月底的电话
+  text: 孩子上班头一个月，月底来了电话：钱不够花了。那头听着挺热闹。
+  options:
+    - id: send
+      text: 把钱寄过去
+      tags: [gentle]
+      cost: 5
+      effects: { self: { mood: 3 } }
+    - id: wait
+      text: 让孩子自己挨到发工资
+      tags: [patient]
+      effects: { self: { mood: -3, mind: 0.3 } }
+    - id: box
+      text: 收拾一箱吃的寄过去
+      tags: [responsible]
+      effects: { self: { mood: 4, energy: -8 } }
+    - id: bowl
+      text: 「回来吃，碗给你留着。」
+      tags: [gentle]
+      requires: { flags: [rx_r6_bowl] }
+      effects: { self: { mood: 6, energy: -5 } }
 
 # ---------- 两家孩子 ----------
 
@@ -375,7 +411,7 @@
     - id: open
       text: 把门拉开
       tags: [adventure]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
     - id: wait
       text: 先不开，听一会儿
       tags: [patient]
@@ -383,7 +419,7 @@
     - id: card
       text: 也从门缝塞一张
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 3 }, other: { mood: 3 } }
   resonance:
     open:
       text: 两扇门一块儿开了。两个孩子在当间愣着，你俩在门口也愣着。
@@ -399,7 +435,7 @@
       memory: 两张画片
       bond: { sync: 4, close: 3 }
   dissonance:
-    text: 一扇门开了，一扇门还关着。门外的孩子趴在地上，往门缝里看了半天。
+    text: 楼道里静了。两个孩子看看这扇门，又看看那扇门。你俩都还在门边站着，没往屋里走。
     bond: { close: 0 }
 
 - id: kd_fight
@@ -419,11 +455,11 @@
     - id: talk
       text: 让两个孩子把话说开
       tags: [patient]
-      effects: { self: { mood: 2 } }
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
     - id: check
       text: 先看看伤着没有
       tags: [gentle]
-      effects: { self: { mood: 2 } }
+      effects: { self: { mood: 2, energy: -5 }, other: { mood: 2 } }
   resonance:
     home:
       text: 一个拽进东门，一个拽进西门。晚饭的时候，两家窗户里都有人在挨说。
@@ -438,7 +474,7 @@
       memory: 换过来看
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个把孩子拽回了家，一个还蹲在那儿，拍着另一个孩子身上的土。
+    text: 两个孩子隔着你俩还在瞪眼。你俩一人攥着一只手腕，都扭过头，看对方拽着的那个磕破了没有。
     bond: { close: -1 }
 
 - id: kd_dark
@@ -480,7 +516,7 @@
       memory: 两个影子
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个上了楼顶，一个去了河边。孩子们自己回来了，坐在楼门口等大人。
+    text: 快十点，四个人总算在楼下凑齐了。外套都披在孩子身上，手电一照，对门的满头是汗。
     bond: { close: 0 }
 
 - id: kd_queue
@@ -497,7 +533,7 @@
     - id: smooth
       text: 打个圆场
       tags: [gentle]
-      effects: { self: { mood: 2 } }
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
     - id: let
       text: 由着两个孩子
       tags: [patient]
@@ -505,7 +541,7 @@
     - id: pay
       text: 替对门家孩子付了
       tags: [adventure]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3 }, other: { mood: 3 } }
   resonance:
     smooth:
       text: 两个大人同时开口，一句话撞在一块儿。前头两个孩子没忍住，回头看了一眼。
@@ -521,7 +557,7 @@
       memory: 耳朵红了
       bond: { sync: 4, close: 3 }
   dissonance:
-    text: 一个开口打圆场，一个摆手说由着去。前头两个孩子，这话都听见了。
+    text: 队往前挪了一步。前头两个孩子谁也不回头，你俩在后头，看的都是对方家的那个。
     bond: { close: 0 }
 
 - id: kd_exam_gate
@@ -561,7 +597,7 @@
       memory: 四份早点
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个走过去了，一个正低头看表。两瓶水搁在了同一个台阶上。
+    text: 打铃了，两瓶水都没递进去。你俩在校门口一直站到人散了，手里的水都攥热了。
     bond: { close: 0 }
 
 - id: kd_two_cases
@@ -578,7 +614,7 @@
     - id: corner
       text: 送到路口
       tags: [gentle]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3, energy: -5 }, bond: { close: 1 } }
     - id: window
       text: 在窗户里看着
       tags: [solitude]
@@ -586,7 +622,7 @@
     - id: pack
       text: 往箱子里塞一兜鸡蛋
       tags: [responsible]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 2 }, other: { mood: 3 } }
   resonance:
     corner:
       text: 送到路口，两个孩子各上各的车。你俩站着，等两辆车都拐没了，才往回走。
@@ -601,7 +637,7 @@
       memory: 六个鸡蛋
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个送到了路口，一个在窗户里看着。两个孩子回头的时候，看的是不同的地方。
+    text: 轱辘声拐过路口就没了。楼道里两扇门都敞着，谁也没先关。
     bond: { close: 0 }
 
 # 两口子的孩子问小时候
@@ -623,11 +659,11 @@
     - id: tease
       text: 「不认识。」
       tags: [adventure]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3 }, other: { mood: 2 } }
     - id: bridge
       text: 指指那座铁桥
       tags: [patient]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
   resonance:
     door:
       text: 你俩同时说「对门」，说完对看了一眼。孩子不信，非要问是哪扇门。
@@ -642,37 +678,17 @@
       memory: 都指着桥
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个说住对门，一个说不认识。孩子来回看了半天，更想知道了。
+    text: 你俩的回答没对上，隔着孩子的脑袋对看着笑了。孩子不干了，一路问到楼门口。
     bond: { close: 0 }
 
 # ---------- 老了 ----------
 
-- id: kd_old_gate
-  kind: solo
-  stage: old
-  weight: 1
-  requires: { minAge: 65, maxAge: 75, flags: [has_kid] }
-  title: 接孙辈
-  text: 校门口接孙辈，你站在一堆老人当中。这道门，你进过，也接过。
-  options:
-    - id: front
-      text: 往前挤一挤
-      tags: [competitive]
-      effects: { self: { mood: 3, energy: -5 } }
-    - id: back
-      text: 站后头等
-      tags: [patient]
-      effects: { self: { mood: 3 } }
-    - id: guard
-      text: 跟传达室的聊两句
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-
+# 那屋：孩子头一个月工资那回当面吃了水果的（rx_r6_coat）、孩子在外地那个礼拜天守着电话等的（rx_r6_pillow），各多一项（两样都有的只摆衣裳那项）
 - id: kd_old_room
   kind: solo
   stage: old
-  weight: 1
-  requires: { minAge: 65, flags: [has_kid] }
+  weight: 3
+  requires: { minAge: 65, flags: [has_kid], alone: false }
   title: 那屋
   text: 孩子那屋空了好些年，台灯还插着电。
   options:
@@ -681,21 +697,32 @@
       tags: [responsible]
       effects: { self: { mood: -2 } }
     - id: leave
-      text: 留着
-      tags: [patient]
-      effects: { self: { mood: 2 } }
+      text: 叫对门来帮着收拾
+      tags: [gentle]
+      effects: { self: { mood: 2, energy: -5 }, other: { mood: 3 }, bond: { close: 1 } }
     - id: sit
       text: 进去坐会儿
       tags: [solitude]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3, energy: 5 } }
+    - id: coat
+      text: 翻出孩子买的那件衣裳
+      tags: [patient]
+      requires: { flags: [rx_r6_coat] }
+      effects: { self: { mood: 6, charm: 0.3 } }
+    - id: phone
+      text: 拨枕头边那部电话
+      tags: [adventure]
+      requires: { flags: [rx_r6_pillow], notFlags: [rx_r6_coat] }
+      cost: 1
+      effects: { self: { mood: 6 } }
 
 - id: kd_old_new_year
   kind: solo
   stage: old
-  weight: 3
-  requires: { minAge: 75, flags: [has_kid, kids_same_age] }
+  weight: 6
+  requires: { minAge: 65, flags: [has_kid, p_kids_tongsui], alone: false }
   title: 一块儿进门
-  text: 过年，两家孩子一块儿进的门，一人拎着一兜橘子。
+  text: 礼拜天，两家孩子一块儿进的门，一人拎着一兜橘子。
   options:
     - id: peel
       text: 先剥一个
@@ -704,8 +731,8 @@
     - id: look
       text: 站在门口多看两眼
       tags: [patient]
-      effects: { self: { mood: 6 } }
+      effects: { self: { mood: 6, energy: 5 } }
     - id: ask
-      text: 多摆两双筷子
+      text: 喊对门过来一块儿吃
       tags: [responsible]
-      effects: { self: { mood: 6 } }
+      effects: { self: { mood: 6 }, other: { mood: 4 }, bond: { close: 2 } }

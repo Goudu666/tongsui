@@ -1,0 +1,446 @@
+# 小康人家的童年（km_ 前缀，新标记 rx_km_）：什么都够一点，什么都不多。
+#
+# 全部写 notFlags: [fam_rich, fam_poor]，只有小康人家的孩子碰得上（mirror 是两个都是小康）。
+# 写的是这一档人家都可能碰上的事，不是哪一户的专属：旧货市场推回来刷过漆的三轮、一年一张的全家福、大两号的羽绒服、
+# 攒一半家里添一半、暑假班报一个、两张票三口人、柜顶那本不动的存折、一个月买一本的百科、大人算不出的应用题、
+# 三十七个键的电子琴、乡下进城的亲戚、大人干活的地方。
+# 提到「你妈」又非得两口人的（两张票）挂 fam_single：孟家只有爸爸一个人带。别的写「大人」「家里」「你爸」。
+#
+# 伏笔（孩子做的一个选择 → 少年、青年回收，回收的权重 8，岁数放宽到整个阶段）：
+#   km_coins   把攒的两块钱放桌上   rx_km_coins  → km_coins_back（青年）柜顶存折底下那两张一块的
+#   km_tickets 两张票，让大人去     rx_km_ticket → km_tickets_back（青年）你拿回来两张票
+#   km_set     一个月一本，等着买   rx_km_set    → km_set_last（少年）旧书摊上的第十二本
+#   km_sum     陪你爸再算一遍       rx_km_sum    → km_sum_back（少年）你爸背题，问你这个字念什么
+# 埋伏笔的四件不挂季节、岁数窗口放宽，好让攒齐标记的人够多。
+
+# ======================== 童年 ========================
+
+- id: km_trike
+  kind: solo
+  stage: childhood
+  seasons: [spring]
+  weight: 3
+  requires: { minAge: 3, maxAge: 5, notFlags: [fam_rich, fam_poor] }
+  title: 刷过漆的三轮
+  text: 你爸从旧货市场推回来一辆小三轮，蹲在楼道里刷了一遍红漆。车把还黏手，一摸一个指印。
+  options:
+    - id: wait
+      text: 等漆干了再骑
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -2 } }
+    - id: ride
+      text: 这就骑上去
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 5 } }
+    - id: seat
+      text: 让对门站后头
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 4 }, bond: { close: 1 } }
+
+- id: km_photo
+  kind: solo
+  stage: childhood
+  seasons: [autumn]
+  weight: 2
+  requires: { minAge: 4, maxAge: 8, notFlags: [fam_rich, fam_poor] }
+  title: 一年一张
+  text: 国庆节，一家人换上最好的衣裳去照相馆。一年照一张，墙上已经挂了一排。照相的说：「小孩儿别眨眼。」
+  options:
+    - id: stare
+      text: 瞪圆了眼一动不动
+      tags: [patient]
+      effects: { self: { charm: 1, mood: -2 } }
+    - id: face
+      text: 快门一响做个鬼脸
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: extra
+      text: 加洗一张给对门
+      tags: [gentle]
+      cost: 1
+      effects: { other: { mood: 4 } }
+
+- id: km_coat
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 3
+  requires: { minAge: 4, maxAge: 9, notFlags: [fam_rich, fam_poor] }
+  title: 大两号
+  text: 家里给你买了件羽绒服，大两号，说能穿三年。袖子长出一截，下摆盖过了膝盖。
+  options:
+    - id: roll
+      text: 卷起袖子穿上
+      tags: [patient]
+      effects: { self: { body: 1, mood: 2 } }
+    - id: show
+      text: 穿去楼下转一圈
+      tags: [competitive]
+      effects: { self: { charm: 1, mood: 4, energy: -4 } }
+    - id: price
+      text: 问这件多少钱
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -2 } }
+
+- id: km_jar
+  kind: solo
+  stage: childhood
+  seasons: [spring]
+  weight: 3
+  requires: { minAge: 5, maxAge: 10, notFlags: [fam_rich, fam_poor] }
+  title: 二十四色
+  text: 文具店的玻璃柜里摆着一盒二十四色的水彩笔，九块八。大人说：「你攒一半，剩下的家里添。」
+  options:
+    - id: save
+      text: 一毛一毛攒够一半
+      tags: [patient]
+      effects: { self: { mind: 1, charm: 1, mood: -3 } }
+    - id: twelve
+      text: 先买盒十二色的
+      tags: [adventure]
+      cost: 1
+      effects: { self: { charm: 1, mood: 5 } }
+    - id: share
+      text: 跟对门合着买一盒
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: km_classes
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 3
+  requires: { minAge: 6, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 报一个
+  text: 暑假班的单子拿回来了：书法、画画、算盘、航模。你爸说：「报一个。报两个也行，凉鞋就不换新的了。」
+  options:
+    - id: brush
+      text: 报书法
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: draw
+      text: 报画画
+      tags: [solitude]
+      effects: { self: { charm: 1, energy: -6 } }
+    - id: two
+      text: 报两个，凉鞋不要了
+      tags: [competitive]
+      effects: { self: { mind: 1, charm: 1, mood: -4, energy: -10 } }
+    - id: same
+      text: 跟对门报一样的
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -4 }, bond: { close: 1 } }
+
+# 伏笔：让大人去 → km_tickets_back
+- id: km_tickets
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor, fam_single] }
+  title: 两张票
+  text: 家里得了两张电影票，礼拜天上午场。三口人，两张票。票在暖壶底下压了三天。
+  options:
+    - id: home
+      text: 说你们去，我看家
+      tags: [responsible, patient]
+      effects: { self: { mood: -3 }, flags: [rx_km_ticket] }
+    - id: dad
+      text: 跟你爸去
+      tags: [adventure]
+      effects: { self: { mind: 1, mood: 5 } }
+    - id: door
+      text: 拉上对门去
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 5 }, bond: { close: 1 } }
+
+# 伏笔：把两块钱放桌上 → km_coins_back
+- id: km_coins
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 这个不动
+  text: 晚饭时你爸说，这个月的钱要晚几天。他从柜底摸出那本存折看了看，又压了回去：「这个不动。」
+  options:
+    - id: give
+      text: 把叠好的两块钱放桌上
+      tags: [gentle, responsible]
+      cost: 1
+      effects: { self: { mood: -2 }, flags: [rx_km_coins] }
+    - id: ask
+      text: 问存折里有多少
+      tags: [adventure]
+      effects: { self: { mind: 1, mood: -2 } }
+    - id: eat
+      text: 埋头把饭扒干净
+      tags: [patient]
+      effects: { self: { body: 1, mood: -1 } }
+
+# 伏笔：一个月一本 → km_set_last
+- id: km_set
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 一个月一本
+  text: 书店里有一套带画的百科，十二本。大人说一个月买一本，到年底就齐了。
+  options:
+    - id: wait
+      text: 每月一号去书店等
+      tags: [patient]
+      effects: { self: { mind: 1 }, flags: [rx_km_set] }
+    - id: lend
+      text: 看完一本借对门一本
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 }, flags: [rx_km_set] }
+    - id: skates
+      text: 不要书，要旱冰鞋
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 4 } }
+
+# 伏笔：陪你爸再算一遍 → km_sum_back
+- id: km_sum
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 8, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 报纸边上
+  text: 你那道应用题，你爸拿铅笔在报纸边上算了三遍，三遍都跟书后头的答案不一样。他把报纸翻过来，接着算。
+  options:
+    - id: stay
+      text: 搬个凳子陪他算
+      tags: [patient, responsible]
+      effects: { self: { mind: 1, energy: -6 }, flags: [rx_km_sum] }
+    - id: copy
+      text: 照他算的写上去
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: teacher
+      text: 明天去问老师
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: -2 } }
+    - id: door
+      text: 拿着本子去问对门
+      tags: [adventure]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: km_keyboard
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 三十七个键
+  text: 家里搬回来一台电子琴，三十七个键，能出八种动静。大人说：「钢琴咱不学，这个够你玩的。」
+  options:
+    - id: score
+      text: 照着谱子练
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: sounds
+      text: 八种动静挨个按一遍
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: door
+      text: 弹给对门听
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 3 }, other: { mood: 3 } }
+
+- id: km_relatives
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 住三天
+  text: 乡下的二舅进城办事，在家住三天。床让给了他，你跟大人打地铺。天还黑着，他已经穿好了鞋，坐在床沿上等天亮。
+  options:
+    - id: talk
+      text: 爬起来听他讲地里的事
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: treat
+      text: 领他去早点铺吃早饭
+      tags: [responsible]
+      cost: 1
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: sleep
+      text: 钻回被窝接着睡
+      tags: [solitude]
+      effects: { self: { mood: 3, energy: 6 } }
+
+- id: km_corner
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 10, notFlags: [fam_rich, fam_poor] }
+  title: 门口的条凳
+  text: 放了学家里没人。你背着书包去大人上班的地方，趴在门口的条凳上写作业。进进出出的人都认得你，有人往你兜里塞了块糖。
+  options:
+    - id: write
+      text: 趴着把作业写完
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -4 } }
+    - id: help
+      text: 给大人打下手
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -8 }, money: 1 }
+    - id: talk
+      text: 跟塞糖的人搭话
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 } }
+
+# ---------- 两个都是小康 ----------
+
+- id: km_paper
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [930, 1140]
+  seasons: [autumn, winter]
+  hint: 楼道里有人在抖报纸。
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 一份晚报
+  text: 两家合订了一份晚报，一家先看，一家后看。每天傍晚，报纸从这扇门递到那扇门，中缝折出了一道印子。
+  options:
+    - id: comic
+      text: 先翻连环画那版
+      tags: [adventure]
+      effects: { self: { mood: 4 } }
+    - id: carry
+      text: 按点送过去
+      tags: [responsible]
+      effects: { self: { charm: 1 }, bond: { close: 1 } }
+    - id: read
+      text: 把报上的字认一遍
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -4 } }
+  resonance:
+    comic: { text: 两个人抢着翻那一版，翻到同一页，脑袋碰了一下。谁也没让。, memory: 连环画那版, bond: { sync: 2, close: 2 } }
+    carry: { text: 这边门刚开一条缝，那边的手已经伸过来了。, memory: 递过来的报, bond: { sync: 2, close: 2 } }
+    read: { text: 一个念，一个听。念错的字，第二天报边上让人拿铅笔圈了出来。, memory: 圈出来的字, bond: { sync: 2, close: 2 } }
+  dissonance:
+    text: 那天的报纸递过去，楼道的灯都亮了。那边的门一直虚掩着，中缝又多折了一道。
+    bond: { close: 0 }
+
+- id: km_shoes
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [930, 1200]
+  seasons: [summer]
+  hint: 楼道里一股粉笔末味儿。
+  weight: 3
+  requires: { minAge: 6, maxAge: 11, notFlags: [fam_rich, fam_poor] }
+  title: 粉笔抹的鞋
+  text: 六一要穿白球鞋。两家大人前一晚蹲在楼道里，拿粉笔往旧鞋上抹，抹一层，晾一层。
+  options:
+    - id: rub
+      text: 蹲下帮着抹
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -4 } }
+    - id: try
+      text: 穿上下楼走两步
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+    - id: lines
+      text: 把节目的词再背一遍
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -4 } }
+  resonance:
+    rub: { text: 两个人一人抹一只，抹完摆上暖气片。四只鞋一排，比新的还白。, memory: 四只白鞋, bond: { sync: 2, close: 2 } }
+    try: { text: 两个人一前一后下楼，又一前一后上来，鞋头都蹭了灰。大人没说话，又抹了一层。, memory: 又抹一层, bond: { sync: 2, close: 2 } }
+    lines: { text: 一个背词，一个对词。背到第三遍，楼道的灯灭了，谁也没去拉。, memory: 背到第三遍, bond: { sync: 2, close: 2 } }
+  dissonance:
+    text: 第二天一早，楼梯上落了一路白粉。两个人一出门就碰上了，都先低头看对方的鞋。
+    bond: { close: 0 }
+
+# ======================== 回收（少年、青年） ========================
+
+- id: km_set_last
+  kind: solo
+  stage: teen
+  weight: 8
+  requires: { minAge: 13, maxAge: 17, flags: [rx_km_set], notFlags: [fam_rich, fam_poor] }
+  title: 第十二本
+  text: 学校图书室处理旧书，一毛一本，摊在操场边上。最底下那本，书脊上印着「十二」。家里那套，一直缺这一本。
+  options:
+    - id: buy
+      text: 买回去插上
+      tags: [patient]
+      cost: 1
+      effects: { self: { mind: 0.5, mood: 6 } }
+    - id: read
+      text: 蹲在摊边看完
+      tags: [solitude]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: door
+      text: 叫对门过来一块儿翻
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: km_sum_back
+  kind: solo
+  stage: teen
+  weight: 8
+  requires: { minAge: 13, maxAge: 17, flags: [rx_km_sum], notFlags: [fam_rich, fam_poor] }
+  title: 这个字念什么
+  text: 你爸要考个证，晚上趴在饭桌上背题。背到一半，他抬头问你：「这个字念什么？」
+  options:
+    - id: teach
+      text: 一道一道给他讲
+      tags: [patient]
+      effects: { self: { mind: 0.5, charm: 0.5, mood: 4, energy: -8 } }
+    - id: quiz
+      text: 翻出那道应用题考他
+      tags: [adventure]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: own
+      text: 告诉他，回屋写作业
+      tags: [solitude]
+      effects: { self: { mind: 1, mood: -3 } }
+
+- id: km_coins_back
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [rx_km_coins], notFlags: [fam_rich, fam_poor] }
+  title: 两张一块的
+  text: 你回家拿户口本，从柜底翻出一摞本子。存折底下压着两张一块的，叠着，没打开过。
+  options:
+    - id: back
+      text: 原样压回去
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: pocket
+      text: 揣进自己兜里
+      tags: [solitude]
+      effects: { self: { mood: 2 }, money: 2 }
+    - id: add
+      text: 再压上一张自己的
+      tags: [responsible]
+      cost: 2
+      effects: { self: { mood: 6 } }
+
+- id: km_tickets_back
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [rx_km_ticket], notFlags: [fam_rich, fam_poor] }
+  title: 上午场
+  text: 你拿回来两张电影票，礼拜天上午场。你妈接过去看了半天，又压在暖壶底下：「你们年轻人去。」
+  options:
+    - id: push
+      text: 把票塞进你爸兜里
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: third
+      text: 再买一张，三个人去
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 6, charm: 0.3 } }
+    - id: door
+      text: 叫上对门去
+      tags: [adventure]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 1 } }

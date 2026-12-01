@@ -1,0 +1,858 @@
+# 埋了没收的伏笔，在这里收回来（ec_ 前缀）。
+# 早年那件事里出现过的一样东西、一个人、一个选择，到后面的阶段再露一次面，选项里有新的取舍。
+#
+# 写法：大多数事件只读一户人家的标记（fam_*），这户的孩子到了岁数都碰得上；
+# 当年走了不同路的人（接了营生 *_kept、关了铺子 *_closed……）在同一个场合里多看见一两个只给自己的选项。
+# 这样那件埋线的事本身没碰上的人，后半辈子也有自己家的事；碰上过的，看见的是自己当年那一步的下文。
+# 没挂门槛的选项每件至少留两个。
+#
+# 伏笔链（谁埋 → 谁收）：
+#   青年、童年埋的 → 青年、中年收
+#     hid_hard(f_poor_shoes)            → ec_shoe_shop
+#     dong_phone(f_dong_phone)          → ec_dong_number
+#     kind_said_no(f_tal_kind_weekend)  → ec_kind_three
+#     pigeon_named(f_ma_names)          → ec_pigeon_sill
+#     lin_rebel(f_lin_copybook)         → ec_lin_brush
+#     zhou_kept/zhou_sold/zhou_recipe(f_zhou_stall) → ec_zhou_clang
+#     xu_near(f_xu_retire)              → ec_xu_east_wind
+#     he_notebook(f_he_story99) he_paper(f_he_gone) → ec_he_stool
+#     tang_kept(f_tang_south)           → ec_tang_jar
+#     wu_kept(f_wu_hire)                → ec_wu_lunchbox
+#     jiang_gave(f_jiang_tuition)       → ec_jiang_envelope
+#     taxi_driver(f_meng_night)         → ec_meng_mug
+#     dong_gave(f_dong_new_year)        → ec_dong_oil
+#     head_book(f_head_meter)           → ec_head_ledger
+#     own_business(y_crossroad)         → ec_own_resign
+#     craft_patient(lv_craft_sweep)     → ec_craft_broom
+#     early_work(y_retake)              → ec_work_form
+#   中年埋的 → 老年收
+#     chen_kept/chen_closed(f_chen_wrench) → ec_chen_chain
+#     lin_teach(f_lin_podium)           → ec_lin_call
+#     xu_read/xu_log(f_xu_logbook)      → ec_xu_tin
+#     su_kept/su_closed(f_su_machine)   → ec_su_needle
+#     gu_kept/gu_once(f_gu_fan)         → ec_gu_fan
+#     jiang_kept(f_jiang_room)          → ec_jiang_cot
+#     bai_kept(f_bai_takeover)          → ec_bai_call
+#     jin_kept(f_jin_legacy)            → ec_jin_gourd
+#     tong_kept(f_tong_teach)           → ec_tong_down
+#     fu_kept(f_fu_last)                → ec_fu_bamboo
+#     dong_call(f_dong_quiet_phone)     → ec_dong_ring
+#     craft_heir(lv_craft_kid)          → ec_craft_door
+#     sea_save(lt_sea)                  → ec_sea_money
+#     grandpa_erhu(m_grandpa_funeral)   → ec_erhu_dust
+#   老年埋的 → 更老的时候收
+#     he_told/he_wait(f_he_hundredth)   → ec_he_stool_old（65 起）
+
+# ======================== 青年 ========================
+
+# 清贫人家的孩子，小时候鞋底磨穿了往里垫纸板，不说（f_poor_shoes 的 hid_hard）。长大了兜里有了钱
+- id: ec_shoe_shop
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [hid_hard] }
+  title: 鞋店门口
+  text: 鞋底又磨薄了。你在鞋店门口站住，兜里揣着刚挣的钱。
+  options:
+    - id: buy
+      text: 进去挑双最结实的
+      tags: [responsible]
+      cost: 4
+      effects: { self: { body: 0.5, mood: 5 } }
+    - id: card
+      text: 剪块硬纸板垫上
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: -3 } }
+    - id: tell
+      text: 钱寄回家，鞋先不买
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 2 } }
+
+# 董家那部全楼头一部电话（f_dong_phone 两个孩子都可能打 dong_phone：董家的，和长途打来找的对门）。
+# 这回是你家有电话、新邻居来借：要 hm_phone（家里装了座机；对门那家未必有，手机那些年 hm_phone 也摘了）
+- id: ec_dong_number
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [dong_phone, hm_phone] }
+  title: 借电话
+  text: 新搬来的那家还没装电话。晚上有人敲门：「借您家电话打个长途，两句就挂。」
+  options:
+    - id: in
+      text: 让进来，拉把椅子
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 3 } }
+    - id: door
+      text: 听筒递过去，你到门外等
+      tags: [patient]
+      effects: { self: { luck: 0.3, mood: 4 } }
+    - id: fee
+      text: 先说好，话费他出
+      tags: [responsible]
+      effects: { self: { mind: 0.3, charm: -0.3 } }
+
+# 少年时那个周末谁的忙都帮，后来学着说「不」（kind_said_no）。
+# 「谁有事都找你」少年（f_tal_kind_weekend）、中年（f_tal_kind_fever）各有一件，这里换个场合：借出去的东西要不要往回要
+- id: ec_kind_three
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [tal_kind] }
+  title: 你那辆车
+  text: 上个月借走你车的那个人，一直没还。今天你看见它锁在别的楼底下，车筐还是你绑的那个。
+  options:
+    - id: one
+      text: 当面跟他要回来
+      requires: { flags: [kind_said_no] }
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: 4, energy: -5 } }
+    - id: all
+      text: 等他自己送回来
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: -3 } }
+    - id: new
+      text: 算了，再买辆旧的
+      tags: [solitude]
+      cost: 3
+      effects: { self: { mood: 2, energy: 3 } }
+    - id: door
+      text: 叫上对门一块儿去要
+      tags: [gentle]
+      effects: { self: { mood: 3, energy: -6 }, other: { mood: 2 }, bond: { close: 1 } }
+
+# 楼顶那只小时候起了名的鸽子（f_ma_names 的 pigeon_named，两个孩子都可能有）
+- id: ec_pigeon_sill
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 26, flags: [pigeon_named] }
+  title: 窗台上的鸽子
+  text: 你起名的那只鸽子老了，飞不上棚顶，天天落在你家窗台上。
+  options:
+    - id: home
+      text: 抱进屋，搭个窝
+      tags: [gentle]
+      effects: { self: { luck: 0.5, mood: 4, energy: -4 } }
+    - id: roof
+      text: 抱回楼顶棚里
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: 2 } }
+    - id: door
+      text: 抱去给对门看一眼
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# ======================== 中年 ========================
+
+# 林家：晚饭后写一页大字（f_lin_copybook）。写得飞快、字像蚯蚓的那个孩子（lin_rebel）
+- id: ec_lin_brush
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_strict] }
+  title: 递过来的笔
+  text: 晚饭后，你爸照旧铺开纸写一页大字。笔尖悬了半天，落不下去。他把笔递给你。
+  options:
+    - id: worm
+      text: 写得飞快，像蚯蚓
+      requires: { flags: [lin_rebel] }
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: finish
+      text: 一笔一笔替他写完
+      tags: [responsible, patient]
+      effects: { self: { mind: 0.5, energy: -6 } }
+    - id: hand
+      text: 握着他的手一块儿写
+      tags: [gentle]
+      effects: { self: { mood: 6, energy: -4 } }
+
+# 周家：这摊子你要不要（f_zhou_stall）。接了的、盘出去的、抄了面糊方子的，几十年后的同一个早上
+- id: ec_zhou_clang
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_breakfast], alone: false }
+  title: 鏊子第一声
+  text: 天还黑着，楼下鏊子响了第一声。你在床上睁开眼，手腕自己转了半圈。
+  options:
+    - id: shift
+      text: 下楼，把火拨旺
+      requires: { flags: [zhou_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.3, energy: -10 }, money: 5 }
+    - id: queue
+      text: 下楼排队买一套
+      requires: { flags: [zhou_sold] }
+      tags: [patient]
+      cost: 1
+      effects: { self: { mood: 5 } }
+    - id: batter
+      text: 照抄来的方子和面
+      requires: { flags: [zhou_recipe] }
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -8 }, other: { mood: 3 } }
+    - id: sleep
+      text: 翻个身接着睡
+      tags: [solitude]
+      effects: { self: { mood: 2, energy: 6 } }
+    - id: door
+      text: 喊对门下楼吃早点
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 许家：你爸上了岸（f_xu_retire）。陪他去河边站过的（xu_near）
+- id: ec_xu_east_wind
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [fam_father_away] }
+  title: 起东风了
+  text: 你爸上了岸好些年，还是五点起，站在阳台上看天。今天他说：起东风了。
+  options:
+    - id: river
+      text: 陪他去铁桥上数船
+      requires: { flags: [xu_near] }
+      tags: [gentle]
+      effects: { self: { body: 0.3, mood: 5, energy: -6 } }
+    - id: coat
+      text: 回屋给他拿件褂子
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: tin
+      text: 翻出外国字的饼干盒
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: 2 } }
+
+# 何家姥姥的九十九个故事（f_he_story99，两个孩子都听过 he_99）。
+# 记在作业本背面的（he_notebook，谁都可能有）；姥姥枕头底下那张画（he_paper，何家的孩子才有）
+- id: ec_he_stool
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [he_99] }
+  title: 小马扎
+  text: 楼道里有人坐着小马扎择韭菜。你走过去了，又退回来两步。
+  options:
+    - id: book
+      text: 回屋翻出那个作业本
+      requires: { flags: [he_notebook] }
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: 4 } }
+    - id: paper
+      text: 掏出那张画给她看
+      requires: { flags: [he_paper] }
+      tags: [gentle]
+      effects: { self: { luck: 0.5, mood: 5 } }
+    - id: help
+      text: 蹲下帮她择一把
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3, energy: -4 } }
+    - id: ask
+      text: 问她会不会讲故事
+      tags: [adventure]
+      effects: { self: { mood: 5, energy: -6 } }
+
+# 唐家：你爸叫你回南方接公司（f_tang_south）。回去了的（tang_kept）
+- id: ec_tang_jar
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_outsider], alone: false }
+  title: 一小坛
+  text: 你妈又腌了一坛老家的菜，封口压着块砖。她分出一小坛，塞给你。
+  options:
+    - id: south
+      text: 装进箱子带回南方
+      requires: { flags: [tang_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 5, energy: -6 } }
+    - id: bowl
+      text: 盛一碗给对门送去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: learn
+      text: 让她教你怎么腌
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -8 } }
+
+# 吴家：饭在锅里，钥匙在脖子上（f_wu_key）；子弟进了厂的（f_wu_hire 的 wu_kept）
+- id: ec_wu_lunchbox
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 33, flags: [fam_independent] }
+  title: 他那个饭盒
+  text: 你爸退了休，白天一个人在家。你出门前，把饭装进他那个铝饭盒，搁进锅里。
+  options:
+    - id: two
+      text: 装两盒，一盒带进厂
+      requires: { flags: [wu_kept] }
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -8 }, money: 3 }
+    - id: key
+      text: 把钥匙挂他脖子上
+      tags: [gentle]
+      effects: { self: { mood: 5, charm: 0.2 } }
+    - id: stay
+      text: 请半天假陪他吃
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: go
+      text: 关上门，出去上班
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 3 } }
+
+# 江家：妹妹的学费，你把整个信封塞给了她（f_jiang_tuition 的 jiang_gave）
+- id: ec_jiang_envelope
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [fam_siblings] }
+  title: 撩帘子
+  text: 妹妹从外地回来住两天。屋子中间那道帘子还在，她伸手撩了一下，笑了。
+  options:
+    - id: take
+      text: 收下她硬塞的信封
+      requires: { flags: [jiang_gave] }
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 8 }
+    - id: push
+      text: 把信封推回去
+      requires: { flags: [jiang_gave] }
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: talk
+      text: 挤一张床聊到天亮
+      tags: [gentle]
+      effects: { self: { mood: 6, energy: -10 } }
+    - id: wash
+      text: 把帘子摘下来洗了
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: 2, energy: -6 } }
+
+# 孟家：爸爸的腰坏了，你考了本接他的夜班（f_meng_night 的 taxi_driver）
+- id: ec_meng_mug
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_taxi] }
+  title: 掉漆的茶缸
+  text: 你爸的茶缸子掉光了漆，他还天天泡一缸浓茶，搁在窗台上晾着。
+  options:
+    - id: night
+      text: 灌满它，出车去
+      requires: { flags: [taxi_driver] }
+      tags: [responsible]
+      effects: { self: { energy: -10 }, money: 5 }
+    - id: new
+      text: 给他买个新杯子
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 3 } }
+    - id: sit
+      text: 陪他喝一缸
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -3 } }
+    - id: less
+      text: 劝他少喝点浓茶
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -2 } }
+
+# 董家：过年厂里发两桶油，给对门送过一桶（f_dong_new_year 的 dong_gave）
+- id: ec_dong_oil
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [fam_cadre], alone: false }
+  title: 门口一桶油
+  text: 厂里早就不发东西了。过年前，你家门口多了一桶油，没留名。
+  options:
+    - id: ask
+      text: 拎着它去对门问问
+      requires: { flags: [dong_gave] }
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 2 } }
+    - id: fry
+      text: 提进屋，炸一锅果子
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -4 } }
+    - id: pass
+      text: 转送给楼里的孤老
+      tags: [responsible]
+      effects: { self: { charm: 0.5, energy: -6 } }
+
+# 赵家：少年时替爸抄过电表，知道哪家一个月只走三度电（f_head_meter 的 head_book）
+- id: ec_head_ledger
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [fam_head] }
+  title: 半柜子本子
+  text: 物业来收楼里的旧账。你爸那摞抄电表的本子，一年一本，码了半柜子。
+  options:
+    - id: three
+      text: 去看看三度电那家
+      requires: { flags: [head_book] }
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 3, energy: -8 } }
+    - id: hand
+      text: 一本不落交给物业
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -2 } }
+    - id: keep
+      text: 留下，搁回柜子里
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+
+# 交了辞职信、干自己的那个人（y_crossroad 的 own_business）。十来年后，抽屉换了个方向
+- id: ec_own_resign
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [own_business] }
+  title: 他也要走
+  text: 跟你最早的那个伙计，把一封辞职信搁在你桌上，说想自己干。
+  options:
+    - id: raise
+      text: 给他涨钱，留人
+      tags: [competitive]
+      cost: 10
+      effects: { self: { mood: 3, luck: 0.3 } }
+    - id: send
+      text: 放他走，分他几个老主顾
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 4 } }
+    - id: sign
+      text: 收下，什么也不说
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: -3 } }
+
+# 学手艺先扫三个月地，只管扫的那个徒弟（lv_craft_sweep 的 craft_patient）
+- id: ec_craft_broom
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [job_craft] }
+  title: 秃了的扫帚
+  text: 师傅干不动了。临走，他把那把扫秃了的扫帚靠在门边，没交代别的。
+  options:
+    - id: sweep
+      text: 拿起来，先扫一遍地
+      requires: { flags: [craft_patient] }
+      tags: [patient]
+      effects: { self: { mind: 0.5, body: 0.2, mood: 3 } }
+    - id: ask
+      text: 追出去问他还有什么没教
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: -2, energy: -6 } }
+    - id: hang
+      text: 把扫帚挂上墙
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+
+# 高考没过线就去干活的人（m_gaokao 的 work_early）；暖气片上那两张纸，选了「不念了」的（y_retake 的 early_work）
+- id: ec_work_form
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [work_early] }
+  title: 学历那一栏
+  text: 单位要重新填表。你的笔尖停在学历那一栏，墨洇开一个点。
+  options:
+    - id: honest
+      text: 照实填上
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -2 } }
+    - id: ask
+      text: 去问有没有进修的名额
+      tags: [competitive]
+      effects: { self: { luck: 0.5, energy: -6 } }
+    - id: night
+      text: 去报那所大专的夜班
+      requires: { flags: [early_work] }
+      tags: [patient]
+      cost: 8
+      effects: { self: { mind: 1, mood: -2, energy: -12 } }
+
+# ======================== 老年（solo，正文 30 字以内） ========================
+
+# 陈家：你爸那把磨得发亮的扳手（f_chen_wrench）。拿起来的（chen_kept）、劝他关了铺子的（chen_closed）
+- id: ec_chen_chain
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_handy] }
+  title: 掉了的链子
+  text: 楼下孩子的车掉了链子，他蹲在那儿抹眼泪。
+  options:
+    - id: teach
+      text: 递他扳手，你在旁边听
+      requires: { flags: [chen_kept] }
+      tags: [patient]
+      effects: { self: { charm: 0.5, mood: 5 } }
+    - id: dig
+      text: 回屋翻出那把扳手
+      requires: { flags: [chen_closed] }
+      tags: [responsible]
+      effects: { self: { body: 0.5, mood: 5 } }
+    - id: fix
+      text: 蹲下帮他挂上
+      tags: [gentle]
+      effects: { self: { body: 0.3, mood: 4 } }
+    - id: lead
+      text: 领他去修车的地方
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 3, energy: -6 } }
+
+# 林家：你爸退休那天，你站上了他那块讲台（f_lin_podium 的 lin_teach）
+- id: ec_lin_call
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_strict] }
+  title: 楼下有人喊
+  text: 楼下有人仰着脸喊「林老师」，头发比你还白。
+  options:
+    - id: mine
+      text: 认出是你教过的
+      requires: { flags: [lin_teach] }
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: tea
+      text: 喊他上楼喝口茶
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -3 } }
+    - id: which
+      text: 问他找哪位林老师
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 3 } }
+
+# 许家：你爸那摞航海日志（f_xu_logbook）。念给他听的（xu_read）、在空白页接着写的（xu_log）
+- id: ec_xu_tin
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_father_away] }
+  title: 饼干盒里的本子
+  text: 外国字的饼干盒里是那摞航海日志。第一页：今天风大，想家。
+  options:
+    - id: write
+      text: 在你那页后头接一行
+      requires: { flags: [xu_log] }
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: read
+      text: 从头再念一遍
+      requires: { flags: [xu_read] }
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+    - id: map
+      text: 摊开地图，一个港一个港找
+      tags: [adventure]
+      effects: { self: { mind: 0.5, energy: -4 } }
+    - id: box
+      text: 盖好，放回柜顶
+      tags: [solitude]
+      effects: { self: { mood: 4 } }
+
+# 何家：第一百个故事讲了的（he_told）、说「等你长大再讲」的（he_wait）。f_he_hundredth 在老年，这件从六十五起
+- id: ec_he_stool_old
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 65, flags: [fam_grandma] }
+  title: 门后的马扎
+  text: 姥姥那个小马扎，你搬到了楼道里。几个孩子围着，等你开口。
+  options:
+    - id: grown
+      text: 当着大家讲第一百个
+      requires: { flags: [he_wait] }
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: pass
+      text: 让听过的那个孩子讲
+      requires: { flags: [he_told] }
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 6 } }
+    - id: first
+      text: 从第一个讲起
+      tags: [gentle]
+      effects: { self: { mood: 5, energy: -4 } }
+    - id: not
+      text: 说今天嗓子不行
+      tags: [solitude]
+      effects: { self: { mood: -1, energy: 4 } }
+
+# 苏家：你妈穿不上针了，那台盖着格子布的缝纫机（f_su_machine）。掀开布踩起来的（su_kept）、收了铺子的（su_closed）
+- id: ec_su_needle
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_tailor] }
+  title: 穿不进的针
+  text: 隔壁孩子的裤脚开了线。你眯着眼，线头三回没穿进针眼。
+  options:
+    - id: pedal
+      text: 掀开布，踩缝纫机
+      requires: { flags: [su_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: chalk
+      text: 翻出你妈那盒画粉
+      requires: { flags: [su_closed] }
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: kid
+      text: 让孩子帮你穿针
+      tags: [gentle]
+      effects: { self: { mood: 6 } }
+    - id: hand
+      text: 摸着一针一针缝
+      tags: [patient]
+      effects: { self: { body: -0.5, mind: 0.3, energy: -5 } }
+
+# 顾家：用了四十年的扇子（f_gu_fan）。接过来上了台的（gu_kept）、只说了那一场的（gu_once）
+- id: ec_gu_fan
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_crosstalk] }
+  title: 磨毛的扇面
+  text: 茶馆来人请你去说一段。墙上那把扇子，扇面早磨毛了。
+  options:
+    - id: pupil
+      text: 带上徒弟一块儿去
+      requires: { flags: [gu_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 5 } }
+    - id: once
+      text: 还说给你爸听的那段
+      requires: { flags: [gu_once] }
+      tags: [gentle]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: sit
+      text: 坐台下听年轻人说
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: give
+      text: 把扇子送给茶馆
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 } }
+
+# 江家：那一间屋，你搬回来照顾爸妈（f_jiang_room 的 jiang_kept）
+- id: ec_jiang_cot
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_siblings] }
+  title: 谁睡折叠床
+  text: 哥哥和妹妹回来了。一间屋，三个白头发，谁睡折叠床又吵起来。
+  options:
+    - id: host
+      text: 床让给他们，你打地铺
+      requires: { flags: [jiang_kept] }
+      tags: [gentle]
+      effects: { self: { body: -0.5, mood: 6 } }
+    - id: grab
+      text: 抢，跟小时候一样
+      tags: [competitive]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: fist
+      text: 猜拳定
+      tags: [adventure]
+      effects: { self: { luck: 0.5, mood: 4 } }
+
+# 白家：你爸站不了一整天，你出了山（f_bai_takeover 的 bai_kept）
+- id: ec_bai_call
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_dale] }
+  title: 又来请
+  text: 门口有人搓着手，请你去张罗一场喜事。你的腿脚慢了。
+  options:
+    - id: pupil
+      text: 带上徒弟，你只动嘴
+      requires: { flags: [bai_kept] }
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: go
+      text: 去，站一整天
+      tags: [responsible]
+      effects: { self: { body: -0.5, mood: 6 } }
+    - id: young
+      text: 荐个年轻的去
+      tags: [gentle]
+      effects: { self: { mind: 0.3, mood: 2 } }
+
+# 金家：樟木箱子里的蝈蝈葫芦，入了冬也揣一只的（f_jin_legacy 的 jin_kept）
+- id: ec_jin_gourd
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_oldmoney] }
+  title: 替我焐着
+  text: 入了冬。樟木箱子里，蝈蝈葫芦压着十条规矩。末一条：脸要洗净。
+  options:
+    - id: warm
+      text: 塞进孩子棉袄里
+      requires: { flags: [jin_kept] }
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: wash
+      text: 洗净了脸再出门
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: show
+      text: 揣着下楼给老哥们看
+      tags: [adventure]
+      effects: { self: { mood: 5, energy: -3 } }
+
+# 佟家：倒了地的人，不许再碰。你爸摔不动了，礼拜天你下了场（f_tong_teach 的 tong_kept）。
+# 少年那件 f_tong_rule（倒了地的人）已经写过「拉不拉他起来」，这里不再给扶起来的选项，换成老了以后管不管、怎么管
+- id: ec_tong_down
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_wrestle] }
+  title: 扭在一块儿
+  text: 楼下两个半大孩子扭在一块儿。一个倒了地，另一个还要往上扑。
+  options:
+    - id: teach
+      text: 画个圈，教他们先学倒
+      requires: { flags: [tong_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 5, energy: -4 } }
+    - id: pull
+      text: 上前把两个拉开
+      tags: [responsible]
+      effects: { self: { body: -0.5, mood: 4 } }
+    - id: help
+      text: 喊住还要扑的那个
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: watch
+      text: 站着看，不吭声
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 2 } }
+
+# 傅家：区里来人问有没有传人，你说有（f_fu_last 的 fu_kept）
+- id: ec_fu_bamboo
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_kite] }
+  title: 一把竹篾
+  text: 开春，河边又有人放风筝。你手里攥着一把劈好的竹篾。
+  options:
+    - id: class
+      text: 扎一只给学生们看
+      requires: { flags: [fu_kept] }
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 4, energy: -6 } }
+    - id: fly
+      text: 糊一只，自己去放
+      tags: [adventure]
+      effects: { self: { body: 0.5, mood: 5 } }
+    - id: give
+      text: 把篾子分给河边的孩子
+      tags: [gentle]
+      effects: { self: { mood: 5, energy: -2 } }
+
+# 董家：电话一礼拜也不响一回，你每个礼拜打一回（f_dong_quiet_phone 的 dong_call）
+- id: ec_dong_ring
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [fam_cadre] }
+  title: 饭桌边的铃
+  text: 家里那部电话还在原处。饭刚端上桌，它响了。
+  options:
+    - id: fine
+      text: 接起来先说：都好
+      requires: { flags: [dong_call] }
+      tags: [gentle]
+      effects: { self: { luck: 0.3, mood: 6 } }
+    - id: ring
+      text: 让它多响两声
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 3 } }
+    - id: talk
+      text: 接起来聊到半夜
+      tags: [gentle]
+      effects: { self: { mood: 5, energy: -6 } }
+
+# 手艺人：门口那个半大孩子，你收下了（lv_craft_kid 的 craft_heir）
+- id: ec_craft_door
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [job_craft] }
+  title: 门里扫地的
+  text: 你路过从前的铺子。门里有人在扫地，扫得很慢。
+  options:
+    - id: heir
+      text: 进去看他扫得匀不匀
+      requires: { flags: [craft_heir] }
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 6 } }
+    - id: stand
+      text: 站门口看一会儿
+      tags: [solitude]
+      effects: { self: { mood: 4 } }
+    - id: help
+      text: 进去搭把手
+      tags: [gentle]
+      effects: { self: { body: -0.5, charm: 0.3, mood: 5 } }
+
+# 对门说退了休想去看一回海，你说那从现在攒着（lt_sea 的 sea_save）
+- id: ec_sea_money
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [sea_save], alone: false }
+  title: 看海的钱
+  text: 看海的钱攒够了，拿皮筋扎成一沓。
+  options:
+    - id: two
+      text: 买两张票，喊上对门
+      tags: [adventure]
+      cost: 8
+      effects: { self: { mood: 6 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: one
+      text: 一个人坐车去
+      tags: [solitude]
+      cost: 4
+      effects: { self: { body: -0.5, mood: 5 } }
+    - id: ask
+      text: 去对门问，还去不去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 } }
+    - id: count
+      text: 拿出来，再数一遍
+      tags: [patient]
+      effects: { self: { luck: 0.3, mood: 4 } }
+
+# 修车爷爷走那天，你摘下了墙上的二胡（m_grandpa_funeral 的 grandpa_erhu）
+- id: ec_erhu_dust
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [grandpa_erhu] }
+  title: 一层灰
+  text: 修车爷爷那把二胡挂在你家墙上，落了一层灰。
+  options:
+    - id: play
+      text: 擦干净，拉一弓
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: give
+      text: 送给楼下学琴的孩子
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 4 } }
+    - id: leave
+      text: 让它挂着
+      tags: [solitude]
+      effects: { self: { mood: 3, energy: 3 } }

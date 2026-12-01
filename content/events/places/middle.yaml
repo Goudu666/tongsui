@@ -38,7 +38,7 @@
       memory: 扶着的车把
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个蹲下要打气，一个已经推着车走了。阿姨在后头喊：「还打不打了？」
+    text: 那天到家都晚了。两辆车在楼下锁在了一块儿，瘪的那个胎还是瘪的。
     bond: { close: 0 }
 
 - id: pl_md_radio
@@ -78,7 +78,7 @@
       memory: 同一首歌
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个凑到话筒前念稿，一个按下了放歌的键。稿子和歌一起在全校响了半分钟。
+    text: 喇叭里两样声音撞在一块儿。两只手一齐伸过去，都把自己这边关了。全校吃饭的都抬起了头。
     bond: { close: 0 }
 
 - id: pl_md_envelope
@@ -130,9 +130,9 @@
   kind: solo
   stage: teen
   weight: 1
-  requires: { minAge: 12, flags: [school_paid] }
+  requires: { minAge: 16, flags: [school_paid] }
   title: 点名
-  text: 这个学校是家里交了钱才进来的。开学第一天点名，念到你，班主任抬头看了一眼。
+  text: 这个学校是家里交了钱才进来的。点名念到你，班主任抬头看了一眼。
   options:
     - id: loud
       text: 大声应一声
@@ -188,7 +188,7 @@
       memory: 两行别怕
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个站上了讲台，一个靠在后门。讲的那个一抬头，正对上后门那张脸。
+    text: 下课铃一响，初三的涌出了教室。两个人隔着一走廊的书包，都伸着脖子找对方。
     bond: { close: 0 }
 
 - id: pl_md_meeting
@@ -198,7 +198,7 @@
   when: [1080, 1260]
   hint: 中学的教室亮着灯。
   weight: 2
-  requires: { minAge: 38, maxAge: 48, flags: [has_kid] }
+  requires: { flags: [has_kid], kidAge: [12, 17] }
   title: 隔壁班的
   text: 孩子的班主任，是你当年隔壁班的。散了会，他叫住你，说孩子像你。
   options:
@@ -275,5 +275,5 @@
       memory: 两个人
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个在掏兜，一个已经挑起了笔。老板一手收钱，一手找零。
+    text: 老板没接话，翻出个旧本子，上头记着「两毛」。两个人凑过去看，脑袋碰在了一块儿。
     bond: { close: 0 }

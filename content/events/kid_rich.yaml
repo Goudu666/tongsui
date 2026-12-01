@@ -1,0 +1,635 @@
+# 殷实人家的童年（kr_ 前缀，新标记 rx_kr_）。docs/MEANS.md 第八节：殷实「路是铺好的，不是你铺的」。
+#
+# 一、替身（A 部分）：童年那十五件人人都碰上的「常客」，殷实人家里是另一回事。
+#    同一个场合（下雨天、摔碗、十二点半的说书、打早点、打麻酱、中秋、打架、西瓜、立春、期末、糖堆儿、
+#    楼下的相声、冻柿子、澡堂子、包书皮），季节、地点、时段照原件；requires 加 fam_rich。
+#    岁数大多照原件，四处从五岁起（下雨天屋里没大人、中秋要在盒上写字、相声那晚要回去练、西瓜得自己往楼上搬）；相声那件退了班的不碰上。
+#    没写地点的不从关口那岁起：期末从十岁起、澡堂子从五岁起（原件是九岁、四岁）；包书皮只在秋天，碰不上六岁春天那道关，照原件六岁起。
+#    原件合并时改成殷实人家碰不上，所以这些是替身，不是再来一件。
+#    j_pingshu 的替身每个选项照样打 pingshu（老了的 j_pingshu_end 读它）；c_first_fight、c_exam 的替身在 content/checks.yaml 末尾挂了检定。
+#    家里先有的东西写成选项门槛（hm_tv、hm_phone），正文不靠它：六十年代生的殷实人家，童年里还没有电视电话。
+# 二、新事（B 部分）：八件只有殷实人家才有的童年。两条伏笔：
+#    最后三张（rx_kr_photo）→ 少年「一卷底片」；小阿姨（rx_kr_nanny）→ 青年「前头那个人」。
+#
+# 殷实的味道：大人不在家、东西多做主的少、在楼里被另眼看；选项里有殷实孩子才有的取舍
+#（拿家里的东西去分、躲开爸妈的安排、替别人花钱）。不炫富，不写成「富所以空虚」。
+
+# ======================== 一、替身 ========================
+
+# c_rainy_day 下雨天 的替身：大人不在家，留了话
+- id: kr_rain
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 5, flags: [fam_rich] }
+  title: 谁敲也别开
+  text: 雨从夜里下到中午。爸妈都上班去了，屋里就你一个。你妈走前留了话：「别出门，谁敲也别开。」
+  options:
+    - id: books
+      text: 搬出书柜里的厚书翻
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: tv
+      text: 开电视，一个台一个台换
+      requires: { flags: [hm_tv] }
+      tags: [solitude]
+      effects: { self: { mood: 6, energy: 5 } }
+    - id: door
+      text: 开门，把对门叫过来
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
+    - id: out
+      text: 穿上雨靴溜下楼
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 4 } }
+
+# c_quarrel 摔碗的声音 的替身：屋多，门关着吵，声音压得低
+- id: kr_quarrel
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { maxAge: 8, flags: [fam_rich] }
+  title: 摔了的茶杯
+  text: 夜里，里屋的门关着，大人在里头吵，声音压得很低，后来摔了个茶杯。早上桌上摆着热好的牛奶，里屋的门还关着。
+  options:
+    - id: drink
+      text: 低头把牛奶喝完
+      tags: [patient]
+      effects: { self: { mood: -8, hunger: 15 } }
+    - id: sweep
+      text: 把牛奶端到里屋门口
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -5 } }
+    - id: call
+      text: 拨你妈单位的电话
+      requires: { flags: [hm_phone] }
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: -2 } }
+    - id: door
+      text: 跑去对门待一天
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+
+# j_pingshu 下回分解 的替身：全楼听说书，你家的收音机拧在讲课的台上。每个选项照打 pingshu（j_pingshu_end 读）
+- id: kr_pingshu
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 5, flags: [fam_rich] }
+  title: 另一个台
+  text: 十二点半，楼道里家家的收音机都在说书，正说到大将被围。你家那台，你妈拧在了讲课的台上，声音开得挺大。
+  options:
+    - id: hall
+      text: 蹲到楼道里听
+      tags: [patient]
+      effects: { self: { mood: 4 }, flags: [pingshu] }
+    - id: turn
+      text: 趁她不在，拧过去
+      tags: [adventure]
+      effects: { self: { mood: 7 }, flags: [pingshu] }
+    - id: lesson
+      text: 守着讲课的台听完
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -3 }, flags: [pingshu] }
+    - id: door
+      text: 跑去对门一块儿听
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 1 }, flags: [pingshu] }
+
+# j_gaba_pot 小钢种锅 的替身：给的是一张大票，早上找不开
+- id: kr_breakfast
+  kind: solo
+  stage: childhood
+  where: breakfast
+  when: [390, 600]
+  weight: 2
+  hint: 早点铺的抽屉哗啦一响。
+  requires: { minAge: 6, flags: [fam_rich] }
+  title: 五块的票子
+  text: 你妈上早班，往你手里塞了张五块的：「早点自己买。」早点铺的老板娘捏着票子，在抽屉里翻了半天，找不开。
+  options:
+    - id: treat
+      text: 把对门那份也买了
+      tags: [gentle]
+      effects: { self: { hunger: 15, mood: 3 }, other: { hunger: 15, mood: 5 } }
+    - id: wait
+      text: 等着，一毛一毛找齐
+      tags: [patient]
+      effects: { self: { hunger: 15, mood: -2 }, money: 2 }
+    - id: owe
+      text: 「先记上，明天给您。」
+      tags: [adventure]
+      effects: { self: { hunger: 15, charm: 1 } }
+
+# j_sesame 二两麻酱 的替身：胖婶多给了半提子
+- id: kr_sesame
+  kind: solo
+  stage: childhood
+  where: alley
+  weight: 2
+  hint: 副食店门口一股香油味儿。
+  requires: { minAge: 6, flags: [fam_rich] }
+  title: 多出来的半提
+  text: 你拿着玻璃瓶去副食店打二两麻酱。胖婶一提子下去，又添了小半提子：「给你爸带个好。」
+  options:
+    - id: take
+      text: 道声谢，拎回家
+      tags: [patient]
+      effects: { self: { charm: 0.5, mood: 3 } }
+    - id: back
+      text: 「就要二两。」
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -2 } }
+    - id: door
+      text: 拐到对门，一人一指头
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 8 }, bond: { close: 1 } }
+
+# c_mooncake 五仁月饼 的替身：月饼是人情，进门一盒、出门一盒
+- id: kr_mooncake
+  kind: solo
+  stage: childhood
+  seasons: [autumn]
+  weight: 2
+  requires: { minAge: 5, flags: [fam_rich] }
+  title: 转手的月饼
+  text: 中秋前后，家里的月饼盒子进进出出，这家送来的，转手又送去那家。柜顶上还码着四盒，你妈说一盒也不许拆。
+  options:
+    - id: open
+      text: 踩着凳子拆一盒
+      tags: [adventure]
+      effects: { self: { mood: 6, hunger: 10 } }
+    - id: give
+      text: 抱一盒给对门送去
+      tags: [gentle]
+      effects: { self: { mood: -3 }, other: { mood: 8, hunger: 5 } }
+    - id: tag
+      text: 帮你妈在盒上写送谁
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -1 } }
+
+# c_first_fight 第一次打架 的替身：要的是你的东西。fight 挂检定（content/checks.yaml 末尾）
+- id: kr_fight
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [900, 1140]
+  weight: 2
+  hint: 墙根底下有人吹口哨。
+  requires: { minAge: 7, flags: [fam_rich] }
+  title: 那支自动铅笔
+  text: 放学走到胡同口，隔壁楼三个大孩子拦住了你，伸手要你书包里那支自动铅笔：「你家有的是。」
+  options:
+    - id: fight
+      text: 冲上去
+      tags: [adventure, competitive]
+      effects: { self: { body: 1, mood: -5 } }
+    - id: give
+      text: 把铅笔给他们
+      tags: [patient]
+      effects: { self: { mood: -6 } }
+    - id: tell
+      text: 回家告诉大人
+      tags: [responsible]
+      effects: { self: { mood: 2, charm: -1 } }
+    - id: buy
+      text: 「明天一人给你们带一支。」
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: -3 } }
+
+# c_watermelon 凉水盆里的西瓜 的替身：单位发的，一个孩子抱不动
+# （「多出来的分给大家」糖堆儿那件已经写了，f_rich_toycar、f_dong_new_year 也是这一路；这件改成搬）
+- id: kr_watermelon
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 2
+  requires: { minAge: 5, flags: [fam_rich] }
+  title: 单位发的西瓜
+  text: 大人单位发了两个西瓜，车卸在楼门口就走了。家里还没人。你抱起一个，看不见脚底下。
+  options:
+    - id: give
+      text: 喊对门下楼，一人抱一个
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 4 }, bond: { close: 1 } }
+    - id: yard
+      text: 一趟一个，跑两趟
+      tags: [patient]
+      effects: { self: { body: 1, energy: -8 } }
+    - id: spoon
+      text: 往台阶上一磕，蹲着吃
+      tags: [adventure]
+      effects: { self: { mood: 8, hunger: 10 } }
+
+# c_bite_spring 咬春 的替身：立春那顿春饼在饭店的圆桌上
+- id: kr_spring
+  kind: solo
+  stage: childhood
+  seasons: [spring]
+  weight: 2
+  requires: { flags: [fam_rich] }
+  title: 一张大圆桌
+  text: 开春，大人单位在饭店订了两桌，带家属。转盘一转一转，大人们端着杯子，一桌一桌地敬。
+  options:
+    - id: toast
+      text: 端着汽水挨桌敬一圈
+      tags: [competitive]
+      effects: { self: { charm: 1, energy: -6 } }
+    - id: pocket
+      text: 包两块点心给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 5, hunger: 10 } }
+    - id: eat
+      text: 埋头吃
+      tags: [patient]
+      effects: { self: { hunger: 20, mood: 5 } }
+
+# c_exam 期末考试 的替身：考好了去海边，考砸了加一门班。cram 挂检定（content/checks.yaml 末尾）
+- id: kr_exam
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 10, flags: [fam_rich] }
+  title: 考进前三
+  text: 离期末还有一个礼拜。你妈在挂历上那天画了个圈：考进前三，暑假去海边；考不进，暑假的班加一门。
+  options:
+    - id: cram
+      text: 做完你妈买的那套题
+      tags: [competitive]
+      effects: { self: { mind: 2, energy: -20 } }
+    - id: door
+      text: 拿着题去对门一块儿做
+      tags: [gentle]
+      effects: { self: { mind: 1 }, other: { mind: 0.5 }, bond: { close: 1 } }
+    - id: sleep
+      text: 早点睡，考多少算多少
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+
+# c_tanghulu 糖堆儿 的替身：钱够买一把，眼睛跟着你的手
+- id: kr_tanghulu
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [900, 1140]
+  seasons: [winter]
+  weight: 3
+  hint: 胡同口有人吆喝。
+  requires: { flags: [fam_rich] }
+  title: 一把糖堆儿
+  text: 胡同口来了卖糖堆儿的。你兜里有过年剩下的钱，够买一把。几个孩子都不走了，眼睛跟着你的手。
+  options:
+    - id: all
+      text: 一人买一串
+      tags: [gentle]
+      cost: 2
+      effects: { self: { charm: 1, mood: 5 } }
+    - id: two
+      text: 买两串，一串给对门
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 8 } }
+    - id: one
+      text: 买一串，回屋吃
+      tags: [solitude]
+      effects: { self: { mood: 8, hunger: 5 } }
+    - id: walk
+      text: 一串不买，走开
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -3 } }
+
+# c_crosstalk_radio 收音机里的相声 的替身：楼下在笑，楼上叫你回去练
+- id: kr_crosstalk
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [1080, 1300]
+  seasons: [summer]
+  weight: 2
+  hint: 楼下一阵一阵地笑。
+  requires: { minAge: 5, flags: [fam_rich], notFlags: [class_quit] }
+  title: 今天的还没练
+  text: 三伏天晚上，楼下乘凉的大爷围着棋摊，叫好声一阵一阵的。你妈从窗户探出身子：「上来，今天的还没练。」
+  options:
+    - id: up
+      text: 上楼接着练
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -3 } }
+    - id: stay
+      text: 「看完这盘就上去。」
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 5 } }
+    - id: door
+      text: 叫对门上楼陪你练
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: -2 }, bond: { close: 1 } }
+
+# c_frozen_persimmon 冻柿子 的替身：太凉，伤胃，换一杯麦乳精
+- id: kr_persimmon
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 2
+  requires: { flags: [fam_rich] }
+  title: 一大杯麦乳精
+  text: 窗台外头冻着一兜柿子，硬得像石头。你妈说太凉，伤胃，给你冲了一大杯麦乳精，站在边上看着你喝。
+  options:
+    - id: drink
+      text: 一口气喝完
+      tags: [patient]
+      effects: { self: { body: 1, mood: -1 } }
+    - id: sneak
+      text: 等她转身，摸个柿子
+      tags: [adventure]
+      effects: { self: { mood: 8, energy: 5 } }
+    - id: door
+      text: 冲一杯端给对门
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5, hunger: 5 } }
+
+# j_bathhouse 澡堂子 的替身：家里有热水器，你妈说不去
+- id: kr_bath
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 2
+  requires: { minAge: 5, flags: [fam_rich] }
+  title: 新装的热水器
+  text: 腊月底，楼里的人拎着网兜去澡堂子，在楼道里喊人搭伴。你家卫生间新装了热水器，你妈说，咱家不去。
+  options:
+    - id: go
+      text: 拎上网兜跟着去
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 5 } }
+    - id: home
+      text: 在家洗，水是热的
+      tags: [patient]
+      effects: { self: { mood: 4, energy: 5 } }
+    - id: door
+      text: 叫对门来你家洗
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 8 }, bond: { close: 1 } }
+
+# c_book_cover 包书皮 的替身：别人包挂历，你的是买来的塑料书皮
+- id: kr_book_cover
+  kind: solo
+  stage: childhood
+  seasons: [autumn]
+  weight: 2
+  requires: { minAge: 6, flags: [fam_rich] }
+  title: 塑料书皮
+  text: 新课本发下来了。家里大人捎回来一沓塑料书皮，透明的，带花边，一套正好。班上别人包的，都是旧挂历。
+  options:
+    - id: put
+      text: 一本一本套上
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: half
+      text: 分一半给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 5 } }
+    - id: calendar
+      text: 收起来，也包挂历
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -1 } }
+
+# ======================== 二、殷实人家才有的童年 ========================
+
+# 大人不在家：碗底下压着饭钱
+- id: kr_bowl_money
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, flags: [fam_rich] }
+  title: 碗底下的两块钱
+  text: 今晚家里没人：一个值班，一个在外头。饭桌上扣着一只碗，碗底下压着两块钱。楼道里一股对门家的熬白菜味儿。
+  options:
+    - id: door
+      text: 去对门蹭一碗
+      tags: [gentle]
+      effects: { self: { hunger: 20, mood: 5 }, bond: { close: 1 } }
+    - id: keep
+      text: 啃两块饼干，钱攒下
+      tags: [patient]
+      effects: { self: { hunger: 5, mood: -3 }, money: 2 }
+    - id: cook
+      text: 自己下一锅挂面
+      tags: [responsible]
+      effects: { self: { mind: 1, hunger: 15, energy: -5 } }
+
+# 东西多，做主的少：生日请谁，单子是你妈拉的
+- id: kr_birthday
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_rich] }
+  title: 生日的单子
+  text: 过生日，家里订了个奶油蛋糕。你妈拉了张单子请同学来家：班长、你同桌，还有校长家的外孙。单子上没有对门。
+  options:
+    - id: list
+      text: 照着单子请
+      tags: [patient]
+      effects: { self: { charm: 1, mood: -3 } }
+    - id: add
+      text: 在单子末尾添上对门
+      tags: [adventure]
+      effects: { self: { mood: 2 }, other: { mood: 8 }, bond: { close: 1 } }
+    - id: carry
+      text: 切一大块端到对门
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 5, hunger: 10 } }
+
+# 路是铺好的：报幕的词是大人改过的（老师因为爸妈偏着你，circle.yaml 的 c_meeting_rich 已经写了，这件不再写）
+- id: kr_host
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_rich] }
+  title: 报幕的词
+  text: 六一联欢会让你报幕。老师给的词就两句，你妈拿回家改了，改成满满一页，一句比一句长。
+  options:
+    - id: learn
+      text: 把那一页背下来
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -8 } }
+    - id: give
+      text: 拉对门帮你对词
+      tags: [gentle]
+      effects: { self: { energy: -4 }, other: { mood: 3 }, bond: { close: 1 } }
+    - id: untold
+      text: 上台还说老师那两句
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 4 } }
+
+# 伏笔：照相机里最后三张。给对门照的那张，少年时翻出底片（kr_negative）
+- id: kr_camera
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, flags: [fam_rich] }
+  title: 最后三张
+  text: 家里那台照相机，胶卷还剩最后三张。你妈说，让你自己照着玩。楼门口太阳正好，楼下的孩子排成了队。
+  options:
+    - id: single
+      text: 给对门照一张单人的
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5 }, flags: [rx_kr_photo] }
+    - id: pair
+      text: 跟对门站门口合一张
+      tags: [adventure]
+      effects: { self: { mood: 5 }, bond: { sync: 1 }, flags: [rx_kr_photo] }
+    - id: queue
+      text: 挨个给排队的照
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 3 } }
+
+# 伏笔：家里请的小阿姨。待她好的，青年时在早点铺的队里被认出来（kr_nanny_back）
+- id: kr_nanny
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 5, maxAge: 10, flags: [fam_rich] }
+  title: 小阿姨
+  text: 家里来了个小阿姨，乡下来的，十六岁，晚上睡客厅的折叠床。她不认字，记菜钱画道道，一道一毛。
+  options:
+    - id: teach
+      text: 晚上教她认字
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -5 }, flags: [rx_kr_nanny] }
+    - id: sis
+      text: 叫她姐，拉她下楼玩
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 5 }, flags: [rx_kr_nanny] }
+    - id: shut
+      text: 关上屋门写作业
+      tags: [solitude]
+      effects: { self: { mood: 2, energy: 3 } }
+
+# 在楼里被另眼看：下雨天，校门口来了辆小轿车
+- id: kr_car
+  kind: solo
+  stage: childhood
+  where: school
+  when: [900, 1110]
+  weight: 2
+  hint: 校门口有车按喇叭。
+  requires: { minAge: 6, maxAge: 11, flags: [fam_rich] }
+  title: 校门口的小轿车
+  text: 下大雨，校门口停了辆小轿车，开车的叔叔冲你按喇叭：「你妈让我来接。」一院子的孩子顶着书包看你。
+  options:
+    - id: door
+      text: 招呼对门一块儿上车
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5 }, bond: { close: 1 } }
+    - id: walk
+      text: 让叔叔先走，自己走
+      tags: [adventure]
+      effects: { self: { body: 1, mood: -2 } }
+    - id: crowd
+      text: 上车，捎上同路的几个
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 2 } }
+
+# 躲开爸妈的安排：礼拜天的班在河对岸，你没进去
+- id: kr_skip
+  kind: solo
+  stage: childhood
+  where: bookstore
+  when: [480, 1080]
+  weight: 2
+  hint: 书店门口的风铃响了一声。
+  requires: { minAge: 8, maxAge: 11, flags: [fam_rich], notFlags: [class_quit] }
+  title: 没进去的门
+  text: 礼拜天的班在河对岸。你走到门口没进去，拐进了隔壁的大书店。店员看了你一眼，没赶你。
+  options:
+    - id: read
+      text: 找本书坐着看到天黑
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 6 } }
+    - id: back
+      text: 掐着点回去上课
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -3, energy: -5 } }
+    - id: buy
+      text: 买本小人书带给对门
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 3 }, other: { mood: 6 } }
+
+# 东西多，做主的少：新皮鞋不许踩水，楼下的孩子也就不喊你了
+- id: kr_shoes
+  kind: solo
+  stage: childhood
+  seasons: [spring, summer]
+  where: alley
+  weight: 2
+  hint: 楼下有人在数皮筋。
+  requires: { minAge: 5, maxAge: 9, flags: [fam_rich] }
+  title: 小皮鞋
+  text: 新买的小皮鞋黑亮黑亮的，你妈叮嘱：别踩水，别踢球。楼下跳皮筋的喊了你一声，看了看你的鞋，没再喊。
+  options:
+    - id: off
+      text: 穿着新皮鞋下去跳
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 3 } }
+    - id: change
+      text: 回屋换上旧球鞋
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: sit
+      text: 坐在台阶上看
+      tags: [solitude]
+      effects: { self: { mind: 1, mood: -4 } }
+
+# ======================== 三、伏笔回收 ========================
+
+# 收 rx_kr_photo（kr_camera 给对门照的那张）
+- id: kr_negative
+  kind: solo
+  stage: teen
+  weight: 8
+  requires: { minAge: 13, maxAge: 17, flags: [rx_kr_photo] }
+  title: 一卷底片
+  text: 收拾抽屉，翻出一卷底片。对着灯一格一格看，看到楼门口那格：太阳底下，对门眯着眼。
+  options:
+    - id: print
+      text: 去照相馆洗一张送去
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 4 }, other: { mood: 8 } }
+    - id: show
+      text: 拿去对门，对着灯看
+      tags: [adventure]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { sync: 1 } }
+    - id: keep
+      text: 夹回书里，不吭声
+      tags: [solitude]
+      effects: { self: { mood: 4 } }
+
+# 收 rx_kr_nanny（kr_nanny 待她好的）
+- id: kr_nanny_back
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [rx_kr_nanny] }
+  title: 前头那个人
+  text: 早点铺排队，前头那人掏出个小本记了一笔菜钱，写的是字。她回头看了你半天：「你是……那个小的？」
+  options:
+    - id: treat
+      text: 抢着把她那份付了
+      tags: [gentle]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: ask
+      text: 问她这些年在哪儿
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: 3 } }
+    - id: sis
+      text: 叫她一声姐
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: nod
+      text: 点个头，接着排队
+      tags: [solitude]
+      effects: { self: { mood: -2 } }

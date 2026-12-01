@@ -1,0 +1,446 @@
+# 殷实人家长大以后（docs/MEANS.md 第九节「路是铺好的，不是你铺的」）。
+#
+# 这一片的殷实是厂长家（董 exp_pull）、大夫家（郑 exp_book）、跑海运的（许 exp_abroad）、南方搬来的（唐 exp_art），不是豪门。
+# 写法守 docs/tianjin_style.md：说事不说情，不炫富，不写「有钱人空虚」。一摞卷子、一只箱子、一张账单、一沓饭钱。
+#
+# 少年（13~17）：爸妈心里那条路压下来，四户人家各一件。三个选项一样的分法，打的标记也一样：
+#   顺着 rx_tr_bent / 拧着 rx_tr_balk / 自己找了第三条路 rx_tr_side。不记脸色（strain1 / fam_cut 归关口和 hardship_*）。
+# 青年：家里替你铺的路接不接——你自己找的那条路家里也替你铺上（四户各一件）、替你兜底赔的钱、
+#       饭桌上嫌了一句就下来的调令；家里不管了（fam_cut）以后，头一回往家里交饭钱。
+# 中年：家道中落以后（fam_fallen）过年门口的鞋（接 circle.yaml c_newyear_rich「门口的鞋」，一样也不拆的点心这回拆了）；
+#       爸妈老了，要的不是钱——老饭馆的账单还想他来结，少年顺着走过来的人，他还翻着通讯录替你张罗。
+# 老年：一辈子靠没靠家里，回收前面打的标记。
+#
+# 伏笔：
+#   rx_tr_side  少年四件「第三条路」     → 青年四件，按家里那条路分（读 rx_tr_side + exp_*，接得住少年那一刻）：
+#               tr_papers 只挑物理 → tr_mentor「一张卷子」；tr_teacup 溜去车间 → tr_mentor_shop「老钳工」；
+#               tr_trunk 学看海图 → tr_mentor_sea「船上的铺」；tr_metronome 自己编的调子 → tr_mentor_tune「记下的谱」
+#   rx_tr_bent  少年四件「顺着」         → tr_contacts 中年「旧通讯录」
+#   rx_tr_balk  少年四件「拧着」         → tr_hideout  老年「躲进来的孩子」
+#   rx_tr_covered 青年「送过去的钱」让家里兜了底 → tr_junior 老年「还没开口」（这回轮到你先听说）
+#   rx_tr_board   青年「一个月的饭钱」交给了你妈 → tr_bundle 老年「那沓饭钱」
+# 另外两件读别人打的标记：fam_cut（关口、hardship_*）→ tr_board；fam_fallen（means.yaml 的「家底」）→ tr_shoes。
+# 家道中落以后只剩一两个中年的日子（还多半让主线第六章占着），所以 fam_fallen 只挂一件，不让两件抢那一两天。
+#
+# 二十二岁以后挂 fam_rich 的都带 notFlags: [fam_cut]（means.test 数着）。读职业标记的只有 tr_window，靠 notFlags 拦，跨过二十六岁那道关也拦得住。
+
+# ======================== 少年：爸妈心里那条路 ========================
+
+# 郑家（大夫家，exp_book 念书考出去）
+- id: tr_papers
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 17, flags: [fam_rich, exp_book], notFlags: [fam_cut] }
+  title: 一摞卷子
+  text: 你妈从医院带回一摞卷子，是同事家孩子考上医学院那年做的，红笔批得密密麻麻。
+  options:
+    - id: bent
+      text: 一张一张做完
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: -4, energy: -8 }, flags: [rx_tr_bent] }
+    - id: balk
+      text: 拿去垫桌子腿
+      tags: [adventure]
+      effects: { self: { mood: 4 }, flags: [rx_tr_balk] }
+    - id: side
+      text: 只挑物理那几张做
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 2, energy: -4 }, flags: [rx_tr_side] }
+
+# 董家（厂长家，exp_pull 进单位）
+- id: tr_teacup
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 17, flags: [fam_rich, exp_pull], notFlags: [fam_cut] }
+  title: 厂办的茶杯
+  text: 暑假你爸让你去厂办帮着抄文件。屋里的人都喊你小名，还给你备了个茶杯。
+  options:
+    - id: bent
+      text: 天天按点去
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: -2, energy: -8 }, flags: [rx_tr_bent] }
+    - id: balk
+      text: 去了两天就不去了
+      tags: [adventure]
+      effects: { self: { mood: 4 }, flags: [rx_tr_balk] }
+    - id: side
+      text: 溜去车间看修机器
+      tags: [patient]
+      effects: { self: { body: 0.5, mind: 0.5, energy: -6 }, flags: [rx_tr_side] }
+
+# 许家（跑海运，exp_abroad 出国）
+- id: tr_trunk
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 17, flags: [fam_rich, exp_abroad], notFlags: [fam_cut] }
+  title: 床头的皮箱
+  text: 床头立着一只大皮箱，是你爸跑船从外头扛回来的，说是给你出国念书预备的。标签还没撕。
+  options:
+    - id: bent
+      text: 每天背二十个单词
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: -3, energy: -6 }, flags: [rx_tr_bent] }
+    - id: balk
+      text: 把箱子推到床底下
+      tags: [adventure]
+      effects: { self: { mood: 4 }, flags: [rx_tr_balk] }
+    - id: side
+      text: 缠着你爸学看海图
+      tags: [patient]
+      effects: { self: { mind: 0.5, body: 0.5, energy: -4 }, flags: [rx_tr_side] }
+
+# 唐家（南方搬来的，exp_art 学琴当个体面人）
+- id: tr_metronome
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 17, flags: [fam_rich, exp_art], notFlags: [fam_cut] }
+  title: 节拍器
+  text: 你妈在琴上搁了个节拍器，一天一个钟头。她在厨房切菜，刀落下去，跟着节拍走。
+  options:
+    - id: bent
+      text: 练满一个钟头
+      tags: [patient]
+      effects: { self: { charm: 1, mood: -3, energy: -6 }, flags: [rx_tr_bent] }
+    - id: balk
+      text: 把节拍器按停
+      tags: [adventure]
+      effects: { self: { mood: 4 }, flags: [rx_tr_balk] }
+    - id: side
+      text: 弹自己编的调子
+      tags: [solitude]
+      effects: { self: { charm: 0.5, mind: 0.5, energy: -5 }, flags: [rx_tr_side] }
+
+# ======================== 青年：家里替你铺的路 ========================
+
+# 少年找了第三条路的（rx_tr_side）：那样东西爸妈早看见了，这条路也替你铺上。19 岁那道关（再考一回）还会记脸色，所以从 20 岁起。
+# 四户各一件（读 exp_*），各接各家少年那一件的「第三条路」；一个人只碰得上其中一件
+# 郑家：只挑物理那几张卷子做的
+- id: tr_mentor
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 27, flags: [rx_tr_side, exp_book], notFlags: [fam_cut] }
+  title: 一张卷子
+  text: 你爸把设计院的老总工请到家里吃饭。饭后，老总工摊开一张卷子：「听说你只做物理。」
+  options:
+    - id: learn
+      text: 坐下把卷子做完
+      tags: [competitive]
+      effects: { self: { mind: 0.5, charm: 0.3, energy: -8 } }
+    - id: own
+      text: 谢过他，自己慢慢摸
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 3, energy: -10 } }
+    - id: pair
+      text: 叫对门过来一块儿做
+      tags: [gentle]
+      effects: { self: { mind: 0.3, mood: 2 }, other: { mind: 0.3 }, bond: { close: 1 } }
+
+# 董家：暑假溜去车间看修机器的
+- id: tr_mentor_shop
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 27, flags: [rx_tr_side, exp_pull], notFlags: [fam_cut] }
+  title: 老钳工
+  text: 你爸把厂里手艺最好的老钳工请到家里喝酒。老师傅喝了一盅，指着你：「那年老往车间溜的，就是他。」
+  options:
+    - id: learn
+      text: 礼拜天去车间跟他学
+      tags: [competitive]
+      effects: { self: { body: 0.3, mind: 0.3, energy: -10 } }
+    - id: own
+      text: 敬他一盅，说自己琢磨
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 2, energy: -6 } }
+    - id: pair
+      text: 拉对门一块儿去车间
+      tags: [gentle]
+      effects: { self: { body: 0.3, mood: 2 }, other: { body: 0.3 }, bond: { close: 1 } }
+
+# 许家：缠着你爸学看海图的
+- id: tr_mentor_sea
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 27, flags: [rx_tr_side, exp_abroad], notFlags: [fam_cut] }
+  title: 船上的铺
+  text: 你爸跟一位老船长打了招呼：下一趟近海，船上给你留了个铺，证件都办齐了。
+  options:
+    - id: learn
+      text: 上船跑这一趟
+      tags: [adventure]
+      effects: { self: { body: 0.5, mind: 0.3, energy: -12 } }
+    - id: own
+      text: 退了铺，自己考船员证
+      tags: [competitive]
+      effects: { self: { mind: 0.5, mood: -2, energy: -8 } }
+    - id: pair
+      text: 领对门上船看一眼
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 唐家：不按节拍器、弹自己编的调子的
+- id: tr_mentor_tune
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 27, flags: [rx_tr_side, exp_art], notFlags: [fam_cut] }
+  title: 记下的谱
+  text: 你妈把你十几岁编的那几支调子记成了谱，拿去给一位作曲的老先生看。他让你礼拜六去一趟。
+  options:
+    - id: learn
+      text: 礼拜六带着谱子去
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mind: 0.3, energy: -8 } }
+    - id: own
+      text: 把谱子要回来自己改
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 2, energy: -6 } }
+    - id: pair
+      text: 叫对门陪着去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+
+# 家里兜底：你还没开口，钱已经送过去了。还回去要自己掏，不还的打 rx_tr_covered（老了轮到你给小辈兜底）
+- id: tr_covered
+  kind: solo
+  stage: young
+  weight: 3
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, no_job] }
+  title: 送过去的钱
+  text: 你手上出了个差错，要赔人家一笔钱。你还没开口，你爸已经托人把钱送过去了。
+  options:
+    - id: repay
+      text: 回家把钱还给他
+      tags: [responsible]
+      cost: 15
+      effects: { self: { charm: 0.2, mood: -2 } }
+    - id: sorry
+      text: 自己去给人家赔不是
+      tags: [competitive]
+      effects: { self: { charm: 0.4, mood: -2, energy: -8 }, flags: [rx_tr_covered] }
+    - id: thank
+      text: 谢过他，这事就算了
+      tags: [patient]
+      effects: { self: { mood: 2 }, flags: [rx_tr_covered] }
+    - id: door
+      text: 去对门说说这事
+      tags: [gentle]
+      effects: { self: { mood: 1 }, bond: { close: 1 }, flags: [rx_tr_covered] }
+
+# 安排好的那份工作：坐办公室、托家里关系进的单位、教书的都算（有张桌子、有个领导的）。
+# 原先只到二十五（怕跨二十六岁那道关），400 世里攒齐条件的人只碰上 5%。那道关换行当会摘掉旧的 job_*、打上新的，notFlags 照样拦得住，
+# 所以放到二十九；那天让家里托人调了好位置的（seat_pull）不再来这一出。
+# 「轻省的活儿都落到你这儿」work.yaml 的 cr_pull_papers 写过了（同岁数、同一拨人），这件写的是：嫌了一句，路就改了
+- id: tr_window
+  kind: solo
+  stage: young
+  weight: 3
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, job_trade, job_craft, job_labor, job_odd, job_succeed, own_shop, own_stall, quit_job, no_job, laid_off, left_city, seat_pull] }
+  title: 调令
+  text: 你在饭桌上嫌过一句单位的活儿没意思。过了一个礼拜，调令下来了，去的正是你随口提过的那家。
+  options:
+    - id: go
+      text: 收拾东西去报到
+      tags: [competitive]
+      effects: { self: { mind: 0.5, energy: -10 } }
+    - id: stay
+      text: 找领导说不走了
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: -3 } }
+    - id: quiet
+      text: 往后饭桌上不提单位
+      tags: [solitude]
+      effects: { self: { mood: -2 } }
+
+# 家里不管了（fam_cut）以后头一回交钱：交给的是自己的妈。交了的打 rx_tr_board，老了在她抽屉里翻出来
+- id: tr_board
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 23, maxAge: 29, flags: [fam_cut], notFlags: [left_city, no_job] }
+  title: 一个月的饭钱
+  text: 家里不管你了。月底工钱下来，你妈在饭桌上说：「往后在家吃饭，一个月交一份饭钱。」
+  options:
+    - id: pay
+      text: 数好了搁在饭桌上
+      tags: [responsible]
+      cost: 5
+      effects: { self: { mood: -2 }, flags: [rx_tr_board] }
+    - id: more
+      text: 多交一份，算房钱
+      tags: [competitive]
+      cost: 10
+      effects: { self: { charm: 0.3, mood: -1 }, flags: [rx_tr_board] }
+    - id: door
+      text: 往后去对门搭伙
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+    - id: canteen
+      text: 往后在外头吃
+      tags: [solitude]
+      effects: { self: { body: -0.3, mood: -2, energy: 5 } }
+
+# ======================== 中年：家道中落以后，爸妈老了 ========================
+
+# 家道中落（fam_fallen，means.yaml 的 mn_rich_fall，39~54 岁）以后：过年来的人少了。
+# 接 circle.yaml 的 c_newyear_rich（少年：门口的鞋多，拎来的东西你妈码进柜子一样也不拆）。
+# 不写两家一块儿吃年夜饭（主线「年三十」两家门开着、饺子往对门端）
+- id: tr_shoes
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 40, flags: [fam_fallen], alone: false }
+  title: 几双鞋
+  text: 家里买卖倒了以后，过年门口只剩自家人那几双鞋。你妈从柜子里拿出一盒点心，拆了。
+  options:
+    - id: door
+      text: 去对门拜个年
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+    - id: visit
+      text: 陪你爸挨家去拜年
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: -2, energy: -8 } }
+    - id: eat
+      text: 坐下陪你妈吃一块
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: drink
+      text: 一个人喝两盅
+      tags: [solitude]
+      effects: { self: { body: -0.2, mood: 2, energy: 5 } }
+
+# 殷实人家的老人要的不是钱：退了休好些年，账单还是先推到他跟前。你爸还在的（parent_gone 是 m_parent_gone 打的）
+- id: tr_bill
+  kind: solo
+  stage: middle
+  weight: 3
+  requires: { minAge: 39, maxAge: 57, flags: [fam_rich], notFlags: [fam_cut, parent_gone] }
+  title: 账单
+  text: 你爸退了休好些年了。那家老饭馆，账单还是先推到他跟前，他也还是先伸手。
+  options:
+    - id: grab
+      text: 伸手把账单拿过来
+      tags: [competitive]
+      cost: 4
+      effects: { self: { charm: 0.3, mood: -2 } }
+    - id: early
+      text: 先去柜台悄悄结了
+      tags: [responsible]
+      cost: 4
+      effects: { self: { charm: 0.2, mood: 2, energy: -4 } }
+    - id: let
+      text: 让他结，给他倒酒
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+    - id: home
+      text: 往后改在家里吃
+      tags: [patient]
+      effects: { self: { body: 0.2, mood: -3 } }
+
+# 少年顺着走过来的（rx_tr_bent）：爸妈老了，还想再替你铺一回。要的不是钱
+- id: tr_contacts
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 31, maxAge: 57, flags: [rx_tr_bent], notFlags: [fam_cut, parent_gone] }
+  title: 旧通讯录
+  text: 你爸上了岁数，还翻着那本旧通讯录替你张罗事。好些名字后头，他自己画了黑框。
+  options:
+    - id: let
+      text: 让他打，你在边上听着
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: done
+      text: 说这事你自己办了
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: -2 } }
+    - id: ink
+      text: 帮他把字描一遍
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -4 } }
+
+# ======================== 老年：靠没靠家里 ========================
+
+# 少年拧着过的（rx_tr_balk）
+- id: tr_hideout
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { flags: [rx_tr_balk], alone: false }
+  title: 躲进来的孩子
+  text: 楼下的孩子不肯去上他爸报的班，书包一扔，跑到你屋里躲着。
+  options:
+    - id: river
+      text: 领他去河边转转
+      tags: [adventure]
+      effects: { self: { body: 0.5, mood: 5, energy: -6 } }
+    - id: back
+      text: 给他倒杯水，劝回去
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 3 } }
+    - id: stay
+      text: 让他待着，不问
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: door
+      text: 喊对门来一块儿哄
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 年轻时让家里兜了底的（rx_tr_covered）：轮到你了。接「送过去的钱」那一刻——他还没开口，钱已经送过去了；
+# 这回是你先听说，送不送在你（小辈上门来借钱，later.yaml 的 lt_borrow 写过了，这件不写上门）
+- id: tr_junior
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { flags: [rx_tr_covered] }
+  title: 还没开口
+  text: 家里小辈出了个差错，要赔人家钱。他还没开口，你先听说了。
+  options:
+    - id: pay
+      text: 托人先把钱送过去
+      tags: [gentle]
+      cost: 6
+      effects: { self: { mood: 6 } }
+    - id: half
+      text: 送一半，剩下的他挣
+      tags: [competitive]
+      cost: 3
+      effects: { self: { mood: 4 } }
+    - id: walk
+      text: 等他自己来开口
+      tags: [patient]
+      effects: { self: { mood: 2 } }
+    - id: tell
+      text: 叫他来，讲讲当年那回
+      tags: [responsible]
+      effects: { self: { mood: 4, energy: -6 } }
+
+# 家里不管了以后往家交过饭钱的（rx_tr_board）
+- id: tr_bundle
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { flags: [rx_tr_board], alone: false }
+  title: 那沓饭钱
+  text: 你妈抽屉最底下，一沓钱拿皮筋捆着。是你那些年交的饭钱。
+  options:
+    - id: back
+      text: 原样放回抽屉
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: bank
+      text: 拿去存上
+      tags: [responsible]
+      effects: { self: { mood: 3 }, money: 6 }
+    - id: door
+      text: 拿给对门看看
+      tags: [gentle]
+      effects: { self: { mood: 4 }, bond: { close: 1 } }

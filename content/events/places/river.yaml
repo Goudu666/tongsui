@@ -61,7 +61,7 @@
       memory: 回头那一下
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个趴在栏杆上等，一个已经走到了街口。第二声笛响的时候，两个人隔着半条街。
+    text: 第二声笛拉响的时候，两个人都停了一下，往对方那边偏了偏头。船尾的浪一道道推上了岸。
     bond: { close: 0 }
 
 - id: pl_rv_veil
@@ -100,7 +100,7 @@
       memory: 像风筝
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在帮着拽纱，一个替人看着包。照片里露出一只手，是谁的说不清。
+    text: 有一张照片的边角上，两个人都让拍进去了，中间隔着一片飘起来的纱，脸都冲着对方。
     bond: { close: 0 }
 
 - id: pl_rv_paint
@@ -208,5 +208,5 @@
       memory: 那天风大
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个伸手要买，一个已经把册子合上了。拍照的把那一页折了个角。
+    text: 册子在两个人手里递了个来回，一直翻在那一页。拍照的接过去，把那一页折了个角。
     bond: { close: 0 }

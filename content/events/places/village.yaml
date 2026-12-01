@@ -94,10 +94,10 @@
       text: 挤到最前头
       tags: [competitive]
       effects: { self: { mood: 4, energy: -2 } }
-    - id: behind
-      text: 绕到白布后头看反的
-      tags: [adventure]
-      effects: { self: { mind: 1 } }
+    - id: give
+      text: 把麦秸垛让给村里的小孩
+      tags: [gentle]
+      effects: { self: { charm: 1, energy: -2 } }
     - id: stars
       text: 不看电影，看星星
       tags: [solitude]
@@ -107,14 +107,14 @@
       text: 两个人挤到最前头，脖子仰得发酸。片子断了一回，全场的人都在等，你俩在笑。
       memory: 断了一回
       bond: { sync: 3, close: 2 }
-    behind:
-      text: 白布后头只有你们俩。人都是反着的，字也是反着的，你们俩看得比谁都认真。
-      memory: 反着的字
+    give:
+      text: 你们把麦秸垛让了，站到最后头。散场时那几个小的追上来，往你俩兜里各塞了一把炒豆。
+      memory: 一把炒豆
       bond: { sync: 3, close: 2 }
     stars:
       text: 两个人在麦秸垛上躺平了。银幕上打着仗，天上一颗星也没动。
       memory: 麦秸垛
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个挤在最前头仰着脖子，一个躺在麦秸垛上。散场的时候，两个人在村口那棵槐树底下碰上了。
+    text: 散场了，全村人扛着板凳往回走。两个人在村口槐树底下碰上，互相摘着对方身上的麦秸。
     bond: { close: 0 }

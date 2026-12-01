@@ -1,0 +1,619 @@
+# 清贫人家的童年（kp_ 前缀，新标记 rx_kp_）。
+# A 部分：每一世都有的童年常客，换成清贫版的替身（同一个场合，在清贫人家里是另一回事）。
+#   原件合并时改成清贫人家碰不上；替身的季节、岁数、地点照原件。替身对应哪件原件，写在每件上面的注释里。
+# B 部分：清贫人家才有的童年新事，三件埋伏笔，少年两件、青年一件回收。
+# 写法：时间是借来的，东西要用很久，钱算到分。不哭穷，难处先拿自己开涮。
+# 何家是姥姥带大的（爸妈在外地），所以正文一律写「大人」；只有倒班表那条线挂 notFlags: [fam_grandma]。
+
+# ======================== A · 常客的清贫版 ========================
+
+# 替 c_rainy_day（下雨天）。原件不分季节、权重 3，清贫人家一世必碰；这里只挂夏秋、权重 2，压一压
+- id: kp_rain_tarp
+  kind: solo
+  stage: childhood
+  seasons: [summer, autumn]
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 补雨布
+  text: 下了一夜雨，早市出不了摊。大人把搭棚子的雨布摊了一床，拿大针一个窟窿一个窟窿地补。
+  options:
+    - id: hold
+      text: 帮着把雨布扯平
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -4 } }
+    - id: tent
+      text: 钻到雨布底下当帐篷
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: door
+      text: 去对门看小人书
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 1 } }
+
+# 替 c_quarrel（摔碗的声音）。听得懂大人在算账，五岁起
+- id: kp_quarrel_mug
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 5, maxAge: 8, flags: [fam_poor] }
+  title: 掉了块瓷
+  text: 大人对着账本算到半夜，声音越说越高，有样东西摔在了地上。早上那只搪瓷缸子磕掉一块瓷，照旧沏着茶。
+  options:
+    - id: eat
+      text: 低头喝粥，不吭声
+      tags: [patient]
+      effects: { self: { mood: -8, hunger: 15 } }
+    - id: coins
+      text: 把攒的钢镚儿搁桌上
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: -2, charm: 1 } }
+    - id: door
+      text: 去对门待到天黑
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+
+# 替 j_pingshu（下回分解）。三个选项都打 pingshu：老年的 j_pingshu_end 读它
+- id: kp_pingshu_wall
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 5, flags: [fam_poor] }
+  title: 隔着墙
+  text: 中午十二点半，隔壁的收音机隔着墙响，你家饭桌就挨着那面墙。说书的说到大将被围，醒木一拍：「要知后事如何——」
+  options:
+    - id: wall
+      text: 耳朵贴着墙听
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 3 }, flags: [pingshu] }
+    - id: guess
+      text: 编个下回讲给对门
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, flags: [pingshu] }
+    - id: knock
+      text: 端着碗去隔壁门口听
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 4 }, flags: [pingshu] }
+
+# 替 j_gaba_pot（小钢种锅）
+- id: kp_gaba_trade
+  kind: solo
+  stage: childhood
+  where: breakfast
+  when: [390, 600]
+  weight: 2
+  requires: { minAge: 6, flags: [fam_poor] }
+  title: 一把韭菜
+  text: 大人塞给你小钢种锅和一把头天没卖完的韭菜：「跟老板娘换一锅嘎巴菜。」排你前头的人手里攥的都是钢镚儿。
+  options:
+    - id: ask
+      text: 递上韭菜，张口说换
+      tags: [adventure]
+      effects: { self: { charm: 1, hunger: 15 } }
+    - id: pick
+      text: 先把黄叶子择干净
+      tags: [patient]
+      effects: { self: { mind: 1, hunger: 15 } }
+    - id: coin
+      text: 掏自己的钱买，韭菜带回去
+      tags: [solitude]
+      cost: 1
+      effects: { self: { hunger: 20, mood: 4 } }
+
+# 替 j_sesame（二两麻酱）
+- id: kp_sesame_water
+  kind: solo
+  stage: childhood
+  where: alley
+  weight: 2
+  requires: { minAge: 6, flags: [fam_poor] }
+  title: 一两麻酱
+  text: 大人给你一只大碗：「打一两。回来兑上水调开，够一锅面。」副食店的胖婶看看碗，又看看你，提子往下多压了一下。
+  options:
+    - id: just
+      text: 跟胖婶说就要一两
+      tags: [responsible]
+      effects: { self: { mind: 1 } }
+    - id: thank
+      text: 端稳了，说声谢谢
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 4 } }
+    - id: lick
+      text: 半道上舔一指头
+      tags: [adventure]
+      effects: { self: { hunger: 5, mood: 6 } }
+
+# 替 c_mooncake（五仁月饼）
+- id: kp_mooncake_cut
+  kind: solo
+  stage: childhood
+  seasons: [autumn]
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 刀上的馅儿
+  text: 中秋的晚上，桌上就一块月饼。大人拿菜刀比了半天，切成一般大的几牙。刀上沾的那点馅儿，归你。
+  options:
+    - id: knife
+      text: 把刀上的馅儿刮下来吃
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: keep
+      text: 包好自己那牙，留到明天
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -1 } }
+    - id: trade
+      text: 拿一牙去对门换着吃
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5 }, bond: { close: 1 } }
+
+# 替 c_first_fight（第一次打架）。fight 挂检定，见 kid_poor.checks.yaml
+- id: kp_fight_coins
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [900, 1140]
+  hint: 胡同拐角有人吹口哨。
+  weight: 2
+  requires: { minAge: 7, flags: [fam_poor] }
+  title: 打酱油的钱
+  text: 你攥着五毛钱去打酱油，胡同拐角让隔壁楼三个大孩子截住了。领头的伸出手：「拿来。」
+  options:
+    - id: fight
+      text: 攥紧了钱冲上去
+      tags: [adventure, competitive]
+      effects: { self: { body: 1, mood: -5 } }
+    - id: shoe
+      text: 蹲下，把钱塞进鞋里
+      tags: [solitude]
+      effects: { self: { mind: 1, mood: -3 } }
+    - id: door
+      text: 扯着嗓子喊对门
+      tags: [gentle]
+      effects: { self: { mood: -2 }, other: { mood: -3 }, bond: { close: 1 } }
+
+# 替 c_watermelon（凉水盆里的西瓜）
+- id: kp_melon_rind
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 瓜皮
+  text: 大人从早市捎回半个裂了口的西瓜，泡在凉水盆里。吃剩的瓜皮不扔，削了绿皮，晚上拌一盘凉菜。
+  options:
+    - id: gnaw
+      text: 啃到见了白
+      tags: [competitive]
+      effects: { self: { hunger: 10, mood: 5 } }
+    - id: heart
+      text: 把中间那口挖给大人
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: seeds
+      text: 把籽儿晒在窗台上
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: share
+      text: 端一牙给对门
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 6 } }
+
+# 替 c_bite_spring（咬春）
+- id: kp_radish_stall
+  kind: solo
+  stage: childhood
+  seasons: [spring]
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 一盘萝卜
+  text: 开春头一个早市，萝卜卖得最快。大人留下最小的一个，切了一盘，就是一顿早饭。
+  options:
+    - id: bite
+      text: 一口咬下去半片
+      tags: [adventure]
+      effects: { self: { energy: 10, mood: -3 } }
+    - id: sell
+      text: 去摊上帮着卖萝卜
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -6 }, money: 1 }
+    - id: send
+      text: 揣两片给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 } }
+
+# 替 c_exam（期末考试）。cram 挂检定，见 kid_poor.checks.yaml。只挂夏冬两季：期末在这两季，也躲开九岁那道关（关口是那一岁春天那一天）
+- id: kp_exam_fee
+  kind: solo
+  stage: childhood
+  seasons: [summer, winter]
+  weight: 3
+  requires: { minAge: 9, flags: [fam_poor] }
+  title: 免一半
+  text: 离期末还有三天，两个单元还没看。老师说考进前五，下学期学杂费免一半。大人听了，这三天没让你去摊上。
+  options:
+    - id: cram
+      text: 天天看到后半夜
+      tags: [competitive]
+      effects: { self: { mind: 2, energy: -20 } }
+    - id: ask
+      text: 拿着书去对门问
+      tags: [gentle]
+      effects: { self: { mind: 1 }, bond: { close: 1 } }
+    - id: stall
+      text: 天不亮照旧跟去出摊
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -8 }, money: 1 }
+
+# 替 c_tanghulu（糖堆儿）
+- id: kp_tanghulu_book
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [900, 1140]
+  seasons: [winter]
+  hint: 胡同口一阵吆喝。
+  weight: 3
+  requires: { flags: [fam_poor] }
+  title: 作业本的钱
+  text: 卖糖堆儿的扛着草把子进了胡同，山里红一串挨一串。你兜里那两毛钱，是明天买作业本的。
+  options:
+    - id: buy
+      text: 买一串，本子先欠着
+      tags: [adventure]
+      cost: 1
+      effects: { self: { mood: 10, hunger: 5 } }
+    - id: keep
+      text: 攥着钱，看他走远
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -3 } }
+    - id: door
+      text: 叫对门下楼一块儿看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 替 c_crosstalk_radio（楼下的棋摊）
+- id: kp_radio_stool
+  kind: solo
+  stage: childhood
+  where: alley
+  when: [1080, 1300]
+  seasons: [summer]
+  hint: 棋盘边上有人笑出了声。
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 头一个下楼
+  text: 三伏天的晚上，屋里闷得待不住。大人搬着马扎头一个下楼，占的是棋摊边上过穿堂风的那块地方。
+  options:
+    - id: learn
+      text: 蹲在边上看棋
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 3 } }
+    - id: perform
+      text: 回屋拿蒲扇给大伙扇
+      tags: [gentle]
+      effects: { self: { charm: 1, energy: -4 } }
+    - id: give
+      text: 把马扎让给后来的奶奶
+      tags: [gentle]
+      effects: { self: { luck: 1, mood: 2 } }
+
+# 替 c_frozen_persimmon（冻柿子）
+- id: kp_persimmon_turn
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 2
+  requires: { flags: [fam_poor] }
+  title: 轮到你那个
+  text: 秋末论筐买的柿子码在窗台外头，冻了一冬。大人数过了：一人一礼拜一个。今天轮到你那个。
+  options:
+    - id: wait
+      text: 泡上凉水，等到晚上
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 4 } }
+    - id: dig
+      text: 拿牙一点一点刨
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 3, energy: 4 } }
+    - id: trade
+      text: 拿去跟对门换块糖
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 1 } }
+
+# 替 j_bathhouse（澡堂子）
+- id: kp_bath_worth
+  kind: solo
+  stage: childhood
+  seasons: [winter]
+  weight: 2
+  requires: { minAge: 4, flags: [fam_poor] }
+  title: 泡够本儿
+  text: 过年前，澡堂子门口排着长队。大人把票钱数了两遍，掀帘子前叮嘱你：「泡够本儿再出来。」
+  options:
+    - id: soak
+      text: 泡到手指头起皱
+      tags: [patient]
+      effects: { self: { body: 1, mood: 3, energy: -4 } }
+    - id: socks
+      text: 顺手把袜子搓了
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -4 } }
+    - id: door
+      text: 回去跟对门比手指头
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# 替 c_book_cover（包书皮）
+- id: kp_old_books
+  kind: solo
+  stage: childhood
+  seasons: [autumn]
+  weight: 2
+  requires: { minAge: 6, flags: [fam_poor] }
+  title: 大宝的课本
+  text: 开学了，你的课本是楼上大宝去年用过的。书角卷着，前头的题让他拿铅笔做了一半。大人递过来一块橡皮。
+  options:
+    - id: erase
+      text: 一页一页擦干净
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: cover
+      text: 拿旧挂历包个新皮
+      tags: [adventure]
+      effects: { self: { charm: 1 } }
+    - id: door
+      text: 把书里的小人拿给对门看
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 4 } }
+
+# ======================== B · 清贫人家才有的事 ========================
+
+# 伏笔一：罐头瓶（rx_kp_jar）→ 少年 kp_jar_full
+- id: kp_scrap_scale
+  kind: solo
+  stage: childhood
+  where: scrap
+  when: [390, 720]
+  hint: 大秤的秤砣响了一声。
+  weight: 3
+  requires: { minAge: 6, maxAge: 11, flags: [fam_poor] }
+  title: 八毛二
+  text: 攒了一个月的纸壳子，压得平平整整。收废品的往大秤上一搁：「八毛二。」一张五毛，三张一毛，两个钢镚儿。
+  options:
+    - id: jar
+      text: 塞进床底下的罐头瓶
+      tags: [patient]
+      effects: { self: { mind: 1 }, money: 1, flags: [rx_kp_jar] }
+    - id: home
+      text: 回去交给大人
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: ice
+      text: 买根冰棍，边走边吃
+      tags: [adventure]
+      effects: { self: { mood: 8, hunger: 5 } }
+
+# 伏笔二：手套线的毛衣（rx_kp_yarn）→ 少年 kp_sleeve
+- id: kp_yarn
+  kind: solo
+  stage: childhood
+  seasons: [autumn, winter]
+  weight: 3
+  requires: { minAge: 5, maxAge: 9, flags: [fam_poor] }
+  title: 手套线
+  text: 大人攒了一抽屉劳保线手套，拆开了要给你织件毛衣。你两只胳膊撑着线，她一圈一圈往团上绕。
+  options:
+    - id: hold
+      text: 撑到最后一团
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -4 }, flags: [rx_kp_yarn] }
+    - id: collar
+      text: 求她领口织一圈红的
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 }, flags: [rx_kp_yarn] }
+    - id: door
+      text: 叫对门来替一会儿
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 }, flags: [rx_kp_yarn] }
+
+# 伏笔三：挂历上的倒班表（rx_kp_shift）→ 青年 kp_shift_blank。何家爸妈在外地，不挂
+- id: kp_shift
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 7, maxAge: 11, flags: [fam_poor], notFlags: [fam_grandma] }
+  title: 圈和叉
+  text: 墙上的挂历画满了圈和叉，是大人的倒班表：圈是白班，叉是夜班。这个礼拜天，那一格是个叉。
+  options:
+    - id: learn
+      text: 把下个月的圈叉背下来
+      tags: [responsible]
+      effects: { self: { mind: 1 }, flags: [rx_kp_shift] }
+    - id: pen
+      text: 偷偷把叉描成圈
+      tags: [adventure]
+      effects: { self: { mood: 5 }, flags: [rx_kp_shift] }
+    - id: door
+      text: 礼拜天去对门待一天
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 }, flags: [rx_kp_shift] }
+
+- id: kp_meter
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_poor] }
+  title: 两家一块表
+  text: 你家跟隔壁合一块电表。月底大人让你拿着电费单过去算账：一家几个灯泡，他家那台电视算几个。
+  options:
+    - id: exact
+      text: 算到分，一分不让
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: -2 } }
+    - id: round
+      text: 零头记在自家账上
+      tags: [patient]
+      effects: { self: { charm: 1 } }
+    - id: door
+      text: 拉对门来帮着算
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: kp_popsicle
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_poor] }
+  title: 一箱冰棍
+  text: 大人批来一箱冰棍，拿小棉被裹着，让你去河边卖。卖一根挣二分，化一根赔八分。
+  options:
+    - id: shout
+      text: 一路吆喝着卖完
+      tags: [competitive]
+      effects: { self: { charm: 1, energy: -8 }, money: 1 }
+    - id: book
+      text: 守着箱子一根一根记账
+      tags: [responsible]
+      effects: { self: { mind: 1 } }
+    - id: door
+      text: 最后两根，分给对门一根
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 6 } }
+
+- id: kp_beans
+  kind: solo
+  stage: childhood
+  seasons: [summer, autumn]
+  weight: 2
+  requires: { minAge: 6, maxAge: 11, flags: [fam_poor] }
+  title: 一筐豆角
+  text: 胡同里的孩子在楼下喊你去河边逮蛐蛐。大人刚把一筐豆角搁在你跟前：择完了，明天早上好卖。
+  options:
+    - id: finish
+      text: 择完了再去
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: carry
+      text: 端着筐去河边择
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 4, energy: -6 } }
+    - id: door
+      text: 叫对门上来一块儿择
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: kp_patch
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_poor] }
+  title: 膝盖上的补丁
+  text: 裤子膝盖磨了个洞，大人剪了块旧布补上，方方正正，颜色深一截。第二天，另一个膝盖也磨破了。
+  options:
+    - id: pair
+      text: 让大人补成一对
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: sew
+      text: 自己拿针线缝
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -4 } }
+    - id: kneel
+      text: 跪在地上弹球，反正不怕磨
+      tags: [competitive]
+      effects: { self: { body: 1, mood: 4 } }
+
+- id: kp_spool
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 5, maxAge: 10, flags: [fam_poor] }
+  title: 线轴轮子
+  text: 楼上那家扔了一辆缺个轮子的玩具车。你捡回来，拿空线轴削了个轮子安上，走起来有点瘸。
+  options:
+    - id: even
+      text: 再削一个，四个轮子一般高
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -4 } }
+    - id: show
+      text: 开到楼上那家门口去
+      tags: [competitive]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: door
+      text: 跟对门轮着开
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 1 } }
+
+# ======================== 回收 ========================
+
+# 收 rx_kp_jar（kp_scrap_scale 塞进罐头瓶的）
+- id: kp_jar_full
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 17, flags: [rx_kp_jar] }
+  title: 罐头瓶满了
+  text: 床底下那个罐头瓶满了。钢镚儿压着毛票，倒在床上数了一晚上：三十七块六。
+  options:
+    - id: bike
+      text: 去车铺挑辆旧车
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 5 } }
+    - id: home
+      text: 交给家里
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: bank
+      text: 拿去银行开个存折
+      tags: [patient]
+      effects: { self: { mind: 0.5 }, money: 4 }
+    - id: gift
+      text: 给对门买个生日礼物
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 6 }, bond: { close: 1 } }
+
+# 收 rx_kp_yarn（kp_yarn 那件毛衣）
+- id: kp_sleeve
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_kp_yarn] }
+  title: 接了一截
+  text: 那件手套线的毛衣还穿着。袖子短了，大人拿一截蓝线接了两寸，白身子，蓝袖口。
+  options:
+    - id: show
+      text: 就这么穿去上学
+      tags: [competitive]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: tuck
+      text: 套在校服里头穿
+      tags: [solitude]
+      effects: { self: { mood: -3 } }
+    - id: knit
+      text: 自己学着拆了重织
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -8 } }
+
+# 收 rx_kp_shift（kp_shift 那本挂历）
+- id: kp_shift_blank
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 29, flags: [rx_kp_shift] }
+  title: 没画圈的挂历
+  text: 回到家，墙上的新挂历干干净净，一个圈一个叉也没有。早上六点，屋里还是有人起来了。
+  options:
+    - id: circle
+      text: 在礼拜天那格画个圈
+      tags: [gentle]
+      effects: { self: { mood: 5, charm: 0.3 } }
+    - id: walk
+      text: 陪着六点起，去河边走走
+      tags: [patient]
+      effects: { self: { body: 0.5, energy: -6 } }
+    - id: treat
+      text: 带爸妈下一回馆子
+      tags: [responsible]
+      cost: 5
+      effects: { self: { mood: 6 } }

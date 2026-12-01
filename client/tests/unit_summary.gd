@@ -295,6 +295,109 @@ func _initialize() -> void:
 	check(narrow.custom_minimum_size.x == LifeSummary.MIN_W, "再窄也不窄过最小宽")
 	narrow.free()
 
+	# 一路上升过档的那站放不下「（N 岁起）」：要么一起缩字写全，要么写起步时那条路；不能拿起步的岁数配最高那一档
+	var promo := {"age": 22, "top": 36, "label": "托关系进的单位 · 副手", "first": "托关系进的单位", "rank": "", "gap": false}
+	var promo_ok := true
+	var saw_first := false
+	var saw_later := false
+	for room in range(120, 560, 6):
+		var said := LifeSummary.stop_text(promo, float(room))
+		if str(said.later) != "":
+			saw_later = true
+			promo_ok = promo_ok and str(said.later) == "（36 岁起）" and int(said.fs) >= P.FS_CAPTION and str(said.text) == str(promo.label)
+			promo_ok = promo_ok and LifeSummary._sw(str(said.text), int(said.fs)) + 4.0 + LifeSummary._sw(str(said.later), P.FS_CAPTION) <= float(room)
+		else:
+			saw_first = true
+			promo_ok = promo_ok and not str(said.text).contains("副手")
+	check(promo_ok and saw_first and saw_later, "升过档的站：放得下写「岁起」，放不下写起步那条路，不把起步岁数配最高那档")
+	var flat := LifeSummary.stop_text({"age": 6, "top": 6, "label": "上小学，放了学帮家里", "first": "上小学，放了学帮家里"}, 120.0)
+	check(str(flat.later) == "" and str(flat.text) == "上小学", "没升过档的站照旧先省逗号后面的：%s" % str(flat))
+	check(str(ms[-1].first) == "在外地工作" and str(ms[-1].label) == "在外地 · 带一摊事", "并成一站的记着起步那一档：%s" % str(ms[-1]))
+	check(str(ss[0].first) == str(ss[0].label), "换个说法（没升档）起步那一档跟着换：%s" % str(ss[0]))
+	# 名字不拆到两行（默认名、存档名、两个名字挨着都一样）
+	var named := "每年腊月 小满 都去车站接 阿蘅 ，小满阿蘅两个人站在风口里，一站就是一下午。"
+	var keep := ["小满", "阿蘅"]
+	var name_ok := true
+	for w in range(120, 520, 5):
+		for lines in [LifeSummary.wrap_text(named, float(w), fs, false, keep), LifeSummary.card_lines(named, float(w), fs, keep), LifeSummary.balanced(named, float(w), fs, keep)]:
+			var joined := ""
+			for i in lines.size():
+				var ln: String = lines[i]
+				if i < lines.size() - 1:
+					var tail := ln.substr(maxi(0, ln.length() - 1))
+					var head := str(lines[i + 1]).substr(0, 1)
+					if (tail == "小" and head == "满") or (tail == "阿" and head == "蘅"):
+						name_ok = false
+				joined += ln
+			name_ok = name_ok and joined.replace(" ", "") == named.replace(" ", "")
+	check(name_ok, "名字不从中间断开，也不丢字")
+	check(m.keep.has("小满") and m.keep.has("青青") and m.keep.has("梅梅"), "不拆的名字有界面上的也有存档里的：%s" % str(m.keep))
+	# 页脚的闲话一句一句折：哪一行都不跨两句
+	var chatty := life.duplicate(true)
+	chatty.duet.epitaph = ["小满在默契时刻里被猜了 12 回，有 9 回选得跟本人一样。", "阿蘅的影子像她自己，十回里有八回。", "街坊说这俩孩子从小就形影不离，谁也离不开谁。", last_line]
+	var cp: Control = LifeSummary.new()
+	cp.setup(chatty, content, names, 1488.0)
+	var note_lines: PackedStringArray = cp._layout.note_lines
+	var notes_ok := "".join(note_lines) == "".join(cp.model.between.notes) and note_lines.size() >= 3
+	var at := 0
+	var ends := []
+	for n in cp.model.between.notes:
+		at += str(n).length()
+		ends.append(at)
+	var pos := 0
+	for ln in note_lines:
+		var from := pos
+		pos += ln.length()
+		for e in ends:
+			if int(e) > from and int(e) < pos:
+				notes_ok = false  # 一句的末尾落在一行中间：两句拼在一行里了
+	check(notes_ok, "闲话一句一句地折：%s" % str(note_lines))
+	cp.free()
+	# 两个人同名、结局对不上内容表：按行的先后分称号，不对调
+	var twin := {"log": [{"turn": 9, "age": 70, "kind": "end", "text": "「白头」灯。\n小满 ·「读书人」读书。\n小满 ·「又支起来了」摆摊。"}],
+		"persons": {"qing": {"name": "小满"}, "mei": {"name": "小满"}}, "ending": {"pair": "nope", "lives": {"qing": "nope", "mei": "nope"}}}
+	var tm: Dictionary = LifeSummary.build(twin, content, {"qing": "小满", "mei": "小满"})
+	check(str(tm.people.qing.title) == "读书人" and str(tm.people.mei.title) == "又支起来了", "两个人同名，称号按先青后梅分")
+	# 封顶的那项一天天加回去差个零点零几：算到过顶
+	var cap := life.duplicate(true)
+	cap.persons.qing.born.mind = 9.0
+	cap.persons.qing.stats.mind = 8.0
+	for e in cap.log:
+		if str(e.kind) == "day":
+			e.gains = {"qing": {"mind": 0.0}}
+			if int(e.turn) == 1:
+				e.gains = {"qing": {"mind": 0.97}}
+			if int(e.turn) == 2:
+				e.gains = {"qing": {"mind": -1.97}}
+	var cm: Dictionary = LifeSummary.build(cap, content, names).people.qing.stats.mind
+	check(int(cm.peak) == 100 and int(cm.final) == 80, "离 10 不到 0.05 就算到过顶：%s" % str(cm))
+	# 积蓄两边一个字号
+	var rich := life.duplicate(true)
+	rich.persons.qing.money = 98765432
+	rich.persons.mei.money = 12
+	var rp: Control = LifeSummary.new()
+	rp.setup(rich, content, names, 1488.0)
+	var mfs := int(rp._layout.money_fs)
+	var cw := LifeSummary._cell_w(rp.model.people.qing, float(rp._layout.card_w) - 56.0)
+	var fits := LifeSummary._sw("98765432", mfs) + 4.0 + LifeSummary._sw("块", P.FS_CAPTION) <= cw - 8.0
+	check(mfs < P.FS_H and (fits or mfs == P.FS_CAPTION), "积蓄两边一个字号，长的也放得下（%d）" % mfs)
+	rp.free()
+	# 存下来的图多大：长边不过纹理上限，宽高比不变（无头跑的时候 save_png 拿不到图，尺寸单独查）
+	var big := LifeSummary.save_size(Vector2(1560, 5200))
+	var small := LifeSummary.save_size(Vector2(1560, 1400))
+	check(maxi(big.x, big.y) <= LifeSummary.MAX_TEXTURE and small.x == int(floor((1560 + LifeSummary.SAVE_MARGIN * 2.0) * 2.0)), "存图尺寸：%s / %s" % [str(big), str(small)])
+	check(absf(float(big.x) / float(big.y) - (1560.0 + 80.0) / (5200.0 + 80.0)) < 0.002, "超高的纸整体缩，不变形")
+	# 服务器真出的结局（tools/shots/ending_dump.mjs 存的）：day.track 那几站画得出来，格式对不上就在这儿抓到
+	var sample_path := ProjectSettings.globalize_path("res://").path_join("../tools/shots/ending_sample.json").simplify_path()
+	if FileAccess.file_exists(sample_path):
+		var sample: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(sample_path))
+		var sm: Dictionary = LifeSummary.build(sample, content, {})
+		var labels: Array = sm.people.mei.stops.map(func(x): return "%d %s" % [int(x.age), str(x.label)])
+		check(labels.has("17 不念了，打零工"), "服务器记的 day.track 成了一站：%s" % str(labels))
+		check(str(sm.pair.title) != "" and not sm.people.qing.stats.is_empty() and int(sm.between.memories) > 0, "样张整理得出结局、四项、回忆")
+	else:
+		print("  （没找到 tools/shots/ending_sample.json，跳过样张那两条：只在仓库里跑才有）")
+
 	# 存图：不在树里要报错；在树里存完把临时画布收走
 	var saver: Control = LifeSummary.new()
 	saver.setup(life, content, names)

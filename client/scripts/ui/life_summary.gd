@@ -191,20 +191,31 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		var hm := head_re.search(end_lines[0])
 		if hm != null:
 			pair = {"id": "", "title": hm.get_string(1), "text": hm.get_string(2)}
+	# 一人一行，先青后梅（和 ROLES 一个顺序）：按行的先后分，名字只拿来对一下（两个人同名也不会对调）
+	var life_lines: Array = []
 	for i in range(1, end_lines.size()):
 		var lm := life_re.search(end_lines[i])
-		if lm == null:
-			continue
-		for r in ROLES:
-			var person: Dictionary = people[r]
-			var who := str(_dict(persons.get(r)).get("name", ""))
-			if str(person.title) == "" and (lm.get_string(1) == who or lm.get_string(1) == str(person.name)):
-				person.title = lm.get_string(2)
-				person.text = lm.get_string(3)
+		if lm != null:
+			life_lines.append(lm)
+	for k in mini(life_lines.size(), ROLES.size()):
+		var lm: RegExMatch = life_lines[k]
+		var r: String = ROLES[k]
+		var person: Dictionary = people[r]
+		var who := str(_dict(persons.get(r)).get("name", ""))
+		if str(person.title) == "" and (lm.get_string(1) == who or lm.get_string(1) == str(person.name)):
+			person.title = lm.get_string(2)
+			person.text = lm.get_string(3)
 	var cohort := _dict(life.get("cohort"))
 	var counts: Dictionary = scroll.counts
+	# 折行时不拆开的名字：两个人界面上的名字和存档里的名字（结局那段字里写的是存档里的）
+	var keep: Array = []
+	for r in ROLES:
+		for nm in [str(people[r].name), str(_dict(persons.get(r)).get("name", ""))]:
+			if nm.strip_edges().length() > 1 and not keep.has(nm.strip_edges()):
+				keep.append(nm.strip_edges())
 	return {
 		"pair": pair,
+		"keep": keep,
 		"end_text": end_text,
 		"life_no": int(life.get("life", 1)) if _num(life.get("life")) else 1,
 		"cohort": str(cohort.get("name", "")),
@@ -269,6 +280,8 @@ static func _stops(life: Dictionary, r: String, tracks: Dictionary, events: Dict
 		var rank := str(it.rank)
 		if not stops.is_empty() and str(stops[-1].group) == group:
 			var last: Dictionary = stops[-1]
+			if str(last.label) != label and last.top == last.age and tier.search(tid) == null:
+				last.first = label  # 还没升过档、只是换了个说法：起步那一档也跟着换
 			if str(last.label) != label:
 				last.label = label
 				# 升了一档才记哪年升的；同一段路上换个说法（不上奥数班了、放了学去帮家里）不算升
@@ -277,7 +290,7 @@ static func _stops(life: Dictionary, r: String, tracks: Dictionary, events: Dict
 			if rank != "":
 				last.rank = rank
 			continue
-		stops.append({"age": age, "top": age, "label": label, "group": group, "rank": rank, "gap": false})
+		stops.append({"age": age, "top": age, "label": label, "first": label, "group": group, "rank": rank, "gap": false})
 	# 太多了：先省掉中间没盖章的站（第一站和最后一站一定留着），省过的地方那一截线上点三个点
 	while stops.size() > MAX_STOPS:
 		var cut := 1
@@ -317,7 +330,11 @@ static func _stats(life: Dictionary, p: Dictionary, r: String) -> Dictionary:
 	for k in STATS:
 		var fin := float(now.get(k, 0.0)) if _num(now.get(k)) else 0.0
 		var b := float(born.get(k, fin)) if _num(born.get(k)) else fin
-		var top := maxi(points(fin), points(minf(10.0, float(peak[k]))))
+		# 一天天加回去，封顶的那项常差个零点零几到不了 10：离 10 不到 0.05 就算到过顶
+		var pk := float(peak[k])
+		if pk >= 9.95:
+			pk = 10.0
+		var top := maxi(points(fin), points(minf(10.0, pk)))
 		# 日志里每天的涨落是按 0.01 存的，一项一项加回去会差出一分来：差一分的不算往下掉过
 		if top - points(fin) < 2:
 			top = points(fin)
@@ -342,11 +359,12 @@ const CLAUSE := "，。；！？、："
 const CLAUSE_BACK := 9
 
 
-static func wrap_text(text: String, width: float, fs: int, clause := false) -> PackedStringArray:
+static func wrap_text(text: String, width: float, fs: int, clause := false, keep: Array = []) -> PackedStringArray:
 	var f := P.font()
 	var out := PackedStringArray()
 	for para in text.split("\n"):
 		var cur := ""
+		var para_at := 0  # cur 在 para 里从哪儿开始
 		for i in para.length():
 			var ch := para[i]
 			if cur != "" and not NO_HEAD.contains(ch) and f.get_string_size(cur + ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
@@ -360,46 +378,71 @@ static func wrap_text(text: String, width: float, fs: int, clause := false) -> P
 						j = cur.length()
 				while j > 1 and NO_TAIL.contains(cur[j - 1]):
 					j -= 1
-				if clause and not _ascii(ch):
-					for back in range(cur.length() - 1, maxi(0, cur.length() - 1 - CLAUSE_BACK), -1):
+				if clause:
+					for back in range(j - 1, maxi(0, j - 1 - CLAUSE_BACK), -1):
 						if CLAUSE.contains(cur[back]):
 							j = back + 1
 							break
+				# 名字不从中间断：断点落在一个名字里（不管是哪一步退到这儿的），就退到名字前面；名字就在这一行开头的，没处退，照断
+				j = _keep_names(para, para_at, j, keep)
 				carry = cur.substr(j)
 				# 名字两边的空格到了行首行尾就不要了（不然下一行看着缩进了一格）
 				out.append(cur.substr(0, j).rstrip(" "))
-				cur = (carry + ch).lstrip(" ")
+				var nc := carry + ch
+				cur = nc.lstrip(" ")
+				para_at = i + 1 - cur.length()
 			else:
 				cur += ch
 		out.append(cur)
 	return out
 
 
+## 断点 j（这一行的第 j 个字前面断）落在 keep 里哪个名字中间，就挪到那个名字前面。line_at 是这一行在 para 里从哪儿开始
+static func _keep_names(para: String, line_at: int, j: int, keep: Array) -> int:
+	for _pass in 2:  # 挪了一回可能又落进另一个名字里（两个名字挨着）
+		var moved := false
+		for nm in keep:
+			var n := str(nm)
+			if n.length() < 2:
+				continue
+			var cut := line_at + j
+			var at := para.find(n, maxi(line_at, cut - n.length() + 1))
+			while at != -1 and at < cut:
+				if at + n.length() > cut and at > line_at:
+					j = at - line_at
+					moved = true
+					break
+				at = para.find(n, at + 1)
+		if not moved:
+			break
+	return j
+
+
 ## 居中的几行字别一行长一行短：同样的行数下，取最窄的那个宽度
-static func balanced(text: String, width: float, fs: int) -> PackedStringArray:
-	var lines := wrap_text(text, width, fs, true)
+static func balanced(text: String, width: float, fs: int, keep: Array = []) -> PackedStringArray:
+	var lines := wrap_text(text, width, fs, true, keep)
 	if lines.size() < 2:
 		return lines
 	var lo := width * 0.5
 	var hi := width
 	for _i in 12:
 		var mid := (lo + hi) * 0.5
-		if wrap_text(text, mid, fs, true).size() > lines.size():
+		if wrap_text(text, mid, fs, true, keep).size() > lines.size():
 			lo = mid
 		else:
 			hi = mid
-	return wrap_text(text, hi + 2.0, fs, true)
+	return wrap_text(text, hi + 2.0, fs, true, keep)
 
 
 ## 人卡里那段字：别剩一两个字单独一行（「里。」），剩了就把宽度收一点重折，行数不多出来、末行也不再那么短才用
-static func card_lines(text: String, width: float, fs: int) -> PackedStringArray:
+static func card_lines(text: String, width: float, fs: int, keep: Array = []) -> PackedStringArray:
 	if text == "":
 		return PackedStringArray()
-	var lines := wrap_text(text, width, fs)
+	var lines := wrap_text(text, width, fs, false, keep)
 	for k in range(1, 4):
 		if lines.size() < 2 or lines[-1].length() > 2:
 			break
-		var narrow := wrap_text(text, width - fs * k, fs)
+		var narrow := wrap_text(text, width - fs * k, fs, false, keep)
 		if narrow.size() == lines.size() and narrow[-1].length() > 2:
 			return narrow
 	return lines
@@ -442,10 +485,10 @@ func _measure() -> Dictionary:
 	var head_lines := PackedStringArray()
 	var head := 0.0
 	if not pair.is_empty():
-		head_lines = balanced(str(pair.text), tw, P.FS_BODY)
+		head_lines = balanced(str(pair.text), tw, P.FS_BODY, _keep())
 		head = HEAD_TOP + 38.0 + head_lines.size() * _lh(P.FS_BODY)
 	else:
-		head_lines = balanced(str(model.end_text), tw, P.FS_LABEL)
+		head_lines = balanced(str(model.end_text), tw, P.FS_LABEL, _keep())
 		head = 104.0 + head_lines.size() * _lh(P.FS_LABEL)
 	lay.head_lines = head_lines
 	lay.head = head + 26.0
@@ -455,7 +498,7 @@ func _measure() -> Dictionary:
 	var title_fs := P.FS_TITLE
 	for r in ROLES:
 		var person: Dictionary = model.people[r]
-		text_lines[r] = card_lines(str(person.text), card_w - 56.0, P.FS_LABEL)
+		text_lines[r] = card_lines(str(person.text), card_w - 56.0, P.FS_LABEL, _keep())
 		card_h = maxf(card_h, _card_h(person, text_lines[r].size()))
 		if str(person.title) != "":
 			var room := card_w - 56.0 - _age_w(person)
@@ -464,6 +507,22 @@ func _measure() -> Dictionary:
 				title_fs -= 2
 	lay.text_lines = text_lines
 	lay.title_fs = title_fs
+	# 积蓄的数两边一个字号（一边三位数一边两位数，并排时别一大一小）
+	var money_fs := P.FS_H
+	for r in ROLES:
+		var person: Dictionary = model.people[r]
+		if person.money == null:
+			continue
+		var cw := _cell_w(person, card_w - 56.0)
+		while money_fs > P.FS_CAPTION and _sw(str(person.money), money_fs) + 4.0 + _sw("块", P.FS_CAPTION) > cw - 8.0:
+			money_fs -= 2
+	lay.money_fs = money_fs
+	# 一路左边那一列岁数：最宽的那个岁数靠着卡片正文的左边，两张卡一样
+	var age_w := 0.0
+	for r in ROLES:
+		for st in model.people[r].stops:
+			age_w = maxf(age_w, _sw("%d 岁" % int(st.age), P.FS_CAPTION))
+	lay.stop_lx = age_w + 22.0
 	lay.card_h = maxf(card_h, _mid_h())
 	# 页脚：共同回忆一串，街坊的那句话，跟着的几句数
 	var y := float(lay.head) + float(lay.card_h) + 34.0
@@ -473,16 +532,67 @@ func _measure() -> Dictionary:
 	if not rows.is_empty():
 		y += 44.0 + rows.size() * 50.0 + 6.0
 	var b: Dictionary = model.between
-	lay.quote_lines = balanced("「%s」" % str(b.quote), tw, P.FS_BODY) if str(b.quote) != "" else PackedStringArray()
+	lay.quote_lines = balanced("「%s」" % str(b.quote), tw, P.FS_BODY, _keep()) if str(b.quote) != "" else PackedStringArray()
 	lay.quote_top = y
 	if not lay.quote_lines.is_empty():
 		y += 20.0 + lay.quote_lines.size() * _lh(P.FS_BODY)
-	lay.note_lines = balanced("　".join(b.notes), tw, P.FS_CAPTION) if not b.notes.is_empty() else PackedStringArray()
+	var notes := PackedStringArray()
+	# 一句一句地折：拼成一段再折，句子会从中间断开（「…12 回，有 / 9 回选得跟本人一样。」）
+	for n in b.notes:
+		notes.append_array(balanced(str(n), tw, P.FS_CAPTION, _keep()))
+	lay.note_lines = notes
 	lay.note_top = y
 	if not lay.note_lines.is_empty():
 		y += 10.0 + lay.note_lines.size() * _lh(P.FS_CAPTION)
-	lay.h = y + 76.0
+	lay.h = y + (92.0 if not lay.note_lines.is_empty() else 76.0)
 	return lay
+
+
+## 折行时不拆开的名字（老的 model 里没有就不管）
+func _keep() -> Array:
+	return _list(model.get("keep"))
+
+
+## 四项 + 钱那一排一格多宽（和 _draw_person 里一样分）
+static func _cell_w(person: Dictionary, w: float) -> float:
+	var n := 0
+	for k in STATS:
+		if _dict(person.stats).has(k):
+			n += 1
+	if person.money != null:
+		n += 1
+	return w / float(maxi(n, 1))
+
+
+## 一路上一站写什么：最后那一档的路名，升过档的后面跟「（N 岁起）」。
+## 放不下先省掉逗号后面的补充，再一起缩字（最小 FS_CAPTION）；还放不下，就写这一站起步时的那条路——
+## 左边写的是起步那年的岁数，不能配上后来才升到的那一档。
+## 返回 { text, fs, later }：text 用 fs 号字写，later 不空就用 FS_CAPTION 跟在后面；text 还放不下的由 _fit 收尾
+static func stop_text(s: Dictionary, room: float) -> Dictionary:
+	var label := str(s.label)
+	var later := ""
+	if int(s.get("top", s.age)) != int(s.age):
+		later = "（%d 岁起）" % int(s.top)
+	if later != "":
+		var lw := _sw(later, P.FS_CAPTION) + 4.0
+		var cands: Array = [label]
+		var head := label.get_slice("，", 0)
+		if head != "" and head.length() < label.length():
+			cands.append(head)
+		var fs := P.FS_LABEL
+		while fs >= P.FS_CAPTION:
+			for c in cands:
+				if _sw(str(c), fs) + lw <= room:
+					return {"text": str(c), "fs": fs, "later": later}
+			fs -= 2
+		label = str(s.get("first", label))
+	# 没有「岁起」：路名放不下先省掉逗号后面的补充（课余打工、放了学帮家里），再省掉「 · 」后面的，都放不下才缩字
+	for short in [label.get_slice("，", 0), label.get_slice(" · ", 0)]:
+		if _sw(label, P.FS_LABEL) <= room:
+			break
+		if short != "" and short.length() < label.length():
+			label = short
+	return {"text": label, "fs": P.FS_LABEL, "later": ""}
 
 
 ## 称号那一行（称号、活到几岁）有没有东西写
@@ -689,7 +799,7 @@ func _draw_person(r: String, rect: Rect2) -> void:
 	# 一路：竖着一条线，一站一个圈，走到最后的那站涂实；中间省掉过站的那一截画虚线；考进名次的那站盖个章
 	var stops: Array = p.stops
 	if not stops.is_empty():
-		var lx := x + 74.0
+		var lx := x + float(_layout.get("stop_lx", 74.0))
 		for i in range(1, stops.size()):
 			var a := Vector2(lx, y + (i - 0.5) * ROW)
 			var b := Vector2(lx, y + (i + 0.5) * ROW)
@@ -716,23 +826,14 @@ func _draw_person(r: String, rect: Rect2) -> void:
 				if stamp_w > room * 0.55:
 					stamp_w = 0.0
 			var label_room := room - (stamp_w + 16.0 if stamp_w > 0.0 else 0.0)
-			# 同一条路后来升了一档：写升到这一档那年几岁（放得下才写）
-			var later := ""
-			if int(s.get("top", s.age)) != int(s.age):
-				later = "（%d 岁起）" % int(s.top)
-			# 路名放不下：先省掉逗号后面的补充（课余打工、放了学帮家里），再省掉「 · 」后面的，都放不下才缩字
-			var label := str(s.label)
-			for short in [label.get_slice("，", 0), label.get_slice(" · ", 0)]:
-				if _sw(label, P.FS_LABEL) <= label_room:
-					break
-				if short != "" and short.length() < label.length():
-					label = short
+			# 同一条路后来升了一档：写升到这一档那年几岁；放不下就写起步时那条路（见 stop_text）
+			var said := stop_text(s, label_room)
 			var lw := 0.0
-			if later != "" and _sw(label, P.FS_LABEL) + 4.0 + _sw(later, P.FS_CAPTION) <= label_room:
-				lw = _t(Vector2(lx + 28.0, cy + 10.0), label, P.FS_LABEL, P.INK)
-				lw += 4.0 + _t(Vector2(lx + 28.0 + lw + 4.0, cy + 9.0), later, P.FS_CAPTION, P.INK_SOFT)
+			if str(said.later) != "":
+				lw = _t(Vector2(lx + 28.0, cy + 10.0), str(said.text), int(said.fs), P.INK)
+				lw += 4.0 + _t(Vector2(lx + 28.0 + lw + 4.0, cy + 9.0), str(said.later), P.FS_CAPTION, P.INK_SOFT)
 			else:
-				lw = _fit(Vector2(lx + 28.0, cy + 10.0), label, P.FS_LABEL, P.INK, label_room)
+				lw = _fit(Vector2(lx + 28.0, cy + 10.0), str(said.text), int(said.fs), P.INK, label_room)
 			if stamp_w > 0.0:
 				_stamp(Vector2(lx + 28.0 + lw + 16.0, cy), rank, col, i)
 		y += stops.size() * ROW + 14.0
@@ -747,15 +848,13 @@ func _draw_person(r: String, rect: Rect2) -> void:
 	if cells.is_empty():
 		return
 	y = rect.end.y - 18.0 - DIAL_H
-	var cell_w := w / float(cells.size())
+	var cell_w := _cell_w(p, w)
 	for i in cells.size():
 		var c := Vector2(x + cell_w * (i + 0.5), y + 40.0)
 		if cells[i] == "money":
 			# 数大字、「块」小字跟在后面，和中间那一栏的数一个写法；数太长就缩
 			var num := str(p.money)
-			var fs := P.FS_H
-			while fs > P.FS_CAPTION and _sw(num, fs) + 4.0 + _sw("块", P.FS_CAPTION) > cell_w - 8.0:
-				fs -= 2
+			var fs := int(_layout.get("money_fs", P.FS_H))
 			var nw := _sw(num, fs)
 			var x0 := c.x - (nw + 4.0 + _sw("块", P.FS_CAPTION)) * 0.5
 			_t(Vector2(x0, c.y + 14), num, fs, P.INK)
@@ -911,7 +1010,7 @@ func _draw_foot() -> void:
 	# 左下角：圆表怎么看（存成图给没玩过的人看也看得懂）
 	for r in ROLES:
 		if not _dict(model.people[r].stats).is_empty():
-			_fit(Vector2(PAD, by), "圆表：实色是走的时候，浅色是最高到过，短线是生来", P.FS_CAPTION, P.INK_MID, paper_w - PAD * 2.0 - mw - 80.0)
+			_fit(Vector2(PAD, by), "圆表：实色是走的时候，浅色是最高的时候，短线是生下来的时候", P.FS_CAPTION, P.INK_MID, paper_w - PAD * 2.0 - mw - 80.0)
 			break
 
 
@@ -925,15 +1024,21 @@ const SAVE_MARGIN := 40.0
 
 
 ## 把这张纸存成一张图：四周留一圈底纸，按 2 倍画（手机上看清楚），超过 MAX_TEXTURE 就按比例缩。要在场景树里调用
+## 存下来的图多少像素：纸加一圈白边，按 zoom 倍放大，长边不过 MAX_TEXTURE（超高的纸整体缩）
+static func save_size(full: Vector2, zoom := 2.0) -> Vector2i:
+	var page := full + Vector2(SAVE_MARGIN, SAVE_MARGIN) * 2.0
+	var k := minf(zoom, float(MAX_TEXTURE) / maxf(page.x, page.y))
+	return Vector2i(maxi(1, int(floor(page.x * k))), maxi(1, int(floor(page.y * k))))
+
+
 func save_png(path: String, zoom := 2.0) -> Error:
 	var full := custom_minimum_size
 	if full.x < 1.0 or full.y < 1.0 or not is_inside_tree():
 		return ERR_UNCONFIGURED
 	var margin := Vector2(SAVE_MARGIN, SAVE_MARGIN)
 	var page := full + margin * 2.0
-	var k := minf(zoom, float(MAX_TEXTURE) / maxf(page.x, page.y))
 	var vp := SubViewport.new()
-	vp.size = Vector2i(maxi(1, int(floor(page.x * k))), maxi(1, int(floor(page.y * k))))
+	vp.size = save_size(full, zoom)
 	vp.size_2d_override = Vector2i(page)
 	vp.size_2d_override_stretch = true
 	vp.transparent_bg = false

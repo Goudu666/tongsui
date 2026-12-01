@@ -2775,10 +2775,25 @@ func _save_picture(paper: Control, what: String, page: String) -> void:
 		_scroll_saving = false
 		return
 	var name := "同岁_%s_%s.png" % [what, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")]
+	if OS.has_feature("web"):
+		# 网页上没有相册（get_system_dir 给的是「.」，存进去玩家也拿不到）：先存进浏览器里的 user://，再交给浏览器下载
+		var tmp := "user://" + name
+		var web_err: Error = await paper.save_png(tmp)
+		var bytes := FileAccess.get_file_as_bytes(tmp) if web_err == OK else PackedByteArray()
+		var ud := DirAccess.open("user://")
+		if ud != null:
+			ud.remove(name)
+		if not bytes.is_empty():
+			JavaScriptBridge.download_buffer(bytes, name, "image/png")
+		_scroll_saving = false
+		if _page_id == page:
+			_toast("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
+		return
 	var err := ERR_CANT_CREATE
 	var path := ""
 	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
-	if pictures != "":
+	# 没有相册：空串，或者给个「.」这样的相对路径（存进去的地方玩家找不着），都不往那儿存
+	if pictures != "" and pictures.is_absolute_path():
 		var dir := pictures.path_join("同岁")
 		if DirAccess.make_dir_recursive_absolute(dir) == OK:
 			path = dir.path_join(name)
@@ -2788,7 +2803,7 @@ func _save_picture(paper: Control, what: String, page: String) -> void:
 		path = ProjectSettings.globalize_path("user://" + name)
 	_scroll_saving = false
 	if _page_id == page:
-		_toast("%s存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
+		_toast("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
 
 
 func _show_ending_page() -> void:

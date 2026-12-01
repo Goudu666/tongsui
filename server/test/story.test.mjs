@@ -238,7 +238,12 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 主线顶替掉的旧事件（story.yaml 的 replaces）不再进随机池
   const replaced = new Set(C.story.events.flatMap((e) => e.replaces));
   const waits = (id) => replaced.has(id) || held(byId.get(id).requires?.flags) || sceneHeld(byId.get(id).where);
-  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id)).map(([id]) => id);
+  // 读「两家孩子同岁、一块儿长大」（p_kids_tongsui）的事：这一世两家都有孩子、孩子的事又同路才有这个标记，1500 条里个位数的人，
+  // 跟着随机数顺序在 0 和几回之间跳（12-01 岔路事件一加，老年的池子宽了，kd_old_new_year 就落到 0）。
+  // 不靠抽样：钉住标记发得出来（kids.yaml 的共鸣），读它的事只要这一个稀有标记卡着（下面的一生小结、街坊记住的事同理）
+  const kidsRare = (flags) => (flags ?? []).includes("p_kids_tongsui");
+  assert.ok(C.events.some((e) => Object.values(e.resonance ?? {}).some((r) => (r.flags ?? []).includes("p_kids_tongsui"))), "p_kids_tongsui 有共鸣发得出来");
+  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !kidsRare(byId.get(id).requires?.flags)).map(([id]) => id);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世
@@ -296,7 +301,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const t of C.talents.filter((t) => t.unlock)) assert.ok((talentSeen.get(t.id) ?? 0) > 0, `藏着的天赋 ${t.name} 出过事以后也没人抽到`);
   // 活过九十要一辈子吃好睡好，这里不模拟过日子（同上面高寿的小结）
   const slow = new Set(C.remembered.filter((a) => (a.requires.minDiedAge ?? 0) >= 85).map((a) => a.id));
-  const deadNote = [...noted].filter(([id, n]) => n === 0 && !slow.has(id) && !held(C.remembered.find((a) => a.id === id).requires.flags)).map(([id]) => id);
+  const deadNote = [...noted].filter(([id, n]) => n === 0 && !slow.has(id) && !held(C.remembered.find((a) => a.id === id).requires.flags) && !kidsRare(C.remembered.find((a) => a.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadNote, [], `街坊从来没记住过的事：${deadNote.join(", ")}`);
   console.log("  街坊记住的事（每 100 世）：" + [...noted].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.remembered.find((a) => a.id === id).title} ${((n / LIVES) * 100).toFixed(1)}`).join("  "));
 }

@@ -391,7 +391,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 25, flags: [left_city], notFlags: [came_back, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 23, maxAge: 25, flags: [left_city], notFlags: [rx_fa_sea, rx_fh_road_go, came_back, own_shop, own_stall, no_job, laid_off] }
   title: 两包面
   text: 礼拜天你去公司加班，部门经理也在。他从抽屉里摸出两包方便面，分了你一包。
   options:
@@ -413,7 +413,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 31, maxAge: 35, flags: [left_city, rank1], notFlags: [came_back, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 31, maxAge: 35, flags: [left_city, rank1], notFlags: [rx_fa_sea, rx_fh_road_go, came_back, own_shop, own_stall, no_job, laid_off] }
   title: 一张票
   text: 组里刚毕业的孩子过年没抢到票，蹲在楼道里给家里打电话。你兜里有一张。
   options:
@@ -440,7 +440,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 37, maxAge: 44, flags: [left_city, rank2], notFlags: [came_back, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 37, maxAge: 44, flags: [left_city, rank2], notFlags: [rx_fa_sea, rx_fh_road_go, came_back, own_shop, own_stall, no_job, laid_off] }
   title: 你妈的条子
   text: 老家来了个年轻人，拿着你妈写的条子找到公司，想在你这儿找份活。
   options:

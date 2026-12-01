@@ -40,6 +40,9 @@ func close():
 func connect_to_host(p_uri : String, p_timeout : int):
 	_timeout = p_timeout
 	_start = Time.get_unix_time_from_system()
+	# 同岁：Godot 默认一条消息最多收 64 KB，再大就断线。一生走完的快照带着整卷日志（一辈子 300 多条，150 KB 上下），
+	# 默认值下结局那一刻连接断开、重连又收不下，永远进不了结局页。放到 4 MB。
+	_ws.inbound_buffer_size = 4 * 1024 * 1024
 	var err = _ws.connect_to_url(p_uri)
 	if err != OK:
 		logger.debug("Error connecting to host %s" % p_uri)

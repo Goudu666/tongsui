@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "71921a946a8d",
+ "version": "ad4b8136db3b",
  "events": [
   {
    "id": "m_rise",
@@ -48081,7 +48081,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.6,
+     "min": 9,
      "tags": [
       "competitive"
      ],

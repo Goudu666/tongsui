@@ -213,11 +213,11 @@ func _on_log_entries(data: Dictionary) -> void:
 			"together":
 				audio.cue("bell_duet")
 			"mirror":
-				audio.sting("resonance" if bool(e.get("resonance", false)) else "mismatch", 0.0)
+				audio.sting("resonance" if e.get("resonance") == true else "mismatch", 0.0)
 			"milestone":  # 关口揭晓：同路是合上的那一句；分开走，只剩我这半句，没人接
 				# 我这把尺子要是数起来了，揭晓的高光（rise / pass / miss）就接管了，这句不再叠。
 				# 尺子在弹窗出来 0.45 秒后才开始数，所以先等一等再定（_watch_milestone）
-				_milestone_sting = "resonance" if bool(e.get("resonance", false)) else "call_" + _role()
+				_milestone_sting = "resonance" if e.get("resonance") == true else "call_" + _role()
 				_milestone_wait = MILESTONE_WAIT
 			"day":
 				audio.hush(7.0)

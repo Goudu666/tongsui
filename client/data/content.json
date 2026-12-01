@@ -1,5 +1,5 @@
 {
- "version": "71921a946a8d",
+ "version": "ad4b8136db3b",
  "events": [
   {
    "id": "m_rise",
@@ -48080,7 +48080,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.6,
+     "min": 9,
      "tags": [
       "competitive"
      ],

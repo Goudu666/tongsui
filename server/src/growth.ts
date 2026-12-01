@@ -18,14 +18,25 @@ interface GrowCtx {
  * chosen：这是自己挑的事（写作业、练球、小组、陪对门做的那件），不是上学上班那一份日程。
  * 不传按日程算（不乘 chosenWeight），老的调用和影子、机器人走的整段日程都不变。
  */
-function growthCtx(s: LifeState, c: Content, source: "event" | "action", chosen?: boolean): GrowCtx {
+/**
+ * truant：这是逃了学的那几段做的事（world.ts → worldTruant 判过岁数和标记），乘 growth.truant.x。
+ * 不传按没逃算，老的调用不变
+ */
+function growthCtx(s: LifeState, c: Content, source: "event" | "action", chosen?: boolean, truant?: boolean): GrowCtx {
   var t = lifeTimeAt(s.turn);
   var stage = t.stage;
   // 一个被记住的日子代表的时间越长（少年半年、成年一年），那天怎么过算得越重：每道关都有得拼（rules.yaml → growth.turnWeight）
   var tw = c.rules.growth.turnWeight ? c.rules.growth.turnWeight[stage] : 1;
   var scale = source === "event" ? c.rules.growth.eventScale : c.rules.growth.actionScale * (typeof tw === "number" ? tw : 1);
   if (source === "action" && chosen) scale *= growthChosenWeight(c, t.age);
+  if (source === "action" && truant && c.rules.growth.truant) scale *= c.rules.growth.truant.x;
   return { c: c, stage: stage, scale: scale };
+}
+
+/** 这个人这个岁数逃学算不算逃学（rules.yaml → growth.truant）：在那几岁里、不带 notFlags（辍学打零工的）。规则表没写返回 false */
+function growthTruantAge(c: Content, p: Person, age: number): boolean {
+  var tr = c.rules.growth.truant;
+  return !!tr && age >= tr.ages[0] && age <= tr.ages[1] && lifeHasNone(p.flags, tr.notFlags);
 }
 
 /** 自己挑的事在这个岁数再乘多少（rules.yaml → growth.chosenWeight；九到十一岁放了学的时间才改得了小升初）。没写按 1 */

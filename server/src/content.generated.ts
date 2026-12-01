@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "9c1cf52f7e19",
+ "version": "2ea1dc00cff6",
  "events": [
   {
    "id": "m_rise",
@@ -27488,7 +27488,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 7.4,
+     "min": 9.6,
      "tags": [
       "competitive"
      ],
@@ -27807,7 +27807,7 @@ var CONTENT: Content = {
      "score": {
       "body": 1
      },
-     "min": 7.5,
+     "min": 8.5,
      "tags": [
       "patient"
      ],
@@ -62487,7 +62487,7 @@ var CONTENT: Content = {
      "luck": 1
     },
     "old": {
-     "body": 0.3,
+     "body": 0.45,
      "mind": 0.5,
      "charm": 0.6,
      "luck": 1
@@ -62499,7 +62499,7 @@ var CONTENT: Content = {
     "teen": 2.2,
     "young": 2.5,
     "middle": 2,
-    "old": 1.5
+    "old": 8
    },
    "chosenWeight": [
     {
@@ -62507,7 +62507,18 @@ var CONTENT: Content = {
      "to": 11,
      "x": 1.8
     }
-   ]
+   ],
+   "truant": {
+    "ages": [
+     6,
+     17
+    ],
+    "x": 0.12,
+    "mood": -8,
+    "notFlags": [
+     "dropout"
+    ]
+   }
   },
   "aging": {
    "body": [

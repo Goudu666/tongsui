@@ -629,17 +629,21 @@ func set_look(p_look: String) -> void:
 const MAX_LAMPS := 8
 
 
-func tick(_delta: float, cam_x: float) -> void:
+func tick(delta: float, cam_x: float) -> void:
 	var cand: Array = []
+	var want := {}
 	for l in lamps:
 		var light: OmniLight3D = l[0]
-		l[1] = 0.0
 		var p := light.get_parent() as Node3D
 		if p != null and p != self and not p.visible:
+			l[1] = 0.0
 			continue
 		var dx := absf(light.position.x - cam_x)
 		if dx - light.omni_range < 10.5:
-			cand.append([dx, l])
+			cand.append([dx, light])
 	cand.sort_custom(func(a, b): return a[0] < b[0])
 	for i in mini(cand.size(), MAX_LAMPS):
-		cand[i][1][1] = 1.0
+		want[cand[i][1]] = true
+	# 换进换出的那盏（第八、第九名换位）半秒里慢慢亮、慢慢灭，不一下跳
+	for l in lamps:
+		l[1] = move_toward(float(l[1]), 1.0 if want.has(l[0]) else 0.0, delta * 2.0)

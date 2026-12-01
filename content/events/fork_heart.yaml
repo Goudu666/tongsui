@@ -3,9 +3,10 @@
 #       路口 fh_other_eraser（少年 15~16，没辍学的）→ 半路 fh_other_date（青年 19~23，检定分两支：处过 rx_fh_other_with / 散了 rx_fh_other_gone）
 #       → 落脚 fh_other_across（老同学那一桌）/ fh_other_sign（旧书后头的借书卡）（中年 33~57）→ l_fh_other_with / l_fh_other_gone
 #   二、离了：只有和别人成了家的（married_other）。
-#       路口 fh_split_bowl（中年 37~45，实际 39、42、45）：一定排在主线 s5_two_doors（33、36 岁「多了一个人」）后头。
+#       先有 fh_split_quiet（37~42，实际 39、42）：不说话的两项打 rx_fh_cold；说说话的那项不打，这一家就冷不下去。
+#       路口 fh_split_bowl（中年 40~48，读 rx_fh_cold，实际 42、45、48）：一定排在主线 s5_two_doors（33、36 岁「多了一个人」）后头。
 #           离 rx_fh_split / 分开住 rx_fh_apart / 凑合着过（不打标记）
-#       离了 → 半路 fh_split_after（40~57）：给孩子留饭 rx_fh_split_kid（读 has_kid）/ 再成家 rx_fh_split_again / 一个人过；三支都打 rx_fh_split_on
+#       离了 → 半路 fh_split_after（40~57）：给孩子留饭（读 has_kid）/ 再成家 rx_fh_split_again / 一个人过；三支都打 rx_fh_split_on
 #            → 落脚 fh_split_drawer（老年 60~75，读 rx_fh_split_on；中年的日子被路口和半路占了）。结局直接读半路的标记：l_fh_split_kid / l_fh_split_again
 #       分开住 → 落脚 fh_apart_sunday（40~57）rx_fh_apart_sun → l_fh_apart
 #       主线那边要一起改：marriage.yaml 的 mw_circle、mw_ladder、mw_two_gifts 的 notFlags 加上 rx_fh_split、rx_fh_apart（写「爱人」「自家那位」）。
@@ -126,12 +127,36 @@
 
 # ======================== 二、离了 ========================
 
+# 冷下来是自己一步步走到的：先有「一句吃了」那一件，选了不说话的人，几年后才碰上「两个碗」。
+# 原来两个碗谁都碰得上（权重 7），等于每一桩和别人的婚姻中年都要冷一回（#105 评审）
+- id: fh_split_quiet
+  kind: solo
+  stage: middle
+  weight: 5
+  hint: 电视开着，没人看。
+  requires: { minAge: 37, maxAge: 42, flags: [married_other], notFlags: [p_married] }
+  title: 一句吃了
+  text: 这几年，爱人下了班进门就一句「吃了」。电视开着，谁也不换台，也没人看。
+  options:
+    - id: talk
+      text: 关了电视，说说话
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3, energy: -6 } }
+    - id: work
+      text: 多揽点活，晚点回
+      tags: [competitive]
+      effects: { self: { mood: -3, energy: -8 }, money: 3, flags: [rx_fh_cold] }
+    - id: let
+      text: 就这么过着
+      tags: [patient]
+      effects: { self: { mood: -2 }, flags: [rx_fh_cold] }
+
 - id: fh_split_bowl
   kind: solo
   stage: middle
-  weight: 7
+  weight: 9
   hint: 水池里泡着两个碗。
-  requires: { minAge: 37, maxAge: 45, flags: [married_other], notFlags: [p_married] }
+  requires: { minAge: 40, maxAge: 48, flags: [married_other, rx_fh_cold], notFlags: [p_married] }
   title: 两个碗
   text: 饭桌上各吃各的，筷子谁也不往对面伸。吃完你刷碗，爱人擦桌子。这样过了一年多。
   options:
@@ -161,13 +186,13 @@
       text: 给孩子留一碗饭
       tags: [responsible]
       requires: { flags: [has_kid] }
-      effects: { self: { body: 0.3, energy: -8 }, flags: [rx_fh_split_kid, rx_fh_split_on] }
+      effects: { self: { body: 0.3, energy: -8 }, flags: [rx_fh_split_on] }
     - id: noodle
       text: 带孩子去吃碗馄饨
       tags: [gentle]
       requires: { flags: [has_kid] }
       cost: 1
-      effects: { self: { mood: 4 }, flags: [rx_fh_split_kid, rx_fh_split_on] }
+      effects: { self: { mood: 4 }, flags: [rx_fh_split_on] }
     - id: meet
       text: 跟介绍的那位把事办了
       tags: [adventure]
@@ -175,7 +200,7 @@
     - id: one
       text: 一个人过，把屋收拾了
       tags: [solitude]
-      effects: { self: { mind: 0.3, mood: 2 }, flags: [rx_fh_split_on] }
+      effects: { self: { mind: 0.3, mood: 2 }, flags: [rx_fh_split_on, rx_fh_split_alone] }
 
 - id: fh_split_drawer
   kind: solo

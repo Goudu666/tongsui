@@ -227,7 +227,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
     // 人际圈子（docs/CIRCLE.md）：托亲戚、托人买房要的门路是地图上走动攒的（菜单上的事），这里不走地图，欠不下这两笔人情
     "owe_kin", "kin_cold", "owe_house"];
   // 这里不走地图，也就不攒钱：三十岁买不起房（m_settle 的 buy 要 200 块），要 home_own 的事件在这儿出不来，由 paths.test 那种过日子的模拟兜着
-  const NO_MONEY = ["home_own"];
+  // rich_saved 同理：只有 mn_rich_fall 里「把积蓄都拿出来」（花 60）发得出，这里攒不下 60 块，读它的 mn_rich_saved_old 只靠零星几个人碰运气
+  // （12-01 岔路事件一加，随机数一挪就落到 0）。钱够不够得着由 paths.test / means.test 那种过日子的模拟兜着
+  const NO_MONEY = ["home_own", "rich_saved"];
   const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f));
   // 事情出在哪张图上，那张图得去得了：新房小区要先买上房（scene 的 unlock），这里也走不到
   const sceneHeld = (where) => {
@@ -273,6 +275,18 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["fam_poor", "fam_siblings", "took_over"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_heir_siblings", "接下江家的人，一生小结是「一大家子」");
     sampledRare.add("l_heir_siblings");
+  }
+  // 「两副碗筷」（l_fh_split_kid）：和别人成了家 → 中年「一句吃了」没说话 → 「两个碗」去办了手续 → 有孩子。离婚这条本来就该少见，
+  // 1500 条里 0 到几回，跟着随机数跳。按链条钉着：每一步要的标记上一步发得出，带着这几样标记的人一生小结就是它
+  {
+    const [quiet, bowl] = ["fh_split_quiet", "fh_split_bowl"].map((id) => C.events.find((e) => e.id === id));
+    assert.ok(quiet && bowl, "离了那条的两件事都在");
+    const sets = (e, f) => e.options.some((o) => (o.effects?.flags ?? []).includes(f));
+    assert.ok((bowl.requires.flags ?? []).filter((f) => f !== "married_other").every((f) => sets(quiet, f)), "两个碗要的标记「一句吃了」发得出");
+    assert.ok(sets(bowl, "rx_fh_split"), "两个碗能去办手续");
+    const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_on", "has_kid"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_kid", "离了、孩子跟着自己的人，一生小结是「两副碗筷」");
+    sampledRare.add("l_fh_split_kid");
   }
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);

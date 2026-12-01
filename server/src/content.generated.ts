@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "4158f5f946cb",
+ "version": "c80e73d347f7",
  "events": [
   {
    "id": "m_rise",
@@ -17625,19 +17625,100 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "fh_split_quiet",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": "电视开着，没人看。",
+   "requires": {
+    "minAge": 37,
+    "maxAge": 42,
+    "flags": [
+     "married_other"
+    ],
+    "notFlags": [
+     "p_married"
+    ]
+   },
+   "title": "一句吃了",
+   "text": "这几年，爱人下了班进门就一句「吃了」。电视开着，谁也不换台，也没人看。",
+   "options": [
+    {
+     "id": "talk",
+     "text": "关了电视，说说话",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "work",
+     "text": "多揽点活，晚点回",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fh_cold"
+      ],
+      "money": 3
+     }
+    },
+    {
+     "id": "let",
+     "text": "就这么过着",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fh_cold"
+      ]
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "fh_split_bowl",
    "kind": "solo",
    "stage": "middle",
    "seasons": [],
-   "weight": 7,
+   "weight": 9,
    "where": null,
    "when": null,
    "hint": "水池里泡着两个碗。",
    "requires": {
-    "minAge": 37,
-    "maxAge": 45,
+    "minAge": 40,
+    "maxAge": 48,
     "flags": [
-     "married_other"
+     "married_other",
+     "rx_fh_cold"
     ],
     "notFlags": [
      "p_married"
@@ -17743,7 +17824,6 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": [
-       "rx_fh_split_kid",
        "rx_fh_split_on"
       ]
      }
@@ -17767,7 +17847,6 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": [
-       "rx_fh_split_kid",
        "rx_fh_split_on"
       ]
      }
@@ -17805,7 +17884,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": [
-       "rx_fh_split_on"
+       "rx_fh_split_on",
+       "rx_fh_split_alone"
       ]
      }
     }
@@ -85390,7 +85470,12 @@ var CONTENT: Content = {
     "text": "{name} 中年离了，孩子跟着{name}过。饭桌上两副碗筷，盛饭先盛孩子那一碗。孩子成家那天，{name} 坐的是主桌。",
     "requires": {
      "flags": [
-      "rx_fh_split_kid"
+      "rx_fh_split",
+      "has_kid"
+     ],
+     "notFlags": [
+      "rx_fh_split_again",
+      "rx_fh_split_alone"
      ]
     }
    },
@@ -87521,9 +87606,9 @@ var CONTENT: Content = {
    "e_other_one": "心里先装过另一个人。",
    "e_late_pair": "老了，有人搭了伙。",
    "e_sing_out": "唱出了名，回来只点一首。",
-   "e_sea_back": "过了海，又回来了。",
+   "e_sea_back": "码头上有人等。",
    "e_south": "去了南边，冬天有箱橘子。",
-   "e_north_up": "挣着了钱，饭在对门吃。",
+   "e_north_up": "头一顿饭。",
    "e_night_school": "有人念夜大，有灯陪着。",
    "e_two_families": "各自成了家，还常走动。",
    "e_strangers": "对门的事，一回回都没赶上。",

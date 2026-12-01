@@ -162,9 +162,36 @@ function storyNextBeat(s: LifeState, beats: StoryEvent[][], role: Role, c?: Cont
   var k = beats.length;
   while (k > 0 && !storyBeatDone(seen, beats[k - 1])) k--;
   if (k >= beats.length) return beats.length;
-  // 错过：下一件都排得上了，这一件就过去了
-  if (c && ch && !ch.must) while (k < beats.length - 1 && s.turn >= storyOpenTurn(c, ch, k + 1, beats.length)) k++;
+  // 错过：这一件摆出来过（进过哪天的纸带，人有机会去），下一件也排得上了，它就过去了。
+  // 没摆出来过的（让给了关口、家里的事）不算过去，接着排——「没去才错过」，不是日历翻过去就算
+  if (c && ch && !ch.must) {
+    var n = c.story.chapters.indexOf(ch) + 1, flags = s.persons![role].flags;
+    while (k < beats.length - 1 && s.turn >= storyOpenTurn(c, ch, k + 1, beats.length) && flags.indexOf(storyShownFlag(n, k)) >= 0) k++;
+  }
   return k;
+}
+
+/** 第 n 章第 k 件（从 0 起）摆出来过的标记 */
+function storyShownFlag(n: number, k: number): string {
+  return "ss_" + n + "_" + (k + 1);
+}
+
+/** 纸带上摆着的主线记成「摆出来过」：mirror 两个人都记，各自的只记自己。幂等 */
+function storyMarkShown(s: LifeState, c: Content, fate?: WorldState["fate"]) {
+  var fa = fate || (s.world ? s.world.fate : null);
+  if (!fa) return;
+  var slots: ("mirror" | "qing" | "mei")[] = ["mirror", "qing", "mei"];
+  for (var i = 0; i < slots.length; i++) {
+    var id = fa[slots[i]];
+    var e = id ? storyFindEvent(c, id) : null;
+    if (!e) continue;
+    var who: Role[] = slots[i] === "mirror" ? ROLES.slice() : [slots[i] as Role];
+    var f = storyShownFlag(e.chapter, e.beat - 1);
+    for (var j = 0; j < who.length; j++) {
+      var p = s.persons![who[j]];
+      if (p.alive && p.flags.indexOf(f) < 0) p.flags.push(f);
+    }
+  }
 }
 
 function storyBeatDone(seen: { [id: string]: boolean }, variants: StoryEvent[]): boolean {
@@ -216,8 +243,8 @@ function storyDaysLeft(c: Content, turn: number, last: number, limit: number, ti
  * 今天的主线：{ mirror, qing, mei, force }。挑法同 test/mainline.test.mjs：两个人都在、又在同一件上，
  * 先找头一个够得着的 mirror（两个人标记的并集）；没有就每人各找头一个够得着的 solo（只看自己，alone = 对门不在了）。
  */
-function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): { mirror: string | null; qing: string | null; mei: string | null; force: string[] } {
-  var out = { mirror: null as string | null, qing: null as string | null, mei: null as string | null, force: [] as string[] };
+function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): { mirror: string | null; qing: string | null; mei: string | null; force: string[]; last?: string[] } {
+  var out = { mirror: null as string | null, qing: null as string | null, mei: null as string | null, force: [] as string[], last: [] as string[] };
   var n = storyChapterAt(c, t.age);
   if (n === 0) return out;
   var ch = c.story.chapters[n - 1];
@@ -234,10 +261,13 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
     var k = storyNextBeat(s, beats, r, c, ch);
     if (k < beats.length && s.turn >= storyOpenTurn(c, ch, k, beats.length)) at[r] = k;
   }
-  var left = function (r: Role) {
-    if (!ch.must) return false; // 能错过的章不硬塞
+  // 章里剩的日子不够了：must 的章硬塞（force）；能错过的章不硬塞，只记进 last，家里的事不再抢它（world.ts homeFirst）
+  var short = function (r: Role) {
     var remain = beats.length - at[r]!;
     return storyDaysLeft(c, s.turn, storyChapterLast(ch), remain, tight) <= remain;
+  };
+  var left = function (r: Role) {
+    return ch.must && short(r);
   };
   if (persons.qing.alive && persons.mei.alive && at.qing !== undefined && at.qing === at.mei) {
     var both = persons.qing.flags.concat(persons.mei.flags);
@@ -247,6 +277,7 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
     }
     if (out.mirror) {
       if (left("qing") || left("mei")) out.force.push(out.mirror);
+      else if (short("qing") || short("mei")) out.last.push(out.mirror);
       return out;
     }
   }
@@ -259,6 +290,7 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
       if (list[m].kind === "solo" && lifeEligible(list[m], tt, persons[role].flags, {}, { bond: s.bond, alone: alone })) { out[role] = list[m].id; break; }
     }
     if (out[role] && left(role)) out.force.push(out[role]!);
+    else if (out[role] && short(role)) out.last.push(out[role]!);
   }
   return out;
 }
@@ -347,6 +379,7 @@ function storyAfter(s: LifeState, c: Content, eventId: string) {
   if (next.mirror === null && w.fate.mirror && storyFindEvent(c, w.fate.mirror) && w.done.indexOf(w.fate.mirror) >= 0) w.fate.mirror = null;
   w.fate.force = next.force.length ? next.force : undefined;
   if (!w.fate.force) delete w.fate.force;
+  storyMarkShown(s, c);
 }
 
 /** 纸带：这一章、今天的下一件事（每个人一句，mirror 两个人是同一句） */

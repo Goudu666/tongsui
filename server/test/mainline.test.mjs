@@ -365,6 +365,11 @@ console.log(`✓ 主线认得两个人：${knows}`);
     for (const e of S.events) if (e.chapter < 4) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
     assert.ok(S.chapters.slice(0, 3).every((c) => c.must) && !S.chapters.slice(3).some((c) => c.must), "前三章躲不过，成年以后能错过");
     s.turn = G("storyOpenTurn")(C, S.chapters[3], 1, 3);
+    // 第一件没摆出来过（让给了关口、家里的事）：不算过去，接着排第一件、不记 sm_
+    const held = today(s), hev = S.events.find((e) => e.id === (held.mirror || held.qing));
+    assert.equal(hev.chapter * 10 + hev.beat, 41, `第一件没摆出来过，接着排它（${hev.id}）`);
+    assert.ok(!s.persons.qing.flags.includes("sm_4_1"), "没摆出来过的不记错过");
+    for (const r of ["qing", "mei"]) s.persons[r].flags.push("ss_4_1"); // 摆出来过了、人没去
     const got = today(s);
     const ev = S.events.find((e) => e.id === (got.mirror || got.qing));
     assert.equal(ev.chapter * 10 + ev.beat, 42, `第一件没去，排上的是第二件（${ev.id}）`);
@@ -377,5 +382,5 @@ console.log(`✓ 主线认得两个人：${knows}`);
     today(s);
     assert.ok(s.persons.qing.flags.includes("sm_drift") && !s.persons.mei.flags.includes("sm_drift"), "错过 4 件打 sm_drift，只打自己");
   }
-  console.log("✓ 引擎规矩：前三章躲不过、成年以后没去就错过、记 sm_ / 一章三件按章里的日子摊开 / 关口那天不排 / 章末躲不过的到了它那一段才发生、人放到那张图上 / 段过去了才马上发生 / 第七章一天一件（退休那天、65、70） / 主线那张图当天开着 / 家底门槛服务器也拦");
+  console.log("✓ 引擎规矩：前三章躲不过、成年以后摆出来过没去才算错过、记 sm_ / 一章三件按章里的日子摊开 / 关口那天不排 / 章末躲不过的到了它那一段才发生、人放到那张图上 / 段过去了才马上发生 / 第七章一天一件（退休那天、65、70） / 主线那张图当天开着 / 家底门槛服务器也拦");
 }

@@ -424,6 +424,24 @@ lives:
     text: "{name} 中学时心里有过一个人，借过一块橡皮。后来各走各的，没打听过。借了本旧书，借书卡上那个人的名字就在前头一行。"
     requires: { flags: [rx_fh_other_gone, rx_fh_other_name], notFlags: [p_married] }
 
+  # ---- 岔路：少年的岔路（content/events/fork_teen.yaml） ----
+  - id: l_fy_sport_team
+    title: 一只哨子
+    text: "{name} 少年时让体校教练挑走，后来进了专业队，拿过名次。退下来在操场上带孩子，哨子挂在脖子上，绳子换过三回。"
+    requires: { flags: [rx_fy_sport_team] }
+  - id: l_fy_sport_hurt
+    title: 阴天的腿
+    text: "{name} 少年时练过几年体校，一场比赛伤了腿，就退下来了。后来上班过日子，家里人看{name}揉腿，就知道该收衣裳了。"
+    requires: { flags: [rx_fy_sport_hurt] }
+  - id: l_fy_cook_own
+    title: 四张桌子
+    text: "{name} 少年时放了学在饭馆后厨剥蒜，跟大师傅学颠勺。后来盘下一间小门脸，四张桌子，灶上的火一直没灭过。"
+    requires: { flags: [rx_fy_cook_own] }
+  - id: l_fy_cook_back
+    title: 一把刀
+    text: "{name} 少年时在后厨学过颠勺，头一回掌勺砸了，回去给人打下手。在别人后厨干了一辈子，刀一直是那一把。"
+    requires: { flags: [rx_fy_cook_back] }
+
   # ---- 活成了什么样 ----
   - id: l_early
     title: 早走的人

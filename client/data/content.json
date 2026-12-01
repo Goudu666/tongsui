@@ -1,5 +1,5 @@
 {
- "version": "4597329e992d",
+ "version": "2c8dfc675d06",
  "events": [
   {
    "id": "m_rise",
@@ -84488,6 +84488,149 @@
     }
    },
    {
+    "id": "e_same_death",
+    "title": "搭个伴",
+    "text": "同一年来的，同一年走的。楼里人说，这俩连走都得搭个伴，怕路上没人说话。",
+    "requires": {
+     "flags": [
+      "x_same_year"
+     ],
+     "minClose": 60,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_knock",
+    "title": "敲三下",
+    "text": "三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。",
+    "requires": {
+     "flags": [
+      "p_knock"
+     ],
+     "minClose": 50,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_sea",
+    "title": "海那边",
+    "text": "一个去了海那边，扎下了根。隔些日子来个电话，问河边那棵柳树还在不在。",
+    "requires": {
+     "flags": [
+      "rx_fa_sea_stay"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_truck",
+    "title": "两声喇叭",
+    "text": "一个跑了一辈子大车。车从天津过，总要绕到楼底下，按两声喇叭，楼上的窗户就开了。",
+    "requires": {
+     "flags": [
+      "rx_fa_truck_long"
+     ],
+     "minClose": 20,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_north",
+    "title": "那一趟货",
+    "text": "往北边倒货赔光了那年，对门把攒的钱塞过来，一句没问。后来还上了，这事谁也没再提。",
+    "requires": {
+     "flags": [
+      "rx_fa_north_down"
+     ],
+     "minClose": 20,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_small_stage",
+    "title": "小场子",
+    "text": "一个在小场子唱了半辈子，没唱出名。台底下靠墙那张桌，几十年总坐着同一个人。",
+    "requires": {
+     "flags": [
+      "rx_fw_sing_small"
+     ],
+     "minClose": 25,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_book",
+    "title": "头一本",
+    "text": "一个自费印了本书，头一本送到了对门。扉页上一个字没写，对门翻了一宿。",
+    "requires": {
+     "flags": [
+      "rx_fw_write_book"
+     ],
+     "minClose": 15,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_watch",
+    "title": "修表摊",
+    "text": "一个中年改行，在路口支了个修表摊。对门的表坏了就往摊上一放，修了一辈子，没收过一分钱。",
+    "requires": {
+     "flags": [
+      "rx_fw_trade_ok"
+     ],
+     "minClose": 15,
+     "notFlags": [
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_other_one",
+    "title": "另一个人",
+    "text": "十五六岁，心里装过班上另一个人。后来都有了自己的日子，对门还是对门。那点事，一辈子没跟对门提过。",
+    "requires": {
+     "flags": [
+      "rx_fh_other_with",
+      "married_other"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_late_pair",
+    "title": "搭伙",
+    "text": "一个老了以后，有了个搭伙过日子的人。天好的傍晚，河边长椅上坐着三个老人。",
+    "requires": {
+     "flags": [
+      "rx_fh_late_with"
+     ],
+     "minClose": 20,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
     "id": "e_confidant",
     "title": "老朋友",
     "text": "没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是对门。",
@@ -84546,20 +84689,6 @@
     }
    },
    {
-    "id": "e_same_death",
-    "title": "搭个伴",
-    "text": "同一年来的，同一年走的。楼里人说，这俩连走都得搭个伴，怕路上没人说话。",
-    "requires": {
-     "flags": [
-      "x_same_year"
-     ],
-     "minClose": 60,
-     "notFlags": [
-      "p_estranged"
-     ]
-    }
-   },
-   {
     "id": "e_unsaid",
     "title": "那句话",
     "text": "有一句话，两个人里只有一个说出了口。后来的几十年，谁也没再提，谁也没忘。",
@@ -84604,20 +84733,6 @@
     }
    },
    {
-    "id": "e_knock",
-    "title": "敲三下",
-    "text": "三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。",
-    "requires": {
-     "flags": [
-      "p_knock"
-     ],
-     "minClose": 50,
-     "notFlags": [
-      "p_estranged"
-     ]
-    }
-   },
-   {
     "id": "e_car_key",
     "title": "车和钥匙",
     "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。",
@@ -84639,7 +84754,9 @@
      ],
      "notFlags": [
       "p_married",
-      "p_estranged"
+      "p_estranged",
+      "rx_fh_split",
+      "rx_fh_apart"
      ],
      "minClose": 45
     }
@@ -87323,6 +87440,14 @@
    "e_far": "一个走远了，还惦记着。",
    "e_drifted": "吵翻了，就不来往了。",
    "e_two_roads": "家底差得远，路越走越开。",
+   "e_sea": "一个过了海，就没回来。",
+   "e_truck": "跑了一辈子车，路过就停一下。",
+   "e_north": "赔光那年，有人一句没问。",
+   "e_small_stage": "没唱出名，台下有人。",
+   "e_book": "印了一本书，送了头一本。",
+   "e_watch": "半路学了门手艺。",
+   "e_other_one": "心里先装过另一个人。",
+   "e_late_pair": "老了，有人搭了伙。",
    "e_two_families": "各自成了家，还常走动。",
    "e_strangers": "对门的事，一回回都没赶上。",
    "e_own_ways": "长大以后，各忙各的。",

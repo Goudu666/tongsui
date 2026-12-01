@@ -56,6 +56,11 @@ pair:
     title: 敲三下
     text: 三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。
     requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
+  # 家底差得远的两个人（一个殷实、一个清贫，两人标记的并集），到老还亲。主线第二章「上学的路」那两样东西
+  - id: e_car_key
+    title: 车和钥匙
+    text: 一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。
+    requires: { flags: [fam_rich, fam_poor], minClose: 50 }
   # 岔路（随机事件 rx_ 标记，只打在走那条路的人身上；这里看两人并集）：一个人走了另一条路，对门还在
   # 排在「老朋友」前面：走的那条路是一辈子的事，比「处得好」更认得出这一对（排在后头时好几种 1500 世里只轮到一两回）
   # 去海那边干活、留在了那边
@@ -98,6 +103,31 @@ pair:
     title: 搭伙
     text: 一个老了以后，有了个搭伙过日子的人。天好的傍晚，河边长椅上坐着三个老人。
     requires: { flags: [rx_fh_late_with], minClose: 20, notFlags: [p_married, p_estranged] }
+  # 唱出来了（rx_fw_sing_out）
+  - id: e_sing_out
+    title: 点一首
+    text: 一个唱出了点名气，台底下有人举牌子。回老楼那回，对门只点了一首：小时候楼道里唱的那个。
+    requires: { flags: [rx_fw_sing_out], minClose: 30, notFlags: [p_estranged] }
+  # 去海那边干活、又回来了（rx_fa_sea + came_back）
+  - id: e_sea_back
+    title: 下船
+    text: 一个去海那边干了些年，又回来了。下船那天没告诉家里，码头上倒站着一个人，手里攥着张船期表。
+    requires: { flags: [rx_fa_sea, came_back], minClose: 30, notFlags: [p_estranged] }
+  # 去南边扎下了（rx_fh_road_settle）
+  - id: e_south
+    title: 一箱橘子
+    text: 一个去了南边的厂，在那边扎下了。每年冬天寄来一箱橘子，箱子上写的还是三楼对门。
+    requires: { flags: [rx_fh_road_settle], minClose: 25, notFlags: [p_estranged] }
+  # 往北边倒货，赚了（rx_fa_north_up）
+  - id: e_north_up
+    title: 头一顿
+    text: 一个往北边倒货挣着了钱。头一顿像样的饭，没下馆子，是在对门家饭桌上吃的。
+    requires: { flags: [rx_fa_north_up], minClose: 30, notFlags: [p_estranged] }
+  # 念完了夜大（rx_fh_quota_done）
+  - id: e_night_school
+    title: 十点的灯
+    text: 一个白天上班，晚上念夜大。那三年，对门的灯总陪着亮到十点，等楼道里响起自行车的铃。
+    requires: { flags: [rx_fh_quota_done], minClose: 30, notFlags: [p_estranged] }
   # 二十八岁「成家」两个人都选了做一辈子的老朋友（milestones.yaml 的 m_wed）：和成一家并列的好结局。
   # 排在藏着的那几条后面，不挡它们；排在重逢、合伙这些前面
   - id: e_confidant
@@ -148,12 +178,6 @@ pair:
     text: 一辈子没几回想到一块儿去。一个说东，一个准说西。说了几十年，谁也没换过搭档。
     requires: { flags: [x_many_mirrors], maxRate: 30, minClose: 60 }
 
-
-  # 家底差得远的两个人（一个殷实、一个清贫，两人标记的并集），到老还亲。主线第二章「上学的路」那两样东西
-  - id: e_car_key
-    title: 车和钥匙
-    text: 一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。
-    requires: { flags: [fam_rich, fam_poor], minClose: 50 }
 
   # 到老还亲、没吵翻过（不看两个人是不是都活到了老：对门五十出头走了的也会落到这里）
   # 各自成了家、还常走动的（不在一起，也没走散）

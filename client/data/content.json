@@ -1,5 +1,5 @@
 {
- "version": "8979b53b9961",
+ "version": "1f12730b97d0",
  "events": [
   {
    "id": "m_rise",
@@ -80876,6 +80876,21 @@
     }
    },
    {
+    "id": "e_two_families",
+    "title": "两家人",
+    "text": "后来各有各的家。逢年过节凑一桌，孩子们管对方叫叔叔阿姨，叫得比亲戚还顺口。",
+    "requires": {
+     "flags": [
+      "married_other"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ],
+     "minClose": 45
+    }
+   },
+   {
     "id": "e_lifelong",
     "title": "一辈子的发小",
     "text": "从穿开裆裤起，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。",
@@ -80884,6 +80899,21 @@
      "notFlags": [
       "p_estranged"
      ]
+    }
+   },
+   {
+    "id": "e_strangers",
+    "title": "楼里的邻居",
+    "text": "同一年生，做了几十年邻居。见了面点个头，知道对方家里几口人。别的，也就不知道了。",
+    "requires": {
+     "flags": [
+      "sm_far"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ],
+     "maxClose": 45
     }
    },
    {
@@ -80933,6 +80963,20 @@
      "notFlags": [
       "p_estranged"
      ]
+    }
+   },
+   {
+    "id": "e_own_ways",
+    "title": "各走各的",
+    "text": "小时候在楼道里疯过几年，后来各有各的路。过年碰上，站着说几句，各回各的门。",
+    "requires": {
+     "flags": [
+      "sm_drift"
+     ],
+     "notFlags": [
+      "p_married"
+     ],
+     "maxClose": 40
     }
    },
    {
@@ -83046,6 +83090,8 @@
    "e_drifted",
    "e_two_roads",
    "e_knock_far",
+   "e_own_ways",
+   "e_strangers",
    "e_nod",
    "l_early"
   ],
@@ -83066,6 +83112,9 @@
    "e_far": "一个走远了，还惦记着。",
    "e_drifted": "吵翻了，就不来往了。",
    "e_two_roads": "家底差得远，路越走越开。",
+   "e_two_families": "各自成了家，还常走动。",
+   "e_strangers": "对门的事，一回回都没赶上。",
+   "e_own_ways": "长大以后，各忙各的。",
    "e_knock_far": "生分了，那三下还记得。",
    "e_nod": "慢慢地，就生分了。",
    "e_doors": "住过对门。",
@@ -83116,6 +83165,8 @@
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
+   "sm_drift": "几回没赶上对门的事",
+   "sm_far": "大半辈子没赶上对门的事",
    "p_married": "跟对门成一家",
    "p_promise": "在楼顶拉个钩",
    "p_four_names": "在旧名字旁边刻上自己的",
@@ -83159,7 +83210,8 @@
     "intro": "三楼两扇门，门对着门。",
     "closes": [
      "m_school"
-    ]
+    ],
+    "must": true
    },
    {
     "id": "class",
@@ -83176,7 +83228,8 @@
     "closes": [
      "m_club",
      "m_junior"
-    ]
+    ],
+    "must": true
    },
    {
     "id": "bridge",
@@ -83193,7 +83246,8 @@
     "closes": [
      "m_senior",
      "m_gaokao"
-    ]
+    ],
+    "must": true
    },
    {
     "id": "apart",
@@ -88201,6 +88255,121 @@
     },
     "dissonance": {
      "text": "先上去的那个进了门，好一阵，楼梯底下才又有了脚步声，走得很慢。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_hello",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 1,
+    "scene": "street",
+    "slot": "evening",
+    "next": "傍晚，楼底下",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "sm_drift"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    },
+    "title": "认出来了",
+    "text": "楼底下碰上了，愣了一下才认出来。上回站着说话是哪一年，想不起来了。",
+    "options": [
+     {
+      "id": "talk",
+      "text": "站下来说两句",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "carry",
+      "text": "帮着拎一把东西",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "energy": -3
+       },
+       "other": {
+        "mood": 3
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "go",
+      "text": "笑笑，各自上楼",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "energy": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "talk": {
+      "text": "说的是楼里谁搬走了、谁家添了孩子。说完了，才想起没问对方过得怎么样。",
+      "memory": "没问的那句",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "carry": {
+      "text": "东西换着拎上了三楼。到了门口，又各自接了回去。",
+      "memory": "换着拎",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "go": {
+      "text": "笑了笑，进了楼道，各开各的门。门关上的两声，隔了两秒。",
+      "memory": "隔了两秒",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "楼道灯亮了又灭。台阶上落着一张小票，谁回头看，都已经上到了三楼。",
      "bond": {
       "close": 0
      },
@@ -95197,6 +95366,149 @@
     },
     "dissonance": {
      "text": "路灯从这头往那头一盏一盏亮过来，亮到当中那条长椅，顿了一下，才亮过去。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s7_bench_far",
+    "kind": "mirror",
+    "stage": "old",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 7,
+    "beat": 3,
+    "scene": "river",
+    "slot": "evening",
+    "next": "傍晚，河边的长椅",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "sm_far"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged",
+      "p_reunited"
+     ]
+    },
+    "title": "长椅",
+    "text": "长椅上坐着个老人，看着眼熟。坐下才想起来，是从前对门的。",
+    "options": [
+     {
+      "id": "sit",
+      "text": "坐着看河",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "ask",
+      "text": "问问那栋老楼",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "leave",
+      "text": "起身回家",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "energy": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "knock",
+      "text": "在椅背上敲三下",
+      "requires": {
+       "flags": [
+        "p_knock"
+       ]
+      },
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 8
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "sit": {
+      "text": "坐到对岸的灯亮齐了，起身各走一头。",
+      "memory": "各走一头",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     },
+     "ask": {
+      "text": "说起那栋楼的楼梯，这边记得是二十四级，那边记得是二十六。",
+      "memory": "二十几级",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "leave": {
+      "text": "走出去几步，两头都回了一下头。",
+      "memory": "回了一下头",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     },
+     "knock": {
+      "text": "你敲了三下。那头愣了愣，也敲了三下。",
+      "memory": "愣了愣",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "长椅上空出来一截，柳条在当中扫来扫去。",
      "bond": {
       "close": 0
      },

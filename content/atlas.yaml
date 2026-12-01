@@ -23,7 +23,7 @@ hidden:
   - r_again
   - r_four_names
 
-sad: [e_drifted, e_two_roads, e_knock_far, e_nod, l_early]
+sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, l_early]
 
 riddles:
   # 两个人
@@ -43,6 +43,9 @@ riddles:
   e_far: 一个走远了，还惦记着。
   e_drifted: 吵翻了，就不来往了。
   e_two_roads: 家底差得远，路越走越开。
+  e_two_families: 各自成了家，还常走动。
+  e_strangers: 对门的事，一回回都没赶上。
+  e_own_ways: 长大以后，各忙各的。
   e_knock_far: 生分了，那三下还记得。
   e_nod: 慢慢地，就生分了。
   e_doors: 住过对门。
@@ -77,6 +80,8 @@ riddles:
   l_ordinary: 过了普通的一生。
 
 says:
+  sm_drift: 几回没赶上对门的事
+  sm_far: 大半辈子没赶上对门的事
   p_married: 跟对门成一家
   p_promise: 在楼顶拉个钩
   p_four_names: 在旧名字旁边刻上自己的

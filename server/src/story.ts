@@ -15,6 +15,8 @@ interface StoryChapter {
   intro: string;
   /** 收尾的关口（落在这一章里，或下一章的头一天） */
   closes: string[];
+  /** 躲不过：一直没去，章里剩的日子不够了就硬塞（前三章，小时候住对门躲不开）。不写就是错过了就过去了 */
+  must?: boolean;
 }
 
 interface StoryOption extends EventOption {
@@ -51,7 +53,11 @@ interface Content { story: StoryContent }
 //   关口那天（到了那个年纪的第一天）不排主线：考试、报到是那天早上的事。
 // 排上了就占掉当天命运的那一格（mirror 或这个人的 solo），在纸带上写「下一件事」。走到那张图、那一段才发生。
 // 过完一件，同一天后面的段还能接着排下一件（中老年一个日子是三五年，第七章只有一个空着的日子）。
-// 一直没去：章里剩下的空日子不比剩下的件数多的时候，这一天到了它自己那一段就强制发生（fate.force），
+// 错过（用户 12-01：自由度高、不必按主线走）：除了前三章（must，小时候住对门躲不开），主线是去了才有、不去就错过的路。
+//   第 k 件排上以后一直没去，到了第 k+1 件排得上的日子它就过去了，接着排下一件；章过完了，这一章没去的都算错过。
+//   错过的件给这个人打 sm_<章>_<件>（比如 sm_3_1），一共错过 4 件以上再打 sm_drift、8 件以上 sm_far：
+//   后面的变体和两人结局读这些标记（各走各的、楼里的邻居）。
+// must 的章一直没去：章里剩下的空日子不比剩下的件数多的时候，这一天到了它自己那一段就强制发生（fate.force），
 //   人放到那张图上；那一段已经过去了（或者人都睡下了）才马上发生。
 // 只欠这一章的：中途接进来的老存档，前几章没过的不补。
 
@@ -150,14 +156,80 @@ function storyReplaced(c: Content): { [id: string]: boolean } {
 }
 
 /** 这个人这一章该过第几件（从 0 起；这一章都过完了返回件数） */
-function storyNextBeat(s: LifeState, beats: StoryEvent[][], role: Role): number {
+function storyNextBeat(s: LifeState, beats: StoryEvent[][], role: Role, c?: Content, ch?: StoryChapter): number {
   var seen = lifeSeenIds(s, role);
-  for (var k = 0; k < beats.length; k++) {
-    var done = false;
-    for (var j = 0; j < beats[k].length; j++) if (seen[beats[k][j].id]) done = true;
-    if (!done) return k;
+  // 从过了的最后一件往后数：前面没过的已经错过了，不回头补
+  var k = beats.length;
+  while (k > 0 && !storyBeatDone(seen, beats[k - 1])) k--;
+  if (k >= beats.length) return beats.length;
+  // 错过：这一件摆出来过（进过哪天的纸带，人有机会去），下一件也排得上了，它就过去了。
+  // 没摆出来过的（让给了关口、家里的事）不算过去，接着排——「没去才错过」，不是日历翻过去就算
+  if (c && ch && !ch.must) {
+    var n = c.story.chapters.indexOf(ch) + 1, flags = s.persons![role].flags;
+    while (k < beats.length - 1 && s.turn >= storyOpenTurn(c, ch, k + 1, beats.length) && flags.indexOf(storyShownFlag(n, k)) >= 0) k++;
   }
-  return beats.length;
+  return k;
+}
+
+/** 第 n 章第 k 件（从 0 起）摆出来过的标记 */
+function storyShownFlag(n: number, k: number): string {
+  return "ss_" + n + "_" + (k + 1);
+}
+
+/** 纸带上摆着的主线记成「摆出来过」：mirror 两个人都记，各自的只记自己。幂等 */
+function storyMarkShown(s: LifeState, c: Content, fate?: WorldState["fate"]) {
+  var fa = fate || (s.world ? s.world.fate : null);
+  if (!fa) return;
+  var slots: ("mirror" | "qing" | "mei")[] = ["mirror", "qing", "mei"];
+  for (var i = 0; i < slots.length; i++) {
+    var id = fa[slots[i]];
+    var e = id ? storyFindEvent(c, id) : null;
+    if (!e) continue;
+    var who: Role[] = slots[i] === "mirror" ? ROLES.slice() : [slots[i] as Role];
+    var f = storyShownFlag(e.chapter, e.beat - 1);
+    for (var j = 0; j < who.length; j++) {
+      var p = s.persons![who[j]];
+      if (p.alive && p.flags.indexOf(f) < 0) p.flags.push(f);
+    }
+  }
+}
+
+function storyBeatDone(seen: { [id: string]: boolean }, variants: StoryEvent[]): boolean {
+  for (var j = 0; j < variants.length; j++) if (seen[variants[j].id]) return true;
+  return false;
+}
+
+/** 这个人错过了几件主线（sm_ 标记） */
+function storyMissedCount(p: Person): number {
+  var n = 0;
+  for (var i = 0; i < p.flags.length; i++) if (/^sm_\d+_\d+$/.test(p.flags[i])) n++;
+  return n;
+}
+
+/**
+ * 记下错过的主线：这一章里已经过去的件，和上一章没去的件（上一章过完了）。只记活着的人；must 的章不记。
+ * 错过 4 件以上打 sm_drift，8 件以上打 sm_far。幂等：storyToday 一天里会算好几回。
+ */
+function storyMarkMissed(s: LifeState, c: Content, n: number) {
+  var persons = s.persons!;
+  for (var i = 0; i < ROLES.length; i++) {
+    var p = persons[ROLES[i]];
+    if (!p.alive) continue;
+    var seen = lifeSeenIds(s, ROLES[i]);
+    for (var m = Math.max(1, n - 1); m <= n; m++) {
+      var ch = c.story.chapters[m - 1];
+      if (!ch || ch.must) continue;
+      var beats = storyBeats(c, m);
+      var upto = m < n ? beats.length : storyNextBeat(s, beats, ROLES[i], c, ch);
+      for (var k = 0; k < upto; k++) {
+        var f = "sm_" + m + "_" + (k + 1);
+        if (!storyBeatDone(seen, beats[k]) && p.flags.indexOf(f) < 0) p.flags.push(f);
+      }
+    }
+    var cnt = storyMissedCount(p);
+    if (cnt >= 4 && p.flags.indexOf("sm_drift") < 0) p.flags.push("sm_drift");
+    if (cnt >= 8 && p.flags.indexOf("sm_far") < 0) p.flags.push("sm_far");
+  }
 }
 
 /** 从今天起，这一章还剩几个能排主线的日子（关口那天不算，tight 时算；数到 limit 为止） */
@@ -171,8 +243,8 @@ function storyDaysLeft(c: Content, turn: number, last: number, limit: number, ti
  * 今天的主线：{ mirror, qing, mei, force }。挑法同 test/mainline.test.mjs：两个人都在、又在同一件上，
  * 先找头一个够得着的 mirror（两个人标记的并集）；没有就每人各找头一个够得着的 solo（只看自己，alone = 对门不在了）。
  */
-function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): { mirror: string | null; qing: string | null; mei: string | null; force: string[] } {
-  var out = { mirror: null as string | null, qing: null as string | null, mei: null as string | null, force: [] as string[] };
+function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): { mirror: string | null; qing: string | null; mei: string | null; force: string[]; last?: string[] } {
+  var out = { mirror: null as string | null, qing: null as string | null, mei: null as string | null, force: [] as string[], last: [] as string[] };
   var n = storyChapterAt(c, t.age);
   if (n === 0) return out;
   var ch = c.story.chapters[n - 1];
@@ -180,17 +252,22 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
   if (milestone && !tight) return out; // 关口那天让给关口（紧的章除外，见 storyTight）
   var beats = storyBeats(c, n);
   var persons = s.persons!;
+  storyMarkMissed(s, c, n);
   var tt: TimeInfo = { age: t.age, stage: t.stage, season: null } as TimeInfo;
   var at: { [R in Role]?: number } = {};
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i];
     if (!persons[r].alive) continue;
-    var k = storyNextBeat(s, beats, r);
+    var k = storyNextBeat(s, beats, r, c, ch);
     if (k < beats.length && s.turn >= storyOpenTurn(c, ch, k, beats.length)) at[r] = k;
   }
-  var left = function (r: Role) {
+  // 章里剩的日子不够了：must 的章硬塞（force）；能错过的章不硬塞，只记进 last，家里的事不再抢它（world.ts homeFirst）
+  var short = function (r: Role) {
     var remain = beats.length - at[r]!;
     return storyDaysLeft(c, s.turn, storyChapterLast(ch), remain, tight) <= remain;
+  };
+  var left = function (r: Role) {
+    return ch.must && short(r);
   };
   if (persons.qing.alive && persons.mei.alive && at.qing !== undefined && at.qing === at.mei) {
     var both = persons.qing.flags.concat(persons.mei.flags);
@@ -200,6 +277,7 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
     }
     if (out.mirror) {
       if (left("qing") || left("mei")) out.force.push(out.mirror);
+      else if (short("qing") || short("mei")) out.last.push(out.mirror);
       return out;
     }
   }
@@ -212,6 +290,7 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
       if (list[m].kind === "solo" && lifeEligible(list[m], tt, persons[role].flags, {}, { bond: s.bond, alone: alone })) { out[role] = list[m].id; break; }
     }
     if (out[role] && left(role)) out.force.push(out[role]!);
+    else if (out[role] && short(role)) out.last.push(out[role]!);
   }
   return out;
 }
@@ -262,7 +341,7 @@ function storyRoomFromTomorrow(s: LifeState, c: Content, role: Role): boolean {
   if (n === 0 || !s.persons![role].alive) return true;
   var ch = c.story.chapters[n - 1];
   var beats = storyBeats(c, n);
-  var remain = beats.length - storyNextBeat(s, beats, role);
+  var remain = beats.length - storyNextBeat(s, beats, role, c, ch);
   if (remain <= 0) return true;
   return storyDaysLeft(c, s.turn + 1, storyChapterLast(ch), remain, storyTight(c, ch)) >= remain;
 }
@@ -300,6 +379,7 @@ function storyAfter(s: LifeState, c: Content, eventId: string) {
   if (next.mirror === null && w.fate.mirror && storyFindEvent(c, w.fate.mirror) && w.done.indexOf(w.fate.mirror) >= 0) w.fate.mirror = null;
   w.fate.force = next.force.length ? next.force : undefined;
   if (!w.fate.force) delete w.fate.force;
+  storyMarkShown(s, c);
 }
 
 /** 纸带：这一章、今天的下一件事（每个人一句，mirror 两个人是同一句） */

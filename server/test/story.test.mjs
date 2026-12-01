@@ -31,7 +31,10 @@ const byId = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
  *（亲近是走动出来的：一天既没同框也没共鸣就会淡，见 growth.ts）。
  * legacy：上一世留下的传承（不传就是头一世）。
  */
-function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined) {
+// 不按着主线走的人（用户 12-01：自由度高，主线可以错过）：一部分人生里，排上的主线有 skip 成不去。
+// 用种子和事件 id 算，不动 lifeRand 的随机数顺序
+const skipHash = (seed, id) => { let h = seed >>> 0; for (const ch of id) h = (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0); return (h % 100) / 100; };
+function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip = 0) {
   const s = lifeCreate(seed, C, legacy, G("eraPickCohort")(C, seed)); // 五个出生年代都抽（只在某个年代才有的事也要出得来）
   for (let i = 0; i < rerolls; i++) { lifeReroll(s, C, "qing"); lifeReroll(s, C, "mei"); }
   // 老物件会变（atlas.ts）：面前摆着会变的那几件，就带上（先挑变过一回的），链尾那几个藏着的结局才走得到
@@ -71,14 +74,15 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined) {
     // 所以是真把人送过去，而不是在 sceneHeld 里把 trip 的图当成「等着」放过
     const settle = (pe) => { lifeResolveEvent(s, C, pe); w.done.push(pe.eventId); G("outsideAfterEvent")(s, C, pe); };
     // 两个人一块儿被送到海边、乡下：outsideAfterEvent 再给两个人排一件那儿的 mirror（招待所的夜里、露天电影），接着过
-    for (let k = 0; k < 2 && fate.mirror && alive.length === 2 && !w.done.includes(fate.mirror); k++) {
+    const skipToday = (id) => skip > 0 && C.story.events.some((e) => e.id === id && !C.story.chapters[e.chapter - 1].must) && skipHash(seed, id) < skip;
+    for (let k = 0; k < 2 && fate.mirror && alive.length === 2 && !w.done.includes(fate.mirror) && !skipToday(fate.mirror); k++) {
       const ev = byId.get(fate.mirror);
       const choices = { qing: choose(s, "qing", ev), mei: choose(s, "mei", ev) };
       settle({ eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices, shadow: [] });
       seen.push("pair:" + ev.id);
     }
     for (const r of alive) {
-      if (!fate[r]) continue;
+      if (!fate[r] || skipToday(fate[r])) continue;
       const ev = byId.get(fate[r]);
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
@@ -169,6 +173,8 @@ const NEAR = [0.95, 0.7, 0.4, 0.1];
 const hit = new Map(C.events.map((e) => [e.id, 0]));
 const pairEnd = new Map(C.endings.pair.map((e) => [e.id, 0]));
 const lifeEnd = new Map(C.endings.lives.map((e) => [e.id, 0]));
+// 一世的结局 = 两人的结局 × 各自的一生小结（两人不分先后）
+const combos = new Set();
 const flagsSeen = new Map();
 const trackSeen = new Set(); // 40 岁时走在哪条路上
 let turns = 0, evs = 0, mems = 0;
@@ -188,7 +194,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 「两家孩子同岁、一块儿长大」的痕迹（p_kids_tongsui）要上一世两家都有孩子、又在孩子的事上同路，1500 条里只有个位数的人带着投胎，
   // 读它的「暖气片后头」（l_door_marks）跟着内容一动就抽成 0（三扇门那一轮就是，docs/MEANS.md 第八节）：每四串当作有一串上一世留下了这个痕迹
   if (nth === 1 && Math.floor(seed / CHAIN) % 4 === 1 && !(legacy.traces || []).includes("p_kids_tongsui")) legacy.traces = [...(legacy.traces || []), "p_kids_tongsui"];
-  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy);
+  // 每五世里有一世不怎么跟着主线走：排上的主线六成不去（错过的记 sm_，后面读得到）
+  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0);
   legacy = JSON.parse(JSON.stringify(s.legacy));
   assert.equal(s.life, nth + 1);
   for (const id of s.noted) noted.set(id, noted.get(id) + 1);
@@ -199,6 +206,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const r of ["qing", "mei"]) trackSeen.add(lifeTrack(C, s.persons[r], 40).id);
   assert.ok(s.ending, "人生结束时要有结局");
   pairEnd.set(s.ending.pair, pairEnd.get(s.ending.pair) + 1);
+  combos.add([s.ending.pair, ...[...s.ending.lives ? Object.values(s.ending.lives) : []].sort()].join("|"));
   for (const r of ["qing", "mei"]) {
     lifeEnd.set(s.ending.lives[r], lifeEnd.get(s.ending.lives[r]) + 1);
     for (const f of s.persons[r].flags) flagsSeen.set(f, (flagsSeen.get(f) ?? 0) + 1);
@@ -267,6 +275,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const top = Math.max(...pairEnd.values());
   assert.ok(top / LIVES < 0.5, `结局太集中：${[...pairEnd].sort((a, b) => b[1] - a[1])[0].join(" ")}`);
   const pct = (n, d) => ((n / d) * 100).toFixed(1) + "%";
+  // 用户要的是「至少数百种可能的结局」：1500 世里实际走出来的组合数
+  assert.ok(combos.size >= 300, `1500 世只走出 ${combos.size} 种结局组合`);
+  console.log(`  ${LIVES} 世走出 ${combos.size} 种不同的结局（${C.endings.pair.length} 种两人结局 × 各自 ${C.endings.lives.length} 种一生小结）`);
   console.log(`✓ ${LIVES} 条人生（一半乱选、一半性格一致）：平均 ${(turns / LIVES).toFixed(1)} 天 / 遇到 ${(evs / LIVES).toFixed(1)} 个事件 / ${(mems / LIVES).toFixed(1)} 段共同回忆 / 每个事件都出现过`);
   console.log("  结局分布：" + [...pairEnd].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.endings.pair.find((e) => e.id === id).title} ${pct(n, LIVES)}`).join("  "));
   console.log("  一生分布：" + [...lifeEnd].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.endings.lives.find((e) => e.id === id).title} ${pct(n, LIVES * 2)}`).join("  "));

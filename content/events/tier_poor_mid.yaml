@@ -1,0 +1,528 @@
+# 长大以后：清贫、小康人家的人才碰得上的事（docs/MEANS.md 第八、九、十节）。前缀 tp_，伏笔标记 rx_tp_。
+#
+#   清贫「时间是借来的」：放了学看摊挣的那几块、歇着的日子那一上午摊、工钱三成寄回家（send_home）、
+#                       助学贷款（loan）、家里的窟窿记在挣钱的那个人名下，老了孩子往你这儿寄（has_kid）。钱紧的地方都落在一个数上。
+#   小康「什么都够一点」：够交一个月补习费，够借给亲戚一回，不够再押一回住院的押金。
+#                       爸妈那本存折（fam_nest）一辈子动一回：借出去了（摘 fam_nest），三十岁就没有爸妈出的首付；
+#                       十五、十八岁给你念书用了的（nest_used），中年老人住院那天，柜底那本是空的。
+#                       存折搁在柜底（和 kid_mid.yaml 的「这个不动」「两张一块的」是同一本）。
+#
+# 伏笔（前面埋，后面一个阶段收；收的那件权重 9~10，窗口从中年头一两个日子开到头）：
+#   tp_birthday（少年，去了班长的生日）       → rx_tp_came       → tp_reunion（中年，班长又过生日，「你那份有了」）
+#   tp_raise（青年，涨的工钱多寄回家）         → rx_tp_sent_more  → tp_passbook（中年，你妈身上那件棉袄）
+#   tp_wall_loan（青年，借条上是你的名字）     → rx_tp_owe        → tp_owe_son（中年，表舅的儿子上门）
+#   tp_plaster（青年，你爸的腰拖着）          → rx_tp_plaster    → tp_back（中年，半盒膏药）
+#   tp_mid_cousin（青年，借钱给表哥）          → rx_tp_lent       → tp_mid_repaid（中年，先还一半）
+# 收线都放在中年：老年一辈子只有四五个日子，还有各家的回声事件（权重 10）争着，收线的放老年只收得回一半上下。
+#
+# 都是各自碰上的（solo），不写 where。读关口标记的（nest_used 十五 / 十八岁、学校那几样十五岁）
+# minAge 都在那道关之后一岁起。tp_back 不读关口标记，从三十岁那天傍晚起（when），多一个日子；
+# 少年的事别从十二岁起（十二岁是关口，没写 where 的会在那天早上冒出来）。
+# 老年三件都从六十一岁起，躲开退休那天。老楼第五章就拆了，老年的事不写老屋。
+# 写法守文风手册：说事不说情，不哭穷不炫富，钱只落在一个数上。
+
+# ======================== 清贫：少年 ========================
+
+- id: tp_birthday
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 15, flags: [fam_poor] }
+  title: 一人两块
+  text: 班长过生日，请半个班去他家。大伙凑钱买个文具盒，一人两块。你兜里是这礼拜看摊挣的三块。
+  options:
+    - id: pay
+      text: 交上两块
+      tags: [gentle]
+      cost: 2
+      effects: { self: { charm: 0.5, mood: 3 }, flags: [rx_tp_came] }
+    - id: carve
+      text: 削只木头船带去
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -8 }, flags: [rx_tp_came] }
+    - id: skip
+      text: 说那天得看摊
+      tags: [responsible]
+      effects: { self: { mood: -4 }, money: 1 }
+
+# 没过桥上重点的（家门口的高中、中专、职专）：歇着的日子在早市看一上午菜摊（tracks.yaml 的 restDuty 落在 veg_stall），碰上上了重点的同桌。
+# 不写路口的袜子鞋垫摊：那是 pl_st_cloth（放了学在路口，冲路过的同学招手）
+- id: tp_deskmate
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 16, maxAge: 17, flags: [fam_poor], notFlags: [school_far, dropout, aid] }
+  title: 胸前的校徽
+  text: 礼拜天早市上你看着菜摊，碰上初中的同桌。他胸前别着重点高中的校徽，站在摊前问你现在在哪儿念。
+  options:
+    - id: gift
+      text: 装一兜菜让他带回去
+      tags: [gentle]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: borrow
+      text: 跟他借重点的卷子
+      tags: [competitive]
+      effects: { self: { mind: 0.5, energy: -6 } }
+    - id: pass
+      text: 低头接着码菜
+      tags: [solitude]
+      effects: { self: { mood: -3 }, money: 1 }
+
+# ======================== 清贫：青年 ========================
+
+# 背着助学贷款上大学的（loan：清贫、没拿过助学金）
+- id: tp_loan_trip
+  kind: solo
+  stage: young
+  weight: 3
+  requires: { minAge: 19, maxAge: 21, flags: [loan] }
+  title: 贷款单子
+  text: 放暑假，同宿舍的约着去爬山，住两晚，一人十二块。你的助学贷款单子还压在枕头底下。
+  options:
+    - id: go
+      text: 跟着去
+      tags: [adventure]
+      cost: 12
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: day
+      text: 只去一天，当天回
+      tags: [gentle]
+      cost: 4
+      effects: { self: { mood: 3 } }
+    - id: work
+      text: 留下找个暑期活
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -10 }, money: 5 }
+    - id: library
+      text: 守着空宿舍看书
+      tags: [solitude]
+      effects: { self: { mind: 0.4, mood: -3 } }
+
+# 工钱三成寄回家（send_home 从二十二岁起乘）：头一回涨工钱，多出来的那一截怎么分
+- id: tp_raise
+  kind: solo
+  stage: young
+  weight: 4
+  requires: { minAge: 23, maxAge: 28, flags: [send_home], notFlags: [no_job, laid_off] }
+  title: 多出来的三块
+  text: 干到第二年，工钱头一回涨了，一个月多出三块。你在灯底下算：照说好的，这三块里有一块是家里的。
+  options:
+    - id: all
+      text: 三块全寄回去
+      tags: [responsible]
+      cost: 2
+      effects: { self: { mood: 3 }, flags: [rx_tp_sent_more] }
+    - id: two
+      text: 寄两块，留一块
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 2 }, flags: [rx_tp_sent_more] }
+    - id: school
+      text: 留两块，买本技术书
+      tags: [competitive]
+      effects: { self: { mind: 0.4, energy: -6 } }
+    - id: quiet
+      text: 这回先不跟家里说
+      tags: [solitude]
+      effects: { self: { mood: -3 }, money: 1 }
+
+# 家里的窟窿记在挣钱的那个人名下：借了，中年还在还（rx_tp_owe）；不借，就拿积蓄或者拿力气填
+- id: tp_wall_loan
+  kind: solo
+  stage: young
+  weight: 4
+  requires: { minAge: 24, maxAge: 29, flags: [fam_poor] }
+  title: 借条上的名字
+  text: 家里后墙渗水，墙皮掉了一大片。重新抹一遍要二十，你爸跟表舅开了口，借条上写的是你的名字。
+  options:
+    - id: sign
+      text: 签了，往后从工钱里还
+      tags: [responsible]
+      effects: { self: { mood: -2 }, flags: [rx_tp_owe] }
+    - id: half
+      text: 先拿积蓄垫一半
+      tags: [patient]
+      cost: 10
+      effects: { self: { mood: 2 }, flags: [rx_tp_owe] }
+    - id: all
+      text: 拿积蓄全垫上，不借了
+      tags: [competitive]
+      cost: 20
+      effects: { self: { mood: 4 } }
+    - id: self
+      text: 下了班自己和灰抹墙
+      tags: [adventure]
+      effects: { self: { body: 0.5, energy: -12, mood: -2 } }
+
+# 爸的病拖着：三个选项都拖（rx_tp_plaster），到了中年自己的腰也疼起来
+- id: tp_plaster
+  kind: solo
+  stage: young
+  weight: 4
+  requires: { minAge: 23, maxAge: 29, flags: [fam_poor], notFlags: [parent_gone] }
+  title: 一盒膏药
+  text: 你爸的腰疼了两年，一直贴膏药，不肯上医院。他说拍一回片子的钱，够你妈买半年菜。
+  options:
+    - id: xray
+      text: 硬拉他去拍片子
+      tags: [responsible]
+      cost: 10
+      effects: { self: { mood: -2 } }
+    - id: plaster
+      text: 买两盒好点的膏药
+      tags: [patient]
+      cost: 2
+      effects: { self: { mood: 2 }, flags: [rx_tp_plaster] }
+    - id: shift
+      text: 回去替他干几天活
+      tags: [gentle]
+      effects: { self: { body: 0.3, energy: -12 }, flags: [rx_tp_plaster] }
+    - id: wait
+      text: 等过了年再说
+      tags: [solitude]
+      effects: { self: { mood: -2 }, flags: [rx_tp_plaster] }
+
+# ======================== 清贫：中年 ========================
+
+# 收 tp_raise：多寄回去的那一截，变成了你妈身上的一件东西。
+# 不写「钱一张没动、原样攒着」：kid_mid 的「两张一块的」、tier_rich 的「那沓饭钱」已经是这一手
+- id: tp_passbook
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_poor, rx_tp_sent_more], notFlags: [parent_gone] }
+  title: 袖口
+  text: 吃饭的时候，你妈身上还是那件蓝棉袄，拿你那几年多寄回来的钱做的。袖口磨得发亮了。
+  options:
+    - id: buy
+      text: 拉她去买件新的
+      tags: [responsible]
+      cost: 6
+      effects: { self: { mood: 3 }, drop: [rx_tp_sent_more] }
+    - id: mend
+      text: 吃完饭，给她补补袖口
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -8 }, drop: [rx_tp_sent_more] }
+    - id: eat
+      text: 低头吃饭，没提
+      tags: [solitude]
+      effects: { self: { mood: 1 }, drop: [rx_tp_sent_more] }
+
+# 收 tp_wall_loan：中年还在还的账
+- id: tp_owe_son
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [fam_poor, rx_tp_owe] }
+  title: 不是来要账的
+  text: 表舅的儿子上门，进门先说：「不是来要账的。」他爸上个月走了。借条还压在你家玻璃板底下。
+  options:
+    - id: pay
+      text: 把剩下的都还上
+      tags: [responsible]
+      cost: 12
+      effects: { self: { mood: 5 }, drop: [rx_tp_owe] }
+    - id: help
+      text: 下了班去他家帮几天忙
+      tags: [patient]
+      effects: { self: { body: 0.3, mood: 2, energy: -10 }, drop: [rx_tp_owe] }
+    - id: meal
+      text: 留他吃顿饭，账没提
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: -2 }, drop: [rx_tp_owe] }
+
+# 收 tp_plaster：拖着的那盒膏药
+- id: tp_back
+  kind: solo
+  stage: middle
+  when: [930, 1320]
+  weight: 10
+  requires: { minAge: 30, flags: [fam_poor, rx_tp_plaster] }
+  title: 半盒膏药
+  text: 你弯腰提了桶水，腰半天没直起来。柜子里翻出半盒膏药，是你爸那年剩下的。
+  options:
+    - id: stick
+      text: 撕一贴，早点躺下
+      tags: [patient]
+      effects: { self: { mood: 3, energy: 5 }, drop: [rx_tp_plaster] }
+    - id: xray
+      text: 去医院拍个片子
+      tags: [responsible]
+      cost: 8
+      effects: { self: { body: 0.5, mood: 2 }, drop: [rx_tp_plaster] }
+    - id: work
+      text: 贴上，明天接着干活
+      tags: [competitive]
+      effects: { self: { body: -0.3, mood: -2 }, money: 2, drop: [rx_tp_plaster] }
+
+# 收 tp_birthday：去过班长的生日。还是班长过生日、还是大伙凑钱，一人两块换成了一人十块。
+# 不写同学聚会：m_class_reunion、pl_ac 的同学会、f_tal_plain_reunion（有人记得你垫过学费）已经有三件
+- id: tp_reunion
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [fam_poor, rx_tp_came] }
+  title: 一人十块
+  text: 班长过生日，老同学凑钱买礼，一人十块。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」
+  options:
+    - id: insist
+      text: 硬把十块塞过去
+      tags: [competitive]
+      cost: 10
+      effects: { self: { charm: 0.5, mood: 2 }, drop: [rx_tp_came] }
+    - id: toast
+      text: 笑着坐下，给他倒酒
+      tags: [gentle]
+      effects: { self: { mood: 5 }, drop: [rx_tp_came] }
+    - id: boat
+      text: 回去削只木头船补上
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 4, energy: -10 }, drop: [rx_tp_came] }
+
+# ======================== 清贫：老年 ========================
+
+# 工钱三成寄回家（send_home）的那一头倒过来：孩子往你这儿寄。
+# 不写房本留给谁：老楼第五章就拆了（home_old 的老屋到老年已经没了），「交给谁」也有 lv_old_shop 了
+- id: tp_old_house
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { minAge: 61, flags: [fam_poor, has_kid] }
+  title: 一个数
+  text: 孩子寄来一张汇款单。跟你当年往家里寄的，是一个数。
+  options:
+    - id: save
+      text: 取出来存上
+      tags: [responsible]
+      effects: { self: { mood: 3 }, money: 6 }
+    - id: treat
+      text: 买两盒点心寄给孙辈
+      tags: [gentle]
+      effects: { self: { mood: 4 }, money: 2 }
+    - id: back
+      text: 原样退回去
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+
+# ======================== 小康：少年 ========================
+
+# 小康人家念书那几年：家里按月寄生活费，不多不少。能不能攒下一截，是二十二岁那道关上垫不垫得起头一年的钱
+- id: tp_mid_allowance
+  kind: solo
+  stage: young
+  weight: 8
+  # 只给念大学的：当兵、中专分配、职专、复读、先干着的人没有「家里给生活费」这回事（评审 #98）
+  requires: { minAge: 19, maxAge: 21, flags: [uni_away], notFlags: [fam_rich, fam_poor] }
+  title: 生活费
+  text: 家里按月寄来的生活费不多不少。汇款单背面总有一行字：别省着，吃好。
+  options:
+    - id: save
+      text: 每月扣下一截存着
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 4 }
+    - id: books
+      text: 都换成了书
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 2 } }
+    - id: eat
+      text: 照那行字，吃好
+      tags: [gentle]
+      effects: { self: { body: 0.5, mood: 4 } }
+
+- id: tp_mid_allowance_home
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 21, flags: [uni_near], notFlags: [fam_rich, fam_poor] }
+  title: 生活费
+  text: 每月头一天，饭桌上压着一个信封，生活费不多不少。信封背面总有一行字：别省着，吃好。
+  options:
+    - id: save
+      text: 每月扣下一截存着
+      tags: [patient]
+      effects: { self: { mood: -2 }, money: 4 }
+    - id: books
+      text: 都换成了书
+      tags: [solitude]
+      effects: { self: { mind: 0.5, mood: 2 } }
+    - id: eat
+      text: 照那行字，吃好
+      tags: [gentle]
+      effects: { self: { body: 0.5, mood: 4 } }
+
+- id: tp_mid_tutor
+  kind: solo
+  stage: teen
+  weight: 3
+  requires: { minAge: 13, maxAge: 15, notFlags: [fam_rich, fam_poor] }
+  title: 先交一个月
+  text: 数学老师在家里开了补习班，一个月六块。你妈算了一晚上账，说先交一个月，看看成绩。
+  options:
+    - id: push
+      text: 这一个月拼命学
+      tags: [competitive]
+      effects: { self: { mind: 0.5, energy: -10 } }
+    - id: more
+      text: 压岁钱出两块，再续一个月
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mind: 0.8 } }
+    - id: share
+      text: 回来讲给对门听
+      tags: [gentle]
+      effects: { self: { mind: 0.3 }, other: { mind: 0.3 }, bond: { close: 1 } }
+
+# ======================== 小康：青年 ========================
+
+# 那笔钱动给谁：借出去了，三十岁就没有爸妈出的首付（摘 fam_nest）
+- id: tp_mid_cousin
+  kind: solo
+  stage: young
+  weight: 3
+  requires: { minAge: 23, maxAge: 28, flags: [fam_nest], notFlags: [fam_rich, fam_poor] }
+  title: 舅妈坐了一下午
+  text: 表哥要结婚，还差一截钱。舅妈在你家坐了一下午。她一走，你妈拉开柜门看了一眼，又看看你。
+  options:
+    - id: lend
+      text: 让你妈借给舅妈
+      tags: [gentle]
+      effects: { self: { mood: 2 }, drop: [fam_nest], flags: [rx_tp_lent] }
+    - id: part
+      text: 从自己的积蓄里拿
+      tags: [responsible]
+      cost: 5
+      effects: { self: { charm: 0.3 }, flags: [rx_tp_lent] }
+    - id: keep
+      text: 说那笔钱得留着
+      tags: [patient]
+      effects: { self: { mood: -3 } }
+    - id: door
+      text: 去问问对门怎么看
+      tags: [adventure]
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
+
+# ======================== 小康：中年 ========================
+
+# 收 tp_mid_cousin
+- id: tp_mid_repaid
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 31, flags: [rx_tp_lent], notFlags: [fam_rich, fam_poor] }
+  title: 先还一半
+  text: 表哥上门，把一个信封搁在桌上：「当年那笔，先还一半。」他头发白了不少。
+  options:
+    - id: take
+      text: 收下
+      tags: [patient]
+      effects: { self: { mood: 2 }, money: 4, drop: [rx_tp_lent] }
+    - id: kid
+      text: 收下，塞给他孩子一份
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 }, money: 2, drop: [rx_tp_lent] }
+    - id: back
+      text: 推回去，留他吃饭
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 5 }, drop: [rx_tp_lent] }
+
+# 那本存折到了三十岁以后还在（十五、十八、二十几、三十岁都没动）：给你还是留着养老
+- id: tp_mid_ask
+  kind: solo
+  stage: middle
+  weight: 4
+  requires: { minAge: 31, maxAge: 48, flags: [fam_nest], notFlags: [fam_rich, fam_poor, parent_gone] }
+  title: 柜底那本
+  text: 你爸出院那天，把柜底那本存折摊在桌上：「这笔钱，给你，还是留着我们养老？」
+  options:
+    - id: keep
+      text: 让他们留着养老
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+    - id: take
+      text: 先拿来贴补家用
+      tags: [responsible]
+      effects: { self: { mood: -2 }, money: 8, drop: [fam_nest] }
+    - id: kid
+      text: 存给孩子念书
+      tags: [patient]
+      requires: { flags: [has_kid] }
+      effects: { self: { mood: 5 }, drop: [fam_nest] }
+
+# 十五、十八岁动过那笔钱的（nest_used）：老人住院那天，柜底那本是空的。有托对门的选项，五十岁以后也碰得上，对门得还在（alone: false）
+# 半夜那通电话（middle.yaml 的 m_parent_ill，打 parent_sick）先来过的不再碰这一件，免得一辈子里老人住两回院；为这个权重 4 提到 7
+- id: tp_mid_deposit
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 31, flags: [nest_used], notFlags: [parent_gone, parent_sick], alone: false }
+  title: 押金
+  text: 你妈住院，要先交一笔押金。柜底那本存折早空了，当年给你念书用了。
+  options:
+    - id: pay
+      text: 自己全掏了
+      tags: [responsible]
+      cost: 15
+      effects: { self: { mood: -2 } }
+    - id: half
+      text: 先交一半，剩下的欠着
+      tags: [patient]
+      cost: 8
+      effects: { self: { mood: -4 } }
+    - id: door
+      text: 托对门先垫上
+      tags: [gentle]
+      effects: { self: { mood: -2 }, other: { mood: -2 }, bond: { close: 1 } }
+    - id: ask
+      text: 跟大夫说缓两天
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: -6 } }
+
+# ======================== 小康：老年 ========================
+
+# 那本存折一辈子没动过的（十五、十八、二十几、三十岁、中年都留着 fam_nest）
+- id: tp_old_nest
+  kind: solo
+  stage: old
+  weight: 5
+  requires: { minAge: 61, flags: [fam_nest], notFlags: [fam_rich, fam_poor] }
+  title: 没动过的数
+  text: 那本存折，如今归你收着了。最后一行的数，几十年没动过。
+  options:
+    - id: take
+      text: 取出来过日子
+      tags: [responsible]
+      effects: { self: { mood: 3 }, money: 8, drop: [fam_nest] }
+    - id: grand
+      text: 换成孙辈的名字
+      tags: [gentle]
+      requires: { flags: [has_kid] }
+      effects: { self: { mood: 6 }, drop: [fam_nest] }
+    - id: keep
+      text: 压回柜底
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+
+# 十五、十八岁那笔钱给你念了书的（nest_used）：老了，那所学校来要钱。
+# 不再写「翻出空存折、最后一行是交学费那天」本身：中年的「押金」已经揭过这一回，这里给它一个要拿主意的场合
+- id: tp_old_newbook
+  kind: solo
+  stage: old
+  weight: 5
+  requires: { minAge: 61, flags: [nest_used] }
+  title: 募捐的单子
+  text: 母校寄来一张募捐的单子。当年交学费的那本存折，你还收着。
+  options:
+    - id: give
+      text: 照当年那个数捐一份
+      tags: [responsible]
+      cost: 10
+      effects: { self: { mood: 5 } }
+    - id: visit
+      text: 坐车回去看看
+      tags: [adventure]
+      effects: { self: { body: 0.5, mood: 4, energy: -8 } }
+    - id: keep
+      text: 把单子夹进存折里
+      tags: [patient]
+      effects: { self: { mood: 3 } }

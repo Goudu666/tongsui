@@ -22,10 +22,17 @@
 
 - event: c_exam
   option: cram
-  stat: mind
+  stat: luck
   dc: 5
-  pass: 卷子发下来，最后一道大题全班就你一个人对了。
-  fail: { text: 熬到后半夜。考场上困得把名字写串了行。, self: { energy: -10, mood: -5 } }
+  pass: 老师扫了一眼签字，翻过去了。草稿纸上，那个名字你描了三遍。
+  fail: { text: 老师一眼就认出来了：大人的字没这么工整。, self: { mood: -8 } }
+
+- event: c_frozen_persimmon
+  option: bite
+  stat: luck
+  dc: 5
+  pass: 大人关窗户前往外看了一眼，没吭声。
+  fail: { text: 大人一数，七个。你嘴边还沾着柿子皮。, self: { mood: -5 } }
 
 - event: c_river_swim
   option: jump
@@ -74,8 +81,8 @@
   option: steady
   stat: charm
   dc: 6
-  pass: 绷住了。台下的笑是冲着包袱来的。
-  fail: { text: 没绷住，自己先乐了。台下笑得比包袱还响。, self: { mood: 3 } }
+  pass: 绷住了。台下的笑是冲着伯伯那句来的。
+  fail: { text: 没绷住，自己先乐了。台下笑得比刚才还响。, self: { mood: 3 } }
 
 - event: t_gaokao
   option: redo
@@ -89,15 +96,22 @@
   option: guankou
   stat: charm
   dc: 6
-  pass: 一口气没换。上铺的鼓掌，床板直往下掉灰。
-  fail: { text: 背到第七道菜卡了壳，上铺的替你接了下半句。, self: { mood: -3 } }
+  pass: 上铺的「哦」了一声，缩回去了，再没问过。
+  fail: { text: 越说越乱，上铺的笑出了声。往后谁接电话都喊：对门的找你。, self: { mood: -3 } }
 
 - event: y_crossroad
   option: quit
   stat: luck
   dc: 5.5
   pass: 头一个月就开了张。
-  fail: { text: 铺子撑了半年。关门那天，你把招牌扛回了家。, self: { mood: -10 }, flags: [] }
+  fail: { text: 铺子撑了半年。关门那天，你把招牌扛回了家。, self: { mood: -10 }, flags: [rx_r3_sign] }
+
+- event: pl_rt_note
+  option: talk
+  stat: charm
+  dc: 6
+  pass: 房东把条子拿回去，说今年先不动。
+  fail: { text: 房东听完点点头，说别家都涨了两成。, self: { mood: -5 } }
 
 # ---------- 中年 ----------
 - event: m_layoff
@@ -151,6 +165,14 @@
   pass: 头一年就见了回头钱。
   fail: { text: 头一年赔进去一半本钱。他说，明年就好了。, flags: [own_shop, quit_job, shop_shaky] }
 
+# 二十几岁没跟停薪留职的同事走、三十几岁他又来了（eras.yaml lv_sea_back）：顶替 lv_sea，手气照样要看，门脸已经三间，难度低半档
+- event: lv_sea_back
+  option: go
+  stat: luck
+  dc: 5
+  pass: 头一个月，你看的那间流水最多。
+  fail: { text: 年底盘账，三间关了一间，是你看的那间。, flags: [own_shop, quit_job, shop_shaky] }
+
 - event: lv_shop_month
   option: hold
   stat: luck
@@ -186,3 +208,32 @@
   dc: 5.5
   pass: 猜对了。他把书合上：以后放了学上来坐坐。
   fail: { text: 猜错了。他笑了笑，说这个字他小时候也念错过。, flags: [ch_scholar] }
+
+# ---------- 三档童年的替身（kid_poor.yaml、kid_rich.yaml）：照原件 c_first_fight、c_exam ----------
+- event: kp_fight_coins
+  option: fight
+  stat: body
+  dc: 5
+  pass: 你一头撞过去，钱在手心里攥出了汗。酱油打回来了。
+  fail: { text: 没打过。五毛钱没了，你在副食店门口站到天黑。, self: { mood: -8 } }
+
+- event: kp_exam_fee
+  option: cram
+  stat: mind
+  dc: 5
+  pass: 卷子发下来，你从头做到尾，没抬过头。
+  fail: { text: 熬到后半夜。考场上一道应用题算了三遍，三个数。, self: { energy: -10, mood: -5 } }
+
+- event: kr_fight
+  option: fight
+  stat: body
+  dc: 5
+  pass: 你一脑袋顶过去，领头的坐在了地上。铅笔还攥在手里。
+  fail: { text: 没打过。铅笔断成两截，回家说是自己掰的。, self: { mood: -8 } }
+
+- event: kr_exam
+  option: cram
+  stat: mind
+  dc: 5
+  pass: 卷子发下来，最后那道大题，你妈买的那套里做过。
+  fail: { text: 题做到后半夜。考场上一闭眼，全是没做完的那几页。, self: { energy: -10, mood: -5 } }

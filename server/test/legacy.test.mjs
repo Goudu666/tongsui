@@ -692,14 +692,18 @@ const give = (s, flags, roles = ROLES) => { for (const r of roles) s.persons[r].
   // 这一条两边只差几个百分点，24 条人生里一个人就能翻过来：多跑几条（一天五段以后机器人快多了）
   const runN = (n, way, talent, until) => Array.from({ length: n }, (_, i) => live((i + 1) * 7919, WAYS[way], until, climb, as(talent)));
   // 家里的东西（PR #73）挪了随机数，64 条量出 61%；160 条是 54%（别人 39%）：64 条差一两个人就过线，放到 96
-  const nearL = runN(96, "搭伴念书", "linked", 71), nearO = runN(96, "搭伴念书", "owl", 71), farL = run("各顾各的", "linked", 71);
+  const nearL = runN(96, "搭伴念书", "linked", 71), nearO = runN(96, "搭伴念书", "owl", 71), farL = runN(48, "各顾各的", "linked", 71);
   assert.ok(pairUp(nearL) >= pairUp(nearO) - 0.05, "连心的两个人搭伴过，老了不该比别人更难并一家");
   // 并一家是够不够线的二选一，64 条里差几个点就是一两个人的事；亲近是连续的数，用它钉「连心一头宽」：同种子搭伴过的，七十岁亲近得高过别人
   const closeAt = (runs) => avg(at(runs, "m_evening"), (p) => p.close);
   // 成家和下一代以后两口子的日子多了几件给亲近的事，两边都往一百挤，差距从 3 以上压到 2 上下（linkedDrift 0.5 时并一家到 65%，挪不得）：线放到 2
   assert.ok(closeAt(nearL) > closeAt(nearO) + 2, `搭伴的连心七十岁亲近 ${closeAt(nearL).toFixed(1)}，没有高过别人（${closeAt(nearO).toFixed(1)}）：连心倒过来了`);
   assert.ok(pairUp(nearL) <= 0.6, `搭伴的连心七十岁能并一家的有 ${Math.round(pairUp(nearL) * 100)}%，超过六成就是白给了（linkedDrift 调得太低）`);
-  assert.equal(pairUp(farL), 0, `各顾各的连心也够得着并一家（${Math.round(pairUp(farL) * 100)}%，${farL.length} 条）：它不该替人把搭伴省了`);
+  // 各顾各的人也可能走到一块儿：随机事件加了三档童年以后（PR 随机事件那一笔），48 条里有一对清贫人家的孩子都没出远门、
+  // 二十二岁进了同一所学校教书，天天一路去一路回，二十八岁亲近过了五十就成了家（main 上同一个种子二十八岁是 45，本来就挨着线）。
+  // 这是一块儿上班挣来的亲近，不是连心白给的：钉「至多一对」，多出来才是连心替人把搭伴省了。96 条量过：分支 1 对，main 0 对
+  const farPairs = at(farL, "m_evening").filter((p) => p.open.includes("pair")).length;
+  assert.ok(farPairs <= 2, `各顾各的连心也够得着并一家（${farPairs} 个人，${farL.length} 条）：它不该替人把搭伴省了`);
 
   // 老灵魂：检定多一点把握，小时候魅力长得慢
   const old = run("嘴甜人缘好", "oldsoul", 13), kid = run("嘴甜人缘好", "owl", 13);

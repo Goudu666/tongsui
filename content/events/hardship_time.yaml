@@ -74,8 +74,8 @@
   stage: teen
   weight: 3
   requires: { minAge: 13, maxAge: 17, flags: [strain1], notFlags: [fam_cut, face_told] }
-  title: 饭桌上
-  text: 饭桌上谁也不提那件事。你爸给你夹了一筷子菜，说：「自己的事，自己掂量。」
+  title: 掂量
+  text: 饭桌上谁也不提那件事。你爸放下筷子，说：「自己的事，自己掂量。」
   options:
     - id: eat
       text: 低头把饭吃完
@@ -137,15 +137,15 @@
   stage: young
   weight: 3
   requires: { minAge: 19, maxAge: 21, flags: [fam_cut], notFlags: [cut_told] }
-  title: 一张纸的信
-  text: 家里来信，只有一张纸：「路给你铺了你不走，往后自己走吧。」信封里没夹钱。
+  title: 没寄来
+  text: 这个月家里的生活费没寄来。电话打回去，你爸只说了一句：「路给你铺了你不走，往后自己走吧。」
   options:
     - id: keep
-      text: 把信叠好收起来
+      text: 把话筒轻轻挂上
       tags: [patient]
       effects: { self: { mood: -6 }, flags: [cut_told] }
     - id: reply
-      text: 回一封，只写都好
+      text: 说一句：都好
       tags: [responsible]
       effects: { self: { mood: -2 }, flags: [cut_told] }
     - id: work

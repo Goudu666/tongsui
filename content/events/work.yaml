@@ -74,26 +74,7 @@
       tags: [patient]
       effects: { self: { mood: 2 } }
 
-- id: cr_pull_gift
-  kind: solo
-  stage: middle
-  weight: 2
-  requires: { minAge: 31, maxAge: 35, flags: [job_pull, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
-  title: 两盒点心
-  text: 有人提着两盒点心找到家里，托你给他孩子安排个工作。你当年也是这么进的门。
-  options:
-    - id: help
-      text: 收下，帮着问问
-      tags: [gentle]
-      effects: { self: { charm: 0.3, mood: -2 } }
-    - id: back
-      text: 点心原样退回去
-      tags: [competitive]
-      effects: { self: { mood: 2 } }
-    - id: exam
-      text: 让孩子先去考一回
-      tags: [responsible]
-      effects: { self: { mind: 0.2, charm: 0.2 } }
+# 31~35 岁升了一级（rank1）以后那一件，由 circle.yaml 的 c_ask_door_pull（楼道里递烟：「听说你们那儿是托人进的？」）顶上
 
 # ======================== 教书（26 心智魅力各半；36 心智七成） ========================
 
@@ -165,10 +146,10 @@
 - id: cr_trade_price
   kind: solo
   stage: middle
-  weight: 2
+  weight: 4   # 31~35 岁、rank1 的才碰得上，2 的时候 400 世一回没碰上（同 cr_desk_form）
   requires: { minAge: 31, maxAge: 35, flags: [job_trade, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
   title: 一个价
-  text: 隔壁门脸卖一样东西的郑老板过来商量：两家别再压价了，定一个数。
+  text: 隔壁门脸卖一样东西的老板过来商量：两家别再压价了，定一个数。
   options:
     - id: agree
       text: 跟他一起定价
@@ -209,7 +190,7 @@
 - id: cr_craft_brother
   kind: solo
   stage: middle
-  weight: 2
+  weight: 8   # 手艺升了一级的人少，又只有 33 岁一个日子：2、4 的时候 story.test 1500 世里一回也没出来（要求每件事至少一回）
   requires: { minAge: 31, maxAge: 35, flags: [job_craft, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
   title: 师兄的活
   text: 老主顾拿来一件修坏了的东西，问你还能不能救。底下的手法你认得，是师兄的。
@@ -253,7 +234,7 @@
 - id: cr_labor_nephew
   kind: solo
   stage: middle
-  weight: 2
+  weight: 5
   requires: { minAge: 31, maxAge: 35, flags: [job_labor, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
   title: 歪了三层
   text: 包工头把外甥塞给你带。外甥戴着耳机砌墙，砌歪了三层，自己没发觉。
@@ -321,9 +302,9 @@
 - id: cr_factory_night
   kind: solo
   stage: middle
-  weight: 2
+  weight: 4   # 同 cr_trade_price
   requires: { minAge: 31, maxAge: 35, flags: [job_succeed, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
-  title: 半夜的电话
+  title: 三号机
   text: 半夜车间来电话，三号机又停了。值班的在那头说：就你听得出是哪儿的毛病。
   options:
     - id: go
@@ -342,7 +323,7 @@
 - id: cr_factory_model
   kind: solo
   stage: middle
-  weight: 2
+  weight: 4   # 37~44 岁、rank2 的才碰得上（同 cr_trade_price）
   requires: { minAge: 37, maxAge: 44, flags: [job_succeed, rank2], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
   title: 一个名额
   text: 车间分到一个先进名额。你够格，干了快三十年的曹师傅也够格，下个月他就退了。
@@ -386,7 +367,7 @@
 - id: cr_odd_shifu
   kind: solo
   stage: middle
-  weight: 2
+  weight: 4   # 同 cr_trade_price
   requires: { minAge: 31, maxAge: 35, flags: [job_odd, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
   title: 头一回被叫师傅
   text: 仓库新来了几个比你小十岁的，管事的让你带。他们张口叫你师傅，你愣了一下才应。
@@ -620,15 +601,15 @@
   stage: young
   weight: 2
   requires: { minAge: 27, maxAge: 29, notFlags: [rank1, left_city, own_shop, own_stall, no_job, laid_off] }
-  title: 多夹一块
-  text: 跟你同一年干上这一行的，都往上走了一步。饭桌上你妈什么也没问，往你碗里多夹了一块鱼。
+  title: 门后的衬衫
+  text: 跟你同一年干上这一行的，都往上走了一步。你妈什么也没问，晚上把你明天穿的衬衫熨好，挂在了门后。
   options:
     - id: eat
-      text: 闷头把鱼吃了
+      text: 穿上它照常去上班
       tags: [patient]
       effects: { self: { mood: 3 } }
     - id: again
-      text: 吃完回屋琢磨
+      text: 关上门，接着琢磨
       tags: [competitive]
       effects: { self: { mind: 0.2, body: 0.2, energy: -6 } }
     - id: roof

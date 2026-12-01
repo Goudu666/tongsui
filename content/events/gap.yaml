@@ -1,0 +1,566 @@
+# 对门家境不一样：两个人一起碰上的事（gp_ 前缀，docs/MEANS.md 第八、九节）。
+#
+# 两个玩家住对门，投胎各抽各的人家。同一件事落在两家孩子身上不一样，看两个人怎么接住对方。
+# requires 看两个人标记的并集（server/src/world.ts、outside.ts）：
+#   殷实 × 清贫：flags: [fam_rich, fam_poor]
+#   殷实 × 小康：flags: [fam_rich] + either: { notFlags: [fam_rich, fam_poor] }
+#   清贫 × 小康：flags: [fam_poor] + either: { notFlags: [fam_rich, fam_poor] }
+# 两位玩家读同一段字：正文、共鸣、错位里不写「你家」「你爸」「你妈」，也不说谁富谁穷，
+# 用东西说话（一双鞋前头补过、三十六色和十二色），让两个人自己对号入座。
+# 选项的 requires 只看选的人：殷实人家的孩子多一条「拿家里的钱」，清贫人家的孩子多一条只有他会的；每件至少留两条谁都能选的。
+#
+# 钟点：六到十四岁，殷实人家放了学是爸妈报的班、清贫人家放了学帮家里，日程都拖到傍晚（tracks.yaml）；
+# 小康人家三点半就散了。所以这几件挑的是两个人都空着的那几段：早上、上午头上，殷实 × 清贫还有天黑以后。
+#
+# 伏笔三条（收线的那件权重 10）。少年的日子一多半被主线占着（主线的 mirror 没过就天天排在前头，第三章过桥、纸条在晚上），
+# 抽中了就得当天碰上，所以收线的放在楼道、钟点放宽到一整天；「两只手」是早读课，只能在教室。
+# 殷实 × 小康这一对，少年时候主线第三章压得最狠（量过：抽中的四件里三件被顶掉），金蜡笔那条收在青年。
+#   殷实 × 清贫 gp_lamp「边走边背今天学的」打 rx_gp_lesson → 少年 gp_answer「两只手」
+#   清贫 × 小康 gp_subscribe「填一份，两个人看」「掏攒的钱订一份」打 rx_gp_mag → 少年 gp_mag「二十块」
+#   殷实 × 小康 gp_crayon「凑到一张桌上画」「把金的掰一半给对门」打 rx_gp_gold → 青年 gp_oldbox「两张旧画」
+
+# ======================== 童年 ========================
+
+# 殷实 × 清贫：午饭
+- id: gp_lunchbox
+  kind: mirror
+  stage: childhood
+  where: classroom
+  when: [690, 780]
+  hint: 教室里一股饭菜味儿。
+  weight: 2
+  requires: { minAge: 6, maxAge: 11, flags: [fam_rich, fam_poor] }
+  title: 两个饭盒
+  text: 中午，教室里各掀各的饭盒。一个盒里码着两块排骨，一个盒里是半盒白菜粉条，底下压着个馒头。
+  options:
+    - id: swap
+      text: 换着吃
+      tags: [adventure]
+      effects: { self: { mood: 3 }, other: { mood: 3 } }
+    - id: give
+      text: 夹一筷子过去
+      tags: [gentle]
+      effects: { self: { mood: -1 }, other: { mood: 5 }, bond: { close: 1 } }
+    - id: fast
+      text: 扒完了去操场
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -4 } }
+    - id: more
+      text: 让家里明天多装一份
+      requires: { flags: [fam_rich], notFlags: [fam_cut] }
+      tags: [responsible]
+      effects: { self: { mood: 2 }, other: { body: 1 }, bond: { close: 1 } }
+  resonance:
+    swap:
+      text: 两个饭盒推过去，又推回来。末了盖子一扣，排骨和白菜挤在一个盒里，插着两把勺。
+      memory: 一盒两把勺
+      bond: { sync: 3, close: 2 }
+    give:
+      text: 一筷子排骨夹过去，半个馒头递过来。两个人谁也没吭声，嚼得很响。
+      memory: 半个馒头
+      bond: { sync: 3, close: 3 }
+    fast:
+      text: 一个先扣上了饭盒，另一个勺子还叼在嘴里，已经跟着跑出了教室。
+      memory: 叼着的勺子
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 两个饭盒挨着，两双筷子都在半空停过一回。打铃前，两个盒盖一先一后扣上了。
+    bond: { close: 0 }
+
+# 殷实 × 清贫：天黑以后才散。一个下了爸妈报的班，一个帮家里干完了活，在校门口碰上
+- id: gp_lamp
+  kind: mirror
+  stage: childhood
+  where: school
+  when: [1110, 1200]
+  seasons: [spring, autumn, winter]
+  hint: 校门口的路灯亮了。
+  weight: 2
+  requires: { minAge: 6, maxAge: 11, flags: [fam_rich, fam_poor] }
+  title: 路灯底下
+  text: 天黑下来，校门口的路灯亮了。一个刚从班上下来，手里攥着本练习册；一个刚糊完纸盒，指甲缝里还有糨糊。
+  options:
+    - id: walk
+      text: 一块儿走回去
+      tags: [patient]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+    - id: recite
+      text: 边走边背今天学的
+      tags: [responsible]
+      effects: { self: { mind: 1 }, flags: [rx_gp_lesson] }
+    - id: race
+      text: 比谁先跑到楼门口
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -6 } }
+    - id: yam
+      text: 掏零花钱买俩烤白薯
+      requires: { flags: [fam_rich], notFlags: [fam_cut] }
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 2 }, other: { mood: 5 }, bond: { close: 1 } }
+  resonance:
+    walk:
+      text: 两个影子一会儿长一会儿短。到了胡同口，两个人同时把书包换到了另一边肩上。
+      memory: 换了肩的书包
+      bond: { sync: 3, close: 2 }
+    recite:
+      text: 一个背班上教的，一个背课本上的，背着背着串到了一块儿，串成一句谁也听不懂的。
+      memory: 串了的一句
+      bond: { sync: 3, close: 2 }
+    race:
+      text: 两个人一路跑到楼门口，扶着膝盖喘。灯泡底下，谁也说不清谁先到的。
+      memory: 扶着膝盖
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一路上，一个在前头，一个在后头。前头那个每过一盏路灯就站一站，后头那个就紧走几步。
+    bond: { close: 0 }
+
+# 殷实 × 小康：三十六色和十二色
+- id: gp_crayon
+  kind: mirror
+  stage: childhood
+  where: classroom
+  when: [480, 720]
+  hint: 蜡笔盒啪嗒扣上了。
+  weight: 2
+  requires: { minAge: 6, maxAge: 11, flags: [fam_rich], either: { notFlags: [fam_rich, fam_poor] } }
+  title: 金色那根
+  text: 美术课画过年。三十六色的铁盒里有金的银的，十二色的纸盒里没有。楼下挂的灯笼，得涂成金的才像。
+  options:
+    - id: together
+      text: 凑到一张桌上画
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 }, flags: [rx_gp_gold] }
+    - id: yellow
+      text: 拿黄的涂
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: other
+      text: 不画灯笼，改画海河
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: half
+      text: 把金的掰一半给对门
+      requires: { flags: [fam_rich] }
+      tags: [responsible]
+      effects: { self: { mood: -1 }, other: { mood: 5 }, bond: { close: 1 }, flags: [rx_gp_gold] }
+  resonance:
+    together:
+      text: 两盒蜡笔摊在一张桌上，分不清哪根是谁的。下课一数，金的那根短了一大截。
+      memory: 短了的金色
+      bond: { sync: 3, close: 2 }
+    yellow:
+      text: 两张画上的灯笼都是黄的。老师拿起来看了看，两张都打了个红钩。
+      memory: 两盏黄灯笼
+      bond: { sync: 3, close: 3 }
+    other:
+      text: 一个画冻上的海河，一个画冰上推冰车的人，两张凑一块儿，正好是一张。
+      memory: 拼成一张
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 后墙上，两张画中间隔着一张别人的，贴了一学期。下了课，两个人轮着绕过去看对方那张。
+    bond: { close: 0 }
+
+# 清贫 × 小康：订画报。埋 rx_gp_mag，少年 gp_mag 收
+- id: gp_subscribe
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [390, 600]
+  hint: 楼长在楼道里挨门喊。
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_poor], either: { notFlags: [fam_rich, fam_poor] } }
+  title: 订阅单
+  text: 楼长挨门发订阅单，一份画报一年十二块。一张单子当天就填好交了回去，一张在门框上夹了三天。
+  options:
+    - id: share
+      text: 填一份，两个人看
+      tags: [gentle]
+      effects: { self: { mind: 1 }, bond: { close: 1 }, flags: [rx_gp_mag] }
+    - id: own
+      text: 掏攒的钱订一份
+      tags: [responsible]
+      cost: 2
+      effects: { self: { mind: 1, mood: 3 }, flags: [rx_gp_mag] }
+    - id: stall
+      text: 去书摊上站着看
+      tags: [adventure]
+      effects: { self: { mind: 1, energy: -6 } }
+    - id: skip
+      text: 不订了，下楼玩去
+      tags: [solitude]
+      effects: { self: { body: 1, mood: 2 } }
+  resonance:
+    share:
+      text: 单子上写了两个名字。楼长看了一眼，收走了。往后每月头一个礼拜，两个人一块儿下楼等。
+      memory: 两个名字
+      bond: { sync: 3, close: 3 }
+    own:
+      text: 楼长收了两张单子，订的是同一份。往后每月两本一样的，在楼道里比谁先看完。
+      memory: 两本一样的
+      bond: { sync: 3, close: 2 }
+    stall:
+      text: 书摊老板咳嗽到第三回，两个人一人捏着一边，正好翻到最后一页。
+      memory: 第三回咳嗽
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 门框上那张单子第四天让楼长收走了。那天在楼梯上碰上，一个往上，一个往下，都停了一下。
+    bond: { close: 0 }
+
+# 清贫 × 小康：跳皮筋，两根接成一根
+- id: gp_rope
+  kind: mirror
+  stage: childhood
+  where: alley
+  when: [390, 600]
+  hint: 楼下皮筋绷得啪啪响。
+  weight: 2
+  requires: { minAge: 5, maxAge: 11, flags: [fam_poor], either: { notFlags: [fam_rich, fam_poor] } }
+  title: 三个结
+  text: 楼下跳皮筋，两根接一块儿才够长。一根是小卖部买的，一根是拿旧车胎剪的，接头那儿打了三个结。
+  options:
+    - id: join
+      text: 接上一块儿跳
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+    - id: high
+      text: 比谁跳得高
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -6 } }
+    - id: hold
+      text: 撑着皮筋让别人跳
+      tags: [patient]
+      effects: { self: { charm: 1, mood: -1 } }
+    - id: cut
+      text: 再剪一根送对门
+      requires: { flags: [fam_poor] }
+      tags: [responsible]
+      effects: { self: { mood: 2 }, other: { mood: 5 }, bond: { close: 1 } }
+  resonance:
+    join:
+      text: 接头那块老绊脚。两个人轮着绊了十几回，谁也没说换一根。
+      memory: 三个结
+      bond: { sync: 3, close: 3 }
+    high:
+      text: 皮筋从脚踝升到腰，又升到肩膀。两个人谁也没落下，倒是撑皮筋的先喊了累。
+      memory: 肩膀那么高
+      bond: { sync: 3, close: 2 }
+    hold:
+      text: 两个人一人一头撑着，谁也没轮上跳。回家一看，脚踝上勒出了一样的红印。
+      memory: 一样的红印
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 跳了一上午，两个人没凑到一块儿。收皮筋的时候，一人攥着一头往回绕，绕到那三个结，手碰上了。
+    bond: { close: 0 }
+
+# 殷实 × 清贫：体育课
+- id: gp_shoes
+  kind: mirror
+  stage: childhood
+  where: yard
+  when: [480, 720]
+  hint: 操场上有人在吹哨。
+  weight: 2
+  requires: { minAge: 7, maxAge: 11, flags: [fam_rich, fam_poor] }
+  title: 起跑线
+  text: 体育课测六十米，两个人分在一组。一双新运动鞋，鞋底还没沾过土；一双布鞋前头补过一回。体育老师把哨子含进了嘴里。
+  options:
+    - id: barefoot
+      text: 脱了鞋光脚跑
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 3 } }
+    - id: swap
+      text: 跟对门换着穿
+      tags: [gentle]
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
+    - id: hard
+      text: 憋足了劲儿跑
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -8 } }
+  resonance:
+    barefoot:
+      text: 两双鞋并排搁在起跑线后头。两个人光着脚跑了个并列第三，回来鞋还挨着。
+      memory: 挨着的两双鞋
+      bond: { sync: 3, close: 2 }
+    swap:
+      text: 换了鞋，一个大半号，一个挤脚。跑完谁也没换回来，一直穿到了放学。
+      memory: 换着穿的鞋
+      bond: { sync: 3, close: 3 }
+    hard:
+      text: 两个人一齐撞的线。体育老师掐着表看了半天，在本子上写了两个第一。
+      memory: 两个第一
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 哨子响的时候，两颗脑袋都低着，看的是对方的脚。体育老师叹了口气，把哨子又含进了嘴里。
+    bond: { close: 0 }
+
+# ======================== 少年 ========================
+
+# 伏笔（gp_lamp）：小时候路灯底下背过的那一句
+- id: gp_answer
+  kind: mirror
+  stage: teen
+  where: middle_class
+  when: [390, 720]
+  hint: 教室里一下子静了。
+  weight: 10
+  requires: { minAge: 12, maxAge: 17, flags: [rx_gp_lesson] }
+  title: 两只手
+  text: 早读课上，老师念了上一句，问谁接得上。全班就举起两只手。这一句，小时候在路灯底下背过一路。
+  options:
+    - id: first
+      text: 抢着先答
+      tags: [competitive]
+      effects: { self: { mind: 1 } }
+    - id: yield
+      text: 把手放下，让对门答
+      tags: [gentle]
+      effects: { other: { mood: 4 }, bond: { close: 1 } }
+    - id: both
+      text: 一块儿站起来
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 2 } }
+  resonance:
+    first:
+      text: 两个人同时站起来，同时开口，说到一半同时停住。老师说：「都坐下，都对。」
+      memory: 都对
+      bond: { sync: 3, close: 2 }
+    yield:
+      text: 两只手一齐放了下去。老师等了一会儿，自己念了下一句，念的跟路灯底下的一样。
+      memory: 一齐放下的手
+      bond: { sync: 3, close: 3 }
+    both:
+      text: 两个人一块儿站起来。一个接了前半句，停了一下，另一个接上了后半句。
+      memory: 一人半句
+      bond: { sync: 4, close: 2 }
+  dissonance:
+    text: 两只手没在一个时候放下。下了课，楼梯上，两个人又把那一句对了一遍。
+    bond: { close: 0 }
+
+# 伏笔（gp_subscribe）：那份画报从小学订到了中学
+- id: gp_mag
+  kind: mirror
+  stage: teen
+  where: hallway
+  when: [390, 1320]
+  hint: 楼道里有人挨门递单子。
+  weight: 10
+  requires: { minAge: 12, maxAge: 17, flags: [rx_gp_mag] }
+  title: 二十块
+  text: 楼长又挨门发订阅单了。那份画报从小学订到了中学，每月寄到楼下信箱。今年的单子上，一年涨到了二十。
+  options:
+    - id: renew
+      text: 填上单子，接着订
+      tags: [responsible]
+      effects: { self: { mind: 1 }, bond: { close: 1 } }
+    - id: sell
+      text: 把攒的旧画报卖了
+      tags: [competitive]
+      effects: { self: { mood: -3 }, money: 2 }
+    - id: stop
+      text: 说不订了
+      tags: [solitude]
+      effects: { self: { mood: -2 }, bond: { distance: 1 } }
+    - id: pay
+      text: 拿看摊挣的钱续上
+      requires: { flags: [fam_poor] }
+      tags: [gentle]
+      cost: 3
+      effects: { self: { charm: 1 }, other: { mood: 5 }, bond: { close: 1 } }
+  resonance:
+    renew:
+      text: 单子上的字比小学那会儿小了一圈。楼长收的时候看了一眼：「还是你俩。」
+      memory: 小了一圈的字
+      bond: { sync: 3, close: 3 }
+    sell:
+      text: 两摞旧画报捆好了过秤，秤完又拆开，各抽了一本揣回书包里。
+      memory: 抽回来的一本
+      bond: { sync: 3, close: 2 }
+    stop:
+      text: 两个人都说不订了。往后路过楼下信箱，还是一齐往里看一眼。
+      memory: 往信箱里看一眼
+      bond: { sync: 3, close: 1 }
+  dissonance:
+    text: 那张单子在门框上夹了一礼拜，边上卷了。两个人进门出门，都顺手把它抹平一下。
+    bond: { close: -1 }
+
+# 殷实 × 清贫：车棚
+- id: gp_lock
+  kind: mirror
+  stage: teen
+  where: shed
+  when: [480, 720]
+  hint: 车棚里当啷一声。
+  weight: 3
+  requires: { minAge: 12, maxAge: 17, flags: [fam_rich, fam_poor] }
+  title: 剪断的锁
+  text: 课间去车棚，一辆新山地车没了，剪断的锁扔在地上。旁边那辆二八车还在，车筐用铁丝绑着，没人要。
+  options:
+    - id: ride
+      text: 放学用二八车驮回去
+      tags: [gentle]
+      effects: { self: { energy: -6 }, bond: { close: 1 } }
+    - id: search
+      text: 一块儿满街去找
+      tags: [adventure]
+      effects: { self: { body: 1, energy: -10 } }
+    - id: report
+      text: 去找看车棚的阿姨
+      tags: [responsible]
+      effects: { self: { mind: 1 } }
+    - id: lock2
+      text: 给二八车也上两道锁
+      tags: [patient]
+      effects: { self: { mood: 4 }, other: { mood: 3 } }
+  resonance:
+    ride:
+      text: 二八车驮着两个人，链子掉了两回。到了楼下，丢车的那个先笑出了声。
+      memory: 掉了两回的链子
+      bond: { sync: 3, close: 3 }
+    search:
+      text: 两个人翻遍了三条胡同的车棚，天黑才回来，捡回一个车铃，不是那辆的。
+      memory: 不是那辆的车铃
+      bond: { sync: 3, close: 2 }
+    report:
+      text: 看车棚的阿姨把本子往前翻了三页，抬头说：「新车，头一个月，都这样。」
+      memory: 翻了三页的本子
+      bond: { sync: 2, close: 2 }
+    lock2:
+      text: 两把锁锁在一辆二八车上。看车棚的阿姨看了半天，说：「这车谁偷。」
+      memory: 两把锁
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 放学以后，一个在车棚里等，一个在校门口等。车棚里那辆二八车的铃，隔一会儿就响一声。
+    bond: { close: 0 }
+
+# 殷实 × 小康：校门口文具店
+- id: gp_pen
+  kind: mirror
+  stage: teen
+  where: middle_front
+  when: [390, 600]
+  hint: 文具店的门帘响了一声。
+  weight: 3
+  requires: { minAge: 12, maxAge: 17, flags: [fam_rich], either: { notFlags: [fam_rich, fam_poor] } }
+  title: 一支钢笔
+  text: 文具店的柜台里摆过两支一样的钢笔，二十八块。一支头一天就让人买走了；剩下那支，另一个人每天早上路过都看一眼。
+  options:
+    - id: lend
+      text: 换着用，一人一礼拜
+      tags: [gentle]
+      effects: { self: { mind: 0.5 }, bond: { close: 1 } }
+    - id: ballpoint
+      text: 说圆珠笔更好使
+      tags: [solitude]
+      effects: { self: { mood: 2 } }
+    - id: save
+      text: 攒三个礼拜零花钱
+      requires: { notFlags: [fam_rich, fam_poor] }
+      tags: [patient]
+      cost: 3
+      effects: { self: { mind: 0.5, mood: 4 } }
+    - id: buy
+      text: 拿家里给的钱再买一支
+      requires: { flags: [fam_rich], notFlags: [fam_cut] }
+      tags: [responsible]
+      effects: { other: { mood: 5 }, bond: { close: 1 } }
+  resonance:
+    lend:
+      text: 一支钢笔两个人轮着用，一人一礼拜。笔帽上咬出了两排牙印，分不清是谁的。
+      memory: 两排牙印
+      bond: { sync: 3, close: 3 }
+    ballpoint:
+      text: 两个人都说圆珠笔好使。剩下那支在柜台里又摆了一学期，标价改成了二十五。
+      memory: 二十五块
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个人的笔袋里多了一支钢笔，一个人的作业本上还是圆珠笔字，两个人的字一样难看。
+    bond: { close: 0 }
+
+# ======================== 青年 ========================
+
+# 殷实 × 清贫：对岸新楼开盘（三十岁那道关的前头）
+- id: gp_flyer
+  kind: mirror
+  stage: young
+  where: hallway
+  when: [1080, 1320]
+  hint: 门缝底下塞进来一张纸。
+  weight: 3
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, fam_poor], notFlags: [fam_cut] }
+  title: 门缝里的单页
+  text: 两扇门缝底下各塞进来一张单页，对岸新楼开盘。一张让人收进了抽屉，一张让人数了三遍价钱后头的零。
+  options:
+    - id: see
+      text: 约对门去看样板间
+      tags: [adventure]
+      effects: { self: { charm: 0.3, energy: -8 }, bond: { close: 1 } }
+    - id: plane
+      text: 折成纸飞机从楼顶放
+      tags: [solitude]
+      effects: { self: { mood: 4 } }
+    - id: count
+      text: 在背面算要攒多少年
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: -4 } }
+  resonance:
+    see:
+      text: 样板间里两个人一人站一间屋，隔着墙说话。售楼的在门口说：「这墙不隔音。」
+      memory: 不隔音的墙
+      bond: { sync: 3, close: 2 }
+    plane:
+      text: 两架纸飞机从楼顶出去，一架落进了河里，一架挂在了晾衣绳上。
+      memory: 晾衣绳上那架
+      bond: { sync: 3, close: 2 }
+    count:
+      text: 两个人蹲在楼道里，各在单页背面列算式。算出来的年数，一个是三，一个是十九。
+      memory: 三和十九
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 门缝底下的单页都收走了。第二天在楼道里碰上，说了几句天气，对岸的事一个字没说。
+    bond: { close: 0 }
+
+# 伏笔（gp_crayon）：小学那两张画，和那截金蜡笔。少年的日子殷实 × 小康这一对多半让主线第三章占着，收在青年
+- id: gp_oldbox
+  kind: mirror
+  stage: young
+  where: hallway
+  when: [390, 1320]
+  hint: 楼道里有人在翻旧纸箱。
+  weight: 10
+  requires: { minAge: 19, maxAge: 29, flags: [rx_gp_gold] }
+  title: 两张旧画
+  text: 年底大扫除，楼道里摊着两家的旧纸箱。翻出两张小学的画，夹在一块儿，当中一个纸包：那截金蜡笔。
+  options:
+    - id: split
+      text: 掰开，一人一半
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+    - id: trace
+      text: 给那盏灯笼补上金边
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: keep
+      text: 揣进自己兜里
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: toss
+      text: 跟旧东西一块儿扔了
+      tags: [solitude]
+      effects: { self: { mood: -3 }, bond: { distance: 1 } }
+  resonance:
+    split:
+      text: 一个掰，一个接。两半截都没小指甲盖大，各自揣进了上衣兜。
+      memory: 两半截
+      bond: { sync: 3, close: 3 }
+    trace:
+      text: 一个按着画，一个描。两盏灯笼都补上了金边，描到最后一下，蜡笔没了。
+      memory: 两盏金灯笼
+      bond: { sync: 3, close: 2 }
+    keep:
+      text: 两个人都伸了手，又都缩了回来。纸包塞回画里，两张画又夹在了一块儿。
+      memory: 夹在一块儿的画
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 纸包在两个人手里各掂了一回，谁也没拆开。最后搁在了楼道窗台上，跟那两张画挨着。
+    bond: { close: 0 }

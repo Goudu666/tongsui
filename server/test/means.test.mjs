@@ -458,7 +458,9 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
 // 只钉谁高谁低，不钉具体的数。三十岁那道关想要个落脚的地方：够得着自己的房先买，再是翻修、合住，都够不着才按 climb
 {
   // 20 世（40 个人）：14 世的时候一格只有 28 个人，有房的比例上下差十几个点，「一档隔开一截」碰运气
-  const N = 20;
+  // 40 世（80 个人）：随机事件加了三档童年以后（PR 随机事件那一笔），20 世一挪种子就在 15 个点上下翻：60 世量的是
+  // 有房 18% / 40% / 86%、坐办公室 32% / 78% / 90%，20 世抽出过 20% / 30% / 93% 和 43% / 80% / 78%
+  const N = 40;
   const HOMES = ["home_own", "home_share", "home_fixed"];
   const homeOf = (o) => (o.effects.flags.includes("home_own") ? 2 : HOMES.some((h) => o.effects.flags.includes(h)) ? 1 : 0);
   const settleFirst = (s, r, e, open) => {

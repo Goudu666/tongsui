@@ -25,7 +25,7 @@
   when: [390, 600]
   seasons: [summer]
   hint: 楼道里搁着个旅行包。
-  weight: 3
+  weight: 5
   requires: { minAge: 6, maxAge: 8, either: { flags: [fam_rich], notFlags: [fam_cut] } }
   title: 旅行包
   text: 楼道里搁着一个新旅行包，拉链上拴着个游泳圈。有一家今天去海边，住三天，车八点到楼下。
@@ -71,7 +71,7 @@
       memory: 车窗上的手印
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个坐在后座上回头，一个趴在楼道的窗台上。车拐过街口，两个人还看着那个方向。
+    text: 楼道里那个旅行包边上，两个人碰了三回，回回抢着说，谁也没听清谁。车八点到了楼下。
     bond: { close: 0 }
 
 - id: out_sea_2
@@ -81,7 +81,7 @@
   when: [390, 600]
   seasons: [summer]
   hint: 楼下的车按了一声喇叭。
-  weight: 3
+  weight: 5
   requires: { minAge: 9, maxAge: 11, either: { flags: [fam_rich], notFlags: [fam_cut] } }
   title: 泳衣
   text: 楼道的绳上晾着一条泳衣，还没干透就收走了。楼下的车按了一声喇叭，有一家又要去海边。
@@ -127,7 +127,7 @@
       memory: 退了一步
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 车上的那个数着路边的电线杆，楼道里的那个数着台阶，都数到了一百多。
+    text: 绳上空了，还在晃。两个人隔着楼道对看了一眼，话都说了半句，楼下已经在喊人了。
     bond: { close: 0 }
 
 # ---------- 一、夏天：小康 · 回乡下 ----------
@@ -189,7 +189,7 @@
       memory: 勒红的胳膊
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在长途车上睡着了，脑袋磕着车窗；一个在楼下跳皮筋，跳一会儿往街口看一眼。
+    text: 给姥姥扯的那块布，两个人一人攥着两个角，叠了三遍，四个角也没对齐。
     bond: { close: 0 }
 
 - id: out_village_2
@@ -248,7 +248,7 @@
       memory: 退那一步
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在拖拉机上颠着，一个在楼道里写暑假作业。作业写到第七页，拖拉机到了村口。
+    text: 中午饭上了桌。两个人都端着碗，往门口望了望，门口没人。
     bond: { close: 0 }
 
 # ---------- 一、夏天：清贫 · 早市 ----------
@@ -260,7 +260,7 @@
   when: [390, 600]
   seasons: [summer]
   hint: 楼下的三轮车在响。
-  weight: 3
+  weight: 5
   requires: { minAge: 6, maxAge: 8, either: { flags: [fam_poor] } }
   title: 三轮车
   text: 楼下那辆三轮车早装好了，车斗里码着空筐，绳子勒了两道。有一家要去早市出摊。
@@ -306,7 +306,7 @@
       memory: 摞高的空筐
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个坐在车斗里，抱着一摞空筐；一个站在楼门口，手里攥着买早点的钱。
+    text: 中午三轮车回来了。两个人在楼门口碰上，头一句都是：「早上你上哪儿了？」
     bond: { close: 0 }
 
 - id: out_market_2
@@ -316,7 +316,7 @@
   when: [390, 600]
   seasons: [summer]
   hint: 楼道里有人在捋毛票。
-  weight: 3
+  weight: 5
   requires: { minAge: 9, maxAge: 11, either: { flags: [fam_poor] } }
   title: 找零的毛票
   text: 楼道里有人蹲着，把毛票一张一张捋平，用皮筋扎上，是早市上找零用的。三轮车在楼下等着。
@@ -362,7 +362,7 @@
       memory: 推到胡同口
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在早市上踮着脚报价钱，一个在楼道里写作业，写一会儿，往窗户外头看一眼。
+    text: 毛票一张一张捋平了。两个人蹲在边上，一个抬头看对方的时候，另一个正低着头。
     bond: { close: 0 }
 
 # ---------- 二、看病：同一场烧 ----------
@@ -543,7 +543,7 @@
       memory: 没跺的那一脚
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个把作业搁在门口的凳子上，一个在水池边刷饭盒。刷完了回头，作业还在凳子上。
+    text: 楼道灯黑了两回，一回是这个跺亮的，一回是那个。饭盒搁在水池沿上，作业搁在台阶上。
     bond: { close: 0 }
 
 # ---------- 四、出远门 ----------
@@ -581,7 +581,7 @@
   weight: 2
   requires: { minAge: 13, maxAge: 17, notFlags: [fam_rich, fam_poor] }
   title: 大轿车
-  text: 你爸单位组织进山玩一天，一家能带一个孩子。大轿车上一车人都认得你，叫你小名。
+  text: 楼里几家凑钱包了辆大轿车，进山玩一天。一车人都认得你，叫你小名。
   options:
     - id: sing
       text: 车上跟着大人唱歌
@@ -596,7 +596,7 @@
       tags: [gentle]
       effects: { self: { mood: 3 }, bond: { close: 1 } }
     - id: sit
-      text: 跟你爸坐一块儿
+      text: 跟家里大人坐一块儿
       tags: [patient]
       effects: { self: { mood: 4 } }
 

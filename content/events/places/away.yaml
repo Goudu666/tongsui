@@ -52,7 +52,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { flags: [uni_abroad] }
+  requires: { minAge: 20, flags: [uni_abroad] }
   title: 时差
   text: 这边天刚亮，家里已经是晚饭的点。你算了三遍时差打过去，那头在炒菜，说话得喊。
   options:
@@ -80,10 +80,14 @@
   text: 宿舍楼的窗户一格一格亮着。你数到自己那一格，灯是黑的，才想起人在楼下。
   options:
     - id: up
-      text: 上楼开灯
+      text: 上楼开灯，接着看书
       tags: [responsible]
-      effects: { self: { energy: 3 } }
+      effects: { self: { mind: 0.5, energy: -4 } }
     - id: stay
       text: 在楼下多站会儿
       tags: [solitude]
       effects: { self: { mood: 3 } }
+    - id: call
+      text: 在楼下给对门打个电话
+      tags: [gentle]
+      effects: { self: { mood: 2 }, bond: { close: 1 } }

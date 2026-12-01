@@ -189,7 +189,8 @@ lives:
     requires: { flags: [fam_grandma, took_over] }
   - id: l_heir_outsider
     title: 天津人
-    text: "{name} 后来说一口地道的天津话，比谁都地道。只有生气的时候，才冒出一句南方口音。"
+    # 走到这条的只有回南方接手的（family.yaml f_tang_south.go）：人在南方，嘴里是天津话
+    text: "{name} 回了南方，接下了家里的公司。开会开到一着急，冒出来的是一句天津话。"
     requires: { flags: [fam_outsider, took_over] }
   - id: l_heir_steel
     title: 炉火
@@ -231,6 +232,17 @@ lives:
     title: 风筝
     text: "{name} 扎了一辈子风筝。开春河边天上的风筝，十只里有三只出自 {name} 的手。剩下七只塑料的，线也是 {name} 给理顺的。"
     requires: { flags: [fam_kite, took_over] }
+
+  # ---- 被对门带去过的那一个（content/events/outside.yaml）：两家一块儿过的那一下，比读书、远行、当了爹妈都具体，排在它们前头 ----
+  # p_took_* 两个人都有，所以用家境把带人的那一个摘出去
+  - id: l_took_sea
+    title: 借来的泳裤
+    text: "{name} 头一回看见海，是跟着对门家去的，泳裤是借的。后来自己去过很多回海边，跟人说起海，说的还是那一回。"
+    requires: { flags: [p_took_sea], notFlags: [fam_rich] }
+  - id: l_took_market
+    title: 看过一上午摊
+    text: "{name} 小时候跟着对门家去过一回早市，帮着看了一上午摊。后来不管住到哪儿，买菜从不跟人讲那五毛钱。"
+    requires: { flags: [p_took_market], notFlags: [fam_poor] }
 
   # ---- 半路上换了的活法（content/events/lives.yaml） ----
   - id: l_two_shops
@@ -329,15 +341,7 @@ lives:
     text: "{name} 走到哪儿，哪儿就热闹。告别那天来了很多人，大家想起 {name}，都先笑了。"
     requires: { stats: { charm: 9.5 } }
   # ---- 门外的世界（content/events/outside.yaml）：小时候夏天见过的那个地方。比「守着河畔里」「普通的一生」具体，排在它们前面 ----
-  # 被对门带去的那一个排在最前头（p_took_* 两个人都有，所以用家境把带人的那一个摘出去）
-  - id: l_took_sea
-    title: 借来的泳裤
-    text: "{name} 头一回看见海，是跟着对门家去的，泳裤是借的。后来自己去过很多回海边，跟人说起海，说的还是那一回。"
-    requires: { flags: [p_took_sea], notFlags: [fam_rich] }
-  - id: l_took_market
-    title: 看过一上午摊
-    text: "{name} 小时候跟着对门家去过一回早市，帮着看了一上午摊。后来不管住到哪儿，买菜从不跟人讲那五毛钱。"
-    requires: { flags: [p_took_market], notFlags: [fam_poor] }
+  # 被对门带去的那两条（l_took_sea、l_took_market）挪到了接家业那一段后头：一辈子只有千分之几的人被带去过，排在这儿总被前头的抢走
   - id: l_sea_summer
     title: 那年夏天的海
     text: "{name} 小时候在海边住过几天招待所，关了灯还听得见浪。后来住的屋离海很远，睡不着的时候，还是数浪。"

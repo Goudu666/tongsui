@@ -4,7 +4,7 @@
 # 这一篇的事都在问同一个问题：这一段、这笔钱，押给哪一条？
 #   - 老年团、补习班、借钱、请人照应：花积蓄换亲近或者心安，积蓄那条线往回退（请人照应 160）
 #   - 一锅饭、接孙辈、跳舞：开出地图上一个新去处（content/map.yaml 后半生那一节），往后每天多一个押时间的地方
-#   - 摔了一跤、陪床、看海：叫上对门一块儿，亲近那条线往前走（并一家 60）
+#   - 摔了一跤、三瓶奶、看海：叫上对门一块儿，亲近那条线往前走（并一家 60）
 # 中年那两件（看海、跳舞）在四十九到五十七岁：六十岁退休那天之前碰得上，开出来的去处退休以后接着用。
 # 老年的事都写成各自碰上的（solo）：六十到七十那几个日子，两个人一块儿碰上的那一格被主线第七章占着。
 # 老年的事都从六十一岁起（六十岁那天早上是退休的关口，不写 where 的事会在关口当天早上马上冒出来），
@@ -43,8 +43,8 @@
   where: hallway
   when: [1080, 1320]
   hint: 对门在楼道里站着。
-  weight: 2
-  requires: { minAge: 51, maxAge: 57 }
+  weight: 6
+  requires: { minAge: 51, maxAge: 57, alone: false }
   title: 看海
   text: 楼道里，对门说退了休想去看一回海。说完自己先笑了：说说而已。
   options:
@@ -62,14 +62,14 @@
       effects: {}
   resonance:
     save:
-      text: 两个人各找了个铁盒子。谁也没说存了多少，路过楼道都拍一下对方的门。
-      memory: 两个铁盒子
+      text: 两个人各在褥子底下压了一沓钱。谁也不说存了多少，楼道里碰见，只问一句：够了没？
+      memory: 褥子底下的钱
       bond: { close: 3, sync: 2 }
     go:
       text: 你们俩都说想去就去。说完又都说，等退了休。
       bond: { close: 2 }
   dissonance:
-    text: 一个说攒着，一个说算了。那天晚上两扇门都关得比平时晚。
+    text: 话没接上，两个人又站了一会儿，说起了别的。那天晚上，两扇门都关得比平时晚。
     bond: { close: 0 }
 
 # ======================== 老年：六十五岁那个日子 ========================
@@ -194,18 +194,18 @@
   stage: old
   weight: 2
   requires: { minAge: 61, maxAge: 78, alone: false }
-  title: 陪床
-  text: 楼里老刘住院了，儿女在外地，床边一下午没人。
+  title: 三瓶奶
+  text: 楼里一位老街坊住院了，儿女在外地。他家门口的奶瓶攒了三瓶。
   options:
     - id: both
-      text: 叫上对门一块儿去
+      text: 叫上对门去医院看看
       tags: [gentle]
       effects: { self: { mood: 4, energy: -10 }, bond: { close: 2 } }
     - id: self
-      text: 自己去坐一下午
+      text: 熬锅汤送过去
       tags: [responsible]
       effects: { self: { charm: 1, energy: -10 } }
     - id: phone
-      text: 打个电话问问
+      text: 替他把奶瓶收进来
       tags: [solitude]
       effects: { self: { mood: -2 } }

@@ -102,7 +102,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	for role in ["qing", "mei"]:
 		var fx := 6.6 if role == "qing" else W - 6.6
 		_fill(Vector3(fx, 2.8, -0.6), Color(1.0, 0.88, 0.72), 7.0, 2.4)
-	_fill(Vector3(16.0, 2.6, -0.8), Color(0.97, 0.96, 0.98), 3.9, 1.2)
+	# 楼道八米宽、只有后墙一扇小窗：原来 3.9 米的灯照到两头的门就没了，上午中午整条楼道发灰发暗
+	_fill(Vector3(16.0, 2.6, -0.8), Color(0.97, 0.95, 0.92), 5.2, 1.75)
 	_update_home(false)
 	_fix_shadows(self)
 	set_look(look)

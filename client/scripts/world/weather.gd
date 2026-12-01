@@ -79,6 +79,8 @@ func _apply() -> void:
 		return
 	kind = k
 	_p.emitting = kind != ""
+	# 进了屋（或者不下了）：已经撒出去的那些也收掉——雪片能飘九秒，不收的话进楼那几秒雪落在屋里
+	_p.visible = kind != ""
 	if kind == "":
 		return
 	_p.texture = _texture(kind)

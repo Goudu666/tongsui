@@ -374,9 +374,14 @@ console.log(`✓ 主线认得两个人：${knows}`);
     const ev = S.events.find((e) => e.id === (got.mirror || got.qing));
     assert.equal(ev.chapter * 10 + ev.beat, 42, `第一件没去，排上的是第二件（${ev.id}）`);
     for (const r of ["qing", "mei"]) assert.ok(s.persons[r].flags.includes("sm_4_1") && !s.persons[r].flags.includes("sm_4_2"), `${r} 记了错过第四章第一件`);
-    s.turn = G("storyOpenTurn")(C, S.chapters[4], 0, 3); // 第四章过完了：没去的三件都记上
+    // 第四章过完了：摆出来过、没去的都记上；梅的第三件一直没摆出来过（让给了别的事），不算她错过
+    for (const r of ["qing", "mei"]) s.persons[r].flags.push("ss_4_2");
+    s.persons.qing.flags.push("ss_4_3");
+    s.turn = G("storyOpenTurn")(C, S.chapters[4], 0, 3);
     today(s);
-    for (const r of ["qing", "mei"]) assert.ok(["sm_4_1", "sm_4_2", "sm_4_3"].every((f) => s.persons[r].flags.includes(f)), `${r}：第四章三件都错过了`);
+    assert.ok(["sm_4_1", "sm_4_2", "sm_4_3"].every((f) => s.persons.qing.flags.includes(f)), "青：第四章三件都错过了");
+    assert.ok(s.persons.mei.flags.includes("sm_4_2") && !s.persons.mei.flags.includes("sm_4_3"), "梅：没摆出来过的第三件不记错过");
+    s.persons.mei.flags.push("sm_4_3"); // 下面只看「错过 4 件」那条线，两个人从同样的数起
     assert.ok(!s.persons.qing.flags.includes("sm_drift"), "错过 3 件还不算 sm_drift");
     s.persons.qing.flags.push("sm_6_1");
     today(s);

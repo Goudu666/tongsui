@@ -207,7 +207,7 @@ function storyMissedCount(p: Person): number {
 }
 
 /**
- * 记下错过的主线：这一章里已经过去的件，和上一章没去的件（上一章过完了）。只记活着的人；must 的章不记。
+ * 记下错过的主线：这一章里已经过去的件，和上一章摆出来过、没去的件（上一章过完了）。只记活着的人；must 的章不记。
  * 错过 4 件以上打 sm_drift，8 件以上打 sm_far。幂等：storyToday 一天里会算好几回。
  */
 function storyMarkMissed(s: LifeState, c: Content, n: number) {
@@ -223,6 +223,8 @@ function storyMarkMissed(s: LifeState, c: Content, n: number) {
       var upto = m < n ? beats.length : storyNextBeat(s, beats, ROLES[i], c, ch);
       for (var k = 0; k < upto; k++) {
         var f = "sm_" + m + "_" + (k + 1);
+        // 章末结账也只记摆出来过的：没摆到眼前过的（一直让给关口、家里的事）不算人没去
+        if (m < n && p.flags.indexOf(storyShownFlag(m, k)) < 0) continue;
         if (!storyBeatDone(seen, beats[k]) && p.flags.indexOf(f) < 0) p.flags.push(f);
       }
     }

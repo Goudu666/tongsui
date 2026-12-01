@@ -46,6 +46,58 @@ pair:
     text: 海河边那块地方，往下挖一层是一个盒子。最底下那个锈死了，两个人也没打算打开。
     requires: { flags: [heir_nested, p_capsule], minClose: 50 }
 
+  # 同一年走、到老还亲：比没说出口的话、没回的信都少见，排在它们前面（排在后头的时候 1500 世里常常一次也轮不到）
+  - id: e_same_death
+    title: 搭个伴
+    text: 同一年来的，同一年走的。楼里人说，这俩连走都得搭个伴，怕路上没人说话。
+    requires: { flags: [x_same_year], minClose: 60, notFlags: [p_estranged] }
+  # 主线第一件（s1_door）：三岁隔着门板敲了三下，到老还亲（docs/tianjin_style.md §7 形没神在：门换了，三下没换）
+  - id: e_knock
+    title: 敲三下
+    text: 三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。
+    requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
+  # 岔路（随机事件 rx_ 标记，只打在走那条路的人身上；这里看两人并集）：一个人走了另一条路，对门还在
+  # 排在「老朋友」前面：走的那条路是一辈子的事，比「处得好」更认得出这一对（排在后头时好几种 1500 世里只轮到一两回）
+  # 去海那边干活、留在了那边
+  - id: e_sea
+    title: 海那边
+    text: 一个去了海那边，扎下了根。电话里问得最多的，是楼下那家早点铺还开不开。
+    requires: { flags: [rx_fa_sea_stay], minClose: 30, notFlags: [p_married, p_estranged] }
+  # 一辈子跑长途大车
+  - id: e_truck
+    title: 两声喇叭
+    text: 一个跑了一辈子大车。车从天津过，总要绕到楼底下，按两声喇叭，楼上的窗户就开了。
+    requires: { flags: [rx_fa_truck_long], minClose: 20, notFlags: [p_estranged] }
+  # 往北边倒货，赔了
+  - id: e_north
+    title: 那一趟货
+    text: 往北边倒货赔光了那年，对门把攒的钱塞过来，一句没问。后来还上了，这事谁也没再提。
+    requires: { flags: [rx_fa_north_down], minClose: 20, notFlags: [p_estranged] }
+  # 一直在小场子唱
+  - id: e_small_stage
+    title: 小场子
+    text: 一个在小场子唱了半辈子，没唱出名。台底下靠墙那张桌，几十年总坐着同一个人。
+    requires: { flags: [rx_fw_sing_small], minClose: 25, notFlags: [p_estranged] }
+  # 自费印了本书
+  - id: e_book
+    title: 头一本
+    text: 一个自费印了本书，印了三百本，头一本送到了对门。扉页上没写字，书里写着那栋楼。
+    requires: { flags: [rx_fw_write_book], minClose: 15, notFlags: [p_estranged] }
+  # 中年跟师傅学修表、接下了摊子
+  - id: e_watch
+    title: 修表摊
+    text: 一个中年改行，在路口支了个修表摊。对门的表坏了一辈子，没收过一分钱。
+    requires: { flags: [rx_fw_trade_ok], minClose: 15, notFlags: [p_estranged] }
+  # 少年时心里有过另一个人，后来各自成了家
+  - id: e_other_one
+    title: 另一个人
+    text: 十五六岁，心里装过班上另一个人。后来各自成了家，对门还是对门，那点事，谁也没跟谁说过。
+    requires: { flags: [rx_fh_other_with, married_other], notFlags: [p_married, p_estranged] }
+  # 老来各自搭了伴
+  - id: e_late_pair
+    title: 搭伙
+    text: 老了，各自有了个搭伙过日子的人。天好的傍晚，四个老人坐在河边，两两一边。
+    requires: { flags: [rx_fh_late_with], notFlags: [p_married, p_estranged] }
   # 二十八岁「成家」两个人都选了做一辈子的老朋友（milestones.yaml 的 m_wed）：和成一家并列的好结局。
   # 排在藏着的那几条后面，不挡它们；排在重逢、合伙这些前面
   - id: e_confidant
@@ -74,11 +126,6 @@ pair:
     text: 拆了，迁了，换了新楼。抓阄分房那天，你们又抓到了对门的两套。街坊说是缘分，你们说，这叫赖上了。
     requires: { flags: [p_promise], maxDistance: 1, minClose: 45 }
 
-  # 同一年走、到老还亲：比没说出口的话、没回的信都少见，排在它们前面（排在后头的时候 1500 世里常常一次也轮不到）
-  - id: e_same_death
-    title: 搭个伴
-    text: 同一年来的，同一年走的。楼里人说，这俩连走都得搭个伴，怕路上没人说话。
-    requires: { flags: [x_same_year], minClose: 60, notFlags: [p_estranged] }
 
   - id: e_unsaid
     title: 那句话
@@ -101,11 +148,6 @@ pair:
     text: 一辈子没几回想到一块儿去。一个说东，一个准说西。说了几十年，谁也没换过搭档。
     requires: { flags: [x_many_mirrors], maxRate: 30, minClose: 60 }
 
-  # 主线第一件（s1_door）：三岁隔着门板敲了三下，到老还亲（docs/tianjin_style.md §7 形没神在：门换了，三下没换）
-  - id: e_knock
-    title: 敲三下
-    text: 三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。
-    requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
 
   # 家底差得远的两个人（一个殷实、一个清贫，两人标记的并集），到老还亲。主线第二章「上学的路」那两样东西
   - id: e_car_key
@@ -118,7 +160,7 @@ pair:
   - id: e_two_families
     title: 两家人
     text: 后来各有各的家。逢年过节凑一桌，孩子们管对方叫叔叔阿姨，叫得比亲戚还顺口。
-    requires: { flags: [married_other], notFlags: [p_married, p_estranged], minClose: 45 }
+    requires: { flags: [married_other], notFlags: [p_married, p_estranged, rx_fh_split, rx_fh_apart], minClose: 45 }
   - id: e_lifelong
     title: 一辈子的发小
     text: 从穿开裆裤起，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。

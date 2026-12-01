@@ -43,6 +43,14 @@ riddles:
   e_far: 一个走远了，还惦记着。
   e_drifted: 吵翻了，就不来往了。
   e_two_roads: 家底差得远，路越走越开。
+  e_sea: 一个过了海，就没回来。
+  e_truck: 跑了一辈子车，路过就停一下。
+  e_north: 赔光那年，有人一句没问。
+  e_small_stage: 没唱出名，台下有人。
+  e_book: 印了一本书，送了头一本。
+  e_watch: 半路改了行，修了一辈子表。
+  e_other_one: 心里先装过另一个人。
+  e_late_pair: 老了，各有各的伴。
   e_two_families: 各自成了家，还常走动。
   e_strangers: 对门的事，一回回都没赶上。
   e_own_ways: 长大以后，各忙各的。

@@ -246,6 +246,21 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 「两家的孩子」（l_kids_tongsui）要这一世两家都有孩子、孩子的事又同路（p_kids_tongsui），1500 条里个位数，跟着随机数顺序在 0 和几回之间跳。
   // 走不走得到由 legacy.test「一生小结：两家的孩子」按标记直接钉着，这里不靠抽样
   const sampledRare = new Set(C.endings.lives.filter((e) => (e.requires.flags ?? []).includes("p_kids_tongsui")).map((e) => e.id));
+  // 「一大家子」（l_heir_siblings）要生在江家、三件江家的事一路过完（夏天楼道打地铺 → 妹妹的学费 → 那一间屋），最后选搬回来，
+  // 1500 条里 0 到 1 回（main 上也只有 0.0%），别处加一件事、多一个选项挪了随机数就落到 0。这里不靠抽样，按链条直接钉着：
+  // 每一步都要上一步的标记、最后一步真的发 took_over，带着两家标记的人一生小结就是它
+  {
+    const chain = ["f_jiang_floor", "f_jiang_tuition", "f_jiang_room"].map((id) => C.events.find((e) => e.id === id));
+    assert.ok(chain.every(Boolean), "江家三件事都在");
+    for (let k = 1; k < chain.length; k++) {
+      const need = (chain[k].requires.flags ?? []).filter((f) => f !== "fam_siblings");
+      assert.ok(need.every((f) => chain[k - 1].options.some((o) => (o.effects?.flags ?? []).includes(f))), `${chain[k].id} 要的标记上一件发得出`);
+    }
+    assert.ok(chain[2].options.some((o) => (o.effects?.flags ?? []).includes("took_over")), "那一间屋能接下家");
+    const p = { flags: ["fam_poor", "fam_siblings", "took_over"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_heir_siblings", "接下江家的人，一生小结是「一大家子」");
+    sampledRare.add("l_heir_siblings");
+  }
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);
   // 结局不能一边倒：最常见的结局不超过一半

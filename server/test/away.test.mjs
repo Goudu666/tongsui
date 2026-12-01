@@ -180,7 +180,7 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   for (let t = at(19); t < at(30) && !found; t++) {
     s.turn = t;
     G("worldStartDay")(s, C);
-    if (s.world.fate.mirror === "s4_new_year") {
+    if (String(s.world.fate.mirror).startsWith("s4_new_year")) { // 年三十分了几种写法（礼盒对编织袋、淡了、吵翻了），都在那一天
       found = true;
       assert.equal(G("worldHomeBed")(s, C, "qing").scene, "rental", "平常在外地醒来");
       assert.equal(sceneOf(s, "qing"), "building", "过年那天在家醒来");

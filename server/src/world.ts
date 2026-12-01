@@ -449,7 +449,31 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
     if (g.lines[j].ok && h0 !== undefined && h0 < g.lines[j].need) crossed.push(g.lines[j].text);
   }
   if (crossed.length) out.crossed = crossed;
+  if (out.pace !== undefined && out.pace > g.turns) {
+    var alt = worldDayAlt(g, pick, gain, moved);
+    if (alt) out.alt = { line: alt.text, unit: alt.unit, have: alt.have, need: alt.need, ok: alt.ok };
+  }
   return out;
+}
+
+/**
+ * 正在冲的那条照今天这样来不及：纸带上近一点、够得着的那条。没够着的线里，今天挪过的照它自己的速度、
+ * 没挪过的（同一个单位）照今天冲的那条挪的速度，剩下的日子够得上的，差得最少的那条；
+ * 一条都没有就是已经够着的线里最高的（先守住它）。都没有返回 null
+ */
+function worldDayAlt(g: GoalView, pick: GoalLine, gain: (l: GoalLine) => number, moved: number): GoalLine | null {
+  var near: GoalLine | null = null, kept: GoalLine | null = null;
+  var room = Math.max(g.turns, 0);
+  for (var i = 0; i < g.lines.length; i++) {
+    var l = g.lines[i];
+    if (l === pick) continue;
+    if (l.ok) { if (!kept || l.need > kept.need) kept = l; continue; }
+    var short = l.need - l.have;
+    var rate = gain(l) > 0 ? gain(l) : l.unit === pick.unit ? moved : 0;
+    if (rate <= 0 || short > rate * room) continue;
+    if (!near || short < near.need - near.have) near = l;
+  }
+  return near || kept;
 }
 
 // ---------- 走动 ----------
@@ -531,6 +555,28 @@ function worldChosen(s: LifeState, c: Content, role: Role, act: Action, slot: nu
   if (!d) return true;
   var ds = worldDutySlots(d);
   return slot < ds[0] || slot > ds[1];
+}
+
+/**
+ * 逃学（rules.yaml → growth.truant）：今天该上学（不是歇着的日子、没被放一天），这一段是上学的钟点，人却在做别的。
+ * 那几段长的打折（growthCtx 的 truant，乘 truant.x）；一整天没去报到的，收工时班主任找上门来（worldTruantDay）。
+ * 歇着的日子看摊（restDuty）、跟家里出门、碰上主线放了一天（w.off）、辍学打零工的都不算
+ */
+function worldTruant(s: LifeState, c: Content, role: Role, act: Action, slot: number): boolean {
+  if (act.duty || act.sleep || s.world!.rest) return false;
+  var d = worldDuty(s, c, role);
+  if (!d) return false;
+  var ds = worldDutySlots(d);
+  return slot >= ds[0] && slot <= ds[1] && growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age);
+}
+
+/** 今天一整天没去上学（该上学的日子、没去报到）：返回心情掉多少（负数），不算逃学返回 0。lifeEndDay 在收工那一页写上 */
+function worldTruantDay(s: LifeState, c: Content, role: Role): number {
+  var w = s.world!;
+  var tr = c.rules.growth.truant;
+  if (!tr || w.rest || w.dutyDone[role] || !s.persons![role].alive || !w.actors[role]) return 0;
+  if (!worldDuty(s, c, role) || !growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age)) return 0;
+  return tr.mood;
 }
 
 /**
@@ -781,7 +827,8 @@ function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run) {
     (extra as any)[k] = ((run.raw as any)[k] as number) * (m - 1);
   }
   var before = worldStatsCopy(p);
-  lifeApplySelf(p, extra, growthCtx(s, c, "action", worldChosen(s, c, role, worldFindAction(c, run.a), s.world!.slot)));
+  var ra = worldFindAction(c, run.a);
+  lifeApplySelf(p, extra, growthCtx(s, c, "action", worldChosen(s, c, role, ra, s.world!.slot), worldTruant(s, c, role, ra, s.world!.slot)));
   // 带孩子的那一份也补上搭伴（长在这个人自己的孩子身上）
   var kd: Partial<Stats> | null = null;
   var kid = run.kr ? kidOf(s, role) : null;
@@ -878,7 +925,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
-  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot)));
+  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot)));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
   p.money += Math.round(Math.max(0, act.money) * times * 10) / 10;
@@ -1088,7 +1135,10 @@ function worldFinish(s: LifeState, c: Content, role: Role) {
     }
     lifeApplySelf(p, sBase, growthCtx(s, c, "action", false));
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
-  } else lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot)));
+  } else {
+    var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot)));
+  }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上
   var kid = act.kid && !act.duty ? kidOf(s, role) : null;
@@ -1169,10 +1219,15 @@ function worldShadowNeed(s: LifeState, c: Content, role: Role): string | null {
   var best: string | null = null;
   // 孩子的关口是最近要冲的那道：去做带孩子的事（返回 kid_mind 这样的键）
   var keys: string[] = goal.kid ? ["kid_body", "kid_mind", "kid_charm"] : STAT_KEYS;
-  for (var k = 0; k < keys.length; k++) {
-    var key = keys[k];
-    if (key === "luck" || !w[key]) continue;
-    if (!best || w[key] > w[best]) best = key;
+  // 顶到 10 的那项不练（11-28 关口冲刺调数）：原来只看权重，心智顶到 10 的人冲「心七魅三」那条线天天去念书，一分不挪。
+  // 跳过顶满的，剩下的照旧挑权重最重的；全顶满了（线也就够着了）照旧。孩子的关口看的是孩子，不跳
+  for (var pass = 0; pass < 2 && !best; pass++) {
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      if (key === "luck" || !w[key]) continue;
+      if (pass === 0 && !goal.kid && p.stats[key as StatKey] >= 10) continue;
+      if (!best || w[key] > w[best]) best = key;
+    }
   }
   return best;
 }

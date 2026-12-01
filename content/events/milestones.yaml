@@ -886,7 +886,9 @@
     - id: post
       text: 去争那个位子
       score: { mind: 0.5, charm: 0.5 }
-      min: 7.4
+      # 11-28 关口冲刺调数：影子和认真的人练长得动的那项以后（world.ts worldShadowNeed），三十九岁认真的人心智魅力中位 95，
+      # 74 人人开局就过，四十五开局无可冲一半。抬到 96：认真的人一半开局没够着，随便的人（85 上下）争不上
+      min: 9.6
       tags: [competitive]
       effects: { self: { mood: 6 }, flags: [mid_post] }
     - id: home
@@ -997,7 +999,9 @@
       text: 每天自己下楼走一圈
       score: { body: 1 }
       # 关口冲刺 11-11：六七十岁体魄 65~90，线 50 人人开局就过；抬到 75，底子一般的人要接着练才守得住
-      min: 7.5
+      # 11-28：老年一个日子长得动了（rules.yaml turnWeight.old 8），六十五岁下楼走一整天净长三到七分，75 认真的人九成开局就过；
+      # 抬到 85，六十五岁八十出头的人那一天练身体够得着
+      min: 8.5
       tags: [patient]
       effects: { self: { mood: 4 }, flags: [old_spry] }
     - id: care

@@ -331,3 +331,34 @@
   dc: 9
   pass: 期末四门都过了。成绩单折了两折，夹进课本里。
   fail: { text: 考到第三门脑子一片白，补考也没过，课就停了。, self: { mood: -5, energy: -6 }, flags: [rx_fh_quota_half] }
+
+# ---------- 岔路：少年的岔路（fork_teen.yaml） ----------
+# 体校：两个跑法都看体魄。成了照旧打 rx_fy_sport_team（专业队要人只写在这两句 pass 里），没成改打 rx_fy_sport_hurt（伤了退下来）
+# 练过体校的人二十出头体魄偏高：往前冲难度 11（成了多长体魄和心气），按教练说的跑难度 10（稳一点，长得少）。
+# 加上「退赛」那一项直接打 hurt，进队和受伤大约各一半。
+- event: fy_sport_meet
+  option: all
+  stat: body
+  dc: 11
+  pass: 撞线跑了第二。专业队来人，要走了你的名字。
+  fail: { text: 过弯时腿一软，摔出了跑道。韧带伤了，养了半年。, self: { body: -0.5, mood: -6 }, flags: [rx_fy_sport_hurt] }
+- event: fy_sport_meet
+  option: coach
+  stat: body
+  dc: 10
+  pass: 最后一圈才提速，跑了第三。专业队来人，把你也记上了。
+  fail: { text: 跟着跑到第七圈，脚踝崴了一下。拄了两个月拐。, self: { body: -0.5, mood: -5 }, flags: [rx_fy_sport_hurt] }
+
+# 学手艺：照师傅教的做看心智，出去敬一圈看魅力。成了打 rx_fy_cook_own，没成改打 rx_fy_cook_back（回去打下手）
+- event: fy_cook_wok
+  option: recipe
+  stat: mind
+  dc: 9
+  pass: 十桌上完，盘子回来都是空的。老板没说话，给你盛了碗汤。
+  fail: { text: 糖醋鱼糊了锅底，退回来两盘。第二天你又去切墩。, self: { mood: -5, energy: -6 }, flags: [rx_fy_cook_back] }
+- event: fy_cook_wok
+  option: table
+  stat: charm
+  dc: 9
+  pass: 有一桌问这菜谁炒的，老板往后厨一指。
+  fail: { text: 敬到第三桌，客人说菜咸了。老板把勺又收了回去。, self: { mood: -5 }, flags: [rx_fy_cook_back] }

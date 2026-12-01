@@ -1,5 +1,5 @@
 {
- "version": "f95a87329ce7",
+ "version": "8102c478dfb5",
  "events": [
   {
    "id": "m_rise",
@@ -18936,6 +18936,794 @@
       },
       "other": {
        "mood": 2
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_meal",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": "操场边有人掐着秒表。",
+   "requires": {
+    "minAge": 14,
+    "maxAge": 16,
+    "flags": [
+     "fam_poor"
+    ],
+    "notFlags": [
+     "dropout"
+    ]
+   },
+   "title": "管一顿饭",
+   "text": "操场边站着个穿运动服的，看你跑完一圈，问你家几口人。体校招人，周末去练，中午管一顿饭。",
+   "options": [
+    {
+     "id": "go",
+     "text": "礼拜六就去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport"
+      ]
+     }
+    },
+    {
+     "id": "home",
+     "text": "说礼拜六得帮家里糊纸盒",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     }
+    },
+    {
+     "id": "lap",
+     "text": "当场再跑一圈给他看",
+     "tags": [
+      "adventure"
+     ],
+     "requires": {
+      "flags": [
+       "tal_strong"
+      ]
+     },
+     "effects": {
+      "self": {
+       "body": 1,
+       "mood": 3,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport"
+      ]
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_coach",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": "跑道上有人吹了声哨。",
+   "requires": {
+    "minAge": 14,
+    "maxAge": 16,
+    "flags": [
+     "tal_strong"
+    ],
+    "notFlags": [
+     "fam_poor",
+     "dropout"
+    ]
+   },
+   "title": "一块秒表",
+   "text": "体育课跑完八百米，操场边一个拿秒表的人叫住你，把秒表翻过来给你看，问你放了学愿不愿意去体校练。",
+   "options": [
+    {
+     "id": "go",
+     "text": "放了学就去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport"
+      ]
+     }
+    },
+    {
+     "id": "book",
+     "text": "说功课要紧",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_club",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": "体校门口的铁栅栏刷了新漆。",
+   "requires": {
+    "minAge": 14,
+    "maxAge": 16,
+    "flags": [
+     "club_sport"
+    ],
+    "notFlags": [
+     "rx_fy_sport",
+     "dropout"
+    ]
+   },
+   "title": "少年班",
+   "text": "小学在体校少年班练过的那几个，教练还记着名字。他托人捎话：放了学还来练，周末有比赛。",
+   "options": [
+    {
+     "id": "go",
+     "text": "把钉鞋从床底下翻出来",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport"
+      ]
+     }
+    },
+    {
+     "id": "no",
+     "text": "让捎话的人说声谢谢",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_meet",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": "看台上有人拍巴掌。",
+   "requires": {
+    "minAge": 19,
+    "maxAge": 23,
+    "flags": [
+     "rx_fy_sport"
+    ],
+    "notFlags": [
+     "uni_away",
+     "uni_abroad",
+     "army",
+     "left_city"
+    ]
+   },
+   "title": "发令枪",
+   "text": "体校练了这些年，市里比赛，你站在第四道。发令的人把枪举起来了。",
+   "options": [
+    {
+     "id": "all",
+     "text": "头一圈就往前冲",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 3,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport_team"
+      ]
+     }
+    },
+    {
+     "id": "coach",
+     "text": "按教练说的跑",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport_team"
+      ]
+     }
+    },
+    {
+     "id": "knee",
+     "text": "揉揉旧伤，退了赛",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_sport_hurt"
+      ]
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_whistle",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": "操场上一声哨响。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "rx_fy_sport_team"
+    ]
+   },
+   "title": "一只哨子",
+   "text": "从专业队退下来，在体校带孩子。哨子挂在脖子上，绳子换过三回。",
+   "options": [
+    {
+     "id": "lap",
+     "text": "吹哨，让孩子再跑一圈",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "bun",
+     "text": "给最瘦的那个塞个馒头",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 1,
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "medal",
+     "text": "把奖牌拿给对门看",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {
+       "mood": 2
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_sport_knee",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": "窗外的天阴下来了。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "rx_fy_sport_hurt"
+    ]
+   },
+   "title": "阴天",
+   "text": "体校那几年落下的伤，腿一到阴天就疼。上了一天班，回家先拿热毛巾捂上。",
+   "options": [
+    {
+     "id": "towel",
+     "text": "热毛巾捂一宿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "walk",
+     "text": "下楼慢慢走两圈",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "door",
+     "text": "告诉对门要下雨了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": 2
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_cook_stove",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": "饭馆后门一股油烟。",
+   "requires": {
+    "minAge": 15,
+    "maxAge": 17,
+    "notFlags": [
+     "fam_rich",
+     "dropout",
+     "rx_fy_sport"
+    ]
+   },
+   "title": "后厨",
+   "text": "街口饭馆后厨缺个帮工，放了学去洗菜剥蒜。大师傅颠勺，火苗蹿起来半人高。",
+   "options": [
+    {
+     "id": "go",
+     "text": "放了学去后厨帮工",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook"
+      ],
+      "money": 1
+     }
+    },
+    {
+     "id": "book",
+     "text": "回家写作业",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pay",
+     "text": "问一晚上给几块",
+     "tags": [
+      "responsible"
+     ],
+     "requires": {
+      "flags": [
+       "fam_poor"
+      ]
+     },
+     "effects": {
+      "self": {
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook"
+      ],
+      "money": 3
+     }
+    },
+    {
+     "id": "watch",
+     "text": "凑过去看他颠勺",
+     "tags": [
+      "adventure"
+     ],
+     "requires": {
+      "flags": [
+       "tal_foodie"
+      ]
+     },
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook"
+      ]
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_cook_wok",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": "后厨的灶全点着了。",
+   "requires": {
+    "minAge": 19,
+    "maxAge": 25,
+    "flags": [
+     "rx_fy_cook"
+    ],
+    "notFlags": [
+     "uni_away",
+     "uni_abroad",
+     "army",
+     "left_city"
+    ]
+   },
+   "title": "掌勺",
+   "text": "晚上订了十桌，大师傅病倒了。老板在后厨看了一圈，把勺递到你手里。",
+   "options": [
+    {
+     "id": "recipe",
+     "text": "照师傅教的一样样做",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook_own"
+      ]
+     }
+    },
+    {
+     "id": "table",
+     "text": "上完菜出去敬一圈",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook_own"
+      ]
+     }
+    },
+    {
+     "id": "pass",
+     "text": "把勺推给二灶",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_fy_cook_back"
+      ],
+      "money": 2
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_cook_sign",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": "门脸里一股葱花味。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "rx_fy_cook_own"
+    ]
+   },
+   "title": "四张桌子",
+   "text": "盘下街口一间小门脸，四张桌子。你掌勺，灶上的火一直没灭过。",
+   "options": [
+    {
+     "id": "market",
+     "text": "天不亮去早市挑菜",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 3
+     }
+    },
+    {
+     "id": "extra",
+     "text": "给熟客多添一勺",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "door",
+     "text": "给对门留一碗",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": 3
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "fy_cook_board",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": "后厨里咚咚的切墩声。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "rx_fy_cook_back"
+    ]
+   },
+   "title": "一块菜墩",
+   "text": "在别人后厨干了这些年，换过三家馆子。菜墩换了好几块，刀还是那一把。",
+   "options": [
+    {
+     "id": "knife",
+     "text": "下了班磨刀",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "teach",
+     "text": "教新来的切丝",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "door",
+     "text": "给对门捎两个菜",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 1,
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {
+       "mood": 3
       },
       "bond": {
        "close": 1
@@ -85599,6 +86387,46 @@
     }
    },
    {
+    "id": "l_fy_sport_team",
+    "title": "一只哨子",
+    "text": "{name} 少年时让体校教练挑走，后来进了专业队，拿过名次。退下来在操场上带孩子，哨子挂在脖子上，绳子换过三回。",
+    "requires": {
+     "flags": [
+      "rx_fy_sport_team"
+     ]
+    }
+   },
+   {
+    "id": "l_fy_sport_hurt",
+    "title": "阴天的腿",
+    "text": "{name} 少年时练过几年体校，一场比赛伤了腿，就退下来了。后来上班过日子，家里人看{name}揉腿，就知道该收衣裳了。",
+    "requires": {
+     "flags": [
+      "rx_fy_sport_hurt"
+     ]
+    }
+   },
+   {
+    "id": "l_fy_cook_own",
+    "title": "四张桌子",
+    "text": "{name} 少年时放了学在饭馆后厨剥蒜，跟大师傅学颠勺。后来盘下一间小门脸，四张桌子，灶上的火一直没灭过。",
+    "requires": {
+     "flags": [
+      "rx_fy_cook_own"
+     ]
+    }
+   },
+   {
+    "id": "l_fy_cook_back",
+    "title": "一把刀",
+    "text": "{name} 少年时在后厨学过颠勺，头一回掌勺砸了，回去给人打下手。在别人后厨干了一辈子，刀一直是那一把。",
+    "requires": {
+     "flags": [
+      "rx_fy_cook_back"
+     ]
+    }
+   },
+   {
     "id": "l_early",
     "title": "早走的人",
     "text": "{name} 走得早了一些。楼里的人后来说起 {name}，还是那个跑得最快的孩子。",
@@ -86733,6 +87561,73 @@
      "rx_fh_quota_half"
     ]
    }
+  },
+  {
+   "event": "fy_sport_meet",
+   "option": "all",
+   "stat": "body",
+   "dc": 11,
+   "pass": "撞线跑了第二。专业队来人，要走了你的名字。",
+   "fail": {
+    "text": "过弯时腿一软，摔出了跑道。韧带伤了，养了半年。",
+    "self": {
+     "body": -0.5,
+     "mood": -6
+    },
+    "flags": [
+     "rx_fy_sport_hurt"
+    ]
+   }
+  },
+  {
+   "event": "fy_sport_meet",
+   "option": "coach",
+   "stat": "body",
+   "dc": 10,
+   "pass": "最后一圈才提速，跑了第三。专业队来人，把你也记上了。",
+   "fail": {
+    "text": "跟着跑到第七圈，脚踝崴了一下。拄了两个月拐。",
+    "self": {
+     "body": -0.5,
+     "mood": -5
+    },
+    "flags": [
+     "rx_fy_sport_hurt"
+    ]
+   }
+  },
+  {
+   "event": "fy_cook_wok",
+   "option": "recipe",
+   "stat": "mind",
+   "dc": 9,
+   "pass": "十桌上完，盘子回来都是空的。老板没说话，给你盛了碗汤。",
+   "fail": {
+    "text": "糖醋鱼糊了锅底，退回来两盘。第二天你又去切墩。",
+    "self": {
+     "mood": -5,
+     "energy": -6
+    },
+    "flags": [
+     "rx_fy_cook_back"
+    ]
+   }
+  },
+  {
+   "event": "fy_cook_wok",
+   "option": "table",
+   "stat": "charm",
+   "dc": 9,
+   "pass": "有一桌问这菜谁炒的，老板往后厨一指。",
+   "fail": {
+    "text": "敬到第三桌，客人说菜咸了。老板把勺又收了回去。",
+    "self": {
+     "mood": -5
+    },
+    "flags": [
+     "rx_fy_cook_back"
+    ]
+   }
   }
  ],
  "duet": {
@@ -87647,6 +88542,10 @@
    "e_doors": "住过对门。",
    "l_two_shops": "半路辞了事由，开了第二家铺子。",
    "l_restart": "丢了饭碗，又在楼下支起摊。",
+   "l_fy_sport_team": "体校出来，后来带孩子跑圈。",
+   "l_fy_sport_hurt": "练过体校，腿一到阴天就疼。",
+   "l_fy_cook_own": "学过颠勺，后来自己掌勺。",
+   "l_fy_cook_back": "学过颠勺，给人打了一辈子下手。",
    "l_fa_north_up": "往北边倒货，倒出了头一笔钱。",
    "l_fa_north_down": "往北边倒货赔了，一笔笔还清。",
    "l_fa_truck_long": "开了一辈子大车。",

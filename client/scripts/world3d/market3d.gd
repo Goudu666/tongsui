@@ -295,7 +295,7 @@ func _forklift() -> void:
 	bx("metal", fx - 0.45, fx + 0.45, 2.1, 2.16, -2, -0.9)
 	bx("metal", fx - 0.4, fx + 0.4, 0.3, 1.9, -0.85, -0.77)
 	for tx in [fx - 0.25, fx + 0.25]:
-		bx("metal", tx - 0.05, tx + 0.05, 0.08, 0.12, -0.77, -0.05)
+		bx("metal", tx - 0.05, tx + 0.05, 0.08, 0.12, -0.77, -0.3)
 	for wz in [-1.75, -1.05]:
 		for wx in [fx - 0.52, fx + 0.52]:
 			_ring_b("rubber", Vector3(wx, 0.25, wz), 0.22, 0.08, Basis(Vector3.UP, PI / 2.0))
@@ -331,7 +331,7 @@ func _scrap(x0: float, x1: float) -> void:
 		var c: Color = [Color("#3f7a4a"), Color("#7a4a2a"), Color("#d8e0dc")][_rng.randi() % 3]
 		cyl("bottle", p, 0.035, 0.035, 0.24, 6, c)
 	# 墙头伸出来一个灯泡
-	tube("metal", PackedVector3Array([Vector3(x0 + 1.5, 1.95, -3.1), Vector3(x0 + 1.5, 2.15, -2.85), Vector3(x0 + 1.5, 2.1, -2.6)]), 0.012, 4)
+	tube("metal", PackedVector3Array([Vector3(x0 + 1.5, 1.95, -3.1), Vector3(x0 + 1.5, 2.15, -2.85), Vector3(x0 + 1.5, 2.06, -2.6)]), 0.012, 4)
 	cyl("lamp", Vector3(x0 + 1.5, 1.94, -2.6), 0.035, 0.04, 0.12, 8)
 	_add_lamp(Vector3(x0 + 1.5, 1.8, -2.3), Color(1.0, 0.8, 0.55), 6.0, 1.1, 0.2)
 

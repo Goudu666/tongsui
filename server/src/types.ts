@@ -466,6 +466,8 @@ interface Person {
   tags: { [tag: string]: number };
   /** 今天早上的属性，用来算一天的小结 */
   dayStart?: Stats;
+  /** 一辈子最高到过的属性（每天收工时更新；老存档没有，结局页就从日志里每天的 gains 加回去） */
+  peak?: Stats;
 }
 
 interface Memory {

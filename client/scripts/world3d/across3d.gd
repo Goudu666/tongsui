@@ -627,6 +627,7 @@ func set_look(p_look: String) -> void:
 ## 整条并起来的人行道、马路会被丢掉几盏、镜头一动光就跳。所以只开照得进画面的（离镜头中心减去照多远 < 10.5 米），
 ## 再按远近留最近的八盏；藏起来那个年代的灯不算
 const MAX_LAMPS := 8
+var _last_cam := INF
 
 
 func tick(delta: float, cam_x: float) -> void:
@@ -644,6 +645,10 @@ func tick(delta: float, cam_x: float) -> void:
 	cand.sort_custom(func(a, b): return a[0] < b[0])
 	for i in mini(cand.size(), MAX_LAMPS):
 		want[cand[i][1]] = true
-	# 换进换出的那盏（第八、第九名换位）半秒里慢慢亮、慢慢灭，不一下跳
+	# 换进换出的那盏（第八、第九名换位）半秒里慢慢亮、慢慢灭，不一下跳；
+	# 刚进图、镜头一下跳远（头一回 tick、换图回来）直接到位，不然头半秒十几盏灯一起开着再退
+	var snap := absf(cam_x - _last_cam) > 3.0
+	_last_cam = cam_x
 	for l in lamps:
-		l[1] = move_toward(float(l[1]), 1.0 if want.has(l[0]) else 0.0, delta * 2.0)
+		var t := 1.0 if want.has(l[0]) else 0.0
+		l[1] = t if snap else move_toward(float(l[1]), t, delta * 2.0)

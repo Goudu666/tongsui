@@ -845,7 +845,8 @@ func _hall_era() -> void:
 			for t in 8:
 				ax = rng.randf_range(AD_SPAN.x, AD_SPAN.y - aw)
 				ay = rng.randf_range(0.5, 2.2)
-				ok = true
+				# 跨着墙裙顶（1.2）的不要：整张往外挪 12 mm，上半截就悬在墙外、跟墙裙顶那道墨线打架
+				ok = not (ay < 1.23 and ay + aw * 1.3 > 1.19)
 				for r in AD_KEEP:
 					if (r as Rect2).intersects(Rect2(ax, ay, aw, aw * 1.3)):
 						ok = false

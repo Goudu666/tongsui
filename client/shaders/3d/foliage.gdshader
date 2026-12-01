@@ -43,8 +43,7 @@ void fragment() {
 	// 夜里树上的雪跟地上的一样压成月光下的灰蓝（不然冬夜一树白得发亮）
 	c = mix(c, mix(vec3(0.92, 0.94, 0.97), vec3(0.34, 0.38, 0.48), g_night * 0.85), snow);
 	ALBEDO = c;
-	ROUGHNESS = 0.9;
-	SPECULAR = 0.15;
+	ROUGHNESS = 0.9;  // 自己写了 light()、不出高光，SPECULAR 写了也不起作用
 	// 透光的颜色跟着叶子走：夏天黄绿、秋天暖黄（原来写死一个黄绿，秋天的叶子透出来发乌）；积了雪的地方不透
 	vec3 lt = mix(leaf, leaf2, 0.5);
 	BACKLIGHT = sqrt(lt / max(max(lt.r, lt.g), 0.001)) * 0.3 * (1.0 - snow);

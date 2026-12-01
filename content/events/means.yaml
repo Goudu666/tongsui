@@ -340,7 +340,7 @@
 - id: mn_rich_saved_old
   kind: solo
   stage: old
-  weight: 3
+  weight: 8
   requires: { flags: [rich_saved] }
   title: 那套房
   text: 那套差点没保住的房子，现在挂着你爸妈的相片。

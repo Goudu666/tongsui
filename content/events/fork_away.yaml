@@ -232,7 +232,7 @@
 - id: fa_sea_quota
   kind: solo
   stage: young
-  weight: 4
+  weight: 3
   hint: 街口有人在刷糨子。
   requires: { minAge: 24, maxAge: 28, notFlags: [fam_rich, uni_abroad, left_city, job_desk, job_pull, job_teach, rx_fa_truck, rx_fa_north] }
   title: 三年的合同

@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "5237fd3fc6a5",
+ "version": "922bef4807a9",
  "events": [
   {
    "id": "m_rise",
@@ -16938,7 +16938,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 4,
+   "weight": 3,
    "where": null,
    "when": null,
    "hint": "街口有人在刷糨子。",
@@ -36552,7 +36552,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "old",
    "seasons": [],
-   "weight": 6,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
@@ -42971,7 +42971,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "old",
    "seasons": [],
-   "weight": 3,
+   "weight": 8,
    "where": null,
    "when": null,
    "hint": null,
@@ -85271,30 +85271,6 @@ var CONTENT: Content = {
     }
    },
    {
-    "id": "l_swimmer",
-    "title": "冬泳的老人",
-    "text": "{name} 八十多岁还在海河里冬泳。上岸的时候冒着白气，冲岸上的年轻人喊：「下来！不冷！」",
-    "requires": {
-     "stats": {
-      "body": 8
-     },
-     "minDiedAge": 85
-    }
-   },
-   {
-    "id": "l_scholar",
-    "title": "读书人",
-    "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
-    "requires": {
-     "flags": [
-      "gaokao_good"
-     ],
-     "stats": {
-      "mind": 9
-     }
-    }
-   },
-   {
     "id": "l_erhu",
     "title": "桥下的琴声",
     "text": "{name} 老了以后，傍晚常在铁桥底下拉二胡。拉的是车铺爷爷教的第一支曲子，拉了一辈子也没拉准。",
@@ -85303,16 +85279,6 @@ var CONTENT: Content = {
       "erhu",
       "erhu_life"
      ]
-    }
-   },
-   {
-    "id": "l_koi",
-    "title": "好运气",
-    "text": "{name} 的运气好了一辈子。摸奖中过，捡钱还过，连走的那天，都是个大晴天。",
-    "requires": {
-     "stats": {
-      "luck": 9
-     }
     }
    },
    {
@@ -85430,16 +85396,6 @@ var CONTENT: Content = {
     }
    },
    {
-    "id": "l_charmer",
-    "title": "开心果",
-    "text": "{name} 走到哪儿，哪儿就热闹。告别那天来了很多人，大家想起 {name}，都先笑了。",
-    "requires": {
-     "stats": {
-      "charm": 9.5
-     }
-    }
-   },
-   {
     "id": "l_sea_summer",
     "title": "那年夏天的海",
     "text": "{name} 小时候在海边住过几天招待所，关了灯还听得见浪。后来住的屋离海很远，睡不着的时候，还是数浪。",
@@ -85467,6 +85423,50 @@ var CONTENT: Content = {
      "flags": [
       "saw_market"
      ]
+    }
+   },
+   {
+    "id": "l_scholar",
+    "title": "读书人",
+    "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
+    "requires": {
+     "flags": [
+      "gaokao_good"
+     ],
+     "stats": {
+      "mind": 9
+     }
+    }
+   },
+   {
+    "id": "l_swimmer",
+    "title": "冬泳的老人",
+    "text": "{name} 八十多岁还在海河里冬泳。上岸的时候冒着白气，冲岸上的年轻人喊：「下来！不冷！」",
+    "requires": {
+     "stats": {
+      "body": 8
+     },
+     "minDiedAge": 85
+    }
+   },
+   {
+    "id": "l_koi",
+    "title": "好运气",
+    "text": "{name} 的运气好了一辈子。摸奖中过，捡钱还过，连走的那天，都是个大晴天。",
+    "requires": {
+     "stats": {
+      "luck": 9
+     }
+    }
+   },
+   {
+    "id": "l_charmer",
+    "title": "开心果",
+    "text": "{name} 走到哪儿，哪儿就热闹。告别那天来了很多人，大家想起 {name}，都先笑了。",
+    "requires": {
+     "stats": {
+      "charm": 9.5
+     }
     }
    },
    {

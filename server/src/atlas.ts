@@ -27,6 +27,8 @@ interface AtlasSeen {
   pair: { [id: string]: number };
   /** 一生小结 id → 第几世头一回有人走到 */
   lives: { [id: string]: number };
+  /** 「两个人的结局|青的一生|梅的一生」→ 第几世头一回走到这个组合（结局页「走过几种组合」；有图鉴以前的只能从小传里补，小传只留几世） */
+  combos?: { [key: string]: number };
 }
 
 interface Legacy {
@@ -103,8 +105,26 @@ function atlasSeenOf(lg: Legacy): AtlasSeen {
       if (e && seen.lives[e] === undefined) seen.lives[e] = p.life;
     }
   }
+  seen.combos = atlasCombosFromPast(lg);
   lg.seen = seen;
   return seen;
+}
+
+/** 小传里还留着的几世走过的组合（有组合这份之前的人生线拿它补；小传只留 pastKept 世，再早的补不回来） */
+function atlasCombosFromPast(lg: Legacy): { [key: string]: number } {
+  var combos: { [key: string]: number } = {};
+  for (var i = 0; i < lg.past.length; i++) {
+    var p = lg.past[i];
+    if (!p.pair) continue;
+    var k = atlasComboKey(p.pair, p.persons && p.persons.qing ? p.persons.qing.ending : null, p.persons && p.persons.mei ? p.persons.mei.ending : null);
+    if (combos[k] === undefined) combos[k] = p.life;
+  }
+  return combos;
+}
+
+/** 图鉴里一个组合的键：两个人的结局、青的一生、梅的一生（结局页 life_summary.gd 用同一个写法） */
+function atlasComboKey(pair: string, qing: string | null | undefined, mei: string | null | undefined): string {
+  return pair + "|" + (qing || "") + "|" + (mei || "");
 }
 
 // ---------- 关口：差几分没够上的那条路 ----------
@@ -341,6 +361,15 @@ function atlasAbsorb(s: LifeState, c: Content) {
     var id = ending.lives[ROLES[r]];
     if (id && seen.lives[id] === undefined) seen.lives[id] = life;
   }
+  // 组合：整份换掉（不在宿主对象上先赋一个空的再往里加）。头一回有这份时把小传里还留着的几世补进来
+  var key = atlasComboKey(ending.pair, ending.lives.qing, ending.lives.mei);
+  if (!seen.combos || seen.combos[key] === undefined) {
+    var combos: { [key: string]: number } = {};
+    if (seen.combos) for (var ck in seen.combos) combos[ck] = seen.combos[ck];
+    else combos = atlasCombosFromPast(lg);
+    if (combos[key] === undefined) combos[key] = life;
+    seen.combos = combos;
+  }
   var last = lg.past[lg.past.length - 1];
   if (last && last.life === life) {
     last.near = [];
@@ -364,6 +393,16 @@ function atlasRepair(s: LifeState, c: Content, notes: string[]) {
   for (var j = 0; j < c.endings.lives.length; j++) known[c.endings.lives[j].id] = true;
   for (var part in lg.seen) {
     var m = (lg.seen as any)[part] as { [id: string]: number };
+    if (part === "combos") {
+      // 组合的键是「结局|青的一生|梅的一生」：里头哪一样删了，这个组合就摘掉
+      for (var ck in m) {
+        var bits = ck.split("|");
+        var gone = false;
+        for (var bi = 0; bi < bits.length; bi++) if (bits[bi] && !known[bits[bi]]) gone = true;
+        if (gone) { notes.push("legacy.seen 组合 " + ck + " 里有已不存在的结局，摘掉"); delete m[ck]; }
+      }
+      continue;
+    }
     for (var id in m) if (!known[id]) { notes.push("legacy.seen " + id + " 已不存在，摘掉"); delete m[id]; }
   }
 }

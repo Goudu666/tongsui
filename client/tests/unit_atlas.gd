@@ -1,9 +1,10 @@
 extends SceneTree
 ## 图鉴和「差一点」的单测（不需要服务器）：godot --headless --path client -s res://tests/unit_atlas.gd
-## 结局页：头一回走到的、图鉴攒到多少、差一点那一栏在「再来一世」上面 / 住户本的图鉴页：见过的、谜面、藏着的 /
+## 结局页：头一回走到的、图鉴攒到多少（都在「一生」那张纸上）、差一点那一栏在「再来一世」上面 / 住户本的图鉴页：见过的、谜面、藏着的 /
 ## 会变的老物件底下那一句 / 投胎页提一句上一世差一点 / 旧服务器（没有 seen 和 near）照旧画、不报错。
 
 const Op := preload("res://scripts/net/protocol.gd")
+const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 
 
 class FakeNet extends "res://scripts/net/lifeline_client.gd":
@@ -70,8 +71,13 @@ func _run() -> void:
 	# ---- 结局页：头一回走到、攒到多少、差一点在再来一世上面 ----
 	main._on_snapshot(ended)
 	var t := texts(main.body)
-	check(t.contains("头一回走到「%s」" % got.title) and t.contains(lives_list[-2].title) and not t.contains("「%s」「" % old_one.title), "头一回走到的只写这一世新见的：\n" + t)
-	check(t.contains("结局图鉴 2 / %d" % pairs.size()) and t.contains("一生 2 / %d" % lives_list.size()), "图鉴攒到多少：\n" + t)
+	# 头一回走到的、图鉴的数画在「一生」那张纸上（ui/life_summary.gd），不再另起一行字
+	var paper: Node = main.body.find_child("LifeSummary", true, false)
+	var at: Dictionary = paper.model.atlas if paper != null else {}
+	var fresh: Array = at.get("fresh", [])
+	check(fresh.has(str(got.title)) and fresh.has(str(lives_list[-2].title)) and not fresh.has(str(old_one.title)) and not t.contains("头一回走到"), "头一回走到的只写这一世新见的，只在纸上写一回：%s\n%s" % [str(fresh), t])
+	var at_t := LifeSummary.atlas_text(at) if not at.is_empty() else ""
+	check(at_t.contains("见过 2 / %d" % pairs.size()) and at_t.contains("各自的一生 2 / %d" % lives_list.size()), "图鉴攒到多少：" + at_t)
 	check(t.contains("差一点") and t.contains("阿蘅心智差 3 分") and t.contains(plain[0].title), "差一点那一栏：\n" + t)
 	var card: Node = main.body.find_child("Near", true, false)
 	var again_btn: Button = null

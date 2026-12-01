@@ -262,5 +262,16 @@ const lives = [];
     assert.ok(s.near.length >= 1, `第 ${n} 世一行差一点都没有`);
   }
   const seen = s.legacy.seen;
+  // 组合：每世走到的「结局|青的一生|梅的一生」都记着，头一回的世数不改
+  const combos = seen.combos || {};
+  const key = (p) => G("atlasComboKey")(p.pair, p.persons.qing.ending, p.persons.mei.ending);
+  for (const p of s.legacy.past) assert.ok(combos[key(p)] !== undefined && combos[key(p)] <= p.life, `第 ${p.life} 世的组合记着`);
+  assert.equal(combos[G("atlasComboKey")(s.ending.pair, s.ending.lives.qing, s.ending.lives.mei)] !== undefined, true, "这一世的组合记着");
+  // 小传只留几世：再往后过，组合不会少
+  const n4 = Object.keys(combos).length;
+  let t = s;
+  for (let n = 5; n <= 9; n++) t = liveOut(reborn(t));
+  assert.ok(Object.keys(t.legacy.seen.combos).length >= n4, "小传挤掉老的几世，组合照样记着");
+  for (const p of t.legacy.past) assert.ok(t.legacy.seen.combos[key(p)] !== undefined, `九世以后第 ${p.life} 世的组合也记着`);
   console.log(`✓ 连过四世：图鉴里 ${Object.keys(seen.pair).length}/${C.endings.pair.length} 个结局、${Object.keys(seen.lives).length}/${C.endings.lives.length} 种一生；第二到四世各新见 ${firsts.join("、")} 个；每世都有差一点`);
 }

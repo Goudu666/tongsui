@@ -244,6 +244,11 @@ interface Rules {
     turnWeight?: { [S in Stage]: number };
     /** 自己挑的事（不是日程、不是事件）在 from~to 岁再乘 x。老内容没写按 1 */
     chosenWeight?: { from: number; to: number; x: number }[];
+    /**
+     * 逃学：ages 岁里（带着 notFlags 的不算），不是歇着的日子、该上学的那几段去做了别的，那几段长的乘 x；
+     * 一整天没去报到的，收工时心情再掉 mood（班主任找上门来，写在收工那一页上）。老内容没写不管
+     */
+    truant?: { ages: [number, number]; x: number; mood: number; notFlags?: string[] };
   };
   /** [从几岁起, 每年掉多少] */
   aging: { body: number[][]; mind: number[][]; activeFactor: number };
@@ -668,6 +673,12 @@ interface DayGoal {
   pace?: number;
   /** 今天新够上的线 */
   crossed?: string[];
+  /**
+   * 照今天这样来不及（pace 比剩下的日子多）时，纸带上近一点、够得着的那条（world.ts → worldDayAlt）：
+   * 没够着的线里照今天挪的速度剩下的日子够得上、差得最少的那条；没有就是已经够着的线里最高的那条（守住它）。
+   * 客户端（day_card.gd → pace_text）在「这一回多半够不着了」后面指给人看。旧安装包不认也不碍事
+   */
+  alt?: { line: string; unit: string; have: number; need: number; ok: boolean };
 }
 
 interface LifeState {

@@ -574,7 +574,7 @@ const rules = load("rules.yaml");
   };
   // 可以不写的：bond.pullMoneyBy（塞钱的上限按塞的那个人的家境，docs/MEANS.md 第九节）、locks（锁上那句按标记换）
   // daily.flagDuty：带着某个标记的人日程跟着变（server/src/outside.ts），点位等地图读完再查
-  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight"] };
+  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight", "truant"] };
   checkKeys("rules", rules, [...Object.keys(need), "locks"]);
   for (const [sec, keys] of Object.entries(need)) {
     if (!rules?.[sec]) { errors.push(`rules.yaml: 缺少 ${sec}`); continue; }
@@ -598,6 +598,14 @@ const rules = load("rules.yaml");
         errors.push("rules.yaml: growth.chosenWeight 是一串 { from, to, x }：from ≤ to 是岁数，x 在 1 到 3 之间");
       else for (let i = 0; i < cw.length; i++) for (let j = i + 1; j < cw.length; j++) if (cw[i].from <= cw[j].to && cw[j].from <= cw[i].to) errors.push(`rules.yaml: growth.chosenWeight 第 ${i + 1} 段和第 ${j + 1} 段的岁数叠上了`);
     }
+  }
+  // growth.truant：逃了学那几段长的乘 x（0~1：逃了学只会长得少，不倒扣），没去报到的心情掉 mood（≤ 0），ages 是 [从, 到] 岁（server/src/world.ts → worldTruant）
+  {
+    const tr = rules?.growth?.truant;
+    if (tr !== undefined && !(tr && Array.isArray(tr.ages) && tr.ages.length === 2 && tr.ages.every((a) => typeof a === "number") && tr.ages[0] <= tr.ages[1]
+      && typeof tr.x === "number" && tr.x >= 0 && tr.x <= 1 && typeof tr.mood === "number" && tr.mood <= 0 && tr.mood >= -30
+      && (tr.notFlags === undefined || (Array.isArray(tr.notFlags) && tr.notFlags.every((f) => typeof f === "string")))))
+      errors.push("rules.yaml: growth.truant 是 { ages: [从, 到], x: 0~1, mood: -30~0, notFlags: [标记…] }：逃了学那几段长的乘 x，没去报到的心情掉 mood");
   }
   if (rules?.daily && rules.daily.needsUse !== undefined && !(typeof rules.daily.needsUse === "number" && rules.daily.needsUse >= 0 && rules.daily.needsUse <= 1)) errors.push("rules.yaml: daily.needsUse 是一段里多做的那几遍按几成算需求，要在 0 到 1 之间");
   if (rules?.daily && !(typeof rules.daily.slotUse === "number" && rules.daily.slotUse > 0 && rules.daily.slotUse <= 1)) errors.push("rules.yaml: daily.slotUse 是一段里真花在那件事上的一份，要在 0 到 1 之间");

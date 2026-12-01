@@ -139,6 +139,9 @@ assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).len
   }
   close();
   together = r2.life().log.filter((e) => e.kind === "together").length;
+  // 搭上了的那一笔要发给我（电脑整段做、补上我先做的几回：原来只进长卷，没发 OP.LOG，同框提示、车铃都没有）
+  const sent = r2.to(me2, OP.LOG).flatMap((m) => [].concat(m.data.entries || m.data || [])).filter((e) => e && e.kind === "together").length;
+  assert.ok(together === 0 || sent >= together, `长卷里的搭伴都发给了我（长卷 ${together}，发了 ${sent}）`);
   assert.ok(slots >= 4, `做一回的段数够看（${slots}）`);
   assert.ok(joined >= Math.ceil(slots * 0.6), `电脑看得见「做一回」，多半过来做同一件事（${joined}/${slots}）`);
   console.log(`✓ solo：我「做一回」的 ${slots} 段里电脑过来一起 ${joined} 段（长卷里搭伴 ${together} 条）`);

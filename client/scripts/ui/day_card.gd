@@ -10,6 +10,8 @@ const DAY_FROM := 390.0   ## 06:30
 const DAY_TO := 1320.0    ## 22:00
 const SLOT_EDGES := [480.0, 720.0, 930.0, 1110.0]
 const SLOT_NAMES := ["早上", "上午", "下午", "傍晚", "晚上"]
+## 照今天这样要的日子比剩下的多出这么多倍，就是这一回多半够不着了（不再说「得再加把劲」）
+const OUT_OF_REACH := 2
 
 
 ## 往 parent 里摆：今天的一条时间、长了什么、下一道关
@@ -80,14 +82,27 @@ static func pace_text(g: Dictionary) -> String:
 	var unit := str(g.get("unit", "分"))
 	if bool(g.get("ok", false)):
 		return "这条线已经够着了。还想往上够，就看还剩的日子。" if turns > 0 else "这条线够着了。"
+	if turns <= 0:
+		return "还差 %d %s，明天就是那一天了。" % [short, unit]  # 没有日子了：分数线看的是考场上的发挥，不说够不够得着
 	if not g.has("pace"):
-		if turns <= 0:
-			return "还差 %d %s，明天就是那一天了。" % [short, unit]
 		return "还差 %d %s。今天没往上挪，还剩 %d 个日子。" % [short, unit, turns]
 	var pace := int(g.pace)
 	if pace <= turns:
 		return "还差 %d %s。照今天这样，再过 %d 个日子就够上了，来得及。" % [short, unit, pace]
+	# 一天顶多挪出今天的两倍（今天只押了一两段、明天歇着能整天押上）：要的比这还多，就别说「加把劲」了，
+	# 照实说这一回多半够不着，指一条近一点、够得着的（服务器的 alt，world.ts → worldDayAlt）
+	if pace > turns * OUT_OF_REACH:
+		return "还差 %d %s。照今天这样要 %d 个日子，只剩 %d 个，这一回多半够不着了。%s" % [short, unit, pace, turns, alt_text(_d(g.get("alt")))]
 	return "还差 %d %s。照今天这样要 %d 个日子，可只剩 %d 个了，得再加把劲。" % [short, unit, pace, turns]
+
+
+## 「这一回多半够不着了」后面那半句：近一点、够得着的那条线（没有就让人自己看纸带）
+static func alt_text(alt: Dictionary) -> String:
+	if alt.is_empty():
+		return "看看纸带上近一点的线。"
+	if bool(alt.get("ok", false)):
+		return "「%s」已经够着了，先守住它。" % str(alt.get("line", ""))
+	return "近一点的是「%s」，还差 %d %s。" % [str(alt.get("line", "")), int(alt.get("need", 0)) - int(alt.get("have", 0)), str(alt.get("unit", "分"))]
 
 
 ## TA 那边一行字

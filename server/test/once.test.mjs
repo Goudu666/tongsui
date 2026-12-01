@@ -257,3 +257,18 @@ function pass(s) {
   assert.equal(kept.spent, undefined, "长卷里那一份不带今天的时间");
   console.log(`✓ 一天收工：时间花在哪并成一截一截（${segs.map((x) => x.l + " " + x.f + "-" + x.t).join("，")}）/ 下一道关「${dg.title}」${dg.line}：${dg.have0} → ${dg.have} / ${dg.need}${dg.pace ? "，照这样还要 " + dg.pace + " 个日子" : ""}，还剩 ${dg.turns} 个日子 / 长卷里不带`);
 }
+// 照今天这样来不及的那条（pace 比剩下的日子多）：指一条近一点、够得着的（world.ts → worldDayAlt，客户端写「这一回多半够不着了」）
+{
+  const L = (id, have, need, unit = "分") => ({ id, text: id, by: "心智", unit, have, need, ok: have >= need });
+  const g = { id: "m_x", title: "考", age: 15, turns: 2, lines: [L("far", 60, 90), L("near", 66, 70), L("mid", 62, 75), L("base", 70, 58)] };
+  const pick = g.lines[0];
+  const today = { far: 58, near: 66, mid: 62, base: 70 }; // far 今天挪了 2 分，别的没挪
+  const gain = (l) => l.have - today[l.id];
+  const alt = G("worldDayAlt")(g, pick, gain, 2);
+  assert.equal(alt.id, "near", "没挪过的线照今天冲的那条的速度（两个日子 4 分）：差 4 分的够得上，差 13 分的够不上");
+  g.lines[1].have = 60; today.near = 60; // near 也差 10 分了：够不上，落到已经够着的里最高的那条
+  assert.equal(G("worldDayAlt")(g, pick, gain, 2).id, "base", "没有够得上的：指已经够着的那条（守住它）");
+  Object.assign(g.lines[3], { have: 50, ok: false });
+  assert.equal(G("worldDayAlt")(g, pick, gain, 2), null, "都够不上、也没有够着的：不指");
+  console.log("✓ 照今天这样来不及：指纸带上近一点、够得着的那条；没有就指已经够着的；都没有不指");
+}

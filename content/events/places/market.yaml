@@ -118,7 +118,7 @@
   when: [390, 600]
   hint: 早市上人还不多。
   weight: 3
-  requires: { minAge: 61, maxAge: 69 }
+  requires: { minAge: 61, maxAge: 69, alone: false }
   title: 嫩的
   text: 卖菜的不问，先给你挑了一把嫩的。
   options:

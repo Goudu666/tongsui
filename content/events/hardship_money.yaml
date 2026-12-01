@@ -190,14 +190,14 @@
   kind: solo
   stage: middle
   weight: 30
-  requires: { minAge: 31, flags: [loan] }
+  requires: { minAge: 31, flags: [loan], alone: false }
   title: 回执
   text: 银行寄来一张单子：助学贷款还清了。你看了两遍，揣进上衣兜里。
   options:
     - id: treat
-      text: 买两瓶汽水回家
+      text: 买两瓶汽水，给对门一瓶
       tags: [gentle]
-      effects: { self: { mood: 5 }, drop: [loan] }
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 1 }, drop: [loan] }
     - id: keep
       text: 把单子压在玻璃板下
       tags: [patient]
@@ -208,7 +208,7 @@
   kind: solo
   stage: middle
   weight: 30
-  requires: { minAge: 40, flags: [send_home, parent_gone] }
+  requires: { minAge: 40, flags: [send_home, parent_gone], alone: false }
   title: 汇款单
   text: 月初你照常去了邮局，排到柜台才想起来，这个月不用寄了。
   options:
@@ -217,6 +217,6 @@
       tags: [patient]
       effects: { self: { mood: -3 }, drop: [send_home] }
     - id: stand
-      text: 在邮局门口站一会儿
-      tags: [solitude]
-      effects: { self: { mood: -5 }, drop: [send_home] }
+      text: 拿这份钱给对门捎两斤点心
+      tags: [gentle]
+      effects: { self: { mood: -4, energy: -5 }, other: { mood: 3 }, bond: { close: 1 }, drop: [send_home] }

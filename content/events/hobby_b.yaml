@@ -1,0 +1,581 @@
+# 童年迷上的一样东西（兴趣分支 B）：拆收音机修东西、跟河边钓鱼的学钓鱼、照着小人书描画。
+#
+# 每一世童年碰上的事大半一样。五到八岁碰上一回引子，迷上了打 rx_hb_fix / rx_hb_fish / rx_hb_draw；
+# 三样互斥：迷上了一样，另外两样的引子就不来了，所以一世只迷一样，往后几年碰上的事跟着它走。
+#   引子（5~8，权重 3）→ 两件跟进（7~10、8~11，权重 5；头一件按家境分：殷实家里给买或拿压岁钱买、小康自己掏一两块、清贫自己做或者拿东西换）
+#   → 十三到十六岁一件取舍（权重 10）：接着弄打 rx_hb_<样>_kept，代价是精力和功课；收起来不打标记
+#   → 成年以后回来一回（权重 8~10）：接着弄了的读 _kept；放下了的读 _put
+#   另有童年一件两个人的（mirror，requires.either）：迷着的那个拉上另一个
+# _put 在迷上的时候和 rx_hb_<样> 一起打（「还没接着弄」），少年接着弄了摘掉：收起来的、没碰上取舍那件的，都算放下了。
+# 修东西那条，成年接着弄的人里走了手艺这条路的（job_craft）多一个选项：收下，当活干。
+# 巧手（tal_crafty）的孩子在收音机那件多一个选项。
+# 数：童年一个选项属性至多 +1（合计至多 +1.5）。一条链从引子走到回收，同一项合计不超过 +3。
+# 写法守文风手册：说事不说情，停在一个物件上；回收那件让引子里的东西再露一面（四颗螺丝、浮漂、挂历背面），不点破。
+
+# ======================== 一、修东西：柜子底下那台收音机 ========================
+
+- id: hb_fix_open
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_hb_fish, rx_hb_draw] }
+  title: 四颗螺丝
+  text: 柜子底下翻出一台早不响的收音机，大人说留着也是占地方。后盖上四颗螺丝，你拿指甲刀试了试，拧动了一颗。
+  options:
+    - id: all
+      text: 四颗都拧下来
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 4 }, flags: [rx_hb_fix, rx_hb_fix_put] }
+    - id: show
+      text: 拧开了喊对门来看
+      tags: [gentle]
+      effects: { self: { mind: 0.5, mood: 4 }, other: { mood: 3 }, flags: [rx_hb_fix, rx_hb_fix_put] }
+    - id: back
+      text: 拧回去，下楼玩
+      tags: [adventure]
+      effects: { self: { body: 1, mood: 2 } }
+    - id: crafty
+      text: 拆开再原样装上
+      requires: { flags: [tal_crafty] }
+      tags: [patient]
+      effects: { self: { mind: 1, charm: 0.5, mood: 6 }, flags: [rx_hb_fix, rx_hb_fix_put] }
+
+# 按家境分：殷实让家里托人买一套，小康自己掏两块，清贫攒牙膏皮去换一把旧的。借和拉上对门谁都能选
+- id: hb_fix_iron
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 10, flags: [rx_hb_fix] }
+  title: 一滴锡
+  text: 收音机里有根线断了。楼里懂行的大人看了一眼，说拿电烙铁点一滴锡就行。家里没有电烙铁。
+  options:
+    - id: set
+      text: 让爸妈托人买一套
+      requires: { flags: [fam_rich] }
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: 3 } }
+    - id: buy
+      text: 拿零花钱买一把小的
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { mind: 1, mood: 4 } }
+    - id: tubes
+      text: 攒牙膏皮换一把旧的
+      requires: { flags: [fam_poor] }
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -10, mood: 2 } }
+    - id: borrow
+      text: 去那个大人家借一回
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: door
+      text: 拉上对门一块儿想办法
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+
+- id: hb_fix_clock
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 8, maxAge: 11, flags: [rx_hb_fix] }
+  title: 手绢包着
+  text: 楼里传开了，说你会修东西。三楼的奶奶拿来一个不走的闹钟，拿手绢包着，说不急，慢慢弄。
+  options:
+    - id: gears
+      text: 一个齿轮一个齿轮拆
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -10, mood: 3 } }
+    - id: return
+      text: 弄不好，原样包好送回去
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: -2 } }
+    - id: door
+      text: 叫对门来帮着记顺序
+      tags: [gentle]
+      effects: { self: { mind: 0.3, mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+
+# 两个人的：迷着拆东西的那一个蹲下了，另一个只好也蹲下
+- id: hb_fix_lamp
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [930, 1200]
+  hint: 楼道里搁着一个旧台灯。
+  weight: 3
+  requires: { minAge: 7, either: { flags: [rx_hb_fix] } }
+  title: 扔出来的台灯
+  text: 楼道里谁家扔出来一个坏台灯。你俩里会拆东西的那个已经蹲下了，另一个只好也蹲下。
+  options:
+    - id: open
+      text: 把底座拆开
+      tags: [adventure]
+      effects: { self: { mind: 0.2, energy: -5 } }
+    - id: light
+      text: 摊开手接螺丝
+      tags: [patient]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+    - id: ask
+      text: 抱去问楼长要不要
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 1 } }
+  resonance:
+    open:
+      text: 两个人一人拆一半，装回去插上电，灯亮了。开关装反了，往上是关。
+      memory: 往上是关
+      bond: { sync: 2, close: 2 }
+    light:
+      text: 两个人都摊开手心等着，谁也没去拧。台灯搁在中间，螺丝一颗没少。
+      memory: 四只手心
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 台灯到天黑也没拆完。拧下来的三颗螺丝排在楼梯上，两个人各守着一头。
+    bond: { close: 0 }
+
+# 少年的取舍：接着修跟功课、睡觉抢时间
+- id: hb_fix_box
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_hb_fix] }
+  title: 一纸箱零件
+  text: 床底下攒了一纸箱零件。作业一天比一天多，楼下还是隔三岔五有人拿着不亮的台灯来找你。
+  options:
+    - id: night
+      text: 接着修，作业挪到半夜
+      tags: [competitive]
+      effects: { self: { charm: 0.5, mind: -0.3, energy: -10 }, money: 1, flags: [rx_hb_fix_kept], drop: [rx_hb_fix_put] }
+    - id: door
+      text: 只修对门家的
+      tags: [gentle]
+      effects: { self: { energy: -8 }, other: { mood: 3 }, flags: [rx_hb_fix_kept], drop: [rx_hb_fix_put] }
+    - id: seal
+      text: 纸箱封上，推回床底
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: -3 } }
+    - id: sell
+      text: 零件卖给收破烂的
+      tags: [responsible]
+      effects: { self: { mood: -2 }, money: 2 }
+
+# 回收（接着弄了的）：二十几岁，有人抱来一台老收音机。走了手艺这条路的，当活收下
+- id: hb_fix_job
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 23, maxAge: 29, flags: [rx_hb_fix_kept] }
+  title: 没人接的活
+  text: 有人抱来一台老收音机，说跑了三家铺子，都说没零件了。后盖上四颗螺丝，有一颗是后配的。
+  options:
+    - id: shop
+      text: 收下，说三天后来取
+      requires: { flags: [job_craft] }
+      tags: [responsible]
+      effects: { self: { mood: 4 }, money: 4 }
+    - id: night
+      text: 拿回家拆一晚上
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -10, mood: 3 } }
+    - id: point
+      text: 指他去河对岸的老铺子
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 1 } }
+
+# 回收（放下了的）：老了，那台收音机还在柜子底下
+- id: hb_fix_cabinet
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { flags: [rx_hb_fix_put] }
+  title: 少一颗
+  text: 柜子底下那台收音机还在。后盖上的螺丝少了一颗。
+  options:
+    - id: screw
+      text: 找颗螺丝拧上
+      tags: [patient]
+      effects: { self: { mood: 6, energy: -3 } }
+    - id: kids
+      text: 抱下楼给孩子们拆
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 4 } }
+    - id: cloth
+      text: 盖上白布，放回去
+      tags: [solitude]
+      effects: { self: { mood: 3 } }
+
+# ======================== 二、钓鱼：海河边那个钓鱼的 ========================
+
+- id: hb_fish_open
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_hb_fix, rx_hb_draw] }
+  title: 浮漂
+  text: 海河边那个钓鱼的天天坐在老地方，很少见他钓上来。今天浮漂往下一沉，他没动，等它自己浮了上来。
+  options:
+    - id: squat
+      text: 第二天又去他身后蹲着
+      tags: [patient]
+      effects: { self: { mind: 1, mood: 2 }, flags: [rx_hb_fish, rx_hb_fish_put] }
+    - id: ask
+      text: 问他怎么不提竿
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 }, flags: [rx_hb_fish, rx_hb_fish_put] }
+    - id: stone
+      text: 捡石子去打水漂
+      tags: [competitive]
+      effects: { self: { body: 1, mood: 4 } }
+
+# 按家境分：殷实拿压岁钱买根伸缩竿，小康买钩和线、竿自己找，清贫竹竿绑线、针弯成钩。借竿、挖蚯蚓谁都能选
+- id: hb_fish_rod
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 10, flags: [rx_hb_fish] }
+  title: 自己的竿
+  text: 钓鱼的说，光蹲着看学不会，得有根自己的竿。他那根竹竿的把儿上缠着胶布，一层压一层。
+  options:
+    - id: reel
+      text: 拿压岁钱买根伸缩竿
+      requires: { flags: [fam_rich] }
+      cost: 2
+      tags: [competitive]
+      effects: { self: { luck: 1, mood: 5 } }
+    - id: hook
+      text: 买钩和线，竿自己找
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { luck: 0.5, mind: 0.5, mood: 3 } }
+    - id: needle
+      text: 竹竿绑线，针弯成钩
+      requires: { flags: [fam_poor] }
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -8, mood: 2 } }
+    - id: lend
+      text: 先借他那根旧的
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: worm
+      text: 天天去给他挖蚯蚓
+      tags: [adventure]
+      effects: { self: { body: 1, energy: -6 } }
+
+- id: hb_fish_first
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 8, maxAge: 11, flags: [rx_hb_fish] }
+  title: 巴掌长
+  text: 你钓上来头一条，巴掌长，在水桶里直蹦。钓鱼的看了一眼，说：「小的，放回去。」
+  options:
+    - id: back
+      text: 放回河里
+      tags: [gentle]
+      effects: { self: { luck: 1, mood: -1 } }
+    - id: home
+      text: 拎回家炖了
+      tags: [competitive]
+      effects: { self: { body: 0.5, hunger: 15, mood: 5 } }
+    - id: show
+      text: 先拎去给对门看
+      tags: [adventure]
+      effects: { self: { mood: 4 }, other: { mood: 4 } }
+
+# 两个人的：天天来河边的那个把竿架在石头上，刚要起身，浮漂就动了
+- id: hb_fish_hold
+  kind: mirror
+  stage: childhood
+  where: river
+  when: [900, 1110]
+  hint: 河边立着一根没人看的竿。
+  weight: 4
+  requires: { minAge: 7, either: { flags: [rx_hb_fish] } }
+  title: 架着的竿
+  text: 你俩里天天来河边的那个，把竿架在石头上，刚起身要去挖蚯蚓，浮漂就动了。
+  options:
+    - id: lift
+      text: 先提起来再说
+      tags: [adventure]
+      effects: { self: { luck: 0.5, mood: 4 } }
+    - id: wait
+      text: 等它再沉一回
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 2 } }
+    - id: call
+      text: 喊边上钓鱼的来看
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 2 } }
+  resonance:
+    lift:
+      text: 两个人一块儿攥住竿往上一提，钩子是空的，蚯蚓也没了。钓鱼的在边上说：「早了。」
+      memory: 空钩子
+      bond: { sync: 2, close: 2 }
+    wait:
+      text: 等浮漂沉了第二回才提。桶里多了一条鲫鱼，两个人谁也不说是谁钓的。
+      memory: 一条鲫鱼
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 浮漂自己浮了上来，再没动过。一个去挖蚯蚓，一个蹲在石头边守着竿，隔一会儿喊一声：「没动。」
+    bond: { close: 0 }
+
+# 少年的取舍：礼拜天一早，钓鱼的天和没写完的作业
+- id: hb_fish_sunday
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_hb_fish] }
+  title: 阴天
+  text: 礼拜天一早，作业还剩一半。天阴，没风。钓鱼的说过，这种天鱼爱咬钩。竿靠在门后头。
+  options:
+    - id: go
+      text: 拎上竿就走
+      tags: [adventure]
+      effects: { self: { body: 0.5, mind: -0.3, mood: 5 }, flags: [rx_hb_fish_kept], drop: [rx_hb_fish_put] }
+    - id: both
+      text: 带上作业去河边写
+      tags: [patient]
+      effects: { self: { body: 0.3, energy: -10 }, flags: [rx_hb_fish_kept], drop: [rx_hb_fish_put] }
+    - id: stay
+      text: 把竿挂到墙上，写作业
+      tags: [responsible]
+      effects: { self: { mind: 0.5, mood: -3 } }
+    - id: door
+      text: 去对门屋里一块儿写
+      tags: [gentle]
+      effects: { self: { mind: 0.3, mood: -1 }, bond: { close: 1 } }
+
+# 回收（接着钓了的）：钓得多了，钓上来的东西就成了一笔账
+- id: hb_fish_behind
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 31, maxAge: 57, flags: [rx_hb_fish_kept], alone: false }
+  title: 半桶鲫鱼
+  text: 礼拜天钓了半桶鲫鱼，拎着往回走。早市口有人拦住你，伸手在桶里扒拉了两下：「卖不卖？」
+  options:
+    - id: sell
+      text: 论斤卖给他
+      tags: [competitive]
+      effects: { self: { mood: 2 }, money: 3 }
+    - id: stew
+      text: 拎回家炖一锅
+      tags: [responsible]
+      effects: { self: { body: 0.3, hunger: 15, mood: 4 } }
+    - id: door
+      text: 挑两条大的给对门
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 1 } }
+
+# 回收（放下了的）：中年路过海河边，老地方换了个人，浮漂沉了他也不提
+- id: hb_fish_rust
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 31, maxAge: 57, flags: [rx_hb_fish_put], notFlags: [rx_ft_medal_seat] }
+  title: 老地方
+  text: 回家路上绕到海河边。老地方坐着个不认识的，浮漂往下一沉，他没动。
+  options:
+    - id: river
+      text: 站到他身后看一会儿
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4, energy: -5 } }
+    - id: ask
+      text: 问他怎么不提竿
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: buy
+      text: 第二天去买根竿
+      cost: 3
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 5 } }
+    - id: back
+      text: 接着往家走
+      tags: [solitude]
+      effects: { self: { mood: -1, energy: 3 } }
+
+# ======================== 三、画画：小人书、挂历背面 ========================
+
+- id: hb_draw_open
+  kind: solo
+  stage: childhood
+  weight: 3
+  requires: { minAge: 5, maxAge: 8, notFlags: [rx_hb_fix, rx_hb_fish] }
+  title: 一张油纸
+  text: 点心匣子里垫着一张油纸。你把它蒙在小人书上，底下的人透了过来。照着描了一个，一条胳膊长，一条胳膊短。
+  options:
+    - id: again
+      text: 翻过来再描一个
+      tags: [patient]
+      effects: { self: { charm: 1, mood: 3 }, flags: [rx_hb_draw, rx_hb_draw_put] }
+    - id: free
+      text: 不蒙纸，照着画
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mind: 0.5, mood: 3 }, flags: [rx_hb_draw, rx_hb_draw_put] }
+    - id: boat
+      text: 叠成纸船去河边放
+      tags: [solitude]
+      effects: { self: { body: 1, mood: 4 } }
+
+# 按家境分：殷实跟爸妈要一盒彩色铅笔，小康拿零花钱买三支，清贫拿红药水和蓝墨水涂。换、用铅笔谁都能选
+# （不写文具店玻璃柜里的水彩：kid_mid 的 km_jar 是那一件；也不写蜡笔盒：gap 的 gp_crayon 是那一件）
+- id: hb_draw_color
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 10, flags: [rx_hb_draw] }
+  title: 上色
+  text: 描的画攒了一摞，全是铅笔的。小人书只有封面是彩的，你描下来的人，脸都是灰的。
+  options:
+    - id: big
+      text: 跟爸妈要一盒彩色铅笔
+      requires: { flags: [fam_rich] }
+      tags: [competitive]
+      effects: { self: { charm: 1, mood: 4 } }
+    - id: small
+      text: 拿零花钱买三支彩色铅笔
+      requires: { notFlags: [fam_rich, fam_poor] }
+      cost: 1
+      tags: [responsible]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: ink
+      text: 拿红药水和蓝墨水涂
+      requires: { flags: [fam_poor] }
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mind: 0.5, mood: 2 } }
+    - id: swap
+      text: 拿弹球换同桌半截红铅笔
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 3 } }
+    - id: pencil
+      text: 就用铅笔，画深一点
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -6 } }
+
+- id: hb_draw_back
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 8, maxAge: 11, flags: [rx_hb_draw] }
+  title: 挂历背面
+  text: 旧挂历撕下来，背面让你画满了：下棋的、卖菜的、传达室的大爷。大爷看见他那张，说他鼻子没这么大。
+  options:
+    - id: redo
+      text: 重画一张送给他
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: keep
+      text: 鼻子不改
+      tags: [competitive]
+      effects: { self: { mind: 0.5, mood: 4 } }
+    - id: door
+      text: 给对门也画一张
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5 } }
+
+# 两个人的：爱画画的那个让另一个坐着别动
+- id: hb_draw_sit
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [930, 1200]
+  hint: 楼道台阶上摊着挂历纸。
+  weight: 3
+  requires: { minAge: 7, either: { flags: [rx_hb_draw] } }
+  title: 坐着别动
+  text: 楼道台阶上，你俩里爱画画的那个摊开一张挂历纸，说：「坐着别动。」另一个刚坐好，鼻子就痒了。
+  options:
+    - id: still
+      text: 憋着，等画完
+      tags: [patient]
+      effects: { self: { mood: -2 }, bond: { close: 1 } }
+    - id: each
+      text: 也拿张纸画对方
+      tags: [adventure]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: sneeze
+      text: 打个喷嚏再说
+      tags: [solitude]
+      effects: { self: { mood: 3 } }
+  resonance:
+    still:
+      text: 一个坐着不动，一个画着不抬头。画完站起来，两个人的腿都麻了。
+      memory: 腿都麻了
+      bond: { sync: 2, close: 2 }
+    each:
+      text: 两张画摆在台阶上一比，都把对方画得比自己高半头。谁也不肯改。
+      memory: 两张画像
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 挂历纸上的人歪着脑袋，鼻子底下多了一道。坐着的那个拿过去，折了两折揣进兜里。
+    bond: { close: 0 }
+
+# 少年的取舍：画夹子被放到柜子顶上
+- id: hb_draw_folder
+  kind: solo
+  stage: teen
+  weight: 10
+  requires: { minAge: 13, maxAge: 16, flags: [rx_hb_draw] }
+  title: 收走的画夹子
+  text: 书包里多了个画夹子，比课本还沉。期中卷子发下来那天，画夹子让大人收到了柜子顶上。
+  options:
+    - id: stool
+      text: 夜里踩凳子够下来
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mind: -0.3, energy: -8 }, flags: [rx_hb_draw_kept], drop: [rx_hb_draw_put] }
+    - id: deal
+      text: 说好写完作业再画
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -10, mood: 2 }, flags: [rx_hb_draw_kept], drop: [rx_hb_draw_put] }
+    - id: leave
+      text: 就让它在柜子顶上
+      tags: [responsible]
+      effects: { self: { mind: 0.5, mood: -4 } }
+    - id: winter
+      text: 等放了寒假再说
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: -1 } }
+
+# 回收（接着画了的）：中年，早点铺换价钱牌，角上空着（周家的孩子那是自家铺子，不给）
+- id: hb_draw_price
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 31, maxAge: 57, flags: [rx_hb_draw_kept], notFlags: [fam_breakfast], alone: false }
+  title: 价钱牌
+  text: 早点铺换了块新价钱牌，字写好了，角上空着。老板娘把粉笔递给你：画个什么都行。
+  options:
+    - id: pan
+      text: 画那口鏊子
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: kids
+      text: 画两个排队的小孩
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } }
+    - id: no
+      text: 说手生了，推回去
+      tags: [solitude]
+      effects: { self: { mood: -2 } }
+
+# 回收（放下了的）：中年，收废品的从旧报纸里抽出几张挂历
+- id: hb_draw_scrap
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 31, maxAge: 57, flags: [rx_hb_draw_put], alone: false }
+  title: 过秤
+  text: 楼下收废品的过秤，从你家那捆旧报纸里抽出几张挂历，翻过来给你看：背面是铅笔画的人。
+  options:
+    - id: keep
+      text: 抽回来，不卖了
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: sell
+      text: 连纸一块儿过秤
+      tags: [responsible]
+      effects: { self: { mood: -2 }, money: 1 }
+    - id: door
+      text: 挑一张给对门送去
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 4 }, bond: { close: 1 } }

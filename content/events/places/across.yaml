@@ -39,7 +39,7 @@
       memory: 没停的那句
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个贴着门缝听，一个坐在长椅上等。下了课，两个人都说那首好听，说的不是同一首。
+    text: 下了课，走廊里的门一扇扇开了。两个人都说那首好听，哼给对方听，哼的不是同一首。
     bond: { close: 0 }
 
 - id: pl_ac_knees
@@ -50,16 +50,16 @@
   requires: { minAge: 6, maxAge: 11, flags: [fam_rich] }
   title: 膝盖上的琴
   hint: 少年宫的窗户里有琴声。
-  text: 每个礼拜天过桥学琴。回来的车上，你把今天的曲子在膝盖上弹一遍，车一颠，就从头再来。
+  text: 每个礼拜天去河对岸学琴。回来的车上，你把今天的曲子在膝盖上弹一遍，车一颠，就从头再来。
   options:
     - id: practice
       text: 回家再练一个钟头
       tags: [responsible]
-      effects: { self: { mind: 1, energy: -4 } }
+      effects: { self: { mind: 1, energy: -4 }, flags: [rx_r9_piano] }
     - id: play
       text: 弹给对门听
       tags: [gentle]
-      effects: { self: { charm: 1 }, other: { mood: 3 } }
+      effects: { self: { charm: 1 }, other: { mood: 3 }, flags: [rx_r9_piano] }
     - id: skip
       text: 下礼拜想去河边玩
       tags: [adventure]
@@ -102,7 +102,7 @@
       memory: 一锹煤
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个已经泡进了池子，一个还蹲在锅炉房门口。回去的车上，一个头发湿，一个头发干。
+    text: 回去的路上，两个人脖子上搭的都是对方的毛巾，谁也没换回来。
     bond: { close: 0 }
 
 - id: pl_ac_escalator
@@ -142,7 +142,7 @@
       memory: 楼梯拐角
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个站上了滚梯，一个留在底下。上头那个回头，越升越高，底下那个一直在挥手。
+    text: 两个人在滚梯边上走散了，到了商场门口才碰上，都说找了对方三层楼。
     bond: { close: 0 }
 
 - id: pl_ac_floor
@@ -204,36 +204,12 @@
       memory: 两双筷子
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个举着刀叉比画，一个已经要了筷子。账单来了，两个人都抢着看，都没吭声。
+    text: 刀叉碰着盘子响了一顿饭。账单来了，两个人都抢着去拿，看完都没吭声。
     bond: { close: 0 }
-
-- id: pl_ac_floor19
-  kind: solo
-  stage: young
-  where: office
-  when: [1110, 1320]
-  hint: 写字楼还亮着几层。
-  weight: 2
-  requires: { flags: [job_desk] }
-  title: 十九层
-  text: 加班到九点，十九层只剩你这一盏灯。窗外是河，河那边的老楼里，哪个窗户是家，数不出来。
-  options:
-    - id: count
-      text: 接着数
-      tags: [patient]
-      effects: { self: { mood: 3 } }
-    - id: call
-      text: 给家里打个电话
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: work
-      text: 低头接着干
-      tags: [responsible]
-      effects: { self: { mind: 1, mood: -3 } }
 
 # ---------- 补空档（11-11）：中年、老年 ----------
 # 中年两件挂在四十五岁那道关（心智、魅力各占一半）前面：书店拿钱或精力换心智，同学会拿钱换人缘。
-# 老年两件给退休以后：少年宫的老年班花一点钱换心智，老厂那件只给体魄和一段回忆。
+# 老年给退休以后：少年宫的老年班花一点钱换心智（小时候学过琴的另有一版），老厂那件只给体魄和一段回忆。
 
 - id: pl_ac_shelf
   kind: solo
@@ -306,7 +282,7 @@
       memory: 同一串人
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个站起来说话，一个在桌底下踢了踢TA的鞋。说完坐下，鞋带开了。
+    text: 聚会散了，两个人赶上了同一趟车，一个从前门上，一个从后门上，都往车厢中间挤。
     bond: { close: 0 }
 
 - id: pl_ac_oldclass
@@ -316,8 +292,9 @@
   when: [480, 720]
   hint: 琴房里有人在弹练习曲。
   weight: 2
+  requires: { notFlags: [rx_r9_piano] }
   title: 老年班
-  text: 少年宫上午开了老年班。教琴的，是当年那位老师的学生。
+  text: 少年宫上午开了老年班。琴房门开着，里头坐着一排白头发。
   options:
     - id: join
       text: 报个名
@@ -329,9 +306,35 @@
       tags: [patient]
       effects: { self: { mood: 4 } }
     - id: home
-      text: 过桥回去
+      text: 坐车回家
       tags: [solitude]
       effects: { self: { energy: 3 } }
+
+# 小时候在这儿学过琴的（pl_ac_knees 练了、弹给对门听了，打 rx_r9_piano），老了再来是另一回事。
+- id: pl_ac_oldclass_pupil
+  kind: solo
+  stage: old
+  where: youth_palace
+  when: [480, 930]
+  hint: 走廊里有人在数拍子。
+  weight: 10
+  requires: { flags: [rx_r9_piano] }
+  title: 老师的学生
+  text: 少年宫开了老年班。教琴的，是当年那位老师的学生。
+  options:
+    - id: join
+      text: 报个名，从头学
+      tags: [adventure]
+      cost: 3
+      effects: { self: { mind: 1, mood: 4 } }
+    - id: knees
+      text: 坐在走廊里，膝盖上跟着弹
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+    - id: tell
+      text: 跟教琴的提一句当年
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 3 } }
 
 - id: pl_ac_chimney
   kind: mirror
@@ -369,5 +372,5 @@
       memory: 差了三层
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个绕到了烟囱背后，一个还站在栏杆外头仰着脖子数。
+    text: 两个人在烟囱底下各看各的。走的时候，都伸手替对方拍了拍肩上落的灰。
     bond: { close: 0 }

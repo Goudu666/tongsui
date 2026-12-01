@@ -46,7 +46,7 @@
       memory: 住户本
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个蹲着描，一个跑去找楼长。楼长来了，看看墙，又看看你俩，什么也没说。
+    text: 天黑了，两个人还蹲在墙根底下，鞋尖沾着白灰。楼长路过，看看墙，又看看你俩，没说话。
     bond: { close: 0 }
 
 - id: l_capsule_found
@@ -86,7 +86,7 @@
       bond: { sync: 3, close: 3 }
       flags: [p_capsule]
   dissonance:
-    text: 一个要撬，一个要埋，盒子在两人手里拽了半天。谁也没撬开，盖子倒松了。
+    text: 雨又下起来了。两个人蹲在豁口边上，一件外衣盖住盒子，一人揪着一个角。
     bond: { close: 0 }
 
 - id: l_old_pigeon
@@ -118,20 +118,21 @@
   weight: 3
   requires: { minAge: 8, flags: [leg_house] }
   title: 柜顶的匣子
-  text: 柜顶有个旧木匣，落着灰。家里人说，是早先接下这门营生的人留下的，一直没人打开。
+  text: 柜顶的旧木匣，家里人说是早先接下这门营生的人留的。里头一把用秃了的家伙，木把上攥出了指头印。
+  # 选项 id 沿用旧的（leave 原是「不碰它」）
   options:
     - id: open
-      text: 搬凳子够下来看
+      text: 拿去问大人怎么使
       tags: [adventure]
-      effects: { self: { mind: 1, mood: 3 } }
+      effects: { self: { mind: 1, energy: -5 } }
+    - id: leave
+      text: 揣兜里带去给对门看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
     - id: dust
       text: 擦干净，放回去
       tags: [patient]
-      effects: { self: { mood: 6 } }
-    - id: leave
-      text: 不碰它
-      tags: [solitude]
-      effects: { self: { mood: 2 } }
+      effects: { self: { mood: 3 } }
 
 - id: l_same_doors
   kind: mirror
@@ -146,11 +147,11 @@
     - id: laugh
       text: 「那后来呢？」
       tags: [adventure]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 5, charm: 0.3 } }
     - id: look
       text: 看一眼对门的
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
     - id: deny
       text: 「别瞎说」，回屋关门
       tags: [solitude]
@@ -169,14 +170,14 @@
       memory: 一样响的门
       bond: { sync: 3 }
   dissonance:
-    text: 一个追着问后来，一个已经进了屋。老爷子看看关上的那扇门，没往下说。
+    text: 老爷子摆摆手不说了，低头落了一子。楼道里静下来，你俩的耳朵根都是红的。
     bond: { close: 0 }
 
 - id: l_deja_vu
   kind: solo
   stage: old
   weight: 2
-  requires: { minAge: 75, flags: [leg_any] }
+  requires: { minAge: 75, flags: [leg_any], alone: false }
   title: 好像来过
   text: 打了个盹，梦见自己三岁，扶着暖气片学走路。醒了，手还扶着。
   options:
@@ -223,10 +224,10 @@
   weight: 2
   requires: { flags: [tal_linked], alone: false }
   title: 灯也亮着
-  text: 半夜忽然醒了，心里发慌，说不上为什么。隔着楼道一看，对门的灯也亮着。
+  text: 半夜忽然醒了，心里发慌，说不上为什么。探头往窗外一看，对门那扇窗也亮着。
   options:
     - id: knock
-      text: 敲三下暖气管
+      text: 把台灯拧亮又拧灭
       tags: [gentle]
       effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
     - id: wait
@@ -299,7 +300,7 @@
       memory: 一圈纸条
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个往墙上写，一个拦着刷漆的。师傅左右看看，蹲下点了根烟。
+    text: 师傅把刷子搁在漆桶上，蹲到一边点了根烟。你俩一边一个站着，暖气片后头那两排字还露着。
     bond: { close: 0 }
 
 - id: l_stone_table
@@ -338,7 +339,7 @@
       memory: 新刻的一横
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个坐下摆好了棋，一个蹲在桌角数道道。棋摆了半天，没人走第一步。
+    text: 天快黑了，你俩还在石桌两边坐着。老人收了摊，回头说：「明天再来，桌子跑不了。」
     bond: { close: 0 }
 
 - id: l_old_notice

@@ -66,48 +66,24 @@
 - id: pl_pk_stroller
   kind: solo
   stage: old
-  where: lake_path
+  where: pavilion
   when: [390, 720]
   hint: 有人推着婴儿车过来。
   weight: 2
-  title: 婴儿车
-  text: 绕湖第三圈，旁边推过一辆婴儿车。车里的孩子盯着你看。
+  title: 亭子里
+  text: 亭子里歇脚，旁边停下一辆婴儿车。车里的孩子盯着你看。
   options:
     - id: face
       text: 冲他做个鬼脸
       tags: [adventure]
       effects: { self: { mood: 6 } }
     - id: walk
-      text: 接着走第四圈
+      text: 起身往家走
       tags: [patient]
       effects: { self: { body: 1 } }
 
 # ---------- 补空档（11-11）：中年（四十五岁开） ----------
-# 四十五到六十：退休那道关看心智魅力或积蓄，七十那道看体魄、亲近。两件都是拿精力换体魄、或者换一点人缘。
-
-- id: pl_pk_round
-  kind: solo
-  stage: middle
-  where: lake_path
-  when: [390, 480]
-  hint: 湖边有人在喊口号。
-  weight: 2
-  requires: { minAge: 45 }
-  title: 两千步
-  text: 上班前绕湖一圈，正好两千步。今天有人从后面追上来，喊你的名字，是中学同学。
-  options:
-    - id: run
-      text: 跟他再跑一圈
-      tags: [competitive]
-      effects: { self: { body: 1, energy: -10 } }
-    - id: talk
-      text: 放慢了，边走边聊
-      tags: [gentle]
-      effects: { self: { charm: 1, mood: 3 } }
-    - id: sit
-      text: 坐亭子里歇会儿
-      tags: [patient]
-      effects: { self: { energy: 5 } }
+# 四十五到六十：退休那道关看心智魅力或积蓄，七十那道看体魄、亲近。量血压那件拿体魄、心智各给一条路。
 
 - id: pl_pk_pressure
   kind: mirror
@@ -146,5 +122,5 @@
       memory: 那条队
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个坐下伸了胳膊，一个站在队尾等。量完一看，等的那个手里拿着两瓶水。
+    text: 往回走的路上，两个人都想问对方的血压，开了口，问的都是「晚上吃什么」。
     bond: { close: 0 }

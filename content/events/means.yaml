@@ -16,10 +16,10 @@
   weight: 2
   requires: { minAge: 4, flags: [fam_cadre] }
   title: 楼道里的长途
-  text: 董家的电话响了，是外地打来找对门的长途。董家婶子把听筒搁在桌上，站在楼道里喊了一声。
+  text: 全楼头一部电话响了，是外地打来找对门的长途。有电话那家的婶子把听筒搁下，冲楼道里喊了一声。
   options:
     - id: run
-      text: 跑去敲对门
+      text: 跑去喊大人来接
       tags: [responsible]
       effects: { self: { body: 1, mood: 5 }, flags: [dong_phone] }
     - id: listen
@@ -32,7 +32,7 @@
       effects: { self: { mood: 2 }, flags: [dong_phone] }
   resonance:
     run:
-      text: 两个人同时撞上对门的门。大人接电话的时候，你们俩蹲在桌子底下，听那头说了一句「都好」。
+      text: 两个人一齐往外跑，在门口撞了个满怀。大人接电话时，你们俩蹲在桌子底下，听那头说了一句「都好」。
       memory: 一句都好
       bond: { sync: 3, close: 3 }
     listen:
@@ -40,17 +40,17 @@
       memory: 沙沙响的听筒
       bond: { sync: 3, close: 2 }
     wait:
-      text: 电话打了一刻钟。你们俩站在门槛两边，一个在董家里头，一个在外头，谁也没进谁也没走。
+      text: 电话打了一刻钟。你们俩站在门槛两边，一个在屋里，一个在外头，谁也没进谁也没走。
       memory: 门槛两边
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个跑去喊人，一个守着听筒。大人来了，接过去说了很久。那天以后，对门的长途都打到董家。
+    text: 大人接过听筒，说了很久。你俩挤在门边，听筒里沙沙的，一句也没听清，可都没走。
     bond: { close: 0 }
 
 - id: f_dong_new_year
   kind: solo
   stage: teen
-  weight: 3
+  weight: 8
   requires: { minAge: 12, maxAge: 16, flags: [fam_cadre] }
   title: 两桶油
   text: 过年厂里发东西。别人家是一桶油，你家是两桶，外加一箱带鱼。你爸说，给对门送一桶过去。
@@ -71,7 +71,7 @@
 - id: f_dong_quiet_phone
   kind: solo
   stage: middle
-  weight: 3
+  weight: 8
   requires: { minAge: 42, flags: [fam_cadre] }
   title: 不响的电话
   text: 厂子改了制，你爸退了下来。家里那部电话还在原处，一礼拜也不响一回。
@@ -118,10 +118,10 @@
   where: hallway
   when: [930, 1140]
   hint: 有人抱着一本厚书。
-  weight: 3
+  weight: 8
   requires: { minAge: 12, maxAge: 15, flags: [fam_doctor] }
   title: 厚书
-  text: 郑家书架上有本厚厚的人体图谱。两个人趁大人不在搬下来，翻到画着心脏的那一页。
+  text: 大夫家的书架上有本厚厚的人体图谱。两个人趁大人不在搬下来，翻到画着心脏的那一页。
   options:
     - id: fist
       text: 攥拳头比一比
@@ -145,17 +145,17 @@
       memory: 夹着的头发
       bond: { sync: 3, close: 2 }
     back:
-      text: 两个人同时伸手把书推回去，推歪了。郑大夫回来一眼就看出来了，什么也没说。
+      text: 两个人同时伸手把书推回去，推歪了。大夫回来一眼就看出来了，什么也没说。
       memory: 推歪的书
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个还想往后翻，一个已经把书合上了。那一页的折角，留了好些年。
+    text: 门外有脚步声，两个人手忙脚乱地把书塞回书架。画心脏的那一页，夹在里头折了个角。
     bond: { close: 0 }
 
 - id: f_zheng_thermo
   kind: solo
   stage: middle
-  weight: 3
+  weight: 8
   requires: { minAge: 40, flags: [fam_doctor, zheng_thermo] }
   title: 体温表
   text: 半夜有人敲门。你还没醒透，手已经伸进抽屉去摸体温表，跟你妈当年一样。
@@ -163,11 +163,11 @@
     - id: go
       text: 披上衣服去开门
       tags: [responsible]
-      effects: { self: { mood: 6, energy: -10 } }
+      effects: { self: { charm: 0.3, mood: 6, energy: -10 } }
     - id: call
-      text: 先给你妈打电话
+      text: 先打电话问你妈
       tags: [gentle]
-      effects: { self: { mood: 4 } }
+      effects: { self: { mind: 0.3, mood: 4 } }
 
 # ======================== 一个殷实、一个清贫：两个人之间的事 ========================
 
@@ -176,11 +176,11 @@
   stage: childhood
   where: school
   when: [930, 1140]
-  hint: 少年宫里有人在弹琴。
+  hint: 琴房里有人在弹琴。
   weight: 2
   requires: { minAge: 6, maxAge: 9, flags: [fam_rich, fam_poor] }
   title: 琴房的窗户
-  text: 少年宫的琴房，一个在里头上课，一个在外头扒着窗户。老师出来问：外头那个，是一块儿的吗？
+  text: 放学后，学校琴房开了个交钱的琴班。一个在里头上课，一个在外头扒窗户。老师出来问：外头那个，是一块儿的吗？
   options:
     - id: same
       text: 说是一块儿的
@@ -189,7 +189,7 @@
     - id: no
       text: 说不认识
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { self: { mood: -5 }, bond: { distance: 1 } }
     - id: go
       text: 拉着走了
       tags: [adventure]
@@ -204,49 +204,8 @@
       memory: 台阶上的音
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 里头的说是，外头的说不是。老师看看这个，又看看那个，回去把窗帘拉上了一半。
+    text: 老师回去，把窗帘拉上了一半。外头的还扒着窗台没走，里头的一节课弹错了好几个音。
     bond: { close: -1 }
-
-- id: g_bath_ticket
-  kind: mirror
-  stage: childhood
-  where: bikeshop
-  when: [960, 1200]
-  seasons: [winter]
-  hint: 有人兜里揣着几张澡票。
-  weight: 2
-  requires: { minAge: 6, flags: [fam_factory] }
-  title: 澡票
-  text: 厂里澡堂的澡票，一张能洗一个钟头。攒下的那几张在兜里揣了一冬天，攥得发软。
-  options:
-    - id: share
-      text: 分对门一张
-      tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5 } }
-    - id: keep
-      text: 留着过年用
-      tags: [patient]
-      effects: { self: { mood: 2 } }
-    - id: trade
-      text: 换两根冰棍
-      tags: [adventure]
-      effects: { self: { mood: 8 } }
-  resonance:
-    share:
-      text: 两个人进了澡堂，出来的时候头发冒着热气，在厂门口站着，等它慢慢干。
-      memory: 冒热气的头发
-      bond: { sync: 3, close: 3 }
-    keep:
-      text: 过年前一天，两个人一人一张，洗到澡堂的大爷来敲门。
-      memory: 过年前一天
-      bond: { sync: 2, close: 2 }
-    trade:
-      text: 大冬天，一人一根冰棍，在楼下吃得直跺脚。
-      memory: 冬天的冰棍
-      bond: { sync: 2, close: 2 }
-  dissonance:
-    text: 一个想分，一个想留。澡票揣在兜里，过了一冬天谁也没用上。
-    bond: { close: 0 }
 
 # ======================== 同一道关，不同的冲法（docs/MEANS.md 第六节） ========================
 # 殷实人家拿钱换分、清贫人家拿时间换钱。每件事写在它挂的那道关前面：
@@ -330,8 +289,8 @@
   stage: young
   weight: 3
   requires: { minAge: 23, maxAge: 28, flags: [fam_nest], notFlags: [fam_rich, fam_poor, own_shop, left_city] }
-  title: 铁盒
-  text: 你妈从柜顶上够下来一个铁盒，里头是这些年攒的。她说：想自己干点什么，就拿去。
+  title: 柜底的存折
+  text: 家里大人从柜底拿出那本一直不让动的存折，搁在你面前：「想自己干点什么，就拿去。」
   options:
     - id: shop
       text: 辞了，开个铺子
@@ -341,10 +300,11 @@
       text: 留着，以后买房
       tags: [patient]
       effects: { self: { mood: 2 } }
+    # 留着买房的那本还在（三十岁那道关的 nest 线）；塞回去养老的，这笔钱往后不算你的了
     - id: back
-      text: 塞回柜顶上
+      text: 塞回柜底，给他们养老
       tags: [gentle]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 4 }, drop: [fam_nest] }
 
 # 家道中落（docs/MEANS.md 第九节）：买卖倒了，往后按小康人家过——摘掉 fam_rich，打上 fam_fallen。
 # 殷实人家专属的路（家里兜底、托人、出本钱）跟着没了，家里的贴补（rules.yaml 的 wageFlags.fam_rich）也没了。
@@ -390,6 +350,10 @@
       tags: [patient]
       effects: { self: { mood: 6 } }
     - id: sit
-      text: 在老位置坐一会儿
+      text: 回去住几天
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      effects: { self: { body: -0.5, mood: 8 } }
+    - id: rent
+      text: 把房子租给楼里的年轻人
+      tags: [responsible]
+      effects: { self: { mood: 2 }, money: 4 }

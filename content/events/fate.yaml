@@ -1,0 +1,724 @@
+# 命运的伏笔链（ft_ 前缀）：小时候一个不起眼的选择，十几二十年后那样东西再出现一次。
+#
+# 六条链，每条「埋 → 中间一次 → 收」：埋在童年（一条在少年），中间一次在青年，收在中年。
+# 写法守文风手册 §9.2「埋线」：后一件不提当年，只让那样东西再露一面（三毛钱、挂号单、磨刀石、奖章、气门芯、字典）。
+# 埋的那件谁都碰得上（不按家境锁），选哪一项打哪个 rx_ft_ 标记（有一项不打，链就断在这儿）；
+# 奖章那条清贫人家的孩子多一项（拿去收废品的那儿称），走另一件中间的事；
+# 中间那件按标记分成两件，样子不一样，再选一回，打下收尾那件要读的标记。
+#
+# 数（跑出来的，tools/variety.mjs）：
+#   埋的那件权重 2~3、岁数窗口两三年，童年的池子几乎会被抽空，窗口宽了就成了人人都碰上的常客。
+#   没写 where 的不从关口那岁起（6、9、30、36……），所以挂号单 10 岁起、磨剪子 7 岁起、中年 36 的挪到 37。
+#   中间那件青年一年一天，权重 8；收尾那件放在中年（三年一天，33/36…57 都盖住），权重 8~10（400 世量下来攒齐了不到一半的三件提到 10）。
+#   收尾没放老年：老年一辈子只有三件上下 solo，权重 8 攒齐了标记的人也只碰上四成多。
+#
+#   三毛钱  ft_treat_short（童 8~10 秋冬）→ rx_ft_treat → ft_treat_paid（青）→ rx_ft_treat_owe → ft_treat_coins（中）
+#                                                                     → rx_ft_treat_met → ft_treat_table（中）
+#   挂号单  ft_lost_bridge（童 10~11）→ rx_ft_lost_wait → ft_lost_ask（青）   → rx_ft_lost_doc    → ft_lost_doctor（中）
+#                                  → rx_ft_lost_led  → ft_lost_banner（青）→ rx_ft_lost_crouch → ft_lost_crouch（中）
+#   磨剪子  ft_grind_bench（童 7~8 春秋）→ rx_ft_grind_watch → ft_grind_brick（青）→ rx_ft_grind_hone → ft_grind_knife（中）
+#                                 → rx_ft_grind_water → ft_grind_son（青）  → rx_ft_grind_bowl → ft_grind_bowl（中）
+#   奖章    ft_medal_found（童 8~10 夏秋）→ rx_ft_medal_back → ft_medal_rod（青）   → rx_ft_medal_seat   → ft_medal_spot（中）
+#                                  → rx_ft_medal_kept → ft_medal_drawer（青）→ rx_ft_medal_ask    → ft_medal_owner（中）
+#                                                                           → rx_ft_medal_drawer → ft_medal_stone（中）
+#                                  → rx_ft_medal_scrap（只有清贫人家的孩子有这一项：拿去早市收废品的那儿称）
+#                                      → ft_medal_scrap（青）→ rx_ft_medal_ask / rx_ft_medal_drawer → 并回上面两件
+#   气门芯  ft_valve_shed（少 13~16）→ rx_ft_valve_took → ft_valve_free（青）→ rx_ft_valve_shop  → ft_valve_cart（中）
+#                                  → rx_ft_valve_told → ft_valve_full（青）→ rx_ft_valve_sorry → ft_valve_mine（中）
+#   字典    ft_dict_cousin（童 7~11 夏，往乡下打包裹）→ rx_ft_dict_gave  → ft_dict_city（青） → rx_ft_dict_his  → ft_dict_far（中）
+#                                     → rx_ft_dict_named → ft_dict_stall（青）→ rx_ft_dict_back → ft_dict_lend（中）
+#                                       （ft_dict_city 里收回来的也打 rx_ft_dict_back）
+
+# ===================== 三毛钱 =====================
+
+- id: ft_treat_short
+  kind: solo
+  stage: childhood
+  seasons: [autumn, winter]
+  weight: 2
+  requires: { minAge: 8, maxAge: 10, notFlags: [fam_breakfast] }
+  title: 差三毛
+  text: 早点铺排着队。前头穿工装的叔叔把兜翻了个遍，还差三毛。老板娘说明天再给，他不肯，就那么站着。你手心里攥着早点钱。
+  options:
+    - id: pay
+      text: 把三毛递过去
+      tags: [gentle]
+      effects: { self: { hunger: -15, mood: 3 }, flags: [rx_ft_treat] }
+    - id: run
+      text: 跑回家再拿三毛
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -8 }, flags: [rx_ft_treat] }
+    - id: line
+      text: 低头排自己的
+      tags: [solitude]
+      effects: { self: { hunger: 10 } }
+
+- id: ft_treat_paid
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_treat] }
+  title: 他给过了
+  text: 穿工装的那位，十几年里见你一回说一回下回他请。今天你去付早点钱，老板娘把钱推回来：「他给过了。」
+  options:
+    - id: chase
+      text: 追出去
+      tags: [adventure]
+      effects: { self: { charm: 0.3, energy: -6 }, flags: [rx_ft_treat_met] }
+    - id: owe
+      text: 明早替他付回去
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 4 }, flags: [rx_ft_treat_owe] }
+    - id: eat
+      text: 坐下吃了这顿
+      tags: [solitude]
+      effects: { self: { hunger: 20, mood: 5 } }
+
+- id: ft_treat_coins
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, flags: [rx_ft_treat_owe] }
+  title: 数硬币
+  text: 排队买早点，你前头的孩子在数硬币，数了两遍，又从头数。
+  options:
+    - id: add
+      text: 替他把钱补上
+      tags: [gentle]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: count
+      text: 蹲下帮他数
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 3, energy: -5 } }
+    - id: wait
+      text: 等他数完
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 5 } }
+
+- id: ft_treat_table
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [rx_ft_treat_met] }
+  title: 对桌
+  text: 你跟穿工装的那位，对桌吃了十几年早点。今天他那边空着。
+  options:
+    - id: soy
+      text: 多要一碗豆浆搁着
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 4 } }
+    - id: walk
+      text: 去他家楼下看看
+      tags: [responsible]
+      effects: { self: { charm: 0.3, energy: -8 } }
+    - id: eat
+      text: 照常吃完上班
+      tags: [solitude]
+      effects: { self: { body: 0.2, hunger: 20, mood: -2 } }
+
+# ===================== 挂号单 =====================
+
+- id: ft_lost_bridge
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 10, maxAge: 11 }
+  title: 挂号单
+  text: 铁桥底下有个小孩在哭，说话是外地口音，手里攥着一张挂号单。他跟大人来河对岸看病，走岔了。
+  options:
+    - id: led
+      text: 牵他去派出所
+      tags: [responsible]
+      effects: { self: { charm: 1, energy: -6 }, flags: [rx_ft_lost_led] }
+    - id: wait
+      text: 陪他在桥头等
+      tags: [patient]
+      effects: { self: { mood: 3, energy: -10 }, flags: [rx_ft_lost_wait] }
+    - id: bun
+      text: 分他半个烧饼
+      tags: [gentle]
+      effects: { self: { hunger: -10, mood: 2 } }
+
+- id: ft_lost_ask
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_lost_wait] }
+  title: 来打听的人
+  text: 老板娘一边收碗一边说，有个外地口音的小伙子来打听过：铁桥底下陪他等的那个孩子，住几门。
+  options:
+    - id: tell
+      text: 让她告诉他
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 }, flags: [rx_ft_lost_doc] }
+    - id: where
+      text: 问他住在哪儿
+      tags: [adventure]
+      effects: { self: { mind: 0.5, energy: -5 }, flags: [rx_ft_lost_doc] }
+    - id: gone
+      text: 让她说早搬走了
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 5 } }
+
+- id: ft_lost_banner
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_lost_led] }
+  title: 半面锦旗
+  text: 去派出所办事。柜子顶上卷着半面旧锦旗，落着灰，露出来几个字：「谢河畔里的小学生」。
+  options:
+    - id: say
+      text: 跟民警说是你
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 4 }, flags: [rx_ft_lost_crouch] }
+    - id: dust
+      text: 踮脚掸掉那层灰
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -5 }, flags: [rx_ft_lost_crouch] }
+    - id: go
+      text: 办完事就走
+      tags: [solitude]
+      effects: { self: { mind: 0.3 } }
+
+- id: ft_lost_doctor
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, flags: [rx_ft_lost_doc] }
+  title: 住址那一栏
+  text: 去河对岸看病。大夫外地口音，看了眼病历上的住址，停了笔：「铁桥底下那回，是你吧？」
+  options:
+    - id: nod
+      text: 点点头
+      tags: [gentle]
+      effects: { self: { body: 0.3, mood: 5 } }
+    - id: mom
+      text: 问他家大人还好吗
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: forget
+      text: 说记不清了
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: -2 } }
+
+- id: ft_lost_crouch
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, flags: [rx_ft_lost_crouch] }
+  title: 先蹲下
+  text: 河对岸医院的走廊里，有个小孩在哭，外地口音。你把手里的单子塞进兜里，先蹲下了。
+  options:
+    - id: nurse
+      text: 牵他去找护士
+      tags: [responsible]
+      effects: { self: { charm: 0.3, energy: -6 } }
+    - id: sit
+      text: 陪他坐着等
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -8 } }
+    - id: candy
+      text: 掏颗糖给他
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+
+# ===================== 磨剪子 =====================
+
+- id: ft_grind_bench
+  kind: solo
+  stage: childhood
+  seasons: [spring, autumn]
+  weight: 2
+  requires: { minAge: 7, maxAge: 8 }
+  title: 长凳
+  text: 胡同口来了磨剪子的，扛着条长凳，凳头绑着磨刀石。你拿家里的剪子下去。他磨完，拿刃在指甲盖上轻轻一刮。
+  options:
+    - id: water
+      text: 给他端碗水
+      tags: [gentle]
+      effects: { self: { charm: 1 }, flags: [rx_ft_grind_water] }
+    - id: watch
+      text: 蹲在凳边看他磨
+      tags: [patient]
+      effects: { self: { mind: 1, energy: -5 }, flags: [rx_ft_grind_watch] }
+    - id: shout
+      text: 学他吆喝一嗓子
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+
+- id: ft_grind_brick
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_watch] }
+  title: 一块砖
+  text: 家里的菜刀钝了，胡同口早没人喊磨剪子了。你在楼道里找了块砖，蹲下，照那人的样子磨。
+  options:
+    - id: stone
+      text: 去买块磨刀石
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mind: 0.5 }, flags: [rx_ft_grind_hone] }
+    - id: all
+      text: 顺手把楼里的刀都磨了
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -10 }, flags: [rx_ft_grind_hone] }
+    - id: quit
+      text: 磨两下算了
+      tags: [solitude]
+      effects: { self: { mood: 2, energy: 5 } }
+
+- id: ft_grind_son
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_water] }
+  title: 磨出的弯
+  text: 胡同口又有人喊磨剪子，是个年轻人。长凳还是那条，凳头的磨刀石磨出了一道弯。他朝楼上要碗水。
+  options:
+    - id: bowl
+      text: 端碗水下去
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 }, flags: [rx_ft_grind_bowl] }
+    - id: all
+      text: 把家里刀剪都拿下去
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 4 }, flags: [rx_ft_grind_bowl] }
+    - id: wave
+      text: 隔着窗户摆摆手
+      tags: [solitude]
+      effects: { self: { energy: 5 } }
+
+- id: ft_grind_knife
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, flags: [rx_ft_grind_hone] }
+  title: 指甲盖
+  text: 楼下的年轻人拎着把菜刀上来。你磨完，拿刃在指甲盖上一刮。
+  options:
+    - id: teach
+      text: 教他自己磨
+      tags: [responsible]
+      effects: { self: { charm: 0.3, energy: -6 } }
+    - id: fee
+      text: 收他两块钱
+      tags: [competitive]
+      effects: { self: { mood: 2 }, money: 2 }
+    - id: water
+      text: 留他喝碗水
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+
+# 年轻时给他端过水的（rx_ft_grind_bowl）：「端碗水下楼」青年那件写过了，这回是他把凳子寄在你这儿
+- id: ft_grind_bowl
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [rx_ft_grind_bowl] }
+  title: 寄放的长凳
+  text: 磨剪子的那位摔伤了腿，把长凳寄在你家楼道里，说开春再来扛。凳头那块磨刀石，只剩一指厚。
+  options:
+    - id: wrap
+      text: 拿块布把石头包上
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: hone
+      text: 拿它磨磨自家的刀
+      tags: [adventure]
+      effects: { self: { mind: 0.3, mood: 2, energy: -5 } }
+    - id: carry
+      text: 开春扛着给他送去
+      tags: [gentle]
+      effects: { self: { body: 0.3, charm: 0.3, energy: -10 } }
+
+# ===================== 奖章 =====================
+
+- id: ft_medal_found
+  kind: solo
+  stage: childhood
+  seasons: [summer, autumn]
+  weight: 2
+  requires: { minAge: 8, maxAge: 10 }
+  title: 石头边上
+  text: 河边钓鱼的老头收竿走了。他坐的那块石头边上，落着一枚奖章，背面刻着字，红绸子褪得发白。
+  options:
+    - id: back
+      text: 追上去还他
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -8 }, flags: [rx_ft_medal_back] }
+    - id: keep
+      text: 揣兜里玩两天
+      tags: [adventure]
+      effects: { self: { luck: 1, mood: 5 }, flags: [rx_ft_medal_kept] }
+    - id: put
+      text: 搁回石头上
+      tags: [patient]
+      effects: { self: { mood: 2 } }
+    - id: scrap
+      text: 拿去收废品的那儿称
+      tags: [responsible]
+      requires: { flags: [fam_poor] }
+      effects: { self: { mood: 3 }, money: 1, flags: [rx_ft_medal_scrap] }
+
+- id: ft_medal_rod
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_back] }
+  title: 收了一半的竿
+  text: 河边钓鱼的老爷子胸口别着那枚奖章，红绸子新换过。他收竿收到一半，扶着腰直不起身。
+  options:
+    - id: sit
+      text: 替他把竿收好
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 3, energy: -4 }, flags: [rx_ft_medal_seat] }
+    - id: home
+      text: 扶他回家
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_ft_medal_seat] }
+    - id: call
+      text: 喊个过路的扶他回去
+      tags: [solitude]
+      effects: { self: { energy: 4 } }
+
+- id: ft_medal_drawer
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_kept] }
+  title: 背面的字
+  text: 收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出价八块。
+  options:
+    - id: sell
+      text: 卖给他
+      tags: [competitive]
+      effects: { self: { mood: -2 }, money: 8 }
+    - id: ask
+      text: 拿去河边问人
+      tags: [responsible]
+      effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_ft_medal_ask] }
+    - id: keep
+      text: 收回抽屉
+      tags: [solitude]
+      effects: { self: { mood: 2 }, flags: [rx_ft_medal_drawer] }
+
+# 清贫人家的孩子认得早市收废品的（早市六岁就去得了）：那枚奖章走的是另一条路，后面并回「红绸子」「报上的名字」
+- id: ft_medal_scrap
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_scrap] }
+  title: 没砸的那枚
+  text: 早市收废品的老头叫住你，从秤盘底下摸出一枚奖章，红绸子褪白了：「那年你卖我的，我没舍得砸。」
+  options:
+    - id: ask
+      text: 赎回来，去河边问人
+      tags: [responsible]
+      cost: 1
+      effects: { self: { charm: 0.3, energy: -6 }, flags: [rx_ft_medal_ask] }
+    - id: keep
+      text: 赎回来收着
+      tags: [patient]
+      cost: 1
+      effects: { self: { mood: 3 }, flags: [rx_ft_medal_drawer] }
+    - id: leave
+      text: 让他留着
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 5 } }
+    - id: haggle
+      text: 磨他白给
+      tags: [competitive]
+      effects: { self: { charm: -0.3, mood: 2 }, flags: [rx_ft_medal_drawer] }
+
+# 替老爷子收过竿、扶他回过家的（rx_ft_medal_seat）。「河边老地方、身后蹲着个孩子」hobby_b 的 hb_fish_behind 写过了，这件不写钓鱼
+- id: ft_medal_spot
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, flags: [rx_ft_medal_seat] }
+  title: 那个孩子
+  text: 钓鱼的老爷子走了。他女儿找到楼里，递过来那枚奖章：「他交代的，给河边那个孩子。」
+  options:
+    - id: pin
+      text: 别在胸口去河边坐坐
+      tags: [solitude]
+      effects: { self: { body: 0.3, mood: 4, energy: -5 } }
+    - id: back
+      text: 让她自己收着
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: sit
+      text: 留她坐下讲讲老爷子
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 3 } }
+
+- id: ft_medal_owner
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [rx_ft_medal_ask] }
+  title: 红绸子
+  text: 问了好几年，才有人指了个门洞。开门的老太太接过奖章，把红绸子在手指上绕了一圈。
+  options:
+    - id: sit
+      text: 进屋坐坐
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: tell
+      text: 说是捡的，送晚了
+      tags: [responsible]
+      effects: { self: { mind: 0.5, mood: -2 } }
+    - id: go
+      text: 搁下就走
+      tags: [solitude]
+      effects: { self: { mood: 3, energy: 5 } }
+
+- id: ft_medal_stone
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 37, flags: [rx_ft_medal_drawer] }
+  title: 报上的名字
+  text: 报上登了篇讲老码头的文章，配着一张旧照片。底下印的名字，跟你抽屉里那枚奖章背面的一样。
+  options:
+    - id: clip
+      text: 剪下来跟奖章搁一块
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: ask
+      text: 去报社打听打听
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 2, energy: -8 } }
+    - id: stone
+      text: 把奖章搁回那块石头
+      tags: [solitude]
+      effects: { self: { luck: 0.3, mood: 2 } }
+
+# ===================== 气门芯 =====================
+
+- id: ft_valve_shed
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 13, maxAge: 16 }
+  title: 气门芯
+  text: 车棚里，教导主任的车胎让人拔了气门芯。你看见是隔壁班那个瘦高个干的。主任挨个问，问到了你。
+  options:
+    - id: took
+      text: 说是我拔的
+      tags: [gentle]
+      effects: { self: { mood: -5, energy: -6 }, flags: [rx_ft_valve_took] }
+    - id: quiet
+      text: 说没看见
+      tags: [solitude]
+      effects: { self: { mind: 0.5 } }
+    - id: look
+      text: 朝他那边看了一眼
+      tags: [responsible]
+      effects: { self: { mood: 2 }, flags: [rx_ft_valve_told] }
+
+- id: ft_valve_free
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [rx_ft_valve_took] }
+  title: 一个气门芯
+  text: 车胎瘪了，推进街口新开的车行。瘦高个老板看了你一眼，从抽屉里摸出个新气门芯，给你换上了。
+  options:
+    - id: push
+      text: 硬把钱塞给他
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 5 }, flags: [rx_ft_valve_shop] }
+    - id: often
+      text: 往后常来
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 }, flags: [rx_ft_valve_shop] }
+    - id: forgot
+      text: 说那事早忘了
+      tags: [solitude]
+      effects: { self: { mood: 2, energy: 5 } }
+
+- id: ft_valve_full
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [rx_ft_valve_told] }
+  title: 一分没少
+  text: 车胎扎了，推进街口新开的车行。瘦高个老板认出了你，补完一分没少收，还替你把气门芯拧紧了。
+  options:
+    - id: sorry
+      text: 说声那年对不住
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: -2 }, flags: [rx_ft_valve_sorry] }
+    - id: tools
+      text: 蹲下帮他收拾家伙
+      tags: [patient]
+      effects: { self: { mood: 3, energy: -6 }, flags: [rx_ft_valve_sorry] }
+    - id: pay
+      text: 付了钱就走
+      tags: [solitude]
+      cost: 1
+      effects: { self: { mood: -2 } }
+
+- id: ft_valve_cart
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, flags: [rx_ft_valve_shop] }
+  title: 打足了气
+  text: 你推着轮椅进了街口那家车行。瘦高个蹲下，给两个轮子都打足了气。
+  options:
+    - id: pay
+      text: 掏钱给他
+      tags: [responsible]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: apples
+      text: 留下两个苹果
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: watch
+      text: 看他补完下一辆
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -5 } }
+
+- id: ft_valve_mine
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 37, flags: [rx_ft_valve_sorry] }
+  title: 算我的
+  text: 瘦高个的头发白了一半。补完胎，他没收钱：「气门芯，算我的。」
+  options:
+    - id: take
+      text: 把钱收回兜里
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: pump
+      text: 把钱压在打气筒底下
+      tags: [responsible]
+      cost: 1
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: stay
+      text: 坐下看他补下一辆
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -5 } }
+
+# ===================== 字典 =====================
+
+# 「乡下表弟来家里住、盯着你的东西」kid_mid 的 km_relatives 写过了（同是暑假），这件是往乡下打包裹
+- id: ft_dict_cousin
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 2
+  requires: { minAge: 7, maxAge: 11 }
+  title: 牛皮纸书皮
+  text: 大人给乡下要上学的表弟打包裹，让你也挑一样放进去。你那本字典的书皮，是自己拿牛皮纸包的。
+  options:
+    - id: give
+      text: 把字典放进去
+      tags: [gentle]
+      effects: { self: { mood: 3 }, flags: [rx_ft_dict_gave] }
+    - id: name
+      text: 扉页写上名字再放
+      tags: [patient]
+      effects: { self: { mood: 2 }, flags: [rx_ft_dict_named] }
+    - id: back
+      text: 字典留下，放盒蜡笔
+      tags: [competitive]
+      effects: { self: { mind: 1, mood: -1 } }
+
+- id: ft_dict_city
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_dict_gave] }
+  title: 三道胶布
+  text: 乡下的表弟进城找活，头一晚住你这儿。他从包里掏出那本字典，书脊上粘了三道胶布。
+  options:
+    - id: his
+      text: 让他接着留着
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 }, flags: [rx_ft_dict_his] }
+    - id: back
+      text: 收回来搁书架上
+      tags: [patient]
+      effects: { self: { mind: 0.5 }, flags: [rx_ft_dict_back] }
+    - id: new
+      text: 带他去买本新的
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 5 }, flags: [rx_ft_dict_his] }
+
+- id: ft_dict_stall
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_dict_named] }
+  title: 扉页
+  text: 帮新搬来的邻居抬书，最上头那本字典，书脊粘着胶布。扉页头一行是你的名字，底下又添了三个。
+  options:
+    - id: buy
+      text: 拿本新的跟他换
+      tags: [responsible]
+      cost: 1
+      effects: { self: { mood: 4 }, flags: [rx_ft_dict_back] }
+    - id: read
+      text: 码回书堆里，不提
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 2 } }
+    - id: tell
+      text: 指着头一行说是你
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 4 } }
+
+- id: ft_dict_lend
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, flags: [rx_ft_dict_back] }
+  title: 再粘一道
+  text: 楼下的孩子来借字典。你又粘了一道胶布，才递过去。
+  options:
+    - id: name
+      text: 让他写上名字
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: keep
+      text: 说不用还了
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: fold
+      text: 嘱咐他别折角
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: 2 } }
+
+- id: ft_dict_far
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 39, flags: [rx_ft_dict_his] }
+  title: 捎来的话
+  text: 表弟捎来话：他女儿考上大学，那本字典带走了。
+  options:
+    - id: fold
+      text: 捎回去一句别折角
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: 3 } }
+    - id: come
+      text: 让孩子放假来住
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: pen
+      text: 托人捎去一支钢笔
+      tags: [patient]
+      cost: 1
+      effects: { self: { mood: 6 } }

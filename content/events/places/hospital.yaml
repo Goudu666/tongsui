@@ -1,6 +1,8 @@
 # 医院的支线（pl_hp_ 前缀）。where 用 content/maps/hospital.yaml 的 areas。写法见 places/building.yaml 文件头。
 # 医院那一夜和同屋陪床的人归主线；这里只写排队、打水、窗户这些平常的事。中年正文 45 字、老年 30 字以内。
 
+# 替家里老人排号，三档人家不是一回事：清贫的排一上午就丢半天工钱，小康的老老实实排，殷实的有人在侧门等。
+# 原件留给小康；三版都只给爸妈还在的（parent_gone 是 m_parent_gone 打的）。
 - id: pl_hp_queue
   kind: solo
   stage: middle
@@ -8,21 +10,72 @@
   when: [390, 600]
   hint: 挂号的队排到了门外。
   weight: 2
+  requires: { notFlags: [fam_rich, fam_poor, parent_gone] }
   title: 天没亮
   text: 天没亮来排队挂号，前头站了几十个人。你替家里老人站着，一手病历，一手早点。
   options:
     - id: wait
-      text: 站着等
+      text: 靠着墙眯一会儿
       tags: [patient]
-      effects: { self: { energy: -5, mood: -2 } }
+      effects: { self: { energy: 5, mood: -2 } }
     - id: read
       text: 翻翻病历
       tags: [responsible]
-      effects: { self: { mind: 1 } }
+      effects: { self: { mind: 1, mood: -3 } }
     - id: chat
       text: 跟前后的人搭话
       tags: [gentle]
-      effects: { self: { charm: 1 } }
+      effects: { self: { charm: 1, energy: -4 } }
+    - id: pay
+      text: 顺手把药钱先垫上
+      tags: [responsible]
+      cost: 4
+      effects: { self: { mood: 4 } }
+
+- id: pl_hp_queue_poor
+  kind: solo
+  stage: middle
+  where: lobby
+  when: [390, 600]
+  hint: 队伍里有人在跺脚。
+  weight: 2
+  requires: { flags: [fam_poor], notFlags: [parent_gone] }
+  title: 八点点名
+  text: 替家里老人排号，前头还有二十几个，天已经大亮。早班八点点名。
+  options:
+    - id: stay
+      text: 排完，迟到就迟到
+      tags: [patient]
+      cost: 2
+      effects: { self: { energy: -6 } }
+    - id: hold
+      text: 托前头的人占着位
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: -3 } }
+    - id: run
+      text: 排完，一路跑过去
+      tags: [competitive]
+      effects: { self: { body: 0.5, energy: -10, mood: -2 } }
+
+- id: pl_hp_queue_rich
+  kind: solo
+  stage: middle
+  where: lobby
+  when: [390, 600]
+  hint: 侧门那儿有人在招手。
+  weight: 2
+  requires: { flags: [fam_rich], notFlags: [fam_cut, parent_gone] }
+  title: 侧门
+  text: 陪老人来看病，挂号的队排到了门外。侧门那儿有人冲你招手：「电话打过了。」
+  options:
+    - id: in
+      text: 跟着进去
+      tags: [solitude]
+      effects: { self: { energy: 5 } }
+    - id: queue
+      text: 谢过他，还是排着
+      tags: [patient]
+      effects: { self: { charm: 1, mood: -2 } }
 
 - id: pl_hp_water
   kind: solo
@@ -52,6 +105,7 @@
   stage: old
   where: ward
   weight: 2
+  requires: { alone: false }
   title: 靠窗这一床
   hint: 病房的窗户朝着河。
   text: 病房的窗户朝着河。护士说你运气好，这一床看得见水。
@@ -63,4 +117,8 @@
     - id: rest
       text: 闭上眼歇着
       tags: [patient]
-      effects: { self: { energy: 5 } }
+      effects: { self: { body: 0.5, energy: 5 } }
+    - id: call
+      text: 让对门的来坐坐，一块儿看水
+      tags: [gentle]
+      effects: { self: { mood: 4 }, bond: { close: 1 } }

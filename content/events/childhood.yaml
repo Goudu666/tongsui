@@ -46,7 +46,7 @@
       memory: 明儿见
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个在楼顶占着两个人的凉席，一个在楼下攥着两根冰棍。冰棍化了，凉席也没人躺。
+    text: 楼顶的凉席空着一半，楼道的灯亮了又灭。收音机关的时候，楼上楼下都还有人在等。
     bond: { close: 1 }
 
 - id: c_stray_cat
@@ -73,7 +73,7 @@
       effects: { self: { mood: -5 } }
   resonance:
     hide:
-      text: 从那天起，你们有了第一个只属于两个人的秘密。猫叫「暖暖」。
+      text: 纸箱塞进暖气片后头，你俩轮流从家里揣馒头下来。猫叫「暖暖」。
       memory: 暖暖
       bond: { sync: 3, close: 4 }
     tell:
@@ -81,40 +81,8 @@
       memory: 车铺的猫
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个想留下它，一个想交给大人。你们第一次为一件事争了起来。
+    text: 第二天一早，暖气片跟前先后蹲过两个人。后头细细地叫了一声。
     bond: { close: -1 }
-
-- id: c_new_year
-  kind: mirror
-  stage: childhood
-  where: alley
-  when: [1140, 1320]
-  hint: 楼下飘着一股火药味。
-  seasons: [winter]
-  weight: 2
-  title: 除夕的鞭炮
-  text: 大年三十，楼下一地红纸屑。你攥着一盒从灶台上顺来的火柴，兜里揣着三个「二踢脚」，捻儿都让你搓软了。
-  options:
-    - id: together
-      text: 喊上对门一起放
-      tags: [adventure]
-      effects: { self: { mood: 10 } }
-    - id: save
-      text: 留到初一早上
-      tags: [patient]
-      effects: { self: { mind: 1 } }
-  resonance:
-    together:
-      text: "「砰——啪！」眉毛燎没了半截。楼上有人推开窗户：「谁家倒霉孩子！」骂完自己先乐了：「过年好！」"
-      memory: 燎掉的眉毛
-      bond: { sync: 3, close: 3 }
-    save:
-      text: 大年初一的清晨，整条街只有你们两个人的鞭炮声。
-      memory: 初一的清晨
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 你在楼下喊了好几声，楼上那扇窗一直没开。那年的鞭炮是一个人听的。
-    bond: { close: 0 }
 
 - id: c_river_ice
   kind: mirror
@@ -153,7 +121,7 @@
   where: alley
   when: [900, 1140]
   weight: 2
-  requires: { minAge: 7 }
+  requires: { minAge: 7, notFlags: [fam_poor, fam_rich] }
   title: 第一次打架
   text: 放学路上，隔壁楼几个大孩子把你堵在墙根儿，说你「天天跟对门那个混在一块儿，没出息」。
   options:
@@ -166,7 +134,7 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
     - id: argue
-      text: "跟他们掰扯：「介有嘛丢人的？」"
+      text: 回嘴：「这有什么丢人的？」
       tags: [responsible]
       effects: { self: { mind: 1, charm: 1 } }
 
@@ -174,6 +142,7 @@
   kind: solo
   stage: childhood
   weight: 3
+  requires: { notFlags: [fam_poor, fam_rich] }
   title: 下雨天
   text: 雨从夜里下到晌午，楼下的路成了河，有人拿洗衣裳的大盆当船划。出不去了。
   options:
@@ -212,67 +181,29 @@
   kind: solo
   stage: childhood
   weight: 2
-  requires: { minAge: 9 }
-  title: 期末考试
-  text: 明天期末考试，数学还有两个单元一眼没看。大人放了话：考好了吃捞面，考砸了吃笤帚疙瘩。
+  requires: { minAge: 9, notFlags: [fam_poor, fam_rich] }
+  title: 家长签字
+  text: 期末数学卷子发下来，六十一分，右上角印着：家长签字。大人早放了话：考好了吃捞面，考砸了吃笤帚疙瘩。
+  # 选项 id 沿用旧的（cram 原是熬夜看书）：checks.yaml 挂在 cram 上的检定跟着改成运气
   options:
-    - id: cram
-      text: 熬夜看书
-      tags: [competitive]
-      effects: { self: { mind: 2, energy: -20 } }
-    - id: ask
-      text: 去对门问题目
-      tags: [gentle]
-      effects: { self: { mind: 1 }, bond: { close: 1 } }
     - id: sleep
-      text: 早点睡，听天由命
-      tags: [solitude]
-      effects: { self: { mood: 5 } }
+      text: 拿回家，等着挨说
+      tags: [patient]
+      effects: { self: { mind: 1, mood: -8 } }
+    - id: ask
+      text: 先找对门讲错题
+      tags: [gentle]
+      effects: { self: { mind: 1, energy: -5 }, bond: { close: 1 } }
+    - id: cram
+      text: 照着大人的字自己签
+      tags: [adventure]
+      effects: { self: { mood: 3 } }
 
 # ===================== 以下为童年篇扩写：四季的轮回 =====================
 # 季节：spring 立春 / summer 立夏 / autumn 立秋 / winter 立冬
 # 年龄：3–5 岁的小事用 maxAge，6–8 岁上小学，9–11 岁快小升初
 
 # ---------- 不限季节 · 默契 ----------
-
-- id: c_first_name
-  kind: mirror
-  stage: childhood
-  where: hallway
-  hint: 对门的门缝里有一双眼睛。
-  weight: 3
-  requires: { maxAge: 4 }
-  title: 第一次叫名字
-  text: 午后的楼道里只有暖气片咔哒咔哒地响。对门的门开了一条缝，一双眼睛在看你。大人教过好几遍TA的名字，你还一回都没叫出口过。
-  options:
-    - id: call
-      text: 张嘴叫TA的名字
-      tags: [gentle]
-      effects: { self: { mood: 5 }, other: { mood: 5 } }
-    - id: hide
-      text: 躲到大人腿后面
-      tags: [solitude]
-      effects: { self: { mood: 2 } }
-    - id: wave
-      text: 不出声，只招招手
-      tags: [patient]
-      effects: { self: { mood: 3 }, other: { mood: 3 } }
-  resonance:
-    call:
-      text: 两个人同时开了口，叫的都是对方的名字，都叫得不太对。两家大人在屋里笑出了声。
-      memory: 叫错的名字
-      bond: { sync: 3, close: 3 }
-    hide:
-      text: 两扇门后面各藏着一个小孩，各自从大人的腿缝里往外瞄。瞄了整整一下午。
-      memory: 腿缝里的眼睛
-      bond: { sync: 2, close: 2 }
-    wave:
-      text: 你们隔着窄窄的楼道招了一下午手，谁也没说一个字，招得胳膊都酸了。
-      memory: 一下午的招手
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 你这边刚出声，门缝「砰」地关上了。过了一会儿，那道缝又开了，比刚才宽一点。
-    bond: { close: 1 }
 
 - id: c_wall_names
   kind: mirror
@@ -312,7 +243,7 @@
       memory: 楼长也刻过
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 墙上只刻下了一个人的名字，旁边留着一块空。后来很多年，那块墙皮一直空着。
+    text: 墙上多了半道印子，看不出要划什么。钉子在两个人手里递过来递过去，最后搁在了煤球上。
     bond: { close: -1 }
 
 # ---------- 春 · 默契 ----------
@@ -350,7 +281,7 @@
       memory: 报纸风筝
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个已经把两块五掏了出来，另一个转身往家跑，去拿浆糊。那天天上的风筝都是别人的。
+    text: 那五块钱还分在两个兜里，一直攥到天黑。那天天上的风筝都是别人的。
     bond: { close: 0 }
 
 - id: c_capsule
@@ -407,7 +338,7 @@
   weight: 3
   requires: { minAge: 6 }
   title: 一只灰鸽子
-  text: 楼顶养鸽子的刘大爷托着个纸箱：「翅膀伤了，跟不上群了。谁要谁抱走，不要钱，给口小米就行。」里头一只灰鸽子，缩成一团。
+  text: 楼顶养鸽子的爷爷托着个纸箱：「翅膀伤了，跟不上群了。谁要谁抱走，不要钱，给口小米就行。」里头一只灰鸽子，缩成一团。
   options:
     - id: raise
       text: 我们俩一起养
@@ -433,7 +364,7 @@
       bond: { sync: 3, close: 3 }
       flags: [p_pigeon]
   dissonance:
-    text: 一个人已经抱起了纸箱，另一个往后退了半步。最后鸽子让刘大爷又收了回去。
+    text: 两个人蹲在纸箱两边，说不到一块儿，又都不肯走。养鸽子的爷爷等了一会儿，往箱子里撒了把小米。
     bond: { close: -1 }
 
 - id: c_promise
@@ -471,7 +402,7 @@
       memory: 空出来的一块
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一根小拇指伸在半空，另一个人已经抱着箱子下楼了。手指头慢慢地收了回去。
+    text: 纸箱都搬走了，楼梯口一下子宽了。那天晚上，两个人各去那儿站了一会儿，前后差着一顿饭的工夫。
     bond: { close: -1 }
 
 # ---------- 夏 · 默契 ----------
@@ -486,7 +417,7 @@
   weight: 2
   requires: { minAge: 8 }
   title: 偷着下河
-  text: 三伏天，几个大孩子光着膀子从铁桥底下往海河里跳。大人说过一百遍不许下河，可那水看着倍儿凉快。
+  text: 三伏天，几个大孩子光着膀子从铁桥底下往海河里跳。大人说过一百遍不许下河，可那水看着就凉快。
   options:
     - id: jump
       text: 甩了鞋就跳
@@ -510,7 +441,7 @@
       memory: 一堆衣服
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个在水里喊「下来呀」，一个在岸上喊「快上来」。那天晚上，两家都传出了挨揍的动静。
+    text: 两个人是分头回来的，腿上都溅着河泥。先到的那个在门洞里蹲了一会儿，才上的楼。
     bond: { close: 1 }
 
 - id: c_last_jianbing
@@ -591,7 +522,7 @@
       memory: 都怪你
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 一个人蹲着挖坑，一个人站得远远的不肯看。那个下午特别长。
+    text: 罐头瓶空了，还搁在老槐树底下。一边蹲着一个人，谁也没先起来。
     bond: { close: -1 }
 
 - id: c_summer_storm
@@ -627,47 +558,6 @@
     bond: { close: 0 }
 
 # ---------- 秋 · 默契 ----------
-
-- id: c_first_school
-  kind: mirror
-  stage: childhood
-  where: school
-  when: [420, 600]
-  hint: 校门口挤满了背新书包的孩子。
-  seasons: [autumn]
-  weight: 3
-  requires: { minAge: 6, maxAge: 6 }
-  title: 开学第一天
-  text: 新书包大了一号，一走一拍屁股。校门口有人推着车卖熟梨糕，蒸笼一揭，甜气直冒。送你来的大人，松开了手。
-  options:
-    - id: hand
-      text: 拉住对门的手
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: first
-      text: 自己先往里走
-      tags: [adventure]
-      effects: { self: { charm: 1 } }
-    - id: back
-      text: 回头找大人
-      tags: [solitude]
-      effects: { self: { mood: -5 } }
-  resonance:
-    hand:
-      text: 你们手拉着手进了校门，分进了同一个班。一个坐第三排，一个坐第四排。
-      memory: 第三排和第四排
-      bond: { sync: 3, close: 3 }
-    first:
-      text: 两个人都想当第一个进校门的，一路小跑，在台阶上撞了个满怀。
-      memory: 台阶上的满怀
-      bond: { sync: 3, close: 2 }
-    back:
-      text: 两个人都哭了。哭着哭着，看见对方也在哭，就不哭了。
-      memory: 一起哭鼻子
-      bond: { sync: 2, close: 2 }
-  dissonance:
-    text: 一个人回头去找大人的时候，另一个已经背着大书包走远了，书包一下一下拍着屁股。
-    bond: { close: 0 }
 
 - id: c_paper_cards
   kind: mirror
@@ -784,20 +674,20 @@
   weight: 3
   requires: { flags: [p_pigeon] }
   title: 小灰没回来
-  text: 小灰跟着刘大爷的鸽群飞出去了。傍晚鸽子一只一只落回来，没有它。笼门开着，碗里的小米还剩一半。
+  text: 小灰跟着楼顶那群鸽子飞出去了。傍晚鸽子一只一只落回来，没有它。笼门开着，碗里的小米还剩一半。
   options:
     - id: wait
       text: 在楼顶等到天黑
       tags: [patient]
-      effects: { self: { mood: -5, energy: -10 } }
+      effects: { self: { mood: -5, energy: -10 }, flags: [rx_r5_xiaohui_lost] }
     - id: search
       text: 满街去找
       tags: [adventure]
-      effects: { self: { body: 1, mood: -5 } }
+      effects: { self: { body: 1, mood: -5 }, flags: [rx_r5_xiaohui_lost] }
     - id: shut
       text: 把笼门关上
       tags: [solitude]
-      effects: { self: { mood: -10 } }
+      effects: { self: { mood: -10 }, flags: [rx_r5_xiaohui_lost] }
   resonance:
     wait:
       text: 天黑透了，你们冻得直跺脚。远处忽然响了一声鸽哨，很轻，很远，不知道是不是它。
@@ -808,7 +698,7 @@
       memory: 塞进兜里的手
       bond: { sync: 3, close: 4 }
   dissonance:
-    text: 一个在楼顶等，一个在街上找。天黑以后你们在楼道里碰上了，谁也没找着。
+    text: 第二天天刚亮，两个人前后脚上了楼顶。笼门虚掩着，碗里的小米一粒没少。
     bond: { close: 1 }
 
 - id: c_stove_bikeshop
@@ -848,7 +738,7 @@
       memory: 冰壳柿子
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在补胎，一个在偷吃。爷爷看着直乐，说你们俩凑一块儿，正好是一个学徒。
+    text: 炉子两边，两个人各忙各的，眼睛老往对面瞟。修车爷爷把最大的那块白薯掰成了两半。
     bond: { close: 1 }
 
 # ---------- 春 · 各自 ----------
@@ -881,21 +771,23 @@
   stage: childhood
   seasons: [spring]
   weight: 2
-  title: 咬春
-  text: 立春的早上，桌上摆着春饼和一盘切好的萝卜。大人说，咬一口萝卜，一年不犯困。萝卜倍儿辣。
+  requires: { notFlags: [fam_poor, fam_rich] }
+  title: 棉裤
+  text: 停暖气的头一天，屋里比外头还凉。大人让你接着穿棉裤，楼下已经有孩子穿单裤了。
+  # 选项 id 沿用旧的（原是咬春的三种吃法）
   options:
-    - id: bite
-      text: 闭着眼咬一大口
-      tags: [adventure]
-      effects: { self: { energy: 10, mood: -3 } }
     - id: roll
-      text: 卷一张春饼慢慢吃
+      text: 听话，穿着出门
       tags: [patient]
-      effects: { self: { hunger: 20, mood: 5 } }
+      effects: { self: { body: 1, mood: -3 } }
+    - id: bite
+      text: 脱了藏在楼道里
+      tags: [adventure]
+      effects: { self: { mood: 3, energy: -5 } }
     - id: send
-      text: 端一盘给对门
+      text: 先去对门看TA穿没穿
       tags: [gentle]
-      effects: { self: { mood: 3 }, other: { mood: 5 }, bond: { close: 1 } }
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
 
 - id: c_wronged
   kind: solo
@@ -950,6 +842,7 @@
   stage: childhood
   seasons: [summer]
   weight: 2
+  requires: { notFlags: [fam_poor, fam_rich] }
   title: 凉水盆里的西瓜
   text: 大人抱回一个大西瓜，在凉水盆里镇了一宿。一刀下去「咔嚓」裂开，中间那一勺最甜。
   options:
@@ -973,21 +866,23 @@
   when: [1080, 1300]
   seasons: [summer]
   weight: 2
-  title: 收音机里的相声
-  text: 楼下乘凉的大爷把收音机搁在棋盘边上，里头正说一段贯口，一口气报了几十道菜名，愣没换气。大爷们的蒲扇都忘了摇。
+  requires: { minAge: 6, notFlags: [fam_poor, fam_rich] }
+  title: 憋着不支招
+  text: 楼下乘凉的大爷下象棋，围了一圈人。你看出来了，红的再走一步就将死。执红的大爷捏着车半天不落，蒲扇搁在膝盖上。
+  # 选项 id 沿用旧的（原是收音机里的贯口）
   options:
-    - id: learn
-      text: 蹲在边上偷偷学
-      tags: [solitude]
-      effects: { self: { mind: 1, mood: 3 } }
     - id: perform
-      text: 学两句给大爷们听
+      text: 凑过去小声支一招
       tags: [adventure]
-      effects: { self: { charm: 1, mood: 5 } }
+      effects: { self: { mind: 1, mood: -3 } }
     - id: chess
-      text: 看下棋，憋着不支招
+      text: 憋着，回家讲给对门
       tags: [patient]
-      effects: { self: { mind: 1 } }
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { close: 1 } }
+    - id: learn
+      text: 站后头给大爷扇扇子
+      tags: [gentle]
+      effects: { self: { charm: 1, energy: -4 } }
 
 - id: c_cicada
   kind: solo
@@ -1042,6 +937,7 @@
   stage: childhood
   seasons: [autumn]
   weight: 2
+  requires: { notFlags: [fam_poor, fam_rich] }
   title: 五仁月饼
   text: 中秋的早上，桌上摆着一盒月饼。豆沙馅儿的只有一块，剩下全是五仁。家里人都看着你。
   options:
@@ -1063,7 +959,7 @@
   stage: childhood
   seasons: [autumn]
   weight: 2
-  requires: { minAge: 6 }
+  requires: { minAge: 6, notFlags: [fam_poor, fam_rich] }
   title: 包书皮
   text: 开学发了新课本，书页还带着油墨味儿。大人从墙上摘下去年的旧挂历铺在桌上，说：「包书皮儿！」
   options:
@@ -1135,21 +1031,23 @@
   stage: childhood
   seasons: [winter]
   weight: 2
+  requires: { notFlags: [fam_poor, fam_rich] }
   title: 冻柿子
-  text: 窗台外头搁了一冬的柿子，冻得跟石头蛋子似的。大人说得泡凉水里缓，不能用热水，一烫就化成汤了。
+  text: 窗台外头码着八个冻柿子，留着过年待客。大人每天关窗户前，都要往外看一眼。
+  # bite 挂了运气检定（checks.yaml）：大人数没数出来
   options:
-    - id: wait
-      text: 泡凉水，等冰壳
-      tags: [patient]
-      effects: { self: { mood: 8 } }
     - id: bite
-      text: 硬啃，牙都冰麻了
+      text: 偷一个，蹲楼道里啃
       tags: [adventure]
-      effects: { self: { mood: 3, energy: 5 } }
+      effects: { self: { mood: 8 } }
+    - id: wait
+      text: 忍到过年再吃
+      tags: [patient]
+      effects: { self: { mind: 1 } }
     - id: door
-      text: 给对门也拿一个
+      text: 偷一个揣去对门
       tags: [gentle]
-      effects: { self: { mood: 3 }, other: { mood: 5 }, bond: { close: 1 } }
+      effects: { self: { mood: -2 }, other: { mood: 5 }, bond: { close: 1 } }
 
 - id: c_tanghulu
   kind: solo
@@ -1158,6 +1056,7 @@
   when: [900, 1140]
   seasons: [winter]
   weight: 3
+  requires: { notFlags: [fam_poor, fam_rich] }
   title: 糖堆儿
   text: 楼下来了卖糖堆儿的，草把子上插满了山里红，糖壳亮得能照见人。你兜里的钱，只够买一串。
   options:
@@ -1226,9 +1125,9 @@
   kind: solo
   stage: childhood
   weight: 2
-  requires: { maxAge: 8 }
+  requires: { maxAge: 8, notFlags: [fam_poor, fam_rich] }
   title: 摔碗的声音
-  text: 昨天夜里，你隔着门帘听见大人在吵架，后来有一只碗摔在了地上。今天早上谁都不说话，桌上的粥是凉的。
+  text: 昨天夜里，你隔着门帘听见大人在吵，为的是那本存折。后来有只碗摔在了地上。今天早上抽屉上了锁，粥是凉的。
   options:
     - id: eat
       text: 低头把凉粥喝完
@@ -1249,8 +1148,8 @@
   where: hallway
   weight: 3
   requires: { minAge: 6, flags: [cat_secret], notFlags: [cat_gone] }
-  title: 暖暖的小猫
-  text: 暖暖早就不是那只小猫了。今天你在暖气片后面的纸箱里，看见它身边挤着四个湿漉漉的小毛团，最小的那个眼睛还没睁开。
+  title: 纸箱里的小猫
+  text: 暖气片后头那只瘸腿猫早长大了。今天你掀开纸箱，看见它身边挤着四个湿漉漉的小毛团，最小的那个眼睛还没睁开。
   options:
     - id: keep
       text: 再偷偷养一阵

@@ -30,12 +30,12 @@ catches:
       bond: { sync: 3, close: 1 }
   d_broken_window:
     - pair: [own, cover]
-      text: 一个刚说「是我们俩」，一个抢着说「是我一个人」。马奶奶：「你俩先对对词儿。」
+      text: 一个刚说「是我们俩」，一个抢着说「是我一个人」。老太太：「你俩先对对词儿。」
       memory: 没对上的词儿
       bond: { sync: 2, close: 2 }
   d_radio_show:
     - pair: [pick, clap]
-      text: 一个往下编，一个在边上「嗯、啊、别挨骂了」。马爷爷说：「行，这俩能上台了。」
+      text: 一个往下编，一个在边上「嗯、啊、别挨骂了」。乘凉的老爷子说：「行，这俩能上台了。」
       memory: 楼顶那一段
       bond: { sync: 4, close: 1 }
   d_teen_bike:
@@ -120,6 +120,12 @@ catches:
       text: 一个讲今天的题，一个说病房里的事。讲完了，说完了，两个人谁也没起身。
       memory: 谁也没起身
       bond: { sync: 3, close: 2 }
+  # 春游的三十块（content/events/family.yaml）：兜里有的先垫上，兜里没有的拉着去车铺挣回来还
+  f_trip_money:
+    - pair: [pay, earn]
+      text: 一个先把钱垫上了，一个拉上TA去车铺蹲了三个下午。钱还回去那天，叠得方方正正。
+      memory: 叠好的三十块
+      bond: { sync: 2, close: 2 }
 
 # ---------------------------------------------------------------------------
 # 二、回话：一方不在时影子替他选过的默契事件，本人回来后补答

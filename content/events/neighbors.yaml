@@ -9,7 +9,7 @@
 #   3. 街坊各有一样本事，守一条规矩。写他的手，别写他的心。
 #   4. 苦事儿往轻里说。共鸣把「底」留到最后；错位不怪谁，让旁人或物件托一句。
 #   5. 不写年份，不点真实的店铺、品牌和真人（见 docs/GDD.md 第 2 节）。
-#   6. mirror 的文字两个人看到的是同一段，不写「你家」「你爸」，写「白家伯伯」「佟家伯伯」。
+#   6. mirror 的文字两个人看到的是同一段，不写「你家」「你爸」，也不带姓：写身份（管事的伯伯、扎风筝的爷爷）。
 #   7. 字数：hint 15 / title 7 / text 60 / 选项 15 / 共鸣 48 / memory 8 / 错位 47。越老话越少。
 
 # ===================== 童年 · 默契 =====================
@@ -51,7 +51,7 @@
       memory: 肚子叫唤
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个押能，一个押不能。爷爷就说了三个字：「没毛病。」车是好的，那人是专门来找乐子的。
+    text: 你俩在边上嘀嘀咕咕，声音越来越大。爷爷停了手：「小点声，车说什么我都没听着。」
     bond: { close: 0 }
 
 - id: j_popcorn
@@ -91,7 +91,7 @@
       memory: 刚一松手
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个捂着耳朵蹲下了，一个伸出去的手捂了个空。爆米花倒没耽误：一麻袋，甜的。
+    text: 「砰！」白烟散开，两只茶缸滚了一地。你俩捡起来的，都是对方那只。
     bond: { close: -1 }
 
 - id: j_dough_figure
@@ -109,15 +109,21 @@
     - id: monkey
       text: 要个孙猴
       tags: [adventure]
+      cost: 1
       effects: { self: { mood: 5 } }
     - id: us
       text: 「能捏我们俩吗？」
       tags: [gentle]
-      effects: { self: { mood: 5 } }
+      cost: 1
+      effects: { self: { mood: 5 }, bond: { close: 1 } }
     - id: watch
       text: 不买，看他捏就够了
       tags: [patient]
       effects: { self: { mind: 1 } }
+    - id: dough
+      text: 回家揪块面来
+      tags: [adventure]
+      effects: { self: { luck: 1, energy: -6 } }
   resonance:
     us:
       text: 老头儿瞅瞅你们，搓了两搓：两个小人儿，一个缺门牙，一个翘头发，脚底下连着面。「掰开就都坏了。」
@@ -131,8 +137,12 @@
       text: 你们蹲到天擦黑。老头儿收摊，把一块红面掰成两半：「回家自己捏去。」
       memory: 一块红面
       bond: { sync: 3, close: 2 }
+    dough:
+      text: 两人各从家里揪了一块白面跑回来。老头儿捏了两只白兔子，没上色，一分钱没要。
+      memory: 两只白兔子
+      bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个要孙猴，一个要捏人。老头儿把面团一撂：「商量好了再来。」第二天，他没来。
+    text: 一人一个主意，钢镚儿在手心里攥热了。老头儿把面团一撂：「商量好了再来。」第二天，他没来。
     bond: { close: -1 }
 
 - id: j_dragonfly
@@ -154,11 +164,11 @@
     - id: net
       text: 举着网兜，等着扣
       tags: [patient]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mind: 0.3, mood: 3 } }
     - id: free
       text: 把拴着的这只放了
       tags: [gentle]
-      effects: { self: { mood: 3 } }
+      effects: { self: { luck: 0.5, mood: 2 } }
   resonance:
     spin:
       text: 两只手抢一个线头，抡出来的圈是扁的。大个儿的没招来，线缠了两人一脑袋。
@@ -173,7 +183,7 @@
       memory: 手指头上的蜻蜓
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个抡，一个扣，头一网就扣着只大个儿的。回家路上才想起来：咱俩想的明明不是一回事。
+    text: 线在两只手里一扯，断了。那只蜻蜓拖着半截线，绕着两个仰起来的脑袋转了一圈，才飞走。
     bond: { sync: 1, close: 1 }
 
 - id: j_haircut
@@ -214,7 +224,7 @@
       memory: 剃了一半
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个老实坐着，一个跑没了影。坐着的那个顶着茶壶盖找了一下午，就想让对方瞧一眼。
+    text: 天黑前，两个茶壶盖都剃成了。在楼道里碰上，都没笑，伸手去摸对方的后脑勺。
     bond: { close: 0 }
 
 - id: j_seafood
@@ -254,7 +264,7 @@
       memory: 带籽儿的
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个埋头剥，一个埋头吃，剥的全进了吃的那位嘴里。剥的那个，第二天才回过味儿来。
+    text: 两个人中间的虾壳堆得冒了尖，分不清谁剥的。手指头都扎破了，都把手往身后藏。
     bond: { close: -1 }
 
 - id: j_cabbage
@@ -267,7 +277,7 @@
   weight: 2
   requires: { minAge: 6 }
   title: 搬白菜
-  text: 立冬，冬储大白菜进城。卡车往楼下一停，一家几百斤，得一趟趟抱上三楼，码在楼道里。大人说了：搬一棵，记一分。
+  text: 立冬。拉白菜的卡车往楼下一停，一家几百斤，得一趟趟抱上三楼，码在楼道里。大人说了：搬一棵，记一分。
   options:
     - id: three
       text: 一趟抱三棵，逞个能
@@ -280,14 +290,14 @@
     - id: stack
       text: 留在楼道里管码垛
       tags: [responsible]
-      effects: { self: { mind: 1 } }
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
   resonance:
     pair:
       text: 一筐白菜两个人抬，下巴上都沾着菜叶。抬到最后分不清哪筐是哪家的，码成了一垛。
       memory: 一垛白菜
       bond: { sync: 3, close: 3 }
     three:
-      text: 都抱三棵，在二楼拐角撞了个满怀。六棵白菜滚下楼，一棵没糟践，全让楼长捡走了：充公。
+      text: 都抱三棵，菜叶子挡着眼，在楼梯上你让我、我让你。一松手，六棵滚下楼，全让楼长捡走了：充公。
       memory: 滚下楼的白菜
       bond: { sync: 3, close: 2 }
     stack:
@@ -295,7 +305,7 @@
       memory: 白菜墙
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个在楼下抱，一个在楼上码，一下午没照面。天黑数分，两家大人各说各的孩子搬得多。
+    text: 一下午楼上楼下，没打上一个照面。天黑数分，你俩都替对方多报了几棵。
     bond: { close: -1 }
 
 - id: j_fry
@@ -335,7 +345,7 @@
       memory: 记到十六的账
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个端着碗来换，对门那个鼓着腮帮子，碗已经空了。「等会儿，下一锅给你。」
+    text: 两口锅都熄了火。两个人兜里各揣着一个丸子，是给对门留的，油把兜洇透了。
     bond: { close: -1 }
 
 - id: j_movie
@@ -375,7 +385,7 @@
       memory: 两个窗台
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个在正面，一个在反面，隔着一块布。散场一对词儿，两个人讲的像是两部片子。
+    text: 两个人都给对门留了个地方。两处都空着，一直空到白布摘下来。
     bond: { close: -1 }
 
 # ===================== 童年 · 各自 =====================
@@ -385,7 +395,7 @@
   stage: childhood
   where: alley
   weight: 2
-  requires: { minAge: 6 }
+  requires: { minAge: 6, notFlags: [fam_poor, fam_rich] }
   title: 二两麻酱
   text: 大人给你一只碗：「打二两麻酱去。」副食店的胖婶一提子下去，拉着丝儿，不多不少。回家要走一百多步，碗里那层油亮得照人。
   options:
@@ -407,29 +417,30 @@
   stage: childhood
   where: breakfast
   when: [390, 600]
+  hint: 勺子刮着锅底，嚓嚓响。
   weight: 2
-  requires: { minAge: 6 }
+  requires: { minAge: 6, notFlags: [fam_poor, fam_rich, fam_breakfast] }
   title: 小钢种锅
-  text: 大人塞给你一只小钢种锅：「打一锅嘎巴菜，多要卤。」排你前头的，有拎暖壶打豆浆的，有手心里攥着俩鸡蛋等摊煎饼的。
+  text: 盛嘎巴菜的大锅见了底，你的小钢种锅还空着。老板娘拿勺刮了两下：「下一锅，等一刻钟。」
   options:
     - id: steady
-      text: 两手端着，一步一挪
+      text: 抱着锅蹲门口等
       tags: [patient]
-      effects: { self: { hunger: 15, mood: 3 } }
+      effects: { self: { hunger: 20, energy: -5 } }
     - id: sip
-      text: 走到楼门口先偷喝一口
+      text: 「锅底那点儿也行。」
       tags: [adventure]
-      effects: { self: { hunger: 20, mood: 8 } }
+      effects: { self: { hunger: 8, charm: 1 } }
     - id: sweet
-      text: 「婶儿，多给点儿麻酱。」
-      tags: [gentle]
-      effects: { self: { hunger: 15, charm: 1 } }
+      text: 帮着擦桌子收碗
+      tags: [responsible]
+      effects: { self: { hunger: 15, energy: -6 }, money: 1 }
 
 - id: j_pingshu
   kind: solo
   stage: childhood
   weight: 2
-  requires: { minAge: 5 }
+  requires: { minAge: 5, notFlags: [fam_poor, fam_rich] }
   title: 下回分解
   text: 中午十二点半，全楼的收音机拧的是一个台。说书的正说到大将被围，醒木一拍：「要知后事如何——」满楼的饭碗一块儿「嗐」。
   options:
@@ -451,7 +462,7 @@
   stage: childhood
   seasons: [winter]
   weight: 2
-  requires: { minAge: 4 }
+  requires: { minAge: 4, notFlags: [fam_poor, fam_rich] }
   title: 澡堂子
   text: 年根儿底下，大人领你去澡堂子。雾气里有人拖着长腔唱戏，四下里接一声「好」。搓澡师傅把你翻过来掉过去，像烙饼。
   options:
@@ -491,7 +502,7 @@
     - id: curious
       text: 其实也想尝尝加肠的
       tags: [adventure]
-      effects: { self: { mood: 5 } }
+      effects: { self: { mood: 3, luck: 0.3 } }
   resonance:
     explain:
       text: 你们一左一右，把绿豆面、果子、果篦儿讲了个全套。那人听完，老老实实要了一套。
@@ -506,7 +517,7 @@
       memory: 两个叛徒
       bond: { sync: 4, close: 2 }
   dissonance:
-    text: 一个喊没这规矩，一个嘀咕加一根也死不了人。排队的下了结论：这俩，早晚出一个离家的。
+    text: 上学路上，两个人还在说那根火腿肠，说到校门口也没说到一块儿，手里那套都凉了。
     bond: { close: 0 }
 
 - id: j_bachuang
@@ -546,7 +557,7 @@
       memory: 赊过的车胎
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个往前站了，回头一看，另一个喊人去了。「你上哪儿了？」「搬兵去了！」这事掰扯了好些年。
+    text: 人散了，胡同口留着一道车辙。两个人隔着那道车辙，先把对方从头到脚看了一遍。
     bond: { close: -2 }
 
 # ===================== 青年 =====================
@@ -560,7 +571,7 @@
   weight: 2
   requires: { minAge: 19, notFlags: [p_married, married_other, p_estranged] }
   title: 喜酒
-  text: 楼里有人娶媳妇，楼下摆了席。你们俩被抓了差，端菜。一位大娘接过盘子，上下打量你们：「什么时候吃你俩的？」
+  text: 楼里有人办喜事，楼下摆了席。你俩被抓了差，端菜。一位大娘接过盘子，打量你们：「什么时候吃你俩的？」
   options:
     - id: serve
       text: 装没听见，接着端菜
@@ -588,71 +599,66 @@
       memory: 比盖头还红
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个回嘴回得山响，一个扭头进了楼。大娘咂咂嘴：「得，我多嘴了。」那盘菜，凉了。
+    text: 大娘接过盘子，没再往下问。下一盘菜出锅，两只手一齐去接，碰了一下，又都缩了回去。
     bond: { close: -2 }
 
 - id: j_first_wage
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 19, maxAge: 26 }
+  # 小康那份（清贫的是 means.yaml mn_poor_wage，辍学的是 teen.yaml t_first_paycheck，殷实的是下面 j_first_wage_rich）
+  # 过了 22 岁找事由那道关才有工资；十八岁就上班的早领过了
+  requires: { minAge: 23, maxAge: 26, notFlags: [fam_poor, fam_rich, dropout, work_early] }
   title: 一兜螃蟹
-  text: 头一个月工资到手。你妈早放了话：存着。可秋风一起，海螃蟹正肥，卖螃蟹的冲你一掀草帘子。
+  text: 头一个月工资到手。家里早放了话：存着。可秋风一起，海螃蟹正肥，卖螃蟹的冲你一掀草帘子。
   options:
     - id: crab
       text: 一咬牙，全买了
       tags: [adventure]
+      cost: 3
       effects: { self: { mood: 10, hunger: 15 } }
     - id: save
       text: 咽口唾沫，存起来
       tags: [responsible]
       effects: { self: { mind: 1, mood: -3 } }
     - id: four
-      text: 买四只，两只敲对门
+      text: 买四只，两只送对门
       tags: [gentle]
+      cost: 2
       effects: { self: { mood: 5, hunger: 10 }, other: { mood: 8, hunger: 10 }, bond: { close: 1 } }
+    - id: shout
+      text: 帮他吆喝，换两只
+      tags: [adventure]
+      effects: { self: { charm: 0.5, energy: -6, hunger: 8 } }
+
+- id: j_first_wage_rich
+  kind: solo
+  stage: young
+  weight: 2
+  requires: { minAge: 23, maxAge: 26, flags: [fam_rich], notFlags: [fam_cut, work_early] }
+  title: 论筐卖
+  text: 头一个月的工资，还不够上个月的零花钱。你妈看了一眼：「自己花吧。」秋风起了，街口的海螃蟹论筐卖。
+  options:
+    - id: basket
+      text: 买一筐，挨家分两只
+      tags: [gentle]
+      cost: 8
+      effects: { self: { charm: 0.5, mood: 4, energy: -5 } }
+    - id: four
+      text: 买四只，两只送对门
+      tags: [gentle]
+      cost: 4
+      effects: { self: { mood: 5, hunger: 10 }, other: { mood: 8, hunger: 10 }, bond: { close: 1 } }
+    - id: passbook
+      text: 自己去开个存折
+      tags: [responsible]
+      effects: { self: { mind: 0.5, mood: 3 } }
+    - id: pocket
+      text: 揣兜里，接着花家里的
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
 
 # ===================== 中年 =====================
-
-- id: j_dive
-  kind: mirror
-  stage: middle
-  where: river
-  when: [600, 1140]
-  hint: 桥栏杆外头站着一排光膀子的。
-  weight: 2
-  requires: { minAge: 42 }
-  title: 桥上的老几位
-  text: 伏天，桥栏杆外头站着一排光膀子的老爷子。跳之前先报花样：「冰棍儿！」直着就下去了。
-  options:
-    - id: cheer
-      text: 扯着嗓子叫一声「好」
-      tags: [gentle]
-      effects: { self: { mood: 8 } }
-    - id: join
-      text: 把兜里的东西塞给对方
-      tags: [adventure]
-      effects: { self: { body: 1, mood: 10, energy: -10 } }
-    - id: worry
-      text: 「这岁数，不怕出事？」
-      tags: [responsible]
-      effects: { self: { mind: 1 } }
-  resonance:
-    cheer:
-      text: 你们那声「好」叫在了一个点儿上。水里的老爷子冒出头，朝桥上挥了挥手。
-      memory: 叫在点儿上
-      bond: { sync: 3, close: 2 }
-    join:
-      text: 都要下，没人看东西，最后全托给了卖冰棍的。你们报的花样是「俩饺子」：一前一后，下锅。
-      memory: 俩饺子
-      bond: { sync: 4, close: 3 }
-    worry:
-      text: 旁边一位七十多的刚上岸，浑身滴水：「怕？我怕的是不让跳。」他抹把脸，又翻出去了。
-      memory: 怕不让跳
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 一个已经在脱鞋，一个死死拽着胳膊。旁边的老爷子看了一会儿，自己先翻出去了。
-    bond: { close: 0 }
 
 - id: j_kid_dialect
   kind: solo
@@ -713,7 +719,7 @@
       memory: 合上的相册
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个挑了张傻笑的，一个挑了张板着脸的。「你就这么瞧我？」拌了一下午嘴，比哪天都精神。
+    text: 天快黑了。相册搁在两个人中间，有张相片抽出来一半。谁也没起身开灯。
     bond: { close: 0 }
 
 - id: j_mazha
@@ -729,7 +735,7 @@
     - id: seat
       text: 把空马扎照旧支上
       tags: [gentle]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
     - id: talk
       text: 念叨那两位的糗事
       tags: [adventure]
@@ -737,7 +743,7 @@
     - id: price
       text: 「今天菜价又涨了。」
       tags: [patient]
-      effects: { self: { mood: 3 } }
+      effects: { self: { mood: 3, mind: 0.2 } }
   resonance:
     talk:
       text: 说着说着都乐了，乐得直擦眼泪。那两位要是听得见，准得回一句：「背后说人，罚酒。」
@@ -752,7 +758,7 @@
       memory: 留下的马扎
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个想说说他们，一个把话岔开了。岔开的那个回到家，对着窗户说了半宿。
+    text: 树底下的人散了，两个人收马扎收得最慢。一人夹着一个往回走，到了楼门口，又都站住了。
     bond: { close: -1 }
 
 - id: j_pingshu_end
@@ -810,10 +816,10 @@
   where: hallway
   when: [600, 1200]
   hint: 楼道里摆了一张记账的小桌。
-  weight: 3
+  weight: 8
   requires: { minAge: 13, flags: [fam_dale, bai_seat] }
   title: 记账的小桌
-  text: 楼里一位老人走了。白家伯伯张罗后事，人手不够，把你们俩抓了差：楼道里摆张小桌，记账，倒茶。来的全是街坊，都红着眼圈。
+  text: 楼里一位老人走了。管事的伯伯人手不够，抓了你俩的差：楼道里摆张小桌，记账，倒茶。来的全是街坊。
   options:
     - id: ledger
       text: 记账，一笔不许错
@@ -829,25 +835,25 @@
       effects: { self: { mood: -5 }, flags: [bai_help] }
   resonance:
     ledger:
-      text: 一个念，一个写。散了以后白伯伯一对，分文不差。他没夸，只说：「行。往后有事，敢叫你俩。」
+      text: 一个念，一个写。散了以后伯伯一对，分文不差。他没夸，只说：「行。往后有事，敢叫你俩。」
       memory: 分文不差的账
       bond: { sync: 3, close: 3 }
     tea:
-      text: 茶递到谁手里，谁就攥着你们的手多哭两声。头一回知道，一碗热茶能顶这么大的事。
+      text: 茶递到谁手里，谁就攥着你们的手多哭两声。暖壶灌了三回。
       memory: 递出去的茶
       bond: { sync: 3, close: 3 }
     hide:
       text: 楼梯拐角里，两个人挤着坐下，谁也没说话。哭声一阵阵传下来，你们的肩膀挨得很紧。
-      memory: 楼梯拐角
+      memory: 挨紧的肩膀
       bond: { sync: 3, close: 4 }
   dissonance:
-    text: 一个在桌后记账，一个不见了。记账的写着写着，把一位街坊的名字写成了对门的，赶紧划了。
+    text: 人都走了，小桌还在楼道里。两个人一人抬一头，一下午没说上话，拐弯的时候都放慢了。
     bond: { close: -1 }
 
 - id: f_bai_takeover
   kind: solo
   stage: middle
-  weight: 6 # 白家、少年帮过忙、三十六岁以后才碰得上；3 的时候 1500 世里随手选的只碰上九回，「我去」一回没抽到，「送行的」那个小结就成了走不到
+  weight: 9
   requires: { minAge: 36, flags: [fam_dale, bai_help] }
   title: 出山
   text: 你爸站不了一整天了。来请的人搓着手：「你们家不出人，老礼儿就没人懂了。」你爸看你。
@@ -868,7 +874,7 @@
 - id: f_bai_own
   kind: solo
   stage: old
-  weight: 3
+  weight: 8
   requires: { flags: [fam_dale, bai_seat] }
   title: 给自己开的单子
   text: 别人的事，你看了一辈子。今天你铺开纸，给自己开一张单子。
@@ -893,7 +899,7 @@
   kind: solo
   stage: childhood
   seasons: [winter]
-  weight: 3
+  weight: 6
   requires: { minAge: 6, flags: [fam_oldmoney] }
   title: 怀里的蝈蝈
   text: 你爷爷祖上阔过，如今就剩一身规矩和一只蝈蝈葫芦。冬天他把葫芦塞进你棉袄：「替我焐着。」第二节课，教室里静极了。它叫了。
@@ -917,10 +923,10 @@
   where: alley
   when: [600, 1080]
   hint: 楼下有人摇着拨浪鼓收旧货。
-  weight: 3
+  weight: 8
   requires: { minAge: 13, flags: [fam_oldmoney, jin_guoguo] }
   title: 樟木箱子
-  text: 楼下来了收旧货的。金家爷爷抱着樟木箱子下了楼，站了半天，不开价，也不撒手。街坊都知道他那句话：倒驴不倒架。
+  text: 楼下来了收旧货的。揣蝈蝈的老爷子抱着樟木箱子下了楼，站了半天，不开价，也不撒手。
   options:
     - id: stop
       text: 一边一个拽住爷爷袖子
@@ -936,7 +942,7 @@
       effects: { self: { mind: 1 }, flags: [jin_box] }
   resonance:
     stop:
-      text: 老爷子看看左边，看看右边：「得，听孩子的。」那天金家晚饭是棒子面粥，蝈蝈叫了一宿。
+      text: 老爷子看看左边，看看右边：「得，听孩子的。」那天晚饭是棒子面粥，蝈蝈叫了一宿。
       memory: 抱回楼上的箱子
       bond: { sync: 3, close: 4 }
     haggle:
@@ -948,13 +954,13 @@
       memory: 很轻的脚步
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 一个拽袖子，一个讲上了价。老爷子直乐：「行了。我还没倒呢，架子先让你俩拆了。」
+    text: 收旧货的等不及，蹬上车走了。老爷子抱着箱子往回走，两个人一边一个，托着箱子底。
     bond: { close: 1 }
 
 - id: f_jin_legacy
   kind: solo
   stage: middle
-  weight: 3
+  weight: 8
   requires: { minAge: 36, flags: [fam_oldmoney, jin_box] }
   title: 末一条规矩
   text: 樟木箱子传到了你手上：一只蝈蝈葫芦，爷爷手订的十条规矩。末一条：日子再紧，脸要洗净。
@@ -983,23 +989,23 @@
   weight: 3
   requires: { minAge: 5, flags: [fam_wrestle] }
   title: 圈儿里
-  text: 佟家伯伯年轻时摔过跤。他在楼下沙土地上画了个圈：「俩小孩儿，进来学个绊子。规矩说在前头：倒了地的人，不许再碰。」
+  text: 楼里有位伯伯年轻时摔过跤。他在楼下沙土地上画了个圈：「俩小孩儿，进来学个绊子。规矩说在前头：倒了地的人，不许再碰。」
   options:
     - id: learn
       text: 一招一式跟着学
       tags: [patient]
-      effects: { self: { body: 1 }, flags: [tong_mat] }
+      effects: { self: { body: 1, energy: -8 }, flags: [tong_mat] }
     - id: grab
       text: 上去就抱腿
       tags: [competitive]
-      effects: { self: { body: 1 }, flags: [tong_mat] }
+      effects: { self: { body: 1, mood: 5 }, other: { mood: -3 }, flags: [tong_mat] }
     - id: watch
       text: 蹲在圈儿外头看
       tags: [solitude]
       effects: { self: { mind: 1 } }
   resonance:
     learn:
-      text: 你绊我，我绊你，一块儿倒了，滚了一身土。佟伯伯让你们拉了手，才许出圈。
+      text: 你绊我，我绊你，一块儿倒了，滚了一身土。伯伯让你们拉了手，才许出圈。
       memory: 一身土
       bond: { sync: 3, close: 4 }
     grab:
@@ -1007,16 +1013,16 @@
       memory: 咚的一声
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个摆好架势，一个上来就抱腿，真撂倒了。「不算！」佟伯伯说：「算。街上没人讲规矩。可你得讲。」
+    text: 伯伯回屋了，沙土地上的圈还在。两个人在楼门口比画了半天，比画的不是同一招。
     bond: { close: -1 }
 
 - id: f_tong_rule
   kind: solo
   stage: teen
-  weight: 3
+  weight: 8
   requires: { minAge: 13, flags: [fam_wrestle, tong_mat] }
   title: 倒了地的人
-  text: 放学路上有人推了你三把。第四把，你脚下一别，手上一送，他躺下了，嘴里还不干不净。你爸那句规矩在耳边响：倒了地的人——
+  text: 放学路上有人推了你三把。第四把，你脚下一别，他躺下了，嘴里还不干不净。你爸那句规矩在耳边：倒了地的人——
   options:
     - id: hand
       text: 伸手把他拉起来
@@ -1029,12 +1035,12 @@
     - id: kick
       text: 再补一脚
       tags: [competitive]
-      effects: { self: { body: 1, charm: -1, mood: -5 } }
+      effects: { self: { charm: -1, mood: -5 } }
 
 - id: f_tong_teach
   kind: solo
   stage: middle
-  weight: 3
+  weight: 8
   requires: { minAge: 36, flags: [fam_wrestle, tong_mat] }
   title: 先学倒
   text: 你爸摔不动了，礼拜天还去跤场边上坐着。回来就生闷气：「没一个会倒的。不会倒，就敢往上冲。」
@@ -1061,19 +1067,19 @@
   when: [600, 1080]
   hint: 河边有只风筝，还没画眼睛。
   seasons: [spring]
-  weight: 3
+  weight: 6
   requires: { minAge: 5, flags: [fam_kite] }
   title: 点睛
-  text: 傅家爷爷扎了一辈子风筝。这只燕子，竹篾劈得比挂面还细，就差眼睛。他把笔一递：「点睛这一笔，手不能抖。你们俩，谁来？」
+  text: 楼里扎风筝的爷爷，扎了一辈子。这只燕子，竹篾劈得比挂面还细，就差眼睛。他把笔一递：「点睛这一笔，手不能抖。你俩谁来？」
   options:
     - id: take
       text: 接过笔
       tags: [adventure]
-      effects: { self: { mood: 5 }, flags: [fu_kite] }
+      effects: { self: { charm: 1, mood: 3 }, flags: [fu_kite] }
     - id: hold
       text: 「你点，我给你扶着。」
       tags: [gentle]
-      effects: { self: { mood: 5 }, flags: [fu_kite] }
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 1 }, flags: [fu_kite] }
     - id: back
       text: 「爷爷，还是您来吧。」
       tags: [responsible]
@@ -1088,16 +1094,16 @@
       memory: 三个人点的睛
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 一个点，一个扶。扶的比点的还紧张，把竹篾攥出了一道印儿。爷爷看了看，没换，就这么糊上了纸。
+    text: 燕子挂到墙上晾着，两只眼睛一只高一只低。两个人在底下看了半天，都说：「挺好。」
     bond: { close: 1 }
 
 - id: f_fu_plastic
   kind: solo
   stage: young
-  weight: 3
+  weight: 8
   requires: { minAge: 19, flags: [fam_kite, fu_kite] }
   title: 五块钱一只
-  text: 河边卖风筝的换了货：塑料布印的，五块钱一只。你家的风筝扎三天，挂了一礼拜没开张。爷爷照旧劈篾子：「能上天的，都不寒碜。」
+  text: 河边的风筝换成了塑料的，五块一只。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」
   options:
     - id: learn
       text: 坐他边上，从劈篾子学起
@@ -1115,7 +1121,7 @@
 - id: f_fu_last
   kind: solo
   stage: middle
-  weight: 3
+  weight: 8
   requires: { minAge: 36, flags: [fam_kite, fu_kite] }
   title: 传人
   text: 区里来人要给老手艺挂牌子，问：「师傅，有传人吗？」你爸手上缠着胶布。他扭过脸，看你。

@@ -241,7 +241,8 @@ func window(x: float, y: float, w: float, h: float, z: float, frame := "paint", 
 
 
 ## 一栋楼的上半截：floors 层（从 y0 起），每层一排窗；前脸 z，往后到 back
-func upper_floors(key: String, x0: float, x1: float, y0: float, floors: int, z: float, back: float, win_w := 1.1, pitch := 1.9, parapet := 0.55) -> void:
+## body_y0：楼身从多高起（一层是通透的铺面、里头有 _room 时给 y0，不然实心楼身把屋里挡上）
+func upper_floors(key: String, x0: float, x1: float, y0: float, floors: int, z: float, back: float, win_w := 1.1, pitch := 1.9, parapet := 0.55, body_y0 := 0.0) -> void:
 	var holes: Array = []
 	var top := y0 + floors * FLOOR_H
 	for f in floors:
@@ -261,7 +262,7 @@ func upper_floors(key: String, x0: float, x1: float, y0: float, floors: int, z: 
 	wall(key, x0, x1, y0, top + parapet, z, 0.3, holes)
 	# 女儿墙压顶、楼身往后
 	bx("concrete", x0 - 0.05, x1 + 0.05, top + parapet, top + parapet + 0.1, z - 0.32, z + 0.06)
-	bx(key, x0, x1, 0.0, top, back, z - 0.3)
+	bx(key, x0, x1, body_y0, top, back, z - 0.3)
 	bx("tar", x0, x1, top - 0.05, top + 0.02, back, z - 0.3)
 
 

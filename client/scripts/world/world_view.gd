@@ -217,9 +217,11 @@ func _apply_3d(sc: Dictionary) -> void:
 	street.body_3d = three
 	for a in actors.values():
 		a.body_3d = three
+	if weather != null:
+		weather.set_mask(stage3d.weather_mask() if three else [])
 	if three:
 		stage3d.set_look(scene_look())
-		stage3d.set_season(_season, weather.kind if weather != null else "")
+		stage3d.set_season(_season, weather.kind if weather != null else "", weather.today() if weather != null else "")
 		stage3d.set_time(minute, light.night)
 
 
@@ -279,7 +281,7 @@ func set_season(season: String, turn := -1) -> void:
 		weather.set_season(season, turn)
 	_season = season
 	if stage3d != null:
-		stage3d.set_season(season, weather.kind if weather != null else "")
+		stage3d.set_season(season, weather.kind if weather != null else "", weather.today() if weather != null else "")
 
 
 ## 时钟：决定昼夜（联机时 apply_world 自动调用；离线预览由 main 喂）

@@ -62,7 +62,13 @@ func _run() -> void:
 	check(w.today() == "rain", "人在楼里，外头今天照样下着（声音听得见窗外的雨）")
 	w.set_scene("street")
 	check(w.kind == "rain" and w.restarts == n1 + 1 and w._p.visible, "出来接着下（重撒一回）")
+	# 3D 学校的教室剖面：粒子照撒，落进框里的不画；换到没框的图上摘掉
+	w.set_mask([Rect2(810, 460, 1020, 300)])
+	var mm := w._p.material as ShaderMaterial
+	check(mm != null and int(mm.get_shader_parameter("n")) == 1 and (mm.get_shader_parameter("rects") as Array)[0] == Vector4(810, 460, 1830, 760), "教室剖面的框写进粒子的 shader")
+	w.set_mask([])
+	check(w._p.material == null, "没框的图上不挡")
 	w.free()
 	if fails == 0:
-		print("✓ 天气：四季该下什么 / 同一天反复设不重撒 / 进屋停（撒出去的也收掉）、出来接着下")
+		print("✓ 天气：四季该下什么 / 同一天反复设不重撒 / 进屋停（撒出去的也收掉）、出来接着下 / 3D 教室剖面里不落")
 	quit(1 if fails > 0 else 0)

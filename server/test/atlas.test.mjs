@@ -272,6 +272,6 @@ const lives = [];
   let t = s;
   for (let n = 5; n <= 9; n++) t = liveOut(reborn(t));
   assert.ok(Object.keys(t.legacy.seen.combos).length >= n4, "小传挤掉老的几世，组合照样记着");
-  assert.ok(Object.keys(t.legacy.seen.combos).length > t.legacy.past.length || t.legacy.past.length >= Object.keys(t.legacy.seen.combos).length, "组合数不受小传几世限制");
+  for (const p of t.legacy.past) assert.ok(t.legacy.seen.combos[key(p)] !== undefined, `九世以后第 ${p.life} 世的组合也记着`);
   console.log(`✓ 连过四世：图鉴里 ${Object.keys(seen.pair).length}/${C.endings.pair.length} 个结局、${Object.keys(seen.lives).length}/${C.endings.lives.length} 种一生；第二到四世各新见 ${firsts.join("、")} 个；每世都有差一点`);
 }

@@ -418,6 +418,7 @@ func _initialize() -> void:
 	at_kept.legacy.seen.combos = {"e_nod|x|y": 1, "e_old|a|b": 1, "e_older|c|d": 2}
 	var ak: Dictionary = LifeSummary.build(at_kept, content, names).atlas
 	check(int(ak.combos) == 4 and not LifeSummary.atlas_text(ak).contains("最近"), "服务器记着的组合并进来（小传里的不重算）：%d %s" % [int(ak.combos), LifeSummary.atlas_text(ak)])
+	check(LifeSummary.combo_key("e_nod", null, "y") == "e_nod||y", "组合的名字：null 算空的，和服务器一样")
 	check(m.atlas.is_empty(), "没有图鉴（老服务器）就不画")
 	var ap: Control = LifeSummary.new()
 	ap.setup(at_life, content, names, 1488.0)

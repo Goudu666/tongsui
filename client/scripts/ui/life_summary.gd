@@ -319,6 +319,14 @@ static func closeness_by_age(ages: Array, withs: Array, span: int) -> Array:
 	return out
 
 
+## 一个组合的名字：和服务器 atlasComboKey 一样，pair|qing|mei，没有（null）的算空的
+static func combo_key(pair: Variant, qing: Variant, mei: Variant) -> String:
+	var bits: Array = []
+	for v in [pair, qing, mei]:
+		bits.append("" if v == null else str(v))
+	return "|".join(bits)
+
+
 ## 结局图鉴在这张纸上的那一条：两个人的结局一格一个（见过的涂上、这一回的那格是梅色、藏着的只有四个角），
 ## 见过几种、还差几种，一生见过几种，走过几种「结局 × 两个人各自的一生」的组合；这一世头一回走到的写出来。
 ## 数都是服务器记的（legacy.seen，见 server/src/atlas.ts），组合从小传（legacy.past）里数。没有图鉴的老服务器返回空的
@@ -367,9 +375,9 @@ static func atlas_of(life: Dictionary, content: Dictionary) -> Dictionary:
 	for past in _list(lg.get("past")):
 		if past is Dictionary:
 			var pp := _dict(past.get("persons"))
-			combos["%s|%s|%s" % [str(past.get("pair", "")), str(_dict(pp.get("qing")).get("ending", "")), str(_dict(pp.get("mei")).get("ending", ""))]] = true
+			combos[combo_key(past.get("pair"), _dict(pp.get("qing")).get("ending"), _dict(pp.get("mei")).get("ending"))] = true
 	if this_pair != "":
-		combos["%s|%s|%s" % [this_pair, str(this_lives.get("qing", "")), str(this_lives.get("mei", ""))]] = true
+		combos[combo_key(this_pair, this_lives.get("qing"), this_lives.get("mei"))] = true
 	# 服务器记着跨世的组合（seen.combos，不像小传只留最近几世）就合在一起算；老服务器没有，就只能说「最近几世」
 	var kept := _dict(seen.get("combos"))
 	for k in kept:

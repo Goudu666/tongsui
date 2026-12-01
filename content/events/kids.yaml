@@ -719,7 +719,7 @@
 - id: kd_old_new_year
   kind: solo
   stage: old
-  weight: 6
+  weight: 10
   requires: { minAge: 65, flags: [has_kid, p_kids_tongsui], alone: false }
   title: 一块儿进门
   text: 礼拜天，两家孩子一块儿进的门，一人拎着一兜橘子。

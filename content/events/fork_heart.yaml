@@ -1,0 +1,491 @@
+# 岔路：心里的人、各走各的。前缀 fh_，标记 rx_fh_。男女主不一定在一起：各自心里可以有别人，两个人的路也可以岔开。
+#   一、另一个人：中学里借过东西的那个人（不是对门）。
+#       路口 fh_other_eraser（少年 15~16，没辍学的）→ 半路 fh_other_date（青年 19~23，检定分两支：处过 rx_fh_other_with / 散了 rx_fh_other_gone）
+#       → 落脚 fh_other_across（老同学那一桌）/ fh_other_sign（旧书后头的借书卡）（中年 33~57）→ l_fh_other_with / l_fh_other_gone
+#   二、离了：只有和别人成了家的（married_other）。
+#       路口 fh_split_bowl（中年 37~45，实际 39、42、45）：一定排在主线 s5_two_doors（33、36 岁「多了一个人」）后头。
+#           离 rx_fh_split / 分开住 rx_fh_apart / 凑合着过（不打标记）
+#       离了 → 半路 fh_split_after（40~57）：给孩子留饭 rx_fh_split_kid（读 has_kid）/ 再成家 rx_fh_split_again / 一个人过；三支都打 rx_fh_split_on
+#            → 落脚 fh_split_drawer（老年 60~75，读 rx_fh_split_on；中年的日子被路口和半路占了）。结局直接读半路的标记：l_fh_split_kid / l_fh_split_again
+#       分开住 → 落脚 fh_apart_sunday（40~57）rx_fh_apart_sun → l_fh_apart
+#       主线那边要一起改：marriage.yaml 的 mw_circle、mw_ladder、mw_two_gifts 的 notFlags 加上 rx_fh_split、rx_fh_apart（写「爱人」「自家那位」）。
+#   三、老来伴：老年 65 起，一个人过的（single_life）在公园碰上，离了没再成家的（rx_fh_split，没有 rx_fh_split_again）在早市碰上。
+#       路口 fh_late_park / fh_late_market（65~75）：搭伙 rx_fh_late_with / 各住各的做伴 rx_fh_late_near
+#       → 落脚 fh_late_pills / fh_late_paper（70 起）。结局直接读路口的标记 l_fh_late_with / l_fh_late_near。
+#       这两件路口是读关口标记的回收型路口（single_life、rx_fh_split），老年一辈子只有三四天，所以权重 10。
+#       七十岁关口两家并一家（p_old_pair）的人不走这条，四件事和两条结局都排开 p_old_pair。
+#   四、分道：两条一个人的路口（solo），招工往外走、夜大往上念。对门只在选项的 bond 里动一下。
+#       招工：fh_road_notice（solo 20~24，没念大学、没复读、没当兵的）走 left_city + rx_fh_road_go / 不走 rx_fh_road_stay
+#             走了 → 半路 fh_road_south（23~29）：留在那边 rx_fh_road_settle / 回来 came_back
+#                  → 落脚 fh_road_badge（30~51，读 rx_fh_road_go）→ l_fh_road_settle（没回来）/ l_fh_road_back（rx_fh_road_go + came_back）
+#             没走 → fh_road_board（30~51）
+#       夜大：fh_road_quota（solo 23~26，工作关口之后，没念过大学、不在外地的）报 rx_fh_quota_try / 先挣钱 rx_fh_quota_gave
+#             报了 → 半路 fh_quota_night（24~29，心智检定）：念下来 rx_fh_quota_done / 念到一半 rx_fh_quota_half
+#                  → 落脚 fh_quota_book（30~51，读 rx_fh_quota_try）→ l_fh_quota_done / l_fh_quota_half
+#             没报 → fh_quota_other（30~51）
+# 一生小结在 fork_heart.endings.yaml，检定在 fork_heart.checks.yaml，图鉴谜面在 fork_heart.atlas.yaml。
+
+# ======================== 一、另一个人 ========================
+
+- id: fh_other_eraser
+  kind: solo
+  stage: teen
+  weight: 3
+  hint: 铅笔盒咔哒响了一声。
+  requires: { minAge: 15, maxAge: 16, notFlags: [dropout] }
+  title: 一块橡皮
+  text: 隔壁班那个人借走你一块橡皮。第二天还回来，橡皮背面用圆珠笔点了个点。
+  options:
+    - id: dot
+      text: 也点一个点还回去
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 4 }, flags: [rx_fh_other] }
+    - id: bike
+      text: 放学捎那个人一段
+      tags: [adventure]
+      effects: { self: { body: 0.5, energy: -6 }, flags: [rx_fh_other] }
+    - id: keep
+      text: 收进铅笔盒，不吭声
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: -1 } }
+    - id: tape
+      text: 借那个人一盘磁带
+      tags: [gentle]
+      requires: { flags: [hm_tape] }
+      effects: { self: { charm: 0.5, mood: 3 }, flags: [rx_fh_other] }
+
+- id: fh_other_date
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 街口有人按了两下车铃。
+  requires: { minAge: 19, maxAge: 23, flags: [rx_fh_other], notFlags: [p_lovers] }
+  title: 礼拜天
+  text: 中学那个人在街口碰上你，车铃按了两下。问礼拜天有没有空，河对岸新开了家电影院。
+  options:
+    - id: yes
+      text: 说有空
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 5 }, flags: [rx_fh_other_with] }
+    - id: shirt
+      text: 回家先换件衣裳
+      tags: [adventure]
+      effects: { self: { charm: 0.5, energy: -6 }, flags: [rx_fh_other_with] }
+    - id: door
+      text: 叫上对门一块儿去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 }, flags: [rx_fh_other_gone] }
+    - id: shift
+      text: 说礼拜天得加班
+      tags: [responsible]
+      effects: { self: { mood: -3 }, money: 3, flags: [rx_fh_other_gone] }
+
+- id: fh_other_across
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 饭馆里推开一扇包间门。
+  requires: { minAge: 33, maxAge: 57, flags: [rx_fh_other_with] }
+  title: 斜对面
+  text: 老同学攒了一桌。那个人坐你斜对面，鬓角白了几根。当年处过三年，桌上没人提。
+  options:
+    - id: cup
+      text: 隔着桌子碰一下杯
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 }, flags: [rx_fh_other_old] }
+    - id: bike
+      text: 问一句还骑车不骑
+      tags: [adventure]
+      effects: { self: { mind: 0.3, mood: 2 }, flags: [rx_fh_other_old] }
+    - id: early
+      text: 吃到一半先走了
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 6 }, flags: [rx_fh_other_old] }
+
+- id: fh_other_sign
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 书页里夹着一张卡片。
+  requires: { minAge: 33, maxAge: 57, flags: [rx_fh_other_gone] }
+  title: 借书卡
+  text: 借了本旧书，书后头插着借书卡。上一行是那个人的名字，字还是往右歪。
+  options:
+    - id: under
+      text: 在下一行写上名字
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 2 }, flags: [rx_fh_other_name] }
+    - id: renew
+      text: 多借两个礼拜
+      tags: [solitude]
+      effects: { self: { mind: 0.5, energy: -4 }, flags: [rx_fh_other_name] }
+    - id: door
+      text: 拿去给对门看看
+      tags: [gentle]
+      effects: { self: { mood: 2 }, bond: { close: 1 }, flags: [rx_fh_other_name] }
+
+# ======================== 二、离了 ========================
+
+- id: fh_split_bowl
+  kind: solo
+  stage: middle
+  weight: 7
+  hint: 水池里泡着两个碗。
+  requires: { minAge: 37, maxAge: 45, flags: [married_other], notFlags: [p_married] }
+  title: 两个碗
+  text: 饭桌上各吃各的，筷子谁也不往对面伸。吃完你刷碗，爱人擦桌子。这样过了一年多。
+  options:
+    - id: sign
+      text: 去把手续办了
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -5, energy: -8 }, flags: [rx_fh_split] }
+    - id: apart
+      text: 搬出去，分开住
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: -6 }, flags: [rx_fh_apart] }
+    - id: stay
+      text: 接着这么过
+      tags: [patient]
+      effects: { self: { body: -0.3, mood: -3 }, money: 2 }
+
+- id: fh_split_after
+  kind: solo
+  stage: middle
+  weight: 12
+  hint: 信箱上只剩一个名字。
+  requires: { minAge: 40, maxAge: 57, flags: [rx_fh_split] }
+  title: 一个名字
+  text: 离了这些年。水费单送来，户主那一栏只剩你一个名字。
+  options:
+    - id: kid
+      text: 给孩子留一碗饭
+      tags: [responsible]
+      requires: { flags: [has_kid] }
+      effects: { self: { body: 0.3, energy: -8 }, flags: [rx_fh_split_kid, rx_fh_split_on] }
+    - id: noodle
+      text: 带孩子去吃碗馄饨
+      tags: [gentle]
+      requires: { flags: [has_kid] }
+      cost: 1
+      effects: { self: { mood: 4 }, flags: [rx_fh_split_kid, rx_fh_split_on] }
+    - id: meet
+      text: 跟介绍的那位把事办了
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 3 }, flags: [rx_fh_split_again, rx_fh_split_on] }
+    - id: one
+      text: 一个人过，把屋收拾了
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 2 }, flags: [rx_fh_split_on] }
+
+- id: fh_split_drawer
+  kind: solo
+  stage: old
+  weight: 10
+  hint: 抽屉拉到一半卡住了。
+  requires: { minAge: 60, maxAge: 75, flags: [rx_fh_split_on] }
+  title: 抽屉最底下
+  text: 收拾抽屉，最底下压着那个本子，二十来年没翻过。
+  options:
+    - id: under
+      text: 原样压回最底下
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: page
+      text: 翻开看一眼日子
+      tags: [solitude]
+      effects: { self: { mood: 4, body: -0.5 } }
+    - id: door
+      text: 收拾完去对门坐坐
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: fh_apart_sunday
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 水龙头滴答了一宿。
+  requires: { minAge: 40, maxAge: 57, flags: [rx_fh_apart] }
+  title: 礼拜天的饭
+  text: 分开住以后，手续一直没办。礼拜天你回去吃顿饭，吃完把碗刷了再走。
+  options:
+    - id: tap
+      text: 顺手修了漏水的龙头
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -6 }, flags: [rx_fh_apart_sun] }
+    - id: soup
+      text: 带一锅汤过去
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 3 }, flags: [rx_fh_apart_sun] }
+    - id: go
+      text: 吃完就走
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: -1 }, flags: [rx_fh_apart_sun] }
+
+# ======================== 三、老来伴 ========================
+
+- id: fh_late_park
+  kind: solo
+  stage: old
+  weight: 10
+  hint: 亭子里一阵胡琴声。
+  requires: { minAge: 65, maxAge: 75, flags: [single_life], notFlags: [p_old_pair] }
+  title: 半张凳子
+  text: 亭子里有人拉胡琴，拉完往边上挪了挪，给你让出半张凳子。
+  options:
+    - id: cook
+      text: 约着搭伙做饭
+      tags: [adventure]
+      effects: { self: { mood: 5, body: 0.5 }, flags: [rx_fh_late_with] }
+    - id: sit
+      text: 坐下，明天还来听
+      tags: [gentle]
+      effects: { self: { mood: 5 }, flags: [rx_fh_late_near] }
+    - id: home
+      text: 点点头，回家
+      tags: [solitude]
+      effects: { self: { mood: 2 }, other: { mood: 2 } }
+
+- id: fh_late_market
+  kind: solo
+  stage: old
+  weight: 10
+  hint: 早市上一股豆浆味。
+  requires: { minAge: 65, maxAge: 75, flags: [rx_fh_split], notFlags: [rx_fh_split_again, p_old_pair] }
+  title: 多切一角
+  text: 卖豆腐的那位，每回多给你切一角。今天收摊早，问你顺不顺路。
+  options:
+    - id: cook
+      text: 说搭伙过吧
+      tags: [adventure]
+      effects: { self: { mood: 5, body: 0.5 }, flags: [rx_fh_late_with] }
+    - id: walk
+      text: 一块儿走一段
+      tags: [gentle]
+      effects: { self: { mood: 5 }, flags: [rx_fh_late_near] }
+    - id: no
+      text: 说不顺路
+      tags: [solitude]
+      effects: { self: { mood: 2, body: -0.5 } }
+
+- id: fh_late_pills
+  kind: solo
+  stage: old
+  weight: 12
+  hint: 窗台上两个药盒。
+  requires: { minAge: 70, flags: [rx_fh_late_with], notFlags: [p_old_pair] }
+  title: 两个药盒
+  text: 搭伙过了几年。饭那位做，碗你刷，两个药盒并排摆在窗台上。
+  options:
+    - id: label
+      text: 给药盒贴上名字
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: water
+      text: 晾一杯温水
+      tags: [gentle]
+      effects: { self: { mood: 5, body: 0.5 } }
+    - id: door
+      text: 喊对门来吃饭
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: fh_late_paper
+  kind: solo
+  stage: old
+  weight: 12
+  hint: 门缝里塞着半张报纸。
+  requires: { minAge: 70, flags: [rx_fh_late_near], notFlags: [p_old_pair] }
+  title: 半张报纸
+  text: 各住各的，隔两条街。那位天天捎来半张报纸，看完的那半。
+  options:
+    - id: swap
+      text: 把另外半张捎回去
+      tags: [gentle]
+      effects: { self: { mood: 5, body: 0.5 } }
+    - id: keep
+      text: 攒着，垫抽屉
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: read
+      text: 念给对门听
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 } }
+
+# ======================== 四、分道 ========================
+
+# 招工：一个人的路口（solo）。高考、复读两道关都过去了（20 起）；念大学的、复读的、出国的、当兵的、已经在外地的不碰，
+# 只有早早上班、念职校中专、没考上的人碰上。走的打 left_city（22 岁前走的，工作关口 m_job 跳过，和别的外地路一样）
+- id: fh_road_notice
+  kind: solo
+  stage: young
+  weight: 3
+  hint: 告示栏上的糨糊还没干。
+  requires: { minAge: 20, maxAge: 24, notFlags: [left_city, uni_abroad, uni_away, uni_near, retake, army] }
+  title: 招工告示
+  text: 楼下告示栏新贴了一张：南边的厂招工，包吃住，下个月头上走。你在跟前站着，看了两遍。
+  options:
+    - id: go
+      text: 撕下一张电话条
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 3 }, bond: { distance: 1 }, flags: [left_city, rx_fh_road_go] }
+    - id: stay
+      text: 看完接着往前走
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: -2 }, flags: [rx_fh_road_stay] }
+
+# 半路：在南边干了几年。留下的打 rx_fh_road_settle；回来的打 came_back，和 m_far_call 一样送回楼里
+- id: fh_road_south
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 宿舍楼道里一排脸盆。
+  requires: { minAge: 23, maxAge: 29, flags: [rx_fh_road_go], notFlags: [came_back] }
+  title: 新来的一班
+  text: 南边那家厂，同屋的换了一茬。线长问你，新来的这一班带不带。
+  options:
+    - id: lead
+      text: 接下这一班
+      tags: [responsible]
+      effects: { self: { mind: 0.3, energy: -8 }, money: 4, flags: [rx_fh_road_settle] }
+    - id: rent
+      text: 在厂边上租间屋
+      tags: [patient]
+      cost: 3
+      effects: { self: { body: 0.3, mood: 2 }, flags: [rx_fh_road_settle] }
+    - id: home
+      text: 买张车票回家
+      tags: [gentle]
+      effects: { self: { mood: 6, luck: -0.3 }, bond: { distance: -2 }, flags: [came_back], goto: building }
+
+- id: fh_road_badge
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 抽屉里一股樟脑味。
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_road_go] }
+  title: 一块工牌
+  text: 南边那家厂的工牌，你一直收着。照片上的人二十出头，头发很厚，领子扣到最上头。
+  options:
+    - id: keep
+      text: 擦一擦收回抽屉
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 2 } }
+    - id: show
+      text: 拿给对门看
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+    - id: toss
+      text: 跟旧衣裳一块儿收走
+      tags: [solitude]
+      effects: { self: { mood: -2, energy: 4 }, money: 1 }
+
+- id: fh_road_board
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 告示栏上又换了一张。
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_road_stay] }
+  title: 又换了一张
+  text: 楼下告示栏换过好几茬了。你路过还是要站一站，招什么的都有，底下的电话条撕了一半。
+  options:
+    - id: read
+      text: 看完接着走
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 1 } }
+    - id: tear
+      text: 撕一张揣进兜里
+      tags: [adventure]
+      effects: { self: { mood: 3, energy: -4 }, other: { mood: 1 } }
+    - id: door
+      text: 回去跟对门说一声
+      tags: [gentle]
+      effects: { self: { mood: 2 }, bond: { close: 1 } }
+
+# 夜大：一个人的路口（solo）。工作关口之后（23 起），没念过大学的、不在外地的碰上。按考试录取，不是谁让给谁。
+# 不写行当（不写厂、车间、评技术员），谁上班都念得了。
+- id: fh_road_quota
+  kind: solo
+  stage: young
+  weight: 4
+  hint: 排队的人在说考试的事。
+  requires: { minAge: 23, maxAge: 26, notFlags: [left_city, uni_abroad, uni_away, uni_near] }
+  title: 夜大招生
+  text: 早点铺排着队，前头的人在说：夜大贴了招生通知，秋天考，考上了晚上念三年。队往前挪了一步，你没跟上。
+  options:
+    - id: try
+      text: 吃完就去报名
+      tags: [competitive]
+      effects: { self: { mind: 0.5, energy: -6 }, flags: [rx_fh_quota_try] }
+    - id: cash
+      text: 这两年先挣钱，不报了
+      tags: [responsible]
+      effects: { self: { mood: -2 }, money: 3, flags: [rx_fh_quota_gave] }
+
+# 半路：念夜大那几年。keep 挂心智检定（fork_heart.checks.yaml），没过改打 rx_fh_quota_half
+- id: fh_quota_night
+  kind: solo
+  stage: young
+  weight: 10
+  hint: 楼道灯早灭了。
+  requires: { minAge: 24, maxAge: 29, flags: [rx_fh_quota_try] }
+  title: 晚上三节课
+  text: 夜大念到第二年。白天上班，晚上三节课，下了课骑车回来，楼道灯早灭了。
+  options:
+    - id: keep
+      text: 咬着牙念下去
+      tags: [patient]
+      effects: { self: { mind: 0.5, energy: -10 }, flags: [rx_fh_quota_done] }
+    - id: notes
+      text: 借同学的笔记连夜抄
+      tags: [competitive]
+      effects: { self: { mind: 0.3, energy: -12 }, flags: [rx_fh_quota_done] }
+    - id: stop
+      text: 先停一年，挣钱要紧
+      tags: [responsible]
+      effects: { self: { mood: -3 }, money: 3, flags: [rx_fh_quota_half] }
+
+- id: fh_quota_book
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 书架上一摞旧课本。
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_quota_try] }
+  title: 一摞旧课本
+  text: 那年考夜大，你买了一套课本。如今码在书架顶上，最上头那本页边写满了字。
+  options:
+    - id: dust
+      text: 掸掸土，码回去
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: 1 } }
+    - id: give
+      text: 送给楼里念书的孩子
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: read
+      text: 抽一本睡前翻翻
+      tags: [solitude]
+      effects: { self: { mind: 0.5, energy: -4 } }
+
+- id: fh_quota_other
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 排队的人在说谁家的事。
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_quota_gave] }
+  title: 排队听来的
+  text: 早点铺排着队，前头的人在说：谁家的谁念完夜大，评上了职称。你在后头听着，队往前挪了一步。
+  options:
+    - id: ask
+      text: 打听今年还招不招
+      tags: [competitive]
+      effects: { self: { mind: 0.3, energy: -4 } }
+    - id: busy
+      text: 买完早点接着忙
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: -1 }, money: 2 }
+    - id: door
+      text: 给对门捎一套早点
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }

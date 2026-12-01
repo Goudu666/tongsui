@@ -196,7 +196,10 @@ function sleep(s, r) {
     assert.fail("没抽到要的日子");
   };
   const desk = C.tracks.find((t) => t.id === "job_desk").duty;
-  const off = day(25, ["job_desk"], true);
+  // lifeAt 直接跳到 25 岁，第四章的主线一件也没摆出来过，会一直排着第一件（没摆出来过的不算错过），碰上的人放一天。
+  // 补上「摆出来过」（ss_），和真玩下来一样：没去的按日子过去了
+  const SHOWN4 = ["ss_4_1", "ss_4_2", "ss_4_3"];
+  const off = day(25, ["job_desk", ...SHOWN4], true);
   for (const r of ROLES) {
     assert.equal(G("lifeTrack")(C, off.s.persons[r], 25).id, "job_desk");
     // 工钱按家境乘过（清贫寄回家的、殷实家里贴补的，rules.yaml 的 wageFlags）
@@ -204,7 +207,7 @@ function sleep(s, r) {
     assert.ok(G("worldWage")(C, off.s.persons[r], desk, 25) > 0);
     assert.equal(G("worldDuty")(off.s, C, r), null, "歇班就是歇班，不用去");
   }
-  const on = day(25, ["job_desk"], false);
+  const on = day(25, ["job_desk", ...SHOWN4], false);
   for (const r of ROLES) assert.equal(on.s.persons[r].money, on.before[r], "上班的日子，钱是下班时候拿的，不会一早先发一遍");
   // 小时候和少年不算：一年有好几个日子，歇一天就是歇一天（辍学打工的少年歇了也没有工钱）
   const kid = day(13, ["dropout"], true);

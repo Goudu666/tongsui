@@ -112,7 +112,9 @@ func _run() -> void:
 				if c is CanvasItem:
 					c.visible = false
 		w.camera.reset_smoothing()
-		await _frames(4)
+		# 多等一会儿再拍：天光（天空的辐照度）是隔几帧一点点更新的，换了钟点、季节马上拍，拍到的是上一张的天光——
+		# 白天之后紧接着拍夜里，冰面、雪、柳树、屋里都亮得发白发蓝，看着像毛病，其实是没等够（头一张还要等着色器现编）
+		await _frames(48 if s == shots[0] else 30)
 		main._preview_minute = float(s.get("minute", 600))
 		await _frames(2)
 		await RenderingServer.frame_post_draw

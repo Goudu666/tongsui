@@ -233,7 +233,158 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			"notes": notes,
 		},
 		"memories": mems,
+		"lines": two_lines(life, persons, whole),
+		"atlas": atlas_of(life, content),
 	}
+
+
+## 两条线：这一辈子两个人隔着多远。按日子（turn）排，每个日子记下那天几岁、有没有一块儿做事（together）；
+## 页脚把它画成从同一个门口出发的两条线，一块儿做事多的那几年挨得近，各忙各的那几年隔得远。
+## 不在一起的结局（各走各的、点头之交、楼里的邻居……）在这儿看得见是哪年散开的；成了一家的两条线一直挨着。
+## 返回 { ages: [...], with: [...], last: 最后一回一块儿做事那年几岁（没有是 -1）, end: {role: 画到几岁}, gone: {role: 走了没有} }。
+## 半截日志、日子太少就不画（返回空的）
+static func two_lines(life: Dictionary, persons: Dictionary, whole: bool) -> Dictionary:
+	if not whole:
+		return {}
+	var by_turn := {}
+	for e in _list(life.get("log")):
+		if not e is Dictionary or not _num(e.get("turn")) or not _num(e.get("age")):
+			continue
+		var kind := str(e.get("kind", ""))
+		if kind != "day" and kind != "together":
+			continue
+		var t := int(e.turn)
+		if not by_turn.has(t):
+			by_turn[t] = {"age": int(e.age), "with": false}
+		if kind == "together":
+			by_turn[t].with = true
+	var turns: Array = by_turn.keys()
+	turns.sort()
+	if turns.size() < 4:
+		return {}
+	var ages: Array = []
+	var withs: Array = []
+	var last := -1
+	for t in turns:
+		ages.append(int(by_turn[t].age))
+		withs.append(bool(by_turn[t].with))
+		if bool(by_turn[t].with):
+			last = int(by_turn[t].age)
+	var end := {}
+	var gone := {}
+	for r in ROLES:
+		var p := _dict(persons.get(r))
+		gone[r] = _num(p.get("diedAtAge"))
+		end[r] = int(p.diedAtAge) if bool(gone[r]) else int(ages[-1])
+	return {"ages": ages, "with": withs, "last": last, "end": end, "gone": gone}
+
+
+## 两条线每一岁挨得多近（0 隔得最远，1 挨着）：那一岁的日子里一块儿做事的占几成；没记日子的那几岁（中年以后三年一回）
+## 按前后两头连起来；第一个日子以前（刚生下来、住对门）当是挨着的；再按岁数抹匀一点（前后三岁），线不会一格一格地跳
+static func closeness_by_age(ages: Array, withs: Array, span: int) -> Array:
+	var got := {}
+	for i in ages.size():
+		var a := int(ages[i])
+		if not got.has(a):
+			got[a] = Vector2.ZERO
+		got[a] += Vector2(1.0 if bool(withs[i]) else 0.0, 1.0)
+	var known: Array = got.keys()
+	known.sort()
+	var raw: Array = []
+	for a in span + 1:
+		var v := 1.0
+		if got.has(a):
+			v = got[a].x / got[a].y
+		elif not known.is_empty() and a > int(known[0]):
+			var lo := int(known[0])
+			var hi := -1
+			for k in known:
+				if int(k) < a:
+					lo = int(k)
+				elif hi < 0:
+					hi = int(k)
+			var vl: float = got[lo].x / got[lo].y
+			v = vl if hi < 0 else lerpf(vl, got[hi].x / got[hi].y, float(a - lo) / float(hi - lo))
+		raw.append(v)
+	var out: Array = []
+	for a in span + 1:
+		var sum := 0.0
+		var cnt := 0.0
+		for k in range(-3, 4):
+			var j := clampi(a + k, 0, span)
+			var wgt := exp(-float(k * k) / 4.5)
+			sum += wgt * float(raw[j])
+			cnt += wgt
+		out.append(Vector2(float(a), sum / cnt))
+	return out
+
+
+## 一个组合的名字：和服务器 atlasComboKey 一样，pair|qing|mei，没有（null）的算空的
+static func combo_key(pair: Variant, qing: Variant, mei: Variant) -> String:
+	var bits: Array = []
+	for v in [pair, qing, mei]:
+		bits.append("" if v == null else str(v))
+	return "|".join(bits)
+
+
+## 结局图鉴在这张纸上的那一条：两个人的结局一格一个（见过的涂上、这一回的那格是梅色、藏着的只有四个角），
+## 见过几种、还差几种，一生见过几种，走过几种「结局 × 两个人各自的一生」的组合；这一世头一回走到的写出来。
+## 数都是服务器记的（legacy.seen，见 server/src/atlas.ts），组合从小传（legacy.past）里数。没有图鉴的老服务器返回空的
+static func atlas_of(life: Dictionary, content: Dictionary) -> Dictionary:
+	var lg := _dict(life.get("legacy"))
+	var seen := _dict(lg.get("seen"))
+	var endings := _dict(content.get("endings"))
+	if seen.is_empty() or endings.is_empty():
+		return {}
+	var sp := _dict(seen.get("pair"))
+	var sl := _dict(seen.get("lives"))
+	var hidden: Array = _list(_dict(content.get("atlas")).get("hidden"))
+	var ending := _dict(life.get("ending"))
+	var this_pair := str(ending.get("pair", ""))
+	var this_lives := _dict(ending.get("lives"))
+	var n := int(life.get("life", 1)) if _num(life.get("life")) else 1
+	var cells: Array = []
+	var have := 0
+	var fresh: Array = []
+	for e in _list(endings.get("pair")):
+		if not e is Dictionary:
+			continue
+		var id := str(e.get("id", ""))
+		var got := sp.has(id)
+		have += 1 if got else 0
+		var state := "seen" if got else ("hidden" if hidden.has(id) else "none")
+		if id == this_pair:
+			state = "this"
+		# 记的是头一回走到那是第几世：等于这一世就是头一回（不靠 life.ending，老快照里没有也照样认）
+		if got and _num(sp[id]) and int(sp[id]) == n:
+			fresh.append(str(e.get("title", "")))
+		cells.append({"id": id, "state": state})
+	var lives_total := 0
+	var lives_have := 0
+	for e in _list(endings.get("lives")):
+		if not e is Dictionary:
+			continue
+		var id := str(e.get("id", ""))
+		lives_total += 1
+		if sl.has(id):
+			lives_have += 1
+			if _num(sl[id]) and int(sl[id]) == n and not fresh.has(str(e.get("title", ""))):
+				fresh.append(str(e.get("title", "")))
+	# 走过几种组合：小传里一世一条（这一世走完也在里头），再把这一世补上（老服务器小传里可能还没有）
+	var combos := {}
+	for past in _list(lg.get("past")):
+		if past is Dictionary:
+			var pp := _dict(past.get("persons"))
+			combos[combo_key(past.get("pair"), _dict(pp.get("qing")).get("ending"), _dict(pp.get("mei")).get("ending"))] = true
+	if this_pair != "":
+		combos[combo_key(this_pair, this_lives.get("qing"), this_lives.get("mei"))] = true
+	# 服务器记着跨世的组合（seen.combos，不像小传只留最近几世）就合在一起算；老服务器没有，就只能说「最近几世」
+	var kept := _dict(seen.get("combos"))
+	for k in kept:
+		combos[str(k)] = true
+	var recent := 0 if not kept.is_empty() else _list(lg.get("past")).size()
+	return {"cells": cells, "have": have, "total": cells.size(), "lives_have": lives_have, "lives_total": lives_total,
+		"combos": combos.size(), "combos_recent": recent, "fresh": fresh}
 
 
 ## 一路走过的路，按先后排：关口上走上的路（milestone 的 results.track），和服务器每天收工记下的换了的路（day 的 track：
@@ -473,6 +624,9 @@ static func _sw(s: String, fs: int) -> float:
 const HEAD_TOP := 150.0    ## 结局大字的基线
 const TEXT_W := 1400.0     ## 居中那几段字最宽多少
 const MEM_LINES := 3       ## 共同回忆那一串最多几行
+const LINES_H := 262.0     ## 两条线那一段（分割线 + 线 + 岁数刻度）
+const CELL := 26.0         ## 结局图鉴一格多大
+const CELL_GAP := 12.0
 
 func setup(life: Dictionary, content: Dictionary, names: Dictionary, width := 1560.0) -> void:
 	model = build(life, content, names)
@@ -534,8 +688,11 @@ func _measure() -> Dictionary:
 			age_w = maxf(age_w, _sw("%d 岁" % int(st.age), P.FS_CAPTION))
 	lay.stop_lx = age_w + 22.0
 	lay.card_h = maxf(card_h, _mid_h())
-	# 页脚：共同回忆一串，街坊的那句话，跟着的几句数
+	# 页脚：两条线，共同回忆一串，街坊的那句话，跟着的几句数，结局图鉴
 	var y := float(lay.head) + float(lay.card_h) + 34.0
+	lay.lines_top = y
+	if not _dict(model.get("lines")).is_empty():
+		y += LINES_H
 	lay.mem_top = y
 	var rows := _bead_rows(tw)
 	lay.beads = rows
@@ -554,8 +711,31 @@ func _measure() -> Dictionary:
 	lay.note_top = y
 	if not lay.note_lines.is_empty():
 		y += 10.0 + lay.note_lines.size() * _lh(P.FS_CAPTION)
-	lay.h = y + (92.0 if not lay.note_lines.is_empty() else 76.0)
+	# 结局图鉴：一格一个结局，一行排不下就折；底下两行字
+	var atlas := _dict(model.get("atlas"))
+	lay.atlas_top = y
+	lay.atlas_rows = 0
+	lay.atlas_lines = PackedStringArray()
+	if not atlas.is_empty():
+		var per := maxi(1, int(floor((tw + CELL_GAP) / (CELL + CELL_GAP))))
+		lay.atlas_per = per
+		lay.atlas_rows = int(ceil(float(atlas.cells.size()) / per))
+		lay.atlas_lines = balanced(atlas_text(atlas), tw, P.FS_CAPTION)
+		y += 34.0 + 44.0 + lay.atlas_rows * (CELL + CELL_GAP) + 10.0 + lay.atlas_lines.size() * _lh(P.FS_CAPTION)
+		if not atlas.fresh.is_empty():
+			y += _lh(P.FS_LABEL) + 4.0
+	lay.h = y + (92.0 if not lay.note_lines.is_empty() or int(lay.atlas_rows) > 0 else 76.0)
 	return lay
+
+
+## 结局图鉴底下那行字：见过几种、还差几种、一生几种、走过几种组合
+static func atlas_text(a: Dictionary) -> String:
+	var left := int(a.total) - int(a.have)
+	var bits: Array = ["两个人的结局见过 %d / %d" % [int(a.have), int(a.total)] + ("，还有 %d 种没见过" % left if left > 0 else "，都见过了")]
+	bits.append("各自的一生 %d / %d" % [int(a.lives_have), int(a.lives_total)])
+	var recent := int(a.get("combos_recent", 0))
+	bits.append(("最近 %d 世走过 %d 种组合" % [recent, int(a.combos)]) if recent > 1 else ("走过 %d 种组合" % int(a.combos)))
+	return "　·　".join(bits)
 
 
 ## 折行时不拆开的名字（老的 model 里没有就不管）
@@ -955,9 +1135,162 @@ func _draw_between(rect: Rect2) -> void:
 		y += 56.0
 
 
+## 分割线中间写个小标题（「共同回忆」那种写法）
+func _divider(y: float, label: String) -> void:
+	var paper_w := float(_layout.paper_w)
+	var cx := paper_w * 0.5
+	Kit.hair(self, Vector2(PAD, y), Vector2(paper_w - PAD, y))
+	var lw := _sw(label, P.FS_CAPTION) + 28.0
+	draw_rect(Rect2(cx - lw * 0.5, y - 17.0, lw, 34.0), P.PAPER_HI)
+	_t(Vector2(cx, y + 8.0), label, P.FS_CAPTION, P.INK_MID, 0)
+
+
+## 两条线：从同一个门口出发，一块儿做事的那几年挨着，各忙各的那几年分开；一个人走了，那条线就停在那儿
+func _draw_lines() -> void:
+	var ln := _dict(model.get("lines"))
+	if ln.is_empty():
+		return
+	var paper_w := float(_layout.paper_w)
+	var top := float(_layout.lines_top)
+	_divider(top, "两个人，隔着多远")
+	var ages: Array = ln.ages
+	var withs: Array = ln.with
+	var span := 10.0
+	for r in ROLES:
+		span = maxf(span, float(ln.end[r]))
+	span = ceil(span / 10.0) * 10.0
+	var x0 := PAD + _sw("同一年生", P.FS_CAPTION) + 30.0
+	var x1 := paper_w - PAD - 90.0
+	var cy := top + 112.0
+	var near := 8.0   # 挨着的时候隔多远
+	var far := 92.0   # 各忙各的时候隔多远
+	var xa := func(age: float) -> float: return x0 + (x1 - x0) * clampf(age / span, 0.0, 1.0)
+	var pts := closeness_by_age(ages, withs, int(span))
+	# 岁数刻度：每十岁一个
+	var a := 0.0
+	while a <= span + 0.1:
+		var tx: float = xa.call(a)
+		draw_line(Vector2(tx, cy + far * 0.5 + 26.0), Vector2(tx, cy + far * 0.5 + 32.0), P.HAIR, 2.0)
+		_t(Vector2(tx, cy + far * 0.5 + 58.0), "%d" % int(a), P.FS_CAPTION, P.INK_SOFT, 0)
+		a += 10.0
+	_t(Vector2(float(xa.call(span)) + 26.0, cy + far * 0.5 + 58.0), "岁", P.FS_CAPTION, P.INK_SOFT)
+	# 最后一回一块儿做事：竖一道细线，标上那年几岁
+	var last := int(ln.last)
+	var stop := minf(float(ln.end.qing), float(ln.end.mei))
+	var note := ""
+	if last < 0:
+		note = "没怎么一块儿做过事"
+	elif float(last) >= stop - 6.0:
+		note = "一块儿做事，一直做到 %d 岁" % last
+	else:
+		note = "最后一回一块儿做事：%d 岁" % last
+	if last >= 0:
+		var lx: float = xa.call(float(last))
+		for k in range(0, int(far) + 20, 10):
+			draw_line(Vector2(lx, cy - far * 0.5 - 10.0 + k), Vector2(lx, cy - far * 0.5 - 4.0 + k), P.INK_SOFT, 1.5)
+		var nw := _sw(note, P.FS_CAPTION)
+		var nx := clampf(lx - nw * 0.5, x0, x1 - nw)
+		_t(Vector2(nx, top + 46.0), note, P.FS_CAPTION, P.INK_MID)
+	else:
+		_t(Vector2(x0, top + 46.0), note, P.FS_CAPTION, P.INK_MID)
+	# 两条线：青在上、梅在下，按一块儿做事的多少往中间收；画到各自走的那年
+	for idx in ROLES.size():
+		var r: String = ROLES[idx]
+		var side := -1.0 if idx == 0 else 1.0
+		var col := P.role_color(r)
+		var end_age := float(ln.end[r])
+		var line := PackedVector2Array()
+		var held := -1.0  # 先走的那位走了以后，剩下的这条线不再跟着「一块儿做事」晃，停在那年的远近上
+		for i in pts.size():
+			var pa: Vector2 = pts[i]
+			if pa.x > end_age:
+				break
+			if pa.x > stop:
+				if held < 0.0:
+					held = pa.y if i == 0 else float((pts[i - 1] as Vector2).y)
+				pa.y = held
+			var gap := lerpf(far, near, pa.y)
+			line.append(Vector2(xa.call(pa.x), cy + side * gap * 0.5))
+		if line.size() < 2:
+			continue
+		var tail: Vector2 = line[line.size() - 1]
+		var gap_end := absf(tail.y - cy) * 2.0
+		if float(xa.call(end_age)) > tail.x + 1.0:
+			line.append(Vector2(xa.call(end_age), cy + side * gap_end * 0.5))
+			tail = line[line.size() - 1]
+		var shadow := PackedVector2Array()
+		for pt in line:
+			shadow.append(pt + Vector2(2.0, 2.0))
+		draw_polyline(shadow, Color(P.INK, 0.18), 6.0, true)
+		draw_polyline(line, col, 6.0, true)
+		# 线头：走了的是实心点和岁数，还在的是空心圈
+		if bool(ln.gone[r]):
+			draw_circle(tail, 8.0, P.INK, true, -1.0, true)
+			draw_circle(tail, 5.0, col, true, -1.0, true)
+		else:
+			draw_circle(tail, 9.0, P.PAPER_HI, true, -1.0, true)
+			draw_arc(tail, 8.0, 0, TAU, 20, col, 3.0, true)
+		var who := str(model.people[r].name)
+		# 名字写在线头外侧：青的往上、梅的往下，两条线挨着收尾也不叠在一起
+		_t(tail + Vector2(14.0, -8.0 if idx == 0 else 26.0), who, P.FS_CAPTION, col)
+	# 起点：同一个门口
+	draw_circle(Vector2(x0, cy), 10.0, P.PAPER_HI, true, -1.0, true)
+	draw_arc(Vector2(x0, cy), 10.0, 0, TAU, 24, P.INK, 2.5, true)
+	_t(Vector2(x0 - 16.0, cy + 9.0), "同一年生", P.FS_CAPTION, P.INK_MID, 1)
+
+
+## 结局图鉴：一格一个两个人的结局。见过的涂叠印色，这一回的是梅色带个圈，没见过的空格，藏着的只画四个角
+func _draw_atlas() -> void:
+	var atlas := _dict(model.get("atlas"))
+	if atlas.is_empty() or int(_layout.atlas_rows) == 0:
+		return
+	var paper_w := float(_layout.paper_w)
+	var cx := paper_w * 0.5
+	var y := float(_layout.atlas_top) + 34.0
+	_divider(y, "结局图鉴")
+	y += 44.0
+	var cells: Array = atlas.cells
+	var per := int(_layout.atlas_per)
+	for row in int(_layout.atlas_rows):
+		var n := mini(per, cells.size() - row * per)
+		var w := n * CELL + (n - 1) * CELL_GAP
+		var x := cx - w * 0.5
+		for i in n:
+			var c: Dictionary = cells[row * per + i]
+			var box := Rect2(x + i * (CELL + CELL_GAP), y, CELL, CELL)
+			match str(c.state):
+				"this":
+					draw_rect(box.grow(7.0), P.PAPER_HI)
+					draw_rect(Rect2(box.position + Vector2(2, 2), box.size), P.OVERLAP)
+					draw_rect(box, P.MEI)
+					draw_rect(box.grow(6.0), P.INK, false, 2.0)
+				"seen":
+					draw_rect(Rect2(box.position + Vector2(2, 2), box.size), Color(P.MEI, 0.5))
+					draw_rect(box, P.OVERLAP)
+				"hidden":
+					for k in 4:
+						var cn := box.position + Vector2(CELL if k % 2 == 1 else 0.0, CELL if k >= 2 else 0.0)
+						var dx := -1.0 if k % 2 == 1 else 1.0
+						var dy := -1.0 if k >= 2 else 1.0
+						draw_line(cn, cn + Vector2(dx * 8.0, 0), P.INK_SOFT, 2.0)
+						draw_line(cn, cn + Vector2(0, dy * 8.0), P.INK_SOFT, 2.0)
+				_:
+					draw_rect(box, P.INK_SOFT, false, 2.0)
+		y += CELL + CELL_GAP
+	y += 10.0
+	var fresh: Array = atlas.fresh
+	if not fresh.is_empty():
+		var line := "头一回走到" + "".join(fresh.map(func(t): return "「%s」" % str(t)))
+		_fit(Vector2(cx, y + _lh(P.FS_LABEL) * 0.78), line, P.FS_LABEL, P.OVERLAP, float(_layout.tw), 0)
+		y += _lh(P.FS_LABEL) + 4.0
+	_lines(_layout.atlas_lines, y, cx, P.FS_CAPTION, P.INK_MID, 0)
+
+
 func _draw_foot() -> void:
 	var paper_w := float(_layout.paper_w)
 	var cx := paper_w * 0.5
+	_draw_lines()
+	_draw_atlas()
 	# 共同回忆一串：记得清的实心叠印色，褪了色的空圈灰字；并了几回的后面跟个「×几」
 	var rows: Array = _layout.beads
 	if not rows.is_empty():

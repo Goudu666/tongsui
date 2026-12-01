@@ -336,11 +336,13 @@ function worldStartDay(s: LifeState, c: Content) {
   }
 
   // 成家这一块的默契事（两口子、两家孩子：requires 看 has_kid / p_married / p_confidant）抽到了、主线今天又不是非过不可的，先让家里的事：
-  // 中年第五、六章几乎天天有一件没过的主线 mirror，不让的话三十到五十九岁的随机 mirror 一件也出不来。主线到章末会强制补上
-  var homeFirst = !!fate.mirror && !!story.mirror && story.force.indexOf(story.mirror) < 0 && worldFamilyMirror(lifeFindEvent(c, fate.mirror));
+  // 中年第五、六章几乎天天有一件没过的主线 mirror，不让的话三十到五十九岁的随机 mirror 一件也出不来。
+  // 让掉的那件没摆出来过，不算错过，明天接着排（storyNextBeat）；章里剩的日子不够了（force / last）就不让了
+  var homeFirst = !!fate.mirror && !!story.mirror && story.force.indexOf(story.mirror) < 0 && (story.last || []).indexOf(story.mirror) < 0 && worldFamilyMirror(lifeFindEvent(c, fate.mirror));
   if (story.mirror && !homeFirst) fate.mirror = story.mirror;
   for (var sr = 0; sr < ROLES.length; sr++) if (story[ROLES[sr]]) fate[ROLES[sr]] = story[ROLES[sr]];
   if (story.force.length > 0) fate.force = story.force;
+  storyMarkShown(s, c, fate);
 
   // 关口：到了年纪的第一天。还有人没过、而且轮得到他，今天早上就发生
   var ms = lifeMilestoneAt(c, t.age);

@@ -23,7 +23,7 @@ hidden:
   - r_again
   - r_four_names
 
-sad: [e_drifted, e_two_roads, e_knock_far, e_nod, l_early]
+sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, l_early]
 
 riddles:
   # 两个人
@@ -43,12 +43,42 @@ riddles:
   e_far: 一个走远了，还惦记着。
   e_drifted: 吵翻了，就不来往了。
   e_two_roads: 家底差得远，路越走越开。
+  e_two_families: 各自成了家，还常走动。
+  e_strangers: 对门的事，一回回都没赶上。
+  e_own_ways: 长大以后，各忙各的。
   e_knock_far: 生分了，那三下还记得。
   e_nod: 慢慢地，就生分了。
   e_doors: 住过对门。
   # 一个人
   l_two_shops: 半路辞了事由，开了第二家铺子。
   l_restart: 丢了饭碗，又在楼下支起摊。
+  # 走出去（fork_away.endings.yaml）
+  l_fa_north_up: 往北边倒货，倒出了头一笔钱。
+  l_fa_north_down: 往北边倒货赔了，一笔笔还清。
+  l_fa_truck_long: 开了一辈子大车。
+  l_fa_truck_off: 跑过几年大车，又下来了。
+  l_fa_sea_home: 去海那边干过活，又回来了。
+  l_fa_sea_stay: 去海那边干活，留在了那边。
+  # 岔路：换一种活法（fork_ways.endings.yaml）
+  l_fw_sing_out: 唱了一辈子，晚会年年请。
+  l_fw_sing_small: 茶馆里，周六晚上唱两段。
+  l_fw_write_book: 自己掏钱，印过一本薄薄的书。
+  l_fw_write_kept: 写下的东西，改了一辈子没印。
+  l_fw_write_paper: 给小报写了一辈子。
+  l_fw_trade_life: 人到中年，学了门手艺。
+  l_fw_trade_back: 学过两年手艺，没接下来。
+  # 岔路：心里的人（fork_heart.endings.yaml）
+  l_fh_late_with: 老了以后，跟一个人搭伙过日子。
+  l_fh_late_near: 老了有个伴，各住各的。
+  l_fh_split_kid: 离了，孩子跟着自己过。
+  l_fh_split_again: 离过一回，又走了一步。
+  l_fh_apart: 分开住，手续一直没办。
+  l_fh_road_settle: 撕了张电话条，在南边扎下了。
+  l_fh_road_back: 去南边干过几年，又回来了。
+  l_fh_quota_done: 念完了三年夜大。
+  l_fh_quota_half: 夜大念到一半。
+  l_fh_other_with: 中学那个人，处过三年。
+  l_fh_other_gone: 中学那个人，没打听过。
   l_self_house: 家里不管了，房是自己买的。
   l_self_desk: 家里不管了，办公室是自己考的。
   l_first_desk: 家里头一个坐办公室的。
@@ -77,6 +107,8 @@ riddles:
   l_ordinary: 过了普通的一生。
 
 says:
+  sm_drift: 几回没赶上对门的事
+  sm_far: 大半辈子没赶上对门的事
   p_married: 跟对门成一家
   p_promise: 在楼顶拉个钩
   p_four_names: 在旧名字旁边刻上自己的

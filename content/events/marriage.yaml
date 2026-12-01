@@ -265,7 +265,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 30, maxAge: 48, flags: [married_other] }
+  requires: { minAge: 30, maxAge: 48, flags: [married_other], notFlags: [rx_fh_split, rx_fh_apart] }
   title: 两份礼
   text: 对门的过生日。礼你备好了，又多买了一份一样的，拿回家给爱人。
   options:
@@ -286,7 +286,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 36, flags: [married_other] }
+  requires: { minAge: 36, flags: [married_other], notFlags: [rx_fh_split, rx_fh_apart] }
   title: 借梯子
   text: 对门来借梯子。你递过去，顺嘴说了一句：那个灯口拧不紧，得往左先退半圈。
   options:
@@ -432,7 +432,7 @@
   kind: solo
   stage: middle
   weight: 8
-  requires: { minAge: 30, maxAge: 45, flags: [married_other], notFlags: [has_kid] }
+  requires: { minAge: 30, maxAge: 45, flags: [married_other], notFlags: [has_kid, rx_fh_split, rx_fh_apart] }
   title: 画了个圈
   text: 吃晚饭的时候，爱人把一张日历推过来。下个月的一天，用红笔画了个圈。
   options:

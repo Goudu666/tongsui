@@ -6,11 +6,10 @@ extends "res://scripts/world3d/set3d.gd"
 ## 大书店（整面落地窗、里头一排排书架）、大学（石头门柱、校名、门口一溜小吃摊）、写字楼（老的是白瓷砖外贸楼，青年起换玻璃大楼）。
 ## 前头是宽马路（双向四车道、中间黄线、隔离栏），后头一排排更高的楼。
 ## 坐标同 street3d：X = 2D 的 x / 100，地面 Y = 0，人走的线 Z = 0，店面前脸在 FZ，马路在前头。
-## 年代：_era_nodes 整批开关（老厂三段、写字楼两段、商场门口的大屏）；set_look 换店招。
+## 年代：_era_nodes 整批开关（老厂三段、写字楼两段、商场左角的竖屏）；set_look 换店招。
 
 const FZ := -1.6      ## 店面前脸（比河畔里的街退后一点：人行道宽）
 const CURB := 1.6
-const WIDTH := 56.0
 
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
@@ -42,7 +41,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_background_tall()
 	_commit(self)
 	_factory_eras(5.1, 12.4)
-	_office_eras(48.1, 62.0)
+	_office_eras(48.1, 56.0)
 	_mall_screen()
 	for mi in find_children("vitrine", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -56,6 +55,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 
 func _ground() -> void:
 	bx("pavers", -14.0, 68.0, -0.2, 0.0, FZ - 0.4, CURB)
+	# 人行道后头整片补一块略低的地：隔着栏杆、门洞、廊子底下看过去不是黑窟窿
+	bx("concrete", -14.0, 68.0, -0.25, -0.01, -40.0, FZ - 0.4)
 	bx("curb", -14.0, 68.0, -0.2, 0.0, CURB, CURB + 0.28)
 	bx("asphalt", -14.0, 68.0, -0.4, -0.16, CURB + 0.28, 30.0)
 	var x := -13.0
@@ -136,7 +137,7 @@ func _youth_palace(x0: float, x1: float) -> void:
 	var z := FZ - 1.2
 	var pool0 := x1 - 2.4
 	# 主楼：奶黄抹灰，二三层窗
-	upper_floors("plaster_cream", x0, pool0, FLOOR_H, 2, z, z - 10.0, 1.0, 1.55)
+	upper_floors("plaster_cream", x0, pool0, FLOOR_H, 2, z, z - 10.0, 1.0, 1.55, 0.55, FLOOR_H)
 	# 一层：廊子（前头一排柱子，后墙开门窗）
 	bx("plaster_cream", x0, pool0, 0.0, FLOOR_H, z - 3.0, z - 2.7)
 	bx("plaster_cream", x0, pool0, FLOOR_H - 0.35, FLOOR_H, z - 2.7, z)
@@ -149,6 +150,8 @@ func _youth_palace(x0: float, x1: float) -> void:
 	_dry(Vector3(x0, -0.05, z - 2.9), Vector3(pool0, FLOOR_H - 0.36, z + 0.1))
 	for i in n:
 		var wx := x0 + 0.55 + i * (pool0 - x0 - 0.4) / n
+		if wx + 1.2 > pool0 - 0.1:
+			continue
 		bx("wood_red", wx, wx + 0.55, 0.18, 2.3, z - 2.72, z - 2.68)
 		window(wx + 0.65, 1.0, 0.55, 1.1, z - 2.7)
 	# 长椅（等孩子下课的大人坐的）
@@ -169,7 +172,7 @@ func _youth_palace(x0: float, x1: float) -> void:
 	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "tile_white", "tile_white")
 	bx("pool", pool0 + 0.4, x1 - 0.4, 0.0, 0.03, z - 5.6, z - 1.0)
 	bx("plaster_grey", pool0, x1, 4.6, 5.0, z - 6.2, z + 0.05)
-	_label("游泳馆", Vector3((pool0 + x1) / 2.0, 4.25, z + 0.01), 0.0055, Color("#2c6b56"))
+	_label("游泳馆", Vector3((pool0 + x1) / 2.0, 4.25, z + 0.01), 0.0055, Color("#b53a30"))
 	_shop_light(Vector3((pool0 + x1) / 2.0, 3.6, z - 3.0), 0.8)
 	_lamp_wall(Vector3(mid, FLOOR_H - 0.45, z - 1.4))
 	_tree(Vector3(x0 + 0.4, 0, -0.9), 1.05, "huai")
@@ -212,7 +215,6 @@ func _key_school(x0: float, x1: float) -> void:
 	bx("plaster", x0 + 0.3, g0 - 0.6, 0.0, 2.5, z - 2.9, z - 0.6)
 	bx("concrete", x0 + 0.2, g0 - 0.5, 2.5, 2.62, z - 3.0, z - 0.5)
 	window(x0 + 0.6, 1.0, 0.9, 1.0, z - 0.6)
-	_dry(Vector3(x0 + 0.3, -0.05, z - 2.9), Vector3(g0 - 0.6, 2.45, z - 0.6))
 	# 教学楼：五层白瓷砖，退在操场后头
 	upper_floors("tile_white", x0 - 0.5, x1 + 0.5, 0.0, 5, -12.0, -22.0, 1.4, 1.9)
 	bx("sign_red", x0 + 1.5, x1 - 1.5, 15.7, 16.3, -11.98, -11.93)
@@ -277,9 +279,9 @@ func _mall(x0: float, x1: float) -> void:
 	_labels["west"] = _label("西餐", Vector3(x1 - 1.8, 3.1, z + 0.085), 0.0075, Color("#e7c56a"))
 	cyl("plaster_grey", Vector3(x1 - 0.4, 0, -0.9), 0.3, 0.25, 0.55, 12)
 	_tree(Vector3(x1 - 0.4, 0.55, -0.9), 0.45, "huai")
-	_shop_light(Vector3(x0 + 3.0, 2.6, z - 2.5), 1.0)
-	_shop_light(Vector3((d0 + d1) / 2.0, 2.6, z - 2.5), 1.0)
-	_shop_light(Vector3(x1 - 2.5, 2.6, z - 2.5), 1.0)
+	# 两盏就照满（兼容渲染器一个物件最多吃八盏灯，这一段还有路灯、书店、小吃摊）
+	_shop_light(Vector3(x0 + 2.6, 2.6, z - 2.5), 1.15)
+	_shop_light(Vector3(x1 - 3.4, 2.6, z - 2.5), 1.15)
 
 
 ## 大书店：两层，一层整面落地窗，里头一排排书架；地上总坐着人（人是 2D 那边的街坊，不在这儿搭）
@@ -324,7 +326,7 @@ func _university(x0: float, x1: float) -> void:
 		bx("granite", gx, gx + 0.6, 0.0, 3.6, z - 0.5, z + 0.1)
 		bx("granite", gx - 0.06, gx + 0.66, 3.6, 3.75, z - 0.56, z + 0.16)
 	bx("granite", g0 - 0.6, g1 + 0.6, 3.75, 4.25, z - 0.45, z + 0.05)
-	_label("滨 河 大 学", Vector3((g0 + g1) / 2.0, 4.0, z + 0.06), 0.011, Color("#e7c56a"))
+	_label("滨 河 大 学", Vector3((g0 + g1) / 2.0, 4.0, z + 0.06), 0.011, Color("#8a2a20"))
 	# 院墙
 	for seg in [[x0, g0 - 0.6], [g1 + 0.6, x1]]:
 		bx("brick", seg[0], seg[1], 0.0, 2.2, z - 0.3, z)
@@ -347,12 +349,16 @@ func _university(x0: float, x1: float) -> void:
 		bx("awning", sx - 0.55, sx + 0.55, 1.9, 1.93, -1.05, -0.35)
 		bx("paper", sx - 0.35, sx + 0.35, 0.65, 0.92, -0.44, -0.43, Color("#f4e2c4"))
 		_label(str(st[1]), Vector3(sx, 0.78, -0.425), 0.0042, Color("#b53a30"))
-		_lamp_post(Vector3(sx + 0.45, 1.0, -0.7), 0.85, 0.55)
+		if st[1] == "烤串":  # 中间这辆借两边的光，只挂个灯泡（灯数省一盏）
+			cyl("metal", Vector3(sx + 0.45, 1.0, -0.7), 0.025, 0.02, 0.85, 6)
+			bx("lamp", sx + 0.37, sx + 0.53, 1.73, 1.85, -0.78, -0.62)
+		else:
+			_lamp_post(Vector3(sx + 0.45, 1.0, -0.7), 0.85, 0.55)
 
 
 ## 电线杆没有了，换成高杆路灯（过了桥，街上干净）；行道树
 func _poles() -> void:
-	for lx in [-4.0, 8.0, 20.0, 32.0, 44.0, 56.0]:
+	for lx in [-4.0, 11.0, 20.0, 28.0, 37.6, 48.5]:  # 躲开站人的地方（澡堂 8、商场门口、大学门口 44.5）
 		var at := Vector3(lx, 0, CURB - 0.25)
 		cyl("metal", at, 0.09, 0.06, 6.2, 8)
 		var top := at + Vector3(0, 6.2, 0)
@@ -400,7 +406,8 @@ func _factory_eras(x0: float, x1: float) -> void:
 	add_child(fac)
 	_begin()
 	# 厂墙（红砖）+ 厂门
-	bx("brick", x0, gate0, 0.0, 2.6, z - 0.3, z)
+	bx("brick", x0, x0 + 0.4, 0.0, 2.6, z - 0.3, z)
+	bx("brick", gate0 - 0.6, gate0, 0.0, 2.6, z - 0.3, z)
 	bx("brick", gate1, x1, 0.0, 2.6, z - 0.3, z)
 	for gx in [gate0 - 0.3, gate1]:
 		bx("brick", gx, gx + 0.3, 0.0, 3.2, z - 0.35, z + 0.05)
@@ -419,17 +426,16 @@ func _factory_eras(x0: float, x1: float) -> void:
 	cyl("brick", Vector3(x1 - 1.5, 0, -18.0), 0.9, 0.55, 24.0, 16)
 	for ry in [6.0, 12.0, 18.0]:
 		cyl("concrete", Vector3(x1 - 1.5, ry, -18.0), 0.9 - ry * 0.0145, 0.9 - ry * 0.0145, 0.3, 16)
-	# 职工浴池：门脸、门帘、招牌，房顶一根冒汽的管子
+	# 职工浴池：门脸开在厂墙上（临街），门帘、招牌，房顶一根冒汽的管子
 	var b0 := x0 + 0.4
 	var b1 := gate0 - 0.6
-	bx("plaster_grey", b0, b1, 0.0, 3.4, z - 3.6, z - 0.3)
-	bx("concrete", b0 - 0.1, b1 + 0.1, 3.4, 3.55, z - 3.7, z - 0.2)
-	bx("lantern", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z - 0.3, z - 0.26, Color("#ffffff"))
-	bx("paper", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z - 0.29, z - 0.27, Color("#e6e0cf"))
-	bx("sign_ink", b0 + 0.3, b1 - 0.3, 2.4, 2.85, z - 0.28, z - 0.22)
-	_label_in(fac, "职工浴池", Vector3((b0 + b1) / 2.0, 2.625, z - 0.215), 0.0062, Color("#f4eee1"))
+	bx("plaster_grey", b0, b1, 0.0, 3.4, z - 3.6, z)
+	bx("concrete", b0 - 0.1, b1 + 0.1, 3.4, 3.55, z - 3.7, z + 0.1)
+	bx("lantern", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z, z + 0.04, Color("#ffffff"))
+	bx("paper", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z + 0.01, z + 0.03, Color("#e6e0cf"))
+	bx("sign_ink", b0 + 0.3, b1 - 0.3, 2.4, 2.85, z + 0.02, z + 0.08)
+	_label_in(fac, "职工浴池", Vector3((b0 + b1) / 2.0, 2.625, z + 0.085), 0.0062, Color("#f4eee1"))
 	cyl("metal", Vector3(b1 - 0.4, 3.55, z - 2.0), 0.08, 0.08, 1.6, 8)
-	_dry(Vector3(b0, -0.05, z - 3.6), Vector3(b1, 3.35, z - 0.3))
 	_commit(fac)
 	var l1 := _lamp_head(Vector3((gate0 + gate1) / 2.0, 3.0, z + 0.3))
 	l1.reparent(fac, false)
@@ -515,6 +521,10 @@ func _office_eras(x0: float, x1: float) -> void:
 	bx("granite", x0 + 2.0, x0 + 5.0, 0.0, 0.15, z - 0.5, z + 0.6)
 	bx("sign_red", x0 + 1.5, x0 + 5.5, FLOOR_H - 0.4, FLOOR_H - 0.05, z - 0.45, z - 0.4)
 	_label_in(old, "外贸大楼", Vector3(x0 + 3.5, FLOOR_H - 0.225, z - 0.395), 0.0075, Color("#f3d98a"))
+	# 台阶上去是两扇玻璃门（盖住后头那扇窗）
+	bx("granite", x0 + 2.4, x0 + 4.6, 0.15, 2.55, z - 0.49, z - 0.44)
+	bx("glass", x0 + 2.55, x0 + 3.47, 0.15, 2.4, z - 0.44, z - 0.42, Color(0.9, 0.0, 0.0))
+	bx("glass", x0 + 3.53, x0 + 4.45, 0.15, 2.4, z - 0.44, z - 0.42, Color(0.9, 0.0, 0.0))
 	_commit(old)
 	_era_nodes.append([old, 0, 1])
 	var glass := Node3D.new()
@@ -530,8 +540,8 @@ func _office_eras(x0: float, x1: float) -> void:
 	bx("granite", x0, x1, 0.0, 0.15, z - 1.0, z - 0.5)
 	_room(x0 + 0.1, x1 - 0.1, 0.0, 3.9, z - 0.86, 8.0, "plaster_cream", "tile_white")
 	bx("granite", x0, x1, 0.0, 4.2, z - 14.0, z - 8.96)
-	bx("wood", x0 + 7.5, x0 + 10.5, 0.0, 1.1, z - 6.5, z - 5.8)
-	bx("chrome", x0 + 7.5, x0 + 10.5, 1.1, 1.14, z - 6.55, z - 5.75)
+	bx("wood", x0 + 4.6, x0 + 7.0, 0.0, 1.1, z - 6.5, z - 5.8)
+	bx("chrome", x0 + 4.6, x0 + 7.0, 1.1, 1.14, z - 6.55, z - 5.75)
 	bx("granite", x0 + 1.6, x0 + 6.4, 3.8, 4.2, z - 0.6, z + 1.8)
 	# 上头玻璃幕墙：一层一圈横梁，一格一格的玻璃（每格自己一个随机数，夜里亮不亮）
 	bx("granite", x0, x1, 4.2, h, z - 14.0, z - 1.0)
@@ -544,27 +554,28 @@ func _office_eras(x0: float, x1: float) -> void:
 			bx("chrome", gx + 1.45, gx + 1.5, fy + 0.25, fy + 3.6, z - 0.98, z - 0.86)
 			gx += 1.5
 	bx("chrome", x0, x1, h, h + 1.2, z - 14.0, z - 0.85)
-	bx("sign_ink", x0 + 7.0, x1 - 1.5, 4.25, 4.75, z - 0.6, z - 0.5)
-	_label_in(glass, "国际金融中心", Vector3((x0 + 7.0 + x1 - 1.5) / 2.0, 4.5, z - 0.495), 0.0085, Color("#e7c56a"))
+	# 招牌立在雨搭前沿上（画面上沿大约五米，再高就拍不到了）
+	bx("sign_ink", x0 + 1.8, x0 + 6.2, 4.2, 4.65, z + 1.7, z + 1.8)
+	_label_in(glass, "国际金融中心", Vector3(x0 + 4.0, 4.425, z + 1.805), 0.0072, Color("#e7c56a"))
 	_commit(glass)
-	var l3 := _lamp_head(Vector3(x0 + 4.0, 3.6, z + 1.2))
-	l3.reparent(glass, false)
-	# 大堂里两盏（够照满八米深的厅；兼容渲染器一个物件最多吃八盏灯，这一段路灯、小推车已经占了几盏）
-	for lx in [x0 + 4.0, x0 + 10.0]:
-		_add_lamp(Vector3(lx, 3.0, z - 3.6), Color(1.0, 0.86, 0.66), 8.0, 2.6, 0.45)
-		(lamps[-1][0] as Node3D).reparent(glass, false)
+	# 大堂里一盏（够照满八米深的厅；兼容渲染器一个物件最多吃八盏灯，这一段路灯、小推车已经占了几盏）
+	_add_lamp(Vector3((x0 + x1) / 2.0, 3.0, z - 3.6), Color(1.0, 0.86, 0.66), 8.0, 2.8, 0.45)
+	(lamps[-1][0] as Node3D).reparent(glass, false)
 	_era_nodes.append([glass, 2, 4])
 	# 夜里写字楼的窗多亮一些
 	(_mat("curtain") as ShaderMaterial).set_shader_parameter("lit_chance", 0.42)
 
 
-## 商场门口的大屏：青年起挂上（夜里发蓝光）
+## 商场左角的竖屏：青年起挂上（夜里发蓝光）
 func _mall_screen() -> void:
 	var n := Node3D.new()
 	add_child(n)
 	_begin()
-	bx("metal", 27.4, 31.2, FLOOR_H * 2.0 + 0.7, FLOOR_H * 3.0 + 1.0, FZ + 0.02, FZ + 0.18)
-	bx("screen", 27.5, 31.1, FLOOR_H * 2.0 + 0.8, FLOOR_H * 3.0 + 0.9, FZ + 0.18, FZ + 0.2)
+	# 竖着挑出来的一块亮屏，挂在商场左角（画面上沿大约五米，挂高了拍不到）
+	bx("metal", 26.5, 26.62, 1.0, 4.7, FZ, FZ + 1.0)
+	bx("metal", 26.38, 26.74, 0.95, 1.05, FZ + 0.05, FZ + 0.95)
+	bx("metal", 26.38, 26.74, 4.65, 4.75, FZ + 0.05, FZ + 0.95)
+	bx("screen", 26.36, 26.76, 1.05, 4.65, FZ + 0.1, FZ + 0.9)
 	_commit(n, false)
 	_era_nodes.append([n, 2, 4])
 
@@ -612,10 +623,23 @@ func set_look(p_look: String) -> void:
 
 
 ## 年代那几批里挂的灯：所在的那批藏起来了就别开
-func tick(delta: float, cam_x: float) -> void:
-	super.tick(delta, cam_x)
+## 灯：这张图灯多（路灯、商场、书店、小吃摊、写字楼大堂），兼容渲染器一个物件最多吃八盏，
+## 整条并起来的人行道、马路会被丢掉几盏、镜头一动光就跳。所以只开照得进画面的（离镜头中心减去照多远 < 10.5 米），
+## 再按远近留最近的八盏；藏起来那个年代的灯不算
+const MAX_LAMPS := 8
+
+
+func tick(_delta: float, cam_x: float) -> void:
+	var cand: Array = []
 	for l in lamps:
 		var light: OmniLight3D = l[0]
+		l[1] = 0.0
 		var p := light.get_parent() as Node3D
 		if p != null and p != self and not p.visible:
-			l[1] = 0.0
+			continue
+		var dx := absf(light.position.x - cam_x)
+		if dx - light.omni_range < 10.5:
+			cand.append([dx, l])
+	cand.sort_custom(func(a, b): return a[0] < b[0])
+	for i in mini(cand.size(), MAX_LAMPS):
+		cand[i][1][1] = 1.0

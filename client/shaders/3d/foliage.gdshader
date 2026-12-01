@@ -55,8 +55,9 @@ void light() {
 	if (!LIGHT_IS_DIRECTIONAL) {
 		// 路灯贴着树冠（河边的栏杆灯、桥头灯离柳叶不到一米）：比两三米开外再亮的部分慢慢封顶，
 		// 不然灯跟前那一团叶子比灯还亮，满树冠就数它最显眼
-		float over = max(att - 0.3, 0.0);
-		att -= over - over / (1.0 + over / 0.2);
+		// 河边一棵柳树罩在两三盏十米的灯里，秋天叶子又亮（橙黄反照率是夏天的两倍）：原来过了 0.3 才封顶，
+		// 十米内一树冠都顶在封顶那一档，平平地亮成一片像自己发光。改成压一半再往上收，离灯远的那半边照样暗下去
+		att = 0.6 * att / (1.0 + att);
 	}
 	// 漫反射：Burley（跟原来的 render_mode diffuse_burley 一样）
 	vec3 h = normalize(VIEW + LIGHT);
@@ -66,10 +67,17 @@ void light() {
 	float fl = 1.0 - ndl;
 	float d = (1.0 + fd90 * fv * fv * fv * fv * fv) * (1.0 + fd90 * fl * fl * fl * fl * fl) * ndl;
 	vec3 lc = LIGHT_COLOR / PI;
+	// 夜里的「太阳」是月光（stage3d 从晚霞的暖色慢慢换过去，九十点钟还带着暖）：叶团一大片朝上朝外、秋天又亮，
+	// 照足了一树冠像自己发光。夜里树主要靠路灯照出来，月光只留一层
+	// （冬天不压：只剩花池里盖着雪的矮灌木，雪得跟地上的雪一样被月光照着）
+	if (LIGHT_IS_DIRECTIONAL && g_snow <= 0.0) {
+		lc *= 1.0 - 0.55 * g_night;
+	}
 	DIFFUSE_LIGHT += lc * d * att;
 	// 透光：太阳照得着的地方跟原来的 BACKLIGHT 一样（背着光那面透亮）；
 	// 照不着的地方（叶团自己、别的叶团挡住了太阳）原来就一点不透、只剩发蓝的天光，秋天的黄叶一乘就成了黑的——
 	// 叶子是透的，影子里也留一层带叶子色的光（冠里透过来、弹过来的）
-	float tr = LIGHT_IS_DIRECTIONAL ? mix(0.35, max(1.0 - d, 0.0), att) : max(1.0 - d, 0.0) * att;
+	// 路灯只透灯跟前那几团，远一点的背面不透（不然一盏十米的灯把整棵柳树从里往外照透）
+	float tr = LIGHT_IS_DIRECTIONAL ? mix(0.35, max(1.0 - d, 0.0), att) : max(1.0 - d, 0.0) * att * att * 0.8;
 	DIFFUSE_LIGHT += lc * BACKLIGHT * tr;
 }

@@ -219,8 +219,14 @@ func _apply_3d(sc: Dictionary) -> void:
 		a.body_3d = three
 	if three:
 		stage3d.set_look(scene_look())
-		stage3d.set_season(_season, weather.kind if weather != null else "")
+		stage3d.set_season(_season, _weather3d())
 		stage3d.set_time(minute, light.night)
+
+
+## 3D 那边要的是今天外头的天：人在楼里也照样下着（楼顶、窗外积雪，屋里有 _dry 的盒子挡着）。
+## 原来传 weather.kind：屋里那几张图是空的，于是从街上下着雪走进楼里，3D 还留着「下雪」；在楼里过到第二天，又成了不下——看进门的先后
+func _weather3d() -> String:
+	return weather.today() if weather != null else ""
 
 
 ## 对门在别的图上（楼上楼下、外地）：这张图上看不见 TA
@@ -279,7 +285,7 @@ func set_season(season: String, turn := -1) -> void:
 		weather.set_season(season, turn)
 	_season = season
 	if stage3d != null:
-		stage3d.set_season(season, weather.kind if weather != null else "")
+		stage3d.set_season(season, _weather3d())
 
 
 ## 时钟：决定昼夜（联机时 apply_world 自动调用；离线预览由 main 喂）

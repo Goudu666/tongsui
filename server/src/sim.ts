@@ -804,6 +804,17 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
 
 // ---------- 一天结束 → 跳到人生的下一个「被放大的一天」 ----------
 
+/**
+ * 睡前那一句。认真过的日子十天有八天是累狠了的，原来天天「累得倒头就睡」，日结卡头一行回回一样。
+ * 按日子轮着说，同一天两个人一样的还是并成一句（下面 sleeps 比的是这一句）
+ */
+var SLEEP_TIRED = ["累得倒头就睡", "沾上枕头就着了", "眼皮打架，没等关灯就睡了", "躺下就没了动静"];
+var SLEEP_FINE = ["睡得很香", "一觉睡到天亮", "睡得踏踏实实", "睡得安安稳稳"];
+function lifeSleepWords(turn: number, tired: boolean): string {
+  var list = tired ? SLEEP_TIRED : SLEEP_FINE;
+  return list[((turn * 7) % list.length + list.length) % list.length];
+}
+
 function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var out: LogEntry[] = [];
   var persons = s.persons!;
@@ -825,7 +836,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     // 该上学的日子一整天没去报到：班主任晚上找上门来（rules.yaml → growth.truant，world.ts → worldTruantDay）。那几段长的本来就打了折（乘 truant.x）
     var truant = worldTruantDay(s, c, ROLES[i]);
     if (truant < 0) lifeApplySelf(p, { mood: truant });
-    sleeps.push(truant < 0 ? "逃了一天学，晚上班主任找上门来，" + (tired ? "挨完说累得倒头就睡" : "挨了一顿说才睡下") : tired ? "累得倒头就睡" : "睡得很香");
+    sleeps.push(truant < 0 ? "逃了一天学，晚上班主任找上门来，" + (tired ? "挨完说累得倒头就睡" : "挨了一顿说才睡下") : lifeSleepWords(s.turn, tired));
     sleepers.push(p.name);
     if (p.dayStart) {
       var gain: Partial<Stats> = {};

@@ -17,6 +17,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
+const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const ServerConfig := preload("res://scripts/net/config.gd")
@@ -87,7 +88,7 @@ var _toast_over := false        ## 提示条是不是贴在顶上（开着弹窗
 var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
-var _scroll_saving := false  ## 长卷正在存图，再点不重来
+var _scroll_saving := false  ## 长卷 / 一生那张纸正在存图，再点不重来
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
@@ -2810,107 +2811,83 @@ func _show_scroll() -> void:
 	_primary(bar, "往下看", _show_ending_page)
 
 
-## 把整张长卷存进相册。桌面版相册写不进去就放游戏自己的目录；
-## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去
+## 把整张长卷存进相册
 func _save_scroll(scroll: Control) -> void:
+	_save_picture(scroll, "长卷", "scroll")
+
+
+## 把一张自己画的纸（长卷、一生那张）存进相册。桌面版相册写不进去就放游戏自己的目录；
+## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去。page 是存的时候在哪一页：存完人已经翻走了就不吭声
+func _save_picture(paper: Control, what: String, page: String) -> void:
 	if _scroll_saving:
 		return
 	_scroll_saving = true
 	_toast("正在存……")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if not is_instance_valid(scroll) or not scroll.is_inside_tree():
+	if not is_instance_valid(paper) or not paper.is_inside_tree():
 		_scroll_saving = false
 		return
-	var name := "同岁_长卷_%s.png" % Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	var name := "同岁_%s_%s.png" % [what, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")]
+	if OS.has_feature("web"):
+		# 网页上没有相册（get_system_dir 给的是「.」，存进去玩家也拿不到）：先存进浏览器里的 user://，再交给浏览器下载
+		var tmp := "user://" + name
+		var web_err: Error = await paper.save_png(tmp)
+		var bytes := FileAccess.get_file_as_bytes(tmp) if web_err == OK else PackedByteArray()
+		var ud := DirAccess.open("user://")
+		if ud != null:
+			ud.remove(name)
+		if not bytes.is_empty():
+			JavaScriptBridge.download_buffer(bytes, name, "image/png")
+		_scroll_saving = false
+		if _page_id == page:
+			_toast("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
+		return
 	var err := ERR_CANT_CREATE
 	var path := ""
 	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
-	if pictures != "":
+	# 没有相册：空串，或者给个「.」这样的相对路径（存进去的地方玩家找不着），都不往那儿存
+	if pictures != "" and pictures.is_absolute_path():
 		var dir := pictures.path_join("同岁")
 		if DirAccess.make_dir_recursive_absolute(dir) == OK:
 			path = dir.path_join(name)
-			err = await scroll.save_png(path)
+			err = await paper.save_png(path)
 	if err != OK and not OS.has_feature("mobile"):
-		err = await scroll.save_png("user://" + name)
+		err = await paper.save_png("user://" + name)
 		path = ProjectSettings.globalize_path("user://" + name)
 	_scroll_saving = false
-	if _page_id == "scroll":
-		_toast("长卷存好了：%s" % path if err == OK else "没能存进相册，截个屏吧。")
+	if _page_id == page:
+		_toast("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
 
 
 func _show_ending_page() -> void:
 	_leave_world()
 	_show_screen("ending")
-	# 左边是这一生怎么收的尾，右边是两个人的共同回忆
+	_scroll_saving = false  # 上一页没存完就被换掉了（纸跟着收走，那次存图不会再回来）：别让它一直占着
+	# 最上面是「一生」那张纸（ui/life_summary.gd）：一起走到的结局、两个人各自的一生、两个人之间
+	var paper := LifeSummary.new()
+	paper.name = "LifeSummary"
+	paper.setup(life, content, names, body.custom_minimum_size.x)
+	body.add_child(paper)
+	var tools := HBoxContainer.new()
+	tools.alignment = BoxContainer.ALIGNMENT_END
+	tools.add_theme_constant_override("separation", 40)
+	body.add_child(tools)
+	if _has_scroll():
+		var again_scroll := _quiet(tools, "再看一眼长卷", _show_scroll)
+		again_scroll.size_flags_horizontal = Control.SIZE_SHRINK_END
+		again_scroll.autowrap_mode = TextServer.AUTOWRAP_OFF  # Kit.button 默认会折行，缩在一排里宽度就成了 0
+	var save := _quiet(tools, "存成一张图", func(): _save_picture(paper, "一生", "ending"))
+	save.size_flags_horizontal = Control.SIZE_SHRINK_END
+	save.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# 纸底下：左边是再来一世（街坊记住的事、头一回走到、差一点、两个圆），右边是各自留给河畔里的老物件。
+	# 共同回忆已经串在纸上了（ui/life_summary.gd 的页脚），这里不再列一遍
 	var cols := _columns(body, 1.0, 1.1)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
-	left.add_child(_EndMark.new())
-	_label(left, "一生", 110, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	for e in life.get("log", []):
-		if e.kind == "end":
-			_label(left, str(e.text), 40, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	for line in duet.ending_lines():
-		_label(left, str(line), 34, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	_gap(left, 10)
-	var memories: Array = life.get("memories", [])
-	var card := Kit.card(P.OVERLAP, 44.0)
-	right.add_child(card)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 18)
-	card.add_child(col)
-	Kit.chip(col, "共同回忆", P.OVERLAP, 32)
-	if memories.is_empty():
-		_label(col, "（你们没有在同一件事上选到一起过）", 36, P.INK_SOFT)
-	else:
-		col.add_child(_MemoryLine.new(memories))
-	# 各自留给河畔里的老物件，跟共同回忆放一栏：都是这一世剩下的东西
-	legacy.left_behind(right)
-	if _has_scroll():
-		_quiet(right, "再看一眼长卷", _show_scroll)
 	# 服务器支持的话，再来一世；那样「回到标题」退成小字
 	if legacy.again(left):
 		_quiet(left, "回到标题", _show_title)
 	else:
 		_primary(left, "回到标题", _show_title)
-
-
-## 结局页顶上：两个圆完全叠在一起
-class _EndMark extends Control:
-	func _init() -> void:
-		custom_minimum_size = Vector2(0, 190)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		Kit.draw_pair(self, Vector2(size.x / 2.0, 100), 78.0, 26.0, 1.0, 3.0)
-
-
-## 共同回忆：一条时间线。记得清的是实心叠印色，褪色的只剩一个空圈和灰字
-class _MemoryLine extends Control:
-	const ROW := 76.0
-	var memories: Array = []
-
-	func _init(p_memories: Array) -> void:
-		memories = p_memories
-		custom_minimum_size = Vector2(0, memories.size() * ROW + 8.0)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var f := P.font()
-		var x := 22.0
-		draw_line(Vector2(x, ROW * 0.5), Vector2(x, (memories.size() - 0.5) * ROW), Color(P.INK, 0.5), 2.0)
-		for i in memories.size():
-			var m: Dictionary = memories[i]
-			var vivid := int(m.vivid) > 0
-			var c := Vector2(x, (i + 0.5) * ROW)
-			draw_circle(c, 14.0, P.PAPER, true, -1.0, true)
-			if vivid:
-				draw_circle(c + Vector2(2, 2), 11.0, P.MEI, true, -1.0, true)
-				draw_circle(c, 11.0, P.OVERLAP, true, -1.0, true)
-			else:
-				draw_arc(c, 10.0, 0, TAU, 20, P.INK_SOFT, 2.0, true)
-			var age := "%d 岁" % int(m.age)
-			draw_string(f, c + Vector2(34, 13), age, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, P.INK_SOFT)
-			var text := str(m.title) + ("" if vivid else "（已褪色）")
-			draw_string(f, c + Vector2(150, 14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, P.INK if vivid else P.INK_SOFT)
+	legacy.left_behind(right)

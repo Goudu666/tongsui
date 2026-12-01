@@ -645,6 +645,8 @@ interface LogEntry {
   gains?: { [R in Role]?: Partial<Stats> };
   /** 这件事里做过的检定 */
   checks?: { [R in Role]?: CheckResult };
+  /** 一天的小结：这一天收工时走在哪条路上（tracks 的 id），和上回记下的（关口的 results.track 或前面哪天的 track）不一样才有 */
+  track?: { [R in Role]?: string };
   /** 一天的小结：每个人朝下一道关挪了多少（world.ts 的 worldDayGoal） */
   goal?: { [R in Role]?: DayGoal };
   /** 一天的小结：每个人今天的时间花在了哪（一回一回做的、做到点的、上学上班），只发给客户端，不进长卷 */

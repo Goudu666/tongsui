@@ -10,15 +10,19 @@ extends CanvasLayer
 ## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
-## 哪张图有 3D：BUILDERS（现在只有楼下这条街，street3d.gd）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
+## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Street3D := preload("res://scripts/world3d/street3d.gd")
+const Building3D := preload("res://scripts/world3d/building3d.gd")
+const River3D := preload("res://scripts/world3d/river3d.gd")
+const Primary3D := preload("res://scripts/world3d/primary3d.gd")
+const Middle3D := preload("res://scripts/world3d/middle3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 
-const BUILDERS := {"street": Street3D}
+const BUILDERS := {"street": Street3D, "building": Building3D, "river": River3D, "primary": Primary3D, "middle": Middle3D}
 const DIST := 15.0    ## 相机离人走的那条线多远（米）
 const LIFT := 2.6     ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
@@ -33,6 +37,9 @@ const VIDEO_CFG := "user://video.cfg"
 const SLOW_MS := 45.0       ## 平均一帧超过这么久（不到 22 帧）算太卡
 const WATCH_SKIP := 1.5     ## 刚搭好的头一秒半不算（编译 shader、建阴影图会卡一下）
 const WATCH_LEN := 4.0      ## 量多久
+const WATCH_CAP := 0.25     ## 一帧最多算这么久：搭一张新图、编 shader 偶尔卡一下，不该一帧就把平均拉过线（真慢的机器每帧都慢，照样退）
+## 菜单里每选一次画面就加一：自动模式该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
+static var _watch_gen := 0
 
 signal fell_back            ## 自动模式测出太卡，刚退回 2D（world_view 换回 2D、提示一句）
 
@@ -40,6 +47,7 @@ var _watch_t := 0.0
 var _watch_sum := 0.0
 var _watch_n := 0
 var _watched := false
+var _seen_gen := 0
 
 var world: Node = null          ## world_view
 var vp: SubViewport             ## 实时 3D
@@ -55,6 +63,9 @@ const FIG_LAYER := 2            ## 人身上多一层渲染层，补光只照这
 var env: Environment
 var sky: ProceduralSkyMaterial
 var set3d: Node3D = null        ## 眼前这张图的 3D（builder 搭出来的）
+var _sets: Dictionary = {}      ## 图 id -> 搭好的 3D（不在眼前的藏着）
+var _recent: Array = []         ## 最近去过的有 3D 的图，最后一个是眼前这张
+const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里，再加一张）
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
@@ -230,6 +241,7 @@ static func set_mode(m: String, save := true) -> void:
 	_load_mode()
 	mode = m if m in ["auto", "on", "off"] else "auto"
 	auto_off = false
+	_watch_gen += 1
 	if save:
 		_save_mode()
 
@@ -241,14 +253,18 @@ static func _save_mode() -> void:
 	cf.save(VIDEO_CFG)
 
 
-## 自动模式：3D 开着的头几秒量平均帧时间，太卡就记下来、退回 2D（一次运行只量一回）
+## 自动模式：3D 开着的头几秒量平均帧时间，太卡就记下来、退回 2D（一次运行只量一回；菜单里再选一次就再量）
 func _watch(delta: float) -> void:
+	if _seen_gen != _watch_gen:
+		_seen_gen = _watch_gen
+		_watched = false
+		_restart_watch()
 	if _watched or mode != "auto" or auto_off:
 		return
 	_watch_t += delta
 	if _watch_t < WATCH_SKIP:
 		return
-	_watch_sum += delta
+	_watch_sum += minf(delta, WATCH_CAP)
 	_watch_n += 1
 	if _watch_t < WATCH_SKIP + WATCH_LEN:
 		return
@@ -261,16 +277,22 @@ func _watch(delta: float) -> void:
 		fell_back.emit()
 
 
-## 换图：有 3D 的搭起来（同一张图不重搭），没有的整层藏起来、2D 接手
+## 从头量：跳过头一秒半再量四秒
+func _restart_watch() -> void:
+	_watch_t = 0.0
+	_watch_sum = 0.0
+	_watch_n = 0
+
+
+## 换图：有 3D 的搭起来，没有的整层藏起来、2D 接手。
+## 搭好的图按 id 留着（最多 KEEP_SETS 张，最久没去的先拆）：楼下 ↔ 楼里是一天来回好几趟的路，
+## 每回都在主线程上整张重搭（几千个方块、一棵树十几团叶子）要卡一下。走到没有 3D 的图上也只是藏起来；
+## 换成 2D、自动模式测出太卡，才真拆掉腾内存
 func show_scene(sc: Dictionary) -> void:
 	var id := str(sc.get("id", ""))
 	if not supports(id):
-		# 只是走到了没有 3D 的图上（楼里、河边……）：街收起来不拆。街是一天来回好几趟的地方，
-		# 每回下楼都在主线程上整条重搭一遍（几千个方块、一棵树十几团叶子）要卡一下。
-		# 换成 2D、自动模式测出太卡，才真拆掉腾内存
-		if want_3d() and set3d != null:
-			set3d.visible = false
-			_free_folks()
+		if want_3d():
+			_hide_set()
 		else:
 			_clear()
 		visible = false
@@ -287,12 +309,32 @@ func show_scene(sc: Dictionary) -> void:
 	var floors: Array = sc.get("floors", [760])
 	ground_y = float(floors[-1])
 	if id != scene_id or set3d == null:
-		_clear()
+		_hide_set()
 		scene_id = id
-		set3d = BUILDERS[id].new()
-		root3d.add_child(set3d)
-		set3d.build(sc, look, season)
+		set3d = _sets.get(id)
+		if set3d == null or not is_instance_valid(set3d):
+			set3d = BUILDERS[id].new()
+			set3d.stage = self
+			root3d.add_child(set3d)
+			set3d.build(sc, look, season)
+			_sets[id] = set3d
+			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
+			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
+			if not _watched:
+				_restart_watch()
+		_recent.erase(id)
+		_recent.append(id)
+		while _recent.size() > KEEP_SETS:
+			var old: String = _recent.pop_front()
+			if _sets.has(old) and is_instance_valid(_sets[old]):
+				(_sets[old] as Node).queue_free()
+			_sets.erase(old)
 		_lamps = set3d.lamps if "lamps" in set3d else []
+		# 藏着的时候年代、季节可能变过：拿出来先对一遍
+		if set3d.has_method("set_look"):
+			set3d.set_look(look)
+		if set3d.has_method("set_season"):
+			set3d.set_season(season)
 	set3d.visible = true
 	_apply_time()
 	_apply_season()
@@ -303,10 +345,24 @@ func show_scene(sc: Dictionary) -> void:
 		_sync_actors(0.0)
 
 
+## 眼前这张图收起来（留着下回用），街坊路人拆掉（下张图的人不一样）
+func _hide_set() -> void:
+	if set3d != null and is_instance_valid(set3d):
+		set3d.visible = false
+	set3d = null
+	scene_id = ""
+	_lamps = []
+	_free_folks()
+
+
+## 全拆：换成 2D、自动模式退回 2D
 func _clear() -> void:
-	if set3d != null:
-		set3d.queue_free()
-		set3d = null
+	for s in _sets.values():
+		if is_instance_valid(s):
+			(s as Node).queue_free()
+	_sets.clear()
+	_recent.clear()
+	set3d = null
 	scene_id = ""
 	_lamps = []  # 路灯跟着 set3d 一起拆了；留着的话换图/退回 2D 以后 _apply_lamps 每帧碰已释放的灯
 	_free_folks()
@@ -408,6 +464,7 @@ func _process(delta: float) -> void:
 		return
 	_sync_camera()
 	_sync_actors(delta)
+	_bakes_left = LITE_BAKES_PER_FRAME
 	_sync_folks()
 	if set3d.has_method("tick"):
 		set3d.tick(delta, cam.global_position.x)
@@ -438,7 +495,10 @@ func _sync_camera() -> void:
 	cam.rotation = Vector3.ZERO
 	cam.size = h * NEAR / DIST
 	cam.frustum_offset = Vector2(0.0, -LIFT * NEAR / DIST)
-	post.set_shader_parameter("focus_y", focus_line(ground_y, center.y, view.y))
+	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
+	var me = world.me() if world.has_method("me") else null
+	var feet_y: float = me.position.y if me != null else ground_y
+	post.set_shader_parameter("focus_y", focus_line(feet_y, center.y, view.y))
 
 
 ## 移轴对准的那条线在屏幕上的高度（0 顶 1 底）：人身子的正中（地面往上半个大人），人比身后的墙清楚
@@ -518,6 +578,14 @@ func _sync_folks() -> void:
 	var street = world.street
 	if street == null:
 		return
+	var mains: Array = []
+	for r in figures:
+		var mf: Node3D = figures[r]
+		if is_instance_valid(mf) and mf.visible:
+			mains.append(mf.position.x)
+	if mains.is_empty():
+		mains.append(cam.position.x)
+	var shadow := _shadow_dir()
 	var live := {}
 	var nodes: Array = []
 	nodes.append_array(street._people)
@@ -563,6 +631,8 @@ func _sync_folks() -> void:
 			# 后道、前道都走在人跟前那一溜空地上（z 0.4~1.1）：人身后 -1.15~-0.23 摆满了摊子、桌凳、冰柜、
 			# 邮筒、树，原来后道放在 -0.75 正好从这些东西里头穿过去；再往前是路灯杆（1.14 起）
 			z = 0.6 if n.position.y < ground_y else 0.92
+			# 两道只隔三十来厘米：后道的人偶小一号（和 2D 里一样），迎面对穿时肩膀不打架，也读得出前后
+			f.scale = Vector3.ONE * FIG_SCALE * (0.9 if n.position.y < ground_y else 1.0)
 		elif "_flip" in n:
 			dir = -1 if n._flip else 1
 		f.position = to3d(Vector2(x, ground_y), z)
@@ -573,11 +643,89 @@ func _sync_folks() -> void:
 		if f.loop != want:
 			f.loop_t = 0.0
 		f.loop = want
-		f.visible = n.visible
+		_folk_lod(f, n.visible, mains, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):
 			folk_figs[n].queue_free()
 			folk_figs.erase(n)
+
+
+## 人多的镜头（校门口、楼道、街上）大半的开销在小人身上：一个手办二十来节、每节一圈描边、再进一遍阴影图。
+## 街坊、路人照远近分三档（主角不动）：
+##   跟主角隔得近（LOD_NEAR 以内）：手办原样；
+##   离主角远（过了 LOD_FAR；中间那一截保持原样，不在人跟前来回换）、或者人在镜头外只有影子落进来：低模（figure3d.set_lite，
+##     还是那些网格和勾线，并成几块，只丢了布的细织纹和下摆缝线，远处看不出来）；
+##   出了镜头、影子也落不进镜头：整个藏起来，不进阴影图、不摆姿势。
+## folk_lod 关掉就全是手办（性能探针对比用）。
+var folk_lod := true
+## 头一回换低模要现并一次（约 0.8 个人偶的搭建时间，在主线程上）：一帧最多并这么多个，轮不上的先照旧用全模，
+## 不然一进图、一群路人进画面，几个人同一帧一起并，手机上卡一下
+const LITE_BAKES_PER_FRAME := 1
+var _bakes_left := LITE_BAKES_PER_FRAME
+const LOD_NEAR := 2.5   ## 米（默认镜头一米一百六十像素：两米半是小半个屏幕）
+const LOD_FAR := 3.5
+const CULL_PAD := 0.9   ## 镜头框外再留这么宽（米）才算出了镜头：半个身子、伸出去的胳膊还在框里
+
+
+func _folk_lod(f: Node3D, shown: bool, mains: Array, shadow: Vector2) -> void:
+	if not folk_lod:
+		if f.lite:
+			f.set_lite(false)
+		f.visible = shown
+		f.set_process(true)
+		return
+	var x := f.position.x
+	var fr := _frame_x(f.position.z)
+	var on_screen := x > fr.x - CULL_PAD and x < fr.y + CULL_PAD
+	var reach := on_screen
+	if not reach and shadow != Vector2.ZERO:
+		# 影子从脚底拖到影子尖：这一截落没落进镜头（影子往后墙那边去，那儿镜头框更宽，按影子尖的深度量）
+		var h: float = f.height * f.scale.y + 0.15
+		var tip := x + shadow.x * h
+		var fb := _frame_x(f.position.z + shadow.y * h)
+		reach = maxf(x, tip) > fb.x - CULL_PAD and minf(x, tip) < fb.y + CULL_PAD
+	shown = shown and reach
+	f.visible = shown
+	f.set_process(shown)  # 藏着的不摆姿势；再露面前姿势还是走之前的，几帧就追上（那时还在框外）
+	if not shown:
+		return
+	var near := INF
+	for mx in mains:
+		near = minf(near, absf(x - float(mx)))
+	if not on_screen:
+		if not f.lite:
+			_to_lite(f)  # 只有影子在镜头里：低模的影子和手办一模一样
+	elif f.lite and near < LOD_NEAR:
+		f.set_lite(false)
+	elif not f.lite and near > LOD_FAR:
+		_to_lite(f)
+
+
+## 换低模：并过的直接换；没并过的这一帧还有名额才并，没名额就下帧再说（先照旧全模）
+func _to_lite(f: Node3D) -> void:
+	if not f.lite_ready():
+		if _bakes_left <= 0:
+			return
+		_bakes_left -= 1
+	f.set_lite(true)
+
+
+## 镜头框在 Z = z 那个面上的左右边（世界 x，米）
+func _frame_x(z: float) -> Vector2:
+	var aspect := float(vp.size.x) / maxf(1.0, float(vp.size.y))
+	var half := cam.size * 0.5 * aspect * maxf(cam.position.z - z, NEAR) / NEAR
+	return Vector2(cam.position.x - half, cam.position.x + half)
+
+
+## 太阳（夜里是月光）的影子往哪拖：人每高 1 米，影子尖在地上挪 (x, z) 米；太阳贴着地平线时按 6 倍封顶
+func _shadow_dir() -> Vector2:
+	if sun == null or not sun.shadow_enabled or not sun.visible:
+		return Vector2.ZERO
+	var d := -(sun.global_transform if sun.is_inside_tree() else sun.transform).basis.z
+	if d.y > -0.02:
+		return Vector2.ZERO
+	var v := Vector2(d.x, d.z) / -d.y
+	return v.limit_length(6.0)
 
 
 ## 街坊长什么样：按 id 挑一套（衣服颜色、身高、胖瘦、发型）；行当决定手上干什么

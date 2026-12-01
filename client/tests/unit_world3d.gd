@@ -224,6 +224,18 @@ func _initialize() -> void:
 	stl._apply_time()
 	stl._folk_lod(folk, true, mains, stl._shadow_dir())
 	check(folk.visible and folk.lite, "框外的人影子落进镜头：留着影子（低模）")
+	# 头一回换低模要现并：一帧的名额用完了就先照旧手办，下一帧有名额再并
+	folk.build("folk", "young", stl._folk_look(who))
+	folk.position.x = 10.0 + Stage3D.LOD_FAR + 1.0
+	stl._bakes_left = 0
+	stl._folk_lod(folk, true, mains, sh)
+	check(folk.visible and not folk.lite, "这一帧没名额：还没并的先照旧手办")
+	stl._bakes_left = Stage3D.LITE_BAKES_PER_FRAME
+	stl._folk_lod(folk, true, mains, sh)
+	check(folk.lite and stl._bakes_left == Stage3D.LITE_BAKES_PER_FRAME - 1, "有名额就并、用掉一个")
+	folk.set_lite(false)
+	stl._folk_lod(folk, true, mains, sh)
+	check(folk.lite and stl._bakes_left == Stage3D.LITE_BAKES_PER_FRAME - 1, "并过的再换不占名额")
 	stl.folk_lod = false
 	stl._folk_lod(folk, true, mains, sh)
 	check(folk.visible and not folk.lite and folk.is_processing(), "关掉分档就全是手办")

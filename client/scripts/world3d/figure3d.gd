@@ -1961,6 +1961,11 @@ func _fig_xf(n: Node3D) -> Transform3D:
 	return xf
 
 
+## 低模并好了没有（并好了换过去不花时间；没并的头一回换要现并）
+func lite_ready() -> bool:
+	return _lite_of != null and _lite_of == j.get("root")
+
+
 ## 骨头跟着关节走（关节还是 animate 在摆，骨头每帧抄一遍）
 func _pose_lite() -> void:
 	if _skel == null:

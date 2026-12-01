@@ -64,7 +64,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	set_season(season)
 
 
-## 合批（照楼里的办法）：没有花纹、只差底色的素料并成两种，底色（线性）乘进顶点色。
+## 合批（照楼里的办法）：没有花纹、只差底色的素料并成两种，底色（原样，不转线性）乘进顶点色。
 ## 兼容渲染器每盏灯每个网格多画一遍，少几个网格夜里 draw call 就少一大截
 const MERGE := {
 	"paper": "matte", "sign_ink": "matte", "sign_red": "matte", "rubber": "matte", "chalk": "matte", "goods": "matte",
@@ -81,7 +81,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 			continue
 		var arr: Array = (_st[key] as SurfaceTool).commit_to_arrays()
 		var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
-		var base := Color(str(d[1])).srgb_to_linear()
+		var base := Color(str(d[1]))  # 原样：兼容渲染器不把 source_color 转线性，乘进顶点色也不能转
 		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
 		if cols.size() != n:

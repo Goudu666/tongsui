@@ -59,10 +59,12 @@ void fragment() {
 	vec2 q = p * vec2(1.6, 3.2) + vec2(t * 0.3, t * 0.12);
 	float n0 = noise(q);
 	g += vec2(noise(q + vec2(0.07, 0.0)) - n0, noise(q + vec2(0.0, 0.07)) - n0) * 0.9;
-	// 下雨：一层更碎的点
-	vec2 r = wpos.xz * 9.0 + vec2(t * 2.0, -t * 1.3);
-	float rn = noise(r);
-	g += vec2(noise(r + vec2(0.11, 0.0)) - rn, noise(r + vec2(0.0, 0.11)) - rn) * 2.2 * g_wet;
+	// 下雨：一层更碎的点（不下雨不算：整片水面每个像素省三次噪声）
+	if (g_wet > 0.0) {
+		vec2 r = wpos.xz * 9.0 + vec2(t * 2.0, -t * 1.3);
+		float rn = noise(r);
+		g += vec2(noise(r + vec2(0.11, 0.0)) - rn, noise(r + vec2(0.0, 0.11)) - rn) * 2.2 * g_wet;
+	}
 	// 远了波纹细得看不出，压平一点（也免得远处闪）
 	g *= 1.0 / (1.0 + dist * 0.025);
 	float ice = smoothstep(0.25, 0.33, g_snow);
@@ -82,14 +84,17 @@ void fragment() {
 	float m = noise(wpos.xz * 0.12 + vec2(t * 0.02, 0.0));
 	vec3 body = mix(deep, murk, smoothstep(0.35, 0.9, m) * 0.6);
 
-	// 冰：灰白、有一道道裂纹；下雪了盖白
-	vec2 ip = wpos.xz * 0.45;
-	float c1 = abs(noise(ip) - 0.5);
-	float c2 = abs(noise(ip * 2.3 + 7.0) - 0.5);
-	float crack = 1.0 - smoothstep(0.0, 0.025, min(c1, c2 * 1.4));
-	vec3 icec = mix(vec3(0.42, 0.5, 0.55), vec3(0.6, 0.66, 0.7), noise(wpos.xz * 0.3));
-	icec = mix(icec, icec * 0.72, crack * 0.8);
-	icec = mix(icec, vec3(0.86, 0.88, 0.92), smoothstep(0.6, 1.0, g_snow) * smoothstep(0.3, 0.7, noise(wpos.xz * 0.8)));
+	// 冰：灰白、有一道道裂纹；下雪了盖白（没结冰不算）
+	vec3 icec = vec3(0.0);
+	if (ice > 0.0) {
+		vec2 ip = wpos.xz * 0.45;
+		float c1 = abs(noise(ip) - 0.5);
+		float c2 = abs(noise(ip * 2.3 + 7.0) - 0.5);
+		float crack = 1.0 - smoothstep(0.0, 0.025, min(c1, c2 * 1.4));
+		icec = mix(vec3(0.42, 0.5, 0.55), vec3(0.6, 0.66, 0.7), noise(wpos.xz * 0.3));
+		icec = mix(icec, icec * 0.72, crack * 0.8);
+		icec = mix(icec, vec3(0.86, 0.88, 0.92), smoothstep(0.6, 1.0, g_snow) * smoothstep(0.3, 0.7, noise(wpos.xz * 0.8)));
+	}
 
 	ALBEDO = mix(body * (1.0 - fres), icec, ice);
 	EMISSION = sky * fres * refl * (1.0 - ice * 0.7);

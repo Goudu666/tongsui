@@ -464,6 +464,7 @@ func _process(delta: float) -> void:
 		return
 	_sync_camera()
 	_sync_actors(delta)
+	_bakes_left = LITE_BAKES_PER_FRAME
 	_sync_folks()
 	if set3d.has_method("tick"):
 		set3d.tick(delta, cam.global_position.x)
@@ -657,6 +658,10 @@ func _sync_folks() -> void:
 ##   出了镜头、影子也落不进镜头：整个藏起来，不进阴影图、不摆姿势。
 ## folk_lod 关掉就全是手办（性能探针对比用）。
 var folk_lod := true
+## 头一回换低模要现并一次（约 0.8 个人偶的搭建时间，在主线程上）：一帧最多并这么多个，轮不上的先照旧用全模，
+## 不然一进图、一群路人进画面，几个人同一帧一起并，手机上卡一下
+const LITE_BAKES_PER_FRAME := 1
+var _bakes_left := LITE_BAKES_PER_FRAME
 const LOD_NEAR := 2.5   ## 米（默认镜头一米一百六十像素：两米半是小半个屏幕）
 const LOD_FAR := 3.5
 const CULL_PAD := 0.9   ## 镜头框外再留这么宽（米）才算出了镜头：半个身子、伸出去的胳膊还在框里
@@ -689,11 +694,20 @@ func _folk_lod(f: Node3D, shown: bool, mains: Array, shadow: Vector2) -> void:
 		near = minf(near, absf(x - float(mx)))
 	if not on_screen:
 		if not f.lite:
-			f.set_lite(true)  # 只有影子在镜头里：低模的影子和手办一模一样
+			_to_lite(f)  # 只有影子在镜头里：低模的影子和手办一模一样
 	elif f.lite and near < LOD_NEAR:
 		f.set_lite(false)
 	elif not f.lite and near > LOD_FAR:
-		f.set_lite(true)
+		_to_lite(f)
+
+
+## 换低模：并过的直接换；没并过的这一帧还有名额才并，没名额就下帧再说（先照旧全模）
+func _to_lite(f: Node3D) -> void:
+	if not f.lite_ready():
+		if _bakes_left <= 0:
+			return
+		_bakes_left -= 1
+	f.set_lite(true)
 
 
 ## 镜头框在 Z = z 那个面上的左右边（世界 x，米）

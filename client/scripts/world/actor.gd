@@ -77,6 +77,9 @@ const ACTION_LOOP := {
 	"buy_console": "carry", "buy_tape": "carry", "buy_pc": "carry",
 	# 人际圈子（content/circle.yaml）：攒门路的几样
 	"class_help": "chalk", "help_neighbor": "carry", "visit_kin": "talk", "treat": "eat",
+	# 本事（content/skills.yaml）：上课的几样，开夜班出租是手上忙
+	"learn_swim": "exercise", "learn_taiji": "exercise", "learn_cook": "cook", "english_corner": "read", "learn_english": "read",
+	"learn_computer": "type", "learn_ledger": "write", "learn_craft": "fix", "learn_drive": "type", "night_cab": "type",
 }
 ## 上学 / 上班（duty）按在哪个点上：坐办公桌敲电脑、修车铺修车、早点铺出摊…（没写的就招手进门）
 const DUTY_LOOP := {

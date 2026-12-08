@@ -365,6 +365,7 @@ actions:
     requires: { minAge: 18, maxAge: 29, notFlags: [uni_away, uni_near, uni_abroad, army], hours: [1110, 1290] }
     needs: { energy: -14, mood: -4 }
     stats: { mind: 0.45 }
+    learns: diploma   # 上满八回、考过了是一张夜大文凭（content/skills.yaml）：升职、转行那几条线低几分
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 教室里坐的都是下了班的人。你们俩挨着，一个记笔记，一个替另一个盯着别睡着。 }
 
   # 走上的路开出来的营生：下了班的那一段，拿时间换钱，冲 30 岁安家、45 岁、70 岁那几道要钱的关。
@@ -921,3 +922,103 @@ actions:
     stats: { charm: 0.12 }
     tie: { flag: tie_house, times: 3 }
     together: { needs: { mood: 3 }, bond: { close: 1 }, text: 一桌四个人，两个是你们俩。酒是你们倒的，话是人家说的。 }
+
+  # ---- 本事（content/skills.yaml，docs/SKILLS.md）：报名、一回一回去上、上满了（要考的考过了）拿到手 ----
+  # 带 learns 的行动上一回记一回。学费写在 skills.yaml，头一回去的时候交。都是菜单上点的事：
+  # 不点菜单的机器人、影子、旧安装包轮不到，校准过的活法数不动（夜校是原来就有的，见上面 night_class）。
+  # 上课那一回长的属性按 rules.yaml 的 growth.learnFloor 托底：学新东西，属性再满也还长得动。
+  # 河里学的，不要钱：扑腾四个下午
+  - id: learn_swim
+    label: 下河学游泳
+    menu: true
+    minutes: 90
+    requires: { minAge: 7, maxAge: 45, hours: [600, 1110] }
+    needs: { energy: -12, hunger: -8, mood: 5 }
+    stats: { body: 0.4 }
+    learns: swim
+    together: { needs: { mood: 6 }, bond: { close: 1, sync: 1 }, text: 两个人扒着同一块石头练蹬腿，水花全溅在对方脸上。 }
+  # 家里饭桌边学的（搬出去以后在自己的灶上）：做出来的这一顿自己吃
+  - id: learn_cook
+    label: 学着做一顿饭
+    menu: true
+    minutes: 60
+    requires: { minAge: 10, maxAge: 45, hours: [930, 1200] }
+    needs: { hunger: 30, energy: -6, mood: 3 }
+    stats: { charm: 0.15, mind: 0.1 }
+    learns: cook
+    together: { needs: { mood: 6 }, bond: { close: 2 }, text: 一个切，一个炒。盐放了两回，谁也没告诉谁，吃的时候都没吭声。 }
+  # 外语：中学里放了学跟着录音机念，成年以后过桥上夜班。两处学的是同一样，回数接着算
+  - id: english_corner
+    label: 放了学跟读外语
+    menu: true
+    minutes: 90
+    requires: { minAge: 12, maxAge: 17, hours: [930, 1110] }
+    needs: { energy: -9, mood: -3 }
+    stats: { mind: 0.3, charm: 0.1 }
+    learns: english
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一台录音机两个人听。放一句，按停，一人念一遍，互相挑毛病。 }
+  - id: learn_english
+    label: 上外语夜班
+    menu: true
+    minutes: 120
+    requires: { minAge: 18, maxAge: 45, hours: [1080, 1290] }
+    needs: { energy: -11, mood: -3 }
+    stats: { mind: 0.3, charm: 0.1 }
+    learns: english
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 老师点人起来念课文。点到一个，另一个在底下用口型提词。 }
+  - id: learn_computer
+    label: 上电脑班
+    menu: true
+    minutes: 120
+    requires: { minAge: 15, maxAge: 55, hours: [1080, 1290] }
+    needs: { energy: -9, mood: -1 }
+    stats: { mind: 0.35 }
+    learns: computer
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一台机器两个人轮着用。你打一行，我打一行，谁慢了谁请汽水。 }
+  - id: learn_ledger
+    label: 上会计班
+    menu: true
+    minutes: 120
+    requires: { minAge: 18, maxAge: 50, hours: [1080, 1290] }
+    needs: { energy: -10, mood: -4 }
+    stats: { mind: 0.35 }
+    learns: ledger
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一道题两个人各算一遍，数对不上。从头再算，错的是同一行。 }
+  # 自行车铺的师傅带：谁都能学，学出来是一张等级证
+  - id: learn_craft
+    label: 跟师傅学全套
+    menu: true
+    minutes: 120
+    requires: { minAge: 16, maxAge: 50, hours: [930, 1290] }
+    needs: { energy: -13, mood: -1 }
+    stats: { body: 0.2, mind: 0.2 }
+    learns: grade
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 师傅只示范一遍。一个记住了前一半，一个记住了后一半，凑起来正好。 }
+  # 驾校在桥头车站边上（外地的在车站）。学费最贵，考下来能开夜班出租
+  - id: learn_drive
+    label: 去驾校学车
+    menu: true
+    minutes: 120
+    requires: { minAge: 18, maxAge: 55, hours: [930, 1200] }
+    needs: { energy: -10, mood: -2 }
+    stats: { body: 0.1, mind: 0.15 }
+    learns: license
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一辆教练车，一个练，一个在后座等。教练训前头那个，后头那个跟着缩脖子。 }
+  # 有驾照的人下了班的营生：比别的路上那一样（两个钟头 2 块）多挣一块
+  - id: night_cab
+    label: 开夜班出租
+    minutes: 120
+    money: 3
+    requires: { minAge: 22, maxAge: 59, flags: [sk_license], hours: [1110, 1320] }
+    needs: { energy: -15, mood: -2 }
+    stats: { charm: 0.05 }
+  # 公园空地上，早上跟着队伍比划：不要钱，四十五岁以后才有耐心学
+  - id: learn_taiji
+    label: 跟着打太极
+    menu: true
+    minutes: 60
+    requires: { minAge: 45, hours: [390, 600] }
+    needs: { energy: -4, mood: 4 }
+    stats: { body: 0.3 }
+    learns: taiji
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 两个人站在队尾跟着比划。转身的时候一个朝左，一个朝右，脸对了脸。 }

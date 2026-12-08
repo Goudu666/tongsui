@@ -97,7 +97,7 @@ const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
-const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie"];
+const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns"];
 const ACTION_REQ_KEYS = ["minAge", "maxAge", "owner", "hours", "flags", "notFlags", "kidAge", "home"];
 const TOGETHER_KEYS = ["needs", "bond", "text"];
 // 规则代码（server/src/sim.ts、world.ts）里按名字写死的行动和标记：影子靠这些行动过日子，天赋效果靠这些标记生效。
@@ -576,7 +576,7 @@ const rules = load("rules.yaml");
   };
   // 可以不写的：bond.pullMoneyBy（塞钱的上限按塞的那个人的家境，docs/MEANS.md 第九节）、locks（锁上那句按标记换）
   // daily.flagDuty：带着某个标记的人日程跟着变（server/src/outside.ts），点位等地图读完再查
-  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight", "truant"] };
+  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight", "truant", "learnFloor"] };
   checkKeys("rules", rules, [...Object.keys(need), "locks"]);
   for (const [sec, keys] of Object.entries(need)) {
     if (!rules?.[sec]) { errors.push(`rules.yaml: 缺少 ${sec}`); continue; }
@@ -799,6 +799,47 @@ const home = { items: [] };
   }
 }
 const homeItem = new Map(home.items.map((it) => [it.id, it]));
+// ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
+// 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；
+// 这里先把表读进来、查形状，行动的 learns 要认得出本事的 id
+const SKILL_KEYS = ["id", "name", "learn", "can", "got", "times", "fee", "from", "exam", "lines"];
+const skillsRaw = load("skills.yaml") ?? {};
+checkKeys("skills.yaml", skillsRaw, ["many", "skills"]);
+const tlen = (t) => [...String(t ?? "")].length;
+const skills = {
+  many: skillsRaw.many ?? 3,
+  list: (skillsRaw.skills ?? []).map((k, i) => {
+    const at = `skills#${k.id ?? i}`;
+    checkKeys(at, k, SKILL_KEYS);
+    if (!/^[a-z]+$/.test(k.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 sk_<id>）`);
+    for (const [key, max] of [["name", 5], ["learn", 4], ["can", 7], ["got", 45]]) {
+      if (!k[key] || typeof k[key] !== "string") errors.push(`${at}.${key}: 缺少文字`);
+      else if (tlen(k[key]) > max) errors.push(`${at}.${key}: ${tlen(k[key])} 字，超过 ${max} 字（${k[key]}）`);
+    }
+    if (/\d{4}|[一二三四五六七八九〇零]{4}年/.test(String(k.got))) errors.push(`${at}.got: 不写年份`);
+    if (!(Number.isInteger(k.times) && k.times >= 2 && k.times <= 12)) errors.push(`${at}.times: 2~12 的整数（上几回）`);
+    if (k.fee !== undefined && !(typeof k.fee === "number" && k.fee >= 0 && k.fee <= 60)) errors.push(`${at}.fee: 0~60 块`);
+    if (k.from !== undefined && !(Number.isInteger(k.from) && k.from >= 1900 && k.from <= 2100)) errors.push(`${at}.from: 年份`);
+    let exam = null;
+    if (k.exam !== undefined) {
+      checkKeys(`${at}.exam`, k.exam, ["score", "dc", "fail"]);
+      const sc = k.exam?.score ?? {};
+      for (const sk of Object.keys(sc)) if (!["body", "mind", "charm"].includes(sk)) errors.push(`${at}.exam.score: 只考 body / mind / charm（不认识 "${sk}"）`);
+      const sum = Object.values(sc).reduce((a, b) => a + b, 0);
+      if (!Object.keys(sc).length || Math.abs(sum - 1) > 1e-6) errors.push(`${at}.exam.score: 权重加起来要是 1`);
+      if (!(typeof k.exam?.dc === "number" && k.exam.dc >= 1 && k.exam.dc <= 10)) errors.push(`${at}.exam.dc: 1~10（和属性一个口径）`);
+      if (!k.exam?.fail || tlen(k.exam.fail) > 6) errors.push(`${at}.exam.fail: 必填，不过 6 个字（没考过飘的字）`);
+      exam = { score: sc, dc: k.exam?.dc, fail: k.exam?.fail };
+    }
+    produced.add(`sk_${k.id}`);
+    return { id: k.id, name: k.name, learn: k.learn, can: k.can, got: k.got, times: k.times, fee: k.fee ?? 0, from: k.from ?? null, exam, lines: k.lines ?? {} };
+  }),
+};
+if (new Set(skills.list.map((k) => k.id)).size !== skills.list.length) errors.push("skills.yaml: id 重复");
+if (!(Number.isInteger(skills.many) && skills.many >= 2)) errors.push("skills.yaml: many 是学到手几样算「技多不压身」（2 以上的整数）");
+produced.add("sk_many");
+const skillById = new Map(skills.list.map((k) => [k.id, k]));
+const skillTaught = new Set();
 // ---------- 人际圈子（circle.yaml，docs/CIRCLE.md）：门路 tie_* 和欠的人情 owe_* ----------
 const circleRaw = load("circle.yaml") ?? {};
 checkKeys("circle.yaml", circleRaw, ["ties", "owes"]);
@@ -1005,6 +1046,12 @@ map.actions = map.actions.map((a) => {
     if (a.quick || a.sleep || a.duty) errors.push(`map.actions#${a.id}.tie: 顺手的事、睡觉、日程不攒门路`);
     else produced.add(a.tie.flag);
   }
+  // learns：上一回课记一回，上满了（要考的考过了）学到手一样本事（server/src/skill.ts）。学费写在 skills.yaml，头一回交
+  if (a.learns !== undefined) {
+    if (!skillById.has(a.learns)) errors.push(`map.actions#${a.id}.learns: skills.yaml 里没有 "${a.learns}"`);
+    if (a.quick || a.sleep || a.duty || a.kid || a.buys || a.tie || a.bring) errors.push(`map.actions#${a.id}.learns: 上课不能是顺手的事、睡觉、日程，也不和带孩子、买东西、攒门路、带人写在一件事上`);
+    skillTaught.add(a.learns);
+  }
   return {
     id: a.id, label: a.label, minutes: a.minutes ?? 0, quick: !!a.quick, sleep: !!a.sleep, duty: !!a.duty,
     requires: a.requires ?? {}, needs: a.needs ?? {}, stats: a.stats ?? {}, money: a.money ?? 0,
@@ -1013,6 +1060,7 @@ map.actions = map.actions.map((a) => {
     ...(a.kid ? { kid: a.kid } : {}),
     ...(a.buys ? { buys: a.buys } : {}),
     ...(a.tie ? { tie: { flag: a.tie.flag, times: a.tie.times } } : {}),
+    ...(a.learns ? { learns: a.learns } : {}),
   };
 });
 // ---------- 接话（duet.yaml）：搭上了 / 回话 ----------
@@ -1322,6 +1370,37 @@ const eras = { decades: [], cohorts: [], events: [] };
   for (const ev of eras.events) for (const f of ev.clears) if (!eraFlagOwner.has(f)) errors.push(`eras.events#${ev.id}.clears: 没有哪件大事发 "${f}"`);
 }
 
+// ---------- 本事挪的线（skills.yaml 的 lines）：和年代大事同一条路，编进关口选项的 eraLines ----------
+{
+  const msById = new Map(milestones.map((m) => [m.id, m]));
+  const read = new Set(consumed.map(([, f]) => f));
+  for (const k of skills.list) {
+    const at = `skills#${k.id}`;
+    if (!skillTaught.has(k.id)) errors.push(`${at}: 没有哪件事教它（map.yaml 里没有 learns: ${k.id} 的行动）`);
+    for (const [key, d] of Object.entries(k.lines)) {
+      const [mid, oid] = key.split(".");
+      const ms = msById.get(mid);
+      const o = ms?.options.find((x) => x.id === oid);
+      if (!o) { errors.push(`${at}.lines.${key}: 没有这个关口选项（<关口id>.<选项id>）`); continue; }
+      if (!o.min) { errors.push(`${at}.lines.${key}: 这条路没有线，挪不了`); continue; }
+      if (typeof d !== "number" || !(d < 0)) { errors.push(`${at}.lines.${key}: 本事只把线往下挪，要是负数`); continue; }
+      const w = o.score ?? ms.score ?? {};
+      const raw = !!(w.money || w.close);
+      const dd = raw ? d : d / 10;
+      if (Math.abs(dd) > o.min * 0.25) errors.push(`${at}.lines.${key}: 一样本事挪了线的四分之一以上，太猛`);
+      (o.eraLines ??= []).push({ flags: [`sk_${k.id}`], d: Math.round(dd * 100) / 100 });
+    }
+    // 每样本事至少要有一处用：挪线，或者有内容 / 规则读它的标记。学了没用的不收
+    if (!Object.keys(k.lines).length && !read.has(`sk_${k.id}`)) errors.push(`${at}: 学到手什么都不动（没有 lines，也没有内容读 sk_${k.id}）`);
+  }
+  // 几样本事加上年代大事一起挪，线不能挪没了
+  for (const ms of milestones) for (const o of ms.options) {
+    if (!o.min || !o.eraLines || !o.eraLines.some((l) => String(l.flags[0]).startsWith("sk_"))) continue;
+    const down = o.eraLines.filter((l) => l.d < 0).reduce((a, l) => a + l.d, 0);
+    if (o.min + down <= o.min * 0.35) errors.push(`events#${ms.id}.${o.id}: 年代和本事加起来把线挪掉了六成半以上（${o.min} → ${Math.round((o.min + down) * 100) / 100}）`);
+  }
+}
+
 const orphan = consumed.filter(([, f]) => !produced.has(f));
 for (const [where, f] of orphan) errors.push(`${where}: 要求标记 "${f}"，但没有任何人家、天赋、选项或共鸣会打上它（多半是拼错了）`);
 
@@ -1380,7 +1459,7 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) } };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

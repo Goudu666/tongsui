@@ -1,0 +1,248 @@
+// 本事（docs/SKILLS.md）：现实里一样一样学到手的东西。
+// 钉住：内容接得上（每样有处学、有处用，挪线只往下）/ 报名交学费（只交一回、交不起报不上）/ 一回回记数 /
+// 上满了拿到手（标记、长卷、菜单上就没了、开出营生）/ 要考的考得砸（退回差一回，再去一回接着考）/
+// 外头还没有教的年头学不了 / 学到手关口的线低几分、纸带上提前说得出 / 学新东西属性顶满了也长得动 /
+// 整段押上也记数 / 机器人和影子不上课（夜校除外）。
+import assert from "node:assert/strict";
+import { G, C, NAMES } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"];
+const SLOTS = G("SLOTS");
+const ON = { qing: true, mei: true };
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age === age) return t; return -1; };
+const ev = (id) => C.events.find((e) => e.id === id);
+const opt = (eid, oid) => ev(eid).options.find((o) => o.id === oid);
+const act = (id) => C.map.actions.find((a) => a.id === id);
+const spot = (id) => C.map.spots.find((sp) => sp.id === id);
+const skill = (id) => C.skills.list.find((k) => k.id === id);
+function at(s, r, id) { const a = s.world.actors[r]; a.x = spot(id).at[0]; a.y = spot(id).at[1]; }
+
+/** age 岁那天（歇着的日子，没有日程挡着），停在第 slot 段。cohort：哪一年生的那一拨（c65 / c92） */
+function dayAt(age, slot, cohort = "c92", seed = 11) {
+  const s = G("lifeCreate")(seed, C, undefined, cohort);
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  const w = s.world;
+  w.fate = { mirror: null, qing: null, mei: null };
+  w.rest = true;
+  w.slot = slot;
+  w.minute = SLOTS[slot][0];
+  for (const r of ROLES) {
+    const p = s.persons[r];
+    p.stats = { body: 5, mind: 5, charm: 5, luck: 5 };
+    p.needs = { hunger: 80, energy: 90, mood: 80, clean: 80 };
+    p.flags = p.flags.filter((f) => !f.startsWith("tal_") && !f.startsWith("uni_"));
+    p.money = 50;
+  }
+  return s;
+}
+const doIt = (s, r, sp, a) => G("worldAct")(s, C, r, sp, true, a);
+/** 这一段从头再来一回（测试里一段上好几回课：钟拨回去，定了的撤掉） */
+function again(s, r) { const a = s.world.actors[r]; a.spent = 0; delete a.spentSlot; delete s.world.ready[r]; }
+/** 把随机数钉住（考试用）：v 越大越考不过 */
+const pinRand = (v) => G(`var __skRand = __skRand || lifeRand; lifeRand = function (s) { return ${v}; }; 0`);
+const freeRand = () => G("lifeRand = __skRand; 0");
+
+// ---------- 0. 内容：每样本事有处学、有处用 ----------
+{
+  assert.ok(C.skills.list.length >= 8, "本事至少八样");
+  const read = new Set();
+  for (const a of C.map.actions) for (const f of a.requires.flags || []) read.add(f);
+  for (const f of Object.keys(C.rules.daily.wageFlags || {})) read.add(f);
+  for (const f of Object.keys(C.rules.lifespan.flags || {})) read.add(f);
+  for (const k of C.skills.list) {
+    const taught = C.map.actions.filter((a) => a.learns === k.id);
+    assert.ok(taught.length > 0, `${k.name}：得有地方学`);
+    for (const a of taught) assert.ok(C.map.spots.some((sp) => sp.actions.includes(a.id)), `${a.id}：得摆在哪个点位上`);
+    const lines = [];
+    for (const e of C.events) for (const o of e.options) for (const l of o.eraLines || []) if (l.flags[0] === "sk_" + k.id) lines.push([e.id, o.id, l.d]);
+    assert.ok(lines.length > 0 || read.has("sk_" + k.id), `${k.name}：学到手得有用`);
+    for (const [e, o, d] of lines) assert.ok(d < 0, `${k.name} 挪 ${e}.${o}：只往下挪`);
+    assert.ok(!/\d{4}/.test(k.got), `${k.name}：不写年份`);
+  }
+  // 不点菜单的（机器人、影子、旧安装包）不上课：夜校是原来就有的那一样，除外
+  for (const a of C.map.actions.filter((x) => x.learns && x.id !== "night_class")) assert.ok(a.menu, `${a.id}：上课只在菜单上`);
+  assert.ok((act("night_cab").requires.flags || []).includes("sk_license"), "开夜班出租：得有驾照");
+  console.log(`✓ 内容：${C.skills.list.length} 样本事，每样有处学、有处用，挪线只往下`);
+}
+
+// ---------- 1. 报名：头一回交学费，只交一回；交不起报不上 ----------
+{
+  const s = dayAt(20, 4);
+  const k = skill("english");
+  at(s, "qing", "uni_night");
+  s.persons.qing.money = k.fee - 1;
+  const no = doIt(s, "qing", "uni_night", "learn_english");
+  assert.ok(/学费/.test(no.error || ""), `学费不够报不上名：${no.error}`);
+  assert.equal(s.persons.qing.money, k.fee - 1, "没报上，钱不动");
+  s.persons.qing.money = 30;
+  assert.equal(doIt(s, "qing", "uni_night", "learn_english").error, null);
+  const d = s.world.actors.qing.did;
+  assert.equal(s.persons.qing.money, 30 - k.fee, "头一回交了学费");
+  assert.equal(d.m, -k.fee, "这一回的账上记着学费");
+  assert.equal(JSON.stringify(d.tp), JSON.stringify([1, k.times, k.learn]), `飘「${k.learn} 1/${k.times}」`);
+  assert.equal(s.persons.qing.learn.english, 1);
+  assert.equal(JSON.stringify(G("skillView")(s, C, "qing").open.learn_english), JSON.stringify([1, k.times, 0]), "按钮上：上到第 1 回，不用再交学费");
+  assert.equal(JSON.stringify(G("skillView")(s, C, "mei").open.learn_english), JSON.stringify([0, k.times, k.fee]), "对门还没报名：按钮上写学费");
+  again(s, "qing");
+  assert.equal(doIt(s, "qing", "uni_night", "learn_english").error, null);
+  assert.equal(s.persons.qing.money, 30 - k.fee, "第二回不再交学费");
+  assert.equal(s.persons.qing.learn.english, 2);
+  console.log(`✓ 报名：学费 ${k.fee} 块头一回交、只交一回 / 交不起报不上 / 一回回记数`);
+
+  // ---------- 2. 上满了：拿到手 ----------
+  assert.ok(k.times >= 3 && !k.exam, "这一段拿一样不用考、三回以上的本事试");
+  s.persons.qing.learn.english = k.times - 1;
+  again(s, "qing");
+  const res = doIt(s, "qing", "uni_night", "learn_english");
+  assert.equal(res.error, null);
+  const d3 = s.world.actors.qing.did;
+  assert.equal(d3.tie?.f, "sk_english", "上满了：拿到手");
+  assert.equal(d3.tie?.k, "本事");
+  assert.ok(s.persons.qing.flags.includes("sk_english"));
+  assert.ok(!("english" in s.persons.qing.learn), "到手了就不再记回数");
+  assert.equal(res.logs?.length, 1, "拿到手那一条长卷发出去");
+  const e = s.log[s.log.length - 1];
+  assert.equal(e.kind, "skill");
+  assert.equal(JSON.stringify(e.skill), JSON.stringify({ role: "qing", id: "english", name: k.name }));
+  assert.equal(e.text, k.got);
+  again(s, "qing");
+  assert.equal(doIt(s, "qing", "uni_night", "learn_english").error, "已经学会了", "学会了菜单上就没了");
+  // 往后看：对门还没学，按钮上写后头最近用得着的那道关；自己学到手了就不写了
+  const use = G("skillView")(s, C, "mei").use || {};
+  assert.ok(Array.isArray(use.english) && use.english[1] < 0 && C.events.some((ev) => ev.kind === "milestone" && ev.title === use.english[0]), `往后看：${JSON.stringify(use.english)}`);
+  assert.ok(!("english" in (G("skillView")(s, C, "qing").use || {})), "到手了的不再往后看");
+  assert.equal((use.cook || [])[2], "分", "亲近的线按分说，不是块");
+  for (const id in use) { const ev = C.events.find((x) => x.kind === "milestone" && x.title === use[id][0]); assert.ok(ev.age >= 20, `${id}：只看还没过的关（${ev.title}）`); }
+  const v = G("skillView")(s, C, "qing");
+  assert.ok(v.got.includes("english") && !("learn_english" in v.open));
+  console.log("✓ 上满了：打上标记 / 记一条长卷 / 菜单上就没了");
+}
+
+// ---------- 3. 要考的：考砸了退回差一回，再去一回接着考；考过了开出营生 ----------
+{
+  const s = dayAt(24, 3);
+  const k = skill("license");
+  at(s, "qing", "drive_yard");
+  s.persons.qing.learn = { license: k.times - 1 };
+  pinRand(0.999);
+  assert.equal(doIt(s, "qing", "drive_yard", "learn_drive").error, null);
+  const d = s.world.actors.qing.did;
+  assert.equal(JSON.stringify(d.tp), JSON.stringify([k.times - 1, k.times, k.exam.fail]), `没考过：飘「${k.exam.fail}」`);
+  assert.ok(!s.persons.qing.flags.includes("sk_license"));
+  assert.equal(s.persons.qing.learn.license, k.times - 1, "退回差一回");
+  assert.equal(s.persons.qing.money, 50, "补考不再交学费");
+  again(s, "qing");
+  pinRand(0);
+  assert.equal(doIt(s, "qing", "drive_yard", "learn_drive").error, null);
+  freeRand();
+  assert.ok(s.persons.qing.flags.includes("sk_license"), "再去一回，考过了");
+  // 把握跟着本事走：心智体魄高的更有把握
+  const lo = G("skillExamChance")(C, { stats: { body: 3, mind: 3, charm: 5, luck: 5 }, flags: [] }, k.exam);
+  const hi = G("skillExamChance")(C, { stats: { body: 8, mind: 8, charm: 5, luck: 5 }, flags: [] }, k.exam);
+  assert.ok(lo < 0.4 && hi > 0.8, `路考的把握：三分的人 ${lo}，八分的人 ${hi}`);
+  // 开夜班出租：有驾照才轮得到
+  const s2 = dayAt(24, 4);
+  at(s2, "qing", "drive_yard");
+  assert.notEqual(doIt(s2, "qing", "drive_yard", "night_cab").error, null, "没驾照开不了出租");
+  s2.persons.qing.flags.push("sk_license");
+  const before = s2.persons.qing.money;
+  assert.equal(doIt(s2, "qing", "drive_yard", "night_cab").error, null);
+  assert.ok(s2.persons.qing.money > before, "开一晚上出租挣着钱了");
+  console.log(`✓ 要考的：没考过退回差一回、不再交学费 / 再去一回考过了 / 把握 ${Math.round(lo * 100)}% ~ ${Math.round(hi * 100)}% / 有驾照开得了夜班出租`);
+}
+
+// ---------- 4. 年头：外头还没有教的学不了 ----------
+{
+  const s = dayAt(20, 4, "c65");
+  at(s, "qing", "uni_night");
+  assert.equal(doIt(s, "qing", "uni_night", "learn_computer").error, "外头还没有教这个的", "六五年生的二十岁：还没有电脑班");
+  assert.ok(!("learn_computer" in G("skillView")(s, C, "qing").open), "菜单上不摆");
+  assert.equal(doIt(s, "qing", "uni_night", "learn_english").error, null, "外语班那时候已经有了");
+  console.log("✓ 年头：六五年生的二十岁学不了电脑，学得了外语");
+}
+
+// ---------- 5. 用处：关口的线低几分，纸带上提前说得出 ----------
+{
+  const s = dayAt(24, 4);
+  const p = s.persons.qing;
+  p.flags = p.flags.filter((f) => !f.startsWith("job_")).concat(["job_craft"]);
+  p.stats.mind = 8;
+  const o = opt("m_rise", "to_desk");
+  const base = G("lifeOptionMin")(o, p);
+  const goal = G("lifeGoal")(s, C, "qing");
+  assert.equal(goal.id, "m_rise");
+  const line = goal.lines.find((l) => l.id === "to_desk");
+  assert.ok(line && !line.ok, "上夜大考进机关：还没够着");
+  const hint = (line.sk || []).find((h) => h.id === "diploma");
+  assert.ok(hint, "纸带上说得出：夜大文凭挪得动这条线");
+  assert.equal(JSON.stringify(hint), JSON.stringify({ id: "diploma", name: "夜大文凭", can: "有夜大文凭", d: -6, n: 0, times: skill("diploma").times }));
+  p.learn = { diploma: 3.5 };
+  assert.equal(G("lifeGoal")(s, C, "qing").lines.find((l) => l.id === "to_desk").sk.find((h) => h.id === "diploma").n, 3.5, "上到第几回跟着走");
+  p.flags.push("sk_diploma");
+  assert.equal(Math.round((base - G("lifeOptionMin")(o, p)) * 10), 6, "文凭到手：线低 6 分");
+  const after = G("lifeGoal")(s, C, "qing").lines.find((l) => l.id === "to_desk");
+  assert.equal(after.need, line.need - 6, "纸带上的线跟着低了");
+  assert.ok(/夜大文凭 -6/.test(after.era || ""), `纸带上写着为什么低了：${after.era}`);
+  assert.ok(!(after.sk || []).some((h) => h.id === "diploma"), "到手了就不再提示");
+  // 锁上那句、差几分用的是同一条线
+  p.stats.mind = base - 0.3;
+  assert.equal(G("lifeOptionLock")(ev("m_rise"), o, { ...p, money: 99 }, 0), null, "有文凭：差三分的人过得去");
+  assert.notEqual(G("lifeOptionLock")(ev("m_rise"), o, { ...p, money: 99, flags: p.flags.filter((f) => f !== "sk_diploma") }, 0), null, "没文凭：过不去");
+  // 积蓄的线按块挪
+  const tl = opt("m_rise2", "top_labor");
+  assert.equal(G("lifeOptionMin")(tl, { flags: [] }) - G("lifeOptionMin")(tl, { flags: ["sk_license"] }), 10, "有驾照：自己拉一班人少要十块本钱");
+  // 工钱：有文凭的高一小截
+  assert.ok(C.rules.daily.wageFlags.sk_diploma > 1 && C.rules.daily.wageFlags.sk_diploma <= 1.1);
+  console.log("✓ 用处：文凭到手那条线低 6 分 / 纸带上提前说、到手以后写明 / 锁和线是同一个数 / 积蓄的线按块挪");
+}
+
+// ---------- 6. 学新东西，属性顶满了也长得动 ----------
+{
+  const grow = (actionId, spotId) => {
+    const s = dayAt(24, 4);
+    const p = s.persons.qing;
+    p.stats.mind = 9.6;
+    p.born.mind = 2; // 底子低、长到了头：别的事只剩 floor 那一点
+    at(s, "qing", spotId);
+    assert.equal(doIt(s, "qing", spotId, actionId).error, null, actionId);
+    return p.stats.mind - 9.6;
+  };
+  const learn = grow("learn_computer", "uni_night");
+  const plain = grow("read_store", "book_shelf");
+  assert.ok(learn > plain * 2, `顶满了的人：上一回电脑班长 ${learn.toFixed(3)}，蹲书店只长 ${plain.toFixed(3)}`);
+  console.log(`✓ 学新东西：心智 96 分的人上一回课长 ${(learn * 10).toFixed(2)} 分，蹲书店 ${(plain * 10).toFixed(2)} 分`);
+}
+
+// ---------- 7. 整段押上（不点「做一回」的旧按法、机器人上夜校）也记数、也拿得到手 ----------
+{
+  const s = dayAt(20, 4);
+  const p = s.persons.qing;
+  const k = skill("diploma");
+  at(s, "qing", "uni_night");
+  p.learn = { diploma: k.times - 1 };
+  pinRand(0);
+  assert.equal(G("worldAct")(s, C, "qing", "uni_night", false).error, null, "不点菜单：轮到夜校");
+  assert.equal(s.world.actors.qing.action, "night_class");
+  G("worldPass")(s, C, "mei");
+  for (let i = 0; i < 4000 && !p.flags.includes("sk_diploma") && s.world.slot === 4; i++) G("worldAdvance")(s, C, 0.1, ON);
+  freeRand();
+  assert.ok(p.flags.includes("sk_diploma"), "整段上完：文凭到手");
+  assert.ok(s.log.some((e) => e.kind === "skill" && e.skill.id === "diploma"), "长卷上有这一条");
+  console.log("✓ 整段押上：夜校照样记回数，上满考过拿到文凭");
+}
+
+// ---------- 8. 学到手三样：技多不压身 ----------
+{
+  const s = dayAt(30, 3);
+  const p = s.persons.qing;
+  p.flags.push("sk_swim", "sk_cook");
+  p.learn = { grade: skill("grade").times - 1 };
+  at(s, "qing", "bike_bench");
+  pinRand(0);
+  assert.equal(doIt(s, "qing", "bike_bench", "learn_craft").error, null);
+  freeRand();
+  assert.ok(p.flags.includes("sk_grade") && p.flags.includes("sk_many"), `第 ${C.skills.many} 样到手：打上 sk_many`);
+  console.log(`✓ 学到手 ${C.skills.many} 样：打上 sk_many`);
+}

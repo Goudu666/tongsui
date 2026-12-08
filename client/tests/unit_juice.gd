@@ -113,6 +113,7 @@ func _initialize() -> void:
 	check(Juice.circle_tags({"n": 1}).is_empty(), "did 上没有 tie / tp：不飘门路")
 	check(Juice.circle_tags({"tie": {"f": "tie_teacher", "l": "老师记住你了"}}) == [["门路 ·", "老师记住你了", "tie"]], "tie → 门路 · 老师记住你了")
 	check(Juice.circle_tags({"tp": [3, 6, "帮老师"]}) == [["帮老师", "3/6", "tp"]], "tp → 帮老师 3/6")
+	check(Juice.circle_tags({"tie": {"f": "sk_license", "l": "驾照到手了", "k": "本事"}}) == [["本事 ·", "驾照到手了", "tie"]], "本事到手：本事 · 驾照到手了")
 	var w4 := _world(st, 18, 42)
 	w4["fine"] = w3.fine
 	w4.actors.qing["did"] = {"n": 9, "a": "class_help", "tg": false, "tie": {"f": "tie_teacher", "l": "老师记住你了"}}

@@ -132,6 +132,38 @@ static func their_line(g: Variant, line_id: String) -> Dictionary:
 	return {}
 
 
+## 这条线上最该说的那样本事（服务器 GoalLine.sk）：上到一半的先说，再挑挪得多的。没有是空的
+static func skill_pick(line: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	var list: Variant = line.get("sk")
+	if not list is Array:
+		return best
+	for h in list:
+		if not h is Dictionary:
+			continue
+		if best.is_empty() or float(h.get("n", 0)) > float(best.get("n", 0)) or (float(h.get("n", 0)) == float(best.get("n", 0)) and int(h.get("d", 0)) < int(best.get("d", 0))):
+			best = h
+	return best
+
+
+## 那样本事学到手，这条线挪多少（负数；没有是 0）
+static func skill_drop(line: Dictionary) -> float:
+	return float(skill_pick(line).get("d", 0))
+
+
+## 「有驾照的低 4 分 · 你上了 2/4 回」。纯文字，单测好测
+static func skill_text(line: Dictionary) -> String:
+	var h := skill_pick(line)
+	if h.is_empty():
+		return ""
+	var who := str(h.get("can", "")) if str(h.get("can", "")) != "" else "有" + str(h.get("name", ""))
+	var out := "%s的低 %d %s" % [who, -int(h.get("d", 0)), str(line.get("unit", "分"))]
+	var n := float(h.get("n", 0))
+	if n > 0.0:
+		out += " · 你上了 %s/%d 回" % [str(int(round(n))) if absf(n - round(n)) < 0.05 else "%.1f" % n, int(h.get("times", 0))]
+	return out
+
+
 static func turns_text(turns: int) -> String:
 	return "就是今天" if turns <= 0 else "还有 %d 个日子" % turns
 
@@ -161,6 +193,12 @@ static func draw_ruler(c: CanvasItem, at: Vector2, width: float, line: Dictionar
 		var nx: float = x.call(need)
 		c.draw_line(Vector2(nx, at.y - 20), Vector2(nx, at.y + 12), P.INK, 3.0)
 		c.draw_colored_polygon(PackedVector2Array([Vector2(nx, at.y - 20), Vector2(nx + 14, at.y - 14), Vector2(nx, at.y - 8)]), P.INK)
+	# 本事挪得动这条线（服务器 GoalLine.sk）：学到手以后线在哪，画一面空心的小旗、一根虚线
+	var sd := skill_drop(line)
+	if need > 0.0 and sd < 0.0 and not bool(line.get("ok", false)):
+		var sx: float = x.call(need + sd)
+		c.draw_dashed_line(Vector2(sx, at.y - 18), Vector2(sx, at.y + 10), P.INK, 2.0, 5.0)
+		c.draw_polyline(PackedVector2Array([Vector2(sx, at.y - 18), Vector2(sx - 12, at.y - 13), Vector2(sx, at.y - 8)]), P.INK, 2.0, true)
 	# 对门：空心点，画在我的下面一层
 	if theirs >= 0.0:
 		var ox: float = x.call(theirs)

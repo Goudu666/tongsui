@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "8102c478dfb5",
+ "version": "8dbf142e2edd",
  "events": [
   {
    "id": "m_rise",
@@ -56,7 +56,33 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "up_pull",
@@ -93,7 +119,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "up_teach",
@@ -130,7 +170,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_trade",
@@ -168,7 +216,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_craft",
@@ -205,7 +267,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.5
+      }
+     ]
     },
     {
      "id": "up_labor",
@@ -241,7 +311,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "up_factory",
@@ -278,7 +362,27 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_odd",
@@ -315,7 +419,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.5
+      }
+     ]
     },
     {
      "id": "up_away",
@@ -353,7 +465,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "jump",
@@ -391,7 +511,15 @@ var CONTENT: Content = {
        "rank1",
        "jumped"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "to_desk",
@@ -439,7 +567,21 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.6
+      }
+     ]
     },
     {
      "id": "to_trade",
@@ -487,7 +629,21 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "to_craft",
@@ -538,7 +694,15 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.6
+      }
+     ]
     },
     {
      "id": "seat",
@@ -695,7 +859,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "top_pull",
@@ -771,7 +943,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "top_trade",
@@ -809,7 +989,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -15
+      }
+     ]
     },
     {
      "id": "top_craft",
@@ -847,7 +1035,21 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -10
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -10
+      }
+     ]
     },
     {
      "id": "top_labor",
@@ -885,7 +1087,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -10
+      }
+     ]
     },
     {
      "id": "top_factory",
@@ -923,7 +1133,21 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "top_odd",
@@ -961,7 +1185,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -8
+      }
+     ]
     },
     {
      "id": "top_away",
@@ -1000,7 +1232,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "study",
@@ -1077,7 +1317,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "poach",
@@ -1117,7 +1365,15 @@ var CONTENT: Content = {
        "rank2",
        "jumped"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "push",
@@ -47184,6 +47440,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47267,6 +47529,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47296,7 +47564,15 @@ var CONTENT: Content = {
       "flags": [
        "army"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "retake",
@@ -47550,6 +47826,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47633,6 +47915,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47662,7 +47950,15 @@ var CONTENT: Content = {
       "flags": [
        "army"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "work",
@@ -47824,6 +48120,18 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": 0.6
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
       }
      ]
     },
@@ -48023,7 +48331,15 @@ var CONTENT: Content = {
       "flags": [
        "job_craft"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "labor",
@@ -48264,7 +48580,15 @@ var CONTENT: Content = {
       "flags": [
        "wed_ask"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -5
+      }
+     ]
     },
     {
      "id": "other",
@@ -48722,7 +49046,15 @@ var CONTENT: Content = {
       "flags": [
        "home_share"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -4
+      }
+     ]
     },
     {
      "id": "rent",
@@ -48883,7 +49215,27 @@ var CONTENT: Content = {
       "flags": [
        "mid_post"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "home",
@@ -49057,6 +49409,12 @@ var CONTENT: Content = {
         "era_yanchi"
        ],
        "d": -0.5
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.5
       }
      ]
     },
@@ -49181,7 +49539,15 @@ var CONTENT: Content = {
        "close": 3
       },
       "flags": []
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -5
+      }
+     ]
     },
     {
      "id": "walk",
@@ -49207,6 +49573,18 @@ var CONTENT: Content = {
       {
        "flags": [
         "era_dianti"
+       ],
+       "d": -0.6
+      },
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_taiji"
        ],
        "d": -0.6
       }
@@ -77707,7 +78085,8 @@ var CONTENT: Content = {
      "text": "教室里坐的都是下了班的人。你们俩挨着，一个记笔记，一个替另一个盯着别睡着。"
     },
     "bring": false,
-    "menu": false
+    "menu": false,
+    "learns": "diploma"
    },
    {
     "id": "side_tutor",
@@ -79875,6 +80254,367 @@ var CONTENT: Content = {
      "flag": "tie_house",
      "times": 3
     }
+   },
+   {
+    "id": "learn_swim",
+    "label": "下河学游泳",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "maxAge": 45,
+     "hours": [
+      600,
+      1110
+     ]
+    },
+    "needs": {
+     "energy": -12,
+     "hunger": -8,
+     "mood": 5
+    },
+    "stats": {
+     "body": 0.4
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "两个人扒着同一块石头练蹬腿，水花全溅在对方脸上。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "swim"
+   },
+   {
+    "id": "learn_cook",
+    "label": "学着做一顿饭",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 10,
+     "maxAge": 45,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "hunger": 30,
+     "energy": -6,
+     "mood": 3
+    },
+    "stats": {
+     "charm": 0.15,
+     "mind": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一个切，一个炒。盐放了两回，谁也没告诉谁，吃的时候都没吭声。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "cook"
+   },
+   {
+    "id": "english_corner",
+    "label": "放了学跟读外语",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1110
+     ]
+    },
+    "needs": {
+     "energy": -9,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.3,
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一台录音机两个人听。放一句，按停，一人念一遍，互相挑毛病。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "english"
+   },
+   {
+    "id": "learn_english",
+    "label": "上外语夜班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 45,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -11,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.3,
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "老师点人起来念课文。点到一个，另一个在底下用口型提词。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "english"
+   },
+   {
+    "id": "learn_computer",
+    "label": "上电脑班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 15,
+     "maxAge": 55,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -9,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.35
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一台机器两个人轮着用。你打一行，我打一行，谁慢了谁请汽水。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "computer"
+   },
+   {
+    "id": "learn_ledger",
+    "label": "上会计班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 50,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -4
+    },
+    "stats": {
+     "mind": 0.35
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一道题两个人各算一遍，数对不上。从头再算，错的是同一行。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "ledger"
+   },
+   {
+    "id": "learn_craft",
+    "label": "跟师傅学全套",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 16,
+     "maxAge": 50,
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -13,
+     "mood": -1
+    },
+    "stats": {
+     "body": 0.2,
+     "mind": 0.2
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "师傅只示范一遍。一个记住了前一半，一个记住了后一半，凑起来正好。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "grade"
+   },
+   {
+    "id": "learn_drive",
+    "label": "去驾校学车",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 55,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -2
+    },
+    "stats": {
+     "body": 0.1,
+     "mind": 0.15
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一辆教练车，一个练，一个在后座等。教练训前头那个，后头那个跟着缩脖子。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "license"
+   },
+   {
+    "id": "night_cab",
+    "label": "开夜班出租",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 22,
+     "maxAge": 59,
+     "flags": [
+      "sk_license"
+     ],
+     "hours": [
+      1110,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -15,
+     "mood": -2
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "learn_taiji",
+    "label": "跟着打太极",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 45,
+     "hours": [
+      390,
+      600
+     ]
+    },
+    "needs": {
+     "energy": -4,
+     "mood": 4
+    },
+    "stats": {
+     "body": 0.3
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人站在队尾跟着比划。转身的时候一个朝左，一个朝右，脸对了脸。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "taiji"
    }
   ],
   "scenes": [
@@ -81121,6 +81861,20 @@ var CONTENT: Content = {
   ],
   "spots": [
    {
+    "id": "drive_yard",
+    "zone": "bridgehead",
+    "scene": "across",
+    "at": [
+     330,
+     10760
+    ],
+    "actions": [
+     "night_cab",
+     "learn_drive"
+    ],
+    "action": "night_cab"
+   },
+   {
     "id": "factory_bath",
     "zone": "factory",
     "scene": "across",
@@ -81249,7 +82003,10 @@ var CONTENT: Content = {
     ],
     "actions": [
      "lang_class",
-     "night_class"
+     "night_class",
+     "learn_english",
+     "learn_computer",
+     "learn_ledger"
     ],
     "action": "lang_class"
    },
@@ -81280,6 +82037,20 @@ var CONTENT: Content = {
      "kid_class"
     ],
     "action": "kid_class"
+   },
+   {
+    "id": "away_drive",
+    "zone": "station",
+    "scene": "away",
+    "at": [
+     450,
+     12760
+    ],
+    "actions": [
+     "night_cab",
+     "learn_drive"
+    ],
+    "action": "night_cab"
    },
    {
     "id": "away_field",
@@ -81329,7 +82100,10 @@ var CONTENT: Content = {
      12760
     ],
     "actions": [
-     "read"
+     "read",
+     "learn_english",
+     "learn_computer",
+     "learn_ledger"
     ],
     "action": "read"
    },
@@ -81460,7 +82234,8 @@ var CONTENT: Content = {
      "hm_radio",
      "hm_console",
      "hm_piece",
-     "buy_console"
+     "buy_console",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81562,7 +82337,8 @@ var CONTENT: Content = {
      "hm_radio",
      "hm_console",
      "hm_piece",
-     "buy_console"
+     "buy_console",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81757,7 +82533,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "study",
-     "class_help"
+     "class_help",
+     "english_corner"
     ],
     "action": "study"
    },
@@ -81810,7 +82587,8 @@ var CONTENT: Content = {
      16760
     ],
     "actions": [
-     "eat"
+     "eat",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81931,7 +82709,8 @@ var CONTENT: Content = {
      18760
     ],
     "actions": [
-     "ground_write"
+     "ground_write",
+     "learn_taiji"
     ],
     "action": "ground_write"
    },
@@ -82092,7 +82871,8 @@ var CONTENT: Content = {
      14760
     ],
     "actions": [
-     "cook"
+     "cook",
+     "learn_cook"
     ],
     "action": "cook"
    },
@@ -82120,7 +82900,8 @@ var CONTENT: Content = {
     "actions": [
      "play_river",
      "walk_river",
-     "river_run"
+     "river_run",
+     "learn_swim"
     ],
     "action": "play_river"
    },
@@ -82379,7 +83160,8 @@ var CONTENT: Content = {
     "actions": [
      "duty",
      "work",
-     "side_fix"
+     "side_fix",
+     "learn_craft"
     ],
     "action": "duty"
    },
@@ -86683,6 +87465,7 @@ var CONTENT: Content = {
     "old": 7
    },
    "floor": 0.06,
+   "learnFloor": 0.35,
    "bornWeight": 0.4,
    "plasticity": {
     "childhood": {
@@ -86778,6 +87561,8 @@ var CONTENT: Content = {
     "send_home": 0.7,
     "loan": 0.9,
     "fam_rich": 1.2,
+    "sk_diploma": 1.08,
+    "sk_ledger": 1.05,
     "fam_cut": 0.8333
    },
    "flagDuty": {
@@ -86832,7 +87617,8 @@ var CONTENT: Content = {
     "retire_mentor": 1,
     "p_old_pair": 2,
     "old_spry": 1.5,
-    "old_care": 1
+    "old_care": 1,
+    "sk_taiji": 0.5
    }
   },
   "locks": {
@@ -102340,6 +103126,136 @@ var CONTENT: Content = {
    "owe_house",
    "owe_street",
    "owe_pa"
+  ]
+ },
+ "skills": {
+  "many": 3,
+  "list": [
+   {
+    "id": "swim",
+    "name": "游泳",
+    "learn": "学游泳",
+    "can": "会水",
+    "got": "会水了。从这头扎下去，一口气扑腾到了那头，上岸的时候腿是软的。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "taiji",
+    "name": "太极",
+    "learn": "学太极",
+    "can": "会打太极",
+    "got": "一套拳从头到尾打下来了，没人在旁边提醒。收势的时候，手心是热的。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "cook",
+    "name": "一手好菜",
+    "learn": "学做饭",
+    "can": "做得一手好菜",
+    "got": "一桌菜是你一个人做出来的。你妈尝了一口鱼，没说话，又夹了一筷子。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "english",
+    "name": "外语",
+    "learn": "学外语",
+    "can": "会外语",
+    "got": "外语班结业了。收音机里的外国话，能听懂一多半了。",
+    "times": 4,
+    "fee": 6,
+    "from": 1979,
+    "exam": null
+   },
+   {
+    "id": "computer",
+    "name": "电脑",
+    "learn": "学电脑",
+    "can": "会用电脑",
+    "got": "电脑班的结业证发下来了。打一页字，眼睛不用看手了。",
+    "times": 2,
+    "fee": 8,
+    "from": 1994,
+    "exam": null
+   },
+   {
+    "id": "diploma",
+    "name": "夜大文凭",
+    "learn": "上夜大",
+    "can": "有夜大文凭",
+    "got": "夜大的文凭拿到了。毕业照上一多半的人，是下了班赶过来的。",
+    "times": 5,
+    "fee": 0,
+    "from": null,
+    "exam": {
+     "score": {
+      "mind": 1
+     },
+     "dc": 6.5,
+     "fail": "差两门没过"
+    }
+   },
+   {
+    "id": "ledger",
+    "name": "会计证",
+    "learn": "学会计",
+    "can": "有会计证",
+    "got": "会计证考下来了。头一回把一本账从头对到尾，一分不差。",
+    "times": 3,
+    "fee": 10,
+    "from": 1980,
+    "exam": {
+     "score": {
+      "mind": 1
+     },
+     "dc": 6,
+     "fail": "账没对平"
+    }
+   },
+   {
+    "id": "grade",
+    "name": "等级证",
+    "learn": "学手艺",
+    "can": "有等级证",
+    "got": "等级证评下来了。师傅拿过去看了看，说：往后这手活儿，饿不着你。",
+    "times": 3,
+    "fee": 4,
+    "from": null,
+    "exam": {
+     "score": {
+      "body": 0.5,
+      "mind": 0.5
+     },
+     "dc": 5.5,
+     "fail": "活儿没过关"
+    }
+   },
+   {
+    "id": "license",
+    "name": "驾照",
+    "learn": "学车",
+    "can": "有驾照",
+    "got": "驾照考下来了。黑皮的小本，照片上的人板着脸。",
+    "times": 3,
+    "fee": 25,
+    "from": 1986,
+    "exam": {
+     "score": {
+      "mind": 0.5,
+      "body": 0.5
+     },
+     "dc": 5.5,
+     "fail": "路考没过"
+    }
+   }
   ]
  }
 };

@@ -384,8 +384,9 @@ function worldStartDay(s: LifeState, c: Content) {
     var g0 = persons[ROLES[gi]].alive ? lifeGoal(s, c, ROLES[gi]) : null;
     if (!g0) continue;
     var have0: { [line: string]: number } = {};
-    for (var gl = 0; gl < g0.lines.length; gl++) have0[g0.lines[gl].id] = g0.lines[gl].have;
-    goal0[ROLES[gi]] = { id: g0.id, have: have0 };
+    var need0: { [line: string]: number } = {};
+    for (var gl = 0; gl < g0.lines.length; gl++) { have0[g0.lines[gl].id] = g0.lines[gl].have; need0[g0.lines[gl].id] = g0.lines[gl].need; }
+    goal0[ROLES[gi]] = { id: g0.id, have: have0, need: need0 };
   }
 
   s.world = {
@@ -427,7 +428,7 @@ function worldSeg(w: WorldState, role: Role, act: Action, label: string, f: numb
  * 一天收工：下一道关那条正在够的线，今天挪了多少、照这样还要几个日子。
  * 在 lifeEndDay 里 turn 已经加过一以后调（turns 从明天算起）。今天过了那道关（目标换了）就不写
  */
-function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string; have: { [line: string]: number } } | undefined): DayGoal | null {
+function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string; have: { [line: string]: number }; need?: { [line: string]: number } } | undefined): DayGoal | null {
   if (!goal0) return null;
   var g = lifeGoal(s, c, role);
   if (!g || g.id !== goal0.id || g.lines.length === 0) return null;
@@ -445,10 +446,15 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
   var out: DayGoal = { title: g.title, turns: g.turns, line: pick.text, unit: pick.unit, have0: have0, have: pick.have, need: pick.need, ok: pick.ok };
   var moved = pick.have - have0;
   if (!pick.ok && moved > 0) out.pace = Math.ceil((pick.need - pick.have) / moved);
+  // 本事（skill.ts）：今天学到手一样，这条线低了（need0 是早上的线）；还没到手的，说得出哪样挪得动它
+  var n0 = goal0.need ? goal0.need[pick.id] : undefined;
+  if (n0 !== undefined && n0 !== pick.need) out.need0 = n0;
+  if (pick.sk && pick.sk.length) out.sk = pick.sk;
   var crossed: string[] = [];
   for (var j = 0; j < g.lines.length; j++) {
     var h0 = goal0.have[g.lines[j].id];
-    if (g.lines[j].ok && h0 !== undefined && h0 < g.lines[j].need) crossed.push(g.lines[j].text);
+    var nd0 = goal0.need && goal0.need[g.lines[j].id] !== undefined ? goal0.need[g.lines[j].id] : g.lines[j].need; // 早上的线：今天本事到手把线拉下来够着的也算
+    if (g.lines[j].ok && h0 !== undefined && h0 < nd0) crossed.push(g.lines[j].text);
   }
   if (crossed.length) out.crossed = crossed;
   if (out.pace !== undefined && out.pace > g.turns) {
@@ -655,6 +661,8 @@ function worldPickAction(s: LifeState, c: Content, role: Role, sp: Spot, want?: 
       if (miss) { why = hh === p ? "家里没有这样东西" : "TA 家没有这样东西"; continue; }
     }
     if (act.buys) { var nb = homeCantBuy(s, c, role, sp, act); if (nb) { why = nb; continue; } }
+    // 本事（skill.ts）：学会了的、外头还没有教的、交不起学费的，轮到下一件
+    if (act.learns) { var nl = skillCant(s, c, role, act); if (nl) { why = nl; continue; } }
     // 不在钟点上先轮到下一个：体校四点开练，四点以前操场照样能踢球。
     // 后面没有别的事可做，还是把它给出去：点位上有名字，点了回「现在不是时候」（worldCanAct），不会变成没反应
     if (rq.hours && !worldOverlaps(rq.hours, slot)) { if (!late) late = act; continue; }
@@ -874,7 +882,7 @@ function worldNeedsDiff(before: Needs, p: Person): Partial<Needs> {
  * 属性、需求、钱当场变，这段时间里饿了困了也当场掉。这一段剩的时间不够一整回，就做剩下的那一截（按比例）。
  * 搭伴：对门这一段在同一个点做过同一件事、时间对得上（worldPartnerRun），或者正整段地做着它，这一回就是搭伴。
  */
-function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Action): { error: string | null; together: LogEntry | null } {
+function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Action): { error: string | null; together: LogEntry | null; logs?: LogEntry[] } {
   var w = s.world!;
   var a = w.actors[role]!;
   var p = s.persons![role];
@@ -927,12 +935,13 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
-  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot)));
+  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
   p.money += Math.round(Math.max(0, act.money) * times * 10) / 10;
   if (act.id === "letter") postWrite(s, c, role); // 信第二天早上到对门（post.ts）
-  var walked = circleWalk(c, p, act, times); // 攒门路（circle.ts）
+  var walked: { tie?: { f: string; l: string; k?: string }; tp?: [number, number, string]; log?: LogEntry } | null = circleWalk(c, p, act, times); // 攒门路（circle.ts）
+  if (act.learns) walked = skillStep(s, c, role, act, times); // 上课（skill.ts）：学费、回数、考试，和门路共用 did 上那两个字段
 
   a.x = sp.at[0];
   a.y = sp.at[1];
@@ -963,6 +972,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   if (walked && walked.tp) a.did.tp = walked.tp;
   if (fee > 0 && guest) a.did.m = 0; // 被带的那份钱记在对门头上
   if (worldTimeLeft(c, w, a) < READY_LEFT) w.ready[role] = true; // 这一段的时间用完了：定了
+  if (walked && walked.log) return { error: null, together: entry, logs: [walked.log] }; // 本事到手的那一条长卷
   return { error: null, together: entry };
 }
 
@@ -1139,7 +1149,7 @@ function worldFinish(s: LifeState, c: Content, role: Role) {
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
   } else {
     var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
-    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot)));
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns));
   }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上
@@ -1157,6 +1167,7 @@ function worldFinish(s: LifeState, c: Content, role: Role) {
   if (act.id === "eat") worldMealMood(c, p); // 老存档里还在吃的那一顿
   if (act.id === "letter") postWrite(s, c, role); // 信第二天早上到对门（post.ts）
   if (!duty && !act.duty) circleWalk(c, p, act, times); // 攒门路（circle.ts）：整段做的按遍数记
+  if (!duty && !act.duty && act.learns) skillStep(s, c, role, act, times); // 上课（skill.ts）：整段上的按遍数记，拿到手的那一条已经进了长卷
   p.money += Math.round(money * 10) / 10;
   if (a.until !== null && a.from !== undefined && a.from >= 0) {
     var segFrom = a.start !== undefined ? a.start : SLOTS[a.from][0];

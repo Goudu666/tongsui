@@ -482,6 +482,8 @@ function lifeGoalView(s: LifeState, c: Content, role: Role, best: LifeEvent, atA
     var why = eraLineWhy(c, o, at.flags, raw);
     if (why) gl.era = why;
     if (!gl.ok) { var ph = pullGoalHint(s, c, role, best, o); if (ph) gl.pull = ph; }
+    // 还没够着：哪样本事学到手这条线能低几分（skill.ts）
+    if (!gl.ok) { var sh = skillLineHints(c, p, o, at.flags, eraYear(s, c, atAge), raw); if (sh.length) gl.sk = sh; }
     else if (!w.money && o.cost) {
       var gcost = lifeOptionCost(best, o, p);
       if (gcost > p.money) {

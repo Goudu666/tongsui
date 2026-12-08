@@ -6,6 +6,8 @@ extends SceneTree
 
 const Main := preload("res://scripts/main.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
+const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
+const WorldView := preload("res://scripts/world/world_view.gd")
 
 var _failed := 0
 
@@ -15,7 +17,7 @@ func _init() -> void:
 	_card()
 	_menu()
 	if _failed == 0:
-		print("✓ 一天的行动：按钮写清花多久、累多少、长什么 / 只够做一截 / 小结卡的时间条和「照这样还要几个日子」/ 点位菜单的牌子和「几点才有」")
+		print("✓ 一天的行动：按钮写清花多久、累多少、长什么 / 只够做一截 / 小结卡的时间条和「照这样还要几个日子」/ 点位菜单的牌子和「几点才有」/ 上课的学费和回数、纸带和收工页上的本事")
 	quit(1 if _failed > 0 else 0)
 
 
@@ -131,4 +133,41 @@ func _menu() -> void:
 	var chip := Main.menu_chip("在茶社跑堂", true, false)
 	_check(chip.text == "在茶社跑堂", "牌子上写着那件事")
 	chip.free()
+	# 上课（content/skills.yaml）：服务器 WORLD.skills.open 里有才摆；按钮和牌子上写学费、上到第几回
+	w.actions["learn_drive"] = {"id": "learn_drive", "label": "去驾校学车", "minutes": 120, "menu": true, "learns": "license", "requires": {"minAge": 18}}
+	w.actions["night_cab"] = {"id": "night_cab", "label": "开夜班出租", "minutes": 120, "requires": {"minAge": 22, "flags": ["sk_license"]}}
+	w.age = 30
+	w.slot = 3
+	var yard := {"id": "drive_yard", "actions": ["night_cab", "learn_drive"]}
+	_check(w.actions_of(yard).is_empty(), "老服务器不发 skills：上课的不摆")
+	w.skills = {"qing": {"got": [], "open": {"learn_drive": [0, 4, 25]}}}
+	var drive: Array = w.actions_of(yard)
+	_check(drive.size() == 1 and str(drive[0].id) == "learn_drive" and drive[0]._learn == [0, 4, 25], "报得了名：摆着，带着回数和学费：%s" % [drive])
+	_check(WorldView.learn_text([0, 4, 25], 30.0) == "学费 25 块 4 回", "没报名：%s" % WorldView.learn_text([0, 4, 25], 30.0))
+	_check(WorldView.learn_text([0, 4, 25], 10.0).ends_with("（钱不够）"), "交不起学费要说")
+	_check(WorldView.learn_text([2, 4, 0], 0.0) == "上了 2/4 回", "报了名：%s" % WorldView.learn_text([2, 4, 0], 0.0))
+	_check(WorldView.learn_text([1.5, 4, 0], 0.0) == "上了 1.5/4 回", "半回：%s" % WorldView.learn_text([1.5, 4, 0], 0.0))
+	_check(WorldView.learn_text([0, 5, 0], 0.0) == "上 5 回", "不要钱的：%s" % WorldView.learn_text([0, 5, 0], 0.0))
+	_check(WorldView.learn_chip([0, 4, 25]) == " 25 块" and WorldView.learn_chip([2, 4, 0]) == " 2/4" and WorldView.learn_chip([0, 5, 0]) == "", "牌子后面那一截")
+	w.skills = {"qing": {"got": ["license"], "open": {}}}
+	w.unlocks = {"qing": ["night_cab"]}
+	var cab: Array = w.actions_of(yard)
+	_check(cab.size() == 1 and str(cab[0].id) == "night_cab", "学会了：课不摆了，开出租摆出来")
+	# 纸带上的提示：哪样本事挪得动这条线
+	var line := {"id": "jump", "unit": "分", "have": 60, "need": 64, "ok": false, "sk": [{"id": "license", "name": "驾照", "can": "有驾照", "d": -4, "n": 2, "times": 4}, {"id": "english", "name": "外语", "can": "会外语", "d": -5, "n": 0, "times": 5}]}
+	_check(GoalPanel.skill_text(line) == "有驾照的低 4 分 · 你上了 2/4 回", "上到一半的先说：%s" % GoalPanel.skill_text(line))
+	_check(GoalPanel.skill_drop(line) == -4.0, "尺上的空心旗画在低 4 分的地方")
+	line.sk[0].n = 0
+	_check(GoalPanel.skill_text(line) == "会外语的低 5 分", "都没上：说挪得多的：%s" % GoalPanel.skill_text(line))
+	_check(GoalPanel.skill_text({"id": "x", "unit": "分"}) == "", "没有本事挪得动：不说")
+	var goal := {"id": "m_rise", "title": "站住脚", "lines": [line], "also": {"id": "mk", "title": "孩子上学", "lines": []}}
+	_check(Main.learn_gain(goal, "license") == "学成「站住脚」低 4 分", "按钮上：%s" % Main.learn_gain(goal, "license"))
+	_check(Main.learn_gain(goal, "taiji") == "", "挪不动眼前这道关的不说")
+	_check(Main.learn_gain(goal, "taiji", {"taiji": ["七十", -6, "分"]}) == "学成「七十」低 6 分", "往后看：眼前用不上的写后头最近用得着的那道关")
+	_check(Main.learn_gain(goal, "license", {"license": ["挑大梁", -10, "分"]}) == "学成「挑大梁」低 10 分", "服务器往后看出来的说了算")
+	_check(Main.learn_gain(goal, "cook", {"cook": ["成家", 0, "分"]}) == "", "挪不动的不说")
+	# 收工页那一句
+	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}) == "今天学到手一样本事，这条线低了 4 分。", "今天到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}))
+	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}) == "这条线，会外语的低 5 分。", "还没到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}))
+	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false}) == "", "老服务器：不说")
 	w.free()

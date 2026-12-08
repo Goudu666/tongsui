@@ -236,6 +236,8 @@ interface Rules {
     /** 一个数，或者按阶段写 */
     room: number | { [S in Stage]: number };
     floor: number;
+    /** 上课学一样本事（带 learns 的行动）时，底子那一项最少按这个数算（skill.ts）。不写就和别的事一样按 floor */
+    learnFloor?: number;
     /** 底子里出身占多少：1 = 完全看出生时的属性，0 = 人人一样 */
     bornWeight: number;
     plasticity: { [S in Stage]: Stats };
@@ -593,7 +595,7 @@ interface WorldState {
   /** 这一段付过进门钱的（"qing:listen"）：同一件事这一段再来不再付 */
   paid?: string[];
   /** 今天早上每个人下一道关各条线上的分（一天收工时比一比挪了多少）。旧存档没有 */
-  goal0?: { [R in Role]?: { id: string; have: { [line: string]: number } } };
+  goal0?: { [R in Role]?: { id: string; have: { [line: string]: number }; need?: { [line: string]: number } } };
   /** 今天的时间花在了哪（一天收工的小结卡画成一条）。旧存档没有 */
   segs?: { [R in Role]?: DaySeg[] };
   /** 今天歇着：不上学也不上班 */
@@ -624,7 +626,7 @@ interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };
@@ -673,6 +675,10 @@ interface DayGoal {
   pace?: number;
   /** 今天新够上的线 */
   crossed?: string[];
+  /** 早上这条线是多少：今天学到手一样本事，线低了才有（skill.ts） */
+  need0?: number;
+  /** 哪样还没到手的本事挪得动这条线（GoalLine.sk 原样带过来） */
+  sk?: SkillHint[];
   /**
    * 照今天这样来不及（pace 比剩下的日子多）时，纸带上近一点、够得着的那条（world.ts → worldDayAlt）：
    * 没够着的线里照今天挪的速度剩下的日子够得上、差得最少的那条；没有就是已经够着的线里最高的那条（守住它）。

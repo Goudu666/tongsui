@@ -160,14 +160,6 @@ func _save_session() -> void:
 	f.save(SESSION_PATH)
 
 
-func _forget_session() -> void:
-	session = null
-	var f := ConfigFile.new()
-	if f.load(SESSION_PATH) == OK and f.has_section(_session_key()):
-		f.erase_section(_session_key())
-		f.save(SESSION_PATH)
-
-
 ## 保证手里有一个还能用一会儿的会话：先用存下来的，快过期就刷新，刷新不了就重新设备登录
 func _ensure_session() -> bool:
 	if local != null:

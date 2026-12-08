@@ -6,7 +6,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 
-## look 的取值就是现有美术的五个阶段键（scene_art / street_life / soundscape 都认它）
+## look 的取值就是现有美术的五个阶段键（scene_art / folks / soundscape 都认它）
 const LOOKS := ["childhood", "teen", "young", "middle", "old"]
 const PER_CARD := 3  ## 一张年代卡上最多排几件大事，再多就下一张
 

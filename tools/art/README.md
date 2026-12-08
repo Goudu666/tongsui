@@ -79,7 +79,7 @@ python3 tools/art/scenes.py --preview street --x 1200 --w 1600 --scale 0.5 --out
 
 - `content/street.yaml` 写谁、站哪、哪个人生阶段在、几点在、走近了说什么；`npm run content` 编译成 `client/data/street.json`，并检查精灵名、年代名、行动名
 - `tools/art/street.py` 把每个精灵画成一小张印张，拼成 `client/art/street/atlas.png`（2 倍输出）+ `sprites.json`（每个精灵的位置、帧数、脚底锚点）
-- `client/scripts/world/street_life.gd` 按人生阶段和钟点摆出来：街坊和主角一起按 y 排序，走近了冒一句话；街上的车按年代换，上下班时段变密（它的坐标还是俯视大地图的，横版改成一张图一层之前先不挂）
+- 客户端里现在没有摆它的引擎：原来的 `street_life.gd` 坐标还是俯视大地图的，改横版以后一直没挂，街坊改由 `folks.gd`、街景改由实时 3D（`world3d/street3d.gd`）画，12-08 连同 `client/art/street/` 一起删了（要找回来看 git 历史）。`street.json` 里的年代名过场卡还在用（`main.gd` 的 `_era_name`）
 
 这一层只是街景，不进服务端、不参与结算。加一位街坊：在 `street.py` 里用 `person(...)` 画，在 `street.yaml` 里摆，跑上面两条命令。
 

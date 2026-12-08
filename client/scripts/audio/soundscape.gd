@@ -216,7 +216,3 @@ func _fire(s: Dictionary, w: float) -> void:
 	p.pitch_scale = randf_range(0.97, 1.03)
 	p.play()
 	s.last = _clock
-
-
-func silence() -> void:
-	active = false

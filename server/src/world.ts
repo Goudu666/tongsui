@@ -113,13 +113,6 @@ function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?:
   return first;
 }
 
-/** 离这个位置最近的那层地面（人只在地面上走） */
-function worldFloorY(sc: Scene, y: number): number {
-  var best = sc.floors[0];
-  for (var i = 1; i < sc.floors.length; i++) if (Math.abs(sc.floors[i] - y) < Math.abs(best - y)) best = sc.floors[i];
-  return best;
-}
-
 function worldIdle(a: Actor | null): boolean {
   return a !== null && a.action === null && !a.asleep;
 }

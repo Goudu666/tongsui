@@ -52,8 +52,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_folks = _load_json(FOLKS_PATH)
 	_index = _load_json(INDEX_PATH)
-	_has_walk = ResourceLoader.exists(WALK_PATH)
-	_sync_sheets()
+	_has_walk = ResourceLoader.exists(WALK_PATH)  # 图集等 show_scene 知道这张图谁来画了再读（出生在 3D 的图上就不读）
 
 
 func _load_json(path: String) -> Dictionary:

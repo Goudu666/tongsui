@@ -25,6 +25,11 @@ func _initialize() -> void:
 
 
 ## 把自己挪到一张图上（离线逛逛那样），等一帧让 world_view 换图
+func _stand(w: Node, at: Vector2) -> void:
+	w.me().position = at
+	w.me().walk_target = at
+
+
 func _go(w: Node, id: String) -> void:
 	var sc: Dictionary = w.scenes[id]
 	var to := Vector2(float(sc.width) * 0.45, float(sc.floors[-1]))
@@ -89,6 +94,45 @@ func _run() -> void:
 	check(not w.street._people.is_empty(), "街坊照旧在（身子由 3D 演，这里只是不读图集）")
 	for f in w.street._people:
 		check(f._sprite.vframes == (w.street._index.scenes.street as Array).size(), "街坊的图集行数照 index.json")
+	# 3b. 走到去公园的出口跟前（那边是 2D 的图）：站够 WARM_DWELL 就在后台读起来，路过不算；走开 WARM_KEEP 秒没按就放掉
+	check(not Stage3D.supports("park"), "公园这张图是 2D 画的（它要是有了 3D，这里换一个通到 2D 图的出口来测）")
+	var ex: Dictionary = {}
+	for e in w.map.exits:
+		if str(e.id) == "street.to_park":
+			ex = e
+	var at := Vector2(float(ex.at[0]), float(ex.at[1]))
+	w._exiting = 0.0
+	w._settle_warm()
+	_stand(w, at)
+	check(str(w.nearest_exit().get("id", "")) == "street.to_park", "站在去公园的出口跟前")
+	w._warm_ahead(w.WARM_DWELL * 0.6)
+	check(w._warm.is_empty(), "路过出口（没站够）不预读")
+	w._warm_ahead(w.WARM_DWELL * 0.6)
+	check(w._warm_exit == "street.to_park" and w._warm.size() >= SceneArt.slice_paths("park").size() + 4, "在出口跟前站住了，该在后台读公园的底图和两个人的精灵表：%s" % str(w._warm))
+	check(_total(_held(w)) == 0, "只是后台读着，眼前这张 3D 的图没拿着 2D 的贴图")
+	var reading: Array = w._warm.duplicate()
+	w.begin_exit()
+	check(w._warm == reading, "已经替这个出口读着，按下去不重读")
+	w._exiting = 0.0  # 服务器没放行，冷却过了：人还在出口跟前，读好的留着
+	w._warm_ahead(1.0)
+	check(w._warm == reading, "没走成、人还在出口跟前：读好的留着")
+	_stand(w, at + Vector2(-300.0, 0.0))
+	check(w.nearest_exit().is_empty(), "走开了")
+	w._warm_ahead(w.WARM_KEEP * 0.6)
+	check(w._warm == reading, "刚走开，先留着（转个身又回来按）")
+	w._warm_ahead(w.WARM_KEEP * 0.6)
+	check(w._warm.is_empty() and w._warm_exit == "", "走开够久没按：读好的放掉")
+	for p in SceneArt.slice_paths("park"):
+		check(not ResourceLoader.has_cached(p), "放掉以后公园的底图不该还占着：%s" % p)
+	# 路过就按（没站够）：按下去那一下才开始读
+	_stand(w, at)
+	w._warm_ahead(w.WARM_DWELL * 0.2)
+	w.begin_exit()
+	check(w._warm_exit == "street.to_park" and not w._warm.is_empty(), "路过就按：按下去才开始读")
+	w._exiting = 0.0
+	_stand(w, at + Vector2(-300.0, 0.0))
+	w._warm_ahead(w.WARM_KEEP + 0.1)
+	check(w._warm.is_empty(), "又走开了，放掉")
 	# 4. 按了出口：那边是 2D 的图，大贴图先在后台读起来
 	var sea: Dictionary = w.scenes["seaside"]
 	check(not Stage3D.supports("seaside"), "海边这张图是 2D 画的（它要是有了 3D，这里换一张 2D 的图来测）")

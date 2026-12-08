@@ -86,6 +86,11 @@ const PASS_GAP := 84.0  ## 一起踢球：面对面隔开几步，中间滚一�
 var _apart := true  ## 两个人上一次离得远（碰面招手用）
 var _lit_id := ""   ## 夜版的灯图现在烘的是哪张图
 var _warm: Array = []  ## 正在后台线程上读的贴图（_prewarm）
+var _warm_exit := ""   ## 这些贴图是替哪个出口读的
+var _warm_near := 0.0  ## 在这个出口跟前站了多久
+var _warm_away := 0.0  ## 离开出口多久了
+const WARM_DWELL := 0.25  ## 在出口跟前待够这么久才预读（路过不算）
+const WARM_KEEP := 3.0    ## 走开这么久还没按，读好的放掉
 
 
 func setup(content: Dictionary, role: String, names: Dictionary) -> void:
@@ -261,6 +266,39 @@ func _settle_warm() -> void:
 	for p in _warm:
 		ResourceLoader.load_threaded_get(p)
 	_warm.clear()
+	_warm_exit = ""
+	_warm_near = 0.0
+
+
+## 走到出口跟前（「去公园」的按钮亮着）就开始预读，不等按下去：按下去到服务器把人挪过去只有零点一二秒，
+## 不够后台把那边的大贴图解完；人在出口跟前站住、看一眼、再按，这半秒一秒才够。走开几秒还没按就放掉
+func _warm_ahead(delta: float) -> void:
+	if _exiting > 0.0:
+		return
+	var ex := nearest_exit()
+	if ex.is_empty():
+		_warm_near = 0.0
+		if not _warm.is_empty():
+			_warm_away += delta
+			if _warm_away > WARM_KEEP:
+				_settle_warm()
+		return
+	_warm_away = 0.0
+	if str(ex.id) == _warm_exit:
+		return
+	_warm_near += delta
+	if _warm_near >= WARM_DWELL:
+		_warm_for(ex)
+
+
+## 替这个出口预读（已经替它读着就不重来；原先替别的出口读的先放掉）
+func _warm_for(ex: Dictionary) -> void:
+	var id := str(ex.get("id", ""))
+	if id == "" or id == _warm_exit:
+		return
+	_settle_warm()
+	_warm_exit = id
+	_prewarm(ex)
 
 
 ## 夜版的灯图：只有 2D 画这张图时才烘（一张图一套灯，烘过的不再烘；3D 的图有真灯，用不着）
@@ -373,10 +411,9 @@ func _process(delta: float) -> void:
 	_tap_t += delta
 	_marks.queue_redraw()
 	_send_timer += delta
+	_warm_ahead(delta)
 	if _exiting > 0.0:
-		_exiting -= delta
-		if _exiting <= 0.0:
-			_settle_warm()  # 没走成（服务器没放行）：读好的放掉
+		_exiting -= delta  # 没走成（服务器没放行）：人还在出口跟前，读好的先留着，走开了 _warm_ahead 再放
 		return
 	if _send_timer >= MOVE_SEND_INTERVAL:
 		_send_timer = 0.0
@@ -671,7 +708,8 @@ func walk_through(exit_id: String) -> void:
 
 ## 按了出口：先停下，等服务器把人挪到那边（WORLD 里看见自己到了别的图就接着报位置）
 func begin_exit() -> void:
-	_prewarm(nearest_exit())
+	_warm_for(nearest_exit())  # 路过就按的（没站够 WARM_DWELL）：这会儿才开始读，能垫多少垫多少
+	_warm_away = 0.0
 	_exiting = 1.2
 	if me() != null:
 		me().walk_target = me().position

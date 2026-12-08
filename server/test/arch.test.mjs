@@ -2,6 +2,7 @@
 // 1) 版本握手与内容下发  2) 消息校验  3) 存档往返不变  4) 剧情改了以后旧存档还能打开
 // 5) 规则出错时回滚到上一次存档  6) 一条人生线只有一个房间能写存档  7) 客户端和服务端手抄的常量没有走样
 // 8) 内容的索引和从头扫一遍是同一个结果，Nakama 把全局对象冻住以后也建得起来
+// 9) WORLD 的增量：新安装包并出来的和旧安装包收的整份一模一样
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
@@ -364,7 +365,7 @@ function restart(env, id) {
   const gd = repo("client/scripts/net/protocol.gd");
   const consts = Object.fromEntries([...gd.matchAll(/^const (\w+) := (-?\d+)/gm)].map((m) => [m[1], Number(m[2])]));
   for (const [name, code] of Object.entries(J(OP))) assert.equal(consts[name], code, `protocol.gd 的 ${name} 应为 ${code}（main.ts 的 OP）`);
-  const extra = Object.keys(consts).filter((k) => !(k in OP) && !["NOTIFY_PARTNER_JOINED", "NOTIFY_PARTNER_ONLINE", "VERSION", "MIN_SERVER", "LEGACY_SINCE", "MENU_SINCE"].includes(k));
+  const extra = Object.keys(consts).filter((k) => !(k in OP) && !["NOTIFY_PARTNER_JOINED", "NOTIFY_PARTNER_ONLINE", "VERSION", "MIN_SERVER", "LEGACY_SINCE", "MENU_SINCE", "WORLD_DELTA_SINCE"].includes(k));
   assert.deepEqual(extra, [], "protocol.gd 里有服务端没有的消息号");
   assert.equal(consts.NOTIFY_PARTNER_JOINED, G("NOTIFY_PARTNER_JOINED"));
   assert.equal(consts.NOTIFY_PARTNER_ONLINE, G("NOTIFY_PARTNER_ONLINE"));
@@ -374,6 +375,7 @@ function restart(env, id) {
   assert.ok(consts.LEGACY_SINCE <= G("PROTOCOL_VERSION"), "传承是协议 3 加的：比它旧的服务器和安装包都不懂「再来一世」");
   assert.equal(consts.MENU_SINCE, G("MENU_SINCE_PROTOCOL"), "protocol.gd 的 MENU_SINCE 要和 main.ts 的 MENU_SINCE_PROTOCOL 是同一个数");
   assert.equal(consts.LEGACY_SINCE, G("LEGACY_SINCE_PROTOCOL"), "protocol.gd 的 LEGACY_SINCE 要和 main.ts 的 LEGACY_SINCE_PROTOCOL 是同一个数");
+  assert.equal(consts.WORLD_DELTA_SINCE, G("WORLD_DELTA_SINCE_PROTOCOL"), "protocol.gd 的 WORLD_DELTA_SINCE 要和 main.ts 的 WORLD_DELTA_SINCE_PROTOCOL 是同一个数");
   // 测试机器人用的消息号
   const bot = repo("server/test/e2e.mjs").match(/const OP = (\{[^}]+\})/);
   assert.deepEqual(new Function(`return ${bot[1]}`)(), J(OP), "server/test/e2e.mjs 的 OP 和 main.ts 不一致");
@@ -443,8 +445,8 @@ function restart(env, id) {
   assert.equal(G("lifeFindEvent")(c2, "gate_added_later"), c2.events[c2.events.length - 1]);
   assert.equal(G("lifeMilestoneAt")(c2, 99), c2.events[c2.events.length - 1]);
 
-  // 真 Nakama 每个虚拟机起来以后把全局对象都冻住（runtime_javascript.go 的 freezeGlobalObject，抄在下面），代码又是严格模式：
-  // 往全局对象上记东西会抛 TypeError。索引记在闭包里，冻住以后头一回用才建，也得建得起来；过几天日子不许抛错。
+  // 真 Nakama 每个虚拟机起来以后把全局变量拿着的对象、数组都冻住（runtime_javascript.go 的 freezeGlobalObject，抄在下面），代码又是严格模式：
+  // 往那些对象上加属性、往那些数组里 push 会抛 TypeError（变量本身重新赋值不抛）。索引记在闭包里，冻住以后头一回用才建，也得建得起来；过几天日子不许抛错。
   const ctx = vm.createContext({});
   vm.runInContext("var console = { log: function () {}, warn: function () {}, error: function () {} };", ctx);
   vm.runInContext(readFileSync(new URL("../build/index.js", import.meta.url), "utf8"), ctx);
@@ -482,4 +484,75 @@ for (const k of Reflect.ownKeys(globalThis)) {
   assert.equal(F("kidGateToday")(s, FC), null);
   assert.ok(F("worldGatedActions")(FC).length > 0);
   console.log(`✓ 内容的索引：${ids.length} 件事按 id 找 / ${ix.milestones.length} 道关口 / ${G("worldGatedActions")(C).length} 件带门槛的行动和从头扫一样；换内容跟着换；全局对象冻住也建得起来`);
+}
+
+// ---------- 9. WORLD 的增量：认增量的安装包并出来的，和旧安装包回回收的整份一模一样 ----------
+{
+  const env = fakeNakama();
+  const a = env.rpc("rpcLifelineCreate", "user-a", { name: "小青" });
+  env.rpc("rpcLifelineJoin", "user-b", { code: a.code, name: "小梅" });
+  const open = env.rpc("rpcLifelineOpen", "user-a", { lifelineId: a.lifelineId });
+  const R = room(env.nk, open.matchId);
+  const SINCE = G("WORLD_DELTA_SINCE_PROTOCOL"), EVERY = G("WORLD_KEYFRAME_EVERY");
+  const NEW = { protocol: String(SINCE) }, OLD = { protocol: String(SINCE - 1) };
+  const enter = (p, meta) => { assert.equal(R.attempt(p, meta).accept, true); R.join([p]); };
+  enter(pa, NEW);
+  enter(pb, OLD);
+  R.loop([R.msg(pa, OP.ROLL, { confirm: true }), R.msg(pb, OP.ROLL, { confirm: true })]);
+  assert.equal(R.life().phase, "life");
+  let seq = 0;
+  const run = (n) => {
+    for (let i = 0; i < n; i++) {
+      const me = R.life().world.actors.qing;
+      R.loop(i % 9 === 0 ? [R.msg(pa, OP.MOVE, { x: me.x + 12, y: me.y, seq: ++seq })] : []);
+    }
+  };
+  const worlds = (sid) => R.sent.filter((x) => x.op === OP.WORLD && x.to && x.to.includes(sid));
+  /** 像安装包那样并：带 dl 的并到手里那份上，不带的换掉 */
+  const merge = (list) => {
+    let cur = null;
+    return list.map((x) => {
+      if (x.data.dl) { assert.ok(cur, "头一条就是增量"); cur = { ...cur, ...x.data }; delete cur.dl; } else cur = x.data;
+      return cur;
+    });
+  };
+  run(600);
+  assert.equal(R.sent.filter((x) => x.op === OP.WORLD && x.to === null).length, 0, "一新一旧：各发各的，没有不分人的 WORLD");
+  const toA = worlds(pa.sessionId), toB = worlds(pb.sessionId);
+  assert.ok(toA.length === toB.length && toA.length >= 290, `两边收到的 WORLD 一样多：${toA.length} / ${toB.length}`);
+  assert.ok(toB.every((x) => !("dl" in x.data)), "旧安装包回回整份，不带 dl");
+  assert.ok(!toA[0].data.dl, "新安装包头一条是整份");
+  assert.deepEqual(merge(toA), toB.map((x) => x.data), "增量并出来的和整份不一样");
+  const deltas = toA.filter((x) => x.data.dl);
+  assert.ok(deltas.every((x) => typeof x.data.tick === "number"), "增量回回带 tick（客户端拿它对钟）");
+  const gaps = toA.map((x, i) => (x.data.dl ? -1 : i)).filter((i) => i >= 0);
+  assert.ok(gaps.every((v, i) => i === 0 || v - gaps[i - 1] === EVERY), `每 ${EVERY} 条一回整份：${gaps.slice(0, 6)}`);
+  const bytes = (list) => list.reduce((n, x) => n + Buffer.byteLength(JSON.stringify(x.data)), 0);
+  const ratio = bytes(toA) / bytes(toB);
+  assert.ok(ratio < 0.4, `增量该省下一大半流量，现在是整份的 ${(ratio * 100).toFixed(0)}%`);
+  // 青换了连接（切网络重连）：新连接头一条是整份
+  const pa2 = { userId: "user-a", sessionId: "sa-again" };
+  const before = R.sent.length;
+  enter(pa2, NEW);
+  run(12);
+  const again = R.sent.slice(before).filter((x) => x.op === OP.WORLD && x.to && x.to.includes(pa2.sessionId));
+  assert.ok(again.length >= 5 && !again[0].data.dl && again[1].data.dl, "重连以后头一条整份，接着又是增量");
+  // 梅也换成新安装包：两个人收同一条增量，头一条整份
+  const pb2 = { userId: "user-b", sessionId: "sb-again" };
+  const mark = R.sent.length;
+  enter(pb2, NEW);
+  run(12);
+  const both = R.sent.slice(mark).filter((x) => x.op === OP.WORLD);
+  assert.ok(both.every((x) => x.to && x.to.length === 2) && !both[0].data.dl && both[1].data.dl, "两个新安装包：同一条发给两个人，有人进门后头一条整份");
+  // 两个都是旧安装包：和原来一样，一条不分人的整份
+  const env2 = fakeNakama();
+  const a2 = env2.rpc("rpcLifelineCreate", "user-a", { name: "小青" });
+  env2.rpc("rpcLifelineJoin", "user-b", { code: a2.code, name: "小梅" });
+  const R2 = room(env2.nk, env2.rpc("rpcLifelineOpen", "user-a", { lifelineId: a2.lifelineId }).matchId);
+  R2.join([pa, pb]);
+  R2.loop([R2.msg(pa, OP.ROLL, { confirm: true }), R2.msg(pb, OP.ROLL, { confirm: true })]);
+  for (let i = 0; i < 40; i++) R2.loop();
+  const plain = R2.sent.filter((x) => x.op === OP.WORLD);
+  assert.ok(plain.length >= 15 && plain.every((x) => x.to === null && !("dl" in x.data)), "旧安装包的房间：WORLD 照旧不分人、回回整份");
+  console.log(`✓ WORLD 增量：${toA.length} 条里 ${deltas.length} 条只带变了的几栏，并出来和整份逐条一样；流量是整份的 ${(ratio * 100).toFixed(0)}%；重连、换新包头一条整份；旧包的房间照旧`);
 }

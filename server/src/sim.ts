@@ -93,7 +93,8 @@ interface LifeIndex {
 /**
  * 内容是死的，事件上千件：每回从头扫一遍找一件事、找关口太慢（worldView 每秒五回，回回要找下一道关）。
  * 按 c.events / c.story.events 这两条数组认内容，换了一份或者长短变了就重建（单测里会换内容）。
- * 记在闭包里，不挂全局对象：Nakama 把全局对象都冻住了（freezeGlobalObject），往上写会抛 TypeError。
+ * 记在闭包里：Nakama 每个虚拟机起来以后把模块加载完那一刻全局变量拿着的对象、数组都冻住（freezeGlobalObject，只冻一层），
+ * 往它们上面加属性、push 会抛 TypeError（严格模式）；全局变量本身重新指到新对象上不抛。闭包里的怎么写都冻不到，省得记这条规矩。
  */
 var lifeIndex = (function () {
   var events: LifeEvent[] | null = null;

@@ -2,7 +2,7 @@ extends RefCounted
 ## 与 server/src/main.ts 中的 OP 保持一致（server/test/arch.test.mjs 会逐项比对，改一边忘了另一边测试会挂）
 
 ## 协议版本：和 main.ts 的 PROTOCOL_VERSION 一起改。进房间前双方互报版本，对不上就提示更新，而不是进去以后卡住
-const VERSION := 8
+const VERSION := 9
 ## 能用的最旧的服务器。连到比这还旧的服务器时提示「服务器需要更新」
 ## 4：一天五段。旧服务器的钟一直在跑，这个安装包没有那套按钮了
 ## 5：一张张横着的图，人只左右走。旧服务器还是原来那张大地图
@@ -30,6 +30,8 @@ const AGAIN := 31      ## c→s {yes}  一世走完以后点「再来一世」�
 const LEGACY_SINCE := 3
 ## 从这个协议版本起服务器认 ACT 的 action（点位菜单）。服务器比它旧，就只给菜单头一件，不摆别的选项
 const MENU_SINCE := 8
+## 从这个协议版本起 WORLD 可以只带变了的那几栏（带 dl: 1，并到上一份上；不带 dl 的是整份）。报了这个版本的安装包服务器才这么发
+const WORLD_DELTA_SINCE := 9
 
 ## 通知码（Nakama notification code），与 main.ts 保持一致
 const NOTIFY_PARTNER_JOINED := 101

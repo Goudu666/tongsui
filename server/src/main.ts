@@ -29,17 +29,22 @@ var SHADOW_GRACE_SECONDS = 10; // 掉线这么久之内不交给影子：切网�
  * - 旧客户端没法再用了：把 MIN_CLIENT_PROTOCOL 提到能用的最低版本，旧包会看到「请装新版」，而不是卡在看不懂的界面里
  * 剧情内容不走这个：内容有自己的指纹 CONTENT.version，客户端发现不一样会自己下载（content_get）。
  */
-var PROTOCOL_VERSION = 8; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
+var PROTOCOL_VERSION = 9; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
 // 4：一天五段（WORLD 多了 slot / ready / playing，新消息 PASS / CANCEL）；放风筝小游戏（20 / 21）拿掉。旧包不会按「就这么过」，一段都过不去
 // 5：一张张横着的图（世界坐标按图分条，人只左右走，新消息 EXIT 走出口）。旧包画的还是原来那张大地图，对不上
 // 6：主线（EVENT 会是 content.story 里的事、带上了锁的选项；WORLD 多了 story 纸带）。旧包找不到主线事件，弹出来是空的
 // 7：一件一件做（ACT 可以带 once，WORLD 的 actors 多了 pm / sp / did）。旧包不带 once，还是整段做到点，照样能玩
 // 8：点位是一张菜单（ACT 可以带 action，点的是菜单上哪一件）。旧包不带，做的是菜单头一件，和原来一样
+// 9：WORLD 只发变了的那几栏（带 dl，见 worldSend）。只发给报了 9 的安装包，旧包照旧回回收整份
 var MIN_CLIENT_PROTOCOL = 6;
 /** 从这个协议版本起，安装包才认识传承的消息（31 AGAIN）。和 protocol.gd 的 LEGACY_SINCE 是同一个数 */
 var LEGACY_SINCE_PROTOCOL = 3;
 /** 从这个协议版本起，ACT 认 action（点位菜单）。和 protocol.gd 的 MENU_SINCE 是同一个数 */
 var MENU_SINCE_PROTOCOL = 8;
+/** 从这个协议版本起，安装包认 WORLD 的增量（dl）。和 protocol.gd 的 WORLD_DELTA_SINCE 是同一个数 */
+var WORLD_DELTA_SINCE_PROTOCOL = 9;
+/** 认增量的安装包每隔这么多回 WORLD 收一回整份（5 秒）：万一哪一回没并上，最多错这么久 */
+var WORLD_KEYFRAME_EVERY = 25;
 var CONTENT_CHUNK = 48000; // content_get 一次回多少个字符：整份内容约 17 万字符，分几次取，不撞单条消息的大小上限
 
 /** 客户端 ↔ 服务端消息号，client/scripts/net/protocol.gd 里保持一致 */
@@ -521,6 +526,61 @@ function send(d: nkruntime.MatchDispatcher, op: number, body: any, to?: nkruntim
   d.broadcastMessage(op, JSON.stringify(body), to || null);
 }
 
+/**
+ * 发 WORLD。它每秒发五回，一回两千多字节，里头八成半（纸带上的关口、去处、主线、两家的东西、属性……）一天也变不了几回。
+ * 认增量的安装包（WORLD_DELTA_SINCE_PROTOCOL）只收和上一回不一样的那几栏：带 dl: 1，客户端并到手里那一份上，tick 回回都带。
+ * 头一回、收的人换了（有人进门、重连）、每 WORLD_KEYFRAME_EVERY 回发整份（不带 dl）。旧安装包照旧回回整份，字节和原来一样。
+ *
+ * 「上一回发了什么」记在闭包里，不进房间的局面：它不是局面，丢了无非多发一回整份；放进局面每一跳都要多拷两千多字节（roomPlain）。
+ * Nakama 一个房间一个虚拟机；记在闭包里的缘故见 lifeIndex。单测里一个虚拟机跑好多房间，按房间 + 连接认人。
+ */
+var worldSend = (function () {
+  var key = "";
+  var sent: { [k: string]: string } = {};
+  var count = 0;
+  return function (d: nkruntime.MatchDispatcher, s: LifelineMatch, view: { [k: string]: any } | null) {
+    var fresh: nkruntime.Presence[] = [];
+    var old: nkruntime.Presence[] = [];
+    for (var i = 0; i < ROLES.length; i++) {
+      var p = s.presences[ROLES[i]];
+      if (p) ((s.protocols[ROLES[i]] || 0) >= WORLD_DELTA_SINCE_PROTOCOL ? fresh : old).push(p);
+    }
+    if (!view || fresh.length === 0) {
+      key = "";
+      send(d, OP.WORLD, view);
+      return;
+    }
+    // 一栏一栏编成 JSON：整份就是把它们拼起来（和 JSON.stringify(view) 一个字不差），比一比哪几栏和上回不一样也是它
+    var parts: { [k: string]: string } = {};
+    var full: string[] = [];
+    for (var k in view) {
+      var j = JSON.stringify(view[k]);
+      if (j === undefined) continue;
+      parts[k] = j;
+      full.push(JSON.stringify(k) + ":" + j);
+    }
+    var whole = "{" + full.join(",") + "}";
+    if (old.length > 0) d.broadcastMessage(OP.WORLD, whole, old);
+    var now = String(s.matchId);
+    for (var f = 0; f < fresh.length; f++) now += "|" + fresh[f].sessionId;
+    var same = now === key && count % WORLD_KEYFRAME_EVERY !== 0;
+    // 少了一栏（上回有、这回没有）增量说不清，发整份
+    if (same) for (var sk in sent) if (parts[sk] === undefined) { same = false; break; }
+    if (!same) {
+      key = now;
+      count = 1;
+      sent = parts;
+      d.broadcastMessage(OP.WORLD, whole, fresh);
+      return;
+    }
+    count++;
+    var diff: string[] = ['"dl":1'];
+    for (var pk in parts) if (pk === "tick" || parts[pk] !== sent[pk]) diff.push(JSON.stringify(pk) + ":" + parts[pk]);
+    sent = parts;
+    d.broadcastMessage(OP.WORLD, "{" + diff.join(",") + "}", fresh);
+  };
+})();
+
 var SNAPSHOT_LOG_TAIL = 40;
 
 /**
@@ -629,8 +689,9 @@ function worldView(s: LifelineMatch) {
   }
   var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei } } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
+  // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldSend 会当成变了
   return {
-    tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: life.bond, hints: hints,
+    tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
     stats: stats, fine: fine, eff: eff, goals: goals, tracks: tracks,
     // 纸带：这一章，和今天的「下一件事」（主线，story.ts）
     story: storyView(life, CONTENT),
@@ -992,7 +1053,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         for (var pr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, pr as Role), [state.presences[pr as Role]!]);
       }
     }
-    if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) send(dispatcher, OP.WORLD, worldView(state));
+    if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) worldSend(dispatcher, state, worldView(state));
   }
 
   if (tick - state.lastSaveTick >= SAVE_EVERY_SECONDS * TICK_RATE) save(nk, logger, state, tick);

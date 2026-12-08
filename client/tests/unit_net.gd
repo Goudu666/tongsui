@@ -56,5 +56,27 @@ func _init() -> void:
 	check(LifelineClient.err_clean("Error: 人生线不存在 at rpcLifelineOpen (index.js:1:2(3))") == "人生线不存在", "中文原因留着")
 	check(LifelineClient.err_clean("TypeError: Cannot read property 'x' of undefined at f (index.js:1:2(3))") == "服务器出了点小毛病，过一会儿再试", "只剩英文换人话")
 
+	# WORLD 的增量（协议 9）：带 dl 的并到手里那份上，不带的是整份；交出去的是拷贝
+	var lc = LifelineClient.new()
+	var got: Array = []
+	lc.world_state.connect(func(d: Dictionary) -> void: got.append(d))
+	var Op = load("res://scripts/net/protocol.gd")
+	lc._on_message(Op.WORLD, JSON.stringify({"tick": 10, "minute": 480, "actors": {"qing": {"x": 100}}, "goals": {"qing": {"id": "g1", "lines": [1, 2]}}, "event": null}))
+	check(got.size() == 1 and int(got[0].tick) == 10 and str(got[0].goals.qing.id) == "g1", "整份照原样交出去")
+	got[0].goals.qing.id = "改坏了"
+	got[0].erase("actors")
+	lc._on_message(Op.WORLD, JSON.stringify({"dl": 1, "tick": 12, "actors": {"qing": {"x": 130}}}))
+	check(got.size() == 2 and int(got[1].tick) == 12 and int(got[1].actors.qing.x) == 130, "增量：变了的那几栏换上")
+	check(str(got[1].goals.qing.id) == "g1" and int(got[1].minute) == 480 and got[1].has("event") and got[1].event == null, "增量：没带的栏还是上一份的，收的人改过也不串")
+	check(not got[1].has("dl"), "dl 不往外交")
+	lc._on_message(Op.WORLD, JSON.stringify({"dl": 1, "tick": 14, "event": {"eventId": "e1"}, "goals": {"qing": null}}))
+	check(str(got[2].event.eventId) == "e1" and got[2].goals.qing == null and int(got[2].actors.qing.x) == 130, "增量：整栏换掉（包括换成空）")
+	lc._on_message(Op.WORLD, JSON.stringify({"tick": 16, "minute": 481}))
+	check(got.size() == 4 and not got[3].has("actors") and int(got[3].minute) == 481, "不带 dl 的是整份：手里那份整个换掉")
+	lc._world = {}
+	lc._on_message(Op.WORLD, JSON.stringify({"dl": 1, "tick": 18, "minute": 482}))
+	check(got.size() == 5 and int(got[4].minute) == 482 and lc._world.is_empty() and not got[4].has("dl"), "还没见过整份就来了增量：有什么交什么，不当成整份记下")
+	lc.free()
+
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)

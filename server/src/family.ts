@@ -212,9 +212,9 @@ function kidGateSeen(s: LifeState, role: Role, evId: string): boolean {
 /** 今天轮得到的孩子的关口（自己今天有关口就没有）：孩子岁数最小的那道先过，每道只一次 */
 function kidGateToday(s: LifeState, c: Content): LifeEvent | null {
   var best: LifeEvent | null = null;
-  for (var i = 0; i < c.events.length; i++) {
-    var ev = c.events[i];
-    if (!kidIsGate(ev)) continue;
+  var gates = lifeIndex(c).kidGates;
+  for (var i = 0; i < gates.length; i++) {
+    var ev = gates[i];
     if (best && ev.kidAge! >= best.kidAge!) continue;
     for (var j = 0; j < ROLES.length; j++) {
       var r = ROLES[j];

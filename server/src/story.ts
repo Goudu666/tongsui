@@ -69,9 +69,7 @@ function storyIs(ev: LifeEvent | null | undefined): ev is StoryEvent {
 }
 
 function storyFindEvent(c: Content, id: string): StoryEvent | null {
-  var list = c.story ? c.story.events : [];
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-  return null;
+  return lifeIndex(c).storyById[id] || null;
 }
 
 /** 这个岁数在第几章（从 1 起；没有就是 0） */

@@ -12,6 +12,7 @@ const Bubble := preload("res://scripts/world/bubble.gd")
 const Overlay := preload("res://scripts/world/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
 const INDEX_PATH := "res://art/folks/index.json"
+const WALK_PATH := "res://art/folks/walkers.png"
 ## 一天五段的起点（同 world_view.SLOTS）
 const SLOT_STARTS := [390, 480, 720, 930, 1110, 1320]
 const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
@@ -32,14 +33,18 @@ var night := 0.0
 var scene: Dictionary = {}
 var _folks: Dictionary = {}   ## 图 id → [街坊]
 var _index: Dictionary = {}
-var _walk_tex: Texture2D
-var _tex: Texture2D
+var _walk_tex: Texture2D     ## 路人的图集（3D 的图上是 null：不读）
+var _tex: Texture2D          ## 眼前这张图的街坊图集（同上）
+var _has_walk := false       ## 路人的图集有没有（有才放路人）
+var _sheet := ""             ## 眼前这张图的街坊图集在哪（"" = 这张图没画街坊）
 var _people: Array = []       ## 眼前这张图上的街坊（Folk）
 var _walkers: Array = []      ## 正在走的路人（Walker）
 var _spawn_wait := 1.5
 var _slot := -1
 var talk_until := 0.0  ## 同一时间只让一位街坊开口（几个人挨着站时纸条不叠在一块）
-## 这张图是实时 3D：街坊、路人照旧在这儿干活、搭腔、让路，身子由 world3d/stage3d.gd 换成 3D 小人演，这里只留说的话和气泡
+## 这张图是实时 3D：街坊、路人照旧在这儿干活、搭腔、让路，身子由 world3d/stage3d.gd 换成 3D 小人演，这里只留说的话和气泡。
+## 两张图集（一张图的街坊 + 路人，带 mipmap 共 28 MB 显存）这时候不读；回到 2D 再读、贴回各人身上。
+## 换图时跟着 show_scene 一起给，中途改用 set_body_3d
 var body_3d := false
 
 
@@ -47,8 +52,8 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_folks = _load_json(FOLKS_PATH)
 	_index = _load_json(INDEX_PATH)
-	if ResourceLoader.exists("res://art/folks/walkers.png"):
-		_walk_tex = load("res://art/folks/walkers.png")
+	_has_walk = ResourceLoader.exists(WALK_PATH)
+	_sync_sheets()
 
 
 func _load_json(path: String) -> Dictionary:
@@ -80,15 +85,53 @@ func set_busy(_busy: Array) -> void:
 	pass
 
 
-func show_scene(sc: Dictionary) -> void:
+func show_scene(sc: Dictionary, p_body_3d := false) -> void:
+	body_3d = p_body_3d
 	scene = sc
 	var path := "res://art/folks/%s.png" % str(sc.get("id", ""))
-	_tex = load(path) if ResourceLoader.exists(path) else null
+	_sheet = path if ResourceLoader.exists(path) else ""
+	_sync_sheets()
 	for w in _walkers:
 		w.queue_free()
 	_walkers.clear()
 	_spawn_wait = randf_range(0.5, 2.5)
 	_rebuild()
+
+
+## 眼前这张图改由 3D 小人演（放掉图集）/ 改回 2D 精灵（读回来）
+func set_body_3d(v: bool) -> void:
+	if v == body_3d:
+		return
+	body_3d = v
+	_sync_sheets()
+
+
+## 一张图上要用的图集在哪：这张图的街坊、路人（没画的不算）
+func sheet_paths(scene_id: String) -> Array:
+	var out: Array = []
+	for p in ["res://art/folks/%s.png" % scene_id, WALK_PATH]:
+		if ResourceLoader.exists(p):
+			out.append(p)
+	return out
+
+
+## 图集跟上画法：2D 画身子就读进来、贴到已经在场的人身上；3D 演身子就全放掉
+func _sync_sheets() -> void:
+	_tex = load(_sheet) if _sheet != "" and not body_3d else null
+	_walk_tex = load(WALK_PATH) if _has_walk and not body_3d else null
+	for f in _people:
+		f._sprite.texture = _tex
+	for w in _walkers:
+		w._sprite.texture = _walk_tex
+
+
+## 眼前这张图的街坊图集有几行（一人一行）：index.json 记着这张图画了谁，不用把图读进来量
+func _sheet_rows() -> int:
+	var names: Variant = _index.get("scenes", {}).get(str(scene.get("id", "")))
+	if names is Array and not (names as Array).is_empty():
+		return (names as Array).size()
+	var tex: Texture2D = _tex if _tex != null else (load(_sheet) as Texture2D)
+	return tex.get_height() / int(float(_index.cell[1]) * float(_index.scale)) if tex != null else 1
 
 
 func _slot_of(m: float) -> int:
@@ -123,7 +166,7 @@ func _rebuild() -> void:
 		have[f.id] = true
 	var floors: Array = scene.get("floors", [0])
 	for id in want:
-		if have.has(id) or _tex == null:
+		if have.has(id) or _sheet == "":
 			continue
 		var n: Dictionary = want[id]
 		var info: Dictionary = _index.folks[id]
@@ -137,12 +180,12 @@ func _rebuild() -> void:
 		var fl := clampi(int(n.get("floor", floors.size() - 1)), 0, floors.size() - 1)
 		f.position = Vector2(float(n.at), float(floors[fl]) - 1.0)
 		add_child(f)
-		f.setup(_tex, int(info.row), _tex.get_height() / int(float(_index.cell[1]) * float(_index.scale)), float(_index.scale), Vector2(_index.foot[0], _index.foot[1]))
+		f.setup(_tex, int(info.row), _sheet_rows(), float(_index.scale), Vector2(_index.foot[0], _index.foot[1]))
 		_people.append(f)
 
 
 func _process(delta: float) -> void:
-	if scene.is_empty() or _walk_tex == null:
+	if scene.is_empty() or not _has_walk:
 		return
 	var sid := str(scene.get("id", ""))
 	if sid in INDOOR:

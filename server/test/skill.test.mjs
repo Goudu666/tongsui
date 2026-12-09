@@ -62,7 +62,19 @@ const freeRand = () => G("lifeRand = __skRand; 0");
     assert.ok(!/\d{4}/.test(k.got), `${k.name}：不写年份`);
   }
   // 不点菜单的（机器人、影子、旧安装包）不上课：夜校是原来就有的那一样，除外
-  for (const a of C.map.actions.filter((x) => x.learns && x.id !== "night_class")) assert.ok(a.menu, `${a.id}：上课只在菜单上`);
+  // 原来就有、不在菜单上的三件：夜校、殷实人家的少年宫游泳和外语班（评审 #115：同一样东西，三档人家各有各的路拿到）
+  const OLD = ["night_class", "swim_class", "lang_class"];
+  for (const a of C.map.actions.filter((x) => x.learns && !OLD.includes(x.id))) assert.ok(a.menu, `${a.id}：上课只在菜单上`);
+  for (const id of OLD) assert.ok(act(id).learns && !act(id).menu, `${id}：原来就有的事，现在也算数`);
+  // 带着对门去的课不另收学费（不然等于替人报了名）；学校里跟着念的不要钱
+  for (const a of C.map.actions.filter((x) => x.learns && x.bring)) assert.ok(a.learnFree || !skill(a.learns).fee, `${a.id}：带着去的课不另收学费`);
+  assert.ok(act("english_corner").learnFree && act("lang_class").learnFree && !act("learn_english").learnFree);
+  // 本事开出来的营生：都在菜单上，都要一样本事，挣得比别的路上那一样（2 块）多
+  const jobs = C.map.actions.filter((x) => x.money > 0 && (x.requires.flags || []).some((f) => f.startsWith("sk_")));
+  assert.ok(jobs.length >= 6, `本事开出来的营生 ${jobs.length} 样`);
+  for (const j of jobs) assert.ok(j.money >= 3 && C.map.spots.some((sp) => sp.actions.includes(j.id)), `${j.id}：挣 ${j.money} 块，有处做`);
+  for (const k of C.skills.list.filter((x) => x.fee >= 4)) assert.ok(jobs.some((j) => j.requires.flags.includes("sk_" + k.id)), `${k.name}：交了学费的本事都开得出一样营生`);
+  assert.ok(C.skills.many >= 4, "技多不压身：不要钱的三样凑不满");
   assert.ok((act("night_cab").requires.flags || []).includes("sk_license"), "开夜班出租：得有驾照");
   console.log(`✓ 内容：${C.skills.list.length} 样本事，每样有处学、有处用，挪线只往下`);
 }
@@ -237,7 +249,8 @@ const freeRand = () => G("lifeRand = __skRand; 0");
 {
   const s = dayAt(30, 3);
   const p = s.persons.qing;
-  p.flags.push("sk_swim", "sk_cook");
+  p.flags.push("sk_swim", "sk_cook", "sk_taiji");
+  assert.ok(!p.flags.includes("sk_many"), "不要钱的三样不算技多");
   p.learn = { grade: skill("grade").times - 1 };
   at(s, "qing", "bike_bench");
   pinRand(0);
@@ -245,4 +258,110 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   freeRand();
   assert.ok(p.flags.includes("sk_grade") && p.flags.includes("sk_many"), `第 ${C.skills.many} 样到手：打上 sk_many`);
   console.log(`✓ 学到手 ${C.skills.many} 样：打上 sk_many`);
+}
+
+// ---------- 9. 影子不替不在的人交学费（评审 #115）----------
+{
+  let paid = 0, followed = 0, free = 0;
+  for (let i = 0; i < 60; i++) {
+    const s = dayAt(30, 3, "c92", 100 + i);
+    at(s, "qing", "drive_yard"); at(s, "mei", "drive_yard");
+    assert.equal(doIt(s, "qing", "drive_yard", "learn_drive").error, null);
+    const m0 = s.persons.mei.money;
+    s.world.actors.mei.shadow = true;
+    G("worldShadowStep")(s, C, "mei");
+    if (s.world.actors.mei.action === "learn_drive") followed++;
+    for (let k = 0; k < 4000 && s.world && s.world.slot === 3; k++) G("worldAdvance")(s, C, 1, { qing: false, mei: false }, null);
+    if (s.persons.mei.money < m0 - 20 || (s.persons.mei.learn && s.persons.mei.learn.license)) paid++;
+  }
+  assert.equal(followed, 0, "没报过名的影子不跟着去驾校");
+  assert.equal(paid, 0, "不在的人一分学费没交、一回没记");
+  // 报了名的照跟（不再交钱）
+  for (let i = 0; i < 60; i++) {
+    const s = dayAt(30, 3, "c92", 100 + i);
+    at(s, "qing", "drive_yard"); at(s, "mei", "drive_yard");
+    s.persons.mei.learn = { license: 1 };
+    doIt(s, "qing", "drive_yard", "learn_drive");
+    s.world.actors.mei.shadow = true;
+    G("worldShadowStep")(s, C, "mei");
+    if (s.world.actors.mei.action === "learn_drive") free++;
+  }
+  assert.ok(free > 0, "报了名的影子照样跟着去上");
+  console.log(`✓ 影子：没报过名、要交学费的课不跟（60 回 0 回）/ 报了名的照跟（${free} 回）`);
+}
+
+// ---------- 10. 过了岁数学不了的不提；不是给这个人开的班不算 ----------
+{
+  const s = dayAt(33, 3);
+  const p = s.persons.qing;
+  p.flags = p.flags.filter((f) => !f.startsWith("rank") && !f.startsWith("job_")).concat(["job_desk"]);
+  const gl = G("lifeGoal")(s, C, "qing");
+  const all = gl.lines.flatMap((l) => l.sk || []).map((h) => h.id);
+  assert.ok(!all.includes("diploma"), `三十三岁纸带上不提夜大文凭（夜校二十九岁就不收了）：${all}`);
+  const use = G("skillView")(s, C, "qing").use || {};
+  assert.ok(!("diploma" in use), "按钮上往后看的也不提");
+  const o = dayAt(60, 1);
+  const ou = G("skillView")(o, C, "qing").use || {};
+  assert.ok(!("swim" in ou) && !("cook" in ou) && "taiji" in ou, `六十岁不提会水、做饭，提太极：${Object.keys(ou)}`);
+  // open 只发这个岁数上得了的课
+  const open = G("skillView")(dayAt(20, 4), C, "qing").open;
+  assert.ok(!("english_corner" in open) && !("learn_taiji" in open) && "learn_english" in open, `二十岁的人收到的课：${Object.keys(open)}`);
+  console.log("✓ 提示：三十三岁不提夜大、六十岁不提会水和做饭 / 二十岁只收这个岁数上得了的课");
+}
+
+// ---------- 11. 同一样东西，三档人家各有各的路 ----------
+{
+  // 殷实人家的少年宫：上满了也是会水，被带去的对门跟着学会
+  const s = dayAt(8, 3);
+  const [rich, poor] = ["qing", "mei"];
+  s.persons[rich].flags.push("fam_rich");
+  s.persons[poor].flags = s.persons[poor].flags.filter((f) => f !== "fam_rich");
+  const k = skill("swim");
+  const sp = C.map.spots.find((x) => x.actions.includes("swim_class"));
+  for (const r of ROLES) { at(s, r, sp.id); s.persons[r].learn = { swim: k.times - 1 }; }
+  assert.equal(doIt(s, rich, sp.id, "swim_class").error, null);
+  assert.ok(s.persons[rich].flags.includes("sk_swim"), "少年宫上满了：会水");
+  // 学校里跟着念外语不要钱；殷实人家的外语班不另收报名费
+  const t = dayAt(14, 3);
+  at(t, "qing", "middle_desk");
+  t.persons.qing.money = 0;
+  assert.equal(doIt(t, "qing", "middle_desk", "english_corner").error, null, "一分钱没有也跟得了读");
+  assert.equal(t.persons.qing.money, 0);
+  assert.equal(t.persons.qing.learn.english, 1);
+  assert.equal(G("skillView")(t, C, "qing").open.english_corner[2], 0, "按钮上不写学费");
+  // 文凭到手以后夜校照常去（不在菜单上的课不撤）
+  const n = dayAt(24, 4);
+  at(n, "qing", "uni_night");
+  n.persons.qing.flags.push("sk_diploma");
+  assert.equal(G("worldAct")(n, C, "qing", "uni_night", false).error, null);
+  assert.equal(n.world.actors.qing.action, "night_class", "有文凭的人晚上还能去听课");
+  console.log("✓ 三档人家：少年宫学的也是会水 / 学校里跟读不要钱 / 文凭到手夜校照常去");
+}
+
+// ---------- 12. 本事开出营生：学费是投出去的 ----------
+{
+  const s = dayAt(30, 4);
+  const p = s.persons.qing;
+  at(s, "qing", "shop_counter");
+  assert.ok(doIt(s, "qing", "shop_counter", "side_books").error, "没有会计证代不了账");
+  p.flags.push("sk_ledger");
+  const m0 = p.money;
+  assert.equal(doIt(s, "qing", "shop_counter", "side_books").error, null);
+  assert.equal(p.money, m0 + act("side_books").money, "代一回账挣 4 块");
+  const k = skill("ledger");
+  console.log(`✓ 营生：有会计证代一回账 ${act("side_books").money} 块，学费 ${k.fee} 块 ${Math.ceil(k.fee / act("side_books").money)} 个晚上挣回来`);
+}
+
+// ---------- 13. WORLD 上那一份是记下来的：同一个局面不重算，变了就重算 ----------
+{
+  const s = dayAt(24, 4);
+  const v1 = G("skillView")(s, C, "qing");
+  assert.equal(G("skillView")(s, C, "qing"), v1, "同一个局面：同一份");
+  at(s, "qing", "uni_night");
+  assert.equal(doIt(s, "qing", "uni_night", "learn_computer").error, null);
+  const v2 = G("skillView")(s, C, "qing");
+  assert.notEqual(v2, v1, "上了一回课：重算");
+  assert.equal(v2.open.learn_computer[0], 1);
+  assert.equal(JSON.stringify(Object.keys(v2.open)), JSON.stringify(Object.keys(v1.open)), "键的顺序不变");
+  console.log("✓ 记一份：同一个局面不重算 / 上了一回课重算 / 键序稳定");
 }

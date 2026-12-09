@@ -476,6 +476,12 @@ lives:
     text: "{name} 少年时在后厨学过颠勺，头一回掌勺砸了，回去给人打下手。在别人后厨干了一辈子，刀一直是那一把。"
     requires: { flags: [rx_fy_cook_back] }
 
+  # ---- 学到手的本事（content/skills.yaml，docs/SKILLS.md）：学满三样的人，这一辈子最像他的就是这个，排在「活成了什么样」前头 ----
+  - id: l_sk_many
+    title: 又报了个班
+    text: "{name} 一辈子都在学新东西，学会一样，隔两年又去报一样。最后那个班没上完，课本上的名字是 {name} 自己写的。"
+    requires: { flags: [sk_many] }
+
   # ---- 活成了什么样 ----
   - id: l_early
     title: 早走的人
@@ -549,6 +555,15 @@ lives:
     title: 天不亮的早市
     text: "{name} 是在早市上长大的：一串灯泡，一杆秤，一摞空筐。后来日子宽了，还是天不亮就醒，醒了就想出门。"
     requires: { flags: [saw_market] }
+  # ---- 学到手的一样本事：比哪一项数拔尖具体，比走过的路、成了的家虚，排在这儿 ----
+  - id: l_sk_license
+    title: 门后的车钥匙
+    text: "{name} 的驾照是下了班一趟一趟学出来的。后来楼里谁家半夜有急事，先敲的是 {name} 的门。车钥匙就挂在门后头。"
+    requires: { flags: [sk_license] }
+  - id: l_sk_cook
+    title: 灶上那个人
+    text: "{name} 做得一手好菜。楼里谁家办事，灶上站的都是 {name}。菜上齐了，{name} 才解了围裙，坐到桌角上。"
+    requires: { flags: [sk_cook] }
   # ---- 本事拔尖的：读书、体魄、运气、人缘。排在走过的路、成了的家、见过的地方后面——
   #      这一辈子做过什么、去过哪儿，比哪一项数拔尖更像这个人（12-01 用户要「很多可能、很多结局」，原来这四条排在前头，一生小结四成是读书人和冬泳）----
   - id: l_scholar

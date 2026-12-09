@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "738d52424b4b",
+ "version": "3274989b8f81",
  "events": [
   {
    "id": "m_rise",
@@ -79075,7 +79075,8 @@ var CONTENT: Content = {
      "text": "一块浮板两个人扒着，你踢左腿，TA 踢右腿，在池子里转了个圈。"
     },
     "bring": true,
-    "menu": false
+    "menu": false,
+    "learns": "swim"
    },
    {
     "id": "lang_class",
@@ -79117,7 +79118,9 @@ var CONTENT: Content = {
      "text": "老师让同桌对话。你们俩用外语问对方吃了吗，说完都笑了。"
     },
     "bring": true,
-    "menu": false
+    "menu": false,
+    "learns": "english",
+    "learnFree": true
    },
    {
     "id": "banquet",
@@ -81404,7 +81407,7 @@ var CONTENT: Content = {
    {
     "id": "learn_cook",
     "label": "学着做一顿饭",
-    "minutes": 60,
+    "minutes": 90,
     "quick": false,
     "sleep": false,
     "duty": false,
@@ -81474,7 +81477,8 @@ var CONTENT: Content = {
     },
     "bring": false,
     "menu": true,
-    "learns": "english"
+    "learns": "english",
+    "learnFree": true
    },
    {
     "id": "learn_english",
@@ -81684,7 +81688,7 @@ var CONTENT: Content = {
     "stats": {
      "charm": 0.05
     },
-    "money": 3,
+    "money": 4,
     "together": null,
     "bring": false,
     "menu": false
@@ -81692,7 +81696,7 @@ var CONTENT: Content = {
    {
     "id": "learn_taiji",
     "label": "跟着打太极",
-    "minutes": 60,
+    "minutes": 90,
     "quick": false,
     "sleep": false,
     "duty": false,
@@ -81723,6 +81727,157 @@ var CONTENT: Content = {
     "bring": false,
     "menu": true,
     "learns": "taiji"
+   },
+   {
+    "id": "side_books",
+    "label": "给小铺子代账",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_ledger"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -12,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 4,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_overhaul",
+    "label": "接一辆整车大修",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 62,
+     "flags": [
+      "sk_grade"
+     ],
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -15,
+     "mood": -1
+    },
+    "stats": {
+     "body": 0.05
+    },
+    "money": 4,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_translate",
+    "label": "接一份稿子来翻",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_english"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -11,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_typing",
+    "label": "替人录稿子",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 60,
+     "flags": [
+      "sk_computer"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_feast",
+    "label": "给人家办席掌勺",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_cook"
+     ],
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -13,
+     "mood": 2,
+     "hunger": 15
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
    }
   ],
   "scenes": [
@@ -83114,7 +83269,9 @@ var CONTENT: Content = {
      "night_class",
      "learn_english",
      "learn_computer",
-     "learn_ledger"
+     "learn_ledger",
+     "side_translate",
+     "side_typing"
     ],
     "action": "lang_class"
    },
@@ -83211,7 +83368,10 @@ var CONTENT: Content = {
      "read",
      "learn_english",
      "learn_computer",
-     "learn_ledger"
+     "learn_ledger",
+     "side_translate",
+     "side_typing",
+     "side_books"
     ],
     "action": "read"
    },
@@ -84171,7 +84331,8 @@ var CONTENT: Content = {
      "eat_out",
      "dine",
      "help_out",
-     "pancake"
+     "pancake",
+     "side_feast"
     ],
     "action": "duty"
    },
@@ -84197,7 +84358,8 @@ var CONTENT: Content = {
      2760
     ],
     "actions": [
-     "help_out"
+     "help_out",
+     "side_books"
     ],
     "action": "help_out"
    },
@@ -84269,7 +84431,8 @@ var CONTENT: Content = {
      "duty",
      "work",
      "side_fix",
-     "learn_craft"
+     "learn_craft",
+     "side_overhaul"
     ],
     "action": "duty"
    },
@@ -88318,6 +88481,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sk_many",
+    "title": "又报了个班",
+    "text": "{name} 一辈子都在学新东西，学会一样，隔两年又去报一样。最后那个班没上完，课本上的名字是 {name} 自己写的。",
+    "requires": {
+     "flags": [
+      "sk_many"
+     ]
+    }
+   },
+   {
     "id": "l_early",
     "title": "早走的人",
     "text": "{name} 走得早了一些。楼里的人后来说起 {name}，还是那个跑得最快的孩子。",
@@ -88485,6 +88658,26 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "saw_market"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_license",
+    "title": "门后的车钥匙",
+    "text": "{name} 的驾照是下了班一趟一趟学出来的。后来楼里谁家半夜有急事，先敲的是 {name} 的门。车钥匙就挂在门后头。",
+    "requires": {
+     "flags": [
+      "sk_license"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_cook",
+    "title": "灶上那个人",
+    "text": "{name} 做得一手好菜。楼里谁家办事，灶上站的都是 {name}。菜上齐了，{name} 才解了围裙，坐到桌角上。",
+    "requires": {
+     "flags": [
+      "sk_cook"
      ]
     }
    },
@@ -90473,6 +90666,9 @@ var CONTENT: Content = {
    "l_took_sea": "头一回看海，是跟着对门家去的。",
    "l_took_market": "跟着对门家，去过一回早市。",
    "l_sea_summer": "小时候在海边住过几天。",
+   "l_sk_many": "一辈子学到手三样本事。",
+   "l_sk_license": "下了班去学车，考下来了。",
+   "l_sk_cook": "学会了做饭，做得不赖。",
    "l_threshing": "夏天回过乡下的姥姥家。",
    "l_dawn_market": "在天不亮的早市上长大。",
    "l_early": "走得早了些。",
@@ -90510,6 +90706,9 @@ var CONTENT: Content = {
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
+   "sk_many": "学到手三样本事",
+   "sk_license": "考下一本驾照",
+   "sk_cook": "学会做一手好菜",
    "sm_drift": "几回没赶上对门的事",
    "sm_far": "大半辈子没赶上对门的事",
    "p_married": "跟对门成一家",
@@ -104237,7 +104436,7 @@ var CONTENT: Content = {
   ]
  },
  "skills": {
-  "many": 3,
+  "many": 4,
   "list": [
    {
     "id": "swim",
@@ -104266,7 +104465,7 @@ var CONTENT: Content = {
     "name": "一手好菜",
     "learn": "学做饭",
     "can": "做得一手好菜",
-    "got": "一桌菜是你一个人做出来的。你妈尝了一口鱼，没说话，又夹了一筷子。",
+    "got": "一桌菜是你一个人做出来的。鱼端上去，最先见底的就是那一盘。",
     "times": 3,
     "fee": 0,
     "from": null,

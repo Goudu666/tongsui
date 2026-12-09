@@ -153,6 +153,14 @@ func _menu() -> void:
 	w.unlocks = {"qing": ["night_cab"]}
 	var cab: Array = w.actions_of(yard)
 	_check(cab.size() == 1 and str(cab[0].id) == "night_cab", "学会了：课不摆了，开出租摆出来")
+	# 不在菜单上的课（夜校）：学会了、服务器不再发它，照常摆着，只是不写回数
+	w.actions["night_class"] = {"id": "night_class", "label": "下了班去夜校", "minutes": 120, "learns": "diploma", "requires": {"minAge": 18}}
+	var night: Array = w.actions_of({"id": "uni_night", "actions": ["night_class"]})
+	_check(night.size() == 1 and not night[0].has("_learn"), "文凭到手：夜校照常去")
+	w.skills = {"qing": {"got": [], "open": {"night_class": [2, 5, 0]}}}
+	night = w.actions_of({"id": "uni_night", "actions": ["night_class"]})
+	_check(night.size() == 1 and night[0].get("_learn") == [2, 5, 0], "没到手：写着上到第几回")
+	w.skills = {"qing": {"got": ["license"], "open": {}}}
 	# 纸带上的提示：哪样本事挪得动这条线
 	var line := {"id": "jump", "unit": "分", "have": 60, "need": 64, "ok": false, "sk": [{"id": "license", "name": "驾照", "can": "有驾照", "d": -4, "n": 2, "times": 4}, {"id": "english", "name": "外语", "can": "会外语", "d": -5, "n": 0, "times": 5}]}
 	_check(GoalPanel.skill_text(line) == "有驾照的低 4 分 · 你上了 2/4 回", "上到一半的先说：%s" % GoalPanel.skill_text(line))

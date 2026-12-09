@@ -57,6 +57,8 @@ interface Person {
 interface Action {
   /** 上这门课（skills.yaml 的 id）：做一回记一回，上满了拿到手 */
   learns?: string;
+  /** 这件事上不另收这样本事的学费（学校里跟着念、殷实人家一回回交钱的班）。在这儿上过的回数照样算 */
+  learnFree?: boolean;
 }
 
 interface SkillLogInfo { role: Role; id: string; name: string }
@@ -106,10 +108,46 @@ function skillCant(s: LifeState, c: Content, role: Role, act: Action): string | 
   var sk = act.learns ? skillFind(c, act.learns) : null;
   if (!sk || !s.persons) return "这儿没有教这个的";
   var p = s.persons[role];
-  if (skillHas(p, sk.id)) return "已经学会了";
+  // 菜单上的课学会了就撤。不在菜单上的（夜校）学会了照常去：它原来就是没念大学的人晚上长心智最快的那件事，拿到文凭以后接着听课
+  if (skillHas(p, sk.id)) return act.menu ? "已经学会了" : null;
   if (!skillOpenAt(sk, eraYear(s, c))) return "外头还没有教这个的";
-  if (!(skillProgress(p, sk.id) > 0) && p.money < sk.fee) return "学费 " + sk.fee + " 块，手头不够";
+  if (!act.learnFree && !(skillProgress(p, sk.id) > 0) && p.money < sk.fee) return "学费 " + sk.fee + " 块，手头不够";
   return null;
+}
+
+/** 这个人去上这门课，这一回要不要交学费（没报过名、学费不是零）。影子不替不在的人交（world.ts 的 worldShadowStep） */
+function skillFeeDue(c: Content, p: Person, act: Action): boolean {
+  var sk = act.learns ? skillFind(c, act.learns) : null;
+  return !!sk && sk.fee > 0 && !act.learnFree && !skillHas(p, sk.id) && !(skillProgress(p, sk.id) > 0);
+}
+
+/** 这个人这个岁数还学不学得了：教它的行动里有一件的 maxAge 还没过、标记也对（不看 minAge：还没到岁数的，提前说是好事） */
+function skillTeachable(c: Content, sk: Skill, p: Person, age: number): boolean {
+  var acts = skillTaughtBy(c, sk.id);
+  for (var i = 0; i < acts.length; i++) {
+    var rq = acts[i].requires || {};
+    if (typeof rq.maxAge === "number" && age > rq.maxAge) continue;
+    if (!lifeHasAll(p.flags, rq.flags) || !lifeHasNone(p.flags, rq.notFlags)) continue; // 不是给这个人开的班（殷实人家的少年宫、念了大学的不上夜校）
+    return true;
+  }
+  return false;
+}
+
+var skillTaughtOf: Content | null = null;
+var skillTaught: { [skillId: string]: Action[] } = {};
+/** 哪些行动教这样本事（内容表不变，只数一遍） */
+function skillTaughtBy(c: Content, id: string): Action[] {
+  if (skillTaughtOf !== c) {
+    // 先在局部变量里攒好再整条赋给全局：真 Nakama 把全局变量指着的对象冻住，往上加键会抛错（[[tongsui-goja-host-arrays]] 同一类坑）
+    var built: { [skillId: string]: Action[] } = {};
+    for (var i = 0; i < c.map.actions.length; i++) {
+      var a = c.map.actions[i];
+      if (a.learns) (built[a.learns] = built[a.learns] || []).push(a);
+    }
+    skillTaught = built;
+    skillTaughtOf = c;
+  }
+  return skillTaught[id] || [];
 }
 
 /** 考一回的把握（和事件检定同一条公式：rules.yaml → check） */
@@ -138,7 +176,7 @@ function skillStep(s: LifeState, c: Content, role: Role, act: Action, times: num
   var p = s.persons[role];
   if (skillHas(p, sk.id)) return null;
   var had = skillProgress(p, sk.id);
-  if (!(had > 0)) {
+  if (!(had > 0) && !act.learnFree) {
     if (p.money < sk.fee) return null; // 整段押上以后钱花到别处去了：这一回白坐，没报上名
     p.money = Math.round((p.money - sk.fee) * 10) / 10;
   }
@@ -166,14 +204,14 @@ function skillStep(s: LifeState, c: Content, role: Role, act: Action, times: num
  * 这条路的线，哪几样还没到手的本事挪得动它（纸带上的提示）。flags 是关口那一年这个人身上的标记，year 是关口那一年。
  * 只说往下挪的；到那一年外头还没有教的不说。raw：这条线按原数给人看（积蓄、亲近），否则按百分制
  */
-function skillLineHints(c: Content, p: Person, o: EventOption, flags: string[], year: number, raw: boolean): SkillHint[] {
+function skillLineHints(c: Content, p: Person, o: EventOption, flags: string[], year: number, raw: boolean, age: number): SkillHint[] {
   var out: SkillHint[] = [];
   if (!o.eraLines || !c.skills) return out;
   for (var i = 0; i < o.eraLines.length; i++) {
     var el = o.eraLines[i];
     if (el.flags.length !== 1 || el.d >= 0 || flags.indexOf(el.flags[0]) >= 0) continue;
     var sk = skillOfFlag(c, el.flags[0]);
-    if (!sk || !skillOpenAt(sk, year)) continue;
+    if (!sk || !skillOpenAt(sk, year) || !skillTeachable(c, sk, p, age)) continue; // 过了岁数学不了的不提（三十多岁不提夜大，六十多岁不提会水）
     out.push({ id: sk.id, name: sk.name, can: sk.can, d: raw ? Math.round(el.d) : Math.round(el.d * 10), n: Math.floor(skillProgress(p, sk.id) * 10) / 10, times: sk.times });
   }
   return out;
@@ -230,7 +268,7 @@ function skillUse(s: LifeState, c: Content, role: Role): { [skillId: string]: [s
         var el = o.eraLines[k];
         if (el.flags.length !== 1 || el.d >= 0 || flags.indexOf(el.flags[0]) >= 0) continue;
         var sk = skillOfFlag(c, el.flags[0]);
-        if (!sk || !skillOpenAt(sk, year)) continue;
+        if (!sk || !skillOpenAt(sk, year) || !skillTeachable(c, sk, p, age)) continue;
         if (from[sk.id] && from[sk.id] !== ev.id) continue; // 更近的那道关已经占了
         var d = raw ? Math.round(el.d) : Math.round(el.d * 10);
         if (!out[sk.id] || d < out[sk.id][1]) { out[sk.id] = [ev.title, d, ow.money ? "块" : "分"]; from[sk.id] = ev.id; }
@@ -245,19 +283,42 @@ function skillUse(s: LifeState, c: Content, role: Role): { [skillId: string]: [s
  * 客户端照着它决定点位菜单上显示不显示这门课、按钮上写「学费 25 块」还是「2/4 回」
  */
 function skillView(s: LifeState, c: Content, role: Role): SkillView {
-  var out: SkillView = { got: [], open: {} };
-  if (!s.persons || !c.skills) return out;
+  if (!s.persons || !c.skills) return { got: [], open: {} };
+  // 记一份（评审 #115）：WORLD 一秒发五回、每回两个人各算一遍，可它只在换日子、长卷多了一条、身上的标记变了、多上了一回课的时候才变。
+  // 真 goja 里不记的话一跳从 2 ms 涨到 6 ms。钥匙是它读的那几样拼的字符串，几盘同时开着也各用各的。
+  // 记在模块里、不进存档；每回整条重新赋值，不往全局对象上加键（真 Nakama 把全局变量指着的对象冻住，加键会抛错）。结果只读不改
   var p = s.persons[role];
+  var key = eraYear(s, c, 0) + "|" + s.turn + "|" + s.log.length + "|" + (p.alive ? 1 : 0) + "|" + p.flags.join(",") + "|";
+  var list0 = skillList(c);
+  for (var li = 0; li < list0.length; li++) { var pn = skillProgress(p, list0[li].id); if (pn > 0) key += list0[li].id + ":" + pn + ","; }
+  if (skillViewMemoOf !== c) { skillViewMemo = []; skillViewMemoOf = c; }
+  for (var mi = 0; mi < skillViewMemo.length; mi++) if (skillViewMemo[mi].k === key) return skillViewMemo[mi].v;
+  var made = skillViewMake(s, c, role);
+  skillViewMemo = skillViewMemo.slice(-7).concat([{ k: key, v: made }]);
+  return made;
+}
+
+var skillViewMemo: { k: string; v: SkillView }[] = [];
+var skillViewMemoOf: Content | null = null;
+
+function skillViewMake(s: LifeState, c: Content, role: Role): SkillView {
+  var out: SkillView = { got: [], open: {} };
+  var p = s.persons![role];
   if (p.alive) { var use = skillUse(s, c, role); for (var u in use) { out.use = use; break; } }
   var list = skillList(c);
   for (var i = 0; i < list.length; i++) if (skillHas(p, list[i].id)) out.got.push(list[i].id);
   var year = eraYear(s, c);
+  var age = lifeTimeAt(s.turn).age;
   for (var j = 0; j < c.map.actions.length; j++) {
     var a = c.map.actions[j];
     var sk = a.learns ? skillFind(c, a.learns) : null;
     if (!sk || skillHas(p, sk.id) || !skillOpenAt(sk, year)) continue;
+    // 这个岁数、这个人上不了的课不发（二十岁的人不用收「放了学跟读外语」）：WORLD 一秒发五回，包小一点
+    var rq = a.requires || {};
+    if ((typeof rq.minAge === "number" && age < rq.minAge) || (typeof rq.maxAge === "number" && age > rq.maxAge)) continue;
+    if (!lifeHasAll(p.flags, rq.flags) || !lifeHasNone(p.flags, rq.notFlags)) continue;
     var n = skillProgress(p, sk.id);
-    out.open[a.id] = [Math.floor(n * 10) / 10, sk.times, n > 0 ? 0 : sk.fee];
+    out.open[a.id] = [Math.floor(n * 10) / 10, sk.times, n > 0 || a.learnFree ? 0 : sk.fee];
   }
   return out;
 }

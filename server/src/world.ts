@@ -1302,7 +1302,8 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
     // TA 点的是菜单上的哪件就跟哪件
     var pWant = there.actions.indexOf(pAct) >= 0 ? pAct : undefined;
     var mine = worldPickAction(s, c, role, there, pWant).act;
-    if (mine && mine.id === pAct && !mine.duty && worldShadowGo(s, c, role, there, pWant)) return;
+    // 没报过名、要交学费的课不跟：影子不替不在的人花这笔钱（skill.ts，评审 #115）。报了名的、不要钱的照跟
+    if (mine && mine.id === pAct && !mine.duty && !skillFeeDue(c, p, mine) && worldShadowGo(s, c, role, there, pWant)) return;
   }
   // 3. 心情差就去玩；不然朝下一个关口使劲；没有关口了就随便转转
   var need = p.needs.mood < 40 ? null : worldShadowNeed(s, c, role);

@@ -97,7 +97,7 @@ const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
-const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns"];
+const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns", "learnFree"];
 const ACTION_REQ_KEYS = ["minAge", "maxAge", "owner", "hours", "flags", "notFlags", "kidAge", "home"];
 const TOGETHER_KEYS = ["needs", "bond", "text"];
 // 规则代码（server/src/sim.ts、world.ts）里按名字写死的行动和标记：影子靠这些行动过日子，天赋效果靠这些标记生效。
@@ -1049,9 +1049,12 @@ map.actions = map.actions.map((a) => {
     else produced.add(a.tie.flag);
   }
   // learns：上一回课记一回，上满了（要考的考过了）学到手一样本事（server/src/skill.ts）。学费写在 skills.yaml，头一回交
+  if (a.learnFree !== undefined && (a.learnFree !== true || !a.learns)) errors.push(`map.actions#${a.id}.learnFree: 只能写 true，而且只能写在带 learns 的行动上`);
   if (a.learns !== undefined) {
     if (!skillById.has(a.learns)) errors.push(`map.actions#${a.id}.learns: skills.yaml 里没有 "${a.learns}"`);
-    if (a.quick || a.sleep || a.duty || a.kid || a.buys || a.tie || a.bring) errors.push(`map.actions#${a.id}.learns: 上课不能是顺手的事、睡觉、日程，也不和带孩子、买东西、攒门路、带人写在一件事上`);
+    if (a.quick || a.sleep || a.duty || a.kid || a.buys || a.tie) errors.push(`map.actions#${a.id}.learns: 上课不能是顺手的事、睡觉、日程，也不和带孩子、买东西、攒门路写在一件事上`);
+    // 带着对门去的课（bring）：被带去的人也跟着学。得是不另收学费的（本事的 fee 是 0，或者这件事写了 learnFree），不然等于替人报了名
+    if (a.bring && !a.learnFree && skillById.get(a.learns)?.fee > 0) errors.push(`map.actions#${a.id}.learns: 带着对门去的课不能另收学费（写 learnFree: true）`);
     skillTaught.add(a.learns);
   }
   return {
@@ -1063,6 +1066,7 @@ map.actions = map.actions.map((a) => {
     ...(a.buys ? { buys: a.buys } : {}),
     ...(a.tie ? { tie: { flag: a.tie.flag, times: a.tie.times } } : {}),
     ...(a.learns ? { learns: a.learns } : {}),
+    ...(a.learnFree ? { learnFree: true } : {}),
   };
 });
 // ---------- 接话（duet.yaml）：搭上了 / 回话 ----------

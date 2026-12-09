@@ -835,10 +835,12 @@ func actions_of(spot: Dictionary) -> Array:
 		# 上课（content/skills.yaml）：学会了的、外头还没有教的不摆；摆着的带上「上到第几回、学费」（_learn，按钮和菜单牌子上写）
 		if str(act.get("learns", "")) != "":
 			var lr := learn_of(str(id))
-			if lr.is_empty():
+			# 菜单上的课没开着就不摆。不在菜单上的（夜校）学会了照常去，只是不再写回数
+			if lr.is_empty() and bool(act.get("menu", false)):
 				continue
-			act = act.duplicate()
-			act["_learn"] = lr
+			if not lr.is_empty():
+				act = act.duplicate()
+				act["_learn"] = lr
 		var hours: Variant = rq.get("hours")
 		if hours is Array and hours.size() == 2 and not overlaps(hours, slot):
 			var late := act.duplicate()

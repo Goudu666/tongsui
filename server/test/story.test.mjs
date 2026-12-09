@@ -230,7 +230,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // rich_saved 同理：只有 mn_rich_fall 里「把积蓄都拿出来」（花 60）发得出，这里攒不下 60 块，读它的 mn_rich_saved_old 只靠零星几个人碰运气
   // （12-01 岔路事件一加，随机数一挪就落到 0）。钱够不够得着由 paths.test / means.test 那种过日子的模拟兜着
   const NO_MONEY = ["home_own", "rich_saved"];
-  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f));
+  // 本事（sk_，docs/SKILLS.md）也一样：要在地图上点开菜单去上课才学得到手，这里不走地图。学不学得到手由 skill.test 兜着
+  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || f.startsWith("sk_"));
   // 事情出在哪张图上，那张图得去得了：新房小区要先买上房（scene 的 unlock），这里也走不到
   const sceneHeld = (where) => {
     if (!where) return false;

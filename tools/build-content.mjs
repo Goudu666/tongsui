@@ -68,7 +68,7 @@ const TRACK_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const DUTY_KEYS = ["label", "spot", "arrive", "until", "needs", "stats", "money"];
 // 普通事件的选项也可以挂门槛（docs/MEANS.md 第三节）：requires 只看选的人自己的标记（家境、走过的路），cost 是花掉的积蓄。
 // 标记不对的人看不见这一项；钱不够的看得见、灰着。挂了门槛的事件至少留两个谁都能选的
-const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost"];
+const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost", "lock"];
 // goto / tagAlong（门外的世界，server/src/outside.ts）：goto 是图的 id，结算后把这个人送过去、这一天的日程免了；
 // tagAlong 是同一件 mirror 里带 goto 的选项 id，对门选了其中一项，这个人也被送到同一张图。只给普通事件用（关口、主线不出门）
 const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong"];
@@ -235,6 +235,8 @@ for (const file of eventFiles) {
       if (!ms) {
         checkRequires(oat, o.requires, ["flags", "notFlags"]);
         if (o.cost !== undefined && !(o.cost > 0 && o.cost <= 60)) errors.push(`${oat}.cost: 是 1~60 的正数（买房那条线才 200）`);
+        // lock：标记不对的人看到的那句（「你不会水」，content/events/skills.yaml）。不写就是引擎那句「这条路不是给你留的」
+        if (o.lock !== undefined && (typeof o.lock !== "string" || !o.lock || [...o.lock].length > 12 || !(o.requires?.flags?.length || o.requires?.notFlags?.length))) errors.push(`${oat}.lock: 是一句不超过 12 个字的话，只能写在带 requires 的选项上`);
       }
       if (ms) {
         checkDeltas(`${oat}.score`, o.score, SCORE_KEYS);

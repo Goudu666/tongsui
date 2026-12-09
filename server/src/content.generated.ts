@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "8dbf142e2edd",
+ "version": "738d52424b4b",
  "events": [
   {
    "id": "m_rise",
@@ -56223,6 +56223,1114 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "sv_river_ball",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 15
+   },
+   "title": "漂走的球",
+   "text": "踢到一半，球滚下河坡，漂在离岸十来米的水面上，顺着水慢慢往桥那边去。",
+   "options": [
+    {
+     "id": "swim",
+     "text": "脱了鞋游过去捞",
+     "requires": {
+      "flags": [
+       "sk_swim"
+      ]
+     },
+     "lock": "你不会水",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.4,
+       "charm": 0.3,
+       "mood": 6,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pole",
+     "text": "找根长竹竿去够",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "chase",
+     "text": "沿着河追到桥底下等",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "energy": -8,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_summer_kids",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 52
+   },
+   "title": "车内胎",
+   "text": "楼里几个半大孩子扛着车内胎往河边走，晒得后背发红，正从你家门前过。",
+   "options": [
+    {
+     "id": "watch",
+     "text": "跟到河边，下水看着",
+     "requires": {
+      "flags": [
+       "sk_swim"
+      ]
+     },
+     "lock": "你不会水",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.4,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stop",
+     "text": "拦下来，撵回楼里",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "tell",
+     "text": "上楼告诉他们家大人",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_big_pot",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 29
+   },
+   "title": "两口大锅",
+   "text": "楼里有人家办事，请的厨子临时来不了。楼道里支起两口大锅，菜切好了，没人敢上手。",
+   "options": [
+    {
+     "id": "cook",
+     "text": "系上围裙，你来掌勺",
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "你不会做饭",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 6,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 3
+     }
+    },
+    {
+     "id": "prep",
+     "text": "蹲在边上剥蒜洗菜",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "fetch",
+     "text": "骑车去别处请个厨子",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_cold_pot",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 58
+   },
+   "title": "一口冷锅",
+   "text": "楼长的老伴住了院。傍晚你路过他家，门开着，他对着一口冷锅站着。",
+   "options": [
+    {
+     "id": "cook",
+     "text": "进去给他炒两个菜",
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "你不会做饭",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 5,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "invite",
+     "text": "叫他上你家凑一顿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "buy",
+     "text": "下楼给他端一碗面",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_map",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 24
+   },
+   "title": "一张地图",
+   "text": "街口站着个外国人，手里的地图翻过来掉过去。过路的都绕着他走。",
+   "options": [
+    {
+     "id": "speak",
+     "text": "上去用外语问他去哪",
+     "requires": {
+      "flags": [
+       "sk_english"
+      ]
+     },
+     "lock": "你不会外语",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mind": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "point",
+     "text": "连比划带画给他指路",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "lead",
+     "text": "不说话，领他走一段",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.1,
+       "energy": -6,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_manual",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 50,
+    "notFlags": [
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "外文说明书",
+   "text": "新来了一台机器，说明书全是外文。一屋子人围着，没人敢按头一个钮。",
+   "options": [
+    {
+     "id": "read",
+     "text": "拿回家，一页页翻出来",
+     "requires": {
+      "flags": [
+       "sk_english"
+      ]
+     },
+     "lock": "你不会外语",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "charm": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 5
+     }
+    },
+    {
+     "id": "try",
+     "text": "照着图一个钮一个钮试",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -6,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wait",
+     "text": "等厂家派人来教",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_files",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 29,
+    "notFlags": [
+     "job_trade",
+     "job_odd",
+     "job_labor",
+     "job_craft",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "一柜子旧账",
+   "text": "单位要把一柜子旧档案录进电脑，贴了告示：下了班录，录完一柜给一笔钱。",
+   "options": [
+    {
+     "id": "type",
+     "text": "揭了告示，晚上去录",
+     "requires": {
+      "flags": [
+       "sk_computer"
+      ]
+     },
+     "lock": "你不会用电脑",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "carry",
+     "text": "帮着把档案搬过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "charm": 0.1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pass",
+     "text": "看一眼告示，下班",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_one_seat",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 42,
+    "notFlags": [
+     "job_trade",
+     "job_odd",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "进修半年",
+   "text": "科里要送一个人出去进修半年。条件就一条：手里得有张大专文凭。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "带着文凭去报名",
+     "requires": {
+      "flags": [
+       "sk_diploma"
+      ]
+     },
+     "lock": "你没有那张文凭",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 4
+     }
+    },
+    {
+     "id": "help",
+     "text": "帮去的人把手上的活接了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "book",
+     "text": "回家把旧课本翻出来",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_ledger_box",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 56
+   },
+   "title": "一抽屉票据",
+   "text": "小卖部的老板娘端着一抽屉票据来敲门：年底这账，她对了三遍，三个数。",
+   "options": [
+    {
+     "id": "books",
+     "text": "两个晚上给她做出一本账",
+     "requires": {
+      "flags": [
+       "sk_ledger"
+      ]
+     },
+     "lock": "你不懂账",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "charm": 0.4,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "sort",
+     "text": "帮她按月份一张张理",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "refer",
+     "text": "劝她花钱请个会计",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_roof_money",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 59
+   },
+   "title": "修屋顶的钱",
+   "text": "楼里凑钱修屋顶，钱一户户收上来了，装在一个饼干筒里，没人愿意管。",
+   "options": [
+    {
+     "id": "keep",
+     "text": "接过来，记一本明账",
+     "requires": {
+      "flags": [
+       "sk_ledger"
+      ]
+     },
+     "lock": "你不懂账",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mind": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "head",
+     "text": "把筒子抱给楼长",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "当着大伙数一遍再封上",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mind": 0.1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_pipe",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 58
+   },
+   "title": "半夜的水",
+   "text": "半夜，楼上的水管崩了，水顺着楼梯一级一级往下淌。",
+   "options": [
+    {
+     "id": "fix",
+     "text": "关总闸，换上一截管子",
+     "requires": {
+      "flags": [
+       "sk_grade"
+      ]
+     },
+     "lock": "这活儿你不会",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "body": 0.2,
+       "mood": 4,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "bail",
+     "text": "拿盆接，一盆盆往外端",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.2,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "knock",
+     "text": "挨家敲门，叫人起来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_truck",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "notFlags": [
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "天黑前的货",
+   "text": "开车的师傅病了。一车货停在院里，天黑前得送到，钥匙挂在墙上。",
+   "options": [
+    {
+     "id": "drive",
+     "text": "摘下钥匙，你来开",
+     "requires": {
+      "flags": [
+       "sk_license"
+      ]
+     },
+     "lock": "你没有驾照",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "trike",
+     "text": "蹬三轮，分三趟送",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     }
+    },
+    {
+     "id": "phone",
+     "text": "打电话，说明天再送",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_night_ride",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 32,
+    "maxAge": 59
+   },
+   "title": "四十分钟",
+   "text": "半夜，楼上的老人犯了病。电话打过去，那边说车要等四十分钟。",
+   "options": [
+    {
+     "id": "drive",
+     "text": "借辆车，你开去医院",
+     "requires": {
+      "flags": [
+       "sk_license"
+      ]
+     },
+     "lock": "你没有驾照",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "carry",
+     "text": "背下楼，到街上拦车",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.3,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stay",
+     "text": "守在边上，等车来",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_lead",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 61,
+    "maxAge": 80
+   },
+   "title": "没人起头",
+   "text": "领拳的搬去闺女家了。早上队伍站好了，没人起头。",
+   "options": [
+    {
+     "id": "lead",
+     "text": "站到前头去领",
+     "requires": {
+      "flags": [
+       "sk_taiji"
+      ]
+     },
+     "lock": "你不会这套拳",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "body": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "follow",
+     "text": "站在后排跟着比划",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sit",
+     "text": "在长椅上坐着看",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "f_head_keys",
    "kind": "mirror",
    "stage": "childhood",
@@ -64431,7 +65539,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "middle",
    "seasons": [],
-   "weight": 4,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,

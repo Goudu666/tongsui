@@ -32,6 +32,8 @@ const ONCE = !!process.env.ONCE;
 const MENU = !!process.env.MENU;
 // SNAP=1：每个日子收工时记下两个人纸带上的线（lifeGoal），tools/sprint.mjs 拿它量关口冲刺有没有得拼
 const SNAP = !!process.env.SNAP;
+// LEARN=1：认真的人照着纸带上的提示去学本事（content/skills.yaml）。要点菜单才看得见课，所以和 MENU=1 一起用
+const LEARN = !!process.env.LEARN;
 function snapGoals(s) {
   return Object.fromEntries(["qing", "mei"].map((r) => {
     const g = s.persons[r].alive ? G("lifeGoal")(s, C, r) : null;
@@ -185,6 +187,24 @@ function decide(s, P, partnerPlan) {
   // 3. 过日子
   const quick = (id) => nearest(spotsFor(s, role, (act) => act.id === id), a);
   if (p.needs.hunger < 45) { const o = quick("eat") || quick("eat_out"); if (o) return { ...o, why: "eat", quick: true }; }
+  // 本事（LEARN=1，要和 MENU=1 一起用，docs/SKILLS.md）：纸带上哪条还没够着的线写着「有驾照的低 4 分」，认真的人就去学。
+  // 上到一半的先上完（哪怕眼前这道关用不上它了）；都没上的挑离得最近的那条线上挪得最多的那样。
+  // 夜班的课在晚上那一段：排在「晚上就睡」前头，真人也是下了班去上课、回来再睡
+  if (LEARN && PERSONA === "careful" && p.needs.energy >= 15) {
+    const gl0 = G("lifeGoal")(s, C, role);
+    const hints = [];
+    for (const id in p.learn || {}) if (p.learn[id] > 0) hints.push({ id, n: p.learn[id], gap: 0, d: 0 });
+    for (const l of (gl0 && gl0.lines) || []) if (!l.ok) for (const h of l.sk || []) if (!hints.some((x) => x.id === h.id)) hints.push({ ...h, gap: (l.need - l.have) / Math.max(1, l.need) });
+    hints.sort((x, y) => (y.n > 0) - (x.n > 0) || x.gap - y.gap || x.d - y.d);
+    // 眼前这道关没什么可学的：照课的按钮上写的往后看（skills.use），挑后头挪得最多的那样先学着
+    const use = G("skillView")(s, C, role).use || {};
+    for (const id of Object.keys(use).sort((x, y) => use[x][1] - use[y][1])) if (!hints.some((x) => x.id === id)) hints.push({ id, n: 0, d: use[id][1], gap: 1 });
+    if (process.env.DEBUG_LEARN && age >= 18) console.error(role, age, w.slot, gl0 && gl0.id, hints.map((h) => h.id + (h.d || "") + " " + h.n).join(","), "|", spotsFor(s, role, (act) => !!act.learns).map((o) => o.act.id).join(","), "$" + Math.round(p.money));
+    for (const h of hints) {
+      const cls = spotsFor(s, role, (act) => act.learns === h.id);
+      if (cls.length && rand() < 0.85) return { ...nearest(cls, a), why: "learn:" + h.id };
+    }
+  }
   if (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY)) {
     const o = nearest(spotsFor(s, role, (act) => act.sleep), a);
     if (o) return { ...o, why: "sleep" };
@@ -435,6 +455,7 @@ function playLife(seed) {
   }
   const s = R.life();
   if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), turn: lastTurn, sec: seconds() - dayStart, slots: daySlots });
+  rep.skills = s.persons ? Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].flags.filter((f) => f.startsWith("sk_"))])) : {};
   rep.end = rep.end || { phase: s.phase, died: s.persons && Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].diedAtAge])), ending: s.ending && s.ending.pair, turns: s.turn };
   // 章耗时
   for (const d of rep.days) {
@@ -472,6 +493,7 @@ for (let i = 0; i < LIVES; i++) {
   const total = rep.ticks / TICK;
   console.log(`\n=== 第 ${i + 1} 世（seed ${rep.seed}，${rep.persona}）：现实 ${fmt(total)}，${rep.days.length} 个日子，结局 ${JSON.stringify(rep.end)}，再来一世 → ${rep.again}`);
   console.log(`  人家：青 ${rep.families.qing}  梅 ${rep.families.mei}`);
+  if (LEARN) console.log(`  本事：青 ${(rep.skills.qing || []).join(" ") || "—"}  梅 ${(rep.skills.mei || []).join(" ") || "—"}`);
   console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${rep.story.length}/21 件（章末硬塞的 ${rep.forced} 件）`);
   if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）`);

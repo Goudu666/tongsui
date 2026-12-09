@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "8102c478dfb5",
+ "version": "03f5ce9dcc96",
  "events": [
   {
    "id": "m_rise",
@@ -56,7 +56,33 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "up_pull",
@@ -93,7 +119,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "up_teach",
@@ -130,7 +170,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_trade",
@@ -168,7 +216,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_craft",
@@ -205,7 +267,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.5
+      }
+     ]
     },
     {
      "id": "up_labor",
@@ -241,7 +311,21 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "up_factory",
@@ -278,7 +362,27 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "up_odd",
@@ -315,7 +419,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.5
+      }
+     ]
     },
     {
      "id": "up_away",
@@ -353,7 +465,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "jump",
@@ -391,7 +511,15 @@ var CONTENT: Content = {
        "rank1",
        "jumped"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "to_desk",
@@ -439,7 +567,21 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.6
+      }
+     ]
     },
     {
      "id": "to_trade",
@@ -487,7 +629,21 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "to_craft",
@@ -538,7 +694,15 @@ var CONTENT: Content = {
        "rank1",
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.6
+      }
+     ]
     },
     {
      "id": "seat",
@@ -695,7 +859,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "top_pull",
@@ -771,7 +943,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "top_trade",
@@ -809,7 +989,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -15
+      }
+     ]
     },
     {
      "id": "top_craft",
@@ -847,7 +1035,21 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -10
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -10
+      }
+     ]
     },
     {
      "id": "top_labor",
@@ -885,7 +1087,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -10
+      }
+     ]
     },
     {
      "id": "top_factory",
@@ -923,7 +1133,21 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "top_odd",
@@ -961,7 +1185,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -8
+      }
+     ]
     },
     {
      "id": "top_away",
@@ -1000,7 +1232,15 @@ var CONTENT: Content = {
       "flags": [
        "rank2"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "study",
@@ -1077,7 +1317,15 @@ var CONTENT: Content = {
       "flags": [
        "rank1"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "poach",
@@ -1117,7 +1365,15 @@ var CONTENT: Content = {
        "rank2",
        "jumped"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_license"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "push",
@@ -47184,6 +47440,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47267,6 +47529,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47296,7 +47564,15 @@ var CONTENT: Content = {
       "flags": [
        "army"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "retake",
@@ -47550,6 +47826,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47633,6 +47915,12 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": -0.4
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -47662,7 +47950,15 @@ var CONTENT: Content = {
       "flags": [
        "army"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "work",
@@ -47824,6 +48120,18 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": 0.6
+      },
+      {
+       "flags": [
+        "sk_english"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.3
       }
      ]
     },
@@ -48023,7 +48331,15 @@ var CONTENT: Content = {
       "flags": [
        "job_craft"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "labor",
@@ -48264,7 +48580,15 @@ var CONTENT: Content = {
       "flags": [
        "wed_ask"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -5
+      }
+     ]
     },
     {
      "id": "other",
@@ -48722,7 +49046,15 @@ var CONTENT: Content = {
       "flags": [
        "home_share"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -4
+      }
+     ]
     },
     {
      "id": "rent",
@@ -48883,7 +49215,27 @@ var CONTENT: Content = {
       "flags": [
        "mid_post"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_computer"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_diploma"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "home",
@@ -49057,6 +49409,12 @@ var CONTENT: Content = {
         "era_yanchi"
        ],
        "d": -0.5
+      },
+      {
+       "flags": [
+        "sk_grade"
+       ],
+       "d": -0.5
       }
      ]
     },
@@ -49181,7 +49539,15 @@ var CONTENT: Content = {
        "close": 3
       },
       "flags": []
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_cook"
+       ],
+       "d": -5
+      }
+     ]
     },
     {
      "id": "walk",
@@ -49207,6 +49573,18 @@ var CONTENT: Content = {
       {
        "flags": [
         "era_dianti"
+       ],
+       "d": -0.6
+      },
+      {
+       "flags": [
+        "sk_swim"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_taiji"
        ],
        "d": -0.6
       }
@@ -55833,6 +56211,1114 @@ var CONTENT: Content = {
       "self": {
        "hunger": 40,
        "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_river_ball",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 15
+   },
+   "title": "漂走的球",
+   "text": "踢到一半，球滚下河坡，漂在离岸十来米的水面上，顺着水慢慢往桥那边去。",
+   "options": [
+    {
+     "id": "swim",
+     "text": "脱了鞋游过去捞",
+     "requires": {
+      "flags": [
+       "sk_swim"
+      ]
+     },
+     "lock": "你不会水",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.4,
+       "charm": 0.3,
+       "mood": 6,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pole",
+     "text": "找根长竹竿去够",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "chase",
+     "text": "沿着河追到桥底下等",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "energy": -8,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_summer_kids",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 52
+   },
+   "title": "车内胎",
+   "text": "楼里几个半大孩子扛着车内胎往河边走，晒得后背发红，正从你家门前过。",
+   "options": [
+    {
+     "id": "watch",
+     "text": "跟到河边，下水看着",
+     "requires": {
+      "flags": [
+       "sk_swim"
+      ]
+     },
+     "lock": "你不会水",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.4,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stop",
+     "text": "拦下来，撵回楼里",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "tell",
+     "text": "上楼告诉他们家大人",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_big_pot",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 29
+   },
+   "title": "两口大锅",
+   "text": "楼里有人家办事，请的厨子临时来不了。楼道里支起两口大锅，菜切好了，没人敢上手。",
+   "options": [
+    {
+     "id": "cook",
+     "text": "系上围裙，你来掌勺",
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "你不会做饭",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 6,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 3
+     }
+    },
+    {
+     "id": "prep",
+     "text": "蹲在边上剥蒜洗菜",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "fetch",
+     "text": "骑车去别处请个厨子",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_cold_pot",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 58
+   },
+   "title": "一口冷锅",
+   "text": "楼长的老伴住了院。傍晚你路过他家，门开着，他对着一口冷锅站着。",
+   "options": [
+    {
+     "id": "cook",
+     "text": "进去给他炒两个菜",
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "你不会做饭",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 5,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "invite",
+     "text": "叫他上你家凑一顿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "buy",
+     "text": "下楼给他端一碗面",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_map",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 24
+   },
+   "title": "一张地图",
+   "text": "街口站着个外国人，手里的地图翻过来掉过去。过路的都绕着他走。",
+   "options": [
+    {
+     "id": "speak",
+     "text": "上去用外语问他去哪",
+     "requires": {
+      "flags": [
+       "sk_english"
+      ]
+     },
+     "lock": "你不会外语",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mind": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "point",
+     "text": "连比划带画给他指路",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "lead",
+     "text": "不说话，领他走一段",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.1,
+       "energy": -6,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_manual",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 50,
+    "notFlags": [
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "外文说明书",
+   "text": "新来了一台机器，说明书全是外文。一屋子人围着，没人敢按头一个钮。",
+   "options": [
+    {
+     "id": "read",
+     "text": "拿回家，一页页翻出来",
+     "requires": {
+      "flags": [
+       "sk_english"
+      ]
+     },
+     "lock": "你不会外语",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "charm": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 5
+     }
+    },
+    {
+     "id": "try",
+     "text": "照着图一个钮一个钮试",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -6,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wait",
+     "text": "等厂家派人来教",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_files",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 29,
+    "notFlags": [
+     "job_trade",
+     "job_odd",
+     "job_labor",
+     "job_craft",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "一柜子旧账",
+   "text": "单位要把一柜子旧档案录进电脑，贴了告示：下了班录，录完一柜给一笔钱。",
+   "options": [
+    {
+     "id": "type",
+     "text": "揭了告示，晚上去录",
+     "requires": {
+      "flags": [
+       "sk_computer"
+      ]
+     },
+     "lock": "你不会用电脑",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "carry",
+     "text": "帮着把档案搬过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "charm": 0.1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pass",
+     "text": "看一眼告示，下班",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_one_seat",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 42,
+    "notFlags": [
+     "job_trade",
+     "job_odd",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "进修半年",
+   "text": "科里要送一个人出去进修半年。条件就一条：手里得有张大专文凭。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "带着文凭去报名",
+     "requires": {
+      "flags": [
+       "sk_diploma"
+      ]
+     },
+     "lock": "你没有那张文凭",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 4
+     }
+    },
+    {
+     "id": "help",
+     "text": "帮去的人把手上的活接了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "book",
+     "text": "回家把旧课本翻出来",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_ledger_box",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 56
+   },
+   "title": "一抽屉票据",
+   "text": "小卖部的老板娘端着一抽屉票据来敲门：年底这账，她对了三遍，三个数。",
+   "options": [
+    {
+     "id": "books",
+     "text": "两个晚上给她做出一本账",
+     "requires": {
+      "flags": [
+       "sk_ledger"
+      ]
+     },
+     "lock": "你不懂账",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "charm": 0.4,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "sort",
+     "text": "帮她按月份一张张理",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "refer",
+     "text": "劝她花钱请个会计",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_roof_money",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 59
+   },
+   "title": "修屋顶的钱",
+   "text": "楼里凑钱修屋顶，钱一户户收上来了，装在一个饼干筒里，没人愿意管。",
+   "options": [
+    {
+     "id": "keep",
+     "text": "接过来，记一本明账",
+     "requires": {
+      "flags": [
+       "sk_ledger"
+      ]
+     },
+     "lock": "你不懂账",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mind": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "head",
+     "text": "把筒子抱给楼长",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "当着大伙数一遍再封上",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mind": 0.1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_pipe",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 58
+   },
+   "title": "半夜的水",
+   "text": "半夜，楼上的水管崩了，水顺着楼梯一级一级往下淌。",
+   "options": [
+    {
+     "id": "fix",
+     "text": "关总闸，换上一截管子",
+     "requires": {
+      "flags": [
+       "sk_grade"
+      ]
+     },
+     "lock": "这活儿你不会",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "body": 0.2,
+       "mood": 4,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "bail",
+     "text": "拿盆接，一盆盆往外端",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.2,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "knock",
+     "text": "挨家敲门，叫人起来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_truck",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "notFlags": [
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
+    ]
+   },
+   "title": "天黑前的货",
+   "text": "开车的师傅病了。一车货停在院里，天黑前得送到，钥匙挂在墙上。",
+   "options": [
+    {
+     "id": "drive",
+     "text": "摘下钥匙，你来开",
+     "requires": {
+      "flags": [
+       "sk_license"
+      ]
+     },
+     "lock": "你没有驾照",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     }
+    },
+    {
+     "id": "trike",
+     "text": "蹬三轮，分三趟送",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     }
+    },
+    {
+     "id": "phone",
+     "text": "打电话，说明天再送",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": -0.1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_night_ride",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 32,
+    "maxAge": 59
+   },
+   "title": "四十分钟",
+   "text": "半夜，楼上的老人犯了病。电话打过去，那边说车要等四十分钟。",
+   "options": [
+    {
+     "id": "drive",
+     "text": "借辆车，你开去医院",
+     "requires": {
+      "flags": [
+       "sk_license"
+      ]
+     },
+     "lock": "你没有驾照",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "carry",
+     "text": "背下楼，到街上拦车",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "charm": 0.3,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stay",
+     "text": "守在边上，等车来",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_lead",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 61,
+    "maxAge": 80
+   },
+   "title": "没人起头",
+   "text": "领拳的搬去闺女家了。早上队伍站好了，没人起头。",
+   "options": [
+    {
+     "id": "lead",
+     "text": "站到前头去领",
+     "requires": {
+      "flags": [
+       "sk_taiji"
+      ]
+     },
+     "lock": "你不会这套拳",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "body": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "follow",
+     "text": "站在后排跟着比划",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sit",
+     "text": "在长椅上坐着看",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 3
       },
       "other": {},
       "bond": {},
@@ -64053,7 +65539,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "middle",
    "seasons": [],
-   "weight": 4,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
@@ -77589,7 +79075,8 @@ var CONTENT: Content = {
      "text": "一块浮板两个人扒着，你踢左腿，TA 踢右腿，在池子里转了个圈。"
     },
     "bring": true,
-    "menu": false
+    "menu": false,
+    "learns": "swim"
    },
    {
     "id": "lang_class",
@@ -77631,7 +79118,9 @@ var CONTENT: Content = {
      "text": "老师让同桌对话。你们俩用外语问对方吃了吗，说完都笑了。"
     },
     "bring": true,
-    "menu": false
+    "menu": false,
+    "learns": "english",
+    "learnFree": true
    },
    {
     "id": "banquet",
@@ -77707,7 +79196,8 @@ var CONTENT: Content = {
      "text": "教室里坐的都是下了班的人。你们俩挨着，一个记笔记，一个替另一个盯着别睡着。"
     },
     "bring": false,
-    "menu": false
+    "menu": false,
+    "learns": "diploma"
    },
    {
     "id": "side_tutor",
@@ -79875,6 +81365,519 @@ var CONTENT: Content = {
      "flag": "tie_house",
      "times": 3
     }
+   },
+   {
+    "id": "learn_swim",
+    "label": "下河学游泳",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "maxAge": 45,
+     "hours": [
+      600,
+      1110
+     ]
+    },
+    "needs": {
+     "energy": -12,
+     "hunger": -8,
+     "mood": 5
+    },
+    "stats": {
+     "body": 0.4
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "两个人扒着同一块石头练蹬腿，水花全溅在对方脸上。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "swim"
+   },
+   {
+    "id": "learn_cook",
+    "label": "学着做一顿饭",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 10,
+     "maxAge": 45,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "hunger": 30,
+     "energy": -6,
+     "mood": 3
+    },
+    "stats": {
+     "charm": 0.15,
+     "mind": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一个切，一个炒。盐放了两回，谁也没告诉谁，吃的时候都没吭声。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "cook"
+   },
+   {
+    "id": "english_corner",
+    "label": "放了学跟读外语",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1110
+     ]
+    },
+    "needs": {
+     "energy": -9,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.3,
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一台录音机两个人听。放一句，按停，一人念一遍，互相挑毛病。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "english",
+    "learnFree": true
+   },
+   {
+    "id": "learn_english",
+    "label": "上外语夜班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 45,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -11,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.3,
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "老师点人起来念课文。点到一个，另一个在底下用口型提词。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "english"
+   },
+   {
+    "id": "learn_computer",
+    "label": "上电脑班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 15,
+     "maxAge": 55,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -9,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.35
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一台机器两个人轮着用。你打一行，我打一行，谁慢了谁请汽水。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "computer"
+   },
+   {
+    "id": "learn_ledger",
+    "label": "上会计班",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 50,
+     "hours": [
+      1080,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -4
+    },
+    "stats": {
+     "mind": 0.35
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一道题两个人各算一遍，数对不上。从头再算，错的是同一行。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "ledger"
+   },
+   {
+    "id": "learn_craft",
+    "label": "跟师傅学全套",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 16,
+     "maxAge": 50,
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -13,
+     "mood": -1
+    },
+    "stats": {
+     "body": 0.2,
+     "mind": 0.2
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "师傅只示范一遍。一个记住了前一半，一个记住了后一半，凑起来正好。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "grade"
+   },
+   {
+    "id": "learn_drive",
+    "label": "去驾校学车",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 55,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -2
+    },
+    "stats": {
+     "body": 0.1,
+     "mind": 0.15
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一辆教练车，一个练，一个在后座等。教练训前头那个，后头那个跟着缩脖子。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "license"
+   },
+   {
+    "id": "night_cab",
+    "label": "开夜班出租",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 22,
+     "maxAge": 59,
+     "flags": [
+      "sk_license"
+     ],
+     "hours": [
+      1110,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -15,
+     "mood": -2
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 4,
+    "together": null,
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "learn_taiji",
+    "label": "跟着打太极",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 45,
+     "hours": [
+      390,
+      600
+     ]
+    },
+    "needs": {
+     "energy": -4,
+     "mood": 4
+    },
+    "stats": {
+     "body": 0.3
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人站在队尾跟着比划。转身的时候一个朝左，一个朝右，脸对了脸。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "taiji"
+   },
+   {
+    "id": "side_books",
+    "label": "给小铺子代账",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_ledger"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -12,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 4,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_overhaul",
+    "label": "接一辆整车大修",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 62,
+     "flags": [
+      "sk_grade"
+     ],
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -15,
+     "mood": -1
+    },
+    "stats": {
+     "body": 0.05
+    },
+    "money": 4,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_translate",
+    "label": "接一份稿子来翻",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_english"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -11,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_typing",
+    "label": "替人录稿子",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18,
+     "maxAge": 60,
+     "flags": [
+      "sk_computer"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_feast",
+    "label": "给人家办席掌勺",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "maxAge": 64,
+     "flags": [
+      "sk_cook"
+     ],
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -13,
+     "mood": 2,
+     "hunger": 15
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
    }
   ],
   "scenes": [
@@ -81121,6 +83124,20 @@ var CONTENT: Content = {
   ],
   "spots": [
    {
+    "id": "drive_yard",
+    "zone": "bridgehead",
+    "scene": "across",
+    "at": [
+     330,
+     10760
+    ],
+    "actions": [
+     "night_cab",
+     "learn_drive"
+    ],
+    "action": "night_cab"
+   },
+   {
     "id": "factory_bath",
     "zone": "factory",
     "scene": "across",
@@ -81249,7 +83266,12 @@ var CONTENT: Content = {
     ],
     "actions": [
      "lang_class",
-     "night_class"
+     "night_class",
+     "learn_english",
+     "learn_computer",
+     "learn_ledger",
+     "side_translate",
+     "side_typing"
     ],
     "action": "lang_class"
    },
@@ -81280,6 +83302,20 @@ var CONTENT: Content = {
      "kid_class"
     ],
     "action": "kid_class"
+   },
+   {
+    "id": "away_drive",
+    "zone": "station",
+    "scene": "away",
+    "at": [
+     450,
+     12760
+    ],
+    "actions": [
+     "night_cab",
+     "learn_drive"
+    ],
+    "action": "night_cab"
    },
    {
     "id": "away_field",
@@ -81329,7 +83365,13 @@ var CONTENT: Content = {
      12760
     ],
     "actions": [
-     "read"
+     "read",
+     "learn_english",
+     "learn_computer",
+     "learn_ledger",
+     "side_translate",
+     "side_typing",
+     "side_books"
     ],
     "action": "read"
    },
@@ -81460,7 +83502,8 @@ var CONTENT: Content = {
      "hm_radio",
      "hm_console",
      "hm_piece",
-     "buy_console"
+     "buy_console",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81562,7 +83605,8 @@ var CONTENT: Content = {
      "hm_radio",
      "hm_console",
      "hm_piece",
-     "buy_console"
+     "buy_console",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81757,7 +83801,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "study",
-     "class_help"
+     "class_help",
+     "english_corner"
     ],
     "action": "study"
    },
@@ -81810,7 +83855,8 @@ var CONTENT: Content = {
      16760
     ],
     "actions": [
-     "eat"
+     "eat",
+     "learn_cook"
     ],
     "action": "eat"
    },
@@ -81931,7 +83977,8 @@ var CONTENT: Content = {
      18760
     ],
     "actions": [
-     "ground_write"
+     "ground_write",
+     "learn_taiji"
     ],
     "action": "ground_write"
    },
@@ -82092,7 +84139,8 @@ var CONTENT: Content = {
      14760
     ],
     "actions": [
-     "cook"
+     "cook",
+     "learn_cook"
     ],
     "action": "cook"
    },
@@ -82120,7 +84168,8 @@ var CONTENT: Content = {
     "actions": [
      "play_river",
      "walk_river",
-     "river_run"
+     "river_run",
+     "learn_swim"
     ],
     "action": "play_river"
    },
@@ -82282,7 +84331,8 @@ var CONTENT: Content = {
      "eat_out",
      "dine",
      "help_out",
-     "pancake"
+     "pancake",
+     "side_feast"
     ],
     "action": "duty"
    },
@@ -82308,7 +84358,8 @@ var CONTENT: Content = {
      2760
     ],
     "actions": [
-     "help_out"
+     "help_out",
+     "side_books"
     ],
     "action": "help_out"
    },
@@ -82379,7 +84430,9 @@ var CONTENT: Content = {
     "actions": [
      "duty",
      "work",
-     "side_fix"
+     "side_fix",
+     "learn_craft",
+     "side_overhaul"
     ],
     "action": "duty"
    },
@@ -86599,6 +88652,36 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sk_many",
+    "title": "又报了个班",
+    "text": "{name} 一辈子都在学新东西，学会一样，隔两年又去报一样。最后那个班没上完，课本上的名字是 {name} 自己写的。",
+    "requires": {
+     "flags": [
+      "sk_many"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_license",
+    "title": "门后的车钥匙",
+    "text": "{name} 的驾照是下了班一趟一趟学出来的。后来楼里谁家半夜有急事，先敲的是 {name} 的门。车钥匙就挂在门后头。",
+    "requires": {
+     "flags": [
+      "sk_license"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_cook",
+    "title": "灶上那个人",
+    "text": "{name} 做得一手好菜。楼里谁家办事，灶上站的都是 {name}。菜上齐了，{name} 才解了围裙，坐到桌角上。",
+    "requires": {
+     "flags": [
+      "sk_cook"
+     ]
+    }
+   },
+   {
     "id": "l_scholar",
     "title": "读书人",
     "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
@@ -86683,6 +88766,7 @@ var CONTENT: Content = {
     "old": 7
    },
    "floor": 0.06,
+   "learnFloor": 0.35,
    "bornWeight": 0.4,
    "plasticity": {
     "childhood": {
@@ -86778,6 +88862,8 @@ var CONTENT: Content = {
     "send_home": 0.7,
     "loan": 0.9,
     "fam_rich": 1.2,
+    "sk_diploma": 1.08,
+    "sk_ledger": 1.05,
     "fam_cut": 0.8333
    },
    "flagDuty": {
@@ -86832,7 +88918,8 @@ var CONTENT: Content = {
     "retire_mentor": 1,
     "p_old_pair": 2,
     "old_spry": 1.5,
-    "old_care": 1
+    "old_care": 1,
+    "sk_taiji": 0.5
    }
   },
   "locks": {
@@ -88579,6 +90666,9 @@ var CONTENT: Content = {
    "l_took_sea": "头一回看海，是跟着对门家去的。",
    "l_took_market": "跟着对门家，去过一回早市。",
    "l_sea_summer": "小时候在海边住过几天。",
+   "l_sk_many": "一辈子学到手四样本事。",
+   "l_sk_license": "下了班去学车，考下来了。",
+   "l_sk_cook": "学会了做饭，做得不赖。",
    "l_threshing": "夏天回过乡下的姥姥家。",
    "l_dawn_market": "在天不亮的早市上长大。",
    "l_early": "走得早了些。",
@@ -88616,6 +90706,9 @@ var CONTENT: Content = {
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
+   "sk_many": "学到手四样本事",
+   "sk_license": "考下一本驾照",
+   "sk_cook": "学会做一手好菜",
    "sm_drift": "几回没赶上对门的事",
    "sm_far": "大半辈子没赶上对门的事",
    "p_married": "跟对门成一家",
@@ -102340,6 +104433,136 @@ var CONTENT: Content = {
    "owe_house",
    "owe_street",
    "owe_pa"
+  ]
+ },
+ "skills": {
+  "many": 4,
+  "list": [
+   {
+    "id": "swim",
+    "name": "游泳",
+    "learn": "学游泳",
+    "can": "会水",
+    "got": "会水了。从这头扎下去，一口气扑腾到了那头，上岸的时候腿是软的。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "taiji",
+    "name": "太极",
+    "learn": "学太极",
+    "can": "会打太极",
+    "got": "一套拳从头到尾打下来了，没人在旁边提醒。收势的时候，手心是热的。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "cook",
+    "name": "一手好菜",
+    "learn": "学做饭",
+    "can": "做得一手好菜",
+    "got": "一桌菜是你一个人做出来的。鱼端上去，最先见底的就是那一盘。",
+    "times": 3,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "english",
+    "name": "外语",
+    "learn": "学外语",
+    "can": "会外语",
+    "got": "外语班结业了。收音机里的外国话，能听懂一多半了。",
+    "times": 4,
+    "fee": 6,
+    "from": 1979,
+    "exam": null
+   },
+   {
+    "id": "computer",
+    "name": "电脑",
+    "learn": "学电脑",
+    "can": "会用电脑",
+    "got": "电脑班的结业证发下来了。打一页字，眼睛不用看手了。",
+    "times": 2,
+    "fee": 8,
+    "from": 1994,
+    "exam": null
+   },
+   {
+    "id": "diploma",
+    "name": "夜大文凭",
+    "learn": "上夜大",
+    "can": "有夜大文凭",
+    "got": "夜大的文凭拿到了。毕业照上一多半的人，是下了班赶过来的。",
+    "times": 5,
+    "fee": 0,
+    "from": null,
+    "exam": {
+     "score": {
+      "mind": 1
+     },
+     "dc": 6.5,
+     "fail": "差两门没过"
+    }
+   },
+   {
+    "id": "ledger",
+    "name": "会计证",
+    "learn": "学会计",
+    "can": "有会计证",
+    "got": "会计证考下来了。头一回把一本账从头对到尾，一分不差。",
+    "times": 3,
+    "fee": 10,
+    "from": 1980,
+    "exam": {
+     "score": {
+      "mind": 1
+     },
+     "dc": 6,
+     "fail": "账没对平"
+    }
+   },
+   {
+    "id": "grade",
+    "name": "等级证",
+    "learn": "学手艺",
+    "can": "有等级证",
+    "got": "等级证评下来了。师傅拿过去看了看，说：往后这手活儿，饿不着你。",
+    "times": 3,
+    "fee": 4,
+    "from": null,
+    "exam": {
+     "score": {
+      "body": 0.5,
+      "mind": 0.5
+     },
+     "dc": 5.5,
+     "fail": "活儿没过关"
+    }
+   },
+   {
+    "id": "license",
+    "name": "驾照",
+    "learn": "学车",
+    "can": "有驾照",
+    "got": "驾照考下来了。黑皮的小本，照片上的人板着脸。",
+    "times": 3,
+    "fee": 25,
+    "from": 1986,
+    "exam": {
+     "score": {
+      "mind": 0.5,
+      "body": 0.5
+     },
+     "dc": 5.5,
+     "fail": "路考没过"
+    }
+   }
   ]
  }
 };

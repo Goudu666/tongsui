@@ -12,6 +12,8 @@ interface GrowCtx {
   stage: Stage;
   /** 事件里的 +1 和行动里的 +0.3 不是一个量级，各有各的系数 */
   scale: number;
+  /** 这是在上课学一样本事（skill.ts）：底子那一项最少按 growth.learnFloor 算 */
+  learn?: boolean;
 }
 
 /**
@@ -22,7 +24,8 @@ interface GrowCtx {
  * truant：这是逃了学的那几段做的事（world.ts → worldTruant 判过岁数和标记），乘 growth.truant.x。
  * 不传按没逃算，老的调用不变
  */
-function growthCtx(s: LifeState, c: Content, source: "event" | "action", chosen?: boolean, truant?: boolean): GrowCtx {
+/** learn：这是在上课学一样本事（带 learns 的行动）。学新东西，再满的人也还学得进去：底子那一项最少按 growth.learnFloor 算 */
+function growthCtx(s: LifeState, c: Content, source: "event" | "action", chosen?: boolean, truant?: boolean, learn?: boolean): GrowCtx {
   var t = lifeTimeAt(s.turn);
   var stage = t.stage;
   // 一个被记住的日子代表的时间越长（少年半年、成年一年），那天怎么过算得越重：每道关都有得拼（rules.yaml → growth.turnWeight）
@@ -30,7 +33,9 @@ function growthCtx(s: LifeState, c: Content, source: "event" | "action", chosen?
   var scale = source === "event" ? c.rules.growth.eventScale : c.rules.growth.actionScale * (typeof tw === "number" ? tw : 1);
   if (source === "action" && chosen) scale *= growthChosenWeight(c, t.age);
   if (source === "action" && truant && c.rules.growth.truant) scale *= c.rules.growth.truant.x;
-  return { c: c, stage: stage, scale: scale };
+  var ctx: GrowCtx = { c: c, stage: stage, scale: scale };
+  if (source === "action" && learn) ctx.learn = true;
+  return ctx;
 }
 
 /** 这个人这个岁数逃学算不算逃学（rules.yaml → growth.truant）：在那几岁里、不带 notFlags（辍学打零工的）。规则表没写返回 false */
@@ -80,6 +85,8 @@ function growthApply(p: Person, k: StatKey, raw: number, g: GrowCtx): number {
   if (raw > 0) {
     // 底子：离底子越远，长得越慢
     var room = lifeClamp(1 - (before - growthBase(g.c, p, k)) / (growthRoom(g.c, g.stage) + legacyRoom(g.c, p, g.stage)), g.c.rules.growth.floor, 1);
+    var lf = g.c.rules.growth.learnFloor;
+    if (g.learn && typeof lf === "number") room = Math.max(room, lf);
     v *= growthPlasticity(g.c, p, g.stage, k) * room;
     if (p.active && (k === "body" || k === "mind")) p.active[k] = true;
   }

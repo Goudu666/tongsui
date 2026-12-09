@@ -51,12 +51,13 @@ for (const persona of ["careful", "casual"]) {
         const days = byGate[t], a = days[0], b = days[days.length - 1];
         if (b.turns !== 0) continue; // 没过到这道关（人走了）
         const G = (gates[t] = gates[t] || { none: 0, cross: 0, fail: 0, gain: [] });
-        const lines = a.lines.map((l) => ({ ...l, end: (b.lines.find((x) => x.id === l.id) || l).have }));
+        // 线自己也会挪（学到手一样本事低几分，docs/SKILLS.md）：考那天的线 need1，挪下来的那几分和涨上去的一样算
+        const lines = a.lines.map((l) => { const e = b.lines.find((x) => x.id === l.id) || l; return { ...l, end: e.have, need1: e.need }; });
         if (lines.every((l) => l.have >= l.need)) G.none++;
-        else if (lines.some((l) => l.have < l.need && l.end >= l.need)) G.cross++;
+        else if (lines.some((l) => l.have < l.need && l.end >= l.need1)) G.cross++;
         else G.fail++;
-        G.gain.push(Math.max(...lines.map((l) => l.end - l.have)));
-        for (const l of lines) if (l.end < l.need) { missed++; if (l.need - l.end <= 5) near++; }
+        G.gain.push(Math.max(...lines.map((l) => l.end - l.have + Math.max(0, l.need - l.need1))));
+        for (const l of lines) if (l.end < l.need1) { missed++; if (l.need1 - l.end <= 5) near++; }
       }
     }
   }

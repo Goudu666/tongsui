@@ -230,7 +230,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // rich_saved 同理：只有 mn_rich_fall 里「把积蓄都拿出来」（花 60）发得出，这里攒不下 60 块，读它的 mn_rich_saved_old 只靠零星几个人碰运气
   // （12-01 岔路事件一加，随机数一挪就落到 0）。钱够不够得着由 paths.test / means.test 那种过日子的模拟兜着
   const NO_MONEY = ["home_own", "rich_saved"];
-  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f));
+  // 本事（sk_，docs/SKILLS.md）也一样：要在地图上点开菜单去上课才学得到手，这里不走地图。学不学得到手由 skill.test 兜着
+  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || f.startsWith("sk_"));
   // 事情出在哪张图上，那张图得去得了：新房小区要先买上房（scene 的 unlock），这里也走不到
   const sceneHeld = (where) => {
     if (!where) return false;
@@ -247,7 +248,12 @@ for (let seed = 1; seed <= LIVES; seed++) {
   assert.ok(C.events.some((e) => Object.values(e.resonance ?? {}).some((r) => (r.flags ?? []).includes("p_kids_tongsui"))), "p_kids_tongsui 有共鸣发得出来");
   // 离了的那条（fork_heart.yaml）：要先在「一句吃了」里不说话、再在「两个碗」里去办手续，离婚本来就该少见。
   // 读 rx_fh_split 的老年那件（早市上的老来伴）1500 条里 0 到几回，跟着随机数跳。钉住标记发得出，不靠抽样
-  const splitRare = (flags) => (flags ?? []).includes("rx_fh_split") && byId.get("fh_split_bowl")?.options.some((o) => (o.effects?.flags ?? []).includes("rx_fh_split"));
+  // 同一条链上的另外两个标记也一样少：分着过的（rx_fh_apart）、离了以后又往下走的（rx_fh_split_on）。
+  // 12-08 加了 14 件「用得上」（content/events/skills.yaml），中年、老年的池子又宽了一点，fh_apart_sunday / fh_split_drawer 跟着落到 0
+  const FH_RARE = ["rx_fh_split", "rx_fh_split_on", "rx_fh_apart"];
+  const fhMade = (f) => C.events.some((e) => e.id.startsWith("fh_") && e.options.some((o) => (o.effects?.flags ?? []).includes(f)));
+  for (const f of FH_RARE) assert.ok(fhMade(f), `${f} 有选项发得出来`);
+  const splitRare = (flags) => (flags ?? []).some((f) => FH_RARE.includes(f));
   const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
@@ -290,6 +296,18 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_on", "has_kid"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_kid", "离了、孩子跟着自己的人，一生小结是「两副碗筷」");
     sampledRare.add("l_fh_split_kid");
+  }
+  // 「礼拜天的饭」（l_fh_apart）：同一条链上分开住的那一支，「两个碗」里搬出去住（rx_fh_apart）→「礼拜天的饭」（rx_fh_apart_sun）。
+  // 12-08 加了 14 件「用得上」，中年的池子宽了一点，这一支 1500 条里落到 0。照上面的办法按链条钉着
+  {
+    const [bowl, sunday] = ["fh_split_bowl", "fh_apart_sunday"].map((id) => C.events.find((e) => e.id === id));
+    assert.ok(bowl && sunday, "分开住那一支的两件事都在");
+    const sets = (e, f) => e.options.some((o) => (o.effects?.flags ?? []).includes(f));
+    assert.ok(sets(bowl, "rx_fh_apart") && (sunday.requires.flags ?? []).includes("rx_fh_apart"), "两个碗能搬出去住，礼拜天的饭读它");
+    assert.ok(sunday.options.every((o) => (o.effects?.flags ?? []).includes("rx_fh_apart_sun")), "礼拜天的饭怎么选都落脚");
+    const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_apart", "rx_fh_apart_sun"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
+    sampledRare.add("l_fh_apart");
   }
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);

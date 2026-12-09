@@ -52,6 +52,13 @@ func _options() -> void:
 	_check(poor == ["line", "egg", "half", "treat"], "清贫人家：殷实人家的那条不摆，钱不够的摆着：%s" % [poor])
 	var rich: Array = ids.call(main.story_options(ev, {"half": "这条路不是给你留的"}))
 	_check(rich == ["line", "egg", "extra", "treat"], "殷实人家：%s" % [rich])
+	# 自己写了 lock 的（差的是一样学得来的本事，content/events/skills.yaml）：不会的人也看得见，灰着
+	var ball := {"options": [
+		{"id": "swim", "text": "脱了鞋游过去捞", "requires": {"flags": ["sk_swim"]}, "lock": "你不会水"},
+		{"id": "pole", "text": "找根长竹竿去够", "requires": {}},
+	]}
+	_check(ids.call(main.story_options(ball, {"swim": "你不会水"})) == ["swim", "pole"], "不会水的人：那条路摆着（灰的）")
+	_check(ids.call(main.story_options(ball, {})) == ["swim", "pole"], "会水的人：照常摆")
 
 
 func _milestone() -> void:

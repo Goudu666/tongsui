@@ -15,7 +15,9 @@ func _init(p_line: Dictionary, p_theirs: float, p_mine_color: Color, p_theirs_co
 	mine_color = p_mine_color
 	theirs_color = p_theirs_color
 	compact = p_compact
-	custom_minimum_size = Vector2(0, 76 if compact else 104)
+	# 没够着、有本事挪得动的线多一行小字（「有驾照的低 4 分 · 你上了 2/4 回」）
+	var hint := not bool(line.get("ok", false)) and GoalPanel.skill_text(line) != ""
+	custom_minimum_size = Vector2(0, (76 if compact else 104) + (32 if hint else 0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _draw() -> void:
@@ -39,3 +41,6 @@ func _draw() -> void:
 	if by != "":
 		draw_string(f, Vector2(size.x - rw - bw - 20, ty - 2.0), by, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.MEI if ok and compact else P.INK_MID)
 	GoalPanel.draw_ruler(self, Vector2(8, 58.0 if compact else 76.0), size.x - 16.0, line, theirs, mine_color, theirs_color)
+	var sk_text := GoalPanel.skill_text(line) if not ok else ""
+	if sk_text != "":
+		draw_string(f, Vector2(8, (58.0 if compact else 76.0) + 44.0), "本事 · " + sk_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, P.FS_CAPTION, P.INK_MID)

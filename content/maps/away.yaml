@@ -27,10 +27,11 @@ exits:
   - { id: to_rental, at: 2080, to: rental, arrive: 1880, label: 回住的地方 }
 
 spots:
+  - { id: away_drive, at: 450, area: station, actions: [ night_cab, learn_drive ] }
   - { id: away_field, at: 820, area: campus, actions: [ ball ] }
   - { id: away_gate, at: 1040, area: campus, actions: [ duty ] }
   - { id: away_club, at: 1250, area: campus, actions: [ club_campus ] }
-  - { id: away_desk, at: 1470, area: campus, actions: [ read ] }
+  - { id: away_desk, at: 1470, area: campus, actions: [ read, learn_english, learn_computer, learn_ledger, side_translate, side_typing, side_books ] }
   - { id: market_stall, at: 2150, area: market, actions: [ night_snack ] }
   - { id: market_bench, at: 2420, area: market, actions: [ chat ] }
   - { id: away_work, at: 2990, area: worksite, actions: [ duty ] }

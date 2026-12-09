@@ -317,7 +317,7 @@ static func circle_tags(did: Dictionary) -> Array:
 	var out: Array = []
 	var tie: Dictionary = _dict(did.get("tie"))
 	if str(tie.get("l", "")) != "":
-		out.append(["门路 ·", str(tie.l), "tie"])
+		out.append([str(tie.get("k", "门路")) + " ·", str(tie.l), "tie"])  # k：不是门路是本事（服务器 skill.ts）
 	var tp: Variant = did.get("tp")
 	if tp is Array and tp.size() >= 3 and str(tp[2]) != "":
 		out.append([str(tp[2]), "%d/%d" % [int(tp[0]), int(tp[1])], "tp"])

@@ -5,6 +5,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 
 const DAY_FROM := 390.0   ## 06:30
 const DAY_TO := 1320.0    ## 22:00
@@ -73,6 +74,20 @@ static func goal_block(parent: Container, g: Dictionary, color: Color) -> void:
 	if not crossed.is_empty():
 		Kit.label(parent, "今天够上了：%s。" % "、".join(crossed), P.FS_BODY - 2, P.OVERLAP)
 	Kit.label(parent, pace_text(g), P.FS_LABEL, color.darkened(0.2) if not bool(g.get("ok", false)) else P.INK)
+	var sk := skill_line(g)
+	if sk != "":
+		Kit.label(parent, sk, P.FS_LABEL, P.INK_MID)
+
+
+## 本事那一句（服务器 DayGoal.need0 / sk）：今天学到手一样、线低了；或者哪样还没到手的本事挪得动这条线。没有是空的
+static func skill_line(g: Dictionary) -> String:
+	var unit := str(g.get("unit", "分"))
+	if g.has("need0") and int(g.need0) > int(g.get("need", 0)):
+		return "今天学到手一样本事，这条线低了 %d %s。" % [int(g.need0) - int(g.get("need", 0)), unit]
+	if bool(g.get("ok", false)):
+		return ""
+	var hint := GoalPanel.skill_text({"sk": g.get("sk"), "unit": unit})
+	return ("这条线，%s。" % hint) if hint != "" else ""
 
 
 ## 照这样还要几个日子，来不来得及。纯文字，单测好测

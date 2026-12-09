@@ -770,7 +770,7 @@ func _push_home() -> void:
 
 ## 我现在在这个点位上能做的事。和服务器 world.ts 的 worldPickAction 一个规则：
 ## 点位上的行动按顺序看，日程只给今天该来这儿、还来得及的人，其余按年纪、关口上挣来的资格、钟点取第一件合适的。没有就是 {}
-func action_of(spot: Dictionary, want := "") -> Dictionary:
+func action_of(spot: Dictionary, want := "", menu_fallback := true) -> Dictionary:
 	var menu := actions_of(spot)
 	if want != "":
 		for a in menu:
@@ -786,7 +786,22 @@ func action_of(spot: Dictionary, want := "") -> Dictionary:
 			return a
 		if first.is_empty():
 			first = a
+	if not first.is_empty() or not menu_fallback:
+		return first
+	# 原来那几件这个人一件都做不了（不是这一行的、没那样本事），可菜单上有后添的事：这个点位照样用得上，先摆菜单上的头一件。
+	# 驾校就是这样：没驾照的人「开夜班出租」做不了，「去驾校学车」得摆得出来（12-09 截图才查出来驾校一直是隐形的）
+	for a in menu:
+		if bool(a.get("menu", false)) and not bool(a.get("_late", false)):
+			return a
+	for a in menu:
+		if bool(a.get("menu", false)):
+			return a
 	return first
+
+
+## 不点菜单时服务器会做的那一件（menu 的事不算）：按钮按下去要不要带上「点的是哪件」靠它比（main.gd 的 first）
+func head_of(spot: Dictionary) -> Dictionary:
+	return action_of(spot, "", false)
 
 
 ## 这个点位的菜单：这个人现在看得见的几件事，按 spots[].actions 的顺序（和服务器 worldPickAction 同一套规矩）。

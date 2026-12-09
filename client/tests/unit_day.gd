@@ -143,6 +143,9 @@ func _menu() -> void:
 	w.skills = {"qing": {"got": [], "open": {"learn_drive": [0, 4, 25]}}}
 	var drive: Array = w.actions_of(yard)
 	_check(drive.size() == 1 and str(drive[0].id) == "learn_drive" and drive[0]._learn == [0, 4, 25], "报得了名：摆着，带着回数和学费：%s" % [drive])
+	# 没驾照的人「开夜班出租」做不了：点位照样用得上，摆的是菜单上的「去驾校学车」；服务器不点菜单不会做它，所以 head_of 是空的（按下去要带上点的是哪件）
+	_check(str(w.action_of(yard).get("id", "")) == "learn_drive", "驾校摆得出来：%s" % [w.action_of(yard)])
+	_check(w.head_of(yard).is_empty(), "不点菜单服务器没有可做的：按下去带上 learn_drive")
 	_check(WorldView.learn_text([0, 4, 25], 30.0) == "学费 25 块 4 回", "没报名：%s" % WorldView.learn_text([0, 4, 25], 30.0))
 	_check(WorldView.learn_text([0, 4, 25], 10.0).ends_with("（钱不够）"), "交不起学费要说")
 	_check(WorldView.learn_text([2, 4, 0], 0.0) == "上了 2/4 回", "报了名：%s" % WorldView.learn_text([2, 4, 0], 0.0))

@@ -817,7 +817,7 @@ func _show_spot_action() -> void:
 		cost.append("冲关口")
 	action_btn.set_meta("spot", spot.id)
 	action_btn.set_meta("act", str(act.get("id", "")))
-	action_btn.set_meta("first", str(world.action_of(spot).get("id", "")))
+	action_btn.set_meta("first", str(world.head_of(spot).get("id", "")))
 	if bool(act.get("_late", false)):
 		cost = [_late_text(act)]
 	var spent := plain and not mine.is_empty() and left <= 0.0

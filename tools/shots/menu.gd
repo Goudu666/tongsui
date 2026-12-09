@@ -72,4 +72,9 @@ func _run() -> void:
 		main.menu_box.get_child(0).emit_signal("pressed")
 	await _wait(0.6)
 	await _snap("m_%s_pick" % name)
+	# 菜单里的「本事」那一页（main._show_skills）
+	if main.has_method("_show_skills"):
+		main._show_skills()
+		await _wait(0.8)
+		await _snap("m_%s_skills" % name)
 	quit()

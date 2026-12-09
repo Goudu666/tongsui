@@ -108,9 +108,12 @@ riddles:
   l_took_sea: 头一回看海，是跟着对门家去的。
   l_took_market: 跟着对门家，去过一回早市。
   l_sea_summer: 小时候在海边住过几天。
-  l_sk_many: 一辈子学到手四样本事。
+  l_sk_many: 一辈子学到手六样本事。
   l_sk_license: 下了班去学车，考下来了。
   l_sk_cook: 学会了做饭，做得不赖。
+  l_sk_brush: 小时候练出了一笔好字。
+  l_sk_ledger: 下了班去考了一张会计证。
+  l_sk_run: 小时候练过长跑，活过七十五。
   l_threshing: 夏天回过乡下的姥姥家。
   l_dawn_market: 在天不亮的早市上长大。
   l_early: 走得早了些。
@@ -130,9 +133,12 @@ riddles:
   l_ordinary: 过了普通的一生。
 
 says:
-  sk_many: 学到手四样本事
+  sk_many: 学到手六样本事
   sk_license: 考下一本驾照
   sk_cook: 学会做一手好菜
+  sk_brush: 练出一笔好字
+  sk_ledger: 考下一张会计证
+  sk_run: 跟校队把长跑练下来
   sm_drift: 几回没赶上对门的事
   sm_far: 大半辈子没赶上对门的事
   p_married: 跟对门成一家

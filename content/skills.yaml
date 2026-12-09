@@ -24,8 +24,9 @@
 #
 # 写法守 docs/tianjin_style.md：东西就是东西，一句话写这个人拿到它的那一下。
 
-# 学到手这么多样，打上 sk_many。游泳、做饭、太极不要钱，三样就满等于没有门槛（评审 #115）：四样，至少一样是交了学费的
-many: 4
+# 学到手这么多样，打上 sk_many。不要钱也不用考的有五样（游泳、做饭、算盘、长跑、太极），五样就满等于没有门槛（评审 #115）：
+# 六样，至少一样是交了学费、考过了、或者跟人磨出来的
+many: 6
 
 skills:
   # ---- 身体 ----
@@ -169,3 +170,57 @@ skills:
       m_rise2.poach: -4
       m_rise2.top_labor: -10
       m_rise2.top_odd: -8
+
+  # ---- 小时候学的（docs/SKILLS.md 第九节）：日子最密的那十来年，放了学的那一段学的 ----
+  # 字帖和墨要两块钱；少年宫的器乐班要八块，茶馆的弦师不要钱（map.yaml 的 learn_music_tea）；算盘、长跑不要钱
+  - id: brush
+    name: 一笔好字
+    learn: 练字
+    can: 写得一笔好字
+    times: 5
+    fee: 2
+    got: 一张大字写完，没有一笔是描的。墨还没干，就让人拿去贴在了楼道口。
+    lines:
+      m_junior.key: -2
+      m_senior.far: -2
+      m_job.desk: -3
+      m_job.teach: -3
+      m_retire.mentor: -3
+
+  - id: music
+    name: 一样乐器
+    learn: 学琴
+    can: 会一样乐器
+    times: 6
+    fee: 8
+    got: 一支曲子从头拉到尾，没有停。最后一个音落下去，屋里静了一会儿才有人拍手。
+    lines:
+      m_gaokao.army: -2
+      m_retake.army: -2
+      m_job.teach: -2
+      m_retire.mentor: -3
+
+  - id: abacus
+    name: 算盘
+    learn: 学算盘
+    can: 会打算盘
+    times: 4
+    got: 一百个数从上加到下，再从下减回去，算盘上一颗珠子也不剩。柜台里的人点了点头。
+    lines:
+      m_club.math: -3
+      m_junior.key: -2
+      m_job.trade: -4
+
+  - id: run
+    name: 长跑
+    learn: 练长跑
+    can: 练过长跑
+    times: 6
+    got: 跟着校队跑下了全程，没有掉队。冲过线以后，又多跑出去半圈才停下来。
+    lines:
+      m_club.sport: -4
+      m_senior.far: -2
+      m_gaokao.army: -4
+      m_retake.army: -4
+      m_job.labor: -3
+      m_evening.walk: -4

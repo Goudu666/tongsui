@@ -62,8 +62,8 @@ const freeRand = () => G("lifeRand = __skRand; 0");
     assert.ok(!/\d{4}/.test(k.got), `${k.name}：不写年份`);
   }
   // 不点菜单的（机器人、影子、旧安装包）不上课：夜校是原来就有的那一样，除外
-  // 原来就有、不在菜单上的三件：夜校、殷实人家的少年宫游泳和外语班（评审 #115：同一样东西，三档人家各有各的路拿到）
-  const OLD = ["night_class", "swim_class", "lang_class"];
+  // 原来就有、不在菜单上的四件：夜校、殷实人家的少年宫游泳、学琴和外语班（评审 #115：同一样东西，三档人家各有各的路拿到）
+  const OLD = ["night_class", "swim_class", "lang_class", "piano"];
   for (const a of C.map.actions.filter((x) => x.learns && !OLD.includes(x.id))) assert.ok(a.menu, `${a.id}：上课只在菜单上`);
   for (const id of OLD) assert.ok(act(id).learns && !act(id).menu, `${id}：原来就有的事，现在也算数`);
   // 带着对门去的课不另收学费（不然等于替人报了名）；学校里跟着念的不要钱
@@ -74,7 +74,9 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   assert.ok(jobs.length >= 6, `本事开出来的营生 ${jobs.length} 样`);
   for (const j of jobs) assert.ok(j.money >= 3 && C.map.spots.some((sp) => sp.actions.includes(j.id)), `${j.id}：挣 ${j.money} 块，有处做`);
   for (const k of C.skills.list.filter((x) => x.fee >= 4)) assert.ok(jobs.some((j) => j.requires.flags.includes("sk_" + k.id)), `${k.name}：交了学费的本事都开得出一样营生`);
-  assert.ok(C.skills.many >= 4, "技多不压身：不要钱的三样凑不满");
+  // 不要钱、不用考、谁都上得了的那几样凑不满「技多」
+  const easy = C.skills.list.filter((x) => !x.fee && !x.exam);
+  assert.ok(C.skills.many > easy.length, `技多不压身：不要钱也不用考的 ${easy.length} 样凑不满（${easy.map((x) => x.name).join("、")}）`);
   assert.ok((act("night_cab").requires.flags || []).includes("sk_license"), "开夜班出租：得有驾照");
   console.log(`✓ 内容：${C.skills.list.length} 样本事，每样有处学、有处用，挪线只往下`);
 }
@@ -277,12 +279,13 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   console.log("✓ 整段押上：夜校照样记回数，上满考过拿到文凭 / 到手那条当场发出去 / did 上挂印和回数");
 }
 
-// ---------- 8. 学到手三样：技多不压身 ----------
+// ---------- 8. 技多不压身 ----------
 {
   const s = dayAt(30, 3);
   const p = s.persons.qing;
-  p.flags.push("sk_swim", "sk_cook", "sk_taiji");
-  assert.ok(!p.flags.includes("sk_many"), "不要钱的三样不算技多");
+  p.flags.push("sk_swim", "sk_cook", "sk_taiji", "sk_abacus", "sk_run");
+  assert.equal(C.skills.many, 6);
+  assert.ok(!p.flags.includes("sk_many"), "不要钱的五样不算技多");
   p.learn = { grade: skill("grade").times - 1 };
   at(s, "qing", "bike_bench");
   pinRand(0);
@@ -396,4 +399,113 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   assert.equal(v2.open.learn_computer[0], 1);
   assert.equal(JSON.stringify(Object.keys(v2.open)), JSON.stringify(Object.keys(v1.open)), "键的顺序不变");
   console.log("✓ 记一份：同一个局面不重算 / 上了一回课重算 / 键序稳定");
+}
+
+// ---------- 15. 小时候学的四样：放了学的那一段，各家各有各的路 ----------
+{
+  // 清贫人家的孩子：少年宫的器乐班交不起，茶馆的弦师不要钱
+  const s = dayAt(10, 3);
+  const p = s.persons.qing;
+  p.money = 3;
+  at(s, "qing", "palace_piano");
+  const k = skill("music");
+  assert.ok(doIt(s, "qing", "palace_piano", "learn_music").error, "手头 3 块，器乐班的 8 块交不起");
+  assert.equal(p.money, 3);
+  at(s, "qing", "tea_seat");
+  assert.equal(doIt(s, "qing", "tea_seat", "learn_music_tea").error, null, "茶馆的弦师：不要钱");
+  assert.equal(p.money, 3, "一分没花");
+  assert.equal(p.learn.music, 1);
+  // 殷实人家去琴房学的也是这一样，一回回交钱，不另收报名费
+  assert.ok(act("piano").learns === "music" && act("piano").learnFree && act("learn_music_tea").learnFree && !act("learn_music").learnFree);
+  // 两处学的回数接着算；学到手，十六岁起茶馆的场子能伴奏
+  p.learn = { music: k.times - 1 };
+  assert.equal(doIt(s, "qing", "tea_seat", "learn_music_tea").error, null);
+  assert.ok(p.flags.includes("sk_music"), "学到手");
+  const s16 = dayAt(16, 4);
+  at(s16, "qing", "tea_stage");
+  assert.ok(doIt(s16, "qing", "tea_stage", "side_music").error, "不会的人伴奏不了");
+  s16.persons.qing.flags.push("sk_music");
+  const m0 = s16.persons.qing.money;
+  assert.equal(doIt(s16, "qing", "tea_stage", "side_music").error, null);
+  assert.equal(Math.round((s16.persons.qing.money - m0) * 10) / 10, act("side_music").money, "伴奏一场挣 3 块");
+
+  // 九岁学完长跑：三年级进体校那条线低 4 分
+  const s9 = dayAt(9, 3);
+  const sport = C.events.find((e) => e.id === "m_club").options.find((o) => o.id === "sport");
+  assert.ok(sport.eraLines && sport.eraLines.some((l) => l.flags[0] === "sk_run" && l.d < 0), "长跑挪体校那条线");
+  s9.persons.qing.learn = { run: skill("run").times - 1 };
+  at(s9, "qing", "school_yard");
+  assert.equal(doIt(s9, "qing", "school_yard", "learn_run").error, null);
+  assert.ok(s9.persons.qing.flags.includes("sk_run"));
+  // 十八岁以后这四样都没处学了（小时候的事）
+  for (const id of ["learn_brush", "learn_music", "learn_music_tea", "learn_abacus", "learn_run"]) assert.ok(act(id).requires.maxAge <= 17 && act(id).menu, id);
+  // 那五件事：不会的人看见灰着的那一条，写着差什么
+  for (const [ev, flag] of [["sv_board_title", "sk_brush"], ["sv_red_paper", "sk_brush"], ["sv_empty_stool", "sk_music"], ["sv_till", "sk_abacus"], ["sv_last_lap", "sk_run"]]) {
+    const e = C.events.find((x) => x.id === ev);
+    const locked = e.options.filter((o) => o.requires && (o.requires.flags || []).includes(flag));
+    assert.ok(locked.length === 1 && locked[0].lock && e.options.length === 3, `${ev}：一条给会的人，写着差什么`);
+  }
+  // 老事件接上了：拉了几年二胡的直接算会；暑假班报了书法、林家天天一页大字的，算报了名、上了几回，剩下的自己去补（评审 #119）
+  const opt = (ev, o) => C.events.find((e) => e.id === ev).options.find((x) => x.id === o);
+  const gives = (ev, o, f) => (opt(ev, o).effects.flags || []).includes(f);
+  assert.ok(gives("c_guitar", "learn", "sk_music") && gives("c_erhu_downstairs", "play", "sk_music") && gives("c_erhu_downstairs", "old", "sk_music"));
+  assert.equal(JSON.stringify(opt("km_classes", "brush").effects.learn), JSON.stringify({ brush: 3 }));
+  assert.equal(JSON.stringify(opt("km_classes", "abacus").effects.learn), JSON.stringify({ abacus: 2 }));
+  assert.equal(JSON.stringify(opt("f_lin_copybook", "finish").effects.learn), JSON.stringify({ brush: 2 }));
+  for (const e of C.events) for (const o of e.options) {
+    assert.ok(!(o.effects.flags || []).includes("sk_brush"), `${e.id}.${o.id}：字不靠一回选择到手`);
+    for (const [id, n] of Object.entries(o.effects.learn || {})) assert.ok(n >= 1 && n < skill(id).times, `${e.id}.${o.id}：一件事不替人学完`);
+  }
+  {
+    const sK = dayAt(9, 3);
+    const pk = sK.persons.qing;
+    pk.money = 0;
+    const before = pk.learn;
+    G("skillGive")(C, pk, { brush: 3 });
+    assert.equal(pk.learn.brush, 3, "暑假班：上了三回");
+    assert.notEqual(pk.learn, before, "整条赋值，不就地加键");
+    G("skillGive")(C, pk, { brush: 3 });
+    assert.equal(pk.learn.brush, skill("brush").times - 1, "再多也只记到差一回");
+    assert.ok(!pk.flags.includes("sk_brush"));
+    at(sK, "qing", "desk_qing");
+    assert.equal(doIt(sK, "qing", "desk_qing", "learn_brush").error, null, "报过名了：一分钱没有也接着上");
+    assert.ok(pk.flags.includes("sk_brush") && pk.money === 0, "最后一回自己上完，到手");
+    G("skillGive")(C, pk, { brush: 2 });
+    assert.ok(!pk.learn || !pk.learn.brush, "会了的人不再记回数");
+  }
+  // 走真的事件结算：长卷这一条上带着「练字 3/5」，客户端结这件事的时候说一声；没上课的选项不带
+  {
+    const sE = dayAt(8, 3);
+    const res = (ev, o) => G("lifeResolveEvent")(sE, C, { eventId: ev, kind: "solo", roles: ["qing"], choices: { qing: o }, shadow: [] });
+    const e1 = res("km_classes", "brush");
+    assert.equal(JSON.stringify(e1.learn), JSON.stringify({ qing: [{ id: "brush", l: skill("brush").learn, n: 3, t: skill("brush").times }] }));
+    assert.equal(sE.persons.qing.learn.brush, 3);
+    const e2 = res("f_lin_copybook", "finish");
+    assert.equal(e2.learn.qing[0].n, skill("brush").times - 1, "两回都碰上：封在差一回");
+    assert.ok(!sE.persons.qing.flags.includes("sk_brush"));
+    assert.equal(res("km_classes", "draw").learn, undefined, "报画画：不记");
+  }
+  const sErhu = dayAt(10, 3);
+  sErhu.persons.qing.flags.push("sk_music");
+  sErhu.persons.qing.money = 20;
+  at(sErhu, "qing", "palace_piano");
+  assert.ok(doIt(sErhu, "qing", "palace_piano", "learn_music").error, "会了的人不再报器乐班");
+  assert.equal(sErhu.persons.qing.money, 20, "也不交学费");
+  // 学会了还去上的课（夜校、琴房这些不在菜单上的，学会了照常去）不再按「学新东西」托底
+  {
+    const grow = (has) => {
+      const sg = dayAt(24, 4);
+      const pg = sg.persons.qing;
+      if (has) pg.flags.push("sk_diploma");
+      pg.stats.mind = 9.6;
+      pg.money = 30;
+      at(sg, "qing", "uni_night");
+      const m0 = pg.stats.mind;
+      assert.equal(G("worldAct")(sg, C, "qing", "uni_night", true, "night_class").error, null);
+      return pg.stats.mind - m0;
+    };
+    const fresh = grow(false), known = grow(true);
+    assert.ok(fresh > known * 1.3 && known >= 0, `学会以后不托底：还在学 ${fresh.toFixed(3)}，学会了 ${known.toFixed(3)}`);
+  }
+  console.log("✓ 小时候学的：器乐班 8 块交不起、茶馆弦师不要钱 / 琴房学的也算 / 十六岁起伴奏挣钱 / 九岁练完长跑体校线低 4 分 / 暑假班记三回不替人学完 / 学会以后不托底");
 }

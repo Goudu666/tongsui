@@ -309,6 +309,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
     sampledRare.add("l_fh_apart");
   }
+  // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
+  {
+    const after = C.events.find((e) => e.id === "fh_split_after");
+    assert.ok(after && (after.requires.flags ?? []).includes("rx_fh_split"), "离了以后的半路读 rx_fh_split");
+    assert.ok(after.options.some((o) => (o.effects?.flags ?? []).includes("rx_fh_split_again")), "半路上能再成家");
+    const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_again", "rx_fh_split_on"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_again", "离过一回又成家的人，一生小结是「又走了一步」");
+    sampledRare.add("l_fh_split_again");
+  }
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);
   // 结局不能一边倒：最常见的结局不超过一半

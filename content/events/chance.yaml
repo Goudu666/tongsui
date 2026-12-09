@@ -18,6 +18,13 @@
       text: 跟着跑一圈
       tags: [adventure]
       effects: { self: { body: 0.2, energy: -10 }, flags: [ch_runner] }
+    # 跟校队练过长跑的孩子（content/skills.yaml）：跟得住
+    - id: bridge
+      text: 跟着他跑到桥头，再跑回来
+      requires: { flags: [sk_run] }
+      lock: 你没练过长跑
+      tags: [competitive]
+      effects: { self: { body: 0.5, charm: 0.2, mood: 5, energy: -14 }, flags: [ch_runner] }
     - id: watch
       text: 站着看他跑远
       tags: [patient]

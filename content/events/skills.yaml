@@ -335,3 +335,120 @@
       text: 在长椅上坐着看
       tags: [solitude]
       effects: { self: { mood: 2, energy: 3 } }
+
+# ---------- 小时候学的那四样：一笔好字、一样乐器、算盘、长跑 ----------
+- id: sv_board_title
+  kind: solo
+  stage: childhood
+  weight: 2
+  requires: { minAge: 9, maxAge: 11 }
+  title: 空着的报头
+  text: 黑板报明天要检查。画都画好了，最上头那一行大字还空着，粉笔摆在讲台上，没人去拿。
+  options:
+    - id: write
+      text: 拿起粉笔，把那一行写上
+      requires: { flags: [sk_brush] }
+      lock: 你的字拿不出手
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mind: 0.2, mood: 6, energy: -4 } }
+    - id: ruler
+      text: 拿尺子比着，描空心字
+      tags: [patient]
+      effects: { self: { mind: 0.2, energy: -5 } }
+    - id: ask
+      text: 去办公室请老师来写
+      tags: [gentle]
+      effects: { self: { charm: 0.1, energy: -2 } }
+
+- id: sv_red_paper
+  kind: solo
+  stage: middle
+  weight: 2
+  requires: { minAge: 31, maxAge: 50 }
+  title: 裁好的红纸
+  text: 三楼有人家娶媳妇。红纸裁好了铺在楼道的桌上，墨也倒了，几个人你推我、我推你，谁也不肯下笔。
+  options:
+    - id: write
+      text: 挽起袖子，写一对喜联
+      requires: { flags: [sk_brush] }
+      lock: 你的字拿不出手
+      tags: [adventure]
+      effects: { self: { charm: 0.6, mood: 6, energy: -4 }, money: 2 }
+    - id: cut
+      text: 拿剪子剪一对双喜
+      tags: [patient]
+      effects: { self: { charm: 0.2, energy: -5 } }
+    - id: buy
+      text: 下楼挨家问谁家有会写的
+      tags: [responsible]
+      effects: { self: { charm: 0.1, energy: -4 } }
+
+- id: sv_empty_stool
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 13, maxAge: 17 }
+  title: 空着的凳子
+  text: 联欢会轮到你们班的合唱。伴奏的同学发烧没来，那把琴靠在台边的凳子上，报幕的已经念完了。
+  options:
+    - id: play
+      text: 坐到凳子上，你来伴奏
+      requires: { flags: [sk_music] }
+      lock: 你不会乐器
+      tags: [adventure]
+      effects: { self: { charm: 0.6, mood: 7, energy: -5 } }
+    - id: beat
+      text: 站到前头，打着拍子起个头
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 2, energy: -3 } }
+    - id: plain
+      text: 站在队里，没有伴奏照样唱
+      tags: [gentle]
+      effects: { self: { charm: 0.1, mood: 1 } }
+
+- id: sv_till
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 12, maxAge: 16 }
+  title: 对不上的账
+  text: 月底小卖部盘货。掌柜的把一沓单子翻了三遍，钱匣子里的数和本子上的差着几毛，天快黑了。
+  options:
+    - id: abacus
+      text: 接过算盘，从头打一遍
+      requires: { flags: [sk_abacus] }
+      lock: 你不会打算盘
+      tags: [adventure]
+      effects: { self: { mind: 0.5, charm: 0.2, mood: 5, energy: -5 }, money: 2 }
+    - id: read
+      text: 帮着念单子，让他来算
+      tags: [patient]
+      effects: { self: { mind: 0.2, energy: -4 } }
+    - id: count
+      text: 把匣子里的钱再数一遍
+      tags: [responsible]
+      effects: { self: { mind: 0.1, energy: -3 } }
+
+- id: sv_last_lap
+  kind: solo
+  stage: teen
+  weight: 2
+  requires: { minAge: 13, maxAge: 17 }
+  title: 没人报的那一栏
+  text: 运动会的报名表传到最后一排，三千米那一栏还空着。体育委员拿着表站在过道里，挨个看过去。
+  options:
+    - id: run
+      text: 把名字写上，跑下全程
+      requires: { flags: [sk_run] }
+      lock: 你没练过长跑
+      tags: [adventure]
+      effects: { self: { body: 0.5, charm: 0.4, mood: 6, energy: -12 } }
+    - id: half
+      text: 报上，能跑几圈算几圈
+      tags: [competitive]
+      effects: { self: { body: 0.2, mood: -2, energy: -12 } }
+    - id: water
+      text: 不报，到时候去终点递水
+      tags: [gentle]
+      effects: { self: { charm: 0.2, energy: -2 } }
+

@@ -75,33 +75,7 @@ const MERGE := {
 
 
 func _commit(parent: Node3D, shadows := true) -> void:
-	var groups := {}
-	for key in _st.keys():
-		var g: String = MERGE.get(key, "")
-		if g == "":
-			continue
-		var arr: Array = (_st[key] as SurfaceTool).commit_to_arrays()
-		var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
-		var base := Color(str(d[1]))  # 原样：兼容渲染器不把 source_color 转线性，乘进顶点色也不能转
-		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-		if cols.size() != n:
-			cols.resize(n)
-			cols.fill(Color.WHITE)
-		for i in n:
-			var c := cols[i]
-			cols[i] = Color(c.r * base.r, c.g * base.g, c.b * base.b, c.a)
-		arr[Mesh.ARRAY_COLOR] = cols
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		if not groups.has(g):
-			var nt := SurfaceTool.new()
-			nt.begin(Mesh.PRIMITIVE_TRIANGLES)
-			groups[g] = nt
-		(groups[g] as SurfaceTool).append_from(m, 0, Transform3D.IDENTITY)
-		_st.erase(key)
-	for g in groups:
-		_st[g] = groups[g]
+	_merge_batches(MERGE)
 	super._commit(parent, shadows)
 
 

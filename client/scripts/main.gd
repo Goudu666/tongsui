@@ -2591,11 +2591,6 @@ func _flush_era() -> void:
 		fx.era_cards(pages)
 
 
-## 一天下来长了多少（百分制，不到 1 分的写「一点」）
-func _gains_text(gains: Dictionary) -> String:
-	return DayCard.gains_text(gains)
-
-
 ## 关口揭晓：每个人考了多少、走上了哪条路；两个人都过这一关时，同路是两个圆叠住，分开走是各在一边
 func _show_milestone_result(e: Dictionary) -> void:
 	var results: Dictionary = _dict(e.get("results"))

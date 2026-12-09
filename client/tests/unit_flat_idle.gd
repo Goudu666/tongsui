@@ -133,6 +133,17 @@ func _run() -> void:
 	_stand(w, at + Vector2(-300.0, 0.0))
 	w._warm_ahead(w.WARM_KEEP + 0.1)
 	check(w._warm.is_empty(), "又走开了，放掉")
+	# 3c. 那边是 3D 的图、这一局还没去过：贴图一张不读，只把它的搭法脚本放到后台去解析（这些脚本是用到再读的）；读过了就什么都不用读
+	var mk: Dictionary = w.scenes["market"]
+	var mk_path := str(Stage3D.BUILDERS["market"])
+	check(Stage3D.supports("market") and not ResourceLoader.has_cached(mk_path), "早市是 3D 的图，这会儿它的搭法脚本还没人读过")
+	w._prewarm({"arrive": [float(mk.width) * 0.45, float(mk.floors[-1])]})
+	check(w._warm == [mk_path], "去 3D 的图：后台只读它的搭法脚本：%s" % str(w._warm))
+	var mk_script: GDScript = Stage3D.builder("market")
+	w._settle_warm()
+	check(mk_script != null and mk_script.resource_path == mk_path, "后台读好的就是 builder() 拿到的那一份")
+	w._prewarm({"arrive": [float(mk.width) * 0.45, float(mk.floors[-1])]})
+	check(w._warm.is_empty(), "搭法脚本读过了，再去不用预读")
 	# 4. 按了出口：那边是 2D 的图，大贴图先在后台读起来
 	var sea: Dictionary = w.scenes["seaside"]
 	check(not Stage3D.supports("seaside"), "海边这张图是 2D 画的（它要是有了 3D，这里换一张 2D 的图来测）")

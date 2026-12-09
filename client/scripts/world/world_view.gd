@@ -247,16 +247,21 @@ func _flat_idle(three: bool) -> void:
 
 ## 按了出口、服务器还没把人挪过去的这一小会儿：那边要是 2D 画的图，先在后台线程把它的大贴图（底图切片、两个人的精灵表、
 ## 街坊图集）解出来，人到的那一帧 load() 拿现成的，不卡在主线程上解图。3D 的图上这些贴图平时不占显存，全靠这一下垫着
+## 那边是 3D 画的图：贴图用不着，只有它的搭法脚本（stage3d.BUILDERS，用到再读）头一回去时要解析，也放到后台去
 func _prewarm(ex: Dictionary) -> void:
 	if not ex.has("arrive"):
 		return
 	var id := str(scene_at(float(ex.arrive[1])).get("id", ""))
-	if id == "" or id == str(scene.get("id", "")) or Stage3D.supports(id):
+	if id == "" or id == str(scene.get("id", "")):
 		return
-	var paths: Array = SceneArt.slice_paths(id)
-	paths.append_array(street.sheet_paths(id))
-	for a in actors.values():
-		paths.append_array(a.sheet_paths())
+	var paths: Array = []
+	if Stage3D.supports(id):
+		paths.append(Stage3D.BUILDERS[id])
+	else:
+		paths = SceneArt.slice_paths(id)
+		paths.append_array(street.sheet_paths(id))
+		for a in actors.values():
+			paths.append_array(a.sheet_paths())
 	for p in paths:
 		if not p in _warm and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_request(p) == OK:
 			_warm.append(p)

@@ -83,7 +83,7 @@ func _initialize() -> void:
 	s.queue_free()
 	# 别的几张图：搭得起来、有灯，五个年代、四季都换得动；没有 stage（不在游戏里）tick 也不出错
 	for id in ["building", "river", "primary", "middle", "across", "market"]:
-		var b: Node3D = Stage3D.BUILDERS[id].new()
+		var b: Node3D = Stage3D.builder(id).new()
 		root.add_child(b)
 		var floors: Array = [260, 720] if id == "building" else [760]
 		b.build({"id": id, "width": {"building": 3200, "across": 5600, "market": 3200}.get(id, 2800), "floors": floors}, "childhood", "spring")
@@ -108,8 +108,16 @@ func _initialize() -> void:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
 		b.queue_free()
+	# 搭法脚本用到再读：七张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
+	var stage_src := FileAccess.get_file_as_string("res://scripts/world3d/stage3d.gd")
+	for id in Stage3D.BUILDERS:
+		var path := str(Stage3D.BUILDERS[id])
+		check(ResourceLoader.exists(path), "%s 的搭法脚本不在：%s" % [id, path])
+		var got: GDScript = Stage3D.builder(id)
+		check(got != null and got.resource_path == path and got == Stage3D.builder(id), "%s 的搭法脚本没读对" % id)
+		check(not stage_src.contains("preload(\"%s\")" % path), "stage3d.gd 又在开场 preload %s 了" % path)
 	# 屋里的盒子：楼里三楼的地砖在盒子里，楼顶板顶面在外头（楼顶照旧积雪）
-	var bd: Node3D = Stage3D.BUILDERS["building"].new()
+	var bd: Node3D = Stage3D.builder("building").new()
 	var inside := func(p: Vector3) -> bool:
 		for i in bd._dry_lo.size():
 			var lo: Vector3 = bd._dry_lo[i]
@@ -345,7 +353,7 @@ func _home_grow() -> void:
 	fst.world = fw
 	fw.home = hm
 	hm.set_look({"qing": 1, "mei": 1}, "八十年代", "childhood")
-	var hb: Node3D = Stage3D.BUILDERS["building"].new()
+	var hb: Node3D = Stage3D.builder("building").new()
 	hb.stage = fst
 	root.add_child(hb)
 	hb.build({"id": "building", "width": 3200, "floors": [260, 720]}, "childhood", "spring")

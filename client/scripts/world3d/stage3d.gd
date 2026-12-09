@@ -13,18 +13,17 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学、河对岸、早市；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
-const Street3D := preload("res://scripts/world3d/street3d.gd")
-const Building3D := preload("res://scripts/world3d/building3d.gd")
-const River3D := preload("res://scripts/world3d/river3d.gd")
-const Primary3D := preload("res://scripts/world3d/primary3d.gd")
-const Middle3D := preload("res://scripts/world3d/middle3d.gd")
-const Across3D := preload("res://scripts/world3d/across3d.gd")
-const Market3D := preload("res://scripts/world3d/market3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 
-const BUILDERS := {"street": Street3D, "building": Building3D, "river": River3D, "primary": Primary3D, "middle": Middle3D, "across": Across3D, "market": Market3D}
+## 每张图的搭法脚本用到再读（builder()）：七张图的脚本一起解析要两百多毫秒，标题页一张也用不上
+const BUILDERS := {
+	"street": "res://scripts/world3d/street3d.gd", "building": "res://scripts/world3d/building3d.gd", "river": "res://scripts/world3d/river3d.gd",
+	"primary": "res://scripts/world3d/primary3d.gd", "middle": "res://scripts/world3d/middle3d.gd", "across": "res://scripts/world3d/across3d.gd",
+	"market": "res://scripts/world3d/market3d.gd",
+}
+static var _builders := {}
 const DIST := 15.0    ## 相机离人走的那条线多远（米）
 const LIFT := 2.6     ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
@@ -216,6 +215,13 @@ func _build_world() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if OS.has_feature("mobile") else 4096, true)
 
 
+## 这张图的搭法脚本（set3d.gd 的子类）。读过的记在 _builders 里：图拆掉以后脚本也不放，回来不用再解析一遍
+static func builder(id: String) -> GDScript:
+	if not _builders.has(id):
+		_builders[id] = load(BUILDERS[id])
+	return _builders[id]
+
+
 ## 这张图有没有 3D
 static func supports(id: String) -> bool:
 	return want_3d() and BUILDERS.has(id)
@@ -316,7 +322,7 @@ func show_scene(sc: Dictionary) -> void:
 		scene_id = id
 		set3d = _sets.get(id)
 		if set3d == null or not is_instance_valid(set3d):
-			set3d = BUILDERS[id].new()
+			set3d = builder(id).new()
 			set3d.stage = self
 			root3d.add_child(set3d)
 			set3d.build(sc, look, season)

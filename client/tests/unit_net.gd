@@ -75,7 +75,9 @@ func _init() -> void:
 	check(got.size() == 4 and not got[3].has("actors") and int(got[3].minute) == 481, "不带 dl 的是整份：手里那份整个换掉")
 	lc._world = {}
 	lc._on_message(Op.WORLD, JSON.stringify({"dl": 1, "tick": 18, "minute": 482}))
-	check(got.size() == 5 and int(got[4].minute) == 482 and lc._world.is_empty() and not got[4].has("dl"), "还没见过整份就来了增量：有什么交什么，不当成整份记下")
+	check(got.size() == 4 and lc._world.is_empty(), "还没见过整份就来了增量：不往外交（缺栏的一份会被当成事件没了），也不当成整份记下")
+	lc._on_message(Op.WORLD, JSON.stringify({"tick": 20, "minute": 483}))
+	check(got.size() == 5 and int(got[4].minute) == 483, "整份来了接着交")
 	lc.free()
 
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)

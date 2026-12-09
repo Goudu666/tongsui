@@ -544,6 +544,13 @@ for (const k of Reflect.ownKeys(globalThis)) {
   run(12);
   const both = R.sent.slice(mark).filter((x) => x.op === OP.WORLD);
   assert.ok(both.every((x) => x.to && x.to.length === 2) && !both[0].data.dl && both[1].data.dl, "两个新安装包：同一条发给两个人，有人进门后头一条整份");
+  // 同一个连接出去又马上进来（两回广播之间）：光看连接认不出换过人，靠进门那一下记着发整份
+  R.leave([pb2]);
+  const back = R.sent.length;
+  enter(pb2, NEW);
+  run(6);
+  const after = R.sent.slice(back).filter((x) => x.op === OP.WORLD);
+  assert.ok(after.length >= 2 && !after[0].data.dl && after[1].data.dl, "同一个连接出去又进来：头一条还是整份");
   // 两个都是旧安装包：和原来一样，一条不分人的整份
   const env2 = fakeNakama();
   const a2 = env2.rpc("rpcLifelineCreate", "user-a", { name: "小青" });

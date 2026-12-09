@@ -739,14 +739,14 @@ func server_has_menu() -> bool:
 
 ## 把收到的 WORLD 补成完整的一份。协议 9 起服务器只发和上一回不一样的那几栏（带 dl），并到手里那份上；
 ## 不带 dl 的是整份（旧服务器回回都是；新服务器在进房头一回、每五秒、有人重连时发），直接换掉手里那份。
-## 交出去的是拷贝：收的人怎么改都碰不到手里这份
+## 交出去的是拷贝：收的人怎么改都碰不到手里这份。空的表示这一条不往外交
 func _world_whole(data: Dictionary) -> Dictionary:
 	if not data.has("dl"):
 		_world = data
 	else:
-		data.erase("dl")
 		if _world.is_empty():
-			return data  # 还没见过整份（不该有）：先把这几栏交出去，五秒内会来整份
+			return {}  # 还没见过整份（不该有：进门以后服务器头一回一定发整份）。缺栏的一份交出去会被当成「事件没了」，不交，五秒内会来整份
+		data.erase("dl")
 		_world.merge(data, true)
 	return _world.duplicate(true)
 
@@ -776,7 +776,9 @@ func _on_message(op: int, text: String) -> void:
 	if op == Op.WORLD:
 		if data.has("tick"):
 			clock.observe(int(data.tick))
-		world_state.emit(_world_whole(data))
+		var whole := _world_whole(data)
+		if not whole.is_empty():
+			world_state.emit(whole)
 	elif op == Op.PONG:
 		rtt_ms = float(Time.get_ticks_msec() - int(data.get("t", 0)))
 		if data.has("tick"):

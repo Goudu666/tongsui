@@ -35,7 +35,7 @@ var PROTOCOL_VERSION = 9; // 2：关口（上锁的选项）、日程、目标�
 // 6：主线（EVENT 会是 content.story 里的事、带上了锁的选项；WORLD 多了 story 纸带）。旧包找不到主线事件，弹出来是空的
 // 7：一件一件做（ACT 可以带 once，WORLD 的 actors 多了 pm / sp / did）。旧包不带 once，还是整段做到点，照样能玩
 // 8：点位是一张菜单（ACT 可以带 action，点的是菜单上哪一件）。旧包不带，做的是菜单头一件，和原来一样
-// 9：WORLD 只发变了的那几栏（带 dl，见 worldSend）。只发给报了 9 的安装包，旧包照旧回回收整份
+// 9：WORLD 只发变了的那几栏（带 dl，见 worldDelta）。只发给报了 9 的安装包，旧包照旧回回收整份
 var MIN_CLIENT_PROTOCOL = 6;
 /** 从这个协议版本起，安装包才认识传承的消息（31 AGAIN）。和 protocol.gd 的 LEGACY_SINCE 是同一个数 */
 var LEGACY_SINCE_PROTOCOL = 3;
@@ -534,11 +534,12 @@ function send(d: nkruntime.MatchDispatcher, op: number, body: any, to?: nkruntim
  * 「上一回发了什么」记在闭包里，不进房间的局面：它不是局面，丢了无非多发一回整份；放进局面每一跳都要多拷两千多字节（roomPlain）。
  * Nakama 一个房间一个虚拟机；记在闭包里的缘故见 lifeIndex。单测里一个虚拟机跑好多房间，按房间 + 连接认人。
  */
-var worldSend = (function () {
+var worldDelta = (function () {
   var key = "";
   var sent: { [k: string]: string } = {};
   var count = 0;
-  return function (d: nkruntime.MatchDispatcher, s: LifelineMatch, view: { [k: string]: any } | null) {
+  var forget = function () { key = ""; };
+  var sendWorld = function (d: nkruntime.MatchDispatcher, s: LifelineMatch, view: { [k: string]: any } | null) {
     var fresh: nkruntime.Presence[] = [];
     var old: nkruntime.Presence[] = [];
     for (var i = 0; i < ROLES.length; i++) {
@@ -579,6 +580,8 @@ var worldSend = (function () {
     sent = parts;
     d.broadcastMessage(OP.WORLD, "{" + diff.join(",") + "}", fresh);
   };
+  // forget：有人进门（matchJoin）就调，下一回一定是整份——同一个连接出去又进来、两回广播之间换了人，光看连接认不出来
+  return { send: sendWorld, forget: forget };
 })();
 
 var SNAPSHOT_LOG_TAIL = 40;
@@ -689,7 +692,7 @@ function worldView(s: LifelineMatch) {
   }
   var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei } } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
-  // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldSend 会当成变了
+  // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
   return {
     tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
     stats: stats, fine: fine, eff: eff, goals: goals, tracks: tracks,
@@ -785,6 +788,7 @@ var matchJoinAttempt: nkruntime.MatchJoinAttemptFunction<LifelineMatch> = functi
 var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
   state = roomPlain(state);
   state.tick = tick;
+  worldDelta.forget(); // 进门的人手里没有上一份 WORLD：下一回发整份
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId)!;
     // 同一个人换了连接（断线重连、切网络）：新连接顶掉旧的，旧连接的 leave 会被忽略
@@ -1053,7 +1057,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         for (var pr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, pr as Role), [state.presences[pr as Role]!]);
       }
     }
-    if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) worldSend(dispatcher, state, worldView(state));
+    if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) worldDelta.send(dispatcher, state, worldView(state));
   }
 
   if (tick - state.lastSaveTick >= SAVE_EVERY_SECONDS * TICK_RATE) save(nk, logger, state, tick);

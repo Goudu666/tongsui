@@ -349,13 +349,17 @@ func _build() -> void:
 	if mode == "online" or mode == "solo":
 		# 不另起「这一世」小标题：两个按钮自己说得清，省下的高度让底下「回大厅 / 退出」那行露出来
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", P.SP_M)
+		row.add_theme_constant_override("separation", P.SP_S)
 		_body.add_child(row)
-		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["怎么玩", "show_intro"]]:
+		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["本事", "_show_skills"], ["怎么玩", "show_intro"]]:
 			var fn: String = pair[1]
 			var b := Kit.button(row, pair[0], func(): _then(func(): main.call(fn)))
 			Kit.make_option(b)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			# 四块排一行：字小一号、不折行，不然「下一道关」折成两行，底下「回大厅」那行被挤出屏幕
+			b.autowrap_mode = TextServer.AUTOWRAP_OFF
+			b.add_theme_font_size_override("font_size", P.FS_LABEL)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL

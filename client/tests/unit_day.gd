@@ -181,6 +181,34 @@ func _menu() -> void:
 	_check(Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]) == "练字 3/5 · 算报了名，剩下的自己去上", "事件里上的课：%s" % Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]))
 	_check(Main.learn_note([{"l": "练字", "n": 3.0, "t": 5.0}, {"l": "学算盘", "n": 2.0, "t": 4.0}]) == "练字 3/5　学算盘 2/4 · 算报了名，剩下的自己去上", "两样一起")
 	_check(Main.learn_note(null) == "" and Main.learn_note([]) == "", "没有就不说")
+	# 菜单里「本事」那一页：学到手的 / 眼下学得了的（挑花得最少的那处）/ 再大一些的
+	var sk_content := {
+		"skills": {"list": [
+			{"id": "swim", "name": "游泳", "can": "会水"}, {"id": "music", "name": "一样乐器", "can": "会一样乐器"},
+			{"id": "brush", "name": "一笔好字", "can": "写得一笔好字"}, {"id": "license", "name": "驾照", "can": "有驾照"},
+			{"id": "run", "name": "长跑", "can": "练过长跑"}]},
+		"map": {
+			"zones": [{"id": "palace", "name": "少年宫"}, {"id": "tea", "name": "河畔茶社"}, {"id": "home", "name": "青家", "owner": "qing"}, {"id": "yard", "name": "驾校"}],
+			"spots": [{"id": "p", "zone": "palace", "actions": ["piano", "learn_music"]}, {"id": "t", "zone": "tea", "actions": ["learn_music_tea"]},
+				{"id": "d", "zone": "home", "actions": ["learn_brush"]}, {"id": "y", "zone": "yard", "actions": ["learn_drive"]}],
+			"actions": [
+				{"id": "piano", "label": "去少年宫学琴", "learns": "music", "money": -2, "requires": {"minAge": 6}},
+				{"id": "learn_music", "label": "上少年宫的器乐班", "learns": "music", "requires": {"minAge": 6}},
+				{"id": "learn_music_tea", "label": "跟茶馆的弦师学", "learns": "music", "requires": {"minAge": 9}},
+				{"id": "learn_brush", "label": "铺开报纸练大字", "learns": "brush", "requires": {"minAge": 7}},
+				{"id": "learn_drive", "label": "去驾校学车", "learns": "license", "requires": {"minAge": 18}},
+				{"id": "learn_run", "label": "跟校队练长跑", "learns": "run", "requires": {"minAge": 8}}]}}
+	var sk_view := {"got": ["swim"], "open": {"piano": [2.0, 6.0, 0.0], "learn_music": [2.0, 6.0, 0.0], "learn_music_tea": [2.0, 6.0, 0.0], "learn_brush": [0.0, 5.0, 2.0]},
+		"use": {"brush": ["小升初", -2, "分"], "music": ["高考", 0, "分"]}}
+	var pg := Main.skills_page(sk_content, sk_view, 11)
+	_check(pg.got.size() == 1 and str(pg.got[0].name) == "游泳" and str(pg.got[0].can) == "会水", "学到手的：%s" % str(pg.got))
+	_check(pg.open.size() == 2 and str(pg.open[0].id) == "music" and str(pg.open[1].id) == "brush", "在学的排前头：%s" % str(pg.open))
+	_check(str(pg.open[0].label) == "上少年宫的器乐班" and float(pg.open[0].per) == 0.0, "几处都教，挑学完花得最少的（琴房一回两块）：%s" % str(pg.open[0]))
+	_check(str(pg.open[1].where) == "家里" and str(pg.open[1].use) == "「小升初」低 2 分" and str(pg.open[0].use) == "", "自己家写家里 / 学成了哪道关低几分：%s" % str(pg.open[1]))
+	_check(pg.later.size() == 1 and str(pg.later[0].name) == "驾照" and int(pg.later[0].age) == 18 and str(pg.later[0].where) == "驾校", "再大一些：%s（没处摆的长跑不列）" % str(pg.later))
+	_check(Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0) == "5 回 · 学费 2 块（钱不够）", Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0))
+	_check(Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0) == "上了 2/6 回 · 一回 2 块", Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0))
+	_check(Main.skills_how({"n": 0.0, "times": 3, "fee": 0.0, "per": 0.0}, 0.0) == "3 回 · 不要钱", "不要钱的写明")
 	# 收工页那一句
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}) == "今天学到手一样本事，这条线低了 4 分。", "今天到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}))
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}) == "这条线，会外语的低 5 分。", "还没到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}))

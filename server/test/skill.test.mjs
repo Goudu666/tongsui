@@ -445,5 +445,14 @@ const freeRand = () => G("lifeRand = __skRand; 0");
     const locked = e.options.filter((o) => o.requires && (o.requires.flags || []).includes(flag));
     assert.ok(locked.length === 1 && locked[0].lock && e.options.length === 3, `${ev}：一条给会的人，写着差什么`);
   }
+  // 老事件接上了：拉了几年二胡的、暑假班报了书法的、林家天天一页大字的，不会再看见「你不会乐器」「你的字拿不出手」
+  const gives = (ev, opt, f) => (C.events.find((e) => e.id === ev).options.find((o) => o.id === opt).effects.flags || []).includes(f);
+  assert.ok(gives("c_guitar", "learn", "sk_music") && gives("km_classes", "brush", "sk_brush") && gives("km_classes", "two", "sk_brush") && gives("f_lin_copybook", "finish", "sk_brush"));
+  const sErhu = dayAt(10, 3);
+  sErhu.persons.qing.flags.push("sk_music");
+  sErhu.persons.qing.money = 20;
+  at(sErhu, "qing", "palace_piano");
+  assert.ok(doIt(sErhu, "qing", "palace_piano", "learn_music").error, "会了的人不再报器乐班");
+  assert.equal(sErhu.persons.qing.money, 20, "也不交学费");
   console.log("✓ 小时候学的：器乐班 8 块交不起、茶馆弦师不要钱 / 琴房学的也算 / 十六岁起伴奏挣钱 / 九岁练完长跑体校线低 4 分");
 }

@@ -171,7 +171,8 @@
     - id: learn
       text: 每天放学来学一会儿
       tags: [patient]
-      effects: { self: { charm: 1, mood: 5 }, flags: [erhu] }
+      # sk_music：跟修车爷爷学出来的也是一样乐器（content/skills.yaml），后头联欢会上那张凳子坐得上去
+      effects: { self: { charm: 1, mood: 5 }, flags: [erhu, sk_music] }
     - id: skip
       text: 算了，太难听了
       tags: [solitude]

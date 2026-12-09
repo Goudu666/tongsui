@@ -1,5 +1,5 @@
 {
- "version": "7f4616c2f7b8",
+ "version": "cfc306a1b91c",
  "events": [
   {
    "id": "m_rise",
@@ -2165,7 +2165,8 @@
       "other": {},
       "bond": {},
       "flags": [
-       "erhu"
+       "erhu",
+       "sk_music"
       ]
      }
     },
@@ -11507,7 +11508,8 @@
       "other": {},
       "bond": {},
       "flags": [
-       "lin_rules"
+       "lin_rules",
+       "sk_brush"
       ]
      }
     },
@@ -30242,7 +30244,9 @@
       },
       "other": {},
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_brush"
+      ]
      }
     },
     {
@@ -30276,7 +30280,9 @@
       },
       "other": {},
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_brush"
+      ]
      }
     },
     {

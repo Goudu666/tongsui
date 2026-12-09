@@ -511,13 +511,16 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	# 先把房间记下来再进：服务器的进房快照可能比 join 的回执先到，
 	# 界面收到快照马上要发消息（比如确认投胎），这时 match_id 必须已经有了
 	lifeline_id = id
+	# 手里那份 WORLD 只在换了房间（或者连接断过、离开过：那时 match_id 已经清空）时扔掉。同一个连接对同一个房间再进一回
+	# （按钮连点两下），Nakama 不再调 matchJoin，服务器接着发增量：这时扔了手里那份，要等下一回整份（最多 5 秒）画面才动
+	if str(r.matchId) != match_id:
+		_world = {}
 	match_id = str(r.matchId)
 	_last_rx = ServerClock.local_now()
 	_ping_timer = PING_INTERVAL  # 进房立刻测一次延迟
 	_move_seq = 0
 	_move_history.clear()
 	clock.reset()
-	_world = {}  # 进房以后服务器头一回发的是整份
 	# 进房时报上安装包的协议版本：服务器据此知道哪些新消息能发给这个连接，也告诉对门
 	if local != null:
 		if not bool(local.joinMatch(match_id, JSON.stringify({"protocol": str(Op.VERSION)}))):

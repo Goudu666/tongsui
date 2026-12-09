@@ -138,9 +138,14 @@ console.log(`✓ 同框走动：梅实时看到青走了 ${x - start.x}px / 序�
 assert.ok(qing.wholes >= 1 && qing.deltas > qing.wholes, `青（新安装包）该大多收增量：整份 ${qing.wholes} 增量 ${qing.deltas}`);
 assert.ok(mei.deltas === 0 && mei.wholes > 0, `梅（旧安装包）回回整份：整份 ${mei.wholes} 增量 ${mei.deltas}`);
 {
-  const whole = new Map(mei.inbox.filter((m) => m.op === OP.WORLD).map((m) => [m.data.tick, m.data]));
-  const both = qing.inbox.filter((m) => m.op === OP.WORLD && whole.has(m.data.tick));
-  assert.ok(both.length >= 5, `两边都收到的 WORLD 太少，比不了：${both.length}`); // 上面走了一秒半，5 Hz，七八条
+  // 等两边对得上 tick 的 WORLD 攒够 12 条再比（5 Hz，最多等 6 秒），不靠前面几步碰巧花掉的时间
+  let whole, both;
+  for (const t0 = Date.now(); ; await sleep(100)) {
+    whole = new Map(mei.inbox.filter((m) => m.op === OP.WORLD).map((m) => [m.data.tick, m.data]));
+    both = qing.inbox.filter((m) => m.op === OP.WORLD && whole.has(m.data.tick));
+    if (both.length >= 12) break;
+    assert.ok(Date.now() - t0 < 6000, `两边都收到的 WORLD 太少，比不了：${both.length}`);
+  }
   const sorted = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
   for (const m of both) assert.equal(sorted(m.data), sorted(whole.get(m.data.tick)), `tick ${m.data.tick}：增量并出来的和整份不一样`);
   const avg = (a) => Math.round(a.reduce((s, v) => s + v, 0) / a.length);

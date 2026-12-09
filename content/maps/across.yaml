@@ -37,7 +37,7 @@ spots:
   # 老厂：童年少年是厂区和澡堂，青年拆成工地，中年起是新楼小区的大门（exits 里的 newhome）
   - { id: drive_yard, at: 330, area: bridgehead, actions: [ night_cab, learn_drive ] }
   - { id: factory_bath, at: 800, area: factory, actions: [ factory_bath ] }
-  - { id: palace_piano, at: 1600, area: youth_palace, actions: [ piano ] }
+  - { id: palace_piano, at: 1600, area: youth_palace, actions: [ piano, learn_music ] }
   - { id: palace_pool, at: 1880, area: youth_palace, actions: [ swim_class ] }
   - { id: key_gate, at: 2260, area: key_school, actions: [ duty ] }
   - { id: mall_floor, at: 2990, area: mall, actions: [ window_shop, mall_clerk ] }

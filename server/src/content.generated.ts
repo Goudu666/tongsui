@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "03f5ce9dcc96",
+ "version": "7f4616c2f7b8",
  "events": [
   {
    "id": "m_rise",
@@ -46710,7 +46710,15 @@ var CONTENT: Content = {
       "flags": [
        "club_math"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_abacus"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "sport",
@@ -46729,7 +46737,15 @@ var CONTENT: Content = {
       "flags": [
        "club_sport"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.4
+      }
+     ]
     },
     {
      "id": "art",
@@ -46874,7 +46890,21 @@ var CONTENT: Content = {
       "flags": [
        "junior_key"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_brush"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_abacus"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "paid",
@@ -47107,7 +47137,21 @@ var CONTENT: Content = {
       "flags": [
        "school_far"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_brush"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.2
+      }
+     ]
     },
     {
      "id": "paid",
@@ -47571,6 +47615,18 @@ var CONTENT: Content = {
         "sk_swim"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_music"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.4
       }
      ]
     },
@@ -47957,6 +48013,18 @@ var CONTENT: Content = {
         "sk_swim"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_music"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.4
       }
      ]
     },
@@ -48132,6 +48200,12 @@ var CONTENT: Content = {
         "sk_computer"
        ],
        "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_brush"
+       ],
+       "d": -0.3
       }
      ]
     },
@@ -48281,6 +48355,18 @@ var CONTENT: Content = {
         "era_juan"
        ],
        "d": 0.4
+      },
+      {
+       "flags": [
+        "sk_brush"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_music"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -48309,6 +48395,12 @@ var CONTENT: Content = {
         "era_xiahai"
        ],
        "d": -0.5
+      },
+      {
+       "flags": [
+        "sk_abacus"
+       ],
+       "d": -0.4
       }
      ]
     },
@@ -48358,7 +48450,15 @@ var CONTENT: Content = {
       "flags": [
        "job_labor"
       ]
-     }
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.3
+      }
+     ]
     },
     {
      "id": "street",
@@ -49415,6 +49515,18 @@ var CONTENT: Content = {
         "sk_grade"
        ],
        "d": -0.5
+      },
+      {
+       "flags": [
+        "sk_brush"
+       ],
+       "d": -0.3
+      },
+      {
+       "flags": [
+        "sk_music"
+       ],
+       "d": -0.3
       }
      ]
     },
@@ -49587,6 +49699,12 @@ var CONTENT: Content = {
         "sk_taiji"
        ],
        "d": -0.6
+      },
+      {
+       "flags": [
+        "sk_run"
+       ],
+       "d": -0.4
       }
      ]
     },
@@ -57319,6 +57437,393 @@ var CONTENT: Content = {
       "self": {
        "mood": 2,
        "energy": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_board_title",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 9,
+    "maxAge": 11
+   },
+   "title": "空着的报头",
+   "text": "黑板报明天要检查。画都画好了，最上头那一行大字还空着，粉笔摆在讲台上，没人去拿。",
+   "options": [
+    {
+     "id": "write",
+     "text": "拿起粉笔，把那一行写上",
+     "requires": {
+      "flags": [
+       "sk_brush"
+      ]
+     },
+     "lock": "你的字拿不出手",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mind": 0.2,
+       "mood": 6,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "ruler",
+     "text": "拿尺子比着，描空心字",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "ask",
+     "text": "去办公室请老师来写",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_red_paper",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 50
+   },
+   "title": "裁好的红纸",
+   "text": "三楼有人家娶媳妇。红纸裁好了铺在楼道的桌上，墨也倒了，几个人你推我、我推你，谁也不肯下笔。",
+   "options": [
+    {
+     "id": "write",
+     "text": "挽起袖子，写一对喜联",
+     "requires": {
+      "flags": [
+       "sk_brush"
+      ]
+     },
+     "lock": "你的字拿不出手",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 6,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     }
+    },
+    {
+     "id": "cut",
+     "text": "拿剪子剪一对双喜",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "buy",
+     "text": "下楼挨家问谁家有会写的",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_empty_stool",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17
+   },
+   "title": "空着的凳子",
+   "text": "联欢会轮到你们班的合唱。伴奏的同学发烧没来，那把琴靠在台边的凳子上，报幕的已经念完了。",
+   "options": [
+    {
+     "id": "play",
+     "text": "坐到凳子上，你来伴奏",
+     "requires": {
+      "flags": [
+       "sk_music"
+      ]
+     },
+     "lock": "你不会乐器",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.6,
+       "mood": 7,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "beat",
+     "text": "站到前头，打着拍子起个头",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 2,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "plain",
+     "text": "站在队里，没有伴奏照样唱",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_till",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 12,
+    "maxAge": 16
+   },
+   "title": "对不上的账",
+   "text": "月底小卖部盘货。掌柜的把一沓单子翻了三遍，钱匣子里的数和本子上的差着几毛，天快黑了。",
+   "options": [
+    {
+     "id": "abacus",
+     "text": "接过算盘，从头打一遍",
+     "requires": {
+      "flags": [
+       "sk_abacus"
+      ]
+     },
+     "lock": "你不会打算盘",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "charm": 0.2,
+       "mood": 5,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     }
+    },
+    {
+     "id": "read",
+     "text": "帮着念单子，让他来算",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "把匣子里的钱再数一遍",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "sv_last_lap",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17
+   },
+   "title": "没人报的那一栏",
+   "text": "运动会的报名表传到最后一排，三千米那一栏还空着。体育委员拿着表站在过道里，挨个看过去。",
+   "options": [
+    {
+     "id": "run",
+     "text": "把名字写上，跑下全程",
+     "requires": {
+      "flags": [
+       "sk_run"
+      ]
+     },
+     "lock": "你没练过长跑",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "charm": 0.4,
+       "mood": 6,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "half",
+     "text": "报上，能跑几圈算几圈",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": -2,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "water",
+     "text": "不报，到时候去终点递水",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "energy": -2
       },
       "other": {},
       "bond": {},
@@ -78248,7 +78753,9 @@ var CONTENT: Content = {
      "text": "一架琴两个人坐，你弹右手，TA 弹左手，老师说拍子对上了。"
     },
     "bring": true,
-    "menu": false
+    "menu": false,
+    "learns": "music",
+    "learnFree": true
    },
    {
     "id": "tutor",
@@ -81729,6 +82236,252 @@ var CONTENT: Content = {
     "learns": "taiji"
    },
    {
+    "id": "learn_brush",
+    "label": "铺开报纸练大字",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -6,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.15,
+     "charm": 0.2
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一张报纸对半裁开，一人一半。写完了换过来看，都说对方那个字写歪了。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "brush"
+   },
+   {
+    "id": "learn_music",
+    "label": "上少年宫的器乐班",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "maxAge": 16,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -8,
+     "mood": -1
+    },
+    "stats": {
+     "charm": 0.35,
+     "mind": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "两个人合一支曲子。一个抢了半拍，一个慢了半拍，到最后一个音正好碰上。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "music"
+   },
+   {
+    "id": "learn_music_tea",
+    "label": "跟茶馆的弦师学",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 9,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -8,
+     "mood": 1
+    },
+    "stats": {
+     "charm": 0.3
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "弦师只拉一遍。一个记住了上半段，一个记住了下半段，回去的路上一人哼一半。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "music",
+    "learnFree": true
+   },
+   {
+    "id": "learn_abacus",
+    "label": "趴在柜台上学算盘",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 8,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -7,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.35
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个打，一个念数。念的人故意越念越快，打的人头也不抬，一颗没错。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "abacus"
+   },
+   {
+    "id": "learn_run",
+    "label": "跟校队练长跑",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 8,
+     "maxAge": 17,
+     "hours": [
+      930,
+      1200
+     ]
+    },
+    "needs": {
+     "energy": -15,
+     "hunger": -10,
+     "mood": 2
+    },
+    "stats": {
+     "body": 0.5
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "最后一圈谁也不肯先慢下来。过了线，两个人撑着膝盖喘，都笑不出声。"
+    },
+    "bring": false,
+    "menu": true,
+    "learns": "run"
+   },
+   {
+    "id": "side_couplets",
+    "label": "支张桌子替人写字",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 16,
+     "maxAge": 75,
+     "flags": [
+      "sk_brush"
+     ],
+     "hours": [
+      930,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -8,
+     "mood": 2
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "side_music",
+    "label": "给茶馆的场子伴奏",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 16,
+     "maxAge": 70,
+     "flags": [
+      "sk_music"
+     ],
+     "hours": [
+      1080,
+      1320
+     ]
+    },
+    "needs": {
+     "energy": -10,
+     "mood": 3
+    },
+    "stats": {
+     "charm": 0.05
+    },
+    "money": 3,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
     "id": "side_books",
     "label": "给小铺子代账",
     "minutes": 120,
@@ -83159,7 +83912,8 @@ var CONTENT: Content = {
      10760
     ],
     "actions": [
-     "piano"
+     "piano",
+     "learn_music"
     ],
     "action": "piano"
    },
@@ -83470,7 +84224,8 @@ var CONTENT: Content = {
      "read",
      "hm_books",
      "hm_tape",
-     "buy_tape"
+     "buy_tape",
+     "learn_brush"
     ],
     "action": "picture_book"
    },
@@ -83544,7 +84299,8 @@ var CONTENT: Content = {
     "actions": [
      "study",
      "read",
-     "coal"
+     "coal",
+     "learn_brush"
     ],
     "action": "study"
    },
@@ -83624,7 +84380,8 @@ var CONTENT: Content = {
      "read",
      "hm_books",
      "hm_tape",
-     "buy_tape"
+     "buy_tape",
+     "learn_brush"
     ],
     "action": "picture_book"
    },
@@ -83829,7 +84586,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "ball",
-     "laps"
+     "laps",
+     "learn_run"
     ],
     "action": "ball"
    },
@@ -84073,7 +84831,8 @@ var CONTENT: Content = {
     "actions": [
      "club_sport",
      "ball",
-     "hopscotch"
+     "hopscotch",
+     "learn_run"
     ],
     "action": "club_sport"
    },
@@ -84359,7 +85118,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "help_out",
-     "side_books"
+     "side_books",
+     "learn_abacus"
     ],
     "action": "help_out"
    },
@@ -84388,7 +85148,8 @@ var CONTENT: Content = {
     "actions": [
      "play_alley",
      "chat",
-     "cards"
+     "cards",
+     "side_couplets"
     ],
     "action": "play_alley"
    },
@@ -84459,7 +85220,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "club_art",
-     "perform"
+     "perform",
+     "side_music"
     ],
     "action": "club_art"
    },
@@ -84474,7 +85236,8 @@ var CONTENT: Content = {
     "actions": [
      "listen",
      "tea_box",
-     "tea_runner"
+     "tea_runner",
+     "learn_music_tea"
     ],
     "action": "listen"
    },
@@ -88682,6 +89445,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sk_brush",
+    "title": "楼道口的春联",
+    "text": "{name} 写得一笔好字。每年腊月，楼里一家一家拿着红纸来敲门。{name} 走了以后，有几家门上的那一副一直没舍得换。",
+    "requires": {
+     "flags": [
+      "sk_brush"
+     ]
+    }
+   },
+   {
     "id": "l_scholar",
     "title": "读书人",
     "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
@@ -90666,9 +91439,10 @@ var CONTENT: Content = {
    "l_took_sea": "头一回看海，是跟着对门家去的。",
    "l_took_market": "跟着对门家，去过一回早市。",
    "l_sea_summer": "小时候在海边住过几天。",
-   "l_sk_many": "一辈子学到手四样本事。",
+   "l_sk_many": "一辈子学到手六样本事。",
    "l_sk_license": "下了班去学车，考下来了。",
    "l_sk_cook": "学会了做饭，做得不赖。",
+   "l_sk_brush": "小时候练出了一笔好字。",
    "l_threshing": "夏天回过乡下的姥姥家。",
    "l_dawn_market": "在天不亮的早市上长大。",
    "l_early": "走得早了些。",
@@ -90706,9 +91480,10 @@ var CONTENT: Content = {
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
-   "sk_many": "学到手四样本事",
+   "sk_many": "学到手六样本事",
    "sk_license": "考下一本驾照",
    "sk_cook": "学会做一手好菜",
+   "sk_brush": "练出一笔好字",
    "sm_drift": "几回没赶上对门的事",
    "sm_far": "大半辈子没赶上对门的事",
    "p_married": "跟对门成一家",
@@ -104436,7 +105211,7 @@ var CONTENT: Content = {
   ]
  },
  "skills": {
-  "many": 4,
+  "many": 6,
   "list": [
    {
     "id": "swim",
@@ -104562,6 +105337,50 @@ var CONTENT: Content = {
      "dc": 5.5,
      "fail": "路考没过"
     }
+   },
+   {
+    "id": "brush",
+    "name": "一笔好字",
+    "learn": "练字",
+    "can": "写得一笔好字",
+    "got": "一张大字写完，没有一笔是描的。墨还没干，就让人拿去贴在了楼道口。",
+    "times": 5,
+    "fee": 2,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "music",
+    "name": "一样乐器",
+    "learn": "学琴",
+    "can": "会一样乐器",
+    "got": "一支曲子从头拉到尾，没有停。最后一个音落下去，屋里静了一会儿才有人拍手。",
+    "times": 6,
+    "fee": 8,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "abacus",
+    "name": "算盘",
+    "learn": "学算盘",
+    "can": "会打算盘",
+    "got": "一百个数从上加到下，再从下减回去，算盘上一颗珠子也不剩。柜台里的人点了点头。",
+    "times": 4,
+    "fee": 0,
+    "from": null,
+    "exam": null
+   },
+   {
+    "id": "run",
+    "name": "长跑",
+    "learn": "练长跑",
+    "can": "练过长跑",
+    "got": "跟着校队跑下了全程，没有掉队。冲过线以后，又多跑出去半圈才停下来。",
+    "times": 6,
+    "fee": 0,
+    "from": null,
+    "exam": null
    }
   ]
  }

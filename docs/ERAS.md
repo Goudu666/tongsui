@@ -282,7 +282,7 @@ node tools/paths.mjs              # 只看 c92（默认年代）
 - **投胎页**：出生证上头写这一世两个人的出生年代（`life.cohort.name` 一行，`note` 小字一行）。
 - **年代卡**：新的一天来的 `kind: "era"` 日志攒着，等关口揭晓、收工小结、长大和章首的墨卡都揭开了再弹；那一天有关口的，关口弹窗一开就先把年代卡盖在上面（先知道线为什么挪了，再选路）；一张最多三件，点一下关，多了下一张。`hits` 只给本人看。不在河畔里时一行字带过。长卷纸边上一排「年代 · 标题」。
 - **HUD**：日历牌的色条写「立春 · 九十年代」，青年往后写「青年 · 九十年代」，放不下就收一收。长大的过场卡小字也用年代名。
-- **街景 look**：`world.era.look`（没有就看 `life.era.look`）代替人生阶段，选街景、远景（`world_view.set_look` → `scene_art`、`street_life`）和声景（`soundscape`）。人物外观、纸的旧、音乐还跟着岁数。
+- **街景 look**：`world.era.look`（没有就看 `life.era.look`）代替人生阶段，选街景、远景（`world_view.set_look` → `scene_art`、`folks`）和声景（`soundscape`）。人物外观、纸的旧、音乐还跟着岁数。
 
 服务器那头：`eraView(s, c)` 给 life view 带 `cohort: { id, name, note }` 和 `era: { decade, look }`，WORLD 也带 `era`。不发年份。
 

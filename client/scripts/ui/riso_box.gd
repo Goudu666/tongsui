@@ -65,7 +65,3 @@ func _hatch(ci: RID, b: Rect2) -> void:
 			p1 = Vector2(w, k + h - w)
 		RenderingServer.canvas_item_add_line(ci, b.position + p0, b.position + p1, block, 2.5, true)
 		k += step
-
-
-func _get_draw_rect(rect: Rect2) -> Rect2:
-	return rect.grow(overshoot + line).expand(rect.end + block_offset + Vector2(2, 2))

@@ -264,20 +264,6 @@ static func box(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 
-## 平铺的一片（地面、路面），朝 +Y
-static func plane(size: Vector2) -> PlaneMesh:
-	var p := PlaneMesh.new()
-	p.size = size
-	return p
-
-
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	st.set_uv(Vector2.ZERO)
-	st.add_vertex(a)
-	st.add_vertex(b)
-	st.add_vertex(c)
-
-
 ## 四边形：从外面看 a 左下、b 右下、c 右上、d 左上（逆时针）。Godot 的正面是顺时针，所以按 a,c,b / a,d,c 出
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2) -> void:
 	st.set_uv(ua); st.add_vertex(a)

@@ -1910,11 +1910,6 @@ func _forward(dist: float) -> Vector3:
 	return Vector3(sin(_yaw) * dist, 0, cos(_yaw) * dist)
 
 
-## 头顶在哪（世界坐标）：气泡、名字牌对齐用
-func head_top() -> Vector3:
-	return global_position + Vector3(0, height, 0)
-
-
 # ======================================================================
 # 远处的街坊换低模（stage3d._folk_lod 按离主角多远、在不在镜头里切；两个主角不用）
 # ======================================================================

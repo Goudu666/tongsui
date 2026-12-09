@@ -5,7 +5,7 @@ extends Node2D
 ##        干一阵、歇一阵，干活时头顶偶尔冒个气泡；你走近了转过脸来搭一句（一个人二十多秒最多说一回）。
 ##   路人：client/art/folks/walkers.png，一种一行 8 帧走路。白天隔几秒从图的一头走到另一头，夜里稀稀拉拉；
 ##        分前后两道：后道的小一点、浅一点，从人身后过；前道的从人跟前过。屋里（楼里、出租屋）没有路人。
-## world_view 把它挂在 street 上（同 street_life 的接口：set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
+## world_view 把它挂在 street 上（set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Bubble := preload("res://scripts/world/bubble.gd")

@@ -1124,7 +1124,11 @@ function worldClearAction(a: Actor) {
   delete a.fee;
 }
 
-function worldFinish(s: LifeState, c: Content, role: Role) {
+/**
+ * 这一段押上的那件事到点了，结算。返回这一下记进长卷、要当场发出去的那一条（本事到手），没有就是 null：
+ * 「做到 18:30」那个按钮走的是这条路，学到手那一下也得有飘印、有那一行字（评审 #115）
+ */
+function worldFinish(s: LifeState, c: Content, role: Role): LogEntry | null {
   var a = s.world!.actors[role]!;
   var act = worldFindAction(c, a.action!);
   var p = s.persons![role];
@@ -1189,13 +1193,24 @@ function worldFinish(s: LifeState, c: Content, role: Role) {
   if (act.id === "eat") worldMealMood(c, p); // 老存档里还在吃的那一顿
   if (act.id === "letter") postWrite(s, c, role); // 信第二天早上到对门（post.ts）
   if (!duty && !act.duty) circleWalk(c, p, act, times); // 攒门路（circle.ts）：整段做的按遍数记
-  if (!duty && !act.duty && act.learns) skillStep(s, c, role, act, times); // 上课（skill.ts）：整段上的按遍数记，拿到手的那一条已经进了长卷
+  // 上课（skill.ts）：整段上的按遍数记。到手了、没考过，都挂到 did 上（头上飘印、飘「路考没过」），到手那条长卷交给这一跳发出去
+  var learned = !duty && !act.duty && act.learns ? skillStep(s, c, role, act, times) : null;
+  var learnTo = a.until !== null && a.until !== undefined ? a.until : s.world!.minute;
+  var learnFrom = a.start !== undefined ? a.start : a.from !== undefined && a.from >= 0 ? SLOTS[a.from][0] : learnTo;
   p.money += Math.round(money * 10) / 10;
   if (a.until !== null && a.from !== undefined && a.from >= 0) {
     var segFrom = a.start !== undefined ? a.start : SLOTS[a.from][0];
     worldSeg(s.world!, role, act, duty ? duty.label : act.label, segFrom, Math.min(a.until, s.world!.minute), !!a.together || (a.tgMin || 0) * 2 >= a.until - segFrom);
   }
   worldClearAction(a);
+  if (learned && (learned.tie || learned.tp)) {
+    // 整条赋值（局面里的对象不就地加键，[[goja 宿主对象]] 的规矩）
+    var dd: Did = { n: ((a.did && a.did.n) || 0) + 1, a: act.id, l: act.label, f: learnFrom, t: Math.min(learnTo, s.world!.minute), s: {}, nd: {}, m: 0, tg: false };
+    if (learned.tie) dd.tie = learned.tie;
+    if (learned.tp) dd.tp = learned.tp;
+    a.did = dd;
+  }
+  return learned && learned.log ? learned.log : null;
 }
 
 /** 一段里做了好几遍的事，需求按几遍算（rules.yaml → daily.needsUse；没写是老内容，按 1 整倍算） */
@@ -1482,7 +1497,7 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
     // 一件一件做掉的那几十分钟当场就掉过了（worldActOnce），这里只掉剩下的
     var ddm = worldOverlap(from, w.minute, SLOTS[w.slot][0] + worldSpent(a, w.slot), end);
     if (ddm > 0) worldDecay(c, s.persons![roles[j]], a, w.minute, ddm);
-    if (a.action && a.until !== null && w.minute >= a.until - 1e-6) worldFinish(s, c, roles[j]);
+    if (a.action && a.until !== null && w.minute >= a.until - 1e-6) { var fin = worldFinish(s, c, roles[j]); if (fin) out.entries.push(fin); }
   }
   if (w.minute < end - 1e-6) return out;
   w.minute = end;
@@ -1492,7 +1507,7 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
   // 都睡下了、今天却还有躲不过的主线：先不收这一天，下一跳 worldStoryForce 把人叫起来
   if (allAsleep && w.slot < SLOTS.length - 1 && worldStoryPending(s, c)) allAsleep = false;
   if (w.slot >= SLOTS.length - 1 || allAsleep) {
-    out.entries = lifeEndDay(s, c);
+    out.entries = out.entries.concat(lifeEndDay(s, c)); // 这一跳里刚到手的本事那一条排在收工前头
     out.dayEnded = true;
     return out;
   }

@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "3274989b8f81",
+ "version": "03f5ce9dcc96",
  "events": [
   {
    "id": "m_rise",
@@ -88481,16 +88481,6 @@ var CONTENT: Content = {
     }
    },
    {
-    "id": "l_sk_many",
-    "title": "又报了个班",
-    "text": "{name} 一辈子都在学新东西，学会一样，隔两年又去报一样。最后那个班没上完，课本上的名字是 {name} 自己写的。",
-    "requires": {
-     "flags": [
-      "sk_many"
-     ]
-    }
-   },
-   {
     "id": "l_early",
     "title": "早走的人",
     "text": "{name} 走得早了一些。楼里的人后来说起 {name}，还是那个跑得最快的孩子。",
@@ -88658,6 +88648,16 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "saw_market"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_many",
+    "title": "又报了个班",
+    "text": "{name} 一辈子都在学新东西，学会一样，隔两年又去报一样。最后那个班没上完，课本上的名字是 {name} 自己写的。",
+    "requires": {
+     "flags": [
+      "sk_many"
      ]
     }
    },
@@ -90666,7 +90666,7 @@ var CONTENT: Content = {
    "l_took_sea": "头一回看海，是跟着对门家去的。",
    "l_took_market": "跟着对门家，去过一回早市。",
    "l_sea_summer": "小时候在海边住过几天。",
-   "l_sk_many": "一辈子学到手三样本事。",
+   "l_sk_many": "一辈子学到手四样本事。",
    "l_sk_license": "下了班去学车，考下来了。",
    "l_sk_cook": "学会了做饭，做得不赖。",
    "l_threshing": "夏天回过乡下的姥姥家。",
@@ -90706,7 +90706,7 @@ var CONTENT: Content = {
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
-   "sk_many": "学到手三样本事",
+   "sk_many": "学到手四样本事",
    "sk_license": "考下一本驾照",
    "sk_cook": "学会做一手好菜",
    "sm_drift": "几回没赶上对门的事",

@@ -238,11 +238,43 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   assert.equal(G("worldAct")(s, C, "qing", "uni_night", false).error, null, "不点菜单：轮到夜校");
   assert.equal(s.world.actors.qing.action, "night_class");
   G("worldPass")(s, C, "mei");
-  for (let i = 0; i < 4000 && !p.flags.includes("sk_diploma") && s.world.slot === 4; i++) G("worldAdvance")(s, C, 0.1, ON);
+  const sent = [];
+  const didBefore = (s.world.actors.qing.did && s.world.actors.qing.did.n) || 0;
+  for (let i = 0; i < 4000 && !p.flags.includes("sk_diploma") && s.world.slot === 4; i++) {
+    const tick = G("worldAdvance")(s, C, 0.1, ON);
+    for (const e of (tick && tick.entries) || []) sent.push(e);
+  }
   freeRand();
   assert.ok(p.flags.includes("sk_diploma"), "整段上完：文凭到手");
   assert.ok(s.log.some((e) => e.kind === "skill" && e.skill.id === "diploma"), "长卷上有这一条");
-  console.log("✓ 整段押上：夜校照样记回数，上满考过拿到文凭");
+  // 评审 #115：这条路以前闷声到手，屏幕上没有印、对门那边也没那一行字
+  assert.equal(sent.filter((e) => e.kind === "skill" && e.skill.id === "diploma").length, 1, "到手那一条当场发出去，只发一回");
+  assert.equal(s.log.filter((e) => e.kind === "skill" && e.skill.id === "diploma").length, 1, "长卷里也只记一回");
+  const skillAt = sent.findIndex((e) => e.kind === "skill");
+  const dayAt2 = sent.findIndex((e) => e.kind === "day");
+  assert.ok(dayAt2 < 0 || skillAt < dayAt2, "晚上那一段上完天就收了：到手那条排在收工那条前头");
+  // 印挂在 did 上（晚上那段收工时 did 跟着清掉，那一回只有那行字）：单独结算一回看
+  const s2 = dayAt(20, 4);
+  const p2 = s2.persons.qing;
+  at(s2, "qing", "uni_night");
+  p2.learn = { diploma: k.times - 1 };
+  pinRand(0);
+  assert.equal(G("worldAct")(s2, C, "qing", "uni_night", false).error, null);
+  const got = G("worldFinish")(s2, C, "qing");
+  freeRand();
+  const did = s2.world.actors.qing.did;
+  assert.ok(got && got.kind === "skill" && got.skill.id === "diploma", "结算返回到手那一条");
+  assert.ok(did && did.n === didBefore + 1 && did.a === "night_class" && did.tie && did.tie.f === "sk_diploma" && did.tie.k === "本事", "did 上挂着那枚印：" + JSON.stringify(did));
+  assert.equal(s2.world.actors.qing.action, null, "事做完了，手上空着");
+  // 没上满的那一回：did 上是「上了几回」那行小字，不发长卷
+  const s3 = dayAt(20, 4);
+  at(s3, "qing", "uni_night");
+  s3.persons.qing.money = 50;
+  assert.equal(G("worldAct")(s3, C, "qing", "uni_night", false).error, null);
+  assert.equal(G("worldFinish")(s3, C, "qing"), null, "头一回：没有长卷");
+  const did3 = s3.world.actors.qing.did;
+  assert.ok(did3 && did3.tp && did3.tp[1] === k.times && !did3.tie, "did 上是回数：" + JSON.stringify(did3));
+  console.log("✓ 整段押上：夜校照样记回数，上满考过拿到文凭 / 到手那条当场发出去 / did 上挂印和回数");
 }
 
 // ---------- 8. 学到手三样：技多不压身 ----------

@@ -288,7 +288,7 @@ function skillView(s: LifeState, c: Content, role: Role): SkillView {
   // 真 goja 里不记的话一跳从 2 ms 涨到 6 ms。钥匙是它读的那几样拼的字符串，几盘同时开着也各用各的。
   // 记在模块里、不进存档；每回整条重新赋值，不往全局对象上加键（真 Nakama 把全局变量指着的对象冻住，加键会抛错）。结果只读不改
   var p = s.persons[role];
-  var key = eraYear(s, c, 0) + "|" + s.turn + "|" + s.log.length + "|" + (p.alive ? 1 : 0) + "|" + p.flags.join(",") + "|";
+  var key = role + "|" + (s.life || 0) + "|" + eraYear(s, c, 0) + "|" + s.turn + "|" + s.log.length + "|" + (p.alive ? 1 : 0) + "|" + p.flags.join(",") + "|";
   var list0 = skillList(c);
   for (var li = 0; li < list0.length; li++) { var pn = skillProgress(p, list0[li].id); if (pn > 0) key += list0[li].id + ":" + pn + ","; }
   if (skillViewMemoOf !== c) { skillViewMemo = []; skillViewMemoOf = c; }

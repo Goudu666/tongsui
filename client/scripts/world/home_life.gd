@@ -41,11 +41,11 @@ func _init() -> void:
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(META))
 	if not meta is Dictionary:
 		return
-	_atlas = load(ATLAS)
+	# 图集（带 mipmap 16 MB 显存）等到真要画的那一帧再读：楼里那张图由 3D 画的时候一次都用不上
 	_sprites = meta.get("sprites", {})
 	_scale = float(meta.get("scale", 1.25))
 	scene_id = str(meta.get("scene", scene_id))
-	ready_ok = _atlas != null and not _sprites.is_empty()
+	ready_ok = not _sprites.is_empty()
 	_rebuild(false)
 
 
@@ -176,6 +176,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not ready_ok or not visible:
 		return
+	if _atlas == null:
+		_atlas = load(ATLAS)
 	for key in _keys:
 		var sp: Dictionary = _sprites[key]
 		var src := Rect2(float(sp.x), float(sp.y), float(sp.w), float(sp.h))

@@ -85,6 +85,13 @@ const PAIR_GAP := 24.0
 const FACE_GAP := 46.0
 const PASS_GAP := 84.0  ## 一起踢球：面对面隔开几步，中间滚一个球
 var _apart := true  ## 两个人上一次离得远（碰面招手用）
+var _lit_id := ""   ## 夜版的灯图现在烘的是哪张图
+var _warm: Array = []  ## 正在后台线程上读的贴图（_prewarm）
+var _warm_exit := ""   ## 这些贴图是替哪个出口读的
+var _warm_near := 0.0  ## 在这个出口跟前站了多久
+var _warm_away := 0.0  ## 离开出口多久了
+const WARM_DWELL := 0.25  ## 在出口跟前待够这么久才预读（路过不算）
+const WARM_KEEP := 3.0    ## 走开这么久还没按，读好的放掉
 
 
 func setup(content: Dictionary, role: String, names: Dictionary) -> void:
@@ -127,9 +134,12 @@ func setup(content: Dictionary, role: String, names: Dictionary) -> void:
 	_marks = _Marks.new(self)
 	_marks.z_index = 70
 	add_child(_marks)
+	# 出生的那张图要是 3D 的，人一搭出来就别读 2D 的精灵表（两个人四张，解开 160 MB）
+	var three_first := Stage3D.supports(str(scene_at(float(map.spawn[role][1])).get("id", "")))
 	for r in ["qing", "mei"]:
 		var sp: Array = map.spawn[r]
 		var actor := Actor.new()
+		actor.body_3d = three_first
 		actor.setup(r, str(names.get(r, P.ROLE_NAME[r])), r == role, Vector2(sp[0], sp[1]))
 		actor.scale = Vector2.ONE * ACTOR_SCALE
 		if r == role:
@@ -162,20 +172,21 @@ func _enter_scene(sc: Dictionary) -> void:
 	if sc.is_empty() or str(sc.get("id", "")) == str(scene.get("id", "")):
 		return
 	scene = sc
-	art.show_scene(sc, map.zones, map.get("exits", []))
+	# 这张图由 3D 画：2D 的底图、街坊图集、精灵表都别读（_apply_3d 里还会照实际摆一遍）
+	var three := stage3d != null and Stage3D.supports(str(sc.get("id", "")))
+	art.show_scene(sc, map.zones, map.get("exits", []), three)
 	_frame_camera(sc)
-	light.position = Vector2(0, float(sc.top) + SceneArt.TOP)
-	light.relight(Vector2(float(sc.width), SceneArt.BOTTOM - SceneArt.TOP), SceneArt.anchors_for(str(sc.id)), SceneArt.scene_mask(str(sc.id)))
 	if weather != null:
 		weather.set_scene(str(sc.id))
 	if street != null:
-		street.show_scene(sc)
+		street.show_scene(sc, three)
 	if atmos != null:
 		atmos.set_scene(sc)
 	if home != null:
 		home.show_scene(sc)
 	_apply_3d(sc)
 	_refresh_visible()
+	_settle_warm()
 
 
 ## 镜头框住这张图：竖着正好装下这一截（3D 的图推近一点）
@@ -211,19 +222,94 @@ func _apply_3d(sc: Dictionary) -> void:
 		return
 	stage3d.show_scene(sc)
 	var three := stage3d.active()
+	_flat_idle(three)
 	art.visible = not three
 	home.visible = not three and str(sc.get("id", "")) == home.scene_id  # 屋里陈设只在楼里那张图上摆
 	light.visible = not three
 	atmos.visible = not three
-	street.body_3d = three
-	for a in actors.values():
-		a.body_3d = three
+	if not three:
+		_relight(sc)
 	if weather != null:
 		weather.set_mask(stage3d.weather_mask() if three else [])
 	if three:
 		stage3d.set_look(scene_look())
 		stage3d.set_season(_season, weather.kind if weather != null else "", weather.today() if weather != null else "")
 		stage3d.set_time(minute, light.night)
+
+
+## 2D 的画歇着（three）还是干活：歇着时底图、主角的精灵表、街坊图集都不读进显存，回到 2D 的图再读
+func _flat_idle(three: bool) -> void:
+	art.set_dormant(three)
+	street.set_body_3d(three)
+	for a in actors.values():
+		a.body_3d = three
+
+
+## 按了出口、服务器还没把人挪过去的这一小会儿：那边要是 2D 画的图，先在后台线程把它的大贴图（底图切片、两个人的精灵表、
+## 街坊图集）解出来，人到的那一帧 load() 拿现成的，不卡在主线程上解图。3D 的图上这些贴图平时不占显存，全靠这一下垫着
+func _prewarm(ex: Dictionary) -> void:
+	if not ex.has("arrive"):
+		return
+	var id := str(scene_at(float(ex.arrive[1])).get("id", ""))
+	if id == "" or id == str(scene.get("id", "")) or Stage3D.supports(id):
+		return
+	var paths: Array = SceneArt.slice_paths(id)
+	paths.append_array(street.sheet_paths(id))
+	for a in actors.values():
+		paths.append_array(a.sheet_paths())
+	for p in paths:
+		if not p in _warm and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_request(p) == OK:
+			_warm.append(p)
+
+
+## 后台读的贴图收个尾：换完图（要用的已经被精灵拿住了）或者没走成，把读取任务手里那一份放掉
+func _settle_warm() -> void:
+	for p in _warm:
+		ResourceLoader.load_threaded_get(p)
+	_warm.clear()
+	_warm_exit = ""
+	_warm_near = 0.0
+
+
+## 走到出口跟前（「去公园」的按钮亮着）就开始预读，不等按下去：按下去到服务器把人挪过去只有零点一二秒，
+## 不够后台把那边的大贴图解完；人在出口跟前站住、看一眼、再按，这半秒一秒才够。走开几秒还没按就放掉
+func _warm_ahead(delta: float) -> void:
+	if _exiting > 0.0:
+		return
+	var ex := nearest_exit()
+	if ex.is_empty():
+		_warm_near = 0.0
+		if not _warm.is_empty():
+			_warm_away += delta
+			if _warm_away > WARM_KEEP:
+				_settle_warm()
+		return
+	_warm_away = 0.0
+	if str(ex.id) == _warm_exit:
+		return
+	_warm_near += delta
+	if _warm_near >= WARM_DWELL:
+		_warm_for(ex)
+
+
+## 替这个出口预读（已经替它读着就不重来；原先替别的出口读的先放掉）
+func _warm_for(ex: Dictionary) -> void:
+	var id := str(ex.get("id", ""))
+	if id == "" or id == _warm_exit:
+		return
+	_settle_warm()
+	_warm_exit = id
+	_prewarm(ex)
+
+
+## 夜版的灯图：只有 2D 画这张图时才烘（一张图一套灯，烘过的不再烘；3D 的图有真灯，用不着）
+func _relight(sc: Dictionary) -> void:
+	var id := str(sc.get("id", ""))
+	if id == _lit_id:
+		return
+	_lit_id = id
+	light.position = Vector2(0, float(sc.top) + SceneArt.TOP)
+	light.relight(Vector2(float(sc.width), SceneArt.BOTTOM - SceneArt.TOP), SceneArt.anchors_for(id), SceneArt.scene_mask(id))
 
 
 ## 对门在别的图上（楼上楼下、外地）：这张图上看不见 TA
@@ -326,8 +412,9 @@ func _process(delta: float) -> void:
 	_tap_t += delta
 	_marks.queue_redraw()
 	_send_timer += delta
+	_warm_ahead(delta)
 	if _exiting > 0.0:
-		_exiting -= delta
+		_exiting -= delta  # 没走成（服务器没放行）：人还在出口跟前，读好的先留着，走开了 _warm_ahead 再放
 		return
 	if _send_timer >= MOVE_SEND_INTERVAL:
 		_send_timer = 0.0
@@ -623,6 +710,8 @@ func walk_through(exit_id: String) -> void:
 
 ## 按了出口：先停下，等服务器把人挪到那边（WORLD 里看见自己到了别的图就接着报位置）
 func begin_exit() -> void:
+	_warm_for(nearest_exit())  # 路过就按的（没站够 WARM_DWELL）：这会儿才开始读，能垫多少垫多少
+	_warm_away = 0.0
 	_exiting = 1.2
 	if me() != null:
 		me().walk_target = me().position

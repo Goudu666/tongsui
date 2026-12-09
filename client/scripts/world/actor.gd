@@ -139,15 +139,16 @@ var _ball_on := false  ## 上一帧画没画球
 var _last_pos := Vector2.ZERO
 var _base_tex: Texture2D
 var _act_tex: Texture2D
+var _sheets := "-"       ## 现在读着的是哪一套表（基础表的路径；"" = 3D 的图上放掉了；"-" 还没读过）
 var _on_act := false     ## 现在贴的是专属动作表
 var pass_with: Node2D = null  ## 对着踢球的那个人（不是 null 时，"kick" 换成 "pass"）
 var pass_lead := false        ## 球由我来画、钟由我来走（两人里只一个）
-## 这张图是实时 3D（world3d/stage3d.gd）：身子由 3D 小人演，这里不画精灵、影子和球，只留名字牌、在做什么、气泡
+## 这张图是实时 3D（world3d/stage3d.gd）：身子由 3D 小人演，这里不画精灵、影子和球，只留名字牌、在做什么、气泡。
+## 两张精灵表也不读：一个人一个年纪两张，解开带 mipmap 共 80 MB 显存，3D 的图上一眼都看不见；回到 2D 的图再读
 var body_3d := false:
 	set(v):
 		body_3d = v
-		if _sprite != null:
-			_sprite.visible = _base_tex != null and not v
+		_sync_sheets()
 		queue_redraw()
 static var pass_clock := 0.0  ## 对着踢的钟：游戏时间（不用墙上的钟：卡顿、录屏时两人和球都还对得上）
 var _loop := ""          ## 现在演的是哪一套（ACT_LOOP 里的名字，或 sit / wave / busy）
@@ -188,14 +189,31 @@ func setup(p_role: String, p_name: String, p_local: bool, pos: Vector2) -> void:
 ## 按人生阶段换外观（LifeTime.at(turn).stage）
 func set_stage(p_stage: String) -> void:
 	stage = p_stage if p_stage in STAGES else "childhood"
+	_sync_sheets()
+
+
+## 这个年纪的两张精灵表在哪：基础表、专属动作表
+func sheet_paths() -> Array:
+	var name := "%s_%s" % [role, STAGE_FILE[stage]]
+	return ["res://art/actors/%s.png" % name, "res://art/actors/%s_act.png" % name]
+
+
+## 精灵表跟上现在的年纪和画法：2D 画身子就读这个年纪的两张（已经是就不动），3D 演身子就放掉
+func _sync_sheets() -> void:
 	if _sprite == null:
 		return
-	var path := "res://art/actors/%s_%s.png" % [role, STAGE_FILE[stage]]
-	_base_tex = load(path) if ResourceLoader.exists(path) else null
-	var act_path := "res://art/actors/%s_%s_act.png" % [role, STAGE_FILE[stage]]
-	_act_tex = load(act_path) if ResourceLoader.exists(act_path) else null
-	_on_act = true  # 让 _use_sheet 一定换一次
-	_use_sheet(false)
+	var paths := sheet_paths()
+	var want := "" if body_3d else str(paths[0])
+	if want != _sheets:
+		_sheets = want
+		_base_tex = null
+		_act_tex = null
+		if want != "":
+			_base_tex = load(paths[0]) if ResourceLoader.exists(paths[0]) else null
+			_act_tex = load(paths[1]) if ResourceLoader.exists(paths[1]) else null
+		_sprite.texture = null
+		_on_act = true  # 让 _use_sheet 一定换一次
+		_use_sheet(false)
 	_sprite.visible = _base_tex != null and not body_3d
 
 

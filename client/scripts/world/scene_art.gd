@@ -57,6 +57,9 @@ var scene: Dictionary = {}
 var zones: Array = []     ## 这张图上的地点（content.map.zones 里 scene 是它的）
 var exits: Array = []
 var has_art := false
+## 这张图由实时 3D 画（world_view 设）：底图切片、远景、树、前景的贴图一张都不读（一张图四片底图带 mipmap 就 39 MB 显存，
+## 换一回图要解 40~80 毫秒），只记着是哪张图；3D 关掉、退回 2D 时再读。换图时跟着 show_scene 一起给，中途改用 set_dormant
+var dormant := false
 var stage := "childhood"
 var season := "spring"
 var _slices: Array = []
@@ -126,30 +129,12 @@ func _strip(mat: ShaderMaterial, z: int) -> Sprite2D:
 	return s
 
 
-func show_scene(sc: Dictionary, all_zones: Array, all_exits: Array) -> void:
+func show_scene(sc: Dictionary, all_zones: Array, all_exits: Array, p_dormant := false) -> void:
+	dormant = p_dormant
 	scene = sc
 	zones = all_zones.filter(func(z): return str(z.scene) == str(sc.id))
 	exits = all_exits.filter(func(e): return str(e.scene) == str(sc.id))
 	position = Vector2(0, float(sc.top))
-	for s in _slices:
-		s.queue_free()
-	_slices.clear()
-	has_art = false
-	var k := 0
-	while true:
-		var path := "res://art/scenes/%s_%d.png" % [sc.id, k]
-		if not ResourceLoader.exists(path):
-			break
-		var spr := Sprite2D.new()
-		spr.texture = load(path)
-		spr.centered = false
-		spr.scale = Vector2.ONE / ART_SCALE
-		spr.position = Vector2(k * SLICE, TOP)
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		add_child(spr)
-		_slices.append(spr)
-		has_art = true
-		k += 1
 	var w := float(sc.get("width", 1920))
 	var layer: Dictionary = _raw(str(sc.id)).get("layer", {})
 	_horizon = float(layer.get("horizon", float(sc.floors[0]) - float(sc.top)))
@@ -157,6 +142,44 @@ func show_scene(sc: Dictionary, all_zones: Array, all_exits: Array) -> void:
 	_sky.scale = Vector2(w + 400, BOTTOM - TOP)
 	_sky_mat.set_shader_parameter("size", _sky.scale)
 	_sky_mat.set_shader_parameter("horizon", _horizon - TOP)
+	_load_art()
+
+
+## 眼前这张图改由 3D 画（放掉贴图）/ 改回 2D 画（读回来）
+func set_dormant(v: bool) -> void:
+	if v == dormant:
+		return
+	dormant = v
+	if not scene.is_empty():
+		_load_art()
+
+
+## 一张图的底图切片在哪（从左到右，<图>_0.png 起，有几片算几片）
+static func slice_paths(id: String) -> Array:
+	var out: Array = []
+	while true:
+		var path := "res://art/scenes/%s_%d.png" % [id, out.size()]
+		if not ResourceLoader.exists(path):
+			break
+		out.append(path)
+	return out
+
+
+## 这张图的贴图：底图切片、远景中景、树、前景。dormant（3D 在画）时全放掉
+func _load_art() -> void:
+	for s in _slices:
+		s.queue_free()
+	_slices.clear()
+	for path in ([] if dormant else slice_paths(str(scene.id))):
+		var spr := Sprite2D.new()
+		spr.texture = load(path)
+		spr.centered = false
+		spr.scale = Vector2.ONE / ART_SCALE
+		spr.position = Vector2(_slices.size() * SLICE, TOP)
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(spr)
+		_slices.append(spr)
+	has_art = not _slices.is_empty()
 	_sky.visible = has_art
 	_set_layers()
 	_plant_trees()
@@ -169,6 +192,8 @@ func _set_fore() -> void:
 	var path := "res://art/layers/fore_%s.png" % kind
 	if kind == "" or not has_art or not ResourceLoader.exists(path):
 		_fore.visible = false
+		if dormant:
+			_fore.texture = null
 		return
 	_fore.visible = true
 	_fore.texture = load(path)
@@ -288,6 +313,9 @@ func _set_layers() -> void:
 		var base: Variant = lay.get(kind, _horizon if kind == "far" else _horizon + 60.0)
 		if base == null or not has_art or not ResourceLoader.exists(path):
 			spr.visible = false
+			if dormant:
+				spr.texture = null
+				mat.set_shader_parameter("lit_tex", null)
 			continue
 		spr.visible = true
 		spr.texture = load(path)

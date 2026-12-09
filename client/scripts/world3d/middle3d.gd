@@ -696,13 +696,6 @@ func _era_bits() -> void:
 	_era_node(2, 4)
 
 
-func _part(nm: String) -> Node3D:
-	var n := Node3D.new()
-	n.name = nm
-	add_child(n)
-	return n
-
-
 ## 合批（抄楼里的办法）：没有花纹的素料按光泽并成三种，底色（原样，不转线性）乘进顶点色，看着一样、网格少一大半
 const MERGE := {
 	"paper": "matte", "sign_ink": "matte", "sign_red": "matte", "sign_green": "matte", "rubber": "matte", "goods": "matte",
@@ -717,33 +710,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		extra_mats["matte"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.8, 0.0, 0.15, 0.0, 0.0]
 		extra_mats["gloss"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.38, 0.0, 0.1, 0.0, 0.25]
 		extra_mats["shiny"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.32, 0.0, 0.0, 0.0, 0.8]
-	var groups := {}
-	for key in _st.keys():
-		var g: String = MERGE.get(key, "")
-		if g == "":
-			continue
-		var arr: Array = (_st[key] as SurfaceTool).commit_to_arrays()
-		var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
-		var base := Color(str(d[1]))  # 原样：兼容渲染器不把 source_color 转线性，乘进顶点色也不能转
-		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-		if cols.size() != n:
-			cols.resize(n)
-			cols.fill(Color.WHITE)
-		for i in n:
-			var c := cols[i]
-			cols[i] = Color(c.r * base.r, c.g * base.g, c.b * base.b, c.a)
-		arr[Mesh.ARRAY_COLOR] = cols
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		if not groups.has(g):
-			var nt := SurfaceTool.new()
-			nt.begin(Mesh.PRIMITIVE_TRIANGLES)
-			groups[g] = nt
-		(groups[g] as SurfaceTool).append_from(m, 0, Transform3D.IDENTITY)
-		_st.erase(key)
-	for g in groups:
-		_st[g] = groups[g]
+	_merge_batches(MERGE)
 	super._commit(parent, shadows)
 	# 贴地的、零碎的不投影（每投一次影，平行光的几层阴影都得多画一遍）
 	for c in parent.get_children():

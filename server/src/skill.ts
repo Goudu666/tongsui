@@ -121,6 +121,25 @@ function skillFeeDue(c: Content, p: Person, act: Action): boolean {
   return !!sk && sk.fee > 0 && !act.learnFree && !skillHas(p, sk.id) && !(skillProgress(p, sk.id) > 0);
 }
 
+/**
+ * 事件里上的那几回课（effects.learn）：暑假班报了书法、家里天天一页大字。
+ * 算报了名（后头去上不再交学费），可不替人学完：最多记到差一回，最后那一回、要考的那一回得自己去。
+ * 整条赋值，不往局面里的对象上就地加键
+ */
+function skillGive(c: Content, p: Person, learn?: { [id: string]: number }) {
+  if (!learn) return;
+  var next: { [id: string]: number } = {};
+  for (var k in p.learn || {}) next[k] = p.learn![k];
+  var changed = false;
+  for (var id in learn) {
+    var sk = skillFind(c, id);
+    if (!sk || skillHas(p, id) || !(learn[id] > 0)) continue;
+    next[id] = Math.min(sk.times - 1, Math.round((skillProgress(p, id) + learn[id]) * 100) / 100);
+    changed = true;
+  }
+  if (changed) p.learn = next;
+}
+
 /** 这个人这个岁数还学不学得了：教它的行动里有一件的 maxAge 还没过、标记也对（不看 minAge：还没到岁数的，提前说是好事） */
 function skillTeachable(c: Content, sk: Skill, p: Person, age: number): boolean {
   var acts = skillTaughtBy(c, sk.id);

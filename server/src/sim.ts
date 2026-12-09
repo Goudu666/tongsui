@@ -792,6 +792,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       lifeDropFlags(me, o.effects.drop);
       lifeAddFlags(me, o.effects.flags);
       lifeAddFlags(me, also);
+      skillGive(c, me, o.effects.learn);
       if (face) lifeFace(me);
       circleFade(c, ev, me); // 换了学校就换了老师（circle.ts）
       if (!entry.results) entry.results = {};
@@ -821,6 +822,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (ok && o.effects.money) me.money += o.effects.money; // 没成就没有这笔钱
       lifeAddFlags(me, out.flags);
       lifeAddFlags(me, also2);
+      if (ok) skillGive(c, me, o.effects.learn); // 这件事里上的那几回课（skill.ts）
     }
     if (pe.shadow.indexOf(role) < 0) {
       for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;

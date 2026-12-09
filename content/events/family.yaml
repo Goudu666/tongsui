@@ -101,8 +101,8 @@
     - id: finish
       text: 一笔一笔写完
       tags: [responsible]
-      # sk_brush：林家的孩子天天一页大字，一笔一笔写下来的，字是拿得出手的（content/skills.yaml）
-      effects: { self: { mind: 1, mood: -5 }, flags: [lin_rules, sk_brush] }
+      # learn：林家的孩子天天一页大字，一笔一笔写下来的算上了两回、不用再买字帖（content/skills.yaml）
+      effects: { self: { mind: 1, mood: -5 }, flags: [lin_rules], learn: { brush: 2 } }
     - id: rush
       text: 写得飞快，字像蚯蚓
       tags: [adventure]

@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "cfc306a1b91c",
+ "version": "29435865ad11",
  "events": [
   {
    "id": "m_rise",
@@ -4402,7 +4402,9 @@ var CONTENT: Content = {
        "mood": 5
       },
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_music"
+      ]
      }
     },
     {
@@ -4420,7 +4422,9 @@ var CONTENT: Content = {
        "mood": 5
       },
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_music"
+      ]
      }
     },
     {
@@ -11509,9 +11513,11 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": [
-       "lin_rules",
-       "sk_brush"
-      ]
+       "lin_rules"
+      ],
+      "learn": {
+       "brush": 2
+      }
      }
     },
     {
@@ -30245,9 +30251,29 @@ var CONTENT: Content = {
       },
       "other": {},
       "bond": {},
-      "flags": [
-       "sk_brush"
-      ]
+      "flags": [],
+      "learn": {
+       "brush": 3
+      }
+     }
+    },
+    {
+     "id": "abacus",
+     "text": "报算盘",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "learn": {
+       "abacus": 2
+      }
      }
     },
     {
@@ -30281,9 +30307,10 @@ var CONTENT: Content = {
       },
       "other": {},
       "bond": {},
-      "flags": [
-       "sk_brush"
-      ]
+      "flags": [],
+      "learn": {
+       "brush": 3
+      }
      }
     },
     {
@@ -82298,8 +82325,8 @@ var CONTENT: Content = {
      "mood": -1
     },
     "stats": {
-     "charm": 0.35,
-     "mind": 0.1
+     "charm": 0.3,
+     "mind": 0.05
     },
     "money": 0,
     "together": {
@@ -82336,7 +82363,7 @@ var CONTENT: Content = {
      "mood": 1
     },
     "stats": {
-     "charm": 0.3
+     "charm": 0.25
     },
     "money": 0,
     "together": {
@@ -82370,10 +82397,10 @@ var CONTENT: Content = {
     },
     "needs": {
      "energy": -7,
-     "mood": -1
+     "mood": -4
     },
     "stats": {
-     "mind": 0.35
+     "mind": 0.3
     },
     "money": 0,
     "together": {
@@ -82410,7 +82437,7 @@ var CONTENT: Content = {
      "mood": 2
     },
     "stats": {
-     "body": 0.5
+     "body": 0.35
     },
     "money": 0,
     "together": {

@@ -1047,7 +1047,7 @@ actions:
     minutes: 90
     requires: { minAge: 6, maxAge: 16, hours: [930, 1200] }
     needs: { energy: -8, mood: -1 }
-    stats: { charm: 0.35, mind: 0.1 }
+    stats: { charm: 0.3, mind: 0.05 }   # 琴房一回 0.4 + 0.15
     learns: music
     together: { needs: { mood: 5 }, bond: { close: 1, sync: 1 }, text: 两个人合一支曲子。一个抢了半拍，一个慢了半拍，到最后一个音正好碰上。 }
   - id: learn_music_tea
@@ -1056,7 +1056,7 @@ actions:
     minutes: 90
     requires: { minAge: 9, maxAge: 17, hours: [930, 1200] }
     needs: { energy: -8, mood: 1 }
-    stats: { charm: 0.3 }
+    stats: { charm: 0.25 }
     learns: music
     learnFree: true   # 给弦师续水、搬凳子换来的，不要钱：交不起少年宫那八块的孩子走这条
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 弦师只拉一遍。一个记住了上半段，一个记住了下半段，回去的路上一人哼一半。 }
@@ -1065,8 +1065,8 @@ actions:
     menu: true
     minutes: 90
     requires: { minAge: 8, maxAge: 17, hours: [930, 1200] }
-    needs: { energy: -7, mood: -1 }
-    stats: { mind: 0.35 }
+    needs: { energy: -7, mood: -4 }
+    stats: { mind: 0.3 }    # 写作业一回 0.4
     learns: abacus
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个打，一个念数。念的人故意越念越快，打的人头也不抬，一颗没错。 }
   - id: learn_run
@@ -1075,7 +1075,7 @@ actions:
     minutes: 90
     requires: { minAge: 8, maxAge: 17, hours: [930, 1200] }
     needs: { energy: -15, hunger: -10, mood: 2 }
-    stats: { body: 0.5 }
+    stats: { body: 0.35 }   # 踢球一回 0.45：课上长的是白来的事的七八成，练专项还是长底子是个选择（评审 #119）
     learns: run
     together: { needs: { mood: 6 }, bond: { close: 1, sync: 1 }, text: 最后一圈谁也不肯先慢下来。过了线，两个人撑着膝盖喘，都笑不出声。 }
   # 小时候学的那两样，十六岁起就能换钱：胡同口支张桌子替人写信、写春联；茶馆晚上的场子缺个伴奏

@@ -957,7 +957,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
-  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns));
+  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns && !skillHas(p, act.learns)));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
   p.money += Math.round(Math.max(0, act.money) * times * 10) / 10;
@@ -1175,7 +1175,7 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry | null {
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
   } else {
     var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
-    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns));
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns && !skillHas(p, act.learns)));
   }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上

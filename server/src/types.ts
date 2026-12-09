@@ -27,6 +27,8 @@ interface OptionEffects {
   /** 看人打的标记（docs/MEANS.md 第八节）：这个人带着 flags、不带 notFlags，才再打上 add。条件都按选之前的标记算。
    *  同一条路，清贫人家没拿助学金的上大学要背助学贷款（loan），别人不用 */
   flagsIf?: { flags?: string[]; notFlags?: string[]; add: string[] }[];
+  /** 这件事里上了几回课（本事 id → 回数，skill.ts → skillGive）：算报了名，最多记到差一回。普通事件检定没成就没有 */
+  learn?: { [id: string]: number };
   /** 出门（server/src/outside.ts）：结算后这个人被送到这张图上，手上的事撤掉，这一天剩下的日程免了 */
   goto?: string;
   /** 跟着去（mirror 用）：对门选的是这里列的某一项、那一项带 goto，这个人也被送到同一张图 */

@@ -1,5 +1,5 @@
 {
- "version": "cfc306a1b91c",
+ "version": "29435865ad11",
  "events": [
   {
    "id": "m_rise",
@@ -4401,7 +4401,9 @@
        "mood": 5
       },
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_music"
+      ]
      }
     },
     {
@@ -4419,7 +4421,9 @@
        "mood": 5
       },
       "bond": {},
-      "flags": []
+      "flags": [
+       "sk_music"
+      ]
      }
     },
     {
@@ -11508,9 +11512,11 @@
       "other": {},
       "bond": {},
       "flags": [
-       "lin_rules",
-       "sk_brush"
-      ]
+       "lin_rules"
+      ],
+      "learn": {
+       "brush": 2
+      }
      }
     },
     {
@@ -30244,9 +30250,29 @@
       },
       "other": {},
       "bond": {},
-      "flags": [
-       "sk_brush"
-      ]
+      "flags": [],
+      "learn": {
+       "brush": 3
+      }
+     }
+    },
+    {
+     "id": "abacus",
+     "text": "报算盘",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "learn": {
+       "abacus": 2
+      }
      }
     },
     {
@@ -30280,9 +30306,10 @@
       },
       "other": {},
       "bond": {},
-      "flags": [
-       "sk_brush"
-      ]
+      "flags": [],
+      "learn": {
+       "brush": 3
+      }
      }
     },
     {
@@ -82297,8 +82324,8 @@
      "mood": -1
     },
     "stats": {
-     "charm": 0.35,
-     "mind": 0.1
+     "charm": 0.3,
+     "mind": 0.05
     },
     "money": 0,
     "together": {
@@ -82335,7 +82362,7 @@
      "mood": 1
     },
     "stats": {
-     "charm": 0.3
+     "charm": 0.25
     },
     "money": 0,
     "together": {
@@ -82369,10 +82396,10 @@
     },
     "needs": {
      "energy": -7,
-     "mood": -1
+     "mood": -4
     },
     "stats": {
-     "mind": 0.35
+     "mind": 0.3
     },
     "money": 0,
     "together": {
@@ -82409,7 +82436,7 @@
      "mood": 2
     },
     "stats": {
-     "body": 0.5
+     "body": 0.35
     },
     "money": 0,
     "together": {

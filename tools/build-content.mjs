@@ -71,7 +71,9 @@ const DUTY_KEYS = ["label", "spot", "arrive", "until", "needs", "stats", "money"
 const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost", "lock"];
 // goto / tagAlong（门外的世界，server/src/outside.ts）：goto 是图的 id，结算后把这个人送过去、这一天的日程免了；
 // tagAlong 是同一件 mirror 里带 goto 的选项 id，对门选了其中一项，这个人也被送到同一张图。只给普通事件用（关口、主线不出门）
-const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong"];
+const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong", "learn"];
+/** 事件里上的课（effects.learn）：[哪儿写的, { 本事 id: 回数 }]，本事读完再查（skills.yaml 在后头） */
+const learnRefs = [];
 const RESONANCE_KEYS = ["text", "memory", "bond", "flags"];
 const DISSONANCE_KEYS = ["text", "bond", "flags"];
 const FAMILY_KEYS = ["id", "name", "wealth", "weight", "money", "desc", "bonus", "traits"];
@@ -292,6 +294,12 @@ for (const file of eventFiles) {
       if (e.money !== undefined) {
         if (typeof e.money !== "number" || e.money <= 0 || e.money > 60) errors.push(`${oat}.effects.money: 拿到的钱写 1~60 的正数（花钱写 cost）`);
         else o.effects.money = e.money;
+      }
+      // learn：这件事里上了几回课（暑假班、家里天天一页大字）。算报了名，可不替人学完（server/src/skill.ts → skillGive）
+      if (e.learn !== undefined) {
+        if (ms) errors.push(`${oat}: 关口不记上课的回数（effects.learn 只给普通事件）`);
+        if (!e.learn || typeof e.learn !== "object" || Array.isArray(e.learn) || !Object.keys(e.learn).length) errors.push(`${oat}.effects.learn: 写 { 本事 id: 上了几回 }`);
+        else { o.effects.learn = e.learn; learnRefs.push([`${oat}.effects.learn`, e.learn]); }
       }
       // 出门（server/src/outside.ts）：图存不存在等地图读完再查（gotoRefs）
       if (e.goto !== undefined || e.tagAlong !== undefined) {
@@ -841,6 +849,11 @@ if (new Set(skills.list.map((k) => k.id)).size !== skills.list.length) errors.pu
 if (!(Number.isInteger(skills.many) && skills.many >= 2)) errors.push("skills.yaml: many 是学到手几样算「技多不压身」（2 以上的整数）");
 produced.add("sk_many");
 const skillById = new Map(skills.list.map((k) => [k.id, k]));
+for (const [at, learn] of learnRefs) for (const [id, n] of Object.entries(learn)) {
+  const k = skillById.get(id);
+  if (!k) errors.push(`${at}: skills.yaml 里没有 "${id}"`);
+  else if (!(Number.isInteger(n) && n >= 1 && n < k.times)) errors.push(`${at}.${id}: 写 1 ~ ${k.times - 1} 的整数（一件事不替人把一样本事学完，最后一回得自己去上）`);
+}
 const skillTaught = new Set();
 // ---------- 人际圈子（circle.yaml，docs/CIRCLE.md）：门路 tie_* 和欠的人情 owe_* ----------
 const circleRaw = load("circle.yaml") ?? {};

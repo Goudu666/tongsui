@@ -304,11 +304,12 @@ var skillViewMemoOf: Content | null = null;
 function skillViewMake(s: LifeState, c: Content, role: Role): SkillView {
   var out: SkillView = { got: [], open: {} };
   var p = s.persons![role];
-  if (p.alive) { var use = skillUse(s, c, role); for (var u in use) { out.use = use; break; } }
+
   var list = skillList(c);
   for (var i = 0; i < list.length; i++) if (skillHas(p, list[i].id)) out.got.push(list[i].id);
   var year = eraYear(s, c);
   var age = lifeTimeAt(s.turn).age;
+  var opened: { [skillId: string]: boolean } = {};
   for (var j = 0; j < c.map.actions.length; j++) {
     var a = c.map.actions[j];
     var sk = a.learns ? skillFind(c, a.learns) : null;
@@ -319,6 +320,15 @@ function skillViewMake(s: LifeState, c: Content, role: Role): SkillView {
     if (!lifeHasAll(p.flags, rq.flags) || !lifeHasNone(p.flags, rq.notFlags)) continue;
     var n = skillProgress(p, sk.id);
     out.open[a.id] = [Math.floor(n * 10) / 10, sk.times, n > 0 || a.learnFree ? 0 : sk.fee];
+    opened[sk.id] = true;
+  }
+  // 往后看的那句只写在课的按钮上：只发这会儿有课可上的那几样（三岁的孩子不用收「七十」那道关的提示）
+  if (p.alive) {
+    var all = skillUse(s, c, role);
+    var use: { [skillId: string]: [string, number, string] } = {};
+    var any = false;
+    for (var u in all) if (opened[u]) { use[u] = all[u]; any = true; }
+    if (any) out.use = use;
   }
   return out;
 }

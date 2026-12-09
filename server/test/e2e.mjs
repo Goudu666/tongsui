@@ -14,7 +14,7 @@ const { Client } = await import("@heroiclabs/nakama-js");
 const HOST = process.env.NAKAMA_HOST || "127.0.0.1";
 const PORT = process.env.NAKAMA_PORT || "7350";
 const KEY = process.env.NAKAMA_KEY || "defaultkey";
-const PROTOCOL = 8; // 和 main.ts 的 PROTOCOL_VERSION 一起改（arch.test.mjs 的契约测试会比对）
+const PROTOCOL = 9; // 和 main.ts 的 PROTOCOL_VERSION 一起改（arch.test.mjs 的契约测试会比对）
 const OP = { SNAPSHOT: 1, ROLL: 2, ROLL_STATE: 3, MOVE: 4, ACT: 5, CHOOSE: 6, WORLD: 7, EVENT: 8, ERROR: 9, LOG: 10, PRESENCE: 11, PING: 12, PONG: 13, PASS: 22, CANCEL: 23, EXIT: 24, ECHO: 30, AGAIN: 31 };
 const run = Date.now().toString(36);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,10 +24,22 @@ const dec = new TextDecoder();
 async function phone(name) {
   const client = new Client(KEY, HOST, PORT, false, 7000);
   const session = await client.authenticateDevice(`e2e-${name}-${run}`, true);
-  const p = { name, client, session, inbox: [], notes: [], socket: null, matchId: null };
+  const p = { name, client, session, inbox: [], notes: [], socket: null, matchId: null, deltas: 0, wholes: 0, worldBytes: [] };
   p.connect = async () => {
     const socket = client.createSocket(false, false);
-    socket.onmatchdata = (m) => p.inbox.push({ op: Number(m.op_code), data: JSON.parse(dec.decode(m.data)), socket });
+    // WORLD 从协议 9 起只带变了的那几栏（dl）：像安装包一样并到这个连接手里那份上，收件箱里放的是并好的整份
+    let world = null;
+    socket.onmatchdata = (m) => {
+      const op = Number(m.op_code);
+      let data = JSON.parse(dec.decode(m.data));
+      if (op === OP.WORLD && data) {
+        p.worldBytes.push(m.data.length);
+        if (data.dl) { if (!world) p.bad = `${name}: 这个连接头一条 WORLD 就是增量`; p.deltas++; delete data.dl; data = { ...world, ...data }; }
+        else p.wholes++;
+        world = data;
+      }
+      p.inbox.push({ op, data, socket });
+    };
     socket.onnotification = (n) => p.notes.push(n);
     await socket.connect(session, true);
     p.socket = socket;
@@ -122,6 +134,18 @@ const after = (await mei.wait(OP.WORLD, (d) => d.tick > seen.tick + 2)).actors.q
 assert.equal(after.x, x, "旧序号的包不能把人拉回去");
 const rate = ticks.length / ((ticks.at(-1) - ticks[0]) / 10 || 1);
 console.log(`✓ 同框走动：梅实时看到青走了 ${x - start.x}px / 序号回执 / 旧包作废 / 世界广播约 ${rate.toFixed(1)} Hz`);
+// WORLD 的增量（协议 9）：报了 9 的青收到的大多是只带变了那几栏的，头一条是整份；没报版本的梅回回整份。并起来两边看到的是一回事
+assert.ok(qing.wholes >= 1 && qing.deltas > qing.wholes, `青（新安装包）该大多收增量：整份 ${qing.wholes} 增量 ${qing.deltas}`);
+assert.ok(mei.deltas === 0 && mei.wholes > 0, `梅（旧安装包）回回整份：整份 ${mei.wholes} 增量 ${mei.deltas}`);
+{
+  const whole = new Map(mei.inbox.filter((m) => m.op === OP.WORLD).map((m) => [m.data.tick, m.data]));
+  const both = qing.inbox.filter((m) => m.op === OP.WORLD && whole.has(m.data.tick));
+  assert.ok(both.length >= 5, `两边都收到的 WORLD 太少，比不了：${both.length}`); // 上面走了一秒半，5 Hz，七八条
+  const sorted = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
+  for (const m of both) assert.equal(sorted(m.data), sorted(whole.get(m.data.tick)), `tick ${m.data.tick}：增量并出来的和整份不一样`);
+  const avg = (a) => Math.round(a.reduce((s, v) => s + v, 0) / a.length);
+  console.log(`✓ WORLD 增量：青收 ${qing.wholes} 条整份 + ${qing.deltas} 条增量，平均 ${avg(qing.worldBytes)} 字节一条；梅（旧包）${mei.wholes} 条整份，平均 ${avg(mei.worldBytes)} 字节；${both.length} 条逐条并出来一样`);
+}
 
 // 6. 梅断线换连接（模拟切 4G/Wi-Fi）：新连接进房，旧连接被顶掉
 const oldSocket = mei.socket;
@@ -195,6 +219,7 @@ const bundled = JSON.parse(readFileSync(new URL("../../client/data/content.json"
 assert.deepEqual(JSON.parse(text), bundled, "从服务器下载的内容要和 client/data/content.json 一模一样");
 console.log(`✓ 版本握手：服务器协议 ${info.protocol} / 旧安装包被拦下 / 内容 ${info.content} 分 ${parts} 块下载，${text.length} 字符，与安装包一致`);
 
+assert.equal(qing.bad || mei.bad, undefined);
 qing.socket.disconnect(false);
 mei.socket.disconnect(false);
 process.exit(0);

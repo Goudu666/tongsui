@@ -69,6 +69,7 @@ var _reconnect_said := ""  # 这一轮重连已经说过的那句错
 const RECONNECT_REFUSED_SAY := 4  # 连上了却打不开几回以后说一句「先回大厅」
 var _opening := false  ## 正在等 socket.connect_async：这时候来的切回前台不另起炉灶
 var _last_rx := 0.0
+var _world: Dictionary = {}  ## 手里那份完整的 WORLD：服务器只发变了的那几栏（带 dl）时并在它上面
 var _ping_timer := 0.0
 var _wait_timer := 0.0
 var _move_seq := 0
@@ -524,6 +525,7 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	_move_seq = 0
 	_move_history.clear()
 	clock.reset()
+	_world = {}  # 进房以后服务器头一回发的是整份
 	# 进房时报上安装包的协议版本：服务器据此知道哪些新消息能发给这个连接，也告诉对门
 	if local != null:
 		if not bool(local.joinMatch(match_id, JSON.stringify({"protocol": str(Op.VERSION)}))):
@@ -735,6 +737,20 @@ func server_has_menu() -> bool:
 	return server_protocol >= Op.MENU_SINCE
 
 
+## 把收到的 WORLD 补成完整的一份。协议 9 起服务器只发和上一回不一样的那几栏（带 dl），并到手里那份上；
+## 不带 dl 的是整份（旧服务器回回都是；新服务器在进房头一回、每五秒、有人重连时发），直接换掉手里那份。
+## 交出去的是拷贝：收的人怎么改都碰不到手里这份。空的表示这一条不往外交
+func _world_whole(data: Dictionary) -> Dictionary:
+	if not data.has("dl"):
+		_world = data
+	else:
+		if _world.is_empty():
+			return {}  # 还没见过整份（不该有：进门以后服务器头一回一定发整份）。缺栏的一份交出去会被当成「事件没了」，不交，五秒内会来整份
+		data.erase("dl")
+		_world.merge(data, true)
+	return _world.duplicate(true)
+
+
 func _on_match_state(state) -> void:
 	_on_message(int(state.op_code), str(state.data))
 
@@ -760,7 +776,9 @@ func _on_message(op: int, text: String) -> void:
 	if op == Op.WORLD:
 		if data.has("tick"):
 			clock.observe(int(data.tick))
-		world_state.emit(data)
+		var whole := _world_whole(data)
+		if not whole.is_empty():
+			world_state.emit(whole)
 	elif op == Op.PONG:
 		rtt_ms = float(Time.get_ticks_msec() - int(data.get("t", 0)))
 		if data.has("tick"):

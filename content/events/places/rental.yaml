@@ -114,6 +114,13 @@
       tags: [gentle]
       cost: 1
       effects: { self: { charm: 1, mood: 4 } }
+    # 做得一手好菜的人（content/skills.yaml）：不搭自己的菜，就着他锅里那点东西教
+    - id: teach
+      text: 站在灶边，教他把这锅做完
+      requires: { flags: [sk_cook] }
+      lock: 你不会做饭
+      tags: [patient]
+      effects: { self: { charm: 1.5, mood: 5, energy: -3 } }
     - id: point
       text: 指给他，回屋
       tags: [solitude]

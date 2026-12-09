@@ -271,6 +271,13 @@
       text: 咬牙再撑一年
       tags: [competitive]
       effects: { self: { charm: 0.2 } }
+    # 有会计证的人（content/skills.yaml）：账是自己会对的，漏在哪儿找得出来。铺子还是那个铺子，这个月多收回一笔
+    - id: audit
+      text: 把三个月的账从头对一遍
+      requires: { flags: [sk_ledger] }
+      lock: 你不懂账
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: 3, energy: -8 }, money: 6 }
     - id: home
       text: 回家跟爸妈开口
       tags: [gentle]

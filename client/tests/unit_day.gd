@@ -177,6 +177,10 @@ func _menu() -> void:
 	_check(Main.learn_gain(goal, "taiji", {"taiji": ["七十", -6, "分"]}) == "学成「七十」低 6 分", "往后看：眼前用不上的写后头最近用得着的那道关")
 	_check(Main.learn_gain(goal, "license", {"license": ["挑大梁", -10, "分"]}) == "学成「挑大梁」低 10 分", "服务器往后看出来的说了算")
 	_check(Main.learn_gain(goal, "cook", {"cook": ["成家", 0, "分"]}) == "", "挪不动的不说")
+	# 一件事里上的课（暑假班报了书法）：结这件事的时候说一声
+	_check(Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]) == "练字 3/5 · 算报了名，剩下的自己去上", "事件里上的课：%s" % Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]))
+	_check(Main.learn_note([{"l": "练字", "n": 3.0, "t": 5.0}, {"l": "学算盘", "n": 2.0, "t": 4.0}]) == "练字 3/5　学算盘 2/4 · 算报了名，剩下的自己去上", "两样一起")
+	_check(Main.learn_note(null) == "" and Main.learn_note([]) == "", "没有就不说")
 	# 收工页那一句
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}) == "今天学到手一样本事，这条线低了 4 分。", "今天到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}))
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}) == "这条线，会外语的低 5 分。", "还没到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}))

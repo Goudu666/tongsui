@@ -2460,6 +2460,19 @@ func _option_text(event_id: Variant, option_id: Variant) -> String:
 	return str(option_id)
 
 
+## 一件事里上的课（长卷条目的 learn[role] = [{ l, n, t }]）说成一行：「练字 3/5 · 算报了名，剩下的自己去上」。没有就是空串
+static func learn_note(notes: Variant) -> String:
+	if not notes is Array:
+		return ""
+	var parts: Array[String] = []
+	for it in notes:
+		if it is Dictionary and str(it.get("l", "")) != "":
+			parts.append("%s %s/%d" % [str(it.l), str(it.get("n", 0)).trim_suffix(".0"), int(it.get("t", 0))])
+	if parts.is_empty():
+		return ""
+	return "　".join(parts) + " · 算报了名，剩下的自己去上"
+
+
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func _show_result(e: Dictionary) -> void:
 	match str(e.kind):
@@ -2473,6 +2486,10 @@ func _show_result(e: Dictionary) -> void:
 				var mine: Variant = e.get("checks", {}).get(my_role)
 				if mine != null:
 					_show_check_result(e, mine)
+				# 这件事里上了几回课（暑假班、家里天天一页大字；服务器 skill.ts → skillGive）：说一声，不然要走到书桌打开菜单才知道
+				var line := learn_note(_dict(e.get("learn")).get(my_role))
+				if line != "":
+					_toast(line)
 			else:
 				var other := _other()
 				var ev: Dictionary = events_by_id.get(e.events[other], {})

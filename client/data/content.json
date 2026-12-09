@@ -1,5 +1,5 @@
 {
- "version": "29435865ad11",
+ "version": "e1c32834269c",
  "events": [
   {
    "id": "m_rise",
@@ -1497,6 +1497,32 @@
       "self": {
        "body": 0.2,
        "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "ch_runner"
+      ]
+     }
+    },
+    {
+     "id": "bridge",
+     "text": "跟着他跑到桥头，再跑回来",
+     "requires": {
+      "flags": [
+       "sk_run"
+      ]
+     },
+     "lock": "你没练过长跑",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "charm": 0.2,
+       "mood": 5,
+       "energy": -14
       },
       "other": {},
       "bond": {},
@@ -32846,6 +32872,29 @@
      }
     },
     {
+     "id": "abacus",
+     "text": "抱着算盘过去，当面打一遍",
+     "requires": {
+      "flags": [
+       "sk_abacus"
+      ]
+     },
+     "lock": "你不会打算盘",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "charm": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
      "id": "round",
      "text": "零头记在自家账上",
      "tags": [
@@ -40273,6 +40322,30 @@
       "other": {},
       "bond": {},
       "flags": []
+     }
+    },
+    {
+     "id": "audit",
+     "text": "把三个月的账从头对一遍",
+     "requires": {
+      "flags": [
+       "sk_ledger"
+      ]
+     },
+     "lock": "你不懂账",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
      }
     },
     {
@@ -75645,6 +75718,29 @@
      }
     },
     {
+     "id": "teach",
+     "text": "站在灶边，教他把这锅做完",
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "你不会做饭",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1.5,
+       "mood": 5,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
      "id": "point",
      "text": "指给他，回屋",
      "tags": [
@@ -77134,6 +77230,31 @@
       "other": {},
       "bond": {},
       "flags": []
+     }
+    },
+    {
+     "id": "overhaul",
+     "text": "把墙角拆了一半的那辆装起来",
+     "requires": {
+      "flags": [
+       "sk_grade"
+      ]
+     },
+     "lock": "这活儿你不会",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "charm": 1,
+       "mood": 5,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 3
      }
     },
     {
@@ -89487,6 +89608,27 @@
     }
    },
    {
+    "id": "l_sk_ledger",
+    "title": "一分不差",
+    "text": "{name} 的会计证是下了班一门一门考下来的。后来街上好几家铺子的账都从 {name} 手里过。谁家欠着谁家，{name} 心里有数，嘴上一个字没说过。",
+    "requires": {
+     "flags": [
+      "sk_ledger"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_run",
+    "title": "走到桥头",
+    "text": "{name} 的腿脚是小时候跟着校队一圈一圈跑出来的。七十多了，每天还沿着河走到桥头再走回来。楼里的年轻人跟过一回，没跟住。",
+    "requires": {
+     "flags": [
+      "sk_run"
+     ],
+     "minDiedAge": 76
+    }
+   },
+   {
     "id": "l_scholar",
     "title": "读书人",
     "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
@@ -91475,6 +91617,8 @@
    "l_sk_license": "下了班去学车，考下来了。",
    "l_sk_cook": "学会了做饭，做得不赖。",
    "l_sk_brush": "小时候练出了一笔好字。",
+   "l_sk_ledger": "下了班去考了一张会计证。",
+   "l_sk_run": "小时候练过长跑，活过七十五。",
    "l_threshing": "夏天回过乡下的姥姥家。",
    "l_dawn_market": "在天不亮的早市上长大。",
    "l_early": "走得早了些。",
@@ -91516,6 +91660,8 @@
    "sk_license": "考下一本驾照",
    "sk_cook": "学会做一手好菜",
    "sk_brush": "练出一笔好字",
+   "sk_ledger": "考下一张会计证",
+   "sk_run": "跟校队把长跑练下来",
    "sm_drift": "几回没赶上对门的事",
    "sm_far": "大半辈子没赶上对门的事",
    "p_married": "跟对门成一家",

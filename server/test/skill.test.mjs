@@ -473,6 +473,18 @@ const freeRand = () => G("lifeRand = __skRand; 0");
     G("skillGive")(C, pk, { brush: 2 });
     assert.ok(!pk.learn || !pk.learn.brush, "会了的人不再记回数");
   }
+  // 走真的事件结算：长卷这一条上带着「练字 3/5」，客户端结这件事的时候说一声；没上课的选项不带
+  {
+    const sE = dayAt(8, 3);
+    const res = (ev, o) => G("lifeResolveEvent")(sE, C, { eventId: ev, kind: "solo", roles: ["qing"], choices: { qing: o }, shadow: [] });
+    const e1 = res("km_classes", "brush");
+    assert.equal(JSON.stringify(e1.learn), JSON.stringify({ qing: [{ id: "brush", l: skill("brush").learn, n: 3, t: skill("brush").times }] }));
+    assert.equal(sE.persons.qing.learn.brush, 3);
+    const e2 = res("f_lin_copybook", "finish");
+    assert.equal(e2.learn.qing[0].n, skill("brush").times - 1, "两回都碰上：封在差一回");
+    assert.ok(!sE.persons.qing.flags.includes("sk_brush"));
+    assert.equal(res("km_classes", "draw").learn, undefined, "报画画：不记");
+  }
   const sErhu = dayAt(10, 3);
   sErhu.persons.qing.flags.push("sk_music");
   sErhu.persons.qing.money = 20;

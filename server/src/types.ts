@@ -655,9 +655,14 @@ interface LogEntry {
   track?: { [R in Role]?: string };
   /** 一天的小结：每个人朝下一道关挪了多少（world.ts 的 worldDayGoal） */
   goal?: { [R in Role]?: DayGoal };
+  /** 这件事里上了几回课（effects.learn，skill.ts → skillGive）：结了这件事的时候告诉人「练字 3/5」。旧安装包不认也不碍事 */
+  learn?: { [R in Role]?: LearnNote[] };
   /** 一天的小结：每个人今天的时间花在了哪（一回一回做的、做到点的、上学上班），只发给客户端，不进长卷 */
   spent?: { [R in Role]?: DaySeg[] };
 }
+
+/** 一件事里上的课（effects.learn）：哪样本事、给人看的前半截（「练字」）、现在上到第几回、一共几回 */
+interface LearnNote { id: string; l: string; n: number; t: number }
 
 /** 今天的一截时间：从几点到几点做了什么（a 是行动 id，l 是名字），tg 是搭伴 */
 interface DaySeg { a: string; l: string; f: number; t: number; tg?: boolean }

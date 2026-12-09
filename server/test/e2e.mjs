@@ -140,7 +140,7 @@ assert.ok(mei.deltas === 0 && mei.wholes > 0, `梅（旧安装包）回回整份
 {
   const whole = new Map(mei.inbox.filter((m) => m.op === OP.WORLD).map((m) => [m.data.tick, m.data]));
   const both = qing.inbox.filter((m) => m.op === OP.WORLD && whole.has(m.data.tick));
-  assert.ok(both.length > 10, "两边都收到的 WORLD 太少，比不了");
+  assert.ok(both.length >= 5, `两边都收到的 WORLD 太少，比不了：${both.length}`); // 上面走了一秒半，5 Hz，七八条
   const sorted = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));
   for (const m of both) assert.equal(sorted(m.data), sorted(whole.get(m.data.tick)), `tick ${m.data.tick}：增量并出来的和整份不一样`);
   const avg = (a) => Math.round(a.reduce((s, v) => s + v, 0) / a.length);

@@ -2205,13 +2205,14 @@ func _on_event_started(data: Dictionary) -> void:
 	_gap(modal_body, 4)
 
 
-## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的
+## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的。
+## 自己写了 lock 那句的（「你不会水」，content/events/skills.yaml）也摆着、灰的：让人知道有这条路，差的是一样学得来的本事
 static func story_options(ev: Dictionary, locks: Dictionary) -> Array:
 	var out: Array = []
 	for o in ev.get("options", []):
 		var rq: Dictionary = o.get("requires", {}) if o.get("requires") is Dictionary else {}
 		var by_flag: bool = not (rq.get("flags", []) as Array).is_empty() or not (rq.get("notFlags", []) as Array).is_empty()
-		if locks.has(str(o.id)) and by_flag:
+		if locks.has(str(o.id)) and by_flag and str(o.get("lock", "")) == "":
 			continue
 		out.append(o)
 	return out

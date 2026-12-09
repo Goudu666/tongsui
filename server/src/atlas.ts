@@ -338,8 +338,7 @@ function atlasNear(s: LifeState, c: Content, seen: AtlasSeen): NearLine[] {
 
 /** 内容里按 id 找事件，找不到不抛错（关口日志可能是旧内容下记的） */
 function lifeFindEventOrNull(c: Content, id: string): LifeEvent | null {
-  for (var i = 0; i < c.events.length; i++) if (c.events[i].id === id) return c.events[i];
-  return null;
+  return lifeIndex(c).byId[id] || null;
 }
 
 /**

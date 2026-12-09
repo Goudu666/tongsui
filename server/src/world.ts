@@ -42,6 +42,28 @@ function worldFindAction(c: Content, id: string): Action {
   return lifeFind(c.map.actions, id);
 }
 
+/**
+ * 带标记门槛的行动（requires.flags / notFlags），顺序和 c.map.actions 里一样。worldView 每秒五回拿它给两个人各排一张 unlocks，
+ * 一百多件行动里带门槛的只是一小半。和 lifeIndex 一样记在闭包里，换了一份内容就重排。
+ */
+var worldGatedActions = (function () {
+  var actions: Action[] | null = null;
+  var n = -1;
+  var gated: Action[] = [];
+  return function (c: Content): Action[] {
+    if (c.map.actions === actions && actions.length === n) return gated;
+    var next: Action[] = [];
+    for (var i = 0; i < c.map.actions.length; i++) {
+      var rq = c.map.actions[i].requires;
+      if (rq && (rq.flags || rq.notFlags)) next.push(c.map.actions[i]);
+    }
+    actions = c.map.actions;
+    n = actions.length;
+    gated = next;
+    return gated;
+  };
+})();
+
 function worldZoneAt(c: Content, x: number, y: number): string | null {
   for (var i = 0; i < c.map.zones.length; i++) {
     var r = c.map.zones[i].rect;

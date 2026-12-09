@@ -1,9 +1,11 @@
 // 架构层面的保证（不测玩法数值，测「东西坏了以后会怎样」和「两边对不对得上」）：
 // 1) 版本握手与内容下发  2) 消息校验  3) 存档往返不变  4) 剧情改了以后旧存档还能打开
 // 5) 规则出错时回滚到上一次存档  6) 一条人生线只有一个房间能写存档  7) 客户端和服务端手抄的常量没有走样
+// 8) 内容的索引和从头扫一遍是同一个结果，Nakama 把全局对象冻住以后也建得起来
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import vm from "node:vm";
 import { G, C, J, NAMES, SYSTEM_USER, fakeNakama, room, logger } from "./harness.mjs";
 
 const repo = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
@@ -397,4 +399,87 @@ function restart(env, id) {
   assert.ok(slots, "world_view.gd 里找不到 const SLOTS");
   assert.deepEqual(JSON.parse(slots[1]), J(G("SLOTS")), "world_view.gd 的 SLOTS 和 world.ts 的 SLOTS 不一致");
   console.log(`✓ 契约：${Object.keys(OP).length} 个消息号 / 通知码 / 协议版本 / 测试机器人消息号 / 年龄阶段表 / 走动限速与互动范围 / tick 频率 / 一天五段 两边一致`);
+}
+
+// ---------- 8. 内容的索引：和从头扫一遍是同一个结果；全局对象冻住以后也建得起来 ----------
+// 索引（sim.ts 的 lifeIndex、world.ts 的 worldGatedActions）只记内容，不记局面：局面还是全在存档里（第 3 节）。
+{
+  const scan = (c, id) => c.events.find((e) => e.id === id) || c.story.events.find((e) => e.id === id) || null;
+  const ids = [...new Set([...C.events, ...C.story.events].map((e) => e.id))];
+  for (const id of ids) {
+    assert.equal(G("lifeFindEvent")(C, id), scan(C, id), `lifeFindEvent ${id}`);
+    assert.equal(G("lifeHasEvent")(C, id), true);
+    assert.equal(G("lifeFindEventOrNull")(C, id), C.events.find((e) => e.id === id) || null, `lifeFindEventOrNull ${id}`);
+    assert.equal(G("storyFindEvent")(C, id), C.story.events.find((e) => e.id === id) || null, `storyFindEvent ${id}`);
+  }
+  for (const id of ["no_such_event", "constructor", "__proto__", "toString"]) {
+    assert.throws(() => G("lifeFindEvent")(C, id), /not found/);
+    assert.equal(G("lifeHasEvent")(C, id), false);
+    assert.equal(G("lifeFindEventOrNull")(C, id), null);
+    assert.equal(G("storyFindEvent")(C, id), null);
+  }
+  assert.equal(G("lifeHasEvent")(C, null), false);
+  const ix = G("lifeIndex")(C);
+  assert.deepEqual(ix.milestones.map((e) => e.id), C.events.filter((e) => e.kind === "milestone").map((e) => e.id), "关口单子的顺序和 events 里一样");
+  assert.deepEqual(ix.kidGates.map((e) => e.id), C.events.filter((e) => G("kidIsGate")(e)).map((e) => e.id));
+  for (let age = 0; age <= 80; age++) assert.equal(G("lifeMilestoneAt")(C, age), C.events.find((e) => e.kind === "milestone" && e.age === age) || null, `lifeMilestoneAt ${age}`);
+  assert.deepEqual(G("worldGatedActions")(C).map((a) => a.id), C.map.actions.filter((a) => a.requires && (a.requires.flags || a.requires.notFlags)).map((a) => a.id));
+
+  // 换了一份内容（单测、调试服务器热换）：照新的那份来，换回去还是原来的
+  const gate = C.events.find((e) => e.kind === "milestone" && typeof e.age === "number");
+  const c2 = J(C);
+  c2.events = c2.events.filter((e) => e.id !== gate.id);
+  c2.story.events = c2.story.events.slice(1);
+  c2.map.actions = c2.map.actions.filter((a) => !(a.requires && a.requires.flags));
+  assert.equal(G("lifeHasEvent")(c2, gate.id), false);
+  assert.equal(G("lifeMilestoneAt")(c2, gate.age), c2.events.find((e) => e.kind === "milestone" && e.age === gate.age) || null);
+  assert.equal(G("storyFindEvent")(c2, C.story.events[0].id), null);
+  assert.equal(G("lifeFindEvent")(c2, c2.events[0].id), c2.events[0], "找到的是新那份里的那一件");
+  assert.ok(G("worldGatedActions")(c2).length < G("worldGatedActions")(C).length);
+  assert.equal(G("lifeFindEvent")(C, gate.id), gate);
+  assert.equal(G("lifeMilestoneAt")(C, gate.age), C.events.find((e) => e.kind === "milestone" && e.age === gate.age));
+  // 同一条数组往后添了一件：长短变了就重建
+  c2.events.push({ ...J(gate), id: "gate_added_later", age: 99 });
+  assert.equal(G("lifeFindEvent")(c2, "gate_added_later"), c2.events[c2.events.length - 1]);
+  assert.equal(G("lifeMilestoneAt")(c2, 99), c2.events[c2.events.length - 1]);
+
+  // 真 Nakama 每个虚拟机起来以后把全局对象都冻住（runtime_javascript.go 的 freezeGlobalObject，抄在下面），代码又是严格模式：
+  // 往全局对象上记东西会抛 TypeError。索引记在闭包里，冻住以后头一回用才建，也得建得起来；过几天日子不许抛错。
+  const ctx = vm.createContext({});
+  vm.runInContext("var console = { log: function () {}, warn: function () {}, error: function () {} };", ctx);
+  vm.runInContext(readFileSync(new URL("../build/index.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(`
+for (const k of Reflect.ownKeys(globalThis)) {
+    const v = globalThis[k];
+    if (v && v !== globalThis) { // Node 的 vm 不让冻全局对象本身，这里只冻它上面挂的每一样（goja 里连它一起冻）
+        Object.freeze(v);
+        v.prototype && Object.freeze(v.prototype);
+        v.__proto__ && Object.freeze(v.__proto__);
+    }
+}`, ctx);
+  const F = (name) => vm.runInContext(name, ctx);
+  const FC = F("CONTENT");
+  assert.ok(Object.isFrozen(FC) && Object.isFrozen(F("lifeIndex")), "全局对象没冻上，这一条白测");
+  const s = F("lifeCreate")(7, FC);
+  for (const r of ["qing", "mei"]) F("lifeConfirm")(s, FC, r, NAMES);
+  for (let tick = 1; s.turn < 3; tick++) {
+    F("worldAdvance")(s, FC, 0.1, { qing: false, mei: false });
+    if (s.world && s.world.event) {
+      const pe = s.world.event;
+      for (const r of pe.roles) {
+        if (s.world.event !== pe) break;
+        if (pe.choices[r]) continue;
+        const ev = F("lifeFindEvent")(FC, pe.eventId);
+        const swing = (pe.swing && pe.swing[r]) || 0;
+        const open = F("lifeGated")(ev) ? ev.options.filter((o) => !F("lifeOptionLock")(ev, o, s.persons[r], swing, F("lifePairBond")(s, r))) : ev.options;
+        assert.equal(F("worldChoose")(s, FC, r, open[0].id, false).error, null);
+      }
+    }
+    if (tick % 50 === 0) for (const r of ["qing", "mei"]) F("lifeGoal")(s, FC, r);
+    assert.ok(tick < 100000, "冻住全局对象以后三天没过完");
+  }
+  assert.equal(F("lifeFindEvent")(FC, gate.id).id, gate.id);
+  assert.equal(F("kidGateToday")(s, FC), null);
+  assert.ok(F("worldGatedActions")(FC).length > 0);
+  console.log(`✓ 内容的索引：${ids.length} 件事按 id 找 / ${ix.milestones.length} 道关口 / ${G("worldGatedActions")(C).length} 件带门槛的行动和从头扫一样；换内容跟着换；全局对象冻住也建得起来`);
 }

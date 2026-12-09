@@ -82,6 +82,48 @@ function lifeFind<T extends { id: string }>(list: T[], id: string): T {
   throw new Error("not found: " + id);
 }
 
+/** 内容的索引：按 id 找事件、关口单子（顺序和 c.events 里一样） */
+interface LifeIndex {
+  byId: { [id: string]: LifeEvent };
+  storyById: { [id: string]: StoryEvent };
+  milestones: LifeEvent[];
+  kidGates: LifeEvent[];
+}
+
+/**
+ * 内容是死的，事件上千件：每回从头扫一遍找一件事、找关口太慢（worldView 每秒五回，回回要找下一道关）。
+ * 按 c.events / c.story.events 这两条数组认内容，换了一份或者长短变了就重建（单测里会换内容）。
+ * 记在闭包里，不挂全局对象：Nakama 把全局对象都冻住了（freezeGlobalObject），往上写会抛 TypeError。
+ */
+var lifeIndex = (function () {
+  var events: LifeEvent[] | null = null;
+  var story: StoryEvent[] | null = null;
+  var n = -1;
+  var sn = -1;
+  var idx: LifeIndex;
+  return function (c: Content): LifeIndex {
+    var st = c.story ? c.story.events : null;
+    var stn = st ? st.length : 0;
+    if (c.events === events && c.events.length === n && st === story && stn === sn) return idx;
+    var next: LifeIndex = { byId: Object.create(null), storyById: Object.create(null), milestones: [], kidGates: [] };
+    for (var i = 0; i < c.events.length; i++) {
+      var ev = c.events[i];
+      if (!next.byId[ev.id]) next.byId[ev.id] = ev; // 重名的认头一件，和从头扫一样
+      if (ev.kind === "milestone") {
+        next.milestones.push(ev);
+        if (typeof ev.kidAge === "number") next.kidGates.push(ev);
+      }
+    }
+    for (var j = 0; j < stn; j++) if (!next.storyById[st![j].id]) next.storyById[st![j].id] = st![j];
+    events = c.events;
+    story = st;
+    n = c.events.length;
+    sn = stn;
+    idx = next;
+    return idx;
+  };
+})();
+
 /**
  * 抽一次。exceptFamily：两户人家是邻居，不能是同一家。
  * 四项属性的合计人人一样（rules.roll.budget，清贫人家多 1 点、殷实人家少 1 点）：
@@ -275,7 +317,8 @@ function lifeWeightsLabel(w: ScoreWeights): string {
 
 /** 这个年纪的关口（没有就是 null） */
 function lifeMilestoneAt(c: Content, age: number): LifeEvent | null {
-  for (var i = 0; i < c.events.length; i++) if (c.events[i].kind === "milestone" && c.events[i].age === age) return c.events[i];
+  var ms = lifeIndex(c).milestones;
+  for (var i = 0; i < ms.length; i++) if (ms[i].age === age) return ms[i];
   return null;
 }
 
@@ -441,9 +484,10 @@ function lifeGoal(s: LifeState, c: Content, role: Role): GoalView | null {
   // 孩子的下一道关（docs/FAMILY.md）：和自己的下一道关比谁近，近的那道摆在纸带上，另一道挂在 also 上（「今天押谁」）
   var kid = kidOf(s, role);
   var kbest: LifeEvent | null = null;
-  for (var i = 0; i < c.events.length; i++) {
-    var ev = c.events[i];
-    if (ev.kind !== "milestone" || seen[ev.id] || !lifeMilestoneFor(ev, p)) continue;
+  var ms = lifeIndex(c).milestones;
+  for (var i = 0; i < ms.length; i++) {
+    var ev = ms[i];
+    if (seen[ev.id] || !lifeMilestoneFor(ev, p)) continue;
     if (!ev.options.some(function (o) { return !!o.min; })) continue; // 没有线的关口不算目标
     if (kidIsGate(ev)) {
       if (kid && (!kbest || ev.kidAge! < kbest.kidAge!)) kbest = ev;
@@ -627,16 +671,16 @@ function lifeDropFlags(p: Person, flags: string[] | undefined) {
 
 /** 随机池、关口，再找主线（content/story.yaml） */
 function lifeFindEvent(c: Content, id: string): LifeEvent {
-  for (var i = 0; i < c.events.length; i++) if (c.events[i].id === id) return c.events[i];
-  var st = storyFindEvent(c, id);
-  if (st) return st;
+  var ix = lifeIndex(c);
+  var ev = ix.byId[id] || ix.storyById[id];
+  if (ev) return ev;
   throw new Error("not found: " + id);
 }
 
 function lifeHasEvent(c: Content, id: string | null | undefined): boolean {
   if (!id) return false;
-  for (var i = 0; i < c.events.length; i++) if (c.events[i].id === id) return true;
-  return !!storyFindEvent(c, id);
+  var ix = lifeIndex(c);
+  return !!(ix.byId[id] || ix.storyById[id]);
 }
 
 function lifeFindOption(ev: LifeEvent, optionId: string): EventOption | null {

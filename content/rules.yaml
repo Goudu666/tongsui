@@ -22,6 +22,9 @@ growth:
   # 童年还是 5（6/9/12 三道关校过），少年以后每个阶段多一点空间，配合 turnWeight 让每道关都是一场有得拼的冲刺
   room: { childhood: 5.0, teen: 6.2, young: 6.8, middle: 7.0, old: 7.0 }
   floor: 0.06
+  # 上课学一样本事（带 learns 的行动，content/skills.yaml）：底子那一项最少按这个数算。
+  # 成年以后属性多半顶着 room，别的事只剩 floor 那一点；学一样新东西，再满的人也还学得进去
+  learnFloor: 0.35
   bornWeight: 0.4       # 底子里出身占多少：1 = 完全看出生时的属性，0 = 人人一样（按平均数算）
   plasticity:
     childhood: { body: 1.0, mind: 1.0, charm: 1.0, luck: 1.0 }
@@ -71,6 +74,9 @@ daily:
     send_home: 0.7      # 清贫人家：工钱三成寄回家。四十五岁把爸妈接过来、或者爸妈走了才停（摘掉 send_home）
     loan: 0.9           # 十八岁背的助学贷款：再扣一成，三十岁前后还清（hardship_money.yaml 的「还清了」摘掉）
     fam_rich: 1.2       # 殷实人家：家里每个月贴补一截（成年以后才有工钱，所以是成年以后的事）。家道中落摘掉 fam_rich 就没了
+    # 本事（content/skills.yaml）：有文凭、有会计证的，工钱高一小截
+    sk_diploma: 1.08
+    sk_ledger: 1.05
     fam_cut: 0.8333     # 家里不管了：把上面那 1.2 除回去（1.2 × 0.8333 ≈ 1）。只有殷实人家会走到 fam_cut
   # 带着这个标记的人，日程跟着变（server/src/outside.ts → outsideFlagDuty，接在 worldDuty 里）：
   #   上学的日子拖到 until（只往后拖，原来就上到更晚的不动；拖了才换 label），歇着的日子换成 rest（盖过 restDuty）。maxAge 以后不管
@@ -118,6 +124,7 @@ lifespan:
     p_old_pair: 2       # 七十岁两家并成一家
     old_spry: 1.5       # 七十岁还每天自己下楼
     old_care: 1         # 七十岁请了人照应
+    sk_taiji: 0.5       # 学会了太极（content/skills.yaml）；加起来不过八年（milestone.test）
 
 # ---------- 锁上的那句 ----------
 # 关口选项的 notFlags 拦住的正是这个人身上的这个标记：锁上写这一句，不写选项自己的 lock（build-content 编进选项的 flagLocks）。

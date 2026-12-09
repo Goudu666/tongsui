@@ -703,6 +703,8 @@ function worldView(s: LifelineMatch) {
     // 两户人家这会儿各有什么、谁在自己家买得了什么（home.ts）：客户端照着摆屋里的东西，判 requires.home / buys
     homes: homeView(life, CONTENT),
     buys: { qing: homeBuyList(life, CONTENT, "qing"), mei: homeBuyList(life, CONTENT, "mei") },
+    // 本事（skill.ts）：各自学到手的、这会儿报得了名或者正在上的课（按钮上写学费还是第几回）
+    skills: { qing: skillView(life, CONTENT, "qing"), mei: skillView(life, CONTENT, "mei") },
   };
 }
 

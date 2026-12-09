@@ -16,7 +16,7 @@ exits:
 
 spots:
   - { id: new_bed, at: 160, area: flat, actions: [ sleep ] }
-  - { id: new_table, at: 510, area: flat, actions: [ eat ] }
+  - { id: new_table, at: 510, area: flat, actions: [ eat, learn_cook ] }
   - { id: new_desk, at: 730, area: flat, actions: [ read ] }
   - { id: kid_new_desk, at: 900, area: flat, actions: [ kid_homework ] }
   - { id: new_balcony, at: 1060, area: flat, actions: [ balcony, flowers ] }

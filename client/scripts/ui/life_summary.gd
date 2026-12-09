@@ -28,6 +28,7 @@ const MID_W := 300.0       ## 中间「两人之间」那一栏
 const BAND := 58.0         ## 人卡顶上的色条
 const ROW := 38.0          ## 一路上一站一行
 const DIAL_H := 112.0      ## 四项和钱那一排
+const SKILL_H := 42.0      ## 学到手的本事那一行（有才占）
 const MAX_STOPS := 7       ## 一路最多几站（多了先省掉中间没盖章的站）
 const MIN_W := 1400.0      ## 再窄四个圆表和钱就挤到一起了（手机上 body 最窄也有 1488）
 const ORIGIN_H := 30.0     ## 色条下面出身那一行
@@ -125,6 +126,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			"stops": _stops(life, r, tracks, events) if whole else [],
 			"stats": _stats(life, p, r),
 			"money": _round_or_null(p.get("money")),
+			"skills": skills_of(life, r),
 		}
 	# 两个人之间：数和长卷卷尾的题词一个口径（LifeScroll.build 的 counts），默契率和服务器 lifeStats 一个口径
 	var mirrors := 0
@@ -236,6 +238,19 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		"lines": two_lines(life, persons, whole),
 		"atlas": atlas_of(life, content),
 	}
+
+
+## 这个人这辈子学到手的本事（日志里 kind "skill" 的那几条，content/skills.yaml），按学到手的先后
+static func skills_of(life: Dictionary, r: String) -> Array:
+	var out: Array = []
+	for e in _list(life.get("log")):
+		if not e is Dictionary or str(e.get("kind", "")) != "skill":
+			continue
+		var sk := _dict(e.get("skill"))
+		var nm := str(sk.get("name", ""))
+		if str(sk.get("role", "")) == r and nm != "" and not out.has(nm):
+			out.append(nm)
+	return out
 
 
 ## 两条线：这一辈子两个人隔着多远。按日子（turn）排，每个日子记下那天几岁、有没有一块儿做事（together）；
@@ -803,6 +818,8 @@ func _card_h(person: Dictionary, text_n: int) -> float:
 	var stops: Array = person.stops
 	if not stops.is_empty():
 		h += stops.size() * ROW + 14.0
+	if not _list(person.get("skills")).is_empty():
+		h += SKILL_H
 	if not _dict(person.stats).is_empty() or person.money != null:
 		h += DIAL_H
 	return h + 18.0
@@ -1027,6 +1044,12 @@ func _draw_person(r: String, rect: Rect2) -> void:
 			if stamp_w > 0.0:
 				_stamp(Vector2(lx + 28.0 + lw + 16.0, cy), rank, col, i)
 		y += stops.size() * ROW + 14.0
+	# 学到手的本事：一行小字，放不下就缩
+	var learned: Array = _list(p.get("skills"))
+	if not learned.is_empty():
+		var lw0 := _t(Vector2(x, y + 28.0), "学到手的", P.FS_CAPTION, P.INK_SOFT)
+		_fit(Vector2(x + lw0 + 16.0, y + 28.0), " · ".join(learned), P.FS_CAPTION, P.INK, w - lw0 - 16.0)
+		y += SKILL_H
 	# 四项 + 钱：贴着人卡的底边，两张卡并排的时候一样高
 	var st: Dictionary = p.stats
 	var cells: Array = []

@@ -799,6 +799,13 @@ func _show_spot_action() -> void:
 		cost.append("顺手的事")
 	else:
 		cost = act_cost(act, left, _needs_factor(act))
+	# 上课（content/skills.yaml）：学费、上到第几回摆在最前头；学到手能让关口哪条线低几分跟在后头
+	var lr: Variant = act.get("_learn")
+	if lr is Array:
+		cost.push_front(WorldView.learn_text(lr, float(_dict(last_world.get("money")).get(my_role, 0))))
+		var gain := learn_gain(_dict(_dict(last_world.get("goals")).get(my_role)), str(act.get("learns", "")), _dict(_dict(_dict(last_world.get("skills")).get(my_role)).get("use")))
+		if gain != "":
+			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
 	if int(act.get("money", 0)) < 0:
 		cost.append("%d 块" % -int(act.money))
 	if str(act.get("id", "")) == "letter":
@@ -810,7 +817,7 @@ func _show_spot_action() -> void:
 		cost.append("冲关口")
 	action_btn.set_meta("spot", spot.id)
 	action_btn.set_meta("act", str(act.get("id", "")))
-	action_btn.set_meta("first", str(world.action_of(spot).get("id", "")))
+	action_btn.set_meta("first", str(world.head_of(spot).get("id", "")))
 	if bool(act.get("_late", false)):
 		cost = [_late_text(act)]
 	var spent := plain and not mine.is_empty() and left <= 0.0
@@ -829,6 +836,28 @@ func _show_spot_action() -> void:
 		fill_btn.set_meta("first", str(action_btn.get_meta("first", "")))
 		fill_btn.visible = not bool(act.get("_late", false))
 	_place_slot_btn()
+
+
+## 这样本事学到手，眼前这道关（还有挂在 also 上的那一道）哪条线低得最多：「学成了关口的线低 4 分」。挪不动哪条线就是空的
+## use 是服务器往后看出来的（skills.use：本事 id → [关口的名字, 低几分, 单位]）：眼前这道关用不上的，写后头最近用得着的那一道，
+## 人才能提前几年打算。老服务器不发，只看眼前这一道
+static func learn_gain(goal: Dictionary, skill_id: String, use: Dictionary = {}) -> String:
+	var u: Variant = use.get(skill_id)
+	if u is Array and u.size() >= 3 and int(u[1]) < 0:
+		return "学成「%s」低 %d %s" % [str(u[0]), -int(u[1]), str(u[2])]
+	var best := 0
+	var unit := "分"
+	var g: Variant = goal
+	while g is Dictionary and not (g as Dictionary).is_empty():
+		for l in (g as Dictionary).get("lines", []):
+			if not l is Dictionary or not l.get("sk") is Array:
+				continue
+			for h in l.sk:
+				if h is Dictionary and str(h.get("id", "")) == skill_id and int(h.get("d", 0)) < best:
+					best = int(h.d)
+					unit = str(l.get("unit", "分"))
+		g = (g as Dictionary).get("also")
+	return "学成「%s」低 %d %s" % [str(goal.get("title", "关口")), -best, unit] if best < 0 else ""
 
 
 ## 一回正经事的按钮小字：「一个半钟头 · 精力 −10 · 长心智」。left 是这一段还剩的分钟，不够一整回就写只做一截
@@ -959,7 +988,7 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 		return
 	var sig := "%s|%s" % [str(spot.id), str(act.get("id", ""))]
 	for a in picks:
-		sig += "|%s%s" % [str(a.id), "~" if bool(a.get("_late", false)) else ""]
+		sig += "|%s%s%s" % [str(a.id), "~" if bool(a.get("_late", false)) else "", WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""]
 	menu_box.visible = true
 	if sig == _menu_sig:
 		return
@@ -967,7 +996,8 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 	for ch in menu_box.get_children():
 		ch.queue_free()
 	for a in picks:
-		var b := menu_chip(str(a.label), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
+		# 上课的牌子后面跟着上到第几回（没报名的跟着学费）
+		var b := menu_chip(str(a.label) + (WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
 		var sid := str(spot.id)
 		var aid := str(a.id)
 		b.pressed.connect(func():
@@ -2175,13 +2205,14 @@ func _on_event_started(data: Dictionary) -> void:
 	_gap(modal_body, 4)
 
 
-## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的
+## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的。
+## 自己写了 lock 那句的（「你不会水」，content/events/skills.yaml）也摆着、灰的：让人知道有这条路，差的是一样学得来的本事
 static func story_options(ev: Dictionary, locks: Dictionary) -> Array:
 	var out: Array = []
 	for o in ev.get("options", []):
 		var rq: Dictionary = o.get("requires", {}) if o.get("requires") is Dictionary else {}
 		var by_flag: bool = not (rq.get("flags", []) as Array).is_empty() or not (rq.get("notFlags", []) as Array).is_empty()
-		if locks.has(str(o.id)) and by_flag:
+		if locks.has(str(o.id)) and by_flag and str(o.get("lock", "")) == "":
 			continue
 		out.append(o)
 	return out
@@ -2516,6 +2547,17 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast("家里添了 · %s" % thing + ("　" + line if line != "" else ""))
 			else:
 				_toast("对门家添了%s" % thing)
+		elif kind == "skill":
+			# 一样本事学到手了（content/skills.yaml）：一行字带过，大印在头上那张飘字里（juice.gd）
+			var sk := _dict(e.get("skill"))
+			var what := str(sk.get("name", ""))
+			if what == "":
+				continue
+			if str(sk.get("role", "")) == my_role:
+				var got := str(e.get("text", ""))
+				_toast("学到手了 · %s" % what + ("　" + got if got != "" else ""))
+			else:
+				_toast("%s学到手了：%s" % [str(names.get(_other(), "TA")), what])
 		elif kind == "death":
 			_open_modal()
 			_label(modal_body, str(e.text), 52, P.OVERLAP)

@@ -1,0 +1,171 @@
+# 本事：现实里一样一样学到手的东西（规则在 server/src/skill.ts，说明见 docs/SKILLS.md）
+#
+# 十八岁以后属性差不多长到头了，可人还在长：长的是驾照、文凭、一门手艺、会水、会做饭。
+# 一样本事 = 报名（头一回交学费）→ 一回一回去上（map.yaml 里带 learns 的行动）→ 上满了，要考的考一回 → 拿到手。
+# 拿到手是标记 sk_<id>，一辈子都在。用处都落在已有的东西上：
+#   lines   关口的线低几分（和年代大事同一条路，单位给人看的：分数线按百分制分，积蓄 / 亲近线按块 / 分）
+#   工钱    content/rules.yaml 的 daily.wageFlags
+#   去处    行动的 requires.flags（有驾照才开得了夜班出租）
+#   寿数    content/rules.yaml 的 lifespan.flags
+#
+# 字段
+#   id      本事 id（小写字母）
+#   name    给人看的名字（≤ 5 字）
+#   learn   上课时飘的字的前半截（≤ 4 字）：「学车 2/4」
+#   can     有它的人怎么叫（≤ 7 字）：纸带上「有驾照的低 4 分」
+#   times   上几回（2~12）。成年以后一个日子是一年（中年三年），下了班只有晚上那一段，一晚上上得了一两回：
+#           两三回是一两年的晚上，五回是小半个青年。小时候日子密，游泳、做饭、外语趁早学最省
+#   fee     学费（块），头一回去的时候交，不退。不写 = 不要钱
+#   from    这一年起外头才有教的（日历年，只给引擎算，不给人看）。不写 = 一直有
+#   exam    上满了要考：{ score 考什么（属性权重，加起来是 1）, dc 难度, fail 没考过飘的字（≤ 6 字） }。
+#           把握和事件检定一条公式（rules.yaml → check）；没过退回差一回，再去一回接着考
+#   got     拿到手那天长卷上的一句（≤ 45 字，手册 §1：不写品牌、不写年份）
+#   lines   <关口id>.<选项id>: 负数。只往下挪，一样本事最多挪线的四分之一
+#
+# 写法守 docs/tianjin_style.md：东西就是东西，一句话写这个人拿到它的那一下。
+
+# 学到手这么多样，打上 sk_many。游泳、做饭、太极不要钱，三样就满等于没有门槛（评审 #115）：四样，至少一样是交了学费的
+many: 4
+
+skills:
+  # ---- 身体 ----
+  - id: swim
+    name: 游泳
+    learn: 学游泳
+    can: 会水
+    times: 3
+    got: 会水了。从这头扎下去，一口气扑腾到了那头，上岸的时候腿是软的。
+    lines:
+      m_gaokao.army: -3
+      m_retake.army: -3
+      m_evening.walk: -3
+
+  - id: taiji
+    name: 太极
+    learn: 学太极
+    can: 会打太极
+    times: 3
+    got: 一套拳从头到尾打下来了，没人在旁边提醒。收势的时候，手心是热的。
+    lines:
+      m_evening.walk: -6
+
+  # ---- 过日子 ----
+  - id: cook
+    name: 一手好菜
+    learn: 学做饭
+    can: 做得一手好菜
+    times: 3
+    got: 一桌菜是你一个人做出来的。鱼端上去，最先见底的就是那一盘。
+    lines:
+      m_wed.us: -5
+      m_settle.share: -4
+      m_evening.pair: -5
+
+  # ---- 念书、考证 ----
+  - id: english
+    name: 外语
+    learn: 学外语
+    can: 会外语
+    times: 4
+    fee: 6
+    from: 1979
+    got: 外语班结业了。收音机里的外国话，能听懂一多半了。
+    lines:
+      m_gaokao.away: -2
+      m_gaokao.local: -2
+      m_retake.away: -2
+      m_retake.local: -2
+      m_job.desk: -3
+      m_rise.up_away: -4
+      m_rise.up_desk: -2
+      m_rise2.top_away: -4
+
+  - id: computer
+    name: 电脑
+    learn: 学电脑
+    can: 会用电脑
+    times: 2
+    fee: 8
+    from: 1994
+    got: 电脑班的结业证发下来了。打一页字，眼睛不用看手了。
+    lines:
+      m_job.desk: -3
+      m_rise.up_desk: -3
+      m_rise.to_desk: -3
+      m_rise.up_factory: -3
+      m_rise2.top_factory: -3
+      m_midlife.post: -2
+
+  - id: diploma
+    name: 夜大文凭
+    learn: 上夜大
+    can: 有夜大文凭
+    times: 5
+    exam: { score: { mind: 1 }, dc: 6.5, fail: 差两门没过 }
+    got: 夜大的文凭拿到了。毕业照上一多半的人，是下了班赶过来的。
+    lines:
+      m_rise.to_desk: -6
+      m_rise.up_desk: -3
+      m_rise.up_pull: -3
+      m_rise.up_teach: -3
+      m_rise.up_factory: -4
+      m_rise2.top_desk: -3
+      m_rise2.top_teach: -3
+      m_rise2.top_factory: -4
+      m_rise2.late: -3
+      m_midlife.post: -3
+
+  - id: ledger
+    name: 会计证
+    learn: 学会计
+    can: 有会计证
+    times: 3
+    fee: 10
+    from: 1980
+    exam: { score: { mind: 1 }, dc: 6, fail: 账没对平 }
+    got: 会计证考下来了。头一回把一本账从头对到尾，一分不差。
+    lines:
+      m_rise.up_trade: -4
+      m_rise.to_trade: -4
+      m_rise.up_desk: -2
+      m_rise.up_pull: -2
+      m_rise2.top_trade: -15
+      m_rise2.top_craft: -10
+      m_midlife.post: -2
+
+  # ---- 手上的活儿 ----
+  - id: grade
+    name: 等级证
+    learn: 学手艺
+    can: 有等级证
+    times: 3
+    fee: 4
+    exam: { score: { body: 0.5, mind: 0.5 }, dc: 5.5, fail: 活儿没过关 }
+    got: 等级证评下来了。师傅拿过去看了看，说：往后这手活儿，饿不着你。
+    lines:
+      m_job.craft: -4
+      m_rise.up_craft: -5
+      m_rise.to_craft: -6
+      m_rise.up_factory: -3
+      m_rise.up_labor: -3
+      m_rise2.top_craft: -10
+      m_retire.mentor: -5
+
+  - id: license
+    name: 驾照
+    learn: 学车
+    can: 有驾照
+    times: 3
+    fee: 25
+    from: 1986
+    exam: { score: { mind: 0.5, body: 0.5 }, dc: 5.5, fail: 路考没过 }
+    got: 驾照考下来了。黑皮的小本，照片上的人板着脸。
+    lines:
+      m_rise.jump: -4
+      m_rise.up_trade: -3
+      m_rise.up_labor: -4
+      m_rise.up_odd: -5
+      m_rise.to_trade: -3
+      m_rise2.poach: -4
+      m_rise2.top_labor: -10
+      m_rise2.top_odd: -8

@@ -20,8 +20,8 @@ interface Person {
   ties?: { [flag: string]: number };
 }
 interface Did {
-  /** 这一回认下的门路：{ f: tie_*, l: 飘的字 } */
-  tie?: { f: string; l: string };
+  /** 这一回认下的门路：{ f: tie_*, l: 飘的字 }。k：不是门路是别的（「本事」，skill.ts），飘字前头那两个字换成它 */
+  tie?: { f: string; l: string; k?: string };
   /** 还在攒：[第几回, 要几回, 飘的字的前半截] */
   tp?: [number, number, string];
 }

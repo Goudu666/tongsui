@@ -16,7 +16,7 @@ exits:
 
 spots:
   - { id: river_dawn, at: 300, area: river, actions: [ run_dawn ] }
-  - { id: river_bank, at: 560, area: river, actions: [ play_river, walk_river, river_run ] }
+  - { id: river_bank, at: 560, area: river, actions: [ play_river, walk_river, river_run, learn_swim ] }
   - { id: kid_river, at: 820, area: river, actions: [ kid_run ] }
   - { id: river_rail, at: 1310, area: river, actions: [ rail_talk, sketch ] }
   - { id: river_fish, at: 2000, area: river, actions: [ fish ] }

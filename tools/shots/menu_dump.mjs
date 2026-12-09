@@ -20,7 +20,7 @@ const SLOTS = G("SLOTS");
 const spot = (id) => C.map.spots.find((sp) => sp.id === id);
 const frames = {};
 /** 某个岁数、某一段，两个人站在哪、对门先做了一回什么 */
-function scene(name, age, slot, qSpot, mSpot, mAct) {
+function scene(name, age, slot, qSpot, mSpot, mAct, prep) {
   const s = R.life();
   let turn = 0;
   while (G("lifeTimeAt")(turn).age < age) turn++;
@@ -35,6 +35,7 @@ function scene(name, age, slot, qSpot, mSpot, mAct) {
   const put = (r, id) => { const a = w.actors[r]; a.x = spot(id).at[0]; a.y = spot(id).at[1]; };
   put("qing", qSpot);
   put("mei", mSpot);
+  if (prep) prep(s);
   if (mAct) { const e = G("worldAct")(s, C, "mei", mSpot, true, mAct).error; if (e) console.log("!", name, e); }
   w.event = null;
   R.sent.length = 0;
@@ -43,5 +44,11 @@ function scene(name, age, slot, qSpot, mSpot, mAct) {
 }
 scene("teahouse", 17, 2, "tea_seat", "tea_seat", "tea_runner");
 scene("park", 62, 4, "square_ground", "square_ground", null);
+// 本事（docs/SKILLS.md）：二十四岁晚上在河对岸夜校，会计班上了一回、驾照还没报名
+scene("class", 24, 4, "uni_night", "uni_night", null, (s) => { s.persons.qing.learn = { ledger: 1 }; s.persons.qing.money = 40; });
+// 本事开出来的营生：三十岁晚上在小卖部柜台，有会计证的人多一件「给小铺子代账」
+scene("sidejob", 30, 4, "shop_counter", "shop_counter", null, (s) => { s.persons.qing.flags.push("sk_ledger", "sk_license"); s.persons.qing.money = 86; });
+// 驾校：没驾照的人「开夜班出租」做不了，「去驾校学车」得摆得出来
+scene("drive", 24, 3, "drive_yard", "drive_yard", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.money = 40; });
 writeFileSync(out, JSON.stringify(frames));
 console.log("✓", out, Object.keys(frames).join(" "));

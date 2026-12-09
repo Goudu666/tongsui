@@ -41,6 +41,7 @@ var duties: Dictionary = {}  ## role -> 今天该去的地方 { label, spot, arr
 var unlocks: Dictionary = {} ## role -> 关口上挣来的去处（带 requires.flags 的行动 id，服务器 WORLD 里的 tracks[role].unlocks）
 var homes: Dictionary = {}   ## role -> 这一刻那户人家有哪些东西（物件 id：tv、books…，服务器 WORLD.homes）。老服务器不发 = 两家都空
 var buys: Dictionary = {}    ## role -> 这个人现在能在自己家买的（行动 id：buy_tape…，服务器 WORLD.buys）
+var skills: Dictionary = {}  ## role -> { got: [本事 id], open: { 行动 id: [上到第几回, 要几回, 这一回要交的学费] } }（服务器 WORLD.skills，content/skills.yaml）
 var _zone_owner: Dictionary = {}  ## 地点 id -> 哪一户（content.map.zones 的 owner），没有就不在表里
 var home: HomeLife  ## 两家屋里的东西和家境陈设（只是画面）
 var home_wealth: Dictionary = {}  ## role -> 0 清贫 / 1 小康 / 2 殷实（main 喂）
@@ -467,6 +468,7 @@ func apply_world(view: Dictionary) -> void:
 	# 家里的东西：老服务器没有这两样，当两家都空着
 	homes = _role_lists(view.get("homes"))
 	buys = _role_lists(view.get("buys"))
+	skills = view.get("skills") if view.get("skills") is Dictionary else {}
 	if home != null:
 		home.set_items(homes)
 	if view.has("minute"):
@@ -768,7 +770,7 @@ func _push_home() -> void:
 
 ## 我现在在这个点位上能做的事。和服务器 world.ts 的 worldPickAction 一个规则：
 ## 点位上的行动按顺序看，日程只给今天该来这儿、还来得及的人，其余按年纪、关口上挣来的资格、钟点取第一件合适的。没有就是 {}
-func action_of(spot: Dictionary, want := "") -> Dictionary:
+func action_of(spot: Dictionary, want := "", menu_fallback := true) -> Dictionary:
 	var menu := actions_of(spot)
 	if want != "":
 		for a in menu:
@@ -784,7 +786,22 @@ func action_of(spot: Dictionary, want := "") -> Dictionary:
 			return a
 		if first.is_empty():
 			first = a
+	if not first.is_empty() or not menu_fallback:
+		return first
+	# 原来那几件这个人一件都做不了（不是这一行的、没那样本事），可菜单上有后添的事：这个点位照样用得上，先摆菜单上的头一件。
+	# 驾校就是这样：没驾照的人「开夜班出租」做不了，「去驾校学车」得摆得出来（12-09 截图才查出来驾校一直是隐形的）
+	for a in menu:
+		if bool(a.get("menu", false)) and not bool(a.get("_late", false)):
+			return a
+	for a in menu:
+		if bool(a.get("menu", false)):
+			return a
 	return first
+
+
+## 不点菜单时服务器会做的那一件（menu 的事不算）：按钮按下去要不要带上「点的是哪件」靠它比（main.gd 的 first）
+func head_of(spot: Dictionary) -> Dictionary:
+	return action_of(spot, "", false)
 
 
 ## 这个点位的菜单：这个人现在看得见的几件事，按 spots[].actions 的顺序（和服务器 worldPickAction 同一套规矩）。
@@ -830,6 +847,15 @@ func actions_of(spot: Dictionary) -> Array:
 		if buy != null and str(buy) != "":
 			if spot_owner(spot) != my_role or not (buys.get(my_role, []) as Array).has(str(id)):
 				continue
+		# 上课（content/skills.yaml）：学会了的、外头还没有教的不摆；摆着的带上「上到第几回、学费」（_learn，按钮和菜单牌子上写）
+		if str(act.get("learns", "")) != "":
+			var lr := learn_of(str(id))
+			# 菜单上的课没开着就不摆。不在菜单上的（夜校）学会了照常去，只是不再写回数
+			if lr.is_empty() and bool(act.get("menu", false)):
+				continue
+			if not lr.is_empty():
+				act = act.duplicate()
+				act["_learn"] = lr
 		var hours: Variant = rq.get("hours")
 		if hours is Array and hours.size() == 2 and not overlaps(hours, slot):
 			var late := act.duplicate()
@@ -838,6 +864,37 @@ func actions_of(spot: Dictionary) -> Array:
 			continue
 		out.append(act)
 	return out
+
+
+## 这门课我上到哪了：[上到第几回, 要几回, 这一回要交的学费]；学会了、报不了名、老服务器不发，都是空的
+func learn_of(action_id: String) -> Array:
+	var mine: Variant = skills.get(my_role)
+	var open: Variant = mine.get("open") if mine is Dictionary else null
+	var v: Variant = open.get(action_id) if open is Dictionary else null
+	return v if v is Array and v.size() >= 3 else []
+
+
+## 回数：整数就写整数，半回写一位小数
+static func learn_n(v: Variant) -> String:
+	var n := float(v)
+	return str(int(round(n))) if absf(n - round(n)) < 0.05 else "%.1f" % n
+
+
+## 上课的按钮小字：没报名写学费和一共几回，报了名写上到第几回。money 是手头的钱（不够交学费就说）
+static func learn_text(lr: Array, money: float) -> String:
+	var fee := float(lr[2])
+	if fee > 0.0:
+		return "学费 %d 块 %d 回%s" % [int(fee), int(lr[1]), "（钱不够）" if money < fee else ""]
+	if float(lr[0]) > 0.0:
+		return "上了 %s/%d 回" % [learn_n(lr[0]), int(lr[1])]
+	return "上 %d 回" % int(lr[1])
+
+
+## 菜单牌子上跟在名字后面的那一截：报了名的写「2/4」，没报名、要交学费的写「25 块」
+static func learn_chip(lr: Array) -> String:
+	if float(lr[0]) > 0.0:
+		return " %s/%d" % [learn_n(lr[0]), int(lr[1])]
+	return " %d 块" % int(lr[2]) if float(lr[2]) > 0.0 else ""
 
 
 ## 这一分钟在第几段

@@ -13,6 +13,7 @@ extends Control
 ## 宽度跟着页面走（setup 的 width），高度按内容算好放进 custom_minimum_size。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
@@ -693,7 +694,8 @@ func _measure() -> Dictionary:
 		if person.money == null:
 			continue
 		var cw := _cell_w(person, card_w - 56.0)
-		while money_fs > P.FS_CAPTION and _sw(str(person.money), money_fs) + 4.0 + _sw("块", P.FS_CAPTION) > cw - 8.0:
+		var shown: Array = Money.parts(float(person.money), true)  # 一辈子攒下的：按年写（ui/money.gd）
+		while money_fs > P.FS_CAPTION and _sw(str(shown[0]), money_fs) + 4.0 + _sw(str(shown[1]), P.FS_CAPTION) > cw - 8.0:
 			money_fs -= 2
 	lay.money_fs = money_fs
 	# 一路左边那一列岁数：最宽的那个岁数靠着卡片正文的左边，两张卡一样
@@ -1066,12 +1068,13 @@ func _draw_person(r: String, rect: Rect2) -> void:
 		var c := Vector2(x + cell_w * (i + 0.5), y + 40.0)
 		if cells[i] == "money":
 			# 数大字、「块」小字跟在后面，和中间那一栏的数一个写法；数太长就缩
-			var num := str(p.money)
+			var shown: Array = Money.parts(float(p.money), true)
+			var num := str(shown[0])
 			var fs := int(_layout.get("money_fs", P.FS_H))
 			var nw := _sw(num, fs)
-			var x0 := c.x - (nw + 4.0 + _sw("块", P.FS_CAPTION)) * 0.5
+			var x0 := c.x - (nw + 4.0 + _sw(str(shown[1]), P.FS_CAPTION)) * 0.5
 			_t(Vector2(x0, c.y + 14), num, fs, P.INK)
-			_t(Vector2(x0 + nw + 4.0, c.y + 14), "块", P.FS_CAPTION, P.INK_MID)
+			_t(Vector2(x0 + nw + 4.0, c.y + 14), str(shown[1]), P.FS_CAPTION, P.INK_MID)
 			_t(Vector2(c.x, y + 104.0), "积蓄", P.FS_CAPTION, P.INK_MID, 0)
 		else:
 			_dial(c, st[cells[i]], col)

@@ -2,6 +2,7 @@ extends Control
 ## 目标面板展开以后的一行：一条线的名字、看什么、两个人各在哪、够没够着（尺的画法在 goal_panel.gd）
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 var line: Dictionary = {}
 var theirs := -1.0
@@ -28,10 +29,10 @@ func _draw() -> void:
 	var ft := P.FS_LABEL if compact else 34
 	var fr := P.FS_LABEL if compact else 30
 	var ty := 28.0 if compact else 36.0
-	var right := ("%d / %d %s" % [int(line.have), need, unit]) if need > 0 else ("%d" % int(line.have))
+	var right := Money.pair(float(line.have), float(need), unit) if need > 0 else ("%d" % int(line.have))
 	var rw := f.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, fr).x
 	var short := int(line.get("short", 0))  # 线够了、要交的钱还差（服务器 GoalLine.short）
-	var by := ("看" + str(line.by) + (("  还差 %d 块" % short) if ok and short > 0 else ("  够着了" if ok else ""))) if str(line.get("by", "")) != "" and need > 0 else ""
+	var by := ("看" + str(line.by) + (("  还差 %s" % Money.text(short)) if ok and short > 0 else ("  够着了" if ok else ""))) if str(line.get("by", "")) != "" and need > 0 else ""
 	if str(line.get("era", "")) != "" and need > 0:
 		by += ("  · " if by != "" else "") + str(line.era)  # 年代挪了这条线（服务器 GoalLine.era：「考大学 +7」）
 	var bw := f.get_string_size(by, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x if by != "" else 0.0

@@ -4,6 +4,7 @@ extends SceneTree
 ## 卡片长什么样靠网页单机版实际看（docs/AFTER.md）。
 
 const AfterCard := preload("res://scripts/ui/after_card.gd")
+const Money := preload("res://scripts/ui/money.gd")
 
 var fails := 0
 
@@ -20,8 +21,14 @@ func _initialize() -> void:
 	check(tags.size() == 4, "四项都出")
 	check(str(tags[0].text) == "体魄 +1.2" and bool(tags[0].up), "体魄在最前，带一位小数：%s" % str(tags[0]))
 	check(str(tags[1].text) == "心情 −3" and not bool(tags[1].up), "掉的写减号、up 是假：%s" % str(tags[1]))
-	check(str(tags[2].text) == "钱 −2", "钱是整数：%s" % str(tags[2]))
+	check(str(tags[2].text) == "钱 −2 块", "钱带单位（小时候论块）：%s" % str(tags[2]))
 	check(str(tags[3].text) == "亲近 +1", "亲近在最后：%s" % str(tags[3]))
+	# 成年以后钱按年写（ui/money.gd）：规则里的 −2 是一年六百，零头也留着
+	Money.set_age(30)
+	check(str(AfterCard.tags({"money": -2.0})[0].text) == "钱 −600 块", "成年以后按年写：%s" % str(AfterCard.tags({"money": -2.0})))
+	check(str(AfterCard.tags({"money": 0.5})[0].text) == "钱 +150 块", "半块是一百五：%s" % str(AfterCard.tags({"money": 0.5})))
+	Money.set_age(8)
+	check(AfterCard.tags({"money": 0.4}).is_empty(), "小时候不到一块的不出")
 	# 属性正好是整数时不拖一个 .0
 	check(str(AfterCard.tags({"mind": 2.0})[0].text) == "心智 +2", "整数分不写小数")
 	# 没变的、认不得的、不是数的都不出

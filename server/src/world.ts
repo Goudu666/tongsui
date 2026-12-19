@@ -1686,7 +1686,7 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);
-    var lock = lifeOptionLock(ev, opt, s.persons![role], (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role));
+    var lock = lifeOptionLock(ev, opt, s.persons![role], (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role), moneyGrown(s));
     // 差几分、对门拉得动的路可以选：对门也走这条就拉过去，不走就按自己够得着的走（pull.ts）
     if (lock && !pullOffer(s, c, ev, w.event, role, opt)) return { error: "这条路现在走不了（" + lock + "）", entry: null };
   }

@@ -12,6 +12,7 @@ extends Control
 ## 刘海和圆角在左右两边，inset 是要让开的宽度（Kit.safe_sides）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const NEED_KEYS := ["hunger", "energy", "mood"]  ## 清洁 11-11 砍了（#47；旧服务器还会发，不画）
@@ -51,7 +52,7 @@ var playing := false
 var tag := ""           ## 日历牌色条上额外的一个词（上学日、预览）
 var note := ""          ## 日历牌底下的一行小字（网络延迟）
 var needs: Dictionary = {}
-var money := -1
+var money := -1.0
 var bond: Dictionary = {}
 var partner: Dictionary = {}  ## 对门的牌 { name, color, online, big, small }；空的不画（离线逛逛）
 var pointer: Dictionary = {}  ## 对门走出画面了 { at: 屏幕上贴边的位置, dir: 方向, color, name }；在画面里是空的
@@ -370,7 +371,7 @@ func _kid(f: Font, r: Rect2) -> void:
 
 ## 零花钱：一张小签，钢镚儿 + 几块
 func _money(f: Font, at: Vector2) -> float:
-	var text := "%d 块" % int(round(_money_shown if _money_shown >= 0.0 else float(money)))
+	var text := Money.held(_money_shown if _money_shown >= 0.0 else money)  # 成年以后是折子上的数，按年写（ui/money.gd）
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
 	var r := Rect2(at, Vector2(w + 66, TAG_H))
 	money_rect = r

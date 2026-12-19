@@ -286,11 +286,11 @@
   hint: 便利店的灯还亮着。
   weight: 2
   requires: { minAge: 38, notFlags: [parent_gone] }
-  title: 垫上的两块
-  text: 便利店的小伙子叫住你：「你爸下午来买药，差两块钱，我先垫上了。」
+  title: 垫上的药钱
+  text: 便利店的小伙子叫住你：「你爸下午来买药，钱没带够，我先垫上了。」
   options:
     - id: pay
-      text: 把账结了，多放两块
+      text: 把账结了，多放一点
       tags: [responsible]
       cost: 4
       effects: { self: { mood: 4, charm: 1 } }

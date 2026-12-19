@@ -368,7 +368,7 @@
   weight: 4
   requires: { minAge: 31, maxAge: 59, flags: [tie_street], notFlags: [owe_street] }
   title: 一沓钱
-  text: 家里老人住了院。楼里知道了，这家五块那家十块，二门的婶子挨家收齐，装在信封里送上门。
+  text: 家里老人住了院。楼里知道了，这家一份那家一份，二门的婶子挨家收齐，装在信封里送上门。
   options:
     - id: take
       text: 收下，记在本子上

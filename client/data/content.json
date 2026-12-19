@@ -1,5 +1,5 @@
 {
- "version": "f8f562315c48",
+ "version": "06e8de8919a5",
  "events": [
   {
    "id": "m_rise",
@@ -28,7 +28,7 @@
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 9.3,
+     "min": 9,
      "requires": {
       "flags": [
        "job_desk"
@@ -90,7 +90,7 @@
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "job_pull"
@@ -141,7 +141,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "flags": [
        "job_teach"
@@ -435,7 +435,7 @@
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 9,
+     "min": 8.8,
      "requires": {
       "flags": [
        "left_city"
@@ -526,7 +526,7 @@
      "score": {
       "mind": 1
      },
-     "min": 9.5,
+     "min": 9.2,
      "cost": 20,
      "requires": {
       "notFlags": [
@@ -651,7 +651,7 @@
       "body": 0.5,
       "mind": 0.5
      },
-     "min": 8.7,
+     "min": 8.5,
      "requires": {
       "notFlags": [
        "job_craft",
@@ -710,7 +710,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.6,
+     "min": 8.4,
      "cost": 25,
      "requires": {
       "flags": [
@@ -830,7 +830,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_desk",
@@ -875,7 +875,7 @@
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_pull",
@@ -913,7 +913,7 @@
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 8.6,
+     "min": 8.4,
      "requires": {
       "flags": [
        "job_teach",
@@ -1201,7 +1201,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "left_city",
@@ -1292,7 +1292,7 @@
       "charm": 0.3,
       "body": 0.3
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "notFlags": [
        "rank1",
@@ -1333,7 +1333,7 @@
       "charm": 0.7,
       "luck": 0.3
      },
-     "min": 8.9,
+     "min": 8.6,
      "requires": {
       "flags": [
        "rank1"
@@ -1381,7 +1381,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.2,
+     "min": 9,
      "cost": 40,
      "requires": {
       "flags": [
@@ -48207,7 +48207,7 @@
     {
      "id": "key_aid",
      "text": "拿助学金，进重点班",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -48389,7 +48389,7 @@
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进年级前三",
      "flags": [
       "junior_top",
@@ -48436,7 +48436,7 @@
     {
      "id": "far_aid",
      "text": "拿助学金，过桥上重点",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -48718,7 +48718,7 @@
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进全区前五十",
      "flags": [
       "senior_top"
@@ -49512,7 +49512,7 @@
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "requires": {
       "flags": [
        "fam_rich",
@@ -49547,7 +49547,7 @@
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -49586,7 +49586,7 @@
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -50572,7 +50572,7 @@
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9,
+     "min": 8.8,
      "tags": [
       "competitive"
      ],
@@ -50925,7 +50925,7 @@
      "score": {
       "body": 1
      },
-     "min": 8.5,
+     "min": 8.4,
      "tags": [
       "patient"
      ],
@@ -90815,6 +90815,11 @@
    },
    "floor": 0.06,
    "learnFloor": 0.35,
+   "top": {
+    "from": 8.7,
+    "floor": 0.03,
+    "pow": 3
+   },
    "bornWeight": 0.4,
    "plasticity": {
     "childhood": {

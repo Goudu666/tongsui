@@ -1031,7 +1031,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 		_mesh(head, ring_st.commit(), tie, c)
 	elif kind == "pigtails":
 		# 可爱自然垂落带 S 弧的俏皮双马尾（修复 ch1.jpg 胡萝卜外戳问题）
-		for sgn in [-1.0, 1.0]:
+		for sgn: float in [-1.0, 1.0]:
 			var tail := Node3D.new()
 			tail.position = c + Vector3(sgn * r.x * 0.80, r.y * 0.16, -r.z * 0.30)
 			tail.rotation.z = sgn * 0.12
@@ -1051,7 +1051,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 					var t := float(q) / 10.0
 					# 先轻盈拱起往外散开，再顺重力柔和垂向肩膀，发梢带一点灵动微卷
 					var fan := 0.55 + 1.38 * sin(PI * minf(t * 1.18, 1.0)) * (1.0 - 0.34 * t)
-					var arc_x := sgn * (r.x * 0.28 * sin(PI * minf(t * 1.15, 1.0)) + r.x * 0.09 * t + r.x * 0.06 * sin(t * PI * 1.7))
+					var arc_x: float = sgn * (r.x * 0.28 * sin(PI * minf(t * 1.15, 1.0)) + r.x * 0.09 * t + r.x * 0.06 * sin(t * PI * 1.7))
 					var arc_y := r.y * 0.09 * sin(PI * minf(t * 2.1, 1.0)) - L * t
 					var arc_z := -r.z * (0.18 * sin(PI * t) + 0.12 * t) + r.z * curl_s * t * t
 					pts.append(off * fan + Vector3(arc_x, arc_y, arc_z))
@@ -1068,7 +1068,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 				[0.0, r.x * 0.165, r.x * 0.165, 0.0, 0.0, 1.0],
 				[r.x * 0.07, r.x * 0.13, r.x * 0.13, 0.0, 0.0, 0.92],
 			], 12, true, true, Transform3D(Basis(Vector3.FORWARD, sgn * 0.2), Vector3(sgn * r.x * 0.03, r.y * 0.01, 0.0)))
-			for wing_s in [-1.0, 1.0]:
+			for wing_s: float in [-1.0, 1.0]:
 				var wxf := Transform3D(Basis(Vector3.UP, wing_s * 0.35) * Basis(Vector3.RIGHT, 0.18) * Basis(Vector3.FORWARD, sgn * 0.25 + wing_s * 0.9), Vector3(sgn * r.x * 0.15, r.y * 0.05, r.z * 0.04))
 				Kit.loft_into(bt, [
 					[0.0, r.x * 0.04, r.x * 0.025, 0.0, 0.0, 0.9],

@@ -1007,12 +1007,13 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + lifeEpitaph(s));
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {
     eraTick(s, c, out); // 到了年份的年代大事（era.ts），赶在新一天开张之前：今天的行动和关口按新的规矩
     homeSync(s, c, out); // 家里添了什么、收起了什么（home.ts）：三档人家各按各的年份
+    wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
   return out;

@@ -317,7 +317,9 @@
     }
     // 5. 你在做正经事：多半过来一起
     var yours = this.yourThing(s);
-    if (yours && rand() < 0.8) { this.joinedYou = true; return Object.assign({}, yours, { why: "together" }); }
+    // 你做的是心里搁着的那桩要两个人一块儿的事（wish.ts），或者正好也是 TA 的那桩：一定来
+    var wished = !!yours && (S.wishWants(s, C, role === "qing" ? "mei" : "qing", yours.act.id, true) || S.wishWants(s, C, role, yours.act.id));
+    if (yours && (wished || rand() < 0.8)) { this.joinedYou = true; return Object.assign({}, yours, { why: "together" }); }
     // 6. 自己的事：朝下一道关使劲，心情差了先玩
     var free = spotsFor(s, role, function (act) { return !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money); });
     if (!free.length) return { pass: true, why: "nothing" };
@@ -420,7 +422,8 @@
       // 没看见你在做事就下一跳接着看；看见了才定下来跟不跟
       var yours = this.yourThing(s);
       if (yours) {
-        if (rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
+        var wished2 = S.wishWants(s, C, role === "qing" ? "mei" : "qing", yours.act.id, true) || S.wishWants(s, C, role, yours.act.id);
+        if (wished2 || rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
         this.joinedYou = true;
       }
     }

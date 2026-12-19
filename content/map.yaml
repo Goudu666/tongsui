@@ -207,7 +207,7 @@ actions:
     stats: { charm: 0.4 }
     together: { needs: { mood: 8 }, bond: { close: 1, sync: 2 }, text: 你忘了词，TA 在旁边接了下去，像排练过一样。台下有人叫了声好。 }
   - id: fish
-    label: 跟大爷钓鱼
+    label: 河边钓鱼
     minutes: 60
     requires: { minAge: 6, hours: [390, 1140] }
     needs: { mood: 10, energy: -4 }
@@ -218,7 +218,7 @@ actions:
   # 横版多地图接上以前，这些行动没有点位，游戏里碰不到。数值照现有行动的量级，成长线程按需重标。
   # 顺手的事（night_snack、cook、balcony）等五段时间合进来以后加 quick: true。
   - id: chess
-    label: 跟大爷下盘棋
+    label: 棋摊下盘棋
     minutes: 60
     requires: { minAge: 7, hours: [720, 1110] }
     needs: { mood: 4, energy: -4 }

@@ -7,6 +7,7 @@ const Money := preload("res://scripts/ui/money.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
+const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const P := preload("res://scripts/ui/palette.gd")
 
 var fails := 0
@@ -79,6 +80,18 @@ func _initialize() -> void:
 	check(fs < GoalPanel.SCORE_FS and fs >= GoalPanel.SCORE_FS_MIN, "「100.0 / 93 分」小一号：%d" % fs)
 	check(f.get_string_size("100", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + f.get_string_size(".0 / 93 分", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 2.0 <= room, "小了以后放得下")
 	check(GoalPanel.score_fs(f, "4.53", " 万", room) == GoalPanel.SCORE_FS, "「4.53 万」放得下，不用缩")
+
+	# 点开纸带的那一行：钱的线不写「看积蓄」（右边的数已经说了是钱），线名放不下就小一号，不让小字压上去
+	Money.set_age(60)
+	var mline := {"id": "care", "text": "请个人来照应", "by": "积蓄", "unit": "块", "have": 371, "need": 180, "ok": true, "era": "空了几户 +20"}
+	eq(GoalRow.by_text(mline), "够着了  · 空了几户 +20", "钱的线：不写看积蓄")
+	eq(GoalRow.by_text({"text": "考上", "by": "心智", "unit": "分", "have": 50, "need": 70, "ok": false}), "看心智", "分的线照旧")
+	eq(GoalRow.by_text({"text": "买房", "by": "积蓄", "unit": "块", "have": 300, "need": 200, "ok": true, "short": 30}), "还差 9000 块", "线够了钱还差")
+	eq(GoalRow.by_text({"text": "体魄", "by": "", "unit": "分", "have": 50, "need": 0, "ok": true}), "", "没有线的那几行不写")
+	check(GoalRow.name_fs(f, "请个人来照应", 34, 400.0) == 34, "放得下不缩")
+	var nfs := GoalRow.name_fs(f, "把攒的钱拿出来，出去走走", 34, 260.0)
+	check(nfs < 34 and nfs >= P.FS_CAPTION, "放不下小一号：%d" % nfs)
+	check(GoalRow.name_fs(f, "把攒的钱拿出来，出去走走", 34, 10.0) == P.FS_CAPTION, "最小到小字那一号")
 
 	if fails == 0:
 		print("✓ 钱的写法：小时候论块 / 成年以后按年 / 上万写万不进位 / 收工页和选路卡的句子 / 纸带上的大数放不下就小一号")

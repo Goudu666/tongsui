@@ -14,6 +14,7 @@ extends Control
 
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
+const Wish := preload("res://scripts/ui/wish_card.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
@@ -30,6 +31,7 @@ const BAND := 58.0         ## 人卡顶上的色条
 const ROW := 38.0          ## 一路上一站一行
 const DIAL_H := 112.0      ## 四项和钱那一排
 const SKILL_H := 42.0      ## 学到手的本事那一行（有才占）
+const WISH_NOTE_H := 30.0  ## 心愿底下「哪桩没了」那一行（有才占）
 const MAX_STOPS := 7       ## 一路最多几站（多了先省掉中间没盖章的站）
 const MIN_W := 1400.0      ## 再窄四个圆表和钱就挤到一起了（手机上 body 最窄也有 1488）
 const ORIGIN_H := 30.0     ## 色条下面出身那一行
@@ -128,6 +130,8 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			"stats": _stats(life, p, r),
 			"money": _round_or_null(p.get("money")),
 			"skills": skills_of(life, r),
+			"wishes": Wish.summary_text(Wish.summary(p.get("wishes"), _dict(content.get("wishes")).get("list"))),
+			"wish_note": Wish.summary_note(Wish.summary(p.get("wishes"), _dict(content.get("wishes")).get("list"))),
 		}
 	# 两个人之间：数和长卷卷尾的题词一个口径（LifeScroll.build 的 counts），默契率和服务器 lifeStats 一个口径
 	var mirrors := 0
@@ -822,6 +826,8 @@ func _card_h(person: Dictionary, text_n: int) -> float:
 		h += stops.size() * ROW + 14.0
 	if not _list(person.get("skills")).is_empty():
 		h += SKILL_H
+	if str(person.get("wishes", "")) != "":
+		h += SKILL_H + (WISH_NOTE_H if str(person.get("wish_note", "")) != "" else 0.0)
 	if not _dict(person.stats).is_empty() or person.money != null:
 		h += DIAL_H
 	return h + 18.0
@@ -1052,6 +1058,16 @@ func _draw_person(r: String, rect: Rect2) -> void:
 		var lw0 := _t(Vector2(x, y + 28.0), "学到手的", P.FS_CAPTION, P.INK_SOFT)
 		_fit(Vector2(x + lw0 + 16.0, y + 28.0), " · ".join(learned), P.FS_CAPTION, P.INK, w - lw0 - 16.0)
 		y += SKILL_H
+	# 心愿（服务器 wish.ts）：几桩了了几桩；底下一行是没了的那一桩（「那盘棋，到了也没下完」）
+	var wished := str(p.get("wishes", ""))
+	if wished != "":
+		var ww0 := _t(Vector2(x, y + 28.0), "心愿", P.FS_CAPTION, P.INK_SOFT)
+		_fit(Vector2(x + ww0 + 16.0, y + 28.0), wished, P.FS_CAPTION, P.INK, w - ww0 - 16.0)
+		y += SKILL_H
+		var note := str(p.get("wish_note", ""))
+		if note != "":
+			_fit(Vector2(x + ww0 + 16.0, y + 14.0), note, P.FS_CAPTION, P.INK_MID, w - ww0 - 16.0)
+			y += WISH_NOTE_H
 	# 四项 + 钱：贴着人卡的底边，两张卡并排的时候一样高
 	var st: Dictionary = p.stats
 	var cells: Array = []

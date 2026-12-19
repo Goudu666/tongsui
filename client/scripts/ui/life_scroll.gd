@@ -78,6 +78,11 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var sk := _dict(e.get("skill"))
 				if str(sk.get("role", "")) in ROLES:
 					homes.append({"turn": turn, "role": str(sk.role), "name": str(sk.get("name", ""))})
+			"wish":
+				# 了了一桩心愿（服务器 wish.ts）：和学到手一样本事一样，在纸的下沿掐一道
+				var wi := _dict(e.get("wish"))
+				if str(wi.get("role", "")) in ROLES and str(wi.get("id", "")) != "":
+					homes.append({"turn": turn, "role": str(wi.role), "name": str(wi.get("title", ""))})
 			"day":
 				counts.days += 1
 				last = maxi(last, turn)

@@ -39,6 +39,7 @@ const Icons := preload("res://scripts/ui/icons.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
+const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
 var events_by_id: Dictionary = {}
@@ -75,6 +76,8 @@ var _roll_sig := ""             ## 投胎页上我这张出生证上回画成什
 var _held_logs: Array = []      ## 日结卡开着时到的结果（关口揭晓、自己那件事的结果），关了卡一条条补上
 var _replaying := false
 var _did_seen := {}        ## 每个人看过的最后一条 did（服务器当场结算的那一件）的序号
+var _say_seen := -1        ## 对门说的话看到第几句了（WORLD actors[对门].say.n）；-1 是刚进来还没看过
+var _say := {}             ## 对门正说着的那一句 { text, until: 留到几时（毫秒） }；一个人过才有（ui/speech.gd）
 var _clock_from := -1.0    ## 钟正在从几点拨到几点（做完一回，钟在眼前走过去）
 var _clock_to := -1.0
 var _clock_t := 0.0
@@ -1066,6 +1069,15 @@ func _sweep_clock(delta: float) -> void:
 		_clock_to = -1.0
 
 
+## 对门开口了（一个人过时电脑陪着的那个人，WORLD actors[对门].say 的序号变了）：纸条冒一会儿（_refresh_partner 摆位置）
+func _check_say(data: Dictionary) -> void:
+	var say: Dictionary = _dict(_dict(_dict(data.get("actors")).get(_other())).get("say"))
+	if Speech.is_new(_say_seen, say):
+		var text := str(say.get("t", ""))
+		_say = {"text": text, "until": Time.get_ticks_msec() + int(Speech.seconds(text) * 1000.0)}
+	_say_seen = int(say.get("n", 0))
+
+
 ## 服务器当场结算了一件（WORLD actors[role].did 的序号变了）：我的钟在眼前拨过去，人在那个点上做一会儿那件事
 func _check_did(data: Dictionary) -> void:
 	var acts: Dictionary = _dict(data.get("actors"))
@@ -1134,7 +1146,9 @@ func _set_slot_btn() -> void:
 		slot_btn.visible = false
 		return
 	slot_title.text = "就这么过"
-	slot_sub.text = "TA 定了，在等你" if _ready_of(_other()) else "这一段歇着"
+	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
+	var alone := solo_line or (net != null and net.is_local())
+	slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if _ready_of(_other()) else "这一段歇着"
 	slot_btn.visible = true
 
 
@@ -1289,7 +1303,7 @@ func _show_solo() -> void:
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	_label(left, "一个人过", 96)
-	_label(left, "你住三楼，是青。对门由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
+	_label(left, "你住三楼，是青。对门由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
 	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
@@ -1859,6 +1873,8 @@ func _leave_world() -> void:
 	day_card = null  # 卡还挂着就走了：不清的话回来以后飘字、搭伴印一直以为有卡开着，全哑了
 	last_world = {}  # 换一条人生线进来别先用上一条的 HUD、年代
 	_did_seen.clear()  # 换一条人生线进来，那边的序号和这边不相干
+	_say_seen = -1
+	_say = {}
 	if world != null:
 		world.queue_free()
 		world = null
@@ -2004,12 +2020,16 @@ func _kid_of(role: String) -> Dictionary:
 ## 对门的牌（HUD 右上）和屏幕边上的箭头：TA 在哪、在做什么；走出画面了就指个方向。每帧算一次
 func _refresh_partner() -> void:
 	var other: Variant = world.actors.get(_other())
-	if offline_preview or other == null or not other.visible:
+	hud.speech = {}
+	# 不在我这张图上（我在楼里、TA 下楼了）：人看不见，牌子照样写 TA 在哪、在做什么（原来整张牌都没了，不知道 TA 去哪了）
+	var srv: Dictionary = _dict(_dict(last_world.get("actors")).get(_other()))
+	var elsewhere: bool = other != null and not other.visible and srv.has("x")
+	if offline_preview or other == null or not (other.visible or elsewhere):
 		hud.partner = {}
 		hud.pointer = {}
 		return
 	var online: bool = _partner_online == true
-	var where := world.place_name(other.position, _other())
+	var where := world.place_name(Vector2(float(srv.x), float(srv.y)) if elsewhere else other.position, _other())
 	var big := where
 	var small := "闲着" if online else "影子替 TA 过着"
 	var decided := _ready_of(_other()) and not world.playing
@@ -2028,10 +2048,25 @@ func _refresh_partner() -> void:
 	var their_name := str(names.get(_other(), "TA"))
 	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
+	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))
+	if elsewhere:
+		# 隔着一张图说的话：纸条挂在牌子底下
+		hud.pointer = {}
+		if said != "":
+			var card := hud.them_rect()
+			# 牌子底下靠右是菜单的小按钮：纸条让开它，尖儿指着牌子左半边
+			var keep := Rect2(0, 0, card.end.x - SystemMenu.BUTTON_SIZE.x - 24.0, ui.size.y)
+			hud.speech = {"text": said, "at": Vector2(card.position.x + 70.0, card.end.y + 6.0).round(), "side": Vector2.DOWN, "color": color, "view": keep}
+		return
 	var at: Vector2 = world.get_canvas_transform() * other.global_position
 	var view := Rect2(Vector2.ZERO, ui.size)
 	if view.grow(-20.0).has_point(at) or modal.visible:
 		hud.pointer = {}
+		if said != "":
+			# 人在画面里：纸条冒在头顶上（让开做事时头上那个小气泡）
+			var lift := 84.0 if other.action_label != "" else 50.0  # 正做着事的，头上还有「……中」那行字和小气泡
+			var head: Vector2 = world.get_canvas_transform() * (other.global_position - Vector2(0, other._height() + lift))
+			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
 	var box_top := maxf(hud.stats_top() + StatStrip.SIZE.y, hud.kid_rect().end.y) + 24.0  # 让开左上的成长账、孩子的小牌
 	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - 70.0 - box_top)
@@ -2048,6 +2083,11 @@ func _refresh_partner() -> void:
 	if action_btn.visible and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": their_name}
+	if said != "":
+		# 走出画面了：纸条贴在屏幕边那个圆的里侧
+		var inward := -d.normalized()
+		var side := Vector2(signf(inward.x), 0.0) if absf(inward.x) >= absf(inward.y) else Vector2(0.0, signf(inward.y))
+		hud.speech = {"text": said, "at": (edge + side * 40.0).round(), "side": side, "color": color}
 
 
 static func _dict(v: Variant) -> Dictionary:
@@ -2172,6 +2212,7 @@ func _on_world_state(data: Dictionary) -> void:
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
+		_check_say(data)
 		_refresh_hud()
 	var ev: Variant = data.get("event")
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):

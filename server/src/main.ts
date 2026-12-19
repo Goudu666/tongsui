@@ -656,6 +656,9 @@ function worldView(s: LifelineMatch) {
     // tg：这次是搭伴做的；fr：这件事从第几段开始（比这一段早就撤不回了）；rd：这一段在路上花掉的分钟（过桥、坐车，客户端拿它把按钮灰掉）
     // pm：这个人自己的钟（段头 + 路上 + 一件一件做掉的）；sp：这一段一件一件做掉的分钟；did：刚当场结算的那一件（n 递增，见 types.ts 的 Did）
     actors[r] = a ? { x: r1(a.x), y: r1(a.y), act: a.action, spot: a.spot, sleep: a.asleep, seq: s.moveSeq[r] || 0, tg: !!a.together, fr: a.from, rd: worldRide(a, w.slot), pm: worldClock(w, a), sp: worldSpent(a, w.slot), did: a.did || null } : null;
+    // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
+    var said = a && s.pals ? palSayView(s.pals[r]) : null;
+    if (said) actors[r].say = said;
     var p = life.persons![r];
     needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
     money[r] = p.money;

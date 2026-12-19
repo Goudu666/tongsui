@@ -263,7 +263,7 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   const got = G("worldFinish")(s2, C, "qing");
   freeRand();
   const did = s2.world.actors.qing.did;
-  assert.ok(got && got.kind === "skill" && got.skill.id === "diploma", "结算返回到手那一条");
+  assert.ok(got.length === 1 && got[0].kind === "skill" && got[0].skill.id === "diploma", "结算返回到手那一条");
   assert.ok(did && did.n === didBefore + 1 && did.a === "night_class" && did.tie && did.tie.f === "sk_diploma" && did.tie.k === "本事", "did 上挂着那枚印：" + JSON.stringify(did));
   assert.equal(s2.world.actors.qing.action, null, "事做完了，手上空着");
   // 没上满的那一回：did 上是「上了几回」那行小字，不发长卷
@@ -271,7 +271,7 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   at(s3, "qing", "uni_night");
   s3.persons.qing.money = 50;
   assert.equal(G("worldAct")(s3, C, "qing", "uni_night", false).error, null);
-  assert.equal(G("worldFinish")(s3, C, "qing"), null, "头一回：没有长卷");
+  assert.equal(G("worldFinish")(s3, C, "qing").length, 0, "头一回：没有长卷");
   const did3 = s3.world.actors.qing.did;
   assert.ok(did3 && did3.tp && did3.tp[1] === k.times && !did3.tie, "did 上是回数：" + JSON.stringify(did3));
   console.log("✓ 整段押上：夜校照样记回数，上满考过拿到文凭 / 到手那条当场发出去 / did 上挂印和回数");

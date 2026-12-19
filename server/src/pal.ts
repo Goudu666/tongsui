@@ -248,7 +248,9 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   }
   // 5. 你在做正经事：多半过来一起
   var yours = palYourThing(pal, s, c);
-  if (yours && Math.random() < 0.8) { pal.joinedYou = true; return { spot: yours.spot, act: yours.act, why: "together" }; }
+  // 你做的是心里搁着的那桩要两个人一块儿的事（wish.ts），或者正好也是 TA 的那桩：一定来
+  var wished = !!yours && (wishWants(s, c, lifeOther(role), yours.act.id, true) || wishWants(s, c, role, yours.act.id));
+  if (yours && (wished || Math.random() < 0.8)) { pal.joinedYou = true; return { spot: yours.spot, act: yours.act, why: "together" }; }
   // 5½. 两个人分在两片（一个去了外地）：收到你的信就回一封，好些天没写了也写一封（原来电脑从不写信，那几年你的信等不到回音）
   var lastLetter = pal.letterTurn === undefined ? -1 : pal.letterTurn;
   if (s.turn > lastLetter && postApart(s, c, role)) {
@@ -391,7 +393,8 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 没看见你在做事就下一跳接着看（原来一段只看一回，你晚几秒开始做 TA 就看不见了）；看见了才定下来跟不跟
     var yours = palYourThing(pal, s, c);
     if (yours) {
-      if (Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
+      var wished2 = wishWants(s, c, lifeOther(role), yours.act.id, true) || wishWants(s, c, role, yours.act.id);
+      if (wished2 || Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
       pal.joinedYou = true;
     }
   }

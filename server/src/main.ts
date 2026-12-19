@@ -667,7 +667,7 @@ function worldView(s: LifelineMatch) {
     // fine：三项的百分制带一位小数（往下取整）。stats 按一位小数四舍五入，小时候一回只长零点几分，客户端靠它飘「+0.3」、攒着的那一截
     fine[r] = { body: lifeFinePoints(p.stats.body), mind: lifeFinePoints(p.stats.mind), charm: lifeFinePoints(p.stats.charm) };
     eff[r] = worldEfficiency(p);
-    goals[r] = lifeGoal(life, CONTENT, r);
+    goals[r] = wishTape(life, CONTENT, r); // 下一道关；关口都过完了就是心愿（wish.ts）
     var track = lifeTrack(CONTENT, p, age);
     var d = worldDuty(life, CONTENT, r);
     // open：现在还去不去得了（今天有、还没去、没迟到）。客户端靠它决定报到的点位上显示什么

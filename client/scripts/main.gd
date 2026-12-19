@@ -30,6 +30,7 @@ const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
 const Money := preload("res://scripts/ui/money.gd")
+const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
@@ -2111,13 +2112,17 @@ func _show_goal_detail() -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 16)
 		left.add_child(head)
-		Kit.chip(head, "下一个关口", my_c)
-		var when := _label(head, "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
+		var is_wish := bool(mine.get("wish", false))  # 关口都过完了，纸带上摆的是心愿（服务器 wish.ts）
+		Kit.chip(head, "心愿" if is_wish else "下一个关口", my_c)
+		var when := _label(head, WishCard.tally(mine) if is_wish else "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
 		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_label(left, str(mine.title), 64)
+		_label(left, "心里搁着的事" if is_wish else str(mine.title), 64)
 		Kit.rule(left)
 		for l in mine.lines:
-			left.add_child(GoalRow.new(l, GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
+			left.add_child(GoalRow.new(l, -1.0 if is_wish else GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
+			if is_wish:
+				_label(left, str(l.get("from", "")), 26, P.INK_SOFT)
+				continue
 			# 到时候谁能拉谁（考前就摆出来：要不要赌这一条，押时间时就能想）
 			var same: Variant = theirs if theirs is Dictionary and theirs.id == mine.id else null
 			var tl: Dictionary = GoalPanel.their_line(same, str(l.id))
@@ -2127,6 +2132,18 @@ func _show_goal_detail() -> void:
 				_label(left, Pull.theirs(tl.pull, str(names.get(_other(), P.ROLE_NAME[_other()]))), 26, their_c.darkened(0.25))
 		if theirs is Dictionary and theirs.id != mine.id:
 			_label(left, "%s 要过的是另一关：%s。" % [_role_text(_other()), str(theirs.title)], 30, P.INK_SOFT)
+		# 关口还在前头的时候，心愿挂在这道关上：摆在关口的线底下
+		var wishes := WishCard.of(mine) if not is_wish else {}
+		if not wishes.is_empty():
+			Kit.rule(left)
+			var wh := HBoxContainer.new()
+			wh.add_theme_constant_override("separation", 16)
+			left.add_child(wh)
+			Kit.chip(wh, "心愿", my_c)
+			var wt := _label(wh, WishCard.tally(wishes), 30, P.INK_SOFT)
+			wt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			for wl in wishes.get("lines", []):
+				left.add_child(GoalRow.new(wl, -1.0, my_c, their_c, true))
 	else:
 		Kit.chip(left, "往后的日子", my_c)
 		_label(left, "没有非过不可的关了", 56)
@@ -2138,7 +2155,7 @@ func _show_goal_detail() -> void:
 			continue
 		var row := {"id": k, "text": P.STAT_NAME[k], "by": "", "unit": "分", "have": _points(mine_stats[k]), "need": 0, "ok": true}
 		right.add_child(GoalRow.new(row, float(_points(their_stats[k])) if their_stats.has(k) else -1.0, my_c, their_c))
-	_label(right, "实心的点是你，空心的是 %s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
+	_label(right, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
 	_gap(right, 6)
 	_primary(right, "知道了", _close_modal)
 	_gap(modal_body, 4)
@@ -2471,6 +2488,8 @@ func _option_text(event_id: Variant, option_id: Variant) -> String:
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func _show_result(e: Dictionary) -> void:
 	match str(e.kind):
+		"wish":
+			_show_wish(e)
 		"mirror":
 			_show_mirror_result(e)
 		"milestone":
@@ -2505,7 +2524,16 @@ func _on_log_entries(data: Dictionary) -> void:
 			if day_card != null and modal.visible:
 				_held_logs.append(e)  # 一天的小结还在看：揭晓排在后面，别把这张卡盖掉
 				continue
-		if kind == "together":
+		if kind == "wish":
+			# 心愿（服务器 wish.ts）：我的弹一张卡（开着别的弹窗就排在后面）；对门了了一桩，一行字带过
+			if WishCard.mine(e, my_role):
+				if modal.visible:
+					_held_logs.append(e)
+				else:
+					_show_wish(e)
+			elif WishCard.is_done(e):
+				_toast("%s了了一桩心愿：%s" % [str(names.get(_other(), "TA")), str(_dict(e.get("wish")).get("title", ""))])
+		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
 			_show_result(e)
@@ -2820,6 +2848,14 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 
 
 ## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
+## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
+func _show_wish(e: Dictionary) -> void:
+	_open_modal()
+	WishCard.build(modal_body, e, my_role)
+	_primary(modal_body, "嗯", _close_modal)
+	_gap(modal_body, 4)
+
+
 func _show_after(e: Dictionary) -> void:
 	_open_modal()
 	var ev: Dictionary = events_by_id.get(e.events[my_role], {})

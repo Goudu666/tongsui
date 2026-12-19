@@ -831,7 +831,7 @@ func _show_spot_action() -> void:
 		cost = ["这一段的时间用完了" if float(mine.get("sp", 0)) > 0.0 else "路上把这一段花掉了"]
 	if offline_preview:
 		cost = ["联网之后才能做"]
-	_set_action("act", str(act.get("label", "")), " · ".join(cost), offline_preview or spent or bool(act.get("_late", false)))
+	_set_action("act", str(act.get("label", "")), fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), offline_preview or spent or bool(act.get("_late", false)))
 	# 剩的时间够做不止一回：旁边给一个「做到点」
 	if plain and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
 		fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[world.slot][1]))
@@ -864,6 +864,40 @@ static func learn_gain(goal: Dictionary, skill_id: String, use: Dictionary = {})
 					unit = str(l.get("unit", "分"))
 		g = (g as Dictionary).get("also")
 	return "学成「%s」低 %s" % [str(goal.get("title", "关口")), Money.amount(-best, unit)] if best < 0 else ""
+
+
+## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）
+func _action_sub_room() -> float:
+	return ACTION_SIZE.x - 36.0 - 112.0 - 4.0
+
+
+## 按钮底下那行小字（「一个钟头 · 精力 -4 · 长体魄、魅力 · 和 TA 搭伴」）摆不下时，不截尾巴——尾巴上是「和 TA 搭伴」「冲关口」，
+## 正是拿主意要看的——先拿掉最不耽误事的：精力（左上角那排圆里看得见）、「心情好」、要多久（做完钟自己会拨），再从倒数第二截往前拿。
+## 头一截带「学」字的（学费、上到第几回）和最后一截留到最后。拿到只剩一截还摆不下，交给省略号
+static func fit_parts(f: Font, parts: Array, fs: int, room: float, sep := " · ") -> String:
+	var keep: Array = parts.duplicate()
+	var fits := func(list: Array) -> bool:
+		return f.get_string_size(sep.join(list), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= room
+	while keep.size() > 1 and not fits.call(keep):
+		var drop := -1
+		for i in keep.size():
+			if str(keep[i]).begins_with("精力"):
+				drop = i
+				break
+		if drop < 0:
+			drop = keep.find("心情好")
+		if drop < 0 and (str(keep[0]).contains("钟头") or str(keep[0]).contains("分钟") or str(keep[0]).contains("刻钟")):
+			drop = 0
+		if drop < 0:
+			drop = keep.size() - 2 if keep.size() > 2 else 1
+		keep.remove_at(drop)
+	return sep.join(keep)
+
+
+## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
+## 孩子的关口不写：过关的是孩子，results 里的 track 还是爹妈自己那条（原来孩子中考的卡上写着「从今天起：做买卖。」）
+static func gate_track_line(kid_gate: bool, track_label: String) -> String:
+	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
 
 
 ## 一回正经事的按钮小字：「一个半钟头 · 精力 −10 · 长心智」。left 是这一段还剩的分钟，不够一整回就写只做一截
@@ -2795,8 +2829,9 @@ func _show_milestone_result(e: Dictionary) -> void:
 		if not reveals.is_empty():
 			said2.modulate.a = 0.0
 			late.append(said2)
-	if track_label != "":
-		var from := _label(box, "从今天起：%s。" % track_label, 30, P.INK_SOFT)
+	var track_line := gate_track_line(kid_gate, track_label)
+	if track_line != "":
+		var from := _label(box, track_line, 30, P.INK_SOFT)
 		if not reveals.is_empty():
 			from.modulate.a = 0.0
 			late.append(from)

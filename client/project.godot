@@ -33,6 +33,12 @@ common/drop_mouse_on_gui_input_disabled=true
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+; 导出的包里带上断行规则（ICU 数据，约 4 MB）。不带的话安装包和网页版里中文哪儿都能折，句号、逗号会落到行首；
+; 编辑器里自带这份数据，所以只在导出的包里才看得出来（2026-12-19 网页版试玩：「可你家从来不冷清 / 。」）
+locale/include_text_server_data=true
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

@@ -43,6 +43,8 @@ interface EventOption {
   score?: ScoreWeights;
   cost?: number;
   requires?: { flags?: string[]; notFlags?: string[] };
+  /** 下文：自己那件事（solo）选了这一项以后发生了什么，一句话（content/after/*.yaml，docs/AFTER.md）。挂了检定的选项读检定的 pass / fail */
+  after?: string;
   /** 标记不对的人看到的那句话（「家里拿不出这笔钱」）；不写就是「这条路不是给你留的」 */
   lock?: string;
   /** 和哪条路是同一条（花钱进的重点和考进去的同校）：两个人一个走这条、一个走那条，也算同路 */
@@ -622,6 +624,9 @@ interface WorldState {
   warm: boolean;
 }
 
+/** 一件事选完，身上变了多少。三项属性按百分制带一位小数（和成长账一个口径），饱、精、心和钱、亲近、默契是原数 */
+interface EventGot { body?: number; mind?: number; charm?: number; luck?: number; hunger?: number; energy?: number; mood?: number; money?: number; close?: number; sync?: number }
+
 interface LogEntry {
   turn: number;
   age: number;
@@ -649,6 +654,8 @@ interface LogEntry {
   gains?: { [R in Role]?: Partial<Stats> };
   /** 这件事里做过的检定 */
   checks?: { [R in Role]?: CheckResult };
+  /** 自己那件事（solo）选完以后这个人身上变了什么：结果卡底下那排小签读它（sim.ts → lifeGot）。没变的项不写 */
+  got?: { [R in Role]?: EventGot };
   /** 一天的小结：这一天收工时走在哪条路上（tracks 的 id），和上回记下的（关口的 results.track 或前面哪天的 track）不一样才有 */
   track?: { [R in Role]?: string };
   /** 一天的小结：每个人朝下一道关挪了多少（world.ts 的 worldDayGoal） */

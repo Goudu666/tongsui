@@ -28,6 +28,7 @@ const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
+const AfterCard := preload("res://scripts/ui/after_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
@@ -2473,6 +2474,13 @@ func _show_result(e: Dictionary) -> void:
 				var mine: Variant = e.get("checks", {}).get(my_role)
 				if mine != null:
 					_show_check_result(e, mine)
+				elif str(e.get("text", "")) != "":
+					_show_after(e)
+				else:
+					# 还没写下文的事：变了什么一行字带过，不多弹一张卡
+					var changed := AfterCard.line(AfterCard.mine(e, my_role))
+					if changed != "":
+						_toast(changed)
 			else:
 				var other := _other()
 				var ev: Dictionary = events_by_id.get(e.events[other], {})
@@ -2799,6 +2807,16 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Kit.rule(modal_body, Color(P.INK, 0.25))
 	_label(modal_body, str(c.get("text", "")), 44, P.INK)
+	AfterCard.add_tags(modal_body, AfterCard.mine(e, my_role), my_role)
+	_primary(modal_body, "嗯", _close_modal)
+	_gap(modal_body, 4)
+
+
+## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
+func _show_after(e: Dictionary) -> void:
+	_open_modal()
+	var ev: Dictionary = events_by_id.get(e.events[my_role], {})
+	AfterCard.build(modal_body, e, my_role, str(ev.get("title", "")), _option_text(e.events[my_role], e.choices[my_role]))
 	_primary(modal_body, "嗯", _close_modal)
 	_gap(modal_body, 4)
 

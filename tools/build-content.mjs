@@ -2,7 +2,8 @@
 // 把 content/ 下的 YAML 编译成：
 //   client/data/content.json         客户端读取（画地图、显示文字）
 //   server/src/content.generated.ts  服务端结算（Nakama JS 运行时不方便读文件，直接内联）
-// 另有 duet.yaml：两个人之间一抛一接的内容（搭上了 / 回话），挂到事件的 catches 和 content.duet 上；
+// 另有 after/*.yaml：自己那件事选了以后的下文，挂到选项的 after 上（docs/AFTER.md）；
+// duet.yaml：两个人之间一抛一接的内容（搭上了 / 回话），挂到事件的 catches 和 content.duet 上；
 // letters.yaml：分在两张图上的两个人写的信（content.letters，规则在 server/src/post.ts）
 // 包含：events/*.yaml 剧情事件、families.yaml 家庭、talents.yaml 天赋、map.yaml 地图与行动、endings.yaml 结局
 // 传承（server/src/legacy.ts）：heirlooms.yaml 老物件、remembered.yaml 街坊记住的事、events/legacy.yaml 隔世的事
@@ -696,6 +697,46 @@ const checks = [];
     checkDeltas(`${at}.fail.self`, ck.fail?.self, SELF_KEYS);
     for (const f of ck.fail?.flags ?? []) produced.add(f);
     checks.push({ event: ck.event, option: ck.option, stat: ck.stat, dc: ck.dc, pass: ck.pass ?? "", fail: { text: ck.fail?.text ?? "", self: ck.fail?.self ?? null, flags: ck.fail?.flags ?? null } });
+  }
+}
+
+// ---------- 下文（content/after/*.yaml，docs/AFTER.md）----------
+// 自己那件事（solo）选了以后发生了什么：{ 事件 id: { 选项 id: 一句话 } }，编进选项的 after，结算时写进日志的 text。
+// 和检定表一样单独放：不和写事件的人抢同一份 YAML。挂了检定的选项读检定的 pass / fail，这里不许再写。
+const AFTER_MAX = 30;
+const afterCover = Object.fromEntries(STAGES.map((st) => [st, { have: 0, need: 0 }]));
+{
+  const byId = new Map(events.map((e) => [e.id, e]));
+  const checked = new Set(checks.map((ck) => `${ck.event}.${ck.option}`));
+  const afterDir = join(root, "content", "after");
+  const seenAfter = new Set();
+  for (const file of readdirSync(afterDir).filter((f) => f.endsWith(".yaml")).sort()) {
+    for (const [eid, opts] of Object.entries(parse(readFileSync(join(afterDir, file), "utf8")) ?? {})) {
+      const at = `after/${file}#${eid}`;
+      const ev = byId.get(eid);
+      if (!ev) { errors.push(`${at}: 没有这个事件`); continue; }
+      if (ev.kind !== "solo") { errors.push(`${at}: 只有自己那件事（solo）写下文；默契事件写共鸣和错位，关口有揭晓`); continue; }
+      if (seenAfter.has(eid)) errors.push(`${at}: 这件事的下文写了两处`);
+      seenAfter.add(eid);
+      if (!opts || typeof opts !== "object" || Array.isArray(opts)) { errors.push(`${at}: 是 { 选项 id: 一句话 }`); continue; }
+      for (const [oid, text] of Object.entries(opts)) {
+        const o = ev.options.find((x) => x.id === oid);
+        if (!o) { errors.push(`${at}.${oid}: 事件没有这个选项`); continue; }
+        if (checked.has(`${eid}.${oid}`)) { errors.push(`${at}.${oid}: 这一项挂了检定，下文在 checks.yaml 的 pass / fail 里`); continue; }
+        if (typeof text !== "string" || !text.trim()) { errors.push(`${at}.${oid}: 要一句话`); continue; }
+        if ([...text].length > AFTER_MAX) errors.push(`${at}.${oid}: 下文不超过 ${AFTER_MAX} 个字（现在 ${[...text].length}）`);
+        if (text.trim() === o.text.trim()) errors.push(`${at}.${oid}: 下文不能照抄选项`);
+        o.after = text.trim();
+      }
+    }
+  }
+  for (const ev of events) {
+    if (ev.kind !== "solo") continue;
+    for (const o of ev.options) {
+      if (checked.has(`${ev.id}.${o.id}`)) continue;
+      afterCover[ev.stage].need++;
+      if (o.after) afterCover[ev.stage].have++;
+    }
   }
 }
 
@@ -1501,4 +1542,5 @@ console.log(`✓ ${events.length} 个事件  ` + STAGES.map((s) => `${s}:${by(s)
   `  |  ${families.length} 户人家  ${talents.length} 种天赋  ${map.zones.length} 个地点  ${map.actions.length} 种行动  ${tracks.length} 条路  ${milestones.length} 个关口` +
   `  |  主线 ${story.chapters.length} 章 ${new Set(story.events.map((e) => e.chapter + "." + e.beat)).size} 件（${story.events.length} 个变体）` +
   `  |  结局 ${endings.pair.length} 种 · 一生 ${endings.lives.length} 种  |  检定 ${checks.length} 处  |  搭上了 ${catchCount} 组` +
+  `  |  下文 ${STAGES.map((st) => `${st}:${afterCover[st].have}/${afterCover[st].need}`).join(" ")}` +
   `  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);

@@ -743,6 +743,26 @@ function lifeEntry(s: LifeState, kind: LogEntry["kind"], text: string): LogEntry
 }
 
 /** 结算一个事件（mirror 两人、solo 一人），返回日志 */
+/** 选之前、选之后各拍一张：属性按成长账的口径（百分制一位小数），别的是原数 */
+function lifeGotSnap(s: LifeState, p: Person): EventGot {
+  return {
+    body: lifeFinePoints(p.stats.body), mind: lifeFinePoints(p.stats.mind), charm: lifeFinePoints(p.stats.charm), luck: lifeFinePoints(p.stats.luck),
+    hunger: Math.round(p.needs.hunger), energy: Math.round(p.needs.energy), mood: Math.round(p.needs.mood),
+    money: Math.round(p.money), close: Math.round(s.bond.close), sync: Math.round(s.bond.sync),
+  };
+}
+
+/** 两张一比，只留变了的项；什么都没变就是 null */
+function lifeGot(a: EventGot, b: EventGot): EventGot | null {
+  var out: EventGot = {};
+  var any = false;
+  for (var k in b) {
+    var d = Math.round(((b as any)[k] - (a as any)[k]) * 10) / 10;
+    if (d) { (out as any)[k] = d; any = true; }
+  }
+  return any ? out : null;
+}
+
 function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var ev = lifeFindEvent(c, pe.eventId);
   var entry = lifeEntry(s, pe.kind, "");
@@ -810,6 +830,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (near) entry.results[role]!.near = near;
     } else {
       // 检定：这个选项成不成，看本事也看运气（见 growth.ts → growthResolveCheck）
+      var before = pe.kind === "solo" ? lifeGotSnap(s, me) : null;
       var out = growthResolveCheck(s, c, pe, ev, o, role, entry);
       if (o.cost) me.money = Math.max(0, me.money - o.cost); // 主线、普通事件里花的钱（选之前已经按积蓄上过锁）
       lifeApplySelf(me, out.self, grow);
@@ -821,6 +842,12 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (ok && o.effects.money) me.money += o.effects.money; // 没成就没有这笔钱
       lifeAddFlags(me, out.flags);
       lifeAddFlags(me, also2);
+      if (before) {
+        // 自己那件事：选了以后发生了什么（下文）、身上变了什么。挂了检定的那句已经在 entry.text 里了
+        if (!entry.text && o.after) entry.text = o.after;
+        var got = lifeGot(before, lifeGotSnap(s, me));
+        if (got) { if (!entry.got) entry.got = {}; entry.got[role] = got; }
+      }
     }
     if (pe.shadow.indexOf(role) < 0) {
       for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;

@@ -281,7 +281,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
       text: 躺在凉席上数星星
       tags: [gentle]                     # 性格标签，训练影子
       effects:
-        self:  { mood: 10, mind: 1 }     # 属性 body/mind/charm/luck（0~10）+ 需求 hunger/energy/mood/clean（0~100）
+        self:  { mood: 10, mind: 1 }     # 属性 body/mind/charm/luck（0~10）+ 需求 hunger/energy/mood（0~100；clean 11-11 砍了，再写会报错）
         other: { mood: 5 }               # 对对方的影响
         bond:  { sync: 1, close: 1 }     # sync 默契 / close 亲近 / distance 距离
         flags: [saw_stars]

@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "f8f562315c48",
+ "version": "06e8de8919a5",
  "events": [
   {
    "id": "m_rise",
@@ -29,7 +29,7 @@ var CONTENT: Content = {
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 9.3,
+     "min": 9,
      "requires": {
       "flags": [
        "job_desk"
@@ -91,7 +91,7 @@ var CONTENT: Content = {
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "job_pull"
@@ -142,7 +142,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "flags": [
        "job_teach"
@@ -436,7 +436,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 9,
+     "min": 8.8,
      "requires": {
       "flags": [
        "left_city"
@@ -527,7 +527,7 @@ var CONTENT: Content = {
      "score": {
       "mind": 1
      },
-     "min": 9.5,
+     "min": 9.2,
      "cost": 20,
      "requires": {
       "notFlags": [
@@ -652,7 +652,7 @@ var CONTENT: Content = {
       "body": 0.5,
       "mind": 0.5
      },
-     "min": 8.7,
+     "min": 8.5,
      "requires": {
       "notFlags": [
        "job_craft",
@@ -711,7 +711,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.6,
+     "min": 8.4,
      "cost": 25,
      "requires": {
       "flags": [
@@ -831,7 +831,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_desk",
@@ -876,7 +876,7 @@ var CONTENT: Content = {
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_pull",
@@ -914,7 +914,7 @@ var CONTENT: Content = {
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 8.6,
+     "min": 8.4,
      "requires": {
       "flags": [
        "job_teach",
@@ -1202,7 +1202,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "left_city",
@@ -1293,7 +1293,7 @@ var CONTENT: Content = {
       "charm": 0.3,
       "body": 0.3
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "notFlags": [
        "rank1",
@@ -1334,7 +1334,7 @@ var CONTENT: Content = {
       "charm": 0.7,
       "luck": 0.3
      },
-     "min": 8.9,
+     "min": 8.6,
      "requires": {
       "flags": [
        "rank1"
@@ -1382,7 +1382,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.2,
+     "min": 9,
      "cost": 40,
      "requires": {
       "flags": [
@@ -48208,7 +48208,7 @@ var CONTENT: Content = {
     {
      "id": "key_aid",
      "text": "拿助学金，进重点班",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -48390,7 +48390,7 @@ var CONTENT: Content = {
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进年级前三",
      "flags": [
       "junior_top",
@@ -48437,7 +48437,7 @@ var CONTENT: Content = {
     {
      "id": "far_aid",
      "text": "拿助学金，过桥上重点",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -48719,7 +48719,7 @@ var CONTENT: Content = {
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进全区前五十",
      "flags": [
       "senior_top"
@@ -49513,7 +49513,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "requires": {
       "flags": [
        "fam_rich",
@@ -49548,7 +49548,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -49587,7 +49587,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -50573,7 +50573,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9,
+     "min": 8.8,
      "tags": [
       "competitive"
      ],
@@ -50926,7 +50926,7 @@ var CONTENT: Content = {
      "score": {
       "body": 1
      },
-     "min": 8.5,
+     "min": 8.4,
      "tags": [
       "patient"
      ],
@@ -90816,6 +90816,11 @@ var CONTENT: Content = {
    },
    "floor": 0.06,
    "learnFloor": 0.35,
+   "top": {
+    "from": 8.7,
+    "floor": 0.03,
+    "pow": 3
+   },
    "bornWeight": 0.4,
    "plasticity": {
     "childhood": {

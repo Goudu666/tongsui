@@ -579,7 +579,7 @@ const rules = load("rules.yaml");
   };
   // 可以不写的：bond.pullMoneyBy（塞钱的上限按塞的那个人的家境，docs/MEANS.md 第九节）、locks（锁上那句按标记换）
   // daily.flagDuty：带着某个标记的人日程跟着变（server/src/outside.ts），点位等地图读完再查
-  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight", "truant", "learnFloor"] };
+  const optional = { bond: ["pullMoneyBy"], daily: ["flagDuty"], growth: ["chosenWeight", "truant", "learnFloor", "top"] };
   checkKeys("rules", rules, [...Object.keys(need), "locks"]);
   for (const [sec, keys] of Object.entries(need)) {
     if (!rules?.[sec]) { errors.push(`rules.yaml: 缺少 ${sec}`); continue; }
@@ -594,6 +594,11 @@ const rules = load("rules.yaml");
       if (v === undefined || typeof v === "number") continue;
       if (typeof v !== "object" || STAGES.some((st) => typeof v[st] !== "number" || !(v[st] > 0))) errors.push(`rules.yaml: growth.${k} 要么写一个数，要么五个阶段（${STAGES.join(" / ")}）都写正数`);
     }
+  }
+  // growth.top：越到顶越难长（server/src/growth.ts → growthTop）。from 在 5~10 之间（再低童年的三道关就跟着变了），floor 在 0~1 之间
+  {
+    const t = rules?.growth?.top;
+    if (t !== undefined && !(t && typeof t.from === "number" && t.from >= 5 && t.from < 10 && typeof t.floor === "number" && t.floor > 0 && t.floor <= 1 && (t.pow === undefined || (typeof t.pow === "number" && t.pow >= 1 && t.pow <= 4)) && Object.keys(t).every((k) => ["from", "floor", "pow"].includes(k)))) errors.push("rules.yaml: growth.top 要写 { from: 5~10, floor: 0~1, pow: 1~4（可以不写） }");
   }
   // growth.chosenWeight：自己挑的事在这几岁再乘 x（server/src/growth.ts → growthChosenWeight）。几段不能叠，x 在 1~3 之间（太大关口就只看谁肯熬）
   {

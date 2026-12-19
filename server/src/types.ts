@@ -240,6 +240,12 @@ interface Rules {
     floor: number;
     /** 上课学一样本事（带 learns 的行动）时，底子那一项最少按这个数算（skill.ts）。不写就和别的事一样按 floor */
     learnFloor?: number;
+    /**
+     * 越到顶越难长：属性过了 from 以后，长的再乘一个从 1 往 floor 走的数，到 10 正好是 floor（pow 是弯的程度，不写是直线）。
+     * 少年以后 room 放宽、日常按阶段加重（turnWeight），没有这一条的话认真的人二十几岁就顶到 100，往后几十年「+心智」全是空的。
+     * 老内容没写就不乘
+     */
+    top?: { from: number; floor: number; pow?: number };
     /** 底子里出身占多少：1 = 完全看出生时的属性，0 = 人人一样 */
     bornWeight: number;
     plasticity: { [S in Stage]: Stats };

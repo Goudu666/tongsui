@@ -29,6 +29,7 @@ const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
@@ -808,7 +809,7 @@ func _show_spot_action() -> void:
 		if gain != "":
 			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
 	if int(act.get("money", 0)) < 0:
-		cost.append("%d 块" % -int(act.money))
+		cost.append(Money.cost(-float(act.money)))
 	if str(act.get("id", "")) == "letter":
 		cost.append("明天早上到 TA 手里")
 	# TA 这一段也在这儿做同一件事：现在去做就是搭伴，两个人都长得快
@@ -858,7 +859,7 @@ static func learn_gain(goal: Dictionary, skill_id: String, use: Dictionary = {})
 					best = int(h.d)
 					unit = str(l.get("unit", "分"))
 		g = (g as Dictionary).get("also")
-	return "学成「%s」低 %d %s" % [str(goal.get("title", "关口")), -best, unit] if best < 0 else ""
+	return "学成「%s」低 %s" % [str(goal.get("title", "关口")), Money.amount(-best, unit)] if best < 0 else ""
 
 
 ## 一回正经事的按钮小字：「一个半钟头 · 精力 −10 · 长心智」。left 是这一段还剩的分钟，不够一整回就写只做一截
@@ -890,7 +891,7 @@ static func act_cost(act: Dictionary, left: float, needs_factor := 1.0) -> Array
 	elif float(_dict(act.get("needs")).get("mood", 0.0)) >= 8.0:
 		out.append("心情好")
 	if int(act.get("money", 0)) > 0:
-		out.append("挣 %d 块" % int(act.money))
+		out.append(Money.earn(float(act.money)))
 	return out
 
 
@@ -1839,6 +1840,7 @@ func _enter_world() -> void:
 	world.set_stage(_stage_shown)
 	world.set_look(_era_look())
 	world.age = int(t.age)
+	Money.set_age(int(t.age))
 	world.set_home_look(_home_wealth(), Era.decade(_era_now()))
 	world.net = null if offline_preview else net
 	world.move_report.connect(_on_move_report)
@@ -1865,6 +1867,10 @@ func _leave_world() -> void:
 	_era_queue.clear()
 
 
+## 十八岁那张过场卡上多交代的一句：兜里的零花钱换成折子，数从此按年写（ui/money.gd，docs/MONEY.md）
+const MONEY_NOTE := "家里把折子交到你手上。往后一天富余一块，折子上一年多三百。"
+
+
 ## 人生阶段变了：整版墨盖下来，写上年纪，盖住的时候换外观和纸色
 func _grow_up(t: Dictionary) -> void:
 	var stage := str(t.stage)
@@ -1874,7 +1880,7 @@ func _grow_up(t: Dictionary) -> void:
 	fx.stage_card("%d 岁" % int(t.age), _era_name(stage), P.INK, func():
 		if world != null:
 			world.set_stage(stage)
-			world.set_look(_era_look()))
+			world.set_look(_era_look()), MONEY_NOTE if stage == "young" else "")
 
 
 ## 两家的家境（屋里怎么摆）：0 清贫 1 小康 2 殷实，看投的那户人家（WEALTH_NAME 一样的读法）。
@@ -1938,6 +1944,7 @@ func _refresh_hud() -> void:
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	hud.time_label = Era.hud_label(str(t.label), _era_now())
 	hud.stage = str(t.stage)
+	Money.set_age(int(t.age))
 	if world != null:
 		world.age = int(t.age)
 		# 年代换了（九十年代 → 千禧年头上）：街上换一套，印一回。正在长大的墨卡下面就等它揭开时一起换
@@ -1974,7 +1981,7 @@ func _refresh_hud() -> void:
 	if needs.is_empty() and life.get("persons") != null:
 		needs = life.persons[my_role].needs
 	hud.needs = needs
-	hud.money = int(last_world.get("money", {}).get(my_role, 0))
+	hud.money = float(last_world.get("money", {}).get(my_role, 0))
 	var my_stats: Dictionary = _dict(_dict(last_world.get("stats")).get(my_role))
 	stat_strip.stats = my_stats
 	stat_strip.fine = _dict(_dict(last_world.get("fine")).get(my_role))

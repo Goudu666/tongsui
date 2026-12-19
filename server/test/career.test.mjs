@@ -134,7 +134,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
     // 本事够、钱不够（要本钱的那几行）：理由是积蓄
     if (UP[j].cost) {
       const m = lifeAt(13, 26, { flags: [j], stat: 9.9, money: 0 });
-      assert.match(meet(m, "qing", "m_rise")[UP[j].id], /积蓄 0 块，要 \d+ 块/, `${j}：${UP[j].id} 钱不够，写差多少`);
+      assert.match(meet(m, "qing", "m_rise")[UP[j].id], /积蓄 0 块，要 [\d.]+ (块|万)/, `${j}：${UP[j].id} 钱不够，写差多少`);
     }
 
     // 目标条：22~25 岁看着的是 26 岁这关，只摆自己这行的线

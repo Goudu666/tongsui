@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "99237b67d4fb",
+ "version": "8bedf59aeaba",
  "events": [
   {
    "id": "m_rise",
@@ -6360,7 +6360,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "一沓钱",
-   "text": "家里老人住了院。楼里知道了，这家五块那家十块，二门的婶子挨家收齐，装在信封里送上门。",
+   "text": "家里老人住了院。楼里知道了，这家一份那家一份，二门的婶子挨家收齐，装在信封里送上门。",
    "options": [
     {
      "id": "take",
@@ -15465,7 +15465,7 @@ var CONTENT: Content = {
     },
     {
      "id": "fee",
-     "text": "收他两块钱",
+     "text": "照价收钱",
      "tags": [
       "competitive"
      ],
@@ -15478,7 +15478,7 @@ var CONTENT: Content = {
       "flags": [],
       "money": 2
      },
-     "after": "他掏了两块。下楼的时候拿报纸把刀裹上了。"
+     "after": "他掏了钱。下楼的时候拿报纸把刀裹上了。"
     },
     {
      "id": "water",
@@ -15774,7 +15774,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "背面的字",
-   "text": "收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出价八块。",
+   "text": "收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出了个价。",
    "options": [
     {
      "id": "sell",
@@ -15791,7 +15791,7 @@ var CONTENT: Content = {
       "flags": [],
       "money": 8
      },
-     "after": "八块钱在兜里。收旧货的把它扔进了铁皮桶。"
+     "after": "钱在兜里。收旧货的把它扔进了铁皮桶。"
     },
     {
      "id": "ask",
@@ -32187,8 +32187,7 @@ var CONTENT: Content = {
       },
       "other": {},
       "bond": {},
-      "flags": [],
-      "money": 2
+      "flags": []
      },
      "after": "你把它们展开，上头的折痕成了十字。"
     },
@@ -32198,7 +32197,6 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
      "effects": {
       "self": {
        "mood": 6
@@ -64130,7 +64128,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "贷款单子",
-   "text": "放暑假，同宿舍的约着去爬山，住两晚，一人十二块。你的助学贷款单子还压在枕头底下。",
+   "text": "放暑假，同宿舍的约着去爬山，住两晚，车钱店钱一人一份。你的助学贷款单子还压在枕头底下。",
    "options": [
     {
      "id": "go",
@@ -64227,12 +64225,12 @@ var CONTENT: Content = {
      "laid_off"
     ]
    },
-   "title": "多出来的三块",
-   "text": "干到第二年，工钱头一回涨了，一个月多出三块。你在灯底下算：照说好的，这三块里有一块是家里的。",
+   "title": "多出来的那点",
+   "text": "干到第二年，工钱头一回涨了。你在灯底下算：照说好的，多出来的里头有一份是家里的。",
    "options": [
     {
      "id": "all",
-     "text": "三块全寄回去",
+     "text": "多出来的全寄回去",
      "tags": [
       "responsible"
      ],
@@ -64251,7 +64249,7 @@ var CONTENT: Content = {
     },
     {
      "id": "two",
-     "text": "寄两块，留一块",
+     "text": "寄一多半，留个零头",
      "tags": [
       "gentle"
      ],
@@ -64266,11 +64264,11 @@ var CONTENT: Content = {
        "rx_tp_sent_more"
       ]
      },
-     "after": "留下的那一块，你买了双袜子。"
+     "after": "留下的那点零头，你买了双袜子。"
     },
     {
      "id": "school",
-     "text": "留两块，买本技术书",
+     "text": "留下，买本技术书",
      "tags": [
       "competitive"
      ],
@@ -64779,12 +64777,12 @@ var CONTENT: Content = {
      "rx_tp_came"
     ]
    },
-   "title": "一人十块",
-   "text": "班长过生日，老同学凑钱买礼，一人十块。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」",
+   "title": "一人一份",
+   "text": "班长过生日，老同学凑钱买礼，一人一份。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」",
    "options": [
     {
      "id": "insist",
-     "text": "硬把十块塞过去",
+     "text": "硬把自己那份塞过去",
      "tags": [
       "competitive"
      ],
@@ -78823,12 +78821,12 @@ var CONTENT: Content = {
      "parent_gone"
     ]
    },
-   "title": "垫上的两块",
-   "text": "便利店的小伙子叫住你：「你爸下午来买药，差两块钱，我先垫上了。」",
+   "title": "垫上的药钱",
+   "text": "便利店的小伙子叫住你：「你爸下午来买药，钱没带够，我先垫上了。」",
    "options": [
     {
      "id": "pay",
-     "text": "把账结了，多放两块",
+     "text": "把账结了，多放一点",
      "tags": [
       "responsible"
      ],
@@ -91801,7 +91799,7 @@ var CONTENT: Content = {
   },
   "gate": {
    "pull": "{b}差 {x} 分。{a}把自己那份往这边推了推，两个人一块儿过去了。",
-   "money": "{b}差 {x} 块。{a}没吭声，把钱塞进了{b}的兜里。",
+   "money": "{b}差 {x}。{a}没吭声，把钱塞进了{b}的兜里。",
    "miss": "{a}走了别的路。{b}一个人够不着那条，走了「{o}」。",
    "reunion": "各走各的{x}年，到这儿又走到一条路上了。",
    "pullMemory": "拉了一把",

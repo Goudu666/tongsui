@@ -307,7 +307,7 @@
       tags: [responsible]
       effects: { self: { charm: 0.3, energy: -6 } }
     - id: fee
-      text: 收他两块钱
+      text: 照价收钱
       tags: [competitive]
       effects: { self: { mood: 2 }, money: 2 }
     - id: water
@@ -393,7 +393,7 @@
   weight: 8
   requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_kept] }
   title: 背面的字
-  text: 收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出价八块。
+  text: 收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出了个价。
   options:
     - id: sell
       text: 卖给他

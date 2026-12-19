@@ -105,15 +105,17 @@ func print_in(duration := 0.6, color := P.PAPER) -> void:
 	_tween.tween_callback(func(): _sheet.visible = false)
 
 
-## 长大了。swap 在整版盖住以后调用（换精灵、换年代都放这里）
-func stage_card(big: String, small: String, color: Color, swap := Callable()) -> void:
+## 长大了。swap 在整版盖住以后调用（换精灵、换年代都放这里）；note 是年纪底下多交代的一句（十八岁：钱从此按年算）
+func stage_card(big: String, small: String, color: Color, swap := Callable(), note := "") -> void:
 	_busy_card = true
 	for c in _card.get_children():
 		c.queue_free()
 	var specs: Array = [[small, 40, Color(P.PAPER, 0.75)], [big, 150, P.PAPER]]
+	if note != "":
+		specs.append([note, 32, Color(P.PAPER, 0.8)])
 	var extra: Array = card_hook.call() if card_hook.is_valid() else []
 	var report: Variant = report_hook.call() if report_hook.is_valid() else null
-	var hold := 1.5 + (1.2 if not extra.is_empty() else 0.0)
+	var hold := 1.5 + (1.2 if not extra.is_empty() else 0.0) + (1.4 if note != "" else 0.0)
 	if report is Control:
 		hold = maxf(hold, 4.6)
 	_show_card(specs + extra, color, swap, hold, report if report is Control else null)

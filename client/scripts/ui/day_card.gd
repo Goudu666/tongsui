@@ -6,6 +6,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
+const Money := preload("res://scripts/ui/money.gd")
 
 const DAY_FROM := 390.0   ## 06:30
 const DAY_TO := 1320.0    ## 22:00
@@ -83,7 +84,7 @@ static func goal_block(parent: Container, g: Dictionary, color: Color) -> void:
 static func skill_line(g: Dictionary) -> String:
 	var unit := str(g.get("unit", "分"))
 	if g.has("need0") and int(g.need0) > int(g.get("need", 0)):
-		return "今天学到手一样本事，这条线低了 %d %s。" % [int(g.need0) - int(g.get("need", 0)), unit]
+		return "今天学到手一样本事，这条线低了 %s。" % Money.amount(int(g.need0) - int(g.get("need", 0)), unit)
 	if bool(g.get("ok", false)):
 		return ""
 	var hint := GoalPanel.skill_text({"sk": g.get("sk"), "unit": unit})
@@ -93,22 +94,21 @@ static func skill_line(g: Dictionary) -> String:
 ## 照这样还要几个日子，来不来得及。纯文字，单测好测
 static func pace_text(g: Dictionary) -> String:
 	var turns := int(g.get("turns", 0))
-	var short := int(g.get("need", 0)) - int(g.get("have", 0))
-	var unit := str(g.get("unit", "分"))
+	var short := Money.amount(int(g.get("need", 0)) - int(g.get("have", 0)), str(g.get("unit", "分")))
 	if bool(g.get("ok", false)):
 		return "这条线已经够着了。还想往上够，就看还剩的日子。" if turns > 0 else "这条线够着了。"
 	if turns <= 0:
-		return "还差 %d %s，明天就是那一天了。" % [short, unit]  # 没有日子了：分数线看的是考场上的发挥，不说够不够得着
+		return "还差 %s，明天就是那一天了。" % short  # 没有日子了：分数线看的是考场上的发挥，不说够不够得着
 	if not g.has("pace"):
-		return "还差 %d %s。今天没往上挪，还剩 %d 个日子。" % [short, unit, turns]
+		return "还差 %s。今天没往上挪，还剩 %d 个日子。" % [short, turns]
 	var pace := int(g.pace)
 	if pace <= turns:
-		return "还差 %d %s。照今天这样，再过 %d 个日子就够上了，来得及。" % [short, unit, pace]
+		return "还差 %s。照今天这样，再过 %d 个日子就够上了，来得及。" % [short, pace]
 	# 一天顶多挪出今天的两倍（今天只押了一两段、明天歇着能整天押上）：要的比这还多，就别说「加把劲」了，
 	# 照实说这一回多半够不着，指一条近一点、够得着的（服务器的 alt，world.ts → worldDayAlt）
 	if pace > turns * OUT_OF_REACH:
-		return "还差 %d %s。照今天这样要 %d 个日子，只剩 %d 个，这一回多半够不着了。%s" % [short, unit, pace, turns, alt_text(_d(g.get("alt")))]
-	return "还差 %d %s。照今天这样要 %d 个日子，可只剩 %d 个了，得再加把劲。" % [short, unit, pace, turns]
+		return "还差 %s。照今天这样要 %d 个日子，只剩 %d 个，这一回多半够不着了。%s" % [short, pace, turns, alt_text(_d(g.get("alt")))]
+	return "还差 %s。照今天这样要 %d 个日子，可只剩 %d 个了，得再加把劲。" % [short, pace, turns]
 
 
 ## 「这一回多半够不着了」后面那半句：近一点、够得着的那条线（没有就让人自己看纸带）
@@ -117,16 +117,22 @@ static func alt_text(alt: Dictionary) -> String:
 		return "看看纸带上近一点的线。"
 	if bool(alt.get("ok", false)):
 		return "「%s」已经够着了，先守住它。" % str(alt.get("line", ""))
-	return "近一点的是「%s」，还差 %d %s。" % [str(alt.get("line", "")), int(alt.get("need", 0)) - int(alt.get("have", 0)), str(alt.get("unit", "分"))]
+	return "近一点的是「%s」，还差 %s。" % [str(alt.get("line", "")), Money.amount(int(alt.get("need", 0)) - int(alt.get("have", 0)), str(alt.get("unit", "分")))]
 
 
 ## TA 那边一行字
 static func goal_line(g: Dictionary) -> String:
-	var short := int(g.get("need", 0)) - int(g.get("have", 0))
+	var unit := str(g.get("unit", "分"))
 	if bool(g.get("ok", false)):
 		return "%s，%s已经够着了" % [str(g.get("title", "")), str(g.get("line", ""))]
 	var moved := int(g.get("have", 0)) - int(g.get("have0", 0))
-	return "离%s「%s」还差 %d %s%s" % [str(g.get("title", "")), str(g.get("line", "")), short, str(g.get("unit", "分")), ("，今天 +%d" % moved) if moved > 0 else ""]
+	var short := Money.amount(int(g.get("need", 0)) - int(g.get("have", 0)), unit)
+	return "离%s「%s」还差 %s%s" % [str(g.get("title", "")), str(g.get("line", "")), short, ("，今天 %s" % moved_text(moved, unit)) if moved > 0 else ""]
+
+
+## 今天挪了多少：分照旧「+3」，钱带单位「+7200 块」
+static func moved_text(moved: int, unit: String) -> String:
+	return Money.signed_text(moved) if unit == "块" else "+%d" % moved
 
 
 static func countdown(turns: int) -> String:
@@ -225,9 +231,11 @@ class GoalBar extends Control:
 		var lx: float = xs.call(need)
 		draw_line(Vector2(lx, top - 8.0), Vector2(lx, top + h + 8.0), P.INK, 3.0)
 		var moved := int(have) - int(have0)
-		var head := "%s　%d%s%s" % [label, int(have), unit, ("（今天 +%d）" % moved) if moved > 0 else ""]
+		var have_s := Money.text(have) if unit == "块" else "%d%s" % [int(have), unit]
+		var moved_s: String = Money.signed_text(moved) if unit == "块" else "+%d" % moved
+		var head := "%s　%s%s" % [label, have_s, ("（今天 %s）" % moved_s) if moved > 0 else ""]
 		# 这一行右边没别的东西：给满整宽（原来只给四分之三，「一口气背完一首长诗　21分（今天 +1）」的右括号被切掉）
 		draw_string(f, Vector2(0, 28.0), head, HORIZONTAL_ALIGNMENT_LEFT, size.x, P.FS_LABEL, P.INK)
-		var need_s := "线 %d" % int(need)
+		var need_s := "线 %s" % (Money.text(need) if unit == "块" else str(int(need)))
 		var nw := f.get_string_size(need_s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
 		draw_string(f, Vector2(clampf(lx - nw / 2.0, 0.0, size.x - nw), top + h + 30.0), need_s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID)

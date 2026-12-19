@@ -11,6 +11,7 @@ extends Control
 ## 横屏优先：高度固定 HEIGHT，宽度按站数算（约五千像素），外面套一层横向滚动（见 view()）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
@@ -478,7 +479,7 @@ func _draw_homes() -> void:
 func _score_text(road: Dictionary) -> String:
 	var parts: Array = []
 	if road.get("score") != null:
-		parts.append("%d %s" % [int(road.score), str(road.unit)])
+		parts.append(Money.amount(int(road.score), str(road.unit), true))  # 论钱的关口都在成年以后：按年写
 	if road.get("grade") != null:
 		parts.append(str(road.grade))
 	if bool(road.get("shadow", false)):

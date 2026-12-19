@@ -1570,9 +1570,48 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
   if (String(f).startsWith("owe_") && !circle.owes.includes(f)) errors.push(`events#${e.id}.${o.id}: 人情 "${f}" 不在 circle.yaml 的 owes 里`);
 }
 
+// ---------- 一个人过时对门的那个人（pal.yaml，规则在 server/src/pal.ts，说明见 docs/PAL.md） ----------
+const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "sleep"];
+const PAL_WITH_ACT = ["invite", "invite_wish", "invite_yours", "again"];
+const palRaw = load("pal.yaml") ?? {};
+checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "lines"]);
+checkKeys("pal.yaml.invite", palRaw.invite, ["perDay", "wishPerDay", "chance", "closeAt", "closeChance", "wish", "yours", "near"]);
+checkKeys("pal.yaml.follow", palRaw.follow, ["own", "wish", "invite"]);
+checkKeys("pal.yaml.linger", palRaw.linger, ["chance", "seconds"]);
+checkKeys("pal.yaml.lines", palRaw.lines, PAL_LINES);
+const pal = {
+  invite: { perDay: 1, wishPerDay: 2, chance: 0.2, closeAt: 60, closeChance: 0.3, wish: 0.8, yours: 0.6, near: 110, ...(palRaw.invite ?? {}) },
+  follow: { own: 0.6, wish: 0.45, invite: 0.5, ...(palRaw.follow ?? {}) },
+  linger: { chance: 0, seconds: 0, ...(palRaw.linger ?? {}) },
+  lines: palRaw.lines ?? {},
+};
+{
+  const chance = (at, v) => { if (!(isNum(v) && v >= 0 && v <= 1)) errors.push(`pal.yaml.${at}: 是个可能（0 ~ 1）`); };
+  for (const k of ["chance", "closeChance", "wish", "yours"]) chance(`invite.${k}`, pal.invite[k]);
+  for (const k of ["own", "wish", "invite"]) chance(`follow.${k}`, pal.follow[k]);
+  chance("linger.chance", pal.linger.chance);
+  for (const k of ["perDay", "wishPerDay"]) if (!(Number.isInteger(pal.invite[k]) && pal.invite[k] >= 0 && pal.invite[k] <= 5)) errors.push(`pal.yaml.invite.${k}: 一天最多约几回（0 ~ 5 的整数；一天只有五段）`);
+  if (!(isNum(pal.invite.near) && pal.invite.near >= 40 && pal.invite.near <= 400)) errors.push("pal.yaml.invite.near: 走到跟前多近再开口（40 ~ 400 像素）");
+  if (!(isNum(pal.invite.closeAt) && pal.invite.closeAt >= 0 && pal.invite.closeAt <= 100)) errors.push("pal.yaml.invite.closeAt: 亲近到多少算走得近（0 ~ 100）");
+  if (!(isNum(pal.linger.seconds) && pal.linger.seconds >= 0 && pal.linger.seconds <= 10)) errors.push("pal.yaml.linger.seconds: 多想几秒（0 ~ 10；再长就是让人干等）");
+  for (const k of PAL_LINES) {
+    const list = pal.lines[k];
+    if (!Array.isArray(list) || !list.length) { errors.push(`pal.yaml.lines.${k}: 至少写一句`); continue; }
+    list.forEach((t, i) => {
+      const at = `pal.yaml.lines.${k}[${i}]`;
+      if (typeof t !== "string" || !t.trim()) return errors.push(`${at}: 要是一句话`);
+      const bare = t.replace("{act}", "");
+      if (bare.includes("{") || bare.includes("}")) errors.push(`${at}: 只认 {act} 这一个空，一句里只能有一处`);
+      if (PAL_WITH_ACT.includes(k) !== t.includes("{act}")) errors.push(`${at}: ${PAL_WITH_ACT.includes(k) ? "约人的话要带 {act}（约的是哪件事）" : "这一句不是约人的，不带 {act}"}`);
+      if ([...bare].length > 20) errors.push(`${at}: 太长了（${[...bare].length} 字，{act} 不算，最多 20）：要冒在头顶上`);
+      if (/[他她]/.test(t)) errors.push(`${at}: 不写他 / 她（docs/AFTER.md 第三节）`);
+    });
+  }
+}
+
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, pal };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

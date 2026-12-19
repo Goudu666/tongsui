@@ -24,6 +24,7 @@ const ServerConfig := preload("res://scripts/net/config.gd")
 const ServerSettings := preload("res://scripts/ui/server_settings.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
@@ -105,6 +106,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
@@ -128,6 +130,7 @@ const TOAST_ANCHOR := 0.72  ## 提示条平时在屏高这么多的地方；开�
 
 func _ready() -> void:
 	duet = DuetUI.new(self)
+	tandem = TandemUI.new(self)
 	legacy = LegacyUI.new(self)
 	_load_content()
 	_build_layers()
@@ -1246,6 +1249,7 @@ func _make_net() -> void:
 		net.log_entries.connect(_on_log_entries)
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
+		net.tandem_beat.connect(tandem.on_beat)
 
 
 # ======================================================================
@@ -2144,6 +2148,7 @@ func _on_world_state(data: Dictionary) -> void:
 		if not (live is Dictionary and str(live.get("eventId", "")) == str(_dict(_held_event.get("event")).get("eventId", "-"))):
 			_held_event = {}
 	juice.on_world(data)
+	tandem.on_world(data)
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
@@ -2173,6 +2178,10 @@ func _on_event_started(data: Dictionary) -> void:
 	var mirror: bool = pe.kind == "mirror"
 	if pe.kind == "milestone":
 		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))))
+		return
+	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
+	if TandemUI.handles(pe, ev):
+		tandem.show(pe, ev)
 		return
 	# 主线的选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
 	var my_locks: Dictionary = _dict(_dict(data.get("locks", pe.get("locks"))).get(my_role))
@@ -2771,6 +2780,10 @@ func _show_growth() -> void:
 
 ## 默契事件的结算卡：共鸣 / 搭上了 / 错位（画在 duet_ui.gd 里）
 func _show_mirror_result(e: Dictionary) -> void:
+	# 要动手的事：台子上先演完那一下（东西起来 / 歪在那儿），再翻结算卡
+	if e.get("tandem") is Dictionary:
+		tandem.finish(e, tandem.show_result.bind(e))
+		return
 	duet.show_result(e)
 
 

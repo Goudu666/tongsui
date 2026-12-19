@@ -1,5 +1,5 @@
 {
- "version": "03f5ce9dcc96",
+ "version": "725a4ed722d0",
  "events": [
   {
    "id": "m_rise",
@@ -59860,6 +59860,543 @@
    "catches": []
   },
   {
+   "id": "t_cabbage",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [
+    "autumn",
+    "winter"
+   ],
+   "weight": 14,
+   "where": "alley",
+   "when": null,
+   "hint": "楼门口卸了一车白菜。",
+   "requires": {
+    "minAge": 6
+   },
+   "title": "一筐白菜",
+   "text": "过冬的白菜卸在楼门口，一筐得两个人抬。筐绳一人一头，老楼长在三楼喊：「数着点儿，一块儿起。」",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}前头，{b}后头，三层楼一步没乱。白菜码在楼道里，筐绳在两个人手心各勒了一道印。",
+     "memory": "手心的印",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个起早了，一个起晚了，筐一歪，白菜滚了一楼道。两个人一棵一棵抱上去的。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "basket",
+    "ends": [
+     "前头",
+     "后头"
+    ],
+    "call": "起",
+    "again": {
+     "text": "头一下筐歪了，滚出去两棵。重数一遍才抬起来，上到三楼，白菜一棵没少。",
+     "memory": "滚出去的白菜",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
+   "id": "t_sheet",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "weight": 14,
+   "where": "roof",
+   "when": null,
+   "hint": "楼顶晾着一排被单。",
+   "requires": {
+    "minAge": 5
+   },
+   "title": "楼顶的被单",
+   "text": "楼顶晾了一天的被单干了，比你俩加起来都长。得一人扯一头，一块儿抖平了才叠得起来。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿抖",
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}扯这头，{b}扯那头，一抖，被单鼓成一面帆，太阳味儿扑了两个人一脸。",
+     "memory": "一面帆",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个抖了，一个没抖，被单从手里跑了，盖住了半个鸽子棚。鸽子在底下咕咕叫。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "sheet",
+    "ends": [
+     "这头",
+     "那头"
+    ],
+    "call": "抖",
+    "again": {
+     "text": "头两下一个抖了一个没抖，被单拧成了一股绳。重数一遍才抖开，叠出来四个角是齐的。",
+     "memory": "齐的四个角",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
+   "id": "t_desk",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 10,
+   "where": "middle_class",
+   "when": null,
+   "hint": "教室里在挪桌子。",
+   "requires": {
+    "minAge": 12
+   },
+   "title": "靠窗那张桌",
+   "text": "换座位，靠窗那张双人课桌要抬到最后一排。桌斗里两个人的书都没掏。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}左边，{b}右边，从第一排抬到最后一排，桌斗里的书一本没掉。班主任看了一眼，没说话。",
+     "memory": "最后一排",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个抬早了，桌斗一斜，两个人的书倒在一处。分了半节课，有两本到底没分清是谁的。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "desk",
+    "ends": [
+     "左边",
+     "右边"
+    ],
+    "call": "起",
+    "again": null
+   },
+   "catches": []
+  },
+  {
+   "id": "t_bike",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 10,
+   "where": "alley",
+   "when": null,
+   "hint": "楼门口支着一辆新自行车。",
+   "requires": {
+    "minAge": 13
+   },
+   "title": "车抬上楼",
+   "text": "新买的自行车不敢放楼下，得抬上三楼。一个抬车把，一个抬后架，楼梯拐角只有一人宽。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}抬车把，{b}抬后架，拐角那儿车铃响了一声，谁也没松手。车靠在三楼，轮子还在转。",
+     "memory": "还在转的轮子",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个起了一个没起，车把一歪，铃铛盖滚下去两层楼。车是推着一级一级颠上去的。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "bike",
+    "ends": [
+     "车把",
+     "后架"
+    ],
+    "call": "起",
+    "again": {
+     "text": "头一下脚蹬子磕了台阶。重数一遍才起来，抬到三楼，两个人裤腿上各蹭了一道链条油。",
+     "memory": "一道链条油",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
+   "id": "t_washer",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": "alley",
+   "when": null,
+   "hint": "楼下停着辆三轮。",
+   "requires": {
+    "minAge": 20
+   },
+   "title": "一台洗衣机",
+   "text": "老楼长家买了洗衣机，送货的只送到楼门口。纸箱没有抓手，两个年轻的被叫了下去。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}上头，{b}下头，歇了两回，没磕着一个角。老楼长插上电，三个人蹲着看它转了一整缸。",
+     "memory": "头一缸衣服",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个使劲早了，箱子卡在二楼拐角，上不去下不来。楼上下来两个人搭了把手。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "box",
+    "ends": [
+     "上头",
+     "下头"
+    ],
+    "call": "起",
+    "again": {
+     "text": "头一下箱子往下出溜了半层。重数一遍才抬稳，到三楼拆开一看，一个角瘪了，不碍事。",
+     "memory": "瘪了的角",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
+   "id": "t_wardrobe",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": "alley",
+   "when": null,
+   "hint": "楼道里堵着个柜子。",
+   "requires": {
+    "minAge": 38
+   },
+   "title": "堵路的立柜",
+   "text": "二楼搬走的那家留下个大立柜，在楼门口横了三天。没人管，你俩下班碰上了。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}上头，{b}下头，柜门一路没开。抬到墙根才看见，背板上有一排铅笔画的身高线。",
+     "memory": "一排身高线",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个起了一个没起，柜门甩开，掉出一只旧暖壶。柜子是拆了门，一块一块搬走的。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "box",
+    "ends": [
+     "上头",
+     "下头"
+    ],
+    "call": "起",
+    "again": {
+     "text": "头一下谁也没起来，都笑了。重数一遍才抬动，挪到墙根，两个人扶着柜子喘了半天。",
+     "memory": "扶着柜子喘",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
+   "id": "t_pot",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 5,
+   "where": "alley",
+   "when": null,
+   "hint": "楼门口摆着盆花。",
+   "requires": {
+    "minAge": 62
+   },
+   "title": "一盆君子兰",
+   "text": "楼门口那盆君子兰该搬进屋了。年轻时一只手的事，如今得两个人。",
+   "options": [
+    {
+     "id": "on",
+     "text": "数到三，一块儿起",
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "tags": []
+    },
+    {
+     "id": "off",
+     "text": "没数齐",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "on": {
+     "text": "{a}这边，{b}那边，一步一步挪进楼门。放下的时候两只手一块儿松的，花盆没响。",
+     "memory": "没响的花盆",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "数到三，一个起了，一个腰没跟上。花盆没动。过路的小伙子一只手就端进去了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "tandem": {
+    "thing": "pot",
+    "ends": [
+     "这边",
+     "那边"
+    ],
+    "call": "起",
+    "again": {
+     "text": "头一下谁也没抬动，都说是对方没使劲。重数一遍，起来了。花盆落地，两个人一块儿捶腰。",
+     "memory": "一块儿捶腰",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "catches": []
+  },
+  {
    "id": "t_new_class",
    "kind": "mirror",
    "stage": "teen",
@@ -89755,6 +90292,31 @@
    "pullMemory": "拉了一把",
    "moneyMemory": "塞过来的钱",
    "reunionMemory": "又走到一块儿"
+  },
+  "tandem": {
+   "tight": 120,
+   "ok": 300,
+   "tries": 3,
+   "tightSync": 1,
+   "lines": {
+    "tight": "两只手落在了同一下上，前后差不到一眨眼。",
+    "again": "数到第{n}遍才齐。",
+    "shadow": "{b}不在，是影子跟着{a}的拍子数的。"
+   }
+  },
+  "wait": {
+   "secs": [
+    15,
+    60,
+    240
+   ],
+   "lines": [
+    "{a}先到了一步。",
+    "{a}先到的，在那儿等了好一阵。",
+    "{a}先到的，等到腿都站酸了。{b}是跑着来的。"
+   ],
+   "close": 1,
+   "memory": "等来的人"
   }
  },
  "letters": {

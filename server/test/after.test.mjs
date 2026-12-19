@@ -75,7 +75,7 @@ const resolve = (s, ev, oid, role = "qing") => G("lifeResolveEvent")(s, C, { eve
 }
 
 // ---------- 6. 覆盖率：写完的阶段守住 ----------
-const DONE = { childhood: 0.98, teen: 0.98, young: 0.98 }; // 写完一个阶段在这儿加一行（留 2% 给刚合进来、还没补上的新事件）
+const DONE = { childhood: 0.98, teen: 0.98, young: 0.98, middle: 0.98, old: 0.98 }; // 写完一个阶段在这儿加一行（留 2% 给刚合进来、还没补上的新事件）
 const cover = {};
 for (const e of C.events) {
   if (e.kind !== "solo") continue;

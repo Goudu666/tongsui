@@ -34,7 +34,7 @@
 | **影子** | 你不在线时，你的角色按需求和习惯自己过日子，还会去找 TA 玩 |
 | **显影**（规划中） | 拍一张你们现实中的照片，在手机端用 XDoG 算法显影成游戏里的双色线稿回忆。现在只有 shader 原型，还没接进游戏 |
 
-完整设计见 [docs/GDD.md](docs/GDD.md)。文字和场景细节的写法（天津做底色，不做噱头）见 [docs/tianjin_style.md](docs/tianjin_style.md)。
+完整设计见 [docs/GDD.md](docs/GDD.md)，全部文档的索引在 [docs/README.md](docs/README.md)，想提改动先看 [CONTRIBUTING.md](CONTRIBUTING.md)。文字和场景细节的写法（天津做底色，不做噱头）见 [docs/tianjin_style.md](docs/tianjin_style.md)。
 
 ## 技术栈
 

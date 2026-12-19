@@ -146,6 +146,21 @@ func set_mode(m: String) -> void:
 		_wet_target = 0.0
 
 
+## 结局曲放到第几秒（一生回放拿它对拍子）。没在放是 -1
+func ending_time() -> float:
+	if _single_now != "ending" or not _single.playing:
+		return -1.0
+	# 播放位置是按混音块跳的：加上这一块已经过去的时间，减掉送到喇叭的延迟，才是耳朵听到的地方
+	return maxf(0.0, _single.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+
+
+## 结局曲从头再放（一生回放「再放一遍」）。还没轮到它（上一首正在淡出）就不用管，它自己会从头起
+func restart_ending() -> void:
+	if _single_now == "ending" and _single.stream != null:
+		_single.volume_db = 0.0
+		_single.play()
+
+
 ## 人生阶段变了：这一段放完（或淡掉）之后换编曲
 func set_stage(s: String) -> void:
 	if s == stage or s == "":

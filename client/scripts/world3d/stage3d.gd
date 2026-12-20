@@ -10,7 +10,7 @@ extends CanvasLayer
 ## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
-## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
+## 哪张图有 3D：BUILDERS（全部 14 张图已上实时 3D：楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、新家、医院、外地、出租屋；每张一个 *3d.gd，都从 set3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
@@ -18,13 +18,15 @@ const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const ANIME_SKY := preload("res://shaders/3d/anime_sky.gdshader")
 
-## 每张图的搭法脚本用到再读（builder()）：十张图的脚本一起解析太慢，标题页一张也用不上
+## 每张图的搭法脚本用到再读（builder()）：十四张图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
 	"street": "res://scripts/world3d/street3d.gd", "building": "res://scripts/world3d/building3d.gd", "river": "res://scripts/world3d/river3d.gd",
 	"primary": "res://scripts/world3d/primary3d.gd", "middle": "res://scripts/world3d/middle3d.gd", "across": "res://scripts/world3d/across3d.gd",
 	"market": "res://scripts/world3d/market3d.gd", "park": "res://scripts/world3d/park3d.gd", "seaside": "res://scripts/world3d/seaside3d.gd",
-	"village": "res://scripts/world3d/village3d.gd",
+	"village": "res://scripts/world3d/village3d.gd", "newhome": "res://scripts/world3d/newhome3d.gd", "hospital": "res://scripts/world3d/hospital3d.gd",
+	"away": "res://scripts/world3d/away3d.gd", "rental": "res://scripts/world3d/rental3d.gd",
 }
+const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 static var _builders := {}
 const DIST := 15.0    ## 相机离人走的那条线多远（米）
 const LIFT := 2.6     ## 相机比取景框中心高多少（米）：看得见地面的进深
@@ -626,7 +628,25 @@ func to3d(p: Vector2, z := 0.0) -> Vector3:
 	return Vector3(p.x / 100.0, (ground_y - p.y) / 100.0, z)
 
 
+func _is_under_cover(pos: Vector3) -> bool:
+	if scene_id in INDOOR_SETS:
+		return true
+	if set3d == null or not ("_dry_lo" in set3d) or not ("_dry_hi" in set3d):
+		return false
+	var los: PackedVector3Array = set3d._dry_lo
+	var his: PackedVector3Array = set3d._dry_hi
+	var n := mini(los.size(), his.size())
+	# 人站在 Z = 0，敞口雨棚/教室常把防雨盒放在 Z < 0 一侧：Z 方向略放宽到 +0.6m
+	for i in n:
+		var lo: Vector3 = los[i]
+		var hi: Vector3 = his[i]
+		if pos.x >= lo.x and pos.x <= hi.x and pos.y + 0.25 >= lo.y and pos.y + 0.25 <= hi.y and pos.z >= lo.z - 0.2 and pos.z <= hi.z + 0.6:
+			return true
+	return false
+
+
 func _sync_actors(_delta: float) -> void:
+	var raining := weather == "rain"
 	for r in world.actors:
 		var a = world.actors[r]
 		var f: Node3D = figures.get(r)
@@ -652,6 +672,17 @@ func _sync_actors(_delta: float) -> void:
 			f.emote_t = 0.0
 		f.emote = a._emote
 		f.asleep = a.asleep
+		f.umbrella = raining and not a.asleep and not _is_under_cover(f.position)
+		var look_p := 0.0
+		if not a.walking and lp == "" and not a.asleep and a.visible:
+			var other_r := "mei" if r == "qing" else "qing"
+			if world.actors.has(other_r):
+				var other = world.actors[other_r]
+				if other.visible and absf(a.position.y - other.position.y) < 90.0:
+					var dx: float = other.position.x - a.position.x
+					if absf(dx) > 12.0 and absf(dx) < 280.0:
+						look_p = clampf(dx / 90.0, -1.0, 1.0) * (1.0 - clampf((absf(dx) - 140.0) / 160.0, 0.0, 0.6))
+		f.look_partner = look_p
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
 	_sync_ball()

@@ -86,6 +86,13 @@ for (const p of targets) {
     }
     for (const [oid, r] of Object.entries(ev.resonance ?? {})) { lim(`${at}.resonance.${oid}`, r.text, MAX.resonance); lim(`${at}.resonance.${oid}.memory`, r.memory, MAX.memory); texts.push(r.text); }
     if (ev.dissonance) { lim(`${at}.dissonance`, ev.dissonance.text, MAX.dissonance); texts.push(ev.dissonance.text); }
+    // 要两个人动手的事（tandem.yaml）：没有选项，三段结果的字照共鸣 / 错位的长度查
+    const td = ev.tandem;
+    if (td) {
+      for (const k of ["together", "again"]) if (td[k]) { lim(`${at}.tandem.${k}`, td[k].text, MAX.resonance); lim(`${at}.tandem.${k}.memory`, td[k].memory, MAX.memory); texts.push(td[k].text); }
+      if (td.apart) { lim(`${at}.tandem.apart`, td.apart.text, MAX.dissonance); texts.push(td.apart.text); }
+      if (!td.together || !td.apart) push(`${at}: tandem 要写 together 和 apart`);
+    }
     let said = 0;
     for (const t of texts) {
       if (!t) continue;
@@ -102,6 +109,7 @@ for (const p of targets) {
     if (ev.kind === "mirror") for (const t of texts) if (/你爸|你妈|你家|你奶奶|你姥姥|你爷爷/.test(t ?? "")) push(`${at}: mirror 两个人读同一段字，不写「你爸 / 你妈 / 你家」（${t}）`);
     // 有得选
     const opts = ev.options ?? [];
+    if (td) continue; // 不选，动手：下面查的都是选项
     if (opts.length < 2) push(`${at}: 至少两个选项`);
     const sig = (o) => JSON.stringify([o.effects ?? {}, o.cost ?? 0, o.requires ?? {}]);
     if (opts.length >= 2 && new Set(opts.map(sig)).size < opts.length) push(`${at}: 有两个选项效果一模一样（换了字，后果没变）`);

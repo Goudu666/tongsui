@@ -40,8 +40,8 @@
 
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
-| `T-VIS-01` | 清理 `face_anime.gdshader` / `face.gdshader` 中倒置的 `smoothstep(a, b, x)`（`a > b`） | `[AG]` | `client/shaders/3d/face_anime.gdshader`, `client/shaders/3d/face.gdshader` | 无 | `PR_OPEN` | Wave 1 已修清 `face_anime.gdshader` 与 `hair_anime`/`toon` 全部倒置项（`#127` 已合入）；Wave 2 收尾旧原型 `face.gdshader` |
-| `T-VIS-02` | 全仓 GLSL `smoothstep` 静态巡检脚本/校验 | `[AG]` | `tools/check-shaders.mjs`, `client/shaders/**` | `T-VIS-01` | `PR_OPEN` | Wave 2 新增 `tools/check-shaders.mjs`，覆盖 3D 与 2D shader（含 `xdog.gdshader`）确保 `a < b` 防回归 |
+| `T-VIS-01` | 清理 `face_anime.gdshader` / `face.gdshader` 中倒置的 `smoothstep(a, b, x)`（`a > b`） | `[AG]` | `client/shaders/3d/face_anime.gdshader`, `client/shaders/3d/face.gdshader` | 无 | `DONE` | Wave 1 已修清 `face_anime.gdshader` 与 `hair_anime`/`toon` 全部倒置项（`#127` 已合入）；Wave 2 收尾旧原型 `face.gdshader` |
+| `T-VIS-02` | 全仓 GLSL `smoothstep` 静态巡检脚本/校验 | `[AG]` | `tools/check-shaders.mjs`, `client/shaders/**` | `T-VIS-01` | `DONE` | Wave 2 新增 `tools/check-shaders.mjs`，覆盖 3D 与 2D shader（含 `xdog.gdshader`）确保 `a < b` 防回归 |
 | `T-VIS-03` | 对齐时段 × 四季日漫色彩键与冷紫/靛蓝阴影色相规则 | `[AG]` | `client/scripts/world3d/stage3d.gd`, `client/shaders/3d/{surface,foliage,post3d,toon}.gdshader` | `ART_BIBLE_ANIME.md` | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`） |
 | `T-VIS-04` | 天空/水体/远景氛围透视与云层日漫化调优 | `[AG]` | `client/shaders/3d/{anime_sky,river_water}.gdshader`, `client/scripts/world3d/stage3d.gd` | `T-VIS-03` | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`） |
 | `T-VIS-05` | `post3d.gdshader` 1/4 模糊与灯晕性能优化（无 mipmap） | `[AG]` | `client/shaders/3d/{blur_down,post3d}.gdshader` | `T-VIS-03` | `TODO` | 守住 Android GLES3 帧时间预算（≤ 33ms 目标） |
@@ -70,12 +70,12 @@
 | `T-SCN-08` | **Wave 1** 新增 `park`（公园）实时 3D 场景 | `[AG]` | `client/scripts/world3d/park3d.gd`, `stage3d.gd`（懒加载注册）, `unit_world3d.gd`, `unit_flat_idle.gd` | 无 | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`） |
 | `T-SCN-09` | **Wave 1** 新增 `seaside`（海边）实时 3D 场景 | `[AG]` | `client/scripts/world3d/seaside3d.gd`, `stage3d.gd`, `unit_world3d.gd`, `unit_flat_idle.gd` | 无 | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`） |
 | `T-SCN-10` | **Wave 1** 新增 `village`（乡下）实时 3D 场景 | `[AG]` | `client/scripts/world3d/village3d.gd`, `stage3d.gd`, `unit_world3d.gd` | 无 | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`） |
-| `T-SCN-11` | **Wave 2** 新增 `newhome`（新家）实时 3D 场景 | `[AG]` | `client/scripts/world3d/newhome3d.gd` + `.uid`, `stage3d.gd` | Wave 1 + Spec 3 | `PR_OPEN` | 达成 14/14 全 3D；屋里/电梯间/花园/阳台望河，埋老厂红砖伏笔 |
-| `T-SCN-12` | **Wave 2** 新增 `hospital`（医院）实时 3D 场景 | `[AG]` | `client/scripts/world3d/hospital3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `PR_OPEN` | 达成 14/14 全 3D；挂号大厅、走廊开水房（白气）、病房三床与折叠椅；全室内 `_dry()` |
-| `T-SCN-13` | **Wave 2** 新增 `away`（外地）实时 3D 场景 | `[AG]` | `client/scripts/world3d/away3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `PR_OPEN` | 达成 14/14 全 3D；车站/学校/夜市/上班地/邮局绿信筒；气质与河畔里反着画 |
-| `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `PR_OPEN` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
-| `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `PR_OPEN` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
-| `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `PR_OPEN` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
+| `T-SCN-11` | **Wave 2** 新增 `newhome`（新家）实时 3D 场景 | `[AG]` | `client/scripts/world3d/newhome3d.gd` + `.uid`, `stage3d.gd` | Wave 1 + Spec 3 | `DONE` | 达成 14/14 全 3D；屋里/电梯间/花园/阳台望河，埋老厂红砖伏笔 |
+| `T-SCN-12` | **Wave 2** 新增 `hospital`（医院）实时 3D 场景 | `[AG]` | `client/scripts/world3d/hospital3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；挂号大厅、走廊开水房（白气）、病房三床与折叠椅；全室内 `_dry()` |
+| `T-SCN-13` | **Wave 2** 新增 `away`（外地）实时 3D 场景 | `[AG]` | `client/scripts/world3d/away3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；车站/学校/夜市/上班地/邮局绿信筒；气质与河畔里反着画 |
+| `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
+| `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
+| `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
 
 ---
 
@@ -129,5 +129,5 @@
 | `T-ENG-02` | 排查与巩固 goja 冻结全局对象静态护栏（防模块对象加键） | `[CODEX]` | `server/test/arch.test.mjs` | 无 | `TODO` | 覆盖 `skill.ts` / `promise.ts` 等新模块 |
 | `T-ENG-03` | 修复 `sprint.mjs` / `playthrough.mjs` 同种子结果漂移 | `[CODEX]` | `tools/sprint.mjs`, `tools/playthrough.mjs` | 无 | `DONE` | 随 #126 合入 |
 | `T-ENG-04` | Android GLES3 真机性能/显存/回退阈值（`SLOW_MS=45`）实测 | `[CODEX]` + `[AG]` | `tools/shots/perf3d.gd`, `client/scripts/world3d/stage3d.gd` | 14/14 3D 完成 | `TODO` | 测 20:9 长屏、发热降频与自动退 2D 体验 |
-| `T-ENG-05` | `npm run lint:text` 接入 CI PR 提醒或门禁 | `[CODEX]` | `.github/workflows/build.yml` | 无 | `TODO` | 先作为 warn 或针对改到 `content/**` 的 PR 执行 |
+| `T-ENG-05` | `npm run lint:text` 接入 CI PR 提醒或门禁 | `[CODEX]` | `.github/workflows/build.yml` | 无 | `PR_OPEN` | 由 #130 引入，新改文字执行硬规则检查 |
 | `T-ENG-06` | `build.yml` 与 `web.yml` 适配 14 张 3D 场景包体与加载耗时巡检 | `[CODEX]` | `.github/workflows/{build,web}.yml`, `web/build.sh` | Wave 2 完成 | `TODO` | 确认 APK / Web 分块上限未越界 |

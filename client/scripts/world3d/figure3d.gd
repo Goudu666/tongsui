@@ -1053,7 +1053,29 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 			ts.index()
 			ts.generate_normals()
 			_mesh(tail, ts.commit(), hm)
-			_mesh(tail, Kit.ellipsoid(Vector3(r.x * 0.176, r.x * 0.11, r.x * 0.176), 12, 6), tie, Vector3(0, -r.y * 0.02, 0))
+			# 单网格发圈 + 柔和双翼发带蝴蝶结
+			var bt := SurfaceTool.new()
+			bt.begin(Mesh.PRIMITIVE_TRIANGLES)
+			Kit.loft_into(bt, [
+				[-r.x * 0.07, r.x * 0.13, r.x * 0.13, 0.0, 0.0, 0.92],
+				[0.0, r.x * 0.165, r.x * 0.165, 0.0, 0.0, 1.0],
+				[r.x * 0.07, r.x * 0.13, r.x * 0.13, 0.0, 0.0, 0.92],
+			], 12, true, true, Transform3D(Basis(Vector3.FORWARD, sgn * 0.2), Vector3(sgn * r.x * 0.03, r.y * 0.01, 0.0)))
+			for wing_s: float in [-1.0, 1.0]:
+				var wxf := Transform3D(Basis(Vector3.UP, wing_s * 0.35) * Basis(Vector3.RIGHT, 0.18) * Basis(Vector3.FORWARD, sgn * 0.25 + wing_s * 0.9), Vector3(sgn * r.x * 0.15, r.y * 0.05, r.z * 0.04))
+				Kit.loft_into(bt, [
+					[0.0, r.x * 0.04, r.x * 0.025, 0.0, 0.0, 0.9],
+					[r.x * 0.14, r.x * 0.095, r.x * 0.035, 0.0, 0.0, 1.0],
+					[r.x * 0.24, r.x * 0.06, r.x * 0.022, 0.0, 0.0, 0.92],
+				], 8, true, true, wxf)
+				var r_pts := PackedVector3Array([
+					Vector3(sgn * r.x * 0.14, r.y * 0.02, r.z * 0.04),
+					Vector3(sgn * r.x * (0.19 + wing_s * 0.05), -r.y * 0.15, r.z * 0.05),
+					Vector3(sgn * r.x * (0.23 + wing_s * 0.09), -r.y * 0.33, r.z * 0.02),
+				])
+				Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014, Color.WHITE, false)
+			bt.generate_normals()
+			_mesh(tail, bt.commit(), tie)
 			if _tail == null:
 				_tail = tail
 			else:
@@ -1094,7 +1116,22 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 		ts.index()
 		ts.generate_normals()
 		_mesh(tail, ts.commit(), hm)
-		_mesh(tail, Kit.ellipsoid(Vector3(r.x * 0.13, r.x * 0.09, r.x * 0.1), 12, 6), tie, Vector3(0, 0, -r.z * 0.02), Vector3(1.2, 0, 0))
+		var bt := SurfaceTool.new()
+		bt.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.loft_into(bt, [
+			[-r.x * 0.07, r.x * 0.12, r.x * 0.1, 0.0, 0.0, 0.92],
+			[0.0, r.x * 0.155, r.x * 0.13, 0.0, 0.0, 1.0],
+			[r.x * 0.07, r.x * 0.12, r.x * 0.1, 0.0, 0.0, 0.92],
+		], 12, true, true, Transform3D(Basis(Vector3.RIGHT, 1.2), Vector3(0, 0, -r.z * 0.02)))
+		for wing_s in [-1.0, 1.0]:
+			var r_pts := PackedVector3Array([
+				Vector3(wing_s * r.x * 0.08, -r.y * 0.02, -r.z * 0.05),
+				Vector3(wing_s * r.x * 0.16, -r.y * 0.24, -r.z * 0.13),
+				Vector3(wing_s * r.x * 0.21, -r.y * 0.48, -r.z * 0.18),
+			])
+			Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014, Color.WHITE, false)
+		bt.generate_normals()
+		_mesh(tail, bt.commit(), tie)
 		_tail = tail
 
 

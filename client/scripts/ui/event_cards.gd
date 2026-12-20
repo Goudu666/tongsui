@@ -47,8 +47,9 @@ static func _points(v: Variant) -> int:
 
 ## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
 ## 孩子的关口不写：过关的是孩子，results 里的 track 还是爹妈自己那条（原来孩子中考的卡上写着「从今天起：做买卖。」）
-static func gate_track_line(kid_gate: bool, track_label: String) -> String:
-	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
+## 这一关没换路也不写（same：服务器 results 的 was 和 track 一样）：成家、安家的卡上原来照样写「从今天起：坐办公室 · 组长。」，读着像成了家才当的组长
+static func gate_track_line(kid_gate: bool, track_label: String, same := false) -> String:
+	return "" if kid_gate or same or track_label == "" else "从今天起：%s。" % track_label
 
 
 func on_event_started(data: Dictionary) -> void:
@@ -462,7 +463,8 @@ func _show_milestone_result(e: Dictionary) -> void:
 		if not reveals.is_empty():
 			said2.modulate.a = 0.0
 			late.append(said2)
-	var track_line := gate_track_line(kid_gate, track_label)
+	var mine_res: Dictionary = _dict(results.get(m.my_role))
+	var track_line := gate_track_line(kid_gate, track_label, mine_res.has("was") and str(mine_res.was) == str(mine_res.get("track", "")))
 	if track_line != "":
 		var from: Label = m._label(box, track_line, 30, P.INK_SOFT)
 		if not reveals.is_empty():

@@ -1538,7 +1538,11 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var out: WorldTick = { entries: [], started: null, dayEnded: false };
   if (s.phase !== "life") return out;
   var w = s.world!;
-  if (w.event) return out; // 有人在做选择时，什么都停住
+  if (w.event) {
+    // 有人在做选择时，什么都停住。要两个人同时动手的事（tandem.ts）自己有个钟，在这儿走
+    tandemAdvance(s, c, dtSec, online, unhurried, out);
+    return out;
+  }
   if (w.playing) return worldPlay(s, c, dtSec, out);
   var roles = worldAliveRoles(s);
 
@@ -1547,6 +1551,8 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   // 主线到了章末还没碰上：一早就发生，不等人走过去
   if (worldStoryForce(s, c, out)) return out;
 
+  // 等（tandem.ts）：今天那件默契事，一个人先到了地方、对门还没来，记下他等了多久
+  tandemEarly(s, c, dtSec, online);
   // 触发命运（先于影子定这一段：影子一定下来就不空闲了）
   if (worldFate(s, c, online, out, false)) return out;
 
@@ -1675,6 +1681,7 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
         if (!online[roles[q]] && anchor) { ax.x = anchor.x + 50; ax.y = anchor.y; delete w.ready[roles[q]]; }
       }
       w.event = { eventId: mev.id, kind: "mirror", roles: roles.slice(), choices: {}, shadow: [] };
+      tandemStart(s, c, w.event); // 先到的那个人等了多久；要动手的事把状态摆好
       out.started = w.event;
       return true;
     }
@@ -1705,6 +1712,8 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   if (!w || !w.event || w.event.roles.indexOf(role) < 0) return { error: "现在没有要你选的事", entry: null };
   var ev = lifeFindEvent(c, w.event.eventId);
   var opt = lifeFindOption(ev, optionId);
+  // 要两个人同时动手的事不是选出来的：发 CHOOSE 的是不会数的座位（电脑对门、旧安装包、没人在场时的影子），交给服务器跟着数
+  if (tandemIs(c, w.event)) return tandemChoose(s, c, role, fromShadow);
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);
@@ -1717,14 +1726,21 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   var pe = w.event;
   var missing = pe.roles.filter(function (r) { return !pe.choices[r]; });
   if (missing.length > 0) return { error: null, entry: null };
+  return { error: null, entry: worldSettle(s, c, pe) };
+}
+
+/** 一件事每个人都定了：结算，写进长卷，把这件事从眼前拿掉。worldChoose 和要动手的事（tandem.ts 的 tandemSettle）都走这儿 */
+function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
+  var w = s.world!;
   var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  tandemWaited(s, c, pe, entry); // 先到的那个人等了多久（tandem.ts）
   // 长卷是宿主数组（main.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
   if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
   storyAfter(s, c, pe.eventId); // 过完一件主线，同一天后面的段还能接着排下一件
-  return { error: null, entry: entry };
+  return entry;
 }

@@ -268,12 +268,22 @@ func _run() -> void:
 		main.life = sample
 		main._page_id = ""
 		main._show_ending()
+		# 先盖着一生回放（ui/life_replay.gd）：定在半路拍一张，点掉，下面才是能拖的长卷
+		var replay: Control = main.scroll_replay
+		if replay != null:
+			await _wait(0.5)
+			replay.set_process(false)
+			replay.show_at(30.6)
+			await _snap("45_scroll_replay")
+			replay.close()
 		await _wait(0.5)
-		await _snap("46_scroll_head")
 		var paper: ScrollContainer = null
 		for c in main.screen.get_children():
 			if c is ScrollContainer:
 				paper = c
+		if paper != null:
+			paper.scroll_horizontal = 0
+		await _snap("46_scroll_head")
 		if paper != null:
 			for tw in paper.get_tree().get_processed_tweens():
 				tw.kill()

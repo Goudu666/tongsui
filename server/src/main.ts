@@ -29,13 +29,14 @@ var SHADOW_GRACE_SECONDS = 10; // 掉线这么久之内不交给影子：切网�
  * - 旧客户端没法再用了：把 MIN_CLIENT_PROTOCOL 提到能用的最低版本，旧包会看到「请装新版」，而不是卡在看不懂的界面里
  * 剧情内容不走这个：内容有自己的指纹 CONTENT.version，客户端发现不一样会自己下载（content_get）。
  */
-var PROTOCOL_VERSION = 9; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
+var PROTOCOL_VERSION = 10; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
 // 4：一天五段（WORLD 多了 slot / ready / playing，新消息 PASS / CANCEL）；放风筝小游戏（20 / 21）拿掉。旧包不会按「就这么过」，一段都过不去
 // 5：一张张横着的图（世界坐标按图分条，人只左右走，新消息 EXIT 走出口）。旧包画的还是原来那张大地图，对不上
 // 6：主线（EVENT 会是 content.story 里的事、带上了锁的选项；WORLD 多了 story 纸带）。旧包找不到主线事件，弹出来是空的
 // 7：一件一件做（ACT 可以带 once，WORLD 的 actors 多了 pm / sp / did）。旧包不带 once，还是整段做到点，照样能玩
 // 8：点位是一张菜单（ACT 可以带 action，点的是菜单上哪一件）。旧包不带，做的是菜单头一件，和原来一样
 // 9：WORLD 只发变了的那几栏（带 dl，见 worldDelta）。只发给报了 9 的安装包，旧包照旧回回收整份
+// 10：要两个人同时动手的事（新消息 TANDEM，WORLD 的 event 多了 tandem、多了 early）。旧包不认：它那个座位由服务器跟着数，照样过得去
 var MIN_CLIENT_PROTOCOL = 6;
 /** 从这个协议版本起，安装包才认识传承的消息（31 AGAIN）。和 protocol.gd 的 LEGACY_SINCE 是同一个数 */
 var LEGACY_SINCE_PROTOCOL = 3;
@@ -43,6 +44,8 @@ var LEGACY_SINCE_PROTOCOL = 3;
 var MENU_SINCE_PROTOCOL = 8;
 /** 从这个协议版本起，安装包认 WORLD 的增量（dl）。和 protocol.gd 的 WORLD_DELTA_SINCE 是同一个数 */
 var WORLD_DELTA_SINCE_PROTOCOL = 9;
+/** 从这个协议版本起，安装包认要两个人同时动手的事（32 TANDEM）。和 protocol.gd 的 TANDEM_SINCE 是同一个数 */
+var TANDEM_SINCE_PROTOCOL = 10;
 /** 认增量的安装包每隔这么多回 WORLD 收一回整份（5 秒）：万一哪一回没并上，最多错这么久 */
 var WORLD_KEYFRAME_EVERY = 25;
 var CONTENT_CHUNK = 48000; // content_get 一次回多少个字符：整份内容约 17 万字符，分几次取，不撞单条消息的大小上限
@@ -67,9 +70,10 @@ var OP = {
   EXIT: 24, // c→s {exit, seq} 走出口（门、楼梯、街口）。seq 是走之前最后一条 MOVE，比它旧的 MOVE 不再算
   ECHO: 30, // c→s { turn, optionId } 回话：补答影子替我选过的默契事件；optionId 为 null 是「不提了」
   AGAIN: 31, // c→s { yes } 一世走完以后：再来一世（false 是收回）  s→c { again: { qing, mei } } 谁点了；两人都点了改发 SNAPSHOT
+  TANDEM: 32, // c→s { grip: 0 | 1 | null } 攥住一头 / 松手，或 { tap: true, t } 点一下（t 是安装包估的房间时刻，秒）  s→c { role, grip } | { role, tap, round } | { miss, round } | { bump, grip } 马上转给两边（tandem.ts）
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM];
 
 interface LifelineRecord {
   id: string;
@@ -620,6 +624,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         mine: w.event.choices[role] || null,
         locks: lifeMilestoneLocks(life, CONTENT),
         pulls: lifeMilestonePulls(life, CONTENT),
+        tandem: tandemView(CONTENT, w.event),
       };
     }
     view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
@@ -628,6 +633,14 @@ function snapshot(s: LifelineMatch, role: Role) {
   }
   // solo：一个人过（对门由电脑陪着，pal.ts），客户端据此把「回大厅」带回一个人过那页。新加的可选字段，旧包不认也不碍事
   return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick, solo: !!s.record.solo };
+}
+
+/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算 */
+function eventView(pe: PendingEvent): any {
+  if (!pe.tandem) return pe;
+  var out: any = {};
+  for (var k in pe) out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  return out;
 }
 
 /** 两个人这一段定了没有（客户端画在对门的牌子上：「定了」） */
@@ -693,7 +706,8 @@ function worldView(s: LifelineMatch) {
     var fe = lifeFindEvent(CONTENT, id);
     if (fe.where && fe.hint) hints.push({ zone: fe.where, text: fe.hint });
   }
-  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei } } : null;
+  // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
+  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event) } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
   // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
   return {
@@ -708,6 +722,8 @@ function worldView(s: LifelineMatch) {
     buys: { qing: homeBuyList(life, CONTENT, "qing"), mei: homeBuyList(life, CONTENT, "mei") },
     // 本事（skill.ts）：各自学到手的、这会儿报得了名或者正在上的课（按钮上写学费还是第几回）
     skills: { qing: skillView(life, CONTENT, "qing"), mei: skillView(life, CONTENT, "mei") },
+    // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
+    early: tandemEarlyView(life, CONTENT),
   };
 }
 
@@ -957,6 +973,20 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
     if (echo.error) sendError(dispatcher, sender, echo.error);
     if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
+  } else if (op === OP.TANDEM) {
+    // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
+    var ago = 0;
+    if (body.tap && typeof body.t === "number" && isFinite(body.t)) {
+      ago = tick / TICK_RATE - body.t;
+      if (ago < -0.2 || ago > TANDEM_MAX_AGO) ago = 0;
+    }
+    var td = body.tap ? tandemTap(life, CONTENT, role, Math.max(0, ago)) : tandemGrip(life, CONTENT, role, body.grip);
+    if (td.error) sendError(dispatcher, sender, td.error);
+    for (var bi = 0; bi < td.beats.length; bi++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, td.beats[bi]);
+    if (td.entry) {
+      state.eventWaitSince = null;
+      broadcastLog(dispatcher, [td.entry]);
+    }
   } else if (op === OP.AGAIN) {
     if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
     // 票记在存档里（重连、重启、回滚都不丢），变了就马上存一次；换世在下面，两票齐了就换。
@@ -1054,8 +1084,16 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     }
 
     if (state.presences.qing || state.presences.mei) {
+      // 要动手的事：在场的旧安装包不认识它，那个座位由服务器跟着数
+      if (w.event && tandemIs(CONTENT, w.event)) {
+        for (var ti = 0; ti < ROLES.length; ti++) {
+          var tr = ROLES[ti];
+          if (state.presences[tr] && (state.protocols[tr] || 0) < TANDEM_SINCE_PROTOCOL && !tandemOf(w.event).auto[tr]) tandemHandOver(w.event, tr, false);
+        }
+      }
       var t = worldAdvance(life, CONTENT, (state.speed || 1) / TICK_RATE, steering(state), state.record.solo && !state.record.pilot ? lifeOther(state.record.solo) : null);
-      if (t.started) send(dispatcher, OP.EVENT, { event: t.started, locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT) });
+      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT) });
+      if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
       broadcastLog(dispatcher, t.entries);
       if (t.dayEnded) {
         save(nk, logger, state, tick);

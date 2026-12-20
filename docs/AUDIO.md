@@ -290,7 +290,13 @@ audio.act("eat", true)                  # 行动音
 audio.sting("resonance")                # 默契乐句
 audio.step(role, pos, moved, mine, gain)
 audio.hush(7.0)                         # 音乐收住
+audio.ending_time()                     # 结局曲放到第几秒（没在放是 -1）
+audio.ending_restart()                  # 结局曲从头再放
 ```
+
+最后两个是给结局的一生回放（`ui/life_replay.gd`，见 [TECH.md](TECH.md)「一生回放」）对拍子用的：观察者看着 `main.scroll_replay`，
+把曲子放到第几秒写进它的 `music_pos`；它的 `music_serial` 变了（进场、再放一遍）就把结局曲从头放。回放的时间表是照着结局曲的小节排的，
+**改 `music.py` 的 `ending()`（速度、每段几小节、八音盒那三下的位置）要同时改 `ui/life_replay_timeline.gd` 文件头上的常量**。
 
 总线：`Master`（限幅器）← `Music` / `Ambience` / `Sfx` ← `Steps`（楼道混响）。总线在代码里建，没有 `default_bus_layout.tres`。
 
@@ -339,7 +345,8 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/mix
 
 - 默契乐句现在只分共鸣 / 错位。文风圣经 §11 提的「互补默契」（一个喊走，一个去拿钥匙）如果进了规则，
   对应的声音应该是「一个抛、一个接」的完整问答句，素材里的 `call_qing` + `call_mei` 连起来就是。
-- 人生长卷（M3）生成时，可以把这一生里每次共鸣的时刻排成一段只属于这两个人的变奏。
+- 人生长卷（M3）生成时，可以把这一生里每次共鸣的时刻排成一段只属于这两个人的变奏。现在的一生回放用的是同一首结局曲，回放去对曲子；有了变奏以后可以反过来，让曲子去对这一生。
+- 一生回放里到站、回忆亮起来都没有自己的声音（只有结局曲）。要加的话得是很轻的一下，而且要真人听过：它会和曲子的拍子叠在一起。
 - 过年（吊钱儿、鞭炮）的声音，等规则里有了节日再加。柳絮天没有自己的声音。
 - 轻雨和大雨现在只靠 sway 一阵阵交替，分不出「今天是小雨还是大雨」。
 - 揭晓压 12 dB、rise 0.12 秒淡出、top 0.06 秒交叉，这几个数是估的，要真人听了再定（`music_player.gd` 的 `HL_DB` 等）。

@@ -232,6 +232,32 @@ func _menu() -> void:
 	_check(Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0) == "5 回 · 学费 2 块（钱不够）", Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0))
 	_check(Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0) == "上了 2/6 回 · 一回 2 块", Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0))
 	_check(Main.skills_how({"n": 0.0, "times": 3, "fee": 0.0, "per": 0.0}, 0.0) == "3 回 · 不要钱", "不要钱的写明")
+	# 今天该去的地方怎么走（WorldView.route_exits）：从床边到办公桌要过三张图，每一层只亮下一步该走的那个出口
+	var ex := [
+		{"id": "building.hall_down", "scene": "building", "at": [1500, 720], "to": "street", "arrive": [1700, 2760]},
+		{"id": "building.hall_up", "scene": "building", "at": [1740, 720], "to": "building", "arrive": [1740, 260]},
+		{"id": "building.roof_down", "scene": "building", "at": [1740, 260], "to": "building", "arrive": [1740, 720]},
+		{"id": "street.upstairs", "scene": "street", "at": [1700, 2760], "to": "building", "arrive": [1500, 720]},
+		{"id": "street.to_primary", "scene": "street", "at": [300, 2760], "to": "primary", "arrive": [100, 6760]},
+		{"id": "street.to_river", "scene": "street", "at": [3000, 2760], "to": "river", "arrive": [100, 4760]},
+		{"id": "river.to_street", "scene": "river", "at": [100, 4760], "to": "street", "arrive": [3000, 2760]},
+		{"id": "river.to_across", "scene": "river", "at": [3560, 4760], "to": "across", "arrive": [60, 10760]},
+		{"id": "across.to_river", "scene": "across", "at": [60, 10760], "to": "river", "arrive": [3560, 4760]},
+		{"id": "village.to_street", "scene": "village", "at": [60, 30760], "to": "street", "arrive": [300, 2760]}]
+	_check(WorldView.route_exits(ex, "building", 720.0, "across", 10760.0) == ["building.hall_down"], "家里：先下楼 %s" % str(WorldView.route_exits(ex, "building", 720.0, "across", 10760.0)))
+	_check(WorldView.route_exits(ex, "building", 260.0, "across", 10760.0) == ["building.roof_down"], "在楼顶：先下楼道")
+	_check(WorldView.route_exits(ex, "street", 2760.0, "across", 10760.0) == ["street.to_river"], "街上：往河边，不是往小学")
+	_check(WorldView.route_exits(ex, "river", 4760.0, "across", 10760.0) == ["river.to_across"], "河边：过桥")
+	_check(WorldView.route_exits(ex, "across", 10760.0, "across", 10760.0).is_empty(), "到了那一层：点位自己有波纹，出口不亮")
+	_check(WorldView.route_exits(ex, "building", 720.0, "building", 260.0) == ["building.hall_up"], "要去的地方在楼顶：上楼顶")
+	_check(WorldView.route_exits(ex, "street", 2760.0, "primary", 6760.0) == ["street.to_primary"], "上学：街上往小学")
+	_check(WorldView.route_exits(ex, "street", 2760.0, "village", 30760.0).is_empty() and WorldView.route_exits(ex, "building", 720.0, "", 0.0).is_empty(), "走不到的、没有要去的地方：都不亮")
+	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
+	var desk: Dictionary = {}
+	for real_sp in real.map.spots:
+		if str(real_sp.id) == "office_desk":
+			desk = real_sp
+	_check(WorldView.route_exits(real.map.exits, "building", 720.0, str(desk.scene), float(desk.at[1])) == ["building.hall_down"], "真地图：从三楼去办公室先下楼")
 	# 往后用得着（GoalPanel.soon_list，SKILLS.md「提前说」）：十八岁起才说 / 没写挪哪道关的不说 / 眼前这道关认的不重复
 	_check(GoalPanel.soon_list(pg, "", 11).is_empty(), "不到十八不说")
 	var soon := GoalPanel.soon_list(pg, "", 20)

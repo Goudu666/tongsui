@@ -4,7 +4,8 @@ extends CanvasLayer
 ##      和「长大了」那张卡撞在同一天（12、18、30、60 岁）就并成一张（fx.card_hook）。
 ##   2. 主线路标：纸带上的「下一件事」在别的图上，就在去那儿的第一个出口上套一圈墨色的波纹，
 ##      出口不在画面里就贴着屏幕边一个「主」字的箭头。到了那张图、还没到那一段，脚下写一句「到了傍晚就在这儿」。
-##      今天该去的地方（上学、上班）要走的出口不在画面里，同样贴一个自己颜色、写着「去」的箭头（world.duty_mark）。
+##      该奔的地方（上学、上班，晚上回家睡觉）要走的出口不在画面里，同样贴一个自己颜色、写着「去」的箭头（world.aim_mark），
+##      点一下箭头，人自己走到那个出口跟前。
 ##   3. 小纸条：头一世的头几天，碰到第一次的事（第一次能定、第一次等 TA、第一次搭伴、第一次过完一天、第一道关口……）
 ##      贴一张小纸条说一句怎么玩。每条只出一次，记在 user://guide.cfg，点一下或者过几秒就收。
 ##   4. 过完一件主线，提示条写下一件在哪儿。
@@ -62,6 +63,8 @@ var _card_chapter := -1  ## 章首卡已经和「长大了」并成一张的那�
 var _last_next := ""
 var _last_turn := -1
 var _marks: Control
+var _go_hit: Control        ## 「去」那个箭头上盖的一块看不见的手感区：点一下，人走到该走的出口跟前
+var _go_rect := Rect2()     ## 这一帧箭头画在哪儿（没画是空的）
 var _route_exit: Dictionary = {}  ## 主线路标指着的出口
 var _route_key := ""
 var _route_cache: Dictionary = {}
@@ -86,6 +89,14 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	root.add_child(_marks)
+	_go_hit = Control.new()
+	_go_hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	_go_hit.visible = false
+	_go_hit.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+			if main != null and main.world != null:
+				main.world.walk_to_aim())
+	root.add_child(_go_hit)
 	_tip = Kit.card(P.INK, 24.0, false, 6.0)
 	_tip.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tip.modulate.a = 0.0
@@ -232,6 +243,11 @@ func _process(delta: float) -> void:
 			_hide_tip()
 		else:
 			_place_tip()
+	# 「去」的箭头画在哪儿，手感区跟到哪儿（晚一帧，没画就收起来）
+	_go_hit.visible = _go_rect.has_area()
+	if _go_hit.visible:
+		_go_hit.position = _go_rect.position
+		_go_hit.size = _go_rect.size
 	var world = main.world if main != null else null
 	if world == null or main.offline_preview or main.screen.visible:
 		_route_exit = {}
@@ -471,6 +487,7 @@ func _place_tip() -> void:
 # ---------- 画：主线的路标 ----------
 
 func _draw_marks() -> void:
+	_go_rect = Rect2()
 	var world = main.world if main != null else null
 	if world == null or main.modal.visible or main.screen.visible or main.offline_preview:
 		return
@@ -478,12 +495,12 @@ func _draw_marks() -> void:
 	var xf: Transform2D = world.get_canvas_transform()
 	var view := Rect2(Vector2.ZERO, main.ui.size)
 	var k := fmod(_t / 1.4, 1.0)
-	# 今天该去的地方（上学、上班）要走的那个出口、或者点位自己不在画面里：屏幕边上一个自己颜色的箭头
-	var duty: Dictionary = world.duty_mark()
+	# 该奔的地方（上学、上班，晚上回家睡觉）要走的那个出口、或者点位自己不在画面里：屏幕边上一个自己颜色的箭头
+	var duty: Dictionary = world.aim_mark()
 	if not duty.is_empty():
 		var seat := duty_seat(view, xf * (duty.at as Vector2), _edge_taken(view, xf), main.hud.inset)
 		if not seat.is_empty():
-			_duty_arrow(f, seat.at, bool(seat.left), str(duty.label))
+			_go_rect = _duty_arrow(f, seat.at, bool(seat.left), str(duty.label)).grow(12.0)
 	if _target.is_empty():
 		return
 	if not _route_exit.is_empty():
@@ -553,8 +570,8 @@ static func duty_seat(view: Rect2, at: Vector2, taken: Array, inset: Vector2) ->
 	return {"at": c, "left": at.x < view.get_center().x}
 
 
-## 屏幕边上自己颜色的圆，尖儿朝那边，圆里一个「去」，里侧一小条写去干什么（「过桥上班」）
-func _duty_arrow(f: Font, c: Vector2, left: bool, label: String) -> void:
+## 屏幕边上自己颜色的圆，尖儿朝那边，圆里一个「去」，里侧一小条写去干什么（「过桥上班」）。返回画了多大一块（圆连着那一小条）
+func _duty_arrow(f: Font, c: Vector2, left: bool, label: String) -> Rect2:
 	var color: Color = P.role_color(str(main.my_role))
 	var dir := Vector2(-1, 0) if left else Vector2(1, 0)
 	var r := 30.0 + sin(_t * 2.4) * 1.5
@@ -566,13 +583,15 @@ func _duty_arrow(f: Font, c: Vector2, left: bool, label: String) -> void:
 	_marks.draw_arc(c, r, 0, TAU, 32, P.INK, 2.5, true)
 	var w := f.get_string_size("去", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	_marks.draw_string(f, c + Vector2(-w / 2.0, 11), "去", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, P.PAPER_HI)
+	var area := Rect2(c - Vector2(r + 22.0, r), Vector2(r + 22.0, r) * 2.0)
 	if label == "":
-		return
+		return area
 	var lw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
 	var box := Rect2(Vector2(c.x + r + 10.0 if left else c.x - r - 10.0 - lw - 20.0, c.y - 19.0), Vector2(lw + 20.0, 38.0))
 	_marks.draw_rect(Rect2(box.position + Vector2(3, 3), box.size), P.SHADE)
 	_marks.draw_rect(box, color)
 	_marks.draw_string(f, box.position + Vector2(10, 28), label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.PAPER_HI)
+	return area.merge(box)
 
 
 ## 出口不在画面里：贴着左右边一个墨色的圆，写个「主」，尖儿朝那边

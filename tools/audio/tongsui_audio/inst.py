@@ -13,6 +13,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
+from scipy import signal
 
 from .dsp import (SR, TAU, adsr, bp, cents, colored, fade, hp, lfo_noise, lp, midi, modal, peak, reson, rng_for,
                   sec, shelf, softclip, times, white)
@@ -374,8 +375,10 @@ def sustained_line(notes, total: float, model: str, seed: int = 1, level: float 
     g = max(8, sec(p["glide"] * glide_scale))
     kernel = np.hanning(g * 2 + 1)
     kernel /= kernel.sum()
-    logf = np.convolve(np.pad(logf, g, mode="edge"), kernel, mode="valid")
-    vib_depth = np.convolve(np.pad(vib_depth, 600, mode="edge"), np.ones(1201) / 1201, mode="valid")
+    logf = signal.fftconvolve(np.pad(logf, g, mode="edge"), kernel, mode="valid")
+    p_vib = np.pad(vib_depth, 600, mode="edge")
+    cs = np.concatenate(([0.0], np.cumsum(p_vib)))
+    vib_depth = (cs[1201:] - cs[:-1201]) / 1201.0
     tt = times(n)
     rate = p["vib"][0] * (1.0 + 0.06 * lfo_noise(n, 0.7, rng))
     vib = np.sin(TAU * np.cumsum(rate) / SR) * vib_depth

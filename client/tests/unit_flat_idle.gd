@@ -191,6 +191,9 @@ func _run() -> void:
 	for sid in index.get("scenes", {}):
 		var tex: Texture2D = load("res://art/folks/%s.png" % sid)
 		check(tex != null and tex.get_height() / int(float(index.cell[1]) * float(index.scale)) == (index.scenes[sid] as Array).size(), "街坊图集 %s.png 的行数和 index.json 对不上" % sid)
+	w.queue_free()
+	await process_frame
+	await process_frame
 	Stage3D.set_mode("auto", false)
 	if fails == 0:
 		print("✓ unit_flat_idle：3D 的图上不读 2D 的大贴图、到 2D 的图读回来、长大换外观、出口预读、画面设置来回切")

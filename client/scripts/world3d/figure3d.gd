@@ -98,6 +98,7 @@ var loop_t := 0.0
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0
 var asleep := false
+var umbrella_side := 0      ## +1 左手、-1 右手，0 没有举伞
 var pass_phase := 0.0      ## 对踢：0 = 正好轮到我出脚
 var speed := 1.0           ## 走路快慢（街坊慢一点）
 
@@ -1224,6 +1225,8 @@ func animate(delta: float) -> void:
 	if emote != "":
 		emote_t += delta
 	var target := _target_pose()
+	if umbrella_side != 0 and not asleep:
+		_pose_umbrella(target)
 	var k := 1.0 - exp(-delta * (30.0 if walking else 10.0))  # 走路跟得紧：慢半拍脚就会在地上打滑
 	for name in target:
 		var v: Variant = target[name]
@@ -1344,14 +1347,34 @@ func _place_props(target: Dictionary) -> void:
 		bl.rotation.z = -float(target.get("ball_spin", 0.0))
 
 
+## 伞柄靠近掌心，不随着手腕旋转倾倒。腾出另一只手招手、击掌。
+func umbrella_grip() -> Vector3:
+	var hand: Node3D = j.hand_l if umbrella_side > 0 else j.hand_r
+	return transform * _local_of(hand, Vector3(-0.22 * umbrella_side, -0.93, 0.05) * float(_spec.hand))
+
+
+func _pose_umbrella(p: Dictionary) -> void:
+	var side := float(umbrella_side)
+	if side < 0.0 and (emote in ["wave", "five", "shy"] or loop == "wave"):
+		p.sh_l = p.sh_r * Vector3(1, -1, -1)
+		p.el_l = p.el_r * Vector3(1, -1, -1)
+	if not walking and loop == "" and emote == "":
+		p.yaw = side * 0.40
+		p.neck.y += side * 0.12
+	var n := "l" if side > 0.0 else "r"
+	p["sh_" + n] = Vector3(-0.41, -side * 0.23, side * 0.16)
+	p["el_" + n] = Vector3(-1.96, 0, 0)
+	p["hand_" + n] = Vector3(0.44, 0, -side * 0.16)
+
+
 ## 关节在小人自己坐标里的位置（一级级乘上去；不在场景树里也算得出）
-func _local_of(n: Node3D) -> Vector3:
+func _local_of(n: Node3D, offset := Vector3.ZERO) -> Vector3:
 	var xf := Transform3D.IDENTITY
 	var cur: Node = n
 	while cur != null and cur != self:
 		xf = (cur as Node3D).transform * xf
 		cur = cur.get_parent()
-	return xf.origin
+	return xf * offset
 
 
 ## 这一刻各关节该在哪（弧度）。键：关节名 → Vector3；x/y/z 胯的位移；yaw 朝向；smile/open/blink 脸；prop 手上拿什么

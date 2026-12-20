@@ -132,6 +132,9 @@ interface EventRequires {
   kidAge?: [number, number];
   /** 两个人里至少有一个人自己满足（不是两人合起来的标记；mirror 靠它按家境分开，server/src/outside.ts） */
   either?: { flags?: string[]; notFlags?: string[] };
+  /** true：这个人这会儿住在河畔里才发生（早上在楼里、新家醒来）；在外地念书、上班、当兵的碰不上楼道里的事。
+   *  false：住在外地才发生。只管各自的事（solo），两个人的事不看（server/src/outside.ts → outsideLocal） */
+  local?: boolean;
 }
 
 /** 抽事件时除了年龄和标记以外还要看的东西 */

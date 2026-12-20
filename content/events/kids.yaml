@@ -14,7 +14,7 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { flags: [has_kid], kidAge: [2, 4] }
+  requires: { flags: [has_kid], kidAge: [2, 4], notFlags: [no_job, laid_off] }
   title: 一级一级
   text: 孩子下楼非要自己走，两只手扶着栏杆，一级一级往下挪。你上班要迟到了。
   options:
@@ -232,7 +232,7 @@
   kind: solo
   stage: middle
   weight: 6
-  requires: { flags: [has_kid, kid_trade], kidAge: [13, 22] }
+  requires: { flags: [has_kid, kid_trade], kidAge: [13, 22], local: true }
   title: 手稳
   text: 孩子在职高学修车。礼拜天蹲在楼下给人换链条，下棋的老街坊看了半天，说：「手稳。」
   options:

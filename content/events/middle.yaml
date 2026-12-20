@@ -344,7 +344,7 @@
   kind: solo
   stage: middle
   weight: 9   # demo_signed 的回收
-  requires: { minAge: 48, flags: [demo_signed], notFlags: [rx_r4_cashout], alone: false }
+  requires: { minAge: 48, flags: [demo_signed], notFlags: [rx_r4_cashout], alone: false, local: true }
   title: 回迁新楼
   text: 回迁的新楼十八层。老街坊抓阄分楼层，对门那家抓到了九楼，你家在十四楼。
   options:

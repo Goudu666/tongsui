@@ -13,6 +13,7 @@
 //                      trip 的图也开。新的一天 worldStartDay 换一个 s.world，自然清掉；存档、重连就是 s.world 里一个可选字段
 //   scene.seen         来过这张图的人打上这个标记：被送来的、自己走进来的、在那儿做过事的（影子直接到点位上）
 //   requires.either    mirror 事件：两个人里至少一个人自己满足（worldStartDay 里按各人自己的标记判，不是两人合起来的）
+//   requires.local     solo 事件：这个人住在河畔里（true）/ 住在外地（false）才发生；带 where 的，那张图和人得在同一片（outsideLocal）
 //   rules.daily.flagDuty  带着某个标记的人日程跟着变（worldDuty 里，返回副本，不改内容对象）
 //
 // 影子不出门（lifeShadowChoose → outsideShadowStays）：人不在，影子不替他把这一天搭到海边去，也不跟着对门走——
@@ -26,6 +27,23 @@ function outsideEither(ev: LifeEvent, flagsList: string[][]): boolean {
   if (!e) return true;
   for (var i = 0; i < flagsList.length; i++) if (lifeHasAll(flagsList[i], e.flags) && lifeHasNone(flagsList[i], e.notFlags)) return true;
   return false;
+}
+
+/** 这个人这会儿住在外地那一片（早上在出租屋醒来：在外地念书、上班、当兵，worldHomeBed） */
+function outsideFar(s: LifeState, c: Content, role: Role): boolean {
+  return !!worldSceneOf(c, worldHomeBed(s, c, role)).far;
+}
+
+/**
+ * 各自的事（solo）要对得上人在哪儿（早上排事的时候看，worldStartDay；两个人的事不管）：
+ *   requires.local  true 只给住在河畔里的，false 只给住在外地的；没写不管
+ *   where           事情出在哪张图上：那张图和这个人得在同一片。住在外地的人，命运不往老楼那一片给他排事（隔着四个钟头的车，白白落空）
+ */
+function outsideLocal(c: Content, ev: LifeEvent, far: boolean): boolean {
+  var l = ev.requires && ev.requires.local;
+  if (l !== undefined && l === far) return false;
+  if (ev.where && !!lifeFind(c.map.scenes, lifeFind(c.map.zones, ev.where).scene).far !== far) return false;
+  return true;
 }
 
 /** 今天 goto 把这个人送到的就是这张图（w.trip） */

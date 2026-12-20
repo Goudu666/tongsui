@@ -179,7 +179,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, notFlags: [send_home] }
+  requires: { minAge: 23, maxAge: 29, notFlags: [send_home, job_trade, job_odd, own_shop, own_stall, no_job, laid_off] }
   title: 玻璃板底下
   text: 同事结婚，喜帖压在你桌上的玻璃板底下。这个月已经是第三张了。
   options:
@@ -257,7 +257,7 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 31, maxAge: 55, flags: [job_desk] }
+  requires: { minAge: 31, maxAge: 55, flags: [job_desk], local: true }
   title: 一兜苹果
   text: 楼下谁家孩子毕业了，他妈拎着一兜苹果来敲门，问你们单位还要不要人。
   options:
@@ -278,7 +278,7 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 31, maxAge: 55, flags: [job_pull], notFlags: [job_desk] }
+  requires: { minAge: 31, maxAge: 55, flags: [job_pull], notFlags: [job_desk], local: true }
   title: 门口的人
   text: 楼下谁家的孩子待业在家。他爸在楼道里等了你半天，开口先递烟：「听说你们那儿是托人进的？」
   options:
@@ -437,7 +437,7 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 31, maxAge: 44, flags: [kin_cold] }
+  requires: { minAge: 31, maxAge: 44, flags: [kin_cold], local: true }
   title: 没送到的请帖
   text: 表舅家孙子满月，请帖没送到你家。你是听楼下的人说的。
   options:
@@ -481,7 +481,7 @@
   kind: solo
   stage: young
   weight: 5
-  requires: { minAge: 23, maxAge: 29, flags: [owe_street] }
+  requires: { minAge: 23, maxAge: 29, flags: [owe_street], local: true }
   title: 轮到你了
   text: 当年带你去当学徒的那家搬家，楼里的年轻人都去搭把手。楼道里有人喊了你一声。
   options:

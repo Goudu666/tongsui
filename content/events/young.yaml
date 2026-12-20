@@ -5,7 +5,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 20, notFlags: [left_city, stayed] }
+  requires: { minAge: 22, notFlags: [left_city, stayed] }
   title: 另一座城市
   text: 外地一家公司要你，工资翻一番。你妈正熬着鱼，头也没回：「去不去的，你自己琢磨。鱼好了，先吃饭。」
   options:

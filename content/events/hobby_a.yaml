@@ -575,7 +575,7 @@
   kind: solo
   stage: middle
   weight: 10
-  requires: { minAge: 31, flags: [rx_ha_ch], notFlags: [rx_ha_ch_kept], alone: false }
+  requires: { minAge: 31, flags: [rx_ha_ch], notFlags: [rx_ha_ch_kept], alone: false, local: true }
   title: 走马
   text: 楼下树底下又摆开了一盘棋，下棋的换了一茬人。一个抬头看见你：「会走马吗？」
   options:

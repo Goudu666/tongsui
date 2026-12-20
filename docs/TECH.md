@@ -303,6 +303,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
   # requires 还可以写：minClose/maxClose 亲近、minSync/maxSync 默契、minDistance/maxDistance 距离、
   #   alone: true（只在对方已经离开以后，仅 solo）/ false（只在两人都在世时）、
   #   either: { flags, notFlags }（两个人里至少一个人自己满足，不看并集；mirror 按家境分开用，见 server/src/outside.ts）
+  #   local: true / false（solo：这个人这会儿住在河畔里 / 住在外地才发生，在外地念书、上班、当兵的碰不上楼道里的事。
+  #     带 where 的 solo 不用写：那张图和人得在同一片，早上排事时就筛掉了。mirror 不看这一条，见 server/src/outside.ts 的 outsideLocal）
   title: 楼顶的夏夜
   text: 夏天晚上，楼顶比屋里凉快……
   options:

@@ -151,7 +151,7 @@
   kind: solo
   stage: middle
   weight: 10
-  requires: { minAge: 33, flags: [rx_um_hook] }
+  requires: { minAge: 33, flags: [rx_um_hook], local: true }
   title: 够不着
   text: 老板娘托你给早点铺钉牢那排伞钩。你蹲下去捡钉子，底下半扇门，密密麻麻全是小鞋印。
   options:
@@ -168,7 +168,7 @@
   kind: solo
   stage: middle
   weight: 10
-  requires: { minAge: 33, flags: [rx_um_walk] }
+  requires: { minAge: 33, flags: [rx_um_walk], local: true }
   title: 大人借伞
   text: 大雨把你困在早点铺门口。两个小学生撑一把伞，回过头问你：「住几门？我们顺路。」
   options:

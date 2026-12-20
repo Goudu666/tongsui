@@ -322,8 +322,16 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const e = C.endings.pair.find((x) => x.id === id), fl = e.requires.flags ?? [];
     return C.atlas.hidden.includes(id) && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   };
+  // 「同岁」（e_same_year）要成了一家、小时候在楼顶拉过钩、亲近 65 以上、默契事五成合拍：1500 条里 0 到 1 回（main 上 1 回），
+  // 别处改一件事的条件挪了随机数就落到 0。这里不靠抽样：它要的每个标记都得有人带着走完过一世，凑齐了的那一世排在最前头的就是它
+  const sameYear = (id) => {
+    if (id !== "e_same_year") return false;
+    const e = C.endings.pair[0], fl = e.requires.flags ?? [];
+    const both = { persons: { qing: { flags: fl }, mei: { flags: fl } }, bond: { close: 80, sync: 50, distance: 0 }, memories: [] };
+    return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
+  };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && id !== "e_puppet").map(([id]) => id);
+  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet").map(([id]) => id);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));

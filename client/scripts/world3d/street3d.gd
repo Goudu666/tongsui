@@ -52,9 +52,16 @@ func _ground() -> void:
 	bx("paint", -12.0, 52.0, -0.16, -0.155, CURB + 0.5, CURB + 0.6)
 	# 井盖、雨水箅子
 	for wx in [5.5, 19.0, 33.5]:
-		cyl("metal", Vector3(wx, -0.163, 3.6), 0.33, 0.33, 0.012, 16)
+		cyl("metal", Vector3(wx, -0.163, 3.6), 0.33, 0.33, 0.012, 22)
+		cyl("rubber", Vector3(wx, -0.151, 3.6), 0.296, 0.296, 0.004, 22)
+		cyl("metal", Vector3(wx, -0.147, 3.6), 0.276, 0.276, 0.005, 22)
+		for i in range(-2, 3):
+			var half := 0.24 - absi(i) * 0.032
+			bx("concrete", wx - half, wx + half, -0.142, -0.136, 3.59 + i * 0.085, 3.608 + i * 0.085, Color("#988e7f"))
 	for wx in [9.4, 26.8]:
 		bx("metal", wx, wx + 0.8, -0.165, -0.15, CURB + 0.3, CURB + 0.65)
+		for i in 10:
+			bx("rubber", wx + 0.03 + i * 0.076, wx + 0.08 + i * 0.076, -0.15, -0.14, CURB + 0.32, CURB + 0.63)
 
 
 # ======================================================================
@@ -81,7 +88,7 @@ func _corner(x0: float, x1: float) -> void:
 func _breakfast(x0: float, x1: float) -> void:
 	var z := FZ
 	# 楼：一层抹灰刷绿墙裙，二层红砖
-	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.9)
+	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.9, 0.55, FLOOR_H)
 	# 一层：整面敞开的铺面，里头是后厨
 	var open0 := x0 + 0.35
 	var open1 := x1 - 0.35
@@ -91,16 +98,45 @@ func _breakfast(x0: float, x1: float) -> void:
 	_room(open0, open1, 0.0, 2.55, z, 3.2, "plaster", "concrete")
 	# 店里：后墙一排架子、灶台冒着热气的大锅、案板
 	bx("wood", open0 + 0.2, open1 - 0.2, 0.0, 0.9, z - 3.0, z - 2.5)
-	for i in 6:
-		var sx := open0 + 0.6 + i * 0.85
+	bx("chrome", open0 + 0.17, open1 - 0.17, 0.85, 0.9, z - 3.06, z - 2.46)
+	for i in [0, 1, 3]:
+		var sx: float = open0 + 0.6 + i * 0.85
 		cyl("metal_white", Vector3(sx, 0.9, z - 2.75), 0.24, 0.26, 0.28, 14)
-	bx("paper", open0 + 1.0, open0 + 3.0, 1.5, 2.2, z - 3.15, z - 3.1)
+		cyl("metal", Vector3(sx, 1.18, z - 2.75), 0.27, 0.26, 0.02, 14)
+		cyl("chrome", Vector3(sx, 1.2, z - 2.75), 0.26, 0.07, 0.055, 14)
+		bc("wood", Vector3(sx, 1.27, z - 2.75), Vector3(0.1, 0.035, 0.045))
+		for side in [-0.28, 0.28]:
+			bc("metal", Vector3(sx + side, 1.11, z - 2.75), Vector3(0.1, 0.045, 0.095))
+	for i in [2, 4, 5]:
+		var sx: float = open0 + 0.6 + i * 0.85
+		for j in i + 1:
+			cyl("metal_white", Vector3(sx - 0.115, 0.9 + j * 0.046, z - 2.75), 0.07, 0.099, 0.078, 10)
+			cyl("shopglass", Vector3(sx - 0.115, 0.978 + j * 0.046, z - 2.75), 0.1, 0.1, 0.012, 10)
+		cyl("wood_red", Vector3(sx + 0.12, 0.9, z - 2.75), 0.067, 0.067, 0.18, 10)
+		for j in 4:
+			cyl("wood_light", Vector3(sx + 0.09 + j * 0.024, 1.08, z - 2.75), 0.01, 0.01, 0.12 + (j % 3) * 0.03, 5)
+	bx("plaster_green", open0, open1, 0.9, 1.4, z - 3.2, z - 3.16)
+	bx("wood_red", open0 + 0.96, open0 + 3.04, 1.46, 2.24, z - 3.2, z - 3.11)
+	bx("paper", open0 + 1.0, open0 + 3.0, 1.5, 2.2, z - 3.11, z - 3.1)
+	for sx in [open0 + 0.6, open1 - 0.6]:
+		bx("metal", sx - 0.42, sx + 0.42, 2.16, 2.24, z - 1.5, z - 1.36)
+		bx("lamp", sx - 0.38, sx + 0.38, 2.13, 2.16, z - 1.49, z - 1.37)
+		for side in [-0.32, 0.32]:
+			cyl("metal", Vector3(sx + side, 2.24, z - 1.43), 0.009, 0.009, 0.31, 4)
 	_label("煎饼果子  豆浆\n油条  馄饨  锅巴菜", Vector3(open0 + 2.0, 1.85, z - 3.08), 0.0042, Color("#2b2a33"))
 	# 门口的摊：不锈钢台子上一摞蒸笼、一口煎饼鏊子
 	var sx0 := 4.35
 	bx("metal_white", sx0, sx0 + 2.0, 0.0, 0.88, -0.95, -0.35)
 	bx("chrome", sx0 - 0.02, sx0 + 2.02, 0.88, 0.92, -0.97, -0.33)
+	for i in 2:
+		var gx := sx0 + i * 1.0
+		bx("metal", gx + 0.025, gx + 0.975, 0.08, 0.81, -0.35, -0.338)
+		bx("metal_white", gx + 0.038, gx + 0.962, 0.096, 0.794, -0.338, -0.33)
+		for j in 4:
+			bx("metal", gx + 0.2, gx + 0.8, 0.215 + j * 0.057, 0.235 + j * 0.057, -0.33, -0.32)
+		bx("chrome", gx + 0.4, gx + 0.6, 0.65, 0.7, -0.33, -0.29)
 	for k in 5:
+		cyl("wood", Vector3(sx0 + 0.45, 1.04 + k * 0.13, -0.65), 0.272, 0.272, 0.012, 18)
 		cyl("bamboo", Vector3(sx0 + 0.45, 0.92 + k * 0.13, -0.65), 0.27, 0.27, 0.12, 18)
 	cyl("bamboo", Vector3(sx0 + 0.45, 0.92 + 5 * 0.13, -0.65), 0.27, 0.06, 0.12, 18)
 	cyl("metal", Vector3(sx0 + 1.45, 0.92, -0.65), 0.32, 0.32, 0.05, 20)
@@ -108,6 +144,14 @@ func _breakfast(x0: float, x1: float) -> void:
 	# 门前两张折叠桌、小马扎
 	for tx in [6.85, 7.75]:
 		_folding_table(Vector3(tx, 0, -0.75))
+		for shift in [-0.18, 0.18]:
+			cyl("metal_white", Vector3(tx + shift, 0.71, -0.72), 0.047, 0.09, 0.072, 12)
+			cyl("shopglass", Vector3(tx + shift, 0.78, -0.72), 0.091, 0.091, 0.012, 12)
+			cyl("wood_light", Vector3(tx + shift, 0.791, -0.72), 0.078, 0.078, 0.005, 12)
+			for dz in [-0.04, -0.022]:
+				bc("wood", Vector3(tx + shift + 0.03, 0.801, -0.72 + dz), Vector3(0.23, 0.01, 0.01), 0.22)
+		cyl("wood_red", Vector3(tx, 0.71, -0.94), 0.034, 0.034, 0.14, 10)
+		cyl("metal", Vector3(tx, 0.85, -0.94), 0.027, 0.021, 0.035, 10)
 	# 红白条的雨棚：从墙上斜着伸出来
 	var aw := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(16.0)), Vector3((x0 + x1) / 2.0, 2.68, z + 0.75))
 	Kit.box_into(_tool("awning"), Vector3(x1 - x0 - 0.2, 0.03, 1.6), aw)
@@ -116,15 +160,15 @@ func _breakfast(x0: float, x1: float) -> void:
 	bx("sign_red", x0 + 1.8, x0 + 4.6, 2.85, 3.05 + 0.4, z + 0.01, z + 0.08)
 	_label("早点", Vector3(x0 + 3.2, 3.15, z + 0.085), 0.012, Color("#f8f1e2"))
 	# 汽车站牌（坐车去外地）：路边一根杆、一块牌
-	cyl("metal", Vector3(3.3, 0, CURB - 0.15), 0.04, 0.04, 2.5, 8)
-	bx("metal_white", 3.0, 3.6, 1.9, 2.5, CURB - 0.19, CURB - 0.11)
-	_label("长途\n汽车站", Vector3(3.3, 2.2, CURB - 0.105), 0.0048, Color("#2c6b56"))
+	cyl("metal", Vector3(3.3, 0, -1.02), 0.04, 0.04, 2.5, 8)
+	bx("metal_white", 3.0, 3.6, 1.9, 2.5, -1.06, -0.98)
+	_label("长途\n汽车站", Vector3(3.3, 2.2, -0.975), 0.0048, Color("#2c6b56"))
 	_shop_light(Vector3((x0 + x1) / 2.0, 2.2, z - 1.0), 1.0)
 
 
 func _shop(x0: float, x1: float) -> void:
 	var z := FZ
-	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.75)
+	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.75, 0.55, FLOOR_H)
 	# 一层：两边大橱窗、中间门
 	var door0 := 9.9
 	var door1 := 10.95
@@ -145,20 +189,39 @@ func _shop(x0: float, x1: float) -> void:
 				var gw := _rng.randf_range(0.07, 0.18)
 				var gh := _rng.randf_range(0.12, 0.32)
 				bx("goods", gx, gx + gw, sy + 0.03, sy + 0.03 + gh, rz - 0.32, rz - 0.06, goods[_rng.randi() % goods.size()])
+				if rz > z - 1.0:
+					bx("paper", gx + 0.01, gx + gw - 0.01, sy + 0.03 + gh * 0.45, sy + 0.03 + gh * 0.69, rz - 0.06, rz - 0.054)
 				gx += gw + 0.015
 	# 橱窗玻璃（亮面）和门：绿漆木门、上半截玻璃
 	for r in [win_l, win_r]:
 		var rr: Rect2 = r
-		bx("shopglass", rr.position.x, rr.end.x, rr.position.y, rr.end.y, z - 0.2, z - 0.19)
+		# 高窗映着街对面，视线齐平处留给陈列的货架。
+		bx("glass", rr.position.x, rr.end.x, 2.16, rr.end.y, z - 0.2, z - 0.19)
+		for edge in [rr.position.x + 0.025, rr.get_center().x, rr.end.x - 0.025]:
+			bx("wood_green", edge - 0.025, edge + 0.025, rr.position.y, rr.end.y, z - 0.23, z - 0.14)
+		for edge in [rr.position.y, 2.12, rr.end.y - 0.05]:
+			bx("wood_green", rr.position.x, rr.end.x, edge, edge + 0.05, z - 0.24, z - 0.13)
 		bx("wood_green", rr.position.x - 0.05, rr.end.x + 0.05, rr.position.y - 0.08, rr.position.y, z - 0.25, z + 0.04)
 	bx("wood_green", door0 + 0.05, door1 - 0.05, 0.0, 2.3, z - 0.2, z - 0.15)
 	bx("glass", door0 + 0.15, door1 - 0.15, 1.1, 2.15, z - 0.155, z - 0.14)
+	bx("wood_green", door0 + 0.15, door1 - 0.15, 0.2, 0.88, z - 0.15, z - 0.135, Color("#c4cbd8"))
+	bx("metal", door1 - 0.2, door1 - 0.12, 0.9, 1.08, z - 0.15, z - 0.11)
+	bx("chrome", door1 - 0.29, door1 - 0.15, 1.0, 1.04, z - 0.11, z - 0.06)
 	# 招牌：绿底白字
 	bx("sign_green", x0 + 0.6, x1 - 0.6, 2.62, 3.05, z + 0.01, z + 0.09)
 	_labels["shop"] = _label("小卖部", Vector3((x0 + x1) / 2.0, 2.84, z + 0.095), 0.011, Color("#f4eee1"))
+	for sy in [2.65, 3.015]:
+		bx("paper", x0 + 0.64, x1 - 0.64, sy, sy + 0.011, z + 0.09, z + 0.096)
 	# 门口：冰柜（白的，印个「冰」）、邮筒（绿）
 	bx("metal_white", 11.2, 12.15, 0.0, 0.85, -0.95, -0.35)
 	bx("chrome", 11.2, 12.15, 0.85, 0.88, -0.95, -0.35)
+	bx("shopglass", 11.2, 12.15, 0.14, 0.18, -0.35, -0.34)
+	bx("shopglass", 11.2, 12.15, 0.74, 0.77, -0.35, -0.34)
+	for i in 8:
+		bx("metal", 11.93, 12.11, 0.24 + i * 0.035, 0.254 + i * 0.035, -0.35, -0.34)
+	for i in 2:
+		bx("shopglass", 11.23 + i * 0.46, 11.666 + i * 0.46, 0.88, 0.89, -0.91, -0.4)
+		bx("metal", 11.35 + i * 0.46, 11.54 + i * 0.46, 0.89, 0.92, -0.44, -0.405)
 	_label("冰 糕", Vector3(11.675, 0.5, -0.345), 0.006, Color("#3b7ea8"))
 	cyl("metal_green", Vector3(12.55, 0, -0.55), 0.24, 0.24, 1.12, 16)
 	cyl("metal_green", Vector3(12.55, 1.12, -0.55), 0.27, 0.1, 0.16, 16)
@@ -193,9 +256,19 @@ func _alley(x0: float, x1: float) -> void:
 	# 3 号楼：三层红砖，一层也是住家的窗，中间单元门
 	upper_floors("brick", b0, b1, 0.0, 3, z, z - 11.0, 1.15, 1.85)
 	# 单元门：门洞、门头雨搭、台阶、门牌
-	var dx := 17.0
-	bx("metal_green", dx - 0.6, dx + 0.6, 0.0, 2.3, z - 0.32, z - 0.28)
-	bx("metal", dx - 0.6, dx + 0.6, 0.0, 2.3, z - 0.28, z - 0.27)
+	var dx := 16.64    # 第一扇窗的轴线，门框遮严窗洞
+	bx("concrete", dx - 0.72, dx + 0.72, 0.0, 2.45, z, z + 0.11)
+	bx("metal", dx - 0.63, dx + 0.63, 0.0, 2.35, z + 0.11, z + 0.13)
+	for side in [-1.0, 1.0]:
+		var panel_x: float = dx + side * 0.308
+		bx("metal_green", panel_x - 0.296, panel_x + 0.296, 0.15, 2.32, z + 0.13, z + 0.15)
+		bx("glass", panel_x - 0.217, panel_x + 0.217, 1.17, 2.21, z + 0.15, z + 0.16, Color(0.9, 0.2, 0))
+		for x_off in [-0.12, 0.0, 0.12]:
+			bx("metal_green", panel_x + x_off - 0.012, panel_x + x_off + 0.012, 1.17, 2.21, z + 0.16, z + 0.19)
+		for y_off in [0.265, 0.645]:
+			bx("metal", panel_x - 0.226, panel_x + 0.226, y_off, y_off + 0.32, z + 0.15, z + 0.16)
+			bx("metal_green", panel_x - 0.21, panel_x + 0.21, y_off + 0.012, y_off + 0.306, z + 0.16, z + 0.18)
+		bc("chrome", Vector3(dx + side * 0.046, 1.07, z + 0.19), Vector3(0.036, 0.21, 0.08))
 	bx("concrete", dx - 0.95, dx + 0.95, 2.45, 2.57, z, z + 0.75)
 	bx("concrete", dx - 0.8, dx + 0.8, 0.0, 0.14, z, z + 0.35)
 	bx("sign_green", dx + 0.75, dx + 1.25, 1.7, 2.05, z + 0.01, z + 0.05)
@@ -211,7 +284,15 @@ func _alley(x0: float, x1: float) -> void:
 	bx("sign_red", nx - 0.78, nx + 0.78, 1.95, 2.1, -0.9, -0.74)
 	_label("告  示", Vector3(nx, 2.025, -0.735), 0.004, Color("#f8f1e2"))
 	for k in 4:
-		bx("paper", nx - 0.6 + k * 0.31, nx - 0.6 + k * 0.31 + _rng.randf_range(0.2, 0.27), 1.1 + _rng.randf() * 0.3, 1.5 + _rng.randf() * 0.35, -0.8, -0.795)
+		var left := nx - 0.6 + k * 0.31
+		var right := left + _rng.randf_range(0.2, 0.27)
+		var bottom := 1.1 + _rng.randf() * 0.28
+		var top := 1.56 + _rng.randf() * 0.32
+		bx("paper", left, right, bottom, top, -0.8, -0.795)
+		bx("wood_red", left + 0.04, right - 0.04, top - 0.06, top - 0.036, -0.795, -0.789)
+		for line in int((top - bottom - 0.08) / 0.038):
+			var sy := top - 0.095 - line * 0.038
+			bx("wood", left + 0.019, right - 0.025 - (line % 3) * 0.02, sy, sy + 0.01, -0.795, -0.789)
 	# 石头棋桌、两个石墩
 	var cx := 20.1
 	cyl("stone", Vector3(cx, 0, -0.65), 0.16, 0.2, 0.66, 12)
@@ -305,7 +386,7 @@ func _teahouse(x0: float, x1: float) -> void:
 		for gy in [3.7, 4.23, 4.77, 5.28]:
 			bx("wood_red", wx, wx + ww, gy, gy + 0.03, z - 0.2, z - 0.16)
 	wall("wood", x0 + 0.3, x1 - 0.3, 3.15, 6.2, z, 0.3, holes)
-	bx("wood", x0, x1, 0.0, 6.2, z - 9.0, z - 0.3)
+	bx("wood", x0, x1, 2.75, 6.2, z - 9.0, z - 0.3)
 	# 坡瓦檐：一层顶上、二层顶上各一道
 	for ey in [3.25, 6.3]:
 		var eave := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(28.0)), Vector3((x0 + x1) / 2.0, ey, z + 0.35))
@@ -334,9 +415,9 @@ func _teahouse(x0: float, x1: float) -> void:
 		for k in 2:
 			cyl("metal_white", Vector3(tx - 0.15 + k * 0.3, 0.79, -0.75), 0.05, 0.065, 0.06, 10)
 	# 公交站（坐车去医院）
-	cyl("metal", Vector3(31.5, 0, CURB - 0.15), 0.04, 0.04, 2.5, 8)
-	bx("metal_white", 31.2, 31.8, 1.9, 2.5, CURB - 0.19, CURB - 0.11)
-	_label("公交\n医院方向", Vector3(31.5, 2.2, CURB - 0.105), 0.0042, Color("#b53a30"))
+	cyl("metal", Vector3(31.5, 0, -1.02), 0.04, 0.04, 2.5, 8)
+	bx("metal_white", 31.2, 31.8, 1.9, 2.5, -1.06, -0.98)
+	_label("公交\n医院方向", Vector3(31.5, 2.2, -0.975), 0.0042, Color("#b53a30"))
 	_shop_light(Vector3(x0 + 2.0, 2.3, z - 1.5), 1.0)
 	_shop_light(Vector3(x1 - 2.0, 2.3, z - 1.5), 0.9)
 
@@ -359,25 +440,32 @@ func _street_end(x0: float, x1: float) -> void:
 
 ## 电线杆 + 垂着的电线、路灯
 func _poles() -> void:
-	var xs := [-3.0, 9.2, 21.0, 33.2, 45.0]
+	# 电线杆退到玩家身后，不遮挡过路人和交互提示。
+	var pole_z := -0.4
+	var xs := [-3.0, 8.38, 21.45, 33.2, 45.0]
 	for px in xs:
-		cyl("concrete", Vector3(px, 0, CURB - 0.2), 0.11, 0.075, 7.6, 10)
-		bx("metal", px - 0.75, px + 0.75, 7.0, 7.08, CURB - 0.24, CURB - 0.16)
+		cyl("concrete", Vector3(px, 0, pole_z), 0.11, 0.075, 7.6, 10)
+		for y in [0.16, 0.44, 1.81, 3.53]:
+			cyl("metal", Vector3(px, y, pole_z), 0.116, 0.116, 0.038, 10)
+		bx("paper", px - 0.065, px + 0.065, 1.27, 1.45, pole_z + 0.096, pole_z + 0.11)
+		for y in [1.31, 1.34, 1.37, 1.41]:
+			bx("sign_ink", px - 0.051, px + 0.051, y, y + 0.012, pole_z + 0.11, pole_z + 0.12)
+		bx("metal", px - 0.75, px + 0.75, 7.0, 7.08, pole_z - 0.04, pole_z + 0.04)
 		for k in 3:
-			cyl("metal_white", Vector3(px - 0.6 + k * 0.6, 7.08, CURB - 0.2), 0.03, 0.03, 0.08, 6)
-		bx("metal", px - 0.2, px + 0.2, 5.6, 6.0, CURB - 0.35, CURB - 0.06)
+			cyl("metal_white", Vector3(px - 0.6 + k * 0.6, 7.08, pole_z), 0.03, 0.03, 0.08, 6)
+		bx("metal", px - 0.2, px + 0.2, 5.6, 6.0, pole_z - 0.15, pole_z + 0.14)
 	for i in xs.size() - 1:
 		for k in 3:
-			var a := Vector3(float(xs[i]) - 0.6 + k * 0.6, 7.15, CURB - 0.2)
-			var b := Vector3(float(xs[i + 1]) - 0.6 + k * 0.6, 7.15, CURB - 0.2)
+			var a := Vector3(float(xs[i]) - 0.6 + k * 0.6, 7.15, pole_z)
+			var b := Vector3(float(xs[i + 1]) - 0.6 + k * 0.6, 7.15, pole_z)
 			_wire(a, b, 0.55 + k * 0.08)
-		_wire(Vector3(float(xs[i]), 5.8, CURB - 0.2), Vector3(float(xs[i + 1]), 5.8, CURB - 0.2), 0.4)
+		_wire(Vector3(float(xs[i]), 5.8, pole_z), Vector3(float(xs[i + 1]), 5.8, pole_z), 0.4)
 	# 从杆子上往楼里拉的入户线
-	for px in [9.2, 21.0]:
-		_wire(Vector3(px, 5.8, CURB - 0.2), Vector3(px - 1.5, 5.2, FZ), 0.15)
+	for px in [8.38, 21.45]:
+		_wire(Vector3(px, 5.8, pole_z), Vector3(px - 1.5, 5.2, FZ), 0.15)
 	# 路灯：弯臂伸到人行道上头
-	for lx in [3.9, 16.0, 28.2, 37.0]:
-		_street_lamp(Vector3(lx, 0, CURB - 0.25))
+	for lx in [2.06, 14.58, 28.2, 37.0]:
+		_street_lamp(Vector3(lx, 0, pole_z))
 
 
 # 年代、季节

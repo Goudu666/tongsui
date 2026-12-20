@@ -184,6 +184,7 @@ function palYourThing(pal: PalState, s: LifeState, c: Content): { spot: Spot; ac
   if (!act || act.quick || act.sleep || act.duty) return null;
   var sp = palSpotOf(c, spotId);
   if (!sp) return null;
+  if (act.puppet) return puppetPartner(s, c, me, sp, act.id);
   var same = palSpots(s, c, me, function (act2, sp2) {
     var z2 = palZoneOf(c, sp2.zone);
     return act2.id === act!.id && (sp2.id === sp!.id || !(z2 && z2.owner));
@@ -248,7 +249,7 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   }
   // 5. 你在做正经事：多半过来一起
   var yours = palYourThing(pal, s, c);
-  if (yours && Math.random() < 0.8) { pal.joinedYou = true; return { spot: yours.spot, act: yours.act, why: "together" }; }
+  if (yours && (yours.act.puppet || Math.random() < 0.8)) { pal.joinedYou = true; return { spot: yours.spot, act: yours.act, why: "together" }; }
   // 5½. 两个人分在两片（一个去了外地）：收到你的信就回一封，好些天没写了也写一封（原来电脑从不写信，那几年你的信等不到回音）
   var lastLetter = pal.letterTurn === undefined ? -1 : pal.letterTurn;
   if (s.turn > lastLetter && postApart(s, c, role)) {
@@ -396,7 +397,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 没看见你在做事就下一跳接着看（原来一段只看一回，你晚几秒开始做 TA 就看不见了）；看见了才定下来跟不跟
     var yours = palYourThing(pal, s, c);
     if (yours) {
-      if (Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
+      if (yours.act.puppet || Math.random() < 0.7) pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
       pal.joinedYou = true;
     }
   }
@@ -415,8 +416,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     if (rt.exit) { send(OP.EXIT, { exit: rt.exit.id, seq: pal.moveSeq }); pal.wait = 4; return out; }
     if (plan.walkTo && plan.linger) { pal.plan = null; pal.wait = Math.round(3 * TICK); return out; }
     if (plan.walkTo) { pal.plan = { pass: true, why: plan.why + "-arrived" }; pal.wait = 5; return out; }
-    if (!plan.sent && plan.spot && worldCanAct(s, c, role, plan.spot.id)) { pal.plan = { pass: true, why: "greyed" }; return out; }
+    var choice = plan.act && "puppet" in plan.act && plan.act.puppet ? plan.act.id : undefined;
+    if (!plan.sent && plan.spot && worldCanAct(s, c, role, plan.spot.id, false, choice)) { pal.plan = { pass: true, why: "greyed" }; return out; }
     if (plan.sent) { pal.plan = { pass: true, why: "failed" }; return out; }
+    if (choice) {
+      send(OP.ACT, { spot: plan.spot!.id, action: choice, once: true });
+      pal.plan = null;
+      pal.wait = 2 * TICK;
+      return out;
+    }
     send(OP.ACT, { spot: plan.spot!.id });
     if (plan.quick) { pal.plan = null; pal.wait = Math.round(1.5 * TICK); } else { plan.sent = true; pal.wait = 5; }
     return out;

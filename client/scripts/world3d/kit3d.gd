@@ -338,7 +338,13 @@ static func anime_head(r: Vector3, jaw := 1.0, seg := 32, rings := 22) -> ArrayM
 			var p := Vector3(d.x * r.x, d.y * r.y, d.z * r.z)
 			# 脸正面略平：额头到嘴这一块往里收一点点（只收正中，两侧不动）
 			var mid := (1.0 - smoothstep(0.35, 0.85, up)) * (1.0 - smoothstep(0.55, 0.95, t))
-			p.z -= r.z * 0.045 * pow(front, 3.0) * mid
+			p.z -= r.z * 0.06 * pow(front, 3.0) * mid
+			# 侧颜也要有鼻梁和唇峰。鼻尖从眉心渐起，至鼻底急收；下颌不再退到脖子上。
+			if c > 0.0 and t > 0.0:
+				var bridge := smoothstep(0.09, 0.47, t) * (1.0 - smoothstep(0.47, 0.56, t))
+				var tip := exp(-pow(d.x / 0.113, 2.0)) * bridge * lerpf(0.075, 0.122, jaw)
+				var lip := exp(-pow(d.x / 0.21, 2.0) - pow((t - 0.66) / 0.08, 2.0)) * 0.035
+				p.z += r.z * (tip + lip) * front
 			# 下半张脸往里收：从眼睛那一圈就慢慢开始、越往下收得越快，到下巴是一个小圆
 			# （以前从颧骨才开始、一下收进去：正脸的轮廓在颧骨那儿折一个角，下面一截直线到下巴）
 			var taper := _jaw_taper(t)
@@ -352,7 +358,7 @@ static func anime_head(r: Vector3, jaw := 1.0, seg := 32, rings := 22) -> ArrayM
 			# 下巴往前、往下一点（大人多一点，脸显得长、下巴尖而不锐）
 			# 前半边一大片一起动（不只正中一条），下巴才是圆的；两头用五次的 smoothstep：脸颊上不留一道弯折的线
 			var fw := _smoother(-0.1, 0.75, c)
-			p.z += r.z * lerpf(0.08, 0.16, jaw) * pow(t, 2.2) * fw
+			p.z += r.z * lerpf(0.16, 0.26, jaw) * pow(t, 2.2) * fw
 			p.y -= r.y * lerpf(0.0, 0.035, jaw) * pow(t, 3.0) * fw
 			# 后面、下面往脖子收：下颌底下斜着往后上走
 			p.z *= 1.0 - 0.32 * pow(t, 1.4) * back
@@ -520,56 +526,178 @@ static func bun_into(st: SurfaceTool, at: Vector3, out: Vector3, rad: Vector3, n
 
 
 
-## 手：手掌是扁的（掌心朝里贴着腿、手背朝外），往指尖收；大拇指在前面斜着下来。sz = 手的半长
-static func hand(sz: float, slim := 1.0) -> ArrayMesh:
+## 手腕在原点，指尖朝下。掌心朝腿（-side * X）、拇指在前（+Z）。只镜像每圈的圆心，三角形的朝向不变。
+static func hand(sz: float, slim := 1.0, side := 1.0) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w := slim
+	var scale := Transform3D(Basis.from_scale(Vector3(slim, 1.0, lerpf(1.0, slim, 0.55)) * sz), Vector3.ZERO)
+	# 腕骨往手背缓缓放平，掌根厚、四指的根部收薄。最下面两圈藏进指缝。
 	loft_into(st, [
-		[-sz * 1.72, sz * 0.12 * w, sz * 0.2, 0.0, sz * 0.06],
-		[-sz * 1.6, sz * 0.2 * w, sz * 0.4, 0.0, sz * 0.05],
-		[-sz * 1.3, sz * 0.24 * w, sz * 0.52, 0.0, sz * 0.02],
-		[-sz * 0.95, sz * 0.27 * w, sz * 0.58, 0.0, 0.0, 0.96],
-		[-sz * 0.55, sz * 0.3 * w, sz * 0.56],
-		[-sz * 0.2, sz * 0.3 * w, sz * 0.44],
-		[sz * 0.05, sz * 0.32 * w, sz * 0.38, 0.0, 0.0, 0.9],
-		[sz * 0.2, sz * 0.2 * w, sz * 0.24, 0.0, 0.0, 0.85],
-	], 12)
-	# 大拇指：从掌根前面斜着往前下
+		[-1.09, 0.072, 0.31, 0.035 * side, 0.052, 0.85],
+		[-1.02, 0.124, 0.402, 0.035 * side, 0.025, 0.95],
+		[-0.91, 0.17, 0.453, 0.035 * side, 0.0],
+		[-0.76, 0.194, 0.456, 0.026 * side, -0.006],
+		[-0.49, 0.225, 0.428, 0.0, -0.012],
+		[-0.27, 0.243, 0.366, 0.0, -0.012],
+		[-0.105, 0.25, 0.32, 0.0, 0.0, 0.95],
+		[0.1, 0.235, 0.27, 0.0, 0.0, 0.9],
+	], 12, true, true, scale)
+	# 从小指到食指：掌指关节的位置、指尖高度、粗细、往掌心弯多少、张开多少。
+	# 放松时小指弯得最多，食指最直。靠指根那一节最长，第二、三节之间再往内扣一点。
+	for finger in [
+		[-0.316, 0.81, 1.624, 0.088, 0.355, -0.074],
+		[-0.117, 0.89, 1.907, 0.102, 0.327, -0.038],
+		[0.098, 0.92, 2.005, 0.109, 0.249, 0.004],
+		[0.309, 0.88, 1.919, 0.104, 0.162, 0.062],
+	]:
+		var rings: Array = []
+		# 从指腹圆头到指根。关节处稍鼓，指节之间收窄。
+		for row in [[1.0, 0.26, 0.96], [0.974, 0.64, 1.0], [0.92, 0.81, 1.0], [0.806, 0.79, 0.96],
+				[0.762, 0.855, 1.0], [0.59, 0.85, 0.98], [0.485, 0.947, 1.0], [0.417, 0.909, 0.97],
+				[0.19, 1.0, 1.0], [0.109, 1.08, 1.0], [0.0, 0.85, 0.94]]:
+			var t: float = row[0]
+			var curve := 0.18 * t + 0.96 * maxf(t - 0.41, 0.0) + 1.1 * maxf(t - 0.77, 0.0)
+			var x := 0.055 - 0.39 * float(finger[0]) * float(finger[0]) - float(finger[4]) * curve
+			var r := float(finger[3]) * float(row[1])
+			rings.append([-lerpf(finger[1], finger[2], t), r * 1.105, r, x * side, finger[0] + finger[5] * t, row[2]])
+		loft_into(st, rings, 8, true, false, scale)
+	# 大鱼际连着掌根。拇指向前分开，末节稍向掌心收。
 	loft_into(st, [
-		[-sz * 1.05, sz * 0.07, sz * 0.08, sz * 0.02, sz * 0.66],
-		[-sz * 0.95, sz * 0.12, sz * 0.12, sz * 0.03, sz * 0.62],
-		[-sz * 0.6, sz * 0.15, sz * 0.15, sz * 0.03, sz * 0.5],
-		[-sz * 0.3, sz * 0.15, sz * 0.15, sz * 0.02, sz * 0.32, 0.92],
-	], 8)
+		[-1.325, 0.042, 0.042, -0.335 * side, 0.552],
+		[-1.287, 0.089, 0.087, -0.322 * side, 0.561],
+		[-1.22, 0.104, 0.103, -0.305 * side, 0.564],
+		[-1.085, 0.098, 0.102, -0.271 * side, 0.572, 0.95],
+		[-1.02, 0.112, 0.114, -0.255 * side, 0.57],
+		[-0.805, 0.129, 0.146, -0.212 * side, 0.483],
+		[-0.69, 0.144, 0.19, -0.185 * side, 0.392],
+		[-0.49, 0.154, 0.227, -0.152 * side, 0.258],
+		[-0.305, 0.115, 0.179, -0.12 * side, 0.176],
+		[-0.2, 0.073, 0.125, -0.07 * side, 0.14],
+	], 10, true, false, scale)
 	st.generate_normals()
+	st.index()
 	return st.commit()
 
 
-## 鞋：顺着脚往前放样（后跟圆、脚背斜下去、鞋头圆而微翘），底是平的贴地。原点 = 鞋底后跟正下方的地面往前 0.28 鞋长。
-## fl 鞋长、fw 半宽、fh 后跟多高；sole 只要一片鞋底（另一个颜色）：薄、宽一点
+## 鞋底着地面 y=0，脚跟和前掌的支点跟 figure3d._foot_track 一致。底色和配色各并成一张网格。
+## 每个截面是 [纵向位置（鞋长比例）, 半宽（fw 的倍数）, 鞋面高（fh 的倍数）, 鞋尖上翘量]。
 static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# 放样沿 Y 走，转一下让它沿 +Z（往前）；圈的「z」就成了往下（所以中心高度取负）
-	var xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
-	# [往前多远, 半宽, 半高, 中心高]
-	var prof := [
-		[-0.3, 0.45, 0.4, 0.5], [-0.27, 0.78, 0.86, 0.5], [-0.18, 0.9, 0.98, 0.5], [0.0, 0.94, 0.88, 0.44],
-		[0.18, 1.0, 0.62, 0.31], [0.38, 1.04, 0.42, 0.21], [0.55, 0.96, 0.36, 0.19], [0.66, 0.78, 0.3, 0.17],
-		[0.72, 0.5, 0.22, 0.15], [0.745, 0.2, 0.1, 0.12]]
-	var rings: Array = []
-	for p in prof:
+	st.set_normal(Vector3.UP)
+	var size := Vector3(fw, fh, fl)
+	var profile := [
+		[-0.30, 0.37, 0.73, 0.0], [-0.274, 0.69, 0.862, 0.0], [-0.192, 0.895, 0.889, 0.0],
+		[-0.08, 0.955, 0.867, 0.0], [0.05, 0.937, 0.857, 0.0], [0.147, 0.946, 0.828, 0.0],
+		[0.219, 0.968, 0.712, 0.0], [0.288, 1.005, 0.618, 0.0], [0.357, 1.036, 0.555, 0.0],
+		[0.45, 1.04, 0.497, 0.0], [0.551, 0.987, 0.456, 0.01], [0.645, 0.827, 0.40, 0.035],
+		[0.709, 0.525, 0.344, 0.071], [0.745, 0.18, 0.30, 0.082],
+	]
+	if sole:
+		# 橡胶底，底边倒角；鞋腰两边的拼片往鞋襻下方收。
+		_shoe_layer(st, size, profile, 0.0, 0.099, 1.063)
+		_shoe_stripes(st, size, profile, 1.0)
+		_shoe_stripes(st, size, profile, -1.0)
+	else:
+		# 浅色中底、鞋帮和包头。
+		_shoe_layer(st, size, profile, 0.085, 0.206, 1.048)
+		_shoe_layer(st, size, profile, 0.18, -1.0, 1.0)
+	# 后跟滚边和鞋口里衬。
+	var scale := Transform3D(Basis.from_scale(size), Vector3.ZERO)
+	if sole:
+		loft_into(st, [
+			[0.711, 0.802, 0.206, 0, -0.065, 0.77],
+			[0.903, 0.876, 0.225, 0, -0.058, 0.93],
+			[0.969, 0.797, 0.21, 0, -0.061],
+			[0.983, 0.721, 0.189, 0, -0.061],
+			[0.944, 0.604, 0.161, 0, -0.061, 0.5],
+		], 16, false, true, scale)
+	# 鞋舌贴着鞋背走，四道鞋带交叉压在鞋舌上。
+	var tongue: Array = []
+	for i in range(5, 10):
+		var p: Array = profile[i]
+		var h := float(p[2]) + (0.051 if i == 5 else 0.016)
 		if sole:
-			var hs := 0.075 * fh / fl
-			rings.append([float(p[0]) * fl * 1.02 + 0.004, float(p[1]) * fw * 1.06, hs * fl, 0.0, -hs * fl, 1.0])
-		else:
-			var hh := float(p[2]) * fh * 0.5
-			var yc := float(p[3]) * fh
-			rings.append([float(p[0]) * fl, float(p[1]) * fw, hh, 0.0, -maxf(yc, hh), lerpf(0.9, 1.0, clampf(float(p[0]) + 0.3, 0.0, 1.0))])
-	loft_into(st, rings, 14, true, true, xf)
+			# 鞋舌的两边收进鞋帮，系带孔附近压深一档。
+			tongue.append([p[0], 0.667 if i < 9 else 0.596, 0.082, 0.0, -h + 0.022, 0.85])
+		elif i < 9:
+			_shoe_laces(st, size, p, profile[i + 1], h)
+	if sole:
+		var xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
+		loft_into(st, tongue, 12, true, true, scale * xf)
 	st.generate_normals()
+	st.index()
 	return st.commit()
+
+
+## 交叉处一上一下，端点收到鞋舌里。
+static func _shoe_laces(st: SurfaceTool, size: Vector3, p: Array, to: Array, h: float) -> void:
+	for sg: float in [-1.0, 1.0]:
+		var points := PackedVector3Array()
+		for u: float in [-1.0, -0.85, -0.43, 0.0, 0.43, 0.85, 1.0]:
+			var t := (u + 1.0) * 0.5
+			var y := lerpf(h, float(to[2]) + 0.016, t) + 0.082 - 0.052 * u * u + 0.018 * sg
+			if absf(u) == 1.0:
+				y = lerpf(p[2], to[2], t) - 0.018
+			points.append(size * Vector3(sg * u * 0.552, y, lerpf(p[0], to[0], t)))
+		tube_into(st, points, size.y * 0.019, 5)
+
+
+## 鞋沿 +Z 放样。鞋面拱起，鞋底侧面是带倒角的直边。
+static func _shoe_layer(st: SurfaceTool, size: Vector3, profile: Array, y0: float, y1: float, width: float) -> void:
+	var section := [
+		[-0.92, 0.0], [0.92, 0.0], [1.0, 0.19], [1.0, 0.80], [0.93, 1.0], [-0.93, 1.0], [-1.0, 0.80], [-1.0, 0.19],
+	] if y1 > 0.0 else [
+		[-0.903, 0.0], [0.903, 0.0], [1.0, 0.24], [0.962, 0.527], [0.789, 0.757], [0.477, 0.93],
+		[0.0, 1.0], [-0.477, 0.93], [-0.789, 0.757], [-0.962, 0.527], [-1.0, 0.24],
+	]
+	var prior := PackedVector3Array()
+	for k in profile.size():
+		var p: Array = profile[k]
+		var row := PackedVector3Array()
+		var lo := y0 + float(p[3])
+		var hi := y1 + float(p[3]) if y1 > 0.0 else float(p[2])
+		for point in section:
+			row.append(size * Vector3(float(p[1]) * width * point[0], lerpf(lo, hi, point[1]), p[0]))
+		if k > 0:
+			for i in row.size():
+				var j := (i + 1) % row.size()
+				var c := 0.75 if i == 0 else 1.0
+				st.set_color(Color(c, c, c))
+				var u0 := float(i) / row.size()
+				var u1 := float(i + 1) / row.size()
+				var v0 := float(k - 1) / (profile.size() - 1)
+				var v1 := float(k) / (profile.size() - 1)
+				_quad(st, prior[i], prior[j], row[j], row[i], Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1))
+		if k == 0 or k == profile.size() - 1:
+			st.set_color(Color.WHITE)
+			for i in range(1, row.size() - 1):
+				st.set_uv(Vector2.ZERO)
+				st.add_vertex(row[0])
+				st.add_vertex(row[i if k == 0 else i + 1])
+				st.add_vertex(row[i + 1 if k == 0 else i])
+		prior = row
+
+
+## 两条斜向拼片贴着鞋面转折。第一列是沿着鞋从后向前的截面序号和小数，一条色带占半个截面间距。
+## 后两列和 _shoe_layer 鞋帮各个折角对齐，左右脚面分别沿自己的法线抬一点，走路时不闪。
+static func _shoe_stripes(st: SurfaceTool, size: Vector3, profile: Array, side: float) -> void:
+	st.set_color(Color.WHITE)
+	for start in [3, 4]:
+		var prev := PackedVector3Array()
+		for corner in [[0.0, 0.92, 0.014], [0.82, 1.0, 0.24], [1.52, 0.962, 0.527], [1.84, 0.789, 0.757], [2.05, 0.475, 0.93]]:
+			var pair := PackedVector3Array()
+			for edge: float in [-0.257, 0.257]:
+				var k := float(start) + float(corner[0]) + edge * side
+				var i := floori(k)
+				var u := k - float(i)
+				var width := lerpf(profile[i][1], profile[i + 1][1], u)
+				var h := lerpf(profile[i][2], profile[i + 1][2], u)
+				var z := lerpf(profile[i][0], profile[i + 1][0], u)
+				pair.append(size * Vector3((width * float(corner[1]) + 0.018) * side, lerpf(0.18, h, corner[2]) + 0.006, z))
+			if not prev.is_empty():
+				_quad(st, prev[1], prev[0], pair[0], pair[1], Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+			prev = pair
 
 
 ## 裙子：腰往下撑开，裙摆按 pleats 个褶起伏（越往下褶越深），裙摆里面一圈压暗（裙子里的影）

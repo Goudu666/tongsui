@@ -543,9 +543,9 @@ func set_look(p_look: String) -> void:
 
 func set_season(season: String) -> void:
 	var cols := {
-		"spring": [Color("#7fa55a"), Color("#b5c97a")],
-		"summer": [Color("#3f6b33"), Color("#6f8f3e")],
-		"autumn": [Color("#b7782f"), Color("#d9a63e")],
+		"spring": [Color("#418568"), Color("#97b85d")],
+		"summer": [Color("#1f594c"), Color("#79a740")],
+		"autumn": [Color("#ad532e"), Color("#dba444")],
 		"winter": [Color("#6b6a4e"), Color("#8a8763")],
 	}
 	var c: Array = cols.get(season, cols.summer)
@@ -555,11 +555,11 @@ func set_season(season: String) -> void:
 		var a: Color = c[0]
 		var b: Color = c[1]
 		if kind == "willow" and season != "autumn":
-			a = a.lightened(0.12)
-			b = b.lightened(0.15)
+			a = a.darkened(0.13)
+			b = b.lightened(0.07)
 		if kind == "hedge":
-			a = Color("#365e34")
-			b = Color("#4f7a3e")
+			a = Color("#22563c")
+			b = Color("#628a4c")
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
 		(f[0] as Node3D).visible = season != "winter" or kind == "hedge"

@@ -48,16 +48,9 @@ var _names := {}
 var _sides := Vector2.ZERO
 
 
-## 出生那一年：life.cohort 对着内容表的 eras.cohorts 查（服务器 era.ts 同一个规矩）。老存档没有就是 0
+## 跟相片上印的同一年。老存档没有就是 0
 static func born_year(life: Dictionary, content: Dictionary) -> int:
-	var co: Variant = life.get("cohort")
-	var eras: Variant = content.get("eras")
-	if not (co is Dictionary) or not (eras is Dictionary) or not (eras.get("cohorts") is Array):
-		return 0
-	for it in eras.cohorts:
-		if it is Dictionary and str(it.get("id", "")) == str(co.get("id", "")):
-			return int(it.get("born", 0))
-	return 0
+	return LifeTime.born_year(life, content)
 
 
 ## 第 turn 个日子（带小数）是几岁：两个日子之间匀着长，老年五年一天也是一岁一岁地跳

@@ -63,31 +63,13 @@ float blob(vec2 d, float lo) {
 	return 1.0 - smoothstep(lo, 1.0, length(d));
 }
 
-// 鼻子的小鼓包（高度，按头的半径算）：从两眼之间淡淡起来，到鼻尖最高，下面很快收回去。只改法线，不改网格。
-float nose_bump(vec2 p) {
-	float ramp = smoothstep(nose_h + 0.3, nose_h + 0.015, p.y) * (1.0 - smoothstep(nose_h + 0.005, nose_h - 0.045, p.y));
-	float w = mix(0.035, 0.05, smoothstep(nose_h + 0.2, nose_h, p.y));
-	return 0.035 * ramp * exp(-(p.x * p.x) / (w * w));
-}
-
 void fragment() {
 	vec3 n = normalize(obj);
 	vec2 p = vec2(atan(n.x, n.z), asin(clamp(n.y, -1.0, 1.0)));
-	float aa = max(fwidth(p.x), fwidth(p.y)) * 1.1 + 1e-4;
+	float aa = min(0.075, max(fwidth(p.x), fwidth(p.y)) * 0.85) + 1e-4;
 	vec3 sk = skin;
 	vec3 col = sk;
 	vec3 shade = sk * shade_tint;
-	// 鼻子：把法线按小鼓包掰一下，光照到鼻子上就有一面亮一面暗（像捏出来的）
-	{
-		vec3 east = normalize(vec3(n.z, 0.0, -n.x) + vec3(1e-5, 0.0, 0.0));
-		vec3 north = cross(n, east);
-		float e = 0.004;
-		float gx = (nose_bump(p + vec2(e, 0.0)) - nose_bump(p - vec2(e, 0.0))) / (2.0 * e);
-		float gy = (nose_bump(p + vec2(0.0, e)) - nose_bump(p - vec2(0.0, e))) / (2.0 * e);
-		vec3 ev = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(east, 0.0))).xyz);
-		vec3 nv = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(north, 0.0))).xyz);
-		NORMAL = normalize(NORMAL - (gx * ev + gy * nv) * 0.9);
-	}
 	// 手办上色：额头、鼻梁一带稍亮，脸边上晕一层暖暖的暗，往下巴稍暗（上面来的光）
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	col = mix(col, sk * vec3(0.94, 0.83, 0.81), smoothstep(0.25, 0.85, fr) * 0.6);
@@ -126,8 +108,8 @@ void fragment() {
 		// 上眼皮：上边平一点，内眼角低、外眼角按 tilt 翘或垂；老了眼尾往下耷一点
 		float top_peak = 0.84;
 		float ti = tilt - age * 0.12;
-		float top = top_peak - (0.66 - 0.12 * ti) * (0.55 * x2 + 0.45 * x2 * x2) + (0.08 + 0.13 * ti) * q.x;
-		float bot = -0.86 + (0.9 + 0.1 * ti) * (0.35 * x2 + 0.65 * x2 * x2) + (0.05 + 0.1 * ti) * q.x;
+		float top = top_peak - (0.66 - 0.12 * ti) * (0.78 * x2 + 0.22 * x2 * x2) + (0.14 + 0.11 * ti) * q.x;
+		float bot = -0.69 + (0.81 + 0.08 * ti) * (0.55 * x2 + 0.45 * x2 * x2) + (0.10 + 0.1 * ti) * q.x;
 		bot += smoothstep(0.4, 1.0, age) * 0.28 * (1.0 - x2);  // 老了下眼皮微微往上弯：眼睛带笑、和气
 		float top_o = top;
 		top = mix(bot + 0.02, top, open_k);
@@ -141,22 +123,22 @@ void fragment() {
 		white = mix(white, vec3(0.88, 0.86, 0.92), smoothstep(0.6, 1.0, abs(q.x)) * 0.6);
 		vec3 e = white;
 		// 眼珠：大，上头被眼皮盖掉一截
-		vec2 ic = vec2(look.x * fs * 0.28, -0.06 + look.y * 0.14);
-		vec2 iq = (q - ic) / vec2(0.54 * iris_size, 0.94 * iris_size);
+		vec2 ic = vec2(-0.07 + look.x * fs * 0.31, 0.135 + look.y * 0.24);
+		vec2 iq = (q - ic) / vec2((0.47 + 0.073 * lash) * iris_size, 1.05 * iris_size);
 		float ir = length(iq);
-		float irm = 1.0 - smoothstep(1.0 - qaa * 2.5, 1.0, ir);
-		float g = smoothstep(0.75, -0.85, iq.y);
+		float irm = 1.0 - smoothstep(1.0 - qaa * 0.9, 1.0 + qaa * 0.45, ir);
+		float g = (1.0 - smoothstep(-1.05, 0.47, iq.y));
 		vec3 icol = mix(iris_dark, iris_light, g * g * (3.0 - 2.0 * g));
 		// 中间一圈稍亮（虹膜的纹）
 		float ang = atan(iq.x, iq.y);
 		icol *= 1.0 + 0.1 * sin(ang * 13.0 + 1.0) * smoothstep(0.4, 0.75, ir) * (1.0 - smoothstep(0.8, 0.95, ir));
 		// 下半一弯透亮的光（眼珠里的反光）
 		float cres = smoothstep(0.35, 0.72, ir) * (1.0 - smoothstep(0.78, 0.95, ir)) * smoothstep(-0.15, -0.65, iq.y);
-		icol = mix(icol, iris_light * 1.45 + vec3(0.06), cres * 0.75);
+		icol = mix(icol, iris_light * 1.16 + vec3(0.045), cres * 0.75);
 		// 外圈一道深边
 		icol = mix(icol, iris_dark * 0.45, smoothstep(0.8, 0.98, ir));
 		// 瞳孔：竖的小椭圆，偏上
-		float pup = 1.0 - smoothstep(0.82, 1.0, length((iq - vec2(0.0, 0.08)) / vec2(0.3, 0.4)));
+		float pup = 1.0 - smoothstep(0.82, 1.0, length((iq - vec2(0.0, 0.08)) / vec2(0.49, 0.53)));
 		icol = mix(icol, iris_dark * 0.25, pup * 0.92);
 		// 眼皮的影压在眼珠上半
 		icol = mix(icol, icol * 0.42, smoothstep(top - 0.75, top - 0.08, q.y));
@@ -164,19 +146,19 @@ void fragment() {
 		e = mix(e, icol, irm);
 		// 高光：同一边（光从同一个方向来）：一大颗、一小颗、一点
 		vec2 hq = q - ic;
-		float h1 = blob((hq - vec2(-0.2 * fs, 0.3)) / vec2(0.2, 0.25), 0.7);
+		float h1 = blob((hq - vec2(-0.2 * fs, 0.3)) / vec2(0.107, 0.162), 0.7);
 		float h2 = blob((hq - vec2(0.2 * fs, -0.45)) / vec2(0.1, 0.09), 0.6);
 		float h3 = blob((hq - vec2(0.12 * fs, 0.42)) / vec2(0.06, 0.06), 0.5);
 		e = mix(e, vec3(1.0), clamp(h1 + h2 * 0.85 + h3 * 0.75, 0.0, 1.0) * irm);
 		col = mix(col, e, inside * step(0.05, open_k));
 		// 上眼线：粗，往外越来越粗，眼尾拖出去一小笔（翘）
-		float lw = (0.1 + lash * 0.035) * (0.45 + 0.75 * smoothstep(-0.9, 0.9, q.x));
+		float lw = (0.09 + lash * 0.035) * (0.45 + 0.75 * smoothstep(-0.9, 0.9, q.x));
 		lw = max(lw, qaa * 0.9);  // 离得远（街上脸只有三四十像素）：眼线至少一个多像素粗，眼睛才不糊成一片
 		float top_line = band_line(q.y - top - lw * 0.55, lw, qaa) * step(-1.04, q.x) * step(q.x, 1.0);
 		float wx = q.x - 1.0;
-		float top1 = top_peak - (0.66 - 0.12 * ti) + (0.08 + 0.13 * ti);  // 外眼角那一点（翘的那一笔从这儿往外拖，不跟着曲线往下栽）
-		float wing_y = mix(bot, top1, open_k) + 0.03 - wx * (0.45 - lash * 0.32);
-		float wing = band_line(q.y - wing_y - lw * 0.3, lw * (1.0 - smoothstep(0.0, 0.32 + lash * 0.1, wx)), qaa) * step(0.0, wx) * step(wx, 0.32 + lash * 0.1);
+		float top1 = top_peak - (0.66 - 0.12 * ti) + (0.14 + 0.11 * ti);  // 外眼角那一点（翘的那一笔从这儿往外拖，不跟着曲线往下栽）
+		float wing_y = mix(bot, top1, open_k) + 0.03 - wx * (0.23 - lash * 0.66);
+		float wing = band_line(q.y - wing_y - lw * 0.3, lw * (1.0 - smoothstep(0.0, 0.14 + lash * 0.10, wx)), qaa) * step(0.0, wx) * step(wx, 0.14 + lash * 0.10);
 		// 下眼线：淡、细，只画外半截，眼尾和上眼线接上
 		float bot_line = band_line(q.y - bot + 0.03, 0.032 + 0.015 * smoothstep(0.4, 1.0, q.x), qaa) * smoothstep(-0.1, 0.45, q.x) * step(q.x, 1.0);
 		vec3 lc_soft = mix(line_col, sk * vec3(0.7, 0.45, 0.42), 0.45);
@@ -185,7 +167,7 @@ void fragment() {
 		float arc_y = happy > 0.5 ? -0.12 + 0.5 * (1.0 - x2) : -0.3 - 0.22 * (1.0 - x2);
 		float shut = band_line(q.y - arc_y, 0.075 * (0.6 + 0.5 * smoothstep(-0.8, 0.9, q.x)), qaa) * step(abs(q.x), 1.02);
 		lines = mix(lines, shut, shut_on);
-		col = mix(col, lc_soft, bot_line * open_k * 0.85);
+		col = mix(col, lc_soft, bot_line * open_k * 0.62);
 		col = mix(col, line_col, lines);
 		// 双眼皮：上眼线上面一道淡线（外三分之二）
 		float cr_y = top_o + 0.3 + 0.08 * (1.0 - x2) + age * 0.08;
@@ -196,16 +178,16 @@ void fragment() {
 			float fk = float(k);
 			float x0 = 0.55 + fk * 0.2;
 			float lx = q.x - x0;
-			float base_y = top_peak - (0.66 - 0.12 * ti) * (0.55 * x0 * x0 + 0.45 * x0 * x0 * x0 * x0) + (0.08 + 0.13 * ti) * x0 + lw * 0.9;
-			float len = 0.24 + fk * 0.04;
+			float base_y = top_peak - (0.66 - 0.12 * ti) * (0.78 * x0 * x0 + 0.22 * x0 * x0 * x0 * x0) + (0.14 + 0.11 * ti) * x0 + lw * 0.9;
+			float len = 0.12 + fk * 0.025;
 			float ly = q.y - (base_y + lx * (0.9 + fk * 0.45) * 1.0 + lx * lx * 0.0);
 			float tuft = band_line(ly, 0.045 * (1.0 - clamp(lx / len, 0.0, 1.0)), qaa) * step(0.0, lx) * step(lx, len);
 			col = mix(col, line_col, tuft * smoothstep(0.3, 0.9, lash) * open_k);
 		}
 		// 眉毛：细，内头略粗、往外收尖；跟头发一个颜色
 		float bx = q.x;
-		float by = top_peak + 0.95 + brow_arch * (1.0 - bx * bx) - 0.1 * bx - age * 0.06;
-		float bw = max(0.075 * brow_w * (1.0 - smoothstep(-0.6, 1.2, bx) * 0.55), qaa * 0.6);
+		float by = top_peak + 1.05 + brow_arch * (1.0 - bx * bx) + mix(0.33, 0.02, lash) * bx - age * 0.06;
+		float bw = max(0.105 * brow_w * (1.0 - smoothstep(-0.6, 1.2, bx) * 0.55), qaa * 0.6);
 		float brow = band_line(q.y - by, bw, qaa) * smoothstep(-1.0, -0.88, bx) * (1.0 - smoothstep(1.05, 1.2, bx));
 		col = mix(col, brow_col, brow * 0.92);
 		// 中年以后：眼睛下面一道很淡的卧蚕线；老了眼尾两三道笑纹
@@ -230,7 +212,7 @@ void fragment() {
 	col = mix(col, col * 1.06 + vec3(0.03), nh * 0.5);
 	// 嘴：小小一道弧，嘴角按 smile 往上；下唇一点淡红、下面一点影
 	float mx = p.x / mouth_w;
-	float my = mouth_h + smile * 0.02 * (mx * mx - 0.4);
+	float my = mouth_h + smile * 0.036 * (mx * mx - 0.4);
 	float lip_area = blob((p - vec2(0.0, mouth_h - 0.02)) / vec2(mouth_w * 0.75, 0.022), 0.0);
 	col = mix(col, col * lip * 1.12, lip_area * 0.35 * (1.0 - 0.5 * far));
 	float under = blob((p - vec2(0.0, mouth_h - 0.05)) / vec2(mouth_w * 0.45, 0.012), 0.2);
@@ -239,7 +221,7 @@ void fragment() {
 	vec3 mcol = mix(line_col, lip * 0.55, 0.45);
 	col = mix(col, mix(mcol, col * lip * 0.85, far), mline * (1.0 - step(0.05, open)) * (1.0 - 0.45 * far));
 	// 张嘴：上沿就是带笑的嘴线（宽、平），下沿圆（D 字形，笑着张嘴）；里面深红，下面一点舌头，大张时上面一道牙
-	float oh = 0.058 * open + 0.002;
+	float oh = 0.096 * open + 0.002;
 	float xo = p.x / (mouth_w * (0.9 + 0.35 * smile));
 	float dep = oh * pow(max(1.0 - pow(abs(xo), 2.4), 0.0), 0.55);
 	float yy = my - p.y;
@@ -275,7 +257,7 @@ void light() {
 		vec3 bright = vec3(lit_k) * mix(0.8, 1.03, smoothstep(0.05, 0.95, ndl));
 		vec3 d = mix(dark, bright, lit * sh);
 		// 明暗交界那一道透出来的暖红（皮肤的 subsurface）
-		float term = exp(-pow((ndl - band) / (soft * 0.9 + 0.05), 2.0));
+		float term = exp(-pow(abs(ndl - band) / (soft * 0.9 + 0.05), 2.0));
 		d += sss_col * term * sss * lit_k * mix(0.5, 1.0, sh);
 		DIFFUSE_LIGHT += lc * d;
 	} else {
@@ -284,7 +266,4 @@ void light() {
 	}
 	float fres = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	SPECULAR_LIGHT += lc * vec3(1.0, 0.92, 0.86) * smoothstep(0.62, 0.85, fres) * lit * sh * rim * 0.45;
-	// 手办漆面那一点点柔光（脸颊、鼻梁上一层很淡的亮，不是油光）
-	vec3 hv = normalize(LIGHT + VIEW);
-	SPECULAR_LIGHT += lc * vec3(1.0, 0.95, 0.9) * pow(max(dot(NORMAL, hv), 0.0), 18.0) * 0.035 * lit * sh * lit_k / 0.36;
 }

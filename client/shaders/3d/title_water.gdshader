@@ -44,7 +44,7 @@ void fragment() {
 	float sparkle = step(0.82, noise(p * vec2(2.0, 7.0) + vec2(0.0, t * 2.5)));
 	c += sun_col * glint * (0.35 + sparkle * 1.4) * (1.0 - g_night * 0.8);
 	// 夜里对岸的灯在水里拉成竖条
-	float lights = step(0.93, hash(floor(vec2(wpos.x * 0.7, 0.0)))) * smoothstep(-60.0, -125.0, wpos.z);
+	float lights = step(0.93, hash(floor(vec2(wpos.x * 0.7, 0.0)))) * (1.0 - smoothstep(-125.0, -60.0, wpos.z));
 	c += vec3(1.0, 0.72, 0.42) * lights * g_night * 0.6 * (0.5 + 0.5 * noise(vec2(wpos.x * 3.0, wpos.z * 0.6 + t)));
 	ALBEDO = c;
 }

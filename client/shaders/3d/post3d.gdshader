@@ -7,14 +7,14 @@ uniform sampler2D soft : filter_linear;
 uniform vec2 soft_px = vec2(0.0021, 0.0037);
 uniform float focus_y = 0.6;
 uniform float focus_band = 0.17;   // 清楚的那条有多宽（半宽）
-uniform float tilt = 0.9;          // 移轴强弱（0 关）
+uniform float tilt = 0.36;          // 移轴强弱（0 关）
 uniform float bloom = 0.35;
 uniform float bloom_cut = 0.72;
 uniform vec3 lift : source_color = vec3(0.0);
 uniform vec3 gain : source_color = vec3(1.0);
 uniform float saturation = 1.0;
-uniform float vignette = 0.32;
-uniform float grain = 0.035;
+uniform float vignette = 0.16;
+uniform float grain = 0.014;
 uniform float fade = 0.0;          // 换图时压黑一下
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }

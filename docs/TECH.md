@@ -6,7 +6,7 @@
  ┌──────────── Android 手机 A ────────────┐        ┌──────── 香港 / 东京 VPS ────────┐
  │ Godot 4.7（GDScript）                   │  WSS   │ Caddy  ── 自动 HTTPS             │
  │  ├ 地图 / 角色 / 套色 shader            │◀──────▶│  └ Nakama 3.41                  │
- │  ├ 显影：XDoG shader（照片不出手机）    │  443   │     ├ 设备登录 / 会话           │
+ │  ├ 实时 3D 舞台，上面叠 2D 界面         │  443   │     ├ 设备登录 / 会话           │
  │  └ nakama-godot 客户端                  │        │     ├ RPC：配对码、开房、列表   │
  └─────────────────────────────────────────┘        │     ├ 权威房间 lifeline（10Hz） │
  ┌──────────── Android 手机 B ────────────┐        │     │  ├ sim.ts  投胎/事件/生死  │
@@ -51,7 +51,7 @@
 - 两人配对（配对码）
 - 一个**权威**的房间：时钟、需求、行动、事件、结算都只在服务器上算（防作弊，也防两边状态不一致）
 - 存档（一生要玩好几个晚上）
-- 离线时的推送通知（M2）
+- 离线时的推送通知（还没做；现在的通知只在 App 开着时收得到）
 
 Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用 TypeScript 写，编译成一个 JS 文件放进去。
 相比自己用 Node/Go 写 WebSocket 服务器，省掉的是账号、会话、存储、房间生命周期这些不好玩但必须做对的东西。
@@ -60,12 +60,29 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 ### 规则只写一份（服务器为准）
 
-- `server/src/sim.ts`：人生层，投胎、事件结算、一天结束、生老病死。
-- `server/src/legacy.ts`：传承，一世走完留下什么、再来一世、投胎时带一件老物件；痕迹、街坊记住的事、藏着的天赋、住户本读归档（[LEGACY.md](LEGACY.md)）。
-- `server/src/world.ts`：一天之内的实时世界，共享时钟、走动限速、行动、需求衰减、同框、地点触发事件、影子。
-- 两个文件都是纯函数，不依赖 Nakama，Node 里可以直接单测（`server/test/life.test.mjs`）。
+`server/src/` 里只有 `main.ts` 碰 Nakama（`nkruntime`）：RPC、权威房间的生命周期、存储、发给客户端的视图。
+其余文件都是纯函数规则，不依赖 Nakama，Node 里可以直接单测。Nakama 的 JS 运行时不支持 ES Module，
+所以所有文件都是全局脚本，由 `tsc` 按 `outFile` 拼成一个 `build/index.js`（类型都在 `types.ts`）。
+
+| 文件 | 管什么 | 设计说明 |
+| --- | --- | --- |
+| `main.ts` | Nakama 入口：配对 RPC、房间循环、存档读写、`snapshot` / `worldView` / `worldDelta` | 本文 |
+| `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
+| `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
+| `growth.ts` | 成长、衰老、检定、寿命、亲近的数值规则 | [GROWTH.md](GROWTH.md) |
+| `story.ts` | 七章主线：挑变体、排日子、章末躲不过 | 本文「主线」 |
+| `era.ts` | 年代大事：出生年代、挪关口线、乘工钱 | [ERAS.md](ERAS.md) |
+| `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
+| `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
+| `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
+| `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
+| `pal.ts` | 「一个人过」时电脑陪着的对门。走的是和真人一样的消息，不进存档；它是规则文件里唯一用 `Math.random` 的 | 本文 |
+| `content.generated.ts` | 由 `content/` 生成，勿手改 | 本文「内容格式」 |
+
 - 客户端不做任何结算，只负责画、走、发指令。自己的角色走动由客户端预测，服务器限速后广播；对方的角色按广播插值。
 - 唯一在客户端重复的规则是「回合 → 年龄标签」（`client/scripts/ui/life_time.gd`，只用于显示）。
+- 两端各抄一份的常量（消息号、协议版本、年龄阶段表、走动限速）由 `server/test/arch.test.mjs` 逐项比对。
 
 ## 房间协议
 
@@ -93,7 +110,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 3 ROLL_STATE | s→c | `{rolls}` 两人当前抽到的家庭、天赋、属性、剩余次数，以及家业传了几代（`house`）、面前摆着的老物件（`offer`）、挑中的那件（`heirloomId`） |
 | 4 MOVE | c→s | `{x, y, seq}` 约 10 Hz，seq 递增；服务器丢掉乱序旧包，限速（360 px/s，间隔最多按 1 秒算）和边界 |
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
-| 6 CHOOSE | c→s | `{optionId, guess?}` 事件里的选择，结算前可以改。`guess`：默契事件里猜 TA 选了哪一项，可以不带（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
+| 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。带 `tandem` 的事件收到 `CHOOSE` 时，由服务器接手这一侧的拍子 |
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`main.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
 | 8 EVENT | s→c | `{event, locks}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的 |
 | 9 ERROR | s→c | `{message}` |
@@ -108,7 +125,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 
-- 事件进行中时钟暂停；没选的人都离线时，等 30 秒后由影子代选。
+- 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
 - 一个人定了，另一个在线的人 90 秒还不定，影子替他定；不在线的人由影子在在线的人定了以后定。
 - 掉线 10 秒之内影子不接手（切网络、进电梯）；超过 10 秒影子替他过日子；本人回来时影子手上的事（睡觉、上学除外）停下，把身体还给他。
@@ -124,7 +141,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
   新旧安装包可以进同一个房间：3 版起客户端进房时在 `join_match` 的 metadata 里报 `protocol`，房间记着每个连接的版本（`LifelineMatch.protocols`，不进存档），
   新消息用 `sendSince` 只发给版本够的连接，快照和 `PRESENCE` 把两边的版本告诉客户端，界面上才说得清「等 TA 更新安装包」。
 - **内容指纹**（`CONTENT.version`，`npm run content` 时对内容算的 SHA-256 前 12 位）。
-  客户端发现服务器的指纹和手里的不一样，就用 `content_get` 把服务器这一版下载下来（约 17 万字符，分 4 块），
+  客户端发现服务器的指纹和手里的不一样，就用 `content_get` 把服务器这一版下载下来（2026-12 约 98 万字符，一块 48000 字符，分 21 块），
   缓存到 `user://content_cache.json`，然后才进房间（`content_store.gd`）。**改剧情只需要更新服务器，手机不用重装**；没联网时用安装包里带的那份。
   地图贴图不在内容里，改了地图美术仍然要出新包。
 
@@ -191,6 +208,41 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - **自己**：客户端预测（点哪走哪，330 px/s），每 0.1 秒带 seq 上报。WORLD 回来的 `seq` 对应的那条上报位置如果和服务器位置一致，就什么都不做（不会被 200 ms 前的旧位置往回拽）；被限速或边界截过才把差值平滑地补上，差太多（换天回家、被事件叫过去）直接到位。
 - **对方**：插值缓冲（`snapshot_buffer.gd`）。按 WORLD 里的 `tick` 估计服务器时钟（`server_clock.gd`），画面落后服务器 0.25 秒播放，两帧之间线性插值，所以是匀速走而不是一顿一顿地追；包来晚了按速度外推最多 0.25 秒；两帧之间跳太远就不插值。
 
+## 客户端结构
+
+`client/scripts/` 按职责分目录。规则都在服务器，客户端只管画、走、发指令。
+
+| 目录 | 管什么 | 入口 |
+| --- | --- | --- |
+| `main.gd` | 主场景：页面流程（标题、大厅、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调 | `scenes/main.tscn` |
+| `net/` | 联机：设备登录、配对 RPC、进房间、收发消息、掉线重连、内容下载、对方位置的插值。不引用界面和世界的任何脚本 | `lifeline_client.gd` |
+| `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
+| `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
+| `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
+| `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
+| `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+
+`main.gd` 现在有 2900 多行，页面流程都在里面。新的界面尽量写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往里加页面。
+
+### 实时 3D 舞台（`client/scripts/world3d/`）
+
+2026-11 起，画面从 2D 底图换成实时 3D 的微缩模型，一张图一张图地换。2D 的那套（`world/scene_art.gd`）留着，没有 3D 的图和太卡的手机用它。
+
+- **怎么和 2D 对上**：2D 世界坐标 1 像素 = 1 厘米。3D 里 X = x / 100，人走的那条线是 Z = 0。相机是移轴镜头：抬高 2.6 米、平着朝 -Z 看，再把取景框往下平移，
+  于是 Z = 0 这个面和 2D 镜头（`Camera2D`）看到的矩形逐像素重合。互动点、名字牌、气泡、HUD、雨雪照旧是 2D，画在 3D 上面。
+- **画面**：`SubViewport` 里实时渲染（阴影、天光、雾、夜里的路灯和亮窗），缩一张四分之一的糊图，最后 `shaders/3d/post3d.gdshader` 合成移轴虚化、灯晕、调色、暗角、颗粒。
+  兼容渲染器没有景深，所以虚化是自己做的。
+- **哪些图有 3D**：`stage3d.gd` 的 `BUILDERS`，现在 10 张：楼下的街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下。每张一个 `<图>3d.gd`，都从 `set3d.gd` 派生，用到时才加载。
+  其余 4 张图（外地、出租屋、新家、医院）走 2D。标题页是 `title3d.gd`（楼顶的傍晚），太卡就换成静帧。
+- **场景怎么搭**：`set3d.gd` 是底子。大部分是盒子和圆柱，按材质并成一张网格，一种材质一个 draw call；砖缝、方砖缝、木纹这些在 `surface.gdshader` 里现算。
+- **小人**：`figure3d.gd`。关节是一串 `Node3D`，每帧按「在干什么」算角度（程序动画），和 2D 精灵的二十一套动作一一对上。
+  青、梅和街坊用 `kit3d.gd` 的网格工具建模。两位主角的衣片与袖裤褶皱由 `wardrobe.gd` 按躯干和关节参数裁出。旧模型的 `USE_GLB` 默认关闭。
+- **人物册**由 `ui/portrait_book.gd` 管翻页，`world3d/portrait_stage.gd` 在透明视口里用同一套人和动画，关闭时一并释放。
+- **开关和退路**：菜单里选「自动 / 实时 3D / 2D」，存在 `user://video.cfg`。自动模式下，搭好以后跳过头 1.5 秒、量 4 秒，平均一帧超过 45 毫秒就退回 2D 并记下来。
+  `Stage3D.enabled = false` 整个关掉，单测和对比截图用。
+- **看着它的**：`client/tests/unit_world3d.gd`（小人各岁数和动作、场景搭得起来、3D 相机和 2D 镜头对得上）、`unit_title3d.gd`；
+  性能探针和截图在 `tools/shots/`（`perf3d.gd`、`scene3d.gd`、`keyart3d.gd`）。只是画面，不进结算。
+
 ## 内容格式
 
 内容都在 `content/` 下，运行 `npm run content` 校验并生成客户端/服务端数据（生成的文件需要提交）。
@@ -208,7 +260,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `endings.yaml` | 结局：两个人的结局（pair）和每个人的一生小结（lives），按顺序匹配，最后一条兜底 |
 | `rules.yaml` | 数值规则：投胎预算、成长、衰老、检定、寿命、亲近（规则代码在 `server/src/growth.ts`，说明见 [GROWTH.md](GROWTH.md)）。`daily.flagDuty`：`{ 标记: { minAge?, maxAge?, until, label, rest? } }`，带着这个标记的人上学的日子日程拖到 `until`（只往后拖，拖了才换 `label`），歇着的日子换成 `rest`（一段日程，盖过 `restDuty`，点位上要有 `duty` 行动）；规则在 `server/src/outside.ts` |
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
-| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）、猜 TA 和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
+| `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
+| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
 
 事件格式：
 
@@ -232,7 +285,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
       text: 躺在凉席上数星星
       tags: [gentle]                     # 性格标签，训练影子
       effects:
-        self:  { mood: 10, mind: 1 }     # 属性 body/mind/charm/luck（0~10）+ 需求 hunger/energy/mood/clean（0~100）
+        self:  { mood: 10, mind: 1 }     # 属性 body/mind/charm/luck（0~10）+ 需求 hunger/energy/mood（0~100；clean 11-11 砍了，再写会报错）
         other: { mood: 5 }               # 对对方的影响
         bond:  { sync: 1, close: 1 }     # sync 默契 / close 亲近 / distance 距离
         flags: [saw_stars]
@@ -287,6 +340,7 @@ npm run server:test      # 编译 + 投胎规则 + 60 条全影子人生 + 世�
                          # + 剧情测试：1500 条随机人生，保证每个事件、每个结局都走得到
                          # + 架构测试（arch.test.mjs）：版本握手与内容下载 / 坏消息 / 存档往返 / 剧情改了以后旧存档还能打开 /
                          #   出错回滚 / 单写者 / 两端契约（消息号、协议版本、年龄阶段表、走动限速这些两边各抄一份的东西有没有走样）
+                         # + 下文测试（after.test.mjs）：各自的事选了以后日志里带下文和 got / 挂检定的照旧走检定 / 默契事件和关口不带 / 写完的阶段覆盖率不许掉
 npm run balance          # 平衡模拟：机器人按真实规则过 1200 条人生，打印成长曲线、寿命、结局的分布（改了 rules.yaml 以后跑，见 GROWTH.md）
                          # + 接话测试（duet.test.mjs）：搭上了 / 猜 TA / 回话 / 存档修复 / 带猜测和回话的联机流程
                          # + 传承测试（legacy.test.mjs）：留下什么 / 再来一世的票和可复现 / 摆和挑 / 带上以后多了什么 / v5 存档升级 /
@@ -302,21 +356,24 @@ GODOT=godot bash tools/net_e2e.sh             # 两个无头 Godot 客户端（�
 CI（`.github/workflows/build.yml`）：服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
 `tools/net_e2e.sh`（带断网重连的那套 Godot 端到端）目前只能手动跑，还没进 CI。
 
-## 显影（M4）的技术路线
+## 显影的技术路线
 
-管线已经做完，还没接进游戏。现状、每一遍做什么、还差哪几步，都在 [DEVELOP.md](DEVELOP.md)。
+`ui/photo_studio.gd` 把游戏内的取景接入三遍显影，存成一张带题字的明信片。详见 [DEVELOP.md](DEVELOP.md)。
 
 1. **M4.0（做完）**：单 pass 原型。
 2. **M4.1（做了一半）**：三遍可分离高斯（`client/scripts/ui/develop.gd` + `shaders/xdog_src / xdog_blur / xdog`），每个像素的采样从 162 次降到 34 次。流场（ETF / FDoG）没做。
-3. **M4.2（做了一半）**：`Develop.bake()` 把结果烤成 `Image`。存成回忆卡、贴上长卷、发给搭档都没做。
+3. **M4.2（做了一半）**：`Develop.bake()` 把结果烤成 `Image`。已经能存明信片，贴上长卷和发给搭档还没做。
 4. **M4.3（可选，没做）**：端侧人像分割（如 MediaPipe Selfie Segmentation 导出的 TFLite，通过 Godot Android 插件调用），人物用玩家专色，背景用墨色，两人合照时两人各自上自己的颜色。现在用的是左青右梅。
 
 这一块很适合作为计算机视觉方向的个人作品：传统算法（XDoG/FDoG）+ 端侧部署 + 实际产品场景。
 
 ## 已知待办
 
-- 客户端是最小可用：地图和角色是代码画的墨线占位，还没有手绘贴图、动画、音效。
-- 地图没有碰撞（合作游戏，信任客户端走位），M1 加简单的墙体。
+- 导入设备相机或相册的照片。
+- 14 张图里 4 张还没有实时 3D，走的是 2D 底图。
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
-- 字体：霞鹜文楷完整版约 25 MB，正式打包前用 `pyftsubset` 裁成常用 3500 字 + 游戏里出现的字。
-- 正式发布需要自己的 release keystore（不要提交到仓库）。
+- `tools/net_e2e.sh`（带断网重连的 Godot 端到端）只能手动跑，还没进 CI。
+- 离线推送通知没做。
+- 没有 iOS 导出。
+- `client/scripts/main.gd` 太大（2900 多行），页面流程、弹窗、联机回调混在一起，要一页一页拆出去。
+- 正式发布需要自己的 release keystore（`tools/make_release_keystore.sh` 生成，配进仓库 Secrets，见 [DEPLOY.md](DEPLOY.md)；不要提交到仓库）。

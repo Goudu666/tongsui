@@ -267,6 +267,7 @@
     var sp = C.map.spots.find(function (x) { return x.id === spotId; });
     if (!sp) return null;
     var me = this.role;
+    if (act.puppet) return S.puppetPartner(s, C, me, sp, act.id);
     var same = spotsFor(s, me, function (act2, sp2) { return act2.id === act.id && (sp2.id === sp.id || !zoneOf.get(sp2.zone).owner); });
     if (!same.length) return null;
     return same.find(function (o) { return o.spot.id === sp.id; }) || nearest(same, s.world.actors[me]);
@@ -317,7 +318,7 @@
     }
     // 5. 你在做正经事：多半过来一起
     var yours = this.yourThing(s);
-    if (yours && rand() < 0.8) { this.joinedYou = true; return Object.assign({}, yours, { why: "together" }); }
+    if (yours && (yours.act.puppet || rand() < 0.8)) { this.joinedYou = true; return Object.assign({}, yours, { why: "together" }); }
     // 6. 自己的事：朝下一道关使劲，心情差了先玩
     var free = spotsFor(s, role, function (act) { return !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money); });
     if (!free.length) return { pass: true, why: "nothing" };
@@ -422,7 +423,7 @@
       // 没看见你在做事就下一跳接着看；看见了才定下来跟不跟
       var yours = this.yourThing(s);
       if (yours) {
-        if (rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
+        if (yours.act.puppet || rand() < 0.7) { this.plan = Object.assign({}, yours, { why: "together" }); }
         this.joinedYou = true;
       }
     }
@@ -440,8 +441,14 @@
       if (rt.exit) { send(OP.EXIT, { exit: rt.exit.id, seq: this.moveSeq }); this.wait = 4; return out; }
       if (plan.walkTo && plan.linger) { this.plan = null; this.wait = 3 * TICK; return out; }
       if (plan.walkTo) { this.plan = { pass: true, why: plan.why + "-arrived" }; this.wait = 5; return out; }
-      if (!plan.sent && S.worldCanAct(s, C, role, plan.spot.id)) { this.plan = { pass: true, why: "greyed" }; return out; }
+      var choice = plan.act && plan.act.puppet ? plan.act.id : undefined;
+      if (!plan.sent && S.worldCanAct(s, C, role, plan.spot.id, false, choice)) { this.plan = { pass: true, why: "greyed" }; return out; }
       if (plan.sent) { this.plan = { pass: true, why: "failed" }; return out; }
+      if (choice) {
+        send(OP.ACT, { spot: plan.spot.id, action: choice, once: true });
+        this.plan = null; this.wait = 2 * TICK;
+        return out;
+      }
       send(OP.ACT, { spot: plan.spot.id });
       if (plan.quick) { this.plan = null; this.wait = Math.round(1.5 * TICK); } else { this.plan = Object.assign({}, plan, { sent: true }); this.wait = 5; }
       return out;

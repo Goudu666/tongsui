@@ -27,6 +27,8 @@ interface OptionEffects {
   /** 看人打的标记（docs/MEANS.md 第八节）：这个人带着 flags、不带 notFlags，才再打上 add。条件都按选之前的标记算。
    *  同一条路，清贫人家没拿助学金的上大学要背助学贷款（loan），别人不用 */
   flagsIf?: { flags?: string[]; notFlags?: string[]; add: string[] }[];
+  /** 这件事里上了几回课（本事 id → 回数，skill.ts → skillGive）：算报了名，最多记到差一回。普通事件检定没成就没有 */
+  learn?: { [id: string]: number };
   /** 出门（server/src/outside.ts）：结算后这个人被送到这张图上，手上的事撤掉，这一天剩下的日程免了 */
   goto?: string;
   /** 跟着去（mirror 用）：对门选的是这里列的某一项、那一项带 goto，这个人也被送到同一张图 */
@@ -43,6 +45,8 @@ interface EventOption {
   score?: ScoreWeights;
   cost?: number;
   requires?: { flags?: string[]; notFlags?: string[] };
+  /** 下文：自己那件事（solo）选了这一项以后发生了什么，一句话（content/after/*.yaml，docs/AFTER.md）。挂了检定的选项读检定的 pass / fail */
+  after?: string;
   /** 标记不对的人看到的那句话（「家里拿不出这笔钱」）；不写就是「这条路不是给你留的」 */
   lock?: string;
   /** 和哪条路是同一条（花钱进的重点和考进去的同校）：两个人一个走这条、一个走那条，也算同路 */
@@ -622,11 +626,14 @@ interface WorldState {
   warm: boolean;
 }
 
+/** 一件事选完，身上变了多少。三项属性按百分制带一位小数（和成长账一个口径），饱、精、心和钱、亲近、默契是原数 */
+interface EventGot { body?: number; mind?: number; charm?: number; luck?: number; hunger?: number; energy?: number; mood?: number; money?: number; close?: number; sync?: number }
+
 interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };
@@ -649,13 +656,20 @@ interface LogEntry {
   gains?: { [R in Role]?: Partial<Stats> };
   /** 这件事里做过的检定 */
   checks?: { [R in Role]?: CheckResult };
+  /** 自己那件事（solo）选完以后这个人身上变了什么：结果卡底下那排小签读它（sim.ts → lifeGot）。没变的项不写 */
+  got?: { [R in Role]?: EventGot };
   /** 一天的小结：这一天收工时走在哪条路上（tracks 的 id），和上回记下的（关口的 results.track 或前面哪天的 track）不一样才有 */
   track?: { [R in Role]?: string };
   /** 一天的小结：每个人朝下一道关挪了多少（world.ts 的 worldDayGoal） */
   goal?: { [R in Role]?: DayGoal };
+  /** 这件事里上了几回课（effects.learn，skill.ts → skillGive）：结了这件事的时候告诉人「练字 3/5」。旧安装包不认也不碍事 */
+  learn?: { [R in Role]?: LearnNote[] };
   /** 一天的小结：每个人今天的时间花在了哪（一回一回做的、做到点的、上学上班），只发给客户端，不进长卷 */
   spent?: { [R in Role]?: DaySeg[] };
 }
+
+/** 一件事里上的课（effects.learn）：哪样本事、给人看的前半截（「练字」）、现在上到第几回、一共几回 */
+interface LearnNote { id: string; l: string; n: number; t: number }
 
 /** 今天的一截时间：从几点到几点做了什么（a 是行动 id，l 是名字），tg 是搭伴 */
 interface DaySeg { a: string; l: string; f: number; t: number; tg?: boolean }

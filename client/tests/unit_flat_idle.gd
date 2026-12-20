@@ -94,21 +94,21 @@ func _run() -> void:
 	check(not w.street._people.is_empty(), "街坊照旧在（身子由 3D 演，这里只是不读图集）")
 	for f in w.street._people:
 		check(f._sprite.vframes == (w.street._index.scenes.street as Array).size(), "街坊的图集行数照 index.json")
-	# 3b. 走到去公园的出口跟前（那边是 2D 的图）：站够 WARM_DWELL 就在后台读起来，路过不算；走开 WARM_KEEP 秒没按就放掉
-	check(not Stage3D.supports("park"), "公园这张图是 2D 画的（它要是有了 3D，这里换一个通到 2D 图的出口来测）")
+	# 3b. 走到去医院的出口跟前（那边是 2D 的图）：站够 WARM_DWELL 就在后台读起来，路过不算；走开 WARM_KEEP 秒没按就放掉
+	check(not Stage3D.supports("hospital"), "医院这张图是 2D 画的（它要是有了 3D，这里换一个通到 2D 图的出口来测）")
 	var ex: Dictionary = {}
 	for e in w.map.exits:
-		if str(e.id) == "street.to_park":
+		if str(e.id) == "street.to_hospital":
 			ex = e
 	var at := Vector2(float(ex.at[0]), float(ex.at[1]))
 	w._exiting = 0.0
 	w._settle_warm()
 	_stand(w, at)
-	check(str(w.nearest_exit().get("id", "")) == "street.to_park", "站在去公园的出口跟前")
+	check(str(w.nearest_exit().get("id", "")) == "street.to_hospital", "站在去医院的出口跟前")
 	w._warm_ahead(w.WARM_DWELL * 0.6)
 	check(w._warm.is_empty(), "路过出口（没站够）不预读")
 	w._warm_ahead(w.WARM_DWELL * 0.6)
-	check(w._warm_exit == "street.to_park" and w._warm.size() >= SceneArt.slice_paths("park").size() + 4, "在出口跟前站住了，该在后台读公园的底图和两个人的精灵表：%s" % str(w._warm))
+	check(w._warm_exit == "street.to_hospital" and w._warm.size() >= SceneArt.slice_paths("hospital").size() + 4, "在出口跟前站住了，该在后台读医院的底图和两个人的精灵表：%s" % str(w._warm))
 	check(_total(_held(w)) == 0, "只是后台读着，眼前这张 3D 的图没拿着 2D 的贴图")
 	var reading: Array = w._warm.duplicate()
 	w.begin_exit()
@@ -122,13 +122,13 @@ func _run() -> void:
 	check(w._warm == reading, "刚走开，先留着（转个身又回来按）")
 	w._warm_ahead(w.WARM_KEEP * 0.6)
 	check(w._warm.is_empty() and w._warm_exit == "", "走开够久没按：读好的放掉")
-	for p in SceneArt.slice_paths("park"):
-		check(not ResourceLoader.has_cached(p), "放掉以后公园的底图不该还占着：%s" % p)
+	for p in SceneArt.slice_paths("hospital"):
+		check(not ResourceLoader.has_cached(p), "放掉以后医院的底图不该还占着：%s" % p)
 	# 路过就按（没站够）：按下去那一下才开始读
 	_stand(w, at)
 	w._warm_ahead(w.WARM_DWELL * 0.2)
 	w.begin_exit()
-	check(w._warm_exit == "street.to_park" and not w._warm.is_empty(), "路过就按：按下去才开始读")
+	check(w._warm_exit == "street.to_hospital" and not w._warm.is_empty(), "路过就按：按下去才开始读")
 	w._exiting = 0.0
 	_stand(w, at + Vector2(-300.0, 0.0))
 	w._warm_ahead(w.WARM_KEEP + 0.1)
@@ -145,19 +145,20 @@ func _run() -> void:
 	w._prewarm({"arrive": [float(mk.width) * 0.45, float(mk.floors[-1])]})
 	check(w._warm.is_empty(), "搭法脚本读过了，再去不用预读")
 	# 4. 按了出口：那边是 2D 的图，大贴图先在后台读起来
-	var sea: Dictionary = w.scenes["seaside"]
-	check(not Stage3D.supports("seaside"), "海边这张图是 2D 画的（它要是有了 3D，这里换一张 2D 的图来测）")
-	w._prewarm({"arrive": [float(sea.width) * 0.45, float(sea.floors[-1])]})
-	check(w._warm.size() >= 4 + SceneArt.slice_paths("seaside").size(), "按了去海边的出口，该在后台读那边的底图和两个人的精灵表：%s" % str(w._warm))
-	check(w._warm.has("res://art/actors/qing_teen_act.png"), "后台读的是现在这个年纪的表")
+	w.set_stage("young")  # 外地的同事和邮局柜员从青年起出现在街上
+	var away: Dictionary = w.scenes["away"]
+	check(not Stage3D.supports("away"), "外地这张图是 2D 画的（它要是有了 3D，这里换一张 2D 的图来测）")
+	w._prewarm({"arrive": [float(away.width) * 0.45, float(away.floors[-1])]})
+	check(w._warm.size() >= 4 + SceneArt.slice_paths("away").size(), "按了去外地的出口，该在后台读那边的底图和两个人的精灵表：%s" % str(w._warm))
+	check(w._warm.has("res://art/actors/qing_young_act.png"), "后台读的是现在这个年纪的表")
 	check(_total(_held(w)) == 0, "人还没到，眼前这张 3D 的图不该拿着 2D 的贴图")
 	# 5. 到了 2D 的图：全读回来，后台读取任务收干净
-	_go(w, "seaside")
+	_go(w, "away")
 	await process_frame
 	n = _held(w)
-	check(not w.stage3d.active() and w.art.visible and w.art.has_art, "海边由 2D 画")
+	check(not w.stage3d.active() and w.art.visible and w.art.has_art, "外地由 2D 画")
 	check(n.actor == 6, "两个人各两张表、精灵上贴着一张：%s" % str(n))
-	check(n.slice == SceneArt.slice_paths("seaside").size() and n.slice > 0, "底图切片读回来了：%s" % str(n))
+	check(n.slice == SceneArt.slice_paths("away").size() and n.slice > 0, "底图切片读回来了：%s" % str(n))
 	check(n.folk >= 2 + w.street._people.size() and not w.street._people.is_empty(), "街坊和路人的图集读回来、贴在人身上：%s" % str(n))
 	check(w._warm.is_empty(), "换完图不留后台读取任务")
 	for a in w.actors.values():
@@ -165,8 +166,8 @@ func _run() -> void:
 	for f in w.street._people:
 		check(f._sprite.vframes == w.street._tex.get_height() / int(float(w.street._index.cell[1]) * float(w.street._index.scale)), "index.json 记的行数和图集的高对得上")
 	# 6. 2D 的图上长大：换成新年纪的表
-	w.set_stage("young")
-	check(str(w.me()._base_tex.resource_path).ends_with("qing_young.png"), "2D 的图上长大了换表")
+	w.set_stage("middle")
+	check(str(w.me()._base_tex.resource_path).ends_with("qing_middle.png"), "2D 的图上长大了换表")
 	# 7. 回到 3D 的图：又放掉
 	_go(w, "street")
 	await process_frame

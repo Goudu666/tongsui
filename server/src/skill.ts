@@ -263,7 +263,8 @@ function skillGateList(c: Content): LifeEvent[] {
 /**
  * 往后看：每样还没到手的本事，最近的哪道关上用得着、那条线低几分（本事 id → [关口的名字, 低几分, 单位]）。
  * 纸带上只摆眼前这一道关，成年以后一道关前头只有两三个日子，等摆出来再学就晚了；课的按钮上写的是这个，人才能提前几年打算。
- * 只看这个人现在走得上的路（选项的 requires 按现在身上的标记算），同一道关上挑挪得最多的那条
+ * 只看这个人现在走得上的路（选项的 requires 按现在身上的标记算），同一道关上挑挪得最多的那条。
+ * 键的先后就是关口的远近（近的先放进去）：客户端纸带上「往后用得着」照这个先后挑头两样，别改成按本事 id 排
  */
 function skillUse(s: LifeState, c: Content, role: Role): { [skillId: string]: [string, number, string] } {
   var out: { [skillId: string]: [string, number, string] } = {};

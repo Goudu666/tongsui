@@ -129,6 +129,9 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   assert.ok(!("english" in (G("skillView")(s, C, "qing").use || {})), "到手了的不再往后看");
   assert.equal((use.cook || [])[2], "分", "亲近的线按分说，不是块");
   for (const id in use) { const ev = C.events.find((x) => x.kind === "milestone" && x.title === use[id][0]); assert.ok(ev.age >= 20, `${id}：只看还没过的关（${ev.title}）`); }
+  // 键的先后就是关口的远近（近的在前）：客户端纸带上「往后用得着」照这个先后挑头两样（goal_panel.gd 的 soon_list）
+  const useAges = Object.keys(use).map((id) => C.events.find((x) => x.kind === "milestone" && x.title === use[id][0]).age);
+  assert.deepEqual(useAges, useAges.slice().sort((x, y) => x - y), `往后看：近的关口排前头（${useAges}）`);
   const v = G("skillView")(s, C, "qing");
   assert.ok(v.got.includes("english") && !("learn_english" in v.open));
   console.log("✓ 上满了：打上标记 / 记一条长卷 / 菜单上就没了");

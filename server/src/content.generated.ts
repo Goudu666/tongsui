@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "5c6101470154",
+ "version": "fd8dbafe5f50",
  "events": [
   {
    "id": "m_rise",
@@ -58616,7 +58616,10 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 20,
-    "maxAge": 24
+    "maxAge": 24,
+    "notFlags": [
+     "uni_abroad"
+    ]
    },
    "title": "一张地图",
    "text": "街口站着个外国人，手里的地图翻过来掉过去。过路的都绕着他走。",
@@ -58702,7 +58705,8 @@ var CONTENT: Content = {
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "uni_abroad"
     ]
    },
    "title": "外文说明书",
@@ -58879,7 +58883,10 @@ var CONTENT: Content = {
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "uni_away",
+     "uni_near",
+     "uni_abroad"
     ]
    },
    "title": "进修半年",

@@ -259,6 +259,7 @@ func show_result(e: Dictionary) -> void:
 	var def: Dictionary = ev.get("tandem", {}) if ev.get("tandem") is Dictionary else {}
 	var end_names: Array = def.get("ends", ["这头", "那头"])
 	m._open_modal(m.MODAL_WIDE - 160.0)
+	m._keep_result()
 	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
 	var emblem: VBoxContainer = cols[0]
 	emblem.alignment = BoxContainer.ALIGNMENT_CENTER

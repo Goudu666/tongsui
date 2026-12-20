@@ -5,7 +5,7 @@
 ## 1. 先读文档
 
 1. [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) — 你的开放 PR 队列、待认领任务、协议/存档版本预约表
-2. [`docs/collab/WORKFLOW.md`](docs/collab/WORKFLOW.md) — 分支规范、热点文件避冲突表、`#119–#124` 建议合入顺序与验证矩阵
+2. [`docs/collab/WORKFLOW.md`](docs/collab/WORKFLOW.md) — 分支规范、热点文件避冲突表、自主合并流程与验证矩阵
 3. [`docs/collab/GAMEPLAY_UPGRADE.md`](docs/collab/GAMEPLAY_UPGRADE.md) — Wave 2 可直接实施的技术规格书（重点看 Spec 2 / Spec 5）
 4. [`docs/collab/ART_BIBLE_ANIME.md`](docs/collab/ART_BIBLE_ANIME.md) — 青梅孔版 UI 与日漫 3D 舞台的和谐规范
 5. 文风与机制专档：[`docs/tianjin_style.md`](docs/tianjin_style.md)、[`docs/SKILLS.md`](docs/SKILLS.md)、[`docs/JUICE.md`](docs/JUICE.md)、[`docs/GDD.md`](docs/GDD.md)
@@ -25,7 +25,7 @@
 | **Claude Code**（你） | `claude/*` | 叙事与天津文风、YAML 内容、人生/主线/本事/默契/传承逻辑、UI/长卷/回放/显影 | `content/**`、`server/src/{story,sim,skill,duet,family,legacy,outside}.ts`、`client/scripts/ui/**`、`client/shaders/xdog.gdshader`、`docs/tianjin_style.md`、`docs/SKILLS.md` |
 | **Codex** | `codex/*` | 实时玩法机制、服务端性能/协议/存档、网络层、测试/平衡/截图工具、Web/CI/部署 | `server/src/{world,main,save,growth,pal}.ts`、`server/test/**`、`client/scripts/net/**`、`tools/*.mjs`、`tools/shots/**`、`web/**`、`.github/**`、`deploy/**` |
 
-> 当前开放 PR 建议合入顺序：`#123 → #121 → #119 → #122 → #124`（详见 [`docs/collab/WORKFLOW.md §6`](docs/collab/WORKFLOW.md)）。Wave 1（`ag/wave1-collab-anime3d`）与这 5 个 PR 零文件重叠。
+> 开工先在 [协作看板](docs/collab/TASK_BOARD.md) 确认分工。提交前运行 `bash tools/ci/agent_identity.sh` 统一项目署名。每条线负责解决冲突、跟进检查并自行合入，详见 [合并流程](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线)。
 
 ## 4. 硬性技术不变量（违反即阻断合入）
 
@@ -37,7 +37,7 @@
 ### 服务端与存档
 - **所有玩法状态必须在 `LifeState` 内**：`server/test/arch.test.mjs` 会校验 JSON 往返确定性；禁止把玩法状态放进模块变量或闭包。
 - **Nakama goja 冻结模块级全局对象**：严禁给共享全局对象加键（详见 [`docs/SKILLS.md §6.5`](docs/SKILLS.md)）。缓存（如 `skillView`）只能整条重新赋值，且只存可丢弃缓存。
-- **版本变更先预约**：当前基准为 `PROTOCOL_VERSION = 9`、`MIN_CLIENT_PROTOCOL = 6`（`server/src/main.ts` / `client/scripts/net/protocol.gd`）、`LIFE_VERSION = 10`（`server/src/save.ts`）。改动前必须先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 预约，默认向后兼容（可选字段 / `sendSince`），除非旧客户端不可用才抬升 `MIN_CLIENT_PROTOCOL`。
+- **版本变更先预约**：当前基准为 `PROTOCOL_VERSION = 11`、`MIN_CLIENT_PROTOCOL = 6`（`server/src/main.ts` / `client/scripts/net/protocol.gd`）、`LIFE_VERSION = 10`（`server/src/save.ts`）。改动前必须先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 预约，默认向后兼容（可选字段 / `sendSince`），除非旧客户端不可用才抬升 `MIN_CLIENT_PROTOCOL`。
 - **新增内容引用字段必补 `lifeRepair`**：凡在 `LifeState` 新增指向内容 id 的字段，必须在 `server/src/save.ts` 的 `lifeRepair` 中处理悬空引用。
 
 ### 客户端与 GL Compatibility（OpenGL ES 3）

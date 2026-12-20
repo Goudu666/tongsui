@@ -26,14 +26,14 @@
 | **Claude Code** | `claude/*` | 叙事与天津文风、YAML 内容、人生/剧情/本事/默契/传承逻辑、UI/长卷/回放/显影 | `content/**`、`server/src/{story,sim,skill,duet,family,legacy,outside}.ts`、`client/scripts/ui/**`、`client/shaders/xdog.gdshader`、`docs/tianjin_style.md`、`docs/SKILLS.md` |
 | **Codex**（你） | `codex/*` | 实时玩法机制、服务端性能/协议/存档、网络层、测试/平衡/截图工具、Web/CI/部署 | `server/src/{world,main,save,growth,pal}.ts`、`server/test/**`、`client/scripts/net/**`、`tools/{playthrough,balance,sprint,variety,check-*}.mjs`、`tools/shots/**`、`web/**`、`.github/**`、`deploy/**` |
 
-> 跨通道改动前先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 认领并确认无进行中任务重叠；严禁擅自合并/关闭/评论其他 AI 的开放 PR。
+> 开工先在 [协作看板](docs/collab/TASK_BOARD.md) 确认分工。提交前运行 `bash tools/ci/agent_identity.sh` 统一项目署名。每条线负责解决冲突、跟进检查并自行合入，详见 [合并流程](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线)。
 
 ## 4. 硬性技术不变量（违反即阻断合入）
 
 ### 服务端与存档
 - **全部玩法状态必须在 `LifeState` 内**：禁止将可变玩法状态存放在模块级变量或闭包中。`server/test/arch.test.mjs` 会执行确定性 JSON 往返校验（同种子中途任意时刻存档读档结果必须逐字段一致）。
 - **Nakama goja 冻结模块级全局对象**：严禁给共享全局对象动态加键或原地修改宿主对象数组（例如直接在 goja 宿主对象上 `splice`，见 `arch.test.mjs` 4d 案例与 [`docs/SKILLS.md §6.5`](docs/SKILLS.md)）。模块级缓存必须整条重新赋值，且仅存可丢弃的纯计算缓存。
-- **版本变更先预约**：当前基准为 `PROTOCOL_VERSION = 9`、`MIN_CLIENT_PROTOCOL = 6`（`server/src/main.ts`）、`VERSION = 9`、`MIN_SERVER = 6`（`client/scripts/net/protocol.gd`）、`LIFE_VERSION = 10`（`server/src/save.ts`）。任何修改必须先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 登记预约；保持向后兼容（通过 `sendSince` 或可选字段），除非确认旧包无法运行才抬升 `MIN_CLIENT_PROTOCOL`。
+- **版本变更先预约**：当前基准为 `PROTOCOL_VERSION = 11`、`MIN_CLIENT_PROTOCOL = 6`（`server/src/main.ts`）、`VERSION = 11`、`MIN_SERVER = 6`（`client/scripts/net/protocol.gd`）、`LIFE_VERSION = 10`（`server/src/save.ts`）。任何修改必须先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 登记预约；保持向后兼容（通过 `sendSince` 或可选字段），除非确认旧包无法运行才抬升 `MIN_CLIENT_PROTOCOL`。
 - **生成文件禁手改**：`client/data/content.json` 与 `server/src/content.generated.ts` 必须通过 `npm run content` 生成并一并提交，CI 会执行 `git diff --exit-code` 校验。
 
 ### 客户端与 GL Compatibility（OpenGL ES 3）

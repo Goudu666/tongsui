@@ -7,6 +7,7 @@
 
 ## 1. 分支与提交规范
 
+- 三个代理提交前都运行 `bash tools/ci/agent_identity.sh`。本项目的 Git 作者和提交者统一为 `Goudu666 <180920710+Goudu666@users.noreply.github.com>`，只改当前仓库。保留已有历史的原始署名。GitHub 网页合并提交由平台按账号设置生成。
 - **主干保护**：`main` 始终保持可构建、CI 全绿。禁止直接 push 或强推 `main`。
 - **分支前缀**：按通道强制区分，命名格式 `<通道>/<波次或短主题>`（小写字母、数字、连字符）：
   - `ag/<topic>`：Antigravity（例：`ag/wave1-collab-anime3d`、`ag/scn-newhome3d`、`ag/mod-hair-physics`）
@@ -63,7 +64,7 @@
   - `CONTENT.version`（`content/**` 变更）
   - 渲染器参数 / `shader_globals` / Android 性能热点
   - 音频文件增删或响度表变更
-- **不代管他人 PR**：未经协调者明确指令，不得关闭、强改或替其他通道合入正在进行的 PR；评审意见仅做建议与风险定位。
+- 各代理负责自己的 PR 从开发、验证到合入，按下方第 6 节操作。不要强推或手动关掉别人的 PR。
 - **视觉类 PR 必附截图**：修改 `world3d/`、`shaders/`、`ui/` 时附上截图（可由 `tools/shots/*.gd` 在 1920×1080 与 2400×1080 产出），标注时段/季节/风格（`qingtou`/`qingchun`/`huiben`）。
 - **合并后清理**：冲突解决时只保留双方语义，禁止使用 `git checkout --ours/--theirs` 盲吞生成文件或他人修改；`content.json` / `content.generated.ts` 冲突一律切回 YAML 冲突解决后重跑 `npm run content`。
 
@@ -88,23 +89,12 @@
 
 ---
 
-## 6. 当前开放 PR 合入队列（Claude 通道 5 个待合入 PR）
+## 6. 三条分支怎样合进主线
 
-> 基准：`main@39c7983`；当前协同分支：`ag/wave1-collab-anime3d`。以下 5 个 PR 由协调者按顺序推进合入，**本阶段各 AI 不得擅自合并/关闭/评论这些 PR**。
+以 GitHub 上当前的开放 PR 和 head SHA 为准。项目负责人已授权三个代理自行合并通过验证的改动，无需再交给作者手动点合并。
 
-**建议合入顺序**：`#123 → #121 → #119 → #122 → #124`
-
-| 序号 | PR | 摘要 | 主要涉及范围 | 风险与冲突提示 |
-| :---: | :---: | --- | --- | --- |
-| 1 | **#123** | 文档对齐现状（README / TECH / `protocol.gd` 注释） | `README.md`、`docs/TECH.md`、`client/scripts/net/protocol.gd` 注释 | 纯文档/注释，零运行风险，先入作为后续基准 |
-| 2 | **#121** | 楼里、小学、中学合批并进 `set3d` | `client/scripts/main.gd`、`set3d.gd`、`building3d.gd`、`middle3d.gd`、`primary3d.gd` | 触及 `set3d.gd` 与 `main.gd`；须在任何其他 `building3d`/`primary3d`/`middle3d` 或 `set3d` 重构之前合入。合入后 `[AG]` 的 Wave 2 家居陈列（Spec 3）基于其新结构开发 |
-| 3 | **#119** | 小时候学的四样本事：字、琴、算盘、长跑 | `content/**`、`server/src/**`、`client/scripts/**`、`docs/SKILLS.md` | 触及 `content.json` / `content.generated.ts`；注意合入后重跑 `npm run content` 与 `npm run server:test`（含 `skill.test.mjs`）与 `LEARN=1 MENU=1 node tools/sprint.mjs 14 --seed=5` |
-| 4 | **#122** | 显影管线（纯新管线，尚未接入游戏） | 新增显影管线文件（独立未接线） | 无现有入口冲突；后续接入 `main.gd` 与长卷 UI 时另立任务（`T-VIS-07`） |
-| 5 | **#124** | 结局长卷一生回放 | 音频、`client/scripts/main.gd`、`life_scroll.gd`、回放 UI | 与 `#121` 共享 `main.gd`、与 `#119` 可能共享 `life_scroll`/长卷文案，放最后合入并重点复核 `main.gd` 与 `unit_scroll.gd` / `unit_audio.gd` |
-
-### 与 Wave 1 分支（`ag/wave1-collab-anime3d`）的重叠关系
-- **零文件重叠**：本分支 Wave 1 包含：
-  1. 协同治理与设计文档（`AGENTS.md`、`CLAUDE.md`、`docs/collab/*`）
-  2. 新增 3 张独立 3D 场景（`park`、`seaside`、`village`）
-  3. 角色/日漫着色器/音频增量
-- 上述内容与 `#123` / `#121` / `#119` / `#122` / `#124` 的修改范围原则上解耦；唯一需留意的是 `#121` 合入后若 `set3d.gd` 合批接口有变动，`park3d` / `seaside3d` / `village3d` 需在合入后做一次回归截图验证（不改 `#121` 本身）。
+1. 每条线用独立分支和工作目录。先看开放 PR 的文件列表，认领同一个文件时约定插入点。共享接口由一条线改，其余先写独立模块和测试。
+2. PR 作者负责更新基线、解决冲突和跟进检查。若多个 PR 共享同一组冲突，可以指定一条集成分支串起已完成的提交，保留各分支原提交，不覆盖源分支。合并后核对各分支 head 是否已在主线，仍有新提交的 PR 由原线继续。
+3. 依赖先合入。每次合入前重新取 `origin/main`，确认本地测试过的 head 和 PR 一致，主线有新提交则同步、复核差异并重新验证。内容冲突只在源文件解，运行 `npm run content` 重新生成两端产物。
+4. 等当前 head 的 `build`、`web` 必需检查全部成功。失败时原线修复，草稿、缺检查、有阻塞评审或新冲突的 PR 先保留。禁止跳过检查或使用管理员强合。
+5. 用 GitHub 的合并提交方式并指定预期提交，例如 `gh pr merge "$number" --merge --match-head-commit "$tested_sha"`。完成后再取主线，用 `git merge-base --is-ancestor "$tested_sha" origin/main` 核验。不要让多人同时操作同一个 PR。

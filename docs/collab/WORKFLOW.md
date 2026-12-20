@@ -7,7 +7,7 @@
 
 ## 1. 分支与提交规范
 
-- 三个代理提交前都运行 `bash tools/ci/agent_identity.sh`。本项目的 Git 作者和提交者统一为 `Goudu666 <180920710+Goudu666@users.noreply.github.com>`，只改当前仓库。保留已有历史的原始署名。GitHub 网页合并提交由平台按账号设置生成。
+- 三个代理提交前都运行 `bash tools/ci/agent_identity.sh`。本项目的 Git 作者和提交者统一为 `Goudu666 <18920576017@163.com>`，只改当前仓库。保留已有历史的原始署名。GitHub 网页合并提交由平台按账号设置生成。
 - **主干保护**：`main` 始终保持可构建、CI 全绿。禁止直接 push 或强推 `main`。
 - **分支前缀**：按通道强制区分，命名格式 `<通道>/<波次或短主题>`（小写字母、数字、连字符）：
   - `ag/<topic>`：Antigravity（例：`ag/wave1-collab-anime3d`、`ag/scn-newhome3d`、`ag/mod-hair-physics`）

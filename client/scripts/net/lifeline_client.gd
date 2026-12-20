@@ -510,6 +510,11 @@ func open_lifeline(id: String, quiet := false) -> bool:
 		status.emit("等 TA 输入配对码……")
 		return true
 	waiting_lifeline = ""
+	# 配对通知和大厅轮询可能先后进同一间房，慢的那回在玩家走出几十步后才回来。
+	# Nakama 不会再调 matchJoin。服务器还记着上次的 MOVE 序号，客户端也得接着数，
+	# 否则新脚步全被当成旧包扔掉。换房或断线（match_id 已清空）才重置。
+	if match_id != "" and str(r.matchId) == match_id:
+		return true
 	if not quiet:
 		opened.emit(r)
 	if socket == null and local == null:
@@ -517,11 +522,8 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	# 先把房间记下来再进：服务器的进房快照可能比 join 的回执先到，
 	# 界面收到快照马上要发消息（比如确认投胎），这时 match_id 必须已经有了
 	lifeline_id = id
-	# 手里那份 WORLD 只在换了房间（或者连接断过、离开过：那时 match_id 已经清空）时扔掉。同一个连接对同一个房间再进一回
-	# （按钮连点两下），Nakama 不再调 matchJoin，服务器接着发增量：这时扔了手里那份，要等下一回整份（最多 5 秒）画面才动
-	if str(r.matchId) != match_id:
-		_world = {}
-		_await_snapshot = true  # 这一回服务器会调 matchJoin、发快照；同一个连接对同一个房间再进一回不会，那时不拦
+	_world = {}
+	_await_snapshot = true
 	match_id = str(r.matchId)
 	_last_rx = ServerClock.local_now()
 	_ping_timer = PING_INTERVAL  # 进房立刻测一次延迟

@@ -75,6 +75,17 @@ catches:
       text: 一个上了车，一个在楼下挥手。回来那天，楼道里对门的门把上挂着一串贝壳。
       memory: 门把上的贝壳
       bond: { sync: 2, close: 1 }
+  # 长大以后回去（out_sea_back / out_village_back）：还是一个叫、一个跟
+  out_sea_back:
+    - pair: [invite, follow]
+      text: 一个刚说「去不去」，一个已经在问请几天假。车上两个人挤着一个窗口，和小时候一样。
+      memory: 还是一个窗口
+      bond: { sync: 3, close: 2 }
+  out_village_back:
+    - pair: [invite, follow]
+      text: 一个拿着钥匙，一个拎着两兜子东西。到了村口才想起来，院里没人，东西没处送。
+      memory: 没处送的两兜子
+      bond: { sync: 3, close: 2 }
   out_village_1:
     - pair: [invite, follow]
       text: 一个说「走」，一个回家拿了件长袖。到了玉米地才知道，长袖是拿对了。

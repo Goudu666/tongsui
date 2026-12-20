@@ -229,7 +229,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 | 目录 | 管什么 | 入口 |
 | --- | --- | --- |
-| `main.gd` | 主场景：页面流程（标题、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调。整页的界面一块块搬进 `ui/` 下的帮手（见下） | `scenes/main.tscn` |
+| `main.gd` | 主场景：搭界面的层和部件、页面之间怎么走、HUD 刷新、事件和关口的弹窗、联机回调。整页的界面一块块搬进 `ui/` 下的帮手（见下） | `scenes/main.tscn` |
+| `action_dock.gd` | 河畔里底下那排按钮说什么、按下去发什么（行动按钮、点位菜单、「就这么过」「做到点」）。它要读 `world/` 的点位和时段，所以和 `main.gd` 一样在顶层，不在 `ui/` | `main.gd` 的 `dock` |
 | `net/` | 联机：设备登录、配对 RPC、进房间、收发消息、掉线重连、内容下载、对方位置的插值。不引用界面和世界的任何脚本 | `lifeline_client.gd` |
 | `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
@@ -239,9 +240,9 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
-`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）。
+`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 
-`m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量（`m.get("xxx")` 这种拿名字去问的也查）。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
+`m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量（`m.get("xxx")` 这种拿名字去问的也查；`m.dock.time_left()` 这样两截的，第二截对着那个帮手的脚本查）。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
 
 新的界面写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往 `main.gd` 里加页面。
 
@@ -406,5 +407,5 @@ CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校�
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
 - 离线推送通知没做。
 - 没有 iOS 导出。
-- `client/scripts/main.gd` 还是太大（两千七百行），正在一页一页拆出去：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页搬到 `ui/roll_page.gd`，长卷和结局页搬到 `ui/ending_pages.gd`，行动按钮、事件弹窗、HUD 刷新还在里面。
+- `client/scripts/main.gd` 还是太大（两千三百行），正在一页一页拆出去：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页搬到 `ui/roll_page.gd`，长卷和结局页搬到 `ui/ending_pages.gd`，行动按钮搬到 `ui/action_text.gd` 和 `action_dock.gd`；搭界面（`_build_layers`）、HUD 刷新、事件和关口的弹窗还在里面。
 - 正式发布需要自己的 release keystore（`tools/make_release_keystore.sh` 生成，配进仓库 Secrets，见 [DEPLOY.md](DEPLOY.md)；不要提交到仓库）。

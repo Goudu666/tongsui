@@ -34,7 +34,7 @@
 | --- | --- | --- | --- |
 | `client/data/content.json` | Claude | **极高**（自动生成，1.9MB 级 diff） | **严禁手改**；仅通过 `npm run content` 生成。同一时间仅允许 1 个内容 PR 进入待合并队列，后合入者 rebase/merge 后重跑 `npm run content` |
 | `server/src/content.generated.ts` | Claude | **极高**（自动生成，约 1.9MB） | 同上，与 `content.json` 绑定生成与提交 |
-| `client/scripts/main.gd` | Claude / Codex 共有 | **高**（流程胶水总控） | 新增功能优先拆成独立 `ui/*.gd` 或协调类，在 `main.gd` 只留最小挂载调用；动前在任务板标明改动函数名。大厅那几页已搬到 `ui/lobby_pages.gd`（`main.lobby.show_online()` 等），投胎页已搬到 `ui/roll_page.gd`（`main.roll.show_roll()`），长卷和结局页已搬到 `ui/ending_pages.gd`（`main.ending.show_ending()`、`save_picture()`），其余正在一块块搬 |
+| `client/scripts/main.gd` | Claude / Codex 共有 | **高**（流程胶水总控） | 新增功能优先拆成独立 `ui/*.gd` 或协调类，在 `main.gd` 只留最小挂载调用；动前在任务板标明改动函数名。大厅那几页已搬到 `ui/lobby_pages.gd`（`main.lobby.show_online()` 等），投胎页已搬到 `ui/roll_page.gd`（`main.roll.show_roll()`），长卷和结局页已搬到 `ui/ending_pages.gd`（`main.ending.show_ending()`、`save_picture()`），行动按钮的逻辑已搬到 `action_dock.gd`（`main.dock.show_spot_action()`、`time_left()` 等）、算字的纯函数在 `ui/action_text.gd`，其余正在一块块搬 |
 | `server/src/main.ts` 和拆出来的 `store.ts` / `rpc.ts` / `room_view.ts` / `room.ts` | Codex | **高**（`main.ts` 是 `OP` / `PROTOCOL_VERSION` / 注册，`rpc.ts` 是 RPC，`room.ts` 是房间循环和收消息，`room_view.ts` 是快照和 `WORLD`） | 涉及 `OP` 或 `PROTOCOL_VERSION` 先在 `TASK_BOARD.md` 预约；新逻辑拆进独立模块（如 `emote.ts`、`promise.ts`） |
 | `client/scripts/net/protocol.gd` | Codex | **高**（与 `server/src/main.ts` 逐项比对） | `arch.test.mjs` 会校验两边 `OP` 一致；必须与 `server/src/main.ts` 在同一 PR 中同步修改 |
 | `server/src/save.ts` | Codex | **高**（`LIFE_VERSION` 迁移与 `lifeRepair`） | 严禁两个并行 PR 同时占用同一 `LIFE_VERSION` 编号；先预约，合入时按顺序递增 |

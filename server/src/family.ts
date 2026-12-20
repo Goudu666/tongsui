@@ -52,7 +52,13 @@ function kidSync(s: LifeState, c: Content) {
   if (!s.kids) s.kids = [];
   var fr = familyRules(c);
   var age = lifeTimeAt(s.turn).age;
-  // 先有了孩子、后成的两口子（y_kid 二十六七岁，二十八岁成家）：没孩子的那一个也算进这个孩子里
+  // 成过家的人（跟对门 p_married，或者和别人 married_other）打一个 wed：内容里「成了家才问得着」的事读它（y_kid），没成家的读它的反面（mw_notice）。
+  // requires 没有「两个标记有一个就行」的写法，所以引擎折一个。老存档下一回 kidSync 补上
+  for (var wi = 0; wi < ROLES.length; wi++) {
+    var wp = s.persons[ROLES[wi]];
+    if (wp.alive && !lifeHasFlag(wp, "wed") && (lifeHasFlag(wp, "p_married") || lifeHasFlag(wp, "married_other"))) lifeAddFlags(wp, ["wed"]);
+  }
+  // 先有了孩子、后成的两口子（老存档里 y_kid 二十六七岁没成家就问过，二十八岁才成家；领养了孩子以后又成家的也是）：没孩子的那一个也算进这个孩子里
   for (var m = 0; m < ROLES.length; m++) {
     var mr = ROLES[m], mp = s.persons[mr];
     if (!mp.alive || kidOf(s, mr) || !kidCouple(s, mr)) continue;

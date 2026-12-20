@@ -9,6 +9,7 @@ const Pull := preload("res://scripts/duet/pull_text.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const P := preload("res://scripts/ui/palette.gd")
+const EventCards := preload("res://scripts/ui/event_cards.gd")
 
 var fails := 0
 
@@ -71,6 +72,16 @@ func _initialize() -> void:
 	eq(DayCard.cash_text(-200), "这一年往外花了 6 万。", "收工页：交了首付")
 	eq(DayCard.cash_text(0), "", "收工页：没动钱不提")
 	eq(DayCard.cash_text(3, false), "今天兜里多了 3 块。", "收工页：小时候论块")
+	# 关口上要花的钱：路票上一行「要花」，揭晓卡上一句花了多少、还剩多少（实机：三十岁租房悄悄少了六成积蓄）
+	Money.set_age(30)
+	eq(EventCards.cost_line(88), "\n要花 2.64 万", "路票：租一间")
+	eq(EventCards.cost_line(21), "\n要花 6300 块", "路票：坐办公室先垫的那一笔")
+	eq(EventCards.cost_line(0), "", "路票：不花钱不写")
+	eq(EventCards.paid_line({"paid": 88, "left": 57}), "花了 2.64 万，存折上还剩 1.71 万。", "揭晓：租一间")
+	eq(EventCards.paid_line({"paid": 20, "left": 0}), "花了 6000 块，存折上一分不剩。", "揭晓：掏空了")
+	eq(EventCards.paid_line({"paid": 20}), "花了 6000 块。", "揭晓：没带还剩多少就只说花的")
+	eq(EventCards.paid_line({"score": 145, "option": "stay"}), "", "揭晓：没花钱不写")
+	eq(EventCards.paid_line({"paid": 8, "left": 12}, false), "花了 8 块，兜里还剩 12 块。", "揭晓：十二岁交的那笔论块")
 	eq(DayCard.cash_text(-2, false), "今天花了 2 块。", "收工页：小时候买了根冰棍")
 	eq(DayCard.cash_text(0.2, false), "", "收工页：小时候几毛钱不提")
 	eq(Pull.mine({"gap": 12, "unit": "块"}, "小梅"), "差 3600 块 · 和小梅一起走这条，TA 拉你过去", "选路卡：差多少")

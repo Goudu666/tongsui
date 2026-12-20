@@ -136,3 +136,49 @@ const CASES = [
   assert.equal(JSON.parse(JSON.stringify(s)).persons.qing.dayMoney, s.persons.qing.money, "存档里带着");
   console.log("✓ 收工页的进账：净数（工钱减花销）/ 没动的不写 / 只发给客户端 / 老存档不提 / 第二天早上重新记");
 }
+
+// ---------- 8. 关口上要花的钱：路票上写得出、揭晓时说得清（sim.ts → lifeMilestoneCosts、results 的 paid / left） ----------
+// 实机 12-20：三十岁「在附近租一间」，存折从 4.35 万掉到 1.71 万，选之前和揭晓时一个字没提
+{
+  const s = lifeAt(5, 30);
+  for (const r of ROLES) s.persons[r].money = 150;
+  assert.equal(G("lifeMilestoneCosts")(s, C), null, "不在关口里：没有");
+  s.world.event = { eventId: "m_settle", kind: "milestone", roles: ["qing"], choices: {}, shadow: [] };
+  const costs = G("lifeMilestoneCosts")(s, C);
+  const settle = ms("m_settle");
+  const rent = settle.options.find((o) => o.id === "rent");
+  const want = G("lifeOptionCost")(settle, rent, s.persons.qing);
+  assert.ok(want > 0 && costs.qing.rent === want, `租房那条路写着要掏多少：${costs.qing.rent}（年代挪过的数 ${want}，规则里是 ${rent.cost}）`);
+  assert.equal(costs.qing.stay, undefined, "还住老屋不花钱：不写");
+  assert.equal(costs.qing.share, undefined, "合住不花钱：不写");
+  assert.ok(costs.qing.buy > 150, "锁着的路也写（客户端只在走得了的路上摆）");
+  assert.equal(costs.mei, undefined, "不过这一关的人没有");
+  const r = G("worldChoose")(s, C, "qing", "rent", false);
+  assert.equal(r.error, null);
+  const res = r.entry.results.qing;
+  assert.equal(res.paid, want, "揭晓：掏了多少");
+  assert.equal(res.left, Math.floor(s.persons.qing.money), "揭晓：掏完还剩多少");
+  assert.ok(Math.abs(150 - want - s.persons.qing.money) < 1e-6, `钱照规则扣的，没多没少：${s.persons.qing.money}`);
+  // 不花钱的路：不写这两项
+  const t = lifeAt(5, 30);
+  t.world.event = { eventId: "m_settle", kind: "milestone", roles: ["qing"], choices: {}, shadow: [] };
+  const stay = G("worldChoose")(t, C, "qing", "stay", false);
+  assert.equal(stay.error, null);
+  assert.ok(!("paid" in stay.entry.results.qing) && !("left" in stay.entry.results.qing), "没花钱：成绩单上没有 paid / left");
+  // 不要钱的关：整张单子是 null（不往每条 EVENT 上白挂一个空对象）
+  const u = lifeAt(5, 28);
+  u.world.event = { eventId: "m_wed", kind: "milestone", roles: ROLES.slice(), choices: {}, shadow: [] };
+  assert.equal(G("lifeMilestoneCosts")(u, C), null, "成家那一关没有要花钱的路");
+  // 家里替出的（homePays）：不算在自己头上
+  const job = ms("m_job");
+  const desk = job.options.find((o) => o.id === "desk");
+  if (desk && desk.cost && desk.homePays) {
+    const v = lifeAt(5, 22);
+    v.world.event = { eventId: "m_job", kind: "milestone", roles: ["qing"], choices: {}, shadow: [] };
+    v.persons.qing.flags = v.persons.qing.flags.filter((f) => f !== "fam_cut" && !desk.homePays.includes(f));
+    assert.ok((G("lifeMilestoneCosts")(v, C).qing.desk || 0) > 0, "坐办公室头一年要垫一笔");
+    v.persons.qing.flags.push(desk.homePays[0]);
+    assert.equal((G("lifeMilestoneCosts")(v, C) || { qing: {} }).qing.desk, undefined, "家里替出的不写");
+  }
+  console.log(`✓ 关口上要花的钱：路票上的数和扣的是同一个（租房 ${text(want, true)}）/ 不花钱的不写 / 家里替出的不写 / 揭晓带 paid 和 left`);
+}

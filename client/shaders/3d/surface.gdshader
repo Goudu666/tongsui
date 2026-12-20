@@ -31,6 +31,7 @@ uniform vec3 dry_hi[8];           // 最大角
 
 varying vec3 wpos;
 varying vec3 wnrm;
+varying float v_spec;  // fragment() 里算好的高光强度：light() 里读不到 SPECULAR，用它带过去
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -214,6 +215,7 @@ void fragment() {
 	ROUGHNESS = r;
 	METALLIC = m;
 	SPECULAR = spec;
+	v_spec = spec;
 	NORMAL = mix(n, NORMAL, snow);
 	EMISSION = emission + emit_col * emit * g_night;
 }
@@ -250,7 +252,7 @@ void light() {
 	float ndh = max(dot(NORMAL, h_vec), 0.0);
 	float r_c = clamp(ROUGHNESS, 0.06, 1.0);
 	float shin = mix(96.0, 6.0, r_c * r_c);
-	float spec_str = (1.0 - r_c * 0.88) * mix(SPECULAR, 1.0, METALLIC) * mix(0.85, 0.20, r_c);
+	float spec_str = (1.0 - r_c * 0.88) * mix(v_spec, 1.0, METALLIC) * mix(0.85, 0.20, r_c);
 	float sp = pow(max(ndh, 0.0001), shin) * (0.25 + 0.75 * ndl) * spec_str;
 	vec3 spec_tint = mix(vec3(1.0), ALBEDO * 0.82 + vec3(0.18), METALLIC);
 	float sp_att = LIGHT_IS_DIRECTIONAL ? smoothstep(0.18, 0.72, att) : att;

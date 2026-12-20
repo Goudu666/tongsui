@@ -75,7 +75,7 @@ func _run() -> void:
 	_world()
 	await _wait(1.2)
 	await _snap("p00_goal_strip")
-	main._show_goal_detail()
+	main.info.show_goal_detail()
 	await _wait(0.9)
 	await _snap("p00b_goal_detail")
 	main._close_modal()

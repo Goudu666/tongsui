@@ -40,6 +40,17 @@ func _receive(role: String, kind: String, scene: String) -> void:
 	main.net._on_message(Op.EMOTE, JSON.stringify({"role": role, "kind": kind, "map": scene, "x": 1700, "tick": 345}))
 
 
+func _click(control: Control) -> void:
+	var pt := control.get_global_rect().get_center()
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = pt
+		event.pressed = down
+		root.push_input(event, true)
+		await process_frame
+
+
 func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -97,8 +108,9 @@ func _run() -> void:
 	g.handle.pressed.emit()
 	_check(not g.tray.visible and g.handle.disabled, "两秒内不能连发")
 	g._process(2.1)
-	g.handle.pressed.emit()
-	g.tray.get_child(5).pressed.emit()
+	await _click(g.handle)
+	_check(g.tray.visible, "点击未能展开手势面板")
+	await _click(g.tray.get_child(5))
 	_check(wire.sent.size() == 2 and wire.sent.back()[1] == {"kind": "beckon"}, "冷却好了，点来这儿")
 	other.visible = true
 	other.position = me.position + Vector2(90, 0)

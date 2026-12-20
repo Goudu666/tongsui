@@ -127,7 +127,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if event is InputEventMouseButton and event.pressed and tray.visible:
-		var pt := get_local_mouse_position()
+		var pt: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 		if not tray.get_rect().has_point(pt) and not handle.get_rect().has_point(pt):
 			dismiss()  # 走路、点行动按钮照常
 		return

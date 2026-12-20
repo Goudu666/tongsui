@@ -177,6 +177,17 @@ const focusedChoice = (s, role, ev) => {
   return prefer && ev.options.some((o) => o.id === prefer) ? prefer : randomChoice(s, role, ev);
 };
 const focused = [5, 26, 94, 113, 339].map((seed) => story(seed, focusedChoice));
+// 多了长大以后回海边、乡下的事，开铺赔本、童年养鸽到老年重逢、隔世喜报在抽样里都可能落到零。
+// 用真实选项重走。上一世两人给孩子报本市大学，下一世沿用实际留下的痕迹，不直接塞标记。
+const shop = story(191, focusedChoice);
+const pigeon = story(316, focusedChoice);
+const parents = story(21, (s, role, ev) => ev.id === "mk_gaokao" && ev.options.some((o) => o.id === "uni") ? "uni" : focusedChoice(s, role, ev));
+assert.ok(parents.s.legacy.traces.includes("p_kid_uni"), "两人替孩子报了同一个志愿");
+const notice = story(1, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy)));
+for (const [run, id] of [[shop, "lv_shop_month"], [pigeon, "o_pigeon_roof"], [notice, "l_old_notice"]]) {
+  assert.ok(run.seen.some((key) => key.endsWith(":" + id)), `定向回放没有走到 ${id}`);
+}
+focused.push(shop, pigeon, parents, notice);
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 

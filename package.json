@@ -15,9 +15,9 @@
     "web": "bash web/build.sh"
   },
   "devDependencies": {
-    "eslint": "9.39.5",
+    "eslint": "10.17.0",
     "globals": "17.15.0",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "typescript-eslint": "8.76.0",
     "yaml": "2.9.1"
   }

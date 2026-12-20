@@ -25,8 +25,8 @@ jobs:
     container:
       image: barichello/godot-ci:4.7.2
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: 导出模板、字体工具
@@ -48,11 +48,11 @@ jobs:
           bash web/build.sh build/web
       - name: 单机服务器冒烟（投胎、电脑替两个人过二十五分钟、存档接着过）
         run: node web/local.test.mjs build/web/tongsui-local.js
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tongsui-web
           path: build/web
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: build/web
@@ -71,4 +71,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -25,6 +25,10 @@ const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 
+## 检定：有些选项成不成要看本事和运气（服务端 growth.ts 掷的，结果跟着日志过来）。
+## 两个人在默契事件里选了同一项，就是搭把手：按本事大的那个算。
+const STAT_TEXT := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
+
 var m: Node  ## main.gd
 
 
@@ -509,7 +513,7 @@ func check_verdict(c: Dictionary) -> String:
 	var how := "没成"
 	if bool(c.get("ok", false)):
 		how = "搭把手，成了" if bool(c.get("help", false)) else "成了"
-	return "%s · %s" % [str(m.STAT_TEXT.get(str(c.get("stat", "")), "")), how]
+	return "%s · %s" % [str(STAT_TEXT.get(str(c.get("stat", "")), "")), how]
 
 
 ## 各自的事里挂着检定的选项：选完弹一张小卡，说成没成

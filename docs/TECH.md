@@ -240,7 +240,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
-`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
+`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）、`info_cards.gd`（自己点开看的三张：「下一道关」「成长账」「本事」）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 
 `m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量（`m.get("xxx")` 这种拿名字去问的也查；`m.dock.time_left()` 这样两截的，第二截对着那个帮手的脚本查）。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
 
@@ -407,5 +407,5 @@ CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校�
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
 - 离线推送通知没做。
 - 没有 iOS 导出。
-- `client/scripts/main.gd` 从三千三百行拆到一千八百行，还在一页一页拆出去：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页搬到 `ui/roll_page.gd`，长卷和结局页搬到 `ui/ending_pages.gd`，行动按钮搬到 `ui/action_text.gd` 和 `action_dock.gd`，事件和关口的卡搬到 `ui/event_cards.gd`；搭界面（`_build_layers`）、HUD 刷新、弹窗的开合和日志的分派、「本事」和「下一关」那两页还在里面。
+- `client/scripts/main.gd` 从三千三百行拆到一千五百多行：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页搬到 `ui/roll_page.gd`，长卷和结局页搬到 `ui/ending_pages.gd`，行动按钮搬到 `ui/action_text.gd` 和 `action_dock.gd`，事件和关口的卡搬到 `ui/event_cards.gd`，「下一道关」「成长账」「本事」三张搬到 `ui/info_cards.gd`。剩下的是搭界面（`_build_layers`，两百行）、HUD 刷新、页面之间怎么走、联机回调、弹窗的开合和日志的分派（`_on_log_entries`，一百行），都是主场景自己的事；再拆要先把 `_build_layers` 里的部件按 HUD / 弹窗 / 提示条分开。
 - 正式发布需要自己的 release keystore（`tools/make_release_keystore.sh` 生成，配进仓库 Secrets，见 [DEPLOY.md](DEPLOY.md)；不要提交到仓库）。

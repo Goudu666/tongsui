@@ -414,9 +414,9 @@ func _build() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", P.SP_S)
 		_body.add_child(row)
-		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["本事", "_show_skills"], ["怎么玩", "show_intro"]]:
-			var fn: String = pair[1]
-			var b := Kit.button(row, pair[0], func(): _then(func(): main.call(fn)))
+		for pair in [["成长账", func(): main.info.show_growth()], ["下一道关", func(): main.info.show_goal_detail()], ["本事", func(): main.info.show_skills()], ["怎么玩", func(): main.show_intro()]]:
+			var fn: Callable = pair[1]
+			var b := Kit.button(row, pair[0], func(): _then(fn))
 			Kit.make_option(b)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			# 四块排一行：字小一号、不折行，不然「下一道关」折成两行，底下「回大厅」那行被挤出屏幕

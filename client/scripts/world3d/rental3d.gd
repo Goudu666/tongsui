@@ -36,7 +36,16 @@ const MERGE := {
 }
 
 var _steams: Array = []         ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
+var _mug_steams: Array = []     ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
 var _curtains: Array = []       ## [MeshInstance3D, 基准旋转 Z, 相位]
+var _laundry: Array = []        ## [Node3D, 基准 X 摆角, 相位, 振幅]
+var _opp_glows: Array = []      ## [StandardMaterial3D, 基准色, 相位, 速率]
+var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
+var _cur_season := "spring"
+var _fan_head: Node3D
+var _fan_blades: Node3D
+var _coil_ember_mat: StandardMaterial3D
+var _heater_mats: Array = []    ## [StandardMaterial3D]（电暖器发光管，仅自发光无点光源）
 var _t := 0.0
 
 
@@ -57,8 +66,12 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_commit(self)
 	_hall_hooks_era()
 	_opposite_building()
+	_opp_glow_breath()
+	_balcony_laundry()
 	_room_curtain()
+	_desk_mug_steam()
 	_pot_steam()
+	_seasonal_props()
 	_add_lamps()
 	_quiet_shadows(self)
 	set_look(look)
@@ -392,6 +405,307 @@ func _pot_steam() -> void:
 		_steams.append([mi, mat, start, float(i) * 0.45, 2.8 + float(i % 2) * 0.5])
 
 
+func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _opp_glow_breath() -> void:
+	# 对面老楼四扇可见格子窗的柔暖灯光呼吸（夜里随 _lamp_on 显现，无点光源）
+	var wins: Array = [
+		[4.04, 1.36, Color(1.0, 0.80, 0.48), 0.2, 0.55],
+		[5.89, 1.36, Color(0.98, 0.74, 0.44), 1.8, 0.42],
+		[2.19, 1.36, Color(1.0, 0.86, 0.62), 3.1, 0.48],
+		[4.04, -0.99, Color(0.96, 0.76, 0.46), 4.4, 0.36],
+	]
+	var pane_mesh := Kit.box(Vector3(1.04, 1.28, 0.02))
+	for w_item: Array in wins:
+		var gm := StandardMaterial3D.new()
+		gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		var col: Color = w_item[2] as Color
+		gm.albedo_color = Color(col.r, col.g, col.b, 0.0)
+		_add_mesh(self, pane_mesh, gm, Vector3(float(w_item[0]), float(w_item[1]), -6.035))
+		_opp_glows.append([gm, col, float(w_item[3]), float(w_item[4])])
+
+
+func _balcony_laundry() -> void:
+	# 窗外窄晾衣绳（Z = -3.48，Y = 2.18）：一件淡青衬衫与一条米色毛巾随风轻摆
+	var rod_mat := Kit.mat(Color("#8c949c"), 0.45, 0.65)
+	var line_mat := Kit.mat(Color("#c4c0b8"), 0.7, 0.2)
+	var pin_mat := Kit.mat(Color("#b08655"), 0.85)
+	var shirt_mat := Kit.mat(Color("#cde2ee"), 0.92)
+	var collar_mat := Kit.mat(Color("#eef5f8"), 0.92)
+	var towel_mat := Kit.mat(Color("#f0e7d6"), 0.95)
+	var stripe_mat := Kit.mat(Color("#8baea2"), 0.92)
+
+	for bx_r: float in [3.88, 5.78]:
+		_add_mesh(self, Kit.box(Vector3(0.03, 0.03, 0.62)), rod_mat, Vector3(bx_r, 2.18, -3.17))
+	_add_mesh(self, Kit.box(Vector3(1.94, 0.014, 0.014)), line_mat, Vector3(4.83, 2.18, -3.48))
+
+	# 衬衫
+	var shirt := Node3D.new()
+	shirt.position = Vector3(4.52, 2.18, -3.48)
+	add_child(shirt)
+	_add_mesh(shirt, Kit.box(Vector3(0.38, 0.50, 0.035)), shirt_mat, Vector3(0.0, -0.29, 0.0))
+	_add_mesh(shirt, Kit.box(Vector3(0.14, 0.30, 0.03)), shirt_mat, Vector3(-0.24, -0.20, 0.0), Vector3(0.0, 0.0, -0.28))
+	_add_mesh(shirt, Kit.box(Vector3(0.14, 0.30, 0.03)), shirt_mat, Vector3(0.24, -0.20, 0.0), Vector3(0.0, 0.0, 0.28))
+	_add_mesh(shirt, Kit.box(Vector3(0.16, 0.06, 0.042)), collar_mat, Vector3(0.0, -0.055, 0.0))
+	_add_mesh(shirt, Kit.box(Vector3(0.025, 0.065, 0.04)), pin_mat, Vector3(-0.12, 0.005, 0.0))
+	_add_mesh(shirt, Kit.box(Vector3(0.025, 0.065, 0.04)), pin_mat, Vector3(0.12, 0.005, 0.0))
+	_laundry.append([shirt, 0.04, 0.4, 0.085])
+
+	# 毛巾
+	var towel := Node3D.new()
+	towel.position = Vector3(5.26, 2.18, -3.48)
+	add_child(towel)
+	_add_mesh(towel, Kit.box(Vector3(0.32, 0.46, 0.028)), towel_mat, Vector3(0.0, -0.25, 0.0))
+	_add_mesh(towel, Kit.box(Vector3(0.325, 0.055, 0.032)), stripe_mat, Vector3(0.0, -0.39, 0.0))
+	_add_mesh(towel, Kit.box(Vector3(0.024, 0.06, 0.036)), pin_mat, Vector3(-0.10, 0.005, 0.0))
+	_add_mesh(towel, Kit.box(Vector3(0.024, 0.06, 0.036)), pin_mat, Vector3(0.10, 0.005, 0.0))
+	_laundry.append([towel, 0.03, 1.9, 0.115])
+
+
+func _desk_mug_steam() -> void:
+	# 书桌上的搪瓷/陶瓷马克杯（避开笔记本与书堆）与缕缕轻薄热气
+	var mp := Vector3(6.68, 0.76, -1.88)
+	var mug_mat := Kit.mat(Color("#efe8d8"), 0.28, 0.02)
+	var rim_mat := Kit.mat(Color("#c97e56"), 0.35, 0.02)
+	var tea_mat := Kit.mat(Color("#4c301c"), 0.18, 0.0)
+	var st_m := SurfaceTool.new()
+	st_m.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_m, Vector3(0.0, 0.0, 0.0), 0.042, 0.044, 0.105, 12)
+	st_m.generate_normals()
+	_add_mesh(self, st_m.commit(), mug_mat, mp)
+	var st_h := SurfaceTool.new()
+	st_h.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st_h, PackedVector3Array([
+		Vector3(0.040, 0.082, 0.0),
+		Vector3(0.068, 0.072, 0.0),
+		Vector3(0.068, 0.036, 0.0),
+		Vector3(0.040, 0.026, 0.0),
+	]), 0.008, 6)
+	st_h.generate_normals()
+	_add_mesh(self, st_h.commit(), mug_mat, mp)
+	var st_r := SurfaceTool.new()
+	st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_r, Vector3(0.0, 0.098, 0.0), 0.045, 0.046, 0.010, 12)
+	st_r.generate_normals()
+	_add_mesh(self, st_r.commit(), rim_mat, mp)
+	var st_t := SurfaceTool.new()
+	st_t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_t, Vector3(0.0, 0.096, 0.0), 0.038, 0.038, 0.005, 10)
+	st_t.generate_normals()
+	_add_mesh(self, st_t.commit(), tea_mat, mp)
+
+	var puff_mesh := Kit.ellipsoid(Vector3(0.055, 0.048, 0.050), 8, 6)
+	for i: int in 4:
+		var sm := StandardMaterial3D.new()
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		sm.albedo_color = Color(0.98, 0.96, 0.92, 0.22)
+		var start := mp + Vector3(_rng.randf_range(-0.015, 0.015), 0.125, _rng.randf_range(-0.015, 0.015))
+		var mi := _add_mesh(self, puff_mesh, sm, start)
+		_mug_steams.append([mi, sm, start, float(i) * 0.72, 2.8 + float(i % 2) * 0.55])
+
+
+func _seasonal_props() -> void:
+	# 春：窗台绿萝垂藤盆栽（放在右侧窗台，错开左侧白窗帘）
+	var spr := Node3D.new()
+	add_child(spr)
+	var pp := Vector3(5.36, 1.05, -2.66)
+	var clay_mat := Kit.mat(Color("#b66c4a"), 0.85)
+	var soil_mat := Kit.mat(Color("#443428"), 0.95)
+	var leaf_a := Kit.mat(Color("#4c8442"), 0.65)
+	var leaf_b := Kit.mat(Color("#6ca34f"), 0.62)
+	var st_pot := SurfaceTool.new()
+	st_pot.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_pot, Vector3(0.0, 0.0, 0.0), 0.072, 0.105, 0.15, 12)
+	st_pot.generate_normals()
+	_add_mesh(spr, st_pot.commit(), clay_mat, pp)
+	var st_soil := SurfaceTool.new()
+	st_soil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_soil, Vector3(0.0, 0.135, 0.0), 0.092, 0.092, 0.02, 10)
+	st_soil.generate_normals()
+	_add_mesh(spr, st_soil.commit(), soil_mat, pp)
+	for c_i: int in 6:
+		var ang: float = float(c_i) * TAU / 6.0
+		_add_mesh(spr, Kit.ellipsoid(Vector3(0.068, 0.036, 0.056), 8, 6), leaf_a if c_i % 2 == 0 else leaf_b, pp + Vector3(cos(ang) * 0.055, 0.175 + float(c_i % 2) * 0.025, sin(ang) * 0.052))
+	# 三条顺着内墙垂下的绿萝藤蔓
+	for v_spec: Array in [[-0.06, 0.42], [0.02, 0.50], [0.09, 0.36]]:
+		var vx: float = float(v_spec[0])
+		var vlen: float = float(v_spec[1])
+		var pts := PackedVector3Array([
+			pp + Vector3(vx, 0.15, 0.06),
+			pp + Vector3(vx + 0.02, 0.02, 0.12),
+			pp + Vector3(vx - 0.015, -vlen * 0.5, 0.13),
+			pp + Vector3(vx + 0.01, -vlen, 0.12),
+		])
+		var st_v := SurfaceTool.new()
+		st_v.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.tube_into(st_v, pts, 0.008, 5)
+		st_v.generate_normals()
+		_add_mesh(spr, st_v.commit(), leaf_a, Vector3.ZERO)
+		for l_i: int in 4:
+			var frac: float = float(l_i + 1) / 4.0
+			var lpos := pp + Vector3(vx + (0.035 if l_i % 2 == 0 else -0.035), -vlen * frac + 0.05, 0.135)
+			_add_mesh(spr, Kit.ellipsoid(Vector3(0.044, 0.016, 0.030), 7, 5), leaf_b if l_i % 2 == 0 else leaf_a, lpos, Vector3(0.25, 0.0, 0.45 if l_i % 2 == 0 else -0.45))
+	_season_nodes.append([spr, ["spring"]])
+
+	# 夏：书桌摇头小电风扇 + 餐桌角落绿盘蚊香（仅发光红点，无点光源）
+	var sum := Node3D.new()
+	add_child(sum)
+	var fp := Vector3(7.50, 0.76, -1.84)
+	var fan_body := Kit.mat(Color("#d8e6df"), 0.36, 0.08)
+	var fan_cage := Kit.mat(Color("#b6c6c0"), 0.38, 0.45)
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = Color(0.46, 0.78, 0.74, 0.74)
+	blade_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	blade_mat.roughness = 0.25
+	var st_fb := SurfaceTool.new()
+	st_fb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_fb, Vector3(0.0, 0.0, 0.0), 0.095, 0.082, 0.032, 12)
+	Kit.cyl_into(st_fb, Vector3(0.0, 0.032, -0.02), 0.024, 0.020, 0.155, 8)
+	st_fb.generate_normals()
+	_add_mesh(sum, st_fb.commit(), fan_body, fp)
+	_fan_head = Node3D.new()
+	_fan_head.position = fp + Vector3(0.0, 0.195, 0.0)
+	_fan_head.rotation.y = -0.35
+	sum.add_child(_fan_head)
+	_add_mesh(_fan_head, Kit.box(Vector3(0.075, 0.075, 0.095)), fan_body, Vector3(0.0, 0.0, -0.045))
+	# 金属护罩细环
+	var st_cg := SurfaceTool.new()
+	st_cg.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ring_pts := PackedVector3Array()
+	for ri: int in 17:
+		var ra: float = TAU * float(ri) / 16.0
+		ring_pts.append(Vector3(cos(ra) * 0.125, sin(ra) * 0.125, 0.042))
+	Kit.tube_into(st_cg, ring_pts, 0.006, 5)
+	st_cg.generate_normals()
+	_add_mesh(_fan_head, st_cg.commit(), fan_cage, Vector3.ZERO)
+	# 旋转三叶扇片
+	_fan_blades = Node3D.new()
+	_fan_blades.position = Vector3(0.0, 0.0, 0.032)
+	_fan_head.add_child(_fan_blades)
+	_add_mesh(_fan_blades, Kit.ellipsoid(Vector3(0.024, 0.024, 0.022), 8, 6), fan_body, Vector3.ZERO)
+	for bi: int in 3:
+		var ba: float = float(bi) * TAU / 3.0
+		var b_node := Node3D.new()
+		b_node.rotation.z = ba
+		_fan_blades.add_child(b_node)
+		_add_mesh(b_node, Kit.ellipsoid(Vector3(0.034, 0.062, 0.008), 8, 5), blade_mat, Vector3(0.0, 0.056, 0.0), Vector3(0.0, 0.35, 0.0))
+
+	# 餐桌角落绿蚊香与暗红火星
+	var cp := Vector3(4.44, 0.735, -1.60)
+	var st_sc := SurfaceTool.new()
+	st_sc.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_sc, Vector3(0.0, 0.0, 0.0), 0.068, 0.078, 0.014, 12)
+	st_sc.generate_normals()
+	_add_mesh(sum, st_sc.commit(), Kit.mat(Color("#545b58"), 0.45, 0.35), cp)
+	var coil_pts := PackedVector3Array()
+	for ci: int in 24:
+		var t_c: float = float(ci) / 23.0
+		var ang_c: float = t_c * TAU * 2.2
+		var rad_c: float = 0.012 + t_c * 0.044
+		coil_pts.append(Vector3(cos(ang_c) * rad_c, 0.022, sin(ang_c) * rad_c))
+	var st_coil := SurfaceTool.new()
+	st_coil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st_coil, coil_pts, 0.0055, 5)
+	st_coil.generate_normals()
+	_add_mesh(sum, st_coil.commit(), Kit.mat(Color("#366042"), 0.9), cp)
+	_coil_ember_mat = StandardMaterial3D.new()
+	_coil_ember_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_coil_ember_mat.albedo_color = Color(1.4, 0.45, 0.18)
+	var ember_end: Vector3 = coil_pts[coil_pts.size() - 1]
+	_add_mesh(sum, Kit.ellipsoid(Vector3(0.009, 0.009, 0.009), 6, 4), _coil_ember_mat, cp + ember_end)
+	_season_nodes.append([sum, ["summer"]])
+
+	# 秋：餐桌砂糖橘小竹篮 + 床尾折叠暖格纹薄毯
+	var aut := Node3D.new()
+	add_child(aut)
+	var tp := Vector3(4.46, 0.735, -1.60)
+	var basket_mat := Kit.mat(Color("#9e7242"), 0.88)
+	var tang_a := Kit.mat(Color("#ea7a20"), 0.46)
+	var tang_b := Kit.mat(Color("#f49a2e"), 0.46)
+	var st_bk := SurfaceTool.new()
+	st_bk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_bk, Vector3(0.0, 0.0, 0.0), 0.088, 0.118, 0.056, 12)
+	st_bk.generate_normals()
+	_add_mesh(aut, st_bk.commit(), basket_mat, tp)
+	var t_offsets: Array = [
+		Vector3(-0.042, 0.068, -0.025), Vector3(0.038, 0.068, -0.028),
+		Vector3(0.0, 0.068, 0.042), Vector3(-0.046, 0.066, 0.026),
+		Vector3(0.046, 0.066, 0.024), Vector3(0.0, 0.098, -0.004),
+	]
+	for ti: int in t_offsets.size():
+		var tpos: Vector3 = tp + (t_offsets[ti] as Vector3)
+		_add_mesh(aut, Kit.ellipsoid(Vector3(0.034, 0.026, 0.034), 8, 6), tang_a if ti % 2 == 0 else tang_b, tpos)
+	# 床尾折叠暖色格纹毯（避开 Z = -0.35 走道）
+	var plaid_base := Kit.mat(Color("#b65d42"), 0.94)
+	var plaid_cream := Kit.mat(Color("#ecd8ba"), 0.94)
+	var plaid_ochre := Kit.mat(Color("#d49642"), 0.94)
+	_add_mesh(aut, Kit.box(Vector3(0.50, 0.045, 0.98)), plaid_base, Vector3(3.23, 0.582, -1.52))
+	_add_mesh(aut, Kit.box(Vector3(0.505, 0.048, 0.14)), plaid_cream, Vector3(3.23, 0.584, -1.32))
+	_add_mesh(aut, Kit.box(Vector3(0.505, 0.048, 0.09)), plaid_ochre, Vector3(3.23, 0.584, -1.72))
+	_add_mesh(aut, Kit.box(Vector3(0.08, 0.050, 0.99)), plaid_cream, Vector3(3.16, 0.585, -1.52))
+	_add_mesh(aut, Kit.box(Vector3(0.50, 0.24, 0.04)), plaid_base, Vector3(3.23, 0.45, -1.015))
+	_add_mesh(aut, Kit.box(Vector3(0.08, 0.24, 0.045)), plaid_cream, Vector3(3.16, 0.45, -1.015))
+	_season_nodes.append([aut, ["autumn"]])
+
+	# 冬：复古小电暖器（双橘红发光石英管，无点光源）+ 窗角霜花
+	var win := Node3D.new()
+	add_child(win)
+	var hp := Vector3(5.92, 0.008, -1.52)
+	var h_root := Node3D.new()
+	h_root.position = hp
+	h_root.rotation.y = 0.42
+	win.add_child(h_root)
+	var h_shell := Kit.mat(Color("#e4dccb"), 0.52, 0.08)
+	var h_dark := Kit.mat(Color("#3b3d40"), 0.45, 0.35)
+	_add_mesh(h_root, Kit.box(Vector3(0.38, 0.04, 0.22)), h_dark, Vector3(0.0, 0.02, 0.0))
+	_add_mesh(h_root, Kit.box(Vector3(0.36, 0.30, 0.16)), h_shell, Vector3(0.0, 0.19, -0.01))
+	_add_mesh(h_root, Kit.box(Vector3(0.28, 0.20, 0.04)), h_dark, Vector3(0.0, 0.19, 0.06))
+	for gi: int in 2:
+		var hm := StandardMaterial3D.new()
+		hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hm.albedo_color = Color(1.35, 0.52, 0.16)
+		_heater_mats.append(hm)
+		_add_mesh(h_root, Kit.box(Vector3(0.23, 0.028, 0.024)), hm, Vector3(0.0, 0.145 + float(gi) * 0.09, 0.085))
+	for gx: float in [-0.09, -0.03, 0.03, 0.09]:
+		_add_mesh(h_root, Kit.box(Vector3(0.008, 0.19, 0.008)), h_dark, Vector3(gx, 0.19, 0.102))
+
+	# 窗玻璃角落冰蓝色薄霜花
+	var frost_mat := StandardMaterial3D.new()
+	frost_mat.albedo_color = Color(0.84, 0.93, 1.0, 0.48)
+	frost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	frost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	frost_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var frost_specs: Array = [
+		[4.12, 1.18, 0.42, 0.18, 0.25],
+		[4.04, 1.32, 0.28, 0.22, 0.65],
+		[5.54, 2.34, 0.36, 0.16, -0.35],
+		[5.64, 2.20, 0.24, 0.20, -0.82],
+	]
+	for fs: Array in frost_specs:
+		_add_mesh(win, Kit.box(Vector3(float(fs[2]), float(fs[3]), 0.01)), frost_mat, Vector3(float(fs[0]), float(fs[1]), -2.69), Vector3(0.0, 0.0, float(fs[4])))
+	_season_nodes.append([win, ["winter"]])
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	_cur_season = season
+	for s in _season_nodes:
+		(s[0] as Node3D).visible = (s[1] as Array).has(season)
+
+
 func _add_lamps() -> void:
 	# 共 7 盏灯（<= 8）
 	_add_lamp(Vector3(2.5, 2.35, -1.2), Color(1.0, 0.80, 0.54), 5.6, 1.15, 0.25)
@@ -422,6 +736,11 @@ func tick(delta: float, cam_x: float) -> void:
 			return absf((a[0] as Node3D).position.x - cam_x) < absf((b[0] as Node3D).position.x - cam_x))
 		for i in range(MAX_LAMPS, near.size()):
 			near[i][1] = 0.0
+	var lamp_on := 0.0
+	if stage != null:
+		var lo_v: Variant = stage.get("_lamp_on")
+		if lo_v is float or lo_v is int:
+			lamp_on = clampf(float(lo_v), 0.0, 1.0)
 	# 402 号灶眼小锅缓缓冒出热气
 	for st in _steams:
 		var mi: MeshInstance3D = st[0]
@@ -435,9 +754,52 @@ func tick(delta: float, cam_x: float) -> void:
 		mi.scale = Vector3(sc, sc * 0.9, sc)
 		var alpha: float = sin(u * PI) * 0.34
 		mat.albedo_color = Color(0.97, 0.95, 0.92, alpha)
-	# 窗帘微动
+	# 书桌热茶马克杯细小蒸汽
+	for ms in _mug_steams:
+		var mmi: MeshInstance3D = ms[0]
+		var mmat: StandardMaterial3D = ms[1]
+		var mstart: Vector3 = ms[2]
+		var mph: float = float(ms[3])
+		var mdur: float = float(ms[4])
+		var mu: float = fposmod(_t + mph, mdur) / mdur
+		mmi.position = mstart + Vector3(sin(_t * 1.8 + mph * 2.0) * (0.015 + mu * 0.045), mu * 0.38, cos(_t * 1.3 + mph) * 0.015)
+		var msc: float = 0.36 + mu * 0.62
+		mmi.scale = Vector3(msc, msc * 0.88, msc)
+		mmat.albedo_color = Color(0.98, 0.96, 0.92, sin(mu * PI) * 0.24)
+	# 窗帘与窗外晾衣轻摆
 	for c in _curtains:
 		var cmi: MeshInstance3D = c[0]
 		var base_r: float = float(c[1])
 		var cph: float = float(c[2])
 		cmi.rotation.z = base_r + sin(_t * 1.05 + cph) * 0.032
+	for ld in _laundry:
+		var lnode: Node3D = ld[0]
+		var lbase: float = float(ld[1])
+		var lph: float = float(ld[2])
+		var lamp: float = float(ld[3])
+		lnode.rotation.x = lbase + sin(_t * 1.25 + lph) * lamp + sin(_t * 2.3 + lph * 0.6) * (lamp * 0.25)
+		lnode.rotation.z = sin(_t * 0.82 + lph) * 0.035
+	# 对面楼格子窗柔和呼吸（黄昏夜里暖亮）
+	var win_k: float = clampf(lamp_on, 0.0, 1.0)
+	for og in _opp_glows:
+		var omat: StandardMaterial3D = og[0]
+		var ocol: Color = og[1]
+		var oph: float = float(og[2])
+		var ospd: float = float(og[3])
+		var breath: float = 0.62 + 0.38 * sin(_t * ospd + oph)
+		omat.albedo_color = Color(ocol.r, ocol.g, ocol.b, 0.34 * win_k * breath)
+	# 夏季电风扇摇头转扇叶 + 蚊香微明火星
+	if _cur_season == "summer":
+		if _fan_head != null:
+			_fan_head.rotation.y = -0.35 + sin(_t * 0.95) * 0.42
+		if _fan_blades != null:
+			_fan_blades.rotation.z = fposmod(_fan_blades.rotation.z + delta * 15.0, TAU)
+		if _coil_ember_mat != null:
+			var cpulse: float = 0.88 + 0.26 * sin(_t * 2.6)
+			_coil_ember_mat.albedo_color = Color(1.38 * cpulse, 0.40 * cpulse, 0.16 * cpulse)
+	# 冬季电暖器橘红石英管轻柔呼吸
+	if _cur_season == "winter":
+		for hi: int in _heater_mats.size():
+			var hmat: StandardMaterial3D = _heater_mats[hi]
+			var hpulse: float = 0.88 + 0.18 * sin(_t * 1.9 + float(hi) * 1.1)
+			hmat.albedo_color = Color(1.36 * hpulse, 0.50 * hpulse, 0.16 * hpulse)

@@ -17,5 +17,6 @@ ok=0
 wait $q || ok=1
 wait $m || ok=1
 grep -h '^\[' /tmp/tongsui-e2e-qing.log /tmp/tongsui-e2e-mei.log | sort -t'[' -k2 || true
-grep -hE "SCRIPT ERROR|Parse Error|ERROR:" /tmp/tongsui-e2e-qing.log /tmp/tongsui-e2e-mei.log | head -20 || true
+grep -hE "SCRIPT ERROR|SHADER ERROR|Parse Error|ERROR:" /tmp/tongsui-e2e-qing.log /tmp/tongsui-e2e-mei.log | head -20 || true
+grep -qE "SCRIPT ERROR|SHADER ERROR" /tmp/tongsui-e2e-qing.log /tmp/tongsui-e2e-mei.log && ok=1  # 报了错 Godot 照常跑、退出码还是 0
 [ $ok -eq 0 ] && echo "✓ 两个 Godot 客户端联机通过" || { echo "✗ 失败，日志：/tmp/tongsui-e2e-{qing,mei}.log"; exit 1; }

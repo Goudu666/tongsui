@@ -86,7 +86,7 @@ node tools/eras.mjs --check     # 改了年代内容时
 2. 客户端不做结算。要显示的数由服务器在 WORLD、SNAPSHOT、LOG 里给。
 3. `client/scripts/net/` 不引用界面和世界的脚本。目录之间谁能引用谁见 `server/test/boundary.test.mjs` 的 `ALLOWED`，要加新的引用先改那张表。
 4. 版面守 [docs/UI.md](docs/UI.md) 和 TECH.md「横屏版面」：不写死 1920，贴边的东西让开刘海。
-5. 单测按 `client/tests/unit_<名字>.gd` 命名，`extends SceneTree`，失败时 `quit(1)`，CI 会自动跑到。
+5. 单测按 `client/tests/unit_<名字>.gd` 命名，`extends SceneTree`，失败时 `quit(1)`，CI 会自动跑到。日志里出现 `SCRIPT ERROR` 或 `SHADER ERROR` 也算没过：着色器写错了 Godot 不会停，只是用它的东西变成白模。
 
 ### 改 CI 或部署
 

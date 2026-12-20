@@ -93,8 +93,9 @@
 | 真实 Nakama E2E | `npm --prefix server run e2e` | — | — | **改协议/房间必跑** | `build.yml` (`server`) |
 | 客户端无头单测 | `bash tools/ci/client_unit.sh` | **必跑**（含 `unit_world3d`/`unit_title3d`） | **必跑**（改 UI/脚本） | **必跑**（改 net/测试） | `build.yml` (`client-unit`) |
 | 两个真 Godot 联机 E2E | `bash tools/ci/e2e_online.sh` | — | — | 改协议/同步时 | `build.yml` (`e2e`) |
-| 文风合规检查 | `npm run lint:text` | 改文案时 | **必跑** | 改提示文案时 | 推荐合入前必跑 |
-| 事件与地点自检 | `node tools/check-events.mjs && node tools/check-places.mjs` | 改地图挂点时 | **必跑** | 改 world/map 时 | 推荐 |
+| 文风合规检查 | `npm run lint:text`（全库体检）；`node tools/text-lint.mjs --base origin/main`（只看这个分支改过的字） | 改文案时 | **必跑** | 改提示文案时 | `build.yml` (`server`)，只在 PR 上、只拦硬规则 |
+| 事件自检 | `node tools/check-events.mjs --all` | 改地图挂点时 | **必跑** | 改 world/map 时 | `build.yml` (`server`) |
+| 静态检查 | `npm run lint`（ESLint，只查多半是笔误的） | 改 `tools/` 时 | 改 `server/src`、`tools/`、`web/` 时 | **必跑** | `build.yml` (`server`) |
 | Shader `smoothstep` 静态巡检 | `node tools/check-shaders.mjs`（Wave 2 `T-VIS-02` 新增中） | **必跑**（改 shader 时） | 改 `xdog.gdshader` 等时 | 按需 | 后续接入 CI |
 | 数值平衡/冲刺/覆盖率 | `npm run balance`、`node tools/sprint.mjs 14 --seed=5`、`node tools/variety.mjs --lives 400` | — | 改事件/本事时 | **改数值/规则必跑** | 推荐 |
 | 3D 截图/性能探针 | `godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/<脚本>.gd -- --out=<目录>` | **必跑**（场景/角色/光影） | 改 UI 时用 `shots.gd`/`day.gd` | 按需 | 人工审图 |

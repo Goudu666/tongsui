@@ -24,6 +24,7 @@
 ```bash
 npm run content          # 改了 content/ 必跑：校验，并重新生成两端数据（生成的文件要一起提交）
 npm run server:test      # 改了 server/ 或 content/ 必跑：编译 + 全部服务端测试 + 一条通关
+npm run lint             # 改了 server/src、tools、web 必跑：静态检查，只查写出来多半是笔误的
 GODOT=godot bash tools/ci/client_unit.sh     # 改了 client/ 必跑：客户端单测
 node server/test/run.mjs arch story          # 只跑某几个测试文件
 ```
@@ -83,7 +84,7 @@ node tools/eras.mjs --check     # 改了年代内容时
 
 1. 写成 `client/scripts/ui/` 下独立的脚本，由 `main.gd` 调用。`main.gd` 已经太大，不要再往里加整页的界面。
 2. 客户端不做结算。要显示的数由服务器在 WORLD、SNAPSHOT、LOG 里给。
-3. `client/scripts/net/` 不引用界面和世界的脚本。
+3. `client/scripts/net/` 不引用界面和世界的脚本。目录之间谁能引用谁见 `server/test/boundary.test.mjs` 的 `ALLOWED`，要加新的引用先改那张表。
 4. 版面守 [docs/UI.md](docs/UI.md) 和 TECH.md「横屏版面」：不写死 1920，贴边的东西让开刘海。
 5. 单测按 `client/tests/unit_<名字>.gd` 命名，`extends SceneTree`，失败时 `quit(1)`，CI 会自动跑到。
 

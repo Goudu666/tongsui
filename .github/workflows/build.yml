@@ -45,9 +45,20 @@ jobs:
         run: |
           npm ci && npm run content
           git diff --exit-code -- client/data server/src/content.generated.ts || (echo "请运行 npm run content 并提交生成的文件" && exit 1)
+      - name: 静态检查（ESLint：只查写出来多半是笔误的，不管格式；提醒的条数只许少不许多）
+        run: npm run lint
+      - name: 事件校验（字数、方言预算、有没有得选；旧事件超字数只提醒）
+        run: node tools/check-events.mjs --all
+      - name: 文风检查（只看这个 PR 新写、改过的文字；硬规则不过才拦，见 docs/tianjin_style.md）
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          node tools/text-lint.mjs --base "origin/${BASE_REF}"
       - name: 构建 + 单测
         working-directory: server
-        run: npm install --no-audit --no-fund && npm test
+        run: npm ci --no-audit --no-fund && npm test
       - name: 在真实 Nakama 里加载模块并调用 RPC
         run: |
           docker run -d --name nakama --network host \
@@ -84,7 +95,7 @@ jobs:
           path: server/build
       - name: 拉 nakama-godot 插件
         run: bash tools/fetch_addons.sh --no-font
-      - name: 开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界
+      - name: 开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界；再来一遍同框走动，一方硬断 socket 自动重连
         run: bash tools/ci/e2e_online.sh
 
   client-unit:

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # 端到端联机测试：真 PostgreSQL + 真 Nakama（加载 server/build/index.js）+ 两个真 Godot 客户端进程。
-# 走一遍玩家会走的路：开人生线 → 对方输配对码加入 → 都进房间 → 重抽 → 确认投胎 → 收到实时世界。
+# 两段，共用一台 Nakama：
+#   1. 走一遍玩家会走的路：开人生线 → 对方输配对码加入 → 都进房间 → 重抽 → 确认投胎 → 收到实时世界（client/tests/e2e_online.gd）
+#   2. 断网重连：两个人同框各走到一个地方，其中一个中途把 socket 硬断、靠自动重连回来，
+#      两边都走到了、互相看到对方停在对的位置（client/tests/net_e2e.gd；本地单跑用 tools/net_e2e.sh）
 #
 #   npm run server:build && bash tools/fetch_addons.sh --no-font   # 先准备好模块和插件
 #   bash tools/ci/e2e_online.sh
@@ -18,7 +21,7 @@ chmod 777 "$DIR"
 [[ -d client/addons/com.heroiclabs.nakama ]] || { echo "缺 nakama-godot 插件，先 bash tools/fetch_addons.sh --no-font" >&2; exit 1; }
 
 cleanup() {
-  docker rm -f "$NET-host" "$NET-join" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
+  docker rm -f "$NET-host" "$NET-join" "$NET-qing" "$NET-mei" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -39,24 +42,37 @@ echo "▶ 导入客户端资源"
 docker run --rm -v "$ROOT:/w" -w /w "$GODOT_IMAGE" \
   sh -c 'timeout 300 godot --headless --editor --quit --path client >/dev/null 2>&1 || true'
 
-echo "▶ 两个客户端开跑"
-for who in host join; do
-  docker run -d --name "$NET-$who" --network "$NET" -v "$ROOT:/w" -v "$DIR:/e2e" -w /w "$GODOT_IMAGE" \
-    sh -c "timeout 90 godot --headless --path client res://tests/e2e_online.tscn -- \
-      --device=e2e-$who-$$ --e2e=$who --e2e-dir=/e2e --server=http://$NET-nakama:7350" >/dev/null
-done
+# 起两个客户端容器，等它们退出，把各自的日志（只留测试自己打的行和报错）打出来；有一个退出码非零就算失败
+#   run_pair <段名> <容器甲> <甲的 godot 参数> <容器乙> <乙的 godot 参数>
+run_pair() {
+  local what="$1" a="$2" a_args="$3" b="$4" b_args="$5" status=0 who args code
+  echo "▶ $what"
+  for who in "$a" "$b"; do
+    if [[ "$who" == "$a" ]]; then args="$a_args"; else args="$b_args"; fi
+    docker run -d --name "$NET-$who" --network "$NET" -v "$ROOT:/w" -v "$DIR:/e2e" -w /w "$GODOT_IMAGE" \
+      sh -c "timeout 120 godot --headless --path client $args --server=http://$NET-nakama:7350" >/dev/null
+  done
+  for who in "$a" "$b"; do
+    code="$(docker wait "$NET-$who")"
+    echo "── 客户端 $who（退出码 $code）"
+    docker logs "$NET-$who" 2>&1 | grep -E '^\[|SCRIPT ERROR|ERROR' | grep -v fontconfig || true
+    [[ "$code" == 0 ]] || status=1
+  done
+  if [[ $status -ne 0 ]]; then
+    echo "── Nakama 日志"
+    docker logs "$NET-nakama" 2>&1 | tail -40
+    echo "✗ $what：失败" >&2
+    exit 1
+  fi
+  echo "✓ $what：通过"
+}
 
-status=0
-for who in host join; do
-  code="$(docker wait "$NET-$who")"
-  echo "── 客户端 $who（退出码 $code）"
-  docker logs "$NET-$who" 2>&1 | grep -E '^\[e2e|SCRIPT ERROR|ERROR' | grep -v fontconfig || true
-  [[ "$code" == 0 ]] || status=1
-done
-if [[ $status -ne 0 ]]; then
-  echo "── Nakama 日志"
-  docker logs "$NET-nakama" 2>&1 | tail -40
-  echo "✗ 端到端联机测试失败" >&2
-  exit 1
-fi
+run_pair "开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界" \
+  host "res://tests/e2e_online.tscn -- --device=e2e-host-$$ --e2e=host --e2e-dir=/e2e" \
+  join "res://tests/e2e_online.tscn -- --device=e2e-join-$$ --e2e=join --e2e-dir=/e2e"
+
+run_pair "同框走动 → 一方硬断 socket → 自动重连 → 两边位置对得上" \
+  qing "res://tests/net_e2e.tscn -- --device=net-e2e-qing-$$ --bot=qing --codefile=/e2e/net-code" \
+  mei  "res://tests/net_e2e.tscn -- --device=net-e2e-mei-$$ --bot=mei --codefile=/e2e/net-code"
+
 echo "✓ 端到端联机测试通过"

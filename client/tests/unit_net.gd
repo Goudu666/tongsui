@@ -102,5 +102,20 @@ func _init() -> void:
 	check(got.size() == 5 and int(lc._world.tick) == 20, "手势不混进 WORLD")
 	lc.free()
 
+	# 刚进房、快照还没到：不上报位置（断线时本地自己走出来的那一段，服务器没见过）
+	lc = LifelineClient.new()
+	lc.match_id = "m1"
+	lc.connected = true
+	lc.move(Vector2(100, 720))
+	check(lc.last_move_seq() == 1, "平常：上报一回序号加一")
+	lc._await_snapshot = true
+	lc.move(Vector2(133, 720))
+	lc.move(Vector2(166, 720))
+	check(lc.last_move_seq() == 1 and lc.sent_position(2) == null, "进房以后快照没到：不上报")
+	lc._on_message(Op.SNAPSHOT, JSON.stringify({"tick": 30, "you": "qing"}))
+	lc.move(Vector2(199, 720))
+	check(lc.last_move_seq() == 2 and lc.sent_position(2) == Vector2(199, 720), "快照到了接着报，报的是快照以后的位置")
+	lc.free()
+
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)

@@ -83,6 +83,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 客户端不做任何结算，只负责画、走、发指令。自己的角色走动由客户端预测，服务器限速后广播；对方的角色按广播插值。
 - 唯一在客户端重复的规则是「回合 → 年龄标签」（`client/scripts/ui/life_time.gd`，只用于显示）。
 - 两端各抄一份的常量（消息号、协议版本、年龄阶段表、走动限速）由 `server/test/arch.test.mjs` 逐项比对。
+- 边界有测试守着（`server/test/boundary.test.mjs`）：只有 `main.ts` 出现 `nkruntime`；`Math.random` 和 `Date` 只在 `main.ts`、`pal.ts`；没有 `import` / `export`。
 
 ## 房间协议
 
@@ -170,6 +171,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 三种情况触发重连：socket `closed`；在房间里 8 秒没收到任何消息（WORLD 是 5 Hz，这是看门狗）；App 从后台回来发现 3 秒以上没消息。
 - 退避 1/2/4/8/10 秒重试，连上后重新 `lifeline_open`（房间可能已经关了重开）再进房；服务器重发快照，客户端把人放回服务器的位置，如果正卡在事件里就把选择框弹回来。
 - 同一个人的新连接进房会顶掉旧连接：旧连接后来的 `leave` 不会把人踢下线，旧连接发来的消息也不算数。
+- 重新进房以后、快照到手以前，客户端不上报位置（`_await_snapshot`）。断线的那一会儿人还在本地往前走，那一段服务器没见过；这时报上去会被当成一大步截短，回来的校正差得太远，人往前蹿一截然后站住不走。
 
 ### 多张图（侧视横版）
 
@@ -210,7 +212,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 ### 同框的位置同步
 
-- **自己**：客户端预测（点哪走哪，330 px/s），每 0.1 秒带 seq 上报。WORLD 回来的 `seq` 对应的那条上报位置如果和服务器位置一致，就什么都不做（不会被 200 ms 前的旧位置往回拽）；被限速或边界截过才把差值平滑地补上，差太多（换天回家、被事件叫过去）直接到位。
+- **自己**：客户端预测（点哪走哪，330 px/s），每 0.1 秒带 seq 上报。WORLD 回来的 `seq` 对应的那条上报位置如果和服务器位置一致，就什么都不做（不会被 200 ms 前的旧位置往回拽）；被限速或边界截过才把差值平滑地补上，差太多（换天回家、被事件叫过去）直接到位。补的时候挪的是人和半路的拐点，终点不挪：手机卡一下被服务器截短了一步，人还是走到点的那个地方（`actor.gd` 的 `nudge`，单测 `unit_reconcile.gd`）。
 - **对方**：插值缓冲（`snapshot_buffer.gd`）。按 WORLD 里的 `tick` 估计服务器时钟（`server_clock.gd`），画面落后服务器 0.25 秒播放，两帧之间线性插值，所以是匀速走而不是一顿一顿地追；包来晚了按速度外推最多 0.25 秒；两帧之间跳太远就不插值。
 
 ## 客户端结构
@@ -226,6 +228,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
 | `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 现在有 2900 多行，页面流程都在里面。新的界面尽量写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往里加页面。
 
@@ -356,15 +360,17 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
                          # + 传承测试（legacy.test.mjs）：留下什么 / 再来一世的票和可复现 / 摆和挑 / 带上以后多了什么 / v5 存档升级 /
                          #   房间里的归档、断在半路接着换、新旧安装包混搭 / 老物件压不过活法
                          #   痕迹只记上一世 / 藏着的天赋要先出过那件事、一头宽一头窄 / 街坊记住的事只记一回不给东西 / v6 存档升级 / 住户本读归档的白名单
+npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
+                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
 npm --prefix server run e2e                   # 两个 Node 机器人连真 Nakama：配对通知、16 次并发打开、走动同步、换连接重连、掉线再进、版本握手、内容下载
-GODOT=godot bash tools/net_e2e.sh             # 两个无头 Godot 客户端（用游戏里真正的联机代码）配对、投胎、同框走动，其中一个中途硬断网自动重连
+GODOT=godot bash tools/net_e2e.sh             # 两个无头 Godot 客户端（用游戏里真正的联机代码）配对、投胎、同框走动，其中一个中途硬断网自动重连（CI 里由 tools/ci/e2e_online.sh 的第二段跑）
 ```
 
-CI（`.github/workflows/build.yml`）：服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
-`tools/net_e2e.sh`（带断网重连的那套 Godot 端到端）目前只能手动跑，还没进 CI。
+CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校验、文风检查（只在 PR 上）→ 服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
+两个真 Godot 客户端联机分两段，共用一台 Nakama：先走一遍配对到投胎，再同框走动、一方硬断 socket 自动重连（`client/tests/net_e2e.gd`）。
 
 ## 显影的技术路线
 
@@ -381,7 +387,6 @@ CI（`.github/workflows/build.yml`）：服务端构建和全部单测 → 真 N
 
 - 导入设备相机或相册的照片。
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
-- `tools/net_e2e.sh`（带断网重连的 Godot 端到端）只能手动跑，还没进 CI。
 - 离线推送通知没做。
 - 没有 iOS 导出。
 - `client/scripts/main.gd` 太大（2900 多行），页面流程、弹窗、联机回调混在一起，要一页一页拆出去。

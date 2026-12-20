@@ -1,5 +1,5 @@
 {
- "version": "2482e89a8a3b",
+ "version": "bc1ef4b91bba",
  "events": [
   {
    "id": "m_rise",
@@ -32259,7 +32259,8 @@
      ],
      "effects": {
       "self": {
-       "mood": 6
+       "mood": 6,
+       "charm": 0.3
       },
       "other": {},
       "bond": {},

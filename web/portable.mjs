@@ -20,6 +20,8 @@ function replace(source, target, value) {
 }
 
 // 只给 Godot 的加载器传这个 fetch。边读边释放 base64，避免在启动时同时摊开两份完整资源。
+// 此函数会逐字嵌入浏览器脚本，window 和 document 由页面提供。
+/* global window, document */
 async function portableFetch(file, options) {
   if (file !== "index.pck" && file !== "index.wasm") return window.fetch(file, options);
   const parts = document.querySelectorAll(`script[data-file="${file}"]`);

@@ -19,6 +19,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
+const RESUME_MAX := 3      ## 站住以后被服务器往回截，最多重新朝终点走几回
 const CELL := Vector2(200, 220)
 const FOOT := Vector2(100, 206)
 const COLS := 8
@@ -132,8 +133,12 @@ var walk_target := Vector2.ZERO:
 	set(v):
 		walk_target = v
 		_path = PackedVector2Array([v])
+		_dest = v
+		_resume = RESUME_MAX
 
 var _path := PackedVector2Array()
+var _dest := Vector2.ZERO  ## 这一趟要走到哪儿（路径的终点）。被服务器截了一步，人还是要走到这儿
+var _resume := 0           ## 站住了又被服务器往回截，还能接着走几回（见 nudge）
 var _t := 0.0
 var _dir := 2       ## 2 朝右 3 朝左（侧视只有左右，竖着挪的时候保持原来的朝向）
 var _phase := 0.0   ## 走路走到一步里的哪儿（0~8 帧）
@@ -225,30 +230,45 @@ func _sync_sheets() -> void:
 
 func set_path(points: PackedVector2Array) -> void:
 	_path = points
+	if not points.is_empty():
+		_dest = points[points.size() - 1]
+		_resume = RESUME_MAX
 
 
 ## 服务器校正：人和还没走完的路一起平移，不会被拽回去再走一遍
+## 服务器的校正（world_view._reconcile 算出来的差，一帧吃一点）。
+## 人和半路的拐点跟着挪，终点不挪：手机卡一下（两次上报之间走得比服务器的限速远），服务器把那一步截短，
+## 原来连终点一起挪，人就停在离点的地方差十几个像素的位置，再也不走了。现在接着走到点的那个地方。
+## 已经站住了才被截回来的，重新朝终点走；最多 RESUME_MAX 回，服务器要是一直不放行（不该有），不来回拉锯。
 func nudge(step: Vector2) -> void:
 	position += step
-	for i in _path.size():
+	for i in _path.size() - 1:
 		_path[i] += step
+	if _path.is_empty() and _resume > 0 and position.distance_to(_dest) > 1.0:
+		_resume -= 1
+		_path = PackedVector2Array([_dest])
+
+
+## 本地角色沿路径走 delta 秒（_process 每帧调；单测直接调）
+func advance(delta: float) -> void:
+	var busy := action_label != "" or asleep
+	var budget := WALK_SPEED * delta
+	while not busy and budget > 0.0 and not _path.is_empty():
+		var to := _path[0] - position
+		if to.length() <= budget:
+			position = _path[0]
+			budget -= to.length()
+			_path.remove_at(0)
+		else:
+			position += to.normalized() * budget
+			budget = 0.0
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var before := position
 	if is_local:
-		var busy := action_label != "" or asleep
-		var budget := WALK_SPEED * delta
-		while not busy and budget > 0.0 and not _path.is_empty():
-			var to := _path[0] - position
-			if to.length() <= budget:
-				position = _path[0]
-				budget -= to.length()
-				_path.remove_at(0)
-			else:
-				position += to.normalized() * budget
-				budget = 0.0
+		advance(delta)
 	else:
 		if snap_remote or position.distance_to(net_target) > 500.0:
 			position = net_target

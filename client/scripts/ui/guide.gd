@@ -6,8 +6,9 @@ extends CanvasLayer
 ##      出口不在画面里就贴着屏幕边一个「主」字的箭头。到了那张图、还没到那一段，脚下写一句「到了傍晚就在这儿」。
 ##      该奔的地方（上学、上班，晚上回家睡觉）要走的出口不在画面里，同样贴一个自己颜色、写着「去」的箭头（world.aim_mark），
 ##      点一下箭头，人自己走到那个出口跟前。
-##   3. 小纸条：头一世的头几天，碰到第一次的事（第一次能定、第一次等 TA、第一次搭伴、第一次过完一天、第一道关口……）
+##   3. 小纸条：头一世的头几天，碰到第一次的事（第一次能定、第一次等 TA、第一次搭伴、第一次过完一天……）
 ##      贴一张小纸条说一句怎么玩。每条只出一次，记在 user://guide.cfg，点一下或者过几秒就收。
+##      头一道关口那一句不贴纸条，写在关口卡里头（gate_note）：纸条浮在卡片上面，卡片一高就压住页眉。
 ##   4. 过完一件主线，提示条写下一件在哪儿。
 ## main.gd 只挂两处：_build_layers 里 new 一个，_enter_world 里 enter()。
 
@@ -29,7 +30,6 @@ const TIPS := {
 	"slot": ["按一下做一回：写作业就是一个半钟头，钟往前拨，当场看得到长了什么。这一段的时间用完或者「就这么过」，就等 TA。吃饭洗澡不占时间。", "act"],
 	"wait": ["定下了。两个人都定了，这一段才过去。右上角是对门的牌：TA 在哪儿、定没定。", "partner"],
 	"together": ["和 TA 在一块儿做同一件事就是搭伴：长得快一半，两个人也更近。", "act"],
-	"gate": ["这是一道关口。选的路管接下来几年。和 TA 选了同一条，两条线就并在一起。", "modal"],
 	"need": ["圆表红了：饿了回家吃饭，累了就早点睡，闷了出门走走。不管它，做什么都事倍功半。", "top"],
 	"night": ["晚上了。回家上床睡下，这一天就到头了。", "act"],
 	"day": ["这一天过去了。这辈子只过被记住的日子：小时候一年四天，上了中学一年两天，长大了一年一天，再往后三年一天，老了五年一天。", "top"],
@@ -37,6 +37,11 @@ const TIPS := {
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
 	"free": ["放了学的时间是你自己的。", "goal"],
 }
+
+## 头一道关口卡里带的那句话。头一道关是四岁的六一，选哪条都不改往后的路，所以只讲每道关都作数的两件事：
+## 灰的是分不够，和 TA 挑了同一条两条线并在一起。这一关只有自己过的不讲后半句
+const GATE_NOTE := "灰的路是平时攒的分还不够，亮着的随你挑。"
+const GATE_NOTE_BOTH := "和 TA 挑了同一条，长卷上两条线就并在一起。"
 
 ## 头一回投胎前的几张墨卡：这个游戏怎么玩（一辈子只过被记住的日子、一道关一条路、和 TA 一块儿）。
 ## 这台手机上头一回看到投胎页时放一遍（记在 user://guide.cfg 的 intro），菜单里「怎么玩」随时再看。字号、颜色按 Fx.era_column 的 [字, 字号, 颜色]
@@ -53,6 +58,8 @@ const INTRO := [
 var main  ## main.gd（单测里是个只带 content 的假的）
 var _done: Dictionary = {}
 var _first_life := true
+var _live := false       ## 进过河畔里了（enter）。没进过的（单测里直接摆一张卡）不讲头一回的话
+var _gate_note_for := ""  ## 头一道关口那句话写在了哪一道关的卡上：这张卡重画（对门拉了一把、重连）还写
 var _tip: PanelContainer
 var _tip_label: Label
 var _tip_id := ""
@@ -114,6 +121,7 @@ func _ready() -> void:
 ## 进河畔里（新的一世或者重连）。头一世的第一天才出小纸条；第二世起就不讲了
 func enter() -> void:
 	var life: Dictionary = main.life
+	_live = true
 	_first_life = int(life.get("life", 1)) <= 1
 	_last_turn = int(life.get("turn", 0))
 	_last_next = ""
@@ -231,7 +239,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and main.modal.visible and str(TIPS[_tip_id][1]) != "modal"
+		var covered: bool = main != null and main.modal.visible
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -356,11 +364,7 @@ static func route(map: Dictionary, from: Vector2, scene_id: String) -> Dictionar
 func _first_times(world, w: Dictionary) -> void:
 	if not _first_life or main.fx.is_busy():
 		return
-	if main.modal.visible:
-		# 第一道关口（六岁上学那天）：这个选择的分量要说一句
-		var ev: Dictionary = main.events_by_id.get(str(main.modal.get_meta("waiting_event", "")), {})
-		if str(ev.get("kind", "")) == "milestone":
-			want("gate")
+	if main.modal.visible:  # 头一道关口那句话在关口卡里头（gate_note）
 		return
 	var me = world.me()
 	if me == null or not me.visible:
@@ -431,11 +435,7 @@ func want(id: String) -> void:
 		return
 	if not TIPS.has(id):
 		return
-	_done[id] = true
-	var cfg := ConfigFile.new()
-	cfg.load(SAVE)
-	cfg.set_value("tips", id, true)
-	cfg.save(SAVE)
+	_remember(id)
 	_tip_id = id
 	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else str(TIPS[id][0])
 	_tip.visible = true
@@ -443,6 +443,27 @@ func want(id: String) -> void:
 	_tip.modulate.a = 0.0  # _process 里淡入（被弹窗压着时不显示）
 	_tip.reset_size()
 	_place_tip()
+
+
+func _remember(id: String) -> void:
+	_done[id] = true
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE)
+	cfg.set_value("tips", id, true)
+	cfg.save(SAVE)
+
+
+## 头一道关口卡上要不要带一句怎么看这张卡（ui/event_cards.gd 摆卡时来问）。头一世、这台手机上没讲过才有；
+## 讲过就记下（和小纸条记在一处），同一道关的卡重画时照样给
+func gate_note(event_id: String, both: bool) -> String:
+	if event_id == "" or not _live:
+		return ""
+	if event_id != _gate_note_for:
+		if not _first_life or _done.has("gate"):
+			return ""
+		_remember("gate")
+		_gate_note_for = event_id
+	return GATE_NOTE + "\n" + GATE_NOTE_BOTH if both else GATE_NOTE  # 一句一行：连着写折行会剩半句
 
 
 func _hide_tip() -> void:
@@ -478,8 +499,6 @@ func _place_tip() -> void:
 			at = Vector2(clampf(g.get_center().x - sz.x / 2.0, 40.0, view.x - sz.x - 40.0), g.end.y + 80.0)
 		"top":
 			at = Vector2((view.x - sz.x) / 2.0, 300.0)
-		"modal":
-			at = Vector2((view.x - sz.x) / 2.0, 24.0)
 	_tip.position = at.round()
 	_tip.rotation = -0.01
 

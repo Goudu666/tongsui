@@ -254,7 +254,7 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_watch] }
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_watch], local: true }
   title: 一块砖
   text: 家里的菜刀钝了，胡同口早没人喊磨剪子了。你在楼道里找了块砖，蹲下，照那人的样子磨。
   options:
@@ -276,7 +276,7 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_water] }
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_grind_water], local: true }
   title: 磨出的弯
   text: 胡同口又有人喊磨剪子，是个年轻人。长凳还是那条，凳头的磨刀石磨出了一道弯。他朝楼上要碗水。
   options:
@@ -298,7 +298,7 @@
   kind: solo
   stage: middle
   weight: 8
-  requires: { minAge: 33, flags: [rx_ft_grind_hone] }
+  requires: { minAge: 33, flags: [rx_ft_grind_hone], local: true }
   title: 指甲盖
   text: 楼下的年轻人拎着把菜刀上来。你磨完，拿刃在指甲盖上一刮。
   options:
@@ -320,7 +320,7 @@
   kind: solo
   stage: middle
   weight: 9
-  requires: { minAge: 33, flags: [rx_ft_grind_bowl] }
+  requires: { minAge: 33, flags: [rx_ft_grind_bowl], local: true }
   title: 寄放的长凳
   text: 磨剪子的那位摔伤了腿，把长凳寄在你家楼道里，说开春再来扛。凳头那块磨刀石，只剩一指厚。
   options:
@@ -370,7 +370,7 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_back] }
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_back], local: true }
   title: 收了一半的竿
   text: 河边钓鱼的老爷子胸口别着那枚奖章，红绸子新换过。他收竿收到一半，扶着腰直不起身。
   options:
@@ -391,7 +391,7 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_kept] }
+  requires: { minAge: 19, maxAge: 29, flags: [rx_ft_medal_kept], local: true }
   title: 背面的字
   text: 收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出了个价。
   options:
@@ -441,7 +441,7 @@
   kind: solo
   stage: middle
   weight: 10
-  requires: { minAge: 33, flags: [rx_ft_medal_seat] }
+  requires: { minAge: 33, flags: [rx_ft_medal_seat], local: true }
   title: 那个孩子
   text: 钓鱼的老爷子走了。他女儿找到楼里，递过来那枚奖章：「他交代的，给河边那个孩子。」
   options:
@@ -684,7 +684,7 @@
   kind: solo
   stage: middle
   weight: 10
-  requires: { minAge: 33, flags: [rx_ft_dict_back] }
+  requires: { minAge: 33, flags: [rx_ft_dict_back], local: true }
   title: 再粘一道
   text: 楼下的孩子来借字典。你又粘了一道胶布，才递过去。
   options:

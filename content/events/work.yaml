@@ -464,7 +464,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off], local: true }
   title: 搬家
   text: 礼拜天领导搬家，叫了几个年轻的去搭把手。对门前天就约好了跟你去河边。
   options:

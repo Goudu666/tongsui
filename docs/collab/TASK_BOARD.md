@@ -29,8 +29,8 @@
 
 | 预约项 | 预约值 | 用途（对应 Spec） | 预约通道 | 占用/状态 | 兼容性策略 |
 | --- | :---: | --- | :---: | :---: | --- |
-| `PROTOCOL_VERSION` / `protocol.gd VERSION` | **`11`** | 街景互动（Spec 1） | `[CODEX]` | `IN_PROGRESS` | `sendSince` 限协议 11+，两端下限仍为 6 |
-| `OP.EMOTE` | **`33`** | c→s `{kind}` / s→c `{role,kind,map,x,tick}` | `[CODEX]` | `IN_PROGRESS` | 32 已归协议 10 的 TANDEM，不能复用 |
+| `PROTOCOL_VERSION` / `protocol.gd VERSION` | **`11`** | 街景互动（Spec 1） | `[CODEX]` | `PR_OPEN` | `sendSince` 限协议 11+，两端下限仍为 6 |
+| `OP.EMOTE` | **`33`** | c→s `{kind}` / s→c `{role,kind,map,x,tick}` | `[CODEX]` | `PR_OPEN` | 32 已归协议 10 的 TANDEM，不能复用 |
 | `OP` 预留段 | `34–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CODEX]` + `[CLAUDE]` | `RESERVED`（未开始编码） | `LifeState.promises?: PromiseEntry[]` 为可选字段；`lifeUpgrade` 补 `v10→v11` 空数组兜底，不破坏旧机器人校准 |
 
@@ -40,11 +40,11 @@
 
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
-| `T-VIS-01` | 清理 `face_anime.gdshader` / `face.gdshader` 中倒置的 `smoothstep(a, b, x)`（`a > b`） | `[AG]` | `client/shaders/3d/face_anime.gdshader`, `client/shaders/3d/face.gdshader` | 无 | `IN_PROGRESS` | Wave 1 已修清 `face_anime.gdshader` 与 `hair_anime`/`toon` 全部倒置项；仅剩旧原型 `face.gdshader` 待收尾 |
+| `T-VIS-01` | 清理 `face_anime.gdshader` / `face.gdshader` 中倒置的 `smoothstep(a, b, x)`（`a > b`） | `[AG]` | `client/shaders/3d/face_anime.gdshader`, `client/shaders/3d/face.gdshader` | 无 | `DONE` | 旧原型和 3D 着色器常数边界已校正 |
 | `T-VIS-02` | 全仓 GLSL `smoothstep` 静态巡检脚本/校验 | `[AG]` / `[CODEX]` | `tools/ci/` 或检查脚本 + `client/shaders/**` | `T-VIS-01` | `TODO` | 防后续回归；确认 `xdog.gdshader` 等 2D shader 也满足 `a < b` |
 | `T-VIS-03` | 对齐时段 × 四季日漫色彩键与冷紫/靛蓝阴影色相规则 | `[AG]` | `client/scripts/world3d/stage3d.gd`, `client/shaders/3d/{surface,foliage,post3d,toon}.gdshader` | `ART_BIBLE_ANIME.md` | `DONE` | PR **`#127`**：手绘光照、三阶树冠、暖桃金 halation 与分时段色表（`qingtou`/`qingchun`/`huiben`） |
 | `T-VIS-04` | 天空/水体/远景氛围透视与云层日漫化调优 | `[AG]` | `client/shaders/3d/{anime_sky,river_water}.gdshader`, `client/scripts/world3d/stage3d.gd` | `T-VIS-03` | `DONE` | PR **`#127`**：新建 `anime_sky.gdshader`（程序化积雨云+星月）并升级 `river_water.gdshader`（去锯齿+星芒高光）；保留 `stage.sky: ProceduralSkyMaterial` 兼容 `river3d.gd` |
-| `T-VIS-05` | `post3d.gdshader` 1/4 模糊与灯晕性能优化（无 mipmap） | `[AG]` | `client/shaders/3d/{blur_down,post3d}.gdshader` | `T-VIS-03` | `TODO` | 守住 Android GLES3 帧时间预算（≤ 33ms 目标） |
+| `T-VIS-05` | `post3d.gdshader` 1/4 模糊与灯晕性能优化（无 mipmap） | `[AG]` | `client/shaders/3d/{blur_down,post3d}.gdshader` | `T-VIS-03` | `TODO` | 灯晕复用六次采样，待实机验证 Android GLES3 帧时间预算（≤ 33ms 目标） |
 | `T-VIS-06` | 显影管线 | `[CLAUDE]` | PR `#122`（独立新文件） | 无 | `DONE` | 已用于街景留影 |
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 街景留影已接通，长卷回忆卡待接 |
 
@@ -56,7 +56,7 @@
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-MOD-01` | 五阶段日漫比例、3D 鼻梁与下颌线、发丝高光（`hair_anime.gdshader`）与眼神层次打磨 | `[AG]` | `client/scripts/world3d/{kit3d,figure3d}.gd`, `client/shaders/3d/{hair_anime,face_anime,toon}.gdshader` | `T-VIS-01` | `DONE` | PR **`#127`**：重做小梅双马尾与老年银发、去塑料高光、柔化手肘与纤手；严守 `FIG_SCALE == BODY_3D_K == 1.3` |
 | `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` / `[CODEX]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `IN_PROGRESS` | `codex/hepanli` · 同步 `ACT_LOOP` 与 `EMOTE_CELL` |
-| `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` / `[CODEX]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `IN_PROGRESS` | `codex/hepanli` · 纯客户端视觉，依据 `weather == "rain"` 与双人距离触发 |
+| `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` / `[CODEX]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `PR_OPEN` | `codex/hepanli` · 纯客户端视觉，依据 `weather == "rain"` 与双人距离触发 |
 | `T-MOD-04` | 四季日常服饰微变（冬棉袄/围巾、夏短袖/草帽） | `[AG]` | `client/scripts/world3d/figure3d.gd` | `T-MOD-01` | `TODO` | 仅换色与轻量挂件，控制顶点数 |
 
 ---
@@ -96,7 +96,7 @@
 
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
-| `T-GP-01` | 街景双人快捷互动与挥手/呼唤 Ping（Spec 1） | `[CODEX]` | `server/src/main.ts`, `client/scripts/net/protocol.gd`, `client/scripts/net/lifeline_client.gd`, `client/scripts/ui/**` | `PROTOCOL_VERSION=11` / `OP.EMOTE=33` | `IN_PROGRESS` | `codex/hepanli` · 含冷却限流、屏外脉冲提醒、零存档变更；可配合 `T-MOD-02/03` |
+| `T-GP-01` | 街景双人快捷互动与挥手/呼唤 Ping（Spec 1） | `[CODEX]` | `server/src/main.ts`, `client/scripts/net/protocol.gd`, `client/scripts/net/lifeline_client.gd`, `client/scripts/ui/**` | `PROTOCOL_VERSION=11` / `OP.EMOTE=33` | `PR_OPEN` | `codex/hepanli` · 含冷却限流、屏外脉冲提醒、零存档变更；可配合 `T-MOD-02/03` |
 | `T-GP-02` | 阶段「拉钩约定」核心规则与存档升级（Spec 2） | `[CODEX]` + `[CLAUDE]` | `server/src/promise.ts`（新）, `server/src/save.ts`, `server/src/sim.ts`, `client/scripts/ui/{life_scroll,day_card}.gd` | 预约 `LIFE_VERSION=11` | `TODO` | 可选字段 `LifeState.promises`，零破坏旧机器人校准，长卷盖印 |
 | `T-GP-03` | 结局长卷一生回放 | `[CLAUDE]` | 音频、`client/scripts/main.gd`, `client/scripts/ui/life_scroll.gd`, 回放 UI | `#121`, `#119` | `DONE` | PR **`#124`** |
 | `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `TODO` | 源头见 `docs/JUICE.md §以后` |

@@ -5,6 +5,7 @@ extends SceneTree
 ## 画得好不好看、手感对不对靠 tools/shots/juice.gd 出图录屏。
 
 const Juice := preload("res://scripts/ui/juice.gd")
+const P := preload("res://scripts/ui/palette.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Report := preload("res://scripts/ui/stage_report.gd")
@@ -164,7 +165,11 @@ func _initialize() -> void:
 	check(j.journal.pts.size() == 1 and j.journal.stages.is_empty(), "回到更早的日子：换了一世，从头记")
 	check(j.stage_report() == null, "只有一个点：没有成绩单")
 
-	# 成长账那条：飘字在路上的时候数不动，落下来才拨上去
+	# 两个人中间那方印：自己做出来的写「搭伴」，对门后来赶上补给你的写「TA 来了」
+	check(Juice.stamp_words(1.6, false) == ["搭伴", "×1.6"] and Juice.stamp_words(0.0, false) == ["搭伴", "长得快"], "搭伴的印：有倍率写倍率")
+	check(Juice.stamp_words(1.7, true) == ["TA 来了", "×1.7"] and Juice.stamp_words(1.0, true)[1] == "长得快", "对门后来赶上的那一份单写「TA 来了」")
+	check(P.font().get_string_size("TA 来了", HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x <= Juice.CAME_WIDTH - 32.0 - 20.0, "「TA 来了」四个字在加宽的印框里放得下")
+
 	var s := StatStrip.new()
 	root.add_child(s)
 	s.stats = {"body": 4.0, "mind": 5.0, "charm": 3.0}

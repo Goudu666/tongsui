@@ -11,7 +11,10 @@ uniform float line_k = 0.42;
 
 varying vec3 vline;
 
+#include "res://shaders/3d/lock_sway.gdshaderinc"
+
 void vertex() {
+	VERTEX = swept_position(VERTEX);
 	VERTEX += normalize(NORMAL) * width;
 	vline = vec3(UV.x * line_k + 0.07, UV.y * line_k * 0.9 + 0.035, UV2.x * line_k * 0.84 + 0.03);
 }

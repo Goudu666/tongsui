@@ -63,6 +63,11 @@ HUD、纸带、成长账这些是自己 `_draw` 的。用 `Kit.draw_sheet`（错
 
 - 事件、关口弹窗头一行最右边写这是哪一天（`hud.time_label`），像日记本页眉。
 - 日结卡：有下一道关时用宽卡左右两栏（左：今天的时间、长了什么、兜里净多了多少；右：关口、还差几分、按钮），一屏放得下不用滚。进账那一句的规矩见 [MONEY.md](MONEY.md)。
+- 结果卡没看完，新来的事先压着：日结卡、关口揭晓、自己那件事的下文、默契结算、心愿、拉钩、讣告这几张开着的时候（开卡以后调 `main._keep_result()`，日结卡看 `day_card`），
+  服务器发来的下一件事不弹（`ui/event_cards.gd` → `on_event_started` 记进 `_held_event`），点了「往下过」「嗯」关掉才弹（`main._replay_held`）；压着的时候那件事已经结了（WORLD 里没有它了）就不弹。
+  选项卡、等 TA 的卡不算结果卡，照旧让路。原来只有日结卡这样：过完关当场又有一件自己的事的那天，揭晓刚弹出来就被选项卡盖掉（`client/tests/unit_held.gd` 钉着）。
+
+![关口揭晓开着，下一件事等在后面](media/ui/reveal_held.jpg)
 
 ![事件](media/ui/event.jpg)
 ![日结卡](media/ui/day_card.jpg)

@@ -80,6 +80,7 @@ func show_result(e: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
 	# 横屏：两个圆在左，谁选了什么、那句话在右
 	m._open_modal(m.MODAL_WIDE - 160.0)
+	m._keep_result()
 	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
 	var emblem: VBoxContainer = cols[0]
 	emblem.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -207,6 +208,7 @@ func show_echo(e: Dictionary) -> void:
 		return
 	var other := "mei" if role == "qing" else "qing"
 	m._open_modal(m.MODAL_WIDE - 160.0)
+	m._keep_result()
 	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
 	var emblem: VBoxContainer = cols[0]
 	emblem.alignment = BoxContainer.ALIGNMENT_CENTER

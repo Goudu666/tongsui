@@ -47,6 +47,8 @@ interface PalState {
   swapKey?: string;
   /** 这一段你来了、已经招呼过 */
   metKey?: string;
+  /** 今天被送出门（海边、乡下、早市、医院）以后，已经把在家那边的打算作废过了 */
+  tripKey?: string;
 }
 
 interface PalSay { n: number; k: string; t: string }
@@ -579,6 +581,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 有时候多想一会儿再动（不是回回一开头就定）
     var lg = palRules(c).linger;
     if (!pal.hands && Math.random() < lg.chance) pal.wait += Math.round(lg.seconds * (0.5 + Math.random() * 0.5) * TICK);
+  }
+  // 今天被送出了门（outside.ts 的 goto / tagAlong）：原先的打算是在家那边的（去上班、去书桌），作废，到了地方再想。
+  // 不然 TA 刚跟你到海边，就照着老打算坐车回去上班了
+  var tripTo = w.trip && w.trip[role];
+  if (tripTo && pal.tripKey !== s.turn + ":" + tripTo) {
+    pal.tripKey = s.turn + ":" + tripTo;
+    pal.plan = null;
+    pal.joinedYou = false;
+    pal.wait = Math.max(pal.wait, Math.round(1.5 * TICK));
   }
   var a = w.actors[role];
   if (!a) return out;

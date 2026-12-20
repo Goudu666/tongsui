@@ -300,4 +300,30 @@ console.log("✓ 自己的心愿自己去做 / 你先定了不磨蹭 / 说的那
   rolled(0.5, () => { for (let i = 0; i < 30 * TICK && !p2; i++) for (const o of G("palThink")(pal2, t, C, TICK)) if (o.op === OP.CHOOSE) p2 = o.body.optionId; });
   assert.ok(p2 && p2 !== "follow" && p2 !== "invite", `你一个人去，TA 留在家（选了 ${p2}）`);
 }
-console.log("✓ 你叫 TA 一块儿出门：六成跟着去、越亲近越肯、也有来不了的时候 / 你自己去 TA 不跟");
+{
+  // TA 跟到了海边：原先在家那边的打算（去上班）作废，这一天就在海边过，不坐车回去
+  for (const seed of [11, 12, 13]) {
+    const s = dayAt(26, 0, seed);
+    s.world.rest = false;
+    const pal = G("palNew")("mei", TICK);
+    // 先让 TA 照平常想好今天干什么、走出去几步
+    for (let i = 0; i < 12 * TICK; i++) for (const o of G("palThink")(pal, s, C, TICK)) apply(s, "mei", o);
+    s.world.event = { eventId: "out_sea_back", kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] };
+    G("worldChoose")(s, C, "qing", "invite", false);
+    assert.equal(G("worldChoose")(s, C, "mei", "follow", false).error, null);
+    const at = () => G("worldSceneAt")(C, s.world.actors.mei.y).id;
+    assert.equal(at(), "seaside");
+    let acted = null;
+    for (let i = 0; i < 120 * TICK && !acted; i++) {
+      for (const o of G("palThink")(pal, s, C, TICK)) {
+        const err = apply(s, "mei", o);
+        if (o.op === OP.ACT && !err) acted = o.body.spot;
+        if (o.op === OP.PASS) acted = "pass";
+      }
+      assert.equal(at(), "seaside", `TA 跟到了海边就待在海边（seed ${seed}，第 ${i} 跳）`);
+    }
+    assert.ok(acted, "到了海边 TA 找得到事做");
+    if (acted !== "pass") assert.equal(C.map.spots.find((x) => x.id === acted).scene, "seaside", "做的是海边的事");
+  }
+}
+console.log("✓ 你叫 TA 一块儿出门：六成跟着去、越亲近越肯、也有来不了的时候 / 你自己去 TA 不跟 / 跟到了就待在那儿，不照老打算回去上班");

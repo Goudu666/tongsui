@@ -365,6 +365,14 @@ function hook(s, id) {
   assert.equal(st("kept", "kept", "kept"), "两个人拉过的三回钩，都兑上了。\n");
   assert.equal(st("missed", "missed"), "两个人拉过两回钩，一回也没兑上。\n");
   assert.equal(st("kept", "missed", "kept", "skipped"), "两个人拉过三回钩，兑上了两回。\n");
+  // 街坊记住的事「说话算话」（remembered.yaml 的 r_promises）：兑上两回以上、一回没落空，人生结束时打 x_promises_kept（legacy.ts）
+  const told = (...states) => { st(...states); s.persons.qing.flags = s.persons.qing.flags.filter((f) => f !== "x_promises_kept"); s.persons.mei.flags = s.persons.mei.flags.filter((f) => f !== "x_promises_kept"); G("legacyDerive")(s); return s.persons.qing.flags.includes("x_promises_kept") && s.persons.mei.flags.includes("x_promises_kept"); };
+  assert.equal(told("kept", "kept"), true, "兑上两回");
+  assert.equal(told("kept", "kept", "open", "skipped"), true, "还开着的、没拉成的不碍事");
+  assert.equal(told("kept"), false, "一回是碰巧");
+  assert.equal(told("kept", "kept", "missed"), false, "有一回没兑上就不算");
+  assert.equal(told(), false);
+  assert.ok(C.remembered.some((r) => r.id === "r_promises" && r.requires.flags.includes("x_promises_kept")), "街坊记住的事里有这一条");
 }
 
 // ---------- 13. 房间里：消息、WORLD、电脑对门 ----------

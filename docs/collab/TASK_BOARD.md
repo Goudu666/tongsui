@@ -119,7 +119,7 @@
 | `T-CNT-02` | 小时候学的四样本事：字、琴、算盘、长跑 | `[CLAUDE]` | `content/**`, `server/src/**`, `client/scripts/**`, `docs/SKILLS.md` | `#121` | `PR_OPEN` | #128 已接入 #119 的四项本事并补齐下文 |
 | `T-CNT-03` | Wave 1 新 3D 地图专属事件扩充（`park`, `seaside`, `village`） | `[CLAUDE]` | `content/events/places/{park,seaside,village}.yaml`, 生成产物 | `#119` | `PR_OPEN` | 公园、海边和乡下增加 14 件事，含两次成年返程。见 #132、#128 |
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, `content/after/**`, 生成产物 | `T-CNT-03` | `PR_OPEN` | 四张图各 6 件共 24 件（22 件各自的事、2 件默契事），66 条下文；分支 `claude/project-thread-u54mvi` |
-| `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `TODO` | 见 `docs/SKILLS.md §八`（外语/电脑/会计证/等级证/太极） |
+| `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `DONE` | 六样本事各添一条一生小结，街坊记住的事添「两家一桌菜」和认拉钩的「说话算话」（`x_promises_kept`）。老事件里认本事的路 12-09 已有五件，没再加 |
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
 
 ---

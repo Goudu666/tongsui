@@ -24,6 +24,7 @@ const Juice := preload("res://scripts/ui/juice.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
+const Money := preload("res://scripts/ui/money.gd")
 
 ## 检定：有些选项成不成要看本事和运气（服务端 growth.ts 掷的，结果跟着日志过来）。
 ## 两个人在默契事件里选了同一项，就是搭把手：按本事大的那个算。
@@ -66,7 +67,7 @@ func on_event_started(data: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
 	if pe.kind == "milestone":
-		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))))
+		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))))
 		return
 	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
 	if TandemUI.handles(pe, ev):
@@ -135,7 +136,8 @@ static func milestone_options(ev: Dictionary, locks: Dictionary) -> Array:
 
 ## 人生关口：够不着的路是灰的，写着差多少；够得着的路上写着对门走不走得了。
 ## 这是整个游戏里最重的一次选择：分数是平时一天天攒的，路是自己挑的，可以为了对门走低的那条。
-func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}) -> void:
+## costs：每条路要掏多少钱（服务器 lifeMilestoneCosts，旧服务器没有）。走得了的路上写一行「要花 …」
+func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}, costs: Dictionary = {}) -> void:
 	m._flush_era()  # 同一天来的年代大事先弹，盖在关口上面：先知道线为什么挪了，再选路
 	var both: bool = pe.roles.has(m._other())
 	var opts: Array = milestone_options(ev, _dict(locks.get(m.my_role)))
@@ -171,6 +173,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	var their_locks: Dictionary = _dict(locks.get(m._other()))
 	var my_pulls: Dictionary = _dict(pulls.get(m.my_role))
 	var their_pulls: Dictionary = _dict(pulls.get(m._other()))
+	var my_costs: Dictionary = _dict(costs.get(m.my_role))
 	var their_name := str(m.names.get(m._other(), "TA"))
 	# 拉一把（server/src/pull.ts）：差几分的路，对门有富余就拉得过去，要两个人都走这条
 	if not my_pulls.is_empty() or not their_pulls.is_empty():
@@ -201,14 +204,43 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 			b = m._option(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
 			b.disabled = true
 		else:
-			var note := ""
+			var note := cost_line(float(my_costs.get(oid, 0.0)))
 			if their_pulls.has(oid):
-				note = "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
+				note += "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
 			elif both and gated:
-				note = ("\n%s 够不着这条" if their_locks.has(oid) else "\n%s 也走得了") % their_name
+				note += ("\n%s 够不着这条" if their_locks.has(oid) else "\n%s 也走得了") % their_name
 			b = m._option(grid, otext + note, _pick_path.bind(oid, otext, both))
 		_path_ruler(b, my_goal, their_goal, pe, oid, my_locks.has(oid), their_locks.has(oid), opts.size() > 6)
 	m._gap(m.modal_body, 4)
+
+
+## 揭晓卡：自己走的那条路底下那句花了多少（对门花了多少不写，那是 TA 的存折）。late 里的等分数数完才露出来
+func _paid_row(box: Container, res: Dictionary, role: String, late: Array) -> void:
+	var said := paid_line(res) if role == m.my_role else ""
+	if said == "":
+		return
+	var l: Label = m._label(box, said, P.FS_LABEL, P.INK_MID)
+	if not late.is_empty():
+		l.modulate.a = 0.0
+		late.append(l)
+
+
+## 路票上要花的钱那一行（走得了的路才写；锁着的路锁上那句自己带数）。不花钱是空的
+static func cost_line(cost: float) -> String:
+	return "\n要花 %s" % Money.text(cost) if cost >= 0.5 else ""
+
+
+## 揭晓卡上自己那条路底下：这一关掏了多少、掏完还剩多少。没花钱是空的；by_year 成年以后按年写（Money.grown）
+static func paid_line(res: Dictionary, by_year := Money.grown) -> String:
+	var paid := float(res.get("paid", 0.0))
+	if paid < 0.5:
+		return ""
+	var left := float(res.get("left", -1.0))
+	if left < 0.0:
+		return "花了 %s。" % Money.text(paid, by_year)
+	if left < 0.5:
+		return "花了 %s，%s一分不剩。" % [Money.text(paid, by_year), "存折上" if by_year else "兜里"]
+	return "花了 %s，%s还剩 %s。" % [Money.text(paid, by_year), "存折上" if by_year else "兜里", Money.text(left, by_year)]
 
 
 ## 弹窗头一行最右边：这是哪一天（「7 岁 · 立夏」），像日记本页眉
@@ -445,6 +477,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 			var pick: Label = m._label(box, "→ " + pick_text, 34, P.INK)
 			pick.modulate.a = 0.0
 			late.append(pick)
+			_paid_row(box, res, r, late)
 		else:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 18)
@@ -452,6 +485,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 			Kit.chip(row, name, P.role_color(r), 30)
 			var pick: Label = m._label(row, pick_text, 38, P.INK)
 			pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			_paid_row(box, res, r, [])
 	var track_label := ""
 	for tr in m.content.get("tracks", []):
 		if tr.id == results[m.my_role].get("track"):

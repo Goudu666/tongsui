@@ -89,7 +89,7 @@ func show(pe: Dictionary, ev: Dictionary) -> void:
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
 	Kit.chip(head, "一人一头 · 数到三", P.role_color(m.my_role))
-	m._head_when(head)
+	m.cards.head_when(head)
 	m._label(box, str(ev.get("title", "")), P.FS_TITLE + 4)
 	Kit.rule(box)
 	m._label(box, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)

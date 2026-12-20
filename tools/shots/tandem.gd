@@ -101,7 +101,7 @@ func _run() -> void:
 
 	# 1. 一人一头：还没人攥
 	var id := "t_cabbage"
-	main._on_event_started({"event": _pe(id, _tandem("grip", {}))})
+	main.cards.on_event_started({"event": _pe(id, _tandem("grip", {}))})
 	await _wait(0.9)
 	await _snap("t01_grip_empty")
 	# 2. 阿蘅先攥了后头，我攥前头
@@ -172,7 +172,7 @@ func _run() -> void:
 	ui.instant = false
 
 	# 8. 对门不在：影子跟着你的拍子
-	main._on_event_started({"event": _pe("t_desk", _tandem("count", {"qing": 0, "mei": 1}, {"qing": 1, "mei": 1}, 1, {"mei": true}))})
+	main.cards.on_event_started({"event": _pe("t_desk", _tandem("count", {"qing": 0, "mei": 1}, {"qing": 1, "mei": 1}, 1, {"mei": true}))})
 	await _wait(0.9)
 	await _snap("t11_shadow")
 	main._close_modal()
@@ -180,7 +180,7 @@ func _run() -> void:
 
 	# 9. 六样东西各一张（都停在数到第二下）
 	for other in ["t_sheet", "t_desk", "t_bike", "t_washer", "t_pot"]:
-		main._on_event_started({"event": _pe(other, _tandem("count", {"qing": 0, "mei": 1}, {"qing": 2, "mei": 2}))})
+		main.cards.on_event_started({"event": _pe(other, _tandem("count", {"qing": 0, "mei": 1}, {"qing": 2, "mei": 2}))})
 		await _wait(0.9)
 		await _snap("t20_thing_" + other.trim_prefix("t_"))
 		main._close_modal()

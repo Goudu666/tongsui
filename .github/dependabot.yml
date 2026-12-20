@@ -1,0 +1,18 @@
+# 依赖更新：一个月看一次，同一类的并成一个 PR，免得一堆小 PR 排队等合。
+# Godot（4.7.2）和 Nakama（3.41.0）的版本写在 CI 脚本和文档里，不归它管：升它们要连着改导出模板、协议和部署脚本，手动来。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/", "/server"]
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]

@@ -9,6 +9,7 @@ extends Node
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -54,6 +55,7 @@ var fx: Fx               ## 转场（网点"印出来"、长大的过场卡）
 var screen: Control      ## 全屏菜单页
 var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
+var gestures: GestureTray
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
 var action_title: Label    ## 行动按钮上的大字：做什么
@@ -227,6 +229,8 @@ func _build_layers() -> void:
 	hud = Hud.new()
 	hud.visible = false
 	ui.add_child(hud)
+	gestures = GestureTray.new(self)
+	hud.add_child(gestures)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(_show_goal_detail)
@@ -1336,6 +1340,7 @@ func _make_net() -> void:
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
 		net.tandem_beat.connect(tandem.on_beat)
+		net.emote_received.connect(gestures.receive)
 
 
 # ======================================================================
@@ -1956,6 +1961,7 @@ func _leave_world() -> void:
 		world.queue_free()
 		world = null
 	hud.visible = false
+	gestures.reset()
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
@@ -2098,6 +2104,11 @@ func _kid_of(role: String) -> Dictionary:
 func _refresh_partner() -> void:
 	var other: Variant = world.actors.get(_other())
 	hud.speech = {}
+	var call := gestures.away_card()
+	if not call.is_empty():
+		hud.partner = call
+		hud.pointer = {}
+		return
 	# 不在我这张图上（我在楼里、TA 下楼了）：人看不见，牌子照样写 TA 在哪、在做什么（原来整张牌都没了，不知道 TA 去哪了）
 	var srv: Dictionary = _dict(_dict(last_world.get("actors")).get(_other()))
 	var elsewhere: bool = other != null and not other.visible and srv.has("x")
@@ -2131,9 +2142,12 @@ func _refresh_partner() -> void:
 		hud.pointer = {}
 		if said != "":
 			var card := hud.them_rect()
-			# 牌子底下靠右是菜单的小按钮：纸条让开它，尖儿指着牌子左半边
-			var keep := Rect2(0, 0, card.end.x - SystemMenu.BUTTON_SIZE.x - 24.0, ui.size.y)
-			hud.speech = {"text": said, "at": Vector2(card.position.x + 70.0, card.end.y + 6.0).round(), "side": Vector2.DOWN, "color": color, "view": keep}
+			# 相机、菜单和打招呼都在牌子下沿，纸条再让一行
+			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0
+			if gestures.tray.visible:
+				top += gestures.tray.get_rect().end.y - SystemMenu.BUTTON_SIZE.y
+			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)
+			hud.speech = {"text": said, "at": Vector2(card.get_center().x, top).round(), "side": Vector2.DOWN, "color": color, "view": keep}
 		return
 	var at: Vector2 = world.get_canvas_transform() * other.global_position
 	var view := Rect2(Vector2.ZERO, ui.size)

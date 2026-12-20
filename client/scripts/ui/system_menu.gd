@@ -235,6 +235,9 @@ func _notification(what: int) -> void:
 
 ## 全屏的卡（年代卡、长大的成绩单）盖着的时候，返回键是「看完了」，不是开菜单
 func _back() -> void:
+	if main != null and main.get("gestures") != null and main.gestures.dismiss():
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		return
 	if main != null and main.get("_page_id") == "portraits":
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		main._show_title()

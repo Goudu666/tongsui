@@ -153,10 +153,21 @@ func _beach(x0: float, x1: float) -> void:
 	bx("sign_red", 12.62, 13.28, 2.15, 2.55, -2.78, -2.73)
 	# 沙滩救生圈架（梅版红白点缀）
 	cyl("wood_pier", Vector3(13.85, -0.02, -2.35), 0.055, 0.05, 1.45, 8)
-	_ring_b("prop_col", Vector3(13.85, 1.02, -2.28), 0.3, 0.068, Basis())
+	# 四段红布顺着救生圈缠好。外面那圈细绳在两个固定点中间垂下来。
+	var center := Vector3(13.85, 1.02, -2.26)
+	_ring_b("prop_col", center, 0.3, 0.068, Basis())
+	var line := PackedVector3Array()
 	for k in 4:
-		var a := float(k) * PI * 0.5
-		bc("sign_red", Vector3(13.85 + cos(a) * 0.3, 1.02 + sin(a) * 0.3, -2.28), Vector3(0.16, 0.16, 0.16), a)
+		var arc := PackedVector3Array()
+		for j in 9:
+			var a := k * PI * 0.5 + j * PI / 16.0
+			var axis := Vector3(cos(a), sin(a), 0.0)
+			if j > 0 or k == 0:
+				line.append(center + axis * (0.36 + 0.05 * sin(j * PI / 8.0)))
+			if j <= 2:
+				arc.append(center + axis * 0.3)
+		tube("sign_red", arc, 0.072, 10)
+	tube("rope", line, 0.012, 5)
 	# 沙堡与塑料小桶铲子（sand_pile = 16.5）
 	var cx := 16.5
 	var cz := -1.25
@@ -466,19 +477,40 @@ func _dynamic_details() -> void:
 	_ship.position = Vector3(20.0, SEA_Y + 0.2, -62.0)
 	add_child(_ship)
 	_begin()
-	bx("prop_col", -5.5, 5.5, -0.3, 1.35, -1.6, 1.6, Color("#334452"))
-	bx("prop_col", -5.5, 5.5, 1.35, 1.6, -1.65, 1.65, Color("#d45344"))
-	bx("inn_wall", -4.6, -2.1, 1.6, 4.1, -1.3, 1.3)
-	bx("inn_wall", -3.9, -2.7, 4.1, 5.2, -0.9, 0.9)
-	for i in 4:
-		bc("sign_ink", Vector3(-4.22 + i * 0.56, 3.68, 1.31), Vector3(0.43, 0.31, 0.04))
-	bc("metal_white", Vector3(-3.34, 4.07, 0), Vector3(2.9, 0.14, 3.1))
-	bc("metal", Vector3(-1.8, 3.85, 0.0), Vector3(0.08, 4.8, 0.08))
-	bc("metal", Vector3(-1.8, 5.78, 0.0), Vector3(1.13, 0.09, 0.08))
-	bc("prop_col", Vector3(5.57, 0.9, 0), Vector3(1.1, 1.34, 3.18), 0.0, 0.0, Color("#334452"))
-	cyl("sign_red", Vector3(-3.3, 5.2, 0.0), 0.36, 0.32, 1.5, 8)
-	for k in 3:
-		bx("prop_col", -1.2 + k * 2.0, 0.6 + k * 2.0, 1.6, 2.85, -1.1, 1.1, Color("#3b7fa1") if k % 2 == 0 else Color("#d9a23b"))
+	# 船身沿龙骨放样，艏尖上扬、艉宽而低。红色吃水线在浪里时隐时现。
+	var hull := Kit.loft([
+		[-5.85, 0.22, 0.26, -0.97], [-5.56, 0.68, 1.23, -0.66],
+		[-5.1, 1.15, 1.6, -0.26], [-3.5, 1.17, 1.76, -0.21],
+		[2.65, 1.17, 1.76, -0.21], [4.45, 1.2, 1.45, -0.26],
+		[5.28, 1.06, 0.96, -0.59], [5.88, 0.71, 0.46, -1.11],
+		[6.42, 0.12, 0.05, -1.73],
+	], 12)
+	_tool("sign_ink").append_from(hull, 0, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3.ZERO))
+	bx("prop_col", -5.04, 4.30, -0.24, 0.12, -1.75, 1.75, Color("#ac4b35"))
+	bx("prop_col", -5.23, 4.52, 1.13, 1.44, -1.27, 1.27, Color("#324550"))
+	tube("metal_white", PackedVector3Array([Vector3(-5.55, 1.24, 0.99), Vector3(-4.68, 1.40, 1.29), Vector3(4.5, 1.40, 1.29), Vector3(6.35, 1.82, 0.0)]), 0.039, 4)
+	# 驾驶室、悬挑舷窗、尾部烟囱、前桅和起货臂
+	bx("inn_wall", -4.62, -2.64, 1.38, 3.35, -1.02, 1.02)
+	bx("metal_white", -4.77, -2.34, 2.80, 2.98, -1.27, 1.27)
+	bx("metal_white", -4.92, -2.27, 3.46, 3.6, -1.36, 1.36)
+	bx("sign_ink", -4.64, -2.46, 2.98, 3.46, -1.13, 1.13)
+	for i in 5:
+		bc("metal_white", Vector3(-4.64 + i * 0.55, 3.20, 1.14), Vector3(0.07, 0.5, 0.06))
+	for i in 3:
+		bc("sign_ink", Vector3(-4.18 + i * 0.52, 2.35, 1.035), Vector3(0.26, 0.29, 0.055))
+	cyl("sign_red", Vector3(-4.32, 3.6, 0), 0.37, 0.33, 0.86, 8)
+	cyl("sign_ink", Vector3(-4.32, 4.45, 0), 0.34, 0.32, 0.19, 8)
+	cyl("metal", Vector3(-2.95, 3.6, 0), 0.056, 0.027, 1.72, 5)
+	bc("metal", Vector3(-2.95, 4.87, 0), Vector3(1.12, 0.07, 0.08))
+	cyl("metal", Vector3(4.59, 1.37, 0), 0.087, 0.047, 2.56, 5)
+	tube("metal", PackedVector3Array([Vector3(4.57, 1.7, 0), Vector3(2.21, 3.46, 0)]), 0.088, 5, 0.061)
+	tube("metal", PackedVector3Array([Vector3(-2.95, 5.15, 0), Vector3(1.3, 4.13, 0), Vector3(4.59, 3.85, 0), Vector3(6.04, 1.75, 0)]), 0.022, 4)
+	for k in 5:
+		var x := -1.81 + float(k) * 1.37
+		var color: Color = [Color("#a94938"), Color("#4a7f8b"), Color("#d2a150")][k % 3]
+		bc("prop_col", Vector3(x, 1.91, 0.0), Vector3(1.31, 0.94, 2.31), 0.0, 0.0, color)
+		for i in 4:
+			bc("prop_col", Vector3(x - 0.44 + i * 0.29, 1.91, 1.16), Vector3(0.07, 0.85, 0.04), 0.0, 0.0, color.darkened(0.31))
 	_commit(_ship, false)
 
 	# 远方天空缓缓绕飞的小海鸥（5 只）
@@ -486,8 +518,11 @@ func _dynamic_details() -> void:
 		var gn := Node3D.new()
 		add_child(gn)
 		_begin()
-		bc("foam", Vector3(-0.22, 0.0, 0.0), Vector3(0.45, 0.04, 0.14), 0.0, 0.0)
-		bc("foam", Vector3(0.22, 0.0, 0.0), Vector3(0.45, 0.04, 0.14), 0.0, 0.0)
+		# 两翼先向上、再收尖。共用一批白色网格，远处也能辨出飞鸟的轮廓。
+		for side in [-1.0, 1.0]:
+			var bend := Vector3(0.245 * side, 0.117, 0.02)
+			tube("foam", PackedVector3Array([Vector3.ZERO, bend, Vector3(0.54 * side, 0.055, -0.10)]), 0.047, 4, 0.009)
+		tube("foam", PackedVector3Array([Vector3(0, 0, 0.19), Vector3(0, 0, -0.24)]), 0.073, 5, 0.012)
 		_commit(gn, false)
 		var center := Vector3(14.0 + float(i) * 4.5, 6.2 + (i % 2) * 1.6, -24.0 - float(i) * 3.5)
 		_gulls.append([gn, center, 3.8 + float(i) * 0.7, 0.36 + float(i) * 0.04, float(i) * 1.3])
@@ -559,7 +594,7 @@ func tick(delta: float, cam_x: float) -> void:
 		_ring_float.position.y = SEA_Y + 0.06 + sin(_t * 1.6) * 0.04
 	# 远方货轮缓缓航行
 	if _ship != null:
-		_ship.position.x = 20.0 + sin(_t * 0.04) * 14.0
+		_ship.position.x = fposmod(64.0 + _t * 0.69, 128.0) - 44.0
 		_ship.position.y = SEA_Y + 0.2 + sin(_t * 0.7) * 0.06
 	# 海鸥绕飞
 	for g in _gulls:

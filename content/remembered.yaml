@@ -12,6 +12,7 @@
 # x_ 开头的标记是人生结束时规则算出来的（legacyDerive）：
 #   x_same_year 同一年走的   x_opposites 两个人最常做的那类选择不一样   x_many_mirrors 遇到过二十件以上默契事
 #   x_same_trade 两个人干了一辈子同一行   x_plain_life 普通的孩子，没有一项拔尖也没有一项垫底
+#   x_promises_kept 拉过两回以上的钩（promises.yaml），见了分晓的都兑上了
 # leg_ 开头的是上一世留在河畔里的痕迹（见 events/legacy.yaml 文件头）。
 
 # ---- 两个人 ----
@@ -65,6 +66,11 @@
   desc: 没成一家，好了一辈子。
   requires: { flags: [p_confidant] }
 
+- id: r_promises
+  title: 说话算话
+  desc: 拉过的钩，到了岁数都兑上了。
+  requires: { flags: [x_promises_kept] }
+
 # ---- 一个人 ----
 - id: r_homecoming
   title: 回来了
@@ -77,6 +83,12 @@
   desc: 两个人都接下了家里的营生。
   who: both
   requires: { flags: [took_over] }
+
+- id: r_two_cooks
+  title: 两家一桌菜
+  desc: 过年两家并一桌，灶上站着两个人。
+  who: both
+  requires: { flags: [sk_cook] }
 
 - id: r_ninety
   title: 过了九十

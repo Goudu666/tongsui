@@ -43,7 +43,7 @@ const LEGACY_MAX_MONEY = 10;
 // 传承的规则（server/src/legacy.ts）按名字读的标记：接了家业、找工作那一关走的路。内容里改了名，家业和小传会悄悄失效
 const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_trade", "job_craft", "job_labor", "job_odd"];
 // 人生结束时规则算出来的标记（legacyDerive），结局和街坊记住的事可以读；出生时带上的 leg_any / leg_house（legacyBirth）
-const LEGACY_DERIVED_FLAGS = ["x_same_year", "x_opposites", "x_many_mirrors", "x_same_trade", "x_plain_life"];
+const LEGACY_DERIVED_FLAGS = ["x_same_year", "x_opposites", "x_many_mirrors", "x_same_trade", "x_plain_life", "x_promises_kept"];
 const LEGACY_BIRTH_FLAGS = ["leg_any", "leg_house"];
 // 藏着的天赋的效果按这几个标记给（legacy.ts 末尾那几个函数）
 const LEGACY_TALENT_FLAGS = ["tal_late", "tal_linked", "tal_oldsoul"];

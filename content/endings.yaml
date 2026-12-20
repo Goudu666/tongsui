@@ -595,6 +595,30 @@ lives:
     title: 走到桥头
     text: "{name} 的腿脚是小时候跟着校队一圈一圈跑出来的。七十多了，每天还沿着河走到桥头再走回来。楼里的年轻人跟过一回，没跟住。"
     requires: { flags: [sk_run], minDiedAge: 76 }
+  - id: l_sk_english
+    title: 药盒上的洋字
+    text: "{name} 的外语是下了班在夜校一句一句念出来的。后来楼里谁家的药盒上印着洋字，都拿上来敲 {name} 的门。{name} 戴上花镜，一行一行念给人听。"
+    requires: { flags: [sk_english] }
+  - id: l_sk_computer
+    title: 过去看看
+    text: "{name} 学会了用电脑。后来楼里谁家的机器不听使唤，都喊 {name} 过去看看。{name} 每回都说不难，每回都弄到饭点。"
+    requires: { flags: [sk_computer] }
+  - id: l_sk_diploma
+    title: 抽屉里的文凭
+    text: "{name} 的文凭是夜大念出来的。那几年下了班就往教室赶，饭在车把上挂着。毕业证拿回来压在抽屉底下，没给人看过几回。"
+    requires: { flags: [sk_diploma] }
+  - id: l_sk_grade
+    title: 绕过来的车
+    text: "{name} 的等级证是一个零件一个零件磨出来的。退了休，街上还有人推着车专门绕过来，说别处修的骑着不对劲。"
+    requires: { flags: [sk_grade] }
+  - id: l_sk_abacus
+    title: 心里的珠子
+    text: "{name} 的算盘是小时候在柜台上学的。后来家家都有了计算器，{name} 还是先在心里拨一遍珠子，再看屏幕上的数对不对。"
+    requires: { flags: [sk_abacus] }
+  - id: l_sk_taiji
+    title: 河边那套拳
+    text: "{name} 每天清早在河边打一套太极。起先是一个人，后来身后跟了一排。{name} 不教，也不回头，收了势就走。"
+    requires: { flags: [sk_taiji] }
   # ---- 本事拔尖的：读书、体魄、运气、人缘。排在走过的路、成了的家、见过的地方后面——
   #      这一辈子做过什么、去过哪儿，比哪一项数拔尖更像这个人（12-01 用户要「很多可能、很多结局」，原来这四条排在前头，一生小结四成是读书人和冬泳）----
   - id: l_scholar

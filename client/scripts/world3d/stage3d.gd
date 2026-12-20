@@ -13,10 +13,11 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下；每张一个 *3d.gd，都从 set3d.gd 派生）。别的图照旧走 2D（scene_art.gd），一张一张往这里加。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/title_sky.gdshader")
+const SKY := preload("res://shaders/3d/anime_sky.gdshader")
 
 ## 每张图的搭法脚本用到再读（builder()）：十张图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -79,6 +80,7 @@ var season := "spring"
 var weather := ""
 var today := ""                   ## 外头今天下的（只管积雪，不管天阴不阴）
 var look := "childhood"
+var _umbrella: Umbrella
 var _ball: MeshInstance3D       ## 两人对踢的那个球
 var _render_scale := 1.0
 var _lamps: Array = []          ## [OmniLight3D, 在不在镜头附近]
@@ -370,6 +372,7 @@ func weather_mask() -> Array:
 
 ## 眼前这张图收起来（留着下回用），街坊路人拆掉（下张图的人不一样）
 func _hide_set() -> void:
+	_stow_umbrella()
 	if set3d != null and is_instance_valid(set3d):
 		set3d.visible = false
 	set3d = null
@@ -380,6 +383,7 @@ func _hide_set() -> void:
 
 ## 全拆：换成 2D、自动模式退回 2D
 func _clear() -> void:
+	_stow_umbrella()
 	for s in _sets.values():
 		if is_instance_valid(s):
 			(s as Node).queue_free()
@@ -469,10 +473,15 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("mid", mid.lerp(grey.lightened(0.13), overcast))
 	sky.set_shader_parameter("horizon", hor.lerp(grey.lightened(0.25), overcast))
 	sky.set_shader_parameter("glow", day_col)
-	sky.set_shader_parameter("night", night)
-	sky.set_shader_parameter("overcast", overcast)
+	sky.set_shader_parameter("night_k", night)
+	var cloud_lit := Color("#fff5e5").lerp(Color("#ffca95"), warm).lerp(Color("#7d97bd"), night)
+	sky.set_shader_parameter("cloud_col", cloud_lit.lerp(grey.lightened(0.26), overcast))
+	sky.set_shader_parameter("cloud_shadow", top.lerp(mid, 0.39).lerp(grey, overcast))
+	sky.set_shader_parameter("cloud_amt", 0.53 + overcast * 0.56)
 	sky.set_shader_parameter("glow_k", (1.0 - night) * (1.0 - overcast))
-	sky.set_shader_parameter("sun_dir", -dir)
+	# 镜头朝 -Z，主灯从镜头后照人。天空把同一段日弧投在前方，水面也用这条弧线。
+	var disc := Vector3((t - 0.5) * 0.54, 0.024 + elev * 0.15, -1.0)
+	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.175, 0.044, -1.0), night).normalized())
 	sky.set_shader_parameter("sky_height", 0.19 if scene_id == "building" else 0.11)
 	# 背光处留冷蓝。室内能看清桌椅，街上能看清树荫里的轮廓。
 	env.ambient_light_color = Color("#c4d5e9").lerp(Color("#9db1cb"), warm).lerp(Color("#627393"), night)
@@ -548,7 +557,7 @@ func to3d(p: Vector2, z := 0.0) -> Vector3:
 	return Vector3(p.x / 100.0, (ground_y - p.y) / 100.0, z)
 
 
-func _sync_actors(_delta: float) -> void:
+func _sync_actors(delta: float) -> void:
 	for r in world.actors:
 		var a = world.actors[r]
 		var f: Node3D = figures.get(r)
@@ -577,6 +586,37 @@ func _sync_actors(_delta: float) -> void:
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
 	_sync_ball()
+	_sync_umbrella(delta)
+
+
+func _stow_umbrella() -> void:
+	if _umbrella == null or not _umbrella.visible:
+		return
+	_umbrella.hide()
+	for f in figures.values():
+		f.umbrella_side = 0
+	if world != null and world.weather != null:
+		world.weather.set_canopy(Vector4.ZERO)
+
+
+func _sync_umbrella(delta: float) -> void:
+	if weather != "rain" or set3d == null:
+		_stow_umbrella()
+		return
+	var q: Node3D = figures.get("qing")
+	var m: Node3D = figures.get("mei")
+	var who := Umbrella.holder(q, m, set3d)
+	if who == null:
+		_stow_umbrella()
+		return
+	if _umbrella == null:
+		_umbrella = Umbrella.new()
+		root3d.add_child(_umbrella)
+	var other := m if who == q else q
+	other.umbrella_side = 0
+	var canopy := _umbrella.share(who, other, ground_y, delta)
+	if world != null and world.weather != null:
+		world.weather.set_canopy(canopy)
 
 
 ## 两人对踢：球从出脚的人脚边滚到另一个人脚边（和 actor._draw_pass 一个算法）

@@ -24,29 +24,22 @@ float hash_fast(vec2 p) {
 	return fract((p3.x + p3.y) * p3.z);
 }
 
-vec3 soft_at(vec2 uv) {
-	vec3 c = texture(soft, uv).rgb * 0.4;
-	c += texture(soft, uv + vec2(soft_px.x, 0.0)).rgb * 0.15;
-	c += texture(soft, uv - vec2(soft_px.x, 0.0)).rgb * 0.15;
-	c += texture(soft, uv + vec2(0.0, soft_px.y)).rgb * 0.15;
-	c += texture(soft, uv - vec2(0.0, soft_px.y)).rgb * 0.15;
-	return c;
-}
-
 void fragment() {
 	vec2 uv = UV;
 	vec3 s = texture(sharp, uv).rgb;
-	vec3 b = soft_at(uv);
+	// 一次中心和四次斜向双线性采样，复用到移轴和光晕，避免全屏再读四遍贴图。
+	vec3 center = texture(soft, uv).rgb;
+	vec2 d1 = soft_px * vec2(1.24, 0.87);
+	vec2 d2 = vec2(-d1.x, d1.y);
+	vec3 corners = (texture(soft, uv + d1).rgb + texture(soft, uv - d1).rgb
+		+ texture(soft, uv + d2).rgb + texture(soft, uv - d2).rgb) * 0.25;
+	vec3 b = mix(center, corners, 0.38);
 	// 离清楚那条越远越虚；上头（远处的楼顶）虚得慢一点，下头（贴着镜头的马路）虚得快
 	float d = uv.y - focus_y;
 	float k = smoothstep(focus_band, focus_band + (d < 0.0 ? 0.4 : 0.3), abs(d)) * tilt;
 	vec3 c = mix(s, b, k);
-	// 柔和暖桃金色胶片光晕（halation）：叠加一层更宽的斜向柔采样并用软肩收敛高光，避免生硬泛白
-	vec3 bw = b * 0.44
-		+ texture(soft, uv + soft_px * vec2(2.0, 1.4)).rgb * 0.14
-		+ texture(soft, uv + soft_px * vec2(-2.0, 1.4)).rgb * 0.14
-		+ texture(soft, uv + soft_px * vec2(2.0, -1.4)).rgb * 0.14
-		+ texture(soft, uv + soft_px * vec2(-2.0, -1.4)).rgb * 0.14;
+	// 暖色光晕更重视外围光线，用软肩收敛高光。
+	vec3 bw = mix(center, corners, 0.75);
 	vec3 hi_raw = max(bw - vec3(bloom_cut), vec3(0.0));
 	float hi_l = dot(hi_raw, vec3(0.299, 0.587, 0.114));
 	vec3 halation_tint = vec3(1.06, 0.89, 0.74);

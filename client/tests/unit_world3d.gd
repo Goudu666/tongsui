@@ -104,6 +104,7 @@ func _initialize() -> void:
 				b.tick(0.1, 10.0)
 				check(b._water_mat.get_shader_parameter("sky_hor") == scene_stage.sky.get_shader_parameter("horizon"), "%s 水面天边色没跟随舞台" % id)
 				check(b._water_mat.get_shader_parameter("sky_top") == scene_stage.sky.get_shader_parameter("zenith"), "%s 水面天顶色没跟随舞台" % id)
+				check(b._water_mat.get_shader_parameter("sun_dir") == scene_stage.sky.get_shader_parameter("sun_dir"), "%s 波光方向没跟随日月" % id)
 			b.stage = null
 			scene_stage.free()
 		# 屋里不下雪、不淋雨：楼里、两所学校登记了屋里的盒子，所有砖石料都带上（后建的料也有）

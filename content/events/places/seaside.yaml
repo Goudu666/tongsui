@@ -118,3 +118,125 @@
   dissonance:
     text: 浪一下一下地来。两只手都从床沿伸出来，搭在了床头柜上，指头尖差一点就碰上。
     bond: { close: 0 }
+
+# ---------- 回去（青年，events/outside.yaml 的 out_sea_back 送来）----------
+# 东西还在，人换了。不写「物是人非」这种话，只写旗、价钱、热水几点停。
+
+- id: pl_sea_flag
+  kind: mirror
+  stage: young
+  where: sand
+  when: [540, 1080]
+  hint: 沙滩上还插着那面红旗。
+  weight: 4
+  requires: { minAge: 23 }
+  title: 那面红旗
+  text: 沙滩上还插着一面红旗，救生员换了人。小时候不让过的那条线，现在水刚没到腰。
+  options:
+    - id: past
+      text: 游过那面旗
+      tags: [adventure]
+      effects: { self: { body: 1, energy: -8 } }
+    - id: stand
+      text: 就站在旗这边
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+  resonance:
+    past:
+      text: 两个人游过了旗，回头看，岸上的哨子冲着你们响了三声。
+      memory: 三声哨子
+      bond: { sync: 3, close: 2 }
+    stand:
+      text: 两个人站在齐腰的水里，谁也没往前。一个浪过来，都往上蹦了一下。
+      memory: 往上蹦了一下
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个游过了旗，一个站在旗这边喊。喊的什么，浪盖住了。
+    bond: { close: 0 }
+
+- id: pl_sea_pier_back
+  kind: mirror
+  stage: young
+  where: pier
+  when: [900, 1200]
+  hint: 栈桥头有人收竿。
+  weight: 4
+  requires: { minAge: 23 }
+  title: 栈桥头
+  text: 栈桥头有人收竿，桶里两条，小的那条照旧扔回了海里。远处过一条货轮。
+  options:
+    - id: count
+      text: 数它的窗户
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: sit
+      text: 坐到它看不见
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+  resonance:
+    count:
+      text: 一个数窗户，一个数烟囱，和小时候正好换了个儿。
+      memory: 换了个儿
+      bond: { sync: 3, close: 2 }
+    sit:
+      text: 船看不见了，两个人还坐着。钓鱼的收了摊，把马扎留给了你们。
+      memory: 钓鱼的马扎
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个数到第十九个窗户，一个说别数了。船拐了个弯，数也没数完。
+    bond: { close: 0 }
+
+- id: pl_sea_stall_back
+  kind: solo
+  stage: young
+  where: sea_street
+  when: [390, 1080]
+  hint: 贝壳摊还在老地方。
+  weight: 4
+  requires: { minAge: 23 }
+  title: 五块一串
+  text: 海街的贝壳摊还在老地方，一串涨到了五块。摆摊的问你，挂门上还是送人。
+  options:
+    - id: door
+      text: 买一串挂自家门上
+      cost: 1
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+    - id: gift
+      text: 买一串带给对门
+      cost: 1
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 1 } }
+    - id: look
+      text: 拿起来听了听
+      tags: [patient]
+      effects: { self: { mood: 2 } }
+    - id: ask
+      text: 问原来摆摊的那位
+      tags: [gentle]
+      effects: { self: { charm: 1 } }
+
+- id: pl_sea_inn_back
+  kind: solo
+  stage: young
+  where: inn
+  when: [1140, 1320]
+  hint: 招待所的窗户开着一扇。
+  weight: 4
+  requires: { minAge: 23 }
+  title: 十点停水
+  text: 招待所的热水还是十点停。床单换了花色，隔着一堵墙，听得见的还是浪。
+  options:
+    - id: window
+      text: 开着窗睡
+      tags: [solitude]
+      effects: { self: { mood: 4, energy: 4 } }
+    - id: beach
+      text: 下楼再去看一眼
+      tags: [adventure]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: call
+      text: 给家里打个电话
+      cost: 1
+      tags: [responsible]
+      effects: { self: { mood: 3 } }

@@ -258,7 +258,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // （都要先带着别处发的标记，再卡一段年纪或者对门不在了），随机数一挪落到 0。只放过这三件，而且它要的每个标记都得有人带着走完过一世
   const THIN = ["c_owe_pa", "f_tal_pigeon_alone", "cr_away_note"];
   const thinRare = (id) => THIN.includes(id) && (byId.get(id).requires?.flags ?? []).every((f) => (flagsSeen.get(f) ?? 0) > 0);
-  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !thinRare(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 12-20 长大以后回去（events/outside.yaml 的 out_sea_back / out_village_back）：海边、乡下是出门才到得了的图，
+  // 上头青年、中年的事只有被那两件送过去才碰得上，两个人的事还得一个叫、一个跟。回乡下又要有人小时候去过，1500 条里个位数。
+  // 不靠抽样：钉住送得过去（下面），到了排得上、碰得着由 outside.test 第 8c 节兜着
+  const tripScene = (where) => !!where && !!C.map.scenes.find((x) => x.id === C.map.zones.find((z) => z.id === where).scene).trip;
+  const tripBack = (id) => tripScene(byId.get(id).where) && byId.get(id).stage !== "childhood";
+  for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
+    assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
+  }
+  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !thinRare(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世

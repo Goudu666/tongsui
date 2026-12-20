@@ -1,6 +1,7 @@
 // 门外的世界（server/src/outside.ts）：三档人家的孩子夏天见到三个不同的地方，生病去的地方不一样，清贫人家的少年家里有人住了院。
 // 钉住：goto 送到、第二天回家 / tagAlong 只在对门邀请时跟去 / trip 的图走不进去 / seen 打上 / either 按各人自己的标记分档 /
-// kin_care 拖日程、歇着的日子在医院 / 早市清贫六岁能进、别人十八岁 / 看病三档各看得见各的 / 影子不出门 / 存档带着今天出的门
+// kin_care 拖日程、歇着的日子在医院 / 早市清贫六岁能进、别人十八岁 / 看病三档各看得见各的 / 影子不出门 / 存档带着今天出的门 /
+// 长大以后回去（青年去海边、中年回乡下）
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
 
@@ -344,6 +345,78 @@ function happen(s, id, choices, shadow = []) {
   assert.ok(paired > n * 0.3 && paired < n * 0.95, `一块儿去的日子大约六成排上一件（${paired}/${n}）`);
   assert.equal(alone, 0, "只有一个人去的不排两个人的事");
   console.log(`✓ 一块儿到了海边：两个人的事也排一件海边的（${paired}/${n} 天）/ 一个人去的不排`);
+}
+
+// ---------- 8c. 回去：长大以后还去得了小时候那两张图 ----------
+{
+  const zoneScene = (e) => C.map.zones.find((z) => z.id === e.where).scene;
+  // 青年去海边：不看家境，谁都能叫、谁都能跟
+  const sea = ev("out_sea_back"), vil = ev("out_village_back");
+  assert.ok(sea.stage === "young" && sea.requires.minAge >= 23 && sea.requires.maxAge <= 28 && !sea.requires.either, "攒下的假：二十三到二十八，不分人家");
+  for (const [qf, mf] of [[POOR, MID], [RICH, POOR]]) {
+    const s = lifeAt(71, 26, qf, mf);
+    assert.ok(G("outsideEither")(sea, ROLES.map((r) => s.persons[r].flags)), "两家都不殷实也排得上");
+    happen(s, "out_sea_back", { qing: "invite", mei: "follow" });
+    assert.deepEqual(ROLES.map((r) => sceneOf(s, r)), ["seaside", "seaside"], "一个叫、一个跟：两个人都到了海边");
+    assert.ok(ROLES.every((r) => s.persons[r].flags.includes("saw_sea")), "头一回看海是二十六岁，也算看过海了");
+    s.world.slot = G("worldSlotAt")(600); s.world.minute = 600;
+    assert.equal(G("worldCanAct")(s, C, "mei", "sea_swim", true), null, "大人也下得了海");
+  }
+  {
+    const s = lifeAt(72, 26, POOR, POOR);
+    happen(s, "out_sea_back", { qing: "follow", mei: "follow" });
+    assert.deepEqual(ROLES.map((r) => sceneOf(s, r)), ["building", "building"], "都等着对方开口：谁也没去");
+    const t = lifeAt(73, 26, POOR, POOR);
+    happen(t, "out_sea_back", { qing: "go", mei: "stay" });
+    assert.deepEqual(ROLES.map((r) => sceneOf(t, r)), ["seaside", "building"], "一个人去的");
+  }
+  // 到了海边排的是青年的事，不是小时候那几件
+  const seaYoung = C.events.filter((e) => e.where && zoneScene(e) === "seaside" && e.stage === "young");
+  assert.ok(seaYoung.filter((e) => e.kind === "solo").length >= 2 && seaYoung.filter((e) => e.kind === "mirror").length >= 2, "海边有青年的事：一个人的、两个人的各两件");
+  let got = 0;
+  for (let seed = 400; seed < 460; seed++) {
+    const s = lifeAt(seed, 26, MID, POOR);
+    s.world.fate.qing = null;
+    happen(s, "out_sea_back", { qing: "go", mei: "stay" });
+    const f = s.world.fate.qing;
+    if (!f) continue;
+    assert.ok(seaYoung.some((e) => e.id === f), `二十六岁在海边排上的是青年的事（${f}）`);
+    got++;
+  }
+  assert.ok(got > 20, `一个人去海边，多半排上一件那儿的事（${got}/60）`);
+
+  // 中年回乡下：得有一个人小时候去过，院子是那一家的；没去过的那个只能陪着
+  assert.ok(vil.stage === "middle" && vil.requires.either.flags.includes("saw_village"), "老院的钥匙：有一个人小时候去过乡下");
+  const never = lifeAt(74, 39, RICH, POOR);
+  assert.ok(!G("outsideEither")(vil, ROLES.map((r) => never.persons[r].flags)), "两个人小时候都没去过：不排");
+  const s = lifeAt(75, 39, MID, POOR, { qflags: ["saw_village"] });
+  assert.ok(G("outsideEither")(vil, ROLES.map((r) => s.persons[r].flags)));
+  const open = (r) => Array.from(vil.options).filter((o) => !G("lifeOptionLock")(vil, o, s.persons[r], 0, 0)).map((o) => o.id);
+  assert.deepEqual(open("qing"), ["invite", "go", "follow", "stay"], "去过的那个：四项都在");
+  assert.deepEqual(open("mei"), ["follow", "stay"], "没去过的那个：只能陪着走一趟，或者不去");
+  happen(s, "out_village_back", { qing: "invite", mei: "follow" });
+  assert.deepEqual(ROLES.map((r) => sceneOf(s, r)), ["village", "village"], "两个人都到了乡下");
+  assert.ok(s.persons.mei.flags.includes("saw_village"), "陪着去的那个，四十岁头一回到乡下");
+  const vilMid = C.events.filter((e) => e.where && zoneScene(e) === "village" && e.stage === "middle");
+  assert.ok(vilMid.filter((e) => e.kind === "solo").length >= 2 && vilMid.filter((e) => e.kind === "mirror").length >= 2, "乡下有中年的事");
+  // 两个人都到了：两个人的事也排得上乡下中年的那两件
+  let pairedBack = 0;
+  for (let seed = 500; seed < 560; seed++) {
+    const t = lifeAt(seed, 39, MID, POOR, { qflags: ["saw_village"] });
+    t.world.fate.mirror = "out_village_back";
+    happen(t, "out_village_back", { qing: "invite", mei: "follow" });
+    const m = t.world.fate.mirror;
+    if (m && m !== "out_village_back") {
+      assert.ok(vilMid.some((e) => e.id === m && e.kind === "mirror"), `一块儿回了乡下，排上的是那儿中年的事（${m}）`);
+      pairedBack++;
+    }
+  }
+  assert.ok(pairedBack > 10, `一块儿回乡下，两个人的事多半排得上一件（${pairedBack}/60）`);
+  // 小时候那几件不会排给大人，大人这几件不会排给孩子
+  for (const e of [...seaYoung, ...vilMid]) assert.ok(e.requires && e.requires.minAge >= 23, `${e.id} 写了岁数`);
+  // 搭上了：一个叫、一个跟
+  for (const id of ["out_sea_back", "out_village_back"]) assert.ok(Array.from(ev(id).catches || []).some((c) => c.pair.join() === "invite,follow"), `${id} 的「一个叫一个跟」是搭上了，不算错位`);
+  console.log(`✓ 回去：二十几岁攒假去海边不分人家 / 一个叫一个跟、都等对方开口、一个人去 / 到了排青年的事（${got}/60）/ 中年回乡下得有一个人去过、没去过的只能陪着 / 搭上了`);
 }
 
 // ---------- 9. 存档、重连：今天出的门跟着 s.world 走 ----------

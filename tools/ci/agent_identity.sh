@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 name=Goudu666
-email=180920710+Goudu666@users.noreply.github.com
+email=18920576017@163.com
 git config --local user.name "$name"
 git config --local user.email "$email"
 git config --local user.useConfigOnly true

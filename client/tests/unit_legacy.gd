@@ -101,7 +101,7 @@ func _run() -> void:
 	var body_was: Node = main.body
 	var rolls: Dictionary = snap.life.rolls.duplicate(true)
 	rolls.qing.heirloomId = a
-	main._on_roll_state({"rolls": rolls})
+	main.roll.on_roll_state({"rolls": rolls})
 	check(main.body == body_was, "只换了手里的东西，页面不重画")
 	check(texts().contains("带上") and tag(a) != null, "挑中的盖上「带上」")
 	tag(a).pressed.emit()
@@ -113,18 +113,18 @@ func _run() -> void:
 	# 对门挑了：我这边看得见
 	rolls = rolls.duplicate(true)
 	rolls.mei.heirloomId = c
-	main._on_roll_state({"rolls": rolls})
+	main.roll.on_roll_state({"rolls": rolls})
 	check(main.body == body_was and texts().contains("带上了"), "对门带上了哪件看得见：\n" + texts())
 	# 重抽了：整页重画（出生证换了）
 	rolls = rolls.duplicate(true)
 	rolls.qing.familyId = fams[2].id
 	rolls.qing.rerollsLeft = 2
-	main._on_roll_state({"rolls": rolls})
+	main.roll.on_roll_state({"rolls": rolls})
 	check(main.body != body_was, "换了人家要重画")
 	# 确认以后：定了，不能再点
 	rolls = rolls.duplicate(true)
 	rolls.qing.confirmed = true
-	main._on_roll_state({"rolls": rolls})
+	main.roll.on_roll_state({"rolls": rolls})
 	check(tag(a) == null and tag(b) == null and texts().contains("带着「%s」出生。" % hs[0].name), "确认以后定下来：\n" + texts())
 
 	# ---- 结局页：留下了什么、再来一世 ----

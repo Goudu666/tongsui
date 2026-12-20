@@ -111,10 +111,15 @@ func _run() -> void:
 	for sig in Observer.SIGNALS:
 		_ok(_declares(net_src, "signal", sig), "lifeline_client.gd 里没有信号 %s 了（见 main_observer.gd 的 SIGNALS）" % sig)
 		_ok(handlers.has("_on_" + sig), "main_observer.gd 少了 _on_%s" % sig)
+	# 页面一块块从 main.gd 搬进了 ui/ 下的帮手（lobby_pages.gd、roll_page.gd……）：页面名和按钮上的字在 main.gd 和 ui/ 里一起找
+	var ui_src := main_src
+	for f in DirAccess.get_files_at("res://scripts/ui"):
+		if f.ends_with(".gd"):
+			ui_src += FileAccess.get_file_as_string("res://scripts/ui".path_join(f))
 	for page in Observer.PAGE_SCENE:
-		_ok(main_src.contains("\"%s\"" % page), "main.gd 里没有叫 %s 的页面了（见 main_observer.gd 的 PAGE_SCENE）" % page)
+		_ok(ui_src.contains("\"%s\"" % page), "main.gd 和 ui/ 里没有叫 %s 的页面了（见 main_observer.gd 的 PAGE_SCENE）" % page)
 	for pair in Observer.TEXT_KINDS:
-		_ok(main_src.contains(pair[0]), "main.gd 里没有带「%s」的按钮了（见 main_observer.gd 的 TEXT_KINDS）" % pair[0])
+		_ok(ui_src.contains(pair[0]), "main.gd 和 ui/ 里没有带「%s」的按钮了（见 main_observer.gd 的 TEXT_KINDS）" % pair[0])
 
 	# 地点权重
 	var scape := Soundscape.new()

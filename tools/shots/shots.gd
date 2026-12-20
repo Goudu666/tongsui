@@ -46,7 +46,7 @@ func _run() -> void:
 		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0},
 	}}
-	main._show_roll()
+	main.roll.show_roll()
 	await _wait(1.8)
 	await _snap("02_roll")
 
@@ -391,7 +391,7 @@ func _legacy_roll(fams: Array, tals: Array) -> void:
 			"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 4, "mind": 5, "charm": 6, "luck": 3}, "confirmed": false, "rerollsLeft": 2,
 				"house": 0, "offer": ["h_erhu", "h_candy_box", "h_mug"], "heirloomId": "h_erhu"},
 		}}
-	main._show_roll()
+	main.roll.show_roll()
 	await _wait(1.8)
 	await _snap("40_legacy_roll")
 	_scroll_to(100000)

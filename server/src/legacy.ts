@@ -160,6 +160,8 @@ var LEGACY_PAST_MEMORIES = 4;
 
 /** 人生结束时规则算出来的标记（legacyDerive），结局和街坊记住的事的条件可以读。清单钉在 build-content.mjs */
 var LEGACY_MANY_MIRRORS = 20;
+/** 兑上几回钩才算「说话算话」（一回是碰巧；人不齐了没兑上的也算没兑上） */
+var LEGACY_PROMISES = 2;
 /** 一个人最常做的那类选择至少这么多次，才算有脾气 */
 var LEGACY_TEMPER = 8;
 
@@ -322,6 +324,7 @@ function legacyTemper(p: Person): string | null {
  * 在算结局之前调用：把这一世才看得出来的事打成 x_ 标记，结局和街坊记住的事都能读。
  *   x_same_year 同一年走的   x_opposites 两个人最常做的那类选择不一样   x_many_mirrors 遇到过不少默契事
  *   x_same_trade 两个人干了一辈子同一行   x_plain_life 普通的孩子，过了不拔尖也不垫底的一辈子
+ *   x_promises_kept 拉过两回以上的钩，见了分晓的都兑上了（promise.ts；还开着没到岁数的不算数，也不碍事）
  * 打过的不重复打，所以多调几回没关系。
  */
 function legacyDerive(s: LifeState) {
@@ -333,6 +336,10 @@ function legacyDerive(s: LifeState) {
   if (lifeStats(s).mirrors >= LEGACY_MANY_MIRRORS) both.push("x_many_mirrors");
   var jq = legacyJob(q);
   if (jq && jq !== "job_odd" && jq === legacyJob(m) && (q.diedAtAge || 0) >= 60 && (m.diedAtAge || 0) >= 60) both.push("x_same_trade");
+  var kept = 0, missed = 0;
+  var made = s.promises || [];
+  for (var pi = 0; pi < made.length; pi++) { if (made[pi].state === "kept") kept++; else if (made[pi].state === "missed") missed++; }
+  if (kept >= LEGACY_PROMISES && !missed) both.push("x_promises_kept");
   lifeAddFlags(q, both);
   lifeAddFlags(m, both);
   for (var i = 0; i < ROLES.length; i++) {

@@ -488,6 +488,8 @@ interface Person {
   tags: { [tag: string]: number };
   /** 今天早上的属性，用来算一天的小结 */
   dayStart?: Stats;
+  /** 今天早上兜里多少钱：收工那一页拿它算「这一年攒下多少」（sim.ts → lifeEndDay）。老存档没有，那一天就不提钱 */
+  dayMoney?: number;
   /** 一辈子最高到过的属性（每天收工时更新；老存档没有，结局页就从日志里每天的 gains 加回去） */
   peak?: Stats;
 }
@@ -677,6 +679,8 @@ interface LogEntry {
   goal?: { [R in Role]?: DayGoal };
   /** 这件事里上了几回课（effects.learn，skill.ts → skillGive）：结了这件事的时候告诉人「练字 3/5」。旧安装包不认也不碍事 */
   learn?: { [R in Role]?: LearnNote[] };
+  /** 一天的小结：每个人今天兜里净多了（少了）多少，规则里的数，没变的人不写。和 spent 一样只发给客户端，不进长卷 */
+  money?: { [R in Role]?: number };
   /** 一天的小结：每个人今天的时间花在了哪（一回一回做的、做到点的、上学上班），只发给客户端，不进长卷 */
   spent?: { [R in Role]?: DaySeg[] };
 }

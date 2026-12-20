@@ -921,6 +921,8 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var prevAge = lifeTimeAt(s.turn).age;
   var sleeps: string[] = [];
   var sleepers: string[] = [];
+  var cash: { [R in Role]?: number } = {};
+  var cashAny = false;
   for (var i = 0; i < ROLES.length; i++) {
     var p = persons[ROLES[i]];
     if (!p.alive) continue;
@@ -943,6 +945,11 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
       }
       if (!summary.gains) summary.gains = {};
       summary.gains[ROLES[i]] = gain;
+    }
+    // 这一天兜里净多了多少（工钱减去花销，关口上交的学费首付也算在里头）：收工那一页写一句，上了一天班不至于只落一句「没长什么」
+    if (p.dayMoney !== undefined) {
+      var dm = Math.round((p.money - p.dayMoney) * 10) / 10;
+      if (dm !== 0) { cash[ROLES[i]] = dm; cashAny = true; }
     }
     // 一辈子最高到过多少（结局页「一生」的圆表画浅色那一截）：每天收工时和今天的比一比。整条换掉，不在宿主对象上原地改
     var best = p.peak || p.born;
@@ -1005,12 +1012,14 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   postDeliver(s, c, summary);
   s.log[si0] = summary; // goal、post 挂好了，写回长卷（见上面 si0）
   // 今天的时间花在了哪：只发给客户端的那一份带上，长卷里那一份不带（一辈子七十几天，存档不用背着）
-  if (w.segs) {
+  // 兜里净多了多少（money）也一样只给客户端
+  if (w.segs || cashAny) {
     var si = out.indexOf(summary);
     if (si >= 0) {
       var copy: any = {};
       for (var ck in summary) copy[ck] = (summary as any)[ck];
-      copy.spent = w.segs;
+      if (w.segs) copy.spent = w.segs;
+      if (cashAny) copy.money = cash;
       out[si] = copy as LogEntry;
     }
   }

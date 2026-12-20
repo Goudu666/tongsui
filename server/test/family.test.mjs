@@ -370,3 +370,45 @@ function pass(s) {
   assert.ok(hit > 0, "撞了名的往后挪：挪到下一个名字");
   console.log("✓ 孩子不跟大人同名、两家孩子不同名，撞了往后挪一个");
 }
+
+// ---------- 成了家才问「要个孩子吧」（wed 是引擎打的；实机 12-20：二十六岁还没成家的人被问虎头鞋，一点头就有了孩子） ----------
+{
+  const t = (age) => G("lifeTimeAt")(turnAtAge(age));
+  const ok = (id, s, r, age) => G("lifeEligible")(ev(id), t(age), s.persons[r].flags, {}, { bond: s.bond, alone: false });
+  const s = grown(26);
+  G("kidSync")(s, C);
+  assert.ok(!s.persons.qing.flags.includes("wed") && !s.persons.mei.flags.includes("wed"), "没成家的人没有 wed");
+  assert.ok(!ok("y_kid", s, "qing", 26), "二十六岁没成家：虎头鞋不来");
+  assert.ok(!ok("y_kid", s, "qing", 29), "二十九岁还没成家：也不来");
+  assert.ok(!ok("mw_notice", s, "qing", 30) && ok("mw_notice", s, "qing", 33), "没成过家的人三十三岁起碰得上福利院那张告示（不用先选「一个人过」）");
+  // 和别人成了家
+  G("lifeAddFlags")(s.persons.qing, ["married_other"]);
+  G("kidSync")(s, C);
+  assert.ok(s.persons.qing.flags.includes("wed") && !s.persons.mei.flags.includes("wed"), "和别人成家的那一个打上 wed，对门没有");
+  assert.ok(ok("y_kid", s, "qing", 26) && !ok("y_kid", s, "mei", 26), "成了家的问得着，对门没成家问不着");
+  assert.ok(!ok("mw_notice", s, "qing", 33) && ok("mw_notice", s, "mei", 33), "成了家的人不走告示那一条");
+  // 两口子
+  const c = grown(26);
+  for (const r of ROLES) G("lifeAddFlags")(c.persons[r], ["p_married"]);
+  G("kidSync")(c, C);
+  assert.ok(ROLES.every((r) => c.persons[r].flags.includes("wed")), "两口子两个人都有 wed");
+  assert.ok(ok("y_kid", c, "qing", 27), "两口子二十七岁问得着");
+  G("lifeAddFlags")(c.persons.qing, ["has_kid"]);
+  G("kidSync")(c, C);
+  assert.ok(!ok("y_kid", c, "mei", 27), "有了孩子不再问");
+  // 真过一件事：选了「和别人成家」，结算完当场就有 wed（lifeResolveEvent 里的 kidSync），不用等到收工
+  const g = grown(28);
+  G("lifeResolveEvent")(g, C, { eventId: "m_wed", kind: "milestone", roles: ROLES.slice(), choices: { qing: "other", mei: "alone" }, shadow: [], swing: {} });
+  assert.ok(g.persons.qing.flags.includes("wed") && !g.persons.mei.flags.includes("wed"), "关口上和别人成家：当场 wed；一个人过的没有");
+  assert.equal(J(g).persons.qing.flags.filter((f) => f === "wed").length, 1, "只打一回，存档里带着");
+  G("kidSync")(g, C);
+  assert.equal(g.persons.qing.flags.filter((f) => f === "wed").length, 1, "再同步不重复打");
+  // 内容没写漏：会给 has_kid 的事，青年那一件要 wed，没成家的只有告示那一件
+  const gives = C.events.filter((e) => e.options.some((o) => (o.effects.flags || []).includes("has_kid")));
+  for (const e of gives) {
+    const rq = e.requires, f = rq.flags || [], nf = rq.notFlags || [];
+    const wedOnly = f.includes("wed") || f.includes("p_married") || f.includes("married_other") || f.includes("kid_later");
+    assert.ok(wedOnly || nf.includes("wed"), `${e.id}：给孩子的事要写清是成了家的（wed / p_married / married_other）还是没成家的（notFlags: wed）`);
+  }
+  console.log(`✓ 成了家才问要不要孩子：wed 跟着 p_married / married_other 当场打上，只打一回 / 没成家虎头鞋不来、三十三岁起走告示 / ${gives.length} 件给孩子的事都写清了是哪一种人`);
+}

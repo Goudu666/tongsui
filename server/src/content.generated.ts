@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "1222193baa24",
+ "version": "5c6101470154",
  "events": [
   {
    "id": "m_rise",
@@ -44233,7 +44233,7 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "middle",
    "seasons": [],
-   "weight": 8,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
@@ -44316,18 +44316,16 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "middle",
    "seasons": [],
-   "weight": 6,
+   "weight": 8,
    "where": null,
    "when": null,
    "hint": null,
    "requires": {
     "minAge": 33,
     "maxAge": 45,
-    "flags": [
-     "single_life"
-    ],
     "notFlags": [
-     "has_kid"
+     "has_kid",
+     "wed"
     ]
    },
    "title": "一张纸",
@@ -74045,15 +74043,17 @@ var CONTENT: Content = {
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 6,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
    "requires": {
     "minAge": 26,
+    "flags": [
+     "wed"
+    ],
     "notFlags": [
-     "has_kid",
-     "single_life"
+     "has_kid"
     ]
    },
    "title": "虎头鞋",

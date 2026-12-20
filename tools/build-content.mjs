@@ -112,9 +112,10 @@ const TOGETHER_KEYS = ["needs", "bond", "text"];
 // 在内容里改名或删掉它们，规则会悄悄失效，所以在这里钉住。
 const ENGINE_ACTIONS = ["puppet_cut", "puppet_voice", "puppet_show", "puppet_return", "puppet_finish", "eat", "eat_out", "sleep", "duty", "wash", "knock", "play_roof", "letter"];
 const ENGINE_FLAGS = ["tal_sunny", "tal_memory", "tal_foodie", "tal_owl", "tal_plain"];
-// 成家和下一代（server/src/family.ts）：has_kid 一拿到就生孩子（内容里要有事件发它），kids_same_age 由引擎打
+// 成家和下一代（server/src/family.ts）：has_kid 一拿到就生孩子（内容里要有事件发它），kids_same_age 由引擎打；
+// wed 也是引擎打的：成过家的人（p_married 或 married_other 有一个就算）
 const FAMILY_ENGINE_FLAGS = ["has_kid"];
-const FAMILY_DERIVED_FLAGS = ["kids_same_age"];
+const FAMILY_DERIVED_FLAGS = ["kids_same_age", "wed"];
 // 错过的主线（server/src/story.ts 的 storyMarkMissed）：sm_<章>_<件> 每件一个，错过 4 件 sm_drift、8 件 sm_far
 const STORY_MISSED_FLAGS = ["sm_drift", "sm_far"];
 

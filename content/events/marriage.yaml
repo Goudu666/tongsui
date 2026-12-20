@@ -431,7 +431,8 @@
 - id: mw_circle
   kind: solo
   stage: middle
-  weight: 8
+  # 8 → 10：y_kid 改成成了家才问以后，二十八岁才成家的人青年只剩两个日子碰它，各自成家当上爹妈的从三成掉到两成六，这里补回来
+  weight: 10
   requires: { minAge: 30, maxAge: 45, flags: [married_other], notFlags: [has_kid, rx_fh_split, rx_fh_apart] }
   title: 画了个圈
   text: 吃晚饭的时候，爱人把一张日历推过来。下个月的一天，用红笔画了个圈。
@@ -452,8 +453,9 @@
 - id: mw_notice
   kind: solo
   stage: middle
-  weight: 6
-  requires: { minAge: 33, maxAge: 45, flags: [single_life], notFlags: [has_kid] }
+  weight: 8
+  # 没成过家的人都碰得上（原来只有二十八岁选了「一个人过」的）：做了一辈子老朋友的、那句话没说出口的，想要孩子也是走这一条
+  requires: { minAge: 33, maxAge: 45, notFlags: [has_kid, wed] }
   title: 一张纸
   text: 福利院门口的告示栏贴了张纸，说想给几个孩子找人家。你在那张纸前头站了一会儿。
   options:

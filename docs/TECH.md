@@ -124,6 +124,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
+| 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/emote.ts`。 |
 
 - 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -205,6 +206,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 选项可以有 `requires`（只看选的人自己的标记）和 `cost`（花积蓄），服务器和关口一样拦（`lifeOptionLock`），开始事件时 `locks` 一起发；客户端不摆家里给不了的那条，钱不够的灰着。
 - 协议 6：旧安装包不认识主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
 - 协议 10：`TANDEM`（32）。事件（`EVENT`、快照、`WORLD.event`）多一个可选的 `tandem`（攥到哪一步、谁数了几下），`WORLD` 多一栏可选的 `early {role, sec, at}`（谁先到了今天那件默契事的地方、等了几秒）。旧安装包不收 `TANDEM`，它的座位由服务器替它数，`MIN_CLIENT_PROTOCOL` 不动。
+- 协议 11 新增手势 `EMOTE`（33）。低版本不接收这条消息。手势和电脑的延时回礼只在当前房间内存在，换日或断开当前连接会取消回礼。存档版本仍为 10。
 
 ### 同框的位置同步
 

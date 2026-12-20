@@ -1,5 +1,5 @@
 // 河畔里的世界：一天五段、走动、行动（吃饭/睡觉/上学/玩）、生存需求、同框、按地点触发事件。
-// 纯函数，由 main.ts 的房间每 tick 调用；Node 单测里可以直接驱动。
+// 纯函数，由 room.ts 的房间每 tick 调用；Node 单测里可以直接驱动。
 //
 // 时间怎么走（2026-11 重做，见 docs/GDD.md「时间」）：
 //   一天切成五段（SLOTS）。走路、看、顺手的事（吃饭、洗澡、买早点、敲门）不花时间。
@@ -1742,7 +1742,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
   tandemWaited(s, c, pe, entry); // 先到的那个人等了多久（tandem.ts）
-  // 长卷是宿主数组（main.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
+  // 长卷是宿主数组（store.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
   if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;

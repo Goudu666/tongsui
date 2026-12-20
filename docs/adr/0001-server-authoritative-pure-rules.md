@@ -11,7 +11,7 @@
 ## 决定
 
 - 时钟、需求、行动、事件、关口、结算全部只在服务器上算。客户端只负责画、走、发指令；自己的走动做预测，服务器限速后以服务器为准。
-- 规则写成纯函数：输入是 `LifeState` 和内容，输出是新的 `LifeState` 和日志。`server/src/` 里只有 `main.ts` 碰 Nakama（`nkruntime`）。
+- 规则写成纯函数：输入是 `LifeState` 和内容，输出是新的 `LifeState` 和日志。`server/src/` 里只有 `main.ts` 碰 Nakama（`nkruntime`）。（2026-12-20 起 `main.ts` 按职责拆成五个壳文件：`main`、`store`、`rpc`、`room_view`、`room`，决定本身没变。）
 - 全部状态在 `LifeState` 里，包括随机数的状态。规则代码不用模块级变量存状态，不用 `Math.random`，不读系统时间。
   例外只有 `pal.ts`（「一个人过」时电脑陪着的对门）：它像真人一样发消息，不进存档，所以允许用 `Math.random`。
 

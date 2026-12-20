@@ -15,7 +15,7 @@
 `weight` 是抽中的权重，现在是 2 / 2 / 2 / 3 / 2。
 
 - `eraPickCohort(c, seed)`：用种子单独起一串随机数（`seed ^ 0x5bd1e995`，先空转一次），按权重抽。**不动 `s.rng`**：同一个种子投胎抽到的家境、天赋、后面每一次随机都和没有年代层时一样，老测试的种子结果不变。
-- 新开一局：`main.ts` 调 `lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed))`。
+- 新开一局：`rpc.ts` 调 `lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed))`。
 - `lifeCreate(seed, c, legacy, cohortId)` 的第四个参数不写，就是默认年代（c92）。测试、`tools/paths.mjs`、`tools/balance.mjs` 都不写，所以它们跑的是 c92。第四个参数只是给 `s.cohort` 赋值，抽家境天赋都在它之前。
 - 再来一世：`eraRebirthCohort(c, seed, 上一世)`，照样按种子抽，抽到和上一世同一个年代就顺着列表往后挪一个。同样两个人，换一个年代再活一回。
 - 老存档（v8 及以前）没有 `cohort`，升 v9 时按默认年代算（`save.ts`、`eraRepair`）。存档里的年代 id 在内容里没了，也换回默认。

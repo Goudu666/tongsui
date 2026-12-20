@@ -10,7 +10,7 @@
 3. **CI 全绿才合。** `build` 和 `web` 两条流水线都要过。红了先修，不跳过、不注释掉测试。
    自己的 PR 绿了自己合，不用等 Goudu 点（2026-12-20 定的）；跨分支一起解决冲突时照 [协作流程第 6 节](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线) 指定集成分支。和 main 冲突了，由开这个 PR 的那条线自己解。
 4. **改了规则、协议、存档、CI，在同一个 PR 里改文档。** 哪份文档对应哪块代码见 [docs/README.md](docs/README.md)。
-5. **几条线同时在改时**，动手前先看开着的 PR 碰了哪些文件。`client/scripts/main.gd`、`server/src/main.ts`、`server/src/world.ts` 最容易撞。
+5. **几条线同时在改时**，动手前先看开着的 PR 碰了哪些文件。`client/scripts/main.gd`、`server/src/room.ts`、`server/src/world.ts` 最容易撞。
 
 ## 提交信息
 
@@ -60,7 +60,7 @@ node tools/eras.mjs --check     # 改了年代内容时
 
 ### 加一条服务端规则
 
-1. 规则写成纯函数，放 `server/src/` 下自己的文件，文件头写清管什么、被谁在哪儿调用。**只有 `main.ts` 可以碰 `nkruntime`。**
+1. 规则写成纯函数，放 `server/src/` 下自己的文件，文件头写清管什么、被谁在哪儿调用。**只有五个壳文件（`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room.ts`）可以碰 `nkruntime`。** 新消息在 `room.ts` 的 `roomHandle` 里收，新 RPC 写在 `rpc.ts`、在 `main.ts` 的 `InitModule` 里注册。
 2. 状态只能放在 `LifeState` 里，不能放模块级变量或闭包。`arch.test.mjs` 的「存档往返」会查。
 3. 随机数只用 `LifeState` 里的那个（同种子可复现），不用 `Math.random`，不读系统时间。
 4. 测试放 `server/test/<名字>.test.mjs`，`run.mjs` 会自动跑到。

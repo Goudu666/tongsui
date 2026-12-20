@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 结局页的样张：让机器人按某种活法把一辈子过完，存成结局时服务器发给客户端的那份 life（和 main.ts 的 snapshot 一个挑法）。
+// 结局页的样张：让机器人按某种活法把一辈子过完，存成结局时服务器发给客户端的那份 life（和 room_view.ts 的 snapshot 一个挑法）。
 //   npm run build && node tools/shots/ending_dump.mjs [--seed=7] [--way=搭伴念书] [--out=tools/shots/ending_sample.json]
 //   --list=40   不存，先把 40 个种子各过一遍，列出结局、岁数、回忆、孩子，挑一个好看的
 // 两个人叫「小满」「阿蘅」（和别的截图一样）。截图脚本 tools/shots/ending.gd 读它。
@@ -16,7 +16,7 @@ function lifeOf(seed, way) {
   return s;
 }
 
-/** main.ts snapshot() 的挑法：不给随机数、世界、原样的 duet；带上年代和完整日志 */
+/** room_view.ts snapshot() 的挑法：不给随机数、世界、原样的 duet；带上年代和完整日志 */
 function view(s, role) {
   const out = {};
   for (const k of Object.keys(s)) if (!["rng", "seed", "world", "duet", "eras"].includes(k)) out[k] = s[k];

@@ -2,8 +2,9 @@
 // 这些边界现在都成立；这里看着的是以后有人顺手破了它（见 docs/adr/0001、0002 和 docs/TECH.md「客户端结构」）。
 //
 // 服务端（server/src）：
-//   1) 只有 main.ts 碰 Nakama（nkruntime）。别的文件都是纯函数规则，Node 里才能直接测、浏览器里才能直接跑
-//   2) 规则不自己找随机数和时间：Math.random / Date 只许出现在 main.ts 和 pal.ts（电脑陪着的对门，不进存档）。
+//   1) 只有五个壳文件碰 Nakama（nkruntime）：main（入口、常量、注册）、store（存档读写）、rpc、room_view（往外发的）、room（房间回调）。
+//      别的文件都是纯函数规则，Node 里才能直接测、浏览器里才能直接跑
+//   2) 规则不自己找随机数和时间：Math.random / Date 只许出现在 store、rpc、room 三个壳文件和 pal.ts（电脑陪着的对门，不进存档）。
 //      规则要随机就用 LifeState 里的那个，同一个种子才复现得出来（arch.test.mjs 的「存档往返」靠它）
 //   3) 没有 import / export：Nakama 的 JS 运行时不认模块，所有文件是全局脚本，由 tsc 拼成一个文件
 // 客户端（client/scripts）：
@@ -23,8 +24,8 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
 // ---------- 服务端 ----------
 {
   const files = readdirSync(join(root, "server/src")).filter((f) => f.endsWith(".ts")).sort();
-  const RUNTIME = ["main.ts"]; // 碰 Nakama 的
-  const IMPURE = ["main.ts", "pal.ts"]; // 许用系统随机数和时间的
+  const RUNTIME = ["main.ts", "store.ts", "rpc.ts", "room_view.ts", "room.ts"]; // 碰 Nakama 的壳文件
+  const IMPURE = ["store.ts", "rpc.ts", "room.ts", "pal.ts"]; // 许用系统随机数和时间的（配对码和种子、房间认领的时刻、电脑对门）
   const rules = files.filter((f) => !RUNTIME.includes(f) && f !== "content.generated.ts" && f !== "types.ts");
   assert.ok(rules.length >= 15, "规则文件应该有十几个，是不是目录挪了");
   const bad = [];
@@ -32,13 +33,16 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     if (f === "content.generated.ts") continue; // 生成的数据，十万行，里面只有内容
     const code = stripTs(read(`server/src/${f}`));
     const hit = (re, what) => code.split("\n").forEach((line, i) => { if (re.test(line)) bad.push(`server/src/${f}:${i + 1} ${what}：${line.trim().slice(0, 80)}`); });
-    if (!RUNTIME.includes(f)) hit(/\bnkruntime\b/, "规则文件不碰 Nakama（只有 main.ts 可以）");
+    if (!RUNTIME.includes(f)) hit(/\bnkruntime\b/, "规则文件不碰 Nakama（只有壳文件可以：" + RUNTIME.join("、") + "）");
     if (!IMPURE.includes(f)) hit(/\bMath\.random\b|\bDate\.now\b|\bnew Date\b/, "规则不自己找随机数和时间（用 LifeState 里的随机数）");
     hit(/^\s*(import|export)\s/, "没有 import / export（Nakama 的运行时不认模块）");
   }
   assert.deepEqual(bad, [], "服务端的模块边界被破了：\n" + bad.join("\n"));
   // main.ts 确实是入口：护栏查的是对的那个文件
   assert.match(read("server/src/main.ts"), /\bInitModule\b/, "main.ts 里应该有 InitModule");
+  for (const f of RUNTIME) assert.ok(files.includes(f), `壳文件 ${f} 不见了，是不是改了名：这张表要跟着改`);
+  // main.ts 只留入口：常量、消息号、两个接口、注册。又长回去了就该再拆
+  assert.ok(read("server/src/main.ts").split("\n").length <= 250, "main.ts 只放常量、消息号和注册，别的放进 store / rpc / room_view / room");
   console.log(`✓ 服务端边界：${rules.length} 个规则文件不碰 Nakama / 随机数和时间只在 ${IMPURE.join("、")} / 没有 import、export`);
 }
 

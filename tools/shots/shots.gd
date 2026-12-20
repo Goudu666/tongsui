@@ -199,8 +199,8 @@ func _run() -> void:
 	main._close_modal()
 
 	# 核心玩法：目标纸带点开、人生关口（有一条路够不着）、揭晓（同路 / 各走各的）、带成长的日结
-	if main.has_method("_show_goal_detail"):
-		main._show_goal_detail()
+	if main.get("info") != null:
+		main.info.show_goal_detail()
 		await _wait(1.5)
 		await _snap("21_goal_detail")
 		main._close_modal()
@@ -216,7 +216,7 @@ func _run() -> void:
 		main.last_world.goals = {"qing": job, "mei": job_mei}
 		main.life = {"turn": 49}
 		main._refresh_hud()
-		main._show_goal_detail()
+		main.info.show_goal_detail()
 		await _wait(1.5)
 		await _snap("22_goal_job")
 		main._close_modal()

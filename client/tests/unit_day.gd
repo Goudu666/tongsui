@@ -11,6 +11,7 @@ const WorldView := preload("res://scripts/world/world_view.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
 const EventCards := preload("res://scripts/ui/event_cards.gd")
+const InfoCards := preload("res://scripts/ui/info_cards.gd")
 
 var _failed := 0
 
@@ -223,7 +224,7 @@ func _menu() -> void:
 				{"id": "learn_run", "label": "跟校队练长跑", "learns": "run", "requires": {"minAge": 8}}]}}
 	var sk_view := {"got": ["swim"], "open": {"piano": [2.0, 6.0, 0.0], "learn_music": [2.0, 6.0, 0.0], "learn_music_tea": [2.0, 6.0, 0.0], "learn_brush": [0.0, 5.0, 2.0]},
 		"use": {"brush": ["小升初", -2, "分"], "music": ["高考", 0, "分"]}}
-	var pg := Main.skills_page(sk_content, sk_view, 11)
+	var pg := InfoCards.skills_page(sk_content, sk_view, 11)
 	_check(pg.got.size() == 1 and str(pg.got[0].name) == "游泳" and str(pg.got[0].can) == "会水", "学到手的：%s" % str(pg.got))
 	_check(pg.open.size() == 2 and str(pg.open[0].id) == "music" and str(pg.open[1].id) == "brush", "在学的排前头：%s" % str(pg.open))
 	_check(str(pg.open[0].label) == "上少年宫的器乐班" and float(pg.open[0].per) == 0.0, "几处都教，挑学完花得最少的（琴房一回两块）：%s" % str(pg.open[0]))

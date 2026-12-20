@@ -11,7 +11,7 @@ extends RefCounted
 ##   _on_roll_state    → same_cards / refresh_roll（只是换了手里的东西就原地改，不整页重画）
 ##   _show_ending      → left_behind（右栏）/ again（左栏）
 ##   _on_snapshot、_on_presence → on_protocols；net.again_state → on_again
-##   _on_lifelines     → life_text
+##   lobby_pages.gd 的 on_lifelines → life_text
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")

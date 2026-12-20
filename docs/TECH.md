@@ -225,7 +225,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 | 目录 | 管什么 | 入口 |
 | --- | --- | --- |
-| `main.gd` | 主场景：页面流程（标题、大厅、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调 | `scenes/main.tscn` |
+| `main.gd` | 主场景：页面流程（标题、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调。整页的界面一块块搬进 `ui/` 下的帮手（见下） | `scenes/main.tscn` |
 | `net/` | 联机：设备登录、配对 RPC、进房间、收发消息、掉线重连、内容下载、对方位置的插值。不引用界面和世界的任何脚本 | `lifeline_client.gd` |
 | `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
@@ -235,7 +235,11 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
-`main.gd` 现在有 2900 多行，页面流程都在里面。新的界面尽量写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往里加页面。
+`main.gd` 有三千多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）。
+
+`m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
+
+新的界面写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往 `main.gd` 里加页面。
 
 ### 实时 3D 舞台（`client/scripts/world3d/`）
 
@@ -366,7 +370,8 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
                          #   痕迹只记上一世 / 藏着的天赋要先出过那件事、一头宽一头窄 / 街坊记住的事只记一回不给东西 / v6 存档升级 / 住户本读归档的白名单
 npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
-                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
+                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报；
+                                              # unit_main_refs.gd 查帮手脚本里的 m.xxx 在 main.gd 上都有
                                               # unit_shaders.gd 把每个着色器读进来逼它编译。日志里出现 SCRIPT ERROR / SHADER ERROR，这个单测就算没过（端到端也一样）
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
@@ -395,5 +400,5 @@ CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校�
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
 - 离线推送通知没做。
 - 没有 iOS 导出。
-- `client/scripts/main.gd` 太大（2900 多行），页面流程、弹窗、联机回调混在一起，要一页一页拆出去。
+- `client/scripts/main.gd` 还是太大（三千行上下），正在一页一页拆出去：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页、结局页、行动按钮、事件弹窗还在里面。
 - 正式发布需要自己的 release keystore（`tools/make_release_keystore.sh` 生成，配进仓库 Secrets，见 [DEPLOY.md](DEPLOY.md)；不要提交到仓库）。

@@ -267,7 +267,9 @@ interface Rules {
   };
   /** [从几岁起, 每年掉多少] */
   aging: { body: number[][]; mind: number[][]; activeFactor: number };
-  daily: { bodyEnergy: number; charmTogether: number; luckFate: number; slotUse: number; needsUse?: number; wageFlags?: { [flag: string]: number }; wageFlagsFrom?: number; flagDuty?: { [flag: string]: FlagDuty } };
+  daily: { bodyEnergy: number; charmTogether: number; luckFate: number; slotUse: number; needsUse?: number; wageFlags?: { [flag: string]: number }; wageFlagsFrom?: number; flagDuty?: { [flag: string]: FlagDuty };
+    /** 早睡缓得过来：from 岁起，累狠了（精力不到 15）但在 before 这个钟点以前就睡下的，第二天精力是 energy，不是 65（sim.ts → lifeEndDay） */
+    earlyBed?: { from: number; before: number; energy: number } };
   check: { base: number; perPoint: number; luck: number; min: number; max: number; help: number };
   lifespan: {
     base: number; spread: number; body: number;
@@ -516,6 +518,8 @@ interface Actor {
   together?: boolean;
   /** 从第几段开始做的（日程会一直占到下班） */
   from?: number;
+  /** 睡下的时候这个人自己的钟（分钟，worldClock）。收工时拿它看是不是早睡（rules.yaml → daily.earlyBed）；旧存档没有，当晚睡 */
+  bed?: number;
   /** 这一段里这件事做了几遍：一段的分钟 × slotUse ÷ 行动的分钟。成长、需求、工钱都乘它 */
   scale?: number;
   /** 这件事是对门带着做的（means.ts）：钱记在带的人头上 */

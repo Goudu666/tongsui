@@ -1053,6 +1053,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   if (act.sleep) {
     a.asleep = true;
     a.until = null;
+    a.bed = worldClock(w, a); // 几点睡下的：早睡的人第二天缓得过来（sim.ts → lifeEndDay）
   } else if (act.duty) {
     a.until = SLOTS[worldDutySlots(worldDuty(s, c, role)!)[1]][1];
     w.dutyDone[role] = true;

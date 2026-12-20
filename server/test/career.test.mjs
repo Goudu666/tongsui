@@ -490,3 +490,49 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   assert.equal(JSON.stringify(s.persons.mei.peak), before, "走了的人不再更新");
   console.log("✓ 每天收工记最高：头一天就有 / 掉了还记着 / 长上去跟着走 / 不低于生来和现在 / 走了的不动");
 }
+
+// ---------- 早睡缓得过来（rules.yaml → daily.earlyBed，sim.ts → lifeEndDay） ----------
+// 实机 12-20：坐办公室的人天天精力见底、累着睡、第二天 65 起，怎么过都缓不过来。二十二岁以后，早早睡下的人第二天缓得过来大半
+{
+  const eb = C.rules.daily.earlyBed;
+  assert.ok(eb && eb.from === 22 && eb.energy > 65 && eb.energy < 90 && eb.before > 1110 && eb.before < 1320, `earlyBed 的数在晚上那一段里：${JSON.stringify(eb)}`);
+  const fresh = (age) => {
+    const s = G("lifeCreate")(29, C);
+    for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+    for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+    s.turn = turnAtAge(age);
+    G("worldStartDay")(s, C);
+    s.world.fate = { mirror: null, qing: null, mei: null };
+    return s;
+  };
+  const night = (age, energy, bed, asleep = true) => {
+    const s = fresh(age);
+    s.persons.qing.needs.energy = energy;
+    const a = s.world.actors.qing;
+    a.asleep = asleep;
+    if (bed !== undefined) a.bed = bed;
+    const day = G("lifeEndDay")(s, C).find((e) => e.kind === "day");
+    return { e: s.persons.qing.needs.energy, text: day.text };
+  };
+  assert.equal(night(25, 5, 1170).e, eb.energy, "累狠了、七点半就睡下：第二天缓得过来");
+  assert.equal(night(25, 5, eb.before).e, eb.energy, "正好卡在钟点上也算");
+  assert.equal(night(25, 5, 1290).e, 65, "累狠了、熬到九点半：第二天累一天");
+  assert.equal(night(25, 5, undefined).e, 65, "旧存档里睡下的人没有 bed：当晚睡");
+  assert.equal(night(25, 5, 1170, false).e, 65, "没睡下（到点才收工）：不算早睡");
+  assert.equal(night(25, 40, 1290).e, 90, "不累的人照旧 90");
+  assert.equal(night(25, 40, 1170).e, 90, "不累又早睡：还是 90，不往下掉");
+  assert.equal(night(15, 5, 1170).e, 65, "上学的年纪不管（那些年的日子是照原来的数校准的）");
+  assert.equal(night(21, 5, 1170).e, 65, "二十一岁还不算");
+  assert.match(night(25, 5, 1170).text, /早早|天刚黑|没熬夜|回来就睡/, "早睡的那一句不是「累得倒头就睡」");
+  // 真睡一回：睡下的时候记下这个人自己的钟
+  const s = fresh(25);
+  const bed = C.map.spots.find((x) => x.id === "bed_qing");
+  s.world.slot = 4;
+  s.world.minute = 1110;
+  Object.assign(s.world.actors.qing, { x: bed.at[0], y: bed.at[1] });
+  assert.equal(G("worldAct")(s, C, "qing", "bed_qing").error, null);
+  assert.ok(s.world.actors.qing.asleep && s.world.actors.qing.bed >= 1110 && s.world.actors.qing.bed <= eb.before, `晚上一到家就睡：记下 ${s.world.actors.qing.bed}`);
+  const back = J(s);
+  assert.equal(back.world.actors.qing.bed, s.world.actors.qing.bed, "存档里带着");
+  console.log(`✓ 早睡缓得过来：${eb.from} 岁起，累狠了但 ${Math.floor(eb.before / 60)} 点前睡下的第二天 ${eb.energy}，熬夜的 65，不累的 90 / 上学的年纪不管 / 旧存档当晚睡 / 睡下记钟点`);
+}

@@ -103,7 +103,7 @@
 | `T-GP-02` | 阶段「拉钩约定」核心规则与存档升级（Spec 2） | `[CLAUDE]` | `server/src/{promise,save,sim,world,pal,room,room_view}.ts`, `client/scripts/ui/{promise_ui,promise_card,life_scroll}.gd`, `client/scripts/net/**` | `LIFE_VERSION=11` / `OP.PROMISE=34` | `DONE` | 十二个钩、对门电脑会接也会先伸手、长卷上一根线一枚印。设计见 [`PROMISE.md`](../PROMISE.md) |
 | `T-GP-03` | 结局长卷一生回放 | `[CLAUDE]` | 音频、`client/scripts/main.gd`, `client/scripts/ui/life_scroll.gd`, 回放 UI | 无 | `DONE` | 已随 PR **`#124`** 合入 `main`（`17b4db2`） |
 | `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `PR_OPEN` | 对门赶到时单独盖印，见 #132、#128 |
-| `T-GP-05` | 关口纸带本事「提前预告」（18 岁起提前露一回，Spec 5） | `[CLAUDE]` / `[CODEX]` | `server/src/skill.ts`, `client/scripts/ui/goal_panel.gd` | `#119` | `TODO` | 源头见 `docs/SKILLS.md §八` |
+| `T-GP-05` | 关口纸带本事「提前预告」（18 岁起提前露一回，Spec 5） | `[CLAUDE]` | `client/scripts/ui/goal_panel.gd`, `client/scripts/main.gd`（接线） | `#119` | `DONE` | 点开纸带的「往后用得着」和收工页的「往后」一行；只动客户端，用的是服务器已有的 `skills.use`，没加 `soon` 字段。见 `docs/SKILLS.md` 第五节 |
 | `T-GP-06` | 成年期节奏优化评估与调参（45 岁前空日子过稀，Spec 5） | `[CODEX]` + `[CLAUDE]` | `content/rules.yaml` 或 `server/src/story.ts` + `tools/sprint.mjs` | `T-ENG-03` | `TODO` | 需先稳定 `sprint.mjs` 随机复现性再做 A/B |
 | `T-GP-07` | 需求圆表满格轻闪与整段 `worldFinish` 学成飘字 | `[CLAUDE]` | `client/scripts/ui/{hud,juice}.gd`, `server/src/world.ts` | `#119` | `TODO` | 见 `docs/JUICE.md §以后` 与 `docs/SKILLS.md §八` |
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |

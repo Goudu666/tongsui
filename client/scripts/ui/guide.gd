@@ -4,6 +4,7 @@ extends CanvasLayer
 ##      和「长大了」那张卡撞在同一天（12、18、30、60 岁）就并成一张（fx.card_hook）。
 ##   2. 主线路标：纸带上的「下一件事」在别的图上，就在去那儿的第一个出口上套一圈墨色的波纹，
 ##      出口不在画面里就贴着屏幕边一个「主」字的箭头。到了那张图、还没到那一段，脚下写一句「到了傍晚就在这儿」。
+##      今天该去的地方（上学、上班）要走的出口不在画面里，同样贴一个自己颜色、写着「去」的箭头（world.duty_mark）。
 ##   3. 小纸条：头一世的头几天，碰到第一次的事（第一次能定、第一次等 TA、第一次搭伴、第一次过完一天、第一道关口……）
 ##      贴一张小纸条说一句怎么玩。每条只出一次，记在 user://guide.cfg，点一下或者过几秒就收。
 ##   4. 过完一件主线，提示条写下一件在哪儿。
@@ -471,12 +472,20 @@ func _place_tip() -> void:
 
 func _draw_marks() -> void:
 	var world = main.world if main != null else null
-	if world == null or _target.is_empty() or main.modal.visible or main.screen.visible:
+	if world == null or main.modal.visible or main.screen.visible or main.offline_preview:
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()
 	var view := Rect2(Vector2.ZERO, main.ui.size)
 	var k := fmod(_t / 1.4, 1.0)
+	# 今天该去的地方（上学、上班）要走的那个出口、或者点位自己不在画面里：屏幕边上一个自己颜色的箭头
+	var duty: Dictionary = world.duty_mark()
+	if not duty.is_empty():
+		var seat := duty_seat(view, xf * (duty.at as Vector2), _edge_taken(view, xf), main.hud.inset)
+		if not seat.is_empty():
+			_duty_arrow(f, seat.at, bool(seat.left), str(duty.label))
+	if _target.is_empty():
+		return
 	if not _route_exit.is_empty():
 		var at: Vector2 = xf * Vector2(float(_route_exit.at[0]), float(_route_exit.at[1]) - 210.0)
 		if view.grow(-60.0).has_point(at):
@@ -503,11 +512,73 @@ func _tag(f: Font, center: Vector2, text: String) -> void:
 	_marks.draw_string(f, r.position + Vector2(14, 28), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.PAPER)
 
 
+## 屏幕边上已经贴着的圆（主线的「主」、对门的箭头）圆心在哪：日程的箭头要让开它们
+func _edge_taken(view: Rect2, xf: Transform2D) -> Array:
+	var out: Array = []
+	if not _route_exit.is_empty():
+		var at: Vector2 = xf * Vector2(float(_route_exit.at[0]), float(_route_exit.at[1]) - 210.0)
+		if not view.grow(-60.0).has_point(at):
+			out.append(_edge_center(view, at))
+	var pointer: Dictionary = main.hud.pointer
+	if not pointer.is_empty():
+		out.append(pointer.at)
+	return out
+
+
+## 贴着左右边的圆圆心在哪（主线和日程的箭头一个摆法）：at 是指着的那一点在屏幕上的位置
+func _edge_center(view: Rect2, at: Vector2) -> Vector2:
+	return edge_center(view, at, main.hud.inset)
+
+
+static func edge_center(view: Rect2, at: Vector2, inset: Vector2) -> Vector2:
+	var left := at.x < view.get_center().x
+	return Vector2(110.0 + inset.x if left else view.size.x - 110.0 - inset.y, clampf(at.y, 360.0, view.size.y - 260.0))
+
+
+## 日程的箭头摆在哪：at 是那一点在屏幕上的位置。还在画面里（左右各留 60）返回 {}，不画。
+## 贴着左右边、和主线的箭头一个摆法；那儿已经有别的圆（taken 里的圆心，90 以内算撞）就一格一格往下、往上让。
+## inset 是刘海让出来的左右两截（hud.inset）。纯函数，单测 unit_guide.gd
+static func duty_seat(view: Rect2, at: Vector2, taken: Array, inset: Vector2) -> Dictionary:
+	if at.x >= view.position.x + 60.0 and at.x <= view.end.x - 60.0:
+		return {}
+	var c := edge_center(view, at, inset)
+	for step in [0.0, 90.0, -90.0, 180.0, -180.0]:
+		var p := Vector2(c.x, clampf(c.y + float(step), 300.0, view.size.y - 200.0))
+		var free := true
+		for t in taken:
+			if (t as Vector2).distance_to(p) < 90.0:
+				free = false
+		if free:
+			return {"at": p, "left": at.x < view.get_center().x}
+	return {"at": c, "left": at.x < view.get_center().x}
+
+
+## 屏幕边上自己颜色的圆，尖儿朝那边，圆里一个「去」，里侧一小条写去干什么（「过桥上班」）
+func _duty_arrow(f: Font, c: Vector2, left: bool, label: String) -> void:
+	var color: Color = P.role_color(str(main.my_role))
+	var dir := Vector2(-1, 0) if left else Vector2(1, 0)
+	var r := 30.0 + sin(_t * 2.4) * 1.5
+	var tip := c + dir * (r + 22.0)
+	var side := Vector2(0, 15)
+	var base := c + dir * (r - 6.0)
+	_marks.draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), color)
+	_marks.draw_circle(c, r, color, true, -1.0, true)
+	_marks.draw_arc(c, r, 0, TAU, 32, P.INK, 2.5, true)
+	var w := f.get_string_size("去", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_marks.draw_string(f, c + Vector2(-w / 2.0, 11), "去", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, P.PAPER_HI)
+	if label == "":
+		return
+	var lw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
+	var box := Rect2(Vector2(c.x + r + 10.0 if left else c.x - r - 10.0 - lw - 20.0, c.y - 19.0), Vector2(lw + 20.0, 38.0))
+	_marks.draw_rect(Rect2(box.position + Vector2(3, 3), box.size), P.SHADE)
+	_marks.draw_rect(box, color)
+	_marks.draw_string(f, box.position + Vector2(10, 28), label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.PAPER_HI)
+
+
 ## 出口不在画面里：贴着左右边一个墨色的圆，写个「主」，尖儿朝那边
 func _edge_arrow(f: Font, view: Rect2, at: Vector2) -> void:
 	var left := at.x < view.get_center().x
-	var y := clampf(at.y, 360.0, view.size.y - 260.0)
-	var c := Vector2(110.0 + main.hud.inset.x if left else view.size.x - 110.0 - main.hud.inset.y, y)
+	var c := _edge_center(view, at)
 	var dir := Vector2(-1, 0) if left else Vector2(1, 0)
 	var r := 30.0 + sin(_t * 2.4) * 1.5
 	var tip := c + dir * (r + 22.0)

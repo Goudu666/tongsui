@@ -105,6 +105,9 @@ func _run() -> void:
 		_ok(Director.STAGE_FILE.has(st), "STAGE_ORDER 里的阶段 %s 不在导演的 STAGE_FILE 里" % st)
 	for prop in Observer.READS:
 		_ok(_declares(main_src, "var", prop), "main.gd 里没有属性 %s 了（见 main_observer.gd 的 READS）" % prop)
+	var replay_src := FileAccess.get_file_as_string("res://scripts/ui/life_replay.gd")
+	for prop in Observer.REPLAY_PROPS:
+		_ok(_declares(replay_src, "var", prop), "life_replay.gd 里没有属性 %s 了（见 main_observer.gd 的 REPLAY_PROPS）" % prop)
 	for sig in Observer.SIGNALS:
 		_ok(_declares(net_src, "signal", sig), "lifeline_client.gd 里没有信号 %s 了（见 main_observer.gd 的 SIGNALS）" % sig)
 		_ok(handlers.has("_on_" + sig), "main_observer.gd 少了 _on_%s" % sig)

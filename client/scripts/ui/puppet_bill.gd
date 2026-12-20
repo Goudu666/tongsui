@@ -45,7 +45,7 @@ func refresh(main: Node, recent: Array) -> void:
 	var me: String = main.my_role
 	var mine: Array = w.unlocks.get(me, [])
 	var theirs: Array = w.unlocks.get(main._other(), [])
-	var left: float = main._time_left(main.last_world.get("actors", {}).get(me, {}))
+	var left: float = main.dock.time_left(main.last_world.get("actors", {}).get(me, {}))
 	var alone: bool = main.last_world.get("actors", {}).get(main._other()) == null
 	var sig := str([w.age, w.slot, mine, theirs, alone, left, recent])
 	if sig == _signature:
@@ -92,7 +92,7 @@ func refresh(main: Node, recent: Array) -> void:
 		var aid := str(a.id)
 		var trial := aid == "puppet_try"
 		var title := "伸手比只兔子" if trial else str(a.label)
-		var desc := "顺手的事" if trial else " · ".join(ActionText.act_cost(a, left, main._needs_factor(a)))
+		var desc := "顺手的事" if trial else " · ".join(ActionText.act_cost(a, left, main.dock.needs_factor(a)))
 		var blocked := bool(a.get("_late", false))
 		if blocked:
 			desc = ActionText.late_text(a)

@@ -274,6 +274,7 @@ function worldStartDay(s: LifeState, c: Content) {
     actors[r] = { x: bx, y: bed.at[1], action: null, spot: null, until: null, asleep: false };
     var st = persons[r].stats;
     persons[r].dayStart = { body: st.body, mind: st.mind, charm: st.charm, luck: st.luck };
+    persons[r].dayMoney = persons[r].money;
   }
 
   // 命运给今天准备的事：mirror 一件（两人都在世时），每人 solo 一件。要走到对的地方才会发生。

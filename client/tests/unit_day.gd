@@ -118,6 +118,30 @@ func _card() -> void:
 	DayCard.build(old, {"gains": {"qing": {}}}, "qing", "mei", {})
 	_check(old.get_child_count() == 1, "旧服务器的那一条照样摆得出来")
 	old.free()
+	# 兜里净多了多少（服务器的 money）：上了一天班什么也没长，进账顶替「没长什么」；长了东西就跟在后面；攒钱的线上写过了不说第二遍
+	var was_grown: bool = DayCard.Money.grown
+	DayCard.Money.set_age(25)
+	var said := func(e2: Dictionary) -> Array:
+		var b2 := VBoxContainer.new()
+		DayCard.build(b2, e2, "qing", "mei", {})
+		var lines: Array = []
+		for c in b2.get_children():
+			if c is Label:
+				lines.append((c as Label).text)
+		b2.free()
+		return lines
+	var work: Array = said.call({"gains": {"qing": {}}, "money": {"qing": 24}})
+	_check(work == ["这一年攒下 7200 块。"], "上了一天班：只写进账，不写没长什么：%s" % str(work))
+	var both: Array = said.call({"gains": {"qing": {"mind": 0.4}}, "money": {"qing": 24, "mei": 3}})
+	_check(both == ["这一天你长了：心智 +4", "这一年攒下 7200 块。"], "长了东西：进账跟在后面，对门的钱不写：%s" % str(both))
+	var out: Array = said.call({"gains": {"qing": {}}, "money": {"qing": -2}})
+	_check(out == ["这一天没长什么，日子照样过去。", "这一年往外花了 600 块。"], "只花没挣：%s" % str(out))
+	var bar_e := {"gains": {"qing": {}}, "money": {"qing": 24}, "goal": {"qing": {"title": "安家", "turns": 2, "line": "攒够首付", "unit": "块", "have0": 126, "have": 150, "need": 200, "ok": false, "pace": 3}}}
+	var on_bar: Array = said.call(bar_e)
+	_check(not "".join(on_bar).contains("攒下") and on_bar[0].begins_with("这一天没长什么"), "攒钱的线上已经写着今天 +7200 块：不说第二遍：%s" % str(on_bar))
+	bar_e.goal.qing.unit = "分"
+	_check("".join(said.call(bar_e)).contains("这一年攒下 7200 块。"), "下一道关不是攒钱：照说")
+	DayCard.Money.grown = was_grown
 
 
 ## 点位菜单：菜单按 spots[].actions 的顺序列出这个人现在看得见的几件；不在钟点上的也列着、带 _late；默认是头一件现在就能做的

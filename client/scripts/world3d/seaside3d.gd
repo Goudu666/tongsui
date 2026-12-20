@@ -1,0 +1,570 @@
+extends "res://scripts/world3d/set3d.gd"
+## 海边（content/maps/seaside.yaml，宽 38 米）的实时 3D：新海诚式碧蓝海滨夏景。
+## 严格对齐 seaside.yaml 的区域、出口、点位横坐标（100 世界像素 = 1 米，人走线 Z = 0，地面 Y = 0）：
+##   - sea_street (0..7.0)：石砌海堤、回程车站牌（to_home 1.2）、贝壳海螺摊子（shell_stall 4.2，登记 _dry 与 open_dry）、贝壳风铃与串灯
+##   - sand (7.0..19.0)：金黄沙滩、红白条纹遮阳伞与躺椅（props.umbrellas 9.0）、游泳区红旗（sea_swim 11.5）、沙堡小桶铲子（sand_pile 16.5）
+##   - rocks (19.0..26.0)：海边暗色礁石与退潮水洼（tide_pool 22.5）
+##   - pier (26.0..32.0)：木桩长栈桥伸入碧蓝大海（pier_end 29.5）、钓鱼木桶钓竿（angler 30.5）、暖色栈桥灯柱
+##   - inn (32.0..38.0)：海边两层老式招待所剖面敞厅（餐桌 inn_table 34.0、木床与台灯 inn_bed 36.5，登记 _dry 与 open_dry）、
+##     窗边随风轻摆的白纱帘、二楼阳台晒救生圈与毛巾（props.swim_ring 35.0）
+## 远景：宽阔碧蓝海水（river_water.gdshader）、远方红白灯塔岬角、缓慢漂移的货轮、高处绕飞的小海鸥。
+
+const WATER := preload("res://shaders/3d/river_water.gdshader")
+
+const W := 38.0
+const SEA_Y := -0.38
+const SEA_Z0 := -2.65
+const SEA_FAR := -95.0
+const MAX_LAMPS := 8
+
+var _water_mat: ShaderMaterial
+var _foam: Node3D
+var _curtain: Node3D
+var _chimes: Node3D
+var _umbrellas: Node3D
+var _ship: Node3D
+var _ring_float: Node3D
+var _gulls: Array = []          ## [Node3D, 圆心, 半径, 速度, 相位]
+var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
+var _t := 0.0
+
+
+func build(_sc: Dictionary, p_look: String, season: String) -> void:
+	_rng.seed = 20261220
+	look = p_look
+	_materials()
+	_begin()
+	_ground()
+	_sea_street(0.0, 7.0)
+	_beach(7.0, 19.0)
+	_rocks(19.0, 26.0)
+	_pier(26.0, 32.0)
+	_inn(32.0, 38.4)
+	_headland_and_lighthouse()
+	_string_lights()
+	_commit(self)
+	_ocean()
+	_beach_umbrellas()
+	_dynamic_details()
+	_era_details()
+	set_look(look)
+	set_season(season)
+
+
+func _materials() -> void:
+	extra_mats = {
+		"sand": [6, "#e8cfa0", "#000000", Vector2.ONE, 0.94, 0.55, 0.0, 0.14, 0.0],
+		"wet_sand": [6, "#b4976b", "#000000", Vector2.ONE, 0.34, 0.4, 0.0, 0.12, 0.0],
+		"seawall": [2, "#aba497", "#736e65", Vector2(0.55, 0.32), 0.86, 0.9, 0.3, 0.1, 0.0],
+		"rock_dark": [6, "#4e565e", "#000000", Vector2.ONE, 0.88, 1.25, 0.28, 0.18, 0.0],
+		"rock_wet": [6, "#384148", "#000000", Vector2.ONE, 0.36, 1.1, 0.22, 0.15, 0.0],
+		"wood_pier": [10, "#8f6f52", "#594331", Vector2(0.14, 1.0), 0.82, 0.85, 0.24, 0.12, 0.0],
+		"stripe_red": [7, "#d94a46", "#f8f3e9", Vector2(0.28, 1.0), 0.86, 0.35, 0.05, 0.0, 0.0],
+		"stripe_blue": [7, "#2f7da3", "#f4f6f8", Vector2(0.28, 1.0), 0.85, 0.35, 0.05, 0.0, 0.0],
+		"inn_wall": [6, "#efe8d8", "#000000", Vector2.ONE, 0.88, 0.55, 0.18, 0.08, 0.0],
+		"inn_trim": [0, "#3b7fa1", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.0],
+		"inn_roof": [11, "#9a5042", "#000000", Vector2(0.22, 0.26), 0.72, 1.0, 0.2, 0.1, 0.0],
+		"quilt": [7, "#64a7cc", "#f4f7f9", Vector2(0.32, 1.0), 0.9, 0.25, 0.0, 0.0, 0.0],
+		"foam": [0, "#eef9ff", "#000000", Vector2.ONE, 0.55, 0.0, 0.0, 0.0, 0.0],
+		"curtain": [0, "#faf8f4", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
+		"prop_col": [0, "#ffffff", "#000000", Vector2.ONE, 0.55, 0.0, 0.0, 0.0, 0.0],
+		"bulb_sea": [0, "#fff2cf", "#000000", Vector2.ONE, 0.35, 0.0, 0.0, 0.0, 0.0],
+		"beacon_sea": [0, "#fff3c2", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.0],
+		"rope": [0, "#b89f72", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
+		"brass": [0, "#d2a24a", "#000000", Vector2.ONE, 0.32, 0.1, 0.0, 0.0, 0.78],
+	}
+	extra_glow = {
+		"bulb_sea": [4.6, "#ffd490"],
+		"beacon_sea": [6.5, "#ffe4a0"],
+	}
+
+
+# ======================================================================
+# 海岸地基
+# ======================================================================
+
+func _ground() -> void:
+	# 左边海边街水泥地与石砌海堤
+	bx("concrete", -10.0, 7.2, -0.35, 0.0, -2.55, 10.0)
+	bx("seawall", -10.0, 7.2, SEA_Y - 0.5, 0.08, -2.75, -2.35)
+	bx("seawall", -10.0, 7.2, -0.35, 0.04, 1.85, 2.1)
+	# 下沙滩的三级石阶
+	for s in 3:
+		bx("seawall", 6.6 + s * 0.25, 7.2 + s * 0.25, -0.05, 0.02 - s * 0.015, -1.8, 1.5)
+	# 招待所门口海滨平台
+	bx("seawall", 31.8, 48.0, -0.35, 0.0, -5.2, 10.0)
+	bx("seawall", 31.4, 48.0, SEA_Y - 0.5, 0.06, -5.45, -5.05)
+
+
+# ======================================================================
+# 海边的街（0..7.0）：车站牌、贝壳海螺摊子（登记 _dry 与 open_dry）
+# ======================================================================
+
+func _sea_street(x0: float, x1: float) -> void:
+	# 坐车回家车站牌（to_home = 1.2）
+	cyl("inn_trim", Vector3(1.15, 0.0, -1.95), 0.035, 0.035, 2.38, 8)
+	bx("inn_trim", 0.65, 1.65, 1.96, 2.28, -2.0, -1.93)
+	_label("← 车站", Vector3(1.15, 2.12, -1.92), 0.0056, Color("#f6f2ea"))
+	# 矮石栏与海边小长椅
+	for px in [-2.0, 0.2, 2.4, 6.2]:
+		bx("seawall", float(px) - 0.14, float(px) + 0.14, 0.08, 0.88, -2.66, -2.4)
+	bx("inn_trim", -2.0, 2.4, 0.72, 0.8, -2.57, -2.49)
+	# 贝壳海螺摊子（shell_stall = 4.2，shell_seller = 3.6）
+	var sx0 := 3.0
+	var sx1 := 5.6
+	for px in [sx0 + 0.08, sx1 - 0.08]:
+		for pz in [-2.45, -0.95]:
+			cyl("wood_pier", Vector3(float(px), 0.0, float(pz)), 0.042, 0.038, 2.25 if pz > -1.5 else 2.52, 8)
+	bc("stripe_blue", Vector3((sx0 + sx1) * 0.5, 2.42, -1.7), Vector3(sx1 - sx0 + 0.35, 0.05, 1.95), 0.0, deg_to_rad(8.5))
+	bx("stripe_blue", sx0 - 0.12, sx1 + 0.12, 2.08, 2.3, -0.95, -0.9)
+	bx("wood_light", sx0 + 0.18, sx1 - 0.18, 0.0, 0.78, -2.25, -1.35)
+	# 摊上摆满五彩贝壳与大粉海螺
+	var shell_cols := [Color("#f7dfd0"), Color("#f5b6a8"), Color("#e8edf2"), Color("#f0cc8b"), Color("#d2b0dc")]
+	for i in 16:
+		var sp := Vector3(sx0 + 0.38 + float(i % 8) * 0.27, 0.8, -2.05 + (0.0 if i < 8 else 0.42))
+		var sc: Color = shell_cols[i % shell_cols.size()]
+		cyl("prop_col", sp, 0.085, 0.035, 0.1, 8, sc)
+	# 看板「贝壳 海螺」
+	bx("inn_wall", 3.55, 5.05, 2.5, 2.86, -1.04, -0.98)
+	_label("贝壳  海螺", Vector3(4.3, 2.68, -0.97), 0.0052, Color("#2c6888"))
+	_add_lamp(Vector3(4.3, 2.15, -1.55), Color(1.0, 0.82, 0.56), 6.5, 1.4, 0.2)
+	# 贝壳摊子登记敞口防雨雪
+	open_dry.append(_dry_lo.size())
+	_dry(Vector3(sx0, -0.05, -2.45), Vector3(sx1, 2.28, -0.95))
+	# 一边立一个旧木板沙滩入口拱柱
+	cyl("wood_pier", Vector3(x1 - 0.15, 0.0, -2.3), 0.08, 0.07, 2.4, 8)
+	# 远端一间海滨小报亭剪影增加左景层次
+	bx("inn_wall", -3.8, -1.2, 0.0, 2.6, -2.5, -0.8)
+	bc("inn_roof", Vector3(-2.5, 2.75, -1.65), Vector3(2.9, 0.1, 2.1), 0.0, deg_to_rad(10.0))
+	bx("inn_trim", -3.4, -1.6, 1.0, 2.0, -0.82, -0.76)
+
+
+# ======================================================================
+# 沙滩（7.0..19.0）：金黄沙滩、湿沙浪线、救生员红旗、沙堡
+# ======================================================================
+
+func _beach(x0: float, x1: float) -> void:
+	# 主金黄沙滩（人走线 Z = 0 在平缓沙滩上）
+	bx("sand", x0 - 0.3, x1 + 0.8, -0.35, -0.01, -3.2, 12.0)
+	# 靠近海浪的微湿斜坡沙滩
+	bc("wet_sand", Vector3((x0 + x1) * 0.5, -0.19, -3.55), Vector3(x1 - x0 + 1.4, 0.16, 2.4), 0.0, deg_to_rad(-8.5))
+	# 游泳区红旗（sea_swim = 11.5，救生员在 13.0）
+	cyl("bamboo", Vector3(12.6, -0.02, -2.75), 0.028, 0.022, 2.65, 6)
+	bx("sign_red", 12.62, 13.28, 2.15, 2.55, -2.78, -2.73)
+	# 沙滩救生圈架（梅版红白点缀）
+	cyl("wood_pier", Vector3(13.85, -0.02, -2.35), 0.055, 0.05, 1.45, 8)
+	_ring_b("prop_col", Vector3(13.85, 1.02, -2.28), 0.3, 0.068, Basis())
+	for k in 4:
+		var a := float(k) * PI * 0.5
+		bc("sign_red", Vector3(13.85 + cos(a) * 0.3, 1.02 + sin(a) * 0.3, -2.28), Vector3(0.16, 0.16, 0.16), a)
+	# 沙堡与塑料小桶铲子（sand_pile = 16.5）
+	var cx := 16.5
+	var cz := -1.25
+	bx("sand", cx - 0.55, cx + 0.55, -0.02, 0.24, cz - 0.45, cz + 0.45)
+	for tx in [cx - 0.42, cx + 0.42]:
+		for tz in [cz - 0.34, cz + 0.34]:
+			cyl("sand", Vector3(float(tx), 0.22, float(tz)), 0.14, 0.12, 0.32, 10)
+			cyl("sand", Vector3(float(tx), 0.54, float(tz)), 0.16, 0.16, 0.07, 10)
+	cyl("sand", Vector3(cx, 0.22, cz), 0.2, 0.17, 0.52, 12)
+	cyl("sign_red", Vector3(cx, 0.74, cz), 0.015, 0.01, 0.26, 6)
+	bx("sign_red", cx + 0.01, cx + 0.18, 0.88, 0.99, cz - 0.01, cz + 0.01)
+	cyl("prop_col", Vector3(cx + 0.78, -0.02, cz + 0.12), 0.11, 0.14, 0.22, 10, Color("#2f92c8"))
+	tube("prop_col", PackedVector3Array([Vector3(cx - 0.72, 0.02, cz + 0.25), Vector3(cx - 0.52, 0.28, cz + 0.2)]), 0.014, 4)
+	# 散落的贝壳与卵石点缀沙滩
+	for i in 22:
+		var rx := _rng.randf_range(x0 + 0.5, x1 - 0.5)
+		var rz := _rng.randf_range(-2.3, 2.2)
+		cyl("prop_col", Vector3(rx, -0.01, rz), 0.055, 0.03, 0.03, 6, Color("#f2e4cf") if i % 2 == 0 else Color("#d2b89a"))
+
+
+# ======================================================================
+# 礁石与退潮水洼（19.0..26.0，tide_pool = 22.5）
+# ======================================================================
+
+func _rocks(x0: float, x1: float) -> void:
+	# 礁石底座沙滩延伸
+	bx("wet_sand", x0 - 0.2, x1 + 0.4, -0.35, -0.04, -4.6, 8.0)
+	# 低平岸边石块（人行线保持畅通）
+	var rock_pts := [
+		[19.5, -2.0, 1.3, 0.65, 1.0], [20.6, -2.6, 1.8, 0.95, 1.4],
+		[21.6, -3.5, 1.5, 0.78, 1.2], [23.8, -2.9, 1.9, 1.05, 1.4],
+		[24.9, -2.2, 1.4, 0.72, 1.1], [25.6, -3.6, 1.2, 0.62, 1.0],
+		[20.2, 2.35, 1.1, 0.42, 0.9], [23.4, 2.55, 1.3, 0.48, 0.95],
+	]
+	for rp in rock_pts:
+		var rx := float(rp[0])
+		var rz := float(rp[1])
+		var rw := float(rp[2])
+		var rh := float(rp[3])
+		var rd := float(rp[4])
+		bc("rock_dark" if rz > -1.0 else "rock_wet", Vector3(rx, rh * 0.35 - 0.08, rz), Vector3(rw, rh, rd), _rng.randf_range(-0.4, 0.4), _rng.randf_range(-0.1, 0.1))
+		bc("rock_dark", Vector3(rx + rw * 0.18, rh * 0.62 - 0.08, rz - rd * 0.12), Vector3(rw * 0.62, rh * 0.55, rd * 0.6), _rng.randf_range(-0.5, 0.5))
+	# 退潮水洼（tide_pool = 22.5）：围着一圈小礁石、碧青色浅水盘、橘色小海星
+	var px := 22.5
+	var pz := -1.85
+	cyl("rock_wet", Vector3(px, -0.05, pz), 1.12, 1.05, 0.11, 16)
+	cyl("water", Vector3(px, 0.06, pz), 0.92, 0.92, 0.015, 16, Color(0.5, 1.15, 1.35))
+	cyl("prop_col", Vector3(px + 0.32, 0.075, pz + 0.16), 0.075, 0.025, 0.022, 5, Color("#e87556"))
+	cyl("prop_col", Vector3(px - 0.28, 0.075, pz - 0.18), 0.055, 0.02, 0.02, 5, Color("#f0a25a"))
+
+
+# ======================================================================
+# 木桩长栈桥（26.0..32.0，pier_end = 29.5，angler = 30.5）
+# ======================================================================
+
+func _pier(x0: float, x1: float) -> void:
+	# 衔接石板岸边
+	bx("seawall", x0 - 0.4, x1 + 0.2, -0.35, 0.02, -2.55, 3.0)
+	# 木栈桥主体（从 Z = -2.2 一直伸向碧蓝大海 Z = -14.8）
+	var px0 := 27.6
+	var px1 := 31.1
+	var pz0 := -14.8
+	var pz1 := -0.45
+	# 一根根横向栈桥木板（层次分明）
+	var z := pz1
+	while z >= pz0:
+		bx("wood_pier", px0, px1, 0.04, 0.12, z - 0.26, z, Color.WHITE.darkened(_rng.randf() * 0.09))
+		z -= 0.31
+	# 桥下承重横梁与木桩
+	for bx_l in [px0 + 0.28, px1 - 0.28]:
+		bx("wood", float(bx_l) - 0.08, float(bx_l) + 0.08, -0.2, 0.05, pz0, pz1)
+		var pz := -1.8
+		while pz >= pz0:
+			cyl("wood", Vector3(float(bx_l), SEA_Y - 1.2, pz), 0.12, 0.105, 2.55, 8)
+			pz -= 2.6
+	# 栈桥两侧木桩与垂坠麻绳栏杆
+	for side_x in [px0 + 0.16, px1 - 0.16]:
+		var pz := -1.8
+		while pz >= pz0:
+			if pz > pz0:
+				_rope(Vector3(float(side_x), 0.92, pz), Vector3(float(side_x), 0.92, maxf(pz0, pz - 2.6)), 0.14)
+			pz -= 2.6
+	# 桥头暖色航标木灯柱
+	cyl("wood", Vector3(px0 + 0.22, 0.12, pz0 + 0.3), 0.075, 0.06, 2.55, 8)
+	bx("bulb_sea", px0 + 0.12, px0 + 0.32, 2.62, 2.86, pz0 + 0.2, pz0 + 0.4)
+	_add_lamp(Vector3(px0 + 0.22, 2.5, pz0 + 0.3), Color(1.0, 0.8, 0.48), 9.0, 1.5, 0.0)
+	# 钓鱼的木桶与竹钓竿（angler = 30.5）
+	cyl("prop_col", Vector3(30.55, 0.12, -1.65), 0.16, 0.18, 0.34, 10, Color("#4f87ad"))
+	tube("bamboo", PackedVector3Array([Vector3(30.55, 0.2, -1.5), Vector3(30.55, 1.45, -3.1), Vector3(30.55, 1.95, -4.4)]), 0.018, 5, 0.006)
+	# 桥口木牌
+	bx("wood_pier", 27.6, 28.4, 0.12, 0.72, -1.9, -1.78)
+
+
+func _rope(a: Vector3, b: Vector3, sag: float) -> void:
+	var pts := PackedVector3Array()
+	for i in 11:
+		var t := float(i) / 10.0
+		var p := a.lerp(b, t)
+		p.y -= sag * 4.0 * t * (1.0 - t)
+		pts.append(p)
+	tube("rope", pts, 0.022, 5)
+
+
+# ======================================================================
+# 招待所两层剖面（32.0..38.4）：餐桌(34.0)、木床(36.5)、二楼阳台晒救生圈(35.0)
+# ======================================================================
+
+func _inn(x0: float, x1: float) -> void:
+	var z_front := -0.9
+	var z_back := -4.7
+	var h1 := 3.05
+	var h2 := 6.0
+	# 一层敞开剖面屋（登记 _dry 与 open_dry）
+	bx("inn_wall", x0, x1, 0.0, h1, z_back - 0.2, z_back)
+	bx("inn_wall", x0 - 0.18, x0, 0.0, h1, z_back, z_front)
+	bx("inn_wall", x1, x1 + 0.18, 0.0, h1, z_back, z_front)
+	bx("inn_wall", x0, x1, h1 - 0.08, h1 + 0.08, z_back, z_front)
+	bx("concrete", x0, x1, -0.02, 0.03, z_back, z_front + 0.4)
+	# 前脸墙垛（只包两端柱子，正中大敞口方便看清屋内）
+	bx("inn_wall", x0, x0 + 0.35, 0.0, h1, z_front - 0.18, z_front + 0.04)
+	bx("inn_wall", x1 - 0.35, x1, 0.0, h1, z_front - 0.18, z_front + 0.04)
+	bx("inn_trim", x0 + 0.35, x1 - 0.35, h1 - 0.18, h1, z_front - 0.12, z_front + 0.05)
+	open_dry.append(_dry_lo.size())
+	_dry(Vector3(x0 + 0.08, -0.05, z_back + 0.05), Vector3(x1 - 0.08, h1 - 0.1, z_front - 0.05))
+	# 后墙海景小窗（夜里透暖光）
+	bx("glass", 33.4, 34.8, 1.35, 2.25, z_back + 0.01, z_back + 0.04, Color(0.2, 0.4, 0.8))
+	bx("inn_trim", 33.34, 34.86, 1.3, 1.36, z_back + 0.02, z_back + 0.08)
+	bx("inn_trim", 33.34, 34.86, 2.24, 2.3, z_back + 0.02, z_back + 0.08)
+	# 餐桌区（inn_table = 34.0）
+	bx("wood_light", 33.4, 34.65, 0.72, 0.78, -2.55, -1.7)
+	for lx in [33.52, 34.52]:
+		for lz in [-2.42, -1.82]:
+			bx("wood", float(lx) - 0.03, float(lx) + 0.03, 0.03, 0.72, float(lz) - 0.03, float(lz) + 0.03)
+	for sx in [33.15, 34.85]:
+		bx("wood_light", float(sx) - 0.18, float(sx) + 0.18, 0.4, 0.45, -2.28, -1.96)
+		bx("wood", float(sx) - 0.12, float(sx) + 0.12, 0.03, 0.4, -2.22, -2.02)
+	# 桌上暖水瓶与瓷碗
+	cyl("prop_col", Vector3(33.78, 0.78, -2.18), 0.065, 0.055, 0.28, 8, Color("#d45349"))
+	cyl("metal_white", Vector3(34.25, 0.78, -2.05), 0.085, 0.06, 0.075, 10)
+	# 木床与小书桌区（inn_bed = 36.5）
+	bx("wood_pier", 35.65, 37.55, 0.03, 0.42, -3.55, -2.4)
+	bx("wood_pier", 37.48, 37.6, 0.03, 0.92, -3.55, -2.4)
+	bx("quilt", 35.68, 37.12, 0.42, 0.58, -3.5, -2.45)
+	bx("curtain", 37.08, 37.44, 0.48, 0.66, -3.3, -2.65)
+	# 床边小书桌与暖黄台灯
+	bx("wood_light", 35.3, 35.62, 0.52, 0.56, -3.65, -3.2)
+	bx("wood", 35.34, 35.58, 0.03, 0.52, -3.6, -3.25)
+	cyl("brass", Vector3(35.46, 0.56, -3.42), 0.07, 0.04, 0.16, 8)
+	cyl("bulb_sea", Vector3(35.46, 0.72, -3.42), 0.11, 0.06, 0.12, 10)
+	# 屋里两盏暖灯
+	_add_lamp(Vector3(34.0, 2.55, -2.0), Color(1.0, 0.84, 0.58), 6.5, 1.5, 0.25)
+	_add_lamp(Vector3(36.1, 1.25, -2.8), Color(1.0, 0.78, 0.46), 5.0, 1.35, 0.2)
+	# 牌匾「海滨招待所」
+	bx("inn_trim", 33.7, 36.7, h1 - 0.06, h1 + 0.42, z_front + 0.05, z_front + 0.13)
+	_label("海滨招待所", Vector3(35.2, h1 + 0.18, z_front + 0.14), 0.0068, Color("#fff6e4"))
+	# 二层楼体与海风阳台（props.swim_ring = 35.0）
+	bx("inn_wall", x0, x1, h1 + 0.08, h2, z_back - 0.2, z_front - 0.55)
+	for wx in [33.1, 35.4]:
+		window(float(wx), h1 + 1.05, 1.15, 1.35, z_front - 0.55)
+	# 阳台地板与蓝白栏杆
+	bx("concrete", x0 - 0.1, x1 + 0.1, h1 + 0.04, h1 + 0.18, z_front - 0.55, z_front + 0.48)
+	bx("inn_trim", x0 - 0.08, x1 + 0.08, h1 + 1.02, h1 + 1.12, z_front + 0.36, z_front + 0.46)
+	var rx := x0
+	while rx <= x1 + 0.05:
+		bx("inn_trim", rx - 0.025, rx + 0.025, h1 + 0.18, h1 + 1.02, z_front + 0.38, z_front + 0.44)
+		rx += 0.42
+	# 阳台上晒着两个救生圈（一个红白，一个蓝白）与毛巾
+	_ring_b("prop_col", Vector3(34.65, h1 + 0.72, z_front + 0.5), 0.26, 0.058, Basis())
+	bc("sign_red", Vector3(34.65, h1 + 0.98, z_front + 0.5), Vector3(0.14, 0.12, 0.14))
+	_ring_b("prop_col", Vector3(35.38, h1 + 0.72, z_front + 0.5), 0.24, 0.055, Basis())
+	bc("inn_trim", Vector3(35.38, h1 + 0.96, z_front + 0.5), Vector3(0.14, 0.12, 0.14))
+	bx("stripe_red", 36.2, 36.9, h1 + 0.46, h1 + 1.08, z_front + 0.46, z_front + 0.5)
+	# 红瓦双坡屋顶
+	bc("inn_roof", Vector3((x0 + x1) * 0.5, h2 + 0.62, -2.05), Vector3(x1 - x0 + 0.6, 0.12, 3.0), 0.0, deg_to_rad(24.0))
+	bc("inn_roof", Vector3((x0 + x1) * 0.5, h2 + 0.62, -3.75), Vector3(x1 - x0 + 0.6, 0.12, 3.0), 0.0, deg_to_rad(-24.0))
+	bx("concrete", x0 - 0.3, x1 + 0.3, h2 + 1.18, h2 + 1.32, -3.0, -2.8)
+
+
+# ======================================================================
+# 远方海角礁石与红白条纹灯塔
+# ======================================================================
+
+func _headland_and_lighthouse() -> void:
+	# 右远方岬角（X = 48, Z = -68）
+	bc("rock_dark", Vector3(48.0, 1.4, -68.0), Vector3(18.0, 4.2, 11.0))
+	bc("rock_dark", Vector3(44.0, 0.6, -63.0), Vector3(10.0, 2.4, 7.5))
+	# 红白相间小灯塔
+	var lx := 49.0
+	var lz := -66.5
+	cyl("inn_wall", Vector3(lx, 3.2, lz), 1.45, 1.25, 3.2, 12)
+	cyl("sign_red", Vector3(lx, 6.4, lz), 1.25, 1.1, 2.4, 12)
+	cyl("inn_wall", Vector3(lx, 8.8, lz), 1.1, 0.95, 2.6, 12)
+	cyl("sign_red", Vector3(lx, 11.4, lz), 0.95, 0.85, 1.6, 12)
+	cyl("beacon_sea", Vector3(lx, 13.0, lz), 0.72, 0.72, 1.35, 12)
+	cyl("sign_red", Vector3(lx, 14.35, lz), 0.95, 0.08, 1.5, 12)
+
+
+# ======================================================================
+# 海滨串联小暖灯
+# ======================================================================
+
+func _string_lights() -> void:
+	# 海边街与招待所檐边两段暖色灯串
+	var spans := [[0.4, 6.0, 2.45, -1.55], [27.7, 32.0, 2.55, -1.45]]
+	for sp in spans:
+		var a := Vector3(float(sp[0]), float(sp[2]), float(sp[3]))
+		var b := Vector3(float(sp[1]), float(sp[2]), float(sp[3]))
+		_wire(a, b, 0.25)
+		var n := 6
+		for k in range(1, n):
+			var t := float(k) / float(n)
+			var p := a.lerp(b, t)
+			p.y -= 0.25 * 4.0 * t * (1.0 - t)
+			tube("metal", PackedVector3Array([p, p - Vector3(0, 0.1, 0)]), 0.005, 3)
+			cyl("bulb_sea", p - Vector3(0, 0.2, 0), 0.04, 0.042, 0.1, 8)
+	_add_lamp(Vector3(1.8, 2.1, -1.55), Color(1.0, 0.8, 0.5), 7.5, 1.3, 0.15)
+	_add_lamp(Vector3(31.8, 2.35, -1.3), Color(1.0, 0.8, 0.5), 7.5, 1.35, 0.15)
+
+
+# ======================================================================
+# 碧蓝大海、红白条纹遮阳伞、动效元素
+# ======================================================================
+
+func _ocean() -> void:
+	_water_mat = ShaderMaterial.new()
+	_water_mat.shader = WATER
+	_water_mat.set_shader_parameter("deep", Color("#0b5d7e"))
+	_water_mat.set_shader_parameter("murk", Color("#1b91aa"))
+	_water_mat.set_shader_parameter("bank_col", Color("#0e4a66"))
+	_water_mat.set_shader_parameter("far_z", SEA_FAR)
+	_water_mat.set_shader_parameter("refl", 1.6)
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(140.0, 100.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = _water_mat
+	mi.position = Vector3(24.0, SEA_Y, (SEA_Z0 + SEA_FAR) * 0.5)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.name = "ocean_water"
+	add_child(mi)
+
+
+func _beach_umbrellas() -> void:
+	_umbrellas = Node3D.new()
+	add_child(_umbrellas)
+	_begin()
+	# 红白条纹遮阳伞与躺椅（umbrellas prop = 9.0，留出 11.5..13.5 游泳入口）
+	var us := [[8.3, -1.85], [9.8, -1.65], [14.7, -1.8]]
+	for u in us:
+		var ux := float(u[0])
+		var uz := float(u[1])
+		cyl("bamboo", Vector3(ux, -0.02, uz), 0.032, 0.028, 2.25, 6)
+		cyl("stripe_red", Vector3(ux, 1.98, uz), 1.18, 0.05, 0.42, 10)
+		# 躺椅（木架 + 蓝白/米白条纹帆布）
+		bc("wood_light", Vector3(ux + 0.15, 0.2, uz + 0.3), Vector3(0.68, 0.06, 1.48), 0.12)
+		bc("stripe_blue", Vector3(ux + 0.15, 0.24, uz + 0.28), Vector3(0.58, 0.03, 1.38), 0.12)
+		bc("stripe_blue", Vector3(ux + 0.15, 0.42, uz - 0.38), Vector3(0.58, 0.03, 0.48), 0.12, deg_to_rad(-34.0))
+	_commit(_umbrellas)
+	_season_nodes.append([_umbrellas, ["spring", "summer", "autumn"]])
+
+
+func _dynamic_details() -> void:
+	# 白色海浪泡沫线（随时间轻拍沙滩）
+	_foam = Node3D.new()
+	add_child(_foam)
+	_begin()
+	var fx := 6.6
+	while fx < 19.8:
+		var w := _rng.randf_range(1.6, 2.8)
+		bx("foam", fx, fx + w, SEA_Y + 0.03, SEA_Y + 0.06, -3.95, -3.45)
+		fx += w + _rng.randf_range(0.15, 0.4)
+	_commit(_foam, false)
+
+	# 招待所门口随海风轻摆的白纱帘
+	_curtain = Node3D.new()
+	_curtain.position = Vector3(32.55, 2.88, -0.88)
+	add_child(_curtain)
+	_begin()
+	bx("curtain", -0.28, 0.28, -2.1, 0.0, -0.02, 0.02)
+	_commit(_curtain, false)
+
+	# 贝壳摊子门口晃动的贝壳风铃
+	_chimes = Node3D.new()
+	_chimes.position = Vector3(3.45, 2.08, -0.92)
+	add_child(_chimes)
+	_begin()
+	for i in 5:
+		var ox := -0.18 + float(i) * 0.09
+		tube("rope", PackedVector3Array([Vector3(ox, 0.0, 0.0), Vector3(ox, -0.45 - (i % 2) * 0.12, 0.0)]), 0.004, 3)
+		cyl("prop_col", Vector3(ox, -0.48 - (i % 2) * 0.12, 0.0), 0.032, 0.015, 0.06, 6, Color("#f7dfd0") if i % 2 == 0 else Color("#f0c69a"))
+	_commit(_chimes, false)
+
+	# 海面上飘着的救生圈
+	_ring_float = Node3D.new()
+	_ring_float.position = Vector3(11.4, SEA_Y + 0.06, -6.2)
+	add_child(_ring_float)
+	_begin()
+	_ring_b("prop_col", Vector3.ZERO, 0.34, 0.08, Basis(Vector3.RIGHT, PI * 0.5))
+	_commit(_ring_float, false)
+	_season_nodes.append([_ring_float, ["spring", "summer"]])
+
+	# 远处慢悠悠驶过的货轮
+	_ship = Node3D.new()
+	_ship.position = Vector3(20.0, SEA_Y + 0.2, -62.0)
+	add_child(_ship)
+	_begin()
+	bx("prop_col", -5.5, 5.5, -0.3, 1.35, -1.6, 1.6, Color("#334452"))
+	bx("prop_col", -5.5, 5.5, 1.35, 1.6, -1.65, 1.65, Color("#d45344"))
+	bx("inn_wall", -4.6, -2.1, 1.6, 4.1, -1.3, 1.3)
+	bx("inn_wall", -3.9, -2.7, 4.1, 5.2, -0.9, 0.9)
+	cyl("sign_red", Vector3(-3.3, 5.2, 0.0), 0.36, 0.32, 1.5, 8)
+	for k in 3:
+		bx("prop_col", -1.2 + k * 2.0, 0.6 + k * 2.0, 1.6, 2.85, -1.1, 1.1, Color("#3b7fa1") if k % 2 == 0 else Color("#d9a23b"))
+	_commit(_ship, false)
+
+	# 远方天空缓缓绕飞的小海鸥（5 只）
+	for i in 5:
+		var gn := Node3D.new()
+		add_child(gn)
+		_begin()
+		bc("foam", Vector3(-0.22, 0.0, 0.0), Vector3(0.45, 0.04, 0.14), 0.0, 0.0)
+		bc("foam", Vector3(0.22, 0.0, 0.0), Vector3(0.45, 0.04, 0.14), 0.0, 0.0)
+		_commit(gn, false)
+		var center := Vector3(14.0 + float(i) * 4.5, 6.2 + (i % 2) * 1.6, -24.0 - float(i) * 3.5)
+		_gulls.append([gn, center, 3.8 + float(i) * 0.7, 0.36 + float(i) * 0.04, float(i) * 1.3])
+
+
+# ======================================================================
+# 年代变化（老水箱 → 新式太阳能与空调外机）
+# ======================================================================
+
+func _era_details() -> void:
+	var old := Node3D.new()
+	add_child(old)
+	_begin()
+	cyl("metal", Vector3(33.2, 7.25, -2.9), 0.55, 0.55, 0.9, 10)
+	_commit(old)
+	_era_nodes.append([old, 0, 1])
+
+	var neo := Node3D.new()
+	add_child(neo)
+	_begin()
+	bc("glass", Vector3(35.8, 7.22, -2.35), Vector3(1.85, 0.06, 1.15), 0.0, deg_to_rad(28.0))
+	bx("metal_white", 37.8, 38.45, 3.4, 3.92, -1.9, -1.6)
+	_commit(neo)
+	_era_nodes.append([neo, 2, 4])
+
+
+# ======================================================================
+# 四季与每帧更新
+# ======================================================================
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	for s in _season_nodes:
+		(s[0] as Node3D).visible = (s[1] as Array).has(season)
+	if _water_mat != null:
+		var deep_map := {
+			"spring": "#106584",
+			"summer": "#0b5d7e",
+			"autumn": "#18536a",
+			"winter": "#2b4f63",
+		}
+		_water_mat.set_shader_parameter("deep", Color(str(deep_map.get(season, "#0b5d7e"))))
+
+
+func tick(delta: float, cam_x: float) -> void:
+	super.tick(delta, cam_x)
+	_t += delta
+	# 兼容渲染器单物体最多吃 8 盏灯
+	var near: Array = []
+	for l in lamps:
+		if float(l[1]) > 0.0:
+			near.append(l)
+	if near.size() > MAX_LAMPS:
+		near.sort_custom(func(a: Array, b: Array) -> bool:
+			return absf((a[0] as Node3D).position.x - cam_x) < absf((b[0] as Node3D).position.x - cam_x))
+		for i in range(MAX_LAMPS, near.size()):
+			near[i][1] = 0.0
+	# 海浪白沫轻拍沙滩
+	if _foam != null:
+		_foam.position.z = sin(_t * 1.15) * 0.28
+	# 白纱帘与贝壳风铃随风轻摆
+	if _curtain != null:
+		_curtain.rotation.z = sin(_t * 1.7) * 0.075
+		_curtain.rotation.x = 0.08 + cos(_t * 1.3) * 0.055
+	if _chimes != null:
+		_chimes.rotation.z = sin(_t * 2.4) * 0.08
+	# 漂浮救生圈轻摇
+	if _ring_float != null:
+		_ring_float.position.y = SEA_Y + 0.06 + sin(_t * 1.6) * 0.04
+	# 远方货轮缓缓航行
+	if _ship != null:
+		_ship.position.x = 20.0 + sin(_t * 0.04) * 14.0
+		_ship.position.y = SEA_Y + 0.2 + sin(_t * 0.7) * 0.06
+	# 海鸥绕飞
+	for g in _gulls:
+		var gn: Node3D = g[0]
+		var center: Vector3 = g[1]
+		var rad: float = float(g[2])
+		var spd: float = float(g[3])
+		var ph: float = float(g[4])
+		var ang := _t * spd + ph
+		gn.position = center + Vector3(cos(ang) * rad, sin(_t * 2.1 + ph) * 0.35, sin(ang) * rad * 0.45)
+		gn.rotation.y = -ang
+		gn.rotation.z = sin(_t * 5.2 + ph) * 0.16
+	# 同步海水天色（空安全）
+	if stage != null and _water_mat != null and stage.sky != null:
+		var sk: ProceduralSkyMaterial = stage.sky
+		_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
+		_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)

@@ -47,17 +47,18 @@ def _string(freq, dur, vel, *, pluck_pos, tau0, tau_slope, n_harm, bright, inhar
 
 @lru_cache(maxsize=4096)
 def music_box(m: float, dur: float, vel: float = 0.8) -> np.ndarray:
-    """八音盒：梳齿几乎是纯音，上面一点很高很短的非谐波泛音，像玻璃。"""
+    """八音盒：玻璃般清透的梳齿泛音，带极轻的微拍颤与温润木盒共鸣。"""
     f = midi(m)
-    n = sec(max(dur, 0.2) + 1.6)
-    tau = 1.5 * (523.0 / f) ** 0.45
-    y = modal(n, [f, 2.0 * f, 3.01 * f, 6.27 * f, 9.1 * f], [tau, tau * 0.45, tau * 0.25, 0.06, 0.03],
-              [1.0, 0.16, 0.05, 0.14 * vel, 0.06 * vel])
-    rng = np.random.default_rng(int(m * 100))
+    n = sec(max(dur, 0.2) + 1.8)
+    tau = 1.65 * (523.0 / f) ** 0.45
+    y = modal(n, [f, 1.0008 * f, 2.0 * f, 3.005 * f, 4.01 * f, 6.27 * f, 9.1 * f],
+              [tau, tau * 1.08, tau * 0.48, tau * 0.26, tau * 0.14, 0.055, 0.028],
+              [0.92, 0.12, 0.17, 0.055, 0.022 * vel, 0.11 * vel, 0.045 * vel])
+    rng = np.random.default_rng(int(round(m * 100)))
     k = sec(0.004)
-    y[:k] += hp(white(k, rng), 3000) * np.linspace(1, 0, k) * 0.12 * vel
-    y = reson(y, 420, 2.0, 0.25) + y  # 木盒子的一点共鸣
-    return fade(y * vel, 0.0005, 0.05)
+    y[:k] += bp(white(k, rng), 2400, 6800) * np.linspace(1, 0, k) ** 1.4 * 0.10 * vel
+    y = y + reson(y, 380, 2.2, 0.24) + reson(y, 820, 3.0, 0.11)  # 木盒子温润共鸣
+    return fade(lp(y, 7200) * vel, 0.0006, 0.06)
 
 
 def music_box_hit(m: float, vel: float = 0.6) -> np.ndarray:
@@ -80,72 +81,120 @@ def kalimba(m: float, dur: float, vel: float = 0.8) -> np.ndarray:
 
 @lru_cache(maxsize=4096)
 def guitar(m: float, dur: float, vel: float = 0.8, nylon: bool = False) -> np.ndarray:
-    """木吉他。nylon=True 更闷更圆，用来做分解和弦的伴奏。"""
+    """木吉他。nylon=True 更闷更圆，用来做分解和弦的伴奏。增强琴箱共鸣与柔滑拨弦起音。"""
     f = midi(m)
-    y = _string(f, dur, vel, pluck_pos=0.22 if nylon else 0.15, tau0=2.6 if nylon else 3.2,
-                tau_slope=1500 if nylon else 2200, n_harm=18 if nylon else 26, bright=0.35 if nylon else 0.6,
-                inharm=0.00008, release=0.35, seed=int(m * 10))
-    rng = np.random.default_rng(int(m * 100) + 2)
-    k = sec(0.008)
-    y[:k] += bp(white(k, rng), 800, 4000) * np.linspace(1, 0, k) * 0.16 * vel  # 指甲碰弦（轻一点，不扎）
-    y = y + reson(y, 105, 6, 0.5) + reson(y, 215, 5, 0.35) + reson(y, 410, 4, 0.2)  # 琴箱
-    return fade(y * vel * 0.6, 0.001, 0.05)
+    y = _string(f, dur, vel, pluck_pos=0.23 if nylon else 0.16, tau0=2.9 if nylon else 3.5,
+                tau_slope=1650 if nylon else 2350, n_harm=20 if nylon else 28, bright=0.38 if nylon else 0.58,
+                inharm=0.00007, release=0.42, seed=int(round(m * 10)), damp=0.075)
+    rng = np.random.default_rng(int(round(m * 100)) + 2)
+    k = sec(0.011)
+    env_p = np.linspace(1, 0, k) ** 1.6
+    # 指腹的暖木拨触 + 轻柔指甲光泽，避免刺耳起音
+    y[:k] += bp(white(k, rng), 480, 2600) * env_p * 0.12 * vel
+    if not nylon:
+        k2 = sec(0.006)
+        y[:k2] += bp(white(k2, rng), 1800, 3600) * np.linspace(1, 0, k2) * 0.07 * vel
+    # 云杉面板与音孔的木质箱体共鸣
+    body = reson(y, 98, 5.5, 0.45) + reson(y, 205, 4.8, 0.32) + reson(y, 415, 3.8, 0.18)
+    if m >= 52:
+        body = body + reson(y, max(80.0, f * 0.5), 8.0, 0.08)
+    y = y + body
+    # 极短的箱内空气早反射，增加木质空间厚度（保持单声道契约，便于外层声像定位）
+    d_air = sec(0.0022)
+    if len(y) > d_air:
+        air = np.zeros_like(y)
+        air[d_air:] = lp(y[:-d_air], 2200) * 0.11
+        y = y + air
+    if nylon:
+        y = shelf(y, 3400, -1.5, high=True)
+    return fade(lp(y, 5600 if not nylon else 4200) * vel * 0.56, 0.0014, 0.06)
 
 
 @lru_cache(maxsize=4096)
 def egtr(m: float, dur: float, vel: float = 0.8) -> np.ndarray:
-    """清音电吉他：延音长，拾音器位置带来的梳状感，两路微微失谐当合唱。"""
+    """清音电吉他：三路微失谐合唱与颈拾音器温润圆音，带淡淡电子管光泽与黄昏空气感。"""
     f = midi(m)
-    a = _string(f, dur, vel, pluck_pos=0.2, tau0=4.5, tau_slope=3200, n_harm=22, bright=0.55, inharm=0.00005,
-                release=0.5, seed=int(m * 10) + 5, damp=0.12)
-    b = _string(f * cents(7), dur, vel, pluck_pos=0.2, tau0=4.5, tau_slope=3200, n_harm=22, bright=0.55,
-                inharm=0.00005, release=0.5, seed=int(m * 10) + 6, damp=0.12)
-    y = peak(a + 0.6 * b, 2400, 1.2, 4.0)
-    return fade(lp(y, 5200) * vel * 0.5, 0.002, 0.06)
+    a = _string(f, dur, vel, pluck_pos=0.22, tau0=4.8, tau_slope=3000, n_harm=22, bright=0.52, inharm=0.000045,
+                release=0.58, seed=int(round(m * 10)) + 5, damp=0.14)
+    b = _string(f * cents(4.5), dur, vel, pluck_pos=0.22, tau0=4.8, tau_slope=3000, n_harm=22, bright=0.52,
+                inharm=0.000045, release=0.58, seed=int(round(m * 10)) + 6, damp=0.14)
+    c = _string(f * cents(-3.8), dur, vel, pluck_pos=0.22, tau0=4.8, tau_slope=3000, n_harm=22, bright=0.52,
+                inharm=0.000045, release=0.58, seed=int(round(m * 10)) + 7, damp=0.14)
+    y = np.array(a, dtype=np.float64, copy=True)
+    d1, d2 = sec(0.0018), sec(0.0031)
+    if len(y) > d1:
+        y[d1:] += 0.38 * b[:-d1]
+    if len(y) > d2:
+        y[d2:] += 0.30 * c[:-d2]
+    y = peak(y, 1800, 1.0, 2.5)
+    y = peak(y, 380, 1.1, 1.5)
+    y = softclip(y * 1.15, 1.05) / 1.15
+    return fade(lp(y, 4800) * vel * 0.48, 0.0022, 0.075)
 
 
 @lru_cache(maxsize=4096)
 def piano(m: float, dur: float, vel: float = 0.7) -> np.ndarray:
-    """蒙了毛毡的立式钢琴：软，带一点琴槌的闷响，三根弦微微不齐。"""
+    """电影感毛毡三角钢琴：温暖木质击弦、细腻泛音列、双段耦合衰减与音板琴弦共鸣。"""
     f = midi(m)
-    n_h = 26 if m < 60 else 16
+    n_h = 30 if m < 58 else (22 if m < 72 else 16)
     k = np.arange(1, n_h + 1)
-    hammer = np.abs(np.sin(k * np.pi / 8.5)) + 0.08
-    amps = hammer / k ** (1.25 + (1 - vel) * 0.9)
-    tau0 = 4.2 * (261.0 / f) ** 0.55
-    taus = tau0 / k ** 0.85
-    n = sec(dur + 0.6)
-    b_inh = 0.00035 * (f / 261.0) ** 1.2
-    y = np.zeros(n)
-    for i, det in enumerate([-1.1, 0.0, 1.3]):
-        y += _partials(f * cents(det), n, amps, taus, b_inh, 0.0, int(m * 10) + i)
-    # 两段衰减：前快后慢
+    # 毛毡琴槌位置（约 1/7.8）+ 高次泛音指数柔化衰减
+    hammer = np.abs(np.sin(k * np.pi / 7.8)) + 0.06
+    felt_roll = np.exp(-((k * f / (2600.0 + 3600.0 * vel)) ** 1.4))
+    amps = hammer * felt_roll / k ** (1.08 + (1.0 - vel) * 0.72)
+    tau0 = 4.9 * (261.0 / f) ** 0.52
+    taus = tau0 / k ** 0.80
+    n = sec(dur + 0.85)
+    b_inh = 0.00022 * (f / 261.0) ** 1.15
+    y = np.zeros(n, dtype=np.float64)
+    for i, det in enumerate((-0.95, 0.0, 1.15)):
+        y += _partials(f * cents(det), n, amps, taus, b_inh, 0.0, int(round(m * 10)) + i)
+    # 耦合琴弦双段衰减：前段饱满歌唱，后段悠长余韵
     tt = times(n)
-    y *= 0.55 + 0.45 * np.exp(-tt / 0.35)
+    y *= 0.58 + 0.42 * np.exp(-tt / 0.42)
     hold = sec(dur)
     if hold < n:
-        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.11))
-    rng = np.random.default_rng(int(m * 100) + 3)
-    kn = sec(0.03)
-    y[:kn] += lp(white(kn, rng), 500) * np.linspace(1, 0, kn) ** 2 * 0.35 * vel
-    y = lp(y, 1800 + 3200 * vel)  # 毛毡软，但别闷在被子里
-    return fade(y * vel * 0.28, 0.002, 0.08)
+        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.18))
+    # 极柔和的毛毡槌击木质闷响 + 轻微琴键毛呢摩擦
+    rng = np.random.default_rng(int(round(m * 100)) + 3)
+    kn = min(n, sec(0.032))
+    if kn > 0:
+        y[:kn] += lp(white(kn, rng), 420) * np.linspace(1, 0, kn) ** 2.2 * 0.28 * vel
+    kn2 = min(n, sec(0.018))
+    if kn2 > 0:
+        y[:kn2] += bp(white(kn2, rng), 600, 1400) * np.linspace(1, 0, kn2) ** 1.8 * 0.08 * vel
+    # 云杉音板木质共鸣 + 轻微纯八度/十二度琴弦共鸣泛光（不引入异音）
+    board = reson(y, 130, 3.2, 0.16) + reson(y, 290, 2.8, 0.14) + reson(y, 640, 2.4, 0.09)
+    symp = np.zeros(n, dtype=np.float64)
+    if f * 2.0 < SR * 0.40:
+        symp += reson(y, f * 2.0, 18.0, 0.08)
+    if f * 3.0 < SR * 0.40:
+        symp += reson(y, f * 3.0, 22.0, 0.04)
+    symp_env = 1.0 - np.exp(-tt / 0.09)
+    y = y + board + symp * symp_env
+    y = lp(y, 1650 + 3400 * vel, 2)  # 毛毡温润，高音不暗闷也不刺耳
+    return fade(y * vel * 0.25, 0.0022, 0.10)
 
 
 @lru_cache(maxsize=4096)
 def epiano(m: float, dur: float, vel: float = 0.7) -> np.ndarray:
-    """电钢琴（音叉式）：两算子调频，敲下去亮一下再变圆，带一点金属的「叮」。"""
+    """电钢琴（音叉式）：双路微失谐 FM 调频，击键微亮后化作温暖天鹅绒般的声场余韵。"""
     f = midi(m)
-    n = sec(dur + 0.7)
+    n = sec(dur + 0.85)
     tt = times(n)
-    idx = (1.6 * vel + 0.25) * np.exp(-tt / 0.28) + 0.22
-    body = np.sin(TAU * f * tt + idx * np.sin(TAU * f * tt))
-    tine = 0.10 * vel * np.exp(-tt / 0.05) * np.sin(TAU * f * 14.0 * tt + 0.6 * np.sin(TAU * f * tt))
-    y = (body + tine) * np.exp(-tt / (2.6 * (261.0 / f) ** 0.4))
+    idx = (1.55 * vel + 0.24) * np.exp(-tt / 0.30) + 0.22
+    body1 = np.sin(TAU * f * tt + idx * np.sin(TAU * f * tt))
+    f2 = f * cents(1.8)
+    body2 = np.sin(TAU * f2 * tt + (idx * 0.85) * np.sin(TAU * f2 * tt))
+    tine = 0.075 * vel * np.exp(-tt / 0.042) * np.sin(TAU * f * 14.0 * tt + 0.55 * np.sin(TAU * f * tt))
+    glow = 0.09 * np.exp(-tt / 0.9) * np.sin(TAU * f * 2.0 * tt)
+    y = (body1 + 0.22 * body2 + tine + glow) * np.exp(-tt / (3.0 * (261.0 / f) ** 0.38))
     hold = sec(dur)
     if hold < n:
-        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.14))
-    return fade(lp(y, 4200) * vel * 0.4, 0.003, 0.08)
+        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.18))
+    y = peak(y, 320, 0.9, 1.5)
+    y = softclip(y * 1.12, 1.05) / 1.12
+    return fade(lp(y, 3800) * vel * 0.36, 0.003, 0.10)
 
 
 @lru_cache(maxsize=4096)
@@ -180,22 +229,22 @@ def sanxian(m: float, dur: float, vel: float = 0.8, slide: float = 0.0) -> np.nd
 
 @lru_cache(maxsize=4096)
 def vibes(m: float, dur: float, vel: float = 0.7) -> np.ndarray:
-    """颤音琴（老年）：软槌敲铝条。铝条的泛音是 1 : 4 : 10，底下的共鸣管只放大基音，
-    电机转着让共鸣管一开一合，余音里有慢慢的「哇——哇——」。松踏板就收掉。"""
+    """颤音琴（老年）：软槌敲铝条，余音悠长澄澈，共鸣管电机柔和呼吸。"""
     f = midi(m)
-    n = sec(dur + 1.2)
+    n = sec(dur + 1.45)
     tt = times(n)
-    tau = 2.8 * (440.0 / f) ** 0.35
-    y = modal(n, [f, 4.0 * f, 10.0 * f], [tau, tau * 0.18, 0.05], [1.0, 0.11 * vel, 0.025 * vel])
-    trem = 1.0 - 0.26 * (0.5 + 0.5 * np.sin(TAU * 4.6 * tt + m))  # 电机，只作用在共鸣管放大的那部分
-    y = y * (0.55 + 0.45 * trem)
-    rng = np.random.default_rng(int(m * 100) + 15)
-    k = sec(0.01)
-    y[:k] += lp(white(k, rng), 1400) * np.linspace(1, 0, k) ** 2 * 0.12 * vel  # 毛线槌
+    tau = 3.2 * (440.0 / f) ** 0.35
+    y = modal(n, [f, 4.0 * f, 10.0 * f], [tau, tau * 0.19, 0.055], [1.0, 0.10 * vel, 0.022 * vel])
+    y = y + reson(y, max(120.0, f), 5.0, 0.14)
+    trem = 1.0 - 0.24 * (0.5 + 0.5 * np.sin(TAU * 4.4 * tt + m))  # 电机柔和呼吸
+    y = y * (0.56 + 0.44 * trem)
+    rng = np.random.default_rng(int(round(m * 100)) + 15)
+    k = sec(0.011)
+    y[:k] += lp(white(k, rng), 1150) * np.linspace(1, 0, k) ** 2 * 0.10 * vel  # 软毛线槌
     hold = sec(dur)
     if hold < n:
-        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.25))
-    return fade(lp(y, 6000) * vel * 0.42, 0.001, 0.08)
+        y[hold:] *= np.exp(-np.arange(n - hold) / (SR * 0.28))
+    return fade(lp(y, 5800) * vel * 0.40, 0.0012, 0.09)
 
 
 @lru_cache(maxsize=4096)
@@ -224,22 +273,22 @@ def _spectral_env(formants, tilt_db_oct: float, cutoff: float):
 MODELS = {
     # name: 共鸣峰 (Hz, 宽度/倍频程, dB)，频谱倾斜，高切，泛音数，奇偶比，气息噪声，起音，收音，揉弦(Hz, 音分, 延迟)，滑音秒
     # 可选：air 气声的频带（默认 1200~7000），chiff 吐音那一下气声多冒多少（默认 0，不冒）
-    "recorder": dict(formants=[(900, 1.2, 3)], tilt=-13.0, cutoff=5000, harm=8, even=0.35, breath=0.026,
-                     air=(900, 5000), chiff=1.6, attack=0.035, release=0.07, vib=(4.6, 5.0, 0.35), glide=0.012,
-                     drift=5.0),
-    "harmonica": dict(formants=[(1400, 0.7, 7), (2700, 0.5, 2.5), (600, 0.8, 4)], tilt=-6.5, cutoff=5200, harm=24,
-                      even=0.9, breath=0.012, air=(900, 4500), chiff=0.8, attack=0.045, release=0.09,
-                      vib=(5.2, 6.0, 0.3), glide=0.02, drift=3.0),
-    "lead": dict(formants=[(1100, 1.0, 4)], tilt=-10.5, cutoff=3800, harm=10, even=0.25, breath=0.006,
-                 attack=0.03, release=0.12, vib=(5.4, 14.0, 0.28), glide=0.05, drift=1.5),
-    "cello": dict(formants=[(250, 0.6, 4), (480, 0.5, 4), (1500, 0.6, 5.5), (2600, 0.5, 2)], tilt=-7.5, cutoff=4500,
-                  harm=30, even=0.95, breath=0.012, attack=0.11, release=0.16, vib=(5.0, 16.0, 0.3), glide=0.06,
-                  drift=2.0),
+    "recorder": dict(formants=[(880, 1.25, 3.2)], tilt=-13.2, cutoff=4800, harm=8, even=0.35, breath=0.024,
+                     air=(850, 4400), chiff=1.35, attack=0.042, release=0.085, vib=(4.7, 5.5, 0.32), glide=0.014,
+                     drift=4.5),
+    "harmonica": dict(formants=[(1350, 0.72, 6.2), (2550, 0.55, 2.0), (580, 0.85, 4.5)], tilt=-6.8, cutoff=4800, harm=24,
+                      even=0.9, breath=0.011, air=(850, 4200), chiff=0.72, attack=0.055, release=0.11,
+                      vib=(5.1, 6.8, 0.28), glide=0.022, drift=2.8),
+    "lead": dict(formants=[(1060, 1.05, 4.2)], tilt=-10.8, cutoff=3600, harm=10, even=0.28, breath=0.006,
+                 attack=0.04, release=0.15, vib=(5.3, 14.5, 0.25), glide=0.055, drift=1.5),
+    "cello": dict(formants=[(235, 0.55, 4.8), (460, 0.5, 4.2), (1420, 0.58, 5.0), (2450, 0.55, 2.0)], tilt=-7.6, cutoff=4300,
+                  harm=30, even=0.95, breath=0.011, air=(650, 3400), chiff=0.6, attack=0.135, release=0.22,
+                  vib=(5.1, 17.5, 0.26), glide=0.065, drift=1.8),
     "erhu": dict(formants=[(520, 0.5, 4), (1150, 0.45, 10), (2100, 0.4, 4), (3100, 0.45, 3.0)], tilt=-7.5,
                  cutoff=6000, harm=32, even=0.9, breath=0.016, air=(800, 4500), attack=0.07, release=0.12,
                  vib=(5.8, 26.0, 0.22), glide=0.085, drift=3.0),
-    "pad": dict(formants=[(500, 1.2, 3)], tilt=-12.0, cutoff=2600, harm=12, even=0.7, breath=0.0,
-                attack=0.5, release=0.9, vib=(4.2, 4.0, 0.6), glide=0.03, drift=4.0),
+    "pad": dict(formants=[(460, 1.25, 3.4), (1150, 0.9, 1.5)], tilt=-11.8, cutoff=2800, harm=14, even=0.72, breath=0.0,
+                attack=0.58, release=1.15, vib=(4.4, 5.5, 0.55), glide=0.04, drift=3.8),
     "organ": dict(formants=[(700, 1.0, 4), (1800, 0.8, 2)], tilt=-8.0, cutoff=3200, harm=14, even=0.5, breath=0.01,
                   attack=0.3, release=0.6, vib=(0.0, 0.0, 1.0), glide=0.01, drift=6.0),
     # ---- 傍晚那一层（eve）用的：暖、低、长 ----
@@ -249,27 +298,28 @@ MODELS = {
                  air=(500, 3200), chiff=0.6, attack=0.13, release=0.28, vib=(4.5, 10.0, 0.45), glide=0.08, drift=4.0),
     "xun": dict(formants=[(450, 0.8, 3)], tilt=-17.0, cutoff=2400, harm=7, even=0.12, breath=0.022,
                 air=(400, 2500), chiff=0.5, attack=0.16, release=0.32, vib=(4.0, 8.0, 0.5), glide=0.06, drift=5.0),
-    "viola": dict(formants=[(380, 0.6, 5), (800, 0.5, 3), (1700, 0.6, 2.5)], tilt=-9.0, cutoff=3800, harm=24,
-                  even=0.95, breath=0.006, attack=0.2, release=0.32, vib=(5.0, 13.0, 0.35), glide=0.07, drift=2.0),
-    "strings": dict(formants=[(300, 0.8, 3), (1000, 0.8, 2)], tilt=-11.0, cutoff=2200, harm=20, even=0.9,
-                    breath=0.0, attack=0.8, release=1.3, vib=(5.0, 7.0, 0.6), glide=0.1, drift=3.0),
-    "warm": dict(formants=[(420, 1.0, 2)], tilt=-10.0, cutoff=1600, harm=18, even=0.8, breath=0.0,
-                 attack=0.9, release=1.4, vib=(0.0, 0.0, 1.0), glide=0.05, drift=5.0),
+    "viola": dict(formants=[(360, 0.58, 5.2), (760, 0.52, 3.2), (1620, 0.6, 2.2)], tilt=-9.0, cutoff=3650, harm=24,
+                  even=0.95, breath=0.007, air=(700, 3600), chiff=0.5, attack=0.22, release=0.38,
+                  vib=(5.0, 13.5, 0.30), glide=0.075, drift=2.0),
+    "strings": dict(formants=[(280, 0.75, 3.6), (650, 0.7, 2.2), (1200, 0.8, 1.8)], tilt=-10.8, cutoff=2600, harm=22,
+                    even=0.92, breath=0.0, attack=0.72, release=1.45, vib=(5.1, 8.5, 0.50), glide=0.11, drift=2.8),
+    "warm": dict(formants=[(400, 1.0, 2.5)], tilt=-10.2, cutoff=1850, harm=18, even=0.82, breath=0.0,
+                 attack=0.95, release=1.6, vib=(4.0, 3.0, 0.7), glide=0.06, drift=4.5),
     "glass": dict(formants=[(1500, 1.5, 0)], tilt=-24.0, cutoff=4000, harm=3, even=0.4, breath=0.0,
                   attack=1.2, release=1.6, vib=(0.0, 0.0, 1.0), glide=0.05, drift=2.0),
     # ---- 11-12 换掉国风之后加的 ----
-    # 单簧管（老年的梅）：闭管，奇次泛音为主，低音区又暗又圆；几乎不揉音
-    "clarinet": dict(formants=[(380, 0.7, 3), (1500, 0.6, 4), (2900, 0.5, 1.5)], tilt=-9.5, cutoff=4200, harm=22,
-                     even=0.18, breath=0.012, air=(700, 4200), chiff=0.5, attack=0.06, release=0.12,
-                     vib=(4.6, 3.5, 0.5), glide=0.03, drift=2.0),
+    # 单簧管（老年的梅）：闭管，奇次泛音为主，低音区又暗又圆；长音轻轻起揉
+    "clarinet": dict(formants=[(360, 0.72, 3.6), (1420, 0.62, 3.5), (2700, 0.55, 1.2)], tilt=-9.8, cutoff=4000, harm=22,
+                     even=0.18, breath=0.011, air=(650, 3900), chiff=0.48, attack=0.072, release=0.15,
+                     vib=(4.6, 4.5, 0.42), glide=0.032, drift=2.0),
     # 柔音号（老年傍晚）：铜管里最软的，像远处有人在阳台上吹
-    "flugel": dict(formants=[(560, 0.8, 4), (1150, 0.7, 3), (2300, 0.6, 0.5)], tilt=-12.5, cutoff=3000, harm=16,
-                   even=0.9, breath=0.01, air=(600, 3200), chiff=0.4, attack=0.07, release=0.2, vib=(5.0, 9.0, 0.4),
-                   glide=0.035, drift=2.5),
+    "flugel": dict(formants=[(540, 0.82, 4.2), (1120, 0.7, 3.0), (2200, 0.6, 0.5)], tilt=-12.6, cutoff=2900, harm=16,
+                   even=0.9, breath=0.009, air=(600, 3000), chiff=0.38, attack=0.085, release=0.24,
+                   vib=(4.9, 9.5, 0.38), glide=0.038, drift=2.4),
     # 人声和声「呜——」（R&B 的伴唱，用在「合」那一层）：o / u 之间的元音，气声多一点
     "vox": dict(formants=[(330, 0.35, 9), (800, 0.4, 6), (2400, 0.5, 1.5)], tilt=-11.0, cutoff=3200, harm=26,
-                even=0.9, breath=0.02, air=(600, 3800), attack=0.18, release=0.35, vib=(5.2, 12.0, 0.45), glide=0.06,
-                drift=4.0),
+                even=0.9, breath=0.02, air=(600, 3800), attack=0.22, release=0.42, vib=(5.1, 12.5, 0.42), glide=0.065,
+                drift=3.8),
     # 口风琴（少年傍晚）：音乐课上那种，簧片的鼻音，不揉音
     "melodica": dict(formants=[(1250, 0.8, 4), (500, 0.9, 2)], tilt=-10.5, cutoff=3600, harm=20,
                      even=0.75, breath=0.01, air=(900, 4000), chiff=0.6, attack=0.035, release=0.08,
@@ -281,7 +331,7 @@ def sustained_line(notes, total: float, model: str, seed: int = 1, level: float 
     """把一串音（start_sec, dur_sec, midi, vel）渲染成一条连着的旋律线。
 
     相邻两个音之间如果没有空隙，音高曲线会滑过去（二胡的滑音、口琴的连吹），
-    每个音各有一个小的音量包络，所以换音时听得出「换弓」。
+    每个音各有一个小的音量包络，所以换音时听得出「换弓」；长音延迟余弦渐入自然揉弦。
     """
     p = MODELS[model]
     n = sec(total)
@@ -305,9 +355,14 @@ def sustained_line(notes, total: float, model: str, seed: int = 1, level: float 
         logf[a:end] = np.log(midi(m))
         filled[a:end] = True
         rate, depth, delay = p["vib"]
-        if depth > 0 and du > delay + 0.12:
-            k = hold - sec(delay)
-            vib_depth[a + sec(delay):a + hold] = depth * np.minimum(1.0, np.arange(k) / (SR * 0.25))
+        d_off = sec(delay)
+        if depth > 0 and hold > d_off + sec(0.06):
+            end_vib = min(n, a + hold)
+            k_eff = end_vib - (a + d_off)
+            if k_eff > 0:
+                ramp_n = max(1, sec(0.32))
+                u = np.minimum(1.0, np.arange(k_eff) / ramp_n)
+                vib_depth[a + d_off:end_vib] = depth * (0.5 - 0.5 * np.cos(np.pi * u))
     if not filled.any():
         return np.zeros(n)
     # 没有音的地方沿用最近的音高，避免滑音从 0 滑上来
@@ -363,9 +418,12 @@ def harmonica_line(notes, total: float, seed: int = 1, level: float = 0.5):
 
 def ensemble_line(notes, total: float, model: str, seed: int = 1, level: float = 0.5, voices: int = 3, spread: float = 9.0):
     out = np.zeros(sec(total))
+    mid_v = (voices - 1) / 2.0
     for v in range(voices):
-        det = (v - (voices - 1) / 2) * spread / 100.0
-        out += sustained_line([(st, du, m + det, vel) for st, du, m, vel in notes], total, model, seed + v * 13, level)
+        det = (v - mid_v) * spread / 100.0
+        gs = 1.0 + 0.08 * (v - mid_v)
+        out += sustained_line([(st, du, m + det, vel) for st, du, m, vel in notes], total, model, seed + v * 13,
+                              level, glide_scale=gs)
     return out / np.sqrt(voices)
 
 
@@ -478,6 +536,26 @@ def bowl(m: float, vel: float = 0.5) -> np.ndarray:
     k = sec(0.008)
     y[:k] += lp(white(k, rng), 1500) * np.linspace(1, 0, k) * 0.05 * vel
     return fade(lp(y, 5000) * vel * 0.5, 0.002, 0.2)
+
+
+@lru_cache(maxsize=1024)
+def windchime(m: float, dur: float = 1.6, vel: float = 0.6) -> np.ndarray:
+    """夏夜玻璃风铃：清透五声泛音与双微失谐拍颤，带微风拂过般的轻柔晃动。"""
+    f = midi(m)
+    n = sec(max(dur, 0.35) + 1.4)
+    tt = times(n)
+    tau = max(0.35, float(dur)) * 0.85 * (1200.0 / f) ** 0.25
+    y = modal(n, [f * 0.9991, f * 1.0009, 2.002 * f, 2.76 * f, 4.07 * f],
+              [tau, tau * 1.06, tau * 0.42, tau * 0.22, tau * 0.10],
+              [0.52, 0.52, 0.18, 0.07 * vel, 0.035 * vel])
+    sway = 1.0 - 0.12 * (0.5 + 0.5 * np.sin(TAU * 3.1 * tt + m))
+    y = y * sway
+    rng = np.random.default_rng(int(round(m * 100)) + 29)
+    k = min(n, sec(0.004))
+    if k > 0:
+        y[:k] += bp(white(k, rng), 2800, 6800) * np.linspace(1, 0, k) ** 2 * 0.08 * vel
+    y = hp(y, 300.0, 1)
+    return fade(lp(y, 9200.0, 2) * vel * 0.36, 0.0008, 0.12)
 
 
 def clapper(big: bool, vel: float = 0.8, seed: int = 0) -> np.ndarray:

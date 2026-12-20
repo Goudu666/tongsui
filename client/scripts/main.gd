@@ -1299,6 +1299,7 @@ func _refresh_goal(my_track: Dictionary) -> void:
 	goal_panel.visible = last_world.has("goals") and hud.visible
 	goal_panel.goal = goals.get(my_role)
 	goal_panel.their_goal = goals.get(_other())
+	goal_panel.alone = partner_gone(_dict(last_world.get("actors")), my_role, _other())
 	goal_panel.my_color = P.role_color(my_role)
 	goal_panel.their_color = P.role_color(_other())
 	goal_panel.their_name = str(names.get(_other(), "TA"))
@@ -1307,6 +1308,11 @@ func _refresh_goal(my_track: Dictionary) -> void:
 	goal_panel.stats = _dict(_dict(last_world.get("stats")).get(my_role))
 	if world != null:
 		world.goal_keys = goal_keys(goal_panel.goal, events_by_id)
+
+
+## 对门走了没有：WORLD 的 actors 里我在、TA 那一格是空的（服务器 world.actors[role] = null）。WORLD 还没到不算
+static func partner_gone(actors: Dictionary, me: String, them: String) -> bool:
+	return actors.get(me) is Dictionary and actors.has(them) and not (actors.get(them) is Dictionary)
 
 
 ## 纸带上正盯着的那条线看哪几项（mind / body / charm）：地上能长这几项的点位，标签用自己的颜色写「长魅力」

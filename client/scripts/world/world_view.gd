@@ -42,6 +42,7 @@ var kid_age := -1  ## 我孩子几岁（WORLD actors[我].kid.age）；没孩子
 var goal_keys: Array = []    ## 纸带上正盯着的那条线看哪几项（main 喂）：能长这几项的点位，标签上写「长魅力」、用自己的颜色
 var _route: Array = []     ## 今天该去的地方下一步走哪几个出口（route_exits 的结果，按 _route_key 记着，不每帧重算）
 var _route_key := ""
+var beds: Dictionary = {}    ## role -> 今晚回哪张床（点位 id，服务器 WORLD 的 tracks[role].bed）。老服务器不发 = 晚上不指回家的路
 var duties: Dictionary = {}  ## role -> 今天该去的地方 { label, spot, arrive, until, done, open }，没有是 null（服务器 WORLD 里的 tracks）
 var unlocks: Dictionary = {} ## role -> 关口上挣来的去处（带 requires.flags 的行动 id，服务器 WORLD 里的 tracks[role].unlocks）
 var homes: Dictionary = {}   ## role -> 这一刻那户人家有哪些东西（物件 id：tv、books…，服务器 WORLD.homes）。老服务器不发 = 两家都空
@@ -525,6 +526,7 @@ func apply_world(view: Dictionary) -> void:
 		for r in tracks:
 			duties[r] = tracks[r].get("duty") if tracks[r] is Dictionary else null
 			unlocks[r] = tracks[r].get("unlocks", []) if tracks[r] is Dictionary else []
+			beds[r] = str(tracks[r].get("bed", "")) if tracks[r] is Dictionary else ""
 	# 家里的东西：老服务器没有这两样，当两家都空着
 	homes = _role_lists(view.get("homes"))
 	buys = _role_lists(view.get("buys"))
@@ -800,20 +802,38 @@ func my_duty() -> Dictionary:
 	return {}
 
 
-## 今天该去的那个点位（内容里的 spot）。没有日程、点位不认识返回 {}
-func duty_spot() -> Dictionary:
+## 这会儿该奔哪儿：{ spot: 点位（内容里的 spot）, label: 去干什么 }。都不是返回 {}
+##   有日程、还去得了：日程那个点位，「过桥上班」「上学」。
+##   到了晚上（最后一段）人还醒着、手上没事：回去睡觉。这张图上就有谁都能睡的床（出租屋、海边的招待所、乡下的院子）就睡这儿，
+##   不然回服务器说的那张床（beds：自己家、三十岁以后的新家、外地的出租屋）。
+func aim() -> Dictionary:
 	var duty := my_duty()
-	if duty.is_empty():
+	if not duty.is_empty():
+		var sp := _spot(str(duty.get("spot", "")))
+		return {} if sp.is_empty() else {"spot": sp, "label": str(duty.get("label", ""))}
+	var my := me()
+	if my == null or slot < SLOTS.size() - 1 or my.asleep or my.doing != "":
+		return {}
+	var here := str(scene.get("id", ""))
+	for sp in map.get("spots", []):
+		if str(sp.get("scene", "")) == here and (sp.get("actions", []) as Array).has("sleep") and spot_owner(sp) == "":
+			return {"spot": sp, "label": "睡觉"}
+	var bed := _spot(str(beds.get(my_role, "")))
+	return {} if bed.is_empty() else {"spot": bed, "label": "回家睡觉"}
+
+
+func _spot(id: String) -> Dictionary:
+	if id == "":
 		return {}
 	for sp in map.get("spots", []):
-		if str(sp.id) == str(duty.get("spot", "")):
+		if str(sp.id) == id:
 			return sp
 	return {}
 
 
-## 今天该去的地方，站在这儿下一步走哪几个出口（出口 id，见 route_exits）。换了图、换了一层、换了日程才重算
-func duty_route() -> Array:
-	var sp := duty_spot()
+## 该奔的那个地方，站在这儿下一步走哪几个出口（出口 id，见 route_exits）。换了图、换了一层、换了目的地才重算
+func aim_route() -> Array:
+	var sp: Dictionary = aim().get("spot", {})
 	var my := me()
 	if sp.is_empty() or my == null:
 		_route = []
@@ -827,25 +847,38 @@ func duty_route() -> Array:
 	return _route
 
 
-## 今天该去的地方，在这张图上先奔哪一点：{ at: 世界坐标, label: 「过桥上班」 }。
-## 要走出口就是离我最近的那个该走的出口的牌子，已经到了那一层就是点位自己。没有日程、走不到返回 {}。
-## ui/guide.gd 拿它在那一点走出画面时贴一个屏幕边上的箭头
-func duty_mark() -> Dictionary:
-	var sp := duty_spot()
+## 该奔的那个地方，在这张图上先奔哪一点：{ at: 世界坐标（贴边的箭头指着它）, x: 走到哪个横坐标, label: 「过桥上班」 }。
+## 要走出口就是离我最近的那个该走的出口，已经到了那一层就是点位自己。没处可奔、走不到返回 {}。
+## ui/guide.gd 拿它在那一点走出画面时贴一个屏幕边上的箭头，点一下箭头人就走到 x
+func aim_mark() -> Dictionary:
+	var a := aim()
 	var my := me()
-	if sp.is_empty() or my == null:
+	if a.is_empty() or my == null:
 		return {}
-	var label := str(my_duty().get("label", ""))
-	var route := duty_route()
+	var sp: Dictionary = a.spot
+	var route := aim_route()
 	var best := {}
 	for ex in map.get("exits", []):
 		if route.has(str(ex.id)) and (best.is_empty() or absf(float(ex.at[0]) - my.position.x) < absf(float(best.at[0]) - my.position.x)):
 			best = ex
 	if not best.is_empty():
-		return {"at": Vector2(float(best.at[0]), float(best.at[1]) - 290.0), "label": label}  # 牌子上头一截：贴边的箭头不压着别的牌子
+		return {"at": Vector2(float(best.at[0]), float(best.at[1]) - 290.0), "x": float(best.at[0]), "label": a.label}  # 牌子上头一截：贴边的箭头不压着别的牌子
 	if str(sp.get("scene", "")) == str(scene.get("id", "")) and absf(float(sp.at[1]) - my.position.y) <= 1.0:
-		return {"at": Vector2(float(sp.at[0]), float(sp.at[1]) - 120.0), "label": label}  # 半人高：不压着地上那排点位的字
+		return {"at": Vector2(float(sp.at[0]), float(sp.at[1]) - 120.0), "x": float(sp.at[0]), "label": a.label}  # 半人高：不压着地上那排点位的字
 	return {}
+
+
+## 贴边的箭头被点了一下（guide.gd）：走到该走的那个出口、那个点位跟前。没处可奔返回 false
+func walk_to_aim() -> bool:
+	var mark := aim_mark()
+	var my := me()
+	if mark.is_empty() or my == null or not controllable:
+		return false
+	var target := Vector2(clampf(float(mark.x), 0.0, float(scene.get("width", map.size[0]))), my.position.y)
+	my.walk_target = target
+	_tap_fx = target
+	_tap_t = 0.0
+	return true
 
 
 ## WORLD 里 { qing: [...], mei: [...] } 这种按人分的单子；不是这个形状就当空的
@@ -1043,8 +1076,9 @@ func draw_marks(c: CanvasItem) -> void:
 	var duty := my_duty()
 	var here := str(scene.get("id", ""))
 	# 今天该去的地方怎么走：这一层该走的那个出口亮着，牌子底下挂着去干什么（「过桥上班」）
-	var route := duty_route()
-	_draw_exits(c, f, here, route, str(duty.get("label", "")))
+	var going := aim()
+	var route := aim_route()
+	_draw_exits(c, f, here, route, str(going.get("label", "")))
 	for sp in map.spots:
 		if str(sp.get("scene", "")) != here:
 			continue
@@ -1055,8 +1089,9 @@ func draw_marks(c: CanvasItem) -> void:
 		var is_near: bool = not near.is_empty() and near.id == sp.id
 		var is_duty: bool = not duty.is_empty() and str(duty.get("spot", "")) == str(sp.id)
 		var r := 9.0 + (sin(Time.get_ticks_msec() / 220.0) * 2.0 if is_near else 0.0)
-		if is_duty and not is_near:
-			# 今天该去的地方：一圈自己颜色的波纹往外散，远远就看得见
+		var is_aim: bool = is_duty or (not going.is_empty() and str((going.spot as Dictionary).id) == str(sp.id))
+		if is_aim and not is_near:
+			# 今天该去的地方、晚上该回的那张床：一圈自己颜色的波纹往外散，远远就看得见
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
 			c.draw_arc(at, 14.0 + k * 34.0, 0, TAU, 32, Color(P.role_color(my_role), 0.9 * (1.0 - k)), 4.0, true)
 		c.draw_circle(at, r, Color(P.PAPER, 0.85))
@@ -1110,7 +1145,7 @@ func goal_stat(act: Dictionary) -> String:
 
 
 ## 出口：门框上头挂一块小牌子，写往哪儿去。今天要去的地方在那边，牌子上一圈自己颜色的波纹
-## 今天该去的地方怎么走：站在 here 这张图、脚下是 y 这条地平线，下一步该走哪几个出口（出口 id）。
+## 该奔的那个地方怎么走：站在 here 这张图、脚下是 y 这条地平线，下一步该走哪几个出口（出口 id）。
 ## exits 是内容里的出口表；to_scene / to_y 是该去的那个点位在哪张图、哪条地平线。
 ## 先按图找最短的路（过一个出口算一步）：这一层有通向下一张图的出口就是它；没有，先走这张图里通到那一层的楼梯（楼顶下楼道）。
 ## 已经和那个点位在同一层了返回空（点位自己有波纹）。走不到也返回空。纯函数，单测 unit_day.gd

@@ -258,6 +258,54 @@ func _menu() -> void:
 		if str(real_sp.id) == "office_desk":
 			desk = real_sp
 	_check(WorldView.route_exits(real.map.exits, "building", 720.0, str(desk.scene), float(desk.at[1])) == ["building.hall_down"], "真地图：从三楼去办公室先下楼")
+	# 这会儿该奔哪儿（WorldView.aim）：有日程是日程；晚上人醒着、手上没事是回去睡觉；点一下贴边的箭头就走过去（walk_to_aim）
+	var wv = WorldView.new()
+	var Act = load("res://scripts/world/actor.gd")
+	var man = Act.new()
+	wv.map = real.map
+	wv.my_role = "qing"
+	wv.actors = {"qing": man}
+	for z in real.map.zones:
+		if z.has("owner") and z.owner != null:
+			wv._zone_owner[str(z.id)] = str(z.owner)
+	var scene_of := func(id: String) -> Dictionary:
+		for sc in real.map.scenes:
+			if str(sc.id) == id:
+				return sc
+		return {}
+	wv.scene = scene_of.call("across")
+	man.position = Vector2(5100, float(desk.at[1]))
+	wv.duties = {"qing": {"label": "过桥上班", "spot": "office_desk", "open": true}}
+	wv.beds = {"qing": "bed_qing"}
+	wv.slot = 1
+	_check(str((wv.aim().get("spot", {}) as Dictionary).get("id", "")) == "office_desk" and str(wv.aim().label) == "过桥上班", "有日程：奔日程 %s" % str(wv.aim().get("label", "")))
+	wv.duties = {"qing": {"label": "过桥上班", "spot": "office_desk", "open": false}}
+	_check(wv.aim().is_empty(), "下了班、天还没黑：不指")
+	wv.slot = 4
+	_check(str((wv.aim().get("spot", {}) as Dictionary).get("id", "")) == "bed_qing" and str(wv.aim().label) == "回家睡觉", "晚上：回家睡觉 %s" % str(wv.aim()))
+	_check(wv.aim_route() == ["across.to_river"], "河对岸回家：先过桥回去 %s" % str(wv.aim_route()))
+	var mark: Dictionary = wv.aim_mark()
+	_check(is_equal_approx(float(mark.get("x", -1.0)), 60.0) and str(mark.get("label", "")) == "回家睡觉", "贴边的箭头指着过桥的出口 %s" % str(mark))
+	_check(wv.walk_to_aim() and is_equal_approx(man.walk_target.x, 60.0), "点一下箭头：走到那个出口跟前 %s" % str(man.walk_target))
+	man.doing = "overtime"
+	_check(wv.aim().is_empty(), "手上有事（加班）：不催")
+	man.doing = ""
+	man.asleep = true
+	_check(wv.aim().is_empty(), "睡下了：不指")
+	man.asleep = false
+	wv.beds = {}
+	_check(wv.aim().is_empty() and not wv.walk_to_aim(), "老服务器不报床：不指")
+	# 出门在外、出租屋：这张图上就有谁都能睡的床，睡这儿，不往家赶
+	wv.beds = {"qing": "bed_qing"}
+	wv.scene = scene_of.call("seaside")
+	_check(str((wv.aim().get("spot", {}) as Dictionary).get("id", "")) == "inn_bed" and str(wv.aim().label) == "睡觉", "海边的晚上：睡招待所 %s" % str(wv.aim()))
+	# 楼里对门那张床是人家的：不认，回自己那张
+	wv.scene = scene_of.call("building")
+	man.position = Vector2(2000, 720)
+	_check(str((wv.aim().get("spot", {}) as Dictionary).get("id", "")) == "bed_qing", "楼里：回自己那张床")
+	_check(wv.aim_route().is_empty() and is_equal_approx(float(wv.aim_mark().get("x", -1.0)), 180.0), "已经在自己那一层：箭头指着床 %s" % str(wv.aim_mark()))
+	man.free()
+	wv.free()
 	# 往后用得着（GoalPanel.soon_list，SKILLS.md「提前说」）：十八岁起才说 / 没写挪哪道关的不说 / 眼前这道关认的不重复
 	_check(GoalPanel.soon_list(pg, "", 11).is_empty(), "不到十八不说")
 	var soon := GoalPanel.soon_list(pg, "", 20)

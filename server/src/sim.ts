@@ -179,6 +179,7 @@ function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string):
     world: null,
     legacy: legacy || legacyNew(),
     kids: [],
+    promises: [],
   };
   var q = lifeRollOnce(s, c, null, s.legacy);
   var m = lifeRollOnce(s, c, q.familyId, s.legacy);
@@ -991,6 +992,9 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.log.push(de);
   }
 
+  // 拉过的钩（promise.ts）：够上了就兑，到了岁数没够上记一句。赶在结局之前：两个人都走了，还开着的钩在这儿了结
+  promiseSync(s, c, out);
+
   // 路上的信：今天早上该到的送到（post.ts），挂在「这一天过去了」那条上
   postDeliver(s, c, summary);
   s.log[si0] = summary; // goal、post 挂好了，写回长卷（见上面 si0）
@@ -1012,7 +1016,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + wishEndingText(s, c) + lifeEpitaph(s));
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {

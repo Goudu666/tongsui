@@ -239,7 +239,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
-`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）。
+`main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。
 
 `m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量（`m.get("xxx")` 这种拿名字去问的也查）。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
 

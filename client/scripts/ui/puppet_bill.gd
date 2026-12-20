@@ -2,6 +2,7 @@ extends VBoxContainer
 ## 戏单只读服务器开给两人的菜单。搭档把另一道工序做完时，就在手里这张纸上换戏、落款。
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const ActionText := preload("res://scripts/ui/action_text.gd")
 const SPOT := "roof_stage"
 var _signature := ""
 
@@ -91,10 +92,10 @@ func refresh(main: Node, recent: Array) -> void:
 		var aid := str(a.id)
 		var trial := aid == "puppet_try"
 		var title := "伸手比只兔子" if trial else str(a.label)
-		var desc := "顺手的事" if trial else " · ".join(main.act_cost(a, left, main._needs_factor(a)))
+		var desc := "顺手的事" if trial else " · ".join(ActionText.act_cost(a, left, main._needs_factor(a)))
 		var blocked := bool(a.get("_late", false))
 		if blocked:
-			desc = main._late_text(a)
+			desc = ActionText.late_text(a)
 		elif a.has("puppet") and left < float(a.minutes):
 			desc = "余下的时间不够，下一段再来"
 			blocked = true

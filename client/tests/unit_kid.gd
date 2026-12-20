@@ -6,6 +6,7 @@ extends SceneTree
 
 const Hud := preload("res://scripts/ui/hud.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
+const ActionText := preload("res://scripts/ui/action_text.gd")
 
 var fails := 0
 
@@ -81,7 +82,7 @@ func _initialize() -> void:
 
 	# 行动按钮的小字：带孩子的事写「孩子长心智」，自己不长
 	var Main: Script = load("res://scripts/main.gd")
-	var cost: Array = Main.act_cost({"label": "陪孩子写作业", "minutes": 90, "needs": {"energy": -8}, "kid": {"mind": 0.4}}, 200.0)
+	var cost: Array = ActionText.act_cost({"label": "陪孩子写作业", "minutes": 90, "needs": {"energy": -8}, "kid": {"mind": 0.4}}, 200.0)
 	check(cost.has("孩子长心智") and not cost.has("长心智"), "带孩子的事的小字（实际 %s）" % [cost])
 
 	# 接起来：WORLD 里 did 带 k，飘一张「孩子 心智」，飞向孩子那张牌；落下之前牌上的数不拨

@@ -92,6 +92,7 @@
 | 文风合规检查 | `npm run lint:text`（全库体检）；`node tools/text-lint.mjs --base origin/main`（只看这个分支改过的字） | 改文案时 | **必跑** | 改提示文案时 | `build.yml` (`server`)，只在 PR 上、只拦硬规则 |
 | 事件自检 | `node tools/check-events.mjs --all` | 改地图挂点时 | **必跑** | 改 world/map 时 | `build.yml` (`server`) |
 | 静态检查 | `npm run lint`（ESLint，只查多半是笔误的） | 改 `tools/` 时 | 改 `server/src`、`tools/`、`web/` 时 | **必跑** | `build.yml` (`server`) |
+| 提交署名 | 提交前运行 `bash tools/ci/agent_identity.sh`，推送前运行 `bash tools/ci/commit_identity.sh`。协作分支逐条核对新增提交的作者和提交者，GitHub 网页合并允许平台提交者 | **必跑** | **必跑** | **必跑** | `build.yml`（PR） |
 | Shader 静态巡检与编译 | `node tools/check-shaders.mjs`（括号、`smoothstep`、global uniform、懒加载、缩放）；无头加载检查用 `client/tests/unit_shaders.gd`，真实 GL 编译用 `bash tools/ci/shader_check.sh` | **必跑**（改 shader 时） | 改 `xdog.gdshader` 等时 | 按需 | `build.yml` (`server`、`client-unit`)：日志里有 `SHADER ERROR` 即失败 |
 | 数值平衡/冲刺/覆盖率 | `npm run balance`、`node tools/sprint.mjs 14 --seed=5`、`node tools/variety.mjs --lives 400` | — | 改事件/本事时 | **改数值/规则必跑** | 推荐 |
 | 3D 截图/性能探针 | `godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/<脚本>.gd -- --out=<目录>` | **必跑**（场景/角色/光影） | 改 UI 时用 `shots.gd`/`day.gd` | 按需 | 人工审图 |

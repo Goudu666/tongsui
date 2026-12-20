@@ -58,6 +58,7 @@
 | `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `PR_OPEN` | #128 挥手和呼唤已接入，拉钩动作待做 |
 | `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `PR_OPEN` | #128、#129 单人打伞与双人共伞一起验证 |
 | `T-MOD-04` | 四季日常服饰微变（冬棉袄/围巾、夏短袖/草帽） | `[AG]` | `client/scripts/world3d/figure3d.gd` | `T-MOD-01` | `TODO` | 仅换色与轻量挂件，控制顶点数 |
+| `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
 
 ---
 

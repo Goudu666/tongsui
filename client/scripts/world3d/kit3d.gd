@@ -1,5 +1,5 @@
 extends RefCounted
-## 实时 3D 的网格工具：放样（人身子、胳膊腿、裙子、鞋）、椭球（头）、发壳（头发）、管子（电线、树枝）。
+## 实时 3D 的网格工具：放样（人身子、胳膊腿、裙子、鞋）、头部截面与五官浮雕、发壳（头发）、管子（电线、树枝）。
 ## 都在代码里现搭，不带模型文件：改一个数，整个人、整条街一起变（同岁美术一向是程序化的，见 tools/art/README.md）。
 ## 单位是米；人朝 +Z（对着镜头），+Y 朝上。
 
@@ -319,131 +319,170 @@ static func mat(c: Color, rough := 0.75, metal := 0.0, rim := 0.0) -> StandardMa
 	return m
 
 
-## 日漫的头：上半个球，下半往下巴收（腮帮子收窄、下巴略往前、略尖），jaw 0 就是椭球
-static func anime_head(r: Vector3, jaw := 1.0, seg := 32, rings := 22) -> ArrayMesh:
-	# 日漫的头（手办那种）：上半是圆圆的后脑勺和额头（就是 r 这个椭球，发壳贴着它，不动）；
-	# 下半：脸颊鼓一点，从颧骨往下顺顺地收到一个小而圆的下巴，下巴略往前、往下；后面下颌往脖子收。
-	# 脸的正面稍平一点（眼睛画在一个面上，侧过去也不显小）。jaw：0 小孩（圆、下巴宽、脸颊肉）… 1 大人（脸长一点、下颌清楚）。
-	# 网格比参数给的细一点：轮廓是曲线不是折线（手办的脸边要圆润）。
-	# 下巴不起折：所有的「收」都用一阶、二阶导都连续的曲线（不用 clamp 的折角、不在颧骨那一下拐弯）；
-	# 法线按网格的经纬方向量（不靠三角形平均），正脸正中那道缝、下巴底下那个点都接得上。
-	seg = maxi(seg, 56)
-	rings = maxi(rings, 40)
-	var grid: Array = []
-	var kid := 1.0 - clampf(jaw, 0.0, 1.0)
-	for j in rings + 1:
-		var theta := PI * float(j) / float(rings)
-		var row := PackedVector3Array()
-		for i in seg:
-			var phi := TAU_ * float(i) / float(seg)
-			var d := Vector3(sin(theta) * sin(phi), cos(theta), sin(theta) * cos(phi))
-			var c := cos(phi)                                # 1 正脸 … 0 两侧 … -1 后脑
-			# 前、后半边的分量：两侧（c = 0）那儿顺顺地接上（clamp 在耳朵下面会留一道棱）
-			var front := _soft_pos(c)
-			var back := _soft_pos(-c)
-			var t := clampf(-d.y, 0.0, 1.0)                  # 0 眼睛那一圈 … 1 下巴底下
-			var up := clampf(d.y, 0.0, 1.0)
-			var p := Vector3(d.x * r.x, d.y * r.y, d.z * r.z)
-			# 脸正面略平：额头到嘴这一块往里收一点点（只收正中，两侧不动）
-			var mid := (1.0 - smoothstep(0.35, 0.85, up)) * (1.0 - smoothstep(0.55, 0.95, t))
-			p.z -= r.z * 0.06 * pow(front, 3.0) * mid
-			# 侧颜也要有鼻梁和唇峰。鼻尖从眉心渐起，至鼻底急收；下颌不再退到脖子上。
-			if c > 0.0 and t > 0.0:
-				var bridge := smoothstep(0.09, 0.47, t) * (1.0 - smoothstep(0.47, 0.56, t))
-				var tip := exp(-pow(d.x / 0.113, 2.0)) * bridge * lerpf(0.075, 0.122, jaw)
-				var lip := exp(-pow(d.x / 0.21, 2.0) - pow((t - 0.66) / 0.08, 2.0)) * 0.035
-				p.z += r.z * (tip + lip) * front
-			# 下半张脸往里收：从眼睛那一圈就慢慢开始、越往下收得越快，到下巴是一个小圆
-			# （以前从颧骨才开始、一下收进去：正脸的轮廓在颧骨那儿折一个角，下面一截直线到下巴）
-			var taper := _jaw_taper(t)
-			var narrow := lerpf(0.12, 0.29, jaw) * taper
-			# 正面比两侧略多收一点：下颌线从耳朵下面斜着走向下巴；但到下巴尖又放回来一点（圆下巴，不是尖锥）
-			narrow += lerpf(0.0, 0.06, jaw) * taper * front * (1.0 - smoothstep(0.75, 1.0, t))
-			p.x *= 1.0 - narrow
-			# 脸颊：眼睛下面、偏外的那一块鼓一点（小孩更肉）；往上过了眼睛那一圈也顺着淡掉（不在那一圈折一下）
-			var cheek := exp(-pow((-d.y - 0.32) / 0.2, 2.0)) * exp(-pow((absf(sin(phi)) - 0.62) / 0.3, 2.0)) * front
-			p += Vector3(d.x * r.x, 0.0, d.z * r.z * 0.6) * cheek * lerpf(0.022, 0.065, kid)
-			# 下巴往前、往下一点（大人多一点，脸显得长、下巴尖而不锐）
-			# 前半边一大片一起动（不只正中一条），下巴才是圆的；两头用五次的 smoothstep：脸颊上不留一道弯折的线
-			var fw := _smoother(-0.1, 0.75, c)
-			p.z += r.z * lerpf(0.16, 0.26, jaw) * pow(t, 2.2) * fw
-			p.y -= r.y * lerpf(0.0, 0.035, jaw) * pow(t, 3.0) * fw
-			# 后面、下面往脖子收：下颌底下斜着往后上走
-			p.z *= 1.0 - 0.32 * pow(t, 1.4) * back
-			p.y *= 1.0 - 0.1 * pow(t, 2.0) * back
-			row.append(p)
-		grid.append(row)
-	# 头顶、下巴底下那一圈收成一个点（下巴往前推了，底下那圈本来散成一条线，两边各算各的法线，就是一道棱）
-	for j in [0, rings]:
-		var avg := Vector3.ZERO
-		for q: Vector3 in grid[j]:
-			avg += q
-		avg /= float(seg)
-		var row: PackedVector3Array = grid[j]
-		row.fill(avg)
-		grid[j] = row
-	# 法线：经、纬两个方向各取前后两个点的差（正脸正中那一列首尾接着算），两极取旁边一圈的平均
-	var nrm: Array = [PackedVector3Array()]
-	for j in range(1, rings):
-		var row := PackedVector3Array()
-		for i in seg:
-			var dt: Vector3 = grid[j + 1][i] - grid[j - 1][i]
-			var dp: Vector3 = grid[j][(i + 1) % seg] - grid[j][(i + seg - 1) % seg]
-			row.append(dt.cross(dp).normalized())
-		nrm.append(row)
-	nrm.append(PackedVector3Array())
-	for jj in [[0, 1], [rings, rings - 1]]:
-		var avg := Vector3.ZERO
-		for q: Vector3 in nrm[jj[1]]:
-			avg += q
-		var row := PackedVector3Array()
-		row.resize(seg)
-		row.fill(avg.normalized())
-		nrm[jj[0]] = row
-	# 网格上每个点只放一份顶点（正脸正中那一列首尾接着），三角形按序号连：比一个角一个角加再合并快
+## 头的水平截面，从颅顶到颏下。四列是高度、宽度系数、面部与后脑的纵深。
+## 前脸单独走线，侧影从眉弓、鼻根、唇珠到颏唇沟均有真实起伏。
+const PROFILE := [
+	Vector4(1.0, 0.0, 0.0, 0.0),
+	Vector4(0.96, 0.28, 0.27, -0.28),
+	Vector4(0.855, 0.51, 0.50, -0.53),
+	Vector4(0.685, 0.72, 0.686, -0.73),
+	Vector4(0.48, 0.876, 0.798, -0.87),
+	Vector4(0.27, 0.964, 0.859, -0.961),
+	Vector4(0.10, 0.99, 0.867, -1.0),
+	Vector4(-0.03, 0.981, 0.853, -0.994),
+	Vector4(-0.14, 0.966, 0.832, -0.964),
+	Vector4(-0.26, 0.927, 0.827, -0.907),
+	Vector4(-0.38, 0.872, 0.826, -0.835),
+	Vector4(-0.46, 0.818, 0.818, -0.755),
+	Vector4(-0.52, 0.765, 0.813, -0.66),
+	Vector4(-0.57, 0.716, 0.803, -0.56),
+	Vector4(-0.616, 0.668, 0.796, -0.46),
+	Vector4(-0.655, 0.621, 0.79, -0.36),
+	Vector4(-0.693, 0.571, 0.778, -0.253),
+	Vector4(-0.738, 0.512, 0.759, -0.116),
+	Vector4(-0.80, 0.423, 0.742, 0.044),
+	Vector4(-0.875, 0.316, 0.72, 0.217),
+	Vector4(-0.945, 0.19, 0.69, 0.377),
+	Vector4(-0.986, 0.083, 0.653, 0.46),
+	Vector4(-1.0, 0.0, 0.56, 0.56),
+]
+
+
+## 每个五官的高程都独立于头围，年龄变化和贴在曲面上的五官一起移动。
+static func _relief(x: float, y: float, mature: float, male: float, eye_y: float, nose_y: float, lip_y: float) -> float:
+	var bridge := smoothstep(0.0, 1.0, (eye_y + 0.13 - y) / (eye_y + 0.13 - nose_y))
+	var tip := y - nose_y
+	var width := 0.102 + 0.037 * (1.0 - bridge) - 0.022 * exp(-tip * tip * 270.0)
+	var nose := (0.101 + 0.035 * mature + 0.02 * male) * bridge * exp(-x * x / (width * width))
+	nose *= smoothstep(-0.096, -0.005, tip)
+	nose += 0.017 * exp(-pow((x - 0.084) / 0.041, 2.0) - pow((tip + 0.044) / 0.036, 2.0))
+	var philtrum := y - lip_y
+	var mouth := (0.028 * exp(-pow((philtrum - 0.032) / 0.027, 2.0))
+		+ 0.024 * exp(-pow((philtrum + 0.026) / 0.023, 2.0))
+		- 0.015 * exp(-pow((philtrum + 0.086) / 0.039, 2.0))) * exp(-x * x * 48.0)
+	var orbit := exp(-pow((x - 0.36) / 0.252, 2.0))
+	var lid := y - eye_y
+	var socket := -0.043 * exp(-pow((lid - 0.017) / 0.12, 2.0)) + 0.026 * exp(-pow(lid / 0.078, 2.0))
+	var cheek := exp(-pow((x - 0.454) / 0.231, 2.0) - pow((lid + 0.191) / 0.155, 2.0))
+	return nose + mouth + socket * orbit + (0.042 - male * 0.016) * cheek
+
+
+static func anime_head(r: Vector3, mature: float, girl: bool, landmarks: Vector3, detail: bool, senior: bool) -> ArrayMesh:
+	var male := 0.0 if girl else mature
+	var seg := 88 if detail else 52
+	var steps := 3 if detail else 2
+	var rings := (PROFILE.size() - 1) * steps
 	var verts := PackedVector3Array()
 	var nrms := PackedVector3Array()
-	for j in rings + 1:
-		verts.append_array(grid[j])
-		nrms.append_array(nrm[j])
-	var uvs := PackedVector2Array()
-	uvs.resize(verts.size())
 	var idx := PackedInt32Array()
-	for j in rings:
+	for j in rings + 1:
+		var k := mini(floori(float(j) / steps), PROFILE.size() - 2)
+		var a: Vector4 = PROFILE[k]
+		var p := a.cubic_interpolate(PROFILE[k + 1], PROFILE[maxi(0, k - 1)], PROFILE[mini(PROFILE.size() - 1, k + 2)], float(j) / steps - k)
+		# 小孩颊肉饱满，青的下颌转角更低，梅的下半脸稍短。
+		var jaw := smoothstep(0.07, 0.87, -p.x)
+		var y := p.x * (1.0 + jaw * (0.071 * male - 0.047 * (1.0 - mature)))
+		var w := p.y * (1.0 + jaw * (0.046 * male + 0.105 * (1.0 - mature)))
+		if senior:
+			w *= 1.0 + 0.136 * smoothstep(0.37, 0.87, -y)
+		var center := (p.z + p.w) * 0.5
+		var flat := smoothstep(-0.86, -0.39, y) * (1.0 - smoothstep(0.15, 0.63, y))
 		for i in seg:
-			var a := j * seg + i
-			var b := j * seg + (i + 1) % seg
-			idx.append_array([a, b, b + seg, a, b + seg, a + seg])
+			# 正中间距更密，鼻梁和唇峰不必跟着后脑的经线分辨率走。
+			var t := TAU * float(i) / seg
+			var phi := t - 0.58 * sin(t)
+			var c := cos(phi)
+			var x := w * sin(phi) * r.x / r.y
+			var z := center + (p.z - center if c > 0.0 else center - p.w) * c
+			if c > 0.0 and j > 0 and j < rings:
+				z += (1.0 - c) * c * 0.28 * flat
+				z += _relief(absf(x), y, mature, male, landmarks.x, landmarks.y, landmarks.z) * smoothstep(0.1, 0.68, c) * smoothstep(-0.971, -0.81, p.x)
+			verts.append(Vector3(x, y, z) * r.y)
+	nrms.resize(verts.size())
+	for j in rings + 1:
+		for i in seg:
+			var n := j * seg + i
+			var nx := j * seg + (i + 1) % seg
+			if j == 0 or j == rings:
+				nrms[n] = Vector3.UP if j == 0 else Vector3.DOWN
+			else:
+				var dy := verts[n + seg] - verts[n - seg]
+				var dx := verts[nx] - verts[j * seg + (i + seg - 1) % seg]
+				nrms[n] = dy.cross(dx).normalized()
+			if j > 0 and j < rings:
+				idx.append_array([n, nx, nx + seg])
+			if j < rings - 1:
+				idx.append_array([n, nx + seg, n + seg])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = nrms
-	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_INDEX] = idx
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return out
 
 
-## max(x, 0) 的光滑版：[-k, k] 里用一段抛物线接上（斜率连续），外面一模一样
-static func _soft_pos(x: float, k := 0.3) -> float:
-	if x <= -k:
-		return 0.0
-	if x >= k:
-		return x
-	return (x + k) * (x + k) / (4.0 * k)
+## 耳廓按耳轮、耳舟、对耳轮、耳甲腔的顺序内收。两侧共用一张带明暗的网格。
+static func ears(r: Vector3) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := [
+		[0.02,-0.102,0.71], [0.86,-0.064,0.8], [1.0,-0.012,0.91],
+		[0.93,0.018,1.0], [0.80,0.024,1.0], [0.68,-0.003,0.55],
+		[0.51,0.011,0.87], [0.36,-0.008,0.62], [0.01,-0.026,0.47],
+	]
+	const SEG := 24
+	for side: float in [-1.0, 1.0]:
+		var last := PackedVector3Array()
+		for j in rings.size():
+			var row := PackedVector3Array()
+			var level: Array = rings[j]
+			for i in SEG:
+				var a := side * TAU * i / SEG
+				var u: float = sin(a) * level[0] * 0.123 * (1.0 + 0.18 * cos(a))
+				var h: float = cos(a) * level[0] * 0.183
+				var outer: float = r.x / r.y * 0.98 + h * 0.16 + u * 0.52 + level[1] * 0.83
+				var forward: float = 0.052 - u * 0.85 + level[1] * 0.55 - h * 0.26
+				row.append(Vector3(side * outer, h - 0.235, forward) * r.y)
+			if j > 0:
+				for i in SEG:
+					var k := (i + 1) % SEG
+					for pair in [[last[i], j-1], [row[i], j], [row[k], j], [last[i], j-1], [row[k], j], [last[k], j-1]]:
+						var v: float = rings[pair[1]][2]
+						st.set_color(Color(v, v, v))
+						st.add_vertex(pair[0])
+			last = row
+	st.index()
+	st.generate_normals()
+	return st.commit()
 
 
-## 五次的 smoothstep：两头一阶、二阶导都是 0（曲面上看不出从哪儿开始、到哪儿停）
-static func _smoother(a: float, b: float, x: float) -> float:
-	var t := clampf((x - a) / (b - a), 0.0, 1.0)
-	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
-
-
-## 脸往下巴收多少（0 眼睛那一圈 … 1 下巴底下）：从眼睛那一圈就慢慢收，到下巴收满；
-## 颧骨那一段先多收一点点（把原来那个拐角削圆），往下回到原来的线：下颌、下巴尖的轮廓和以前一样
-static func _jaw_taper(t: float) -> float:
-	return pow(smoothstep(0.0, 1.0, t), 1.8) + 0.02 * smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.18, 1.0, t))
+## 青的金属半方框。镜腿从铰链绕过鬓发，延伸到耳轮上缘。
+static func spectacles(hr: float, eye_y: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		var rim := PackedVector3Array()
+		for i in 41:
+			var a := TAU * i / 40.0
+			var u := signf(sin(a)) * pow(absf(sin(a)), 0.67)
+			var v := signf(cos(a)) * pow(absf(cos(a)), 0.73)
+			rim.append(Vector3(side * (0.354 + 0.272 * u), eye_y + 0.001 + 0.162 * v + 0.009 * u, 0.914 - 0.062 * u) * hr)
+		tube_into(st, rim, 0.0105 * hr, 6)
+		tube_into(st, PackedVector3Array([
+			Vector3(0.622 * side, eye_y + 0.033, 0.853) * hr,
+			Vector3(0.678 * side, eye_y + 0.037, 0.846) * hr,
+			Vector3(0.812 * side, -0.089, 0.367) * hr,
+			Vector3(0.855 * side, -0.067, 0.023) * hr,
+			Vector3(0.85 * side, -0.19, -0.087) * hr]), hr * 0.0145, 6)
+	var bridge := PackedVector3Array()
+	for i in 13:
+		var x := i / 6.0 - 1.0
+		bridge.append(Vector3(0.087 * x, eye_y + 0.027 - 0.029 * x * x, 0.989 - 0.015 * x * x) * hr)
+	tube_into(st, bridge, hr * 0.011, 6)
+	st.index()
+	return st.commit()
 
 
 ## 一缕头发：沿 path 走的扁管子。截面上面鼓、底下平（像手办雕出来的一片），宽的一边横着贴头皮，鼓的一边朝 outs（往外）；
@@ -538,10 +577,13 @@ static func bun_into(st: SurfaceTool, at: Vector3, out: Vector3, rad: Vector3, n
 
 
 ## 手腕在原点，指尖朝下。掌心朝腿（-side * X）、拇指在前（+Z）。只镜像每圈的圆心，三角形的朝向不变。
-static func hand(sz: float, slim := 1.0, side := 1.0) -> ArrayMesh:
+static func hand(sz: float, slim := 1.0, side := 1.0, poseable := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var scale := Transform3D(Basis.from_scale(Vector3(slim, 1.0, lerpf(1.0, slim, 0.55)) * sz), Vector3.ZERO)
+	var dims := Vector3(slim, 1.0, lerpf(1.0, slim, 0.55)) * sz
+	var scale := Transform3D(Basis.from_scale(dims), Vector3.ZERO)
+	# UV2 临时记下手指的序号。四指、拇指、掌根各自形变后仅保留一套索引。
+	st.set_uv2(Vector2.ZERO)
 	# 腕骨往手背缓缓放平，掌根厚、四指的根部收薄。最下面两圈藏进指缝。
 	loft_into(st, [
 		[-1.09, 0.072, 0.31, 0.035 * side, 0.052, 0.85],
@@ -555,23 +597,27 @@ static func hand(sz: float, slim := 1.0, side := 1.0) -> ArrayMesh:
 	], 12, true, true, scale)
 	# 从小指到食指：掌指关节的位置、指尖高度、粗细、往掌心弯多少、张开多少。
 	# 放松时小指弯得最多，食指最直。靠指根那一节最长，第二、三节之间再往内扣一点。
-	for finger in [
-		[-0.316, 0.81, 1.624, 0.088, 0.355, -0.074],
-		[-0.117, 0.89, 1.907, 0.102, 0.327, -0.038],
-		[0.098, 0.92, 2.005, 0.109, 0.249, 0.004],
-		[0.309, 0.88, 1.919, 0.104, 0.162, 0.062],
-	]:
+	var fingers := [
+		[-0.316, 0.81, 1.66, 0.085, 0.39, -0.045],
+		[-0.117, 0.89, 1.898, 0.097, 0.35, -0.023],
+		[0.098, 0.92, 2.005, 0.105, 0.273, 0.009],
+		[0.309, 0.88, 1.942, 0.1, 0.173, 0.048],
+	]
+	for k in fingers.size():
+		st.set_uv2(Vector2(k + 1, 0))
+		var finger: Array = fingers[k]
 		var rings: Array = []
 		# 从指腹圆头到指根。关节处稍鼓，指节之间收窄。
-		for row in [[1.0, 0.26, 0.96], [0.974, 0.64, 1.0], [0.92, 0.81, 1.0], [0.806, 0.79, 0.96],
-				[0.762, 0.855, 1.0], [0.59, 0.85, 0.98], [0.485, 0.947, 1.0], [0.417, 0.909, 0.97],
-				[0.19, 1.0, 1.0], [0.109, 1.08, 1.0], [0.0, 0.85, 0.94]]:
+		for row in [[1.0, 0.25, 0.87], [0.977, 0.61, 0.94], [0.929, 0.786, 1.0], [0.826, 0.794, 0.95],
+				[0.77, 0.865, 1.0], [0.722, 0.82, 0.88], [0.59, 0.85, 0.98], [0.485, 0.947, 1.0],
+				[0.443, 0.927, 0.90], [0.389, 0.964, 0.95], [0.19, 1.0, 1.0], [0.109, 1.08, 0.86], [0.0, 0.85, 0.82]]:
 			var t: float = row[0]
 			var curve := 0.18 * t + 0.96 * maxf(t - 0.41, 0.0) + 1.1 * maxf(t - 0.77, 0.0)
 			var x := 0.055 - 0.39 * float(finger[0]) * float(finger[0]) - float(finger[4]) * curve
 			var r := float(finger[3]) * float(row[1])
 			rings.append([-lerpf(finger[1], finger[2], t), r * 1.105, r, x * side, finger[0] + finger[5] * t, row[2]])
 		loft_into(st, rings, 8, true, false, scale)
+	st.set_uv2(Vector2(5, 0))
 	# 大鱼际连着掌根。拇指向前分开，末节稍向掌心收。
 	loft_into(st, [
 		[-1.325, 0.042, 0.042, -0.335 * side, 0.552],
@@ -587,12 +633,65 @@ static func hand(sz: float, slim := 1.0, side := 1.0) -> ArrayMesh:
 	], 10, true, false, scale)
 	st.generate_normals()
 	st.index()
-	return st.commit()
+	var arr := st.commit_to_arrays()
+	var tags: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	arr[Mesh.ARRAY_TEX_UV2] = null
+	var out := ArrayMesh.new()
+	if not poseable:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return out
+	out.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	var shapes := []
+	for pose in ["grip", "spread"]:
+		out.add_blend_shape(pose)
+		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX].duplicate()
+		for k in pos.size():
+			var tag := int(tags[k].x)
+			if tag == 0:
+				continue
+			# 镜像到同一只手，在掌骨的局部坐标下弯曲，再换回模型空间。
+			var v := pos[k] / dims
+			v.x *= side
+			if tag == 5:
+				var w := smoothstep(0.46, 1.34, -v.y)
+				v += w * (Vector3(-0.26, 0.27, -0.32) if pose == "grip" else Vector3(0.24, 0.19, 0.31))
+			else:
+				var f: Array = fingers[tag - 1]
+				var span := float(f[2]) - float(f[1])
+				var t := clampf((-v.y - float(f[1])) / span, 0.0, 1.0)
+				# 先还原自然垂手时的指弯。张手靠指根扇开，抓握按三节指骨依次向内扣。
+				v.x += float(f[4]) * (0.18 * t + 0.96 * maxf(t - 0.41, 0.0) + 1.1 * maxf(t - 0.77, 0.0))
+				if pose == "spread":
+					v.z += t * float(f[0]) * 0.77
+					v.y += t * absf(float(f[0])) * 0.105
+				else:
+					var angles := Vector3(0.68, 2.07, 3.25) + Vector3.ONE * (0.13 - 0.052 * tag)
+					var portions := Vector3(minf(t, 0.445), clampf(t - 0.445, 0.0, 0.31), maxf(t - 0.755, 0.0))
+					var a := lerpf(angles.x, angles.y, smoothstep(0.30, 0.59, t))
+					a = lerpf(a, angles.z, smoothstep(0.61, 0.87, t))
+					var xy := Vector2(v.x, 0).rotated(-a) - Vector2(0, f[1])
+					for i in 3:
+						xy += Vector2.DOWN.rotated(-angles[i]) * (-span * portions[i])
+					v = Vector3(xy.x, xy.y, v.z - t * float(f[5]))
+			v.x *= side
+			pos[k] = scale * v
+		var moved := arr.duplicate()
+		moved[Mesh.ARRAY_VERTEX] = pos
+		var bend := SurfaceTool.new()
+		bend.create_from_arrays(moved)
+		bend.generate_normals()
+		var shape := []
+		shape.resize(Mesh.ARRAY_MAX)
+		shape[Mesh.ARRAY_VERTEX] = pos
+		shape[Mesh.ARRAY_NORMAL] = bend.commit_to_arrays()[Mesh.ARRAY_NORMAL]
+		shapes.append(shape)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, shapes)
+	return out
 
 
 ## 鞋底着地面 y=0，脚跟和前掌的支点跟 figure3d._foot_track 一致。底色和配色各并成一张网格。
 ## 每个截面是 [纵向位置（鞋长比例）, 半宽（fw 的倍数）, 鞋面高（fh 的倍数）, 鞋尖上翘量]。
-static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
+static func shoe(fl: float, fw: float, fh: float, sole := false, boot := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
@@ -604,7 +703,23 @@ static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
 		[0.45, 1.04, 0.497, 0.0], [0.551, 0.987, 0.456, 0.01], [0.645, 0.827, 0.40, 0.035],
 		[0.709, 0.525, 0.344, 0.071], [0.745, 0.18, 0.30, 0.082],
 	]
-	if sole:
+	if boot:
+		# 短靴的楦头比球鞋尖。前掌贴地，鞋腰拱起，后跟单独一道实心底。
+		for row in profile:
+			row[1] *= 1.0 - smoothstep(0.49, 0.76, row[0]) * 0.25
+			row[3] += smoothstep(-0.08, 0.12, row[0]) * (1.0 - smoothstep(0.12, 0.42, row[0])) * 0.12
+		if sole:
+			_shoe_layer(st, size, profile, 0.0, 0.164, 1.04)
+			_shoe_layer(st, size, profile, 0.167, 0.204, 1.06)
+		else:
+			_shoe_layer(st, size, profile, 0.142, -1.0, 1.0)
+			loft_into(st, [
+				[0.49, 0.92, 0.232, 0, -0.03],
+				[0.73, 0.935, 0.23, 0, -0.03],
+				[1.12, 0.95, 0.221, 0, -0.018],
+				[1.29, 0.82, 0.181, 0, -0.018, 0.73],
+			], 18, false, true, Transform3D(Basis.from_scale(size), Vector3.ZERO))
+	elif sole:
 		# 橡胶底，底边倒角；鞋腰两边的拼片往鞋襻下方收。
 		_shoe_layer(st, size, profile, 0.0, 0.099, 1.063)
 		_shoe_stripes(st, size, profile, 1.0)
@@ -615,7 +730,7 @@ static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
 		_shoe_layer(st, size, profile, 0.18, -1.0, 1.0)
 	# 后跟滚边和鞋口里衬。
 	var scale := Transform3D(Basis.from_scale(size), Vector3.ZERO)
-	if sole:
+	if sole and not boot:
 		loft_into(st, [
 			[0.711, 0.802, 0.206, 0, -0.065, 0.77],
 			[0.903, 0.876, 0.225, 0, -0.058, 0.93],
@@ -623,20 +738,45 @@ static func shoe(fl: float, fw: float, fh: float, sole := false) -> ArrayMesh:
 			[0.983, 0.721, 0.189, 0, -0.061],
 			[0.944, 0.604, 0.161, 0, -0.061, 0.5],
 		], 16, false, true, scale)
-	# 鞋舌贴着鞋背走，四道鞋带交叉压在鞋舌上。
-	var tongue: Array = []
-	for i in range(5, 10):
-		var p: Array = profile[i]
-		var h := float(p[2]) + (0.051 if i == 5 else 0.016)
+		# 鞋头压一道细边，后跟接一小段提环。
+		var arc := PackedVector3Array()
+		for i in [9, 10, 11, 12, 13, 13, 12, 11, 10, 9]:
+			var p: Array = profile[i]
+			var h := lerpf(0.18 + float(p[3]), float(p[2]), 0.44)
+			arc.append(size * Vector3(p[1] * (0.99 if arc.size() < 5 else -0.99), h, minf(p[0], 0.738)))
+		tube_into(st, arc, size.y * 0.012, 5)
+		loft_into(st, [
+			[0.35, 0.4, 0.025, 0, -0.274, 0.65],
+			[0.80, 0.36, 0.032, 0, -0.268],
+			[1.076, 0.29, 0.031, 0, -0.256],
+			[1.091, 0.29, 0.026, 0, -0.243],
+		], 8, false, true, scale)
+	if not boot:
+		# 鞋舌贴着鞋背走，四道鞋带交叉压在鞋舌上。
+		var tongue: Array = []
+		for i in range(5, 10):
+			var p: Array = profile[i]
+			var h := float(p[2]) + (0.051 if i == 5 else 0.016)
+			if sole:
+				tongue.append([p[0], 0.667 if i < 9 else 0.596, 0.082, 0.0, -h + 0.022, 0.85])
+			elif i < 9:
+				_shoe_laces(st, size, p, profile[i + 1], h)
 		if sole:
-			# 鞋舌的两边收进鞋帮，系带孔附近压深一档。
-			tongue.append([p[0], 0.667 if i < 9 else 0.596, 0.082, 0.0, -h + 0.022, 0.85])
-		elif i < 9:
-			_shoe_laces(st, size, p, profile[i + 1], h)
-	if sole:
-		var xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
-		loft_into(st, tongue, 12, true, true, scale * xf)
+			var xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
+			loft_into(st, tongue, 12, true, true, scale * xf)
 	st.generate_normals()
+	st.index()
+	return st.commit()
+
+
+## 靴带外侧的金属环扣。四段包边与横穿的扣舌在一个批次里。
+static func shoe_buckle(width: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		box_into(st, width * Vector3(0.074, 0.064, 0.64), Transform3D(Basis.IDENTITY, Vector3(0, width * side * 0.18, 0)))
+		box_into(st, width * Vector3(0.074, 0.32, 0.062), Transform3D(Basis.IDENTITY, Vector3(0, 0, width * side * 0.29)))
+	box_into(st, width * Vector3(0.08, 0.052, 0.36), Transform3D(Basis.IDENTITY, width * Vector3(0.02, 0, 0.13)))
 	st.index()
 	return st.commit()
 

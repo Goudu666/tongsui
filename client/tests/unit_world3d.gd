@@ -31,6 +31,49 @@ func _shown_meshes(n: Node3D) -> Array:
 	return res
 
 
+## 网格中心的截面必须有鼻尖、唇峰与颏唇沟。眼唇色随人变化，不能缓存整张材质。
+func _check_sculpt(f: Figure) -> void:
+	var face: MeshInstance3D = f.j.head.get_node("face")
+	var mat := f.face_mat
+	var hr: float = mat.get_shader_parameter("radius")
+	var nose: float = mat.get_shader_parameter("nose_h")
+	var mouth: float = mat.get_shader_parameter("mouth_h")
+	var tip := 0.0
+	var lips := 0.0
+	var chin := 0.0
+	var verts: PackedVector3Array = face.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for v in verts:
+		if absf(v.x) > 0.003 * hr:
+			continue
+		var p := v / hr
+		if absf(p.y - nose) < 0.046:
+			tip = maxf(tip, p.z)
+		if absf(p.y - mouth) < 0.051:
+			lips = maxf(lips, p.z)
+		if absf(p.y - mouth + 0.1) < 0.027:
+			chin = maxf(chin, p.z)
+	var label := f.role + " " + f.stage
+	check(tip > lips + 0.045 and lips > chin + 0.012 and chin > 0.0, label + " 侧面三处起伏")
+	check(mat.get_shader_parameter("fringe") is Texture2D, label + " 刘海有对应的投影图")
+	check(f.j.head.has_node("glasses") == (f.role == "qing" and f.stage == "old"), label + " 眼镜随年龄切换")
+	if f.role == "mei" and f.stage == "young":
+		var twin := Figure.new()
+		root.add_child(twin)
+		twin.build(f.role, f.stage)
+		check(twin.j.head.get_node("face").mesh == face.mesh and twin.face_mat != mat, "相同造型可复用头部，表情材质各自独立")
+		twin.face_mat.set_shader_parameter("blink", 1.0)
+		check(mat.get_shader_parameter("blink") != 1.0, "眨眼不串到另一个人脸上")
+		twin.free()
+	f.emote = "wave"
+	f.umbrella_side = -1
+	f.animate(0.7)
+	check(f.j.fingers_l.get_blend_shape_value(1) > 0.99 and f.j.fingers_r.get_blend_shape_value(0) > 0.99, label + " 右手握伞时左手展开")
+	f.emote = ""
+	f.umbrella_side = 0
+	f.animate(0.7)
+	check(f.j.fingers_l.get_blend_shape_value(1) < 0.01 and f.j.fingers_r.get_blend_shape_value(0) < 0.01, label + " 双手放松")
+
+
 func _initialize() -> void:
 	# 小人：每个人每个岁数都有完整的关节；身高照 actor.gd 的 HEIGHT（梅矮 6 厘米）
 	for r in ["qing", "mei"]:
@@ -38,6 +81,7 @@ func _initialize() -> void:
 			var f := Figure.new()
 			root.add_child(f)
 			f.build(r, st)
+			_check_sculpt(f)
 			for jn in ["root", "hips", "spine", "neck", "head", "sh_l", "el_l", "hand_r", "th_l", "kn_r", "an_l"]:
 				check(f.j.has(jn), "%s %s 少了关节 %s" % [r, st, jn])
 			var want: float = Actor.HEIGHT[st] / 100.0 - (0.06 if r == "mei" else 0.0)

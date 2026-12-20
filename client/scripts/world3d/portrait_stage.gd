@@ -12,6 +12,7 @@ var _person: Figure
 var _pose := ""
 var _angle := 0.0
 var _close := false
+var _gaze := Vector2.ZERO
 var _shade: MeshInstance3D
 var _props := Node3D.new()
 var _book: MeshInstance3D
@@ -45,14 +46,14 @@ func _init() -> void:
 	env.background_color = Color.TRANSPARENT
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#c6d9ff")
-	env.ambient_light_energy = 0.35
+	env.ambient_light_energy = 0.345
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.98
+	env.tonemap_exposure = 1.06
 	env.tonemap_white = 6.0
 	_camera.environment = env
-	_light(Vector3(-33, 36, 0), Color("#fff1da"), 0.96)
-	_light(Vector3(-9, -43, 0), Color("#d9e8ff"), 0.36)
-	_light(Vector3(-20, -143, 0), Color("#ffe3b7"), 0.72)
+	_light(Vector3(-36, 42, 0), Color("#fff1e6"), 1.22)
+	_light(Vector3(-12, -48, 0), Color("#c5d8ff"), 0.31)
+	_light(Vector3(-22, -129, 0), Color("#ffdfb5"), 1.38)
 	_shade = Kit.blob_shadow(1.0, 0.63, 0.22)
 	_view.add_child(_shade)
 	_view.add_child(_props)
@@ -103,6 +104,7 @@ func show_model(role: String, stage: String, pose: String, close: bool) -> void:
 		_person = Figure.new()
 		_view.add_child(_person)
 		_person.build(role, stage)
+		_gaze = Vector2.ZERO
 		# 这里要先走一步，再按动画的朝向修正转台。关掉 Figure 自己的那次更新。
 		_person.set_process(false)
 		_shade.scale = Vector3.ONE * _person.height
@@ -110,7 +112,7 @@ func show_model(role: String, stage: String, pose: String, close: bool) -> void:
 		_props.scale = Vector3.ONE * _person.height
 	if changed or pose != _pose:
 		_pose = pose if pose in POSES else "idle"
-		_angle = deg_to_rad({"idle": 18, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
+		_angle = deg_to_rad({"idle": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
 		_person.walking = _pose == "walk"
 		_person.phase = 0.15
 		_person.emote = _pose if _pose in ["wave", "shy", "joy"] else ""
@@ -125,6 +127,7 @@ func show_model(role: String, stage: String, pose: String, close: bool) -> void:
 			_person.animate(0.35)
 		_set_props()
 	_orient()
+	_meet_camera(0.15)
 	_frame()
 	_refresh()
 
@@ -150,10 +153,10 @@ func _frame() -> void:
 	var center := h * 0.5
 	var lift := h * 0.24
 	if _close:
-		var ratio: float = {"wave": 0.65, "kite": 0.58, "read": 0.56}.get(_pose, 0.40)
+		var ratio: float = {"wave": 0.65, "kite": 0.58, "read": 0.56}.get(_pose, 0.343)
 		span = maxf(h * ratio, float(_person._spec.hr) * 4.4)
-		center = h - span * 0.38
-		lift = span * 0.2
+		center = h - span * 0.392
+		lift = span * 0.244
 	elif _pose == "kite":
 		span = h * 1.44
 		center = h * 0.61
@@ -180,6 +183,19 @@ func _process(delta: float) -> void:
 		_person.emote_t = 0.0
 	_person.animate(dt)
 	_orient()
+	_meet_camera(dt)
+
+
+## 目光停留在镜头附近。转到侧后方时自然看向前方，读书和追风筝时保留原动作的视线。
+func _meet_camera(dt: float) -> void:
+	if _pose not in ["idle", "wave"] or _person.face_mat == null:
+		return
+	var fwd: Vector3 = _person.j.head.global_basis.z.normalized()
+	var contact := smoothstep(0.19, 0.84, fwd.z)
+	var toward := Vector2(-fwd.x * 1.58, 0.06 - fwd.y * 1.25).limit_length(0.83)
+	var focus := _person._look.lerp(toward, contact * 0.92)
+	_gaze = _gaze.lerp(focus, 1.0 - exp(-dt * 14.0))
+	_person.face_mat.set_shader_parameter("look", _gaze)
 
 
 # 书和风筝按身高为 1 的比例各做一次；换人时随人一起缩放，动画只动关节和整件道具。

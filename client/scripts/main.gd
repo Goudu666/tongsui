@@ -1,6 +1,6 @@
 extends Node
 ## 《同岁》入口：界面流程 + 联机消息分发。
-##   标题 → 联机大厅（创建/输入配对码，ui/lobby_pages.gd）→ 抽卡（家庭、天赋、属性，ui/roll_page.gd）→ 河畔里（实时走动）→ 一生
+##   标题 → 联机大厅（创建/输入配对码，ui/lobby_pages.gd）→ 抽卡（家庭、天赋、属性，ui/roll_page.gd）→ 河畔里（实时走动）→ 一生（长卷和结局页，ui/ending_pages.gd）
 ## 另有「先逛逛」：不联网，只能走动，用来调地图和美术。
 ## 界面全部用代码搭（M0），层级：
 ##   背景纸张（CanvasLayer -10）→ 世界（Node2D + Camera2D）→ UI（CanvasLayer 1：screen / hud / modal / toast）
@@ -19,13 +19,8 @@ const Resonance := preload("res://scripts/ui/resonance.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
-const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
-const LifeReplay := preload("res://scripts/ui/life_replay.gd")
-const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
-const ServerConfig := preload("res://scripts/net/config.gd")
-const ServerSettings := preload("res://scripts/ui/server_settings.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
@@ -47,6 +42,7 @@ const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
 const LobbyPages := preload("res://scripts/ui/lobby_pages.gd")
 const RollPage := preload("res://scripts/ui/roll_page.gd")
+const EndingPages := preload("res://scripts/ui/ending_pages.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
@@ -103,7 +99,6 @@ var _toast_over := false        ## 提示条是不是贴在顶上（开着弹窗
 var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
-var _scroll_saving := false  ## 长卷 / 一生那张纸正在存图，再点不重来
 var scroll_replay: Control   ## 正盖在长卷页上放的一生回放（ui/life_replay.gd）；没在放是 null。声音那边看着它对拍子
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
@@ -123,6 +118,7 @@ var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、�
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
 var lobby: LobbyPages  ## 进人生线之前的几页：联机大厅、一个人过、配对码、找回、服务器设置（ui/lobby_pages.gd）
 var roll: RollPage  ## 投胎页：两张出生证、头一道关够不够得着（ui/roll_page.gd）
+var ending: EndingPages  ## 一生走完以后：长卷页、「一生」那一页、把纸存成图（ui/ending_pages.gd）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
@@ -149,6 +145,7 @@ func _ready() -> void:
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
 	roll = RollPage.new(self)
+	ending = EndingPages.new(self)
 	_load_content()
 	_build_layers()
 	sysmenu = SystemMenu.new()
@@ -1419,7 +1416,7 @@ func _on_snapshot(data: Dictionary) -> void:
 			_refresh_hud()
 			duet.on_snapshot()  # 我不在的时候影子替我选过的，现在问我
 		"ended":
-			_show_ending()
+			ending.show_ending()
 
 
 ## 重连时如果正卡在一件事里：把选择框弹回来（选过了就显示「等 TA」）
@@ -2730,157 +2727,3 @@ func _show_after(e: Dictionary) -> void:
 	_primary(modal_body, "嗯", _close_modal)
 	_gap(modal_body, 4)
 
-
-# ======================================================================
-# 一生
-# ======================================================================
-
-## 一生走完：先看长卷，再翻到「一生」那一页。已经翻过去了就留在那页（再来一世的票变了会重画它）
-func _show_ending() -> void:
-	if _page_id == "scroll":
-		return
-	if _page_id == "ending" or not _has_scroll():
-		_show_ending_page()
-	else:
-		_show_scroll(true)
-
-
-## 长卷要有关口才画得出来（很旧的存档、只拿到半截日志的时候没有）
-func _has_scroll() -> bool:
-	for e in life.get("log", []):
-		if e is Dictionary and str(e.get("kind", "")) == "milestone":
-			return true
-	return false
-
-
-## 人生长卷：整屏只有这一张纸，手指拖着看（ui/life_scroll.gd）。
-## replay：一生刚走完的那一回，先盖上一层从头放一遍（ui/life_replay.gd），放完或点掉才是这张能拖的纸
-func _show_scroll(replay := false) -> void:
-	_leave_world()
-	_show_screen("scroll", false)
-	_scroll_saving = false
-	var sides := Kit.safe_sides(screen)
-	var view := LifeScroll.view(life, content, names, LifeScroll.HEIGHT, not replay)
-	# 纸和底栏当一组，对着屏幕的竖向正中摆：1080 高时和原来一样，更高的屏（平板）上下的白平分
-	view.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
-	view.offset_left = sides.x
-	view.offset_right = -sides.y
-	view.offset_top = -500.0
-	view.offset_bottom = -500.0 + LifeScroll.HEIGHT
-	screen.add_child(view)
-	var bar := HBoxContainer.new()
-	bar.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
-	bar.offset_left = sides.x + 70.0
-	bar.offset_right = -sides.y - 70.0
-	bar.offset_top = 404.0
-	bar.offset_bottom = 504.0
-	bar.add_theme_constant_override("separation", 26)
-	bar.alignment = BoxContainer.ALIGNMENT_END
-	screen.add_child(bar)
-	var hint := _label(bar, "拖着看。两条线并成一条的地方，是你们走了同一条路。", 30, P.INK_SOFT)
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_quiet(bar, "再放一遍", func(): _play_scroll(view))
-	_quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
-	_primary(bar, "往下看", _show_ending_page)
-	if replay:
-		_play_scroll(view)
-
-
-## 一生回放：盖在长卷页上面放。放完了被点掉、或者中途跳过，下面那张纸停在回放说的地方
-func _play_scroll(view: ScrollContainer) -> void:
-	if (is_instance_valid(scroll_replay) and not scroll_replay.is_queued_for_deletion()) or _page_id != "scroll":
-		return
-	var rp := LifeReplay.new()
-	rp.setup(life, content, names, Kit.safe_sides(screen))
-	rp.set_anchors_preset(Control.PRESET_FULL_RECT)
-	screen.add_child(rp)
-	scroll_replay = rp
-	rp.closed.connect(func(at: float):
-		scroll_replay = null
-		if is_instance_valid(view):
-			view.scroll_horizontal = int(at))
-
-
-## 把整张长卷存进相册
-func _save_scroll(scroll: Control) -> void:
-	_save_picture(scroll, "长卷", "scroll")
-
-
-## 把一张自己画的纸（长卷、一生那张）存进相册。桌面版相册写不进去就放游戏自己的目录；
-## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去。page 是存的时候在哪一页：存完人已经翻走了就不吭声
-func _save_picture(paper: Control, what: String, page: String, notify := Callable()) -> void:
-	if _scroll_saving:
-		return
-	_scroll_saving = true
-	var say := notify if notify.is_valid() else _toast
-	say.call("正在存……")
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not is_instance_valid(paper) or not paper.is_inside_tree():
-		_scroll_saving = false
-		return
-	var name := "同岁_%s_%s.png" % [what, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")]
-	if OS.has_feature("web"):
-		# 网页上没有相册（get_system_dir 给的是「.」，存进去玩家也拿不到）：先存进浏览器里的 user://，再交给浏览器下载
-		var tmp := "user://" + name
-		var web_err: Error = await paper.save_png(tmp)
-		var bytes := FileAccess.get_file_as_bytes(tmp) if web_err == OK else PackedByteArray()
-		var ud := DirAccess.open("user://")
-		if ud != null:
-			ud.remove(name)
-		if not bytes.is_empty():
-			JavaScriptBridge.download_buffer(bytes, name, "image/png")
-		_scroll_saving = false
-		if _page_id == page and say.is_valid():
-			say.call("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
-		return
-	var err := ERR_CANT_CREATE
-	var path := ""
-	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
-	# 没有相册：空串，或者给个「.」这样的相对路径（存进去的地方玩家找不着），都不往那儿存
-	if pictures != "" and pictures.is_absolute_path():
-		var dir := pictures.path_join("同岁")
-		if DirAccess.make_dir_recursive_absolute(dir) == OK:
-			path = dir.path_join(name)
-			err = await paper.save_png(path)
-	if err != OK and not OS.has_feature("mobile"):
-		err = await paper.save_png("user://" + name)
-		path = ProjectSettings.globalize_path("user://" + name)
-	_scroll_saving = false
-	if _page_id == page and say.is_valid():
-		say.call("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
-
-
-func _show_ending_page() -> void:
-	_leave_world()
-	_show_screen("ending")
-	_scroll_saving = false  # 上一页没存完就被换掉了（纸跟着收走，那次存图不会再回来）：别让它一直占着
-	# 最上面是「一生」那张纸（ui/life_summary.gd）：一起走到的结局、两个人各自的一生、两个人之间
-	var paper := LifeSummary.new()
-	paper.name = "LifeSummary"
-	paper.setup(life, content, names, body.custom_minimum_size.x)
-	body.add_child(paper)
-	var tools := HBoxContainer.new()
-	tools.alignment = BoxContainer.ALIGNMENT_END
-	tools.add_theme_constant_override("separation", 40)
-	body.add_child(tools)
-	if _has_scroll():
-		var again_scroll := _quiet(tools, "再看一眼长卷", _show_scroll)
-		again_scroll.size_flags_horizontal = Control.SIZE_SHRINK_END
-		again_scroll.autowrap_mode = TextServer.AUTOWRAP_OFF  # Kit.button 默认会折行，缩在一排里宽度就成了 0
-	var save := _quiet(tools, "存成一张图", func(): _save_picture(paper, "一生", "ending"))
-	save.size_flags_horizontal = Control.SIZE_SHRINK_END
-	save.autowrap_mode = TextServer.AUTOWRAP_OFF
-	# 纸底下：左边是再来一世（街坊记住的事、头一回走到、差一点、两个圆），右边是各自留给河畔里的老物件。
-	# 共同回忆已经串在纸上了（ui/life_summary.gd 的页脚），这里不再列一遍
-	var cols := _columns(body, 1.0, 1.1)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	# 服务器支持的话，再来一世；那样「回到标题」退成小字
-	if legacy.again(left):
-		_quiet(left, "回到标题", _show_title)
-	else:
-		_primary(left, "回到标题", _show_title)
-	legacy.left_behind(right)

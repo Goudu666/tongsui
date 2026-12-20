@@ -68,7 +68,7 @@ func _run() -> void:
 		"log": [{"kind": "end", "text": "八十四岁那年秋天，两个人同一年走的。墙上的四个名字还在。"}],
 		"memories": [{"age": 7, "title": "墙上的四个名字", "vivid": 3}, {"age": 9, "title": "河边的盒子", "vivid": 2}, {"age": 17, "title": "拉过的钩", "vivid": 2}, {"age": 70, "title": "一个柜子里的碗", "vivid": 3}]}
 	main.legacy.on_protocols({"qing": 3, "mei": 3})
-	main._show_ending()
+	main.ending.show_ending()
 	await _wait(1.6)
 	var sc := main.body.get_parent().get_parent() as ScrollContainer
 	if sc != null:

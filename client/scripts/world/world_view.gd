@@ -40,6 +40,8 @@ var my_role := "qing"
 var age := 3                 ## 现在几岁（main 喂）：一个点位上挂着几件事，按年纪取第一件合适的
 var kid_age := -1  ## 我孩子几岁（WORLD actors[我].kid.age）；没孩子 -1。带孩子的事 requires.kidAge 看它
 var goal_keys: Array = []    ## 纸带上正盯着的那条线看哪几项（main 喂）：能长这几项的点位，标签上写「长魅力」、用自己的颜色
+var _route: Array = []     ## 今天该去的地方下一步走哪几个出口（route_exits 的结果，按 _route_key 记着，不每帧重算）
+var _route_key := ""
 var duties: Dictionary = {}  ## role -> 今天该去的地方 { label, spot, arrive, until, done, open }，没有是 null（服务器 WORLD 里的 tracks）
 var unlocks: Dictionary = {} ## role -> 关口上挣来的去处（带 requires.flags 的行动 id，服务器 WORLD 里的 tracks[role].unlocks）
 var homes: Dictionary = {}   ## role -> 这一刻那户人家有哪些东西（物件 id：tv、books…，服务器 WORLD.homes）。老服务器不发 = 两家都空
@@ -798,6 +800,54 @@ func my_duty() -> Dictionary:
 	return {}
 
 
+## 今天该去的那个点位（内容里的 spot）。没有日程、点位不认识返回 {}
+func duty_spot() -> Dictionary:
+	var duty := my_duty()
+	if duty.is_empty():
+		return {}
+	for sp in map.get("spots", []):
+		if str(sp.id) == str(duty.get("spot", "")):
+			return sp
+	return {}
+
+
+## 今天该去的地方，站在这儿下一步走哪几个出口（出口 id，见 route_exits）。换了图、换了一层、换了日程才重算
+func duty_route() -> Array:
+	var sp := duty_spot()
+	var my := me()
+	if sp.is_empty() or my == null:
+		_route = []
+		_route_key = ""
+		return _route
+	var here := str(scene.get("id", ""))
+	var key := "%s|%d|%s" % [here, int(my.position.y), str(sp.id)]
+	if key != _route_key:
+		_route_key = key
+		_route = route_exits(map.get("exits", []), here, my.position.y, str(sp.get("scene", "")), float(sp.at[1]))
+	return _route
+
+
+## 今天该去的地方，在这张图上先奔哪一点：{ at: 世界坐标, label: 「过桥上班」 }。
+## 要走出口就是离我最近的那个该走的出口的牌子，已经到了那一层就是点位自己。没有日程、走不到返回 {}。
+## ui/guide.gd 拿它在那一点走出画面时贴一个屏幕边上的箭头
+func duty_mark() -> Dictionary:
+	var sp := duty_spot()
+	var my := me()
+	if sp.is_empty() or my == null:
+		return {}
+	var label := str(my_duty().get("label", ""))
+	var route := duty_route()
+	var best := {}
+	for ex in map.get("exits", []):
+		if route.has(str(ex.id)) and (best.is_empty() or absf(float(ex.at[0]) - my.position.x) < absf(float(best.at[0]) - my.position.x)):
+			best = ex
+	if not best.is_empty():
+		return {"at": Vector2(float(best.at[0]), float(best.at[1]) - 290.0), "label": label}  # 牌子上头一截：贴边的箭头不压着别的牌子
+	if str(sp.get("scene", "")) == str(scene.get("id", "")) and absf(float(sp.at[1]) - my.position.y) <= 1.0:
+		return {"at": Vector2(float(sp.at[0]), float(sp.at[1]) - 120.0), "label": label}  # 半人高：不压着地上那排点位的字
+	return {}
+
+
 ## WORLD 里 { qing: [...], mei: [...] } 这种按人分的单子；不是这个形状就当空的
 static func _role_lists(v: Variant) -> Dictionary:
 	var out := {"qing": [], "mei": []}
@@ -992,12 +1042,9 @@ func draw_marks(c: CanvasItem) -> void:
 		c.draw_arc(_tap_fx, 10.0 + t * 40.0, 0, TAU, 24, Color(P.INK, 0.6 * (1.0 - t / 0.6)), 2.0)
 	var duty := my_duty()
 	var here := str(scene.get("id", ""))
-	var duty_scene := ""
-	if not duty.is_empty():
-		for sp in map.spots:
-			if str(sp.id) == str(duty.get("spot", "")):
-				duty_scene = str(sp.get("scene", ""))
-	_draw_exits(c, f, here, duty_scene)
+	# 今天该去的地方怎么走：这一层该走的那个出口亮着，牌子底下挂着去干什么（「过桥上班」）
+	var route := duty_route()
+	_draw_exits(c, f, here, route, str(duty.get("label", "")))
 	for sp in map.spots:
 		if str(sp.get("scene", "")) != here:
 			continue
@@ -1063,7 +1110,51 @@ func goal_stat(act: Dictionary) -> String:
 
 
 ## 出口：门框上头挂一块小牌子，写往哪儿去。今天要去的地方在那边，牌子上一圈自己颜色的波纹
-func _draw_exits(c: CanvasItem, f: Font, here: String, duty_scene: String) -> void:
+## 今天该去的地方怎么走：站在 here 这张图、脚下是 y 这条地平线，下一步该走哪几个出口（出口 id）。
+## exits 是内容里的出口表；to_scene / to_y 是该去的那个点位在哪张图、哪条地平线。
+## 先按图找最短的路（过一个出口算一步）：这一层有通向下一张图的出口就是它；没有，先走这张图里通到那一层的楼梯（楼顶下楼道）。
+## 已经和那个点位在同一层了返回空（点位自己有波纹）。走不到也返回空。纯函数，单测 unit_day.gd
+static func route_exits(exits: Array, here: String, y: float, to_scene: String, to_y: float) -> Array:
+	var out: Array = []
+	if to_scene == "":
+		return out
+	# 从目的地往回数：每张图离它几步
+	var dist := {to_scene: 0}
+	var queue: Array = [to_scene]
+	while not queue.is_empty():
+		var cur := str(queue.pop_front())
+		for ex in exits:
+			var from := str(ex.scene)
+			if str(ex.to) == cur and from != cur and not dist.has(from):
+				dist[from] = int(dist[cur]) + 1
+				queue.append(from)
+	if not dist.has(here):
+		return out
+	var want_y: Array = []  # 这张图上要先走到的那几条地平线
+	if here == to_scene:
+		want_y.append(to_y)
+	else:
+		for ex in exits:
+			if str(ex.scene) == here and dist.has(str(ex.to)) and int(dist[str(ex.to)]) == int(dist[here]) - 1:
+				if absf(float(ex.at[1]) - y) <= 1.0:
+					out.append(str(ex.id))
+				want_y.append(float(ex.at[1]))
+	if not out.is_empty():
+		return out
+	for wy in want_y:
+		if absf(float(wy) - y) <= 1.0:
+			return out
+	for ex in exits:
+		if str(ex.scene) != here or str(ex.to) != here or absf(float(ex.at[1]) - y) > 1.0:
+			continue
+		for wy in want_y:
+			if absf(float(ex.arrive[1]) - float(wy)) <= 1.0 and not out.has(str(ex.id)):
+				out.append(str(ex.id))
+	return out
+
+
+## route：今天该去的地方要走的那几个出口（route_exits），牌子外头一圈波纹，底下挂 duty_label
+func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label: String) -> void:
 	var near := nearest_exit()
 	for ex in map.get("exits", []):
 		if str(ex.scene) != here:
@@ -1075,7 +1166,8 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, duty_scene: String) -> vo
 		var sign := at + Vector2(0, -210)
 		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		var box := Rect2(sign + Vector2(-w / 2.0 - 30, -22), Vector2(w + 48, 40))
-		if duty_scene != "" and str(ex.to) == duty_scene and duty_scene != here:
+		var on_route := route.has(str(ex.id))
+		if on_route:
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
 			c.draw_rect(box.grow(6.0 + k * 22.0), Color(P.role_color(my_role), 0.8 * (1.0 - k)), false, 4.0)
 		c.draw_rect(Rect2(box.position + Vector2(4, 4), box.size), P.MEI if is_near else Color(P.INK, 0.85))
@@ -1089,12 +1181,14 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, duty_scene: String) -> vo
 		if not to.is_empty() and to.get("far", false):
 			c.draw_string(f, box.position + Vector2(0, -8), "外地", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, P.INK_SOFT)
 		# 那边有能长关口那一项的地方：牌子底下挂一小条自己颜色的「长魅力」
+		# 今天该去的地方走这边：那一小条写去干什么（「上学」「过桥上班」），比「长魅力」要紧，占了它的位置
 		var aim := _aim_in(str(ex.to)) if str(ex.to) != here else ""
-		if aim != "":
-			var aw := f.get_string_size("那边长" + aim, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
+		if strip != "":
+			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 			var ab := Rect2(Vector2(box.get_center().x - aw / 2.0 - 8, box.end.y + 4), Vector2(aw + 16, 26))
 			c.draw_rect(ab, P.role_color(my_role))
-			c.draw_string(f, ab.position + Vector2(8, 20), "那边长" + aim, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, P.PAPER)
+			c.draw_string(f, ab.position + Vector2(8, 20), strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, P.PAPER)
 
 
 ## 那张图上有没有能长关口那一项的点位（有就回那一项的名字）

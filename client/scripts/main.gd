@@ -1,6 +1,6 @@
 extends Node
 ## 《同岁》入口：界面流程 + 联机消息分发。
-##   标题 → 联机大厅（创建/输入配对码）→ 抽卡（家庭、天赋、属性）→ 河畔里（实时走动）→ 一生
+##   标题 → 联机大厅（创建/输入配对码，ui/lobby_pages.gd）→ 抽卡（家庭、天赋、属性）→ 河畔里（实时走动）→ 一生
 ## 另有「先逛逛」：不联网，只能走动，用来调地图和美术。
 ## 界面全部用代码搭（M0），层级：
 ##   背景纸张（CanvasLayer -10）→ 世界（Node2D + Camera2D）→ UI（CanvasLayer 1：screen / hud / modal / toast）
@@ -43,6 +43,7 @@ const Era := preload("res://scripts/ui/era.gd")
 const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
+const LobbyPages := preload("res://scripts/ui/lobby_pages.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
@@ -77,7 +78,6 @@ var day_card: Control = null  ## 一天收工的小结卡正开着（爽感层 j
 ## 小结卡开着时到的事件：等卡合上再弹。服务器收完一天、下一跳（0.1 秒后）就发第二天一早的关口 / 主线，
 ## 原来直接把小结卡盖掉，一天的账一闪就没了
 var _held_event: Dictionary = {}
-var _online_gen := 0            ## 第几回进联机页：慢网下来回点，旧的那回连上了就别再动页面
 var _roll_sig := ""             ## 投胎页上我这张出生证上回画成什么样：只有它变了才把页脚滚进来
 var _held_logs: Array = []      ## 日结卡开着时到的结果（关口揭晓、自己那件事的结果），关了卡一条条补上
 var _replaying := false
@@ -106,8 +106,6 @@ var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
-var lobby_list: VBoxContainer  ## 大厅里「继续」的人生线列表
-var _lobby_solo := false       ## 这一页列的是一个人过的线（不是就列两个人的）
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
@@ -120,6 +118,7 @@ var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
+var lobby: LobbyPages  ## 进人生线之前的几页：联机大厅、一个人过、配对码、找回、服务器设置（ui/lobby_pages.gd）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
@@ -144,6 +143,7 @@ func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
 	legacy = LegacyUI.new(self)
+	lobby = LobbyPages.new(self)
 	_load_content()
 	_build_layers()
 	sysmenu = SystemMenu.new()
@@ -659,8 +659,8 @@ func _show_title() -> void:
 		_label(col, "没有找到 data/content.json，请先在仓库根目录运行 npm run content", 32, P.MEI)
 		return
 	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
-	_primary(col, "一个人过 · 对门有人陪着", _show_solo)
-	_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
+	_primary(col, "一个人过 · 对门有人陪着", lobby.show_solo)
+	_button(col, "联机 · 和 TA 一起过一辈子", lobby.show_online)
 	var extras := HBoxContainer.new()
 	extras.alignment = BoxContainer.ALIGNMENT_CENTER
 	extras.add_theme_constant_override("separation", 42)
@@ -1289,34 +1289,8 @@ func _on_move_report(pos: Vector2) -> void:
 
 
 # ======================================================================
-# 联机大厅
+# 联机：建连接、接信号、断线提示。连上之前的那几页（联机大厅、一个人过、配对码、找回、服务器设置）在 ui/lobby_pages.gd
 # ======================================================================
-
-func _show_online() -> void:
-	_online_gen += 1
-	var gen := _online_gen
-	_show_screen("online", true, COLUMN_WIDTH)
-	_label(body, "联机", 96)
-	if not NetClient.addon_available():
-		_label(body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。\n确认 project.godot 里注册了 autoload「Nakama」，然后用 Godot 重新打开项目。", 36, P.MEI)
-		_quiet(body, "返回", _show_title)
-		return
-	if net != null and net.is_local():
-		_drop_net()
-	_make_net()
-	_status(body)
-	var ok: bool = await net.connect_server()
-	# 连的那几秒里人已经走了（返回键 → 菜单回标题），或者又点了一回「联机」（那一回自己接着连）：
-	# 别再把人拽进大厅，也别往新的那页上再加一套按钮
-	if gen != _online_gen or _page_id != "online" or body == null:
-		return
-	if not ok:
-		_server_row(body)
-		_primary(body, "重试", _show_online)
-		_quiet(body, "返回", _show_title)
-		return
-	_show_lobby()
-
 
 func _make_net() -> void:
 	if net == null:
@@ -1324,12 +1298,12 @@ func _make_net() -> void:
 		add_child(net)
 		net.status.connect(_set_status)
 		net.failed.connect(_on_net_failed)
-		net.created.connect(_on_net_created)
+		net.created.connect(lobby.on_net_created)
 		net.opened.connect(_on_net_opened)
-		net.lifelines.connect(_on_lifelines)
+		net.lifelines.connect(lobby.on_lifelines)
 		net.partner_joined.connect(_on_partner_joined)
 		net.connection_changed.connect(_on_connection_changed)
-		net.recovered.connect(_on_recovered)
+		net.recovered.connect(lobby.on_recovered)
 		net.content_updated.connect(_apply_content)
 		net.content_version = ContentStore.version_of(content)
 		net.snapshot.connect(_on_snapshot)
@@ -1343,111 +1317,6 @@ func _make_net() -> void:
 		net.emote_received.connect(gestures.receive)
 
 
-# ======================================================================
-# 一个人过：对门由电脑陪着。网页版服务器规则在页面里跑（web/local.js），安装包连服务器（server/src/pal.ts）
-# ======================================================================
-
-func _show_solo() -> void:
-	var local := NetClient.local_available()
-	if local:
-		if net != null and not net.is_local():
-			_drop_net()
-		_make_net()
-		net.use_local()
-		await net.connect_server()
-	else:
-		_online_gen += 1
-		var gen := _online_gen
-		_show_screen("solo", true, COLUMN_WIDTH)
-		_label(body, "一个人过", 96)
-		if not NetClient.addon_available():
-			_label(body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。", 36, P.MEI)
-			_quiet(body, "返回", _show_title)
-			return
-		if net != null and net.is_local():
-			_drop_net()
-		_make_net()
-		_status(body)
-		var ok: bool = await net.connect_server()
-		if gen != _online_gen or _page_id != "solo" or body == null:
-			return
-		if not ok:
-			_server_row(body)
-			_primary(body, "重试", _show_solo)
-			_quiet(body, "返回", _show_title)
-			return
-	_show_screen("solo")
-	var cols := _columns(body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	_label(left, "一个人过", 96)
-	_label(left, "你住三楼，是青。对门由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
-	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
-	_lobby_solo = true
-	lobby_list = VBoxContainer.new()
-	lobby_list.add_theme_constant_override("separation", 20)
-	left.add_child(lobby_list)
-	net.list_lifelines()
-	_quiet(left, "返回", _show_title)
-	_gap(right, 24)
-	var name_edit := LineEdit.new()
-	name_edit.placeholder_text = "你的名字（空着就叫小满）"
-	name_edit.max_length = 12
-	right.add_child(name_edit)
-	var partner_edit: LineEdit = null
-	if not local:
-		partner_edit = LineEdit.new()
-		partner_edit.placeholder_text = "对门叫什么（空着就叫阿蘅）"
-		partner_edit.max_length = 12
-		right.add_child(partner_edit)
-	Kit.tint(_primary(right, "从三岁开始（我是青）", func():
-		var nm := name_edit.text.strip_edges()
-		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
-		net.create_lifeline(nm if nm != "" else "小满", true, pn)), P.QING)
-	_status(right)
-
-
-func _show_lobby() -> void:
-	# 连上了：左边是「接着过」，右边是「新开一条 / 加入 TA 的」
-	_show_screen("online")
-	var cols := _columns(body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	_label(left, "联机", 96)
-	_label(left, "一个人开一条人生线，把配对码发给另一个人。", 32, P.INK_SOFT)
-	_lobby_solo = false
-
-	# 继续之前的人生线
-	lobby_list = VBoxContainer.new()
-	lobby_list.add_theme_constant_override("separation", 20)
-	left.add_child(lobby_list)
-	net.list_lifelines()
-	Kit.rule(left, Color(P.INK, 0.25))
-	_label(left, "服务器：%s" % ServerConfig.url(), 28, P.INK_SOFT)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 26)
-	left.add_child(tools)
-	_button(tools, "换手机找回", _show_recovery)
-	_button(tools, "服务器设置", _show_server_settings)
-	_quiet(left, "返回", _show_title)
-
-	_gap(right, 24)
-	var name_edit := LineEdit.new()
-	name_edit.placeholder_text = "你的名字（最多 12 个字）"
-	name_edit.max_length = 12
-	right.add_child(name_edit)
-	Kit.tint(_primary(right, "开一条新的人生线（我是青）", func(): net.create_lifeline(name_edit.text)), P.QING)
-	_gap(right, 10)
-	Kit.rule(right, Color(P.INK, 0.25))
-	var code_edit := LineEdit.new()
-	code_edit.placeholder_text = "输入 TA 发给你的 6 位配对码"
-	code_edit.max_length = 6
-	right.add_child(code_edit)
-	code_edit.text_changed.connect(func(_t: String): _set_status(""))  # 「配对码是 6 位」别在改的时候还挂着
-	Kit.tint(_primary(right, "加入（我是梅）", func(): net.join_lifeline(code_edit.text.strip_edges(), name_edit.text)), P.MEI)
-	_status(right)
-
-
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
 func leave_to_lobby() -> void:
 	var solo := net != null and (net.is_local() or solo_line)
@@ -1456,23 +1325,9 @@ func leave_to_lobby() -> void:
 	if net != null:
 		net.go_offline()
 	if solo:
-		_show_solo()
+		lobby.show_solo()
 	else:
-		_show_online()
-
-
-func _show_server_settings() -> void:
-	_show_screen("server", true, COLUMN_WIDTH)
-	var panel := ServerSettings.new()
-	panel.done.connect(func(changed: bool):
-		if changed:
-			_drop_net()
-		# 从哪页点进来的回哪页（一个人过那页连不上时也有这个按钮）
-		if _lobby_solo:
-			_show_solo()
-		else:
-			_show_online())
-	body.add_child(panel)
+		lobby.show_online()
 
 
 func _drop_net() -> void:
@@ -1482,89 +1337,9 @@ func _drop_net() -> void:
 		net = null
 
 
-## 服务器地址 + 设置入口（大厅和连不上时都显示）
-func _server_row(parent: Container) -> void:
-	_label(parent, "服务器：%s" % ServerConfig.url(), 28, P.INK_SOFT)
-	_button(parent, "服务器设置", _show_server_settings)
-
-
-## 换手机找回：显示这台手机的找回码；或者输入旧手机的找回码
-func _show_recovery() -> void:
-	_show_screen("recovery")
-	var cols := _columns(body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	_label(left, "换手机找回", 72)
-	_label(left, "把下面的找回码记下来。换手机、卸载重装之后，在新手机上输入它，就能回到你们的人生线。", 34, P.INK_SOFT)
-	# 和配对码一样，印在一张票上
-	var ticket := Kit.card(Kit.accent, 40.0)
-	left.add_child(ticket)
-	var code_label := _label(ticket, "生成中……", 84, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	var copy_slot := VBoxContainer.new()
-	left.add_child(copy_slot)
-	_gap(right, 30)
-	_label(right, "我是从旧手机过来的", 44)
-	var edit := LineEdit.new()
-	edit.placeholder_text = "输入旧手机上的 10 位找回码"
-	edit.max_length = 12
-	right.add_child(edit)
-	_primary(right, "找回", func(): net.recover(edit.text))
-	_status(right)
-	_quiet(right, "返回", _show_online)
-	var code: String = await net.recovery_code()
-	if not is_instance_valid(code_label):
-		return
-	code_label.text = code if code != "" else "（生成失败）"
-	if code != "":
-		_button(copy_slot, "复制找回码", func():
-			DisplayServer.clipboard_set(code)
-			_set_status("已复制，存到备忘录里"))
-
-
-func _on_recovered(ok: bool, text: String) -> void:
-	_set_status(text)
-	if ok:
-		_show_online()
-
-
-func _on_lifelines(items: Array) -> void:
-	if lobby_list == null or not is_instance_valid(lobby_list):
-		return
-	_clear(lobby_list)
-	if items.is_empty():
-		return
-	# 一个人过那页只列一个人过的线，联机大厅只列两个人的（网页版全是电脑陪着的，都列）
-	if not net.is_local():
-		items = items.filter(func(it): return bool(it.get("solo", false)) == _lobby_solo)
-		if items.is_empty():
-			return
-	_label(lobby_list, "继续", 40, P.INK_SOFT)
-	var last := net.last_lifeline()
-	# 上次玩的放最上面
-	items.sort_custom(func(a, b): return str(a.lifelineId) == last and str(b.lifelineId) != last)
-	for it in items:
-		var role := str(it.role)
-		var nm: Dictionary = it.names if it.names is Dictionary else {}
-		var me := str(nm.get(role, P.ROLE_NAME.get(role, role)))
-		var other_role := "mei" if role == "qing" else "qing"
-		var text := ""
-		if not bool(it.paired):
-			text = "%s · 等 TA 输入配对码 %s" % [me, str(it.code)]
-		else:
-			var where := "投胎中"
-			if str(it.phase) == "life":
-				where = str(it.label)
-			elif str(it.phase) == "ended":
-				where = "一生已经过完"
-			text = "%s & %s · %s%s" % [me, str(nm.get(other_role, "")), legacy.life_text(it), where]
-		var id := str(it.lifelineId)
-		# 色块用这条人生线里自己的颜色：一眼看出当时是青还是梅
-		Kit.tint(_button(lobby_list, text, func(): net.open_lifeline(id)), P.role_color(role))
-
-
 func _on_net_opened(info: Dictionary) -> void:
 	if info.get("matchId") == null and info.has("code"):
-		_on_net_created(str(info.code), str(info.lifelineId))
+		lobby.on_net_created(str(info.code), str(info.lifelineId))
 
 
 func _on_partner_joined(_lifeline_id: String, partner_name: String) -> void:
@@ -1584,28 +1359,6 @@ func _on_net_failed(text: String) -> void:
 		_set_status(text)
 	else:
 		_toast(text)
-
-
-func _on_net_created(code: String, lifeline_id: String) -> void:
-	_show_screen("code")
-	var cols := _columns(body, 1.15, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	_label(left, "把配对码发给 TA", 44, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	# 配对码印在一张票上
-	var ticket := Kit.card(P.QING, 40.0)
-	left.add_child(ticket)
-	# 三个一组（「YA7 PCD」）：一个字一个空格的写法在 1920 宽的屏上会把最后一个字挤到第二行
-	var shown_code := (code.substr(0, 3) + " " + code.substr(3)) if code.length() == 6 else code
-	_label(ticket, shown_code, 130, P.QING, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(left, "TA 输入之后，这里会自己进屋", 34, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	_primary(right, "复制配对码", func():
-		DisplayServer.clipboard_set(code)
-		_set_status("已复制，去微信粘贴给 TA"))
-	_button(right, "TA 已经输好了，进去", func(): net.open_lifeline(lifeline_id))
-	_status(right)
-	_quiet(right, "先回大厅", _show_online)
 
 
 var _partner_online: Variant = null

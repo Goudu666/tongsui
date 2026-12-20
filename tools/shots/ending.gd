@@ -3,7 +3,7 @@ extends SceneTree
 ## 再假装联着能「再来一世」的服务器拍一遍（多出来的街坊记住了、头一回走到、差一点、两个圆）。
 ##   godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/ending.gd -- --out=DIR [--life=样张.json] [--tag=前缀]
 ## --life 默认 tools/shots/life_sample.json（老样张，没有属性和钱）；新样张用 tools/shots/ending_dump.mjs 出。
-## 只调 main._show_ending_page()，main 分支和新分支都能跑，拿来做前后对比。
+## 只调 main.ending.show_ending_page()，main 分支和新分支都能跑，拿来做前后对比。
 
 var main: Node
 var out := "user://shots"
@@ -66,7 +66,7 @@ func _run() -> void:
 	main.names = names
 	main._set_role("qing")
 	main.life = sample.duplicate(true)
-	main._show_ending_page()
+	main.ending.show_ending_page()
 	await _wait(1.6)
 	await _snap("ending_top")
 	# 那张纸的下半截（共同回忆一串、街坊的话）
@@ -95,7 +95,7 @@ func _run() -> void:
 			main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
 		main.life["again"] = {"qing": false, "mei": true}
 		main.legacy.on_protocols({"qing": 3, "mei": 3})
-		main._show_ending_page()
+		main.ending.show_ending_page()
 		await _wait(1.6)
 		await _snap("legacy_top")
 		_scroll_to(100000)

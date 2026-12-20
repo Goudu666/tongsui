@@ -5,6 +5,7 @@ extends SceneTree
 ## 碰 main 的东西全是 m.xxx。m 是 Node，编译器不查 xxx 在不在：main.gd 里改个名、搬走一个函数，
 ## 帮手照样读得进来，要等真机上点到那一页才报「Invalid call」。这里把每个 m.xxx 对一遍 main.gd 的函数、变量、常量、信号。
 ## 只认顶层写着 `var m` 或 `var main` 的脚本；字符串和注释里的不算。
+## m.get("xxx") / m.call("xxx") / m.has_method("xxx") 这种拿名字去问的也查：对不上时它们不报错，只是悄悄拿到 null。
 
 const MAIN := "res://scripts/main.gd"
 
@@ -77,6 +78,7 @@ func _init() -> void:
 			continue
 		helpers += 1
 		var use := RegEx.create_from_string("(?<![\\w.])%s\\.([A-Za-z_]\\w*)" % d.get_string(1))
+		var ask := RegEx.create_from_string("(?<![\\w.])%s\\.(?:get|set|call|call_deferred|has_method)\\(\\s*&?\"([A-Za-z_]\\w*)\"" % d.get_string(1))
 		var n := 0
 		for line in text.split("\n"):
 			n += 1
@@ -86,6 +88,12 @@ func _init() -> void:
 				if not have.has(name):
 					fails += 1
 					print("✗ %s:%d 用了 %s.%s，main.gd 上没有这个成员" % [path, n, d.get_string(1), name])
+			for hit in ask.search_all(line.get_slice("#", 0)):
+				refs += 1
+				var asked := hit.get_string(1)
+				if not have.has(asked):
+					fails += 1
+					print("✗ %s:%d 拿名字 \"%s\" 去问 %s，main.gd 上没有这个成员" % [path, n, asked, d.get_string(1)])
 	if helpers < 8 or refs < 300:
 		fails += 1
 		print("✗ 只找到 %d 个帮手、%d 处引用，是不是写法变了（顶层 `var m: Node`）" % [helpers, refs])

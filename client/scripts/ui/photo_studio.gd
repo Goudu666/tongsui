@@ -295,7 +295,7 @@ func _save() -> void:
 	if _busy:
 		return
 	_busy = true
-	await main._save_picture(self, "留影", "world", func(s: String): _notice.text = s)
+	await main.ending.save_picture(self, "留影", "world", func(s: String): _notice.text = s)
 	_busy = false
 
 

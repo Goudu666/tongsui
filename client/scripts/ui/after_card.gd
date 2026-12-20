@@ -81,4 +81,3 @@ static func add_tags(parent: Container, got: Variant, me: String) -> void:
 static func mine(e: Dictionary, me: String) -> Variant:
 	var all: Variant = e.get("got")
 	return all.get(me) if all is Dictionary else null
-

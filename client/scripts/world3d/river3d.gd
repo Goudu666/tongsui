@@ -148,6 +148,9 @@ func _promenade() -> void:
 			var b := Vector3(rx + _rng.randf_range(-0.2, 0.2), ry, rz + _rng.randf_range(-0.1, 0.1))
 			var tip := b + Vector3(_rng.randf_range(-0.12, 0.12), _rng.randf_range(0.55, 0.95), _rng.randf_range(-0.05, 0.05))
 			tube("reed", PackedVector3Array([b, b.lerp(tip, 0.6) + Vector3(0.02, 0, 0), tip]), 0.008, 3, 0.003)
+			for side in [-1, 1]:
+				var d := Vector3(side * (0.12 + 0.11 * cos(b.x * 7.2)), 0.0, side * 0.04)
+				tube("grass", PackedVector3Array([b, b.lerp(tip, 0.36) + d * 0.35, b.lerp(tip, 0.54) + d]), 0.026, 3, 0.002)
 			if _rng.randf() < 0.5:
 				var hd := b.lerp(tip, 0.78)
 				cyl("trunk", hd, 0.018, 0.018, 0.1, 5)
@@ -537,8 +540,7 @@ func _willows() -> void:
 			var tip := top + Vector3(cos(a) * 1.5, _rng.randf_range(0.4, 0.9), sin(a) * 1.15 - 0.55)
 			var mid := top.lerp(tip, 0.5) + Vector3(0, 0.35, 0)
 			tube("trunk", PackedVector3Array([top, mid, tip]), 0.06, 5, 0.02)
-			# 枝头往下垂一绺绺：越在水上越长；步道上头的收短，别垂到人脸前
-			# 一团团往下垂的（模型树的海绵团拉长了），挨着挤成一挂帘子；中间夹几绺细的
+			# 每根枝头挂几条柳丝。上面拢住，梢上岔开，一小片片窄叶在风里能看见天。
 			for j in 7:
 				var t := 0.3 + 0.7 * float(j) / 6.0
 				var q: Vector3 = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(tip, (t - 0.5) * 2.0)
@@ -547,11 +549,13 @@ func _willows() -> void:
 				var ln := _rng.randf_range(1.1, 2.4) if not thin else _rng.randf_range(1.6, 2.8)
 				if q.z > -0.9:
 					ln = minf(ln, maxf(0.5, q.y - 2.6))
-				var r := Vector3(0.3, ln / 2.0, 0.26) * _rng.randf_range(0.8, 1.1) if not thin else Vector3(0.1, ln / 2.0, 0.09)
-				r.y = ln / 2.0
-				var e := Kit.ellipsoid(r, 7 if not thin else 5, 7)
-				var tilt := Basis(Vector3.BACK, _rng.randf_range(-0.12, 0.12)) * Basis(Vector3.UP, _rng.randf() * TAU)
-				st.append_from(e, 0, Transform3D(tilt, q - Vector3(0, ln / 2.0 - 0.15, 0)))
+				var r := _rng.randf_range(0.32, 0.48)
+				var tilt := Basis(Vector3.BACK, _rng.randf_range(-0.25, 0.25)) * Basis(Vector3.UP, _rng.randf() * TAU)
+				st.append_from(Kit.ellipsoid(Vector3(r, 0.34, r), 6, 4), 0, Transform3D(tilt, q))
+				for side in [-1, 0, 1]:
+					var spread := Vector3(side * 0.18, 0, sin(q.x * 6.0 + side) * 0.22)
+					var len_k := 0.8 + sin(q.z * 7.0 + side * 3.6) * 0.22
+					_willow_spray(st, q + spread, ln * len_k, cos(a) * 0.3 + spread.x)
 		for k in 9:
 			var a2 := TAU * float(k) / 9.0 + _rng.randf() * 0.5
 			var rr := _rng.randf_range(0.4, 1.1)
@@ -565,6 +569,26 @@ func _willows() -> void:
 	mi.material_override = mat
 	add_child(mi)
 	_foliage.append([mi, mat, "willow"])
+
+
+## 不用透明面片：每组十几片长叶从枝头往下挑，末端有一点回弯，和树冠并在同一批里。
+func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
+	var count := maxi(6, int(ln * 11.0))
+	var phase := q.x * 13.8 + q.y * 48.2
+	var a := q
+	for i in count:
+		var t := float(i + 1) / count
+		var x := bend * sin(t * 2.0) + 0.042 * sin(t * 6.0 + phase)
+		var b := q + Vector3(x, -ln * t, sin(t * 3.0 + phase) * 0.08)
+		var k := (1.0 - t * 0.7) * (1.0 + 0.25 * sin(phase + i * 2.1))
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var l := Vector3(0.038 * k, 0, 0)
+		var tip := b + Vector3(side * 0.16 * k, -0.24 * k, sin(phase + i) * 0.06)
+		# 根部连着细梗，叶面斜向上，接住树顶漏下来的光。
+		st.set_normal(Vector3(side * 0.5, 0.5 + sin(phase + i) * 0.4, 0.85).normalized())
+		for v in [a - l, a + l, b - l, b - l, a + l, b + l, a - l * 1.5, a + l * 1.5, tip]:
+			st.add_vertex(v)
+		a = b
 
 
 func _planter_shrubs() -> void:
@@ -632,7 +656,11 @@ func _far_bank() -> void:
 		cyl("trunk", Vector3(x, 0.2, tz), 0.12, 0.08, hh + 0.4, 5)
 		for k in 3:
 			var c := Vector3(x + _rng.randf_range(-0.8, 0.8), hh + _rng.randf_range(0.0, 0.9), tz + _rng.randf_range(-0.6, 0.6))
-			st.append_from(Kit.ellipsoid(Vector3(1.3, 1.0, 1.2) * _rng.randf_range(0.8, 1.15), 8, 6), 0, Transform3D(Basis(), c))
+			var r := _rng.randf_range(0.8, 1.15)
+			# 树梢起伏分成两层，保留对岸的步道和路灯。
+			st.append_from(Kit.ellipsoid(Vector3(1.4, 1.08, 1.2) * r, 7, 5), 0, Transform3D(Basis(), c))
+			var offset := Vector3(0.83 * sin(c.x * 4.0), 0.78, 0.22)
+			st.append_from(Kit.ellipsoid(Vector3(0.92, 0.74, 0.81) * r, 6, 4), 0, Transform3D(Basis(), c + offset))
 		x += _rng.randf_range(3.0, 4.6)
 	_commit(far, false)
 	var mat := ShaderMaterial.new()
@@ -682,9 +710,9 @@ func _chimney(x: float, z: float, h: float, banded: bool) -> void:
 	cyl("far_dark", Vector3(x, h, z), 0.46, 0.46, 0.18, 10)
 
 
-## 远处的东西要在画面上冒到多高：p 是投影到人那条线上离地多少米（镜头高 4.1、画面顶 4.9），返回真要搭多高
+## 远处的东西要在画面上冒到多高：取原先按 4.1 米镜头给定的仰角，从现在的镜头高度（1.5 + 2.1）向远处投。
 func _hp(z: float, p: float) -> float:
-	return 4.1 + (p - 4.1) * (15.0 - z) / 15.0
+	return 3.6 + (p - 4.1) * (15.0 - z) / 15.0
 
 
 func _skylines() -> void:
@@ -1142,8 +1170,9 @@ func tick(delta: float, cam_x: float) -> void:
 			near[i][1] = 0.0
 	if stage == null or _water_mat == null:
 		return
-	var sk: ProceduralSkyMaterial = stage.sky
+	var sk: ShaderMaterial = stage.sky
 	if sk == null:
 		return
-	_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
-	_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
+	_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
+	_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
+	_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))

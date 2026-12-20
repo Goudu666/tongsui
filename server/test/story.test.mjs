@@ -166,6 +166,31 @@ const steadyChoice = (s, role, ev) => G("lifeShadowChoose")(s, C, role, ev.id);
   console.log(`✓ 条件：亲近/默契/距离范围 / 对方离开以后 / 共鸣「${res.memory ?? oid}」和错位都给两人打上共同标记`);
 }
 
+// 补几条完整人生，走辍学领工钱、教书、码头、出书和开铺子的路。只改选项偏好。窗口窄的事
+// 在 1500 世里各只出现零到几回，日常行动表、事件池一变就落空。单独验证，不把它们算进分布。
+const focusedChoice = (s, role, ev) => {
+  const prefer = {
+    m_junior: "key", fw_write_post: "send", fw_write_reject: "door", fw_write_book: "print",
+    lv_sea: "go", lv_sea_back: "go", t_family_trouble: "quit",
+    m_job: role === "qing" ? "teach" : "labor", m_rise: role === "qing" ? "up_teach" : "up_labor",
+  }[ev.id];
+  return prefer && ev.options.some((o) => o.id === prefer) ? prefer : randomChoice(s, role, ev);
+};
+const focused = [5, 26, 94, 113, 339].map((seed) => story(seed, focusedChoice));
+// 多了长大以后回海边、乡下的事，开铺赔本、童年养鸽到老年重逢、隔世喜报在抽样里都可能落到零。
+// 用真实选项重走。上一世两人给孩子报本市大学，下一世沿用实际留下的痕迹，不直接塞标记。
+const shop = story(191, focusedChoice);
+const pigeon = story(316, focusedChoice);
+const parents = story(21, (s, role, ev) => ev.id === "mk_gaokao" && ev.options.some((o) => o.id === "uni") ? "uni" : focusedChoice(s, role, ev));
+assert.ok(parents.s.legacy.traces.includes("p_kid_uni"), "两人替孩子报了同一个志愿");
+const notice = story(1, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy)));
+for (const [run, id] of [[shop, "lv_shop_month"], [pigeon, "o_pigeon_roof"], [notice, "l_old_notice"]]) {
+  assert.ok(run.seen.some((key) => key.endsWith(":" + id)), `定向回放没有走到 ${id}`);
+}
+focused.push(shop, pigeon, parents, notice);
+const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
+const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
+
 // ---------- 3. 探索：一半随机、一半性格一致，跑很多条人生 ----------
 const LIVES = 1500;
 // 形影不离的、常碰上的、偶尔碰上的、各过各的
@@ -254,12 +279,16 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const fhMade = (f) => C.events.some((e) => e.id.startsWith("fh_") && e.options.some((o) => (o.effects?.flags ?? []).includes(f)));
   for (const f of FH_RARE) assert.ok(fhMade(f), `${f} 有选项发得出来`);
   const splitRare = (flags) => (flags ?? []).some((f) => FH_RARE.includes(f));
-  // 12-19 加了七件「一二三」（content/events/tandem.yaml），各个阶段的池子又宽了一点。下面三件本来就在 1500 条里只有 2 到 3 回
-  // （都要先带着别处发的标记，再卡一段年纪或者对门不在了），随机数一挪落到 0。只放过这三件，而且它要的每个标记都得有人带着走完过一世
-  const THIN = ["c_owe_pa", "f_tal_pigeon_alone", "cr_away_note"];
-  const thinRare = (id) => THIN.includes(id) && (byId.get(id).requires?.flags ?? []).every((f) => (flagsSeen.get(f) ?? 0) > 0);
-  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !thinRare(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
-  assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
+  // 12-20 长大以后回去（events/outside.yaml 的 out_sea_back / out_village_back）：海边、乡下是出门才到得了的图，
+  // 上头青年、中年的事只有被那两件送过去才碰得上，两个人的事还得一个叫、一个跟。回乡下又要有人小时候去过，1500 条里个位数。
+  // 不靠抽样：钉住送得过去（下面），到了排得上、碰得着由 outside.test 第 8c 节兜着
+  const tripScene = (where) => !!where && !!C.map.scenes.find((x) => x.id === C.map.zones.find((z) => z.id === where).scene).trip;
+  const tripBack = (id) => tripScene(byId.get(id).where) && byId.get(id).stage !== "childhood";
+  for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
+    assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
+  }
+  const never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生和定向回放里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世
   const legRare = (id) => {
@@ -267,7 +296,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const e = C.endings.pair.find((x) => x.id === id), fl = e.requires.flags ?? [];
     return C.atlas.hidden.includes(id) && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   };
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !legRare(id)).map(([id]) => id);
+  // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
+  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && id !== "e_puppet").map(([id]) => id);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));
@@ -313,7 +343,17 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
     sampledRare.add("l_fh_apart");
   }
-  const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
+  // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
+  {
+    const after = C.events.find((e) => e.id === "fh_split_after");
+    assert.ok(after && (after.requires.flags ?? []).includes("rx_fh_split"), "离了以后的半路读 rx_fh_split");
+    assert.ok(after.options.some((o) => (o.effects?.flags ?? []).includes("rx_fh_split_again")), "半路上能再成家");
+    const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_again", "rx_fh_split_on"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_again", "离过一回又成家的人，一生小结是「又走了一步」");
+    sampledRare.add("l_fh_split_again");
+  }
+  const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
+  const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);
   // 结局不能一边倒：最常见的结局不超过一半
   const top = Math.max(...pairEnd.values());
@@ -322,7 +362,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 用户要的是「至少数百种可能的结局」：1500 世里实际走出来的组合数
   assert.ok(combos.size >= 300, `1500 世只走出 ${combos.size} 种结局组合`);
   console.log(`  ${LIVES} 世走出 ${combos.size} 种不同的结局（${C.endings.pair.length} 种两人结局 × 各自 ${C.endings.lives.length} 种一生小结）`);
-  console.log(`✓ ${LIVES} 条人生（一半乱选、一半性格一致）：平均 ${(turns / LIVES).toFixed(1)} 天 / 遇到 ${(evs / LIVES).toFixed(1)} 个事件 / ${(mems / LIVES).toFixed(1)} 段共同回忆 / 每个事件都出现过`);
+  console.log(`✓ ${LIVES} 条人生（一半乱选、一半性格一致）：平均 ${(turns / LIVES).toFixed(1)} 天 / 遇到 ${(evs / LIVES).toFixed(1)} 个事件 / ${(mems / LIVES).toFixed(1)} 段共同回忆 / 另有 ${focused.length} 条定向回放`);
   console.log("  结局分布：" + [...pairEnd].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.endings.pair.find((e) => e.id === id).title} ${pct(n, LIVES)}`).join("  "));
   console.log("  一生分布：" + [...lifeEnd].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.endings.lives.find((e) => e.id === id).title} ${pct(n, LIVES * 2)}`).join("  "));
   const rare = [...hit].sort((a, b) => a[1] - b[1]).slice(0, 8).map(([id, n]) => `${id}×${n}`);

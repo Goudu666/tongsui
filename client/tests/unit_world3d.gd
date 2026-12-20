@@ -95,6 +95,18 @@ func _initialize() -> void:
 			b.set_season(se)
 		for i in 3:
 			b.tick(0.4, 10.0)
+		if id in ["river", "park", "seaside", "village", "newhome"]:
+			# 接上游戏里的天空材质，水面倒影应随昼夜变化。
+			var scene_stage := Stage3D.new()
+			b.stage = scene_stage
+			for day in [true, false]:
+				scene_stage.set_time(720.0 if day else 1290.0, 0.0 if day else 1.0)
+				b.tick(0.1, 10.0)
+				check(b._water_mat.get_shader_parameter("sky_hor") == scene_stage.sky.get_shader_parameter("horizon"), "%s 水面天边色没跟随舞台" % id)
+				check(b._water_mat.get_shader_parameter("sky_top") == scene_stage.sky.get_shader_parameter("zenith"), "%s 水面天顶色没跟随舞台" % id)
+				check(b._water_mat.get_shader_parameter("sun_dir") == scene_stage.sky.get_shader_parameter("sun_dir"), "%s 波光方向没跟随日月" % id)
+			b.stage = null
+			scene_stage.free()
 		# 屋里不下雪、不淋雨：楼里、两所学校、新家、医院、外地、出租屋等登记了屋里的盒子，所有砖石料都带上（后建的料也有）
 		if id != "river":
 			var dry_ok: bool = not b._dry_lo.is_empty()

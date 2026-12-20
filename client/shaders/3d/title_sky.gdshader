@@ -1,34 +1,58 @@
 shader_type sky;
-// 标题页的天：三段渐变（头顶深蓝 → 半空粉紫 → 天边橙金），太阳那边一大团暖光、贴着地平线一道亮带，
-// 太阳本身一个小亮盘（压在对岸的楼顶上）。ProceduralSky 只有两段颜色，傍晚画不出那层粉紫。
-// 环境光（AMBIENT_SOURCE_SKY）也从这里取：背光的楼、人的暗面是偏冷的蓝紫，亮面是太阳的暖橙。
+// 楼顶和河边共用。地平线往上只有一小截天，色带和云层的高度跟镜头走。
+// 太阳与地面照明同方向。玻璃和水也采样这张天，但辐照度图里不画碎云。
 
 uniform vec3 zenith : source_color = vec3(0.12, 0.2, 0.46);
 uniform vec3 mid : source_color = vec3(0.55, 0.42, 0.62);
 uniform vec3 horizon : source_color = vec3(1.0, 0.62, 0.32);
 uniform vec3 glow : source_color = vec3(1.0, 0.72, 0.4);
-uniform vec3 sun_dir = vec3(0.28, 0.1, -0.96);   // 指向太阳
-uniform float sun_cos = 0.99965;                 // 太阳盘的半径（角度的余弦）
+uniform vec3 sun_dir = vec3(0.28, 0.1, -0.96);
 uniform float glow_k = 1.0;
+uniform float sky_height = 0.25;
+uniform float night = 0.0;
+uniform float overcast = 0.0;
+
+float hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+		mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 
 void sky() {
 	vec3 d = EYEDIR;
-	float h = d.y;
-	vec3 sd = normalize(sun_dir);
-	vec3 c = mix(horizon, mid, smoothstep(0.0, 0.1, h));
-	c = mix(c, zenith, smoothstep(0.06, 0.42, h));
-	float s = max(dot(d, sd), 0.0);
-	// 太阳周围：宽的一团 + 紧的一圈
-	c += glow * (pow(s, 6.0) * 0.16 + pow(s, 60.0) * 0.3 + pow(s, 900.0) * 0.5) * glow_k;
-	// 贴着地平线、朝太阳那边一道亮带（大气里的雾霭）
-	vec2 dh = normalize(d.xz + vec2(1e-5));
-	float az = max(dot(dh, normalize(sd.xz)), 0.0);
-	c += glow * pow(az, 4.0) * exp(-abs(h - 0.015) * 26.0) * 0.22 * glow_k;
-	// 太阳盘
-	c += vec3(1.0, 0.9, 0.72) * smoothstep(sun_cos - 0.00008, sun_cos, s) * 1.6 * glow_k;
-	// 地平线以下（楼缝里漏出来的那点）：暗一点的天边色
-	if (h < 0.0) {
-		c = mix(c, horizon * 0.55, smoothstep(0.0, -0.15, h));
+	float h = d.y / sky_height;
+	float s = max(dot(d, normalize(sun_dir)), 0.0);
+	vec3 c = mix(horizon, mid, smoothstep(0.0, 0.49, h));
+	c = mix(c, zenith, smoothstep(0.26, 1.05, h));
+	float corona = pow(s, 85.0);
+	if (!AT_CUBEMAP_PASS && h > 0.0 && h < 1.6) {
+		// 远云拉成细丝，近云堆得高些。两层笔触叠在一起，亮边窄、阴影大。
+		vec2 p = vec2(d.x * 8.0 + d.z * 2.3, h * 3.3 + 3.7);
+		p.y += 0.08 * p.x * p.x;
+		float wisps = noise(p * vec2(2.0, 9.0));
+		float broad = noise(p);
+		float cloud = 0.57 * broad + 0.25 * noise(p * 2.8)
+					+ 0.12 * noise(p * 7.0) + 0.06 * noise(p * 18.0);
+		float k = cloud + (wisps - 0.5) * 0.12 + overcast * 0.15;
+		float light = 1.0 - smoothstep(0.54, 0.66, k);
+		float cover = smoothstep(0.53, 0.60, k) * smoothstep(0.04, 0.26, h)
+					* (1.0 - smoothstep(0.96, 1.55, h));
+		float clear = (1.0 - corona * 0.85) * (1.0 - night * 0.8);
+		vec3 shadow = mix(mid, zenith, 0.34) + horizon * 0.10;
+		vec3 lit = mix(horizon, glow, 0.3) * (1.05 + 0.14 * wisps);
+		c = mix(c, mix(shadow, lit, light), cover * clear * 0.62);
+		c += horizon * 0.08 * smoothstep(0.72, 0.90, wisps) * clear;
 	}
-	COLOR = c;
+	c += glow * (pow(s, 10.0) * 0.13 + corona * 0.28 + pow(s, 950.0) * 0.5) * glow_k;
+	c += vec3(1.0, 0.99, 0.84) * smoothstep(0.99972, 0.99978, s) * 1.7 * glow_k;
+	// 地平线以下保留地面反射，减轻背光屋檐染色。
+	COLOR = mix(c, mix(mid, horizon, 0.55) * 0.48, smoothstep(0.0, 0.7, -h));
 }

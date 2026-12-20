@@ -47,6 +47,8 @@ interface PalState {
   swapKey?: string;
   /** 这一段你来了、已经招呼过 */
   metKey?: string;
+  /** 今天被送出门（海边、乡下、早市、医院）以后，已经把在家那边的打算作废过了 */
+  tripKey?: string;
 }
 
 interface PalSay { n: number; k: string; t: string }
@@ -89,6 +91,11 @@ var PAL_YIELDS: { [why: string]: "own" | "wish" | "invite" } = { grow: "own", fu
 var PAL_YIELD_WALKING = 0.7;
 /** 还没定就拐过来找你，三回里说一回「等等我」（回回说就贫了）；定了又撤回来找你的那一回一定说 */
 var PAL_JOIN_SAYS = 0.35;
+/**
+ * 你叫 TA 一块儿出门（门外的世界，outside.ts 的 tagAlong）：TA 六成跟着去，越亲近越肯去，顶到九成。
+ * 影子不出门是怕在线的人对着一张空图；TA 是陪着你过的，你开口叫了就该多半来
+ */
+var PAL_TAG_ALONG = 0.6;
 
 /** 没有 pal.yaml 的内容（旧存档带的旧内容、单测的小样本）：不开口、不约人、不改主意，和原来一样 */
 function palRules(c: Content): PalContent {
@@ -254,6 +261,7 @@ function palYourThing(pal: PalState, s: LifeState, c: Content): { spot: Spot; ac
   if (!act || act.quick || act.sleep || act.duty) return null;
   var sp = palSpotOf(c, spotId);
   if (!sp) return null;
+  if (act.puppet) return puppetPartner(s, c, me, sp, act.id);
   var same = palSpots(s, c, me, function (act2, sp2) {
     var z2 = palZoneOf(c, sp2.zone);
     return act2.id === act!.id && (sp2.id === sp!.id || !(z2 && z2.owner));
@@ -407,9 +415,9 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   }
   // 5. 你在做正经事：多半过来一起
   var yours = palYourThing(pal, s, c);
-  // 你做的是心里搁着的那桩要两个人一块儿的事（wish.ts），或者正好也是 TA 的那桩：一定来
+  // 楼顶影戏班缺人手，或是你惦记的两人心愿、TA 自己的心愿：一定来
   var wished = !!yours && (wishWants(s, c, lifeOther(role), yours.act.id, true) || wishWants(s, c, role, yours.act.id));
-  if (yours && (wished || Math.random() < 0.8)) {
+  if (yours && (yours.act.puppet || wished || Math.random() < 0.8)) {
     pal.joinedYou = true;
     if (Math.random() < PAL_JOIN_SAYS) palSay(pal, s, c, "join", null, true);
     return { spot: yours.spot, act: yours.act, why: "together" };
@@ -536,7 +544,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 这是「跟你」的那一份；不跟时 TA 按自己的性子选（影子的选法），本来就可能和你一样
     var follow = pe.kind === "milestone" ? Math.min(0.45, 0.25 + sync / 200) : Math.min(0.45, 0.15 + sync / 150);
     var mine: EventOption | null = null;
-    if (yourPick && Math.random() < follow) {
+    if (yourPick) {
+      // 你选的那一项，正是 TA 某一项等着的（「你叫了我就跟去」）：多半跟着去
+      var closeNow = (s.bond && s.bond.close) || 0;
+      for (var ti = 0; ti < ok.length && !mine; ti++) {
+        var along = ok[ti].effects.tagAlong;
+        if (along && along.indexOf(yourPick) >= 0 && Math.random() < Math.min(0.9, PAL_TAG_ALONG + closeNow / 250)) mine = ok[ti];
+      }
+    }
+    if (!mine && yourPick && Math.random() < follow) {
       for (var oi = 0; oi < ok.length; oi++) if (ok[oi].id === yourPick) mine = ok[oi];
     }
     if (!mine && !yourPick && pe.roles.length > 1 && pal.wait > -12 * TICK) return out; // 等你先拿主意（最多再等十几秒）
@@ -566,6 +582,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var lg = palRules(c).linger;
     if (!pal.hands && Math.random() < lg.chance) pal.wait += Math.round(lg.seconds * (0.5 + Math.random() * 0.5) * TICK);
   }
+  // 今天被送出了门（outside.ts 的 goto / tagAlong）：原先的打算是在家那边的（去上班、去书桌），作废，到了地方再想。
+  // 不然 TA 刚跟你到海边，就照着老打算坐车回去上班了
+  var tripTo = w.trip && w.trip[role];
+  if (tripTo && pal.tripKey !== s.turn + ":" + tripTo) {
+    pal.tripKey = s.turn + ":" + tripTo;
+    pal.plan = null;
+    pal.joinedYou = false;
+    pal.wait = Math.max(pal.wait, Math.round(1.5 * TICK));
+  }
   var a = w.actors[role];
   if (!a) return out;
   var you = lifeOther(role);
@@ -584,7 +609,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var yt = palYourThingIfFree(pal, s, c);
     if (!yt || (yt.spot.id === a.spot && yt.act.id === a.action)) return out;
     pal.swapKey = slotKey; // 看见了：跟不跟就掂量这一回
-    var must = wishWants(s, c, you, yt.act.id, true) || wishWants(s, c, role, yt.act.id);
+    var must = !!yt.act.puppet || wishWants(s, c, you, yt.act.id, true) || wishWants(s, c, role, yt.act.id);
     if (must || Math.random() < palRules(c).follow[yieldAs]) {
       send(OP.CANCEL, {});
       palSay(pal, s, c, "join", null);
@@ -602,7 +627,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var yours = palYourThing(pal, s, c);
     if (yours && !(pal.plan.spot && pal.plan.spot.id === yours.spot.id && (pal.plan.act as any).id === yours.act.id)) {
       var wished2 = wishWants(s, c, you, yours.act.id, true) || wishWants(s, c, role, yours.act.id);
-      if (wished2 || Math.random() < PAL_YIELD_WALKING) {
+      if (yours.act.puppet || wished2 || Math.random() < PAL_YIELD_WALKING) {
         pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
         if (Math.random() < PAL_JOIN_SAYS) palSay(pal, s, c, "join", null, true);
       }
@@ -640,8 +665,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     if (rt.exit) { send(OP.EXIT, { exit: rt.exit.id, seq: pal.moveSeq }); pal.wait = 4; return out; }
     if (plan.walkTo && plan.linger) { pal.plan = null; pal.wait = Math.round(3 * TICK); return out; }
     if (plan.walkTo) { pal.plan = { pass: true, why: plan.why + "-arrived" }; pal.wait = 5; return out; }
-    if (!plan.sent && plan.spot && worldCanAct(s, c, role, plan.spot.id)) { pal.plan = { pass: true, why: "greyed" }; return out; }
+    var choice = plan.act && "puppet" in plan.act && plan.act.puppet ? plan.act.id : undefined;
+    if (!plan.sent && plan.spot && worldCanAct(s, c, role, plan.spot.id, false, choice)) { pal.plan = { pass: true, why: "greyed" }; return out; }
     if (plan.sent) { pal.plan = { pass: true, why: "failed" }; return out; }
+    if (choice) {
+      send(OP.ACT, { spot: plan.spot!.id, action: choice, once: true });
+      pal.plan = null;
+      pal.wait = 2 * TICK;
+      return out;
+    }
     send(OP.ACT, { spot: plan.spot!.id });
     if (plan.quick) { pal.plan = null; pal.wait = Math.round(1.5 * TICK); } else { plan.sent = true; pal.wait = 5; }
     return out;

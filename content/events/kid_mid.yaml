@@ -117,7 +117,12 @@
     - id: brush
       text: 报书法
       tags: [patient]
-      effects: { self: { mind: 1, energy: -6 } }
+      # learn：暑假班算报了名、上了三回（content/skills.yaml 的一笔好字要五回），剩下两回自己铺开报纸练
+      effects: { self: { mind: 1, energy: -6 }, learn: { brush: 3 } }
+    - id: abacus
+      text: 报算盘
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -6 }, learn: { abacus: 2 } }
     - id: draw
       text: 报画画
       tags: [solitude]
@@ -125,7 +130,7 @@
     - id: two
       text: 报两个，凉鞋不要了
       tags: [competitive]
-      effects: { self: { mind: 1, charm: 1, mood: -4, energy: -10 } }
+      effects: { self: { mind: 1, charm: 1, mood: -4, energy: -10 }, learn: { brush: 3 } }
     - id: same
       text: 跟对门报一样的
       tags: [gentle]

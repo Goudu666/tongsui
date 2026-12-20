@@ -125,6 +125,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
+| 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/main.ts`。 |
 
 - 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -207,6 +208,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 选项可以有 `requires`（只看选的人自己的标记）和 `cost`（花积蓄），服务器和关口一样拦（`lifeOptionLock`），开始事件时 `locks` 一起发；客户端不摆家里给不了的那条，钱不够的灰着。
 - 协议 6：旧安装包不认识主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
 - 协议 10：`TANDEM`（32）。事件（`EVENT`、快照、`WORLD.event`）多一个可选的 `tandem`（攥到哪一步、谁数了几下），`WORLD` 多一栏可选的 `early {role, sec, at}`（谁先到了今天那件默契事的地方、等了几秒）。旧安装包不收 `TANDEM`，它的座位由服务器替它数，`MIN_CLIENT_PROTOCOL` 不动。
+- 协议 11 新增手势 `EMOTE`（33）。低版本不接收这条消息。手势和电脑的延时回礼只在当前房间内存在，换日或断开当前连接会取消回礼。存档版本仍为 10。
 
 ### 同框的位置同步
 
@@ -239,11 +241,12 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
   于是 Z = 0 这个面和 2D 镜头（`Camera2D`）看到的矩形逐像素重合。互动点、名字牌、气泡、HUD、雨雪照旧是 2D，画在 3D 上面。
 - **画面**：`SubViewport` 里实时渲染（阴影、天光、雾、夜里的路灯和亮窗），缩一张四分之一的糊图，最后 `shaders/3d/post3d.gdshader` 合成移轴虚化、灯晕、调色、暗角、颗粒。
   兼容渲染器没有景深，所以虚化是自己做的。
-- **哪些图有 3D**：`stage3d.gd` 的 `BUILDERS`，现在 14 张图都有了（2026-12-20）。每张一个 `<图>3d.gd`，都从 `set3d.gd` 派生，用到时才加载。
-  2D 底图留着当退路（太卡的手机、画面设置选了 2D）。标题页是 `title3d.gd`（楼顶的傍晚），太卡就换成静帧。
+- **哪些图有 3D**：`stage3d.gd` 的 `BUILDERS`，现在 14 张：楼下的街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、外地、出租屋、新家、医院。每张一个 `<图>3d.gd`，都从 `set3d.gd` 派生，用到时才加载。
+  全部地图仍可切回 2D。标题页是 `title3d.gd`（楼顶的傍晚），太卡就换成静帧。
 - **场景怎么搭**：`set3d.gd` 是底子。大部分是盒子和圆柱，按材质并成一张网格，一种材质一个 draw call；砖缝、方砖缝、木纹这些在 `surface.gdshader` 里现算。
 - **小人**：`figure3d.gd`。关节是一串 `Node3D`，每帧按「在干什么」算角度（程序动画），和 2D 精灵的二十一套动作一一对上。
-  两位主角用 `client/art3d/figures/<role>_<stage>.glb`（`tools/art/realtime3d/slim_glb.py` 瘦身过），街坊和缺这个文件的时候，用 `kit3d.gd` 的网格工具在代码里现搭。
+  青、梅和街坊用 `kit3d.gd` 的网格工具建模。两位主角的衣片与袖裤褶皱由 `wardrobe.gd` 按躯干和关节参数裁出。旧模型的 `USE_GLB` 默认关闭。
+- **人物册**由 `ui/portrait_book.gd` 管翻页，`world3d/portrait_stage.gd` 在透明视口里用同一套人和动画，关闭时一并释放。
 - **开关和退路**：菜单里选「自动 / 实时 3D / 2D」，存在 `user://video.cfg`。自动模式下，搭好以后跳过头 1.5 秒、量 4 秒，平均一帧超过 45 毫秒就退回 2D 并记下来。
   `Stage3D.enabled = false` 整个关掉，单测和对比截图用。
 - **看着它的**：`client/tests/unit_world3d.gd`（小人各岁数和动作、场景搭得起来、3D 相机和 2D 镜头对得上）、`unit_title3d.gd`；
@@ -269,7 +272,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `wishes.yaml` | 心愿：六十岁以后心里搁着的几桩事。每桩写它从这辈子哪件事来（`any` 标记）、去做哪几样事算数（`acts`）、要几回、了了和没了各一句。见 [WISH.md](WISH.md) |
 | `pal.yaml` | 一个人过时对门那个人说的话（八类，`{act}` 换成行动的名字）和约你、过来找你的几个可能。规则在 `server/src/pal.ts`，说明见 `docs/PAL.md` |
 | `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
-| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）、猜 TA 和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
+| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
 
 事件格式：
 
@@ -360,6 +363,7 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
 npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
                                               # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
+                                              # unit_shaders.gd 把每个着色器读进来逼它编译。日志里出现 SCRIPT ERROR / SHADER ERROR，这个单测就算没过（端到端也一样）
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
 npm --prefix server run e2e                   # 两个 Node 机器人连真 Nakama：配对通知、16 次并发打开、走动同步、换连接重连、掉线再进、版本握手、内容下载
@@ -369,21 +373,21 @@ GODOT=godot bash tools/net_e2e.sh             # 两个无头 Godot 客户端（�
 CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校验、文风检查（只在 PR 上）→ 服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
 两个真 Godot 客户端联机分两段，共用一台 Nakama：先走一遍配对到投胎，再同框走动、一方硬断 socket 自动重连（`client/tests/net_e2e.gd`）。
 
-## 显影的技术路线（还没接进游戏）
+## 显影的技术路线
 
-管线已经做完，还没接进游戏。现状、每一遍做什么、还差哪几步，都在 [DEVELOP.md](DEVELOP.md)。
+`ui/photo_studio.gd` 把游戏内的取景接入三遍显影，存成一张带题字的明信片。详见 [DEVELOP.md](DEVELOP.md)。
 
 1. **M4.0（做完）**：单 pass 原型。
 2. **M4.1（做了一半）**：三遍可分离高斯（`client/scripts/ui/develop.gd` + `shaders/xdog_src / xdog_blur / xdog`），每个像素的采样从 162 次降到 34 次。流场（ETF / FDoG）没做。
-3. **M4.2（做了一半）**：`Develop.bake()` 把结果烤成 `Image`。存成回忆卡、贴上长卷、发给搭档都没做。
+3. **M4.2（做了一半）**：`Develop.bake()` 把结果烤成 `Image`。已经能存明信片，贴上长卷和发给搭档还没做。
 4. **M4.3（可选，没做）**：端侧人像分割（如 MediaPipe Selfie Segmentation 导出的 TFLite，通过 Godot Android 插件调用），人物用玩家专色，背景用墨色，两人合照时两人各自上自己的颜色。现在用的是左青右梅。
 
 这一块很适合作为计算机视觉方向的个人作品：传统算法（XDoG/FDoG）+ 端侧部署 + 实际产品场景。
 
 ## 已知待办
 
-- 显影没接进游戏（见上一节）。
-- 14 张图的实时 3D 12-20 才补齐，后七张（公园、海边、乡下、外地、出租屋、新家、医院）还没在真机上看过。
+- 导入设备相机或相册的照片。
+- 14 张地图均已接入实时 3D，仍要在不同档位的安卓手机上实测帧率和回退。
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
 - 离线推送通知没做。
 - 没有 iOS 导出。

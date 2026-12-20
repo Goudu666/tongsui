@@ -49,6 +49,12 @@ scene("class", 24, 4, "uni_night", "uni_night", null, (s) => { s.persons.qing.le
 // 本事开出来的营生：三十岁晚上在小卖部柜台，有会计证的人多一件「给小铺子代账」
 scene("sidejob", 30, 4, "shop_counter", "shop_counter", null, (s) => { s.persons.qing.flags.push("sk_ledger", "sk_license"); s.persons.qing.money = 86; });
 // 驾校：没驾照的人「开夜班出租」做不了，「去驾校学车」得摆得出来
+// 小时候学的：十一岁放了学在茶馆，跟弦师学了两回；手头 3 块（少年宫的器乐班交不起）
+scene("kidclass", 11, 3, "tea_seat", "tea_seat", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.learn = { music: 2 }; p.money = 3; });
+// 十六岁，字练出来了：胡同口支张桌子替人写字
+scene("kidjob", 16, 3, "alley_rope", "alley_rope", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.flags.push("sk_brush"); p.money = 6; });
+// 「本事」那一页：二十四岁，学到手三样、会计班上了一回，手头 40 块
+scene("skills", 24, 4, "uni_night", "uni_night", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.flags.push("sk_swim", "sk_brush", "sk_cook"); p.learn = { ledger: 1 }; p.money = 40; });
 scene("drive", 24, 3, "drive_yard", "drive_yard", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.money = 40; });
 writeFileSync(out, JSON.stringify(frames));
 console.log("✓", out, Object.keys(frames).join(" "));

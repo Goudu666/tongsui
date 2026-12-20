@@ -12,6 +12,23 @@ const STAGES := [
 ]
 
 
+## 回放和相片上的年份都照服务器 era.ts，拿 life.cohort 去内容表里找出生年。
+## 老存档没留年代、表里查不到的，宁可只写岁数。
+static func born_year(life: Dictionary, content: Dictionary) -> int:
+	var co: Variant = life.get("cohort")
+	var eras: Variant = content.get("eras")
+	if not (co is Dictionary and co.get("id") is String) or co.id == "":
+		return 0
+	if not (eras is Dictionary and eras.get("cohorts") is Array):
+		return 0
+	for it in eras.cohorts:
+		if it is Dictionary and it.get("id") is String and it.id == co.id:
+			var born: Variant = it.get("born")
+			if (born is int or born is float) and born >= 1000 and born <= 9999 and int(born) == born:
+				return int(born)
+	return 0
+
+
 ## 这一回合画面上是什么季节（只管画面：树、天气）。童年一年四回合按立春立夏立秋立冬；
 ## 少年上学期是秋、下学期是春；再往后一回合一年、几年，没有季节可言，就按回合轮着来
 static func season_of(turn: int) -> String:

@@ -642,13 +642,9 @@ func tick(delta: float, cam_x: float) -> void:
 	if _legacy_t >= 0.5:
 		_legacy_t = 0.0
 		_update_legacy_vis()
-	# 同步海河天色与太阳星芒方向（空安全）
-	if stage != null and _water_mat != null:
-		var sk_v: Variant = stage.get("sky")
-		if sk_v is ProceduralSkyMaterial:
-			var sk: ProceduralSkyMaterial = sk_v as ProceduralSkyMaterial
-			_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
-			_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
-		var sd_v: Variant = stage.get("sun_dir")
-		if sd_v is Vector3:
-			_water_mat.set_shader_parameter("sun_dir", sd_v as Vector3)
+	# 阳台外的水面和海河共用同一片天空。
+	if stage != null and _water_mat != null and stage.sky != null:
+		var sk: ShaderMaterial = stage.sky
+		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
+		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
+		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))

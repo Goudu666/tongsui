@@ -56,6 +56,9 @@ const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
 const zoneOf = new Map(C.map.zones.map((z) => [z.id, z]));
 const evOf = (id) => G("lifeFindEvent")(C, id);
 const storyOf = (id) => G("storyFindEvent")(C, id);
+// 同一件主线可能在两个人身上各走一遍。日志保留两次，统计进度和通关校验都按章、节去重。
+const storyBeatsSeen = (story) => new Set(story.map((x) => x.chapter + "-" + x.beat));
+const storyTotal = C.story.chapters.reduce((n, _, i) => n + G("storyBeats")(C, i + 1).length, 0);
 
 let rngState = SEED0 * 7919 + 13;
 const rand = () => { rngState = (rngState * 1103515245 + 12345) % 2147483648; return rngState / 2147483648; };
@@ -456,7 +459,7 @@ function playLife(seed) {
     // 第一个钟头
     if (!rep.firstHour && seconds() >= 3600) {
       const st = R.life();
-      rep.firstHour = { age: G("lifeTimeAt")(st.turn).label, turn: st.turn, story: rep.story.length, events: { ...rep.events } };
+      rep.firstHour = { age: G("lifeTimeAt")(st.turn).label, turn: st.turn, story: storyBeatsSeen(rep.story).size, events: { ...rep.events } };
     }
   }
   const s = R.life();
@@ -500,7 +503,7 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`\n=== 第 ${i + 1} 世（seed ${rep.seed}，${rep.persona}）：现实 ${fmt(total)}，${rep.days.length} 个日子，结局 ${JSON.stringify(rep.end)}，再来一世 → ${rep.again}`);
   console.log(`  人家：青 ${rep.families.qing}  梅 ${rep.families.mei}`);
   if (LEARN) console.log(`  本事：青 ${(rep.skills.qing || []).join(" ") || "—"}  梅 ${(rep.skills.mei || []).join(" ") || "—"}`);
-  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${rep.story.length}/21 件（章末硬塞的 ${rep.forced} 件）`);
+  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件）`);
   if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});
@@ -521,7 +524,7 @@ for (let i = 0; i < LIVES; i++) {
 }
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(all, null, 1));
 const avg = all.reduce((n, r) => n + r.ticks / TICK, 0) / all.length;
-console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回；主线平均 ${(all.reduce((n, r) => n + r.story.length, 0) / all.length).toFixed(1)}/21`);
+console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回；主线平均 ${(all.reduce((n, r) => n + storyBeatsSeen(r.story).size, 0) / all.length).toFixed(1)}/${storyTotal}`);
 if (CHECK) {
   const bad = [];
   for (const r of all) {
@@ -529,7 +532,7 @@ if (CHECK) {
     if (Object.keys(r.errors).length) bad.push(`seed ${r.seed} 服务器回错：${JSON.stringify(r.errors)}`);
     if (r.faults.length) bad.push(`seed ${r.seed} 房间报错：${r.faults[0]}`);
     if (r.end.phase !== "ended") bad.push(`seed ${r.seed} 没走完：${JSON.stringify(r.end)}`);
-    const beats = new Set(r.story.map((x) => x.chapter + "-" + x.beat));
+    const beats = storyBeatsSeen(r.story);
     // 人走得早，排在那之后的主线（第七章 70 岁傍晚的长椅）本来就过不到：只数两个人里后走的那个还活着时排得上的
     const lastAge = r.end.died ? Math.max(...Object.values(r.end.died)) : 999;
     // 前三章躲不过（must）必须一件不少；成年以后的主线能错过（用户 12-01：不必按主线走），可这个通关玩家奔着主线去，最多错过 1 件

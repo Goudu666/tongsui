@@ -1,7 +1,7 @@
 shader_type spatial;
-// 日漫手办的头发：像上了漆的 PVC 发型——明暗软、根深梢浅、发束缝里暗，
+// 日漫手办的头发：明暗软、根深梢浅、发束缝里暗，
 // 头顶一圈「天使环」（顺着发丝方向的各向异性高光，Kajiya-Kay），每一缕高低错开一点，环就断成一截一截。
-// 网格自带：COLOR.rgb = 发丝方向（物体空间，×0.5+0.5），COLOR.a = 从根到梢 0→1；UV.x = 这一缕的编号（0~1，随机）。
+// 网格自带：COLOR.rgb = 发丝方向（物体空间，×0.5+0.5），COLOR.a = 从根到梢 0→1；UV.x = 这一缕的编号（0~1，随机），UV.y = 横跨发绺的坐标。
 // 天使环画在底色里（像手办上漆的那道亮），亮度跟着场景的光走，白天晚上都在、不会曝；真的光再加一点细高光。
 render_mode cull_disabled, diffuse_lambert;
 
@@ -32,7 +32,7 @@ varying float along;
 varying float sid;
 varying vec3 obj;
 
-float hash1(float x) { return fract(sin(x * 127.1 + 11.7) * 43758.5453); }
+float hash1(float x) { x = fract(x * 0.1031); x *= x + 33.33; return fract(x * (x + x)); }
 float noise1(float x) {
 	float i = floor(x);
 	float f = fract(x);
@@ -72,8 +72,11 @@ void fragment() {
 	// 每一缕：编号定柔和深浅和丝滑天使环高低起伏
 	float strand = noise1(sid * 37.0);
 	float strand2 = noise1(sid * 113.0 + along * 2.4);
-	float fiber = noise1(sid * 197.0 + along * 0.8);
-	vec3 c = base * (0.94 + 0.09 * strand + 0.03 * (fiber - 0.5));
+	// 同一绺内部也有沿发束走的深浅笔触，缩到街景距离后自动淡出，避免点状闪烁。
+	float u = UV.y + 0.11 * (strand2 - 0.5);
+	float near_k = 1.0 - smoothstep(0.065, 0.22, fwidth(u));
+	float fiber = mix(0.5, noise1(sid * 197.0 + u * 6.7 + along * 0.8), near_k);
+	vec3 c = base * (0.94 + 0.09 * strand + 0.19 * (fiber - 0.5));
 	// 发根沉静、发梢柔透
 	c = mix(c * root_k, c, smoothstep(0.0, 0.42, along));
 	c = mix(c, tip_col, smoothstep(0.42, 1.0, along) * tip_amt);
@@ -87,7 +90,7 @@ void fragment() {
 	vec3 H = normalize(Lv + V);
 	float sh = ring_shift + (strand - 0.5) * ring_jit + (strand2 - 0.5) * 0.05;
 	// 柔化过窄的金属反光指数，改为丝滑笔触弧光
-	float soft_pow = clamp(ring_pow * 0.46, 16.0, 52.0);
+	float soft_pow = clamp(ring_pow * 0.8, 34.0, 94.0);
 	float k1 = kk(tang, N, H, sh, soft_pow);
 	float aa = fwidth(k1) * 1.4 + 0.03;
 	// 分段手绘天使环：细腻柔边主光带 + 丝绸过渡晕层，带发丝竖向断口
@@ -101,10 +104,10 @@ void fragment() {
 	}
 	// 第二道极柔和的发丝衬光（与发色融合，绝不发塑料白）
 	float k2 = kk(tang, N, H, sh - 0.22, 11.0) * smoothstep(0.05, 0.35, dot(N, V));
-	vec3 halo_col = mix(mix(base * 1.38, tip_col, 0.32), spec_col, 0.56);
+	vec3 halo_col = mix(mix(base * 1.38, tip_col, 0.32), spec_col, 0.77);
 	float sheen_k = FRONT_FACING ? k2 * sheen * 0.72 : 0.0;
 	c += mix(base, halo_col, 0.35) * sheen_k;
-	c = mix(c, halo_col, clamp(ring * ring_amt * 0.66, 0.0, 0.56));
+	c = mix(c, halo_col, clamp(ring * ring_amt * 0.97, 0.0, 0.56));
 	// 发梢淡淡柔和空气感
 	c = mix(c, tip_col * 1.04, smoothstep(0.72, 1.0, along) * 0.14 * tip_amt);
 	if (paper > 0.0) {
@@ -142,5 +145,5 @@ void light() {
 	// 真实光源仅添一缕极克制的丝绸光感
 	vec3 H = normalize(LIGHT + VIEW);
 	float k = kk(tang, NORMAL, H, ring_shift * 0.45, 42.0);
-	SPECULAR_LIGHT += lc * mix(spec_col, tip_col, 0.3) * k * 0.065 * lit;
+	SPECULAR_LIGHT += lc * mix(spec_col, tip_col, 0.3) * k * 0.042 * lit;
 }

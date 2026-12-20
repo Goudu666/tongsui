@@ -14,6 +14,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
+const PhotoStudio := preload("res://scripts/ui/photo_studio.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
@@ -33,6 +34,8 @@ const VOLUMES := [
 
 var main: Node                   ## scripts/main.gd
 var button: Button
+var camera_button: Button
+var studio: PhotoStudio
 var _dim: Control
 var _info: Control               ## 左边：两个圆、名字、几岁几点
 var _sheet: PanelContainer
@@ -72,7 +75,7 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
-	return _open
+	return _open or studio != null
 
 
 func toggle() -> void:
@@ -107,6 +110,47 @@ func _make_button() -> void:
 	g.offset_bottom = 23
 	button.add_child(g)
 	button.set_meta("glyph", g)
+	camera_button = Button.new()
+	camera_button.name = "Camera"
+	camera_button.focus_mode = Control.FOCUS_NONE
+	camera_button.tooltip_text = "留影"
+	camera_button.anchor_left = 1.0
+	camera_button.anchor_right = 1.0
+	camera_button.visible = false
+	camera_button.draw.connect(_camera_glyph)
+	camera_button.pressed.connect(_open_studio)
+	add_child(camera_button)
+
+
+func _camera_glyph() -> void:
+	var c := camera_button
+	var p := c.size / 2.0 + Vector2(0, 2)
+	c.draw_rect(Rect2(p + Vector2(-20, -13), Vector2(40, 27)), P.INK, false, 3.0, true)
+	c.draw_rect(Rect2(p + Vector2(-9, -18), Vector2(18, 5)), P.INK)
+	c.draw_circle(p + Vector2(2, 2), 9, Kit.accent, true, -1, true)
+	c.draw_arc(p, 8, 0, TAU, 32, P.INK, 2.5, true)
+	c.draw_circle(p + Vector2(14, -7), 2.4, P.MEI, true, -1, true)
+
+
+func _can_shoot() -> bool:
+	return _in_world() and not _open and not _sheet.visible and not main.modal.visible and not main.fx.is_busy()
+
+
+func _open_studio() -> void:
+	if studio != null or not _can_shoot():
+		return
+	studio = PhotoStudio.new()
+	studio.main = main
+	studio.closed.connect(close_studio)
+	add_child(studio)
+	_cue("page")
+
+
+func close_studio() -> void:
+	if studio != null:
+		studio.finish()
+		studio.queue_free()
+		studio = null
 
 
 ## 按钮用主界面的主题（孔版框），框的留白收小一点；错开的色块是玩家自己的颜色
@@ -123,9 +167,11 @@ func _style_button() -> void:
 			sb.content_margin_top = 8
 			sb.content_margin_bottom = 8
 			button.add_theme_stylebox_override(st, sb)
+			camera_button.add_theme_stylebox_override(st, sb)
 			_boxes.append(sb)
 	if Kit.accent != _tint:
 		_tint = Kit.accent
+		camera_button.queue_redraw()
 		for sb in _boxes:
 			if "block" in sb:
 				sb.block = _tint
@@ -151,13 +197,19 @@ func _process(_delta: float) -> void:
 	var modal: Control = main.get("modal")
 	var page := str(main.get("_page_id"))
 	# 弹窗（事件、结算）出来的时候让开；人生长卷那一页整屏都是那张纸，也让开；菜单开着就不用它了
-	button.visible = not _open and not (modal != null and modal.visible) and page != "scroll"
+	if studio != null and not _can_shoot():
+		close_studio()
+	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"]
 	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
 	var edge := -32.0 - Kit.safe_sides(button).y  # 刘海在右边时让开（和 HUD 的 SIDE 对齐）
 	button.offset_left = edge - BUTTON_SIZE.x
 	button.offset_right = edge
 	button.offset_top = top
 	button.offset_bottom = top + BUTTON_SIZE.y
+	camera_button.visible = button.visible and _can_shoot()
+	if camera_button.visible:
+		camera_button.position = button.position - Vector2(BUTTON_SIZE.x + P.SP_S, 0)
+		camera_button.size = BUTTON_SIZE
 	if _sheet.visible:
 		# 纸的上下边钉在屏幕上：刚建好内容那一帧，自动换行的字还不知道多宽，会把纸撑得老长，之后不会自己缩回来
 		_sheet.offset_top = SHEET_MARGIN
@@ -183,6 +235,17 @@ func _notification(what: int) -> void:
 
 ## 全屏的卡（年代卡、长大的成绩单）盖着的时候，返回键是「看完了」，不是开菜单
 func _back() -> void:
+	if main != null and main.get("gestures") != null and main.gestures.dismiss():
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		return
+	if main != null and main.get("_page_id") == "portraits":
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		main._show_title()
+		return
+	if studio != null:
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		close_studio()
+		return
 	var fx: Variant = main.get("fx") if main != null else null
 	if not _open and fx != null and fx.is_busy():
 		fx.dismiss()
@@ -193,7 +256,7 @@ func _back() -> void:
 # ---------------------------------------------------------------- 开 / 关 ----
 
 func open() -> void:
-	if main == null or _open:
+	if main == null or is_open():
 		return
 	_open = true
 	_quit_armed = false
@@ -343,19 +406,23 @@ func _build() -> void:
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var vnote := "楼里、楼下、海河边、河对岸、早市和两所学校是实时 3D；手机吃力会自动换回 2D"
 	if Stage3D.mode == "auto" and Stage3D.auto_off:
-		vnote = "这台手机跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
+		vnote = "这台设备跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
 	Kit.label(_body, vnote, P.FS_CAPTION, P.INK_MID)
 
 	if mode == "online" or mode == "solo":
 		# 不另起「这一世」小标题：两个按钮自己说得清，省下的高度让底下「回大厅 / 退出」那行露出来
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", P.SP_M)
+		row.add_theme_constant_override("separation", P.SP_S)
 		_body.add_child(row)
-		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["怎么玩", "show_intro"]]:
+		for pair in [["成长账", "_show_growth"], ["下一道关", "_show_goal_detail"], ["本事", "_show_skills"], ["怎么玩", "show_intro"]]:
 			var fn: String = pair[1]
 			var b := Kit.button(row, pair[0], func(): _then(func(): main.call(fn)))
 			Kit.make_option(b)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			# 四块排一行：字小一号、不折行，不然「下一道关」折成两行，底下「回大厅」那行被挤出屏幕
+			b.autowrap_mode = TextServer.AUTOWRAP_OFF
+			b.add_theme_font_size_override("font_size", P.FS_LABEL)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL

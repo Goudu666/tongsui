@@ -124,3 +124,114 @@
   dissonance:
     text: 往回走的路上，两个人都想问对方的血压，开了口，问的都是「晚上吃什么」。
     bond: { close: 0 }
+
+# ---------- 2026-12 添的四件：环湖路和门口原来没有事 ----------
+
+- id: pl_pk_lap
+  kind: solo
+  stage: middle
+  where: lake_path
+  when: [390, 480]
+  hint: 环湖路上有人快走。
+  weight: 2
+  requires: { minAge: 46 }
+  title: 一千二百步
+  text: 环湖一圈一千二百步。走到一半，一个比你大十来岁的甩着胳膊，从后头超了过去。
+  options:
+    - id: chase
+      text: 跟上去
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -8 } }
+    - id: own
+      text: 照自己的步子走
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: count
+      text: 接着数步数
+      tags: [solitude]
+      effects: { self: { mind: 1 } }
+
+- id: pl_pk_plate
+  kind: mirror
+  stage: old
+  where: lake_path
+  when: [390, 1110]
+  hint: 长椅背上钉着块铜牌。
+  weight: 2
+  title: 铜牌
+  text: 长椅背上钉着一小块铜牌，刻着两个名字。漆是新刷的。
+  options:
+    - id: sit
+      text: 坐下
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: read
+      text: 念出声来
+      tags: [gentle]
+      effects: { self: { charm: 1 } }
+  resonance:
+    sit:
+      text: 两个人坐在两个名字底下，谁也没回头看。
+      memory: 两个名字底下
+      bond: { sync: 2, close: 1 }
+    read:
+      text: 两个人念的是同一个名字，念完互相看了一眼。
+      memory: 同一个名字
+      bond: { sync: 2, close: 1 }
+  dissonance:
+    text: 一个坐下了，一个还在念。念到第二个名字，声音小了。
+    bond: { close: 0 }
+
+- id: pl_pk_kite
+  kind: solo
+  stage: old
+  where: park_gate
+  when: [480, 1110]
+  hint: 门口有人放风筝。
+  weight: 2
+  title: 线轴
+  text: 放风筝的把线轴塞给你：帮我攥一会儿，我去去就回。
+  options:
+    - id: hold
+      text: 攥着不动
+      tags: [responsible]
+      effects: { self: { mood: 3 } }
+    - id: let
+      text: 放出去一截
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+    - id: reel
+      text: 往回收两圈
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+
+- id: pl_pk_boat
+  kind: mirror
+  stage: old
+  where: lake_path
+  when: [540, 1020]
+  hint: 租船的冲这边招手。
+  weight: 2
+  title: 救生衣
+  text: 租船的说，两位加起来一百多岁了，上船得穿救生衣。
+  options:
+    - id: wear
+      text: 穿上
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: argue
+      text: 跟他讲讲理
+      tags: [competitive]
+      effects: { self: { charm: 1 } }
+  resonance:
+    wear:
+      text: 两件橘红的救生衣，一人一件。船蹬到湖心，谁也没舍得脱。
+      memory: 橘红的救生衣
+      bond: { sync: 2, close: 1 }
+    argue:
+      text: 两个人一人一句，把租船的讲笑了。救生衣还是穿上了。
+      memory: 讲笑了
+      bond: { sync: 2, close: 1 }
+  dissonance:
+    text: 一个穿上了，一个还在讲理。船在岸边等了一刻钟。
+    bond: { close: 0 }

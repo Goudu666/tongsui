@@ -19,19 +19,6 @@ const shadersDir = join(root, "client", "shaders");
 const stagePath = join(root, "client", "scripts", "world3d", "stage3d.gd");
 const actorPath = join(root, "client", "scripts", "world", "actor.gd");
 const ALLOWED_GLOBALS = new Set(["g_wet", "g_snow", "g_night"]);
-const STRICT = process.argv.includes("--strict");
-// 存量未修的旧 3D shader 倒置 smoothstep 基线（待对应文件通道后续修成 1.0 - smoothstep(b, a, x)）；
-// 默认模式打印精确文件:行号告警并保持 exit 0，任何新增倒置立即 exit 1；传 --strict 可把存量也升为错误。
-const LEGACY_SMOOTHSTEP = new Set([
-	"client/shaders/3d/cloth_wave.gdshader|smoothstep(0.32, 0.26, d + 0.06 * sin(atan(f.y, f.x) * 5.0))",
-	"client/shaders/3d/cloth_wave.gdshader|smoothstep(0.12, 0.06, abs(d - 0.36))",
-	"client/shaders/3d/cloth_wave.gdshader|smoothstep(0.08, 0.03, d)",
-	"client/shaders/3d/face_tex.gdshader|smoothstep(-0.4, -1.0, yy)",
-	"client/shaders/3d/title_cloud.gdshader|smoothstep(1.0, 0.65, uv.x)",
-	"client/shaders/3d/title_cloud.gdshader|smoothstep(1.0, 0.55, uv.y)",
-	"client/shaders/3d/title_sky.gdshader|smoothstep(0.0, -0.15, h)",
-	"client/shaders/3d/title_water.gdshader|smoothstep(-60.0, -125.0, wpos.z)",
-]);
 
 function collectShaders(dir) {
 	const out = [];
@@ -133,7 +120,7 @@ function parseNumericLiteral(expr) {
 	return null;
 }
 
-function checkSmoothsteps(clean, relPath, errors, warnings, seenLegacy) {
+function checkSmoothsteps(clean, relPath, errors) {
 	const re = /\bsmoothstep\s*\(/g;
 	let match;
 	while ((match = re.exec(clean)) !== null) {
@@ -154,14 +141,8 @@ function checkSmoothsteps(clean, relPath, errors, warnings, seenLegacy) {
 		if (a !== null && b !== null && !(a < b)) {
 			const ln = lineAt(clean, match.index);
 			const sig = `smoothstep(${args[0]}, ${args[1]}, ${args[2]})`;
-			const key = `${relPath}|${sig}`;
 			const msg = `${relPath}:${ln} smoothstep 字面量参数倒置或相等：${sig}（GLES3 要求严格 a < b）`;
-			if (!STRICT && LEGACY_SMOOTHSTEP.has(key)) {
-				seenLegacy.add(key);
-				warnings.push(msg);
-			} else {
-				errors.push(msg);
-			}
+			errors.push(msg);
 		}
 	}
 }
@@ -249,33 +230,18 @@ function checkStageInvariants(errors) {
 }
 
 const errors = [];
-const warnings = [];
-const seenLegacy = new Set();
 const shaderFiles = collectShaders(shadersDir);
 for (const file of shaderFiles) {
 	const rel = relative(root, file).replace(/\\/g, "/");
 	const src = readFileSync(file, "utf8");
 	const clean = stripComments(src);
 	checkBrackets(clean, rel, errors);
-	checkSmoothsteps(clean, rel, errors, warnings, seenLegacy);
+	checkSmoothsteps(clean, rel, errors);
 	checkGlobalUniforms(clean, rel, errors);
 }
 const stageInfo = checkStageInvariants(errors);
 
 console.log(`[check-shaders] 扫描 ${shaderFiles.length} 个 .gdshader，${stageInfo.builderCount} 个 BUILDERS，FIG_SCALE=${stageInfo.figScale} / BODY_3D_K=${stageInfo.body3dK}`);
-if (warnings.length > 0) {
-	for (const w of warnings) {
-		console.warn(`  ⚠ [存量待修] ${w}`);
-	}
-	console.warn(`[check-shaders] 存量告警 ${warnings.length} 条（传 --strict 可升级为错误；新增倒置始终阻断）`);
-}
-if (!STRICT) {
-	for (const key of LEGACY_SMOOTHSTEP) {
-		if (!seenLegacy.has(key)) {
-			console.log(`  ℹ [基线已修] ${key} 已不存在，可从 LEGACY_SMOOTHSTEP 移除`);
-		}
-	}
-}
 if (errors.length > 0) {
 	for (const err of errors) {
 		console.error(`  ✗ ${err}`);

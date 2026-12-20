@@ -278,10 +278,12 @@ func _threshing(x0: float, x1: float) -> void:
 func _hills_bg() -> void:
 	var near_hills := [[-10.0, -32.0, 22.0, 6.8], [14.0, -36.0, 26.0, 8.2], [38.0, -34.0, 24.0, 7.6]]
 	for h in near_hills:
-		bc("hill_a", Vector3(float(h[0]), float(h[3]) * 0.3, float(h[1])), Vector3(float(h[2]), float(h[3]), 14.0))
+		var rise := Kit.ellipsoid(Vector3(float(h[2]) * 0.74, float(h[3]) * 0.45, 8.0), 14, 6)
+		_tool("hill_a").append_from(rise, 0, Transform3D(Basis.IDENTITY, Vector3(h[0], -0.6, h[1])))
 	var far_hills := [[-16.0, -54.0, 32.0, 12.5], [16.0, -58.0, 36.0, 14.8], [48.0, -56.0, 32.0, 13.0]]
 	for h2 in far_hills:
-		bc("hill_b", Vector3(float(h2[0]), float(h2[3]) * 0.32, float(h2[1])), Vector3(float(h2[2]), float(h2[3]), 18.0))
+		var rise := Kit.ellipsoid(Vector3(float(h2[2]) * 0.7, float(h2[3]) * 0.48, 10.0), 14, 6)
+		_tool("hill_b").append_from(rise, 0, Transform3D(Basis.IDENTITY, Vector3(h2[0], -1.2, h2[1])))
 
 
 # ======================================================================
@@ -319,8 +321,12 @@ func _crops_and_sunflowers() -> void:
 				continue
 			var h := _rng.randf_range(1.9, 2.35)
 			cyl("corn_col", Vector3(cx, 0.0, float(row_z)), 0.032, 0.018, h, 5, Color("#568f3c"))
-			bc("corn_col", Vector3(cx + 0.14, h * 0.58, float(row_z)), Vector3(0.32, 0.03, 0.07), 0.2, 0.25, Color("#6da345"))
-			bc("corn_col", Vector3(cx - 0.14, h * 0.72, float(row_z)), Vector3(0.32, 0.03, 0.07), -0.25, -0.2, Color("#6da345"))
+			# 长叶从茎两边交错伸展，叶尖向下弯。
+			for j in 5:
+				var side := -1.0 if j % 2 == 0 else 1.0
+				var base := Vector3(cx, h * (0.28 + j * 0.14), float(row_z))
+				var arc := PackedVector3Array([base, base + Vector3(side * 0.125, 0.17, 0), base + Vector3(side * 0.27, 0.23, -0.02), base + Vector3(side * 0.41, 0.13, -0.06)])
+				Kit.tube_into(_tool("corn_col"), arc, 0.069, 4, 0.004, Color("#6da345") if j % 2 else Color("#598543"))
 			cyl("corn_col", Vector3(cx, h, float(row_z)), 0.025, 0.008, 0.22, 4, Color("#d4b64c"))
 			cx += 0.62
 	# 向日葵花带（村口路边与玉米田边）
@@ -328,8 +334,13 @@ func _crops_and_sunflowers() -> void:
 	for sx in sf_xs:
 		var h2 := _rng.randf_range(1.35, 1.75)
 		cyl("corn_col", Vector3(float(sx), 0.0, -1.45), 0.028, 0.02, h2, 5, Color("#4b8036"))
-		cyl("corn_col", Vector3(float(sx), h2, -1.36), 0.22, 0.22, 0.05, 10, Color("#f2c230"))
-		cyl("corn_col", Vector3(float(sx), h2 + 0.01, -1.32), 0.12, 0.12, 0.05, 8, Color("#5a3b20"))
+		var center := Vector3(sx, h2, -1.4)
+		var face := Vector3(0.13 * sin(sx), 0.32, 0.94).normalized()
+		for j in 13:
+			var a := j * TAU / 13.0
+			var petal := Vector3(cos(a), sin(a), -0.33 * sin(a))
+			Kit.tube_into(_tool("corn_col"), PackedVector3Array([center + petal * 0.095, center + petal * 0.22]), 0.054, 5, 0.012, Color("#f6bd24"))
+		Kit.tube_into(_tool("corn_col"), PackedVector3Array([center + face * 0.05, center]), 0.001, 12, 0.13, Color("#5a3b20"))
 	_commit(_corn_tall)
 	_season_nodes.append([_corn_tall, ["spring", "summer", "autumn"]])
 
@@ -420,7 +431,7 @@ func _creek_water() -> void:
 	_water_mat.set_shader_parameter("murk", Color("#3c8c7c"))
 	_water_mat.set_shader_parameter("bank_col", Color("#2e4d30"))
 	_water_mat.set_shader_parameter("far_z", -22.0)
-	_water_mat.set_shader_parameter("refl", 1.32)
+	_water_mat.set_shader_parameter("refl", 0.78)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(5.6, 30.0)
 	var mi := MeshInstance3D.new()
@@ -475,6 +486,7 @@ func tick(delta: float, cam_x: float) -> void:
 		_chick_head.rotation.z = -peck * peck * 0.42
 	# 同步小河沟天色（空安全）
 	if stage != null and _water_mat != null and stage.sky != null:
-		var sk: ProceduralSkyMaterial = stage.sky
-		_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
-		_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
+		var sk: ShaderMaterial = stage.sky
+		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
+		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
+		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))

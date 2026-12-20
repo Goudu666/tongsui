@@ -139,6 +139,8 @@ actions:
     requires: { minAge: 6, maxAge: 14, flags: [fam_rich], notFlags: [fam_cut], hours: [930, 1200] }
     needs: { energy: -6, mood: -3 }
     stats: { charm: 0.4, mind: 0.15 }
+    learns: music     # 少年宫的琴房里学的也是一样乐器（content/skills.yaml）。这儿一回回交钱，不另收报名费；被带去的对门跟着学会
+    learnFree: true
     together: { needs: { mood: 6 }, bond: { close: 1, sync: 1 }, text: 一架琴两个人坐，你弹右手，TA 弹左手，老师说拍子对上了。 }
   - id: tutor
     label: 过桥上补习班
@@ -1027,6 +1029,73 @@ actions:
     learns: taiji
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 两个人站在队尾跟着比划。转身的时候一个朝左，一个朝右，脸对了脸。 }
 
+  # ---------- 小时候学的本事（docs/SKILLS.md 第九节）----------
+  # 放了学的那一段学的，十七岁以前。都在菜单上（机器人、影子不点，口径不动）。
+  # 一样东西各家各有各的路：琴，殷实人家去少年宫的琴房（上面的 piano），别人家交八块钱上器乐班，或者去茶馆跟弦师磨，不要钱
+  - id: learn_brush
+    label: 铺开报纸练大字
+    menu: true
+    minutes: 90
+    requires: { minAge: 7, maxAge: 17, hours: [930, 1200] }
+    needs: { energy: -6, mood: -1 }
+    stats: { mind: 0.15, charm: 0.2 }
+    learns: brush
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一张报纸对半裁开，一人一半。写完了换过来看，都说对方那个字写歪了。 }
+  - id: learn_music
+    label: 上少年宫的器乐班
+    menu: true
+    minutes: 90
+    requires: { minAge: 6, maxAge: 16, hours: [930, 1200] }
+    needs: { energy: -8, mood: -1 }
+    stats: { charm: 0.3, mind: 0.05 }   # 琴房一回 0.4 + 0.15
+    learns: music
+    together: { needs: { mood: 5 }, bond: { close: 1, sync: 1 }, text: 两个人合一支曲子。一个抢了半拍，一个慢了半拍，到最后一个音正好碰上。 }
+  - id: learn_music_tea
+    label: 跟茶馆的弦师学
+    menu: true
+    minutes: 90
+    requires: { minAge: 9, maxAge: 17, hours: [930, 1200] }
+    needs: { energy: -8, mood: 1 }
+    stats: { charm: 0.25 }
+    learns: music
+    learnFree: true   # 给弦师续水、搬凳子换来的，不要钱：交不起少年宫那八块的孩子走这条
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 弦师只拉一遍。一个记住了上半段，一个记住了下半段，回去的路上一人哼一半。 }
+  - id: learn_abacus
+    label: 趴在柜台上学算盘
+    menu: true
+    minutes: 90
+    requires: { minAge: 8, maxAge: 17, hours: [930, 1200] }
+    needs: { energy: -7, mood: -4 }
+    stats: { mind: 0.3 }    # 写作业一回 0.4
+    learns: abacus
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个打，一个念数。念的人故意越念越快，打的人头也不抬，一颗没错。 }
+  - id: learn_run
+    label: 跟校队练长跑
+    menu: true
+    minutes: 90
+    requires: { minAge: 8, maxAge: 17, hours: [930, 1200] }
+    needs: { energy: -15, hunger: -10, mood: 2 }
+    stats: { body: 0.35 }   # 踢球一回 0.45：课上长的是白来的事的七八成，练专项还是长底子是个选择（评审 #119）
+    learns: run
+    together: { needs: { mood: 6 }, bond: { close: 1, sync: 1 }, text: 最后一圈谁也不肯先慢下来。过了线，两个人撑着膝盖喘，都笑不出声。 }
+  # 小时候学的那两样，十六岁起就能换钱：胡同口支张桌子替人写信、写春联；茶馆晚上的场子缺个伴奏
+  - id: side_couplets
+    label: 支张桌子替人写字
+    menu: true
+    minutes: 120
+    money: 3
+    requires: { minAge: 16, maxAge: 75, flags: [sk_brush], hours: [930, 1290] }
+    needs: { energy: -8, mood: 2 }
+    stats: { charm: 0.05 }
+  - id: side_music
+    label: 给茶馆的场子伴奏
+    menu: true
+    minutes: 120
+    money: 3
+    requires: { minAge: 16, maxAge: 70, flags: [sk_music], hours: [1080, 1320] }
+    needs: { energy: -10, mood: 3 }
+    stats: { charm: 0.05 }
+
   # ---------- 本事开出来的营生（评审 #115：成年人最缺的是钱，学费得是投出去的，不是花掉的）----------
   # 都在菜单上（机器人、影子不点，口径不动）；什么路上的人都做得了，只看有没有那样本事。
   # 要考的那几样（会计证、等级证、驾照）两个钟头 4 块，不用考的 3 块；别的路上的营生是 2 块
@@ -1070,3 +1139,106 @@ actions:
     requires: { minAge: 20, maxAge: 64, flags: [sk_cook], hours: [930, 1290] }
     needs: { energy: -13, mood: 2, hunger: 15 }
     stats: { charm: 0.05 }
+
+  # ---------- 楼顶影戏班（docs/PUPPET.md） ----------
+  # 戏台常在。试手影是顺手的事，正式的排演要点菜单、花一整回的时间。
+  # 小时候的两道工序全班共用，先做哪道都行。唱过头一场的人，长大了各自挑一条路。
+  - id: puppet_try
+    label: 楼顶影戏班
+    quick: true
+    minutes: 10
+    needs: { mood: 2 }
+    together: { needs: { mood: 2 }, bond: { close: 1 }, text: 一人伸一只手，床单上多了只长耳朵兔子。 }
+  - id: puppet_cut
+    label: 剪纸驴
+    menu: true
+    minutes: 60
+    requires: { maxAge: 17, notFlags: [p_puppet_cut] }
+    needs: { energy: -5, mood: 4 }
+    puppet:
+      flag: puppet_cut
+      share: [p_puppet_cut, p_puppet_started]
+      hint: 和练唱腔凑成一出
+      text: 两只耳朵剪得一长一短。长的那只，拿线拴上，能动。
+  - id: puppet_voice
+    label: 练唱腔
+    menu: true
+    minutes: 60
+    requires: { maxAge: 17, notFlags: [p_puppet_voice] }
+    needs: { energy: -8, mood: 6 }
+    puppet:
+      flag: puppet_voice
+      share: [p_puppet_voice, p_puppet_started]
+      hint: 和剪纸驴凑成一出
+      text: 赶脚的喊一声「驾」，隔壁窗户里有人接了声驴叫。
+  - id: puppet_show
+    label: 影戏开锣
+    menu: true
+    minutes: 60
+    requires: { maxAge: 17, flags: [p_puppet_cut, p_puppet_voice], notFlags: [puppet_show], hours: [930, 1320] }
+    needs: { energy: -8, mood: 14 }
+    puppet:
+      flag: puppet_show
+      share: [p_puppet_open]
+      hint: 演过，成年能接戏
+      text: 鼓一响，驴倒着走。收了一把汽水瓶盖，算头一场的票钱。
+    together: { needs: { mood: 5 }, bond: { close: 2, sync: 2 }, text: 你俩在布后头笑岔了气，驴子在布上直点头。 }
+  - id: puppet_paid
+    label: 签下堂会
+    menu: true
+    minutes: 120
+    money: 4
+    requires: { minAge: 18, maxAge: 59, flags: [puppet_show], notFlags: [puppet_paid, puppet_free] }
+    needs: { energy: -14 }
+    puppet:
+      flag: puppet_paid
+      hint: 往后挣戏钱，没空带徒弟
+      text: 头一回收真票钱，数了两遍。收钱的铁盒底下还粘着个瓶盖。
+  - id: puppet_free
+    label: 留下教孩子
+    menu: true
+    minutes: 90
+    requires: { minAge: 18, maxAge: 59, flags: [puppet_show], notFlags: [puppet_paid, puppet_free] }
+    needs: { energy: -7, mood: 16 }
+    puppet:
+      flag: puppet_free
+      hint: 往后带徒弟，不接堂会
+      text: 头一个徒弟还够不着幕布，搬了两摞旧报纸垫脚。
+  - id: puppet_gig
+    label: 跑一场堂会
+    menu: true
+    minutes: 120
+    money: 3
+    requires: { minAge: 18, maxAge: 59, flags: [puppet_paid] }
+    needs: { energy: -12, hunger: -8 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 台下要再来一段，你俩一块儿把袖子挽了。 }
+  - id: puppet_teach
+    label: 带徒弟排戏
+    menu: true
+    minutes: 90
+    requires: { minAge: 18, maxAge: 59, flags: [puppet_free] }
+    needs: { energy: -7, mood: 9 }
+    stats: { charm: 0.32 }
+    together: { needs: { mood: 6 }, bond: { close: 1, sync: 1 }, text: 你俩在台下坐了一场，台上没喊一声师傅。 }
+  - id: puppet_return
+    label: 再唱那出戏
+    menu: true
+    minutes: 60
+    requires: { minAge: 60, flags: [p_puppet_open], notFlags: [p_puppet_encore] }
+    needs: { energy: -6, mood: 10 }
+    puppet:
+      flag: puppet_return
+      hint: 等对门同台，可再来
+      text: 幕布旧了，天还亮着就看得见星星。小驴子从星星底下过。
+    together: { needs: { mood: 6 }, bond: { close: 2, sync: 2 }, text: 一个刚举起鼓槌，另一个已经让小驴子往后退了半步。 }
+  - id: puppet_finish
+    label: 补上头一场
+    menu: true
+    minutes: 90
+    requires: { minAge: 60, flags: [p_puppet_started], notFlags: [p_puppet_open, puppet_finish] }
+    needs: { energy: -6, mood: 14 }
+    puppet:
+      flag: puppet_finish
+      hint: 补完小时候没演的戏
+      text: 缺的都补齐了。楼下有人仰着头问，明儿还演吗？
+    together: { needs: { mood: 6 }, bond: { close: 2, sync: 2 }, text: 头一场。你俩一共一百多岁，台下六个孩子加一块儿才四十。 }

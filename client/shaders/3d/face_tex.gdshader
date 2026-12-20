@@ -57,7 +57,7 @@ void fragment() {
 	c *= tone;
 	// 下巴、脸的下半圈往脖子那儿暗下去、偏暖（皮下透红），脸才不是平的一张纸
 	float yy = (obj.y - sphere.y) / sphere.w;
-	float under = smoothstep(-0.4, -1.0, yy);
+	float under = (1.0 - smoothstep(-1.0, -0.4, yy));
 	c = mix(c, c * shade_col, under * 0.7);
 	ALBEDO = c;
 	ROUGHNESS = roughness;

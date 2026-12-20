@@ -45,11 +45,11 @@ void fragment() {
 		vec2 cell = floor(p);
 		vec2 f = fract(p) - 0.5 + (vec2(hash(cell), hash(cell + 3.1)) - 0.5) * 0.4;
 		float d = length(f);
-		float petal = smoothstep(0.32, 0.26, d + 0.06 * sin(atan(f.y, f.x) * 5.0));
-		float leaf = smoothstep(0.12, 0.06, abs(d - 0.36)) * step(0.5, hash(cell + 7.0));
+		float petal = (1.0 - smoothstep(0.26, 0.32, d + 0.06 * sin(atan(f.y, f.x) * 5.0)));
+		float leaf = (1.0 - smoothstep(0.06, 0.12, abs(d - 0.36))) * step(0.5, hash(cell + 7.0));
 		c = mix(c, vec3(0.32, 0.55, 0.38), leaf * 0.9);
 		c = mix(c, vec3(0.98, 0.78, 0.74), petal);
-		c = mix(c, vec3(0.98, 0.86, 0.4), smoothstep(0.08, 0.03, d) * petal);
+		c = mix(c, vec3(0.98, 0.86, 0.4), (1.0 - smoothstep(0.03, 0.08, d)) * petal);
 	}
 	// 布纹和一点褶子里的暗
 	c *= 0.9 + 0.1 * noise(uv2 * 40.0);

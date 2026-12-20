@@ -75,6 +75,10 @@ var _world: Dictionary = {}  ## 手里那份完整的 WORLD：服务器只发变
 var _ping_timer := 0.0
 var _wait_timer := 0.0
 var _move_seq := 0
+## 刚进房、快照还没到。这会儿本地的位置不作数：断线的时候人还在自己往前走，那是服务器没见过的一段路。
+## 这时上报，服务器把它当成一大步截短，回来的校正差得太远，客户端直接把人摆回去并撤掉手上的这一趟：
+## 重连以后人往前蹿一截、站住不走了（net_e2e 十回里出一回；手机上进房来回越慢越容易碰上）。所以等快照把人摆好了再报。
+var _await_snapshot := false
 var _move_history := {}      ## seq -> Vector2，服务器回 seq 时拿来对照
 var local: Variant = null    ## 单机：页面里的 TongsuiLocal（JavaScriptObject）；联机时是 null
 
@@ -517,6 +521,7 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	# （按钮连点两下），Nakama 不再调 matchJoin，服务器接着发增量：这时扔了手里那份，要等下一回整份（最多 5 秒）画面才动
 	if str(r.matchId) != match_id:
 		_world = {}
+		_await_snapshot = true  # 这一回服务器会调 matchJoin、发快照；同一个连接对同一个房间再进一回不会，那时不拦
 	match_id = str(r.matchId)
 	_last_rx = ServerClock.local_now()
 	_ping_timer = PING_INTERVAL  # 进房立刻测一次延迟
@@ -635,7 +640,7 @@ func confirm_roll() -> void:
 
 ## 上报自己的位置，带递增序号；服务器在 WORLD 里回「处理到第几条」，用来校正
 func move(pos: Vector2) -> void:
-	if match_id == "" or not connected:
+	if match_id == "" or not connected or _await_snapshot:
 		return
 	_move_seq += 1
 	var p := Vector2(snappedf(pos.x, 1.0), snappedf(pos.y, 1.0))
@@ -797,6 +802,7 @@ func _on_message(op: int, text: String) -> void:
 			clock.observe(int(data.tick))
 		var whole := _world_whole(data)
 		if not whole.is_empty():
+			_await_snapshot = false  # 服务器总是先发快照再发 WORLD；万一没等到快照，也别一直不报位置
 			world_state.emit(whole)
 	elif op == Op.PONG:
 		rtt_ms = float(Time.get_ticks_msec() - int(data.get("t", 0)))
@@ -805,6 +811,7 @@ func _on_message(op: int, text: String) -> void:
 	elif op == Op.SNAPSHOT:
 		if data.has("tick"):
 			clock.observe(int(data.tick))
+		_await_snapshot = false
 		snapshot.emit(data)
 	elif op == Op.ROLL_STATE:
 		roll_state.emit(data)

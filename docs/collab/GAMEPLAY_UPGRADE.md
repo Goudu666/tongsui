@@ -216,7 +216,7 @@ interface LifeState {
 2. 运行通过：
    ```bash
    npm run content && npm run lint:text
-   node tools/check-events.mjs && node tools/check-places.mjs
+   node tools/check-events.mjs --all
    node tools/variety.mjs --lives 400
    ```
    确保新事件单世可达率落在合理区间（避免 0% 死事件或 80%+ 复读机），且不误删旧事件 id。

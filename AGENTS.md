@@ -75,7 +75,7 @@ npm run balance
 node tools/sprint.mjs 14 --seed=5
 LEARN=1 MENU=1 node tools/sprint.mjs 14 --seed=5
 node tools/variety.mjs --lives 400
-node tools/check-events.mjs && node tools/check-places.mjs
+node tools/check-events.mjs --all
 
 # 文风检查
 npm run lint:text

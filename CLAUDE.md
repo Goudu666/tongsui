@@ -66,7 +66,7 @@
 ```bash
 # 内容构建 + 文风检查 + 事件/地点一致性检查
 npm run content && npm run lint:text
-node tools/check-events.mjs && node tools/check-places.mjs
+node tools/check-events.mjs --all
 
 # 服务端构建 + 单测（含 arch / story / skill / duet / family / legacy）
 npm run server:test

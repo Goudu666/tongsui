@@ -698,7 +698,11 @@ const give = (s, flags, roles = ROLES) => { for (const r of roles) s.persons[r].
   const closeAt = (runs) => avg(at(runs, "m_evening"), (p) => p.close);
   // 成家和下一代以后两口子的日子多了几件给亲近的事，两边都往一百挤，差距从 3 以上压到 2 上下（linkedDrift 0.5 时并一家到 65%，挪不得）：线放到 2
   assert.ok(closeAt(nearL) > closeAt(nearO) + 2, `搭伴的连心七十岁亲近 ${closeAt(nearL).toFixed(1)}，没有高过别人（${closeAt(nearO).toFixed(1)}）：连心倒过来了`);
-  assert.ok(pairUp(nearL) <= 0.6, `搭伴的连心七十岁能并一家的有 ${Math.round(pairUp(nearL) * 100)}%，超过六成就是白给了（linkedDrift 调得太低）`);
+  // 六成那条线看的是够不够 62 分的二选一，96 条里一两个人就翻面：12-20 量过，同一批种子三段 96 条各是 60%、52%、63%，合起来 288 条 59%
+  // （main 上 57%；别人 54%，main 上 60%）。所以这一条用 288 条量，线没动。
+  // 另外量过：搭伴的两个人天天走动，亲近淡不淡轮不到 linkedDrift 说话（0.6 调到 0.75，288 条只从 59% 到 58%），这条再红别指望调它
+  const nearL3 = nearL.concat(Array.from({ length: 192 }, (_, i) => live((i + 97) * 7919, WAYS["搭伴念书"], 71, climb, as("linked"))));
+  assert.ok(pairUp(nearL3) <= 0.6, `搭伴的连心七十岁能并一家的有 ${Math.round(pairUp(nearL3) * 100)}%（288 条），超过六成就是白给了`);
   // 各顾各的人也可能走到一块儿：随机事件加了三档童年以后（PR 随机事件那一笔），48 条里有一对清贫人家的孩子都没出远门、
   // 二十二岁进了同一所学校教书，天天一路去一路回，二十八岁亲近过了五十就成了家（main 上同一个种子二十八岁是 45，本来就挨着线）。
   // 这是一块儿上班挣来的亲近，不是连心白给的：钉「至多一对」，多出来才是连心替人把搭伴省了。96 条量过：分支 1 对，main 0 对

@@ -194,7 +194,12 @@ const pigeonChoice = (s, role, ev) => ev.id === "c_xiaohui" ? "raise" : focusedC
 const pigeon = seek("o_pigeon_roof", 370, (seed) => story(seed, pigeonChoice), (r) => saw(r, "o_pigeon_roof"));
 const parents = seek("两人替孩子报了同一个志愿（p_kid_uni）", 422, (seed) => story(seed, uniChoice), (r) => r.s.legacy.traces.includes("p_kid_uni"));
 const notice = seek("l_old_notice", 1, (seed) => story(seed, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy))), (r) => saw(r, "l_old_notice"));
-focused.push(shop, pigeon, parents, notice);
+// 「又一张」（e_album）：带着变过一回的合影投胎（上一世留下 h_photo_two），这一世两个人又成了一家。抽样 1500 条里 0 到 2 回（main 上 2 回），
+// 别处改一件事的条件挪了随机数就落到 0（「成了家才问要不要孩子」那一笔就是）。照样用真实选项重走：二十八岁两个人都选跟对门过，形影不离
+const wedChoice = (s, role, ev) => ev.id === "m_wed" && ev.options.some((o) => o.id === "us") ? "us" : focusedChoice(s, role, ev);
+const albumLegacy = () => { const l = JSON.parse(JSON.stringify(parents.s.legacy)); if (!l.heirlooms.includes("h_photo_two")) l.heirlooms.unshift("h_photo_two"); return l; };
+const album = seek("e_album", 1, (seed) => story(seed, wedChoice, 0, 0.95, albumLegacy()), (r) => r.s.ending.pair === "e_album");
+focused.push(shop, pigeon, parents, notice, album);
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 

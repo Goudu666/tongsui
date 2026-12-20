@@ -725,9 +725,11 @@
   kind: solo
   stage: young
   # 2 → 4 → 6：当了爹妈的抬到五六成（docs/FAMILY.md 第四节），另一半在 marriage.yaml 的 mw_pram / mw_circle / mw_notice；
-  # 「再等等」打 kid_later，三十三岁以后 mw_later 再问一回
-  weight: 6
-  requires: { minAge: 26, notFlags: [has_kid, single_life] }
+  # 「再等等」打 kid_later，三十三岁以后 mw_later 再问一回。
+  # 成了家才问得着（wed 是引擎打的：跟对门或者和别人成了家，family.ts）。原来没这一条：二十六岁还没成家的人照样被问「要个孩子吧」，
+  # 抽样里靠这件事当上爹妈的人，六成一辈子没成过家（docs/FAMILY.md 第四节）
+  weight: 10
+  requires: { minAge: 26, flags: [wed], notFlags: [has_kid] }
   title: 虎头鞋
   text: 你妈把你小时候那双虎头鞋翻了出来，洗得干干净净，搁在你床头。什么也没说。
   options:

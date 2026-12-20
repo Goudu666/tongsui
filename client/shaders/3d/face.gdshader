@@ -41,7 +41,7 @@ void fragment() {
 	float aa = fwidth(u) * 1.2 + 0.002;
 	vec3 col = skin;
 	// 脸颊下方略暖、额头略亮：手办涂装的渐变
-	col *= mix(1.0, 0.94, smoothstep(0.1, -0.6, v));
+	col *= mix(1.0, 0.94, (1.0 - smoothstep(-0.6, 0.1, v)));
 	// 腮红
 	float bl = 0.0;
 	for (int s = -1; s <= 1; s += 2) {
@@ -61,7 +61,7 @@ void fragment() {
 		float e = 1.0 - smoothstep(1.0 - aa / ew * 2.0, 1.0, d);
 		vec3 ec = iris;
 		// 眼珠下半透一点暖色（玻璃眼的感觉）
-		ec = mix(ec, ec * 2.4 + vec3(0.06, 0.03, 0.0), smoothstep(0.0, -1.0, (p.y - cc.y) / th) * 0.5);
+		ec = mix(ec, ec * 2.4 + vec3(0.06, 0.03, 0.0), (1.0 - smoothstep(-1.0, 0.0, (p.y - cc.y) / th)) * 0.5);
 		col = mix(col, ec, e);
 		// 高光：两个小白点
 		float h1 = ell(p, cc + vec2(-0.025 * float(s) * 0.0 - 0.022, th * 0.42), vec2(ew * 0.34, th * 0.24));

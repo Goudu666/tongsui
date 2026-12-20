@@ -8,6 +8,7 @@
 | 脚本 | 做什么 | CI 里在哪 |
 | --- | --- | --- |
 | `build-content.mjs` | 把 `content/*.yaml` 校验后生成 `client/data/*.json` 和 `server/src/content.generated.ts`。`npm run content` | `build` → 服务端，随后 `git diff --exit-code` 查生成的文件提交了没有 |
+| `check-shaders.mjs` | 着色器的静态巡检：括号配平、`smoothstep(a, b, x)` 不许新写反（存量 8 处只提醒）、不许新加 `global uniform`、3D 图懒加载、人偶缩放两边一致 | `build` → 服务端 |
 | `check-events.mjs` | 事件的字数、方言预算、有没有得选。`--all` 全查，旧事件超字数只提醒 | `build` → 服务端 |
 | `text-lint.mjs` | 文风和重复度。`--base origin/main` 只看这个分支新写、改过的文字，硬规则不过才拦。`npm run lint:text` 是全库体检，只报不拦 | `build` → 服务端（只在 PR 上） |
 | `../eslint.config.mjs` | 静态检查，`npm run lint`。只查写出来多半是笔误的，不管格式；「没用到的变量」是提醒，条数被 `--max-warnings` 钉住，只许少不许多 | `build` → 服务端 |
@@ -42,7 +43,6 @@
 | 脚本 | 做什么 |
 | --- | --- |
 | `ci/shader_check.sh` | 用真渲染器（xvfb 加 OpenGL 3）把所有着色器编一遍，改了 `client/shaders/` 以后跑。CI 里靠 `unit_shaders.gd` 加日志里的 `SHADER ERROR` 拦，这个能多查出只有真 GL 才报的错 |
-| `check-shaders.mjs` | 着色器里 `smoothstep(a, b, x)` 的 `a < b` 巡检 |
 | `net_e2e.sh` | 在本机起两个无头 Godot 客户端连本地 Nakama：同框走动，一方硬断 socket 自动重连。CI 里同一个测试由 `ci/e2e_online.sh` 跑 |
 
 ## 生成美术和声音

@@ -29,7 +29,8 @@ const SELF_KEYS = [...STAT_KEYS, ...NEED_KEYS];
 const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either"];
+// local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -140,6 +141,8 @@ function checkRequires(where, rq, allowed) {
       else if (k === "flags") for (const f of v) consumed.push([where, f]);
     } else if (k === "alone") {
       if (typeof v !== "boolean") errors.push(`${where}.requires.alone: 必须是 true / false`);
+    } else if (k === "local") {
+      if (typeof v !== "boolean") errors.push(`${where}.requires.local: 必须是 true / false`);
     } else if (k === "kidAge") {
       if (!(Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 40) && v[0] <= v[1])) errors.push(`${where}.requires.kidAge: 应为 [从几岁, 到几岁]，0~40 的整数，起不大于止`);
     } else if (k === "either") {

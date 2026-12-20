@@ -322,7 +322,10 @@ function worldStartDay(s: LifeState, c: Content) {
     // solo 按人算：对门遇到过的事，你也可能遇到（但同一天两人不会是同一件）
     var mine = lifeSeenIds(s, role);
     if (fate.qing) mine[fate.qing] = true;
-    var solos = c.events.filter(function (e) { return e.kind === "solo" && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && reach(e, role); });
+    // 各自的事要对得上人在哪儿：住在外地的人碰不上老楼楼道里的事，命运也不往隔着一趟车的那一片给他排事（outside.ts → outsideLocal）。
+    // 两个人的事（mirror）不管：「留下的那个领着回来的那个沿河走」这种，本来就是一个人从外地回来
+    var far = outsideFar(s, c, role);
+    var solos = c.events.filter(function (e) { return e.kind === "solo" && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(c, e, far) && reach(e, role); });
     if (solos.length > 0 && lifeRand(s) < 0.7) {
       var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
       fate[role] = pick.id;

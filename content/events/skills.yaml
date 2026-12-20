@@ -33,7 +33,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 31, maxAge: 52 }
+  requires: { minAge: 31, maxAge: 52, local: true }
   title: 车内胎
   text: 楼里几个半大孩子扛着车内胎往河边走，晒得后背发红，正从你家门前过。
   options:
@@ -57,7 +57,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 20, maxAge: 29 }
+  requires: { minAge: 20, maxAge: 29, local: true }
   title: 两口大锅
   text: 楼里有人家办事，请的厨子临时来不了。楼道里支起两口大锅，菜切好了，没人敢上手。
   options:
@@ -80,7 +80,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 33, maxAge: 58 }
+  requires: { minAge: 33, maxAge: 58, local: true }
   title: 一口冷锅
   text: 楼长的老伴住了院。傍晚你路过他家，门开着，他对着一口冷锅站着。
   options:
@@ -199,7 +199,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 30, maxAge: 56 }
+  requires: { minAge: 30, maxAge: 56, local: true }
   title: 一抽屉票据
   text: 小卖部的老板娘端着一抽屉票据来敲门：年底这账，她对了三遍，三个数。
   options:
@@ -364,7 +364,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 31, maxAge: 50 }
+  requires: { minAge: 31, maxAge: 50, local: true }
   title: 裁好的红纸
   text: 三楼有人家娶媳妇。红纸裁好了铺在楼道的桌上，墨也倒了，几个人你推我、我推你，谁也不肯下笔。
   options:

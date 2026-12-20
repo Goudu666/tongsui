@@ -410,7 +410,7 @@
   stage: middle
   weight: 9
   hint: 告示栏上又换了一张。
-  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_road_stay] }
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_road_stay], local: true }
   title: 又换了一张
   text: 楼下告示栏换过好几茬了。你路过还是要站一站，招什么的都有，底下的电话条撕了一半。
   options:
@@ -453,7 +453,7 @@
   stage: young
   weight: 10
   hint: 楼道灯早灭了。
-  requires: { minAge: 24, maxAge: 29, flags: [rx_fh_quota_try] }
+  requires: { minAge: 24, maxAge: 29, flags: [rx_fh_quota_try], local: true }
   title: 晚上三节课
   text: 夜大念到第二年。白天上班，晚上三节课，下了课骑车回来，楼道灯早灭了。
   options:
@@ -497,7 +497,7 @@
   stage: middle
   weight: 9
   hint: 排队的人在说谁家的事。
-  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_quota_gave] }
+  requires: { minAge: 30, maxAge: 51, flags: [rx_fh_quota_gave], local: true }
   title: 排队听来的
   text: 早点铺排着队，前头的人在说：谁家的谁念完夜大，评上了职称。你在后头听着，队往前挪了一步。
   options:

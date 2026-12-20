@@ -73,7 +73,7 @@
   kind: solo
   stage: middle
   weight: 8
-  requires: { flags: [fam_head, head_keys] }
+  requires: { flags: [fam_head, head_keys], local: true }
   title: 最后一串钥匙
   text: 老楼长爬不动楼了，把钥匙串放进你手心。胶布上的字都磨没了，只有最小那把「顶」还认得出。
   options:
@@ -518,7 +518,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { flags: [tal_owl] }
+  requires: { flags: [tal_owl], local: true }
   title: 一宿没睡
   text: 你一宿没合眼，越熬越精神。天蒙蒙亮，楼下早点铺的灯先亮了：你还没睡，他们已经起了。
   options:

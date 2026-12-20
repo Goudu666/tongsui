@@ -172,7 +172,7 @@
   kind: solo
   stage: middle
   weight: 9
-  requires: { minAge: 31, flags: [fam_breakfast], alone: false }
+  requires: { minAge: 31, flags: [fam_breakfast], alone: false, local: true }
   title: 鏊子第一声
   text: 天还黑着，楼下鏊子响了第一声。你在床上睁开眼，手腕自己转了半圈。
   options:
@@ -230,7 +230,7 @@
   kind: solo
   stage: middle
   weight: 7
-  requires: { minAge: 31, flags: [he_99] }
+  requires: { minAge: 31, flags: [he_99], local: true }
   title: 小马扎
   text: 楼道里有人坐着小马扎择韭菜。你走过去了，又退回来两步。
   options:

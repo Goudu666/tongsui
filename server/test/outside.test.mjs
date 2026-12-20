@@ -434,3 +434,36 @@ function happen(s, id, choices, shadow = []) {
   assert.match(G("worldSceneLock")(back, C, scene("seaside"), "mei") || "", /出门/);
   console.log("✓ 存档：今天出的门（w.trip、w.off、海边的坐标）存得下、读得回；旧存档没有 trip 照常");
 }
+
+// ---------- local：事要对得上人在哪儿（outsideLocal） ----------
+{
+  const far = (s, r) => G("outsideFar")(s, C, r);
+  const ok = (id, isFar) => G("outsideLocal")(C, ev(id), isFar);
+  // 内容：楼道里的事写了 local，外地那一片的事出在外地的图上
+  assert.equal(ev("sv_big_pot").requires.local, true, "楼里办事支大锅：住在河畔里才碰得上");
+  const awayEv = C.events.find((e) => e.where && scene(C.map.zones.find((z) => z.id === e.where).scene).far && !scene(C.map.zones.find((z) => z.id === e.where).scene).trip);
+  const homeEv = C.events.find((e) => e.where && C.map.zones.find((z) => z.id === e.where).scene === "building");
+  assert.ok(awayEv && homeEv, "外地和楼里各有带地点的事");
+  assert.ok(ok("sv_big_pot", false) && !ok("sv_big_pot", true), "local: true 只给住在河畔里的");
+  assert.ok(ok(awayEv.id, true) && !ok(awayEv.id, false), `${awayEv.id} 出在外地：住在河畔里的排不上`);
+  assert.ok(ok(homeEv.id, false) && !ok(homeEv.id, true), `${homeEv.id} 出在楼里：住在外地的排不上`);
+  assert.ok(ok("y_letter_city", true) && ok("y_letter_city", false), "没写 local、没有地点的事不管");
+  // 早上排事：住在外地的人，一百个早上没有一件 local 的、没有一件出在河畔里那一片的；对门住在楼里，没有一件出在外地的
+  let seenFar = 0, seenHome = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const s = lifeAt(seed, 20 + (seed % 2), MID, MID, { qflags: ["uni_away"] });
+    assert.ok(far(s, "qing") && !far(s, "mei"), "青在外地念书，梅在家");
+    for (const [r, isFar] of [["qing", true], ["mei", false]]) {
+      const id = s.world.fate[r];
+      if (!id || !ev(id)) continue; // 主线的事不在随机池里
+      const e = ev(id);
+      if (isFar) seenFar++; else seenHome++;
+      assert.ok(ok(id, isFar), `${r} 这天排到 ${id}（${e.title}），对不上他在哪儿`);
+    }
+  }
+  assert.ok(seenFar > 20 && seenHome > 20, `两边都排得上事（外地 ${seenFar}，家里 ${seenHome}）`);
+  // 回来了的人照常
+  const back = lifeAt(3, 26, MID, MID, { qflags: ["left_city", "came_back"] });
+  assert.ok(!far(back, "qing"), "回来了就不算住在外地");
+  console.log(`✓ 事对得上人在哪儿：local 只给住在河畔里的 / 带地点的事和人在同一片 / 一百个早上外地 ${seenFar} 件、家里 ${seenHome} 件没有一件对不上 / 回来了照常`);
+}

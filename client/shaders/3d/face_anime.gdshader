@@ -74,7 +74,7 @@ void fragment() {
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	col = mix(col, sk * vec3(0.94, 0.83, 0.81), smoothstep(0.25, 0.85, fr) * 0.6);
 	col *= 1.0 + 0.05 * (1.0 - smoothstep(0.0, 0.55, length(p - vec2(0.0, 0.2))));
-	col *= mix(1.0, 0.93, smoothstep(-0.35, -1.0, p.y));
+	col *= mix(1.0, 0.93, (1.0 - smoothstep(-1.0, -0.35, p.y)));
 	// 刘海在额头上投的影：梢的下沿往下一点，一齿一齿的，边软
 	float jag = 0.035 * abs(sin(p.x * 17.0 + 0.6)) + 0.02 * sin(p.x * 7.0);
 	float bs = smoothstep(bang_lat - 0.1 + jag - 0.06, bang_lat - 0.05 + jag + 0.04, p.y) * (1.0 - smoothstep(1.0, 1.3, abs(p.x)));
@@ -115,7 +115,7 @@ void fragment() {
 		top = mix(bot + 0.02, top, open_k);
 		float inside = step(abs(q.x), 1.0) * smoothstep(bot - qaa, bot + qaa, q.y) * (1.0 - smoothstep(top - qaa, top + qaa, q.y));
 		// 眼皮上一层淡淡的暖影（像手办眼窝上的那层晕）
-		float lid = smoothstep(1.6, 0.6, q.y - top_o) * step(0.0, q.y - top_o) * smoothstep(1.35, 0.7, abs(q.x));
+		float lid = (1.0 - smoothstep(0.6, 1.6, q.y - top_o)) * step(0.0, q.y - top_o) * (1.0 - smoothstep(0.7, 1.35, abs(q.x)));
 		col = mix(col, col * mix(shade_tint, vec3(0.9, 0.62, 0.6), 0.5), lid * 0.32 * (1.0 - shut_on * 0.5));
 		// 眼白：偏一点冷，上面被眼皮压出一道影
 		vec3 white = vec3(0.98, 0.97, 0.98);
@@ -133,7 +133,7 @@ void fragment() {
 		float ang = atan(iq.x, iq.y);
 		icol *= 1.0 + 0.1 * sin(ang * 13.0 + 1.0) * smoothstep(0.4, 0.75, ir) * (1.0 - smoothstep(0.8, 0.95, ir));
 		// 下半一弯透亮的光（眼珠里的反光）
-		float cres = smoothstep(0.35, 0.72, ir) * (1.0 - smoothstep(0.78, 0.95, ir)) * smoothstep(-0.15, -0.65, iq.y);
+		float cres = smoothstep(0.35, 0.72, ir) * (1.0 - smoothstep(0.78, 0.95, ir)) * (1.0 - smoothstep(-0.65, -0.15, iq.y));
 		icol = mix(icol, iris_light * 1.16 + vec3(0.045), cres * 0.75);
 		// 外圈一道深边
 		icol = mix(icol, iris_dark * 0.45, smoothstep(0.8, 0.98, ir));
@@ -206,10 +206,14 @@ void fragment() {
 	vec2 nc = vec2(0.0, nose_h);
 	// 离得远（街上一张脸三四十像素）：鼻影、唇下影都淡掉，嘴只留一道淡淡的粉线，不然糊成一个「o」像在吃惊
 	float far = smoothstep(0.006, 0.03, aa);
-	float nd = blob((p - nc - vec2(0.014, -0.006)) / vec2(0.02, 0.011), 0.2);
+	// 鼻尖下面收一道暖影，近看能看到鼻梁一侧，拉回街景时收掉。
+	vec2 nose = p - nc;
+	float edge = blob(vec2(nose.x + 0.32 * nose.y + 0.013, nose.y - 0.035) / vec2(0.026, 0.075), 0.0);
+	col = mix(col, col * shade_tint, edge * 0.44 * (1.0 - far));
+	float nd = blob(vec2(nose.x - 0.013, nose.y - nose.x * 0.29 + 0.013) / vec2(0.029, 0.012), 0.2);
 	col = mix(col, col * shade_tint * 0.92, nd * 0.7 * (1.0 - far));
-	float nh = blob((p - nc - vec2(-0.006, 0.012)) / vec2(0.01, 0.012), 0.3);
-	col = mix(col, col * 1.06 + vec3(0.03), nh * 0.5);
+	float nh = blob((p - nc - vec2(-0.006, 0.012)) / vec2(0.021, 0.017), 0.3);
+	col = mix(col, col * 1.06 + vec3(0.03), nh * 0.8);
 	// 嘴：小小一道弧，嘴角按 smile 往上；下唇一点淡红、下面一点影
 	float mx = p.x / mouth_w;
 	float my = mouth_h + smile * 0.036 * (mx * mx - 0.4);
@@ -234,7 +238,7 @@ void fragment() {
 	float orim = (1.0 - smoothstep(aa * 0.4, aa * 1.4, abs(yy - dep))) * step(0.0, yy) * on;
 	col = mix(col, mcol, max(orim * 0.6, band_line(yy, max(0.004, aa * 0.5), aa) * on));
 	// 下巴底下暖一点暗一点
-	col = mix(col, shade, smoothstep(-0.75, -1.15, p.y) * 0.45);
+	col = mix(col, shade, (1.0 - smoothstep(-1.15, -0.75, p.y)) * 0.45);
 	if (paper > 0.0) {
 		col *= 1.0 + (fract(sin(dot(floor(p * 400.0), vec2(12.9, 78.2))) * 43758.5) - 0.5) * 0.04 * paper;
 	}

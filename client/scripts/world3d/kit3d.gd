@@ -80,20 +80,25 @@ static func loft_into(st: SurfaceTool, rings: Array, seg := 16, cap_bottom := tr
 static func limb(length: float, r0: float, r1: float, seg := 12, flat := 1.0, bulge := 0.06, peak := 0.5, end_shade := 0.86) -> ArrayMesh:
 	var rings: Array = []
 	var k := 4
-	for i in range(k, 0, -1):  # 上头半球
-		var a := PI / 2.0 * float(i) / float(k)
-		rings.append([sin(a) * r0, cos(a) * r0, cos(a) * r0 * flat, 0.0, 0.0, lerpf(1.0, end_shade, float(i) / float(k))])
+	var p_lo := maxf(peak, 0.05)
+	var p_hi := maxf(1.0 - peak, 0.05)
+	for i in range(k, 0, -1):  # 上头半球：更圆润、柔和的关节暗窝过渡
+		var f := float(i) / float(k)
+		var a := PI / 2.0 * f
+		rings.append([sin(a) * r0, cos(a) * r0, cos(a) * r0 * flat, 0.0, 0.0, lerpf(1.0, end_shade, f * f)])
 	var steps := 8
 	for i in steps + 1:
 		var t := float(i) / float(steps)
 		var r := lerpf(r0, r1, t)
-		# 中间鼓一点（肌肉），鼓的地方靠上，往下收得快：胳膊腿有个形，不是直筒
-		var u := t / peak if t < peak else 1.0 - (t - peak) / (1.0 - peak)
-		r *= 1.0 + bulge * sin(clampf(u, 0.0, 1.0) * PI * 0.5)
-		rings.append([-t * length, r, r * flat])
+		# 光滑肌肉弧度（两头斜率柔和接上半球，避免折管子感）
+		var u := t / p_lo if t < peak else 1.0 - (t - peak) / p_hi
+		var sb := sin(clampf(u, 0.0, 1.0) * PI * 0.5)
+		r *= 1.0 + bulge * sb * sb
+		rings.append([-t * length, r, r * flat, 0.0, 0.0, lerpf(1.0, lerpf(1.0, end_shade, 0.25), pow(maxf(0.0, 1.0 - sin(PI * t)), 2.2))])
 	for i in range(1, k + 1):  # 下头半球
-		var a := PI / 2.0 * float(i) / float(k)
-		rings.append([-length - sin(a) * r1, cos(a) * r1, cos(a) * r1 * flat, 0.0, 0.0, lerpf(1.0, end_shade, float(i) / float(k))])
+		var f := float(i) / float(k)
+		var a := PI / 2.0 * f
+		rings.append([-length - sin(a) * r1, cos(a) * r1, cos(a) * r1 * flat, 0.0, 0.0, lerpf(1.0, end_shade, f * f)])
 	rings.reverse()
 	return loft(rings, seg, false, false)
 
@@ -142,7 +147,7 @@ static func hair_shell(r: Vector3, hairline: Callable, lift := 0.08, clump := 0.
 			var tuck := 0.6 * smoothstep(0.8, 1.0, t)
 			var k := 1.0 + lift * (1.0 - tuck) + bump * (1.0 - tuck)
 			k += 0.035 * (1.0 - t) * (1.0 - t)
-			k += 0.02 * smoothstep(0.6, -0.9, cos(phi)) * sin(theta) * (1.0 - tuck)
+			k += 0.02 * (1.0 - smoothstep(-0.9, 0.6, cos(phi))) * sin(theta) * (1.0 - tuck)
 			col.append(_sph(theta, phi, r * k))
 			tcol.append(Vector3(cos(theta) * sin(phi) * r.x, -sin(theta) * r.y, cos(theta) * cos(phi) * r.z).normalized())
 		grid.append(col)
@@ -447,6 +452,9 @@ static func lock_into(st: SurfaceTool, path: PackedVector3Array, outs: PackedVec
 		sid = fposmod(sin(path[0].dot(Vector3(12.9898, 78.233, 37.719)) * 91.7) * 43758.5453, 1.0)
 	var rings: Array = []
 	var tans: Array = []
+	var u := PackedFloat32Array()
+	for i in seg:
+		u.append(cos(TAU_ * float(i) / float(seg)))
 	for k in n:
 		var tg: Vector3 = (path[mini(k + 1, n - 1)] - path[maxi(k - 1, 0)]).normalized()
 		var o: Vector3 = outs[k] - tg * outs[k].dot(tg)
@@ -463,7 +471,7 @@ static func lock_into(st: SurfaceTool, path: PackedVector3Array, outs: PackedVec
 			var a := TAU_ * float(i) / float(seg)
 			var sa := sin(a)
 			var th := sa if sa > 0.0 else sa * 0.45
-			row.append(path[k] + side * cos(a) * w0 * f + o * th * t0 * maxf(f, 0.0))
+			row.append(path[k] + side * u[i] * w0 * f + o * th * t0 * maxf(f, 0.0))
 		rings.append(row)
 		tans.append(tg)
 	for k in n - 1:
@@ -471,18 +479,18 @@ static func lock_into(st: SurfaceTool, path: PackedVector3Array, outs: PackedVec
 		var t1k := float(k + 1) / float(n - 1)
 		for i in seg:
 			var i2 := (i + 1) % seg
-			_hair_v(st, rings[k][i2], tans[k], t0k, sid)
-			_hair_v(st, rings[k + 1][i], tans[k + 1], t1k, sid)
-			_hair_v(st, rings[k][i], tans[k], t0k, sid)
-			_hair_v(st, rings[k][i2], tans[k], t0k, sid)
-			_hair_v(st, rings[k + 1][i2], tans[k + 1], t1k, sid)
-			_hair_v(st, rings[k + 1][i], tans[k + 1], t1k, sid)
+			_hair_v(st, rings[k][i2], tans[k], t0k, sid, u[i2])
+			_hair_v(st, rings[k + 1][i], tans[k + 1], t1k, sid, u[i])
+			_hair_v(st, rings[k][i], tans[k], t0k, sid, u[i])
+			_hair_v(st, rings[k][i2], tans[k], t0k, sid, u[i2])
+			_hair_v(st, rings[k + 1][i2], tans[k + 1], t1k, sid, u[i2])
+			_hair_v(st, rings[k + 1][i], tans[k + 1], t1k, sid, u[i])
 
 
 ## 头发的一个顶点：顶点色 = 发丝方向（×0.5+0.5）+ 根→梢，UV.x = 哪一缕
-static func _hair_v(st: SurfaceTool, p: Vector3, tg: Vector3, t: float, sid: float) -> void:
+static func _hair_v(st: SurfaceTool, p: Vector3, tg: Vector3, t: float, sid: float, across := 0.0) -> void:
 	st.set_color(Color(tg.x * 0.5 + 0.5, tg.y * 0.5 + 0.5, tg.z * 0.5 + 0.5, clampf(t, 0.0, 0.995)))
-	st.set_uv(Vector2(sid, t))
+	st.set_uv(Vector2(sid, across))
 	st.add_vertex(p)
 
 

@@ -234,8 +234,8 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 		ew *= 0.88
 		et *= 0.78
 	# 青：眼睛略细、眼尾微微上挑（安静、利落）；梅：圆一点、眼尾平（活泼、暖）
-	et *= 1.0 if girl else (0.9 if kid else 0.81)
-	m.set_shader_parameter("eye_w", ew)
+	et *= 1.0 if girl else (0.9 if kid else 0.77)
+	m.set_shader_parameter("eye_w", ew * (1.045 if stage in ["young", "teen"] else 1.0))
 	m.set_shader_parameter("eye_t", et)
 	m.set_shader_parameter("eye_h", eh)
 	m.set_shader_parameter("eye_gap", (0.38 if kid else 0.35) * (1.0 if not folk else 0.96))
@@ -248,7 +248,7 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	# 下半张脸：小孩鼻子嘴巴离眼睛近（脸短），大人往下一点
 	m.set_shader_parameter("nose_h", {"childhood": -0.53, "teen": -0.54, "young": -0.55, "middle": -0.55, "old": -0.54}.get(stage, -0.55))
 	m.set_shader_parameter("mouth_h", {"childhood": -0.72, "teen": -0.75, "young": -0.76, "middle": -0.76, "old": -0.75}.get(stage, -0.76))
-	m.set_shader_parameter("mouth_w", 0.119 if kid else (0.131 if girl else 0.152))
+	m.set_shader_parameter("mouth_w", 0.119 if kid else (0.143 if girl else 0.164))
 	# 眼珠：青是青绿（上深下透亮），梅是琥珀；街坊是普通的褐色
 	var iris: Array = [Color(0.15, 0.1, 0.08), Color(0.5, 0.36, 0.24)]
 	if role == "qing":
@@ -444,9 +444,10 @@ func _build_body() -> void:
 			r[2] = maxf(float(r[2]), lerpf(float(p0[2]), float(p1[2]), f) * 1.14 + hh * 0.05)
 	if tailored and not kid:
 		# 从颈根到肩头是一条斜坡，袖窿贴进去，避免两粒圆球凸在锁骨两头。
-		chest_rings[-4][1] = sh * 1.085
-		chest_rings[-3][1] = sh * 1.02
-		chest_rings[-3][0] = 0.691 * T
+		chest_rings[-4][1] = sh * 1.122
+		chest_rings[-3][1] = sh * 1.012
+		chest_rings[-3][0] = 0.676 * T
+		chest_rings.insert(-3, [0.652 * T, sh * 1.091, sh * 0.48 * dk])
 		chest_rings[-2][0] = 0.746 * T
 	if tailored and not tucked:
 		# 外套的下摆拢成两道褶，腰侧留出内衬的厚度。
@@ -521,7 +522,7 @@ func _build_body() -> void:
 	for side in [["l", 1.0], ["r", -1.0]]:
 		var n: String = side[0]
 		var sg: float = side[1]
-		var shj := _joint("sh_" + n, spine, Vector3(sg * sh * 0.90, 0.568 * T, 0))
+		var shj := _joint("sh_" + n, spine, Vector3(sg * sh * 0.90, (0.589 if tailored and not kid else 0.568) * T, 0))
 		var ar: float = s.arm_r
 		if sleeve < 1.0:
 			_mesh(shj, Kit.limb(s.upper, ar * 1.05, ar * 0.84, 12, 1.0, 0.07, 0.3), skin)
@@ -1104,7 +1105,7 @@ func _hair_mat(col: Color, kind := "") -> ShaderMaterial:
 		m.set_shader_parameter("tip_col", col.lerp(Color(0.98, 0.97, 1.0), 0.5))
 		m.set_shader_parameter("spec_col", Color(1.0, 1.0, 1.0))
 		m.set_shader_parameter("shade_tint", Color(0.74, 0.76, 0.9))
-		m.set_shader_parameter("ring_amt", 0.8)
+		m.set_shader_parameter("ring_amt", 0.54)
 		m.set_shader_parameter("root_k", 0.84)
 		m.set_shader_parameter("tip_amt", 0.4)
 		m.set_shader_parameter("sheen", 0.1)
@@ -1112,13 +1113,13 @@ func _hair_mat(col: Color, kind := "") -> ShaderMaterial:
 		m.set_shader_parameter("tip_col", col.lerp(Color(0.3, 0.36, 0.5), 0.45))
 		m.set_shader_parameter("spec_col", col.lerp(Color(0.42, 0.5, 0.64), 0.6))
 		m.set_shader_parameter("shade_tint", Color(0.72, 0.74, 0.98))
-		m.set_shader_parameter("ring_amt", 0.20)
+		m.set_shader_parameter("ring_amt", 0.29)
 		m.set_shader_parameter("sheen", 0.10)
 	else:
 		m.set_shader_parameter("tip_col", col.lerp(Color(0.72, 0.47, 0.36), 0.36))
 		m.set_shader_parameter("spec_col", col.lerp(Color(0.87, 0.6, 0.48), 0.65))
 		m.set_shader_parameter("shade_tint", Color(0.8, 0.62, 0.7))
-		m.set_shader_parameter("ring_amt", 0.18)
+		m.set_shader_parameter("ring_amt", 0.24)
 		m.set_shader_parameter("sheen", 0.075)
 	m.set_shader_parameter("base", base)
 	m.set_shader_parameter("rim", float(st.rim) * 0.7)
@@ -1281,7 +1282,7 @@ func _face(delta: float, target: Dictionary) -> void:
 			glance = Vector2(0.0, -0.74)
 		face_mat.set_shader_parameter("look", glance)
 	face_mat.set_shader_parameter("blink", b)
-	face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)) * (1.0 if stage == "childhood" else 0.68))
+	face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)) * (1.0 if stage == "childhood" else (0.44 if role == "qing" and stage in ["teen", "young"] else 0.68)))
 	face_mat.set_shader_parameter("open", float(target.get("open", 0.0)))
 	face_mat.set_shader_parameter("happy", float(target.get("happy", 0.0)))
 
@@ -1289,30 +1290,41 @@ func _face(delta: float, target: Dictionary) -> void:
 func _swing_tail(delta: float) -> void:
 	if _tail == null:
 		return
-	# 辫子：一个阻尼弹簧，跟着身子的晃动甩
-	# 推它的是身子上下动的「快慢」（不是高低：坐下来胯低了不该把辫子甩上天）
+	# 二级弹性摆动：阻尼弹簧跟着步频起伏 + 微风轻拂（限幅保护确保任何帧率下有限平滑）
+	var dt := clampf(delta, 0.0, 0.04)
 	var y := float(_pose.get("y", 0.0))
-	var vy := (y - _tail_py) / maxf(delta, 1e-3)
+	var vy := clampf((y - _tail_py) / maxf(delta, 1e-3), -2.0, 2.0)
 	_tail_py = y
-	var drive := clampf(vy * 0.8, -1.2, 1.2) + (sin(phase * TAU * 2.0) * 0.25 if walking else 0.0)
-	_tail_v += (drive - _tail_a) * 60.0 * delta - _tail_v * 6.0 * delta
-	_tail_a += _tail_v * delta
-	var rot := Vector3(0.12 + _tail_a * 0.34, 0, 0)
-	# 头低下、仰起来时辫子还是往下垂：把头相对身子的俯仰抵掉（只抵前后，左右摆照旧）
-	# （一级级乘到 root：不在场景树里也算得出，不报错）
+	var breeze := sin(_t * 1.85 + 0.4) * 0.055 + sin(_t * 3.15) * 0.02
+	var drive := clampf(vy * 0.72, -0.95, 0.95) + (sin(phase * TAU * 2.0) * 0.34 if walking else 0.0) + breeze * 1.1
+	# 两步小步积分防过冲
+	for _s in 2:
+		var h := dt * 0.5
+		_tail_v += (drive - _tail_a) * 44.0 * h - _tail_v * 5.8 * h
+		_tail_v = clampf(_tail_v, -6.0, 6.0)
+		_tail_a = clampf(_tail_a + _tail_v * h, -0.95, 0.95)
+	var walk_lat := sin(phase * TAU) * 0.095 if walking else 0.0
+	var lat := breeze * 0.8 + walk_lat
+	var rot := Vector3(0.12 + _tail_a * 0.34, lat * 0.42, 0.0)
+	# 头低下、仰起来时发辫顺重力垂落（只抵前后俯仰，保留侧摆）
 	var head_b := Basis.IDENTITY
 	var cur: Node = _tail.get_parent()
 	while cur != null and cur != j.root and cur != self:
 		head_b = (cur as Node3D).transform.basis * head_b
 		cur = cur.get_parent()
 	head_b = head_b.orthonormalized()
-	var pitch := head_b.get_euler().x
-	if not _tail.has_meta("twin_node"):
-		rot.z = 0.29 + 0.098 * sin(2.6 * _t) + 0.046 * sin(3.8 * _t + 1.0)
-	_tail.rotation = rot + Vector3(-pitch, 0, float(_tail.get_meta("base_z", 0.0)))
+	var pitch := clampf(head_b.get_euler().x, -1.2, 1.2)
 	if _tail.has_meta("twin_node"):
+		var s1 := -1.0
+		var bz1 := float(_tail.get_meta("base_z", 0.0))
+		var bounce := absf(_tail_a) * 0.1 + maxf(0.0, _tail_a) * 0.05
+		_tail.rotation = Vector3(rot.x - pitch, rot.y * 0.6, bz1 + s1 * bounce + lat * 0.65)
 		var tw: Node3D = _tail.get_meta("twin_node")
-		tw.rotation = rot + Vector3(-pitch, 0, float(tw.get_meta("base_z", 0.0)))
+		var s2 := 1.0
+		var bz2 := float(tw.get_meta("base_z", 0.0))
+		tw.rotation = Vector3(rot.x - pitch, rot.y * 0.6, bz2 + s2 * bounce + lat * 0.65)
+	else:
+		_tail.rotation = Vector3(rot.x - pitch, rot.y, 0.29 + lat * 0.85 + 0.074 * sin(2.6 * _t))
 
 
 func _place_props(target: Dictionary) -> void:

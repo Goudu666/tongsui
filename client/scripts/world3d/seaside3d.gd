@@ -228,7 +228,7 @@ func _rocks(x0: float, x1: float) -> void:
 
 func _pier(x0: float, x1: float) -> void:
 	# 衔接石板岸边
-	bx("seawall", x0 - 0.4, x1 + 0.2, -0.35, 0.02, -2.55, 3.0)
+	bx("seawall", x0 - 0.4, x1 + 0.2, -0.35, 0.02, -2.55, 10.0)
 	# 木栈桥主体（从 Z = -2.2 一直伸向碧蓝大海 Z = -14.8）
 	var px0 := 27.6
 	var px1 := 31.1

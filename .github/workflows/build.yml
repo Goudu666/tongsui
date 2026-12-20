@@ -84,7 +84,7 @@ jobs:
           path: server/build
       - name: 拉 nakama-godot 插件
         run: bash tools/fetch_addons.sh --no-font
-      - name: 开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界
+      - name: 开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界；再来一遍同框走动，一方硬断 socket 自动重连
         run: bash tools/ci/e2e_online.sh
 
   client-unit:

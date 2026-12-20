@@ -125,7 +125,6 @@ APK 连哪台服务器、怎么配正式签名，见 [docs/DEPLOY.md](docs/DEPLO
 - [ ] **显影**：照片变成青梅双色线稿卡片的管线做完了（`client/scripts/ui/develop.gd`），还没接进游戏，见 [docs/DEVELOP.md](docs/DEVELOP.md)
 - [ ] 其余 4 张图（外地、出租屋、新家、医院）的实时 3D
 - [ ] 外地只有一条街和一间出租屋
-- [ ] 带断网重连的 Godot 端到端（`tools/net_e2e.sh`）还没进 CI
 - [ ] iOS（导出预设只有 Android 和 Web）
 - [ ] 参赛：CiGA Game Jam / IndiePlay / 腾讯 GWB 游戏创作大赛
 

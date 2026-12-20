@@ -75,7 +75,7 @@ func _run() -> void:
 	_world()
 	await _wait(1.2)
 	await _snap("p00_goal_strip")
-	main._show_goal_detail()
+	main.info.show_goal_detail()
 	await _wait(0.9)
 	await _snap("p00b_goal_detail")
 	main._close_modal()
@@ -89,7 +89,7 @@ func _run() -> void:
 
 	# 1. 差 3 分的那个（小满）：外地那条不灰了，写着要和阿蘅一起走
 	main.my_role = "qing"
-	main._on_event_started({"event": _pe(), "locks": locks, "pulls": pulls})
+	main.cards.on_event_started({"event": _pe(), "locks": locks, "pulls": pulls})
 	await _wait(0.9)
 	await _snap("p01_pulled_choose")
 	main._close_modal()
@@ -97,7 +97,7 @@ func _run() -> void:
 
 	# 2. 拉得动的那个（阿蘅）：外地那条下面写着小满差 3 分
 	main.my_role = "mei"
-	main._on_event_started({"event": _pe(), "locks": locks, "pulls": pulls})
+	main.cards.on_event_started({"event": _pe(), "locks": locks, "pulls": pulls})
 	await _wait(0.9)
 	await _snap("p02_puller_choose")
 	main._close_modal()

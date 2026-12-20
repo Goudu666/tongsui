@@ -8,6 +8,7 @@ extends SceneTree
 
 const Hud := preload("res://scripts/ui/hud.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
+const EventCards := preload("res://scripts/ui/event_cards.gd")
 
 var _failed := 0
 
@@ -48,17 +49,17 @@ func _options() -> void:
 		{"id": "treat", "text": "请客", "requires": {}, "cost": 5},
 	]}
 	var ids := func(list: Array) -> Array: return list.map(func(o): return o.id)
-	var poor: Array = ids.call(main.story_options(ev, {"extra": "这条路不是给你留的", "treat": "积蓄 2 块，要 5 块"}))
+	var poor: Array = ids.call(EventCards.story_options(ev, {"extra": "这条路不是给你留的", "treat": "积蓄 2 块，要 5 块"}))
 	_check(poor == ["line", "egg", "half", "treat"], "清贫人家：殷实人家的那条不摆，钱不够的摆着：%s" % [poor])
-	var rich: Array = ids.call(main.story_options(ev, {"half": "这条路不是给你留的"}))
+	var rich: Array = ids.call(EventCards.story_options(ev, {"half": "这条路不是给你留的"}))
 	_check(rich == ["line", "egg", "extra", "treat"], "殷实人家：%s" % [rich])
 	# 自己写了 lock 的（差的是一样学得来的本事，content/events/skills.yaml）：不会的人也看得见，灰着
 	var ball := {"options": [
 		{"id": "swim", "text": "脱了鞋游过去捞", "requires": {"flags": ["sk_swim"]}, "lock": "你不会水"},
 		{"id": "pole", "text": "找根长竹竿去够", "requires": {}},
 	]}
-	_check(ids.call(main.story_options(ball, {"swim": "你不会水"})) == ["swim", "pole"], "不会水的人：那条路摆着（灰的）")
-	_check(ids.call(main.story_options(ball, {})) == ["swim", "pole"], "会水的人：照常摆")
+	_check(ids.call(EventCards.story_options(ball, {"swim": "你不会水"})) == ["swim", "pole"], "不会水的人：那条路摆着（灰的）")
+	_check(ids.call(EventCards.story_options(ball, {})) == ["swim", "pole"], "会水的人：照常摆")
 
 
 func _milestone() -> void:
@@ -72,21 +73,21 @@ func _milestone() -> void:
 	]}
 	var ids := func(list: Array) -> Array: return list.map(func(o): return o.id)
 	# 坐办公室的、本事够：别的行当的 up_trade 标记不对，藏起来；殷实人家那条没写 hide，灰着摆
-	var desk: Array = ids.call(main.milestone_options(ev, {"up_trade": "不是你这一行", "seat": "家里没这层关系"}))
+	var desk: Array = ids.call(EventCards.milestone_options(ev, {"up_trade": "不是你这一行", "seat": "家里没这层关系"}))
 	_check(desk == ["up_desk", "jump", "seat", "steady"], "坐办公室的：别的行当的路不摆，没写 hide 的托人灰着摆：%s" % [desk])
 	# 本事不够：自己这行锁的理由是分数，照旧摆出来（灰的，写着差多少）；钱不够的也一样
-	var weak: Array = ids.call(main.milestone_options(ev, {"up_desk": "心智和魅力 61 分，线是 88 分", "up_trade": "不是你这一行", "jump": "魅力和运气 40 分，线是 79 分"}))
+	var weak: Array = ids.call(EventCards.milestone_options(ev, {"up_desk": "心智和魅力 61 分，线是 88 分", "up_trade": "不是你这一行", "jump": "魅力和运气 40 分，线是 79 分"}))
 	_check(weak == ["up_desk", "jump", "seat", "steady"], "分数不够的照旧摆：%s" % [weak])
-	var broke: Array = ids.call(main.milestone_options(ev, {"up_desk": "不是你这一行", "up_trade": "积蓄 3 块，要 30 块"}))
+	var broke: Array = ids.call(EventCards.milestone_options(ev, {"up_desk": "不是你这一行", "up_trade": "积蓄 3 块，要 30 块"}))
 	_check(broke == ["up_trade", "jump", "seat", "steady"], "做买卖的、钱不够：自己这行灰着摆，别的行当的藏起来：%s" % [broke])
 	# 没写 lock 的 hide：理由是默认那句「这条路不是给你留的」时才藏
-	var odd: Array = ids.call(main.milestone_options(ev, {"up_desk": "不是你这一行", "up_trade": "不是你这一行", "jump": "这条路不是给你留的"}))
+	var odd: Array = ids.call(EventCards.milestone_options(ev, {"up_desk": "不是你这一行", "up_trade": "不是你这一行", "jump": "这条路不是给你留的"}))
 	_check(odd == ["seat", "steady"], "打零工的：跳槽（没写 lock）也藏起来：%s" % [odd])
 	# 什么都没锁：全摆（服务器没发 locks 的旧内容也一样）
-	_check(ids.call(main.milestone_options(ev, {})).size() == 5, "没锁的全摆")
+	_check(ids.call(EventCards.milestone_options(ev, {})).size() == 5, "没锁的全摆")
 	# 没写 hide 的旧关口：锁着也照旧摆（接班、托关系那几条一直是灰着给人看的）
 	var old := {"options": [{"id": "succeed", "requires": {"flags": ["fam_factory"]}, "lock": "家里没人在厂里"}, {"id": "odd", "requires": {}}]}
-	_check(ids.call(main.milestone_options(old, {"succeed": "家里没人在厂里"})) == ["succeed", "odd"], "没写 hide 的路锁着也照旧摆")
+	_check(ids.call(EventCards.milestone_options(old, {"succeed": "家里没人在厂里"})) == ["succeed", "odd"], "没写 hide 的路锁着也照旧摆")
 	# 安装包里的升迁关：写了 hide 的路都带着 requires 和 lock（客户端拿 lock 认「标记不对」）
 	var c: Dictionary = ContentStore.load_bundled()
 	var hidden := 0

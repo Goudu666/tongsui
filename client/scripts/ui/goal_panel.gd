@@ -5,7 +5,7 @@ extends Control
 ##   靠左是我：我的分 / 线，还差多少，和今天的状态（心情、饿、困折出来的效率）
 ##   中间一把尺：缺口是那条线，实心点是我，空心点是 TA
 ##   靠右是对门：TA 在同一条线上的分，还差多少；TA 过的是另一关就写那一关
-## 点一下展开全部的线（main.gd → _show_goal_detail）。数据来自服务器 WORLD 里的 goals / stats / eff / tracks。
+## 点一下展开全部的线（ui/info_cards.gd → show_goal_detail）。数据来自服务器 WORLD 里的 goals / stats / eff / tracks。
 
 signal pressed
 
@@ -168,7 +168,7 @@ static func skill_text(line: Dictionary) -> String:
 
 ## 往后用得着的本事（docs/SKILLS.md 第八节「提前说」）：现在就学得了、学成了挪的是后头哪道关的线。
 ## 纸带上只摆眼前这一道关，成年以后一道关前头只有两三个日子，等它摆出来再去学就晚了。
-## page 是 main.gd 的 skills_page()（open 里在学的排前头）；goal_title 是眼前这道关的名字：它认的本事已经写在它那几条线底下，这里不重复。
+## page 是 ui/info_cards.gd 的 skills_page()（open 里在学的排前头）；goal_title 是眼前这道关的名字：它认的本事已经写在它那几条线底下，这里不重复。
 ## age 不到十八不说（小时候的课日子密，按钮上那句就够了）。最多 limit 样：上到一半的排前头，再按那道关的远近
 static func soon_list(page: Dictionary, goal_title: String, age: int, limit := 2) -> Array:
 	var out: Array = []

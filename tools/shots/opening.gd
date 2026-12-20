@@ -119,9 +119,9 @@ func _movie() -> void:
 		if int(e.chapter) == 1 and int(e.beat) == 1:
 			ev = e
 			break
-	main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
 	await _wait(4.5)
-	main._show_mirror_result({"label": "3 岁 · 立春", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "3 岁 · 立春", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[0].id}, "shadow": [], "resonance": true,
 		"text": _resonance_text(ev)})
 	await _wait(4.0)

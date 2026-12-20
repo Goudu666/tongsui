@@ -161,7 +161,7 @@ func _run() -> void:
 	await _wait(3.0)
 
 	# 6. 成长账（点 HUD 左边那条）
-	main._show_growth()
+	main.info.show_growth()
 	await _wait(2.4)
 	await _snap("j13_growth")
 	await _wait(1.0)

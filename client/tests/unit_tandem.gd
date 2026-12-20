@@ -105,12 +105,12 @@ func _run() -> void:
 	# ---- 不带 tandem 的服务器（旧的）：照普通默契事摆选项 ----
 	var ev: Dictionary = main.events_by_id["t_cabbage"]
 	check(not TandemUI.handles({"eventId": "t_cabbage"}, ev), "旧服务器的事件不带 tandem，不摆台子")
-	main._on_event_started({"event": {"eventId": "t_cabbage", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": []}})
+	main.cards.on_event_started({"event": {"eventId": "t_cabbage", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": []}})
 	check(stage() == null and buttons().size() == 2, "旧服务器：两个选项照常点")
 	main._close_modal()
 
 	# ---- 一人一头 ----
-	main._on_event_started({"event": pe("t_cabbage", view("grip"))})
+	main.cards.on_event_started({"event": pe("t_cabbage", view("grip"))})
 	var s := stage()
 	check(s != null and ui.is_open() and buttons().is_empty(), "摆的是台子，没有选项按钮")
 	check(texts().contains(ev.title) and texts().contains("点一头"), "卡上有标题和怎么攥：\n" + texts())
@@ -202,7 +202,7 @@ func _run() -> void:
 	check(TandemUI.gap_text(70) == "0.07 秒", "差多少写成秒")
 
 	# ---- 对门不在：影子跟拍 ----
-	main._on_event_started({"event": pe("t_desk", view("count", {"qing": 0, "mei": 1}, {}, 1, {"mei": true}))})
+	main.cards.on_event_started({"event": pe("t_desk", view("count", {"qing": 0, "mei": 1}, {}, 1, {"mei": true}))})
 	check(stage() != null and texts().contains("影子跟着你的拍子"), "影子跟拍的提示：\n" + texts())
 	# 键盘：空格也是一下
 	var key := InputEventKey.new()

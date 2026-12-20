@@ -41,7 +41,7 @@ void fragment() {
 	float aa = fwidth(u) * 1.2 + 0.002;
 	vec3 col = skin;
 	// 脸颊下方略暖、额头略亮：手办涂装的渐变
-	col *= mix(1.0, 0.94, (1.0 - smoothstep(-0.6, 0.1, v)));
+	col *= mix(1.0, 0.94, 1.0 - smoothstep(-0.6, 0.1, v));
 	// 腮红
 	float bl = 0.0;
 	for (int s = -1; s <= 1; s += 2) {
@@ -58,7 +58,8 @@ void fragment() {
 		float th = max(et * open_eye, 0.004);
 		vec2 cc = c + vec2(0.0, -et * (1.0 - open_eye) * 0.4);
 		float d = ell(p, cc + look * vec2(0.02, 0.015), vec2(ew, th));
-		float e = 1.0 - smoothstep(1.0 - aa / ew * 2.0, 1.0, d);
+		float ew_safe = max(ew, 0.001);
+		float e = 1.0 - smoothstep(1.0 - aa / ew_safe * 2.0, 1.0, d);
 		vec3 ec = iris;
 		// 眼珠下半透一点暖色（玻璃眼的感觉）
 		ec = mix(ec, ec * 2.4 + vec3(0.06, 0.03, 0.0), (1.0 - smoothstep(-1.0, 0.0, (p.y - cc.y) / th)) * 0.5);
@@ -69,7 +70,8 @@ void fragment() {
 		float hl = (1.0 - smoothstep(0.7, 1.0, h1)) + (1.0 - smoothstep(0.6, 1.0, h2)) * 0.8;
 		col = mix(col, vec3(1.0), clamp(hl, 0.0, 1.0) * e * step(0.25, open_eye));
 		// 闭眼：一道弯弯的线
-		float lid = abs(p.y - (c.y - et * 0.35 + 0.35 * pow((p.x - c.x) / ew, 2.0) * 0.03)) ;
+		float lid_x = (p.x - c.x) / ew_safe;
+		float lid = abs(p.y - (c.y - et * 0.35 + 0.35 * (lid_x * lid_x) * 0.03));
 		float closed = (1.0 - smoothstep(0.006, 0.006 + aa, lid)) * step(abs(p.x - c.x), ew * 1.1) * step(0.7, blink);
 		col = mix(col, iris, closed);
 		// 上睫毛：眼睛上沿一道（梅更粗、眼尾翘一点）

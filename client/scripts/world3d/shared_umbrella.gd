@@ -16,25 +16,13 @@ var shaft: MeshInstance3D
 var _time := 0.0
 
 
-## 场景里敞着前脸的屋子，沿用挡雨的框。图里远处的店铺不算，人在门外。
-static func _sheltered(p: Vector3, place: Node3D) -> bool:
-	for i in place.open_dry:
-		var lo: Vector3 = place._dry_lo[i]
-		var hi: Vector3 = place._dry_hi[i]
-		if p.x >= lo.x and p.x <= hi.x and p.y + 0.2 >= lo.y and p.y + 0.2 <= hi.y:
-			return true
-	return false
-
-
 ## 青平时举伞，青两手有活才换梅。拿着书、搬着箱子的手不抢道具。
-static func holder(q: Node3D, m: Node3D, place: Node3D) -> Node3D:
+static func holder(q: Node3D, m: Node3D) -> Node3D:
 	if q == null or m == null or not q.visible or not m.visible or q.asleep or m.asleep:
 		return null
 	var gap := m.position - q.position
 	# 图和楼层都按 Y 错开。留一点浮点余量，远端的 1.30 m 也算在内。
 	if absf(gap.x) > 1.30001 or absf(gap.y) > 0.35:
-		return null
-	if _sheltered(q.position, place) or _sheltered(m.position, place):
 		return null
 	if q.loop in FREE_HAND:
 		return q

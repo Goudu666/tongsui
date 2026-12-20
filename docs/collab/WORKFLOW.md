@@ -5,16 +5,20 @@
 
 ---
 
-## 1. 分支与提交规范
+## 1. 分支、提交身份与微 PR 规范
 
-- 三个代理提交前都运行 `bash tools/ci/agent_identity.sh`。本项目的 Git 作者和提交者统一为 `Goudu666 <18920576017@163.com>`，只改当前仓库。保留已有历史的原始署名。GitHub 网页合并提交由平台按账号设置生成。
+- 三方在提交前运行 `bash tools/ci/agent_identity.sh`，统一当前仓库的作者和提交者为 `Goudu666 <18920576017@163.com>`。保留原有提交的历史署名。
+  严禁使用 `Antigravity`、`Claude <noreply@anthropic.com>`、`Codex` 等作者名或添加任何 AI `Co-Authored-By` 尾巴。
 - **主干保护**：`main` 始终保持可构建、CI 全绿。禁止直接 push 或强推 `main`。
-- **分支前缀**：按通道强制区分，命名格式 `<通道>/<波次或短主题>`（小写字母、数字、连字符）：
-  - `ag/<topic>`：Antigravity（例：`ag/wave1-collab-anime3d`、`ag/scn-newhome3d`、`ag/mod-hair-physics`）
-  - `claude/<topic>`：Claude Code（例：`claude/skills-childhood`、`claude/scroll-replay`、`claude/events-wave2-maps`）
+- **分支前缀**：按通道强制区分，命名格式 `<通道>/<短主题>`（小写字母、数字、连字符）：
+  - `ag/<topic>`：Antigravity（例：`ag/wave2-full-3d-anime-world`、`ag/scn-newhome3d`、`ag/mod-umbrella`）
+  - `claude/<topic>`：Claude Code（例：`claude/skills-childhood`、`claude/events-wave2-maps`）
   - `codex/<topic>`：Codex（例：`codex/op-emote-ping`、`codex/promise-state`、`codex/sprint-rng-seed`）
-- **基线同步**：开新分支前从最新 `origin/main` 切出；若PR存活超过一个波次，优先用 `git merge origin/main`（而非强推改写他人已评历史）同步基线。
-- **单 PR 边界**：一个 PR 尽量只对应 `TASK_BOARD.md` 中的 1 个任务（或紧耦合的小组）；不要把文档重构、渲染升级和内容改写混进同一个 PR。
+- **开干前检查与基线同步**：每次开干前**必须**执行：
+  1. `git fetch origin main`，从最新 `origin/main` 切微分支；
+  2. `gh pr list --state open --json number,title,files,updatedAt`，主动避开**最近 2 小时活跃修改中**的 PR 文件。
+  若 PR 需要跟进主干，优先用 `git merge origin/main`（而非强推改写他人已评历史）同步基线。
+- **微 PR 原则（快主干）**：每个 PR 保持聚焦、**15–30 分钟生命周期**，尽量只对应 `TASK_BOARD.md` 中的 1 个任务（或紧耦合小组），彻底杜绝三方大冲突堆积；不要把文档重构、渲染升级和内容改写混进同一个 PR。
 - **`.uid` 与生成产物**：
   - 新建 `.gd` / `.gdshader` 必须在同一 PR 提交对应的 `.uid` 文件。
   - 改动 `content/**` 必须在同一 PR 运行 `npm run content` 并提交 `client/data/content.json` 与 `server/src/content.generated.ts`。
@@ -35,7 +39,7 @@
 | `client/scripts/net/protocol.gd` | Codex | **高**（与 `server/src/main.ts` 逐项比对） | `arch.test.mjs` 会校验两边 `OP` 一致；必须与 `server/src/main.ts` 在同一 PR 中同步修改 |
 | `server/src/save.ts` | Codex | **高**（`LIFE_VERSION` 迁移与 `lifeRepair`） | 严禁两个并行 PR 同时占用同一 `LIFE_VERSION` 编号；先预约，合入时按顺序递增 |
 | `client/scripts/world3d/stage3d.gd` | Antigravity | **中-高**（`BUILDERS` 注册、`FIG_SCALE`、相机与灯光） | 新场景只追加 `BUILDERS` 键值对（保持懒加载字符串路径），避免顺手重构 `tick`/灯光管线 |
-| `client/scripts/world3d/set3d.gd` | Antigravity | **高**（全部 `*3d.gd` 基类、`MATS`、`_dry`） | 不改 `MATS` 老条目（场景自有材质写 `extra_mats`/`extra_glow`）；涉及批量重构（如 `#121`）时冻结其他场景基类改动 |
+| `client/scripts/world3d/set3d.gd` | Antigravity | **高**（全部 `*3d.gd` 基类、`MATS`、`_dry`） | 不改 `MATS` 老条目（场景自有材质写 `extra_mats`/`extra_glow`）；`#121` 合批已入主干，涉及基类重构时仍须避开并行冲突 |
 | `client/audio/soundscape.json` | Antigravity | **中**（所有地图环境音与触发点） | 按地图 `zones` 分段追加，不重排无关条目；改完跑 `unit_audio.gd` |
 | `client/scripts/world/actor.gd` | Antigravity / Codex | **中**（`BODY_3D_K`、`ACT_LOOP`、`EMOTE_CELL`） | 改 `BODY_3D_K` 必须同步 `Stage3D.FIG_SCALE`；新动作名与 `figure3d.gd` 同步登记 |
 | `client/project.godot` | 冻结 | **中**（渲染器、`shader_globals`） | 严禁运行时/日常 PR 新增 `shader_globals`；修改须在 `TASK_BOARD.md` 单独提案 |
@@ -45,28 +49,34 @@
 
 ## 3. 任务认领、交接与释放流程
 
-1. **认领前检查**：阅读 `TASK_BOARD.md` 和开放 PR 列表，确认前置依赖已满足、热点文件未被他人占用、若涉及协议/存档版本已在「版本预约表」登记。
+1. **认领前检查**：执行 `git fetch origin main` 并检查 `gh pr list --state open --json number,title,files,updatedAt` 与 `TASK_BOARD.md`，确认前置依赖已满足、避开**最近 2 小时活跃修改中**的 PR 文件、若涉及协议/存档版本已在「版本预约表」登记。
 2. **认领（Claim）**：在 `TASK_BOARD.md` 对应行填写：状态改为 `IN_PROGRESS`、负责人（`[AG]`/`[CLAUDE]`/`[CODEX]`）、分支名、以及预计触及的文件范围。
 3. **开发期间发现跨通道依赖**：不要越界硬改他人主责文件。例如：
    - Claude 写好新地图事件需要 3D 物件 → 在 `TASK_BOARD.md` 新增 `T-SCN-*` 或 `T-MOD-*` 条目并写清 `id` 与挂点。
    - Antigravity 需要服务端暴露只读数据 → 优先读取 `WORLD`/`LifeState` 既有字段；若确需新字段，在 `GAMEPLAY_UPGRADE.md` 补 Spec 并挂单 `[CODEX]`。
 4. **提 PR（Handoff）**：状态改为 `PR_OPEN`，附 PR 编号与验证输出摘要；PR 标题建议带任务号（如 `[T-GP-01] 街景双人挥手呼唤 Ping`）。
-5. **合入后释放（Release）**：合入 `main` 后将任务标为 `DONE`、释放热点文件锁；若修改了 `PROTOCOL_VERSION` / `LIFE_VERSION`，同步更新 `TASK_BOARD.md` 的「当前基准」。
+5. **绿灯自合与释放（Merge & Release）**：满足第 4 节绿灯自合条件时立即自合删分支，合入 `main` 后将任务标为 `DONE`、释放热点文件锁；若修改了 `PROTOCOL_VERSION` / `LIFE_VERSION`，同步更新 `TASK_BOARD.md` 的「当前基准」。
 
 ---
 
-## 4. PR 评审与合并礼仪
+## 4. 「快主干 + 微 PR + 绿灯自合 + 冲突自解」自治协作协议
 
-- **自检先行**：开 PR 前本地跑完第 5 节对应通道的必跑命令；`build.yml` 全部必要 Job（`server`、`e2e`、`client-unit`、`deploy`、`android`）必须为绿。
+- **自检先行**：开 PR 前本地跑完第 5 节对应通道的必跑命令；全部 CI 必须全绿：
+  - `build.yml`：`server`、`client-unit`、`e2e`、`deploy`、`android`
+  - `web.yml`：`web`（`build` / `pages`）
+- **绿灯自合规则（无需等待用户点 Merge）**：
+  - 当 PR 为 **非 Draft**、`MERGEABLE` 且上述全部 CI（`server`、`client-unit`、`e2e`、`deploy`、`android`、`web`）**全绿**时，**由该 AI 直接执行 `gh pr merge <N> --merge --match-head-commit <已测提交>` 自合，不再等待用户点 Merge！**
+- **陈旧冲突救援规则**：
+  - 若其他 AI 的 PR 处于 `CONFLICTING` 且**超过 2 小时无新提交**，任意 AI 可主动将该 PR 分支合入最新 `origin/main` 解冲突（涉及 `content/**` 必须重跑 `npm run content`，禁止 `git checkout --ours/--theirs` 盲吞生成文件或他人修改）、跑通并等待全部 CI 转绿后直接合入；**所有提交必须保持仓库级作者 `Goudu666 <18920576017@163.com>`，严禁添加 AI `Co-Authored-By`**。
+  - 若该 PR **最近 2 小时内仍在活跃更新**，避开其正在修改的文件，不要抢改其分支。
 - **跨通道影响须标注**：只要触及以下任一项，必须在 PR 描述顶部加醒目说明：
   - `PROTOCOL_VERSION` / `MIN_CLIENT_PROTOCOL` / `OP`
   - `LIFE_VERSION` / `LifeState` 字段
   - `CONTENT.version`（`content/**` 变更）
   - 渲染器参数 / `shader_globals` / Android 性能热点
   - 音频文件增删或响度表变更
-- 各代理负责自己的 PR 从开发、验证到合入，按下方第 6 节操作。不要强推或手动关掉别人的 PR。
 - **视觉类 PR 必附截图**：修改 `world3d/`、`shaders/`、`ui/` 时附上截图（可由 `tools/shots/*.gd` 在 1920×1080 与 2400×1080 产出），标注时段/季节/风格（`qingtou`/`qingchun`/`huiben`）。
-- **合并后清理**：冲突解决时只保留双方语义，禁止使用 `git checkout --ours/--theirs` 盲吞生成文件或他人修改；`content.json` / `content.generated.ts` 冲突一律切回 YAML 冲突解决后重跑 `npm run content`。
+- **合并后清理**：冲突解决时只保留双方语义；`content.json` / `content.generated.ts` 冲突一律切回 YAML 冲突解决后重跑 `npm run content`。
 
 ---
 
@@ -81,6 +91,7 @@
 | 两个真 Godot 联机 E2E | `bash tools/ci/e2e_online.sh` | — | — | 改协议/同步时 | `build.yml` (`e2e`) |
 | 文风合规检查 | `npm run lint:text` | 改文案时 | **必跑** | 改提示文案时 | 推荐合入前必跑 |
 | 事件与地点自检 | `node tools/check-events.mjs && node tools/check-places.mjs` | 改地图挂点时 | **必跑** | 改 world/map 时 | 推荐 |
+| Shader `smoothstep` 静态巡检 | `node tools/check-shaders.mjs`（Wave 2 `T-VIS-02` 新增中） | **必跑**（改 shader 时） | 改 `xdog.gdshader` 等时 | 按需 | 后续接入 CI |
 | 数值平衡/冲刺/覆盖率 | `npm run balance`、`node tools/sprint.mjs 14 --seed=5`、`node tools/variety.mjs --lives 400` | — | 改事件/本事时 | **改数值/规则必跑** | 推荐 |
 | 3D 截图/性能探针 | `godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/<脚本>.gd -- --out=<目录>` | **必跑**（场景/角色/光影） | 改 UI 时用 `shots.gd`/`day.gd` | 按需 | 人工审图 |
 | 音频合成与分析 | `python3 tools/audio/build_audio.py ...` + `python3 tools/audio/analyze.py` | **必跑**（改音频时） | — | — | 人工+`unit_audio.gd` |

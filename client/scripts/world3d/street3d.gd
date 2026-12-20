@@ -15,6 +15,8 @@ const FZ := -1.25     ## 店面那堵墙的前脸
 const CURB := 1.45    ## 马路牙子
 const WIDTH := 40.0
 
+var _season_nodes: Array = []   ## [节点, 哪几个季节有]
+
 func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20251112
 	look = p_look
@@ -31,6 +33,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_background()
 	_commit(self)
 	_era_bits()
+	_seasonal()
 	set_look(look)
 	set_season(season)
 
@@ -506,3 +509,224 @@ func set_look(p_look: String) -> void:
 	var i := maxi(0, LOOKS.find(look))
 	if _labels.has("shop"):
 		(_labels.shop as Label3D).text = "便利店" if i >= 3 else "小卖部"  # 和内容、2D 一致：一直是小卖部，到中年才换便利店
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	for s: Array in _season_nodes:
+		(s[0] as Node3D).visible = (s[1] as Array).has(season)
+
+
+# ======================================================================
+# 四季街景奇观（Spec 4）：全部按季节整批显隐，不新增 OmniLight3D
+# ======================================================================
+
+func _oval(key: String, c: Vector3, r: Vector3, color := Color.WHITE, seg := 10, rings := 6) -> void:
+	var st := _tool(key)
+	for j: int in rings:
+		var t0 := PI * float(j) / float(rings)
+		var t1 := PI * float(j + 1) / float(rings)
+		for i: int in seg:
+			var p0 := TAU * float(i) / float(seg)
+			var p1 := TAU * float(i + 1) / float(seg)
+			var q: Array[Vector3] = [
+				Vector3(sin(t0) * cos(p0), cos(t0), sin(t0) * sin(p0)),
+				Vector3(sin(t0) * cos(p1), cos(t0), sin(t0) * sin(p1)),
+				Vector3(sin(t1) * cos(p1), cos(t1), sin(t1) * sin(p1)),
+				Vector3(sin(t1) * cos(p0), cos(t1), sin(t1) * sin(p0)),
+			]
+			for idx: int in [0, 1, 2, 0, 2, 3]:
+				var u: Vector3 = q[idx]
+				st.set_color(color)
+				st.set_normal(Vector3(u.x / maxf(r.x, 0.001), u.y / maxf(r.y, 0.001), u.z / maxf(r.z, 0.001)).normalized())
+				st.set_uv(Vector2.ZERO)
+				st.add_vertex(c + u * r)
+
+
+func _seasonal() -> void:
+	# 春天：修车铺旁斜靠的彩色菱形风筝 + 街角与茶社门口几盆嫩绿粉花盆栽
+	var sp := Node3D.new()
+	sp.name = "season_spring"
+	add_child(sp)
+	_begin()
+	var flower_pots: Array[Vector3] = [
+		Vector3(1.86, 0.0, -0.82),
+		Vector3(2.18, 0.0, -0.94),
+		Vector3(31.02, 0.0, -0.72),
+		Vector3(37.90, 0.0, -0.34),
+	]
+	for p: Vector3 in flower_pots:
+		_draw_flower_pot(p)
+	_commit(sp, true)
+	var kn := Node3D.new()
+	kn.position = Vector3(26.08, 0.0, -0.64)
+	kn.rotation = Vector3(-0.08, 0.22, -0.22)
+	sp.add_child(kn)
+	_begin()
+	_draw_spring_kite()
+	_commit(kn, false)
+	_season_nodes.append([sp, ["spring"]])
+	# 夏天：3 号楼门口白漆冰棍箱车（覆白棉被、小红牌）+ 槐树荫下两把竹躺椅
+	var su := Node3D.new()
+	su.name = "season_summer"
+	add_child(su)
+	var cart := Node3D.new()
+	cart.position = Vector3(17.72, 0.0, 0.72)
+	cart.rotation = Vector3(0.0, 0.08, 0.0)
+	su.add_child(cart)
+	_begin()
+	_draw_popsicle_cart()
+	_commit(cart, true)
+	var ice_lbl := _label("冰棍", Vector3(0.0, 0.71, 0.242), 0.0028, Color("#f8f1e2"))
+	ice_lbl.reparent(cart, false)
+	var chair_specs: Array = [
+		[Vector3(18.88, 0.0, 0.76), -0.36],
+		[Vector3(19.72, 0.0, 0.72), -0.56],
+	]
+	for cs: Array in chair_specs:
+		var ch := Node3D.new()
+		ch.position = cs[0]
+		ch.rotation = Vector3(0.0, float(cs[1]), 0.0)
+		su.add_child(ch)
+		_begin()
+		_draw_bamboo_lounger()
+		_commit(ch, true)
+	_season_nodes.append([su, ["summer"]])
+	# 秋天：3 号楼门口停一辆堆满冬储大白菜的木板车
+	var au := Node3D.new()
+	au.name = "season_autumn"
+	add_child(au)
+	var bc_nd := Node3D.new()
+	bc_nd.position = Vector3(18.45, 0.0, 0.68)
+	bc_nd.rotation = Vector3(0.0, -0.10, 0.0)
+	au.add_child(bc_nd)
+	_begin()
+	_draw_cabbage_cart()
+	_commit(bc_nd, true)
+	_begin()
+	for k: int in 14:
+		var lx: float = 17.55 + _rng.randf() * 1.95
+		var lz: float = 0.28 + _rng.randf() * 0.85
+		bc("goods", Vector3(lx, 0.008 + float(k % 3) * 0.002, lz), Vector3(0.07 + _rng.randf() * 0.04, 0.006, 0.045 + _rng.randf() * 0.025), _rng.randf() * TAU, 0.0, Color("#d4a43f").lerp(Color("#b8752c"), _rng.randf()))
+	_commit(au, false)
+	_season_nodes.append([au, ["autumn"]])
+	# 冬天：3 号楼单元门两侧与茶社檐下的过年红灯笼（自发光 lantern 材质，不新增 OmniLight3D）
+	var wt := Node3D.new()
+	wt.name = "season_winter"
+	add_child(wt)
+	_begin()
+	for lx: float in [16.36, 17.64]:
+		_add_season_lantern(Vector3(lx, 2.18, -0.56), 2.46)
+	for lx2: float in [33.02, 35.82]:
+		_add_season_lantern(Vector3(lx2, 2.55, FZ + 0.55), 3.00)
+	for lx3: float in [31.18, 37.62]:
+		_add_season_lantern(Vector3(lx3, 5.62, -0.44), 6.02)
+	_commit(wt, false)
+	_season_nodes.append([wt, ["winter"]])
+
+
+func _draw_spring_kite() -> void:
+	var c := Vector3(0.0, 0.62, 0.0)
+	var rot := Transform3D(Basis(Vector3.BACK, PI / 4.0), c)
+	Kit.box_into(_tool("goods"), Vector3(0.56, 0.56, 0.016), rot, Color("#d64b3e"))
+	Kit.box_into(_tool("goods"), Vector3(0.36, 0.36, 0.020), rot, Color("#f2ebd8"))
+	Kit.box_into(_tool("goods"), Vector3(0.18, 0.18, 0.024), rot, Color("#4b9aa6"))
+	# 十字竹骨（下端落地，斜靠修车铺砖柱）
+	bx("bamboo", -0.01, 0.01, 0.0, 1.06, -0.008, 0.016)
+	bx("bamboo", -0.42, 0.42, 0.61, 0.63, -0.008, 0.016)
+	# 垂下来的彩布尾巴
+	var tail := PackedVector3Array()
+	for i: int in 7:
+		tail.append(Vector3(sin(float(i) * 0.8) * 0.05, 0.22 - float(i) * 0.08, 0.02))
+	Kit.tube_into(_tool("goods"), tail, 0.012, 4, -1.0, Color("#e4b448"))
+
+
+func _draw_flower_pot(at: Vector3) -> void:
+	cyl("wood_red", at, 0.10, 0.135, 0.22, 10)
+	cyl("goods", at + Vector3(0.0, 0.22, 0.0), 0.138, 0.138, 0.025, 10, Color("#8a3d32"))
+	_oval("goods", at + Vector3(0.0, 0.34, 0.0), Vector3(0.18, 0.14, 0.16), Color("#5d8c46"), 10, 5)
+	for k: int in 5:
+		var a := TAU * float(k) / 5.0 + 0.2
+		var off := Vector3(cos(a) * 0.10, 0.40 + (0.04 if k % 2 == 0 else 0.0), sin(a) * 0.09)
+		_oval("goods", at + off, Vector3(0.055, 0.045, 0.055), Color("#ee98aa") if k % 2 == 0 else Color("#f4bac6"), 8, 4)
+
+
+func _draw_popsicle_cart() -> void:
+	# 车轮（沿车身两侧 XY 面朝外，侧看圆润清楚）+ 前支撑木腿
+	for sz: float in [-0.25, 0.25]:
+		_ring_b("rubber", Vector3(-0.08, 0.24, sz), 0.24, 0.022, Basis())
+		_ring_b("metal", Vector3(-0.08, 0.24, sz), 0.20, 0.008, Basis())
+	tube("metal", PackedVector3Array([Vector3(-0.08, 0.24, -0.26), Vector3(-0.08, 0.24, 0.26)]), 0.016, 5)
+	for sz2: float in [-0.18, 0.18]:
+		bx("wood", 0.24, 0.28, 0.0, 0.42, sz2 - 0.02, sz2 + 0.02)
+	# 白漆冰棍木箱
+	bx("metal_white", -0.34, 0.34, 0.40, 0.90, -0.22, 0.22)
+	bx("goods", -0.35, 0.35, 0.90, 0.95, -0.23, 0.23, Color("#f2eee4"))
+	# 覆着的厚白棉被（蓬松褶感，垂在左侧不挡前脸小红牌）
+	_oval("goods", Vector3(-0.04, 1.00, 0.0), Vector3(0.36, 0.095, 0.24), Color("#ebe4d5"), 12, 6)
+	bx("goods", -0.39, -0.22, 0.72, 1.00, -0.23, 0.24, Color("#e4dccb"))
+	# 小红木牌（「冰棍」字贴在前脸）
+	bx("sign_red", -0.18, 0.18, 0.62, 0.80, 0.218, 0.238)
+	# 推车扶手
+	for sz3: float in [-0.18, 0.18]:
+		tube("metal", PackedVector3Array([Vector3(0.34, 0.72, sz3), Vector3(0.56, 0.88, sz3)]), 0.014, 5)
+	tube("wood_light", PackedVector3Array([Vector3(0.56, 0.88, -0.20), Vector3(0.56, 0.88, 0.20)]), 0.018, 5)
+
+
+func _draw_bamboo_lounger() -> void:
+	# 交叉竹腿 + 扶手 + 微斜竹编座面与靠背
+	for sz: float in [-0.26, 0.26]:
+		tube("bamboo", PackedVector3Array([Vector3(-0.34, 0.0, sz), Vector3(0.28, 0.46, sz)]), 0.018, 5)
+		tube("bamboo", PackedVector3Array([Vector3(0.32, 0.0, sz), Vector3(-0.24, 0.50, sz)]), 0.018, 5)
+		tube("bamboo", PackedVector3Array([Vector3(-0.28, 0.52, sz), Vector3(0.26, 0.50, sz)]), 0.016, 5)
+	Kit.box_into(_tool("goods"), Vector3(0.62, 0.03, 0.48), Transform3D(Basis(Vector3.BACK, -0.10), Vector3(0.05, 0.36, 0.0)), Color("#cfb072"))
+	Kit.box_into(_tool("goods"), Vector3(0.56, 0.03, 0.48), Transform3D(Basis(Vector3.BACK, 0.72), Vector3(-0.30, 0.62, 0.0)), Color("#c5a464"))
+	for k: int in 4:
+		var ry: float = 0.46 + float(k) * 0.11
+		var rx: float = -0.18 - float(k) * 0.08
+		bx("bamboo", rx - 0.015, rx + 0.015, ry, ry + 0.02, -0.25, 0.25)
+
+
+func _draw_cabbage_cart() -> void:
+	# 两个大木铁车轮、车轴、前撑腿、拉车辕
+	for sz: float in [-0.42, 0.42]:
+		_ring_b("rubber", Vector3(0.0, 0.32, sz), 0.32, 0.028, Basis())
+		_ring_b("wood", Vector3(0.0, 0.32, sz), 0.27, 0.018, Basis())
+		for sp_i: int in 6:
+			var a := TAU * float(sp_i) / 6.0
+			tube("wood", PackedVector3Array([Vector3(0.0, 0.32, sz), Vector3(cos(a) * 0.27, 0.32 + sin(a) * 0.27, sz)]), 0.010, 4)
+	tube("metal", PackedVector3Array([Vector3(0.0, 0.32, -0.44), Vector3(0.0, 0.32, 0.44)]), 0.022, 6)
+	# 木板车厢
+	bx("wood", -0.64, 0.64, 0.40, 0.45, -0.38, 0.38)
+	for sz2: float in [-0.36, 0.36]:
+		bx("wood_light", -0.64, 0.64, 0.45, 0.62, sz2 - 0.02, sz2 + 0.02)
+	bx("wood_light", -0.64, -0.60, 0.45, 0.62, -0.38, 0.38)
+	for sz3: float in [-0.34, 0.34]:
+		tube("wood", PackedVector3Array([Vector3(0.64, 0.43, sz3), Vector3(1.18, 0.56, sz3)]), 0.024, 5)
+		bx("wood", 0.56, 0.61, 0.0, 0.42, sz3 - 0.02, sz3 + 0.02)
+	# 堆成小山的冬储大白菜（白帮 + 嫩绿菜叶）
+	var rows: Array = [
+		[0.54, 4, 3, 0.36],
+		[0.72, 3, 2, 0.28],
+		[0.88, 2, 1, 0.18],
+	]
+	for rw: Array in rows:
+		var ry: float = float(rw[0])
+		var nx: int = int(rw[1])
+		var nz: int = int(rw[2])
+		var xspan: float = float(rw[3])
+		for ix: int in nx:
+			for iz: int in nz:
+				var cx: float = -xspan + (float(ix) / maxf(1.0, float(nx - 1)) * xspan * 2.0 if nx > 1 else 0.0)
+				var cz: float = -0.18 + (float(iz) / maxf(1.0, float(nz - 1)) * 0.36 if nz > 1 else 0.0)
+				var col := Color("#b8cf88").lerp(Color("#94b562"), float((ix + iz) % 3) * 0.35)
+				_oval("goods", Vector3(cx, ry, cz), Vector3(0.145, 0.105, 0.115), col, 9, 5)
+				_oval("goods", Vector3(cx - 0.09, ry - 0.01, cz), Vector3(0.085, 0.075, 0.085), Color("#e5ecd0"), 8, 4)
+
+
+func _add_season_lantern(at: Vector3, top_y: float) -> void:
+	tube("metal", PackedVector3Array([Vector3(at.x, top_y, at.z), Vector3(at.x, at.y + 0.18, at.z)]), 0.008, 4)
+	_oval("lantern", at, Vector3(0.15, 0.18, 0.15), Color.WHITE, 12, 8)
+	bx("sign_ink", at.x - 0.075, at.x + 0.075, at.y + 0.16, at.y + 0.20, at.z - 0.075, at.z + 0.075)
+	bx("sign_ink", at.x - 0.075, at.x + 0.075, at.y - 0.20, at.y - 0.16, at.z - 0.075, at.z + 0.075)
+	cyl("goods", Vector3(at.x, at.y - 0.34, at.z), 0.02, 0.009, 0.15, 6, Color("#b82b24"))

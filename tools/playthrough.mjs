@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 通关机器人：两个「人」从配对、投胎一直玩到这一世走完，走的是真房间（main.ts 的 matchLoop，一秒十跳），
+// 通关机器人：两个「人」从配对、投胎一直玩到这一世走完，走的是真房间（room.ts 的 matchLoop，一秒十跳），
 // 发的是客户端会发的消息（MOVE 一跳一步地走过去、EXIT 换图、ACT、PASS、CHOOSE），所以量出来的是「真人大概要玩多久」。
 // 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、主线断档（很久碰不上一件主线）、报错（服务器回 ERROR）。
 //
@@ -256,7 +256,7 @@ function decide(s, P, partnerPlan) {
 
 function playLife(seed) {
   rngState = seed * 7919 + 13;
-  // 服务器里还有几处直接掷 Math.random（生在哪个年代、哪户人家的那颗种子，main.ts rpcLifelineJoin）：
+  // 服务器里还有几处直接掷 Math.random（生在哪个年代、哪户人家的那颗种子，rpc.ts rpcLifelineJoin）：
   // 一并按这一世的种子来，不然同一个 --seed 两回跑出来不是同一辈子，红了也没法照着重放
   let birth = (seed * 2654435761 + 97) >>> 0 || 1;
   Math.random = () => { birth = (Math.imul(birth, 1664525) + 1013904223) >>> 0; return birth / 4294967296; };
@@ -357,7 +357,7 @@ function playLife(seed) {
     // 事件
     if (w.event) {
       const pe = w.event;
-      // 认事件用键不用对象：房间每一跳交回来的是新的一份（main.ts roomPlain）
+      // 认事件用键不用对象：房间每一跳交回来的是新的一份（store.ts roomPlain）
       const peKey = pe.eventId + "@" + s.turn + ":" + w.slot + ":" + pe.roles.join(",");
       if (curEvent !== peKey) {
         curEvent = peKey; eventSince = seconds();

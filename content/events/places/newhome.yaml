@@ -117,3 +117,166 @@
   dissonance:
     text: 两个人在那垄葱的两头蹲着，忙的不是一样的活儿。起身的时候，都先伸手去扶对方。
     bond: { close: 0 }
+
+# ---------- 12-20：新家的日子（T-CNT-04） ----------
+# 新楼里的事写「换了地方以后还带着老楼的习惯」，不写新楼不好。对门来串门的，加 alone: false。
+
+- id: pl_nh_first_night
+  kind: solo
+  stage: middle
+  where: flat
+  when: [1110, 1320]
+  hint: 屋里还有一股漆味。
+  weight: 4
+  requires: { minAge: 30, maxAge: 33, flags: [home_own] }
+  title: 头一晚
+  text: 搬进来头一晚，箱子没拆完。你坐在地板上，听不见一点楼道里的声。
+  options:
+    - id: open
+      text: 拆开写着厨房的那箱
+      tags: [responsible]
+      effects: { self: { mood: 3, energy: -3 } }
+    - id: pace
+      text: 光脚把每间屋走一遍
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+    - id: sleep
+      text: 铺张褥子先睡
+      tags: [patient]
+      effects: { self: { energy: 6, mind: 1 } }
+
+- id: pl_nh_gate
+  kind: solo
+  stage: middle
+  where: garden
+  when: [480, 1080]
+  hint: 小区门口有人在填表。
+  weight: 3
+  requires: { minAge: 31, flags: [home_own], notFlags: [parent_gone] }
+  title: 登记
+  text: 爸妈头一回来新家，在小区门口让人拦下了，说得登记，写哪栋哪号。
+  options:
+    - id: fetch
+      text: 下楼去接
+      tags: [responsible]
+      effects: { self: { mood: 3, energy: -3 } }
+    - id: shout
+      text: 在阳台上喊一声
+      tags: [adventure]
+      effects: { self: { mood: 4, charm: 1 } }
+    - id: wait
+      text: 让他们自己填
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+
+- id: pl_nh_dog
+  kind: solo
+  stage: middle
+  where: garden
+  when: [930, 1140]
+  hint: 花园里有狗脖子上的铃铛声。
+  weight: 2
+  requires: { minAge: 32, flags: [home_own] }
+  title: 认得你的狗
+  text: 花园里遛狗的那位天天这个点儿来。狗认得你了，人还没说过话。
+  options:
+    - id: pet
+      text: 蹲下摸摸狗
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: hello
+      text: 问他狗叫什么
+      tags: [adventure]
+      effects: { self: { charm: 1 } }
+    - id: nod
+      text: 点个头走过去
+      tags: [solitude]
+      effects: { self: { mood: 1, energy: 2 } }
+
+- id: pl_nh_brick
+  kind: solo
+  stage: middle
+  where: garden
+  when: [600, 1080]
+  hint: 墙根的土让雨冲开了一块。
+  weight: 3
+  requires: { minAge: 32, flags: [home_own] }
+  title: 半截红砖
+  text: 花园的墙根露出半截红砖，上头有字。物业说是老厂的地基，没刨干净。
+  options:
+    - id: read
+      text: 蹲下认那几个字
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: ask
+      text: 跟物业多问两句
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 2 } }
+    - id: step
+      text: 拿脚把土踩实
+      tags: [solitude]
+      effects: { self: { mood: 1 } }
+
+- id: pl_nh_visit
+  kind: solo
+  stage: middle
+  where: flat
+  when: [600, 1080]
+  hint: 有人在花坛边上仰着头数楼层。
+  weight: 3
+  requires: { minAge: 31, flags: [home_own], alone: false }
+  title: 一个样的楼
+  text: 对门头一回来新家，在楼下转了三圈，说这几栋楼长得一个样。
+  options:
+    - id: down
+      text: 下楼去领
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -2 } }
+    - id: wave
+      text: 在阳台上挥件红衣服
+      tags: [adventure]
+      effects: { self: { mood: 5, charm: 1 } }
+    - id: wait
+      text: 把门开着等
+      tags: [patient]
+      effects: { self: { mood: 2, energy: 2 } }
+
+- id: pl_nh_swing
+  kind: mirror
+  stage: middle
+  where: garden
+  when: [1020, 1200]
+  hint: 花园里有铁链子响。
+  weight: 2
+  requires: { minAge: 31 }
+  title: 两架秋千
+  text: 小区花园里新安了两架秋千，漆还没干透。天快黑了，没有孩子。
+  options:
+    - id: sit
+      text: 坐上去荡两下
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+    - id: push
+      text: 站到后头推一把
+      tags: [gentle]
+      effects: { self: { charm: 1 } }
+    - id: look
+      text: 站着看它晃
+      tags: [patient]
+      effects: { self: { mood: 2, energy: 2 } }
+  resonance:
+    sit:
+      text: 两架秋千你高我低地荡。链子响得很，三楼有人推开窗，又关上了。
+      memory: 两架秋千
+      bond: { sync: 3, close: 2 }
+    push:
+      text: 都站到了后头，秋千上是空的。你们推了一把，看它自己荡了很久。
+      memory: 空秋千
+      bond: { sync: 3, close: 2 }
+    look:
+      text: 风把秋千吹得一晃一晃。你们看到路灯亮，裤子上都没沾着漆。
+      memory: 没干的漆
+      bond: { sync: 2, close: 1 }
+  dissonance:
+    text: 秋千荡起来又停下。回去洗手才看见，手心里都有一道绿漆。
+    bond: { close: 0 }

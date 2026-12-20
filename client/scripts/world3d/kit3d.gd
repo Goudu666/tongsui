@@ -330,41 +330,43 @@ const PROFILE := [
 	Vector4(0.27, 0.964, 0.859, -0.961),
 	Vector4(0.10, 0.99, 0.867, -1.0),
 	Vector4(-0.03, 0.981, 0.853, -0.994),
-	Vector4(-0.14, 0.966, 0.832, -0.964),
-	Vector4(-0.26, 0.927, 0.827, -0.907),
-	Vector4(-0.38, 0.872, 0.826, -0.835),
-	Vector4(-0.46, 0.818, 0.818, -0.755),
-	Vector4(-0.52, 0.765, 0.813, -0.66),
-	Vector4(-0.57, 0.716, 0.803, -0.56),
-	Vector4(-0.616, 0.668, 0.796, -0.46),
-	Vector4(-0.655, 0.621, 0.79, -0.36),
-	Vector4(-0.693, 0.571, 0.778, -0.253),
-	Vector4(-0.738, 0.512, 0.759, -0.116),
-	Vector4(-0.80, 0.423, 0.742, 0.044),
-	Vector4(-0.875, 0.316, 0.72, 0.217),
-	Vector4(-0.945, 0.19, 0.69, 0.377),
-	Vector4(-0.986, 0.083, 0.653, 0.46),
-	Vector4(-1.0, 0.0, 0.56, 0.56),
+	Vector4(-0.14, 0.963, 0.821, -0.963),
+	Vector4(-0.26, 0.933, 0.806, -0.903),
+	Vector4(-0.38, 0.89, 0.81, -0.833),
+	Vector4(-0.46, 0.85, 0.808, -0.731),
+	Vector4(-0.52, 0.811, 0.799, -0.633),
+	Vector4(-0.57, 0.767, 0.792, -0.534),
+	Vector4(-0.616, 0.724, 0.783, -0.442),
+	Vector4(-0.655, 0.677, 0.772, -0.334),
+	Vector4(-0.693, 0.619, 0.764, -0.244),
+	Vector4(-0.738, 0.555, 0.749, -0.118),
+	Vector4(-0.80, 0.461, 0.732, 0.047),
+	Vector4(-0.875, 0.336, 0.716, 0.225),
+	Vector4(-0.945, 0.195, 0.683, 0.366),
+	Vector4(-0.986, 0.086, 0.636, 0.465),
+	Vector4(-1.0, 0.0, 0.559, 0.559),
 ]
 
 
 ## 每个五官的高程都独立于头围，年龄变化和贴在曲面上的五官一起移动。
 static func _relief(x: float, y: float, mature: float, male: float, eye_y: float, nose_y: float, lip_y: float) -> float:
-	var bridge := smoothstep(0.0, 1.0, (eye_y + 0.13 - y) / (eye_y + 0.13 - nose_y))
+	# 鼻根在眼高处略向内，鼻梁用一条渐陡的弧线接到鼻尖。两边的鼻翼到嘴角只留微小高差。
+	var bridge := clampf((eye_y + 0.046 - y) / (eye_y + 0.046 - nose_y), 0.0, 1.0)
 	var tip := y - nose_y
-	var width := 0.102 + 0.037 * (1.0 - bridge) - 0.022 * exp(-tip * tip * 270.0)
-	var nose := (0.101 + 0.035 * mature + 0.02 * male) * bridge * exp(-x * x / (width * width))
-	nose *= smoothstep(-0.096, -0.005, tip)
-	nose += 0.017 * exp(-pow((x - 0.084) / 0.041, 2.0) - pow((tip + 0.044) / 0.036, 2.0))
+	var width := 0.093 + 0.037 * (1.0 - bridge) - 0.009 * exp(-tip * tip * 270.0)
+	var nose := (0.092 + 0.038 * mature + 0.016 * male) * bridge * bridge * (1.76 - 0.76 * bridge)
+	nose *= exp(-x * x / (width * width)) * smoothstep(-0.085, 0.009, tip)
+	nose += 0.008 * exp(-pow((x - 0.059) / 0.043, 2.0) - pow((tip + 0.041) / 0.034, 2.0))
 	var philtrum := y - lip_y
-	var mouth := (0.028 * exp(-pow((philtrum - 0.032) / 0.027, 2.0))
-		+ 0.024 * exp(-pow((philtrum + 0.026) / 0.023, 2.0))
-		- 0.015 * exp(-pow((philtrum + 0.086) / 0.039, 2.0))) * exp(-x * x * 48.0)
-	var orbit := exp(-pow((x - 0.36) / 0.252, 2.0))
+	var mouth := (0.024 * exp(-pow((philtrum - 0.026) / 0.035, 2.0))
+		+ 0.017 * exp(-pow((philtrum + 0.028) / 0.03, 2.0))
+		- 0.023 * exp(-pow((philtrum + 0.085) / 0.051, 2.0))) * exp(-x * x * 37.0)
+	# 眼眶外缘略后收，角膜位置向外鼓。颧弓撑起下眼睑，侧面能看到脸颊的转折。
+	var orbit := exp(-pow((x - 0.35) / 0.24, 2.0))
 	var lid := y - eye_y
-	var socket := -0.043 * exp(-pow((lid - 0.017) / 0.12, 2.0)) + 0.026 * exp(-pow(lid / 0.078, 2.0))
-	var cheek := exp(-pow((x - 0.454) / 0.231, 2.0) - pow((lid + 0.191) / 0.155, 2.0))
-	return nose + mouth + socket * orbit + (0.042 - male * 0.016) * cheek
+	var socket := -0.052 * exp(-pow((lid - 0.017) / 0.159, 2.0)) + 0.037 * exp(-pow(lid / 0.102, 2.0))
+	var cheek := exp(-pow((x - 0.42) / 0.24, 2.0) - pow((lid + 0.205) / 0.166, 2.0))
+	return nose + mouth + socket * orbit + (0.034 - male * 0.016) * cheek
 
 
 static func anime_head(r: Vector3, mature: float, girl: bool, landmarks: Vector3, detail: bool, senior: bool) -> ArrayMesh:
@@ -381,10 +383,10 @@ static func anime_head(r: Vector3, mature: float, girl: bool, landmarks: Vector3
 		var p := a.cubic_interpolate(PROFILE[k + 1], PROFILE[maxi(0, k - 1)], PROFILE[mini(PROFILE.size() - 1, k + 2)], float(j) / steps - k)
 		# 小孩颊肉饱满，青的下颌转角更低，梅的下半脸稍短。
 		var jaw := smoothstep(0.07, 0.87, -p.x)
-		var y := p.x * (1.0 + jaw * (0.071 * male - 0.047 * (1.0 - mature)))
-		var w := p.y * (1.0 + jaw * (0.046 * male + 0.105 * (1.0 - mature)))
+		var y := p.x * (1.0 + jaw * (0.038 * male + 0.014 - 0.086 * (1.0 - mature)))
+		var w := p.y * (1.0 + jaw * (0.026 * male - 0.038 + 0.107 * (1.0 - mature)))
 		if senior:
-			w *= 1.0 + 0.136 * smoothstep(0.37, 0.87, -y)
+			w *= 1.0 + 0.09 * smoothstep(0.37, 0.87, -y)
 		var center := (p.z + p.w) * 0.5
 		var flat := smoothstep(-0.86, -0.39, y) * (1.0 - smoothstep(0.15, 0.63, y))
 		for i in seg:
@@ -395,7 +397,7 @@ static func anime_head(r: Vector3, mature: float, girl: bool, landmarks: Vector3
 			var x := w * sin(phi) * r.x / r.y
 			var z := center + (p.z - center if c > 0.0 else center - p.w) * c
 			if c > 0.0 and j > 0 and j < rings:
-				z += (1.0 - c) * c * 0.28 * flat
+				z += (1.0 - c) * c * 0.29 * flat
 				z += _relief(absf(x), y, mature, male, landmarks.x, landmarks.y, landmarks.z) * smoothstep(0.1, 0.68, c) * smoothstep(-0.971, -0.81, p.x)
 			verts.append(Vector3(x, y, z) * r.y)
 	nrms.resize(verts.size())
@@ -429,8 +431,8 @@ static func ears(r: Vector3) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := [
 		[0.02,-0.102,0.71], [0.86,-0.064,0.8], [1.0,-0.012,0.91],
-		[0.93,0.018,1.0], [0.80,0.024,1.0], [0.68,-0.003,0.55],
-		[0.51,0.011,0.87], [0.36,-0.008,0.62], [0.01,-0.026,0.47],
+		[0.93,0.018,1.0], [0.80,0.024,1.0], [0.68,-0.003,0.68],
+		[0.51,0.011,0.87], [0.36,-0.008,0.72], [0.01,-0.026,0.57],
 	]
 	const SEG := 24
 	for side: float in [-1.0, 1.0]:
@@ -440,10 +442,11 @@ static func ears(r: Vector3) -> ArrayMesh:
 			var level: Array = rings[j]
 			for i in SEG:
 				var a := side * TAU * i / SEG
-				var u: float = sin(a) * level[0] * 0.123 * (1.0 + 0.18 * cos(a))
+				var u: float = sin(a) * level[0] * 0.129 * (1.0 + 0.215 * cos(a))
 				var h: float = cos(a) * level[0] * 0.183
-				var outer: float = r.x / r.y * 0.98 + h * 0.16 + u * 0.52 + level[1] * 0.83
-				var forward: float = 0.052 - u * 0.85 + level[1] * 0.55 - h * 0.26
+				var ridge := exp(-pow((h - 0.023 - 0.3 * u) / 0.038, 2.0)) * smoothstep(-0.09, 0.02, -u)
+				var outer: float = r.x / r.y * 0.98 + h * 0.21 + u * 0.52 + level[1] * 0.83 + 0.022 * ridge
+				var forward: float = 0.05 - u * 0.92 + level[1] * 0.55 - h * 0.305 + 0.018 * ridge
 				row.append(Vector3(side * outer, h - 0.235, forward) * r.y)
 			if j > 0:
 				for i in SEG:

@@ -12,6 +12,7 @@ extends Control
 signal finished(passed: bool)
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 
 var who := ""                 ## 名字（左上）
 var color := P.QING
@@ -154,7 +155,7 @@ func _draw() -> void:
 		if pk > 0.0:
 			var px := _x(float(score) + float(pull) * pk, ruler)
 			draw_line(Vector2(head, ruler.position.y), Vector2(px, ruler.position.y), pull_color, 12.0)
-			var ptxt := "%s%s %d %s" % [pull_who, "垫了" if unit == "块" else "拉了", pull, unit]
+			var ptxt := "%s%s %s" % [pull_who, "垫了" if unit == "块" else "拉了", Money.amount(pull, unit)]
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
 	# 差一点的那条线：灰旗子，数完了抖两下
@@ -164,7 +165,7 @@ func _draw() -> void:
 		_flag(Vector2(mx + shake, ruler.position.y), P.INK_SOFT, false)
 		if since > 0.0:
 			var gap := int(miss.need) - int(miss.have)
-			var txt := "差 %d %s" % [gap, unit]
+			var txt := "差 %s" % Money.amount(gap, unit)
 			var a := clampf(since / 0.25, 0.0, 1.0)
 			var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 			draw_string(f, Vector2(clampf(mx - tw / 2.0, 0.0, ruler.size.x - tw), ruler.position.y - 34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(P.MEI, a))
@@ -174,7 +175,9 @@ func _draw() -> void:
 		_flag(Vector2(lx, ruler.position.y), color if _crossed else P.INK, _crossed)
 	# 数字
 	if scored:
-		var num := str(int(floor(v + 0.001)))
+		# 钱按 ui/money.gd 的写法（成年以后按年算：200 → 6 万），分照旧
+		var shown: Array = Money.parts(floor(v + 0.001)) if unit == "块" else [str(int(floor(v + 0.001))), unit]
+		var num := str(shown[0])
 		var big := 64
 		var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 		var ux := w - 170.0
@@ -183,9 +186,9 @@ func _draw() -> void:
 		draw_string(f, Vector2(-nw / 2.0 + 3, 3), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(P.INK, 0.35))
 		draw_string(f, Vector2(-nw / 2.0, 0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, P.INK)
 		draw_set_transform(Vector2.ZERO)
-		draw_string(f, Vector2(ux + 6, 92), unit, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
+		draw_string(f, Vector2(ux + 6, 92), str(shown[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
 		if pull > 0 and _t > _dur:
-			draw_string(f, Vector2(ux + 6, 58), "+%d" % pull, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(pull_color, clampf((_t - _dur) / 0.3, 0.0, 1.0)))
+			draw_string(f, Vector2(ux + 6, 58), Money.signed_text(pull) if unit == "块" else "+%d" % pull, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(pull_color, clampf((_t - _dur) / 0.3, 0.0, 1.0)))
 	# 底下一行：发挥和托底
 	if since > 0.1:
 		var parts: Array = []

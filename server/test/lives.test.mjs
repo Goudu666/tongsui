@@ -61,7 +61,7 @@ function meet(s, r, id) {
   // 花钱的选项：钱不够灰着写差多少；选了扣积蓄
   const s = lifeAt(4, 42, MID, MID, ["own_shop"]);
   s.persons.qing.money = 12;
-  assert.match(meet(s, "qing", "lv_shop_second").take, /积蓄 12 块，要 30 块/);
+  assert.match(meet(s, "qing", "lv_shop_second").take, /积蓄 3600 块，要 9000 块/, "四十二岁：钱按年写（money.ts），12 → 3600、30 → 9000");
   s.persons.qing.money = 80;
   assert.ok(!meet(s, "qing", "lv_shop_second").take);
   assert.equal(G("worldChoose")(s, C, "qing", "take", false).error, null);

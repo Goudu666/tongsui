@@ -78,7 +78,7 @@
   weight: 3
   requires: { minAge: 19, maxAge: 21, flags: [loan] }
   title: 贷款单子
-  text: 放暑假，同宿舍的约着去爬山，住两晚，一人十二块。你的助学贷款单子还压在枕头底下。
+  text: 放暑假，同宿舍的约着去爬山，住两晚，车钱店钱一人一份。你的助学贷款单子还压在枕头底下。
   options:
     - id: go
       text: 跟着去
@@ -105,21 +105,21 @@
   stage: young
   weight: 4
   requires: { minAge: 23, maxAge: 28, flags: [send_home], notFlags: [no_job, laid_off] }
-  title: 多出来的三块
-  text: 干到第二年，工钱头一回涨了，一个月多出三块。你在灯底下算：照说好的，这三块里有一块是家里的。
+  title: 多出来的那点
+  text: 干到第二年，工钱头一回涨了。你在灯底下算：照说好的，多出来的里头有一份是家里的。
   options:
     - id: all
-      text: 三块全寄回去
+      text: 多出来的全寄回去
       tags: [responsible]
       cost: 2
       effects: { self: { mood: 3 }, flags: [rx_tp_sent_more] }
     - id: two
-      text: 寄两块，留一块
+      text: 寄一多半，留个零头
       tags: [gentle]
       cost: 1
       effects: { self: { mood: 2 }, flags: [rx_tp_sent_more] }
     - id: school
-      text: 留两块，买本技术书
+      text: 留下，买本技术书
       tags: [competitive]
       effects: { self: { mind: 0.4, energy: -6 } }
     - id: quiet
@@ -256,18 +256,18 @@
       tags: [competitive]
       effects: { self: { body: -0.3, mood: -2 }, money: 2, drop: [rx_tp_plaster] }
 
-# 收 tp_birthday：去过班长的生日。还是班长过生日、还是大伙凑钱，一人两块换成了一人十块。
+# 收 tp_birthday：去过班长的生日。还是班长过生日、还是大伙凑钱，一人两块换成了一人一份（成年以后钱按年写，正文不写死数，docs/MONEY.md）。
 # 不写同学聚会：m_class_reunion、pl_ac 的同学会、f_tal_plain_reunion（有人记得你垫过学费）已经有三件
 - id: tp_reunion
   kind: solo
   stage: middle
   weight: 9
   requires: { minAge: 33, flags: [fam_poor, rx_tp_came] }
-  title: 一人十块
-  text: 班长过生日，老同学凑钱买礼，一人十块。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」
+  title: 一人一份
+  text: 班长过生日，老同学凑钱买礼，一人一份。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」
   options:
     - id: insist
-      text: 硬把十块塞过去
+      text: 硬把自己那份塞过去
       tags: [competitive]
       cost: 10
       effects: { self: { charm: 0.5, mood: 2 }, drop: [rx_tp_came] }

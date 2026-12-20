@@ -30,9 +30,10 @@ const rpc = (name, body) => JSON.parse(T.rpcCall(name, JSON.stringify(body)));
 const D = () => T._debug();
 const S = D().S;
 const made = rpc("lifeline_create", { name: "小满" });
-assert.ok(made.lifelineId && made.code, "开得出人生线");
+assert.ok(made.lifelineId && made.solo === true && made.code === "", "开得出人生线：是「一个人过」的那种，没有配对码");
 const open = rpc("lifeline_open", { lifelineId: made.lifelineId, protocol: S.PROTOCOL_VERSION });
-assert.ok(open.matchId, "对门的电脑已经输了配对码，房间直接开");
+assert.ok(open.matchId, "对门由电脑陪着，房间直接开");
+assert.equal(typeof S.palThink, "function", "对门的电脑用的是服务器那一份（pal.ts）");
 assert.equal(T.joinMatch(open.matchId, JSON.stringify({ protocol: String(S.PROTOCOL_VERSION) })), true, "进得去房间");
 T.sendMsg(S.OP.ROLL, JSON.stringify({ confirm: true }));
 T._autopilot(true); // 「你」也交给电脑
@@ -64,4 +65,44 @@ const again = rpc("lifeline_open", { lifelineId: made.lifelineId, protocol: S.PR
 assert.ok(again.matchId, "重开页面后房间重新拉起来（存档里记的旧房间要清掉）");
 assert.equal(T.joinMatch(again.matchId, "{}"), true);
 assert.equal(T._debug().room.state.record.life.turn, turn, "从关掉的那一天接着过");
+assert.equal(T._debug().room.state.record.solo, "mei", "对门的座位是电脑的");
+
+// 2026-12-19 以前的存档：对门是个假用户（u-pal-…）、算两个人联机的线。打开时改成「一个人过」，接着过，不丢
+{
+  T._debug().saveNow();
+  flush();
+  const key = [...disk.keys()][0];
+  const old = JSON.parse(disk.get(key));
+  const OLD = "u-pal-000000000";
+  for (const [k, v] of Object.entries(old.items)) {
+    if (!k.startsWith("lifelines/")) continue;
+    v.value.members.mei = OLD;
+    delete v.value.solo;
+    v.value.code = "ABC123";
+    old.items[`my_lifelines/${OLD}/${v.value.id}`] = { value: { role: "mei", code: "ABC123" }, version: "v0", updateTime: 1 };
+  }
+  for (const [k, v] of Object.entries(old.items)) if (k.startsWith("my_lifelines/u-me-")) delete v.value.solo;
+  disk.set(key, JSON.stringify(old));
+  ({ T, flush } = boot());
+  const items = rpc("lifeline_list", {}).lifelines;
+  assert.equal(items.length, 1, "老存档还在大厅里");
+  assert.equal(items[0].solo, true, "认成一个人过的线");
+  const o2 = rpc("lifeline_open", { lifelineId: made.lifelineId, protocol: S.PROTOCOL_VERSION });
+  assert.equal(T.joinMatch(o2.matchId, "{}"), true, "老存档进得去");
+  const rec = T._debug().room.state.record;
+  assert.equal(rec.solo, "mei");
+  assert.ok(T._debug().S.palIsUser(rec.members.mei), "对门的座位交给了 pal.ts");
+  assert.equal(rec.life.turn, turn, "还是那一天");
+  T._autopilot(true);
+  let moved = 0;
+  for (let i = 0; i < 10 * 60 * 4; i++) {
+    const a0 = T._debug().room.state.record.life.world.actors.mei;
+    const x0 = a0 && a0.x;
+    T._debug().step();
+    const a1 = T._debug().room.state.record.life.world.actors.mei;
+    if (a1 && a1.x !== x0) moved++;
+    T.drain();
+  }
+  assert.ok(moved > 0 || T._debug().room.state.record.life.turn > turn, "老存档里对门的电脑接着过日子");
+}
 console.log(`✓ 网页单机版：投胎、过了 ${turn} 个日子、对门做了 ${palActs} 跳的事、没回错、存档能接着过`);

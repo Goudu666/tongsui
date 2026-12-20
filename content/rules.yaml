@@ -25,6 +25,11 @@ growth:
   # 上课学一样本事（带 learns 的行动，content/skills.yaml）：底子那一项最少按这个数算。
   # 成年以后属性多半顶着 room，别的事只剩 floor 那一点；学一样新东西，再满的人也还学得进去
   learnFloor: 0.35
+  # 越到顶越难长：过了 from（十分制）以后，长的再乘一个从 1 往 floor 走的数，到 10 正好是 floor；pow 是弯的程度（1 是直线）。
+  # 12-19 balance 300 世：青年结束 48.5% 的人心智顶到 95 以上，中年 59%，老年魅力也有六成；往后「+心智」全是空的。
+  # 从 87 起收：童年、少年的关口和线（最高到市重点 87）一分不动。改了以后 9.8% / 16.5%。
+  # 动这三个数要重摆二十二岁以后的高线：tools/lines.mjs 按名次对（docs/GROWTH.md 5.7）
+  top: { from: 8.7, floor: 0.03, pow: 3 }
   bornWeight: 0.4       # 底子里出身占多少：1 = 完全看出生时的属性，0 = 人人一样（按平均数算）
   plasticity:
     childhood: { body: 1.0, mind: 1.0, charm: 1.0, luck: 1.0 }

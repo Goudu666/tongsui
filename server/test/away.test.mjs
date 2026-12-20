@@ -43,6 +43,11 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   assert.equal(sceneOf(life(25, { qing: ["left_city", "came_back"] }), "qing"), "building", "回来了就在家");
   assert.equal(sceneOf(life(23, { qing: ["uni_away"] }), "qing"), "building", "念完书没留在外地");
   assert.equal(sceneOf(life(33, { qing: ["home_own"] }), "qing"), "newhome", "买了房住新家");
+  // 客户端晚上照 WORLD 的 tracks[r].bed 指回家的路：和醒来的那张床是同一张
+  const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
+  assert.deepEqual(beds(life(8)), ["bed_qing", "bed_mei"], "小时候各回各家");
+  assert.deepEqual(beds(life(19, { qing: ["uni_away"] })), ["rent_bed", "bed_mei"], "在外地的回出租屋");
+  assert.deepEqual(beds(life(33, { mei: ["home_own"] })), ["bed_qing", "new_bed"], "买了房的回新家");
   // 外地的日程在外地那张图上
   const tr = (flags, age) => G("lifeTrack")(C, { flags }, age);
   for (const [f, age, sp] of [["uni_away", 19, "away_gate"], ["uni_abroad", 19, "away_gate"], ["army", 19, "away_work"], ["left_city", 30, "away_work"]]) {
@@ -52,7 +57,7 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   // 外地那一片过得了日子：吃、洗、睡、念书、长身体、长魅力都有地方
   const there = C.map.spots.filter((p) => p.scene === "away" || p.scene === "rental").flatMap((p) => p.actions);
   for (const a of ["eat", "wash", "sleep", "read", "ball", "chat", "club_campus", "letter"]) assert.ok(there.includes(a), `外地缺 ${a}`);
-  console.log("✓ 醒来：外地那条路的在出租屋（念书、出国、当兵、上班）/ 回来了、念完了在家 / 买了房在新家 / 外地那一片吃住学玩都有");
+  console.log("✓ 醒来：外地那条路的在出租屋（念书、出国、当兵、上班）/ 回来了、念完了在家 / 买了房在新家 / WORLD 里报今晚回哪张床 / 外地那一片吃住学玩都有");
 }
 
 // ---------- 2. 路上的时间 ----------

@@ -220,6 +220,15 @@ func _menu() -> void:
 	line.sk[0].n = 0
 	_check(GoalPanel.skill_text(line) == "会外语的低 5 分", "都没上：说挪得多的：%s" % GoalPanel.skill_text(line))
 	_check(GoalPanel.skill_text({"id": "x", "unit": "分"}) == "", "没有本事挪得动：不说")
+	# 对门走了：纸带右边不再留 TA 那一头（实机 12-20：七十岁对门已经空了，纸带上还写着「不走这条 · 阿蘅」）
+	_check(GoalPanel.shows_both(false, 1000.0), "两个人都在、够宽：两头都写")
+	_check(not GoalPanel.shows_both(false, 700.0), "太窄：只写我的")
+	_check(not GoalPanel.shows_both(true, 1000.0), "对门走了：只写我的")
+	var Main = load("res://scripts/main.gd")
+	_check(Main.partner_gone({"qing": {"x": 1}, "mei": null}, "qing", "mei"), "WORLD 里 TA 那一格是空的：走了")
+	_check(not Main.partner_gone({"qing": {"x": 1}, "mei": {"x": 2}}, "qing", "mei"), "两个人都在")
+	_check(not Main.partner_gone({}, "qing", "mei"), "WORLD 还没到：不算走了")
+	_check(not Main.partner_gone({"qing": {"x": 1}}, "qing", "mei"), "没带 TA 那一格（旧服务器、离线逛逛）：不算走了")
 	var goal := {"id": "m_rise", "title": "站住脚", "lines": [line], "also": {"id": "mk", "title": "孩子上学", "lines": []}}
 	_check(ActionText.learn_gain(goal, "license") == "学成「站住脚」低 4 分", "按钮上：%s" % ActionText.learn_gain(goal, "license"))
 	_check(ActionText.learn_gain(goal, "taiji") == "", "挪不动眼前这道关的不说")

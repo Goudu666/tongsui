@@ -18,6 +18,7 @@ const Wish := preload("res://scripts/ui/wish_card.gd")
 
 var goal: Variant = null        ## 我的 { id, title, age, turns, lines:[{id,text,by,unit,have,need,ok}] }，没有带线的关口了是 null
 var their_goal: Variant = null  ## 对门的。两个人的关口可能不一样（一个辍学了、一个去了外地）
+var alone := false  ## 对门走了：右边 TA 那一头不留了（原来还写着「不走这条 · 阿蘅」），尺子让出来给我的线
 var my_color := P.QING
 var their_color := P.MEI
 var their_name := "TA"
@@ -75,10 +76,15 @@ func _process(delta: float) -> void:
 			_gain = 0.0
 			_have = real
 			queue_redraw()  # 「+0.9」那一帧拿掉
-	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size]
+	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size, alone]
 	if animating or sig != _sig:
 		_sig = sig
 		queue_redraw()
+
+
+## 纸带右边留不留对门那一头：太窄（小屏加刘海）就只写我的，对门只剩尺上的空心点；对门走了也不留
+static func shows_both(gone: bool, width: float) -> bool:
+	return not gone and width >= BAND_W + SIDE * 2.0 + 170.0
 
 
 ## 这条线上我有多少：服务器给了带一位小数的 hx 就用它（攒着的零点几分也让尺上的点挪一挪），没有就是整数 have
@@ -317,7 +323,7 @@ func _draw() -> void:
 	var side := SIDE
 	var x0 := band + 24.0
 	var tx := size.x - 44.0 - side
-	var both := size.x >= band + side * 2.0 + 170.0  ## 太窄（小屏加刘海）就只写我的，对门只剩尺上的空心点
+	var both := shows_both(alone, size.x)
 	if not both:
 		tx = size.x - 44.0
 	# 靠左：我。实心点 + 我的分 / 线

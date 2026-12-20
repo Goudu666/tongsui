@@ -195,6 +195,23 @@ func _initialize() -> void:
 	r.line = -1
 	check(not r.passed(), "不看分的路不盖「过线」")
 	r.free()
+	# 揭晓：差一点的那条和走的这条不是一个单位（走的看积蓄、差的看体魄），不往这把尺上画，底下那句用它自己的单位说
+	var near_body := {"option": "walk", "have": 74, "need": 78, "unit": "分", "label": "体魄", "text": "每天自己下楼走一圈"}
+	check(not Reveal.miss_on_ruler(near_body, "块"), "看体魄的线不画在积蓄的尺上")
+	check(Reveal.miss_tail(near_body, "块") == "够不着「每天自己下楼走一圈」：体魄差 4 分", "用它自己的单位说：%s" % Reveal.miss_tail(near_body, "块"))
+	check(Reveal.miss_on_ruler(near_body, "分") and Reveal.miss_tail(near_body, "分") == "够不着「每天自己下楼走一圈」", "同一把尺上的照旧：灰旗子上写差多少")
+	var near_cash := {"option": "study", "have": 70, "need": 80, "unit": "块", "label": "积蓄", "text": "脱产去念个文凭"}
+	check(not Reveal.miss_on_ruler(near_cash, "分") and Reveal.miss_tail(near_cash, "分") == "够不着「脱产去念个文凭」：积蓄差 %s" % Reveal.Money.text(10), "反过来也一样：%s" % Reveal.miss_tail(near_cash, "分"))
+	check(Reveal.miss_on_ruler({"need": 78, "have": 74, "text": "x"}, "分"), "旧服务器的 near 不带单位：当同一把尺")
+	check(not Reveal.miss_on_ruler({}, "分") and Reveal.miss_tail({}, "分") == "", "没有差一点的：不画不说")
+	var rm := Reveal.new()
+	rm.score = 207
+	rm.unit = "块"
+	rm.line = 125
+	rm.miss = near_body
+	rm._ready()
+	check(absf(rm._hi - 207.0 * 1.12) < 0.01, "尺子的长短不被另一个单位的数带着走（%s）" % str(rm._hi))
+	rm.free()
 	check(Report.has_stage([[0, 3, "childhood", 1, 1, 1, 1, 1, 1]], "childhood") and not Report.has_stage([], "teen"), "成长账里有没有这一段")
 
 	if fails == 0:

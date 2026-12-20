@@ -121,6 +121,9 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	j.clear()
 	props.clear()
 	_pose.clear()
+	# 两人同框时错开第一次眨眼，也避免换年龄时继承半闭的眼睛。
+	_blink_t = 2.67 if role == "mei" else 1.84
+	_blink = 0.0
 	_look = Vector2.ZERO
 	_tail = null
 	_loose_hair = null
@@ -235,10 +238,15 @@ func _outline(m: ShaderMaterial, c: Color, st: Dictionary, scale := 1.0) -> void
 
 ## 鼻尖、唇缝和眼睛按头半径定位。浮雕和面部彩绘共用同一组锚点。
 func _features(girl: bool) -> Vector3:
-	var young: float = {"childhood": 1.0, "teen": 0.32, "old": -0.12}.get(stage, 0.0)
-	var soft := (1.0 if girl else 0.0) * (1.0 - young)
-	return Vector3(-0.127 - 0.046 * soft - 0.118 * young,
-		-0.466 + 0.016 * soft + 0.024 * young, -0.669 + 0.029 * soft + 0.059 * young)
+	# 童年眼位低。青的眉骨离眼睑近，鼻梁和下庭稍长。
+	var v: Vector3 = {
+		"childhood": Vector3(-0.236, -0.478, -0.646),
+		"teen": Vector3(-0.176, -0.49, -0.659) if girl else Vector3(-0.156, -0.506, -0.692),
+		"young": Vector3(-0.151, -0.501, -0.679) if girl else Vector3(-0.123, -0.522, -0.712),
+		"middle": Vector3(-0.145, -0.503, -0.68) if girl else Vector3(-0.118, -0.519, -0.706),
+		"old": Vector3(-0.132, -0.49, -0.668) if girl else Vector3(-0.115, -0.521, -0.69),
+	}.get(stage, Vector3(-0.18, -0.46, -0.65))
+	return v
 
 
 func _face_mat(lk: Dictionary) -> ShaderMaterial:
@@ -251,38 +259,44 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	var sk := Color(str(lk.get("skin", SKIN.to_html())))
 	var landmarks := _features(girl)
 	m.set_shader_parameter("radius", _spec.hr)
-	var complexion := sk * (Color(1.0, 0.963, 0.971) if girl else Color(0.994, 0.93, 0.926))
+	var complexion := sk * (Color(1.023, 1.004, 1.008) if girl else Color(1.018, 0.99, 0.98))
 	if stage == "old":
-		complexion *= Color(0.97, 0.94, 0.906)
+		complexion *= Color(0.985, 0.951, 0.925)
 	m.set_shader_parameter("skin", complexion)
-	var ew: float = {"childhood": 0.213, "teen": 0.205, "young": 0.20, "middle": 0.189, "old": 0.183}.get(stage, 0.20)
-	var et: float = {"childhood": 0.157, "teen": 0.127, "young": 0.117, "middle": 0.12, "old": 0.12}.get(stage, 0.117)
-	m.set_shader_parameter("eye_w", ew * (0.87 if folk else 1.0))
-	m.set_shader_parameter("eye_t", et * (1.0 if girl or kid else 0.72) * (0.82 if folk else 1.0))
+	# 眼裂长宽不同比例，避免只把同一个五官等比缩放。
+	var size: Vector2 = {
+		"childhood": Vector2(0.21, 0.155),
+		"teen": Vector2(0.214, 0.138) if girl else Vector2(0.21, 0.112),
+		"young": Vector2(0.211, 0.129) if girl else Vector2(0.207, 0.103),
+		"middle": Vector2(0.206, 0.13) if girl else Vector2(0.204, 0.108),
+		"old": Vector2(0.192, 0.133) if girl else Vector2(0.185, 0.102),
+	}.get(stage, Vector2(0.195, 0.12))
+	m.set_shader_parameter("eye_w", size.x * (0.84 if folk else 1.0))
+	m.set_shader_parameter("eye_t", size.y * (0.8 if folk else 1.0))
 	m.set_shader_parameter("eye_h", landmarks.x)
-	m.set_shader_parameter("eye_gap", 0.372 if kid else (0.335 if girl else 0.337))
-	m.set_shader_parameter("tilt", 0.011 if kid else (0.092 if girl else 0.185))
+	m.set_shader_parameter("eye_gap", 0.368 if kid else (0.351 if girl else 0.354))
+	m.set_shader_parameter("tilt", 0.016 if kid else (0.118 if girl else 0.145))
 	m.set_shader_parameter("lash", 1.0 if girl else 0.0)
-	m.set_shader_parameter("iris_size", (1.0 if not folk else 0.92) * {"childhood": 1.12, "middle": 0.95, "old": 0.9}.get(stage, 1.0))
-	m.set_shader_parameter("brow_arch", 0.31 if girl else 0.13)
-	m.set_shader_parameter("brow_w", 0.92 if girl or kid else 1.38)
+	m.set_shader_parameter("iris_size", (1.0 if not folk else 0.93) * {"childhood": 1.09, "teen": 1.035, "middle": 0.945, "old": 0.914}.get(stage, 1.0))
+	m.set_shader_parameter("brow_arch", 0.22 if girl else 0.115)
+	m.set_shader_parameter("brow_w", 0.771 if kid else (0.885 if girl else 1.19))
 	m.set_shader_parameter("nose_h", landmarks.y)
 	m.set_shader_parameter("mouth_h", landmarks.z)
-	m.set_shader_parameter("mouth_w", 0.124 if kid else (0.149 if girl else 0.176))
+	m.set_shader_parameter("mouth_w", 0.124 if kid else (0.149 if girl else 0.174))
 	m.set_shader_parameter("mole", role == "mei" and not kid)
 	# 眼珠：青是青绿（上深下透亮），梅是琥珀；街坊是普通的褐色
 	var iris: Array = [Color(0.15, 0.1, 0.08), Color(0.5, 0.36, 0.24)]
 	if role == "qing":
-		iris = [Color("#292442"), Color("#66ccbd")]
+		iris = [Color("#222040"), Color("#32a2b7")]
 	elif role == "mei":
-		iris = [Color("#58223d"), Color("#ff9947")]
+		iris = [Color("#511a34"), Color("#ec753b")]
 	if stage == "old":
 		iris[1] = (iris[1] as Color).darkened(0.15)  # 老了眼珠的颜色沉一点、柔一点
 	m.set_shader_parameter("iris_dark", iris[0])
 	m.set_shader_parameter("iris_light", iris[1])
 	var age: float = {"childhood": 0.0, "teen": 0.1, "young": 0.2, "middle": 0.56, "old": 0.9}.get(stage, 0.2)
 	m.set_shader_parameter("age", age)
-	var bl: float = 0.66 if kid else (0.59 if girl else 0.162)
+	var bl: float = 0.59 if kid else (0.398 if girl else 0.134)
 	if stage == "old":
 		bl *= 0.7
 	elif stage == "middle":
@@ -290,12 +304,12 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("blush", bl * (0.7 if folk else 1.0))
 	var hc := _hair_col(lk)
 	var grey := hc.get_luminance() > 0.5
-	m.set_shader_parameter("brow_col", hc.darkened(0.54 if grey else 0.10))
-	m.set_shader_parameter("line_col", Color("#491e32" if girl else "#282238").lerp(hc, 0.15))
-	m.set_shader_parameter("lip", Color("#c45157" if girl else "#a45952"))
-	m.set_shader_parameter("blush_col", Color(1.0, 0.52, 0.5))
+	m.set_shader_parameter("brow_col", hc.darkened(0.56 if grey else 0.0).lerp(Color("#54243a" if girl else "#342337"), 0.55))
+	m.set_shader_parameter("line_col", Color("#331427" if girl else "#181427").lerp(hc, 0.15))
+	m.set_shader_parameter("lip", Color("#d35861" if girl else "#ad5554"))
+	m.set_shader_parameter("blush_col", Color(1.0, 0.516, 0.516))
 	m.set_shader_parameter("smile", 0.6)
-	# 脸上的明暗：一大片柔的渐变，交界往后挪（脸大半在亮面），交界上一道暖红透光
+	# 正面的明暗分界由头部朝向决定，耳侧与后颈仍跟随网格法线。
 	m.set_shader_parameter("soft", clampf(float(st.soft) * 2.5, 0.14, 0.6))
 	m.set_shader_parameter("band", minf(float(st.band), 0.0) - 0.12)
 	m.set_shader_parameter("sss", 0.14)
@@ -304,7 +318,7 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("rim", float(st.rim))
 	m.set_shader_parameter("sat", float(st.sat))
 	m.set_shader_parameter("paper", float(st.paper))
-	_outline(m, sk * Color(0.92, 0.55, 0.58), st, 0.47)
+	_outline(m, sk * Color(0.43, 0.30, 0.47), st, 0.54)
 	return m
 
 
@@ -574,7 +588,7 @@ func _build_body() -> void:
 	var neck_m: ShaderMaterial = skin.duplicate()
 	neck_m.set_shader_parameter("base", sk_col * Color(0.9, 0.8, 0.79))
 	# 颈根向斜方肌展开，后颈向颅底倾斜；下颌挡住的半边压一层暖影。
-	var nr: float = s.hr * (0.258 if girl else 0.313)
+	var nr: float = s.hr * (0.239 if girl else 0.301)
 	var neck_length: float = s.neck
 	var neck_rows := [
 		[-0.024, nr * 1.53, nr * 1.19, 0, -0.005, 0.78],
@@ -1345,16 +1359,16 @@ func _hair_mat(col: Color, kind := "") -> ShaderMaterial:
 		m.set_shader_parameter("ring_amt", 0.58)
 	elif cool:
 		if role == "qing":
-			base = Color("#383c57")
-		m.set_shader_parameter("tip_col", base.lerp(Color("#716687"), 0.56))
-		m.set_shader_parameter("spec_col", base.lerp(Color("#a0bedc"), 0.88))
+			base = Color("#202844")
+		m.set_shader_parameter("tip_col", base.lerp(Color("#4b5790"), 0.56))
+		m.set_shader_parameter("spec_col", base.lerp(Color("#87c3ff"), 0.88))
 		m.set_shader_parameter("shade_tint", Color("#acb4db"))
 		m.set_shader_parameter("ring_amt", 0.59)
 	else:
 		if role == "mei":
-			base = Color("#783f45")
-		m.set_shader_parameter("tip_col", base.lerp(Color("#ca6c4f"), 0.56))
-		m.set_shader_parameter("spec_col", base.lerp(Color("#ffba91"), 0.88))
+			base = Color("#642235")
+		m.set_shader_parameter("tip_col", base.lerp(Color("#c73747"), 0.56))
+		m.set_shader_parameter("spec_col", base.lerp(Color("#ff9cba"), 0.88))
 		m.set_shader_parameter("shade_tint", Color("#dfadca"))
 		m.set_shader_parameter("ring_amt", 0.55)
 	m.set_shader_parameter("base", base)
@@ -1648,7 +1662,7 @@ func _face(delta: float, target: Dictionary) -> void:
 	var smile := float(target.get("smile", 0.55))
 	if emote == "" and loop == "" and not asleep:
 		var quiet := role == "qing" and stage in ["teen", "young"]
-		smile = (0.14 if quiet else 0.46) + 0.19 * sin(1.33 * _t) + 0.23 * absf(look_partner)
+		smile = (0.035 if quiet else 0.363) + 0.154 * sin(1.33 * _t) + 0.23 * absf(look_partner)
 	face_mat.set_shader_parameter("smile", smile)
 	face_mat.set_shader_parameter("open", float(target.get("open", 0.0)))
 	face_mat.set_shader_parameter("happy", float(target.get("happy", 0.0)))
@@ -1910,7 +1924,7 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		_leg_ik(p, "l" if i == 0 else "r", 1.0 if i == 0 else -1.0, Vector3(lg[0], s.ankle + float(lg[2]), lg[1]), lg[3], 0.16 if not girl else 0.04)
 	# 胳膊顺着往下垂（肩歪了也垂直），手松松地弯着；小孩手前后晃
 	var tilt := roll + sz
-	var breath := sin(_t * 2.1)
+	var breath := sin(_t * 2.1 + (0.96 if girl else 0.0))
 	var fidget := sin(_t * 1.7 + seed) * 0.12 if kid else (0.067 * w + breath * 0.012)
 	p.sh_l = Vector3(0.04 + fidget, 0, (0.07 if girl else 0.09) - tilt + breath * 0.008)
 	p.sh_r = Vector3(0.04 - fidget, 0, -(0.07 if girl else 0.09) - tilt - breath * 0.008)
@@ -1921,7 +1935,11 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	p.hand_r = Vector3(-0.15, 0, -0.12)
 	# 头：放平（抵掉身子的歪），偶尔往旁边瞟一眼再转回来
 	var gl := smoothstep(0.6, 0.9, sin(_t * 0.29 + seed * 1.7)) - smoothstep(0.6, 0.9, sin(_t * 0.21 + seed * 0.6))
-	p.neck = (p.neck as Vector3) + Vector3(-0.03 * absf(gl) + breath * 0.006, sin(_t * 0.37) * 0.05 - face_dir * 0.2 + gl * 0.42, -tilt * 0.7 + w * (0.067 if girl else 0.033) + gl * 0.055)
+	var incline := (-0.041 if girl else 0.024) if stage in ["teen", "young"] else 0.0
+	p.neck = (p.neck as Vector3) + Vector3(
+		incline * 0.4 - 0.03 * absf(gl) + breath * 0.009,
+		sin(_t * 0.37) * 0.05 - face_dir * 0.2 + gl * 0.42,
+		-tilt * 0.7 + w * (0.067 if girl else 0.033) + gl * 0.055 + incline)
 
 
 ## 每个岁数、男女走路的样子（幅度都是弧度 / 身高、腿长的几分之几）

@@ -72,12 +72,13 @@ var look: Dictionary = {}  ## 街坊用：不用 LOOKS，自己给一套（同�
 var height := 1.12
 var j: Dictionary = {}     ## 关节名 → Node3D
 var face_mat: ShaderMaterial
-var props: Dictionary = {} ## 手上的东西：book / bowl / box / rod / ball
+var props: Dictionary = {} ## 手上的东西：book / bowl / box / rod / ball / umbrella
 var _pose: Dictionary = {} ## 现在各关节的角度（平滑过去）
 var _yaw := 0.0
 var _t := 0.0
 var _blink_t := 2.0
 var _blink := 0.0
+var _look := Vector2.ZERO  ## 当前平滑后的眼神偏移（传给 face_mat 的 look）
 var _spec: Dictionary = {}
 var _hip_y := 0.5
 var _bob := 0.0
@@ -100,6 +101,8 @@ var emote_t := 0.0
 var asleep := false
 var pass_phase := 0.0      ## 对踢：0 = 正好轮到我出脚
 var speed := 1.0           ## 走路快慢（街坊慢一点）
+var umbrella := false      ## 雨天举伞（默认关；非睡觉、非冲突重动作时显现）
+var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默认 0）
 
 
 func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
@@ -111,6 +114,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	j.clear()
 	props.clear()
 	_pose.clear()
+	_look = Vector2.ZERO
 	_tail = null
 	height = float(look.get("height", HEIGHT[stage]))
 	if role == "mei" and p_look.is_empty():
@@ -1256,6 +1260,66 @@ func _build_props() -> void:
 	_mesh(ball, Kit.ellipsoid(Vector3.ONE * br * 1.01, 6, 4), _toon(Color("#2B2A33")), Vector3(0, br, 0)).scale = Vector3(0.45, 0.45, 1.0)
 	ball.set_meta("r", br)
 	props.ball = ball
+	# 日漫风半透明青梅雨伞（默认隐藏，挂在右手手心；10 段极简圆顶不压帧率）
+	var umb := Node3D.new()
+	umb.name = "umbrella"
+	umb.position = Vector3(0.0, -float(s.hand) * 0.4, 0.02)
+	hand.add_child(umb)
+	var ur: float = height * (0.37 if stage == "childhood" else 0.34)
+	var uh: float = ur * 0.29
+	var ulen: float = height * 0.49 + 0.16
+	var shaft_pts := PackedVector3Array([
+		Vector3(0.0, -0.10, -0.05),
+		Vector3(0.0, -0.125, -0.025),
+		Vector3(0.0, -0.10, 0.0),
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(0.0, ulen + 0.032, 0.0),
+	])
+	var h_col := Color("#2B6E68") if role == "qing" else (Color("#B44C62") if role == "mei" else Color("#7A6858"))
+	var h_mat := StandardMaterial3D.new()
+	h_mat.albedo_color = h_col
+	h_mat.roughness = 0.58
+	h_mat.metallic_specular = 0.25
+	var h_mi := _mesh(umb, Kit.tube(shaft_pts, 0.0085, 6, 0.006), h_mat)
+	h_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tip_mi := _mesh(umb, Kit.ellipsoid(Vector3(0.014, 0.011, 0.014), 8, 5), h_mat, Vector3(0.0, ulen + 0.014, 0.0))
+	tip_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var canopy_rings: Array = [
+		[ulen - uh, ur, ur],
+		[ulen - uh * 0.60, ur * 0.84, ur * 0.84],
+		[ulen - uh * 0.25, ur * 0.56, ur * 0.56],
+		[ulen - uh * 0.04, ur * 0.20, ur * 0.20],
+		[ulen, 0.014, 0.014],
+	]
+	var c_tint := Color(0.60, 0.85, 0.88, 0.72)
+	if role == "mei":
+		c_tint = Color(0.96, 0.72, 0.78, 0.74)
+	elif role != "qing":
+		c_tint = Color(0.82, 0.90, 0.95, 0.66)
+	var c_mat := StandardMaterial3D.new()
+	c_mat.albedo_color = c_tint
+	c_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	c_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	c_mat.roughness = 0.26
+	c_mat.metallic_specular = 0.35
+	c_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var c_mi := _mesh(umb, Kit.loft(canopy_rings, 10, false, true), c_mat)
+	c_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rt := SurfaceTool.new()
+	rt.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hub := Vector3(0.0, ulen - uh * 0.14, 0.0)
+	for i in 10:
+		var ang := TAU * float(i) / 10.0
+		var mid_pt := Vector3(sin(ang) * ur * 0.56, ulen - uh * 0.25, cos(ang) * ur * 0.56)
+		var rim_pt := Vector3(sin(ang) * ur, ulen - uh, cos(ang) * ur)
+		Kit.tube_into(rt, PackedVector3Array([hub, mid_pt, rim_pt]), 0.0028, 4, 0.0020)
+	var rib_mat := StandardMaterial3D.new()
+	rib_mat.albedo_color = Color("#E4E0D9")
+	rib_mat.roughness = 0.42
+	rib_mat.metallic = 0.25
+	var rib_mi := _mesh(umb, rt.commit(), rib_mat)
+	rib_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	props.umbrella = umb
 	for k in props:
 		props[k].visible = false
 
@@ -1270,6 +1334,18 @@ func _process(delta: float) -> void:
 		_pose_lite()
 
 
+func _use_umbrella() -> bool:
+	if not umbrella or asleep:
+		return false
+	if walking:
+		return true
+	if loop != "":
+		return loop in ["sit", "gaze", "talk"]
+	if emote != "":
+		return emote == "sad"
+	return true
+
+
 func animate(delta: float) -> void:
 	if j.is_empty():
 		return
@@ -1278,6 +1354,19 @@ func animate(delta: float) -> void:
 	if emote != "":
 		emote_t += delta
 	var target := _target_pose()
+	if _use_umbrella():
+		# 温和抬起右臂举伞（保留走路时左手摆动与步态，不覆盖睡觉与重动作）
+		var sway_x := sin(_t * 1.4) * 0.018 + (sin(phase * TAU) * 0.03 if walking else 0.0)
+		target["sh_r"] = Vector3(-0.44 + sway_x, 0.0, -0.22)
+		target["el_r"] = Vector3(-1.18, 0.0, 0.0)
+		target["hand_r"] = Vector3(0.08, 0.0, 0.0)
+		target["umb_on"] = true
+	if absf(look_partner) > 0.02 and not asleep and not walking and loop == "" and emote == "":
+		# 空闲站立时，轻微把头部朝向和眼珠视线偏向对门
+		var lp := clampf(look_partner, -1.0, 1.0)
+		var nk: Vector3 = target.get("neck", Vector3.ZERO)
+		target["neck"] = nk + Vector3(0.0, lp * 0.24, -lp * 0.03)
+		target["look"] = Vector2(lp * 0.72, 0.04)
 	var k := 1.0 - exp(-delta * (30.0 if walking else 10.0))  # 走路跟得紧：慢半拍脚就会在地上打滑
 	for name in target:
 		var v: Variant = target[name]
@@ -1329,10 +1418,16 @@ func _face(delta: float, target: Dictionary) -> void:
 	var b := clampf(_blink * 2.2 - 0.2, 0.0, 1.0)
 	if target.has("blink"):
 		b = float(target.blink)
-	face_mat.set_shader_parameter("blink", b)
-	face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)))
-	face_mat.set_shader_parameter("open", float(target.get("open", 0.0)))
-	face_mat.set_shader_parameter("happy", float(target.get("happy", 0.0)))
+	var want_look: Vector2 = target.get("look", Vector2.ZERO)
+	_look = _look.lerp(want_look, 1.0 - exp(-delta * 7.0))
+	if not _look.is_finite():
+		_look = Vector2.ZERO
+	if face_mat != null:
+		face_mat.set_shader_parameter("blink", b)
+		face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)))
+		face_mat.set_shader_parameter("open", float(target.get("open", 0.0)))
+		face_mat.set_shader_parameter("happy", float(target.get("happy", 0.0)))
+		face_mat.set_shader_parameter("look", _look)
 
 
 func _swing_tail(delta: float) -> void:
@@ -1377,8 +1472,23 @@ func _swing_tail(delta: float) -> void:
 
 func _place_props(target: Dictionary) -> void:
 	var want: String = str(target.get("prop", ""))
+	var show_umb := bool(target.get("umb_on", false)) and props.has("umbrella")
 	for k in props:
-		props[k].visible = k == want
+		props[k].visible = (k == want) or (k == "umbrella" and show_umb)
+	if show_umb and j.has("hand_r") and j.has("head"):
+		var umb: Node3D = props.umbrella
+		var hb := _fig_xf(j.hand_r).basis.orthonormalized()
+		var head_p := _local_of(j.head)
+		var hand_p := _local_of(j.hand_r)
+		# 伞面轻微朝头顶与身后偏一点，确保大体朝上、不插头且不挡脸
+		var lean := Vector2(head_p.x - hand_p.x, head_p.z - hand_p.z - 0.08).limit_length(0.22)
+		var up := Vector3(lean.x, 1.0, lean.y).normalized()
+		var rt := up.cross(Vector3.BACK)
+		rt = rt.normalized() if rt.length_squared() > 1e-6 else Vector3.RIGHT
+		var fw := rt.cross(up).normalized()
+		var ub := hb.inverse() * Basis(rt, up, fw)
+		if ub.is_finite():
+			umb.basis = ub
 	if want == "box":
 		var b: Node3D = props.box
 		# 两只手中间

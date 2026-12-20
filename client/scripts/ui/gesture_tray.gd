@@ -4,7 +4,7 @@ extends Control
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
-const Bubble := preload("res://scripts/world/bubble.gd")
+const Bubble := preload("res://scripts/ui/bubble.gd")
 const Op := preload("res://scripts/net/protocol.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Menu := preload("res://scripts/ui/system_menu.gd")

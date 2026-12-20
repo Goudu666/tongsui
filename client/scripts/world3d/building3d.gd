@@ -13,7 +13,7 @@ extends "res://scripts/world3d/set3d.gd"
 ## 年代：楼道门（木门→防盗门）、堆的东西、小广告、楼顶的天线 / 太阳能 / 鸽子棚、小孩的课桌。
 
 const HomeLife := preload("res://scripts/world/home_life.gd")
-const PuppetShow := preload("res://scripts/world/puppet_show.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const W := 32.0       ## 图宽；梅家 x = W − 青家 x
 const ZB := -2.6      ## 后墙前脸
 const ZF := 1.0       ## 正面剖切线（楼板前沿）

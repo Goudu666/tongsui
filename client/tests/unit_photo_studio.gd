@@ -4,7 +4,7 @@ extends SceneTree
 
 const Studio := preload("res://scripts/ui/photo_studio.gd")
 const Stage := preload("res://scripts/world3d/stage3d.gd")
-const PuppetShow := preload("res://scripts/world/puppet_show.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 var fails := 0
 
 

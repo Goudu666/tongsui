@@ -12,7 +12,7 @@ extends Node2D
 
 const P := preload("res://scripts/ui/palette.gd")
 const PuppetBooth := preload("res://scripts/world/puppet_booth.gd")
-const PuppetShow := preload("res://scripts/world/puppet_show.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const SKY_SHADER := preload("res://shaders/sky.gdshader")
 const LAYER_SHADER := preload("res://shaders/far_layer.gdshader")
 const SWAY_SHADER := preload("res://shaders/sway.gdshader")

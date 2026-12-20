@@ -4,7 +4,7 @@ extends Control
 
 const Kit := preload("res://scripts/ui/kit.gd")
 const P := preload("res://scripts/ui/palette.gd")
-const Overlay := preload("res://scripts/world/overlay.gd")
+const Overlay := preload("res://scripts/ui/overlay.gd")
 const Postcard := preload("res://scripts/ui/postcard.gd")
 const PhotoStory := preload("res://scripts/ui/photo_story.gd")
 const Develop := preload("res://scripts/ui/develop.gd")

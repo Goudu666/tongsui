@@ -16,8 +16,8 @@ extends Node2D
 ## 没有贴图时退回 M0 的墨线简笔。
 
 const P := preload("res://scripts/ui/palette.gd")
-const Bubble := preload("res://scripts/world/bubble.gd")
-const Overlay := preload("res://scripts/world/overlay.gd")
+const Bubble := preload("res://scripts/ui/bubble.gd")
+const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
 const CELL := Vector2(200, 220)
 const FOOT := Vector2(100, 206)

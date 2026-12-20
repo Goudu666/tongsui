@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path client -s res://tests/unit_puppet_show.gd
 
-const Show := preload("res://scripts/world/puppet_show.gd")
+const Show := preload("res://scripts/ui/puppet_show.gd")
 var fails := 0
 
 

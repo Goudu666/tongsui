@@ -1,6 +1,6 @@
 extends Node
 ## 端到端联机测试：两个真客户端（两个进程）连同一台 Nakama，
-## 开线 → 配对 → 进房间 → 收到快照、看到对方在线 → 重抽一次 → 双方确认投胎 → 收到实时世界状态。
+## 开线 → 配对 → 进房间 → 收到快照、看到对方在线 → 重抽一次 → 双方确认投胎 → 收到实时世界状态 → 互相打招呼。
 ## 用法（CI 里同时起两个进程，共享一个目录交换配对码）：
 ##   godot --headless --path client res://tests/e2e_online.tscn -- --device=e2e-a --e2e=host --e2e-dir=/tmp/e2e --server=http://127.0.0.1:7350
 ##   godot --headless --path client res://tests/e2e_online.tscn -- --device=e2e-b --e2e=join --e2e-dir=/tmp/e2e --server=http://127.0.0.1:7350
@@ -15,6 +15,7 @@ var got_snapshot := false
 var got_roll := false
 var got_world := false
 var both_online := false
+var gestures := {}
 
 
 func _ready() -> void:
@@ -34,6 +35,10 @@ func _ready() -> void:
 	net.snapshot.connect(func(_d): got_snapshot = true)
 	net.world_state.connect(func(_d): got_world = true)
 	net.roll_state.connect(func(_d): got_roll = true)
+	net.emote_received.connect(func(data: Dictionary):
+		if str(data.get("map", "")) != "" and data.has("x") and data.has("tick"):
+			gestures[data.get("role", "")] = data.get("kind", "")
+	)
 	net.presence.connect(func(d): both_online = d.get("online", {}).values().all(func(v): return v == true) and d.get("online", {}).size() == 2)
 	if not await net.connect_server():
 		_done(false, "连不上服务器")
@@ -73,7 +78,13 @@ func _wait_messages() -> void:
 	print("[e2e %s] 重抽成功" % role)
 	net.confirm_roll()
 	await _until(func(): return got_world)
-	_done(true, "双方确认投胎，收到实时世界状态")
+	if not net.can_emote():
+		_done(false, "本次构建的服务器没有声明支持打招呼")
+		return
+	# 早来的招手可能比这一端首次看到 WORLD 更早到，收包从建连接时就开始。
+	net.send_emote("wave" if role == "host" else "five")
+	await _until(func(): return gestures.get("qing") == "wave" and gestures.get("mei") == "five")
+	_done(true, "双方确认投胎，收到实时世界状态，青的招手和梅的击掌都到了")
 
 
 func _until(cond: Callable) -> void:

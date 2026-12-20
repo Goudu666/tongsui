@@ -122,6 +122,7 @@ var walking := false
 var stage := "childhood"
 var needs: Dictionary = {}       ## 我的饱腹 / 精力 / 心情 / 清洁（world_view 从 WORLD.needs 喂；闲着时冒气泡用）
 var face_to := 0                 ## 0 按走的方向；2 朝右 3 朝左（搭伴面对面、碰面招手时 world_view 设）
+var neighbor: Node2D  ## 对门也在跟前时，头顶两个气泡往两边让
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
@@ -539,13 +540,23 @@ func _draw_over(cv: CanvasItem) -> void:
 	_draw_bubbles(cv, head, c)
 
 
-## 头顶的气泡：在脑袋斜上方、朝着脸的那边（"正在做什么"那行字的旁边，不压字）
+## 两人面对面时，气泡往外让。按眼前的位置算，插值、离线逛逛、两个人恰好站在同一点也管用。
+func bubble_side() -> float:
+	if is_instance_valid(neighbor) and neighbor.visible and absf(position.y - neighbor.position.y) < 120.0 and absf(position.x - neighbor.position.x) < scale.x * 138.0:
+		if is_equal_approx(position.x, neighbor.position.x):
+			return -1.0 if role == "qing" else 1.0
+		return -1.0 if position.x < neighbor.position.x else 1.0
+	return 1.0 if (face_to if face_to != 0 and not walking else _dir) == 2 else -1.0
+
+
 func _draw_bubbles(cv: CanvasItem, head: float, c: Color) -> void:
-	var side := 1.0 if (face_to if face_to != 0 and not walking else _dir) == 2 else -1.0
+	if _bubbles.is_empty():
+		return
+	var side := bubble_side()
 	var lift := (62.0 - label_dy) if action_label != "" and not quiet_label else 10.0
 	for i in _bubbles.size():
 		var b: Dictionary = _bubbles[i]
-		var at := Vector2(side * (34.0 + i * 10.0), head - lift - i * 30.0)
+		var at := Vector2(side * (34.0 + i * 10.0), head - lift - i * 46.0)
 		Bubble.draw(cv, str(b.kind), at, 22.0, c, float(b.t), float(b.life), -side)
 
 

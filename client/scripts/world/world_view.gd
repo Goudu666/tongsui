@@ -154,6 +154,8 @@ func setup(content: Dictionary, role: String, names: Dictionary) -> void:
 		actors[r] = actor
 		buffers[r] = SnapshotBuffer.new()
 		light.actors.append(actor)
+	actors.qing.neighbor = actors.mei
+	actors.mei.neighbor = actors.qing
 	atmos.subject = me()
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true

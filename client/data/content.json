@@ -1,5 +1,5 @@
 {
- "version": "480b36dcfca3",
+ "version": "af57d2fe68d9",
  "events": [
   {
    "id": "m_rise",
@@ -54981,7 +54981,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 2,
+   "weight": 6,
    "where": "roof",
    "when": [
     900,
@@ -75356,6 +75356,438 @@
    "catches": []
   },
   {
+   "id": "pl_aw_accent",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "market",
+   "when": [
+    1080,
+    1320
+   ],
+   "hint": "夜市上有一嗓子耳熟的吆喝。",
+   "requires": {},
+   "title": "家里的口音",
+   "text": "夜市上有人用家里的口音吆喝。你走过去了，又折回来。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "买他一份",
+     "cost": 1,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "hunger": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "味儿不对，面也不对。你还是吃完了，汤都没剩。"
+    },
+    {
+     "id": "ask",
+     "text": "问他是哪片儿的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他说的地方离你家两站地。找钱的时候，多找了你一毛。"
+    },
+    {
+     "id": "listen",
+     "text": "站远点儿听着",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他吆喝到收摊。有两个字的调，跟你妈一样。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_aw_exit",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": "station",
+   "when": [
+    840,
+    1110
+   ],
+   "hint": "车站出口举着一排牌子。",
+   "requires": {},
+   "title": "接站的牌子",
+   "text": "车站出口站着一排接人的。你不接谁，站在里头，看牌子上的名字。",
+   "options": [
+    {
+     "id": "wait",
+     "text": "等这一趟人出完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "人走空了。有块牌子一直举着，上头的名字没人应。"
+    },
+    {
+     "id": "help",
+     "text": "帮人把箱子拎下台阶",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那人说谢谢，问你也是来接人的。你说，路过。"
+    },
+    {
+     "id": "fare",
+     "text": "去窗口问回家的票价",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你把那个数记下了。够吃半个月的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_aw_locked",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "campus",
+   "when": [
+    1260,
+    1320
+   ],
+   "hint": "宿舍楼只剩一扇窗亮着。",
+   "requires": {
+    "maxAge": 21
+   },
+   "title": "锁了的门",
+   "text": "回来晚了，宿舍楼的门已经锁了。宿管阿姨屋里的灯还亮着。",
+   "options": [
+    {
+     "id": "knock",
+     "text": "敲她的窗户",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "她披着衣服出来，没数落你，只问吃了没有。"
+    },
+    {
+     "id": "climb",
+     "text": "从水房的窗户翻进去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "窗台上一排暖壶，你一个没碰倒。落地踩进了盆里。"
+    },
+    {
+     "id": "bench",
+     "text": "在楼下坐到天亮",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后半夜冷。天亮开门，你是头一个进去的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_aw_ball",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": "campus",
+   "when": [
+    930,
+    1110
+   ],
+   "hint": "球场上有人冲这边喊。",
+   "requires": {
+    "maxAge": 21
+   },
+   "title": "缺一个人",
+   "text": "球场上缺一个人。他们冲你喊了一句，口音太重，你只听懂了最后那个「来」字。",
+   "options": [
+    {
+     "id": "play",
+     "text": "上去踢",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "踢了半场，没人知道你叫什么。他们喊你新来的。"
+    },
+    {
+     "id": "goal",
+     "text": "说只会守门",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你扑出去两个。散的时候，有人把水扔给了你。"
+    },
+    {
+     "id": "wave",
+     "text": "摆摆手在边上看",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "球滚到脚边。你踢回去，踢得比想的准。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_aw_holiday",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "worksite",
+   "when": [
+    1020,
+    1140
+   ],
+   "hint": "上班的地方今天格外静。",
+   "requires": {
+    "minAge": 23
+   },
+   "title": "上他家吃去",
+   "text": "过节那天，上班的地方只剩你和一个本地的同事。他说，上他家吃去。",
+   "options": [
+    {
+     "id": "go",
+     "text": "跟着去了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他家的饺子是另一种包法。他妈给你夹了三回。"
+    },
+    {
+     "id": "bring",
+     "text": "去，路上买点水果",
+     "cost": 2,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "水果摆在桌子正当中。走的时候，又给你装回一半。"
+    },
+    {
+     "id": "thanks",
+     "text": "说约了人",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你在夜市吃了碗面。摊主说，今天就你一个客。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_aw_way",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "market",
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": "夜市的灯一盏一盏灭了。",
+   "requires": {
+    "minAge": 19
+   },
+   "title": "不看路牌",
+   "text": "来了三个月，你头一回不看路牌走回了住的地方，到门口才发觉。",
+   "options": [
+    {
+     "id": "again",
+     "text": "再绕一圈试试",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第二圈也没走错。你有点不想承认。"
+    },
+    {
+     "id": "in",
+     "text": "进屋",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "钥匙一下就捅进去了，没用找。"
+    },
+    {
+     "id": "shop",
+     "text": "去街口小店买瓶水",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老板没问你要什么，直接拿了你常买的那种。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "pl_bd_stool",
    "kind": "solo",
    "stage": "childhood",
@@ -76416,6 +76848,469 @@
    ],
    "resonance": null,
    "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_lunch",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": "lobby",
+   "when": [
+    690,
+    810
+   ],
+   "hint": "小卖部的锅快见底了。",
+   "requires": {
+    "notFlags": [
+     "parent_gone"
+    ]
+   },
+   "title": "最后一份粥",
+   "text": "中午下来给老人买饭。小卖部的粥只剩一份，后头排着个比你还急的。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "买下来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "粥端上楼还是烫的。老人喝了半碗，说够了。"
+    },
+    {
+     "id": "give",
+     "text": "让给后头的",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你又走了两条街，买到一碗面片汤。老人说比粥强。"
+    },
+    {
+     "id": "split",
+     "text": "跟老板商量分两碗",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老板找了两个纸碗。后头那人把咸菜全拨给了你。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_porter",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": "ward_hall",
+   "when": [
+    600,
+    960
+   ],
+   "hint": "走廊拐弯的地方轮子在响。",
+   "requires": {},
+   "title": "两辆轮椅",
+   "text": "推车的师傅一个人推着两辆轮椅，一辆空的，在走廊拐弯的地方卡住了。",
+   "options": [
+    {
+     "id": "help",
+     "text": "搭把手推那辆空的",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "空轮椅比看着沉。他说，推到头你坐上歇会儿。"
+    },
+    {
+     "id": "hold",
+     "text": "替他扶着门",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "门弹回来撞了你胳膊一下。他已经拐过去了。"
+    },
+    {
+     "id": "step",
+     "text": "贴着墙让开",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "两辆轮椅挨着你过去，空的那辆轮子吱吱响。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_homework",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": "ward",
+   "when": [
+    1020,
+    1200
+   ],
+   "hint": "病房里有一股饭盒的热气。",
+   "requires": {
+    "flags": [
+     "kin_care"
+    ]
+   },
+   "title": "垫在腿上",
+   "text": "放了学来送饭。别的床都有大人守着，你把饭盒搁在柜上，作业本垫在腿上。",
+   "options": [
+    {
+     "id": "write",
+     "text": "就在床边写",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "写到一半，床上的人伸手把灯往你这边挪了挪。"
+    },
+    {
+     "id": "read",
+     "text": "把课文念出声",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "念到第二段，那边睡着了。你把剩下的念完了。"
+    },
+    {
+     "id": "hall",
+     "text": "去走廊里背书",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "背到第三遍，路过的护士替你接了下一句。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_number",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": "lobby",
+   "when": [
+    420,
+    660
+   ],
+   "hint": "大厅里在一个一个叫号。",
+   "requires": {},
+   "title": "哪间屋",
+   "text": "你捏着挂来的号，没看明白上头写的是哪间屋。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "找个年轻人问",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那孩子把你送到诊室门口，才跑回去排自己的队。"
+    },
+    {
+     "id": "read",
+     "text": "戴上花镜再看",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "三楼，七诊室。你念了两遍，上了楼还是走过了。"
+    },
+    {
+     "id": "follow",
+     "text": "跟着人多的地方走",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "跟到了地方，是抽血的。你的号在楼上。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_glass",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": "ward_hall",
+   "when": [
+    540,
+    1020
+   ],
+   "hint": "走廊那头有孩子哭。",
+   "requires": {},
+   "title": "一排小床",
+   "text": "走廊那头是产科。隔着玻璃一排小床，有一个正哭。",
+   "options": [
+    {
+     "id": "look",
+     "text": "隔着玻璃看",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "哭的那个不哭了，旁边的又哭起来。你看了三轮。"
+    },
+    {
+     "id": "wave",
+     "text": "冲他摆摆手",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他不认人，手倒是朝你这边抓了一下。"
+    },
+    {
+     "id": "go",
+     "text": "接着去拿药",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "药房排着队。你排着，耳朵里还是那一声。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_hp_slips",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": "ward_hall",
+   "when": [
+    540,
+    900
+   ],
+   "hint": "走廊里有人在叠一张单子。",
+   "requires": {},
+   "title": "两张化验单",
+   "text": "走廊的塑料椅上，你们各攥着一张化验单，都没先开口问。",
+   "options": [
+    {
+     "id": "show",
+     "text": "把单子递过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "brag",
+     "text": "说比去年强",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "fold",
+     "text": "叠起来揣进兜里",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "show": {
+     "text": "两张单子换过来看，都没看懂。护士路过扫了一下，说两张都没事。",
+     "memory": "都没事",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "brag": {
+     "text": "都说自己比去年强。说完一块儿下楼吃了碗馄饨，都多搁了醋。",
+     "memory": "多搁了醋",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "fold": {
+     "text": "两张单子都揣起来了。你们说起楼下那棵树，今年开没开花。",
+     "memory": "楼下那棵树",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一张单子摊着，一张叠着。叫到号了，两个人起身都慢了半拍。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
    "catches": []
   },
   {
@@ -77950,6 +78845,493 @@
    },
    "dissonance": {
     "text": "两个人在那垄葱的两头蹲着，忙的不是一样的活儿。起身的时候，都先伸手去扶对方。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_nh_first_night",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 4,
+   "where": "flat",
+   "when": [
+    1110,
+    1320
+   ],
+   "hint": "屋里还有一股漆味。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 33,
+    "flags": [
+     "home_own"
+    ]
+   },
+   "title": "头一晚",
+   "text": "搬进来头一晚，箱子没拆完。你坐在地板上，听不见一点楼道里的声。",
+   "options": [
+    {
+     "id": "open",
+     "text": "拆开写着厨房的那箱",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "最上头是那口旧锅。你把它坐在了新灶上。"
+    },
+    {
+     "id": "pace",
+     "text": "光脚把每间屋走一遍",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一共四十一步。老屋从门到窗，是九步。"
+    },
+    {
+     "id": "sleep",
+     "text": "铺张褥子先睡",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": 6,
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "半夜醒了一回，伸手往左摸门，门在右边。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_nh_gate",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": "garden",
+   "when": [
+    480,
+    1080
+   ],
+   "hint": "小区门口有人在填表。",
+   "requires": {
+    "minAge": 31,
+    "flags": [
+     "home_own"
+    ],
+    "notFlags": [
+     "parent_gone"
+    ]
+   },
+   "title": "登记",
+   "text": "爸妈头一回来新家，在小区门口让人拦下了，说得登记，写哪栋哪号。",
+   "options": [
+    {
+     "id": "fetch",
+     "text": "下楼去接",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他们站在花坛边上，拎着两兜菜，没敢往里走。"
+    },
+    {
+     "id": "shout",
+     "text": "在阳台上喊一声",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "十六楼，喊了三声才对上。门卫也跟着仰头找。"
+    },
+    {
+     "id": "wait",
+     "text": "让他们自己填",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "表填了半页。上来以后，那支笔的事他们说了两遍。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_nh_dog",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": "garden",
+   "when": [
+    930,
+    1140
+   ],
+   "hint": "花园里有狗脖子上的铃铛声。",
+   "requires": {
+    "minAge": 32,
+    "flags": [
+     "home_own"
+    ]
+   },
+   "title": "认得你的狗",
+   "text": "花园里遛狗的那位天天这个点儿来。狗认得你了，人还没说过话。",
+   "options": [
+    {
+     "id": "pet",
+     "text": "蹲下摸摸狗",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "狗把爪子搭在你膝盖上。它的主人看了看表，没催。"
+    },
+    {
+     "id": "hello",
+     "text": "问他狗叫什么",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "狗叫元宝。再问他姓什么，他已经让狗拽出去了。"
+    },
+    {
+     "id": "nod",
+     "text": "点个头走过去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "狗回头看了你两回。人没回头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_nh_brick",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": "garden",
+   "when": [
+    600,
+    1080
+   ],
+   "hint": "墙根的土让雨冲开了一块。",
+   "requires": {
+    "minAge": 32,
+    "flags": [
+     "home_own"
+    ]
+   },
+   "title": "半截红砖",
+   "text": "花园的墙根露出半截红砖，上头有字。物业说是老厂的地基，没刨干净。",
+   "options": [
+    {
+     "id": "read",
+     "text": "蹲下认那几个字",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "是个年份，后头两个数磨没了。"
+    },
+    {
+     "id": "ask",
+     "text": "跟物业多问两句",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他说还刨出来过一个搪瓷缸子，在门卫搁着，没人领。"
+    },
+    {
+     "id": "step",
+     "text": "拿脚把土踩实",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "土踩平了。下过一场雨，砖又露了出来。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_nh_visit",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": "flat",
+   "when": [
+    600,
+    1080
+   ],
+   "hint": "有人在花坛边上仰着头数楼层。",
+   "requires": {
+    "minAge": 31,
+    "flags": [
+     "home_own"
+    ],
+    "alone": false
+   },
+   "title": "一个样的楼",
+   "text": "对门头一回来新家，在楼下转了三圈，说这几栋楼长得一个样。",
+   "options": [
+    {
+     "id": "down",
+     "text": "下楼去领",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你俩在花坛边上碰了头。对门说，还是老楼好找。"
+    },
+    {
+     "id": "wave",
+     "text": "在阳台上挥件红衣服",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "对门在楼下一层一层数上来，数到十六，冲你摆手。"
+    },
+    {
+     "id": "wait",
+     "text": "把门开着等",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过了一刻钟，电梯响了。对门说，坐过了两层。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_nh_swing",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": "garden",
+   "when": [
+    1020,
+    1200
+   ],
+   "hint": "花园里有铁链子响。",
+   "requires": {
+    "minAge": 31
+   },
+   "title": "两架秋千",
+   "text": "小区花园里新安了两架秋千，漆还没干透。天快黑了，没有孩子。",
+   "options": [
+    {
+     "id": "sit",
+     "text": "坐上去荡两下",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "push",
+     "text": "站到后头推一把",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "look",
+     "text": "站着看它晃",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "sit": {
+     "text": "两架秋千你高我低地荡。链子响得很，三楼有人推开窗，又关上了。",
+     "memory": "两架秋千",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "push": {
+     "text": "都站到了后头，秋千上是空的。你们推了一把，看它自己荡了很久。",
+     "memory": "空秋千",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "look": {
+     "text": "风把秋千吹得一晃一晃。你们看到路灯亮，裤子上都没沾着漆。",
+     "memory": "没干的漆",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "秋千荡起来又停下。回去洗手才看见，手心里都有一道绿漆。",
     "bond": {
      "close": 0
     },
@@ -79681,6 +81063,435 @@
       "flags": []
      },
      "after": "你说，这层楼就剩我一个老的了。那头说，我不也是。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_leak",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "rent_room",
+   "when": [
+    1200,
+    1320
+   ],
+   "hint": "屋里有水滴在盆里的声。",
+   "requires": {},
+   "title": "还差一处",
+   "text": "半夜屋顶漏雨，正滴在枕头边上。你把盆和锅都摆上了，还差一处。",
+   "options": [
+    {
+     "id": "move",
+     "text": "把床挪开",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "energy": -4,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "床腿刮着地响了一路。挪完，滴水的地方又多一处。"
+    },
+    {
+     "id": "cup",
+     "text": "拿喝水的杯子接",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "杯子满得快。你隔一会儿倒一回，倒到了天亮。"
+    },
+    {
+     "id": "landlord",
+     "text": "上楼去找房东",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "房东举着手电照了照，说，明天，明天一准修。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_hum",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "rent_room",
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": "墙那边有人在哼歌。",
+   "requires": {},
+   "title": "忘了词",
+   "text": "墙薄。隔壁屋的在哼歌，是你小时候楼里常放的那一首，哼到一半忘了词。",
+   "options": [
+    {
+     "id": "hum",
+     "text": "隔着墙接上下一句",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那边没声了。过了一句的工夫，跟着你唱完了。"
+    },
+    {
+     "id": "listen",
+     "text": "躺着听他哼完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他哼了三遍，三遍都停在同一个地方。"
+    },
+    {
+     "id": "wash",
+     "text": "去走廊洗衣服",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "energy": -2,
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "水声盖住了歌。同一件衬衫，你搓了两遍。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_box",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "rent_room",
+   "when": null,
+   "hint": "门口搁着一个缠了胶条的纸箱。",
+   "requires": {
+    "notFlags": [
+     "parent_gone"
+    ]
+   },
+   "title": "三层胶条",
+   "text": "家里托人捎来一个纸箱，缠了三层胶条。打开，最上头是一包你早就不爱吃的点心。",
+   "options": [
+    {
+     "id": "eat",
+     "text": "当晚吃了半包",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "hunger": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "还是那个味儿。你早就不爱吃了，手没停。"
+    },
+    {
+     "id": "share",
+     "text": "给隔壁屋的分一半",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "隔壁屋的说好吃，问哪儿买的。你说，买不着。"
+    },
+    {
+     "id": "keep",
+     "text": "原样收进柜子",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过了一个月再打开，底下还压着一双织的袜子。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_bulb",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": "rent_hall",
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": "走廊里黑着。",
+   "requires": {},
+   "title": "第十四级",
+   "text": "走廊的灯泡坏了半个月，谁也不换。晚上回来，你在楼梯口踩空了一级。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "自己买一个换上",
+     "cost": 1,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "灯亮了。第二天，灯底下多了一把不知谁放的凳子。"
+    },
+    {
+     "id": "count",
+     "text": "数着台阶走",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一共十四级。后来灯修好了，你还是数。"
+    },
+    {
+     "id": "bill",
+     "text": "让房东从房租里扣",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "房东说行。月底一算，他扣的是你的押金。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_noodles",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 3,
+   "where": "rent_hall",
+   "when": [
+    1020,
+    1260
+   ],
+   "hint": "灶上的水开了。",
+   "requires": {
+    "maxAge": 25
+   },
+   "title": "两个鸡蛋",
+   "text": "生日那天谁也不知道。你下了一碗面，卧了两个鸡蛋，是家里的规矩。",
+   "options": [
+    {
+     "id": "eat",
+     "text": "一个人吃完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "hunger": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "面坨了一点。两个鸡蛋，你留到最后才吃。"
+    },
+    {
+     "id": "door",
+     "text": "给隔壁屋的也盛一碗",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "隔壁屋的问什么日子。你说，没什么，面下多了。"
+    },
+    {
+     "id": "candle",
+     "text": "找根蜡烛点上",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "是停电那回剩的半根。你没许愿，看着它烧完。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_rt_locked",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": "rent_hall",
+   "when": [
+    1080,
+    1320
+   ],
+   "hint": "走廊里有人站在自己门口发愣。",
+   "requires": {},
+   "title": "钥匙在屋里",
+   "text": "门带上了，钥匙在屋里。走廊里只有隔壁屋的在洗菜。",
+   "options": [
+    {
+     "id": "wire",
+     "text": "问隔壁屋的借根铁丝",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "隔壁屋的捅了两下就开了，说，这门谁都捅得开。"
+    },
+    {
+     "id": "landlord",
+     "text": "去找房东拿备用的",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "energy": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "房东不在家。你在他门口的台阶上坐到了九点。"
+    },
+    {
+     "id": "sill",
+     "text": "从隔壁的窗台翻过去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "窗台比看着窄。落地的时候，你把自己的脸盆踩扁了。"
     }
    ],
    "resonance": null,

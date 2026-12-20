@@ -91,3 +91,150 @@
       text: 在楼下给对门打个电话
       tags: [gentle]
       effects: { self: { mood: 2 }, bond: { close: 1 } }
+
+# ---------- 12-20：在外地的日子（T-CNT-04） ----------
+# 这张图只有走出去的那个人看得见，全是各自的事。写「人在别处」的小动静：口音、路、别人家的饭。写信归主线，这里不碰。
+
+- id: pl_aw_accent
+  kind: solo
+  stage: young
+  where: market
+  when: [1080, 1320]
+  hint: 夜市上有一嗓子耳熟的吆喝。
+  weight: 3
+  title: 家里的口音
+  text: 夜市上有人用家里的口音吆喝。你走过去了，又折回来。
+  options:
+    - id: buy
+      text: 买他一份
+      cost: 1
+      tags: [gentle]
+      effects: { self: { mood: 5, hunger: 4 } }
+    - id: ask
+      text: 问他是哪片儿的
+      tags: [adventure]
+      effects: { self: { charm: 1 } }
+    - id: listen
+      text: 站远点儿听着
+      tags: [solitude]
+      effects: { self: { mood: 3 } }
+
+- id: pl_aw_exit
+  kind: solo
+  stage: young
+  where: station
+  when: [840, 1110]
+  hint: 车站出口举着一排牌子。
+  weight: 2
+  title: 接站的牌子
+  text: 车站出口站着一排接人的。你不接谁，站在里头，看牌子上的名字。
+  options:
+    - id: wait
+      text: 等这一趟人出完
+      tags: [patient]
+      effects: { self: { mood: 3 } }
+    - id: help
+      text: 帮人把箱子拎下台阶
+      tags: [gentle]
+      effects: { self: { charm: 1, energy: -3 } }
+    - id: fare
+      text: 去窗口问回家的票价
+      tags: [responsible]
+      effects: { self: { mind: 1 } }
+
+- id: pl_aw_locked
+  kind: solo
+  stage: young
+  where: campus
+  when: [1260, 1320]
+  hint: 宿舍楼只剩一扇窗亮着。
+  weight: 3
+  requires: { maxAge: 21 }
+  title: 锁了的门
+  text: 回来晚了，宿舍楼的门已经锁了。宿管阿姨屋里的灯还亮着。
+  options:
+    - id: knock
+      text: 敲她的窗户
+      tags: [adventure]
+      effects: { self: { charm: 1 } }
+    - id: climb
+      text: 从水房的窗户翻进去
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -5 } }
+    - id: bench
+      text: 在楼下坐到天亮
+      tags: [patient]
+      effects: { self: { mood: -2, mind: 1 } }
+
+- id: pl_aw_ball
+  kind: solo
+  stage: young
+  where: campus
+  when: [930, 1110]
+  hint: 球场上有人冲这边喊。
+  weight: 2
+  requires: { maxAge: 21 }
+  title: 缺一个人
+  text: 球场上缺一个人。他们冲你喊了一句，口音太重，你只听懂了最后那个「来」字。
+  options:
+    - id: play
+      text: 上去踢
+      tags: [competitive]
+      effects: { self: { body: 1, energy: -6 } }
+    - id: goal
+      text: 说只会守门
+      tags: [patient]
+      effects: { self: { charm: 1, energy: -3 } }
+    - id: wave
+      text: 摆摆手在边上看
+      tags: [solitude]
+      effects: { self: { mood: 2 } }
+
+- id: pl_aw_holiday
+  kind: solo
+  stage: young
+  where: worksite
+  when: [1020, 1140]
+  hint: 上班的地方今天格外静。
+  weight: 3
+  requires: { minAge: 23 }
+  title: 上他家吃去
+  text: 过节那天，上班的地方只剩你和一个本地的同事。他说，上他家吃去。
+  options:
+    - id: go
+      text: 跟着去了
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: bring
+      text: 去，路上买点水果
+      cost: 2
+      tags: [responsible]
+      effects: { self: { mood: 6 } }
+    - id: thanks
+      text: 说约了人
+      tags: [solitude]
+      effects: { self: { energy: 4 } }
+
+- id: pl_aw_way
+  kind: solo
+  stage: young
+  where: market
+  when: [1140, 1320]
+  hint: 夜市的灯一盏一盏灭了。
+  weight: 3
+  requires: { minAge: 19 }
+  title: 不看路牌
+  text: 来了三个月，你头一回不看路牌走回了住的地方，到门口才发觉。
+  options:
+    - id: again
+      text: 再绕一圈试试
+      tags: [adventure]
+      effects: { self: { mind: 1, energy: -3 } }
+    - id: in
+      text: 进屋
+      tags: [patient]
+      effects: { self: { energy: 3 } }
+    - id: shop
+      text: 去街口小店买瓶水
+      tags: [gentle]
+      effects: { self: { charm: 1 } }

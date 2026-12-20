@@ -15,7 +15,9 @@ const Era := preload("res://scripts/ui/era.gd")
 
 ## 从主场景（scripts/main.gd）读的属性
 const READS := ["world", "net", "life", "last_world", "my_role", "content", "events_by_id", "ui", "screen",
-	"modal", "modal_body", "toast", "offline_preview", "_preview_minute", "_page_id"]
+	"modal", "modal_body", "toast", "offline_preview", "_preview_minute", "_page_id", "scroll_replay"]
+## 从 main.scroll_replay（scripts/ui/life_replay.gd，一生回放）读写的属性：music_serial 变了就把结局曲从头放，music_pos 每帧写回去
+const REPLAY_PROPS := ["music_pos", "music_serial"]
 ## 从 main.world（scripts/world/world_view.gd）读的属性
 const WORLD_READS := ["actors", "weather"]
 ## 从 main.world.weather（scripts/world/weather.gd）读的属性：现在下的是什么
@@ -50,6 +52,7 @@ var _page_cool := 0.0
 var _life_stage := ""     ## 河畔里看到的人生阶段（LifeTime 的名字）。变了就是长大了
 var _milestone_wait := -1.0  ## 日志里来了关口揭晓：等一会儿看揭晓的尺子接没接管
 var _milestone_sting := ""
+var _replay_seen := ""     ## 上一帧看到的回放（哪一个、第几回要从头放）：变了就把结局曲从头放
 
 
 func attach(p_main: Node, p_audio: Node) -> void:
@@ -259,6 +262,7 @@ func _process(delta: float) -> void:
 		audio.set_scene(scene)
 		_last_pos.clear()
 		_life_stage = ""  # 刚进河畔里不算长大
+	_watch_replay()
 	_watch_milestone(delta)
 
 	_watch_pages(delta, page, in_world)
@@ -335,6 +339,20 @@ func _watch_milestone(delta: float) -> void:
 		if audio.has_method("end_reveal"):
 			audio.end_reveal()
 		audio.sting(_milestone_sting)
+
+
+## 一生回放（main.scroll_replay）：它要从头放，就把结局曲从头放；每帧告诉它曲子放到第几秒，它的钟跟着走。
+## 回放不认识声音这边，只留了 REPLAY_PROPS 这两个属性
+func _watch_replay() -> void:
+	var rp := _ctl("scroll_replay")
+	if rp == null:
+		_replay_seen = ""
+		return
+	var seen := "%d:%d" % [rp.get_instance_id(), int(rp.get("music_serial")) if rp.get("music_serial") != null else 0]
+	if seen != _replay_seen:
+		_replay_seen = seen
+		audio.ending_restart()
+	rp.set("music_pos", audio.ending_time())
 
 
 ## 整页换了（标题 → 大厅 → 投胎……）：抽一张纸的声音。进出河畔里有自己的转场，不抽

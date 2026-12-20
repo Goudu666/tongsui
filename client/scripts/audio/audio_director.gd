@@ -11,6 +11,7 @@ extends Node
 ##   reveal_cue(cue, db, pitch)           关口揭晓那把尺子的声音：音效照放，再起高光（rise / pass / top / miss）
 ##   grow(stage)                          长大：放 grow_<阶段>，这一段配乐收掉，放完从新阶段开始
 ##   step(role, pos, moved, mine)         脚步
+##   ending_time() / ending_restart()     结局曲放到第几秒、从头再放（一生回放对拍子）
 ##
 ## 设计说明见 docs/AUDIO.md；素材由 tools/audio/build_audio.py 生成。
 
@@ -195,6 +196,16 @@ func _apply_volume() -> void:
 func set_scene(scene: String) -> void:
 	music.set_mode(scene)
 	scape.active = scene == "life"
+
+
+## 结局曲放到第几秒；没在放是 -1。一生回放（ui/life_replay.gd）的钟跟着它走
+func ending_time() -> float:
+	return music.ending_time()
+
+
+## 结局曲从头再放
+func ending_restart() -> void:
+	music.restart_ending()
 
 
 ## 河畔里每帧的状态。weather：rain / snow / catkin / leaf / ""（world.weather.kind，屋里的图没有天气）

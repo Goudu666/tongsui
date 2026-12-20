@@ -17,6 +17,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
+const LifeReplay := preload("res://scripts/ui/life_replay.gd")
 const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
@@ -90,6 +91,7 @@ var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
 var _scroll_saving := false  ## 长卷 / 一生那张纸正在存图，再点不重来
+var scroll_replay: Control   ## 正盖在长卷页上放的一生回放（ui/life_replay.gd）；没在放是 null。声音那边看着它对拍子
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
@@ -2827,7 +2829,7 @@ func _show_ending() -> void:
 	if _page_id == "ending" or not _has_scroll():
 		_show_ending_page()
 	else:
-		_show_scroll()
+		_show_scroll(true)
 
 
 ## 长卷要有关口才画得出来（很旧的存档、只拿到半截日志的时候没有）
@@ -2838,13 +2840,14 @@ func _has_scroll() -> bool:
 	return false
 
 
-## 人生长卷：整屏只有这一张纸，手指拖着看（ui/life_scroll.gd）
-func _show_scroll() -> void:
+## 人生长卷：整屏只有这一张纸，手指拖着看（ui/life_scroll.gd）。
+## replay：一生刚走完的那一回，先盖上一层从头放一遍（ui/life_replay.gd），放完或点掉才是这张能拖的纸
+func _show_scroll(replay := false) -> void:
 	_leave_world()
 	_show_screen("scroll", false)
 	_scroll_saving = false
 	var sides := Kit.safe_sides(screen)
-	var view := LifeScroll.view(life, content, names)
+	var view := LifeScroll.view(life, content, names, LifeScroll.HEIGHT, not replay)
 	# 纸和底栏当一组，对着屏幕的竖向正中摆：1080 高时和原来一样，更高的屏（平板）上下的白平分
 	view.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
 	view.offset_left = sides.x
@@ -2865,8 +2868,26 @@ func _show_scroll() -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_quiet(bar, "再放一遍", func(): _play_scroll(view))
 	_quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
 	_primary(bar, "往下看", _show_ending_page)
+	if replay:
+		_play_scroll(view)
+
+
+## 一生回放：盖在长卷页上面放。放完了被点掉、或者中途跳过，下面那张纸停在回放说的地方
+func _play_scroll(view: ScrollContainer) -> void:
+	if (is_instance_valid(scroll_replay) and not scroll_replay.is_queued_for_deletion()) or _page_id != "scroll":
+		return
+	var rp := LifeReplay.new()
+	rp.setup(life, content, names, Kit.safe_sides(screen))
+	rp.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.add_child(rp)
+	scroll_replay = rp
+	rp.closed.connect(func(at: float):
+		scroll_replay = null
+		if is_instance_valid(view):
+			view.scroll_horizontal = int(at))
 
 
 ## 把整张长卷存进相册

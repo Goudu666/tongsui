@@ -104,7 +104,7 @@ func _movie() -> void:
 		"qing": {"familyId": fams[11].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 7, "charm": 4, "luck": 5}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[4].id, "talentId": tals[3].id, "stats": {"body": 4, "mind": 5, "charm": 8, "luck": 5}, "confirmed": true, "rerollsLeft": 1},
 	}}
-	main._show_roll()
+	main.roll.show_roll()
 	await _wait(3.5)
 	_frame("day0_morning")
 	await _wait(9.0)  # 章首卡揭开，第一张纸条

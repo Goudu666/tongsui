@@ -118,7 +118,7 @@ func _run() -> void:
 	r2.offer = ["h_photo", "h_books", "h_chalk"]
 	legacy.lives = 3
 	main.life = {"phase": "roll", "turn": 0, "life": 4, "legacy": legacy, "rolls": {"qing": r1, "mei": r2}}
-	main._show_roll()
+	main.roll.show_roll()
 	await _wait(1.2)
 	await _snap("65_roll_past_near")
 	quit()

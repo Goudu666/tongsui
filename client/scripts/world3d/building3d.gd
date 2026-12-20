@@ -32,6 +32,11 @@ var _have: Dictionary = {}      ## role -> 上回对过的单子（HomeLife 的�
 var _have_ok := false           ## 上回对的时候 2D 那边已经拿到过服务器的单子（没拿到之前是空的，不算「没有」）
 var _fills: Array = []         ## [OmniLight3D, 亮度]：白天屋里的天光（自己按钟点调）
 var _pane_mat: StandardMaterial3D
+var _season_nodes: Array = []   ## [节点, 哪几个季节有]
+var _mem_nodes: Dictionary = {} ## "role/kind" 或 "hall/wall_names" -> Node3D
+var _heirloom_boxes: Dictionary = {} ## role -> 老物件木盒节点（随屋角家具调高度）
+var _mem_t := 0.0
+var _mem_sig := ""
 
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
@@ -97,14 +102,17 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_hall_doors()
 	_hall_era()
 	_roof_era()
+	_memory_props()
+	_seasonal()
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.38)
 	# 白天屋里的天光：后窗进来的散光，夜里灯一亮就收
-	for role in ["qing", "mei"]:
+	for role: String in ["qing", "mei"]:
 		var fx := 6.6 if role == "qing" else W - 6.6
 		_fill(Vector3(fx, 2.8, -0.6), Color(1.0, 0.88, 0.72), 7.0, 2.4)
 	# 楼道八米宽、只有后墙一扇小窗：原来 3.9 米的灯照到两头的门就没了，上午中午整条楼道发灰发暗
 	_fill(Vector3(16.0, 2.6, -0.8), Color(0.97, 0.95, 0.92), 5.2, 1.75)
 	_update_home(false)
+	_update_memory()
 	_fix_shadows(self)
 	set_look(look)
 	set_season(season)
@@ -1179,6 +1187,7 @@ func _update_home(animate: bool) -> void:
 			else:
 				nd.scale = Vector3(m, 1, 1)
 		_shown[role] = now
+		_place_heirloom(role)
 
 
 ## 摆的键（tv_color_1、radio_case@chest、bookcase@bed、pc_lcd…）是单子上的哪样东西；家境陈设回它自己（单子上没有）
@@ -1674,13 +1683,404 @@ func _milk() -> Vector3:
 
 
 # ======================================================================
-# 年代、每帧
+# 活的陈列（Spec 3）：本事、老物件、楼道墙上的名字（全部默认藏起，无 stage 不显）
+# ======================================================================
+
+func _make_mem_node(role: String, nm: String, at_local := Vector3.ZERO) -> Node3D:
+	var nd := Node3D.new()
+	nd.name = role + "_" + nm
+	nd.visible = false
+	add_child(nd)
+	if role == "mei":
+		nd.position = Vector3(W - at_local.x, at_local.y, at_local.z)
+		nd.scale = Vector3(-1.0, 1.0, 1.0)
+	else:
+		nd.position = at_local
+	return nd
+
+
+func _memory_props() -> void:
+	for role: String in ["qing", "mei"]:
+		# 书桌旁墙上卷轴字幅（sk_brush）：在左窗帘左、书柜/五斗柜顶上、日光灯下
+		var sc_nd := _make_mem_node(role, "mem_brush")
+		_begin()
+		_draw_scroll()
+		_commit(sc_nd, false)
+		_fix_shadows(sc_nd)
+		_mem_nodes[role + "/brush"] = sc_nd
+		# 书桌边靠着的木吉他（sk_music）：贴书桌右沿斜靠（在小孩课桌后头、饭桌左头）
+		var gt_nd := _make_mem_node(role, "mem_music", Vector3(6.36, 0.0, -1.26))
+		gt_nd.rotation = Vector3(-0.08, 0.14 if role == "qing" else -0.14, 0.17 if role == "qing" else -0.17)
+		_begin()
+		_draw_guitar()
+		_commit(gt_nd, false)
+		_fix_shadows(gt_nd)
+		_mem_nodes[role + "/music"] = gt_nd
+		# 书桌上小巧木算盘（sk_abacus）：笔筒和一摞书之间的空当
+		var ab_nd := _make_mem_node(role, "mem_abacus", Vector3(5.28, 0.766, -1.13))
+		_begin()
+		_draw_abacus()
+		_commit(ab_nd, false)
+		_fix_shadows(ab_nd)
+		_mem_nodes[role + "/abacus"] = ab_nd
+		# 五斗柜（或钢琴/角柜）上的老物件木盒（legacy）
+		var hx_nd := _make_mem_node(role, "mem_legacy", Vector3(3.24, 1.175, -2.18))
+		_begin()
+		_draw_heirloom_box()
+		_commit(hx_nd, false)
+		_fix_shadows(hx_nd)
+		_mem_nodes[role + "/legacy"] = hx_nd
+		_heirloom_boxes[role] = hx_nd
+	# 301/302 门外楼道墙面刻名字的淡痕牌（p_wall_names）
+	var wn := Node3D.new()
+	wn.name = "hall_wall_names"
+	wn.visible = false
+	add_child(wn)
+	_begin()
+	for wx: float in [13.72, 18.22]:
+		bx("paper", wx - 0.14, wx + 0.14, 2.18, 2.34, ZB, ZB + 0.011, Color("#c8bfa8"))
+		bx("paper", wx - 0.11, wx + 0.11, 2.20, 2.208, ZB + 0.011, ZB + 0.014, Color("#736b5f"))
+		bx("paper", wx - 0.09, wx + 0.09, 2.31, 2.316, ZB + 0.011, ZB + 0.014, Color("#736b5f"))
+	_commit(wn, false)
+	for wx: float in [13.72, 18.22]:
+		var lbl := _label("青·梅", Vector3(wx, 2.26, ZB + 0.016), 0.0022, Color(0.28, 0.24, 0.21, 0.72))
+		lbl.reparent(wn, false)
+	_mem_nodes["hall/wall_names"] = wn
+
+
+func _draw_scroll() -> void:
+	var cx := 3.49
+	var y0 := 2.46
+	var y1 := 3.46
+	var z := ZB + 0.012
+	# 挂绳和铜钉
+	tube("rubber", PackedVector3Array([Vector3(cx - 0.14, y1 + 0.01, z + 0.01), Vector3(cx, y1 + 0.1, z + 0.004), Vector3(cx + 0.14, y1 + 0.01, z + 0.01)]), 0.004, 3)
+	cyl("brass", Vector3(cx, y1 + 0.095, ZB + 0.008), 0.012, 0.012, 0.006, 6)
+	# 绫子裱边、宣纸画心、上下轴杆
+	bx("cloth", cx - 0.22, cx + 0.22, y0, y1, z, z + 0.006, Color("#d4c7a6"))
+	bx("paper", cx - 0.18, cx + 0.18, y0 + 0.09, y1 - 0.09, z + 0.006, z + 0.012, Color("#f4eedc"))
+	bx("furn", cx - 0.25, cx + 0.25, y1 - 0.02, y1 + 0.018, z - 0.002, z + 0.024)
+	bx("furn", cx - 0.25, cx + 0.25, y0 - 0.018, y0 + 0.02, z - 0.002, z + 0.024)
+	bx("brass", cx - 0.265, cx - 0.25, y0 - 0.014, y0 + 0.016, z, z + 0.022)
+	bx("brass", cx + 0.25, cx + 0.265, y0 - 0.014, y0 + 0.016, z, z + 0.022)
+	# 两竖行墨迹笔锋 + 一方朱红小印（不用文字，镜像也自然）
+	var col_xs: Array[float] = [cx + 0.06, cx - 0.05]
+	var spans: Array = [
+		[0.09, 0.11, 0.08, 0.10, 0.07],
+		[0.10, 0.08, 0.12, 0.09],
+	]
+	for ci: int in col_xs.size():
+		var px: float = col_xs[ci]
+		var yy := y1 - 0.19
+		var segs: Array = spans[ci]
+		for si: int in segs.size():
+			var h: float = float(segs[si])
+			var w: float = 0.036 + 0.014 * float((ci + si) % 2)
+			bx("sign_ink", px - w * 0.5, px + w * 0.5, yy - h, yy, z + 0.013, z + 0.016)
+			bx("sign_ink", px - w * 0.7, px + w * 0.25, yy - h * 0.45, yy - h * 0.30, z + 0.013, z + 0.016)
+			yy -= h + 0.042
+	bx("sign_red", cx - 0.145, cx - 0.105, y0 + 0.13, y0 + 0.18, z + 0.013, z + 0.016)
+
+
+func _draw_guitar() -> void:
+	# 面板（暖云杉木）、背侧（深木）、音孔、琴码、琴颈指板、琴头和四根亮弦
+	_ell("tint", Vector3(0.0, 0.20, 0.0), Vector3(0.165, 0.195, 0.052), Color("#cfa062"), 12, 7)
+	_ell("tint", Vector3(0.0, 0.20, -0.022), Vector3(0.168, 0.198, 0.038), Color("#6f3f24"), 12, 6)
+	_ell("tint", Vector3(0.0, 0.43, 0.0), Vector3(0.125, 0.135, 0.048), Color("#d4a86c"), 12, 7)
+	_ell("tint", Vector3(0.0, 0.43, -0.02), Vector3(0.128, 0.138, 0.036), Color("#6f3f24"), 12, 6)
+	_disc("paper", Vector3(0.0, 0.33, 0.053), 0.054, 14, Color("#e8dec2"))
+	_disc("coal", Vector3(0.0, 0.33, 0.055), 0.046, 14)
+	bx("furn", -0.058, 0.058, 0.155, 0.185, 0.048, 0.064)
+	bx("furn", -0.024, 0.024, 0.50, 0.90, -0.006, 0.022)
+	bx("coal", -0.022, 0.022, 0.46, 0.90, 0.022, 0.031)
+	bx("furn", -0.036, 0.036, 0.90, 1.02, -0.008, 0.022)
+	for side: float in [-1.0, 1.0]:
+		for k: int in 3:
+			var py: float = 0.93 + float(k) * 0.032
+			bx("brass", side * 0.034 - 0.008, side * 0.034 + 0.008, py - 0.005, py + 0.005, 0.0, 0.014)
+	for s: int in 4:
+		var sx: float = -0.012 + float(s) * 0.008
+		tube("chrome", PackedVector3Array([Vector3(sx, 0.175, 0.062), Vector3(sx, 0.95, 0.032)]), 0.0018, 3)
+
+
+func _draw_abacus() -> void:
+	var hw := 0.16
+	var hd := 0.08
+	var h := 0.028
+	# 木框四边 + 中梁
+	bx("furn", -hw, hw, 0.0, h, -hd, -hd + 0.016)
+	bx("furn", -hw, hw, 0.0, h, hd - 0.016, hd)
+	bx("furn", -hw, -hw + 0.016, 0.0, h, -hd + 0.016, hd - 0.016)
+	bx("furn", hw - 0.016, hw, 0.0, h, -hd + 0.016, hd - 0.016)
+	bx("furn_light", -hw + 0.016, hw - 0.016, 0.004, h - 0.002, -0.026, -0.014)
+	# 九档竹铜杆、上二下五算珠
+	for i: int in 9:
+		var rx: float = -hw + 0.036 + float(i) * ((hw * 2.0 - 0.072) / 8.0)
+		tube("brass", PackedVector3Array([Vector3(rx, 0.014, -hd + 0.014), Vector3(rx, 0.014, hd - 0.014)]), 0.0028, 4)
+		for b: int in 2:
+			var bz: float = -hd + 0.025 + float(b) * 0.015
+			_ell("tint", Vector3(rx, 0.015, bz), Vector3(0.012, 0.009, 0.007), Color("#8c4427"), 6, 4)
+		for b2: int in 4:
+			var bz2: float = -0.002 + float(b2) * 0.015 + (0.012 if (i + b2) % 3 == 0 else 0.0)
+			if bz2 < hd - 0.02:
+				_ell("tint", Vector3(rx, 0.015, bz2), Vector3(0.012, 0.009, 0.007), Color("#6a321d"), 6, 4)
+
+
+func _draw_heirloom_box() -> void:
+	# 暖木老物件盒：底座、盒身、微凸盒盖、黄铜包角与搭扣
+	bx("tint", -0.135, 0.135, 0.0, 0.01, -0.08, 0.08, Color("#734229"))
+	bx("tint", -0.13, 0.13, 0.01, 0.09, -0.075, 0.075, Color("#9a4b32"))
+	bx("tint", -0.138, 0.138, 0.088, 0.112, -0.082, 0.082, Color("#c28a56"))
+	bx("brass", -0.026, 0.026, 0.068, 0.096, 0.074, 0.084)
+	for sx: float in [-0.128, 0.128]:
+		bx("brass", sx - 0.012, sx + 0.012, 0.008, 0.03, 0.068, 0.084)
+		bx("brass", sx - 0.012, sx + 0.012, 0.086, 0.114, 0.074, 0.086)
+
+
+func _memory_src() -> Dictionary:
+	var out := {
+		"skills": {"qing": [], "mei": []},
+		"has_legacy": false,
+		"wall_names": false,
+	}
+	if stage == null or not ("world" in stage) or stage.world == null:
+		return out
+	var w: Object = stage.world
+	# 1. skills: WorldView.skills = { role: { got: [id...] } }
+	var sk_raw: Variant = w.get("skills") if "skills" in w else null
+	if sk_raw is Dictionary:
+		for role: String in ["qing", "mei"]:
+			var entry: Variant = (sk_raw as Dictionary).get(role)
+			var clean: Array = []
+			if entry is Dictionary:
+				var got: Variant = (entry as Dictionary).get("got")
+				if got is Array:
+					for g: Variant in got:
+						clean.append(str(g))
+			elif entry is Array:
+				for g2: Variant in entry:
+					clean.append(str(g2))
+			out["skills"][role] = clean
+	# 2. life 快照（可能在 world、stage，或 WorldView 的父节点 main.gd 上）
+	var life_dict: Dictionary = {}
+	if "life" in w and w.get("life") is Dictionary:
+		life_dict = w.get("life")
+	elif "life" in stage and stage.get("life") is Dictionary:
+		life_dict = stage.get("life")
+	elif w is Node and (w as Node).get_parent() != null:
+		var par: Node = (w as Node).get_parent()
+		if "life" in par and par.get("life") is Dictionary:
+			life_dict = par.get("life")
+	# 3. legacy / 传承老物件
+	var lg: Variant = w.get("legacy") if "legacy" in w else null
+	if lg == null and not life_dict.is_empty():
+		lg = life_dict.get("legacy")
+	if lg is Dictionary:
+		var hs: Variant = (lg as Dictionary).get("heirlooms")
+		var tr: Variant = (lg as Dictionary).get("traces")
+		var lv: int = int((lg as Dictionary).get("lives", 0))
+		out["has_legacy"] = (hs is Array and not (hs as Array).is_empty()) or (tr is Array and not (tr as Array).is_empty()) or lv > 0
+		if tr is Array and ((tr as Array).has("p_wall_names") or (tr as Array).has("leg_p_wall_names")):
+			out["wall_names"] = true
+	elif lg is Array:
+		out["has_legacy"] = not (lg as Array).is_empty()
+	elif lg is bool:
+		out["has_legacy"] = bool(lg)
+	# 4. persons[role] 上的 heirloomId / flags（兼读 sk_* 与 p_wall_names）
+	var persons: Variant = life_dict.get("persons") if not life_dict.is_empty() else null
+	if persons is Dictionary:
+		for role: String in ["qing", "mei"]:
+			var p: Variant = (persons as Dictionary).get(role)
+			if p is Dictionary:
+				var hid: Variant = (p as Dictionary).get("heirloomId")
+				if hid != null and str(hid) != "":
+					out["has_legacy"] = true
+				var pf: Variant = (p as Dictionary).get("flags")
+				if pf is Array:
+					if (pf as Array).has("p_wall_names"):
+						out["wall_names"] = true
+					for sk: String in ["sk_brush", "sk_music", "sk_abacus"]:
+						if (pf as Array).has(sk) and not (out["skills"][role] as Array).has(sk):
+							(out["skills"][role] as Array).append(sk)
+	# 5. 世界/全局标记里的 p_wall_names
+	var flag_srcs: Array = []
+	if "flags" in w:
+		flag_srcs.append(w.get("flags"))
+	if not life_dict.is_empty():
+		flag_srcs.append(life_dict.get("flags"))
+		flag_srcs.append(life_dict.get("pairFlags"))
+	for sf: Variant in flag_srcs:
+		if sf is Array and (sf as Array).has("p_wall_names"):
+			out["wall_names"] = true
+	return out
+
+
+static func _has_skill(got: Array, sk_id: String) -> bool:
+	return got.has("sk_" + sk_id) or got.has(sk_id)
+
+
+func _place_heirloom(role: String) -> void:
+	var nd: Node3D = _heirloom_boxes.get(role)
+	if nd == null or not is_instance_valid(nd):
+		return
+	var shown: Array = _shown.get(role, [])
+	var at := Vector3(3.24, 1.175, -2.18)
+	if shown.has("piano"):
+		at = Vector3(3.32, 1.30, -2.28)
+	elif shown.has("bookcase@corner"):
+		at = Vector3(3.12, 2.04, -2.32)
+	nd.position = Vector3(W - at.x if role == "mei" else at.x, at.y, at.z)
+
+
+func _update_memory() -> void:
+	if _mem_nodes.is_empty():
+		return
+	var src := _memory_src()
+	var skills_map: Dictionary = src["skills"]
+	var has_legacy := bool(src["has_legacy"])
+	var wall_names := bool(src["wall_names"])
+	for role: String in ["qing", "mei"]:
+		var got: Array = skills_map.get(role, [])
+		var brush_nd: Node3D = _mem_nodes.get(role + "/brush")
+		if brush_nd != null:
+			brush_nd.visible = _has_skill(got, "brush")
+		var music_nd: Node3D = _mem_nodes.get(role + "/music")
+		if music_nd != null:
+			music_nd.visible = _has_skill(got, "music")
+		var abacus_nd: Node3D = _mem_nodes.get(role + "/abacus")
+		if abacus_nd != null:
+			abacus_nd.visible = _has_skill(got, "abacus")
+		var leg_nd: Node3D = _mem_nodes.get(role + "/legacy")
+		if leg_nd != null:
+			leg_nd.visible = has_legacy
+		_place_heirloom(role)
+	var wn: Node3D = _mem_nodes.get("hall/wall_names")
+	if wn != null:
+		wn.visible = wall_names
+
+
+# ======================================================================
+# 四季陈设（Spec 4）：夏天楼顶西瓜蒲扇，冬天 301/302 红灯笼与积霜花盆
+# ======================================================================
+
+func _seasonal() -> void:
+	# 夏天：楼顶凉席旁展开一席、搪瓷盆里的半个切开西瓜 + 一瓣瓜 + 竹蒲扇
+	var sm := Node3D.new()
+	sm.name = "season_summer"
+	add_child(sm)
+	_begin()
+	# 摊开的凉席（在卷着的凉席前头，不挡鸽子棚和铁栏）
+	bx("tint", 10.02, 11.16, ROOF, ROOF + 0.012, -0.78, -0.16, Color("#cfb074"))
+	for k: int in 6:
+		var sx: float = 10.08 + float(k) * 0.19
+		bx("tint", sx, sx + 0.02, ROOF + 0.012, ROOF + 0.015, -0.77, -0.17, Color("#a98850"))
+	bx("cloth", 10.02, 10.06, ROOF + 0.012, ROOF + 0.016, -0.78, -0.16, Color("#3f7d68"))
+	bx("cloth", 11.12, 11.16, ROOF + 0.012, ROOF + 0.016, -0.78, -0.16, Color("#3f7d68"))
+	# 搪瓷盘
+	cyl("enamel", Vector3(10.52, ROOF + 0.012, -0.48), 0.19, 0.23, 0.032, 16, Color("#f2efe6"))
+	cyl("enamel", Vector3(10.52, ROOF + 0.044, -0.48), 0.232, 0.232, 0.008, 16, Color("#3b5f9a"))
+	# 竹蒲扇：圆润竹编扇面 + 竹柄
+	_ell("tint", Vector3(10.88, ROOF + 0.022, -0.34), Vector3(0.115, 0.012, 0.14), Color("#d7b878"), 14, 5)
+	_ell("tint", Vector3(10.88, ROOF + 0.023, -0.34), Vector3(0.122, 0.008, 0.147), Color("#a8834a"), 14, 4)
+	tube("bamboo", PackedVector3Array([Vector3(10.88, ROOF + 0.02, -0.22), Vector3(10.92, ROOF + 0.022, -0.06)]), 0.012, 5)
+	_commit(sm, false)
+	# 半个切开西瓜（微微朝镜头倾斜，鲜红瓜瓤一眼看得见）
+	var wm := Node3D.new()
+	wm.position = Vector3(10.52, ROOF + 0.055, -0.48)
+	wm.rotation = Vector3(0.36, -0.18, 0.0)
+	sm.add_child(wm)
+	_begin()
+	_draw_watermelon()
+	_commit(wm, false)
+	_fix_shadows(sm)
+	_season_nodes.append([sm, ["summer"]])
+	# 冬天：301/302 门廊挂一对暖红灯笼（自发光 lantern 材质，不新增 OmniLight3D）+ 楼顶与阳台边积霜花盆
+	var wt := Node3D.new()
+	wt.name = "season_winter"
+	add_child(wt)
+	_begin()
+	for dx: float in [13.0, 19.0]:
+		for side: float in [-1.0, 1.0]:
+			var lx: float = dx + side * 0.64
+			var ly := 2.22
+			var lz := ZB + 0.24
+			# 铁钩支架
+			tube("metal", PackedVector3Array([Vector3(lx, 2.46, ZB), Vector3(lx, 2.46, lz), Vector3(lx, ly + 0.16, lz)]), 0.008, 4)
+			# 红灯笼本体（走 MATS["lantern"] 自发光）
+			_ell("lantern", Vector3(lx, ly, lz), Vector3(0.13, 0.15, 0.13), Color.WHITE, 12, 8)
+			bx("sign_ink", lx - 0.065, lx + 0.065, ly + 0.135, ly + 0.17, lz - 0.065, lz + 0.065)
+			bx("sign_ink", lx - 0.065, lx + 0.065, ly - 0.17, ly - 0.135, lz - 0.065, lz + 0.065)
+			bx("brass", lx - 0.072, lx + 0.072, ly + 0.13, ly + 0.142, lz - 0.072, lz + 0.072)
+			bx("brass", lx - 0.072, lx + 0.072, ly - 0.142, ly - 0.13, lz - 0.072, lz + 0.072)
+			cyl("tint", Vector3(lx, ly - 0.30, lz), 0.018, 0.008, 0.14, 6, Color("#b82b24"))
+	# 给楼顶原有四个花盆加上薄霜雪帽
+	var pots: Array = [[10.3, -2.1, 0.13], [10.65, -2.25, 0.1], [21.6, -2.15, 0.12], [21.25, -2.3, 0.09]]
+	for p: Array in pots:
+		var pc := Vector3(float(p[0]), ROOF, float(p[1]))
+		var pr: float = float(p[2])
+		_ell("paper", pc + Vector3(0.0, pr * 2.55, 0.0), Vector3(pr * 1.15, pr * 0.45, pr * 1.05), Color("#e8eef4"), 10, 5)
+	# 平台前沿（阳台边）两盆积霜小花盆
+	for bx_pos: float in [10.18, 21.82]:
+		var bp := Vector3(bx_pos, ROOF + 0.15, ZF - 0.14)
+		cyl("wood_red", bp, 0.085, 0.105, 0.17, 10)
+		_ell("paper", bp + Vector3(0.0, 0.175, 0.0), Vector3(0.11, 0.045, 0.11), Color("#e4ebf2"), 10, 5)
+		_ell("tint", bp + Vector3(0.0, 0.25, 0.0), Vector3(0.12, 0.09, 0.10), Color("#6d8278"), 8, 5)
+		_ell("paper", bp + Vector3(0.0, 0.32, 0.0), Vector3(0.09, 0.032, 0.08), Color("#edf3f8"), 8, 4)
+	_commit(wt, false)
+	_fix_shadows(wt)
+	_season_nodes.append([wt, ["winter"]])
+
+
+func _draw_watermelon() -> void:
+	var r := 0.145
+	# 下半个圆西瓜壳（深绿）
+	var st := _tool("tint")
+	var seg := 14
+	var rings := 6
+	for j: int in rings:
+		var t0 := PI * 0.5 + PI * 0.5 * float(j) / float(rings)
+		var t1 := PI * 0.5 + PI * 0.5 * float(j + 1) / float(rings)
+		for i: int in seg:
+			var p0 := TAU * float(i) / float(seg)
+			var p1 := TAU * float(i + 1) / float(seg)
+			var col := Color("#23582c") if (i % 2 == 0) else Color("#3b7c3e")
+			var q: Array[Vector3] = [
+				Vector3(sin(t0) * cos(p0), cos(t0) * 0.85, sin(t0) * sin(p0)),
+				Vector3(sin(t0) * cos(p1), cos(t0) * 0.85, sin(t0) * sin(p1)),
+				Vector3(sin(t1) * cos(p1), cos(t1) * 0.85, sin(t1) * sin(p1)),
+				Vector3(sin(t1) * cos(p0), cos(t1) * 0.85, sin(t1) * sin(p0)),
+			]
+			for idx: int in [0, 1, 2, 0, 2, 3]:
+				var u: Vector3 = q[idx]
+				st.set_color(col)
+				st.set_normal(u.normalized())
+				st.set_uv(Vector2.ZERO)
+				st.add_vertex(Vector3(0.0, r * 0.85, 0.0) + u * r)
+	# 白皮圈和鲜红瓜瓤切面
+	cyl("paper", Vector3(0.0, r * 0.85, 0.0), r * 0.99, r * 0.99, 0.012, 16, Color("#e8eed6"))
+	cyl("tint", Vector3(0.0, r * 0.86, 0.0), r * 0.87, r * 0.87, 0.014, 16, Color("#e03c36"))
+	# 几颗乌黑西瓜籽
+	for k: int in 8:
+		var a := TAU * float(k) / 8.0 + 0.3
+		var sr := r * (0.42 if k % 2 == 0 else 0.62)
+		_ell("coal", Vector3(cos(a) * sr, r * 0.86 + 0.014, sin(a) * sr), Vector3(0.010, 0.005, 0.014), Color.WHITE, 6, 4)
+
+
+# ======================================================================
+# 年代、季节、每帧
 # ======================================================================
 
 func set_look(p_look: String) -> void:
 	super.set_look(p_look)
 	if not _shown.is_empty():
 		_update_home(false)
+		_update_memory()
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	for s: Array in _season_nodes:
+		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 
 
 func _fill(at: Vector3, col: Color, rng: float, energy: float) -> void:
@@ -1714,6 +2114,13 @@ func tick(delta: float, cam_x: float) -> void:
 		if sig != _home_sig:
 			_home_sig = sig
 			_update_home(true)
+	_mem_t += delta
+	if _mem_t >= 0.45:
+		_mem_t = 0.0
+		var msig := str(_memory_src())
+		if msig != _mem_sig:
+			_mem_sig = msig
+			_update_memory()
 	var i := 0
 	while i < _grow.size():
 		var g: Array = _grow[i]

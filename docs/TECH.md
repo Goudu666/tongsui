@@ -118,9 +118,9 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
 | 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，带 `bed`（今晚回哪张床的点位 id，客户端晚上照它指回家的路，可选字段），`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
-| 8 EVENT | s→c | `{event, locks}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的 |
+| 8 EVENT | s→c | `{event, locks, pulls, costs}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的；有要掏钱的路还带 `costs: {role: {optionId: 钱}}`（没有就是 `null`，旧服务器不带），走得了的路票上写「要花 …」（[MONEY.md](MONEY.md) 第一节）。快照里 `world.event` 带同样的三项 |
 | 9 ERROR | s→c | `{message}` |
-| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
+| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?, paid?, left?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路；`paid` 是这一关掏出去的钱、`left` 是掏完兜里还剩多少，没花钱就没有），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
 | 11 PRESENCE | s→c | `{online, protocols}` |
 | 12 PING | c→s | `{t}` 每 2 秒，测延迟 |
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |

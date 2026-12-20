@@ -660,6 +660,9 @@ interface LogEntry {
     score: number; scored?: boolean; unit: string; grade: string | null; option: string; track: string;
     /** 过这道关之前走的路（tracks 的 id）：和 track 一样就是这一关没换路。头一道关没有；旧安装包不认也不碍事 */
     was?: string;
+    /** 这一关掏出去的钱（年代挪过、家里替出的已经算掉），和掏完兜里还剩多少。没花钱就没有这两项；旧安装包不认也不碍事 */
+    paid?: number;
+    left?: number;
     /** 以下几项只给揭晓演出用（client/scripts/ui/reveal.gd），旧安装包不认也不碍事。都按 score 的口径（百分制或原数） */
     /** 走的这条路的线（这条路不看分就没有） */
     line?: number;

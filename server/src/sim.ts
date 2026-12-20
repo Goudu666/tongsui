@@ -360,6 +360,29 @@ function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number,
 }
 
 /**
+ * 正在进行的关口里，每个人每条路要掏多少钱：{ role: { optionId: 钱 } }（年代挪过的、家里替出的已经算掉，lifeOptionCost）。
+ * 不要钱的路不写；锁着的路也写（锁上那句自己带数，客户端只在走得了的路上写「要花」）。不在关口里、谁都没有要花钱的路返回 null。
+ * 原来路票上只写走不走得了：三十岁租一间房，存折上少了六成，选之前、揭晓时都没有一个字（docs/MONEY.md 第一节）
+ */
+function lifeMilestoneCosts(s: LifeState, c: Content): { [R in Role]?: { [optionId: string]: number } } | null {
+  var pe = s.world && s.world.event;
+  if (!pe || pe.kind !== "milestone") return null;
+  var ev = lifeFindEvent(c, pe.eventId);
+  var out: { [R in Role]?: { [optionId: string]: number } } = {};
+  var any = false;
+  for (var i = 0; i < pe.roles.length; i++) {
+    var r = pe.roles[i];
+    var costs: { [optionId: string]: number } = {};
+    for (var j = 0; j < ev.options.length; j++) {
+      var cost = ev.options[j].cost ? lifeOptionCost(ev, ev.options[j], s.persons![r]) : 0;
+      if (cost > 0) { costs[ev.options[j].id] = cost; any = true; }
+    }
+    out[r] = costs;
+  }
+  return any ? out : null;
+}
+
+/**
  * 关口揭晓给人看的几样（client/scripts/ui/reveal.gd 拿它演：分数往上数、过线盖章、差几分停在线前）。
  * 只是把已经算出来的东西换成 score 的口径交出去，不影响结算。
  *   line   选的这条路的线
@@ -804,7 +827,9 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       var reveal = lifeReveal(ev, o, swing, (pe.steady && pe.steady[role]) || 0, me);
       if (grade) lifeAddFlags(me, grade.flags);
       var cost = lifeOptionCost(ev, o, me);
+      var purse = me.money;
       if (cost) me.money = Math.max(0, me.money - cost);
+      var paid = Math.round((purse - me.money) * 10) / 10; // 这一关真掏出去的（兜里不够数的只掏到见底）
       if (o.effects.money) me.money += o.effects.money; // 助学金、家里出的钱
       lifeApplySelf(me, o.effects.self, grow);
       if (other.alive) lifeApplySelf(other, o.effects.other, grow);
@@ -832,6 +857,8 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       // 过这道关之前走在哪条路上（长卷里上回记下的）：和 track 一样就是这一关没换路，揭晓卡不写「从今天起」（成家、安家不换行当）。头一道关之前没有记录，不写
       var was = lifeLastTrack(s, role);
       if (was) entry.results[role]!.was = was;
+      // 这一关掏了多少、掏完兜里还剩多少（别的进项、出项都算完以后的数）：揭晓卡在自己走的那条路底下写一句
+      if (paid > 0) { entry.results[role]!.paid = paid; entry.results[role]!.left = Math.floor(me.money); }
       lifeRevealExtras(entry.results[role]!, reveal);
       if (near) entry.results[role]!.near = near;
     } else {

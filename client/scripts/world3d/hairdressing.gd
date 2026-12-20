@@ -1,116 +1,252 @@
 extends RefCounted
-## 青和梅的发片。头顶按椭球的经纬排发流，耳垂以下改用三次曲线，
-## 所有发片和鬓角都并到 Figure 的 hair_locks。单位是头的三个半径。
+## 青与梅的发型。以头部半径为单位，用三次贝塞尔曲线勾出外轮廓、发旋、分缝和刘海。
+## 发片截面从根部舒展开，发尾分出轻薄的细梢，与发壳、辫子共用一套光照。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 
-# 发根、弧顶、发梢的经度；往下梳的弧长；半宽；隆起量。
-# 青左分，右侧一大束往后掠，下层留下参差的碎发。
-const QING := [
-	[-1.24, -1.26, -1.11, 1.97, 0.21, 0.07],
-	[-1.05, -1.05, -0.83, 1.75, 0.24, 0.09],
-	[-0.98, -0.85, -0.65, 1.52, 0.19, 0.08],
-	[-0.36, -0.51, -0.57, 1.48, 0.24, 0.05],
-	[-0.37, -0.36, -0.11, 1.53, 0.23, 0.07],
-	[-0.28, -0.04,  0.07, 1.65, 0.19, 0.08],
-	[-0.23,  0.45,  0.34, 1.40, 0.26, 0.09],
-	[ 0.45,  0.83,  0.77, 1.78, 0.27, 0.10],
-	[ 0.78,  1.34,  1.08, 1.84, 0.25, 0.07],
-	[-0.61, -1.22, -0.97, 1.81, 0.18, 0.18],
-	[-0.49, -0.75, -0.83, 1.68, 0.19, 0.17],
-	[-0.42, -0.45, -0.71, 1.57, 0.058, 0.21],
-	[-0.37, -0.52, -0.03, 1.70, 0.18, 0.16],
-	[-0.35, -0.43, -0.14, 1.75, 0.034, 0.19],
-	[-0.28, -0.45,  0.15, 1.59, 0.19, 0.21],
-	[-0.25, -0.31,  0.068, 1.714, 0.058, 0.26],
-	[-0.18, -0.20,  0.61, 1.54, 0.25, 0.24],
-	[-0.18, -0.09,  0.52, 1.59, 0.037, 0.28],
-	[-0.07,  0.48,  0.92, 1.59, 0.28, 0.19],
-	[ 0.01,  0.48,  1.12, 1.46, 0.13, 0.25],
-	[ 0.29,  1.18,  0.85, 1.81, 0.10, 0.20],
-]
-
-# 梅偏右分。眉骨上方的碎发和贴住脸颊、过肩后的鬓发分开。
-const MEI := [
-	[-1.12, -1.37, -1.11, 1.89, 0.22, 0.09],
-	[-0.73, -1.08, -0.80, 1.68, 0.26, 0.08],
-	[-0.39, -0.76, -0.60, 1.46, 0.26, 0.07],
-	[-0.22, -0.62, -0.66, 1.51, 0.22, 0.06],
-	[ 0.06, -0.24, -0.16, 1.45, 0.17, 0.07],
-	[ 0.12,  0.22,  0.06, 1.47, 0.17, 0.07],
-	[ 0.32,  0.23,  0.53, 1.35, 0.21, 0.06],
-	[ 0.47,  0.67,  0.77, 1.62, 0.28, 0.08],
-	[ 1.00,  1.15,  1.07, 1.80, 0.27, 0.07],
-	[ 0.09, -0.89, -0.80, 1.65, 0.17, 0.15],
-	[ 0.13, -0.10, -0.65, 1.52, 0.2, 0.13],
-	[ 0.09, -0.18, -0.41, 1.51, 0.043, 0.18],
-	[ 0.17,  0.22, -0.19, 1.54, 0.10, 0.14],
-	[ 0.15,  0.13, -0.24, 1.59, 0.023, 0.18],
-	[ 0.19,  0.34, -0.04, 1.69, 0.11, 0.17],
-	[ 0.26,  0.41,  0.08, 1.61, 0.022, 0.20],
-	[ 0.32,  0.32,  0.61, 1.47, 0.16, 0.14],
-	[ 0.41,  0.60,  0.67, 1.66, 0.075, 0.15],
-	[ 0.29,  0.96,  0.88, 1.85, 0.19, 0.15],
-]
-
-# 每种发型共用一张小的头部空间投影贴图，转身和眨眼都不需重新绘制。
-const MASK_SIZE := 512
+# 投影只烘一次，随十个角色预设的网格一起复用。材质和关节由 Figure 单独保存。
+const MASK_SIZE := 1024
 static var cache := {}
 var _cast: Image
 var _st: SurfaceTool
 var _r: Vector3
+var _grown := false
+var _shorten := 0.0
 
 
 func cut(st: SurfaceTool, r: Vector3, kind: String, crop: float) -> Texture2D:
 	_cast = Image.create(MASK_SIZE, MASK_SIZE, false, Image.FORMAT_R8)
 	_st = st
 	_r = r
-	var blue := kind.begins_with("boy")
-	var grown := kind in ["boy_short", "boy_old", "bun", "bun_grey"]
-	var fringe := QING if blue else MEI
-	for row in fringe:
-		var end: float = row[2]
-		var length: float = row[3] - crop
-		if kind == "boy_long":
-			end -= 0.08
-			length += 0.05
-		if kind == "ponytail":
-			length += 0.04
-		if grown:
-			end += 0.22 if end >= 0 else -0.22
-		var layer := clampf((row[5] - 0.135) * 0.84, 0.0, 0.106)
-		_comb(row[0], row[1], end, length, row[4], row[5] * (0.72 if grown else 1.0), 0.08, layer)
+	_grown = kind in ["boy_short", "boy_old", "bun", "bun_grey"]
+	_shorten = crop
+	if kind.begins_with("boy"):
+		_qing(kind)
+	else:
+		_mei(kind)
 	for sg: float in [-1.0, 1.0]:
-		if blue:
-			_short(sg, kind, grown)
-		elif kind in ["long", "ponytail"]:
-			_curl(sg, kind == "long")
-		else:
-			_comb(0.47 * sg, 0.84 * sg, 0.99 * sg, 1.99 - crop * 0.4, 0.16, 0.12)
-			_comb(0.39 * sg, 0.93 * sg, 0.90 * sg, 2.08 - crop * 0.3, 0.032, 0.14)
 		if kind == "long":
 			_mantle(sg)
-		if not grown:
-			# 从发旋掀起的碎发，在逆光里留一点空隙。
-			_comb(sg * 0.51, sg * 1.07, sg * 1.38, 1.28, 0.015, 0.155, 0.14, 0.094)
-			_comb(sg * 0.47, sg * 1.17, sg * 1.14, 1.86, 0.013, 0.155, 0.18, 0.081)
-			if blue:
-				_comb(sg * 0.83, sg * 1.04, sg * 1.78, 0.91 + sg * 0.10, 0.042, 0.13, 0.10, 0.17)
-				_comb(sg * 1.25, sg * 1.28, sg * 2.17, 1.41 + sg * 0.16, 0.13, 0.18, 0.22, 0.33)
 		if kind in ["bun", "bun_grey", "ponytail"]:
 			_tied(sg, kind)
-			if grown:
-				_comb(0.82 * sg, 1.32 * sg, 1.14 * sg, 1.84, 0.18, 0.106)
-				_comb(0.77 * sg, 1.28 * sg, 1.08 * sg, 1.88, 0.034, 0.132)
-	if not grown and blue:
-		_comb(-0.55, -0.92, -1.53, 0.76, 0.072, 0.135, 0.075, 0.17)
-		_comb(0.16, 0.74, 1.07, 0.84, 0.023, 0.161, 0.045, 0.20)
-	elif not grown:
-		_comb(0.33, 0.46, 1.08, 1.10, 0.019, 0.146, 0.02, 0.137)
-	# 投影按四倍边长绘制，逐级缩小，半影宽度约为两个纹素。
 	_cast.resize(MASK_SIZE / 2, MASK_SIZE / 2, Image.INTERPOLATE_BILINEAR)
 	_cast.resize(MASK_SIZE / 4, MASK_SIZE / 4, Image.INTERPOLATE_BILINEAR)
 	_cast.generate_mipmaps()
 	return ImageTexture.create_from_image(_cast)
+
+
+static func _taper(t: float) -> float:
+	return (0.42 + 0.58 * smoothstep(0.0, 0.34, t)) * pow(maxf(0.0, 1.0 - pow(t, 2.6)), 1.2)
+
+
+## 一绺的宽度从发根到发梢先放后收，内侧较平，外侧有弧度，沿发梢逐渐扭转。
+## 横截面用两面拼成扁叶，顶点色带方向和沿发距离，UV.x 记录同组发片的手绘深浅。
+func _brush(a: Vector3, b: Vector3, c: Vector3, d: Vector3, width: float, tone: float,
+		cast := false, twist := 0.0) -> void:
+	var n := 20 if width >= 0.085 else 16
+	# 中老年把整条弧线向上收，短发仍贴合额头，避免只抬高末端形成回钩。
+	var crop := _shorten if _grown and d.z > 0.55 and d.y > -0.03 else 0.0
+	var pts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i in n + 1:
+		var t := float(i) / n
+		var p := a.bezier_interpolate(b, c, d, t)
+		if crop > 0.0:
+			p.y += crop * (smoothstep(0.12, 1.0, t) - t * t * t)
+			p.z -= crop * t * (0.11 + 0.36 * maxf(p.y, 0.0))
+		var r := p.length()
+		var clearance := 0.94 + (0.127 + tone * 0.057) * smoothstep(0.0, 0.24, t)
+		clearance *= 1.0 - smoothstep(0.38, 0.82, -p.y) * 0.48
+		if r < clearance:
+			p = p.normalized() * clearance
+		pts.append(p * _r)
+		normals.append(Vector3(p.x, p.y * 0.86, p.z).normalized())
+	if cast and width > 0.035:
+		_project(pts, width)
+	var previous := PackedVector3Array()
+	var tangent := Vector3.ZERO
+	var across := Vector3.ZERO
+	var slim := width < 0.08
+	var u := [1.0, 0.22, -1.0, -0.16] if slim else [1.0, 0.68, 0.14, -0.53, -1.0, -0.56, 0.45]
+	var v := [0.0, 0.32, 0.0, -0.18] if slim else [0.0, 0.16, 0.23, 0.18, 0.0, -0.13, -0.10]
+	for i in n + 1:
+		var t := float(i) / n
+		var tg := (pts[mini(i + 1, n)] - pts[maxi(i - 1, 0)]).normalized()
+		var side := tg.cross(normals[i]).normalized()
+		if i > 0:
+			var kept := (across - tg * tg.dot(across)).normalized()
+			if side.dot(kept) < 0.0:
+				side = -side
+			side = kept.lerp(side, 0.27).normalized()
+		across = side
+		side = side.rotated(tg, twist * t * t)
+		var out := side.cross(tg).normalized()
+		var w := width * _r.x * _taper(t)
+		var ring := PackedVector3Array()
+		for j in u.size():
+			ring.append(pts[i] + (side * float(u[j]) + out * float(v[j])) * w)
+		if i > 0:
+			var last := float(i - 1) / n
+			for j in u.size():
+				var k := (j + 1) % u.size()
+				Kit._hair_v(_st, previous[k], tangent, last, tone + 2.0, u[k])
+				Kit._hair_v(_st, ring[j], tg, t, tone + 2.0, u[j])
+				Kit._hair_v(_st, previous[j], tangent, last, tone + 2.0, u[j])
+				if i < n:
+					Kit._hair_v(_st, previous[k], tangent, last, tone + 2.0, u[k])
+					Kit._hair_v(_st, ring[k], tg, t, tone + 2.0, u[k])
+					Kit._hair_v(_st, ring[j], tg, t, tone + 2.0, u[j])
+		tangent = tg
+		previous = ring
+
+
+## 左偏分。前额内层压低，两束从眉心往右扫，额角和鬓边留出三处不等宽的小缺口。
+func _qing(kind: String) -> void:
+	var teen := kind == "boy_long"
+	var lift := _shorten - (0.046 if teen else 0.0)
+	var root := Vector3(-0.30 if not teen else -0.12, 0.78, 0.36)
+	var temple := Vector3(-0.51, 0.65, 0.32)
+	var top := Vector3(-0.15, 0.91, 0.08)
+	var k := 0.34 if _grown else 1.0
+	var h := Vector3(0.0, lift, 0.0)
+	var offset := Vector3(-0.09, 0.03, 0.025) if teen else Vector3.ZERO
+	# 冠顶留出一绺斜横的主发，收梢在太阳穴。靠近耳朵的一侧较短。
+	_brush(top, Vector3(-0.21, 1.24, 0.64), Vector3(-0.68, 0.70, 1.05), Vector3(-0.34, 0.29, 1.04) + h, 0.31, 0.37, true)
+	_brush(top, Vector3(-0.73, 1.35, 0.39), Vector3(-1.04, 0.57, 0.66), Vector3(-1.03, -0.21, 0.50) + h, 0.39, 0.48, true)
+	_brush(top, Vector3(-0.56, 1.46, 0.40), Vector3(-1.09, 0.54, 0.73), Vector3(-1.26, 0.36, 0.34) + h * 0.45, 0.19, 0.77, true, 0.35)
+	_brush(top, Vector3(-0.36, 1.50, 0.53), Vector3(-1.02, 0.71, 0.70), Vector3(-1.22, 0.41, 0.57) + h * 0.45, 0.041, 0.83, false, 0.41)
+	_brush(top, Vector3(0.52, 1.42, 0.74), Vector3(0.01, 0.62, 1.12), Vector3(0.59, 0.22, 0.90) + h, 0.38, 0.46, true)
+	# 内层贴着额头，两侧往眼角外落。
+	_brush(temple, Vector3(-0.77, 0.67, 0.76), Vector3(-0.75, 0.28, 0.86), Vector3(-0.67, -0.13, 0.87) + h, 0.25, 0.14, true)
+	_brush(root, Vector3(-0.35, 0.84, 0.77), Vector3(-0.21, 0.35, 1.08), Vector3(-0.24, 0.16, 1.03) + h, 0.20, 0.22, true)
+	_brush(root, Vector3(0.12, 1.11, 0.67), Vector3(0.35, 0.50, 1.03), Vector3(0.60, 0.10, 0.92) + h, 0.31, 0.17, true)
+	_brush(top, Vector3(0.72, 1.02, 0.58), Vector3(0.83, 0.37, 0.72), Vector3(0.68, -0.14, 0.84) + h, 0.32, 0.25, true)
+	# 偏分的短侧从眉梢挑开。
+	_brush(root, Vector3(-0.59, 1.06, 0.92), Vector3(-0.69, 0.34, 1.07), Vector3(-0.82, -0.26, 0.81) + h * 0.8, 0.29, 0.70, true, -0.44)
+	_brush(root, Vector3(-0.41, 1.04, 0.94), Vector3(-0.44, 0.48, 1.20), Vector3(-0.86, 0.035, 0.88) + h, 0.125, 0.80, true, -0.28)
+	_brush(root, Vector3(-0.33, 0.97, 1.03), Vector3(-0.47, 0.19, 1.18), Vector3(-0.63, -0.11, 0.96) + h, 0.033, 0.84, true)
+	# 一道有厚度的弯钩，发尾下方再分出两笔。
+	_brush(root, Vector3(-0.44, 0.87, 1.08), Vector3(-0.31, 0.10, 1.24), Vector3(0.12, -0.11, 1.07) + h, 0.16, 0.52, true, 0.42)
+	_brush(root, Vector3(-0.22, 1.03, 1.26), Vector3(-0.34, 0.21, 1.41), Vector3(-0.085, -0.115, 1.125) + h, 0.034, 0.62, true)
+	_brush(root, Vector3(0.05, 1.13, 1.07), Vector3(-0.19, 0.18, 1.27), Vector3(0.22, -0.185, 1.03) + h + offset, 0.21, 0.58, true, -0.34)
+	_brush(root, Vector3(-0.03, 1.09, 1.24), Vector3(-0.07, 0.09, 1.31), Vector3(0.15, -0.265, 1.10) + h + offset, 0.042, 0.69, true)
+	_brush(root, Vector3(0.15, 1.38, 0.99), Vector3(-0.05, 0.25, 1.35), Vector3(0.80, 0.044, 0.88) + h, 0.27, 0.79, true, -0.23)
+	_brush(root, Vector3(0.27, 1.28, 1.12), Vector3(0.04, 0.28, 1.36), Vector3(0.57, -0.061, 1.03) + h, 0.032, 0.85, true)
+	_brush(top, Vector3(0.58, 1.39, 0.71), Vector3(0.45, 0.23, 1.21), Vector3(0.93, -0.23, 0.74) + h * 0.7, 0.33, 0.71, true, 0.31)
+	_brush(top, Vector3(0.58, 1.67, 0.71), Vector3(0.65, 0.25, 1.18), Vector3(1.27, 0.25, 0.61) + h * 0.7, 0.21, 0.83, true, 0.55)
+	_brush(top, Vector3(0.59, 1.52, 0.84), Vector3(0.57, 0.19, 1.14), Vector3(1.21, 0.15, 0.69) + h, 0.055, 0.88, true)
+	for sg: float in [-1.0, 1.0]:
+		_short(sg, k, teen)
+		_tuck(sg, 0.029)
+	# 发旋处揭开一角，侧面有空气感。
+	if not _grown:
+		_brush(top, Vector3(0.41, 1.46, -0.32), Vector3(0.61, 0.92, -0.43), Vector3(0.94, 0.98, -0.21), 0.126, 0.74, false, 0.24)
+		_brush(top, Vector3(0.33, 1.56, -0.23), Vector3(0.67, 0.94, -0.33), Vector3(0.88, 1.06, -0.16), 0.034, 0.85)
+		_brush(top, Vector3(-0.48, 1.36, 0.01), Vector3(-0.69, 1.22, 0.13), Vector3(-1.08, 0.72, 0.21), 0.053, 0.64)
+
+
+## 短发从额角、耳后向外翻，再向后颈收束。两边轮廓高低不齐。
+func _short(sg: float, k: float, teen: bool) -> void:
+	var scale := Vector3(sg, 1.0, 1.0)
+	var long := (0.09 if teen else 0.0) - (_shorten * 0.4)
+	var top := Vector3(-0.14, 0.92, 0.03)
+	var temple := Vector3(0.52, 0.57, 0.45) * scale
+	var side := Vector3(0.71, 0.46, -0.12) * scale
+	var a := sg * 0.055
+	_brush(temple, Vector3(1.08, 0.54, 0.55) * scale, Vector3(0.96, -0.28, 0.64) * scale, Vector3(0.76, -0.48 - long, 0.58) * scale, 0.19, 0.16, true)
+	_brush(temple, Vector3(1.17, 0.73, 0.57) * scale, Vector3(0.81, -0.15, 0.59) * scale, Vector3(1.16, -0.30 - long, 0.38) * scale, 0.125, 0.46, true)
+	_brush(temple, Vector3(1.00, 0.73, 0.77) * scale, Vector3(1.01, -0.38, 0.52) * scale, Vector3(0.78, -0.53 - long, 0.55) * scale, 0.042, 0.49)
+	# 顶发从前向后翻出高低不同的发梢。
+	for i in 5:
+		var phi := 0.14 + 0.35 * i
+		var f := Vector3(sg * cos(phi), 0, -sin(phi))
+		var off := Vector3(sg * sin(phi), 0, cos(phi))
+		var y := 0.42 + a + 0.16 * sin(2.82 * i + sg)
+		var end := f * (1.06 + 0.19 * k + 0.11 * sin(2.27 * i + sg)) + Vector3.UP * y - off * 0.16
+		var b := f * 0.60 + Vector3.UP * (1.33 + 0.15 * k) + off * 0.28
+		var c := f * 1.02 + Vector3.UP * (y - 0.04) + off * 0.22
+		_brush(top, b, c, end, 0.37, 0.59 + 0.12 * sin(i * 4.67), false, 0.41 * sg)
+		if not _grown and i % 2 == 1:
+			_brush(top, b + Vector3.UP * 0.052, c + off * 0.07, end + off * 0.09 + Vector3.UP * 0.11, 0.047, 0.78)
+	# 侧面一绺横扫到耳后，耳边留一撮反卷的短发。
+	_brush(top, Vector3(1.04, 1.31, 0.39) * scale, Vector3(1.17, 0.24, 0.45) * scale, Vector3(1.15, -0.12 + a, 0.012) * scale, 0.35, 0.45)
+	_brush(top, Vector3(1.07, 1.26 + a, 0.28) * scale, Vector3(0.98, 0.22 + a, 0.54) * scale, Vector3(1.15 + 0.21 * k, 0.04 + a, 0.12) * scale, 0.204, 0.72, false, 0.51)
+	if not _grown:
+		_brush(temple, Vector3(1.19, 0.56, 0.62) * scale, Vector3(1.09, -0.06, 0.28) * scale, Vector3(1.26, -0.16 + a, 0.14) * scale, 0.058, 0.59)
+		_brush(temple, Vector3(1.16, 0.58, 0.71) * scale, Vector3(1.04, 0.02, 0.27) * scale, Vector3(1.26, -0.08 + a, 0.32) * scale, 0.026, 0.56)
+	_brush(side, Vector3(1.43, 0.10, -0.49) * scale, Vector3(0.91, -0.34, -0.49) * scale, Vector3(1.04, -0.50, -0.50) * scale, 0.23, 0.41)
+	_brush(side, Vector3(1.21, 0.28, -0.20) * scale, Vector3(1.08, -0.20, -0.39) * scale, Vector3(1.11 + 0.17 * k, -0.23 + a, -0.54) * scale, 0.14, 0.44)
+	_brush(side, Vector3(1.21, 0.28, -0.18) * scale, Vector3(1.09, -0.20, -0.36) * scale, Vector3(1.11 + 0.13 * k, -0.39, -0.46) * scale, 0.043, 0.62)
+	for i in 5:
+		var phi := 0.37 + 0.29 * i
+		var f := Vector3(sg * cos(phi), 0, -sin(phi))
+		var off := Vector3(sg * sin(phi), 0, cos(phi))
+		# 后脑勾勒出错层的短尾，前两层朝耳后翻。
+		var b := f * 1.41 + Vector3.UP * 0.74
+		var cusp := f * (1.10 + 0.12 * k) - off * 0.32 - Vector3.UP * (0.06 + 0.17 * sin(i * 2.23 + sg))
+		_brush(top, f * 0.99 + Vector3.UP * 1.36 + off * 0.17, f * 1.12 + Vector3.UP * 0.16 + off * 0.1, cusp, 0.34, 0.52 + 0.12 * sin(1.6 * i + sg), false, -0.38 * sg)
+		var end := f * (0.87 + 0.11 * k) - off * 0.21 + Vector3.DOWN * (0.55 + long + 0.056 * i + 0.07 * sin(i * 2.81))
+		_brush(top, b, f * 0.98 + Vector3.DOWN * 0.39, end, 0.25, 0.24 + 0.14 * sin(3.8 * i))
+		if i > 0:
+			var neck := f * 0.71 + Vector3.DOWN * (0.72 + 0.052 * i + long)
+			_brush(f * 0.73, b - Vector3.UP * 0.68, f * 0.63 + Vector3.DOWN * 0.68, neck + off * 0.08, 0.154, 0.15)
+
+
+## 梅右分，刘海在眼尾上方拐弯。一绺从中间掠过，其余向两边打开。
+func _mei(kind: String) -> void:
+	var teen := kind == "ponytail"
+	var h := Vector3.UP * (_shorten - (0.037 if teen else 0.0))
+	var root := Vector3(0.28 if not teen else 0.10, 0.80, 0.37)
+	var top := Vector3(0.24, 0.89, -0.07)
+	# 根部从头顶向发卡铺开，外面的亮发分成一长一短两层。
+	_brush(top, Vector3(-0.51, 1.19, 0.54), Vector3(-0.18, 0.55, 1.12), Vector3(-0.62, 0.14, 0.90) + h, 0.40, 0.43, true)
+	_brush(top, Vector3(-0.49, 1.44, 0.46), Vector3(-0.71, 0.56, 0.82), Vector3(-0.88, -0.21, 0.65) + h, 0.375, 0.47, true)
+	_brush(top, Vector3(0.72, 1.17, 0.53), Vector3(0.84, 0.33, 0.76), Vector3(0.73, -0.16, 0.81) + h, 0.38, 0.46, true)
+	_brush(top, Vector3(0.22, 1.09, 0.71), Vector3(0.53, 0.48, 1.05), Vector3(0.26, 0.18, 1.08) + h, 0.13, 0.31, true)
+	_brush(top, Vector3(0.82, 1.29, 0.41), Vector3(1.04, 0.37, 0.79), Vector3(1.19, 0.18, 0.42) + h * 0.6, 0.163, 0.73, true, 0.37)
+	_brush(top, Vector3(0.88, 1.22, 0.45), Vector3(1.01, 0.29, 0.78), Vector3(1.18, 0.04, 0.52) + h * 0.6, 0.033, 0.81)
+	_brush(root, Vector3(0.03, 1.02, 0.64), Vector3(-0.21, 0.39, 1.02), Vector3(-0.16, 0.20, 1.03) + h, 0.26, 0.24, true)
+	_brush(top, Vector3(-0.68, 1.07, 0.56), Vector3(-0.78, 0.26, 0.81), Vector3(-0.67, -0.025, 0.85) + h, 0.34, 0.22, true)
+	_brush(root, Vector3(0.66, 0.84, 0.73), Vector3(0.54, 0.31, 1.00), Vector3(0.75, 0.02, 0.80) + h, 0.30, 0.21, true)
+	_brush(root, Vector3(0.42, 0.92, 1.01), Vector3(0.35, 0.20, 1.22), Vector3(-0.13, -0.182, 1.068) + h, 0.134, 0.77, true, 0.39)
+	_brush(root, Vector3(0.47, 0.87, 1.08), Vector3(0.43, 0.26, 1.25), Vector3(0.01, -0.143, 1.081) + h, 0.026, 0.84, true)
+	_brush(root, Vector3(0.10, 0.95, 1.09), Vector3(0.08, 0.21, 1.21), Vector3(-0.54, 0.103, 0.98) + h, 0.165, 0.56, true)
+	_brush(root, Vector3(0.03, 1.04, 1.13), Vector3(0.10, 0.34, 1.26), Vector3(-0.43, 0.031, 1.08) + h, 0.030, 0.61, true)
+	_brush(root, Vector3(-0.10, 1.06, 1.16), Vector3(-0.41, 0.37, 1.23), Vector3(-0.95, -0.017, 0.77) + h, 0.245, 0.83, true, -0.13)
+	_brush(root, Vector3(-0.18, 1.16, 1.12), Vector3(-0.42, 0.34, 1.21), Vector3(-0.74, -0.19, 0.84) + h, 0.056, 0.72, true)
+	_brush(top, Vector3(-0.66, 1.19, 0.63), Vector3(-0.83, 0.47, 0.96), Vector3(-0.93, 0.015, 0.63) + h, 0.25, 0.62, true)
+	_brush(root, Vector3(0.72, 1.11, 0.88), Vector3(0.64, 0.17, 0.96), Vector3(0.98, -0.024, 0.61) + h, 0.26, 0.76, true)
+	_brush(root, Vector3(0.69, 1.13, 1.01), Vector3(0.45, 0.32, 1.15), Vector3(0.67, -0.145, 0.92) + h, 0.092, 0.84, true)
+	_brush(top, Vector3(0.97, 1.16, 0.16), Vector3(1.12, 0.36, 0.42), Vector3(1.0, -0.40, 0.44) + h, 0.285, 0.59, true)
+	_brush(top, Vector3(-0.79, 1.40, 0.42), Vector3(-1.13, 0.42, 0.43), Vector3(-0.94, -0.32, 0.48) + h, 0.27, 0.59, true)
+	if not _grown:
+		_brush(top, Vector3(-0.69, 1.44, 0.25), Vector3(-0.88, 0.92, 0.71), Vector3(-1.04, 0.17, 0.65), 0.160, 0.84)
+		_brush(top, Vector3(-0.60, 1.57, 0.25), Vector3(-0.96, 0.88, 0.66), Vector3(-1.14, 0.38, 0.49), 0.023, 0.84)
+	for sg: float in [-1.0, 1.0]:
+		_tuck(sg, 0.032 if sg > 0.0 else 0.077)
+		if kind in ["long", "ponytail"]:
+			var scale := Vector3(sg, 1.0, 1.0)
+			_brush(top, Vector3(1.21, 1.43, 0.25) * scale, Vector3(0.99, 0.18, 0.39) * scale, Vector3(1.05, -0.30, 0.43) * scale, 0.22, 0.57)
+			_brush(top, Vector3(1.10, 1.22, 0.56) * scale, Vector3(1.0, 0.07, 0.78) * scale, Vector3(0.91, -0.43, 0.65) * scale, 0.088, 0.74)
+			if kind == "long":
+				_brush(top, Vector3(1.19, 1.27, 0.27) * scale, Vector3(1.35, 0.12, 0.17) * scale, Vector3(1.02, -0.12, -0.41) * scale, 0.202, 0.53)
+				_brush(top, Vector3(1.14, 1.37, 0.34) * scale, Vector3(1.24, 0.06, -0.06) * scale, Vector3(1.14, -0.10, -0.39) * scale, 0.032, 0.61)
+				_brush(top, Vector3(1.35, 1.35, -0.21) * scale, Vector3(1.16, 0.10, -0.33) * scale, Vector3(1.17, -0.85, -0.59) * scale, 0.20, 0.54)
+				_brush(top, Vector3(1.27, 1.34, -0.36) * scale, Vector3(1.28, 0.10, -0.21) * scale, Vector3(1.28, -1.49, -1.16) * scale, 0.046, 0.66)
+			_curl(sg, kind == "long")
+		else:
+			_comb(0.47 * sg, 0.84 * sg, 0.99 * sg, 1.99 - _shorten * 0.4, 0.16, 0.12)
+			_comb(0.39 * sg, 0.93 * sg, 0.90 * sg, 2.08 - _shorten * 0.3, 0.032, 0.14)
+
+
+## 一束贴耳的暗发，发际线从颞角斜着拢至耳后。沿着耳轮留一笔断开的细发。
+func _tuck(sg: float, height: float) -> void:
+	var direction := Vector3(sg, 1.0, 1.0)
+	var start := Vector3(0.66, 0.34, 0.25) * direction
+	var b := Vector3(1.19, 0.15, 0.36) * direction
+	var c := Vector3(1.23, -height, -0.14) * direction
+	var end := Vector3(0.95, -height * 1.4, -0.48) * direction
+	_brush(start, b, c, end, 0.16, 0.26)
+	_brush(start, b, c + Vector3.DOWN * 0.071, end + Vector3(0.09 * sg, 0.02, 0.11), 0.029, 0.36)
 
 
 ## 弧高渐变，根埋在发旋里，临近末端才松开。细发片的厚度和宽度一起缩小。
@@ -133,26 +269,6 @@ func _comb(root: float, bow: float, end: float, length: float, width: float, lof
 		6 if width < 0.10 else 8, 0.0, -1.0, 0.54)
 
 
-func _short(sg: float, kind: String, grown: bool) -> void:
-	var fall := (0.08 if kind == "boy_long" else (-0.15 if grown else 0.0)) + 0.065 * sg
-	_comb(sg * 0.83, sg * 1.30, sg * 1.04, 1.98 + fall, 0.16, 0.14)
-	_comb(sg * 1.01, sg * 1.39, sg * 1.12, 2.07 + fall, 0.043, 0.15)
-	# 错开顶发的两层，鬓边向后带，耳垂下面的几绺贴颈。
-	for i in 6:
-		var a := sg * (1.17 + i * 0.24)
-		var b := sg * (1.32 + i * 0.25)
-		var h := 1.33 + i * 0.23 + fall + 0.084 * sin(3.8 * i + sg) + 0.05 * sg
-		if i == 1 and sg < 0:
-			h -= 0.14
-		if i == 2 and sg < 0:
-			b -= 0.21
-		var lift := 0.035 if grown else 0.15 + sin(2.5 * i) * 0.048
-		_comb(a, a, b, h, 0.24, 0.11, 0.14, lift)
-		_comb(a, a + 0.35 * sg, b + 0.14 * sg, h - 0.29, 0.16, 0.14, 0.15, lift * 1.37)
-		if not grown:
-			_comb(a, a + 0.28 * sg, b + 0.20 * sg, h - 0.20, 0.035, 0.16, 0.38, lift * 1.5)
-
-
 ## 两绺鬓发从耳前贴过颧骨，末端一里一外，转侧面也能看见弧线。
 func _curl(sg: float, long_hair: bool) -> void:
 	for k in 4:
@@ -162,14 +278,14 @@ func _curl(sg: float, long_hair: bool) -> void:
 		var phi := 0.89 + offset
 		for i in 13:
 			var t := i / 12.0
-			var a := lerpf(0.27, phi, t) + 0.24 * sin(PI * t)
+			var a := lerpf(0.27, phi, t) + 0.21 * sin(PI * t)
 			var u := Kit._sph(0.12 + 1.49 * t, sg * a, Vector3.ONE)
 			pts.append(_r * u * (1.015 + (0.16 + 0.043 * sin(k * 4.0)) * sin(PI * t * 0.71)))
 			outs.append(u)
 		var p0 := pts[-1] / _r
-		var h := (1.84 + 0.22 * sg if long_hair else 0.94) * (1.0 + 0.14 * sin(k * 3.9))
+		var h := (1.84 + 0.18 * sg if long_hair else 0.87) * (1.0 + 0.14 * sin(k * 3.9))
 		var curl := Vector3(sg * (0.68 + offset), -h * 0.34, 0.80 - offset)
-		var sweep := Vector3(sg * (1.60 + offset), -h * 0.73, 1.11 if long_hair else 0.52)
+		var sweep := Vector3(sg * (1.51 + offset), -h * 0.73, 1.11 if long_hair else 0.52)
 		var tip := Vector3(sg * (0.77 + offset + 0.22 * sin(k * 3.81)), -h, 1.02 if long_hair else 0.55)
 		for i in range(1, 18):
 			var t := i / 17.0
@@ -181,9 +297,9 @@ func _curl(sg: float, long_hair: bool) -> void:
 			for j in range(9, 17):
 				pts[j] = (pts[j - 1] + 2.0 * pts[j] + pts[j + 1]) * 0.25
 				outs[j] = (outs[j - 1] + 2.0 * outs[j] + outs[j + 1]).normalized()
-		var w: float = [0.103, 0.019, 0.061, 0.016][k]
+		var w: float = [0.12, 0.013, 0.064, 0.014][k]
 		_project(pts, w, 0.52)
-		Kit.lock_into(_st, pts, outs, _r.x * w, _r.x * w * 0.25, 8, 0.0, -1.0, 0.52)
+		Kit.lock_into(_st, pts, outs, _r.x * w, _r.x * w * 0.25, 8, 0.0, 2.49 + 0.054 * k, 0.52)
 
 
 ## 披发。肩头留一条连续的大色面，外层有几绺飘出轮廓，避免发尾绷成一排。
@@ -201,8 +317,8 @@ func _mantle(sg: float) -> void:
 		var width := 0.27 if k != 0 else 0.13
 		var h := 2.68 + 0.60 * k / 9.0 + 0.31 * sin(k * 3.93 + sg)
 		var p1 := Vector3(p0.x, -1.3, p0.z - 0.17)
-		var p2 := Vector3(p0.x * 1.68, -h * 0.72, minf(p0.z, -0.97) * 1.7)
-		var p3 := Vector3(p0.x * 1.14 + 0.24 * sin(phi * 5.0), -h, minf(p0.z, -0.97) * 1.24)
+		var p2 := Vector3(p0.x * (1.68 + 0.23 * sin(3.64 * k)), -h * 0.72, minf(p0.z, -0.97) * (1.74 + 0.24 * cos(2.9 * k)))
+		var p3 := Vector3(p0.x * (1.14 + 0.17 * sin(2.42 * k + sg)) + 0.25 * sin(phi * 5.0), -h, minf(p0.z, -0.97) * (1.28 + 0.33 * sin(k * 3.47)))
 		for i in range(1, 18):
 			var t := i / 17.0
 			var p := p0.bezier_interpolate(p1, p2, p3, t)
@@ -213,7 +329,7 @@ func _mantle(sg: float) -> void:
 			for j in range(9, 15):
 				pts[j] = (pts[j - 1] + 2.0 * pts[j] + pts[j + 1]) * 0.25
 				outs[j] = (outs[j - 1] + 2.0 * outs[j] + outs[j + 1]).normalized()
-		Kit.lock_into(_st, pts, outs, _r.x * width, _r.x * 0.075, 8, 0.0, -1.0, 0.67)
+		Kit.lock_into(_st, pts, outs, _r.x * width, _r.x * 0.075, 8, 0.0, 2.45 + 0.19 * cos(k * 3.78), 0.67)
 
 
 ## 从鬓角与耳后斜斜往扎头处拢。耳后的两笔则顺着脖颈垂落。
@@ -240,15 +356,18 @@ func _tied(sg: float, kind: String) -> void:
 
 
 ## 从上往下按发片中心线逐行扫出投影。左右收进脸侧，投影比发梢低约 1 厘米。
-func _project(pts: PackedVector3Array, half_width: float, wide: float) -> void:
+## _brush 用自己的发梢轮廓，Kit.lock_into 用相同的 wide 参数计算宽度。
+func _project(pts: PackedVector3Array, half_width: float, wide := 0.0) -> void:
 	var last := Vector3.ZERO
 	for i in pts.size():
 		var t := float(i) / (pts.size() - 1)
 		var u := pts[i] / _r.y
 		var w := half_width * _r.x / _r.y
-		if t > wide:
+		if wide == 0.0:
+			w *= _taper(t)
+		elif t > wide:
 			w *= pow((1.0 - t) / (1.0 - wide), 0.85)
-		var p := Vector3(1.0 + u.x * 0.94 + 0.012, 1.08 - u.y, w) * (MASK_SIZE * 0.5)
+		var p := Vector3(1.0 + u.x * 0.96 + 0.013, 1.067 - u.y, w) * (MASK_SIZE * 0.5)
 		if i > 0 and p.y > last.y:
 			for y in range(maxi(ceili(last.y), 0), mini(ceili(p.y), MASK_SIZE)):
 				var a := last.lerp(p, (y - last.y) / (p.y - last.y))
@@ -266,7 +385,7 @@ static func plum(r: Vector3, kind: String) -> ArrayMesh:
 	var mature := kind.begins_with("bun")
 	var theta := 1.25 if mature else 1.37
 	var phi := -0.94
-	var lift := 1.17 if mature or kind == "pigtails" else 1.225
+	var lift := 1.205 if mature or kind == "pigtails" else 1.225
 	var scale := r.x * (0.81 if mature else 1.0)
 	var center := Kit._sph(theta, phi, r * lift)
 	var basis := Basis(Vector3.UP, phi * 0.86) * Basis(Vector3.RIGHT, theta - PI * 0.5)
@@ -316,15 +435,15 @@ static func ponytail(r: Vector3) -> ArrayMesh:
 		var pts := PackedVector3Array()
 		var outs := PackedVector3Array()
 		var a := TAU * k / 10.0
-		var h := 2.39 + 0.32 * sin(4.82 * k)
-		var kink := Vector3(0.04, -0.26, -0.87)
+		var h := 2.32 + 0.33 * sin(4.82 * k)
+		var kink := Vector3(0.06, -0.23, -0.90)
 		for i in 13:
 			var t := i / 12.0
 			axis.append(Vector3.ZERO.bezier_interpolate(Vector3(0.0, 0.39, -0.54), kink + Vector3(0, 0.52, 0.02), kink, t))
 		for i in range(1, 17):
 			var t := i / 16.0
-			var end := Vector3(0.14 * sin(a * 4.0), -h, -1.19 + 0.26 * sin(a))
-			axis.append(kink.bezier_interpolate(kink - Vector3(0, 0.74, 0.03), end + Vector3(0.05, 0.47, 0.55), end, t))
+			var end := Vector3(0.22 * sin(a * 4.0), -h, -1.24 + 0.32 * sin(a))
+			axis.append(kink.bezier_interpolate(kink - Vector3(0, 0.74, 0.03), end + Vector3(0.09, 0.49, 0.73), end, t))
 		for i in axis.size():
 			var t := i / float(axis.size() - 1)
 			var tangent := axis[mini(i + 1, axis.size() - 1)] - axis[maxi(0, i - 1)]
@@ -333,7 +452,15 @@ static func ponytail(r: Vector3) -> ArrayMesh:
 			var rad := 0.085 + 0.17 * sin(PI * t) + 0.041 * cos(a * 4.0)
 			pts.append((axis[i] + d * rad) * r)
 			outs.append(d)
-		Kit.lock_into(st, pts, outs, r.x * 0.188, r.x * 0.086, 8, 0.0, -1.0, 0.55)
+		Kit.lock_into(st, pts, outs, r.x * 0.188, r.x * 0.082, 8, 0.0, 2.54 + 0.16 * cos(2.0 * a), 0.55)
+		# 三缕从母束上松开，根部扎在一起，梢头略微分叉。
+		if k in [1, 4, 7]:
+			for i in pts.size():
+				var t := i / float(pts.size() - 1)
+				pts[i] += outs[i] * r * (0.17 * sin(0.92 * PI * t))
+				pts[i].z -= 0.23 * t * t * r.z
+				pts[i].y += 0.16 * t * t * r.y
+			Kit.lock_into(st, pts, outs, r.x * 0.043, r.x * 0.014, 6, 0.0, 2.72, 0.37)
 	st.index()
 	st.generate_normals()
 	return st.commit()

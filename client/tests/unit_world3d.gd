@@ -38,11 +38,20 @@ func _check_sculpt(f: Figure) -> void:
 	var hr: float = mat.get_shader_parameter("radius")
 	var nose: float = mat.get_shader_parameter("nose_h")
 	var mouth: float = mat.get_shader_parameter("mouth_h")
+	var eye: float = mat.get_shader_parameter("eye_h")
+	var half_width: float = mat.get_shader_parameter("eye_w")
+	var half_height: float = mat.get_shader_parameter("eye_t")
+	var gap: float = mat.get_shader_parameter("eye_gap")
+	var temples := Vector2.ZERO
 	var tip := 0.0
 	var lips := 0.0
 	var chin := 0.0
 	var verts: PackedVector3Array = face.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for v in verts:
+		# 对应 face_anime 绘制五官的前向区域，眼线末端在眼宽的 1.27 倍以内。
+		if absf(v.y / hr - eye) < 0.032 and v.z / hr > 0.39:
+			temples.x = maxf(temples.x, -v.x / hr)
+			temples.y = maxf(temples.y, v.x / hr)
 		if absf(v.x) > 0.003 * hr:
 			continue
 		var p := v / hr
@@ -53,8 +62,11 @@ func _check_sculpt(f: Figure) -> void:
 		if absf(p.y - mouth + 0.1) < 0.027:
 			chin = maxf(chin, p.z)
 	var label := f.role + " " + f.stage
+	check(eye - half_height > nose and nose > mouth and half_height > 0.0, label + " 眉眼、鼻唇上下分离")
+	check(gap > half_width and minf(temples.x, temples.y) > gap + 1.27 * half_width, label + " 左右眼尾均在正面网格内")
 	check(tip > lips + 0.045 and lips > chin + 0.012 and chin > 0.0, label + " 侧面三处起伏")
-	check(mat.get_shader_parameter("fringe") is Texture2D, label + " 刘海有对应的投影图")
+	var fringe: Texture2D = mat.get_shader_parameter("fringe")
+	check(fringe != null and fringe.get_width() >= 256 and fringe.get_height() == fringe.get_width(), label + " 刘海有高分辨率灰度投影")
 	check(f.j.head.has_node("glasses") == (f.role == "qing" and f.stage == "old"), label + " 眼镜随年龄切换")
 	if f.role == "mei" and f.stage == "young":
 		var twin := Figure.new()

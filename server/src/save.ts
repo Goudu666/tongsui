@@ -8,7 +8,7 @@
 //
 // 纯函数，不依赖 Nakama。
 
-var LIFE_VERSION = 10;
+var LIFE_VERSION = 11;
 
 /** 结构升级。返回做了什么（写服务器日志用）；存档比服务器还新时抛错（服务器被回滚了，不能硬读） */
 function lifeUpgrade(s: any): string[] {
@@ -96,6 +96,12 @@ function lifeUpgrade(s: any): string[] {
     v = 10;
     notes.push("v9→v10");
   }
+  if (v === 10) {
+    // v11：拉钩（promise.ts，docs/PROMISE.md）。旧存档里的人没拉过钩，从空的开始；往后到了摆钩的日子照样拉得了
+    if (!Array.isArray(s.promises)) s.promises = [];
+    v = 11;
+    notes.push("v10→v11");
+  }
   s.version = v;
   return notes;
 }
@@ -180,6 +186,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   eraRepair(s, c, notes); // 出生年代、发生过的年代大事（era.ts）
   duetRepair(s, c, notes); // 欠着没回的话（duet.ts）也记着事件和选项的 id
   legacyRepair(s, c, notes); // 攒下的老物件（legacy.ts）记着内容里的 id
+  promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
 
   if (s.contentVersion !== c.version) {
     if (notes.length === 0 && s.contentVersion) notes.push("内容 " + s.contentVersion + " → " + c.version + "，存档不用改");

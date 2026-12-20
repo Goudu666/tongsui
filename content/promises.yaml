@@ -1,0 +1,194 @@
+# 拉钩：每个人生阶段可以和对门拉一回钩，到了岁数兑不兑得上都记进长卷
+# （规则在 server/src/promise.ts，设计说明见 docs/PROMISE.md）。
+#
+# 一个阶段里有一段日子摆着两三个钩可拉（stages）。一个人伸了手，对门挑了同一个，就算拉上了；
+# 两个人谁也不伸手，什么都不发生。拉上的钩记在存档里（LifeState.promises），到 due 那个岁数看一眼兑没兑上。
+#
+#   mood / close   兑上的那天：两个人各自的心情、两个人的亲近
+#   gone           人不齐了（有一个先走了）的那一句，哪个钩没写自己的 gone 就用它（≤ 30 字）
+#   stages         哪个阶段、从几岁那天起（from）、摆几个日子（turns）。没写的阶段不拉钩（老了有心愿，wishes.yaml）
+#
+#   id       小写字母和下划线。兑上以后记进回忆的 eventId 是 promise_<id>
+#   stage    在哪个阶段拉
+#   title    钩的名字（≤ 8 字），纸带和长卷上写
+#   text     拉钩的时候说的那句（≤ 30 字）。是两个人嘴里的话，不是旁白
+#   how      怎么算兑上（≤ 18 字），拉钩卡和纸带上那行小字：把规矩说明白，不让人猜
+#   due      到几岁看（得是日子落得上的岁数：童年少年每岁都有，青年每岁，中年三年一个，老年五年一个）
+#   when     by：due 岁以前哪天够上了哪天算兑上；at：就看 due 岁那天早上
+#   keep     兑上要的（都得是存档里读得到的，只读，不改别的规矩）。两个人都得在；不写就只看两个人都在
+#     flags / notFlags   两个人都带着 / 谁也没带
+#     minClose           亲近不低于
+#     maxDistance        远近不高于
+#     together           拉钩以后搭伴做事的回数不低于（长卷上的「同框」）
+#     home               true：两个人都还住在楼里自己家（没去外地，也没搬去新家）
+#     city               true：两个人都没去外地（早上不是在外地醒来的）
+#   boost    钩还开着的时候，这几件默契事更容易出来（events 的权重乘 x）：拉了钩，机会才多；去不去还是自己选
+#   not      这几个钩里有一个已经拉上了（还开着或者兑上了），这个就不摆
+#   kept     兑上那天长卷上的一句（≤ 30 字）
+#   missed   到了岁数没兑上的那一句（≤ 30 字）。照 docs/tianjin_style.md：说事不说情，不怪谁。只看两个人都在的钩不写
+#   gone     这个钩自己的「人不齐了」（不写用最上面那句）
+#   memory   兑上以后记进回忆的名字（≤ 8 字）
+#
+# 文字里不写他 / 她，不用带性别的称呼，不写年份。
+
+mood: 8
+close: 2
+gone: 人不齐了，这个钩没处兑了。
+
+stages:
+  childhood: { from: 8, turns: 8 }
+  teen: { from: 13, turns: 4 }
+  young: { from: 19, turns: 3 }
+  middle: { from: 33, turns: 2 }
+
+promises:
+  # ---------- 童年：八九岁，什么都敢答应 ----------
+  - id: sea
+    stage: childhood
+    title: 去看一回海
+    text: 长大了，一块儿去看一回海。
+    how: 三十岁以前，两个人都到过海边
+    due: 30
+    when: by
+    keep: { flags: [saw_sea] }
+    boost: { events: [out_sea_1, out_sea_2, out_sea_back], x: 3 }
+    kept: 两双鞋并排搁在沙滩上，潮水还没涨上来。
+    missed: 海一直在那儿。两个人的假，总凑不到一块儿。
+    memory: 说好的那片海
+
+  - id: door
+    stage: childhood
+    title: 一直住对门
+    text: 长大了谁也不搬走，还住对门。
+    how: 三十岁那年，两个人都还住在楼里
+    due: 30
+    when: at
+    keep: { home: true }
+    kept: 三十岁了。出门倒垃圾，对面的门也正好开。
+    missed: 两扇门有一扇常年锁着，钥匙压在信箱底下。
+    memory: 还住对门
+
+  - id: best
+    stage: childhood
+    title: 一辈子最要好
+    text: 往后认识了谁，也是咱俩最要好。
+    how: 十八岁那年，亲近还在七十以上
+    due: 18
+    when: at
+    keep: { minClose: 70 }
+    kept: 十八岁那年，照片上挨着站的还是这两个人。
+    missed: 后来各有各的朋友。碰见了点点头，话不多。
+    memory: 最要好的那个
+
+  # ---------- 少年：不在一个班了，前头有一场考试 ----------
+  - id: walk
+    stage: teen
+    title: 放了学一块儿走
+    text: 不在一个班了，放了学还一块儿走。
+    how: 十八岁以前，再搭伴做八回事
+    due: 18
+    when: by
+    keep: { together: 8 }
+    kept: 六年。校门口等着的那个人，一直没换过。
+    missed: 后来放学的钟点不一样，各走各的了。
+    memory: 校门口等着
+
+  - id: near
+    stage: teen
+    title: 谁也不走远
+    text: 考完了还在一个城里，谁也不走远。
+    how: 十九岁那年，两个人都没去外地
+    due: 19
+    when: at
+    keep: { city: true }
+    kept: 考完了。两个人的铺盖卷，谁的也没往外搬。
+    missed: 火车开走了。站台上挥了挥手，谁也没提那个钩。
+    memory: 谁也没走远
+
+  - id: sash
+    stage: teen
+    title: 本命年的红腰带
+    text: 二十四岁本命年，互相送一条红腰带。
+    how: 二十四岁那年，亲近还在六十以上
+    due: 24
+    when: at
+    keep: { minClose: 60 }
+    kept: 两条红腰带，一人一条，是互相送的。
+    missed: 本命年的红腰带，后来是各自家里给买的。
+    memory: 互送的红腰带
+
+  # ---------- 青年：上了班，日子开始各过各的 ----------
+  - id: seaback
+    stage: young
+    title: 攒够假去看海
+    text: 上了班，攒够了假一块儿去看一回海。
+    how: 三十岁以前，两个人都到过海边
+    due: 30
+    when: by
+    keep: { flags: [saw_sea] }
+    boost: { events: [out_sea_back], x: 3 }
+    not: [sea]
+    kept: 假是凑出来的。两个人在海边坐到了天黑。
+    missed: 假条一直压在抽屉里，上头的日子改了几回。
+    memory: 凑出来的假
+
+  - id: license
+    stage: young
+    title: 都把车本考下来
+    text: 都去把车本考下来，往后出门自己开。
+    how: 三十六岁以前，两个人都考下驾照
+    due: 36
+    when: by
+    keep: { flags: [sk_license] }
+    kept: 两个黑皮小本都到手了，照片上都板着脸。
+    missed: 学车的事说了好几年，到底没凑齐两个本。
+    memory: 两个车本
+
+  - id: table
+    stage: young
+    title: 本命年一块儿过
+    text: 三十六岁本命年，还在一张桌上过。
+    how: 三十六岁那年，亲近还在五十以上
+    due: 36
+    when: at
+    keep: { minClose: 50 }
+    kept: 三十六岁生日，一张桌上两碗面。
+    missed: 三十六岁那年各忙各的，面是各自在家吃的。
+    memory: 一张桌上两碗面
+
+  # ---------- 中年：都忙，说的都是以后 ----------
+  - id: meal
+    stage: middle
+    title: 再忙也坐坐
+    text: 再忙，隔一阵也凑到一块儿坐坐。
+    how: 六十岁以前，再搭伴做六回事
+    due: 60
+    when: by
+    keep: { together: 6 }
+    kept: 这些年凑到一块儿的回数，一只手数不过来了。
+    missed: 都说改天。改天改了二十多年。
+    memory: 隔一阵坐一坐
+
+  - id: sixty
+    stage: middle
+    title: 六十岁一块儿过
+    text: 都好好的，六十岁生日一块儿过。
+    how: 六十岁那年，亲近还在四十五以上
+    due: 60
+    when: at
+    keep: { minClose: 45 }
+    kept: 六十岁那天，蜡烛是两个人一块儿吹的。
+    missed: 六十岁生日各过各的，电话里说了声同喜。
+    gone: 六十岁那天，桌上多摆了一副碗筷。
+    memory: 一块儿吹的蜡烛
+
+  - id: seventy
+    stage: middle
+    title: 七十还一块儿遛弯
+    text: 都好好活着，七十岁还一块儿下楼遛弯。
+    how: 七十岁那年，两个人都还在
+    due: 70
+    when: at
+    kept: 七十了。两个人下了楼，沿着河边走了一圈。
+    gone: 七十岁那年，下楼遛弯的只剩一个人。
+    memory: 河边走的一圈

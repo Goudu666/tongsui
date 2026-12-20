@@ -56,6 +56,7 @@ function apply(s, role, o) {
   if (o.op === OP.ACT) return G("worldAct")(s, C, role, o.body.spot, o.body.once, o.body.action).error;
   if (o.op === OP.CANCEL) return G("worldCancel")(s, C, role);
   if (o.op === OP.PASS) return G("worldPass")(s, C, role);
+  if (o.op === OP.PROMISE) return G("promisePick")(s, C, role, o.body.id).error || null; // 摆着钩的岁数 TA 可能先伸手（promise.test.mjs 另查）
   throw new Error("电脑发了没想到的消息 " + o.op);
 }
 

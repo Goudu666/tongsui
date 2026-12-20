@@ -7,6 +7,8 @@ extends Control
 ##   - 线中间的小点是共同回忆，名字写在下面；褪了色的只剩一个空圈。
 ##   - 一个人先走了，线停在那一年；剩下的那条线回到纸的正中间，一个人走完。
 ##   - 纸的上沿一排小字是年代大事（log kind "era"）：「年代 · 标题」，那一年在纸边上掐一道。
+##   - 拉过的钩（log kind "promise"）：从拉钩那天到兑上那天，一根细线横在两条线上头，线尾盖一枚两色叠印的「钩」；
+##     没兑上的，线尾是一个灰的虚线空框，旁边一句话。
 ## 数据全部来自结局时服务器给的 life（log / memories / persons / ending）和内容表，不另存东西。
 ## 横屏优先：高度固定 HEIGHT，宽度按站数算（约五千像素），外面套一层横向滚动（见 view()）。
 ## 回放（ui/life_replay.gd）用的也是这张纸：它只管告诉纸「笔尖走到哪儿了」（pen / now / clock），
@@ -17,6 +19,7 @@ const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 
 const HEIGHT := 880.0
 const LEFT := 420.0        ## 卷首（标题）占的宽度，第一站之前
@@ -57,7 +60,7 @@ static func _dict(v: Variant) -> Dictionary:
 
 
 ## 把 life 整理成长卷要画的东西（纯数据，单测用）。
-## 返回 { last, close, stations, stitches, memories, deaths, pair, lives, counts, eras, homes }
+## 返回 { last, close, stations, stitches, memories, deaths, pair, lives, counts, eras, homes, promises }
 static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var events := {}
 	for ev in _list(content.get("events")):
@@ -75,6 +78,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var deaths := {}
 	var eras: Array = []
 	var homes: Array = []  # 家里添了样东西（kind "home"，content/home.yaml）：纸的下沿掐一道小记号
+	var promises: Array = []  # 拉过的钩（kind "promise"，服务器 promise.ts）：{ id, made 拉钩那天, turn 了结那天（还开着是 -1）, state, title, note }
 	var counts := {"days": 0, "together": 0, "same": 0, "apart": 0, "memories": _list(life.get("memories")).size()}
 	var last := 0
 	for e in _list(life.get("log")):
@@ -96,6 +100,19 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var wi := _dict(e.get("wish"))
 				if str(wi.get("role", "")) in ROLES and str(wi.get("id", "")) != "":
 					homes.append({"turn": turn, "role": str(wi.role), "name": str(wi.get("title", ""))})
+			"promise":
+				var pi := _dict(e.get("promise"))
+				var pid := str(pi.get("id", ""))
+				if str(pi.get("state", "")) == "made":
+					promises.append({"id": pid, "made": turn, "turn": -1, "state": "open", "title": str(pi.get("title", "")), "note": ""})
+				else:
+					# 兑上了 / 没兑上：接在同一个钩拉上的那一条后面（找不到拉钩那条的半截日志就不画）
+					for k in range(promises.size() - 1, -1, -1):
+						if str(promises[k].id) == pid and str(promises[k].state) == "open":
+							promises[k].turn = turn
+							promises[k].state = "kept" if str(pi.get("state", "")) == "kept" else "missed"
+							promises[k].note = str(e.get("text", ""))
+							break
 			"day":
 				counts.days += 1
 				last = maxi(last, turn)
@@ -158,7 +175,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": str(it.text).replace("{name}", nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises}
 
 
 static func _road(ev: Dictionary, option: String) -> String:
@@ -485,6 +502,7 @@ func _draw() -> void:
 	_draw_memories(f)
 	_draw_eras(f)
 	_draw_homes()
+	_draw_promises(f)
 	for i in model.stations.size():
 		_draw_station(f, i)
 	_draw_ends(f)
@@ -642,6 +660,68 @@ func _draw_homes() -> void:
 		if a <= 0.0 or not _seen(x, 40.0):
 			continue
 		draw_line(Vector2(x, HEIGHT - 30.0), Vector2(x, HEIGHT - 16.0), Color(P.role_color(str(it.role)), 0.8 * a), 3.0, true)
+
+
+## 拉过的钩排在哪几行（照整卷排，和笔尖走到哪儿无关）：[{ x0, x1, y, title_w }]，和 model.promises 一一对上。
+## 站名（130）和路名上头的分数（250 起）之间那一条空着，够摆三行
+const PROMISE_TOP := 164.0
+const PROMISE_ROW := 30.0
+const PROMISE_SEAL := 28.0
+const PROMISE_FS := 20
+
+
+func promise_rows(f: Font) -> Array:
+	var ends := [-1e9, -1e9, -1e9]
+	var out: Array = []
+	for it in model.get("promises", []):
+		var x0 := x_of(float(it.made) + 0.5)
+		var title_w := f.get_string_size(str(it.title), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS).x
+		# 线再短也得放得下钩的名字和一小截线
+		var x1 := maxf(x_of(float(it.turn) + 0.5) if int(it.turn) >= 0 else float(_anchors[-1].x), x0 + title_w + 70.0)
+		var note_w := f.get_string_size(str(it.note), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS).x if str(it.note) != "" else 0.0
+		var row := ends.size() - 1
+		for r in ends.size():
+			if x0 > float(ends[r]) + 30.0:
+				row = r
+				break
+		ends[row] = x1 + PROMISE_SEAL + note_w + 12.0
+		out.append({"x0": x0, "x1": x1, "y": PROMISE_TOP + row * PROMISE_ROW, "title_w": title_w})
+	return out
+
+
+## 拉过的钩：从拉钩那天到了结那天，一根细线横在两条线上头。线头一个结、写着钩的名字；
+## 线尾兑上了盖一枚两色叠印的「钩」，没兑上是一个灰的虚线空框，后面跟着那天长卷上的那一句。都写在同一行上，行和行不打架
+func _draw_promises(f: Font) -> void:
+	var list: Array = model.get("promises", [])
+	if list.is_empty():
+		return
+	var rows := promise_rows(f)
+	for i in list.size():
+		var it: Dictionary = list[i]
+		var x0 := float(rows[i].x0)
+		var x1 := float(rows[i].x1)
+		var y := float(rows[i].y)
+		var age0 := since(x0)
+		if age0 < 0.0 or x1 + 700.0 < window.x or x0 - 40.0 > window.y:
+			continue
+		var tip := x1 if pen < 0.0 else minf(x1, pen)
+		var st := str(it.state)
+		var from := x0 + 14.0 + float(rows[i].title_w) + 10.0
+		var to := tip - PROMISE_SEAL * 0.5 - 6.0
+		if to > from:
+			draw_dashed_line(Vector2(from, y), Vector2(to, y), Color(P.OVERLAP if st != "missed" else P.INK_SOFT, 0.6), 2.0, 7.0)
+		draw_circle(Vector2(x0, y), 5.0 * pop(age0), P.OVERLAP, true, -1.0, true)
+		draw_string(f, Vector2(x0 + 14.0, y + 7.0), str(it.title), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS, Color(P.OVERLAP, fade(age0, 0.35, 0.1)))
+		var age1 := since(x1)
+		if age1 < 0.0 or st == "open":
+			continue
+		var c := Vector2(x1, y)
+		if st == "kept":
+			_ripple(c, age1, 12.0, 44.0, [P.QING, P.MEI])
+		PromiseCard.draw_seal(self, c, PROMISE_SEAL * pop(age1), st)
+		if str(it.note) != "":
+			var a := fade(age1, 0.4, 0.25)
+			draw_string(f, Vector2(x1 + PROMISE_SEAL * 0.5 + 10.0, y + 7.0), str(it.note), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS, Color(P.OVERLAP if st == "kept" else P.INK_SOFT, a * (0.85 if st == "kept" else 1.0)))
 
 
 func _score_text(road: Dictionary) -> String:

@@ -1413,6 +1413,103 @@ if (!(Number.isInteger(wishes.specific) && wishes.specific >= 0 && wishes.specif
   if (!open.some((k) => k.pair)) errors.push("wishes.yaml: 谁都可能有的里面至少要有一桩 pair 的（和对门一块儿做）");
 }
 
+// ---------- 拉钩（promises.yaml，规则在 server/src/promise.ts，说明见 docs/PROMISE.md） ----------
+// 每个阶段可以和对门拉一回钩；兑不兑得上只读存档里已经有的东西（标记、亲近、远近、搭伴的回数、住在哪）。
+const PROMISE_KEYS = ["id", "stage", "title", "text", "how", "due", "when", "keep", "boost", "not", "kept", "missed", "gone", "memory"];
+const PROMISE_KEEP = ["flags", "notFlags", "minClose", "maxDistance", "together", "home", "city"];
+const PROMISE_STAGES = ["childhood", "teen", "young", "middle"];
+const promisesRaw = load("promises.yaml") ?? {};
+checkKeys("promises.yaml", promisesRaw, ["mood", "close", "gone", "stages", "promises"]);
+const promises = {
+  mood: promisesRaw.mood ?? 0,
+  close: promisesRaw.close ?? 0,
+  gone: promisesRaw.gone ?? "",
+  stages: {},
+  list: [],
+};
+{
+  // 一个岁数有没有日子落得上（童年少年青年每岁都有，中年三年一个，老年五年一个）：和 server/src/sim.ts 的 STAGE_TABLE 一个算法
+  const PROMISE_TABLE = [["childhood", 3, 9, 1], ["teen", 12, 6, 1], ["young", 18, 12, 1], ["middle", 30, 10, 3], ["old", 60, 60, 5]];
+  const stageOfAge = (age) => { for (const [st, from, n, step] of PROMISE_TABLE) if (age >= from && age < from + n * step && (age - from) % step === 0) return st; return null; };
+  const text = (at, v, max) => {
+    if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
+    if ([...v].length > max) errors.push(`${at}: ${[...v].length} 字，超过 ${max} 字（${v}）`);
+    if (/[他她]/.test(v)) errors.push(`${at}: 不写他 / 她（${v}）`);
+    if (/\d{4}|[一二三四五六七八九〇零]{4}年/.test(v)) errors.push(`${at}: 不写年份`);
+  };
+  if (!(isNum(promises.mood) && promises.mood >= 0 && promises.mood <= 15)) errors.push("promises.yaml: mood 是兑上那天的心情（0 ~ 15）");
+  if (!(isNum(promises.close) && promises.close >= 0 && promises.close <= 5)) errors.push("promises.yaml: close 是兑上那天的亲近（0 ~ 5；再多就成了刷亲近的门路）");
+  text("promises.yaml.gone", promises.gone, 30);
+  for (const [st, r] of Object.entries(promisesRaw.stages ?? {})) {
+    const at = `promises.yaml.stages.${st}`;
+    if (!PROMISE_STAGES.includes(st)) { errors.push(`${at}: 只有 ${PROMISE_STAGES.join(" / ")} 拉钩（老了有心愿）`); continue; }
+    checkKeys(at, r, ["from", "turns"]);
+    if (!(Number.isInteger(r?.from) && stageOfAge(r.from) === st)) errors.push(`${at}.from: 得是这个阶段里日子落得上的岁数`);
+    if (!(Number.isInteger(r?.turns) && r.turns >= 1 && r.turns <= 12)) errors.push(`${at}.turns: 摆几个日子（1 ~ 12 的整数）`);
+    promises.stages[st] = { from: r?.from ?? 0, turns: r?.turns ?? 1 };
+  }
+  for (const [i, k] of (promisesRaw.promises ?? []).entries()) {
+    const at = `promises#${k.id ?? i}`;
+    checkKeys(at, k, PROMISE_KEYS);
+    if (!/^[a-z_]+$/.test(k.id ?? "")) errors.push(`${at}: id 只用小写字母和下划线`);
+    if (!promises.stages[k.stage]) errors.push(`${at}.stage: "${k.stage}" 这个阶段不拉钩（promises.yaml 的 stages 里没有）`);
+    for (const [key, max] of [["title", 8], ["text", 30], ["how", 18], ["kept", 30], ["memory", 8]]) text(`${at}.${key}`, k[key], max);
+    if (k.gone !== undefined) text(`${at}.gone`, k.gone, 30);
+    const keep = k.keep ?? {};
+    checkKeys(`${at}.keep`, keep, PROMISE_KEEP);
+    const bare = !Object.keys(keep).length; // 只看两个人都在
+    if (bare) {
+      if (k.missed !== undefined) errors.push(`${at}.missed: 这个钩只看两个人都在，没兑上只有「人不齐了」一种，写 gone`);
+      if (k.gone === undefined) errors.push(`${at}.gone: 只看两个人都在的钩要写自己的 gone`);
+      if (k.when !== "at") errors.push(`${at}.when: 只看两个人都在的钩得是 at（到那个岁数那天看）`);
+    } else text(`${at}.missed`, k.missed, 30);
+    for (const key of ["flags", "notFlags"]) {
+      if (keep[key] === undefined) continue;
+      if (!(Array.isArray(keep[key]) && keep[key].length)) errors.push(`${at}.keep.${key}: 写成标记的列表`);
+      else for (const f of keep[key]) consumed.push([`${at}.keep.${key}`, f]);
+    }
+    if (keep.minClose !== undefined && !(isNum(keep.minClose) && keep.minClose > 0 && keep.minClose <= 100)) errors.push(`${at}.keep.minClose: 亲近不低于多少（1 ~ 100）`);
+    if (keep.maxDistance !== undefined && !(Number.isInteger(keep.maxDistance) && keep.maxDistance >= 0 && keep.maxDistance <= 4)) errors.push(`${at}.keep.maxDistance: 远近不高于多少（0 ~ 4 的整数）`);
+    if (keep.together !== undefined && !(Number.isInteger(keep.together) && keep.together >= 1 && keep.together <= 40)) errors.push(`${at}.keep.together: 拉钩以后再搭伴几回（1 ~ 40 的整数）`);
+    if (keep.together !== undefined && k.when !== "by") errors.push(`${at}.keep.together: 数回数的钩得是 by（够了那天就兑上）`);
+    if (keep.home !== undefined && keep.home !== true) errors.push(`${at}.keep.home: 只写 true（两个人都还住在楼里自己家）`);
+    if (keep.city !== undefined && keep.city !== true) errors.push(`${at}.keep.city: 只写 true（两个人都没去外地）`);
+    if (k.when !== "by" && k.when !== "at") errors.push(`${at}.when: 写 by（那个岁数以前够上就算）或者 at（就看那个岁数那天）`);
+    const rule = promises.stages[k.stage];
+    if (!(Number.isInteger(k.due) && stageOfAge(k.due))) errors.push(`${at}.due: ${k.due} 岁那年没有日子（中年三年一个、老年五年一个），到时候没法看`);
+    else if (rule && k.due < rule.from + 2) errors.push(`${at}.due: 拉完钩至少隔两年再看（这个阶段 ${rule.from} 岁起拉）`);
+    let boost = null;
+    if (k.boost !== undefined) {
+      checkKeys(`${at}.boost`, k.boost, ["events", "x"]);
+      const ids = Array.isArray(k.boost?.events) ? k.boost.events : [];
+      if (!ids.length) errors.push(`${at}.boost.events: 至少写一件事`);
+      for (const id of ids) {
+        const ev = eventById.get(id);
+        if (!ev) errors.push(`${at}.boost.events: 没有事件 "${id}"`);
+        else if (ev.kind !== "mirror") errors.push(`${at}.boost.events: "${id}" 不是默契事（两个人一块儿碰上的才算）`);
+      }
+      if (!(isNum(k.boost?.x) && k.boost.x > 1 && k.boost.x <= 5)) errors.push(`${at}.boost.x: 权重乘几（1 ~ 5，不含 1）`);
+      if (k.when !== "by") errors.push(`${at}.boost: 只有 by 的钩才给机会（at 的钩看的是那天的光景，不是做没做过一件事）`);
+      boost = { events: ids, x: k.boost?.x ?? 1 };
+    }
+    if (k.not !== undefined && !(Array.isArray(k.not) && k.not.length)) errors.push(`${at}.not: 写成钩的 id 的列表`);
+    promises.list.push({
+      id: k.id, stage: k.stage, title: k.title, text: k.text, how: k.how, due: k.due, when: k.when,
+      keep: { flags: keep.flags ?? [], notFlags: keep.notFlags ?? [], minClose: keep.minClose ?? null, maxDistance: keep.maxDistance ?? null, together: keep.together ?? null, home: keep.home === true, city: keep.city === true },
+      boost, not: k.not ?? [], kept: k.kept, missed: k.missed ?? null, gone: k.gone ?? null, memory: k.memory,
+    });
+  }
+  const ids = promises.list.map((k) => k.id);
+  if (new Set(ids).size !== ids.length) errors.push("promises.yaml: id 重复");
+  for (const k of promises.list) for (const n of k.not) if (!ids.includes(n)) errors.push(`promises#${k.id}.not: 没有钩 "${n}"`);
+  for (const st of Object.keys(promises.stages)) {
+    const n = promises.list.filter((k) => k.stage === st).length;
+    if (n < 2 || n > 3) errors.push(`promises.yaml: ${st} 摆 ${n} 个钩，要两到三个（少了没得挑，多了卡上摆不下）`);
+    // 摆出来的至少得有一个不会被 not 挡掉、也不会一上来就已经够上（at 的钩永远摆得出来）
+    if (!promises.list.some((k) => k.stage === st && k.when === "at" && !k.not.length)) errors.push(`promises.yaml: ${st} 至少要有一个 at 的、不带 not 的钩（不然可能一个都摆不出来）`);
+  }
+}
+
 // ---------- 传承：留给下一世的痕迹、能解开天赋的事 ----------
 // 规则自己会打的标记，内容里不能发（发了分不清是谁打的）
 for (const f of produced) {
@@ -1660,10 +1757,11 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
 }
 
 // ---------- 一个人过时对门的那个人（pal.yaml，规则在 server/src/pal.ts，说明见 docs/PAL.md） ----------
-const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "sleep"];
+const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "sleep", "vow_ask", "vow_yes", "vow_other"];
 const PAL_WITH_ACT = ["invite", "invite_wish", "invite_yours", "again"];
 const palRaw = load("pal.yaml") ?? {};
-checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "lines"]);
+checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "vow", "lines"]);
+checkKeys("pal.yaml.vow", palRaw.vow, ["ask", "yes"]);
 checkKeys("pal.yaml.invite", palRaw.invite, ["perDay", "wishPerDay", "chance", "closeAt", "closeChance", "wish", "yours", "near"]);
 checkKeys("pal.yaml.follow", palRaw.follow, ["own", "wish", "invite"]);
 checkKeys("pal.yaml.linger", palRaw.linger, ["chance", "seconds"]);
@@ -1672,6 +1770,7 @@ const pal = {
   invite: { perDay: 1, wishPerDay: 2, chance: 0.2, closeAt: 60, closeChance: 0.3, wish: 0.8, yours: 0.6, near: 110, ...(palRaw.invite ?? {}) },
   follow: { own: 0.6, wish: 0.45, invite: 0.5, ...(palRaw.follow ?? {}) },
   linger: { chance: 0, seconds: 0, ...(palRaw.linger ?? {}) },
+  vow: { ask: 0, yes: 0, ...(palRaw.vow ?? {}) },
   lines: palRaw.lines ?? {},
 };
 {
@@ -1679,6 +1778,7 @@ const pal = {
   for (const k of ["chance", "closeChance", "wish", "yours"]) chance(`invite.${k}`, pal.invite[k]);
   for (const k of ["own", "wish", "invite"]) chance(`follow.${k}`, pal.follow[k]);
   chance("linger.chance", pal.linger.chance);
+  for (const k of ["ask", "yes"]) chance(`vow.${k}`, pal.vow[k]);
   for (const k of ["perDay", "wishPerDay"]) if (!(Number.isInteger(pal.invite[k]) && pal.invite[k] >= 0 && pal.invite[k] <= 5)) errors.push(`pal.yaml.invite.${k}: 一天最多约几回（0 ~ 5 的整数；一天只有五段）`);
   if (!(isNum(pal.invite.near) && pal.invite.near >= 40 && pal.invite.near <= 400)) errors.push("pal.yaml.invite.near: 走到跟前多近再开口（40 ~ 400 像素）");
   if (!(isNum(pal.invite.closeAt) && pal.invite.closeAt >= 0 && pal.invite.closeAt <= 100)) errors.push("pal.yaml.invite.closeAt: 亲近到多少算走得近（0 ~ 100）");
@@ -1700,7 +1800,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, pal };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, pal };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
@@ -1737,4 +1837,4 @@ console.log(`✓ ${events.length} 个事件  ` + STAGES.map((s) => `${s}:${by(s)
   `  |  主线 ${story.chapters.length} 章 ${new Set(story.events.map((e) => e.chapter + "." + e.beat)).size} 件（${story.events.length} 个变体）` +
   `  |  结局 ${endings.pair.length} 种 · 一生 ${endings.lives.length} 种  |  检定 ${checks.length} 处  |  搭上了 ${catchCount} 组` +
   `  |  下文 ${STAGES.map((st) => `${st}:${afterCover[st].have}/${afterCover[st].need}`).join(" ")}` +
-  `  |  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);
+  `  |  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);

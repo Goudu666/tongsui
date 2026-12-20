@@ -10,6 +10,8 @@ extends Node
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
+const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -56,6 +58,7 @@ var screen: Control      ## 全屏菜单页
 var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
+var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
 var action_title: Label    ## 行动按钮上的大字：做什么
@@ -231,6 +234,8 @@ func _build_layers() -> void:
 	ui.add_child(hud)
 	gestures = GestureTray.new(self)
 	hud.add_child(gestures)
+	promises = PromiseUi.new(self)
+	hud.add_child(promises)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(_show_goal_detail)
@@ -1962,6 +1967,7 @@ func _leave_world() -> void:
 		world = null
 	hud.visible = false
 	gestures.reset()
+	promises.reset()
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
@@ -2278,6 +2284,7 @@ func _show_goal_detail() -> void:
 	else:
 		Kit.chip(left, "往后的日子", my_c)
 		_label(left, "没有非过不可的关了", 56)
+	PromiseCard.build_open(left, PromiseCard.open_of(last_world))  # 拉上了还没到岁数的钩
 	var mine_stats: Dictionary = _dict(stats.get(my_role))
 	var their_stats: Dictionary = _dict(stats.get(_other()))
 	Kit.chip(right, "现在的本事", P.INK)
@@ -2301,6 +2308,7 @@ func _on_world_state(data: Dictionary) -> void:
 			_held_event = {}
 	juice.on_world(data)
 	tandem.on_world(data)
+	promises.on_world(data)
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
@@ -2644,6 +2652,8 @@ func _show_result(e: Dictionary) -> void:
 	match str(e.kind):
 		"wish":
 			_show_wish(e)
+		"promise":
+			promises.show_entry(e)
 		"mirror":
 			_show_mirror_result(e)
 		"milestone":
@@ -2694,6 +2704,9 @@ func _on_log_entries(data: Dictionary) -> void:
 					_show_wish(e)
 			elif WishCard.is_done(e):
 				_toast("%s了了一桩心愿：%s" % [str(names.get(_other(), "TA")), str(_dict(e.get("wish")).get("title", ""))])
+		elif kind == "promise":
+			# 拉钩（服务器 promise.ts）：拉上了、兑上了、没兑上，两个人看的是同一张卡
+			promises.on_entry(e)
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:

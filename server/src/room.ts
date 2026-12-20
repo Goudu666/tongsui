@@ -299,6 +299,11 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
   } else if (op === OP.EMOTE) {
     emoteSend(dispatcher, state, role, body.kind, sender);
+  } else if (op === OP.PROMISE) {
+    if (life.phase !== "life") { sendError(dispatcher, sender, "这会儿没有钩可拉"); return; }
+    var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
+    if (pr.error) sendError(dispatcher, sender, pr.error);
+    if (pr.entry) broadcastLog(dispatcher, [pr.entry]);
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;

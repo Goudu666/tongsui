@@ -48,7 +48,7 @@ function rolled(v, fn) {
   try { return fn(); } finally { Math.random = real; }
 }
 
-/** 把电脑这一跳要发的消息照规则办了（和 main.ts 的 roomHandle 一个意思，走路不限速） */
+/** 把电脑这一跳要发的消息照规则办了（和 room.ts 的 roomHandle 一个意思，走路不限速） */
 function apply(s, role, o) {
   const a = s.world.actors[role];
   if (o.op === OP.MOVE) { a.x = o.body.x; a.y = o.body.y; return null; }

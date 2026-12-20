@@ -251,7 +251,7 @@ function play(s, eventId, pick, { shadow = [] } = {}) {
   const pa = { userId: "user-a", sessionId: "sa" }, pb = { userId: "user-b", sessionId: "sb" };
   R.join([pa, pb]);
   R.loop([R.msg(pa, OP.ROLL, { confirm: true }), R.msg(pb, OP.ROLL, { confirm: true })]);
-  const L = () => R.life(); // 房间每一跳换一份普通对象（main.ts roomPlain），每回拿新的
+  const L = () => R.life(); // 房间每一跳换一份普通对象（store.ts roomPlain），每回拿新的
   L().world.fate = { mirror: null, qing: null, mei: null };
   const stage = (eventId) => { L().world.event = { eventId, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] }; };
   const lastLog = () => R.sent.filter((m) => m.op === OP.LOG).at(-1).data.entries.at(-1);

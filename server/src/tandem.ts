@@ -17,7 +17,7 @@
 // tandemResolve 接管「共鸣 / 错位」那一步。计入默契率、长卷、回忆，一样不少。
 //
 // 时间：这件事自己有一个钟（TandemState.clock，事件开始以来的秒，tandemAdvance 往前拨）。
-// 人点的那一下按安装包报上来的时刻算（main.ts 折成「多少秒以前」），不然两个人的差会被每秒十跳的房间量成 100 毫秒一格。
+// 人点的那一下按安装包报上来的时刻算（room.ts 折成「多少秒以前」），不然两个人的差会被每秒十跳的房间量成 100 毫秒一格。
 //
 // 状态：PendingEvent.tandem / waited、WorldState.early、LogEntry.tandem / waited。都是可选字段，不升存档版本。
 
@@ -308,7 +308,7 @@ function tandemJudge(s: LifeState, c: Content, pe: PendingEvent, out: TandemOut)
   tandemNextRound(t);
 }
 
-/** 点一下。ago：这一下是多少秒以前点的（安装包报的时刻折过来的，main.ts 夹过范围） */
+/** 点一下。ago：这一下是多少秒以前点的（安装包报的时刻折过来的，room.ts 夹过范围） */
 function tandemTap(s: LifeState, c: Content, role: Role, ago: number): TandemOut {
   var out = tandemOut();
   var w = s.world;

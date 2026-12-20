@@ -260,7 +260,7 @@ function restart(env, id) {
   // 每个房间回调第一句 state = roomPlain(state)，读存档 loadLifelineVersioned 整份拷（meta 的只看 matchId/版本号）。
   // 长卷 life.log 留着宿主数组（太大，每跳拷不起）：只许往后 push，不许整条换、不许原地缩短。真 goja 对照整局见 tools/goja/
   {
-    const main = repo("server/src/main.ts");
+    const main = ["main", "store", "rpc", "room_view", "room"].map((f) => repo(`server/src/${f}.ts`)).join("\n"); // 碰 Nakama 的五个壳文件
     const handlers = [...main.matchAll(/var (match\w+): nkruntime\.Match\w+Function<LifelineMatch> = function \(([^)]*)\) \{\n([^\n]*)/g)];
     assert.ok(handlers.length >= 6, `找得到房间回调（${handlers.map((h) => h[1])}）`);
     for (const h of handlers) {

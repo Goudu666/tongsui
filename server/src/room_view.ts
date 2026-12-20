@@ -1,0 +1,242 @@
+// 房间往外发的东西：谁在线、发消息、整份快照（SNAPSHOT）、世界状态（WORLD）和它的增量、事件给两边看的那一层。
+// 碰 Nakama 的壳文件之一（只用到 dispatcher 和 presence）。这里只读局面，不改局面。
+// 不能泄露的东西（TA 选了什么、命运今天安排了什么、随机数）在 snapshot() 和 eventView() 里把关。
+
+/** 这个人「在」：真人连着，或者是电脑陪着的那个座位（一个人过）。电脑的座位只在真人在的时候动，所以真人走了它也不算在 */
+function present(s: LifelineMatch, r: Role): boolean {
+  if (s.presences[r]) return true;
+  return s.record.solo === r && !!s.presences[lifeOther(r)];
+}
+
+function online(s: LifelineMatch): { [R in Role]: boolean } {
+  return { qing: present(s, "qing"), mei: present(s, "mei") };
+}
+
+/** 在线的人各自的安装包协议版本（不在线的是 0）。客户端据此知道对门的包懂不懂新东西，比如「再来一世」。电脑陪着的座位什么都懂 */
+function protocols(s: LifelineMatch): { [R in Role]: number } {
+  var out = { qing: s.presences.qing ? s.protocols.qing || 0 : 0, mei: s.presences.mei ? s.protocols.mei || 0 : 0 };
+  if (s.record.solo && present(s, s.record.solo)) out[s.record.solo] = PROTOCOL_VERSION;
+  return out;
+}
+
+/** 只发给安装包够新的连接：旧包不认识的消息号不往它那儿送 */
+function sendSince(d: nkruntime.MatchDispatcher, s: LifelineMatch, minProtocol: number, op: number, body: any) {
+  var to: nkruntime.Presence[] = [];
+  for (var i = 0; i < ROLES.length; i++) {
+    var p = s.presences[ROLES[i]];
+    if (p && (s.protocols[ROLES[i]] || 0) >= minProtocol) to.push(p);
+  }
+  if (to.length > 0) send(d, op, body, to);
+}
+
+/** 给世界用的「在不在」：刚掉线的宽限期内还算在，影子不接手 */
+function steering(s: LifelineMatch): { [R in Role]: boolean } {
+  var out = online(s);
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i];
+    var left = s.leftAt[r];
+    if (!out[r] && left !== undefined && s.tick - left < SHADOW_GRACE_SECONDS * TICK_RATE) out[r] = true;
+  }
+  return out;
+}
+
+function send(d: nkruntime.MatchDispatcher, op: number, body: any, to?: nkruntime.Presence[]) {
+  d.broadcastMessage(op, JSON.stringify(body), to || null);
+}
+
+/**
+ * 发 WORLD。它每秒发五回，一回两千多字节，里头八成半（纸带上的关口、去处、主线、两家的东西、属性……）一天也变不了几回。
+ * 认增量的安装包（WORLD_DELTA_SINCE_PROTOCOL）只收和上一回不一样的那几栏：带 dl: 1，客户端并到手里那一份上，tick 回回都带。
+ * 头一回、收的人换了（有人进门、重连）、每 WORLD_KEYFRAME_EVERY 回发整份（不带 dl）。旧安装包照旧回回整份，字节和原来一样。
+ *
+ * 「上一回发了什么」记在闭包里，不进房间的局面：它不是局面，丢了无非多发一回整份；放进局面每一跳都要多拷两千多字节（roomPlain）。
+ * Nakama 一个房间一个虚拟机；记在闭包里的缘故见 lifeIndex。单测里一个虚拟机跑好多房间，按房间 + 连接认人。
+ */
+var worldDelta = (function () {
+  var key = "";
+  var sent: { [k: string]: string } = {};
+  var count = 0;
+  var forget = function () { key = ""; };
+  var sendWorld = function (d: nkruntime.MatchDispatcher, s: LifelineMatch, view: { [k: string]: any } | null) {
+    var fresh: nkruntime.Presence[] = [];
+    var old: nkruntime.Presence[] = [];
+    for (var i = 0; i < ROLES.length; i++) {
+      var p = s.presences[ROLES[i]];
+      if (p) ((s.protocols[ROLES[i]] || 0) >= WORLD_DELTA_SINCE_PROTOCOL ? fresh : old).push(p);
+    }
+    if (!view || fresh.length === 0) {
+      key = "";
+      send(d, OP.WORLD, view);
+      return;
+    }
+    // 一栏一栏编成 JSON：整份就是把它们拼起来（和 JSON.stringify(view) 一个字不差），比一比哪几栏和上回不一样也是它
+    var parts: { [k: string]: string } = {};
+    var full: string[] = [];
+    for (var k in view) {
+      var j = JSON.stringify(view[k]);
+      if (j === undefined) continue;
+      parts[k] = j;
+      full.push(JSON.stringify(k) + ":" + j);
+    }
+    var whole = "{" + full.join(",") + "}";
+    if (old.length > 0) d.broadcastMessage(OP.WORLD, whole, old);
+    var now = String(s.matchId);
+    for (var f = 0; f < fresh.length; f++) now += "|" + fresh[f].sessionId;
+    var same = now === key && count % WORLD_KEYFRAME_EVERY !== 0;
+    // 少了一栏（上回有、这回没有）增量说不清，发整份
+    if (same) for (var sk in sent) if (parts[sk] === undefined) { same = false; break; }
+    if (!same) {
+      key = now;
+      count = 1;
+      sent = parts;
+      d.broadcastMessage(OP.WORLD, whole, fresh);
+      return;
+    }
+    count++;
+    var diff: string[] = ['"dl":1'];
+    for (var pk in parts) if (pk === "tick" || parts[pk] !== sent[pk]) diff.push(JSON.stringify(pk) + ":" + parts[pk]);
+    sent = parts;
+    d.broadcastMessage(OP.WORLD, "{" + diff.join(",") + "}", fresh);
+  };
+  // forget：有人进门（matchJoin）就调，下一回一定是整份——同一个连接出去又进来、两回广播之间换了人，光看连接认不出来
+  return { send: sendWorld, forget: forget };
+})();
+
+var SNAPSHOT_LOG_TAIL = 40;
+
+/**
+ * 发给某一方的完整状态。进房、断线重连、开局、每天结束时发。
+ * - 只带最近的日志，完整的一生在结局时再取
+ * - 不能泄露：TA 在事件里选了什么（默契时刻要「不商量」）、命运给今天安排了什么事、随机数状态
+ */
+function snapshot(s: LifelineMatch, role: Role) {
+  var life = s.record.life!;
+  var view: any = {};
+  for (var k in life) {
+    // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet") continue;
+    view[k] = (life as any)[k];
+  }
+  if (life.phase !== "roll") view.duet = duetView(life, role);
+  // 出生年代和现在是哪个年代（era.ts）：给人看的名字，不给年份
+  var ev0 = eraView(life, CONTENT);
+  view.cohort = ev0.cohort;
+  view.era = life.phase === "life" ? ev0.era : null;
+  delete view.eras;
+  // 还欠着话的那几天，日志里的猜测也先摘掉，等回完话再揭晓
+  view.log = duetLogView(life, role, life.phase === "ended" ? life.log : life.log.slice(-SNAPSHOT_LOG_TAIL));
+  view.logTotal = life.log.length;
+  var w = life.world;
+  if (w) {
+    var ev: any = null;
+    if (w.event) {
+      ev = {
+        eventId: w.event.eventId,
+        kind: w.event.kind,
+        roles: w.event.roles,
+        chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei },
+        mine: w.event.choices[role] || null,
+        locks: lifeMilestoneLocks(life, CONTENT),
+        pulls: lifeMilestonePulls(life, CONTENT),
+        tandem: tandemView(CONTENT, w.event),
+      };
+    }
+    view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
+  } else {
+    view.world = null;
+  }
+  // solo：一个人过（对门由电脑陪着，pal.ts），客户端据此把「回大厅」带回一个人过那页。新加的可选字段，旧包不认也不碍事
+  return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick, solo: !!s.record.solo };
+}
+
+/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算 */
+function eventView(pe: PendingEvent): any {
+  if (!pe.tandem) return pe;
+  var out: any = {};
+  for (var k in pe) out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  return out;
+}
+
+/** 两个人这一段定了没有（客户端画在对门的牌子上：「定了」） */
+function worldReadyView(life: LifeState): { [R in Role]: boolean } {
+  return { qing: worldReady(life, "qing"), mei: worldReady(life, "mei") };
+}
+
+function worldView(s: LifelineMatch) {
+  var life = s.record.life!;
+  var w = life.world;
+  if (!w) return null;
+  var r1 = function (n: number) { return Math.round(n); };
+  var actors: any = {};
+  var needs: any = {};
+  var money: any = {};
+  var stats: any = {};
+  var fine: any = {};
+  var eff: any = {};
+  var goals: any = {};
+  var tracks: any = {};
+  var age = lifeTimeAt(life.turn).age;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i];
+    var a = w.actors[r];
+    // seq：服务器已处理到这个人的第几条 MOVE，本地玩家拿它对照自己的历史位置做校正
+    // tg：这次是搭伴做的；fr：这件事从第几段开始（比这一段早就撤不回了）；rd：这一段在路上花掉的分钟（过桥、坐车，客户端拿它把按钮灰掉）
+    // pm：这个人自己的钟（段头 + 路上 + 一件一件做掉的）；sp：这一段一件一件做掉的分钟；did：刚当场结算的那一件（n 递增，见 types.ts 的 Did）
+    actors[r] = a ? { x: r1(a.x), y: r1(a.y), act: a.action, spot: a.spot, sleep: a.asleep, seq: s.moveSeq[r] || 0, tg: !!a.together, fr: a.from, rd: worldRide(a, w.slot), pm: worldClock(w, a), sp: worldSpent(a, w.slot), did: a.did || null } : null;
+    // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
+    var said = a && s.pals ? palSayView(s.pals[r]) : null;
+    if (said) actors[r].say = said;
+    var p = life.persons![r];
+    needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
+    money[r] = p.money;
+    if (!p.alive || !a) continue;
+    // 孩子（family.ts，docs/FAMILY.md）：没有就不发。只加了可选字段，PROTOCOL_VERSION 不动
+    var kv = kidView(life, r);
+    if (kv) actors[r].kid = kv;
+    stats[r] = { body: lifeRound1(p.stats.body), mind: lifeRound1(p.stats.mind), charm: lifeRound1(p.stats.charm), luck: lifeRound1(p.stats.luck) };
+    // fine：三项的百分制带一位小数（往下取整）。stats 按一位小数四舍五入，小时候一回只长零点几分，客户端靠它飘「+0.3」、攒着的那一截
+    fine[r] = { body: lifeFinePoints(p.stats.body), mind: lifeFinePoints(p.stats.mind), charm: lifeFinePoints(p.stats.charm) };
+    eff[r] = worldEfficiency(p);
+    goals[r] = wishTape(life, CONTENT, r); // 下一道关；关口都过完了就是心愿（wish.ts）
+    var track = lifeTrack(CONTENT, p, age);
+    var d = worldDuty(life, CONTENT, r);
+    // open：现在还去不去得了（今天有、还没去、没迟到）。客户端靠它决定报到的点位上显示什么
+    // unlocks：这个人在关口上挣来的去处（带 requires.flags 的行动里他走得进去的）。客户端不知道标记，靠这张单子决定点位上显示什么
+    var unlocks: string[] = [];
+    var gated = worldGatedActions(CONTENT);
+    for (var ai = 0; ai < gated.length; ai++) {
+      var arq = gated[ai].requires!;
+      if (lifeHasAll(p.flags, arq.flags) && lifeHasNone(p.flags, arq.notFlags)) unlocks.push(gated[ai].id);
+    }
+    unlocks = unlocks.concat(meansGuestUnlocks(life, CONTENT, r)); // 对门正在做、带得了你的（学琴、厂里的澡堂）
+    tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, duty: d ? { label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d), done: !!w.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r) } : null };
+  }
+  // 今天命运的「提示」：画在地图上，走近了才知道是什么事
+  var hints: { zone: string; text: string }[] = [];
+  var fates = [w.fate.mirror, w.fate.qing, w.fate.mei];
+  for (var f = 0; f < fates.length; f++) {
+    var id = fates[f];
+    if (!id || w.done.indexOf(id) >= 0) continue;
+    var fe = lifeFindEvent(CONTENT, id);
+    if (fe.where && fe.hint) hints.push({ zone: fe.where, text: fe.hint });
+  }
+  // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
+  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event) } : null;
+  // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
+  // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
+  return {
+    tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
+    stats: stats, fine: fine, eff: eff, goals: goals, tracks: tracks,
+    // 纸带：这一章，和今天的「下一件事」（主线，story.ts）
+    story: storyView(life, CONTENT),
+    // 现在是哪个年代、街景用哪一套（era.ts）
+    era: eraView(life, CONTENT).era,
+    // 两户人家这会儿各有什么、谁在自己家买得了什么（home.ts）：客户端照着摆屋里的东西，判 requires.home / buys
+    homes: homeView(life, CONTENT),
+    buys: { qing: homeBuyList(life, CONTENT, "qing"), mei: homeBuyList(life, CONTENT, "mei") },
+    // 本事（skill.ts）：各自学到手的、这会儿报得了名或者正在上的课（按钮上写学费还是第几回）
+    skills: { qing: skillView(life, CONTENT, "qing"), mei: skillView(life, CONTENT, "mei") },
+    // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
+    early: tandemEarlyView(life, CONTENT),
+  };
+}

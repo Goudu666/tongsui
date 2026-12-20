@@ -84,7 +84,7 @@ tongsui/
 │   ├── tests/              单测 unit_*.gd、冒烟 smoke、两套联机端到端
 │   └── data/content.json   由 content/ 生成，勿手改
 ├── server/                 Nakama TypeScript 服务端模块
-│   ├── src/                main.ts 是唯一碰 Nakama 的文件（RPC、权威房间、存储）；其余都是纯函数规则
+│   ├── src/                main / store / rpc / room_view / room 五个壳文件碰 Nakama（入口、存档、RPC、往外发的、房间）；其余都是纯函数规则
 │   └── test/               *.test.mjs 在假 Nakama 里跑；e2e.mjs 连真 Nakama
 ├── content/                剧情事件、家庭、天赋、地图、规则数值（YAML，写内容就改这里）
 ├── web/                    网页单机版：同一份服务器规则在浏览器里跑，对门由电脑陪着

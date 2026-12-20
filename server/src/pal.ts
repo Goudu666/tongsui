@@ -1,6 +1,6 @@
 // 「一个人过」的对门：电脑陪着过的那个人（安装包里的单机，2026-11-28）。
 // 网页版（web/local.js）在浏览器里跑这同一个人；这里把它搬进服务器的房间，手机上不用配对码也能从投胎过到结局。
-// 规则一行不改：TA 走的是和真人一样的消息（MOVE / ACT / CHOOSE / PASS / ROLL / AGAIN），经 main.ts 的 roomHandle 处理。
+// 规则一行不改：TA 走的是和真人一样的消息（MOVE / ACT / CHOOSE / PASS / ROLL / AGAIN），经 room.ts 的 roomHandle 处理。
 // TA 只在真人在房间里时动（人走了，房间停着等人），不进存档：房间重新拉起来，TA 从头想。
 //
 // 性子（从 tools/playthrough.mjs「认真的人」改来，只管一个座位）：
@@ -120,7 +120,7 @@ function palSay(pal: PalState, s: LifeState, c: Content, kind: string, act?: { i
   return true;
 }
 
-/** 这一跳 TA 正说着的那一句（main.ts 的 worldView 带给客户端）；自动驾驶的座位、没开过口的没有 */
+/** 这一跳 TA 正说着的那一句（room_view.ts 的 worldView 带给客户端）；自动驾驶的座位、没开过口的没有 */
 function palSayView(pal: PalState | null | undefined): PalSay | null {
   return pal && !pal.hands && pal.say ? pal.say : null;
 }

@@ -360,6 +360,7 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
 npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
                                               # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
+                                              # unit_shaders.gd 把每个着色器读进来逼它编译。日志里出现 SCRIPT ERROR / SHADER ERROR，这个单测就算没过（端到端也一样）
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
 npm --prefix server run e2e                   # 两个 Node 机器人连真 Nakama：配对通知、16 次并发打开、走动同步、换连接重连、掉线再进、版本握手、内容下载

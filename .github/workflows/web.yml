@@ -44,7 +44,7 @@ jobs:
       - name: 构建
         run: |
           npm ci
-          npm --prefix server install --no-audit --no-fund
+          npm --prefix server ci --no-audit --no-fund
           bash web/build.sh build/web
       - name: 单机服务器冒烟（投胎、电脑替两个人过二十五分钟、存档接着过）
         run: node web/local.test.mjs build/web/tongsui-local.js

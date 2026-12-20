@@ -38,11 +38,12 @@ const TITLE := {
 	"fov": 32.0, "period": 48.0,
 	# 太阳在哪个方向（从人看过去）：人背后偏右、贴着对岸的楼顶
 	"sun": Vector3(0.284, 0.1, -0.959),
-	# 天：头顶深蓝 → 半空玫瑰 → 天边橙金；对岸的城沉成暗紫的剪影，雾是暖的；环境光一半取天、一半偏冷：亮面暖、暗面冷
-	"sky_top": Color("#13264c"), "sky_mid": Color("#c07078"), "sky_hor": Color("#ffa058"),
-	"fog_col": Color("#6a4a62"), "fog": 0.0045, "amb_sky": 0.5, "amb_col": Color("#8a90b8"),
-	# 人：逆光里脸别发橙——补光偏冷、亮一点，轮廓光淡一点的暖，整体饱和度收一点
-	"fill": 1.2, "fill_col": Color("#c8d4ff"), "rim_col": Color("#ffe2c8"), "sat": 0.98,
+	# 天：头顶澄澈靛蓝 → 半空玫瑰薰衣草 → 天边柔暖金桃；雾是通透的灰紫暮霭，环境光偏冷柔化暗部
+	"sky_top": Color("#172c5c"), "sky_mid": Color("#bf7892"), "sky_hor": Color("#f6aa80"),
+	"fog_col": Color("#7c5e7e"), "fog": 0.0042, "amb_sky": 0.54, "amb_col": Color("#94a0cc"),
+	# 人：对齐 Wave 1 柔雾皮肤与发丝逆光，收一点补光与轮廓光免得发橙发塑胶
+	"fill": 0.98, "fill_col": Color("#d2dcff"), "rim": 0.82, "rim_col": Color("#ffe0cf"), "sat": 1.02,
+	"bloom": 0.25, "bloom_cut": 0.84,
 	"focus": 0.5, "band": 0.24, "tilt": 0.55,
 	"fig_scale": 1.12,
 	"leaves": true,
@@ -178,12 +179,12 @@ func _build_world(mobile: bool) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 1.1
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.08
 	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.glow_bloom = 0.06
-	env.glow_hdr_threshold = 1.0
+	env.glow_intensity = 0.32
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.08
 	var we := WorldEnvironment.new()
 	we.environment = env
 	root3d.add_child(we)
@@ -298,7 +299,7 @@ func _apply_light() -> void:
 	var weather := str(shot.get("weather", ""))
 	var overcast := 0.8 if weather == "rain" else (0.6 if weather == "snow" else 0.0)
 	sun.look_at_from_position(Vector3.ZERO, -to_sun, Vector3.UP)
-	var day_col := Color(1.0, 0.96, 0.9).lerp(Color(1.0, 0.7, 0.46), warm)
+	var day_col := Color(1.0, 0.96, 0.9).lerp(Color(1.0, 0.76, 0.58), warm)
 	sun.light_color = day_col.lerp(Color(0.55, 0.65, 0.95), night)
 	sun.light_energy = lerpf(lerpf(2.2, 1.7, warm) * (1.0 - overcast * 0.7), 0.2, night)
 	sun.shadow_opacity = lerpf(0.92, 0.55, maxf(overcast, night))
@@ -322,7 +323,7 @@ func _apply_light() -> void:
 	sky.set_shader_parameter("zenith", top)
 	sky.set_shader_parameter("mid", mid)
 	sky.set_shader_parameter("horizon", hor)
-	sky.set_shader_parameter("glow", Color(1.0, 0.74, 0.42).lerp(Color(1.0, 0.95, 0.85), 1.0 - warm))
+	sky.set_shader_parameter("glow", Color(1.0, 0.78, 0.56).lerp(Color(1.0, 0.95, 0.88), 1.0 - warm))
 	sky.set_shader_parameter("sun_dir", to_sun)
 	sky.set_shader_parameter("glow_k", (1.0 - night) * (1.0 - overcast * 0.85))
 	env.ambient_light_energy = float(shot.get("ambient", 0.3)) * lerpf(1.0, 0.85, night) * (1.0 + overcast * 0.5)
@@ -340,11 +341,11 @@ func _apply_light() -> void:
 	if set3d != null and set3d.has_method("set_sun"):
 		set3d.set_sun(to_sun, sun.light_color * 1.4, hor, mid.lerp(top, 0.5))
 	_apply_lamps(clampf((night - 0.1) / 0.4 + overcast * 0.4, 0.0, 1.0))
-	post.set_shader_parameter("gain", Color(1.0, 0.98, 0.95).lerp(Color(1.03, 0.98, 0.93), warm * (1.0 - night)).lerp(Color(0.9, 0.95, 1.08), night))
-	post.set_shader_parameter("lift", Color(0.01, 0.006, 0.016).lerp(Color(0.0, 0.01, 0.03), night))
+	post.set_shader_parameter("gain", Color(1.0, 0.98, 0.95).lerp(Color(1.03, 0.97, 0.93), warm * (1.0 - night)).lerp(Color(0.9, 0.95, 1.08), night))
+	post.set_shader_parameter("lift", Color(0.008, 0.006, 0.014).lerp(Color(0.0, 0.01, 0.028), night))
 	post.set_shader_parameter("saturation", float(shot.get("sat", 1.08)) * lerpf(1.0, 0.9, night) * (1.0 - overcast * 0.2))
-	post.set_shader_parameter("bloom", lerpf(0.28, 0.45, night))
-	post.set_shader_parameter("bloom_cut", lerpf(0.82, 0.6, night))
+	post.set_shader_parameter("bloom", float(shot.get("bloom", lerpf(0.24, 0.38, night))))
+	post.set_shader_parameter("bloom_cut", float(shot.get("bloom_cut", lerpf(0.86, 0.66, night))))
 	post.set_shader_parameter("focus_y", float(shot.get("focus", 0.5)))
 	post.set_shader_parameter("focus_band", float(shot.get("band", 0.2)))
 	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.6)))

@@ -122,3 +122,162 @@
       text: 让对门的来坐坐，一块儿看水
       tags: [gentle]
       effects: { self: { mood: 4 }, bond: { close: 1 } }
+
+# ---------- 12-20：医院里平常的日子（T-CNT-04） ----------
+# 陪床和「医院那一夜」归主线，这里写挂号、走廊、送饭、取药这些来了就会碰上的事。不写病情，不写生死。
+
+- id: pl_hp_lunch
+  kind: solo
+  stage: middle
+  where: lobby
+  when: [690, 810]
+  hint: 小卖部的锅快见底了。
+  weight: 3
+  requires: { notFlags: [parent_gone] }
+  title: 最后一份粥
+  text: 中午下来给老人买饭。小卖部的粥只剩一份，后头排着个比你还急的。
+  options:
+    - id: buy
+      text: 买下来
+      tags: [responsible]
+      effects: { self: { mood: 2, energy: 2 } }
+    - id: give
+      text: 让给后头的
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 3, energy: -3 } }
+    - id: split
+      text: 跟老板商量分两碗
+      tags: [adventure]
+      effects: { self: { mind: 1 } }
+
+- id: pl_hp_porter
+  kind: solo
+  stage: middle
+  where: ward_hall
+  when: [600, 960]
+  hint: 走廊拐弯的地方轮子在响。
+  weight: 2
+  title: 两辆轮椅
+  text: 推车的师傅一个人推着两辆轮椅，一辆空的，在走廊拐弯的地方卡住了。
+  options:
+    - id: help
+      text: 搭把手推那辆空的
+      tags: [gentle]
+      effects: { self: { charm: 1, energy: -3 } }
+    - id: hold
+      text: 替他扶着门
+      tags: [responsible]
+      effects: { self: { mood: 3 } }
+    - id: step
+      text: 贴着墙让开
+      tags: [patient]
+      effects: { self: { energy: 2 } }
+
+- id: pl_hp_homework
+  kind: solo
+  stage: teen
+  where: ward
+  when: [1020, 1200]
+  hint: 病房里有一股饭盒的热气。
+  weight: 6
+  requires: { flags: [kin_care] }
+  title: 垫在腿上
+  text: 放了学来送饭。别的床都有大人守着，你把饭盒搁在柜上，作业本垫在腿上。
+  options:
+    - id: write
+      text: 就在床边写
+      tags: [responsible]
+      effects: { self: { mind: 1, energy: -3 } }
+    - id: read
+      text: 把课文念出声
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: hall
+      text: 去走廊里背书
+      tags: [solitude]
+      effects: { self: { mood: 2, energy: 2 } }
+
+- id: pl_hp_number
+  kind: solo
+  stage: old
+  where: lobby
+  when: [420, 660]
+  hint: 大厅里在一个一个叫号。
+  weight: 3
+  title: 哪间屋
+  text: 你捏着挂来的号，没看明白上头写的是哪间屋。
+  options:
+    - id: ask
+      text: 找个年轻人问
+      tags: [gentle]
+      effects: { self: { charm: 1 } }
+    - id: read
+      text: 戴上花镜再看
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: follow
+      text: 跟着人多的地方走
+      tags: [adventure]
+      effects: { self: { mood: -3, energy: -3 } }
+
+- id: pl_hp_glass
+  kind: solo
+  stage: old
+  where: ward_hall
+  when: [540, 1020]
+  hint: 走廊那头有孩子哭。
+  weight: 3
+  title: 一排小床
+  text: 走廊那头是产科。隔着玻璃一排小床，有一个正哭。
+  options:
+    - id: look
+      text: 隔着玻璃看
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: wave
+      text: 冲他摆摆手
+      tags: [gentle]
+      effects: { self: { mood: 4, charm: 1 } }
+    - id: go
+      text: 接着去拿药
+      tags: [responsible]
+      effects: { self: { energy: 2 } }
+
+- id: pl_hp_slips
+  kind: mirror
+  stage: old
+  where: ward_hall
+  when: [540, 900]
+  hint: 走廊里有人在叠一张单子。
+  weight: 3
+  title: 两张化验单
+  text: 走廊的塑料椅上，你们各攥着一张化验单，都没先开口问。
+  options:
+    - id: show
+      text: 把单子递过去
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+    - id: brag
+      text: 说比去年强
+      tags: [competitive]
+      effects: { self: { charm: 1 } }
+    - id: fold
+      text: 叠起来揣进兜里
+      tags: [solitude]
+      effects: { self: { mood: 1, energy: 2 } }
+  resonance:
+    show:
+      text: 两张单子换过来看，都没看懂。护士路过扫了一下，说两张都没事。
+      memory: 都没事
+      bond: { sync: 2, close: 2 }
+    brag:
+      text: 都说自己比去年强。说完一块儿下楼吃了碗馄饨，都多搁了醋。
+      memory: 多搁了醋
+      bond: { sync: 2, close: 2 }
+    fold:
+      text: 两张单子都揣起来了。你们说起楼下那棵树，今年开没开花。
+      memory: 楼下那棵树
+      bond: { sync: 2, close: 1 }
+  dissonance:
+    text: 一张单子摊着，一张叠着。叫到号了，两个人起身都慢了半拍。
+    bond: { close: 0 }

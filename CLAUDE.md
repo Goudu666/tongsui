@@ -32,7 +32,7 @@
 ### 4.1 强制仓库级 Git 提交身份（无例外）
 三方在每次提交前运行 `bash tools/ci/agent_identity.sh`，核对本仓库作者和提交者均为 `Goudu666 <18920576017@163.com>`。同组冲突可用[集成分支](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线)处理，保留各方历史。
 - **严禁**使用 `Antigravity`、`Claude <noreply@anthropic.com>`、`Codex` 等 AI 作者名或邮箱。
-- **严禁**在提交信息中添加任何 AI `Co-Authored-By` 尾巴。
+- **严禁**在提交信息中添加任何 AI `Co-Authored-By` 尾巴，也不带 `Claude-Session:`、`Codex-Session:` 这类会话链接尾巴（工具默认会加，提交前删掉；`tools/ci/commit_identity.sh` 在 PR 上逐条拦）。
 
 ### 4.2 「快主干 + 微 PR + 绿灯自合 + 冲突自解」
 - **开干前检查**：每次必须先 `git fetch origin main` 并从最新 `origin/main` 切微分支；开干前跑 `gh pr list --state open --json number,title,files,updatedAt`，主动避开**最近 2 小时内活跃修改中**的 PR 文件。

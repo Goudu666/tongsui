@@ -65,6 +65,7 @@ func _cost() -> void:
 	_check(EventCards.gate_track_line(false, "念重点初中") == "从今天起：念重点初中。", "自己的关口写今天起走哪条路")
 	_check(EventCards.gate_track_line(true, "做买卖") == "", "孩子的关口不写（那是爹妈自己的路）")
 	_check(EventCards.gate_track_line(false, "") == "", "认不出是哪条路就不写")
+	_check(EventCards.gate_track_line(false, "坐办公室 · 组长", true) == "", "这一关没换路（成家、安家）不写")
 
 
 func _card() -> void:

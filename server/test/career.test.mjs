@@ -175,10 +175,20 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   assert.equal(G("lifeTrack")(C, p, 27).id, "job_desk_r1");
   const r1 = wageOf(p, 27);
   assert.ok(r1 > base, `组长挣得比坐办公室多：${r1} > ${base}`);
+  assert.equal(r.entry.results.qing.was, undefined, "长卷里还没记过路（这个存档是直接跳到 26 岁的）：不写 was");
+  // 28 岁成家不换行当：was 和 track 一样，揭晓卡凭这个不写「从今天起：坐办公室 · 组长」
+  s.turn = turnAtAge(28);
+  meet(s, "qing", "m_wed");
+  const wed = G("worldChoose")(s, C, "qing", "alone", false);
+  assert.equal(wed.error, null);
+  assert.equal(wed.entry.results.qing.was, "job_desk_r1", "成家那一关记着过关之前走的路");
+  assert.equal(wed.entry.results.qing.track, "job_desk_r1", "成家不换路：was 和 track 一样");
   // 36 岁挑大梁：top_desk 要 rank1
   s.turn = turnAtAge(36);
   meet(s, "qing", "m_rise2");
-  assert.equal(G("worldChoose")(s, C, "qing", "top_desk", false).error, null);
+  const top = G("worldChoose")(s, C, "qing", "top_desk", false);
+  assert.equal(top.error, null);
+  assert.deepEqual([top.entry.results.qing.was, top.entry.results.qing.track], ["job_desk_r1", "job_desk_r2"], "升了级：was 是原来那条，track 是新的");
   assert.ok(p.flags.includes("rank2"));
   assert.equal(G("lifeTrack")(C, p, 37).id, "job_desk_r2");
   const r2 = wageOf(p, 37);

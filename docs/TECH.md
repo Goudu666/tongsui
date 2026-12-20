@@ -83,6 +83,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 客户端不做任何结算，只负责画、走、发指令。自己的角色走动由客户端预测，服务器限速后广播；对方的角色按广播插值。
 - 唯一在客户端重复的规则是「回合 → 年龄标签」（`client/scripts/ui/life_time.gd`，只用于显示）。
 - 两端各抄一份的常量（消息号、协议版本、年龄阶段表、走动限速）由 `server/test/arch.test.mjs` 逐项比对。
+- 边界有测试守着（`server/test/boundary.test.mjs`）：只有 `main.ts` 出现 `nkruntime`；`Math.random` 和 `Date` 只在 `main.ts`、`pal.ts`；没有 `import` / `export`。
 
 ## 房间协议
 
@@ -225,6 +226,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
 | `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 现在有 2900 多行，页面流程都在里面。新的界面尽量写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往里加页面。
 

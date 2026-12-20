@@ -265,7 +265,7 @@ func _run() -> void:
 	if sample is Dictionary:
 		main.life = sample
 		main._page_id = ""
-		main._show_ending()
+		main.ending.show_ending()
 		# 先盖着一生回放（ui/life_replay.gd）：定在半路拍一张，点掉，下面才是能拖的长卷
 		var replay: Control = main.scroll_replay
 		if replay != null:
@@ -297,7 +297,7 @@ func _run() -> void:
 	main.life = {"phase": "ended", "turn": 200, "log": [{"kind": "end", "text": "七十九岁那年冬天，两个人前后脚走了。楼下的槐树还在。"}],
 		"memories": [{"age": 6, "title": "楼顶的鸽子", "vivid": 2}, {"age": 9, "title": "一毛钱的冰棍", "vivid": 1},
 			{"age": 15, "title": "铁桥上的晚自习", "vivid": 0}, {"age": 23, "title": "搬家那天", "vivid": 1}, {"age": 61, "title": "又回到早点铺", "vivid": 3}]}
-	main._show_ending()
+	main.ending.show_ending()
 	await _wait(1.8)
 	await _snap("11_ending")
 	await _legacy_ending()
@@ -409,7 +409,7 @@ func _legacy_ending() -> void:
 	main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
 	main.life["again"] = {"qing": false, "mei": true}
 	main.legacy.on_protocols({"qing": 3, "mei": 3})
-	main._show_ending()
+	main.ending.show_ending()
 	await _wait(1.6)
 	_scroll_to(100000)
 	await _wait(0.4)

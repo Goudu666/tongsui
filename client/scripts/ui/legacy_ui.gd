@@ -9,7 +9,7 @@ extends RefCounted
 ##   roll_page.gd 的 show_roll → roll_head（左栏）/ my_offer（两栏下面通栏的一排）/ their_offer（右栏，对门的）
 ##   roll_page.gd 的 _roll_card → house_line
 ##   roll_page.gd 的 on_roll_state → same_cards / refresh_roll（只是换了手里的东西就原地改，不整页重画）
-##   _show_ending      → left_behind（右栏）/ again（左栏）
+##   ending_pages.gd 的 show_ending_page → left_behind（右栏）/ again（左栏）
 ##   _on_snapshot、_on_presence → on_protocols；net.again_state → on_again
 ##   lobby_pages.gd 的 on_lifelines → life_text
 

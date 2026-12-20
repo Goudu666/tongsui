@@ -677,3 +677,107 @@
       cost: 1
       tags: [adventure]
       effects: { self: { hunger: 40, mood: 3 } }
+
+# ---------- 五、回去（青年去海边、中年回乡下）----------
+# 小时候那两张图，长大以后还去得了：成年以后一个日子是一年、三年，所以不分季节，一辈子顶多各碰上一两回。
+# 谁都能叫、谁都能跟（成年人自己拿主意，不看家境）；乡下得有一个人小时候去过（either: saw_village），院子是那一家的。
+# 权重给得高：回乡下那件要先有人小时候去过，本来就少，岁数到了就该多半碰得上（青年两个人的事一共七十几的权重，中年一百二）。
+# 到了那儿遇上的事在 places/seaside.yaml、places/village.yaml 的「回去」一节，写的都是「东西还在，人换了」。
+
+- id: out_sea_back
+  kind: mirror
+  stage: young
+  where: hallway
+  when: [390, 600]
+  hint: 楼道里靠着个旅行包。
+  weight: 8
+  requires: { minAge: 23, maxAge: 28 }
+  title: 攒下的假
+  text: 一个旅行包靠在楼道的暖气片上，拉链上没拴游泳圈。有人攒了三天假，够去一趟海边，车是早上八点的。
+  options:
+    - id: invite
+      text: 拉上对门一块儿去
+      tags: [gentle]
+      effects: { self: { mood: 6 }, goto: seaside }
+    - id: go
+      text: 一个人去看看海
+      tags: [solitude]
+      effects: { self: { mood: 4 }, goto: seaside }
+    - id: follow
+      text: 请得下假就跟着去
+      tags: [adventure]
+      effects: { self: { mood: 2 }, tagAlong: [invite] }
+    - id: stay
+      text: 假留着，这回不去
+      tags: [responsible]
+      effects: { self: { energy: 4 } }
+  resonance:
+    invite:
+      text: 两个人同时开的口，说的是同一趟车。到了才发现，订的还是那家招待所。
+      memory: 同一趟车
+      bond: { sync: 3, close: 2 }
+    go:
+      text: 沙滩上远远走过来一个人，走近了才认出是对门。两个人谁也没说自己要来。
+      memory: 沙滩上走过来的人
+      bond: { sync: 3, close: 2 }
+    follow:
+      text: 两个人都等着对方先开口。八点，楼下那辆车开走了。
+      memory: 开走的车
+      bond: { sync: 2, close: 1 }
+    stay:
+      text: 两张假条都没递上去。晚上在楼顶坐了一会儿，说起小时候谁先下的水。
+      memory: 没递的假条
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个说去，一个说再看看。旅行包在楼道里又靠了一天。
+    bond: { close: 0 }
+
+- id: out_village_back
+  kind: mirror
+  stage: middle
+  where: hallway
+  when: [390, 600]
+  hint: 楼道里有人捎来一把钥匙。
+  weight: 12
+  requires: { minAge: 33, maxAge: 42, either: { flags: [saw_village] } }
+  title: 老院的钥匙
+  text: 乡下捎来一把钥匙。有一家的老院子空了两年，开春要翻盖，翻之前回去看一眼。
+  options:
+    - id: invite
+      text: 叫上对门一块儿回去
+      requires: { flags: [saw_village] }
+      tags: [gentle]
+      effects: { self: { mood: 4 }, goto: village }
+    - id: go
+      text: 自己回去一趟
+      requires: { flags: [saw_village] }
+      tags: [solitude]
+      effects: { self: { mood: 2 }, goto: village }
+    - id: follow
+      text: 陪着走一趟
+      tags: [gentle]
+      effects: { self: { mood: 2 }, tagAlong: [invite] }
+    - id: stay
+      text: 钥匙先收着
+      tags: [patient]
+      effects: { self: { energy: 4 } }
+  resonance:
+    invite:
+      text: 两家小时候去的是同一个村。两把钥匙，开的是隔着一道矮墙的两个院子。
+      memory: 一道矮墙
+      bond: { sync: 3, close: 2 }
+    go:
+      text: 长途车上，隔着过道坐的是对门。两个人各攥着一把钥匙，都笑了。
+      memory: 过道两边
+      bond: { sync: 3, close: 2 }
+    follow:
+      text: 两个人都说陪着走一趟，说完才想起来，钥匙不在自己手里。
+      memory: 钥匙在谁手里
+      bond: { sync: 2, close: 1 }
+    stay:
+      text: 钥匙收进了抽屉。两个人在楼道里说了一会儿压水井，说到水是甜的。
+      memory: 水是甜的
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个说这礼拜就走，一个说等忙完这阵。钥匙在窗台上搁到了入冬。
+    bond: { close: 0 }

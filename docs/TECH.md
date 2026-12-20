@@ -110,7 +110,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 3 ROLL_STATE | s→c | `{rolls}` 两人当前抽到的家庭、天赋、属性、剩余次数，以及家业传了几代（`house`）、面前摆着的老物件（`offer`）、挑中的那件（`heirloomId`） |
 | 4 MOVE | c→s | `{x, y, seq}` 约 10 Hz，seq 递增；服务器丢掉乱序旧包，限速（360 px/s，间隔最多按 1 秒算）和边界 |
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
-| 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)） |
+| 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`main.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
 | 8 EVENT | s→c | `{event, locks}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的 |
 | 9 ERROR | s→c | `{message}` |
@@ -123,6 +123,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置 |
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
+| 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 
 - 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -200,6 +201,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - `replaces` 写的旧随机事件不再进随机池（旧 id 不删，存档、传承、长卷还引用着）。
 - 选项可以有 `requires`（只看选的人自己的标记）和 `cost`（花积蓄），服务器和关口一样拦（`lifeOptionLock`），开始事件时 `locks` 一起发；客户端不摆家里给不了的那条，钱不够的灰着。
 - 协议 6：旧安装包不认识主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
+- 协议 10：`TANDEM`（32）。事件（`EVENT`、快照、`WORLD.event`）多一个可选的 `tandem`（攥到哪一步、谁数了几下），`WORLD` 多一栏可选的 `early {role, sec, at}`（谁先到了今天那件默契事的地方、等了几秒）。旧安装包不收 `TANDEM`，它的座位由服务器替它数，`MIN_CLIENT_PROTOCOL` 不动。
 
 ### 同框的位置同步
 
@@ -257,7 +259,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `endings.yaml` | 结局：两个人的结局（pair）和每个人的一生小结（lives），按顺序匹配，最后一条兜底 |
 | `rules.yaml` | 数值规则：投胎预算、成长、衰老、检定、寿命、亲近（规则代码在 `server/src/growth.ts`，说明见 [GROWTH.md](GROWTH.md)）。`daily.flagDuty`：`{ 标记: { minAge?, maxAge?, until, label, rest? } }`，带着这个标记的人上学的日子日程拖到 `until`（只往后拖，拖了才换 `label`），歇着的日子换成 `rest`（一段日程，盖过 `restDuty`，点位上要有 `duty` 行动）；规则在 `server/src/outside.ts` |
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
-| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）、猜 TA 和回话的旁白。格式见文件头和 [DUET.md](DUET.md) |
+| `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）、猜 TA 和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
 
 事件格式：
 
@@ -310,6 +312,21 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 结局格式见 `content/endings.yaml` 文件头。服务器在两人都离开后调用 `lifeEnding` 算出结局，存进 `LifeState.ending`（`{ pair, lives: { qing, mei } }`），
 并把结局文字写进最后一条 `end` 日志，客户端的长卷直接显示。
+
+### 一生回放（客户端，结局时）
+
+结局的长卷先照着结局曲放一遍（玩法上的样子见 [GDD.md](GDD.md) 6.3.1）。拆成三块，各管一件事，互相只认几个属性：
+
+| 模块 | 管什么 | 不管什么 |
+| --- | --- | --- |
+| 纸 `ui/life_scroll.gd` | 怎么画。回放时只多认 `pen`（笔尖的 x）、`now`（钟）、`clock`（x → 第几秒）、`tail_at`（卷尾各段第几秒印）、`window`（屏幕上露着哪一段）：笔尖没到的不画，刚到的那一下怎么弹。`pen < 0` 就是平时那张印好的纸，存图走的也是这条路 | 不知道音乐，不知道镜头 |
+| 时间表 `ui/life_replay_timeline.gd` | 第几秒笔尖在哪儿。照结局曲的五段（`SECTION_BARS`）和半拍排结点，中间用保单调的三次插值；卷尾的字、镜头拉远各在第几秒。纯计算，不碰节点 | 不画，不放 |
+| 放映 `ui/life_replay.gd` | 拿着钟，推镜头，画纸外面黑边上的字和片尾。盖在长卷页上面，放完或点掉发 `closed(at)`，下面那张能拖的长卷停在 `at` | 不知道声音系统 |
+
+- **钟跟着曲子走，不是曲子跟着钟。** `audio/main_observer.gd` 每帧把结局曲放到第几秒写进回放的 `music_pos`（回放要从头放就把 `music_serial` 加一，观察者看见了把曲子从头起）。回放的钟只往 `music_pos` 上靠：差得不多慢慢靠，差远了（切后台回来）直接对上；没有声音（静音、单测、出图）就自己走。两边互相不引用，依赖列在观察者的 `REPLAY_PROPS` 里，`unit_audio.gd` 对着源码查。
+- **曲子改了要跟着改的数** 都在时间表文件头上：`BPM`、`SECTION_BARS`、`CODA`、`LENGTH`，对应 `tools/audio/tongsui_audio/music.py` 的 `ending()`。`unit_replay.gd` 拿 `audio/manifest.json` 里曲子的长度对 `LENGTH`，曲子重新合成变了长度，单测会红。
+- **每帧只画露着的那一段。** 两条线的点在头一回画的时候取好（`_traced()`），回放时每帧切一段；屏幕外的站、字不画。镜头拉远以后纸上不再变：整张画一遍，之后只改位置和缩放，不重画。
+- **检查手段**：`unit_replay.gd`（时间表、纸的显隐、钟和收尾）；`tools/shots/replay.gd` 走真的结局流程定格截图；`tools/shots/replay_reel.sh` 逐帧录成带音乐的视频，对拍子用（把录下来的声音和 `ending.ogg` 做互相关找到曲子起点，再看第 4、8、12、14、16 小节头上那一帧是不是正好到站）。
 
 ## 测试
 

@@ -334,6 +334,11 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       pal.wait = Math.round((pe.kind === "milestone" ? 8 : 3 + len / 14) * TICK);
     }
     if (pe.roles.indexOf(role) < 0 || pe.choices[role]) return out;
+    // 要两个人同时动手的事（tandem.ts）：TA 不选，把手交出去——服务器照着你的拍子替 TA 数，默契越高跟得越准
+    if (tandemIs(c, pe)) {
+      if (!(pe.tandem && pe.tandem.auto[role])) send(OP.CHOOSE, { optionId: "on" });
+      return out;
+    }
     if (pal.wait-- > 0) return out;
     var ev = palEvent(c, pe.eventId);
     if (!ev || !ev.options || !ev.options.length) return out;

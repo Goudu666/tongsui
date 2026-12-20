@@ -102,6 +102,10 @@ func show_result(e: Dictionary) -> void:
 	var owed: Variant = d.get("owed")
 	if owed is String and owed != m.my_role and _texts("echo").has("kept"):
 		notes.append(_fill(str(_texts("echo").kept), {"b": _name(owed)}))
+	# 等（duet/tandem_ui.gd）：这件事之前谁先到的、等了多久
+	var waited: Variant = e.get("waited")
+	if waited is Dictionary and waited.get("line") is String:
+		notes.append(str(waited.line))
 	if not notes.is_empty():
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
 	m._primary(box, "嗯", m._close_modal)

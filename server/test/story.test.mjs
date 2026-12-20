@@ -129,8 +129,8 @@ const steadyChoice = (s, role, ev) => G("lifeShadowChoose")(s, C, role, ev.id);
     assert.ok(own.length >= 1, `${t.name} 没有专属剧情`);
   }
   for (const ev of C.events) {
-    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格
-    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1), `${ev.id}.${o.id} 没有性格标签，影子不会学`);
+    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格；要两个人同时动手的事（tandem）不是选出来的，on / off 是引擎折的
+    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1) || ev.tandem, `${ev.id}.${o.id} 没有性格标签，影子不会学`);
     if (ev.kind === "mirror") assert.ok(Object.keys(ev.resonance).length >= 1, `${ev.id} 没有任何共鸣`);
   }
   console.log(`✓ 规模：${C.events.length} 个事件 / 每季都有默契事件 / 七个地点都有 / ${C.families.length} 户人家各有专属线 / ${C.talents.length - 1} 种天赋各有专属剧情`);
@@ -254,7 +254,11 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const fhMade = (f) => C.events.some((e) => e.id.startsWith("fh_") && e.options.some((o) => (o.effects?.flags ?? []).includes(f)));
   for (const f of FH_RARE) assert.ok(fhMade(f), `${f} 有选项发得出来`);
   const splitRare = (flags) => (flags ?? []).some((f) => FH_RARE.includes(f));
-  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 12-19 加了七件「一二三」（content/events/tandem.yaml），各个阶段的池子又宽了一点。下面三件本来就在 1500 条里只有 2 到 3 回
+  // （都要先带着别处发的标记，再卡一段年纪或者对门不在了），随机数一挪落到 0。只放过这三件，而且它要的每个标记都得有人带着走完过一世
+  const THIN = ["c_owe_pa", "f_tal_pigeon_alone", "cr_away_note"];
+  const thinRare = (id) => THIN.includes(id) && (byId.get(id).requires?.flags ?? []).every((f) => (flagsSeen.get(f) ?? 0) > 0);
+  const never = [...hit].filter(([id, n]) => n === 0 && !waits(id) && !thinRare(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世

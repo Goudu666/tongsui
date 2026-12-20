@@ -54,7 +54,11 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem"];
+// 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
+const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
+// 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
+const TANDEM_THINGS = ["basket", "sheet", "desk", "bike", "box", "pot"];
 // 关口（kind: milestone）多出来的字段，见 content/events/milestones.yaml 文件头
 const MILESTONE_KEYS = [...EVENT_KEYS, "age", "score", "swing", "grades", "kidAge", "withStory", "expect"];
 const MILESTONE_OPTION_KEYS = ["id", "text", "tags", "effects", "min", "score", "cost", "requires", "lock", "joins", "hide", "lockBy", "homePays"];
@@ -171,11 +175,40 @@ const eventFiles = readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort()
   .concat(readdirSync(join(dir, "places")).filter((f) => f.endsWith(".yaml")).sort().map((f) => `places/${f}`));
 for (const file of eventFiles) {
   const list = parse(readFileSync(join(dir, file), "utf8")) ?? [];
-  for (const ev of list) {
+  for (let ev of list) {
     const at = `${file}#${ev.id ?? "?"}`;
     if (!ev.id) errors.push(`${at}: 缺少 id`);
     const ms = ev.kind === "milestone";
     checkKeys(at, ev, ms ? MILESTONE_KEYS : EVENT_KEYS);
+    // 要动手的事：齐了 / 数了几回才齐 / 没齐 三种结算写在 tandem 里，这儿折成引擎认的两个选项（on / off）和共鸣、错位。
+    // 文案里 {a} 是攥着头一头的那个人，{b} 是攥着另一头的
+    let tandem = null;
+    if (ev.tandem !== undefined) {
+      const t = ev.tandem ?? {}, tat = `${at}.tandem`;
+      checkKeys(tat, t, TANDEM_KEYS);
+      if (ev.kind !== "mirror") errors.push(`${tat}: 只有 mirror 事件能写 tandem`);
+      if (ev.options || ev.resonance || ev.dissonance) errors.push(`${tat}: 要动手的事不写 options / resonance / dissonance（写 tandem.together / again / apart）`);
+      if (!TANDEM_THINGS.includes(t.thing)) errors.push(`${tat}.thing: 是 ${TANDEM_THINGS.join(" / ")} 里的一样`);
+      if (!Array.isArray(t.ends) || t.ends.length !== 2 || t.ends.some((x) => typeof x !== "string" || !x || [...x].length > 4) || t.ends[0] === t.ends[1]) errors.push(`${tat}.ends: 两头的名字，两个不一样的词，各不超过 4 个字`);
+      if (typeof t.call !== "string" || !t.call || [...t.call].length > 2) errors.push(`${tat}.call: 第三下喊的那个字（一两个字）`);
+      checkDeltas(`${tat}.self`, t.self, SELF_KEYS);
+      const tlen2 = (x) => [...String(x ?? "").replace(/\{[ab]\}/g, "某某")].length;
+      for (const k of ["together", "again", "apart"]) {
+        const r = t[k];
+        if (k === "again" && r === undefined) continue;
+        if (!r || typeof r.text !== "string" || !r.text) { errors.push(`${tat}.${k}: 缺少 text`); continue; }
+        checkKeys(`${tat}.${k}`, r, k === "apart" ? DISSONANCE_KEYS : RESONANCE_KEYS);
+        if (tlen2(r.text) > 48) errors.push(`${tat}.${k}.text: 不超过 48 个字（{a} {b} 各按两个字算）`);
+        if (/\{(?![ab]\})/.test(r.text)) errors.push(`${tat}.${k}.text: 占位符只有 {a} {b}`);
+        if (k !== "apart" && (!r.memory || [...r.memory].length > 8)) errors.push(`${tat}.${k}.memory: 齐了要留下一样握得住的东西（8 个字以内）`);
+        if (k !== "apart" && (r.bond?.sync ?? 0) < (r.bond?.close ?? 0)) errors.push(`${tat}.${k}.bond: 数齐了长的是默契，sync 不小于 close`);
+      }
+      const again = t.again ? { text: t.again.text, memory: t.again.memory ?? null, bond: t.again.bond ?? {}, flags: checkPairFlags(`${tat}.again`, t.again.flags) } : null;
+      if (again) checkDeltas(`${tat}.again.bond`, again.bond, BOND_KEYS);
+      tandem = { thing: t.thing, ends: t.ends, call: t.call, again };
+      ev = { ...ev, options: [{ id: "on", text: `数到三，一块儿${t.call ?? ""}`, effects: { self: t.self ?? {} } }, { id: "off", text: "没数齐" }], resonance: { on: t.together ?? { text: "" } }, dissonance: t.apart };
+      delete ev.tandem;
+    }
     if (seen.has(ev.id)) errors.push(`${at}: id 重复`);
     seen.add(ev.id);
     if (!KINDS.includes(ev.kind)) errors.push(`${at}: kind 必须是 ${KINDS.join(" / ")}`);
@@ -348,6 +381,7 @@ for (const file of eventFiles) {
       where: ev.where ?? null, when: ev.when ?? null, hint: ev.hint ?? null,
       requires: ev.requires ?? {}, title: ev.title, text: ev.text, options: ev.options,
       resonance: ev.resonance ?? null, dissonance: ev.dissonance ?? null,
+      ...(tandem ? { tandem } : {}),
       ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }
@@ -1077,7 +1111,7 @@ const needText = (where, t, max) => {
   if (!t || typeof t !== "string") errors.push(`${where}: 缺少文字`);
   else if (len(t) > max) errors.push(`${where}: ${len(t)} 字，超过 ${max} 字（${t}）`);
 };
-checkKeys("duet.yaml", duetRaw, ["catches", "echo", "epitaph", "gate"]);
+checkKeys("duet.yaml", duetRaw, ["catches", "echo", "epitaph", "gate", "tandem", "wait"]);
 const eventById = new Map(events.map((e) => [e.id, e]));
 for (const ev of events) ev.catches = [];
 let catchCount = 0;
@@ -1108,6 +1142,12 @@ const duetTexts = (name, keys) => {
   for (const k of keys) { needText(`duet.${name}.${k}`, duetRaw[name]?.[k], 40); out[k] = duetRaw[name]?.[k] ?? ""; }
   return out;
 };
+const duetTexts2 = (at, obj, keys) => {
+  checkKeys(`duet.${at}`, obj, keys);
+  const out = {};
+  for (const k of keys) { needText(`duet.${at}.${k}`, obj?.[k], 40); out[k] = obj?.[k] ?? ""; }
+  return out;
+};
 const duet = {
   echo: duetTexts("echo", ["ask", "res", "catch", "miss", "like", "unlike", "knew", "kept", "told"]),
   epitaph: duetTexts("epitaph", ["know", "shadow"]),
@@ -1115,6 +1155,24 @@ const duet = {
   gate: duetTexts("gate", ["pull", "money", "miss", "reunion", "pullMemory", "moneyMemory", "reunionMemory"]),
 };
 for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.gate.${k}`, duet.gate[k], 8);
+// 一二三（server/src/tandem.ts）：数得多齐算齐、最多数几回，和卡上多出来的几句
+{
+  const t = duetRaw.tandem ?? {};
+  checkKeys("duet.tandem", t, ["tight", "ok", "tries", "tightSync", "lines"]);
+  if (!(Number.isInteger(t.tight) && Number.isInteger(t.ok) && t.tight > 0 && t.ok > t.tight && t.ok <= 1000)) errors.push("duet.tandem: tight / ok 是毫秒，0 < tight < ok <= 1000");
+  if (!(Number.isInteger(t.tries) && t.tries >= 1 && t.tries <= 5)) errors.push("duet.tandem.tries: 最多数几回，1~5");
+  if (!(typeof t.tightSync === "number" && t.tightSync >= 0 && t.tightSync <= 3)) errors.push("duet.tandem.tightSync: 0~3");
+  duet.tandem = { tight: t.tight, ok: t.ok, tries: t.tries, tightSync: t.tightSync, lines: duetTexts2("tandem.lines", t.lines, ["tight", "again", "shadow"]) };
+  // 等：先到的那个人等了多久。三档，一档一句（{a} 是等的那个，{b} 是后到的）
+  const w = duetRaw.wait ?? {};
+  checkKeys("duet.wait", w, ["secs", "lines", "close", "memory"]);
+  if (!(Array.isArray(w.secs) && w.secs.length === 3 && w.secs.every((x, i) => Number.isInteger(x) && x > (i ? w.secs[i - 1] : 0)))) errors.push("duet.wait.secs: 三个从小到大的秒数（先到一步 / 等了一阵 / 等了很久）");
+  if (!(Array.isArray(w.lines) && w.lines.length === 3)) errors.push("duet.wait.lines: 三句，和 secs 一一对上");
+  else w.lines.forEach((l, i) => needText(`duet.wait.lines[${i}]`, l, 40));
+  if (!(typeof w.close === "number" && w.close >= 0 && w.close <= 2)) errors.push("duet.wait.close: 0~2");
+  needText("duet.wait.memory", w.memory, 8);
+  duet.wait = { secs: w.secs ?? [15, 60, 240], lines: w.lines ?? ["", "", ""], close: w.close ?? 0, memory: w.memory ?? "" };
+}
 duet.epitaph.last = (duetRaw.epitaph?.last ?? []).map((l, i) => {
   needText(`duet.epitaph.last[${i}]`, l.text, 40);
   if (typeof l.minRate !== "number") errors.push(`duet.epitaph.last[${i}]: 需要 minRate`);

@@ -191,7 +191,7 @@
   text: 分班的名单贴在校门口的红纸上。重点班在最上面一栏，放学比别的班晚一个半钟头。
   # 比重点班的线高一截的名次：起点高的人这一关也有得冲（goal 纸带上会摆出来）。最后一档是兜底，不写字
   grades:
-    - { min: 9.8, label: 考进年级前三, flags: [junior_top, junior_top3] }
+    - { min: 9.3, label: 考进年级前三, flags: [junior_top, junior_top3] }
     - { min: 8.6, label: 考进年级前十, flags: [junior_top] }
     - { min: 0, label: "" }
   # 念书考出去的人家（exp_book）：没进重点班，记一回脸色
@@ -201,7 +201,7 @@
     - id: key_aid
       text: 拿助学金，进重点班
       # 和「考进年级前三」同一条线：清贫人家考进最高那档，学校给助学金，放学那一段不用再帮家里
-      min: 9.8
+      min: 9.3
       requires: { flags: [fam_poor] }
       lock: 这是给困难人家的
       hide: true
@@ -273,7 +273,7 @@
   title: 中考
   text: 志愿表发下来了。市里的重点高中在河对岸，天不亮就得过桥；家门口的高中走路十分钟；职专下午三点就放学。
   grades:
-    - { min: 9.8, label: 考进全区前五十, flags: [senior_top] }
+    - { min: 9.3, label: 考进全区前五十, flags: [senior_top] }
     - { min: 0, label: "" }
   # 念书、出国的人家要市重点；进单位、学琴的人家，上了高中就行
   expect:
@@ -285,7 +285,7 @@
     - id: far_aid
       text: 拿助学金，过桥上重点
       # 和「考进全区前五十」同一条线
-      min: 9.8
+      min: 9.3
       requires: { flags: [fam_poor] }
       lock: 这是给困难人家的
       hide: true
@@ -570,7 +570,7 @@
     - id: pull_home
       text: 进爸妈安排好的单位
       score: { mind: 0.6, charm: 0.4 }
-      min: 8.9
+      min: 8.7
       requires: { flags: [fam_rich, exp_pull], notFlags: [fam_cut] }
       lock: 家里没有这层关系
       hide: true
@@ -584,7 +584,7 @@
       # 时间切段（#23）以后人长得快一些，7.8 时嘴甜殷实 57% 对小康 30%，抬到 8.0（means.test 钉着差不超过 15 个点）
       # 11-11 成长曲线放宽以后嘴甜殷实 65% 对小康 39%，跟着坐办公室抬到 8.9（嘴甜的人魅力长得快，托关系那四成魅力替他补了心智）
       score: { mind: 0.6, charm: 0.4 }
-      min: 8.9
+      min: 8.7
       cost: 15
       requires: { flags: [fam_rich], notFlags: [fam_cut] }
       lock: 家里没有这层关系
@@ -596,7 +596,7 @@
     - id: kin
       text: 托亲戚进单位
       score: { mind: 0.6, charm: 0.4 }
-      min: 8.9
+      min: 8.7
       cost: 15
       requires: { flags: [tie_unit], notFlags: [fam_rich] }
       lock: 家里没有这层关系
@@ -890,7 +890,7 @@
       # 74 人人开局就过，四十五开局无可冲一半。先抬到 96，认真的人一半差一分、中年又几乎不长，天天被日结卡说「多半够不着」；
       # 12-01 落到 92（#97 评审）：sprint 两组，四十五那天认真的人心智魅力到 92 的 18/28、20/28，随便的 3/28、5/28；
       # 随机事件大改（#98）合进来以后重跑，认真的人到 92 只剩 30/56、中位 93，再落到 90：认真的 39/56，随便的 13/56
-      min: 9.0
+      min: 8.8
       tags: [competitive]
       effects: { self: { mood: 6 }, flags: [mid_post] }
     - id: home
@@ -1003,7 +1003,7 @@
       # 关口冲刺 11-11：六七十岁体魄 65~90，线 50 人人开局就过；抬到 75，底子一般的人要接着练才守得住
       # 11-28：老年一个日子长得动了（rules.yaml turnWeight.old 8），六十五岁下楼走一整天净长三到七分，75 认真的人九成开局就过；
       # 抬到 85，六十五岁八十出头的人那一天练身体够得着
-      min: 8.5
+      min: 8.4
       tags: [patient]
       effects: { self: { mood: 4 }, flags: [old_spry] }
     - id: care

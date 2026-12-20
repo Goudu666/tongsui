@@ -43,6 +43,8 @@ interface EventOption {
   score?: ScoreWeights;
   cost?: number;
   requires?: { flags?: string[]; notFlags?: string[] };
+  /** 下文：自己那件事（solo）选了这一项以后发生了什么，一句话（content/after/*.yaml，docs/AFTER.md）。挂了检定的选项读检定的 pass / fail */
+  after?: string;
   /** 标记不对的人看到的那句话（「家里拿不出这笔钱」）；不写就是「这条路不是给你留的」 */
   lock?: string;
   /** 和哪条路是同一条（花钱进的重点和考进去的同校）：两个人一个走这条、一个走那条，也算同路 */
@@ -238,6 +240,12 @@ interface Rules {
     floor: number;
     /** 上课学一样本事（带 learns 的行动）时，底子那一项最少按这个数算（skill.ts）。不写就和别的事一样按 floor */
     learnFloor?: number;
+    /**
+     * 越到顶越难长：属性过了 from 以后，长的再乘一个从 1 往 floor 走的数，到 10 正好是 floor（pow 是弯的程度，不写是直线）。
+     * 少年以后 room 放宽、日常按阶段加重（turnWeight），没有这一条的话认真的人二十几岁就顶到 100，往后几十年「+心智」全是空的。
+     * 老内容没写就不乘
+     */
+    top?: { from: number; floor: number; pow?: number };
     /** 底子里出身占多少：1 = 完全看出生时的属性，0 = 人人一样 */
     bornWeight: number;
     plasticity: { [S in Stage]: Stats };
@@ -622,11 +630,14 @@ interface WorldState {
   warm: boolean;
 }
 
+/** 一件事选完，身上变了多少。三项属性按百分制带一位小数（和成长账一个口径），饱、精、心和钱、亲近、默契是原数 */
+interface EventGot { body?: number; mind?: number; charm?: number; luck?: number; hunger?: number; energy?: number; mood?: number; money?: number; close?: number; sync?: number }
+
 interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "wish";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };
@@ -649,6 +660,8 @@ interface LogEntry {
   gains?: { [R in Role]?: Partial<Stats> };
   /** 这件事里做过的检定 */
   checks?: { [R in Role]?: CheckResult };
+  /** 自己那件事（solo）选完以后这个人身上变了什么：结果卡底下那排小签读它（sim.ts → lifeGot）。没变的项不写 */
+  got?: { [R in Role]?: EventGot };
   /** 一天的小结：这一天收工时走在哪条路上（tracks 的 id），和上回记下的（关口的 results.track 或前面哪天的 track）不一样才有 */
   track?: { [R in Role]?: string };
   /** 一天的小结：每个人朝下一道关挪了多少（world.ts 的 worldDayGoal） */

@@ -7,6 +7,7 @@ signal move_report(pos: Vector2)
 signal note(text: String)  ## 想在屏幕上提一句（自动模式退回 2D 时）
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Actor := preload("res://scripts/world/actor.gd")
 const SceneArt := preload("res://scripts/world/scene_art.gd")
 const PrintLight := preload("res://scripts/world/print_light.gd")
@@ -889,7 +890,7 @@ static func learn_n(v: Variant) -> String:
 static func learn_text(lr: Array, money: float) -> String:
 	var fee := float(lr[2])
 	if fee > 0.0:
-		return "学费 %d 块 %d 回%s" % [int(fee), int(lr[1]), "（钱不够）" if money < fee else ""]
+		return "学费 %s %d 回%s" % [Money.text(fee), int(lr[1]), "（钱不够）" if money < fee else ""]
 	if float(lr[0]) > 0.0:
 		return "上了 %s/%d 回" % [learn_n(lr[0]), int(lr[1])]
 	return "上 %d 回" % int(lr[1])
@@ -899,7 +900,7 @@ static func learn_text(lr: Array, money: float) -> String:
 static func learn_chip(lr: Array) -> String:
 	if float(lr[0]) > 0.0:
 		return " %s/%d" % [learn_n(lr[0]), int(lr[1])]
-	return " %d 块" % int(lr[2]) if float(lr[2]) > 0.0 else ""
+	return " " + Money.text(float(lr[2])) if float(lr[2]) > 0.0 else ""
 
 
 ## 这一分钟在第几段

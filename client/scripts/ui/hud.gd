@@ -12,8 +12,10 @@ extends Control
 ## 刘海和圆角在左右两边，inset 是要让开的宽度（Kit.safe_sides）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
+const Speech := preload("res://scripts/ui/speech.gd")
 const NEED_KEYS := ["hunger", "energy", "mood"]  ## 清洁 11-11 砍了（#47；旧服务器还会发，不画）
 const NEED_GLYPH := {"hunger": "饱", "energy": "精", "mood": "心", "clean": "净"}
 const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年", "middle": "中年", "old": "老年"}
@@ -51,10 +53,11 @@ var playing := false
 var tag := ""           ## 日历牌色条上额外的一个词（上学日、预览）
 var note := ""          ## 日历牌底下的一行小字（网络延迟）
 var needs: Dictionary = {}
-var money := -1
+var money := -1.0
 var bond: Dictionary = {}
 var partner: Dictionary = {}  ## 对门的牌 { name, color, online, big, small }；空的不画（离线逛逛）
 var pointer: Dictionary = {}  ## 对门走出画面了 { at: 屏幕上贴边的位置, dir: 方向, color, name }；在画面里是空的
+var speech: Dictionary = {}   ## 对门刚说的一句（ui/speech.gd）{ text, at: 尖儿指着哪, side: 纸条在哪一侧, color, view?: 纸条不出这一块 }；没说话是空的
 var inset := Vector2.ZERO     ## (左, 右) 给刘海让开的宽度
 var story: Dictionary = {}    ## 主线 { chapter, title, next, force }（WORLD 的 story，next 是我这一句）；空的不画
 var kid: Dictionary = {}      ## 我的孩子 { name, age, stats: {body, mind, charm}（0~10）, shared }；没孩子是空的
@@ -109,7 +112,7 @@ func _process(delta: float) -> void:
 	if not _kid_held.is_empty() and _t >= _kid_hold:
 		_kid_held = {}
 		moving = true
-	var sig := [time_label, stage, int(minute), slot_name, playing, tag, note, money, bond.hash(), partner.hash(), pointer.hash(), story.hash(), kid.hash(), inset, size]
+	var sig := [time_label, stage, int(minute), slot_name, playing, tag, note, money, bond.hash(), partner.hash(), pointer.hash(), speech.hash(), story.hash(), kid.hash(), inset, size]
 	if moving or _idle >= 0.1 or sig != _sig:
 		_sig = sig
 		_idle = 0.0
@@ -235,6 +238,8 @@ func _draw() -> void:
 		Kit.text(self, Vector2(x + 12, y + 30), note, P.FS_CAPTION, P.INK_MID)
 	if not pointer.is_empty():
 		_pointer(f)
+	if not speech.is_empty():
+		Speech.draw(self, f, str(speech.text), speech.at, speech.get("view", Rect2(Vector2.ZERO, size)), speech.get("color", P.MEI), speech.get("side", Vector2.UP))
 
 
 ## 顶上、底下各铺一层很淡的纸色，从边上往里淡掉：牌子和按钮底下的地图网点安静一点，字就清楚了。
@@ -370,7 +375,7 @@ func _kid(f: Font, r: Rect2) -> void:
 
 ## 零花钱：一张小签，钢镚儿 + 几块
 func _money(f: Font, at: Vector2) -> float:
-	var text := "%d 块" % int(round(_money_shown if _money_shown >= 0.0 else float(money)))
+	var text := Money.held(_money_shown if _money_shown >= 0.0 else money)  # 成年以后是折子上的数，按年写（ui/money.gd）
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
 	var r := Rect2(at, Vector2(w + 66, TAG_H))
 	money_rect = r

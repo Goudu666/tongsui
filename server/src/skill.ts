@@ -111,7 +111,7 @@ function skillCant(s: LifeState, c: Content, role: Role, act: Action): string | 
   // 菜单上的课学会了就撤。不在菜单上的（夜校）学会了照常去：它原来就是没念大学的人晚上长心智最快的那件事，拿到文凭以后接着听课
   if (skillHas(p, sk.id)) return act.menu ? "已经学会了" : null;
   if (!skillOpenAt(sk, eraYear(s, c))) return "外头还没有教这个的";
-  if (!act.learnFree && !(skillProgress(p, sk.id) > 0) && p.money < sk.fee) return "学费 " + sk.fee + " 块，手头不够";
+  if (!act.learnFree && !(skillProgress(p, sk.id) > 0) && p.money < sk.fee) return "学费 " + moneyText(sk.fee, moneyGrown(s)) + "，手头不够";
   return null;
 }
 

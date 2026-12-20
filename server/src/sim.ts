@@ -330,7 +330,8 @@ function lifeMilestoneFor(ev: LifeEvent, p: Person): boolean {
 }
 
 /** 这条路走不走得了。走不了返回原因（给玩家看的），走得了返回 null。swing 是这次的发挥 */
-function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number, bond?: Bond): string | null {
+/** grown：成年以后钱按年写（money.ts）。只管那句话怎么写，走不走得了不看它 */
+function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number, bond?: Bond, grown?: boolean): string | null {
   var rq = o.requires || {};
   if (!lifeHasAll(p.flags, rq.flags) || !lifeHasNone(p.flags, rq.notFlags)) {
     // 带着 lockBy 里的标记的人看到的是那一句（断了供的殷实人家：「家里已经不管你了」，docs/MEANS.md 第八节）
@@ -346,14 +347,14 @@ function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number,
     var have = lifeScore(p, w, bond) + (lifeScoreRaw(w) ? 0 : swing);
     if (have < line) {
       return w.money
-        ? "积蓄 " + Math.floor(have) + " 块，要 " + line + " 块"
+        ? "积蓄 " + moneyText(Math.floor(have), !!grown) + "，要 " + moneyText(line, !!grown)
         : w.close
           ? "亲近 " + Math.floor(have) + " 分，线是 " + line + " 分"
           : lifeWeightsLabel(w) + " " + lifePoints(have) + " 分，线是 " + lifePoints(line) + " 分";
     }
   }
   var cost = lifeOptionCost(ev, o, p);
-  if (cost && p.money < cost) return "积蓄 " + Math.floor(p.money) + " 块，要 " + cost + " 块";
+  if (cost && p.money < cost) return "积蓄 " + moneyText(Math.floor(p.money), !!grown) + "，要 " + moneyText(cost, !!grown);
   return null;
 }
 
@@ -424,7 +425,7 @@ function lifeMilestoneLocks(s: LifeState, c: Content): { [R in Role]?: { [option
     var r = pe.roles[i];
     var locks: { [optionId: string]: string } = {};
     for (var j = 0; j < ev.options.length; j++) {
-      var why = lifeOptionLock(ev, ev.options[j], s.persons![r], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r));
+      var why = lifeOptionLock(ev, ev.options[j], s.persons![r], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r), moneyGrown(s));
       if (why) locks[ev.options[j].id] = why;
     }
     out[r] = locks;
@@ -743,6 +744,26 @@ function lifeEntry(s: LifeState, kind: LogEntry["kind"], text: string): LogEntry
 }
 
 /** 结算一个事件（mirror 两人、solo 一人），返回日志 */
+/** 选之前、选之后各拍一张：属性按成长账的口径（百分制一位小数），别的是原数 */
+function lifeGotSnap(s: LifeState, p: Person): EventGot {
+  return {
+    body: lifeFinePoints(p.stats.body), mind: lifeFinePoints(p.stats.mind), charm: lifeFinePoints(p.stats.charm), luck: lifeFinePoints(p.stats.luck),
+    hunger: Math.round(p.needs.hunger), energy: Math.round(p.needs.energy), mood: Math.round(p.needs.mood),
+    money: Math.round(p.money), close: Math.round(s.bond.close), sync: Math.round(s.bond.sync),
+  };
+}
+
+/** 两张一比，只留变了的项；什么都没变就是 null */
+function lifeGot(a: EventGot, b: EventGot): EventGot | null {
+  var out: EventGot = {};
+  var any = false;
+  for (var k in b) {
+    var d = Math.round(((b as any)[k] - (a as any)[k]) * 10) / 10;
+    if (d) { (out as any)[k] = d; any = true; }
+  }
+  return any ? out : null;
+}
+
 function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var ev = lifeFindEvent(c, pe.eventId);
   var entry = lifeEntry(s, pe.kind, "");
@@ -810,6 +831,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (near) entry.results[role]!.near = near;
     } else {
       // 检定：这个选项成不成，看本事也看运气（见 growth.ts → growthResolveCheck）
+      var before = pe.kind === "solo" ? lifeGotSnap(s, me) : null;
       var out = growthResolveCheck(s, c, pe, ev, o, role, entry);
       if (o.cost) me.money = Math.max(0, me.money - o.cost); // 主线、普通事件里花的钱（选之前已经按积蓄上过锁）
       lifeApplySelf(me, out.self, grow);
@@ -821,6 +843,12 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (ok && o.effects.money) me.money += o.effects.money; // 没成就没有这笔钱
       lifeAddFlags(me, out.flags);
       lifeAddFlags(me, also2);
+      if (before) {
+        // 自己那件事：选了以后发生了什么（下文）、身上变了什么。挂了检定的那句已经在 entry.text 里了
+        if (!entry.text && o.after) entry.text = o.after;
+        var got = lifeGot(before, lifeGotSnap(s, me));
+        if (got) { if (!entry.got) entry.got = {}; entry.got[role] = got; }
+      }
     }
     if (pe.shadow.indexOf(role) < 0) {
       for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;
@@ -980,12 +1008,13 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + lifeEpitaph(s));
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {
     eraTick(s, c, out); // 到了年份的年代大事（era.ts），赶在新一天开张之前：今天的行动和关口按新的规矩
     homeSync(s, c, out); // 家里添了什么、收起了什么（home.ts）：三档人家各按各的年份
+    wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
   return out;

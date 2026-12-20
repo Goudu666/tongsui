@@ -31,7 +31,7 @@ const STRICT = flag("strict");
 // ---------- 规则表（出处：docs/tianjin_style.md） ----------
 // §4.1、§9.1 字数上限。正文按阶段
 const TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
-const FIELD_MAX = { hint: 15, title: 7, option: 15, resonance: 48, memory: 8, dissonance: 47, next: 15, intro: 24, lock: 12 };
+const FIELD_MAX = { hint: 15, title: 7, option: 15, resonance: 48, memory: 8, dissonance: 47, next: 15, intro: 24, lock: 12, after: 30 };
 // §13 小词表：街坊对白里只能用这几个，一个事件至多一个。「嘛」只算当「什么」讲的（嘛事、为嘛、吃嘛），
 // 句末的语气词（是嘛。）和「干嘛」是普通话，不算
 const ALLOWED = [["您了", /您了/gu], ["得嘞", /得嘞/gu], ["倍儿", /倍儿/gu], ["哏儿", /哏儿/gu], ["甭", /甭/gu], ["嘛", /为嘛|(?<!干)嘛(?=\p{Script=Han})/gu]];
@@ -103,6 +103,7 @@ function collect(C) {
     if (e.next) fs.push({ f: "next", role: "next", text: e.next });
     for (const o of e.options ?? []) {
       fs.push({ f: `options.${o.id}`, role: "option", text: o.text });
+      if (o.after) fs.push({ f: `options.${o.id}.after`, role: "after", text: o.after }); // 下文（content/after/*.yaml）：和旁白一样守说事不说情
       if (o.lock) fs.push({ f: `options.${o.id}.lock`, role: "lock", text: o.lock });
       for (const [fl, t] of Object.entries(o.lockBy ?? {})) fs.push({ f: `options.${o.id}.lockBy.${fl}`, role: "lock", text: t });
     }
@@ -135,7 +136,7 @@ const QUOTE = /[「『“]([^」』”]*)[」』”]/gu;
 const speech = (s) => [...String(s).matchAll(QUOTE)].map((m) => m[1]);
 const narration = (s) => String(s).replace(QUOTE, "　");
 const han = (s) => String(s).match(/\p{Script=Han}+/gu) ?? [];
-const NARRATIVE = new Set(["text", "resonance", "dissonance", "prose", "hint", "intro"]);
+const NARRATIVE = new Set(["text", "resonance", "dissonance", "prose", "hint", "intro", "after"]);
 function grams(s, n) { const out = new Set(); for (const run of han(s)) { const cs = [...run]; for (let i = 0; i + n <= cs.length; i++) out.add(cs.slice(i, i + n).join("")); } return out; }
 function jaccard(a, b) { if (!a.size || !b.size) return 0; let x = 0; const [s, l] = a.size < b.size ? [a, b] : [b, a]; for (const g of s) if (l.has(g)) x++; return x / (a.size + b.size - x); }
 const dialectIn = (s) => {

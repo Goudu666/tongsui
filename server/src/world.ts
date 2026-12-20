@@ -396,7 +396,7 @@ function worldStartDay(s: LifeState, c: Content) {
 
   var goal0: WorldState["goal0"] = {};
   for (var gi = 0; gi < ROLES.length; gi++) {
-    var g0 = persons[ROLES[gi]].alive ? lifeGoal(s, c, ROLES[gi]) : null;
+    var g0 = persons[ROLES[gi]].alive ? wishTape(s, c, ROLES[gi]) : null;
     if (!g0) continue;
     var have0: { [line: string]: number } = {};
     var need0: { [line: string]: number } = {};
@@ -445,7 +445,7 @@ function worldSeg(w: WorldState, role: Role, act: Action, label: string, f: numb
  */
 function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string; have: { [line: string]: number }; need?: { [line: string]: number } } | undefined): DayGoal | null {
   if (!goal0) return null;
-  var g = lifeGoal(s, c, role);
+  var g = wishTape(s, c, role);
   if (!g || g.id !== goal0.id || g.lines.length === 0) return null;
   // 够不着的线里，今天挪得最多的那条（你在冲的）；都没挪就最低那条；都够着了就最高那条
   var pick: GoalLine | null = null;
@@ -459,6 +459,7 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
   if (!pick) return null;
   var have0 = goal0.have[pick.id] === undefined ? pick.have : goal0.have[pick.id];
   var out: DayGoal = { title: g.title, turns: g.turns, line: pick.text, unit: pick.unit, have0: have0, have: pick.have, need: pick.need, ok: pick.ok };
+  if (g.wish) out.wish = true; // 心愿（wish.ts）：没有「还剩几个日子」，收工页换一种说法
   var moved = pick.have - have0;
   if (!pick.ok && moved > 0) out.pace = Math.ceil((pick.need - pick.have) / moved);
   // 本事（skill.ts）：今天学到手一样，这条线低了（need0 是早上的线）；还没到手的，说得出哪样挪得动它
@@ -472,7 +473,7 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
     if (g.lines[j].ok && h0 !== undefined && h0 < nd0) crossed.push(g.lines[j].text);
   }
   if (crossed.length) out.crossed = crossed;
-  if (out.pace !== undefined && out.pace > g.turns) {
+  if (out.pace !== undefined && out.pace > g.turns && !g.wish) {
     var alt = worldDayAlt(g, pick, gain, moved);
     if (alt) out.alt = { line: alt.text, unit: alt.unit, have: alt.have, need: alt.need, ok: alt.ok };
   }
@@ -836,8 +837,11 @@ function worldPartnerRun(w: WorldState, role: Role, actId: string, spotId: strin
   return null;
 }
 
-/** 对门后来赶上了：先做的那一回补上搭伴多出来的那一份（成长按现在的年纪和底子折算），记成一条 did 给他的客户端飘 */
-function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run) {
+/**
+ * 对门后来赶上了：先做的那一回补上搭伴多出来的那一份（成长按现在的年纪和底子折算），记成一条 did 给他的客户端飘。
+ * 返回补记出来的长卷（先做的那个人有一桩要和对门一块儿做的心愿，这一回才算上，wish.ts）
+ */
+function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run): LogEntry[] {
   var p = s.persons![role];
   var other = s.persons![lifeOther(role)];
   var a = s.world!.actors[role];
@@ -862,10 +866,15 @@ function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run) {
     for (var kk in run.kr) { (kx as any)[kk] = ((run.kr as any)[kk] as number) * (TOGETHER_BOOST - 1); b = Math.max(b, TOGETHER_BOOST); }
     kd = kidGrow(s, c, kid, kx);
   }
-  if (!a) return;
   var act = worldFindAction(c, run.a);
-  a.did = { n: ((a.did && a.did.n) || 0) + 1, a: run.a, l: act.label, f: run.f, t: run.t, s: worldStatsDiff(before, p), nd: {}, m: 0, tg: true, b: Math.round(b * 100) / 100, j: true };
-  if (kd) a.did.k = kd;
+  var wished = wishStep(s, c, role, act, true); // 一个人先到的那一回当时不算搭伴：这一段记过了的不会再记
+  if (!a) return wished ? wished.logs : [];
+  var did: Did = { n: ((a.did && a.did.n) || 0) + 1, a: run.a, l: act.label, f: run.f, t: run.t, s: worldStatsDiff(before, p), nd: {}, m: 0, tg: true, b: Math.round(b * 100) / 100, j: true };
+  if (kd) did.k = kd;
+  if (wished && wished.tie) did.tie = wished.tie;
+  if (wished && wished.tp) did.tp = wished.tp;
+  a.did = did;
+  return wished ? wished.logs : [];
 }
 
 function worldStatsCopy(p: Person): Stats {
@@ -971,8 +980,9 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   worldSeg(w, role, act, act.label, f, t, together);
 
   var entry: LogEntry | null = null;
+  var joined: LogEntry[] = [];
   if (together) {
-    if (run) worldJoinLate(s, c, lifeOther(role), run);
+    if (run) joined = worldJoinLate(s, c, lifeOther(role), run);
     else b!.tgMin = (b!.tgMin || 0) + use;
     entry = worldTogetherBonus(s, c, act);
   }
@@ -985,9 +995,14 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   if (kgot) a.did.k = kgot;
   if (walked && walked.tie) a.did.tie = walked.tie;
   if (walked && walked.tp) a.did.tp = walked.tp;
+  // 心愿（wish.ts）：这件事算在哪桩心愿上就记一回。飘字和门路、本事共用 did 上那两个字段，那两样有的时候让它们先
+  var wished = wishStep(s, c, role, act, together);
+  if (wished && wished.tie && !a.did.tie) a.did.tie = wished.tie;
+  if (wished && wished.tp && !a.did.tp) a.did.tp = wished.tp;
   if (fee > 0 && guest) a.did.m = 0; // 被带的那份钱记在对门头上
   if (worldTimeLeft(c, w, a) < READY_LEFT) w.ready[role] = true; // 这一段的时间用完了：定了
-  if (walked && walked.log) return { error: null, together: entry, logs: [walked.log] }; // 本事到手的那一条长卷
+  var logs: LogEntry[] = (walked && walked.log ? [walked.log] : []).concat(wished ? wished.logs : [], joined); // 本事到手、心愿了了的那几条长卷
+  if (logs.length) return { error: null, together: entry, logs: logs };
   return { error: null, together: entry };
 }
 
@@ -1022,6 +1037,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
     return { error: null, together: mates ? worldTogetherBonus(s, c, act) : null };
   }
   var tgEntry: LogEntry | null = null;
+  var joinLogs: LogEntry[] = [];
   a.action = act.id;
   a.spot = sp.id;
   a.from = w.slot;
@@ -1046,7 +1062,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
       if (rr.tg || rr.a !== act.id || rr.sp !== sp.id) continue;
       var ov = worldOverlap(a.start, a.until, rr.f, rr.t);
       if (ov * 2 < rr.t - rr.f) continue;
-      worldJoinLate(s, c, lifeOther(role), rr);
+      joinLogs = joinLogs.concat(worldJoinLate(s, c, lifeOther(role), rr));
       a.tgMin = (a.tgMin || 0) + (rr.t - rr.f);
       // 搭上了的那一笔要发出去（原来丢了：一个人过时电脑先做、你整段押上，「同框」提示、车铃、搭伴计数都收不到）
       tgEntry = worldTogetherBonus(s, c, act) || tgEntry;
@@ -1057,6 +1073,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   var same = worldSameThing(s, c, a, b);
   a.together = same;
   if (b && b.from === w.slot) b.together = same;
+  if (joinLogs.length) return { error: null, together: tgEntry, logs: joinLogs }; // 对门先做的那一回这才算上的心愿（wish.ts）
   return { error: null, together: tgEntry };
 }
 
@@ -1118,10 +1135,10 @@ function worldClearAction(a: Actor) {
 }
 
 /**
- * 这一段押上的那件事到点了，结算。返回这一下记进长卷、要当场发出去的那一条（本事到手），没有就是 null：
+ * 这一段押上的那件事到点了，结算。返回这一下记进长卷、要当场发出去的那几条（本事到手、心愿了了），没有就是空的：
  * 「做到 18:30」那个按钮走的是这条路，学到手那一下也得有飘印、有那一行字（评审 #115）
  */
-function worldFinish(s: LifeState, c: Content, role: Role): LogEntry | null {
+function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   var a = s.world!.actors[role]!;
   var act = worldFindAction(c, a.action!);
   var p = s.persons![role];
@@ -1195,15 +1212,20 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry | null {
     var segFrom = a.start !== undefined ? a.start : SLOTS[a.from][0];
     worldSeg(s.world!, role, act, duty ? duty.label : act.label, segFrom, Math.min(a.until, s.world!.minute), !!a.together || (a.tgMin || 0) * 2 >= a.until - segFrom);
   }
+  // 心愿（wish.ts）：整段押上的这一段记一回。搭伴的口径和上面记时间条的一样
+  var wishTg = !!a.together || (a.until !== null && a.until !== undefined && (a.tgMin || 0) * 2 >= a.until - learnFrom && (a.tgMin || 0) > 0);
+  var wished = !duty && !act.duty ? wishStep(s, c, role, act, wishTg) : null;
   worldClearAction(a);
-  if (learned && (learned.tie || learned.tp)) {
+  var tie = (learned && learned.tie) || (wished && wished.tie) || null;
+  var tp = (learned && learned.tp) || (wished && wished.tp) || null;
+  if (tie || tp) {
     // 整条赋值（局面里的对象不就地加键，[[goja 宿主对象]] 的规矩）
     var dd: Did = { n: ((a.did && a.did.n) || 0) + 1, a: act.id, l: act.label, f: learnFrom, t: Math.min(learnTo, s.world!.minute), s: {}, nd: {}, m: 0, tg: false };
-    if (learned.tie) dd.tie = learned.tie;
-    if (learned.tp) dd.tp = learned.tp;
+    if (tie) dd.tie = tie;
+    if (tp) dd.tp = tp;
     a.did = dd;
   }
-  return learned && learned.log ? learned.log : null;
+  return (learned && learned.log ? [learned.log] : []).concat(wished ? wished.logs : []);
 }
 
 /** 一段里做了好几遍的事，需求按几遍算（rules.yaml → daily.needsUse；没写是老内容，按 1 整倍算） */
@@ -1490,7 +1512,7 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
     // 一件一件做掉的那几十分钟当场就掉过了（worldActOnce），这里只掉剩下的
     var ddm = worldOverlap(from, w.minute, SLOTS[w.slot][0] + worldSpent(a, w.slot), end);
     if (ddm > 0) worldDecay(c, s.persons![roles[j]], a, w.minute, ddm);
-    if (a.action && a.until !== null && w.minute >= a.until - 1e-6) { var fin = worldFinish(s, c, roles[j]); if (fin) out.entries.push(fin); }
+    if (a.action && a.until !== null && w.minute >= a.until - 1e-6) { var fin = worldFinish(s, c, roles[j]); for (var fi = 0; fi < fin.length; fi++) out.entries.push(fin[fi]); }
   }
   if (w.minute < end - 1e-6) return out;
   w.minute = end;
@@ -1695,7 +1717,7 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);
-    var lock = lifeOptionLock(ev, opt, s.persons![role], (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role));
+    var lock = lifeOptionLock(ev, opt, s.persons![role], (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role), moneyGrown(s));
     // 差几分、对门拉得动的路可以选：对门也走这条就拉过去，不走就按自己够得着的走（pull.ts）
     if (lock && !pullOffer(s, c, ev, w.event, role, opt)) return { error: "这条路现在走不了（" + lock + "）", entry: null };
   }

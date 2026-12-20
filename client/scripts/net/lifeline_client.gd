@@ -31,6 +31,7 @@ signal event_started(data: Dictionary)
 signal log_entries(data: Dictionary)
 signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
+signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
 
@@ -706,6 +707,15 @@ func again(yes := true) -> void:
 	_send(Op.AGAIN, {"yes": yes})
 
 
+func can_emote() -> bool:
+	return server_protocol >= Op.EMOTE_SINCE
+
+
+func send_emote(kind: String) -> void:
+	if can_emote():
+		_send(Op.EMOTE, {"kind": kind})
+
+
 ## 要两个人同时动手的事：攥住一头（0 / 1），-1 是松手
 func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})
@@ -806,6 +816,8 @@ func _on_message(op: int, text: String) -> void:
 		presence.emit(data)
 	elif op == Op.AGAIN:
 		again_state.emit(data)
+	elif op == Op.EMOTE:
+		emote_received.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
 	elif op == Op.ERROR:

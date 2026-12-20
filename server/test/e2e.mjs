@@ -14,8 +14,8 @@ const { Client } = await import("@heroiclabs/nakama-js");
 const HOST = process.env.NAKAMA_HOST || "127.0.0.1";
 const PORT = process.env.NAKAMA_PORT || "7350";
 const KEY = process.env.NAKAMA_KEY || "defaultkey";
-const PROTOCOL = 10; // 和 main.ts 的 PROTOCOL_VERSION 一起改（arch.test.mjs 的契约测试会比对）
-const OP = { SNAPSHOT: 1, ROLL: 2, ROLL_STATE: 3, MOVE: 4, ACT: 5, CHOOSE: 6, WORLD: 7, EVENT: 8, ERROR: 9, LOG: 10, PRESENCE: 11, PING: 12, PONG: 13, PASS: 22, CANCEL: 23, EXIT: 24, ECHO: 30, AGAIN: 31, TANDEM: 32 };
+const PROTOCOL = 11; // 和 main.ts 的 PROTOCOL_VERSION 一起改（arch.test.mjs 的契约测试会比对）
+const OP = { SNAPSHOT: 1, ROLL: 2, ROLL_STATE: 3, MOVE: 4, ACT: 5, CHOOSE: 6, WORLD: 7, EVENT: 8, ERROR: 9, LOG: 10, PRESENCE: 11, PING: 12, PONG: 13, PASS: 22, CANCEL: 23, EXIT: 24, ECHO: 30, AGAIN: 31, TANDEM: 32, EMOTE: 33 };
 const run = Date.now().toString(36);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dec = new TextDecoder();
@@ -117,6 +117,11 @@ console.log(`✓ 心跳：往返 ${Date.now() - t} ms，服务器 tick ${pong.ti
 
 // 5. 青走动，梅在 WORLD 里看到；服务器回执序号
 const start = lifeM.life.world.actors.qing;
+for (let i = 0; i < 5; i++) qing.send(OP.EMOTE, { kind: "wave", role: "mei", map: "fake", x: -1 });
+const wave = await qing.wait(OP.EMOTE);
+assert.equal(wave.role, "qing");
+assert.equal(wave.x, start.x);
+assert.ok(wave.map && wave.map !== "fake");
 let x = start.x, seq = 0;
 for (let i = 0; i < 15; i++) {
   x += 30;
@@ -152,6 +157,9 @@ assert.ok(mei.deltas === 0 && mei.wholes > 0, `梅（旧安装包）回回整份
   console.log(`✓ WORLD 增量：青收 ${qing.wholes} 条整份 + ${qing.deltas} 条增量，平均 ${avg(qing.worldBytes)} 字节一条；梅（旧包）${mei.wholes} 条整份，平均 ${avg(mei.worldBytes)} 字节；${both.length} 条逐条并出来一样`);
 }
 
+assert.equal(qing.inbox.filter((m) => m.op === OP.EMOTE).length, 1, "连发五次只挥一次手");
+assert.ok(!mei.inbox.some((m) => m.op === OP.EMOTE), "旧包不收打招呼");
+
 // 6. 梅断线换连接（模拟切 4G/Wi-Fi）：新连接进房，旧连接被顶掉
 const oldSocket = mei.socket;
 const newSocket = await mei.connect();
@@ -162,6 +170,11 @@ assert.equal(resnap.you, "mei");
 assert.deepEqual(resnap.protocols, { qing: PROTOCOL, mei: PROTOCOL }, "梅换了新安装包重新进来，版本跟着变");
 assert.equal(resnap.life.phase, "life");
 assert.equal(resnap.life.world.actors.qing.x, x, "重连快照里青的位置是最新的");
+mei.send(OP.EMOTE, { kind: "beckon" });
+const beckon = await qing.wait(OP.EMOTE, (d) => d.kind === "beckon");
+assert.deepEqual(beckon, await mei.wait(OP.EMOTE, (d) => d.kind === "beckon", 5000, newSocket), "两端同一条手势");
+assert.equal(beckon.role, "mei");
+console.log("✓ 招手限速、服务器确认位置、旧包不收，换新包能跟对门打招呼");
 const meiPos = resnap.life.world.actors.mei;
 mei.send(OP.MOVE, { x: meiPos.x + 25, y: meiPos.y, seq: 50 }, oldSocket);
 await sleep(400);

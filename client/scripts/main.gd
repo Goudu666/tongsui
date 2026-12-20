@@ -43,6 +43,7 @@ const SystemMenu := preload("res://scripts/ui/system_menu.gd")
 const LobbyPages := preload("res://scripts/ui/lobby_pages.gd")
 const RollPage := preload("res://scripts/ui/roll_page.gd")
 const EndingPages := preload("res://scripts/ui/ending_pages.gd")
+const ActionText := preload("res://scripts/ui/action_text.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
@@ -133,7 +134,6 @@ const SLOT_SIZE := Vector2(264, 120)
 const FILL_SIZE := Vector2(264, 120)
 const DOCK_GAP := 20.0      ## 行动按钮和两个次要按钮之间
 const DOCK_BOTTOM := 36.0   ## 离屏幕下沿
-const MENU_H := 68.0       ## 点位菜单那排小牌子的高
 const MENU_WIDTH := 1300.0 ## 那排牌子最宽摆这么多（靠右对齐，从行动按钮右边往左排）
 const CLOCK_SWEEP := 0.9  ## 做完一回，钟拨过去要几秒
 const TOAST_ANCHOR := 0.72  ## 提示条平时在屏高这么多的地方；开着弹窗时贴到顶上
@@ -506,7 +506,7 @@ func _layout_hud() -> void:
 	menu_box.offset_right = action_btn.offset_right
 	menu_box.offset_left = action_btn.offset_right - MENU_WIDTH
 	menu_box.offset_bottom = action_btn.offset_top - DOCK_GAP
-	menu_box.offset_top = menu_box.offset_bottom - MENU_H
+	menu_box.offset_top = menu_box.offset_bottom - ActionText.MENU_H
 	fill_btn.offset_right = action_btn.offset_left - DOCK_GAP
 	fill_btn.offset_left = fill_btn.offset_right - FILL_SIZE.x
 	fill_btn.offset_bottom = action_btn.offset_bottom
@@ -796,7 +796,7 @@ func _show_spot_action() -> void:
 	if not ex.is_empty() and (spot.is_empty() or absf(float(ex.at[0]) - me.position.x) < absf(float(spot.at[0]) - me.position.x)):
 		action_btn.set_meta("exit", str(ex.id))
 		var to: Dictionary = world.scenes.get(str(ex.to), {})
-		_set_action("exit", str(ex.label), exit_cost(ex, to, str(world.scene.get("id", ""))), false)
+		_set_action("exit", str(ex.label), ActionText.exit_cost(ex, to, str(world.scene.get("id", ""))), false)
 		return
 	if spot.is_empty():
 		action_btn.visible = false
@@ -832,12 +832,12 @@ func _show_spot_action() -> void:
 	elif bool(act.get("quick", false)):
 		cost.append("顺手的事")
 	else:
-		cost = act_cost(act, left, _needs_factor(act))
+		cost = ActionText.act_cost(act, left, _needs_factor(act))
 	# 上课（content/skills.yaml）：学费、上到第几回摆在最前头；学到手能让关口哪条线低几分跟在后头
 	var lr: Variant = act.get("_learn")
 	if lr is Array:
 		cost.push_front(WorldView.learn_text(lr, float(_dict(last_world.get("money")).get(my_role, 0))))
-		var gain := learn_gain(_dict(_dict(last_world.get("goals")).get(my_role)), str(act.get("learns", "")), _dict(_dict(_dict(last_world.get("skills")).get(my_role)).get("use")))
+		var gain := ActionText.learn_gain(_dict(_dict(last_world.get("goals")).get(my_role)), str(act.get("learns", "")), _dict(_dict(_dict(last_world.get("skills")).get(my_role)).get("use")))
 		if gain != "":
 			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
 	if int(act.get("money", 0)) < 0:
@@ -857,7 +857,7 @@ func _show_spot_action() -> void:
 	action_btn.set_meta("act", str(act.get("id", "")))
 	action_btn.set_meta("first", str(world.head_of(spot).get("id", "")))
 	if bool(act.get("_late", false)):
-		cost = [_late_text(act)]
+		cost = [ActionText.late_text(act)]
 	var spent := plain and not mine.is_empty() and left <= 0.0
 	if spent:
 		cost = ["这一段的时间用完了" if float(mine.get("sp", 0)) > 0.0 else "路上把这一段花掉了"]
@@ -866,7 +866,7 @@ func _show_spot_action() -> void:
 		cost = ["时间不够，下一段再来"]
 	if offline_preview:
 		cost = ["回标题，开始一生后能做"]
-	_set_action("act", str(act.get("label", "")), fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), offline_preview or spent or bool(act.get("_late", false)))
+	_set_action("act", str(act.get("label", "")), ActionText.fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), offline_preview or spent or bool(act.get("_late", false)))
 	# 剩的时间够做不止一回：旁边给一个「做到点」
 	if plain and not act.has("puppet") and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
 		fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[world.slot][1]))
@@ -879,109 +879,15 @@ func _show_spot_action() -> void:
 	_place_slot_btn()
 
 
-## 这样本事学到手，眼前这道关（还有挂在 also 上的那一道）哪条线低得最多：「学成了关口的线低 4 分」。挪不动哪条线就是空的
-## use 是服务器往后看出来的（skills.use：本事 id → [关口的名字, 低几分, 单位]）：眼前这道关用不上的，写后头最近用得着的那一道，
-## 人才能提前几年打算。老服务器不发，只看眼前这一道
-static func learn_gain(goal: Dictionary, skill_id: String, use: Dictionary = {}) -> String:
-	var u: Variant = use.get(skill_id)
-	if u is Array and u.size() >= 3 and int(u[1]) < 0:
-		return "学成「%s」低 %d %s" % [str(u[0]), -int(u[1]), str(u[2])]
-	var best := 0
-	var unit := "分"
-	var g: Variant = goal
-	while g is Dictionary and not (g as Dictionary).is_empty():
-		for l in (g as Dictionary).get("lines", []):
-			if not l is Dictionary or not l.get("sk") is Array:
-				continue
-			for h in l.sk:
-				if h is Dictionary and str(h.get("id", "")) == skill_id and int(h.get("d", 0)) < best:
-					best = int(h.d)
-					unit = str(l.get("unit", "分"))
-		g = (g as Dictionary).get("also")
-	return "学成「%s」低 %s" % [str(goal.get("title", "关口")), Money.amount(-best, unit)] if best < 0 else ""
-
-
 ## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）
 func _action_sub_room() -> float:
 	return ACTION_SIZE.x - 36.0 - 112.0 - 4.0
-
-
-## 按钮底下那行小字（「一个钟头 · 精力 -4 · 长体魄、魅力 · 和 TA 搭伴」）摆不下时，不截尾巴——尾巴上是「和 TA 搭伴」「冲关口」，
-## 正是拿主意要看的——先拿掉最不耽误事的：精力（左上角那排圆里看得见）、「心情好」、要多久（做完钟自己会拨），再从倒数第二截往前拿。
-## 头一截带「学」字的（学费、上到第几回）和最后一截留到最后。拿到只剩一截还摆不下，交给省略号
-static func fit_parts(f: Font, parts: Array, fs: int, room: float, sep := " · ") -> String:
-	var keep: Array = parts.duplicate()
-	var fits := func(list: Array) -> bool:
-		return f.get_string_size(sep.join(list), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= room
-	while keep.size() > 1 and not fits.call(keep):
-		var drop := -1
-		for i in keep.size():
-			if str(keep[i]).begins_with("精力"):
-				drop = i
-				break
-		if drop < 0:
-			drop = keep.find("心情好")
-		if drop < 0 and (str(keep[0]).contains("钟头") or str(keep[0]).contains("分钟") or str(keep[0]).contains("刻钟")):
-			drop = 0
-		if drop < 0:
-			drop = keep.size() - 2 if keep.size() > 2 else 1
-		keep.remove_at(drop)
-	return sep.join(keep)
 
 
 ## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
 ## 孩子的关口不写：过关的是孩子，results 里的 track 还是爹妈自己那条（原来孩子中考的卡上写着「从今天起：做买卖。」）
 static func gate_track_line(kid_gate: bool, track_label: String) -> String:
 	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
-
-
-## 一回正经事的按钮小字：「一个半钟头 · 精力 −10 · 长心智」。left 是这一段还剩的分钟，不够一整回就写只做一截
-static func act_cost(act: Dictionary, left: float, needs_factor := 1.0) -> Array:
-	var out: Array = []
-	var mins := float(act.get("minutes", 60))
-	var use := minf(mins, maxf(left, 0.0))
-	out.append(duration_text(use) + ("（只够做一截）" if use < mins - 0.5 else ""))
-	var en := float(_dict(act.get("needs")).get("energy", 0.0)) * needs_factor * (use / maxf(mins, 1.0))
-	if en <= -1.0:
-		out.append("精力 %d" % int(round(en)))
-	elif en >= 1.0:
-		out.append("精力 +%d" % int(round(en)))
-	var grow: Array = []
-	var stats: Dictionary = _dict(act.get("stats"))
-	for k in ["mind", "body", "charm"]:
-		if float(stats.get(k, 0.0)) >= 0.2:
-			grow.append(P.STAT_NAME[k])
-	# 带孩子的事（行动的 kid 字段）：长的是孩子，自己不长
-	var kid_grow: Array = []
-	var kid: Dictionary = _dict(act.get("kid"))
-	for k in ["mind", "body", "charm"]:
-		if float(kid.get(k, 0.0)) >= 0.2:
-			kid_grow.append(P.STAT_NAME[k])
-	if not grow.is_empty():
-		out.append("长" + "、".join(grow))
-	elif not kid_grow.is_empty():
-		out.append("孩子长" + "、".join(kid_grow))
-	elif float(_dict(act.get("needs")).get("mood", 0.0)) >= 8.0:
-		out.append("心情好")
-	if int(act.get("money", 0)) > 0:
-		out.append(Money.earn(float(act.money)))
-	return out
-
-
-## 分钟写成人话：一个钟头 / 一个半钟头 / 两个钟头 / 四十分钟
-static func duration_text(mins: float) -> String:
-	var m := int(round(mins))
-	if m < 60:
-		return "%d 分钟" % m
-	var h := m / 60
-	var r := m % 60
-	var num: Array = ["", "一", "两", "三", "四", "五"]
-	var hs: String = num[h] if h < num.size() else str(h)
-	if r == 0:
-		return "%s个钟头" % hs
-	if r == 30:
-		return "%s个半钟头" % hs
-	return "%s个钟头 %d 分钟" % [hs, r]
 
 
 ## 这一段我还剩多少分钟（服务器 worldTimeLeft：一段的长度 × slotUse，扣掉路上的和一件一件做掉的）
@@ -1043,14 +949,6 @@ func _menu_act(b: Button) -> String:
 	return "" if id == str(b.get_meta("first", "")) else id
 
 
-## 不在钟点上的那件：按钮上写几点开始
-static func _late_text(act: Dictionary) -> String:
-	var hours: Variant = _dict(act.get("requires")).get("hours")
-	if hours is Array and hours.size() == 2:
-		return "%s–%s 才有" % [P.clock(float(hours[0])), P.clock(float(hours[1]))]
-	return "现在不是时候"
-
-
 ## 一排小牌子：这个点位能做的几件事。只有一件就不摆；摆着的和上一帧一样就不重摆
 func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 	var picks: Array = []
@@ -1072,7 +970,7 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 		ch.queue_free()
 	for a in picks:
 		# 上课的牌子后面跟着上到第几回（没报名的跟着学费）
-		var b := menu_chip(str(a.label) + (WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
+		var b := ActionText.menu_chip(str(a.label) + (WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
 		var sid := str(spot.id)
 		var aid := str(a.id)
 		b.pressed.connect(func():
@@ -1080,29 +978,6 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 			_menu_sig = ""
 		)
 		menu_box.add_child(b)
-
-
-## 菜单上的一块小牌子（docs/UI.md 的画法）：点中的是墨底纸字，别的是亮纸墨线；不在钟点上的字淡一档
-static func menu_chip(text: String, on: bool, late: bool) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(0, MENU_H)
-	b.add_theme_font_size_override("font_size", P.FS_LABEL)
-	for st in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = P.INK if on else (P.PAPER_HI if st != "pressed" else P.PAPER_DARK)
-		if st == "hover" and not on:
-			sb.bg_color = Color.WHITE.lerp(P.PAPER_HI, 0.4)
-		sb.border_color = P.INK
-		sb.set_border_width_all(int(round(P.LINE)))
-		sb.content_margin_left = P.SP_M
-		sb.content_margin_right = P.SP_M
-		b.add_theme_stylebox_override(st, sb)
-	var fg: Color = P.PAPER_HI if on else (P.INK_MID if late else P.INK)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(c, fg)
-	return b
 
 
 func _on_fill_pressed() -> void:
@@ -1194,23 +1069,6 @@ static func slot_left(actor: Dictionary, slot: int, slot_use: float) -> float:
 	var s: int = clampi(slot, 0, WorldView.SLOTS.size() - 1)
 	var span := float(int(WorldView.SLOTS[s][1]) - int(WorldView.SLOTS[s][0])) * slot_use
 	return span - float(actor.get("rd", 0))
-
-
-## 出口按钮底下那行：去哪张图；过桥、坐车的写路上花多久（服务器从这一段里扣，见 world.ts 的 worldExit）
-static func exit_cost(ex: Dictionary, to: Dictionary, here: String) -> String:
-	var parts: Array = []
-	if str(ex.get("id", "")) == "hall_up":
-		return "右手边 · 楼顶影戏班"
-	var dest := str(to.get("name", ""))
-	# 牌子上已经写了去哪（「去公园」）就不在底下再写一遍「去公园」
-	if str(ex.get("to", "")) != here and (dest == "" or not str(ex.get("label", "")).contains(dest)):
-		parts.append("去" + dest)
-	var ride := int(ex.get("ride", 0))
-	if ride >= 180:
-		parts.append("路上一整段")
-	elif ride > 0:
-		parts.append("路上 %s" % ("一个钟头" if ride == 60 else "%d 分钟" % ride))
-	return " · ".join(parts)
 
 
 ## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等

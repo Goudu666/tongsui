@@ -7,6 +7,7 @@ extends SceneTree
 
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
+const ActionText := preload("res://scripts/ui/action_text.gd")
 
 var _failed := 0
 
@@ -31,10 +32,10 @@ func _check(ok: bool, what: String) -> void:
 
 func _exits() -> void:
 	var main: Script = load("res://scripts/main.gd")
-	_check(main.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river") == "去河对岸 · 路上 一个钟头", "过桥：%s" % main.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river"))
-	_check(main.exit_cost({"to": "away", "ride": 240}, {"name": "外地"}, "street") == "去外地 · 路上一整段", "去外地")
-	_check(main.exit_cost({"to": "street"}, {"name": "楼下"}, "building") == "去楼下", "走过去的不写路上")
-	_check(main.exit_cost({"to": "building", "ride": 0}, {}, "building") == "", "同一张图上下楼什么也不写")
+	_check(ActionText.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river") == "去河对岸 · 路上 一个钟头", "过桥：%s" % ActionText.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river"))
+	_check(ActionText.exit_cost({"to": "away", "ride": 240}, {"name": "外地"}, "street") == "去外地 · 路上一整段", "去外地")
+	_check(ActionText.exit_cost({"to": "street"}, {"name": "楼下"}, "building") == "去楼下", "走过去的不写路上")
+	_check(ActionText.exit_cost({"to": "building", "ride": 0}, {}, "building") == "", "同一张图上下楼什么也不写")
 	# 坐完车，这一段还剩多少（按钮灰掉、写「路上把这一段花掉了」）
 	_check(main.slot_left({"rd": 240}, 1, 1.0) <= 0.0, "上午坐车去外地：这一段花光了")
 	_check(main.slot_left({"rd": 60}, 1, 1.0) == 180.0, "上午过一趟桥：还剩三个钟头")

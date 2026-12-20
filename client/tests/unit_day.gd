@@ -9,6 +9,7 @@ const DayCard := preload("res://scripts/ui/day_card.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const P := preload("res://scripts/ui/palette.gd")
+const ActionText := preload("res://scripts/ui/action_text.gd")
 
 var _failed := 0
 
@@ -30,34 +31,34 @@ func _check(ok: bool, what: String) -> void:
 
 func _cost() -> void:
 	var study := {"id": "study", "label": "写作业", "minutes": 90, "needs": {"energy": -10, "mood": -6}, "stats": {"mind": 0.4}}
-	var c: Array = Main.act_cost(study, 240.0, 0.56)
+	var c: Array = ActionText.act_cost(study, 240.0, 0.56)
 	_check(c[0] == "一个半钟头", "时长：%s" % c[0])
 	_check(c.has("精力 -6"), "精力按摊到一回的算：%s" % str(c))
 	_check(c.has("长心智"), "长什么：%s" % str(c))
-	var short: Array = Main.act_cost(study, 30.0, 0.56)
+	var short: Array = ActionText.act_cost(study, 30.0, 0.56)
 	_check(str(short[0]).begins_with("30 分钟") and str(short[0]).contains("一截"), "剩半个钟头：%s" % short[0])
 	var roof := {"id": "play_roof", "minutes": 60, "needs": {"mood": 12, "energy": -4}, "stats": {}}
-	var r: Array = Main.act_cost(roof, 240.0, 1.0)
+	var r: Array = ActionText.act_cost(roof, 240.0, 1.0)
 	_check(r.has("心情好"), "不长属性的写心情：%s" % str(r))
 	var work := {"id": "work", "minutes": 120, "money": 2, "needs": {"energy": -12}, "stats": {"body": 0.15, "mind": 0.1}}
-	_check(Main.act_cost(work, 240.0).has("挣 2 块"), "挣钱的写挣多少")
-	_check(Main.duration_text(60) == "一个钟头" and Main.duration_text(120) == "两个钟头" and Main.duration_text(45) == "45 分钟", "时长的说法")
+	_check(ActionText.act_cost(work, 240.0).has("挣 2 块"), "挣钱的写挣多少")
+	_check(ActionText.duration_text(60) == "一个钟头" and ActionText.duration_text(120) == "两个钟头" and ActionText.duration_text(45) == "45 分钟", "时长的说法")
 	# 那行小字摆不下：不截尾巴（尾巴上是「和 TA 搭伴」「冲关口」），先拿掉精力，再拿掉心情好、要多久
 	var f := P.font()
 	var room := Main.ACTION_SIZE.x - 36.0 - 112.0 - 4.0
 	var fits := func(t: String) -> bool: return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x <= room
 	var long_parts := ["一个钟头", "精力 -4", "长体魄、魅力", "和 TA 搭伴"]
 	_check(not fits.call(" · ".join(long_parts)), "这一行本来摆不下（不然这个测试没在测东西）")
-	var fitted := Main.fit_parts(f, long_parts, P.FS_CAPTION, room)
+	var fitted := ActionText.fit_parts(f, long_parts, P.FS_CAPTION, room)
 	_check(fitted == "一个钟头 · 长体魄、魅力 · 和 TA 搭伴", "先拿掉精力：%s" % fitted)
 	_check(fits.call(fitted), "拿掉以后摆得下")
 	var short_parts := ["一个钟头", "精力 -4", "长心智"]
-	_check(Main.fit_parts(f, short_parts, P.FS_CAPTION, room) == "一个钟头 · 精力 -4 · 长心智", "摆得下的一截不少")
-	var adult := Main.fit_parts(f, ["两个钟头", "精力 -12", "长体魄、心智", "一年挣 7200", "冲关口"], P.FS_CAPTION, room)
+	_check(ActionText.fit_parts(f, short_parts, P.FS_CAPTION, room) == "一个钟头 · 精力 -4 · 长心智", "摆得下的一截不少")
+	var adult := ActionText.fit_parts(f, ["两个钟头", "精力 -12", "长体魄、心智", "一年挣 7200", "冲关口"], P.FS_CAPTION, room)
 	_check(adult.ends_with("冲关口") and adult.contains("一年挣 7200") and fits.call(adult), "成年按年写的钱长一截也留得住尾巴：%s" % adult)
-	var learn := Main.fit_parts(f, ["学费 600 · 第 2 / 6 回", "学成「找个正经事由」低 5 分", "两个钟头", "精力 -8", "长心智", "冲关口"], P.FS_CAPTION, room)
+	var learn := ActionText.fit_parts(f, ["学费 600 · 第 2 / 6 回", "学成「找个正经事由」低 5 分", "两个钟头", "精力 -8", "长心智", "冲关口"], P.FS_CAPTION, room)
 	_check(learn.begins_with("学费 600") and fits.call(learn), "上课的：学费那一截留在最前头：%s" % learn)
-	_check(Main.fit_parts(f, ["这一句自己就比按钮宽得多得多得多得多得多得多得多得多得多得多得多得多"], P.FS_CAPTION, room) != "", "只剩一截摆不下：原样给出去，交给省略号")
+	_check(ActionText.fit_parts(f, ["这一句自己就比按钮宽得多得多得多得多得多得多得多得多得多得多得多得多"], P.FS_CAPTION, room) != "", "只剩一截摆不下：原样给出去，交给省略号")
 	# 关口结果卡最底下那行：孩子的关口不写爹妈的路
 	_check(Main.gate_track_line(false, "念重点初中") == "从今天起：念重点初中。", "自己的关口写今天起走哪条路")
 	_check(Main.gate_track_line(true, "做买卖") == "", "孩子的关口不写（那是爹妈自己的路）")
@@ -142,7 +143,7 @@ func _menu() -> void:
 	w.slot = 0
 	var early: Array = w.actions_of(sp)
 	_check(early.size() == 3 and bool(early[0].get("_late", false)), "一早茶社没开：几件都列着，带着几点才有")
-	_check(Main._late_text(early[0]) == "09:00–21:00 才有", "按钮上写几点才有：%s" % Main._late_text(early[0]))
+	_check(ActionText.late_text(early[0]) == "09:00–21:00 才有", "按钮上写几点才有：%s" % ActionText.late_text(early[0]))
 	# 后添的事（menu）只在点到时做：头一件不在钟点上，不点还是头一件，不会掉到后添的那件上（和服务器一样）
 	w.actions["boat"] = {"id": "boat", "label": "划船", "minutes": 60, "menu": true, "requires": {"minAge": 45, "hours": [540, 1080]}}
 	w.actions["morning_walk"] = {"id": "morning_walk", "label": "遛弯", "minutes": 60, "requires": {"hours": [360, 540]}}
@@ -151,7 +152,7 @@ func _menu() -> void:
 	var lake := {"id": "lake_walk", "actions": ["morning_walk", "boat"]}
 	_check(str(w.action_of(lake).get("id")) == "morning_walk", "下午不点：还是遛弯（不是时候），不去划船")
 	_check(str(w.action_of(lake, "boat").get("id")) == "boat", "点了划船才划船")
-	var chip := Main.menu_chip("在茶社跑堂", true, false)
+	var chip := ActionText.menu_chip("在茶社跑堂", true, false)
 	_check(chip.text == "在茶社跑堂", "牌子上写着那件事")
 	chip.free()
 	# 上课（content/skills.yaml）：服务器 WORLD.skills.open 里有才摆；按钮和牌子上写学费、上到第几回
@@ -193,11 +194,11 @@ func _menu() -> void:
 	_check(GoalPanel.skill_text(line) == "会外语的低 5 分", "都没上：说挪得多的：%s" % GoalPanel.skill_text(line))
 	_check(GoalPanel.skill_text({"id": "x", "unit": "分"}) == "", "没有本事挪得动：不说")
 	var goal := {"id": "m_rise", "title": "站住脚", "lines": [line], "also": {"id": "mk", "title": "孩子上学", "lines": []}}
-	_check(Main.learn_gain(goal, "license") == "学成「站住脚」低 4 分", "按钮上：%s" % Main.learn_gain(goal, "license"))
-	_check(Main.learn_gain(goal, "taiji") == "", "挪不动眼前这道关的不说")
-	_check(Main.learn_gain(goal, "taiji", {"taiji": ["七十", -6, "分"]}) == "学成「七十」低 6 分", "往后看：眼前用不上的写后头最近用得着的那道关")
-	_check(Main.learn_gain(goal, "license", {"license": ["挑大梁", -10, "分"]}) == "学成「挑大梁」低 10 分", "服务器往后看出来的说了算")
-	_check(Main.learn_gain(goal, "cook", {"cook": ["成家", 0, "分"]}) == "", "挪不动的不说")
+	_check(ActionText.learn_gain(goal, "license") == "学成「站住脚」低 4 分", "按钮上：%s" % ActionText.learn_gain(goal, "license"))
+	_check(ActionText.learn_gain(goal, "taiji") == "", "挪不动眼前这道关的不说")
+	_check(ActionText.learn_gain(goal, "taiji", {"taiji": ["七十", -6, "分"]}) == "学成「七十」低 6 分", "往后看：眼前用不上的写后头最近用得着的那道关")
+	_check(ActionText.learn_gain(goal, "license", {"license": ["挑大梁", -10, "分"]}) == "学成「挑大梁」低 10 分", "服务器往后看出来的说了算")
+	_check(ActionText.learn_gain(goal, "cook", {"cook": ["成家", 0, "分"]}) == "", "挪不动的不说")
 	# 一件事里上的课（暑假班报了书法）：结这件事的时候说一声
 	_check(Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]) == "练字 3/5 · 算报了名，剩下的自己去上", "事件里上的课：%s" % Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]))
 	_check(Main.learn_note([{"l": "练字", "n": 3.0, "t": 5.0}, {"l": "学算盘", "n": 2.0, "t": 4.0}]) == "练字 3/5　学算盘 2/4 · 算报了名，剩下的自己去上", "两样一起")

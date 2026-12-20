@@ -209,7 +209,8 @@ function worldView(s: LifelineMatch) {
       if (lifeHasAll(p.flags, arq.flags) && lifeHasNone(p.flags, arq.notFlags)) unlocks.push(gated[ai].id);
     }
     unlocks = unlocks.concat(meansGuestUnlocks(life, CONTENT, r)); // 对门正在做、带得了你的（学琴、厂里的澡堂）
-    tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, duty: d ? { label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d), done: !!w.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r) } : null };
+    // bed：今晚回哪张床（worldHomeBed：自己家、新家、外地的出租屋）。客户端晚上照它指回家的路。只加了可选字段，PROTOCOL_VERSION 不动
+    tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, bed: worldHomeBed(life, CONTENT, r).id, duty: d ? { label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d), done: !!w.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r) } : null };
   }
   // 今天命运的「提示」：画在地图上，走近了才知道是什么事
   var hints: { zone: string; text: string }[] = [];

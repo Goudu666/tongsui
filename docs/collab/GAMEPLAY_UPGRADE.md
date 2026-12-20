@@ -9,18 +9,18 @@
 
 - **目标通道**：`[CODEX]`（协议/服务端转发/冷却）+ `[AG]`（3D 招手与雨天共伞视觉）+ `[CLAUDE]`（轻量呼唤 UI 入口与提示文案）
 - **关联任务**：`T-GP-01`、`T-MOD-02`、`T-MOD-03`、`T-AUD-04`
-- **版本影响**：**`PROTOCOL_VERSION`: 9 → 10**（已预约于 `TASK_BOARD.md §1.2`），`MIN_CLIENT_PROTOCOL` **维持 6**，`LIFE_VERSION` **不变（仍为 10，零存档结构变更）**。
+- **版本影响**：**`PROTOCOL_VERSION`: 10 → 11**（已预约于 `TASK_BOARD.md §1.2`），`MIN_CLIENT_PROTOCOL` **维持 6**，`LIFE_VERSION` **不变（仍为 10，零存档结构变更）**。
 
 ### 1.1 Wire Protocol 提案
-在 `server/src/main.ts`（`OP`、`CLIENT_OPS`、`EMOTE_SINCE_PROTOCOL = 10`）与 `client/scripts/net/protocol.gd`（`EMOTE := 32`、`EMOTE_SINCE := 10`）同步新增：
+在 `server/src/main.ts`（`OP`、`CLIENT_OPS`、`EMOTE_SINCE_PROTOCOL = 11`）与 `client/scripts/net/protocol.gd`（`EMOTE := 33`、`EMOTE_SINCE := 11`）同步新增：
 
-- **消息号**：`OP.EMOTE = 32`
+- **消息号**：`OP.EMOTE = 33`
 - **上行 `c→s`**：
   ```json
   { "kind": "wave" | "joy" | "shy" | "five" | "sad" | "beckon" }
   ```
   - `kind` 严格白名单校验（复用现有 `EMOTE_CELL` 集合 `wave`/`joy`/`shy`/`five`/`sad`，外加 `beckon`「来这边」呼唤）。非法值回 `OP.ERROR`，房间不崩。
-- **下行 `s→c`**：仅通过 `sendSince(dispatcher, state, 10, OP.EMOTE, ...)` 发给协议 ≥ 10 的在线连接（旧客户端完全无感）：
+- **下行 `s→c`**：仅通过 `sendSince(dispatcher, state, 11, OP.EMOTE, ...)` 发给协议 ≥ 11 的在线连接（旧客户端完全无感）：
   ```json
   { "role": "qing" | "mei", "kind": "wave", "map": "street", "x": 1700, "tick": 1245 }
   ```
@@ -43,7 +43,7 @@
 ### 1.4 验收标准
 - `server/test/arch.test.mjs` 通过（`OP` 两端一致、坏 payload 回 `ERROR`、存档往返逐字段一致）。
 - 连续 0.5 秒内连发 5 次 `OP.EMOTE`，服务端仅转发 1 次。
-- 旧协议（`protocol = 9`）客户端与新协议（`protocol = 10`）客户端同房，旧包不收 `OP.EMOTE`、不报错、不掉线。
+- 旧协议（`protocol = 9`）客户端与新协议（`protocol = 11`）客户端同房，旧包不收 `OP.EMOTE`、不报错、不掉线。
 - 截图验证：晴天招手气泡、跨屏边缘脉冲、雨天双人靠近共伞特写（1920×1080 & 2400×1080）。
 
 ---

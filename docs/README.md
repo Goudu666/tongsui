@@ -39,7 +39,7 @@
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
 | [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |
 | [EVENTS.md](EVENTS.md) | `sim.ts`（抽事件） | 随机事件：池子怎么分、怎么量「每一世不一样」 |
-| [DEVELOP.md](DEVELOP.md) | 客户端 `ui/develop.gd` | 显影：照片印成青梅双色线稿卡片。管线做完了，还没接进游戏 |
+| [DEVELOP.md](DEVELOP.md) | 客户端 `ui/develop.gd` | 显影：照片印成青梅双色线稿卡片。已经接入游戏内街景留影，手机相册导入待做 |
 | [collab/GAMEPLAY_UPGRADE.md](collab/GAMEPLAY_UPGRADE.md) | 还没写 | 下一波玩法的五份规格：挥手呼唤、拉钩约定、家里陈列、四季街景、几处小修 |
 
 ## 手册

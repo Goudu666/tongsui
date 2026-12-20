@@ -57,6 +57,8 @@ run_pair() {
     echo "── 客户端 $who（退出码 $code）"
     docker logs "$NET-$who" 2>&1 | grep -E '^\[|SCRIPT ERROR|ERROR' | grep -v fontconfig || true
     [[ "$code" == 0 ]] || status=1
+    # 脚本或着色器报错时 Godot 照常跑、退出码还是 0：日志里有就算失败（着色器编不过，用它的东西在真机上是白模）
+    if docker logs "$NET-$who" 2>&1 | grep -E 'SCRIPT ERROR|SHADER ERROR' >/dev/null; then echo "   日志里有 SCRIPT ERROR / SHADER ERROR"; status=1; fi
   done
   if [[ $status -ne 0 ]]; then
     echo "── Nakama 日志"

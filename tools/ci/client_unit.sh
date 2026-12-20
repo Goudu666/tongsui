@@ -13,7 +13,7 @@ for f in "$CLIENT"/tests/unit_*.gd; do
   name="$(basename "$f")"
   log="$(mktemp)"
   if timeout 120 "$GODOT" --headless --path "$CLIENT" -s "res://tests/$name" >"$log" 2>&1 \
-     && ! grep -qE "SCRIPT ERROR|Parse Error|Failed to load script" "$log"; then
+     && ! grep -qE "SCRIPT ERROR|SHADER ERROR|Parse Error|Failed to load script" "$log"; then
     grep -E "^✓" "$log" || echo "✓ $name"
   else
     echo "✗ $name"

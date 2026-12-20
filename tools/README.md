@@ -8,12 +8,13 @@
 | 脚本 | 做什么 | CI 里在哪 |
 | --- | --- | --- |
 | `build-content.mjs` | 把 `content/*.yaml` 校验后生成 `client/data/*.json` 和 `server/src/content.generated.ts`。`npm run content` | `build` → 服务端，随后 `git diff --exit-code` 查生成的文件提交了没有 |
+| `check-shaders.mjs` | 着色器的静态巡检：括号配平、`smoothstep(a, b, x)` 不许新写反（存量 8 处只提醒）、不许新加 `global uniform`、3D 图懒加载、人偶缩放两边一致 | `build` → 服务端 |
 | `check-events.mjs` | 事件的字数、方言预算、有没有得选。`--all` 全查，旧事件超字数只提醒 | `build` → 服务端 |
 | `text-lint.mjs` | 文风和重复度。`--base origin/main` 只看这个分支新写、改过的文字，硬规则不过才拦。`npm run lint:text` 是全库体检，只报不拦 | `build` → 服务端（只在 PR 上） |
 | `../eslint.config.mjs` | 静态检查，`npm run lint`。只查写出来多半是笔误的，不管格式；「没用到的变量」是提醒，条数被 `--max-warnings` 钉住，只许少不许多 | `build` → 服务端 |
 | `playthrough.mjs` | 通关机器人：两个「人」在真房间里从配对玩到这一世走完 | `npm run server:test` 的最后一步 |
 | `paths.mjs` | 活法模拟（见下）。`server/test/` 里的 `paths`、`means`、`legacy` 三个测试引用它 | 随服务端测试 |
-| `ci/client_unit.sh` | 跑 `client/tests/unit_*.gd`（其中 `unit_parse.gd` 把每个脚本都读一遍） | `build` → 客户端单测 |
+| `ci/client_unit.sh` | 跑 `client/tests/unit_*.gd`（其中 `unit_parse.gd` 把每个脚本都读一遍，`unit_shaders.gd` 把每个着色器都编一遍；日志里有 `SCRIPT ERROR` / `SHADER ERROR` 就算没过） | `build` → 客户端单测 |
 | `ci/e2e_online.sh` | 真 PostgreSQL、真 Nakama、两个真 Godot 客户端联机 | `build` → 端到端 |
 | `ci/build_apk.sh` | 拉插件和字体、裁字体、写服务器地址、冒烟、导出并签名 APK | `build` → 导出 APK |
 | `subset_font.py` | 把字体裁成游戏里会出现的字 | `ci/build_apk.sh` 和 `web/build.sh` 调 |
@@ -37,10 +38,11 @@
 | `eras.mjs` | 五个出生年代的对比；`--check` 断言默认年代和 `paths.mjs` 一致 | 改了年代内容 | `docs/ERAS.md` |
 | `variety.mjs` | 一局一局有多不一样：重复率、伏笔回收、没得选的事 | 加了一批随机事件 | `docs/EVENTS.md` |
 
-## 手动跑的联机测试
+## 手动跑的检查和联机测试
 
 | 脚本 | 做什么 |
 | --- | --- |
+| `ci/shader_check.sh` | 用真渲染器（xvfb 加 OpenGL 3）把所有着色器编一遍，改了 `client/shaders/` 以后跑。CI 里靠 `unit_shaders.gd` 加日志里的 `SHADER ERROR` 拦，这个能多查出只有真 GL 才报的错 |
 | `net_e2e.sh` | 在本机起两个无头 Godot 客户端连本地 Nakama：同框走动，一方硬断 socket 自动重连。CI 里同一个测试由 `ci/e2e_online.sh` 跑 |
 
 ## 生成美术和声音

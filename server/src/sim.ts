@@ -901,8 +901,10 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
  */
 var SLEEP_TIRED = ["累得倒头就睡", "沾上枕头就着了", "眼皮打架，没等关灯就睡了", "躺下就没了动静"];
 var SLEEP_FINE = ["睡得很香", "一觉睡到天亮", "睡得踏踏实实", "睡得安安稳稳"];
-function lifeSleepWords(turn: number, tired: boolean): string {
-  var list = tired ? SLEEP_TIRED : SLEEP_FINE;
+/** 累狠了，可是早早就睡下了（rules.yaml → daily.earlyBed）：第二天缓得过来 */
+var SLEEP_EARLY = ["累了一天，早早睡下了", "天刚黑就躺下了", "没熬夜，早早关了灯", "回来就睡了，睡得沉"];
+function lifeSleepWords(turn: number, tired: boolean, early?: boolean): string {
+  var list = tired ? (early ? SLEEP_EARLY : SLEEP_TIRED) : SLEEP_FINE;
   return list[((turn * 7) % list.length + list.length) % list.length];
 }
 
@@ -922,12 +924,16 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   for (var i = 0; i < ROLES.length; i++) {
     var p = persons[ROLES[i]];
     if (!p.alive) continue;
-    // 晚上过完都去睡了。累狠了的人倒头就睡，第二天也缓不过来
+    // 晚上过完都去睡了。累狠了的人倒头就睡，第二天也缓不过来；
+    // 可要是早早就睡下了（上了一天班直接回家睡，没加班没串门），第二天缓得过来大半：熬一晚，累一天（rules.yaml → daily.earlyBed）
     var tired = p.needs.energy < 15;
+    var eb = c.rules.daily.earlyBed;
+    var slept = w.actors[ROLES[i]];
+    var early = !!eb && prevAge >= eb.from && !!slept && slept.asleep && slept.bed !== undefined && slept.bed <= eb.before;
     // 该上学的日子一整天没去报到：班主任晚上找上门来（rules.yaml → growth.truant，world.ts → worldTruantDay）。那几段长的本来就打了折（乘 truant.x）
     var truant = worldTruantDay(s, c, ROLES[i]);
     if (truant < 0) lifeApplySelf(p, { mood: truant });
-    sleeps.push(truant < 0 ? "逃了一天学，晚上班主任找上门来，" + (tired ? "挨完说累得倒头就睡" : "挨了一顿说才睡下") : lifeSleepWords(s.turn, tired));
+    sleeps.push(truant < 0 ? "逃了一天学，晚上班主任找上门来，" + (tired ? "挨完说累得倒头就睡" : "挨了一顿说才睡下") : lifeSleepWords(s.turn, tired, early));
     sleepers.push(p.name);
     if (p.dayStart) {
       var gain: Partial<Stats> = {};
@@ -955,7 +961,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     }
     // 回合之间的日子：需求回到日常水平，心情慢慢回归
     p.needs.hunger = 75;
-    p.needs.energy = tired ? 65 : 90;
+    p.needs.energy = tired ? (early ? eb!.energy : 65) : 90;
     p.needs.mood = Math.round(p.needs.mood * 0.6 + 60 * 0.4);
   }
   // 两个人一个样就并成一句（「两个人都睡得很香」），不一样才各说各的

@@ -615,7 +615,7 @@ const rules = load("rules.yaml");
     roll: ["budget", "wealthAdjust", "statMin", "statMax", "rerolls"],
     growth: ["eventScale", "actionScale", "room", "floor", "bornWeight", "plasticity", "plainBonus", "turnWeight"],
     aging: ["body", "mind", "activeFactor"],
-    daily: ["bodyEnergy", "charmTogether", "luckFate", "slotUse", "needsUse", "wageFlags", "wageFlagsFrom"],
+    daily: ["bodyEnergy", "charmTogether", "luckFate", "slotUse", "needsUse", "wageFlags", "wageFlagsFrom", "earlyBed"],
     check: ["base", "perPoint", "luck", "min", "max", "help"],
     lifespan: ["base", "spread", "body", "moodMid", "moodStep", "moodMin", "moodMax", "bondClose", "bond", "widowClose", "widow", "min", "max", "flags"],
     bond: ["closeSoft", "closeFloor", "closeScale", "syncSoft", "syncFloor", "syncSteady", "syncSteadyFrom", "syncSteadyFull", "slotTogether", "closeWeight", "drift", "driftDistance", "driftFloor", "pullFrom", "pullFull", "pullMoney", "pullMoneyClose", "reunion"],
@@ -661,6 +661,10 @@ const rules = load("rules.yaml");
       && typeof tr.x === "number" && tr.x >= 0 && tr.x <= 1 && typeof tr.mood === "number" && tr.mood <= 0 && tr.mood >= -30
       && (tr.notFlags === undefined || (Array.isArray(tr.notFlags) && tr.notFlags.every((f) => typeof f === "string")))))
       errors.push("rules.yaml: growth.truant 是 { ages: [从, 到], x: 0~1, mood: -30~0, notFlags: [标记…] }：逃了学那几段长的乘 x，没去报到的心情掉 mood");
+  }
+  if (rules?.daily && rules.daily.earlyBed !== undefined) {
+    const eb = rules.daily.earlyBed;
+    if (!(eb && Number.isInteger(eb.from) && eb.from >= 0 && Number.isInteger(eb.before) && eb.before >= 390 && eb.before <= 1320 && typeof eb.energy === "number" && eb.energy >= 65 && eb.energy <= 90)) errors.push("rules.yaml: daily.earlyBed 应为 { from: 几岁起, before: 一天里的第几分钟（390~1320）, energy: 65 到 90 }");
   }
   if (rules?.daily && rules.daily.needsUse !== undefined && !(typeof rules.daily.needsUse === "number" && rules.daily.needsUse >= 0 && rules.daily.needsUse <= 1)) errors.push("rules.yaml: daily.needsUse 是一段里多做的那几遍按几成算需求，要在 0 到 1 之间");
   if (rules?.daily && !(typeof rules.daily.slotUse === "number" && rules.daily.slotUse > 0 && rules.daily.slotUse <= 1)) errors.push("rules.yaml: daily.slotUse 是一段里真花在那件事上的一份，要在 0 到 1 之间");

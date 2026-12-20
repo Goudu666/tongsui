@@ -11,6 +11,18 @@ extends "res://scripts/world3d/set3d.gd"
 const FZ := -1.6      ## 店面前脸（比河畔里的街退后一点：人行道宽）
 const CURB := 1.6
 
+var _season := "autumn"
+var _t := 0.0
+var _season_nodes: Dictionary = {}
+var _clock_hr: Node3D
+var _clock_min: Node3D
+var _banners: Array = []            ## [Node3D, phase, amp]
+var _screen_mat: ShaderMaterial
+var _mall_screen_node: Node3D
+var _screen_bands: Array = []       ## [MeshInstance3D, base_y, phase]
+var _drift_spring: Array = []       ## [MeshInstance3D, base_pos, phase, speed]
+var _chestnut_steam: Array = []     ## [MeshInstance3D, base_pos, phase]
+
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20261201
@@ -43,6 +55,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_factory_eras(5.1, 12.4)
 	_office_eras(48.1, 56.0)
 	_mall_screen()
+	_dynamic_parts()
 	for mi in find_children("vitrine", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_look(look)
@@ -570,6 +583,7 @@ func _office_eras(x0: float, x1: float) -> void:
 func _mall_screen() -> void:
 	var n := Node3D.new()
 	add_child(n)
+	_mall_screen_node = n
 	_begin()
 	# 竖着挑出来的一块亮屏，挂在商场左角（画面上沿大约五米，挂高了拍不到）
 	bx("metal", 26.5, 26.62, 1.0, 4.7, FZ, FZ + 1.0)
@@ -622,6 +636,469 @@ func set_look(p_look: String) -> void:
 		(_labels.book as Label3D).text = "书  店" if i <= 2 else "书  城"
 
 
+func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _pennant_mesh(w: float, h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(-w * 0.5, 0.0, 0.0))
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(w * 0.5, 0.0, 0.0))
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(0.0, -h, 0.0))
+	return st.commit()
+
+
+func _dynamic_parts() -> void:
+	# 1. 少年宫欧式外立面圆钟（位于「少 年 宫」红牌上方、二层两窗之间中柱，高度 3.60m 清晰入画）
+	var clock_root := Node3D.new()
+	clock_root.position = Vector3(14.85, 3.60, FZ - 1.02)
+	add_child(clock_root)
+	var rim_mat := Kit.mat(Color("#7a5c32"), 0.35, 0.72)
+	var face_mat := Kit.mat(Color("#f4eedc"), 0.65)
+	var hand_mat := Kit.mat(Color("#1f1e24"), 0.45, 0.4)
+	var rim_m := CylinderMesh.new()
+	rim_m.top_radius = 0.35
+	rim_m.bottom_radius = 0.35
+	rim_m.height = 0.07
+	rim_m.radial_segments = 24
+	var rim_mi := _mi(rim_m, rim_mat, Vector3.ZERO, clock_root)
+	rim_mi.rotation.x = PI * 0.5
+	var face_m := CylinderMesh.new()
+	face_m.top_radius = 0.305
+	face_m.bottom_radius = 0.305
+	face_m.height = 0.02
+	face_m.radial_segments = 24
+	var face_mi := _mi(face_m, face_mat, Vector3(0.0, 0.0, 0.032), clock_root)
+	face_mi.rotation.x = PI * 0.5
+	var tick_m := BoxMesh.new()
+	tick_m.size = Vector3(0.016, 0.048, 0.010)
+	for h_i: int in 12:
+		var ang: float = float(h_i) * TAU / 12.0
+		var tk := _mi(tick_m, rim_mat, Vector3(sin(ang) * 0.255, cos(ang) * 0.255, 0.046), clock_root)
+		tk.rotation.z = -ang
+		if h_i % 3 == 0:
+			tk.scale = Vector3(1.4, 1.3, 1.0)
+	_clock_hr = Node3D.new()
+	_clock_hr.position = Vector3(0.0, 0.0, 0.052)
+	clock_root.add_child(_clock_hr)
+	var hr_m := BoxMesh.new()
+	hr_m.size = Vector3(0.026, 0.16, 0.010)
+	_mi(hr_m, hand_mat, Vector3(0.0, 0.068, 0.0), _clock_hr)
+	_clock_min = Node3D.new()
+	_clock_min.position = Vector3(0.0, 0.0, 0.062)
+	clock_root.add_child(_clock_min)
+	var min_m := BoxMesh.new()
+	min_m.size = Vector3(0.018, 0.23, 0.010)
+	_mi(min_m, hand_mat, Vector3(0.0, 0.10, 0.0), _clock_min)
+	_mi(Kit.ellipsoid(Vector3(0.028, 0.028, 0.018), 10, 6), rim_mat, Vector3(0.0, 0.0, 0.068), clock_root)
+
+	# 2. 商场西餐馆门口布幌子 + 大学门口小吃摊雨棚小彩旗
+	var rod_m := CylinderMesh.new()
+	rod_m.top_radius = 0.012
+	rod_m.bottom_radius = 0.012
+	rod_m.height = 0.42
+	rod_m.radial_segments = 6
+	var flag_m := BoxMesh.new()
+	flag_m.size = Vector3(0.32, 0.62, 0.014)
+	var cafe_cols: Array = [Color("#2b5642"), Color("#8d322c")]
+	var c_xs: Array = [33.72, 35.12]
+	for idx: int in c_xs.size():
+		var bx_c: float = float(c_xs[idx])
+		var rd := _mi(rod_m, rim_mat, Vector3(bx_c, 2.86, FZ + 0.22), self)
+		rd.rotation.x = PI * 0.5
+		var pv := Node3D.new()
+		pv.position = Vector3(bx_c, 2.86, FZ + 0.28)
+		add_child(pv)
+		_mi(flag_m, Kit.mat(cafe_cols[idx] as Color, 0.85), Vector3(0.0, -0.32, 0.0), pv)
+		var trim_m := BoxMesh.new()
+		trim_m.size = Vector3(0.28, 0.04, 0.018)
+		_mi(trim_m, face_mat, Vector3(0.0, -0.56, 0.0), pv)
+		_banners.append([pv, float(idx) * 1.4, 0.09])
+
+	var pen_m := _pennant_mesh(0.18, 0.22)
+	var pen_cols: Array = [Color("#d94136"), Color("#f0c43c"), Color("#3e7ec4"), Color("#4ea05e")]
+	var pen_mats: Array = []
+	for cv in pen_cols:
+		var pm := Kit.mat(cv as Color, 0.85)
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		pen_mats.append(pm)
+	for s_x: float in [42.4, 44.2, 46.7]:
+		for k: int in 4:
+			var px: float = s_x - 0.36 + float(k) * 0.24
+			var pv := Node3D.new()
+			pv.position = Vector3(px, 1.90, -0.35)
+			add_child(pv)
+			_mi(pen_m, pen_mats[(k + int(s_x)) % pen_mats.size()] as Material, Vector3.ZERO, pv)
+			_banners.append([pv, px * 0.8, 0.16])
+
+	# 3. 商场大竖屏微闪光带（挂在 _mall_screen_node 下，仅青年及以上年代可见）
+	var raw_sm: Material = _mat("screen")
+	if raw_sm is ShaderMaterial:
+		_screen_mat = raw_sm as ShaderMaterial
+	if _mall_screen_node != null:
+		for i: int in 2:
+			var bm := StandardMaterial3D.new()
+			bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			bm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			bm.albedo_color = Color(0.82, 0.94, 1.0, 0.20)
+			var band_m := BoxMesh.new()
+			band_m.size = Vector3(0.425, 0.26 + float(i) * 0.14, 0.825)
+			var b_mi := _mi(band_m, bm, Vector3(26.56, 2.0 + float(i) * 1.4, FZ + 0.5), _mall_screen_node)
+			_screen_bands.append([b_mi, 1.2 + float(i) * 1.75, float(i) * 2.1])
+
+	# 4. 四季大道风物节点
+	for s_key: String in ["spring", "summer", "autumn", "winter"]:
+		var grp := Node3D.new()
+		grp.name = "season_" + s_key
+		add_child(grp)
+		_season_nodes[s_key] = grp
+
+	_build_spring(_season_nodes["spring"] as Node3D)
+	_build_summer(_season_nodes["summer"] as Node3D)
+	_build_autumn(_season_nodes["autumn"] as Node3D)
+	_build_winter(_season_nodes["winter"] as Node3D)
+
+
+func _build_spring(parent: Node3D) -> void:
+	# 铸铁高杆路灯悬挂春日淡彩花篮（Z=CURB-0.25=1.35，远离走道 Z=0）
+	var iron_mat := Kit.mat(Color("#2d3236"), 0.5, 0.65)
+	var coco_mat := Kit.mat(Color("#7a5534"), 0.92)
+	var leaf_mat := Kit.mat(Color("#4c8244"), 0.82)
+	var f_mats: Array = [
+		Kit.mat(Color("#f4b6c8"), 0.78),
+		Kit.mat(Color("#c9b0e8"), 0.78),
+		Kit.mat(Color("#faf2dc"), 0.78),
+		Kit.mat(Color("#f4d08c"), 0.78),
+	]
+	var bracket_m := BoxMesh.new()
+	bracket_m.size = Vector3(0.68, 0.028, 0.028)
+	var basket_m := CylinderMesh.new()
+	basket_m.top_radius = 0.17
+	basket_m.bottom_radius = 0.09
+	basket_m.height = 0.14
+	basket_m.radial_segments = 10
+	var chain_m := CylinderMesh.new()
+	chain_m.top_radius = 0.006
+	chain_m.bottom_radius = 0.006
+	chain_m.height = 0.24
+	chain_m.radial_segments = 4
+	var fl_m := Kit.ellipsoid(Vector3(0.068, 0.055, 0.068), 8, 6)
+	var pz: float = CURB - 0.25
+	for lx: float in [-4.0, 11.0, 20.0, 28.0, 37.6, 48.5]:
+		_mi(bracket_m, iron_mat, Vector3(lx, 3.30, pz), parent)
+		for side: float in [-1.0, 1.0]:
+			var bx_b: float = lx + side * 0.28
+			_mi(chain_m, iron_mat, Vector3(bx_b, 3.17, pz), parent)
+			_mi(basket_m, coco_mat, Vector3(bx_b, 3.01, pz), parent)
+			_mi(Kit.ellipsoid(Vector3(0.18, 0.09, 0.18), 9, 6), leaf_mat, Vector3(bx_b, 3.09, pz), parent)
+			for fi: int in 6:
+				var fa: float = TAU * float(fi) / 6.0
+				_mi(fl_m, f_mats[(fi + int(absf(lx))) % f_mats.size()] as Material, Vector3(bx_b + cos(fa) * 0.11, 3.14 + float(fi % 2) * 0.04, pz + sin(fa) * 0.11), parent)
+
+	# 沿街飘落的春花花瓣
+	var petal_m := BoxMesh.new()
+	petal_m.size = Vector3(0.050, 0.008, 0.034)
+	for i: int in 24:
+		var bx_p: float = _rng.randf_range(-1.0, 50.0)
+		var by_p: float = _rng.randf_range(1.0, 4.4)
+		var bz_p: float = _rng.randf_range(-2.2, -0.6) if i % 2 == 0 else _rng.randf_range(1.05, 2.2)
+		var pm := _mi(petal_m, f_mats[i % 2] as Material, Vector3(bx_p, by_p, bz_p), parent)
+		_drift_spring.append([pm, Vector3(bx_p, by_p, bz_p), _rng.randf() * TAU, _rng.randf_range(0.32, 0.56)])
+
+
+func _build_summer(parent: Node3D) -> void:
+	# 商场西餐馆 / 书店外露天遮阳伞小桌与两杯冰茶（Z=-0.98 远离走道 Z=0）
+	var cx := 34.4
+	var cz := -0.98
+	var pole_mat := Kit.mat(Color("#c6b89e"), 0.45, 0.5)
+	var red_stripe := Kit.mat(Color("#c94136"), 0.85)
+	var cream_stripe := Kit.mat(Color("#f4ecda"), 0.85)
+	var table_mat := Kit.mat(Color("#e8e0cf"), 0.55)
+	var metal_dark := Kit.mat(Color("#2f3338"), 0.5, 0.7)
+	var tea_mat := StandardMaterial3D.new()
+	tea_mat.albedo_color = Color(0.84, 0.48, 0.14, 0.78)
+	tea_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tea_mat.roughness = 0.08
+	var glass_mat := StandardMaterial3D.new()
+	glass_mat.albedo_color = Color(0.92, 0.96, 1.0, 0.42)
+	glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_mat.roughness = 0.05
+	var lemon_mat := Kit.mat(Color("#f2d044"), 0.65)
+	var straw_mat := Kit.mat(Color("#d94442"), 0.7)
+
+	# 铁艺圆桌与两张圆凳
+	_mi(CylinderMesh.new(), metal_dark, Vector3(cx, 0.02, cz), parent).scale = Vector3(0.24, 0.04, 0.24)
+	var leg_m := CylinderMesh.new()
+	leg_m.top_radius = 0.026
+	leg_m.bottom_radius = 0.028
+	leg_m.height = 0.71
+	leg_m.radial_segments = 8
+	_mi(leg_m, metal_dark, Vector3(cx, 0.355, cz), parent)
+	var top_m := CylinderMesh.new()
+	top_m.top_radius = 0.36
+	top_m.bottom_radius = 0.36
+	top_m.height = 0.032
+	top_m.radial_segments = 16
+	_mi(top_m, table_mat, Vector3(cx, 0.72, cz), parent)
+	var stool_top := CylinderMesh.new()
+	stool_top.top_radius = 0.16
+	stool_top.bottom_radius = 0.16
+	stool_top.height = 0.035
+	stool_top.radial_segments = 12
+	var stool_leg := CylinderMesh.new()
+	stool_leg.top_radius = 0.015
+	stool_leg.bottom_radius = 0.015
+	stool_leg.height = 0.45
+	stool_leg.radial_segments = 6
+	for sx_off: float in [-0.54, 0.54]:
+		_mi(stool_top, Kit.mat(Color("#8c5e3a"), 0.78), Vector3(cx + sx_off, 0.46, cz), parent)
+		_mi(stool_leg, metal_dark, Vector3(cx + sx_off, 0.225, cz), parent)
+
+	# 条纹遮阳伞（高 2.15..2.52m，不挡人物与招牌）
+	var u_pole := CylinderMesh.new()
+	u_pole.top_radius = 0.022
+	u_pole.bottom_radius = 0.024
+	u_pole.height = 1.78
+	u_pole.radial_segments = 8
+	_mi(u_pole, pole_mat, Vector3(cx, 1.60, cz), parent)
+	var panel_m := BoxMesh.new()
+	panel_m.size = Vector3(0.58, 0.022, 0.88)
+	var canopy := Node3D.new()
+	canopy.position = Vector3(cx, 2.34, cz)
+	parent.add_child(canopy)
+	for i: int in 8:
+		var ang: float = float(i) * TAU / 8.0
+		var arm := Node3D.new()
+		arm.rotation.y = ang
+		canopy.add_child(arm)
+		var pn := _mi(panel_m, red_stripe if i % 2 == 0 else cream_stripe, Vector3(0.0, 0.0, 0.42), arm)
+		pn.rotation.x = 0.34
+	_mi(Kit.ellipsoid(Vector3(0.055, 0.045, 0.055), 8, 6), pole_mat, Vector3(0.0, 0.16, 0.0), canopy)
+
+	# 桌上两杯冰茶（柠檬片 + 吸管）
+	var g_m := CylinderMesh.new()
+	g_m.top_radius = 0.036
+	g_m.bottom_radius = 0.028
+	g_m.height = 0.12
+	g_m.radial_segments = 10
+	var t_m := CylinderMesh.new()
+	t_m.top_radius = 0.031
+	t_m.bottom_radius = 0.025
+	t_m.height = 0.092
+	t_m.radial_segments = 10
+	var st_m := CylinderMesh.new()
+	st_m.top_radius = 0.004
+	st_m.bottom_radius = 0.004
+	st_m.height = 0.16
+	st_m.radial_segments = 5
+	for gx_off: float in [-0.12, 0.12]:
+		var gp := Vector3(cx + gx_off, 0.736, cz + 0.06)
+		_mi(t_m, tea_mat, gp + Vector3(0.0, 0.048, 0.0), parent)
+		_mi(g_m, glass_mat, gp + Vector3(0.0, 0.060, 0.0), parent)
+		_mi(Kit.ellipsoid(Vector3(0.026, 0.008, 0.026), 8, 5), lemon_mat, gp + Vector3(0.015, 0.115, 0.0), parent)
+		var stw := _mi(st_m, straw_mat, gp + Vector3(-0.01, 0.10, 0.0), parent)
+		stw.rotation.z = 0.22
+
+
+func _build_autumn(parent: Node3D) -> void:
+	# 桥头「糖炒栗子」暖炉小推车（-0.55, 0.0, -0.95，避开公交站棚 0.6..3.6 与树 -2.2）
+	var cart := Node3D.new()
+	cart.position = Vector3(-0.55, 0.0, -0.95)
+	parent.add_child(cart)
+	var wood_mat := Kit.mat(Color("#7a4d2c"), 0.82)
+	var iron_mat := Kit.mat(Color("#2d2c30"), 0.62, 0.65)
+	var brass_mat := Kit.mat(Color("#c99c4a"), 0.4, 0.65)
+	var chest_mat := Kit.mat(Color("#4f2818"), 0.42)
+	var bag_mat := Kit.mat(Color("#c9a56e"), 0.92)
+	var red_mat := Kit.mat(Color("#b52d26"), 0.82)
+	var ember_mat := StandardMaterial3D.new()
+	ember_mat.albedo_color = Color("#ff5b1c")
+	ember_mat.emission_enabled = true
+	ember_mat.emission = Color("#ff4c12")
+	ember_mat.emission_energy_multiplier = 1.8
+
+	var body_m := BoxMesh.new()
+	body_m.size = Vector3(1.16, 0.56, 0.56)
+	_mi(body_m, wood_mat, Vector3(0.0, 0.58, 0.0), cart)
+	var top_m := BoxMesh.new()
+	top_m.size = Vector3(1.22, 0.05, 0.62)
+	_mi(top_m, iron_mat, Vector3(0.0, 0.885, 0.0), cart)
+	# 铁皮炒栗子大锅与微红炭口
+	var pot_m := CylinderMesh.new()
+	pot_m.top_radius = 0.25
+	pot_m.bottom_radius = 0.22
+	pot_m.height = 0.20
+	pot_m.radial_segments = 14
+	_mi(pot_m, iron_mat, Vector3(-0.18, 1.01, 0.0), cart)
+	var slot_m := BoxMesh.new()
+	slot_m.size = Vector3(0.24, 0.08, 0.02)
+	_mi(slot_m, ember_mat, Vector3(-0.18, 0.72, 0.285), cart)
+	# 栗子小山
+	_mi(Kit.ellipsoid(Vector3(0.21, 0.09, 0.21), 10, 6), chest_mat, Vector3(-0.18, 1.10, 0.0), cart)
+	# 牛皮纸袋叠在另一头
+	var bg_m := BoxMesh.new()
+	bg_m.size = Vector3(0.18, 0.14, 0.12)
+	_mi(bg_m, bag_mat, Vector3(0.32, 0.98, 0.02), cart)
+	_mi(bg_m, bag_mat, Vector3(0.36, 1.05, -0.06), cart)
+	# 车轮与立柱招牌
+	var w_m := CylinderMesh.new()
+	w_m.top_radius = 0.22
+	w_m.bottom_radius = 0.22
+	w_m.height = 0.05
+	w_m.radial_segments = 14
+	for wx: float in [-0.46, 0.46]:
+		var wl := _mi(w_m, iron_mat, Vector3(wx, 0.22, 0.28), cart)
+		wl.rotation.x = PI * 0.5
+		var wr := _mi(w_m, iron_mat, Vector3(wx, 0.22, -0.28), cart)
+		wr.rotation.x = PI * 0.5
+	var sp_m := CylinderMesh.new()
+	sp_m.top_radius = 0.018
+	sp_m.bottom_radius = 0.018
+	sp_m.height = 1.05
+	sp_m.radial_segments = 6
+	_mi(sp_m, brass_mat, Vector3(0.52, 1.42, -0.18), cart)
+	var sign_m := BoxMesh.new()
+	sign_m.size = Vector3(0.24, 0.66, 0.03)
+	_mi(sign_m, red_mat, Vector3(0.52, 1.62, -0.18), cart)
+	var lbl := Label3D.new()
+	lbl.text = "糖\n炒\n栗\n子"
+	lbl.font = P.font()
+	lbl.font_size = 64
+	lbl.pixel_size = 0.0020
+	lbl.modulate = Color("#f6d97e")
+	lbl.outline_size = 0
+	lbl.position = Vector3(0.52, 1.62, -0.16)
+	lbl.shaded = true
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.line_spacing = -8.0
+	cart.add_child(lbl)
+
+	# 7 团热气从栗子锅缓缓升起
+	var puff_m := Kit.ellipsoid(Vector3(0.11, 0.085, 0.11), 9, 6)
+	for i: int in 7:
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		sm.albedo_color = Color(0.95, 0.94, 0.92, 0.0)
+		var pm := _mi(puff_m, sm, Vector3(-0.73, 1.18, -0.95), parent)
+		_chestnut_steam.append([pm, Vector3(-0.73, 1.16, -0.95), float(i) * 0.95])
+
+	# 沿街金黄落叶（路缘与树池，远离走道）
+	var leaf_mats: Array = [
+		Kit.mat(Color("#dba22e"), 0.88),
+		Kit.mat(Color("#c97328"), 0.88),
+		Kit.mat(Color("#e8c456"), 0.88),
+	]
+	var lf_m := BoxMesh.new()
+	lf_m.size = Vector3(0.095, 0.008, 0.06)
+	for i: int in 64:
+		var lx: float = _rng.randf_range(-4.0, 54.0)
+		var lz: float = _rng.randf_range(1.02, 1.50) if i % 3 != 0 else _rng.randf_range(-1.45, -0.58)
+		var lf := _mi(lf_m, leaf_mats[i % leaf_mats.size()] as Material, Vector3(lx, 0.010, lz), parent)
+		lf.rotation.y = _rng.randf() * TAU
+		var sc: float = _rng.randf_range(0.75, 1.45)
+		lf.scale = Vector3(sc, 1.0, sc)
+
+
+func _build_winter(parent: Node3D) -> void:
+	# 商场立面暖黄串灯 + 圣诞冬青花环 + 门前积雪盆栽针叶树（全自发光网格，零 OmniLight3D）
+	var z := FZ
+	var bulb_mat := StandardMaterial3D.new()
+	bulb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bulb_mat.albedo_color = Color("#ffe5a6")
+	bulb_mat.emission_enabled = true
+	bulb_mat.emission = Color("#ffc864")
+	bulb_mat.emission_energy_multiplier = 2.0
+	var wire_mat := Kit.mat(Color("#2a2c30"), 0.85)
+	var pine_mat := Kit.mat(Color("#264d36"), 0.90)
+	var snow_mat := Kit.mat(Color("#eef4fa"), 0.90)
+	var red_bow := Kit.mat(Color("#c42d28"), 0.72)
+	var gold_b := Kit.mat(Color("#e8c04a"), 0.3, 0.75)
+	var pot_mat := Kit.mat(Color("#7c6e62"), 0.85)
+
+	var bulb_m := Kit.ellipsoid(Vector3(0.036, 0.042, 0.036), 8, 6)
+	var swags: Array = [
+		[Vector3(29.3, 3.00, z + 1.62), Vector3(33.1, 3.00, z + 1.62), 0.24, 11],
+		[Vector3(26.6, 3.48, z + 0.08), Vector3(31.2, 3.48, z + 0.08), 0.30, 12],
+		[Vector3(31.2, 3.48, z + 0.08), Vector3(36.2, 3.48, z + 0.08), 0.30, 12],
+	]
+	for sw_var in swags:
+		var sw: Array = sw_var as Array
+		var a: Vector3 = sw[0] as Vector3
+		var b: Vector3 = sw[1] as Vector3
+		var sag: float = float(sw[2])
+		var cnt: int = int(sw[3])
+		var pts := PackedVector3Array()
+		for i: int in cnt:
+			var t: float = float(i) / float(cnt - 1)
+			var p: Vector3 = a.lerp(b, t)
+			p.y -= sag * 4.0 * t * (1.0 - t)
+			pts.append(p)
+			if i > 0 and i < cnt - 1:
+				_mi(bulb_m, bulb_mat, p + Vector3(0.0, -0.045, 0.0), parent)
+		_mi(Kit.tube(pts, 0.007, 4), wire_mat, Vector3.ZERO, parent)
+
+	# 3 个冬青花环（红蝴蝶结 + 金球）
+	for wc in [Vector3(28.1, 3.35, z + 0.09), Vector3(31.2, 3.25, z + 1.63), Vector3(34.4, 3.35, z + 0.09)]:
+		var c: Vector3 = wc as Vector3
+		var wr_pts := PackedVector3Array()
+		for k: int in 17:
+			var a: float = TAU * float(k) / 16.0
+			wr_pts.append(c + Vector3(cos(a) * 0.24, sin(a) * 0.24, 0.0))
+		_mi(Kit.tube(wr_pts, 0.055, 6), pine_mat, Vector3.ZERO, parent)
+		var bow := BoxMesh.new()
+		bow.size = Vector3(0.18, 0.09, 0.045)
+		_mi(bow, red_bow, c + Vector3(0.0, 0.24, 0.04), parent)
+		var orn_m := Kit.ellipsoid(Vector3(0.032, 0.032, 0.032), 7, 5)
+		for oi: int in 4:
+			var oa: float = float(oi) * PI * 0.5 + 0.6
+			_mi(orn_m, gold_b, c + Vector3(cos(oa) * 0.24, sin(oa) * 0.24, 0.05), parent)
+
+	# 积雪盆栽针叶树（商场门两侧与书店外）
+	var pot_m := CylinderMesh.new()
+	pot_m.top_radius = 0.24
+	pot_m.bottom_radius = 0.19
+	pot_m.height = 0.44
+	pot_m.radial_segments = 10
+	for tp_var in [Vector3(29.4, 0.0, -0.88), Vector3(33.0, 0.0, -0.88), Vector3(36.85, 0.0, -0.95)]:
+		var tp: Vector3 = tp_var as Vector3
+		_mi(pot_m, pot_mat, tp + Vector3(0.0, 0.22, 0.0), parent)
+		for tier: int in 3:
+			var r_b: float = 0.40 - float(tier) * 0.09
+			var cone_m := CylinderMesh.new()
+			cone_m.top_radius = 0.04
+			cone_m.bottom_radius = r_b
+			cone_m.height = 0.52 - float(tier) * 0.06
+			cone_m.radial_segments = 10
+			var ty: float = 0.68 + float(tier) * 0.34
+			_mi(cone_m, pine_mat, tp + Vector3(0.0, ty, 0.0), parent)
+			var sn_m := CylinderMesh.new()
+			sn_m.top_radius = 0.038
+			sn_m.bottom_radius = r_b * 0.78
+			sn_m.height = 0.22
+			sn_m.radial_segments = 10
+			_mi(sn_m, snow_mat, tp + Vector3(0.0, ty + 0.16, 0.0), parent)
+
+
+func set_season(season: String) -> void:
+	_season = season
+	super.set_season(season)
+	for k: String in _season_nodes:
+		(_season_nodes[k] as Node3D).visible = (k == season)
+
+
 ## 年代那几批里挂的灯：所在的那批藏起来了就别开
 ## 灯：这张图灯多（路灯、商场、书店、小吃摊、写字楼大堂），兼容渲染器一个物件最多吃八盏，
 ## 整条并起来的人行道、马路会被丢掉几盏、镜头一动光就跳。所以只开照得进画面的（离镜头中心减去照多远 < 10.5 米），
@@ -652,3 +1129,53 @@ func tick(delta: float, cam_x: float) -> void:
 	for l in lamps:
 		var t := 1.0 if want.has(l[0]) else 0.0
 		l[1] = t if snap else move_toward(float(l[1]), t, delta * 2.0)
+	_t += delta
+	# 少年宫圆钟指针（同步 stage.minute，无则以 _t 演示走针）
+	var m: float = fposmod(_t * 4.0 + 540.0, 1440.0)
+	if stage != null and "minute" in stage:
+		m = float(stage.minute)
+	if _clock_hr != null:
+		_clock_hr.rotation.z = -fposmod(m / 720.0, 1.0) * TAU
+	if _clock_min != null:
+		_clock_min.rotation.z = -fposmod(m / 60.0, 1.0) * TAU
+	# 幌子与摊棚小彩旗轻摆
+	for bn in _banners:
+		var pv: Node3D = bn[0]
+		var ph: float = float(bn[1])
+		var amp: float = float(bn[2])
+		pv.rotation.x = sin(_t * 2.0 + ph) * amp
+		pv.rotation.z = sin(_t * 1.4 + ph * 1.2) * amp * 0.4
+	# 商场大竖屏流光微闪
+	if _screen_mat != null:
+		var shimmer: float = 0.5 + 0.5 * sin(_t * 1.7)
+		var sparkle: float = 0.5 + 0.5 * sin(_t * 4.1)
+		_screen_mat.set_shader_parameter("emit", 1.85 + 0.45 * shimmer + 0.18 * sparkle)
+		_screen_mat.set_shader_parameter("emit_col", Color("#8ec8ff").lerp(Color("#b6e6ff"), shimmer))
+	for sb in _screen_bands:
+		var mi: MeshInstance3D = sb[0]
+		var ph: float = float(sb[2])
+		var u: float = fposmod(_t * 0.22 + ph * 0.27, 1.0)
+		mi.position.y = lerpf(4.45, 1.25, u)
+	# 春日花瓣飘落
+	if _season == "spring":
+		for pd in _drift_spring:
+			var mi: MeshInstance3D = pd[0]
+			var bp: Vector3 = pd[1]
+			var ph: float = float(pd[2])
+			var spd: float = float(pd[3])
+			var py: float = 0.30 + fposmod(bp.y - _t * spd * 0.85, 4.1)
+			mi.position = Vector3(bp.x + sin(_t * 1.1 + ph) * 0.55, py, bp.z + cos(_t * 0.85 + ph) * 0.24)
+			mi.rotation = Vector3(_t * 1.3 + ph, _t * 0.9 + ph, sin(_t * 2.0 + ph) * 0.7)
+	# 秋日糖炒栗子小车热气
+	elif _season == "autumn":
+		for st_e in _chestnut_steam:
+			var mi: MeshInstance3D = st_e[0]
+			var bp: Vector3 = st_e[1]
+			var ph: float = float(st_e[2])
+			var u: float = fposmod(_t * 0.36 + ph * 0.19, 1.0)
+			mi.position = bp + Vector3(sin(_t * 1.5 + ph) * 0.08 * u + u * 0.06, u * 0.95, cos(_t * 1.2 + ph) * 0.05 * u)
+			var sc: float = 0.45 + u * 1.1
+			mi.scale = Vector3(sc, sc * 0.85, sc)
+			var sm := mi.material_override as StandardMaterial3D
+			if sm != null:
+				sm.albedo_color.a = sin(u * PI) * 0.36

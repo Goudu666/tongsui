@@ -515,11 +515,151 @@ def leaf_gust(variant: int = 0):
     return far(y, 0.3, 1.1, 111 + variant)
 
 
+# ============================================================ 扩展场景循环 ====
+
+def sea_surf():
+    """渤海/北戴河的海浪：低沉的海体涌动 + 卷起后退的白沫沙沙声，左右缓缓漂移。"""
+    rng = rng_for("sea_surf")
+    rng_r = rng_for("sea_surf_r")
+    dur, k = 20.0, 4.0
+    n = sec(dur + k)
+    tt = times(n)
+    # 慢涌周期（两股浪叠加，做出不死板的长浪与退潮）
+    ph_l = TAU * 0.125 * tt + 0.35 * lfo_noise(n, 0.08, rng)
+    ph_r = ph_l - 0.55 + 0.25 * lfo_noise(n, 0.09, rng_r)
+    crest_l = (0.5 + 0.5 * np.sin(ph_l)) ** 2.4
+    crest_r = (0.5 + 0.5 * np.sin(ph_r)) ** 2.4
+    retreat_l = (0.5 + 0.5 * np.sin(ph_l - 0.95)) ** 1.8
+    retreat_r = (0.5 + 0.5 * np.sin(ph_r - 0.95)) ** 1.8
+
+    deep_l = hp(lp(colored(n, rng, -6.5), 185), 32) * (0.45 + 0.55 * crest_l)
+    deep_r = hp(lp(colored(n, rng_r, -6.5), 185), 32) * (0.45 + 0.55 * crest_r)
+    wash_l = bp(colored(n, rng, -3.5), 220, 1650) * (0.18 + 0.82 * crest_l)
+    wash_r = bp(colored(n, rng_r, -3.5), 220, 1650) * (0.18 + 0.82 * crest_r)
+    foam_l = peak(bp(colored(n, rng, -2.5), 1000, 4600), 3200, 0.8, -5.0) * (0.08 + 0.52 * retreat_l)
+    foam_r = peak(bp(colored(n, rng_r, -2.5), 1000, 4600), 3200, 0.8, -5.0) * (0.08 + 0.52 * retreat_r)
+    fizz_l = bursts(n, rng, 55, (0.008, 0.025), (1200, 4000), 1.6) * retreat_l * 1.4
+    fizz_r = bursts(n, rng_r, 55, (0.008, 0.025), (1200, 4000), 1.6) * retreat_r * 1.4
+
+    l = deep_l * 0.9 + wash_l * 0.85 + foam_l * 0.42 + fizz_l * 0.25
+    r = deep_r * 0.9 + wash_r * 0.85 + foam_r * 0.42 + fizz_r * 0.25
+    y = np.stack([l * 0.82 + r * 0.18, r * 0.82 + l * 0.18], axis=1)
+    y = shelf(y, 3800, -3.0)
+    return loop_xfade(y, k)
+
+
+def creek_babble():
+    """乡下小溪：浅水淌过鹅卵石的清脆咕噜声，比海河轻快明亮。"""
+    rng = rng_for("creek_babble")
+    rng_r = rng_for("creek_babble_r")
+    dur, k = 18.0, 3.0
+    n, nk = sec(dur), sec(dur + k)
+    rush_l = bp(colored(nk, rng, -2.5), 450, 2700) * (0.75 + 0.25 * lfo_noise(nk, 0.8, rng))
+    rush_r = bp(colored(nk, rng_r, -2.5), 450, 2700) * (0.75 + 0.25 * lfo_noise(nk, 0.9, rng_r))
+    body_l = hp(lp(colored(nk, rng, -4.5), 480), 130) * 0.28
+    body_r = hp(lp(colored(nk, rng_r, -4.5), 480), 130) * 0.28
+    bed = np.stack([rush_l * 0.72 + rush_r * 0.28 + body_l, rush_r * 0.72 + rush_l * 0.28 + body_r], axis=1)
+    bed = peak(bed, 3200, 0.8, -4.5)
+    bed = loop_xfade(bed, k)
+
+    ev = Mix(dur)
+    _drop_events(ev, rng, n, 11.0, 460.0, 1450.0, 0.16, d=(0.015, 0.042), pan=0.85)
+    _drop_events(ev, rng_r, n, 4.5, 340.0, 780.0, 0.12, d=(0.025, 0.055), pan=0.75)
+    ev_buf = loop_wrap(reverb(ev.buf, 0.35, 0.14, 4200, 121), n)
+    return peak(bed * 0.85 + ev_buf * 0.9, 3000, 0.9, -3.5)
+
+
+def field_breeze():
+    """田野暖风：拂过玉米叶子与旷野院落的沙沙声，阵阵推过。"""
+    rng = rng_for("field_breeze")
+    rng_r = rng_for("field_breeze_r")
+    dur, k = 20.0, 3.5
+    n = sec(dur + k)
+    g_l = 0.25 + 0.75 * (0.5 + 0.5 * lfo_noise(n, 0.14, rng)) ** 1.8
+    g_r = 0.25 + 0.75 * (0.5 + 0.5 * lfo_noise(n, 0.16, rng_r)) ** 1.8
+    open_l = hp(lp(moving_band(n, rng, 180, 920, 0.13, q=1.1), 1200), 65) * g_l
+    open_r = hp(lp(moving_band(n, rng_r, 180, 920, 0.14, q=1.1), 1200), 65) * g_r
+    stalk_l = moving_band(n, rng, 720, 2700, 0.22, q=1.8) * g_l ** 1.3 * 0.45
+    stalk_r = moving_band(n, rng_r, 720, 2700, 0.24, q=1.8) * g_r ** 1.3 * 0.45
+    leaf_l = bursts(n, rng, 90, (0.004, 0.014), (1000, 3700), 1.6) * g_l ** 1.4 * 2.2
+    leaf_r = bursts(n, rng_r, 90, (0.004, 0.014), (1000, 3700), 1.6) * g_r ** 1.4 * 2.2
+    l = open_l + stalk_l + leaf_l
+    r = open_r + stalk_r + leaf_r
+    y = np.stack([l * 0.78 + r * 0.22, r * 0.78 + l * 0.22], axis=1)
+    y = peak(lp(y, 4400), 3000, 0.8, -5.0)
+    return loop_xfade(y, k)
+
+
+def lake_lap():
+    """公园湖水：平静的湖水轻轻拍着石岸，上面飘着柳枝微风。"""
+    rng = rng_for("lake_lap")
+    rng_r = rng_for("lake_lap_r")
+    dur, k = 20.0, 3.5
+    n, nk = sec(dur), sec(dur + k)
+    surf_l = hp(bp(colored(nk, rng, -4.5), 160, 920), 60) * (0.65 + 0.35 * lfo_noise(nk, 0.14, rng))
+    surf_r = hp(bp(colored(nk, rng_r, -4.5), 160, 920), 60) * (0.65 + 0.35 * lfo_noise(nk, 0.15, rng_r))
+    willow_l = moving_band(nk, rng, 350, 1550, 0.12, q=1.5) * 0.18 * (0.4 + 0.6 * lfo_noise(nk, 0.11, rng)) ** 2
+    willow_r = moving_band(nk, rng_r, 350, 1550, 0.13, q=1.5) * 0.18 * (0.4 + 0.6 * lfo_noise(nk, 0.12, rng_r)) ** 2
+    bed = loop_xfade(np.stack([surf_l * 0.8 + surf_r * 0.2 + willow_l, surf_r * 0.8 + surf_l * 0.2 + willow_r], axis=1), k)
+
+    ev = Mix(dur)
+    t = 0.35
+    while t < dur - 0.3:
+        d = sec(rng.uniform(0.45, 0.95))
+        pan = float(rng.uniform(-0.75, 0.75))
+        lap = bp(colored(d, rng, -3.2), 240, 1400) * swell(d, 0.32, 1.4) * 0.5
+        ev.add(lap, t, float(rng.uniform(0.55, 1.0)), pan=pan)
+        for j in range(int(rng.integers(1, 3))):
+            b = _bubble(rng, float(rng.uniform(240, 560)), float(rng.uniform(0.025, 0.05)), 1.1, 0.18)
+            ev.add(b, t + 0.08 + j * float(rng.uniform(0.09, 0.22)), float(rng.uniform(0.18, 0.38)), pan=pan)
+        t += float(rng.uniform(1.35, 2.75))
+    ev_buf = loop_wrap(reverb(ev.buf, 0.45, 0.16, 3600, 123), n)
+    return bed * 0.75 + ev_buf * 0.85
+
+
+def ward_hush():
+    """安静的向阳病房：极轻柔温暖的通风底噪与室内空气感，久听不累。"""
+    rng = rng_for("ward_hush")
+    rng_r = rng_for("ward_hush_r")
+    dur, k = 18.0, 3.0
+    n = sec(dur + k)
+    tt = times(n)
+    body_l = hp(lp(colored(n, rng, -6.0), 260), 45) * (0.9 + 0.1 * lfo_noise(n, 0.08, rng))
+    body_r = hp(lp(colored(n, rng_r, -6.0), 260), 45) * (0.9 + 0.1 * lfo_noise(n, 0.09, rng_r))
+    air_l = bp(colored(n, rng, -4.5), 240, 780) * 0.18 * (0.85 + 0.15 * lfo_noise(n, 0.07, rng))
+    air_r = bp(colored(n, rng_r, -4.5), 240, 780) * 0.18 * (0.85 + 0.15 * lfo_noise(n, 0.07, rng_r))
+    # 极轻的室内温暖共振底（避免 50 Hz 刺耳电流感）
+    warm_hum = (np.sin(TAU * 100.0 * tt) * 0.025 + np.sin(TAU * 150.0 * tt + 0.7) * 0.012) * (0.85 + 0.15 * lfo_noise(n, 0.06, rng))
+    l = body_l + air_l + warm_hum
+    r = body_r + air_r + warm_hum
+    return loop_xfade(lp(np.stack([l * 0.8 + r * 0.2, r * 0.8 + l * 0.2], axis=1), 1100), k)
+
+
+def station_hum():
+    """黄昏远城与车站：温暖的都市远景空气与轻柔铁道接触网低鸣。"""
+    rng = rng_for("station_hum")
+    rng_r = rng_for("station_hum_r")
+    dur, k = 20.0, 3.5
+    n = sec(dur + k)
+    tt = times(n)
+    low_l = hp(lp(colored(n, rng, -5.5), 220), 40) * (0.82 + 0.18 * lfo_noise(n, 0.1, rng))
+    low_r = hp(lp(colored(n, rng_r, -5.5), 220), 40) * (0.82 + 0.18 * lfo_noise(n, 0.11, rng_r))
+    city_l = bp(colored(n, rng, -4.0), 200, 1200) * 0.30 * (0.7 + 0.3 * lfo_noise(n, 0.13, rng))
+    city_r = bp(colored(n, rng_r, -4.0), 200, 1200) * 0.30 * (0.7 + 0.3 * lfo_noise(n, 0.14, rng_r))
+    rail_mod = 0.72 + 0.28 * np.sin(TAU * 0.09 * tt + 0.4)
+    rail_hum = (np.sin(TAU * 100.0 * tt) * 0.05 + np.sin(TAU * 150.0 * tt + 1.1) * 0.025 + np.sin(TAU * 220.0 * tt + 2.0) * 0.015) * rail_mod
+    l = low_l + city_l + rail_hum
+    r = low_r + city_r + rail_hum * 0.96
+    return loop_xfade(lp(np.stack([l * 0.78 + r * 0.22, r * 0.78 + l * 0.22], axis=1), 1600), k)
+
+
 LOOPS = {
     "air_day": air_day, "air_night": air_night, "crickets": crickets, "cicada": cicada, "river": river,
     "roof_wind": roof_wind, "sizzle": sizzle, "hallway": hallway_tone, "clock": clock,
     "radio": radio_xiangsheng, "school_din": school_din, "traffic": traffic_modern,
     "rain_light": lambda: rain(False), "rain_heavy": lambda: rain(True), "rain_in": rain_indoor, "snow_hush": snow_hush,
+    "sea_surf": sea_surf, "creek_babble": creek_babble, "field_breeze": field_breeze,
+    "lake_lap": lake_lap, "ward_hush": ward_hush, "station_hum": station_hum,
 }
 
 
@@ -923,6 +1063,223 @@ def bowl_clink():
     return far(mx.buf, 0.15, 0.4, 89)
 
 
+# ============================================================ 扩展场景单发 ====
+
+def seagull(variant: int = 0):
+    """海边远处的海鸥叫：带柔和滑音与轻微沙哑气声，叠一层开阔港湾回声。"""
+    rng = rng_for("gull%d" % variant)
+    mx = Mix(3.8 if variant == 0 else 4.2)
+    if variant == 0:
+        calls = [(0.06, 0.56, 1780.0, 1220.0, 0.85, -0.25), (0.98, 0.68, 1920.0, 1180.0, 0.95, 0.15)]
+    else:
+        calls = [(0.05, 0.24, 1650.0, 1480.0, 0.65, -0.45), (0.38, 0.26, 1760.0, 1540.0, 0.72, -0.15),
+                 (0.76, 0.72, 2060.0, 1210.0, 0.95, 0.25)]
+    for t0, dur, f_hi, f_lo, amp, pan in calls:
+        d = sec(dur)
+        x = np.linspace(0, 1, d)
+        # 先略扬再舒缓下滑，带轻微喉颤
+        f = f_hi + (f_lo - f_hi) * (x ** 1.35) + 120.0 * np.sin(np.pi * np.clip(x / 0.28, 0, 1))
+        f *= cents(16.0 * np.sin(TAU * 13.0 * times(d)) * np.sin(np.pi * x))
+        ph = TAU * np.cumsum(f) / SR
+        tone = np.sin(ph) + 0.34 * np.sin(2 * ph + 0.4) + 0.12 * np.sin(3 * ph + 1.1)
+        rasp = bp(white(d, rng), 1100, 3200) * 0.22
+        env = swell(d, 0.24, 1.15)
+        y = (tone + rasp) * env * amp
+        mx.add(peak(lp(y, 4600), 2800, 0.9, -4.0), t0, 1.0, pan=pan)
+    return echo(far(mx.buf, 0.48, 1.5, 131 + variant), 0.44, 0.32, 0.22, 2100, 2)
+
+
+def rooster():
+    """清晨远村的公鸡打鸣：隔着院墙和早雾传来。"""
+    rng = rng_for("rooster")
+    dur = 2.15
+    n = sec(dur)
+    tt = times(n)
+    # 噢—噢—噢—噢———（四段音高轮廓）
+    t_pts = [0.0, 0.18, 0.28, 0.46, 0.56, 0.72, 0.88, 1.02, 1.68, 2.10]
+    f_pts = [420.0, 610.0, 480.0, 790.0, 560.0, 860.0, 700.0, 820.0, 760.0, 580.0]
+    a_pts = [0.0, 0.72, 0.25, 0.88, 0.30, 0.95, 0.45, 1.0, 0.78, 0.0]
+    f = np.interp(tt, t_pts, f_pts) * cents(18.0 * lfo_noise(n, 9.0, rng))
+    env = np.interp(tt, t_pts, a_pts) ** 1.15
+    ph = TAU * np.cumsum(f) / SR
+    y = np.zeros(n)
+    for k in range(1, 14):
+        fk = f * k
+        # 鸡鸣共鸣峰：约 780 / 1680 / 2750 Hz
+        gain = (1.0 / (1.0 + ((fk - 780.0) / 280.0) ** 2)
+                + 0.75 / (1.0 + ((fk - 1680.0) / 380.0) ** 2)
+                + 0.38 / (1.0 + ((fk - 2750.0) / 480.0) ** 2))
+        y += gain / (k ** 0.45) * np.sin(k * ph + rng.uniform(0, TAU))
+    y += bp(white(n, rng), 900, 3200) * 0.18
+    y = peak(lp(y * env, 4200), 2600, 0.9, -4.0)
+    return echo(far(y, 0.72, 1.6, 135), 0.58, 0.28, 0.18, 1600, 2)
+
+
+def windchime_yard():
+    """檐下玻璃/竹风铃：严格取 D 宫五声（D E F# A B），微风拂过轻轻晃响。"""
+    rng = rng_for("windchime_yard")
+    scale = (74, 76, 78, 81, 83, 86)  # D5 E5 F#5 A5 B5 D6
+    mx = Mix(5.2)
+    t = 0.05
+    count = 5
+    for i in range(count):
+        m = int(scale[int(rng.integers(0, len(scale)))])
+        vel = float(rng.uniform(0.36, 0.62)) * (0.95 - 0.10 * i)
+        dur = float(rng.uniform(1.4, 2.2))
+        pan = float(rng.uniform(-0.48, 0.48))
+        mx.add(inst.windchime(m, dur, vel), t, 0.85, pan=pan)
+        t += float(rng.uniform(0.18, 0.58))
+    return far(mx.buf, 0.18, 0.95, 137)
+
+
+def dog_bark():
+    """远处村巷里的两三声狗吠，闷闷的，不扰人。"""
+    rng = rng_for("dog_bark")
+    mx = Mix(2.8)
+    for t0, p_mul, amp, pan in [(0.06, 1.0, 0.85, -0.35), (0.50, 1.06, 0.95, -0.32), (1.16, 0.94, 0.72, -0.30)]:
+        d = sec(0.24)
+        tt = times(d)
+        x = tt / 0.24
+        f = (340.0 + 210.0 * np.sin(np.pi * np.clip(x * 1.15, 0, 1)) - 110.0 * x) * p_mul
+        ph = TAU * np.cumsum(f) / SR
+        vox = np.zeros(d)
+        for k in range(1, 10):
+            fk = f * k
+            g = (1.0 / (1.0 + ((fk - 500.0) / 180.0) ** 2)
+                 + 0.65 / (1.0 + ((fk - 1150.0) / 260.0) ** 2)
+                 + 0.22 / (1.0 + ((fk - 1950.0) / 360.0) ** 2))
+            vox += g * np.sin(k * ph + rng.uniform(0, TAU))
+        breath = bp(white(d, rng), 350, 1500) * 0.45
+        env = swell(d, 0.22, 1.25)
+        mx.add(lp((vox * 0.6 + breath) * env, 1750), t0, amp, pan=pan)
+    return echo(far(mx.buf, 0.68, 1.4, 139), 0.36, 0.26, 0.16, 1200, 2)
+
+
+def bird_park(variant: int = 0):
+    """公园林间黄鹂似的婉转鸟鸣，比街上的麻雀圆润舒展。"""
+    rng = rng_for("bird_park%d" % variant)
+    mx = Mix(3.4)
+    if variant == 0:
+        notes = [(0.05, 0.16, 1568.0, 1976.0, -0.25), (0.28, 0.22, 2349.0, 1760.0, -0.22),
+                 (0.60, 0.14, 1760.0, 1976.0, -0.20), (0.86, 0.34, 2217.0, 1661.0, -0.18)]
+    else:
+        notes = [(0.08, 0.18, 1760.0, 2349.0, 0.32), (0.34, 0.28, 2349.0, 1976.0, 0.30),
+                 (0.88, 0.15, 1661.0, 1976.0, 0.28), (1.10, 0.30, 1976.0, 1480.0, 0.26)]
+    for t0, dur, f0, f1, pan in notes:
+        d = sec(dur)
+        tt = times(d)
+        x = tt / dur
+        f = f0 + (f1 - f0) * (x ** 0.85) + 45.0 * np.sin(TAU * 22.0 * tt) * np.sin(np.pi * x)
+        ph = TAU * np.cumsum(f) / SR
+        y = (np.sin(ph) + 0.18 * np.sin(2 * ph + 0.5)) * swell(d, 0.32, 1.1)
+        y += bp(white(d, rng), 1400, 3400) * swell(d, 0.2, 1.5) * 0.04
+        mx.add(lp(y, 4800), t0, float(rng.uniform(0.75, 1.0)), pan=pan)
+    return far(mx.buf, 0.36, 0.95, 141 + variant)
+
+
+def kettle_steam():
+    """医院开水房/出租屋走廊的热水壶蒸汽嘶嘶声，接一段倒水进暖瓶。"""
+    rng = rng_for("kettle_steam")
+    mx = Mix(3.8)
+    d_steam = sec(2.3)
+    env_s = swell(d_steam, 0.42, 1.2)
+    hiss = bp(colored(d_steam, rng, -1.8), 1200, 5200) * env_s * 0.42
+    whistle = reson(white(d_steam, rng), 1920.0, 14.0, 0.35) * env_s ** 1.6 * 0.28
+    mx.add(peak(hiss + whistle, 3000, 0.9, -4.0), 0.04, 0.9, pan=-0.15)
+
+    d_pour = sec(1.6)
+    pour = moving_band(d_pour, rng, 520, 2300, 1.1, q=2.2) * swell(d_pour, 0.35, 1.0) * 0.42
+    pour += bp(white(d_pour, rng), 700, 2800) * swell(d_pour, 0.35, 1.1) * 0.18
+    mx.add(pour, 1.9, 0.72, pan=0.12)
+    for j in range(6):
+        b = _bubble(rng, float(rng.uniform(360 + j * 45, 580 + j * 65)), 0.032, 1.35, 0.2)
+        mx.add(b, 2.05 + j * 0.21 + float(rng.uniform(0, 0.05)), 0.25, pan=0.12)
+    return far(mx.buf, 0.40, 0.85, 145)
+
+
+def cart_wheel():
+    """医院走廊里推车橡胶轮轻轻滚过去，从左到右，带缝隙微响。"""
+    rng = rng_for("cart_wheel")
+    dur = 4.6
+    n = sec(dur)
+    tt = times(n)
+    env = swell(n, 0.48, 1.45)
+    pan_curve = np.linspace(-0.78, 0.78, n)
+    ang = (pan_curve + 1.0) * np.pi / 4.0
+
+    rumble = lp(colored(n, rng, -5.0), 260) * 0.72 + bp(colored(n, rng, -3.5), 260, 880) * 0.26
+    rumble *= (0.85 + 0.15 * np.sin(TAU * 3.1 * tt)) * env
+    stereo = np.stack([rumble * np.cos(ang), rumble * np.sin(ang)], axis=1)
+
+    mx = Mix(dur + 0.4)
+    mx.add(stereo, 0.0, 1.0)
+    t = 0.32
+    while t < dur - 0.35:
+        pos = np.clip(t / dur, 0.0, 1.0)
+        g = float(np.sin(np.pi * pos) ** 1.3)
+        pan = -0.78 + 1.56 * pos
+        bump = modal(sec(0.14), [135, 290, 620], [0.025, 0.016, 0.01], [1.0, 0.55, 0.25], rng, 0.002)
+        tray = modal(sec(0.14), [2450, 3820], [0.03, 0.018], [0.14, 0.08], rng, 0.001)
+        mx.add(lp(bump + tray * 0.4, 3800), t, g * 0.48, pan=pan)
+        t += float(rng.uniform(0.78, 0.96))
+    return far(mx.buf, 0.52, 1.35, 147)
+
+
+def train_pass():
+    """新海诚式黄昏高架通勤列车：从左向右驶过，带「咯噔—咯噔」铁轨节拍与轻柔电笛嗡鸣。"""
+    rng = rng_for("train_pass")
+    dur = 9.0
+    n = sec(dur)
+    tt = times(n)
+    env = swell(n, 0.45, 1.55)
+    pan_curve = np.linspace(-0.92, 0.92, n)
+    ang = (pan_curve + 1.0) * np.pi / 4.0
+
+    # 车体风噪与钢轮滚鸣
+    rush = hp(lp(colored(n, rng, -5.0), 280), 42) * 0.85 + bp(colored(n, rng, -3.2), 280, 1450) * 0.42
+    # 轻微牵引电机谐音，带接近→远离的多普勒下滑
+    dop = cents(24.0 * (1.0 - 2.0 * np.clip(tt / dur, 0.0, 1.0)))
+    ph_t = TAU * np.cumsum(380.0 * dop) / SR
+    traction = (np.sin(ph_t) * 0.09 + np.sin(1.5 * ph_t + 0.5) * 0.04) * (env ** 1.3)
+    body = (rush * env + traction)
+    stereo = np.stack([body * np.cos(ang), body * np.sin(ang)], axis=1)
+
+    mx = Mix(dur + 0.5)
+    mx.add(stereo, 0.0, 1.0)
+    # 经典「咯噔—咯噔」双转向架过接缝节奏
+    t = 0.65
+    while t < dur - 0.85:
+        for off, scale in ((0.0, 1.0), (0.16, 0.78)):
+            ti = t + off
+            pos = float(np.clip(ti / dur, 0.0, 1.0))
+            g = float(np.sin(np.pi * pos) ** 1.25)
+            pan = -0.92 + 1.84 * pos
+            clack = modal(sec(0.11), [185, 455, 970, 1650], [0.032, 0.022, 0.014, 0.008],
+                          [1.0, 0.72, 0.42, 0.22], rng, 0.002)
+            mx.add(lp(clack, 2800), ti, g * scale * 0.68, pan=pan)
+        t += 0.78
+    return far(mx.buf, 0.40, 1.25, 149)
+
+
+def bball_bounce():
+    """操场水泥地上的篮球拍击声：节奏分明，带空旷操场空气感。"""
+    rng = rng_for("bball_bounce")
+    mx = Mix(4.8)
+    hits = [0.06, 0.56, 1.04, 1.49, 1.89, 2.26, 2.68, 3.24, 3.86]
+    for i, t0 in enumerate(hits):
+        d = sec(0.26)
+        tt = times(d)
+        f = 76.0 + 48.0 * np.exp(-tt / 0.024)
+        thump = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-tt / 0.068)
+        hollow = np.sin(TAU * 184.0 * tt + 0.4) * np.exp(-tt / 0.042) * 0.28
+        slap = bp(white(d, rng), 450, 1950) * np.exp(-tt / 0.012) * 0.48
+        y = lp(thump + hollow + slap, 2400)
+        amp = float(rng.uniform(0.76, 1.0)) * (1.0 if i < 7 else 0.82 - 0.1 * (i - 7))
+        pan = -0.24 + 0.055 * i
+        mx.add(y, t0, amp, pan=pan)
+    return echo(far(mx.buf, 0.36, 1.05, 151), 0.34, 0.22, 0.12, 1600, 1)
+
+
 SHOTS = {
     "bell_a": lambda: far(bell("a"), 0.3, 0.8, 91), "bell_b": lambda: far(bell("b", 1.06), 0.35, 0.8, 92),
     "bell_c": lambda: far(bell("c", 0.94), 0.3, 0.8, 93),
@@ -940,6 +1297,11 @@ SHOTS = {
     "snow_step_a": lambda: snow_steps(0), "snow_step_b": lambda: snow_steps(1),
     "snow_fall_a": lambda: snow_fall(0), "snow_fall_b": lambda: snow_fall(1),
     "leaf_a": lambda: leaf_gust(0), "leaf_b": lambda: leaf_gust(1),
+    "gull_a": lambda: seagull(0), "gull_b": lambda: seagull(1),
+    "rooster": rooster, "windchime_yard": windchime_yard, "dog_bark": dog_bark,
+    "bird_park_a": lambda: bird_park(0), "bird_park_b": lambda: bird_park(1),
+    "kettle_steam": kettle_steam, "cart_wheel": cart_wheel,
+    "train_pass": train_pass, "bball_bounce": bball_bounce,
 }
 
 

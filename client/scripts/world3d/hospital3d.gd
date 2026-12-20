@@ -35,6 +35,12 @@ const MERGE := {
 var _water_mat: ShaderMaterial
 var _steams: Array = []         ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
 var _curtains: Array = []       ## [MeshInstance3D, 基准旋转 Z, 相位]
+var _dust_motes: Array = []     ## [MeshInstance3D, 基准位置, 相位, 水平振幅, 竖直振幅, 材质索引]
+var _dust_mats: Array = []      ## [StandardMaterial3D]（共用材质，按相位与昼夜调节透明度）
+var _barge: Node3D
+var _barge_lamp_mats: Array = [] ## [StandardMaterial3D]（船舱灯与航标灯，仅自发光不加点光源）
+var _barge_wake: MeshInstance3D
+var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
 var _t := 0.0
 
 
@@ -59,7 +65,10 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_lobby_era_monitors()
 	_boiler_steam()
 	_ward_curtains()
+	_ward_dust()
 	_river_outside()
+	_river_barge()
+	_seasonal_props()
 	_add_lamps()
 	_quiet_shadows(self)
 	set_look(look)
@@ -461,6 +470,239 @@ func _river_outside() -> void:
 	_commit(self, false)
 
 
+func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _ward_dust() -> void:
+	# 病房窗前光束里缓慢浮动的暖金细尘（白天柔和可见，夜里随路灯值渐暗）
+	for m_idx: int in 3:
+		var dm := StandardMaterial3D.new()
+		dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		dm.albedo_color = Color(1.0, 0.93, 0.74, 0.42)
+		_dust_mats.append(dm)
+	var mote_mesh := Kit.ellipsoid(Vector3(0.022, 0.022, 0.022), 6, 4)
+	for i: int in 12:
+		var mat_idx: int = i % 3
+		var base := Vector3(
+			_rng.randf_range(20.6, 26.2),
+			_rng.randf_range(1.18, 2.68),
+			_rng.randf_range(-2.42, -0.96)
+		)
+		var mi := _add_mesh(self, mote_mesh, _dust_mats[mat_idx], base)
+		var sc: float = _rng.randf_range(0.75, 1.35)
+		mi.scale = Vector3.ONE * sc
+		_dust_motes.append([mi, base, _rng.randf() * TAU, _rng.randf_range(0.08, 0.18), _rng.randf_range(0.06, 0.14), mat_idx])
+
+
+func _river_barge() -> void:
+	# 病房窗外缓慢滑过的海河货驳/渡轮（Z = -27.5，紧贴水面 WY，仅自发光船灯无点光源）
+	_barge = Node3D.new()
+	_barge.position = Vector3(21.8, WY, -27.5)
+	add_child(_barge)
+
+	var hull_mat := Kit.mat(Color("#364552"), 0.72, 0.15)
+	var deck_mat := Kit.mat(Color("#5b6166"), 0.85, 0.08)
+	var cabin_mat := Kit.mat(Color("#ece6da"), 0.78, 0.0)
+	var trim_mat := Kit.mat(Color("#3d6a88"), 0.65, 0.05)
+	var tarp_mat := Kit.mat(Color("#8d7f6a"), 0.88, 0.0)
+	var rail_mat := Kit.mat(Color("#cfd5d8"), 0.5, 0.25)
+
+	var lamp_cabin := StandardMaterial3D.new()
+	lamp_cabin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lamp_cabin.albedo_color = Color("#ffdea0")
+	_barge_lamp_mats.append(lamp_cabin)
+
+	var lamp_nav := StandardMaterial3D.new()
+	lamp_nav.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lamp_nav.albedo_color = Color("#ffb866")
+	_barge_lamp_mats.append(lamp_nav)
+
+	# 船体与略抬高的船头（朝 +X 方向缓慢行驶）
+	_add_mesh(_barge, Kit.box(Vector3(3.2, 0.48, 1.06)), hull_mat, Vector3(-0.1, 0.10, 0.0))
+	_add_mesh(_barge, Kit.box(Vector3(0.68, 0.44, 0.86)), hull_mat, Vector3(1.62, 0.14, 0.0), Vector3(0.0, 0.0, 0.12))
+	_add_mesh(_barge, Kit.box(Vector3(0.42, 0.36, 0.58)), hull_mat, Vector3(1.98, 0.18, 0.0), Vector3(0.0, 0.0, 0.20))
+	_add_mesh(_barge, Kit.box(Vector3(3.3, 0.08, 1.12)), deck_mat, Vector3(-0.08, 0.36, 0.0))
+	_add_mesh(_barge, Kit.box(Vector3(3.32, 0.08, 0.05)), trim_mat, Vector3(-0.08, 0.24, 0.54))
+	# 货舱帆布盖板
+	_add_mesh(_barge, Kit.box(Vector3(1.45, 0.32, 0.78)), tarp_mat, Vector3(0.68, 0.54, 0.0))
+	_add_mesh(_barge, Kit.box(Vector3(1.38, 0.08, 0.70)), deck_mat, Vector3(0.68, 0.72, 0.0))
+	# 驾驶舱与桅杆
+	_add_mesh(_barge, Kit.box(Vector3(1.16, 0.66, 0.82)), cabin_mat, Vector3(-0.85, 0.72, 0.0))
+	_add_mesh(_barge, Kit.box(Vector3(1.30, 0.08, 0.94)), trim_mat, Vector3(-0.85, 1.07, 0.0))
+	_add_mesh(_barge, Kit.box(Vector3(0.05, 0.62, 0.05)), rail_mat, Vector3(-0.92, 1.40, 0.0))
+	# 暖色船舱窗带与船头/桅杆小灯（仅自发光网格）
+	_add_mesh(_barge, Kit.box(Vector3(0.86, 0.22, 0.04)), lamp_cabin, Vector3(-0.84, 0.78, 0.42))
+	_add_mesh(_barge, Kit.box(Vector3(0.04, 0.22, 0.52)), lamp_cabin, Vector3(-0.26, 0.78, 0.0))
+	_add_mesh(_barge, Kit.ellipsoid(Vector3(0.055, 0.055, 0.055), 8, 6), lamp_nav, Vector3(-0.92, 1.72, 0.0))
+	_add_mesh(_barge, Kit.ellipsoid(Vector3(0.048, 0.048, 0.048), 8, 6), lamp_nav, Vector3(2.08, 0.42, 0.0))
+
+	# 船尾柔和白色尾波
+	var wake_mat := StandardMaterial3D.new()
+	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wake_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	wake_mat.albedo_color = Color(0.90, 0.95, 0.98, 0.24)
+	_barge_wake = _add_mesh(_barge, Kit.box(Vector3(2.2, 0.02, 0.72)), wake_mat, Vector3(-2.72, 0.04, 0.0))
+
+
+func _seasonal_props() -> void:
+	# --- 病房窗台玻璃花瓶（避开 x=21.68 / 23.5 竖棂，坐在 Y=0.96 窗台面上）---
+	var vp := Vector3(22.55, 0.96, -2.79)
+	var glass_mat := StandardMaterial3D.new()
+	glass_mat.albedo_color = Color(0.76, 0.90, 0.92, 0.44)
+	glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_mat.roughness = 0.08
+	glass_mat.metallic_specular = 0.85
+	var water_in := StandardMaterial3D.new()
+	water_in.albedo_color = Color(0.58, 0.82, 0.88, 0.38)
+	water_in.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_in.roughness = 0.05
+	var st_vase := SurfaceTool.new()
+	st_vase.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_vase, Vector3(0.0, 0.0, 0.0), 0.052, 0.072, 0.14, 12)
+	Kit.cyl_into(st_vase, Vector3(0.0, 0.14, 0.0), 0.072, 0.036, 0.10, 12)
+	Kit.cyl_into(st_vase, Vector3(0.0, 0.24, 0.0), 0.036, 0.048, 0.05, 12)
+	st_vase.generate_normals()
+	_add_mesh(self, st_vase.commit(), glass_mat, vp)
+	var st_w := SurfaceTool.new()
+	st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_w, Vector3(0.0, 0.015, 0.0), 0.044, 0.062, 0.11, 10)
+	st_w.generate_normals()
+	_add_mesh(self, st_w.commit(), water_in, vp)
+
+	# --- 床头柜二号上的白底蓝边搪瓷果盘（错开原有橘子与输液架）---
+	var pp := Vector3(24.88, 0.68, -2.50)
+	var enamel_w := Kit.mat(Color("#f4f2ea"), 0.26, 0.05)
+	var enamel_rim := Kit.mat(Color("#36648b"), 0.32, 0.1)
+	var st_plate := SurfaceTool.new()
+	st_plate.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_plate, Vector3(0.0, 0.0, 0.0), 0.078, 0.098, 0.022, 14)
+	st_plate.generate_normals()
+	_add_mesh(self, st_plate.commit(), enamel_w, pp)
+	var st_rim := SurfaceTool.new()
+	st_rim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.cyl_into(st_rim, Vector3(0.0, 0.020, 0.0), 0.098, 0.101, 0.008, 14)
+	st_rim.generate_normals()
+	_add_mesh(self, st_rim.commit(), enamel_rim, pp)
+
+	# 季节共用材质
+	var twig_mat := Kit.mat(Color("#4c382c"), 0.9)
+	var stem_mat := Kit.mat(Color("#4b7840"), 0.82)
+	var leaf_mat := Kit.mat(Color("#5d8c46"), 0.8)
+
+	# 春：桃花枝 + 草莓/青梅果盘
+	var spr := Node3D.new()
+	add_child(spr)
+	var pk_a := Kit.mat(Color("#f49cb5"), 0.72)
+	var pk_b := Kit.mat(Color("#ffdce6"), 0.72)
+	for br: Array in [[-0.08, 0.56, 0.02, -0.22], [0.02, 0.62, -0.02, 0.06], [0.10, 0.54, 0.03, 0.28]]:
+		var bx_end: float = float(br[0])
+		var by_end: float = float(br[1])
+		var bz_end: float = float(br[2])
+		var st_t := SurfaceTool.new()
+		st_t.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.tube_into(st_t, PackedVector3Array([vp + Vector3(0.0, 0.12, 0.0), vp + Vector3(bx_end * 0.45, 0.34, bz_end * 0.5), vp + Vector3(bx_end, by_end, bz_end)]), 0.007, 5)
+		st_t.generate_normals()
+		_add_mesh(spr, st_t.commit(), twig_mat, Vector3.ZERO)
+		for k: int in 4:
+			var frac: float = 0.42 + float(k) * 0.18
+			var bpos := vp + Vector3(bx_end * frac + _rng.randf_range(-0.025, 0.025), 0.22 + (by_end - 0.22) * frac + _rng.randf_range(-0.015, 0.02), bz_end * frac + _rng.randf_range(-0.02, 0.02))
+			_add_mesh(spr, Kit.ellipsoid(Vector3(0.026, 0.024, 0.022), 7, 5), pk_a if k % 2 == 0 else pk_b, bpos)
+	_add_mesh(spr, Kit.ellipsoid(Vector3(0.036, 0.034, 0.036), 8, 6), Kit.mat(Color("#f2b2a4"), 0.55), pp + Vector3(-0.028, 0.048, -0.01))
+	_add_mesh(spr, Kit.ellipsoid(Vector3(0.032, 0.030, 0.032), 8, 6), Kit.mat(Color("#88b868"), 0.48), pp + Vector3(0.030, 0.045, 0.012))
+	_add_mesh(spr, Kit.ellipsoid(Vector3(0.028, 0.027, 0.028), 8, 6), Kit.mat(Color("#e86268"), 0.45), pp + Vector3(0.002, 0.044, -0.030))
+	_season_nodes.append([spr, ["spring"]])
+
+	# 夏：向日葵 + 西瓜角/樱桃果盘
+	var sum := Node3D.new()
+	add_child(sum)
+	var sun_petal := Kit.mat(Color("#f6c93b"), 0.68)
+	var sun_core := Kit.mat(Color("#4c301c"), 0.88)
+	for sf: Array in [[-0.08, 0.54, 0.02], [0.06, 0.60, 0.04]]:
+		var sx: float = float(sf[0])
+		var sy: float = float(sf[1])
+		var sz: float = float(sf[2])
+		var st_s := SurfaceTool.new()
+		st_s.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.tube_into(st_s, PackedVector3Array([vp + Vector3(0.0, 0.10, 0.0), vp + Vector3(sx * 0.5, 0.34, sz * 0.5), vp + Vector3(sx, sy, sz)]), 0.010, 5)
+		st_s.generate_normals()
+		_add_mesh(sum, st_s.commit(), stem_mat, Vector3.ZERO)
+		var head := vp + Vector3(sx, sy, sz + 0.015)
+		_add_mesh(sum, Kit.ellipsoid(Vector3(0.085, 0.085, 0.024), 10, 6), sun_petal, head, Vector3(-0.18, 0.0, 0.0))
+		_add_mesh(sum, Kit.ellipsoid(Vector3(0.046, 0.046, 0.028), 8, 6), sun_core, head + Vector3(0.0, 0.0, 0.012), Vector3(-0.18, 0.0, 0.0))
+		_add_mesh(sum, Kit.ellipsoid(Vector3(0.048, 0.020, 0.026), 7, 5), leaf_mat, vp + Vector3(sx * 0.62, 0.38, sz + 0.02), Vector3(0.0, 0.0, -0.5 if sx < 0.0 else 0.5))
+	_add_mesh(sum, Kit.box(Vector3(0.085, 0.036, 0.055)), Kit.mat(Color("#ea5250"), 0.55), pp + Vector3(-0.012, 0.042, 0.0), Vector3(0.0, 0.35, 0.0))
+	_add_mesh(sum, Kit.box(Vector3(0.088, 0.012, 0.058)), Kit.mat(Color("#4c823d"), 0.6), pp + Vector3(-0.012, 0.024, 0.0), Vector3(0.0, 0.35, 0.0))
+	_add_mesh(sum, Kit.ellipsoid(Vector3(0.022, 0.022, 0.022), 7, 5), Kit.mat(Color("#b82430"), 0.32), pp + Vector3(0.042, 0.040, -0.022))
+	_add_mesh(sum, Kit.ellipsoid(Vector3(0.020, 0.020, 0.020), 7, 5), Kit.mat(Color("#cc2c36"), 0.32), pp + Vector3(0.034, 0.038, 0.024))
+	_season_nodes.append([sum, ["summer"]])
+
+	# 秋：金黄秋菊 + 秋梨/柿子果盘
+	var aut := Node3D.new()
+	add_child(aut)
+	var ch_a := Kit.mat(Color("#e3a22e"), 0.72)
+	var ch_b := Kit.mat(Color("#f4cf6a"), 0.72)
+	var ch_c := Kit.mat(Color("#f6e7c2"), 0.76)
+	for cf: Array in [[-0.09, 0.50, 0.03, 0], [0.0, 0.58, 0.01, 1], [0.09, 0.49, 0.04, 2]]:
+		var cx: float = float(cf[0])
+		var cy: float = float(cf[1])
+		var cz: float = float(cf[2])
+		var c_idx: int = int(cf[3])
+		var st_c := SurfaceTool.new()
+		st_c.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.tube_into(st_c, PackedVector3Array([vp + Vector3(0.0, 0.11, 0.0), vp + Vector3(cx, cy, cz)]), 0.008, 5)
+		st_c.generate_normals()
+		_add_mesh(aut, st_c.commit(), stem_mat, Vector3.ZERO)
+		var fmat: Material = ch_a if c_idx == 0 else (ch_b if c_idx == 1 else ch_c)
+		_add_mesh(aut, Kit.ellipsoid(Vector3(0.056, 0.048, 0.052), 9, 7), fmat, vp + Vector3(cx, cy + 0.01, cz))
+		_add_mesh(aut, Kit.ellipsoid(Vector3(0.032, 0.030, 0.032), 7, 5), ch_a if c_idx != 0 else ch_b, vp + Vector3(cx + 0.025, cy - 0.015, cz + 0.024))
+	_add_mesh(aut, Kit.ellipsoid(Vector3(0.036, 0.044, 0.036), 8, 6), Kit.mat(Color("#d8a43b"), 0.46), pp + Vector3(-0.026, 0.054, -0.008))
+	_add_mesh(aut, Kit.ellipsoid(Vector3(0.036, 0.028, 0.036), 8, 6), Kit.mat(Color("#e06828"), 0.44), pp + Vector3(0.032, 0.044, 0.012))
+	_season_nodes.append([aut, ["autumn"]])
+
+	# 冬：红腊梅枝 + 砂糖橘/红苹果果盘
+	var win := Node3D.new()
+	add_child(win)
+	var plum_a := Kit.mat(Color("#b83230"), 0.62)
+	var plum_b := Kit.mat(Color("#dc4c3f"), 0.60)
+	var plum_c := Kit.mat(Color("#e6b65a"), 0.55)
+	for wb: Array in [[-0.10, 0.56, 0.02], [0.01, 0.64, -0.01], [0.11, 0.52, 0.04]]:
+		var wx: float = float(wb[0])
+		var wy: float = float(wb[1])
+		var wz: float = float(wb[2])
+		var st_b := SurfaceTool.new()
+		st_b.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Kit.tube_into(st_b, PackedVector3Array([vp + Vector3(0.0, 0.11, 0.0), vp + Vector3(wx * 0.4, 0.35, wz * 0.4), vp + Vector3(wx, wy, wz)]), 0.007, 5)
+		st_b.generate_normals()
+		_add_mesh(win, st_b.commit(), twig_mat, Vector3.ZERO)
+		for k: int in 4:
+			var frac: float = 0.46 + float(k) * 0.17
+			var ppos := vp + Vector3(wx * frac + _rng.randf_range(-0.024, 0.024), 0.24 + (wy - 0.24) * frac + _rng.randf_range(-0.018, 0.022), wz * frac + _rng.randf_range(-0.018, 0.018))
+			_add_mesh(win, Kit.ellipsoid(Vector3(0.022, 0.020, 0.020), 7, 5), plum_a if k % 2 == 0 else plum_b, ppos)
+			if k == 2:
+				_add_mesh(win, Kit.ellipsoid(Vector3(0.011, 0.011, 0.011), 6, 4), plum_c, ppos + Vector3(0.0, 0.0, 0.016))
+	_add_mesh(win, Kit.ellipsoid(Vector3(0.036, 0.034, 0.036), 8, 6), Kit.mat(Color("#b83430"), 0.40), pp + Vector3(-0.026, 0.048, -0.008))
+	_add_mesh(win, Kit.ellipsoid(Vector3(0.030, 0.026, 0.030), 8, 6), Kit.mat(Color("#eb8c2c"), 0.48), pp + Vector3(0.030, 0.042, 0.014))
+	_add_mesh(win, Kit.ellipsoid(Vector3(0.028, 0.024, 0.028), 8, 6), Kit.mat(Color("#f0a238"), 0.48), pp + Vector3(0.014, 0.040, -0.028))
+	_season_nodes.append([win, ["winter"]])
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	for s in _season_nodes:
+		(s[0] as Node3D).visible = (s[1] as Array).has(season)
+
+
 func _add_lamps() -> void:
 	# 严格 8 盏灯
 	_add_lamp(Vector3(1.8, 3.1, -1.1), Color(0.95, 0.98, 0.96), 6.8, 1.35, 0.35)
@@ -492,6 +734,11 @@ func tick(delta: float, cam_x: float) -> void:
 			return absf((a[0] as Node3D).position.x - cam_x) < absf((b[0] as Node3D).position.x - cam_x))
 		for i in range(MAX_LAMPS, near.size()):
 			near[i][1] = 0.0
+	var lamp_on := 0.0
+	if stage != null:
+		var lo_v: Variant = stage.get("_lamp_on")
+		if lo_v is float or lo_v is int:
+			lamp_on = clampf(float(lo_v), 0.0, 1.0)
 	# 开水房白气缓缓升腾、膨大并淡出
 	for st in _steams:
 		var mi: MeshInstance3D = st[0]
@@ -511,13 +758,55 @@ func tick(delta: float, cam_x: float) -> void:
 		var base_r: float = float(c[1])
 		var cph: float = float(c[2])
 		cmi.rotation.z = base_r + sin(_t * 0.95 + cph) * 0.036
-	# 同步窗外海河天色（空安全）
+	# 病房窗前光束暖尘缓缓浮动（夜里随 _lamp_on 渐暗）
+	var mote_day: float = clampf(1.0 - lamp_on * 0.84, 0.10, 1.0)
+	for m_idx: int in _dust_mats.size():
+		var dm: StandardMaterial3D = _dust_mats[m_idx]
+		var tw: float = 0.65 + 0.35 * sin(_t * 1.35 + float(m_idx) * 2.1)
+		dm.albedo_color = Color(1.0, 0.93, 0.74, 0.44 * mote_day * tw)
+	for m_item in _dust_motes:
+		var mmi: MeshInstance3D = m_item[0]
+		var mbase: Vector3 = m_item[1]
+		var mph: float = float(m_item[2])
+		var ampx: float = float(m_item[3])
+		var ampy: float = float(m_item[4])
+		mmi.position = mbase + Vector3(sin(_t * 0.45 + mph) * ampx, cos(_t * 0.36 + mph * 1.3) * ampy, sin(_t * 0.3 + mph) * 0.05)
+	# 窗外海河货驳缓慢航行、随水微晃、黄昏夜里亮起暖黄船舱小灯
+	if _barge != null:
+		var bx_now: float = fposmod(21.8 - 9.0 + _t * 0.92, 29.0) + 9.0
+		_barge.position = Vector3(bx_now, WY + sin(_t * 1.05) * 0.042, -27.5)
+		_barge.rotation = Vector3(cos(_t * 0.72) * 0.01, 0.0, sin(_t * 0.88) * 0.014)
+		if _barge_wake != null:
+			_barge_wake.scale = Vector3(0.92 + 0.12 * sin(_t * 2.4), 1.0, 0.94 + 0.10 * cos(_t * 1.9))
+		if _barge_lamp_mats.size() >= 2:
+			var glow_k: float = lerpf(0.58, 1.35, lamp_on)
+			(_barge_lamp_mats[0] as StandardMaterial3D).albedo_color = Color(1.0 * glow_k, 0.82 * glow_k, 0.46 * glow_k)
+			(_barge_lamp_mats[1] as StandardMaterial3D).albedo_color = Color(1.0 * glow_k, 0.68 * glow_k, 0.32 * glow_k)
+	# 同步窗外海河天色（兼容 ProceduralSkyMaterial 与 PR #128 ShaderMaterial）
 	if stage != null and _water_mat != null:
 		var sk_v: Variant = stage.get("sky")
 		if sk_v is ProceduralSkyMaterial:
 			var sk: ProceduralSkyMaterial = sk_v as ProceduralSkyMaterial
 			_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
 			_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
+		elif sk_v is ShaderMaterial:
+			var skm: ShaderMaterial = sk_v as ShaderMaterial
+			var hor_v: Variant = skm.get_shader_parameter("horizon")
+			var top_v: Variant = skm.get_shader_parameter("zenith")
+			if hor_v is Color:
+				_water_mat.set_shader_parameter("sky_hor", hor_v as Color)
+			if top_v is Color:
+				_water_mat.set_shader_parameter("sky_top", top_v as Color)
+		else:
+			var sm_v: Variant = stage.get("sky_mat")
+			if sm_v is ShaderMaterial:
+				var sm: ShaderMaterial = sm_v as ShaderMaterial
+				var hor_v2: Variant = sm.get_shader_parameter("horizon")
+				var top_v2: Variant = sm.get_shader_parameter("zenith")
+				if hor_v2 is Color:
+					_water_mat.set_shader_parameter("sky_hor", hor_v2 as Color)
+				if top_v2 is Color:
+					_water_mat.set_shader_parameter("sky_top", top_v2 as Color)
 		var sd_v: Variant = stage.get("sun_dir")
 		if sd_v is Vector3:
 			_water_mat.set_shader_parameter("sun_dir", sd_v as Vector3)

@@ -20,6 +20,16 @@ const R1 := 18.2      ## 广播站小屋右头
 
 var _facade_node: Node3D
 var _class_lamps: Array = []
+var _season := "autumn"
+var _t := 0.0
+var _season_nodes: Dictionary = {}
+var _fans: Array = []
+var _on_air_mat: StandardMaterial3D
+var _pennants: Array = []
+var _drift_spring: Array = []
+var _fireflies: Array = []
+var _firefly_grp: Node3D
+var _firefly_mat: StandardMaterial3D
 
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
@@ -63,6 +73,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_facade()
 	_trees()
 	_era_bits()
+	_dynamic_parts()
 	set_look(look)
 	set_season(season)
 
@@ -321,13 +332,10 @@ func _classroom() -> void:
 	bc("bamboo", Vector3(14.9, 0.18, -4.68), Vector3(0.24, 0.32, 0.06), 0.0, 0.08)
 	bc("metal_green", Vector3(14.6, 0.04, -4.8), Vector3(0.3, 0.06, 0.26), 0.3)
 	cyl("chrome", Vector3(14.35, 0.0, -4.55), 0.13, 0.15, 0.3, 12)
-	# 吊扇
-	for fx in [10.4, 13.0]:
+	# 吊扇吊杆（转轴和扇叶在 _dynamic_parts() 里生成，避免重影）
+	for fx: float in [10.4, 13.0]:
 		cyl("metal_white", Vector3(fx, 2.55, -2.4), 0.012, 0.012, 0.45, 5)
-		cyl("metal_white", Vector3(fx, 2.5, -2.4), 0.09, 0.09, 0.08, 10)
-		for a in 3:
-			bc("metal_white", Vector3(fx, 2.54, -2.4) + Vector3(cos(a * TAU / 3.0), 0, sin(a * TAU / 3.0)) * 0.42, Vector3(0.7, 0.01, 0.1), -a * TAU / 3.0)
-	for lx in [9.6, 13.4]:
+	for lx: float in [9.6, 13.4]:
 		var l := _class_lamp(Vector3(lx, 2.6, -2.0))
 		_class_lamps.append(l)
 
@@ -755,8 +763,372 @@ func set_look(p_look: String) -> void:
 			mi.material_override = _mat("tile_white" if i >= 3 else "school_plaster")
 
 
-## 教室的日光灯：白天开着一点，傍晚到九点（晚自习）全亮，九点以后关
+func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _pennant_mesh(w: float, h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(-w * 0.5, 0.0, 0.0))
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(w * 0.5, 0.0, 0.0))
+	st.set_normal(Vector3.BACK)
+	st.add_vertex(Vector3(0.0, -h, 0.0))
+	return st.commit()
+
+
+func _dynamic_parts() -> void:
+	# 1. 教室两台可旋转三叶吊扇（吊杆在 _classroom() 已建）
+	var fan_mat := Kit.mat(Color("#eaeee9"), 0.42, 0.25)
+	var hub_mat := Kit.mat(Color("#d9ded9"), 0.35, 0.35)
+	var blade_mesh := BoxMesh.new()
+	blade_mesh.size = Vector3(0.46, 0.012, 0.10)
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.09
+	hub_mesh.bottom_radius = 0.09
+	hub_mesh.height = 0.08
+	hub_mesh.radial_segments = 10
+	for fxp: float in [10.4, 13.0]:
+		var rotor := Node3D.new()
+		rotor.position = Vector3(fxp, 2.54, -2.4)
+		add_child(rotor)
+		_mi(hub_mesh, hub_mat, Vector3.ZERO, rotor)
+		for b: int in 3:
+			var ang: float = float(b) * TAU / 3.0
+			var arm := Node3D.new()
+			arm.rotation.y = ang
+			rotor.add_child(arm)
+			var bl := _mi(blade_mesh, fan_mat, Vector3(0.30, 0.0, 0.0), arm)
+			bl.rotation.x = 0.14
+		_fans.append(rotor)
+
+	# 2. 广播站红色播音指示灯（墙上「广播站」旁 + 录音机小红点，零 OmniLight3D）
+	_on_air_mat = StandardMaterial3D.new()
+	_on_air_mat.albedo_color = Color("#ff3b30")
+	_on_air_mat.emission_enabled = true
+	_on_air_mat.emission = Color("#ff2e22")
+	_on_air_mat.emission_energy_multiplier = 1.6
+	_on_air_mat.roughness = 0.25
+	var bezel_mat := Kit.mat(Color("#2b2e33"), 0.45, 0.65)
+	var bezel_mesh := CylinderMesh.new()
+	bezel_mesh.top_radius = 0.068
+	bezel_mesh.bottom_radius = 0.072
+	bezel_mesh.height = 0.04
+	bezel_mesh.radial_segments = 12
+	var bezel := _mi(bezel_mesh, bezel_mat, Vector3(17.56, 2.70, -3.57), self)
+	bezel.rotation.x = PI * 0.5
+	_mi(Kit.ellipsoid(Vector3(0.052, 0.052, 0.036), 12, 8), _on_air_mat, Vector3(17.56, 2.70, -3.545), self)
+	_mi(Kit.ellipsoid(Vector3(0.015, 0.015, 0.010), 8, 6), _on_air_mat, Vector3(16.60, 0.90, -0.985), self)
+
+	# 3. 操场上空随风摆动的彩色运动会三角彩旗串
+	var p0 := Vector3(18.20, 3.55, -3.25)
+	var p1 := Vector3(23.28, 3.35, -3.25)
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.025
+	pole_mesh.bottom_radius = 0.032
+	pole_mesh.height = 3.45
+	pole_mesh.radial_segments = 8
+	_mi(pole_mesh, Kit.mat(Color("#d5d8d4"), 0.45, 0.35), Vector3(23.28, 1.725, -3.25), self)
+	var cord_pts := PackedVector3Array()
+	for i: int in 17:
+		var t: float = float(i) / 16.0
+		var cp: Vector3 = p0.lerp(p1, t)
+		cp.y -= 0.44 * 4.0 * t * (1.0 - t)
+		cord_pts.append(cp)
+	_mi(Kit.tube(cord_pts, 0.008, 4), Kit.mat(Color("#e8e2d4"), 0.9), Vector3.ZERO, self)
+	var p_mesh := _pennant_mesh(0.24, 0.28)
+	var p_cols: Array = [Color("#d94136"), Color("#f0c43c"), Color("#3e7ec4"), Color("#4ea05e"), Color("#e87f35"), Color("#f4f0e6")]
+	var p_mats: Array = []
+	for c_var in p_cols:
+		var pm := Kit.mat(c_var as Color, 0.85)
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		p_mats.append(pm)
+	var pn_count := 13
+	for i: int in pn_count:
+		var t: float = (float(i) + 0.5) / float(pn_count)
+		var pos: Vector3 = p0.lerp(p1, t)
+		pos.y -= 0.44 * 4.0 * t * (1.0 - t)
+		var pv := Node3D.new()
+		pv.position = pos
+		add_child(pv)
+		_mi(p_mesh, p_mats[i % p_mats.size()] as Material, Vector3.ZERO, pv)
+		_pennants.append([pv, float(i) * 0.55])
+
+	# 4. 四季校园节点
+	for s_key: String in ["spring", "summer", "autumn", "winter"]:
+		var grp := Node3D.new()
+		grp.name = "season_" + s_key
+		add_child(grp)
+		_season_nodes[s_key] = grp
+
+	_build_spring(_season_nodes["spring"] as Node3D)
+	_build_summer(_season_nodes["summer"] as Node3D)
+	_build_autumn(_season_nodes["autumn"] as Node3D)
+	_build_winter(_season_nodes["winter"] as Node3D)
+
+
+func _build_spring(parent: Node3D) -> void:
+	# 车棚两侧樱花 / 玉兰花枝框景（Z=-0.65，避开走道 Z=-0.35..0.45）
+	var trunk_mat := Kit.mat(Color("#4f3b2f"), 0.92)
+	var pink_a := Kit.mat(Color("#f4bfd0"), 0.82)
+	var pink_b := Kit.mat(Color("#fce8ee"), 0.82)
+	var mag_w := Kit.mat(Color("#f7f1e6"), 0.80)
+	for side_cfg in [[23.12, -0.68, 1.0, false], [28.88, -0.68, -1.0, true]]:
+		var tx: float = float(side_cfg[0])
+		var tz: float = float(side_cfg[1])
+		var dir: float = float(side_cfg[2])
+		var is_mag: bool = bool(side_cfg[3])
+		var b_pts := PackedVector3Array([
+			Vector3(tx, 0.0, tz),
+			Vector3(tx + dir * 0.06, 1.45, tz + 0.04),
+			Vector3(tx + dir * 0.28, 2.55, tz + 0.14),
+			Vector3(tx + dir * 0.82, 2.92, tz + 0.24),
+		])
+		_mi(Kit.tube(b_pts, 0.085, 7, 0.03), trunk_mat, Vector3.ZERO, parent)
+		var sub_pts := PackedVector3Array([
+			Vector3(tx + dir * 0.20, 2.25, tz + 0.10),
+			Vector3(tx + dir * 0.56, 2.72, tz + 0.30),
+		])
+		_mi(Kit.tube(sub_pts, 0.045, 6, 0.018), trunk_mat, Vector3.ZERO, parent)
+		var clumps: Array = [
+			[Vector3(tx + dir * 0.25, 2.68, tz + 0.12), Vector3(0.42, 0.30, 0.34)],
+			[Vector3(tx + dir * 0.65, 2.95, tz + 0.22), Vector3(0.46, 0.32, 0.36)],
+			[Vector3(tx + dir * 0.92, 2.78, tz + 0.26), Vector3(0.34, 0.25, 0.28)],
+			[Vector3(tx + dir * 0.04, 2.86, tz - 0.06), Vector3(0.38, 0.28, 0.32)],
+			[Vector3(tx + dir * 0.54, 2.68, tz + 0.34), Vector3(0.32, 0.24, 0.26)],
+		]
+		for ci: int in clumps.size():
+			var c_arr: Array = clumps[ci]
+			var bm: Material = mag_w if (is_mag and ci % 2 == 0) else (pink_a if ci % 2 == 0 else pink_b)
+			_mi(Kit.ellipsoid(c_arr[1] as Vector3, 10, 7), bm, c_arr[0] as Vector3, parent)
+
+	# 地面散落春花花瓣（远离走道）
+	var petal_mesh := BoxMesh.new()
+	petal_mesh.size = Vector3(0.048, 0.008, 0.032)
+	for i: int in 24:
+		var px: float = _rng.randf_range(22.8, 28.9)
+		var pz: float = _rng.randf_range(-0.92, -0.46)
+		var fp := _mi(petal_mesh, pink_a if i % 2 == 0 else pink_b, Vector3(px, 0.011, pz), parent)
+		fp.rotation.y = _rng.randf() * TAU
+
+	# 飘落的春花花瓣
+	for i: int in 20:
+		var bx_p: float = _rng.randf_range(2.0, 28.5)
+		var by_p: float = _rng.randf_range(1.0, 4.2)
+		var bz_p: float = _rng.randf_range(-6.0, -0.65)
+		var dp := _mi(petal_mesh, pink_b if i % 3 == 0 else pink_a, Vector3(bx_p, by_p, bz_p), parent)
+		_drift_spring.append([dp, Vector3(bx_p, by_p, bz_p), _rng.randf() * TAU, _rng.randf_range(0.32, 0.56)])
+
+
+func _build_summer(parent: Node3D) -> void:
+	# 传达室窗台与教室前排课桌：汽水瓶 + 翻开的练习本
+	var glass_g := StandardMaterial3D.new()
+	glass_g.albedo_color = Color(0.28, 0.68, 0.38, 0.85)
+	glass_g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_g.roughness = 0.08
+	glass_g.metallic = 0.1
+	var cap_mat := Kit.mat(Color("#e2e4e6"), 0.25, 0.8)
+	var label_red := Kit.mat(Color("#d94836"), 0.6)
+	var page_mat := Kit.mat(Color("#f4efe2"), 0.92)
+	var cover_blue := Kit.mat(Color("#3e6c9a"), 0.72)
+	var cover_grn := Kit.mat(Color("#4c825a"), 0.72)
+	var b_body := CylinderMesh.new()
+	b_body.top_radius = 0.026
+	b_body.bottom_radius = 0.028
+	b_body.height = 0.13
+	b_body.radial_segments = 10
+	var b_neck := CylinderMesh.new()
+	b_neck.top_radius = 0.011
+	b_neck.bottom_radius = 0.025
+	b_neck.height = 0.06
+	b_neck.radial_segments = 10
+	var b_lbl := CylinderMesh.new()
+	b_lbl.top_radius = 0.0285
+	b_lbl.bottom_radius = 0.0285
+	b_lbl.height = 0.045
+	b_lbl.radial_segments = 10
+	var b_cap := CylinderMesh.new()
+	b_cap.top_radius = 0.013
+	b_cap.bottom_radius = 0.013
+	b_cap.height = 0.012
+	b_cap.radial_segments = 8
+
+	var bottle_spots: Array = [
+		Vector3(4.82, 1.0, -1.16), Vector3(4.90, 1.0, -1.15),
+		Vector3(9.42, 0.73, -1.04), Vector3(11.32, 0.73, -1.02), Vector3(13.20, 0.73, -1.06),
+	]
+	for sp_var in bottle_spots:
+		var sp: Vector3 = sp_var as Vector3
+		_mi(b_body, glass_g, sp + Vector3(0.0, 0.065, 0.0), parent)
+		_mi(b_neck, glass_g, sp + Vector3(0.0, 0.16, 0.0), parent)
+		_mi(b_lbl, label_red, sp + Vector3(0.0, 0.065, 0.0), parent)
+		_mi(b_cap, cap_mat, sp + Vector3(0.0, 0.194, 0.0), parent)
+
+	var nb_cov := BoxMesh.new()
+	nb_cov.size = Vector3(0.24, 0.008, 0.17)
+	var nb_pg := BoxMesh.new()
+	nb_pg.size = Vector3(0.112, 0.010, 0.158)
+	var nb_spots: Array = [
+		[Vector3(5.16, 1.004, -1.15), 0.12, true],
+		[Vector3(8.98, 0.734, -1.04), -0.08, false],
+		[Vector3(10.88, 0.734, -1.02), 0.10, true],
+		[Vector3(12.76, 0.734, -1.05), -0.14, false],
+	]
+	for nb_var in nb_spots:
+		var nb_arr: Array = nb_var as Array
+		var nb_root := Node3D.new()
+		nb_root.position = nb_arr[0] as Vector3
+		nb_root.rotation.y = float(nb_arr[1])
+		parent.add_child(nb_root)
+		_mi(nb_cov, cover_blue if bool(nb_arr[2]) else cover_grn, Vector3.ZERO, nb_root)
+		var pl := _mi(nb_pg, page_mat, Vector3(-0.056, 0.007, 0.0), nb_root)
+		pl.rotation.z = 0.06
+		var pr := _mi(nb_pg, page_mat, Vector3(0.056, 0.007, 0.0), nb_root)
+		pr.rotation.z = -0.06
+
+	# 操场与车棚灯旁夏夜萤火虫 / 飞蛾（仅黄昏夜间可见，零 OmniLight3D）
+	_firefly_grp = Node3D.new()
+	_firefly_grp.name = "summer_fireflies"
+	_firefly_grp.visible = false
+	parent.add_child(_firefly_grp)
+	_firefly_mat = StandardMaterial3D.new()
+	_firefly_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_firefly_mat.albedo_color = Color("#fff2a6")
+	_firefly_mat.emission_enabled = true
+	_firefly_mat.emission = Color("#ffd966")
+	_firefly_mat.emission_energy_multiplier = 2.4
+	var ff_mesh := Kit.ellipsoid(Vector3(0.022, 0.022, 0.022), 6, 5)
+	for i: int in 14:
+		var fx: float = _rng.randf_range(24.7, 26.2) if i < 6 else _rng.randf_range(19.6, 23.6)
+		var fy: float = _rng.randf_range(1.65, 2.35) if i < 6 else _rng.randf_range(0.75, 2.05)
+		var fz: float = _rng.randf_range(-2.1, -1.0) if i < 6 else _rng.randf_range(-3.6, -1.4)
+		var fm := _mi(ff_mesh, _firefly_mat, Vector3(fx, fy, fz), _firefly_grp)
+		_fireflies.append([fm, Vector3(fx, fy, fz), _rng.randf() * TAU])
+
+
+func _build_autumn(parent: Node3D) -> void:
+	# 跑道边缘、车棚前沿与校门柱旁的琥珀 / 绯红落叶（避开走道 Z=-0.35..0.45）
+	var leaf_mats: Array = [
+		Kit.mat(Color("#d48a28"), 0.88),
+		Kit.mat(Color("#b83d2c"), 0.88),
+		Kit.mat(Color("#e2b23f"), 0.88),
+		Kit.mat(Color("#c96228"), 0.88),
+	]
+	var leaf_mesh := BoxMesh.new()
+	leaf_mesh.size = Vector3(0.09, 0.008, 0.058)
+	for i: int in 54:
+		var lx: float
+		var ly: float = 0.020
+		var lz: float
+		if i < 20:
+			lx = _rng.randf_range(18.25, 23.15)
+			lz = _rng.randf_range(-2.62, -2.38)
+		elif i < 34:
+			lx = _rng.randf_range(18.25, 23.15)
+			lz = _rng.randf_range(1.12, 1.36)
+		elif i < 46:
+			lx = _rng.randf_range(23.35, 28.55)
+			lz = _rng.randf_range(-0.78, -0.46)
+			ly = 0.012
+		else:
+			lx = _rng.randf_range(1.55, 2.05) if i % 2 == 0 else _rng.randf_range(4.30, 4.78)
+			lz = _rng.randf_range(-0.92, -0.64)
+			ly = 0.012
+		var lm := _mi(leaf_mesh, leaf_mats[i % leaf_mats.size()] as Material, Vector3(lx, ly, lz), parent)
+		lm.rotation.y = _rng.randf() * TAU
+		var sc: float = _rng.randf_range(0.75, 1.4)
+		lm.scale = Vector3(sc, 1.0, sc)
+
+
+func _build_winter(parent: Node3D) -> void:
+	# 车棚石棉瓦顶积雪（严格匹配 _shed() 倾角 atan2(0.4, fz - bz)）
+	var snow_mat := Kit.mat(Color("#eef3f8"), 0.90)
+	var fz := -0.55
+	var bz := -3.9
+	var ang: float = atan2(0.4, fz - bz)
+	var rlen: float = Vector2(bz - fz, 0.4).length() + 0.7
+	var mid := Vector3((23.3 + 28.6) * 0.5, 2.54 + 0.044, (fz + bz) * 0.5 + 0.3)
+	var slab_mesh := BoxMesh.new()
+	slab_mesh.size = Vector3(5.6, 0.056, rlen)
+	var slab := _mi(slab_mesh, snow_mat, mid, parent)
+	slab.rotation.x = ang
+	# 前沿波纹积雪唇与后墙压顶雪被
+	for k: int in 10:
+		var sx: float = 23.45 + float(k) * 0.54
+		_mi(Kit.ellipsoid(Vector3(0.30, 0.055, 0.14), 10, 6), snow_mat, Vector3(sx, 2.395, fz + 0.33), parent)
+	var rear_cap := BoxMesh.new()
+	rear_cap.size = Vector3(5.55, 0.075, 0.34)
+	_mi(rear_cap, snow_mat, Vector3(26.075, 2.715, bz - 0.12), parent)
+
+	# 传达室窗台暖水瓶与搪瓷杯
+	var th_red := Kit.mat(Color("#bd392e"), 0.38, 0.15)
+	var th_chrome := Kit.mat(Color("#d2d6da"), 0.25, 0.85)
+	var th_gold := Kit.mat(Color("#e0be5a"), 0.4, 0.45)
+	var body := CylinderMesh.new()
+	body.top_radius = 0.050
+	body.bottom_radius = 0.056
+	body.height = 0.22
+	body.radial_segments = 12
+	var shoulder := CylinderMesh.new()
+	shoulder.top_radius = 0.032
+	shoulder.bottom_radius = 0.050
+	shoulder.height = 0.045
+	shoulder.radial_segments = 12
+	var lid := CylinderMesh.new()
+	lid.top_radius = 0.034
+	lid.bottom_radius = 0.036
+	lid.height = 0.040
+	lid.radial_segments = 10
+	var band := CylinderMesh.new()
+	band.top_radius = 0.055
+	band.bottom_radius = 0.056
+	band.height = 0.022
+	band.radial_segments = 12
+	_mi(body, th_red, Vector3(5.12, 1.11, -1.16), parent)
+	_mi(band, th_gold, Vector3(5.12, 1.12, -1.16), parent)
+	_mi(shoulder, th_chrome, Vector3(5.12, 1.242, -1.16), parent)
+	_mi(lid, th_red, Vector3(5.12, 1.284, -1.16), parent)
+	var th_h := PackedVector3Array([
+		Vector3(5.168, 1.19, -1.16),
+		Vector3(5.210, 1.14, -1.16),
+		Vector3(5.172, 1.07, -1.16),
+	])
+	_mi(Kit.tube(th_h, 0.008, 5), th_red, Vector3.ZERO, parent)
+
+	var cup_body := CylinderMesh.new()
+	cup_body.top_radius = 0.032
+	cup_body.bottom_radius = 0.030
+	cup_body.height = 0.072
+	cup_body.radial_segments = 10
+	_mi(cup_body, Kit.mat(Color("#f0ece0"), 0.35), Vector3(4.92, 1.036, -1.16), parent)
+	var cup_rim := CylinderMesh.new()
+	cup_rim.top_radius = 0.033
+	cup_rim.bottom_radius = 0.033
+	cup_rim.height = 0.010
+	cup_rim.radial_segments = 10
+	_mi(cup_rim, th_red, Vector3(4.92, 1.070, -1.16), parent)
+
+
+func set_season(season: String) -> void:
+	_season = season
+	super.set_season(season)
+	for k: String in _season_nodes:
+		(_season_nodes[k] as Node3D).visible = (k == season)
+	if _firefly_grp != null and season != "summer":
+		_firefly_grp.visible = false
+
+
+## 教室的日光灯：白天开着一点，傍晚到九点（晚自习）全亮，九点以后关；吊扇、播音灯、彩旗、花瓣与夏夜萤火虫
 func tick(delta: float, cam_x: float) -> void:
+	_t += delta
 	super.tick(delta, cam_x)
 	var m := 600.0
 	if stage != null and "minute" in stage:
@@ -767,3 +1139,48 @@ func tick(delta: float, cam_x: float) -> void:
 			light.set_meta("day", 1.0 if (m >= 1050.0 and m < 1260.0) else 0.0)
 			if m >= 1260.0 or m < 360.0:
 				l[1] = 0.0
+	# 教室吊扇：夏快、春秋慢、冬停
+	var fan_spd := 0.0
+	if _season == "summer":
+		fan_spd = 9.0
+	elif _season == "spring" or _season == "autumn":
+		fan_spd = 2.2
+	if fan_spd > 0.0:
+		for f_n in _fans:
+			(f_n as Node3D).rotation.y += delta * fan_spd
+	# 广播站红灯：白天与晚自习时段（07:00–21:00）呼吸闪烁
+	if _on_air_mat != null:
+		if m >= 420.0 and m < 1260.0:
+			var pulse: float = 0.5 + 0.5 * sin(_t * 4.4)
+			_on_air_mat.albedo_color = Color("#ff3b30")
+			_on_air_mat.emission_energy_multiplier = 1.0 + 1.45 * pulse
+		else:
+			_on_air_mat.albedo_color = Color("#4d1c19")
+			_on_air_mat.emission_energy_multiplier = 0.0
+	# 运动会彩旗随风摇摆
+	for entry in _pennants:
+		var pv: Node3D = entry[0]
+		var ph: float = float(entry[1])
+		pv.rotation.x = sin(_t * 2.4 + ph) * 0.28 + 0.08
+		pv.rotation.z = sin(_t * 1.6 + ph * 1.3) * 0.09
+	# 春日花瓣飘落
+	if _season == "spring":
+		for pd in _drift_spring:
+			var mi: MeshInstance3D = pd[0]
+			var bp: Vector3 = pd[1]
+			var ph: float = float(pd[2])
+			var spd: float = float(pd[3])
+			var py: float = 0.25 + fposmod(bp.y - _t * spd * 0.85, 3.85)
+			mi.position = Vector3(bp.x + sin(_t * 1.15 + ph) * 0.5, py, bp.z + cos(_t * 0.85 + ph) * 0.22)
+			mi.rotation = Vector3(_t * 1.4 + ph, _t * 0.9 + ph, sin(_t * 2.1 + ph) * 0.7)
+	# 夏夜操场萤火虫 / 飞蛾
+	if _firefly_grp != null:
+		var is_dusk: bool = _season == "summer" and (m >= 1050.0 or m < 360.0)
+		_firefly_grp.visible = is_dusk
+		if is_dusk:
+			_firefly_mat.emission_energy_multiplier = 1.6 + 1.1 * (0.5 + 0.5 * sin(_t * 3.1))
+			for ff in _fireflies:
+				var mi: MeshInstance3D = ff[0]
+				var bp: Vector3 = ff[1]
+				var ph: float = float(ff[2])
+				mi.position = bp + Vector3(sin(_t * 1.3 + ph) * 0.22, sin(_t * 2.1 + ph * 1.7) * 0.14, cos(_t * 1.1 + ph) * 0.18)

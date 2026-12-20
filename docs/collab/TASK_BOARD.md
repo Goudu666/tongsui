@@ -19,11 +19,11 @@
 | `MIN_CLIENT_PROTOCOL` | **`6`** | `server/src/main.ts` | 主线事件上线门槛 |
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
-| `LIFE_VERSION` | **`10`** | `server/src/save.ts` | v9→v10 已补 `kids: []`（`#125` 未抬升存档版本） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–33` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE`；`sendSince` 保障旧客户端兼容 |
+| `LIFE_VERSION` | **`11`** | `server/src/save.ts` | v10→v11 补 `promises: []`（拉钩约定，`promise.ts`） |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–34` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE`（只有 c→s，`WORLD.promise` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
-> **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）。
+> **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）。
 
 ### 1.2 版本与 OP 号预约队列
 
@@ -31,8 +31,9 @@
 | --- | :---: | --- | :---: | :---: | --- |
 | `PROTOCOL_VERSION` / `protocol.gd VERSION` | **`11`** | 街景双人快捷互动与挥手/呼唤 Ping（[`GAMEPLAY_UPGRADE.md` Spec 1](GAMEPLAY_UPGRADE.md)） | `[CODEX]` | `PR_OPEN` | **不抬 `MIN_CLIENT_PROTOCOL`**（仍为 6）；通过 `sendSince(..., 11, ...)` 只发给协议 ≥ 11 客户端，零存档变更 |
 | `OP.EMOTE` | **`33`** | 同上（c→s `{kind}` / s→c `{role, kind, map, x, tick}`） | `[CODEX]` | `PR_OPEN` | 需同步写入 `main.ts`（`OP` + `CLIENT_OPS` + `EMOTE_SINCE_PROTOCOL = 11`）与 `protocol.gd`（`EMOTE := 33` + `EMOTE_SINCE := 11`） |
-| `OP` 预留段 | `34–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
-| `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CODEX]` + `[CLAUDE]` | `RESERVED`（未开始编码） | `LifeState.promises?: PromiseEntry[]` 为可选字段；`lifeUpgrade` 补 `v10→v11` 空数组兜底，不破坏旧机器人校准 |
+| `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
+| `OP` 预留段 | `35–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
+| `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
 ---
 
@@ -99,7 +100,7 @@
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-GP-01` | 街景双人快捷互动与挥手/呼唤 Ping（Spec 1） | `[CODEX]` | `server/src/main.ts`, `client/scripts/net/protocol.gd`, `client/scripts/net/lifeline_client.gd`, `client/scripts/ui/**` | `PROTOCOL_VERSION=11` / `OP.EMOTE=33` | `PR_OPEN` | #128 已实现六种手势、跨图提示和单机回礼 |
-| `T-GP-02` | 阶段「拉钩约定」核心规则与存档升级（Spec 2） | `[CODEX]` + `[CLAUDE]` | `server/src/promise.ts`（新）, `server/src/save.ts`, `server/src/sim.ts`, `client/scripts/ui/{life_scroll,day_card}.gd` | 预约 `LIFE_VERSION=11` | `TODO` | 可选字段 `LifeState.promises`，零破坏旧机器人校准，长卷盖印 |
+| `T-GP-02` | 阶段「拉钩约定」核心规则与存档升级（Spec 2） | `[CLAUDE]` | `server/src/{promise,save,sim,world,pal,room,room_view}.ts`, `client/scripts/ui/{promise_ui,promise_card,life_scroll}.gd`, `client/scripts/net/**` | `LIFE_VERSION=11` / `OP.PROMISE=34` | `DONE` | 十二个钩、对门电脑会接也会先伸手、长卷上一根线一枚印。设计见 [`PROMISE.md`](../PROMISE.md) |
 | `T-GP-03` | 结局长卷一生回放 | `[CLAUDE]` | 音频、`client/scripts/main.gd`, `client/scripts/ui/life_scroll.gd`, 回放 UI | 无 | `DONE` | 已随 PR **`#124`** 合入 `main`（`17b4db2`） |
 | `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `PR_OPEN` | 对门赶到时单独盖印，见 #132、#128 |
 | `T-GP-05` | 关口纸带本事「提前预告」（18 岁起提前露一回，Spec 5） | `[CLAUDE]` / `[CODEX]` | `server/src/skill.ts`, `client/scripts/ui/goal_panel.gd` | `#119` | `TODO` | 源头见 `docs/SKILLS.md §八` |
@@ -119,7 +120,7 @@
 | `T-CNT-03` | Wave 1 新 3D 地图专属事件扩充（`park`, `seaside`, `village`） | `[CLAUDE]` | `content/events/places/{park,seaside,village}.yaml`, 生成产物 | `#119` | `PR_OPEN` | 公园、海边和乡下增加 14 件事，含两次成年返程。见 #132、#128 |
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, 生成产物 | `T-CNT-03` | `TODO` | 按 Spec 5 规范，注意 `old` 阶段正文 ≤ 30 字上限 |
 | `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `TODO` | 见 `docs/SKILLS.md §八`（外语/电脑/会计证/等级证/太极） |
-| `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `TODO` | 严守克制白描，不抒情、不用烂梗 |
+| `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
 
 ---
 

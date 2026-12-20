@@ -49,15 +49,22 @@ interface PalState {
   metKey?: string;
   /** 今天被送出门（海边、乡下、早市、医院）以后，已经把在家那边的打算作废过了 */
   tripKey?: string;
+  /** 拉钩（promise.ts）：这个阶段摆着钩的那些日子里 TA 掂量到哪儿了。每回整条换掉 */
+  vow?: PalVow;
 }
 
 interface PalSay { n: number; k: string; t: string }
+
+/** day：今天掂量过先不先伸手；will：今天打算先伸手；wait：还要等几跳；seen：你伸的哪一个 TA 已经看见了；countered：TA 伸过另一个了（你再坚持就依你） */
+interface PalVow { stage: string; day: number; will: boolean; wait: number; seen: string | null; countered: boolean }
 
 /** pal.yaml（build-content.mjs 校验过） */
 interface PalContent {
   invite: { perDay: number; wishPerDay: number; chance: number; closeAt: number; closeChance: number; wish: number; yours: number; near: number };
   follow: { own: number; wish: number; invite: number };
   linger: { chance: number; seconds: number };
+  /** 拉钩（promise.ts）：你一直没伸手，TA 这一天先伸手的可能；你伸了手，TA 跟你拉同一个的可能 */
+  vow?: { ask: number; yes: number };
   lines: { [kind: string]: string[] };
 }
 
@@ -236,6 +243,67 @@ function palNearest(list: { spot: Spot; act: Action }[], a: Actor): { spot: Spot
     if (d < bd) { bd = d; best = o; }
   }
   return best;
+}
+
+/** 你伸了手，TA 看几秒再接；TA 伸了另一个以后，你这么久没改主意，TA 就依你 */
+var PAL_VOW_LOOK = 2.5;
+var PAL_VOW_GIVE_IN = 10;
+
+/**
+ * 拉钩（promise.ts，docs/PROMISE.md）：摆着钩的日子里，
+ *   你伸了手——TA 看一会儿，多半跟你拉同一个（越亲近越肯）；不肯就伸另一个，你要是坚持，TA 过一会儿依你（不会把你晾在那儿）。
+ *   你一直没伸手——有的日子 TA 先伸（摆钩的最后一天多半会伸），伸哪个按 TA 这辈子的性子定（同一个种子是同一个）。
+ * TA 走的也是 OP.PROMISE；说的话在 pal.yaml 的 vow_*
+ */
+function palVow(pal: PalState, s: LifeState, c: Content, TICK: number, send: (op: number, body: any) => void): void {
+  var view = promiseView(s, c);
+  var offer = view ? view.offer : null;
+  if (!offer) { if (pal.vow) pal.vow = undefined; return; }
+  var role = pal.role;
+  var mine = offer.pick[role], yours = offer.pick[lifeOther(role)];
+  var v: PalVow = pal.vow && pal.vow.stage === offer.stage ? pal.vow : { stage: offer.stage, day: -1, will: false, wait: 0, seen: null, countered: false };
+  var rules = palRules(c).vow || { ask: 0, yes: 0 };
+  var like = function (except: string | null): string | null {
+    var best: string | null = null, bo = 0;
+    for (var i = 0; i < offer!.list.length; i++) {
+      var id = offer!.list[i].id;
+      if (id === except) continue;
+      var o = wishOrder(s.seed, role, id);
+      if (best === null || o < bo) { best = id; bo = o; }
+    }
+    return best;
+  };
+  if (yours && yours !== mine) {
+    if (v.seen !== yours) {
+      // 你伸了手，或者换了一个：重新看
+      pal.vow = { stage: v.stage, day: v.day, will: false, wait: Math.round((PAL_VOW_LOOK + Math.random() * 2) * TICK), seen: yours, countered: v.countered && !!mine };
+      return;
+    }
+    if (v.wait > 0) { pal.vow = { stage: v.stage, day: v.day, will: false, wait: v.wait - 1, seen: v.seen, countered: v.countered }; return; }
+    var other = v.countered ? null : like(yours);
+    if (v.countered || !other || Math.random() < Math.min(0.95, rules.yes + s.bond.close / 200)) {
+      send(OP.PROMISE, { id: yours });
+      palSay(pal, s, c, "vow_yes", null);
+      pal.vow = { stage: v.stage, day: v.day, will: false, wait: 0, seen: yours, countered: false };
+    } else {
+      send(OP.PROMISE, { id: other });
+      palSay(pal, s, c, "vow_other", null);
+      pal.vow = { stage: v.stage, day: v.day, will: false, wait: Math.round(PAL_VOW_GIVE_IN * TICK), seen: yours, countered: true };
+    }
+    return;
+  }
+  if (mine || yours) { pal.vow = v; return; } // TA 伸着手等你；或者两个人伸的是同一个（这一跳就拉上了）
+  if (v.day !== s.turn) {
+    // 今天先不先伸手：一天掂量一回，过一会儿再伸（不是一睁眼就伸）
+    var will = Math.random() < (offer.left <= 1 ? Math.max(rules.ask, 0.8) : rules.ask) && rules.ask > 0;
+    pal.vow = { stage: v.stage, day: s.turn, will: will, wait: Math.round((5 + Math.random() * 8) * TICK), seen: null, countered: false };
+    return;
+  }
+  if (!v.will) { pal.vow = v; return; }
+  if (v.wait > 0) { pal.vow = { stage: v.stage, day: v.day, will: true, wait: v.wait - 1, seen: null, countered: false }; return; }
+  var first = like(null);
+  if (first) { send(OP.PROMISE, { id: first }); palSay(pal, s, c, "vow_ask", null); }
+  pal.vow = { stage: v.stage, day: v.day, will: false, wait: 0, seen: null, countered: false };
 }
 
 function palPick<T>(list: T[]): T {
@@ -569,6 +637,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     pal.wait = Math.round(2 * TICK);
     return out;
   }
+  if (!pal.hands) palVow(pal, s, c, TICK, send); // 拉钩：走着、做着事都不耽误伸手
   if (w.playing) return out;
 
   var slotKey = s.turn + ":" + w.slot;

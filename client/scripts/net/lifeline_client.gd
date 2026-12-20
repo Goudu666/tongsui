@@ -723,6 +723,11 @@ func send_emote(kind: String) -> void:
 		_send(Op.EMOTE, {"kind": kind})
 
 
+## 伸手拉钩（服务器 promise.ts）：id 是伸哪一个，留空是把手收回去。摆着钩（WORLD 的 promise.offer）的时候才发
+func send_promise(promise_id := "") -> void:
+	_send(Op.PROMISE, {"id": promise_id if promise_id != "" else null})
+
+
 ## 要两个人同时动手的事：攥住一头（0 / 1），-1 是松手
 func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})

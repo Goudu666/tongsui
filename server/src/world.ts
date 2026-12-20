@@ -309,7 +309,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
-      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight; })!.id;
+      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts）；没有钩乘的是 1
     }
   }
   for (var j = 0; j < ROLES.length; j++) {

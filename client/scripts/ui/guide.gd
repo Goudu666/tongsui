@@ -348,7 +348,7 @@ func _first_times(world, w: Dictionary) -> void:
 	var me = world.me()
 	if me == null or not me.visible:
 		return
-	var state: String = main._slot_state()
+	var state: String = main.dock.slot_state()
 	if state == "open":
 		want("walk")
 		if w.get("story") is Dictionary and not (w.story as Dictionary).is_empty() and _done.has("walk"):
@@ -372,7 +372,7 @@ func _first_times(world, w: Dictionary) -> void:
 			var band := chosen_band(main.content, LifeTimeAge.age(int(main.life.get("turn", 0))))
 			if not band.is_empty():
 				want("free")
-	elif state == "decided" and not main._ready_of(main._other()):
+	elif state == "decided" and not main.dock.ready_of(main._other()):
 		want("wait")
 
 

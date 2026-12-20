@@ -44,6 +44,7 @@ const LobbyPages := preload("res://scripts/ui/lobby_pages.gd")
 const RollPage := preload("res://scripts/ui/roll_page.gd")
 const EndingPages := preload("res://scripts/ui/ending_pages.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
+const ActionDock := preload("res://scripts/action_dock.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
@@ -68,10 +69,7 @@ var slot_title: Label
 var slot_sub: Label
 var fill_btn: Button       ## 行动按钮左边的「做到 12:00」：这件事一直做到这一段完（不按它就是做一回、当场看结果）
 var menu_box: HBoxContainer  ## 行动按钮上头一排小牌子：这个点位的菜单（茶社里听一段 / 上台 / 跑堂），点一块，大按钮换成那件事
-var _menu_pick: Dictionary = {}  ## spot id -> 菜单上点中的那件事的 id（这一段里记着；换了段就回到头一件）
-var _menu_sig := ""          ## 现在摆着的那排牌子是哪个点位、哪几件、点中哪件：一样就不重摆
 var _puppet_recent: Array = []
-var _menu_slot := -1
 var menu_always := false     ## 截图、单测用：不联网也摆菜单（tools/shots/menu.gd）
 var fill_title: Label
 var fill_sub: Label
@@ -87,7 +85,6 @@ var _say := {}             ## 对门正说着的那一句 { text, until: 留到�
 var _clock_from := -1.0    ## 钟正在从几点拨到几点（做完一回，钟在眼前走过去）
 var _clock_to := -1.0
 var _clock_t := 0.0
-var _action_dim: Variant = null  ## 行动按钮上的字现在是不是灰的（null：还没设过）
 var modal: ColorRect
 var modal_card: PanelContainer
 var modal_scroll: ScrollContainer  ## 弹窗比屏幕高时，卡片里面滚
@@ -120,6 +117,7 @@ var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的�
 var lobby: LobbyPages  ## 进人生线之前的几页：联机大厅、一个人过、配对码、找回、服务器设置（ui/lobby_pages.gd）
 var roll: RollPage  ## 投胎页：两张出生证、头一道关够不够得着（ui/roll_page.gd）
 var ending: EndingPages  ## 一生走完以后：长卷页、「一生」那一页、把纸存成图（ui/ending_pages.gd）
+var dock: ActionDock  ## 河畔里底下那排按钮说什么、按下去做什么（action_dock.gd）；按钮本身还是下面这几个变量
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
@@ -146,6 +144,7 @@ func _ready() -> void:
 	lobby = LobbyPages.new(self)
 	roll = RollPage.new(self)
 	ending = EndingPages.new(self)
+	dock = ActionDock.new(self)
 	_load_content()
 	_build_layers()
 	sysmenu = SystemMenu.new()
@@ -250,7 +249,7 @@ func _build_layers() -> void:
 	action_btn.anchor_top = 1.0
 	action_btn.anchor_bottom = 1.0
 	action_btn.visible = false
-	action_btn.pressed.connect(_on_action_pressed)
+	action_btn.pressed.connect(dock.on_action_pressed)
 	Kit.make_primary(action_btn)
 	hud.add_child(action_btn)
 	# 字靠左两行，右头一颗玩家颜色的圆「按」：一眼看出这是要按的那个
@@ -287,7 +286,7 @@ func _build_layers() -> void:
 	slot_btn.anchor_top = 1.0
 	slot_btn.anchor_bottom = 1.0
 	slot_btn.visible = false
-	slot_btn.pressed.connect(_on_slot_pressed)
+	slot_btn.pressed.connect(dock.on_slot_pressed)
 	hud.add_child(slot_btn)
 	var slot_lines := VBoxContainer.new()
 	slot_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -321,7 +320,7 @@ func _build_layers() -> void:
 	fill_btn.anchor_top = 1.0
 	fill_btn.anchor_bottom = 1.0
 	fill_btn.visible = false
-	fill_btn.pressed.connect(_on_fill_pressed)
+	fill_btn.pressed.connect(dock.on_fill_pressed)
 	hud.add_child(fill_btn)
 	var fill_lines := VBoxContainer.new()
 	fill_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -511,7 +510,7 @@ func _layout_hud() -> void:
 	fill_btn.offset_left = fill_btn.offset_right - FILL_SIZE.x
 	fill_btn.offset_bottom = action_btn.offset_bottom
 	fill_btn.offset_top = action_btn.offset_top
-	_place_slot_btn()
+	dock.place_slot_btn()
 	banner.offset_left = 40 + inset.x
 	_place_banner()
 
@@ -716,172 +715,26 @@ func _process(delta: float) -> void:
 		return
 	fill_btn.visible = false
 	menu_box.visible = false
-	match _slot_state():
+	match dock.slot_state():
 		"playing":
 			# 这一段正在眼前过：什么都不用点
 			action_btn.visible = false
 			slot_btn.visible = false
 		"full":
 			# 一件一件把这一段做满了：等 TA，或者等这一段过去
-			_set_action("", "这一段做满了", "等 TA 定这一段" if not _ready_of(_other()) else "", true)
+			dock.set_action("", "这一段做满了", "等 TA 定这一段" if not dock.ready_of(_other()) else "", true)
 			slot_btn.visible = false
 		"decided":
 			# 定下了还能改：按钮变成「改主意」，底下写定了什么、在等谁
-			_set_action("cancel", "改主意", _decided_text(), false)
+			dock.set_action("cancel", "改主意", dock.decided_text(), false)
 			slot_btn.visible = false
 		"busy":
 			# 前几段就开始的事（上学、上班）：撤不回，只等这一段过去
-			_set_action("", _decided_text(), "等 TA 定这一段" if not _ready_of(_other()) else "", true)
+			dock.set_action("", dock.decided_text(), "等 TA 定这一段" if not dock.ready_of(_other()) else "", true)
 			slot_btn.visible = false
 		_:
-			_show_spot_action()
-			_set_slot_btn()
-
-
-## 这一段我这边的状态："preview" 离线逛逛 / "playing" 正在过 / "decided" 定了还能改 / "busy" 定了撤不回 / "full" 一件一件做满了 / "open" 还没定
-func _slot_state() -> String:
-	if offline_preview:
-		return "preview"
-	if bool(last_world.get("playing", false)):
-		return "playing"
-	if not _ready_of(my_role):
-		return "open"
-	var me: Dictionary = _dict(_dict(last_world.get("actors")).get(my_role))
-	if me.get("act") == null and not bool(me.get("sleep", false)) and _time_left(me) < 20.0:
-		return "full"
-	var fr: Variant = me.get("fr")
-	if (me.get("act") != null or bool(me.get("sleep", false))) and fr != null and int(fr) < int(last_world.get("slot", 0)):
-		return "busy"
-	return "decided"
-
-
-func _ready_of(role: String) -> bool:
-	return bool(_dict(last_world.get("ready")).get(role, false))
-
-
-## 我这一段定了什么：「这一段：念书」/「这一段歇着」/「睡下了」
-func _decided_text() -> String:
-	var a = world.me()
-	if a == null:
-		return ""
-	if a.asleep:
-		return "睡下了"
-	if a.action_label != "":
-		return a.action_label + ("，和 TA 一起" if a.together else "")
-	return "这一段歇着"
-
-
-## 行动按钮：mode 是按下去做什么（act / cancel / ""），sub 是底下那行小字
-func _set_action(mode: String, title: String, sub: String, dim: bool) -> void:
-	action_btn.set_meta("mode", mode)
-	action_title.text = title
-	action_sub.text = sub
-	action_sub.visible = sub != ""
-	action_btn.disabled = dim
-	# 字的颜色跟着按钮灰不灰走。只在变的时候设：同一个颜色再设一遍也会触发主题变更和重排，这里每帧都跑
-	if _action_dim != action_btn.disabled:
-		_action_dim = action_btn.disabled
-		action_title.add_theme_color_override("font_color", P.INK_MID if _action_dim else P.PAPER_HI)
-		action_sub.add_theme_color_override("font_color", P.INK_MID if _action_dim else Color(P.PAPER_HI, 0.78))
-	action_glyph.set_look("pause" if _action_dim else "play", P.INK_MID if _action_dim else P.INK, P.HAIR if _action_dim else Kit.accent)
-	action_btn.visible = true
-
-
-## 还没定的时候：走近一个点位，按钮上写在这儿能做什么、花多久、累多少、长什么；站在门口、楼梯口，按钮是「下楼」「去海河边」
-## 正经事按一下是「做一回」：自己的钟往前拨这件事的时长，当场结算（服务器 worldActOnce）。旁边的「做到点」把这一段剩下的都押上
-func _show_spot_action() -> void:
-	var spot := world.nearest_spot()
-	var ex := world.nearest_exit()
-	var me = world.me()
-	if not ex.is_empty() and (spot.is_empty() or absf(float(ex.at[0]) - me.position.x) < absf(float(spot.at[0]) - me.position.x)):
-		action_btn.set_meta("exit", str(ex.id))
-		var to: Dictionary = world.scenes.get(str(ex.to), {})
-		_set_action("exit", str(ex.label), ActionText.exit_cost(ex, to, str(world.scene.get("id", ""))), false)
-		return
-	if spot.is_empty():
-		action_btn.visible = false
-		return
-	if _menu_slot != world.slot:
-		_menu_slot = world.slot
-		_menu_pick.clear()
-	var menu: Array = world.actions_of(spot) if _menu_ok() else []
-	var want := str(_menu_pick.get(str(spot.id), ""))
-	if want == "":
-		# 没点过：TA 正在这儿做菜单上的哪一件，就先摆那一件（一按就是搭伴）
-		for a in menu:
-			if not bool(a.get("duty", false)) and (world.partner_doing(spot, a) or _partner_did_here(spot, a)):
-				want = str(a.id)
-				break
-	if want == "" and bool(world.action_of(spot).get("_late", true)):
-		# 原来那几件这会儿都不在钟点上：先摆菜单上现在就能做的那件
-		for a in menu:
-			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)):
-				want = str(a.id)
-				break
-	var act := world.action_of(spot, want)
-	_show_menu(spot, menu, act)
-	var cost: Array = []
-	var mine: Dictionary = _dict(_dict(last_world.get("actors")).get(my_role))
-	var left := _time_left(mine)
-	var plain := not bool(act.get("sleep", false)) and not bool(act.get("duty", false)) and not bool(act.get("quick", false))
-	if bool(act.get("sleep", false)):
-		# 一睁眼就站在床边：大按钮写着「睡觉」，头一回玩的人一按，这一天就没了。天还亮着就说清楚，按两下才睡
-		cost.append("睡到明天" if world.slot >= SLEEP_EARLY_BEFORE else ("再按一下，今天就过完了" if _sleep_armed() else "天还亮着，今天就过完了"))
-	elif bool(act.get("duty", false)):
-		cost.append("到 %s" % P.clock(float(act.get("until", 930))))
-	elif bool(act.get("quick", false)):
-		cost.append("顺手的事")
-	else:
-		cost = ActionText.act_cost(act, left, _needs_factor(act))
-	# 上课（content/skills.yaml）：学费、上到第几回摆在最前头；学到手能让关口哪条线低几分跟在后头
-	var lr: Variant = act.get("_learn")
-	if lr is Array:
-		cost.push_front(WorldView.learn_text(lr, float(_dict(last_world.get("money")).get(my_role, 0))))
-		var gain := ActionText.learn_gain(_dict(_dict(last_world.get("goals")).get(my_role)), str(act.get("learns", "")), _dict(_dict(_dict(last_world.get("skills")).get(my_role)).get("use")))
-		if gain != "":
-			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
-	if int(act.get("money", 0)) < 0:
-		cost.append(Money.cost(-float(act.money)))
-	if str(act.get("id", "")) == "puppet_try":
-		cost = ["打开戏单 · 看还能演哪一出"]
-	elif act.has("puppet"):
-		cost.push_front(str(act.puppet.hint))
-	if str(act.get("id", "")) == "letter":
-		cost.append("明天早上到 TA 手里")
-	# TA 这一段也在这儿做同一件事：现在去做就是搭伴，两个人都长得快
-	if world.partner_doing(spot, act) or _partner_did_here(spot, act):
-		cost.append("和 TA 搭伴")
-	elif plain and world.goal_stat(act) != "":
-		cost.append("冲关口")
-	action_btn.set_meta("spot", spot.id)
-	action_btn.set_meta("act", str(act.get("id", "")))
-	action_btn.set_meta("first", str(world.head_of(spot).get("id", "")))
-	if bool(act.get("_late", false)):
-		cost = [ActionText.late_text(act)]
-	var spent := plain and not mine.is_empty() and left <= 0.0
-	if spent:
-		cost = ["这一段的时间用完了" if float(mine.get("sp", 0)) > 0.0 else "路上把这一段花掉了"]
-	if not spent and act.has("puppet") and left < float(act.minutes) and not bool(act.get("_late", false)):
-		spent = true
-		cost = ["时间不够，下一段再来"]
-	if offline_preview:
-		cost = ["回标题，开始一生后能做"]
-	_set_action("act", str(act.get("label", "")), ActionText.fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), offline_preview or spent or bool(act.get("_late", false)))
-	# 剩的时间够做不止一回：旁边给一个「做到点」
-	if plain and not act.has("puppet") and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
-		fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[world.slot][1]))
-		var fill_label := str(act.get("label", ""))
-		fill_sub.text = ("一直" + fill_label) if fill_label.length() <= 5 else fill_label  # 「陪孩子写作业」再加「一直」就放不下了
-		fill_btn.set_meta("spot", spot.id)
-		fill_btn.set_meta("act", str(act.get("id", "")))
-		fill_btn.set_meta("first", str(action_btn.get_meta("first", "")))
-		fill_btn.visible = not bool(act.get("_late", false))
-	_place_slot_btn()
-
-
-## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）
-func _action_sub_room() -> float:
-	return ACTION_SIZE.x - 36.0 - 112.0 - 4.0
+			dock.show_spot_action()
+			dock.set_slot_btn()
 
 
 ## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
@@ -890,99 +743,11 @@ static func gate_track_line(kid_gate: bool, track_label: String) -> String:
 	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
 
 
-## 这一段我还剩多少分钟（服务器 worldTimeLeft：一段的长度 × slotUse，扣掉路上的和一件一件做掉的）
-func _time_left(me: Dictionary) -> float:
-	if me.is_empty():
-		return 0.0
-	var use := float(_dict(_dict(content.get("rules")).get("daily")).get("slotUse", 1.0))
-	return slot_left(me, world.slot, use) - float(me.get("sp", 0))
-
-
-## 一回累多少：一段做满 K 回，需求按 1 + (K − 1) × needsUse 回算，摊到每一回上（同 world.ts 的 worldNeedsFactor）
-func _needs_factor(act: Dictionary) -> float:
-	var daily: Dictionary = _dict(_dict(content.get("rules")).get("daily"))
-	var u := float(daily.get("needsUse", 1.0))
-	var span := float(int(WorldView.SLOTS[world.slot][1]) - int(WorldView.SLOTS[world.slot][0])) * float(daily.get("slotUse", 1.0))
-	var mins := float(act.get("minutes", 60))
-	if span <= 0.0 or mins <= 0.0:
-		return 1.0
-	return minf(1.0, u + (1.0 - u) * mins / span)
-
-
-## TA 这一段刚在这个点一回一回地做过这件事（WORLD 的 did），我现在过去时间多半对得上
-func _partner_did_here(spot: Dictionary, act: Dictionary) -> bool:
-	var other: Dictionary = _dict(_dict(last_world.get("actors")).get(_other()))
-	var did: Dictionary = _dict(other.get("did"))
-	if did.is_empty() or str(did.get("a", "")) != str(act.get("id", "")) or float(other.get("sp", 0)) <= 0.0:
-		return false
-	return Vector2(float(other.get("x", 0)), float(other.get("y", 0))).distance_to(Vector2(float(spot.at[0]), float(spot.at[1]))) < 120.0
-
-
-## 「就这么过」贴在最左边：中间有「做到点」就让开
-func _place_slot_btn() -> void:
-	var right := (fill_btn.offset_left if fill_btn.visible else action_btn.offset_left) - DOCK_GAP
-	if slot_btn.offset_right != right:
-		slot_btn.offset_right = right
-		slot_btn.offset_left = right - SLOT_SIZE.x
-		slot_btn.offset_bottom = action_btn.offset_bottom
-		slot_btn.offset_top = action_btn.offset_top
-		_place_banner()
-
-
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
 func _place_banner() -> void:
 	if banner == null or slot_btn == null:
 		return
 	banner.offset_right = minf(banner.offset_left + 740.0, ui.size.x + slot_btn.offset_left - DOCK_GAP)
-
-
-## 菜单只在服务器认得 ACT 的 action 时摆（协议 8）；网页单机版跑的是同一份规则
-func _menu_ok() -> bool:
-	return menu_always or (net != null and net.server_has_menu())
-
-
-## 按钮上记着的那件事：是菜单头一件就不带（和旧服务器一样），点了别的才带上
-func _menu_act(b: Button) -> String:
-	if not _menu_ok() or not b.has_meta("act"):
-		return ""
-	var id := str(b.get_meta("act"))
-	return "" if id == str(b.get_meta("first", "")) else id
-
-
-## 一排小牌子：这个点位能做的几件事。只有一件就不摆；摆着的和上一帧一样就不重摆
-func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
-	var picks: Array = []
-	for a in menu:
-		if bool(a.get("duty", false)) or bool(a.get("sleep", false)):
-			continue
-		picks.append(a)
-	if picks.size() < 2:
-		menu_box.visible = false
-		return
-	var sig := "%s|%s" % [str(spot.id), str(act.get("id", ""))]
-	for a in picks:
-		sig += "|%s%s%s" % [str(a.id), "~" if bool(a.get("_late", false)) else "", WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""]
-	menu_box.visible = true
-	if sig == _menu_sig:
-		return
-	_menu_sig = sig
-	for ch in menu_box.get_children():
-		ch.queue_free()
-	for a in picks:
-		# 上课的牌子后面跟着上到第几回（没报名的跟着学费）
-		var b := ActionText.menu_chip(str(a.label) + (WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
-		var sid := str(spot.id)
-		var aid := str(a.id)
-		b.pressed.connect(func():
-			_menu_pick[sid] = aid
-			_menu_sig = ""
-		)
-		menu_box.add_child(b)
-
-
-func _on_fill_pressed() -> void:
-	if net != null and not offline_preview and fill_btn.has_meta("spot"):
-		net.act(str(fill_btn.get_meta("spot")), false, _menu_act(fill_btn))
 
 
 ## 钟上显示几点：这一段在过就是大家的钟；还在定的时候是我自己的钟（一件一件做掉的已经拨过去了）；刚做完一回，钟在眼前拨过去
@@ -1071,18 +836,6 @@ static func slot_left(actor: Dictionary, slot: int, slot_use: float) -> float:
 	return span - float(actor.get("rd", 0))
 
 
-## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等
-func _set_slot_btn() -> void:
-	if offline_preview or world.me() == null or not world.me().visible:
-		slot_btn.visible = false
-		return
-	slot_title.text = "就这么过"
-	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
-	var alone := solo_line or (net != null and net.is_local())
-	slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if _ready_of(_other()) else "这一段歇着"
-	slot_btn.visible = true
-
-
 ## HUD 上那一小行网络延迟：顺的时候不写（头一回玩的人看见「143 ms」只会多想），卡了才说
 func _ping_text() -> String:
 	if net == null or offline_preview or net.rtt_ms < 300.0:
@@ -1090,59 +843,6 @@ func _ping_text() -> String:
 	return "网络有点慢 · %d ms" % int(net.rtt_ms)
 
 
-func _on_action_pressed() -> void:
-	if offline_preview and str(action_btn.get_meta("mode", "")) == "exit":
-		world.walk_through(str(action_btn.get_meta("exit")))  # 不联网也能楼上楼下、街上河边逛
-		return
-	if net == null or offline_preview:
-		return
-	match str(action_btn.get_meta("mode", "")):
-		"act":
-			if action_btn.has_meta("spot"):
-				var sp := str(action_btn.get_meta("spot"))
-				if sp == PuppetBill.SPOT and str(action_btn.get_meta("act", "")) == "puppet_try" and _menu_ok():
-					_open_modal(MODAL_WIDE)
-					var bill := PuppetBill.new()
-					bill.name = "PuppetBill"
-					modal_body.add_child(bill)
-					bill.refresh(self, _puppet_recent)
-					return
-				if _sleep_early(sp) and not _sleep_armed():
-					_sleep_armed_at = Time.get_ticks_msec()
-					_toast("还早呢。真要睡，再按一下")
-					return
-				_sleep_armed_at = -1
-				net.act(sp, true, _menu_act(action_btn))  # 正经事做一回；睡觉、上学、顺手的事服务器照旧
-		"cancel":
-			net.cancel_slot()
-		"exit":
-			if action_btn.has_meta("exit"):
-				world.begin_exit()
-				net.exit(str(action_btn.get_meta("exit")))
-
-
-const SLEEP_EARLY_BEFORE := 3  ## 傍晚以前睡下算「早」：要按两下
-var _sleep_armed_at := -1
-
-
-## 这个点位现在是不是「天还亮着就去睡」
-func _sleep_early(spot_id: String) -> bool:
-	if world == null or world.slot >= SLEEP_EARLY_BEFORE:
-		return false
-	for sp in world.map.spots:
-		if str(sp.id) == spot_id:
-			return bool(world.action_of(sp).get("sleep", false))
-	return false
-
-
-## 按过一下「睡觉」，四秒内再按就真睡
-func _sleep_armed() -> bool:
-	return _sleep_armed_at >= 0 and Time.get_ticks_msec() - _sleep_armed_at < 4000
-
-
-func _on_slot_pressed() -> void:
-	if net != null and not offline_preview:
-		net.pass_slot()
 
 
 func _on_move_report(pos: Vector2) -> void:
@@ -1535,7 +1235,7 @@ func _refresh_partner() -> void:
 	var where := world.place_name(Vector2(float(srv.x), float(srv.y)) if elsewhere else other.position, _other())
 	var big := where
 	var small := "闲着" if online else "影子替 TA 过着"
-	var decided := _ready_of(_other()) and not world.playing
+	var decided := dock.ready_of(_other()) and not world.playing
 	if decided and other.action_label == "" and not other.asleep:
 		big = "这一段歇着"
 		small = where

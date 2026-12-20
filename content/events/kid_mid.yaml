@@ -420,7 +420,7 @@
     - id: add
       text: 再压上一张自己的
       tags: [responsible]
-      effects: { self: { mood: 6 } }
+      effects: { self: { mood: 6, charm: 0.3 } }  # 拿掉钱以后三个选项只剩心情，事件校验不过：给这一项留一点后果（和 km_tickets_back 的写法一样）
 
 - id: km_tickets_back
   kind: solo

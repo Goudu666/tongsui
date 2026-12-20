@@ -1,5 +1,5 @@
 {
- "version": "af57d2fe68d9",
+ "version": "12af388a7a82",
  "events": [
   {
    "id": "m_rise",
@@ -96424,6 +96424,66 @@
     }
    },
    {
+    "id": "l_sk_english",
+    "title": "药盒上的洋字",
+    "text": "{name} 的外语是下了班在夜校一句一句念出来的。后来楼里谁家的药盒上印着洋字，都拿上来敲 {name} 的门。{name} 戴上花镜，一行一行念给人听。",
+    "requires": {
+     "flags": [
+      "sk_english"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_computer",
+    "title": "过去看看",
+    "text": "{name} 学会了用电脑。后来楼里谁家的机器不听使唤，都喊 {name} 过去看看。{name} 每回都说不难，每回都弄到饭点。",
+    "requires": {
+     "flags": [
+      "sk_computer"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_diploma",
+    "title": "抽屉里的文凭",
+    "text": "{name} 的文凭是夜大念出来的。那几年下了班就往教室赶，饭在车把上挂着。毕业证拿回来压在抽屉底下，没给人看过几回。",
+    "requires": {
+     "flags": [
+      "sk_diploma"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_grade",
+    "title": "绕过来的车",
+    "text": "{name} 的等级证是一个零件一个零件磨出来的。退了休，街上还有人推着车专门绕过来，说别处修的骑着不对劲。",
+    "requires": {
+     "flags": [
+      "sk_grade"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_abacus",
+    "title": "心里的珠子",
+    "text": "{name} 的算盘是小时候在柜台上学的。后来家家都有了计算器，{name} 还是先在心里拨一遍珠子，再看屏幕上的数对不对。",
+    "requires": {
+     "flags": [
+      "sk_abacus"
+     ]
+    }
+   },
+   {
+    "id": "l_sk_taiji",
+    "title": "河边那套拳",
+    "text": "{name} 每天清早在河边打一套太极。起先是一个人，后来身后跟了一排。{name} 不教，也不回头，收了势就走。",
+    "requires": {
+     "flags": [
+      "sk_taiji"
+     ]
+    }
+   },
+   {
     "id": "l_scholar",
     "title": "读书人",
     "text": "{name} 读了很多书，走了很远的路，写过几本很厚的书。扉页上写的是：给河畔里。",
@@ -98245,6 +98305,17 @@
    }
   },
   {
+   "id": "r_promises",
+   "title": "说话算话",
+   "desc": "拉过的钩，到了岁数都兑上了。",
+   "who": "pair",
+   "requires": {
+    "flags": [
+     "x_promises_kept"
+    ]
+   }
+  },
+  {
    "id": "r_homecoming",
    "title": "回来了",
    "desc": "有人去了外地，后来又回来了。",
@@ -98264,6 +98335,17 @@
    "requires": {
     "flags": [
      "took_over"
+    ]
+   }
+  },
+  {
+   "id": "r_two_cooks",
+   "title": "两家一桌菜",
+   "desc": "过年两家并一桌，灶上站着两个人。",
+   "who": "both",
+   "requires": {
+    "flags": [
+     "sk_cook"
     ]
    }
   },
@@ -98448,6 +98530,12 @@
    "l_sk_brush": "小时候练出了一笔好字。",
    "l_sk_ledger": "下了班去考了一张会计证。",
    "l_sk_run": "小时候练过长跑，活过七十五。",
+   "l_sk_english": "下了班去夜校，把外语念下来了。",
+   "l_sk_computer": "下了班去学了电脑。",
+   "l_sk_diploma": "下了班去念夜大，拿到了文凭。",
+   "l_sk_grade": "一回一回考，拿到了等级证。",
+   "l_sk_abacus": "小时候在柜台上学会了算盘。",
+   "l_sk_taiji": "上了岁数，学会了一套太极。",
    "l_threshing": "夏天回过乡下的姥姥家。",
    "l_dawn_market": "在天不亮的早市上长大。",
    "l_early": "走得早了些。",

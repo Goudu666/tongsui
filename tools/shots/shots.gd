@@ -103,15 +103,15 @@ func _run() -> void:
 			ev = e
 			break
 	main.offline_preview = false
-	main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
 	await _wait(1.5)
 	await _snap("07_event")
-	main._show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[0].id}, "shadow": [], "resonance": true,
 		"text": "两个人谁也没看谁，手却伸向了同一边。"})
 	await _wait(1.5)
 	await _snap("08_resonance")
-	main._show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[1].id}, "shadow": ["mei"], "resonance": false,
 		"text": "一个人在楼顶等了很久，另一个人已经在楼下了。"})
 	await _wait(1.9)
@@ -221,13 +221,13 @@ func _run() -> void:
 		await _snap("22_goal_job")
 		main._close_modal()
 		main.life = {"turn": 36}
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
 			"locks": {"qing": {"key": "心智 60 分，线是 64 分"}, "mei": {}}})
 		await _wait(1.5)
 		await _snap("23_milestone_locked")
 		main._close_modal()
 		main.my_role = "mei"
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
 			"locks": {"qing": {"key": "心智 60 分，线是 64 分"}, "mei": {}}})
 		await _wait(1.5)
 		await _snap("24_milestone_choice")
@@ -323,18 +323,18 @@ func _duet_cards() -> void:
 		return
 	var ev: Dictionary = main.events_by_id["d_kite_tree"]
 	var roles := {"qing": "d_kite_tree", "mei": "d_kite_tree"}
-	main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "d_kite_tree", "kind": "mirror"}})
-	main._show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "climb", "mei": "hold"}, "shadow": [],
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "d_kite_tree", "kind": "mirror"}})
+	main.cards.show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "climb", "mei": "hold"}, "shadow": [],
 		"resonance": true, "text": ev.catches[0].text,
 		"duet": {"outcome": "catch"}})
 	await _wait(2.2)
 	await _snap("31_duet_catch")
-	main._show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "wait", "mei": "wait"}, "shadow": [],
+	main.cards.show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "wait", "mei": "wait"}, "shadow": [],
 		"resonance": true, "text": ev.resonance.wait.text,
 		"duet": {"outcome": "res"}})
 	await _wait(2.4)
 	await _snap("32_duet_res")
-	main._show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "climb", "mei": "wait"}, "shadow": ["mei"],
+	main.cards.show_mirror_result({"label": "8 岁 · 春", "events": roles, "choices": {"qing": "climb", "mei": "wait"}, "shadow": ["mei"],
 		"resonance": false, "text": ev.dissonance.text, "duet": {"outcome": "miss", "owed": "mei"}})
 	await _wait(2.2)
 	await _snap("33_duet_miss_shadow")
@@ -435,7 +435,7 @@ func _many_paths() -> void:
 				locks[o.id] = "心智 58 分，线是 64 分"
 		main._close_modal()
 		main.my_role = "qing"
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": id, "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}, "steady": {"qing": 0.3}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": id, "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}, "steady": {"qing": 0.3}},
 			"locks": {"qing": locks, "mei": {}}})
 		await _wait(1.5)
 		await _snap("37_paths_%d" % ev.options.size())

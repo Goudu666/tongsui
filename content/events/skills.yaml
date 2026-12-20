@@ -104,7 +104,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 20, maxAge: 24 }
+  requires: { minAge: 20, maxAge: 24, notFlags: [uni_abroad] }   # 留过学的人不会被说「你不会外语」
   title: 一张地图
   text: 街口站着个外国人，手里的地图翻过来掉过去。过路的都绕着他走。
   options:
@@ -127,7 +127,8 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 30, maxAge: 50, notFlags: [own_shop, own_stall, no_job, laid_off] }
+  # 留过学的人不会被说「你不会外语」
+  requires: { minAge: 30, maxAge: 50, notFlags: [own_shop, own_stall, no_job, laid_off, uni_abroad] }
   title: 外文说明书
   text: 新来了一台机器，说明书全是外文。一屋子人围着，没人敢按头一个钮。
   options:
@@ -175,7 +176,8 @@
   kind: solo
   stage: middle
   weight: 3
-  requires: { minAge: 30, maxAge: 42, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off] }
+  # 念过大学的人手里的文凭比大专高，锁上那句「你没有那张文凭」对不上：这件事只给没念过大学的（夜大的课 night_class 也只有他们上得了）
+  requires: { minAge: 30, maxAge: 42, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, uni_away, uni_near, uni_abroad] }
   title: 进修半年
   text: 科里要送一个人出去进修半年。条件就一条：手里得有张大专文凭。
   options:

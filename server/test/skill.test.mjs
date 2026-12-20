@@ -512,3 +512,29 @@ const freeRand = () => G("lifeRand = __skRand; 0");
   }
   console.log("✓ 小时候学的：器乐班 8 块交不起、茶馆弦师不要钱 / 琴房学的也算 / 十六岁起伴奏挣钱 / 九岁练完长跑体校线低 4 分 / 暑假班记三回不替人学完 / 学会以后不托底");
 }
+
+// ---------- 锁上那句话不和这个人念过的书打架（docs/EVENTS.md 第八节「人念过什么书」） ----------
+// 实机 12-20：重点大学毕业、坐着办公室的人碰上「进修半年」，头一条路锁着，写的是「你没有那张文凭」
+{
+  const UNI = ["uni_away", "uni_near", "uni_abroad"];
+  const needs = { sk_diploma: UNI, sk_english: ["uni_abroad"] }; // 靠这样本事开的路：念过这些书的人碰不上这件事
+  let n = 0;
+  for (const e of C.events) {
+    if (e.kind === "milestone") continue;
+    for (const o of e.options) {
+      if (!o.lock) continue;
+      for (const f of (o.requires && o.requires.flags) || []) {
+        if (!needs[f]) continue;
+        n++;
+        const not = (e.requires && e.requires.notFlags) || [];
+        for (const u of needs[f]) assert.ok(not.includes(u), `${e.id}.${o.id} 锁上写「${o.lock}」：${u} 的人不该碰上（事件的 notFlags 里排掉）`);
+      }
+    }
+  }
+  assert.ok(n >= 3, `带锁的文凭、外语路至少三条（${n}）`);
+  const t30 = G("lifeTimeAt")((() => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age === 30) return t; })());
+  const seat = C.events.find((e) => e.id === "sv_one_seat");
+  assert.equal(G("lifeEligible")(seat, t30, ["job_desk", "uni_away"], {}), false, "念过大学、坐办公室的三十岁：碰不上「进修半年」");
+  assert.equal(G("lifeEligible")(seat, t30, ["job_desk"], {}), true, "没念过大学的照旧碰得上");
+  console.log(`✓ 锁上那句话对得上人：靠夜大文凭、外语开的 ${n} 条带锁的路，念过大学的 / 留过学的碰不上那件事`);
+}

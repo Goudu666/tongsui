@@ -357,14 +357,16 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
                          # + 传承测试（legacy.test.mjs）：留下什么 / 再来一世的票和可复现 / 摆和挑 / 带上以后多了什么 / v5 存档升级 /
                          #   房间里的归档、断在半路接着换、新旧安装包混搭 / 老物件压不过活法
                          #   痕迹只记上一世 / 藏着的天赋要先出过那件事、一头宽一头窄 / 街坊记住的事只记一回不给东西 / v6 存档升级 / 住户本读归档的白名单
+npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
+                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
 npm --prefix server run e2e                   # 两个 Node 机器人连真 Nakama：配对通知、16 次并发打开、走动同步、换连接重连、掉线再进、版本握手、内容下载
 GODOT=godot bash tools/net_e2e.sh             # 两个无头 Godot 客户端（用游戏里真正的联机代码）配对、投胎、同框走动，其中一个中途硬断网自动重连（CI 里由 tools/ci/e2e_online.sh 的第二段跑）
 ```
 
-CI（`.github/workflows/build.yml`）：服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
+CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校验、文风检查（只在 PR 上）→ 服务端构建和全部单测 → 真 Nakama 里加载模块并跑机器人端到端 → 两个真 Godot 客户端联机（`tools/ci/e2e_online.sh`）→ 客户端单测 → 部署脚本冒烟 → 导出 APK。
 两个真 Godot 客户端联机分两段，共用一台 Nakama：先走一遍配对到投胎，再同框走动、一方硬断 socket 自动重连（`client/tests/net_e2e.gd`）。
 
 ## 显影的技术路线（还没接进游戏）

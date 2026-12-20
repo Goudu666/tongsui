@@ -230,6 +230,9 @@ func _menu() -> void:
 	_check(Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0) == "5 回 · 学费 2 块（钱不够）", Main.skills_how({"n": 0.0, "times": 5, "fee": 2.0, "per": 0.0}, 1.0))
 	_check(Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0) == "上了 2/6 回 · 一回 2 块", Main.skills_how({"n": 2.0, "times": 6, "fee": 0.0, "per": 2.0}, 9.0))
 	_check(Main.skills_how({"n": 0.0, "times": 3, "fee": 0.0, "per": 0.0}, 0.0) == "3 回 · 不要钱", "不要钱的写明")
+	Main.Money.set_age(18)
+	_check(Main.skills_how({"times": 4, "fee": 25, "per": 1}, 24) == "4 回 · 学费 7500 块（钱不够） · 一回 300 块", "成年课表和行动按钮都显示年费用")
+	Main.Money.set_age(3)
 	# 收工页那一句
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}) == "今天学到手一样本事，这条线低了 4 分。", "今天到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 60, "need0": 64, "ok": true}))
 	_check(DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}) == "这条线，会外语的低 5 分。", "还没到手：%s" % DayCard.skill_line({"unit": "分", "have": 60, "need": 64, "ok": false, "sk": line.sk}))

@@ -5,19 +5,17 @@ extends Node
 ## 界面全部用代码搭（M0），层级：
 ##   背景纸张（CanvasLayer -10）→ 世界（Node2D + Camera2D）→ UI（CanvasLayer 1：screen / hud / modal / toast）
 ## 横屏：设计稿 1920×1080，高固定、宽随手机变长（见 Kit.BASE）。菜单页用 _columns() 分左右两栏；
-## 河畔里的 HUD 是「对门」构图（ui/hud.gd）；弹窗用 _open_modal(宽度)，选项用 _options() 并排。
+## 河畔里的 HUD 是「对门」构图（ui/hud.gd），底下那排按钮的逻辑在 action_dock.gd；弹窗用 _open_modal(宽度)，选项用 _options() 并排，
+## 事件和关口的卡画在 ui/event_cards.gd，自己点开看的三张（下一道关、成长账、本事）在 ui/info_cards.gd。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
-const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
-const Resonance := preload("res://scripts/ui/resonance.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
-const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
@@ -28,23 +26,21 @@ const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
-const AfterCard := preload("res://scripts/ui/after_card.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
-const Reveal := preload("res://scripts/ui/reveal.gd")
-const Pull := preload("res://scripts/duet/pull_text.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
-const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
 const LobbyPages := preload("res://scripts/ui/lobby_pages.gd")
 const RollPage := preload("res://scripts/ui/roll_page.gd")
 const EndingPages := preload("res://scripts/ui/ending_pages.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
 const ActionDock := preload("res://scripts/action_dock.gd")
+const EventCards := preload("res://scripts/ui/event_cards.gd")
+const InfoCards := preload("res://scripts/ui/info_cards.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
@@ -118,6 +114,8 @@ var lobby: LobbyPages  ## 进人生线之前的几页：联机大厅、一个人
 var roll: RollPage  ## 投胎页：两张出生证、头一道关够不够得着（ui/roll_page.gd）
 var ending: EndingPages  ## 一生走完以后：长卷页、「一生」那一页、把纸存成图（ui/ending_pages.gd）
 var dock: ActionDock  ## 河畔里底下那排按钮说什么、按下去做什么（action_dock.gd）；按钮本身还是下面这几个变量
+var cards: EventCards  ## 事件和关口的那几张卡：选择框、选路卡、等 TA、结果卡（ui/event_cards.gd）
+var info: InfoCards  ## 自己点开看的三张卡：下一道关、成长账、本事（ui/info_cards.gd）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
@@ -145,6 +143,8 @@ func _ready() -> void:
 	roll = RollPage.new(self)
 	ending = EndingPages.new(self)
 	dock = ActionDock.new(self)
+	cards = EventCards.new(self)
+	info = InfoCards.new(self)
 	_load_content()
 	_build_layers()
 	sysmenu = SystemMenu.new()
@@ -236,11 +236,11 @@ func _build_layers() -> void:
 	hud.add_child(promises)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
-	goal_panel.pressed.connect(_show_goal_detail)
+	goal_panel.pressed.connect(info.show_goal_detail)
 	hud.add_child(goal_panel)
 	stat_strip = StatStrip.new()
 	stat_strip.visible = false
-	stat_strip.pressed.connect(_show_growth)
+	stat_strip.pressed.connect(info.show_growth)
 	hud.add_child(stat_strip)
 	# 行动按钮：右下角，右手拇指够得着。两行字自己摆（按钮本身不带字）
 	action_btn = Button.new()
@@ -737,12 +737,6 @@ func _process(delta: float) -> void:
 			dock.set_slot_btn()
 
 
-## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
-## 孩子的关口不写：过关的是孩子，results 里的 track 还是爹妈自己那条（原来孩子中考的卡上写着「从今天起：做买卖。」）
-static func gate_track_line(kid_gate: bool, track_label: String) -> String:
-	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
-
-
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
 func _place_banner() -> void:
 	if banner == null or slot_btn == null:
@@ -871,7 +865,7 @@ func _make_net() -> void:
 		net.snapshot.connect(_on_snapshot)
 		net.roll_state.connect(roll.on_roll_state)
 		net.world_state.connect(_on_world_state)
-		net.event_started.connect(_on_event_started)
+		net.event_started.connect(cards.on_event_started)
 		net.log_entries.connect(_on_log_entries)
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
@@ -988,11 +982,11 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if mine == null:
-		_on_event_started({"event": pe})
+		cards.on_event_started({"event": pe})
 	else:
 		_open_modal()
 		modal.set_meta("waiting_event", pe.eventId)
-		_pick_shown(str(mine), _option_text(pe.eventId, mine), pe.roles.has(_other()))
+		cards.pick_shown(str(mine), cards.option_text(pe.eventId, mine), pe.roles.has(_other()))
 
 
 # ======================================================================
@@ -1300,11 +1294,6 @@ static func _dict(v: Variant) -> Dictionary:
 	return v if v is Dictionary else {}
 
 
-## 属性按百分制给人看（服务器里是 0~10，关口的线也是这么换的：sim.ts → lifePoints）
-static func _points(v: Variant) -> int:
-	return int(floor(float(v) * 10.0 + 0.001))
-
-
 func _refresh_goal(my_track: Dictionary) -> void:
 	var goals: Dictionary = _dict(last_world.get("goals"))
 	goal_panel.visible = last_world.has("goals") and hud.visible
@@ -1337,79 +1326,6 @@ static func goal_keys(goal: Variant, evs: Dictionary) -> Array:
 	return out
 
 
-## 点开目标纸带：这一关所有的线，两个人各在哪；下面是三项属性和「怎么长得快」
-func _show_goal_detail() -> void:
-	if modal.visible or world == null:
-		return
-	var goals: Dictionary = _dict(last_world.get("goals"))
-	var mine: Variant = goals.get(my_role)
-	var theirs: Variant = goals.get(_other())
-	var stats: Dictionary = _dict(last_world.get("stats"))
-	var my_c := P.role_color(my_role)
-	var their_c := P.role_color(_other())
-	# 左边是这一关所有的线，右边是三项属性和「怎么长得快」
-	_open_modal(MODAL_WIDE)
-	var cols := _columns(modal_body, 1.2, 1.0, 64)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	left.add_theme_constant_override("separation", 14)
-	right.add_theme_constant_override("separation", 14)
-	if mine is Dictionary:
-		var head := HBoxContainer.new()
-		head.add_theme_constant_override("separation", 16)
-		left.add_child(head)
-		var is_wish := bool(mine.get("wish", false))  # 关口都过完了，纸带上摆的是心愿（服务器 wish.ts）
-		Kit.chip(head, "心愿" if is_wish else "下一个关口", my_c)
-		var when := _label(head, WishCard.tally(mine) if is_wish else "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
-		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_label(left, "心里搁着的事" if is_wish else str(mine.title), 64)
-		Kit.rule(left)
-		for l in mine.lines:
-			left.add_child(GoalRow.new(l, -1.0 if is_wish else GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
-			if is_wish:
-				_label(left, str(l.get("from", "")), 26, P.INK_SOFT)
-				continue
-			# 到时候谁能拉谁（考前就摆出来：要不要赌这一条，押时间时就能想）
-			var same: Variant = theirs if theirs is Dictionary and theirs.id == mine.id else null
-			var tl: Dictionary = GoalPanel.their_line(same, str(l.id))
-			if l.get("pull") is Dictionary:
-				_label(left, Pull.mine(l.pull, str(names.get(_other(), P.ROLE_NAME[_other()]))), 26, my_c.darkened(0.25))
-			elif tl.get("pull") is Dictionary:
-				_label(left, Pull.theirs(tl.pull, str(names.get(_other(), P.ROLE_NAME[_other()]))), 26, their_c.darkened(0.25))
-		if theirs is Dictionary and theirs.id != mine.id:
-			_label(left, "%s 要过的是另一关：%s。" % [_role_text(_other()), str(theirs.title)], 30, P.INK_SOFT)
-		# 关口还在前头的时候，心愿挂在这道关上：摆在关口的线底下
-		var wishes := WishCard.of(mine) if not is_wish else {}
-		if not wishes.is_empty():
-			Kit.rule(left)
-			var wh := HBoxContainer.new()
-			wh.add_theme_constant_override("separation", 16)
-			left.add_child(wh)
-			Kit.chip(wh, "心愿", my_c)
-			var wt := _label(wh, WishCard.tally(wishes), 30, P.INK_SOFT)
-			wt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			for wl in wishes.get("lines", []):
-				left.add_child(GoalRow.new(wl, -1.0, my_c, their_c, true))
-	else:
-		Kit.chip(left, "往后的日子", my_c)
-		_label(left, "没有非过不可的关了", 56)
-	PromiseCard.build_open(left, PromiseCard.open_of(last_world))  # 拉上了还没到岁数的钩
-	var mine_stats: Dictionary = _dict(stats.get(my_role))
-	var their_stats: Dictionary = _dict(stats.get(_other()))
-	Kit.chip(right, "现在的本事", P.INK)
-	for k in ["body", "mind", "charm"]:
-		if not mine_stats.has(k):
-			continue
-		var row := {"id": k, "text": P.STAT_NAME[k], "by": "", "unit": "分", "have": _points(mine_stats[k]), "need": 0, "ok": true}
-		right.add_child(GoalRow.new(row, float(_points(their_stats[k])) if their_stats.has(k) else -1.0, my_c, their_c))
-	_label(right, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
-	# 往后哪道关认哪样本事、这阵子就能去学（眼前这道关的写在左边它那几条线底下）
-	GoalPanel.build_soon(right, _skills_soon(), my_c)
-	_gap(right, 6)
-	_primary(right, "知道了", _close_modal)
-	_gap(modal_body, 4)
-
-
 func _on_world_state(data: Dictionary) -> void:
 	last_world = data
 	# 压着的那件事：EVENT 之后到的 WORLD 里没有它了（TA 先选完、影子替我选了），就是结了，关卡时别再弹
@@ -1437,245 +1353,8 @@ func _on_world_state(data: Dictionary) -> void:
 
 
 # ======================================================================
-# 事件
+# 弹窗的开合、日志进来怎么播、年代卡。事件和关口的那几张卡（选择框、选路、等 TA、结果、镜像、判定）在 ui/event_cards.gd；自己点开看的三张（下一道关、成长账、本事）在 ui/info_cards.gd
 # ======================================================================
-
-func _on_event_started(data: Dictionary) -> void:
-	var pe: Dictionary = data.event
-	if not pe.roles.has(my_role):
-		# 开着弹窗（日结卡、自己的事件）时不说：那时提示条只能贴到顶上，正好盖住纸带；对门卡上看得见 TA 在忙
-		if not modal.visible:
-			_toast("TA 那边好像遇到了一件事……")
-		return
-	if day_card != null and modal.visible:
-		_held_event = data
-		return
-	var ev: Dictionary = events_by_id.get(pe.eventId, {})
-	var mirror: bool = pe.kind == "mirror"
-	if pe.kind == "milestone":
-		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))))
-		return
-	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
-	if TandemUI.handles(pe, ev):
-		tandem.show(pe, ev)
-		return
-	# 主线的选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
-	var my_locks: Dictionary = _dict(_dict(data.get("locks", pe.get("locks"))).get(my_role))
-	var opts: Array = story_options(ev, my_locks)
-	_open_modal(_options_width(opts.size()))
-	modal.set_meta("waiting_event", pe.eventId)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	modal_body.add_child(head)
-	if ev.has("chapter"):
-		var ch: Dictionary = _list_at(_dict(content.get("story")).get("chapters", []), int(ev.chapter) - 1)
-		Kit.chip(head, "%s · %s" % [Hud.story_text({"chapter": ev.chapter})[0], str(ch.get("title", ""))], P.INK)
-	if mirror:
-		Kit.chip(head, "默契时刻 · 不要商量", P.role_color(my_role))
-	_head_when(head)
-	_label(modal_body, str(ev.get("title", "")), P.FS_TITLE + 4)
-	Kit.rule(modal_body)
-	_label(modal_body, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)
-	_gap(modal_body, 4)
-	# 选项并排：一张张票摆在正文下面
-	var grid := _options(modal_body, opts.size())
-	for o in opts:
-		var oid: String = o.id
-		var otext: String = o.text
-		if my_locks.has(oid):
-			var b := _option(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
-			b.disabled = true
-		else:
-			_option(grid, otext, _pick.bind(oid, otext, mirror))
-	_gap(modal_body, 4)
-
-
-## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的。
-## 自己写了 lock 那句的（「你不会水」，content/events/skills.yaml）也摆着、灰的：让人知道有这条路，差的是一样学得来的本事
-static func story_options(ev: Dictionary, locks: Dictionary) -> Array:
-	var out: Array = []
-	for o in ev.get("options", []):
-		var rq: Dictionary = o.get("requires", {}) if o.get("requires") is Dictionary else {}
-		var by_flag: bool = not (rq.get("flags", []) as Array).is_empty() or not (rq.get("notFlags", []) as Array).is_empty()
-		if locks.has(str(o.id)) and by_flag and str(o.get("lock", "")) == "":
-			continue
-		out.append(o)
-	return out
-
-
-static func _list_at(list: Variant, i: int) -> Dictionary:
-	if list is Array and i >= 0 and i < list.size() and list[i] is Dictionary:
-		return list[i]
-	return {}
-
-
-## 关口上摆出来的路：写了 hide 的（升迁关上别的行当的路）标记不对就不摆，锁着的理由正是它的 lock 那句；
-## 只是分数、积蓄不够的照旧灰着摆出来。没写 hide 的路（接班、托关系）照旧灰着给人看见
-static func milestone_options(ev: Dictionary, locks: Dictionary) -> Array:
-	var out: Array = []
-	for o in ev.get("options", []):
-		if o.get("hide", false) and str(locks.get(str(o.id), "")) == str(o.get("lock", "这条路不是给你留的")):
-			continue
-		out.append(o)
-	return out
-
-
-## 人生关口：够不着的路是灰的，写着差多少；够得着的路上写着对门走不走得了。
-## 这是整个游戏里最重的一次选择：分数是平时一天天攒的，路是自己挑的，可以为了对门走低的那条。
-func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}) -> void:
-	_flush_era()  # 同一天来的年代大事先弹，盖在关口上面：先知道线为什么挪了，再选路
-	var both: bool = pe.roles.has(_other())
-	var opts: Array = milestone_options(ev, _dict(locks.get(my_role)))
-	_open_modal(_options_width(opts.size()))
-	modal.set_meta("waiting_event", pe.eventId)
-	# 只有一条路可走的人，服务器已经替他定了：直接显示结果，等对门
-	var fixed: Variant = _dict(pe.get("choices")).get(my_role, pe.get("mine"))
-	if fixed != null:
-		_pick_shown(str(fixed), _option_text(pe.eventId, fixed), both)
-		return
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	modal_body.add_child(head)
-	Kit.chip(head, "人生关口", P.INK)
-	var sub := _label(head, "各选各的，可以商量" if both else "这一关只有你过", P.FS_LABEL, P.INK_MID)
-	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sub.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	sub.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_head_when(head)
-	_label(modal_body, str(ev.get("title", "")), P.FS_TITLE + 4)
-	Kit.rule(modal_body)
-	_label(modal_body, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)
-	var luck := float(_dict(pe.get("swing")).get(my_role, 0.0))
-	var swing := int(round(luck * 10.0))
-	if swing != 0:
-		_label(modal_body, "今天发挥得%s，%s %d 分。" % ["不错" if swing > 0 else "不大好", "多了" if swing > 0 else "少了", absi(swing)], 30, P.INK_SOFT)
-	# 默契托住的分：已经算在上面的数里了，这里只是告诉他是谁托的
-	var steady := int(round(float(_dict(pe.get("steady")).get(my_role, 0.0)) * 10.0))
-	if steady > 0:
-		_label(modal_body, "知道%s就在外头等着，心里踏实，少丢了 %d 分。" % [str(names.get(_other(), "TA")), steady], 30, P.INK_SOFT)
-	_gap(modal_body, 4)
-	var my_locks: Dictionary = _dict(locks.get(my_role))
-	var their_locks: Dictionary = _dict(locks.get(_other()))
-	var my_pulls: Dictionary = _dict(pulls.get(my_role))
-	var their_pulls: Dictionary = _dict(pulls.get(_other()))
-	var their_name := str(names.get(_other(), "TA"))
-	# 拉一把（server/src/pull.ts）：差几分的路，对门有富余就拉得过去，要两个人都走这条
-	if not my_pulls.is_empty() or not their_pulls.is_empty():
-		_label(modal_body, Pull.headline(my_pulls, their_pulls, their_name), 30, P.role_color(_other() if not my_pulls.is_empty() else my_role))
-	# 几条路并排摆着：够不着的是灰的，写着差多少；够得着的下面写对门走不走得了
-	var grid := _options(modal_body, opts.size())
-	var goals: Dictionary = _dict(last_world.get("goals"))
-	var my_goal: Dictionary = _dict(goals.get(my_role))
-	var their_goal: Dictionary = _dict(goals.get(_other()))
-	for o in opts:
-		var oid: String = o.id
-		var otext: String = o.text
-		var gated: bool = o.has("min") or o.has("cost")
-		var b: Button
-		if my_locks.has(oid) and my_pulls.has(oid):
-			b = _option(grid, "%s\n%s" % [otext, Pull.mine(_dict(my_pulls[oid]), their_name)], _pick_path.bind(oid, otext, both))
-		elif my_locks.has(oid):
-			b = _option(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
-			b.disabled = true
-		else:
-			var note := ""
-			if their_pulls.has(oid):
-				note = "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
-			elif both and gated:
-				note = ("\n%s 够不着这条" if their_locks.has(oid) else "\n%s 也走得了") % their_name
-			b = _option(grid, otext + note, _pick_path.bind(oid, otext, both))
-		_path_ruler(b, my_goal, their_goal, pe, oid, my_locks.has(oid), their_locks.has(oid), opts.size() > 6)
-	_gap(modal_body, 4)
-
-
-## 弹窗头一行最右边：这是哪一天（「7 岁 · 立夏」），像日记本页眉
-func _head_when(head: HBoxContainer) -> void:
-	var when := str(hud.time_label) if hud != null else ""
-	var room := Control.new()
-	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(room)
-	if when != "":
-		var l := _label(head, when, P.FS_LABEL, P.INK_MID, HORIZONTAL_ALIGNMENT_RIGHT)
-		l.size_flags_horizontal = Control.SIZE_SHRINK_END
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-
-
-## 路票底下垫一把小尺：这条路的线、我到哪了、对门到哪了（只有带分数线的路才有）。
-## 尺上的点要和锁上那句话对得上：服务器锁路时用的是「本事 + 今天的发挥」（lifeOptionLock），
-## lifeGoal 的 have 不带发挥，这里补上 swing；再以锁为准夹一下：锁着的点不过旗，没锁的点不落在旗前。
-## compact：路多（超过 6 条）时票不另加高，尺子压进票底下一窄条，只给字让出这一条
-func _path_ruler(b: Button, my_goal: Dictionary, their_goal: Dictionary, pe: Dictionary, option_id: String,
-		locked: bool, their_locked: bool, compact: bool) -> void:
-	var event_id := str(pe.get("eventId", ""))
-	if str(my_goal.get("id", "")) != event_id:
-		return
-	var line: Dictionary = {}
-	for l in my_goal.get("lines", []):
-		if l is Dictionary and str(l.get("id", "")) == option_id:
-			line = l.duplicate()
-	if line.is_empty() or float(line.get("need", 0)) <= 0.0 or str(line.get("unit", "分")) != "分":
-		return
-	var swing: Dictionary = _dict(pe.get("swing"))
-	if str(line.get("by", "")).contains("亲近"):  # 看亲近原数的线不算发挥（sim.ts lifeScoreRaw）
-		swing = {}
-	line["have"] = path_have(float(line.get("have", 0)), float(swing.get(my_role, 0.0)), float(line.need), locked)
-	var theirs := GoalPanel.their_have(their_goal if str(their_goal.get("id", "")) == event_id else null, option_id)
-	if theirs >= 0.0:
-		theirs = path_have(theirs, float(swing.get(_other(), 0.0)), float(line.need), their_locked)
-	var r := PathRuler.new(line, theirs, P.role_color(my_role), P.role_color(_other()), b.disabled)
-	r.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	r.offset_left = 34
-	r.offset_right = -30
-	r.offset_top = -34 if compact else -46
-	r.offset_bottom = -6 if compact else -14
-	b.add_child(r)
-	if not compact:
-		b.custom_minimum_size.y = 168
-	var lift := 12.0 if compact else 20.0
-	for c in b.get_children():  # 甲乙丙那枚印跟着字往上挪，别落在尺子上
-		if c is Label:
-			c.offset_top -= lift
-			c.offset_bottom -= lift
-	for st in ["normal", "hover", "pressed", "disabled"]:
-		var sb: StyleBox = b.get_theme_stylebox(st)
-		if sb != null:
-			sb.content_margin_bottom = 34.0 if compact else 52.0
-
-
-## 路票尺子上的点：本事加今天的发挥（swing 是属性单位，×10 是分），再以锁为准
-## 锁着又不够线：是分数锁，最多画到旗前一格。锁着但分数够：锁的是标记、家底或花销，照实画在旗后，让锁上那句话去解释。
-## 没锁：分数一定够，往上夹到线（差得多了说明 line 和锁算的不是一个数，报一声）。
-static func path_have(have: float, swing: float, need: float, locked: bool) -> float:
-	var v := have + swing * 10.0
-	if locked:
-		return v if v >= need else minf(v, need - 1.0)
-	if v < need - 3.0:
-		push_warning("路票尺子：没锁的路 %.1f 分，线是 %.1f 分，和锁对不上" % [v, need])
-	return maxf(v, need)
-
-
-## 关口上选路。waiting：对门也过这一关，选完要等 TA
-func _pick_path(option_id: String, option_text: String, waiting: bool) -> void:
-	net.choose(option_id)
-	_pick_shown(option_id, option_text, waiting)
-
-
-func _pick(option_id: String, option_text: String, mirror: bool) -> void:
-	net.choose(option_id)
-	_pick_shown(option_id, option_text, mirror)
-
-
-func _pick_shown(_option_id: String, option_text: String, mirror: bool) -> void:
-	_clear(modal_body)
-	modal_card.custom_minimum_size.x = MODAL_WIDTH
-	_label(modal_body, "你选了", 32, P.INK_SOFT)
-	_label(modal_body, option_text, 48, P.role_color(my_role))
-	if mirror:
-		Kit.rule(modal_body, Color(P.INK, 0.25))
-		var s := _status(modal_body)
-		s.text = "TA 还在想……"
 
 
 ## width：卡片多宽。普通的 MODAL_WIDTH；选项并排或左右分栏的用 MODAL_WIDE / _options_width()
@@ -1726,69 +1405,13 @@ func _close_modal() -> void:
 func _replay_held() -> bool:
 	_replaying = true
 	while not _held_logs.is_empty() and not modal.visible:
-		_show_result(_held_logs.pop_front())
+		cards.show_result(_held_logs.pop_front())
 	if not modal.visible and not _held_event.is_empty():
 		var held := _held_event
 		_held_event = {}
-		_on_event_started(held)  # 还压着就是还没结（结了的话 LOG / WORLD / 重连快照已经把它清掉了）
+		cards.on_event_started(held)  # 还压着就是还没结（结了的话 LOG / WORLD / 重连快照已经把它清掉了）
 	_replaying = false
 	return modal.visible
-
-
-func _option_text(event_id: Variant, option_id: Variant) -> String:
-	if event_id == null or option_id == null:
-		return ""
-	var ev: Dictionary = events_by_id.get(event_id, {})
-	for o in ev.get("options", []):
-		if o.id == option_id:
-			return str(o.text)
-	return str(option_id)
-
-
-## 一件事里上的课（长卷条目的 learn[role] = [{ l, n, t }]）说成一行：「练字 3/5 · 算报了名，剩下的自己去上」。没有就是空串
-static func learn_note(notes: Variant) -> String:
-	if not notes is Array:
-		return ""
-	var parts: Array[String] = []
-	for it in notes:
-		if it is Dictionary and str(it.get("l", "")) != "":
-			parts.append("%s %s/%d" % [str(it.l), str(it.get("n", 0)).trim_suffix(".0"), int(it.get("t", 0))])
-	if parts.is_empty():
-		return ""
-	return "　".join(parts) + " · 算报了名，剩下的自己去上"
-
-
-## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
-func _show_result(e: Dictionary) -> void:
-	match str(e.kind):
-		"wish":
-			_show_wish(e)
-		"promise":
-			promises.show_entry(e)
-		"mirror":
-			_show_mirror_result(e)
-		"milestone":
-			_show_milestone_result(e)
-		"solo":
-			if e.events[my_role] != null:
-				_close_modal()
-				var mine: Variant = e.get("checks", {}).get(my_role)
-				# 学到的本事和日常变化共用一行，避免两条提示前后覆盖。
-				var line := learn_note(_dict(e.get("learn")).get(my_role))
-				if mine != null:
-					_show_check_result(e, mine)
-				elif str(e.get("text", "")) != "":
-					_show_after(e)
-				else:
-					var changed := AfterCard.line(AfterCard.mine(e, my_role))
-					if changed != "":
-						line = changed if line == "" else line + "　" + changed
-				if line != "":
-					_toast(line)
-			else:
-				var other := _other()
-				var ev: Dictionary = events_by_id.get(e.events[other], {})
-				_toast("TA 遇到了「%s」，选了：%s" % [str(ev.get("title", "")), _option_text(e.events[other], e.choices[other])])
 
 
 func _on_log_entries(data: Dictionary) -> void:
@@ -1812,7 +1435,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				if modal.visible:
 					_held_logs.append(e)
 				else:
-					_show_wish(e)
+					cards.show_wish(e)
 			elif WishCard.is_done(e):
 				_toast("%s了了一桩心愿：%s" % [str(names.get(_other(), "TA")), str(_dict(e.get("wish")).get("title", ""))])
 		elif kind == "promise":
@@ -1821,7 +1444,7 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
-			_show_result(e)
+			cards.show_result(e)
 		elif echo:
 			duet.show_echo(e)
 		elif kind == "day":
@@ -1847,7 +1470,7 @@ func _on_log_entries(data: Dictionary) -> void:
 			DayCard.build(page, e, my_role, _other(), names, side)
 			day_card = page
 			# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
-			var soon := _skills_soon(1)
+			var soon := info.skills_soon(1)
 			if not soon.is_empty():
 				_label(side if side != null else page, GoalPanel.soon_line(soon[0]), P.FS_CAPTION, P.INK_MID)
 			if desk != null:
@@ -1923,246 +1546,7 @@ func _flush_era() -> void:
 		fx.era_cards(pages)
 
 
-## 关口揭晓：每个人考了多少、走上了哪条路；两个人都过这一关时，同路是两个圆叠住，分开走是各在一边
-func _show_milestone_result(e: Dictionary) -> void:
-	var results: Dictionary = _dict(e.get("results"))
-	if not results.has(my_role):
-		var theirs: Dictionary = _dict(results.get(_other()))
-		if not theirs.is_empty():
-			_toast("%s 过了一关：%s" % [_role_text(_other()), _option_text(e.events[_other()], theirs.get("option"))])
-		return
-	var ev: Dictionary = events_by_id.get(e.events[my_role], {})
-	var both := results.size() == 2
-	var same: bool = e.get("resonance") == true  # 一个人过的关是 null
-	var has_line := false
-	for o in ev.get("options", []):
-		if o.has("min"):
-			has_line = true
-	# 只有一条路、也没有成绩可说的关（上小学、退休）：不弹卡，一行字带过
-	if ev.get("options", []).size() <= 1:
-		_close_modal()
-		_toast("%s：%s" % [str(ev.get("title", "")), _option_text(e.events[my_role], results[my_role].get("option"))])
-		return
-	# 两个人都过这一关：两个圆在左，各自考了多少、走了哪条路在右
-	var box := modal_body
-	if both:
-		_open_modal(MODAL_WIDE - 160.0)
-		var cols := _columns(modal_body, 0.62, 1.0, 56)
-		var emblem: VBoxContainer = cols[0]
-		emblem.alignment = BoxContainer.ALIGNMENT_CENTER
-		emblem.add_child(Resonance.new(same))
-		box = cols[1]
-		box.add_theme_constant_override("separation", 20)
-	else:
-		_open_modal()
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	box.add_child(head)
-	var kid_gate := ev.has("kidAge")  # 孩子的关口（kid_gates.yaml）：分是孩子的，路是爹妈替孩子选的
-	Kit.chip(head, ("同路" if same else "各走各的") if both else ("孩子的关口" if kid_gate else "人生关口"), P.OVERLAP if same else P.INK)
-	var when := _label(head, "%s · %s" % [str(e.label), str(ev.get("title", ""))], 30, P.INK_SOFT)
-	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# 揭晓：两个人的分同时往上数（ui/reveal.gd），数完了才露出各自走了哪条路、这一关的那句话
-	var late: Array = []
-	var reveals: Array = []
-	var audio := get_node_or_null("Audio")
-	var width := 740.0 if both else MODAL_WIDTH - 110.0
-	for r in [my_role, _other()]:
-		if not results.has(r):
-			continue
-		var res: Dictionary = results[r]
-		var mark := "（影子）" if e.get("shadow", []).has(r) else ""
-		var name := str(names.get(r, P.ROLE_NAME[r]))
-		var pick_text := _option_text(e.events[r], res.get("option")) + mark
-		if has_line and bool(res.get("scored", true)):
-			var rv := Reveal.new()
-			rv.who = name
-			if kid_gate:
-				var kid_name := str(_kid_of(r).get("name", ""))
-				rv.who = "%s · %s" % [name, kid_name] if kid_name != "" else "%s 家的孩子" % name
-			rv.color = P.role_color(r)
-			rv.score = int(res.get("score", 0))
-			rv.unit = str(res.get("unit", "分"))
-			rv.line = int(res.get("line", -1)) if res.get("line") != null else -1
-			rv.luck = int(res.get("luck", 0))
-			rv.steady = int(res.get("steady", 0))
-			var pulled: Dictionary = _dict(_dict(_dict(e.get("gate")).get("pull")).get(r))  # 对门拉了一把（pull.ts）
-			if not pulled.is_empty() and str(pulled.get("unit", rv.unit)) == rv.unit:  # 尺子上只画同一个单位的（塞钱交学费的那种在 gate.pay，不画）
-				var by := str(pulled.get("by", _other()))
-				rv.pull = int(pulled.get("gap", 0))
-				rv.pull_color = P.role_color(by)
-				rv.pull_who = str(names.get(by, "TA"))
-			rv.grade = str(res.grade) if res.get("grade") != null else ""
-			rv.rank = Juice.rank_of(events_by_id.get(e.events[r], ev), rv.grade)
-			if rv.rank != "":
-				rv.grade = ""  # 名次另砸横章，方印只写「过线」
-			var miss: Dictionary = _dict(res.get("near"))  # 差一点：和结局页「差一点」、锁上那句同一个数（atlas.ts → atlasMilestoneNear）
-			if not miss.is_empty():
-				miss = miss.duplicate()
-				miss["text"] = _option_text(e.events[r], miss.get("option"))
-				rv.miss = miss
-			rv.delay = 0.45
-			rv.custom_minimum_size.x = width
-			if audio != null:
-				rv.sound = audio.reveal_cue if r == my_role and audio.has_method("reveal_cue") else audio.cue
-			box.add_child(rv)
-			reveals.append(rv)
-			var pick := _label(box, "→ " + pick_text, 34, P.INK)
-			pick.modulate.a = 0.0
-			late.append(pick)
-		else:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 18)
-			box.add_child(row)
-			Kit.chip(row, name, P.role_color(r), 30)
-			var pick := _label(row, pick_text, 38, P.INK)
-			pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var track_label := ""
-	for tr in content.get("tracks", []):
-		if tr.id == results[my_role].get("track"):
-			track_label = str(tr.label)
-	if str(e.get("text", "")) != "":
-		var rule := Kit.rule(box, Color(P.INK, 0.25))
-		var said := _label(box, str(e.text), 44, P.OVERLAP if same else P.INK)
-		if not reveals.is_empty():
-			for c in [rule, said]:
-				if c is CanvasItem:
-					c.modulate.a = 0.0
-					late.append(c)
-	# 关口上两个人之间的那几句：谁拉了谁、没拉上、走散了又走到一块儿（pull.ts 的 entry.gate.lines）
-	for gl in _dict(e.get("gate")).get("lines", []):
-		if not gl is Dictionary:
-			continue
-		var who := str(gl.get("role", ""))
-		var said2 := _label(box, str(gl.get("text", "")), 34, P.role_color(who) if who != "" else P.OVERLAP)
-		if not reveals.is_empty():
-			said2.modulate.a = 0.0
-			late.append(said2)
-	var track_line := gate_track_line(kid_gate, track_label)
-	if track_line != "":
-		var from := _label(box, track_line, 30, P.INK_SOFT)
-		if not reveals.is_empty():
-			from.modulate.a = 0.0
-			late.append(from)
-	_primary(box, "往下过", _close_modal)
-	_gap(modal_body, 4)
-	if reveals.is_empty():
-		return
-	var left := [reveals.size()]
-	var any_pass := [false]
-	for rv in reveals:
-		rv.finished.connect(func(ok: bool):
-			any_pass[0] = any_pass[0] or ok
-			left[0] -= 1
-			if left[0] > 0:
-				return
-			# 都数完了：卡片震一下（盖了印的话），露出走的路和那句话
-			if any_pass[0]:
-				_shake_card()
-			var tw := create_tween()
-			tw.tween_interval(0.35)
-			for i in late.size():
-				var c: CanvasItem = late[i]
-				if is_instance_valid(c):
-					tw.tween_property(c, "modulate:a", 1.0, 0.22)
-		)
-
-
-## 盖印的那一下：弹窗卡片跟着震一下
-func _shake_card() -> void:
-	var base := modal_card.position
-	var tw := create_tween()
-	for i in 5:
-		var k := 1.0 - i / 5.0
-		tw.tween_property(modal_card, "position", base + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 9.0 * k, 0.03)
-	tw.tween_property(modal_card, "position", base, 0.04)
-
-
-## 成长账：点开 HUD 左边那一条。这一阶段三项从多少到多少，一路过来的长势
-func _show_growth() -> void:
-	if modal.visible or offline_preview:
-		return
-	var report := juice.growth_report(MODAL_WIDE - 220.0)
-	if report == null:
-		return
-	_open_modal(MODAL_WIDE - 100.0)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	modal_body.add_child(head)
-	Kit.chip(head, "成长账", P.role_color(my_role))
-	var sub := _label(head, "实线是你，细线是 %s。三项平均，百分制" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
-	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	modal_body.add_child(report)
-	_primary(modal_body, "接着过", _close_modal)
-	_gap(modal_body, 4)
-
-
-## 「本事」那一页要摆的东西（纯数据，单测 unit_day.gd）。content 是整份内容，view 是服务器 WORLD.skills[我]，age 是现在几岁。
-## 返回 { got: [{ id, name, can }], open: [{ id, name, where, label, n, times, fee, per, use, use_at }], later: [{ id, name, age, where }] }
-## （use_at：学成了挪的那道关在后头排第几近，0 最近；服务器 skills.use 的键是按关口从近到远放的。没有是 -1）
-## （fee 是头一回要交的学费，per 是每一回另花的钱，像夜校一回一块）：
-##   got    学到手的，按内容表的先后
-##   open   现在学得了的（服务器说开着的课）；一样本事几处都教，挑学完一共花得最少的那处（下河不要钱，少年宫一回两块）
-##   later  再大一些才学得了的（教它的事里最早的那个岁数还没到）。过了岁数的、外头还没有教的不摆
-static func skills_page(content: Dictionary, view: Dictionary, age: int) -> Dictionary:
-	var out := {"got": [], "open": [], "later": []}
-	var map: Dictionary = content.get("map") if content.get("map") is Dictionary else {}
-	var zone_name := {}
-	for z in map.get("zones", []):
-		zone_name[str(z.get("id", ""))] = "家里" if z.get("owner") != null and str(z.get("owner")) != "" else str(z.get("name", ""))
-	var where_of := {}  # 行动 id -> 头一个摆着它的地方叫什么
-	for sp in map.get("spots", []):
-		for a in sp.get("actions", []):
-			if not where_of.has(str(a)):
-				where_of[str(a)] = str(zone_name.get(str(sp.get("zone", "")), ""))
-	var got: Array = view.get("got") if view.get("got") is Array else []
-	var open: Dictionary = view.get("open") if view.get("open") is Dictionary else {}
-	var use: Dictionary = view.get("use") if view.get("use") is Dictionary else {}
-	var defs: Dictionary = content.get("skills") if content.get("skills") is Dictionary else {}
-	for sk in defs.get("list", []):
-		var id := str(sk.get("id", ""))
-		if got.has(id):
-			out.got.append({"id": id, "name": str(sk.get("name", "")), "can": str(sk.get("can", ""))})
-			continue
-		var best := {}
-		var soonest := -1
-		var soon_where := ""
-		for act in map.get("actions", []):
-			if str(act.get("learns", "")) != id or not where_of.has(str(act.get("id", ""))):
-				continue
-			var aid := str(act.id)
-			var lr: Variant = open.get(aid)
-			if lr is Array and lr.size() >= 3:
-				# 学完一共还要花多少：头一回的学费，加上剩下那几回每回另花的
-				var per := maxf(0.0, -float(act.get("money", 0)))
-				var total := float(lr[2]) + per * maxf(0.0, float(lr[1]) - float(lr[0]))
-				if best.is_empty() or total < float(best.total):
-					best = {"total": total,"id": id, "name": str(sk.get("name", "")), "where": str(where_of[aid]), "label": str(act.get("label", "")),
-						"n": float(lr[0]), "times": int(lr[1]), "fee": float(lr[2]), "per": per, "use": "", "use_at": -1}
-				continue
-			var rq: Dictionary = act.get("requires") if act.get("requires") is Dictionary else {}
-			var from_age := int(rq.get("minAge", 0))
-			if from_age > age and (soonest < 0 or from_age < soonest):
-				soonest = from_age
-				soon_where = str(where_of[aid])
-		if not best.is_empty():
-			var u: Variant = use.get(id)
-			if u is Array and u.size() >= 3 and int(u[1]) < 0:
-				best.use = "「%s」低 %d %s" % [str(u[0]), -int(u[1]), str(u[2])]
-				best.use_at = use.keys().find(id)
-			out.open.append(best)
-		elif soonest >= 0:
-			out.later.append({"id": id, "name": str(sk.get("name", "")), "age": soonest, "where": soon_where})
-	# 在学的排前头（上了几回的），再是不要钱的，再按学费
-	out.open.sort_custom(func(a, b):
-		if (a.n > 0.0) != (b.n > 0.0):
-			return a.n > 0.0
-		return a.fee < b.fee)
-	out.later.sort_custom(func(a, b): return a.age < b.age)
-	return out
-
-
-## 「本事」那一页上一门课底下那行小字：「上了 1/3 回」「3 回 · 学费 25 块（钱不够）」「5 回 · 一回 1 块」「3 回 · 不要钱」
+## 「本事」那一页（ui/info_cards.gd）上一门课底下那行小字（要用 WorldView.learn_n，ui/ 不引用 world/，所以留在这儿）：「上了 1/3 回」「3 回 · 学费 25 块（钱不够）」「5 回 · 一回 1 块」「3 回 · 不要钱」
 static func skills_how(o: Dictionary, money: float) -> String:
 	var how := "上了 %s/%d 回" % [WorldView.learn_n(o.get("n", 0)), int(o.get("times", 0))] if float(o.get("n", 0)) > 0.0 else "%d 回" % int(o.get("times", 0))
 	var fee := float(o.get("fee", 0))
@@ -2174,131 +1558,3 @@ static func skills_how(o: Dictionary, money: float) -> String:
 	elif fee <= 0.0 and float(o.get("n", 0)) <= 0.0:
 		how += " · 不要钱"
 	return how
-
-
-## 「本事」那一页（菜单里点开）：学到手的、现在学得了的（在哪儿、几回、多少钱、学成了哪道关低几分）、再大一些才学得了的。
-## 课原来要走到点位上打开菜单才看得见；这一页把它们摆在一张纸上，人才好盘算这几年学什么
-## 往后用得着、现在就学得了的本事（GoalPanel.soon_list）：纸带详情摆两样，收工页说一样
-func _skills_soon(limit := 2) -> Array:
-	if world == null:
-		return []
-	var mine: Variant = _dict(last_world.get("goals")).get(my_role)
-	var title := str(mine.get("title", "")) if mine is Dictionary and not bool(mine.get("wish", false)) else ""
-	return GoalPanel.soon_list(skills_page(content, _dict(_dict(last_world.get("skills")).get(my_role)), world.age), title, world.age, limit)
-
-
-func _show_skills() -> void:
-	if modal.visible or world == null:
-		return
-	var view: Dictionary = _dict(_dict(last_world.get("skills")).get(my_role))
-	var page := skills_page(content, view, world.age)
-	var my_c := P.role_color(my_role)
-	var money := float(_dict(last_world.get("money")).get(my_role, 0))
-	_open_modal(MODAL_WIDE)
-	var cols := _columns(modal_body, 0.8, 1.6, 56)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	left.add_theme_constant_override("separation", 12)
-	right.add_theme_constant_override("separation", 12)
-
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	left.add_child(head)
-	Kit.chip(head, "本事", my_c)
-	var sub := _label(head, "学到手 %d 样" % page.got.size(), 30, P.INK_SOFT)
-	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if page.got.is_empty():
-		_label(left, "还没有哪样是学到手的。", P.FS_BODY, P.INK_MID)
-		_label(left, "右边是眼下学得了的：走到那个地方，点开菜单就是。", P.FS_LABEL, P.INK_SOFT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for g in page.got:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		left.add_child(row)
-		var gn := _label(row, str(g.name), P.FS_H, P.INK)
-		gn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		gn.autowrap_mode = TextServer.AUTOWRAP_OFF
-		var can := _label(row, str(g.can), P.FS_CAPTION, P.INK_SOFT)
-		can.size_flags_vertical = Control.SIZE_SHRINK_END
-	if not page.later.is_empty():
-		Kit.rule(left, Color(P.INK, 0.25))
-		_label(left, "再大一些", P.FS_LABEL, P.INK_SOFT)
-		for l in (page.later as Array).slice(0, 5):
-			_label(left, "%d 岁起　%s · %s" % [int(l.age), str(l.name), str(l.where)], P.FS_LABEL, P.INK_MID)
-
-	_label(right, "眼下学得了的" if not page.open.is_empty() else "眼下没有学得了的", P.FS_LABEL, P.INK_SOFT)
-	for o in (page.open as Array).slice(0, 7):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		right.add_child(row)
-		var name := _label(row, str(o.name), P.FS_BODY, P.INK)
-		name.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		name.custom_minimum_size.x = 210
-		var how := skills_how(o, money)
-		var mid := VBoxContainer.new()
-		mid.add_theme_constant_override("separation", 0)
-		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(mid)
-		_label(mid, "%s · %s" % [str(o.where), str(o.label)], P.FS_LABEL, P.INK)
-		_label(mid, how + (" · 学成" + str(o.use) if str(o.use) != "" else ""), P.FS_CAPTION, my_c if float(o.n) > 0.0 else P.INK_SOFT)
-	if page.open.size() > 7:
-		_label(right, "还有 %d 样，走到地方点开菜单看" % (page.open.size() - 7), P.FS_CAPTION, P.INK_SOFT)
-	_primary(modal_body, "接着过", _close_modal)
-	_gap(modal_body, 4)
-
-
-## 默契事件的结算卡：共鸣 / 搭上了 / 错位（画在 duet_ui.gd 里）
-func _show_mirror_result(e: Dictionary) -> void:
-	# 要动手的事：台子上先演完那一下（东西起来 / 歪在那儿），再翻结算卡
-	if e.get("tandem") is Dictionary:
-		tandem.finish(e, tandem.show_result.bind(e))
-		return
-	duet.show_result(e)
-
-
-## 检定：有些选项成不成要看本事和运气（服务端 growth.ts 掷的，结果跟着日志过来）。
-## 两个人在默契事件里选了同一项，就是搭把手：按本事大的那个算。
-const STAT_TEXT := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
-
-
-func _check_verdict(c: Dictionary) -> String:
-	var how := "没成"
-	if bool(c.get("ok", false)):
-		how = "搭把手，成了" if bool(c.get("help", false)) else "成了"
-	return "%s · %s" % [str(STAT_TEXT.get(str(c.get("stat", "")), "")), how]
-
-
-## 各自的事里挂着检定的选项：选完弹一张小卡，说成没成
-func _show_check_result(e: Dictionary, c: Dictionary) -> void:
-	_open_modal()
-	var ev: Dictionary = events_by_id.get(e.events[my_role], {})
-	var ok := bool(c.get("ok", false))
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	modal_body.add_child(head)
-	Kit.chip(head, _check_verdict(c), P.role_color(my_role) if ok else P.INK_SOFT)
-	var when := _label(head, "%s · %s" % [str(e.label), str(ev.get("title", ""))], 30, P.INK_SOFT)
-	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Kit.rule(modal_body, Color(P.INK, 0.25))
-	_label(modal_body, str(c.get("text", "")), 44, P.INK)
-	AfterCard.add_tags(modal_body, AfterCard.mine(e, my_role), my_role)
-	_primary(modal_body, "嗯", _close_modal)
-	_gap(modal_body, 4)
-
-
-## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
-## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
-func _show_wish(e: Dictionary) -> void:
-	_open_modal()
-	WishCard.build(modal_body, e, my_role)
-	_primary(modal_body, "嗯", _close_modal)
-	_gap(modal_body, 4)
-
-
-func _show_after(e: Dictionary) -> void:
-	_open_modal()
-	var ev: Dictionary = events_by_id.get(e.events[my_role], {})
-	AfterCard.build(modal_body, e, my_role, str(ev.get("title", "")), _option_text(e.events[my_role], e.choices[my_role]))
-	_primary(modal_body, "嗯", _close_modal)
-	_gap(modal_body, 4)
-

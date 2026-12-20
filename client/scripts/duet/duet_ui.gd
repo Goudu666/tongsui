@@ -90,10 +90,10 @@ func show_result(e: Dictionary) -> void:
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
 	for r in ["qing", "mei"]:
 		var mark := "（影子）" if e.shadow.has(r) else ""
-		_pick_row(box, r, m._option_text(e.events[r], e.choices[r]) + mark)
+		_pick_row(box, r, m.cards.option_text(e.events[r], e.choices[r]) + mark)
 		# 这一项挂着检定（成长线的）：成没成，写在选择下面
 		if checks.get(r) is Dictionary:
-			m._label(box, "%s　%s" % [m._check_verdict(checks[r]), str(checks[r].get("text", ""))], 30, P.INK_SOFT)
+			m._label(box, "%s　%s" % [m.cards.check_verdict(checks[r]), str(checks[r].get("text", ""))], 30, P.INK_SOFT)
 	Kit.rule(box, Color(P.INK, 0.25))
 	m._label(box, str(e.text), 44, P.INK if outcome == "miss" else P.OVERLAP)
 	var notes := []
@@ -214,8 +214,8 @@ func show_echo(e: Dictionary) -> void:
 	var box: VBoxContainer = cols[1]
 	box.add_theme_constant_override("separation", 20)
 	_head(box, outcome, "回话 · %s · %s" % [str(d.get("label", "")), str(ev.get("title", ""))])
-	_pick_row(box, role, m._option_text(ev.get("id"), e.choices[role]))
-	_pick_row(box, other, m._option_text(ev.get("id"), d.get("partner")))
+	_pick_row(box, role, m.cards.option_text(ev.get("id"), e.choices[role]))
+	_pick_row(box, other, m.cards.option_text(ev.get("id"), d.get("partner")))
 	Kit.rule(box, Color(P.INK, 0.25))
 	m._label(box, str(e.text), 44, P.INK if outcome == "miss" else P.OVERLAP)
 	var lines: Array = d.get("lines", [])

@@ -10,6 +10,8 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 		sent.append([op, body])
 
 
+const Money := preload("res://scripts/ui/money.gd")
+
 var fails := 0
 var main: Node
 
@@ -116,8 +118,36 @@ func _run() -> void:
 	main.cards.on_event_started(started(main.events_by_id["m_wed"], ["qing", "mei"]))
 	check(texts().contains(str(main.events_by_id["m_wed"].title)) and not texts().contains("头一回"), "第二道关不带")
 
+	# ---- 关口上要花的钱（服务器 costs / results.paid）：走得了的路票上写「要花」，锁着的照旧只写锁上那句；揭晓卡上自己那条路底下写花了多少 ----
+	Money.set_age(30)
+	var settle: Dictionary = main.events_by_id["m_settle"]
+	var at_settle := started(settle, ["qing", "mei"])
+	at_settle["locks"] = {"qing": {"buy": "积蓄 4.35 万，要 6.15 万"}, "mei": {}}
+	at_settle["costs"] = {"qing": {"buy": 205, "rent": 88}, "mei": {"buy": 205, "rent": 88}}
+	main.cards.on_event_started(at_settle)
+	var tickets := {}
+	for b in buttons():
+		tickets[str(b.text).split("\n")[0]] = str(b.text)
+	check(str(tickets.get("在附近租一间", "")).contains("要花 2.64 万"), "走得了、要花钱的路票上写着要花多少：%s" % tickets.get("在附近租一间", "（没有这张票）"))
+	check(not str(tickets.get("买下一套自己的房", "")).contains("要花") and str(tickets.get("买下一套自己的房", "")).contains("积蓄 4.35 万"), "锁着的路照旧只写锁上那句：%s" % tickets.get("买下一套自己的房", ""))
+	check(not str(tickets.get("还住老屋", "")).contains("要花"), "不花钱的路不写")
+	main.cards.on_event_started(started(settle, ["qing", "mei"]))
+	check(not texts().contains("要花"), "旧服务器不带 costs：路票照旧")
+	var settled := {
+		"turn": 60, "age": 30, "label": "30 岁那几年", "kind": "milestone", "minute": 390, "shadow": [], "resonance": true,
+		"events": {"qing": "m_settle", "mei": "m_settle"}, "choices": {"qing": "rent", "mei": "rent"}, "text": "搬家那天互相搭了把手。",
+		"results": {
+			"qing": {"score": 145, "scored": true, "unit": "块", "option": "rent", "track": "job_desk", "was": "job_desk", "line": 88, "paid": 88, "left": 57},
+			"mei": {"score": 161, "scored": true, "unit": "块", "option": "rent", "track": "job_own", "was": "job_own", "line": 88, "paid": 88, "left": 73},
+		},
+	}
+	main._on_log_entries({"entries": [settled]})
+	check(texts().contains("花了 2.64 万，存折上还剩 1.71 万。"), "揭晓卡上写着花了多少、还剩多少：\n" + texts())
+	check(not texts().contains("2.19 万"), "对门还剩多少不写")
+	press("往下过")
+
 	if fails == 0:
-		print("✓ 结果卡没看完，新来的事先压着：关口揭晓、自己那件事的下文 / 关了才弹 / 压着的时候结了就不弹 / 选项卡照旧让路")
+		print("✓ 结果卡没看完，新来的事先压着：关口揭晓、自己那件事的下文 / 关了才弹 / 压着的时候结了就不弹 / 选项卡照旧让路 / 头一道关的那句在卡里 / 关口上要花的钱写在路票和揭晓卡上")
 	main.queue_free()
 	await process_frame
 	quit(1 if fails > 0 else 0)

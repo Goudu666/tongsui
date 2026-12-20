@@ -138,6 +138,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         mine: w.event.choices[role] || null,
         locks: lifeMilestoneLocks(life, CONTENT),
         pulls: lifeMilestonePulls(life, CONTENT),
+        costs: lifeMilestoneCosts(life, CONTENT),
         tandem: tandemView(CONTENT, w.event),
       };
     }

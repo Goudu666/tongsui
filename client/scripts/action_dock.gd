@@ -275,7 +275,9 @@ func set_slot_btn() -> void:
 	m.slot_title.text = "就这么过"
 	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
 	var alone: bool = m.solo_line or (m.net != null and m.net.is_local())
-	m.slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if ready_of(m._other()) else "这一段歇着"
+	# 对门走了：服务器把空着的那一头算作定了（worldReady），这里不能跟着写「TA 定了」
+	var gone: bool = m.partner_gone(m._dict(m.last_world.get("actors")), m.my_role, m._other())
+	m.slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if ready_of(m._other()) and not gone else "这一段歇着"
 	m.slot_btn.visible = true
 
 

@@ -50,7 +50,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if unit != "分":
 		_lo = 0.0
-		_hi = maxf(maxf(float(line) * 1.3, float(score) * 1.12), maxf(float(miss.get("need", 0)) * 1.15, 10.0))
+		_hi = maxf(maxf(float(line) * 1.3, float(score) * 1.12), maxf(float(miss.get("need", 0)) * 1.15 if miss_on_ruler(miss, unit) else 0.0, 10.0))
 	_dur = clampf(0.65 + absf(float(score) - _lo) / 70.0, 0.8, 1.7)
 	_end = _dur + (PULL_DUR if pull > 0 else 0.0)
 	_t = -delay
@@ -159,7 +159,7 @@ func _draw() -> void:
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
 	# 差一点的那条线：灰旗子，数完了抖两下
-	if not miss.is_empty() and scored:
+	if scored and miss_on_ruler(miss, unit):
 		var mx := _x(float(miss.need), ruler)
 		var shake := sin(since * 40.0) * 5.0 * clampf(1.0 - since / 0.5, 0.0, 1.0) if since > 0.0 else 0.0
 		_flag(Vector2(mx + shake, ruler.position.y), P.INK_SOFT, false)
@@ -196,8 +196,8 @@ func _draw() -> void:
 			parts.append("临场 %s%d" % ["+" if luck > 0 else "−", absi(luck)])
 		if steady > 0:
 			parts.append("默契托住 %d" % steady)
-		if not miss.is_empty() and str(miss.get("text", "")) != "":
-			parts.append("够不着「%s」" % str(miss.text))
+		if miss_tail(miss, unit) != "":
+			parts.append(miss_tail(miss, unit))
 		if not parts.is_empty():
 			draw_string(f, Vector2(0, 120), "　·　".join(parts), HORIZONTAL_ALIGNMENT_LEFT, w, 24, Color(P.INK_SOFT, clampf((since - 0.1) / 0.3, 0.0, 1.0)))
 	# 印：够着线的盖一方，压在数字上
@@ -207,6 +207,22 @@ func _draw() -> void:
 	if rank != "" and since > RANK_AT:
 		var nx := (f.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 24.0 + 22.0) if who != "" else 0.0
 		_rank_stamp(f, Vector2(nx, 25), since - RANK_AT)
+
+
+## 差一点的那条线能不能画在这把尺上：得和走的这条路是同一个单位。走的路看积蓄（块）、差一点的那条看体魄（分），
+## 两个数不在一把尺上（实机 12-20：七十岁请人照应，体魄差 4 分的那条被写成「差 1200 块」，灰旗子也插错了地方）
+static func miss_on_ruler(m: Dictionary, ruler_unit: String) -> bool:
+	return not m.is_empty() and str(m.get("unit", ruler_unit)) == ruler_unit
+
+
+## 底下那一行里差一点的那句。同一把尺上的，差多少已经写在灰旗子上；不在一把尺上的，这里用它自己的单位说（「体魄差 4 分」）
+static func miss_tail(m: Dictionary, ruler_unit: String) -> String:
+	if m.is_empty() or str(m.get("text", "")) == "":
+		return ""
+	if miss_on_ruler(m, ruler_unit):
+		return "够不着「%s」" % str(m.text)
+	var gap := int(m.get("need", 0)) - int(m.get("have", 0))
+	return "够不着「%s」：%s差 %s" % [str(m.text), str(m.get("label", "")), Money.amount(gap, str(m.unit))]
 
 
 func _rank_stamp(f: Font, left_mid: Vector2, since: float) -> void:

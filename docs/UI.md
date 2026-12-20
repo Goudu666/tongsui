@@ -77,6 +77,16 @@ HUD、纸带、成长账这些是自己 `_draw` 的。用 `Kit.draw_sheet`（错
 
 ![头一道关口卡上的「头一回」](media/ui/gate_first.jpg)
 
+- 对门走了以后，界面不再当 TA 还在（`main.partner_gone`：WORLD 的 `actors` 里 TA 那一格是空的）：关口纸带右边不留 TA 那一头，尺子让给自己的线
+  （`goal_panel.alone`，原来写着「不走这条 · 阿蘅」）；「就这么过」底下不写「TA 定了，不急」（服务器把空着的那一头算作定了）。
+- 关口揭晓里「差一点」的那条，和走的这条路不是一个单位时（走的看积蓄、差的看体魄），不往这把尺上插灰旗子，
+  底下那句用它自己的单位说：「够不着「每天自己下楼走一圈」：体魄差 4 分」（`reveal.gd` 的 `miss_on_ruler`、`miss_tail`）。
+  原来拿走的这条路的单位去写，体魄差 4 分成了「差 1200 块」，旗子也插在 78 块的地方。
+
+![对门走了：纸带只写自己的](media/ui/goal_alone.jpg)
+
+![差一点的那条用它自己的单位说](media/ui/reveal_miss_unit.jpg)
+
 ![事件](media/ui/event.jpg)
 ![日结卡](media/ui/day_card.jpg)
 

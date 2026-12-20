@@ -18,6 +18,7 @@
 | [TECH.md](TECH.md) | 现状 | 技术方案：两端结构、房间协议、版本、存档、重连、内容格式、测试 |
 | [DEPLOY.md](DEPLOY.md) | 现状 | 部署到香港或东京、APK 连哪台服务器、正式签名 |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | 手册 | 怎么提改动：分支、提交、PR、每类改动要动哪几处 |
+| [collab/](collab/WORKFLOW.md) | 手册 | 三个 AI（Antigravity、Claude Code、Codex）怎么分工：[工作流](collab/WORKFLOW.md)、[任务板和版本预约](collab/TASK_BOARD.md)、[总路线](collab/MASTER_PLAN.md)。各自的入口是仓库根的 `CLAUDE.md` 和 `AGENTS.md` |
 | [adr/](adr/README.md) | 决策记录 | 为什么是服务器权威、为什么是单文件脚本、为什么生成文件进仓库…… |
 
 ## 玩法的设计说明
@@ -38,6 +39,8 @@
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
 | [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |
 | [EVENTS.md](EVENTS.md) | `sim.ts`（抽事件） | 随机事件：池子怎么分、怎么量「每一世不一样」 |
+| [DEVELOP.md](DEVELOP.md) | 客户端 `ui/develop.gd` | 显影：照片印成青梅双色线稿卡片。管线做完了，还没接进游戏 |
+| [collab/GAMEPLAY_UPGRADE.md](collab/GAMEPLAY_UPGRADE.md) | 还没写 | 下一波玩法的五份规格：挥手呼唤、拉钩约定、家里陈列、四季街景、几处小修 |
 
 ## 手册
 
@@ -48,6 +51,7 @@
 | [MENU.md](MENU.md) | 画界面的人 | 系统菜单 |
 | [JUICE.md](JUICE.md) | 画界面的人 | 爽感层：分数挪动和揭晓的手感 |
 | [AUDIO.md](AUDIO.md) | 做声音的人 | 声音设计、每个声音什么时候响、怎么加新声音 |
+| [collab/ART_BIBLE_ANIME.md](collab/ART_BIBLE_ANIME.md) | 做美术的人 | 日漫 3D 舞台和青梅孔版界面怎么放在一起不打架 |
 | [../tools/art/README.md](../tools/art/README.md) | 做美术的人 | 美术生成器：孔版套色怎么「印」出来 |
 | [../tools/audio/README.md](../tools/audio/README.md) | 做声音的人 | 声音怎么合成 |
 

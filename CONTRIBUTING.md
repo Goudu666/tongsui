@@ -1,17 +1,20 @@
 # 怎么给《同岁》提改动
 
 文档地图在 [docs/README.md](docs/README.md)，技术方案在 [docs/TECH.md](docs/TECH.md)。这一份只讲流程和「改这类东西要动哪几处」。
+三个 AI（Antigravity、Claude Code、Codex）谁管哪块、哪些文件容易撞、协议和存档版本怎么预约，在 [docs/collab/WORKFLOW.md](docs/collab/WORKFLOW.md) 和 [docs/collab/TASK_BOARD.md](docs/collab/TASK_BOARD.md)；两边说法不一样时以 `docs/collab/` 为准，然后把这一份改过来。
 
 ## 流程
 
 1. **从最新的 main 开分支。** 一个分支只做一件事。
 2. **PR 要小。** 一个 PR 能用一句话说清做了什么。重构和改行为分开提：搬家的 PR 不改逻辑，改逻辑的 PR 不搬家。
 3. **CI 全绿才合。** `build` 和 `web` 两条流水线都要过。红了先修，不跳过、不注释掉测试。
+   自己的 PR 绿了自己合，不用等 Goudu 点（2026-12-20 定的）；别人的 PR 不替人合、不替人关。和 main 冲突了，由开这个 PR 的那条线自己解。
 4. **改了规则、协议、存档、CI，在同一个 PR 里改文档。** 哪份文档对应哪块代码见 [docs/README.md](docs/README.md)。
 5. **几条线同时在改时**，动手前先看开着的 PR 碰了哪些文件。`client/scripts/main.gd`、`server/src/main.ts`、`server/src/world.ts` 最容易撞。
 
 ## 提交信息
 
+- 作者和邮箱填 `Goudu666 <180920710+Goudu666@users.noreply.github.com>`（项目规则，2026-12-20 起）：`git config user.name Goudu666`、`git config user.email 180920710+Goudu666@users.noreply.github.com`。
 - 用中文，第一行说「做了什么、为什么」，像这个仓库里已有的提交那样写。例：`3D 图的搭法脚本用到再读：启动时少解析两百多毫秒`。
 - 正文写清楚读代码看不出来的东西：量出来的数、试过不走的路、留下的尾巴。
 - 不写「修复 bug」「更新代码」这种看不出内容的话。

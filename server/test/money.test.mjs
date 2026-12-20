@@ -100,3 +100,39 @@ const CASES = [
   assert.ok(!/\{x\}\s*块/.test(C.duet.gate.money), "duet.yaml 的 gate.money 里 {x} 自己带单位，后面不能再写「块」");
   console.log("✓ 学费不够、对门垫钱那两句也是按年的数");
 }
+
+// ---------- 7. 收工那一页：这一天兜里净多了多少（sim.ts → lifeEndDay 的 money） ----------
+// 实机 12-20：坐办公室的人上了一天班，收工页只有一句「这一天没长什么」，这一年挣的 7200 块一个字没提
+{
+  const day = (age, change) => {
+    const s = lifeAt(5, age);
+    s.world.fate = { mirror: null, qing: null, mei: null };
+    assert.equal(s.persons.qing.dayMoney, s.persons.qing.money, "早上记下兜里多少");
+    change(s);
+    const size = s.log.length;
+    const out = G("lifeEndDay")(s, C).find((e) => e.kind === "day");
+    return { out, kept: s.log[size] };
+  };
+  const wage = day(25, (s) => { s.persons.qing.money += 24; });
+  assert.equal(wage.out.money.qing, 24, "挣了一天工钱：净多 24（给人看是这一年 7200 块）");
+  assert.equal(wage.out.money.mei, undefined, "没动钱的人不写");
+  assert.equal(wage.kept.kind, "day");
+  assert.equal(wage.kept.money, undefined, "只发给客户端，长卷里不带");
+  const net = day(25, (s) => { s.persons.qing.money += 24 - 2.5; s.persons.mei.money -= 3; });
+  assert.equal(net.out.money.qing, 21.5, "工钱减去花销：净数");
+  assert.equal(net.out.money.mei, -3, "只花没挣：负的");
+  const none = day(25, () => {});
+  assert.equal(none.out.money, undefined, "两个人都没动钱：整项不写");
+  const old = day(25, (s) => { delete s.persons.qing.dayMoney; s.persons.qing.money += 24; });
+  assert.equal(old.out.money, undefined, "老存档（早上没记）：这一天不提钱");
+  const kid = day(9, (s) => { s.persons.qing.money -= 2; });
+  assert.equal(kid.out.money.qing, -2, "小时候买了根冰棍也算");
+  // 第二天早上重新记，存档里带着
+  const s = lifeAt(5, 25);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  s.persons.qing.money += 24;
+  G("lifeEndDay")(s, C);
+  assert.equal(s.persons.qing.dayMoney, s.persons.qing.money, "第二天早上重新记");
+  assert.equal(JSON.parse(JSON.stringify(s)).persons.qing.dayMoney, s.persons.qing.money, "存档里带着");
+  console.log("✓ 收工页的进账：净数（工钱减花销）/ 没动的不写 / 只发给客户端 / 老存档不提 / 第二天早上重新记");
+}

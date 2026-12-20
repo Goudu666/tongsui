@@ -43,8 +43,19 @@ static func build(parent: Container, e: Dictionary, me: String, other: String, n
 			line += "，和 TA 一起 %s" % _hours(tg)
 		Kit.label(parent, line + "。", P.FS_LABEL, P.INK_MID)
 	var grew := gains_text(_d(_d(e.get("gains")).get(me)))
-	Kit.label(parent, ("这一天你长了：" + grew) if grew != "" else "这一天没长什么，日子照样过去。", P.FS_BODY - 2, P.INK)
 	var g: Dictionary = _d(_d(e.get("goal")).get(me))
+	# 兜里净多了多少（服务器的 money）。下一道关正好是攒钱、今天又往上挪了，那条线上已经写着「今天 +7200 块」，这里不说第二遍
+	var net := float(_d(e.get("money")).get(me, 0.0))
+	var on_bar := str(g.get("unit", "")) == "块" and int(g.get("have", 0)) > int(g.get("have0", 0))
+	var cash := "" if on_bar else cash_text(net)
+	if grew != "":
+		Kit.label(parent, "这一天你长了：" + grew, P.FS_BODY - 2, P.INK)
+	elif cash == "" or net < 0.0:
+		Kit.label(parent, "这一天没长什么，日子照样过去。", P.FS_BODY - 2, P.INK)
+	if cash != "":
+		# 上了一天班什么也没长：进账就是这一页的正文；别的时候是底下一行小字
+		var lead := grew == "" and net > 0.0
+		Kit.label(parent, cash, P.FS_BODY - 2 if lead else P.FS_LABEL, P.INK if lead else P.INK_MID)
 	var gp: Container = goal_parent if goal_parent != null else parent
 	if not g.is_empty():
 		if goal_parent == null:
@@ -152,6 +163,17 @@ static func countdown(turns: int) -> String:
 	if turns <= 0:
 		return "明天就是那一天"
 	return "还剩 %d 个日子" % turns
+
+
+## 这一天兜里净多了（少了）多少，一句话。成年以后一个日子顶一年，说「这一年」（docs/MONEY.md）；不到一毛的不提
+static func cash_text(net: float, by_year := Money.grown) -> String:
+	if absf(net) < 0.05:
+		return ""
+	if by_year:
+		return ("这一年攒下 %s。" if net > 0.0 else "这一年往外花了 %s。") % Money.text(net, true)
+	if absf(net) < 0.5:
+		return ""
+	return ("今天兜里多了 %s。" if net > 0.0 else "今天花了 %s。") % Money.text(net, false)
 
 
 ## 一天下来长了多少（百分制，不到 1 分的写「一点」）

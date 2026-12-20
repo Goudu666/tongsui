@@ -58,7 +58,8 @@ func on_event_started(data: Dictionary) -> void:
 		if not m.modal.visible:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
-	if m.day_card != null and m.modal.visible:
+	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
+	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")):
 		m._held_event = data
 		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
@@ -377,6 +378,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 		box.add_theme_constant_override("separation", 20)
 	else:
 		m._open_modal()
+	m._keep_result()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
@@ -519,6 +521,7 @@ func check_verdict(c: Dictionary) -> String:
 ## 各自的事里挂着检定的选项：选完弹一张小卡，说成没成
 func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	m._open_modal()
+	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	var ok := bool(c.get("ok", false))
 	var head := HBoxContainer.new()
@@ -538,6 +541,7 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 ## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
 func show_wish(e: Dictionary) -> void:
 	m._open_modal()
+	m._keep_result()
 	WishCard.build(m.modal_body, e, m.my_role)
 	m._primary(m.modal_body, "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)
@@ -545,6 +549,7 @@ func show_wish(e: Dictionary) -> void:
 
 func _show_after(e: Dictionary) -> void:
 	m._open_modal()
+	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]))
 	m._primary(m.modal_body, "嗯", m._close_modal)

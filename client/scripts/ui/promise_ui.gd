@@ -146,6 +146,7 @@ func on_entry(e: Dictionary) -> void:
 
 func show_entry(e: Dictionary) -> void:
 	m._open_modal()
+	m._keep_result()
 	Card.build(m.modal_body, e)
 	m._primary(m.modal_body, "拉钩，说好了" if Card.state(e) == "made" else "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)

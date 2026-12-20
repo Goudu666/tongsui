@@ -1366,6 +1366,8 @@ func _open_modal(width := MODAL_WIDTH) -> void:
 	modal_scroll.scroll_vertical = 0
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
+	if modal.has_meta("result"):
+		modal.remove_meta("result")
 	modal.visible = true
 	action_btn.visible = false
 	slot_btn.visible = false
@@ -1393,6 +1395,8 @@ func _close_modal() -> void:
 	day_card = null
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
+	if modal.has_meta("result"):
+		modal.remove_meta("result")
 	if _replaying:
 		return
 	if _replay_held():
@@ -1400,7 +1404,13 @@ func _close_modal() -> void:
 	duet.check_owed()  # 还有欠着的话就接着问
 
 
-## 日结卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。
+## 这张卡是给人看结果的（关口揭晓、自己那件事的下文、默契结算、心愿、拉钩、讣告）：开卡以后调一下。
+## 没关之前新来的事先压着（ui/event_cards.gd → on_event_started），关了再弹：过完关当场就有一件自己的事等着的那天，揭晓不会被它盖掉
+func _keep_result() -> void:
+	modal.set_meta("result", true)
+
+
+## 日结卡、结果卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。
 ## 那件事要是在压着的时候已经结了（TA 先选完、我掉线影子替我选了），就不弹了，不然弹出来的「等 TA」永远关不掉
 func _replay_held() -> bool:
 	_replaying = true
@@ -1515,6 +1525,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast("%s学到手了：%s" % [str(names.get(_other(), "TA")), what])
 		elif kind == "death":
 			_open_modal()
+			_keep_result()
 			_label(modal_body, str(e.text), 52, P.OVERLAP)
 			_button(modal_body, "……", _close_modal)
 			_gap(modal_body, 4)

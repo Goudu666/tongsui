@@ -372,6 +372,8 @@
         this.wait = Math.round((pe.kind === "milestone" ? 8 : 3 + len / 14) * TICK);
       }
       if (pe.roles.indexOf(role) < 0 || pe.choices[role]) return out;
+      // 要两个人动手的事（一二三，server/src/tandem.ts）：电脑不自己数，把这一头交给服务器，跟着你的拍子走
+      if (pe.tandem) { if (!pe.tandem.auto[role]) send(OP.CHOOSE, { optionId: "on" }); return out; }
       if (this.wait-- > 0) return out;
       var ev = S.lifeFindEvent(C, pe.eventId) || storyOf(pe.eventId);
       if (!ev || !ev.options) return out;

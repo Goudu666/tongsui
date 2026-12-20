@@ -166,6 +166,38 @@ func _commit(parent: Node3D, shadows := true) -> void:
 	_st = {}
 
 
+## 合批：merge 里写着「材质 → 并进哪一批」的那些面，把各自材质的底色乘进顶点色，并成一批，再交给 _commit（一张图少画几十批）。
+## 批的名字（matte / gloss / shiny…）要在 MATS 或 extra_mats 里有一份白底的材质。楼里、小学、中学在各自的 _commit 里先调它
+func _merge_batches(merge: Dictionary) -> void:
+	var groups := {}
+	for key in _st.keys():
+		var g: String = merge.get(key, "")
+		if g == "":
+			continue
+		var arr: Array = (_st[key] as SurfaceTool).commit_to_arrays()
+		var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
+		var base := Color(str(d[1]))  # 原样：兼容渲染器不把 source_color 转线性，乘进顶点色也不能转
+		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		if cols.size() != n:
+			cols.resize(n)
+			cols.fill(Color.WHITE)
+		for i in n:
+			var c := cols[i]
+			cols[i] = Color(c.r * base.r, c.g * base.g, c.b * base.b, c.a)
+		arr[Mesh.ARRAY_COLOR] = cols
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		if not groups.has(g):
+			var nt := SurfaceTool.new()
+			nt.begin(Mesh.PRIMITIVE_TRIANGLES)
+			groups[g] = nt
+		(groups[g] as SurfaceTool).append_from(m, 0, Transform3D.IDENTITY)
+		_st.erase(key)
+	for g in groups:
+		_st[g] = groups[g]
+
+
 ## 盒子：按范围给（x0..x1, y0..y1, z0..z1）
 func bx(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, color := Color.WHITE) -> void:
 	var size := Vector3(absf(x1 - x0), absf(y1 - y0), absf(z1 - z0))

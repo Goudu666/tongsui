@@ -18,6 +18,7 @@ func _init() -> void:
 	_story_targets(c)
 	_chapters(c)
 	_tips()
+	_gate_note()
 	_free(c)
 	if _failed == 0:
 		print("✓ 开局引导：路标找路 / 每句「下一件事」找得回图和那一段 / 岁数落在第几章 / 小纸条")
@@ -99,7 +100,31 @@ func _tips() -> void:
 	for id in Guide.TIPS:
 		var t: Array = Guide.TIPS[id]
 		_check(str(t[0]).length() >= 8 and str(t[0]).length() <= 70, "小纸条 %s 的字数（8~70）：%d" % [id, str(t[0]).length()])
-		_check(["walk", "act", "story", "partner", "goal", "top", "modal"].has(str(t[1])), "小纸条 %s 贴的位置认不得：%s" % [id, t[1]])
+		_check(["walk", "act", "story", "partner", "goal", "top"].has(str(t[1])), "小纸条 %s 贴的位置认不得：%s" % [id, t[1]])
+
+
+## 头一道关口那句话写在关口卡里（不再是浮在卡片上的纸条）：进了河畔里、头一世、没讲过才给；同一道关重画还给；第二道关不给
+func _gate_note() -> void:
+	_check(not Guide.TIPS.has("gate"), "头一道关口那句不再是小纸条（纸条会压住关口卡的页眉）")
+	var whole: String = Guide.GATE_NOTE + "\n" + Guide.GATE_NOTE_BOTH
+	_check(whole.length() >= 8 and whole.length() <= 48, "关口卡上那两句的字数（8~48）：%d" % whole.length())
+	_check(Guide.GATE_NOTE.length() <= 24 and Guide.GATE_NOTE_BOTH.length() <= 24, "一句一行，每句不过 24 个字（两列的窄卡上不折行）")
+	var g = Guide.new()
+	_check(g.gate_note("m_kinder", true) == "", "没进过河畔里（单测里直接摆卡）：不讲")
+	g._live = true
+	g._done.erase("gate")
+	_check(g.gate_note("m_kinder", true) == whole, "头一道关：讲")
+	_check(g._done.has("gate"), "讲过记下")
+	_check(g.gate_note("m_kinder", false) == Guide.GATE_NOTE, "同一道关的卡重画还给；只有自己过的不讲「和 TA」那半句")
+	_check(g.gate_note("m_school", true) == "", "第二道关不讲")
+	_check(g.gate_note("", true) == "", "没有事件号不讲")
+	g.free()
+	var old = Guide.new()
+	old._live = true
+	old._done.erase("gate")
+	old._first_life = false
+	_check(old.gate_note("m_kinder", true) == "", "第二世起不讲")
+	old.free()
 
 
 class _FakeMain extends RefCounted:

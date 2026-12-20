@@ -2,7 +2,7 @@ extends RefCounted
 ## 快门按下时就定好字。只看相框里的人，不拿「在同一张地图上」当合影。
 
 const LifeTime := preload("res://scripts/ui/life_time.gd")
-const PuppetShow := preload("res://scripts/world/puppet_show.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const SEASON := {"spring": "春", "summer": "夏", "autumn": "秋", "winter": "冬"}
 
 ## 每行左边是独照或风景，右边是两个人。捡一点眼前的东西写，不替人记一件没做过的事。

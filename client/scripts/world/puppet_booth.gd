@@ -1,7 +1,7 @@
 extends Node2D
 ## 2D 楼顶。台前只画一次，幕上的纸人和 3D 版用同一套纸样、转轴和动作。
 
-const Show := preload("res://scripts/world/puppet_show.gd")
+const Show := preload("res://scripts/ui/puppet_show.gd")
 const RED := Color("#af3435")
 const JADE := Color("#255055")
 const WOOD := Color("#653e35")

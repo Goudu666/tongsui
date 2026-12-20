@@ -89,6 +89,7 @@ func _run() -> void:
 	stage._sync_umbrella(0.1)
 	check(same.visible and same == stage._umbrella, "重逢沿用原来那把伞")
 	stage.scene_id = "street"
+	q.emote = ""
 	m.position.x = q.position.x + 1.62
 	q.look_partner = 1
 	m.look_partner = -1

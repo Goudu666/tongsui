@@ -8,8 +8,8 @@ extends Node2D
 ## world_view 把它挂在 street 上（set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
 
 const P := preload("res://scripts/ui/palette.gd")
-const Bubble := preload("res://scripts/world/bubble.gd")
-const Overlay := preload("res://scripts/world/overlay.gd")
+const Bubble := preload("res://scripts/ui/bubble.gd")
+const Overlay := preload("res://scripts/ui/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
 const INDEX_PATH := "res://art/folks/index.json"
 const WALK_PATH := "res://art/folks/walkers.png"

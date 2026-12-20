@@ -37,6 +37,10 @@ const MAX_LAMPS := 8                             ## 兼容渲染器一个东西�
 
 var _water_mat: ShaderMaterial
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
+var _anim_t := 0.0
+var _kite_pivots: Array = []    ## [Node3D, phase, speed, amp_z, amp_x]
+var _buoy_nodes: Array = []     ## [Node3D, base_y, phase, speed]
+var _sled_nodes: Array = []     ## [Node3D, base_x, phase, speed]
 
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
@@ -937,31 +941,59 @@ func _seasonal() -> void:
 	var red := Color("#b53a30")
 	var white := Color("#e4e9ec")
 	var iron := Color("#55575a")
-	# 夏天：河里游泳的，红白泳帽，身边一圈水花
+	var cream := Color("#e1dccd")
+	# 夏天：河里游泳的（红白泳帽、水花）+ 鲜亮浮标 + 柳树下小马扎和钓鱼红桶
 	var sw := Node3D.new()
+	sw.name = "season_summer"
 	add_child(sw)
 	_begin()
-	for p in [[6.5, -24.0], [7.6, -26.0], [14.8, -28.0], [21.5, -25.0], [-2.0, -30.0]]:
+	for p: Array in [[6.5, -24.0], [7.6, -26.0], [14.8, -28.0], [21.5, -25.0], [-2.0, -30.0]]:
 		var c := Vector3(float(p[0]), WY + 0.06, float(p[1]))
 		_globe("goods", c, 0.12, 8, skin)
 		_globe("goods", c + Vector3(0, 0.04, 0), 0.115, 8, red if _rng.randf() < 0.5 else white)
 		bc("goods", c + Vector3(0.22, 0.02, 0.05), Vector3(0.32, 0.05, 0.07), 0.3, 0.0, skin)
 		_hoop_flat("goods", c + Vector3(0, -0.04, 0), 0.32, 0.025, white)
 		_hoop_flat("goods", c + Vector3(0.1, -0.05, 0), 0.6, 0.015, white)
+	# 柳树（x = 10.9）下的小马扎、鲜红钓鱼桶和靠栏杆的备用竹竿
+	var mx := 11.05
+	for s: float in [-1.0, 1.0]:
+		bc("metal", Vector3(mx, 0.17, -0.58), Vector3(0.02, 0.40, 0.02), 0.0, s * 0.6)
+	bx("goods", mx - 0.15, mx + 0.15, 0.32, 0.345, -0.70, -0.46, Color("#3f5f7a"))
+	var bk := Vector3(11.55, 0.0, -0.64)
+	cyl("goods", bk, 0.125, 0.155, 0.27, 12, Color("#cc3f33"))
+	cyl("goods", bk + Vector3(0.0, 0.27, 0.0), 0.16, 0.16, 0.024, 12, Color("#efeae0"))
+	_tc(PackedVector3Array([bk + Vector3(-0.10, 0.27, 0.0), bk + Vector3(0.0, 0.43, 0.0), bk + Vector3(0.10, 0.27, 0.0)]), 0.006, iron)
+	_tc(PackedVector3Array([Vector3(11.24, 0.0, -0.82), Vector3(11.38, 1.65, -1.03)]), 0.014, Color("#c7a56d"))
 	_commit(sw, false)
+	# 河边浮标（轻轻上下起伏）
+	var buoy_xs: Array[float] = [4.5, 9.2, 13.8, 18.2, 23.0]
+	for bi: int in buoy_xs.size():
+		var bn := Node3D.new()
+		var bz := -12.6 - float(bi % 2) * 1.4
+		bn.position = Vector3(buoy_xs[bi], WY + 0.04, bz)
+		sw.add_child(bn)
+		_begin()
+		var bcol := Color("#e25236") if bi % 2 == 0 else Color("#f09a36")
+		cyl("goods", Vector3(0.0, -0.05, 0.0), 0.14, 0.16, 0.18, 10, bcol)
+		cyl("goods", Vector3(0.0, 0.13, 0.0), 0.16, 0.16, 0.05, 10, white)
+		_globe("goods", Vector3(0.0, 0.22, 0.0), 0.075, 8, bcol)
+		_hoop_flat("goods", Vector3(0.0, -0.03, 0.0), 0.28, 0.014, white)
+		_commit(bn, false)
+		_buoy_nodes.append([bn, WY + 0.04, float(bi) * 1.35, 1.85 + float(bi % 3) * 0.25])
 	_season_nodes.append([sw, ["summer"]])
-	# 冬天：冰上拉冰车的，裹得圆滚滚
+	# 冬天：冰上拉冰车的人 + 3 架经典天津木头冰车与小撑杆（只在冬天显出）
 	var ice := Node3D.new()
+	ice.name = "season_winter"
 	add_child(ice)
 	_begin()
-	for p in [[7.0, -22.0, 0], [8.1, -22.6, 1], [17.5, -30.0, 0], [18.3, -29.6, 1], [27.0, -20.0, 0]]:
+	for p: Array in [[7.0, -22.0, 0], [8.1, -22.6, 1], [17.5, -30.0, 0], [18.3, -29.6, 1], [27.0, -20.0, 0]]:
 		var b := Vector3(float(p[0]), WY, float(p[1]))
 		var col: Color = [Color("#a8392f"), Color("#2f4f78"), Color("#3c6b4f"), Color("#d9a33a")][_rng.randi() % 4]
 		if int(p[2]) == 1:
 			# 坐在冰车上的小孩
 			bx("goods", b.x - 0.3, b.x + 0.3, b.y + 0.06, b.y + 0.12, b.z - 0.22, b.z + 0.22, Color("#5d3e2b"))
-			for rz in [-0.18, 0.18]:
-				bx("goods", b.x - 0.34, b.x + 0.3, b.y, b.y + 0.06, b.z + float(rz) - 0.015, b.z + float(rz) + 0.015, iron)
+			for rz: float in [-0.18, 0.18]:
+				bx("goods", b.x - 0.34, b.x + 0.3, b.y, b.y + 0.06, b.z + rz - 0.015, b.z + rz + 0.015, iron)
 			cyl("goods", b + Vector3(0, 0.12, 0), 0.17, 0.13, 0.42, 8, col)
 			_globe("goods", b + Vector3(0, 0.66, 0), 0.11, 8, skin)
 			_globe("goods", b + Vector3(0, 0.71, 0), 0.105, 8, Color.WHITE)
@@ -973,13 +1005,28 @@ func _seasonal() -> void:
 			_globe("goods", b + Vector3(0, 1.3, 0), 0.115, 8, Color.WHITE)
 			_tc(PackedVector3Array([b + Vector3(0.15, 0.95, 0), b + Vector3(0.6, 0.55, 0.05), b + Vector3(0.75, 0.15, 0.05)]), 0.01, Color.WHITE)
 	_commit(ice, false)
+	var sled_specs: Array = [
+		[5.8, -13.2, 0.25, 0.0, 0.42],
+		[13.6, -14.8, -0.18, 1.9, 0.36],
+		[21.4, -16.2, 0.32, 3.6, 0.40],
+	]
+	for ss: Array in sled_specs:
+		var sn := Node3D.new()
+		var sx: float = float(ss[0])
+		sn.position = Vector3(sx, WY, float(ss[1]))
+		sn.rotation = Vector3(0.0, float(ss[2]), 0.0)
+		ice.add_child(sn)
+		_begin()
+		_draw_ice_sled(iron)
+		_commit(sn, false)
+		_sled_nodes.append([sn, sx, float(ss[3]), float(ss[4])])
 	_season_nodes.append([ice, ["winter"]])
 	# 不是冬天：河上一条小船、远一点一条驳船（船舱的窗单独一批，夜里亮）
 	var boat := Node3D.new()
+	boat.name = "season_boat"
 	add_child(boat)
 	_begin()
 	var hull := Color("#33414b")
-	var cream := Color("#e1dccd")
 	var bz := -34.0
 	bx("goods", 14.6, 18.2, WY - 0.2, WY + 0.45, bz - 0.7, bz + 0.7, hull)
 	bc("goods", Vector3(18.2, WY + 0.12, bz), Vector3(0.99, 0.65, 0.99), PI / 4.0, 0.0, hull)
@@ -992,44 +1039,125 @@ func _seasonal() -> void:
 	var gz := -47.0
 	bx("goods", 34.0, 46.0, WY - 0.2, WY + 0.6, gz - 1.6, gz + 1.6, Color("#2c3338"))
 	bx("goods", 34.5, 36.5, WY + 0.6, WY + 1.8, gz - 1.2, gz + 1.2, Color("#58585b"))
-	for k in 3:
-		cyl("goods", Vector3(38.5 + k * 2.4, WY + 0.6, gz), 1.2, 0.3, 0.9, 8, Color("#8e8c86"))
+	for k: int in 3:
+		cyl("goods", Vector3(38.5 + float(k) * 2.4, WY + 0.6, gz), 1.2, 0.3, 0.9, 8, Color("#8e8c86"))
 	_commit(boat, false)
 	_season_nodes.append([boat, ["spring", "summer", "autumn"]])
-	# 春天：天上一只风筝，线拴在长椅扶手上
-	var kite := Node3D.new()
-	add_child(kite)
+	# 春天：海河上空 3 只彩色菱形/燕子风筝随风轻轻起伏（带细斜线，绕锚点微摆不断线）
+	var kites := Node3D.new()
+	kites.name = "season_spring"
+	add_child(kites)
+	var kite_specs: Array = [
+		[Vector3(6.32, 0.58, -0.7), Vector3(1.08, 3.92, -6.8), "diamond", red, cream, 0.0, 1.15, 0.032, 0.018],
+		[Vector3(11.9, 0.96, RZ), Vector3(1.50, 4.24, -8.15), "swallow", Color("#3b83b8"), Color("#f2e8cf"), 2.1, 0.95, 0.028, 0.020],
+		[Vector3(16.6, 0.96, RZ), Vector3(1.30, 4.04, -9.45), "diamond", Color("#e07c3e"), cream, 4.0, 1.28, 0.034, 0.016],
+	]
+	for ks: Array in kite_specs:
+		var pivot := Node3D.new()
+		pivot.position = ks[0]
+		kites.add_child(pivot)
+		_begin()
+		_draw_kite_with_line(ks[1], str(ks[2]), ks[3], ks[4], cream)
+		_commit(pivot, false)
+		_kite_pivots.append([pivot, float(ks[5]), float(ks[6]), float(ks[7]), float(ks[8])])
+	_season_nodes.append([kites, ["spring"]])
+	# 秋天：河堤石板边零星金黄落叶堆
+	var au := Node3D.new()
+	au.name = "season_autumn"
+	add_child(au)
 	_begin()
-	var kc := Vector3(7.4, 4.5, -7.5)
-	Kit.box_into(_tool("goods"), Vector3(0.42, 0.42, 0.015), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), red)
-	Kit.box_into(_tool("goods"), Vector3(0.2, 0.2, 0.02), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), cream)
-	var tail := PackedVector3Array()
-	for i in 8:
-		tail.append(kc + Vector3(-0.08 * i, -0.3 - 0.13 * i, 0.02 * sin(i)))
-	_tc(tail, 0.01, red)
+	var leaf_spots: Array[float] = [2.2, 5.4, 10.8, 12.6, 15.9, 17.5, 23.6]
+	for lx0: float in leaf_spots:
+		for li: int in 14:
+			var ox: float = lx0 + _rng.randf_range(-1.15, 1.15)
+			var oz: float = _rng.randf_range(-0.84, -0.34)
+			var sc: float = _rng.randf_range(0.06, 0.13)
+			var lc := Color("#d8ab3d").lerp(Color("#b66a28"), _rng.randf())
+			bc("goods", Vector3(ox, 0.010 + float(li % 3) * 0.004, oz), Vector3(sc, 0.008, sc * 0.65), _rng.randf() * TAU, _rng.randf_range(-0.08, 0.08), lc)
+	# 花池边零星飘落的黄叶
+	for k2: int in 16:
+		var fx: float = _rng.randf_range(0.5, B0 - 2.0)
+		var fz: float = _rng.randf_range(1.48, 1.68)
+		var lc2 := Color("#e0b748").lerp(Color("#c07d2f"), _rng.randf())
+		bc("goods", Vector3(fx, 0.008 + float(k2 % 2) * 0.003, fz), Vector3(0.08, 0.006, 0.05), _rng.randf() * TAU, 0.0, lc2)
+	_commit(au, false)
+	_season_nodes.append([au, ["autumn"]])
+
+
+func _draw_kite_with_line(kc: Vector3, kind: String, col_a: Color, col_b: Color, line_col: Color) -> void:
+	if kind == "swallow":
+		# 沙燕风筝：展开的双翼、圆润身子、金黄尾带
+		Kit.box_into(_tool("goods"), Vector3(0.28, 0.34, 0.016), Transform3D(Basis(Vector3.BACK, 0.0), kc), col_b)
+		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, 0.24), kc + Vector3(-0.24, 0.06, 0.0)), col_a)
+		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, -0.24), kc + Vector3(0.24, 0.06, 0.0)), col_a)
+		Kit.box_into(_tool("goods"), Vector3(0.22, 0.09, 0.018), Transform3D(Basis(Vector3.BACK, 0.0), kc + Vector3(0.0, 0.20, 0.0)), col_a)
+		for side: float in [-1.0, 1.0]:
+			var stail := PackedVector3Array()
+			for i: int in 7:
+				stail.append(kc + Vector3(side * (0.12 + 0.04 * float(i)), -0.18 - 0.15 * float(i), 0.02 * sin(float(i))))
+			_tc(stail, 0.010, Color("#e4b84a"))
+	else:
+		Kit.box_into(_tool("goods"), Vector3(0.46, 0.46, 0.015), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_a)
+		Kit.box_into(_tool("goods"), Vector3(0.22, 0.22, 0.020), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_b)
+		var tail := PackedVector3Array()
+		for i: int in 8:
+			tail.append(kc + Vector3(-0.08 * float(i), -0.30 - 0.13 * float(i), 0.02 * sin(float(i))))
+		_tc(tail, 0.010, col_a)
 	var ln := PackedVector3Array()
-	var a := Vector3(6.32, 0.58, -0.7)
-	for i in 11:
+	for i: int in 11:
 		var t := float(i) / 10.0
-		var p := a.lerp(kc, t)
-		p.y -= 0.6 * 4.0 * t * (1.0 - t)
+		var p := Vector3.ZERO.lerp(kc, t)
+		p.y -= 0.55 * 4.0 * t * (1.0 - t)
 		ln.append(p)
-	_tc(ln, 0.004, cream)
-	_commit(kite, false)
-	_season_nodes.append([kite, ["spring"]])
+	_tc(ln, 0.005, line_col)
+
+
+func _draw_ice_sled(iron: Color) -> void:
+	var wood_dark := Color("#6b4428")
+	var wood_warm := Color("#9d6c40")
+	# 两根前端微翘的铁滑刀冰刃
+	for sz: float in [-0.20, 0.20]:
+		bx("goods", -0.36, 0.34, 0.0, 0.075, sz - 0.016, sz + 0.016, iron)
+		_tc(PackedVector3Array([Vector3(0.32, 0.035, sz), Vector3(0.44, 0.085, sz), Vector3(0.48, 0.14, sz)]), 0.016, iron)
+	# 实木底框与拼条座板
+	for sx: float in [-0.24, 0.24]:
+		bx("goods", sx - 0.025, sx + 0.025, 0.075, 0.11, -0.24, 0.24, wood_dark)
+	for k: int in 4:
+		var kz: float = -0.18 + float(k) * 0.12
+		bx("goods", -0.36, 0.36, 0.11, 0.15, kz - 0.048, kz + 0.048, wood_warm if k % 2 == 0 else wood_dark)
+	# 后端矮木靠边 + 两根斜搁着的小撑杆（冰钎）
+	bx("goods", -0.36, -0.31, 0.15, 0.22, -0.22, 0.22, wood_dark)
+	for side: float in [-1.0, 1.0]:
+		_tc(PackedVector3Array([Vector3(-0.22, 0.165, side * 0.16), Vector3(0.34, 0.165, side * 0.24)]), 0.013, Color("#c8a870"))
+		_tc(PackedVector3Array([Vector3(0.34, 0.165, side * 0.24), Vector3(0.44, 0.165, side * 0.255)]), 0.010, iron)
 
 
 func set_season(season: String) -> void:
 	super.set_season(season)
-	for s in _season_nodes:
+	for s: Array in _season_nodes:
 		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 	var g := {"spring": "#36442a", "summer": "#2d3a21", "autumn": "#4a4428", "winter": "#4a4536"}
 	(_mat("grass") as ShaderMaterial).set_shader_parameter("col_a", Color(str(g.get(season, "#5f7a3c"))))
 
 
-## 每帧：水面跟着天色走（stage3d 的天：白天蓝、傍晚橙紫、夜里深蓝）
+## 每帧：水面跟着天色走（stage3d 的天：白天蓝、傍晚橙紫、夜里深蓝）+ 四季小微动
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
+	_anim_t += delta
+	for kp: Array in _kite_pivots:
+		var pn: Node3D = kp[0]
+		if is_instance_valid(pn) and pn.get_parent() is Node3D and (pn.get_parent() as Node3D).visible:
+			var ph: float = float(kp[1])
+			var sp: float = float(kp[2])
+			pn.rotation = Vector3(sin(_anim_t * sp * 0.7 + ph) * float(kp[4]), 0.0, sin(_anim_t * sp + ph) * float(kp[3]))
+	for bp: Array in _buoy_nodes:
+		var bn: Node3D = bp[0]
+		if is_instance_valid(bn) and bn.get_parent() is Node3D and (bn.get_parent() as Node3D).visible:
+			bn.position.y = float(bp[1]) + sin(_anim_t * float(bp[3]) + float(bp[2])) * 0.045
+	for sl: Array in _sled_nodes:
+		var sn: Node3D = sl[0]
+		if is_instance_valid(sn) and sn.get_parent() is Node3D and (sn.get_parent() as Node3D).visible:
+			sn.position.x = float(sl[1]) + sin(_anim_t * float(sl[3]) + float(sl[2])) * 0.22
 	# set3d 按 13 米裁过一遍；这张图灯密（栏杆灯、桥灯、坡下映光），再按远近只留八盏
 	var near: Array = []
 	for l in lamps:

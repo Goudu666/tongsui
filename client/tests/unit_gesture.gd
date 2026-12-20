@@ -13,7 +13,8 @@ class Wire extends RefCounted:
 	var sent: Array = []
 
 	func send_match_state_async(_id: String, op: int, body: String) -> void:
-		sent.append([op, JSON.parse_string(body)])
+		if op != Op.MOVE:  # 刚进河畔里时可能恰好赶上头一回报位置
+			sent.append([op, JSON.parse_string(body)])
 
 
 func _initialize() -> void:

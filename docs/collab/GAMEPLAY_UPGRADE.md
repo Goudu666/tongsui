@@ -1,7 +1,7 @@
 # Wave 2 可直接实施技术规格书（GAMEPLAY_UPGRADE）
 
 > 本文件面向 **Claude Code**（`claude/*`）与 **Codex**（`codex/*`），以及配合视觉/音频的 **Antigravity**（`ag/*`）。
-> 全部 5 份 Spec 均基于当前仓库 `main@39c7983` 实测接口设计，严守「状态在 `LifeState`、goja 不改全局、版本先预约、克制天津文风」四大底线。
+> 全部 5 份 Spec 均基于当前仓库 `origin/main@14c388b` 实测接口设计，严守「状态在 `LifeState`、goja 不改全局、版本先预约、克制天津文风」四大底线。
 
 ---
 
@@ -9,7 +9,7 @@
 
 - **目标通道**：`[CODEX]`（协议/服务端转发/冷却）+ `[AG]`（3D 招手与雨天共伞视觉）+ `[CLAUDE]`（轻量呼唤 UI 入口与提示文案）
 - **关联任务**：`T-GP-01`、`T-MOD-02`、`T-MOD-03`、`T-AUD-04`
-- **版本影响**：**`PROTOCOL_VERSION`: 10 → 11**（已预约于 `TASK_BOARD.md §1.2`），`MIN_CLIENT_PROTOCOL` **维持 6**，`LIFE_VERSION` **不变（仍为 10，零存档结构变更）**。
+- **版本影响**：**`PROTOCOL_VERSION`: 10 → 11**（因 `#125` 一二三已占用 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32`，`OP.EMOTE` 已改预约至 `TASK_BOARD.md §1.2` 的 `11 / 33`），`MIN_CLIENT_PROTOCOL` **维持 6**，`LIFE_VERSION` **不变（仍为 10，零存档结构变更）**。
 
 ### 1.1 Wire Protocol 提案
 在 `server/src/main.ts`（`OP`、`CLIENT_OPS`、`EMOTE_SINCE_PROTOCOL = 11`）与 `client/scripts/net/protocol.gd`（`EMOTE := 33`、`EMOTE_SINCE := 11`）同步新增：
@@ -30,7 +30,7 @@
 - 冷却状态仅影响**当次在线连接体验**，不影响任何人生数值、随机数或结局，因此**不写入 `LifeState`**（保证 `arch.test.mjs` 存档往返校验不受影响）。
 - 冷却记录放在 `LifelineMatch` 连接态字段（例如 `lastEmoteTick?: { [R in Role]?: number }`，与现有的 `lastMoveTick` 同级，房间重开自然清零）：
   - 单角色最短间隔：**`20` tick（2.0 秒）**；超出频率直接丢弃（或回轻量提示，不刷屏）。
-  - 仅在 `life.phase === "life"` 且两人均在世时生效；单机模式（`solo`）下可由 `pal.ts` 以低概率自然回一个 `wave`（不触发事件、不改数值）。
+  - 仅在 `life.phase === "life"` 且两人均在世时生效；单机模式（`solo`）由 `emote.ts` 在 8 个 tick 后回礼（不触发事件、不改数值）。
 - 不写 `LifeState`、不改 `WORLD` 增量 diff 字段、不占 `slot` 分钟、不改 `bond`（避免破坏平衡与旧机器人基准）。
 
 ### 1.3 客户端表现与「雨天共伞」视觉
@@ -43,7 +43,7 @@
 ### 1.4 验收标准
 - `server/test/arch.test.mjs` 通过（`OP` 两端一致、坏 payload 回 `ERROR`、存档往返逐字段一致）。
 - 连续 0.5 秒内连发 5 次 `OP.EMOTE`，服务端仅转发 1 次。
-- 旧协议（`protocol = 9`）客户端与新协议（`protocol = 11`）客户端同房，旧包不收 `OP.EMOTE`、不报错、不掉线。
+- 旧协议（`protocol = 10`）客户端与新协议（`protocol = 11`）客户端同房，旧包不收 `OP.EMOTE`、不报错、不掉线。
 - 截图验证：晴天招手气泡、跨屏边缘脉冲、雨天双人靠近共伞特写（1920×1080 & 2400×1080）。
 
 ---
@@ -99,7 +99,7 @@ interface LifeState {
 ## Spec 3：3D 家居记忆 / 本事 / 老物件陈列
 
 - **目标通道**：`[AG]`（`building3d.gd` / `newhome3d.gd` 3D 小物件摆放）+ `[CLAUDE]`（可选 tooltip 名称清单核对）
-- **关联任务**：`T-SCN-11`、`T-SCN-15`（前置：等待 PR `#121` 合入后再改 `building3d.gd`）
+- **关联任务**：`T-SCN-11`、`T-SCN-15`（前置 `#121` 已合入 `main@3f09066`）
 - **版本影响**：**零服务端改动、零协议改动、零存档改动、零内容生成改动**（100% 只读现有客户端持有的 `LifeState` 快照）。
 
 ### 3.1 可读数据来源（均已在 `SNAPSHOT.life` 中实测存在）
@@ -139,7 +139,7 @@ interface LifeState {
 ## Spec 4：四季 3D 街景奇观
 
 - **目标通道**：`[AG]`（纯客户端 3D 季节道具与动效，零服务端/存档/协议改动）
-- **关联任务**：`T-SCN-16`（前置：`#121` 合入，避免动到 `set3d.gd` 并行冲突）
+- **关联任务**：`T-SCN-16`（前置 `#121` 已合入 `main@3f09066`）
 - **驱动源**：仅依赖现有 `LifeTime.season_of(turn)`、`stage.season`、`stage.today`（下雪/下雨）、`stage.night`、`stage.turn`。
 
 ### 4.1 四季代表奇观与挂点

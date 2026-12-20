@@ -88,6 +88,25 @@ func _run() -> void:
 	m.position = q.position + Vector3.RIGHT
 	stage._sync_umbrella(0.1)
 	check(same.visible and same == stage._umbrella, "重逢沿用原来那把伞")
+	stage.scene_id = "street"
+	m.position.x = q.position.x + 1.62
+	q.look_partner = 1
+	m.look_partner = -1
+	stage._sync_umbrella(0.3)
+	q.animate(0.3)
+	m.animate(0.3)
+	check(not same.visible and q.props.umbrella.visible and m.props.umbrella.visible, "走开后各打各的伞")
+	check(q._look.x > 0.4 and m._look.x < -0.4, "靠近时两边视线都转向对门")
+	m.position.x = q.position.x + 1.1
+	stage._sync_umbrella(0.3)
+	check(same.visible and not q.props.umbrella.visible and not m.props.umbrella.visible, "共伞时当帧收起两把小伞")
+	for scene in ["hospital", "rental", "building"]:
+		stage.scene_id = scene
+		stage._sync_umbrella(0.3)
+		q.animate(0.3)
+		m.animate(0.3)
+		check(not same.visible and not q.props.umbrella.visible and not m.props.umbrella.visible, scene + " 屋里三把伞都要收好")
+	stage.scene_id = "newhome"
 	rain.set_mask([Rect2(3100, 460, 150, 300)])
 	place.open_dry = [0]
 	place._dry(Vector3(31, 0, -2.85), Vector3(32.5, 3, -0.4))

@@ -68,7 +68,33 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
   const late = growthApply(grown, "mind", 1, at("childhood"));
   assert.ok(first > 0 && late > 0 && late < first * 0.5, `离底子越远长得越慢：${first} → ${late}`);
   const maxed = person(base); maxed.stats.mind = base.mind + (typeof R.growth.room === "number" ? R.growth.room : R.growth.room.childhood) + 0.5;
-  assert.ok(Math.abs(growthApply(maxed, "mind", 1, at("childhood")) - R.growth.eventScale * R.growth.floor) < 1e-3, "超出 room 以后只剩 floor");
+  // 越到顶越难长（growth.top）：过了 from 再乘一个从 1 往 floor 走的数。和 room 的 floor 是两回事，两个连乘
+  const topOf = (now) => { const t = R.growth.top; if (!t || now <= t.from) return 1; const left = 1 - Math.min(1, (now - t.from) / (10 - t.from)); return t.floor + (1 - t.floor) * Math.pow(left, t.pow === undefined ? 1 : t.pow); };
+  assert.ok(Math.abs(growthApply(maxed, "mind", 1, at("childhood")) - R.growth.eventScale * R.growth.floor * topOf(maxed.stats.mind)) < 1e-3, "超出 room 以后只剩 floor（再乘上快到顶的那一截）");
+  if (R.growth.top) {
+    const T = R.growth.top;
+    assert.ok(T.from >= 8, "从 80 分以上才收：童年、少年那几道关的冲刺不动");
+    const grow = (mind, stage = "young") => { const p = person({ ...base, mind: 5 }); p.stats.mind = mind; return growthApply(p, "mind", 1, at(stage)); };
+    const room = (mind, stage = "young") => Math.max(R.growth.floor, 1 - (mind - (R.roll.budget / 4 + (5 - R.roll.budget / 4) * R.growth.bornWeight)) / R.growth.room[stage]);
+    // 把 room 那一份除掉，剩下的就是 top 那一份
+    const share = (mind) => grow(mind) / (R.growth.eventScale * R.growth.plasticity.young.mind * room(mind));
+    assert.ok(Math.abs(share(T.from - 0.5) - 1) < 0.02 && Math.abs(share(T.from) - 1) < 0.02, "from 以下一点不收");
+    const mid = (T.from + 10) / 2;
+    assert.ok(share(mid) < 0.6 && share(mid) > T.floor, `过了 from 越长越慢：半路上只剩 ${share(mid).toFixed(2)}`);
+    assert.ok(share(9.5) < share(mid) && share(9.9) < share(9.5), "一路往下，不回头");
+    assert.ok(Math.abs(share(9.999) - T.floor) < 0.02, "到顶正好是 floor：还蹭得动一点");
+    assert.ok(grow(9.9) > 0, "不是封死");
+    // 往下掉不看这个
+    const down = person({ ...base, mind: 9.8 });
+    assert.ok(Math.abs(growthApply(down, "mind", -1, at("young")) + R.growth.eventScale) < 1e-9, "掉的时候不打折");
+    // 老内容没写 top：照原来算
+    const saved = R.growth.top;
+    R.growth.top = undefined;
+    const p0 = person({ ...base, mind: 5 }); p0.stats.mind = 9.5;
+    const free = growthApply(p0, "mind", 1, at("young"));
+    R.growth.top = saved;
+    assert.ok(free > grow(9.5) * 2, "没写 top 的老内容不收");
+  }
   const top = person({ ...base, mind: 10 });
   growthApply(top, "mind", 5, at("teen"));
   assert.equal(top.stats.mind, 10);
@@ -494,15 +520,15 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
   G("worldStartDay")(s, C);
   const p = s.persons.qing;
   p.money = 0;
-  p.stats = { body: 6, mind: 10, charm: 7.5, luck: 5 };
+  p.stats = { body: 6, mind: 10, charm: 7, luck: 5 };
   const g = G("lifeGoal")(s, C, "qing");
   assert.equal(g.id, "m_midlife", `三十九岁纸带上是四十五那道关（${g.id}）`);
   const post = g.lines.find((l) => l.id === "post");
   assert.ok(post && !post.ok && post.by.includes("心智") && post.by.includes("魅力"), "争位子看心智魅力，还没够着");
   assert.equal(G("worldShadowNeed")(s, C, "qing"), "charm", "心智满了去练魅力");
-  p.stats = { body: 6, mind: 7.5, charm: 10, luck: 5 };
+  p.stats = { body: 6, mind: 7, charm: 10, luck: 5 };
   assert.equal(G("worldShadowNeed")(s, C, "qing"), "mind", "魅力满了去练心智");
-  p.stats = { body: 6, mind: 9.5, charm: 7.5, luck: 5 };
+  p.stats = { body: 6, mind: 9.5, charm: 7, luck: 5 };
   assert.equal(G("worldShadowNeed")(s, C, "qing"), "mind", "都没顶满：照旧（一样重挑前头那项）");
   console.log("✓ 影子挑练哪项：顶到 10 的不练，剩下的照旧挑权重最重的");
 }

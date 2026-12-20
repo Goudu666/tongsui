@@ -78,6 +78,17 @@ function growthRoom(c: Content, stage: Stage): number {
   return typeof r === "number" ? r : r[stage];
 }
 
+/**
+ * 越到顶越难长（growth.top）：过了 from 以后从 1 往 floor 走，到 10 正好是 floor。老内容没写就是 1。
+ * pow 是弯的程度：1 是直线；2 是刚过 from 那一截掉得快、越往上越平（85 到 95 之间收得狠，顶上那一点还蹭得动）
+ */
+function growthTop(c: Content, now: number): number {
+  var t = c.rules.growth.top;
+  if (!t || now <= t.from) return 1;
+  var left = 1 - lifeClamp((now - t.from) / (10 - t.from), 0, 1);
+  return t.floor + (1 - t.floor) * Math.pow(left, t.pow === undefined ? 1 : t.pow);
+}
+
 /** 给一个人长（或掉）一项属性。raw 是内容里写的数，返回实际变化 */
 function growthApply(p: Person, k: StatKey, raw: number, g: GrowCtx): number {
   var before = p.stats[k];
@@ -85,6 +96,8 @@ function growthApply(p: Person, k: StatKey, raw: number, g: GrowCtx): number {
   if (raw > 0) {
     // 底子：离底子越远，长得越慢
     var room = lifeClamp(1 - (before - growthBase(g.c, p, k)) / (growthRoom(g.c, g.stage) + legacyRoom(g.c, p, g.stage)), g.c.rules.growth.floor, 1);
+    // 快到顶的那一截（growth.top）和底子连乘；上课学新东西的托底（learnFloor）托的是连乘以后的数：再满的人也还学得进去
+    room *= growthTop(g.c, before);
     var lf = g.c.rules.growth.learnFloor;
     if (g.learn && typeof lf === "number") room = Math.max(room, lf);
     v *= growthPlasticity(g.c, p, g.stage, k) * room;

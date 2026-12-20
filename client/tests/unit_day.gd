@@ -8,6 +8,7 @@ const Main := preload("res://scripts/main.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
+const P := preload("res://scripts/ui/palette.gd")
 
 var _failed := 0
 
@@ -17,7 +18,7 @@ func _init() -> void:
 	_card()
 	_menu()
 	if _failed == 0:
-		print("✓ 一天的行动：按钮写清花多久、累多少、长什么 / 只够做一截 / 小结卡的时间条和「照这样还要几个日子」/ 点位菜单的牌子和「几点才有」/ 上课的学费和回数、纸带和收工页上的本事")
+		print("✓ 一天的行动：按钮写清花多久、累多少、长什么 / 只够做一截 / 小字摆不下先拿掉精力、留住尾巴 / 孩子的关口不写爹妈的路 / 小结卡的时间条和「照这样还要几个日子」/ 点位菜单的牌子和「几点才有」/ 上课的学费和回数、纸带和收工页上的本事")
 	quit(1 if _failed > 0 else 0)
 
 
@@ -41,6 +42,26 @@ func _cost() -> void:
 	var work := {"id": "work", "minutes": 120, "money": 2, "needs": {"energy": -12}, "stats": {"body": 0.15, "mind": 0.1}}
 	_check(Main.act_cost(work, 240.0).has("挣 2 块"), "挣钱的写挣多少")
 	_check(Main.duration_text(60) == "一个钟头" and Main.duration_text(120) == "两个钟头" and Main.duration_text(45) == "45 分钟", "时长的说法")
+	# 那行小字摆不下：不截尾巴（尾巴上是「和 TA 搭伴」「冲关口」），先拿掉精力，再拿掉心情好、要多久
+	var f := P.font()
+	var room := Main.ACTION_SIZE.x - 36.0 - 112.0 - 4.0
+	var fits := func(t: String) -> bool: return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x <= room
+	var long_parts := ["一个钟头", "精力 -4", "长体魄、魅力", "和 TA 搭伴"]
+	_check(not fits.call(" · ".join(long_parts)), "这一行本来摆不下（不然这个测试没在测东西）")
+	var fitted := Main.fit_parts(f, long_parts, P.FS_CAPTION, room)
+	_check(fitted == "一个钟头 · 长体魄、魅力 · 和 TA 搭伴", "先拿掉精力：%s" % fitted)
+	_check(fits.call(fitted), "拿掉以后摆得下")
+	var short_parts := ["一个钟头", "精力 -4", "长心智"]
+	_check(Main.fit_parts(f, short_parts, P.FS_CAPTION, room) == "一个钟头 · 精力 -4 · 长心智", "摆得下的一截不少")
+	var adult := Main.fit_parts(f, ["两个钟头", "精力 -12", "长体魄、心智", "一年挣 7200", "冲关口"], P.FS_CAPTION, room)
+	_check(adult.ends_with("冲关口") and adult.contains("一年挣 7200") and fits.call(adult), "成年按年写的钱长一截也留得住尾巴：%s" % adult)
+	var learn := Main.fit_parts(f, ["学费 600 · 第 2 / 6 回", "学成「找个正经事由」低 5 分", "两个钟头", "精力 -8", "长心智", "冲关口"], P.FS_CAPTION, room)
+	_check(learn.begins_with("学费 600") and fits.call(learn), "上课的：学费那一截留在最前头：%s" % learn)
+	_check(Main.fit_parts(f, ["这一句自己就比按钮宽得多得多得多得多得多得多得多得多得多得多得多得多"], P.FS_CAPTION, room) != "", "只剩一截摆不下：原样给出去，交给省略号")
+	# 关口结果卡最底下那行：孩子的关口不写爹妈的路
+	_check(Main.gate_track_line(false, "念重点初中") == "从今天起：念重点初中。", "自己的关口写今天起走哪条路")
+	_check(Main.gate_track_line(true, "做买卖") == "", "孩子的关口不写（那是爹妈自己的路）")
+	_check(Main.gate_track_line(false, "") == "", "认不出是哪条路就不写")
 
 
 func _card() -> void:

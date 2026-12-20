@@ -31,6 +31,8 @@ const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
+const Money := preload("res://scripts/ui/money.gd")
+const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
@@ -40,6 +42,7 @@ const Era := preload("res://scripts/ui/era.gd")
 const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
+const Speech := preload("res://scripts/ui/speech.gd")
 
 var content: Dictionary = {}
 var events_by_id: Dictionary = {}
@@ -77,6 +80,8 @@ var _roll_sig := ""             ## 投胎页上我这张出生证上回画成什
 var _held_logs: Array = []      ## 日结卡开着时到的结果（关口揭晓、自己那件事的结果），关了卡一条条补上
 var _replaying := false
 var _did_seen := {}        ## 每个人看过的最后一条 did（服务器当场结算的那一件）的序号
+var _say_seen := -1        ## 对门说的话看到第几句了（WORLD actors[对门].say.n）；-1 是刚进来还没看过
+var _say := {}             ## 对门正说着的那一句 { text, until: 留到几时（毫秒） }；一个人过才有（ui/speech.gd）
 var _clock_from := -1.0    ## 钟正在从几点拨到几点（做完一回，钟在眼前走过去）
 var _clock_to := -1.0
 var _clock_t := 0.0
@@ -828,7 +833,7 @@ func _show_spot_action() -> void:
 		if gain != "":
 			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
 	if int(act.get("money", 0)) < 0:
-		cost.append("%d 块" % -int(act.money))
+		cost.append(Money.cost(-float(act.money)))
 	if str(act.get("id", "")) == "puppet_try":
 		cost = ["打开戏单 · 看还能演哪一出"]
 	elif act.has("puppet"):
@@ -853,7 +858,7 @@ func _show_spot_action() -> void:
 		cost = ["时间不够，下一段再来"]
 	if offline_preview:
 		cost = ["回标题，开始一生后能做"]
-	_set_action("act", str(act.get("label", "")), " · ".join(cost), offline_preview or spent or bool(act.get("_late", false)))
+	_set_action("act", str(act.get("label", "")), fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), offline_preview or spent or bool(act.get("_late", false)))
 	# 剩的时间够做不止一回：旁边给一个「做到点」
 	if plain and not act.has("puppet") and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
 		fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[world.slot][1]))
@@ -885,7 +890,41 @@ static func learn_gain(goal: Dictionary, skill_id: String, use: Dictionary = {})
 					best = int(h.d)
 					unit = str(l.get("unit", "分"))
 		g = (g as Dictionary).get("also")
-	return "学成「%s」低 %d %s" % [str(goal.get("title", "关口")), -best, unit] if best < 0 else ""
+	return "学成「%s」低 %s" % [str(goal.get("title", "关口")), Money.amount(-best, unit)] if best < 0 else ""
+
+
+## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）
+func _action_sub_room() -> float:
+	return ACTION_SIZE.x - 36.0 - 112.0 - 4.0
+
+
+## 按钮底下那行小字（「一个钟头 · 精力 -4 · 长体魄、魅力 · 和 TA 搭伴」）摆不下时，不截尾巴——尾巴上是「和 TA 搭伴」「冲关口」，
+## 正是拿主意要看的——先拿掉最不耽误事的：精力（左上角那排圆里看得见）、「心情好」、要多久（做完钟自己会拨），再从倒数第二截往前拿。
+## 头一截带「学」字的（学费、上到第几回）和最后一截留到最后。拿到只剩一截还摆不下，交给省略号
+static func fit_parts(f: Font, parts: Array, fs: int, room: float, sep := " · ") -> String:
+	var keep: Array = parts.duplicate()
+	var fits := func(list: Array) -> bool:
+		return f.get_string_size(sep.join(list), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= room
+	while keep.size() > 1 and not fits.call(keep):
+		var drop := -1
+		for i in keep.size():
+			if str(keep[i]).begins_with("精力"):
+				drop = i
+				break
+		if drop < 0:
+			drop = keep.find("心情好")
+		if drop < 0 and (str(keep[0]).contains("钟头") or str(keep[0]).contains("分钟") or str(keep[0]).contains("刻钟")):
+			drop = 0
+		if drop < 0:
+			drop = keep.size() - 2 if keep.size() > 2 else 1
+		keep.remove_at(drop)
+	return sep.join(keep)
+
+
+## 关口结果卡最底下那行「从今天起：念重点初中。」：这一关把我放到了哪条路上。
+## 孩子的关口不写：过关的是孩子，results 里的 track 还是爹妈自己那条（原来孩子中考的卡上写着「从今天起：做买卖。」）
+static func gate_track_line(kid_gate: bool, track_label: String) -> String:
+	return "" if kid_gate or track_label == "" else "从今天起：%s。" % track_label
 
 
 ## 一回正经事的按钮小字：「一个半钟头 · 精力 −10 · 长心智」。left 是这一段还剩的分钟，不够一整回就写只做一截
@@ -917,7 +956,7 @@ static func act_cost(act: Dictionary, left: float, needs_factor := 1.0) -> Array
 	elif float(_dict(act.get("needs")).get("mood", 0.0)) >= 8.0:
 		out.append("心情好")
 	if int(act.get("money", 0)) > 0:
-		out.append("挣 %d 块" % int(act.money))
+		out.append(Money.earn(float(act.money)))
 	return out
 
 
@@ -1091,6 +1130,15 @@ func _sweep_clock(delta: float) -> void:
 		_clock_to = -1.0
 
 
+## 对门开口了（一个人过时电脑陪着的那个人，WORLD actors[对门].say 的序号变了）：纸条冒一会儿（_refresh_partner 摆位置）
+func _check_say(data: Dictionary) -> void:
+	var say: Dictionary = _dict(_dict(_dict(data.get("actors")).get(_other())).get("say"))
+	if Speech.is_new(_say_seen, say):
+		var text := str(say.get("t", ""))
+		_say = {"text": text, "until": Time.get_ticks_msec() + int(Speech.seconds(text) * 1000.0)}
+	_say_seen = int(say.get("n", 0))
+
+
 ## 服务器当场结算了一件（WORLD actors[role].did 的序号变了）：我的钟在眼前拨过去，人在那个点上做一会儿那件事
 func _check_did(data: Dictionary) -> void:
 	var acts: Dictionary = _dict(data.get("actors"))
@@ -1163,7 +1211,9 @@ func _set_slot_btn() -> void:
 		slot_btn.visible = false
 		return
 	slot_title.text = "就这么过"
-	slot_sub.text = "TA 定了，在等你" if _ready_of(_other()) else "这一段歇着"
+	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
+	var alone := solo_line or (net != null and net.is_local())
+	slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if _ready_of(_other()) else "这一段歇着"
 	slot_btn.visible = true
 
 
@@ -1326,7 +1376,7 @@ func _show_solo() -> void:
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	_label(left, "一个人过", 96)
-	_label(left, "你住三楼，是青。对门由电脑陪着：你在做事，TA 多半会过来一起；主线里的事，TA 也会按时赶到。", 32, P.INK_SOFT)
+	_label(left, "你住三楼，是青。对门由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
 	_label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
@@ -1880,6 +1930,7 @@ func _enter_world() -> void:
 	world.set_stage(_stage_shown)
 	world.set_look(_era_look())
 	world.age = int(t.age)
+	Money.set_age(int(t.age))
 	world.set_home_look(_home_wealth(), Era.decade(_era_now()))
 	world.net = null if offline_preview else net
 	world.move_report.connect(_on_move_report)
@@ -1899,6 +1950,8 @@ func _leave_world() -> void:
 	day_card = null  # 卡还挂着就走了：不清的话回来以后飘字、搭伴印一直以为有卡开着，全哑了
 	last_world = {}  # 换一条人生线进来别先用上一条的 HUD、年代
 	_did_seen.clear()  # 换一条人生线进来，那边的序号和这边不相干
+	_say_seen = -1
+	_say = {}
 	if world != null:
 		world.queue_free()
 		world = null
@@ -1906,6 +1959,10 @@ func _leave_world() -> void:
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
+
+
+## 十八岁那张过场卡上多交代的一句：兜里的零花钱换成折子，数从此按年写（ui/money.gd，docs/MONEY.md）
+const MONEY_NOTE := "家里把折子交到你手上。往后一天富余一块，折子上一年多三百。"
 
 
 ## 人生阶段变了：整版墨盖下来，写上年纪，盖住的时候换外观和纸色
@@ -1917,7 +1974,7 @@ func _grow_up(t: Dictionary) -> void:
 	fx.stage_card("%d 岁" % int(t.age), _era_name(stage), P.INK, func():
 		if world != null:
 			world.set_stage(stage)
-			world.set_look(_era_look()))
+			world.set_look(_era_look()), MONEY_NOTE if stage == "young" else "")
 
 
 ## 两家的家境（屋里怎么摆）：0 清贫 1 小康 2 殷实，看投的那户人家（WEALTH_NAME 一样的读法）。
@@ -1981,6 +2038,7 @@ func _refresh_hud() -> void:
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	hud.time_label = Era.hud_label(str(t.label), _era_now())
 	hud.stage = str(t.stage)
+	Money.set_age(int(t.age))
 	if world != null:
 		world.age = int(t.age)
 		# 年代换了（九十年代 → 千禧年头上）：街上换一套，印一回。正在长大的墨卡下面就等它揭开时一起换
@@ -2017,7 +2075,7 @@ func _refresh_hud() -> void:
 	if needs.is_empty() and life.get("persons") != null:
 		needs = life.persons[my_role].needs
 	hud.needs = needs
-	hud.money = int(last_world.get("money", {}).get(my_role, 0))
+	hud.money = float(last_world.get("money", {}).get(my_role, 0))
 	var my_stats: Dictionary = _dict(_dict(last_world.get("stats")).get(my_role))
 	stat_strip.stats = my_stats
 	stat_strip.fine = _dict(_dict(last_world.get("fine")).get(my_role))
@@ -2039,12 +2097,16 @@ func _kid_of(role: String) -> Dictionary:
 ## 对门的牌（HUD 右上）和屏幕边上的箭头：TA 在哪、在做什么；走出画面了就指个方向。每帧算一次
 func _refresh_partner() -> void:
 	var other: Variant = world.actors.get(_other())
-	if offline_preview or other == null or not other.visible:
+	hud.speech = {}
+	# 不在我这张图上（我在楼里、TA 下楼了）：人看不见，牌子照样写 TA 在哪、在做什么（原来整张牌都没了，不知道 TA 去哪了）
+	var srv: Dictionary = _dict(_dict(last_world.get("actors")).get(_other()))
+	var elsewhere: bool = other != null and not other.visible and srv.has("x")
+	if offline_preview or other == null or not (other.visible or elsewhere):
 		hud.partner = {}
 		hud.pointer = {}
 		return
 	var online: bool = _partner_online == true
-	var where := world.place_name(other.position, _other())
+	var where := world.place_name(Vector2(float(srv.x), float(srv.y)) if elsewhere else other.position, _other())
 	var big := where
 	var small := "闲着" if online else "影子替 TA 过着"
 	var decided := _ready_of(_other()) and not world.playing
@@ -2063,10 +2125,25 @@ func _refresh_partner() -> void:
 	var their_name := str(names.get(_other(), "TA"))
 	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
+	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))
+	if elsewhere:
+		# 隔着一张图说的话：纸条挂在牌子底下
+		hud.pointer = {}
+		if said != "":
+			var card := hud.them_rect()
+			# 牌子底下靠右是菜单的小按钮：纸条让开它，尖儿指着牌子左半边
+			var keep := Rect2(0, 0, card.end.x - SystemMenu.BUTTON_SIZE.x - 24.0, ui.size.y)
+			hud.speech = {"text": said, "at": Vector2(card.position.x + 70.0, card.end.y + 6.0).round(), "side": Vector2.DOWN, "color": color, "view": keep}
+		return
 	var at: Vector2 = world.get_canvas_transform() * other.global_position
 	var view := Rect2(Vector2.ZERO, ui.size)
 	if view.grow(-20.0).has_point(at) or modal.visible:
 		hud.pointer = {}
+		if said != "":
+			# 人在画面里：纸条冒在头顶上（让开做事时头上那个小气泡）
+			var lift := 84.0 if other.action_label != "" else 50.0  # 正做着事的，头上还有「……中」那行字和小气泡
+			var head: Vector2 = world.get_canvas_transform() * (other.global_position - Vector2(0, other._height() + lift))
+			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
 	var box_top := maxf(hud.stats_top() + StatStrip.SIZE.y, hud.kid_rect().end.y) + 24.0  # 让开左上的成长账、孩子的小牌
 	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - 70.0 - box_top)
@@ -2083,6 +2160,11 @@ func _refresh_partner() -> void:
 	if action_btn.visible and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": their_name}
+	if said != "":
+		# 走出画面了：纸条贴在屏幕边那个圆的里侧
+		var inward := -d.normalized()
+		var side := Vector2(signf(inward.x), 0.0) if absf(inward.x) >= absf(inward.y) else Vector2(0.0, signf(inward.y))
+		hud.speech = {"text": said, "at": (edge + side * 40.0).round(), "side": side, "color": color}
 
 
 static func _dict(v: Variant) -> Dictionary:
@@ -2147,13 +2229,17 @@ func _show_goal_detail() -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 16)
 		left.add_child(head)
-		Kit.chip(head, "下一个关口", my_c)
-		var when := _label(head, "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
+		var is_wish := bool(mine.get("wish", false))  # 关口都过完了，纸带上摆的是心愿（服务器 wish.ts）
+		Kit.chip(head, "心愿" if is_wish else "下一个关口", my_c)
+		var when := _label(head, WishCard.tally(mine) if is_wish else "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
 		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_label(left, str(mine.title), 64)
+		_label(left, "心里搁着的事" if is_wish else str(mine.title), 64)
 		Kit.rule(left)
 		for l in mine.lines:
-			left.add_child(GoalRow.new(l, GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
+			left.add_child(GoalRow.new(l, -1.0 if is_wish else GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
+			if is_wish:
+				_label(left, str(l.get("from", "")), 26, P.INK_SOFT)
+				continue
 			# 到时候谁能拉谁（考前就摆出来：要不要赌这一条，押时间时就能想）
 			var same: Variant = theirs if theirs is Dictionary and theirs.id == mine.id else null
 			var tl: Dictionary = GoalPanel.their_line(same, str(l.id))
@@ -2163,6 +2249,18 @@ func _show_goal_detail() -> void:
 				_label(left, Pull.theirs(tl.pull, str(names.get(_other(), P.ROLE_NAME[_other()]))), 26, their_c.darkened(0.25))
 		if theirs is Dictionary and theirs.id != mine.id:
 			_label(left, "%s 要过的是另一关：%s。" % [_role_text(_other()), str(theirs.title)], 30, P.INK_SOFT)
+		# 关口还在前头的时候，心愿挂在这道关上：摆在关口的线底下
+		var wishes := WishCard.of(mine) if not is_wish else {}
+		if not wishes.is_empty():
+			Kit.rule(left)
+			var wh := HBoxContainer.new()
+			wh.add_theme_constant_override("separation", 16)
+			left.add_child(wh)
+			Kit.chip(wh, "心愿", my_c)
+			var wt := _label(wh, WishCard.tally(wishes), 30, P.INK_SOFT)
+			wt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			for wl in wishes.get("lines", []):
+				left.add_child(GoalRow.new(wl, -1.0, my_c, their_c, true))
 	else:
 		Kit.chip(left, "往后的日子", my_c)
 		_label(left, "没有非过不可的关了", 56)
@@ -2174,7 +2272,7 @@ func _show_goal_detail() -> void:
 			continue
 		var row := {"id": k, "text": P.STAT_NAME[k], "by": "", "unit": "分", "have": _points(mine_stats[k]), "need": 0, "ok": true}
 		right.add_child(GoalRow.new(row, float(_points(their_stats[k])) if their_stats.has(k) else -1.0, my_c, their_c))
-	_label(right, "实心的点是你，空心的是 %s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
+	_label(right, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
 	_gap(right, 6)
 	_primary(right, "知道了", _close_modal)
 	_gap(modal_body, 4)
@@ -2192,6 +2290,7 @@ func _on_world_state(data: Dictionary) -> void:
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
+		_check_say(data)
 		_refresh_hud()
 		if modal.visible:
 			var bill := modal_body.get_node_or_null("PuppetBill") as PuppetBill
@@ -2529,6 +2628,8 @@ static func learn_note(notes: Variant) -> String:
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func _show_result(e: Dictionary) -> void:
 	match str(e.kind):
+		"wish":
+			_show_wish(e)
 		"mirror":
 			_show_mirror_result(e)
 		"milestone":
@@ -2570,6 +2671,15 @@ func _on_log_entries(data: Dictionary) -> void:
 			_puppet_recent.append(e)
 			_puppet_recent = _puppet_recent.slice(-2)
 			_toast(str(e.puppet.get("memory", "楼顶影戏班")) + "　" + str(e.text))
+		elif kind == "wish":
+			# 心愿（服务器 wish.ts）：我的弹一张卡（开着别的弹窗就排在后面）；对门了了一桩，一行字带过
+			if WishCard.mine(e, my_role):
+				if modal.visible:
+					_held_logs.append(e)
+				else:
+					_show_wish(e)
+			elif WishCard.is_done(e):
+				_toast("%s了了一桩心愿：%s" % [str(names.get(_other(), "TA")), str(_dict(e.get("wish")).get("title", ""))])
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
@@ -2786,8 +2896,9 @@ func _show_milestone_result(e: Dictionary) -> void:
 		if not reveals.is_empty():
 			said2.modulate.a = 0.0
 			late.append(said2)
-	if track_label != "":
-		var from := _label(box, "从今天起：%s。" % track_label, 30, P.INK_SOFT)
+	var track_line := gate_track_line(kid_gate, track_label)
+	if track_line != "":
+		var from := _label(box, track_line, 30, P.INK_SOFT)
 		if not reveals.is_empty():
 			from.modulate.a = 0.0
 			late.append(from)
@@ -2913,9 +3024,9 @@ static func skills_how(o: Dictionary, money: float) -> String:
 	var fee := float(o.get("fee", 0))
 	var per := float(o.get("per", 0))
 	if fee > 0.0:
-		how += " · 学费 %d 块%s" % [int(fee), "（钱不够）" if money < fee else ""]
+		how += " · 学费 %s%s" % [Money.text(fee), "（钱不够）" if money < fee else ""]
 	if per > 0.0:
-		how += " · 一回 %d 块" % int(per)
+		how += " · 一回 %s" % Money.text(per)
 	elif fee <= 0.0 and float(o.get("n", 0)) <= 0.0:
 		how += " · 不要钱"
 	return how
@@ -3023,6 +3134,14 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 
 
 ## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
+## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
+func _show_wish(e: Dictionary) -> void:
+	_open_modal()
+	WishCard.build(modal_body, e, my_role)
+	_primary(modal_body, "嗯", _close_modal)
+	_gap(modal_body, 4)
+
+
 func _show_after(e: Dictionary) -> void:
 	_open_modal()
 	var ev: Dictionary = events_by_id.get(e.events[my_role], {})

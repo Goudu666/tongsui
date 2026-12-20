@@ -1,0 +1,256 @@
+# 心愿：退了休以后，心里还搁着的几桩事（规则在 server/src/wish.ts，设计说明见 docs/WISH.md）。
+#
+# 六十岁那天早上，每个人从这一辈子留下的东西里得 first 桩心愿；了了一桩，心里又冒出一桩，一辈子最多 most 桩。
+# 一桩心愿 = 去做某几样事（acts），做够 need 段（一天五段，同一段里做几回都只算一段）。
+#
+#   id       小写字母和下划线。了了以后身上打标记 wish_<id>
+#   title    纸带上的线名（≤ 12 字），说的是要去做的那件事
+#   from     这一桩是从哪儿来的（≤ 22 字）：这辈子留下的哪件事。发心愿那张卡上写
+#   any      身上有其中一个标记才会有这一桩；不写就是谁都可能有的（凑数的）
+#   pair     true：要和对门搭伴做才算。对门先走了以后，一个人去做也算（了了那句换成 alone）
+#   acts     做这几样里的哪一样都算（content/map.yaml 的行动 id）。至少要有一样老了一直做得了（不带 maxAge）
+#   where    去哪儿做（≤ 6 字），纸带上线名后面那截小字
+#   need     要几段（2~4）
+#   done     了了那天长卷上的一句（≤ 30 字）。照 docs/tianjin_style.md：说事不说情，落在一个动作、一样东西上
+#   alone    pair 的才写：对门不在了，一个人了了的那一句（≤ 30 字）
+#   left     人走的时候还没了：结局里的那半句（≤ 20 字）
+#   memory   了了以后记进回忆的名字（≤ 8 字）
+#
+# 文字里不写他 / 她，不用带性别的称呼叫「你」和对门（docs/AFTER.md 第三节）。
+
+fromAge: 60     # 从这个岁数那天早上起有心愿
+first: 3        # 头一回给几桩
+most: 5         # 一辈子最多几桩（了了一桩补一桩，补到这个数为止）
+specific: 2     # 头一回里，从这辈子留下的事里来的最多占几桩（剩下的从谁都有的里面凑）
+mood: 8         # 了了一桩，心情
+close: 3        # 和对门一块儿了的，亲近
+
+wishes:
+  # ---------- 从这辈子留下的事里来的 ----------
+  - id: pigeon
+    title: 再上楼顶放一回鸽子
+    from: 小时候楼顶上有只鸽子，叫小灰。
+    any: [p_pigeon, pigeon_named, pigeon_book]
+    acts: [play_roof]
+    where: 楼顶
+    need: 2
+    done: 鸽子绕着楼顶飞了三圈，落回了棚上。
+    left: 楼顶的鸽子，后来没再上去放
+    memory: 又放了一回鸽子
+
+  - id: erhu
+    title: 把那支曲子拉顺
+    from: 车铺墙上那把二胡，后来到了你手上。
+    any: [erhu, grandpa_erhu, erhu_life]
+    acts: [huqin]
+    where: 公园亭子
+    need: 3
+    done: 一支曲子从头拉到了尾，中间没停。
+    left: 那支曲子到底没拉顺
+    memory: 拉顺了的那支
+
+  - id: pingshu
+    title: 上台说一段
+    from: 小时候十二点半，全楼都在听说书。
+    any: [pingshu]
+    acts: [perform]
+    where: 茶社
+    need: 2
+    done: 醒木一拍，台下有人接了句下回分解。
+    left: 那一段书，一直没上台说
+    memory: 上台说的那一段
+
+  - id: promise
+    title: 跟对门把河边再走一遍
+    from: 拉过钩：长大了也住对门。
+    any: [p_promise]
+    pair: true
+    acts: [walk_river, rail_talk]
+    where: 海河边
+    need: 3
+    done: 从桥这头走到了那头。两个人都没提那个钩。
+    alone: 一个人从桥这头走到了那头，歇了两回。
+    left: 河边那一趟，没来得及再走
+    memory: 又走了一遍河边
+
+  - id: capsule
+    title: 跟对门去柳树底下坐坐
+    from: 柳树底下埋过一只铁皮盒子。
+    any: [p_capsule]
+    pair: true
+    acts: [fish, sketch, rail_talk]
+    where: 海河边
+    need: 2
+    done: 柳树粗了一圈。树皮上那一道还在。
+    alone: 柳树粗了一圈。树皮上那一道，你摸了摸。
+    left: 柳树底下，没再一块儿去坐
+    memory: 柳树底下
+
+  - id: sea
+    title: 跟对门去湖上划一回船
+    from: 说过退了休去看海。海太远了。
+    any: [sea_save, p_seaside]
+    pair: true
+    acts: [boat]
+    where: 公园湖上
+    need: 2
+    done: 船在湖当中转了个圈。对门说，就当是海。
+    alone: 一个人划到了湖当中，把桨收了，漂了一会儿。
+    left: 海没去成，湖上的船也没划成
+    memory: 就当是海
+
+  - id: grandkid
+    title: 教孙辈下会棋
+    from: 孩子的孩子，够得着棋盘了。
+    any: [has_kid]
+    acts: [teach_chess, grandkid_park]
+    where: 楼下棋桌
+    need: 3
+    done: 孙辈头一回将了你的军。那一步是你让的。
+    left: 孙辈的棋，没教完
+    memory: 让出去的那步棋
+
+  - id: owe
+    title: 把欠楼里的人情还上
+    from: 那年楼里挨家凑过一个信封。
+    any: [owe_street]
+    acts: [mind_kids, old_bikes, teach_chess]
+    where: 楼里楼下
+    need: 3
+    done: 本子上记的那些户，一户一户都还过了。
+    left: 欠楼里的那份人情，没还完
+    memory: 还上的人情
+
+  - id: mentor
+    title: 再教出一个来
+    from: 手上的东西，教了半辈子人。
+    any: [retire_mentor, craft_heir, job_teach, teach_plane]
+    acts: [teach_chess]
+    where: 楼下棋桌
+    need: 3
+    done: 那孩子赢了你一盘，站起来鞠了个躬。
+    left: 最后那个徒弟，没教出来
+    memory: 最后一个徒弟
+
+  - id: missed
+    title: 把那年没说的话说了
+    from: 抽屉里压过一张烟盒纸。
+    any: [p_missed]
+    pair: true
+    acts: [rail_talk, listen]
+    where: 河边栏杆
+    need: 2
+    done: 话不长。对门听完说，我知道。
+    alone: 对着河把那几句说了。船过去了，没人回话。
+    left: 那几句话，到了也没说
+    memory: 说出口的那几句
+
+  - id: kidaway
+    title: 给外地的孩子写三封信
+    from: 孩子在外地安了家。
+    any: [kid_away]
+    acts: [letter]
+    where: 楼下信箱
+    need: 3
+    done: 第三封寄走了。回信里夹着一张画。
+    left: 给孩子的信，没写够
+    memory: 寄出去的三封信
+
+  - id: meal
+    title: 两家再凑三顿饭
+    from: 说过往后凑一锅吃。
+    any: [pair_meal]
+    pair: true
+    acts: [pair_cook]
+    where: 楼道
+    need: 3
+    done: 第三顿是饺子。两家的醋倒进了一个碟。
+    alone: 摆了两副碗筷。那一副，你也盛上了。
+    left: 说好的那几顿饭，没凑齐
+    memory: 凑齐的三顿饭
+
+  - id: story
+    title: 把第一百个故事讲出去
+    from: 姥姥讲了九十九个，剩下一个。
+    any: [he_notebook]
+    acts: [mind_kids, teach_chess, grandkid_park]
+    where: 楼里楼下
+    need: 2
+    done: 第一百个讲完了。孩子问，第一百零一个呢。
+    left: 第一百个故事，没找着人讲
+    memory: 第一百个故事
+
+  # ---------- 谁都可能有的 ----------
+  - id: lake
+    title: 绕着湖走满三圈
+    from: 大夫说，腿不能歇。
+    acts: [morning_walk]
+    where: 公园
+    need: 3
+    done: 第三圈走下来，没扶栏杆。
+    left: 湖边那三圈，没走满
+    memory: 走满的三圈
+
+  - id: book
+    title: 把那本书看完
+    from: 有本书，书签在中间夹了二十年。
+    acts: [read, read_store]
+    where: 家里书桌
+    need: 3
+    done: 最后一页翻过去了。书签夹回了头一页。
+    left: 那本书的后一半，没看完
+    memory: 看完的那本书
+
+  - id: chess
+    title: 跟对门把那盘棋下完
+    from: 那盘棋下了半辈子，谁也没认输。
+    pair: true
+    acts: [chess]
+    where: 楼下棋桌
+    need: 2
+    done: 和了。两个人把棋子一颗一颗收进了盒里。
+    alone: 一个人摆上棋，替对门走了最后一步。和了。
+    left: 那盘棋，到了也没下完
+    memory: 下完的那盘棋
+
+  - id: poem
+    title: 在地上把那首诗写全
+    from: 小时候背过一首长诗，忘了后半截。
+    acts: [ground_write]
+    where: 公园空地
+    need: 3
+    done: 最后一句写完，头一句还没干。
+    left: 那首诗的后半截，没想起来
+    memory: 写全的那首诗
+
+  - id: choir
+    title: 跟合唱队唱一回整的
+    from: 亭子里天天有人唱，你总站在外头听。
+    acts: [choir]
+    where: 公园亭子
+    need: 2
+    done: 一支歌唱完了，没人起高，也没人落下。
+    left: 合唱队那一排，没站进去
+    memory: 站进去的那一排
+
+  - id: tea
+    title: 跟对门去茶社听一回整的
+    from: 回回听到一半，不是你有事就是对门有事。
+    pair: true
+    acts: [listen]
+    where: 茶社
+    need: 2
+    done: 这一回听到了散场。茶续了三回。
+    alone: 这一回听到了散场。边上那把椅子，你没让人坐。
+    left: 茶社那一场，没听到散
+    memory: 听到散场
+
+  - id: bridge
+    title: 把那座桥画下来
+    from: 那座桥，来来回回走了一辈子。
+    acts: [sketch]
+    where: 海河边
+    need: 2
+    done: 桥画完了。桥上那两个小点，是你添的。
+    left: 那座桥，没画完
+    memory: 画下来的桥

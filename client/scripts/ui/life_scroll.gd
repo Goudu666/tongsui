@@ -13,6 +13,7 @@ extends Control
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
@@ -90,6 +91,11 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var sk := _dict(e.get("skill"))
 				if str(sk.get("role", "")) in ROLES:
 					homes.append({"turn": turn, "role": str(sk.role), "name": str(sk.get("name", ""))})
+			"wish":
+				# 了了一桩心愿（服务器 wish.ts）：和学到手一样本事一样，在纸的下沿掐一道
+				var wi := _dict(e.get("wish"))
+				if str(wi.get("role", "")) in ROLES and str(wi.get("id", "")) != "":
+					homes.append({"turn": turn, "role": str(wi.role), "name": str(wi.get("title", ""))})
 			"day":
 				counts.days += 1
 				last = maxi(last, turn)
@@ -641,7 +647,7 @@ func _draw_homes() -> void:
 func _score_text(road: Dictionary) -> String:
 	var parts: Array = []
 	if road.get("score") != null:
-		parts.append("%d %s" % [int(road.score), str(road.unit)])
+		parts.append(Money.amount(int(road.score), str(road.unit), true))  # 论钱的关口都在成年以后：按年写
 	if road.get("grade") != null:
 		parts.append(str(road.grade))
 	if bool(road.get("shadow", false)):

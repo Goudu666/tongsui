@@ -24,6 +24,7 @@
 ```bash
 npm run content          # 改了 content/ 必跑：校验，并重新生成两端数据（生成的文件要一起提交）
 npm run server:test      # 改了 server/ 或 content/ 必跑：编译 + 全部服务端测试 + 一条通关
+npm run lint             # 改了 server/src、tools、web 必跑：静态检查，只查写出来多半是笔误的
 GODOT=godot bash tools/ci/client_unit.sh     # 改了 client/ 必跑：客户端单测
 node server/test/run.mjs arch story          # 只跑某几个测试文件
 ```

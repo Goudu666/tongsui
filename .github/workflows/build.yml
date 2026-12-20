@@ -45,6 +45,8 @@ jobs:
         run: |
           npm ci && npm run content
           git diff --exit-code -- client/data server/src/content.generated.ts || (echo "请运行 npm run content 并提交生成的文件" && exit 1)
+      - name: 静态检查（ESLint：只查写出来多半是笔误的，不管格式；提醒的条数只许少不许多）
+        run: npm run lint
       - name: 事件校验（字数、方言预算、有没有得选；旧事件超字数只提醒）
         run: node tools/check-events.mjs --all
       - name: 文风检查（只看这个 PR 新写、改过的文字；硬规则不过才拦，见 docs/tianjin_style.md）

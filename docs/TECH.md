@@ -60,13 +60,17 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 ### 规则只写一份（服务器为准）
 
-`server/src/` 里只有 `main.ts` 碰 Nakama（`nkruntime`）：RPC、权威房间的生命周期、存储、发给客户端的视图。
+`server/src/` 里只有五个壳文件碰 Nakama（`nkruntime`）：`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room.ts`（2026-12-20 从一千一百多行的 `main.ts` 拆出来，只搬家没改逻辑）。
 其余文件都是纯函数规则，不依赖 Nakama，Node 里可以直接单测。Nakama 的 JS 运行时不支持 ES Module，
 所以所有文件都是全局脚本，由 `tsc` 按 `outFile` 拼成一个 `build/index.js`（类型都在 `types.ts`）。
 
 | 文件 | 管什么 | 设计说明 |
 | --- | --- | --- |
-| `main.ts` | Nakama 入口：配对 RPC、房间循环、存档读写、`snapshot` / `worldView` / `worldDelta` | 本文 |
+| `main.ts` | 壳：Nakama 入口。常量、协议版本、消息号 `OP`、存档和房间的形状（`LifelineRecord` / `LifelineMatch`）、注册（`InitModule`） | 本文 |
+| `store.ts` | 壳：存档读写。条件写入、归档上一世、`roomPlain`（把宿主对象换成普通对象） | 本文「存档」 |
+| `rpc.ts` | 壳：配对和大厅的 RPC（`lifeline_create / join / open / list / past`、`content_get`、`server_info`） | 本文 |
+| `room_view.ts` | 壳：房间往外发的。`snapshot`、`worldView`、`worldDelta`、谁在线、`sendSince` | 本文「房间协议」 |
+| `room.ts` | 壳：七个房间回调、收消息（`roomHandle`）、每一跳（`lifelineLoop`）、街上打招呼（`emoteSend`）、存档、出错回滚（`faultClose`） | 本文 |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `growth.ts` | 成长、衰老、检定、寿命、亲近的数值规则 | [GROWTH.md](GROWTH.md) |
@@ -83,7 +87,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 客户端不做任何结算，只负责画、走、发指令。自己的角色走动由客户端预测，服务器限速后广播；对方的角色按广播插值。
 - 唯一在客户端重复的规则是「回合 → 年龄标签」（`client/scripts/ui/life_time.gd`，只用于显示）。
 - 两端各抄一份的常量（消息号、协议版本、年龄阶段表、走动限速）由 `server/test/arch.test.mjs` 逐项比对。
-- 边界有测试守着（`server/test/boundary.test.mjs`）：只有 `main.ts` 出现 `nkruntime`；`Math.random` 和 `Date` 只在 `main.ts`、`pal.ts`；没有 `import` / `export`。
+- 边界有测试守着（`server/test/boundary.test.mjs`）：只有五个壳文件出现 `nkruntime`；`Math.random` 和 `Date` 只在 `store.ts`、`rpc.ts`、`room.ts`、`pal.ts`；没有 `import` / `export`；`main.ts` 不超过 250 行。
 
 ## 房间协议
 
@@ -112,7 +116,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 4 MOVE | c→s | `{x, y, seq}` 约 10 Hz，seq 递增；服务器丢掉乱序旧包，限速（360 px/s，间隔最多按 1 秒算）和边界 |
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
 | 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
-| 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`main.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
+| 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
 | 8 EVENT | s→c | `{event, locks}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的 |
 | 9 ERROR | s→c | `{message}` |
 | 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track}}`，一天结束带 `gains`（每人今天长了多少）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
@@ -125,7 +129,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
-| 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/main.ts`。 |
+| 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 
 - 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。

@@ -185,7 +185,7 @@
 | --- | --- |
 | `world.ts` | `worldAdvance` 在命运之前记「等」（`tandemEarly`），事件进行中拨这件事的钟（`tandemAdvance`）；`worldFate` 开默契事时 `tandemStart`；`worldChoose` 的结算尾巴拆成 `worldSettle`，`tandemSettle` 也走它 |
 | `sim.ts` `lifeResolveEvent` | mirror 分支先问 `tandemResolve()`，再问 `duetCatch()` |
-| `main.ts` | 新消息 `TANDEM`（32），协议 10；`EVENT`、快照、`WORLD` 里的事件带 `tandem`（`tandemView`：攥到哪一步、谁数了几下，不带钟和影子的打算）；`WORLD` 多一栏 `early` |
+| `main.ts`、`room.ts`、`room_view.ts` | 新消息 `TANDEM`（32），协议 10；`EVENT`、快照、`WORLD` 里的事件带 `tandem`（`tandemView`：攥到哪一步、谁数了几下，不带钟和影子的打算）；`WORLD` 多一栏 `early` |
 | `pal.ts`、`web/local.js` | 电脑对门遇到这种事不选，把手交给服务器（发一个 `CHOOSE`） |
 | `tools/build-content.mjs` | 认 `tandem:`，合成选项和共鸣；读 `duet.yaml` 的 `tandem` / `wait` |
 | `main.gd` | 五处调进 `tandem_ui.gd`（见该文件头） |

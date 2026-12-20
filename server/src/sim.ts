@@ -162,7 +162,7 @@ function lifeRollOnce(s: { rng: number }, c: Content, exceptFamily: string | nul
 }
 
 /** legacy：这条人生线之前几世留下的东西（legacy.ts）。头一世不传 */
-/** cohort：出生年代（content/eras.yaml 的 id）。不写 = 默认年代（九十年代初生，数值按它校的）；真开局由 main.ts / 再来一世用 eraPickCohort 抽 */
+/** cohort：出生年代（content/eras.yaml 的 id）。不写 = 默认年代（九十年代初生，数值按它校的）；真开局由 rpc.ts / 再来一世用 eraPickCohort 抽 */
 function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string): LifeState {
   var s: LifeState = {
     version: LIFE_VERSION,
@@ -963,7 +963,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   summary.text = "这一天过去了。" + parts.join("，") + "。";
   out.push(summary);
   // 先占好位置（死讯、年代大事排在它后面），下面还要往上挂 goal、post：挂完再 s.log[si0] = summary 写回去。
-  // 长卷是宿主数组（见 main.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
+  // 长卷是宿主数组（见 store.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
   var si0 = s.log.length;
   s.log.push(summary);
 

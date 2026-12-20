@@ -110,9 +110,19 @@ func _on_world(d: Dictionary) -> void:
 		world.apply_world(d)
 
 
+func _target_of(role: String) -> Vector2:
+	# 两人在楼里碰头，各站一边。横版图里人只左右走：y 是出生那一层的地面，从内容里读，不写死
+	var floor_y := float(content.map.spawn[role][1])
+	return Vector2(1500.0 if role == "qing" else 1720.0, floor_y)
+
+
 func _target() -> Vector2:
-	# 两人在楼下街上碰头，各站一边
-	return Vector2(1500, 470) if bot == "qing" else Vector2(1720, 470)
+	return _target_of(bot)
+
+
+## 到没到：横着差多少（人只左右走）；竖着只要还在同一层（脚底和地面线差几个像素是画法，不是位置）
+func _near(pos: Vector2, target: Vector2, tolerance: float) -> bool:
+	return absf(pos.x - target.x) <= tolerance and absf(pos.y - target.y) <= 40.0
 
 
 func _other() -> String:
@@ -139,11 +149,11 @@ func _process(_delta: float) -> void:
 func _check() -> void:
 	var me = world.me()
 	var other = world.actors[_other()]
-	var other_target := Vector2(1720, 470) if bot == "qing" else Vector2(1500, 470)
+	var other_target := _target_of(_other())
 	_log("我在 %s（目标 %s），画面里 TA 在 %s（TA 的目标 %s）" % [me.position.round(), _target(), other.position.round(), other_target])
-	if me.position.distance_to(_target()) > 12.0:
+	if not _near(me.position, _target(), 12.0):
 		return _fail("自己没走到")
-	if other.position.distance_to(other_target) > 30.0:
+	if not _near(other.position, other_target, 30.0):
 		return _fail("看到的 TA 不在 TA 该在的地方")
 	if bot == "mei" and (lost < 1 or reconnects < 1):
 		return _fail("应该断过一次并自动连回来")

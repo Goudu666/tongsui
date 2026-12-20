@@ -1,0 +1,26 @@
+# 编辑器的基本约定：缩进、换行、编码。只管新写的行，不要拿它去全库重排旧文件。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# GDScript 和 Godot 的资源文件用 tab（Godot 编辑器的默认）
+[*.{gd,gdshader,tscn,tres,godot,cfg}]
+indent_style = tab
+
+[*.py]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+# 生成的文件和二进制不动
+[{client/data/*.json,server/src/content.generated.ts,package-lock.json}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_size = unset

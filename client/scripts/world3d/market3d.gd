@@ -9,8 +9,14 @@ extends "res://scripts/world3d/set3d.gd"
 const BZ := -0.35     ## 棚子前沿（人走的线后头一点，人不钻棚子）
 const HZ := -4.2      ## 后头那溜平房的前脸
 
-var _warm: Node3D      ## 春夏秋：西红柿黄瓜茄子土豆
-var _cabbage: Node3D   ## 冬天：一垛垛大白菜
+var _warm: Node3D                   ## 春夏秋：西红柿黄瓜茄子土豆
+var _cabbage: Node3D                ## 冬天：一垛垛大白菜
+var _season := "autumn"
+var _t := 0.0
+var _season_nodes: Dictionary = {}
+var _steam: Array = []              ## [MeshInstance3D, base_pos, phase, rise_h, scale_k]
+var _hangers: Array = []            ## [Node3D, phase, amp]
+var _brazier_mat: StandardMaterial3D
 
 
 func build(_sc: Dictionary, p_look: String, season: String) -> void:
@@ -40,6 +46,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_produce_sets()
 	_scale_eras()
 	_forklift()
+	_dynamic_parts()
 	set_look(look)
 	set_season(season)
 
@@ -391,9 +398,424 @@ func _bulbs() -> void:
 		_add_lamp(Vector3(lx, 2.2, z), Color(1.0, 0.78, 0.5), 5.5, 1.4, 0.3)
 
 
+func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _dynamic_parts() -> void:
+	# 1. 胡同口早点摊蒸笼 + 豆浆锅与包子蒸笼热气
+	var bam_mat := Kit.mat(Color("#cca86e"), 0.85)
+	var bam_rim := Kit.mat(Color("#a8834b"), 0.88)
+	var tier_mesh := CylinderMesh.new()
+	tier_mesh.top_radius = 0.115
+	tier_mesh.bottom_radius = 0.115
+	tier_mesh.height = 0.085
+	tier_mesh.radial_segments = 12
+	var lid_mesh := CylinderMesh.new()
+	lid_mesh.top_radius = 0.120
+	lid_mesh.bottom_radius = 0.120
+	lid_mesh.height = 0.022
+	lid_mesh.radial_segments = 12
+	for tier_i: int in 3:
+		_mi(tier_mesh, bam_mat, Vector3(3.12, 0.842 + float(tier_i) * 0.088, -1.98), self)
+	_mi(lid_mesh, bam_rim, Vector3(3.12, 1.072, -1.98), self)
+
+	var puff_mesh := Kit.ellipsoid(Vector3(0.14, 0.11, 0.14), 10, 7)
+	# 豆浆大锅 8 团热气 + 蒸笼 5 团热气
+	for i: int in 8:
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		sm.albedo_color = Color(0.96, 0.96, 0.94, 0.0)
+		var pm := _mi(puff_mesh, sm, Vector3(2.4, 1.12, -1.7), self)
+		_steam.append([pm, Vector3(2.4, 1.08, -1.7), float(i) * 0.85, 1.18, 1.15])
+	for i: int in 5:
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		sm.albedo_color = Color(0.97, 0.96, 0.94, 0.0)
+		var pm := _mi(puff_mesh, sm, Vector3(3.12, 1.12, -1.98), self)
+		_steam.append([pm, Vector3(3.12, 1.10, -1.98), float(i) * 1.15 + 0.4, 0.88, 0.72])
+
+	# 2. 帆布棚下随风晃动的蒜辫、红辣椒串、小红价签（Z=-0.50，避开秤 9.6 与走道 Z=0）
+	var twine_mat := Kit.mat(Color("#a88b62"), 0.95)
+	var garlic_mat := Kit.mat(Color("#efe6d2"), 0.82)
+	var chili_mat := Kit.mat(Color("#c62c24"), 0.42)
+	var stem_mat := Kit.mat(Color("#4f7438"), 0.78)
+	var tag_mat := Kit.mat(Color("#c93228"), 0.75)
+	var tag_in := Kit.mat(Color("#f4ead4"), 0.9)
+	var g_mesh := Kit.ellipsoid(Vector3(0.038, 0.034, 0.038), 8, 6)
+	var c_mesh := CylinderMesh.new()
+	c_mesh.top_radius = 0.005
+	c_mesh.bottom_radius = 0.017
+	c_mesh.height = 0.11
+	c_mesh.radial_segments = 6
+	var cord_m := CylinderMesh.new()
+	cord_m.top_radius = 0.004
+	cord_m.bottom_radius = 0.004
+	cord_m.height = 0.44
+	cord_m.radial_segments = 4
+	var tag_mesh := BoxMesh.new()
+	tag_mesh.size = Vector3(0.11, 0.15, 0.012)
+	var tag_inner := BoxMesh.new()
+	tag_inner.size = Vector3(0.088, 0.125, 0.014)
+	var s_cord := CylinderMesh.new()
+	s_cord.top_radius = 0.003
+	s_cord.bottom_radius = 0.003
+	s_cord.height = 0.16
+	s_cord.radial_segments = 4
+
+	for gx_var in [6.25, 8.45, 11.45, 13.55]:
+		var gx: float = float(gx_var)
+		var pv := Node3D.new()
+		pv.position = Vector3(gx, 2.28, -0.50)
+		add_child(pv)
+		_mi(cord_m, twine_mat, Vector3(0.0, -0.22, 0.0), pv)
+		for k: int in 6:
+			var side_x: float = -0.022 if k % 2 == 0 else 0.022
+			_mi(g_mesh, garlic_mat, Vector3(side_x, -0.11 - float(k) * 0.058, 0.012 if k % 2 == 0 else -0.012), pv)
+		_hangers.append([pv, gx * 0.7, 0.065])
+
+	for cx_var in [7.15, 10.75, 12.25, 14.35]:
+		var cx: float = float(cx_var)
+		var pv := Node3D.new()
+		pv.position = Vector3(cx, 2.28, -0.50)
+		add_child(pv)
+		_mi(cord_m, twine_mat, Vector3(0.0, -0.22, 0.0), pv)
+		for k: int in 8:
+			var side_x: float = -0.028 if k % 2 == 0 else 0.028
+			var ch := _mi(c_mesh, chili_mat, Vector3(side_x, -0.09 - float(k) * 0.048, 0.010 if k % 2 == 0 else -0.010), pv)
+			ch.rotation.z = 0.42 if k % 2 == 0 else -0.42
+			var cap_s := BoxMesh.new()
+			cap_s.size = Vector3(0.018, 0.016, 0.018)
+			_mi(cap_s, stem_mat, Vector3(side_x * 0.3, -0.065 - float(k) * 0.048, 0.0), pv)
+		_hangers.append([pv, cx * 0.9 + 1.2, 0.085])
+
+	for tx_var in [6.65, 7.65, 8.85, 11.10, 11.88, 13.95]:
+		var tx: float = float(tx_var)
+		var pv := Node3D.new()
+		pv.position = Vector3(tx, 2.22, -0.49)
+		add_child(pv)
+		_mi(s_cord, twine_mat, Vector3(0.0, -0.08, 0.0), pv)
+		_mi(tag_mesh, tag_mat, Vector3(0.0, -0.22, 0.0), pv)
+		_mi(tag_inner, tag_in, Vector3(0.0, -0.22, 0.0), pv)
+		_hangers.append([pv, tx * 1.1 + 0.5, 0.11])
+
+	# 3. 四季菜市风物节点
+	for s_key: String in ["spring", "summer", "autumn", "winter"]:
+		var grp := Node3D.new()
+		grp.name = "season_" + s_key
+		add_child(grp)
+		_season_nodes[s_key] = grp
+
+	_build_spring(_season_nodes["spring"] as Node3D)
+	_build_summer(_season_nodes["summer"] as Node3D)
+	_build_autumn(_season_nodes["autumn"] as Node3D)
+	_build_winter(_season_nodes["winter"] as Node3D)
+
+
+func _build_spring(parent: Node3D) -> void:
+	# 春笋、鲜绿小葱把、市场口盆花
+	var shoot_mat := Kit.mat(Color("#a87b4a"), 0.85)
+	var shoot_tip := Kit.mat(Color("#d5b67c"), 0.82)
+	var scallion_g := Kit.mat(Color("#4c8f3d"), 0.72)
+	var scallion_w := Kit.mat(Color("#ebe9de"), 0.85)
+	var tie_red := Kit.mat(Color("#c63a2e"), 0.8)
+	var pot_mat := Kit.mat(Color("#a95c3c"), 0.85)
+	var fl_cols: Array = [Color("#f28ca8"), Color("#f2c84b"), Color("#e86f51")]
+
+	var shoot_m := CylinderMesh.new()
+	shoot_m.top_radius = 0.012
+	shoot_m.bottom_radius = 0.042
+	shoot_m.height = 0.22
+	shoot_m.radial_segments = 8
+	for sx: float in [6.05, 6.14, 6.24, 10.65, 10.75, 10.84]:
+		var sh := _mi(shoot_m, shoot_mat if int(sx * 10.0) % 2 == 0 else shoot_tip, Vector3(sx, 0.79, -0.94), parent)
+		sh.rotation = Vector3(1.22, _rng.randf_range(-0.35, 0.35), 0.15)
+
+	var stalk_m := CylinderMesh.new()
+	stalk_m.top_radius = 0.008
+	stalk_m.bottom_radius = 0.010
+	stalk_m.height = 0.34
+	stalk_m.radial_segments = 6
+	var root_m := CylinderMesh.new()
+	root_m.top_radius = 0.010
+	root_m.bottom_radius = 0.009
+	root_m.height = 0.09
+	root_m.radial_segments = 6
+	var band_m := CylinderMesh.new()
+	band_m.top_radius = 0.036
+	band_m.bottom_radius = 0.036
+	band_m.height = 0.018
+	band_m.radial_segments = 8
+	for bx_s: float in [7.28, 12.15, 5.45]:
+		var by_s: float = 0.765 if bx_s > 6.0 else 0.31
+		var bz_s: float = -0.96 if bx_s > 6.0 else -0.82
+		var bndl := Node3D.new()
+		bndl.position = Vector3(bx_s, by_s, bz_s)
+		bndl.rotation = Vector3(PI * 0.5, 0.22 if bx_s < 10.0 else -0.18, 0.0)
+		parent.add_child(bndl)
+		for k: int in 5:
+			var a: float = TAU * float(k) / 5.0
+			var ox: float = cos(a) * 0.018
+			var oz: float = sin(a) * 0.018
+			_mi(stalk_m, scallion_g, Vector3(ox, 0.0, oz), bndl)
+			_mi(root_m, scallion_w, Vector3(ox, -0.21, oz), bndl)
+		_mi(band_m, tie_red, Vector3(0.0, -0.05, 0.0), bndl)
+	# 市场口竹筐装春笋
+	var bsk_m := CylinderMesh.new()
+	bsk_m.top_radius = 0.21
+	bsk_m.bottom_radius = 0.17
+	bsk_m.height = 0.26
+	bsk_m.radial_segments = 12
+	_mi(bsk_m, Kit.mat(Color("#c4a064"), 0.85), Vector3(5.45, 0.13, -0.82), parent)
+	for k: int in 3:
+		var bs := _mi(shoot_m, shoot_mat, Vector3(5.36 + float(k) * 0.08, 0.28, -0.82), parent)
+		bs.rotation.z = -0.2 + float(k) * 0.2
+
+	# 拱门两侧与早点摊角盆栽春花
+	var pot_m := CylinderMesh.new()
+	pot_m.top_radius = 0.15
+	pot_m.bottom_radius = 0.11
+	pot_m.height = 0.22
+	pot_m.radial_segments = 10
+	var bush_m := Kit.ellipsoid(Vector3(0.18, 0.14, 0.18), 8, 6)
+	var fl_m := Kit.ellipsoid(Vector3(0.045, 0.04, 0.045), 7, 5)
+	for pp in [Vector3(-0.62, 0.0, -3.28), Vector3(1.62, 0.0, -3.28), Vector3(1.92, 0.0, -0.68)]:
+		var p_pos: Vector3 = pp as Vector3
+		_mi(pot_m, pot_mat, p_pos + Vector3(0.0, 0.11, 0.0), parent)
+		_mi(bush_m, scallion_g, p_pos + Vector3(0.0, 0.26, 0.0), parent)
+		for f: int in 5:
+			var fa: float = TAU * float(f) / 5.0
+			_mi(fl_m, Kit.mat(fl_cols[f % fl_cols.size()] as Color, 0.72), p_pos + Vector3(cos(fa) * 0.10, 0.34 + float(f % 2) * 0.04, sin(fa) * 0.10), parent)
+
+
+func _build_summer(parent: Node3D) -> void:
+	# 堆成小山的深绿花纹西瓜 + 秤旁竹折扇
+	var melon_mat := Kit.mat(Color("#2d6833"), 0.42)
+	var melon_str := Kit.mat(Color("#193c1e"), 0.48)
+	var tray_mat := Kit.mat(Color("#9e7a4f"), 0.88)
+	var melon_m := Kit.ellipsoid(Vector3(0.13, 0.115, 0.13), 12, 8)
+	var stripe_m := Kit.ellipsoid(Vector3(0.133, 0.032, 0.133), 12, 6)
+	for st_var in [[Vector3(6.25, 0.0, -0.82), 1.0], [Vector3(13.85, 0.0, -0.78), 1.0]]:
+		var sc: Vector3 = (st_var as Array)[0] as Vector3
+		var tray := BoxMesh.new()
+		tray.size = Vector3(0.86, 0.08, 0.56)
+		_mi(tray, tray_mat, sc + Vector3(0.0, 0.04, 0.0), parent)
+		var offsets: Array = [
+			Vector3(-0.24, 0.16, -0.10), Vector3(0.0, 0.16, -0.10), Vector3(0.24, 0.16, -0.10),
+			Vector3(-0.14, 0.16, 0.12), Vector3(0.14, 0.16, 0.12),
+			Vector3(-0.12, 0.34, 0.0), Vector3(0.12, 0.34, 0.0),
+			Vector3(0.0, 0.50, 0.0),
+		]
+		for off_var in offsets:
+			var mp: Vector3 = sc + (off_var as Vector3)
+			_mi(melon_m, melon_mat, mp, parent)
+			_mi(stripe_m, melon_str, mp, parent)
+	# 菜案前一排西瓜
+	for mx: float in [7.35, 7.62, 7.86]:
+		var mp := Vector3(mx, 0.85, -0.92)
+		_mi(melon_m, melon_mat, mp, parent)
+		_mi(stripe_m, melon_str, mp, parent)
+	# 杆秤下的案子上放一把竹折扇
+	var fan_root := Node3D.new()
+	fan_root.position = Vector3(9.95, 0.755, -0.98)
+	fan_root.rotation.y = -0.35
+	parent.add_child(fan_root)
+	var fan_paper := Kit.mat(Color("#f2e6c8"), 0.88)
+	var fan_rib := Kit.mat(Color("#b88d52"), 0.75)
+	var tassel_m := Kit.mat(Color("#c9382e"), 0.85)
+	var rib_mesh := BoxMesh.new()
+	rib_mesh.size = Vector3(0.014, 0.008, 0.24)
+	var leaf_mesh := BoxMesh.new()
+	leaf_mesh.size = Vector3(0.045, 0.006, 0.14)
+	for k: int in 7:
+		var ang: float = lerpf(-0.92, 0.92, float(k) / 6.0)
+		var arm := Node3D.new()
+		arm.rotation.y = ang
+		fan_root.add_child(arm)
+		_mi(rib_mesh, fan_rib, Vector3(0.0, 0.004, 0.11), arm)
+		_mi(leaf_mesh, fan_paper, Vector3(0.0, 0.008, 0.16), arm)
+	var ts := BoxMesh.new()
+	ts.size = Vector3(0.022, 0.012, 0.08)
+	_mi(ts, tassel_m, Vector3(0.0, 0.006, -0.05), fan_root)
+
+
+func _build_autumn(parent: Node3D) -> void:
+	# 橘红柿子金字塔 + 带壳金黄玉米 + 红薯木箱
+	var pers_mat := Kit.mat(Color("#e86c22"), 0.32)
+	var calyx_mat := Kit.mat(Color("#546e30"), 0.8)
+	var corn_mat := Kit.mat(Color("#e8b832"), 0.62)
+	var husk_mat := Kit.mat(Color("#88a654"), 0.85)
+	var crate_mat := Kit.mat(Color("#b08652"), 0.88)
+	var sp_mats: Array = [Kit.mat(Color("#9e424c"), 0.85), Kit.mat(Color("#b85d50"), 0.85)]
+
+	var pers_m := Kit.ellipsoid(Vector3(0.052, 0.040, 0.052), 10, 7)
+	var cal_m := BoxMesh.new()
+	cal_m.size = Vector3(0.028, 0.010, 0.028)
+	for px_base: float in [7.62, 11.75]:
+		var base_p := Vector3(px_base, 0.78, -0.95)
+		var layers: Array = [
+			[Vector3(-0.11, 0.0, -0.06), Vector3(0.0, 0.0, -0.06), Vector3(0.11, 0.0, -0.06),
+			 Vector3(-0.11, 0.0, 0.05), Vector3(0.0, 0.0, 0.05), Vector3(0.11, 0.0, 0.05)],
+			[Vector3(-0.055, 0.068, -0.005), Vector3(0.055, 0.068, -0.005)],
+			[Vector3(0.0, 0.132, -0.005)],
+		]
+		for lay in layers:
+			for off_v in (lay as Array):
+				var p: Vector3 = base_p + (off_v as Vector3)
+				_mi(pers_m, pers_mat, p, parent)
+				_mi(cal_m, calyx_mat, p + Vector3(0.0, 0.040, 0.0), parent)
+
+	var cob_m := CylinderMesh.new()
+	cob_m.top_radius = 0.024
+	cob_m.bottom_radius = 0.030
+	cob_m.height = 0.22
+	cob_m.radial_segments = 8
+	var hk_m := BoxMesh.new()
+	hk_m.size = Vector3(0.056, 0.014, 0.11)
+	for cx_base: float in [6.35, 13.65]:
+		for k: int in 6:
+			var cp := Vector3(cx_base + float(k % 3) * 0.09, 0.77 + float(k / 3) * 0.045, -0.96 + float(k % 2) * 0.05)
+			var cb := _mi(cob_m, corn_mat, cp, parent)
+			cb.rotation = Vector3(PI * 0.5, _rng.randf_range(-0.35, 0.35), 0.0)
+			var hk := _mi(hk_m, husk_mat, cp + Vector3(0.0, -0.010, -0.05), parent)
+			hk.rotation.y = cb.rotation.y
+
+	var cr_wall := BoxMesh.new()
+	var sp_m := Kit.ellipsoid(Vector3(0.055, 0.042, 0.095), 8, 6)
+	for cr_x: float in [6.15, 14.35]:
+		var cr_p := Vector3(cr_x, 0.0, -0.78)
+		cr_wall.size = Vector3(0.56, 0.26, 0.42)
+		_mi(cr_wall, crate_mat, cr_p + Vector3(0.0, 0.13, 0.0), parent)
+		for k: int in 10:
+			var sp := _mi(sp_m, sp_mats[k % 2] as Material, cr_p + Vector3(_rng.randf_range(-0.20, 0.20), 0.27 + float(k % 3) * 0.025, _rng.randf_range(-0.13, 0.13)), parent)
+			sp.rotation = Vector3(_rng.randf_range(-0.2, 0.2), _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2))
+
+
+func _build_winter(parent: Node3D) -> void:
+	# 鱼盆（碎冰覆盖）+ 白菜垛旁铸铁炭火盆（脉冲红炭，零 OmniLight3D）
+	var tub_mat := Kit.mat(Color("#3b6d96"), 0.45, 0.1)
+	var water_mat := Kit.mat(Color("#3d5a6c"), 0.08, 0.35)
+	var fish_mat := Kit.mat(Color("#adb8c2"), 0.25, 0.65)
+	var ice_mat := StandardMaterial3D.new()
+	ice_mat.albedo_color = Color(0.84, 0.94, 1.0, 0.78)
+	ice_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ice_mat.roughness = 0.08
+	ice_mat.metallic = 0.05
+
+	var tub_m := CylinderMesh.new()
+	tub_m.top_radius = 0.34
+	tub_m.bottom_radius = 0.29
+	tub_m.height = 0.24
+	tub_m.radial_segments = 14
+	var wat_m := CylinderMesh.new()
+	wat_m.top_radius = 0.315
+	wat_m.bottom_radius = 0.315
+	wat_m.height = 0.02
+	wat_m.radial_segments = 14
+	var fish_m := Kit.ellipsoid(Vector3(0.14, 0.030, 0.048), 10, 6)
+	var ice_m := BoxMesh.new()
+	ice_m.size = Vector3(0.068, 0.036, 0.056)
+
+	for tx: float in [8.05, 10.45]:
+		var tp := Vector3(tx, 0.0, -0.78)
+		_mi(tub_m, tub_mat, tp + Vector3(0.0, 0.12, 0.0), parent)
+		_mi(wat_m, water_mat, tp + Vector3(0.0, 0.228, 0.0), parent)
+		for f: int in 3:
+			var fm := _mi(fish_m, fish_mat, tp + Vector3(-0.08 + float(f) * 0.08, 0.245, -0.06 + float(f % 2) * 0.10), parent)
+			fm.rotation.y = -0.35 + float(f) * 0.5
+		for ic: int in 14:
+			var a: float = _rng.randf() * TAU
+			var r: float = _rng.randf_range(0.04, 0.25)
+			var chip := _mi(ice_m, ice_mat, tp + Vector3(cos(a) * r, 0.248 + _rng.randf() * 0.016, sin(a) * r), parent)
+			chip.rotation = Vector3(_rng.randf() * 0.6, _rng.randf() * TAU, _rng.randf() * 0.6)
+			var s: float = _rng.randf_range(0.65, 1.25)
+			chip.scale = Vector3(s, s * 0.7, s)
+
+	# 炭火盆（5.65, 0.0, -0.78，紧邻 6.2 冬储白菜垛）
+	var iron_mat := Kit.mat(Color("#2a282c"), 0.72, 0.62)
+	var coal_mat := Kit.mat(Color("#1e1c1e"), 0.95)
+	_brazier_mat = StandardMaterial3D.new()
+	_brazier_mat.albedo_color = Color("#ff5b1f")
+	_brazier_mat.emission_enabled = true
+	_brazier_mat.emission = Color("#ff4c12")
+	_brazier_mat.emission_energy_multiplier = 1.9
+	_brazier_mat.roughness = 0.85
+
+	var bp := Vector3(5.65, 0.0, -0.78)
+	var leg_m := CylinderMesh.new()
+	leg_m.top_radius = 0.015
+	leg_m.bottom_radius = 0.018
+	leg_m.height = 0.19
+	leg_m.radial_segments = 6
+	for k: int in 3:
+		var a: float = TAU * float(k) / 3.0
+		var lg := _mi(leg_m, iron_mat, bp + Vector3(cos(a) * 0.14, 0.095, sin(a) * 0.14), parent)
+		lg.rotation = Vector3(sin(a) * 0.22, 0.0, -cos(a) * 0.22)
+	var bowl_m := CylinderMesh.new()
+	bowl_m.top_radius = 0.24
+	bowl_m.bottom_radius = 0.16
+	bowl_m.height = 0.14
+	bowl_m.radial_segments = 14
+	_mi(bowl_m, iron_mat, bp + Vector3(0.0, 0.22, 0.0), parent)
+	var bed_m := CylinderMesh.new()
+	bed_m.top_radius = 0.205
+	bed_m.bottom_radius = 0.19
+	bed_m.height = 0.03
+	bed_m.radial_segments = 12
+	_mi(bed_m, _brazier_mat, bp + Vector3(0.0, 0.285, 0.0), parent)
+	var coal_m := Kit.ellipsoid(Vector3(0.042, 0.032, 0.038), 7, 5)
+	for k: int in 9:
+		var a: float = _rng.randf() * TAU
+		var r: float = _rng.randf_range(0.02, 0.15)
+		_mi(coal_m, _brazier_mat if k < 4 else coal_mat, bp + Vector3(cos(a) * r, 0.302 + _rng.randf() * 0.018, sin(a) * r), parent)
+
+
 func set_season(p_season: String) -> void:
+	_season = p_season
 	super.set_season(p_season)
 	if _warm != null:
 		_warm.visible = p_season != "winter"
 	if _cabbage != null:
 		_cabbage.visible = p_season == "winter"
+	for k: String in _season_nodes:
+		(_season_nodes[k] as Node3D).visible = (k == p_season)
+
+
+func tick(delta: float, cam_x: float) -> void:
+	_t += delta
+	super.tick(delta, cam_x)
+	# 早点摊大锅与蒸笼热气
+	for st_entry in _steam:
+		var mi: MeshInstance3D = st_entry[0]
+		var bp: Vector3 = st_entry[1]
+		var ph: float = float(st_entry[2])
+		var rise_h: float = float(st_entry[3])
+		var sk: float = float(st_entry[4])
+		var u: float = fposmod(_t * 0.34 + ph * 0.21, 1.0)
+		mi.position = bp + Vector3(sin(_t * 1.4 + ph) * 0.11 * u + u * 0.08, u * rise_h, cos(_t * 1.1 + ph) * 0.06 * u)
+		var sc: float = (0.45 + u * 1.25) * sk
+		mi.scale = Vector3(sc, sc * 0.85, sc)
+		var sm := mi.material_override as StandardMaterial3D
+		if sm != null:
+			sm.albedo_color.a = sin(u * PI) * 0.38
+	# 棚下蒜辫、红辣椒串、小红价签轻晃
+	for hg in _hangers:
+		var pv: Node3D = hg[0]
+		var ph: float = float(hg[1])
+		var amp: float = float(hg[2])
+		pv.rotation.z = sin(_t * 1.65 + ph) * amp
+		pv.rotation.x = sin(_t * 1.15 + ph * 0.8) * amp * 0.55
+	# 冬日炭火盆余烬微明微暗
+	if _season == "winter" and _brazier_mat != null:
+		var pulse: float = 0.5 + 0.5 * sin(_t * 2.8) + 0.2 * sin(_t * 6.3)
+		_brazier_mat.emission_energy_multiplier = 1.25 + 1.05 * clampf(pulse, 0.0, 1.0)

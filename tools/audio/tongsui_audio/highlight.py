@@ -19,7 +19,8 @@ import numpy as np
 from scipy import signal
 
 from . import inst
-from .dsp import Mix, db, echo, fade, hp, lp, lufs, modal, peak, rng_for, sec, times, to_stereo, trim, white
+from .dsp import (Mix, db, echo, fade, hall_reverb, hp, lp, lufs, modal, peak, rng_for, sec, times, to_stereo, trim,
+                  warmth, white)
 from .music import CHORD, P, STAGES, Clock, _space, voice_m, voice_q
 
 ORDER = list(STAGES)  # child teen young middle old
@@ -317,10 +318,16 @@ def reveal(stage: str, top: bool, info: dict | None = None) -> np.ndarray:
     bloom(stage, mx, ck.t(LAND), spb, 1.0 if top else 0.85, rng, full=top, ring=ring)
     if top:
         mx.add(_q(stage, ck, TOP_Q), 0.0, 0.7, -PAN_Q)  # 应答放在对面
+        if stage in ("child", "teen", "young"):  # 落音处的轻风铃余晖（严格取 D 宫五声：D5 / A5 / D6）
+            t_land = ck.t(LAND)
+            for j, (m, v, pan) in enumerate([(74, 0.36, -0.34), (81, 0.32, 0.32), (86, 0.28, 0.0)]):
+                mx.add(inst.windchime(m, 1.5 - 0.15 * j, v), t_land + j * 0.075, 0.28, pan=pan)
         t_b = ck.t(8.5)
         for j, (m, v) in enumerate([(86, 0.55), (93, 0.4), (90, 0.3)]):  # D6 A6 F#6：铃的余晖
             mx.add(bell(m, v, 2.8 - 0.4 * j), t_b + j * 0.32 * spb * 2, 0.5, pan=0.35 - 0.35 * j)
     y = _space(mx.buf, stage, 23, 0.05)
+    y = hall_reverb(y, decay=1.6, predelay=0.015, damp=4800.0, wet=0.15)
+    y = warmth(y, drive=0.14)
     end = ck.t(8.5) + 2.4 if top else ck.t(LAND) + 1.8
     if top:
         like: dict = {}
@@ -360,6 +367,8 @@ def miss(stage: str) -> np.ndarray:
                 "young": inst.epiano(74, 1.4, 0.38), "old": inst.vibes(74, 1.6, 0.38)}[stage]
         mx.add(note, t2 + 0.5 * spb, 0.45 if stage != "teen" else 0.9, pan=0.2)
     y = _space(mx.buf, stage, 29, 0.06)
+    y = hall_reverb(y, decay=1.7, predelay=0.016, damp=4600.0, wet=0.16)
+    y = warmth(y, drive=0.14)
     return _finish(y, ck.t(5.4) + 0.75, 0.9)
 
 
@@ -390,6 +399,10 @@ def grow(prev: str, new: str) -> np.ndarray:
     mid = _pad([(ck.t(3.5), 1.5 * spb, m, 0.4) for m in CHORD["Bm7"][1]] +
                [(ck.t(5.0), 2.0 * spb, m, 0.4) for m in CHORD["A7sus4"][1]], ck.length + 2.0, model, 33, 0.5, 2, 8.0)
     b.add(mid, 0.0, 0.22)
+    # 翻页那一口轻风铃呼吸（D5 / A5，和 Bm7、A7sus4 都协和）
+    t_turn = ck.t(3.5)
+    b.add(inst.windchime(74, 1.6, 0.34), t_turn, 0.22, pan=-0.22)
+    b.add(inst.windchime(81, 1.5, 0.28), t_turn + 0.14, 0.20, pan=0.25)
     t_land = ck.t(GROW_LAND)
     comp(new, b, t_land, 4.0 * spb, "Dadd9", spb, 0.8, rng)
     bloom(new, b, t_land, spb, 0.6, rng, full=False, ring=4.0 * spb)
@@ -398,4 +411,6 @@ def grow(prev: str, new: str) -> np.ndarray:
     y = np.zeros((n, 2))
     y[:len(a_buf)] += a_buf
     y[:len(b_buf)] += b_buf
+    y = hall_reverb(y, decay=1.8, predelay=0.018, damp=4600.0, wet=0.16)
+    y = warmth(y, drive=0.14)
     return _finish(y, t_land + 3.4 * spb + 0.5, 1.3)

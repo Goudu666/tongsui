@@ -131,6 +131,36 @@ func _run() -> void:
 	_ok(scape.is_indoor(Vector2(740, 470)) and not scape.is_indoor(river.get_center()), "楼道是室内，河边是室外")
 	_ok(is_equal_approx(Soundscape._hours({"hours": [[390, 610]]}, 500.0), 1.0), "时段里面应该是 1")
 	_ok(is_zero_approx(Soundscape._hours({"hours": [[390, 610]]}, 700.0)), "时段外面应该是 0")
+	# 14 张图的新增铺底声：各自站在对应地点时权重应大于 0
+	var zone_centers := {}
+	for z: Variant in content.map.zones:
+		var zd: Dictionary = z
+		zone_centers[str(zd.id)] = Rect2(zd.rect[0], zd.rect[1], zd.rect[2], zd.rect[3]).get_center()
+	var bed_checks: Array = [
+		["sea_surf", "sand"],
+		["creek_babble", "creek"],
+		["field_breeze", "cornfield"],
+		["lake_lap", "lake_path"],
+		["ward_hush", "ward"],
+		["station_hum", "station"],
+	]
+	scape._weather = ""
+	for pair: Variant in bed_checks:
+		var p: Array = pair
+		var bed_name: String = str(p[0])
+		var zid: String = str(p[1])
+		_ok(zone_centers.has(zid), "缺少测试地点：" + zid)
+		if not zone_centers.has(zid):
+			continue
+		var found := false
+		var bw := 0.0
+		scape._zw.clear()
+		for cfg: Variant in table.beds:
+			var c: Dictionary = cfg
+			if str(c.get("file", "")) == bed_name:
+				found = true
+				bw = maxf(bw, scape._weight(c, zone_centers[zid], 500.0, 0, "summer"))
+		_ok(found and bw > 0.0, "新铺底声 %s 在 %s 的权重应该大于 0（实测 %.3f）" % [bed_name, zid, bw])
 	# 跑一整天：各种地点、各个阶段，不能报错
 	scape.active = true
 	for stage in Soundscape.STAGES:

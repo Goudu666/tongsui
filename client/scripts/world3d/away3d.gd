@@ -14,9 +14,20 @@ const W := 40.0
 const MAX_LAMPS := 8    ## 兼容渲染器单物体最多吃 8 盏灯
 
 var _steam: Array = []          ## [Node3D, 基准位置, 相位, 速度]
-var _beacons: Array = []        ## [MeshInstance3D, 相位]（高楼顶微弱红点）
+var _beacons: Array = []        ## [MeshInstance3D, 相位]（高楼顶与塔吊尖微弱红点）
 var _neon_mats: Array = []      ## [ShaderMaterial, 基准强度, 相位]
 var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
+var _cur_season := "spring"
+var _train: Node3D
+var _train_win_mats: Array = [] ## [StandardMaterial3D]（车厢暖窗，仅自发光无点光源）
+var _train_head_mat: StandardMaterial3D
+var _train_tail_mat: StandardMaterial3D
+var _crane_pivot: Node3D
+var _petals: Array = []         ## [MeshInstance3D, 基准位置, 相位, 下落速度, 水平风速]
+var _ginkgos: Array = []        ## [MeshInstance3D, 基准位置, 相位, 下落速度, 水平风速]
+var _fireflies: Array = []      ## [MeshInstance3D, 基准位置, 相位, 漂移幅度]
+var _firefly_mats: Array = []   ## [StandardMaterial3D]（共用萤火虫材质）
+var _winter_light_mats: Array = [] ## [StandardMaterial3D]（冬季串灯交替微闪）
 var _t := 0.0
 
 
@@ -36,6 +47,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_street_lamps()
 	_commit(self)
 	_era_layers()
+	_viaduct_and_train()
+	_tower_crane()
 	_market_steam()
 	_seasonal_props()
 	set_look(look)
@@ -434,8 +447,9 @@ func _modern_bench(at: Vector3) -> void:
 # ======================================================================
 
 func _skyline() -> void:
-	var rows := [[-18.0, 22.0, 32.0], [-32.0, 28.0, 44.0], [-48.0, 34.0, 56.0]]
-	for r_idx in rows.size():
+	# 第一排远楼退至 Z = -27.5 后方，给 Z = -24.0 的高架通勤电车留出通透天际线
+	var rows := [[-27.5, 22.0, 32.0], [-39.5, 28.0, 44.0], [-53.0, 34.0, 56.0]]
+	for r_idx: int in rows.size():
 		var row: Array = rows[r_idx]
 		var bz: float = float(row[0])
 		var x := -16.0 + float(r_idx) * 5.0
@@ -481,8 +495,8 @@ func _era_layers() -> void:
 	_begin()
 	bx("office_wall", 14.5, 22.8, 0.0, 42.0, -34.0, -26.0)
 	bx("neon_cyan", 14.6, 22.7, 41.3, 41.7, -26.0, -25.85)
-	bx("office_wall", 32.0, 40.5, 0.0, 38.0, -29.0, -22.0)
-	bx("neon_amber", 32.1, 40.4, 37.3, 37.7, -22.0, -21.85)
+	bx("office_wall", 32.0, 40.5, 0.0, 38.0, -33.0, -26.0)
+	bx("neon_amber", 32.1, 40.4, 37.3, 37.7, -26.0, -25.85)
 	# 宿舍楼外机逐层加密
 	for f in 5:
 		var fy: float = 2.65 + float(f) * 2.65 + 0.35
@@ -527,24 +541,302 @@ func _street_lamps() -> void:
 		_street_lamp(Vector3(lx, 0.0, 1.48))
 
 
+func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _viaduct_and_train() -> void:
+	# 新海诚式高架桥与 4 节银蓝通勤电车（Z = -24.0，轨面 Y = 4.80，桥墩稳扎地面，无点光源）
+	const VZ := -24.0
+	const VY := 4.80
+	var via_root := Node3D.new()
+	add_child(via_root)
+
+	var concrete_mat := Kit.mat(Color("#a4a8b0"), 0.88)
+	var parapet_mat := Kit.mat(Color("#c0c6ce"), 0.82)
+	var steel_mat := Kit.mat(Color("#485260"), 0.55, 0.45)
+
+	# 连续高架梁体与双侧隔音护栏
+	_add_mesh(via_root, Kit.box(Vector3(92.0, 0.54, 2.05)), concrete_mat, Vector3(20.0, VY - 0.27, VZ))
+	_add_mesh(via_root, Kit.box(Vector3(92.0, 0.48, 0.16)), parapet_mat, Vector3(20.0, VY + 0.24, VZ + 0.94))
+	_add_mesh(via_root, Kit.box(Vector3(92.0, 0.48, 0.16)), parapet_mat, Vector3(20.0, VY + 0.24, VZ - 0.94))
+	_add_mesh(via_root, Kit.box(Vector3(92.0, 0.06, 0.08)), steel_mat, Vector3(20.0, VY + 2.15, VZ))
+
+	# 稳稳落在地面以下的桥墩与接触网立柱
+	for px: float in [-20.0, -9.0, 2.0, 13.0, 24.0, 35.0, 46.0, 57.0]:
+		_add_mesh(via_root, Kit.box(Vector3(1.10, VY - 0.24, 1.38)), concrete_mat, Vector3(px, (VY - 0.84) * 0.5, VZ))
+		_add_mesh(via_root, Kit.box(Vector3(1.45, 0.34, 1.72)), parapet_mat, Vector3(px, VY - 0.70, VZ))
+		_add_mesh(via_root, Kit.box(Vector3(0.11, 2.38, 0.11)), steel_mat, Vector3(px, VY + 1.19, VZ - 0.90))
+		_add_mesh(via_root, Kit.box(Vector3(0.10, 0.08, 1.10)), steel_mat, Vector3(px, VY + 2.22, VZ - 0.40))
+
+	# 4 节流线型银蓝通勤电车（每 20 秒从西向东缓缓滑过天际线）
+	_train = Node3D.new()
+	_train.position = Vector3(6.0, VY, VZ)
+	add_child(_train)
+
+	var body_mat := Kit.mat(Color("#dce6f2"), 0.30, 0.25)
+	var stripe_blue := Kit.mat(Color("#327cd6"), 0.32, 0.15)
+	var stripe_sky := Kit.mat(Color("#72ccf7"), 0.28, 0.10)
+	var roof_mat := Kit.mat(Color("#667688"), 0.52, 0.22)
+	var bogie_mat := Kit.mat(Color("#2a323c"), 0.65, 0.35)
+	var cab_glass := Kit.mat(Color("#233348"), 0.12, 0.25)
+
+	var win_mat := StandardMaterial3D.new()
+	win_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	win_mat.albedo_color = Color(0.95, 0.88, 0.72)
+	_train_win_mats.append(win_mat)
+
+	_train_head_mat = StandardMaterial3D.new()
+	_train_head_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_train_head_mat.albedo_color = Color(1.25, 1.18, 0.92)
+
+	_train_tail_mat = StandardMaterial3D.new()
+	_train_tail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_train_tail_mat.albedo_color = Color(1.18, 0.28, 0.24)
+
+	const CAR_LEN := 6.9
+	const CAR_GAP := 0.38
+	const STRIDE := CAR_LEN + CAR_GAP
+	for ci: int in 4:
+		var cx: float = -CAR_LEN * 0.5 - float(ci) * STRIDE
+		# 底盘与转向架
+		_add_mesh(_train, Kit.box(Vector3(CAR_LEN - 0.18, 0.34, 1.18)), bogie_mat, Vector3(cx, 0.17, 0.0))
+		# 车厢主体与圆润车顶
+		_add_mesh(_train, Kit.box(Vector3(CAR_LEN, 1.48, 1.34)), body_mat, Vector3(cx, 1.06, 0.0))
+		_add_mesh(_train, Kit.box(Vector3(CAR_LEN - 0.12, 0.18, 1.20)), roof_mat, Vector3(cx, 1.88, 0.0))
+		# 新海诚式经典天蓝腰线
+		_add_mesh(_train, Kit.box(Vector3(CAR_LEN + 0.02, 0.22, 1.38)), stripe_blue, Vector3(cx, 0.76, 0.0))
+		_add_mesh(_train, Kit.box(Vector3(CAR_LEN + 0.02, 0.07, 1.39)), stripe_sky, Vector3(cx, 0.92, 0.0))
+		# 车顶空调包
+		_add_mesh(_train, Kit.box(Vector3(1.55, 0.16, 0.82)), body_mat, Vector3(cx - 1.5, 2.02, 0.0))
+		_add_mesh(_train, Kit.box(Vector3(1.55, 0.16, 0.82)), body_mat, Vector3(cx + 1.5, 2.02, 0.0))
+		# 受电弓（第 2、3 节）
+		if ci == 1 or ci == 2:
+			_add_mesh(_train, Kit.box(Vector3(0.75, 0.05, 0.62)), steel_mat, Vector3(cx, 2.18, 0.0))
+			_add_mesh(_train, Kit.box(Vector3(0.06, 0.26, 0.06)), steel_mat, Vector3(cx - 0.16, 2.06, 0.0), Vector3(0.0, 0.0, -0.55))
+			_add_mesh(_train, Kit.box(Vector3(0.06, 0.26, 0.06)), steel_mat, Vector3(cx + 0.16, 2.06, 0.0), Vector3(0.0, 0.0, 0.55))
+		# 柔和暖光车窗带（朝镜头一侧与背侧）
+		for wi: int in 6:
+			var wx: float = cx - 2.60 + float(wi) * 1.04
+			_add_mesh(_train, Kit.box(Vector3(0.78, 0.44, 0.04)), win_mat, Vector3(wx, 1.32, 0.68))
+			_add_mesh(_train, Kit.box(Vector3(0.78, 0.44, 0.04)), win_mat, Vector3(wx, 1.32, -0.68))
+		# 车厢连接风挡
+		if ci < 3:
+			_add_mesh(_train, Kit.box(Vector3(CAR_GAP + 0.08, 1.30, 1.04)), bogie_mat, Vector3(cx - CAR_LEN * 0.5 - CAR_GAP * 0.5, 1.06, 0.0))
+		# 车头斜倾前脸与头灯
+		if ci == 0:
+			var nose_x: float = cx + CAR_LEN * 0.5
+			_add_mesh(_train, Kit.box(Vector3(0.45, 1.32, 1.24)), body_mat, Vector3(nose_x + 0.14, 1.02, 0.0), Vector3(0.0, 0.0, 0.18))
+			_add_mesh(_train, Kit.box(Vector3(0.18, 0.56, 1.12)), cab_glass, Vector3(nose_x + 0.28, 1.32, 0.0), Vector3(0.0, 0.0, 0.22))
+			_add_mesh(_train, Kit.ellipsoid(Vector3(0.08, 0.08, 0.08), 8, 6), _train_head_mat, Vector3(nose_x + 0.40, 0.72, 0.42))
+			_add_mesh(_train, Kit.ellipsoid(Vector3(0.08, 0.08, 0.08), 8, 6), _train_head_mat, Vector3(nose_x + 0.40, 0.72, -0.42))
+		# 车尾红尾灯
+		if ci == 3:
+			var tail_x: float = cx - CAR_LEN * 0.5
+			_add_mesh(_train, Kit.box(Vector3(0.24, 0.56, 1.12)), cab_glass, Vector3(tail_x - 0.05, 1.32, 0.0))
+			_add_mesh(_train, Kit.ellipsoid(Vector3(0.075, 0.075, 0.075), 8, 6), _train_tail_mat, Vector3(tail_x - 0.10, 0.76, 0.42))
+			_add_mesh(_train, Kit.ellipsoid(Vector3(0.075, 0.075, 0.075), 8, 6), _train_tail_mat, Vector3(tail_x - 0.10, 0.76, -0.42))
+
+
+func _tower_crane() -> void:
+	# 写字楼后侧的黄色桁架塔吊（X = 35.8, Z = -14.6），慢速左右摆臂，完全避开写字楼与高架桥
+	var crane_base := Vector3(35.8, 0.0, -14.6)
+	var mast_h := 11.2
+	var yellow_mat := Kit.mat(Color("#e0aa2e"), 0.55, 0.25)
+	var dark_mat := Kit.mat(Color("#363d46"), 0.5, 0.45)
+	var concrete_mat := Kit.mat(Color("#969a9f"), 0.88)
+	var cab_glass := Kit.mat(Color("#ffd996"), 0.2, 0.0)
+	var hook_mat := Kit.mat(Color("#e06834"), 0.55, 0.2)
+
+	var mast_st := SurfaceTool.new()
+	mast_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cx: float in [-0.32, 0.32]:
+		for cz: float in [-0.32, 0.32]:
+			Kit.box_into(mast_st, Vector3(0.10, mast_h, 0.10), Transform3D(Basis(), crane_base + Vector3(cx, mast_h * 0.5, cz)))
+	var bay_h := 1.4
+	for bi: int in 8:
+		var y0: float = float(bi) * bay_h
+		var y1: float = y0 + bay_h
+		Kit.box_into(mast_st, Vector3(0.68, 0.07, 0.07), Transform3D(Basis(), crane_base + Vector3(0.0, y1, 0.32)))
+		Kit.box_into(mast_st, Vector3(0.68, 0.07, 0.07), Transform3D(Basis(), crane_base + Vector3(0.0, y1, -0.32)))
+		Kit.box_into(mast_st, Vector3(0.07, 0.07, 0.68), Transform3D(Basis(), crane_base + Vector3(0.32, y1, 0.0)))
+		Kit.box_into(mast_st, Vector3(0.07, 0.07, 0.68), Transform3D(Basis(), crane_base + Vector3(-0.32, y1, 0.0)))
+		Kit.tube_into(mast_st, PackedVector3Array([crane_base + Vector3(-0.32, y0, 0.32), crane_base + Vector3(0.32, y1, 0.32)]), 0.032, 4)
+		Kit.tube_into(mast_st, PackedVector3Array([crane_base + Vector3(0.32, y0, -0.32), crane_base + Vector3(-0.32, y1, -0.32)]), 0.032, 4)
+	mast_st.generate_normals()
+	_add_mesh(self, mast_st.commit(), yellow_mat, Vector3.ZERO)
+
+	# 旋转臂架枢轴
+	_crane_pivot = Node3D.new()
+	_crane_pivot.position = crane_base + Vector3(0.0, mast_h, 0.0)
+	_crane_pivot.rotation.y = -0.14
+	add_child(_crane_pivot)
+
+	var boom_st := SurfaceTool.new()
+	boom_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# 长吊臂（+X 方向 8.6m）与平衡臂（-X 方向 3.0m）
+	Kit.box_into(boom_st, Vector3(11.6, 0.14, 0.10), Transform3D(Basis(), Vector3(2.8, 0.0, 0.28)))
+	Kit.box_into(boom_st, Vector3(11.6, 0.14, 0.10), Transform3D(Basis(), Vector3(2.8, 0.0, -0.28)))
+	Kit.box_into(boom_st, Vector3(11.6, 0.12, 0.10), Transform3D(Basis(), Vector3(2.8, 0.56, 0.0)))
+	for si: int in 9:
+		var sx: float = -2.9 + float(si) * 1.26
+		Kit.tube_into(boom_st, PackedVector3Array([Vector3(sx, 0.0, 0.28), Vector3(sx + 0.63, 0.56, 0.0), Vector3(sx + 1.26, 0.0, 0.28)]), 0.028, 4)
+		Kit.tube_into(boom_st, PackedVector3Array([Vector3(sx, 0.0, -0.28), Vector3(sx + 0.63, 0.56, 0.0), Vector3(sx + 1.26, 0.0, -0.28)]), 0.028, 4)
+	# 塔顶尖峰
+	Kit.tube_into(boom_st, PackedVector3Array([Vector3(-0.32, 0.0, 0.28), Vector3(0.0, 2.2, 0.0), Vector3(0.32, 0.0, 0.28)]), 0.055, 5)
+	Kit.tube_into(boom_st, PackedVector3Array([Vector3(-0.32, 0.0, -0.28), Vector3(0.0, 2.2, 0.0), Vector3(0.32, 0.0, -0.28)]), 0.055, 5)
+	boom_st.generate_normals()
+	_add_mesh(_crane_pivot, boom_st.commit(), yellow_mat, Vector3.ZERO)
+
+	# 拉索、配重块、驾驶室、变幅小车与吊钩
+	var cable_st := SurfaceTool.new()
+	cable_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(cable_st, PackedVector3Array([Vector3(0.0, 2.15, 0.0), Vector3(6.2, 0.56, 0.0)]), 0.022, 4)
+	Kit.tube_into(cable_st, PackedVector3Array([Vector3(0.0, 2.15, 0.0), Vector3(-2.6, 0.56, 0.0)]), 0.022, 4)
+	Kit.tube_into(cable_st, PackedVector3Array([Vector3(5.6, -0.1, 0.0), Vector3(5.6, -2.5, 0.0)]), 0.018, 4)
+	cable_st.generate_normals()
+	_add_mesh(_crane_pivot, cable_st.commit(), dark_mat, Vector3.ZERO)
+
+	_add_mesh(_crane_pivot, Kit.box(Vector3(1.15, 0.68, 0.88)), concrete_mat, Vector3(-2.45, 0.22, 0.0))
+	_add_mesh(_crane_pivot, Kit.box(Vector3(0.86, 0.82, 0.78)), yellow_mat, Vector3(0.35, -0.45, 0.42))
+	_add_mesh(_crane_pivot, Kit.box(Vector3(0.56, 0.42, 0.04)), cab_glass, Vector3(0.35, -0.38, 0.82))
+	_add_mesh(_crane_pivot, Kit.box(Vector3(0.46, 0.20, 0.58)), dark_mat, Vector3(5.6, -0.06, 0.0))
+	_add_mesh(_crane_pivot, Kit.box(Vector3(0.28, 0.34, 0.22)), hook_mat, Vector3(5.6, -2.65, 0.0))
+
+	# 塔尖航空警示红点（接入现有 _beacons 闪烁）
+	var tip_beacon := _add_mesh(_crane_pivot, Kit.ellipsoid(Vector3(0.14, 0.14, 0.14), 8, 6), _mat("beacon_red"), Vector3(0.0, 2.34, 0.0))
+	_beacons.append([tip_beacon, 0.8])
+
+
 func _seasonal_props() -> void:
+	# 保留原有花坛小花（春/夏/秋）
 	var fl := Node3D.new()
 	add_child(fl)
 	_begin()
 	for hx: float in [6.3, 13.7, 26.8, 33.4, 39.0]:
 		var fc: Color = [Color("#f2a2b6"), Color("#f8d778"), Color("#fff0df")][_rng.randi() % 3]
-		for k in 4:
+		for k: int in 4:
 			cyl("flower_dot", Vector3(hx - 0.35 + float(k) * 0.24, 0.42, -1.16), 0.075, 0.035, 0.14, 6, fc)
 	_commit(fl, false)
 	_season_nodes.append([fl, ["spring", "summer", "autumn"]])
 
+	# 春：飘过车站与校园树旁的樱花花瓣
+	var spr := Node3D.new()
+	add_child(spr)
+	var petal_a := StandardMaterial3D.new()
+	petal_a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	petal_a.cull_mode = BaseMaterial3D.CULL_DISABLED
+	petal_a.albedo_color = Color("#ffb8cc")
+	var petal_b := StandardMaterial3D.new()
+	petal_b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	petal_b.cull_mode = BaseMaterial3D.CULL_DISABLED
+	petal_b.albedo_color = Color("#ffe4ee")
+	var petal_mesh := Kit.ellipsoid(Vector3(0.075, 0.015, 0.048), 6, 4)
+	for pi: int in 24:
+		var base_p := Vector3(
+			_rng.randf_range(2.8, 18.8),
+			_rng.randf_range(0.95, 5.4),
+			_rng.randf_range(-3.6, -0.58)
+		)
+		var pmi := _add_mesh(spr, petal_mesh, petal_a if pi % 2 == 0 else petal_b, base_p)
+		_petals.append([pmi, base_p, _rng.randf() * TAU, _rng.randf_range(0.38, 0.72), _rng.randf_range(0.35, 0.75)])
+	_season_nodes.append([spr, ["spring"]])
+
+	# 夏：黄昏夜里校园树梢附近浮动的暖光萤火虫（仅自发光无点光源）
+	var sum := Node3D.new()
+	add_child(sum)
+	for fi_m: int in 3:
+		var fm := StandardMaterial3D.new()
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		fm.albedo_color = Color(1.25, 1.38, 0.56, 0.0) if fi_m % 2 == 0 else Color(1.38, 1.15, 0.45, 0.0)
+		_firefly_mats.append(fm)
+	var ff_mesh := Kit.ellipsoid(Vector3(0.045, 0.045, 0.045), 6, 4)
+	for fi: int in 16:
+		var base_f := Vector3(
+			_rng.randf_range(6.0, 16.5),
+			_rng.randf_range(0.75, 3.25),
+			_rng.randf_range(-3.5, -0.68)
+		)
+		var fmi := _add_mesh(sum, ff_mesh, _firefly_mats[fi % 3], base_f)
+		_fireflies.append([fmi, base_f, _rng.randf() * TAU, _rng.randf_range(0.22, 0.48)])
+	_season_nodes.append([sum, ["summer"]])
+
+	# 秋：飘过整条大道的金黄银杏落叶
+	var aut := Node3D.new()
+	add_child(aut)
+	var g_cols: Array = [Color("#f2ba36"), Color("#e89226"), Color("#f6d96a")]
+	var g_mats: Array = []
+	for gc: Color in g_cols:
+		var gm := StandardMaterial3D.new()
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		gm.albedo_color = gc
+		g_mats.append(gm)
+	var ginkgo_mesh := Kit.box(Vector3(0.11, 0.014, 0.11))
+	for gi: int in 24:
+		var base_g := Vector3(
+			_rng.randf_range(1.8, 38.2),
+			_rng.randf_range(0.9, 5.2),
+			_rng.randf_range(-3.6, -0.58)
+		)
+		var gmi := _add_mesh(aut, ginkgo_mesh, g_mats[gi % 3], base_g, Vector3(0.2, 0.785, 0.1))
+		_ginkgos.append([gmi, base_g, _rng.randf() * TAU, _rng.randf_range(0.45, 0.85), _rng.randf_range(0.55, 1.05)])
+	_season_nodes.append([aut, ["autumn"]])
+
+	# 冬：雨棚/校门/邮局暖色串灯与冰蓝霜边装饰（仅自发光无点光源）
+	var win := Node3D.new()
+	add_child(win)
+	for wm_i: int in 2:
+		var wm := StandardMaterial3D.new()
+		wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		wm.albedo_color = Color(1.38, 1.12, 0.64) if wm_i == 0 else Color(1.28, 0.92, 0.50)
+		_winter_light_mats.append(wm)
+	var bulb_mesh := Kit.ellipsoid(Vector3(0.052, 0.052, 0.052), 6, 5)
+	var string_runs: Array = [
+		[Vector3(0.15, 3.38, -0.18), Vector3(3.95, 3.38, -0.18), 10],
+		[Vector3(9.05, 4.08, -1.36), Vector3(11.75, 4.08, -1.36), 8],
+		[Vector3(27.55, 3.12, -0.44), Vector3(32.25, 3.12, -0.44), 12],
+		[Vector3(34.50, 3.32, -2.99), Vector3(40.90, 3.32, -2.99), 14],
+	]
+	for run: Array in string_runs:
+		var pa: Vector3 = run[0] as Vector3
+		var pb: Vector3 = run[1] as Vector3
+		var cnt: int = int(run[2])
+		for bi: int in cnt:
+			var u: float = float(bi) / float(maxi(1, cnt - 1))
+			var pos: Vector3 = pa.lerp(pb, u) - Vector3(0.0, sin(u * PI) * 0.06, 0.0)
+			_add_mesh(win, bulb_mesh, _winter_light_mats[bi % 2], pos)
+
+	var frost_mat := StandardMaterial3D.new()
+	frost_mat.albedo_color = Color(0.84, 0.93, 1.0, 0.60)
+	frost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	frost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	frost_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	# 车站雨棚、巷口门额、写字楼雨棚与邮局窗台薄霜边
+	_add_mesh(win, Kit.box(Vector3(4.12, 0.09, 0.14)), frost_mat, Vector3(2.05, 3.63, -0.20))
+	_add_mesh(win, Kit.box(Vector3(1.52, 0.08, 0.16)), frost_mat, Vector3(20.80, 3.19, -3.40))
+	_add_mesh(win, Kit.box(Vector3(5.02, 0.09, 0.16)), frost_mat, Vector3(29.90, 3.39, -0.50))
+	_add_mesh(win, Kit.box(Vector3(1.72, 0.08, 0.14)), frost_mat, Vector3(35.75, 0.88, -3.14))
+	_add_mesh(win, Kit.box(Vector3(1.72, 0.08, 0.14)), frost_mat, Vector3(38.65, 0.88, -3.14))
+	_season_nodes.append([win, ["winter"]])
+
 
 # ======================================================================
-# 四季与每帧动画（油烟轻飘、红点轻闪、最近 8 盏灯裁剪）
+# 四季与每帧动画（电车滑行、塔吊慢摆、油烟轻飘、红点轻闪、最近 8 盏灯裁剪）
 # ======================================================================
 
 func set_season(season: String) -> void:
 	super.set_season(season)
+	_cur_season = season
 	for f in _foliage:
 		var mat: ShaderMaterial = f[1]
 		var kind: String = str(f[2])
@@ -574,6 +866,24 @@ func tick(delta: float, cam_x: float) -> void:
 			return absf((a[0] as Node3D).position.x - cam_x) < absf((b[0] as Node3D).position.x - cam_x))
 		for i in range(MAX_LAMPS, near.size()):
 			near[i][1] = 0.0
+	var lamp_on := 0.0
+	if stage != null:
+		var lo_v: Variant = stage.get("_lamp_on")
+		if lo_v is float or lo_v is int:
+			lamp_on = clampf(float(lo_v), 0.0, 1.0)
+	# 高架通勤电车每 20 秒平稳滑过天际线（黄昏夜里暖窗渐亮）
+	if _train != null:
+		var train_x: float = fposmod(42.0 + _t * 4.4, 88.0) - 36.0
+		_train.position.x = train_x
+		if not _train_win_mats.is_empty():
+			var wk: float = lerpf(0.86, 1.32, lamp_on)
+			(_train_win_mats[0] as StandardMaterial3D).albedo_color = Color(1.0 * wk, 0.87 * wk, 0.60 * wk)
+		if _train_head_mat != null:
+			var hk: float = lerpf(0.95, 1.42, lamp_on)
+			_train_head_mat.albedo_color = Color(1.0 * hk, 0.96 * hk, 0.78 * hk)
+	# 写字楼后侧塔吊臂架慢速摆动
+	if _crane_pivot != null:
+		_crane_pivot.rotation.y = -0.14 + sin(_t * 0.22) * 0.28
 	# 夜市油烟缓缓上升散开
 	for s in _steam:
 		var node: Node3D = s[0]
@@ -584,7 +894,7 @@ func tick(delta: float, cam_x: float) -> void:
 		node.position = bp + Vector3(sin(_t * 1.1 + ph) * 0.12 + u * 0.18, u * 1.08, cos(_t * 0.8 + ph) * 0.06)
 		var sc: float = 0.65 + sin(u * PI) * 0.72
 		node.scale = Vector3.ONE * sc
-	# 高楼航空警示灯轻微明暗
+	# 高楼与塔吊航空警示灯轻微明暗
 	for b in _beacons:
 		var bn: MeshInstance3D = b[0]
 		var bph: float = float(b[1])
@@ -595,3 +905,46 @@ func tick(delta: float, cam_x: float) -> void:
 		var base_e: float = float(nm[1])
 		var nph: float = float(nm[2])
 		m.set_shader_parameter("emit", base_e * (0.9 + 0.12 * sin(_t * 3.1 + nph)))
+	# 四季动态氛围
+	if _cur_season == "spring":
+		for pt in _petals:
+			var pmi: MeshInstance3D = pt[0]
+			var pb: Vector3 = pt[1]
+			var pph: float = float(pt[2])
+			var fall_v: float = float(pt[3])
+			var wind_v: float = float(pt[4])
+			var py: float = fposmod(pb.y - 0.85 - _t * fall_v, 4.6) + 0.85
+			var px: float = fposmod(pb.x - 2.6 + _t * wind_v + sin(_t * 1.1 + pph) * 0.35, 16.2) + 2.6
+			pmi.position = Vector3(px, py, pb.z + cos(_t * 0.9 + pph) * 0.18)
+			pmi.rotation = Vector3(_t * 1.8 + pph, _t * 1.3 + pph, sin(_t * 2.2 + pph) * 0.9)
+	elif _cur_season == "summer":
+		for fm_i: int in _firefly_mats.size():
+			var fm: StandardMaterial3D = _firefly_mats[fm_i]
+			var pulse: float = maxf(0.0, sin(_t * 1.9 + float(fm_i) * 2.1) * 0.55 + 0.45)
+			var base_c: Color = Color(1.25, 1.38, 0.56) if fm_i % 2 == 0 else Color(1.38, 1.15, 0.45)
+			fm.albedo_color = Color(base_c.r, base_c.g, base_c.b, lamp_on * pulse * 0.92)
+		for ff in _fireflies:
+			var fmi: MeshInstance3D = ff[0]
+			var fb: Vector3 = ff[1]
+			var fph: float = float(ff[2])
+			var famp: float = float(ff[3])
+			fmi.position = fb + Vector3(sin(_t * 0.72 + fph) * famp, sin(_t * 1.18 + fph * 1.7) * (famp * 0.58), cos(_t * 0.64 + fph) * (famp * 0.45))
+	elif _cur_season == "autumn":
+		for gk in _ginkgos:
+			var gmi: MeshInstance3D = gk[0]
+			var gb: Vector3 = gk[1]
+			var gph: float = float(gk[2])
+			var gfall: float = float(gk[3])
+			var gwind: float = float(gk[4])
+			var gy: float = fposmod(gb.y - 0.75 - _t * gfall, 4.5) + 0.75
+			var gx: float = fposmod(gb.x - 1.6 + _t * gwind + sin(_t * 0.95 + gph) * 0.42, 36.8) + 1.6
+			gmi.position = Vector3(gx, gy, gb.z + cos(_t * 0.85 + gph) * 0.22)
+			gmi.rotation = Vector3(_t * 2.1 + gph, _t * 1.5 + gph * 0.7, sin(_t * 2.4 + gph) * 1.1)
+	elif _cur_season == "winter":
+		for wi: int in _winter_light_mats.size():
+			var wm: StandardMaterial3D = _winter_light_mats[wi]
+			var wk_tw: float = 0.86 + 0.24 * sin(_t * 2.4 + float(wi) * PI)
+			if wi == 0:
+				wm.albedo_color = Color(1.36 * wk_tw, 1.10 * wk_tw, 0.64 * wk_tw)
+			else:
+				wm.albedo_color = Color(1.26 * wk_tw, 0.90 * wk_tw, 0.48 * wk_tw)

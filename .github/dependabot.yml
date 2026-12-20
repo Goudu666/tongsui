@@ -16,3 +16,11 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # 大版本不自动提：头一回（#134）把 TypeScript 5 → 7、ESLint 9 → 10 并在一起，npm ci 直接解不开依赖。
+      # 服务端要编成单个 ES5 文件（docs/adr/0002），TypeScript 的大版本要人看过 outFile / target 还在不在再升。
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # nakama-runtime 是类型声明，跟着 Nakama 服务器的版本走（3.41.0 ↔ v1.48.0），和服务器一起手动升
+      - dependency-name: "nakama-runtime"

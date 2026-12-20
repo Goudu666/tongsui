@@ -1080,7 +1080,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 					Vector3(sgn * r.x * (0.19 + wing_s * 0.05), -r.y * 0.15, r.z * 0.05),
 					Vector3(sgn * r.x * (0.23 + wing_s * 0.09), -r.y * 0.33, r.z * 0.02),
 				])
-				Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014)
+				Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014, Color.WHITE, false)
 			bt.generate_normals()
 			_mesh(tail, bt.commit(), tie)
 			if _tail == null:
@@ -1131,7 +1131,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 				Vector3(wing_s * r.x * 0.16, -r.y * 0.24, -r.z * 0.13),
 				Vector3(wing_s * r.x * 0.21, -r.y * 0.48, -r.z * 0.18),
 			])
-			Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014)
+			Kit.tube_into(bt, r_pts, r.x * 0.028, 6, r.x * 0.014, Color.WHITE, false)
 		bt.generate_normals()
 		_mesh(tail, bt.commit(), tie)
 		_tail = tail

@@ -70,6 +70,13 @@ HUD、纸带、成长账这些是自己 `_draw` 的。用 `Kit.draw_sheet`（错
 
 ![关口揭晓开着，下一件事等在后面](media/ui/reveal_held.jpg)
 
+- 头一世的头一道关（四岁的六一），关口卡的选项上面带一行「头一回」：灰的路是分不够，和 TA 挑了同一条两条线并在一起（`ui/guide.gd` 的 `gate_note`，
+  `event_cards._show_milestone` 摆卡时来问；这一关只有自己过的不写后半句）。讲过记在 `user://guide.cfg`，和小纸条记在一处，第二道关、第二世不再写。
+  原来这句是浮在弹窗上面的小纸条，贴在屏幕顶上：关口卡一高就压住页眉（「各选各的，可以商量」和日期），九秒里还吞一下点击；
+  那句话写的也是六岁那道关（「选的路管接下来几年」），头一道关挪到四岁以后对不上了。弹窗开着的时候小纸条一律让开（`unit_guide.gd`、`unit_held.gd` 钉着）。
+
+![头一道关口卡上的「头一回」](media/ui/gate_first.jpg)
+
 ![事件](media/ui/event.jpg)
 ![日结卡](media/ui/day_card.jpg)
 

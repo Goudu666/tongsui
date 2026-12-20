@@ -175,6 +175,16 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	# 拉一把（server/src/pull.ts）：差几分的路，对门有富余就拉得过去，要两个人都走这条
 	if not my_pulls.is_empty() or not their_pulls.is_empty():
 		m._label(m.modal_body, Pull.headline(my_pulls, their_pulls, their_name), 30, P.role_color(m._other() if not my_pulls.is_empty() else m.my_role))
+	# 头一世的头一道关：卡上带一句这张卡怎么看（原先是浮在卡片顶上的小纸条，卡片一高就压住页眉）
+	var first_say: String = m.guide.gate_note(str(pe.eventId), both) if m.guide != null else ""
+	if first_say != "":
+		var first := HBoxContainer.new()
+		first.add_theme_constant_override("separation", 14)
+		m.modal_body.add_child(first)
+		var chip: Label = Kit.chip(first, "头一回", P.role_color(m.my_role), P.FS_CAPTION)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var said: Label = m._label(first, first_say, P.FS_LABEL, P.INK_MID)
+		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# 几条路并排摆着：够不着的是灰的，写着差多少；够得着的下面写对门走不走得了
 	var grid: GridContainer = m._options(m.modal_body, opts.size())
 	var goals: Dictionary = _dict(m.last_world.get("goals"))

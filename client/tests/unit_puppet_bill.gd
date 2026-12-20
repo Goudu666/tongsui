@@ -50,8 +50,8 @@ func _run() -> void:
 	w.slot = 3
 	w.unlocks = {"qing": ["puppet_cut", "puppet_voice"], "mei": ["puppet_cut", "puppet_voice"]}
 	main.last_world = {"actors": {"qing": {"sp": 0}, "mei": {"sp": 0}}}
-	main._show_spot_action()
-	main._on_action_pressed()
+	main.dock.show_spot_action()
+	main.dock.on_action_pressed()
 	var bill: Node = main.modal_body.get_node_or_null("PuppetBill")
 	check(bill != null and main.modal.visible and net.sent.is_empty(), "点影戏班先开戏单，没发行动")
 	if bill != null:

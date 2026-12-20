@@ -314,10 +314,12 @@ CI（`.github/workflows/build.yml`）：服务端构建和全部单测 → 真 N
 
 ## 显影（M4）的技术路线
 
-1. **M4.0**：`client/shaders/xdog.gdshader` 单 pass 实时预览（已写好原型）。
-2. **M4.1**：改成两 pass 可分离高斯（SubViewport），速度快 5 倍；加流场（ETF）让线条沿边缘方向更顺，即 FDoG。
-3. **M4.2**：用 Godot 的 `Image` 把 SubViewport 结果烘焙成 PNG，作为回忆卡存档；只发给搭档。
-4. **M4.3（可选）**：端侧人像分割（如 MediaPipe Selfie Segmentation 导出的 TFLite，通过 Godot Android 插件调用），人物用玩家专色，背景用墨色，两人合照时两人各自上自己的颜色。
+管线已经做完，还没接进游戏。现状、每一遍做什么、还差哪几步，都在 [DEVELOP.md](DEVELOP.md)。
+
+1. **M4.0（做完）**：单 pass 原型。
+2. **M4.1（做了一半）**：三遍可分离高斯（`client/scripts/ui/develop.gd` + `shaders/xdog_src / xdog_blur / xdog`），每个像素的采样从 162 次降到 34 次。流场（ETF / FDoG）没做。
+3. **M4.2（做了一半）**：`Develop.bake()` 把结果烤成 `Image`。存成回忆卡、贴上长卷、发给搭档都没做。
+4. **M4.3（可选，没做）**：端侧人像分割（如 MediaPipe Selfie Segmentation 导出的 TFLite，通过 Godot Android 插件调用），人物用玩家专色，背景用墨色，两人合照时两人各自上自己的颜色。现在用的是左青右梅。
 
 这一块很适合作为计算机视觉方向的个人作品：传统算法（XDoG/FDoG）+ 端侧部署 + 实际产品场景。
 

@@ -59,35 +59,41 @@ void fragment() {
 	vec3 c = vcol > 0.5 ? vbase : base;
 	if (stripes > 0.5) {
 		float y = obj.y / stripe_pitch;
-		float aa = fwidth(y) * 0.8;
+		float aa = fwidth(y) * 0.85 + 1e-4;
 		float b = smoothstep(0.5 - aa, 0.5 + aa, abs(fract(y) - 0.5) * 2.0);
 		c = mix(c, stripe_col, 1.0 - b);
 	}
 	if (panel > 0.5 && obj.z > 0.0) {
-		float wv = panel_w * (1.0 + 0.25 * smoothstep(0.1, -0.1, obj.y));
-		float aa2 = fwidth(obj.x) * 1.2;
+		float wv = panel_w * (1.0 + 0.22 * (1.0 - smoothstep(-0.1, 0.1, obj.y)));
+		float aa2 = fwidth(obj.x) * 1.2 + 1e-4;
 		float inner = 1.0 - smoothstep(wv - aa2, wv + aa2, abs(obj.x));
-		float edge = 1.0 - smoothstep(0.0, aa2 * 1.5, abs(abs(obj.x) - wv) - 0.002);
+		float edge = 1.0 - smoothstep(0.0, aa2 * 1.4, abs(abs(obj.x) - wv) - 0.0018);
+		float lapel_ao = smoothstep(0.0, 0.022, abs(obj.x) - wv);
+		c = mix(c, c * mix(0.88, 1.0, lapel_ao), 1.0 - inner);
 		c = mix(c, panel_col, inner);
-		c = mix(c, c * 0.55, edge * 0.8);
+		c = mix(c, c * 0.62, edge * 0.72);
 	}
 	if (side > 0.5) {
 		float a = abs(abs(atan(obj.x, obj.z)) - 1.5708);
-		float aa3 = fwidth(a) * 1.2;
-		c = mix(c, side_col, 1.0 - smoothstep(0.16 - aa3, 0.16 + aa3, a));
+		float aa3 = fwidth(a) * 1.25 + 1e-4;
+		float sm = 1.0 - smoothstep(0.15 - aa3, 0.16 + aa3, a);
+		float s_edge = 1.0 - smoothstep(0.0, aa3 * 1.4, abs(a - 0.155));
+		c = mix(c, side_col, sm);
+		c *= 1.0 - s_edge * 0.12;
 	}
 	if (hem > 0.5) {
-		float aa4 = fwidth(obj.y) * 1.5;
+		float aa4 = fwidth(obj.y) * 1.5 + 1e-4;
 		float hb = 1.0 - smoothstep(hem_y - aa4, hem_y + aa4, obj.y);
-		c = mix(c, c * 0.84, hb);
-		// 下摆上沿一道细缝线
-		c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, aa4 * 1.2, abs(obj.y - hem_y - 0.006)));
+		c = mix(c, c * 0.86, hb);
+		// 下摆上沿一道柔和细缝线
+		c *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, aa4 * 1.3, abs(obj.y - hem_y - 0.006)));
 	}
 	vec2 w = obj.xy * 900.0 + obj.zy * 900.0;
 	c *= 1.0 + sin(w.x) * sin(w.y) * weave;
-	// 顶点色是「窝」：关节、领口底下、裙褶里压暗一点（没有 SSAO，手办上色时这些地方都会扫一层暗）
+	// 顶点色是「窝」：用带暖紫的染色压暗代替死灰乘法（关节、领口、裙褶）
 	if (hair < 0.5) {
-		c *= mix(1.0, COLOR.r, crease);
+		vec3 ao_tint = mix(vec3(0.84, 0.78, 0.86), vec3(1.0), clamp(COLOR.r, 0.0, 1.0));
+		c *= mix(vec3(1.0), ao_tint * mix(0.86, 1.0, COLOR.r), crease);
 	}
 	if (paper > 0.0) {
 		vec2 q = obj.xy * 60.0 + obj.zx * 37.0;
@@ -95,11 +101,11 @@ void fragment() {
 	}
 	if (hair > 0.5) {
 		// 头发：根上深、梢上浅一点（发丝透光），发束里头那面暗（有厚度）
-		vec3 d = normalize(obj - head_c);
+		vec3 d = normalize(obj - head_c + vec3(0.0, 1e-5, 0.0));
 		float lat = acos(clamp(d.y, -1.0, 1.0));
-		c *= mix(0.86, 1.2, smoothstep(0.8, 2.3, lat));
+		c *= mix(0.86, 1.16, smoothstep(0.8, 2.3, lat));
 		if (!FRONT_FACING) {
-			c *= 0.5;
+			c *= 0.52;
 		}
 	}
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
@@ -114,38 +120,43 @@ void light() {
 	float sh = smoothstep(0.3, 0.7, ATTENUATION);
 	float lit = smoothstep(band - soft, band + soft, ndl) * sh;
 	vec3 lc = LIGHT_COLOR / PI;
-	// 平行光（太阳、补光）暗面留一层带色的光，暗面是「暖紫」不是灰；路灯这类点光只照亮面
-	vec3 dark = LIGHT_IS_DIRECTIONAL ? shade_tint * shade_floor * 0.55 * lit_k : vec3(0.0);
-	// 从人背后来的光（逆光、轮廓光）不往朝镜头这面铺暗面的底光：正面才有明暗、有体积，不是一片平的
-	dark *= mix(0.6, 1.0, smoothstep(-0.55, 0.25, dot(LIGHT, VIEW)));
-	// 亮面不是一整块死白：正对光那块最亮，往交界慢慢落下去（喷涂的手办那种软渐变）
-	float g = 1.0 - grad + grad * 1.25 * smoothstep(band, 0.95, ndl);
-	DIFFUSE_LIGHT += lc * mix(dark, vec3(lit_k * g), lit);
+	// 偏暖薰衣草紫的手涂赛璐璐暗面；点光只照亮面
+	vec3 cloth_tint = mix(shade_tint, shade_tint * vec3(1.03, 0.94, 1.08), 0.36 * (1.0 - skin_k) * (1.0 - hair));
+	vec3 dark = LIGHT_IS_DIRECTIONAL ? cloth_tint * shade_floor * 0.57 * lit_k : vec3(0.0);
+	dark *= mix(0.68, 1.0, smoothstep(-0.55, 0.25, dot(LIGHT, VIEW)));
+	// 亮面手涂柔和渐变（去掉光滑塑料筒感）
+	float g = 1.0 - grad * 0.85 + grad * 1.05 * smoothstep(band, 0.94, ndl);
+	// 交界内侧一道极轻的核心暗带（日漫水粉手绘层次）
+	float ct = (ndl - (band - soft * 0.65)) / (soft * 1.2 + 0.16);
+	float core = exp(-ct * ct) * (1.0 - lit) * (LIGHT_IS_DIRECTIONAL ? 0.1 : 0.0);
+	vec3 lit_rgb = mix(dark * (1.0 - core), vec3(lit_k * g), lit);
+	DIFFUSE_LIGHT += lc * lit_rgb;
 	if (skin_k > 0.0) {
-		// 皮肤：明暗交界那一窄条透出暖红（皮下的血色），暗面也偏暖一点
-		float t = (ndl - band) / (soft * 1.6 + 0.12);
+		// 皮肤：交界柔和蜜桃暖红透光，与脸部着色无缝衔接
+		float t = (ndl - band) / (soft * 1.45 + 0.1);
 		float sss = exp(-t * t) * mix(0.55, 1.0, sh);
-		DIFFUSE_LIGHT += lc * vec3(0.5, 0.13, 0.06) * sss * lit_k * 0.55 * skin_k;
+		DIFFUSE_LIGHT += lc * vec3(0.52, 0.14, 0.07) * sss * lit_k * 0.52 * skin_k;
 	}
 	float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float fres = 1.0 - nv;
 	if (hair < 0.5 && sheen > 0.0) {
-		// 布的绒光：掠射角软软地亮一层（亮面多、暗面少），哑光，不是塑料的高光
-		float sw = pow(fres, 2.8) * (0.15 + 0.85 * lit) * clamp(ndl + 0.5, 0.0, 1.0);
-		DIFFUSE_LIGHT += lc * vec3(sw * sheen * lit_k * 1.3);
+		// 柔和哑光织物边缘绒光（偏棉布/呢绒质感，不发塑料白亮）
+		float sw = pow(max(fres, 0.0001), 2.4) * (0.18 + 0.82 * lit) * clamp(ndl + 0.45, 0.0, 1.0);
+		vec3 s_col = mix(vec3(1.0, 0.97, 0.95), rim_col, 0.45);
+		DIFFUSE_LIGHT += lc * s_col * sw * sheen * lit_k * 1.05;
 	}
-	// 轮廓光：亮的那一侧的边上，细细一道
-	float r = smoothstep(0.6, 0.82, fres) * lit * rim;
-	SPECULAR_LIGHT += lc * rim_col * r * 0.45;
+	// 柔和手绘轮廓光
+	float r = smoothstep(0.58, 0.88, fres) * (0.12 + 0.88 * lit) * rim;
+	SPECULAR_LIGHT += lc * rim_col * r * 0.34;
 	if (hair > 0.5) {
-		// 天使环：头顶往下一圈亮带，按发丝方向断成一截一截
-		vec3 d = normalize(obj - head_c);
+		// 天使环：柔和分段发带
+		vec3 d = normalize(obj - head_c + vec3(0.0, 1e-5, 0.0));
 		float lat = acos(clamp(d.y, -1.0, 1.0));
 		float u = atan(d.x, d.z);
-		float zig = sin(u * 16.0) * 0.03 + sin(u * 5.0) * 0.025;
+		float zig = sin(u * 16.0) * 0.025 + sin(u * 5.0) * 0.02;
 		float ring = 1.0 - smoothstep(ring_w * 0.4, ring_w, abs(lat - ring_lat - zig));
-		ring *= 0.55 + 0.45 * smoothstep(-0.3, 0.5, sin(u * 11.0 + 1.3));  // 断成一段一段
+		ring *= 0.55 + 0.45 * smoothstep(-0.3, 0.5, sin(u * 11.0 + 1.3));
 		float face = smoothstep(-0.2, 0.5, dot(NORMAL, VIEW));
-		SPECULAR_LIGHT += lc * mix(base * 2.0, vec3(1.0), 0.3) * ring * ring_amt * face * (0.35 + 0.65 * lit);
+		SPECULAR_LIGHT += lc * mix(base * 1.65, vec3(0.95), 0.25) * ring * ring_amt * 0.7 * face * (0.35 + 0.65 * lit);
 	}
 }

@@ -26,8 +26,8 @@ from __future__ import annotations
 import numpy as np
 
 from . import inst
-from .dsp import (SR, Mix, colored, db, echo, fade, hp, level, loop_wrap, lp, lufs, peak, peak_db, reverb, sec,
-                  to_stereo, trim, warp)
+from .dsp import (SR, Mix, colored, db, echo, fade, hall_reverb, hp, humanize, level, loop_wrap, lp, lufs, peak,
+                  peak_db, reverb, sec, to_stereo, trim, warmth, warp)
 
 KEY = 62  # D4
 _DEG = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
@@ -475,6 +475,48 @@ def _arc(beat: float, amount: float = BED_ARC) -> float:
     return db(ARC_DB[int(beat // 4) % BARS] * amount)
 
 
+def _reunion_swell(beat: float) -> float:
+    """第 13~16 小节青梅合汇处柔和推进与收束，首尾严格回到 1.0 不断缝。"""
+    b = float(beat) % BEATS
+    if b < 48.0:
+        return 1.0
+    x = (b - 48.0) / 16.0
+    return 1.0 + 0.14 * float(np.sin(np.pi * (x ** 0.85)))
+
+
+# 各阶段电影厅堂参数（predelay 秒, 高频阻尼 Hz, 立体声宽度）与微暖染色驱动
+HALL_CFG = {
+    "child": (0.015, 5200.0, 0.95),
+    "teen": (0.018, 4900.0, 1.00),
+    "young": (0.020, 4600.0, 1.05),
+    "middle": (0.024, 4300.0, 1.10),
+    "old": (0.022, 4000.0, 0.95),
+}
+WARM_DRIVE = {"child": 0.10, "teen": 0.18, "young": 0.16, "middle": 0.20, "old": 0.22}
+
+
+def _hall_pad(x: np.ndarray, decay: float, predelay: float, damp: float, wet: float, width: float = 1.0,
+              low_cut: float = 160.0) -> np.ndarray:
+    """带尾音补零的电影厅堂混响（供 loop_wrap 完整折回余音），且仅对湿声做低切。"""
+    s = to_stereo(np.asarray(x, dtype=np.float64))
+    pad_n = sec(max(1.6, float(decay) * 1.25))
+    padded = np.concatenate([s, np.zeros((pad_n, 2), dtype=np.float64)], axis=0)
+    wet_mix = hall_reverb(padded, decay=decay, predelay=predelay, damp=damp, wet=wet, width=width)
+    if low_cut > 0.0:
+        tail = hp(wet_mix - padded, low_cut, 2)
+        return padded + tail
+    return wet_mix
+
+
+def _warm_loop(x: np.ndarray, drive: float) -> np.ndarray:
+    """循环无缝的微暖母带染色：前置 80 ms 环绕预热，避免架式滤波在循环点起跳。"""
+    n = len(x)
+    pad = min(n, sec(0.08))
+    if pad <= 0:
+        return warmth(x, drive=drive)
+    return warmth(np.concatenate([x[-pad:], x], axis=0), drive=drive)[pad:]
+
+
 def _feel(notes, rng):
     """像人那样说一句话：往一句里最高的那个音使点劲，句尾轻一点，强拍稍重；
     一句的第一个音晚一丁点（换气），其余的前后差几毫秒。全用固定种子，所以每次生成一样。
@@ -509,16 +551,24 @@ def voice_q(stage: str, ck: Clock, line=None, seed: int = 11) -> Mix:
     name, octv = cfg["q"]
     notes = line if line is not None else (Q_SPARSE if cfg["sparse"] else Q_FULL)
     rng = np.random.default_rng(seed)
+    bpm = 60.0 / ck.spb
+    h_notes = humanize(notes, seed=seed + 100, timing_ms=9.0 if stage != "old" else 12.0,
+                       vel_var=0.055, beats=BEATS, bpm=bpm)
+    feels = _feel(notes, rng)
     mx = Mix(ck.length + 1.0)
     prev_end = -99.0
-    for (beat, dur, deg, o), dv, dt in _feel(notes, rng):
-        if not ck.has(beat):
+    for (hb, dur, deg, o, h_vel), ((orig_b, _, _, _), dv, dt) in zip(h_notes, feels):
+        if not ck.has(orig_b):
             continue
         m = P(deg, o + octv)
-        t, d = max(0.0, ck.t(beat) + dt), dur * ck.spb
-        vel = round(float(np.clip((0.7 + 0.1 * (deg in (6, 1)) + dv) * _arc(beat, 0.6), 0.35, 1.0)), 2)
-        first_of_phrase = beat - prev_end > 0.6
-        prev_end = beat + dur
+        # 首拍锁死在 0，其余融入 4 小节呼吸弧线与微时差
+        t = 0.0 if (ck.lo == 0.0 and orig_b <= 1e-6) else max(0.0, ck.t(hb) + dt * 0.4)
+        d = dur * ck.spb
+        swell_k = _reunion_swell(orig_b)
+        vel = round(float(np.clip((0.7 + 0.1 * (deg in (6, 1)) + 0.65 * dv) * h_vel * swell_k * _arc(orig_b, 0.6),
+                                0.35, 1.0)), 2)
+        first_of_phrase = orig_b - prev_end > 0.6
+        prev_end = orig_b + dur
         if name == "music_box":
             mx.add(inst.music_box(m, d, vel), t, 0.5)
             if dur >= 1.5:  # 长音上面再点一个高八度，像梳齿多拨了一下
@@ -531,6 +581,8 @@ def voice_q(stage: str, ck: Clock, line=None, seed: int = 11) -> Mix:
             mx.add(inst.piano(m, d * 1.5, round(vel * 0.9, 2)), t, 1.25)
             if dur >= 2:
                 mx.add(inst.piano(m - 12, d * 1.5, 0.45), t + 0.012, 0.8)
+            if orig_b >= 60.0:  # 合汇落音的高八度轻盈泛光
+                mx.add(inst.piano(m + 12, d * 1.35, 0.36), t + 0.018, 0.45)
         elif name == "vibes":
             mx.add(inst.vibes(m, d * 1.6, round(vel * 0.9, 2)), t, 1.0)
             if dur >= 2:  # 长音下面轻轻带一个低八度，像左手顺手按了一下
@@ -545,17 +597,23 @@ def voice_m(stage: str, ck: Clock, line=None, seed: int = 0) -> np.ndarray:
     name, octv = cfg["m"]
     notes = line if line is not None else (M_SPARSE if cfg["sparse"] else M_FULL)
     rng = np.random.default_rng(31 + seed)
+    bpm = 60.0 / ck.spb
+    h_notes = humanize(notes, seed=310 + seed, timing_ms=10.5 if stage != "old" else 13.0,
+                       vel_var=0.055, beats=BEATS, bpm=bpm)
+    feels = _feel(notes, rng)
     seq = []
     prev_end = -99.0
-    for (beat, dur, deg, o), dv, dt in _feel(notes, rng):
-        if not ck.has(beat):
+    for (hb, dur, deg, o, h_vel), ((orig_b, _, _, _), dv, dt) in zip(h_notes, feels):
+        if not ck.has(orig_b):
             continue
         m = P(deg, o + octv)
-        t, d = max(0.0, ck.t(beat) + dt * 1.5), dur * ck.spb
-        vel = 0.72 + 0.1 * (dur >= 2) + 0.06 * (deg in (1, 2) and o == 1) + 0.8 * dv
-        vel = float(np.clip(vel * _arc(beat, 0.5), 0.4, 1.0))
-        first = beat - prev_end > 0.6
-        prev_end = beat + dur
+        t = 0.0 if (ck.lo == 0.0 and orig_b <= 1e-6) else max(0.0, ck.t(hb) + dt * 0.6)
+        d = dur * ck.spb
+        swell_k = _reunion_swell(orig_b)
+        vel = 0.72 + 0.1 * (dur >= 2) + 0.06 * (deg in (1, 2) and o == 1) + 0.55 * dv
+        vel = float(np.clip(vel * h_vel * swell_k * _arc(orig_b, 0.5), 0.4, 1.0))
+        first = orig_b - prev_end > 0.6
+        prev_end = orig_b + dur
         if name == "recorder":
             seq.append((t, d * float(rng.uniform(0.84, 0.92)), m, vel))  # 吐音，音和音之间断开，断多少每次不一样
         elif name == "erhu":
@@ -908,6 +966,18 @@ def morn(stage: str, ck: Clock) -> Mix:
             vel = round(float(np.clip(rng.uniform(0.42, 0.6) * _arc(beat, 0.6), 0.3, 0.8)), 2)
             mx.add(hit(m, vel), max(0.0, ck.t(beat) + _jit(rng, 0.005)), 0.6,
                    pan=float(np.clip((m - (cfg["lo"] + cfg["hi"]) / 2) / 14.0, -0.5, 0.5)))
+    # 乐句转折点（第 5、13 小节开头）轻轻缀一下夏夜风铃，严格取安全五声音
+    if stage != "old":
+        for bar in (4, 12):
+            b = bar * 4.0
+            if not ck.has(b):
+                continue
+            pcs = safe_pcs(chord_at(b)) - bed_rubs(stage, b)
+            cand = [m for m in range(81, 94) if (m - KEY) % 12 in pcs]
+            if cand:
+                cm = cand[(bar // 4 + list(STAGES).index(stage)) % len(cand)]
+                mx.add(inst.windchime(cm, 1.8, 0.52), ck.t(b) + 0.015, 0.22,
+                       pan=-0.32 if bar == 4 else 0.32)
     # 「泛音」：两三个和弦音在很高的地方挂着，像早上的光
     total = ck.length + 2.0
     lines = [[], []]
@@ -963,12 +1033,16 @@ def eve(stage: str, ck: Clock) -> np.ndarray:
         out += to_stereo(y, (0.0, -0.35, 0.35)[i]) * (0.45, 0.34, 0.32)[i]
     # 副旋律
     line = _thin(EVE_LINE) if cfg.get("sparse") else EVE_LINE
+    h_line = humanize(line, seed=630 + list(STAGES).index(stage), timing_ms=11.0,
+                      vel_var=0.05, beats=BEATS, bpm=60.0 / spb)
+    feels = _feel(line, rng)
     seq = []
-    for (beat, dur, deg, o), dv, dt in _feel(line, rng):
-        if not ck.has(beat):
+    for (hb, dur, deg, o, h_vel), ((orig_b, _, _, _), dv, dt) in zip(h_line, feels):
+        if not ck.has(orig_b):
             continue
-        vel = float(np.clip((0.62 + 0.8 * dv) * _arc(beat, 0.6), 0.4, 0.9))
-        seq.append((max(0.0, ck.t(beat) + dt * 2), dur * spb, P(deg, o + cfg["oct"]), vel))
+        t = 0.0 if (ck.lo == 0.0 and orig_b <= 1e-6) else max(0.0, ck.t(hb) + dt * 0.8)
+        vel = float(np.clip((0.62 + 0.55 * dv) * h_vel * _reunion_swell(orig_b) * _arc(orig_b, 0.6), 0.4, 0.9))
+        seq.append((t, dur * spb, P(deg, o + cfg["oct"]), vel))
     if cfg["lead"] == "harmonica":
         lead = inst.sustained_line(seq, total, "harmonica", seed=630, level=0.5)
     else:
@@ -984,7 +1058,10 @@ def eve(stage: str, ck: Clock) -> np.ndarray:
 
 def _space(x, stage: str, seed: int, extra_wet: float = 0.0):
     cfg = STAGES[stage]
-    return reverb(x, rt60=cfg["rt"], wet=cfg["wet"] + extra_wet, bright=4500, seed=seed, low_cut=160.0)
+    predelay, damp, width = HALL_CFG[stage]
+    # 同一阶段复用缓存厅堂脉冲，按 extra_wet 调节声部纵深，湿声单独高通避免低频浑浊
+    wet = float(np.clip(cfg["wet"] + extra_wet, 0.0, 0.85))
+    return _hall_pad(x, decay=cfg["rt"], predelay=predelay, damp=damp, wet=wet, width=width, low_cut=160.0)
 
 
 def _narrow(x, width: float):
@@ -1037,6 +1114,9 @@ def stage_loops(stage: str) -> dict:
     stems = {k: loop_wrap(a["stems"][k], n) for k in STEM_KEYS}
     if stage == "teen":  # 磁带的抖晃，全部一起抖
         stems = {k: warp(v, 4.0, (29, 263), a["length"]) for k, v in stems.items()}
+    # 极克制的磁带/电子管微暖母带染色（80 ms 环绕预热保证循环接缝零跳变）
+    drive = WARM_DRIVE[stage]
+    stems = {k: _warm_loop(v, drive) for k, v in stems.items()}
     # 平衡：两条旋律各比伴奏响一点，「合」垫在最底下。按各轨自己出声的部分量响度。
     rel = dict(BALANCE, **STAGE_BALANCE.get(stage, {}))
     base = lufs(np.concatenate([stems["bed"], stems["bed"]]))
@@ -1132,12 +1212,18 @@ def title_loop() -> dict:
     spb = ck.spb
     mx = Mix(ck.length + 2)
     rng = np.random.default_rng(5)
-    for beat, dur, deg, o in Q_FULL:
-        mx.add(inst.music_box(P(deg, o + 1), dur * spb, 0.8), ck.t(beat) + abs(_jit(rng, 0.012)), 0.5, pan=-0.2)
-    for beat, dur, deg, o in M_FULL:
-        if beat >= 60:
+    hq = humanize(Q_FULL, seed=501, timing_ms=11.0, vel_var=0.06, beats=BEATS, bpm=76.0)
+    for (hb, dur, deg, o, hv), (orig_b, _, _, _) in zip(hq, Q_FULL):
+        t = 0.0 if orig_b <= 1e-6 else max(0.0, ck.t(hb) + abs(_jit(rng, 0.006)))
+        vel = round(float(np.clip(0.8 * hv * _reunion_swell(orig_b), 0.42, 0.98)), 2)
+        mx.add(inst.music_box(P(deg, o + 1), dur * spb, vel), t, 0.5, pan=-0.2)
+    hm = humanize(M_FULL, seed=502, timing_ms=11.5, vel_var=0.06, beats=BEATS, bpm=76.0)
+    for (hb, dur, deg, o, hv), (orig_b, _, _, _) in zip(hm, M_FULL):
+        if orig_b >= 60:
             continue
-        mx.add(inst.music_box(P(deg, o), dur * spb, 0.6), ck.t(beat) + abs(_jit(rng, 0.012)), 0.42, pan=0.2)
+        t = max(0.0, ck.t(hb) + abs(_jit(rng, 0.006)))
+        vel = round(float(np.clip(0.6 * hv * _reunion_swell(orig_b), 0.34, 0.90)), 2)
+        mx.add(inst.music_box(P(deg, o), dur * spb, vel), t, 0.42, pan=0.2)
     for b, beats, name in chords():
         root, tones, _ = CHORD[name]
         mx.add(inst.music_box(root + 24, beats * spb, 0.5), ck.t(b), 0.22)
@@ -1188,19 +1274,21 @@ def title_loop() -> dict:
     ramp = np.sin(np.linspace(0.0, np.pi / 2, xf))
     vinyl = np.concatenate([vinyl[:xf] * ramp + vinyl[nv:] * ramp[::-1], vinyl[xf:nv]])
 
-    box = reverb(mx.buf, 2.2, 0.3, 4200, 3)
+    box = _hall_pad(mx.buf, decay=2.2, predelay=0.022, damp=4400.0, wet=0.30, width=1.05, low_cut=160.0)
     n = sec(ck.length)
     ref = lufs(np.concatenate([loop_wrap(box, n)] * 2))
     parts = {
-        "he": reverb(he, 2.2, 0.35, 4200, 13),
-        "keys": reverb(duck(keys, kicks, ck.length, 2.0, 0.5 * spb), 2.0, 0.22, 4200, 15, low_cut=160.0),
-        "drums": reverb(drums, 1.2, 0.12, 4000, 17, low_cut=200.0),
+        "he": _hall_pad(he, decay=2.2, predelay=0.022, damp=4400.0, wet=0.34, width=1.05, low_cut=160.0),
+        "keys": _hall_pad(duck(keys, kicks, ck.length, 2.0, 0.5 * spb), decay=2.0, predelay=0.020, damp=4500.0,
+                          wet=0.22, width=1.0, low_cut=160.0),
+        "drums": _hall_pad(drums, decay=1.2, predelay=0.014, damp=4000.0, wet=0.12, width=0.85, low_cut=200.0),
         "bass": to_stereo(duck(bs.mono(), kicks, ck.length, 1.5, 0.35 * spb)),
         "vinyl": to_stereo(vinyl),
     }
     out = loop_wrap(box, n)
     for k, x in parts.items():
         out = out + _at_lufs(loop_wrap(x, n), TITLE_MIX[k], ref)
+    out = _warm_loop(out, 0.16)
     return dict(audio=level(out, -23.0, -3), length=ck.length)
 
 
@@ -1210,6 +1298,7 @@ def roll_loop() -> dict:
     mx = Mix(ck.length + 1)
     rng = np.random.default_rng(9)
     prog = ["Dadd9", "Dadd9", "Gmaj7", "Gmaj7", "Bm7", "Bm7", "A7sus4", "A7sus4"]
+    raw_hits = []
     for bar, name in enumerate(prog):
         root, tones, he = CHORD[name]
         c = [_pick(v, set(), False) for v in COLOR[name]]  # 没有旋律，色彩音全按：D6/9、Gmaj9、Bm9、A9sus4
@@ -1217,15 +1306,20 @@ def roll_loop() -> dict:
         for i in range(8):
             if rng.uniform() < 0.12 and i % 2 == 1:
                 continue
-            mx.add(inst.kalimba(pat[i], 0.4, round(0.5 + 0.12 * (i % 4 == 0), 2)), ck.t(bar * 4 + i * 0.5), 0.5,
-                   pan=0.25 * np.sin(i * 1.3))
+            base_v = 0.5 + 0.12 * (i % 4 == 0)
+            raw_hits.append((bar * 4 + i * 0.5, 0.4, pat[i], 0, base_v, i))
         mx.add(inst.bass(root, 3.5 * ck.spb, 0.55), ck.t(bar * 4), 0.5)
         mx.add(inst.shaker(0.4, bar), ck.t(bar * 4 + 1), 0.4, pan=0.3)
         mx.add(inst.shaker(0.4, bar + 30), ck.t(bar * 4 + 3), 0.4, pan=0.3)
         if bar % 2 == 0:
             mx.add(inst.music_box(tones[2] + 24, 1.0, 0.5), ck.t(bar * 4 + 2.5), 0.22, pan=-0.3)
+    for hb, dur_b, m, _, vel, i in humanize(raw_hits, seed=901, timing_ms=8.0, vel_var=0.05, beats=32.0, bpm=92.0):
+        mx.add(inst.kalimba(m, dur_b, round(float(np.clip(vel, 0.3, 0.85)), 2)), ck.t(hb), 0.5,
+               pan=0.25 * np.sin(i * 1.3))
     n = sec(ck.length)
-    return dict(audio=level(loop_wrap(reverb(mx.buf, 1.4, 0.22, 4500, 3), n), -22.0, -3), length=ck.length)
+    y = loop_wrap(_hall_pad(mx.buf, decay=1.6, predelay=0.016, damp=4800.0, wet=0.25, width=1.0, low_cut=160.0), n)
+    y = _warm_loop(y, 0.12)
+    return dict(audio=level(y, -22.0, -3), length=ck.length)
 
 
 def ending() -> dict:
@@ -1245,6 +1339,7 @@ def ending() -> dict:
     coda = Mix(9)
     for i, (deg, gap) in enumerate([(3, 0.0), (5, 1.0), (6, 2.25)]):
         coda.add(inst.music_box(P(deg, 1), 2.0, 0.7 - 0.08 * i), gap, 0.5)
-    mx.add(reverb(coda.buf, 2.6, 0.35, 4200, 3), t)
+    mx.add(_hall_pad(coda.buf, decay=2.8, predelay=0.024, damp=4400.0, wet=0.34, width=1.05, low_cut=150.0), t)
     y = trim(mx.buf, -62, 1.5)
+    y = warmth(y, drive=0.16)
     return dict(audio=level(y, -20.0, -2), length=len(y) / 44100.0)

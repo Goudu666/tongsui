@@ -658,6 +658,8 @@ interface LogEntry {
   /** 关口：每个人的得分（属性类按百分制，钱类按块）、成绩和走上的路 */
   results?: { [R in Role]?: {
     score: number; scored?: boolean; unit: string; grade: string | null; option: string; track: string;
+    /** 过这道关之前走的路（tracks 的 id）：和 track 一样就是这一关没换路。头一道关没有；旧安装包不认也不碍事 */
+    was?: string;
     /** 以下几项只给揭晓演出用（client/scripts/ui/reveal.gd），旧安装包不认也不碍事。都按 score 的口径（百分制或原数） */
     /** 走的这条路的线（这条路不看分就没有） */
     line?: number;

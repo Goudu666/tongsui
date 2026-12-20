@@ -829,6 +829,9 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
         option: o.id,
         track: lifeTrack(c, me, entry.age).id,
       };
+      // 过这道关之前走在哪条路上（长卷里上回记下的）：和 track 一样就是这一关没换路，揭晓卡不写「从今天起」（成家、安家不换行当）。头一道关之前没有记录，不写
+      var was = lifeLastTrack(s, role);
+      if (was) entry.results[role]!.was = was;
       lifeRevealExtras(entry.results[role]!, reveal);
       if (near) entry.results[role]!.near = near;
     } else {

@@ -64,11 +64,14 @@ for (const [first, second] of [["cut", "voice"], ["voice", "cut"]]) {
   evening(25, later);
   const money = later.persons.qing.money;
   perform(later, "qing", "paid");
+  assert.equal(G("moneyText")(later.persons.qing.money - money, G("moneyGrown")(later)), "1200 块", "成年后签下堂会，折子按年写");
   perform(later, "mei", "free");
   assert.ok(!open(later, "qing").includes("puppet_teach") && !open(later, "mei").includes("puppet_gig"));
   assert.ok(work(later, "mei", "paid").error && work(later, "qing", "free").error);
   evening(45, later);
+  const beforeGig = later.persons.qing.money;
   perform(later, "qing", "gig");
+  assert.equal(G("moneyText")(later.persons.qing.money - beforeGig, G("moneyGrown")(later)), "900 块");
   perform(later, "mei", "teach");
   assert.equal(later.persons.qing.money, money + 7);
   assert.ok(later.world.actors.mei.did.s.charm > 0);
@@ -134,7 +137,36 @@ console.log("✓ 一个人也能包下两道工序 / 剩下的时间不够时不
   assert.equal(G("palYourThing")(pal, s, C).act.id, "puppet_show");
   assert.equal(G("puppetPartner")(s, C, "mei", stage, "puppet_paid"), null);
 }
-console.log("✓ 电脑对门会主动补位，也能同台演出");
+// 新版电脑可以放下自己的打算。还在路上和已经定了，都得带上正确的戏台菜单项。
+for (const sent of [false, true]) {
+  const s = evening(8);
+  const pal = G("palNew")("mei", 10);
+  pal.slotKey = s.turn + ":" + s.world.slot;
+  pal.wait = 0;
+  const spot = C.map.spots.find((x) => x.id === "roof_pigeon");
+  pal.plan = { spot, act: C.map.actions.find((x) => x.id === "play_roof"), why: "fun", sent };
+  if (sent) {
+    s.world.actors.mei.x = spot.at[0];
+    assert.equal(G("worldAct")(s, C, "mei", spot.id).error, null);
+  }
+  perform(s, "qing", "voice");
+  const before = JSON.stringify(s);
+  const random = Math.random;
+  let op;
+  try {
+    Math.random = () => 0.99; // 普通邀约会被婉拒的点数，戏台补位仍得来
+    op = J(G("palThink")(pal, s, C, 10))[0];
+  } finally { Math.random = random; }
+  assert.equal(JSON.stringify(s), before, "改主意只写在电脑心里，等房间收到消息再动局面");
+  if (sent) {
+    assert.equal(op.op, G("OP").CANCEL);
+    assert.equal(pal.plan.act.id, "puppet_cut");
+  } else {
+    assert.equal(op.op, G("OP").ACT);
+    assert.deepEqual(op.body, { action: "puppet_cut", spot: stage.id, once: true });
+  }
+}
+console.log("✓ 电脑对门会主动补位，也能同台演出，改主意时只发消息");
 
 // 同一跳两人点同一道工序，只有先到的那份会扣时间。补足工序后两个人同时上台，存档里也只留一份同台记录。
 {

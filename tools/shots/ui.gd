@@ -55,15 +55,15 @@ func _run() -> void:
 			ev = e
 			break
 	main.offline_preview = false
-	main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
 	await _wait(1.5)
 	await _snap("07_event")
-	main._show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[0].id}, "shadow": [], "resonance": true,
 		"text": "两个人谁也没看谁，手却伸向了同一边。"})
 	await _wait(1.5)
 	await _snap("08_resonance")
-	main._show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[1].id}, "shadow": ["mei"], "resonance": false,
 		"text": "一个人在楼顶等了很久，另一个人已经在楼下了。"})
 	await _wait(1.9)
@@ -146,13 +146,13 @@ func _run() -> void:
 		main.life = {"turn": 36}
 		main.last_world.goals = {"qing": junior, "mei": junior_mei}
 		main._refresh_hud()
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
 			"locks": {"qing": {"key": "心智 60 分，线是 64 分"}, "mei": {}}})
 		await _wait(1.5)
 		await _snap("23_milestone_locked")
 		main._close_modal()
 		main.my_role = "mei"
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
 			"locks": {"qing": {"key": "心智 60 分，线是 64 分"}, "mei": {}}})
 		await _wait(1.5)
 		await _snap("24_milestone_choice")
@@ -217,7 +217,7 @@ func _many_paths() -> void:
 		main.last_world.goals = {"qing": {"id": id, "title": ev.get("title", ""), "turns": 0, "lines": lines}, "mei": {"id": id, "title": ev.get("title", ""), "turns": 0, "lines": lines_mei}}
 		main._close_modal()
 		main.my_role = "qing"
-		main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": id, "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}, "steady": {"qing": 0.3}},
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": id, "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}, "steady": {"qing": 0.3}},
 			"locks": {"qing": locks, "mei": locks_mei}})
 		await _wait(1.5)
 		await _snap("37_paths_%d" % ev.options.size())

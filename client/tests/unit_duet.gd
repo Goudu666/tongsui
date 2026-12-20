@@ -77,7 +77,7 @@ func _run() -> void:
 	check(main.content.duet.echo.has("ask") and not main.content.duet.has("lines"), "内容里带着接话的文案，没有猜 TA 的旁白")
 
 	# ---- 默契事件：选了就发，不再猜 TA ----
-	main._on_event_started({"event": {"eventId": "d_kite_tree", "kind": "mirror", "roles": ["qing", "mei"]}})
+	main.cards.on_event_started({"event": {"eventId": "d_kite_tree", "kind": "mirror", "roles": ["qing", "mei"]}})
 	check(buttons().size() == 3, "默契事件三个选项")
 	press(ev.options[0].text)
 	check(net.sent == [[Op.CHOOSE, {"optionId": "climb"}]], "选了就发，不带 guess：%s" % [net.sent])
@@ -85,7 +85,7 @@ func _run() -> void:
 	net.sent.clear()
 	# 各自的事
 	var solo: Dictionary = main.content.events.filter(func(e): return e.kind == "solo")[0]
-	main._on_event_started({"event": {"eventId": solo.id, "kind": "solo", "roles": ["qing"]}})
+	main.cards.on_event_started({"event": {"eventId": solo.id, "kind": "solo", "roles": ["qing"]}})
 	press(solo.options[0].text)
 	check(net.sent == [[Op.CHOOSE, {"optionId": solo.options[0].id}]], "各自的事直接发")
 	net.sent.clear()

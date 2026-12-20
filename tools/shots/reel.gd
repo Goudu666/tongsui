@@ -62,9 +62,9 @@ func _run() -> void:
 
 	var ev: Dictionary = main.content.events[0]
 	main.offline_preview = false
-	main._on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
 	await _wait(2.6)
-	main._show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+	main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
 		"choices": {"qing": ev.options[0].id, "mei": ev.options[0].id}, "shadow": [], "resonance": true,
 		"text": str(ev.resonance[ev.options[0].id].text)})
 	await _wait(3.8)

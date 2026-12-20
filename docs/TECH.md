@@ -79,6 +79,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
 | `pal.ts` | 「一个人过」时电脑陪着的对门。走的是和真人一样的消息，不进存档；它是规则文件里唯一用 `Math.random` 的 | 本文 |
@@ -130,6 +131,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
+| 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 
 - 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -190,6 +192,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - **写信**（`server/src/post.ts`，文字在 `content/letters.yaml`）：两个人在不同的片醒来时，外地邮局的信筒、楼下小卖部门口的邮筒能「写信」。一天一封，两句近况按写信的人在过的日子挑（念书、出国、当兵、上班、在家），一句结尾，按顺序轮着用，不吃随机数。第二天早上到（出国多一天），挂在「这一天过去了」那条日志的 `post` 上：收信的人心情 +6、两个人亲近 +1.5（天天写也只抵掉分在两片的生分的一半多，抵不平）；同一天两个人都写了，信在路上错过去（`crossed`），默契 +2。状态是 `LifeState.post / postSent`，可选、用到才建，不升存档版本；旧安装包不认识 `post` 就不画。
 - **孩子**（`server/src/family.ts`，设计见 `docs/FAMILY.md`，数在 `rules.yaml → family`）：事件结算以后、一天过完时 `kidSync`：有 `has_kid` 没孩子的人生一个（两口子共用一个、对门也拿 `has_kid`；只在这时多吃随机数）。带 `kid` 的行动长孩子不长自己，一回回（`worldActOnce`，`Did.k`、`Run.kr`）和整段（`worldFinish`）都接；搭伴倍率按 1.5 长在各自的孩子身上。孩子的关口（milestone 带 `kidAge`、不带 `age`）落在爹妈第一个没有自己关口的日子（`kidGateToday`），主线照排。算分时 `lifeKidBind` 把孩子属性挂在爹妈身上（不可枚举、不进存档），`lifeScore` 读 `kid_*`。纸带 `GoalView` 摆近的那道，另一道挂 `also`，孩子的那道 `kid: true`。WORLD 的 `actors[r].kid`（可选，没孩子不发），协议版本不动。存档 v9 补 `kids: []`。
 - **心愿**（`server/src/wish.ts` 和 `client/scripts/ui/wish_card.gd`，设计见 `docs/WISH.md`）：六十岁起每人几桩心愿，记在 `Person.wishes`（可选字段，存档不升版本）。`wishStep` 在做完一件事时记数（`worldActOnce` / `worldFinish` / `worldJoinLate`，所以 `worldFinish` 返回的是一组长卷）。纸带给人看的那一层走 `wishTape`（关口 + 挂着的心愿，或者关口过完以后的心愿），`lifeGoal` 照旧只认关口，影子和机器人不受影响。抽哪几桩不吃随机数。
+- **拉钩**（`server/src/promise.ts`，客户端 `client/scripts/ui/promise_ui.gd` 和 `promise_card.gd`，设计见 `docs/PROMISE.md`）：童年、少年、青年、中年各有一段日子摆着两三个钩，两个人伸同一个才拉上，记在 `LifeState.promises`（存档版本 11）。`promiseSync` 在 `lifeEndDay` 里算完谁走了以后调：该兑的兑、到岁数的了结。开着的钩给几件默契事的权重乘数（`promiseBoost`，`world.ts` 抽默契事时用）。不吃随机数；影子和机器人不拉钩，原来每个种子的人生一步不差。
 - **一个人过时对门的那个人**（`server/src/pal.ts`，话和数在 `content/pal.yaml`，设计见 `docs/PAL.md`）：电脑坐在对门的座位上，在 `matchLoop` 里每跳想一回，发的是和真人一样的消息（MOVE / ACT / CHOOSE / PASS / CANCEL …）。会约你、定了也还看着你、有自己的心愿；说的话记在 `PalState.say`（不进存档），随 WORLD 的 `actors[role].say` 发出去（可选字段）。网页版（`web/local.js`）开的也是这种线，没有另一份电脑。
 - **钱的写法**（`server/src/money.ts` 和 `client/scripts/ui/money.gd` 一对，设计见 `docs/MONEY.md`）：规则里的钱一个刻度不动，十八岁起给人看的数乘 300 按年写（200 → 「6 万」）。服务器照旧发原数、单位照旧 `"块"`，只有成句的那几句（锁着的路为什么走不了、学费不够、对门垫了多少）走 `moneyText`；客户端写钱一律走 `Money`。协议和存档都不动。
 - 客户端：`scene_art.gd` 只画眼前这一张（`client/art/scenes/<图>_<k>.png`，`tools/art/scenes.py` 印的），夜版 `print_light.gd` 换图时按 `anchors.json` 重烘灯。镜头竖着装下这一张，横着跟人走。
@@ -213,6 +216,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 协议 6：旧安装包不认识主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
 - 协议 10：`TANDEM`（32）。事件（`EVENT`、快照、`WORLD.event`）多一个可选的 `tandem`（攥到哪一步、谁数了几下），`WORLD` 多一栏可选的 `early {role, sec, at}`（谁先到了今天那件默契事的地方、等了几秒）。旧安装包不收 `TANDEM`，它的座位由服务器替它数，`MIN_CLIENT_PROTOCOL` 不动。
 - 协议 11 新增手势 `EMOTE`（33）。低版本不接收这条消息。手势和电脑的延时回礼只在当前房间内存在，换日或断开当前连接会取消回礼。存档版本仍为 10。
+- 拉钩（2026-12）没有抬协议：`PROMISE`（34）只在 `WORLD` 带着 `promise` 这一栏时才发，`WORLD.promise {offer, open}` 和 LOG 的 `promise` 都是可选字段。存档版本 10 → 11（`LifeState.promises`）。
 
 ### 同框的位置同步
 
@@ -225,7 +229,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 | 目录 | 管什么 | 入口 |
 | --- | --- | --- |
-| `main.gd` | 主场景：页面流程（标题、大厅、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调 | `scenes/main.tscn` |
+| `main.gd` | 主场景：页面流程（标题、投胎、河畔里、结局）、HUD 刷新、事件和关口的弹窗、联机回调。整页的界面一块块搬进 `ui/` 下的帮手（见下） | `scenes/main.tscn` |
 | `net/` | 联机：设备登录、配对 RPC、进房间、收发消息、掉线重连、内容下载、对方位置的插值。不引用界面和世界的任何脚本 | `lifeline_client.gd` |
 | `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
@@ -235,7 +239,11 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
-`main.gd` 现在有 2900 多行，页面流程都在里面。新的界面尽量写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往里加页面。
+`main.gd` 有三千多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）。
+
+`m` 是 `Node`，编译器不查 `m.xxx` 在不在，所以有一道单测守着：`client/tests/unit_main_refs.gd` 把每个帮手里的 `m.xxx` / `main.xxx` 对一遍 `main.gd` 的函数、变量、常量。在 `main.gd` 里改名、搬走函数，漏改的帮手在这儿报，不用等真机点到那一页。
+
+新的界面写成 `ui/` 下独立的脚本，由 `main.gd` 调用，不要再往 `main.gd` 里加页面。
 
 ### 实时 3D 舞台（`client/scripts/world3d/`）
 
@@ -274,6 +282,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `rules.yaml` | 数值规则：投胎预算、成长、衰老、检定、寿命、亲近（规则代码在 `server/src/growth.ts`，说明见 [GROWTH.md](GROWTH.md)）。`daily.flagDuty`：`{ 标记: { minAge?, maxAge?, until, label, rest? } }`，带着这个标记的人上学的日子日程拖到 `until`（只往后拖，拖了才换 `label`），歇着的日子换成 `rest`（一段日程，盖过 `restDuty`，点位上要有 `duty` 行动）；规则在 `server/src/outside.ts` |
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
 | `wishes.yaml` | 心愿：六十岁以后心里搁着的几桩事。每桩写它从这辈子哪件事来（`any` 标记）、去做哪几样事算数（`acts`）、要几回、了了和没了各一句。见 [WISH.md](WISH.md) |
+| `promises.yaml` | 拉钩：每个阶段从几岁起摆几个日子（`stages`）和十二个钩。每个钩写拉钩时说的那句、怎么算兑上（`keep`，只读存档里现成的标记、住处、亲近、搭伴回数）、到几岁看（`due`，`when: by / at`）、兑上和没兑上各一句。见 [PROMISE.md](PROMISE.md) |
 | `pal.yaml` | 一个人过时对门那个人说的话（八类，`{act}` 换成行动的名字）和约你、过来找你的几个可能。规则在 `server/src/pal.ts`，说明见 `docs/PAL.md` |
 | `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
 | `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
@@ -357,6 +366,7 @@ npm run server:test      # 编译 + 投胎规则 + 60 条全影子人生 + 世�
                          #   出错回滚 / 单写者 / 两端契约（消息号、协议版本、年龄阶段表、走动限速这些两边各抄一份的东西有没有走样）
                          # + 下文测试（after.test.mjs）：各自的事选了以后日志里带下文和 got / 挂检定的照旧走检定 / 默契事件和关口不带 / 写完的阶段覆盖率不许掉
                          # + 心愿（wish.test.mjs）：六十岁才有、同种子同一批、不吃随机数 / 一段记一回 / 和对门的那桩搭伴才算 / 了了以后再冒一桩 / 纸带、收工页、结局（WISH.md）
+                         # + 拉钩（promise.test.mjs）：哪些日子摆着钩 / 两个人伸同一个才拉上 / by 和 at 两种兑法 / 人不齐了 / 不伸手的人生一步不差 / 存档升级和修复 / 房间里的 OP.PROMISE 和电脑对门（PROMISE.md）
                          # + 对门的那个人（pal.test.mjs）：话都在 pal.yaml / 约你（自己那桩、你那桩、随口约一天有数）、走到跟前再开口 / 定了也还看着你、一段只改一回主意 / 自己的心愿自己做
                          # + 钱的写法（money.test.mjs）：十八岁起按年算 / 上万写万不进位 / 规则没动只有那句话变了 / 两端常数和例子对得上（MONEY.md）
 npm run balance          # 平衡模拟：机器人按真实规则过 1200 条人生，打印成长曲线、寿命、结局的分布（改了 rules.yaml 以后跑，见 GROWTH.md）
@@ -366,7 +376,8 @@ npm run balance          # 平衡模拟：机器人按真实规则过 1200 条�
                          #   痕迹只记上一世 / 藏着的天赋要先出过那件事、一头宽一头窄 / 街坊记住的事只记一回不给东西 / v6 存档升级 / 住户本读归档的白名单
 npm run lint             # 静态检查（eslint.config.mjs）：服务端 TS、tools / web / server/test 下的 Node 脚本。只查写出来多半是笔误的，不管格式
 GODOT=godot bash tools/ci/client_unit.sh      # 客户端单测 client/tests/unit_*.gd，不需要服务器
-                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报
+                                              # 其中 unit_parse.gd 把 scripts/ 和 tests/ 下每个 .gd 都 load 一遍：没人测到的脚本写错了也在这儿报；
+                                              # unit_main_refs.gd 查帮手脚本里的 m.xxx 在 main.gd 上都有
                                               # unit_shaders.gd 把每个着色器读进来逼它编译。日志里出现 SCRIPT ERROR / SHADER ERROR，这个单测就算没过（端到端也一样）
 
 # 下面两个要先起一台本地 Nakama（docker compose，见 README）
@@ -395,5 +406,5 @@ CI（`.github/workflows/build.yml`）：内容校验、静态检查、事件校�
 - 外地只有一张街和一间出租屋；危机场景、回忆唤起、蝴蝶事件还没做。主线打断多段的上班时，那天的工钱照全天给。
 - 离线推送通知没做。
 - 没有 iOS 导出。
-- `client/scripts/main.gd` 太大（2900 多行），页面流程、弹窗、联机回调混在一起，要一页一页拆出去。
+- `client/scripts/main.gd` 还是太大（三千行上下），正在一页一页拆出去：大厅那几页已经搬到 `ui/lobby_pages.gd`，投胎页、结局页、行动按钮、事件弹窗还在里面。
 - 正式发布需要自己的 release keystore（`tools/make_release_keystore.sh` 生成，配进仓库 Secrets，见 [DEPLOY.md](DEPLOY.md)；不要提交到仓库）。

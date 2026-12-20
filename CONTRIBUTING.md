@@ -82,7 +82,7 @@ node tools/eras.mjs --check     # 改了年代内容时
 
 ### 加客户端界面
 
-1. 写成 `client/scripts/ui/` 下独立的脚本，由 `main.gd` 调用。`main.gd` 已经太大，不要再往里加整页的界面。
+1. 写成 `client/scripts/ui/` 下独立的脚本，由 `main.gd` 调用。`main.gd` 已经太大，不要再往里加整页的界面。要回头用 `main` 的部件和状态的，照 `ui/lobby_pages.gd` 的写法：`extends RefCounted`，拿着 `var m: Node`，`main.gd` 的 `_ready` 里 `new(self)`。`m.xxx` 写错了编译器不报，`client/tests/unit_main_refs.gd` 会报。
 2. 客户端不做结算。要显示的数由服务器在 WORLD、SNAPSHOT、LOG 里给。
 3. `client/scripts/net/` 不引用界面和世界的脚本。目录之间谁能引用谁见 `server/test/boundary.test.mjs` 的 `ALLOWED`，要加新的引用先改那张表。
 4. 版面守 [docs/UI.md](docs/UI.md) 和 TECH.md「横屏版面」：不写死 1920，贴边的东西让开刘海。

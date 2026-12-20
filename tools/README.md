@@ -15,7 +15,7 @@
 | `../eslint.config.mjs` | 静态检查，`npm run lint`。只查写出来多半是笔误的，不管格式；「没用到的变量」是提醒，条数被 `--max-warnings` 钉住，只许少不许多 | `build` → 服务端 |
 | `playthrough.mjs` | 通关机器人：两个「人」在真房间里从配对玩到这一世走完 | `npm run server:test` 的最后一步 |
 | `paths.mjs` | 活法模拟（见下）。`server/test/` 里的 `paths`、`means`、`legacy` 三个测试引用它 | 随服务端测试 |
-| `ci/client_unit.sh` | 跑 `client/tests/unit_*.gd`（其中 `unit_parse.gd` 把每个脚本都读一遍，`unit_shaders.gd` 把每个着色器都编一遍；日志里有 `SCRIPT ERROR` / `SHADER ERROR` 就算没过） | `build` → 客户端单测 |
+| `ci/client_unit.sh` | 跑 `client/tests/unit_*.gd`（其中 `unit_parse.gd` 把每个脚本都读一遍，`unit_shaders.gd` 把每个着色器都编一遍，`unit_main_refs.gd` 查界面帮手里的 `m.xxx` 在 `main.gd` 上都有；日志里有 `SCRIPT ERROR` / `SHADER ERROR` 就算没过） | `build` → 客户端单测 |
 | `ci/e2e_online.sh` | 真 PostgreSQL、真 Nakama、两个真 Godot 客户端联机 | `build` → 端到端 |
 | `ci/build_apk.sh` | 拉插件和字体、裁字体、写服务器地址、冒烟、导出并签名 APK | `build` → 导出 APK |
 | `subset_font.py` | 把字体裁成游戏里会出现的字 | `ci/build_apk.sh` 和 `web/build.sh` 调 |

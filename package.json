@@ -10,10 +10,15 @@
     "test": "npm run content && npm run server:test",
     "balance": "node tools/balance.mjs",
     "lint:text": "node tools/text-lint.mjs",
+    "lint": "eslint . --max-warnings 15",
     "build": "npm run content && npm run server:build",
     "web": "bash web/build.sh"
   },
   "devDependencies": {
+    "eslint": "9.39.5",
+    "globals": "17.15.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
     "yaml": "2.9.1"
   }
 }

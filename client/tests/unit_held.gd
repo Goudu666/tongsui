@@ -104,6 +104,17 @@ func _run() -> void:
 	check(texts().contains("拆到两点") and not main._held_event.is_empty(), "下文没看完：关口也压着")
 	press("嗯")
 	check(main.modal.visible and texts().contains(str(gate.title)), "关了才是关口：\n" + texts())
+	check(not texts().contains("头一回"), "离线预览没进过河畔里：关口卡上不带头一回那句")
+
+	# ---- 头一世的头一道关：那句怎么看这张卡写在卡里头，不再浮在卡片顶上压住页眉；第二道关不写 ----
+	main.guide._live = true
+	main.guide._done.erase("gate")
+	main.cards.on_event_started(started(gate, ["qing", "mei"]))
+	check(texts().contains("头一回") and texts().contains(main.guide.GATE_NOTE + "\n" + main.guide.GATE_NOTE_BOTH), "头一道关的卡上带那句：\n" + texts())
+	main.guide._process(0.1)
+	check(not main.guide._tip.visible, "不另贴纸条")
+	main.cards.on_event_started(started(main.events_by_id["m_wed"], ["qing", "mei"]))
+	check(texts().contains(str(main.events_by_id["m_wed"].title)) and not texts().contains("头一回"), "第二道关不带")
 
 	if fails == 0:
 		print("✓ 结果卡没看完，新来的事先压着：关口揭晓、自己那件事的下文 / 关了才弹 / 压着的时候结了就不弹 / 选项卡照旧让路")

@@ -118,3 +118,118 @@
   dissonance:
     text: 散场了，全村人扛着板凳往回走。两个人在村口槐树底下碰上，互相摘着对方身上的麦秸。
     bond: { close: 0 }
+
+# ---------- 回去（中年，events/outside.yaml 的 out_village_back 送来）----------
+# 院子空了，不写人去了哪儿。只写井、炕席、地头的树、晒场上的水泥。中年正文 45 字以内。
+
+- id: pl_vil_pump_back
+  kind: solo
+  stage: middle
+  where: grandma_yard
+  when: [390, 780]
+  hint: 院里的压水井锈住了。
+  weight: 4
+  requires: { minAge: 33 }
+  title: 引水
+  text: 压水井锈住了。墙根有半瓢雨水，倒进去压了十几下，出来的水先黄后清。
+  options:
+    - id: drink
+      text: 接一捧喝了
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: scrub
+      text: 把院里的缸刷出来
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -8 } }
+    - id: stop
+      text: 见了清水就停手
+      tags: [patient]
+      effects: { self: { mood: 3 } }
+
+- id: pl_vil_kang_back
+  kind: solo
+  stage: middle
+  where: grandma_yard
+  when: [780, 1320]
+  hint: 屋门虚掩着。
+  weight: 4
+  requires: { minAge: 33 }
+  title: 炕席底下
+  text: 炕席卷着立在墙角。炕上压着一张粮票，一只小孩的凉鞋，鞋带是后缝的。
+  options:
+    - id: take
+      text: 把凉鞋装进包里
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: back
+      text: 原样压回去
+      tags: [patient]
+      effects: { self: { mood: 3 } }
+    - id: sweep
+      text: 把炕扫了一遍
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -5 } }
+
+- id: pl_vil_field_back
+  kind: mirror
+  stage: middle
+  where: cornfield
+  when: [540, 1080]
+  hint: 地头有人招手。
+  weight: 4
+  requires: { minAge: 33 }
+  title: 地头
+  text: 地包给了别人，地头那棵歪脖子树还在。树下有人招手：城里回来的吧，掰两穗带上。
+  options:
+    - id: take
+      text: 掰两穗
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: help
+      text: 帮着掰完一垄
+      tags: [responsible]
+      effects: { self: { body: 1, energy: -10 } }
+  resonance:
+    take:
+      text: 一人掰了两穗。走出去老远，两个人胳膊上都是一道一道的红。
+      memory: 一道一道的红
+      bond: { sync: 3, close: 2 }
+    help:
+      text: 一垄掰到头，那人说，你俩小时候来过吧，那回踩倒我半垄苗。
+      memory: 半垄苗
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个掰了两穗就走，一个钻进了地里。出来的时候，天已经擦黑了。
+    bond: { close: 0 }
+
+- id: pl_vil_ground_back
+  kind: mirror
+  stage: middle
+  where: threshing
+  when: [1140, 1320]
+  hint: 晒场上没有灯。
+  weight: 4
+  requires: { minAge: 33 }
+  title: 晒场
+  text: 晒场铺了水泥，停着两辆农用车。天黑以后没有灯，星星比城里多出一倍。
+  options:
+    - id: lie
+      text: 在车斗里躺下看
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: count
+      text: 站着数
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+  resonance:
+    lie:
+      text: 两个人躺在车斗里，铁板是凉的。谁也没提那块白布挂在哪两棵树中间。
+      memory: 凉的铁板
+      bond: { sync: 3, close: 2 }
+    count:
+      text: 两个人仰着脖子数，数到四十几就乱了。小时候也是数到这儿乱的。
+      memory: 数到四十几
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 一个躺下了，一个站着。躺着的说，你挡着我那一块了。
+    bond: { close: 0 }

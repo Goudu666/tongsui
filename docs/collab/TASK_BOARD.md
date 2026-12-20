@@ -99,7 +99,7 @@
 | `T-GP-01` | 街景双人快捷互动与挥手/呼唤 Ping（Spec 1） | `[CODEX]` | `server/src/main.ts`, `client/scripts/net/protocol.gd`, `client/scripts/net/lifeline_client.gd`, `client/scripts/ui/**` | `PROTOCOL_VERSION=11` / `OP.EMOTE=33` | `PR_OPEN` | #128 已实现六种手势、跨图提示和单机回礼 |
 | `T-GP-02` | 阶段「拉钩约定」核心规则与存档升级（Spec 2） | `[CODEX]` + `[CLAUDE]` | `server/src/promise.ts`（新）, `server/src/save.ts`, `server/src/sim.ts`, `client/scripts/ui/{life_scroll,day_card}.gd` | 预约 `LIFE_VERSION=11` | `TODO` | 可选字段 `LifeState.promises`，零破坏旧机器人校准，长卷盖印 |
 | `T-GP-03` | 结局长卷一生回放 | `[CLAUDE]` | 音频、`client/scripts/main.gd`, `client/scripts/ui/life_scroll.gd`, 回放 UI | 无 | `DONE` | 已随 PR **`#124`** 合入 `main`（`17b4db2`） |
-| `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `TODO` | 前置 `#124` 已合入；源头见 `docs/JUICE.md §以后`（注意避开 `#126` 对 `juice.gd` 的活跃改动） |
+| `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `PR_OPEN` | 对门赶到时单独盖印，见 #132、#128 |
 | `T-GP-05` | 关口纸带本事「提前预告」（18 岁起提前露一回，Spec 5） | `[CLAUDE]` / `[CODEX]` | `server/src/skill.ts`, `client/scripts/ui/goal_panel.gd` | `#119` | `TODO` | 源头见 `docs/SKILLS.md §八` |
 | `T-GP-06` | 成年期节奏优化评估与调参（45 岁前空日子过稀，Spec 5） | `[CODEX]` + `[CLAUDE]` | `content/rules.yaml` 或 `server/src/story.ts` + `tools/sprint.mjs` | `T-ENG-03` | `TODO` | 需先稳定 `sprint.mjs` 随机复现性再做 A/B |
 | `T-GP-07` | 需求圆表满格轻闪与整段 `worldFinish` 学成飘字 | `[CLAUDE]` | `client/scripts/ui/{hud,juice}.gd`, `server/src/world.ts` | `#119` | `TODO` | 见 `docs/JUICE.md §以后` 与 `docs/SKILLS.md §八` |
@@ -114,7 +114,7 @@
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-CNT-01` | 文档对齐现状（README / TECH / `docs` 索引 / CONTRIBUTING / 6 ADR / `protocol.gd` 注释） | `[CLAUDE]` | `README.md`, `docs/TECH.md`, `CONTRIBUTING.md`, `docs/adr/**`, `client/scripts/net/protocol.gd`（注释） | 无 | `DONE` | 随 #123 合入 |
 | `T-CNT-02` | 小时候学的四样本事：字、琴、算盘、长跑 | `[CLAUDE]` | `content/**`, `server/src/**`, `client/scripts/**`, `docs/SKILLS.md` | `#121` | `PR_OPEN` | #128 已接入 #119 的四项本事并补齐下文 |
-| `T-CNT-03` | Wave 1 新 3D 地图专属事件扩充（`park`, `seaside`, `village`） | `[CLAUDE]` | `content/events/places/{park,seaside,village}.yaml`, 生成产物 | `#119` | `TODO` | 按 Spec 5 规范，必过 `npm run lint:text` 与 `variety.mjs` |
+| `T-CNT-03` | Wave 1 新 3D 地图专属事件扩充（`park`, `seaside`, `village`） | `[CLAUDE]` | `content/events/places/{park,seaside,village}.yaml`, 生成产物 | `#119` | `PR_OPEN` | 公园、海边和乡下增加 14 件事，含两次成年返程。见 #132、#128 |
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, 生成产物 | `T-CNT-03` | `TODO` | 按 Spec 5 规范，注意 `old` 阶段正文 ≤ 30 字上限 |
 | `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `TODO` | 见 `docs/SKILLS.md §八`（外语/电脑/会计证/等级证/太极） |
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `TODO` | 严守克制白描，不抒情、不用烂梗 |

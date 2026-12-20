@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "bc1ef4b91bba",
+ "version": "e11bab318f9f",
  "events": [
   {
    "id": "m_rise",
@@ -57930,6 +57930,313 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "out_sea_back",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": "hallway",
+   "when": [
+    390,
+    600
+   ],
+   "hint": "楼道里靠着个旅行包。",
+   "requires": {
+    "minAge": 23,
+    "maxAge": 28
+   },
+   "title": "攒下的假",
+   "text": "一个旅行包靠在楼道的暖气片上，拉链上没拴游泳圈。有人攒了三天假，够去一趟海边，车是早上八点的。",
+   "options": [
+    {
+     "id": "invite",
+     "text": "拉上对门一块儿去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "goto": "seaside"
+     }
+    },
+    {
+     "id": "go",
+     "text": "一个人去看看海",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "goto": "seaside"
+     }
+    },
+    {
+     "id": "follow",
+     "text": "请得下假就跟着去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "tagAlong": [
+       "invite"
+      ]
+     }
+    },
+    {
+     "id": "stay",
+     "text": "假留着，这回不去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "invite": {
+     "text": "两个人同时开的口，说的是同一趟车。到了才发现，订的还是那家招待所。",
+     "memory": "同一趟车",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "go": {
+     "text": "沙滩上远远走过来一个人，走近了才认出是对门。两个人谁也没说自己要来。",
+     "memory": "沙滩上走过来的人",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "follow": {
+     "text": "两个人都等着对方先开口。八点，楼下那辆车开走了。",
+     "memory": "开走的车",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    },
+    "stay": {
+     "text": "两张假条都没递上去。晚上在楼顶坐了一会儿，说起小时候谁先下的水。",
+     "memory": "没递的假条",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个说去，一个说再看看。旅行包在楼道里又靠了一天。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": [
+    {
+     "pair": [
+      "invite",
+      "follow"
+     ],
+     "text": "一个刚说「去不去」，一个已经在问请几天假。车上两个人挤着一个窗口，和小时候一样。",
+     "memory": "还是一个窗口",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "out_village_back",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 12,
+   "where": "hallway",
+   "when": [
+    390,
+    600
+   ],
+   "hint": "楼道里有人捎来一把钥匙。",
+   "requires": {
+    "minAge": 33,
+    "maxAge": 42,
+    "either": {
+     "flags": [
+      "saw_village"
+     ]
+    }
+   },
+   "title": "老院的钥匙",
+   "text": "乡下捎来一把钥匙。有一家的老院子空了两年，开春要翻盖，翻之前回去看一眼。",
+   "options": [
+    {
+     "id": "invite",
+     "text": "叫上对门一块儿回去",
+     "requires": {
+      "flags": [
+       "saw_village"
+      ]
+     },
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "goto": "village"
+     }
+    },
+    {
+     "id": "go",
+     "text": "自己回去一趟",
+     "requires": {
+      "flags": [
+       "saw_village"
+      ]
+     },
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "goto": "village"
+     }
+    },
+    {
+     "id": "follow",
+     "text": "陪着走一趟",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "tagAlong": [
+       "invite"
+      ]
+     }
+    },
+    {
+     "id": "stay",
+     "text": "钥匙先收着",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "invite": {
+     "text": "两家小时候去的是同一个村。两把钥匙，开的是隔着一道矮墙的两个院子。",
+     "memory": "一道矮墙",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "go": {
+     "text": "长途车上，隔着过道坐的是对门。两个人各攥着一把钥匙，都笑了。",
+     "memory": "过道两边",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "follow": {
+     "text": "两个人都说陪着走一趟，说完才想起来，钥匙不在自己手里。",
+     "memory": "钥匙在谁手里",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    },
+    "stay": {
+     "text": "钥匙收进了抽屉。两个人在楼道里说了一会儿压水井，说到水是甜的。",
+     "memory": "水是甜的",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个说这礼拜就走，一个说等忙完这阵。钥匙在窗台上搁到了入冬。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": [
+    {
+     "pair": [
+      "invite",
+      "follow"
+     ],
+     "text": "一个拿着钥匙，一个拎着两兜子东西。到了村口才想起来，院里没人，东西没处送。",
+     "memory": "没处送的两兜子",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   ]
+  },
+  {
    "id": "sv_river_ball",
    "kind": "solo",
    "stage": "teen",
@@ -77959,6 +78266,299 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "pl_pk_lap",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": "lake_path",
+   "when": [
+    390,
+    480
+   ],
+   "hint": "环湖路上有人快走。",
+   "requires": {
+    "minAge": 46
+   },
+   "title": "一千二百步",
+   "text": "环湖一圈一千二百步。走到一半，一个比你大十来岁的甩着胳膊，从后头超了过去。",
+   "options": [
+    {
+     "id": "chase",
+     "text": "跟上去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你跟了半圈。他回头冲你一点头，又甩开了。"
+    },
+    {
+     "id": "own",
+     "text": "照自己的步子走",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走完一圈，那人已经在亭子里压上腿了。"
+    },
+    {
+     "id": "count",
+     "text": "接着数步数",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "数到一千一百九十七。少的那三步，不知落在哪儿。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_pk_plate",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": "lake_path",
+   "when": [
+    390,
+    1110
+   ],
+   "hint": "长椅背上钉着块铜牌。",
+   "requires": {},
+   "title": "铜牌",
+   "text": "长椅背上钉着一小块铜牌，刻着两个名字。漆是新刷的。",
+   "options": [
+    {
+     "id": "sit",
+     "text": "坐下",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "read",
+     "text": "念出声来",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "sit": {
+     "text": "两个人坐在两个名字底下，谁也没回头看。",
+     "memory": "两个名字底下",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    },
+    "read": {
+     "text": "两个人念的是同一个名字，念完互相看了一眼。",
+     "memory": "同一个名字",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个坐下了，一个还在念。念到第二个名字，声音小了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_pk_kite",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": "park_gate",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": "门口有人放风筝。",
+   "requires": {},
+   "title": "线轴",
+   "text": "放风筝的把线轴塞给你：帮我攥一会儿，我去去就回。",
+   "options": [
+    {
+     "id": "hold",
+     "text": "攥着不动",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那人回来，说，你这手比我稳。"
+    },
+    {
+     "id": "let",
+     "text": "放出去一截",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "风筝往上蹿了一截，线轴在你手里直转。"
+    },
+    {
+     "id": "reel",
+     "text": "往回收两圈",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "收了两圈，风筝低下头，又自己抬起来。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_pk_boat",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": "lake_path",
+   "when": [
+    540,
+    1020
+   ],
+   "hint": "租船的冲这边招手。",
+   "requires": {},
+   "title": "救生衣",
+   "text": "租船的说，两位加起来一百多岁了，上船得穿救生衣。",
+   "options": [
+    {
+     "id": "wear",
+     "text": "穿上",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "argue",
+     "text": "跟他讲讲理",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "wear": {
+     "text": "两件橘红的救生衣，一人一件。船蹬到湖心，谁也没舍得脱。",
+     "memory": "橘红的救生衣",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    },
+    "argue": {
+     "text": "两个人一人一句，把租船的讲笑了。救生衣还是穿上了。",
+     "memory": "讲笑了",
+     "bond": {
+      "sync": 2,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个穿上了，一个还在讲理。船在岸边等了一刻钟。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
    "id": "pl_pr_board",
    "kind": "mirror",
    "stage": "childhood",
@@ -79988,6 +80588,328 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "pl_sea_flag",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 4,
+   "where": "sand",
+   "when": [
+    540,
+    1080
+   ],
+   "hint": "沙滩上还插着那面红旗。",
+   "requires": {
+    "minAge": 23
+   },
+   "title": "那面红旗",
+   "text": "沙滩上还插着一面红旗，救生员换了人。小时候不让过的那条线，现在水刚没到腰。",
+   "options": [
+    {
+     "id": "past",
+     "text": "游过那面旗",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stand",
+     "text": "就站在旗这边",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "past": {
+     "text": "两个人游过了旗，回头看，岸上的哨子冲着你们响了三声。",
+     "memory": "三声哨子",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "stand": {
+     "text": "两个人站在齐腰的水里，谁也没往前。一个浪过来，都往上蹦了一下。",
+     "memory": "往上蹦了一下",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个游过了旗，一个站在旗这边喊。喊的什么，浪盖住了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_sea_pier_back",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 4,
+   "where": "pier",
+   "when": [
+    900,
+    1200
+   ],
+   "hint": "栈桥头有人收竿。",
+   "requires": {
+    "minAge": 23
+   },
+   "title": "栈桥头",
+   "text": "栈桥头有人收竿，桶里两条，小的那条照旧扔回了海里。远处过一条货轮。",
+   "options": [
+    {
+     "id": "count",
+     "text": "数它的窗户",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sit",
+     "text": "坐到它看不见",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "count": {
+     "text": "一个数窗户，一个数烟囱，和小时候正好换了个儿。",
+     "memory": "换了个儿",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "sit": {
+     "text": "船看不见了，两个人还坐着。钓鱼的收了摊，把马扎留给了你们。",
+     "memory": "钓鱼的马扎",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个数到第十九个窗户，一个说别数了。船拐了个弯，数也没数完。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_sea_stall_back",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 4,
+   "where": "sea_street",
+   "when": [
+    390,
+    1080
+   ],
+   "hint": "贝壳摊还在老地方。",
+   "requires": {
+    "minAge": 23
+   },
+   "title": "五块一串",
+   "text": "海街的贝壳摊还在老地方，一串涨到了五块。摆摊的问你，挂门上还是送人。",
+   "options": [
+    {
+     "id": "door",
+     "text": "买一串挂自家门上",
+     "cost": 1,
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "贝壳挂上了门。风从楼道里过，响了一夏天。"
+    },
+    {
+     "id": "gift",
+     "text": "买一串带给对门",
+     "cost": 1,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "对门接过去掂了掂，说，比小时候那串沉。"
+    },
+    {
+     "id": "look",
+     "text": "拿起来听了听",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "里头还是那个声音。你把它搁回了摊上。"
+    },
+    {
+     "id": "ask",
+     "text": "问原来摆摊的那位",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摆摊的说，那是我妈，在家带孙子呢。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_sea_inn_back",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 4,
+   "where": "inn",
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": "招待所的窗户开着一扇。",
+   "requires": {
+    "minAge": 23
+   },
+   "title": "十点停水",
+   "text": "招待所的热水还是十点停。床单换了花色，隔着一堵墙，听得见的还是浪。",
+   "options": [
+    {
+     "id": "window",
+     "text": "开着窗睡",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后半夜起了风，窗帘鼓起来，又贴回去。"
+    },
+    {
+     "id": "beach",
+     "text": "下楼再去看一眼",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沙滩上没有人。你的脚印，潮水抹了一半。"
+    },
+    {
+     "id": "call",
+     "text": "给家里打个电话",
+     "cost": 1,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈在电话里问，沙子还硌不硌脚。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "pl_st_icebox",
    "kind": "mirror",
    "stage": "childhood",
@@ -81172,6 +82094,307 @@ var CONTENT: Content = {
    },
    "dissonance": {
     "text": "散场了，全村人扛着板凳往回走。两个人在村口槐树底下碰上，互相摘着对方身上的麦秸。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_vil_pump_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 4,
+   "where": "grandma_yard",
+   "when": [
+    390,
+    780
+   ],
+   "hint": "院里的压水井锈住了。",
+   "requires": {
+    "minAge": 33
+   },
+   "title": "引水",
+   "text": "压水井锈住了。墙根有半瓢雨水，倒进去压了十几下，出来的水先黄后清。",
+   "options": [
+    {
+     "id": "drink",
+     "text": "接一捧喝了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "水是凉的，还是有点甜。你又接了一捧。"
+    },
+    {
+     "id": "scrub",
+     "text": "把院里的缸刷出来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "缸刷出来了，缸底有一道裂，是早先就有的。"
+    },
+    {
+     "id": "stop",
+     "text": "见了清水就停手",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "井把上的锈蹭了你一手，在裤子上擦不掉。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_vil_kang_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 4,
+   "where": "grandma_yard",
+   "when": [
+    780,
+    1320
+   ],
+   "hint": "屋门虚掩着。",
+   "requires": {
+    "minAge": 33
+   },
+   "title": "炕席底下",
+   "text": "炕席卷着立在墙角。炕上压着一张粮票，一只小孩的凉鞋，鞋带是后缝的。",
+   "options": [
+    {
+     "id": "take",
+     "text": "把凉鞋装进包里",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "凉鞋只有巴掌长。另一只，哪儿都没找着。"
+    },
+    {
+     "id": "back",
+     "text": "原样压回去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "粮票压在鞋底下。你把炕席也照原样立好了。"
+    },
+    {
+     "id": "sweep",
+     "text": "把炕扫了一遍",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "扫出来一小堆土，还有两粒玉米。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "pl_vil_field_back",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 4,
+   "where": "cornfield",
+   "when": [
+    540,
+    1080
+   ],
+   "hint": "地头有人招手。",
+   "requires": {
+    "minAge": 33
+   },
+   "title": "地头",
+   "text": "地包给了别人，地头那棵歪脖子树还在。树下有人招手：城里回来的吧，掰两穗带上。",
+   "options": [
+    {
+     "id": "take",
+     "text": "掰两穗",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "help",
+     "text": "帮着掰完一垄",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "take": {
+     "text": "一人掰了两穗。走出去老远，两个人胳膊上都是一道一道的红。",
+     "memory": "一道一道的红",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "help": {
+     "text": "一垄掰到头，那人说，你俩小时候来过吧，那回踩倒我半垄苗。",
+     "memory": "半垄苗",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个掰了两穗就走，一个钻进了地里。出来的时候，天已经擦黑了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_vil_ground_back",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 4,
+   "where": "threshing",
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": "晒场上没有灯。",
+   "requires": {
+    "minAge": 33
+   },
+   "title": "晒场",
+   "text": "晒场铺了水泥，停着两辆农用车。天黑以后没有灯，星星比城里多出一倍。",
+   "options": [
+    {
+     "id": "lie",
+     "text": "在车斗里躺下看",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "站着数",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "lie": {
+     "text": "两个人躺在车斗里，铁板是凉的。谁也没提那块白布挂在哪两棵树中间。",
+     "memory": "凉的铁板",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "count": {
+     "text": "两个人仰着脖子数，数到四十几就乱了。小时候也是数到这儿乱的。",
+     "memory": "数到四十几",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个躺下了，一个站着。躺着的说，你挡着我那一块了。",
     "bond": {
      "close": 0
     },

@@ -6,6 +6,7 @@ extends CanvasLayer
 ##          连着几张，声音按五声音阶往上走。TA 长的分在 TA 头上小一号地冒一下，不飞。
 ##          做的是带孩子的事（did 带 k）：长的是孩子，飘「孩子 心智 +3」，飞进 HUD 上孩子那张小牌。
 ##   搭伴   两个人搭伴做完的那件事，飘字之前先在两个人中间砸一方「搭伴」的印（有倍率就写倍率）。
+##          这一份要是对门后来赶上、补给你的（did 带 j），印上写「TA 来了」，底下错出一道 TA 的颜色，多停一会儿，再挂一颗高音。
 ##   门路   人际圈子（content/circle.yaml）：did 带 tie（这一回认下了一个门路）就在人头上盖一张墨色的「门路 · 老师记住你了」，
 ##          停得久一点、配一声大印；带 tp（还在攒）就冒一张小字「帮老师 3/6」。都不飞（门路不是格子里的数）。
 ##   成长账 每个日子记一个点（两个人的三项），存在 user://growth/<人生线>.json：
@@ -26,6 +27,10 @@ const STAGE_OF_AGE := [[3, "childhood"], [12, "teen"], [18, "young"], [30, "midd
 ## 五声音阶（D 宫）：连着长的几下一个比一个高
 ## 有 did 的时候，飘字等这么久再出来（钟从 f 拨到 t 0.9 秒）
 const DID_LEAD := 0.95
+## 「TA 来了」那方印比普通搭伴多停这么久
+const CAME_HOLD := 0.35
+## 「TA 来了」四个字比「搭伴」宽，印框跟着加宽（普通的是 150）
+const CAME_WIDTH := 210.0
 const SCALE := [1.0, 1.1225, 1.2599, 1.4983, 1.6818, 2.0, 2.245, 2.52]
 
 var main: Node
@@ -290,8 +295,9 @@ func _burst(stats: Dictionary, money: float, bond: Dictionary, fresh_did: bool, 
 	var delay := DID_LEAD if fresh_did and not bool(did.get("j", false)) else 0.0  # j：对门后赶上来补的搭伴，那边不拨钟，不用等
 	if together and grew:
 		var mult := float(did.get("b", 0.0)) if fresh_did else 0.0
-		_stamp_together(mult, delay)
-		delay += 0.62  # 印先砸下来、开始淡了，字再印出来
+		var came := fresh_did and bool(did.get("j", false))
+		_stamp_together(mult, delay, came)
+		delay += 0.62 + (CAME_HOLD if came else 0.0)  # 印先砸下来、开始淡了，字再印出来
 	if not items.is_empty():
 		_pop_items(me, items, delay, true)
 	if fresh_did:
@@ -495,7 +501,14 @@ func _landed(key: String, amount: int, role: String) -> void:
 	_combo_i += 1
 
 
-func _stamp_together(mult: float, lead := 0.0) -> void:
+## 两个人中间那方印上写什么：[上面一行, 下面一行]。
+## came：这一份不是自己做出来的，是对门后来赶上、补给你的（did.j）。那一下值得单说一句「TA 来了」
+static func stamp_words(mult: float, came: bool) -> Array:
+	var bottom := ("×%.1f" % mult) if mult > 1.01 else "长得快"
+	return ["TA 来了" if came else "搭伴", bottom]
+
+
+func _stamp_together(mult: float, lead := 0.0, came := false) -> void:
 	var a: Variant = _head(_role())
 	var b: Variant = _head(_other())
 	if a == null:
@@ -503,14 +516,26 @@ func _stamp_together(mult: float, lead := 0.0) -> void:
 	var at: Vector2 = a if b == null else (a + b) / 2.0
 	at.x = clampf(at.x, 120.0, main.ui.size.x - 120.0)
 	at.y = clampf(at.y - 150.0, 440.0, main.ui.size.y - 260.0)
+	var words := stamp_words(mult, came)
 	var s := Stamp.new()
-	s.top = "搭伴"
-	s.bottom = ("×%.1f" % mult) if mult > 1.01 else "长得快"
+	s.top = words[0]
+	s.bottom = words[1]
 	s.color = P.OVERLAP
+	if came:
+		# 两色错版：TA 的颜色压在底下偏出来一点，印多停一会儿
+		s.under = P.role_color(_other())
+		s.hold = 0.4 + CAME_HOLD
+		s.size.x = CAME_WIDTH
+		s.pivot_offset = s.size / 2.0
 	add_child(s)
 	s.play(at, lead, func():
 		cue("seal", -4.0)
-		_shake = 0.18)
+		_shake = 0.18
+		if came:
+			# 印砸下来以后再挂一颗清亮的高音（过线那一声拿高八度放，不添新的声音文件）
+			var tw := create_tween()
+			tw.tween_interval(0.22)
+			tw.tween_callback(func(): cue("pass", -9.0, 2.0)))
 
 
 ## 开始做一件事：脚下一圈墨晕开
@@ -732,6 +757,8 @@ class Stamp extends Control:
 	var top := ""
 	var bottom := ""
 	var color := P.OVERLAP
+	var under := Color(0, 0, 0, 0)  ## 错版的底色（「TA 来了」用对门的颜色）；不透明才画
+	var hold := 0.4               ## 砸下来以后停多久再淡
 	var _since := -1.0
 
 	func _init() -> void:
@@ -754,7 +781,7 @@ class Stamp extends Control:
 			on_hit.call())
 		tw.tween_property(self, "scale", Vector2.ONE * 1.06, 0.06)
 		tw.tween_property(self, "scale", Vector2.ONE, 0.1)
-		tw.tween_interval(0.4)
+		tw.tween_interval(hold)
 		tw.tween_property(self, "modulate:a", 0.0, 0.35)
 		tw.parallel().tween_property(self, "position:y", position.y - 30.0, 0.4)
 		tw.tween_callback(queue_free)
@@ -767,6 +794,10 @@ class Stamp extends Control:
 	func _draw() -> void:
 		var f := P.font()
 		var r := Rect2(Vector2(16, 16), size - Vector2(32, 32))
+		if under.a > 0.0:
+			var off := Rect2(r.position + Vector2(7, 6), r.size)
+			draw_rect(off, Color(under, 0.22))
+			draw_rect(off, Color(under, 0.9), false, 5.0)
 		draw_rect(r, Color(P.PAPER, 0.9))
 		draw_rect(r, Color(color, 0.14))
 		draw_rect(r, color, false, 6.0)

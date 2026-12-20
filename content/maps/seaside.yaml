@@ -35,26 +35,40 @@ npcs:
   - id: shell_seller
     name: 卖贝壳的
     at: 360
-    eras: [ childhood, teen ]
+    eras: [ childhood, teen, young, middle ]
     lines:
       default:
         - 一串一块，挂门上，风一吹就响。
         - 这个大的是海螺，搁耳朵上听听。
         - 回去给同学带一串？
+      # 长大以后再来（events/outside.yaml 的 out_sea_back）：摊还在老地方，摆摊的换了一辈
+      young:
+        - 五块一串，不讲价。
+        - 原先摆摊的是我妈，在家带孙子呢。
+        - 这个大的是海螺，搁耳朵上听听。
+      middle:
+        - 五块一串，不讲价。
+        - 这个大的是海螺，搁耳朵上听听。
   - id: lifeguard
     name: 救生员
     at: 1300
-    eras: [ childhood, teen ]
+    eras: [ childhood, teen, young, middle ]
     slots: [ am, pm, evening ]
     lines:
       default:
         - 别过那面红旗。
         - 小孩儿套上圈再下去。
         - 起浪了，往回游。
+      young:
+        - 大人也一样，别过那面红旗。
+        - 起浪了，往回游。
+      middle:
+        - 大人也一样，别过那面红旗。
+        - 起浪了，往回游。
   - id: angler
     name: 栈桥上钓鱼的
     at: 3050
-    eras: [ childhood, teen ]
+    eras: [ childhood, teen, young, middle ]
     lines:
       default:
         - 别跺脚，鱼听得见。
@@ -62,7 +76,7 @@ npcs:
   - id: inn_clerk
     name: 招待所的服务员
     at: 3300
-    eras: [ childhood, teen ]
+    eras: [ childhood, teen, young, middle ]
     slots: [ evening, night ]
     lines:
       default:

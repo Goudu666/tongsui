@@ -1845,6 +1845,8 @@ func _show_goal_detail() -> void:
 		var row := {"id": k, "text": P.STAT_NAME[k], "by": "", "unit": "分", "have": _points(mine_stats[k]), "need": 0, "ok": true}
 		right.add_child(GoalRow.new(row, float(_points(their_stats[k])) if their_stats.has(k) else -1.0, my_c, their_c))
 	_label(right, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(names.get(_other(), "TA")), 28, P.INK_SOFT)
+	# 往后哪道关认哪样本事、这阵子就能去学（眼前这道关的写在左边它那几条线底下）
+	GoalPanel.build_soon(right, _skills_soon(), my_c)
 	_gap(right, 6)
 	_primary(right, "知道了", _close_modal)
 	_gap(modal_body, 4)
@@ -2286,6 +2288,10 @@ func _on_log_entries(data: Dictionary) -> void:
 			# 今天的时间花在哪、长了多少、朝下一道关挪了几分、照这样还要几个日子（day_card.gd）
 			DayCard.build(page, e, my_role, _other(), names, side)
 			day_card = page
+			# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
+			var soon := _skills_soon(1)
+			if not soon.is_empty():
+				_label(side if side != null else page, GoalPanel.soon_line(soon[0]), P.FS_CAPTION, P.INK_MID)
 			if desk != null:
 				_label(page, "早上，信到了。", 32, P.role_color(_other()))
 				for l in letters:
@@ -2534,7 +2540,8 @@ func _show_growth() -> void:
 
 
 ## 「本事」那一页要摆的东西（纯数据，单测 unit_day.gd）。content 是整份内容，view 是服务器 WORLD.skills[我]，age 是现在几岁。
-## 返回 { got: [{ id, name, can }], open: [{ id, name, where, label, n, times, fee, per, use }], later: [{ id, name, age, where }] }
+## 返回 { got: [{ id, name, can }], open: [{ id, name, where, label, n, times, fee, per, use, use_at }], later: [{ id, name, age, where }] }
+## （use_at：学成了挪的那道关在后头排第几近，0 最近；服务器 skills.use 的键是按关口从近到远放的。没有是 -1）
 ## （fee 是头一回要交的学费，per 是每一回另花的钱，像夜校一回一块）：
 ##   got    学到手的，按内容表的先后
 ##   open   现在学得了的（服务器说开着的课）；一样本事几处都教，挑学完一共花得最少的那处（下河不要钱，少年宫一回两块）
@@ -2573,7 +2580,7 @@ static func skills_page(content: Dictionary, view: Dictionary, age: int) -> Dict
 				var total := float(lr[2]) + per * maxf(0.0, float(lr[1]) - float(lr[0]))
 				if best.is_empty() or total < float(best.total):
 					best = {"total": total,"id": id, "name": str(sk.get("name", "")), "where": str(where_of[aid]), "label": str(act.get("label", "")),
-						"n": float(lr[0]), "times": int(lr[1]), "fee": float(lr[2]), "per": per, "use": ""}
+						"n": float(lr[0]), "times": int(lr[1]), "fee": float(lr[2]), "per": per, "use": "", "use_at": -1}
 				continue
 			var rq: Dictionary = act.get("requires") if act.get("requires") is Dictionary else {}
 			var from_age := int(rq.get("minAge", 0))
@@ -2584,6 +2591,7 @@ static func skills_page(content: Dictionary, view: Dictionary, age: int) -> Dict
 			var u: Variant = use.get(id)
 			if u is Array and u.size() >= 3 and int(u[1]) < 0:
 				best.use = "「%s」低 %d %s" % [str(u[0]), -int(u[1]), str(u[2])]
+				best.use_at = use.keys().find(id)
 			out.open.append(best)
 		elif soonest >= 0:
 			out.later.append({"id": id, "name": str(sk.get("name", "")), "age": soonest, "where": soon_where})
@@ -2612,6 +2620,15 @@ static func skills_how(o: Dictionary, money: float) -> String:
 
 ## 「本事」那一页（菜单里点开）：学到手的、现在学得了的（在哪儿、几回、多少钱、学成了哪道关低几分）、再大一些才学得了的。
 ## 课原来要走到点位上打开菜单才看得见；这一页把它们摆在一张纸上，人才好盘算这几年学什么
+## 往后用得着、现在就学得了的本事（GoalPanel.soon_list）：纸带详情摆两样，收工页说一样
+func _skills_soon(limit := 2) -> Array:
+	if world == null:
+		return []
+	var mine: Variant = _dict(last_world.get("goals")).get(my_role)
+	var title := str(mine.get("title", "")) if mine is Dictionary and not bool(mine.get("wish", false)) else ""
+	return GoalPanel.soon_list(skills_page(content, _dict(_dict(last_world.get("skills")).get(my_role)), world.age), title, world.age, limit)
+
+
 func _show_skills() -> void:
 	if modal.visible or world == null:
 		return

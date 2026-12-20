@@ -166,6 +166,67 @@ static func skill_text(line: Dictionary) -> String:
 	return out
 
 
+## 往后用得着的本事（docs/SKILLS.md 第八节「提前说」）：现在就学得了、学成了挪的是后头哪道关的线。
+## 纸带上只摆眼前这一道关，成年以后一道关前头只有两三个日子，等它摆出来再去学就晚了。
+## page 是 main.gd 的 skills_page()（open 里在学的排前头）；goal_title 是眼前这道关的名字：它认的本事已经写在它那几条线底下，这里不重复。
+## age 不到十八不说（小时候的课日子密，按钮上那句就够了）。最多 limit 样：上到一半的排前头，再按那道关的远近
+static func soon_list(page: Dictionary, goal_title: String, age: int, limit := 2) -> Array:
+	var out: Array = []
+	if age < 18:
+		return out
+	var list: Variant = page.get("open")
+	if not list is Array:
+		return out
+	for o in list:
+		if not o is Dictionary:
+			continue
+		var use := str(o.get("use", ""))
+		if use == "" or (goal_title != "" and use.begins_with("「%s」" % goal_title)):
+			continue
+		out.append(o)
+	# 上到一半的先说，再按关口的远近（use_at 小的近）：三十岁的人先看见「成家」认的，再是「七十」认的
+	out.sort_custom(func(a, b):
+		if (float(a.get("n", 0)) > 0.0) != (float(b.get("n", 0)) > 0.0):
+			return float(a.get("n", 0)) > 0.0
+		return int(a.get("use_at", 0)) < int(b.get("use_at", 0)))
+	return out.slice(0, limit)
+
+
+## 上到第几回：「上了 2/4 回」，还没去过是「要上 4 回」
+static func soon_times(o: Dictionary) -> String:
+	var n := float(o.get("n", 0))
+	var times := int(o.get("times", 0))
+	if n > 0.0:
+		return "上了 %s/%d 回" % [str(int(round(n))) if absf(n - round(n)) < 0.05 else "%.1f" % n, times]
+	return "要上 %d 回" % times
+
+
+## 收工页上的一行：「往后：学成驾照，「挑大梁」低 3 分。驾校能学，要上 4 回。」
+static func soon_line(o: Dictionary) -> String:
+	if o.is_empty():
+		return ""
+	return "往后：学成%s，%s。%s能学，%s。" % [str(o.get("name", "")), str(o.get("use", "")), str(o.get("where", "")), soon_times(o)]
+
+
+## 点开纸带的那一栏：一样一行，名字后头跟着挪哪道关、在哪儿学、上到第几回。没有就什么都不摆
+static func build_soon(parent: Container, list: Array, color: Color) -> void:
+	if list.is_empty():
+		return
+	Kit.chip(parent, "往后用得着", P.INK)
+	for o in list:
+		if not o is Dictionary:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		parent.add_child(row)
+		var name := Kit.label(row, str(o.get("name", "")), P.FS_BODY, P.INK)
+		name.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		name.autowrap_mode = TextServer.AUTOWRAP_OFF  # 横排里会折行的字收到最窄，一个字一行
+		var how := Kit.label(row, "学成%s · %s，%s" % [str(o.get("use", "")), str(o.get("where", "")), soon_times(o)], P.FS_CAPTION, color.darkened(0.2) if float(o.get("n", 0)) > 0.0 else P.INK_SOFT)
+		how.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		how.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
 static func turns_text(turns: int) -> String:
 	return "就是今天" if turns <= 0 else "还有 %d 个日子" % turns
 

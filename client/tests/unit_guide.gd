@@ -48,6 +48,17 @@ func _route(c: Dictionary) -> void:
 	_check(Guide.route(map, home, "building").is_empty(), "人就在楼里：不指路")
 	var to_river := Guide.route(map, home, "river")
 	_check(str(to_river.get("id", "")) == "building.hall_down", "从家里去河边先下楼：%s" % to_river.get("id", "（没找到）"))
+	# 日程的箭头：那一点还在画面里不画；出了画面贴边，和别的圆撞了往下让
+	var view := Rect2(0, 0, 1920, 1080)
+	_check(Guide.duty_seat(view, Vector2(900, 500), [], Vector2.ZERO).is_empty(), "该走的出口在画面里：不贴箭头")
+	var right := Guide.duty_seat(view, Vector2(2600, 500), [], Vector2.ZERO)
+	_check(not right.is_empty() and not bool(right.left) and (right.at as Vector2) == Vector2(1810, 500), "出口在右边画面外：贴右边 %s" % right)
+	var left := Guide.duty_seat(view, Vector2(-300, 100), [], Vector2(80, 0))
+	_check(not left.is_empty() and bool(left.left) and (left.at as Vector2) == Vector2(190, 360), "出口在左边画面外：贴左边，让开刘海，不顶到 HUD 上 %s" % left)
+	var busy := Guide.duty_seat(view, Vector2(2600, 500), [Vector2(1810, 500), Vector2(1850, 600)], Vector2.ZERO)
+	_check((busy.at as Vector2) == Vector2(1810, 410), "那儿有主线的圆、下一格有对门的圆：往上让 %s" % busy)
+	var down1 := Guide.duty_seat(view, Vector2(2600, 500), [Vector2(1810, 500)], Vector2.ZERO)
+	_check((down1.at as Vector2) == Vector2(1810, 590), "那儿有主线的圆：往下让一格 %s" % down1)
 
 
 func _story_targets(c: Dictionary) -> void:

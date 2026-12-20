@@ -182,6 +182,9 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
   全影子的人生里各章硬塞的比例（被叫醒、撤下手上的事、被挪过去）：0 / 0 / 0 / 0 / 0 / 25 / 61（%）；章末躲不过的 0 / 0 / 0 / 0 / 0 / 25 / 100，人本来就在那张图上闲着的照常发生，不算硬塞（`PendingEvent.forced`）。五章以后一个日子是好几年，都是设计如此。
 - **写信**（`server/src/post.ts`，文字在 `content/letters.yaml`）：两个人在不同的片醒来时，外地邮局的信筒、楼下小卖部门口的邮筒能「写信」。一天一封，两句近况按写信的人在过的日子挑（念书、出国、当兵、上班、在家），一句结尾，按顺序轮着用，不吃随机数。第二天早上到（出国多一天），挂在「这一天过去了」那条日志的 `post` 上：收信的人心情 +6、两个人亲近 +1.5（天天写也只抵掉分在两片的生分的一半多，抵不平）；同一天两个人都写了，信在路上错过去（`crossed`），默契 +2。状态是 `LifeState.post / postSent`，可选、用到才建，不升存档版本；旧安装包不认识 `post` 就不画。
 - **孩子**（`server/src/family.ts`，设计见 `docs/FAMILY.md`，数在 `rules.yaml → family`）：事件结算以后、一天过完时 `kidSync`：有 `has_kid` 没孩子的人生一个（两口子共用一个、对门也拿 `has_kid`；只在这时多吃随机数）。带 `kid` 的行动长孩子不长自己，一回回（`worldActOnce`，`Did.k`、`Run.kr`）和整段（`worldFinish`）都接；搭伴倍率按 1.5 长在各自的孩子身上。孩子的关口（milestone 带 `kidAge`、不带 `age`）落在爹妈第一个没有自己关口的日子（`kidGateToday`），主线照排。算分时 `lifeKidBind` 把孩子属性挂在爹妈身上（不可枚举、不进存档），`lifeScore` 读 `kid_*`。纸带 `GoalView` 摆近的那道，另一道挂 `also`，孩子的那道 `kid: true`。WORLD 的 `actors[r].kid`（可选，没孩子不发），协议版本不动。存档 v9 补 `kids: []`。
+- **心愿**（`server/src/wish.ts` 和 `client/scripts/ui/wish_card.gd`，设计见 `docs/WISH.md`）：六十岁起每人几桩心愿，记在 `Person.wishes`（可选字段，存档不升版本）。`wishStep` 在做完一件事时记数（`worldActOnce` / `worldFinish` / `worldJoinLate`，所以 `worldFinish` 返回的是一组长卷）。纸带给人看的那一层走 `wishTape`（关口 + 挂着的心愿，或者关口过完以后的心愿），`lifeGoal` 照旧只认关口，影子和机器人不受影响。抽哪几桩不吃随机数。
+- **一个人过时对门的那个人**（`server/src/pal.ts`，话和数在 `content/pal.yaml`，设计见 `docs/PAL.md`）：电脑坐在对门的座位上，在 `matchLoop` 里每跳想一回，发的是和真人一样的消息（MOVE / ACT / CHOOSE / PASS / CANCEL …）。会约你、定了也还看着你、有自己的心愿；说的话记在 `PalState.say`（不进存档），随 WORLD 的 `actors[role].say` 发出去（可选字段）。网页版（`web/local.js`）开的也是这种线，没有另一份电脑。
+- **钱的写法**（`server/src/money.ts` 和 `client/scripts/ui/money.gd` 一对，设计见 `docs/MONEY.md`）：规则里的钱一个刻度不动，十八岁起给人看的数乘 300 按年写（200 → 「6 万」）。服务器照旧发原数、单位照旧 `"块"`，只有成句的那几句（锁着的路为什么走不了、学费不够、对门垫了多少）走 `moneyText`；客户端写钱一律走 `Money`。协议和存档都不动。
 - 客户端：`scene_art.gd` 只画眼前这一张（`client/art/scenes/<图>_<k>.png`，`tools/art/scenes.py` 印的），夜版 `print_light.gd` 换图时按 `anchors.json` 重烘灯。镜头竖着装下这一张，横着跟人走。
 - 分层：底图的天是透明的，后面是天空着色器、远景、中景（`client/art/layers/`，按人生阶段换年代，视差 0.1 / 0.32），前面是会晃的树（按季节换）和前景条（视差 1.4）、天气粒子（`weather.gd`）、夜版。夜版用 `<图>_mask.png` 少压天空，远景中景自己管夜色和亮灯。都只是画面，不进结算。
 - 光与空气（`world/atmos.gd` + `shaders/grade.gdshader`，z 68，夜版上面、互动点下面）：画印好以后最后罩一层，管「那天的光」——暗部偏冷亮部偏暖的分色调、清早傍晚对面楼投到街这边的斜影（上沿是一排楼的剪影，楼顶还被斜阳照着）、太阳那边的光柱和光里的尘、清早雨天贴地的雾、以「我」为中心的压角、下雨时马路上的倒影（只在 `atmos.ROAD` 里的图）。灯晕是夜版旁边的 `lamp_glow.gdshader`（同一张烘好的灯光图往上加，雨雪天晕大，`print_light.wet`）。前景条在这层上面（z 69），放大 1.8 倍、虚化压暗（`fore_dof.gdshader`），远景中景按 mip 偏移柔焦。屏幕只读一次、不要 mipmap（手机上每帧生成 mipmap 太贵；llvmpipe 上整层多 17% 帧时间，和夜版一张全屏差不多）。`atmos.enabled = false` 整层收起来。只是画面，不进结算。
@@ -260,6 +263,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `endings.yaml` | 结局：两个人的结局（pair）和每个人的一生小结（lives），按顺序匹配，最后一条兜底 |
 | `rules.yaml` | 数值规则：投胎预算、成长、衰老、检定、寿命、亲近（规则代码在 `server/src/growth.ts`，说明见 [GROWTH.md](GROWTH.md)）。`daily.flagDuty`：`{ 标记: { minAge?, maxAge?, until, label, rest? } }`，带着这个标记的人上学的日子日程拖到 `until`（只往后拖，拖了才换 `label`），歇着的日子换成 `rest`（一段日程，盖过 `restDuty`，点位上要有 `duty` 行动）；规则在 `server/src/outside.ts` |
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
+| `wishes.yaml` | 心愿：六十岁以后心里搁着的几桩事。每桩写它从这辈子哪件事来（`any` 标记）、去做哪几样事算数（`acts`）、要几回、了了和没了各一句。见 [WISH.md](WISH.md) |
+| `pal.yaml` | 一个人过时对门那个人说的话（八类，`{act}` 换成行动的名字）和约你、过来找你的几个可能。规则在 `server/src/pal.ts`，说明见 `docs/PAL.md` |
 | `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
 | `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |
 
@@ -341,6 +346,9 @@ npm run server:test      # 编译 + 投胎规则 + 60 条全影子人生 + 世�
                          # + 架构测试（arch.test.mjs）：版本握手与内容下载 / 坏消息 / 存档往返 / 剧情改了以后旧存档还能打开 /
                          #   出错回滚 / 单写者 / 两端契约（消息号、协议版本、年龄阶段表、走动限速这些两边各抄一份的东西有没有走样）
                          # + 下文测试（after.test.mjs）：各自的事选了以后日志里带下文和 got / 挂检定的照旧走检定 / 默契事件和关口不带 / 写完的阶段覆盖率不许掉
+                         # + 心愿（wish.test.mjs）：六十岁才有、同种子同一批、不吃随机数 / 一段记一回 / 和对门的那桩搭伴才算 / 了了以后再冒一桩 / 纸带、收工页、结局（WISH.md）
+                         # + 对门的那个人（pal.test.mjs）：话都在 pal.yaml / 约你（自己那桩、你那桩、随口约一天有数）、走到跟前再开口 / 定了也还看着你、一段只改一回主意 / 自己的心愿自己做
+                         # + 钱的写法（money.test.mjs）：十八岁起按年算 / 上万写万不进位 / 规则没动只有那句话变了 / 两端常数和例子对得上（MONEY.md）
 npm run balance          # 平衡模拟：机器人按真实规则过 1200 条人生，打印成长曲线、寿命、结局的分布（改了 rules.yaml 以后跑，见 GROWTH.md）
                          # + 接话测试（duet.test.mjs）：搭上了 / 猜 TA / 回话 / 存档修复 / 带猜测和回话的联机流程
                          # + 传承测试（legacy.test.mjs）：留下什么 / 再来一世的票和可复现 / 摆和挑 / 带上以后多了什么 / v5 存档升级 /

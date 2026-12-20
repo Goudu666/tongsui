@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 量一下对门的电脑有多「跟着你」：电脑替两个人过 N 世，数默契事件和关口上两个人选到一块儿的比例，按默契分档。
-// 跟着的那一份在 web/local.js 的 follow；不跟时按自己的性子选（影子的选法），本来就可能一样，这里量的是合起来的。
+// 跟着的那一份在 server/src/pal.ts 的 follow（网页版和安装包里一个人过用的是同一份）；不跟时按自己的性子选（影子的选法），本来就可能一样，这里量的是合起来的。
 //   node web/build.mjs build/web && node web/follow.mjs [几世，默认 16] [tongsui-local.js 路径]
 import { readFileSync } from "node:fs"; import vm from "node:vm";
 const code = readFileSync(process.argv[3] || new URL("../build/web/tongsui-local.js", import.meta.url).pathname, "utf8");

@@ -5,6 +5,7 @@ extends RefCounted
 ## 只管摆内容，弹窗和按钮由 main.gd 摆。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 
 ## 小签的先后：先是这个人（三项、运气），再是今天的状态，最后是钱和两个人之间
@@ -27,6 +28,11 @@ static func tags(got: Variant) -> Array:
 			continue
 		var v := float(got[k])
 		if is_zero_approx(v):
+			continue
+		if k == "money":
+			# 钱带单位，成年以后按年写（ui/money.gd）：「钱 −2 块」「钱 +2400 块」
+			if str(Money.parts(v)[0]) != "0":
+				out.append({"text": "%s %s" % [NAMES[k], Money.signed_text(v)], "up": v > 0})
 			continue
 		var num := ("%.1f" % absf(v)) if k in FINE and not is_equal_approx(absf(v), roundf(absf(v))) else str(int(roundf(absf(v))))
 		if num == "0":

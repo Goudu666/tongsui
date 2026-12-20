@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "5c8753af734a",
+ "version": "2482e89a8a3b",
  "events": [
   {
    "id": "m_rise",
@@ -29,7 +29,7 @@ var CONTENT: Content = {
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 9.3,
+     "min": 9,
      "requires": {
       "flags": [
        "job_desk"
@@ -91,7 +91,7 @@ var CONTENT: Content = {
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "job_pull"
@@ -142,7 +142,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "flags": [
        "job_teach"
@@ -436,7 +436,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 9,
+     "min": 8.8,
      "requires": {
       "flags": [
        "left_city"
@@ -527,7 +527,7 @@ var CONTENT: Content = {
      "score": {
       "mind": 1
      },
-     "min": 9.5,
+     "min": 9.2,
      "cost": 20,
      "requires": {
       "notFlags": [
@@ -652,7 +652,7 @@ var CONTENT: Content = {
       "body": 0.5,
       "mind": 0.5
      },
-     "min": 8.7,
+     "min": 8.5,
      "requires": {
       "notFlags": [
        "job_craft",
@@ -711,7 +711,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 8.6,
+     "min": 8.4,
      "cost": 25,
      "requires": {
       "flags": [
@@ -831,7 +831,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_desk",
@@ -876,7 +876,7 @@ var CONTENT: Content = {
       "charm": 0.6,
       "mind": 0.4
      },
-     "min": 9.6,
+     "min": 9.2,
      "requires": {
       "flags": [
        "job_pull",
@@ -914,7 +914,7 @@ var CONTENT: Content = {
       "mind": 0.7,
       "charm": 0.3
      },
-     "min": 8.6,
+     "min": 8.4,
      "requires": {
       "flags": [
        "job_teach",
@@ -1202,7 +1202,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.4,
+     "min": 9.1,
      "requires": {
       "flags": [
        "left_city",
@@ -1293,7 +1293,7 @@ var CONTENT: Content = {
       "charm": 0.3,
       "body": 0.3
      },
-     "min": 8.8,
+     "min": 8.6,
      "requires": {
       "notFlags": [
        "rank1",
@@ -1334,7 +1334,7 @@ var CONTENT: Content = {
       "charm": 0.7,
       "luck": 0.3
      },
-     "min": 8.9,
+     "min": 8.6,
      "requires": {
       "flags": [
        "rank1"
@@ -1382,7 +1382,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9.2,
+     "min": 9,
      "cost": 40,
      "requires": {
       "flags": [
@@ -6019,7 +6019,8 @@ var CONTENT: Content = {
       "flags": [
        "tie_street"
       ]
-     }
+     },
+     "after": "你在科长门口站了一会儿才敲门。苹果搁在了桌上。"
     },
     {
      "id": "no",
@@ -6034,7 +6035,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说没事没事，苹果硬是留在了你家门口。"
     },
     {
      "id": "apples",
@@ -6050,7 +6052,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "茶她没喝完。苹果兜的提手，在她手上勒出一道印。"
     }
    ],
    "resonance": null,
@@ -6095,7 +6098,8 @@ var CONTENT: Content = {
       "flags": [
        "tie_street"
       ]
-     }
+     },
+     "after": "你去问了。人事科的说，把材料先放这儿吧。"
     },
     {
      "id": "no",
@@ -6110,7 +6114,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把烟又揣回去，说，那不为难你了。"
     },
     {
      "id": "smoke",
@@ -6126,7 +6131,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两根烟抽完，他没再提那事，说了说孩子小时候。"
     }
    ],
    "resonance": null,
@@ -6386,7 +6392,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "一沓钱",
-   "text": "家里老人住了院。楼里知道了，这家五块那家十块，二门的婶子挨家收齐，装在信封里送上门。",
+   "text": "家里老人住了院。楼里知道了，这家一份那家一份，二门的婶子挨家收齐，装在信封里送上门。",
    "options": [
     {
      "id": "take",
@@ -6407,7 +6413,8 @@ var CONTENT: Content = {
        "tie_street"
       ],
       "money": 15
-     }
+     },
+     "after": "本子上记了十一户。信封你压在了枕头底下。"
     },
     {
      "id": "thank",
@@ -6430,7 +6437,8 @@ var CONTENT: Content = {
        "tie_street"
       ],
       "money": 15
-     }
+     },
+     "after": "敲到第七家，人家说，谁家没个事，快回医院去。"
     },
     {
      "id": "no",
@@ -6445,7 +6453,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "婶子攥着信封站在门口，说，这孩子，随他爸。"
     }
    ],
    "resonance": null,
@@ -6679,7 +6688,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "红包捎去了。捎回来的话是：人家收下了。"
     },
     {
      "id": "call",
@@ -6695,7 +6705,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "表舅在电话里说，哦，你有心了。那头很吵。"
     },
     {
      "id": "let",
@@ -6710,7 +6721,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "楼下的人又说起满月酒摆了几桌，你上了楼。"
     }
    ],
    "resonance": null,
@@ -6754,7 +6766,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_house"
       ]
-     }
+     },
+     "after": "一桌菜没怎么动。人家说，回头我给你留意着。"
     },
     {
      "id": "take",
@@ -6773,7 +6786,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_house"
       ]
-     }
+     },
+     "after": "你领着那孩子在人事科门口坐了一个上午。"
     },
     {
      "id": "no",
@@ -6791,7 +6805,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_house"
       ]
-     }
+     },
+     "after": "电话那头说行，行。挂得比平常快。"
     }
    ],
    "resonance": null,
@@ -6919,7 +6934,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_street"
       ]
-     }
+     },
+     "after": "骑到第三座桥，桥墩底下坐着个人，鞋丢了一只。"
     },
     {
      "id": "money",
@@ -6938,7 +6954,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_street"
       ]
-     }
+     },
+     "after": "他家的人攥着信封，说，钱不钱的，人得先找着。"
     },
     {
      "id": "word",
@@ -6956,7 +6973,8 @@ var CONTENT: Content = {
       "drop": [
        "owe_street"
       ]
-     }
+     },
+     "after": "门关上了。夜里楼道有人上上下下，你没睡踏实。"
     }
    ],
    "resonance": null,
@@ -8152,7 +8170,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你爸瞧了半天，说，还是那条蚯蚓，粗了。"
     },
     {
      "id": "finish",
@@ -8169,7 +8188,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "最后一笔收住。你爸说，捺写短了，把纸揭了起来。"
     },
     {
      "id": "hand",
@@ -8185,7 +8205,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他的手凉。那一横，两个人写得歪歪扭扭。"
     }
    ],
    "resonance": null,
@@ -8231,7 +8252,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 5
-     }
+     },
+     "after": "头一套出锅，天还没亮。排队的已经站了三个。"
     },
     {
      "id": "queue",
@@ -8252,7 +8274,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "摊煎饼的换了人，手腕转得跟你家的不一样。"
     },
     {
      "id": "batter",
@@ -8275,7 +8298,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "面糊稀了一点。对门吃完说，是那个味儿。"
     },
     {
      "id": "sleep",
@@ -8291,7 +8315,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "鏊子又响了几声，你没听全就睡过去了。"
     },
     {
      "id": "door",
@@ -8310,7 +8335,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "你俩一人一套，站在摊边上吃完的。"
     }
    ],
    "resonance": null,
@@ -8355,7 +8381,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "数到第九条，他说，这条吃水深，装的是煤。"
     },
     {
      "id": "coat",
@@ -8370,7 +8397,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他披上了，没回头，说，你妈也总拿这件。"
     },
     {
      "id": "tin",
@@ -8386,7 +8414,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "盒里是一沓船票根。你一张一张翻过去。"
     }
    ],
    "resonance": null,
@@ -8430,7 +8459,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "作业本上的字是你小时候替她写的，她的名字。"
     },
     {
      "id": "paper",
@@ -8451,7 +8481,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她凑近了瞧，摇摇头，把画递回来，接着择菜。"
     },
     {
      "id": "help",
@@ -8468,7 +8499,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一把韭菜择完，她往你手里塞了一小把。"
     },
     {
      "id": "ask",
@@ -8484,7 +8516,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说哪会那个。想了想，又说了一个，讲的是狼。"
     }
    ],
    "resonance": null,
@@ -8530,7 +8563,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "坛子拿棉袄裹着，过安检的时候让你打开闻了闻。"
     },
     {
      "id": "bowl",
@@ -8549,7 +8583,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门夹了一筷子，辣得吸气，又夹了一筷子。"
     },
     {
      "id": "learn",
@@ -8565,7 +8600,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说盐要炒过。你记了一页，她说，记它干嘛。"
     }
    ],
    "resonance": null,
@@ -8610,7 +8646,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 3
-     }
+     },
+     "after": "中午在车间打开，菜的码法跟他那盒一个样。"
     },
     {
      "id": "key",
@@ -8626,7 +8663,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他低头瞧了瞧钥匙，说，我又不是小孩儿。没摘。"
     },
     {
      "id": "stay",
@@ -8643,7 +8681,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他吃得慢。吃完把饭盒刷了，扣在窗台上。"
     },
     {
      "id": "go",
@@ -8659,7 +8698,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "门带上了。锅里的饭盒，晚上回来已经空了。"
     }
    ],
    "resonance": null,
@@ -8703,7 +8743,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 8
-     }
+     },
+     "after": "信封比当年那个薄。妹妹说，这回你得拿着。"
     },
     {
      "id": "push",
@@ -8724,7 +8765,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个人推了三个来回。妹妹把信封塞进了帘子后头。"
     },
     {
      "id": "talk",
@@ -8740,7 +8782,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说到大学头一年的冬天，说着说着睡着了。"
     },
     {
      "id": "wash",
@@ -8757,7 +8800,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "帘子晾在阳台上。屋子一下子大出来一截。"
     }
    ],
    "resonance": null,
@@ -8801,7 +8845,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 5
-     }
+     },
+     "after": "茶缸卡在挡把边上。跑到后半夜，茶还是温的。"
     },
     {
      "id": "new",
@@ -8817,7 +8862,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新杯子他收进了柜子，说，那个喝着顺口。"
     },
     {
      "id": "sit",
@@ -8833,7 +8879,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "茶苦。他说跑夜车那些年，全靠这一缸顶着。"
     },
     {
      "id": "less",
@@ -8849,7 +8896,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他嗯了一声，第二天茶叶还是抓的那一大把。"
     }
    ],
    "resonance": null,
@@ -8897,7 +8945,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "对门瞧了瞧油桶，说，不是我。说完自己笑了。"
     },
     {
      "id": "fry",
@@ -8913,7 +8962,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "果子炸了一盆。你端着盘子挨家敲了门。"
     },
     {
      "id": "pass",
@@ -8929,7 +8979,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老人拉着你的手，说，厂里还记着我呢。你没解释。"
     }
    ],
    "resonance": null,
@@ -8974,7 +9025,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "三度电那家换了人。新住户说，前头那位搬去闺女家了。"
     },
     {
      "id": "hand",
@@ -8990,7 +9042,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "物业的人拿推车拉走了。柜子空出来半截。"
     },
     {
      "id": "keep",
@@ -9005,7 +9058,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你抽出最旧的那本，头一页是你抄的那个月。"
     }
    ],
    "resonance": null,
@@ -9045,7 +9099,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把信收了回去，说，那我再干两年。"
     },
     {
      "id": "send",
@@ -9061,7 +9116,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他走那天，你把最老的三个主顾的电话抄给了他。"
     },
     {
      "id": "sign",
@@ -9077,7 +9133,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他站了一会儿，把桌上的账本摆正了才走。"
     }
    ],
    "resonance": null,
@@ -9122,7 +9179,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "扫到墙角，你看见了他当年指给你的那道缝。"
     },
     {
      "id": "ask",
@@ -9139,7 +9197,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他站住，想了半天，说，没了，剩下的在你手上。"
     },
     {
      "id": "hang",
@@ -9154,7 +9213,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钉子是新钉的。来取活的人都要问一句这把扫帚。"
     }
    ],
    "resonance": null,
@@ -9193,7 +9253,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那一栏你填了两个字。表交上去，没人多问。"
     },
     {
      "id": "ask",
@@ -9209,7 +9270,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "人事科的翻了翻名单，说，有一个，得考试。"
     },
     {
      "id": "night",
@@ -9232,7 +9294,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "夜班在三楼。头一晚，你坐在了最后一排。"
     }
    ],
    "resonance": null,
@@ -9276,7 +9339,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他拧一下，你嗯一声。链子挂上了，他脸上蹭了道黑。"
     },
     {
      "id": "dig",
@@ -9297,7 +9361,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "扳手在箱子底，柄还是亮的。握上去，手不抖了。"
     },
     {
      "id": "fix",
@@ -9313,7 +9378,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "链子挂上了。你撑着膝盖，起了两回才站起来。"
     },
     {
      "id": "lead",
@@ -9330,7 +9396,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "修车的是个后生。你站在边上，瞧他先紧哪颗螺丝。"
     }
    ],
    "resonance": null,
@@ -9374,7 +9441,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你喊出了他的小名。他在楼下立正站好了。"
     },
     {
      "id": "tea",
@@ -9390,7 +9458,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他上楼歇了两回。茶沏上，他先把杯子捧在手里。"
     },
     {
      "id": "which",
@@ -9406,7 +9475,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说，教语文的，戴眼镜，爱罚抄。你说，那是我爸。"
     }
    ],
    "resonance": null,
@@ -9450,7 +9520,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你写：今天无风，河面很平。写完，盖上了盒子。"
     },
     {
      "id": "read",
@@ -9470,7 +9541,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "念到「想家」那两个字，你的嗓子跟他当年一个调。"
     },
     {
      "id": "map",
@@ -9486,7 +9558,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "手指头从这个港挪到那个港，挪了一上午。"
     },
     {
      "id": "box",
@@ -9501,7 +9574,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "盒盖有点紧，按了两下才按严。"
     }
    ],
    "resonance": null,
@@ -9545,7 +9619,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "讲完了，没人动。有个长大了的站在后头抹眼睛。"
     },
     {
      "id": "pass",
@@ -9566,7 +9641,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那孩子讲得比你快，有一处讲岔了，你没纠。"
     },
     {
      "id": "first",
@@ -9582,7 +9658,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一个故事讲的是狼。最小的那个往前挪了挪。"
     },
     {
      "id": "not",
@@ -9598,7 +9675,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子们散了。马扎你没收，还搁在楼道里。"
     }
    ],
    "resonance": null,
@@ -9642,7 +9720,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "缝纫机转起来了。针脚是直的，手还认得路。"
     },
     {
      "id": "chalk",
@@ -9663,7 +9742,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "画粉只剩指甲盖大。你在裤脚上画了一道，很直。"
     },
     {
      "id": "kid",
@@ -9678,7 +9758,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子一下就穿过去了，举着针问，这有什么难的。"
     },
     {
      "id": "hand",
@@ -9695,7 +9776,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "缝了十几针，扎了两回手。裤脚不开了。"
     }
    ],
    "resonance": null,
@@ -9739,7 +9821,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "徒弟说上半段，你接下半段。包袱一个没掉地上。"
     },
     {
      "id": "once",
@@ -9760,7 +9843,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "说到一半，你朝头排那个空座点了点头。"
     },
     {
      "id": "sit",
@@ -9776,7 +9860,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "年轻人的包袱很快。你笑得比旁边的人晚半拍。"
     },
     {
      "id": "give",
@@ -9792,7 +9877,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "扇子挂在茶馆柜台后头，底下贴了张红纸条。"
     }
    ],
    "resonance": null,
@@ -9836,7 +9922,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "地铺硬。半夜，妹妹给你身上加了一床被子。"
     },
     {
      "id": "grab",
@@ -9852,7 +9939,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "三个人挤在折叠床上，床腿嘎吱了一声。"
     },
     {
      "id": "fist",
@@ -9868,7 +9956,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你出的布。哥哥出的剪子，跟六十年前一样。"
     }
    ],
    "resonance": null,
@@ -9912,7 +10001,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你坐着说，徒弟站着办。一场下来，一样没错。"
     },
     {
      "id": "go",
@@ -9928,7 +10018,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你站到散席。回来，腿肿得脱不下鞋。"
     },
     {
      "id": "young",
@@ -9944,7 +10035,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "年轻的去了。回来问你，三拜之后先敬谁。"
     }
    ],
    "resonance": null,
@@ -9988,7 +10080,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子捂着胸口，走路都不敢迈大步。"
     },
     {
      "id": "wash",
@@ -10004,7 +10097,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "毛巾是热的。你对着镜子，把领子也翻平了。"
     },
     {
      "id": "show",
@@ -10020,7 +10114,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老哥们凑过来听。它叫了三声，一声比一声脆。"
     }
    ],
    "resonance": null,
@@ -10065,7 +10160,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个孩子在圈里倒了十几回，倒着倒着都笑了。"
     },
     {
      "id": "pull",
@@ -10081,7 +10177,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你一手一个。松开的时候，自己的胳膊先酸了。"
     },
     {
      "id": "help",
@@ -10097,7 +10194,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那个停了手，喘着气，瞧瞧地上的，又瞧瞧你。"
     },
     {
      "id": "watch",
@@ -10113,7 +10211,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "倒了的那个自己爬起来了。两个人拍拍土，走了。"
     }
    ],
    "resonance": null,
@@ -10158,7 +10257,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "骨架扎好了。学生们传着瞧，谁也舍不得用劲。"
     },
     {
      "id": "fly",
@@ -10174,7 +10274,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "风筝上去了。你仰着头，脖子酸了也没低下来。"
     },
     {
      "id": "give",
@@ -10190,7 +10291,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子们拿篾子当剑比划。有一个问，这怎么变成风筝。"
     }
    ],
    "resonance": null,
@@ -10234,7 +10336,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那头笑了，说，我还没问呢。饭在桌上冒着热气。"
     },
     {
      "id": "ring",
@@ -10250,7 +10353,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "响到第四声，你才拿起来。那头说，以为你不在。"
     },
     {
      "id": "talk",
@@ -10266,7 +10370,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "挂电话的时候，桌上的菜结了一层皮。"
     }
    ],
    "resonance": null,
@@ -10310,7 +10415,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他扫到墙角，停了停，拿扫帚尖把那道缝剔了剔。"
     },
     {
      "id": "stand",
@@ -10325,7 +10431,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "扫地的人抬头瞧了瞧你，又低下头接着扫。"
     },
     {
      "id": "help",
@@ -10342,7 +10449,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你接过扫帚扫了半间屋，腰直不起来了。"
     }
    ],
    "resonance": null,
@@ -10386,7 +10494,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "两张票并排搁在桌上。对门说，我带伞，你带吃的。"
     },
     {
      "id": "one",
@@ -10403,7 +10512,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "车上你靠着窗。到了地方，先闻见的是腥味。"
     },
     {
      "id": "ask",
@@ -10420,7 +10530,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对门说去，怎么不去。翻出了一顶旧草帽。"
     },
     {
      "id": "count",
@@ -10436,7 +10547,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "数完一遍，又拿皮筋扎上了，多绕了一道。"
     }
    ],
    "resonance": null,
@@ -10475,7 +10587,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一弓是哑的。第二弓，响了。"
     },
     {
      "id": "give",
@@ -10491,7 +10604,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那孩子抱着琴，不知道该先谢还是先拉。"
     },
     {
      "id": "leave",
@@ -10507,7 +10621,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "墙上，琴底下那一块，比别处白。"
     }
    ],
    "resonance": null,
@@ -10695,7 +10810,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把名片搁在你桌上，说，哪天想通了打这个。"
     },
     {
      "id": "send",
@@ -10712,7 +10828,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你荐的那个年轻人，头一个月就卖出了名堂。"
     }
    ],
    "resonance": null,
@@ -10928,7 +11045,8 @@ var CONTENT: Content = {
        "laid_off",
        "own_stall"
       ]
-     }
+     },
+     "after": "摊支在楼门口。头一个来买的，是车间的老同事。"
     },
     {
      "id": "south",
@@ -10949,7 +11067,8 @@ var CONTENT: Content = {
        "laid_off",
        "left_city"
       ]
-     }
+     },
+     "after": "你把工作证留在了抽屉里，带走了饭盒。"
     },
     {
      "id": "wait",
@@ -10968,7 +11087,8 @@ var CONTENT: Content = {
        "laid_off",
        "no_job"
       ]
-     }
+     },
+     "after": "茶缸子你端起来喝了一口。信儿，等了一冬天。"
     }
    ],
    "resonance": null,
@@ -11397,7 +11517,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "门一关，脚底下一轻。有个老太太攥住了你的袖子。"
     },
     {
      "id": "stairs",
@@ -11413,7 +11534,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你上到三楼，电梯里那一拨人已经在五楼笑了。"
     }
    ],
    "resonance": null,
@@ -11637,7 +11759,8 @@ var CONTENT: Content = {
        "took_over",
        "chen_kept"
       ]
-     }
+     },
+     "after": "扳手柄上有他的手印。那颗螺丝，你一把拧到了底。"
     },
     {
      "id": "close",
@@ -11654,7 +11777,8 @@ var CONTENT: Content = {
       "flags": [
        "chen_closed"
       ]
-     }
+     },
+     "after": "他没吭声，把工具箱的盖子扣上了，扣了两回。"
     },
     {
      "id": "weekend",
@@ -11670,7 +11794,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "礼拜六你补了七条胎。他坐在门口，给你递家伙。"
     }
    ],
    "resonance": null,
@@ -11913,7 +12038,8 @@ var CONTENT: Content = {
        "took_over",
        "lin_teach"
       ]
-     }
+     },
+     "after": "头一堂课，你翻开他的教案，照着第一页讲的。"
     },
     {
      "id": "away",
@@ -11928,7 +12054,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你爸说，去吧。教案他自己收进了柜子。"
     },
     {
      "id": "keep",
@@ -11944,7 +12071,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "箱子盖合上了。最上头那本，夹着半截红粉笔。"
     },
     {
      "id": "doodle",
@@ -11966,7 +12094,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "画还夹在那一页。旁边有他的批注：画得像。"
     }
    ],
    "resonance": null,
@@ -12173,7 +12302,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他的手腕让你掰着转了一圈。那一套，薄得透亮。"
     },
     {
      "id": "pocket",
@@ -12188,7 +12318,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "方子的折痕都磨白了。你排在队里，没再掏出来。"
     },
     {
      "id": "share",
@@ -12204,7 +12335,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你吃了一口，停了停，又吃了一口。"
     }
    ],
    "resonance": null,
@@ -12438,7 +12570,8 @@ var CONTENT: Content = {
       "flags": [
        "xu_read"
       ]
-     }
+     },
+     "after": "念到第三本，他闭着眼说，这天我记得，浪有两层楼高。"
     },
     {
      "id": "write",
@@ -12457,7 +12590,8 @@ var CONTENT: Content = {
        "took_over",
        "xu_log"
       ]
-     }
+     },
+     "after": "你写：今天无风。他在家。他让你再念一遍。"
     },
     {
      "id": "later",
@@ -12472,7 +12606,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "日志合上了。他的手在封皮上搁了很久。"
     }
    ],
    "resonance": null,
@@ -12711,7 +12846,8 @@ var CONTENT: Content = {
        "took_over",
        "he_told"
       ]
-     }
+     },
+     "after": "讲完了。那孩子问，那第一百零一个呢。"
     },
     {
      "id": "wait",
@@ -12728,7 +12864,8 @@ var CONTENT: Content = {
       "flags": [
        "he_wait"
       ]
-     }
+     },
+     "after": "那孩子掰着手指头算，自己还得长几年。"
     },
     {
      "id": "candy",
@@ -12743,7 +12880,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那孩子攥着糖，扒着门框又站了一会儿才走。"
     }
    ],
    "resonance": null,
@@ -12976,7 +13114,8 @@ var CONTENT: Content = {
        "took_over",
        "su_kept"
       ]
-     }
+     },
+     "after": "针脚歪了两行，第三行直了。你妈在边上给你纫线。"
     },
     {
      "id": "deliver",
@@ -12994,7 +13133,8 @@ var CONTENT: Content = {
       "flags": [
        "su_closed"
       ]
-     }
+     },
+     "after": "第三家开门的是个年轻人，说，这是我妈订的。"
     },
     {
      "id": "table",
@@ -13011,7 +13151,8 @@ var CONTENT: Content = {
       "flags": [
        "su_closed"
       ]
-     }
+     },
+     "after": "机头翻进去了，铺上桌布。你妈吃饭总摸桌子边。"
     }
    ],
    "resonance": null,
@@ -13244,7 +13385,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "小孩儿说，那你说话怎么不像。你说，那你教教我。"
     },
     {
      "id": "south",
@@ -13259,7 +13401,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "小孩儿问南边儿有多南。你拿手比划了一下。"
     },
     {
      "id": "here",
@@ -13278,7 +13421,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "小孩儿说，我也是河畔里的，那咱俩一个地方的。"
     }
    ],
    "resonance": null,
@@ -13784,7 +13928,8 @@ var CONTENT: Content = {
        "took_over",
        "gu_kept"
       ]
-     }
+     },
+     "after": "头一个包袱响了。你爸坐头排，拿手在腿上打着点。"
     },
     {
      "id": "once",
@@ -13802,7 +13947,8 @@ var CONTENT: Content = {
       "flags": [
        "gu_once"
       ]
-     }
+     },
+     "after": "说完鞠躬，他哑着嗓子叫了一声好。"
     },
     {
      "id": "hang",
@@ -13817,7 +13963,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "扇子挂上去了。下礼拜那场，园子贴了张告示。"
     }
    ],
    "resonance": null,
@@ -13994,7 +14141,7 @@ var CONTENT: Content = {
        "jiang_tuition"
       ]
      },
-     "after": "妹妹数了数，抬头说，哥，我会还你的。"
+     "after": "妹妹数了数，抬头说，我会还你的。"
     },
     {
      "id": "keep",
@@ -14075,7 +14222,8 @@ var CONTENT: Content = {
        "took_over",
        "jiang_kept"
       ]
-     }
+     },
+     "after": "三张凉席你抻开晾了晾，铺上了当中那张。"
     },
     {
      "id": "call",
@@ -14090,7 +14238,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "表排到了年底。哥哥在电话里说，我那几天多待两天。"
     },
     {
      "id": "visit",
@@ -14105,7 +14254,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "礼拜天你妈做四个菜，三个是你小时候爱吃的。"
     }
    ],
    "resonance": null,
@@ -14581,7 +14731,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他仰头瞧你。你说，下回你请。"
     },
     {
      "id": "count",
@@ -14598,7 +14749,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你俩数了一遍，差两毛。老板娘说，算了算了。"
     },
     {
      "id": "wait",
@@ -14614,7 +14766,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他数到第三遍，数对了，捧着硬币递了上去。"
     }
    ],
    "resonance": null,
@@ -14653,7 +14806,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "豆浆搁到凉了。老板娘收碗的时候没问。"
     },
     {
      "id": "walk",
@@ -14669,7 +14823,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他家窗户开着，晾着那身工装。"
     },
     {
      "id": "eat",
@@ -14686,7 +14841,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对桌的凳子没人坐。你吃完，把它往里推了推。"
     }
    ],
    "resonance": null,
@@ -14958,7 +15114,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把病历合上，说，那天的炸糕，我记到现在。"
     },
     {
      "id": "mom",
@@ -14974,7 +15131,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说都好，退休了，还总说起天津的那座桥。"
     },
     {
      "id": "forget",
@@ -14990,7 +15148,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他哦了一声，低头把方子开完了。"
     }
    ],
    "resonance": null,
@@ -15029,7 +15188,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "护士认得他，说是三床家的。他攥着你的手指头没放。"
     },
     {
      "id": "sit",
@@ -15045,7 +15205,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "等了四十分钟。他妈跑过来，一把搂住了。"
     },
     {
      "id": "candy",
@@ -15060,7 +15221,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他含着糖，哭声小了，抽搭一下，嘬一下。"
     }
    ],
    "resonance": null,
@@ -15333,11 +15495,12 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他磨了三下就歪了。你把着他的手腕，往下压了压。"
     },
     {
      "id": "fee",
-     "text": "收他两块钱",
+     "text": "照价收钱",
      "tags": [
       "competitive"
      ],
@@ -15349,7 +15512,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "他掏了钱。下楼的时候拿报纸把刀裹上了。"
     },
     {
      "id": "water",
@@ -15364,7 +15528,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他喝着水说，我爸讲过，这楼里有位会磨刀的。"
     }
    ],
    "resonance": null,
@@ -15402,7 +15567,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你找了块旧毛巾，四个角系了个疙瘩。"
     },
     {
      "id": "hone",
@@ -15419,7 +15585,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "石头磨着很顺。刀口对着灯，一条线。"
     },
     {
      "id": "carry",
@@ -15436,7 +15603,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他拄着拐开的门。凳子你给他搁在了老地方。"
     }
    ],
    "resonance": null,
@@ -15641,7 +15809,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "背面的字",
-   "text": "收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出价八块。",
+   "text": "收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出了个价。",
    "options": [
     {
      "id": "sell",
@@ -15658,7 +15826,7 @@ var CONTENT: Content = {
       "flags": [],
       "money": 8
      },
-     "after": "八块钱在兜里。收旧货的把它扔进了铁皮桶。"
+     "after": "钱在兜里。收旧货的把它扔进了铁皮桶。"
     },
     {
      "id": "ask",
@@ -15834,7 +16002,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "河边那个位子空着。你坐下，浮漂一动没动。"
     },
     {
      "id": "back",
@@ -15850,7 +16019,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说，他交代的。又把奖章往你手里按了按。"
     },
     {
      "id": "sit",
@@ -15866,7 +16036,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说她爸一辈子没提过奖章，就爱提那个孩子。"
     }
    ],
    "resonance": null,
@@ -15905,7 +16076,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "墙上挂着张相片，胸口那一块，颜色比别处深。"
     },
     {
      "id": "tell",
@@ -15921,7 +16093,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她说，不晚。又问了一遍，是在哪儿捡的。"
     },
     {
      "id": "go",
@@ -15937,7 +16110,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到楼下，你听见她在楼上喊了一声慢走。"
     }
    ],
    "resonance": null,
@@ -15976,7 +16150,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "剪报对折了，垫在奖章底下，抽屉推上了。"
     },
     {
      "id": "ask",
@@ -15993,7 +16168,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "报社的人说，写文章的是他孙子，留了个电话。"
     },
     {
      "id": "stone",
@@ -16009,7 +16185,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "石头还在老地方。你把奖章放下，拿草盖了盖。"
     }
    ],
    "resonance": null,
@@ -16281,7 +16458,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他摆手。你把钱压在了他的打气筒底下。"
     },
     {
      "id": "apples",
@@ -16296,7 +16474,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他拿起一个在袖子上蹭了蹭，咬了一口。"
     },
     {
      "id": "watch",
@@ -16312,7 +16491,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他补胎不用画记号，手一摸就知道眼儿在哪。"
     }
    ],
    "resonance": null,
@@ -16350,7 +16530,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你说，那下回你车坏了，推我那儿去。他乐了。"
     },
     {
      "id": "pump",
@@ -16367,7 +16548,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你走出去十几步，他才看见，举着钱喊了一声。"
     },
     {
      "id": "stay",
@@ -16383,7 +16565,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他锉着胎皮说，那年的事，我一直想补上。"
     }
    ],
    "resonance": null,
@@ -16655,7 +16838,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他趴在楼梯上写的，写在第五行，一笔一划。"
     },
     {
      "id": "keep",
@@ -16670,7 +16854,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他抱着字典往下跑，跑到二楼又喊了声谢谢。"
     },
     {
      "id": "fold",
@@ -16686,7 +16871,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他点头。还回来的时候，夹了根冰棍棍儿当书签。"
     }
    ],
    "resonance": null,
@@ -16725,7 +16911,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "捎话的人笑了，说，这句我一定带到。"
     },
     {
      "id": "come",
@@ -16741,7 +16928,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "暑假里孩子来了，字典也带来了，胶布又多一道。"
     },
     {
      "id": "pen",
@@ -16757,7 +16945,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钢笔是托人带去的。过了一个月，来了封信，字很秀气。"
     }
    ],
    "resonance": null,
@@ -17066,7 +17255,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "卷帘门哗啦一声拉上去。对门送来一挂鞭。"
     },
     {
      "id": "again",
@@ -17083,7 +17273,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "这一趟你还是踩着货打盹。腰比上回酸得早。"
     },
     {
      "id": "keep",
@@ -17099,7 +17290,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "存折锁进了柜子。街口那间门脸，后来让别人盘了。"
     }
    ],
    "resonance": null,
@@ -17140,7 +17332,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他推了一下，没推过你。两个人都笑了。"
     },
     {
      "id": "take",
@@ -17156,7 +17349,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 1
-     }
+     },
+     "after": "你把小本合上，在封皮上写了两个字：清了。"
     },
     {
      "id": "tear",
@@ -17172,7 +17366,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "撕下来的那几页，你团了团，扔进了海河。"
     }
    ],
    "resonance": null,
@@ -17386,7 +17581,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把手搭上去，正好盖住那一块。"
     },
     {
      "id": "ride",
@@ -17403,7 +17599,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 4
-     }
+     },
+     "after": "你坐副驾。过那个大坡，他挂挡挂得比你当年稳。"
     },
     {
      "id": "back",
@@ -17420,7 +17617,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "钥匙回到你手里。上车的时候，你扶了一下腰。"
     }
    ],
    "resonance": null,
@@ -17461,7 +17659,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "垫子是你自己缝的，往后到哪儿都拎着。"
     },
     {
      "id": "walk",
@@ -17477,7 +17676,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "倒着走了一个月。河边遛鸟的都认得你了。"
     },
     {
      "id": "let",
@@ -17494,7 +17694,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "煎饼果子吃完了。你捶了两下腰，接着站着。"
     }
    ],
    "resonance": null,
@@ -17635,7 +17836,8 @@ var CONTENT: Content = {
        "rx_fa_sea_stay"
       ],
       "money": 6
-     }
+     },
+     "after": "老乡走的那天，把他的褥子留给了你。"
     },
     {
      "id": "settle",
@@ -17655,7 +17857,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fa_sea_stay"
       ]
-     }
+     },
+     "after": "你搬出了工棚。新住处的窗户，朝着海。"
     },
     {
      "id": "home",
@@ -17676,7 +17879,8 @@ var CONTENT: Content = {
        "came_back"
       ],
       "goto": "building"
-     }
+     },
+     "after": "两张票挨着。船开了，你俩谁也没往回瞧。"
     }
    ],
    "resonance": null,
@@ -17719,7 +17923,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "数到一半，皮筋断了，存根撒了一桌子。"
     },
     {
      "id": "send",
@@ -17738,7 +17943,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "汇款单的附言栏，你写的还是那两个字：都好。"
     },
     {
      "id": "shut",
@@ -17756,7 +17962,8 @@ var CONTENT: Content = {
        "distance": 1
       },
       "flags": []
-     }
+     },
+     "after": "抽屉推上了。梦里有人喊你小名，是家里的口音。"
     }
    ],
    "resonance": null,
@@ -17797,7 +18004,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "烟受了潮，呛。你抽了半根，咳了半天。"
     },
     {
      "id": "give",
@@ -17813,7 +18021,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "下棋的闻了闻，说这味儿冲，别在耳朵上了。"
     },
     {
      "id": "back",
@@ -17830,7 +18039,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "夹层的拉链涩了，你拉了两回才拉上。"
     }
    ],
    "resonance": null,
@@ -18080,7 +18290,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_old"
       ]
-     }
+     },
+     "after": "两只杯子在半空碰了一下。那个人先放下的。"
     },
     {
      "id": "bike",
@@ -18098,7 +18309,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_old"
       ]
-     }
+     },
+     "after": "那个人说，骑，还是那辆，换过两回胎了。"
     },
     {
      "id": "early",
@@ -18116,7 +18328,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_old"
       ]
-     }
+     },
+     "after": "你出了门。门没关严，里头的笑声传了出来。"
     }
    ],
    "resonance": null,
@@ -18158,7 +18371,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_name"
       ]
-     }
+     },
+     "after": "你的字写在那个名字底下，往左歪。"
     },
     {
      "id": "renew",
@@ -18176,7 +18390,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_name"
       ]
-     }
+     },
+     "after": "书多借了两个礼拜。借书卡你抽出来瞧了好几回。"
     },
     {
      "id": "door",
@@ -18195,7 +18410,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_other_name"
       ]
-     }
+     },
+     "after": "对门瞧了瞧那个名字，又瞧了瞧你，没言语。"
     }
    ],
    "resonance": null,
@@ -18239,7 +18455,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "电视一关，屋里静得听得见表。爱人先开的口。"
     },
     {
      "id": "work",
@@ -18258,7 +18475,8 @@ var CONTENT: Content = {
        "rx_fh_cold"
       ],
       "money": 3
-     }
+     },
+     "after": "你进门的时候，桌上的菜拿碗扣着，人已经睡了。"
     },
     {
      "id": "let",
@@ -18275,7 +18493,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_cold"
       ]
-     }
+     },
+     "after": "那一集演完了，又接着演下一集。"
     }
    ],
    "resonance": null,
@@ -18322,7 +18541,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_split"
       ]
-     }
+     },
+     "after": "两个人前后脚出的门。那张纸对折了，各拿各的。"
     },
     {
      "id": "apart",
@@ -18340,7 +18560,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_apart"
       ]
-     }
+     },
+     "after": "你拎了两个包。钥匙你留在了鞋柜上。"
     },
     {
      "id": "stay",
@@ -18357,7 +18578,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "碗你刷了。桌子，爱人擦得很干净。"
     }
    ],
    "resonance": null,
@@ -18404,7 +18626,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_split_on"
       ]
-     }
+     },
+     "after": "那碗饭拿盘子扣着。孩子回来，是在灶上热着吃的。"
     },
     {
      "id": "noodle",
@@ -18427,7 +18650,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_split_on"
       ]
-     }
+     },
+     "after": "孩子把汤都喝了，说，下礼拜还来这家。"
     },
     {
      "id": "meet",
@@ -18446,7 +18670,8 @@ var CONTENT: Content = {
        "rx_fh_split_again",
        "rx_fh_split_on"
       ]
-     }
+     },
+     "after": "两家并一家，添了一把椅子，一双拖鞋。"
     },
     {
      "id": "one",
@@ -18465,7 +18690,8 @@ var CONTENT: Content = {
        "rx_fh_split_on",
        "rx_fh_split_alone"
       ]
-     }
+     },
+     "after": "屋收拾出来了。水费单，你拿磁铁贴在了冰箱上。"
     }
    ],
    "resonance": null,
@@ -18504,7 +18730,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "本子压回去了，上头又搁了一沓水电单子。"
     },
     {
      "id": "page",
@@ -18520,7 +18747,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "日子是个礼拜二。你合上本子，坐了一会儿。"
     },
     {
      "id": "door",
@@ -18539,7 +18767,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门给你续了回水。本子的事，你没提。"
     }
    ],
    "resonance": null,
@@ -18581,7 +18810,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_apart_sun"
       ]
-     }
+     },
+     "after": "龙头不滴了。爱人递过来一条毛巾，让你擦手。"
     },
     {
      "id": "soup",
@@ -18599,7 +18829,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_apart_sun"
       ]
-     }
+     },
+     "after": "汤喝了大半。剩下的，爱人倒进了自家的锅里。"
     },
     {
      "id": "go",
@@ -18617,7 +18848,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_apart_sun"
       ]
-     }
+     },
+     "after": "碗刷完了，你在门口换鞋。屋里说了句慢点。"
     }
    ],
    "resonance": null,
@@ -18662,7 +18894,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_late_with"
       ]
-     }
+     },
+     "after": "头一顿是那位掌勺，你剥的蒜。菜有点咸。"
     },
     {
      "id": "sit",
@@ -18679,7 +18912,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_late_near"
       ]
-     }
+     },
+     "after": "第二天你去，那半张凳子已经空出来了。"
     },
     {
      "id": "home",
@@ -18696,7 +18930,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走出亭子，胡琴又响了，拉的还是那一段。"
     }
    ],
    "resonance": null,
@@ -18742,7 +18977,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_late_with"
       ]
-     }
+     },
+     "after": "那位把秤盘一收，说，那明天你来买菜。"
     },
     {
      "id": "walk",
@@ -18759,7 +18995,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fh_late_near"
       ]
-     }
+     },
+     "after": "走到路口该分手了。两个人都站了一下。"
     },
     {
      "id": "no",
@@ -18775,7 +19012,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那位哦了一声，把多切的那一角又添给了你。"
     }
    ],
    "resonance": null,
@@ -18816,7 +19054,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个名字贴上去，一个字大，一个字小。"
     },
     {
      "id": "water",
@@ -18832,7 +19071,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "水晾到不烫嘴。那位喝了，把杯子递回来。"
     },
     {
      "id": "door",
@@ -18851,7 +19091,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "三个人一桌。对门说，这菜比你做的强。"
     }
    ],
    "resonance": null,
@@ -18893,7 +19134,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个半张合在一起，日子对上了。"
     },
     {
      "id": "keep",
@@ -18908,7 +19150,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "抽屉里垫了厚厚一层。最底下那张，是三年前的。"
     },
     {
      "id": "read",
@@ -18925,7 +19168,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你念，对门听。念到天气预报，对门说，明天有雨。"
     }
    ],
    "resonance": null,
@@ -19124,7 +19368,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "塑料皮擦亮了。相片上那个人，直愣愣地瞧着你。"
     },
     {
      "id": "show",
@@ -19143,7 +19388,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门捏着工牌说，这头发，你也有过。"
     },
     {
      "id": "toss",
@@ -19160,7 +19406,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 1
-     }
+     },
+     "after": "收旧衣裳的抖了抖，工牌掉出来，他又捡了进去。"
     }
    ],
    "resonance": null,
@@ -19200,7 +19447,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "这回招的是保安，五十岁以下。你往前走了。"
     },
     {
      "id": "tear",
@@ -19218,7 +19466,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "电话条在兜里搁了一个月，洗衣裳的时候洗烂了。"
     },
     {
      "id": "door",
@@ -19235,7 +19484,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，你这是看了多少年了。"
     }
    ],
    "resonance": null,
@@ -19420,7 +19670,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "土掸掉了。页边那些字，是你二十几岁的笔迹。"
     },
     {
      "id": "give",
@@ -19436,7 +19687,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子翻了翻说，这上头的题，现在不考了。"
     },
     {
      "id": "read",
@@ -19452,7 +19704,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "翻到第二章就困了。书扣在了枕头边上。"
     }
    ],
    "resonance": null,
@@ -19492,7 +19745,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "窗口里的人说，招，年年招，您给孩子问的？"
     },
     {
      "id": "busy",
@@ -19509,7 +19763,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "两根果子一碗豆浆，你站着吃完的。"
     },
     {
      "id": "door",
@@ -19529,7 +19784,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门接过早点，说，今天怎么想起我来了。"
     }
    ],
    "resonance": null,
@@ -19871,7 +20127,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "哨子一响，一排孩子又蹿了出去。最后那个在咬牙。"
     },
     {
      "id": "bun",
@@ -19888,7 +20145,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那孩子三口就吃完了，问，教练，明天还有吗。"
     },
     {
      "id": "medal",
@@ -19907,7 +20165,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门掂了掂，说，沉。你说，镀的。"
     }
    ],
    "resonance": null,
@@ -19947,7 +20206,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "毛巾凉了换，换了三回。后半夜，雨下来了。"
     },
     {
      "id": "walk",
@@ -19963,7 +20223,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到第二圈，腿松快了些。地上开始掉雨点。"
     },
     {
      "id": "door",
@@ -19982,7 +20243,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门收了衣裳。过了半个钟头，雨真下来了。"
     }
    ],
    "resonance": null,
@@ -20219,7 +20481,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 3
-     }
+     },
+     "after": "头一筐菜上还带着露水。卖菜的给你抹了零。"
     },
     {
      "id": "extra",
@@ -20235,7 +20498,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "熟客把盘子吃得能照见人，说明天还这个。"
     },
     {
      "id": "door",
@@ -20254,7 +20518,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "碗拿盘子扣着。对门十点才来，汤还是热的。"
     }
    ],
    "resonance": null,
@@ -20294,7 +20559,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "刀磨得能照见人。刀把上那道箍，是你自己缠的。"
     },
     {
      "id": "teach",
@@ -20310,7 +20576,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新来的切了一盆，有粗有细。你说，再来一盆。"
     },
     {
      "id": "door",
@@ -20330,7 +20597,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "饭盒还是烫的。对门说，一闻就知道是你炒的。"
     }
    ],
    "resonance": null,
@@ -20566,7 +20834,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_old"
       ]
-     }
+     },
+     "after": "最后一个音你降了半个调。台下没听出来。"
     },
     {
      "id": "teach",
@@ -20584,7 +20853,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_old"
       ]
-     }
+     },
+     "after": "小姑娘学了三遍，第四遍，那口气够着了。"
     },
     {
      "id": "open",
@@ -20602,7 +20872,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_old"
       ]
-     }
+     },
+     "after": "你站在侧幕听完了那一首，给她鼓了掌。"
     }
    ],
    "resonance": null,
@@ -20644,7 +20915,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_tea"
       ]
-     }
+     },
+     "after": "唱到一半，底下有人跟着哼，棋也不走了。"
     },
     {
      "id": "new",
@@ -20662,7 +20934,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_tea"
       ]
-     }
+     },
+     "after": "新歌唱完，有位大爷说，这个没听过，再来一遍。"
     },
     {
      "id": "door",
@@ -20683,7 +20956,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_sing_tea"
       ]
-     }
+     },
+     "after": "对门坐在第二张桌。茶凉了，一口没顾上喝。"
     }
    ],
    "resonance": null,
@@ -20937,7 +21211,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_write_book"
       ]
-     }
+     },
+     "after": "两百本码在床底下。头一本，你签了名给对门。"
     },
     {
      "id": "pick",
@@ -20955,7 +21230,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_write_kept"
       ]
-     }
+     },
+     "after": "挑到第十七篇，你把结尾那句删了。"
     },
     {
      "id": "shelf",
@@ -20971,7 +21247,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "剪报本回了柜顶。老同学后来没再提这事。"
     }
    ],
    "resonance": null,
@@ -21013,7 +21290,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_write_paper"
       ]
-     }
+     },
+     "after": "头一期印出来，你那篇在第四版右下角。"
     },
     {
      "id": "near",
@@ -21031,7 +21309,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_write_paper"
       ]
-     }
+     },
+     "after": "头一篇写的是楼下修车的。他把报纸贴在了铺子里。"
     },
     {
      "id": "wave",
@@ -21049,7 +21328,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_fw_write_drawer"
       ]
-     }
+     },
+     "after": "那人说可惜了，留了张小报，搁在你家信箱上。"
     }
    ],
    "resonance": null,
@@ -21100,7 +21380,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade"
       ]
-     }
+     },
+     "after": "头一个月光学拧螺丝。镊子尖上的螺丝比米粒还小。"
     },
     {
      "id": "fix",
@@ -21115,7 +21396,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "表又走了。老师傅没收钱，说，戴着吧。"
     },
     {
      "id": "sunday",
@@ -21133,7 +21415,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade"
       ]
-     }
+     },
+     "after": "礼拜天来修表的少，来问路的多。"
     },
     {
      "id": "idle",
@@ -21156,7 +21439,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade"
       ]
-     }
+     },
+     "after": "你天天去。老师傅给你添了个马扎。"
     },
     {
      "id": "hands",
@@ -21179,7 +21463,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade"
       ]
-     }
+     },
+     "after": "后盖一撬就开了。老师傅说，这手拆过东西。"
     }
    ],
    "resonance": null,
@@ -21257,7 +21542,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_back"
       ]
-     }
+     },
+     "after": "老师傅接过镊子，叹了口气，自己把表拆开了。"
     }
    ],
    "resonance": null,
@@ -21300,7 +21586,8 @@ var CONTENT: Content = {
        "rx_fw_trade_life"
       ],
       "money": 3
-     }
+     },
+     "after": "最后那块表走起来了。天黑了，你是摸着收的摊。"
     },
     {
      "id": "pass",
@@ -21317,7 +21604,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_life"
       ]
-     }
+     },
+     "after": "孩子认得了长针短针，问，那细的那根管什么。"
     },
     {
      "id": "free",
@@ -21336,7 +21624,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_life"
       ]
-     }
+     },
+     "after": "楼里的人把钱压在玻璃板底下就跑。"
     }
    ],
    "resonance": null,
@@ -21378,7 +21667,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_kept"
       ]
-     }
+     },
+     "after": "拆开，擦了油，合上。第二天，它一分没慢。"
     },
     {
      "id": "kid",
@@ -21396,7 +21686,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_kept"
       ]
-     }
+     },
+     "after": "嘀嗒，嘀嗒。它慢是慢，倒是没停过。"
     },
     {
      "id": "door",
@@ -21417,7 +21708,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_fw_trade_kept"
       ]
-     }
+     },
+     "after": "对门伸出手腕。两块表对了对，一秒不差。"
     }
    ],
    "resonance": null,
@@ -23807,7 +24099,8 @@ var CONTENT: Content = {
       "drop": [
        "loan"
       ]
-     }
+     },
+     "after": "两个瓶子碰了一下。对门问什么事，你说，无债一身轻。"
     },
     {
      "id": "keep",
@@ -23825,7 +24118,8 @@ var CONTENT: Content = {
       "drop": [
        "loan"
       ]
-     }
+     },
+     "after": "单子压在玻璃板底下，挨着孩子的相片。"
     }
    ],
    "resonance": null,
@@ -23868,7 +24162,8 @@ var CONTENT: Content = {
       "drop": [
        "send_home"
       ]
-     }
+     },
+     "after": "后头的人往前挪了一步。汇款单在兜里折了两折。"
     },
     {
      "id": "stand",
@@ -23891,7 +24186,8 @@ var CONTENT: Content = {
       "drop": [
        "send_home"
       ]
-     }
+     },
+     "after": "对门接过点心，没问是什么日子。"
     }
    ],
    "resonance": null,
@@ -25227,7 +25523,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "小土罐搁在窗台上，里头的泥你没舍得抠。"
     },
     {
      "id": "show",
@@ -25246,7 +25543,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门拿指头弹了弹罐子沿，说，当年那只叫得响。"
     },
     {
      "id": "dump",
@@ -25262,7 +25560,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "干泥倒进去，扬起一小股土。罐子磕成了两半。"
     }
    ],
    "resonance": null,
@@ -25883,7 +26182,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "糖纸回到那一页。那个字，你倒忘了查。"
     },
     {
      "id": "show",
@@ -25902,7 +26202,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门对着灯照，说，这是那年过年的，橘子味。"
     },
     {
      "id": "look",
@@ -25918,7 +26219,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "字查着了。糖纸在桌上，让风吹到了地上。"
     }
    ],
    "resonance": null,
@@ -26457,7 +26759,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "棋下完了，那件事烂在了你肚子里。"
     },
     {
      "id": "kid",
@@ -26473,7 +26776,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子把马走成了直线。你把他的手指头掰了个弯。"
     },
     {
      "id": "home",
@@ -26489,7 +26793,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "棋子装回盒里，少一个卒。你记得是谁借走的。"
     }
    ],
    "resonance": null,
@@ -26533,7 +26838,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到残局，那人说，您这马，是跟老辈人学的吧。"
     },
     {
      "id": "pass",
@@ -26549,7 +26855,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "上到二楼，底下啪的一声，有人将了军。"
     },
     {
      "id": "show",
@@ -26568,7 +26875,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门下到一半回头喊你：帮我看看这步。"
     }
    ],
    "resonance": null,
@@ -27214,7 +27522,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "螺丝大了半号，拧进去了。四颗，齐了。"
     },
     {
      "id": "kids",
@@ -27230,7 +27539,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子们拆出一地零件。有个问，声音藏在哪个里头。"
     },
     {
      "id": "cloth",
@@ -27245,7 +27555,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "白布盖上去，四个角你都掖了掖。"
     }
    ],
    "resonance": null,
@@ -27780,7 +28091,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 3
-     }
+     },
+     "after": "他拿塑料袋兜走了。桶里剩了小半桶水。"
     },
     {
      "id": "stew",
@@ -27797,7 +28109,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "炖了一锅，汤是白的。刺多，你吃得很慢。"
     },
     {
      "id": "door",
@@ -27816,7 +28129,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门拎着鱼尾巴掂了掂，说，晚上过来喝汤。"
     }
    ],
    "resonance": null,
@@ -27860,7 +28174,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "浮漂又沉了一回。他提竿，是条巴掌大的。"
     },
     {
      "id": "ask",
@@ -27876,7 +28191,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说，等大的。又说，你也是钓鱼的吧，一看站相。"
     },
     {
      "id": "buy",
@@ -27893,7 +28209,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新竿是碳的，轻。你在屋里甩了两下。"
     },
     {
      "id": "back",
@@ -27909,7 +28226,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走上桥，你回头瞧了瞧，那人还坐着。"
     }
    ],
    "resonance": null,
@@ -28444,7 +28762,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "鏊子上你还画了一缕热气。排队的都仰着头瞧。"
     },
     {
      "id": "kids",
@@ -28463,7 +28782,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "两个小孩，一高一矮。对门来买早点，认出来了。"
     },
     {
      "id": "no",
@@ -28478,7 +28798,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老板娘自己画了朵花，五个瓣，不太圆。"
     }
    ],
    "resonance": null,
@@ -28518,7 +28839,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那几张挂历你卷起来，拿皮筋扎了，带上了楼。"
     },
     {
      "id": "sell",
@@ -28534,7 +28856,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 1
-     }
+     },
+     "after": "秤砣往外挪了挪。画上的人压在了报纸底下。"
     },
     {
      "id": "door",
@@ -28553,7 +28876,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，这是我？我那会儿这么瘦？"
     }
    ],
    "resonance": null,
@@ -31924,8 +32248,7 @@ var CONTENT: Content = {
       },
       "other": {},
       "bond": {},
-      "flags": [],
-      "money": 2
+      "flags": []
      },
      "after": "你把它们展开，上头的折痕成了十字。"
     },
@@ -31935,7 +32258,6 @@ var CONTENT: Content = {
      "tags": [
       "responsible"
      ],
-     "cost": 2,
      "effects": {
       "self": {
        "mood": 6
@@ -36246,7 +36568,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "最后一级是蹦下来的，回头冲你举着两只手。"
     },
     {
      "id": "carry",
@@ -36262,7 +36585,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子在你怀里打挺，哭了一道。你迟到了五分钟。"
     },
     {
      "id": "door",
@@ -36281,7 +36605,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门蹲在楼梯口，跟着一级一级数数。"
     }
    ],
    "resonance": null,
@@ -36324,7 +36649,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你的鞋跑丢了一只。到了急诊，孩子的手还揪着你的领子。"
     },
     {
      "id": "towel",
@@ -36340,7 +36666,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "天亮的时候烧退了。毛巾换了十几回。"
     },
     {
      "id": "knock",
@@ -36360,7 +36687,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "门一敲就开了。对门披着衣裳，手里已经拿着伞。"
     },
     {
      "id": "cab",
@@ -36377,7 +36705,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "司机一路没停。到了地方，零钱他没让你找。"
     }
    ],
    "resonance": null,
@@ -36419,7 +36748,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "铃响了，操场上的人排成了队。你认出了那个书包。"
     },
     {
      "id": "work",
@@ -36435,7 +36765,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到路口，你还是回了一下头。"
     },
     {
      "id": "guard",
@@ -36451,7 +36782,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "大爷说，放心吧，哪个班的我都认得。"
     }
    ],
    "resonance": null,
@@ -36494,7 +36826,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "坐到腿麻了。门里头，椅子挪了一下。"
     },
     {
      "id": "walk",
@@ -36510,7 +36843,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你沿着河走了两座桥。回来，桌上的碗空了。"
     },
     {
      "id": "bowl",
@@ -36528,7 +36862,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_r6_bowl"
       ]
-     }
+     },
+     "after": "过了一会儿，门开了一条缝，碗拿进去了。"
     }
    ],
    "resonance": null,
@@ -36570,7 +36905,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子的筷子停了停，又接着扒饭，扒得很快。"
     },
     {
      "id": "near",
@@ -36585,7 +36921,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子嗯了一声。那碗饭剩了小半碗。"
     },
     {
      "id": "map",
@@ -36601,7 +36938,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子拿筷子头在地图上点了一处，离家一拃远。"
     }
    ],
    "resonance": null,
@@ -36645,7 +36983,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "闹钟拨早了。出门的时候，路灯还没灭。"
     },
     {
      "id": "ride",
@@ -36661,7 +37000,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你绕开了那段石子路。到校门口，孩子刚醒。"
     },
     {
      "id": "bus",
@@ -36677,7 +37017,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一回你骑车跟在公交车后头，一直跟到校门口。"
     }
    ],
    "resonance": null,
@@ -36720,7 +37061,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子在门口瞧见你，愣了一下，跑过来了。"
     },
     {
      "id": "let",
@@ -36736,7 +37078,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你在窗口瞧着，孩子跟同学在拐角分的手。"
     },
     {
      "id": "guard",
@@ -36751,7 +37094,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "大爷说，你家那个懂事，过马路知道等。"
     }
    ],
    "resonance": null,
@@ -36794,7 +37138,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "菜刚出锅，楼道里就响起了跑上来的脚步声。"
     },
     {
      "id": "money",
@@ -36810,7 +37155,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钱压在饭桌上。晚上回来，碗是洗过的。"
     },
     {
      "id": "class",
@@ -36826,7 +37172,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "补习班在礼拜六。孩子瞧了瞧单子，没吭声。"
     }
    ],
    "resonance": null,
@@ -36868,7 +37215,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "衣裳滑下来一回，你又给披上了。饭热在锅里。"
     },
     {
      "id": "wake",
@@ -36884,7 +37232,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子闭着眼吃了半碗，筷子差点杵进鼻子。"
     },
     {
      "id": "own",
@@ -36900,7 +37249,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你翻了两页。那边还趴着，睡得很沉。"
     }
    ],
    "resonance": null,
@@ -36943,7 +37293,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "宿舍在四楼。箱子你拎到楼底下，孩子不让上了。"
     },
     {
      "id": "gate",
@@ -36959,7 +37310,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "车开了。孩子在窗户里冲你摆了摆手。"
     },
     {
      "id": "jar",
@@ -36974,7 +37326,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "箱子合不上了。孩子叹了口气，坐上去压了压。"
     }
    ],
    "resonance": null,
@@ -37016,7 +37369,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "链条上好了。孩子拿抹布擦着手，抬头才瞧见你。"
     },
     {
      "id": "towel",
@@ -37031,7 +37385,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子接过去擦了把脸，毛巾上留下一道黑。"
     },
     {
      "id": "home",
@@ -37047,7 +37402,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你在窗帘后头站着，听着楼下的扳手响。"
     }
    ],
    "resonance": null,
@@ -37089,7 +37445,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老人在那头让你把学校的名字念了三遍。"
     },
     {
      "id": "drawer",
@@ -37104,7 +37461,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "抽屉最底下，压着孩子小时候头一张奖状。"
     },
     {
      "id": "feast",
@@ -37121,7 +37479,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一大桌人，孩子被挨个夹菜，碗里堆成了山。"
     }
    ],
    "resonance": null,
@@ -37163,7 +37522,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "本子合上了。孩子在屋里哼歌，哼得跑调。"
     },
     {
      "id": "say",
@@ -37178,7 +37538,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子笑了，说，那当然。把筷子递给了你。"
     },
     {
      "id": "again",
@@ -37194,7 +37555,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子脸上的笑收了。那顿饭没吃完。"
     }
    ],
    "resonance": null,
@@ -37237,7 +37599,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "响了五声才接。那头说，哎呀，忘了今天礼拜天。"
     },
     {
      "id": "wait",
@@ -37255,7 +37618,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_r6_pillow"
       ]
-     }
+     },
+     "after": "等到十一点。电话在枕头边上，一直是凉的。"
     },
     {
      "id": "sleep",
@@ -37271,7 +37635,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "灯关了。半夜你醒了一回，摸了摸电话。"
     }
    ],
    "resonance": null,
@@ -37318,7 +37683,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子说，我有。把那兜水果往里推了推。"
     },
     {
      "id": "eat",
@@ -37335,7 +37701,8 @@ var CONTENT: Content = {
       "flags": [
        "rx_r6_coat"
       ]
-     }
+     },
+     "after": "苹果有点酸。你说，甜。孩子站在边上瞧着你吃完。"
     },
     {
      "id": "kitchen",
@@ -37351,7 +37718,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你切菜切得比平常响。锅里多下了一把面。"
     },
     {
      "id": "bowl",
@@ -37372,7 +37740,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子端起碗，说，这碗还在啊。吃了两碗。"
     }
    ],
    "resonance": null,
@@ -37416,7 +37785,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 4
-     }
+     },
+     "after": "工资袋压在箱底，上头是孩子小时候的棉袄。"
     },
     {
      "id": "back",
@@ -37432,7 +37802,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "孩子洗完手出来，摸了摸兜，回头瞧你。"
     },
     {
      "id": "medicine",
@@ -37454,7 +37825,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老人捏着药盒问多少钱。你说，孩子挣的。"
     },
     {
      "id": "bowl",
@@ -37475,7 +37847,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子端起碗，说，这碗还在啊。吃了两碗。"
     }
    ],
    "resonance": null,
@@ -37519,7 +37892,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钱到了。那头回了两个字：收到。"
     },
     {
      "id": "wait",
@@ -37535,7 +37909,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "月底孩子没再来电话。下个月头上，来了。"
     },
     {
      "id": "box",
@@ -37551,7 +37926,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "箱子封了三道胶带。最上头，你搁了一罐咸菜。"
     },
     {
      "id": "bowl",
@@ -37572,7 +37948,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "礼拜天孩子回来了，进门先问，碗呢。"
     }
    ],
    "resonance": null,
@@ -38404,7 +38781,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "插头拔下来，墙上留了个发黄的印子。"
     },
     {
      "id": "leave",
@@ -38424,7 +38802,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门擦桌子，你叠被子。抽屉，谁也没去拉。"
     },
     {
      "id": "sit",
@@ -38440,7 +38819,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "床还是那么硬。你摸了摸墙上贴过奖状的地方。"
     },
     {
      "id": "coat",
@@ -38461,7 +38841,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "衣裳有点紧了。你对着柜门上的镜子，系上了扣子。"
     },
     {
      "id": "phone",
@@ -38485,7 +38866,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "响了两声，那头接了，说，怎么这个点打。"
     }
    ],
    "resonance": null,
@@ -38525,7 +38907,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "橘子皮你剥成了一朵花，搁在暖气片上。"
     },
     {
      "id": "look",
@@ -38541,7 +38924,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两家的孩子在门口换鞋，鞋摆了一地。"
     },
     {
      "id": "ask",
@@ -38560,7 +38944,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "对门进门就说，我在那屋都闻见橘子味了。"
     }
    ],
    "resonance": null,
@@ -38604,7 +38989,8 @@ var CONTENT: Content = {
       "flags": [
        "dance_team"
       ]
-     }
+     },
+     "after": "头一晚你顺拐了。领舞的说，没事，都这么过来的。"
     },
     {
      "id": "watch",
@@ -38619,7 +39005,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "音乐放了三遍。你的脚在地上点着拍子。"
     },
     {
      "id": "leave",
@@ -38632,7 +39019,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "音乐在身后响起来了，你顺着湖边走远了。"
     }
    ],
    "resonance": null,
@@ -38769,7 +39157,8 @@ var CONTENT: Content = {
        "sync": 2
       },
       "flags": []
-     }
+     },
+     "after": "大巴上你俩挨着坐。对门带的煮鸡蛋，头一天就吃完了。"
     },
     {
      "id": "bus",
@@ -38787,7 +39176,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "终点站是一片菜地。你俩站了一会儿，又坐回去了。"
     },
     {
      "id": "stay",
@@ -38800,7 +39190,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "单子在楼道里贴到了出发那天。"
     }
    ],
    "resonance": null,
@@ -38846,7 +39237,8 @@ var CONTENT: Content = {
       "flags": [
        "pair_meal"
       ]
-     }
+     },
+     "after": "往后是单日在你家，双日在对门家，锅换了个小的。"
     },
     {
      "id": "once",
@@ -38864,7 +39256,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "半碗饺子，加上你的两个菜，摆了一小桌。"
     },
     {
      "id": "own",
@@ -38877,7 +39270,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对门端着碗回去了。你的锅里，饭还剩一半。"
     }
    ],
    "resonance": null,
@@ -38917,7 +39311,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你把存折递过去。儿女推了两回，接了。"
     },
     {
      "id": "pick",
@@ -38934,7 +39329,8 @@ var CONTENT: Content = {
       "flags": [
        "gk_pickup"
       ]
-     }
+     },
+     "after": "头一天去接，孙辈在校门口找了你半天。"
     },
     {
      "id": "no",
@@ -38949,7 +39345,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "儿女坐了一会儿，说，那行，我们再想想。"
     }
    ],
    "resonance": null,
@@ -38987,7 +39384,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他数都没数，攥着钱，给你鞠了个躬。"
     },
     {
      "id": "sit",
@@ -39002,7 +39400,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他坐到天黑，喝了三杯茶。走的时候腰直了些。"
     },
     {
      "id": "no",
@@ -39017,7 +39416,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说没事，站起来，把凳子摆回了原处。"
     }
    ],
    "resonance": null,
@@ -39059,7 +39459,8 @@ var CONTENT: Content = {
        "close": 3
       },
       "flags": []
-     }
+     },
+     "after": "头一天只下到二楼。第七天，到了楼门口。"
     },
     {
      "id": "carer",
@@ -39077,7 +39478,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "来的是个手脚麻利的大姐。对门隔着门喊，花这钱。"
     },
     {
      "id": "call",
@@ -39092,7 +39494,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那头说知道了，谢谢您。礼拜天，楼下停了辆车。"
     }
    ],
    "resonance": null,
@@ -39132,7 +39535,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "他瞧见你俩，先问，我家门口的奶收了没。"
     },
     {
      "id": "self",
@@ -39148,7 +39552,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "汤装在暖壶里。他喝了一碗，说，是楼里的味儿。"
     },
     {
      "id": "phone",
@@ -39163,7 +39568,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "三瓶奶搁进了你家冰箱。瓶上你贴了他的门牌号。"
     }
    ],
    "resonance": null,
@@ -39666,7 +40072,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，那会儿我就在你边上，也扶着呢。"
     },
     {
      "id": "write",
@@ -39683,7 +40090,8 @@ var CONTENT: Content = {
       "flags": [
        "deja_vu"
       ]
-     }
+     },
+     "after": "你写：暖气片是烫的。写完，瞧了瞧自己的手。"
     },
     {
      "id": "smile",
@@ -39699,7 +40107,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "再睡着，梦接上了。这回，你撒开手走了两步。"
     }
    ],
    "resonance": null,
@@ -41015,7 +41424,8 @@ var CONTENT: Content = {
        "own_shop",
        "quit_job"
       ]
-     }
+     },
+     "after": "你爸问清了做什么，隔天把存折递了过来。"
     },
     {
      "id": "stay",
@@ -41030,7 +41440,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他拍拍你的肩，说，哪天想通了言语一声。"
     },
     {
      "id": "ask",
@@ -41047,7 +41458,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，你是问我，还是已经想好了？"
     }
    ],
    "resonance": null,
@@ -41093,7 +41505,8 @@ var CONTENT: Content = {
        "shop_closed",
        "no_job"
       ]
-     }
+     },
+     "after": "卷帘门拉到底，你把「转让」那张纸贴正了。"
     },
     {
      "id": "hold",
@@ -41132,7 +41545,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "天快亮了。进货那一笔，果然付了两回。"
     },
     {
      "id": "home",
@@ -41155,7 +41569,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你爸听完，说，账本拿来我瞧瞧。"
     }
    ],
    "resonance": null,
@@ -41216,7 +41631,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对面后来开了家卖手机的，门口成天放着歌。"
     },
     {
      "id": "hand",
@@ -41232,7 +41648,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钥匙交给了伙计。头一个礼拜，你一天去瞧三回。"
     }
    ],
    "resonance": null,
@@ -41277,7 +41694,8 @@ var CONTENT: Content = {
        "laid_off",
        "own_stall"
       ]
-     }
+     },
+     "after": "钱装在信封里发的。你出了厂门，没坐车，走回去的。"
     },
     {
      "id": "stay",
@@ -41308,7 +41726,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "后勤在锅炉房隔壁。发给你一串钥匙，二十来把。"
     }
    ],
    "resonance": null,
@@ -41354,7 +41773,8 @@ var CONTENT: Content = {
       "flags": [
        "own_stall"
       ]
-     }
+     },
+     "after": "头一屉包子有三个露了馅。你自己吃了。"
     },
     {
      "id": "drive",
@@ -41370,7 +41790,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "教练车是手动挡的。头一天，你熄了十一回火。"
     },
     {
      "id": "home",
@@ -41385,7 +41806,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "单子让风吹掉了。你捡起来，又贴了回去。"
     },
     {
      "id": "family",
@@ -41410,7 +41832,8 @@ var CONTENT: Content = {
       "flags": [
        "own_shop"
       ]
-     }
+     },
+     "after": "你爸把钱推过来，说，这回是借，写个条。"
     }
    ],
    "resonance": null,
@@ -41454,7 +41877,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "结果贴出来是你。老周第二天还是来得最早。"
     },
     {
      "id": "give",
@@ -41469,7 +41893,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老周在走廊里拦住你，递了根烟，手有点抖。"
     },
     {
      "id": "old",
@@ -41490,7 +41915,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老科长戴上花镜说，你，我记得，报表那回。"
     }
    ],
    "resonance": null,
@@ -41533,7 +41959,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你先笑了。那人愣了一下，也笑了，笑得很短。"
     },
     {
      "id": "stiff",
@@ -41548,7 +41975,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走廊里两个人擦着肩过去，谁的脸都是平的。"
     },
     {
      "id": "quiet",
@@ -41563,7 +41991,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新科室的窗台上有盆吊兰。一天，电话响两回。"
     },
     {
      "id": "proud",
@@ -41584,7 +42013,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "食堂师傅的勺子还是那么平。你端着就走了。"
     }
    ],
    "resonance": null,
@@ -41624,7 +42054,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "写到第三个晚上，你把开头那段全划了。"
     },
     {
      "id": "sign",
@@ -41639,7 +42070,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "文章登出来，你的名字排在第二个。"
     },
     {
      "id": "skip",
@@ -41654,7 +42086,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "表格退回去了。组长说，那明年再说。"
     }
    ],
    "resonance": null,
@@ -41696,7 +42129,8 @@ var CONTENT: Content = {
       "flags": [
        "craft_heir"
       ]
-     }
+     },
+     "after": "他扫得很用力。扫到你脚边，绕过去了。"
     },
     {
      "id": "teach",
@@ -41713,7 +42147,8 @@ var CONTENT: Content = {
       "flags": [
        "craft_heir"
       ]
-     }
+     },
+     "after": "他的手一上来就抖。你说，抖没事，别停。"
     },
     {
      "id": "school",
@@ -41728,7 +42163,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他站起来走了。第二天，门口又蹲着他。"
     }
    ],
    "resonance": null,
@@ -41768,7 +42204,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那根钢管你绕着走。烟夹在耳朵上，一天没点。"
     },
     {
      "id": "helmet",
@@ -41783,7 +42220,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "工头翻了半天，扔过来一顶，带子是断的。"
     },
     {
      "id": "home",
@@ -41799,7 +42237,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你在家睡了三天。第四天，手还是有点抖。"
     }
    ],
    "resonance": null,
@@ -41840,7 +42279,8 @@ var CONTENT: Content = {
       "flags": [
        "trade_note"
       ]
-     }
+     },
+     "after": "那张条你压在了钱匣子底下，没跟人提。"
     },
     {
      "id": "chase",
@@ -41856,7 +42296,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新家在河对岸。他开门瞧见你，脸红到了脖子。"
     },
     {
      "id": "tear",
@@ -41871,7 +42312,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "碎纸扫进了簸箕。账本上那一页，你画了道杠。"
     }
    ],
    "resonance": null,
@@ -41912,7 +42354,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "飞机拐了个弯，一直飞到了楼梯口。"
     },
     {
      "id": "sit",
@@ -41928,7 +42371,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他坐在小板凳上，把纸飞机搁在了膝盖上。"
     }
    ],
    "resonance": null,
@@ -41968,7 +42412,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门数了半天，问，是亮灯的那层吗。"
     },
     {
      "id": "keep",
@@ -41983,7 +42428,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "天黑了，那一层亮了灯。你瞧了一会儿。"
     }
    ],
    "resonance": null,
@@ -42021,7 +42467,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 5
-     }
+     },
+     "after": "信封上写着你的名字，还有年份。"
     },
     {
      "id": "back",
@@ -42037,7 +42484,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他吃了两碗饭，说，这账我记了半辈子。"
     }
    ],
    "resonance": null,
@@ -42082,7 +42530,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子接过钥匙，掂了掂，说，比我想的沉。"
     },
     {
      "id": "clerk",
@@ -42098,7 +42547,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他两只手接的，半天没说出话。"
     },
     {
      "id": "shut",
@@ -42114,7 +42564,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 8
-     }
+     },
+     "after": "新老板换了招牌。旧的那块，你扛回了家。"
     }
    ],
    "resonance": null,
@@ -42153,7 +42604,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你从柜台回来，一桌人还坐着，酒又倒上了。"
     },
     {
      "id": "stay",
@@ -42168,7 +42620,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "服务员来擦了两回桌子。最后是饭馆关的灯。"
     },
     {
      "id": "walk",
@@ -42185,7 +42638,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他走得慢，一路数这条街上原来有哪几个车间。"
     }
    ],
    "resonance": null,
@@ -42223,7 +42677,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "班长瞧着你的脚，乐了，拐棍在地上顿了两下。"
     },
     {
      "id": "help",
@@ -42239,7 +42694,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他的手搭在你胳膊上，沉。坐稳了才松开。"
     }
    ],
    "resonance": null,
@@ -42277,7 +42733,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "字典翻了十分钟，查着了。他说，原来您学过啊。"
     },
     {
      "id": "other",
@@ -42292,7 +42749,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你教了他一句「吃了吗」。他学了三遍，学会了。"
     }
    ],
    "resonance": null,
@@ -42331,7 +42789,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "灶台擦得能照见人。抹布你叠好，搭在了锅沿上。"
     },
     {
      "id": "last",
@@ -42351,7 +42810,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "敲到对门家，对门说，往后想吃了上哪儿找去。"
     }
    ],
    "resonance": null,
@@ -42392,7 +42852,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "椅子换了，比你那把软。抽屉你没拉开。"
     },
     {
      "id": "go",
@@ -42409,7 +42870,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "年轻人站起来让座。你说，坐你的，我就瞧瞧。"
     }
    ],
    "resonance": null,
@@ -42454,7 +42916,8 @@ var CONTENT: Content = {
       "flags": [
        "p_missed"
       ]
-     }
+     },
+     "after": "烟盒纸又折了一道，比原来小了一半。"
     },
     {
      "id": "photo",
@@ -42471,7 +42934,8 @@ var CONTENT: Content = {
       "flags": [
        "p_missed"
       ]
-     }
+     },
+     "after": "夹的是哪本书，过了几年你自己也记不清了。"
     },
     {
      "id": "burn",
@@ -42488,7 +42952,8 @@ var CONTENT: Content = {
       "flags": [
        "p_missed"
       ]
-     }
+     },
+     "after": "纸团在簸箕里慢慢松开，露出半行字。"
     }
    ],
    "resonance": null,
@@ -42538,7 +43003,8 @@ var CONTENT: Content = {
       "flags": [
        "married_other"
       ]
-     }
+     },
+     "after": "对门把请帖瞧了两遍，说，衣裳我自己备。"
     },
     {
      "id": "simple",
@@ -42555,7 +43021,8 @@ var CONTENT: Content = {
       "flags": [
        "married_other"
       ]
-     }
+     },
+     "after": "两家人挤了一桌。对门过来敬了一杯就走了。"
     },
     {
      "id": "later",
@@ -42570,7 +43037,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "六十张请帖码在抽屉里，头一张压在最底下。"
     }
    ],
    "resonance": null,
@@ -42612,7 +43080,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "你听了二十分钟的风。那头说，行了，睡吧。"
     },
     {
      "id": "go",
@@ -42632,7 +43101,8 @@ var CONTENT: Content = {
        "close": 3
       },
       "flags": []
-     }
+     },
+     "after": "你到的时候，对门坐在河边的台阶上，没回头。"
     },
     {
      "id": "here",
@@ -42649,7 +43119,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "那头嗯了一声。又过了一会儿，电话挂了。"
     }
    ],
    "resonance": null,
@@ -42796,7 +43267,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "茶沏上了。对门进门先闻了闻，说，换茶叶了。"
     },
     {
      "id": "read",
@@ -42813,7 +43285,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，哎，头版我还没看呢。你把二版递了过去。"
     },
     {
      "id": "sit",
@@ -42828,7 +43301,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "报纸翻页的声音，一下，又一下。天慢慢黑了。"
     }
    ],
    "resonance": null,
@@ -43193,7 +43667,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对门把你俩让进屋，倒了三杯茶。"
     },
     {
      "id": "parents",
@@ -43208,7 +43683,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你妈回来说，人家问你怎么没过来。"
     },
     {
      "id": "text",
@@ -43223,7 +43699,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那头回了个谢谢。礼还在你家柜子里搁着。"
     }
    ],
    "resonance": null,
@@ -43267,7 +43744,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你扶着梯子。灯亮了，对门在上头说，还真是左边。"
     },
     {
      "id": "stay",
@@ -43282,7 +43760,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "隔着门，听见梯子靠墙的声音，响了两回。"
     },
     {
      "id": "call",
@@ -43299,7 +43778,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你家那位去了。回来说，那灯口是你修过的吧。"
     }
    ],
    "resonance": null,
@@ -43337,7 +43817,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新添的那盆是茉莉。阳台上快没下脚的地方了。"
     },
     {
      "id": "share",
@@ -43356,7 +43837,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门端着碗说，你这粥，比早点铺的稠。"
     },
     {
      "id": "trip",
@@ -43373,7 +43855,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "花托给了对门。你背着包出门，粥锅刷干净了。"
     }
    ],
    "resonance": null,
@@ -43415,7 +43898,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "十分钟后门响了。对门手里拿着药，还有一个暖壶。"
     },
     {
      "id": "wait",
@@ -43431,7 +43915,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "天亮的时候，枕巾是湿的。烧退了一点。"
     },
     {
      "id": "taxi",
@@ -43446,7 +43931,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "司机从镜子里瞧了你两回，把窗户摇上了。"
     }
    ],
    "resonance": null,
@@ -43487,7 +43973,8 @@ var CONTENT: Content = {
       },
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "对门把钥匙从墙上摘下来，晃了晃，又挂了回去。"
     },
     {
      "id": "home",
@@ -43502,7 +43989,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "收音机里在报天气。你把音量拧小了一格。"
     }
    ],
    "resonance": null,
@@ -43663,7 +44151,8 @@ var CONTENT: Content = {
       "flags": [
        "has_kid"
       ]
-     }
+     },
+     "after": "旧东西搬走了。那面墙，你俩刷成了浅黄的。"
     },
     {
      "id": "wait",
@@ -43680,7 +44169,8 @@ var CONTENT: Content = {
       "flags": [
        "kid_later"
       ]
-     }
+     },
+     "after": "尺子卷回去了。旧东西上又摞了一个箱子。"
     },
     {
      "id": "study",
@@ -43696,7 +44186,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "书架顶到了房顶。小床的位置，放了张书桌。"
     }
    ],
    "resonance": null,
@@ -43744,7 +44235,8 @@ var CONTENT: Content = {
       "flags": [
        "has_kid"
       ]
-     }
+     },
+     "after": "那张日历你俩谁也没撕，一直留到了年底。"
     },
     {
      "id": "wait",
@@ -43761,7 +44253,8 @@ var CONTENT: Content = {
       "flags": [
        "kid_later"
       ]
-     }
+     },
+     "after": "爱人把日历收回去，红圈那页朝里折了。"
     },
     {
      "id": "no",
@@ -43776,7 +44269,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "爱人点点头，拿笔在圈里写了两个字：看戏。"
     }
    ],
    "resonance": null,
@@ -43822,7 +44316,8 @@ var CONTENT: Content = {
       "flags": [
        "has_kid"
       ]
-     }
+     },
+     "after": "院长领你上了二楼。有个孩子隔着门缝往外瞧。"
     },
     {
      "id": "think",
@@ -43837,7 +44332,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "回家的路上，你把那张纸上的话背了下来。"
     },
     {
      "id": "no",
@@ -43852,7 +44348,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你接着往前走了。阳台上的花该浇水了。"
     }
    ],
    "resonance": null,
@@ -43898,7 +44395,8 @@ var CONTENT: Content = {
       "flags": [
        "has_kid"
       ]
-     }
+     },
+     "after": "红鸡蛋你吃了两个。那天晚上，灯关得早。"
     },
     {
      "id": "wait",
@@ -43913,7 +44411,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "蛋壳扫进了簸箕。手指头上的红，洗了两天才掉。"
     },
     {
      "id": "no",
@@ -43928,7 +44427,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "剩下的鸡蛋，你给对门送了一半。"
     }
    ],
    "resonance": null,
@@ -44166,7 +44666,8 @@ var CONTENT: Content = {
       "flags": [
        "dong_call"
       ]
-     }
+     },
+     "after": "礼拜天电话一响，他接得很快，说，我正要出门。"
     },
     {
      "id": "chess",
@@ -44182,7 +44683,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他悔了一步棋。旁边的人说，老厂长也悔棋。"
     },
     {
      "id": "busy",
@@ -44197,7 +44699,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你妈说，他把电话擦了一遍，又放回去了。"
     }
    ],
    "resonance": null,
@@ -44420,7 +44923,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "门外是三楼的，抱着孩子。你把体温表甩了三下。"
     },
     {
      "id": "call",
@@ -44436,7 +44940,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你妈在那头醒得很快：烧多少度？先别捂。"
     }
    ],
    "resonance": null,
@@ -44931,7 +45436,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_rich"
       ]
-     }
+     },
+     "after": "存折交到你妈手上，她攥着，半天没翻开。"
     },
     {
      "id": "half",
@@ -44952,7 +45458,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_rich"
       ]
-     }
+     },
+     "after": "你妈说够了够了。房子，后来还是没保住。"
     },
     {
      "id": "stay",
@@ -44973,7 +45480,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_rich"
       ]
-     }
+     },
+     "after": "你睡回了小时候那间屋。夜里，客厅的灯总亮着。"
     },
     {
      "id": "wait",
@@ -44993,7 +45501,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_rich"
       ]
-     }
+     },
+     "after": "你妈说好。电话那头，你爸在咳嗽。"
     }
    ],
    "resonance": null,
@@ -45030,7 +45539,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "相框擦亮了。两个人在玻璃后头，瞧着这间屋。"
     },
     {
      "id": "sit",
@@ -45046,7 +45556,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你睡的是他们那张床。夜里，水管响了一下。"
     },
     {
      "id": "rent",
@@ -45062,7 +45573,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 4
-     }
+     },
+     "after": "年轻人问，相片要不要收起来。你说，挂着吧。"
     }
    ],
    "resonance": null,
@@ -45783,7 +46295,8 @@ var CONTENT: Content = {
        "rx_r4_cashout"
       ],
       "money": 3
-     }
+     },
+     "after": "手印按下去，红的。钱是装在一个塑料袋里给的。"
     },
     {
      "id": "haggle",
@@ -45802,7 +46315,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "你跑了六趟。最后多争下来七个平米。"
     },
     {
      "id": "wait",
@@ -45819,7 +46333,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "你把笔帽扣上了。动迁组的人说，那我们明天再来。"
     }
    ],
    "resonance": null,
@@ -45862,7 +46377,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "名字写完，那个人把协议抽走了，纸是热的。"
     },
     {
      "id": "add",
@@ -45880,7 +46396,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "两居的那张图，你妈拿手指头量了量厨房。"
     },
     {
      "id": "wait",
@@ -45897,7 +46414,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "你把笔帽扣上了。动迁组的人说，那我们明天再来。"
     }
    ],
    "resonance": null,
@@ -45942,7 +46460,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "签完，你爸把那把新钥匙摘下来，掂了掂。"
     },
     {
      "id": "haggle",
@@ -45960,7 +46479,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "你陪着坐了一下午。老街坊说，有你在，他们客气多了。"
     },
     {
      "id": "wait",
@@ -45977,7 +46497,8 @@ var CONTENT: Content = {
       "flags": [
        "demo_signed"
       ]
-     }
+     },
+     "after": "你把协议推了回去。动迁组的人去敲了对门。"
     }
    ],
    "resonance": null,
@@ -46023,7 +46544,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "楼梯间有回音。你数了，一百零八级。"
     },
     {
      "id": "close",
@@ -46038,7 +46560,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "十四楼听不见楼下的动静，只有风声。"
     },
     {
      "id": "swap",
@@ -46054,7 +46577,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "楼长说，九楼那户不肯。帮你问到了十楼。"
     }
    ],
    "resonance": null,
@@ -46094,7 +46618,8 @@ var CONTENT: Content = {
        "distance": -1
       },
       "flags": []
-     }
+     },
+     "after": "你在月票的背面画了个表，回来一趟，打一个勾。"
     },
     {
      "id": "garden",
@@ -46110,7 +46635,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一茬种的是小葱。浇水的桶是从老楼带来的。"
     },
     {
      "id": "less",
@@ -46128,7 +46654,8 @@ var CONTENT: Content = {
        "distance": 1
       },
       "flags": []
-     }
+     },
+     "after": "早点铺的新地址，你抄在本子上，后来没用上。"
     }
    ],
    "resonance": null,
@@ -46173,7 +46700,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "会计说得领导签字。你在办公室门口等到九点。"
     },
     {
      "id": "door",
@@ -46194,7 +46722,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "对门连夜去的。电话里说，押金交上了，人睡了。"
     },
     {
      "id": "back",
@@ -46213,7 +46742,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "末班车没了。你搭的是一辆拉菜的三轮。"
     }
    ],
    "resonance": null,
@@ -46260,7 +46790,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "存单是定期的，提前取，利息没了。你没犹豫。"
     },
     {
      "id": "wage",
@@ -46278,7 +46809,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "工资袋没拆就递进了收费窗口。月底，你吃了半个月面条。"
     },
     {
      "id": "door",
@@ -46299,7 +46831,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "对门从医院打来电话：人醒着，还问你吃了没。"
     }
    ],
    "resonance": null,
@@ -46345,7 +46878,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "天亮你到了，病房是单间。老人说，谁让他们告诉你的。"
     },
     {
      "id": "pay",
@@ -46363,7 +46897,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "钱汇过去了。那头说，用不着，你留着。"
     },
     {
      "id": "door",
@@ -46384,7 +46919,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "对门从医院打来电话：人醒着，还问你吃了没。"
     },
     {
      "id": "back",
@@ -46402,7 +46938,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "你到的时候是四点。走廊里坐着两个熟人，都站了起来。"
     }
    ],
    "resonance": null,
@@ -46448,7 +46985,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "你妈在病房门口瞧见你，嘴动了动，往边上让了让。"
     },
     {
      "id": "door",
@@ -46469,7 +47007,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "对门从医院打来电话：人醒着，没提你，也没撵我。"
     },
     {
      "id": "pay",
@@ -46487,7 +47026,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "钱捎去了。老街坊回话说，你妈接了，没说话。"
     },
     {
      "id": "wait",
@@ -46504,7 +47044,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_sick"
       ]
-     }
+     },
+     "after": "电话到天亮也没响。你把它拿起来听了听，有音。"
     }
    ],
    "resonance": null,
@@ -46546,7 +47087,8 @@ var CONTENT: Content = {
        "parent_gone",
        "rx_r4_coat"
       ]
-     }
+     },
+     "after": "棉袄兜里有两块水果糖，纸都粘住了。"
     },
     {
      "id": "call",
@@ -46567,7 +47109,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_gone"
       ]
-     }
+     },
+     "after": "对门没说话，从厨房收拾起，先把那半碗粥倒了。"
     },
     {
      "id": "sit",
@@ -46584,7 +47127,8 @@ var CONTENT: Content = {
       "flags": [
        "parent_gone"
       ]
-     }
+     },
+     "after": "天黑了你也没开灯。老花镜的腿，还张着。"
     }
    ],
    "resonance": null,
@@ -46625,7 +47169,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门倒了杯热水，搁在你手边，接着择菜。"
     },
     {
      "id": "nod",
@@ -46640,7 +47185,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你关上门。屋里的钟走得很响。"
     },
     {
      "id": "again",
@@ -46655,7 +47201,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "第二声比头一声小。楼道的灯灭了。"
     }
    ],
    "resonance": null,
@@ -46747,7 +47294,8 @@ var CONTENT: Content = {
        "laid_off",
        "no_job"
       ]
-     }
+     },
+     "after": "你睡到第二天中午。醒来，摸了半天闹钟。"
     },
     {
      "id": "family",
@@ -46770,7 +47318,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新单位在河对岸。头一天，你爸让司机送的你。"
     }
    ],
    "resonance": null,
@@ -46806,7 +47355,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到第二个月，裤腰带往里挪了一个眼。"
     },
     {
      "id": "drawer",
@@ -46822,7 +47372,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "抽屉最底下，还压着前年和大前年的。"
     },
     {
      "id": "send",
@@ -46841,7 +47392,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门回了一长串，头一句是：明天跟我去走路。"
     },
     {
      "id": "recheck",
@@ -46858,7 +47410,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "抽了五管血。大夫还是那句：问题不大，得注意。"
     }
    ],
    "resonance": null,
@@ -46902,7 +47455,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "相片洗出来，你在正当中，眯着一只眼。"
     },
     {
      "id": "side",
@@ -46917,7 +47471,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你喊一二三。镜头里，一排人都老了。"
     },
     {
      "id": "forward",
@@ -46934,7 +47489,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "你把那张相片装进了信封，写上了对门的名字。"
     }
    ],
    "resonance": null,
@@ -46977,7 +47533,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "灯泡换好了。对门家老人拉着你，非让吃了饭再走。"
     },
     {
      "id": "call",
@@ -46994,7 +47551,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "那头说，又麻烦你了。你说，说这个干什么。"
     },
     {
      "id": "deaf",
@@ -47012,7 +47570,8 @@ var CONTENT: Content = {
        "close": -1
       },
       "flags": []
-     }
+     },
+     "after": "电话响了八声，停了。你翻了个身。"
     }
    ],
    "resonance": null,
@@ -47059,7 +47618,8 @@ var CONTENT: Content = {
        "came_back"
       ],
       "goto": "building"
-     }
+     },
+     "after": "辞职信写了一行半。行李里你只带了两身衣裳。"
     },
     {
      "id": "ticket",
@@ -47074,7 +47634,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "票订好了，硬卧。你把日子圈在了台历上。"
     },
     {
      "id": "stay",
@@ -47090,7 +47651,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "楼下便利店有速冻的煎饼。你买了，没拆。"
     }
    ],
    "resonance": null,
@@ -47130,7 +47692,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "信封你没拆，拿手绢包上，放进了自己的抽屉。"
     },
     {
      "id": "album",
@@ -47145,7 +47708,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "相册合上了。那一页，正好是楼顶的那张合影。"
     },
     {
      "id": "box",
@@ -47160,7 +47724,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "纸箱拿胶带封上了。封到一半，你停了停。"
     }
    ],
    "resonance": null,
@@ -47198,7 +47763,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "刮子走到头，他手腕一抖，跟你当年一个样。"
     },
     {
      "id": "egg",
@@ -47214,7 +47780,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一个鸡蛋磕下去，摊开了。你咬头一口，烫着了。"
     },
     {
      "id": "tell",
@@ -47230,7 +47797,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说，我爷爷讲过，有位老主顾教过他一手。"
     }
    ],
    "resonance": null,
@@ -47269,7 +47837,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "入了冬你穿上了。袖子短一截，暖和。"
     },
     {
      "id": "button",
@@ -47285,7 +47854,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "线你用的是黑的，绕了五圈，打了个死结。"
     },
     {
      "id": "fold",
@@ -47300,7 +47870,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "叠到一半，兜里掉出来半张糖纸。"
     }
    ],
    "resonance": null,
@@ -47763,7 +48334,7 @@ var CONTENT: Content = {
     {
      "id": "key_aid",
      "text": "拿助学金，进重点班",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -47959,7 +48530,7 @@ var CONTENT: Content = {
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进年级前三",
      "flags": [
       "junior_top",
@@ -48006,7 +48577,7 @@ var CONTENT: Content = {
     {
      "id": "far_aid",
      "text": "拿助学金，过桥上重点",
-     "min": 9.8,
+     "min": 9.3,
      "requires": {
       "flags": [
        "fam_poor"
@@ -48302,7 +48873,7 @@ var CONTENT: Content = {
    "swing": true,
    "grades": [
     {
-     "min": 9.8,
+     "min": 9.3,
      "label": "考进全区前五十",
      "flags": [
       "senior_top"
@@ -49126,7 +49697,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "requires": {
       "flags": [
        "fam_rich",
@@ -49161,7 +49732,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -49200,7 +49771,7 @@ var CONTENT: Content = {
       "mind": 0.6,
       "charm": 0.4
      },
-     "min": 8.9,
+     "min": 8.7,
      "cost": 15,
      "requires": {
       "flags": [
@@ -50212,7 +50783,7 @@ var CONTENT: Content = {
       "mind": 0.5,
       "charm": 0.5
      },
-     "min": 9,
+     "min": 8.8,
      "tags": [
       "competitive"
      ],
@@ -50577,7 +51148,7 @@ var CONTENT: Content = {
      "score": {
       "body": 1
      },
-     "min": 8.5,
+     "min": 8.4,
      "tags": [
       "patient"
      ],
@@ -52572,7 +53143,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子学了一句「嘛呀」，学完自己笑得直打嗝。"
     },
     {
      "id": "let",
@@ -52588,7 +53160,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子哦了一声，接着看电视。你嘴里那句话咽了回去。"
     },
     {
      "id": "show",
@@ -52604,7 +53177,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "夜里楼下有人吵架。孩子趴在窗台上，听得入了神。"
     }
    ],
    "resonance": null,
@@ -52845,7 +53419,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "醒木一拍。你坐着没动，等到了「全书完」。"
     },
     {
      "id": "off",
@@ -52861,7 +53436,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "收音机关了。那个结局，你又给它留了一年。"
     },
     {
      "id": "call",
@@ -52880,7 +53456,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门在那头喊：我也听着呢！我就说他没死！"
     }
    ],
    "resonance": null,
@@ -53113,7 +53690,8 @@ var CONTENT: Content = {
        "took_over",
        "bai_kept"
       ]
-     }
+     },
+     "after": "头一场白事，你站在你爸站过的地方，嗓子是紧的。"
     },
     {
      "id": "neighbors",
@@ -53129,7 +53707,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "不挂牌。可楼里一有事，头一个敲的还是你家的门。"
     },
     {
      "id": "decline",
@@ -53144,7 +53723,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "来请的人走了。你爸把那本礼单簿子合上了。"
     }
    ],
    "resonance": null,
@@ -53182,7 +53762,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "单子就五行。你签上名字，压在了户口本底下。"
     },
     {
      "id": "full",
@@ -53198,7 +53779,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "写了两页。有一样拿不准，你去翻了老礼单。"
     },
     {
      "id": "joke",
@@ -53214,7 +53796,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "写完你自己先乐了，又添了仨字：要逗哏。"
     }
    ],
    "resonance": null,
@@ -53451,7 +54034,8 @@ var CONTENT: Content = {
        "took_over",
        "jin_kept"
       ]
-     }
+     },
+     "after": "夜里它在你怀里叫了。你躺着，一动没敢动。"
     },
     {
      "id": "donate",
@@ -53467,7 +54051,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "展柜里，葫芦底下的小牌子上是爷爷的名字。"
     },
     {
      "id": "teach",
@@ -53483,7 +54068,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "念到末一条，孩子摸了摸自己的脸。"
     }
    ],
    "resonance": null,
@@ -53704,7 +54290,8 @@ var CONTENT: Content = {
        "took_over",
        "tong_kept"
       ]
-     }
+     },
+     "after": "你先让他们摔你。倒了七回，回回都起来了。"
     },
     {
      "id": "sit",
@@ -53719,7 +54306,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他数落了一下午。回去的路上，脚步倒轻快了。"
     },
     {
      "id": "hang",
@@ -53734,7 +54322,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "跤衣叠好了，带子在最上头。他瞧见了，没言语。"
     }
    ],
    "resonance": null,
@@ -53958,7 +54547,8 @@ var CONTENT: Content = {
        "took_over",
        "fu_kept"
       ]
-     }
+     },
+     "after": "你爸把脸扭回去，接着缠他的胶布，缠得很慢。"
     },
     {
      "id": "class",
@@ -53977,7 +54567,8 @@ var CONTENT: Content = {
        "took_over",
        "fu_kept"
       ]
-     }
+     },
+     "after": "头一堂课来了十二个孩子，篾子劈断了一地。"
     },
     {
      "id": "pack",
@@ -53992,7 +54583,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "箱子扣上了。挂牌子的人收起本子，说可惜了。"
     }
    ],
    "resonance": null,
@@ -54501,7 +55093,8 @@ var CONTENT: Content = {
       "flags": [
        "erhu_life"
       ]
-     }
+     },
+     "after": "那孩子听完说，这个调，我好像在哪儿听过。"
     },
     {
      "id": "new",
@@ -54517,7 +55110,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "拉错了两个音。那孩子没听出来，鼓了掌。"
     },
     {
      "id": "stop",
@@ -54532,7 +55126,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "琴声停了，水声接上来了。孩子也跟着听。"
     }
    ],
    "resonance": null,
@@ -54571,7 +55166,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "讲到对门那扇门，孙辈问，那个人现在在哪儿。"
     },
     {
      "id": "walk",
@@ -54588,7 +55184,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你站在一棵树底下说，就这儿，往上数三层。"
     },
     {
      "id": "short",
@@ -54603,7 +55200,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孙辈哦了一声，低头接着玩手里的东西。"
     }
    ],
    "resonance": null,
@@ -54651,7 +55249,8 @@ var CONTENT: Content = {
        "came_back"
       ],
       "goto": "building"
-     }
+     },
+     "after": "行李就两个箱子。火车过那座铁桥，你站了起来。"
     },
     {
      "id": "visit",
@@ -54668,7 +55267,8 @@ var CONTENT: Content = {
        "distance": -1
       },
       "flags": []
-     }
+     },
+     "after": "你住了一个月。走的时候，带了一袋麻花。"
     },
     {
      "id": "stay",
@@ -54683,7 +55283,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "地图叠起来了。折痕那儿，正好是那条河。"
     }
    ],
    "resonance": null,
@@ -54723,7 +55324,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一套吃了，一套拎回去，搁在了桌子那一头。"
     },
     {
      "id": "one",
@@ -54739,7 +55341,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "老板娘没多问，摊的时候，多磕了一个鸡蛋。"
     },
     {
      "id": "sit",
@@ -54755,7 +55358,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "长凳上你坐着靠里那头。外头那半边空着。"
     }
    ],
    "resonance": null,
@@ -54795,7 +55399,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你撒了一把。它吃完了，没飞，又歪着头瞧你。"
     },
     {
      "id": "look",
@@ -54810,7 +55415,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "它瞧了你一会儿，咕了一声，往河那边飞了。"
     }
    ],
    "resonance": null,
@@ -54849,7 +55455,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个名字又一样深了。笔帽你拧了半天才拧上。"
     },
     {
      "id": "show",
@@ -54870,7 +55477,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孙辈拿手指头按着淡的那个，问，这是谁呀。"
     },
     {
      "id": "leave",
@@ -54885,7 +55493,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "相片放回了相册。淡的那个，在灯底下还看得见。"
     }
    ],
    "resonance": null,
@@ -57438,7 +58047,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你站在齐腰深的水里，数着脑袋，一个没少。"
     },
     {
      "id": "stop",
@@ -57454,7 +58064,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "几个孩子扛着内胎往回走，一步三回头。"
     },
     {
      "id": "tell",
@@ -57470,7 +58081,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "楼上传来一嗓子，那几个孩子撒腿就跑。"
     }
    ],
    "resonance": null,
@@ -57594,7 +58206,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一个炒鸡蛋，一个烩白菜。他吃着吃着停了筷子。"
     },
     {
      "id": "invite",
@@ -57610,7 +58223,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他推了两回，来了，带着半瓶酒。"
     },
     {
      "id": "buy",
@@ -57626,7 +58240,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "面端上去，他说，放那儿吧，回头把碗给你送去。"
     }
    ],
    "resonance": null,
@@ -57758,7 +58373,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 5
-     }
+     },
+     "after": "翻了三个晚上。头一个钮按下去，机器转了。"
     },
     {
      "id": "try",
@@ -57775,7 +58391,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "试到第六个钮，机器叫了一声，一屋子人往后退。"
     },
     {
      "id": "wait",
@@ -57790,7 +58407,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "厂家的人半个月后才来。机器上落了层灰。"
     }
    ],
    "resonance": null,
@@ -57932,7 +58550,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 4
-     }
+     },
+     "after": "文凭的塑料皮都发黄了。人事科的拿去复印了两份。"
     },
     {
      "id": "help",
@@ -57948,7 +58567,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那个人走了半年。回来，给你带了一条烟。"
     },
     {
      "id": "book",
@@ -57964,7 +58584,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "课本上的字还认得。题，一道也做不出来了。"
     }
    ],
    "resonance": null,
@@ -58009,7 +58630,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "账平了。她瞧着最后那个数，说，原来我没赔。"
     },
     {
      "id": "sort",
@@ -58025,7 +58647,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "十二个月，十二摞。有一张是包过油条的。"
     },
     {
      "id": "refer",
@@ -58041,7 +58664,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "她端着抽屉走了，说，请人，那不又是一笔。"
     }
    ],
    "resonance": null,
@@ -58085,7 +58709,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "账本挂在楼门口，谁交了多少，一行一行都在。"
     },
     {
      "id": "head",
@@ -58100,7 +58725,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "楼长接过去，掂了掂，说，我也不愿意管。"
     },
     {
      "id": "count",
@@ -58117,7 +58743,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "数了两遍，一分不差。封条上，三个人签了字。"
     }
    ],
    "resonance": null,
@@ -58162,7 +58789,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "水停了。你从楼上下来，裤腿湿到了膝盖。"
     },
     {
      "id": "bail",
@@ -58179,7 +58807,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "端到第三十几盆，楼上终于有人把闸关了。"
     },
     {
      "id": "knock",
@@ -58195,7 +58824,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一层楼的灯都亮了。有人拎着扳手往上跑。"
     }
    ],
    "resonance": null,
@@ -58326,7 +58956,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你一路闪着灯。到急诊门口，才发现手刹没放到底。"
     },
     {
      "id": "carry",
@@ -58343,7 +58974,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "背到二楼，你的腿在抖。街上头一辆车就停了。"
     },
     {
      "id": "stay",
@@ -58359,7 +58991,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "四十分钟，你数着老人的喘气，数到车来。"
     }
    ],
    "resonance": null,
@@ -58403,7 +59036,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你起了个势，身后几十双手跟着抬了起来。"
     },
     {
      "id": "follow",
@@ -58419,7 +59053,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你慢了半拍。旁边的老太太小声给你数着。"
     },
     {
      "id": "sit",
@@ -58435,7 +59070,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "队伍比划了几下，散了，说明天再说。"
     }
    ],
    "resonance": null,
@@ -58560,7 +59196,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "最后一笔还没干，有人往你兜里塞了个红包。"
     },
     {
      "id": "cut",
@@ -58576,7 +59213,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一张纸叠了四折。打开，正好一扇门贴一个。"
     },
     {
      "id": "buy",
@@ -58592,7 +59230,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一楼的大爷说，我试试。上楼时带了自己的笔。"
     }
    ],
    "resonance": null,
@@ -59059,7 +59698,8 @@ var CONTENT: Content = {
       "flags": [
        "took_over"
       ]
-     }
+     },
+     "after": "钥匙串挂在你腰上，走一步响一声。头一晚就有人敲门。"
     },
     {
      "id": "hand_in",
@@ -59075,7 +59715,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "居委会的人数了数钥匙，让你在本子上签个字。"
     },
     {
      "id": "last_roof",
@@ -59090,7 +59731,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "锁涩了，拧了两回才开。楼顶的风，还是那个味儿。"
     }
    ],
    "resonance": null,
@@ -59315,7 +59957,8 @@ var CONTENT: Content = {
       "flags": [
        "took_over"
       ]
-     }
+     },
+     "after": "它们先是不动。有一只落到了你手腕上。"
     },
     {
      "id": "open",
@@ -59330,7 +59973,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "棚门开着。它们绕楼飞了三圈，又落回了棚门口。"
     },
     {
      "id": "write",
@@ -59346,7 +59990,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你写了爷爷的名字，后头照他的记法，画了个圈。"
     }
    ],
    "resonance": null,
@@ -59565,7 +60210,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说左你就左。拐进去，是你小时候上学的那条街。"
     },
     {
      "id": "highway",
@@ -59581,7 +60227,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "高架上没有路口。他在后座瞧着窗外，没再吭声。"
     },
     {
      "id": "bridge",
@@ -59600,7 +60247,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "三个人坐在车里。他指着桥说，这儿我拉过你俩。"
     }
    ],
    "resonance": null,
@@ -59820,7 +60468,8 @@ var CONTENT: Content = {
       "flags": [
        "took_over"
       ]
-     }
+     },
+     "after": "你把汽水码进冰柜。一下午，进来三个人，两个问路。"
     },
     {
      "id": "close",
@@ -59836,7 +60485,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "账本你妈没让卖，拿塑料袋包上，带回了家。"
     },
     {
      "id": "deliver",
@@ -59853,7 +60503,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你蹬三轮。五楼的老太太一回只要一袋盐。"
     }
    ],
    "resonance": null,
@@ -59972,7 +60623,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "写了三页。写到那半杯水，你放下了笔。"
     },
     {
      "id": "walk",
@@ -59988,7 +60640,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走到河边，你数了数电线上的鸽子。又是三只。"
     },
     {
      "id": "keep",
@@ -60003,7 +60656,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你闭上眼，那天还在，一样没少。"
     }
    ],
    "resonance": null,
@@ -60121,7 +60775,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "挪到第三家，腰响了一下。你扶着柜子站了半天。"
     },
     {
      "id": "own",
@@ -60137,7 +60792,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那家人说哎呀，那可得养着。柜子还在原处。"
     },
     {
      "id": "organize",
@@ -60153,7 +60809,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你敲了四家的门，凑来三个后生，你在边上指着。"
     }
    ],
    "resonance": null,
@@ -60196,7 +60853,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，你等着。五分钟后，楼顶的门响了。"
     },
     {
      "id": "stay",
@@ -60212,7 +60870,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你蹲在墙根底下。对岸的灯一片一片亮了。"
     },
     {
      "id": "smile",
@@ -60228,7 +60887,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "下楼碰见邻居，你先乐了，问吃了没有。"
     }
    ],
    "resonance": null,
@@ -60367,7 +61027,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你守了一夜。硬币在枕头底下，一直是凉的。"
     },
     {
      "id": "doctor",
@@ -60383,7 +61044,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "大夫摊开片子，拿笔指给你看。硬币你没取回来。"
     },
     {
      "id": "night",
@@ -60399,7 +61061,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "隔壁床的家属攥着硬币，问你，这个灵吗。"
     }
    ],
    "resonance": null,
@@ -60705,7 +61368,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "它在你肩上倒了倒脚。你一步也没挪。"
     },
     {
      "id": "talk",
@@ -60721,7 +61385,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你说了半天。它歪着头，咕了两声算是应了。"
     },
     {
      "id": "sill",
@@ -60737,7 +61402,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "它落在那个窗台上，啄了啄玻璃。屋里没亮灯。"
     }
    ],
    "resonance": null,
@@ -60886,7 +61552,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "三楼的窗户开了。有人探出头，冲你摆了摆手。"
     },
     {
      "id": "quiet",
@@ -60903,7 +61570,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "上到四楼，你扶着栏杆，把那口气喘匀了。"
     }
    ],
    "resonance": null,
@@ -61116,7 +61784,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你扶着墙下的楼。到了人家门口，人家说，你脸怎么这么红。"
     },
     {
      "id": "off",
@@ -61132,7 +61801,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "屋里静了。你一觉睡到天黑，一身汗。"
     },
     {
      "id": "call",
@@ -61151,7 +61821,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "对门端来一锅粥，把你的电话线也拔了。"
     }
    ],
    "resonance": null,
@@ -61363,7 +62034,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那个人说，你忘了我可没忘。隔着桌子给你夹了一筷子菜。"
     },
     {
      "id": "toast",
@@ -61379,7 +62051,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "一桌人都站起来了。有人说，敬咱们班最靠得住的。"
     },
     {
      "id": "early",
@@ -61394,7 +62067,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你出了门。屋里又说起了谁翻过墙。"
     }
    ],
    "resonance": null,
@@ -64621,7 +65295,7 @@ var CONTENT: Content = {
     ]
    },
    "title": "贷款单子",
-   "text": "放暑假，同宿舍的约着去爬山，住两晚，一人十二块。你的助学贷款单子还压在枕头底下。",
+   "text": "放暑假，同宿舍的约着去爬山，住两晚，车钱店钱一人一份。你的助学贷款单子还压在枕头底下。",
    "options": [
     {
      "id": "go",
@@ -64718,12 +65392,12 @@ var CONTENT: Content = {
      "laid_off"
     ]
    },
-   "title": "多出来的三块",
-   "text": "干到第二年，工钱头一回涨了，一个月多出三块。你在灯底下算：照说好的，这三块里有一块是家里的。",
+   "title": "多出来的那点",
+   "text": "干到第二年，工钱头一回涨了。你在灯底下算：照说好的，多出来的里头有一份是家里的。",
    "options": [
     {
      "id": "all",
-     "text": "三块全寄回去",
+     "text": "多出来的全寄回去",
      "tags": [
       "responsible"
      ],
@@ -64742,7 +65416,7 @@ var CONTENT: Content = {
     },
     {
      "id": "two",
-     "text": "寄两块，留一块",
+     "text": "寄一多半，留个零头",
      "tags": [
       "gentle"
      ],
@@ -64757,11 +65431,11 @@ var CONTENT: Content = {
        "rx_tp_sent_more"
       ]
      },
-     "after": "留下的那一块，你买了双袜子。"
+     "after": "留下的那点零头，你买了双袜子。"
     },
     {
      "id": "school",
-     "text": "留两块，买本技术书",
+     "text": "留下，买本技术书",
      "tags": [
       "competitive"
      ],
@@ -65033,7 +65707,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_sent_more"
       ]
-     }
+     },
+     "after": "她在店里摸了半天料子，挑了件最便宜的。"
     },
     {
      "id": "mend",
@@ -65052,7 +65727,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_sent_more"
       ]
-     }
+     },
+     "after": "你缝了一圈。她抬起胳膊瞧了瞧，说，针脚还行。"
     },
     {
      "id": "eat",
@@ -65070,7 +65746,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_sent_more"
       ]
-     }
+     },
+     "after": "她给你夹菜，袖口从你眼前过去，亮亮的。"
     }
    ],
    "resonance": null,
@@ -65113,7 +65790,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_owe"
       ]
-     }
+     },
+     "after": "他把借条从玻璃板底下抽出来，当着你的面撕了。"
     },
     {
      "id": "help",
@@ -65133,7 +65811,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_owe"
       ]
-     }
+     },
+     "after": "你帮着搬了三天东西。他妈拉着你，说你爸有福。"
     },
     {
      "id": "meal",
@@ -65152,7 +65831,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_owe"
       ]
-     }
+     },
+     "after": "他吃了两碗饭。临走，瞧了瞧那块玻璃板。"
     }
    ],
    "resonance": null,
@@ -65198,7 +65878,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_plaster"
       ]
-     }
+     },
+     "after": "膏药还有味儿。贴上，后腰慢慢热了。"
     },
     {
      "id": "xray",
@@ -65218,7 +65899,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_plaster"
       ]
-     }
+     },
+     "after": "大夫指着片子上的一节，说，这是多年累的。"
     },
     {
      "id": "work",
@@ -65238,7 +65920,8 @@ var CONTENT: Content = {
        "rx_tp_plaster"
       ],
       "money": 2
-     }
+     },
+     "after": "第二天你照常弯腰。膏药边卷起来了，按了按。"
     }
    ],
    "resonance": null,
@@ -65261,12 +65944,12 @@ var CONTENT: Content = {
      "rx_tp_came"
     ]
    },
-   "title": "一人十块",
-   "text": "班长过生日，老同学凑钱买礼，一人十块。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」",
+   "title": "一人一份",
+   "text": "班长过生日，老同学凑钱买礼，一人一份。收到你跟前，班长摆摆手：「你那份有了，那回你来了。」",
    "options": [
     {
      "id": "insist",
-     "text": "硬把十块塞过去",
+     "text": "硬把自己那份塞过去",
      "tags": [
       "competitive"
      ],
@@ -65282,7 +65965,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_came"
       ]
-     }
+     },
+     "after": "班长拗不过你，说，你这个人，一辈子这样。"
     },
     {
      "id": "toast",
@@ -65300,7 +65984,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_came"
       ]
-     }
+     },
+     "after": "酒倒满了。班长说，那只船，我还摆着呢。"
     },
     {
      "id": "boat",
@@ -65320,7 +66005,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_came"
       ]
-     }
+     },
+     "after": "这回的船，你多削了一根桅杆。"
     }
    ],
    "resonance": null,
@@ -65360,7 +66046,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "存折上添了一行。那个数，你认了半天。"
     },
     {
      "id": "treat",
@@ -65376,7 +66063,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "点心寄走了。回信是孙辈写的，字有拳头大。"
     },
     {
      "id": "back",
@@ -65391,7 +66079,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "汇款单的附言栏，你添了一行：你们留着用。"
     }
    ],
    "resonance": null,
@@ -65776,7 +66465,8 @@ var CONTENT: Content = {
        "rx_tp_lent"
       ],
       "money": 4
-     }
+     },
+     "after": "信封你没数。表哥喝了口水，肩膀松下来了。"
     },
     {
      "id": "kid",
@@ -65796,7 +66486,8 @@ var CONTENT: Content = {
        "rx_tp_lent"
       ],
       "money": 2
-     }
+     },
+     "after": "那孩子攥着钱瞧他爸。表哥说，拿着，叫人。"
     },
     {
      "id": "back",
@@ -65815,7 +66506,8 @@ var CONTENT: Content = {
       "drop": [
        "rx_tp_lent"
       ]
-     }
+     },
+     "after": "信封推回去了。那顿饭，表哥喝多了。"
     }
    ],
    "resonance": null,
@@ -65859,7 +66551,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你把存折合上，推了回去。你爸的手按在上头。"
     },
     {
      "id": "take",
@@ -65878,7 +66571,8 @@ var CONTENT: Content = {
        "fam_nest"
       ],
       "money": 8
-     }
+     },
+     "after": "存折揣进了兜。你爸说，花吧，本来就是给你攒的。"
     },
     {
      "id": "kid",
@@ -65901,7 +66595,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_nest"
       ]
-     }
+     },
+     "after": "你妈说，这个好。把存折包了三层。"
     }
    ],
    "resonance": null,
@@ -65945,7 +66640,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "收费窗口的人数了两遍，递出来一张单子。"
     },
     {
      "id": "half",
@@ -65961,7 +66657,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "护士说剩下的礼拜五前交。你把单子折进了钱包。"
     },
     {
      "id": "door",
@@ -65980,7 +66677,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门没问数，直接去了窗口。回来把单子递给你。"
     },
     {
      "id": "ask",
@@ -65996,7 +66694,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "大夫摘下口罩说，先住下，钱的事你去跟护士长讲。"
     }
    ],
    "resonance": null,
@@ -66042,7 +66741,8 @@ var CONTENT: Content = {
        "fam_nest"
       ],
       "money": 8
-     }
+     },
+     "after": "柜台里的姑娘问取多少。你说了个数，手是凉的。"
     },
     {
      "id": "grand",
@@ -66065,7 +66765,8 @@ var CONTENT: Content = {
       "drop": [
        "fam_nest"
       ]
-     }
+     },
+     "after": "新存折上的名字，你让柜员念了两遍。"
     },
     {
      "id": "keep",
@@ -66080,7 +66781,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "存折回了柜底，压着它的还是那件棉袄。"
     }
    ],
    "resonance": null,
@@ -66119,7 +66821,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "汇款单的金额栏，你照着存折上那一行抄的。"
     },
     {
      "id": "visit",
@@ -66136,7 +66839,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "校门换了。传达室的人问你找谁，你说，找我自己。"
     },
     {
      "id": "keep",
@@ -66151,7 +66855,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "单子夹在了交学费那一页，合上了。"
     }
    ],
    "resonance": null,
@@ -67174,7 +67879,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门家开着门，一屋子热气。有人给你让了个座。"
     },
     {
      "id": "visit",
@@ -67191,7 +67897,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "敲了五家，三家在。你爸的腰一直挺着。"
     },
     {
      "id": "eat",
@@ -67206,7 +67913,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "点心有点潮。你妈说，这还是去年人家送的。"
     },
     {
      "id": "drink",
@@ -67223,7 +67931,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两盅下去，楼道里有人上楼，没在你家门口停。"
     }
    ],
    "resonance": null,
@@ -67268,7 +67977,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你爸的手伸到一半，收回去，拿起了筷子。"
     },
     {
      "id": "early",
@@ -67286,7 +67996,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "账单没上桌。你爸找了一圈，瞪了你一眼。"
     },
     {
      "id": "let",
@@ -67301,7 +68012,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他掏钱包掏得很慢，一张一张数给人家。"
     },
     {
      "id": "home",
@@ -67317,7 +68029,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你妈做了一桌子。你爸说，没那家的味儿。"
     }
    ],
    "resonance": null,
@@ -67361,7 +68074,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他对着话筒说了半天。那头说，老爷子，我爸走了三年了。"
     },
     {
      "id": "done",
@@ -67377,7 +68091,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他哦了一声，把通讯录合上了，手还搁在上头。"
     },
     {
      "id": "ink",
@@ -67393,7 +68108,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "描到画黑框的，你跳了过去。他说，那个也描。"
     }
    ],
    "resonance": null,
@@ -67433,7 +68149,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他往水里扔了半天石子，说，我回去了。"
     },
     {
      "id": "back",
@@ -67449,7 +68166,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他喝完水，抹了抹嘴，拎起书包，在门口站了站。"
     },
     {
      "id": "stay",
@@ -67464,7 +68182,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他趴在你桌上画了一下午。他爸来敲门，你说没见着。"
     },
     {
      "id": "door",
@@ -67483,7 +68202,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门一进屋就说，我小时候也躲过这屋。孩子乐了。"
     }
    ],
    "resonance": null,
@@ -67521,7 +68241,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钱送过去了。他来的时候，在门口站了很久才进。"
     },
     {
      "id": "half",
@@ -67537,7 +68258,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他攥着那一半，说，剩下的我年底前挣出来。"
     },
     {
      "id": "walk",
@@ -67552,7 +68274,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "等了三天，门响了。他进来，先叫了你一声。"
     },
     {
      "id": "tell",
@@ -67568,7 +68291,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你讲完了。他说，原来您也有过这么一回。"
     }
    ],
    "resonance": null,
@@ -67606,7 +68330,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "皮筋你没解，抽屉推上了。"
     },
     {
      "id": "bank",
@@ -67622,7 +68347,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 6
-     }
+     },
+     "after": "柜员数了数，说，这里头好些是老版的票子。"
     },
     {
      "id": "door",
@@ -67639,7 +68365,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门说，你妈这是一分没花，都给你攒着呢。"
     }
    ],
    "resonance": null,
@@ -68511,7 +69238,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他讲得磕磕绊绊。全组的人都记了笔记。"
     },
     {
      "id": "credit",
@@ -68527,7 +69255,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "处长哦了一声，把那个名字写在了本子上。"
     },
     {
      "id": "learn",
@@ -68543,7 +69272,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "琢磨到半夜，你也改了一处。第二天拿给他瞧。"
     }
    ],
    "resonance": null,
@@ -68757,7 +69487,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他站在走廊里，校长从那头过来，瞧了瞧，走过去了。"
     },
     {
      "id": "visit",
@@ -68773,7 +69504,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "开门的是校长。他给你沏了茶，说，该管就管。"
     },
     {
      "id": "talk",
@@ -68788,7 +69520,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他抠了半天桌子角，说，那个铅笔盒我赔。"
     }
    ],
    "resonance": null,
@@ -68918,7 +69651,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两家的价钱牌换成了一样的，是你写的字。"
     },
     {
      "id": "cheap",
@@ -68934,7 +69668,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他的脸沉了下来。那个礼拜，你这边排起了队。"
     },
     {
      "id": "join",
@@ -68949,7 +69684,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一趟货是你俩一块儿拉回来的，运费省了一半。"
     }
    ],
    "resonance": null,
@@ -69078,7 +69814,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "主顾拿着走了。那个手法，你拿自己的盖过去了。"
     },
     {
      "id": "call",
@@ -69094,7 +69831,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "师兄瞧了一眼就认出来了，挠挠头，说，我来。"
     },
     {
      "id": "tell",
@@ -69110,7 +69848,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "主顾说，哦，是他啊。往后有活，都送到你这儿了。"
     }
    ],
    "resonance": null,
@@ -69241,7 +69980,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他摘了耳机，拆到第三层，脸憋得通红。"
     },
     {
      "id": "self",
@@ -69257,7 +69997,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "砌到后半夜。第二天他瞧了瞧墙，什么也没发觉。"
     },
     {
      "id": "boss",
@@ -69273,7 +70014,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "包工头吸了口烟，说，那是我姐的孩子，你多担待。"
     }
    ],
    "resonance": null,
@@ -69322,7 +70064,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "钱是一个一个数到手里的。有人说，这个情，我们记着。"
     },
     {
      "id": "go",
@@ -69338,7 +70081,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "七八个人在人家办公室坐了一下午。给了一半。"
     },
     {
      "id": "wait",
@@ -69353,7 +70097,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "没人说话。有个人站起来，回工棚收拾铺盖去了。"
     }
    ],
    "resonance": null,
@@ -69486,7 +70231,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你把耳朵贴在机壳上听了一会儿，说，第三根轴。"
     },
     {
      "id": "phone",
@@ -69502,7 +70248,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "值班的把话筒举到机器边上。你说，停，就这儿。"
     },
     {
      "id": "morning",
@@ -69518,7 +70265,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你躺回去了。那个声音在耳朵里转了半宿。"
     }
    ],
    "resonance": null,
@@ -69566,7 +70314,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "奖状发下来了。曹师傅头一个过来，握了握你的手。"
     },
     {
      "id": "cao",
@@ -69581,7 +70330,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "曹师傅把奖状卷起来，拿皮筋扎上，一直攥着。"
     },
     {
      "id": "vote",
@@ -69597,7 +70347,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "票数出来，曹师傅多你三票。有一票是你投的。"
     }
    ],
    "resonance": null,
@@ -69729,7 +70480,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "重的搁底下，怕压的靠墙。他们拿本子记，你说记它干嘛。"
     },
     {
      "id": "show",
@@ -69745,7 +70497,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你码了一垛，方方正正。他们绕着瞧了一圈。"
     },
     {
      "id": "let",
@@ -69761,7 +70514,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一垛塌了。他们自己码了第二回，没塌。"
     }
    ],
    "resonance": null,
@@ -69896,7 +70650,8 @@ var CONTENT: Content = {
        "close": -1
       },
       "flags": []
-     }
+     },
+     "after": "他不敢接。你把票塞进他兜里，给家里拨了电话。"
     },
     {
      "id": "grab",
@@ -69913,7 +70668,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "守到夜里两点，刷出来一张，站票。"
     },
     {
      "id": "go",
@@ -69930,7 +70686,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "他冲你笑了笑，说，替我给家里也带个好。"
     },
     {
      "id": "fly",
@@ -69955,7 +70712,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他半天没说出话。你说，回去替我多吃两个饺子。"
     }
    ],
    "resonance": null,
@@ -70005,7 +70763,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他去了库房。三个月，没来找过你一回。"
     },
     {
      "id": "easy",
@@ -70021,7 +70780,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "组里有人瞧了瞧那张新桌子，没言语。"
     },
     {
      "id": "back",
@@ -70036,7 +70796,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把你妈的条子叠好，揣回去了，饭没吃完。"
     }
    ],
    "resonance": null,
@@ -70275,7 +71036,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "领导说了你十分钟。小宋在门外头站着，没进来。"
     },
     {
      "id": "say",
@@ -70291,7 +71053,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "小宋进去了。出来的时候，没往你这边瞧。"
     },
     {
      "id": "both",
@@ -70308,7 +71071,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "两个人并排站着。领导说，下回谁办的谁签字。"
     }
    ],
    "resonance": null,
@@ -70670,7 +71434,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你应得挺响。那年轻人倒不好意思了。"
     },
     {
      "id": "tell",
@@ -70689,7 +71454,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门笑了半天，说，那我往后也这么叫你。"
     },
     {
      "id": "noodle",
@@ -70704,7 +71470,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他吃着面问，那我该叫您什么。你说，就那个吧。"
     }
    ],
    "resonance": null,
@@ -72844,7 +73611,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "招牌挂在了饭桌对面。吃饭的时候，抬头就是。"
     },
     {
      "id": "shelf",
@@ -72861,7 +73629,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "有字的那面朝里。鞋搁上去，稳稳当当。"
     },
     {
      "id": "show",
@@ -72880,7 +73649,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门拿袖子擦了擦，说，这字还是我帮你描的。"
     },
     {
      "id": "sell",
@@ -72896,7 +73666,8 @@ var CONTENT: Content = {
       "bond": {},
       "flags": [],
       "money": 2
-     }
+     },
+     "after": "收旧货的翻过来掉过去瞧，问，这是开过买卖？"
     }
    ],
    "resonance": null,
@@ -73568,7 +74339,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "书拿回家，倒搁了一个月才翻开。"
     },
     {
      "id": "finish",
@@ -73584,7 +74356,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "最后一页看完，店里开始放关门的音乐。"
     },
     {
      "id": "leave",
@@ -73599,7 +74372,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "书名你记在了手背上，过桥的时候出了汗。"
     }
    ],
    "resonance": null,
@@ -73770,7 +74544,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "头一堂课认中央那个键。你的指头是僵的。"
     },
     {
      "id": "listen",
@@ -73785,7 +74560,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "里头弹得有快有慢，凑到一起，倒也是个调。"
     },
     {
      "id": "home",
@@ -73800,7 +74576,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "车上你的手指头在膝盖上动了一路。"
     }
    ],
    "resonance": null,
@@ -73842,7 +74619,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "教琴的把你的手摆正了，说，我老师也这么摆。"
     },
     {
      "id": "knees",
@@ -73857,7 +74635,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "琴房里弹错的那个音，你在膝盖上弹对了。"
     },
     {
      "id": "tell",
@@ -73873,7 +74652,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "教琴的说，老师常提，有个孩子手小，肯练。"
     }
    ],
    "resonance": null,
@@ -74551,7 +75331,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "新换的那盆是吊兰。你数了数，垂下来四根。"
     },
     {
      "id": "push",
@@ -74567,7 +75348,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你上到了顶。扶着门框，心在嗓子眼里跳。"
     }
    ],
    "resonance": null,
@@ -74785,7 +75567,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他趴在你背上说，轻了吧。你说，沉着呢。"
     },
     {
      "id": "knock",
@@ -74802,7 +75585,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "对门抬后头。下到二楼，三个人都笑了。"
     },
     {
      "id": "pay",
@@ -74818,7 +75602,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "请的是两个后生，每天九点来，抬得很稳。"
     },
     {
      "id": "window",
@@ -74833,7 +75618,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "窗户开了。他瞧着楼下，说，那棵树又粗了。"
     }
    ],
    "resonance": null,
@@ -74983,7 +75769,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你眯着了。后头的人推了你一把：往前挪了。"
     },
     {
      "id": "read",
@@ -74999,7 +75786,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "病历上的字你认得一半。那一半，够你想半天了。"
     },
     {
      "id": "chat",
@@ -75015,7 +75803,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "前头那位排了三回了，告诉你哪个窗口快。"
     },
     {
      "id": "pay",
@@ -75031,7 +75820,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "收据揣进了兜。早点凉了，你没顾上吃。"
     }
    ],
    "resonance": null,
@@ -75075,7 +75865,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "号挂上了。到单位，点名册上已经画了个叉。"
     },
     {
      "id": "hold",
@@ -75091,7 +75882,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "前头的人说行。你跑出去两步，又回头瞧了瞧。"
     },
     {
      "id": "run",
@@ -75108,7 +75900,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你跑到的时候正念你的名字。你喘着应了一声。"
     }
    ],
    "resonance": null,
@@ -75152,7 +75945,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "侧门里头很静。排队的人隔着玻璃往这边瞧。"
     },
     {
      "id": "queue",
@@ -75168,7 +75962,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "那人耸耸肩。你爸在轮椅上说，排着吧，不差这一会儿。"
     }
    ],
    "resonance": null,
@@ -75205,7 +76000,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你多拎了一壶。隔壁床的家属说，明天我替你。"
     },
     {
      "id": "wait",
@@ -75220,7 +76016,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "四个暖壶，他灌得一滴没洒。"
     },
     {
      "id": "back",
@@ -75235,7 +76032,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你拎着壶往回走，走廊里的灯灭了一半。"
     }
    ],
    "resonance": null,
@@ -75270,7 +76068,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "帘子拉开了。河上有条船，走得很慢。"
     },
     {
      "id": "rest",
@@ -75286,7 +76085,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "眼皮上有光在晃，是水面映上来的。"
     },
     {
      "id": "call",
@@ -75303,7 +76103,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门坐在床沿上。两个人瞧着那条船，过了桥。"
     }
    ],
    "resonance": null,
@@ -75681,7 +76482,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你绕到了河边。菜叶子上的水，滴了一路。"
     },
     {
      "id": "chat",
@@ -75696,7 +76498,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "卖菜的说起她闺女的婚事。你听完了才走。"
     },
     {
      "id": "extra",
@@ -75714,7 +76517,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "对门接过菜说，嫩，她是不是光给你挑好的。"
     }
    ],
    "resonance": null,
@@ -76286,7 +77090,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他翻开本子，拿手指头在一行上点了点。"
     },
     {
      "id": "dinner",
@@ -76303,7 +77108,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他喝了两杯，说起当年你俩翻墙，让人逮住的那回。"
     },
     {
      "id": "smile",
@@ -76318,7 +77124,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "回家的路上，你把那句话想了好几遍。"
     }
    ],
    "resonance": null,
@@ -76355,7 +77162,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "第三节你忘了。手举在半空，脚倒还记得。"
     },
     {
      "id": "walk",
@@ -76370,7 +77178,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "跑道是新铺的，踩上去发软。"
     },
     {
      "id": "stand",
@@ -76386,7 +77195,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你站在那一排的位置。前头没有人，后头也没有。"
     }
    ],
    "resonance": null,
@@ -76525,7 +77335,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他说姓孙。又说，您家炒菜真香，天天闻见。"
     },
     {
      "id": "nod",
@@ -76540,7 +77351,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "电梯到了。两个人一左一右出去，各开各的门。"
     },
     {
      "id": "stairs",
@@ -76555,7 +77367,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "十四层，你歇了三回。"
     }
    ],
    "resonance": null,
@@ -76597,7 +77410,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你数了数亮着的窗。对门原来那一格，是黑的。"
     },
     {
      "id": "call",
@@ -76616,7 +77430,8 @@ var CONTENT: Content = {
        "close": 1
       },
       "flags": []
-     }
+     },
+     "after": "那头说，你也在瞧那边吧。我这儿也瞧得见。"
     },
     {
      "id": "in",
@@ -76631,7 +77446,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "推拉门关上了。河那边的灯，映在玻璃上。"
     }
    ],
    "resonance": null,
@@ -76673,7 +77489,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "十六层，你歇了五回。到楼下，菜市场已经散了。"
     },
     {
      "id": "call",
@@ -76690,7 +77507,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "对门带了副扑克来。两个人打了一天，各赢一半。"
     },
     {
      "id": "order",
@@ -76707,7 +77525,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "物业的小伙子拎上来两兜，在门口喘了半天。"
     },
     {
      "id": "stay",
@@ -76722,7 +77541,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "礼拜三你在窗口坐着，把楼下的车数了一遍。"
     }
    ],
    "resonance": null,
@@ -77011,7 +77831,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "孩子瞪着你，嘴一咧，露出两颗牙。"
     },
     {
      "id": "walk",
@@ -77026,7 +77847,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "走出去几步你回头，那孩子还在瞧你。"
     }
    ],
    "resonance": null,
@@ -77835,7 +78657,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他在最后一排坐下，坐了半个屁股。"
     },
     {
      "id": "after",
@@ -77851,7 +78674,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你讲到九点。他记了三页，鞠了个躬才走。"
     },
     {
      "id": "shut",
@@ -77867,7 +78691,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "窗户关上了。玻璃外头那个影子，过了一会儿才走。"
     }
    ],
    "resonance": null,
@@ -78119,7 +78944,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他把合同推过来，说，我爸交代过，不涨您的。"
     },
     {
      "id": "bargain",
@@ -78136,7 +78962,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "水电账一摊，他算了算，抹了个零头。"
     },
     {
      "id": "as_is",
@@ -78151,7 +78978,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他在本子上画了个勾，说，那明年这时候我再来。"
     }
    ],
    "resonance": null,
@@ -78191,7 +79019,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他站在边上瞧着，说，您这手艺能开馆子。"
     },
     {
      "id": "teach",
@@ -78214,7 +79043,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他先盛出一小碟，端到你门口，让你尝咸淡。"
     },
     {
      "id": "point",
@@ -78229,7 +79059,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你指了指第二层架子。回屋，听见他找着了。"
     },
     {
      "id": "call",
@@ -78248,7 +79079,8 @@ var CONTENT: Content = {
        "close": 2
       },
       "flags": []
-     }
+     },
+     "after": "你说，这层楼就剩我一个老的了。那头说，我不也是。"
     }
    ],
    "resonance": null,
@@ -78641,7 +79473,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "跑到桥头，你扶着栏杆喘。他说，明天还这个点。"
     },
     {
      "id": "walk",
@@ -78658,7 +79491,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他点点头，又跑远了。你的步子没变。"
     },
     {
      "id": "call",
@@ -78673,7 +79507,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "电话那头问你在哪儿。你说，河边，风挺好。"
     }
    ],
    "resonance": null,
@@ -79942,12 +80777,12 @@ var CONTENT: Content = {
      "parent_gone"
     ]
    },
-   "title": "垫上的两块",
-   "text": "便利店的小伙子叫住你：「你爸下午来买药，差两块钱，我先垫上了。」",
+   "title": "垫上的药钱",
+   "text": "便利店的小伙子叫住你：「你爸下午来买药，钱没带够，我先垫上了。」",
    "options": [
     {
      "id": "pay",
-     "text": "把账结了，多放两块",
+     "text": "把账结了，多放一点",
      "tags": [
       "responsible"
      ],
@@ -79960,7 +80795,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "小伙子不肯收多的。你把钱压在了口香糖底下。"
     },
     {
      "id": "home",
@@ -79976,7 +80812,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "你爸在看电视，药搁在茶几上，没拆。"
     },
     {
      "id": "ask",
@@ -79991,7 +80828,8 @@ var CONTENT: Content = {
       "other": {},
       "bond": {},
       "flags": []
-     }
+     },
+     "after": "他想了想，说，好像是治心口的，小瓶的。"
     }
    ],
    "resonance": null,
@@ -81678,7 +82516,7 @@ var CONTENT: Content = {
    },
    {
     "id": "fish",
-    "label": "跟大爷钓鱼",
+    "label": "河边钓鱼",
     "minutes": 60,
     "quick": false,
     "sleep": false,
@@ -81713,7 +82551,7 @@ var CONTENT: Content = {
    },
    {
     "id": "chess",
-    "label": "跟大爷下盘棋",
+    "label": "棋摊下盘棋",
     "minutes": 60,
     "quick": false,
     "sleep": false,
@@ -92637,6 +93475,11 @@ var CONTENT: Content = {
    },
    "floor": 0.06,
    "learnFloor": 0.35,
+   "top": {
+    "from": 8.7,
+    "floor": 0.03,
+    "pow": 3
+   },
    "bornWeight": 0.4,
    "plasticity": {
     "childhood": {
@@ -93620,7 +94463,7 @@ var CONTENT: Content = {
   },
   "gate": {
    "pull": "{b}差 {x} 分。{a}把自己那份往这边推了推，两个人一块儿过去了。",
-   "money": "{b}差 {x} 块。{a}没吭声，把钱塞进了{b}的兜里。",
+   "money": "{b}差 {x}。{a}没吭声，把钱塞进了{b}的兜里。",
    "miss": "{a}走了别的路。{b}一个人够不着那条，走了「{o}」。",
    "reunion": "各走各的{x}年，到这儿又走到一条路上了。",
    "pullMemory": "拉了一把",
@@ -108514,5 +109357,440 @@ var CONTENT: Content = {
     "exam": null
    }
   ]
+ },
+ "wishes": {
+  "fromAge": 60,
+  "first": 3,
+  "most": 5,
+  "specific": 2,
+  "mood": 8,
+  "close": 3,
+  "list": [
+   {
+    "id": "pigeon",
+    "title": "再上楼顶放一回鸽子",
+    "from": "小时候楼顶上有只鸽子，叫小灰。",
+    "any": [
+     "p_pigeon",
+     "pigeon_named",
+     "pigeon_book"
+    ],
+    "pair": false,
+    "acts": [
+     "play_roof"
+    ],
+    "where": "楼顶",
+    "need": 2,
+    "done": "鸽子绕着楼顶飞了三圈，落回了棚上。",
+    "alone": null,
+    "left": "楼顶的鸽子，后来没再上去放",
+    "memory": "又放了一回鸽子"
+   },
+   {
+    "id": "erhu",
+    "title": "把那支曲子拉顺",
+    "from": "车铺墙上那把二胡，后来到了你手上。",
+    "any": [
+     "erhu",
+     "grandpa_erhu",
+     "erhu_life"
+    ],
+    "pair": false,
+    "acts": [
+     "huqin"
+    ],
+    "where": "公园亭子",
+    "need": 3,
+    "done": "一支曲子从头拉到了尾，中间没停。",
+    "alone": null,
+    "left": "那支曲子到底没拉顺",
+    "memory": "拉顺了的那支"
+   },
+   {
+    "id": "pingshu",
+    "title": "上台说一段",
+    "from": "小时候十二点半，全楼都在听说书。",
+    "any": [
+     "pingshu"
+    ],
+    "pair": false,
+    "acts": [
+     "perform"
+    ],
+    "where": "茶社",
+    "need": 2,
+    "done": "醒木一拍，台下有人接了句下回分解。",
+    "alone": null,
+    "left": "那一段书，一直没上台说",
+    "memory": "上台说的那一段"
+   },
+   {
+    "id": "promise",
+    "title": "跟对门把河边再走一遍",
+    "from": "拉过钩：长大了也住对门。",
+    "any": [
+     "p_promise"
+    ],
+    "pair": true,
+    "acts": [
+     "walk_river",
+     "rail_talk"
+    ],
+    "where": "海河边",
+    "need": 3,
+    "done": "从桥这头走到了那头。两个人都没提那个钩。",
+    "alone": "一个人从桥这头走到了那头，歇了两回。",
+    "left": "河边那一趟，没来得及再走",
+    "memory": "又走了一遍河边"
+   },
+   {
+    "id": "capsule",
+    "title": "跟对门去柳树底下坐坐",
+    "from": "柳树底下埋过一只铁皮盒子。",
+    "any": [
+     "p_capsule"
+    ],
+    "pair": true,
+    "acts": [
+     "fish",
+     "sketch",
+     "rail_talk"
+    ],
+    "where": "海河边",
+    "need": 2,
+    "done": "柳树粗了一圈。树皮上那一道还在。",
+    "alone": "柳树粗了一圈。树皮上那一道，你摸了摸。",
+    "left": "柳树底下，没再一块儿去坐",
+    "memory": "柳树底下"
+   },
+   {
+    "id": "sea",
+    "title": "跟对门去湖上划一回船",
+    "from": "说过退了休去看海。海太远了。",
+    "any": [
+     "sea_save",
+     "p_seaside"
+    ],
+    "pair": true,
+    "acts": [
+     "boat"
+    ],
+    "where": "公园湖上",
+    "need": 2,
+    "done": "船在湖当中转了个圈。对门说，就当是海。",
+    "alone": "一个人划到了湖当中，把桨收了，漂了一会儿。",
+    "left": "海没去成，湖上的船也没划成",
+    "memory": "就当是海"
+   },
+   {
+    "id": "grandkid",
+    "title": "教孙辈下会棋",
+    "from": "孩子的孩子，够得着棋盘了。",
+    "any": [
+     "has_kid"
+    ],
+    "pair": false,
+    "acts": [
+     "teach_chess",
+     "grandkid_park"
+    ],
+    "where": "楼下棋桌",
+    "need": 3,
+    "done": "孙辈头一回将了你的军。那一步是你让的。",
+    "alone": null,
+    "left": "孙辈的棋，没教完",
+    "memory": "让出去的那步棋"
+   },
+   {
+    "id": "owe",
+    "title": "把欠楼里的人情还上",
+    "from": "那年楼里挨家凑过一个信封。",
+    "any": [
+     "owe_street"
+    ],
+    "pair": false,
+    "acts": [
+     "mind_kids",
+     "old_bikes",
+     "teach_chess"
+    ],
+    "where": "楼里楼下",
+    "need": 3,
+    "done": "本子上记的那些户，一户一户都还过了。",
+    "alone": null,
+    "left": "欠楼里的那份人情，没还完",
+    "memory": "还上的人情"
+   },
+   {
+    "id": "mentor",
+    "title": "再教出一个来",
+    "from": "手上的东西，教了半辈子人。",
+    "any": [
+     "retire_mentor",
+     "craft_heir",
+     "job_teach",
+     "teach_plane"
+    ],
+    "pair": false,
+    "acts": [
+     "teach_chess"
+    ],
+    "where": "楼下棋桌",
+    "need": 3,
+    "done": "那孩子赢了你一盘，站起来鞠了个躬。",
+    "alone": null,
+    "left": "最后那个徒弟，没教出来",
+    "memory": "最后一个徒弟"
+   },
+   {
+    "id": "missed",
+    "title": "把那年没说的话说了",
+    "from": "抽屉里压过一张烟盒纸。",
+    "any": [
+     "p_missed"
+    ],
+    "pair": true,
+    "acts": [
+     "rail_talk",
+     "listen"
+    ],
+    "where": "河边栏杆",
+    "need": 2,
+    "done": "话不长。对门听完说，我知道。",
+    "alone": "对着河把那几句说了。船过去了，没人回话。",
+    "left": "那几句话，到了也没说",
+    "memory": "说出口的那几句"
+   },
+   {
+    "id": "kidaway",
+    "title": "给外地的孩子写三封信",
+    "from": "孩子在外地安了家。",
+    "any": [
+     "kid_away"
+    ],
+    "pair": false,
+    "acts": [
+     "letter"
+    ],
+    "where": "楼下信箱",
+    "need": 3,
+    "done": "第三封寄走了。回信里夹着一张画。",
+    "alone": null,
+    "left": "给孩子的信，没写够",
+    "memory": "寄出去的三封信"
+   },
+   {
+    "id": "meal",
+    "title": "两家再凑三顿饭",
+    "from": "说过往后凑一锅吃。",
+    "any": [
+     "pair_meal"
+    ],
+    "pair": true,
+    "acts": [
+     "pair_cook"
+    ],
+    "where": "楼道",
+    "need": 3,
+    "done": "第三顿是饺子。两家的醋倒进了一个碟。",
+    "alone": "摆了两副碗筷。那一副，你也盛上了。",
+    "left": "说好的那几顿饭，没凑齐",
+    "memory": "凑齐的三顿饭"
+   },
+   {
+    "id": "story",
+    "title": "把第一百个故事讲出去",
+    "from": "姥姥讲了九十九个，剩下一个。",
+    "any": [
+     "he_notebook"
+    ],
+    "pair": false,
+    "acts": [
+     "mind_kids",
+     "teach_chess",
+     "grandkid_park"
+    ],
+    "where": "楼里楼下",
+    "need": 2,
+    "done": "第一百个讲完了。孩子问，第一百零一个呢。",
+    "alone": null,
+    "left": "第一百个故事，没找着人讲",
+    "memory": "第一百个故事"
+   },
+   {
+    "id": "lake",
+    "title": "绕着湖走满三圈",
+    "from": "大夫说，腿不能歇。",
+    "any": [],
+    "pair": false,
+    "acts": [
+     "morning_walk"
+    ],
+    "where": "公园",
+    "need": 3,
+    "done": "第三圈走下来，没扶栏杆。",
+    "alone": null,
+    "left": "湖边那三圈，没走满",
+    "memory": "走满的三圈"
+   },
+   {
+    "id": "book",
+    "title": "把那本书看完",
+    "from": "有本书，书签在中间夹了二十年。",
+    "any": [],
+    "pair": false,
+    "acts": [
+     "read",
+     "read_store"
+    ],
+    "where": "家里书桌",
+    "need": 3,
+    "done": "最后一页翻过去了。书签夹回了头一页。",
+    "alone": null,
+    "left": "那本书的后一半，没看完",
+    "memory": "看完的那本书"
+   },
+   {
+    "id": "chess",
+    "title": "跟对门把那盘棋下完",
+    "from": "那盘棋下了半辈子，谁也没认输。",
+    "any": [],
+    "pair": true,
+    "acts": [
+     "chess"
+    ],
+    "where": "楼下棋桌",
+    "need": 2,
+    "done": "和了。两个人把棋子一颗一颗收进了盒里。",
+    "alone": "一个人摆上棋，替对门走了最后一步。和了。",
+    "left": "那盘棋，到了也没下完",
+    "memory": "下完的那盘棋"
+   },
+   {
+    "id": "poem",
+    "title": "在地上把那首诗写全",
+    "from": "小时候背过一首长诗，忘了后半截。",
+    "any": [],
+    "pair": false,
+    "acts": [
+     "ground_write"
+    ],
+    "where": "公园空地",
+    "need": 3,
+    "done": "最后一句写完，头一句还没干。",
+    "alone": null,
+    "left": "那首诗的后半截，没想起来",
+    "memory": "写全的那首诗"
+   },
+   {
+    "id": "choir",
+    "title": "跟合唱队唱一回整的",
+    "from": "亭子里天天有人唱，你总站在外头听。",
+    "any": [],
+    "pair": false,
+    "acts": [
+     "choir"
+    ],
+    "where": "公园亭子",
+    "need": 2,
+    "done": "一支歌唱完了，没人起高，也没人落下。",
+    "alone": null,
+    "left": "合唱队那一排，没站进去",
+    "memory": "站进去的那一排"
+   },
+   {
+    "id": "tea",
+    "title": "跟对门去茶社听一回整的",
+    "from": "回回听到一半，不是你有事就是对门有事。",
+    "any": [],
+    "pair": true,
+    "acts": [
+     "listen"
+    ],
+    "where": "茶社",
+    "need": 2,
+    "done": "这一回听到了散场。茶续了三回。",
+    "alone": "这一回听到了散场。边上那把椅子，你没让人坐。",
+    "left": "茶社那一场，没听到散",
+    "memory": "听到散场"
+   },
+   {
+    "id": "bridge",
+    "title": "把那座桥画下来",
+    "from": "那座桥，来来回回走了一辈子。",
+    "any": [],
+    "pair": false,
+    "acts": [
+     "sketch"
+    ],
+    "where": "海河边",
+    "need": 2,
+    "done": "桥画完了。桥上那两个小点，是你添的。",
+    "alone": null,
+    "left": "那座桥，没画完",
+    "memory": "画下来的桥"
+   }
+  ]
+ },
+ "pal": {
+  "invite": {
+   "perDay": 1,
+   "wishPerDay": 2,
+   "chance": 0.22,
+   "closeAt": 60,
+   "closeChance": 0.34,
+   "wish": 0.8,
+   "yours": 0.6,
+   "near": 110
+  },
+  "follow": {
+   "own": 0.6,
+   "wish": 0.45,
+   "invite": 0.5
+  },
+  "linger": {
+   "chance": 0.25,
+   "seconds": 4
+  },
+  "lines": {
+   "invite": [
+    "{act}，去不去？",
+    "走，{act}。",
+    "今天{act}，算你一个。",
+    "一个人没意思。{act}，来不来？"
+   ],
+   "invite_wish": [
+    "有桩事搁了好些年：{act}。陪我走一趟？",
+    "{act}，一个人去不算数。走不走？",
+    "趁还走得动，{act}。今天行不行？"
+   ],
+   "invite_yours": [
+    "你念叨的那桩，{act}，今天去吧。",
+    "{act}，不是一直想去吗？走。"
+   ],
+   "again": [
+    "还是那件事，{act}。我在那儿等。",
+    "{act}，下半天也行，我先过去。"
+   ],
+   "join": [
+    "等等我，一块儿。",
+    "算我一个。",
+    "我也过来。",
+    "你在这儿啊，那我也不走了。"
+   ],
+   "joined": [
+    "来了？正好搭个伴。",
+    "就知道你会来。",
+    "来得正好。"
+   ],
+   "duty": [
+    "到点了，我先走了。",
+    "走了，回头见。"
+   ],
+   "sleep": [
+    "困了，我先睡了。",
+    "不早了，睡了。"
+   ]
+  }
  }
 };

@@ -421,11 +421,10 @@
     - id: pocket
       text: 揣进自己兜里
       tags: [solitude]
-      effects: { self: { mood: 2 }, money: 2 }
+      effects: { self: { mood: 2 } }  # 不记钱：成年以后钱按年写（docs/MONEY.md），两张一块的票子记成 +600 块就不对了
     - id: add
       text: 再压上一张自己的
       tags: [responsible]
-      cost: 2
       effects: { self: { mood: 6 } }
 
 - id: km_tickets_back

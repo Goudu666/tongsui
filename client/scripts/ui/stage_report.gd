@@ -6,6 +6,7 @@ extends Control
 ## 数据来自 juice.gd 记的成长账（每个日子一个点，存在 user://growth/）。on_ink：画在墨卡上（纸色字）还是纸上（墨色字）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const KEYS := ["body", "mind", "charm"]
 const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年", "middle": "中年", "old": "老年"}
 const ORDER := ["childhood", "teen", "young", "middle", "old"]
@@ -188,7 +189,7 @@ func _ledger(f: Font, w: float) -> float:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			x += box.size.x + 20.0
 		if row.has("gap") and int(row.gap) > 0:
-			var gt := "差 %d %s" % [int(row.gap), str(row.get("u", "分"))]
+			var gt := "差 %s" % Money.amount(int(row.gap), str(row.get("u", "分")), true)  # 论钱的关口都在成年以后
 			draw_string(f, Vector2(x, y), gt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(_fg, k))
 			x += f.get_string_size(gt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 8.0
 			if str(row.get("mt", "")) != "":

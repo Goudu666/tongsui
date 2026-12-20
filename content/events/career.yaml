@@ -21,7 +21,7 @@
     - id: up_desk
       text: 评上组长，管一摊事
       score: {mind: 0.7, charm: 0.3}
-      min: 9.3
+      min: 9.0
       requires:
         flags: [job_desk]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
@@ -34,7 +34,7 @@
     - id: up_pull
       text: 调进了吃香的科室
       score: {charm: 0.6, mind: 0.4}
-      min: 9.4
+      min: 9.1
       requires:
         flags: [job_pull]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
@@ -48,7 +48,7 @@
     - id: up_teach
       text: 当上班主任
       score: {mind: 0.5, charm: 0.5}
-      min: 8.8
+      min: 8.6
       requires:
         flags: [job_teach]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
@@ -133,7 +133,7 @@
     - id: up_away
       text: 在外地站住了脚
       score: {mind: 0.6, charm: 0.4}
-      min: 9.0
+      min: 8.8
       requires:
         flags: [left_city]
         notFlags: [own_shop, own_stall, no_job, laid_off, came_back, rank1]
@@ -158,7 +158,7 @@
     - id: to_desk
       text: 上夜大，考进机关
       score: { mind: 1 }
-      min: 9.5
+      min: 9.2
       cost: 20
       requires: { notFlags: [job_desk, job_pull, left_city, own_shop, own_stall, no_job, laid_off] }
       lock: 这一步你用不着
@@ -178,7 +178,7 @@
     - id: to_craft
       text: 拜个师傅学手艺
       score: { body: 0.5, mind: 0.5 }
-      min: 8.7
+      min: 8.5
       requires: { notFlags: [job_craft, job_desk, job_pull, job_teach, job_trade, left_city, own_shop, own_stall, no_job, laid_off] }
       lock: 这一步你用不着
       hide: true
@@ -188,7 +188,7 @@
     - id: seat
       text: 家里托人，调个好位置
       score: { mind: 0.5, charm: 0.5 }
-      min: 8.6
+      min: 8.4
       cost: 25
       requires: { flags: [fam_rich], notFlags: [fam_cut, own_shop, own_stall, no_job, laid_off, rank1] }
       lock: 家里没这层关系
@@ -229,7 +229,7 @@
     - id: top_desk
       text: 当上科长
       score: {mind: 0.5, charm: 0.5}
-      min: 9.6
+      min: 9.2
       requires:
         flags: [job_desk, rank1]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
@@ -242,7 +242,7 @@
     - id: top_pull
       text: 坐上副手的位子
       score: {charm: 0.6, mind: 0.4}
-      min: 9.6
+      min: 9.2
       requires:
         flags: [job_pull, rank1]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
@@ -256,7 +256,7 @@
     - id: top_teach
       text: 当上教研组长
       score: {mind: 0.7, charm: 0.3}
-      min: 8.6
+      min: 8.4
       requires:
         flags: [job_teach, rank1]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
@@ -344,7 +344,7 @@
     - id: top_away
       text: 在外地带一摊事
       score: {mind: 0.5, charm: 0.5}
-      min: 9.4
+      min: 9.1
       requires:
         flags: [left_city, rank1]
         notFlags: [own_shop, own_stall, no_job, laid_off, came_back, rank2]
@@ -372,7 +372,7 @@
     - id: late
       text: 熬了这些年，升了一级
       score: { mind: 0.4, charm: 0.3, body: 0.3 }
-      min: 8.8
+      min: 8.6
       requires: { notFlags: [rank1, own_shop, own_stall, no_job, laid_off] }
       lock: 这一步你用不着
       hide: true
@@ -382,7 +382,7 @@
     - id: poach
       text: 被人挖去别家当个头
       score: { charm: 0.7, luck: 0.3 }
-      min: 8.9
+      min: 8.6
       requires: { flags: [rank1], notFlags: [rank2, job_odd, own_shop, own_stall, no_job, laid_off] }
       lock: 不是你这一行
       hide: true
@@ -392,7 +392,7 @@
     - id: push
       text: 家里再使使劲
       score: { mind: 0.5, charm: 0.5 }
-      min: 9.2
+      min: 9.0
       cost: 40
       requires: { flags: [fam_rich, rank1], notFlags: [fam_cut, rank2, own_shop, own_stall, no_job, laid_off] }
       lock: 家里使不上劲

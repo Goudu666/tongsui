@@ -669,6 +669,9 @@ function worldView(s: LifelineMatch) {
     // tg：这次是搭伴做的；fr：这件事从第几段开始（比这一段早就撤不回了）；rd：这一段在路上花掉的分钟（过桥、坐车，客户端拿它把按钮灰掉）
     // pm：这个人自己的钟（段头 + 路上 + 一件一件做掉的）；sp：这一段一件一件做掉的分钟；did：刚当场结算的那一件（n 递增，见 types.ts 的 Did）
     actors[r] = a ? { x: r1(a.x), y: r1(a.y), act: a.action, spot: a.spot, sleep: a.asleep, seq: s.moveSeq[r] || 0, tg: !!a.together, fr: a.from, rd: worldRide(a, w.slot), pm: worldClock(w, a), sp: worldSpent(a, w.slot), did: a.did || null } : null;
+    // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
+    var said = a && s.pals ? palSayView(s.pals[r]) : null;
+    if (said) actors[r].say = said;
     var p = life.persons![r];
     needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
     money[r] = p.money;
@@ -680,7 +683,7 @@ function worldView(s: LifelineMatch) {
     // fine：三项的百分制带一位小数（往下取整）。stats 按一位小数四舍五入，小时候一回只长零点几分，客户端靠它飘「+0.3」、攒着的那一截
     fine[r] = { body: lifeFinePoints(p.stats.body), mind: lifeFinePoints(p.stats.mind), charm: lifeFinePoints(p.stats.charm) };
     eff[r] = worldEfficiency(p);
-    goals[r] = lifeGoal(life, CONTENT, r);
+    goals[r] = wishTape(life, CONTENT, r); // 下一道关；关口都过完了就是心愿（wish.ts）
     var track = lifeTrack(CONTENT, p, age);
     var d = worldDuty(life, CONTENT, r);
     // open：现在还去不去得了（今天有、还没去、没迟到）。客户端靠它决定报到的点位上显示什么

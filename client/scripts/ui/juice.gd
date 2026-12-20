@@ -18,6 +18,7 @@ extends CanvasLayer
 ## 开着弹窗、过场卡的时候不飘：那些数在弹窗里另有交代（关口揭晓、当天小结）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Report := preload("res://scripts/ui/stage_report.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const KEYS := ["body", "mind", "charm"]
@@ -271,8 +272,9 @@ func _burst(stats: Dictionary, money: float, bond: Dictionary, fresh_did: bool, 
 				# 只长了零点几分：整数没动，也得让人看见这一回没白做
 				items.append([P.STAT_NAME[k], snappedf(now - before, 0.1), k, true])
 	if _money >= 0.0 and money >= 0.0:
-		var dm := int(round(money - _money))
-		if dm != 0:
+		# 钱留着零头：成年以后按年写（ui/money.gd），半块就是一百五
+		var dm := snappedf(money - _money, 0.1)
+		if str(Money.parts(dm)[0]) != "0":
 			items.append(["块", dm, "money"])
 	for bk in ["close", "sync"]:
 		var db := int(bond.get(bk, 0)) - int(_bond.get(bk, 0))
@@ -418,8 +420,9 @@ func _pop_items(role: String, items: Array, delay: float, fly: bool) -> void:
 		var tag := Tag.new()
 		var up := float(it[1]) > 0.0
 		if key == "money":
-			tag.text_big = ("+%d" % amount) if up else ("−%d" % -amount)
-			tag.text_small = "块"
+			var shown: Array = Money.parts(float(it[1]))
+			tag.text_big = ("+" if up else "−") + str(shown[0])
+			tag.text_small = str(shown[1])
 		elif bit:
 			tag.text_small = str(it[0])
 			tag.text_big = "+%.1f" % float(it[1])

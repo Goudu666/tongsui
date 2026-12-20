@@ -7,6 +7,8 @@
 //   PERSONA=careful|casual  careful：照着纸带上的「下一件事」走、能搭伴就搭伴；casual：一半时候随便逛、常常「就这么过」
 //   AWAY=20:26              梅在第 20~26 个日子掉线（影子替她过），回来接着玩
 //   --check                 当测试用（server 的 npm test 最后跑一世）：卡住、服务器回 ERROR、房间报错、主线少于 21 件、再来一世进不了投胎都算失败
+//   --seed=N                 第一世的种子（往后每世加一）。同一个种子两回跑出来是同一辈子：机器人掷的、这一世的 life.rng、
+//                           还有服务器里直接掷 Math.random 的（出生那颗种子）都按它来，红了可以照着重放
 //
 // 「人」的手速（真人看字、想、点）按 THINK 表算进现实时间，走路按服务器的步速一跳一跳地走。
 // 打出来的报告：每章用了多少现实分钟、每天几段是空转的、主线每件在哪一天、是走过去碰上的还是章末躲不过的，
@@ -254,6 +256,10 @@ function decide(s, P, partnerPlan) {
 
 function playLife(seed) {
   rngState = seed * 7919 + 13;
+  // 服务器里还有几处直接掷 Math.random（生在哪个年代、哪户人家的那颗种子，main.ts rpcLifelineJoin）：
+  // 一并按这一世的种子来，不然同一个 --seed 两回跑出来不是同一辈子，红了也没法照着重放
+  let birth = (seed * 2654435761 + 97) >>> 0 || 1;
+  Math.random = () => { birth = (Math.imul(birth, 1664525) + 1013904223) >>> 0; return birth / 4294967296; };
   const env = fakeNakama();
   const qa = { userId: "u-qing", sessionId: "s-qing", username: "qing" };
   const ma = { userId: "u-mei", sessionId: "s-mei", username: "mei" };

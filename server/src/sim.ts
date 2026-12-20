@@ -330,7 +330,8 @@ function lifeMilestoneFor(ev: LifeEvent, p: Person): boolean {
 }
 
 /** 这条路走不走得了。走不了返回原因（给玩家看的），走得了返回 null。swing 是这次的发挥 */
-function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number, bond?: Bond): string | null {
+/** grown：成年以后钱按年写（money.ts）。只管那句话怎么写，走不走得了不看它 */
+function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number, bond?: Bond, grown?: boolean): string | null {
   var rq = o.requires || {};
   if (!lifeHasAll(p.flags, rq.flags) || !lifeHasNone(p.flags, rq.notFlags)) {
     // 带着 lockBy 里的标记的人看到的是那一句（断了供的殷实人家：「家里已经不管你了」，docs/MEANS.md 第八节）
@@ -346,14 +347,14 @@ function lifeOptionLock(ev: LifeEvent, o: EventOption, p: Person, swing: number,
     var have = lifeScore(p, w, bond) + (lifeScoreRaw(w) ? 0 : swing);
     if (have < line) {
       return w.money
-        ? "积蓄 " + Math.floor(have) + " 块，要 " + line + " 块"
+        ? "积蓄 " + moneyText(Math.floor(have), !!grown) + "，要 " + moneyText(line, !!grown)
         : w.close
           ? "亲近 " + Math.floor(have) + " 分，线是 " + line + " 分"
           : lifeWeightsLabel(w) + " " + lifePoints(have) + " 分，线是 " + lifePoints(line) + " 分";
     }
   }
   var cost = lifeOptionCost(ev, o, p);
-  if (cost && p.money < cost) return "积蓄 " + Math.floor(p.money) + " 块，要 " + cost + " 块";
+  if (cost && p.money < cost) return "积蓄 " + moneyText(Math.floor(p.money), !!grown) + "，要 " + moneyText(cost, !!grown);
   return null;
 }
 
@@ -424,7 +425,7 @@ function lifeMilestoneLocks(s: LifeState, c: Content): { [R in Role]?: { [option
     var r = pe.roles[i];
     var locks: { [optionId: string]: string } = {};
     for (var j = 0; j < ev.options.length; j++) {
-      var why = lifeOptionLock(ev, ev.options[j], s.persons![r], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r));
+      var why = lifeOptionLock(ev, ev.options[j], s.persons![r], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r), moneyGrown(s));
       if (why) locks[ev.options[j].id] = why;
     }
     out[r] = locks;
@@ -1011,12 +1012,13 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + lifeEpitaph(s));
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {
     eraTick(s, c, out); // 到了年份的年代大事（era.ts），赶在新一天开张之前：今天的行动和关口按新的规矩
     homeSync(s, c, out); // 家里添了什么、收起了什么（home.ts）：三档人家各按各的年份
+    wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
   return out;

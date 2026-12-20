@@ -10,9 +10,11 @@ extends Control
 signal pressed
 
 const P := preload("res://scripts/ui/palette.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
+const Wish := preload("res://scripts/ui/wish_card.gd")
 
 var goal: Variant = null        ## 我的 { id, title, age, turns, lines:[{id,text,by,unit,have,need,ok}] }，没有带线的关口了是 null
 var their_goal: Variant = null  ## 对门的。两个人的关口可能不一样（一个辍学了、一个去了外地）
@@ -157,7 +159,7 @@ static func skill_text(line: Dictionary) -> String:
 	if h.is_empty():
 		return ""
 	var who := str(h.get("can", "")) if str(h.get("can", "")) != "" else "有" + str(h.get("name", ""))
-	var out := "%s的低 %d %s" % [who, -int(h.get("d", 0)), str(line.get("unit", "分"))]
+	var out := "%s的低 %s" % [who, Money.amount(-int(h.get("d", 0)), str(line.get("unit", "分")))]
 	var n := float(h.get("n", 0))
 	if n > 0.0:
 		out += " · 你上了 %s/%d 回" % [str(int(round(n))) if absf(n - round(n)) < 0.05 else "%.1f" % n, int(h.get("times", 0))]
@@ -175,14 +177,20 @@ static func draw_ruler(c: CanvasItem, at: Vector2, width: float, line: Dictionar
 	var have := float(line.get("have", 0))
 	var lo := 20.0
 	var hi := 100.0
-	if str(line.get("unit", "分")) != "分":
+	var marks := 8
+	if str(line.get("unit", "分")) == "回" and need > 0.0:
+		# 心愿（服务器 wish.ts）：要几回尺就几格，旗子插在尽头
+		lo = 0.0
+		hi = need
+		marks = int(need)
+	elif str(line.get("unit", "分")) != "分":
 		lo = 0.0
 		hi = maxf(maxf(need * 1.35, have * 1.1), maxf(theirs * 1.1, 10.0))
 	var x := func(v: float) -> float: return at.x + clampf((v - lo) / (hi - lo), 0.0, 1.0) * width
 	# 底线和刻度
 	c.draw_line(at, at + Vector2(width, 0), Color(P.INK, 0.35), 2.0)
-	var step := (hi - lo) / 8.0
-	for i in 9:
+	var step := (hi - lo) / float(marks)
+	for i in marks + 1:
 		var tx: float = x.call(lo + step * i)
 		c.draw_line(Vector2(tx, at.y - 4), Vector2(tx, at.y + 4), Color(P.INK, 0.3), 1.5)
 	# 我已经走到的地方：一段实色
@@ -241,7 +249,9 @@ func _draw() -> void:
 	while tfs > P.FS_LABEL and P.font().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 32:
 		tfs -= 2
 	Kit.text(self, Vector2(20, top), str(goal.title), tfs, P.PAPER_HI, false, band - 32)
-	Kit.text(self, Vector2(20, low), turns_text(int(goal.turns)), P.FS_CAPTION, Color(P.PAPER_HI, 0.88), false, band - 32)
+	# 心愿（服务器 wish.ts）：没有「还有几个日子」，写了了几桩
+	var wish := bool(goal.get("wish", false))
+	Kit.text(self, Vector2(20, low), Wish.tally(goal) if wish else turns_text(int(goal.turns)), P.FS_CAPTION, Color(P.PAPER_HI, 0.88), false, band - 32)
 	var unit := str(line.get("unit", "分"))
 	var side := SIDE
 	var x0 := band + 24.0
@@ -260,21 +270,28 @@ func _draw() -> void:
 		draw_rect(Rect2(x0 - 8, 10, side - 4.0, size.y - 20.0), Color(my_color, 0.28 * (1.0 - k)))
 	# 分数后面跟着攒着的那一位小数（「40.5 / 53 分」，小数小一号）：一回只长零点几分的时候，数也在动
 	var tenth := ".%d" % (int(floor(have * 10.0 + 0.001)) % 10) if line.get("hx") != null else ""
-	_score(f, x0 + 28.0, top, str(int(floor(have + 0.001))), "%s / %d %s" % [tenth, int(line.need), unit])
+	var money := unit == "块"
+	if money:
+		# 钱（ui/money.gd，成年以后按年写）：两头只写手里有多少「4.53 万」，要多少挪到中间线名后面「要 6.15 万」。
+		# 「4.53 万 / 6.15 万」这一头放不下，两个数的单位还可能不一样（9000 块 / 6.15 万）
+		var mp: Array = Money.parts(floor(have + 0.001))
+		_score(f, x0 + 28.0, top, str(mp[0]), " " + str(mp[1]), side - 34.0)
+	else:
+		_score(f, x0 + 28.0, top, str(int(floor(have + 0.001))), "%s / %d %s" % [tenth, int(line.need), unit], side - 34.0)
 	var lead := 0.0
 	if _gain != 0.0 and _t >= _roll_at and k < 1.0:
 		# 涨的那一截挂在第二行最前头（第一行右边紧挨着线的名字，放不下）
 		var gain_text := ("+%.1f" % _gain) if _gain < 0.95 else ("+%d" % int(round(_gain)))
 		lead = Kit.text(self, Vector2(x0, low - k * 6.0), gain_text, P.FS_LABEL, Color(my_color.darkened(0.2), 1.0 - k * k)) + 10.0
 	var reached := have >= float(line.need) - 0.001
-	var sub := "够着了" if reached else "还差 %d %s" % [int(ceil(float(line.need) - have)), unit]
-	var kept := not reached and has_kept(goal)
+	var sub := ("都了了" if wish else "够着了") if reached else "还差 %s" % Money.amount(ceil(float(line.need) - have), unit)
+	var kept := not reached and not wish and has_kept(goal)
 	if kept:
 		sub = "有一条够着了"  # 盯的是下一条，可这一关已经稳了：别让人以为自己落下了（差多少看前面的数和中间的尺）
 	var pull: Variant = line.get("pull")
 	var short := int(line.get("short", 0))  # 线够了、要交的钱还差（服务器 GoalLine.short：坐办公室头一年垫的那一笔）
 	if reached and short > 0:
-		sub = "线够了，还差 %d 块" % short
+		sub = "线够了，还差 %s" % Money.text(short)
 	if (not reached or short > 0) and pull is Dictionary:
 		sub = Pull.goal_mine(pull, their_name)  # 到时候对门拉得动：押时间时就知道，不是揭晓时才知道
 	var eff_text := _eff_text(" · ")
@@ -287,10 +304,24 @@ func _draw() -> void:
 		Kit.hair(self, Vector2(tx - 18, 16), Vector2(tx - 18, size.y - 16))
 		draw_circle(Vector2(tx + 10, dot_y), 9.0, P.PAPER_HI, true, -1.0, true)
 		draw_arc(Vector2(tx + 10, dot_y), 9.0, 0, TAU, 20, their_color, 3.5, true)
-		if theirs >= 0.0:
-			_score(f, tx + 28.0, top, str(int(theirs)), " / %d %s" % [int(line.need), unit])
+		var their_wish := Wish.of(their_goal) if wish else {}
+		if not their_wish.is_empty():
+			# 心愿各是各的：对门那一头写 TA 了了几桩
+			var tl := 0
+			for l2 in their_wish.get("lines", []):
+				tl += 1
+			_score(f, tx + 28.0, top, str(int(their_wish.get("done", 0))), " / %d 桩" % tl, side - 34.0)
+			Kit.text(self, Vector2(tx, low), "%s 的心愿" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
+		elif theirs >= 0.0:
+			if money:
+				var tp2: Array = Money.parts(theirs)
+				_score(f, tx + 28.0, top, str(tp2[0]), " " + str(tp2[1]), side - 34.0)
+			else:
+				_score(f, tx + 28.0, top, str(int(theirs)), " / %d %s" % [int(line.need), unit], side - 34.0)
 			var gap := int(ceil(float(line.need) - theirs))
-			var their_sub := "%s %s" % [their_name, "够着了" if gap <= 0 else "还差 %d %s" % [gap, unit]]
+			var their_sub := "%s %s" % [their_name, "够着了" if gap <= 0 else "还差 %s" % Money.amount(gap, unit)]
+			if gap > 0 and f.get_string_size(their_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x > side - 6.0:
+				their_sub = "还差 %s" % Money.amount(gap, unit)  # 「阿蘅 还差 3.63 万」放不下：这一头本来就是 TA 的，名字让出来
 			var tp: Variant = their_line(their_goal, str(line.id)).get("pull")
 			if gap > 0 and tp is Dictionary:
 				their_sub = Pull.goal_theirs(tp, their_name)
@@ -305,15 +336,26 @@ func _draw() -> void:
 	var rx := x0 + side + 6.0
 	var rw := tx - 30.0 - rx
 	var name_text := str(line.text)
+	var by_text := ("要 %s" % Money.text(float(line.need))) if money else (str(line.by) if wish else "看" + str(line.by))
 	Kit.hair(self, Vector2(rx - 16, 16), Vector2(rx - 16, size.y - 16))
 	if rw < 230.0:
 		# 小屏再加刘海，中间放不下一把尺：只写线的名字，两头的数照样能比
 		Kit.text(self, Vector2(rx, top), name_text, P.FS_LABEL, P.INK, false, rw)
-		Kit.text(self, Vector2(rx, low), "看" + str(line.by), P.FS_CAPTION, P.INK_MID, false, rw)
+		Kit.text(self, Vector2(rx, low), by_text, P.FS_CAPTION, P.INK_MID, false, rw)
 	else:
-		var name_w := minf(f.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x, rw - 90.0)
-		Kit.text(self, Vector2(rx, top - 6.0), name_text, P.FS_LABEL, P.INK, false, name_w)
-		Kit.text(self, Vector2(rx + name_w + 12, top - 6.0), "看" + str(line.by), P.FS_CAPTION, P.INK_MID, false, rw - name_w - 12.0)
+		# 「要 6.15 万」是个数，得留够地方；「看心智和魅力和体魄」放不下就截（线的名字要紧）
+		var by_w := f.get_string_size(by_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
+		# 名字差一两个字放不下（「买下一套自己的房」后面跟着「要 6.15 万」）：小一号，别截掉最后那个字
+		var name_room := rw - (maxf(90.0, by_w + 12.0) if money else 90.0)
+		if wish and f.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x > rw - by_w - 12.0:
+			# 心愿的线名就是要去做的那件事，一个字都不能截：放不下就不写去哪儿（点开纸带看得见）
+			name_room = rw
+			by_text = ""
+		var name_fs := P.FS_LABEL if f.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x <= name_room else P.FS_CAPTION
+		var name_w := minf(f.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x, name_room)
+		Kit.text(self, Vector2(rx, top - 6.0), name_text, name_fs, P.INK, false, name_w)
+		if by_text != "":
+			Kit.text(self, Vector2(rx + name_w + 12, top - 6.0), by_text, P.FS_CAPTION, P.INK_MID, false, rw - name_w - 12.0)
 		var shown_line := line.duplicate()
 		shown_line["have"] = have
 		draw_ruler(self, Vector2(rx + 6, low - 6.0), rw - 12.0, shown_line, their_have(their_goal, str(line.id)), my_color, their_color)
@@ -326,10 +368,25 @@ func _same_gate() -> bool:
 	return goal is Dictionary and their_goal is Dictionary and str(their_goal.get("id", "")) == str(goal.get("id", ""))
 
 
-## 「58 / 64 分」：前面的数大，后面的线小。返回整串的宽
-func _score(f: Font, x: float, y: float, have_text: String, need_text: String) -> float:
-	var hw := Kit.text(self, Vector2(x, y), have_text, 44, P.INK)
+## 「58 / 64 分」：前面的数大，后面的线小。返回整串的宽。
+## max_w：这一头最宽这么多。放不下（「100.0 / 93 分」「12.35 万」）大数就小一号，最小到 SCORE_FS_MIN，不压到中间线的名字上
+const SCORE_FS := 44
+const SCORE_FS_MIN := 30
+
+
+func _score(f: Font, x: float, y: float, have_text: String, need_text: String, max_w := -1.0) -> float:
+	var fs := score_fs(f, have_text, need_text, max_w)
+	var hw := Kit.text(self, Vector2(x, y), have_text, fs, P.INK)
 	return hw + Kit.text(self, Vector2(x + hw + 2, y), need_text, P.FS_CAPTION, P.INK_MID)
+
+
+## 大数用多大的字：整串放得下 max_w 的最大那一号
+static func score_fs(f: Font, have_text: String, need_text: String, max_w: float) -> int:
+	var fs := SCORE_FS
+	var tail := f.get_string_size(need_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 2.0
+	while max_w > 0.0 and fs > SCORE_FS_MIN and f.get_string_size(have_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + tail > max_w:
+		fs -= 2
+	return fs
 
 
 func _eff_text(lead := "") -> String:

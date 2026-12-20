@@ -30,12 +30,14 @@ const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
+const AfterCard := preload("res://scripts/ui/after_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
 
@@ -61,6 +63,7 @@ var fill_btn: Button       ## 行动按钮左边的「做到 12:00」：这件�
 var menu_box: HBoxContainer  ## 行动按钮上头一排小牌子：这个点位的菜单（茶社里听一段 / 上台 / 跑堂），点一块，大按钮换成那件事
 var _menu_pick: Dictionary = {}  ## spot id -> 菜单上点中的那件事的 id（这一段里记着；换了段就回到头一件）
 var _menu_sig := ""          ## 现在摆着的那排牌子是哪个点位、哪几件、点中哪件：一样就不重摆
+var _puppet_recent: Array = []
 var _menu_slot := -1
 var menu_always := false     ## 截图、单测用：不联网也摆菜单（tools/shots/menu.gd）
 var fill_title: Label
@@ -649,8 +652,21 @@ func _show_title() -> void:
 	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
 	_primary(col, "一个人过 · 对门有人陪着", _show_solo)
 	_button(col, "联机 · 和 TA 一起过一辈子", _show_online)
-	if not NetClient.local_available():
-		_quiet(col, "先逛逛河畔里（不联网）", _start_preview)
+	var extras := HBoxContainer.new()
+	extras.alignment = BoxContainer.ALIGNMENT_CENTER
+	extras.add_theme_constant_override("separation", 42)
+	col.add_child(extras)
+	var walk := _quiet(extras, "逛河畔里 · 拍照", _start_preview)
+	var figures := _quiet(extras, "人物册", _show_portraits)
+	for b in [walk, figures]:
+		b.add_theme_color_override("font_color", P.INK_MID)
+
+
+func _show_portraits() -> void:
+	_show_screen("portraits", false)
+	var book := preload("res://scripts/ui/portrait_book.gd").new()
+	screen.add_child(book)
+	book.closed.connect(_show_title)
 
 
 # ======================================================================
@@ -665,7 +681,7 @@ func _start_preview() -> void:
 	last_world = {}
 	_enter_world()
 	_preview_minute = 390.0
-	_toast("点哪儿走哪儿。联网之后才能做事情、遇到事。")
+	_toast("点地面走动，右上角能拍照。回标题选「一个人过」就能开始这一生。")
 
 
 func _process(delta: float) -> void:
@@ -813,6 +829,10 @@ func _show_spot_action() -> void:
 			cost.insert(1, gain)  # 紧跟在学费后头：按钮上那一行摆不下会截尾巴，最要紧的放前面
 	if int(act.get("money", 0)) < 0:
 		cost.append("%d 块" % -int(act.money))
+	if str(act.get("id", "")) == "puppet_try":
+		cost = ["打开戏单 · 看还能演哪一出"]
+	elif act.has("puppet"):
+		cost.push_front(str(act.puppet.hint))
 	if str(act.get("id", "")) == "letter":
 		cost.append("明天早上到 TA 手里")
 	# TA 这一段也在这儿做同一件事：现在去做就是搭伴，两个人都长得快
@@ -828,11 +848,14 @@ func _show_spot_action() -> void:
 	var spent := plain and not mine.is_empty() and left <= 0.0
 	if spent:
 		cost = ["这一段的时间用完了" if float(mine.get("sp", 0)) > 0.0 else "路上把这一段花掉了"]
+	if not spent and act.has("puppet") and left < float(act.minutes) and not bool(act.get("_late", false)):
+		spent = true
+		cost = ["时间不够，下一段再来"]
 	if offline_preview:
-		cost = ["联网之后才能做"]
+		cost = ["回标题，开始一生后能做"]
 	_set_action("act", str(act.get("label", "")), " · ".join(cost), offline_preview or spent or bool(act.get("_late", false)))
 	# 剩的时间够做不止一回：旁边给一个「做到点」
-	if plain and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
+	if plain and not act.has("puppet") and not spent and not offline_preview and left > float(act.get("minutes", 60)) + 5.0:
 		fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[world.slot][1]))
 		var fill_label := str(act.get("label", ""))
 		fill_sub.text = ("一直" + fill_label) if fill_label.length() <= 5 else fill_label  # 「陪孩子写作业」再加「一直」就放不下了
@@ -1105,7 +1128,9 @@ func _check_did(data: Dictionary) -> void:
 			line += "（做了一截）"
 		if bool(did.get("tg", false)):
 			line += "　和 TA 一起"
-		_toast(line)
+		# 排戏有自己的长卷纸条，别让同一跳的报时盖上去
+		if not _dict(world.actions.get(str(did.get("a", "")))).has("puppet"):
+			_toast(line)
 
 
 ## 这一段还能花在一件事上的分钟：一段的长度 × slotUse，扣掉过桥、坐车花掉的（WORLD 的 actors 带 rd；同 world.ts 的 worldSlotLeft）
@@ -1118,6 +1143,8 @@ static func slot_left(actor: Dictionary, slot: int, slot_use: float) -> float:
 ## 出口按钮底下那行：去哪张图；过桥、坐车的写路上花多久（服务器从这一段里扣，见 world.ts 的 worldExit）
 static func exit_cost(ex: Dictionary, to: Dictionary, here: String) -> String:
 	var parts: Array = []
+	if str(ex.get("id", "")) == "hall_up":
+		return "右手边 · 楼顶影戏班"
 	var dest := str(to.get("name", ""))
 	# 牌子上已经写了去哪（「去公园」）就不在底下再写一遍「去公园」
 	if str(ex.get("to", "")) != here and (dest == "" or not str(ex.get("label", "")).contains(dest)):
@@ -1157,6 +1184,13 @@ func _on_action_pressed() -> void:
 		"act":
 			if action_btn.has_meta("spot"):
 				var sp := str(action_btn.get_meta("spot"))
+				if sp == PuppetBill.SPOT and str(action_btn.get_meta("act", "")) == "puppet_try" and _menu_ok():
+					_open_modal(MODAL_WIDE)
+					var bill := PuppetBill.new()
+					bill.name = "PuppetBill"
+					modal_body.add_child(bill)
+					bill.refresh(self, _puppet_recent)
+					return
 				if _sleep_early(sp) and not _sleep_armed():
 					_sleep_armed_at = Time.get_ticks_msec()
 					_toast("还早呢。真要睡，再按一下")
@@ -1543,6 +1577,8 @@ func _on_snapshot(data: Dictionary) -> void:
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
 	life = data.life
+	var entries: Array = life.log if life.get("log") is Array else []
+	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
@@ -1855,6 +1891,8 @@ func _enter_world() -> void:
 
 
 func _leave_world() -> void:
+	if sysmenu != null:
+		sysmenu.close_studio()
 	offline_preview = false
 	_held_event = {}
 	_held_logs.clear()
@@ -2155,6 +2193,10 @@ func _on_world_state(data: Dictionary) -> void:
 		world.apply_world(data)
 		_check_did(data)
 		_refresh_hud()
+		if modal.visible:
+			var bill := modal_body.get_node_or_null("PuppetBill") as PuppetBill
+			if bill != null:
+				bill.refresh(self, _puppet_recent)
 	var ev: Variant = data.get("event")
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):
 		var s := modal_body.get_node_or_null("Status") as Label
@@ -2471,6 +2513,19 @@ func _option_text(event_id: Variant, option_id: Variant) -> String:
 	return str(option_id)
 
 
+## 一件事里上的课（长卷条目的 learn[role] = [{ l, n, t }]）说成一行：「练字 3/5 · 算报了名，剩下的自己去上」。没有就是空串
+static func learn_note(notes: Variant) -> String:
+	if not notes is Array:
+		return ""
+	var parts: Array[String] = []
+	for it in notes:
+		if it is Dictionary and str(it.get("l", "")) != "":
+			parts.append("%s %s/%d" % [str(it.l), str(it.get("n", 0)).trim_suffix(".0"), int(it.get("t", 0))])
+	if parts.is_empty():
+		return ""
+	return "　".join(parts) + " · 算报了名，剩下的自己去上"
+
+
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func _show_result(e: Dictionary) -> void:
 	match str(e.kind):
@@ -2482,8 +2537,18 @@ func _show_result(e: Dictionary) -> void:
 			if e.events[my_role] != null:
 				_close_modal()
 				var mine: Variant = e.get("checks", {}).get(my_role)
+				# 学到的本事和日常变化共用一行，避免两条提示前后覆盖。
+				var line := learn_note(_dict(e.get("learn")).get(my_role))
 				if mine != null:
 					_show_check_result(e, mine)
+				elif str(e.get("text", "")) != "":
+					_show_after(e)
+				else:
+					var changed := AfterCard.line(AfterCard.mine(e, my_role))
+					if changed != "":
+						line = changed if line == "" else line + "　" + changed
+				if line != "":
+					_toast(line)
 			else:
 				var other := _other()
 				var ev: Dictionary = events_by_id.get(e.events[other], {})
@@ -2501,7 +2566,11 @@ func _on_log_entries(data: Dictionary) -> void:
 			if day_card != null and modal.visible:
 				_held_logs.append(e)  # 一天的小结还在看：揭晓排在后面，别把这张卡盖掉
 				continue
-		if kind == "together":
+		if e.get("puppet") is Dictionary:
+			_puppet_recent.append(e)
+			_puppet_recent = _puppet_recent.slice(-2)
+			_toast(str(e.puppet.get("memory", "楼顶影戏班")) + "　" + str(e.text))
+		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
 			_show_result(e)
@@ -2775,6 +2844,145 @@ func _show_growth() -> void:
 	_gap(modal_body, 4)
 
 
+## 「本事」那一页要摆的东西（纯数据，单测 unit_day.gd）。content 是整份内容，view 是服务器 WORLD.skills[我]，age 是现在几岁。
+## 返回 { got: [{ id, name, can }], open: [{ id, name, where, label, n, times, fee, per, use }], later: [{ id, name, age, where }] }
+## （fee 是头一回要交的学费，per 是每一回另花的钱，像夜校一回一块）：
+##   got    学到手的，按内容表的先后
+##   open   现在学得了的（服务器说开着的课）；一样本事几处都教，挑学完一共花得最少的那处（下河不要钱，少年宫一回两块）
+##   later  再大一些才学得了的（教它的事里最早的那个岁数还没到）。过了岁数的、外头还没有教的不摆
+static func skills_page(content: Dictionary, view: Dictionary, age: int) -> Dictionary:
+	var out := {"got": [], "open": [], "later": []}
+	var map: Dictionary = content.get("map") if content.get("map") is Dictionary else {}
+	var zone_name := {}
+	for z in map.get("zones", []):
+		zone_name[str(z.get("id", ""))] = "家里" if z.get("owner") != null and str(z.get("owner")) != "" else str(z.get("name", ""))
+	var where_of := {}  # 行动 id -> 头一个摆着它的地方叫什么
+	for sp in map.get("spots", []):
+		for a in sp.get("actions", []):
+			if not where_of.has(str(a)):
+				where_of[str(a)] = str(zone_name.get(str(sp.get("zone", "")), ""))
+	var got: Array = view.get("got") if view.get("got") is Array else []
+	var open: Dictionary = view.get("open") if view.get("open") is Dictionary else {}
+	var use: Dictionary = view.get("use") if view.get("use") is Dictionary else {}
+	var defs: Dictionary = content.get("skills") if content.get("skills") is Dictionary else {}
+	for sk in defs.get("list", []):
+		var id := str(sk.get("id", ""))
+		if got.has(id):
+			out.got.append({"id": id, "name": str(sk.get("name", "")), "can": str(sk.get("can", ""))})
+			continue
+		var best := {}
+		var soonest := -1
+		var soon_where := ""
+		for act in map.get("actions", []):
+			if str(act.get("learns", "")) != id or not where_of.has(str(act.get("id", ""))):
+				continue
+			var aid := str(act.id)
+			var lr: Variant = open.get(aid)
+			if lr is Array and lr.size() >= 3:
+				# 学完一共还要花多少：头一回的学费，加上剩下那几回每回另花的
+				var per := maxf(0.0, -float(act.get("money", 0)))
+				var total := float(lr[2]) + per * maxf(0.0, float(lr[1]) - float(lr[0]))
+				if best.is_empty() or total < float(best.total):
+					best = {"total": total,"id": id, "name": str(sk.get("name", "")), "where": str(where_of[aid]), "label": str(act.get("label", "")),
+						"n": float(lr[0]), "times": int(lr[1]), "fee": float(lr[2]), "per": per, "use": ""}
+				continue
+			var rq: Dictionary = act.get("requires") if act.get("requires") is Dictionary else {}
+			var from_age := int(rq.get("minAge", 0))
+			if from_age > age and (soonest < 0 or from_age < soonest):
+				soonest = from_age
+				soon_where = str(where_of[aid])
+		if not best.is_empty():
+			var u: Variant = use.get(id)
+			if u is Array and u.size() >= 3 and int(u[1]) < 0:
+				best.use = "「%s」低 %d %s" % [str(u[0]), -int(u[1]), str(u[2])]
+			out.open.append(best)
+		elif soonest >= 0:
+			out.later.append({"id": id, "name": str(sk.get("name", "")), "age": soonest, "where": soon_where})
+	# 在学的排前头（上了几回的），再是不要钱的，再按学费
+	out.open.sort_custom(func(a, b):
+		if (a.n > 0.0) != (b.n > 0.0):
+			return a.n > 0.0
+		return a.fee < b.fee)
+	out.later.sort_custom(func(a, b): return a.age < b.age)
+	return out
+
+
+## 「本事」那一页上一门课底下那行小字：「上了 1/3 回」「3 回 · 学费 25 块（钱不够）」「5 回 · 一回 1 块」「3 回 · 不要钱」
+static func skills_how(o: Dictionary, money: float) -> String:
+	var how := "上了 %s/%d 回" % [WorldView.learn_n(o.get("n", 0)), int(o.get("times", 0))] if float(o.get("n", 0)) > 0.0 else "%d 回" % int(o.get("times", 0))
+	var fee := float(o.get("fee", 0))
+	var per := float(o.get("per", 0))
+	if fee > 0.0:
+		how += " · 学费 %d 块%s" % [int(fee), "（钱不够）" if money < fee else ""]
+	if per > 0.0:
+		how += " · 一回 %d 块" % int(per)
+	elif fee <= 0.0 and float(o.get("n", 0)) <= 0.0:
+		how += " · 不要钱"
+	return how
+
+
+## 「本事」那一页（菜单里点开）：学到手的、现在学得了的（在哪儿、几回、多少钱、学成了哪道关低几分）、再大一些才学得了的。
+## 课原来要走到点位上打开菜单才看得见；这一页把它们摆在一张纸上，人才好盘算这几年学什么
+func _show_skills() -> void:
+	if modal.visible or world == null:
+		return
+	var view: Dictionary = _dict(_dict(last_world.get("skills")).get(my_role))
+	var page := skills_page(content, view, world.age)
+	var my_c := P.role_color(my_role)
+	var money := float(_dict(last_world.get("money")).get(my_role, 0))
+	_open_modal(MODAL_WIDE)
+	var cols := _columns(modal_body, 0.8, 1.6, 56)
+	var left: VBoxContainer = cols[0]
+	var right: VBoxContainer = cols[1]
+	left.add_theme_constant_override("separation", 12)
+	right.add_theme_constant_override("separation", 12)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
+	left.add_child(head)
+	Kit.chip(head, "本事", my_c)
+	var sub := _label(head, "学到手 %d 样" % page.got.size(), 30, P.INK_SOFT)
+	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if page.got.is_empty():
+		_label(left, "还没有哪样是学到手的。", P.FS_BODY, P.INK_MID)
+		_label(left, "右边是眼下学得了的：走到那个地方，点开菜单就是。", P.FS_LABEL, P.INK_SOFT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for g in page.got:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		left.add_child(row)
+		var gn := _label(row, str(g.name), P.FS_H, P.INK)
+		gn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		gn.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var can := _label(row, str(g.can), P.FS_CAPTION, P.INK_SOFT)
+		can.size_flags_vertical = Control.SIZE_SHRINK_END
+	if not page.later.is_empty():
+		Kit.rule(left, Color(P.INK, 0.25))
+		_label(left, "再大一些", P.FS_LABEL, P.INK_SOFT)
+		for l in (page.later as Array).slice(0, 5):
+			_label(left, "%d 岁起　%s · %s" % [int(l.age), str(l.name), str(l.where)], P.FS_LABEL, P.INK_MID)
+
+	_label(right, "眼下学得了的" if not page.open.is_empty() else "眼下没有学得了的", P.FS_LABEL, P.INK_SOFT)
+	for o in (page.open as Array).slice(0, 7):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		right.add_child(row)
+		var name := _label(row, str(o.name), P.FS_BODY, P.INK)
+		name.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		name.custom_minimum_size.x = 210
+		var how := skills_how(o, money)
+		var mid := VBoxContainer.new()
+		mid.add_theme_constant_override("separation", 0)
+		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(mid)
+		_label(mid, "%s · %s" % [str(o.where), str(o.label)], P.FS_LABEL, P.INK)
+		_label(mid, how + (" · 学成" + str(o.use) if str(o.use) != "" else ""), P.FS_CAPTION, my_c if float(o.n) > 0.0 else P.INK_SOFT)
+	if page.open.size() > 7:
+		_label(right, "还有 %d 样，走到地方点开菜单看" % (page.open.size() - 7), P.FS_CAPTION, P.INK_SOFT)
+	_primary(modal_body, "接着过", _close_modal)
+	_gap(modal_body, 4)
+
+
 ## 默契事件的结算卡：共鸣 / 搭上了 / 错位（画在 duet_ui.gd 里）
 func _show_mirror_result(e: Dictionary) -> void:
 	# 要动手的事：台子上先演完那一下（东西起来 / 歪在那儿），再翻结算卡
@@ -2809,6 +3017,16 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Kit.rule(modal_body, Color(P.INK, 0.25))
 	_label(modal_body, str(c.get("text", "")), 44, P.INK)
+	AfterCard.add_tags(modal_body, AfterCard.mine(e, my_role), my_role)
+	_primary(modal_body, "嗯", _close_modal)
+	_gap(modal_body, 4)
+
+
+## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
+func _show_after(e: Dictionary) -> void:
+	_open_modal()
+	var ev: Dictionary = events_by_id.get(e.events[my_role], {})
+	AfterCard.build(modal_body, e, my_role, str(ev.get("title", "")), _option_text(e.events[my_role], e.choices[my_role]))
 	_primary(modal_body, "嗯", _close_modal)
 	_gap(modal_body, 4)
 
@@ -2892,11 +3110,12 @@ func _save_scroll(scroll: Control) -> void:
 
 ## 把一张自己画的纸（长卷、一生那张）存进相册。桌面版相册写不进去就放游戏自己的目录；
 ## 手机上那是玩家翻不到的私有目录，不算存好，直说没存进去。page 是存的时候在哪一页：存完人已经翻走了就不吭声
-func _save_picture(paper: Control, what: String, page: String) -> void:
+func _save_picture(paper: Control, what: String, page: String, notify := Callable()) -> void:
 	if _scroll_saving:
 		return
 	_scroll_saving = true
-	_toast("正在存……")
+	var say := notify if notify.is_valid() else _toast
+	say.call("正在存……")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not is_instance_valid(paper) or not paper.is_inside_tree():
@@ -2914,8 +3133,8 @@ func _save_picture(paper: Control, what: String, page: String) -> void:
 		if not bytes.is_empty():
 			JavaScriptBridge.download_buffer(bytes, name, "image/png")
 		_scroll_saving = false
-		if _page_id == page:
-			_toast("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
+		if _page_id == page and say.is_valid():
+			say.call("「%s」交给浏览器下载了：%s" % [what, name] if not bytes.is_empty() else "没能存下来，截个屏吧。")
 		return
 	var err := ERR_CANT_CREATE
 	var path := ""
@@ -2930,8 +3149,8 @@ func _save_picture(paper: Control, what: String, page: String) -> void:
 		err = await paper.save_png("user://" + name)
 		path = ProjectSettings.globalize_path("user://" + name)
 	_scroll_saving = false
-	if _page_id == page:
-		_toast("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
+	if _page_id == page and say.is_valid():
+		say.call("「%s」存好了：%s" % [what, path] if err == OK else "没能存进相册，截个屏吧。")
 
 
 func _show_ending_page() -> void:

@@ -28,6 +28,7 @@ sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, l_ear
 riddles:
   # 两个人
   e_same_year: 拉过的钩，到老也没松开。
+  e_puppet: 少时开过锣，白头又同台。
   e_white_hair: 成了一家，到老还亲。
   e_dinner_table: 成了一家，吵也吵不散。
   e_confidant: 没成一家，做了一辈子的老朋友。
@@ -65,6 +66,9 @@ riddles:
   e_nod: 慢慢地，就生分了。
   e_doors: 住过对门。
   # 一个人
+  l_puppet_paid: 跑过堂会，老了回楼顶。
+  l_puppet_teacher: 教过徒弟，老了回楼顶。
+  l_puppet_late: 小时候戏没演成，老了补上。
   l_two_shops: 半路辞了事由，开了第二家铺子。
   l_restart: 丢了饭碗，又在楼下支起摊。
   # 岔路：少年的岔路（fork_teen.endings.yaml）
@@ -108,9 +112,12 @@ riddles:
   l_took_sea: 头一回看海，是跟着对门家去的。
   l_took_market: 跟着对门家，去过一回早市。
   l_sea_summer: 小时候在海边住过几天。
-  l_sk_many: 一辈子学到手四样本事。
+  l_sk_many: 一辈子学到手六样本事。
   l_sk_license: 下了班去学车，考下来了。
   l_sk_cook: 学会了做饭，做得不赖。
+  l_sk_brush: 小时候练出了一笔好字。
+  l_sk_ledger: 下了班去考了一张会计证。
+  l_sk_run: 小时候练过长跑，活过七十五。
   l_threshing: 夏天回过乡下的姥姥家。
   l_dawn_market: 在天不亮的早市上长大。
   l_early: 走得早了些。
@@ -130,9 +137,13 @@ riddles:
   l_ordinary: 过了普通的一生。
 
 says:
-  sk_many: 学到手四样本事
+  puppet_return: 六十岁再唱一回楼顶那出戏
+  sk_many: 学到手六样本事
   sk_license: 考下一本驾照
   sk_cook: 学会做一手好菜
+  sk_brush: 练出一笔好字
+  sk_ledger: 考下一张会计证
+  sk_run: 跟校队把长跑练下来
   sm_drift: 几回没赶上对门的事
   sm_far: 大半辈子没赶上对门的事
   p_married: 跟对门成一家

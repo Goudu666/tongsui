@@ -24,6 +24,12 @@ pair:
     text: 相册翻到最后一页，还空着。两个人在楼道里又照了一张，贴进去，正好。
     requires: { flags: [heir_photo_two, p_married], minClose: 50 }
 
+  # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
+  - id: e_puppet
+    title: 往后走半步
+    text: 每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。
+    requires: { flags: [p_puppet_encore] }
+
   - id: e_white_hair
     title: 白头
     text: 楼道里的灯坏了又修，修了又坏。两个人的头发白了，一个还是喊另一个「对门的」。
@@ -248,6 +254,20 @@ lives:
     title: 页边
     text: "{name} 在页边上接着写。写到后来，分不清哪一行是自己的。"
     requires: { flags: [heir_noted, has_kid] }
+
+  # 楼顶影戏班。到老又开过一场，才看出来这一辈子唱的是哪出
+  - id: l_puppet_paid
+    title: 装戏钱的盒子
+    text: "{name} 跑堂会，挣的戏钱买过米面，交过电费。收摊那天把铁盒子倒过来磕了磕，掉出一个汽水瓶盖。"
+    requires: { flags: [puppet_paid, puppet_return] }
+  - id: l_puppet_teacher
+    title: 师傅坐下头
+    text: "{name} 的徒弟里，有个长大了也开始收徒弟。新徒弟剪出来的驴，耳朵还是一长一短。"
+    requires: { flags: [puppet_free, puppet_return] }
+  - id: l_puppet_late
+    title: 头一场
+    text: "{name} 小时候没演成的戏，白了头才开锣。散场收凳子，一个小孩攥着瓶盖，排上了明天的队。"
+    requires: { flags: [puppet_finish] }
 
   # ---- 接下了家里的营生 ----
   - id: l_heir_breakfast
@@ -563,6 +583,18 @@ lives:
     title: 灶上那个人
     text: "{name} 做得一手好菜。楼里谁家办事，灶上站的都是 {name}。菜上齐了，{name} 才解了围裙，坐到桌角上。"
     requires: { flags: [sk_cook] }
+  - id: l_sk_brush
+    title: 楼道口的春联
+    text: "{name} 写得一笔好字。每年腊月，楼里一家一家拿着红纸来敲门。{name} 走了以后，有几家门上的那一副一直没舍得换。"
+    requires: { flags: [sk_brush] }
+  - id: l_sk_ledger
+    title: 一分不差
+    text: "{name} 的会计证是下了班一门一门考下来的。后来街上好几家铺子的账都从 {name} 手里过。谁家欠着谁家，{name} 心里有数，嘴上一个字没说过。"
+    requires: { flags: [sk_ledger] }
+  - id: l_sk_run
+    title: 走到桥头
+    text: "{name} 的腿脚是小时候跟着校队一圈一圈跑出来的。七十多了，每天还沿着河走到桥头再走回来。楼里的年轻人跟过一回，没跟住。"
+    requires: { flags: [sk_run], minDiedAge: 76 }
   # ---- 本事拔尖的：读书、体魄、运气、人缘。排在走过的路、成了的家、见过的地方后面——
   #      这一辈子做过什么、去过哪儿，比哪一项数拔尖更像这个人（12-01 用户要「很多可能、很多结局」，原来这四条排在前头，一生小结四成是读书人和冬泳）----
   - id: l_scholar

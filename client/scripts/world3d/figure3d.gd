@@ -8,6 +8,7 @@ extends Node3D
 ## 不带任何模型文件：长相、衣服、身高都在 LOOKS / _spec 里，改数就变。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Wardrobe := preload("res://scripts/world3d/wardrobe.gd")
 const FACE := preload("res://shaders/3d/face_anime.gdshader")
 const TOON := preload("res://shaders/3d/toon.gdshader")
 const OUTLINE := preload("res://shaders/3d/outline.gdshader")
@@ -17,7 +18,7 @@ const OUTLINE := preload("res://shaders/3d/outline.gdshader")
 ##   青春：交界硬、勾线粗、颜色饱和、轮廓光亮（热闹一点）
 ##   绘本：没有勾线、明暗晕开、带一点纸纹（水彩绘本）
 const STYLES := {
-	"qingtou": {"name": "清透", "soft": 0.2, "band": -0.06, "outline": 0.0026, "line_k": 0.42, "rim": 0.32, "sat": 1.0, "shade": Color(0.88, 0.75, 0.82), "floor": 1.12, "paper": 0.0},
+	"qingtou": {"name": "清透", "soft": 0.06, "band": 0.16, "outline": 0.00235, "line_k": 0.46, "rim": 0.24, "sat": 0.95, "shade": Color(0.68, 0.66, 0.83), "floor": 0.98, "paper": 0.0},
 	"qingchun": {"name": "青春", "soft": 0.008, "band": 0.18, "outline": 0.0075, "line_k": 0.18, "rim": 0.75, "sat": 1.18, "shade": Color(0.6, 0.5, 0.72), "floor": 0.95, "paper": 0.0},
 	"huiben": {"name": "绘本", "soft": 0.45, "band": -0.1, "outline": 0.0, "line_k": 0.5, "rim": 0.1, "sat": 0.78, "shade": Color(0.86, 0.74, 0.7), "floor": 1.2, "paper": 0.45},
 }
@@ -27,8 +28,7 @@ const CLOTH := preload("res://shaders/3d/cloth.gdshader")
 const P := preload("res://scripts/ui/palette.gd")
 const FACE_TEX := preload("res://shaders/3d/face_tex.gdshader")
 
-## 两个主角用微缩模型线程做的造型甲（art3d/figures/<role>_<stage>.glb，tools/art/realtime3d/slim_glb.py 瘦身过）；
-## 没有这个文件、或者是街坊（自带 look），就用下面程序搭的小人。
+## 旧 GLB 造型可用 USE_GLB 切回。现在两位主角和街坊都由程序生成。
 const GLB_DIR := "res://art3d/figures/"
 const GLB_STAGE := {"childhood": "child", "teen": "teen", "young": "young", "middle": "middle", "old": "old"}
 static var _face_spots := {}  ## 脸贴图 → 眼睛、嘴在哪（读一次）
@@ -37,12 +37,12 @@ static var _face_spots := {}  ## 脸贴图 → 眼睛、嘴在哪（读一次）
 const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70, "old": 1.60}
 ## 头多大（半径，米）：小孩头大、显得可爱；大人收一点
 ## 手办的比例：小孩四头半（可爱）、少年六头、青年近七头（腿长）、中年六头半、老人六头
-const HEAD := {"childhood": 0.132, "teen": 0.129, "young": 0.126, "middle": 0.127, "old": 0.126}  ## 比手办略大一号：游戏镜头远，脸要看得清
+const HEAD := {"childhood": 0.138, "teen": 0.126, "young": 0.12, "middle": 0.127, "old": 0.126}  ## 比手办略大一号：游戏镜头远，脸要看得清
 const SKIN := Color(1.0, 0.86, 0.77)
 const HAIR_DARK := Color(0.22, 0.17, 0.15)
 const HAIR_GREY := Color(0.88, 0.89, 0.93)  ## 银白，带一点冷
 ## 主角的头发：青蓝黑（冷蓝的光泽），梅栗红（暖的光泽）——剪影一眼分得开
-const HAIR := {"qing": Color(0.085, 0.095, 0.15), "mei": Color(0.34, 0.175, 0.135)}
+const HAIR := {"qing": Color("#25283a"), "mei": Color("#582f34")}
 const HAIR_SHADER := preload("res://shaders/3d/hair_anime.gdshader")
 ## 眼睛：[深色, 浅色]
 const IRIS := {"qing": [Color(0.07, 0.11, 0.17), Color(0.28, 0.58, 0.64)], "mei": [Color(0.24, 0.08, 0.06), Color(0.95, 0.52, 0.28)]}
@@ -52,15 +52,15 @@ const IRIS := {"qing": [Color(0.07, 0.11, 0.17), Color(0.28, 0.58, 0.64)], "mei"
 const LOOKS := {
 	"qing": {
 		"childhood": {"top": "#F3EFE6", "stripe": "#2E8B7A", "sleeve": 0.5, "bottom": "#2F3B57", "legs": 0.42, "socks": "#F5F2EA", "shoes": "#E9E6E0", "shoe2": "#2E8B7A", "hair": "boy"},
-		"teen": {"top": "#38445F", "band": "#F3EFE6", "side": "#F3EFE6", "inner": "#F3EFE6", "inner_w": 0.05, "sleeve": 1.0, "bottom": "#38445F", "legs": 1.0, "shoes": "#ECE8E0", "shoe2": "#2B2A33", "hair": "boy_long"},
-		"young": {"top": "#3F8679", "band": "#3F8679", "inner": "#F3EFE6", "inner_w": 0.3, "sleeve": 1.0, "bottom": "#3D5579", "legs": 1.0, "shoes": "#EFEBE4", "shoe2": "#8E3B33", "hair": "boy_side"},
+		"teen": {"top": "#343b4c", "band": "#2d3444", "side": "#eee8db", "inner": "#ece6d8", "inner_w": 0.041, "sleeve": 1.0, "bottom": "#333a48", "legs": 1.0, "shoes": "#ECE8E0", "shoe2": "#2B2A33", "hair": "boy_long"},
+		"young": {"top": "#3a5655", "band": "#3a5655", "inner": "#F3EFE6", "inner_w": 0.3, "sleeve": 1.0, "bottom": "#384153", "legs": 1.0, "shoes": "#EFEBE4", "shoe2": "#8E3B33", "hair": "boy_side"},
 		"middle": {"top": "#3E4A5A", "band": "#3E4A5A", "inner": "#DCD6C8", "inner_w": 0.24, "sleeve": 1.0, "bottom": "#7D6E55", "legs": 1.0, "shoes": "#4A3328", "shoe2": "#2E221C", "hair": "boy_short"},
 		"old": {"top": "#5B6E68", "band": "#5B6E68", "inner": "#DDD6C6", "inner_w": 0.22, "sleeve": 1.0, "bottom": "#5E5A55", "legs": 1.0, "shoes": "#2B2724", "shoe2": "#1E1B19", "hair": "boy_old"},
 	},
 	"mei": {
-		"childhood": {"top": "#F7F2E8", "dress": "#D9485F", "dress_len": 0.55, "sleeve": 0.5, "bottom": "#F7F2E8", "legs": 0.0, "socks": "#F8F5EE", "shoes": "#C23A4F", "shoe2": "#7A2030", "hair": "pigtails"},
-		"teen": {"top": "#38445F", "band": "#F3EFE6", "side": "#F3EFE6", "inner": "#F3EFE6", "inner_w": 0.05, "sleeve": 1.0, "bottom": "#38445F", "legs": 1.0, "shoes": "#ECE8E0", "shoe2": "#D9485F", "hair": "ponytail"},
-		"young": {"top": "#AEB7C4", "inner": "#D24A5E", "inner_w": 0.3, "dress": "#D24A5E", "dress_len": 0.66, "sleeve": 1.0, "bottom": "#3A3440", "legs": 1.0, "shoes": "#5B3A2E", "shoe2": "#3A251D", "hair": "long"},
+		"childhood": {"top": "#f2e6d4", "dress": "#b44a47", "dress_len": 0.55, "sleeve": 0.5, "bottom": "#f2e6d4", "legs": 0.0, "socks": "#F8F5EE", "shoes": "#C23A4F", "shoe2": "#7A2030", "hair": "pigtails"},
+		"teen": {"top": "#343b4c", "band": "#2d3444", "side": "#eee8db", "inner": "#ece6d8", "inner_w": 0.041, "sleeve": 1.0, "bottom": "#333a48", "legs": 1.0, "shoes": "#ECE8E0", "shoe2": "#b44a47", "hair": "ponytail"},
+		"young": {"top": "#decbaf", "inner": "#903745", "inner_w": 0.3, "dress": "#903745", "dress_len": 0.66, "sleeve": 1.0, "bottom": "#3A3440", "legs": 1.0, "shoes": "#5B3A2E", "shoe2": "#3A251D", "hair": "long"},
 		"middle": {"top": "#A98762", "band": "#A98762", "inner": "#C8475B", "inner_w": 0.26, "sleeve": 1.0, "bottom": "#3B3A46", "legs": 1.0, "dress": "#3B3A46", "dress_len": 0.8, "shoes": "#4B3229", "shoe2": "#2E1F19", "hair": "bun"},
 		"old": {"top": "#B5495A", "band": "#DDD6C6", "sleeve": 1.0, "bottom": "#4A4650", "legs": 1.0, "shoes": "#2B2724", "shoe2": "#1E1B19", "hair": "bun_grey"},
 	},
@@ -143,7 +143,7 @@ func _make_spec() -> Dictionary:
 	s.hr = hr
 	s.head_c = hgt - hr * 1.08
 	# 脖子细、略长一点（日漫手办的脖子），小孩短
-	s.neck = (0.04 if kid else 0.058) * (1.0 if not girl else 0.97) * (0.9 if stage == "old" else 1.0)
+	s.neck = (0.04 if kid else 0.065) * (1.0 if not girl else 0.97) * (0.9 if stage == "old" else 1.0)
 	s.shoulder_y = s.head_c - hr * 0.93 - s.neck
 	# 腿长：年轻人腿最长
 	s.hip_y = hgt * float({"childhood": 0.44, "teen": 0.49, "young": 0.51, "middle": 0.5, "old": 0.49}.get(stage, 0.49))
@@ -153,15 +153,15 @@ func _make_spec() -> Dictionary:
 	s.shin = (s.hip_y - s.ankle) * 0.48
 	var broad := 0.0 if girl else 1.0
 	# 男孩肩宽而直，女孩肩窄、腰细、胯宽一点
-	s.sh_half = hgt * (0.1 if kid else lerpf(0.088, 0.106 if stage == "teen" else 0.112, broad)) * bld
+	s.sh_half = hgt * (0.1 if kid else lerpf(0.094, 0.108 if stage == "teen" else 0.111, broad)) * bld
 	s.hip_half = hgt * (0.072 if kid else lerpf(0.086, 0.074, broad)) * bld * (1.04 if fuller else 1.0)
-	s.waist = hgt * (0.074 if kid else lerpf(0.058, 0.072, broad)) * bld * (1.14 if fuller else 1.0)
+	s.waist = hgt * (0.074 if kid else lerpf(0.066, 0.079, broad)) * bld * (1.14 if fuller else 1.0)
 	s.depth = 0.72 if kid else 0.62
-	s.upper = hgt * 0.17
-	s.fore = hgt * 0.15
-	s.arm_r = hgt * (0.026 if kid else 0.0195) * (0.9 if girl else 1.0) * (1.06 if fuller else 1.0)
+	s.upper = hgt * (0.148 if kid else 0.163)
+	s.fore = hgt * (0.126 if kid else 0.137)
+	s.arm_r = hgt * (0.026 if kid else 0.0215) * (0.9 if girl else 1.0) * (1.06 if fuller else 1.0)
 	s.leg_r = hgt * (0.04 if kid else 0.034) * (0.93 if girl else 1.0) * (1.04 if fuller else 1.0)
-	s.hand = hgt * (0.029 if kid else 0.026)
+	s.hand = hgt * (0.039 if kid else 0.041)
 	s.foot = hgt * (0.125 if kid else 0.13)
 	return s
 
@@ -181,7 +181,7 @@ func _toon(c: Color, hair_mat := false) -> ShaderMaterial:
 	m.shader = TOON
 	m.set_shader_parameter("base", c)
 	_style_params(m, st)
-	m.set_shader_parameter("weave", 0.0 if hair_mat else 0.018)
+	m.set_shader_parameter("weave", 0.0 if hair_mat else 0.056)
 	m.set_shader_parameter("sheen", 0.0 if hair_mat else 0.26)
 	if hair_mat:
 		m.set_shader_parameter("hair", 1.0)
@@ -225,36 +225,36 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	var folk := role != "qing" and role != "mei"
 	var sk := Color(str(lk.get("skin", SKIN.to_html())))
 	# 脸：暖的桃色（比手上略暖一点，脸是画的重点；脖子本来就暗一档）
-	m.set_shader_parameter("skin", sk * Color(0.95, 0.83, 0.78))
+	m.set_shader_parameter("skin", sk * Color(0.975, 0.894, 0.865))
 	# 眼睛：小孩最大最圆，越大越细长；街坊比主角小一号（主角好认）
-	var ew: float = {"childhood": 0.215, "teen": 0.205, "young": 0.195, "middle": 0.18, "old": 0.176}.get(stage, 0.19)
-	var et: float = {"childhood": 0.27, "teen": 0.25, "young": 0.235, "middle": 0.205, "old": 0.225}.get(stage, 0.22)
+	var ew: float = {"childhood": 0.208, "teen": 0.2, "young": 0.192, "middle": 0.178, "old": 0.168}.get(stage, 0.19)
+	var et: float = {"childhood": 0.20, "teen": 0.147, "young": 0.136, "middle": 0.132, "old": 0.155}.get(stage, 0.22)
 	var eh: float = {"childhood": -0.22, "teen": -0.19, "young": -0.18, "middle": -0.17, "old": -0.17}.get(stage, -0.18)
 	if folk:
 		ew *= 0.88
 		et *= 0.78
 	# 青：眼睛略细、眼尾微微上挑（安静、利落）；梅：圆一点、眼尾平（活泼、暖）
-	et *= 1.04 if girl else 0.93
+	et *= 1.0 if girl else (0.9 if kid else 0.81)
 	m.set_shader_parameter("eye_w", ew)
 	m.set_shader_parameter("eye_t", et)
 	m.set_shader_parameter("eye_h", eh)
-	m.set_shader_parameter("eye_gap", (0.39 if kid else 0.365) * (1.0 if not folk else 0.96))
+	m.set_shader_parameter("eye_gap", (0.38 if kid else 0.35) * (1.0 if not folk else 0.96))
 	m.set_shader_parameter("tilt", -0.04 if girl else 0.14)
 	m.set_shader_parameter("lash", (1.0 if girl else 0.15) * (0.7 if folk else 1.0))
 	# 大人眼珠占眼眶小一点（眼白多一点才显得成熟），中年、老了更明显
 	m.set_shader_parameter("iris_size", (1.0 if not folk else 0.9) * {"middle": 0.92, "old": 0.88}.get(stage, 1.0))
-	m.set_shader_parameter("brow_arch", 0.22 if girl else 0.08)
-	m.set_shader_parameter("brow_w", 0.9 if girl else 1.25)
+	m.set_shader_parameter("brow_arch", 0.24 if girl else 0.18)
+	m.set_shader_parameter("brow_w", 1.1 if girl else 1.62)
 	# 下半张脸：小孩鼻子嘴巴离眼睛近（脸短），大人往下一点
 	m.set_shader_parameter("nose_h", {"childhood": -0.53, "teen": -0.54, "young": -0.55, "middle": -0.55, "old": -0.54}.get(stage, -0.55))
 	m.set_shader_parameter("mouth_h", {"childhood": -0.72, "teen": -0.75, "young": -0.76, "middle": -0.76, "old": -0.75}.get(stage, -0.76))
-	m.set_shader_parameter("mouth_w", 0.06 if kid else (0.065 if girl else 0.072))
+	m.set_shader_parameter("mouth_w", 0.119 if kid else (0.131 if girl else 0.152))
 	# 眼珠：青是青绿（上深下透亮），梅是琥珀；街坊是普通的褐色
 	var iris: Array = [Color(0.15, 0.1, 0.08), Color(0.5, 0.36, 0.24)]
 	if role == "qing":
-		iris = [Color(0.02, 0.07, 0.1), Color(0.15, 0.55, 0.52)]
+		iris = [Color(0.126, 0.135, 0.175), Color(0.29, 0.47, 0.48)]
 	elif role == "mei":
-		iris = [Color(0.27, 0.08, 0.04), Color(1.0, 0.66, 0.26)]
+		iris = [Color(0.192, 0.13, 0.14), Color(0.69, 0.385, 0.235)]
 	if stage == "old":
 		iris[1] = (iris[1] as Color).darkened(0.15)  # 老了眼珠的颜色沉一点、柔一点
 	m.set_shader_parameter("iris_dark", iris[0])
@@ -270,20 +270,20 @@ func _face_mat(lk: Dictionary) -> ShaderMaterial:
 	var hc := _hair_col(lk)
 	var grey := hc.get_luminance() > 0.5
 	m.set_shader_parameter("brow_col", hc.darkened(0.3 if grey else 0.12))
-	m.set_shader_parameter("line_col", Color(0.12, 0.06, 0.06).lerp(hc.darkened(0.6), 0.3))
+	m.set_shader_parameter("line_col", Color(0.21, 0.11, 0.16).lerp(hc.darkened(0.6), 0.3))
 	m.set_shader_parameter("lip", Color(0.92, 0.44, 0.45) if girl else Color(0.84, 0.5, 0.46))
 	m.set_shader_parameter("blush_col", Color(1.0, 0.52, 0.5))
 	m.set_shader_parameter("smile", 0.6)
 	# 脸上的明暗：一大片柔的渐变，交界往后挪（脸大半在亮面），交界上一道暖红透光
 	m.set_shader_parameter("soft", clampf(float(st.soft) * 2.5, 0.14, 0.6))
 	m.set_shader_parameter("band", minf(float(st.band), 0.0) - 0.12)
-	m.set_shader_parameter("sss", 0.32 if style != "qingchun" else 0.2)
-	m.set_shader_parameter("shade_tint", Color(0.97, 0.7, 0.68) * (st.shade as Color).lightened(0.35))
+	m.set_shader_parameter("sss", 0.14)
+	m.set_shader_parameter("shade_tint", Color(1.0, 0.79, 0.79) * (st.shade as Color).lightened(0.35))
 	m.set_shader_parameter("shade_floor", float(st.floor))
 	m.set_shader_parameter("rim", float(st.rim))
 	m.set_shader_parameter("sat", float(st.sat))
 	m.set_shader_parameter("paper", float(st.paper))
-	_outline(m, sk * Color(0.86, 0.6, 0.52), st, 0.8)
+	_outline(m, sk * Color(0.82, 0.52, 0.48), st, 0.72)
 	return m
 
 
@@ -341,6 +341,10 @@ func _build_body() -> void:
 	front.set_shader_parameter("side", 0.0)
 	if lk.has("inner"):
 		front.set_shader_parameter("panel", 1.0)
+		if stage == "teen" and role in ["qing", "mei"]:
+			front.set_shader_parameter("zip", Vector2(_spec.torso * (0.5 if girl else 0.39), _spec.torso * 0.78))
+			front.set_shader_parameter("yoke", Vector2(_spec.torso * 0.423, _spec.sh_half))
+			front.set_shader_parameter("piping", Color("#b24944" if girl else "#387877"))
 		front.set_shader_parameter("panel_col", Color(str(lk.inner)))
 		front.set_shader_parameter("panel_w", _spec.sh_half * float(lk.get("inner_w", 0.25)))
 	var band: Variant = lk.get("band")
@@ -356,6 +360,7 @@ func _build_body() -> void:
 	add_child(_shadow)
 	var hips := _joint("hips", root, Vector3(0, s.hip_y, 0))
 	_hip_y = s.hip_y
+	var tailored: bool = role in ["qing", "mei"] and lk == LOOKS[role][stage]
 	var T: float = s.torso
 	var hh: float = s.hip_half
 	var d: float = s.depth
@@ -437,6 +442,21 @@ func _build_body() -> void:
 			var f := clampf((hy - float(p0[0])) / maxf(float(p1[0]) - float(p0[0]), 0.0001), 0.0, 1.0)
 			r[1] = maxf(float(r[1]), lerpf(float(p0[1]), float(p1[1]), f) * 1.14)
 			r[2] = maxf(float(r[2]), lerpf(float(p0[2]), float(p1[2]), f) * 1.14 + hh * 0.05)
+	if tailored and not kid:
+		# 从颈根到肩头是一条斜坡，袖窿贴进去，避免两粒圆球凸在锁骨两头。
+		chest_rings[-4][1] = sh * 1.085
+		chest_rings[-3][1] = sh * 1.02
+		chest_rings[-3][0] = 0.691 * T
+		chest_rings[-2][0] = 0.746 * T
+	if tailored and not tucked:
+		# 外套的下摆拢成两道褶，腰侧留出内衬的厚度。
+		for row in chest_rings:
+			var fullness := 1.0 - smoothstep(0.10, 0.63, float(row[0]) / T)
+			row[1] *= 1.0 + fullness * 0.082
+			row[2] *= 1.0 + fullness * 0.11
+		var rib: Array = chest_rings[1]
+		chest_rings.insert(2, [hem_y + 0.088 * T, rib[1] * 1.06, rib[2] * 1.055, 0.0, 0.0, 0.96])
+		chest_rings.insert(3, [hem_y + 0.129 * T, rib[1] * 1.03, rib[2] * 1.02, 0.0, -0.003, 0.81])
 	var chest_m: ShaderMaterial = front
 	if dress != null and kid:
 		chest_m = _cloth(dress)  # 背带裙：前襟也是裙子的颜色，袖子是里头的白衬衣
@@ -445,11 +465,27 @@ func _build_body() -> void:
 		# 下摆一道收边（罗纹 / 折边），深一点
 		chest_m.set_shader_parameter("hem", 1.0)
 		chest_m.set_shader_parameter("hem_y", hem_y + 0.045 * T)
-	_mesh(spine, Kit.loft(chest_rings, 24), chest_m)
+	_mesh(spine, Kit.loft(chest_rings, 32), chest_m)
+	if tailored:
+		var trim := _lite_mat(chest_m)
+		trim.next_pass = null
+		trim.set_shader_parameter("zip", Vector2.ZERO)
+		trim.set_shader_parameter("yoke", Vector2.ZERO)
+		trim.set_shader_parameter("weave", 0.049)
+		_mesh(spine, Wardrobe.new().cut(chest_rings, s, role, stage, lk), trim).name = "tailoring"
 	if kid and dress != null:
 		# 白领子：小圆领，翻在外面
 		var collar := Kit.loft([[0.69 * T, sh * 0.66, sh * 0.5, 0.0, 0.0, 0.85], [0.73 * T, sh * 0.6, sh * 0.47], [0.775 * T, s.hr * 0.48, s.hr * 0.44, 0.0, -sh * 0.02]], 18, false, false)
 		_mesh(spine, collar, _cloth(lk.get("top")))
+	elif tailored and not kid:
+		var stand := Kit.loft([
+			[-0.035 * T, sh * 0.5, sh * 0.365, 0, 0, 0.75],
+			[0.0, s.hr * 0.47, s.hr * 0.435, 0, 0, 0.90],
+			[0.047 * T, s.hr * 0.423, s.hr * 0.40],
+			[0.052 * T, s.hr * 0.4, s.hr * 0.374, 0, 0, 0.76],
+			[0.049 * T, s.hr * 0.29, s.hr * 0.265, 0, 0, 0.6],
+		], 24, false, false)
+		_mesh(spine, stand, _cloth(lk.get("inner", "#ece6d8")), Vector3(0, 0.765 * T, 0), Vector3(0.17, 0, 0))
 	elif band != null:
 		# 领子：运动服是立领（拉链拉到底）；外套、衬衫是翻领，前低后高（往前倾着放），底下一圈影
 		var stand := lk.has("side")
@@ -460,13 +496,13 @@ func _build_body() -> void:
 	# 脖子比脸暗一档（下巴底下的影），日漫的头才「立」在脖子上
 	var neck_m: ShaderMaterial = skin.duplicate()
 	neck_m.set_shader_parameter("base", sk_col * Color(0.9, 0.8, 0.79))
-	_mesh(neck, Kit.limb(s.neck + 0.03, s.hr * (0.23 if girl else 0.27), s.hr * (0.27 if girl else 0.31), 12, 0.92, 0.0, 0.5, 0.95), neck_m, Vector3(0, s.neck + 0.015, 0))
+	_mesh(neck, Kit.limb(s.neck + 0.03, s.hr * (0.255 if girl else 0.305), s.hr * (0.3 if girl else 0.35), 12, 0.92, 0.0, 0.5, 0.95), neck_m, Vector3(0, s.neck + 0.015, 0))
 	var head := _joint("head", neck, Vector3(0, s.neck, 0))
 	var hr: float = s.hr
-	var hrv := Vector3(hr * 0.92, hr, hr * 0.95)
+	var hrv := Vector3(hr * (0.914 if kid else 0.854), hr, hr * 0.95)
 	var head_c := Vector3(0, hr * 0.92, 0)
 	face_mat = _face_mat(lk)
-	_mesh(head, Kit.anime_head(hrv, 0.45 if kid else (0.8 if stage == "teen" else 1.0), 40, 28), face_mat, head_c)
+	_mesh(head, Kit.anime_head(hrv, 0.24 if kid else (0.63 if stage == "teen" else 0.82), 64, 42), face_mat, head_c)
 	# 耳朵：小小的，大半藏在头发里
 	for sgn in [-1.0, 1.0]:
 		_mesh(head, Kit.ellipsoid(Vector3(hr * 0.09, hr * 0.17, hr * 0.11), 10, 8), skin, head_c + Vector3(sgn * hr * 0.86, -hr * 0.12, -hr * 0.04))
@@ -475,14 +511,17 @@ func _build_body() -> void:
 	# 上臂鼓在上头、往手肘收；小臂往手腕收细（手腕要「细」才秀气）；袖口一道边
 	var sleeve := float(lk.get("sleeve", 1.0))
 	var sleeve_m: ShaderMaterial = top if not (kid and dress != null) else _cloth(lk.get("top"))
+	if tailored and stage == "teen":
+		sleeve_m = sleeve_m.duplicate()
+		sleeve_m.set_shader_parameter("yoke", Vector2(-0.18 * s.upper, -0.036 * s.upper))
+		sleeve_m.set_shader_parameter("piping", Color("#b24944" if girl else "#387877"))
 	var cuff_m: ShaderMaterial = sleeve_m.duplicate()
 	cuff_m.set_shader_parameter("hem", 1.0)
 	cuff_m.set_shader_parameter("hem_y", -s.fore + 0.022 * height if sleeve >= 1.0 else -s.upper * sleeve + 0.016 * height)
-	var hand_mesh := Kit.hand(s.hand, 0.86 if girl else 1.0)
 	for side in [["l", 1.0], ["r", -1.0]]:
 		var n: String = side[0]
 		var sg: float = side[1]
-		var shj := _joint("sh_" + n, spine, Vector3(sg * sh * 0.8, 0.6 * T, 0))
+		var shj := _joint("sh_" + n, spine, Vector3(sg * sh * 0.90, 0.568 * T, 0))
 		var ar: float = s.arm_r
 		if sleeve < 1.0:
 			_mesh(shj, Kit.limb(s.upper, ar * 1.05, ar * 0.84, 12, 1.0, 0.07, 0.3), skin)
@@ -490,16 +529,20 @@ func _build_body() -> void:
 				# 短袖：袖筒套在上臂上半截，口大一点、往外张
 				_mesh(shj, Kit.limb(s.upper * sleeve, ar * 1.5, ar * 1.5, 14, 1.0, 0.04, 0.5, 0.9), cuff_m)
 		else:
-			_mesh(shj, Kit.limb(s.upper, ar * 1.08, ar * 0.98, 12, 1.0, 0.07, 0.3), sleeve_m)
+			_mesh(shj, Wardrobe.folds(s.upper, ar * 1.48, false, false, sg) if tailored else Kit.limb(s.upper, ar * 1.08, ar * 0.98, 12, 1.0, 0.07, 0.3), sleeve_m)
 		var el := _joint("el_" + n, shj, Vector3(0, -s.upper, 0))
 		if sleeve < 1.0:
 			_mesh(el, Kit.limb(s.fore, ar * 0.9, ar * 0.6, 12, 0.9, 0.12, 0.25), skin)
 		else:
-			_mesh(el, Kit.limb(s.fore, ar * 1.0, ar * 0.84, 12, 1.0, 0.05, 0.3), cuff_m if band == null else sleeve_m)
-			if band != null:
+			_mesh(el, Wardrobe.folds(s.fore, ar * 1.39, true, false, sg) if tailored else Kit.limb(s.fore, ar * 1.0, ar * 0.84, 12, 1.0, 0.05, 0.3), cuff_m if band == null else top)
+			if tailored:
+				var h := height * 0.023
+				_mesh(el, Kit.loft([[-h, ar * 1.03, ar * 1.03], [-0.1 * h, ar * 1.19, ar * 1.19], [0, ar * 1.17, ar * 1.17, 0, 0, 0.73]], 14),
+					band_m, Vector3(0, -s.fore + h * 0.8, 0))
+			elif band != null:
 				_mesh(el, Kit.limb(0.034 * height / 1.6, ar * 0.95, ar * 0.92, 12, 1.0, 0.0, 0.5, 0.8), band_m, Vector3(0, -s.fore + 0.03 * height / 1.6, 0))
 		var hand := _joint("hand_" + n, el, Vector3(0, -s.fore, 0))
-		_mesh(hand, hand_mesh, skin)
+		_mesh(hand, Kit.hand(s.hand, 0.92 if girl else 1.0, sg), skin)
 	# 腿：大腿鼓在上头、膝盖收、小腿肚、脚踝细；裤腿到脚面有一道折边
 	var legs := float(lk.get("legs", 1.0))
 	var bottom_hem: ShaderMaterial = bottom.duplicate()
@@ -520,7 +563,7 @@ func _build_body() -> void:
 			var thigh_m: Material = pants_on_hips if dress != null and float(lk.get("dress_len", 0.0)) >= 0.6 else bottom
 			# 换成裙子布时膝盖那头收细一点，整个缩进小腿顶上的半球里：不然坐下、蹲下膝盖一弯，红的大腿头和深色膝盖抢同一块像素，膝盖上一闪一闪的红点
 			var knee_r: float = lr * (0.76 if thigh_m != bottom else 0.84)
-			_mesh(th, Kit.limb(s.thigh, lr * 1.08, knee_r, 14, 1.0, 0.05, 0.25), thigh_m)
+			_mesh(th, Wardrobe.folds(s.thigh, lr * 1.11, false, true, sg) if tailored and dress == null else Kit.limb(s.thigh, lr * 1.08, knee_r, 14, 1.0, 0.05, 0.25), thigh_m)
 		else:
 			_mesh(th, Kit.limb(s.thigh, lr * 1.0, lr * 0.74, 14, 1.0, 0.07, 0.25), skin)
 		if legs > 0.0 and legs < 0.5:
@@ -531,7 +574,7 @@ func _build_body() -> void:
 			_mesh(th, Kit.limb(s.thigh * legs * 1.6, lr * 1.34, lr * 1.3, 14, 1.0, 0.02, 0.5, 0.9), sh_m)
 		var kn := _joint("kn_" + n, th, Vector3(0, -s.thigh, 0))
 		if legs >= 1.0:
-			_mesh(kn, Kit.limb(s.shin, lr * 0.86, lr * 0.74, 14, 1.0, 0.04, 0.3), bottom_hem)
+			_mesh(kn, Wardrobe.folds(s.shin, lr * 1.06, true, true, sg) if tailored and dress == null else Kit.limb(s.shin, lr * 0.86, lr * 0.74, 14, 1.0, 0.04, 0.3), bottom_hem)
 		elif lk.has("socks"):
 			# 小腿露着（小腿肚、细脚踝），袜子到小腿肚，袜口一圈
 			_mesh(kn, Kit.limb(s.shin, lr * 0.74, lr * 0.5, 12, 1.0, 0.16, 0.3), skin)
@@ -758,7 +801,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 		clr = Vector3(float(s.sh_half) * 0.86 + float(s.arm_r) * 1.25, float(s.sh_half) * float(s.depth) + 0.012, -(float(s.hr) * 0.92 + float(s.neck) + 0.1 * T) + float(s.arm_r) * 1.2)
 	var tied := kind in ["ponytail", "bun", "bun_grey"]
 	# 扎的地方（马尾 / 发髻）的纬度
-	var tie_th := 1.3
+	var tie_th := 0.92
 	match kind:
 		"bun":
 			tie_th = 2.08   # 低低的髻，在后颈上面
@@ -790,91 +833,79 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 	var line := func(phi: float) -> float:
 		var a := absf(phi)
 		return lerpf(front, side, smoothstep(0.5, 1.4, a)) + (back - side) * smoothstep(1.7, 2.9, a)
-	var shell := _mesh(head, Kit.hair_shell(r, line, 0.05, 0.0, 12.0, 44, 16), hm, c)
+	var shell := _mesh(head, Kit.hair_shell(r, line, 0.095, 0.009, 13.0, 52, 18), hm, c)
 	shell.name = "hair"
-	# ---- 刘海 ----
-	var n_b := 7
-	var sweep := 0.0        # 梢往一边扫
-	var tip := 1.44
-	var jag := 0.06         # 长短参差
-	var blunt := 0.0        # 齐刘海：发梢不收尖
-	var part := 0.0         # 中分：两边往外分开
-	match kind:
-		"boy":
-			tip = 1.4
-			jag = 0.1
-		"boy_long":
-			tip = 1.47
-			n_b = 8
-			sweep = 0.14
-			jag = 0.07
-		"boy_side":
-			tip = 1.43
-			n_b = 8
-			sweep = 0.36
-			jag = 0.04
-		"boy_short":
-			tip = 1.2
-			n_b = 6
-			jag = 0.05
-			sweep = 0.12
-		"boy_old":
-			tip = 0.98
-			n_b = 6
-			jag = 0.03
-			sweep = 0.2
-		"pigtails":
-			tip = 1.44
-			n_b = 9
-			jag = 0.02    # 齐刘海
-			blunt = 0.5
-		"ponytail":
-			tip = 1.46
-			n_b = 9
-			sweep = -0.16
-			jag = 0.035
-			blunt = 0.07   # 女孩的刘海梢圆一点，不是一排锯齿
-		"long":
-			tip = 1.48
-			n_b = 9
-			part = 0.2
-			jag = 0.03
-			blunt = 0.12
-		"bob":
-			tip = 1.44
-			n_b = 9
-			jag = 0.025
-			blunt = 0.45
-		"bun", "bun_grey":
-			tip = 1.32
-			n_b = 7
-			sweep = 0.3
-			jag = 0.03
-			blunt = 0.07
+	# 先分一条偏缝，再逐绺决定刘海的去向。左右的疏密、露眉和落到鼻梁上的那一绺都不同。
+	# 每笔依次是梢的经度、梢从头顶往下量的弧度、半宽、偏弯。共用一张网格。
+	var short := kind.begins_with("boy")
+	var grown := kind in ["boy_short", "boy_old", "bun", "bun_grey"]
+	var fringe := [
+		[-1.15, 1.94, 0.24, -0.14], [-0.75, 1.69, 0.27, -0.16], [-0.48, 1.49, 0.20, -0.15],
+		[-0.21, 1.72, 0.26, -0.17], [0.02, 1.86, 0.125, -0.18], [0.27, 1.59, 0.29, -0.13],
+		[0.51, 1.36, 0.15, -0.10], [0.80, 1.67, 0.25, -0.08], [1.17, 1.85, 0.29, -0.16],
+	] if short else [
+		[-1.10, 2.05, 0.31, -0.06], [-0.81, 1.76, 0.23, -0.15], [-0.63, 1.44, 0.29, 0.11],
+		[-0.25, 1.39, 0.16, 0.04], [-0.08, 1.67, 0.145, 0.16], [0.13, 1.50, 0.25, 0.15],
+		[0.57, 1.42, 0.21, 0.09], [0.77, 1.77, 0.26, 0.14], [1.02, 2.12, 0.29, 0.14],
+	]
+	var part := -0.52 if short else 0.36
+	var crop := 0.24 if grown else (0.10 if stage == "childhood" else 0.0)
+	if kind == "boy_old":
+		crop = 0.43
+	if kind == "boy_side":
+		part = -0.72
+		crop = 0.045
 	if face_mat != null and face_mat.shader == FACE:
-		face_mat.set_shader_parameter("bang_lat", PI * 0.5 - tip)
-		face_mat.set_shader_parameter("bang_shadow", 0.85 if tip > 1.3 else 0.5)
-	var bangs: Array = []
-	for i in n_b:
-		var f := float(i) / float(n_b - 1) * 2.0 - 1.0     # -1 … 1
-		var ph := f * 0.95
-		# 中间短、两边长一点（框住脸），长短参差
-		var tt := tip - jag * (0.5 + 0.5 * sin(float(i) * 2.3 + 0.7)) + 0.05 * f * f
-		if sweep != 0.0:
-			tt += sweep * 0.25 * f
-		var ph1 := ph + sweep * (1.0 - absf(f) * 0.5) + part * signf(f) * (1.0 - absf(f))
-		if part > 0.0 and absf(f) < 0.2:
-			tt -= 0.12
-		bangs.append([ph1, tt, f, ph])
-	# 下面一层：短一点、宽一点，塞在两缕之间，刘海才厚
-	for i in n_b - 1:
-		var f := (float(i) + 0.5) / float(n_b - 1) * 2.0 - 1.0
-		var ph := f * 0.95
-		var tt := tip - 0.09 - 0.04 * sin(float(i) * 1.9) + sweep * 0.25 * f + 0.05 * f * f
-		_lock(st, r, 0.3, ph * 0.3 - sweep * 0.3, tt, ph + sweep * (1.0 - absf(f) * 0.5) + part * signf(f) * (1.0 - absf(f)) * 0.8, w * 1.25, 1.04, 1.02, 0.03, 0.0, 0.0, 9, blunt)
-	for b in bangs:
-		var f: float = b[2]
-		_lock(st, r, 0.2, float(b[3]) * 0.25 - sweep * 0.3, b[1], b[0], w * (1.0 + 0.18 * (1.0 - absf(f))), 1.055, 1.03, 0.05, 0.0, 0.0, 10, blunt)
+		face_mat.set_shader_parameter("bang_lat", 0.15 + crop)
+		face_mat.set_shader_parameter("bang_shadow", 0.55)
+	for i in fringe.size():
+		var b: Array = fringe[i]
+		var end: float = b[0]
+		var phi0 := lerpf(part, end, 0.39)
+		var th1 := float(b[1]) - crop
+		var bend: float = b[3]
+		# 里层填住发根，外层舒展开再收尖，不能让发壳截断眉上那一小段。
+		_lock(st, r, 0.32, phi0, th1 - 0.16, end - 0.095, r.x * 0.35, 1.03, 1.022, 0.042, 0.0, 0.0, 10)
+		var path := PackedVector3Array()
+		var outs := PackedVector3Array()
+		for jx in 14:
+			var t := float(jx) / 13.0
+			var a := lerpf(phi0, end, t) + bend * sin(PI * t)
+			var bulge := (0.113 if short else 0.084) + 0.035 * sin(3.3 * i)
+			var rad := 1.04 + bulge * sin(PI * t) + 0.025 * t
+			var p := Kit._sph(lerpf(0.15, th1, t), a, r * rad)
+			path.append(p)
+			outs.append(p.normalized())
+		Kit.lock_into(st, path, outs, float(b[2]) * r.x, r.z * 0.071, 8, 0.0, -1.0, 0.52)
+	# 短发有几个方向往外掠的碎发，轮廓不会连成一个半圆。
+	if short and not grown:
+		for sg in [-1.0, 1.0]:
+			for k in 5:
+				var ph: float = sg * (1.24 + 0.23 * k)
+				var crown: float = 0.86 + 0.33 * float(k) + 0.1 * sg
+				_lock(st, r, 0.09, ph * 0.6, crown, ph, w * 1.34, 1.05, 1.33 + 0.035 * sg - 0.022 * k, 0.02)
+				_lock(st, r, 0.43, ph, 1.53 + 0.20 * k, ph + 0.21 * sg, w, 1.08, 1.24, 0.092)
+	# 后脑和两侧翘起的碎发。过了发旋以后逐渐离开头皮，弯向后脑。
+			for i in 6:
+				var angle: float = 0.47 + i * 0.275 + 0.10 * sg
+				var phi: float = sg * (1.47 + 0.16 * sin(2.9 * i))
+				var path := PackedVector3Array()
+				var outs := PackedVector3Array()
+				for jx in 10:
+					var t := jx / 9.0
+					var theta := angle + 0.59 * t + 0.10 * sin(PI * t)
+					var p := Kit._sph(theta, phi + sg * t * 0.35, r * (1.065 + 0.32 * t * t + 0.023 * sin(i * 4.0)))
+					path.append(p)
+					outs.append(p.normalized())
+				Kit.lock_into(st, path, outs, w * (0.7 + 0.4 * sin(i * 3.7)), w * 0.4)
+	# 分缝处露出几绺细毛，尖梢留缝，逆光时仍能读出侧边轮廓。
+	if role in ["qing", "mei"] and not grown:
+		for sg in [-1.0, 1.0]:
+			for i in 3:
+				var tip_phi: float = sg * (1.02 + 0.28 * i)
+				var len: float = 1.65 + 0.22 * i - crop
+				_lock(st, r, 0.19, part + sg * 0.32, len, tip_phi, w * 0.36, 1.08, 1.145, 0.17, 0.0, 0.0, 14)
+			_lock(st, r, 0.48, part * 0.85, 1.71 - crop, sg * 0.117, w * 0.25, 1.06, 1.09, 0.145, 0.0, 0.0, 13)
 	# ---- 鬓角：两边各两缕，挡在耳朵前面框住脸颊 ----
 	var side_tip := 1.85
 	var side_hang := 0.0
@@ -891,7 +922,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 			side_tip = 2.12
 		"ponytail":
 			side_tip = 1.95   # 脸边垂两缕（贴着脸颊直直垂下来，不在下巴那儿拐弯）
-			side_hang = r.y * 0.42
+			side_hang = r.y * 0.71
 		"long":
 			side_tip = 2.05
 			side_hang = r.y * 1.65
@@ -959,7 +990,7 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 			var ph := PI + (float(i) - 1.0) * 0.6
 			_lock(st, r, 0.05, ph * 0.3, 1.0 + 0.12 * float(i % 2), ph, w * 1.15, 1.06, 1.16, 0.06, 0.0, r.x * 0.08, 9)
 	# ---- 呆毛 ----
-	if kind == "boy" or kind == "boy_long":
+	if kind == "boy":
 		var a0 := Kit._sph(0.32, 0.15, r * 1.05)
 		var ah := PackedVector3Array([a0, a0 + Vector3(0.0, r.y * 0.16, -r.z * 0.02), a0 + Vector3(r.x * 0.06, r.y * 0.3, r.z * 0.1), a0 + Vector3(r.x * 0.1, r.y * 0.33, r.z * 0.26), a0 + Vector3(r.x * 0.12, r.y * 0.27, r.z * 0.36)])
 		var ao := PackedVector3Array()
@@ -976,13 +1007,23 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 	var locks := _mesh(head, st.commit(), hm, c)
 	locks.name = "hair_locks"
 	# ---- 扎起来的：小辫、马尾 ----
-	var tie := _toon(Color("#D9485F") if role == "mei" else Color("#B04B55"))
+	var tie := _toon(Color("#b44a47") if role == "mei" else Color("#B04B55"))
+	if role == "mei" and kind in ["ponytail", "long", "pigtails"]:
+		# 一颗铜色发夹，两道细弧压住鬓发。
+		var clip := _toon(Color("#dca561"))
+		clip.next_pass = null
+		for i in 2:
+			var arc := PackedVector3Array()
+			for q in 7:
+				var t := float(q) / 6.0
+				arc.append(Kit._sph(1.395 - t * 0.135 + 0.067 * i, -0.79 - t * 0.363, r * (1.226 + 0.044 * sin(PI * t) - 0.053 * pow(t, 5))))
+			_mesh(head, Kit.tube(arc, r.x * 0.024, 6, r.x * 0.015), clip, c)
 	if kind == "pigtails":
 		for sgn in [-1.0, 1.0]:
 			var tail := Node3D.new()
-			tail.position = c + Vector3(sgn * r.x * 0.84, r.y * 0.02, -r.z * 0.4)
-			tail.rotation.z = sgn * 0.45
-			tail.set_meta("base_z", sgn * 0.45)
+			tail.position = c + Vector3(sgn * r.x * 0.94, r.y * 0.01, -r.z * 0.4)
+			tail.rotation.z = sgn * 0.24
+			tail.set_meta("base_z", sgn * 0.24)
 			head.add_child(tail)
 			var ts := SurfaceTool.new()
 			ts.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -996,13 +1037,13 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 					var t := float(q) / 7.0
 					# 先往外鼓（一小把），再往下、梢往外卷一点
 					var fan := 0.6 + 1.2 * sin(PI * minf(t * 1.3, 1.0))
-					pts.append(off * fan + Vector3(sgn * (r.x * 0.12 * t + r.x * 0.06 * t * t), -L * t, -r.z * 0.04 * t))
+					pts.append(off * fan + Vector3(sgn * (r.x * (0.2 * sin(t * PI) + 0.27 * t * t * t)), -L * t, -r.z * 0.04 * t))
 					os.append((off.normalized() + Vector3(sgn * 0.5, 0, 0)).normalized())
-				Kit.lock_into(ts, pts, os, r.x * 0.15, r.x * 0.08, 7, 0.0, -1.0, 0.4)
+				Kit.lock_into(ts, pts, os, r.x * 0.215, r.x * 0.095, 7, 0.0, -1.0, 0.4)
 			ts.index()
 			ts.generate_normals()
 			_mesh(tail, ts.commit(), hm)
-			_mesh(tail, Kit.ellipsoid(Vector3(r.x * 0.12, r.x * 0.07, r.x * 0.12), 12, 6), tie, Vector3(0, -r.y * 0.02, 0))
+			_mesh(tail, Kit.ellipsoid(Vector3(r.x * 0.176, r.x * 0.11, r.x * 0.176), 12, 6), tie, Vector3(0, -r.y * 0.02, 0))
 			if _tail == null:
 				_tail = tail
 			else:
@@ -1010,21 +1051,25 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 				_tail.set_meta("twin_node", tail)
 	elif kind == "ponytail":
 		var tail := Node3D.new()
-		tail.position = c + Kit._sph(tie_th, PI, r * 1.04)
+		tail.position = c + Kit._sph(tie_th, PI, r * 1.12)
+		# 扎头的梅红布带，带尾随马尾一起晃。
+		for sg in [-1.0, 1.0]:
+			var bow := Kit.loft([[-r.y*0.38, r.x*0.08, r.z*0.028], [-r.y*0.24, r.x*0.102, r.z*0.035], [0.0, r.x*0.034, r.z*0.026]], 10)
+			_mesh(tail, bow, tie, Vector3(0, r.y * 0.04, -r.z * 0.14), Vector3(-0.5, 0.2, sg * 2.05))
 		head.add_child(tail)
 		var ts := SurfaceTool.new()
 		ts.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for k in 7:
 			var a := TAU * float(k) / 7.0 + 0.3
 			var off := Vector3(cos(a) * r.x * 0.08, sin(a) * r.x * 0.06, sin(a) * r.x * 0.06)
-			var L := r.y * (2.05 + 0.25 * float((k * 2) % 3) / 2.0)
+			var L := r.y * (2.49 + 0.35 * float((k * 2) % 3) / 2.0)
 			var pts := PackedVector3Array()
 			var os := PackedVector3Array()
 			var cl := PackedVector3Array()
 			for q in 11:
 				var t := float(q) / 10.0
 				# 从扎的地方先往后上翘一点、蓬起来，再垂下去，梢往里收一点（S 形）
-				cl.append(Vector3(0.0, L * (0.1 * sin(PI * minf(t * 2.0, 1.0)) - t * t * 0.95), -r.z * (0.45 * sin(PI * minf(t * 1.1, 1.0)) + 0.1 * t)))
+				cl.append(Vector3(0.0, L * (0.1 * sin(PI * minf(t * 2.0, 1.0)) - t * t * 0.95), -r.z * (0.72 * sin(PI * minf(t * 1.12, 0.89)) + 0.36 * t)))
 			for q in 10:
 				var t := float(q) / 9.0
 				var p: Vector3 = cl[q]
@@ -1032,10 +1077,10 @@ func _build_hair(head: Node3D, c: Vector3, r: Vector3, kind: String, lk: Diction
 				# 一把圆的：每缕在垂直发丝方向的那一圈上（不然垂下来就压扁成一条带子）
 				var o3 := off - tg * off.dot(tg)
 				o3 = o3.normalized() * off.length() if o3.length() > 1e-5 else off
-				var fan := 1.0 + 1.4 * sin(PI * minf(t * 1.2, 1.0))
+				var fan := 1.25 + 1.88 * sin(PI * minf(t * 1.2, 1.0))
 				pts.append(p + o3 * fan * (1.0 - 0.45 * t * t))
 				os.append(o3.normalized())
-			Kit.lock_into(ts, pts, os, r.x * 0.19, r.x * 0.09, 7, 0.0, -1.0, 0.45)
+			Kit.lock_into(ts, pts, os, r.x * 0.28, r.x * 0.125, 7, 0.0, -1.0, 0.45)
 		ts.index()
 		ts.generate_normals()
 		_mesh(tail, ts.commit(), hm)
@@ -1065,19 +1110,19 @@ func _hair_mat(col: Color, kind := "") -> ShaderMaterial:
 		m.set_shader_parameter("sheen", 0.1)
 	elif cool:
 		m.set_shader_parameter("tip_col", col.lerp(Color(0.3, 0.36, 0.5), 0.45))
-		m.set_shader_parameter("spec_col", col.lerp(Color(0.6, 0.72, 0.92), 0.72))
+		m.set_shader_parameter("spec_col", col.lerp(Color(0.42, 0.5, 0.64), 0.6))
 		m.set_shader_parameter("shade_tint", Color(0.72, 0.74, 0.98))
-		m.set_shader_parameter("ring_amt", 0.78)
-		m.set_shader_parameter("sheen", 0.3)
+		m.set_shader_parameter("ring_amt", 0.20)
+		m.set_shader_parameter("sheen", 0.10)
 	else:
 		m.set_shader_parameter("tip_col", col.lerp(Color(0.72, 0.47, 0.36), 0.36))
-		m.set_shader_parameter("spec_col", col.lerp(Color(1.0, 0.84, 0.7), 0.68))
+		m.set_shader_parameter("spec_col", col.lerp(Color(0.87, 0.6, 0.48), 0.65))
 		m.set_shader_parameter("shade_tint", Color(0.8, 0.62, 0.7))
-		m.set_shader_parameter("ring_amt", 0.72)
-		m.set_shader_parameter("sheen", 0.24)
+		m.set_shader_parameter("ring_amt", 0.18)
+		m.set_shader_parameter("sheen", 0.075)
 	m.set_shader_parameter("base", base)
 	m.set_shader_parameter("rim", float(st.rim) * 0.7)
-	_outline(m, base, st)
+	_outline(m, base, st, 0.62)
 	return m
 
 
@@ -1101,10 +1146,13 @@ func _lock(st: SurfaceTool, r: Vector3, th0: float, ph0: float, th1: float, ph1:
 	if hang > 0.0:
 		# 垂下来：一路往下，略往外散开；过肩膀、后背时从外面绕；梢往里收（flick < 0）
 		var oh := Vector3(o.x, 0.0, o.z).normalized()
-		var steps := 7
+		var steps := 12
 		for i in range(1, steps + 1):
 			var t := float(i) / float(steps)
 			var p := last + Vector3(0, -hang * t, 0) + oh * (r.x * 0.05 * sin(PI * 0.5 * t) + flick * t * t)
+			if hang > r.y:
+				p.x += r.x * 0.15 * sin(t * 1.85 * PI) * sin(ph1)
+				p.z -= r.z * 0.09 * sin(t * 1.5 * PI)
 			if clr != Vector3.ZERO:
 				# 顺着肩膀慢慢披出去（一下子推出去会在肩上鼓一个台阶）
 				var e := sqrt(pow(p.x / clr.x, 2.0) + pow(p.z / clr.y, 2.0))
@@ -1226,8 +1274,14 @@ func _face(delta: float, target: Dictionary) -> void:
 	var b := clampf(_blink * 2.2 - 0.2, 0.0, 1.0)
 	if target.has("blink"):
 		b = float(target.blink)
+	# 同框时目光跟着对方，读书写字时落在手边。
+	if not from_glb:
+		var glance := Vector2(0.55 * signf(face_to), 0.0) if face_to != 0 else Vector2(0.16 * sin(_t * 1.5), 0.0)
+		if target.get("prop") in ["book", "bowl"]:
+			glance = Vector2(0.0, -0.74)
+		face_mat.set_shader_parameter("look", glance)
 	face_mat.set_shader_parameter("blink", b)
-	face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)))
+	face_mat.set_shader_parameter("smile", float(target.get("smile", 0.55)) * (1.0 if stage == "childhood" else 0.68))
 	face_mat.set_shader_parameter("open", float(target.get("open", 0.0)))
 	face_mat.set_shader_parameter("happy", float(target.get("happy", 0.0)))
 
@@ -1243,7 +1297,7 @@ func _swing_tail(delta: float) -> void:
 	var drive := clampf(vy * 0.8, -1.2, 1.2) + (sin(phase * TAU * 2.0) * 0.25 if walking else 0.0)
 	_tail_v += (drive - _tail_a) * 60.0 * delta - _tail_v * 6.0 * delta
 	_tail_a += _tail_v * delta
-	var rot := Vector3(-0.15 + _tail_a * 0.5, 0, 0)
+	var rot := Vector3(0.12 + _tail_a * 0.34, 0, 0)
 	# 头低下、仰起来时辫子还是往下垂：把头相对身子的俯仰抵掉（只抵前后，左右摆照旧）
 	# （一级级乘到 root：不在场景树里也算得出，不报错）
 	var head_b := Basis.IDENTITY
@@ -1253,6 +1307,8 @@ func _swing_tail(delta: float) -> void:
 		cur = cur.get_parent()
 	head_b = head_b.orthonormalized()
 	var pitch := head_b.get_euler().x
+	if not _tail.has_meta("twin_node"):
+		rot.z = 0.29 + 0.098 * sin(2.6 * _t) + 0.046 * sin(3.8 * _t + 1.0)
 	_tail.rotation = rot + Vector3(-pitch, 0, float(_tail.get_meta("base_z", 0.0)))
 	if _tail.has_meta("twin_node"):
 		var tw: Node3D = _tail.get_meta("twin_node")

@@ -219,6 +219,13 @@
       text: 来一辆修一辆
       tags: [responsible]
       effects: { self: { body: 1, mind: 1, energy: -10 } }
+    # 有等级证的人（content/skills.yaml）：墙角那辆拆了一半的，是爷爷自己也嫌费事的活儿
+    - id: overhaul
+      text: 把墙角拆了一半的那辆装起来
+      requires: { flags: [sk_grade] }
+      lock: 这活儿你不会
+      tags: [competitive]
+      effects: { self: { body: 0.5, charm: 1, mood: 5, energy: -12 }, money: 3 }
     - id: watch
       text: 只收车，等他回来修
       tags: [patient]

@@ -450,6 +450,13 @@
       text: 算到分，一分不让
       tags: [competitive]
       effects: { self: { mind: 1, mood: -2 } }
+    # 会打算盘的孩子（content/skills.yaml）：当着两家大人的面打一遍，谁也没话说
+    - id: abacus
+      text: 抱着算盘过去，当面打一遍
+      requires: { flags: [sk_abacus] }
+      lock: 你不会打算盘
+      tags: [responsible]
+      effects: { self: { mind: 1, charm: 0.5, mood: 4 } }
     - id: round
       text: 零头记在自家账上
       tags: [patient]

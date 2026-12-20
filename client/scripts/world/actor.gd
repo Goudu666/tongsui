@@ -53,6 +53,8 @@ const ACTION_LOOP := {
 	"chat": "talk", "club_campus": "talk", "side_tutor": "talk",
 	"perform": "sing", "choir": "sing", "broadcast": "sing", "club_art": "sing",
 	"piano": "piano",
+	"puppet_try": "gaze", "puppet_cut": "brush", "puppet_voice": "sing", "puppet_show": "sing", "puppet_paid": "sing",
+	"puppet_free": "talk", "puppet_gig": "sing", "puppet_teach": "talk", "puppet_return": "sing", "puppet_finish": "sing",
 	"play_river": "kite", "play_roof": "kite",
 	"walk_river": "gaze", "rail_talk": "gaze", "balcony": "gaze", "window_shop": "gaze",
 	"wash": "wash", "factory_bath": "wash",
@@ -81,6 +83,8 @@ const ACTION_LOOP := {
 	"learn_swim": "exercise", "learn_taiji": "exercise", "learn_cook": "cook", "english_corner": "read", "learn_english": "read",
 	"learn_computer": "type", "learn_ledger": "write", "learn_craft": "fix", "learn_drive": "type", "night_cab": "type",
 	"side_books": "write", "side_translate": "write", "side_typing": "type", "side_overhaul": "fix", "side_feast": "cook",
+	"learn_brush": "brush", "learn_music": "piano", "learn_music_tea": "sing", "learn_abacus": "write", "learn_run": "exercise",
+	"side_couplets": "brush", "side_music": "sing",
 }
 ## 上学 / 上班（duty）按在哪个点上：坐办公桌敲电脑、修车铺修车、早点铺出摊…（没写的就招手进门）
 const DUTY_LOOP := {

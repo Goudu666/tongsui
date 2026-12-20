@@ -82,11 +82,11 @@ func _initialize() -> void:
 	check(bare, "冬天树冠该藏起来只剩枝子")
 	s.queue_free()
 	# 别的几张图：搭得起来、有灯，五个年代、四季都换得动；没有 stage（不在游戏里）tick 也不出错
-	for id in ["building", "river", "primary", "middle", "across", "market"]:
+	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village"]:
 		var b: Node3D = Stage3D.builder(id).new()
 		root.add_child(b)
 		var floors: Array = [260, 720] if id == "building" else [760]
-		b.build({"id": id, "width": {"building": 3200, "across": 5600, "market": 3200}.get(id, 2800), "floors": floors}, "childhood", "spring")
+		b.build({"id": id, "width": {"building": 3200, "across": 5600, "market": 3200, "park": 3200, "seaside": 3800, "village": 3600}.get(id, 2800), "floors": floors}, "childhood", "spring")
 		check(b.get_child_count() > 10, "%s 东西太少：%d" % [id, b.get_child_count()])
 		check(not b.lamps.is_empty(), "%s 没有灯" % id)
 		for lk in Actor.STAGES:
@@ -95,6 +95,17 @@ func _initialize() -> void:
 			b.set_season(se)
 		for i in 3:
 			b.tick(0.4, 10.0)
+		if id in ["river", "park", "seaside", "village"]:
+			# 接上游戏里的天空材质，水面倒影应随昼夜变化。
+			var scene_stage := Stage3D.new()
+			b.stage = scene_stage
+			for day in [true, false]:
+				scene_stage.set_time(720.0 if day else 1290.0, 0.0 if day else 1.0)
+				b.tick(0.1, 10.0)
+				check(b._water_mat.get_shader_parameter("sky_hor") == scene_stage.sky.get_shader_parameter("horizon"), "%s 水面天边色没跟随舞台" % id)
+				check(b._water_mat.get_shader_parameter("sky_top") == scene_stage.sky.get_shader_parameter("zenith"), "%s 水面天顶色没跟随舞台" % id)
+			b.stage = null
+			scene_stage.free()
 		# 屋里不下雪、不淋雨：楼里、两所学校登记了屋里的盒子，所有砖石料都带上（后建的料也有）
 		if id != "river":
 			var dry_ok: bool = not b._dry_lo.is_empty()
@@ -102,13 +113,13 @@ func _initialize() -> void:
 				if m is ShaderMaterial and (m as ShaderMaterial).shader == b.SURF:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
-		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market"])
+		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子、公园亭子、海边招待所/摊棚、乡下农舍/鸡舍）：2D 的雪片不往里落，登记的得是真有的盒子
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
 		b.queue_free()
-	# 搭法脚本用到再读：七张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
+	# 搭法脚本用到再读：十张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
 	var stage_src := FileAccess.get_file_as_string("res://scripts/world3d/stage3d.gd")
 	for id in Stage3D.BUILDERS:
 		var path := str(Stage3D.BUILDERS[id])
@@ -140,7 +151,7 @@ func _initialize() -> void:
 	# 只有有 3D 的图走 3D（不看这台机器上存的画面设置）
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "楼下这条街该有 3D")
-	for id in ["building", "river", "primary", "middle", "across", "market"]:
+	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village"]:
 		check(Stage3D.supports(id), "%s 该有 3D" % id)
 	check(not Stage3D.supports("hospital"), "医院还没有 3D，该走 2D")
 	# 楼里那张图（屋里，天不阴）：外头今天下雪，楼顶、楼下照样积满；不下的冬天只一层薄雪
@@ -338,7 +349,7 @@ func _initialize() -> void:
 	st5.free()
 	st6.free()
 	if fails == 0:
-		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学/河对岸/早市 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
+		print("✓ unit_world3d：两个人五个岁数、二十四套动作、街道/楼里/海河边/小学/中学/河对岸/早市/公园/海边/乡下 3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
 
 

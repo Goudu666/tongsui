@@ -37,7 +37,7 @@ void fragment() {
 	// 一条长长的云带：中间厚、两头和上下薄；慢慢往一边飘
 	vec2 p = vec2(uv.x * 4.0 + TIME * 0.004 + seed * 13.0, uv.y * 1.4 + seed);
 	float d = fbm(p) + fbm(p * 2.3 + 4.0) * 0.35;
-	float shape = smoothstep(0.0, 0.35, uv.x) * smoothstep(1.0, 0.65, uv.x) * smoothstep(0.0, 0.45, uv.y) * smoothstep(1.0, 0.55, uv.y);
+	float shape = smoothstep(0.0, 0.35, uv.x) * (1.0 - smoothstep(0.65, 1.0, uv.x)) * smoothstep(0.0, 0.45, uv.y) * (1.0 - smoothstep(0.55, 1.0, uv.y));
 	float a = smoothstep(0.55, 0.95, d * (0.55 + shape * 0.75));
 	// 底下（uv.y 大）被太阳照亮；离太阳越近越亮
 	vec3 cam = (INV_VIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;

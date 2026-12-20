@@ -10,13 +10,13 @@ global uniform float g_night;
 global uniform float g_snow;
 global uniform float g_wet;
 
-uniform vec3 deep : source_color = vec3(0.075, 0.095, 0.08);   // 近处往下看：深绿褐
-uniform vec3 murk : source_color = vec3(0.2, 0.22, 0.16);      // 浑一点的地方
+uniform vec3 deep : source_color = vec3(0.025, 0.19, 0.23);   // 近处往下看：深绿褐
+uniform vec3 murk : source_color = vec3(0.035, 0.29, 0.31);      // 浑一点的地方
 uniform vec3 sky_hor : source_color = vec3(0.78, 0.84, 0.9);   // 天边色（stage3d 的天，每帧更新）
 uniform vec3 sky_top : source_color = vec3(0.32, 0.52, 0.82);  // 天顶色
 uniform vec3 bank_col : source_color = vec3(0.16, 0.17, 0.16); // 对岸楼群、树的倒影
 uniform float far_z = -62.0;    // 对岸河堤在哪
-uniform float refl = 1.35;      // 天光倒影多亮
+uniform float refl = 0.95;      // 天光倒影多亮
 
 varying vec3 wpos;
 
@@ -97,7 +97,10 @@ void fragment() {
 	}
 
 	ALBEDO = mix(body * (1.0 - fres), icec, ice);
-	EMISSION = sky * fres * refl * (1.0 - ice * 0.7);
+	// 水面向光的浪尖，几笔亮线。远处波纹细到一像素以下时不画，避免走动闪烁。
+	float fleck = smoothstep(0.068, 0.086, g.y) * (1.0 - smoothstep(32.0, 60.0, dist));
+	EMISSION = sky * fres * refl * (1.0 - ice * 0.7)
+		+ sky_hor * fleck * (1.0 - ice) * (1.0 - g_night) * 0.72;
 	ROUGHNESS = mix(0.07, 0.55, ice);
 	SPECULAR = mix(0.35, 0.2, ice);
 	METALLIC = 0.0;

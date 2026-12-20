@@ -42,9 +42,11 @@ var _levels := Vector3(0.0, 1.0, 1.0)  ## lo, hi, gamma
 var _src_size := Vector2(4, 3)
 var _y_plane := false
 var _source: Texture2D
+var _wide: bool
 
 
-func _init() -> void:
+func _init(wide := false) -> void:
+	_wide = wide
 	for sh in [SRC, BLUR, XDOG]:
 		var vp := SubViewport.new()
 		vp.disable_3d = true
@@ -83,6 +85,8 @@ func _init() -> void:
 
 ## 卡片有多大
 func card_size() -> Vector2i:
+	if _wide:
+		return Vector2i(1360, 765)  # 游戏内留影和明信片的照片窗同尺寸
 	return Vector2i(SHORT, LONG) if portrait else Vector2i(LONG, SHORT)
 
 
@@ -176,12 +180,21 @@ func set_pan(v: Vector2) -> void:
 
 
 ## 把卡片烤成一张图。要在场景树里调用；等几帧让三遍都画完
-func bake() -> Image:
+func bake(roll := false) -> Image:
 	if not is_inside_tree():
 		return null
 	_measure()
-	for i in 5:
-		await get_tree().process_frame
+	if roll and DisplayServer.get_name() != "headless":
+		# 照相馆：在相纸上先走两道专色，后面紧跟着压墨线。
+		var press := create_tween()
+		press.tween_method(func(t: float):
+			set_plates(smoothstep(0, 0.60, t), smoothstep(0.12, 0.74, t), smoothstep(0.35, 1, t)),
+			0.0, 1.0, P.T_SLOW + P.T_FAST)
+		await press.finished
+		await RenderingServer.frame_post_draw
+	else:
+		for i in 5:
+			await get_tree().process_frame
 	if not is_inside_tree():
 		return null
 	var img := _grab(_vps[2])

@@ -13,7 +13,7 @@ uniform vec3 spec_col : source_color = vec3(0.9, 0.8, 0.75);   // 天使环的�
 uniform float ring_amt = 0.75;    // 天使环多亮（混进底色的比例）
 uniform float ring_shift = 0.12;  // 环往上 / 往下挪（沿法线偏发丝方向）
 uniform float ring_jit = 0.13;    // 每缕错开多少（环断开的程度）
-uniform float ring_pow = 110.0;    // 环多窄
+uniform float ring_pow = 225.0;    // 环多窄
 uniform float sheen = 0.18;       // 第二道宽的、带颜色的光泽
 uniform float inner_k = 0.5;      // 发束里头那面 / 背面
 uniform vec3 shade_tint : source_color = vec3(0.72, 0.62, 0.72);
@@ -113,7 +113,7 @@ void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float sh = smoothstep(0.35, 0.65, ATTENUATION);
 	// 头发的明暗交界软一点（手办上漆的渐变，不是一刀切）
-	float sf = max(soft, 0.16);
+	float sf = max(soft, 0.065);
 	float lit = smoothstep(band - sf, band + sf, ndl) * sh;
 	vec3 lc = LIGHT_COLOR / PI;
 	vec3 dark = LIGHT_IS_DIRECTIONAL ? shade_tint * shade_floor * 0.55 * lit_k : vec3(0.0);
@@ -121,9 +121,9 @@ void light() {
 	// 轮廓光：亮的那一侧的边上，细一点
 	float fres = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float r = smoothstep(0.6, 0.85, fres) * lit * rim;
-	SPECULAR_LIGHT += lc * rim_col * r * 0.5;
+	SPECULAR_LIGHT += lc * rim_col * r * 0.23;
 	// 真的光打出来的发丝高光（路灯下也闪一下）
 	vec3 H = normalize(LIGHT + VIEW);
 	float k = kk(tang, NORMAL, H, ring_shift * 0.5, 90.0);
-	SPECULAR_LIGHT += lc * spec_col * k * 0.18 * lit;
+	SPECULAR_LIGHT += lc * spec_col * k * 0.024 * lit;
 }

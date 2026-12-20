@@ -48,6 +48,10 @@ const ACT_ALIAS := {"read": "study", "picture_book": "study", "walk_river": "pla
 	"learn_swim": "play_river", "learn_cook": "eat", "english_corner": "study", "learn_english": "study", "learn_computer": "study", "learn_ledger": "study",
 	"learn_craft": "work", "learn_drive": "work", "night_cab": "work", "learn_taiji": "play_river",
 	"side_books": "study", "side_translate": "study", "side_typing": "study", "side_overhaul": "work", "side_feast": "eat",
+	"puppet_try": "play_roof", "puppet_cut": "study", "puppet_voice": "perform", "puppet_show": "perform", "puppet_paid": "perform",
+	"puppet_free": "listen", "puppet_gig": "perform", "puppet_teach": "perform", "puppet_return": "perform", "puppet_finish": "perform",
+	"learn_brush": "study", "learn_music": "perform", "learn_music_tea": "perform", "learn_abacus": "study", "learn_run": "play_alley",
+	"side_couplets": "study", "side_music": "perform",
 	# 后半生押时间（content/events/later.yaml）
 	"old_breakfast": "work", "old_bikes": "work", "mind_kids": "play_alley", "grandkid_park": "play_river",
 	# 带孩子（docs/FAMILY.md）

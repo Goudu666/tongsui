@@ -24,9 +24,12 @@ uniform float ring_lat = 0.78;    // 天使环在头顶往下多少（纬度，�
 uniform float ring_w = 0.09;
 uniform float ring_amt = 0.22;
 uniform float sat = 1.0;
+uniform vec2 zip = vec2(0.0);  // 校服拉链顶端和领口高度
 uniform float panel = 0.0;        // 敞开的外套：前襟中间露出里面那件（panel_col），襟边一道线
 uniform vec3 panel_col : source_color = vec3(0.95);
 uniform float panel_w = 0.04;
+uniform vec2 yoke = vec2(0.0);
+uniform vec3 piping : source_color = vec3(0.0);
 uniform float side = 0.0;         // 运动服：袖子、裤腿两侧的竖条
 uniform vec3 side_col : source_color = vec3(0.95);
 uniform float skin_k = 0.0;       // 皮肤：交界一道暖红（透光），暗面暖
@@ -63,18 +66,39 @@ void fragment() {
 		float b = smoothstep(0.5 - aa, 0.5 + aa, abs(fract(y) - 0.5) * 2.0);
 		c = mix(c, stripe_col, 1.0 - b);
 	}
+	// 校服的肩片从后背绕到前胸，两条压线跟着同一道弧，不让领子和衣片穿插。
+	if (yoke.x > 0.0) {
+		float seam = obj.y - yoke.x - yoke.x * 0.30 * pow(min(abs(obj.x) / yoke.y, 1.0), 1.46);
+		float aa = max(fwidth(seam), 0.0004);
+		c = mix(c, side_col, smoothstep(-aa, aa, seam));
+		c = mix(c, piping, 1.0 - smoothstep(0.006 - aa, 0.006 + aa, abs(seam)));
+		c *= 1.0 - 0.24 * (1.0 - smoothstep(0.0006, 0.0006 + aa, abs(seam - 0.012)));
+	}
 	if (panel > 0.5 && obj.z > 0.0) {
 		float wv = panel_w * (1.0 + 0.25 * smoothstep(0.1, -0.1, obj.y));
+		if (zip.y > 0.0) {
+			wv += 0.049 * smoothstep(zip.x, zip.y, obj.y);
+		}
 		float aa2 = fwidth(obj.x) * 1.2;
 		float inner = 1.0 - smoothstep(wv - aa2, wv + aa2, abs(obj.x));
 		float edge = 1.0 - smoothstep(0.0, aa2 * 1.5, abs(abs(obj.x) - wv) - 0.002);
 		c = mix(c, panel_col, inner);
 		c = mix(c, c * 0.55, edge * 0.8);
+		if (zip.y > 0.0 && obj.y < zip.x) {
+			float teeth = (obj.y + 0.002 * sign(obj.x)) * 990.0;
+			float detail = 1.0 - smoothstep(1.5, 4.0, fwidth(teeth));
+			c *= 1.0 - inner * (0.34 + 0.24 * cos(teeth) * detail);
+		}
 	}
 	if (side > 0.5) {
 		float a = abs(abs(atan(obj.x, obj.z)) - 1.5708);
 		float aa3 = fwidth(a) * 1.2;
 		c = mix(c, side_col, 1.0 - smoothstep(0.16 - aa3, 0.16 + aa3, a));
+	}
+	if (yoke.x < 0.0) {
+		float edge = max(fwidth(obj.y), 0.0005);
+		c = mix(c, side_col, smoothstep(yoke.x - edge, yoke.x + edge, obj.y));
+		c = mix(c, piping, (1.0 - smoothstep(0.005, 0.005 + edge, abs(obj.y - yoke.x))) * 0.93);
 	}
 	if (hem > 0.5) {
 		float aa4 = fwidth(obj.y) * 1.5;
@@ -83,8 +107,14 @@ void fragment() {
 		// 下摆上沿一道细缝线
 		c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, aa4 * 1.2, abs(obj.y - hem_y - 0.006)));
 	}
-	vec2 w = obj.xy * 900.0 + obj.zy * 900.0;
-	c *= 1.0 + sin(w.x) * sin(w.y) * weave;
+	// 斜纹棉布，丝线恰好到像素宽就收起来，防止角色走动时闪。织纹以衣片为坐标。
+	if (weave > 0.0) {
+		vec2 uv = vec2(obj.x + obj.z * 0.67, obj.y);
+		vec2 w = vec2(uv.x + uv.y * 0.57, uv.y - uv.x * 0.18) * 1370.0;
+		float detail = 1.0 - smoothstep(1.4, 4.9, length(fwidth(w)));
+		float twill = 0.42 * cos(w.x) + 0.58 * cos(w.y) * sin(w.x * 0.5);
+		c *= 1.0 + weave * (twill * detail + 0.58 * (noise(uv * 96.0) - 0.5));
+	}
 	// 顶点色是「窝」：关节、领口底下、裙褶里压暗一点（没有 SSAO，手办上色时这些地方都会扫一层暗）
 	if (hair < 0.5) {
 		c *= mix(1.0, COLOR.r, crease);

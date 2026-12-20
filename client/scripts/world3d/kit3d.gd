@@ -177,8 +177,10 @@ static func tube(points: PackedVector3Array, radius: float, seg := 6, r_end := -
 	return st.commit()
 
 
-## 管子加进一个批次：每个顶点都带颜色、法线、UV（和 box_into、cyl_into 同一种格式，能并在一张网格里）
-static func tube_into(st: SurfaceTool, points: PackedVector3Array, radius: float, seg := 6, r_end := -1.0, color := Color.WHITE) -> void:
+## 管子加进一个批次：每个顶点都带颜色、法线、UV（和 box_into、cyl_into 同一种格式，能并在一张网格里）。
+## normals = false：并进 loft_into 那种不带法线、最后统一 generate_normals 的批次（一张网格里顶点格式得一样，
+## 不然 SurfaceTool 每个顶点报一条错）
+static func tube_into(st: SurfaceTool, points: PackedVector3Array, radius: float, seg := 6, r_end := -1.0, color := Color.WHITE, normals := true) -> void:
 	if r_end < 0.0:
 		r_end = radius
 	var n := points.size()
@@ -213,7 +215,8 @@ static func tube_into(st: SurfaceTool, points: PackedVector3Array, radius: float
 			var idx := [[k, i], [k + 1, j], [k + 1, i], [k, i], [k, j], [k + 1, j]]
 			for q in idx:
 				st.set_color(color)
-				st.set_normal(norms[q[0]][q[1]])
+				if normals:
+					st.set_normal(norms[q[0]][q[1]])
 				st.set_uv(Vector2.ZERO)
 				st.add_vertex(rings[q[0]][q[1]])
 

@@ -1,5 +1,5 @@
 extends Control
-## 人物页的一座小转台。背景透给外层的纸，只有一盏主光、补光、发梢的轮廓光和一个人。
+## 人物册的转台。透明背景上只放一个人、暖色主光、补光和发梢的蓝色轮廓光。
 ## 复用地图上的 Figure，包括关节动画、衣物、眨眼和辫子的惯性。转的是整个人，不动灯和镜头。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -45,15 +45,15 @@ func _init() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color.TRANSPARENT
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#c6d9ff")
-	env.ambient_light_energy = 0.345
+	env.ambient_light_color = Color("#c0d4ff")
+	env.ambient_light_energy = 0.347
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.06
 	env.tonemap_white = 6.0
 	_camera.environment = env
-	_light(Vector3(-36, 42, 0), Color("#fff1e6"), 1.22)
+	_light(Vector3(-36, 42, 0), Color("#fff1e4"), 1.31)
 	_light(Vector3(-12, -48, 0), Color("#c5d8ff"), 0.31)
-	_light(Vector3(-22, -129, 0), Color("#ffdfb5"), 1.38)
+	_light(Vector3(-22, -129, 0), Color("#a8ddff"), 1.315)
 	_shade = Kit.blob_shadow(1.0, 0.63, 0.22)
 	_view.add_child(_shade)
 	_view.add_child(_props)
@@ -166,7 +166,8 @@ func _frame() -> void:
 	if _pose == "joy":
 		center += h * 0.045
 		span += h * 0.11
-	_camera.fov = 21.0
+	# 近景拉长焦距，减小眼距和鼻尖在转身时的透视变形。
+	_camera.fov = 15.5 if _close else 21.0
 	var dist := span * 0.5 / tan(deg_to_rad(_camera.fov * 0.5))
 	var shift := -0.035 * h if _close and _pose in ["wave", "kite"] else 0.0
 	var target := Vector3(shift, center, 0)

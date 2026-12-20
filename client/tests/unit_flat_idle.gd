@@ -208,6 +208,15 @@ func _run() -> void:
 	for sid in index.get("scenes", {}):
 		var tex: Texture2D = load("res://art/folks/%s.png" % sid)
 		check(tex != null and tex.get_height() / int(float(index.cell[1]) * float(index.scale)) == (index.scenes[sid] as Array).size(), "街坊图集 %s.png 的行数和 index.json 对不上" % sid)
+	# 11. 在出口直接退回标题，没有换图也没有走开，后台加载仍要成对收尾。
+	var rental: Dictionary = w.scenes["rental"]
+	w._warm_for({"id": "to_rental", "arrive": [100, rental.floors[-1]]})
+	check(not w._warm.is_empty(), "退出前确实在预读租屋")
+	root.remove_child(w)
+	check(w._warm.is_empty() and w._warm_exit == "", "站在出口退回标题，后台读取任务也要放掉")
+	w.free()
+	await process_frame
+	await process_frame
 	Stage3D.set_mode("auto", false)
 	if fails == 0:
 		print("✓ unit_flat_idle：全部 14 张图 3D 零 2D 贴图与脚本预读、2D 切回重载/医院出口预读释放/长大换表、再回 3D 释放归零")

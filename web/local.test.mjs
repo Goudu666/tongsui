@@ -39,17 +39,27 @@ T.sendMsg(S.OP.ROLL, JSON.stringify({ confirm: true }));
 T._autopilot(true); // 「你」也交给电脑
 const errors = [];
 let palActs = 0;
+let waved = false;
+const gestures = [];
 const startTurn = () => D().room.state.record.life.turn;
 for (let i = 0; i < 10 * 60 * 25; i++) {
   D().step();
   const life = D().room.state.record.life;
   if (life.phase === "life" && life.world.actors.mei && life.world.actors.mei.action) palActs++;
+  if (!waved && life.phase === "life") {
+    waved = true;
+    T.sendMsg(S.OP.EMOTE, JSON.stringify({ kind: "wave" }));
+  }
   const out = T.drain();
-  if (out) for (const m of JSON.parse(out)) if (m.op === S.OP.ERROR) errors.push(m.data);
+  if (out) for (const m of JSON.parse(out)) {
+    if (m.op === S.OP.ERROR) errors.push(m.data);
+    if (m.op === S.OP.EMOTE) gestures.push(JSON.parse(m.data));
+  }
 }
 const life = D().room.state.record.life;
 assert.equal(life.phase, "life", "投胎过了，在过日子");
 assert.deepEqual(errors, [], "服务器没回错");
+assert.deepEqual(gestures.map((g) => [g.role, g.kind]), [["qing", "wave"], ["mei", "wave"]], "单机挥手，电脑回礼");
 assert.ok(palActs > 0, "对门的电脑在做事");
 assert.ok(life.turn >= 3, `二十五分钟过了几个日子（现在第 ${life.turn} 个）`);
 D().saveNow(); // 页面切到后台时会调

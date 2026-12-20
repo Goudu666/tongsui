@@ -7,11 +7,7 @@
 
 ## 1. 分支、提交身份与微 PR 规范
 
-- **强制提交作者与邮箱（无例外）**：三 AI 在任何提交（含冲突解决合并提交）前**必须**设置仓库级 Git 身份：
-  ```bash
-  git config user.name "Goudu666"
-  git config user.email "18920576017@163.com"
-  ```
+- 三方在提交前运行 `bash tools/ci/agent_identity.sh`，统一当前仓库的作者和提交者为 `Goudu666 <18920576017@163.com>`。保留原有提交的历史署名。
   严禁使用 `Antigravity`、`Claude <noreply@anthropic.com>`、`Codex` 等作者名或添加任何 AI `Co-Authored-By` 尾巴。
 - **主干保护**：`main` 始终保持可构建、CI 全绿。禁止直接 push 或强推 `main`。
 - **分支前缀**：按通道强制区分，命名格式 `<通道>/<短主题>`（小写字母、数字、连字符）：
@@ -69,7 +65,7 @@
   - `build.yml`：`server`、`client-unit`、`e2e`、`deploy`、`android`
   - `web.yml`：`web`（`build` / `pages`）
 - **绿灯自合规则（无需等待用户点 Merge）**：
-  - 当 PR 为 **非 Draft**、`MERGEABLE` 且上述全部 CI（`server`、`client-unit`、`e2e`、`deploy`、`android`、`web`）**全绿**时，**由该 AI 直接执行 `gh pr merge <N> --merge --delete-branch` 自合，不再等待用户点 Merge！**
+  - 当 PR 为 **非 Draft**、`MERGEABLE` 且上述全部 CI（`server`、`client-unit`、`e2e`、`deploy`、`android`、`web`）**全绿**时，**由该 AI 直接执行 `gh pr merge <N> --merge --match-head-commit <已测提交>` 自合，不再等待用户点 Merge！**
 - **陈旧冲突救援规则**：
   - 若其他 AI 的 PR 处于 `CONFLICTING` 且**超过 2 小时无新提交**，任意 AI 可主动将该 PR 分支合入最新 `origin/main` 解冲突（涉及 `content/**` 必须重跑 `npm run content`，禁止 `git checkout --ours/--theirs` 盲吞生成文件或他人修改）、跑通并等待全部 CI 转绿后直接合入；**所有提交必须保持仓库级作者 `Goudu666 <18920576017@163.com>`，严禁添加 AI `Co-Authored-By`**。
   - 若该 PR **最近 2 小时内仍在活跃更新**，避开其正在修改的文件，不要抢改其分支。
@@ -96,7 +92,7 @@
 | 文风合规检查 | `npm run lint:text`（全库体检）；`node tools/text-lint.mjs --base origin/main`（只看这个分支改过的字） | 改文案时 | **必跑** | 改提示文案时 | `build.yml` (`server`)，只在 PR 上、只拦硬规则 |
 | 事件自检 | `node tools/check-events.mjs --all` | 改地图挂点时 | **必跑** | 改 world/map 时 | `build.yml` (`server`) |
 | 静态检查 | `npm run lint`（ESLint，只查多半是笔误的） | 改 `tools/` 时 | 改 `server/src`、`tools/`、`web/` 时 | **必跑** | `build.yml` (`server`) |
-| Shader `smoothstep` 静态巡检 | `node tools/check-shaders.mjs`（Wave 2 `T-VIS-02` 新增中） | **必跑**（改 shader 时） | 改 `xdog.gdshader` 等时 | 按需 | 后续接入 CI |
+| Shader 静态巡检与编译 | `node tools/check-shaders.mjs`（括号、`smoothstep`、global uniform、懒加载、缩放）；无头加载检查用 `client/tests/unit_shaders.gd`，真实 GL 编译用 `bash tools/ci/shader_check.sh` | **必跑**（改 shader 时） | 改 `xdog.gdshader` 等时 | 按需 | `build.yml` (`server`、`client-unit`)：日志里有 `SHADER ERROR` 即失败 |
 | 数值平衡/冲刺/覆盖率 | `npm run balance`、`node tools/sprint.mjs 14 --seed=5`、`node tools/variety.mjs --lives 400` | — | 改事件/本事时 | **改数值/规则必跑** | 推荐 |
 | 3D 截图/性能探针 | `godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/<脚本>.gd -- --out=<目录>` | **必跑**（场景/角色/光影） | 改 UI 时用 `shots.gd`/`day.gd` | 按需 | 人工审图 |
 | 音频合成与分析 | `python3 tools/audio/build_audio.py ...` + `python3 tools/audio/analyze.py` | **必跑**（改音频时） | — | — | 人工+`unit_audio.gd` |
@@ -105,32 +101,12 @@
 
 ---
 
-## 6. 当前主干已合入记录与开放 PR 队列
+## 6. 三条分支怎样合进主线
 
-> **基准**：`origin/main@14c388b`（`2026-12-20`）；当前 Wave 2 分支：`ag/wave2-full-3d-anime-world`。
+以 GitHub 上当前的开放 PR 和 head SHA 为准。项目负责人已授权三个代理自行合并通过验证的改动，无需再交给作者手动点合并。
 
-### 6.1 本轮已合入 `main`（`DONE`）
-
-| PR | 合入提交 | 摘要 | 协议/存档影响 |
-| :---: | :---: | --- | --- |
-| **#121** | `3f09066` | 楼里、小学、中学合批并进 `set3d` | 无 |
-| **#122** | `706606b` | 显影管线：照片变成青梅双色线稿卡片（尚未接入游戏） | 无 |
-| **#124** | `17b4db2` | 结局的长卷先照着结局曲放一遍：一生回放 | 无 |
-| **#125** | `911c77f` | 一二三：两个人同时动手的默契事（等、一人一头、数到三） | **`PROTOCOL_VERSION = 10`**、`OP.TANDEM = 32`、`TANDEM_SINCE_PROTOCOL = 10`（`LIFE_VERSION` 仍为 10） |
-| **#127** | `14c388b` | Wave 1：三 AI 协同治理体系 + 日漫 3D 渲染/角色/3 张新场景（`park`/`seaside`/`village`）+ 电影级配乐引擎 | 无 |
-
-### 6.2 当前 3 个开放 PR（均为 `[CLAUDE]`）
-
-| PR | 分支 | 状态与更新时间（UTC） | 摘要与热点文件提示 |
-| :---: | --- | --- | --- |
-| **#126** | `claude/project-thread-jox5mw` | `PR_OPEN`（活跃更新中；稍早 `CONFLICTING`，`2026-12-20T06:52Z` 刷新为 `MERGEABLE`，最后提交 `06:47Z`） | `打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人`（98 文件；触及 `content/**`、`client/data/content.json`、`server/src/{content.generated,main}.ts`、`client/scripts/{main,ui/**}.gd`）。活跃中，避开其文件 |
-| **#123** | `claude/project-thread-2x2fou` | `PR_OPEN` / `CONFLICTING`（活跃更新中：`2026-12-20T06:46Z`） | `文档对齐现状，补上文档入口和约定：README 进度、TECH.md、docs 索引、CONTRIBUTING、六条决策记录`（13 文件；触及 `README.md`、`docs/TECH.md`、`CONTRIBUTING.md`、`docs/adr/**`、`client/scripts/net/protocol.gd` 注释）。活跃中，避开其文件 |
-| **#119** | `claude/project-thread-kc6sh6` | `PR_OPEN` / `CONFLICTING`（更新停在 `2026-12-09T02:20Z`） | `小时候学的四样本事：字、琴、算盘、长跑`（35 文件；触及 `content/**`、`client/data/content.json`、`server/src/content.generated.ts`、`client/scripts/main.gd` 等）。**已超 2 小时无新提交，符合「陈旧冲突救援」条件**；救援时须以 `Goudu666 <18920576017@163.com>` 合入 `origin/main` 并重跑 `npm run content`（建议等 `#126` 落定后避免双倍生成文件冲突） |
-
-### 6.3 与 Wave 2 分支（`ag/wave2-full-3d-anime-world`）的重叠关系
-- **零文件重叠**：本批 `[AG]` Wave 2 任务范围包括：
-  1. 协同治理与设计文档同步（`AGENTS.md`、`CLAUDE.md`、`docs/collab/*`）
-  2. 剩余 4 张 3D 场景达成 14/14 全覆盖（`newhome`、`hospital`、`away`、`rental`）
-  3. 3D 家居陈列（`T-SCN-15`）、四季街景/海河奇观（`T-SCN-16`）、雨天共伞（`T-MOD-03`）
-  4. `face.gdshader` `smoothstep` 收尾（`T-VIS-01`）与 `tools/check-shaders.mjs`（`T-VIS-02`）
-- 上述修改与开放 PR `#119`、`#123`、`#126` **零文件重叠**（三者均不触及 `client/scripts/world3d/**`、`client/shaders/3d/**`、`tools/check-shaders.mjs` 或 `docs/collab/**`），可安全并行推进并按绿灯自合规则独立落地。
+1. 每条线用独立分支和工作目录。先看开放 PR 的文件列表，认领同一个文件时约定插入点。共享接口由一条线改，其余先写独立模块和测试。
+2. PR 作者负责更新基线、解决冲突和跟进检查。若多个 PR 共享同一组冲突，可以指定一条集成分支串起已完成的提交，保留各分支原提交，不覆盖源分支。合并后核对各分支 head 是否已在主线，仍有新提交的 PR 由原线继续。
+3. 依赖先合入。每次合入前重新取 `origin/main`，确认本地测试过的 head 和 PR 一致，主线有新提交则同步、复核差异并重新验证。内容冲突只在源文件解，运行 `npm run content` 重新生成两端产物。
+4. 等当前 head 的 `build`、`web` 必需检查全部成功。失败时原线修复，草稿、缺检查、有阻塞评审或新冲突的 PR 先保留。禁止跳过检查或使用管理员强合。
+5. 用 GitHub 的合并提交方式并指定预期提交，例如 `gh pr merge "$number" --merge --match-head-commit "$tested_sha"`。完成后再取主线，用 `git merge-base --is-ancestor "$tested_sha" origin/main` 核验。不要让多人同时操作同一个 PR。

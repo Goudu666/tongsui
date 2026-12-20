@@ -9,6 +9,8 @@ signal note(text: String)  ## 想在屏幕上提一句（自动模式退回 2D �
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Actor := preload("res://scripts/world/actor.gd")
+const Overlay := preload("res://scripts/ui/overlay.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const SceneArt := preload("res://scripts/world/scene_art.gd")
 const PrintLight := preload("res://scripts/world/print_light.gd")
 const Weather := preload("res://scripts/world/weather.gd")
@@ -54,6 +56,8 @@ var actors: Dictionary = {}  ## role -> Actor
 var hints: Array = []
 var controllable := true
 var camera: Camera2D
+var _taking_photo := false
+var photo_close := true
 var art: SceneArt
 var street = null  ## 横版的街坊和路人（folks.gd）：各干各的营生，走近了搭一句；只是画面
 var scene: Dictionary = {}   ## 我现在在哪张图上
@@ -129,11 +133,12 @@ func setup(content: Dictionary, role: String, names: Dictionary) -> void:
 	stage3d = Stage3D.new()
 	stage3d.fell_back.connect(func():
 		reapply_3d()
-		note.emit("这台手机跑实时 3D 有点吃力，画面先换回 2D 了（菜单里可以改）"))
+		note.emit("这台设备跑实时 3D 有点吃力，画面先换回 2D 了（菜单里可以改）"))
 	stage3d.world = self
 	add_child(stage3d)
 	_marks = _Marks.new(self)
 	_marks.z_index = 70
+	_marks.visibility_layer = Overlay.LABEL_LAYER
 	add_child(_marks)
 	# 出生的那张图要是 3D 的，人一搭出来就别读 2D 的精灵表（两个人四张，解开 160 MB）
 	var three_first := Stage3D.supports(str(scene_at(float(map.spawn[role][1])).get("id", "")))
@@ -149,6 +154,8 @@ func setup(content: Dictionary, role: String, names: Dictionary) -> void:
 		actors[r] = actor
 		buffers[r] = SnapshotBuffer.new()
 		light.actors.append(actor)
+	actors.qing.neighbor = actors.mei
+	actors.mei.neighbor = actors.qing
 	atmos.subject = me()
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -207,6 +214,44 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.position = Vector2(me().position.x if me() != null else 0.0, (top + bottom) / 2.0)
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
+
+
+## 取景用世界里真正的镜头，3D 舞台照旧跟它对齐。只挪镜头，不碰两个人的位置。
+func set_photo_mode(on: bool) -> void:
+	_taking_photo = on
+	camera.position_smoothing_enabled = not on
+	camera.limit_enabled = not on
+	if on:
+		_photo_camera()
+	else:
+		_frame_camera(scene)
+
+
+func _photo_camera() -> void:
+	var a := me()
+	var b: Actor = actors["mei" if my_role == "qing" else "qing"]
+	var view := get_viewport_rect().size
+	var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0)
+	var span := h * 2.05 if photo_close else VIEW_MIN
+	var width := span * 16.0 / 9.0
+	var center := a.position - Vector2(0, h * 0.62 if photo_close else span * 0.2)
+	# 距离合适时平稳地把两个人一起框进来。太远时镜头跟着自己。
+	if b.visible and is_equal_approx(a.position.y, b.position.y):
+		var dx := b.position.x - a.position.x
+		center.x += dx * 0.5 * (1.0 - smoothstep(width * 0.70, width * 1.05, absf(dx)))
+	# 在楼顶看戏，把影人、幕布和台下的人都收进相框。
+	if photo_close and PuppetShow.near(scene, a.position):
+		span = 540.0
+		center = PuppetShow.AT - Vector2(0, 152)
+	# 只约束会印上纸的部分。平板上下多出来的那截也算在内，镜头就会被顶下来，裁掉戏台顶。
+	span = minf(span, float(camera.limit_bottom - camera.limit_top))
+	var zoom := maxf(minf(view.y, view.x * 9.0 / 16.0) / span, view.x / float(scene.width))
+	var half := Vector2(view.x, minf(view.y, view.x * 9.0 / 16.0)) * 0.5 / zoom
+	center.x = clampf(center.x, camera.limit_left + half.x, camera.limit_right - half.x)
+	center.y = clampf(center.y, camera.limit_top + half.y, camera.limit_bottom - half.y)
+	camera.zoom = Vector2.ONE * zoom
+	camera.position = center
+	camera.force_update_scroll()
 
 
 ## 菜单里换了画面（实时 3D / 2D），或者自动模式测出太卡：当前这张图按新设置重摆
@@ -275,6 +320,11 @@ func _settle_warm() -> void:
 	_warm.clear()
 	_warm_exit = ""
 	_warm_near = 0.0
+
+
+## 站在出口回标题或关游戏，也要取回后台读取任务，免得下一次进屋还占着上一张图的资源。
+func _exit_tree() -> void:
+	_settle_warm()
 
 
 ## 走到出口跟前（「去公园」的按钮亮着）就开始预读，不等按下去：按下去到服务器把人挪过去只有零点一二秒，
@@ -415,6 +465,8 @@ func _process(delta: float) -> void:
 				other.net_target = buf.sample(render_t)
 	camera.position.x = a.position.x
 	_enter_scene(scene_at(a.position.y))
+	if _taking_photo:
+		_photo_camera()
 	_tap_t += delta
 	_marks.queue_redraw()
 	_send_timer += delta

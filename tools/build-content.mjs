@@ -76,7 +76,9 @@ const DUTY_KEYS = ["label", "spot", "arrive", "until", "needs", "stats", "money"
 const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost", "lock"];
 // goto / tagAlong（门外的世界，server/src/outside.ts）：goto 是图的 id，结算后把这个人送过去、这一天的日程免了；
 // tagAlong 是同一件 mirror 里带 goto 的选项 id，对门选了其中一项，这个人也被送到同一张图。只给普通事件用（关口、主线不出门）
-const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong"];
+const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong", "learn"];
+/** 事件里上的课（effects.learn）：[哪儿写的, { 本事 id: 回数 }]，本事读完再查（skills.yaml 在后头） */
+const learnRefs = [];
 const RESONANCE_KEYS = ["text", "memory", "bond", "flags"];
 const DISSONANCE_KEYS = ["text", "bond", "flags"];
 const FAMILY_KEYS = ["id", "name", "wealth", "weight", "money", "desc", "bonus", "traits"];
@@ -102,12 +104,12 @@ const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
-const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns", "learnFree"];
+const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns", "learnFree", "puppet"];
 const ACTION_REQ_KEYS = ["minAge", "maxAge", "owner", "hours", "flags", "notFlags", "kidAge", "home"];
 const TOGETHER_KEYS = ["needs", "bond", "text"];
 // 规则代码（server/src/sim.ts、world.ts）里按名字写死的行动和标记：影子靠这些行动过日子，天赋效果靠这些标记生效。
 // 在内容里改名或删掉它们，规则会悄悄失效，所以在这里钉住。
-const ENGINE_ACTIONS = ["eat", "eat_out", "sleep", "duty", "wash", "knock", "play_roof", "letter"];
+const ENGINE_ACTIONS = ["puppet_cut", "puppet_voice", "puppet_show", "puppet_return", "puppet_finish", "eat", "eat_out", "sleep", "duty", "wash", "knock", "play_roof", "letter"];
 const ENGINE_FLAGS = ["tal_sunny", "tal_memory", "tal_foodie", "tal_owl", "tal_plain"];
 // 成家和下一代（server/src/family.ts）：has_kid 一拿到就生孩子（内容里要有事件发它），kids_same_age 由引擎打
 const FAMILY_ENGINE_FLAGS = ["has_kid"];
@@ -326,6 +328,12 @@ for (const file of eventFiles) {
       if (e.money !== undefined) {
         if (typeof e.money !== "number" || e.money <= 0 || e.money > 60) errors.push(`${oat}.effects.money: 拿到的钱写 1~60 的正数（花钱写 cost）`);
         else o.effects.money = e.money;
+      }
+      // learn：这件事里上了几回课（暑假班、家里天天一页大字）。算报了名，可不替人学完（server/src/skill.ts → skillGive）
+      if (e.learn !== undefined) {
+        if (ms) errors.push(`${oat}: 关口不记上课的回数（effects.learn 只给普通事件）`);
+        if (!e.learn || typeof e.learn !== "object" || Array.isArray(e.learn) || !Object.keys(e.learn).length) errors.push(`${oat}.effects.learn: 写 { 本事 id: 上了几回 }`);
+        else { o.effects.learn = e.learn; learnRefs.push([`${oat}.effects.learn`, e.learn]); }
       }
       // 出门（server/src/outside.ts）：图存不存在等地图读完再查（gotoRefs）
       if (e.goto !== undefined || e.tagAlong !== undefined) {
@@ -921,6 +929,11 @@ if (new Set(skills.list.map((k) => k.id)).size !== skills.list.length) errors.pu
 if (!(Number.isInteger(skills.many) && skills.many >= 2)) errors.push("skills.yaml: many 是学到手几样算「技多不压身」（2 以上的整数）");
 produced.add("sk_many");
 const skillById = new Map(skills.list.map((k) => [k.id, k]));
+for (const [at, learn] of learnRefs) for (const [id, n] of Object.entries(learn)) {
+  const k = skillById.get(id);
+  if (!k) errors.push(`${at}: skills.yaml 里没有 "${id}"`);
+  else if (!(Number.isInteger(n) && n >= 1 && n < k.times)) errors.push(`${at}.${id}: 写 1 ~ ${k.times - 1} 的整数（一件事不替人把一样本事学完，最后一回得自己去上）`);
+}
 const skillTaught = new Set();
 // ---------- 人际圈子（circle.yaml，docs/CIRCLE.md）：门路 tie_* 和欠的人情 owe_* ----------
 const circleRaw = load("circle.yaml") ?? {};
@@ -1128,6 +1141,23 @@ map.actions = map.actions.map((a) => {
     if (a.quick || a.sleep || a.duty) errors.push(`map.actions#${a.id}.tie: 顺手的事、睡觉、日程不攒门路`);
     else produced.add(a.tie.flag);
   }
+  // 楼顶影戏班：一步只结算一回，做完后换菜单。
+  if (a.puppet !== undefined) {
+    const at = `map.actions#${a.id}.puppet`;
+    const step = a.puppet;
+    checkKeys(at, step, ["flag", "share", "hint", "text"]);
+    if (!a.menu || a.quick || a.duty || a.sleep || a.learns || a.tie || a.buys || a.kid || a.bring)
+      errors.push(`${at}: 排戏是菜单上单独的一回正经事`);
+    if (!a.id.startsWith("puppet_") || step?.flag !== a.id) errors.push(`${at}: 个人标记为这个行动的 id（puppet_ 开头）`);
+    if (step?.flag) produced.add(step.flag);
+    checkPairFlags(at, step?.share);
+    for (const [key, max] of [["hint", 14], ["text", 44]]) {
+      if (!step?.[key] || typeof step[key] !== "string" || [...step[key]].length > max) errors.push(`${at}.${key}: 要写一段不超过 ${max} 字的话`);
+    }
+    if (["puppet_show", "puppet_return", "puppet_finish"].includes(a.id) && !a.together?.text)
+      errors.push(`${at}: 两人同台要有搭伴的那句话`);
+    if (a.id === "puppet_return") produced.add("p_puppet_encore");
+  }
   // learns：上一回课记一回，上满了（要考的考过了）学到手一样本事（server/src/skill.ts）。学费写在 skills.yaml，头一回交
   if (a.learnFree !== undefined && (a.learnFree !== true || !a.learns)) errors.push(`map.actions#${a.id}.learnFree: 只能写 true，而且只能写在带 learns 的行动上`);
   if (a.learns !== undefined) {
@@ -1147,6 +1177,7 @@ map.actions = map.actions.map((a) => {
     ...(a.tie ? { tie: { flag: a.tie.flag, times: a.tie.times } } : {}),
     ...(a.learns ? { learns: a.learns } : {}),
     ...(a.learnFree ? { learnFree: true } : {}),
+    ...(a.puppet ? { puppet: a.puppet } : {}),
   };
 });
 // ---------- 接话（duet.yaml）：搭上了 / 回话 ----------

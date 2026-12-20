@@ -44,11 +44,15 @@ npcs:
   - id: gate_old
     name: 村口坐着的老人
     at: 300
-    eras: [ childhood, teen ]
+    eras: [ childhood, teen, middle ]
     lines:
       default:
         - 谁家的？城里来的吧。
         - 喇叭一响，就是有电影了。
+      # 中年回来（events/outside.yaml 的 out_village_back）：院子空了，村口还有人坐着
+      middle:
+        - 找哪家？那院空了两年了。
+        - 年轻的都出去了，喇叭也不响了。
   - id: cousin
     name: 表哥
     at: 2100

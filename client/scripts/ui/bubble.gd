@@ -91,8 +91,15 @@ static func _glyph(c: CanvasItem, kind: String, at: Vector2, g: float, a: float,
 		"bang":
 			c.draw_line(at + Vector2(0, -g * 0.75), at + Vector2(0, g * 0.22), mei, g * 0.3, true)
 			c.draw_circle(at + Vector2(0, g * 0.62), g * 0.17, mei, true, -1.0, true)
-		"ask", "dots", "zzz", "talk":
-			var s: String = {"ask": "？", "dots": "…", "zzz": "z z", "talk": "嗯"}[kind]
+		"beckon":
+			# 一面招呼对门过来的小旗，旗尖迎风摆两下。
+			var tip := at + Vector2(g * 0.82, g * (-0.46 + 0.13 * sin(t * 8.0)))
+			var pole := at - Vector2(g * 0.48, 0)
+			c.draw_colored_polygon(PackedVector2Array([pole - Vector2(0, g * 0.88), tip, pole + Vector2(0, g * 0.21)]), mei)
+			c.draw_line(pole - Vector2(0, g * 0.9), pole + Vector2(0, g * 0.8), ink, w, true)
+			c.draw_line(pole - Vector2(g * 0.24, -g * 0.8), pole + Vector2(g * 0.24, g * 0.8), ink, w, true)
+		"wave", "ask", "dots", "zzz", "talk":
+			var s: String = {"wave": "嗨", "ask": "？", "dots": "…", "zzz": "z z", "talk": "嗯"}[kind]
 			var f := P.font()
 			var fs := int(g * (1.5 if kind != "zzz" else 1.0))
 			if kind == "dots":
@@ -123,7 +130,7 @@ static func _glyph(c: CanvasItem, kind: String, at: Vector2, g: float, a: float,
 				var ang := -PI * (0.25 + 0.25 * i)
 				var d := Vector2(cos(ang), sin(ang))
 				c.draw_line(at + Vector2(0, -g * 0.12) + d * g * 0.66, at + Vector2(0, -g * 0.12) + d * g * 0.9, mei, w * 0.8, true)
-		"pair":
+		"clap", "pair":
 			Kit.draw_pair(c, at + Vector2(0, g * 0.05), g * 0.42, g * 0.46 + sin(t * 4.0) * g * 0.08, a, 0.0)
 		"steam":
 			for i in 3:

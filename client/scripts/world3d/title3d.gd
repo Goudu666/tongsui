@@ -27,24 +27,24 @@ const CFG := "user://title3d.cfg"
 ## 标题页这一镜：搭哪张景、几点、什么季节；两个人多大、在哪、干什么；镜头从哪推到哪
 const TITLE := {
 	"set": "res://scripts/world3d/roof3d.gd",
-	"look": "teen", "season": "autumn", "minute": 1100.0, "night": 0.3,
+	"look": "teen", "season": "autumn", "minute": 1100.0, "night": 0.21,
 	"figs": [
-		{"role": "qing", "stage": "teen", "at": Vector3(2.05, 0.0, 0.2), "yaw": 0.12, "pose": "perch_q"},
-		{"role": "mei", "stage": "teen", "at": Vector3(2.98, 0.0, 0.2), "yaw": -0.42, "pose": "perch_m"},
+		{"role": "qing", "stage": "teen", "at": Vector3(2.05, 0.0, 0.2), "yaw": -0.14, "pose": "perch_q"},
+		{"role": "mei", "stage": "teen", "at": Vector3(2.98, 0.0, 0.2), "yaw": -0.10, "pose": "perch_m"},
 	],
 	# 镜头：[机位, 看哪儿]；from → to 一来一回
-	"cam_from": [Vector3(0.55, 1.48, 4.55), Vector3(2.5, 0.6, -5.7)],
-	"cam_to": [Vector3(0.85, 1.44, 3.75), Vector3(2.6, 0.62, -5.85)],
+	"cam_from": [Vector3(0.55, 1.23, 4.85), Vector3(2.42, 0.47, -5.7)],
+	"cam_to": [Vector3(0.85, 1.18, 4.25), Vector3(2.57, 0.44, -5.85)],
 	"fov": 32.0, "period": 48.0,
 	# 太阳在哪个方向（从人看过去）：人背后偏右、贴着对岸的楼顶
-	"sun": Vector3(0.284, 0.1, -0.959),
-	# 天：头顶澄澈靛蓝 → 半空玫瑰薰衣草 → 天边柔暖金桃；雾是通透的灰紫暮霭，环境光偏冷柔化暗部
-	"sky_top": Color("#172c5c"), "sky_mid": Color("#bf7892"), "sky_hor": Color("#f6aa80"),
-	"fog_col": Color("#7c5e7e"), "fog": 0.0042, "amb_sky": 0.54, "amb_col": Color("#94a0cc"),
-	# 人：对齐 Wave 1 柔雾皮肤与发丝逆光，收一点补光与轮廓光免得发橙发塑胶
-	"fill": 0.98, "fill_col": Color("#d2dcff"), "rim": 0.82, "rim_col": Color("#ffe0cf"), "sat": 1.02,
-	"bloom": 0.25, "bloom_cut": 0.84,
-	"focus": 0.5, "band": 0.24, "tilt": 0.55,
+	"sun": Vector3(0.374, 0.105, -0.922),
+	# 天：头顶深蓝 → 半空玫瑰 → 天边橙金；对岸的城沉成暗紫的剪影，雾是暖的；环境光一半取天、一半偏冷：亮面暖、暗面冷
+	"sky_top": Color("#3b5b87"), "sky_mid": Color("#c2828d"), "sky_hor": Color("#fba65f"),
+	"fog_col": Color("#926e7e"), "fog": 0.0035, "ambient": 0.45, "amb_sky": 0.34, "amb_col": Color("#93a3db"),
+	# 人：逆光里脸别发橙——补光偏冷、亮一点，轮廓光淡一点的暖，整体饱和度收一点
+	"fill": 1.20, "fill_col": Color("#dddeff"), "rim_col": Color("#ffe2c8"), "sat": 0.97,
+	"bloom": 0.20, "bloom_cut": 0.82,
+	"focus": 0.5, "band": 0.22, "tilt": 0.29,
 	"fig_scale": 1.12,
 	"leaves": true,
 }
@@ -179,8 +179,8 @@ func _build_world(mobile: bool) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.03
+	env.adjustment_saturation = 1.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.32
 	env.glow_bloom = 0.04
@@ -320,6 +320,9 @@ func _apply_light() -> void:
 	top = top.lerp(grey, overcast)
 	mid = mid.lerp(grey, overcast)
 	hor = hor.lerp(grey.lightened(0.1), overcast)
+	sky.set_shader_parameter("sky_height", 0.215)
+	sky.set_shader_parameter("night", night)
+	sky.set_shader_parameter("overcast", overcast)
 	sky.set_shader_parameter("zenith", top)
 	sky.set_shader_parameter("mid", mid)
 	sky.set_shader_parameter("horizon", hor)
@@ -341,16 +344,16 @@ func _apply_light() -> void:
 	if set3d != null and set3d.has_method("set_sun"):
 		set3d.set_sun(to_sun, sun.light_color * 1.4, hor, mid.lerp(top, 0.5))
 	_apply_lamps(clampf((night - 0.1) / 0.4 + overcast * 0.4, 0.0, 1.0))
-	post.set_shader_parameter("gain", Color(1.0, 0.98, 0.95).lerp(Color(1.03, 0.97, 0.93), warm * (1.0 - night)).lerp(Color(0.9, 0.95, 1.08), night))
-	post.set_shader_parameter("lift", Color(0.008, 0.006, 0.014).lerp(Color(0.0, 0.01, 0.028), night))
+	post.set_shader_parameter("gain", Color(1.0, 0.98, 0.95).lerp(Color(1.03, 0.98, 0.93), warm * (1.0 - night)).lerp(Color(0.9, 0.95, 1.08), night))
+	post.set_shader_parameter("lift", Color(0.055, 0.045, 0.105).lerp(Color(0.0, 0.01, 0.03), night))
 	post.set_shader_parameter("saturation", float(shot.get("sat", 1.08)) * lerpf(1.0, 0.9, night) * (1.0 - overcast * 0.2))
 	post.set_shader_parameter("bloom", float(shot.get("bloom", lerpf(0.24, 0.38, night))))
 	post.set_shader_parameter("bloom_cut", float(shot.get("bloom_cut", lerpf(0.86, 0.66, night))))
 	post.set_shader_parameter("focus_y", float(shot.get("focus", 0.5)))
 	post.set_shader_parameter("focus_band", float(shot.get("band", 0.2)))
 	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.6)))
-	post.set_shader_parameter("vignette", 0.3)
-	post.set_shader_parameter("grain", 0.012 if quality == "keyart" else 0.03)
+	post.set_shader_parameter("vignette", 0.14)
+	post.set_shader_parameter("grain", 0.009 if quality == "keyart" else 0.016)
 
 
 func _apply_lamps(on: float) -> void:
@@ -429,33 +432,37 @@ class Fig extends "res://scripts/world3d/figure3d.gd":
 		var sw := sin(tt * (1.5 if girl else 1.1) + sd)
 		p.kn_l = Vector3(1.25 + sw * 0.28, 0, 0)
 		p.kn_r = Vector3(1.25 - sw * 0.28, 0, 0)
-		p.th_l = Vector3(-1.4, 0, 0.1)
-		p.th_r = Vector3(-1.4, 0, -0.1)
+		p.th_l = Vector3(-1.41, 0, 0.025 if girl else 0.17)
+		p.th_r = Vector3(-1.37, 0, -0.012 if girl else -0.17)
 		if not girl:
 			# 他：两只手撑在身后的压顶上，身子往后仰一点，仰着脸看天；隔一会儿扭头看她一眼
-			p.sh_l = Vector3(0.6, 0, 0.32)
-			p.sh_r = Vector3(0.6, 0, -0.32)
-			p.el_l = Vector3(-0.05, 0, 0)
-			p.el_r = Vector3(-0.05, 0, 0)
-			p.spine = Vector3(-0.1, 0, 0)
+			p.sh_l = Vector3(0.69, 0, 0.44)
+			p.sh_r = Vector3(0.68, 0, -0.47)
+			p.el_l = Vector3(-0.06, 0, 0)
+			p.el_r = Vector3(-0.06, 0, 0)
+			p.hand_l = Vector3(0.57, 0.0, 0.14)
+			p.hand_r = Vector3(0.57, 0.0, -0.14)
+			p.spine = Vector3(-0.08 + sin(tt * 1.7) * 0.012, 0.07, -0.039)
 			var glance := smoothstep(0.55, 0.85, sin(tt * 0.27 + 0.6))
-			p.neck = Vector3(lerpf(-0.22, 0.02, glance), lerpf(-0.12, 0.5, glance), 0.0)
+			p.neck = Vector3(lerpf(-0.165, 0.09, glance), lerpf(-0.12, 0.40, glance), 0.0)
 			p.yaw = deg_to_rad(lerpf(6.0, 18.0, glance))
 			p.smile = 0.55 + 0.35 * glance
 		else:
 			# 她：两只手搭在膝盖上，侧过身朝着他说话；说着说着笑出来，偶尔转回来朝前头（镜头这边）看
-			p.sh_l = Vector3(-0.42, 0, 0.1)
+			p.sh_l = Vector3(-0.58, 0.04, -0.005)
 			p.sh_r = Vector3(-0.42, 0, -0.1)
-			p.el_l = Vector3(-0.55, 0, 0)
+			p.el_l = Vector3(-1.12, 0.0, -0.13)
+			p.hand_l = Vector3(0.67, 0, 0)
 			p.el_r = Vector3(-0.55, 0, 0)
-			p.spine = Vector3(0.12, 0, 0.04)
+			p.spine = Vector3(0.072 + 0.02 * sin(tt * 2.1), -0.08, 0.055)
 			var front := smoothstep(0.6, 0.9, sin(tt * 0.21 + 2.4))
-			p.neck = Vector3(lerpf(0.0, -0.06, front), lerpf(-0.45, 0.15, front), lerpf(0.08, -0.04, front))
+			p.neck = Vector3(lerpf(-0.092, -0.065, front), lerpf(-0.49, 0.12, front), lerpf(0.08, -0.04, front))
 			p.yaw = deg_to_rad(lerpf(-24.0, -10.0, front))
 			# 说话的时候右手抬起来比划两下
 			var talk := maxf(0.0, sin(tt * 0.5 + 1.0)) * (1.0 - front)
 			p.sh_r = Vector3(lerpf(-0.42, -0.9, talk), 0, lerpf(-0.1, -0.28, talk))
 			p.el_r = Vector3(lerpf(-0.55, -1.5, talk), 0, 0)
+			p.hand_r = Vector3(-0.2 * talk, talk * 0.35, 0.18 * talk)
 			p.open = maxf(0.0, sin(tt * 9.0)) * 0.35 * talk
 			p.smile = 0.75
 			p.happy = maxf(smoothstep(0.7, 1.0, sin(tt * 0.31 + 2.0)) * 0.8, front * 0.6)

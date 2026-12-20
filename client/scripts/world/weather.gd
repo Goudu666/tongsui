@@ -17,6 +17,7 @@ var _scene := ""
 var _p: CPUParticles2D
 var _tex := {}
 var restarts := 0         ## 粒子重撒过几回（单测看：同一天反复设不该重撒）
+var _canopy := Vector4.ZERO
 var mask: Array = []      ## 不下的框（世界坐标 Rect2）：3D 学校教室剖面、车棚这些敞着前脸的屋里（stage3d.weather_mask）
 
 
@@ -36,7 +37,7 @@ func set_mask(rects: Array) -> void:
 	mask = rects.slice(0, 8)
 	if _p == null:
 		return
-	if mask.is_empty():
+	if mask.is_empty() and _canopy.z == 0.0:
 		_p.material = null
 		return
 	var m := _p.material as ShaderMaterial
@@ -51,6 +52,19 @@ func set_mask(rects: Array) -> void:
 	v.resize(8)
 	m.set_shader_parameter("n", mask.size())
 	m.set_shader_parameter("rects", v)
+	m.set_shader_parameter("canopy", _canopy)
+
+
+## 人和伞会动，屋子的框不动。只在撑伞、收伞时检查要不要换材质。
+func set_canopy(cover: Vector4) -> void:
+	if _canopy == cover:
+		return
+	var changed := (_canopy.z == 0.0) != (cover.z == 0.0)
+	_canopy = cover
+	if changed or _p == null or _p.material == null:
+		set_mask(mask)
+	else:
+		(_p.material as ShaderMaterial).set_shader_parameter("canopy", _canopy)
 
 
 ## 换图、换季节、换回合都可能每秒被调好几次（WORLD 5Hz 刷 HUD），没变就不动

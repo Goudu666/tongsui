@@ -132,8 +132,14 @@ func _other() -> String:
 func _play() -> void:
 	world.me().walk_target = _target()
 	_log("走向 %s" % _target())
-	if bot == "mei":
-		await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(2.0).timeout
+	if bot == "qing":
+		# 配对通知和轮询都进屋：第二回慢了几秒，青已经在走。移动序号不能倒退。
+		var seq := int(net.last_move_seq())
+		if not await net.open_lifeline(net.lifeline_id) or seq < 1 or net.last_move_seq() < seq:
+			return _fail("同一连接重复进屋，移动序号丢了")
+		_log("同一间房再开一回，移动序号接着数")
+	else:
 		_log("硬断 socket（模拟切网络）")
 		net.socket.close()  # 不走 go_offline：要靠 closed 信号自己连回来
 	await get_tree().create_timer(14.0).timeout

@@ -31,18 +31,14 @@
 ## 4. 强制提交身份与三 AI 自治协作协议（最高优先级）
 
 ### 4.1 强制仓库级 Git 提交身份（无例外）
-三 AI 在任何提交（含解冲突合并提交）前**必须**设置仓库级 Git 身份：
-```bash
-git config user.name "Goudu666"
-git config user.email "18920576017@163.com"
-```
+三方在每次提交前运行 `bash tools/ci/agent_identity.sh`，核对本仓库作者和提交者均为 `Goudu666 <18920576017@163.com>`。同组冲突可用[集成分支](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线)处理，保留各方历史。
 - **严禁**使用 `Antigravity`、`Claude <noreply@anthropic.com>`、`Codex` 等 AI 作者名或邮箱。
 - **严禁**在提交信息中添加任何 AI `Co-Authored-By` 尾巴。
 
 ### 4.2 「快主干 + 微 PR + 绿灯自合 + 冲突自解」
 - **开干前检查**：每次必须先 `git fetch origin main` 并从最新 `origin/main` 切微分支；开干前跑 `gh pr list --state open --json number,title,files,updatedAt`，主动避开**最近 2 小时内活跃修改中**的 PR 文件。
 - **微 PR 原则**：每个 PR 保持聚焦、15–30 分钟生命周期，彻底杜绝三方大冲突堆积。
-- **绿灯自合规则**：PR 非 Draft、`MERGEABLE` 且全部 CI（`server`、`client-unit`、`e2e`、`deploy`、`android`、`web`）全绿时，**由该 AI 直接执行 `gh pr merge <N> --merge --delete-branch` 自合，不再等待用户点 Merge！**
+- **绿灯自合规则**：PR 非 Draft、`MERGEABLE` 且全部 CI（`server`、`client-unit`、`e2e`、`deploy`、`android`、`web`）全绿时，**由该 AI 直接执行 `gh pr merge <N> --merge --match-head-commit <已测提交>` 自合，不再等待用户点 Merge！**
 - **陈旧冲突救援**：若其他 AI 的 PR 处于 `CONFLICTING` 且**超过 2 小时无新提交**，任意 AI 可主动合入 `origin/main` 解冲突（涉及 `content/**` 必须重跑 `npm run content`）、通过全部 CI 后直接合入，且必须保持提交作者为 `Goudu666 <18920576017@163.com>`。
 
 ## 5. 硬性技术不变量（违反即阻断合入）
@@ -50,7 +46,7 @@ git config user.email "18920576017@163.com"
 ### 服务端与存档
 - **全部玩法状态必须在 `LifeState` 内**：禁止将可变玩法状态存放在模块级变量或闭包中。`server/test/arch.test.mjs` 会执行确定性 JSON 往返校验（同种子中途任意时刻存档读档结果必须逐字段一致）。
 - **Nakama goja 冻结模块级全局对象**：严禁给共享全局对象动态加键或原地修改宿主对象数组（例如直接在 goja 宿主对象上 `splice`，见 `arch.test.mjs` 4d 案例与 [`docs/SKILLS.md §6.5`](docs/SKILLS.md)）。模块级缓存必须整条重新赋值，且仅存可丢弃的纯计算缓存。
-- **版本变更先预约**：当前基准为 `PROTOCOL_VERSION = 10`、`MIN_CLIENT_PROTOCOL = 6`（`server/src/main.ts`，已合入 `#125` `OP.TANDEM = 32` / `TANDEM_SINCE_PROTOCOL = 10`）、`VERSION = 10`、`MIN_SERVER = 6`（`client/scripts/net/protocol.gd`）、`LIFE_VERSION = 10`（`server/src/save.ts`）。已占用 `OP`：`1–13`, `22–24`, `30–32`；下一个预约为 `PROTOCOL_VERSION = 11` / `OP.EMOTE = 33`（空闲段 `34–39`）。任何修改必须先在 [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) 登记预约；保持向后兼容（通过 `sendSince` 或可选字段），除非确认旧包无法运行才抬升 `MIN_CLIENT_PROTOCOL`。
+- **版本变更先预约**。当前协议 11，两端下限 6，存档版本 10。消息 32 用于双人合拍（协议 10），33 用于打招呼（协议 11），空闲段 34–39。改动前更新 [看板](docs/collab/TASK_BOARD.md)，新消息用 `sendSince` 兼容旧包。
 - **生成文件禁手改**：`client/data/content.json` 与 `server/src/content.generated.ts` 必须通过 `npm run content` 生成并一并提交，CI 会执行 `git diff --exit-code` 校验。
 
 ### 客户端与 GL Compatibility（OpenGL ES 3）
@@ -99,4 +95,4 @@ npm run web
 - 从最新 `origin/main` 切出 `codex/<短名>` 微分支；一个 PR 只解决一个聚焦问题（15–30 分钟生命周期）。
 - 涉及 `server/src/main.ts`、`client/scripts/net/protocol.gd`、`server/src/save.ts`、`client/scripts/main.gd` 等热点文件时，先查 `WORKFLOW.md §2` 与 `gh pr list --state open` 避开最近 2 小时活跃冲突。
 - PR 描述中注明：改动范围、跑过的命令与结果、是否触及 `PROTOCOL_VERSION` / `LIFE_VERSION` / `CONTENT.version`。
-- 禁止强推 `main`、禁止跳过 CI 校验、禁止顺手重构无关文件；非 Draft + `MERGEABLE` + 全绿 CI 后立即 `gh pr merge <N> --merge --delete-branch` 自合。
+- 禁止强推 `main`、禁止跳过 CI 校验、禁止顺手重构无关文件；非 Draft + `MERGEABLE` + 全绿 CI 后立即 `gh pr merge <N> --merge --match-head-commit <已测提交>` 自合。

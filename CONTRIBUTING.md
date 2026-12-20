@@ -8,13 +8,13 @@
 1. **从最新的 main 开分支。** 一个分支只做一件事。
 2. **PR 要小。** 一个 PR 能用一句话说清做了什么。重构和改行为分开提：搬家的 PR 不改逻辑，改逻辑的 PR 不搬家。
 3. **CI 全绿才合。** `build` 和 `web` 两条流水线都要过。红了先修，不跳过、不注释掉测试。
-   自己的 PR 绿了自己合，不用等 Goudu 点（2026-12-20 定的）；别人的 PR 不替人合、不替人关。和 main 冲突了，由开这个 PR 的那条线自己解。
+   自己的 PR 绿了自己合，不用等 Goudu 点（2026-12-20 定的）；跨分支一起解决冲突时照 [协作流程第 6 节](docs/collab/WORKFLOW.md#6-三条分支怎样合进主线) 指定集成分支。和 main 冲突了，由开这个 PR 的那条线自己解。
 4. **改了规则、协议、存档、CI，在同一个 PR 里改文档。** 哪份文档对应哪块代码见 [docs/README.md](docs/README.md)。
 5. **几条线同时在改时**，动手前先看开着的 PR 碰了哪些文件。`client/scripts/main.gd`、`server/src/main.ts`、`server/src/world.ts` 最容易撞。
 
 ## 提交信息
 
-- 作者和邮箱填 `Goudu666 <180920710+Goudu666@users.noreply.github.com>`（项目规则，2026-12-20 起）：`git config user.name Goudu666`、`git config user.email 180920710+Goudu666@users.noreply.github.com`。
+- 作者和邮箱填 `Goudu666 <18920576017@163.com>`（项目规则，2026-12-20 起）。代理提交前运行 `bash tools/ci/agent_identity.sh` 设置并核对当前仓库的署名。
 - 用中文，第一行说「做了什么、为什么」，像这个仓库里已有的提交那样写。例：`3D 图的搭法脚本用到再读：启动时少解析两百多毫秒`。
 - 正文写清楚读代码看不出来的东西：量出来的数、试过不走的路、留下的尾巴。
 - 不写「修复 bug」「更新代码」这种看不出内容的话。
@@ -86,7 +86,7 @@ node tools/eras.mjs --check     # 改了年代内容时
 2. 客户端不做结算。要显示的数由服务器在 WORLD、SNAPSHOT、LOG 里给。
 3. `client/scripts/net/` 不引用界面和世界的脚本。目录之间谁能引用谁见 `server/test/boundary.test.mjs` 的 `ALLOWED`，要加新的引用先改那张表。
 4. 版面守 [docs/UI.md](docs/UI.md) 和 TECH.md「横屏版面」：不写死 1920，贴边的东西让开刘海。
-5. 单测按 `client/tests/unit_<名字>.gd` 命名，`extends SceneTree`，失败时 `quit(1)`，CI 会自动跑到。
+5. 单测按 `client/tests/unit_<名字>.gd` 命名，`extends SceneTree`，失败时 `quit(1)`，CI 会自动跑到。日志里出现 `SCRIPT ERROR` 或 `SHADER ERROR` 也算没过：着色器写错了 Godot 不会停，只是用它的东西变成白模。
 
 ### 改 CI 或部署
 

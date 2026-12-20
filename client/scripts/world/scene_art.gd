@@ -11,6 +11,8 @@ extends Node2D
 ## 只画眼前这一张图（换图时 show_scene），别的图不占显存。
 
 const P := preload("res://scripts/ui/palette.gd")
+const PuppetBooth := preload("res://scripts/world/puppet_booth.gd")
+const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const SKY_SHADER := preload("res://shaders/sky.gdshader")
 const LAYER_SHADER := preload("res://shaders/far_layer.gdshader")
 const SWAY_SHADER := preload("res://shaders/sway.gdshader")
@@ -63,6 +65,7 @@ var dormant := false
 var stage := "childhood"
 var season := "spring"
 var _slices: Array = []
+var _booth: PuppetBooth
 var _trees: Array = []
 var _sky: Sprite2D
 var _far: Sprite2D
@@ -180,6 +183,13 @@ func _load_art() -> void:
 		add_child(spr)
 		_slices.append(spr)
 	has_art = not _slices.is_empty()
+	if _booth != null:
+		_booth.queue_free()
+		_booth = null
+	if not dormant and scene.id == "building":
+		_booth = PuppetBooth.new()
+		add_child(_booth)
+		_booth.light(_time.x)
 	_sky.visible = has_art
 	_set_layers()
 	_plant_trees()
@@ -218,6 +228,8 @@ static func anchors_for(id: String) -> Dictionary:
 		for p in src[kind]:
 			pts.append(Vector2(float(p[0]), float(p[1]) - TOP))
 		out[kind] = pts
+	if id == "building":
+		out["stall_light"] = out.get("stall_light", []) + [PuppetShow.AT - Vector2(0, 266 + TOP)]
 	return out
 
 
@@ -259,6 +271,8 @@ func set_season(p_season: String) -> void:
 ## 钟点：夜、晚霞、清早各多深（print_light 算好的），白天走到哪儿了
 func set_time(night: float, dusk: float, dawn: float, minute: float) -> void:
 	_time = Vector3(night, dusk, dawn)
+	if _booth != null:
+		_booth.light(night)
 	_day_t = clampf((minute - 390.0) / (1110.0 - 390.0), 0.0, 1.0)
 	_fore_mat.set_shader_parameter("night", night)
 	for m in [_far_mat, _mid_mat]:
@@ -366,7 +380,9 @@ func _plant_trees() -> void:
 		i += 1
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _booth != null and "actors" in get_parent():
+		_booth.tick(delta, get_parent().actors)
 	if scene.is_empty() or not has_art:
 		return
 	var cam := get_viewport().get_camera_2d()

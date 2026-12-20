@@ -1,0 +1,324 @@
+extends Control
+## 人物页的一座小转台。背景透给外层的纸，只有一盏主光、补光、发梢的轮廓光和一个人。
+## 复用地图上的 Figure，包括关节动画、衣物、眨眼和辫子的惯性。转的是整个人，不动灯和镜头。
+
+const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Kit := preload("res://scripts/world3d/kit3d.gd")
+const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "eat", "exercise"]
+
+var _view := SubViewport.new()
+var _camera := Camera3D.new()
+var _person: Figure
+var _pose := ""
+var _angle := 0.0
+var _close := false
+var _shade: MeshInstance3D
+var _props := Node3D.new()
+var _book: MeshInstance3D
+var _kite: MeshInstance3D
+var _reel: MeshInstance3D
+var _line: MeshInstance3D
+var _lead: MeshInstance3D
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_view.own_world_3d = true
+	_view.transparent_bg = true
+	_view.handle_input_locally = false
+	_view.gui_disable_input = true
+	_view.msaa_3d = Viewport.MSAA_2X if OS.has_feature("mobile") else Viewport.MSAA_4X
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	add_child(_view)
+	var image := TextureRect.new()
+	image.mouse_filter = MOUSE_FILTER_IGNORE
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.texture = _view.get_texture()
+	add_child(image)
+	image.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_view.add_child(_camera)
+	_camera.current = true
+	_camera.near = 0.03
+	_camera.far = 12.0
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.TRANSPARENT
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#c6d9ff")
+	env.ambient_light_energy = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.98
+	env.tonemap_white = 6.0
+	_camera.environment = env
+	_light(Vector3(-33, 36, 0), Color("#fff1da"), 0.96)
+	_light(Vector3(-9, -43, 0), Color("#d9e8ff"), 0.36)
+	_light(Vector3(-20, -143, 0), Color("#ffe3b7"), 0.72)
+	_shade = Kit.blob_shadow(1.0, 0.63, 0.22)
+	_view.add_child(_shade)
+	_view.add_child(_props)
+	resized.connect(_resize)
+	visibility_changed.connect(_refresh)
+
+
+func _light(angles: Vector3, color: Color, energy: float) -> void:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = angles
+	light.light_color = color
+	light.light_energy = energy
+	_view.add_child(light)
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_resize)
+	set_notify_transform(true)
+	_refresh()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		_resize()
+
+
+func _refresh() -> void:
+	set_process(is_visible_in_tree() and _person != null)
+	if is_visible_in_tree():
+		_resize()
+
+
+func _resize() -> void:
+	if not is_inside_tree() or not size.x or not size.y:
+		return
+	# 逻辑尺寸乘画布到屏幕的倍率。高分屏上限两千像素，别让透明底也占满显存。
+	var px := size * (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().abs()
+	px *= minf(1.0, 2048.0 / maxf(px.x, px.y))
+	_view.size = Vector2i(px.round()).maxi(2)
+
+
+func show_model(role: String, stage: String, pose: String, close: bool) -> void:
+	_close = close
+	var changed := _person == null or role != _person.role or stage != _person.stage
+	if changed:
+		if _person != null:
+			_person.free()
+		_person = Figure.new()
+		_view.add_child(_person)
+		_person.build(role, stage)
+		# 这里要先走一步，再按动画的朝向修正转台。关掉 Figure 自己的那次更新。
+		_person.set_process(false)
+		_shade.scale = Vector3.ONE * _person.height
+		_shade.position.x = -_person.height * 0.07
+		_props.scale = Vector3.ONE * _person.height
+	if changed or pose != _pose:
+		_pose = pose if pose in POSES else "idle"
+		_angle = deg_to_rad({"idle": 18, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
+		_person.walking = _pose == "walk"
+		_person.phase = 0.15
+		_person.emote = _pose if _pose in ["wave", "shy", "joy"] else ""
+		_person.emote_t = 0.0
+		_person.loop = _pose if _person.emote == "" and _pose not in ["idle", "walk"] else ""
+		_person.loop_t = 2.4 if _pose == "sing" else 0.0
+		if changed:
+			# 第一次亮相就摆好姿势，避免首帧伸直关节。
+			for i in 8:
+				_person.animate(0.05)
+		elif _pose in ["read", "kite"]:
+			_person.animate(0.35)
+		_set_props()
+	_orient()
+	_frame()
+	_refresh()
+
+
+func rotate_by(radians: float) -> void:
+	if _person == null:
+		return
+	_angle = wrapf(_angle + radians, -PI, PI)
+	_orient()
+
+
+func _orient() -> void:
+	# Figure 在街上会自己转向走路或说话的方向。查看器里朝向跟着手指。
+	_person.rotation.y = _angle - (_person.j.root as Node3D).rotation.y
+	if _props.visible and is_inside_tree():
+		_props.rotation.y = _angle
+		_hold()
+
+
+func _frame() -> void:
+	var h := _person.height
+	var span := h * 1.19
+	var center := h * 0.5
+	var lift := h * 0.24
+	if _close:
+		var ratio: float = {"wave": 0.65, "kite": 0.58, "read": 0.56}.get(_pose, 0.40)
+		span = maxf(h * ratio, float(_person._spec.hr) * 4.4)
+		center = h - span * 0.38
+		lift = span * 0.2
+	elif _pose == "kite":
+		span = h * 1.44
+		center = h * 0.61
+	if _pose == "wave":
+		span += h * 0.09
+		center += h * 0.05
+	if _pose == "joy":
+		center += h * 0.045
+		span += h * 0.11
+	_camera.fov = 21.0
+	var dist := span * 0.5 / tan(deg_to_rad(_camera.fov * 0.5))
+	var shift := -0.035 * h if _close and _pose in ["wave", "kite"] else 0.0
+	var target := Vector3(shift, center, 0)
+	var eye := target + Vector3(0, lift, dist)
+	_camera.position = eye
+	_camera.basis = Basis.looking_at(target - eye)
+
+
+func _process(delta: float) -> void:
+	var dt := minf(delta, 0.06)
+	if _person.walking:
+		_person.phase = fmod(_person.phase + dt * (0.84 if _person.stage == "old" else 1.05), 1.0)
+	if _pose == "joy" and _person.emote_t > 2.6:
+		_person.emote_t = 0.0
+	_person.animate(dt)
+	_orient()
+
+
+# 书和风筝按身高为 1 的比例各做一次；换人时随人一起缩放，动画只动关节和整件道具。
+func _set_props() -> void:
+	_props.visible = _pose in ["read", "kite"]
+	if _pose == "read" and _book == null:
+		_book = _make_book()
+	if _pose == "kite" and _kite == null:
+		_kite = _make_kite()
+		_reel = _make_reel()
+		_line = _thread()
+		_lead = _thread()
+	if _book != null:
+		_book.visible = _pose == "read"
+	if _kite != null:
+		for part in [_kite, _reel, _line, _lead]:
+			part.visible = _pose == "kite"
+
+
+func _palm(hand: Node3D) -> Vector3:
+	return _props.to_local(hand.to_global(Vector3.DOWN * float(_person._spec.hand) * 0.85))
+
+
+func _hold() -> void:
+	var left := _palm(_person.j.hand_l)
+	if _pose == "read":
+		_person.props.book.visible = false
+		# 以不翻页的那只手为准，书脊朝镜头。
+		_book.position = Vector3(0, left.y + 0.015, left.z + 0.043)
+		_book.scale.x = left.x / 0.12
+		return
+	var right := _palm(_person.j.hand_r)
+	var t := _person.loop_t
+	_reel.position = left
+	_reel.rotation.z = -0.5 + 0.18 * sin(t * 1.7)
+	# 特写时把线放长，让飘带完整飞出取景框。
+	_kite.position = Vector3(-0.285 + 0.035 * sin(t * 1.4), 1.104 + 0.02 * sin(t * 1.8), 0.38)
+	if _close:
+		_kite.position += Vector3(0.1, 0.47, 0.12)
+	_kite.rotation = Vector3(0.16 * cos(t), 0.35 + 0.3 * sin(t * 1.3), 0.34 + 0.16 * sin(t * 2.2))
+	_stretch(_line, left, right)
+	_stretch(_lead, right, _kite.position)
+
+
+func _thread() -> MeshInstance3D:
+	var line := MeshInstance3D.new()
+	line.mesh = Kit.tube([Vector3.ZERO, Vector3.FORWARD], 0.0009, 5)
+	line.material_override = Kit.mat(Color("#8b684c"))
+	_props.add_child(line)
+	return line
+
+
+func _stretch(line: MeshInstance3D, a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	line.transform = Transform3D(Basis.looking_at(d, Vector3.RIGHT).scaled_local(Vector3(1, 1, d.length())), a)
+
+
+func _finish(st: SurfaceTool, paper := false) -> MeshInstance3D:
+	var mat := Kit.mat(Color.WHITE, 0.9)
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	if paper:
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.backlight_enabled = true
+		mat.backlight = Color("#b88165")
+	var part := MeshInstance3D.new()
+	part.mesh = st.commit()
+	part.material_override = mat
+	_props.add_child(part)
+	return part
+
+
+func _make_book() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cloth := Color("#296065")
+	var foil := Color("#e6bb6b")
+	var paper := Color("#f4e9d0")
+	Kit.box_into(st, Vector3(0.014, 0.16, 0.015), Transform3D.IDENTITY, cloth.darkened(0.25))
+	for side in [-1.0, 1.0]:
+		var xf := Transform3D(Basis(Vector3.UP, side * 0.32), Vector3.ZERO)
+		var x: float = side * 0.063
+		Kit.box_into(st, Vector3(0.126, 0.16, 0.005), xf.translated_local(Vector3(x, 0, 0)), cloth)
+		Kit.box_into(st, Vector3(0.12, 0.154, 0.01), xf.translated_local(Vector3(x, 0, -0.007)), paper)
+		for y in [-0.069, 0.069]:
+			Kit.box_into(st, Vector3(0.107, 0.002, 0.001), xf.translated_local(Vector3(x, y, 0.003)), foil)
+		for i in 11:
+			var width := 0.066 if i % 4 == 0 else 0.09
+			Kit.box_into(st, Vector3(width, 0.0015, 0.001), xf.translated_local(Vector3(x, 0.052 - i * 0.01, -0.012)), Color("#a79583"))
+		# 封面烫金的菱形风筝，和校服的胸章一样。
+		if side < 0:
+			var badge := xf.translated_local(Vector3(x, 0.013, 0.004)).rotated_local(Vector3.FORWARD, PI * 0.25)
+			Kit.box_into(st, Vector3(0.04, 0.04, 0.001), badge, foil)
+			Kit.box_into(st, Vector3(0.03, 0.03, 0.001), badge.translated_local(Vector3(0, 0, 0.001)), cloth)
+			Kit.box_into(st, Vector3(0.019, 0.019, 0.001), badge.translated_local(Vector3(0, 0, 0.002)), paper)
+		Kit.box_into(st, Vector3(0.041, 0.004, 0.001), xf.translated_local(Vector3(x, -0.044, 0.003)), foil)
+	Kit.box_into(st, Vector3(0.008, 0.03, 0.001), Transform3D(Basis.IDENTITY, Vector3(0.023, -0.089, -0.015)), Color("#be3f3b"))
+	var book := _finish(st)
+	book.rotation.x = 0.45
+	return book
+
+
+func _make_reel() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wood := Color("#a25532")
+	var red := Color("#cf3b30")
+	Kit.cyl_into(st, Vector3(0, -0.062, 0), 0.007, 0.007, 0.124, 10, wood)
+	Kit.cyl_into(st, Vector3(0, -0.026, 0), 0.024, 0.024, 0.052, 14, Color("#dfc492"))
+	for side in [-1, 1]:
+		Kit.cyl_into(st, Vector3(0, side * 0.028 - 0.004, 0), 0.034, 0.034, 0.008, 14, red)
+		Kit.cyl_into(st, Vector3(0, side * 0.018 - 0.002, 0), 0.025, 0.025, 0.004, 14, wood)
+	return _finish(st)
+
+
+func _make_kite() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var red := Color("#cd3837")
+	var mint := Color("#3a8987")
+	var paper := Color("#ffecc3")
+	var colors := [red, paper, mint, Color("#eda745")]
+	var corners := [Vector3(0, 0.076, 0), Vector3(0.083, 0.013, -0.01), Vector3(0, -0.11, 0), Vector3(-0.083, 0.013, -0.01)]
+	var center := Vector3(0, 0.013, 0.007)
+	for i in 4:
+		var a: Vector3 = corners[i]
+		var b: Vector3 = corners[(i + 1) % 4]
+		var n := (b - center).cross(a - center).normalized()
+		for v in [center, a, b]:
+			st.set_normal(n)
+			st.set_color(colors[i])
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(v)
+		Kit.tube_into(st, [a, b], 0.0015, 4, -1, Color("#8b4932"))
+		Kit.tube_into(st, [center, a], 0.0014, 4, -1, paper)
+	for side in [-1, 1]:
+		var tail := PackedVector3Array()
+		for i in 13:
+			var t := i / 12.0
+			tail.append(Vector3((side * 0.017 + 0.021 * sin(t * 6.0)) * t, -0.11 - t * 0.126, 0.025 * t))
+		Kit.tube_into(st, tail, 0.005, 4, 0.002, red if side > 0 else mint)
+	return _finish(st, true)

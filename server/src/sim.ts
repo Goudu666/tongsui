@@ -813,6 +813,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       lifeDropFlags(me, o.effects.drop);
       lifeAddFlags(me, o.effects.flags);
       lifeAddFlags(me, also);
+      skillGive(c, me, o.effects.learn); // 关口不许写 learn（build-content），留着无害
       if (face) lifeFace(me);
       circleFade(c, ev, me); // 换了学校就换了老师（circle.ts）
       if (!entry.results) entry.results = {};
@@ -843,6 +844,9 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (ok && o.effects.money) me.money += o.effects.money; // 没成就没有这笔钱
       lifeAddFlags(me, out.flags);
       lifeAddFlags(me, also2);
+      // 这件事里上的那几回课（skill.ts）：记到长卷这一条上，客户端结这件事的时候说一声
+      var notes = ok ? skillGive(c, me, o.effects.learn) : [];
+      if (notes.length) { if (!entry.learn) entry.learn = {}; entry.learn[role] = notes; }
       if (before) {
         // 自己那件事：选了以后发生了什么（下文）、身上变了什么。挂了检定的那句已经在 entry.text 里了
         if (!entry.text && o.after) entry.text = o.after;

@@ -24,9 +24,12 @@ uniform float ring_lat = 0.78;    // 天使环在头顶往下多少（纬度，�
 uniform float ring_w = 0.09;
 uniform float ring_amt = 0.22;
 uniform float sat = 1.0;
+uniform vec2 zip = vec2(0.0);  // 校服拉链顶端和领口高度
 uniform float panel = 0.0;        // 敞开的外套：前襟中间露出里面那件（panel_col），襟边一道线
 uniform vec3 panel_col : source_color = vec3(0.95);
 uniform float panel_w = 0.04;
+uniform vec2 yoke = vec2(0.0);
+uniform vec3 piping : source_color = vec3(0.0);
 uniform float side = 0.0;         // 运动服：袖子、裤腿两侧的竖条
 uniform vec3 side_col : source_color = vec3(0.95);
 uniform float skin_k = 0.0;       // 皮肤：交界一道暖红（透光），暗面暖
@@ -59,41 +62,62 @@ void fragment() {
 	vec3 c = vcol > 0.5 ? vbase : base;
 	if (stripes > 0.5) {
 		float y = obj.y / stripe_pitch;
-		float aa = fwidth(y) * 0.85 + 1e-4;
+		float aa = fwidth(y) * 0.8;
 		float b = smoothstep(0.5 - aa, 0.5 + aa, abs(fract(y) - 0.5) * 2.0);
 		c = mix(c, stripe_col, 1.0 - b);
 	}
+	// 校服的肩片从后背绕到前胸，两条压线跟着同一道弧，不让领子和衣片穿插。
+	if (yoke.x > 0.0) {
+		float seam = obj.y - yoke.x - yoke.x * 0.30 * pow(min(abs(obj.x) / yoke.y, 1.0), 1.46);
+		float aa = max(fwidth(seam), 0.0004);
+		c = mix(c, side_col, smoothstep(-aa, aa, seam));
+		c = mix(c, piping, 1.0 - smoothstep(0.006 - aa, 0.006 + aa, abs(seam)));
+		c *= 1.0 - 0.24 * (1.0 - smoothstep(0.0006, 0.0006 + aa, abs(seam - 0.012)));
+	}
 	if (panel > 0.5 && obj.z > 0.0) {
-		float wv = panel_w * (1.0 + 0.22 * (1.0 - smoothstep(-0.1, 0.1, obj.y)));
-		float aa2 = fwidth(obj.x) * 1.2 + 1e-4;
+		float wv = panel_w * (1.0 + 0.25 * (1.0 - smoothstep(-0.1, 0.1, obj.y)));
+		if (zip.y > 0.0) {
+			wv += 0.049 * smoothstep(zip.x, zip.y, obj.y);
+		}
+		float aa2 = max(fwidth(obj.x) * 1.2, 0.0001);
 		float inner = 1.0 - smoothstep(wv - aa2, wv + aa2, abs(obj.x));
-		float edge = 1.0 - smoothstep(0.0, aa2 * 1.4, abs(abs(obj.x) - wv) - 0.0018);
-		float lapel_ao = smoothstep(0.0, 0.022, abs(obj.x) - wv);
-		c = mix(c, c * mix(0.88, 1.0, lapel_ao), 1.0 - inner);
+		float edge = 1.0 - smoothstep(0.0, aa2 * 1.5, abs(abs(obj.x) - wv) - 0.002);
 		c = mix(c, panel_col, inner);
-		c = mix(c, c * 0.62, edge * 0.72);
+		c = mix(c, c * 0.55, edge * 0.8);
+		if (zip.y > 0.0 && obj.y < zip.x) {
+			float teeth = (obj.y + 0.002 * sign(obj.x)) * 990.0;
+			float detail = 1.0 - smoothstep(1.5, 4.0, fwidth(teeth));
+			c *= 1.0 - inner * (0.34 + 0.24 * cos(teeth) * detail);
+		}
 	}
 	if (side > 0.5) {
 		float a = abs(abs(atan(obj.x, obj.z)) - 1.5708);
-		float aa3 = fwidth(a) * 1.25 + 1e-4;
-		float sm = 1.0 - smoothstep(0.15 - aa3, 0.16 + aa3, a);
-		float s_edge = 1.0 - smoothstep(0.0, aa3 * 1.4, abs(a - 0.155));
-		c = mix(c, side_col, sm);
-		c *= 1.0 - s_edge * 0.12;
+		float aa3 = fwidth(a) * 1.2;
+		c = mix(c, side_col, 1.0 - smoothstep(0.16 - aa3, 0.16 + aa3, a));
+	}
+	if (yoke.x < 0.0) {
+		float edge = max(fwidth(obj.y), 0.0005);
+		c = mix(c, side_col, smoothstep(yoke.x - edge, yoke.x + edge, obj.y));
+		c = mix(c, piping, (1.0 - smoothstep(0.005, 0.005 + edge, abs(obj.y - yoke.x))) * 0.93);
 	}
 	if (hem > 0.5) {
-		float aa4 = fwidth(obj.y) * 1.5 + 1e-4;
+		float aa4 = fwidth(obj.y) * 1.5;
 		float hb = 1.0 - smoothstep(hem_y - aa4, hem_y + aa4, obj.y);
-		c = mix(c, c * 0.86, hb);
-		// 下摆上沿一道柔和细缝线
-		c *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, aa4 * 1.3, abs(obj.y - hem_y - 0.006)));
+		c = mix(c, c * 0.84, hb);
+		// 下摆上沿一道细缝线
+		c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, aa4 * 1.2, abs(obj.y - hem_y - 0.006)));
 	}
-	vec2 w = obj.xy * 900.0 + obj.zy * 900.0;
-	c *= 1.0 + sin(w.x) * sin(w.y) * weave;
-	// 顶点色是「窝」：用带暖紫的染色压暗代替死灰乘法（关节、领口、裙褶）
+	// 斜纹棉布，丝线恰好到像素宽就收起来，防止角色走动时闪。织纹以衣片为坐标。
+	if (weave > 0.0) {
+		vec2 uv = vec2(obj.x + obj.z * 0.67, obj.y);
+		vec2 w = vec2(uv.x + uv.y * 0.57, uv.y - uv.x * 0.18) * 1370.0;
+		float detail = 1.0 - smoothstep(1.4, 4.9, length(fwidth(w)));
+		float twill = 0.42 * cos(w.x) + 0.58 * cos(w.y) * sin(w.x * 0.5);
+		c *= 1.0 + weave * (twill * detail + 0.58 * (noise(uv * 96.0) - 0.5));
+	}
+	// 顶点色是「窝」：关节、领口底下、裙褶里压暗一点（没有 SSAO，手办上色时这些地方都会扫一层暗）
 	if (hair < 0.5) {
-		vec3 ao_tint = mix(vec3(0.84, 0.78, 0.86), vec3(1.0), clamp(COLOR.r, 0.0, 1.0));
-		c *= mix(vec3(1.0), ao_tint * mix(0.86, 1.0, COLOR.r), crease);
+		c *= mix(1.0, COLOR.r, crease);
 	}
 	if (paper > 0.0) {
 		vec2 q = obj.xy * 60.0 + obj.zx * 37.0;
@@ -101,11 +125,11 @@ void fragment() {
 	}
 	if (hair > 0.5) {
 		// 头发：根上深、梢上浅一点（发丝透光），发束里头那面暗（有厚度）
-		vec3 d = normalize(obj - head_c + vec3(0.0, 1e-5, 0.0));
+		vec3 d = normalize(obj - head_c);
 		float lat = acos(clamp(d.y, -1.0, 1.0));
-		c *= mix(0.86, 1.16, smoothstep(0.8, 2.3, lat));
+		c *= mix(0.86, 1.2, smoothstep(0.8, 2.3, lat));
 		if (!FRONT_FACING) {
-			c *= 0.52;
+			c *= 0.5;
 		}
 	}
 	float l = dot(c, vec3(0.299, 0.587, 0.114));

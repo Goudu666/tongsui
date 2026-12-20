@@ -367,26 +367,32 @@ func _far_park() -> void:
 	# 远岸圆润小土坡（柔和日漫层次）
 	var hills := [[-10.0, -49.0, 14.0, 4.5], [10.0, -52.0, 18.0, 6.2], [29.0, -50.0, 16.0, 5.4], [46.0, -54.0, 18.0, 6.8]]
 	for h in hills:
-		bc("hill_far", Vector3(float(h[0]), float(h[3]) * 0.35, float(h[1])), Vector3(float(h[2]), float(h[3]), 10.0), 0.0, 0.0)
+		var mound := Kit.ellipsoid(Vector3(float(h[2]) * 0.84, float(h[3]) * 0.82, 7.0), 14, 6)
+		_tool("hill_far").append_from(mound, 0, Transform3D(Basis.IDENTITY, Vector3(h[0], -0.2, h[1])))
 	# 湖中石拱桥（X = 11.5..18.5, Z = -20.5，映在湖面上）
 	var brx := 14.5
 	var brz := -20.5
 	bx("granite", brx - 4.6, brx - 2.6, WY - 0.6, 0.35, brz - 1.25, brz + 1.25)
 	bx("granite", brx + 2.6, brx + 4.6, WY - 0.6, 0.35, brz - 1.25, brz + 1.25)
-	# 弧形桥面与石栏
-	for i in 12:
-		var t := (float(i) + 0.5) / 12.0
-		var u := (t - 0.5) * 2.0
-		var px := brx + u * 3.8
-		var py := WY + 0.55 + (1.0 - u * u) * 1.9
-		var slope := -u * 0.45
-		bc("granite", Vector3(px, py, brz), Vector3(0.76, 0.34, 2.3), 0.0, 0.0)
-		bc("granite", Vector3(px, py + 0.56, brz + 1.05), Vector3(0.74, 0.72, 0.14), 0.0, 0.0)
-		bc("granite", Vector3(px, py + 0.56, brz - 1.05), Vector3(0.74, 0.72, 0.14), 0.0, 0.0)
-		if i % 3 == 0:
-			bx("granite", px - 0.1, px + 0.1, py + 0.15, py + 1.02 + absf(slope) * 0.1, brz + 0.96, brz + 1.16)
-	# 桥连远岸的小堤坝
-	bx("grass_far", brx - 0.8, brx + 0.8, WY - 0.4, 0.42, -36.5, brz - 1.0)
+	# 沿拱顶的切线铺桥面。两条引堤分别落在桥墩上，桥洞下留给水面。
+	for side in [-1.0, 1.0]:
+		var end_x: float = brx + side * 3.8
+		bx("granite", end_x - 0.82, end_x + 0.82, WY - 0.4, 0.41, -36.5, brz - 1.0)
+		bx("park_slab", end_x - 0.71, end_x + 0.71, 0.41, 0.46, -36.5, brz - 1.0)
+	var last := Vector3(brx - 3.8, 0.28, brz)
+	for i in range(1, 17):
+		var u := i / 8.0 - 1.0
+		var point := Vector3(brx + u * 3.8, 0.28 + (1.0 - u * u) * 1.36, brz)
+		var span := point - last
+		var mid := last.lerp(point, 0.5)
+		var slope := Basis(Vector3.BACK, atan2(span.y, span.x))
+		Kit.box_into(_tool("granite"), Vector3(span.length() + 0.025, 0.42, 2.4), Transform3D(slope, mid))
+		for rail_z in [brz + 1.08, brz - 1.08]:
+			var at := Vector3(mid.x, mid.y + 0.8, rail_z)
+			Kit.box_into(_tool("granite"), Vector3(span.length() + 0.025, 0.11, 0.14), Transform3D(slope, at))
+			bc("granite", Vector3(point.x, point.y + 0.54, rail_z), Vector3(0.11, 0.76, 0.11))
+		last = point
+
 
 
 # ======================================================================
@@ -502,7 +508,7 @@ func _lake_water() -> void:
 	_water_mat.set_shader_parameter("murk", Color("#2a7073"))
 	_water_mat.set_shader_parameter("bank_col", Color("#223b2f"))
 	_water_mat.set_shader_parameter("far_z", LAKE_FAR)
-	_water_mat.set_shader_parameter("refl", 1.48)
+	_water_mat.set_shader_parameter("refl", 0.80)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(76.0, 38.0)
 	var mi := MeshInstance3D.new()
@@ -657,6 +663,7 @@ func tick(delta: float, cam_x: float) -> void:
 		kn.rotation.z = sin(_t * 1.5 + ph2) * 0.09
 	# 同步湖水天色（空安全：无 stage 或无 sky 时不报错）
 	if stage != null and _water_mat != null and stage.sky != null:
-		var sk: ProceduralSkyMaterial = stage.sky
-		_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
-		_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
+		var sk: ShaderMaterial = stage.sky
+		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
+		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
+		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))

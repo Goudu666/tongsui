@@ -8,8 +8,8 @@ extends Node2D
 ## world_view 把它挂在 street 上（set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
 
 const P := preload("res://scripts/ui/palette.gd")
-const Bubble := preload("res://scripts/world/bubble.gd")
-const Overlay := preload("res://scripts/world/overlay.gd")
+const Bubble := preload("res://scripts/ui/bubble.gd")
+const Overlay := preload("res://scripts/ui/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
 const INDEX_PATH := "res://art/folks/index.json"
 const WALK_PATH := "res://art/folks/walkers.png"
@@ -321,9 +321,16 @@ class Folk extends Node2D:
 				if settled and absf(a.position.x - position.x) < GIVE_NEAR:
 					occupied = true
 					occ_x = a.position.x
-				if absf(a.position.x - position.x) < 320.0 and (str(a.action_label) != "" or a.asleep):
-					lift = 58.0
-		_lift = lerpf(_lift, lift, minf(1.0, delta * 6.0))
+				if absf(a.position.x - position.x) < 320.0:
+					# 搭话的尖儿离地 186。3D 小人的脸高一截，头顶还有招呼气泡。
+					var head: float = a._height() * (a.BODY_3D_K if host.body_3d else 1.0)
+					var room := 32.0 if host.body_3d else 16.0
+					if not a._bubbles.is_empty():
+						room += 72.0
+					elif str(a.action_label) != "" or a.asleep:
+						room += 50.0
+					lift = maxf(lift, minf(144.0, head + room - 186.0))
+		_lift = maxf(lift, lerpf(_lift, lift, minf(1.0, delta * 6.0)))
 		_settle = _settle + delta if occupied else 0.0
 		_away = 0.0 if occupied else _away + delta
 		if occupied and _settle > GIVE_WAIT and _give_side == 0.0:

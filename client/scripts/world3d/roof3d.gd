@@ -21,9 +21,9 @@ const STREET_Y := -9.3    ## 楼下街面（三层楼）
 const WATER_Y := -11.2
 const RIVER_NEAR := -22.0 ## 河畔里就在河边：楼下这条街过去就是河堤
 const RIVER_FAR := -112.0
-const BRIDGE_X := 24.0    ## 铁桥中线（人的右手边）
-const BRIDGE_W := 8.0
-const DECK_Y := -7.6
+const BRIDGE_X := 17.5    ## 铁桥中线（人的右手边）
+const BRIDGE_W := 7.0
+const DECK_Y := -8.4
 
 var sheets: Array = []    ## 晾的东西：MeshInstance3D（cloth_wave 材质）
 var birds: Array = []     ## [Node3D, 绕圈半径, 相位, 高, 速度, 翅膀两片]
@@ -38,7 +38,6 @@ var _lofts := {}          ## 放样的东西（圆树冠、凉席卷）按材质
 ## 楼顶多出来的几种材质（街上没有的）：[花纹, 主色, 第二色, 一块多大, 粗糙, 起伏, 脏, 颜色差, 金属]（同 MATS）
 const ROOF_MATS := {
 	"leaf": [0, "#5d8a3a", "#000000", Vector2.ONE, 0.8, 0.0, 0.0, 0.15, 0.0],
-	"leaf_far": [6, "#4d5e3e", "#000000", Vector2.ONE, 0.95, 0.6, 0.0, 0.2, 0.0],
 	"bridge": [0, "#2f5c4f", "#000000", Vector2.ONE, 0.62, 0.3, 0.0, 0.0, 0.0],
 }
 
@@ -91,7 +90,14 @@ func _commit_lofts() -> void:
 		st.generate_normals()
 		var mi := MeshInstance3D.new()
 		mi.mesh = st.commit()
-		mi.material_override = _mat(key)
+		if key == "leaf_far":
+			var crowns := ShaderMaterial.new()
+			crowns.shader = FOLIAGE
+			crowns.set_shader_parameter("distant", true)
+			mi.material_override = crowns
+			_foliage.append([mi, crowns, "huai"])
+		else:
+			mi.material_override = _mat(key)
 		mi.name = "loft_" + key
 		add_child(mi)
 	_lofts = {}
@@ -128,9 +134,13 @@ func _roof() -> void:
 	bx("tar", -16.0, 14.0, -0.08, 0.0, PT, 14.0)
 	for k in 9:
 		var z := 1.2 + k * 1.45
-		bx("tar", -16.0, 14.0, 0.0, 0.012, z, z + 0.06)
+		bx("tar", -16.0, 14.0, -0.03, 0.012, z, z + 0.06)
 	# 雨水口、几块压油毡的砖
-	cyl("metal", Vector3(1.0, 0.0, 0.5), 0.12, 0.12, 0.02, 12)
+	cyl("metal", Vector3(1.0, 0.0, 0.5), 0.12, 0.12, 0.02, 16)
+	cyl("rubber", Vector3(1.0, 0.02, 0.5), 0.103, 0.103, 0.003, 16)
+	for j in range(-2, 3):
+		var half := 0.104 - absi(j) * 0.014
+		bx("stone", 1.0 - half, 1.0 + half, 0.023, 0.03, 0.493 + j * 0.035, 0.507 + j * 0.035)
 	for p in [Vector3(-2.6, 0, 1.4), Vector3(-2.35, 0, 1.55), Vector3(6.1, 0, 2.2), Vector3(-6.4, 0, 0.9)]:
 		bc("brick", p + Vector3(0, 0.035, 0), Vector3(0.24, 0.065, 0.115), _rng.randf() * PI)
 	# 楼身往下（从楼顶上看不到，只挡一挡阴影、雾）
@@ -213,7 +223,7 @@ func _scallions() -> void:
 ## 两个书包：放学直接上的楼顶，书包靠着墙根一扔（绿的是他的、红的是她的）。
 ## 鼓鼓囊囊的圆角包身 + 前兜 + 顶上的提手 + 一根垂下来的背带，不是方块
 func _bags() -> void:
-	for b in [[1.62, Color("#2f6b5c"), 0.2], [3.55, Color("#b8424f"), -0.25]]:
+	for b in [[1.62, Color("#438976"), 0.2], [3.55, Color("#d85d61"), -0.25]]:
 		var x: float = b[0]
 		var c: Color = b[1]
 		var yaw: float = b[2]
@@ -228,16 +238,38 @@ func _bags() -> void:
 		bag.mesh = st.commit()
 		var m: ShaderMaterial = (_mat("goods") as ShaderMaterial).duplicate()
 		m.set_shader_parameter("col_a", c)
+		m.set_shader_parameter("pattern", 12)
+		m.set_shader_parameter("relief", 0.7)
 		m.set_shader_parameter("rough", 0.85)
 		bag.material_override = m
 		# 往墙上一靠：底在地上，顶歪向墙
 		bag.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -0.3), Vector3(x, 0.0, PT + 0.2))
 		add_child(bag)
+		var shade := Kit.blob_shadow(0.62, 0.48, 0.74)
+		shade.position = Vector3(x, 0.004, PT + 0.22)
+		add_child(shade)
 		var xf := bag.transform
 		# 提手、拉链、背带（深一点的织带色）
 		tube("rubber", PackedVector3Array([xf * Vector3(-0.05, 0.4, 0.0), xf * Vector3(0.0, 0.46, 0.0), xf * Vector3(0.05, 0.4, 0.0)]), 0.01, 4)
-		tube("metal", PackedVector3Array([xf * Vector3(-0.1, 0.205, 0.124), xf * Vector3(0.0, 0.212, 0.127), xf * Vector3(0.1, 0.205, 0.124)]), 0.004, 3)
-		tube("rubber", PackedVector3Array([xf * Vector3(-0.12, 0.36, -0.06), xf * Vector3(-0.17, 0.14, 0.12), xf * Vector3(-0.1, 0.01, 0.24)]), 0.012, 4)
+		# 前兜的拉链顺着包肚子走，弧形滚边、两排车线和拉片。
+		var zip := PackedVector3Array()
+		var trim := PackedVector3Array()
+		for j in 15:
+			var a := (float(j) / 14.0 - 0.5) * 2.6
+			zip.append(xf * Vector3(0.126 * sin(a), 0.189 + 0.014 * cos(a), 0.082 + 0.046 * cos(a)))
+			trim.append(xf * Vector3(0.174 * sin(a), 0.274, 0.089 * cos(a)))
+		tube("metal", zip, 0.0045, 5)
+		tube("paint", trim, 0.0045, 5)
+		for sign_x in [-1, 1]:
+			var welt := PackedVector3Array()
+			for v in [Vector3(0.12, 0.04, 0.049), Vector3(0.132, 0.21, 0.061), Vector3(0.122, 0.33, 0.058), Vector3(0.091, 0.385, 0.048), Vector3(0, 0.417, 0.032)]:
+				welt.append(xf * Vector3(v.x * sign_x, v.y, v.z))
+			tube("rubber", welt, 0.003, 4)
+		bc("metal_white", xf * Vector3(-0.074, 0.18, 0.125), Vector3(0.012, 0.044, 0.007), yaw, -0.3)
+		bc("paint", xf * Vector3(0.027, 0.119, 0.126), Vector3(0.077, 0.038, 0.006), yaw, -0.3)
+		bc("sign_red", xf * Vector3(0.014, 0.119, 0.131), Vector3(0.043, 0.01, 0.003), yaw, -0.3)
+		tube("rubber", PackedVector3Array([xf * Vector3(-0.12, 0.36, -0.06), xf * Vector3(-0.17, 0.14, 0.12), xf * Vector3(-0.1, 0.01, 0.24)]), 0.013, 5)
+		bc("metal", xf * Vector3(-0.14, 0.09, 0.177), Vector3(0.033, 0.022, 0.019), yaw, -0.3)
 
 
 ## 鸽子棚（文风手册 §10：楼顶是鸽子棚、晾衣绳、凉席）：在画面右边探进来一截，墙头那几只鸽子就是这儿养的。
@@ -379,15 +411,23 @@ func _riverside() -> void:
 	# 对岸河堤
 	bx("stone", -400.0, 400.0, WATER_Y - 2.0, WATER_Y + 2.0, RIVER_FAR - 4.0, RIVER_FAR)
 	bx("pavers", -400.0, 400.0, WATER_Y + 2.0, WATER_Y + 2.15, RIVER_FAR - 14.0, RIVER_FAR)
-	# 对岸一溜树（海绵团，不晃：太远）
-	# 圆顶的树冠一团挨一团、高矮胖瘦不一，有的两团挤在一起：远看是一溜起伏的树梢，不是一排方块，也不是一排棒棒糖
-	x = -260.0
-	while x < 300.0:
-		var r := _rng.randf_range(2.0, 3.8)
+	# 堤上是一排高低参差的树梢，轮廓分成几簇。树干底下留出光带，能看到后头的灯。
+	x = -180.0
+	while x < 240.0:
+		var r := _rng.randf_range(1.8, 3.2)
 		var tall := _rng.randf_range(0.9, 2.3)
 		var base := Vector3(x, WATER_Y + 2.15, RIVER_FAR - 7.0 + _rng.randf_range(-2.5, 2.5))
-		var lean := _rng.randf_range(-0.3, 0.3) * r
-		Kit.loft_into(_loft("leaf_far"), [[0.0, r * 0.5, r * 0.45], [r * 0.45, r * 0.92, r * 0.84], [r * (0.3 + tall * 0.35), r, r * 0.9, lean * 0.6], [r * (0.4 + tall * 0.62), r * 0.88, r * 0.8, lean], [r * (0.4 + tall * 0.86), r * 0.55, r * 0.5, lean * 1.3], [r * (0.4 + tall), r * 0.1, r * 0.1, lean * 1.4]], 13, true, true, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), base))
+		var lean := _rng.randf_range(-0.22, 0.22) * r
+		var phase := _rng.randf() * TAU
+		var ht := r * (0.5 + tall * 0.4)
+		cyl("trunk", base, 0.22, 0.13, ht, 5)
+		for i in 5:
+			var a := phase + i * 2.4
+			var p := base + Vector3(lean + cos(a) * r * 0.65, ht + r * 0.36 * sin(a * 3.0), sin(a) * r * 0.56)
+			var b := r * (0.48 + 0.14 * (1.0 + cos(a * 2.3)))
+			if i % 2 == 0:
+				tube("trunk", PackedVector3Array([base + Vector3.UP * ht * 0.36, p]), 0.082, 4, 0.035)
+			Kit.loft_into(_loft("leaf_far"), [[-b * 0.78, b * 0.3, b * 0.26], [-b * 0.4, b * 0.83, b * 0.8], [0.05, b, b], [b * 0.64, b * 0.77, b * 0.8, b * 0.14], [b * 0.88, b * 0.3, b * 0.33]], 7, true, true, Transform3D(Basis(Vector3.UP, a), p))
 		x += _rng.randf_range(2.6, 6.2) * (1.0 if _rng.randf() < 0.85 else 2.6)
 	# 对岸的路灯：一溜小亮点，各有一根灯杆，矮在树冠下面（不然浮在树上像一块块窗光）
 	x = -240.0
@@ -420,11 +460,11 @@ func _bridge() -> void:
 			var u := float(i) / panels
 			var y := DECK_Y + lerpf(4.2, 7.2, sin(u * PI))
 			pts_top.append(Vector3(sx, y, z))
-		tube("bridge", pts_top, 0.32, 6)
+		tube("bridge", pts_top, 0.18, 6)
 		tube("bridge", PackedVector3Array([Vector3(sx, DECK_Y + 0.2, z0), Vector3(sx, DECK_Y + 0.2, z1)]), 0.3, 6)
 		for i in panels + 1:
 			var a := Vector3(sx, DECK_Y + 0.2, lerpf(z0, z1, float(i) / panels))
-			tube("bridge", PackedVector3Array([a, pts_top[i]]), 0.18, 5)
+			tube("bridge", PackedVector3Array([a, pts_top[i]]), 0.12, 5)
 			if i < panels:
 				var b := pts_top[i + 1] if i < panels / 2 else pts_top[i]
 				var c := Vector3(sx, DECK_Y + 0.2, lerpf(z0, z1, float(i + (0 if i < panels / 2 else 1)) / panels))
@@ -434,7 +474,7 @@ func _bridge() -> void:
 					tube("bridge", PackedVector3Array([pts_top[i], Vector3(sx, DECK_Y + 0.2, lerpf(z0, z1, float(i + 1) / panels))]), 0.14, 5)
 		# 桁架上一串灯（傍晚亮起来）
 		for i in range(1, panels, 2):
-			var p: Vector3 = pts_top[i] + Vector3(-side * 0.25, -0.3, 0)
+			var p: Vector3 = pts_top[i] + Vector3(-side * 0.1, 0.28, 0)
 			bc("lamp", p, Vector3(0.4, 0.4, 0.4))
 	# 两片桁架顶上的横撑
 	for i in range(2, panels - 1, 2):
@@ -518,7 +558,10 @@ func _far_city() -> void:
 	for dx in [-0.6, 0.6]:
 		for dz in [-0.6, 0.6]:
 			tube("sign_red", PackedVector3Array([cr + Vector3(dx, 0, dz), cr + Vector3(dx, 38.0, dz)]), 0.09, 4)
-	tube("sign_red", PackedVector3Array([cr + Vector3(-26.0, 38.0, 0), cr + Vector3(9.0, 38.0, 0)]), 0.18, 4)
+	tube("sign_red", PackedVector3Array([cr + Vector3(-26.0, 38.0, 0), cr + Vector3(9.0, 38.0, 0)]), 0.25, 4)
+	tube("metal", PackedVector3Array([cr + Vector3(-21, 38, 0), cr + Vector3(0, 42, 0), cr + Vector3(8, 38, 0)]), 0.07, 4)
+	tube("metal", PackedVector3Array([cr + Vector3(-16, 38, 0), cr + Vector3(-16, 31, 0)]), 0.06, 4)
+	bc("metal", cr + Vector3(-16, 31, 0), Vector3(0.56, 0.75, 0.48))
 	bx("concrete", cr.x + 7.0, cr.x + 10.5, cr.y + 36.6, cr.y + 38.0, cr.z - 0.9, cr.z + 0.9)
 
 
@@ -602,7 +645,7 @@ func _pigeon(col: Color) -> Array:
 		pivot.position = Vector3(s * 0.05, 0.03, 0.0)
 		root.add_child(pivot)
 		var w := MeshInstance3D.new()
-		w.mesh = Kit.box(Vector3(0.26, 0.012, 0.13))
+		w.mesh = Kit.ellipsoid(Vector3(0.143, 0.01, 0.075), 8, 5)
 		w.material_override = m
 		w.position = Vector3(s * 0.13, 0, -0.01)
 		pivot.add_child(w)
@@ -618,11 +661,36 @@ func _pigeons() -> void:
 		var pg := _pigeon(cols[i])
 		var n: Node3D = pg[0]
 		n.scale = Vector3.ONE * 0.72
-		n.position = Vector3(float(at[i][0]), PH + 0.05, 0.0)
+		n.position = Vector3(float(at[i][0]), PH + 0.085, 0.0)
 		n.rotation.y = float(at[i][1]) + PI * 0.5
 		for w in pg[2]:
-			(w as Node3D).visible = false  # 收着翅膀（身子就是）
+			(w as Node3D).visible = false
+		# 折起的飞羽压住尾根，黑眼睛跟着头一起动。
+		var c: Color = cols[i]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for side in [-1.0, 1.0]:
+			var eye := MeshInstance3D.new()
+			eye.mesh = Kit.ellipsoid(Vector3(0.006, 0.008, 0.008), 7, 4)
+			eye.material_override = _mat("rubber")
+			eye.position = Vector3(side * 0.041, 0.005, 0.013)
+			pg[1].add_child(eye)
+			var wing := MeshInstance3D.new()
+			wing.mesh = Kit.ellipsoid(Vector3(0.024, 0.052, 0.117), 10, 6)
+			wing.position = Vector3(side * 0.054, 0.002, -0.039)
+			wing.rotation.x = -0.23
+			wing.material_override = Kit.mat(c.lerp(Color("#888797"), 0.32).lightened(0.08), 0.9)
+			n.add_child(wing)
+			var toe := Vector3(0.026 * side, -0.115, -0.004)
+			Kit.tube_into(st, PackedVector3Array([toe + Vector3(0.0, 0.072, 0.02), toe, toe + Vector3(0.0, 0.0, 0.069)]), 0.006, 5, 0.003)
+		var paws := MeshInstance3D.new()
+		paws.mesh = st.commit()
+		paws.material_override = Kit.mat(Color("#9f5e4c"), 0.86)
+		n.add_child(paws)
 		add_child(n)
+		var shade := Kit.blob_shadow(0.33, 0.19, 0.64)
+		shade.position = Vector3(n.position.x, PH + 0.002, 0)
+		add_child(shade)
 		perched.append([n, pg[1], _rng.randf() * TAU])
 
 

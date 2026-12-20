@@ -29,7 +29,7 @@ var SHADOW_GRACE_SECONDS = 10; // 掉线这么久之内不交给影子：切网�
  * - 旧客户端没法再用了：把 MIN_CLIENT_PROTOCOL 提到能用的最低版本，旧包会看到「请装新版」，而不是卡在看不懂的界面里
  * 剧情内容不走这个：内容有自己的指纹 CONTENT.version，客户端发现不一样会自己下载（content_get）。
  */
-var PROTOCOL_VERSION = 10; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
+var PROTOCOL_VERSION = 11; // 2：关口（上锁的选项）、日程、目标、属性进了 WORLD；schoolDay 没了  3：传承（老物件、再来一世），旧包可以忽略
 // 4：一天五段（WORLD 多了 slot / ready / playing，新消息 PASS / CANCEL）；放风筝小游戏（20 / 21）拿掉。旧包不会按「就这么过」，一段都过不去
 // 5：一张张横着的图（世界坐标按图分条，人只左右走，新消息 EXIT 走出口）。旧包画的还是原来那张大地图，对不上
 // 6：主线（EVENT 会是 content.story 里的事、带上了锁的选项；WORLD 多了 story 纸带）。旧包找不到主线事件，弹出来是空的
@@ -37,6 +37,7 @@ var PROTOCOL_VERSION = 10; // 2：关口（上锁的选项）、日程、目标�
 // 8：点位是一张菜单（ACT 可以带 action，点的是菜单上哪一件）。旧包不带，做的是菜单头一件，和原来一样
 // 9：WORLD 只发变了的那几栏（带 dl，见 worldDelta）。只发给报了 9 的安装包，旧包照旧回回收整份
 // 10：要两个人同时动手的事（新消息 TANDEM，WORLD 的 event 多了 tandem、多了 early）。旧包不认：它那个座位由服务器跟着数，照样过得去
+// 11：街上打招呼（33 EMOTE），旧包不收。不进存档、不影响日子怎么过。
 var MIN_CLIENT_PROTOCOL = 6;
 /** 从这个协议版本起，安装包才认识传承的消息（31 AGAIN）。和 protocol.gd 的 LEGACY_SINCE 是同一个数 */
 var LEGACY_SINCE_PROTOCOL = 3;
@@ -46,6 +47,7 @@ var MENU_SINCE_PROTOCOL = 8;
 var WORLD_DELTA_SINCE_PROTOCOL = 9;
 /** 从这个协议版本起，安装包认要两个人同时动手的事（32 TANDEM）。和 protocol.gd 的 TANDEM_SINCE 是同一个数 */
 var TANDEM_SINCE_PROTOCOL = 10;
+var EMOTE_SINCE_PROTOCOL = 11;
 /** 认增量的安装包每隔这么多回 WORLD 收一回整份（5 秒）：万一哪一回没并上，最多错这么久 */
 var WORLD_KEYFRAME_EVERY = 25;
 var CONTENT_CHUNK = 48000; // content_get 一次回多少个字符：整份内容约 17 万字符，分几次取，不撞单条消息的大小上限
@@ -71,9 +73,10 @@ var OP = {
   ECHO: 30, // c→s { turn, optionId } 回话：补答影子替我选过的默契事件；optionId 为 null 是「不提了」
   AGAIN: 31, // c→s { yes } 一世走完以后：再来一世（false 是收回）  s→c { again: { qing, mei } } 谁点了；两人都点了改发 SNAPSHOT
   TANDEM: 32, // c→s { grip: 0 | 1 | null } 攥住一头 / 松手，或 { tap: true, t } 点一下（t 是安装包估的房间时刻，秒）  s→c { role, grip } | { role, tap, round } | { miss, round } | { bump, grip } 马上转给两边（tandem.ts）
+  EMOTE: 33, // c→s { kind }，s→c { role, kind, map, x, tick } 街上打招呼（emote.ts）
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE];
 
 interface LifelineRecord {
   id: string;
@@ -908,6 +911,55 @@ var matchLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logge
   }
 };
 
+// 街上打招呼。跟走路、做事用两只钟：只认房间的 tick，不碰游戏里的分钟、随机数、感情和长卷。
+interface LifelineMatch {
+  lastEmoteTick?: { [R in Role]?: number };
+  emoteReply?: { at: number; kind: string; turn: number; sessionId: string };
+}
+
+var EMOTE_KINDS = ["wave", "joy", "shy", "five", "sad", "beckon"];
+
+/** 只取服务器这一刻的人和位置，自己也收到同一份回执。换了连接也按原座位限速。 */
+function emoteShow(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, kind: string): boolean {
+  var life = s.record.life!;
+  if (life.phase !== "life" || !life.world || !life.persons || !life.persons.qing.alive || !life.persons.mei.alive) return false;
+  var a = life.world.actors[role];
+  if (!a || a.asleep) return false;
+  var scene = worldSceneAt(CONTENT, a.y);
+  if (!scene) return false;
+
+  var last = s.lastEmoteTick || (s.lastEmoteTick = {});
+  var prev = last[role];
+  if (prev !== undefined && s.tick - prev < 2 * TICK_RATE) return false;
+  last[role] = s.tick;
+  sendSince(d, s, EMOTE_SINCE_PROTOCOL, OP.EMOTE, { role: role, kind: kind, map: scene.id, x: a.x, tick: s.tick });
+  return true;
+}
+
+function emoteSend(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, kind: unknown, sender: nkruntime.Presence | null): void {
+  if (typeof kind !== "string" || EMOTE_KINDS.indexOf(kind) < 0) {
+    sendError(d, sender, "这个手势没看懂");
+    return;
+  }
+  if (!sender || (s.protocols[role] || 0) < EMOTE_SINCE_PROTOCOL || !emoteShow(d, s, role, kind)) return;
+
+  // 一个人过（网页和联机共用）：叫一声、招手、击掌都搭理，别的偶尔应一声。等八拍，免得两只手同时举起来。
+  if (s.record.solo === lifeOther(role) && (kind === "wave" || kind === "beckon" || kind === "five" || s.tick % 3 === 0)) {
+    var answer = kind === "five" || kind === "joy" ? kind : "wave";
+    s.emoteReply = { at: s.tick + 8, kind: answer, turn: s.record.life!.turn, sessionId: sender.sessionId };
+  }
+}
+
+function emoteAnswer(d: nkruntime.MatchDispatcher, s: LifelineMatch): void {
+  var pending = s.emoteReply;
+  if (!pending || s.tick < pending.at) return;
+  delete s.emoteReply;
+  var pal = s.record.solo;
+  if (!pal || s.record.life!.turn !== pending.turn) return;
+  var human = s.presences[lifeOther(pal)];
+  if (human && human.sessionId === pending.sessionId) emoteShow(d, s, pal, pending.kind);
+}
+
 /**
  * 一条房间消息（客户端发来的，或者电脑陪着的座位想做的）：按消息号交给规则。
  * sender 是真人的连接；电脑的座位是 null（出错不用回话，TA 下一跳自己换主意）
@@ -973,6 +1025,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
     if (echo.error) sendError(dispatcher, sender, echo.error);
     if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
+  } else if (op === OP.EMOTE) {
+    emoteSend(dispatcher, state, role, body.kind, sender);
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;
@@ -1030,6 +1084,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     if (!current || current.sessionId !== msg.sender.sessionId) continue;
     roomHandle(nk, logger, dispatcher, state, role, msg.opCode, body, msg.sender);
   }
+
+  if (state.emoteReply) emoteAnswer(dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals) {

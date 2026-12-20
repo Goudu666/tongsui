@@ -1,0 +1,224 @@
+# 借伞。小学门口借一把，长大后在早点铺借给别人。
+# 两次同框，各人记住自己挑的那件事。错位也往下走，后来两人碰见的事也能不一样。
+#   门后那把伞 → 少年帮着补伞 / 跑腿。错过少年的事，长大还能在早点铺碰上。
+#   早点铺 → 留伞在铺里 / 送人回去 → 挂低一排 / 一路送到家。
+# 校门口放宽到傍晚以后，放学还得帮家里、上课的孩子也赶得上。
+
+- id: um_school
+  kind: mirror
+  stage: childhood
+  where: school
+  when: [930, 1260]
+  seasons: [spring, summer, autumn]
+  weight: 4
+  requires: { minAge: 7, maxAge: 11 }
+  hint: 雨点打得窗台直响。
+  title: 伞上一个眼
+  text: 传达室门后就剩一把大黑伞。大爷摘下来撑开，伞上一个圆眼，漏下来的雨正好滴在你俩中间。
+  options:
+    - id: share
+      text: 一人架着一边走
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -3 }, flags: [rx_um_borrow, rx_um_hole] }
+    - id: relay
+      text: 送对门回去，再跑回来还
+      tags: [responsible]
+      effects: { self: { body: 0.4, energy: -9 }, other: { mood: 3 }, flags: [rx_um_borrow, rx_um_trip], learn: { run: 1 } }
+    # 两个人不会都抽到裁缝家，只有一人能选这条。
+    - id: patch
+      text: 拿回家，找块零头布补上
+      requires: { flags: [fam_tailor] }
+      tags: [patient]
+      effects: { self: { mind: 0.4, charm: 0.3, energy: -4 }, flags: [rx_um_borrow, rx_um_hole] }
+  resonance:
+    share:
+      text: 伞一歪，雨就顺着一个人的脖子往里灌。走到家，两个人学会了迈同一只脚。
+      memory: 同一只脚
+      bond: { sync: 3, close: 2 }
+    relay:
+      text: 都说自己去还。到了楼门口，谁也没撒手，又一块儿跑回了学校。大爷给你俩找了两条毛巾。
+      memory: 跑了个来回
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 你俩走走停停。走到楼门口，一边的裤腿湿到膝盖，另一边的书包湿了半截。
+    bond: { close: 0 }
+
+- id: um_patch
+  kind: solo
+  stage: teen
+  weight: 9
+  requires: { minAge: 13, flags: [rx_um_hole] }
+  title: 一小块天
+  text: 小学传达室的大爷晒伞。那把大黑伞一撑开，地上一个小亮点。大爷说，补了多少回，一开一合又崩了。
+  options:
+    - id: fold
+      text: 半收着伞，留点余量再缝
+      tags: [patient]
+      effects: { self: { mind: 0.4, energy: -5 }, flags: [rx_um_mend] }
+    - id: cloud
+      text: 凑到伞下，看那眼里过云
+      tags: [solitude]
+      effects: { self: { mood: 6, energy: 3 } }
+    - id: spare
+      text: 买把新的给大爷
+      cost: 3
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 4 } }
+
+- id: um_round
+  kind: solo
+  stage: teen
+  weight: 9
+  requires: { minAge: 13, flags: [rx_um_trip] }
+  title: 还伞的路
+  text: 小学传达室的大爷隔着马路招呼你。又一场雨，门后空了，伞都借到河畔里去了。
+  options:
+    - id: fetch
+      text: 挨门跑一趟，把伞收回来
+      tags: [responsible]
+      effects: { self: { charm: 0.4, energy: -9 }, flags: [rx_um_doors], learn: { run: 1 } }
+    - id: lend
+      text: 先把手里这把留下
+      tags: [gentle]
+      effects: { self: { body: 0.2, mood: 3, energy: -4 } }
+    - id: race
+      text: 跑一圈，赶在放学前送齐
+      requires: { flags: [sk_run] }
+      lock: 还没练过长跑
+      tags: [competitive]
+      effects: { self: { body: 0.5, charm: 0.2, mood: 5, energy: -6 }, flags: [rx_um_doors] }
+
+- id: um_shop
+  kind: mirror
+  stage: young
+  where: breakfast
+  weight: 10
+  requires: { minAge: 19, flags: [rx_um_borrow] }
+  hint: 铺门口挤满了躲雨的。
+  title: 谁的伞
+  text: 两个小学生挤在早点铺门后，仰着脸数伞。数到第三把，扭头问你俩：「这把有人用吗？」
+  options:
+    - id: hook
+      text: 摘一把给他们，明天送回
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 3 }, flags: [rx_um_hook] }
+    - id: see
+      text: 问住几门，顺路送过去
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -6 }, flags: [rx_um_walk] }
+    - id: sign
+      text: 蘸墨写块牌子「只管拿」
+      requires: { flags: [sk_brush] }
+      lock: 还没练好字
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 5, energy: -3 }, flags: [rx_um_hook] }
+    - id: seam
+      text: 把漏的那把补好也借出去
+      requires: { flags: [rx_um_mend] }
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 5, energy: -4 }, flags: [rx_um_hook] }
+    - id: gather
+      text: 送一趟，顺手再收几把来
+      requires: { flags: [rx_um_doors] }
+      tags: [adventure]
+      effects: { self: { charm: 0.4, body: 0.2, energy: -7 }, flags: [rx_um_walk] }
+  resonance:
+    hook:
+      text: 一人摘了一把。两个孩子撑开一把，另一把又递回来：「我俩住对门。」
+      memory: 递回来的伞
+      bond: { sync: 3, close: 2 }
+    see:
+      text: 小的举伞，大的扶着。你俩在后头跟着走，不知不觉迈的是同一只脚。
+      memory: 后头那两双脚
+      bond: { sync: 3, close: 2 }
+    sign:
+      text: 找了两块板，一人写了一块。一个挂在门外，一个挂在门里，走哪头都看得见。
+      memory: 只管拿
+      bond: { sync: 3, close: 2 }
+    seam:
+      text: 都去找针。老板娘递来两根，线就一根，一个人穿好了，递给另一个。
+      memory: 两根针一根线
+      bond: { sync: 2, close: 2 }
+    gather:
+      text: 你俩分头走。回来一数，借出去四把，收回来五把。
+      memory: 多收了一把
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 伞下伸出来两只小手，一只往东边指，一只往西边指。你俩一看，得走两趟。
+    bond: { close: 0 }
+
+- id: um_nail
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, flags: [rx_um_hook] }
+  title: 够不着
+  text: 老板娘托你给早点铺钉牢那排伞钩。你蹲下去捡钉子，底下半扇门，密密麻麻全是小鞋印。
+  options:
+    - id: low
+      text: 叫个孩子来比着，钉低一排
+      tags: [patient]
+      effects: { self: { mind: 0.3, energy: -4 }, flags: [rx_um_low] }
+    - id: stool
+      text: 照旧钉牢，搬个脚凳来
+      tags: [responsible]
+      effects: { self: { body: 0.2, mood: 3 }, flags: [rx_um_stool] }
+
+- id: um_fetch
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, flags: [rx_um_walk] }
+  title: 大人借伞
+  text: 大雨把你困在早点铺门口。两个小学生撑一把伞，回过头问你：「住几门？我们顺路。」
+  options:
+    - id: stoop
+      text: 猫下腰，挤到伞底下去
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 6 } }
+    - id: lift
+      text: 接过伞，让他俩腾出手吃早点
+      tags: [responsible]
+      effects: { self: { body: 0.3, energy: -4 } }
+    - id: stay
+      text: 等雨小，叫他们先走
+      tags: [solitude]
+      effects: { self: { energy: 5, hunger: -5 } }
+
+- id: um_low
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [rx_um_low] }
+  title: 下头那排
+  text: 胳膊抬不高了。早点铺的伞，下头那排正好。
+  options:
+    - id: borrow
+      text: 取两把，送一把到传达室
+      tags: [gentle]
+      effects: { self: { charm: 0.2, energy: -4, mood: 2 } }
+    - id: take
+      text: 挑把最轻的
+      tags: [patient]
+      effects: { self: { energy: 4, mood: 3 } }
+    - id: short
+      text: 给最矮的孩子留一把
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 4 } }
+
+- id: um_stool
+  kind: solo
+  stage: old
+  weight: 10
+  requires: { minAge: 61, flags: [rx_um_stool] }
+  title: 门后的脚凳
+  text: 脚凳还在早点铺门后。凳上坐着个等雨停的老人。
+  options:
+    - id: spare
+      text: 借把伞递给他
+      tags: [gentle]
+      effects: { self: { charm: 0.3, energy: -3 } }
+    - id: sit
+      text: 搬个凳子挨着他坐下
+      tags: [patient]
+      effects: { self: { energy: 6, mood: 3 } }

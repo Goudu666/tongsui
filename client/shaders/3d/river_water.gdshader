@@ -1,7 +1,7 @@
 shader_type spatial;
 // 海河 / 公园湖 / 大海的水（river3d、park3d、seaside3d）：
 // 去掉容易产生斜向硬条纹锯齿的尖锐定向正弦波，换成按距离衰减的多层有机波纹（无 sin 哈希，保持移动端精度安全）；
-// 新增新海诚式水面星芒高光（きらきら）：白天清澈银金碎光、黄昏暖金玫瑰、夜晚化作柔和路灯倒影波光；
+// 新增水面星芒高光（きらきら）：白天清澈银金碎光、黄昏暖金玫瑰、夜晚化作柔和路灯倒影波光；
 // 完整保留冰面裂纹、雨滴涟漪、对岸柔影与 Fresnel 天色反射。
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 
@@ -9,13 +9,13 @@ global uniform float g_night;
 global uniform float g_snow;
 global uniform float g_wet;
 
-uniform vec3 deep : source_color = vec3(0.075, 0.095, 0.08);   // 近处往下看：深绿褐
-uniform vec3 murk : source_color = vec3(0.2, 0.22, 0.16);      // 浑一点的地方
+uniform vec3 deep : source_color = vec3(0.025, 0.19, 0.23);   // 近处往下看：深绿褐
+uniform vec3 murk : source_color = vec3(0.035, 0.29, 0.31);      // 浑一点的地方
 uniform vec3 sky_hor : source_color = vec3(0.78, 0.84, 0.9);   // 天边色（stage3d 的天，每帧更新）
 uniform vec3 sky_top : source_color = vec3(0.32, 0.52, 0.82);  // 天顶色
 uniform vec3 bank_col : source_color = vec3(0.16, 0.17, 0.16); // 对岸楼群、树的倒影
 uniform float far_z = -62.0;    // 对岸河堤在哪
-uniform float refl = 1.35;      // 天光倒影多亮
+uniform float refl = 0.95;      // 天光倒影多亮
 // 新增可选参数（默认值保持 river3d.gd 零改动兼容）
 uniform vec3 sun_dir = vec3(0.3, 0.5, -0.8);
 uniform vec3 glint_col : source_color = vec3(1.0, 0.94, 0.78);
@@ -102,22 +102,22 @@ void fragment() {
 	float m = noise(wpos.xz * 0.12 + vec2(t * 0.02, 0.0));
 	vec3 body = mix(deep, murk, smoothstep(0.35, 0.9, m) * 0.58);
 
-	// 新海诚式水面星芒高光（きらきら）：横向细碎银金光斑，随天色自适配黄昏玫瑰与夜晚灯影
+	// 水面星芒高光（きらきら）：横向细碎银金光斑，随天色自适配黄昏玫瑰与夜晚灯影
 	float warm_sky = clamp((sky_hor.r - sky_hor.b) * 1.8, 0.0, 1.0);
 	vec3 auto_glint = mix(vec3(1.0, 0.97, 0.90), vec3(1.0, 0.76, 0.52), warm_sky);
 	auto_glint = mix(auto_glint, vec3(1.0, 0.84, 0.62), g_night);
 	vec3 gcol = mix(auto_glint, glint_col, 0.30);
 
 	vec3 sd = length(sun_dir) > 0.001 ? normalize(sun_dir) : vec3(0.3, 0.5, -0.8);
-	float align = max(dot(R, sd), 0.0);
-	float sun_band = pow(max(align, 0.0001), 16.0) * 0.42 + pow(max(align, 0.0001), 170.0) * 1.25;
+	float facing_sun = max(dot(R, sd), 0.0);
+	float sun_band = pow(max(facing_sun, 0.0001), 16.0) * 0.42 + pow(max(facing_sun, 0.0001), 170.0) * 1.25;
 	vec2 sp1 = wpos.xz * vec2(1.15, 5.2) + vec2(-t * 0.52, t * 0.24);
 	vec2 sp2 = wpos.xz * vec2(2.3, 9.4) + vec2(-t * 0.32, -t * 0.40);
 	float s_mix = noise(sp1) * 0.60 + noise(sp2) * 0.46;
 	float twinkle = smoothstep(0.70, 0.94, s_mix);
 	float kirakira = smoothstep(0.78, 0.96, s_mix) * fres * 0.30 * att_far;
 	float glint_vis = (1.0 - g_wet * 0.65) * mix(1.0, 0.38, g_night) * (1.0 - ice * 0.92) * sparkle_k;
-	vec3 sparkles = gcol * (sun_band * (0.28 + twinkle * 1.45) + kirakira) * glint_vis * (0.45 + 0.55 * att_far);
+	vec3 sparkles = gcol * (sun_band * (0.042 + twinkle * 1.06) + kirakira) * glint_vis * (0.45 + 0.55 * att_far);
 
 	// 冰：灰白、有一道道裂纹；下雪了盖白（没结冰不算）
 	vec3 icec = vec3(0.0);
@@ -132,7 +132,9 @@ void fragment() {
 	}
 
 	ALBEDO = mix(body * (1.0 - fres), icec, ice);
-	EMISSION = sky * fres * refl * (1.0 - ice * 0.7) + sparkles;
+	float fleck = smoothstep(0.068, 0.086, g.y) * (1.0 - smoothstep(32.0, 60.0, dist));
+	EMISSION = sky * fres * refl * (1.0 - ice * 0.7) + sparkles
+		+ sky_hor * fleck * (1.0 - ice) * (1.0 - g_night) * 0.52;
 	ROUGHNESS = mix(0.08, 0.55, ice);
 	SPECULAR = mix(0.38, 0.2, ice);
 	METALLIC = 0.0;

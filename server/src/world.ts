@@ -734,6 +734,8 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   if (act.id === "letter" && !postApart(s, c, role)) return s.persons![lifeOther(role)].alive ? "TA 就在跟前，用不着写信" : "信寄不到了";
   if (act.id === "letter" && postWroteToday(s, role)) return "今天写过了";
   if (!act.quick && !act.duty && !act.sleep && worldTimeLeft(c, w, a) <= 0) return worldSpent(a, w.slot) > 0 ? "这一段的时间用完了" : "路上把这一段花掉了";
+  // 楼顶影戏班不能拿剩下五分钟换一场戏，时间不够不扣也不记
+  if (act.puppet && worldTimeLeft(c, w, a) + 1e-6 < act.minutes) return "不够演完这一回，下一段再来";
   var guestHere = meansNeedsHost(p, act);
   var broke = worldFeePaid(w, role, act.id) ? null : meansCantPay(s, role, act, guestHere); // 被带着做的看对门兜里（means.ts）；这一段付过进门钱的不再付
   if (broke) return broke;
@@ -760,7 +762,7 @@ function worldSameThing(s: LifeState, c: Content, a: Actor | null, b: Actor | nu
 }
 
 /** 搭伴的心情、亲近和那一句话：每种每天只给一次（成长的倍率每次都有）。给了返回日志 */
-function worldTogetherBonus(s: LifeState, c: Content, act: Action): LogEntry | null {
+function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: boolean): LogEntry | null {
   var w = s.world!;
   w.warm = true; // 今天走动过了：亲近不会淡（growth.ts）
   var key = "together:" + act.id;
@@ -779,7 +781,7 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action): LogEntry | n
   for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
   var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
-  s.log.push(entry);
+  if (!deferLog) s.log.push(entry); // 演出要先写上共同回忆，再整条写进长卷（Nakama 宿主数组）
   return entry;
 }
 
@@ -959,7 +961,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
-  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns));
+  lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns && !skillHas(p, act.learns)));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
   p.money += Math.round(Math.max(0, act.money) * times * 10) / 10;
@@ -984,8 +986,9 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   if (together) {
     if (run) joined = worldJoinLate(s, c, lifeOther(role), run);
     else b!.tgMin = (b!.tgMin || 0) + use;
-    entry = worldTogetherBonus(s, c, act);
+    entry = worldTogetherBonus(s, c, act, !!act.puppet);
   }
+  if (act.puppet) walked = puppetStep(s, c, role, act, entry);
   a.did = {
     n: ((a.did && a.did.n) || 0) + 1, a: act.id, l: act.label, f: f, t: t,
     s: worldStatsDiff(beforeStats, p), nd: worldNeedsDiff(beforeNeeds, p), m: Math.round((p.money - moneyBefore) * 10) / 10, tg: together,
@@ -1018,6 +1021,8 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   var p = s.persons![role];
   var sp = lifeFind(c.map.spots, spotId);
   var act = worldPickAction(s, c, role, sp, want).act!;
+  // 排戏这几道工序做完即换菜单（甚至会换对门那一份），不能把一整段预约在同一道工序上
+  if (act.puppet && !once) return { error: "戏得一场一场演", together: null };
   outsideSeen(s, worldSceneOf(c, sp), role); // 在那张图上做过事就算来过（影子直接到点位上，不走出口）
   a.x = sp.at[0];
   a.y = sp.at[1];
@@ -1185,7 +1190,7 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
   } else {
     var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
-    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns));
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns && !skillHas(p, act.learns)));
   }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上
@@ -1240,6 +1245,7 @@ function worldNeedsUse(c: Content): number {
 function worldShadowGo(s: LifeState, c: Content, role: Role, spot: Spot | null, want?: string): boolean {
   if (!spot || worldCanAct(s, c, role, spot.id, true, want)) return false;
   var pk = worldPickAction(s, c, role, spot, want).act;
+  if (pk && pk.puppet) return false; // 不替人挑戏班的路
   if (pk && meansNeedsHost(s.persons![role], pk)) return false; // 影子不被对门带着花钱（means.ts）
   var a = s.world!.actors[role]!;
   a.x = spot.at[0];

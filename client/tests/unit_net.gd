@@ -6,6 +6,13 @@ const ServerClock := preload("res://scripts/net/server_clock.gd")
 const Config := preload("res://scripts/net/config.gd")
 const LifelineClient := preload("res://scripts/net/lifeline_client.gd")
 
+class LocalRoom:
+	var sent: Array = []
+
+	func sendMsg(op: int, body: String) -> void:
+		sent.append([op, JSON.parse_string(body)])
+
+
 var fails := 0
 
 
@@ -78,6 +85,21 @@ func _init() -> void:
 	check(got.size() == 4 and lc._world.is_empty(), "还没见过整份就来了增量：不往外交（缺栏的一份会被当成事件没了），也不当成整份记下")
 	lc._on_message(Op.WORLD, JSON.stringify({"tick": 20, "minute": 483}))
 	check(got.size() == 5 and int(got[4].minute) == 483, "整份来了接着交")
+	# 街上打招呼：旧服不发；自己和对门都由服务器点名，不把手势当成 WORLD 存起来
+	lc.local = LocalRoom.new()
+	lc.match_id = "local-room"
+	var gestures: Array = []
+	lc.emote_received.connect(func(d: Dictionary) -> void: gestures.append(d))
+	lc.server_protocol = Op.EMOTE_SINCE - 1
+	lc.send_emote("wave")
+	check(not lc.can_emote() and lc.local.sent.is_empty(), "旧服不发招手")
+	lc.server_protocol = Op.VERSION
+	lc.send_emote("beckon")
+	check(lc.can_emote() and lc.local.sent == [[Op.EMOTE, {"kind": "beckon"}]], "只报手势")
+	check(gestures.is_empty(), "等服务器回话才招手")
+	lc._on_message(Op.EMOTE, JSON.stringify({"role": "mei", "kind": "beckon", "map": "street", "x": 130, "tick": 22}))
+	check(gestures.size() == 1 and gestures[0].role == "mei" and gestures[0].map == "street", "招呼转交给场景")
+	check(got.size() == 5 and int(lc._world.tick) == 20, "手势不混进 WORLD")
 	lc.free()
 
 	# 刚进房、快照还没到：不上报位置（断线时本地自己走出来的那一段，服务器没见过）

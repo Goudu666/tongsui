@@ -30,7 +30,7 @@
 - 冷却状态仅影响**当次在线连接体验**，不影响任何人生数值、随机数或结局，因此**不写入 `LifeState`**（保证 `arch.test.mjs` 存档往返校验不受影响）。
 - 冷却记录放在 `LifelineMatch` 连接态字段（例如 `lastEmoteTick?: { [R in Role]?: number }`，与现有的 `lastMoveTick` 同级，房间重开自然清零）：
   - 单角色最短间隔：**`20` tick（2.0 秒）**；超出频率直接丢弃（或回轻量提示，不刷屏）。
-  - 仅在 `life.phase === "life"` 且两人均在世时生效；单机模式（`solo`）下可由 `pal.ts` 以低概率自然回一个 `wave`（不触发事件、不改数值）。
+  - 仅在 `life.phase === "life"` 且两人均在世时生效；单机模式（`solo`）由 `main.ts` 在 8 个 tick 后回礼（不触发事件、不改数值）。
 - 不写 `LifeState`、不改 `WORLD` 增量 diff 字段、不占 `slot` 分钟、不改 `bond`（避免破坏平衡与旧机器人基准）。
 
 ### 1.3 客户端表现与「雨天共伞」视觉

@@ -209,7 +209,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 20, maxAge: 23, flags: [era_juan], notFlags: [dropout, vocational, work_early, army] }
+  requires: { minAge: 20, maxAge: 21, flags: [era_juan], notFlags: [dropout, vocational, work_early, army] }
   title: 占座
   text: 天不亮，图书馆门口排起了长队。占座的书码了一排，人还没到。
   options:

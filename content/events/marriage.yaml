@@ -475,7 +475,7 @@
   kind: solo
   stage: middle
   weight: 8
-  requires: { minAge: 33, maxAge: 45, flags: [kid_later], notFlags: [has_kid] }
+  requires: { minAge: 33, maxAge: 45, flags: [kid_later], notFlags: [has_kid], local: true }
   title: 红鸡蛋
   text: 楼下谁家孩子满月，挨门送了一兜红鸡蛋。你剥了一个，手指头染红了。
   options:

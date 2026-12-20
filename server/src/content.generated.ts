@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "12af388a7a82",
+ "version": "ac627d4ea12a",
  "events": [
   {
    "id": "m_rise",
@@ -5733,7 +5733,13 @@ var CONTENT: Content = {
     "minAge": 23,
     "maxAge": 29,
     "notFlags": [
-     "send_home"
+     "send_home",
+     "job_trade",
+     "job_odd",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
     ]
    },
    "title": "玻璃板底下",
@@ -5998,7 +6004,8 @@ var CONTENT: Content = {
     "maxAge": 55,
     "flags": [
      "job_desk"
-    ]
+    ],
+    "local": true
    },
    "title": "一兜苹果",
    "text": "楼下谁家孩子毕业了，他妈拎着一兜苹果来敲门，问你们单位还要不要人。",
@@ -6077,7 +6084,8 @@ var CONTENT: Content = {
     ],
     "notFlags": [
      "job_desk"
-    ]
+    ],
+    "local": true
    },
    "title": "门口的人",
    "text": "楼下谁家的孩子待业在家。他爸在楼道里等了你半天，开口先递烟：「听说你们那儿是托人进的？」",
@@ -6669,7 +6677,8 @@ var CONTENT: Content = {
     "maxAge": 44,
     "flags": [
      "kin_cold"
-    ]
+    ],
+    "local": true
    },
    "title": "没送到的请帖",
    "text": "表舅家孙子满月，请帖没送到你家。你是听楼下的人说的。",
@@ -6827,7 +6836,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "owe_street"
-    ]
+    ],
+    "local": true
    },
    "title": "轮到你了",
    "text": "当年带你去当学徒的那家搬家，楼里的年轻人都去搭把手。楼道里有人喊了你一声。",
@@ -8227,7 +8237,8 @@ var CONTENT: Content = {
     "flags": [
      "fam_breakfast"
     ],
-    "alone": false
+    "alone": false,
+    "local": true
    },
    "title": "鏊子第一声",
    "text": "天还黑着，楼下鏊子响了第一声。你在床上睁开眼，手腕自己转了半圈。",
@@ -8435,7 +8446,8 @@ var CONTENT: Content = {
     "minAge": 31,
     "flags": [
      "he_99"
-    ]
+    ],
+    "local": true
    },
    "title": "小马扎",
    "text": "楼道里有人坐着小马扎择韭菜。你走过去了，又退回来两步。",
@@ -11416,7 +11428,7 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 20,
-    "maxAge": 23,
+    "maxAge": 21,
     "flags": [
      "era_juan"
     ],
@@ -15320,7 +15332,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_ft_grind_watch"
-    ]
+    ],
+    "local": true
    },
    "title": "一块砖",
    "text": "家里的菜刀钝了，胡同口早没人喊磨剪子了。你在楼道里找了块砖，蹲下，照那人的样子磨。",
@@ -15399,7 +15412,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_ft_grind_water"
-    ]
+    ],
+    "local": true
    },
    "title": "磨出的弯",
    "text": "胡同口又有人喊磨剪子，是个年轻人。长凳还是那条，凳头的磨刀石磨出了一道弯。他朝楼上要碗水。",
@@ -15476,7 +15490,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_ft_grind_hone"
-    ]
+    ],
+    "local": true
    },
    "title": "指甲盖",
    "text": "楼下的年轻人拎着把菜刀上来。你磨完，拿刃在指甲盖上一刮。",
@@ -15549,7 +15564,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_ft_grind_bowl"
-    ]
+    ],
+    "local": true
    },
    "title": "寄放的长凳",
    "text": "磨剪子的那位摔伤了腿，把长凳寄在你家楼道里，说开春再来扛。凳头那块磨刀石，只剩一指厚。",
@@ -15727,7 +15743,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_ft_medal_back"
-    ]
+    ],
+    "local": true
    },
    "title": "收了一半的竿",
    "text": "河边钓鱼的老爷子胸口别着那枚奖章，红绸子新换过。他收竿收到一半，扶着腰直不起身。",
@@ -15806,7 +15823,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_ft_medal_kept"
-    ]
+    ],
+    "local": true
    },
    "title": "背面的字",
    "text": "收拾抽屉，翻出那枚奖章。背面的字现在认得了，是个人名。楼下收旧货的瞄了一眼，出了个价。",
@@ -15982,7 +16000,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_ft_medal_seat"
-    ]
+    ],
+    "local": true
    },
    "title": "那个孩子",
    "text": "钓鱼的老爷子走了。他女儿找到楼里，递过来那枚奖章：「他交代的，给河边那个孩子。」",
@@ -16819,7 +16838,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_ft_dict_back"
-    ]
+    ],
+    "local": true
    },
    "title": "再粘一道",
    "text": "楼下的孩子来借字典。你又粘了一道胶布，才递过去。",
@@ -19428,7 +19448,8 @@ var CONTENT: Content = {
     "maxAge": 51,
     "flags": [
      "rx_fh_road_stay"
-    ]
+    ],
+    "local": true
    },
    "title": "又换了一张",
    "text": "楼下告示栏换过好几茬了。你路过还是要站一站，招什么的都有，底下的电话条撕了一半。",
@@ -19571,7 +19592,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_fh_quota_try"
-    ]
+    ],
+    "local": true
    },
    "title": "晚上三节课",
    "text": "夜大念到第二年。白天上班，晚上三节课，下了课骑车回来，楼道灯早灭了。",
@@ -19726,7 +19748,8 @@ var CONTENT: Content = {
     "maxAge": 51,
     "flags": [
      "rx_fh_quota_gave"
-    ]
+    ],
+    "local": true
    },
    "title": "排队听来的",
    "text": "早点铺排着队，前头的人在说：谁家的谁念完夜大，评上了职称。你在后头听着，队往前挪了一步。",
@@ -26818,7 +26841,8 @@ var CONTENT: Content = {
     "notFlags": [
      "rx_ha_ch_kept"
     ],
-    "alone": false
+    "alone": false,
+    "local": true
    },
    "title": "走马",
    "text": "楼下树底下又摆开了一盘棋，下棋的换了一茬人。一个抬头看见你：「会走马吗？」",
@@ -28154,7 +28178,8 @@ var CONTENT: Content = {
     ],
     "notFlags": [
      "rx_ft_medal_seat"
-    ]
+    ],
+    "local": true
    },
    "title": "老地方",
    "text": "回家路上绕到海河边。老地方坐着个不认识的，浮漂往下一沉，他没动。",
@@ -28743,7 +28768,8 @@ var CONTENT: Content = {
     "notFlags": [
      "fam_breakfast"
     ],
-    "alone": false
+    "alone": false,
+    "local": true
    },
    "title": "价钱牌",
    "text": "早点铺换了块新价钱牌，字写好了，角上空着。老板娘把粉笔递给你：画个什么都行。",
@@ -28821,7 +28847,8 @@ var CONTENT: Content = {
     "flags": [
      "rx_hb_draw_put"
     ],
-    "alone": false
+    "alone": false,
+    "local": true
    },
    "title": "过秤",
    "text": "楼下收废品的过秤，从你家那捆旧报纸里抽出几张挂历，翻过来给你看：背面是铅笔画的人。",
@@ -36457,7 +36484,8 @@ var CONTENT: Content = {
     "maxAge": 29,
     "flags": [
      "rx_kr_nanny"
-    ]
+    ],
+    "local": true
    },
    "title": "前头那个人",
    "text": "早点铺排队，前头那人掏出个小本记了一笔菜钱，写的是字。她回头看了你半天：「你是……那个小的？」",
@@ -36550,6 +36578,10 @@ var CONTENT: Content = {
     "kidAge": [
      2,
      4
+    ],
+    "notFlags": [
+     "no_job",
+     "laid_off"
     ]
    },
    "title": "一级一级",
@@ -37352,7 +37384,8 @@ var CONTENT: Content = {
     "kidAge": [
      13,
      22
-    ]
+    ],
+    "local": true
    },
    "title": "手稳",
    "text": "孩子在职高学修车。礼拜天蹲在楼下给人换链条，下棋的老街坊看了半天，说：「手稳。」",
@@ -44374,7 +44407,8 @@ var CONTENT: Content = {
     ],
     "notFlags": [
      "has_kid"
-    ]
+    ],
+    "local": true
    },
    "title": "红鸡蛋",
    "text": "楼下谁家孩子满月，挨门送了一兜红鸡蛋。你剥了一个，手指头染红了。",
@@ -46523,7 +46557,8 @@ var CONTENT: Content = {
     "notFlags": [
      "rx_r4_cashout"
     ],
-    "alone": false
+    "alone": false,
+    "local": true
    },
    "title": "回迁新楼",
    "text": "回迁的新楼十八层。老街坊抓阄分楼层，对门那家抓到了九楼，你家在十四楼。",
@@ -52921,7 +52956,13 @@ var CONTENT: Content = {
      "fam_poor",
      "fam_rich",
      "dropout",
-     "work_early"
+     "work_early",
+     "job_trade",
+     "job_odd",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
     ]
    },
    "title": "一兜螃蟹",
@@ -53025,7 +53066,13 @@ var CONTENT: Content = {
     ],
     "notFlags": [
      "fam_cut",
-     "work_early"
+     "work_early",
+     "job_trade",
+     "job_odd",
+     "own_shop",
+     "own_stall",
+     "no_job",
+     "laid_off"
     ]
    },
    "title": "论筐卖",
@@ -54452,7 +54499,8 @@ var CONTENT: Content = {
     "flags": [
      "fam_kite",
      "fu_kite"
-    ]
+    ],
+    "local": true
    },
    "title": "五块钱一只",
    "text": "河边的风筝换成了塑料的，五块一只。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」",
@@ -58328,7 +58376,8 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 31,
-    "maxAge": 52
+    "maxAge": 52,
+    "local": true
    },
    "title": "车内胎",
    "text": "楼里几个半大孩子扛着车内胎往河边走，晒得后背发红，正从你家门前过。",
@@ -58408,7 +58457,8 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 20,
-    "maxAge": 29
+    "maxAge": 29,
+    "local": true
    },
    "title": "两口大锅",
    "text": "楼里有人家办事，请的厨子临时来不了。楼道里支起两口大锅，菜切好了，没人敢上手。",
@@ -58488,7 +58538,8 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 33,
-    "maxAge": 58
+    "maxAge": 58,
+    "local": true
    },
    "title": "一口冷锅",
    "text": "楼长的老伴住了院。傍晚你路过他家，门开着，他对着一口冷锅站着。",
@@ -58911,7 +58962,8 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 30,
-    "maxAge": 56
+    "maxAge": 56,
+    "local": true
    },
    "title": "一抽屉票据",
    "text": "小卖部的老板娘端着一抽屉票据来敲门：年底这账，她对了三遍，三个数。",
@@ -59477,7 +59529,8 @@ var CONTENT: Content = {
    "hint": null,
    "requires": {
     "minAge": 31,
-    "maxAge": 50
+    "maxAge": 50,
+    "local": true
    },
    "title": "裁好的红纸",
    "text": "三楼有人家娶媳妇。红纸裁好了铺在楼道的桌上，墨也倒了，几个人你推我、我推你，谁也不肯下笔。",
@@ -59984,7 +60037,8 @@ var CONTENT: Content = {
     "flags": [
      "fam_head",
      "head_keys"
-    ]
+    ],
+    "local": true
    },
    "title": "最后一串钥匙",
    "text": "老楼长爬不动楼了，把钥匙串放进你手心。胶布上的字都磨没了，只有最小那把「顶」还认得出。",
@@ -61389,7 +61443,8 @@ var CONTENT: Content = {
    "requires": {
     "flags": [
      "tal_owl"
-    ]
+    ],
+    "local": true
    },
    "title": "一宿没睡",
    "text": "你一宿没合眼，越熬越精神。天蒙蒙亮，楼下早点铺的灯先亮了：你还没睡，他们已经起了。",
@@ -69166,7 +69221,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_um_hook"
-    ]
+    ],
+    "local": true
    },
    "title": "够不着",
    "text": "老板娘托你给早点铺钉牢那排伞钩。你蹲下去捡钉子，底下半扇门，密密麻麻全是小鞋印。",
@@ -69227,7 +69283,8 @@ var CONTENT: Content = {
     "minAge": 33,
     "flags": [
      "rx_um_walk"
-    ]
+    ],
+    "local": true
    },
    "title": "大人借伞",
    "text": "大雨把你困在早点铺门口。两个小学生撑一把伞，回过头问你：「住几门？我们顺路。」",
@@ -71131,7 +71188,8 @@ var CONTENT: Content = {
      "own_stall",
      "no_job",
      "laid_off"
-    ]
+    ],
+    "local": true
    },
    "title": "搬家",
    "text": "礼拜天领导搬家，叫了几个年轻的去搭把手。对门前天就约好了跟你去河边。",
@@ -71796,7 +71854,7 @@ var CONTENT: Content = {
    "when": null,
    "hint": null,
    "requires": {
-    "minAge": 20,
+    "minAge": 22,
     "notFlags": [
      "left_city",
      "stayed"

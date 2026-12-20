@@ -10,6 +10,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
+const EventCards := preload("res://scripts/ui/event_cards.gd")
 
 var _failed := 0
 
@@ -60,9 +61,9 @@ func _cost() -> void:
 	_check(learn.begins_with("学费 600") and fits.call(learn), "上课的：学费那一截留在最前头：%s" % learn)
 	_check(ActionText.fit_parts(f, ["这一句自己就比按钮宽得多得多得多得多得多得多得多得多得多得多得多得多"], P.FS_CAPTION, room) != "", "只剩一截摆不下：原样给出去，交给省略号")
 	# 关口结果卡最底下那行：孩子的关口不写爹妈的路
-	_check(Main.gate_track_line(false, "念重点初中") == "从今天起：念重点初中。", "自己的关口写今天起走哪条路")
-	_check(Main.gate_track_line(true, "做买卖") == "", "孩子的关口不写（那是爹妈自己的路）")
-	_check(Main.gate_track_line(false, "") == "", "认不出是哪条路就不写")
+	_check(EventCards.gate_track_line(false, "念重点初中") == "从今天起：念重点初中。", "自己的关口写今天起走哪条路")
+	_check(EventCards.gate_track_line(true, "做买卖") == "", "孩子的关口不写（那是爹妈自己的路）")
+	_check(EventCards.gate_track_line(false, "") == "", "认不出是哪条路就不写")
 
 
 func _card() -> void:
@@ -200,9 +201,9 @@ func _menu() -> void:
 	_check(ActionText.learn_gain(goal, "license", {"license": ["挑大梁", -10, "分"]}) == "学成「挑大梁」低 10 分", "服务器往后看出来的说了算")
 	_check(ActionText.learn_gain(goal, "cook", {"cook": ["成家", 0, "分"]}) == "", "挪不动的不说")
 	# 一件事里上的课（暑假班报了书法）：结这件事的时候说一声
-	_check(Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]) == "练字 3/5 · 算报了名，剩下的自己去上", "事件里上的课：%s" % Main.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]))
-	_check(Main.learn_note([{"l": "练字", "n": 3.0, "t": 5.0}, {"l": "学算盘", "n": 2.0, "t": 4.0}]) == "练字 3/5　学算盘 2/4 · 算报了名，剩下的自己去上", "两样一起")
-	_check(Main.learn_note(null) == "" and Main.learn_note([]) == "", "没有就不说")
+	_check(EventCards.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]) == "练字 3/5 · 算报了名，剩下的自己去上", "事件里上的课：%s" % EventCards.learn_note([{"id": "brush", "l": "练字", "n": 3.0, "t": 5.0}]))
+	_check(EventCards.learn_note([{"l": "练字", "n": 3.0, "t": 5.0}, {"l": "学算盘", "n": 2.0, "t": 4.0}]) == "练字 3/5　学算盘 2/4 · 算报了名，剩下的自己去上", "两样一起")
+	_check(EventCards.learn_note(null) == "" and EventCards.learn_note([]) == "", "没有就不说")
 	# 菜单里「本事」那一页：学到手的 / 眼下学得了的（挑花得最少的那处）/ 再大一些的
 	var sk_content := {
 		"skills": {"list": [

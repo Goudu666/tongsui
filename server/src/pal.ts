@@ -89,6 +89,11 @@ var PAL_YIELDS: { [why: string]: "own" | "wish" | "invite" } = { grow: "own", fu
 var PAL_YIELD_WALKING = 0.7;
 /** 还没定就拐过来找你，三回里说一回「等等我」（回回说就贫了）；定了又撤回来找你的那一回一定说 */
 var PAL_JOIN_SAYS = 0.35;
+/**
+ * 你叫 TA 一块儿出门（门外的世界，outside.ts 的 tagAlong）：TA 六成跟着去，越亲近越肯去，顶到九成。
+ * 影子不出门是怕在线的人对着一张空图；TA 是陪着你过的，你开口叫了就该多半来
+ */
+var PAL_TAG_ALONG = 0.6;
 
 /** 没有 pal.yaml 的内容（旧存档带的旧内容、单测的小样本）：不开口、不约人、不改主意，和原来一样 */
 function palRules(c: Content): PalContent {
@@ -537,7 +542,15 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 这是「跟你」的那一份；不跟时 TA 按自己的性子选（影子的选法），本来就可能和你一样
     var follow = pe.kind === "milestone" ? Math.min(0.45, 0.25 + sync / 200) : Math.min(0.45, 0.15 + sync / 150);
     var mine: EventOption | null = null;
-    if (yourPick && Math.random() < follow) {
+    if (yourPick) {
+      // 你选的那一项，正是 TA 某一项等着的（「你叫了我就跟去」）：多半跟着去
+      var closeNow = (s.bond && s.bond.close) || 0;
+      for (var ti = 0; ti < ok.length && !mine; ti++) {
+        var along = ok[ti].effects.tagAlong;
+        if (along && along.indexOf(yourPick) >= 0 && Math.random() < Math.min(0.9, PAL_TAG_ALONG + closeNow / 250)) mine = ok[ti];
+      }
+    }
+    if (!mine && yourPick && Math.random() < follow) {
       for (var oi = 0; oi < ok.length; oi++) if (ok[oi].id === yourPick) mine = ok[oi];
     }
     if (!mine && !yourPick && pe.roles.length > 1 && pal.wait > -12 * TICK) return out; // 等你先拿主意（最多再等十几秒）

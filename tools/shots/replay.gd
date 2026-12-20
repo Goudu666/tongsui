@@ -1,5 +1,5 @@
 extends SceneTree
-## 「一生回放」（client/scripts/ui/life_replay.gd）出图 / 出片。读一份结局时的 life，走真的结局流程（main._show_ending）。
+## 「一生回放」（client/scripts/ui/life_replay.gd）出图 / 出片。读一份结局时的 life，走真的结局流程（main.ending.show_ending）。
 ##
 ## 定格截图（看版面和动效落点，不用真等一分钟）：
 ##   godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script ../tools/shots/replay.gd -- \
@@ -50,7 +50,7 @@ func _run() -> void:
 	main.names = names
 	main._set_role("qing")
 	main.life = life.duplicate(true)
-	main._show_ending()
+	main.ending.show_ending()
 	var rp: Control = main.scroll_replay
 	if rp == null:
 		printerr("回放没起来（这份 life 没有关口？）")

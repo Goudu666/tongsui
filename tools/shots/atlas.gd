@@ -79,7 +79,7 @@ func _run() -> void:
 		"log": [{"kind": "end", "text": "「重逢」走散过很多年。后来在海河边又碰上了，谁也没提那些年，只说了一句：「吃了吗您？」"}],
 		"memories": [{"age": 7, "title": "墙上的四个名字", "vivid": 3}, {"age": 17, "title": "拉过的钩", "vivid": 2}, {"age": 52, "title": "海河边又碰上", "vivid": 3}]}
 	main.legacy.on_protocols({"qing": 6, "mei": 6})
-	main._show_ending()
+	main.ending.show_ending()
 	await _wait(1.6)
 	var sc := main.body.get_parent().get_parent() as ScrollContainer
 	if sc != null:
@@ -118,7 +118,7 @@ func _run() -> void:
 	r2.offer = ["h_photo", "h_books", "h_chalk"]
 	legacy.lives = 3
 	main.life = {"phase": "roll", "turn": 0, "life": 4, "legacy": legacy, "rolls": {"qing": r1, "mei": r2}}
-	main._show_roll()
+	main.roll.show_roll()
 	await _wait(1.2)
 	await _snap("65_roll_past_near")
 	quit()

@@ -9,6 +9,7 @@
 | --- | --- | --- |
 | `build-content.mjs` | 把 `content/*.yaml` 校验后生成 `client/data/*.json` 和 `server/src/content.generated.ts`。`npm run content` | `build` → 服务端，随后 `git diff --exit-code` 查生成的文件提交了没有 |
 | `check-shaders.mjs` | 着色器的静态巡检：括号配平、`smoothstep(a, b, x)` 不许新写反（存量 8 处只提醒）、不许新加 `global uniform`、3D 图懒加载、人偶缩放两边一致 | `build` → 服务端 |
+| `ci/commit_identity.sh` | 这个分支比主干多出来的提交，作者不许是 AI，提交信息不许带 AI 的 `Co-Authored-By` 和会话链接尾巴（`CLAUDE.md` 4.1）。本地：`bash tools/ci/commit_identity.sh` | `build` → 服务端（只在 PR 上） |
 | `check-events.mjs` | 事件的字数、方言预算、有没有得选。`--all` 全查，旧事件超字数只提醒 | `build` → 服务端 |
 | `text-lint.mjs` | 文风和重复度。`--base origin/main` 只看这个分支新写、改过的文字，硬规则不过才拦。`npm run lint:text` 是全库体检，只报不拦 | `build` → 服务端（只在 PR 上） |
 | `../eslint.config.mjs` | 静态检查，`npm run lint`。只查写出来多半是笔误的，不管格式；「没用到的变量」是提醒，条数被 `--max-warnings` 钉住，只许少不许多 | `build` → 服务端 |

@@ -58,6 +58,16 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           node tools/text-lint.mjs --base "origin/${BASE_REF}"
+      - name: 提交署名（这个 PR 带进来的提交不许挂 AI 的名字、Co-Authored-By、会话尾巴，见 CLAUDE.md 4.1）
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # checkout 只拿了一层；要数「比主干多出来哪些提交」得有完整的提交历史。不要文件内容（blob:none），不到一秒
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then deepen=--unshallow; else deepen=; fi
+          git fetch --no-tags --filter=blob:none $deepen origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" "${HEAD_SHA}"
+          bash tools/ci/commit_identity.sh "origin/${BASE_REF}" "${HEAD_SHA}"
       - name: 构建 + 单测
         working-directory: server
         run: npm ci --no-audit --no-fund && npm test

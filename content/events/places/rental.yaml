@@ -129,3 +129,146 @@
       text: 回屋给对门打个电话
       tags: [patient]
       effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 2 } }
+
+# ---------- 12-20：出租屋里的日子（T-CNT-04） ----------
+# 一间屋、一条走廊、一个隔壁屋的。写一个人过日子的小事，不诉苦。
+
+- id: pl_rt_leak
+  kind: solo
+  stage: young
+  where: rent_room
+  when: [1200, 1320]
+  hint: 屋里有水滴在盆里的声。
+  weight: 3
+  title: 还差一处
+  text: 半夜屋顶漏雨，正滴在枕头边上。你把盆和锅都摆上了，还差一处。
+  options:
+    - id: move
+      text: 把床挪开
+      tags: [responsible]
+      effects: { self: { energy: -4, mood: 2 } }
+    - id: cup
+      text: 拿喝水的杯子接
+      tags: [adventure]
+      effects: { self: { mood: 3, mind: 1 } }
+    - id: landlord
+      text: 上楼去找房东
+      tags: [competitive]
+      effects: { self: { charm: 1, energy: -2 } }
+
+- id: pl_rt_hum
+  kind: solo
+  stage: young
+  where: rent_room
+  when: [1140, 1320]
+  hint: 墙那边有人在哼歌。
+  weight: 3
+  title: 忘了词
+  text: 墙薄。隔壁屋的在哼歌，是你小时候楼里常放的那一首，哼到一半忘了词。
+  options:
+    - id: hum
+      text: 隔着墙接上下一句
+      tags: [adventure]
+      effects: { self: { charm: 1, mood: 3 } }
+    - id: listen
+      text: 躺着听他哼完
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: wash
+      text: 去走廊洗衣服
+      tags: [solitude]
+      effects: { self: { energy: -2, mind: 1 } }
+
+- id: pl_rt_box
+  kind: solo
+  stage: young
+  where: rent_room
+  hint: 门口搁着一个缠了胶条的纸箱。
+  weight: 3
+  requires: { notFlags: [parent_gone] }
+  title: 三层胶条
+  text: 家里托人捎来一个纸箱，缠了三层胶条。打开，最上头是一包你早就不爱吃的点心。
+  options:
+    - id: eat
+      text: 当晚吃了半包
+      tags: [patient]
+      effects: { self: { mood: 4, hunger: 4 } }
+    - id: share
+      text: 给隔壁屋的分一半
+      tags: [gentle]
+      effects: { self: { charm: 1 } }
+    - id: keep
+      text: 原样收进柜子
+      tags: [solitude]
+      effects: { self: { mood: 1 } }
+
+- id: pl_rt_bulb
+  kind: solo
+  stage: young
+  where: rent_hall
+  when: [1140, 1320]
+  hint: 走廊里黑着。
+  weight: 2
+  title: 第十四级
+  text: 走廊的灯泡坏了半个月，谁也不换。晚上回来，你在楼梯口踩空了一级。
+  options:
+    - id: buy
+      text: 自己买一个换上
+      cost: 1
+      tags: [responsible]
+      effects: { self: { charm: 1 } }
+    - id: count
+      text: 数着台阶走
+      tags: [patient]
+      effects: { self: { mind: 1 } }
+    - id: bill
+      text: 让房东从房租里扣
+      tags: [competitive]
+      effects: { self: { mood: -2, energy: 2 } }
+
+- id: pl_rt_noodles
+  kind: solo
+  stage: young
+  where: rent_hall
+  when: [1020, 1260]
+  hint: 灶上的水开了。
+  weight: 3
+  requires: { maxAge: 25 }
+  title: 两个鸡蛋
+  text: 生日那天谁也不知道。你下了一碗面，卧了两个鸡蛋，是家里的规矩。
+  options:
+    - id: eat
+      text: 一个人吃完
+      tags: [patient]
+      effects: { self: { mood: 3, hunger: 6 } }
+    - id: door
+      text: 给隔壁屋的也盛一碗
+      tags: [gentle]
+      effects: { self: { charm: 1, mood: 4 } }
+    - id: candle
+      text: 找根蜡烛点上
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+
+- id: pl_rt_locked
+  kind: solo
+  stage: young
+  where: rent_hall
+  when: [1080, 1320]
+  hint: 走廊里有人站在自己门口发愣。
+  weight: 2
+  title: 钥匙在屋里
+  text: 门带上了，钥匙在屋里。走廊里只有隔壁屋的在洗菜。
+  options:
+    - id: wire
+      text: 问隔壁屋的借根铁丝
+      tags: [adventure]
+      effects: { self: { mind: 1 } }
+    - id: landlord
+      text: 去找房东拿备用的
+      tags: [responsible]
+      effects: { self: { mood: -3, energy: -3 } }
+    - id: sill
+      text: 从隔壁的窗台翻过去
+      tags: [competitive]
+      effects: { self: { body: 1, mood: 2 } }

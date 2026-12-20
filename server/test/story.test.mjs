@@ -179,14 +179,21 @@ const focusedChoice = (s, role, ev) => {
 const focused = [5, 26, 94, 113, 339].map((seed) => story(seed, focusedChoice));
 // 多了长大以后回海边、乡下的事，开铺赔本、童年养鸽到老年重逢、隔世喜报在抽样里都可能落到零。
 // 用真实选项重走。上一世两人给孩子报本市大学，下一世沿用实际留下的痕迹，不直接塞标记。
-const shop = story(191, focusedChoice);
-const pigeon = story(316, focusedChoice);
-const parents = story(21, (s, role, ev) => ev.id === "mk_gaokao" && ev.options.some((o) => o.id === "uni") ? "uni" : focusedChoice(s, role, ev));
-assert.ok(parents.s.legacy.traces.includes("p_kid_uni"), "两人替孩子报了同一个志愿");
-const notice = story(1, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy)));
-for (const [run, id] of [[shop, "lv_shop_month"], [pigeon, "o_pigeon_roof"], [notice, "l_old_notice"]]) {
-  assert.ok(run.seen.some((key) => key.endsWith(":" + id)), `定向回放没有走到 ${id}`);
-}
+// 定向回放不钉死种子：内容一动（多几件事、多几样行动），同一个种子走的就不是原来那条路了，
+// 钉死的种子会在别人的 PR 合进来以后无缘无故变红。从原来那个种子起往后找头一条走得到的，找 TRIES 条还没有才算挂。
+const TRIES = 1500;
+const saw = (run, id) => run.seen.some((key) => key.endsWith(":" + id));
+const seek = (what, from, run, ok) => {
+  for (let seed = from; seed < from + TRIES; seed++) { const r = run(seed); if (ok(r)) return r; }
+  assert.fail(`定向回放从第 ${from} 条起找了 ${TRIES} 条，没有走到 ${what}`);
+};
+const uniChoice = (s, role, ev) => ev.id === "mk_gaokao" && ev.options.some((o) => o.id === "uni") ? "uni" : focusedChoice(s, role, ev);
+const shop = seek("lv_shop_month", 191, (seed) => story(seed, focusedChoice), (r) => saw(r, "lv_shop_month"));
+// 灰鸽子要小时候两人一起养过小灰（c_xiaohui 选到一处）、又都活到老，照这个选
+const pigeonChoice = (s, role, ev) => ev.id === "c_xiaohui" ? "raise" : focusedChoice(s, role, ev);
+const pigeon = seek("o_pigeon_roof", 370, (seed) => story(seed, pigeonChoice), (r) => saw(r, "o_pigeon_roof"));
+const parents = seek("两人替孩子报了同一个志愿（p_kid_uni）", 422, (seed) => story(seed, uniChoice), (r) => r.s.legacy.traces.includes("p_kid_uni"));
+const notice = seek("l_old_notice", 1, (seed) => story(seed, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy))), (r) => saw(r, "l_old_notice"));
 focused.push(shop, pigeon, parents, notice);
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
@@ -209,7 +216,8 @@ const CHAIN = 3;
 const noted = new Map(C.remembered.map((a) => [a.id, 0]));
 const talentSeen = new Map();
 let legacy;
-for (let seed = 1; seed <= LIVES; seed++) {
+// 过一世：三世一串，第二、三世带着上一世的传承投胎（下面的补抽也走这里，规矩一样）
+function oneLife(seed) {
   const nth = (seed - 1) % CHAIN;
   if (nth === 0) legacy = undefined;
   if (nth === 1 && Math.floor(seed / CHAIN) % 2 === 0) legacy.marks = [...C.legacy.marks];
@@ -222,6 +230,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 每五世里有一世不怎么跟着主线走：排上的主线六成不去（错过的记 sm_，后面读得到）
   const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0);
   legacy = JSON.parse(JSON.stringify(s.legacy));
+  return { s, seen, nth };
+}
+for (let seed = 1; seed <= LIVES; seed++) {
+  const { s, seen, nth } = oneLife(seed);
   assert.equal(s.life, nth + 1);
   for (const id of s.noted) noted.set(id, noted.get(id) + 1);
   for (const r of ["qing", "mei"]) talentSeen.set(s.persons[r].talentId, (talentSeen.get(s.persons[r].talentId) ?? 0) + 1);
@@ -287,8 +299,20 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
     assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
   }
-  const never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
-  assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES} 条人生和定向回放里一次也没出现：${never.join(", ")}`);
+  let never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
+  // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
+  // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
+  // 补到 MORE 条还出不来的才算真出不来；平常一件都不落空，这一段不花时间。
+  const MORE = 3000;
+  const late = [];
+  for (let seed = LIVES + 1; never.length > 0 && seed <= LIVES + MORE; seed++) {
+    const ids = new Set(oneLife(seed).seen.map((k) => k.split(":")[1]));
+    for (const id of never.filter((x) => ids.has(x))) late.push(`${id}（第 ${seed} 条）`);
+    never = never.filter((x) => !ids.has(x));
+  }
+  if (late.length) console.log(`  补抽：${late.join("、")}`);
+  assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES + MORE} 条人生和定向回放里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世
   const legRare = (id) => {

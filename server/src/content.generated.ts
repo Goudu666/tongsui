@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "91d6e549c50f",
+ "version": "af57d2fe68d9",
  "events": [
   {
    "id": "m_rise",
@@ -112767,6 +112767,339 @@ var CONTENT: Content = {
    }
   ]
  },
+ "promises": {
+  "mood": 8,
+  "close": 2,
+  "gone": "人不齐了，这个钩没处兑了。",
+  "stages": {
+   "childhood": {
+    "from": 8,
+    "turns": 8
+   },
+   "teen": {
+    "from": 13,
+    "turns": 4
+   },
+   "young": {
+    "from": 19,
+    "turns": 3
+   },
+   "middle": {
+    "from": 33,
+    "turns": 2
+   }
+  },
+  "list": [
+   {
+    "id": "sea",
+    "stage": "childhood",
+    "title": "去看一回海",
+    "text": "长大了，一块儿去看一回海。",
+    "how": "三十岁以前，两个人都到过海边",
+    "due": 30,
+    "when": "by",
+    "keep": {
+     "flags": [
+      "saw_sea"
+     ],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": {
+     "events": [
+      "out_sea_1",
+      "out_sea_2",
+      "out_sea_back"
+     ],
+     "x": 3
+    },
+    "not": [],
+    "kept": "两双鞋并排搁在沙滩上，潮水还没涨上来。",
+    "missed": "海一直在那儿。两个人的假，总凑不到一块儿。",
+    "gone": null,
+    "memory": "说好的那片海"
+   },
+   {
+    "id": "door",
+    "stage": "childhood",
+    "title": "一直住对门",
+    "text": "长大了谁也不搬走，还住对门。",
+    "how": "三十岁那年，两个人都还住在楼里",
+    "due": 30,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": true,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "三十岁了。出门倒垃圾，对面的门也正好开。",
+    "missed": "两扇门有一扇常年锁着，钥匙压在信箱底下。",
+    "gone": null,
+    "memory": "还住对门"
+   },
+   {
+    "id": "best",
+    "stage": "childhood",
+    "title": "一辈子最要好",
+    "text": "往后认识了谁，也是咱俩最要好。",
+    "how": "十八岁那年，亲近还在七十以上",
+    "due": 18,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": 70,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "十八岁那年，照片上挨着站的还是这两个人。",
+    "missed": "后来各有各的朋友。碰见了点点头，话不多。",
+    "gone": null,
+    "memory": "最要好的那个"
+   },
+   {
+    "id": "walk",
+    "stage": "teen",
+    "title": "放了学一块儿走",
+    "text": "不在一个班了，放了学还一块儿走。",
+    "how": "十八岁以前，再搭伴做八回事",
+    "due": 18,
+    "when": "by",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": 8,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "六年。校门口等着的那个人，一直没换过。",
+    "missed": "后来放学的钟点不一样，各走各的了。",
+    "gone": null,
+    "memory": "校门口等着"
+   },
+   {
+    "id": "near",
+    "stage": "teen",
+    "title": "谁也不走远",
+    "text": "考完了还在一个城里，谁也不走远。",
+    "how": "十九岁那年，两个人都没去外地",
+    "due": 19,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": true
+    },
+    "boost": null,
+    "not": [],
+    "kept": "考完了。两个人的铺盖卷，谁的也没往外搬。",
+    "missed": "火车开走了。站台上挥了挥手，谁也没提那个钩。",
+    "gone": null,
+    "memory": "谁也没走远"
+   },
+   {
+    "id": "sash",
+    "stage": "teen",
+    "title": "本命年的红腰带",
+    "text": "二十四岁本命年，互相送一条红腰带。",
+    "how": "二十四岁那年，亲近还在六十以上",
+    "due": 24,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": 60,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "两条红腰带，一人一条，是互相送的。",
+    "missed": "本命年的红腰带，后来是各自家里给买的。",
+    "gone": null,
+    "memory": "互送的红腰带"
+   },
+   {
+    "id": "seaback",
+    "stage": "young",
+    "title": "攒够假去看海",
+    "text": "上了班，攒够了假一块儿去看一回海。",
+    "how": "三十岁以前，两个人都到过海边",
+    "due": 30,
+    "when": "by",
+    "keep": {
+     "flags": [
+      "saw_sea"
+     ],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": {
+     "events": [
+      "out_sea_back"
+     ],
+     "x": 3
+    },
+    "not": [
+     "sea"
+    ],
+    "kept": "假是凑出来的。两个人在海边坐到了天黑。",
+    "missed": "假条一直压在抽屉里，上头的日子改了几回。",
+    "gone": null,
+    "memory": "凑出来的假"
+   },
+   {
+    "id": "license",
+    "stage": "young",
+    "title": "都把车本考下来",
+    "text": "都去把车本考下来，往后出门自己开。",
+    "how": "三十六岁以前，两个人都考下驾照",
+    "due": 36,
+    "when": "by",
+    "keep": {
+     "flags": [
+      "sk_license"
+     ],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "两个黑皮小本都到手了，照片上都板着脸。",
+    "missed": "学车的事说了好几年，到底没凑齐两个本。",
+    "gone": null,
+    "memory": "两个车本"
+   },
+   {
+    "id": "table",
+    "stage": "young",
+    "title": "本命年一块儿过",
+    "text": "三十六岁本命年，还在一张桌上过。",
+    "how": "三十六岁那年，亲近还在五十以上",
+    "due": 36,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": 50,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "三十六岁生日，一张桌上两碗面。",
+    "missed": "三十六岁那年各忙各的，面是各自在家吃的。",
+    "gone": null,
+    "memory": "一张桌上两碗面"
+   },
+   {
+    "id": "meal",
+    "stage": "middle",
+    "title": "再忙也坐坐",
+    "text": "再忙，隔一阵也凑到一块儿坐坐。",
+    "how": "六十岁以前，再搭伴做六回事",
+    "due": 60,
+    "when": "by",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": 6,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "这些年凑到一块儿的回数，一只手数不过来了。",
+    "missed": "都说改天。改天改了二十多年。",
+    "gone": null,
+    "memory": "隔一阵坐一坐"
+   },
+   {
+    "id": "sixty",
+    "stage": "middle",
+    "title": "六十岁一块儿过",
+    "text": "都好好的，六十岁生日一块儿过。",
+    "how": "六十岁那年，亲近还在四十五以上",
+    "due": 60,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": 45,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "六十岁那天，蜡烛是两个人一块儿吹的。",
+    "missed": "六十岁生日各过各的，电话里说了声同喜。",
+    "gone": "六十岁那天，桌上多摆了一副碗筷。",
+    "memory": "一块儿吹的蜡烛"
+   },
+   {
+    "id": "seventy",
+    "stage": "middle",
+    "title": "七十还一块儿遛弯",
+    "text": "都好好活着，七十岁还一块儿下楼遛弯。",
+    "how": "七十岁那年，两个人都还在",
+    "due": 70,
+    "when": "at",
+    "keep": {
+     "flags": [],
+     "notFlags": [],
+     "minClose": null,
+     "maxDistance": null,
+     "together": null,
+     "home": false,
+     "city": false
+    },
+    "boost": null,
+    "not": [],
+    "kept": "七十了。两个人下了楼，沿着河边走了一圈。",
+    "missed": null,
+    "gone": "七十岁那年，下楼遛弯的只剩一个人。",
+    "memory": "河边走的一圈"
+   }
+  ]
+ },
  "pal": {
   "invite": {
    "perDay": 1,
@@ -112786,6 +113119,10 @@ var CONTENT: Content = {
   "linger": {
    "chance": 0.25,
    "seconds": 4
+  },
+  "vow": {
+   "ask": 0.35,
+   "yes": 0.6
   },
   "lines": {
    "invite": [
@@ -112825,6 +113162,20 @@ var CONTENT: Content = {
    "sleep": [
     "困了，我先睡了。",
     "不早了，睡了。"
+   ],
+   "vow_ask": [
+    "拉个钩？",
+    "有个事，咱俩拉个钩。",
+    "伸手，拉钩。"
+   ],
+   "vow_yes": [
+    "拉钩。说好了。",
+    "行，拉钩。",
+    "拉钩，一百年不许变。"
+   ],
+   "vow_other": [
+    "换一个，拉这个行不行？",
+    "那个悬。拉这个吧。"
    ]
   }
  }

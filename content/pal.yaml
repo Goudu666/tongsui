@@ -27,6 +27,12 @@
 #   joined        TA 做着，你来了
 #   duty          上学、上班去了
 #   sleep         先睡了
+#   vow_ask       TA 先伸手：想跟你拉个钩（promises.yaml）
+#   vow_yes       你伸了手，TA 跟你拉上了
+#   vow_other     你伸了手，TA 想拉的是另一个
+# vow        拉钩（server/src/promise.ts）上的两个数
+#   ask        摆着钩的日子里你一直没伸手：TA 这一天先伸手的可能
+#   yes        你伸了手：TA 跟你拉同一个的可能（越亲近越肯，顶到九成五；不肯就伸另一个，你再坚持一回 TA 就依你）
 
 invite:
   perDay: 1
@@ -42,6 +48,7 @@ follow:
   wish: 0.45
   invite: 0.5
 linger: { chance: 0.25, seconds: 4 }
+vow: { ask: 0.35, yes: 0.6 }
 
 lines:
   invite:
@@ -74,3 +81,14 @@ lines:
   sleep:
     - "困了，我先睡了。"
     - "不早了，睡了。"
+  vow_ask:
+    - "拉个钩？"
+    - "有个事，咱俩拉个钩。"
+    - "伸手，拉钩。"
+  vow_yes:
+    - "拉钩。说好了。"
+    - "行，拉钩。"
+    - "拉钩，一百年不许变。"
+  vow_other:
+    - "换一个，拉这个行不行？"
+    - "那个悬。拉这个吧。"

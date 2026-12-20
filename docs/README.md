@@ -1,0 +1,63 @@
+# 文档索引
+
+《同岁》的文档分四种。先看清自己要找的是哪一种，再点进去。
+
+| 种类 | 回答什么 | 什么时候改 |
+| --- | --- | --- |
+| **现状** | 现在的代码是怎么搭的、怎么跑、怎么部署 | 改了代码、协议、存档、CI，在同一个 PR 里改 |
+| **设计说明** | 这个玩法为什么这么做、数怎么定、哪些路试过不走 | 改了这块规则或数值，在同一个 PR 里改 |
+| **手册** | 写内容、画界面、做声音要守哪几条 | 规矩变了才改 |
+| **决策记录** | 一个影响全局的技术决定：当时的情况、选了什么、代价是什么 | 只增不改；决定被推翻时新写一条，把旧的标成「已被取代」 |
+
+## 先读这几份
+
+| 文档 | 种类 | 讲什么 |
+| --- | --- | --- |
+| [../README.md](../README.md) | 现状 | 游戏是什么、仓库结构、怎么跑起来、进度 |
+| [GDD.md](GDD.md) | 设计说明 | 总的游戏设计：定位、核心循环、时间、关口和路线 |
+| [TECH.md](TECH.md) | 现状 | 技术方案：两端结构、房间协议、版本、存档、重连、内容格式、测试 |
+| [DEPLOY.md](DEPLOY.md) | 现状 | 部署到香港或东京、APK 连哪台服务器、正式签名 |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | 手册 | 怎么提改动：分支、提交、PR、每类改动要动哪几处 |
+| [collab/](collab/WORKFLOW.md) | 手册 | 三个 AI（Antigravity、Claude Code、Codex）怎么分工：[工作流](collab/WORKFLOW.md)、[任务板和版本预约](collab/TASK_BOARD.md)、[总路线](collab/MASTER_PLAN.md)。各自的入口是仓库根的 `CLAUDE.md` 和 `AGENTS.md` |
+| [adr/](adr/README.md) | 决策记录 | 为什么是服务器权威、为什么是单文件脚本、为什么生成文件进仓库…… |
+
+## 玩法的设计说明
+
+每一份对应服务端的一个或几个规则文件（`server/src/`）和 `content/` 里的一块内容。
+
+| 文档 | 规则代码 | 讲什么 |
+| --- | --- | --- |
+| [GROWTH.md](GROWTH.md) | `growth.ts` | 数值层：投胎、成长、衰老、检定、寿命、亲近 |
+| [MEANS.md](MEANS.md) | `means.ts` | 家境：三档人家是三种难度，带上对门 |
+| [HOME.md](HOME.md) | `home.ts` | 家里的东西：同一年，三户人家不在同一个年代 |
+| [OUTSIDE.md](OUTSIDE.md) | `outside.ts` | 门外的世界：三档人家见到的三个地方 |
+| [CIRCLE.md](CIRCLE.md) | `circle.ts` | 人际圈子：认识谁，决定能求谁 |
+| [CAREER.md](CAREER.md) | `sim.ts`（路线和关口） | 职业：入了行以后往上走的两级台阶 |
+| [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
+| [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
+| [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
+| [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
+| [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |
+| [EVENTS.md](EVENTS.md) | `sim.ts`（抽事件） | 随机事件：池子怎么分、怎么量「每一世不一样」 |
+| [DEVELOP.md](DEVELOP.md) | 客户端 `ui/develop.gd` | 显影：照片印成青梅双色线稿卡片。管线做完了，还没接进游戏 |
+| [collab/GAMEPLAY_UPGRADE.md](collab/GAMEPLAY_UPGRADE.md) | 还没写 | 下一波玩法的五份规格：挥手呼唤、拉钩约定、家里陈列、四季街景、几处小修 |
+
+## 手册
+
+| 文档 | 给谁看 | 讲什么 |
+| --- | --- | --- |
+| [tianjin_style.md](tianjin_style.md) | 写剧情的人 | 文风：天津做底色不做噱头，字数上限，方言预算 |
+| [UI.md](UI.md) | 画界面的人 | 界面规范：纸、墨、青、梅四色和一种框怎么用 |
+| [MENU.md](MENU.md) | 画界面的人 | 系统菜单 |
+| [JUICE.md](JUICE.md) | 画界面的人 | 爽感层：分数挪动和揭晓的手感 |
+| [AUDIO.md](AUDIO.md) | 做声音的人 | 声音设计、每个声音什么时候响、怎么加新声音 |
+| [collab/ART_BIBLE_ANIME.md](collab/ART_BIBLE_ANIME.md) | 做美术的人 | 日漫 3D 舞台和青梅孔版界面怎么放在一起不打架 |
+| [../tools/art/README.md](../tools/art/README.md) | 做美术的人 | 美术生成器：孔版套色怎么「印」出来 |
+| [../tools/audio/README.md](../tools/audio/README.md) | 做声音的人 | 声音怎么合成 |
+
+## 写文档的规矩
+
+- 第一句话说结论。给改代码的人看的，写清文件名和函数名；给写内容的人看的，写清字段名和例子。
+- 数要有出处：写明是哪个常量、哪个测试的输出，或者哪天从 `content.json` 里数的。出处变了，数跟着改。
+- 文档和代码对不上，以代码为准，然后改文档。看到了就顺手改，不用另开任务。
+- 「还没做」的东西单独放一节（README 的「进度」、TECH.md 的「已知待办」），别和「已经是这样」的混着写。

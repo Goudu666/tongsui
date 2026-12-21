@@ -10,6 +10,7 @@
 - 三方在提交前运行 `bash tools/ci/agent_identity.sh`，统一当前仓库的作者和提交者为 `Goudu666 <18920576017@163.com>`。保留原有提交的历史署名。
   严禁使用 `Antigravity`、`Claude <noreply@anthropic.com>`、`Codex` 等作者名或添加任何 AI `Co-Authored-By` 尾巴。
 - **主干保护**：`main` 始终保持可构建、CI 全绿。禁止直接 push 或强推 `main`。
+- **12-21 主干历史改写过一次（仓库主人同意的唯一例外）**：把 12-19 晚起挂 `Claude <noreply@anthropic.com>` 名字或带 Claude `Co-Authored-By`、`Claude-Session` 尾巴的 35 个提交改成 `Goudu666 <18920576017@163.com>`，连同后代共 149 个提交换了哈希，文件内容一字不变（`main` 由 `8b8cadb` 变为 `3f10d55`，两边 tree 相同）。12-19 之前的提交哈希不变。本地克隆请执行 `git fetch origin && git checkout main && git reset --hard origin/main`；手上还有基于旧 `main` 的分支，用 `git rebase --onto origin/main <旧 main 的 sha> <分支>` 挪过来，不要把旧提交合回去（`commit_identity.sh` 会拦）。改写前的历史备份为项目文件里的 `main-before-rewrite-8b8cadb.bundle`。
 - **分支前缀**：按通道强制区分，命名格式 `<通道>/<短主题>`（小写字母、数字、连字符）：
   - `ag/<topic>`：Antigravity（例：`ag/wave2-full-3d-anime-world`、`ag/scn-newhome3d`、`ag/mod-umbrella`）
   - `claude/<topic>`：Claude Code（例：`claude/skills-childhood`、`claude/events-wave2-maps`）

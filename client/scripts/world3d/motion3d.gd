@@ -45,6 +45,7 @@ var loop := ""             ## ACT_LOOP 里的名字 / sit / wave / busy；"" 没
 var loop_t := 0.0
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0
+var emote_n := 0          ## 这是 actor 那边的第几出（stage3d.gd 喂）
 var asleep := false
 var umbrella_side := 0      ## +1 左手、-1 右手，0 没有举伞
 var pass_phase := 0.0      ## 对踢：0 = 正好轮到我出脚
@@ -159,6 +160,11 @@ func _use_umbrella() -> bool:
 	if emote != "":
 		return emote == "sad"
 	return true
+
+
+## 同一个动作又来一遍：当成刚换的动作，弹簧先松后紧，不会一下跳回头一张
+func restage() -> void:
+	_state = ""
 
 
 func animate(delta: float) -> void:

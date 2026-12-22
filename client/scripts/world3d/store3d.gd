@@ -407,7 +407,7 @@ func _icecream() -> void:
 func _lights() -> void:
 	_add_lamp(Vector3(2.5, 2.7, FRONT - 0.7), Color(1.0, 0.86, 0.6), 3.4, 1.7, 0.7)
 	_add_lamp(Vector3(10.1, 2.7, FRONT - 0.7), Color(1.0, 0.86, 0.6), 3.4, 1.7, 0.7)
-	_add_lamp(Vector3(6.3, 3.0, -1.0), Color(1.0, 0.84, 0.56), 4.4, 1.6)
+	_flood(Vector3(6.3, 3.0, -1.0), Color(1.0, 0.84, 0.56), 6.4, 1.6)
 	_add_lamp(Vector3(2.5, 2.2, -1.2), Color(1.0, 0.84, 0.56), 3.0, 1.1)
 	for x in [14.2, 18.4, 23.6]:
 		_add_lamp(Vector3(x, 3.4, -2.6), Color(1.0, 0.87, 0.64), 5.4, 1.5, 0.6)

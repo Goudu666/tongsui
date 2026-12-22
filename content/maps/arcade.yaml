@@ -1,0 +1,52 @@
+# 游戏厅：前头街机，里头网吧。从旱冰场边上进来。一块钱四个币，没钱的站后头看，看得比打的人还急。
+# 写法见 building.yaml 文件头。
+
+id: arcade
+name: 游戏厅
+width: 3000
+unlock: { minAge: 6 }
+
+areas:
+  - { id: arcade_door, name: 游戏厅门口, span: [ 0, 760 ], floor: 0 }
+  - { id: arcade_hall, name: 街机厅, span: [ 760, 1960 ], floor: 0 }
+  - { id: arcade_net, name: 网吧, span: [ 1960, 3000 ], floor: 0 }
+
+exits:
+  - { id: to_cinema, at: 60, to: cinema, arrive: 2880, label: 回旱冰场 }
+
+spots:
+  - { id: arcade_step, at: 330, area: arcade_door, actions: [ chat ] }
+  - { id: arcade_cab, at: 1145, area: arcade_hall, actions: [ arcade_watch, arcade_play ] }
+  - { id: arcade_claw, at: 1580, area: arcade_hall, actions: [ claw_try ] }
+  - { id: arcade_pad, at: 1790, area: arcade_hall, actions: [ dance_pad ] }
+  - { id: arcade_pc, at: 2430, area: arcade_net, actions: [ net_surf, side_translate ] }
+
+npcs:
+  - id: arcade_boss
+    name: 换币的
+    at: 2110
+    slots: [ am, pm, evening, night ]
+    lines:
+      childhood:
+        - 一块四个。五毛？五毛两个，不赊账。
+        - 你妈来了我可拦不住，后门在那边。
+      teen:
+        - 校服脱了再进来。算了，穿着也别进来。
+      young:
+        - 包夜五块，泡面另算。
+      default:
+        - 就剩这两台老机器，修一回，我得找半个月零件。
+  - id: arcade_kid
+    name: 旁边看的
+    at: 960
+    slots: [ pm, evening ]
+    lines:
+      childhood:
+        - 往上跳，往上跳！哎呀。
+      default:
+        - 您这手法，练过？
+
+art: |
+  两圈霓虹围着的招牌，一条一条的塑料门帘，门口歪着一排自行车，墙上贴着学生免进。
+  里头暗，五台框体一字排开，屏幕里的小方块自己在动；一箱子娃娃，一只总差一点的爪子；跳舞机的踏板轮着亮。
+  再往里是网吧，大脑袋的显示器，红沙发椅，一墙连着线的光点。

@@ -158,8 +158,8 @@ func _apply_dry(m: Material) -> void:
 func _begin() -> void:
 	_st = {}
 	_hull = null
-	_prop_st = null
-	_prop_line = null
+	_prop_st = {}
+	_prop_line = {}
 
 
 # ----------------------------------------------------------------------
@@ -226,8 +226,10 @@ const PROPS_PATH := "res://art3d/props/props.res"
 const Critters := preload("res://scripts/world3d/critters3d.gd")
 const PROP_LIBS := [PROPS_PATH]
 static var _prop_mesh := {}   ## 名字 → 网格
-var _prop_st: SurfaceTool = null
-var _prop_line: SurfaceTool = null
+## 一张图的道具按 x 切成几段，各是一个网格：镜头外的那几段整个不画（合成一个的时候，拐角那头的菜摊也跟着画一遍）
+const PROP_SPAN := 9.0
+var _prop_st := {}    ## 第几段 → SurfaceTool
+var _prop_line := {}  ## 同上，描边
 
 
 ## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
@@ -241,31 +243,35 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	if not _prop_mesh.has(n):
 		push_error("没有这件道具：%s" % n)
 		return
-	if _prop_st == null:
-		_prop_st = SurfaceTool.new()
-		_prop_line = SurfaceTool.new()
-		_prop_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_prop_line.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var k := floori(at.x / PROP_SPAN)
 	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
-	_prop_st.append_from(m, 0, xf)
+	_span_tool(_prop_st, k).append_from(m, 0, xf)
 	if m.get_surface_count() > 1 and at.z > HULL_BACK:
-		_prop_line.append_from(m, 1, xf)
+		_span_tool(_prop_line, k).append_from(m, 1, xf)
+
+
+func _span_tool(spans: Dictionary, k: int) -> SurfaceTool:
+	if not spans.has(k):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		spans[k] = st
+	return spans[k]
 
 
 func _commit_props(parent: Node3D, shadows: bool) -> void:
-	if _prop_st == null:
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = "props"
-	mi.mesh = _prop_st.commit()
-	mi.material_override = _mat("props")
-	if not shadows:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	_line_mi(parent, "props_line", _prop_line)
-	_prop_st = null
-	_prop_line = null
+	for k: int in _prop_st:
+		var mi := MeshInstance3D.new()
+		mi.name = "props"
+		mi.mesh = (_prop_st[k] as SurfaceTool).commit()
+		mi.material_override = _mat("props")
+		if not shadows:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+	for k: int in _prop_line:
+		_line_mi(parent, "props_line", _prop_line[k])
+	_prop_st = {}
+	_prop_line = {}
 
 
 ## 各张图里零散用 Kit.mat 上色的小东西（不走批次的）：换成同一套料，明暗才跟别的一样是硬边两块；够大的再加一圈描边。

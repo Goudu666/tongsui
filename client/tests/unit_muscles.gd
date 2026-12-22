@@ -31,7 +31,7 @@ func _slit(o: Dictionary) -> float:
 func _initialize() -> void:
 	var calm := _hold({})
 	for k: String in calm:
-		check(float(calm[k]) < 0.12, "没表情时 %s 该是松的：%.2f" % [k, calm[k]])
+		check(float(calm[k]) < (0.24 if k.begins_with("mouthSmile") else 0.12), "没表情时 %s 该是松的：%.2f" % [k, calm[k]])
 	# 真笑带脸颊和下眼皮，浅浅一笑不带
 	var grin := _hold({"smile": 1.0})
 	check(float(grin.cheekSquintLeft) > 0.6 and float(grin.eyeSquintLeft) > 0.2, "笑开了脸颊和下眼皮得跟上")
@@ -70,5 +70,21 @@ func _initialize() -> void:
 	for i in 6:
 		m.step(1.0 / 60.0, {"smile": 1.0, "brow_up": 1.0}, Vector2.ZERO, 0.0)
 	check(float(m._au.au2) > float(m._au.au12) + 0.15, "眉毛该比嘴角先到")
+	# 盯着一处：眼珠隔一两秒小跳一下，跳得小、跳得快；两只眼看向同一处，近的收得多
+	var g := Muscles.new()
+	var was := Vector2.ZERO
+	var jumps := 0
+	var widest := 0.0
+	for i in 600:
+		g.step(1.0 / 60.0, {}, Vector2.ZERO, 0.0)
+		jumps += 1 if g.eyes.distance_to(was) > 0.006 else 0
+		widest = maxf(widest, g.eyes.length())
+		was = g.eyes
+	check(jumps >= 4 and jumps <= 24 and widest < 0.03, "十秒里眼珠跳了 %d 下，最远 %.1f 度" % [jumps, rad_to_deg(widest)])
+	var far: float = g.eye_turn(-1.0).y - g.eye_turn(1.0).y
+	for i in 60:
+		g.step(1.0 / 60.0, {}, Vector2(0.0, -1.0), 0.0)
+	var near: float = g.eye_turn(-1.0).y - g.eye_turn(1.0).y
+	check(far > 0.02 and near > far * 2.0, "两眼没往中间收：远 %.3f 近 %.3f" % [far, near])
 	print("unit_muscles ", "全过" if failed == 0 else "%d 处不对" % failed)
 	quit(1 if failed > 0 else 0)

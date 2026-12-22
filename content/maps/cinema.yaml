@@ -13,6 +13,7 @@ areas:
 exits:
   - { id: to_fair, at: 60, to: fair, arrive: 3900, label: 去庙会 }
   - { id: to_funfair, at: 3210, to: funfair, arrive: 60, label: 去游乐场 }
+  - { id: to_arcade, at: 2880, to: arcade, arrive: 60, label: 去游戏厅 }
   - { id: to_store, at: 1560, to: store, arrive: 60, label: 过马路去百货大楼 }
 
 spots:

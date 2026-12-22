@@ -99,16 +99,18 @@ void light() {
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	}
-	// 头发透光，明暗交界是软的
-	float wrap = smoothstep(-0.35, 0.95, ndl);
+	// 头发透光，明暗交界是软的；再压一层三档的，和脸上的一刀明暗合得上
+	float wrap = mix(smoothstep(-0.35, 0.95, ndl), 0.6 * smoothstep(-0.04, 0.12, ndl) + 0.4 * smoothstep(0.40, 0.60, ndl), 0.5);
 	DIFFUSE_LIGHT += lc * wrap * att;
 	vec3 H = normalize(LIGHT + VIEW);
 	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.30));
 	vec3 T2 = normalize(hair_t + NORMAL * (0.16 + hair_k.x * 0.36));
 	float s1 = strand_spec(T1, H, gloss);
 	float s2 = strand_spec(T2, H, gloss * 0.22) * (0.35 + 0.9 * hair_k.z);
+	// 天使环（angel ring）：头一道高光收成一圈有边的亮带，顺着每根丝的偏移长短不齐
+	float ring = smoothstep(0.30, 0.62, s1);
 	float lit = att * smoothstep(-0.10, 0.45, ndl) * hair_k.y * hair_k.y;
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
-	SPECULAR_LIGHT += sky * lit * (shine * s1 * 0.70 + glow * s2 * 0.75);
+	SPECULAR_LIGHT += sky * lit * (shine * (s1 * 0.25 + ring * 0.55) + glow * s2 * 0.75);
 }

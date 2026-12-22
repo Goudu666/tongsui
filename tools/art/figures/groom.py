@@ -453,8 +453,8 @@ def fuzz(g, n, comb, lo=.12, hi=.30, band=6, side=88):
     g.cards(P, .040, "thin", .5, layer=.6, v=(.45, 1.0))
 
 
-def boy_young(sc, seed=3):
-    """小满二十来岁：三七分，刘海从分缝拱起来，分几大束斜着扫过额头，梢在眉尾往里勾（逗号刘海）；
+def boy_parted(sc, seed=3):
+    """三七分：三七分，刘海从分缝拱起来，分几大束斜着扫过额头，梢在眉尾往里勾（逗号刘海）；
     头顶顺、不炸；两边和后颈推短，淡进皮肤里（two-block + taper fade）。"""
     g = Groom(sc, hairline(front=51, temple=36, burn=-16, ear=6, nape=-38), seed)
     r = g.r
@@ -493,6 +493,48 @@ def boy_young(sc, seed=3):
     # 额头、额角的绒发：细、短、软，发际线才不是一条硬边
     fuzz(g, 150, lambda az, el: np.stack([np.sign(az - 20) * .9, np.full(len(az), .25), np.full(len(az), .1)], 1), lo=.10, hi=.26, band=7, side=50)
     # 两鬓、后颈：压在头顶那层底下的短发，一根根顺着往下，停在推子推过的那圈边上
+    for n, kind, w, stop in ((90, "full", .075, 9), (80, "mid", .060, 3), (60, "thin", .050, -2)):
+        az, el = g.roots(n, lambda a, e: (np.abs(a) > 58) & (e < np.where(np.abs(a) > 118, 22, 44)) & (e > g.line(a) + 10), low=0)
+        L = np.clip((el - g.line(az) - stop) * .021, .12, .85) * r.uniform(.8, 1.1, n)
+        d = np.stack([np.zeros(n), np.full(n, -1.0), -.35 * (np.abs(az) < 122)], 1) + r.normal(0, .06, (n, 3))
+        P = g.grow(az, el, d, L, .014, .012, .03, .5, steps=7, cling=.6)
+        g.cards(P, w, kind, .10, layer=.6, v=(.1, 1.0), taper=.5, melt=.42)
+    return g.done()
+
+
+def boy_young(sc, seed=3):
+    """小满二十来岁：碎盖（textured fringe）。头发从发旋往前铺，到眉毛上头碎成一绺一绺，绺和绺之间透出额头；
+    头顶蓬、有纹理，两边和后颈推短，淡进皮肤里。"""
+    g = Groom(sc, hairline(front=51, temple=36, burn=-16, ear=6, nape=-38), seed)
+    r = g.r
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 58, 68, 76, 100, 108, 122, 140, 180], [11, 13, 16, 20, 9, 9, 16, 26, 30, 30]))
+    back = [(176, 74, .03), (180, 61, .15), (180, 44, .13), (180, 26, .09), (180, 9, .06), (180, -4, .04)]
+    for sd in (-1, 1):
+        q = lambda *k: [(a * sd, e, o) for a, e, o in k]
+        k = 4 if sd < 0 else -4  # 刘海整个往他右边偏一点，不对称才自然
+        f = g.loom([
+            [(170 * sd, 81, .03), (0, 84, .17), (-1, 66, .29), (-2, 47, .32), (-8, 28, .23), (-18, 8, .15), (-30, -7, .13)],
+            q((172, 80, .03), (36, 80, .18), (17 + k, 64, .29), (15 + k, 46, .32), (17 + k, 27, .22), (19 + 2.4 * k, 6, .14), (22 + 4 * k, -9, .12)),
+            q((174, 80, .03), (55, 77, .19), (36 + k, 62, .28), (33 + k, 44, .29), (38 + k, 25, .19), (42 + 2.2 * k, 4, .11), (45 + 3.5 * k, -10, .10)),
+            q((175, 79, .03), (72, 74, .19), (56, 58, .26), (54, 41, .22), (59, 24, .14), (64, 6, .08), (66, -6, .06)),
+            q((176, 79, .03), (88, 70, .19), (77, 54, .22), (78, 38, .14), (83, 27, .08), (86, 18, .05)),
+            q((176, 78, .03), (106, 68, .19), (99, 52, .19), (102, 37, .11), (105, 27, .07), (107, 19, .05)),
+            q((176, 77, .03), (134, 66, .18), (126, 50, .16), (128, 33, .10), (130, 18, .06), (132, 8, .04)),
+            q((176, 75, .03), (158, 62, .16), (153, 46, .14), (153, 28, .09), (154, 11, .06), (155, -2, .04)),
+            back])
+        front = [.045, .15, .25, .35] if sd < 0 else [.06, .17, .28, .38]
+        rest = np.linspace(.46, .97, 7)
+        at = np.concatenate([front, rest])
+        ends = np.concatenate([r.uniform(.85, 1.0, len(front)), np.full(7, 1.0)])
+        lk = g.bundle(at, end=ends, up=.035, jit=.03, turn=sd)
+        g.weave(f, lk, 26, "full", .150, 0, .2, gather=.30, cut=(.80, .90), steps=12, taper=.35)
+        g.weave(f, lk, 54, "full", .092, .025, .5, gather=.74, cut=(.92, 1.0), wave=.03, curl=.05, steps=14, taper=.82, loose=.008)
+        g.weave(f, lk, 46, "mid", .078, .045, .75, gather=.80, cut=(.86, 1.03), roll=.22, wave=.05, curl=.08, steps=12, taper=.85, loose=.014)
+        lk2 = g.bundle(np.concatenate([np.linspace(.03, .40, 6), np.linspace(.5, .95, 5)]), end=r.uniform(.62, .84, 11), up=.05, jit=.05, turn=-sd)
+        g.weave(f, lk2, 34, "mid", .080, .070, .9, gather=.86, cut=(.88, 1.0), roll=.3, wave=.07, steps=11, taper=.85, loose=.02)
+        g.weave(f, lk, 22, "thin", .060, .060, 1.0, gather=.60, cut=(.80, 1.05), roll=.4, wave=.05, steps=10, loose=.03)
+        for up, n in ((.075, 6), (.110, 6), (.145, 4)):  # 头顶翘起来的几缕，破一破轮廓
+            g.weave(f, lk2, n, "fly", .070, up, 1.0, gather=.3, cut=(.5, .95), roll=.7, wave=.08, steps=9, loose=.07, span=(.05, .95))
     for n, kind, w, stop in ((90, "full", .075, 9), (80, "mid", .060, 3), (60, "thin", .050, -2)):
         az, el = g.roots(n, lambda a, e: (np.abs(a) > 58) & (e < np.where(np.abs(a) > 118, 22, 44)) & (e > g.line(a) + 10), low=0)
         L = np.clip((el - g.line(az) - stop) * .021, .12, .85) * r.uniform(.8, 1.1, n)

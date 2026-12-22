@@ -153,6 +153,8 @@ interface PairEnding {
   id: string;
   title: string;
   text: string;
+  /** 两个人不住一处时整段换成这一份（客户端 world/near.gd） */
+  apart?: { title?: string; text: string };
   requires: {
     flags?: string[];
     notFlags?: string[];

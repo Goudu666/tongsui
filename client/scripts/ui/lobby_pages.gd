@@ -85,7 +85,7 @@ func show_solo() -> void:
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	m._label(left, "一个人过", 96)
-	m._label(left, "你住三楼，是青。对门由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
+	m._label(left, "你是青，投到哪户人家看命。同一年出生的那个人由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
 	m._label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_lobby_solo = true
 	lobby_list = VBoxContainer.new()
@@ -101,7 +101,7 @@ func show_solo() -> void:
 	var partner_edit: LineEdit = null
 	if not local:
 		partner_edit = LineEdit.new()
-		partner_edit.placeholder_text = "对门叫什么（空着就叫阿蘅）"
+		partner_edit.placeholder_text = "TA 叫什么（空着就叫阿蘅）"
 		partner_edit.max_length = 12
 		right.add_child(partner_edit)
 	Kit.tint(m._primary(right, "从三岁开始（我是青）", func():

@@ -1,0 +1,62 @@
+# 投胎：五等人家（规则在 server/src/birth.ts，设计见 docs/BIRTH.md）
+#
+# 生在哪一等，投胎那一刻就定了，不能重抽；和四项能力值是两回事（能力值的合计人人一样）。
+# 每户人家属于哪一等写在 families.yaml 的 tier。
+#
+# 字段
+#   tier        第几等，从 0 往上，一个挨一个
+#   rank        投胎页上的等（2 字）
+#   name        家境（≤ 4 字）
+#   home        住处：content/maps/ 里那张图的 id（那张图要写 home: true）
+#   place       住处给人看的名字（≤ 8 字）
+#   line        一句话说家里什么样（≤ 24 字）。写看得见的东西，不评价
+#   weight      投到这一等的几率（相对数）
+#   wake        每天醒来时身上差多少（hunger 饱腹 / energy 精力 / mood 心情）。大杂院的孩子早上是饿着醒的
+#   allowance   家里每个日子给的零花（规则里的块），按阶段；二十一岁以前，家里不管了（fam_cut）就没有
+
+tiers:
+  - tier: 0
+    rank: 末等
+    name: 赤贫
+    home: yard
+    place: 大杂院
+    line: 一间小房住一家人，下雨天拿盆接水。
+    weight: 15
+    wake: { hunger: -14, energy: -4 }
+    allowance: {}
+  - tier: 1
+    rank: 四等
+    name: 清贫
+    home: tongzi
+    place: 筒子楼
+    line: 一层二十户，做饭在楼道，洗脸排队。
+    weight: 24
+    wake: { hunger: -5 }
+    allowance: {}
+  - tier: 2
+    rank: 三等
+    name: 小康
+    home: building
+    place: 河畔里老楼
+    line: 三楼两间屋，饿不着，也不敢乱花。
+    weight: 30
+    wake: {}
+    allowance: {}
+  - tier: 3
+    rank: 二等
+    name: 殷实
+    home: compound
+    place: 单位大院
+    line: 门口有人站岗，家里有暖气有电话。
+    weight: 20
+    wake: { mood: 2 }
+    allowance: { childhood: 0.3, teen: 0.8 }
+  - tier: 4
+    rank: 头等
+    name: 富贵
+    home: villa
+    place: 小洋楼
+    line: 三层小楼带花园，做饭的阿姨先叫你吃。
+    weight: 11
+    wake: { mood: 4, energy: 4 }
+    allowance: { childhood: 1, teen: 2.5, young: 4 }

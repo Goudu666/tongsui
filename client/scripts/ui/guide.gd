@@ -12,6 +12,7 @@ extends CanvasLayer
 ##   4. 过完一件主线，提示条写下一件在哪儿。
 ## main.gd 只挂两处：_build_layers 里 new 一个，_enter_world 里 enter()。
 
+const Near := preload("res://scripts/world/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const SAVE := "user://guide.cfg"
@@ -28,7 +29,7 @@ const TIPS := {
 	"walk": ["点地面，人就走过去。走到亮着的圆点跟前，右下角的按钮写着在这儿能做什么。", "walk"],
 	"story": ["这张小签是主线：第几章，下一件事在哪儿、哪一段。到点走过去就会遇上，出口上套着圈的就是去那儿的路。", "story"],
 	"slot": ["按一下做一回：写作业就是一个半钟头，钟往前拨，当场看得到长了什么。这一段的时间用完或者「就这么过」，就等 TA。吃饭洗澡不占时间。", "act"],
-	"wait": ["定下了。两个人都定了，这一段才过去。右上角是对门的牌：TA 在哪儿、定没定。", "partner"],
+	"wait": ["定下了。两个人都定了，这一段才过去。右上角是 TA 的牌：人在哪儿、定没定。", "partner"],
 	"together": ["和 TA 在一块儿做同一件事就是搭伴：长得快一半，两个人也更近。", "act"],
 	"need": ["圆表红了：饿了回家吃饭，累了就早点睡，闷了出门走走。不管它，做什么都事倍功半。", "top"],
 	"night": ["晚上了。回家上床睡下，这一天就到头了。", "act"],
@@ -46,9 +47,10 @@ const GATE_NOTE_BOTH := "和 TA 挑了同一条，长卷上两条线就并在一
 ## 头一回投胎前的几张墨卡：这个游戏怎么玩（一辈子只过被记住的日子、一道关一条路、和 TA 一块儿）。
 ## 这台手机上头一回看到投胎页时放一遍（记在 user://guide.cfg 的 intro），菜单里「怎么玩」随时再看。字号、颜色按 Fx.era_column 的 [字, 字号, 颜色]
 const INTRO := [
-	[["同一栋楼，同一年出生", 60], ["你家住三楼。对门也有个孩子，和你同一年生。", 36], ["三岁那年开春，两扇门头一回一块儿开了。", 36]],
+	[["同一座城，同一年出生", 60], ["投到什么人家，由不得你挑。大杂院、筒子楼、老楼、单位大院、小洋楼，五等人家，五样活法。", 36],
+		["还有个孩子和你同一年生，可能就住对门，也可能隔着半座城。三岁那年开春，你们头一回碰上。", 32]],
 	[["只过被记住的日子", 60], ["小时候一季一天，上了中学半年一天，长大了一年一天，三十以后三年一天，老了五年一天。", 36],
-		["一天五段：早上、上午、下午、傍晚、晚上。每一段做点什么，写作业、踢球、帮家里、陪对门，钟就往前走。", 32]],
+		["一天五段：早上、上午、下午、傍晚、晚上。每一段做点什么，写作业、踢球、帮家里、找 TA，钟就往前走。", 32]],
 	[["一道关，一条路", 60], ["上小学、中考、高考、找事由、安家……每个阶段走到头，都有一道关。", 36],
 		["平时做的事都在攒分。分数够哪条线，才走得了哪条路。顶上那条纸带，写着下一道关还差多少。", 32]],
 	[["和 TA 一块儿", 60], ["一起做同一件事，两个人都长得快些，也更近些。", 36],
@@ -285,7 +287,7 @@ func _process(delta: float) -> void:
 func _follow_story(world, w: Dictionary) -> void:
 	var st: Dictionary = w.get("story") if w.get("story") is Dictionary else {}
 	var next: Variant = (st.get("next", {}) as Dictionary).get(main.my_role) if st.get("next") is Dictionary else null
-	var text := str(next) if next is String else ""
+	var text := Near.say(str(next), main.life.get("abode")) if next is String else ""  # 内容表里的字也换过，要对得上
 	if text != _last_next:
 		if _last_next != "" and text != "" and not main.modal.visible:
 			main._toast("主线 · 下一件事：" + text)

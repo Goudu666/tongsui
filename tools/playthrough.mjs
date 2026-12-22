@@ -125,7 +125,7 @@ function spotsFor(s, role, test) {
   const out = [];
   for (const sp of C.map.spots) {
     const z = zoneOf.get(sp.zone);
-    if (z.owner && z.owner !== role) continue;
+    if (G("birthZoneShut")(s, z, role)) continue;
     if (G("worldSceneLock")(s, C, sceneOf.get(sp.scene), role)) continue;
     if (MENU) {
       // 点位菜单：每一件都看一眼（真人看得见那排小牌子）
@@ -181,7 +181,7 @@ function decide(s, P, partnerPlan) {
       const fe = evOf(id);
       if (!fe.where || !fe.hint || P.tried.has(id + ":" + w.slot)) continue;
       const z = zoneOf.get(fe.where);
-      if (z.owner && z.owner !== role) continue;
+      if (G("birthZoneShut")(s, z, role)) continue;
       if (G("worldSceneLock")(s, C, sceneOf.get(z.scene), role)) continue;
       if (fe.when && !(fe.when[0] < G("SLOTS")[w.slot][1] && fe.when[1] > G("SLOTS")[w.slot][0])) continue;
       P.tried.add(id + ":" + w.slot);

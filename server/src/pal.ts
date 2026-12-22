@@ -225,7 +225,7 @@ function palSpots(s: LifeState, c: Content, role: Role, test: (act: Action, sp: 
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     var z = palZoneOf(c, sp.zone);
-    if (!z || (z.owner && z.owner !== role)) continue;
+    if (!z || birthZoneShut(s, z, role)) continue;
     var sc = palSceneOf(c, sp.scene);
     if (!sc || worldSceneLock(s, c, sc, role)) continue;
     var act = worldPickAction(s, c, role, sp).act;
@@ -461,7 +461,7 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     var fe = palEvent(c, id);
     if (!fe || !fe.where || !fe.hint || pal.tried[id + ":" + w.slot]) continue;
     var z = palZoneOf(c, fe.where);
-    if (!z || (z.owner && z.owner !== role)) continue;
+    if (!z || birthZoneShut(s, z, role)) continue;
     var zsc = palSceneOf(c, z.scene);
     if (!zsc || worldSceneLock(s, c, zsc, role)) continue;
     if (fe.when && !(fe.when[0] < SLOTS[w.slot][1] && fe.when[1] > SLOTS[w.slot][0])) continue;

@@ -12,6 +12,7 @@ extends Control
 ## 老存档、半截日志缺什么就不画什么，不报错。
 ## 宽度跟着页面走（setup 的 width），高度按内容算好放进 custom_minimum_size。
 
+const Near := preload("res://scripts/world/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
@@ -226,6 +227,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		"end_text": end_text,
 		"life_no": int(life.get("life", 1)) if _num(life.get("life")) else 1,
 		"cohort": str(cohort.get("name", "")),
+		"where": Near.where_line(content, life.get("abode")),
 		"people": people,
 		"between": {
 			"close": _float_or_null(bond.get("close")),
@@ -961,7 +963,7 @@ func _draw_head() -> void:
 	var cw := _sw(chip, P.FS_LABEL) + 30.0
 	draw_rect(Rect2(PAD, 40, cw, 44), P.OVERLAP)
 	_t(Vector2(PAD + 15, 72), chip, P.FS_LABEL, P.PAPER_HI)
-	var where := "河畔里 · 住对门"
+	var where := str(model.get("where", "河畔里 · 住对门"))
 	if str(model.cohort) != "":
 		where = str(model.cohort) + " · " + where
 	_t(Vector2(PAD + cw + 20, 71), where, P.FS_CAPTION, P.INK_MID)

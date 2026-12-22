@@ -14,6 +14,7 @@ extends Control
 ## 回放（ui/life_replay.gd）用的也是这张纸：它只管告诉纸「笔尖走到哪儿了」（pen / now / clock），
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
+const Near := preload("res://scripts/world/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -175,7 +176,19 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": str(it.text).replace("{name}", nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content)}
+
+
+## 两个人各生在几等人家（不住一处才写）：{ qing: {place, name}, mei: … }；真对门是 {}
+static func _born(life: Dictionary, content: Dictionary) -> Dictionary:
+	var abode: Variant = life.get("abode")
+	if Near.next_door(abode):
+		return {}
+	var out := {}
+	for r in ROLES:
+		var t := Near.tier_of(content, Near.home_of(abode, r))
+		out[r] = {"place": str(t.get("place", "")), "name": str(t.get("name", ""))}
+	return out
 
 
 static func _road(ev: Dictionary, option: String) -> String:
@@ -551,15 +564,33 @@ func _draw_head(f: Font) -> void:
 	x += _text(f, Vector2(x, 480), str(names.get("qing", "青")), 36, P.QING, -1)
 	x += _text(f, Vector2(x + 14, 480), "和", 30, P.INK_SOFT, -1) + 28
 	_text(f, Vector2(x, 480), str(names.get("mei", "梅")), 36, P.MEI, -1)
-	draw_string(f, Vector2(72, 530), "河畔里 · 住对门", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
+	var born: Dictionary = model.get("born", {})
+	draw_string(f, Vector2(72, 530), "河畔里 · 住对门" if born.is_empty() else "同一座城，各生一处", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
 	# 卷首贴一张：三四岁，楼道里两扇对着的门（第一章的画裁一块）
-	var a := _art(1)
+	# 不住一处的没有那两扇门：两张小纸条，写着各生在什么人家
+	var a := _art(1) if born.is_empty() else null
+	if not born.is_empty():
+		_draw_born(f, born)
 	if a != null:
 		var ts := Vector2(a.get_size())
 		_inset(a, Rect2(ts.x * 0.5 - ts.x * 0.14, ts.y * 0.27, ts.x * 0.28, ts.x * 0.28 * 0.66), Rect2(72, 576, 300, 198))
 	# 起点：三岁，两扇对着的门
 	_text(f, Vector2(LEFT, 92), "3 岁", 44, P.INK)
-	_text(f, Vector2(LEFT, 130), "搬进对门", 26, P.INK_SOFT)
+	_text(f, Vector2(LEFT, 130), "搬进对门" if born.is_empty() else "头一回碰上", 26, P.INK_SOFT)
+
+
+## 卷首的两张户口条：住处大字，家境小字，各压各的颜色，中间隔开一截
+func _draw_born(f: Font, born: Dictionary) -> void:
+	var y := 576.0
+	for r in ["qing", "mei"]:
+		var b: Dictionary = born[r]
+		var box := Rect2(72 if r == "qing" else 118, y, 254, 88)
+		draw_rect(Rect2(box.position + Vector2(8, 8), box.size), P.role_color(r))
+		draw_rect(box, P.PAPER_HI)
+		draw_rect(box, P.INK, false, 3.0)
+		draw_string(f, box.position + Vector2(18, 42), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.INK)
+		draw_string(f, box.position + Vector2(18, 74), str(b.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.role_color(r))
+		y += 110.0
 
 
 func _draw_lines() -> void:

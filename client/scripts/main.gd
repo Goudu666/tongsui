@@ -19,6 +19,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
+const Near := preload("res://scripts/world/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
@@ -43,6 +44,8 @@ const EventCards := preload("res://scripts/ui/event_cards.gd")
 const InfoCards := preload("res://scripts/ui/info_cards.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 
+var _base_content: Dictionary = {}  ## 内容原样（安装包里的，或者服务器下发的）
+var _fitted_for := ""               ## content 是照哪一对住处改的（life.abode）
 var content: Dictionary = {}
 var events_by_id: Dictionary = {}
 var families: Dictionary = {}
@@ -161,7 +164,15 @@ func _load_content() -> void:
 func _apply_content(c: Dictionary) -> void:
 	if c.is_empty():
 		return
-	content = c
+	_base_content = c
+	_fit_content()
+
+
+## 照这一世两个人的住处改一份内容用（world/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
+func _fit_content() -> void:
+	var abode: Variant = life.get("abode")
+	_fitted_for = str(abode)
+	content = Near.fit(_base_content, abode)
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -941,6 +952,10 @@ func _on_snapshot(data: Dictionary) -> void:
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
 	life = data.life
+	if str(life.get("abode")) != _fitted_for:
+		_fit_content()
+	if life.get("log") is Array:
+		life.log = Near.say_all(life.log, life.get("abode"))
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	_partner_online = bool(data.online[_other()])
@@ -1431,6 +1446,7 @@ func _replay_held() -> bool:
 
 
 func _on_log_entries(data: Dictionary) -> void:
+	data.entries = Near.say_all(data.entries, life.get("abode"))
 	juice.on_log(data.entries)
 	for e in data.entries:
 		var kind := str(e.kind)
@@ -1517,7 +1533,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				var line := str(e.get("text", ""))
 				_toast("家里添了 · %s" % thing + ("　" + line if line != "" else ""))
 			else:
-				_toast("对门家添了%s" % thing)
+				_toast(("对门家添了%s" if Near.next_door(life.get("abode")) else "TA 家添了%s") % thing)
 		elif kind == "skill":
 			# 一样本事学到手了（content/skills.yaml）：一行字带过，大印在头上那张飘字里（juice.gd）
 			var sk := _dict(e.get("skill"))

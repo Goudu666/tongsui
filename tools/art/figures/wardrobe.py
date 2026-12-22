@@ -759,7 +759,7 @@ def inside(S, C, close, cap=.34):
 
 
 def buried(X, over, edge, hem, keep=.035):
-    """里头那件被外套盖严了的地方。over 外套的格子；edge 前襟两条边、hem 下摆附近留一圈，走动的时候露出来不能是空的。"""
+    """里头那件被外套盖严了的地方。over 外套的格子；edge 前襟两条边、hem 下摆附近留一圈，走动的时候露出来不能是空的。扣严了的外套下摆不用留，坐下来反倒露一道白边。"""
     x = X.reshape(-1, 3)
     d, i = cKDTree(over.reshape(-1, 3)).query(x)
     nv, nu = over.shape[:2]
@@ -1003,7 +1003,7 @@ def _suit(body, girl, pants, knit, coat, lap, coll, slots, extra=None, paint=Non
                 p["drop"] = np.broadcast_to((np.arange(len(p["X"])) > pants["cuffed"] * len(p["X"]))[:, None], p["X"].shape[:2])
             out.append(piece("placket_fly", fly(L, R, K[-1, :, 1].mean() + .03, crotch + .022), False, "bottom", (3, 2), flip="keep",
                              relief=lambda s_, r_, W_, H_: stitch(W_ - s_ - .004, r_, on=np.ones_like(s_ * r_)) + stitch(W_ - s_ - .009, r_, on=np.ones_like(s_ * r_)) + seam(s_ - W_ * .36)))
-    out += [piece("knit", K, True, slots[0], (7, 8), relief=knit_relief(.055), drop=buried(K, C, np.vstack([C[:, 0], C[:, -1]]), C[-1])),
+    out += [piece("knit", K, True, slots[0], (7, 8), relief=knit_relief(.055), drop=buried(K, C, np.vstack([C[:, 0], C[:, -1]]), C[-1] if coat["open"] > 1 else C[:1, :1].reshape(-1, 3) + 9)),
            piece("coat", C, False, "top", (5, 4) if coat.get("lip") else (6, 6), true=coat.get("lip"), relief=coat.get("relief") or coat_relief(coat["pocket"], coat["buttons"]), hang=lambda x: waist - x[:, 1]),
            *[piece("sleeve_" + n, S, True, "top", relief=coat.get("arm", sleeve_relief), cap=coat.get("cap", .34), **({} if coat.get("lip") else dict(drop=inside(S, C, False, coat.get("cap", .34)))), every=(5, 5) if coat.get("lip") else (6, 6)) for n, S in (("l", SL), ("r", SR))]]
     if knit.get("roll"):
@@ -1806,7 +1806,10 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
             y = np.broadcast_to(P[..., 1].mean(1, keepdims=True), P.shape[:2])  # 按整圈去掉，边是齐的
             high = bottom["sock"] > .8  # 过膝袜接到裙子里头，是一条连裤袜；短袜的是短裤
             low = s.J["kn_l"][1] * (bottom["sock"] - .10 if high else .955)
-            out.append(piece("legunder_" + n, P, True, "socks" if high else bottom["slot"], (4, 6), drop=(y > s.J["th_l"][1] + .02 * k) | (y < low)))
+            kn, top_ = s.J["kn_l"][1], .085 * k  # 只到大腿中间，越往上越往里收：蹲下、跪下时裙子就搭在大腿面上，里头这层再长就顶穿了
+            t = np.clip((P[..., 1:2] - kn + .015 * k) / (top_ * .6), 0, 1)
+            P = P + (P.mean(1, keepdims=True) - P) * t * [.32, 0, .32]
+            out.append(piece("legunder_" + n, P, True, "socks" if high else bottom["slot"], (4, 6), drop=(y > kn + top_) | (y < low)))
         out.append(piece("waistband", cuff(S, 0, .07, .004), True, bottom.get("band", bottom["slot"]), (2, 6)))
     C = None
     if over:

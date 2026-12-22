@@ -74,7 +74,7 @@ void sky() {
 			c = mix(c, PAPER, star * 0.9);
 		}
 		// 日月：一张圆纸片
-		vec2 q = vec2(az - sd.x / max(-sd.z, 0.05), d.y - sd.y);
+		vec2 q = vec2(az - sd.x / max(-sd.z, 0.05), d.y / max(-d.z, 0.05) - sd.y / max(-sd.z, 0.05));
 		float disc = 1.0 - smoothstep(disc_r - aa, disc_r + aa, length(q));
 		c = mix(c, disc_col, disc);
 		// 云：远的一层小、压着天边；近的一层大

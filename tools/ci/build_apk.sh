@@ -38,7 +38,7 @@ if ! command -v curl >/dev/null || ! python3 -c 'import fontTools' 2>/dev/null; 
 fi
 
 step "nakama-godot 插件 + 界面字体"
-if [[ ! -d client/addons/com.heroiclabs.nakama || ! -f client/fonts/LXGWWenKai-Regular.ttf || ! -f client/fonts/ChillRoundF.ttf || ! -f tools/.fonts/NotoSansSC-wght.ttf ]]; then
+if [[ ! -d client/addons/com.heroiclabs.nakama || ! -f client/fonts/LXGWWenKai-Regular.ttf || ! -f client/fonts/ChillRoundF.ttf || ! -f tools/.fonts/NotoSerifSC-wght.ttf ]]; then
   bash tools/fetch_addons.sh
 else
   echo "已存在，跳过下载"

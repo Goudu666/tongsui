@@ -52,12 +52,9 @@ func show_roll() -> void:
 	var right: VBoxContainer = cols[1]
 	left.add_theme_constant_override("separation", 20)
 	right.add_theme_constant_override("separation", 20)
-	# 青梅两大片底上，小字都压在一条墨上，出生证是白的
-	var strip := Kit.ink_card(P.QING_HOT, 10.0, 7.0)
-	left.add_child(strip)
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
-	strip.add_child(head)
+	left.add_child(head)
 	_cohort_head(head)
 	m.legacy.roll_head(head)
 	var card := _roll_card(left, m.my_role, mine, true)
@@ -66,7 +63,7 @@ func show_roll() -> void:
 	them.add_theme_constant_override("separation", 16)
 	right.add_child(them)
 	Kit.chip(them, "对门是", P.INK, 36)
-	Kit.chip(them, "TA 定下来了" if bool(theirs.confirmed) else "TA 还在犹豫", P.MEI_HOT if bool(theirs.confirmed) else P.INK_MID, 28).size_flags_vertical = Control.SIZE_SHRINK_END
+	Kit.chip(them, "TA 定下来了" if bool(theirs.confirmed) else "TA 还在犹豫", P.MEI if bool(theirs.confirmed) else P.INK_MID, 28).size_flags_vertical = Control.SIZE_SHRINK_END
 	_roll_card(right, m._other(), theirs, false)
 	m.legacy.their_offer(right)
 	m._status(right)

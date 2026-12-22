@@ -156,8 +156,8 @@ static func intro_pages() -> Array:
 		for i in page.size():
 			var line: Array = page[i]
 			if i == 1:
-				specs.append(["@rule", 0, Color(P.PAPER, 0.35)])
-			specs.append([line[0], line[1], P.PAPER if i == 0 else Color(P.PAPER, 0.82)])
+				specs.append(["@rule", 0, P.HAIR])
+			specs.append([line[0], line[1], P.INK if i == 0 else P.INK_MID])
 		pages.append(specs)
 	return pages
 
@@ -188,11 +188,11 @@ func card_lines() -> Array:
 	_seen_chapter = ch
 	_card_chapter = ch
 	var c: Dictionary = chapters()[ch - 1]
-	var out: Array = [["@art", ch, 760.0], ["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.PAPER], [str(c.get("intro", "")), 34, Color(P.PAPER, 0.8)]]
+	var out: Array = [["@art", ch, 760.0], ["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.INK], [str(c.get("intro", "")), 34, P.INK_MID]]
 	var less := chapter_more(ch)
 	if less != "":
-		out.append([less, 26, Color(P.PAPER, 0.6)])
-	out.append([_dots(ch), 34, Color(P.PAPER, 0.7)])
+		out.append([less, 26, P.INK_MID])
+	out.append([_dots(ch), 34, P.INK_MID])
 	return out
 
 

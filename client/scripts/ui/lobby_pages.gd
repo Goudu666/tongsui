@@ -33,11 +33,11 @@ func _init(main: Node) -> void:
 
 
 func _solo_page() -> VBoxContainer:
-	return m.stage_page("solo", "一个人过", "qing", "青", ME_ALONE)
+	return m.stage_page("solo", "一个人过", "scene", "青", ME_ALONE)
 
 
 func _online_page() -> VBoxContainer:
-	return m.stage_page("online", "联机", "both", "", US)
+	return m.stage_page("online", "联机", "scene", "", US)
 
 
 func show_online() -> void:
@@ -166,7 +166,7 @@ func _show_lobby() -> void:
 
 
 func show_server_settings() -> void:
-	m.stage_page("server", "", "ink", "", [], m.COLUMN_WIDTH)
+	m.stage_page("server", "", "plain", "", [], m.COLUMN_WIDTH)
 	var panel := ServerSettings.new()
 	panel.done.connect(func(changed: bool):
 		if changed:
@@ -189,7 +189,7 @@ func _server_row(parent: Container) -> void:
 
 ## 换手机找回：显示这台手机的找回码；或者输入旧手机的找回码
 func show_recovery() -> void:
-	var col: VBoxContainer = m.stage_page("recovery", "换手机找回", "ink", "", [], m.COLUMN_WIDTH)
+	var col: VBoxContainer = m.stage_page("recovery", "换手机找回", "plain", "", [], m.COLUMN_WIDTH)
 	m._label(col, "把下面的找回码记下来。换手机、卸载重装之后，在新手机上输入它，就能回到你们的人生线。", 34)
 	# 和配对码一样，印在一张票上
 	var ticket := Kit.card(Kit.accent, 34.0)
@@ -255,7 +255,7 @@ func on_lifelines(items: Array) -> void:
 
 func on_net_created(code: String, lifeline_id: String) -> void:
 	# TA 还没来：青站着等，梅那半边空着，印一个「等」
-	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "both", "等", [US[0]])
+	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0]])
 	m._label(col, "把配对码发给 TA。TA 输入之后，这里会自己进屋。", 34)
 	# 配对码印在一张票上，数字往大里写
 	var ticket := Kit.card(P.QING, 30.0)

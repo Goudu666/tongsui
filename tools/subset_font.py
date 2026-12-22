@@ -2,8 +2,8 @@
 """把界面字和退路字裁成「游戏里会出现的字」，APK 从 +50 MB 变成 +12 MB 左右。
 
   正文   SansSC-Semi.ttf    思源黑体半粗（可变字体切 560 这一档）   GB2312 全部
-  大字   SmileySans-Oblique 得意黑                                   GB2312 全部（玩家的名字也用它写）
-  剪字   SansSC-Black.ttf   思源黑体最粗                             只收仓库文本里出现的字，缺的退回正文
+  标题   SerifSC-Black.ttf  思源宋体最粗                             只收仓库文本里出现的字，缺的退回黑体
+  标签   SansSC-Black.ttf   思源黑体最粗（按钮、名牌）               同上，缺的退回正文
   旧字   ChillRoundF / LXGWWenKai                                    3D 店招、明信片手写和缺字退路
 
 收字范围：
@@ -25,8 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "client/fonts/LXGWWenKai-Regular.ttf"
 # 微缩模型的界面字：寒蝉全圆体（OFL，tools/fetch_addons.sh 拉下来），原地裁
 ROUND = ROOT / "client/fonts/ChillRoundF.ttf"
-SMILEY = ROOT / "client/fonts/SmileySans-Oblique.ttf"
 NOTO = ROOT / "tools/.fonts/NotoSansSC-wght.ttf"  # 可变字体，不进 client/
+SERIF = ROOT / "tools/.fonts/NotoSerifSC-wght.ttf"
 
 
 def gb2312() -> str:
@@ -62,14 +62,14 @@ def main() -> None:
         if not ROUND.exists():
             sys.exit(f"找不到界面字 {ROUND}，先运行 tools/fetch_addons.sh")
         cut(ROUND, ROUND, chars)
-        for need in (SMILEY, NOTO):
+        for need in (NOTO, SERIF):
             if not need.exists():
                 sys.exit(f"找不到 {need}，先运行 tools/fetch_addons.sh")
-        cut(SMILEY, SMILEY, chars)
         few = set(ascii_ + punct + repo_text())
         few = {c for c in few if c.isprintable() or c == " "}
         cut(NOTO, ROOT / "client/fonts/SansSC-Semi.ttf", chars, 560)
         cut(NOTO, ROOT / "client/fonts/SansSC-Black.ttf", few, 900)
+        cut(SERIF, ROOT / "client/fonts/SerifSC-Black.ttf", few, 900)
 
 
 def cut(src: pathlib.Path, dst: pathlib.Path, chars: set, wght: int = 0) -> None:

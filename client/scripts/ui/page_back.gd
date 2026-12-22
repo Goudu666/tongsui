@@ -1,21 +1,27 @@
 extends Control
-## 进世界之前那几页（一个人过、联机、配对码、找回、服务器、投胎、一生小结）身后的整屏版面：
-## 墨打底，右边一大片专色斜着劈下来，里头印着巨大的一个字，边上一道白、一片网点，人站在最前头。
-##   play(look, 字, people)   look："qing" / "mei" 一片专色；"both" 青梅各一半；"split" 整屏从中间劈成青和梅（投胎）；"pause" 底不涂，左边一片 tone（菜单）；"ink" 只有墨和网点
-## main.gd → stage_page 摆。换到同一种版面不重新劈一遍。
+## 进世界之前那几页（一个人过、联机、配对码、找回、服务器、投胎、一生小结）和整屏的卡身后的版面：
+## 左边一大张方格纸，右边是老楼傍晚的那张画（和标题页同一张），人站在画前头。
+##   play(look, 字, people)   look：
+##     "scene"  左边纸、右边画（字：画上贴的那枚圆印里的一个字，不要就给空串）
+##     "plain"  整屏都是纸
+##     "split"  整屏都是纸，淡淡印着「青」「梅」（投胎）
+##     "pause"  世界褪成淡的，人站左边（菜单）
+## main.gd → stage_page 摆。换到同一种版面不重新来一遍。
 
 const P := preload("res://scripts/ui/palette.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
 
 const IN := 0.24
+const ART := "res://art/keyart/title.jpg"
+const GRID := 54.0  ## 方格本一格多大
 
-var look := "ink"
+var look := "plain"
 var word := ""
-var tone := P.QING  ## "pause" 那一片用谁的颜色
+var tone := P.QING  ## 那枚印、那道边用谁的颜色
 var who: Cutin
 var _t := 0.0
-var _drawn := -1.0
+var _tex: Texture2D
 
 
 func _ready() -> void:
@@ -31,9 +37,11 @@ func play(p_look: String, p_word := "", people: Array = []) -> void:
 	visible = true
 	look = p_look
 	word = p_word
+	if look == "scene" and _tex == null and ResourceLoader.exists(ART):
+		_tex = load(ART)
 	if again:
 		_t = 0.0
-	_drawn = -1.0
+		set_process(true)
 	who.play(people if Cutin.ok() else [], again)
 	queue_redraw()
 
@@ -41,6 +49,7 @@ func play(p_look: String, p_word := "", people: Array = []) -> void:
 func stop() -> void:
 	if visible:
 		visible = false
+		_tex = null  # 满屏的图别一直占着
 		who.clear()
 
 
@@ -48,77 +57,86 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_t += delta
-	if _t < IN + 0.1 or _t - _drawn > 0.066:
-		_drawn = _t
-		queue_redraw()
+	queue_redraw()
+	if _t > IN:
+		set_process(false)
 
 
-## 专色那一片从哪儿开始（屏幕底边上的 x）。内容栏照着它收右边
+## 纸到哪儿为止（屏幕上的 x）。内容栏照着它收右边
 func edge() -> float:
-	return size.x * (0.52 if look == "both" else 0.60)
+	return size.x * 0.56
 
 
 func _draw() -> void:
-	var ci := get_canvas_item()
 	var w := size.x
 	var h := size.y
-	if look != "pause":
-		draw_rect(Rect2(Vector2.ZERO, size), P.INK)
 	var k := 1.0 - pow(1.0 - clampf(_t / IN, 0.0, 1.0), 3.0)
-	var drift := fmod(_t * 6.0, 26.0)
-	var s := h * 0.24
-	if look == "pause":  # 菜单：底下还是河畔里（压暗了），左半边斜着插一片自己的颜色，人站在上头
-		var x := w * 0.10 - (1.0 - k) * w
-		_slab(ci, x - 60.0, x + w * 0.40 + 40.0, s, h, P.INK)
-		_slab(ci, x, x + w * 0.36, s, h, tone)
-		_slab(ci, x + w * 0.36 + 14.0, x + w * 0.36 + 28.0, s, h, P.PAPER_HI)
-		if word != "":
-			_word(ci, word, Vector2(x + w * 0.20 + s * 0.5, h * 0.42), int(h * 0.80), Color(P.INK, 0.16))
-		Cut.dots(ci, Rect2(Vector2(x - 20.0 - drift, h * 0.5), Vector2(w * 0.36 + 60.0, h * 0.54)), Color(P.INK, 0.9), 27.0, 1, 0.98)
-		return
-	Cut.dots(ci, Rect2(Vector2(-40.0 - drift, h * 0.60), Vector2(w + 90.0, h * 0.45)), Color(P.PAPER, 0.05), 30.0, 1, 0.9)
 	match look:
-		"split":
-			# 左青右梅，中间一道墨一道白；两张出生证各压在自己那半边上
-			var mid := w * 0.56
-			var o := (1.0 - k) * w
-			_slab(ci, -o - s, mid - 26.0 - o, s, h, P.QING)
-			Cut.dots(ci, Rect2(Vector2(-60.0 - drift, h * 0.55), Vector2(w * 0.75, h * 0.5)), Color(P.INK, 0.8), 28.0, 1, 0.9)
-			_slab(ci, mid - 26.0, mid + 27.0 + o, s, h, P.INK)
-			_slab(ci, mid + 26.0 + o, w + s + o, s, h, P.MEI)
-			_word(ci, "青", Vector2(w * 0.10 - o, h * 0.70), 760, P.QING.darkened(0.16))
-			_word(ci, "梅", Vector2(w * 0.90 + o, h * 0.40), 760, P.MEI.darkened(0.16))
-			_slab(ci, mid - 7.0, mid + 7.0, s, h, P.PAPER_HI)
-			Cut.dots(ci, Rect2(Vector2(w * 0.55 + drift, h * 0.55), Vector2(w * 0.5, h * 0.5)), Color(P.INK, 0.8), 28.0, 1, 0.9)
-		"qing", "mei", "both":
-			var x := edge() + (1.0 - k) * w * 0.7
-			var c := P.MEI if look == "mei" else P.QING
-			_slab(ci, x - 46.0, x - 30.0, s, h, P.PAPER_HI)
-			_slab(ci, x, w + s + 40.0, s, h, c)
-			if look == "both":
-				var m := x + (w - x) * 0.52
-				_slab(ci, m - 8.0, w + s + 40.0, s, h, P.INK)
-				_slab(ci, m + 8.0, w + s + 40.0, s, h, P.MEI)
+		"pause":
+			draw_rect(Rect2(Vector2.ZERO, size), Color(P.PAPER, 0.66 * k))
+		"scene":
+			draw_rect(Rect2(Vector2.ZERO, size), P.PAPER)
+			if _tex != null:
+				var ts := Vector2(_tex.get_size())
+				var s := maxf(w / ts.x, h / ts.y)
+				draw_texture_rect(_tex, Rect2((size - ts * s) / 2.0 + Vector2(w * 0.06, 0), ts * s), false)
+				draw_rect(Rect2(Vector2.ZERO, size), Color(P.PAPER, 0.14))
+			var x := edge() - (1.0 - k) * w * 0.3
+			torn_sheet(self, x)
 			if word != "":
-				_word(ci, word, Vector2(x + (w - x) * 0.62, h * 0.40), int(h * 0.86), Color(P.INK, 0.16))
-			Cut.dots(ci, Rect2(Vector2(x - s * 0.1 - drift, h * 0.50), Vector2(w - x + s + 60.0, h * 0.54)), Color(P.INK, 0.9), 27.0, 1, 0.98)
+				var at := Vector2(w - 150.0, 150.0)
+				draw_circle(at, 78.0, P.PAPER_HI, true, -1.0, true)
+				Paper.ring(get_canvas_item(), at, 78.0, tone, 5.0)
+				var f := P.serif()
+				var fs := 92
+				var tw := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				draw_string(f, at + Vector2(-tw / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tone)
 		_:
-			var x := w * 0.80 + (1.0 - k) * w * 0.4
-			_slab(ci, x, x + 90.0, s, h, P.QING)
-			_slab(ci, x + 104.0, x + 120.0, s, h, P.PAPER_HI)
-			_slab(ci, x + 134.0, x + 224.0, s, h, P.MEI)
+			draw_rect(Rect2(Vector2.ZERO, size), P.PAPER)
+			grid(self, Rect2(Vector2.ZERO, size))
+			if look == "split":
+				_word("青", Vector2(w * 0.16, h * 0.66), 620, Color(P.QING, 0.10))
+				_word("梅", Vector2(w * 0.84, h * 0.66), 620, Color(P.MEI, 0.10))
 
 
-## 一片斜着的整屏高的纸：x0、x1 是底边，上沿往右挪 s
-func _slab(ci: RID, x0: float, x1: float, s: float, h: float, color: Color) -> void:
-	if x1 - x0 < 1.0:
-		return
-	Cut.fill(ci, PackedVector2Array([Vector2(x0 + s, -10), Vector2(x1 + s, -10), Vector2(x1, h + 10), Vector2(x0, h + 10)]), color)
+## 方格本的格子，淡得刚看得见
+static func grid(c: CanvasItem, r: Rect2) -> void:
+	var line := Color(P.INK, 0.05)
+	var x := r.position.x + GRID
+	while x < r.end.x:
+		c.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), line, 1.5)
+		x += GRID
+	var y := r.position.y + GRID
+	while y < r.end.y:
+		c.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), line, 1.5)
+		y += GRID
 
 
-func _word(_ci: RID, text: String, mid: Vector2, fs: int, color: Color) -> void:
-	var f := P.black()
+## 从屏幕左边铺过来的一张方格纸，右边是撕下来的毛边，底下压着一道影子
+static func torn_sheet(c: CanvasItem, x: float) -> void:
+	var h := c.get_viewport_rect().size.y
+	var edge_pts := PackedVector2Array()
+	var y := -20.0
+	var i := 0
+	while y < h + 40.0:
+		edge_pts.append(Vector2(x + Paper._rnd(3.0, i) * 4.0 + sin(y * 0.011) * 5.0, y))
+		y += 17.0 + absf(Paper._rnd(7.0, i)) * 16.0
+		i += 1
+	var under := PackedVector2Array([Vector2(-20, -20)])
+	var face := PackedVector2Array([Vector2(-20, -20)])
+	for p in edge_pts:
+		under.append(p + Vector2(12, 0))
+		face.append(p)
+	for pts in [under, face]:
+		pts.append(Vector2(-20, h + 40.0))
+	var ci := c.get_canvas_item()
+	Paper.fill(ci, under, Color(P.INK, 0.22))
+	Paper.fill(ci, face, P.PAPER)
+	grid(c, Rect2(0, 0, x - 8.0, h))
+	c.draw_polyline(edge_pts, P.INK, 2.6, true)
+
+
+func _word(text: String, mid: Vector2, fs: int, color: Color) -> void:
+	var f := P.serif()
 	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_set_transform(mid, -0.13)
-	draw_string(f, Vector2(-tw / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
-	draw_set_transform(Vector2.ZERO)
+	draw_string(f, mid + Vector2(-tw / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)

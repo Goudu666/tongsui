@@ -11,7 +11,7 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 
 
 const Money := preload("res://scripts/ui/money.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 
 var fails := 0
 var main: Node
@@ -44,7 +44,7 @@ func texts() -> String:
 	for l in main.modal_body.find_children("*", "Label", true, false):
 		out.append(l.text)
 	for c in main.modal_body.find_children("*", "Control", true, false):
-		if c is Cut.Ransom:  # 大标题一个字一张纸片，不是 Label
+		if c is Paper.Headline:  # 大标题一个字一张纸片，不是 Label
 			out.append(c.text)
 	return "\n".join(out)
 

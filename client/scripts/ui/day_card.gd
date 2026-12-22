@@ -5,7 +5,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
@@ -228,7 +228,7 @@ class DayStrip extends Control:
 		var ci := get_canvas_item()
 		var top := 34.0
 		var h := 58.0
-		Cut.slab(ci, Rect2(0, top, size.x, h), P.INK, 12.0)
+		Paper.slab(ci, Rect2(0, top, size.x, h), P.INK)
 		var i := 0
 		for s in mine:
 			var k := clampf((_t - 0.1 - i * 0.05) / 0.12, 0.0, 1.0)
@@ -237,9 +237,9 @@ class DayStrip extends Control:
 				continue
 			var r := Rect2(_x(float(s.f)) + 2.0, top + 4.0, maxf(3.0, _x(float(s.t)) - _x(float(s.f)) - 4.0), h - 8.0)
 			var c: Color = P.MEI if bool(s.get("tg", false)) and my_color == P.QING else (P.QING if bool(s.get("tg", false)) else my_color)
-			Cut.slab(ci, r.grow((1.0 - k) * 14.0), my_color, 10.0)
+			Paper.slab(ci, r.grow((1.0 - k) * 14.0), my_color)
 			if bool(s.get("tg", false)):  # 和 TA 一起：下半截是对门的颜色
-				Cut.slab(ci, Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.38)), c, 4.0)
+				Paper.slab(ci, Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.38)), c)
 			var label := str(s.get("l", ""))
 			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 			if w + 16.0 < r.size.x:
@@ -257,9 +257,9 @@ class DayStrip extends Control:
 			return
 		var t2 := top + h + 10.0
 		var h2 := 16.0
-		Cut.slab(ci, Rect2(0, t2, size.x, h2), P.PAPER_DARK, 4.0)
+		Paper.slab(ci, Rect2(0, t2, size.x, h2), P.PAPER_DARK)
 		for s in theirs:
-			Cut.slab(ci, Rect2(_x(float(s.f)), t2, maxf(2.0, _x(float(s.t)) - _x(float(s.f))), h2), their_color, 4.0)
+			Paper.slab(ci, Rect2(_x(float(s.f)), t2, maxf(2.0, _x(float(s.t)) - _x(float(s.f))), h2), their_color)
 		draw_string(f, Vector2(0, t2 + h2 + 28.0), their_name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, their_color)
 
 
@@ -299,7 +299,7 @@ class Grew extends Control:
 			var w := tw + nw + 52.0
 			if pop > 0.0:
 				var o := (1.0 - pop) * 16.0
-				Cut.sheet(get_canvas_item(), Rect2(x, 10.0, w, 70.0).grow(o), color if big else P.INK_MID, P.INK, P.INK, Vector2(6, 6), 2.0, 12.0)
+				Paper.sheet(get_canvas_item(), Rect2(x, 10.0, w, 70.0).grow(o), color if big else P.INK_MID, P.INK, P.SHADE, Vector2(3, 5), 2.6)
 				draw_string(f, Vector2(x + 20.0, 57.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.PAPER_HI)
 				draw_string(nf, Vector2(x + tw + 34.0, 72.0 if big else 58.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, P.PAPER_HI)
 			x += w + 24.0
@@ -322,10 +322,10 @@ class GoalBar extends Control:
 		# 刻度从 0 到线再往上留两成：够着了也看得出多出来多少
 		var top_v := maxf(need * 1.2, have * 1.05)
 		var xs := func(v: float) -> float: return clampf(v / maxf(top_v, 1.0), 0.0, 1.0) * size.x
-		Cut.slab(ci, Rect2(0, top, size.x, h), P.INK, 8.0)
-		Cut.slab(ci, Rect2(3, top + 4.0, maxf(1.0, xs.call(have) - 3.0), h - 8.0), color, 6.0)
+		Paper.slab(ci, Rect2(0, top, size.x, h), P.INK)
+		Paper.slab(ci, Rect2(3, top + 4.0, maxf(1.0, xs.call(have) - 3.0), h - 8.0), color)
 		if have > have0:  # 今天挪的那一截：灯黄，这一页唯一的黄
-			Cut.slab(ci, Rect2(xs.call(have0), top + 4.0, maxf(3.0, xs.call(have) - xs.call(have0)), h - 8.0), P.LAMP, 6.0)
+			Paper.slab(ci, Rect2(xs.call(have0), top + 4.0, maxf(3.0, xs.call(have) - xs.call(have0)), h - 8.0), P.LAMP)
 		var lx: float = xs.call(need)
 		draw_line(Vector2(lx + 5.0, top - 12.0), Vector2(lx - 3.0, top + h + 6.0), P.MEI if have < need else P.INK, 6.0, true)
 		var moved := int(have) - int(have0)

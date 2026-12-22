@@ -11,7 +11,7 @@ extends CanvasLayer
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const PageBack := preload("res://scripts/ui/page_back.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
@@ -39,7 +39,7 @@ var button: Button
 var camera_button: Button
 var studio: PhotoStudio
 var _dim: Control
-var _back_art: PageBack          ## 左半边那一片专色和站着的我
+var _back_art: PageBack          ## 褪淡的世界和站着的我
 var _info: Control               ## 左边：两个圆、名字、几岁几点
 var _sheet: PanelContainer
 var _body: VBoxContainer
@@ -288,16 +288,16 @@ func open() -> void:
 	if _mode() != "page":
 		var me := str(main.get("my_role"))
 		_back_art.tone = Kit.accent
-		_back_art.play("pause", "歇", [{"role": me, "stage": str(main._stage_shown) if str(main._stage_shown) != "" else "childhood", "pose": "idle", "side": -1, "at": 0.43, "big": 1.06}])
+		_back_art.play("pause", "", [{"role": me, "stage": str(main._stage_shown) if str(main._stage_shown) != "" else "childhood", "pose": "idle", "side": -1, "at": 0.43, "big": 1.06}])
 	_sheet.visible = true
 	_cue("page")
-	# 纸从右边甩进来，歪着，落定摆正；左边那一片专色和人同时劈进来（page_back.gd）
+	# 纸从右边推进来；左边那个人同时走进来（page_back.gd）
 	if _tween != null:
 		_tween.kill()
 	_dim.modulate.a = 0.0
 	_sheet.pivot_offset = Vector2(SHEET_W / 2.0, 0)
 	_sheet.position.x += SHEET_W * 0.6
-	_sheet.rotation = 0.06
+	_sheet.rotation = 0.0
 	var to_x := _sheet.position.x - SHEET_W * 0.6
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_dim, "modulate:a", 1.0, 0.1)
@@ -535,34 +535,20 @@ func _fill_info() -> void:
 
 # ---------------------------------------------------------------- 画 ----
 
-## 压暗：一层平滑的墨，四边更深、中间透一点暖光（像把桌上的灯调暗）。在 shaders/menu_dim.gdshader 里算
+## 菜单底下接点击的那一层；褪色是 page_back.gd 的 "pause" 画的，从标题、大厅进来的（没有那张版面）自己盖一层薄纸
 class _Dim extends ColorRect:
 	const P := preload("res://scripts/ui/palette.gd")
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		color = Color(P.INK, 0.8)
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/menu_dim.gdshader")
-		mat.set_shader_parameter("ink", Color(P.INK, 0.8))
-		mat.set_shader_parameter("dot_color", Color(P.OVERLAP, 0.55))
-		material = mat
-		resized.connect(_fit_cell)
-
-	## 暗角的软硬跟着真实分辨率走，手机和电脑上看起来一样（同 fx.gd _start）
-	func _fit_cell() -> void:
-		if not is_inside_tree():
-			return
-		var vis := get_viewport().get_visible_rect().size
-		var ratio := float(get_window().size.x) / maxf(1.0, vis.x)
-		(material as ShaderMaterial).set_shader_parameter("cell", maxf(10.0, 22.0 * vis.y / 1080.0 * ratio))
+		color = Color(P.PAPER, 0.35)
 
 
 ## 左边那一半：两个圆、名字、几岁几点、一句话。都印在压暗的墨上，纸色的字
 class _Info extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
 	const Kit := preload("res://scripts/ui/kit.gd")
-	const Cut := preload("res://scripts/ui/cut.gd")
+	const Paper := preload("res://scripts/ui/paper.gd")
 	var data: Dictionary = {}
 	var inset := 0.0
 	var t := 9.0
@@ -583,45 +569,46 @@ class _Info extends Control:
 		if data.is_empty():
 			return
 		var left := 70.0 + inset
-		var pop: Array = []
-		for i in 4:
-			pop.append(clampf((t - 0.08 - i * 0.05) / 0.14, 0.0, 1.0))
-		Cut.ransom(self, Vector2(left, 120.0), "歇一会儿", 118, Kit.accent, true, 2.0, pop)
-		# 底下几条墨：名字、几岁几点、亲近和默契的大数，一条比一条往里缩
+		var ci := get_canvas_item()
+		var f := P.serif()
+		var fs := 104
+		var head := "歇一会儿"
+		var hw := f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		Paper.marker(ci, Rect2(left, 168.0, hw * _in(0.12), 22.0), Kit.accent, 1.0)
+		draw_string(f, Vector2(left, 178.0), head, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
+		# 底下一张纸：名字、几岁几点、亲近和默契
 		var y := size.y - 330.0
-		y = _slip(left, y, str(data.get("title", "")), 60, P.INK, P.PAPER_HI, _in(0.10))
-		y = _slip(left + 26.0, y, str(data.get("line", "")), 38, P.PAPER_HI, P.INK, _in(0.15))
+		y = _slip(left, y, str(data.get("title", "")), 52, _in(0.10))
+		y = _slip(left, y, str(data.get("line", "")), 32, _in(0.15))
 		if data.has("close"):
-			var x := left + 14.0 - (1.0 - _in(0.2)) * 900.0
+			var x := left + 4.0
 			for pair in [["亲近", int(data.close)], ["默契", int(data.sync)]]:
 				var num := str(pair[1])
-				var nw := P.num().get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
-				Cut.sheet(get_canvas_item(), Rect2(x, y, nw + 128.0, 92.0), P.INK, P.PAPER_HI, Kit.accent, Vector2(7, 7), 3.0)
-				draw_string(P.display(), Vector2(x + 22.0, y + 60.0), pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.PAPER)
-				draw_string(P.num(), Vector2(x + 104.0, y + 76.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 76, P.PAPER_HI)
-				x += nw + 160.0
-			y += 108.0
+				draw_string(P.display(), Vector2(x, y + 58.0), pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.INK_MID)
+				draw_string(P.num(), Vector2(x + 78.0, y + 62.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 68, P.INK)
+				x += 78.0 + P.num().get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 68).x + 44.0
+			y += 84.0
 		if str(data.get("note", "")) != "":
-			_slip(left - 4.0, y + 4.0, str(data.note), 28, P.INK, P.PAPER, _in(0.25))
+			_slip(left, y, str(data.note), 26, _in(0.25))
 
-	## 一条斜纸上一行字；返回下一条该从哪儿起
-	func _slip(x: float, y: float, s: String, fs: int, face: Color, ink: Color, k: float) -> float:
+	## 白纸条上一行字；返回下一条该从哪儿起
+	func _slip(x: float, y: float, s: String, fs: int, k: float) -> float:
 		if s == "":
 			return y
-		var f: Font = P.face(maxi(fs, 40)) if fs > 30 else P.font()
+		var f: Font = P.face(fs) if fs > 30 else P.font()
 		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var h := fs * 1.5
-		x -= (1.0 - k) * 900.0
-		Cut.slab(get_canvas_item(), Rect2(x, y, w + fs * 1.3, h), face)
-		draw_string(f, Vector2(x + fs * 0.65, y + h * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		return y + h + 8.0
+		x -= (1.0 - k) * 60.0
+		Paper.sheet(get_canvas_item(), Rect2(x, y, w + fs * 1.1, h), Color(P.PAPER_HI, k), Color(P.INK, k), Color(0, 0, 0, 0), Vector2.ZERO, 2.6)
+		draw_string(f, Vector2(x + fs * 0.55, y + h * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, k))
+		return y + h + 10.0
 
 
 ## 一条音量：左边名字和一行小字，中间一把尺（十一道刻度，拖过的地方印我的颜色），右边数
 class InkSlider extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
 	const Kit := preload("res://scripts/ui/kit.gd")
-	const Cut := preload("res://scripts/ui/cut.gd")
+	const Paper := preload("res://scripts/ui/paper.gd")
 	signal changed(value: float, done: bool)
 	var title := ""
 	var note := ""
@@ -668,7 +655,7 @@ class InkSlider extends Control:
 		var mid := size.y * 0.5
 		draw_string(P.display(), Vector2(0, mid - 4.0), title, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W, 40, P.INK)
 		draw_string(f, Vector2(0, mid + 30.0), note, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W, P.FS_CAPTION, P.INK_MID)
-		# 十格斜纸，拖过的印我的颜色，一格比一格高；把手是一片黑
+		# 十格，拖过的印我的颜色，一格比一格高；把手是一片白纸
 		var t := _track()
 		var y := t.end.y + 14.0
 		var ci := get_canvas_item()
@@ -677,11 +664,11 @@ class InkSlider extends Control:
 		for i in 10:
 			var h := 16.0 + i * 2.8
 			var r := Rect2(t.position.x + i * step, y - h, step - 5.0, h)
-			Cut.slab(ci, r, P.PAPER_DARK, 7.0)
+			Paper.slab(ci, r, P.PAPER_DARK)
 			var part := clampf((kx - r.position.x) / step, 0.0, 1.0)
 			if part > 0.0:
-				Cut.slab(ci, Rect2(r.position, Vector2(r.size.x * part, h)), Kit.accent, 7.0 if part >= 1.0 else 3.0)
-		Cut.sheet(ci, Rect2(kx - 10.0, y - 50.0, 20.0, 58.0), P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 8.0)
+				Paper.slab(ci, Rect2(r.position, Vector2(r.size.x * part, h)), Kit.accent)
+		Paper.sheet(ci, Rect2(kx - 10.0, y - 50.0, 20.0, 58.0), P.PAPER_HI, P.INK, P.SHADE, Vector2(2, 3), 3.0)
 		# 数：拖到底写「关」
 		var s := "关" if value <= 0.0 else str(int(roundf(value * 100.0)))
 		var nf: Font = P.display() if value <= 0.0 else P.num()

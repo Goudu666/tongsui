@@ -157,7 +157,7 @@ func _world() -> void:
 	main.world.actors.mei.doing = "study"
 	main.world.actors.mei.action_label = "写作业"
 	var me: Node2D = main.world.me()
-	me.position = Vector2(1630, 500)
+	me.position = Vector2(1610, 720)
 	me.walk_target = me.position
 	if _wants("pause"):
 		main.sysmenu.open()

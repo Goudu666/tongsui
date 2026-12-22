@@ -1,5 +1,5 @@
 extends RefCounted
-## 《同岁》配色：黑、白两张大纸，加青、梅两种专色（12-22 重做，见 docs/UI.md）
+## 《同岁》配色：白纸、墨线，加青、梅两种专色。界面黑白为主，颜色只说谁、选中、高低（12-22 重做，见 docs/UI.md）
 
 const PAPER := Color("#F6F1E6")
 const PAPER_DARK := Color("#DCD5C4")
@@ -11,10 +11,10 @@ const OVERLAP := Color("#46205A")  ## 两色叠印
 const LAMP := Color("#F5B62E")     ## 灯黄：只给奖励和光（涨分、过线、拉钩兑现），不当底色
 
 # ---- 只是四色的几档深浅，不另加颜色 ----
-const PAPER_HI := Color("#FFFDF8")   ## 白纸：字和剪字的底
+const PAPER_HI := Color("#FFFDF8")   ## 白纸：卡片、按钮
 const INK_MID := Color("#4B4854")    ## 第二层的字（说明、单位）：白纸上看得清
 const HAIR := Color(0.055, 0.051, 0.075, 0.2)  ## 卡片里分区的细线（INK 20%）
-const SHADE := Color(0.055, 0.051, 0.075, 0.45)  ## 纸片底下垫的那一层影子，不印专色时用
+const SHADE := Color(0.055, 0.051, 0.075, 0.26)  ## 纸片底下垫的那一层影子，不印专色时用
 const QING_HOT := Color("#2BE8CC")   ## 青、梅压在黑底上当字用时提亮一档
 const MEI_HOT := Color("#FF5C7C")
 
@@ -48,11 +48,11 @@ const WEALTH_NAME := ["清贫", "小康", "殷实"]
 const STAT_NAME := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
 const NEED_NAME := {"hunger": "饱腹", "energy": "精力", "mood": "心情", "clean": "清洁"}
 
-## 字（docs/UI.md「字」）：正文思源黑体半粗，大字得意黑（自己就是斜的），剪字思源最粗，大号数字 Anton。
+## 字（docs/UI.md「字」）：正文思源黑体半粗，按钮和标签思源黑体最粗，大标题思源宋体最粗（老报纸、课本那种），大号数字 Anton。
 ## 都由 tools/fetch_addons.sh 拉、tools/subset_font.py 裁；没拉过字体（单测、新克隆的仓库）全退回系统字体
 const BODY_PATH := "res://fonts/SansSC-Semi.ttf"
-const DISPLAY_PATH := "res://fonts/SmileySans-Oblique.ttf"
 const BLACK_PATH := "res://fonts/SansSC-Black.ttf"
+const SERIF_PATH := "res://fonts/SerifSC-Black.ttf"
 const NUM_PATH := "res://fonts/Anton-Regular.ttf"
 const FONT_PATH := "res://fonts/LXGWWenKai-Regular.ttf"
 const ROUND_FONT_PATH := "res://fonts/ChillRoundF.ttf"  ## 3D 店招还用它（圆头圆角，像玩具上印的字）
@@ -98,23 +98,25 @@ static func font() -> Font:
 	return _face(BODY_PATH, [ROUND_FONT_PATH, FONT_PATH])
 
 
-## 大字：标题、按钮、标签
+## 按钮、标签、名牌
 static func display() -> Font:
-	return _face(DISPLAY_PATH, [BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
-
-
-## 剪字：一个字一张纸片的那种标题（ui/cut.gd → ransom）
-static func black() -> Font:
 	return _face(BLACK_PATH, [BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
 
 
-## 大号数字（年纪、分数）
+## 大标题
+static func serif() -> Font:
+	return _face(SERIF_PATH, [BLACK_PATH, BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
+
+
+## 大号数字（年纪、分数、钱）
 static func num() -> Font:
-	return _face(NUM_PATH, [DISPLAY_PATH, BODY_PATH, FONT_PATH])
+	return _face(NUM_PATH, [BLACK_PATH, BODY_PATH, FONT_PATH])
 
 
-## 这个字号该用哪套：大的用得意黑，正文用黑体
+## 这个字号该用哪套：标题那么大的用宋体，小标题用最粗的黑体，正文用半粗
 static func face(fs: int) -> Font:
+	if fs >= FS_TITLE:
+		return serif()
 	return display() if fs >= FS_H else font()
 
 

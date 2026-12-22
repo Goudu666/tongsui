@@ -12,7 +12,7 @@ extends Control
 signal finished(passed: bool)
 
 const P := preload("res://scripts/ui/palette.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Money := preload("res://scripts/ui/money.gd")
 
 var who := ""                 ## 名字（左上）
@@ -140,22 +140,22 @@ func _draw() -> void:
 	# 名字
 	if who != "":
 		var nw := P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-		Cut.slab(get_canvas_item(), Rect2(0, 2, nw + 32, 44), color)
+		Paper.slab(get_canvas_item(), Rect2(0, 2, nw + 32, 44), color)
 		draw_string(P.display(), Vector2(16, 36), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.PAPER_HI)
 	# 尺子
 	var ci := get_canvas_item()
-	Cut.slab(ci, Rect2(-2.0, ruler.position.y - 13.0, ruler.size.x + 4.0, 26.0), P.INK, 8.0)
+	Paper.slab(ci, Rect2(-2.0, ruler.position.y - 13.0, ruler.size.x + 4.0, 26.0), P.INK)
 	for i in range(1, 8):
 		var tx := ruler.position.x + ruler.size.x * i / 8.0
 		draw_line(Vector2(tx + 3.0, ruler.position.y - 9.0), Vector2(tx - 3.0, ruler.position.y + 9.0), Color(P.PAPER, 0.22), 2.0, true)
 	var head := _x(v, ruler)
 	if scored:
-		Cut.slab(ci, Rect2(ruler.position.x + 3.0, ruler.position.y - 9.0, maxf(1.0, head - ruler.position.x - 3.0), 18.0), color, 6.0)
+		Paper.slab(ci, Rect2(ruler.position.x + 3.0, ruler.position.y - 9.0, maxf(1.0, head - ruler.position.x - 3.0), 18.0), color)
 		# 对门拉的那一截：接在自己的后头，对门的颜色，上面写谁拉的
 		var pk := _pull_k()
 		if pk > 0.0:
 			var px := _x(float(score) + float(pull) * pk, ruler)
-			Cut.slab(ci, Rect2(head, ruler.position.y - 9.0, maxf(1.0, px - head), 18.0), pull_color, 6.0)
+			Paper.slab(ci, Rect2(head, ruler.position.y - 9.0, maxf(1.0, px - head), 18.0), pull_color)
 			var ptxt := "%s%s %s" % [pull_who, "垫了" if unit == "块" else "拉了", Money.amount(pull, unit)]
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
@@ -237,7 +237,7 @@ func _rank_stamp(f: Font, left_mid: Vector2, since: float) -> void:
 	var c := left_mid + Vector2(box.x / 2.0, 0)
 	draw_set_transform(c, 0.05, Vector2.ONE * s)
 	var r := Rect2(-box / 2.0, box)
-	Cut.sheet(get_canvas_item(), r, Color(P.LAMP, a), Color(P.INK, a), Color(P.INK, a), Vector2(5, 5), 2.0)
+	Paper.sheet(get_canvas_item(), r, Color(P.LAMP, a), Color(P.INK, a), Color(P.INK, a), Vector2(5, 5), 2.0)
 	draw_string(f, Vector2(-tw / 2.0, 9), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, a))
 	draw_set_transform(Vector2.ZERO)
 
@@ -257,8 +257,8 @@ func _seal(f: Font, c: Vector2, since: float) -> void:
 	var txt := grade if grade != "" and grade.length() <= 4 else "过线"
 	draw_set_transform(c, -0.2, Vector2.ONE * s)
 	# 一颗炸开的星，上头是白字
-	Cut.burst(get_canvas_item(), Vector2(5, 6), 74.0, 54.0, 11, Color(P.INK, a), 0.2, 3.0, 0.5)
-	Cut.burst(get_canvas_item(), Vector2.ZERO, 72.0, 53.0, 11, Color(color, a), 0.2, 3.0, 0.5)
+	draw_circle(Vector2.ZERO, 62.0, Color(color, a), true, -1.0, true)
+	Paper.ring(get_canvas_item(), Vector2.ZERO, 69.0, Color(color, a), 4.0, 3.0)
 	f = P.display()
 	var fs := 34 if txt.length() <= 2 else 22
 	if txt.length() <= 2:

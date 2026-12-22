@@ -1,11 +1,11 @@
 extends Control
 ## 河畔里的 HUD（横屏）。全部自己画，垫着纸片，压在地图上也看得清。
 ## 构图是「对门」：我的东西靠左，对门的靠右，中间留给河畔里。
-## 12-22 重做（docs/UI.md「常驻信息」）：黑底斜切的片，一眼只看得见最大的那个字，别的都小一档；没到要紧的时候不写数。
-##   左上「我」：黑片，年纪是整屏最大的数字，斜着；右边白片上是钟点；底下三条斜杠（饱、精、心），低了变梅红、抖、才写出数；
-##         最底下一条白的是成长账（stat_strip.gd 画字）
+## 12-22 重做（docs/UI.md「常驻信息」）：都是老楼里有的纸。黑白为主，颜色只说是谁、低没低；一眼只看得见最大的那个字，别的都小一档。
+##   左上「我」：墙上那本撕历。顶上一条是节气、年代和钟点，年纪是整屏最大的数字；底下三样（饱、精、心），低了变梅红、抖、才写出数；
+##         撕线底下是成长账（stat_strip.gd 画字）
 ##   中上：下一个关口（goal_panel.gd，main.gd 按 strip_rect() 摆）；底下两张小签：零花钱，主线
-##   右上「对门」：两个圆压在黑片左头，越亲近叠得越多；名字是 TA 颜色的一条，大字是 TA 在做什么
+##   右上「对门」：左头两个圆，越亲近叠得越多；名字底下一道 TA 的颜色，大字是 TA 在做什么
 ##   左边底下：有孩子时一张小牌（名字、几岁，一行三项；两口子共用的标「两家的」）
 ##   屏幕边上：对门走出画面时，一个 TA 颜色的小箭头指着方向
 ## 刘海和圆角在左右两边，inset 是要让开的宽度（Kit.safe_sides）。
@@ -15,7 +15,7 @@ const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const NEED_KEYS := ["hunger", "energy", "mood"]  ## 清洁 11-11 砍了（#47；旧服务器还会发，不画）
 const NEED_GLYPH := {"hunger": "饱", "energy": "精", "mood": "心", "clean": "净"}
 const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年", "middle": "中年", "old": "老年"}
@@ -242,8 +242,8 @@ func _draw() -> void:
 		Speech.draw(self, f, str(speech.text), speech.at, speech.get("view", Rect2(Vector2.ZERO, size)), speech.get("color", P.MEI), speech.get("side", Vector2.UP))
 
 
-## 顶上、底下各压一层墨，从边上往里淡掉：白片黑片压在再花的画面上也跳得出来
-const SCRIM_A := 0.42
+## 顶上、底下各压一层淡墨，从边上往里淡掉：纸片压在再花的画面上也跳得出来
+const SCRIM_A := 0.2
 const SCRIM_TOP := 330.0
 const SCRIM_BOTTOM := 220.0
 
@@ -273,17 +273,25 @@ static func band_text(label: String, p_stage: String, p_tag := "") -> String:
 	return band
 
 
-## 「我」：上头一片黑（年纪、钟点、三条斜杠），底下一条白（成长账，字是 stat_strip.gd 画的）
+## 「我」：一页撕历。底下露着后面几页的边，顶上两颗钉、节气年代和钟点，中间年纪，撕线底下成长账（字是 stat_strip.gd 画的）
 func _me(_f: Font, r: Rect2) -> void:
 	var at := r.position
 	var ci := get_canvas_item()
-	var top_h := r.size.y - (STATS_H if not needs.is_empty() else 0.0)
-	if not needs.is_empty():
-		var low_r := Rect2(at + Vector2(-4, top_h - 6), Vector2(r.size.x, STATS_H + 6))
-		Cut.sheet(ci, low_r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 8.0)
-	# 专色先劈出来一角，再压黑片
-	Cut.fill(ci, PackedVector2Array([at + Vector2(-14, 30), at + Vector2(r.size.x * 0.62, -16), at + Vector2(r.size.x + 22, 12), at + Vector2(r.size.x + 6, top_h + 8), at + Vector2(-22, top_h + 6)]), Kit.accent)
-	Cut.sheet(ci, Rect2(at, Vector2(r.size.x, top_h)), P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 14.0)
+	Paper.sheet(ci, Rect2(at + Vector2(5, 9), r.size), P.PAPER_DARK, P.INK, P.SHADE, Vector2(3, 5), 2.0)
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.2)
+	# 顶上一条自己的颜色：节气 / 学期 · 年代 · 上学日，右头钟点
+	Kit.draw_band(self, Rect2(at + Vector2(1.5, 1.5), r.size - Vector2(3, 3)), Kit.accent, BAND)
+	Paper.stroke(ci, PackedVector2Array([at + Vector2(0, BAND + 1.0), at + Vector2(r.size.x, BAND + 1.0)]), P.INK, 2.6, false, 4.0)
+	var clock := P.clock(minute)
+	var cw := Kit.text(self, Vector2(r.end.x - 16.0, at.y + 37.0), clock, 34, P.PAPER_HI, true, -1.0, P.num())
+	var night := minute >= 1110.0 or minute < 360.0
+	Icons.draw(self, "moon" if night else "sun", Vector2(r.end.x - cw - 38.0, at.y + 25.0), 13.0, P.PAPER_HI)
+	var band := band_text(time_label, stage, tag)
+	var room := r.size.x - cw - 78.0
+	var bfs := P.FS_CAPTION + 2
+	while bfs > 18 and P.display().get_string_size(band, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x > room:
+		bfs -= 1
+	Kit.text(self, Vector2(at.x + 18.0, at.y + 34.0), band, bfs, P.PAPER_HI, false, room, P.display())
 	# 年纪："34 岁那几年" 拆成大数字和后头的字
 	var parts := time_label.split(" · ")
 	var age_text := str(parts[0]) if parts.size() > 0 else ""
@@ -295,59 +303,46 @@ func _me(_f: Font, r: Rect2) -> void:
 			break
 	var tail := age_text.substr(digits.length()).strip_edges()
 	var x := at.x + 22.0
-	var age_base := at.y + BAND + AGE_H - 12.0
+	var base := at.y + BAND + AGE_H - 8.0
 	if digits != "":
-		var nf := P.num()
-		var nfs := 118
-		var nw := nf.get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
-		draw_set_transform(Vector2(x, age_base), -0.09)
-		draw_string(nf, Vector2(6, 5), digits, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, Kit.accent)
-		draw_string(nf, Vector2.ZERO, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, P.PAPER_HI)
-		draw_set_transform(Vector2.ZERO)
-		x += nw + 14.0
-	var room := r.end.x - 14.0 - x
-	var tfs := P.FS_H
-	while tfs > P.FS_CAPTION and P.face(tfs).get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > room:
+		x += Kit.text(self, Vector2(x, base), digits, 92, P.INK, false, -1.0, P.num()) + 12.0
+	room = r.end.x - 14.0 - x
+	var tfs := P.FS_TITLE
+	while tfs > P.FS_CAPTION and P.serif().get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > room:
 		tfs -= 2
-	Kit.text(self, Vector2(x, age_base), tail, tfs, P.PAPER_HI, false, room, P.display())
-	# 右上：白片上的钟点，歪一点；前面太阳 / 月亮
-	var clock := P.clock(minute)
-	var cr := Rect2(at + Vector2(r.size.x - 164.0, 8.0), Vector2(156.0, 52.0))
-	Cut.slab(ci, cr, P.PAPER_HI, 10.0, 2.0)
-	var night := minute >= 1110.0 or minute < 360.0
-	Icons.draw(self, "moon" if night else "sun", cr.position + Vector2(28.0, 26.0), 15.0, Kit.accent)
-	Kit.text(self, cr.position + Vector2(146.0, 39.0), clock, 36, P.INK, true, -1.0, P.num())
-	# 钟点底下一行小字：节气 / 学期 · 年代 · 上学日
-	var band := band_text(time_label, stage, tag)
-	var bfs := P.FS_CAPTION
-	while bfs > 18 and P.display().get_string_size(band, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x > room:
-		bfs -= 1
-	Kit.text(self, Vector2(r.end.x - 12.0, at.y + 90.0), band, bfs, P.hot(Kit.accent), true, maxf(room, 150.0), P.display())
+	Kit.text(self, Vector2(x, base - 2.0), tail, tfs, P.INK, false, room, P.serif())
 	if needs.is_empty():
 		return
 	var y := at.y + BAND + AGE_H
 	var pitch := (r.size.x - 34.0) / NEED_KEYS.size()
 	for i in NEED_KEYS.size():
-		_gauge(Rect2(Vector2(at.x + 14.0 + pitch * i, y + 10.0), Vector2(pitch - 10.0, NEEDS_H - 30.0)), NEED_KEYS[i])
+		_gauge(Rect2(Vector2(at.x + 18.0 + pitch * i, y + 14.0), Vector2(pitch - 8.0, NEEDS_H - 26.0)), NEED_KEYS[i])
+	# 撕线
+	var ty := y + NEEDS_H
+	var tx := at.x + 8.0
+	while tx < r.end.x - 8.0:
+		draw_line(Vector2(tx, ty), Vector2(minf(tx + 7.0, r.end.x - 6.0), ty), P.INK_SOFT, 2.0)
+		tx += 13.0
 
 
-## 一样需求：左头一个字，右边一条斜杠，满了就是一整条白；低了变梅红、抖、杠子上头写出还剩多少
+## 一样需求：左头一个字，右边一根描了边的格子，还有多少涂多少墨；低了变梅红、抖、格子上头写出还剩多少
 func _gauge(r: Rect2, key: String) -> void:
 	var v := clampf(float(_shown.get(key, 0.0)) / 100.0, 0.0, 1.0)
 	var low := float(needs.get(key, 100.0)) < LOW
 	var at := r.position
 	if low:
 		at.x += sin(_t * 26.0) * 2.4 * maxf(0.0, sin(_t * 2.6))
-	var color := P.MEI_HOT if low else P.PAPER_HI
+	var color := P.MEI if low else P.INK
 	var mid := at.y + r.size.y / 2.0
-	var gw := Kit.text(self, Vector2(at.x, mid + 13.0), NEED_GLYPH[key], 34, color, false, -1.0, P.black())
-	var bar := Rect2(at.x + gw + 10.0, mid - 9.0, r.size.x - gw - 12.0, 18.0)
+	var gw := Kit.text(self, Vector2(at.x, mid + 11.0), NEED_GLYPH[key], 30, color, false, -1.0, P.display())
+	var bar := Rect2(at.x + gw + 9.0, mid - 9.0, r.size.x - gw - 12.0, 18.0)
 	var ci := get_canvas_item()
-	Cut.slab(ci, bar, Color(0.33, 0.31, 0.38), 8.0)
+	Paper.slab(ci, bar, P.PAPER_DARK)
 	if v > 0.03:
-		Cut.slab(ci, Rect2(bar.position, Vector2(bar.size.x * v, bar.size.y)), P.MEI if low else P.PAPER_HI, 8.0)
+		Paper.slab(ci, Rect2(bar.position, Vector2(bar.size.x * v, bar.size.y)), color)
+	Paper.stroke(ci, Paper.outline(bar, 3.0), color, 2.2, true, gw + at.x)
 	if low:
-		Kit.text(self, Vector2(bar.end.x, bar.position.y - 5.0), str(int(round(v * 100.0))), P.FS_CAPTION, P.MEI_HOT, true, -1.0, P.num())
+		Kit.text(self, Vector2(bar.end.x, bar.position.y - 5.0), str(int(round(v * 100.0))), P.FS_CAPTION, P.MEI, true, -1.0, P.num())
 
 
 ## 孩子的小牌：上一行名字、几岁（两口子共用的，右头两个叠着的小圆 +「两家的」），细线，下一行三项。
@@ -387,13 +382,13 @@ func _money(_f: Font, at: Vector2) -> float:
 	var w := P.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL + 2).x
 	var r := Rect2(at, Vector2(w + 72, TAG_H))
 	money_rect = r
-	Cut.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 10.0)
+	Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.8)
 	Icons.draw(self, "coin", at + Vector2(30, TAG_H / 2.0), 15.0, P.LAMP)
 	Kit.text(self, at + Vector2(54, 33), text, P.FS_LABEL + 2, P.INK, false, -1.0, P.display())
 	return r.size.x
 
 
-## 主线的小签：左边一块墨印着「第几章」，右边是章名和今天的下一件事（没排上就只写章名）。
+## 主线的小签：左边一块自己的颜色印着「第几章」，右边是章名和今天的下一件事（没排上就只写章名）。
 ## 章末躲不过去的那一件，签头换成两色叠印的那种深色（P.OVERLAP，两个人的事；梅红是梅自己的颜色），一早就写明「今天傍晚，河边的长椅 · 到点一定会去」：
 ## 到了它那一段，人在哪儿都会被叫过去。先说好，玩家有准备，不是被拽过去的（人本来就在那儿就照常发生）
 static func story_text(st: Dictionary) -> Array:
@@ -417,57 +412,55 @@ func _story(_f: Font, at: Vector2, room: float) -> float:
 	var r := Rect2(at, Vector2(hw + bw, TAG_H))
 	story_rect = r
 	var ci := get_canvas_item()
-	Cut.sheet(ci, r, P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 2.5, 10.0)
-	Cut.slab(ci, Rect2(at, Vector2(hw, TAG_H)), P.OVERLAP if force else Kit.accent, 10.0)
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.8)
+	Paper.slab(ci, Rect2(at, Vector2(hw, TAG_H)).grow(-3.0), P.OVERLAP if force else Kit.accent, 4.0)
 	Kit.text(self, at + Vector2(18, 32), parts[0], P.FS_LABEL, P.PAPER_HI, false, -1.0, P.display())
-	Kit.text(self, at + Vector2(hw + 14, 31), parts[1], P.FS_CAPTION, P.PAPER_HI, false, bw - 30.0)
+	Kit.text(self, at + Vector2(hw + 14, 31), parts[1], P.FS_CAPTION, P.INK, false, bw - 30.0)
 	return r.size.x
 
 
-## 「对门」：黑片，左头压着两个圆（亲近决定叠多少），名字在 TA 颜色的一条上，大字是 TA 在做什么，小字补一句
+## 「对门」：左头两个圆（亲近决定叠多少），名字底下一道 TA 的颜色，大字是 TA 在做什么，小字补一句
 func _them(_f: Font, r: Rect2) -> void:
 	var at := r.position
 	var ci := get_canvas_item()
 	var color: Color = partner.get("color", P.MEI)
 	var b := bond_rect()
-	if partner.is_empty():
-		Cut.sheet(ci, r, P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 12.0)
-	else:
-		Cut.fill(ci, PackedVector2Array([at + Vector2(6, -14), at + Vector2(r.size.x + 16, 8), at + Vector2(r.size.x + 18, r.size.y + 10), at + Vector2(-20, r.size.y + 6)]), color)
-		Cut.sheet(ci, r, P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 14.0)
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.2)
 	var close := clampf(float(bond.get("close", 0)) / 100.0, 0.0, 1.0)
-	var rad := 30.0
+	var rad := 27.0
 	var squeeze := sin(clampf(_bump / 0.45, 0.0, 1.0) * PI) * rad * 0.55
 	var gap := lerpf(rad * 1.9, rad * 0.5, close) + sin(_t * 1.4) * 1.2 - squeeze
 	var top := at.y
-	draw_circle(Vector2(b.get_center().x - gap / 2.0, top + 48.0), rad + 4.0, P.PAPER_HI, true, -1.0, true)
-	draw_circle(Vector2(b.get_center().x + gap / 2.0, top + 48.0), rad + 4.0, P.PAPER_HI, true, -1.0, true)
-	Kit.draw_pair(self, Vector2(b.get_center().x, top + 48.0), rad, gap)
+	var cx := b.get_center().x
+	Kit.draw_pair(self, Vector2(cx, top + 48.0), rad, gap)
+	Paper.ring(ci, Vector2(cx - gap / 2.0 - 1.5, top + 49.0), rad, P.INK, 2.4, 2.0)
+	Paper.ring(ci, Vector2(cx + gap / 2.0 - 1.5, top + 49.0), rad, P.INK, 2.4, 9.0)
 	for i in 2:
 		var y := top + 112.0 + i * 30.0
 		var num := str(int(bond.get("close" if i == 0 else "sync", 0)))
-		var cx := b.get_center().x
-		Kit.text(self, Vector2(cx + 6.0, y), "亲近" if i == 0 else "默契", P.FS_CAPTION, P.PAPER_HI if i == 0 else Color(0.72, 0.7, 0.76), true)
-		Kit.text(self, Vector2(cx + 14.0, y + 1.0), num, P.FS_LABEL, P.PAPER_HI if i == 0 else Color(0.72, 0.7, 0.76), false, -1.0, P.num())
+		Kit.text(self, Vector2(cx + 6.0, y), "亲近" if i == 0 else "默契", P.FS_CAPTION, P.INK_MID, true)
+		Kit.text(self, Vector2(cx + 14.0, y + 1.0), num, P.FS_LABEL, P.INK, false, -1.0, P.num())
 	if partner.is_empty():
 		return
-	var x := b.end.x + 14.0
+	Kit.hair(self, Vector2(b.end.x + 2.0, top + 16.0), Vector2(b.end.x + 2.0, r.end.y - 16.0))
+	var x := b.end.x + 20.0
 	var room := r.end.x - x - 18.0
-	# 名字：一条 TA 的颜色，从黑片里往右冲出去
-	Cut.slab(ci, Rect2(Vector2(x - 6.0, at.y + 12.0), Vector2(room + 14.0, 42.0)), color, 10.0)
-	Kit.text(self, Vector2(x + 8.0, at.y + 43.0), str(partner.get("name", "TA")), P.FS_LABEL + 4, P.PAPER_HI, false, room - 40.0, P.display())
+	var name := str(partner.get("name", "TA"))
+	var nw := minf(P.serif().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H).x, room - 40.0)
+	Paper.marker(ci, Rect2(x, at.y + 43.0, nw, 9.0), color, 3.0)
+	Kit.text(self, Vector2(x, at.y + 47.0), name, P.FS_H, P.INK, false, room - 40.0, P.serif())
 	# 在线是一个实心的点；人不在、影子替着，是一个空圈
-	var dot := Vector2(x + room - 10.0, at.y + 33.0)
+	var dot := Vector2(r.end.x - 26.0, at.y + 31.0)
 	if bool(partner.get("online", false)):
-		draw_circle(dot, 8.0, P.PAPER_HI, true, -1.0, true)
+		draw_circle(dot, 8.0, color, true, -1.0, true)
 	else:
-		draw_arc(dot, 7.0, 0, TAU, 16, P.PAPER_HI, 2.5, true)
+		draw_arc(dot, 7.0, 0, TAU, 16, P.INK_SOFT, 2.5, true)
 	var big := str(partner.get("big", ""))
-	var fs := 50
+	var fs := 44
 	while fs > P.FS_LABEL and P.display().get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
-	Kit.text(self, Vector2(x, at.y + 106.0), big, fs, P.PAPER_HI, false, room, P.display())
-	Kit.text(self, Vector2(x, at.y + 142.0), str(partner.get("small", "")), P.FS_CAPTION, Color(0.72, 0.7, 0.76), false, room)
+	Kit.text(self, Vector2(x, at.y + 106.0), big, fs, P.INK, false, room, P.display())
+	Kit.text(self, Vector2(x, at.y + 140.0), str(partner.get("small", "")), P.FS_CAPTION, P.INK_MID, false, room)
 
 
 ## 对门不在画面里：贴着屏幕边一个 TA 颜色的圆，尖儿朝着 TA 的方向
@@ -481,9 +474,10 @@ func _pointer(_f: Font) -> void:
 	var base := at + dir * (r - 6.0)
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(3, 3), base + side + Vector2(3, 3), base - side + Vector2(3, 3)]), P.SHADE)
 	draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), color)
-	Cut.burst(get_canvas_item(), at, r + 18.0, r + 5.0, 9, P.INK, _t * 0.25, 2.0)
+	draw_circle(at, r + 5.0, P.PAPER_HI, true, -1.0, true)
 	draw_circle(at, r, color, true, -1.0, true)
+	Paper.ring(get_canvas_item(), at, r + 5.0, P.INK, 3.0)
 	var ch := str(pointer.get("name", "TA")).left(1)
-	var bf := P.black()
+	var bf := P.display()
 	var w := bf.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	draw_string(bf, at + Vector2(-w / 2.0, 12), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.PAPER_HI)

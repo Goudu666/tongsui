@@ -13,7 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
 
@@ -292,19 +292,19 @@ const SIDE := 196.0    ## 两头各留给一个人的数
 func _draw() -> void:
 	var f := P.font()
 	var r := Rect2(Vector2.ZERO, size)
-	# 一片白纸，左头压一块黑的：关口的名字；专色从底下露一条
+	# 一张通知单：左头是关口的名字，竖着一道自己的颜色
 	var band := BAND_W
 	var ci := get_canvas_item()
-	Cut.sheet(ci, r, P.PAPER_HI, P.INK, my_color, Vector2(9, 9), 3.0, 14.0)
-	Cut.fill(ci, PackedVector2Array([Vector2(4, -10), Vector2(band + 14, -4), Vector2(band - 6, size.y + 4), Vector2(-14, size.y + 8)]), P.INK)
-	Cut.fill(ci, PackedVector2Array([Vector2(band + 18, -3), Vector2(band + 26, -3), Vector2(band + 8, size.y + 3), Vector2(band, size.y + 3)]), my_color)
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.2)
+	Paper.slab(ci, Rect2(8, 14, 7, size.y - 28.0), my_color, 3.0)
+	Paper.stroke(ci, PackedVector2Array([Vector2(band + 10.0, 14), Vector2(band + 10.0, size.y - 14.0)]), P.INK, 2.2, false, 5.0)
 	var top := size.y / 2.0 - 4.0  ## 第一行字的基线
 	var low := size.y - 22.0       ## 第二行
 	var line := target_line(goal)
 	if line.is_empty():
 		# 没有非过不可的关了：写现在走的路和三项属性
-		Kit.text(self, Vector2(20, top), track if track != "" else "日子", P.FS_H - 8, P.PAPER_HI, false, band - 32)
-		Kit.text(self, Vector2(20, low), "照常过", P.FS_CAPTION, Color(P.PAPER_HI, 0.85), false, band - 32)
+		Kit.text(self, Vector2(28, top), track if track != "" else "日子", P.FS_H - 8, P.INK, false, band - 34)
+		Kit.text(self, Vector2(28, low), "照常过", P.FS_CAPTION, P.INK_MID, false, band - 34)
 		var parts: Array = []
 		for k in ["body", "mind", "charm"]:
 			if stats.has(k):
@@ -314,12 +314,12 @@ func _draw() -> void:
 		return
 	# 孩子的关口标题长一点（「孩子小升初」）：放不下就小一号，最小到 FS_LABEL，别截掉
 	var tfs := P.FS_H + 6
-	while tfs > P.FS_LABEL and P.display().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 32:
+	while tfs > P.FS_LABEL and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
 		tfs -= 2
-	Kit.text(self, Vector2(20, top), str(goal.title), tfs, P.PAPER_HI, false, band - 32, P.display())
+	Kit.text(self, Vector2(28, top), str(goal.title), tfs, P.INK, false, band - 34, P.serif())
 	# 心愿（服务器 wish.ts）：没有「还有几个日子」，写了了几桩
 	var wish := bool(goal.get("wish", false))
-	Kit.text(self, Vector2(20, low), Wish.tally(goal) if wish else turns_text(int(goal.turns)), P.FS_CAPTION, P.hot(my_color), false, band - 32)
+	Kit.text(self, Vector2(28, low), Wish.tally(goal) if wish else turns_text(int(goal.turns)), P.FS_CAPTION, P.INK_MID, false, band - 34)
 	var unit := str(line.get("unit", "分"))
 	var side := SIDE
 	var x0 := band + 34.0

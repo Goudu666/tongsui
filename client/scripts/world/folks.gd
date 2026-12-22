@@ -8,7 +8,7 @@ extends Node2D
 ## world_view 把它挂在 street 上（set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
 
 const P := preload("res://scripts/ui/palette.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
@@ -395,16 +395,16 @@ class Folk extends Node2D:
 		var w := f.get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		var r := Rect2(-w / 2.0 - 18.0, -244.0 - _lift, w + 36.0, 44.0)
 		r = Rect2(r.get_center() - r.size * a / 2.0, r.size * a)  # 弹出来、收回去，不淡
-		Cut.fill(ci, PackedVector2Array([Vector2(-13, r.end.y - 2), Vector2(13, r.end.y - 2), Vector2(5, r.end.y + 20)]), P.INK)
-		Cut.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 8.0)
-		Cut.fill(ci, PackedVector2Array([Vector2(-7, r.end.y - 1), Vector2(8, r.end.y - 1), Vector2(4, r.end.y + 11)]), P.PAPER_HI)
+		Paper.fill(ci, PackedVector2Array([Vector2(-13, r.end.y - 2), Vector2(13, r.end.y - 2), Vector2(5, r.end.y + 20)]), P.INK)
+		Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0)
+		Paper.fill(ci, PackedVector2Array([Vector2(-7, r.end.y - 1), Vector2(8, r.end.y - 1), Vector2(4, r.end.y + 11)]), P.PAPER_HI)
 		if a < 0.95:
 			return
 		cv.draw_string(f, Vector2(-w / 2.0, r.get_center().y + 8.0), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, P.INK)
-		# 谁说的：左上角一小条黑
+		# 谁说的：左上角一小条墨
 		var df := P.display()
 		var nw := df.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		Cut.slab(ci, Rect2(r.position + Vector2(-8, -20), Vector2(nw + 22, 26)), P.INK, 5.0)
+		Paper.slab(ci, Rect2(r.position + Vector2(-8, -20), Vector2(nw + 22, 26)), P.INK_MID)
 		cv.draw_string(df, r.position + Vector2(3, 0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, P.PAPER_HI)
 
 

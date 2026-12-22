@@ -1,11 +1,11 @@
 extends RefCounted
 ## 界面小部件：主题、按钮、标签、纸卡片，还有到处都用的"两个圆"。
-## 所有界面只有四种颜色（纸、墨、青、梅）和一种剪出来的纸片（cut.gd；按钮、卡片套的是 riso_box.gd）。
-## accent 是当前玩家自己的颜色：知道自己是青还是梅以后，按钮的色块、HUD 都跟着换。
+## 纸是正的，边是手画的墨线（paper.gd；按钮、卡片套的是 riso_box.gd）。黑白为主，颜色只说谁、选中、高低。
+## accent 是当前玩家自己的颜色：知道自己是青还是梅以后，选中的那条、HUD 都跟着换。
 
 const P := preload("res://scripts/ui/palette.gd")
 const RisoBox := preload("res://scripts/ui/riso_box.gd")
-const Cut := preload("res://scripts/ui/cut.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 
 static var accent := P.QING
 static var _accent_boxes: Array = []  ## 换 accent 时要跟着变的框（只有主题里那三个，不会涨）
@@ -46,10 +46,10 @@ static func set_accent(c: Color) -> void:
 		b.emit_changed()
 
 
-static func _box(margin_h := 40.0, margin_v := 24.0, offset := 7.0, follow_accent := true) -> StyleBox:
+static func _box(margin_h := 40.0, margin_v := 24.0, offset := 5.0, follow_accent := true) -> StyleBox:
 	var b := RisoBox.make(accent, offset)
 	b.fill = P.PAPER_HI
-	b.line = 4.0
+	b.line = 3.4
 	b.content_margin_left = margin_h
 	b.content_margin_right = margin_h
 	b.content_margin_top = margin_v
@@ -64,16 +64,16 @@ static func theme() -> Theme:
 	var th := Theme.new()
 	th.default_font = P.font()
 	th.default_font_size = 40
-	# 按钮：白纸黑边；选中的那一条整条变成专色，底下压黑；按下去整条压到黑上
+	# 按钮：白纸墨线，底下露一线专色；选中的那一条整条变成专色；按下去压到底
 	var normal := _box()
 	var hover := _box()
 	hover.invert = true
-	hover.block_offset = Vector2(10, 10)
+	hover.block_offset = Vector2(6, 7)
 	var pressed := _box()
 	pressed.invert = true
-	pressed.shift = Vector2(6, 6)
-	pressed.block_offset = Vector2(6, 6)
-	var disabled := _box(40.0, 24.0, 6.0, false)
+	pressed.shift = Vector2(4, 4)
+	pressed.block_offset = Vector2(4, 4)
+	var disabled := _box(40.0, 24.0, 4.0, false)
 	disabled.fill = P.PAPER_DARK
 	disabled.ink = P.INK_SOFT
 	disabled.block = Color(P.INK_SOFT, 0.5)
@@ -91,10 +91,10 @@ static func theme() -> Theme:
 	th.set_color("font_disabled_color", "Button", P.INK_SOFT)
 	th.set_font("font", "Button", P.display())
 	th.set_font_size("font_size", "Button", P.FS_H)
-	# 输入框：一条亮纸，和按钮一样斜着铰的，左边正等着填；点进去错开的那片专色露得更多
-	var edit := _box(30.0, 24.0, 6.0, false)
+	# 输入框：一条亮纸；点进去底下那线专色露得更多
+	var edit := _box(30.0, 24.0, 4.0, false)
 	edit.fill = P.PAPER_HI
-	var focus := _box(30.0, 24.0, 12.0)
+	var focus := _box(30.0, 24.0, 9.0)
 	focus.fill = P.PAPER_HI
 	th.set_stylebox("normal", "LineEdit", edit)
 	th.set_stylebox("focus", "LineEdit", focus)
@@ -107,19 +107,17 @@ static func theme() -> Theme:
 	return th
 
 
-## 主要按钮：整块墨底白字，白边一圈把它从画面里抠出来
+## 主要按钮：整块自己的颜色、白字、墨线。一页只有一个
 ## 这里的框不登记进 _accent_boxes：页面每次都重建，登记了只会越攒越多
 static func make_primary(b: Button) -> void:
-	var normal := _box(40.0, 26.0, 9.0, false)
-	normal.fill = P.INK
-	normal.ink = P.PAPER_HI
-	var hover := _box(40.0, 26.0, 12.0, false)
+	var normal := _box(40.0, 24.0, 5.0, false)
+	normal.invert = true
+	var hover := _box(40.0, 24.0, 8.0, false)
 	hover.invert = true
-	hover.ink = P.PAPER_HI
-	var pressed := _box(40.0, 26.0, 7.0, false)
+	hover.line = 5.0
+	var pressed := _box(40.0, 24.0, 4.0, false)
 	pressed.invert = true
-	pressed.ink = P.PAPER_HI
-	pressed.shift = Vector2(7, 7)
+	pressed.shift = Vector2(4, 4)
 	b.add_theme_stylebox_override("normal", normal)
 	b.add_theme_stylebox_override("hover", hover)
 	b.add_theme_stylebox_override("pressed", pressed)
@@ -138,15 +136,16 @@ static func tint(b: Button, color: Color) -> void:
 		b.add_theme_stylebox_override(st, sb)
 
 
-## 次要按钮：平时只有字；手指停上去，底下垫出一条黑（返回、取消）
+## 次要按钮：平时只有字；手指停上去，外头描一圈（返回、取消）
 static func make_quiet(b: Button) -> void:
 	var dark := on_ink(b)
 	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sb: StyleBox = StyleBoxEmpty.new()
 		if s in ["hover", "pressed", "hover_pressed"]:
 			sb = RisoBox.make(Color(0, 0, 0, 0), 0.0)
-			sb.fill = P.PAPER_HI if dark else P.INK
-			sb.line = 0.0
+			sb.fill = Color(0, 0, 0, 0)
+			sb.ink = P.PAPER_HI if dark else P.INK
+			sb.line = 3.0
 		sb.content_margin_left = 26
 		sb.content_margin_right = 26
 		sb.content_margin_top = 14
@@ -156,13 +155,13 @@ static func make_quiet(b: Button) -> void:
 	for c in ["font_color", "font_focus_color"]:
 		b.add_theme_color_override(c, P.PAPER if dark else P.INK_MID)
 	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(c, P.INK if dark else P.PAPER_HI)
+		b.add_theme_color_override(c, P.PAPER_HI if dark else P.INK)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-## 选中、按下时整个控件跟着动：停上去变大、往前甩一点，按下去缩回来。
+## 选中、按下时整个控件跟着动：停上去变大一点点、往前挪一点，按下去缩回来。
 ## 用 offset_transform（只动画面，不动排版和点击范围），放在容器里也不会被排版拽回去
-static func lively(b: Control, grow := 1.045, push := 10.0) -> void:
+static func lively(b: Control, grow := 1.02, push := 6.0) -> void:
 	b.offset_transform_enabled = true
 	b.offset_transform_visual_only = true
 	b.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
@@ -181,24 +180,22 @@ static func lively(b: Control, grow := 1.045, push := 10.0) -> void:
 	var off := func() -> bool: return b is BaseButton and (b as BaseButton).disabled
 	b.mouse_entered.connect(func():
 		if not off.call():
-			go.call(grow, push, -0.012, 0.16))
+			go.call(grow, push, 0.0, 0.14))
 	b.mouse_exited.connect(func(): go.call(1.0, 0.0, 0.0, 0.14))
 	if b is BaseButton:
-		b.button_down.connect(func(): go.call(0.965, push * 0.4, 0.006, 0.07))
+		b.button_down.connect(func(): go.call(0.98, push * 0.4, 0.0, 0.07))
 		b.button_up.connect(func(): go.call(grow if (b as BaseButton).is_hovered() else 1.0, push if (b as BaseButton).is_hovered() else 0.0, 0.0, 0.16))
 
 
 ## 纸卡片（弹窗、抽卡的家庭卡）。block 传透明就没有色块
-static func card(block: Color, margin := 48.0, hatch := false, offset := 14.0) -> PanelContainer:
+static func card(block: Color, margin := 48.0, hatch := false, offset := 7.0) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.set_meta("ground", "paper")
 	var sb := RisoBox.make(block, offset, margin)
 	sb.hatch = hatch
 	sb.fill = P.PAPER_HI
-	sb.line = 6.0 if margin >= 40.0 else 4.0
-	# 斜出去的边从纸里让出来，左右多留一点，字不会贴着斜边
-	sb.content_margin_left = margin + 12.0
-	sb.content_margin_right = margin + 12.0
+	sb.line = 4.2 if margin >= 40.0 else 3.2
+	sb.radius = 10.0 if margin >= 40.0 else 7.0
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -229,16 +226,6 @@ static func on_ground(parent: Node, color: Color) -> Color:
 	return color
 
 
-## 墨底的纸片：里头的字自己反白（on_ink）。放在专色大底上的一小段说明用
-static func ink_card(block: Color, margin := 26.0, offset := 9.0) -> PanelContainer:
-	var p := card(block, margin, false, offset)
-	p.set_meta("ground", "ink")
-	var sb: StyleBox = p.get_theme_stylebox("panel")
-	sb.fill = P.INK
-	sb.ink = P.PAPER_HI
-	return p
-
-
 static func label(parent: Node, text: String, font_size := 40, color := P.INK, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
 	color = on_ground(parent, color)
@@ -255,14 +242,14 @@ static func label(parent: Node, text: String, font_size := 40, color := P.INK, a
 	return l
 
 
-## 剪字标题：一个字一张纸片，一进来一个个拍上去（ui/cut.gd → Ransom）。只给短的标题用，正文不用
-static func title(parent: Node, text: String, font_size := P.FS_TITLE + 14, color := Color(0, 0, 0, 0), on_dark := false) -> Control:
-	var r := Cut.Ransom.new(text, font_size, color if color.a > 0.0 else accent, on_dark)
+## 大标题：粗宋体，底下一笔专色跟着字画过去（ui/paper.gd → Headline）
+static func title(parent: Node, text: String, font_size := P.FS_TITLE + 14, color := Color(0, 0, 0, 0)) -> Control:
+	var r := Paper.Headline.new(text, font_size, color if color.a > 0.0 else accent)
 	parent.add_child(r)
 	return r
 
 
-## 反白的小标签：斜切的色底、白字（"默契时刻"、角色名、季节）
+## 反白的小标签：色底、白字（"默契时刻"、角色名、季节）
 static func chip(parent: Node, text: String, bg: Color, font_size := 28) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -279,7 +266,7 @@ static func chip(parent: Node, text: String, bg: Color, font_size := 28) -> Labe
 static func chip_box(bg: Color, font_size := 28) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.skew = Vector2(Cut.LEAN, 0.0)
+	sb.set_corner_radius_all(4)
 	sb.anti_aliasing = true
 	sb.content_margin_left = font_size * 0.7
 	sb.content_margin_right = font_size * 0.7
@@ -320,18 +307,17 @@ static func rule(parent: Node, color := P.INK, width := 2.0) -> Control:
 
 
 class _Rule extends Control:
-	const Cut := preload("res://scripts/ui/cut.gd")
+	const Paper := preload("res://scripts/ui/paper.gd")
 	var color := Color.BLACK
 	var width := 2.0
 
-	## 粗的是一笔（左头粗、右头收尖），细的（分区用）是一条直线
+	## 粗的手画一笔，细的（分区用）是一条直线
 	func _draw() -> void:
 		var y := size.y / 2.0
 		if color.a < 0.6:
 			draw_line(Vector2(0, y), Vector2(size.x, y), color, width, true)
 			return
-		var h := width * 2.2
-		Cut.fill(get_canvas_item(), PackedVector2Array([Vector2(h * 0.4, y - h), Vector2(size.x, y - 0.6), Vector2(size.x, y + 0.6), Vector2(-h * 0.2, y + h)]), color)
+		Paper.stroke(get_canvas_item(), PackedVector2Array([Vector2(0, y), Vector2(size.x, y)]), color, maxf(width, 3.0), false, size.x)
 
 
 # ----------------------------------------------------------------------
@@ -370,7 +356,7 @@ static func draw_pair(c: CanvasItem, center: Vector2, r: float, gap_px: float, a
 ## 属性：十个圆点，印了几个算几分
 class StatDots extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
-	const Cut := preload("res://scripts/ui/cut.gd")
+	const Paper := preload("res://scripts/ui/paper.gd")
 	var stats: Dictionary = {}
 	var color := P.QING
 	var compact := false
@@ -392,7 +378,7 @@ class StatDots extends Control:
 		if _t > 0.9:
 			set_process(false)
 
-	## 四项摆成两行两列：大数字压着一排斜格子，格子一格一格顶起来
+	## 四项摆成两行两列：大数字压着一排格子，格子一格一格顶起来
 	func _draw() -> void:
 		var f := P.display()
 		var nf := P.num()
@@ -414,7 +400,7 @@ class StatDots extends Control:
 			var shown := clampf((_t - 0.12 - i * 0.07) / 0.35, 0.0, 1.0) * v
 			for j in 10:
 				var r := Rect2(x + j * step, mid + 10.0, step - 4.0, h)
-				Cut.slab(get_canvas_item(), r, color if j < shown else Color(P.PAPER_DARK, 1.0), 5.0)
+				Paper.slab(get_canvas_item(), r, color if j < shown else Color(P.PAPER_DARK, 1.0))
 			i += 1
 
 
@@ -423,22 +409,28 @@ class StatDots extends Control:
 # 这样自己画的和 StyleBox 画的放在一块儿看不出两样。
 # ----------------------------------------------------------------------
 
-## 一张纸片：错开的色块（透明就垫一层影子）+ 黑边 + 白纸
-static func draw_sheet(c: CanvasItem, r: Rect2, block := Color(0, 0, 0, 0), offset := 7.0, face := P.PAPER_HI, line := 4.0) -> void:
-	var lean := minf(Cut.lean_of(r.size.y), 12.0)
-	Cut.sheet(c.get_canvas_item(), r, face, P.INK, block if block.a > 0.0 else P.SHADE, Vector2(offset, offset), line, lean)
+## 一张纸片：错开的色块（透明就垫一层影子）+ 墨线 + 白纸
+static func draw_sheet(c: CanvasItem, r: Rect2, block := Color(0, 0, 0, 0), offset := 5.0, face := P.PAPER_HI, line := 3.2) -> void:
+	Paper.sheet(c.get_canvas_item(), r, face, P.INK, block if block.a > 0.0 else P.SHADE, Vector2(offset, offset), line)
 
 
-## 黑底的纸片：白边、专色错开（HUD、行动按钮）
-static func draw_slab(c: CanvasItem, r: Rect2, block := Color(0, 0, 0, 0), offset := 7.0, edge := P.PAPER_HI, line := 3.0) -> void:
-	Cut.sheet(c.get_canvas_item(), r, P.INK, edge, block, Vector2(offset, offset), line, minf(Cut.lean_of(r.size.y), 16.0))
+## 搪瓷门牌：白底（选中的是专色底），离边一点又描一圈细线，四角四颗钉（出口、去处）
+static func draw_plate(c: CanvasItem, r: Rect2, s: String, fs := 28, hot := Color(0, 0, 0, 0), left := 0.0) -> void:
+	var ci := c.get_canvas_item()
+	var on := hot.a > 0.0
+	var ink := P.PAPER_HI if on else P.INK
+	Paper.sheet(ci, r, hot if on else P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 5), 3.0, 9.0)
+	Paper.stroke(ci, Paper.outline(r.grow(-6.0), 5.0), Color(ink, 0.75), 1.6, true, r.size.x)
+	for x in [r.position.x + 13.0, r.end.x - 13.0]:
+		c.draw_circle(Vector2(x, r.get_center().y), 2.6, Color(ink, 0.75), true, -1.0, true)
+	var f := P.display()
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	c.draw_string(f, Vector2(r.position.x + (r.size.x - w + left) / 2.0, r.get_center().y + (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
 ## 只描四条边（明信片、台子的框）
-static func ink_frame(c: CanvasItem, r: Rect2, line := P.LINE, ink := P.INK, e := 5.0) -> void:
-	var pts := Cut.quad(r, 0.0, minf(e, 3.0))
-	pts.append(pts[0])
-	c.draw_polyline(pts, ink, line, true)
+static func ink_frame(c: CanvasItem, r: Rect2, line := P.LINE, ink := P.INK, _e := 5.0) -> void:
+	Paper.stroke(c.get_canvas_item(), Paper.outline(r, 3.0), ink, line, true, r.size.x)
 
 
 ## 纸片里分区的细线
@@ -446,15 +438,13 @@ static func hair(c: CanvasItem, from: Vector2, to: Vector2) -> void:
 	c.draw_line(from, to, P.HAIR, P.LINE_HAIR, true)
 
 
-## 纸片顶上的色条（对门的牌、日结卡）：一条斜切的专色
+## 纸片顶上的色条（对门的牌、日结卡）
 static func draw_band(c: CanvasItem, r: Rect2, color: Color, h := 48.0) -> void:
-	var lean := minf(Cut.lean_of(r.size.y), 12.0)
-	var k := h / maxf(1.0, r.size.y)
-	Cut.fill(c.get_canvas_item(), PackedVector2Array([r.position + Vector2(lean * 0.5, 0), r.position + Vector2(r.size.x + lean * 0.5, 0),
-		r.position + Vector2(r.size.x + lean * (0.5 - k), h), r.position + Vector2(lean * (0.5 - k), h)]), color)
+	Paper.fill(c.get_canvas_item(), Paper.outline(Rect2(r.position, Vector2(r.size.x, h)), Paper.ROUND), color)
+	c.draw_rect(Rect2(r.position + Vector2(0, h - Paper.ROUND), Vector2(r.size.x, Paper.ROUND)), color)
 
 
-## 画一行字，返回字宽。右对齐时 at.x 是右边沿。大字自动用得意黑（P.face），要指定哪套字就传 f
+## 画一行字，返回字宽。右对齐时 at.x 是右边沿。大字自动换宋体（P.face），要指定哪套字就传 f
 static func text(c: CanvasItem, at: Vector2, s: String, fs: int, color := P.INK, right := false, max_w := -1.0, f: Font = null) -> float:
 	if f == null:
 		f = P.face(fs)
@@ -465,29 +455,29 @@ static func text(c: CanvasItem, at: Vector2, s: String, fs: int, color := P.INK,
 	return w
 
 
-## 选项那张票：黑底白字，停上去整条变专色；锁着的是灰纸
+## 一条选项：白纸墨线，停上去整条变专色；锁着的是灰纸
 static func make_option(b: Button) -> void:
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var sb := _box(32.0, 20.0, 8.0, false)
-		sb.fill = P.INK
-		sb.ink = P.INK
+		var sb := _box(32.0, 18.0, 4.0, false)
+		if st == "normal":
+			sb.block = P.SHADE
 		match st:
 			"hover":
 				sb.invert = true
-				sb.block_offset = Vector2(11, 11)
 			"pressed", "hover_pressed":
 				sb.invert = true
-				sb.shift = Vector2(6, 6)
-				sb.block_offset = Vector2(6, 6)
+				sb.shift = Vector2(4, 4)
 			"disabled":
 				sb.fill = P.PAPER_DARK
 				sb.ink = P.INK_SOFT
-				sb.block = Color(P.INK_SOFT, 0.4)
-				sb.hatch = true
+				sb.block = Color(0, 0, 0, 0)
+				sb.line = 2.4
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_font_size_override("font_size", P.FS_BODY + 4)
 	b.add_theme_constant_override("line_spacing", 4)
-	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+	for c in ["font_color", "font_focus_color"]:
+		b.add_theme_color_override(c, P.INK)
+	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, P.PAPER_HI)
 	b.add_theme_color_override("font_disabled_color", P.INK_MID)
 
@@ -495,33 +485,25 @@ static func make_option(b: Button) -> void:
 const SEALS := ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬"]
 
 
-## 选项票左头那枚印：专色的一小片，歪着贴上去，最粗的字。字往右让开
+## 选项左头的「甲乙丙丁」：手画一个圈，圈里一个字，像卷子上勾选择题。字往右让开
 static func option_seal(b: Button, i: int) -> void:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sb: StyleBox = b.get_theme_stylebox(st)
 		if sb != null:
-			sb.content_margin_left = 108.0
-	var seal := Label.new()
-	seal.text = SEALS[clampi(i, 0, SEALS.size() - 1)]
-	seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	seal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	seal.add_theme_font_override("font", P.black())
-	seal.add_theme_font_size_override("font_size", P.FS_BODY)
-	seal.add_theme_color_override("font_color", P.PAPER_HI)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = accent
-	bg.skew = Vector2(0.12, -0.06)
-	seal.add_theme_stylebox_override("normal", bg)
-	seal.rotation = -0.09 + 0.05 * (i % 3)
-	seal.pivot_offset = Vector2(26, 26)
-	seal.anchor_top = 0.5
-	seal.anchor_bottom = 0.5
-	seal.offset_left = 34
-	seal.offset_right = 86
-	seal.offset_top = -26
-	seal.offset_bottom = 26
-	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(seal)
-	b.draw.connect(func():
-		bg.bg_color = P.INK_SOFT if b.disabled else (P.INK if b.is_hovered() or b.button_pressed else accent))
+			sb.content_margin_left = 104.0
+	var mark := Control.new()
+	mark.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	mark.offset_right = 100.0
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(mark)
+	b.draw.connect(mark.queue_redraw)
+	mark.draw.connect(func():
+		var hot := not b.disabled and (b.is_hovered() or b.button_pressed)
+		var ink := P.INK_SOFT if b.disabled else (P.PAPER_HI if hot else P.INK)
+		var at := Vector2(58.0, mark.size.y / 2.0)
+		Paper.ring(mark.get_canvas_item(), at, 26.0, ink, 3.0, i + 1.0)
+		var f := P.serif()
+		var ch: String = SEALS[clampi(i, 0, SEALS.size() - 1)]
+		var w := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		mark.draw_string(f, at + Vector2(-w / 2.0, (f.get_ascent(32) - f.get_descent(32)) / 2.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, ink))

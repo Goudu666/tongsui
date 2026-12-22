@@ -1,0 +1,111 @@
+shader_type spatial;
+// 半写实的布：褶是布料模拟落出来再烘成法线的（tools/art/figures/drape.py、bake.py），这里只管受光和料子。
+// baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
+// 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
+render_mode cull_disabled, diffuse_lambert;
+
+uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 pal[16];
+uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
+
+varying flat int slot;
+varying vec3 fuzz;
+varying float gloss;
+
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+void vertex() {
+	slot = int(COLOR.r * 16.0);
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
+		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
+	}
+}
+
+// 料子的高低：毛衣是一条条竖罗纹加 V 形的针脚，牛仔是斜纹，呢子是起了毛的
+float cloth_height(int kind, vec2 m, float fine) {
+	if (kind == 7) {
+		float x = m.x * 170.0;
+		float rib = abs(fract(x) - 0.5) * 2.0;
+		float v = fract(m.y * 230.0 + rib * 0.9);
+		return (1.0 - rib * rib) * 0.8 + 0.35 * smoothstep(0.0, 0.5, v) * (1.0 - smoothstep(0.5, 1.0, v)) * fine;
+	}
+	if (kind == 2) {
+		return (0.5 + 0.5 * sin((m.x + m.y * 0.6) * 4200.0)) * fine * 0.5 + noise(m * vec2(900.0, 260.0)) * 0.5;
+	}
+	if (kind == 1) {
+		return noise(m * 520.0) * 0.6 + noise(m * 1300.0) * 0.5 * fine;
+	}
+	return noise(m * 900.0) * 0.35;
+}
+
+void fragment() {
+	vec4 b = texture(baked, UV);
+	int kind = weave[slot];
+	vec3 c = pal[slot];
+	vec3 N = normalize(NORMAL);
+	if (!FRONT_FACING) {
+		N = -N;
+	}
+	// 切线从屏幕上的变化率算：兼容渲染器里蒙皮以后的 TANGENT 全朝一个方向，不能用
+	vec3 px1 = dFdx(VERTEX);
+	vec3 px2 = dFdy(VERTEX);
+	vec2 uv1 = dFdx(UV);
+	vec2 uv2 = dFdy(UV);
+	vec3 T = (px1 * uv2.y - px2 * uv1.y) * sign(uv1.x * uv2.y - uv2.x * uv1.y);
+	T = normalize(T - N * dot(T, N) + vec3(1e-7, 0.0, 0.0));
+	vec3 B = cross(N, T);
+	vec2 t = (b.rg * 2.0 - 1.0) * 1.25;
+	// 近看才有的针脚、斜纹：高低差求导数当法线
+	float px = max(fwidth(UV2.x), fwidth(UV2.y));
+	float fine = 1.0 - smoothstep(0.0004, 0.0012, px);
+	float near = 1.0 - smoothstep(0.0012, 0.0040, px);
+	float h = cloth_height(kind, UV2, fine);
+	float e = 0.0006;
+	vec2 g = vec2(cloth_height(kind, UV2 + vec2(e, 0.0), fine), cloth_height(kind, UV2 + vec2(0.0, e), fine)) - h;
+	t -= g * near * (kind == 7 ? 0.55 : 0.30);
+	N = normalize(T * t.x + B * t.y + N * sqrt(max(0.05, 1.0 - min(0.95, dot(t, t)))));
+	NORMAL = N;
+	float cav = b.a * 2.0 - 1.0;
+	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
+	float worn = kind == 2 ? 0.34 : 0.10;
+	c *= 1.0 + worn * cav;
+	if (kind == 2) {
+		c = mix(c, c * 1.25 + 0.05, 0.6 * noise(UV2 * vec2(14.0, 5.0)) * smoothstep(-0.2, 0.6, cav + 0.2));
+		c *= 0.93 + 0.14 * noise(UV2 * vec2(1200.0, 160.0)) * near;
+	}
+	c *= mix(1.0, 0.80 + 0.34 * h, near * (kind == 7 ? 0.9 : 0.45));
+	float ao = pow(b.b, 1.35);
+	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
+	vec3 deep = c * c * 0.9 + c * 0.12;
+	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
+	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
+	gloss = kind == 3 ? 0.35 : kind == 0 ? 0.05 : 0.0;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	float rim = pow(1.0 - max(0.0, dot(N, VIEW)), 3.0);
+	EMISSION = fuzz * rim * 0.35 * c;
+}
+
+void light() {
+	vec3 lc = LIGHT_COLOR / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+	}
+	float ndl = dot(NORMAL, LIGHT);
+	float lit = smoothstep(-0.18, 0.92, ndl);
+	DIFFUSE_LIGHT += lc * lit * ATTENUATION;
+	float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 2.5);
+	vec3 H = normalize(LIGHT + VIEW);
+	SPECULAR_LIGHT += lc * ATTENUATION * (fuzz * rim * smoothstep(-0.3, 0.6, ndl) + gloss * pow(max(0.0, dot(NORMAL, H)), 40.0));
+}

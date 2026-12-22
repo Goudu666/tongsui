@@ -59,12 +59,14 @@ def write(path, bones, meshes, extras):
     gl_meshes, roots = [], [0]
     for name, m in meshes:
         at = {"POSITION": put(m["v"].astype(np.float32), 34962, True), "NORMAL": put(m["n"].astype(np.float32), 34962),
-              "TEXCOORD_0": put(m["uv"].astype(np.float32), 34962), "TEXCOORD_1": put(m["uv2"].astype(np.float32), 34962),
-              "JOINTS_0": put(m["j"].astype(np.uint16), 34962), "WEIGHTS_0": put(m["w"].astype(np.float32), 34962)}
+              "TEXCOORD_0": put(m["uv"].astype(np.float32), 34962), "TEXCOORD_1": put(m["uv2"].astype(np.float32), 34962)}
+        if "j" in m:
+            at["JOINTS_0"], at["WEIGHTS_0"] = put(m["j"].astype(np.uint16), 34962), put(m["w"].astype(np.float32), 34962)
         if "col" in m:
             at["COLOR_0"] = put(m["col"].astype(np.float32), 34962)
-        if "tan" in m:
-            at["TANGENT"] = put(m["tan"].astype(np.float32), 34962)
+        if "tan" in m:  # 发丝的走向；眼珠的右向
+            t = m["tan"] if m["tan"].shape[1] == 4 else np.concatenate([m["tan"], np.ones((len(m["v"]), 1))], 1)
+            at["TANGENT"] = put(t.astype(np.float32), 34962)
         prim = {"attributes": at, "indices": put(m["t"].reshape(-1).astype(np.uint32), 34963), "material": len(gl_meshes)}
         gm = {"name": name, "primitives": [prim]}
         if m.get("morph"):  # 形变键：每个键一份位置差、法线差
@@ -75,7 +77,7 @@ def write(path, bones, meshes, extras):
             gm["extras"] = {"targetNames": list(m["morph"])}
             gm["weights"] = [0.0] * len(m["morph"])
         gl_meshes.append(gm)
-        nodes.append({"name": name, "mesh": len(gl_meshes) - 1, "skin": 0})
+        nodes.append({"name": name, "mesh": len(gl_meshes) - 1, **({"skin": 0} if "j" in m else {})})  # 没有权重的是硬挂件（头发挂在头上）
         roots.append(len(nodes) - 1)
     doc = {"asset": {"version": "2.0", "generator": "tongsui figures"}, "scene": 0, "scenes": [{"nodes": roots, "extras": extras}],
            "nodes": nodes, "meshes": gl_meshes, "skins": [skin], "materials": [{"name": n} for n, _ in meshes],

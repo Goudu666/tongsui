@@ -492,8 +492,8 @@ func _home(role: String) -> void:
 	_commit(root)
 	_fix_shadows(root)
 	# 灯：饭桌上头的吊灯、后墙上的日光灯、书桌上的台灯
-	_lamp_at(role, Vector3(8.0, 3.2, -0.95), Color(1.0, 0.86, 0.66), 6.5, 1.8)
-	_lamp_at(role, Vector3(3.2, 3.46, -1.45), Color(1.0, 0.89, 0.73), 6.5, 0.67)
+	_lamp_at(role, Vector3(8.0, 2.7, -0.5), Color(1.0, 0.86, 0.66), 8.0, 1.8)
+	_lamp_at(role, Vector3(2.8, 2.7, -0.6), Color(1.0, 0.88, 0.70), 7.5, 1.1)
 	_lamp_at(role, Vector3(4.55, 1.0, -0.85), Color(1.0, 0.8, 0.55), 2.6, 0.9)
 	# 小孩的课桌（青年起：两个人自己的孩子在这儿写作业）
 	_begin()

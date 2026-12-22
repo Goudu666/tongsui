@@ -519,6 +519,8 @@ func _apply_time() -> void:
 	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
 	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
 	sun.light_energy = 1.0 - 0.36 * early
+	if scene_id in SLANT_SETS:
+		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
 	fill.visible = false

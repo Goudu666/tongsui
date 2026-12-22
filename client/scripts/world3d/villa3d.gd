@@ -17,6 +17,7 @@ const STONE := Color("#d8d0bf")
 const GATE := Color("#26332f")
 
 var _water_mat: StandardMaterial3D
+var _blooms: Array = []  ## 花圃里的月季：冬天没有
 
 
 func build(_sc: Dictionary, p_look: String, season: String) -> void:
@@ -51,6 +52,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_season()
 	_lights()
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], _blooms)
+	_props_in(["winter"], [["snow_bank", Vector3(30.6, 0, -1.7), 0.0, 0.9], ["snow_heap", Vector3(27.6, 0, -1.4), 0.0, 0.75]], [[34.0, 27.4, 0.6], [17.6, 25.4, 0.7]])
 	set_season(season)
 
 
@@ -444,10 +447,10 @@ func _garden() -> void:
 		var x := 16.7 + i * 0.86
 		if x > 20.2 and x < 23.0:
 			continue
-		prop(["bloom_pink", "bloom_white", "bloom_pink", "bloom_violet"][i % 4], Vector3(x, 0.0, -1.35 - 0.12 * (i % 2)), 0.3 * i, 1.0)
+		_blooms.append([["bloom_pink", "bloom_white", "bloom_pink", "bloom_violet"][i % 4], Vector3(x, 0.0, -1.35 - 0.12 * (i % 2)), 0.3 * i])
 	for x in [16.62, 26.0]:
 		lathe(Vector3(x, 0.0, -1.55), [[0.26, 0.0], [0.26, 0.1], [0.14, 0.18], [0.12, 0.5], [0.3, 0.72], [0.36, 0.98], [0.4, 1.0], [0.3, 0.98]], STONE, 14)
-		prop("bloom_pink", Vector3(x, 0.95, -1.55), 0.0, 1.15)
+		_blooms.append(["bloom_pink", Vector3(x, 0.95, -1.55), 0.0, 1.15])
 	# 白铁的花园椅、小圆桌、阳伞
 	for s in [-0.72, 0.72]:
 		var cx: float = 19.0 + s

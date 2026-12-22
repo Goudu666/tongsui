@@ -78,6 +78,8 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 | 夜市 | `cart_skewers`（烤串） `cart_noodles`（炒粉） `cart_fruit`（切水果） `cart_tea`（奶茶）：宽 1.7 米的摊车，招牌的字在场景里写 |
 | 菜摊 | `tray_tomato` `tray_cucumber` `tray_corn` `tray_eggplant` `tray_orange` `tray_greens` `tray_pepper` `tray_potato`（一屉宽 0.62 米，往镜头斜） `basket_apple` `basket_scallion` `cabbage_table` `cabbage_pile` |
 | 小摊和铺面 | `jianbing_top` `skewer_top` `tanghulu_pole`（摆在大学门口的推车上） `drum_set` `tea_cabinet`（茶社） `parcel_shelf`（邮局） `coach_bus`（长途大巴，长 6.4 米） |
+| 医院 | `jinqi`（竖锦旗） `jinqi_wide`（横的，字在场景里写） `health_posters`（三张一排） |
+| 门口和车 | `planter_long`（长花槽） `miandi`（黄面的，长 3.2 米，八九十年代用） |
 | 冬天 | `snowman` `snow_heap`（插着铁锨） `snow_bank`（靠着扫帚） `coal_stack`（蜂窝煤） `pots_winter` `ice_sled` |
 | 远处 | `poplar` `poplar_gold` `poplar_bare` `poplar_nest` `far_house`：面数压得低，只摆在 z -15 以外 |
 | 厨房、洗衣 | `fridge` `fridge_old` `washer` `rack_dishes` `wall_kitchen`* `stockpot` `gas_bottle` `laundry_rack` `bucket_mop` `water_heater`* |
@@ -95,7 +97,8 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 1. 新文件 `client/scripts/world3d/<id>3d.gd`，`extends "res://scripts/world3d/set3d.gd"`，照 `newhome3d.gd` 的 `build()` 写。
 2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
 3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
-4. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
+4. 道具按 x 每 9 米合成一个网格（`PROP_SPAN`），镜头外的整段不画。一件道具跨两段也没关系，跟着落脚点走。小叶子、小花的段数在 `props_kit.leaf` 和 `_petals` 里按大小定，新做的植物用这两个，别自己写密的。
+5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
 
 ## 标题页、雨天、剖开的屋子
 
@@ -105,11 +108,17 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 
 ## 会动的小东西
 
-`critters3d.gd`，搭图的时候用四个函数摆，不用自己写 `tick`：
+`critters3d.gd`，搭图的时候用这几个函数摆，不用自己写 `tick`：
 
 - `sparrows(位置, 几只, 散多开)`：在地上蹦、啄，人走近一米就飞，走开一阵再落回来。夜里和下雨不出来。
 - `butterflies(位置, 几只, 飞多宽)`：春夏的白天才有，摆在花边上。
 - `fireflies(位置, 几只, 飞多宽)`：夏天夜里、不下雨才亮，一群只画一次。
 - `steam(位置, 飘多高, 几团)`：锅、蒸笼上的热气。
 
-镜头十米以外的不动。行为的单测是 `client/tests/unit_critters.gd`。
+- `pigeons(圈心, 几只, 半径)`、`gulls(…)`：天上盘着的鸽群、海鸥，白天、不下雨才有。放在 z = -13 往后，那么深的地方看得见的天大概在 y 4 到 5.5（老楼楼顶另加 4.6）。
+- `dragonflies(位置, 几只, 飞多宽)`：夏天白天，摆在水边。
+- `sand_kite(位置, 花色, 线牵到哪儿)`：春天白天的沙燕风筝。线的那头要落在栏杆、长椅这类看得见的东西上，不要停在半空。
+- `traffic(路面当中, 几辆, 路的半截长, 是不是老式的)`：远处路上的车，夜里有车灯和亮着的车窗。对岸缩着做的，车也跟着缩（新家缩一半）。
+- `fireworks(炸开的高处, 几个炮位, 左右散多开)`：冬天夜里远处的烟花，一批只画一次。远近用节点的 `scale` 调。
+
+镜头十米以外的不动（天上的、远处的除外，见 `FAR_KINDS`）。行为的单测是 `client/tests/unit_critters.gd`。

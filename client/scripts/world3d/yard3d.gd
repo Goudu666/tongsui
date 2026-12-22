@@ -38,6 +38,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_lines()
 	_lights()
 	set_look(look)
+	_props_in(["winter"], [["coal_stack", Vector3(15.9, 0, -1.9), 0.0, 0.8], ["snow_heap", Vector3(19.3, 0, -1.5), 0.0, 0.75]], [[9.4, 16.8, 0.5], [22.8, 18.0, 0.7]])
 	set_season(season)
 
 

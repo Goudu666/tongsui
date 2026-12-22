@@ -158,8 +158,8 @@ func _apply_dry(m: Material) -> void:
 func _begin() -> void:
 	_st = {}
 	_hull = null
-	_prop_st = null
-	_prop_line = null
+	_prop_st = {}
+	_prop_line = {}
 
 
 # ----------------------------------------------------------------------
@@ -226,8 +226,10 @@ const PROPS_PATH := "res://art3d/props/props.res"
 const Critters := preload("res://scripts/world3d/critters3d.gd")
 const PROP_LIBS := [PROPS_PATH]
 static var _prop_mesh := {}   ## 名字 → 网格
-var _prop_st: SurfaceTool = null
-var _prop_line: SurfaceTool = null
+## 一张图的道具按 x 切成几段，各是一个网格：镜头外的那几段整个不画（合成一个的时候，拐角那头的菜摊也跟着画一遍）
+const PROP_SPAN := 9.0
+var _prop_st := {}    ## 第几段 → SurfaceTool
+var _prop_line := {}  ## 同上，描边
 
 
 ## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
@@ -241,31 +243,35 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	if not _prop_mesh.has(n):
 		push_error("没有这件道具：%s" % n)
 		return
-	if _prop_st == null:
-		_prop_st = SurfaceTool.new()
-		_prop_line = SurfaceTool.new()
-		_prop_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_prop_line.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var k := floori(at.x / PROP_SPAN)
 	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
-	_prop_st.append_from(m, 0, xf)
+	_span_tool(_prop_st, k).append_from(m, 0, xf)
 	if m.get_surface_count() > 1 and at.z > HULL_BACK:
-		_prop_line.append_from(m, 1, xf)
+		_span_tool(_prop_line, k).append_from(m, 1, xf)
+
+
+func _span_tool(spans: Dictionary, k: int) -> SurfaceTool:
+	if not spans.has(k):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		spans[k] = st
+	return spans[k]
 
 
 func _commit_props(parent: Node3D, shadows: bool) -> void:
-	if _prop_st == null:
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = "props"
-	mi.mesh = _prop_st.commit()
-	mi.material_override = _mat("props")
-	if not shadows:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	_line_mi(parent, "props_line", _prop_line)
-	_prop_st = null
-	_prop_line = null
+	for k: int in _prop_st:
+		var mi := MeshInstance3D.new()
+		mi.name = "props"
+		mi.mesh = (_prop_st[k] as SurfaceTool).commit()
+		mi.material_override = _mat("props")
+		if not shadows:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+	for k: int in _prop_line:
+		_line_mi(parent, "props_line", _prop_line[k])
+	_prop_st = {}
+	_prop_line = {}
 
 
 ## 各张图里零散用 Kit.mat 上色的小东西（不走批次的）：换成同一套料，明暗才跟别的一样是硬边两块；够大的再加一圈描边。
@@ -390,8 +396,40 @@ func steam(at: Vector3, rise := 0.9, n := 5) -> Node3D:
 	return _critters("steam", at, n, rise)
 
 
-func _critters(kind: String, at: Vector3, n: int, spread: float) -> Node3D:
+## 天上一圈一圈盘着的鸽群。at 是圈的正中，spread 是圈的半径；放在 z = -14 往后，y 照那么深的地方看得见的天来定
+func pigeons(at: Vector3, n := 9, spread := 6.0) -> Node3D:
+	return _critters("pigeon", at, n, spread)
+
+
+func gulls(at: Vector3, n := 5, spread := 7.0) -> Node3D:
+	return _critters("gull", at, n, spread)
+
+
+## 夏天水边的蜻蜓
+func dragonflies(at: Vector3, n := 3, spread := 1.2) -> Node3D:
+	return _critters("dragonfly", at, n, spread)
+
+
+## 春天的沙燕风筝。look 是花色（0 红、1 蓝、2 绿），hand 是线牵到哪儿（谁手里、哪根栏杆）
+func sand_kite(at: Vector3, look: int, hand: Vector3) -> Node3D:
 	var c := Critters.new()
+	c.foot = hand - at
+	return _critters("kite", at, look, 1.0, c)
+
+
+## 远处路上来回的车（at 是路面当中，half 是路的半截长）。vintage 是八九十年代的面包车；一样的路分两批摆，挂进 _era_nodes
+func traffic(at: Vector3, n: int, half: float, vintage: bool) -> Node3D:
+	var c := Critters.new()
+	c.vintage = vintage
+	return _critters("traffic", at, n, half, c)
+
+
+## 冬天夜里远处放的烟花。at 是炸开的高处，n 是几个炮位，spread 是左右散多开
+func fireworks(at: Vector3, n := 2, spread := 10.0) -> Node3D:
+	return _critters("firework", at, n, spread)
+
+
+func _critters(kind: String, at: Vector3, n: int, spread: float, c := Critters.new()) -> Node3D:
 	c.kind = kind
 	c.n = n
 	c.spread = spread

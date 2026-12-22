@@ -650,6 +650,9 @@ func _office_eras(x0: float, x1: float) -> void:
 	bx("granite", x0 + 2.4, x0 + 4.6, 0.15, 2.55, z - 0.49, z - 0.44)
 	bx("glass", x0 + 2.55, x0 + 3.47, 0.15, 2.4, z - 0.44, z - 0.42, Color(0.9, 0.0, 0.0))
 	bx("glass", x0 + 3.53, x0 + 4.45, 0.15, 2.4, z - 0.44, z - 0.42, Color(0.9, 0.0, 0.0))
+	prop("miandi", Vector3(x0 + 6.1, 0, -1.3))
+	_label_in(old, "出租", Vector3(x0 + 6.41, 1.81, -1.17), 0.0028, Color("#f7f2e4"))
+	prop("planter_long", Vector3(x0 + 1.1, 0, -1.45))
 	_commit(old)
 	_era_nodes.append([old, 0, 1])
 	var glass := Node3D.new()
@@ -695,6 +698,10 @@ func _office_eras(x0: float, x1: float) -> void:
 			bx("chrome", gx + 1.45, gx + 1.5, fy + 0.25, fy + 3.6, z - 0.98, z - 0.86)
 			gx += 1.5
 	bx("chrome", x0, x1, h, h + 1.2, z - 14.0, z - 0.85)
+	# 门前：两条花槽夹着门、一溜自行车
+	prop("planter_long", Vector3(x0 + 1.35, 0, -1.4))
+	prop("planter_long", Vector3(x0 + 6.75, 0, -1.4))
+	bx("chrome", x0 + 3.1, x0 + 4.9, 0.0, 0.02, z + 0.1, z + 1.0)
 	# 招牌立在雨搭前沿上（画面上沿大约五米，再高就拍不到了）
 	bx("sign_ink", x0 + 1.8, x0 + 6.2, 4.2, 4.65, z + 1.7, z + 1.8)
 	_label_in(glass, "国际金融中心", Vector3(x0 + 4.0, 4.425, z + 1.805), 0.0072, Color("#e7c56a"))

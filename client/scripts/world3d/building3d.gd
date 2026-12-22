@@ -125,6 +125,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_roof_era()
 	_memory_props()
 	_seasonal()
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(26.7, -0.82, ZF + 0.12)], ["pot_flower", Vector3(10.32, ROOF, -2.15), 0.0, 1.1], ["pots_row", Vector3(21.35, ROOF, -2.2), 0.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(26.7, -0.82, ZF + 0.12)], ["pots_winter", Vector3(21.35, ROOF, -2.2), 0.0, 1.1], ["coal_stack", Vector3(10.6, ROOF, -2.1), 0.0, 0.8]])
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.38)
 	# 白天屋里的天光：后窗进来的散光，夜里灯一亮就收
 	for role: String in ["qing", "mei"]:
@@ -302,9 +304,6 @@ func _downstairs() -> void:
 	for k in 4:
 		bx("cloth", 4.65 + k * 0.38, 4.95 + k * 0.38, -1.4 + (k % 2) * 0.12, -0.86, ZF + 0.49, ZF + 0.51, [Color("#d9d2c2"), Color("#6d7fa0"), Color("#c26b5a"), Color("#e8e1cf")][k])
 	bx("concrete", 26.0, 27.4, -0.88, -0.82, ZF, ZF + 0.25)
-	for k in 3:
-		cyl("wood_red", Vector3(26.25 + k * 0.45, -0.82, ZF + 0.12), 0.09, 0.11, 0.16, 8)
-		_ell("tint", Vector3(26.25 + k * 0.45, -0.58, ZF + 0.12), Vector3(0.14, 0.12, 0.12), Color("#4d7a3e"))
 
 
 ## 往下的楼梯：头一跑靠后墙往右下，缓台，第二跑贴着前头往左下；水泥台阶、铁栏杆木扶手
@@ -1130,11 +1129,6 @@ func _roof() -> void:
 	for k in 2:
 		var fx := 10.85 + k * 0.42
 		cyl("bamboo", Vector3(fx, ROOF, -1.0 - k * 0.1), 0.11, 0.11, 0.95, 10)
-	for p in [[10.3, -2.1, 0.13], [10.65, -2.25, 0.1], [21.6, -2.15, 0.12], [21.25, -2.3, 0.09]]:
-		var pc := Vector3(float(p[0]), ROOF, float(p[1]))
-		var pr: float = p[2]
-		cyl("wood_red", pc, pr * 0.8, pr, pr * 1.6, 10)
-		_ell("tint", pc + Vector3(0, pr * 1.6 + pr * 0.6, 0), Vector3(pr * 1.4, pr * 1.2, pr * 1.3), Color("#4f7d3c").lerp(Color("#6f9a46"), _rng.randf()))
 	# 鸽子棚（小时候到青年）在 _roof_era
 
 
@@ -1245,6 +1239,8 @@ func _roof_era() -> void:
 		_roll("tint", d + Vector3(-0.12, 0.0, 0), Vector3(0.1, 0.02, 0.06), 0.3, dc.darkened(0.25))
 	_commit(n)
 	_era_nodes.append([n, 0, 2])
+	_era_nodes.append([pigeons(Vector3(16.0, ROOF + 4.7, -15.0), 13, 6.0), 0, 2])  # 放出去的那一群，在楼顶上头盘
+	fireworks(Vector3(16.0, ROOF + 5.5, -24.0), 2, 11.0).scale = Vector3.ONE * 0.62
 	# 鸽子棚拆了以后：地上一块颜色浅的印子、一个空的笼子
 	n = Node3D.new()
 	add_child(n)

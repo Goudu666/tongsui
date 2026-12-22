@@ -1,4 +1,7 @@
-"""捏日漫脸的人：python3 tools/art/anime/make.py [名字 ...] --out 目录 [--wear 目录]
+"""捏日漫脸的人：python3 tools/art/anime/make.py [名字 ...] --out 目录 [--wear 目录] [--game]
+
+--wear 是做好的头发衣服（tools/art/figures/dress.py 出的）：删掉衣服盖住的皮肤，刘海的影子也按它画。
+--game 再把头发衣服和贴图一起收进输出目录（不给 --out 就是 client/art3d/humans），贴图转 webp。
 
 头是 head.py 捏的（VRoid 的 CC0 样例头），脖子以下、手、骨架还是 tools/art/human 那副身子；接缝在脖子根，藏在领口里。
 出 <名字>.glb、<名字>.json、几张贴图。骨头名字、形变键名字和半写实那套一样，衣服头发的文件也通用。
@@ -25,7 +28,7 @@ import person  # noqa: E402
 _s = importlib.util.spec_from_file_location("human_make", os.path.join(HERE, "../human/make.py"))
 human = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(human)
-OUT = os.path.join(HERE, "../../../client/art3d/anime")
+OUT = os.path.join(HERE, "../../../client/art3d/humans")
 soft = head.soft
 
 
@@ -248,8 +251,26 @@ def make(name, out, wear=None, size=2048, hair=None):
     print("%s 头身 %.2f 颏高 %.3f 比例 %.3f %s %.1f 秒" % (name, c["heads"], chin, s, {n: len(m["t"]) for n, m in meshes}, time.time() - t0), flush=True)
 
 
+def publish(name, out, wear, side=2048):
+    """头发衣服和身子放到一处，贴图转 webp。眼线、遮罩是数据，不能有损。"""
+    import shutil
+    for q in "skin", "mask", "iris", "ink":
+        p = os.path.join(out, "%s_%s.png" % (name, q))
+        Image.open(p).save(p[:-3] + "webp", exact=True, method=4, **(dict(lossless=True) if q in ("mask", "ink") else dict(quality=95)))
+        os.remove(p)
+    im = Image.open(os.path.join(wear, name + "_cloth.png"))
+    if im.width > side:
+        im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])   # 四个通道各管一样，不能按透明度混着缩
+    im.save(os.path.join(out, name + "_cloth.webp"), quality=93, method=4, exact=True)
+    shutil.copy(os.path.join(wear, name + "_wear.glb"), out)
+    for f in "wear.json", "hair_cards.png":
+        shutil.copy(os.path.join(wear, f), out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    game = "--game" in args
+    args = [a for a in args if a != "--game"]
     opt = {"--out": OUT, "--wear": "", "--size": "2048", "--hair": ""}
     for q in list(opt):
         if q in args:
@@ -259,3 +280,5 @@ if __name__ == "__main__":
     os.makedirs(opt["--out"], exist_ok=True)
     for nm in args or list(cast.CAST):
         make(nm, opt["--out"], opt["--wear"], int(opt["--size"]), os.path.join(opt["--hair"], "hair_%s.npz" % cast.CAST[nm]["locks"]) if opt["--hair"] else None)
+        if game:
+            publish(nm, opt["--out"], opt["--wear"])

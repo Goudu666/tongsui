@@ -72,7 +72,7 @@ const ACTION_LOOP := {
 	"square_dance": "exercise", "pair_cook": "cook", "gk_pickup": "talk",
 	# 门外的世界：早市、海边、乡下、看病、给住院的家里人送饭（content/maps/{market,seaside,village}.yaml、map.yaml 末尾）
 	"soy_milk": "eat", "stall_sell": "talk", "market_walk": "gaze", "buy_veg": "talk", "haul_crate": "carry", "scrap_sell": "carry",
-	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "fish", "ship_watch": "gaze",
+	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
 	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场（content/maps/{fair,cinema,library,station,funfair}.yaml）

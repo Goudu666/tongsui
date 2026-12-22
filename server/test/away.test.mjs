@@ -43,6 +43,14 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   assert.equal(sceneOf(life(25, { qing: ["left_city", "came_back"] }), "qing"), "building", "回来了就在家");
   assert.equal(sceneOf(life(23, { qing: ["uni_away"] }), "qing"), "building", "念完书没留在外地");
   assert.equal(sceneOf(life(33, { qing: ["home_own"] }), "qing"), "newhome", "买了房住新家");
+  {
+    // 生在两处的两个人成了一家：三十岁起住到一处，没买房的也一样；真对门的不用搬
+    const wed = (age, abode, ...flags) => { const st = life(age, { qing: ["p_married", ...flags], mei: ["p_married", ...flags] }); st.abode = abode; G("worldStartDay")(st, C); return ["qing", "mei"].map((r) => sceneOf(st, r)); };
+    const far = { qing: "tongzi", mei: "villa" }, near = { qing: "building", mei: "building" };
+    assert.deepEqual(wed(33, far, "p_apart"), ["newhome", "newhome"], "不住一处的成了一家，早上在一处醒来");
+    assert.deepEqual(wed(29, far, "p_apart"), ["tongzi", "villa"], "三十岁以前还没安家");
+    assert.deepEqual(wed(33, near, "p_door"), ["building", "building"], "真对门的不用搬");
+  }
   // 客户端晚上照 WORLD 的 tracks[r].bed 指回家的路：和醒来的那张床是同一张
   const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
   assert.deepEqual(beds(life(8)), ["bed_qing", "bed_mei"], "小时候各回各家");

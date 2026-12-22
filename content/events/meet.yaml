@@ -1300,3 +1300,125 @@
     own: { text: "「后搬来的，也比谁住得都久。」两个人一块儿说的后半句。", memory: 后半句, bond: { sync: 5, close: 5 } }
     chest: { text: "都说当年是自己先松的手。柜子早没了，小板凳还在。", memory: 谁先松的手, bond: { sync: 4, close: 4 } }
   dissonance: { text: 一个接着说起平房，一个接着说起老楼。说到天黑，说的都是一条街。, bond: { close: 1 } }
+
+# ======================== 成了一家以后（门不当户不对的） ========================
+
+- id: mt_mr_light
+  kind: mirror
+  stage: middle
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 走廊那盏灯又关了。
+  weight: 8
+  requires: { minAge: 30, maxAge: 52, flags: [ p_apart, p_married ], gap: [ 2, 4 ] }
+  title: 走廊那盏灯
+  text: "成了家。一个出门必关灯，一个进门先开灯，走廊那盏，一晚上开开关关。"
+  options:
+    - { id: small, text: "换个小灯泡，一直亮着", cost: 0.2, tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: count, text: "记下来，看谁多", tags: [ competitive ], effects: { self: { mood: 5 } } }
+    - { id: dark, text: "都不开，摸黑走", tags: [ adventure ], effects: { self: { mood: 6 } } }
+  resonance:
+    small: { text: "二十五瓦的。一个说亮了点儿，一个说暗了点儿，就这么用了十年。", memory: 二十五瓦, bond: { sync: 4, close: 5 } }
+    count: { text: "门后头画了两排正字。月底一数，一样多，电费也没少。", memory: 门后的正字, bond: { sync: 5, close: 4 } }
+    dark: { text: "当中撞上了。一个捂着脑门，一个捂着下巴，笑得邻居敲了墙。", memory: 走廊当中, bond: { sync: 4, close: 6 } }
+  dissonance: { text: "灯开了，又关了。黑里头有人叹口气，黑里头也有人叹口气。", bond: { close: 1 } }
+
+- id: mt_mr_letters
+  kind: mirror
+  stage: middle
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 桌上搁着两个信封。
+  weight: 8
+  requires: { minAge: 30, maxAge: 50, flags: [ p_apart, p_married ], notFlags: [ fam_cut, parent_gone ], gap: [ 2, 4 ] }
+  title: 两个信封
+  text: "月底对账。一家老人得往回寄钱，一家老人月月塞钱来。两个信封，搁在一张桌上。"
+  options:
+    - { id: drawer, text: "都收进一个抽屉", tags: [ responsible ], effects: { self: { mood: 3 } } }
+    - { id: tell, text: "照实跟两家老人说", tags: [ gentle ], effects: { self: { charm: 0.1, mood: 2 } } }
+    - { id: walk, text: "揣上，一家一家送过去", tags: [ patient ], effects: { self: { mood: 4, energy: -4 } } }
+  resonance:
+    drawer: { text: "抽屉不上锁，谁用谁拿，拿了记个数。本子记满了，也没人翻过。", memory: 不上锁的抽屉, bond: { sync: 4, close: 6 } }
+    tell: { text: "一家说够花，别寄了；一家说那就再添点。两头都撂了电话，两头都没说真话。", memory: 两头的电话, bond: { sync: 5, close: 5 } }
+    walk: { text: "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了五块。", memory: 多了五块, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个说「我来寄」，一个说「我来说」。信封在桌上又搁了一个礼拜。", bond: { close: 1 } }
+
+- id: mt_mr_school
+  kind: mirror
+  stage: middle
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 玻璃板底下压着两张表。
+  weight: 10
+  requires: { minAge: 33, maxAge: 42, flags: [ p_apart, p_married, has_kid ], gap: [ 2, 4 ] }
+  title: 上哪个小学
+  text: "孩子要上学了。一个说家门口的就挺好，一个已经托人问了河对岸的。"
+  options:
+    - { id: stand, text: "两个校门口都去站站", tags: [ patient ], effects: { self: { mind: 0.1, mood: 3 } } }
+    - { id: kid, text: "问孩子自己", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: near, text: "就家门口的", tags: [ responsible ], effects: { self: { mood: 3 } } }
+  resonance:
+    stand: { text: "放学铃一响，这边那边，跑出来的都一个样。孩子问，几点吃饭。", memory: 两个校门口, bond: { sync: 5, close: 4 } }
+    kid: { text: "孩子想了半天：「哪个有秋千？」两个大人连夜去看了。", memory: 哪个有秋千, bond: { sync: 4, close: 5 } }
+    near: { text: "托人的那句话收回来了，搭上两瓶酒。头一天上学，孩子没让送。", memory: 没让送, bond: { sync: 4, close: 5 } }
+  dissonance: { text: "两张报名表都领了，都填好了。到了末一天，还并排压在玻璃板底下。", bond: { close: 1 } }
+
+- id: mt_mr_half
+  kind: mirror
+  stage: middle
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 桌上还剩着半桌菜。
+  weight: 8
+  requires: { minAge: 30, maxAge: 57, flags: [ p_apart, p_married ], gap: [ 2, 4 ] }
+  title: 剩了半桌
+  text: "请客，剩了半桌。一个要倒，说吃坏了更贵；一个要留，说热热就是一顿。"
+  options:
+    - { id: fry, text: "全倒进锅里炒成饭", tags: [ adventure ], effects: { self: { mood: 6, hunger: 10 } } }
+    - { id: split, text: "倒一半，留一半", tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: door, text: "趁热给邻居端过去", tags: [ responsible ], effects: { self: { charm: 0.1, mood: 4 } } }
+  resonance:
+    fry: { text: "虾仁、扣肉、豆腐皮，炒了一大锅。都说比昨天那桌好吃。", memory: 一锅什锦饭, bond: { sync: 5, close: 5 } }
+    split: { text: "倒的那半，倒的时候手慢了；留的那半，留到第三天，也倒了。", memory: 倒一半留一半, bond: { sync: 4, close: 5 } }
+    door: { text: "端出去四碗，换回来四个空碗，一碗里有两个橘子。", memory: 空碗里的橘子, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "一个倒了，一个又从垃圾桶边上，把那半只没动的鸡捡了回来。谁都没吃。", bond: { close: 1 } }
+
+- id: mt_mr_moon
+  kind: mirror
+  stage: middle
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 屋里支起了大圆桌。
+  weight: 9
+  requires: { minAge: 30, maxAge: 48, flags: [ p_apart, p_married ], notFlags: [ parent_gone, fam_cut ], gap: [ 2, 4 ] }
+  title: 一张圆桌
+  text: "中秋，两家老人头一回坐一张桌。一家不敢夹菜，一家不停地给夹，都夹到了一个碗里。"
+  options:
+    - { id: split, text: "一人一份，分着吃", tags: [ responsible ], effects: { self: { mood: 4 } } }
+    - { id: opera, text: "请老人点一段戏", tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: kitchen, text: "躲厨房里刷碗去", tags: [ adventure ], effects: { self: { body: 0.1, mood: 3 } } }
+  resonance:
+    split: { text: "分得一样多。临了，一家把月饼掰开，那半块搁到了对过的盘里。", memory: 掰开的月饼, bond: { sync: 4, close: 5 } }
+    opera: { text: "点的是一出。一个唱，一个拿筷子敲碗沿，敲的都在点上。", memory: 敲碗沿的, bond: { sync: 5, close: 5 } }
+    kitchen: { text: "刷了四十分钟。外头先是没声，后来有声，后来笑开了。", memory: 厨房里听着, bond: { sync: 5, close: 6 } }
+  dissonance: { text: "一家说天不早了，一家说再坐会儿。月亮刚上来，椅子就都推回去了。", bond: { close: 1 } }
+
+- id: mt_mr_deed
+  kind: mirror
+  stage: old
+  where: flat
+  when: [ 390, 1320 ]
+  hint: 抽屉里翻出个红本子。
+  weight: 12
+  requires: { flags: [ p_apart, p_married ], gap: [ 2, 4 ], alone: false }
+  title: 写谁的
+  text: "房本要换新的。一个说写一个人的就行，一个没吭声。"
+  options:
+    - { id: both, text: "两个名字都写上", tags: [ responsible ], effects: { self: { mood: 5 } } }
+    - { id: old, text: "先看看旧的那本", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: pen, text: "把笔递过去", tags: [ gentle ], effects: { self: { mood: 6 } } }
+  resonance:
+    both: { text: "窗口里问谁写前头。两根手指头，指的都是对方。", memory: 谁写前头, bond: { sync: 5, close: 6 } }
+    old: { text: "旧的那本里夹着一张借条，四十年了，谁也没提过。", memory: 夹着的借条, bond: { sync: 5, close: 5 } }
+    pen: { text: "递过来，递过去。办事的说，后头还有人呢。", memory: 递来递去的笔, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "说好了明天再来。出了门，一个走得快，一个走得慢。", bond: { close: 1 } }

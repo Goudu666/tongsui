@@ -1357,7 +1357,9 @@ func _refresh_partner() -> void:
 	var abode: Dictionary = _dict(life.get("abode"))
 	if small.length() <= 5 and str(abode.get(my_role, "")) != str(abode.get(_other(), "")):
 		var lives := str(_dict(_dict(_dict(life.get("rolls")).get(_other())).get("home")).get("place", ""))
-		if lives != "":
+		if Near.one_roof(life, world.age):
+			small += " · 跟你住一块儿"
+		elif lives != "":
 			small += " · 住" + lives
 	var tag := their_name if Near.known(life) else "？"  # 头顶的名牌、屏幕边那个圆
 	if other.display_name != tag:

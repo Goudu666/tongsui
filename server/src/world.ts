@@ -149,7 +149,8 @@ function worldBedAt(s: LifeState, c: Content, role: Role): Spot {
 
 /**
  * 这个人每天早上在哪张床上醒来：走了外地那条路的（上学上班的地方在外地那张图上）在出租屋，
- * 三十岁安家买了房的在新家，别的在楼里自己家。放假的日子也一样在那边醒来，想回来得自己坐车
+ * 三十岁安家买了房的在新家，别的在楼里自己家。放假的日子也一样在那边醒来，想回来得自己坐车。
+ * 生在两处的两个人成了一家（p_married 加 p_apart），三十岁起也住新家：不能领了证还各回各的爸妈家。真对门的不用搬，两扇门就隔着个楼道
  */
 function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var p = s.persons![role];
@@ -157,7 +158,7 @@ function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var tr = lifeTrack(c, p, age);
   var want: string | null = null;
   if (tr.duty && worldSceneOf(c, lifeFind(c.map.spots, tr.duty.spot)).far) want = "rental";
-  else if (age >= 30 && lifeHasFlag(p, "home_own")) want = "newhome";
+  else if (age >= 30 && (lifeHasFlag(p, "home_own") || lifeHasAll(p.flags, ["p_married", "p_apart"]))) want = "newhome";
   return (want ? worldBedIn(c, want) : null) || worldBedAt(s, c, role);
 }
 

@@ -1,5 +1,5 @@
 {
- "version": "c5be22ea4fb6",
+ "version": "71fb74591df3",
  "events": [
   {
    "id": "bd_y_tap",
@@ -57451,6 +57451,687 @@
    "catches": []
   },
   {
+   "id": "mt_mr_light",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "走廊那盏灯又关了。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 52,
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "走廊那盏灯",
+   "text": "成了家。一个出门必关灯，一个进门先开灯，走廊那盏，一晚上开开关关。",
+   "options": [
+    {
+     "id": "small",
+     "text": "换个小灯泡，一直亮着",
+     "cost": 0.2,
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "记下来，看谁多",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "dark",
+     "text": "都不开，摸黑走",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "small": {
+     "text": "二十五瓦的。一个说亮了点儿，一个说暗了点儿，就这么用了十年。",
+     "memory": "二十五瓦",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "count": {
+     "text": "门后头画了两排正字。月底一数，一样多，电费也没少。",
+     "memory": "门后的正字",
+     "bond": {
+      "sync": 5,
+      "close": 4
+     },
+     "flags": []
+    },
+    "dark": {
+     "text": "当中撞上了。一个捂着脑门，一个捂着下巴，笑得邻居敲了墙。",
+     "memory": "走廊当中",
+     "bond": {
+      "sync": 4,
+      "close": 6
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "灯开了，又关了。黑里头有人叹口气，黑里头也有人叹口气。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_mr_letters",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "桌上搁着两个信封。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 50,
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "notFlags": [
+     "fam_cut",
+     "parent_gone"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "两个信封",
+   "text": "月底对账。一家老人得往回寄钱，一家老人月月塞钱来。两个信封，搁在一张桌上。",
+   "options": [
+    {
+     "id": "drawer",
+     "text": "都收进一个抽屉",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "tell",
+     "text": "照实跟两家老人说",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "walk",
+     "text": "揣上，一家一家送过去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "drawer": {
+     "text": "抽屉不上锁，谁用谁拿，拿了记个数。本子记满了，也没人翻过。",
+     "memory": "不上锁的抽屉",
+     "bond": {
+      "sync": 4,
+      "close": 6
+     },
+     "flags": []
+    },
+    "tell": {
+     "text": "一家说够花，别寄了；一家说那就再添点。两头都撂了电话，两头都没说真话。",
+     "memory": "两头的电话",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "walk": {
+     "text": "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了五块。",
+     "memory": "多了五块",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个说「我来寄」，一个说「我来说」。信封在桌上又搁了一个礼拜。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_mr_school",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "玻璃板底下压着两张表。",
+   "requires": {
+    "minAge": 33,
+    "maxAge": 42,
+    "flags": [
+     "p_apart",
+     "p_married",
+     "has_kid"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "上哪个小学",
+   "text": "孩子要上学了。一个说家门口的就挺好，一个已经托人问了河对岸的。",
+   "options": [
+    {
+     "id": "stand",
+     "text": "两个校门口都去站站",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "kid",
+     "text": "问孩子自己",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "near",
+     "text": "就家门口的",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "stand": {
+     "text": "放学铃一响，这边那边，跑出来的都一个样。孩子问，几点吃饭。",
+     "memory": "两个校门口",
+     "bond": {
+      "sync": 5,
+      "close": 4
+     },
+     "flags": []
+    },
+    "kid": {
+     "text": "孩子想了半天：「哪个有秋千？」两个大人连夜去看了。",
+     "memory": "哪个有秋千",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "near": {
+     "text": "托人的那句话收回来了，搭上两瓶酒。头一天上学，孩子没让送。",
+     "memory": "没让送",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "两张报名表都领了，都填好了。到了末一天，还并排压在玻璃板底下。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_mr_half",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "桌上还剩着半桌菜。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "剩了半桌",
+   "text": "请客，剩了半桌。一个要倒，说吃坏了更贵；一个要留，说热热就是一顿。",
+   "options": [
+    {
+     "id": "fry",
+     "text": "全倒进锅里炒成饭",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "hunger": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "split",
+     "text": "倒一半，留一半",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "door",
+     "text": "趁热给邻居端过去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "fry": {
+     "text": "虾仁、扣肉、豆腐皮，炒了一大锅。都说比昨天那桌好吃。",
+     "memory": "一锅什锦饭",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "split": {
+     "text": "倒的那半，倒的时候手慢了；留的那半，留到第三天，也倒了。",
+     "memory": "倒一半留一半",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "door": {
+     "text": "端出去四碗，换回来四个空碗，一碗里有两个橘子。",
+     "memory": "空碗里的橘子",
+     "bond": {
+      "sync": 5,
+      "close": 4
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个倒了，一个又从垃圾桶边上，把那半只没动的鸡捡了回来。谁都没吃。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_mr_moon",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "屋里支起了大圆桌。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 48,
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "notFlags": [
+     "parent_gone",
+     "fam_cut"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "一张圆桌",
+   "text": "中秋，两家老人头一回坐一张桌。一家不敢夹菜，一家不停地给夹，都夹到了一个碗里。",
+   "options": [
+    {
+     "id": "split",
+     "text": "一人一份，分着吃",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "opera",
+     "text": "请老人点一段戏",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "kitchen",
+     "text": "躲厨房里刷碗去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "split": {
+     "text": "分得一样多。临了，一家把月饼掰开，那半块搁到了对过的盘里。",
+     "memory": "掰开的月饼",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "opera": {
+     "text": "点的是一出。一个唱，一个拿筷子敲碗沿，敲的都在点上。",
+     "memory": "敲碗沿的",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "kitchen": {
+     "text": "刷了四十分钟。外头先是没声，后来有声，后来笑开了。",
+     "memory": "厨房里听着",
+     "bond": {
+      "sync": 5,
+      "close": 6
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一家说天不早了，一家说再坐会儿。月亮刚上来，椅子就都推回去了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_mr_deed",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 12,
+   "where": "flat",
+   "when": [
+    390,
+    1320
+   ],
+   "hint": "抽屉里翻出个红本子。",
+   "requires": {
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "alone": false
+   },
+   "title": "写谁的",
+   "text": "房本要换新的。一个说写一个人的就行，一个没吭声。",
+   "options": [
+    {
+     "id": "both",
+     "text": "两个名字都写上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "old",
+     "text": "先看看旧的那本",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pen",
+     "text": "把笔递过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "both": {
+     "text": "窗口里问谁写前头。两根手指头，指的都是对方。",
+     "memory": "谁写前头",
+     "bond": {
+      "sync": 5,
+      "close": 6
+     },
+     "flags": []
+    },
+    "old": {
+     "text": "旧的那本里夹着一张借条，四十年了，谁也没提过。",
+     "memory": "夹着的借条",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "pen": {
+     "text": "递过来，递过去。办事的说，后头还有人呢。",
+     "memory": "递来递去的笔",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "说好了明天再来。出了门，一个走得快，一个走得慢。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
    "id": "m_demolish",
    "kind": "mirror",
    "stage": "middle",
@@ -86985,6 +87666,440 @@
    "catches": []
   },
   {
+   "id": "pl_gm_coin",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 9,
+   "where": "arcade_hall",
+   "when": [
+    780,
+    1140
+   ],
+   "hint": "街机厅里有人喊「跳啊」。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "一块钱四个",
+   "text": "一块钱四个币。一个兜里叮当响，打三回死三回；一个站在后头看了一夏天，哪儿有坑，闭着眼都知道。",
+   "options": [
+    {
+     "id": "tell",
+     "text": "一个打，一个在后头说",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "halves",
+     "text": "一个管跑，一个管跳",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "coin",
+     "text": "末一个币谁也不投",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "tell": {
+     "text": "「跳。蹲。等会儿。跳！」头一回过了第四关，后头站着的比坐着的还喘。",
+     "memory": "第四关",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "halves": {
+     "text": "四只手挤在一个台子上。跳早了怨跑的，跑慢了怨跳的，币就剩一个了。",
+     "memory": "四只手一个人",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "coin": {
+     "text": "说好留着，下回一块儿来打。换币的说，这币过了夏天可就换样了。",
+     "memory": "留着的币",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "币打完了，一个又去换了一块钱的。回来，后头站着的那个地方空了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_gm_claw",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 7,
+   "where": "arcade_hall",
+   "when": [
+    780,
+    1260
+   ],
+   "hint": "游戏厅里有只爪子哐当一声。",
+   "requires": {
+    "minAge": 12,
+    "maxAge": 17,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "总差一点",
+   "text": "抓娃娃的爪子总差那么一点。一个投了九回，一个在边上看出来了：它每十回，才使一回劲。",
+   "options": [
+    {
+     "id": "tenth",
+     "text": "第十回让对方投",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "press",
+     "text": "一个看前头，一个看侧面",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "walk",
+     "text": "不抓了，走",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "tenth": {
+     "text": "抓上来了，是只缺了眼睛的熊。轮着养，一家一个礼拜。",
+     "memory": "轮着养的熊",
+     "bond": {
+      "sync": 5,
+      "close": 6
+     },
+     "flags": []
+    },
+    "press": {
+     "text": "「往左。再往左。放！」爪子下去，两个熊一块儿滚到了洞口，卡住了。",
+     "memory": "卡在洞口的熊",
+     "bond": {
+      "sync": 6,
+      "close": 4
+     },
+     "flags": []
+    },
+    "walk": {
+     "text": "走到门口，后头哐当一声，欢呼起来。谁也没回头，都憋着笑。",
+     "memory": "第十回的响声",
+     "bond": {
+      "sync": 5,
+      "close": 4
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "第十回让一个小孩儿抢先投了。抱着娃娃的跑出去，两个人还盯着那只爪子。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_gm_night",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": "arcade_net",
+   "when": [
+    1080,
+    1320
+   ],
+   "hint": "网吧里泡面的味儿飘出来了。",
+   "requires": {
+    "minAge": 19,
+    "maxAge": 27,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "包夜五块",
+   "text": "网吧包夜，五块钱。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。",
+   "options": [
+    {
+     "id": "noodle",
+     "text": "泡一碗面，两把叉子",
+     "cost": 0.3,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "hunger": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "type",
+     "text": "帮着打字",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 3,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "dawn",
+     "text": "熬到天亮出去吃早点",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "noodle": {
+     "text": "一把叉子断了齿。断齿的那把，两个人抢着使。",
+     "memory": "断齿的叉子",
+     "bond": {
+      "sync": 5,
+      "close": 6
+     },
+     "flags": []
+    },
+    "type": {
+     "text": "一个念，一个敲。念着念着没声了，敲的那个把声音关小了。",
+     "memory": "关小的声音",
+     "bond": {
+      "sync": 5,
+      "close": 6
+     },
+     "flags": []
+    },
+    "dawn": {
+     "text": "掀开门帘，天是灰的。两个人眯着眼，像刚从地底下上来。",
+     "memory": "掀门帘的天",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个戴上耳机，一个趴下睡了。天亮的时候，睡着的那个身上多了件外套。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "pl_gm_two",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 9,
+   "where": "arcade_hall",
+   "when": [
+    600,
+    1200
+   ],
+   "hint": "游戏厅的老机器又亮了。",
+   "requires": {
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "两台老机器",
+   "text": "游戏厅就剩两台老机器，还是那几个小人儿，跑得比从前快。",
+   "options": [
+    {
+     "id": "play",
+     "text": "换四个币，一人两个",
+     "cost": 1,
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "watch",
+     "text": "站后头看小孩打",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "screw",
+     "text": "问老板零件还有没有",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "mind": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "play": {
+     "text": "头一关就都死了。旁边的小孩说：「您往上跳呀。」",
+     "memory": "往上跳呀",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "watch": {
+     "text": "看着看着，都喊出了声。小孩站起来，把座让了。",
+     "memory": "让出来的座",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    },
+    "screw": {
+     "text": "老板搬出一箱旧的。三个脑袋凑在一块儿，找一颗弹簧。",
+     "memory": "一颗弹簧",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个找花镜，一个找币口。都找着了，电停了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
    "id": "pl_aw_bowl",
    "kind": "solo",
    "stage": "young",
@@ -106186,6 +107301,140 @@
     "menu": false
    },
    {
+    "id": "arcade_watch",
+    "label": "站后头看人打",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人看得比打的还急，一个喊跳，一个喊蹲。前头那人回头说，你俩来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "arcade_play",
+    "label": "打两局街机",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11,
+     "energy": -3
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "四个币，一人两个。最后一个币，TA 塞进你这边的口里。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "claw_try",
+    "label": "抓一回娃娃",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 7
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "爪子提起来又松开，隔着玻璃，两个人一块儿叹气。那只兔子还坐在老地方。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dance_pad",
+    "label": "上跳舞机",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.15
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个管左右，一个管上下，配合得一塌糊涂。后头排队的人笑得忘了投币。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "net_surf",
+    "label": "上一个钟头网",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18
+    },
+    "needs": {
+     "mood": 9,
+     "energy": -4
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两台机器挨着，还是在屏幕上打字说话。打错一个字，隔壁先笑出声。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "bus_look",
     "label": "坐发动机盖上看街",
     "minutes": 20,
@@ -108453,8 +109702,18 @@
     ],
     "unlock": {
      "minAge": 30,
-     "flags": [
-      "home_own"
+     "any": [
+      {
+       "flags": [
+        "home_own"
+       ]
+      },
+      {
+       "flags": [
+        "p_married",
+        "p_apart"
+       ]
+      }
      ]
     },
     "far": false
@@ -108724,6 +109983,20 @@
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "arcade",
+    "name": "游戏厅",
+    "index": 28,
+    "top": 56000,
+    "width": 3000,
+    "floors": [
+     56760
+    ],
+    "unlock": {
+     "minAge": 6
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -108852,6 +110125,54 @@
      4810,
      10360,
      790,
+     420
+    ]
+   },
+   {
+    "id": "arcade_door",
+    "name": "游戏厅门口",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     0,
+     760
+    ],
+    "rect": [
+     0,
+     56360,
+     760,
+     420
+    ]
+   },
+   {
+    "id": "arcade_hall",
+    "name": "街机厅",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     760,
+     1960
+    ],
+    "rect": [
+     760,
+     56360,
+     1200,
+     420
+    ]
+   },
+   {
+    "id": "arcade_net",
+    "name": "网吧",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     1960,
+     3000
+    ],
+    "rect": [
+     1960,
+     56360,
+     1040,
      420
     ]
    },
@@ -110503,6 +111824,73 @@
      "kid_class"
     ],
     "action": "kid_class"
+   },
+   {
+    "id": "arcade_step",
+    "zone": "arcade_door",
+    "scene": "arcade",
+    "at": [
+     330,
+     56760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "arcade_cab",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1145,
+     56760
+    ],
+    "actions": [
+     "arcade_watch",
+     "arcade_play"
+    ],
+    "action": "arcade_watch"
+   },
+   {
+    "id": "arcade_claw",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1580,
+     56760
+    ],
+    "actions": [
+     "claw_try"
+    ],
+    "action": "claw_try"
+   },
+   {
+    "id": "arcade_pad",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1790,
+     56760
+    ],
+    "actions": [
+     "dance_pad"
+    ],
+    "action": "dance_pad"
+   },
+   {
+    "id": "arcade_pc",
+    "zone": "arcade_net",
+    "scene": "arcade",
+    "at": [
+     2430,
+     56760
+    ],
+    "actions": [
+     "net_surf",
+     "side_translate"
+    ],
+    "action": "net_surf"
    },
    {
     "id": "away_drive",
@@ -113587,6 +114975,21 @@
     "ride": 0
    },
    {
+    "id": "arcade.to_cinema",
+    "scene": "arcade",
+    "at": [
+     60,
+     56760
+    ],
+    "to": "cinema",
+    "arrive": [
+     2880,
+     38760
+    ],
+    "label": "回旱冰场",
+    "ride": 0
+   },
+   {
     "id": "away.to_home",
     "scene": "away",
     "at": [
@@ -113719,6 +115122,21 @@
      40760
     ],
     "label": "去游乐场",
+    "ride": 0
+   },
+   {
+    "id": "cinema.to_arcade",
+    "scene": "cinema",
+    "at": [
+     2880,
+     38760
+    ],
+    "to": "arcade",
+    "arrive": [
+     60,
+     56760
+    ],
+    "label": "去游戏厅",
     "ride": 0
    },
    {
@@ -114460,7 +115878,7 @@
   "stride": 2000,
   "size": [
    5600,
-   56000
+   58000
   ],
   "spawn": {
    "qing": [

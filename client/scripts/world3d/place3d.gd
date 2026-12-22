@@ -529,13 +529,19 @@ func sedan(at: Vector3, col: Color, dir := 1.0) -> void:
 	prism([Vector2(-2.38, 0.62), Vector2(-2.38, 0.8), Vector2(-2.2, 0.8), Vector2(-2.2, 0.62)], 0.56, 0.8, Color("#c8322c"), xf)
 
 
+## 挂得高、管一片地的灯。灯光在 0.30 切硬边，默认的衰减到 4 米就断了，人站在圈外头整个是黑的；这种灯衰减得慢，照得到走道
+func _flood(at: Vector3, col: Color, rng: float, energy: float, day := 0.0) -> void:
+	_add_lamp(at, col, rng, energy, day)
+	(lamps[-1][0] as OmniLight3D).omni_attenuation = 0.62
+
+
 ## 公用路灯：铸铁杆，上头两盏奶白的球（小洋楼、游乐场、电影院门口）
 func globe_lamp(at: Vector3, h := 3.3) -> void:
 	lathe(at, [[0.16, 0.0], [0.16, 0.12], [0.09, 0.2], [0.07, 0.5], [0.045, 0.6], [0.04, h]], Color("#2a3432"), 10)
 	rod([at + Vector3(-0.42, h - 0.02, 0), at + Vector3(-0.25, h - 0.2, 0), at + Vector3(0, h - 0.12, 0), at + Vector3(0.25, h - 0.2, 0), at + Vector3(0.42, h - 0.02, 0)], 0.022, Color("#2a3432"), 6)
 	for s in [-0.42, 0.42]:
 		ell(at + Vector3(s, h + 0.13, 0), Vector3.ONE * 0.14, Color("#fff1cf"), 12, 8, "glow")
-	_add_lamp(at + Vector3(0, h, 0.6), Color(1.0, 0.82, 0.56), 5.2, 1.4)
+	_flood(Vector3(at.x, at.y + h, maxf(at.z + 0.6, 0.5)), Color(1.0, 0.82, 0.56), 7.6, 1.4)  # 灯心往走道上挪：照得到人的正脸
 
 
 # ======================================================================

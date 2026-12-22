@@ -25,6 +25,10 @@ const LID := {"shut": 0.60, "down": 0.45, "squint": 0.43, "cheek": 0.13, "up": 0
 ## 脸在屏幕上只有几十个像素高的时候看不出来的几个键，远了就不写
 const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight", "mouthShrugUpper",
 	"noseSneerLeft", "noseSneerRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookInLeft", "eyeLookInRight", "eyeLookUpLeft", "eyeLookUpRight"]
+const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
+const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
+const NEAR := 0.42
+const REST := 0.13         ## 松着的脸嘴角也带一点点力，不是耷拉着的
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
@@ -32,6 +36,11 @@ var lid: Dictionary = LID  ## 这张脸的眼皮账
 var turn := 1.0           ## 眼珠转角打几折
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
+var toe := 0.0             ## 每只眼往中间收多少（弧度，辐辏）
+var _jit := Vector2.ZERO   ## 微扫视：盯着一处时眼珠也一两秒小跳一下，一度左右（弧度）
+var _jit_to := Vector2.ZERO
+var _jit_t := 0.4
+var _rng := RandomNumberGenerator.new()
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
 var _sent: Dictionary = {} ## 上回真写到网格上的
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
@@ -57,6 +66,7 @@ static func find(meshes: Array, seed_ := 0, meta := {}) -> RefCounted:
 	m.shapes = got
 	m.lid = LID.merged(meta.get("lid", {}), true)
 	m.turn = clampf(EYE_R / float(meta.get("eye_r", EYE_R)), 0.5, 1.2)
+	m._rng.seed = 7919 + seed_
 	m._lean = [0.10, -0.08, 0.06, -0.12][absi(seed_) % 4]
 	return m
 
@@ -122,6 +132,13 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		var to := float(want[k])
 		var pace: Vector2 = PACE[GROUP[k]]
 		_au[k] = lerpf(now, to, 1.0 - exp(-delta / (pace.x if to > now else pace.y)))
+	# 微扫视：跳过去只要二三十毫秒，跳完停住；看近处时两眼往中间收
+	_jit_t -= delta
+	if _jit_t <= 0.0:
+		_jit_t = _rng.randf_range(0.5, 1.7)
+		_jit_to = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.008, 0.024) * Vector2(1.0, 0.6)
+	_jit = _jit.lerp(_jit_to, 1.0 - exp(-delta / 0.012))
+	toe = lerpf(toe, atan(HALF_IPD / lerpf(FAR, NEAR, smoothstep(0.25, 0.8, -look.y))), 1.0 - exp(-delta / 0.12))
 	_happy = lerpf(_happy, clampf(float(p.get("happy", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.16))
 	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
@@ -135,14 +152,22 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v)
 
 
+## 一只眼珠转多少（关节的旋转）。side：本人左眼 1，右眼 -1
+func eye_turn(side: float) -> Vector3:
+	return Vector3(-eyes.y, eyes.x - toe * side * turn, 0.0)
+
+
 func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
-	eyes = Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) * turn
+	eyes = (Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) + _jit) * turn
 	var down := maxf(0.0, -look.y) * 0.8      # 上眼皮跟到八成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
 	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)
-	out.browInnerUp = clampf(float(a.au1) + hum + 0.10 * rise, 0.0, 1.0)
+	# 眉头隔几秒紧一下又松开，像心里过了个念头
+	var thought := 0.16 * smoothstep(0.55, 0.95, sin(_t * 0.47 + _lean * 40.0) * sin(_t * 0.31 + 0.6))
+	var rest := REST * (1.0 - float(a.au15)) * (1.0 - float(a.au4)) * (1.0 - float(a.au18))
+	out.browInnerUp = clampf(float(a.au1) + 0.5 * thought + hum + 0.10 * rise, 0.0, 1.0)
 	out.jawOpen = clampf(float(a.au26) * 0.62 + 0.010 + 0.008 * puff, 0.0, 1.0)
 	out.mouthFunnel = float(a.au22)
 	out.mouthPucker = float(a.au18) * (1.0 - 0.5 * float(a.au26))
@@ -154,10 +179,10 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		var s: String = SIDES[i]
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + _lean * side               # 这半边脸劲儿多大
-		var corner := clampf(float(a.au12) * g + 0.6 * hum * side, 0.0, 1.0)
+		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 3.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
 		var cheek := clampf(float(a.au6) * g, 0.0, 1.0)
 		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise, 0.0, 1.0)
-		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek, 0.0, 1.0)
+		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek + thought * (0.5 + 2.0 * _lean * side), 0.0, 1.0)
 		# 眼皮按「眼裂还剩几成」算，不是几个键各写各的：往下看上眼皮跟着垂，笑起来下眼皮被脸颊顶上来，
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上
 		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.40, 0.0, 1.0) * (1.0 - blink)
@@ -166,7 +191,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		if left < SLIT:                           # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮
 			tight = maxf(0.0, tight - (SLIT - left) / lid.squint)
 			left = SLIT
-		var shut := maxf(blink, 0.45 * smoothstep(0.55, 1.0, _happy))
+		var shut := maxf(maxf(blink, 0.045 - 0.035 * puff), 0.45 * smoothstep(0.55, 1.0, _happy))
 		out["eyeBlink" + s] = lid.shut * left * shut
 		out["eyeSquint" + s] = tight
 		out["eyeWide" + s] = wide

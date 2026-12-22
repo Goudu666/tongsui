@@ -3,24 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6t0g8drjrkyq"
-path.bptc="res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.bptc.ctex"
-path.astc="res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.astc.ctex"
+path="res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art3d/humans/qing_young_skin.webp"
-dest_files=["res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.bptc.ctex", "res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.astc.ctex"]
+dest_files=["res://.godot/imported/qing_young_skin.webp-5d4b3ea918226ecb45a942422df6ba33.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

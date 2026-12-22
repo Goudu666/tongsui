@@ -3,24 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfv6biijwkd8y"
-path.bptc="res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.bptc.ctex"
-path.astc="res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.astc.ctex"
+path="res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art3d/humans/folk_uncle_mask.webp"
-dest_files=["res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.bptc.ctex", "res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.astc.ctex"]
+dest_files=["res://.godot/imported/folk_uncle_mask.webp-304a35041cc609ce341a15b4bd336791.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

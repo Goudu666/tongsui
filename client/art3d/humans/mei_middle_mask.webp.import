@@ -3,24 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by6uqis8qro4p"
-path.bptc="res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.bptc.ctex"
-path.astc="res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.astc.ctex"
+path="res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art3d/humans/mei_middle_mask.webp"
-dest_files=["res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.bptc.ctex", "res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.astc.ctex"]
+dest_files=["res://.godot/imported/mei_middle_mask.webp-d5fdd373778b14560efa5c9021d5ffa1.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

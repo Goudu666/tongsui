@@ -224,7 +224,7 @@
       memory: 剃了一半
       bond: { sync: 3, close: 3 }
   dissonance:
-    text: 天黑前，两个茶壶盖都剃成了。在楼道里碰上，都没笑，伸手去摸对方的后脑勺。
+    text: 天黑前，两个茶壶盖都剃成了。在胡同口碰上，都没笑，伸手去摸对方的后脑勺。
     bond: { close: 0 }
 
 - id: j_seafood
@@ -275,7 +275,7 @@
   hint: 楼下卡车上的白菜堆成了山。
   seasons: [winter]
   weight: 2
-  requires: { minAge: 6 }
+  requires: { minAge: 6, flags: [p_door] }
   title: 搬白菜
   text: 立冬。拉白菜的卡车往楼下一停，一家几百斤，得一趟趟抱上三楼，码在楼道里。大人说了：搬一棵，记一分。
   options:
@@ -591,7 +591,7 @@
       memory: 备好的份子钱
       bond: { sync: 4, close: 3 }
     serve:
-      text: 端了四十多盘，谁也没接那个话茬。可从那天起，一个上楼，另一个准绕到那头下。
+      text: 端了四十多盘，谁也没接那个话茬。可从那天起，街上碰着，一个准绕到马路对面走。
       memory: 绕着走
       bond: { sync: 3, close: 2 }
     blush:

@@ -26,6 +26,7 @@
 #   not      这几个钩里有一个已经拉上了（还开着或者兑上了），这个就不摆
 #   kept     兑上那天长卷上的一句（≤ 30 字）
 #   missed   到了岁数没兑上的那一句（≤ 30 字）。照 docs/tianjin_style.md：说事不说情，不怪谁。只看两个人都在的钩不写
+#   homes    door：只有住对门的两个人拉得着；apart：只有不住一处的拉得着（docs/BIRTH.md）；不写就谁都能拉
 #   gone     这个钩自己的「人不齐了」（不写用最上面那句）
 #   memory   兑上以后记进回忆的名字（≤ 8 字）
 #
@@ -68,6 +69,19 @@ promises:
     missed: 两扇门有一扇常年锁着，钥匙压在信箱底下。
     memory: 还住对门
 
+  - id: tram
+    stage: childhood
+    title: 住得近一点
+    text: 长大了住近一点，喊一声就能来。
+    how: 三十岁那年，两个人都没去外地
+    homes: apart
+    due: 30
+    when: at
+    keep: { city: true }
+    kept: 三十岁了，还隔着几站地。车票攒了一铁盒。
+    missed: 一个在外地。那趟车还通，站牌换过两回。
+    memory: 一盒车票
+
   - id: best
     stage: childhood
     title: 一辈子最要好
@@ -105,8 +119,22 @@ promises:
     missed: 火车开走了。站台上挥了挥手，谁也没提那个钩。
     memory: 谁也没走远
 
+  - id: same
+    stage: teen
+    title: 谁说也不算
+    text: 家里怎么说都不算，咱俩还照旧。
+    how: 二十四岁那年，亲近还在五十以上
+    homes: apart
+    due: 24
+    when: at
+    keep: { minClose: 50 }
+    kept: 二十四岁了。家里早换了话题，这两个人还在老地方碰头。
+    missed: 后来家里没人再说什么。是见得少了。
+    memory: 老地方碰头
+
   - id: sash
     stage: teen
+    homes: door
     title: 本命年的红腰带
     text: 二十四岁本命年，互相送一条红腰带。
     how: 二十四岁那年，亲近还在六十以上

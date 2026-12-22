@@ -5,9 +5,9 @@ extends Node2D
 ## 只是画面，不进结算。enabled = false 整层收起来（省一次全屏读屏幕）。
 
 const SHADER := preload("res://shaders/grade.gdshader")
-const INDOOR := ["building", "rental", "hospital"]
+const INDOOR := ["building", "rental", "hospital", "tongzi", "library"]
 ## 地面线往下是马路的图：下雨时映出倒影（河边是堤岸、公园是草，不映）
-const ROAD := ["street", "across", "away", "newhome", "primary", "middle", "villa"]
+const ROAD := ["street", "across", "away", "newhome", "primary", "middle", "villa", "cinema"]
 
 var art = null    ## scene_art：太阳在哪、地平线、阴天
 var light = null  ## print_light：夜、晚霞、清早

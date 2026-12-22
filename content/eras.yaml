@@ -124,6 +124,22 @@ events:
       own_shop: 1.15
 
   # 下岗：在厂里的工钱打八折。六十年代生的这时候三十出头，七十年代生的刚进厂
+  # 大杂院拆了：住院里的搬进河畔里老楼（docs/BIRTH.md 第七节）。三片分三回拆，六、七、八十年代生的赶上头一回，
+  # 九十年代初生的赶上第二回，〇〇后赶上最后一回。TA 正好住老楼的，两个人从此成了真对门
+  - id: era_pingfang1
+    year: 1994
+    title: 平房拆了
+    text: 靠铁道那几片平房圈了起来，墙上写了字。一个院儿一个院儿往外搬，锅碗装在三轮上。
+    flags: [era_pingfang1]
+    hits:
+      - &yard_move
+        requires: { flags: [born_yard], notFlags: [yard_gone] }
+        text: 你家的院子也拆了，搬进河畔里老楼三层。
+        flags: [yard_gone]
+        move: building
+        # 话里写「门对门」，不写「对门」：这句到的时候客户端还当两个人不住一处，会把「对门」换成「TA」（ui/near.gd）
+        door: { self: "你家的院子拆了，搬进河畔里老楼，和{ta}家门对门。", other: "拆了的大杂院搬来一户，是{ta}家，和你家门对门。" }
+
   - id: era_xiagang
     year: 1996
     until: 2006
@@ -177,6 +193,13 @@ events:
     flags: [era_wangba]
 
   # 房价头一波
+  - id: era_pingfang2
+    year: 2003
+    title: 胡同没了
+    text: 又一片胡同推平了。推土机停在大杂院门口，几家人在瓦堆里找自己家的门牌。
+    flags: [era_pingfang2]
+    hits: [*yard_move]
+
   - id: era_fangjia1
     year: 2004
     title: 售楼处
@@ -242,6 +265,13 @@ events:
       m_job.teach: 4
 
   # 房价回落，城边上盖了保障房：摘掉第二波；m_settle 新加的 quota（排上保障房）读它（gating_draft.md）
+  - id: era_pingfang3
+    year: 2017
+    title: 最后一片平房
+    text: 城里最后几片平房腾空了。搬走的人回来照相，院里那棵枣树还在。
+    flags: [era_pingfang3]
+    hits: [*yard_move]
+
   - id: era_huiluo
     year: 2019
     title: 往下改

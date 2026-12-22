@@ -156,7 +156,7 @@ func _initialize() -> void:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
 		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子、公园亭子、海边招待所/摊棚、乡下农舍/鸡舍、新家屋子/电梯间、医院大厅/走廊/病房、外地车站/夜市/写字楼雨棚、出租屋/走廊）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental", "yard", "villa"])
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])

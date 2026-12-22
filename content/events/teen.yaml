@@ -533,7 +533,7 @@
   weight: 2
   requires: { minAge: 15, flags: [school_near], notFlags: [school_far, dropout] }
   title: 同一条上学路
-  text: 上了家门口的高中，早上还是一前一后下楼。老板娘不用问，两套煎饼已经摊好了，一套多放葱花，一套不要香菜。
+  text: 上了家门口的高中，早上还是一前一后到。老板娘不用问，两套煎饼已经摊好了，一套多放葱花，一套不要香菜。
   options:
     - id: ride
       text: 一起骑车走

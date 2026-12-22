@@ -33,7 +33,7 @@
   stage: childhood
   seasons: [summer]
   weight: 1
-  requires: { minAge: 6, flags: [fam_rich] }
+  requires: { minAge: 6, flags: [fam_rich], notFlags: [born_villa] }
   title: 头一台空调
   text: 家里装了空调，外机一开，整个楼道都听得见。三伏天，楼里的孩子都爱往你家门口凑。
   options:

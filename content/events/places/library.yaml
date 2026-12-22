@@ -1,0 +1,83 @@
+# 不同家境的人在图书馆碰上（pl_lb_ 前缀）。where 用 content/maps/library.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_lb_table
+  kind: mirror
+  stage: childhood
+  where: lib_room
+  hint: 长桌子两头坐着两个孩子。
+  weight: 5
+  requires: { minAge: 7 }
+  title: 一张长桌
+  text: 阅览室里一张长桌，绿灯罩，不许出声。你俩坐了个对脸，翻的是同一套书，一个上册，一个下册。
+  options:
+    - { id: swap, text: 看完推过去换, tags: [ patient ], effects: { self: { mind: 0.8 } } }
+    - { id: note, text: 写个条滑过去, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: lip, text: 不出声，用嘴型说, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.3 } } }
+  resonance:
+    swap: { text: 两本书在桌子当中错过去，一本往东，一本往西。灯罩底下，谁也没抬头。, memory: 错过去的两本, bond: { sync: 4, close: 2 } }
+    note: { text: 条滑到桌子当中停住了，够不着。管理员走过来，替你俩往前推了一截。, memory: 推了一截的条, bond: { sync: 3, close: 3 } }
+    lip: { text: 说了半天，一个说的是「走吗」，一个听成了「饿吗」。都点了头，就都站起来了。, memory: 走吗饿吗, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 椅子腿响了一声，全屋的人都抬了头。都把脸埋进了书里，耳朵露在外头。, bond: { close: 1 } }
+
+- id: pl_lb_warm
+  kind: solo
+  stage: teen
+  where: lib_room
+  weight: 6
+  requires: { minAge: 12, flags: [ fam_poor ] }
+  title: 有暖气的地方
+  text: 三九天，家里写字得戴着手套。图书馆有暖气，关门是九点。看门的爷爷认得你，知道你不借书。
+  options:
+    - { id: nine, text: 坐到九点, tags: [ responsible ], effects: { self: { mind: 1.2, energy: -6 } } }
+    - { id: borrow, text: 借一本，好让人放心, tags: [ gentle ], effects: { self: { mind: 0.6, charm: 0.3 } } }
+    - { id: help, text: 帮着把椅子摆齐再走, tags: [ patient ], effects: { self: { mood: 5, charm: 0.4 } } }
+
+- id: pl_lb_quiet
+  kind: solo
+  stage: teen
+  where: lib_steps
+  weight: 6
+  requires: { minAge: 12, flags: [ fam_rich ] }
+  title: 台阶上
+  text: 家里有书房，书比这儿新。你还是坐两站车过来，坐在台阶上看。这儿没有人推门进来问你看到第几页了。
+  options:
+    - { id: read, text: 看到路灯亮, tags: [ solitude ], effects: { self: { mind: 1, mood: 3 } } }
+    - { id: talk, text: 跟卖冰棍的聊两句, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 4 } } }
+    - { id: leave, text: 把家里的书捐过来一箱, tags: [ responsible ], effects: { self: { charm: 0.6, mood: 5 } } }
+
+- id: pl_lb_umbrella
+  kind: mirror
+  stage: teen
+  where: lib_steps
+  hint: 图书馆门口有人在等雨停。
+  weight: 5
+  requires: { flags: [ p_apart ] }
+  title: 等雨停
+  text: 关门了，雨没停。台阶上就剩你俩，一个家里的车一会儿就来，一个得走四站地。车灯从街口拐过来了。
+  options:
+    - { id: ride, text: 说「一块儿走」, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: walk, text: 说「我想走走」, tags: [ adventure ], effects: { self: { body: 0.5, mood: 4, energy: -6 } } }
+    - { id: wait, text: 再等一会儿，不上车, tags: [ patient ], effects: { self: { mood: 3 } } }
+  resonance:
+    ride: { text: 车里没人说话。到了胡同口，车进不去，都下来了，一块儿跑了最后那一截。, memory: 最后那一截, bond: { sync: 3, close: 4 } }
+    walk: { text: 四站地，走了一个钟头。车在后头跟着，灯照着两条影子，一会儿长，一会儿短。, memory: 车灯里的影子, bond: { sync: 4, close: 5 } }
+    wait: { text: 车灯灭了，司机也不催。雨停的时候，谁也没先站起来。, memory: 灭了的车灯, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个拉开了车门，一个已经跑进雨里了。车从旁边过去，慢了一下，没停。, bond: { close: -1 } }
+
+- id: pl_lb_old
+  kind: mirror
+  stage: old
+  where: lib_room
+  hint: 长桌上摆着两副花镜。
+  weight: 6
+  title: 对脸
+  text: 还是那张长桌，绿灯罩换过了。两副花镜，度数一样。
+  options:
+    - { id: swap, text: 换着戴戴, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: read, text: 小声念给TA听, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: nap, text: 趴下睡一会儿, tags: [ patient ], effects: { self: { energy: 12 } } }
+  resonance:
+    swap: { text: 换过来，看得一样清楚。又换回去，都觉得自己那副好。, memory: 一样的度数, bond: { sync: 4, close: 3 } }
+    read: { text: 念到一半，那头接了下去。旁边的孩子竖起指头：嘘。, memory: 嘘, bond: { sync: 5, close: 4 } }
+    nap: { text: 醒的时候，一人身上搭着一件管理员的外套。, memory: 管理员的外套, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个睡着了，一个替着翻页，怕人说占座。, bond: { close: 1 } }

@@ -353,6 +353,28 @@ FOLKS = {
     # 小洋楼：剪冬青的园丁、擦车的司机
     "villa_gardener": (look(M, "old", WHITE, coat=("qing", 0.35), hat=("cap", ("paper",)), apron=("qing", 0.3), prop="qing"), act_snip, False, ["note", "dots"]),
     "villa_driver": (look(M, "middle", WHITE, coat=("ink", 0.7, "flat"), hat=CAP), A.act_gaze, False, ["dots"]),
+    # 庙会：画糖画的、套圈的、敲锣的
+    "fair_sugar_man": (look(M, "old", WHITE, apron=("mei", 0.3), hat=CAP), A.act_brush, False, ["steam", "note"]),
+    "fair_ring_man": (look(M, "middle", ("mei", 0.35), coat=("ink", 0.45), belly=0.2), act_call, False, ["talk"]),
+    "fair_drum": (look(M, "middle", ("ink", 0.3), coat=("mei", 0.4)), act_conduct, False, ["note", "bang"]),
+    # 电影院：检票的、租旱冰鞋的
+    "cinema_usher": (look(F, "middle", WHITE, coat=("mei", 0.45), prop="mei"), act_stamp, False, ["dots"]),
+    "rink_boss": (look(M, "young", ("qing", 0.45), prop="qing"), A.act_talk, False, ["note"]),
+    # 图书馆：管借书的、看报的
+    "lib_keeper": (look(F, "middle", WHITE, cardigan=("qing", 0.45), glasses=True, prop="qing"), act_stamp, False, ["dots"]),
+    "lib_oldman": (look(M, "old", ("ink", 0.25), coat=("ink", 0.5), glasses=True, hat=CAP), A.act_read, False, ["dots", "zzz"]),
+    # 筒子楼：炒菜的阿姨、倒班的叔叔
+    "tongzi_ayi": (look(F, "middle", ("mei", 0.45), apron=("qing", 0.4)), act_steam, False, ["steam", "talk"]),
+    "tongzi_uncle": (look(M, "middle", ("qing", 0.5), hat=CAP_Q), A.act_gaze, False, ["dots"]),
+    # 单位大院：传达室的大爷、打乒乓球的工程师
+    "compound_guard": (look(M, "old", ("ink", 0.45), hat=CAP), A.act_gaze, False, ["talk", "bang"]),
+    "compound_coach": (look(M, "middle", WHITE, coat=("mei", 0.5)), act_flyer, False, ["bang", "heart"]),
+    # 火车站：烧开水的、值班员
+    "station_boiler": (look(M, "old", WHITE, apron=("ink", 0.4), hat=CAP), act_steam, False, ["steam", "dots"]),
+    "station_guard": (look(M, "middle", WHITE, coat=("qing", 0.65), hat=CAP_Q, prop="qing"), A.act_gaze, False, ["bang"]),
+    # 游乐场：卖票的、开摩天轮的
+    "funfair_ticket": (look(F, "young", ("mei", 0.5), hat=("cap", ("paper",)), prop="mei"), act_flyer, False, ["talk", "heart"]),
+    "funfair_operator": (look(M, "middle", ("qing", 0.4), coat=("ink", 0.5), hat=CAP), A.act_gaze, False, ["dots"]),
     # 早市（清贫人家的世界）：天不亮就出摊，穿得厚、旧，围裙、套袖
     "soy_seller": (look(F, "middle", ("ink", 0.3), cardigan=("ink", 0.4), apron=WHITE, prop="ink"), A.act_cook, False, ["steam", "talk"]),
     "veg_seller": (look(M, "middle", ("ink", 0.35), coat=("ink", 0.5), hat=CAP, apron=APRON), act_call, False, ["talk"]),

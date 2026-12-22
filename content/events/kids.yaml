@@ -609,7 +609,7 @@
   weight: 3
   requires: { flags: [has_kid, kids_same_age, kid_away], kidAge: [17, 24] }
   title: 两个箱子
-  text: 两家孩子同一天走，一个往南，一个往北。楼下两个箱子的轱辘，一前一后响到路口。
+  text: 两家孩子同一天走，一个往南，一个往北。两个箱子的轱辘，一前一后响到街口。
   options:
     - id: corner
       text: 送到路口
@@ -637,7 +637,7 @@
       memory: 六个鸡蛋
       bond: { sync: 3, close: 2 }
   dissonance:
-    text: 轱辘声拐过路口就没了。楼道里两扇门都敞着，谁也没先关。
+    text: 轱辘声拐过路口就没了。两个人还站在原地，谁也没先走。
     bond: { close: 0 }
 
 # 两口子的孩子问小时候
@@ -648,7 +648,7 @@
   when: [1020, 1200]
   hint: 河边有孩子在问话。
   weight: 3
-  requires: { flags: [has_kid, p_married], kidAge: [6, 12] }
+  requires: { flags: [has_kid, p_married, p_door], kidAge: [6, 12] }
   title: 认识吗
   text: 傍晚河边，孩子走在你俩当中，忽然问：「你们小时候就认识吗？」
   options:

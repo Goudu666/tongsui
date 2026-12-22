@@ -84,8 +84,8 @@
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
 | `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171、#173 已合入，第六到第九批在 #175；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 | `T-SCN-20` | 贫富两头的家：`yard`（大杂院）、`villa`（小洋楼），街上添进出口；新地图的共用底子 `place3d.gd` | `[CLAUDE]` | `client/scripts/world3d/{place3d,yard3d,villa3d}.gd`, `content/maps/{yard,villa,street}.yaml`, `tools/art/folks.py` | `T-ART` 道具库（#167） | `DONE` | 随登记这一行的 PR 合入。谁住哪儿、进不进得去归投胎那条线（`home: true` 由引擎判） |
-| `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DOING` | 地点 id 和故事那条线对好了，写在各张 yaml 里 |
-| `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `TODO` | |
+| `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。地点 id 和故事那条线对好了，写在各张 yaml 里；`funfair` 接在电影院右头，`across.yaml` 没动 |
+| `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。连同 `yard`、`villa` 和五张公共图的 2D 底图一起补齐（`tools/art/bake2d.py`） |
 
 ---
 
@@ -129,6 +129,7 @@
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, `content/after/**`, 生成产物 | `T-CNT-03` | `PR_OPEN` | 四张图各 6 件共 24 件（22 件各自的事、2 件默契事），66 条下文；分支 `claude/project-thread-u54mvi` |
 | `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `DONE` | 六样本事各添一条一生小结，街坊记住的事添「两家一桌菜」和认拉钩的「说话算话」（`x_promises_kept`）。老事件里认本事的路 12-09 已有五件，没再加 |
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
+| `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `IN_PROGRESS` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；新地图画出来以后接着写庙会、图书馆、火车站 |
 
 ---
 

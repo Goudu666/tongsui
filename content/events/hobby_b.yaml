@@ -80,7 +80,7 @@
   weight: 5
   requires: { minAge: 8, maxAge: 11, flags: [rx_hb_fix] }
   title: 手绢包着
-  text: 楼里传开了，说你会修东西。三楼的奶奶拿来一个不走的闹钟，拿手绢包着，说不急，慢慢弄。
+  text: 街坊传开了，说你会修东西。裁缝铺的奶奶拿来一个不走的闹钟，拿手绢包着，说不急，慢慢弄。
   options:
     - id: gears
       text: 一个齿轮一个齿轮拆

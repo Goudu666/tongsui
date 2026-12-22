@@ -75,6 +75,12 @@ const ACTION_LOOP := {
 	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
+	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场（content/maps/{fair,cinema,library,station,funfair}.yaml）
+	"fair_walk": "gaze", "sugar_draw": "brush", "ring_toss": "kick", "stage_crawl": "gaze", "opera_watch": "gaze",
+	"poster_look": "gaze", "film": "gaze", "skate": "exercise", "rink_watch": "gaze", "step_sit": "talk",
+	"borrow_book": "read", "lib_read": "read", "paper_read": "read",
+	"wait_sit": "talk", "board_read": "gaze", "carry_bags": "carry", "train_watch": "gaze",
+	"fence_watch": "gaze", "merry_ride": "gaze", "cotton_candy": "eat", "wheel_ride": "gaze", "balloon_shoot": "gaze",
 	# 家里的东西（content/home.yaml）：看电视、听广播是望着；游戏机、电脑是手上忙；糊纸盒是刷浆糊；攒钱买的是搬回家
 	"hm_tv": "gaze", "hm_radio": "gaze", "hm_console": "type", "hm_books": "read", "hm_tape": "read",
 	"hm_pc": "type", "hm_pc_game": "type", "hm_milk": "eat", "hm_piece": "brush",

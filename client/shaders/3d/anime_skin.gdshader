@@ -8,8 +8,7 @@ uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mask_tex : filter_linear_mipmap, repeat_disable; // R 偏置（光从人的左手来） G 恒暗 B 高光 A 脸红
 uniform vec3 tone = vec3(0.98, 0.88, 0.82);
 uniform bool body = false;            // 手和身上：没有贴图
-uniform float flush : hint_range(0.0, 1.0) = 0.0;
-uniform float blush : hint_range(0.0, 1.0) = 0.0;   // 害羞：两颊到鼻梁一条红，带几道斜线
+uniform float flush : hint_range(0.0, 1.0) = 0.0;   // 脸红：两颊到鼻梁一条红，带几道斜线；整张脸只跟着暖一点
 uniform float edge = 0.46;            // 半兰伯特过了这个数算亮
 uniform float blur = 0.055;
 uniform vec3 seep = vec3(0.30, 0.02, -0.03);   // 交界那一道往红里偏多少
@@ -40,12 +39,12 @@ void fragment() {
 		col = texture(skin_tex, UV).rgb;
 		vec4 m = texture(mask_tex, UV);
 		k = m.rgb;
-		col = mix(col, vec3(0.93, 0.45, 0.42), blush * 0.62 * smoothstep(0.0, 0.49, m.a));
-		col = mix(col, vec3(0.80, 0.26, 0.28), blush * 0.85 * smoothstep(0.62, 0.90, m.a));
+		col = mix(col, vec3(0.93, 0.45, 0.42), flush * 0.62 * smoothstep(0.0, 0.49, m.a));
+		col = mix(col, vec3(0.80, 0.26, 0.28), flush * 0.85 * smoothstep(0.62, 0.90, m.a));
 		k.r = k.r * 2.0 - 1.0;
 		flip = texture(mask_tex, vec2(1.0 - UV.x, UV.y)).r * 2.0 - 1.0;   // 光从右手来，偏置左右翻过来用
 	}
-	col = mix(col, col * vec3(1.02, 0.80, 0.78), flush);
+	col = mix(col, col * vec3(1.0, 0.95, 0.94), flush);
 	ALBEDO = skin_night(col, g_night * 0.20);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

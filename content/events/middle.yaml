@@ -292,7 +292,7 @@
       tags: [competitive]
       effects: { self: { luck: 0.3, mood: -3, energy: -10 }, flags: [demo_signed] }
     - id: wait
-      text: 等对门签了再说
+      text: 等街坊都签了再说
       tags: [patient]
       effects: { bond: { sync: 1 }, flags: [demo_signed] }
 
@@ -314,7 +314,7 @@
       cost: 20
       effects: { self: { mood: 3 }, flags: [demo_signed] }
     - id: wait
-      text: 等对门签了再说
+      text: 等街坊都签了再说
       tags: [patient]
       effects: { bond: { sync: 1 }, flags: [demo_signed] }
 
@@ -322,7 +322,7 @@
   kind: solo
   stage: middle
   weight: 5
-  requires: { minAge: 39, maxAge: 42, flags: [fam_rich], notFlags: [fam_cut, demo_signed] }
+  requires: { minAge: 39, maxAge: 42, flags: [fam_rich], notFlags: [fam_cut, demo_signed, born_villa] }
   title: 另一把钥匙
   text: 动迁组的人来了一趟。协议推到面前，家里谁也没细看：新房的钥匙早挂在门边了。
   options:
@@ -335,7 +335,7 @@
       tags: [gentle]
       effects: { self: { charm: 0.3, energy: -10 }, flags: [demo_signed] }
     - id: wait
-      text: 等对门签了再说
+      text: 等街坊都签了再说
       tags: [patient]
       effects: { bond: { sync: 1 }, flags: [demo_signed] }
 

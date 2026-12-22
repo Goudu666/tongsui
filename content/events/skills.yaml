@@ -224,7 +224,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 36, maxAge: 59 }
+  requires: { minAge: 36, maxAge: 59, notFlags: [born_villa] }
   title: 修屋顶的钱
   text: 楼里凑钱修屋顶，钱一户户收上来了，装在一个饼干筒里，没人愿意管。
   options:
@@ -248,7 +248,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 30, maxAge: 58 }
+  requires: { minAge: 30, maxAge: 58, notFlags: [born_villa, born_yard] }
   title: 半夜的水
   text: 半夜，楼上的水管崩了，水顺着楼梯一级一级往下淌。
   options:
@@ -295,7 +295,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 32, maxAge: 59 }
+  requires: { minAge: 32, maxAge: 59, notFlags: [born_villa] }
   title: 四十分钟
   text: 半夜，楼上的老人犯了病。电话打过去，那边说车要等四十分钟。
   options:

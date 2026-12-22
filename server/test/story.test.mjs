@@ -9,12 +9,13 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import { allHomes } from "./homes.mjs";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
 const ctx = vm.createContext({ console, JSON, Math });
 vm.runInContext(code, ctx);
 const G = (name) => vm.runInContext(name, ctx);
-const C = G("CONTENT");
+const C = allHomes(G("CONTENT"));
 const lifeCreate = G("lifeCreate"), lifeConfirm = G("lifeConfirm"), lifeReroll = G("lifeReroll");
 const lifeResolveEvent = G("lifeResolveEvent"), lifeEndDay = G("lifeEndDay"), lifeRand = G("lifeRand");
 const lifeApplyBond = G("lifeApplyBond"), lifeApplySelf = G("lifeApplySelf"), growthCtx = G("growthCtx");

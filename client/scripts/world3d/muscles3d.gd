@@ -21,6 +21,9 @@ const EYE_PITCH := 0.34
 ## 眼皮的账：各个键推到头，占掉眼裂（上下眼皮的缝）几成。在底模上量的：青年阿蘅眼裂 10.5 毫米、小满 8.5 毫米，
 ## 眨眼键推满是 15 到 17 毫米——推到 0.6 就合上了，再多两片眼皮就叠在一起。换底模要重新量
 const LID := {"shut": 0.60, "down": 0.45, "squint": 0.43, "cheek": 0.13, "up": 0.15, "wide": 0.50}
+## 脸在屏幕上只有几十个像素高的时候看不出来的几个键，远了就不写
+const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight", "mouthShrugUpper",
+	"noseSneerLeft", "noseSneerRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookInLeft", "eyeLookInRight", "eyeLookUpLeft", "eyeLookUpRight"]
 const SLIT := 0.34         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
@@ -28,6 +31,7 @@ var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
 var _sent: Dictionary = {} ## 上回真写到网格上的
+var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
 var _happy := 0.0          ## 笑得眯成一条缝：几分
@@ -117,7 +121,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
 	for n: String in out:
-		var v := float(out[n]) if absf(out[n]) > 0.012 else 0.0
+		var v := float(out[n]) if absf(out[n]) > (0.012 if fine else 0.05) and (fine or not n in SMALL) else 0.0
 		if absf(v - float(_sent.get(n, -1.0))) < 0.004 and (v > 0.0 or float(_sent.get(n, -1.0)) == 0.0):
 			continue
 		_sent[n] = v

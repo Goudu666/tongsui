@@ -77,6 +77,7 @@ const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
 
 const EXPR := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "flush", "tear"]
@@ -451,6 +452,18 @@ func _finger(k: String, n: String, sg: float, root_: float, mid: float, open: fl
 # 脸：眼睛先到，头再跟上；眨眼闭得快、睁得慢；表情有轻重
 # ======================================================================
 
+## 脑袋在屏幕上多高（像素）；没有镜头（单测、出图）就当很近
+func _head_px() -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return 9999.0
+	var tall: float = get_viewport().get_visible_rect().size.y
+	var head := 0.23 * scale.x
+	if cam.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return tall * head / cam.size
+	return tall * head / (2.0 * tan(deg_to_rad(cam.fov) * 0.5) * maxf(0.05, cam.global_position.distance_to(global_position + Vector3.UP * height * scale.x)))
+
+
 func _face(delta: float, p: Dictionary) -> void:
 	if face_mat == null and muscles == null:
 		return
@@ -487,6 +500,10 @@ func _face(delta: float, p: Dictionary) -> void:
 			_blink_at = -1.0
 	_blink = b
 	if muscles != null:
+		_near_t -= delta
+		if _near_t <= 0.0:
+			_near_t = 0.4
+			muscles.fine = _head_px() > (90.0 if muscles.fine else 110.0)
 		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
 		for n: String in ["eye_l", "eye_r"]:
 			if j.has(n):

@@ -1,8 +1,8 @@
-"""量眼皮：各个表情键推到头，占掉眼裂（上下眼皮的缝）几成，写进模型的 json（lid）。
+"""量眼皮和嘴角：各个表情键推到头，占掉眼裂（上下眼皮的缝）几成；笑到头嘴角走几毫米。写进模型的 json（lid）。
 
     python3 tools/art/figures/lids.py 目录/mei_young 目录/qing_young
 
-换了脸、改了眼睛大小就跑一遍。muscles3d.gd 按这几个数分配眼皮，眨眼才正好合上、笑着往下看不会变成闭眼。
+换了脸、改了眼睛或嘴的大小就跑一遍。muscles3d.gd 按这几个数分配眼皮，眨眼才正好合上、笑着往下看不会变成闭眼。
 只读 glb 里 head 那块网格的顶点和形态键，不依赖 Blender。
 """
 
@@ -65,6 +65,8 @@ def measure(path):
         rows.append([gap] + [(move[k][u] - move[k][d]) / gap for k in KEYS])
     gap, blink, squint, wide, down, rise, cheek = np.mean(rows, 0)
     shut = [-1.0 / r[1] for r in rows]
+    # 嘴角笑到头走多远，折成瞳距 63 毫米的头：成人抿着嘴笑到最大也只有 9.3 毫米（出处在 docs/MOTION.md）
+    grin = np.linalg.norm(accessor(prim["targets"][names.index("mouthSmileLeft")]["POSITION"]), axis=1).max()
     lid = {
         "gap": gap,  # 眼裂多高（米），只给人看
         "shut": (max(shut) + shut[1]) * 0.5,  # 眨眼键推到多少正好合上
@@ -73,6 +75,7 @@ def measure(path):
         "cheek": -cheek,
         "up": -rise,
         "wide": wide,
+        "grin": grin * 0.063 / (2.0 * eye[0]),
     }
     return meta, {k: round(float(v), 4) for k, v in lid.items()}
 

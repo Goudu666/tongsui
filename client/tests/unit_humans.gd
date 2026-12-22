@@ -1,5 +1,5 @@
 extends SceneTree
-## 第二套人物（docs/HUMANS.md）：默认不用；打开以后两个青年读得进来，头发、衣服、骨头都对得上，动一动不出错。
+## 第二套人物（docs/HUMANS.md）：默认不用；打开以后少年、青年、中年、老年都读得进来，头发、衣服、骨头都对得上，动一动不出错。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var bad := 0
 
@@ -30,20 +30,21 @@ func _initialize() -> void:
 	_need(not _parts(_build("mei", "young")).has("cloth"), "没打开时不该读到新模型")
 	Figure.humans = true
 	for role: String in ["mei", "qing"]:
-		var f := _build(role, "young")
-		var parts := _parts(f)
-		for k: String in ["head", "eyes", "lash", "mouth", "teeth", "skin", "hair", "cloth"]:
-			_need(parts.has(k), "%s 少了 %s" % [role, k])
-		var sk: Skeleton3D = f.find_children("*", "Skeleton3D", true, false)[0]
-		for k: String in ["head", "skin", "cloth"]:
-			var skin: Skin = parts[k].skin
-			for i in skin.get_bind_count():
-				_need(sk.find_bone(skin.get_bind_name(i)) >= 0, "%s 的 %s 认不到骨头 %s" % [role, k, skin.get_bind_name(i)])
-		_need(parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "%s 不会眨眼" % role)
-		for i in 30:
-			f.animate(0.05)
-		_need(f.height > 1.5, "%s 的身高不对" % role)
-	_need(not _parts(_build("mei", "old")).has("cloth"), "还没有新模型的岁数照旧用原来的")
+		for stage: String in ["teen", "young", "middle", "old"]:
+			var f := _build(role, stage)
+			var parts := _parts(f)
+			for k: String in ["head", "eyes", "lash", "mouth", "teeth", "skin", "hair", "cloth"]:
+				_need(parts.has(k), "%s %s 少了 %s" % [role, stage, k])
+			var sk: Skeleton3D = f.find_children("*", "Skeleton3D", true, false)[0]
+			for k: String in ["head", "skin", "cloth"]:
+				var skin: Skin = parts[k].skin
+				for i in skin.get_bind_count():
+					_need(sk.find_bone(skin.get_bind_name(i)) >= 0, "%s 的 %s 认不到骨头 %s" % [role, k, skin.get_bind_name(i)])
+			_need(parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "%s %s 不会眨眼" % [role, stage])
+			for i in 30:
+				f.animate(0.05)
+			_need(f.height > 1.4, "%s %s 的身高不对" % [role, stage])
+	_need(not _parts(_build("mei", "childhood")).has("cloth"), "还没有新模型的岁数照旧用原来的")
 	if bad == 0:
 		print("✓ 第二套人物：默认不用 / 打开后头发衣服骨头都对得上 / 没做的岁数照旧")
 	quit(1 if bad else 0)

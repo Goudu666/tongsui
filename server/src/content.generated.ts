@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "fd8dbafe5f50",
+ "version": "8ff10b01194c",
  "events": [
   {
    "id": "m_rise",
@@ -84283,6 +84283,7 @@ var CONTENT: Content = {
   {
    "id": "chen",
    "name": "陈家 · 自行车铺",
+   "tier": 2,
    "wealth": 1,
    "weight": 3,
    "money": 30,
@@ -84300,6 +84301,7 @@ var CONTENT: Content = {
   {
    "id": "lin",
    "name": "林家 · 教书先生",
+   "tier": 2,
    "wealth": 1,
    "weight": 3,
    "money": 25,
@@ -84317,6 +84319,7 @@ var CONTENT: Content = {
   {
    "id": "zhou",
    "name": "周家 · 早点铺",
+   "tier": 2,
    "wealth": 1,
    "weight": 3,
    "money": 35,
@@ -84332,11 +84335,12 @@ var CONTENT: Content = {
   },
   {
    "id": "xu",
-   "name": "许家 · 跑海运",
+   "name": "许家 · 远洋船长",
+   "tier": 4,
    "wealth": 2,
    "weight": 2,
-   "money": 55,
-   "desc": "你爸在船上跑远洋，一年回来两趟，带回些街坊叫不上名儿的洋玩意儿。挂历上的红圈是你画的。",
+   "money": 150,
+   "desc": "你爸是跑远洋的船长，一年回来两趟，带回些街坊叫不上名儿的洋玩意儿。小楼大，你妈把每间屋的灯都开着。",
    "bonus": {
     "luck": 1
    },
@@ -84349,10 +84353,11 @@ var CONTENT: Content = {
   {
    "id": "he",
    "name": "何家 · 姥姥带大",
+   "tier": 0,
    "wealth": 0,
    "weight": 2,
-   "money": 5,
-   "desc": "爸妈在外地打工，你跟着姥姥过。姥姥不识字，肚子里有一百个故事，讲一个，择完一把韭菜。",
+   "money": 2,
+   "desc": "爸妈在外地打工，你跟姥姥住大杂院把角那间。姥姥不识字，肚子里有一百个故事，讲一个，择完一把韭菜。",
    "bonus": {
     "charm": 1,
     "luck": 1
@@ -84366,6 +84371,7 @@ var CONTENT: Content = {
   {
    "id": "su",
    "name": "苏家 · 裁缝铺",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 30,
@@ -84382,11 +84388,12 @@ var CONTENT: Content = {
   },
   {
    "id": "tang",
-   "name": "唐家 · 南方搬来的",
+   "name": "唐家 · 南方来开厂的",
+   "tier": 4,
    "wealth": 2,
    "weight": 2,
-   "money": 60,
-   "desc": "刚从南方搬来，口音跟全楼都不一样。楼里的孩子起先不大跟你玩。",
+   "money": 170,
+   "desc": "从南方来开厂的，买下了这栋小楼。口音跟这儿都不一样，花园里种的树也没人认得。",
    "bonus": {
     "mind": 1,
     "charm": -1
@@ -84400,10 +84407,11 @@ var CONTENT: Content = {
   {
    "id": "wu",
    "name": "吴家 · 钢厂双职工",
+   "tier": 1,
    "wealth": 0,
    "weight": 2,
    "money": 8,
-   "desc": "爸妈都在钢厂三班倒，回家倒头就睡。你脖子上挂着钥匙，很早就会自己热饭，也很早就不爱吭声。",
+   "desc": "爸妈都在钢厂三班倒，回筒子楼倒头就睡。你脖子上挂着钥匙，很早就会自己热饭，也很早就不爱吭声。",
    "bonus": {
     "body": 2
    },
@@ -84417,6 +84425,7 @@ var CONTENT: Content = {
   {
    "id": "gu",
    "name": "顾家 · 说相声的",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 20,
@@ -84432,10 +84441,11 @@ var CONTENT: Content = {
   {
    "id": "jiang",
    "name": "江家 · 四口挤一间",
+   "tier": 0,
    "wealth": 0,
    "weight": 2,
-   "money": 6,
-   "desc": "上头一个哥，下头一个妹，一间屋四张嘴。什么都得抢，抢慢了就没了。可你家从来不冷清。",
+   "money": 2,
+   "desc": "上头一个哥，下头一个妹，一间小房四张嘴。什么都得抢，抢慢了就没了。可你家从来不冷清。",
    "bonus": {
     "luck": 2
    },
@@ -84448,6 +84458,7 @@ var CONTENT: Content = {
   {
    "id": "zhao",
    "name": "赵家 · 楼长家",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 25,
@@ -84466,10 +84477,11 @@ var CONTENT: Content = {
   {
    "id": "ma",
    "name": "马家 · 楼顶鸽子棚",
+   "tier": 1,
    "wealth": 0,
    "weight": 2,
    "money": 6,
-   "desc": "你爷爷在楼顶搭了个鸽子棚，三十多只，个个有名字。家里的钱一半买了鸽粮，他说值。",
+   "desc": "你爷爷在筒子楼顶上搭了个鸽子棚，三十多只，个个有名字。家里的钱一半买了鸽粮，他说值。",
    "bonus": {
     "luck": 1,
     "body": 1
@@ -84483,6 +84495,7 @@ var CONTENT: Content = {
   {
    "id": "meng",
    "name": "孟家 · 开出租的",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 28,
@@ -84501,6 +84514,7 @@ var CONTENT: Content = {
   {
    "id": "liu",
    "name": "刘家 · 楼下小卖部",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 40,
@@ -84519,6 +84533,7 @@ var CONTENT: Content = {
   {
    "id": "bai",
    "name": "白家 · 管红白事的",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 25,
@@ -84536,10 +84551,11 @@ var CONTENT: Content = {
   {
    "id": "jin",
    "name": "金家 · 老城里搬来的",
+   "tier": 1,
    "wealth": 0,
    "weight": 2,
    "money": 6,
-   "desc": "祖上在老城里阔过，如今三代挤一间半。爷爷的规矩一样没丢：吃饭不许吧唧嘴，冬天怀里揣着蝈蝈葫芦。",
+   "desc": "祖上阔过，如今三代挤筒子楼一间半。爷爷的规矩一样没丢：吃饭不许吧唧嘴，冬天怀里揣着蝈蝈葫芦。",
    "bonus": {
     "mind": 1,
     "charm": 1,
@@ -84554,6 +84570,7 @@ var CONTENT: Content = {
   {
    "id": "tong",
    "name": "佟家 · 摔跤的",
+   "tier": 1,
    "wealth": 0,
    "weight": 2,
    "money": 8,
@@ -84571,6 +84588,7 @@ var CONTENT: Content = {
   {
    "id": "fu",
    "name": "傅家 · 扎风筝的",
+   "tier": 2,
    "wealth": 1,
    "weight": 2,
    "money": 20,
@@ -84588,10 +84606,11 @@ var CONTENT: Content = {
   {
    "id": "dong",
    "name": "董家 · 厂长家",
+   "tier": 3,
    "wealth": 2,
    "weight": 2,
-   "money": 55,
-   "desc": "你爸是厂里的副厂长，家里有全楼头一部电话。谁家来了长途，你妈就站在楼道里喊人下来接。",
+   "money": 70,
+   "desc": "你爸是厂里的副厂长，家里有全院头一部电话。谁家来了长途，你妈就站在楼道里喊人下来接。",
    "bonus": {
     "charm": 1,
     "mind": 1,
@@ -84606,9 +84625,10 @@ var CONTENT: Content = {
   {
    "id": "zheng",
    "name": "郑家 · 大夫家",
+   "tier": 3,
    "wealth": 2,
    "weight": 2,
-   "money": 50,
+   "money": 65,
    "desc": "你妈是区医院的大夫，你爸在设计院画图纸。家里永远有一股来苏水味儿，书架上一半是你看不懂的厚书。",
    "bonus": {
     "mind": 2,
@@ -84619,6 +84639,113 @@ var CONTENT: Content = {
     "fam_doctor",
     "exp_book",
     "tie_hospital"
+   ]
+  },
+  {
+   "id": "niu",
+   "name": "牛家 · 蹬三轮的",
+   "tier": 0,
+   "wealth": 0,
+   "weight": 2,
+   "money": 1,
+   "desc": "你爸在车站外头蹬三轮拉货，刮风下雨都去。车锁在大杂院当间，那把锁比你家门上的还结实。",
+   "bonus": {
+    "body": 1,
+    "luck": 1
+   },
+   "traits": [
+    "fam_poor",
+    "fam_trike",
+    "send_home"
+   ]
+  },
+  {
+   "id": "ge",
+   "name": "葛家 · 收废品的",
+   "tier": 0,
+   "wealth": 0,
+   "weight": 2,
+   "money": 1,
+   "desc": "你家门口的纸壳子码得比窗户高。爸妈天不亮推车出去，你认字认得早，认的是旧报纸上的字。",
+   "bonus": {
+    "mind": 1,
+    "luck": 1
+   },
+   "traits": [
+    "fam_poor",
+    "fam_scrap",
+    "send_home"
+   ]
+  },
+  {
+   "id": "shen",
+   "name": "沈家 · 大学里的",
+   "tier": 3,
+   "wealth": 2,
+   "weight": 2,
+   "money": 60,
+   "desc": "爸妈都在大学教书，单位大院里分了三间。晚饭桌上谁都能问一个问题，答不上来的去翻书。",
+   "bonus": {
+    "mind": 2,
+    "charm": -1
+   },
+   "traits": [
+    "fam_rich",
+    "fam_prof",
+    "exp_book"
+   ]
+  },
+  {
+   "id": "yan",
+   "name": "严家 · 机关里的",
+   "tier": 3,
+   "wealth": 2,
+   "weight": 2,
+   "money": 70,
+   "desc": "你爸在机关上班，进大院门口有人敬礼。家里来客人，你得站起来叫人，叫完了才准坐下。",
+   "bonus": {
+    "charm": 2,
+    "mind": -1
+   },
+   "traits": [
+    "fam_rich",
+    "fam_office",
+    "exp_pull"
+   ]
+  },
+  {
+   "id": "rong",
+   "name": "荣家 · 老洋楼里的",
+   "tier": 4,
+   "wealth": 2,
+   "weight": 2,
+   "money": 160,
+   "desc": "这栋小楼是太爷爷手里盖的。客厅有架钢琴，奶奶每天下午弹一段，弹完把琴盖擦一遍。",
+   "bonus": {
+    "charm": 2,
+    "body": -1
+   },
+   "traits": [
+    "fam_rich",
+    "fam_garden",
+    "exp_art"
+   ]
+  },
+  {
+   "id": "sheng",
+   "name": "盛家 · 开公司的",
+   "tier": 4,
+   "wealth": 2,
+   "weight": 2,
+   "money": 200,
+   "desc": "你爸的公司占着一整层楼。上学有车送，生日有人替他把礼物送来，卡片上的字也是别人写的。",
+   "bonus": {
+    "luck": 1
+   },
+   "traits": [
+    "fam_rich",
+    "fam_boss",
+    "exp_abroad"
    ]
   }
  ],
@@ -89595,7 +89722,8 @@ var CONTENT: Content = {
      720
     ],
     "unlock": null,
-    "far": false
+    "far": false,
+    "home": true
    },
    {
     "id": "street",
@@ -89891,6 +90019,32 @@ var CONTENT: Content = {
     "far": true,
     "trip": true,
     "seen": "saw_village"
+   },
+   {
+    "id": "yard",
+    "name": "大杂院",
+    "index": 14,
+    "top": 28000,
+    "width": 3220,
+    "floors": [
+     28760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
+   },
+   {
+    "id": "villa",
+    "name": "小洋楼",
+    "index": 15,
+    "top": 30000,
+    "width": 5100,
+    "floors": [
+     30760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
    }
   ],
   "zones": [
@@ -90745,6 +90899,72 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "villa_qing",
+    "name": "青家",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     0,
+     1600
+    ],
+    "rect": [
+     0,
+     30360,
+     1600,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "villa_garden",
+    "name": "花园",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     1600,
+     2660
+    ],
+    "rect": [
+     1600,
+     30360,
+     1060,
+     420
+    ]
+   },
+   {
+    "id": "villa_road",
+    "name": "梧桐马路",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     2660,
+     3500
+    ],
+    "rect": [
+     2660,
+     30360,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "villa_mei",
+    "name": "梅家",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     3500,
+     5100
+    ],
+    "rect": [
+     3500,
+     30360,
+     1600,
+     420
+    ],
+    "owner": "mei"
+   },
+   {
     "id": "village_gate",
     "name": "村口",
     "scene": "village",
@@ -90823,6 +91043,72 @@ var CONTENT: Content = {
      600,
      420
     ]
+   },
+   {
+    "id": "yard_qing",
+    "name": "青家",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     0,
+     820
+    ],
+    "rect": [
+     0,
+     28360,
+     820,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "yard_court",
+    "name": "院子",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     820,
+     1720
+    ],
+    "rect": [
+     820,
+     28360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "yard_lane",
+    "name": "窄胡同",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     1720,
+     2400
+    ],
+    "rect": [
+     1720,
+     28360,
+     680,
+     420
+    ]
+   },
+   {
+    "id": "yard_mei",
+    "name": "梅家",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     2400,
+     3220
+    ],
+    "rect": [
+     2400,
+     28360,
+     820,
+     420
+    ],
+    "owner": "mei"
    }
   ],
   "spots": [
@@ -92227,6 +92513,251 @@ var CONTENT: Content = {
     "action": "kid_listen"
    },
    {
+    "id": "villa_bed_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     200,
+     30760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "villa_desk_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     540,
+     30760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "villa_kid_desk_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     690,
+     30760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "villa_corner_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     860,
+     30760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "villa_table_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     1150,
+     30760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "villa_basin_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     1490,
+     30760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "villa_bed_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4900,
+     30760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "villa_desk_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4560,
+     30760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "villa_kid_desk_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4410,
+     30760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "villa_corner_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4240,
+     30760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "villa_table_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     3950,
+     30760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "villa_basin_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     3610,
+     30760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "villa_bell",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     2560,
+     30760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "villa_bench",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     1900,
+     30760
+    ],
+    "actions": [
+     "read",
+     "study",
+     "chat",
+     "sketch"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "villa_flowers",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     2280,
+     30760
+    ],
+    "actions": [
+     "chat",
+     "flowers"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "villa_curb",
+    "zone": "villa_road",
+    "scene": "villa",
+    "at": [
+     2780,
+     30760
+    ],
+    "actions": [
+     "chat",
+     "play_alley"
+    ],
+    "action": "chat"
+   },
+   {
     "id": "yard_bed",
     "zone": "grandma_yard",
     "scene": "village",
@@ -92303,6 +92834,264 @@ var CONTENT: Content = {
      "star_night"
     ],
     "action": "star_night"
+   },
+   {
+    "id": "yard_bed_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     130,
+     28760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "yard_desk_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     340,
+     28760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "yard_kid_desk_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     430,
+     28760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "yard_table_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     530,
+     28760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "yard_corner_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     620,
+     28760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "yard_basin_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     715,
+     28760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "yard_bed_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     3090,
+     28760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "yard_desk_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2880,
+     28760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "yard_kid_desk_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2790,
+     28760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "yard_table_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2690,
+     28760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "yard_corner_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2600,
+     28760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "yard_basin_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2505,
+     28760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "yard_knock",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     900,
+     28760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "yard_tap",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     1120,
+     28760
+    ],
+    "actions": [
+     "chat",
+     "coal"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "yard_step",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     1450,
+     28760
+    ],
+    "actions": [
+     "study",
+     "read",
+     "chat",
+     "learn_brush"
+    ],
+    "action": "study"
+   },
+   {
+    "id": "yard_rope",
+    "zone": "yard_lane",
+    "scene": "yard",
+    "at": [
+     1840,
+     28760
+    ],
+    "actions": [
+     "play_alley",
+     "chat"
+    ],
+    "action": "play_alley"
+   },
+   {
+    "id": "yard_knock_mei",
+    "zone": "yard_lane",
+    "scene": "yard",
+    "at": [
+     2320,
+     28760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
    }
   ],
   "exits": [
@@ -92637,6 +93426,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "street.to_yard",
+    "scene": "street",
+    "at": [
+     900,
+     2760
+    ],
+    "to": "yard",
+    "arrive": [
+     2060,
+     28760
+    ],
+    "label": "进胡同",
+    "ride": 0
+   },
+   {
     "id": "street.to_market",
     "scene": "street",
     "at": [
@@ -92697,6 +93501,21 @@ var CONTENT: Content = {
     "ride": 30
    },
    {
+    "id": "street.to_villa",
+    "scene": "street",
+    "at": [
+     3440,
+     2760
+    ],
+    "to": "villa",
+    "arrive": [
+     2960,
+     30760
+    ],
+    "label": "去小洋楼",
+    "ride": 0
+   },
+   {
     "id": "street.to_river",
     "scene": "street",
     "at": [
@@ -92709,6 +93528,21 @@ var CONTENT: Content = {
      4760
     ],
     "label": "去海河边",
+    "ride": 0
+   },
+   {
+    "id": "villa.to_street",
+    "scene": "villa",
+    "at": [
+     2960,
+     30760
+    ],
+    "to": "street",
+    "arrive": [
+     3440,
+     2760
+    ],
+    "label": "坐车去河畔里",
     "ride": 0
    },
    {
@@ -92725,12 +93559,27 @@ var CONTENT: Content = {
     ],
     "label": "坐车回家",
     "ride": 240
+   },
+   {
+    "id": "yard.to_street",
+    "scene": "yard",
+    "at": [
+     2060,
+     28760
+    ],
+    "to": "street",
+    "arrive": [
+     900,
+     2760
+    ],
+    "label": "出胡同",
+    "ride": 0
    }
   ],
   "stride": 2000,
   "size": [
    5600,
-   28000
+   32000
   ],
   "spawn": {
    "qing": [
@@ -95086,6 +95935,9 @@ var CONTENT: Content = {
      ],
      "minClose": 65,
      "minRate": 50
+    },
+    "apart": {
+     "text": "同一年出生，隔着几条街长大，后来住进了同一扇门。小时候拉的那个钩，一直勾到头发全白。"
     }
    },
    {
@@ -95098,6 +95950,9 @@ var CONTENT: Content = {
       "p_married"
      ],
      "minClose": 50
+    },
+    "apart": {
+     "text": "相册翻到最后一页，还空着。两个人在自家门口又照了一张，贴进去，正好。"
     }
    },
    {
@@ -95111,6 +95966,20 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_garlic",
+    "title": "糖蒜",
+    "text": "办喜事那天，两家头一回坐一张桌子。一边拎来两瓶好酒，一边端来一坛自家腌的糖蒜。后来几十年，吃得最多的是糖蒜。",
+    "requires": {
+     "flags": [
+      "p_married",
+      "p_apart",
+      "fam_rich",
+      "fam_poor"
+     ],
+     "minClose": 45
+    }
+   },
+   {
     "id": "e_white_hair",
     "title": "白头",
     "text": "楼道里的灯坏了又修，修了又坏。两个人的头发白了，一个还是喊另一个「对门的」。",
@@ -95119,6 +95988,9 @@ var CONTENT: Content = {
       "p_married"
      ],
      "minClose": 45
+    },
+    "apart": {
+     "text": "门口的路修了又挖，挖了又修。两个人的头发白了，买菜回来，还是一人拎一头。"
     }
    },
    {
@@ -95140,6 +96012,9 @@ var CONTENT: Content = {
       "p_four_names"
      ],
      "minClose": 40
+    },
+    "apart": {
+     "text": "那面墙后来刷过好几回，那一块没人刷。四个名字，两个深，两个浅。"
     }
    },
    {
@@ -95180,6 +96055,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "头一回认识，敲了三下。后来搬过家，换过门，谁去谁家还是先敲三下，再推门。"
     }
    },
    {
@@ -95192,6 +96070,9 @@ var CONTENT: Content = {
       "fam_poor"
      ],
      "minClose": 50
+    },
+    "apart": {
+     "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是绕半座城先送一碗。"
     }
    },
    {
@@ -95263,6 +96144,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个自费印了本书，头一本骑车送了过去。扉页上一个字没写，那边翻了一宿。"
     }
    },
    {
@@ -95277,6 +96161,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个中年改行，在路口支了个修表摊。另一个的表坏了，坐四站地也送到这儿来，修了一辈子，没收过一分钱。"
     }
    },
    {
@@ -95292,6 +96179,9 @@ var CONTENT: Content = {
       "p_married",
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "十五六岁，心里装过班上另一个人。后来都有了自己的日子，常来常往。那点事，一辈子没跟 TA 提过。"
     }
    },
    {
@@ -95321,6 +96211,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个唱出了点名气，台底下有人举牌子。回来那场，另一个只点了一首：小时候河边唱的那个。"
     }
    },
    {
@@ -95350,6 +96243,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个去了南边的厂，在那边扎下了。每年冬天寄来一箱橘子，箱子上的地址写了几十年，没看过本子。"
     }
    },
    {
@@ -95378,6 +96274,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个白天上班，晚上念夜大。那三年，夜大门口的路灯底下总停着一辆自行车，等人下课。"
     }
    },
    {
@@ -95392,6 +96291,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个中年想改行，没改成，镊子还给了师傅。那阵子晚上常骑车去 TA 家坐着，不怎么说话，坐到电视里道了晚安。"
     }
    },
    {
@@ -95406,6 +96308,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "一个年轻时在报上登过一篇。那块豆腐干大的字，另一个剪下来夹进了自家相册，比本人收得还仔细。"
     }
    },
    {
@@ -95417,6 +96322,9 @@ var CONTENT: Content = {
       "p_confidant"
      ],
      "minClose": 40
+    },
+    "apart": {
+     "text": "没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是骑车来的那个。"
     }
    },
    {
@@ -95452,6 +96360,10 @@ var CONTENT: Content = {
      ],
      "maxDistance": 1,
      "minClose": 45
+    },
+    "apart": {
+     "title": "又是这两个",
+     "text": "早先也有两个孩子，在这座城里拉过钩。这一回拉钩的，还是这两个名字。看户口本的人半天没说话。"
     }
    },
    {
@@ -95464,6 +96376,10 @@ var CONTENT: Content = {
      ],
      "maxDistance": 1,
      "minClose": 45
+    },
+    "apart": {
+     "title": "到底住近了",
+     "text": "小时候隔着几条街。后来换新楼，抓阄分房那天，你们抓到了门对门的两套。街坊说是缘分，你们说，这叫赖上了。"
     }
    },
    {
@@ -95536,6 +96452,9 @@ var CONTENT: Content = {
      "notFlags": [
       "p_estranged"
      ]
+    },
+    "apart": {
+     "text": "从穿开裆裤起，街上的铺子换了好几茬，只有你们俩，还是那两个在街口碰上的孩子。"
     }
    },
    {
@@ -95551,6 +96470,10 @@ var CONTENT: Content = {
       "p_estranged"
      ],
      "maxClose": 45
+    },
+    "apart": {
+     "title": "认得的人",
+     "text": "同一年生，在一座城里过了几十年。见了面点个头，知道对方家里几口人。别的，也就不知道了。"
     }
    },
    {
@@ -95614,6 +96537,9 @@ var CONTENT: Content = {
       "p_married"
      ],
      "maxClose": 40
+    },
+    "apart": {
+     "text": "小时候在街上疯过几年，后来各有各的路。过年碰上，站着说几句，各回各的家。"
     }
    },
    {
@@ -95628,7 +96554,11 @@ var CONTENT: Content = {
     "id": "e_doors",
     "title": "对门",
     "text": "你们只是住过对门。可是在那么多被记住的日子里，对门的那扇门，总是开着的。",
-    "requires": {}
+    "requires": {},
+    "apart": {
+     "title": "一座城",
+     "text": "你们没住过一栋楼。可是在那么多被记住的日子里，街口、河边、学校门口，总有一个地方碰得上。"
+    }
    }
   ],
   "lives": [
@@ -96615,9 +97545,9 @@ var CONTENT: Content = {
   "roll": {
    "budget": 18,
    "wealthAdjust": [
-    1,
     0,
-    -1
+    0,
+    0
    ],
    "statMin": 1,
    "statMax": 7,
@@ -98519,6 +99449,7 @@ var CONTENT: Content = {
    "e_same_year": "拉过的钩，到老也没松开。",
    "e_puppet": "少时开过锣，白头又同台。",
    "e_white_hair": "成了一家，到老还亲。",
+   "e_garlic": "门第不一样，成了一家。",
    "e_dinner_table": "成了一家，吵也吵不散。",
    "e_confidant": "没成一家，做了一辈子的老朋友。",
    "e_reunited": "走散了，后来又说上了话。",
@@ -98553,7 +99484,7 @@ var CONTENT: Content = {
    "e_own_ways": "长大以后，各忙各的。",
    "e_knock_far": "生分了，那三下还记得。",
    "e_nod": "慢慢地，就生分了。",
-   "e_doors": "住过对门。",
+   "e_doors": "住得近，走得不近。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",
    "l_puppet_teacher": "教过徒弟，老了回楼顶。",
    "l_puppet_late": "小时候戏没演成，老了补上。",
@@ -98697,7 +99628,11 @@ var CONTENT: Content = {
     "closes": [
      "m_school"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "title": "同一年",
+     "intro": "城里两处人家，同一年添了孩子。"
+    }
    },
    {
     "id": "class",
@@ -98715,7 +99650,10 @@ var CONTENT: Content = {
      "m_club",
      "m_junior"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "intro": "两条路走到同一个校门口，一走六年。"
+    }
    },
    {
     "id": "bridge",
@@ -98733,7 +99671,10 @@ var CONTENT: Content = {
      "m_senior",
      "m_gaokao"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "intro": "河这边看了好些年的灯，在桥那边。"
+    }
    },
    {
     "id": "apart",
@@ -98765,7 +99706,10 @@ var CONTENT: Content = {
     "intro": "成家的成家，搬走的搬走，老楼还在。",
     "closes": [
      "m_midlife"
-    ]
+    ],
+    "apart": {
+     "intro": "成家的成家，搬走的搬走，老街还在。"
+    }
    },
    {
     "id": "half",
@@ -98780,7 +99724,10 @@ var CONTENT: Content = {
     "intro": "楼没了，日子照旧早起。",
     "closes": [
      "m_retire"
-    ]
+    ],
+    "apart": {
+     "intro": "老街拆了一半，日子照旧早起。"
+    }
    },
    {
     "id": "river",
@@ -113336,5 +114283,81 @@ var CONTENT: Content = {
     "那个悬。拉这个吧。"
    ]
   }
+ },
+ "birth": {
+  "tiers": [
+   {
+    "tier": 0,
+    "rank": "末等",
+    "name": "赤贫",
+    "home": "yard",
+    "place": "大杂院",
+    "line": "一间小房住一家人，下雨天拿盆接水。",
+    "weight": 15,
+    "wake": {
+     "hunger": -14,
+     "energy": -4
+    },
+    "allowance": {}
+   },
+   {
+    "tier": 1,
+    "rank": "四等",
+    "name": "清贫",
+    "home": "tongzi",
+    "place": "筒子楼",
+    "line": "一层二十户，做饭在楼道，洗脸排队。",
+    "weight": 24,
+    "wake": {
+     "hunger": -5
+    },
+    "allowance": {}
+   },
+   {
+    "tier": 2,
+    "rank": "三等",
+    "name": "小康",
+    "home": "building",
+    "place": "河畔里老楼",
+    "line": "三楼两间屋，饿不着，也不敢乱花。",
+    "weight": 30,
+    "wake": {},
+    "allowance": {}
+   },
+   {
+    "tier": 3,
+    "rank": "二等",
+    "name": "殷实",
+    "home": "compound",
+    "place": "单位大院",
+    "line": "门口有人站岗，家里有暖气有电话。",
+    "weight": 20,
+    "wake": {
+     "mood": 2
+    },
+    "allowance": {
+     "childhood": 0.3,
+     "teen": 0.8
+    }
+   },
+   {
+    "tier": 4,
+    "rank": "头等",
+    "name": "富贵",
+    "home": "villa",
+    "place": "小洋楼",
+    "line": "三层小楼带花园，做饭的阿姨先叫你吃。",
+    "weight": 11,
+    "wake": {
+     "mood": 4,
+     "energy": 4
+    },
+    "allowance": {
+     "childhood": 1,
+     "teen": 2.5,
+     "young": 4
+    }
+   }
+  ]
  }
 };

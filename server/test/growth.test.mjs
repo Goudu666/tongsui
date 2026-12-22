@@ -46,7 +46,7 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
     for (let i = 0; i < 200; i++) check(G("lifeRollOnce")({ rng: i * 104729 + 3 }, only, null));
   }
   assert.equal(combos.size, C.families.length * C.talents.length);
-  assert.ok(totals.get(0) > totals.get(2), "清贫人家的孩子先天多一点（钱和饭桌上少的，这里补上）");
+  assert.equal(new Set(totals.values()).size, 1, "能力值和家境是两回事：哪一等人家的孩子，先天合计都一样");
   const s = newLife();
   for (const r of ["qing", "mei"]) {
     assert.deepEqual(J(s.persons[r].born), J(s.persons[r].stats), "出生时的属性记作底子");

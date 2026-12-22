@@ -1,0 +1,212 @@
+extends RefCounted
+## 两个人住得多近：快照里的 life.abode（谁生在哪张图上，服务器 birth.ts，设计见 docs/BIRTH.md）落到内容表上。
+##
+## 内容是按「两户门对门」写的：building 图上左边是阿青家、右边是阿梅家，文案里管 TA 叫「对门」。
+## 投胎以后两个人多半不住一处，fit() 就照这一世的住处改一份副本给客户端用：
+##   图    没有认识的人住的那一处，出口不画；自己家那张图上另一户是「别人家」，屋里的点位不摆；一落地就在自己家床边
+##   文案  整段换掉的写在内容里（那一条旁边的 apart: { 字段: 新的 }）；剩下的「对门」换成「TA」
+## 真对门（老存档、两个人都投到老楼）文案一个字不动，只是别处人家的出口不画。
+
+const P := preload("res://scripts/ui/palette.gd")
+const OLD_HOME := "building"
+const STRANGER := "别人家"
+## 「对门」怎么换（故事线程照全部内容跑过一遍定的）：[正则, 换成什么]，从上到下依次换，前头的窄、后头的宽。
+## 「住对门」「三楼对门」是两个人约好的事、写死的地址，留着。可有可无的那一截写成 ((?:…)?)：空着的捕获组 Godot 会当出错
+const NOT := "(?<!住)(?<!住在)(?<!三楼)"
+const RULES := [
+	["「对门」", "「TA」"],
+	["你对门那位", "你那个同岁的"],
+	[NOT + "对门那(个|孩子|位)", "TA"],
+	[NOT + "挂在对门(?=[。，」]|$)", "挂在TA家"],
+	[NOT + "(去|来|到)对门(窗台|门口|楼下|吃|蹭)", "$1TA家$2"],
+	[NOT + "敲((?:了|开了|开|响了)?)对门(的|那扇|家的|家)?门", "敲$1TA家的门"],
+	[NOT + "敲((?:了|开了|开|响了)?)对门(?!家|屋|那)", "敲$1TA家的门"],
+	[NOT + "(看|瞧)对门的(?=[。，」]|$)", "$1TA的"],
+	[NOT + "对门的(门牌|门框|门|窗户|窗台|灯|铺子|把手|门把)", "TA家的$1"],
+	[NOT + "对门的(那扇门|那扇窗|那一格)", "TA家$1"],
+	[NOT + "对门的(报纸|名字|耳朵|胳膊|手|表|茶缸|生日|事|两套|后脑勺|肩膀|怀|眼色)(?!往|把)", "TA的$1"],
+	[NOT + "对门的", "TA"],
+	[NOT + "(?<=[去到来])对门(家|屋里|那屋)", "TA$1"],
+	[NOT + "(冲|扎|拐|溜|躲|跑|送|端|揣|拿|抱|拎|带|搬|领|扛)(到|回)了?对门", "$1$2TA家"],
+	[NOT + "(去|来)对门", "$1找TA"],
+	[NOT + "在对门(?=吃|住|睡|待|写|坐|门口)", "在TA家"],
+	[NOT + "从对门", "从TA家"],
+	[NOT + "对门那扇(窗|门)", "TA家那扇$1"],
+	[NOT + "对门(家|妈|爸|屋|那屋)", "TA$1"],
+	[NOT + "对门两家", "你们两家"],
+	[NOT + "(?<!门)对门", "TA"],
+]
+## 住大杂院的没有楼：没写在哪儿发生的、各自的事，里头的「楼道」「下楼」换成院子里的说法
+const YARD := "yard"
+const YARD_RULES := [
+	["跑上三楼", "跑进院"],
+	["一口气上了?三楼", "一口气进了院"],
+	["楼道口|楼门口", "院门口"],
+	["楼道里?", "院里"],
+	["隔壁楼", "隔壁院"],
+	["楼上那家", "前院那家"],
+	["楼上的", "前院的"],
+	["楼顶", "房顶"],
+	["三楼的", "北屋的"],
+	["楼里", "院里"],
+	["下了楼", "出了门"],
+	["下楼", "出门"],
+	["上了楼", "进了屋"],
+	["上楼", "进屋"],
+	["楼下", "门口"],
+]
+static var _regex := {}  # 正则 -> RegEx（编一回用一辈子）
+
+
+## 两个人是不是真住对门。没有 abode（旧服务器、离线逛逛）就是
+static func next_door(abode: Variant) -> bool:
+	return not abode is Dictionary or home_of(abode, "qing") == home_of(abode, "mei")
+
+
+## 这个人住哪张图
+static func home_of(abode: Variant, role: String) -> String:
+	return str((abode as Dictionary).get(role, OLD_HOME)) if abode is Dictionary else OLD_HOME
+
+
+## 章首卡上「新去处」写的那张图：老楼换成我自己家那一处
+static func own_home(scene: String, abode: Variant, me: String) -> String:
+	return home_of(abode, me) if scene == OLD_HOME else scene
+
+
+## 这一世用的内容（base 不改）。me 是我这个角色：住大杂院的，自己那些事里没有楼
+static func fit(base: Dictionary, abode: Variant, me := "") -> Dictionary:
+	if base.is_empty() or not abode is Dictionary:
+		return base  # 还没投胎（标题页上随便逛逛、截图工具）：哪儿都去得了
+	var out: Dictionary = base.duplicate() if next_door(abode) else _reword(base)
+	if me != "" and home_of(abode, me) == YARD:
+		out.events = (out.get("events", []) as Array).map(func(ev): return _reword(ev, YARD_RULES) if _indoors(ev) else ev)
+	if out.has("map"):
+		out.map = _fit_map(out.map, abode)
+	return out
+
+
+## 服务器发来的一句话（提示、日志），两个人不住一处时换掉「对门」
+static func say(text: String, abode: Variant) -> String:
+	return text if next_door(abode) else plain(text)
+
+
+## 服务器发来的一串日志，同上。events 是内容里的事（id -> 那一条），大杂院的那套换法要看是哪件事
+static func say_all(entries: Array, abode: Variant, events := {}, me := "") -> Array:
+	if next_door(abode):
+		return entries
+	var out: Array = _reword(entries)
+	if home_of(abode, me) != YARD:
+		return out
+	return out.map(func(e):
+		if not e is Dictionary or str(e.get("kind", "")) != "solo" or not e.get("events") is Dictionary or not (e.events as Dictionary).has(me):
+			return e
+		return _reword(e, YARD_RULES) if _indoors(events.get(str(e.events[me]), {})) else e)
+
+
+## 各自的、没写在哪儿发生的事：多半在自己家里外头
+static func _indoors(ev: Dictionary) -> bool:
+	return str(ev.get("kind", "")) == "solo" and (ev.get("where") == null or str(ev.where) == "")
+
+
+## 长卷和一生小结的卷首：「河畔里 · 住对门」，不住一处就把两处都写上
+static func where_line(content: Dictionary, abode: Variant) -> String:
+	if next_door(abode):
+		return "河畔里 · 住对门"
+	return "%s · %s" % [place_of(content, abode, "qing"), place_of(content, abode, "mei")]
+
+
+## 头一回认识的那张墨卡：[[字, 字号, 颜色], …]（fx.era_cards 的写法）
+static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> Array:
+	var who := func(r: String) -> String: return "%s的%s" % [place_of(content, abode, r), str(names.get(r, P.ROLE_NAME[r]))]
+	return [
+		["头一回", 36, Color(P.PAPER, 0.7)],
+		["认识了", 132, P.PAPER],
+		[who.call("qing"), 38, P.QING.lightened(0.22)],
+		[who.call("mei"), 38, P.MEI.lightened(0.22)],
+		["@rule", 0, Color(P.PAPER, 0.3)],
+		["往后上得了对方家的门。", 32, Color(P.PAPER, 0.85)],
+	]
+
+
+static func place_of(content: Dictionary, abode: Variant, role: String) -> String:
+	return str(tier_of(content, home_of(abode, role)).get("place", "河畔里"))
+
+
+## 住这张图的是第几等人家（content.birth.tiers 那一条），没有是 {}
+static func tier_of(content: Dictionary, home: String) -> Dictionary:
+	var birth: Variant = content.get("birth")
+	for t in (birth.get("tiers", []) if birth is Dictionary else []):
+		if str(t.home) == home:
+			return t
+	return {}
+
+
+static func plain(text: String) -> String:
+	return _swap(text, RULES) if text.contains("对门") else text
+
+
+static func _swap(text: String, rules: Array) -> String:
+	for r in rules:
+		if not _regex.has(r[0]):
+			_regex[r[0]] = RegEx.create_from_string(r[0])
+		text = (_regex[r[0]] as RegEx).sub(text, r[1], true)
+	return text
+
+
+static func _reword(v: Variant, rules: Array = RULES) -> Variant:
+	if v is String:
+		return plain(v) if rules == RULES else _swap(v, rules)
+	if v is Array:
+		return (v as Array).map(func(x): return _reword(x, rules))
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			if k != "apart":
+				out[k] = _reword(v[k], rules)
+		var own: Variant = v.get("apart")
+		if own is Dictionary:
+			out.merge(own, true)
+		return out
+	return v
+
+
+static func _fit_map(map: Dictionary, abode: Variant) -> Dictionary:
+	var homes := {}  # 是人家的图 -> 谁住这儿
+	for sc in map.get("scenes", []):
+		if bool(sc.get("home", false)):
+			homes[str(sc.id)] = ["qing", "mei"].filter(func(r): return home_of(abode, r) == str(sc.id))
+	if homes.is_empty():
+		return map
+	var out := map.duplicate()
+	var shut := {}
+	out.zones = map.get("zones", []).map(func(z):
+		var who: Variant = homes.get(str(z.get("scene", "")))
+		if who == null or not z.get("owner") is String or (who as Array).has(str(z.owner)):
+			return z
+		shut[str(z.id)] = true
+		var other: Dictionary = z.duplicate()
+		other.erase("owner")
+		other.name = STRANGER
+		return other)
+	out.spots = map.get("spots", []).filter(func(sp): return not shut.has(str(sp.get("zone", ""))))
+	out.exits = map.get("exits", []).filter(func(ex):
+		var who: Variant = homes.get(str(ex.get("to", "")))
+		return who == null or not (who as Array).is_empty())
+	var spawn: Dictionary = map.get("spawn", {}).duplicate()
+	for r in spawn:
+		var bed := _bed(out, home_of(abode, r), r)
+		if home_of(abode, r) != OLD_HOME and not bed.is_empty():
+			spawn[r] = [bed.at[0], bed.at[1]]
+	out.spawn = spawn
+	return out
+
+
+static func _bed(map: Dictionary, scene: String, role: String) -> Dictionary:
+	var mine := {}
+	for z in map.get("zones", []):
+		if str(z.get("scene", "")) == scene and str(z.get("owner", "")) == role:
+			mine[str(z.id)] = true
+	for sp in map.get("spots", []):
+		if mine.has(str(sp.get("zone", ""))) and (sp.get("actions", []) as Array).has("sleep"):
+			return sp
+	return {}

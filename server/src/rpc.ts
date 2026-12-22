@@ -42,7 +42,7 @@ function lifelineCreateSolo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
     members: { qing: ctx.userId!, mei: palUserId(id) },
     names: { qing: cleanName(p.name, "小满"), mei: cleanName(p.partner, PAL_NAME) },
     matchId: null,
-    life: lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed)),
+    life: lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed), true),
     solo: "mei",
   };
   if (p.pilot === true && debugOn(ctx)) rec.pilot = true;
@@ -96,7 +96,7 @@ var rpcLifelineJoin: nkruntime.RpcFunction = function (ctx, logger, nk, payload)
   rec.members.mei = ctx.userId;
   rec.names.mei = cleanName(p.name, "梅");
   var seed = Math.floor(Math.random() * 0x7fffffff);
-  rec.life = lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed)); // 生在哪个年代按种子抽（era.ts）
+  rec.life = lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed), true); // 生在哪个年代按种子抽（era.ts）
   saveLifeline(nk, rec);
   nk.storageWrite([
     { collection: COL_MINE, key: rec.id, userId: ctx.userId, value: { role: "mei", code: code }, permissionRead: 1, permissionWrite: 0 },

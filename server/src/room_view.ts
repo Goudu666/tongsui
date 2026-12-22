@@ -117,6 +117,15 @@ function snapshot(s: LifelineMatch, role: Role) {
     if (k === "rng" || k === "seed" || k === "world" || k === "duet") continue;
     view[k] = (life as any)[k];
   }
+  // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
+  view.rolls = {};
+  for (var bi = 0; bi < ROLES.length; bi++) {
+    var br: any = {};
+    for (var bk in life.rolls[ROLES[bi]]) br[bk] = (life.rolls[ROLES[bi]] as any)[bk];
+    br.home = birthView(life, CONTENT, ROLES[bi]);
+    view.rolls[ROLES[bi]] = br;
+  }
+  view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
   // 出生年代和现在是哪个年代（era.ts）：给人看的名字，不给年份
   var ev0 = eraView(life, CONTENT);

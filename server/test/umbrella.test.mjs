@@ -5,6 +5,8 @@ import { C, G, J, NAMES } from "./harness.mjs";
 const roles = ["qing", "mei"];
 const both = { qing: true, mei: true };
 const s = G("lifeCreate")(24, C);
+s.rolls.qing.familyId = "su"; // 裁缝家的孩子和不是裁缝家的，手里的单子不一样
+s.rolls.mei.familyId = C.families.find((f) => f.wealth === 1 && !f.traits.includes("fam_tailor")).id;
 for (const role of roles) G("lifeConfirm")(s, C, role, NAMES);
 const event = (id) => C.events.find((e) => e.id === "um_" + id);
 const open = (id, role, option) => !G("lifeOptionLock")(event(id), event(id).options.find((o) => o.id === option), s.persons[role], 0, s.bond);

@@ -19,11 +19,11 @@
 | `MIN_CLIENT_PROTOCOL` | **`6`** | `server/src/main.ts` | 主线事件上线门槛 |
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
-| `LIFE_VERSION` | **`11`** | `server/src/save.ts` | v10→v11 补 `promises: []`（拉钩约定，`promise.ts`） |
+| `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
 | `OP` 已占用编号 | `1–13`, `22–24`, `30–34` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE`（只有 c→s，`WORLD.promise` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
-> **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）。
+> **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
 
 ### 1.2 版本与 OP 号预约队列
 
@@ -33,6 +33,7 @@
 | `OP.EMOTE` | **`33`** | 同上（c→s `{kind}` / s→c `{role, kind, map, x, tick}`） | `[CODEX]` | `PR_OPEN` | 需同步写入 `main.ts`（`OP` + `CLIENT_OPS` + `EMOTE_SINCE_PROTOCOL = 11`）与 `protocol.gd`（`EMOTE := 33` + `EMOTE_SINCE := 11`） |
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP` 预留段 | `35–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
+| `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `IN_PROGRESS` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
 ---
@@ -80,6 +81,9 @@
 | `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
 | `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
+| `T-SCN-20` | 贫富两头的家：`yard`（大杂院）、`villa`（小洋楼），街上添进出口；新地图的共用底子 `place3d.gd` | `[CLAUDE]` | `client/scripts/world3d/{place3d,yard3d,villa3d}.gd`, `content/maps/{yard,villa,street}.yaml`, `tools/art/folks.py` | `T-ART` 道具库（#167） | `DONE` | 随登记这一行的 PR 合入。谁住哪儿、进不进得去归投胎那条线（`home: true` 由引擎判） |
+| `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DOING` | 地点 id 和故事那条线对好了，写在各张 yaml 里 |
+| `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `TODO` | |
 
 ---
 
@@ -108,6 +112,7 @@
 | `T-GP-06` | 成年期节奏优化评估与调参（45 岁前空日子过稀，Spec 5） | `[CODEX]` + `[CLAUDE]` | `content/rules.yaml` 或 `server/src/story.ts` + `tools/sprint.mjs` | `T-ENG-03` | `TODO` | 需先稳定 `sprint.mjs` 随机复现性再做 A/B。12-20 `[CLAUDE]` 先落了一小步，没动时间表：`daily.earlyBed`（22 岁起，累狠了但晚上八点前睡下的第二天精力 82，不是 65），见 `docs/GDD.md`；坐办公室的人上班日精力见底、没得选的毛病还在，等这一条一起看 |
 | `T-GP-07` | 需求圆表满格轻闪与整段 `worldFinish` 学成飘字 | `[CLAUDE]` | `client/scripts/ui/{hud,juice}.gd`, `server/src/world.ts` | `#119` | `TODO` | 见 `docs/JUICE.md §以后` 与 `docs/SKILLS.md §八` |
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |
+| `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `IN_PROGRESS` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 
 ---

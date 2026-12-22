@@ -223,7 +223,7 @@ class Prop:
 
     def leaf(self, at, ln, w, col, rot=(0, 0, 0), bend=0.25, notch=0):
         """一片叶子：从根（at）往 +Y 长，往 +Z 弯；notch 边上剪几个口（龟背竹）"""
-        k = 9
+        k = 9 if notch or ln >= .4 else (6 if ln >= .22 else 4)  # 小叶子用不着那么多段
         pts_l, pts_r = [], []
         for i in range(k + 1):
             u = i / k

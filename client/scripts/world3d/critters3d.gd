@@ -24,6 +24,7 @@ var _state := GROUND
 var _t := 0.0
 var _swarm: MultiMeshInstance3D = null
 var _wait := 0.0
+var _seen := false
 var _off := false               ## 这会儿不该出来（夜里、下雨、不是季节）
 
 
@@ -233,6 +234,13 @@ func _closest() -> float:
 
 func _tick_sparrows(delta: float) -> void:
 	var gap := _closest()
+	if not _seen:
+		# 进图的时候已经是夜里、下着雨：压根没来过，不演一遍飞走
+		_seen = true
+		if _off:
+			_state = GONE
+			for b in _items:
+				b.n.visible = false
 	match _state:
 		GROUND:
 			if gap < SCARE or _off:

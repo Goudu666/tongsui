@@ -55,6 +55,16 @@ func _initialize() -> void:
 	st.weather = ""
 	_run(c, 20.0)
 	_check(_on_ground(c) == 4, "雨停了回来")
+	# 夜里才进图：一只也看不见，不会当着人的面飞走
+	st.night = 1.0
+	var late := Critters.new()
+	late.stage = st
+	late.mat = c.mat
+	root.add_child(late)
+	await process_frame
+	_check(_shown(late) == 0, "夜里进图，地上没有麻雀")
+	late.set_process(false)
+	st.night = 0.0
 	# 萤火虫只有夏天夜里、不下雨才亮
 	var ff := Critters.new()
 	ff.kind = "firefly"

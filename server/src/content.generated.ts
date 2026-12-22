@@ -98226,7 +98226,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "41d21c40332c",
+ "version": "002711c814fb",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -101844,7 +101844,7 @@ var CONTENT: Content = {
      "energy": -3
     },
     "stats": {
-     "charm": 0.12
+     "charm": 0.05
     },
     "money": 0,
     "together": {
@@ -101961,8 +101961,8 @@ var CONTENT: Content = {
      "energy": 3
     },
     "stats": {
-     "charm": 0.15,
-     "mind": 0.12
+     "charm": 0.06,
+     "mind": 0.08
     },
     "money": 0,
     "together": {
@@ -102020,8 +102020,8 @@ var CONTENT: Content = {
      "energy": 2
     },
     "stats": {
-     "mind": 0.2,
-     "charm": 0.12
+     "mind": 0.15,
+     "charm": 0.05
     },
     "money": -2,
     "together": {
@@ -102057,8 +102057,7 @@ var CONTENT: Content = {
      "hunger": -5
     },
     "stats": {
-     "body": 0.35,
-     "charm": 0.1
+     "body": 0.35
     },
     "money": -1,
     "together": {

@@ -73,6 +73,7 @@ func _film(st: Node, s: Dictionary) -> void:
 		a.set_process(false)   # 位置和动作都听戏的，别让它自己再走一遍钟
 	for i in int(float(s.get("secs", 6.0)) * film):
 		_cue(st.world, s.get("cues", []), float(i) / film)
+		main._preview_minute = float(s.get("minute", 600))   # 拍一条片子天光别跟着跑
 		st._sync_actors(1.0 / film)
 		_dolly(st, s, float(i) / film)
 		for f: Node3D in st.figures.values() + st.folk_figs.values():

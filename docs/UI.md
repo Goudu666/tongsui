@@ -4,6 +4,34 @@
 
 ![HUD](media/ui/hud.jpg)
 
+## 12-22 起：剪纸（这一节和下面的旧话冲突时，听这一节）
+
+整体画风见 [ART_DIRECTION.md](ART_DIRECTION.md)：墨打底、纸说话、青梅两枚专色点人，灯黄只给奖赏。界面学的是「斜、大、狠、快」这套排版法子，不抄谁家的版式和图样。
+
+- **形状都从 `ui/cut.gd` 出**：`slab`（一片斜纸）、`sheet`（错开的专色 → 边 → 纸面）、`ransom` / `Cut.Ransom`（大标题一个字一张纸片，自己会蹦出来）、`burst`（炸开的星）、`dots`（网点）。
+  直角框、圆角、细灰线、半透明的底都不再用。`riso_box.gd`（按钮和卡片的 StyleBox）和 `Kit.draw_sheet` 底下也是它，所以老控件不改也跟着变。
+- **斜的是纸，不是字**：标题可以歪，正文一律摆正。一屏只有一样东西最大（弹窗标题 96，正文 34），一屏最多一处灯黄。
+- **选中的那一样整片换成专色、往外顶**（`Kit.lively`，标题页的 `title_item.gd`），不靠描一圈边。
+- **人站进来**（`ui/cutin.gd`）：事件、关口、揭晓的弹窗两边插人物立像，表情跟着事走；画不动 3D 的机器上（`Title3D.live_ok()` 为假）不插，弹窗自己摆正。
+- **动效**：飞进来 0.12 到 0.2 秒，带一点过头再回来；不用淡入淡出。整屏换页是一道斜劈（`shaders/print_in.gdshader`）。
+
+| 字体 | 常量 | 用在 |
+|---|---|---|
+| 思源黑体（可变字重取 560） | `P.font()` | 正文、说明 |
+| 得意黑 | `P.display()`，`P.face(字号)` 从 40 起自动换 | 标题、按钮 |
+| 思源黑体 900 | `P.black()` | 剪字标题 |
+| Anton | `P.num()` | 年纪、分数、钱 |
+
+字体都是 OFL，`tools/fetch_addons.sh` 按钉死的版本和校验和下载，`tools/subset_font.py` 按内容里真用到的字裁。
+
+![标题页](media/ui/title.jpg)
+
+看效果用 `tools/shots/face.gd`，一分钟内出齐标题页、大厅、HUD、事件、关口、揭晓、日结：
+
+```
+xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script $PWD/tools/shots/face.gd -- --out=<目录> --only=title,hud,event
+```
+
 ## 字级（`palette.gd`）
 
 横屏设计稿高 1080，手机横拿时 1px ≈ 0.063mm。新写的界面只用这六档：

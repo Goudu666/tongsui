@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""把界面字（寒蝉全圆体）和退路字（霞鹜文楷）裁成「游戏里会出现的字」，APK 从 +31 MB 变成 +5 MB 左右。
+"""把界面字和退路字裁成「游戏里会出现的字」，APK 从 +50 MB 变成 +12 MB 左右。
+
+  正文   SansSC-Semi.ttf    思源黑体半粗（可变字体切 560 这一档）   GB2312 全部
+  大字   SmileySans-Oblique 得意黑                                   GB2312 全部（玩家的名字也用它写）
+  剪字   SansSC-Black.ttf   思源黑体最粗                             只收仓库文本里出现的字，缺的退回正文
+  旧字   ChillRoundF / LXGWWenKai                                    3D 店招、明信片手写和缺字退路
 
 收字范围：
   - GB2312 全部 6763 个汉字（玩家起名字、聊天够用）
@@ -14,11 +19,14 @@ import pathlib
 import sys
 
 from fontTools import subset
+from fontTools.varLib import instancer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "client/fonts/LXGWWenKai-Regular.ttf"
 # 微缩模型的界面字：寒蝉全圆体（OFL，tools/fetch_addons.sh 拉下来），原地裁
 ROUND = ROOT / "client/fonts/ChillRoundF.ttf"
+SMILEY = ROOT / "client/fonts/SmileySans-Oblique.ttf"
+NOTO = ROOT / "tools/.fonts/NotoSansSC-wght.ttf"  # 可变字体，不进 client/
 
 
 def gb2312() -> str:
@@ -54,9 +62,17 @@ def main() -> None:
         if not ROUND.exists():
             sys.exit(f"找不到界面字 {ROUND}，先运行 tools/fetch_addons.sh")
         cut(ROUND, ROUND, chars)
+        for need in (SMILEY, NOTO):
+            if not need.exists():
+                sys.exit(f"找不到 {need}，先运行 tools/fetch_addons.sh")
+        cut(SMILEY, SMILEY, chars)
+        few = set(ascii_ + punct + repo_text())
+        few = {c for c in few if c.isprintable() or c == " "}
+        cut(NOTO, ROOT / "client/fonts/SansSC-Semi.ttf", chars, 560)
+        cut(NOTO, ROOT / "client/fonts/SansSC-Black.ttf", few, 900)
 
 
-def cut(src: pathlib.Path, dst: pathlib.Path, chars: set) -> None:
+def cut(src: pathlib.Path, dst: pathlib.Path, chars: set, wght: int = 0) -> None:
     before = src.stat().st_size
     opts = subset.Options()
     opts.layout_features = ["*"]
@@ -67,6 +83,8 @@ def cut(src: pathlib.Path, dst: pathlib.Path, chars: set) -> None:
     sub = subset.Subsetter(opts)
     sub.populate(text="".join(sorted(chars)))
     sub.subset(font)
+    if wght:
+        font = instancer.instantiateVariableFont(font, {"wght": wght})
     subset.save_font(font, str(dst), opts)
     after = dst.stat().st_size
     print(f"✓ 字体裁剪 {dst.name}：{len(chars)} 个字符，{before / 1e6:.1f} MB → {after / 1e6:.1f} MB")

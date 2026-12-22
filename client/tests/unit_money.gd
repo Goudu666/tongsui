@@ -96,7 +96,7 @@ func _initialize() -> void:
 	check(GoalPanel.score_fs(f, "58", " / 64 分", room) == GoalPanel.SCORE_FS, "两位数照旧是大字")
 	var fs := GoalPanel.score_fs(f, "100", ".0 / 93 分", room)
 	check(fs < GoalPanel.SCORE_FS and fs >= GoalPanel.SCORE_FS_MIN, "「100.0 / 93 分」小一号：%d" % fs)
-	check(f.get_string_size("100", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + f.get_string_size(".0 / 93 分", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 2.0 <= room, "小了以后放得下")
+	check(P.num().get_string_size("100", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + f.get_string_size(".0 / 93 分", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 2.0 <= room, "小了以后放得下")
 	check(GoalPanel.score_fs(f, "4.53", " 万", room) == GoalPanel.SCORE_FS, "「4.53 万」放得下，不用缩")
 
 	# 点开纸带的那一行：钱的线不写「看积蓄」（右边的数已经说了是钱），线名放不下就小一号，不让小字压上去

@@ -15,6 +15,7 @@ const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
+const TitleItem := preload("res://scripts/ui/title_item.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
@@ -31,6 +32,8 @@ const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
+const Backdrop := preload("res://scripts/ui/backdrop.gd")
+const Cutin := preload("res://scripts/ui/cutin.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
@@ -82,6 +85,9 @@ var _clock_from := -1.0    ## 钟正在从几点拨到几点（做完一回，�
 var _clock_to := -1.0
 var _clock_t := 0.0
 var modal: ColorRect
+var modal_back: Backdrop  ## 弹窗后头劈过去的那几道色
+var modal_who: Cutin      ## 弹窗旁边站着的人像
+var modal_center: CenterContainer
 var modal_card: PanelContainer
 var modal_scroll: ScrollContainer  ## 弹窗比屏幕高时，卡片里面滚
 var modal_body: VBoxContainer
@@ -124,6 +130,8 @@ var _preview_minute := 390.0
 const PAGE_WIDTH := 1560.0    ## 菜单页内容最宽这么多，再宽就居中（两栏）
 const COLUMN_WIDTH := 1040.0  ## 只有一栏的页面
 const MODAL_WIDTH := 1040.0   ## 普通弹窗
+const MODAL_DIM := 0.66       ## 弹窗开着时底下的画面压多暗
+const MODAL_PAD := 20
 const MODAL_WIDE := 1500.0    ## 选项并排、左右分栏的弹窗
 const ACTION_SIZE := Vector2(600, 120)
 const SLOT_SIZE := Vector2(264, 120)
@@ -339,17 +347,21 @@ func _build_layers() -> void:
 
 	# 弹窗（事件、结算、一天结束）：一张纸卡片，高度跟着内容走
 	modal = ColorRect.new()
-	modal.color = Color(P.INK, 0.5)
+	modal.color = Color(P.INK, MODAL_DIM)
 	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal.visible = false
 	ui.add_child(modal)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	modal.add_child(center)
+	modal_back = Backdrop.new()
+	modal.add_child(modal_back)
+	modal_who = Cutin.new()
+	modal.add_child(modal_who)
+	modal_center = CenterContainer.new()
+	modal_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal.add_child(modal_center)
 	modal_card = Kit.card(Kit.accent, 52.0)
 	Kit._accent_boxes.append(modal_card.get_theme_stylebox("panel"))
 	modal_card.custom_minimum_size = Vector2(MODAL_WIDTH, 0)
-	center.add_child(modal_card)
+	modal_center.add_child(modal_card)
 	# 横屏只有 1080 高：内容比屏幕高的时候，卡片不再长，里面滚
 	modal_scroll = ScrollContainer.new()
 	modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -357,7 +369,13 @@ func _build_layers() -> void:
 	modal_body = VBoxContainer.new()
 	modal_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	modal_body.add_theme_constant_override("separation", 22)
-	modal_scroll.add_child(modal_body)
+	# 里头再留一圈：选项票斜出去的角、错开的色块、停上去变大的那一截，都不能让滚动区切掉
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "bottom", "top"]:
+		pad.add_theme_constant_override("margin_" + side, MODAL_PAD if side != "top" else 6)
+	modal_scroll.add_child(pad)
+	pad.add_child(modal_body)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
 
@@ -472,6 +490,29 @@ func _options(parent: Container, count: int) -> GridContainer:
 	return grid
 
 
+## 一条条往下错开摆的选项（四个以内、旁边站着人的那种卡）：像楼梯一样一级级往右让
+func _option_stairs(parent: Container) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 20)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(col)
+	return col
+
+
+func _stair(col: VBoxContainer, text: String, on_press: Callable) -> Button:
+	var i := col.get_child_count()
+	var step := MarginContainer.new()
+	step.add_theme_constant_override("margin_left", 26 * i)
+	step.add_theme_constant_override("margin_right", 26 * maxi(0, 3 - i))
+	col.add_child(step)
+	var b := Kit.button(step, text, on_press)
+	Kit.make_option(b)
+	b.add_theme_font_size_override("font_size", P.FS_H + 4)
+	b.custom_minimum_size.y = 100
+	Kit.option_seal(b, i)
+	return b
+
+
 ## 选项那张票：和普通按钮一个框，字居中，几张票一样高
 func _option(grid: Container, text: String, on_press: Callable) -> Button:
 	var b := Kit.button(grid, text, on_press)
@@ -520,7 +561,7 @@ func _fit_modal() -> void:
 	if modal_scroll == null:
 		return
 	var room := ui.size.y - 64.0 - 104.0  # 上下各留 32，再去掉卡片自己的留白
-	modal_scroll.custom_minimum_size.y = minf(modal_body.get_combined_minimum_size().y, room)
+	modal_scroll.custom_minimum_size.y = minf(modal_body.get_combined_minimum_size().y + MODAL_PAD + 6, room)
 
 
 func _clear(box: Container) -> void:
@@ -651,27 +692,29 @@ func _show_title() -> void:
 	_show_screen("title", false)
 	var art := TitleArt.new()
 	screen.add_child(art)
-	# 左边是标志和按钮，右边是那扇窗（title_art.gd 定版面）
+	# 左边一片黑上是标志和一条条大字，右边是画（title_art.gd 定版面）
 	var col := VBoxContainer.new()
 	var slot := art.buttons_rect()
 	col.position = slot.position
 	col.size = Vector2(slot.size.x, 0)
-	col.add_theme_constant_override("separation", 30)
+	col.add_theme_constant_override("separation", 2)
 	screen.add_child(col)
 	if content.is_empty():
 		_label(col, "没有找到 data/content.json，请先在仓库根目录运行 npm run content", 32, P.MEI)
 		return
 	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
-	_primary(col, "一个人过 · 对门有人陪着", lobby.show_solo)
-	_button(col, "联机 · 和 TA 一起过一辈子", lobby.show_online)
-	var extras := HBoxContainer.new()
-	extras.alignment = BoxContainer.ALIGNMENT_CENTER
-	extras.add_theme_constant_override("separation", 42)
-	col.add_child(extras)
-	var walk := _quiet(extras, "逛河畔里 · 拍照", _start_preview)
-	var figures := _quiet(extras, "人物册", _show_portraits)
-	for b in [walk, figures]:
-		b.add_theme_color_override("font_color", P.INK_MID)
+	var first: Button = null
+	for it in [["一个人过 · 对门有人陪着", 76, P.QING, lobby.show_solo], ["联机 · 和 TA 一起过一辈子", 76, P.MEI, lobby.show_online],
+			["逛河畔里 · 拍照", 54, P.QING, _start_preview], ["人物册", 54, P.MEI, _show_portraits]]:
+		var b := TitleItem.new(it[0], it[1], it[2], col.get_child_count())
+		b.pressed.connect(it[3])
+		var step := MarginContainer.new()  # 一条比一条往左收，顺着黑片的斜边
+		step.add_theme_constant_override("margin_left", 36 - 12 * col.get_child_count())
+		step.add_child(b)
+		col.add_child(step)
+		if first == null:
+			first = b
+	first.grab_focus()
 
 
 func _show_portraits() -> void:
@@ -1367,6 +1410,7 @@ func _on_world_state(data: Dictionary) -> void:
 func _open_modal(width := MODAL_WIDTH) -> void:
 	day_card = null
 	_clear(modal_body)
+	var fresh := not modal.visible
 	modal_card.custom_minimum_size.x = minf(width, ui.size.x - 96.0)
 	modal_card.size = Vector2.ZERO  # 上一张卡要是更宽更高，别把这张撑着
 	modal_scroll.scroll_vertical = 0
@@ -1380,20 +1424,47 @@ func _open_modal(width := MODAL_WIDTH) -> void:
 	if not _toast_over:  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
 		_toast_over = true
 		_toast_place(_toast_drop)
-	# 卡片像一张纸落在桌上：先歪一点、小一点，再放正
+	# 色块先劈过去，卡片从右边甩进来、正过来（docs/UI.md「动效」）
+	modal_center.offset_left = 0.0
+	modal_center.offset_right = 0.0
+	modal_who.clear()
+	modal_back.play("slash", P.role_color(my_role), P.role_color(_other()), fresh)
 	if _modal_tween:
 		_modal_tween.kill()
-	modal.color.a = 0.0
+	modal.color.a = MODAL_DIM if not fresh else 0.0
 	modal_card.modulate.a = 0.0
-	modal_card.scale = Vector2.ONE * 0.94
-	modal_card.rotation = -0.02
-	await get_tree().process_frame
-	modal_card.pivot_offset = modal_card.size / 2.0
+	modal_card.offset_transform_enabled = true
+	modal_card.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	modal_card.offset_transform_position = Vector2(420.0 if fresh else 120.0, 0.0)
+	modal_card.offset_transform_rotation = 0.07 if fresh else 0.02
 	_modal_tween = create_tween().set_parallel(true)
-	_modal_tween.tween_property(modal, "color:a", 0.5, 0.25)
-	_modal_tween.tween_property(modal_card, "modulate:a", 1.0, 0.16)
-	_modal_tween.tween_property(modal_card, "scale", Vector2.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_modal_tween.tween_property(modal_card, "rotation", 0.0, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_modal_tween.tween_property(modal, "color:a", MODAL_DIM, 0.12)
+	_modal_tween.tween_property(modal_card, "modulate:a", 1.0, 0.06).set_delay(0.04)
+	_modal_tween.tween_property(modal_card, "offset_transform_position", Vector2.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.04)
+	_modal_tween.tween_property(modal_card, "offset_transform_rotation", 0.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.04)
+
+
+## 弹窗旁边站上人像：people 是 [[role, pose], …]，一个人站左边、卡片往右让；两个人一左一右、卡片居中。
+## 开完弹窗（_open_modal）再调。返回卡片最宽能多宽；没有人像（平面画面、扛不住 3D）时弹窗照旧，返回 -1
+func _stand(people: Array) -> float:
+	if world == null or people.is_empty() or not Cutin.ok():
+		return -1.0
+	var out: Array = []
+	for i in people.size():
+		var role := str(people[i][0])
+		var a: Variant = world.actors.get(role)
+		if a == null or partner_gone(_dict(last_world.get("actors")), my_role, role) and role != my_role:
+			continue
+		out.append({"role": role, "stage": str(a.stage), "pose": str(people[i][1]), "side": -1 if role == my_role else 1})
+	if out.is_empty():
+		return -1.0
+	modal_who.play(out)
+	var both := out.size() > 1
+	modal_back.play("both" if both else "solo", P.role_color(str(out[0].role)), P.role_color(_other()), true)
+	var room := ui.size.x - (960.0 if both else 640.0)
+	modal_center.offset_left = 0.0 if both else 560.0
+	modal_card.custom_minimum_size.x = minf(modal_card.custom_minimum_size.x, room)
+	return room
 
 
 func _close_modal() -> void:

@@ -1,19 +1,22 @@
 extends RefCounted
-## 《同岁》配色：孔版套色（Risograph）的两种专色 + 墨 + 纸
+## 《同岁》配色：黑、白两张大纸，加青、梅两种专色（12-22 重做，见 docs/UI.md）
 
-const PAPER := Color("#F4EEE1")
-const PAPER_DARK := Color("#E8E0CF")
-const INK := Color("#2B2A33")
-const INK_SOFT := Color("#8A8578")
-const QING := Color("#2E8B7A")  ## 玩家 A 的颜色
-const MEI := Color("#D9485F")   ## 玩家 B 的颜色
-const OVERLAP := Color("#4A3546")  ## 两色叠印
+const PAPER := Color("#F6F1E6")
+const PAPER_DARK := Color("#DCD5C4")
+const INK := Color("#14121A")
+const INK_SOFT := Color("#87838D")
+const QING := Color("#0FA594")  ## 玩家 A 的颜色
+const MEI := Color("#E5264A")   ## 玩家 B 的颜色
+const OVERLAP := Color("#46205A")  ## 两色叠印
+const LAMP := Color("#F5B62E")     ## 灯黄：只给奖励和光（涨分、过线、拉钩兑现），不当底色
 
-# ---- 界面规范（11-11 重做界面）：色值不加新色，只是四色的几档深浅 ----
-const PAPER_HI := Color("#FBF7EE")   ## 浮在地图上的纸片：比底纸亮一档，压在网点上也干净
-const INK_MID := Color("#5D5B63")    ## 第二层的字（说明、单位）：比 INK_SOFT 深，横屏手机上看得清
-const HAIR := Color(0.169, 0.165, 0.2, 0.18)  ## 卡片里分区的细线（INK 18%）
-const SHADE := Color(0.169, 0.165, 0.2, 0.2)  ## 纸片底下垫的那一层影子（INK 20%），不印专色时用
+# ---- 只是四色的几档深浅，不另加颜色 ----
+const PAPER_HI := Color("#FFFDF8")   ## 白纸：字和剪字的底
+const INK_MID := Color("#4B4854")    ## 第二层的字（说明、单位）：白纸上看得清
+const HAIR := Color(0.055, 0.051, 0.075, 0.2)  ## 卡片里分区的细线（INK 20%）
+const SHADE := Color(0.055, 0.051, 0.075, 0.45)  ## 纸片底下垫的那一层影子，不印专色时用
+const QING_HOT := Color("#2BE8CC")   ## 青、梅压在黑底上当字用时提亮一档
+const MEI_HOT := Color("#FF5C7C")
 
 # 字级：横屏 1080 高的设计稿，手机横拿时 1px ≈ 0.063mm。最小 24（约等于手机上 10pt 的说明字），正文 34。
 # 新写的界面只用这几档，别再随手写 22、29。
@@ -45,30 +48,74 @@ const WEALTH_NAME := ["清贫", "小康", "殷实"]
 const STAT_NAME := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
 const NEED_NAME := {"hunger": "饱腹", "energy": "精力", "mood": "心情", "clean": "清洁"}
 
+## 字（docs/UI.md「字」）：正文思源黑体半粗，大字得意黑（自己就是斜的），剪字思源最粗，大号数字 Anton。
+## 都由 tools/fetch_addons.sh 拉、tools/subset_font.py 裁；没拉过字体（单测、新克隆的仓库）全退回系统字体
+const BODY_PATH := "res://fonts/SansSC-Semi.ttf"
+const DISPLAY_PATH := "res://fonts/SmileySans-Oblique.ttf"
+const BLACK_PATH := "res://fonts/SansSC-Black.ttf"
+const NUM_PATH := "res://fonts/Anton-Regular.ttf"
 const FONT_PATH := "res://fonts/LXGWWenKai-Regular.ttf"
-## 微缩模型的界面字：寒蝉全圆体（OFL，圆头圆角，像玩具上印的字）；tools/fetch_addons.sh 拉、tools/subset_font.py 裁。
-## 它缺的字退回霞鹜文楷，再缺退回系统字体
-const ROUND_FONT_PATH := "res://fonts/ChillRoundF.ttf"
-static var _font: Font = null
+const ROUND_FONT_PATH := "res://fonts/ChillRoundF.ttf"  ## 3D 店招还用它（圆头圆角，像玩具上印的字）
+static var _fonts: Dictionary = {}
 
 
 static func role_color(role: String) -> Color:
 	return QING if role == "qing" else MEI
 
 
+## 压在黑底上的那一档亮色
+static func hot(role_or_color: Variant) -> Color:
+	if role_or_color is Color:
+		return QING_HOT if role_or_color == QING else (MEI_HOT if role_or_color == MEI else role_or_color)
+	return QING_HOT if role_or_color == "qing" else MEI_HOT
+
+
+static func _face(path: String, backup: Array) -> Font:
+	if _fonts.has(path):
+		return _fonts[path]
+	var out: Font = null
+	if ResourceLoader.exists(path):
+		out = load(path)
+		if out is FontFile:
+			out.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+			var chain: Array[Font] = []
+			for b in backup:
+				if ResourceLoader.exists(b):
+					chain.append(load(b))
+			out.fallbacks = chain
+	else:
+		for b in backup:
+			if out == null and ResourceLoader.exists(b):
+				out = load(b)
+	if out == null:
+		out = ThemeDB.fallback_font
+	_fonts[path] = out
+	return out
+
+
+## 正文
 static func font() -> Font:
-	if _font != null:
-		return _font
-	var base: Font = load(FONT_PATH) if ResourceLoader.exists(FONT_PATH) else ThemeDB.fallback_font
-	_font = base
-	if ResourceLoader.exists(ROUND_FONT_PATH):
-		var rf = load(ROUND_FONT_PATH)
-		if rf is FontFile:
-			# 平滑的灰度抗锯齿（默认），镜头缩放时字不起锯齿
-			rf.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-			rf.fallbacks = [base]
-			_font = rf
-	return _font
+	return _face(BODY_PATH, [ROUND_FONT_PATH, FONT_PATH])
+
+
+## 大字：标题、按钮、标签
+static func display() -> Font:
+	return _face(DISPLAY_PATH, [BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
+
+
+## 剪字：一个字一张纸片的那种标题（ui/cut.gd → ransom）
+static func black() -> Font:
+	return _face(BLACK_PATH, [BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
+
+
+## 大号数字（年纪、分数）
+static func num() -> Font:
+	return _face(NUM_PATH, [DISPLAY_PATH, BODY_PATH, FONT_PATH])
+
+
+## 这个字号该用哪套：大的用得意黑，正文用黑体
+static func face(fs: int) -> Font:
+	return display() if fs >= FS_H else font()
 
 
 static func clock(minute: float) -> String:

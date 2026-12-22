@@ -16,6 +16,7 @@ extends Node2D
 ## 没有贴图时退回 M0 的墨线简笔。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Cut := preload("res://scripts/ui/cut.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
@@ -556,7 +557,7 @@ func _draw_over(cv: CanvasItem) -> void:
 	if asleep:
 		_text(cv, "z z", Vector2(34, head + 30 + sin(_t * 2.0) * 6.0), 28, P.INK_SOFT)
 	elif action_label != "" and not quiet_label:
-		_text(cv, _doing_text(), Vector2(label_dx, label_dy + head - 8 + sin(_t * 3.0) * 3.0), 24, P.OVERLAP if together else Color(P.INK, 0.86), 6)
+		_doing_tag(cv, Vector2(label_dx, label_dy + head - 18 + sin(_t * 3.0) * 3.0), P.OVERLAP if together else P.INK)
 	_draw_bubbles(cv, head, c)
 
 
@@ -584,16 +585,29 @@ func _doing_text() -> String:
 	return ("一起" if together else "") + action_label + "中…"
 
 
-## 脚下的名字：垫一小片纸，压在网点和砖缝上也看得清。自己的那片多一条色边
+const NAME_FS := 26
+
+
+## 名字牌占的地方（相对脚下那一点）：点位的牌子靠它让开（world_view.gd → body_rects）
+func name_box() -> Rect2:
+	var w := P.display().get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FS).x
+	return Rect2(-w / 2.0 - 16.0 + tag_dx, 14.0, w + 32.0, 34.0)
+
+
+## 脚下的名字：自己的是整块专色，对门的是黑片、名字用 TA 的亮色
 func _name_tag(cv: CanvasItem, c: Color) -> void:
-	var f := P.font()
-	var w := f.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var r := Rect2(-w / 2.0 - 9.0 + tag_dx, 12.0, w + 18.0, 30.0)
-	if is_local:
-		cv.draw_rect(Rect2(r.position + Vector2(3, 3), r.size), c)
-	cv.draw_rect(r, Color(P.PAPER, 0.94))
-	cv.draw_rect(r, Color(P.INK, 0.8), false, 1.5)
-	cv.draw_string(f, Vector2(-w / 2.0 + tag_dx, 35.0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, c)
+	var r := name_box()
+	Cut.sheet(cv.get_canvas_item(), r, c if is_local else P.INK, P.PAPER_HI if is_local else c, P.INK if is_local else Color(0, 0, 0, 0), Vector2(4, 5), 2.0, 8.0)
+	cv.draw_string(P.display(), Vector2(r.position.x + 16.0, r.get_center().y + NAME_FS * 0.36), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FS, P.PAPER_HI if is_local else P.hot(c))
+
+
+## 头顶上「写作业中…」：一小片白纸，黑边
+func _doing_tag(cv: CanvasItem, at: Vector2, ink: Color) -> void:
+	var f := P.display()
+	var s := _doing_text()
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	Cut.sheet(cv.get_canvas_item(), Rect2(at + Vector2(-w / 2.0 - 14.0, -17.0), Vector2(w + 28.0, 34.0)), P.PAPER_HI, ink, Color(0, 0, 0, 0), Vector2.ZERO, 2.2, 7.0)
+	cv.draw_string(f, at + Vector2(-w / 2.0, 9.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
 
 
 ## 精灵里的人有多高（世界像素）

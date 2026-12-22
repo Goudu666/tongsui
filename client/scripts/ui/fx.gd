@@ -1,12 +1,13 @@
 extends CanvasLayer
 ## 转场，盖在所有界面上面。
-##   print_in()   新画面从中间一个软边的圆洞里慢慢露出来，像镜头的光圈打开（每次换页、进出河畔里）
+##   print_in()   一片墨斜着撤走，后头拖着白、青、梅三道，新画面跟着露出来（每次换页、进出河畔里）
 ##   stage_card() 长大了：一整版墨盖下来，写上年纪，再揭开（这一天也进了新的一章，卡上再多章名和章首那一句）
 ##   chapter_card() 进了新的一章（没赶上长大的那几章：6 岁、45 岁，还有头一天）
 ##   era_cards()    年代大事：一整版墨，上面年代名、大字标题、一段话、落到我头上的那一句；点一下揭开（ui/era.gd 排字）
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Cut := preload("res://scripts/ui/cut.gd")
 const SHADER := preload("res://shaders/print_in.gdshader")
 
 var _sheet: ColorRect
@@ -79,12 +80,14 @@ func _set_progress(v: float) -> void:
 	_mat.set_shader_parameter("progress", v)
 
 
-func _start(color: Color, from: float) -> void:
+## cover：这一回是盖上来（真）还是撤走（假）。边都是从左往右走
+func _start(color: Color, from: float, cover := false) -> void:
 	if _tween:
 		_tween.kill()
 	# 软边的宽度跟着真实分辨率走，手机和电脑上看起来一样
 	_mat.set_shader_parameter("cell", maxf(14.0, 30.0 * get_viewport().get_visible_rect().size.y / 1080.0 * _pixel_ratio()))
 	_mat.set_shader_parameter("ink", color)
+	_mat.set_shader_parameter("cover", cover)
 	_set_progress(from)
 	_sheet.visible = true
 	_tween = create_tween()
@@ -96,8 +99,8 @@ func _pixel_ratio() -> float:
 	return float(win.size.x) / maxf(1.0, get_viewport().get_visible_rect().size.x)
 
 
-## 新画面已经搭好了：盖一张白纸，再把它"印"出来
-func print_in(duration := 0.6, color := P.PAPER) -> void:
+## 新画面已经搭好了：先盖着一片墨，再斜着撤走
+func print_in(duration := 0.42, color := P.INK) -> void:
 	if _busy_card:
 		return
 	_start(color, 0.0)
@@ -200,29 +203,37 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 				ad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 				into.add_child(ad)
 			continue
+		if int(spec[1]) >= 100:  # 章名、年纪：剪字，比原来还大一圈
+			var big := Cut.Ransom.new(str(spec[0]), int(int(spec[1]) * 1.35), P.MEI if into.get_child_count() % 2 == 0 else P.QING, true)
+			big.center = true
+			big.custom_minimum_size.x = 640.0 if report != null else 1500.0
+			big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			into.add_child(big)
+			continue
 		var l := Label.new()
 		l.text = spec[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_override("font", f)
+		l.add_theme_font_override("font", P.face(int(spec[1])))
 		l.add_theme_font_size_override("font_size", spec[1])
 		l.add_theme_color_override("font_color", spec[2])
 		if report != null:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 640.0
 		into.add_child(l)
-	_start(color, 1.0)
+	_start(color, 1.0, true)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	_report_up = report != null
-	_tween.tween_method(_set_progress, 1.0, 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	_tween.tween_method(_set_progress, 1.0, 0.0, 0.34).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func():
 		if swap.is_valid():
 			swap.call())
-	_tween.tween_property(_card, "modulate:a", 1.0, 0.35)
+	_tween.tween_callback(_enter_card)
 	if report != null:
 		_tween.tween_callback(func(): report_shown.emit())
 	_tween.tween_interval(hold)
-	_tween.tween_property(_card, "modulate:a", 0.0, 0.3)
-	_tween.tween_method(_set_progress, 0.0, 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(_card, "modulate:a", 0.0, 0.08)
+	_tween.tween_callback(func(): _mat.set_shader_parameter("cover", false))
+	_tween.tween_method(_set_progress, 0.0, 1.0, 0.4).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func():
 		_sheet.visible = false
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -230,6 +241,31 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		_busy_card = false
 		_clear_card()
 		_next_era())
+
+
+## 卡上的字一行行从左右两边甩进来（一行左、一行右），不是整张淡进来
+func _enter_card() -> void:
+	_card.modulate.a = 1.0
+	var rows: Array = []
+	for c in _card.get_children():
+		if c is Container and c.get_child_count() > 1 and not c is CenterContainer:
+			for g in c.get_children():
+				if g is VBoxContainer:
+					rows.append_array(g.get_children())
+				else:
+					rows.append(g)
+		else:
+			rows.append(c)
+	var tw := create_tween().set_parallel(true)
+	var i := 0
+	for r in rows:
+		if not r is Control or r.is_queued_for_deletion():
+			continue
+		var c: Control = r
+		c.offset_transform_enabled = true
+		c.offset_transform_position = Vector2((-1.0 if i % 2 == 0 else 1.0) * 1600.0, 0.0)
+		tw.tween_property(c, "offset_transform_position", Vector2.ZERO, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * 0.05)
+		i += 1
 
 
 # ---------------------------------------------------------------- 年代卡 ----
@@ -261,11 +297,11 @@ func _next_era() -> void:
 	var col := era_column(_era_now, width, _era_pages.size())
 	_card.add_child(col)
 	_card.modulate.a = 0.0
-	_start(P.INK, 1.0)
+	_start(P.INK, 1.0, true)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	_era_tap_at = Time.get_ticks_msec() / 1000.0 + 0.6  # 刚盖下来那一下的点击不算（多半是关上一张卡的手还没抬）
-	_tween.tween_method(_set_progress, 1.0, 0.0, 0.5).set_trans(Tween.TRANS_SINE)
-	_tween.tween_property(_card, "modulate:a", 1.0, 0.35)
+	_tween.tween_method(_set_progress, 1.0, 0.0, 0.34).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(_enter_card)
 
 
 func _close_era() -> void:
@@ -273,8 +309,8 @@ func _close_era() -> void:
 		return
 	_era_up = false
 	_start(P.INK, 0.0)
-	_tween.tween_property(_card, "modulate:a", 0.0, 0.25)
-	_tween.tween_method(_set_progress, 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(_card, "modulate:a", 0.0, 0.08)
+	_tween.tween_method(_set_progress, 0.0, 1.0, 0.4).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func():
 		_sheet.visible = false
 		_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -316,7 +352,7 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = width
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_override("font", f)
+		l.add_theme_font_override("font", P.face(int(spec[1])))
 		l.add_theme_font_size_override("font_size", spec[1])
 		l.add_theme_color_override("font_color", spec[2])
 		l.add_theme_constant_override("line_spacing", int(int(spec[1]) * 0.3))

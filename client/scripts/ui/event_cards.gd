@@ -14,6 +14,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Resonance := preload("res://scripts/ui/resonance.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
@@ -388,7 +389,7 @@ func show_result(e: Dictionary) -> void:
 						line = changed if line == "" else line + "　" + changed
 				if line != "":
 					m._toast(line)
-			else:
+			elif Near.known(m.life):  # 还不认识的人遇到了什么，不知道
 				var other: String = m._other()
 				var ev: Dictionary = m.events_by_id.get(e.events[other], {})
 				# TA 的选项里写的「对门」「TA」说的是我

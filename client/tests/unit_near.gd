@@ -48,6 +48,10 @@ func _init() -> void:
 	# 搬过家的：今天门对门，卷首写的还是生的那一处
 	var moved := {"abode": {"qing": "building", "mei": "building"}, "persons": {"qing": {"flags": ["tier0", "born_yard"]}, "mei": {"flags": []}}}
 	check(Near.born_in(moved) == {"qing": "yard", "mei": "building"}, "生的那一处看 born_ 标记")
+	var fresh := {"abode": {"qing": "yard", "mei": "villa"}, "persons": {"qing": {"flags": ["p_apart"]}, "mei": {"flags": ["p_apart"]}}}
+	check(not Near.known(fresh) and Near.known({}) and Near.known(moved), "隔着半座城的一开头不认识，真对门和老存档都认识")
+	Near.meet(fresh)
+	check(Near.known(fresh), "碰上了就认识")
 	check(Near.born_in({}) == {"qing": "building", "mei": "building"}, "什么都没有的老存档：老楼")
 	var owners := {}
 	for z in fit.map.zones:

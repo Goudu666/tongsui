@@ -22,7 +22,7 @@ const WIDE := Vector2(1320, 1080)
 const WIDE_SPOTS := [
 	[[Vector2(660, 520), -1.5, Vector2(1000, 562)]],
 	[[Vector2(440, 330), -2.2, Vector2(720, 405)], [Vector2(870, 750), 1.8, Vector2(720, 405)]],
-	[[Vector2(360, 262), -2.4, Vector2(610, 343)], [Vector2(985, 440), 1.7, Vector2(610, 343)], [Vector2(375, 805), -1.2, Vector2(610, 343)]],
+	[[Vector2(332, 262), -2.4, Vector2(586, 330)], [Vector2(992, 480), 1.7, Vector2(586, 330)], [Vector2(345, 805), -1.2, Vector2(586, 330)]],
 ]
 const EDGE := 16.0    ## 白边多宽
 const FOOT := 50.0    ## 底下写字的那道白边

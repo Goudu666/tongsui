@@ -1388,12 +1388,11 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
 		var under := box.end.y + 6.0 * tag_k
 		if told.has(str(ex.id)):
-			# 今天那边有事：叠印色的一条，和飘在那张图上的提示一个颜色，比「长魅力」要紧，挂在头一条
+			# 今天那边有事：叠印色的一条，和飘在那张图上的提示一个颜色。一句话挺长，压在牌子上沿，挂底下会糊住站在跟前的街坊的脸
 			var hw := f.get_string_size(str(told[ex.id]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-			var hb := Rect2(Vector2(box.get_center().x - (hw / 2.0 + 14.0) * tag_k, under), Vector2(hw + 28.0, 36.0) * tag_k)
+			var hb := Rect2(Vector2(box.get_center().x - (hw / 2.0 + 14.0) * tag_k, box.position.y - 42.0 * tag_k), Vector2(hw + 28.0, 36.0) * tag_k)
 			draw_tag(c, hb, str(told[ex.id]), P.OVERLAP, 24, tag_k)
 			_taken.append(hb)
-			under = hb.end.y + 5.0 * tag_k
 		if strip != "":
 			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, under), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)

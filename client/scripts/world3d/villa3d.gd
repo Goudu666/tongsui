@@ -54,12 +54,6 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	set_season(season)
 
 
-func part_in(root: Node3D, nm: String) -> void:
-	var n := part(nm)
-	remove_child(n)
-	root.add_child(n)
-
-
 # ---------------------------------------------------------------- 屋里
 
 ## 墙上一块线脚框（护墙板）

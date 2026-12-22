@@ -309,6 +309,227 @@
    }
   }
  ],
+ "cinema": [
+  {
+   "id": "cinema_usher",
+   "name": "检票的",
+   "at": 1010,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "一米一以下不要票。站直了，别踮脚。"
+    ],
+    "teen": [
+     "学生票半价。学生证拿出来我看看。"
+    ],
+    "young": [
+     "两位？后排还有座。"
+    ],
+    "default": [
+     "老厅还放着呢，人少，随便坐。"
+    ]
+   }
+  },
+  {
+   "id": "rink_boss",
+   "name": "租鞋的",
+   "at": 1800,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "没你的号，再长两年。"
+    ],
+    "teen": [
+     "多大脚？鞋带系两道，别拖着。"
+    ],
+    "default": [
+     "你年轻时候在这儿摔过。我记得。"
+    ]
+   }
+  }
+ ],
+ "compound": [
+  {
+   "id": "compound_guard",
+   "name": "传达室的大爷",
+   "at": 3190,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "出去玩儿？跟大爷说一声，几点回来。",
+     "找谁？哦，你呀，进去吧。"
+    ],
+    "teen": [
+     "有你一封信，自己来拿。"
+    ],
+    "default": [
+     "现在进门都刷卡，我就看个报。"
+    ]
+   }
+  },
+  {
+   "id": "compound_coach",
+   "name": "打乒乓球的工程师",
+   "at": 2030,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "够得着台子了吗？够得着就来一局。"
+    ],
+    "teen": [
+     "正手别抡圆了，借力。"
+    ],
+    "default": [
+     "台子还是这张，缺的那个角是我磕的。"
+    ]
+   }
+  }
+ ],
+ "fair": [
+  {
+   "id": "fair_sugar_man",
+   "name": "画糖画的",
+   "at": 1110,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "转吧。转着龙，给你画条大的。",
+     "哈口气就化，拿稳了走。"
+    ],
+    "teen": [
+     "长这么高了？还转不转？"
+    ],
+    "default": [
+     "就剩我一个画的了，年轻人不学这个。"
+    ]
+   }
+  },
+  {
+   "id": "fair_ring_man",
+   "name": "套圈的老板",
+   "at": 2210,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "站线外头，脚别过来。",
+     "那只兔子？你先套着再说。"
+    ],
+    "teen": [
+     "手别抖，看准了再撒。"
+    ],
+    "default": [
+     "给孩子套？还是自己套？"
+    ]
+   }
+  },
+  {
+   "id": "fair_drum",
+   "name": "敲锣的",
+   "at": 3700,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "台底下是谁？出来，听见没有。"
+    ],
+    "default": [
+     "一会儿就开场，往前坐，前头看得清。"
+    ]
+   }
+  }
+ ],
+ "funfair": [
+  {
+   "id": "funfair_ticket",
+   "name": "卖票的",
+   "at": 1070,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "一个人一张。抱着的不算。",
+     "在外头看不要钱，别把脑袋卡栏杆里。"
+    ],
+    "teen": [
+     "今天学生半价，就今天。"
+    ],
+    "default": [
+     "带孩子来的？您自己小时候也来过吧。"
+    ]
+   }
+  },
+  {
+   "id": "funfair_operator",
+   "name": "开摩天轮的",
+   "at": 2860,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "够着长颈鹿那道红线才行。"
+    ],
+    "default": [
+     "上头风大，别站起来。转一圈七分钟。"
+    ]
+   }
+  }
+ ],
  "hospital": [
   {
    "id": "nurse",
@@ -353,6 +574,55 @@
     "default": [
      "五点来的，还排在后头。",
      "你替谁排？我替我老伴儿。"
+    ]
+   }
+  }
+ ],
+ "library": [
+  {
+   "id": "lib_keeper",
+   "name": "管借书的",
+   "at": 1510,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "手洗了没有？翻书别蘸唾沫。",
+     "轻点儿走，地板响。"
+    ],
+    "teen": [
+     "这本你借第三回了，买得起也别买，这儿给你留着。"
+    ],
+    "young": [
+     "考证的都坐窗户那边，亮。"
+    ],
+    "default": [
+     "你那张借书卡，我还收着呢。"
+    ]
+   }
+  },
+  {
+   "id": "lib_oldman",
+   "name": "看报的老头",
+   "at": 2740,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "小人书在那头，矮架子上。"
+    ],
+    "default": [
+     "我天天来，报纸比家里全。"
     ]
    }
   }
@@ -951,6 +1221,58 @@
    }
   }
  ],
+ "station": [
+  {
+   "id": "station_boiler",
+   "name": "烧开水的",
+   "at": 210,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "离远点儿，这龙头烫。"
+    ],
+    "default": [
+     "泡面往左边排，灌壶往右边排。"
+    ]
+   }
+  },
+  {
+   "id": "station_guard",
+   "name": "站台上的值班员",
+   "at": 2720,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "白线后头站着。对，再退一步。"
+    ],
+    "teen": [
+     "送人的？车还有五分钟。"
+    ],
+    "young": [
+     "上车的往前走，前头车厢空。"
+    ],
+    "default": [
+     "现在的车不等人，早点进站。"
+    ]
+   }
+  }
+ ],
  "street": [
   {
    "id": "shop_ayi",
@@ -1051,6 +1373,56 @@
    }
   }
  ],
+ "tongzi": [
+  {
+   "id": "tongzi_ayi",
+   "name": "炒菜的阿姨",
+   "at": 1060,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "躲开点儿，油锅崩人。",
+     "尝一口，咸不咸？"
+    ],
+    "teen": [
+     "今天谁家炖肉，整层楼都知道。"
+    ],
+    "young": [
+     "你家那只炉子还给你留着呢。"
+    ],
+    "default": [
+     "现在家里都有厨房了，倒没人串味儿了。"
+    ]
+   }
+  },
+  {
+   "id": "tongzi_uncle",
+   "name": "倒班回来的叔叔",
+   "at": 2330,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "小点儿声跑，叔叔刚下夜班。"
+    ],
+    "teen": [
+     "写作业呢？灯泡暗，我给你换个亮的。"
+    ],
+    "default": [
+     "一层楼十四户，走了九户了。"
+    ]
+   }
+  }
+ ],
  "villa": [
   {
    "id": "villa_gardener",
@@ -1087,7 +1459,8 @@
    ],
    "lines": {
     "childhood": [
-     "慢点儿上车，书包给我。"
+     "慢点儿跑，这儿走车。",
+     "找谁？门铃够得着吗，我帮你按。"
     ],
     "teen": [
      "今天放学还是老地方等。"

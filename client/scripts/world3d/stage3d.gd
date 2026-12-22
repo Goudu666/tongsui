@@ -10,7 +10,7 @@ extends CanvasLayer
 ## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
-## 哪张图有 3D：BUILDERS（全部 14 张图已上实时 3D：楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、新家、医院、外地、出租屋；每张一个 *3d.gd，都从 set3d.gd 派生）。
+## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
@@ -19,7 +19,7 @@ const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 
-## 每张图的搭法脚本用到再读（builder()）：十四张图的脚本一起解析太慢，标题页一张也用不上
+## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
 	"street": "res://scripts/world3d/street3d.gd", "building": "res://scripts/world3d/building3d.gd", "river": "res://scripts/world3d/river3d.gd",
 	"primary": "res://scripts/world3d/primary3d.gd", "middle": "res://scripts/world3d/middle3d.gd", "across": "res://scripts/world3d/across3d.gd",
@@ -27,6 +27,9 @@ const BUILDERS := {
 	"village": "res://scripts/world3d/village3d.gd", "newhome": "res://scripts/world3d/newhome3d.gd", "hospital": "res://scripts/world3d/hospital3d.gd",
 	"away": "res://scripts/world3d/away3d.gd", "rental": "res://scripts/world3d/rental3d.gd",
 	"yard": "res://scripts/world3d/yard3d.gd", "villa": "res://scripts/world3d/villa3d.gd",
+	"tongzi": "res://scripts/world3d/tongzi3d.gd", "compound": "res://scripts/world3d/compound3d.gd",
+	"fair": "res://scripts/world3d/fair3d.gd", "cinema": "res://scripts/world3d/cinema3d.gd",
+	"library": "res://scripts/world3d/library3d.gd", "station": "res://scripts/world3d/station3d.gd", "funfair": "res://scripts/world3d/funfair3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -42,8 +45,15 @@ const SET_TINT := {
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
 	"yard": "#77605e",       # 大杂院：煤烟和旧木头的褐
 	"villa": "#74708c",      # 小洋楼：绒布的灰蓝
+	"tongzi": "#5c6a5e",     # 筒子楼：绿墙裙和油烟
+	"compound": "#6d5f52",   # 单位大院：红砖和松树
+	"fair": "#7a3a52",       # 庙会：灯笼底下的绛红
+	"cinema": "#5a4a80",     # 电影院：散场以后的紫
+	"library": "#4f6a5c",    # 图书馆：台灯罩子的绿
+	"station": "#5a6470",    # 火车站：铁和煤的灰蓝
+	"funfair": "#7a4f8a",    # 游乐场：棉花糖的粉紫
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）

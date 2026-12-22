@@ -116,7 +116,7 @@ func _run() -> void:
 	w.begin_exit()
 	check(w._warm == reading_3d, "已经替医院出口读着搭法脚本，按下去不重读")
 	w._exiting = 0.0
-	_stand(w, at + Vector2(-300.0, 0.0))
+	_stand(w, at + Vector2(-180.0, 0.0))  # 再往左就到单位大院的街口了
 	w._warm_ahead(w.WARM_KEEP * 0.6)
 	check(w._warm == reading_3d, "刚走开，先留着预读任务")
 	w._warm_ahead(w.WARM_KEEP * 0.6)
@@ -169,7 +169,7 @@ func _run() -> void:
 	w._exiting = 0.0
 	w._warm_ahead(1.0)
 	check(w._warm == reading_2d, "2D 模式下没走成、人还在出口跟前：读好的留着")
-	_stand(w, at + Vector2(-300.0, 0.0))
+	_stand(w, at + Vector2(-180.0, 0.0))  # 再往左就到单位大院的街口了
 	check(w.nearest_exit().is_empty(), "走开了")
 	w._warm_ahead(w.WARM_KEEP * 0.6)
 	check(w._warm == reading_2d, "2D 模式下刚走开，先留着（转个身又回来按）")

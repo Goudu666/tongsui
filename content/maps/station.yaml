@@ -1,0 +1,50 @@
+# 火车站：左边售票厅（两个窗口、长椅、大钟、车次牌），右边站台。车停着，硬座在这头，卧铺在那头，隔着老远。
+# 中年以后换成白车。真去外地还从楼下坐车走（street.yaml 的 to_away），这儿是送人、接人、看车的地方。写法见 building.yaml 文件头。
+
+id: station
+name: 火车站
+width: 3600
+unlock: { minAge: 6 }
+
+areas:
+  - { id: station_hall, name: 售票厅, span: [ 0, 1800 ], floor: 0 }
+  - { id: platform, name: 站台, span: [ 1800, 3600 ], floor: 0 }
+
+exits:
+  - { id: to_street, at: 100, to: street, arrive: 620, label: 回河畔里 }
+
+spots:
+  - { id: station_bench, at: 330, area: station_hall, actions: [ wait_sit, chat ] }
+  - { id: station_window, at: 710, area: station_hall, actions: [ board_read ] }
+  - { id: station_carry, at: 1480, area: station_hall, actions: [ carry_bags, wait_sit ] }
+  - { id: station_edge, at: 2330, area: platform, actions: [ train_watch ] }
+  - { id: station_sign, at: 2870, area: platform, actions: [ train_watch, letter ] }
+
+npcs:
+  - id: station_boiler
+    name: 烧开水的
+    at: 210
+    slots: [ morning, am, pm, evening, night ]
+    lines:
+      childhood:
+        - 离远点儿，这龙头烫。
+      default:
+        - 泡面往左边排，灌壶往右边排。
+  - id: station_guard
+    name: 站台上的值班员
+    at: 2720
+    slots: [ morning, am, pm, evening, night ]
+    lines:
+      childhood:
+        - 白线后头站着。对，再退一步。
+      teen:
+        - 送人的？车还有五分钟。
+      young:
+        - 上车的往前走，前头车厢空。
+      default:
+        - 现在的车不等人，早点进站。
+
+art: |
+  高顶子的售票厅，墨绿墙裙，三扇圆顶高窗；一号窗口卖硬座站票，二号窗口卖卧铺软席，当中一只大钟。车次牌上五趟车。
+  长椅边上堆着蛇皮袋和扁担，另一头立着带轮子的皮箱。站台上铸铁柱子、花边雨棚、白线，绿皮车一溜停着：
+  这头车厢窗户里挤满了人，那头挂着白窗帘，窗台上摆着花瓶。

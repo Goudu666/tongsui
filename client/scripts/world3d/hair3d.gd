@@ -34,7 +34,9 @@ func detail(px: float) -> void:
 func step(delta: float, head: Transform3D, wind: Vector3) -> void:
 	var dt := clampf(delta, 0.0001, 0.05)
 	var pull := Vector3.ZERO
-	if _was.is_finite() and _was.distance_to(head.origin) < 0.6:
+	if delta > 0.12:
+		_vel = Vector3.ZERO      # 卡了一大下：这一帧头挪了多远说明不了多快，不甩。不然前头的头发全飞到脑后，露出光头
+	elif _was.is_finite() and _was.distance_to(head.origin) < 0.6:
 		var v := (head.origin - _was) / dt
 		pull = -((v - _vel) / dt).limit_length(14.0) / 9.8      # 头往前冲，头发往后甩
 		_vel = _vel.lerp(v, 1.0 - exp(-dt * 25.0))

@@ -325,6 +325,13 @@ func _game(shots: Array) -> void:
 			if zoomed:
 				_zoom_on(w, zoom0 * float(s.zoom), me.position + (s.get("look", Vector2.ZERO) as Vector2))
 			await process_frame
+		# 软件渲染一秒画不满一帧：人的动作、头发另外走够两秒半，不然定格在半道上（头发还飞在脑后）
+		if st != null and st.active():
+			for i in 50:
+				st._sync_actors(0.05)
+				for f: Node3D in st.figures.values():
+					f.animate(0.05)
+			await process_frame
 		var extra := {}
 		if st != null and st.active() and not hud:
 			extra = rig.marks(Vector2(root.size))

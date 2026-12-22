@@ -10,6 +10,7 @@ const CUFF := 0.30                    ## 裤脚贴着腿，只荡一点
 const SKIRT := 3                      ## 裙子、裤子的颜色格
 
 var mat: ShaderMaterial
+var long := 0.0                       ## 裙子从腰头到下摆多长
 var thick := 0.0                      ## 裙子底下的大腿多粗；零是没穿裙子
 var _at := {"coat": Spring.new(), "l": Spring.new(), "r": Spring.new()}
 
@@ -41,6 +42,16 @@ static func is_skirt(mesh: Mesh) -> bool:
 	return false
 
 
+## 裙子从腰头到下摆多长（b 通道存的是离腰头多远，单位米）
+static func skirt_length(mesh: Mesh) -> float:
+	var long := 0.0
+	for i in mesh.get_surface_count():
+		for c: Color in mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]:
+			if int(c.r * 16.0) == SKIRT:
+				long = maxf(long, c.b)
+	return long
+
+
 ## 坐下、蹲下，裙子搭在大腿上：hip、knee 是左右两条大腿的两头，人自己的坐标
 func drape(hip: PackedVector3Array, knee: PackedVector3Array) -> void:
 	if thick <= 0.0:
@@ -52,6 +63,7 @@ func drape(hip: PackedVector3Array, knee: PackedVector3Array) -> void:
 		_feed("lap_knee_" + side, Vector4(knee[i].x, knee[i].y, knee[i].z, thick))
 		flat[i] = smoothstep(0.45, 0.85, 1.0 - (hip[i] - knee[i]).normalized().y)
 	_feed("lap", flat)
+	_feed("lap_len", long)
 	_feed("lap_seat", minf(hip[0].y, hip[1].y) - thick * 1.2)
 
 

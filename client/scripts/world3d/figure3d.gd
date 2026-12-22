@@ -82,8 +82,9 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		_assemble(model)
 	_layers(self)
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
-	if muscles != null and role == "qing" and stage == "young":
-		muscles.calm = 0.5
+	if muscles != null:
+		muscles.calm = (0.2 if stage == "childhood" else 0.5) if role == "qing" else 0.0
+		muscles.narrow = 0.45 if stage in ["middle", "old"] else 1.0
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）
@@ -275,6 +276,7 @@ func _assemble_human(m: Dictionary) -> void:
 		for q: Array in m.parts:
 			if str(q[0]) == "cloth" and Hem.is_skirt(q[1]):
 				hem.thick = float(_spec.leg_r) + 0.004
+				hem.long = Hem.skirt_length(q[1])
 
 
 func _wear_hair(h: Dictionary) -> void:

@@ -700,6 +700,9 @@ func _sync_actors(delta: float) -> void:
 		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
 		q.mate = m.position if near else Vector3.INF
 		m.mate = q.position if near else Vector3.INF
+		var both: bool = near and q.loop != "" and m.loop != "" and not (q.walking or m.walking or q.asleep or m.asleep)
+		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
+		m.duo_t = q.duo_t
 	_sync_ball()
 	_sync_umbrella(delta)
 

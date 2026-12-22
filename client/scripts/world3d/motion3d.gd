@@ -84,6 +84,7 @@ var _upright: Variant = null  ## 上身没探出去之前，腰的朝向
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
+const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
 var _acting: RefCounted = null   ## 主角青年时一套一套的表演（acting3d.gd）
 var _crisp := false              ## 这会儿演的是定好了时间的关键姿势，弹簧跟紧，别把节奏抹平
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
@@ -883,7 +884,7 @@ func _act(p: Dictionary, what: String, t: float, face_dir: int) -> void:
 
 func _actor() -> Acting:
 	if _acting == null:
-		_acting = Acting.new(self)
+		_acting = ActingTeen.new(self) if stage == "teen" else Acting.new(self)
 	return _acting
 
 
@@ -977,7 +978,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 
 
 func _styled() -> bool:
-	return muscles != null and stage == "young" and role != "folk"
+	return muscles != null and stage in ["young", "teen"] and role != "folk"
 
 
 ## 走路里的性格，叠在步子上头：阿蘅抬着下巴、手腕拖在后头；小满含着胸、低一点头，肩膀跟着步子左右晃。
@@ -1363,6 +1364,8 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	var swing := 0.0
 	if foot_y > 0.02 or stage == "childhood":
 		swing = sin(loop_t * 2.6) * 0.055 * height
+	# 姑娘家坐着两膝并拢，裙子也就搭得住；男的往外敞着
+	var knees := 0.24 if not girl else (-0.16 if stage in ["teen", "young", "middle"] else 0.04)
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"
 		var tuck := 0.0
@@ -1370,7 +1373,7 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 			tuck = -0.03 * height if sg > 0.0 else 0.0   # 一只脚往后收一点，两条腿不并成一块
 		elif not girl and stage in ["teen", "young"]:
 			tuck = 0.05 * height if sg > 0.0 else -0.05 * height
-		_leg_ik(p, n, sg, Vector3(sg * hh * gap, s.ankle + foot_y, fz + tuck + swing * sg), 0.0, 0.04 if girl else 0.24)
+		_leg_ik(p, n, sg, Vector3(sg * hh * gap, s.ankle + foot_y, fz + tuck + swing * sg), 0.0, knees)
 	p.spine = (p.spine as Vector3) + Vector3(0.10, 0, 0)
 	if not arms:
 		return

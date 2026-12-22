@@ -1,5 +1,5 @@
 extends RefCounted
-## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过。先摆关键姿势，再定什么时候到、怎么到。
+## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过（少年时换一套姿势，见 acting_teen3d.gd）。先摆关键姿势，再定什么时候到、怎么到。
 ##   关键姿势（key pose）  每个姿势一眼认得出是谁、在干什么；一身只有一条动作线
 ##   先后（overlap）      眼睛先到，头、胯、胸、肩、肘、手腕依次跟上（LAG）；没有哪一下是全身一起到的
 ##   停顿（moving hold）  到位以后还慢慢往前送那么一点（CREEP），停住了也是活的
@@ -44,7 +44,7 @@ var _keys: Dictionary = {}
 
 
 static func knows(role: String, stage: String, what: String) -> bool:
-	return stage == "young" and PLAYS.has("%s_%s" % [role, what])
+	return stage in ["young", "teen"] and PLAYS.has("%s_%s" % [role, what])
 
 
 func _init(figure: Node3D) -> void:
@@ -442,7 +442,8 @@ func manner_face(p: Dictionary, lp: String, t: float) -> void:
 		p.round = maxf(float(p.get("round", 0.0)), 0.7 * on)
 	var g := _glance()
 	var side := _mate_side()
-	p.look = (p.look as Vector2).lerp(Vector2(0.62 * side, 0.10), g.eye).lerp(Vector2(-0.55 * side, 0.18), g.shy)
+	if p.has("look") or g.eye > 0.0 or g.shy > 0.0:
+		p.look = (p.get("look", Vector2.ZERO) as Vector2).lerp(Vector2(0.62 * side, 0.10), g.eye).lerp(Vector2(-0.55 * side, 0.18), g.shy)
 	p.flush = maxf(float(p.get("flush", 0.0)), 0.9 * float(g.shy) + 0.35 * float(g.warm))
 	p.brow_up = maxf(float(p.brow_up), 0.85 * float(g.shy) + 0.6 * float(g.eye))
 	p.smile = lerpf(float(p.smile), 0.95 if f.role == "mei" else 0.60, g.warm)

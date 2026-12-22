@@ -37,6 +37,7 @@ class Scalp:
     def __init__(s, v, t, body=None):
         from mathutils.bvhtree import BVHTree
         bvh = BVHTree.FromPolygons([tuple(x) for x in v.tolist()], [tuple(x) for x in t.tolist()])
+        s.bvh = bvh
         s.az, s.el = np.arange(-180, 180, 3.0), np.arange(-90, 91, 3.0)
         A, E = np.meshgrid(s.az, s.el, indexing="ij")
         D = ball(A, E)
@@ -69,6 +70,17 @@ class Scalp:
     def on(s, az, el, off=0.0):
         d = ball(np.asarray(az, float), np.asarray(el, float))
         return d * (s.rad(d) + off)[..., None]
+
+    def skin(s, az, el, off=0.0):
+        """正好在皮上（不抹平）。贴着皮的绒毛用这个，不然脖子和鬓角那里会埋进去；耳朵照旧让开。"""
+        d = ball(np.asarray(az, float), np.asarray(el, float))
+        soft = s.rad(d)
+        r = soft.copy()
+        for i in np.ndindex(soft.shape):
+            hit = s.bvh.ray_cast(tuple(d[i] * 4), tuple(-d[i]))
+            if hit[0] is not None:
+                r[i] = min(4 - hit[3], soft[i] + .05)
+        return d * (np.maximum(r, soft - .05) + off)[..., None]
 
     def normal(s, p):
         """头皮朝外的方向。"""
@@ -197,17 +209,17 @@ class Groom:
         return P * (1 - k) + L[i] * k
 
     # —— 铺成片
-    def cards(s, P, width, kind, roll=.2, arch=.16, cols=None, v=(0.0, 1.0), taper=.35, layer=.5, ao=1.0, body=None):
-        """一根一片。width 半宽；roll 顺着发丝拧多少（弧度，打乱）；arch 中间拱起来多少；v 取贴图的哪一段。"""
+    def cards(s, P, width, kind, roll=.2, arch=.16, cols=None, v=(0.0, 1.0), taper=.35, layer=.5, ao=1.0, body=None, out=None, hug=1.0, fat=None, melt=1.0):
+        """一根一片。melt 小于 1 根化开得慢；width 半宽；roll 顺着发丝拧多少（弧度，打乱）；arch 中间拱起来多少；v 取贴图的哪一段。"""
         N, S = P.shape[:2]
         cols = cols or (3 if kind == "full" else 2)
         width = np.broadcast_to(np.asarray(width, float), (N,))
         P = P.copy()
-        for k in range(1, S):  # 收绺以后可能又钻回皮底下，铺之前最后推一次
+        for k in range(1, S) if hug else ():  # 收绺以后可能又钻回皮底下，铺之前最后推一次
             P[:, k] = s.sc.push(P[:, k], (.042 if layer > .1 else .018) + width * .10)
         t = np.linspace(0, 1, S)
         tg = unit(np.gradient(P, axis=1))
-        nr = s.sc.normal(P.reshape(-1, 3)).reshape(P.shape)
+        nr = s.sc.normal(P.reshape(-1, 3)).reshape(P.shape) if out is None else out
         if body is not None:  # 垂到肩膀以下就不听头皮的了：片朝外
             k = ss(.7, 1.3, -P[..., 1])[..., None]
             flat = unit(P * np.array([1, 0, 1]) + np.array([0, 0, .15]))
@@ -218,9 +230,10 @@ class Groom:
         sd = side * np.cos(a) + out * np.sin(a)
         up = out * np.cos(a) - side * np.sin(a)
         prof = np.clip(.62 + .38 * ss(0, .22, t), 0, 1) * (1 - taper * ss(.45, 1, t))
+        prof = np.broadcast_to(prof, (N, S)) if fat is None else np.minimum(prof, fat)
         x = np.linspace(-1, 1, cols)
-        V = P[:, :, None] + sd[:, :, None] * (x[None, None, :, None] * width[:, None, None, None] * prof[None, :, None, None])
-        V = V + up[:, :, None] * ((1 - x ** 2)[None, None, :, None] * arch * width[:, None, None, None] * prof[None, :, None, None])
+        V = P[:, :, None] + sd[:, :, None] * (x[None, None, :, None] * width[:, None, None, None] * prof[:, :, None, None])
+        V = V + up[:, :, None] * ((1 - x ** 2)[None, None, :, None] * arch * width[:, None, None, None] * prof[:, :, None, None])
         nn = unit(nr[:, :, None] * .62 + up[:, :, None] * .38 + sd[:, :, None] * (x * .30)[None, None, :, None])
         lanes = np.array(strands.of(kind))
         pick = lanes[s.r.integers(0, len(lanes), N)]
@@ -236,30 +249,150 @@ class Groom:
         f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
         f = (f[None] + (np.arange(N) * S * cols)[:, None, None]).reshape(-1, 3)
         rnd = np.broadcast_to(s.r.random(N)[:, None, None], (N, S, cols))
-        long = np.broadcast_to(np.cumsum(np.concatenate([np.zeros((N, 1)), np.linalg.norm(np.diff(P, axis=1), axis=-1)], 1), 1)[:, :, None], (N, S, cols))
+        long = np.broadcast_to(np.cumsum(np.concatenate([np.zeros((N, 1)), np.linalg.norm(np.diff(P, axis=1), axis=-1)], 1), 1)[:, :, None], (N, S, cols)) * melt
         tt = np.broadcast_to(t[None, :, None], (N, S, cols))
         T = np.broadcast_to(tg[:, :, None], V.shape)
         s.parts.append(dict(v=V.reshape(-1, 3), n=nn.reshape(-1, 3), t=f, tan=T.reshape(-1, 3), uv=np.stack([U, W], -1).reshape(-1, 2),
                             uv2=np.stack([rnd, long], -1).reshape(-1, 2), tt=tt.reshape(-1), layer=np.full(V[..., 0].size, layer), ao=np.full(V[..., 0].size, ao)))
 
     # —— 贴头皮的底：上头是实的，到发际线换成绒毛
-    def cap(s, off=.026, band=9.0, around=22, seam=None):
-        """上头借实发片的丝从发旋往四面铺，发际线那一圈换绒毛那条贴图，越往下越稀。seam(az) 可以给分缝留一道浅的头皮。"""
-        C = 49
+    def cap(s, off=.026, band=9.0, around=22):
+        """上头借实发片的丝从发旋往四面铺，发际线那一圈换绒毛那条贴图，越往下越稀。band(az) 是这一圈有几度宽：
+        额头窄，鬓角和后颈宽，推子推过的那种一点点淡进皮肤里（fade）。"""
+        C = 73
         az = np.linspace(-180, 180, C)
         lo = s.line(az)
+        band = np.broadcast_to(band(az) if callable(band) else band, (C,))
         l0, l1 = strands.of("full")[0]
-        for up, solid in ((0, True), (.008, False)):
-            rows, uv = [], []
-            for u in np.linspace(0, 1, 7):
-                rows.append(s.sc.on(az, 89.5 + (lo + band * .45 - 89.5) * u, off * (1 - .35 * u) + up))
-                uv.append(np.stack([(az + 180) / 360 * around, np.full(C, strands.LOW + .010)], 1) if solid else np.stack([np.where(np.arange(C) % 2, l0, l1), np.full(C, .06 + .40 * u)], 1))
-            s._grid(rows, uv, .60 if solid else .90, .0 if solid else .45)
         rows, uv = [], []
-        for u in (0, .35, .7, 1.0):
-            rows.append(s.sc.on(az, lo + band * .45 - band * u + (1.0 if u == 0 else 0), off * .65 * (1 - u) + .005))
-            uv.append(np.stack([(az + 180) / 360 * around, np.full(C, strands.LOW + .010 + (.985 - strands.LOW - .010) * u)], 1))
-        s._grid(rows, uv, .85)
+        for u in np.linspace(0, 1, 9):
+            rows.append(s.sc.skin(az, 89.5 + (lo + band * .55 - 89.5) * u, off * (1 - .35 * u) + .008))
+            uv.append(np.stack([np.where(np.arange(C) % 2, l0, l1), np.full(C, .06 + .40 * u)], 1))
+        s._grid(rows, uv, .90, .45)
+        # 实底：到了发际线那一圈慢慢变透，uv2.y 写成负的就是透了几成
+        rows, uv, thin = [], [], []
+        for u in np.linspace(0, 1, 12):
+            rows.append(s.sc.skin(az, 89.5 + (lo + band * .60 - 89.5) * u, off * (1 - .35 * u)))
+            thin.append(np.zeros(C))
+        for u in np.linspace(0, 1, 7)[1:]:
+            rows.append(s.sc.skin(az, lo + band * .60 - band * 1.10 * u, off * .65 * (1 - u) + .006))
+            thin.append(np.full(C, -(u ** .65)))
+        uv = [np.stack([(az + 180) / 360 * 4, np.full(C, strands.LOW + .010)], 1) for _ in rows]
+        s._grid(rows, uv, .70, np.concatenate(thin))
+        for k, lift in ((0, .007), (1, .013)):  # 绒毛铺两层，错开，也跟着越往下越透
+            rows, uv, thin = [], [], []
+            for u in np.linspace(0, 1, 6):
+                rows.append(s.sc.skin(az, lo + band * .55 - band * u * (1 - .15 * k) + (1.2 if u == 0 else 0), off * .55 * (1 - u) + lift))
+                uv.append(np.stack([(az + 180) / 360 * around * (1 + .3 * k) + .37 * k, np.full(C, strands.LOW + .010 + (.985 - strands.LOW - .010) * u)], 1))
+                thin.append(-np.clip(.15 + .30 * k + u * .75, 0, 1) * ss(6, 16, band))
+            s._grid(rows, uv, .85, np.concatenate(thin))
+
+    def seam(s, pts, width=.030, off=.036):
+        """头缝：分开的地方露一线头皮。pts 是缝经过的 (az, el)，中间那一列的顶点色 a 是 0，着色器在那里换成头皮的颜色，往两边化进发根。"""
+        P = s.sc.on(*np.array(pts, float).T, off)
+        u = np.linspace(0, 1, 15)
+        P = np.stack([np.interp(u, np.linspace(0, 1, len(P)), P[:, c]) for c in range(3)], 1)
+        a, e = azel(P)
+        P = s.sc.on(a, e, off)
+        n = s.sc.normal(P)
+        sd = unit(np.cross(unit(np.gradient(P, axis=0)), n))
+        w = width * np.sin(np.clip(.12 + u * .95, 0, 1) * np.pi) ** .5
+        rows = [P + sd * (w * k)[:, None] - n * abs(k) * .012 for k in (-1, -.4, .4, 1)]
+        uv = [np.stack([u * 3 + k, np.full(15, strands.LOW + .010)], 1) for k in range(4)]
+        s._grid(rows, uv, .8)
+        m = np.zeros((4, 15))
+        m[1:3] = np.sin(np.clip(u * 1.02, 0, 1) * np.pi)[None] ** .4
+        s.parts[-1]["skin"] = m.reshape(-1)
+
+    # —— 顺着领路的发丝织：整头的大形先定死，所有的发片都长在同一张顺滑的面上
+    def loom(s, guides, sd=1):
+        """guides：从前往后一排领路的发丝（guide hair），每根是一串点：(az, el, off) 是头上的方位和离头皮多高，
+        (x, y, z, 1) 是直接给位置（垂到下巴以下就用这个）。相邻两根之间顺滑地过渡，返回一个能取任意一根的函数。
+        sd=-1 照镜子。"""
+        from scipy.interpolate import PchipInterpolator, CubicSpline
+        K = []
+        for g in guides:
+            # 分缝边上垫高的那点收一收：两边拱得太高，正面看头顶会裂成两瓣
+            g = [p if len(p) == 4 else (p[0], p[1], max(p[2] * (1 - .34 * float(ss(38, 56, p[1]))), .045 if j == 0 else 0)) for j, p in enumerate(g)]
+            q = np.array([p[:3] if len(p) == 4 else s.sc.on(*[np.array([x], float) for x in p])[0] for p in g], float)
+            d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+            K.append(PchipInterpolator(d / d[-1], q, axis=0)(np.linspace(0, 1, 49)))
+        K = np.array(K) * np.array([sd, 1, 1])
+        for _ in range(10):
+            K[:, 1:-1] = K[:, 1:-1] * .5 + (K[:, :-2] + K[:, 2:]) * .25
+        S = PchipInterpolator(np.linspace(0, 1, len(K)), K, axis=0)(np.linspace(0, 1, 97))
+        T = PchipInterpolator(np.linspace(0, 1, 49), S, axis=1)
+
+        def at(u, t):
+            """u (N,)：前后哪一根；t (N, S)：走到几成。"""
+            i = np.clip(u, 0, 1) * 96
+            i0 = np.minimum(i.astype(int), 95)
+            f = (i - i0)[:, None, None]
+            k = np.clip(t, 0, 1) * 48
+            k0 = np.minimum(k.astype(int), 47)
+            g = (k - k0)[..., None]
+            n = i0[:, None]
+            a = S[n, k0] * (1 - g) + S[n, k0 + 1] * g
+            b = S[n + 1, k0] * (1 - g) + S[n + 1, k0 + 1] * g
+            return a * (1 - f) + b * f
+
+        def face(u, t):
+            """这张面在这里朝哪儿。"""
+            h = .02
+            a = at(np.clip(u + h, 0, 1), t) - at(np.clip(u - h, 0, 1), t)
+            b = at(u, np.clip(t + h, 0, 1)) - at(u, np.clip(t - h, 0, 1))
+            n = unit(np.cross(a, b))
+            o = at(u, t) * np.array([1, .35, 1])
+            return n * np.where((n * o).sum(-1, keepdims=True) < 0, -1, 1)
+        return at, face
+
+    def weave(s, field, locks, n, kind, w, up=.0, layer=.5, gather=.6, cut=(.92, 1.0), roll=.12, wave=0.0, curl=0.0, steps=12, span=(0, 1), start=0.0, taper=.3, loose=.0, round_=.55, gap=.04, v=(0.0, 1.0)):
+        """在 loom 的面上铺一层发片。locks 是一绺一绺的（见 bundle）：同一绺的片往一处收、一样长、一起弯。
+        up 垫高多少；gather 收得多紧；cut 走到几成长（短的在外头就是层次）；curl 发梢往里扣；loose 不听话的程度。"""
+        at, face = field
+        r = s.r
+        u = span[0] + (span[1] - span[0]) * (np.arange(n) + r.uniform(.1, .9, n)) / n
+        c = locks["at"]
+        k = np.abs(u[:, None] - c[None]).argmin(1)
+        wide = locks["wide"][k]
+        # 头顶弯得急，段密一点；中间直的省着用；发梢要打弯，再密一点
+        x = np.linspace(0, 1, 101)
+        q = np.cumsum(1.7 - 1.1 * ss(.25, .50, x) + .7 * ss(.68, .85, x))
+        q = np.interp(np.linspace(0, 1, steps), (q - q[0]) / (q[-1] - q[0]), x)[None]
+        end = locks["end"][k] * r.uniform(*cut, n)
+        t = start + (end[:, None] - start) * q
+        g = gather * ss(.12, .95, t)
+        uu = u[:, None] + (c[k] - u)[:, None] * g
+        P = np.stack([at(uu[:, j], t[:, j:j + 1])[:, 0] for j in range(steps)], 1)
+        O = np.stack([face(uu[:, j], t[:, j:j + 1])[:, 0] for j in range(steps)], 1)
+        side = unit(np.cross(unit(np.gradient(P, axis=1)), O))
+        ph = locks["phase"][k][:, None]
+        lift = up + locks["up"][k][:, None] * ss(.10, .55, t)
+        free = ss(.55, 1.1, -P[..., 1])  # 垂到下巴以下才有地方往里扣
+        d = lift * ss(0, .14, t) + wave * np.sin(t * 9.5 + ph) * ss(.35, .7, t) - curl * ss(.66, 1.0, q) ** 1.6 * locks["curl"][k][:, None] * free
+        z = wave * .8 * np.cos(t * 9.5 + ph) * ss(.35, .7, t) + r.normal(0, 1, (n, 1)) * loose * ss(.3, 1, t)
+        P = P + O * d[..., None] + side * z[..., None]
+        for j in range(1, steps):
+            P[:, j] = s.sc.push(P[:, j], np.full(n, gap) + up * .8)
+        P[:, 2:-1] = P[:, 2:-1] * .5 + (P[:, 1:-2] + P[:, 3:]) * .25
+        for j in range(3, steps):  # 顺过以后脸颊那里又会陷进去一点，再让开
+            P[:, j] = s.sc.push(P[:, j], np.full(n, gap) + .03 + up * .8)
+        # 一绺是圆的：靠边的片朝两边歪，光才分得出一绺一绺
+        lean = np.clip((u - c[k]) / wide, -1, 1)[:, None] * ss(.05, .4, t)
+        O = unit(O + side * (lean * round_ * locks["turn"])[..., None])
+        # 领路的发丝挤在一处的地方（分缝、发旋），片也跟着窄，不然一堆宽片叉在一起
+        h = .5 / n * (span[1] - span[0])
+        room = np.stack([np.linalg.norm(at(np.clip(u + h, 0, 1), t[:, j:j + 1])[:, 0] - at(np.clip(u - h, 0, 1), t[:, j:j + 1])[:, 0], axis=-1) for j in range(steps)], 1)
+        fat = np.clip(.16 + 1.5 * room / w, .16, 1)
+        s.cards(P, w * r.uniform(.85, 1.15, n), kind, roll, arch=.12, layer=layer, taper=taper, out=O, hug=0, fat=fat, v=v)
+
+    def bundle(s, at, end=1.0, up=.02, jit=.05, turn=1):
+        """分绺：at 每一绺的中线在前后哪儿（0 到 1），end 每一绺多长，up 高低错开多少。"""
+        at = np.sort(np.asarray(at, float))
+        n = len(at)
+        gap = np.gradient(at) if n > 1 else np.ones(1)
+        return dict(at=at, wide=np.maximum(gap * .5, 1e-3), end=np.clip(np.broadcast_to(end, (n,)) * (1 + s.r.uniform(-jit, jit, n)), .2, 1.0), up=s.r.uniform(-up, up, n),
+                    phase=s.r.uniform(0, 1.6, n) + at * 5, curl=s.r.uniform(.6, 1.2, n), turn=turn)
 
     def _grid(s, rows, uv, ao, long=0.0):
         p = np.array(rows)
@@ -268,7 +401,7 @@ class Groom:
         q = np.stack([i, i + C, i + C + 1, i + 1], -1).reshape(-1, 4)
         f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
         pv = p.reshape(-1, 3)
-        s.parts.append(dict(v=pv, n=s.sc.normal(pv), t=f, tan=unit(np.gradient(p, axis=0)).reshape(-1, 3), uv=np.vstack(uv), uv2=np.stack([np.full(len(pv), .5), np.full(len(pv), long)], 1),
+        s.parts.append(dict(v=pv, n=s.sc.normal(pv), t=f, tan=unit(np.gradient(p, axis=0)).reshape(-1, 3), uv=np.vstack(uv), uv2=np.stack([np.full(len(pv), .5), np.broadcast_to(long, (len(pv),))], 1),
                             tt=np.full(len(pv), .25), layer=np.zeros(len(pv)), ao=np.full(len(pv), ao)))
 
     def done(s):
@@ -279,6 +412,7 @@ class Groom:
         for p in s.parts:
             T.append(p["t"] + base)
             base += len(p["v"])
+        skin = np.concatenate([p.get("skin", np.zeros(len(p["v"]))) for p in s.parts])
         for k in ("v", "n", "tan", "uv", "uv2", "tt", "layer", "ao"):
             m[k] = np.concatenate([p[k] for p in s.parts]).astype(np.float32)
         m["t"] = np.vstack(T)
@@ -290,7 +424,7 @@ class Groom:
             h = (m["v"][q] - m["v"][i]) @ dome[i]
             occ[i] = np.clip((h - .012) / .05, 0, 1).sum() / 26.0
         ao = m["ao"] * (1 - .68 * np.clip(occ, 0, 1))
-        m["col"] = np.stack([ao, m["tt"], m["layer"], np.ones(len(ao))], 1).astype(np.float32)
+        m["col"] = np.stack([ao, m["tt"], m["layer"], 1 - skin], 1).astype(np.float32)
         return m
 
 
@@ -299,8 +433,11 @@ class Groom:
 def hairline(front=52, temple=34, burn=-8, ear=6, nape=-34):
     """发际线的高度（度）。额头、太阳穴、鬓角、耳朵上头、后颈。"""
     def f(az):
-        a = np.abs((np.asarray(az, float) + 180) % 360 - 180)
-        return np.interp(a, [0, 22, 42, 54, 63, 74, 93, 103, 119, 130, 146, 180], [front, front + 1, front - 4, temple, temple * .45, burn, burn, ear, ear - 6, nape * .6, nape, nape])
+        y = 0
+        for d in (-7, -3.5, 0, 3.5, 7):  # 真人的发际线没有折角
+            a = np.abs((np.asarray(az, float) + d + 180) % 360 - 180)
+            y = y + np.interp(a, [0, 22, 42, 54, 61, 65, 74, 79, 99, 105, 116, 138, 180], [front, front + 1, front - 4, temple, temple * .45, burn, burn, ear, ear, ear - 18, nape * .72, nape, nape]) / 5
+        return y
     return f
 
 
@@ -317,151 +454,81 @@ def fuzz(g, n, comb, lo=.12, hi=.30, band=6, side=88):
 
 
 def boy_young(sc, seed=3):
-    """小满二十来岁：偏分的中短发，头顶蓬、两边收，刘海从分缝斜着落到眉毛上头，鬓角到耳朵中间，后颈推短。"""
-    g = Groom(sc, hairline(front=50, temple=33, burn=-12, ear=8, nape=-36), seed)
+    """小满二十来岁：三七分，刘海从分缝拱起来，分几大束斜着扫过额头，梢在眉尾往里勾（逗号刘海）；
+    头顶顺、不炸；两边和后颈推短，淡进皮肤里（two-block + taper fade）。"""
+    g = Groom(sc, hairline(front=51, temple=36, burn=-16, ear=6, nape=-38), seed)
     r = g.r
-    g.cap()
-    whorl = sc.on(170., 66.)
-    part = 26.0  # 分缝在他左边，度
-
-    def comb(az, el):
-        p = sc.on(az, el)
-        d = away(p, whorl)
-        top = ss(18, 48, el) * (1 - ss(60, 118, np.abs(az)))
-        sd = np.where(az > part, 1.0, -1.0)
-        f = np.stack([sd * .75, np.full(len(p), .10), np.full(len(p), .70)], 1)
-        d = d * (1 - top)[:, None] + f * top[:, None]
-        k = ss(50, 80, np.abs(az)) * (1 - ss(150, 178, np.abs(az)))
-        d = d + np.stack([np.zeros(len(p)), -.55 * k, -.35 * k * (el < 40)], 1)
-        return unit(d + r.normal(0, .09, d.shape))
-
-    def length(az, el):
-        a = np.abs(az)
-        front = np.interp(el, [20, 50, 75, 90], [.70, 1.10, 1.35, 1.35])
-        side = np.interp(el, [-12, 5, 25, 45, 75], [.15, .22, .38, .72, 1.25])
-        back = np.interp(el, [-36, -20, 0, 25, 50, 75], [.13, .22, .42, .70, .98, 1.25])
-        k1, k2 = ss(42, 66, a), ss(95, 130, a)
-        return (front * (1 - k1) + side * k1) * (1 - k2) + back * k2
-
-    def layer(n, kind, w, off, rise, lift, roll, k=1.0, keep=None, am=.45, lay=.5, stiff=.62, jit=.12, low=0.0):
-        az, el = g.roots(n, keep, low=low)
-        L = length(az, el) * k * r.uniform(1 - jit, 1 + jit, len(az))
-        top = ss(25, 60, el) * (1 - ss(80, 150, np.abs(az)) * .5)
-        P = g.grow(az, el, comb(az, el), L, off * (.35 + .65 * ss(-20, 40, el)), rise * (.08 + .92 * ss(5, 60, el)), lift * (.08 + 1.1 * top), stiff * (.7 + .5 * top), steps=10 if kind != "full" else 9, cling=.75 * (1 - top) + .10,
-                   bend=lambda t, p, d: r.normal(0, .30, p.shape))
-        P = g.clump(P, r.choice(len(P), max(3, len(P) // 6), False), am)
-        g.cards(P, w * (.42 + .58 * ss(.15, .75, L)) * r.uniform(.8, 1.2, len(az)), kind, roll, layer=lay)
-
-    def under(a, e):  # 刘海另外梳，这里让开
-        return ~((np.abs(a) < 44) & (e < 66))
-    layer(170, "full", .115, .020, .090, .35, .12, lay=.2, k=1.0, am=.30, keep=under)
-    layer(130, "full", .095, .040, .150, .65, .25, lay=.5, am=.50, low=6, keep=under)
-    layer(150, "mid", .080, .050, .180, .80, .40, lay=.75, am=.60, k=1.04, low=4, keep=under)
-    layer(90, "thin", .070, .060, .200, .90, .55, lay=1.0, am=.35, k=1.05, keep=under)
-    layer(26, "fly", .065, .060, .200, .80, .7, lay=1.0, am=.0, k=.95, jit=.3, keep=lambda a, e: (e < 66) & under(a, e))
-    # 两鬓、后颈：短、贴、往下，一根根压着，推子推过似的
-    for n, kind, w in ((90, "mid", .050), (90, "thin", .045)):
-        az, el = g.roots(n, lambda a, e: (np.abs(a) > 60) & (e < 14) & (np.abs(np.abs(a) - 106) > 22), low=-2)
-        P = g.grow(az, el, comb(az, el) * np.array([.4, 1, 1]) + np.array([0, -.8, -.25]), r.uniform(.16, .30, len(az)), .014, .014, .05, .4, steps=5, cling=.6)
-        g.cards(P, w, kind, .25, layer=.6, v=(.25, 1.0))
-    # 刘海：从分缝起，先往上拱，再斜着落下来
-    for n, kind, w, off, roll, lay in ((60, "full", .095, .0, .15, .5), (56, "mid", .078, .03, .35, .8), (36, "thin", .070, .05, .5, 1.0)):
-        big = r.random(n) < .66
-        x = np.where(big, r.uniform(-46, part + 4, n), r.uniform(part - 4, 48, n))
-        e0 = np.where(np.abs(x) > 34, r.uniform(48, 66, n), r.uniform(51, 74, n))
-        go = np.where(big, -1.0, 1.0)
-        reach = 5 + np.where(big, 25, 14) * ss(0, 26, np.abs(x - part))
-        tip = np.where(big, 15 + 5 * ss(-10, 26, x) - 6 * ss(-20, -46, -np.abs(x)), 12) + r.normal(-2, 5.0, n)
-        tip = np.where(np.abs(x + go * reach) > 48, tip - 10, tip)
-        o = off + r.uniform(0, .03, n)
-        P = g.along([(x, e0, -.01), (x + go * reach * .22, e0 + 3, .11 + o), (x + go * reach * .58, (e0 + tip) / 2 + 9, .145 + o), (x + go * reach * .88, tip + 13, .10 + o * .8), (x + go * reach, tip, .055 + o * .5)], steps=9, mess=.022)
-        P = g.clump(P, r.choice(n, max(4, n // 5), False), .55, .35)
-        g.cards(P, w * r.uniform(.8, 1.2, n), kind, roll, layer=lay)
-    fuzz(g, 80, comb)
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 58, 68, 76, 100, 108, 122, 140, 180], [5, 7, 12, 20, 9, 9, 16, 26, 30, 30]))
+    g.seam([(22, 54), (25, 64), (30, 72), (50, 79)], .026)
+    back = [(176, 72, .02), (180, 60, .15), (180, 42, .17), (180, 20, .16), (180, -2, .10), (180, -20, .05)]
+    right = [
+        [(20, 53, .02), (16, 55, .11), (13, 45, .21), (7, 29, .22), (-2, 14, .18), (-12, 4, .12), (-17, -1, .10)],
+        [(21, 59, .02), (11, 65, .16), (-3, 54, .25), (-18, 36, .24), (-31, 19, .18), (-40, 6, .11), (-42, -2, .08)],
+        [(22, 64, .02), (-4, 74, .18), (-34, 62, .25), (-52, 42, .21), (-61, 25, .14), (-64, 10, .07)],
+        [(23, 67, .02), (-14, 77, .21), (-54, 62, .24), (-70, 42, .20), (-77, 26, .13), (-79, 14, .07)],
+        [(34, 76, .02), (-72, 78, .20), (-90, 58, .22), (-97, 38, .18), (-101, 24, .12), (-103, 14, .07)],
+        [(110, 81, .02), (-130, 73, .18), (-124, 52, .20), (-126, 30, .17), (-128, 10, .11), (-130, -4, .06)],
+        [(168, 75, .02), (-156, 64, .16), (-152, 45, .18), (-152, 22, .16), (-153, 0, .10), (-154, -17, .05)],
+        back]
+    left = [
+        [(25, 55, .02), (29, 57, .10), (35, 47, .16), (42, 32, .15), (49, 18, .10), (52, 7, .05)],
+        [(27, 60, .02), (38, 63, .16), (54, 53, .20), (66, 37, .17), (72, 23, .11), (73, 11, .06)],
+        [(30, 67, .02), (52, 70, .18), (72, 56, .21), (83, 38, .17), (88, 25, .12), (90, 14, .07)],
+        [(46, 76, .02), (82, 72, .18), (96, 54, .20), (103, 36, .17), (107, 22, .12), (109, 12, .07)],
+        [(130, 79, .02), (126, 69, .17), (125, 50, .19), (128, 29, .17), (130, 10, .11), (132, -4, .06)],
+        [(172, 75, .02), (156, 63, .16), (153, 45, .18), (153, 22, .16), (154, 0, .10), (155, -17, .05)],
+        back]
+    for sd, guides, front in ((-1, right, (.03, .11, .20, .30)), (1, left, (.05, .16, .28))):
+        f = g.loom(guides)
+        rest = np.linspace(front[-1] + .10, .97, 8 if sd < 0 else 8)
+        lk = g.bundle(np.concatenate([front, rest]), up=.028, jit=.06, turn=1)
+        g.weave(f, lk, 30, "full", .150, 0, .2, gather=.30, cut=(.86, .92), steps=11, taper=.35)
+        g.weave(f, lk, 44, "full", .110, .025, .5, gather=.80, cut=(.93, 1.0), steps=12, taper=.45, loose=.010)
+        g.weave(f, lk, 44, "mid", .085, .045, .75, gather=.84, cut=(.88, 1.03), roll=.22, steps=10, taper=.5, loose=.018)
+        g.weave(f, lk, 22, "thin", .070, .060, 1.0, gather=.55, cut=(.80, 1.05), roll=.4, steps=9, loose=.035)
+        g.weave(f, lk, 7, "fly", .080, .075, 1.0, gather=.2, cut=(.8, 1.1), roll=.6, steps=9, loose=.06)
+    # 两鬓、后颈：压在头顶那层底下的短发，一根根顺着往下，停在推子推过的那圈边上
+    for n, kind, w, stop in ((90, "full", .075, 9), (80, "mid", .060, 3), (60, "thin", .050, -2)):
+        az, el = g.roots(n, lambda a, e: (np.abs(a) > 58) & (e < np.where(np.abs(a) > 118, 22, 44)) & (e > g.line(a) + 10), low=0)
+        L = np.clip((el - g.line(az) - stop) * .021, .12, .85) * r.uniform(.8, 1.1, n)
+        d = np.stack([np.zeros(n), np.full(n, -1.0), -.35 * (np.abs(az) < 122)], 1) + r.normal(0, .06, (n, 3))
+        P = g.grow(az, el, d, L, .014, .012, .03, .5, steps=7, cling=.6)
+        g.cards(P, w, kind, .10, layer=.6, v=(.1, 1.0), taper=.5, melt=.42)
     return g.done()
 
 
 def girl_young(sc, seed=5):
-    """阿蘅二十来岁：长到胸口的头发，偏一点的分缝，八字刘海从额头两边弯到颧骨，发梢往里带一个弯。"""
-    part = 7.0
-    g = Groom(sc, hairline(front=49, temple=37, burn=-4, ear=4, nape=-36), seed)
+    """阿蘅二十来岁：过锁骨的层次长发，偏一点的分缝；八字刘海成束，从额头中间弯出去，贴着颧骨收住脸；
+    外层短、里层长，走一道缓的弯，发梢往里扣。"""
+    g = Groom(sc, hairline(front=51, temple=38, burn=-4, ear=4, nape=-36), seed)
     r = g.r
-    g.cap()
-    crown = sc.on(178., 84.)
-
-    def comb(az, el):
-        p = sc.on(az, el)
-        sd = np.where((az > part) | (p[:, 0] > .12), 1.0, -1.0)
-        side = ss(.15, .8, np.abs(p[:, 0]))
-        f = np.stack([sd, .10 - 1.3 * side, -.25 - .45 * ss(.1, .7, p[:, 2])], 1)
-        b = away(p, crown) + np.array([0, -.4, -.1])
-        k = ss(105, 150, np.abs(az))[:, None]
-        return unit(f * (1 - k) + b * k + r.normal(0, .05, p.shape))
-
-    def hang(az, amp):
-        """往下垂的那一路：带一点弯；到肩膀上，靠前的往胸前走，靠后的往背后走，不在肩头上支棱。"""
-        ph = r.uniform(0, 1.2, len(az)) + np.sign(az) * .8
-        ahead = np.abs(az) < 74 + r.normal(0, 8, len(az))
-
-        def bend(t, p, d):
-            o = unit(p * np.array([1, 0, 1]))
-            s1 = np.sin(t * 9 + ph)[:, None]
-            k = ss(.25, .6, np.full(len(p), t))[:, None]
-            tail = ss(.70, .95, np.full(len(p), t))[:, None]
-            a = np.degrees(np.arctan2(p[:, 0], p[:, 2]))
-            want = np.where(ahead, 50, 146) * np.sign(np.where(a == 0, 1, a))
-            low = ss(-.05, .8, -p[:, 1]) * np.clip((want - a) / 25, -1, 1) * (np.abs(a) > 48) * (np.abs(a) < 146)
-            turn = np.stack([p[:, 2], np.zeros(len(p)), -p[:, 0]], 1)
-            return o * (s1 * amp * k) - o * tail * .45 + unit(turn) * (low * 1.9)[:, None]
-        return bend
-
-    def fall(az, el, d, kind, w, off, rise, lift, roll, end, am, lay, jit=.10, steps=13, amp=.35, taper=.25):
-        p = sc.on(az, el)
-        L = (p[:, 1] - end) * 1.04 + .55 * ss(20, 80, el) * (1 - np.abs(p[:, 0])).clip(0, 1)
-        L *= r.uniform(1 - jit, 1 + jit * .4, len(az))
-        P = g.grow(az, el, d, L, off, rise, lift, .42, steps=steps, frame=64, bend=hang(az, amp))
-        P = g.clump(P, r.choice(len(P), max(4, len(P) // 7), False), am, .35)
-        g.cards(P, w * r.uniform(.8, 1.2, len(az)), kind, roll, layer=lay, body=True, taper=taper)
-
-    def layer(n, kind, w, off, rise, lift, roll, end, keep=None, am=.4, lay=.5, low=0.0, **kw):
-        """end：发梢落到多低（头半径，负的）。"""
-        az, el = g.roots(n, lambda a, e: ~((np.abs(a) < 32) & (e < 60)) & (True if keep is None else keep(a, e)), low=low)
-        fall(az, el, comb(az, el), kind, w, off, rise, lift, roll, end, am, lay, **kw)
-
-    layer(120, "full", .150, .020, .060, .10, .10, -2.85, lay=.2, am=.25)
-    layer(90, "full", .130, .035, .095, .28, .18, -3.0, lay=.5, am=.45, low=6)
-    layer(100, "mid", .110, .050, .120, .36, .30, -3.05, lay=.75, am=.55, low=6)
-    layer(70, "thin", .085, .060, .140, .42, .45, -3.0, lay=1.0, am=.3, low=4, jit=.2)
-    layer(24, "fly", .080, .060, .150, .5, .6, -2.6, lay=1.0, am=0, jit=.45, amp=.6, keep=lambda a, e: e < 58)
-    # 头顶后头补密，盖住旋心
-    for n, kind, w, off, lift, lay in ((26, "full", .125, .030, .30, .5), (30, "mid", .105, .045, .45, .8)):
-        layer(n, kind, w, off, .10, lift, .15, -3.0, lambda a, e: (e > 58) & (np.abs(a) > 70), am=.4, lay=lay)
-    # 分缝：两边各一排，根挨着根，从前发际线一直到头顶后头
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 11, 12, 10, 10]))
+    g.seam([(6, 53), (6, 62), (7, 72), (12, 82)], .028)
+    rear = [(178, 78, .02), (180, 62, .14), (180, 40, .17), (180, 14, .17), (0, -.42, -1.22, 1), (0, -.94, -1.15, 1), (0, -1.56, -1.28, 1), (0, -2.02, -1.36, 1), (0, -2.44, -1.12, 1)]
     for sd in (1, -1):
-        for n, kind, w, off, lift, lay in ((30, "full", .120, .030, .30, .5), (24, "mid", .100, .050, .45, .8)):
-            t = (np.arange(n) + r.uniform(.2, .8, n)) / n
-            z = np.cos(t * 1.75 + .90)          # 从额头翻过头顶
-            y = np.sin(t * 1.75 + .90)
-            q = np.stack([np.full(n, .10 + .012 * sd) * (1 - .7 * t), y, z], 1)
-            az, el = azel(q)
-            d = np.stack([np.full(n, float(sd)), np.full(n, .15), -.10 - .55 * t], 1)
-            fall(np.where(np.abs(az) < 1, sd, az), el, d, kind, w, off, .10, lift, .15, -2.95, .4, lay, steps=14)
-    # 八字刘海：根在额头正上头，先往前拱，擦着眉梢往外弯，到颧骨边上往外翘一点
-    for sd in (1, -1):
-        for n, kind, w, off, roll, lay in ((20, "full", .100, .0, .12, .55), (24, "mid", .080, .02, .3, .8), (18, "thin", .065, .035, .45, 1.0)):
-            u = r.random(n)
-            a0 = part + sd * (2 + 26 * u)
-            e0 = r.uniform(50, 62, n)
-            end = r.uniform(-24, -6, n) + 10 * (1 - u)
-            o = off + r.uniform(0, .025, n)
-            P = g.along([(a0, e0, -.01), (a0 + sd * 4, e0 - 1, .085 + o), (a0 + sd * (12 - 3 * u), 34, .085 + o), (sd * (36 + 12 * u), 14, .055 + o), (sd * (55 + 7 * u), end * .5, .040 + o), (sd * (64 + 7 * u), end - 10, .080 + o)], steps=10, mess=.012)
-            P = g.clump(P, r.choice(n, 4, False), .45, .4)
-            g.cards(P, w * r.uniform(.8, 1.2, n), kind, roll, layer=lay)
-    # 额头中间几缕透的
-    n = 9
-    a0 = part + r.uniform(-16, 14, n)
-    sd = np.sign(a0 - part + .01)
-    P = g.along([(a0, r.uniform(50, 55, n), -.01), (a0 + sd * 2, 46, .08), (a0 + sd * 7, 28, .075), (a0 + sd * 13, r.uniform(9, 16, n), .045)], steps=7, mess=.015)
-    g.cards(P, .055, "thin", .4, layer=.9)
-    fuzz(g, 90, comb)
+        a0 = 6 * sd  # 照镜子以前的分缝
+        f = g.loom([
+            [(a0, 53, .02), (a0 + 8, 56, .09), (28, 45, .17), (46, 24, .16), (.69, -.12, .87, 1), (.71, -.65, .75, 1), (.80, -1.25, .72, 1), (.84, -1.70, .80, 1), (.62, -2.10, .86, 1)],
+            [(a0, 60, .02), (a0 + 16, 66, .12), (52, 50, .19), (70, 24, .16), (1.00, -.20, .40, 1), (.99, -.75, .34, 1), (1.04, -1.35, .42, 1), (1.00, -1.80, .66, 1), (.76, -2.22, .82, 1)],
+            [(a0, 69, .02), (a0 + 34, 74, .13), (80, 54, .20), (93, 26, .18), (1.09, -.25, -.06, 1), (1.07, -.80, -.10, 1), (1.12, -1.40, .02, 1), (1.10, -1.80, .30, 1), (.88, -2.12, .52, 1)],
+            [(a0 * 2, 80, .02), (88, 76, .16), (106, 54, .19), (112, 26, .18), (1.03, -.30, -.44, 1), (1.00, -.85, -.52, 1), (1.04, -1.45, -.66, 1), (1.00, -1.85, -.84, 1), (.80, -2.20, -.86, 1)],
+            [(150, 83, .02), (128, 69, .15), (130, 48, .18), (134, 22, .18), (.80, -.35, -.86, 1), (.77, -.90, -.88, 1), (.80, -1.52, -1.06, 1), (.78, -1.95, -1.18, 1), (.62, -2.32, -1.02, 1)],
+            [(172, 80, .02), (156, 65, .14), (156, 43, .17), (157, 17, .17), (.44, -.40, -1.12, 1), (.42, -.92, -1.08, 1), (.44, -1.55, -1.24, 1), (.42, -2.00, -1.32, 1), (.33, -2.40, -1.10, 1)],
+            rear], sd)
+        lk = g.bundle(np.linspace(.03, .97, 13), up=.030, jit=.05, turn=sd)
+        g.weave(f, lk, 26, "full", .190, 0, .2, gather=.25, cut=(.93, 1.0), wave=.060, curl=.10, steps=17, taper=.10, v=(0, .90))
+        g.weave(f, lk, 34, "full", .140, .025, .5, gather=.62, cut=(.80, .97), wave=.105, curl=.12, steps=19, taper=.20, v=(0, .95), loose=.012)
+        lk2 = g.bundle(np.linspace(.05, .95, 11), end=np.where(np.linspace(.05, .95, 11) < .4, .86, .90), up=.030, jit=.07, turn=sd)
+        g.weave(f, lk2, 40, "mid", .110, .045, .75, gather=.75, cut=(.88, 1.04), roll=.2, wave=.125, curl=.15, steps=18, taper=.3, v=(0, .95), loose=.02)
+        g.weave(f, lk, 26, "thin", .090, .060, 1.0, gather=.45, cut=(.62, 1.0), roll=.35, wave=.13, curl=.2, steps=15, loose=.04)
+        g.weave(f, lk, 10, "fly", .100, .080, 1.0, gather=.15, cut=(.55, 1.0), roll=.6, wave=.15, curl=.1, steps=13, loose=.07)
+        # 八字刘海：三束，一束比一束往外、往下
+        b = g.loom([
+            [(a0, 53, .02), (a0 + 0, 50, .10), (a0 + 1, 40, .20), (8, 26, .21), (17, 10, .17), (30, -7, .11), (43, -19, .11), (50, -26, .15)],
+            [(a0, 56, .02), (a0 + 2, 56, .12), (a0 + 7, 45, .22), (20, 28, .21), (34, 8, .16), (48, -12, .11), (60, -27, .12), (66, -36, .17)],
+            [(a0, 59, .02), (a0 + 8, 62, .13), (26, 51, .21), (43, 30, .19), (56, 7, .15), (66, -15, .12), (74, -38, .13), (76, -50, .20)]], sd)
+        lb = g.bundle([.10, .45, .80], up=.010, jit=.04, turn=sd)
+        g.weave(b, lb, 12, "full", .100, .015, .5, gather=.55, cut=(.88, .97), steps=12, taper=.55, loose=.008)
+        g.weave(b, lb, 18, "mid", .080, .035, .8, gather=.70, cut=(.90, 1.0), roll=.2, steps=12, taper=.5, loose=.015)
+        g.weave(b, lb, 9, "thin", .060, .045, 1.0, gather=.4, cut=(.80, 1.0), roll=.3, steps=11, loose=.03)
     return g.done()

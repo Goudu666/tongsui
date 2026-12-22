@@ -43,14 +43,14 @@ class Dummy:
         return r
 
 
-def tube(dummy, rows, front, nu, nv, ease, a0=-180.0, a1=180.0, clip=None, far=.4, smooth=2.0, hold=None, convex=False):
-    """裁一根管子。rows：[(比例, 圈心, 抬头几度), ...]，抬头是射线往上翘多少，肩膀那段靠它从胸口往领口收。
+def tube(dummy, rows, front, nu, nv, ease, a0=-180.0, a1=180.0, clip=None, far=.4, smooth=2.0, hold=None, convex=False, outer=False):
+    """裁一根管子。rows：[(比例, 圈心, 抬头几度), ...]，抬头是射线往上翘多少（一个数，或者绕一圈各给各的），肩膀那段靠它从胸口往领口收。
     ease(v) 离皮多远（米）；a0、a1 从哪个角开到哪个角（0 是正前，正数往他的左手边）；clip(o, d) 给每条射线最远走多少；
     hold：这个比例以下照抄这一圈的粗细（裤脚底下是鞋，不照脚裁）；convex：外套绷在外头，凹的地方跨过去。返回 (nv, nu, 3)。"""
     k = np.array([a[0] for a in rows], float)
     t = np.linspace(k[0], k[-1], nv)
     C = PchipInterpolator(k, np.array([a[1] for a in rows], float))(t)
-    up = np.radians(np.interp(t, k, [a[2] if len(a) > 2 else 0.0 for a in rows]))
+    up = np.radians(np.stack([np.interp(t, k, [np.broadcast_to(a[2] if len(a) > 2 else 0.0, (nu,))[j] for a in rows]) for j in range(nu)], 1))
     Y = unit(np.gradient(PchipInterpolator(k, np.array([a[1] for a in rows], float))(np.linspace(k[0], k[-1], nv)), axis=0)) if np.ptp(C, axis=0).max() > 1e-6 else np.tile([0, 1.0, 0], (nv, 1))
     still = np.linalg.norm(np.gradient(C, axis=0), axis=1) < 1e-5
     if still.any() and not still.all():  # 圈心停住、只抬头的那几圈，接着用上一圈的朝向
@@ -62,11 +62,16 @@ def tube(dummy, rows, front, nu, nv, ease, a0=-180.0, a1=180.0, clip=None, far=.
     X = X * np.where(X[:, :1] < 0, -1, 1)
     th = np.radians(np.linspace(a0, a1, nu))
     D = X[:, None] * np.sin(th)[None, :, None] + Z[:, None] * np.cos(th)[None, :, None]
-    D = D * np.cos(up)[:, None, None] + np.array([0, 1.0, 0]) * np.sin(up)[:, None, None]
+    D = D * np.cos(up)[..., None] + np.array([0, 1.0, 0]) * np.sin(up)[..., None]
     O = np.repeat(C[:, None], nu, 1)
     r = dummy.out(O.reshape(-1, 3), D.reshape(-1, 3), far).reshape(nv, nu)
-    if clip is not None:
-        r = np.fmin(r, clip(O, D))
+    lim = clip(O, D) if clip is not None else np.full(r.shape, far)
+    r = np.fmin(r, lim)
+    if outer:  # 平着打的那几圈从外头往里打：裆底下、腿缝里头不算，只认最外头那层皮
+        for i in np.nonzero(np.abs(up).max(1) < .02)[0]:
+            a = np.minimum(lim[i], far)
+            back = dummy.out(O[i] + D[i] * a[:, None], -D[i], far)
+            r[i] = np.where(np.isnan(back), np.nan, a - back)
     bad = ~(r < far * .98)
     if hold is not None:
         bad[t > hold] = True
@@ -243,6 +248,27 @@ def _finer(X, nv, nu, close):
     f = RegularGridInterpolator((np.arange(a), np.arange(X.shape[1])), X, bounds_error=False, fill_value=None)
     A, B = np.meshgrid(np.linspace(0, a - 1, nv), u, indexing="ij")
     return f(np.stack([A, B], -1).reshape(-1, 2)).reshape(nv, nu, 3)
+
+
+def even(X, close, amount=1.0, wide=9.0):
+    """下摆修齐：落完以后边上一高一低、支出小尖，顺着布往上匀掉。"""
+    nv = X.shape[0]
+    m = "wrap" if close else "nearest"
+    low = X[-1]
+    want = np.stack([gaussian_filter(low[:, 0], 2.0, mode=m), gaussian_filter(low[:, 1], wide, mode=m), gaussian_filter(low[:, 2], 2.0, mode=m)], 1)
+    k = np.clip((np.linspace(0, 1, nv) - .80) / .20, 0, 1) ** 2
+    return X + (want - low)[None] * (k * amount)[:, None, None]
+
+
+def clear(X, hull, gap):
+    """套在外头的，钻到里头那件底下去的点推出来。"""
+    for _ in range(4):
+        x = X.reshape(-1, 3)
+        p, n = hull.near(x)
+        h = ((x - p) * n).sum(-1)
+        d = (n * np.clip(gap - h, 0, .03)[:, None]).reshape(X.shape)
+        X = X + np.maximum(np.abs(d), np.abs(gaussian_filter(d, (3, 3, 0)))) * np.sign(gaussian_filter(d, (3, 3, 0)) + d)  # 推的时候带着边上的布一起走，不顶出小坑
+    return X
 
 
 def normals(X, close=True):

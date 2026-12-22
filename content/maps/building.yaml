@@ -12,7 +12,7 @@ name: 楼里
 width: 3200
 # 两层地面：0 楼顶、1 三楼（基线 y）
 floors: [ 260, 720 ]
-unlock: {}
+home: true   # 三等人家住这儿（content/birth.yaml），谁进得去由 server/src/birth.ts 判
 
 # 楼顶在上一层：横坐标和楼道重叠，从楼道的铁梯子上去。
 areas:

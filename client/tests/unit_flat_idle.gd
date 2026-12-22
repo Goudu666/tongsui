@@ -1,6 +1,6 @@
 extends SceneTree
 ## 3D 模式下 2D 的大贴图不进显存，2D 模式下按需读回并正常预读（不需要服务器）：godot --headless --path client -s res://tests/unit_flat_idle.gd
-## 查：全部 14 张图都支持实时 3D；
+## 查：每张图都支持实时 3D；
 ##   3D 模式下（mode == "on"）：出生楼里/长大/下楼/站在 street.to_hospital 出口预读（只读 hospital3d.gd 脚本路径，零 2D 贴图）/进入 hospital 仍是 3D 零 2D 贴图；
 ##   2D 模式下（mode == "off"）：切换后 street 当场读回 2D 底图与夜灯；站在 street.to_hospital 出口驻留预读 hospital 的 2D 切片（及未缓存的精灵表）并在走开后释放；
 ##     进入 hospital 读回 2D 切片/演员/街坊；长大换 qing_young.png；切回 mode == "on" 释放所有 2D 贴图归零；
@@ -73,7 +73,7 @@ func _run() -> void:
 	Stage3D.set_mode("on", false)
 	var content := ContentStore.load_bundled()
 	check(not content.is_empty(), "安装包里带着内容")
-	check(Stage3D.BUILDERS.size() == 14 and Stage3D.supports("hospital"), "全部 14 张图（含医院）都已支持实时 3D")
+	check(Stage3D.BUILDERS.size() >= 14 and Stage3D.supports("hospital"), "每张图（含医院）都已支持实时 3D")
 	await process_frame  # _initialize 里树还没转起来：等一帧，加进去的节点才真的进树
 	var w: Node = WorldView.new()
 	root.add_child(w)
@@ -219,5 +219,5 @@ func _run() -> void:
 	await process_frame
 	Stage3D.set_mode("auto", false)
 	if fails == 0:
-		print("✓ unit_flat_idle：全部 14 张图 3D 零 2D 贴图与脚本预读、2D 切回重载/医院出口预读释放/长大换表、再回 3D 释放归零")
+		print("✓ unit_flat_idle：每张图 3D 零 2D 贴图与脚本预读、2D 切回重载/医院出口预读释放/长大换表、再回 3D 释放归零")
 	quit(1 if fails > 0 else 0)

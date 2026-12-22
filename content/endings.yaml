@@ -5,6 +5,7 @@
 #   flags / notFlags     两人标记的并集（家庭 fam_、天赋 tal_、个人标记、共同标记 p_）
 #   minClose / maxClose  亲近（-20~100）   minSync / maxSync 默契（0~100）   minDistance / maxDistance 距离（0~5）
 #   minMemories          共同回忆段数       minRate / maxRate 默契率（0~100）  minTogether 同框次数
+# pair.apart：{ title?, text }，两个人不住一处时（docs/BIRTH.md）整段换成这一份；没写的只把「对门」换成「TA」
 # lives.requires：
 #   flags / notFlags     这个人自己的标记    stats 属性下限，如 { mind: 8 }    minDiedAge / maxDiedAge 去世的年纪
 #   text 里的 {name} 会换成这个人的名字
@@ -16,12 +17,14 @@ pair:
   - id: e_same_year
     title: 同岁
     text: 同一年出生，在同一条楼道里长大，后来住进了同一扇门。楼顶上拉的那个钩，一直勾到头发全白。
+    apart: { text: "同一年出生，隔着几条街长大，后来住进了同一扇门。小时候拉的那个钩，一直勾到头发全白。" }
     requires: { flags: [p_married, p_promise], minClose: 65, minRate: 50 }
 
   # 藏着：带着「两张合影」出生，又成了一家（老物件会变，见 heirlooms.yaml）
   - id: e_album
     title: 又一张
     text: 相册翻到最后一页，还空着。两个人在楼道里又照了一张，贴进去，正好。
+    apart: { text: "相册翻到最后一页，还空着。两个人在自家门口又照了一张，贴进去，正好。" }
     requires: { flags: [heir_photo_two, p_married], minClose: 50 }
 
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
@@ -30,9 +33,16 @@ pair:
     text: 每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。
     requires: { flags: [p_puppet_encore] }
 
+  # 门不当户不对，成了一家（两个人不住一处，一个殷实以上、一个清贫以下）
+  - id: e_garlic
+    title: 糖蒜
+    text: 办喜事那天，两家头一回坐一张桌子。一边拎来两瓶好酒，一边端来一坛自家腌的糖蒜。后来几十年，吃得最多的是糖蒜。
+    requires: { flags: [p_married, p_apart, fam_rich, fam_poor], minClose: 45 }
+
   - id: e_white_hair
     title: 白头
     text: 楼道里的灯坏了又修，修了又坏。两个人的头发白了，一个还是喊另一个「对门的」。
+    apart: { text: "门口的路修了又挖，挖了又修。两个人的头发白了，买菜回来，还是一人拎一头。" }
     requires: { flags: [p_married], minClose: 45 }
 
   - id: e_dinner_table
@@ -44,6 +54,7 @@ pair:
   - id: e_four_names
     title: 四个名字
     text: 楼道的墙后来刷过好几回，那一块没人刷。四个名字，两个深，两个浅。
+    apart: { text: "那面墙后来刷过好几回，那一块没人刷。四个名字，两个深，两个浅。" }
     requires: { flags: [p_four_names], minClose: 40 }
 
   # 藏着：带着「套着的盒子」出生，又去河边埋了一回
@@ -61,11 +72,13 @@ pair:
   - id: e_knock
     title: 敲三下
     text: 三岁那年隔着门板敲了三下。后来门换过，楼也换过，谁去谁家还是先敲三下，再推门。
+    apart: { text: "头一回认识，敲了三下。后来搬过家，换过门，谁去谁家还是先敲三下，再推门。" }
     requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
   # 家底差得远的两个人（一个殷实、一个清贫，两人标记的并集），到老还亲。主线第二章「上学的路」那两样东西
   - id: e_car_key
     title: 车和钥匙
     text: 一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。
+    apart: { text: "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是绕半座城先送一碗。" }
     requires: { flags: [fam_rich, fam_poor], minClose: 50 }
   # 岔路（随机事件 rx_ 标记，只打在走那条路的人身上；这里看两人并集）：一个人走了另一条路，对门还在
   # 排在「老朋友」前面：走的那条路是一辈子的事，比「处得好」更认得出这一对（排在后头时好几种 1500 世里只轮到一两回）
@@ -93,16 +106,19 @@ pair:
   - id: e_book
     title: 头一本
     text: 一个自费印了本书，头一本送到了对门。扉页上一个字没写，对门翻了一宿。
+    apart: { text: "一个自费印了本书，头一本骑车送了过去。扉页上一个字没写，那边翻了一宿。" }
     requires: { flags: [rx_fw_write_book], minClose: 15, notFlags: [p_estranged] }
   # 中年跟师傅学修表、接下了摊子
   - id: e_watch
     title: 修表摊
     text: 一个中年改行，在路口支了个修表摊。对门的表坏了就往摊上一放，修了一辈子，没收过一分钱。
+    apart: { text: "一个中年改行，在路口支了个修表摊。另一个的表坏了，坐四站地也送到这儿来，修了一辈子，没收过一分钱。" }
     requires: { flags: [rx_fw_trade_ok], minClose: 15, notFlags: [p_estranged] }
   # 少年时心里有过另一个人，后来有了自己的日子（并集：不硬说两个人都成了家）
   - id: e_other_one
     title: 另一个人
     text: 十五六岁，心里装过班上另一个人。后来都有了自己的日子，对门还是对门。那点事，一辈子没跟对门提过。
+    apart: { text: "十五六岁，心里装过班上另一个人。后来都有了自己的日子，常来常往。那点事，一辈子没跟 TA 提过。" }
     requires: { flags: [rx_fh_other_with, married_other], notFlags: [p_married, p_estranged] }
   # 老来有一个搭了伴（并集：只说一个人）
   - id: e_late_pair
@@ -113,6 +129,7 @@ pair:
   - id: e_sing_out
     title: 点一首
     text: 一个唱出了点名气，台底下有人举牌子。回老楼那回，对门只点了一首：小时候楼道里唱的那个。
+    apart: { text: "一个唱出了点名气，台底下有人举牌子。回来那场，另一个只点了一首：小时候河边唱的那个。" }
     requires: { flags: [rx_fw_sing_out], minClose: 30, notFlags: [p_estranged] }
   # 去海那边干活、又回来了（rx_fa_sea + came_back）
   - id: e_sea_back
@@ -123,6 +140,7 @@ pair:
   - id: e_south
     title: 一箱橘子
     text: 一个去了南边的厂，在那边扎下了。每年冬天寄来一箱橘子，箱子上写的还是三楼对门。
+    apart: { text: "一个去了南边的厂，在那边扎下了。每年冬天寄来一箱橘子，箱子上的地址写了几十年，没看过本子。" }
     requires: { flags: [rx_fh_road_settle], minClose: 25, notFlags: [p_estranged] }
   # 往北边倒货，赚了（rx_fa_north_up）
   - id: e_north_up
@@ -133,22 +151,26 @@ pair:
   - id: e_night_school
     title: 十点的灯
     text: 一个白天上班，晚上念夜大。那三年，对门的灯总陪着亮到十点，等楼道里响起自行车的铃。
+    apart: { text: "一个白天上班，晚上念夜大。那三年，夜大门口的路灯底下总停着一辆自行车，等人下课。" }
     requires: { flags: [rx_fh_quota_done], minClose: 30, notFlags: [p_estranged] }
   # 中年学手艺没学成（rx_fw_trade_back）
   - id: e_trade_back
     title: 坐一晚上
     text: 一个中年想改行，没改成，镊子还给了师傅。那阵子晚上常去对门坐着，不怎么说话，坐到电视里道了晚安。
+    apart: { text: "一个中年想改行，没改成，镊子还给了师傅。那阵子晚上常骑车去 TA 家坐着，不怎么说话，坐到电视里道了晚安。" }
     requires: { flags: [rx_fw_trade_back], minClose: 30, notFlags: [p_estranged] }
   # 年轻时在报上登过（rx_fw_write_in）
   - id: e_write_in
     title: 剪下来
     text: 一个年轻时在报上登过一篇。那块豆腐干大的字，对门剪下来夹进了自家相册，比本人收得还仔细。
+    apart: { text: "一个年轻时在报上登过一篇。那块豆腐干大的字，另一个剪下来夹进了自家相册，比本人收得还仔细。" }
     requires: { flags: [rx_fw_write_in], minClose: 30, notFlags: [p_estranged] }
   # 二十八岁「成家」两个人都选了做一辈子的老朋友（milestones.yaml 的 m_wed）：和成一家并列的好结局。
   # 排在藏着的那几条后面，不挡它们；排在重逢、合伙这些前面
   - id: e_confidant
     title: 老朋友
     text: 没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是对门。
+    apart: { text: "没成一家，也没走远。彼此的喜事上都站在头一排，谁家半夜有事，先到的总是骑车来的那个。" }
     requires: { flags: [p_confidant], minClose: 40 }
 
   - id: e_reunited
@@ -165,11 +187,13 @@ pair:
   - id: e_again
     title: 又是对门
     text: 这两扇门里，早先也有两个孩子拉过钩。这一回拉钩的，还是住对门的两个。楼长翻着住户本，半天没说话。
+    apart: { title: 又是这两个, text: "早先也有两个孩子，在这座城里拉过钩。这一回拉钩的，还是这两个名字。看户口本的人半天没说话。" }
     requires: { flags: [leg_p_promise, p_promise], maxDistance: 1, minClose: 45 }
 
   - id: e_neighbors
     title: 还住对门
     text: 拆了，迁了，换了新楼。抓阄分房那天，你们又抓到了对门的两套。街坊说是缘分，你们说，这叫赖上了。
+    apart: { title: 到底住近了, text: "小时候隔着几条街。后来换新楼，抓阄分房那天，你们抓到了门对门的两套。街坊说是缘分，你们说，这叫赖上了。" }
     requires: { flags: [p_promise], maxDistance: 1, minClose: 45 }
 
 
@@ -204,12 +228,14 @@ pair:
   - id: e_lifelong
     title: 一辈子的发小
     text: 从穿开裆裤起，楼下的人换了好几茬，只有你们俩，还是那两个从三楼跑下来的孩子。
+    apart: { text: "从穿开裆裤起，街上的铺子换了好几茬，只有你们俩，还是那两个在街口碰上的孩子。" }
     requires: { minClose: 60, notFlags: [p_estranged] }
 
   # 主线错过了大半（sm_far，见 server/src/story.ts）：做了几十年邻居，也就是邻居
   - id: e_strangers
     title: 楼里的邻居
     text: 同一年生，做了几十年邻居。见了面点个头，知道对方家里几口人。别的，也就不知道了。
+    apart: { title: 认得的人, text: "同一年生，在一座城里过了几十年。见了面点个头，知道对方家里几口人。别的，也就不知道了。" }
     requires: { flags: [sm_far], notFlags: [p_married, p_estranged], maxClose: 45 }
   - id: e_far
     title: 远方
@@ -237,6 +263,7 @@ pair:
   - id: e_own_ways
     title: 各走各的
     text: 小时候在楼道里疯过几年，后来各有各的路。过年碰上，站着说几句，各回各的门。
+    apart: { text: "小时候在街上疯过几年，后来各有各的路。过年碰上，站着说几句，各回各的家。" }
     requires: { flags: [sm_drift], notFlags: [p_married], maxClose: 40 }
   - id: e_nod
     title: 点头之交
@@ -246,6 +273,7 @@ pair:
   - id: e_doors
     title: 对门
     text: 你们只是住过对门。可是在那么多被记住的日子里，对门的那扇门，总是开着的。
+    apart: { title: 一座城, text: "你们没住过一栋楼。可是在那么多被记住的日子里，街口、河边、学校门口，总有一个地方碰得上。" }
     requires: {}
 
 lives:

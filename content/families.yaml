@@ -1,4 +1,6 @@
-# 河畔里的人家。开局两位玩家各抽一户，两户永远是对门（不会抽到同一户）。
+# 人家。开局两位玩家各投一户，投胎那一刻就定了，不能重抽（docs/BIRTH.md）。
+# tier: 第几等人家（0 赤贫 / 1 清贫 / 2 小康 / 3 殷实 / 4 富贵，content/birth.yaml），决定住在哪张图上。
+#       先按 birth.yaml 的几率定第几等，再在这一等里按 weight 定哪一户。
 # wealth: 0 清贫 / 1 小康 / 2 殷实 —— 影响家底（money）、饭菜带来的心情，以及能走哪些路。
 #         殷实人家必须带 fam_rich，清贫人家必须带 fam_poor，小康两个都不带（build-content 校验）。
 #         内容里读家境一律用这两个标记：小康写 notFlags: [fam_rich, fam_poor]。
@@ -18,6 +20,7 @@
 
 - id: chen
   name: 陈家 · 自行车铺
+  tier: 2
   wealth: 1
   weight: 3
   money: 30
@@ -27,6 +30,7 @@
 
 - id: lin
   name: 林家 · 教书先生
+  tier: 2
   wealth: 1
   weight: 3
   money: 25
@@ -36,6 +40,7 @@
 
 - id: zhou
   name: 周家 · 早点铺
+  tier: 2
   wealth: 1
   weight: 3
   money: 35
@@ -44,25 +49,28 @@
   traits: [fam_breakfast, fam_nest, tie_street]
 
 - id: xu
-  name: 许家 · 跑海运
+  name: 许家 · 远洋船长
+  tier: 4
   wealth: 2
   weight: 2
-  money: 55
-  desc: 你爸在船上跑远洋，一年回来两趟，带回些街坊叫不上名儿的洋玩意儿。挂历上的红圈是你画的。
+  money: 150
+  desc: 你爸是跑远洋的船长，一年回来两趟，带回些街坊叫不上名儿的洋玩意儿。小楼大，你妈把每间屋的灯都开着。
   bonus: { luck: 1 }
   traits: [fam_rich, fam_father_away, exp_abroad]
 
 - id: he
   name: 何家 · 姥姥带大
+  tier: 0
   wealth: 0
   weight: 2
-  money: 5
-  desc: 爸妈在外地打工，你跟着姥姥过。姥姥不识字，肚子里有一百个故事，讲一个，择完一把韭菜。
+  money: 2
+  desc: 爸妈在外地打工，你跟姥姥住大杂院把角那间。姥姥不识字，肚子里有一百个故事，讲一个，择完一把韭菜。
   bonus: { charm: 1, luck: 1 }
   traits: [fam_grandma, fam_poor, send_home]
 
 - id: su
   name: 苏家 · 裁缝铺
+  tier: 2
   wealth: 1
   weight: 2
   money: 30
@@ -71,25 +79,28 @@
   traits: [fam_tailor, fam_nest, kin_unit]
 
 - id: tang
-  name: 唐家 · 南方搬来的
+  name: 唐家 · 南方来开厂的
+  tier: 4
   wealth: 2
   weight: 2
-  money: 60
-  desc: 刚从南方搬来，口音跟全楼都不一样。楼里的孩子起先不大跟你玩。
+  money: 170
+  desc: 从南方来开厂的，买下了这栋小楼。口音跟这儿都不一样，花园里种的树也没人认得。
   bonus: { mind: 1, charm: -1 }
   traits: [fam_rich, fam_outsider, exp_art]
 
 - id: wu
   name: 吴家 · 钢厂双职工
+  tier: 1
   wealth: 0
   weight: 2
   money: 8
-  desc: 爸妈都在钢厂三班倒，回家倒头就睡。你脖子上挂着钥匙，很早就会自己热饭，也很早就不爱吭声。
+  desc: 爸妈都在钢厂三班倒，回筒子楼倒头就睡。你脖子上挂着钥匙，很早就会自己热饭，也很早就不爱吭声。
   bonus: { body: 2 }
   traits: [fam_poor, fam_independent, fam_factory, send_home]
 
 - id: gu
   name: 顾家 · 说相声的
+  tier: 2
   wealth: 1
   weight: 2
   money: 20
@@ -99,15 +110,17 @@
 
 - id: jiang
   name: 江家 · 四口挤一间
+  tier: 0
   wealth: 0
   weight: 2
-  money: 6
-  desc: 上头一个哥，下头一个妹，一间屋四张嘴。什么都得抢，抢慢了就没了。可你家从来不冷清。
+  money: 2
+  desc: 上头一个哥，下头一个妹，一间小房四张嘴。什么都得抢，抢慢了就没了。可你家从来不冷清。
   bonus: { luck: 2 }
   traits: [fam_poor, fam_siblings, send_home]
 
 - id: zhao
   name: 赵家 · 楼长家
+  tier: 2
   wealth: 1
   weight: 2
   money: 25
@@ -117,15 +130,17 @@
 
 - id: ma
   name: 马家 · 楼顶鸽子棚
+  tier: 1
   wealth: 0
   weight: 2
   money: 6
-  desc: 你爷爷在楼顶搭了个鸽子棚，三十多只，个个有名字。家里的钱一半买了鸽粮，他说值。
+  desc: 你爷爷在筒子楼顶上搭了个鸽子棚，三十多只，个个有名字。家里的钱一半买了鸽粮，他说值。
   bonus: { luck: 1, body: 1 }
   traits: [fam_pigeon, fam_poor, send_home]
 
 - id: meng
   name: 孟家 · 开出租的
+  tier: 2
   wealth: 1
   weight: 2
   money: 28
@@ -135,6 +150,7 @@
 
 - id: liu
   name: 刘家 · 楼下小卖部
+  tier: 2
   wealth: 1
   weight: 2
   money: 40
@@ -146,6 +162,7 @@
 
 - id: bai
   name: 白家 · 管红白事的
+  tier: 2
   wealth: 1
   weight: 2
   money: 25
@@ -155,15 +172,17 @@
 
 - id: jin
   name: 金家 · 老城里搬来的
+  tier: 1
   wealth: 0
   weight: 2
   money: 6
-  desc: 祖上在老城里阔过，如今三代挤一间半。爷爷的规矩一样没丢：吃饭不许吧唧嘴，冬天怀里揣着蝈蝈葫芦。
+  desc: 祖上阔过，如今三代挤筒子楼一间半。爷爷的规矩一样没丢：吃饭不许吧唧嘴，冬天怀里揣着蝈蝈葫芦。
   bonus: { mind: 1, charm: 1, body: -1 }
   traits: [fam_oldmoney, fam_poor, send_home]
 
 - id: tong
   name: 佟家 · 摔跤的
+  tier: 1
   wealth: 0
   weight: 2
   money: 8
@@ -173,6 +192,7 @@
 
 - id: fu
   name: 傅家 · 扎风筝的
+  tier: 2
   wealth: 1
   weight: 2
   money: 20
@@ -185,18 +205,82 @@
 
 - id: dong
   name: 董家 · 厂长家
+  tier: 3
   wealth: 2
   weight: 2
-  money: 55
-  desc: 你爸是厂里的副厂长，家里有全楼头一部电话。谁家来了长途，你妈就站在楼道里喊人下来接。
+  money: 70
+  desc: 你爸是厂里的副厂长，家里有全院头一部电话。谁家来了长途，你妈就站在楼道里喊人下来接。
   bonus: { charm: 1, mind: 1, body: -1 }
   traits: [fam_rich, fam_cadre, exp_pull]
 
 - id: zheng
   name: 郑家 · 大夫家
+  tier: 3
   wealth: 2
   weight: 2
-  money: 50
+  money: 65
   desc: 你妈是区医院的大夫，你爸在设计院画图纸。家里永远有一股来苏水味儿，书架上一半是你看不懂的厚书。
   bonus: { mind: 2, body: -1 }
   traits: [fam_rich, fam_doctor, exp_book, tie_hospital]
+
+# ---- 投胎定家境新增的六户（docs/BIRTH.md） ----
+
+- id: niu
+  name: 牛家 · 蹬三轮的
+  tier: 0
+  wealth: 0
+  weight: 2
+  money: 1
+  desc: 你爸在车站外头蹬三轮拉货，刮风下雨都去。车锁在大杂院当间，那把锁比你家门上的还结实。
+  bonus: { body: 1, luck: 1 }
+  traits: [fam_poor, fam_trike, send_home]
+
+- id: ge
+  name: 葛家 · 收废品的
+  tier: 0
+  wealth: 0
+  weight: 2
+  money: 1
+  desc: 你家门口的纸壳子码得比窗户高。爸妈天不亮推车出去，你认字认得早，认的是旧报纸上的字。
+  bonus: { mind: 1, luck: 1 }
+  traits: [fam_poor, fam_scrap, send_home]
+
+- id: shen
+  name: 沈家 · 大学里的
+  tier: 3
+  wealth: 2
+  weight: 2
+  money: 60
+  desc: 爸妈都在大学教书，单位大院里分了三间。晚饭桌上谁都能问一个问题，答不上来的去翻书。
+  bonus: { mind: 2, charm: -1 }
+  traits: [fam_rich, fam_prof, exp_book]
+
+- id: yan
+  name: 严家 · 机关里的
+  tier: 3
+  wealth: 2
+  weight: 2
+  money: 70
+  desc: 你爸在机关上班，进大院门口有人敬礼。家里来客人，你得站起来叫人，叫完了才准坐下。
+  bonus: { charm: 2, mind: -1 }
+  traits: [fam_rich, fam_office, exp_pull]
+
+- id: rong
+  name: 荣家 · 老洋楼里的
+  tier: 4
+  wealth: 2
+  weight: 2
+  money: 160
+  desc: 这栋小楼是太爷爷手里盖的。客厅有架钢琴，奶奶每天下午弹一段，弹完把琴盖擦一遍。
+  bonus: { charm: 2, body: -1 }
+  traits: [fam_rich, fam_garden, exp_art]
+
+- id: sheng
+  name: 盛家 · 开公司的
+  tier: 4
+  wealth: 2
+  weight: 2
+  money: 200
+  desc: 你爸的公司占着一整层楼。上学有车送，生日有人替他把礼物送来，卡片上的字也是别人写的。
+  bonus: { luck: 1 }
+  traits: [fam_rich, fam_boss, exp_abroad]

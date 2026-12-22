@@ -329,8 +329,8 @@ func _market(x0: float, x1: float) -> void:
 		bx(str(c[3]), cx - 0.58, cx + 0.58, 1.9, 2.16, -0.58, -0.57)
 		_label(str(c[2]), Vector3(cx, 2.03, -0.565), 0.0052, Color("#2a1c20"))
 	prop("gas_bottle", Vector3(23.5, 0.0, -1.95))
-	for t: Array in [[21.95, "#d94c4c"], [22.75, "#3c78c8"], [18.75, "#d94c4c"], [19.35, "#e6a23c"]]:  # 塑料矮凳
-		prop("stool", Vector3(float(t[0]), 0.0, -0.85), 0.0, 0.72)
+	for sx: float in [21.9, 22.7, 18.75, 19.35]:  # 塑料矮凳，坐面 0.37 米（contacts3d.gd 按这个坐人）
+		prop("stool", Vector3(sx, 0.0, -0.83), 0.0, 0.822)
 	_shop_backs()
 	# 认不全的现代竖向霓虹灯牌（几何抽象块 + 陌生单字感，呼应「招牌认不全」）
 	_neon_sign(Vector3(16.9, 4.9, -4.1), Vector3(0.75, 2.3, 0.18), "neon_cyan", "南\n港")

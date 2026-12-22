@@ -89,7 +89,7 @@ vec3 cloth(vec3 c, int kind, vec2 q, float w) {
 		vec2 d = abs(fract(g) - 0.5) * 2.0;
 		float m = max(d.x, d.y);
 		float e = clamp(w / 0.026, 0.01, 0.4);
-		return c * (1.0 - 0.30 * smoothstep(0.93 - e, 0.93 + e, m) + 0.06 * step(m, 0.80) * step(0.5, fract(g.x)));
+		return c * (1.0 - 0.20 * smoothstep(0.93 - e, 0.93 + e, m) + 0.06 * step(m, 0.80) * step(0.5, fract(g.x)));
 	}
 	return c;
 }

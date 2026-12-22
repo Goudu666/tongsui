@@ -183,13 +183,16 @@ def pullover(g, surf, slot, k=1.0, low=0.10, kind="torso"):
         stroke(g, surf, w, pts, wd * 0.001 * k, slot, kind, shape, flip=flip)
 
 
-def trousers(g, surf, slot="bottom", k=1.0, wide=False, short=False, kind="bottom"):
+def trousers(g, surf, slot="bottom", k=1.0, wide=False, short=False, kind="bottom", hem=None):
     """裆上往外的拉扯褶、膝盖的 Z 字褶、裤脚堆在鞋面上的褶。"""
     b = g.b
     k = k * b.H / 1.7
     w = around(b)
     both(g, surf, w, [([(6, -.13), (26, -.05), (46, .03)], 26, "root", False), ([(9, -.20), (30, -.17), (54, -.18)], 20, "root", False),
                       ([(176, -.16), (156, -.17), (132, -.10)], 22, "root", True)], slot, kind, k)
+    for n in "lr":      # 裤脚一道明线
+        u = hem or (0.70 if short else 2.0 if wide else 1.95)
+        stroke(g, surf, limb(b, n, "leg"), [(a, u) for a in np.linspace(-176, 176, 13)], 0.0022 * k, slot, kind, "even", keep=lambda P, sg=1 if n == "l" else -1: P[:, 0] * sg - 0.002)
     if short:
         return
     for n, sg in (("l", 1), ("r", -1)):

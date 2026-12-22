@@ -428,10 +428,6 @@ def mei_old():
     for i, (x, v) in enumerate([(-0.030, .90), (-0.088, .77), (-0.120, .50), (-0.128, .16)]):
         g.seam(solid, [[x - 0.018, y(v) + 0.006], [x + 0.034, y(v) - 0.006]], 0.008, "metal", "top", 0.004)
         W.buttons(g, solid, [(x - 0.014, y(v) + 0.005)], 0.0075, "metal")
-    # 绗缝
-    for k in range(1, 5):
-        v = 0.78 - k * 0.19
-        g.seam(solid, [[-0.10, y(v)], [0, y(v - .015)], [0.15, y(v)]], 0.0035, "trim", "top", 0.001)
     D.band(g, "top", 0.042, 0.005, base=-0.016, drop=0.16, flare=0.006, under=b.coat, edge="ink")
 
     W.cuffs(g, "ink", 1.93, 1.98, 0.04)

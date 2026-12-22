@@ -204,7 +204,7 @@ def girl_front(h, side_len=-52, sweep=1.0, kid=False):
 
 def pulled(h, to, w=.13, front=False):
     """往后脑一点收拢的底发（扎起来的头发）。to 是扎的位置 (az, el)。front：额前也梳上去，没有刘海。"""
-    line = hairline(40, 30, -6, -34)
+    line = hairline(37, 27, -6, -34)
     h.cap(line, k=1.0)
     keep, h.ring = h.ring, ring_to(at(*to, 1.08), .70)
     # 从发际线一圈往扎头的地方梳：前头的从额头上起，靠下的从后颈起，一束挨一束，长短错开
@@ -212,7 +212,7 @@ def pulled(h, to, w=.13, front=False):
         for s in (1, -1):
             e = line(a) - 1
             up = 1.12 + .02 * np.sin(i * 2.3 + s) if a < 70 else 1.09
-            h.over((s * a, e), to, w * (1.05 if a < 70 else .95), (1.015, up - .02, up, 1.11, 1.09), rings=13, tone=.22 + .7 * ((i * 5 + (s > 0) * 3) % 9) / 9, root=.75)
+            h.over((s * a, e), to, w * (1.05 if a < 70 else .95), (1.015, up - .02, up, 1.11, 1.09), rings=13, tone=.22 + .7 * ((i * 5 + (s > 0) * 3) % 9) / 9, root=.30, belly=.42)
     # 上头再压几束宽的，把缝盖住
     for a in (-48, -25, 0, 25, 48, 80, -80, 112, -112):
         h.over((a, line(a) + 16), to, w * 1.35, (1.07, 1.125, 1.13, 1.12, 1.09), rings=13, tone=.5 + .1 * np.sin(a))

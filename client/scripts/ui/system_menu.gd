@@ -40,7 +40,7 @@ var button: Button
 var camera_button: Button
 var studio: PhotoStudio
 var album: AlbumPage             ## 翻开的相册（album_page.gd）
-var _album_tag: _AlbumTag        ## 左边那张相片：这一世最近留下的一张，点开是相册。一张也没有就不摆
+var _album_tag: AlbumTag        ## 左边那张相片：这一世最近留下的一张，点开是相册。一张也没有就不摆
 var _dim: Control
 var _hid_hud := false            ## 开菜单时把 HUD 藏了，关的时候要放回来
 var _back_art: PageBack          ## 褪淡的世界和站着的我
@@ -73,7 +73,7 @@ func _ready() -> void:
 	_info = _Info.new()
 	_info.visible = false
 	add_child(_info)
-	_album_tag = _AlbumTag.new()
+	_album_tag = AlbumTag.new()
 	_album_tag.visible = false
 	_album_tag.pressed.connect(open_album)
 	add_child(_album_tag)
@@ -589,7 +589,7 @@ class _Dim extends ColorRect:
 
 
 ## 左边贴着的一张相片：最近留下的那张，底下写「相册 · 几张」
-class _AlbumTag extends Button:
+class AlbumTag extends Button:
 	const P := preload("res://scripts/ui/palette.gd")
 	const Kit := preload("res://scripts/ui/kit.gd")
 	const Paper := preload("res://scripts/ui/paper.gd")
@@ -601,6 +601,7 @@ class _AlbumTag extends Button:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
 		size = Vector2(396, 286)
+		custom_minimum_size = size
 		pivot_offset = size / 2.0
 		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 			add_theme_stylebox_override(st, StyleBoxEmpty.new())

@@ -174,3 +174,12 @@ func show_ending_page() -> void:
 	else:
 		m._primary(left, "回到标题", m._show_title)
 	m.legacy.left_behind(right)
+	# 右栏底下空着的地方：这一世的相册，点开一章一页
+	var tag: Button = m.sysmenu.AlbumTag.new()
+	if tag.fill(m.life):
+		tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		tag.pressed.connect(m.sysmenu.open_album)
+		m._gap(right, 20)
+		right.add_child(tag)
+	else:
+		tag.free()

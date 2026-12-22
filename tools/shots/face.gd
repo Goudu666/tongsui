@@ -166,6 +166,7 @@ func _legacy() -> void:
 	main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
 	main.life["again"] = {"qing": false, "mei": true}
 	main.legacy.on_protocols({"qing": 3, "mei": 3})
+	_fake_album()
 	main.ending.show_ending()
 	await _wait(1.4)
 	await _snap("ending")

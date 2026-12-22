@@ -640,31 +640,42 @@ func _toast_place(drop: float) -> void:
 	_toast_drop = drop
 	toast.anchor_top = 0.0 if _toast_over else TOAST_ANCHOR
 	toast.anchor_bottom = toast.anchor_top
-	var mid := maxf(64.0, _toast_box.y / 2.0 + 8.0) if _toast_over else 0.0
+	var mid := _toast_box.y / 2.0 + 8.0 if _toast_over else 0.0
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 
 
-func _toast(text: String) -> void:
-	toast_label.text = text
+## 提示条多大。弹窗开着时缩成窄窄一条，贴在屏幕顶上，少压着卡
+func _toast_fit() -> void:
+	_toast_over = modal.visible
+	var text := toast_label.text
+	var fs := P.FS_LABEL if _toast_over else P.FS_BODY
+	toast_label.add_theme_font_size_override("font_size", fs)
 	# 短的一行写完；长的折行，纸条的大小自己算（自动换行的 Label 报不准最小尺寸）
 	var f := P.font()
-	var text_size := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34)
+	var text_size := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var wrap := text_size.x > 860.0
 	if wrap:
-		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 860.0, 34)
+		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 860.0, fs)
 		text_size.x = 860.0
 		text_size.y *= 1.28
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	var box := text_size + Vector2(64, 60)
-	toast.offset_left = -box.x / 2.0
-	toast.offset_right = box.x / 2.0
-	toast.pivot_offset = box / 2.0
+	var pad := 8.0 if _toast_over else 26.0
+	var face := toast.get_theme_stylebox("panel")
+	face.content_margin_top = pad
+	face.content_margin_bottom = pad
+	_toast_box = text_size + Vector2(64, pad * 2.0 + 8.0)
+	toast.offset_left = -_toast_box.x / 2.0
+	toast.offset_right = _toast_box.x / 2.0
+	toast.pivot_offset = _toast_box / 2.0
+
+
+func _toast(text: String) -> void:
+	toast_label.text = text
+	_toast_fit()
 	if _toast_tween:
 		_toast_tween.kill()
 	toast.modulate.a = 0.0
-	_toast_box = box
-	_toast_over = modal.visible
 	_toast_place(40.0)
 	_toast_tween = create_tween()
 	_toast_tween.set_parallel(true)
@@ -1482,7 +1493,7 @@ func _open_modal(width := MODAL_WIDTH) -> void:
 	action_btn.visible = false
 	slot_btn.visible = false
 	if not _toast_over:  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
-		_toast_over = true
+		_toast_fit()
 		_toast_place(_toast_drop)
 	# 世界褪成淡的，卡片从底下递上来（docs/UI.md「动效」）
 	modal_center.offset_left = 0.0

@@ -49,6 +49,16 @@ func _default_shots(sc: Dictionary) -> Array:
 	return res
 
 
+## 走去座位、坐下、手搭上桌面要一两秒，软件渲染等不起：人先空跑这么久再拍
+func _settle(st: Node, secs: float) -> void:
+	if not st.active():
+		return
+	for i in int(secs * 20.0):
+		st._sync_actors(0.05)
+		for f: Node3D in st.figures.values():
+			f.animate(0.05)
+
+
 func _run() -> void:
 	Stage3D.set_mode("off" if flat else "on", false)  # 出图：软件渲染很慢，别让自动模式退回 2D
 	change_scene_to_file("res://scenes/main.tscn")
@@ -121,6 +131,7 @@ func _run() -> void:
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编
 		await _frames(10 if s == shots[0] else 5)
 		main._preview_minute = float(s.get("minute", 600))
+		_settle(w.stage3d, float(s.get("wait", 2.6)))
 		await _frames(2)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()

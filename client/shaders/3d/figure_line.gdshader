@@ -1,0 +1,51 @@
+shader_type spatial;
+// 人的描边：网格往外鼓一圈、只画背面。按屏幕像素定粗细，远近都看得清；背光那边（右下）更粗。
+// body = 1 时粗细倍数取 UV2.x；头发、脸给 body = 0，用 scale。
+render_mode unshaded, cull_front, shadows_disabled, fog_disabled;
+
+#include "res://shaders/3d/ink.gdshaderinc"
+
+uniform vec3 col = vec3(0.078, 0.071, 0.102);
+uniform float width = 0.0065;    // 世界里多粗（米）
+uniform vec2 px = vec2(1.6, 6.0); // 屏幕上最细、最粗多少像素（1080p）
+uniform float body = 0.0;
+uniform float scale = 1.0;
+uniform vec2 sway = vec2(0.0);
+uniform float face = 0.0;        // 1 是脸：正对镜头时鼻子周围不描（鼻子只画一笔，见 figure_face）
+// 剪纸白边（只给两位主角）：墨线外头再套一圈纸色，整个推到人身后 back 米，暗处也不会糊进背景
+uniform float rim = 0.0;         // 纸边多宽（1080p 像素），0 是普通墨线
+uniform float back = 0.35;
+
+void vertex() {
+	float k = body > 0.5 ? UV2.x : scale;
+	if (body < 0.5) {
+		VERTEX.xz += sway * UV.y * UV.y;
+	}
+	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;
+	k *= 1.0 - face * smoothstep(0.79, 0.84, UV2.x) * smoothstep(0.45, 0.70, front);
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec2 dir = normalize(n.xy + vec2(1e-5));
+	float grow = length(n.xy);
+	float per_m = abs(PROJECTION_MATRIX[1][1]) / clip.w * VIEWPORT_SIZE.y * 0.5 * length(MODEL_MATRIX[0].xyz);
+	float unit = VIEWPORT_SIZE.y / 1080.0;
+	float w = clamp(width * per_m, px.x * unit, px.y * unit) * k;
+	w *= 1.0 + 0.45 * smoothstep(-0.2, 0.8, dot(dir, vec2(0.6, -0.8)));
+	if (rim > 0.0) {
+		k = max(k, 0.5);
+		w = clamp(width * per_m, px.x * unit, px.y * unit) + rim * unit;
+		grow = 1.0;
+		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, back, 0.0));
+		clip.z = far.z / far.w * clip.w;
+	}
+	clip.xy += dir * grow * w * 2.0 / VIEWPORT_SIZE * clip.w;
+	// 描边不进影子图，不然人身上会多一层碎影
+	if (IN_SHADOW_PASS) {
+		VERTEX = vec3(0.0);
+	}
+	POSITION = k > 0.01 && !IN_SHADOW_PASS ? clip : vec4(0.0, 0.0, -2.0, 1.0);
+}
+
+void fragment() {
+	ALBEDO = col;
+}

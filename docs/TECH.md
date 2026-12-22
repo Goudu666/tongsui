@@ -259,7 +259,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
   全部地图仍可切回 2D。标题页是 `title3d.gd`（楼顶的傍晚），太卡就换成静帧。
 - **场景怎么搭**：`set3d.gd` 是底子。大部分是盒子和圆柱，按材质并成一张网格，一种材质一个 draw call；砖缝、方砖缝、木纹这些在 `surface.gdshader` 里现算。
 - **小人**：`figure3d.gd`。关节是一串 `Node3D`，每帧按「在干什么」算角度（程序动画），和 2D 精灵的二十一套动作一一对上。
-  青、梅和街坊用 `kit3d.gd` 的网格工具建模。两位主角的衣片与袖裤褶皱由 `wardrobe.gd` 按躯干和关节参数裁出。旧模型的 `USE_GLB` 默认关闭。
+  青、梅和街坊的模型由 `tools/art/figures/` 捏好存成 `client/art3d/figures/*.glb`，`figure3d.gd` 负责装配、上色和动作。做法见 [`CHARACTERS.md`](CHARACTERS.md)。
 - **人物册**由 `ui/portrait_book.gd` 管翻页，`world3d/portrait_stage.gd` 在透明视口里用同一套人和动画，关闭时一并释放。
 - **开关和退路**：菜单里选「自动 / 实时 3D / 2D」，存在 `user://video.cfg`。自动模式下，搭好以后跳过头 1.5 秒、量 4 秒，平均一帧超过 45 毫秒就退回 2D 并记下来。
   `Stage3D.enabled = false` 整个关掉，单测和对比截图用。

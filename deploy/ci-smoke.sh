@@ -22,8 +22,17 @@ for f in "$ENV_FILE" "$CLIENT_JSON"; do
 	[[ -e $f ]] && mv "$f" "$f.smoke-bak"
 done
 
+# 80 / 443 上有什么：所有状态都列，带进程名。GitHub 的机器上 443 偶尔已经被占，Docker 只报「占了」，不说是谁
+who_has_ports() {
+	local ss=(ss)
+	sudo -n true 2>/dev/null && ss=(sudo -n ss) # 没有 root 看不到别人的进程名
+	"${ss[@]}" -Hanptu '( sport = :80 or sport = :443 )' 2>&1 || true
+}
+
 cleanup() {
 	if ((failed)); then
+		echo "---- 冒烟失败，80 / 443 上现在有 ----" >&2
+		who_has_ports >&2
 		echo "---- 冒烟失败，最近日志 ----" >&2
 		dc logs --tail 80 >&2 || true
 	fi
@@ -39,6 +48,9 @@ trap cleanup EXIT
 
 # 只用 curl + sed，不依赖 jq
 json_field() { sed -nE "s/.*\"$1\" *: *\"([^\"]*)\".*/\1/p"; }
+
+held="$(who_has_ports)"
+if [[ -n $held ]]; then warn "开跑之前 80 / 443 上已经有东西："; printf '%s\n' "$held" >&2; fi
 
 step "1. install.sh --no-system --domain localhost"
 bash "$DEPLOY_DIR/install.sh" --no-system --domain localhost "$@"

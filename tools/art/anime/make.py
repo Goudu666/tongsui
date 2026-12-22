@@ -1,4 +1,7 @@
-"""捏日漫脸的人：python3 tools/art/anime/make.py [名字 ...] --out 目录 [--wear 目录]
+"""捏日漫脸的人：python3 tools/art/anime/make.py [名字 ...] --out 目录 [--wear 目录] [--game]
+
+--wear 是做好的头发衣服（tools/art/figures/dress.py 出的）：删掉衣服盖住的皮肤，刘海的影子也按它画。
+--game 再把头发衣服和贴图一起收进输出目录（不给 --out 就是 client/art3d/humans），贴图转 webp。
 
 头是 head.py 捏的（VRoid 的 CC0 样例头），脖子以下、手、骨架还是 tools/art/human 那副身子；接缝在脖子根，藏在领口里。
 出 <名字>.glb、<名字>.json、几张贴图。骨头名字、形变键名字和半写实那套一样，衣服头发的文件也通用。
@@ -25,7 +28,7 @@ import person  # noqa: E402
 _s = importlib.util.spec_from_file_location("human_make", os.path.join(HERE, "../human/make.py"))
 human = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(human)
-OUT = os.path.join(HERE, "../../../client/art3d/anime")
+OUT = os.path.join(HERE, "../../../client/art3d/humans")
 soft = head.soft
 
 
@@ -44,9 +47,8 @@ def nearest(p, v, t):
     return q, f, b
 
 
-def shaded(v, chin):
+def shaded(v, chin, front):
     """下巴落在脖子上的影：一条跟着下颌走的弧，中间最低，往两边、往后抬。写成到这条弧的远近，影子的边不跟着三角走。"""
-    front = v[:, 2].max()
     line = chin - .024 + .55 * np.maximum(np.abs(v[:, 0]) - .006, 0) + .10 * (front - v[:, 2])
     return np.clip(.5 + (v[:, 1] - line) / .024, 0, 1)
 
@@ -135,6 +137,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     chin = f.v[f.tag == 0][:, 1].min()
     # 脖子往下贴到身子上：离底边越近越贴，最后一圈就躺在身子的皮里
     on = np.where(f.tag == 3)[0]
+    front = f.v[on][:, 2].max()
     ww = np.unique((f.v * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)   # 贴图接缝两边是同一个点，不算底边
     ed = np.sort(np.concatenate([ww[f.t[:, [0, 1]]], ww[f.t[:, [1, 2]]], ww[f.t[:, [2, 0]]]]), 1)
     ed, cnt = np.unique(ed, axis=0, return_counts=True)
@@ -148,21 +151,25 @@ def make(name, out, wear=None, size=2048, hair=None):
     nn = (bn[bt[tri]] * bary[:, :, None]).sum(1)
     f.v[on] += (q + nn * (.0004 - .0012 * (d < 1e-6))[:, None] - f.v[on]) * g[:, None]
     f.n[on] = f.n[on] * (1 - g[:, None]) + nn * g[:, None]
-    # 脖子的明暗按圆柱算：真脖子的筋一条条切出来的影子是碎的
-    ax_ = np.interp(f.v[on, 1], [cut, chin], [(band[:, 2].min() + band[:, 2].max()) / 2, (band[:, 2].min() + band[:, 2].max()) / 2 + .006])
-    tube = np.stack([f.v[on, 0], np.full(len(on), .004), f.v[on, 2] - ax_], 1)
-    tube /= np.linalg.norm(tube, axis=1, keepdims=True)
-    e_ = soft(0, .02, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])[:, None] * (1 - g[:, None]) * .8
-    f.n[on] = f.n[on] * (1 - e_) + tube * e_
+    # 脖子的明暗按圆柱算：真脖子的筋一条条切出来的影子是碎的。身子露在领口里的那一截也一样，两块皮接得上
+    axis = (band[:, 2].min() + band[:, 2].max()) / 2
+
+    def tube(p, n):
+        r_ = np.stack([p[:, 0], np.full(len(p), .004), p[:, 2] - axis], 1)
+        r_ /= np.linalg.norm(r_, axis=1, keepdims=True)
+        k_ = (soft(J["neck"][1] - .035, J["neck"][1] + .005, p[:, 1]) * soft(.085, .060, np.abs(p[:, 0])))[:, None]
+        n = n * (1 - k_) + r_ * k_
+        return n / np.linalg.norm(n, axis=1, keepdims=True)
+    f.n[on], bn = tube(f.v[on], f.n[on]), tube(bp, bn)
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
-    # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
+    # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出十二毫米的都算
     mid = f.v[hem].mean(0)
     ang = lambda p: np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2])
     o = np.argsort(ang(f.v[hem]))
     ha, hy = ang(f.v[hem])[o], f.v[hem][o, 1]
     c3 = bp[bt]
     line = np.interp(ang(c3.reshape(-1, 3)), np.r_[ha - 2 * np.pi, ha, ha + 2 * np.pi], np.r_[hy, hy, hy]).reshape(-1, 3)
-    gone = (c3[:, :, 1] > line + .006).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
+    gone = (c3[:, :, 1] > line + .012).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
     bt[gone] = 0                                      # 压成一点，不删：衣服那边的 hide.json 按三角的号认皮肤，次序不能动
     keep = np.ones(len(bt), bool)
     if wear and os.path.exists(os.path.join(wear, name + "_hide.json")):
@@ -205,9 +212,9 @@ def make(name, out, wear=None, size=2048, hair=None):
         over = worn(os.path.join(wear, name + "_wear.glb"), J["head"])
     pack = draw.paint(name, c, parts, dict(hair=over, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=np.array([q[0] for q in lips]), order=order), out, size)
     f.uv[f.tag > 1] = 0
-    f.uv[on, 0] = shaded(f.v[on], chin)
+    f.uv[on, 0] = shaded(f.v[on], chin, front)
     fold = np.zeros(len(f.v))                         # 下巴和脖子的夹角不描线
-    fold[on] = soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])
+    fold[on] = np.maximum(soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0]), soft(.030, .015, d))   # 和身子相接的那圈也不描
     fold[f.tag != 3] = soft(.012, .004, cKDTree(f.v[on]).query(f.v[f.tag != 3])[0])
     pack["head_uv2"][:, 1] = fold
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
@@ -219,7 +226,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     for n in "white", "line", "lash", "brow", "mouth":
         add(n, parts[n], rigid(len(parts[n].v), "head"), pack.get(n + "_uv2"))
     j, x = human.top4(bw[use])
-    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.zeros((len(use), 2)), uv2=np.zeros((len(use), 2)), j=j, w=x)))
+    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.stack([shaded(bp[use], chin, front) * (np.abs(bp[use][:, 0]) < .09), np.zeros(len(use))], 1), uv2=np.stack([np.zeros(len(use)), soft(.030, .015, cKDTree(f.v[hem]).query(bp[use])[0])], 1), j=j, w=x)))
     if H:
         j, x = human.top4(rigid(len(H[0]), "head"))
         meshes.append(("locks", dict(v=H[0], n=H[1], uv=H[2], uv2=H[3], t=H[4], j=j, w=x)))
@@ -244,8 +251,26 @@ def make(name, out, wear=None, size=2048, hair=None):
     print("%s 头身 %.2f 颏高 %.3f 比例 %.3f %s %.1f 秒" % (name, c["heads"], chin, s, {n: len(m["t"]) for n, m in meshes}, time.time() - t0), flush=True)
 
 
+def publish(name, out, wear, side=2048):
+    """头发衣服和身子放到一处，贴图转 webp。眼线、遮罩是数据，不能有损。"""
+    import shutil
+    for q in "skin", "mask", "iris", "ink":
+        p = os.path.join(out, "%s_%s.png" % (name, q))
+        Image.open(p).save(p[:-3] + "webp", exact=True, method=4, **(dict(lossless=True) if q in ("mask", "ink") else dict(quality=95)))
+        os.remove(p)
+    im = Image.open(os.path.join(wear, name + "_cloth.png"))
+    if im.width > side:
+        im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])   # 四个通道各管一样，不能按透明度混着缩
+    im.save(os.path.join(out, name + "_cloth.webp"), quality=93, method=4, exact=True)
+    shutil.copy(os.path.join(wear, name + "_wear.glb"), out)
+    for f in "wear.json", "hair_cards.png":
+        shutil.copy(os.path.join(wear, f), out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    game = "--game" in args
+    args = [a for a in args if a != "--game"]
     opt = {"--out": OUT, "--wear": "", "--size": "2048", "--hair": ""}
     for q in list(opt):
         if q in args:
@@ -255,3 +280,5 @@ if __name__ == "__main__":
     os.makedirs(opt["--out"], exist_ok=True)
     for nm in args or list(cast.CAST):
         make(nm, opt["--out"], opt["--wear"], int(opt["--size"]), os.path.join(opt["--hair"], "hair_%s.npz" % cast.CAST[nm]["locks"]) if opt["--hair"] else None)
+        if game:
+            publish(nm, opt["--out"], opt["--wear"])

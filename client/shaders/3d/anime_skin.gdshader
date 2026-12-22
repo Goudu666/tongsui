@@ -32,7 +32,7 @@ void fragment() {
 	vec3 col = tone;
 	k = vec3(0.0, 1.0, 0.0);
 	flip = 0.0;
-	if (!body && own < 0.5) {
+	if (own < 0.5) {
 		k.g = 1.0 - 0.9 * smoothstep(0.35, 0.65, UV.x);   // 下巴落在脖子上的影
 	}
 	if (own > 0.5) {
@@ -45,12 +45,12 @@ void fragment() {
 		flip = texture(mask_tex, vec2(1.0 - UV.x, UV.y)).r * 2.0 - 1.0;   // 光从右手来，偏置左右翻过来用
 	}
 	col = mix(col, col * vec3(1.0, 0.95, 0.94), flush);
-	ALBEDO = skin_night(col, g_night * 0.20);
+	ALBEDO = skin_night(col, g_night * 0.62);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = smoothstep(0.62, 0.86, f) * smoothstep(-0.3, 0.5, NORMAL.y + 0.4 * abs(NORMAL.x));
-	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g);
+	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g * (own > 0.5 ? 1.0 : 0.35) + col * vec3(0.16, 0.10, 0.075) * g_night);
 }
 
 void light() {
@@ -68,7 +68,9 @@ void light() {
 		DIFFUSE_LIGHT += key * c;
 		SPECULAR_LIGHT += key * k.b * lit * 0.42;
 	} else {
-		key = skin_lamp(key);
+		// 灯是橙的，脸跟着暖三四成就够；几盏叠上来收着亮。屋里的环境光偏紫，灯这一份多给点红，脸才有血色
+		float l = dot(key, vec3(0.30, 0.55, 0.15));
+		key = mix(vec3(l), key, 0.42) * vec3(1.22, 0.92, 0.74) * 1.0 / (1.0 + 1.1 * l);
 		float w = smoothstep(-0.55, 0.75, nl);
 		DIFFUSE_LIGHT += key * w * ATTENUATION * mix(0.7, 1.0, k.g);
 		SPECULAR_LIGHT += key * k.b * w * ATTENUATION * 0.25;

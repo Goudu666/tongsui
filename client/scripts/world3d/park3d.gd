@@ -55,6 +55,11 @@ func _props() -> void:
 	prop("cat_sleep", Vector3(12.6, 0, -0.8))
 	prop("kid_toys", Vector3(27.0, 0, -0.8))
 	prop("trike", Vector3(30.6, 0, -1.3))
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(9.4, 0.0, 0.5), 5, 1.0)
+	sparrows(Vector3(24.0, 0.0, 0.5), 4)
+	butterflies(Vector3(12.6, 0.0, 1.5), 3, 1.4)
+	butterflies(Vector3(20.5, 0.0, 1.5), 2)
 
 
 func _materials() -> void:

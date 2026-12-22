@@ -8,6 +8,7 @@ extends Node2D
 ## world_view 把它挂在 street 上（set_stage / set_minute / set_night / set_busy），换图时调 show_scene。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
@@ -379,27 +380,32 @@ class Folk extends Node2D:
 		var night: float = host.night if host != null else 0.0
 		if _say != "":
 			cv.draw_set_transform(Vector2(_sprite.position.x * 1.6, 0.0))
-			_draw_say(cv, night)
+			_draw_say(cv)
 			cv.draw_set_transform(Vector2.ZERO)
 		elif _bub != "" and _bub_t < 1.8:
 			Bubble.draw(cv, _bub, Vector2(_sprite.position.x + (-30.0 if _flip else 30.0), -196.0), 17.0, P.INK_SOFT, _bub_t, 1.8, 1.0 if _flip else -1.0)
 
 	## 搭的那句话：一条纸片，上头一行小字写是谁
-	func _draw_say(cv: CanvasItem, night: float) -> void:
+	func _draw_say(cv: CanvasItem) -> void:
 		var f := P.font()
-		var a := clampf(_say_t / 0.2, 0.0, 1.0) * clampf((3.6 - _say_t) / 0.4, 0.0, 1.0)
-		var dim := 1.0 - 0.25 * night
-		var w := f.get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		var r := Rect2(-w / 2.0 - 12.0, -238.0 - _lift - (1.0 - a) * 8.0, w + 24.0, 40.0)
-		cv.draw_rect(Rect2(r.position + Vector2(4, 4), r.size), Color(P.INK_SOFT, 0.5 * a))
-		cv.draw_rect(r, Color(P.PAPER * dim, 0.96 * a))
-		cv.draw_rect(r, Color(P.INK, 0.8 * a), false, 1.5)
-		var tail := PackedVector2Array([Vector2(-8, r.end.y), Vector2(8, r.end.y), Vector2(0, r.end.y + 12)])
-		cv.draw_colored_polygon(tail, Color(P.PAPER * dim, 0.96 * a))
-		cv.draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), Color(P.INK, 0.8 * a), 1.5)
-		cv.draw_string(f, Vector2(-w / 2.0, r.position.y + 28.0), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(P.INK, a))
-		var nw := f.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		cv.draw_string(f, Vector2(-nw / 2.0, r.position.y - 6.0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(P.INK_SOFT, a))
+		var a := clampf(_say_t / 0.12, 0.0, 1.0) * clampf((3.6 - _say_t) / 0.2, 0.0, 1.0)
+		if a <= 0.0:
+			return
+		var ci := cv.get_canvas_item()
+		var w := f.get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var r := Rect2(-w / 2.0 - 18.0, -244.0 - _lift, w + 36.0, 44.0)
+		r = Rect2(r.get_center() - r.size * a / 2.0, r.size * a)  # 弹出来、收回去，不淡
+		Paper.fill(ci, PackedVector2Array([Vector2(-13, r.end.y - 2), Vector2(13, r.end.y - 2), Vector2(5, r.end.y + 20)]), P.INK)
+		Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0)
+		Paper.fill(ci, PackedVector2Array([Vector2(-7, r.end.y - 1), Vector2(8, r.end.y - 1), Vector2(4, r.end.y + 11)]), P.PAPER_HI)
+		if a < 0.95:
+			return
+		cv.draw_string(f, Vector2(-w / 2.0, r.get_center().y + 8.0), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, P.INK)
+		# 谁说的：左上角一小条墨
+		var df := P.display()
+		var nw := df.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		Paper.slab(ci, Rect2(r.position + Vector2(-8, -20), Vector2(nw + 22, 26)), P.INK_MID)
+		cv.draw_string(df, r.position + Vector2(3, 0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, P.PAPER_HI)
 
 
 ## ------------------------------------------------------------------

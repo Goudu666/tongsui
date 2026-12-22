@@ -12,6 +12,7 @@ signal closed(at: float)  ## 放完了被点掉，或者中途跳过。at：下�
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Timeline := preload("res://scripts/ui/life_replay_timeline.gd")
@@ -278,8 +279,8 @@ func _draw_strip(f: Font, alpha: float) -> void:
 	var x := _sides.x + SIDE
 	var age := mini(age_at(scroll.turn_of(maxf(scroll.pen, LifeScroll.LEFT))), _final_age)
 	if _born > 0:
-		x += _text(f, Vector2(x, base), str(_born + age), 72, Color(P.PAPER, alpha)) + 26.0
-	x += _text(f, Vector2(x, base), "%d 岁" % age, 72 if _born <= 0 else 36, Color(P.PAPER, (1.0 if _born <= 0 else 0.8) * alpha)) + 22.0
+		x += _text(P.num(), Vector2(x, base), str(_born + age), 84, Color(P.PAPER, alpha)) + 26.0
+	x += _text(P.serif(), Vector2(x, base), "%d 岁" % age, 72 if _born <= 0 else 36, Color(P.PAPER, (1.0 if _born <= 0 else 0.8) * alpha)) + 22.0
 	var decade := _decade(_born + age) if _born > 0 else ""
 	if decade != "":
 		x += _text(f, Vector2(x, base), "· " + decade, 30, Color(P.PAPER, 0.5 * alpha)) + 18.0
@@ -306,6 +307,7 @@ func _draw_strip(f: Font, alpha: float) -> void:
 	enter = 1.0 - pow(1.0 - enter, 3.0)
 	var right := size.x - _sides.y - SIDE
 	var gap := 34.0
+	f = P.serif()
 	var first_w := f.get_string_size("「%s」" % str(shown[0].text), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var cursor := right + (1.0 - enter) * (first_w + gap)
 	for k in shown.size():
@@ -325,8 +327,11 @@ func _draw_card(f: Font, alpha: float) -> void:
 	var r := _ribbon_rect()
 	var cx := size.x * 0.5
 	var model: Dictionary = scroll.model
-	var title := "「%s」" % str(model.pair.title) if not model.pair.is_empty() else "人生长卷"
-	_text(f, Vector2(cx, r.position.y - 150.0), title, 120, Color(P.PAPER, alpha), 0)
+	var title := str(model.pair.title) if not model.pair.is_empty() else "人生长卷"
+	var half := P.serif().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x * 0.5
+	Paper.marker(_over.get_canvas_item(), Rect2(cx - half, r.position.y - 166.0, half * alpha, 26.0), Color(P.QING, alpha), 1.0)
+	Paper.marker(_over.get_canvas_item(), Rect2(cx, r.position.y - 166.0, half * alpha, 26.0), Color(P.MEI, alpha), 4.0)
+	_text(P.serif(), Vector2(cx, r.position.y - 150.0), title, 128, Color(P.PAPER, alpha), 0)
 	# 两个人的名字：各自的颜色（在墨底上提亮一点）
 	var nq := str(_names.get("qing", P.ROLE_NAME.qing))
 	var nm := str(_names.get("mei", P.ROLE_NAME.mei))
@@ -339,7 +344,7 @@ func _draw_card(f: Font, alpha: float) -> void:
 	_text(f, Vector2(nx + wq + 18.0, ny), "和", 34, Color(P.PAPER, 0.6 * alpha))
 	_text(f, Vector2(nx + wq + wa + 36.0, ny), nm, 44, Color(P.MEI.lightened(0.2), alpha))
 	var span := "%d — %d" % [_born, _born + _final_age] if _born > 0 else "3 岁 — %d 岁" % _final_age
-	_text(f, Vector2(cx, r.end.y + 112.0), span, 64, Color(P.PAPER, alpha), 0)
+	_text(P.display(), Vector2(cx, r.end.y + 112.0), span, 64, Color(P.PAPER, alpha), 0)
 	var c: Dictionary = model.counts
 	_text(f, Vector2(cx, r.end.y + 170.0), "%d 个被记住的日子 · 搭伴 %d 回 · %d 段共同回忆" % [int(c.days), int(c.together), int(c.memories)], 28, Color(P.PAPER, 0.6 * alpha), 0)
 	_text(f, Vector2(_sides.x + SIDE, size.y - 44.0), "同岁 · 河畔里", 26, Color(P.PAPER, 0.45 * alpha))

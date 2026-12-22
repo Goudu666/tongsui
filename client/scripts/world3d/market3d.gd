@@ -67,6 +67,9 @@ func _props() -> void:
 	prop("fridge_old", Vector3(28.6, 0, -1.6), -0.2)
 	prop("tv_old", Vector3(27.6, 0, -1.3), 0.2)
 	prop("washer", Vector3(29.4, 0, -1.5), 0.25)
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(13.2, 0.0, 0.55), 5, 1.0)
+	sparrows(Vector3(26.4, 0.0, 0.5), 4)
 
 
 func _ground() -> void:

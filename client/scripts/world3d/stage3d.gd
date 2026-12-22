@@ -13,6 +13,7 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（全部 14 张图已上实时 3D：楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、新家、医院、外地、出租屋；每张一个 *3d.gd，都从 set3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
@@ -34,8 +35,8 @@ const SET_TINT := {
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
-	"rental": "#4c4a8a",     # 出租屋：冷靛
-	"newhome": "#6a5a98",    # 新家：淡藕紫
+	"rental": "#5e5c82",     # 出租屋：灰靛
+	"newhome": "#77708f",    # 新家：淡藕灰
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
@@ -498,7 +499,9 @@ func _apply_time() -> void:
 	var lift := 0.17  # 白天的影子别压成黑块，看得清里头的东西
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
-	elif scene_id in SLANT_SETS or scene_id in CLASS_SETS:
+	elif scene_id in SLANT_SETS:
+		lift = 0.27
+	elif scene_id in CLASS_SETS:
 		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
 	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路
@@ -631,6 +634,7 @@ func _sync_actors(delta: float) -> void:
 		f.visible = a.visible
 		f.position = to3d(a.position, 0.0 if r == world.my_role else -0.08)
 		f.walking = a.walking
+		f.heading = INF
 		f.phase = fmod(a._phase / 8.0, 1.0)
 		f.dir = -1 if a._dir == 3 else 1
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -642,6 +646,7 @@ func _sync_actors(delta: float) -> void:
 			f.emote_t = 0.0
 		f.emote = a._emote
 		f.asleep = a.asleep
+		_take_seat(r, a, f, delta)
 		var look_p := 0.0
 		if not a.walking and lp == "" and not a.asleep and a.visible:
 			var other_r := "mei" if r == "qing" else "qing"
@@ -654,8 +659,53 @@ func _sync_actors(delta: float) -> void:
 		f.look_partner = look_p
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
+	var q: Node3D = figures.get("qing")
+	var m: Node3D = figures.get("mei")
+	if q != null and m != null:
+		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
+		q.mate = m.position if near else Vector3.INF
+		m.mate = q.position if near else Vector3.INF
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
+## 2D 那边的站位不动，只挪 3D 小人，所以联机、存档、名字牌都不受影响
+const SEAT_WALK := 1.9   ## 走去座位多快（米/秒）
+var _off: Dictionary = {}   ## role -> 这会儿离走路那条线多远
+
+func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
+	var line := f.position
+	var want := Vector3.ZERO
+	var place := {}
+	if a.visible and not a.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+		var other_x := INF
+		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
+		var his := ""
+		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
+			other_x = o.position.x / 100.0
+			his = str(o._loop)
+		var got := Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		if not got.is_empty():
+			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
+			place = got.place
+	var off: Vector3 = _off.get(r, Vector3.ZERO)
+	var gone := off.distance_to(want)
+	if delta <= 0.0 or gone > 3.0:
+		off = want
+	elif gone > 0.001:
+		var to := off.move_toward(want, delta * SEAT_WALK * (1.5 if a.walking else 1.0))
+		if not a.walking and gone > 0.10:
+			# 还没走到：迈步，脸朝着座位；到了再坐
+			var d := want - off
+			f.walking = true
+			f.heading = atan2(d.x, d.z)
+			f.phase = fmod(float(f.get_meta("seat_phase", 0.0)) + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
+			f.set_meta("seat_phase", f.phase)
+		off = to
+	_off[r] = off
+	f.place = place
+	f.position = line + off
 
 
 func _stow_umbrella() -> void:

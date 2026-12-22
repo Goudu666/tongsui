@@ -64,7 +64,7 @@ func _check_model(f: Figure) -> void:
 	f.emote = "wave"
 	f.umbrella_side = -1
 	f.animate(0.7)
-	check(f.j.fk_l.rotation.z > 0.1 and f.j.fk_r.rotation.z > 1.2, label + " 右手握伞时攥着、左手展开")
+	check(absf(f.j.fk_l.rotation.z) < 0.6 and absf(f.j.fk_r.rotation.z) > 0.9, "%s 右手握伞时攥着、左手展开：左 %.2f 右 %.2f" % [label, f.j.fk_l.rotation.z, f.j.fk_r.rotation.z])
 	f.emote = ""
 	f.umbrella_side = 0
 

@@ -5,6 +5,8 @@ extends Control
 const Kit := preload("res://scripts/ui/kit.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Postcard := preload("res://scripts/ui/postcard.gd")
 const PhotoStory := preload("res://scripts/ui/photo_story.gd")
 const Develop := preload("res://scripts/ui/develop.gd")
@@ -118,7 +120,8 @@ func _toggle_zoom() -> void:
 
 func _make_tray() -> void:
 	_tray = ColorRect.new()
-	_tray.color = Color(P.INK, 0.97)
+	_tray.color = P.PAPER
+	_tray.draw.connect(_draw_tray)
 	_tray.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_tray.hide()
 	add_child(_tray)
@@ -138,21 +141,26 @@ func _make_tray() -> void:
 	_actions.add_theme_constant_override("separation", 36)
 	_actions.size = Vector2(284, 0)
 	_tray.add_child(_actions)
-	Kit.label(_actions, "河畔里照相馆", P.FS_H, P.PAPER_HI, HORIZONTAL_ALIGNMENT_CENTER)
-	Kit.rule(_actions, Color(P.PAPER, 0.38))
+	Kit.title(_actions, "照相馆", 60)
 	_style = _button(_actions, "双色显影", _toggle_print)
 	var save := _button(_actions, "存成图片", _save)
-	for state in ["normal", "hover", "pressed"]:
-		var sb := save.get_theme_stylebox(state)
-		sb.fill = P.MEI if state != "pressed" else P.OVERLAP
-		sb.block = P.PAPER_HI
-		save.add_theme_color_override("font_" + ("" if state == "normal" else state + "_") + "color", P.PAPER_HI)
+	Kit.make_primary(save)
+	Kit.tint(save, P.MEI)
 	_button(_actions, "再拍一张", _retake)
 	_button(_actions, "收起", closed.emit)
 	for item in _actions.get_children():
 		if item is Button:
 			item.custom_minimum_size.y = 80
-	_notice = Kit.label(_tray, "", P.FS_CAPTION, P.PAPER_HI, HORIZONTAL_ALIGNMENT_CENTER)
+	_notice = Kit.label(_tray, "", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## 洗出来的相片摊在方格纸上，底下压一道影子，上沿一截胶带
+func _draw_tray() -> void:
+	PageBack.grid(_tray, Rect2(Vector2.ZERO, _tray.size))
+	var r := Rect2(_preview.position, _preview.size)
+	var ci := _tray.get_canvas_item()
+	Paper.slab(ci, Rect2(r.position + Vector2(9, 11), r.size), Color(P.INK, 0.2))
+	Paper.stroke(ci, Paper.outline(r.grow(2.0), 2.0), P.INK, 4.0, true, 2.0)
 
 
 static func frame(view: Vector2) -> Rect2:
@@ -179,6 +187,7 @@ func _layout() -> void:
 	_actions.position = Vector2(x, mid.y - 324)
 	_notice.position = Vector2(x - 24, mid.y + 290)
 	_notice.size = Vector2(332, 220)
+	_tray.queue_redraw()
 
 
 func _draw_finder() -> void:

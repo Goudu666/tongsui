@@ -7,6 +7,8 @@ signal move_report(pos: Vector2)
 signal note(text: String)  ## 想在屏幕上提一句（自动模式退回 2D 时）
 
 const P := preload("res://scripts/ui/palette.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Actor := preload("res://scripts/world/actor.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
@@ -1099,10 +1101,17 @@ func partner_doing(spot: Dictionary, act: Dictionary) -> bool:
 func draw_marks(c: CanvasItem) -> void:
 	if map.is_empty():
 		return
-	var f := P.font()
+	var f := P.display()
 	var near := nearest_spot()
 	var t := _tap_t
+	tag_k = clampf(1.12 / camera.zoom.x, 0.35, 1.0)
+	for r in actors:
+		actors[r].tag_k = tag_k
+	_taken = body_rects()
 	var labeled: Array = []  ## 挨得很近的同名互动点（两扇门）只写一次
+	var tags: Array = []     ## 要写的牌子 [先后, 字, 钉子在哪, 底色]，攒齐了一块儿排
+	var who: Actor = actors.get(my_role)
+	var me_at: Vector2 = who.position if who != null else Vector2.INF
 	# 点击落点：一个墨圈散开
 	if _tap_fx != Vector2.INF and t < 0.6:
 		c.draw_arc(_tap_fx, 10.0 + t * 40.0, 0, TAU, 24, Color(P.INK, 0.6 * (1.0 - t / 0.6)), 2.0)
@@ -1121,15 +1130,12 @@ func draw_marks(c: CanvasItem) -> void:
 			continue  # 这个年纪、这个时候在这儿没事可做：不画，免得走过去扑个空
 		var is_near: bool = not near.is_empty() and near.id == sp.id
 		var is_duty: bool = not duty.is_empty() and str(duty.get("spot", "")) == str(sp.id)
-		var r := 9.0 + (sin(Time.get_ticks_msec() / 220.0) * 2.0 if is_near else 0.0)
 		var is_aim: bool = is_duty or (not going.is_empty() and str((going.spot as Dictionary).id) == str(sp.id))
 		if is_aim and not is_near:
 			# 今天该去的地方、晚上该回的那张床：一圈自己颜色的波纹往外散，远远就看得见
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
 			c.draw_arc(at, 14.0 + k * 34.0, 0, TAU, 32, Color(P.role_color(my_role), 0.9 * (1.0 - k)), 4.0, true)
-		c.draw_circle(at, r, Color(P.PAPER, 0.85))
-		c.draw_arc(at, r, 0, TAU, 20, P.MEI if is_near else Color(P.INK, 0.7), 2.4)
-		c.draw_circle(at, 3.0, P.MEI if is_near else Color(P.INK, 0.7))
+		_draw_pin(c, at, is_near, P.role_color(my_role) if is_aim else P.INK)
 		if is_near:
 			continue  # 走近了由底部按钮显示，不重复
 		var label := str(act.get("label", ""))
@@ -1139,6 +1145,10 @@ func draw_marks(c: CanvasItem) -> void:
 			label += " · %s" % ("现在" if from <= slot else str(SLOTS[from][2]))
 		elif aim != "":
 			label += " · 长" + aim
+		# 离得远的只留一个钉子，走近了牌子才翻出来；今天该去的、冲关口用得上的老远就写着
+		var far := me_at.distance_to(at) if me_at != Vector2.INF else 0.0
+		if not is_aim and aim == "" and far > TAG_NEAR:
+			continue
 		var dup := false
 		for l in labeled:
 			if l[0] == label and (l[1] as Vector2).distance_to(at) < 120.0:
@@ -1146,24 +1156,84 @@ func draw_marks(c: CanvasItem) -> void:
 		if dup:
 			continue
 		labeled.append([label, at])
-		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		if aim != "" and not is_duty:
-			# 冲关口用得上的地方：标签垫自己的颜色、字反白，远远一眼能挑出来
-			var mc := P.role_color(my_role)
-			c.draw_rect(Rect2(at + Vector2(-w / 2.0 - 4, 18), Vector2(w + 12, 26)), Color(P.INK, 0.5))
-			c.draw_rect(Rect2(at + Vector2(-w / 2.0 - 6, 16), Vector2(w + 12, 26)), mc)
-			c.draw_string(f, at + Vector2(-w / 2.0, 36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, P.PAPER)
+		tags.append([0.0 if is_aim else (1.0 if aim != "" else 2.0) + far * 0.0001, label, at, P.role_color(my_role) if is_aim or aim != "" else P.INK])
+	# 要紧的先占地方，后来的往下让；三层都占满了就只留钉子，不硬挤
+	tags.sort_custom(func(a, b): return a[0] < b[0])
+	for tg in tags:
+		var tw0 := f.get_string_size(tg[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_FS).x
+		var spot_box := place_tag(Rect2((tg[2] as Vector2) + Vector2(-tw0 / 2.0 - 14.0, 20.0) * tag_k, Vector2(tw0 + 28.0, 36.0) * tag_k), 40.0 * tag_k, _taken)
+		if spot_box.size.x <= 0.0:
 			continue
-		c.draw_rect(Rect2(at + Vector2(-w / 2.0 - 6, 16), Vector2(w + 12, 26)), Color(P.PAPER, 0.8))
-		c.draw_string(f, at + Vector2(-w / 2.0, 36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(P.INK, 0.75))
+		_taken.append(spot_box)
+		draw_tag(c, spot_box, str(tg[1]), tg[3], TAG_FS, tag_k)
 	# 命运的提示：一行很淡的字，飘在那个地方
 	for h in hints:
 		for z in map.zones:
 			if z.id == h.zone and str(z.get("scene", "")) == here:
 				var top := Vector2(z.rect[0] + z.rect[2] / 2.0, z.rect[1] + 36 + sin(Time.get_ticks_msec() / 900.0) * 4.0)
 				var tw := f.get_string_size(str(h.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-				c.draw_rect(Rect2(top + Vector2(-tw / 2.0 - 10, -26), Vector2(tw + 20, 38)), Color(P.PAPER, 0.85))
-				c.draw_string(f, top - Vector2(tw / 2.0, 0), str(h.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.OVERLAP)
+				draw_tag(c, Rect2(top + Vector2(-tw / 2.0 - 14, -26) * tag_k, Vector2(tw + 28, 38) * tag_k), str(h.text), P.OVERLAP, 26, tag_k)
+
+
+const TAG_FS := 24
+const TAG_NEAR := 560.0   ## 离我这么近的点位才写字
+var tag_k := 1.0          ## 牌子缩到几成：镜头推近了字不跟着变大，屏幕上总是一般大小
+var _taken: Array = []    ## 这一帧已经有人占着的地方（人、名字牌、排好的牌子）
+
+
+## 人和他脚下的名字牌占着的地方：牌子不盖人
+func body_rects() -> Array:
+	var out: Array = []
+	for r in actors:
+		var a: Actor = actors[r]
+		if a == null or not a.visible:
+			continue
+		var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0) * maxf(a.scale.y, 0.01)
+		out.append(Rect2(a.position + Vector2(-46.0, -h - 20.0), Vector2(92.0, h + 20.0)))
+		out.append(Rect2(a.position + a.name_box().position * a.scale, a.name_box().size * a.scale))
+	return out
+
+
+## 牌子想摆在 want；碰着谁就一格一格（step，负的往上）挪开，最多挪两格。都不行返回空的
+static func place_tag(want: Rect2, step: float, taken: Array) -> Rect2:
+	for i in 3:
+		var r := Rect2(want.position + Vector2(0, step * i), want.size)
+		var free := true
+		for t in taken:
+			if (t as Rect2).grow(3.0).intersects(r):
+				free = false
+				break
+		if free:
+			return r
+	return Rect2()
+
+
+## 一块小纸签：color 是墨就是白纸黑字；是谁的颜色，就整块印成那个颜色、反白
+static func draw_tag(c: CanvasItem, box: Rect2, text: String, color: Color, fs := TAG_FS, k := 1.0) -> void:
+	c.draw_set_transform(box.position, 0.0, Vector2(k, k))
+	var r := Rect2(Vector2.ZERO, box.size / k)
+	var plain := color == P.INK
+	Paper.sheet(c.get_canvas_item(), r, P.PAPER_HI if plain else color, P.INK, P.SHADE, Vector2(2, 4), 2.4, 6.0)
+	var f := P.display()
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	c.draw_string(f, Vector2(r.get_center().x - w / 2.0, r.get_center().y + fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK if plain else P.PAPER_HI)
+	c.draw_set_transform(Vector2.ZERO)
+
+
+## 点位上的钉子：一枚图钉；走到跟前外头多一个手画的圈，一胀一缩
+func _draw_pin(c: CanvasItem, at: Vector2, near: bool, color: Color) -> void:
+	var ci := c.get_canvas_item()
+	c.draw_set_transform(at, 0.0, Vector2(tag_k, tag_k))
+	at = Vector2.ZERO
+	c.draw_circle(at + Vector2(1.5, 3.0), 10.0, P.SHADE, true, -1.0, true)
+	c.draw_circle(at, 10.0, P.PAPER_HI, true, -1.0, true)
+	c.draw_circle(at, 5.5, P.role_color(my_role) if near else color, true, -1.0, true)
+	Paper.ring(ci, at, 10.0, P.INK, 2.4)
+	if near:
+		var r := 20.0 + sin(Time.get_ticks_msec() / 160.0) * 2.5
+		Paper.ring(ci, at, r + 1.0, P.PAPER_HI, 7.0, 4.0)
+		Paper.ring(ci, at, r, P.role_color(my_role), 4.0, 4.0)
+	c.draw_set_transform(Vector2.ZERO)
 
 
 ## 这件事能长纸带上正盯着的那一项吗：能就回那一项的名字（「魅力」），不能回空串。一回长得太少（< 0.2）的不算
@@ -1177,7 +1247,7 @@ func goal_stat(act: Dictionary) -> String:
 	return ""
 
 
-## 出口：门框上头挂一块小牌子，写往哪儿去。今天要去的地方在那边，牌子上一圈自己颜色的波纹
+## 出口：门框上头挂一块搪瓷门牌，写往哪儿去。今天要去的地方在那边，牌子上一圈自己颜色的波纹
 ## 该奔的那个地方怎么走：站在 here 这张图、脚下是 y 这条地平线，下一步该走哪几个出口（出口 id）。
 ## exits 是内容里的出口表；to_scene / to_y 是该去的那个点位在哪张图、哪条地平线。
 ## 先按图找最短的路（过一个出口算一步）：这一层有通向下一张图的出口就是它；没有，先走这张图里通到那一层的楼梯（楼顶下楼道）。
@@ -1231,32 +1301,42 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		var label := str(ex.label)
 		var to: Dictionary = scenes.get(str(ex.to), {})
 		var is_near: bool = not near.is_empty() and str(near.id) == str(ex.id)
-		var sign := at + Vector2(0, -210)
-		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		var box := Rect2(sign + Vector2(-w / 2.0 - 30, -22), Vector2(w + 48, 40))
+		var far_away: bool = not to.is_empty() and to.get("far", false)
+		if far_away:
+			label += "（外地）"
+		# 箭头：往左还是往右、往上还是往下（同一张图上下楼）
+		var dir := Vector2.UP if str(ex.to) == here and float(ex.arrive[1]) < at.y else (Vector2.DOWN if str(ex.to) == here else (Vector2.LEFT if at.x < float(scene.get("width", 0)) / 2.0 else Vector2.RIGHT))
+		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, EXIT_FS).x
+		var want := Rect2(at + Vector2((-w / 2.0 - 44.0) * tag_k, -238.0), Vector2(w + 88.0, 50.0) * tag_k)
+		var box := place_tag(want, -56.0 * tag_k, _taken)
+		if box.size.x <= 0.0:
+			box = Rect2(want.position + Vector2(0, -112.0 * tag_k), want.size)
+		_taken.append(box)
 		var on_route := route.has(str(ex.id))
+		var mine := P.role_color(my_role)
+		var ci := c.get_canvas_item()
 		if on_route:
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
-			c.draw_rect(box.grow(6.0 + k * 22.0), Color(P.role_color(my_role), 0.8 * (1.0 - k)), false, 4.0)
-		c.draw_rect(Rect2(box.position + Vector2(4, 4), box.size), P.MEI if is_near else Color(P.INK, 0.85))
-		c.draw_rect(box, P.PAPER)
-		c.draw_rect(box, P.INK, false, 2.0)
-		# 箭头：往左还是往右、往上还是往下（同一张图上下楼）
-		var dir := "↑" if str(ex.to) == here and float(ex.arrive[1]) < at.y else ("↓" if str(ex.to) == here else ("←" if at.x < float(scene.get("width", 0)) / 2.0 else "→"))
-		c.draw_string(f, box.position + Vector2(10, 29), dir, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.MEI)
-		c.draw_string(f, box.position + Vector2(36, 29), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.INK)
-		c.draw_line(sign + Vector2(0, 18), at + Vector2(0, -6), Color(P.INK, 0.25), 2.0)
-		if not to.is_empty() and to.get("far", false):
-			c.draw_string(f, box.position + Vector2(0, -8), "外地", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, P.INK_SOFT)
+			Paper.stroke(ci, Paper.outline(box.grow(6.0 + k * 20.0), 12.0), Color(mine, 0.9 * (1.0 - k)), 5.0, true)
+		var hot := is_near or on_route
+		c.draw_set_transform(box.position, 0.0, Vector2(tag_k, tag_k))
+		var plate := Rect2(Vector2.ZERO, box.size / tag_k)
+		Kit.draw_plate(c, plate, label, EXIT_FS, mine if hot else Color(0, 0, 0, 0), 22.0)
+		var ink := P.PAPER_HI if hot else P.INK
+		var tip := Vector2(34.0, plate.get_center().y)
+		var across := dir.orthogonal()
+		Paper.fill(ci, PackedVector2Array([tip + dir * 11.0, tip - dir * 7.0 + across * 10.0, tip - dir * 7.0 - across * 10.0]), ink)
+		c.draw_set_transform(Vector2.ZERO)
 		# 那边有能长关口那一项的地方：牌子底下挂一小条自己颜色的「长魅力」
 		# 今天该去的地方走这边：那一小条写去干什么（「上学」「过桥上班」），比「长魅力」要紧，占了它的位置
 		var aim := _aim_in(str(ex.to)) if str(ex.to) != here else ""
 		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
 		if strip != "":
-			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-			var ab := Rect2(Vector2(box.get_center().x - aw / 2.0 - 8, box.end.y + 4), Vector2(aw + 16, 26))
-			c.draw_rect(ab, P.role_color(my_role))
-			c.draw_string(f, ab.position + Vector2(8, 20), strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, P.PAPER)
+			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, box.end.y + 6.0 * tag_k), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)
+
+
+const EXIT_FS := 28
 
 
 ## 那张图上有没有能长关口那一项的点位（有就回那一项的名字）

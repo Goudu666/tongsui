@@ -66,5 +66,8 @@ void vertex() {
 }
 
 void fragment() {
+	if (cut > 0.5 && rim <= 0.0 && UV2.y > 0.9) {
+		discard; // 粗细收到零，这层壳还在，从领口斜着看进去是一片深色
+	}
 	ALBEDO = col;
 }

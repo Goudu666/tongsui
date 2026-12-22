@@ -826,8 +826,9 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0):
-    """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。"""
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None):
+    """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。
+    rise 偏分的那条线（度）：沿着发际线起几束，先往上立一下再往两边倒，盖住露出来的发根。"""
     g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
     r = g.r
@@ -842,6 +843,10 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0):
     g.borrow([k for k in BOY if k >= 67], bend, split=0, stray=0, ao=.8, cut=cut)
     # 头顶正中原来是个凹口，两边鼓成两个包；几束短的横过去盖上，顺便支出一点，剪影不圆
     crown(g, ((150, .20), (180, .24), (212, .20), (118, .17), (242, .17)), (.17, .20, .26, .35, .36, .32))
+    for a in (-34, -20, -7, 6, 17, 27, 40) if rise is not None else ():
+        q = 1 if a > rise else -1
+        f, z = front - 3 - .12 * abs(a - rise), abs(a - rise)
+        g.lock(g.path([(a, f, .02), (a + 5 * q, f + 9, .10), (a + 20 * q, f + 9, .19), (a + 37 * q, f - 4, .20), (a + 48 * q, f - 21 - .25 * z, .16), (a + 52 * q, f - 33 - .3 * z, .13)], clear=.05), .13, thick=.36, root=.40, belly=.42, tip=.70, layer=.75, split=2, stray=1, spread=.4)
     return g.done()
 
 
@@ -965,8 +970,9 @@ def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75):
     """扎起来的一把，成束的：中间一圈粗的，外头一圈细的错开长短，梢头收尖、往外撇一点。axis 中间那根线，fat 每一点多粗。"""
     A, w = np.array(axis, float), np.array(fat, float)
     d = unit(np.gradient(A, axis=0))
-    x = unit(np.cross(d, [.05, .1, 1.0]))
-    x = np.where((x @ x[0])[:, None] < 0, -x, x)
+    x = np.repeat(unit(np.cross(d[:1], [.05, .1, 1.0])), len(A), 0)
+    for i in range(1, len(A)):  # 顺着弯一路推过去。每一点各算各的，弯过九十度就翻个面，辫子在那儿拧成一节一节
+        x[i] = unit(x[i - 1] - d[i] * (x[i - 1] @ d[i]))
     y = np.cross(d, x)
     ring = lambda k: g.loom([[(*(A[i] + (x[i] * np.cos(t) + y[i] * np.sin(t)) * w[i] * k), 1) for i in range(len(A))] for t in np.linspace(0, 2 * np.pi, 13)])
     c = PchipInterpolator(np.linspace(0, 1, len(A)), A, axis=0)
@@ -1111,6 +1117,11 @@ COMB_LOW = [  # 从偏分的那条线松松地盖过耳朵上沿，往后收到�
     [(172, 84, .03), (178, 68, .16), (179, 48, .16), (179, 30, .16), (179, 14, .15), (179, 6, .15), (179, 3, .15), (179, 1, .15)]]
 
 
+COMB_NAPE = [  # 耳朵后头、后颈那一窄条另外往上拢；和上头那片连成一张面，会从额角甩过来
+    [(100, -2, .02), (112, -12, .08), (124, -19, .10), (136, -24, .11), (148, -27, .11), (159, -26, .12), (170, -22, .13), (178, -18, .14)],
+    [(94, 9, .02), (110, 3, .10), (124, -4, .12), (138, -10, .12), (150, -14, .12), (161, -15, .13), (171, -14, .13), (178, -12, .14)]]
+
+
 def coil(g, B, size, turns=1.35, n=3, flat=.62):
     """髻：几股粗的绕着后头那根轴盘，一圈压一圈，中间收进去。B 是髻心，size 多大。"""
     B = np.array(B, float)
@@ -1135,6 +1146,7 @@ def girl_knot(sc, seed=5, low=-.30, size=.44, turn=26, short=1.0, front=46, wisp
     r = g.r
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 10, 8, 8]))
     for sd in (1, -1):
+        comb_locks(g, COMB_NAPE, sd, 3)
         comb_locks(g, COMB_LOW, sd, 9)
         temple_lock(g, sd, -1.10 * short, .13)
         for i in range(wisps):  # 后颈没拢住的

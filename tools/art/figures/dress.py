@@ -159,15 +159,16 @@ def bind(m, pieces, b, names):
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
-            if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces):  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
+            long = n == "coat" and x[:, 1].min() < J["th_l"][1] - .10 * H  # 到大腿的大衣，不能像裤子那样劈成两半
+            if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces) or long:  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
                 w[:, lower] = 0
-                # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
                 z0 = x[:, 2] - J["th_l"][2]
-                # 大人：前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
-                half = .05 if b.get("child") else .05 + .06 * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
+                # 前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
+                rear = .42 if any(o["name"] == "skirt" for o in pieces) else .80  # 底下是裤子的，后片也得多跟，裤腿往后迈才不戳出来
+                half = .05 if b.get("child") else .05 + (.12 if rear > .5 else .06) * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
                 left = ss(-half, half, x[:, 0])
-                go = (.36 if b.get("child") else .42 + .55 * ss(-.10, -.03, z0)) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                go = rear + (.97 - rear) * ss(-.10 * H / 1.7, -.03 * H / 1.7, z0)
                 w[:, names.index("th_l")] = go * leg * left
                 w[:, names.index("th_r")] = go * leg * (1 - left)
                 w[:, names.index("hips")] += (1 - go) * leg
@@ -211,7 +212,9 @@ def cover(pieces, skin, b, look, names):
     V, T = np.vstack([p["X"].reshape(-1, 3) for p in s]), np.concatenate([np.repeat(np.linspace(0, 1, p["X"].shape[0]), p["X"].shape[1]) for p in s])
     d, i = cKDTree(V).query(v)
     hid = np.where(arm, (d < .05) & (T[i] < (.965 if look.get("legs") else .90)), hid)
-    return np.nonzero(hid[skin["t"]].all(1))[0]
+    # 日漫脸的头自带脖子，身子的皮到这儿为止；高出接缝、离脖子远的那几个点会从两边支出来，像尖角
+    up = (v[:, 1] > J["neck"][1] + .026) & (np.abs(v[:, 0]) > .052) & (np.abs(v[:, 0]) < .09) & ~arm if look.get("fit") else np.zeros(len(v), bool)
+    return np.nonzero(hid[skin["t"]].all(1) | up[skin["t"]].any(1))[0]
 
 
 def main():

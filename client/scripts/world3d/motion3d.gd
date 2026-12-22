@@ -2364,8 +2364,9 @@ func _pose_pass(p: Dictionary, face_dir: int) -> void:
 	p.x = hh * 0.30
 	p.hips = Vector3(0.06 * wind - 0.14 * kick, 0.20 * (wind - kick), 0.05)
 	_plant(p, [[1.0, Vector3(hh * 0.6, 0, 0), 0.0, 0.22]], 0.965)
-	var z := 0.0 - 0.20 * wind + 0.24 * kick
-	_leg_ik(p, "r", -1.0, Vector3(-hh * 0.62, s.ankle + (0.07 * wind + 0.09 * kick) * H, z * H), 0.65 * wind - 0.10 * kick, 0.25)
+	var low := 0.40 if hem != null and hem.thick > 0.0 else 1.0     # 穿裙子的推着踢，膝盖不提
+	var z := 0.0 - 0.20 * wind + (0.24 - 0.07 * (1.0 - low)) * kick
+	_leg_ik(p, "r", -1.0, Vector3(-hh * 0.62, s.ankle + (0.07 * wind + 0.09 * kick * low) * H, z * H), 0.65 * wind - 0.10 * kick, 0.25)
 	_bend(p, 0.12 + 0.03 * ready, -0.22 * (wind - kick), 0.0, 0.0)
 	# 侧过去一半、头往镜头这边转，从高处的镜头看得见脸（不然只看见头顶）
 	_add(p, "neck", Vector3(0.06, -face_dir * 0.32, 0))

@@ -436,6 +436,7 @@ func _living() -> void:
 		i += 1
 		x += 0.75 + 0.45 * (i % 3)
 	sparrows(Vector3(23.6, 0.0, -0.9), 6, 1.2)
+	_street_lamp(Vector3(22.0, 0, -1.6))  # 操场边上，夜里照得到跑道
 	butterflies(Vector3(12.0, 0.1, 2.3), 3, 1.6)
 
 

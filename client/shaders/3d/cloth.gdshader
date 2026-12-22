@@ -13,6 +13,7 @@ varying flat int slot;
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
 varying vec3 fuzz;
 varying float gloss;
+varying float laid; // 裙子前片搭在腿上的那一块：褶子挤到一起会翻面，翻过来的也当正面画
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -31,7 +32,7 @@ void vertex() {
 	slot = int(COLOR.r * 16.0);
 	sewn = COLOR.g;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
-	VERTEX += lap_off(slot, COLOR.b, VERTEX);
+	laid = lap_drape(slot, COLOR.b, VERTEX, NORMAL);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}
@@ -116,6 +117,9 @@ void fragment() {
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
 	vec3 deep = c * c * 0.9 + c * 0.12;
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
+	if (!FRONT_FACING && slot == 3 && laid < 0.5) { // 裙子里面、裤腿里面照不进光：坐下来从两膝中间看得见
+		ALBEDO *= 0.35;
+	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 0 ? 0.05 : 0.0;
 	ROUGHNESS = 1.0;

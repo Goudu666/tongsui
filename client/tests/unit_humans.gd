@@ -40,8 +40,8 @@ func _initialize() -> void:
 			var f := _build(role, stage)
 			var parts := _parts(f)
 			var anime := bool(Figure._model("%s_%s" % [role, stage]).meta.get("anime", false))
-			_need(anime or stage != "young", "%s 的青年该是日漫脸" % role)
-			var own := ["iris", "white", "line", "lash", "brow"] if anime else ["eyes", "lash", "teeth"]
+			_need(anime, "%s %s 该是日漫脸" % [role, stage])
+			var own := ["iris", "white", "line", "lash", "brow"]
 			for k: String in ["head", "mouth", "skin", "hair", "cloth"] + own:
 				_need(parts.has(k), "%s %s 少了 %s" % [role, stage, k])
 			var sk: Skeleton3D = f.find_children("*", "Skeleton3D", true, false)[0]
@@ -49,12 +49,11 @@ func _initialize() -> void:
 				var skin: Skin = parts[k].skin
 				for i in skin.get_bind_count():
 					_need(sk.find_bone(skin.get_bind_name(i)) >= 0, "%s 的 %s 认不到骨头 %s" % [role, k, skin.get_bind_name(i)])
-			if anime:
-				# 眼线、睫毛和脸各是一张网格：一起眨，一起笑，名字得对得上
-				for k: String in ["head", "line", "lash", "white"]:
-					_need(parts[k].find_blend_shape_by_name("eyeHappyLeft") >= 0, "%s %s 的 %s 不会笑眼" % [role, stage, k])
-				for k: String in ["mouthGrin", "mouthHe", "browInnerUp"]:
-					_need(not f.find_children("*", "MeshInstance3D", true, false).filter(func(mi: MeshInstance3D) -> bool: return mi.find_blend_shape_by_name(k) >= 0).is_empty(), "%s %s 没有 %s" % [role, stage, k])
+			# 眼线、睫毛和脸各是一张网格：一起眨，一起笑，名字得对得上
+			for k: String in ["head", "line", "lash", "white"]:
+				_need(parts[k].find_blend_shape_by_name("eyeHappyLeft") >= 0, "%s %s 的 %s 不会笑眼" % [role, stage, k])
+			for k: String in ["mouthGrin", "mouthHe", "browInnerUp"]:
+				_need(not f.find_children("*", "MeshInstance3D", true, false).filter(func(mi: MeshInstance3D) -> bool: return mi.find_blend_shape_by_name(k) >= 0).is_empty(), "%s %s 没有 %s" % [role, stage, k])
 			_need(parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "%s %s 不会眨眼" % [role, stage])
 			for i in 30:
 				f.animate(0.05)
@@ -66,7 +65,15 @@ func _initialize() -> void:
 			for i in 240:
 				f.animate(0.05)
 			_need(f._rel(f.j.head).origin.y > tall * 0.93, "%s %s 看书看得腰都折了" % [role, stage])
-	_need(not _parts(_build("folk", "old", {"model": "folk_uncle"})).has("cloth"), "还没有新模型的街坊照旧用原来的")
+	# 街坊九个人：零件齐，会眨眼，给一套衣服的颜色也接得住
+	for kind: String in ["man", "worker", "uncle", "grandpa", "woman", "aunt", "granny", "boy", "girl"]:
+		var f := _build("folk", "middle", {"model": "folk_" + kind, "pal": {"top": "#7C6A84", "trim": "#5A4C60", "bottom": "#3E3B48"}})
+		var parts := _parts(f)
+		for k: String in ["head", "iris", "line", "brow", "skin", "hair", "cloth"]:
+			_need(parts.has(k), "街坊 %s 少了 %s" % [kind, k])
+		_need(parts.has("head") and parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "街坊 %s 不会眨眼" % kind)
+		for i in 10:
+			f.animate(0.05)
 	if bad == 0:
-		print("✓ 第二套人物：默认不用 / 打开后头发衣服骨头都对得上 / 没做的街坊照旧")
+		print("✓ 第三套人物：默认不用 / 打开后五个岁数和九个街坊的头发衣服骨头都对得上")
 	quit(1 if bad else 0)

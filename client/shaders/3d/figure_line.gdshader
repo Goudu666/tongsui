@@ -27,7 +27,7 @@ void vertex() {
 	}
 	if (hem > 0.5) {
 		VERTEX += hem_off(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
-		VERTEX += lap_off(int(COLOR.r * 16.0), COLOR.b, VERTEX);
+		lap_drape(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
 		k *= COLOR.a; // 扣子细一半，贴在布上的袋盖、鞋带不描
 	}
 	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;
@@ -49,7 +49,8 @@ void vertex() {
 		clip.z = far.z / far.w * clip.w;
 	}
 	// 布也往后让一点：翻起来看得见里子的地方（抬手的袖窿、掀起的下摆），墨线那层和布一样深，会整片盖成黑的
-	float deep = max(sink, hem > 0.5 ? 0.010 : 0.0);
+	// 坐着、蹲着，裙褶一层压一层搭在腿上，要让得更多
+	float deep = max(sink, hem > 0.5 ? (int(COLOR.r * 16.0) == 3 ? mix(0.010, 0.045, max(lap.x, lap.y)) : 0.010) : 0.0);
 	if (deep > 0.0 && rim <= 0.0) {
 		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, deep, 0.0));
 		clip.z = far.z / far.w * clip.w;
@@ -65,5 +66,8 @@ void vertex() {
 }
 
 void fragment() {
+	if (cut > 0.5 && rim <= 0.0 && UV2.y > 0.9) {
+		discard; // 粗细收到零，这层壳还在，从领口斜着看进去是一片深色
+	}
 	ALBEDO = col;
 }

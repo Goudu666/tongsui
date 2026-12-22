@@ -35,9 +35,15 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **头发先大后小** | 先几大片定剪影，再切中束，最后加碎发；梢头收尖 | `locks.py`：宽 0.3、0.15、0.03 三档，每束带层次 `tone`，里暗外亮 |
 | **天使环** | 头发高光是绕头一圈的带子，下沿跟着发束出尖 | `figure_hair.gdshader` 的 `light()`，只在受光那半边 |
 | **剪影和重心** | 涂黑也认得出人；站姿有承重腿 | `figure3d.gd` 的 `STANCE`，手用两段 IK 插兜、叉腰、背手 |
+| **面部比例按岁数走** | 孩子脸短、眼睛大而低；成年脸长、眼睛小而高。只把孩子的脸放大，大人就显幼 | `face.py` 的 `GROW`：眼睛以下拉长、颧骨以下收窄；`figure3d.gd` 的 `FACES` 管眼睛大小和位置。中庭（眼到鼻底）别跟着拉长，不然显木 |
+| **凹眼（虹膜视差）** | 日漫的眼睛做成往里凹，侧着看虹膜还朝着镜头，不会压扁 | `figure_face.gdshader` 的 `eye_dir`：虹膜按视线往镜头这边偏 |
+| **眼皮跟着眼珠** | 眼睑是包着眼球的皮，眼珠往下看，上眼皮跟着落 | 同上，`look.y` 带着上眼线走 |
+| **表情拆成零件** | 一张脸不存一套套表情，存几个能混的零件（面部动作单元的思路） | `brow_up`、`brow_knit`、`wide`、`squint`、`round`、`flush`、`tear`，都是 0 到 1；试拍用 `figures3d.gd -- --face=brow_up:1,wide:1` |
+| **明暗交界线** | 两块颜色的分界要一样利 | 分界宽度按 `fwidth` 取一两个像素，场变得慢的脸侧也不糊 |
+| **皮肤暗面偏暖** | 影子不是把皮肤乘灰，是往红里走 | `SKIN_SHADE`，夜里再过一道 `skin_night()`，脸不发青 |
 | **人物光独立于场景** | 环境再暗，脸要看得清 | 皮肤自带 0.18 的光（`own`），亮处总量不变；主角外头一圈纸色细边 |
 
-读过的资料：Guilty Gear Xrd 美术（本村·C·纯也）[GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)，Arc System Works [描边讲稿](https://www.docswell.com/s/ASW_Academy/5LVY67-GG-Toonline-Eng)，[面部阴影工作流](https://sydianandrewchen.github.io/projects/3-stylized-facial-shadow-workflow)，[SDF 面部阴影](https://juejin.cn/post/7207631397094948920)，80.lv [日漫角色建模](https://80.lv/articles/creating-a-2d-looking-fantasy-anime-style-character-using-an-n-gon-first-modeling-approach)。
+读过的资料：Guilty Gear Xrd 美术（本村·C·纯也）[GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)，Arc System Works [描边讲稿](https://www.docswell.com/s/ASW_Academy/5LVY67-GG-Toonline-Eng)，[面部阴影工作流](https://sydianandrewchen.github.io/projects/3-stylized-facial-shadow-workflow)，[SDF 面部阴影](https://juejin.cn/post/7207631397094948920)，80.lv [日漫角色建模](https://80.lv/articles/creating-a-2d-looking-fantasy-anime-style-character-using-an-n-gon-first-modeling-approach)、[侧面看日漫眼睛](https://80.lv/articles/tutorial-achieve-3d-anime-eye-effect-from-side-view)，CGWORLD [脸的建模](https://cgworld.jp/feature/1511-modeling-3.html)。
 
 ## 3. 数据约定
 
@@ -61,4 +67,5 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - **眉弓、颧骨的鼓包别超过那一行的头宽**，不然正面像长了角。
 - **贴到衣服上的片要丢掉没打中曲面的点**，不然会拉出长线。
 - 领子和翻领的接头要藏在翻领底下（`ring_collar` 的 `open_` 和 `fade`）。
+- **鼻梁和脸之间要垫实**（`face()` 的 `root`）：眼窝一挖，鼻尖后头会漏出一个洞，只有正侧面看得见。
 - 着色器改完一定用真渲染器出图。无头模式编译通过不等于画得对。

@@ -1,6 +1,6 @@
 """写 glb。一个人一个文件：一副骨架、几块蒙皮网格（身子、脸、头发）。
 
-顶点里带的数（着色器按这个上色，见 client/shaders/3d/toon.gdshader）：
+顶点里带的数（着色器按这个上色，见 client/shaders/3d/figure.gdshader）：
   UV   = (颜色格, 窝：0 敞着，1 压到墨)
   UV2  = (描边粗细倍数, 花样坐标)
 """

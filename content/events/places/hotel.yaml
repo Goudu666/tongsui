@@ -109,7 +109,7 @@
   weight: 14
   requires: { minAge: 60, flags: [ p_ht_door ] }
   title: 最后一天
-  text: "河口饭店明天关张。弹簧门还在，推一下，晃半天。"
+  text: "饭店明天翻修。那道弹簧门还在，推一下，晃半天。"
   options:
     - { id: push, text: "一人推一下", tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: bowl, text: "上后厨找那个水池", tags: [ patient ], effects: { self: { mood: 4 } } }

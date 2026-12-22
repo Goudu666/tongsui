@@ -89,7 +89,7 @@
   weight: 14
   requires: { minAge: 60, flags: [ p_ln_photo ] }
   title: 一块钱一张
-  text: "照相馆关张，底片一块钱一张。翻着一条，两个小脑袋挨着。"
+  text: "照相馆清底片，一块钱一张。翻着一条，两个小脑袋挨着。"
   options:
     - { id: light, text: "举起来对着太阳看", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: cut, text: "剪开，一人一张", tags: [ patient ], effects: { self: { mood: 4 } } }

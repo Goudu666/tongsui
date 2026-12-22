@@ -50,9 +50,10 @@
 | 差四十块钱，说开了 `p_mt_forty` | 中年：连本带利的信封 `mt_repay` |
 | 托那家的门路进的单位 `rx_mt_favor` | 中年：有人当面提起来 `mt_favor_back` |
 | 拎着点心头一回上门 `rx_mt_bag` | 中年：柜顶上没拆的那盒 `mt_bag_back` |
-| 弹簧门两边碰上 `p_ht_door` | 老了，饭店关张前一天 `pl_ht_last` |
+| 弹簧门两边碰上 `p_ht_door` | 老了，饭店翻修前一天 `pl_ht_last` |
 | 照相馆那张一寸相 `p_ln_photo` | 老了，一块钱一张的底片 `pl_ln_negative` |
 | 大杂院拆了，搬到老楼成了真对门 `p_moved_door` | `mt_moved_*` 四件，结局「后搬来的」`e_moved_door` |
+| 生在哪一处、两个人住得多远（`born_*`、`p_apart`） | 六十岁那天早上的心愿，见 `content/wishes.yaml`「生在哪一处留下的」 |
 | 工地、签字、名额、一勺盐、下车说的那声对不起（`rx_bd_*`） | 同一个人的后半辈子，见 `born.yaml` 文件头 |
 
 ## 五、怎么验

@@ -58,7 +58,7 @@ var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默
 
 ## 手边的家具（stage3d 按点位给，单位世界米，见 contacts3d.gd）：
 ##   seat 坐面多高；own 坐面底下没有现成的凳子（自己带一张马扎）；table 桌面多高；edge 桌子近边离人多远；
-##   rail 栏杆多高；board 棋盘、车轴在哪（从脚底下算的偏移）；crate 棋盘底下要自己摆只木箱；yaw 朝哪（弧度）
+##   rail 身后的栏杆多高、back 离人多远；board 棋盘、车轴在哪（从脚底下算的偏移）；crate 棋盘底下要自己摆只木箱；yaw 朝哪（弧度）
 var place: Dictionary = {}
 var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着左右走。走去座位那几步要用
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
@@ -1590,12 +1590,15 @@ func _pose_chess(p: Dictionary, t: float, face_dir: int) -> void:
 	var go := _beat(u, 0.6, 1.25, 3.1, 3.8)
 	var carry := smoothstep(1.55, 2.35, u)
 	var press := _beat(u, 2.35, 2.48, 2.62, 2.8)
-	_bend(p, 0.26 + 0.12 * go, 0.0, 0.0, -0.10)
+	# 孩子胳膊短：往凳子前沿挪一挪，走子时整个人趴过去，子也落在棋盘自己这半边
+	var short := maxf(0.0, Vector2(c.x, c.z).length() - 0.33 * H)
+	p.z = float(p.z) + minf(short * 0.35, 0.07 * H)
+	_bend(p, 0.26 + (0.12 + clampf(short * 2.4, 0.0, 0.42)) * go, 0.0, 0.0, -0.10)
 	_add(p, "neck", Vector3(0.18, -fd * 0.30, 0.04))
 	# 走子用靠镜头这边的手，托腮用里侧的手：脸不挡
 	var near := -1.0 if fd > 0.0 else 1.0
 	var from := c + Vector3(near * 0.040 * H, 0.0, -0.085 * H)
-	var to := c + Vector3(near * 0.006 * H, 0.0, 0.004 * H)
+	var to := c + Vector3(near * 0.006 * H, 0.0, 0.004 * H - minf(short * 0.75, 0.13))
 	var at := from.lerp(to, carry) + Vector3(0, (0.012 + 0.055 * sin(carry * PI)) * H - 0.008 * H * press, 0)
 	var thigh_y := _hip_y + float(p.y) + float(_spec.leg_r) * 1.18
 	var rest := Vector3(near * float(_spec.hip_half) * 0.9, thigh_y, float(_spec.thigh) * 0.72)
@@ -1675,13 +1678,16 @@ func _pose_gaze(p: Dictionary, t: float, face_dir: int) -> void:
 	if place.has("seat"):
 		_pose_sit(p)
 	elif place.has("rail"):
-		# 胳膊肘支在栏杆上，屁股往后撅，一条腿松着
-		var top := float(place.rail) / maxf(scale.x, 0.01)
-		p.z = -0.10 * H
-		_stand(p, home * 0.9, home)
-		_bend(p, 0.42, 0.0, 0.0, -0.9)
+		# 背靠着栏杆：屁股抵着，身子往后倚，两只手一边一只搭在栏杆上，一条腿往前伸着
+		var k := maxf(scale.x, 0.01)
+		var hh: float = _spec.hip_half
+		var rail := float(place.rail) / k
+		var back := float(place.get("back", 0.25)) / k
+		p.z = -maxf(0.0, back - hh * 0.95 - 0.045 * H) * 0.6
+		_stand(p, home * 0.9, home, 1.1)
+		_bend(p, -0.13, 0.05 * pan, 0.0, 0.8)
 		for sg: float in [1.0, -1.0]:
-			_hand(p, sg, Vector3(sg * 0.025 * H, top + 0.015 * H, 0.25 * H), Vector3(-sg * 0.65, -0.25, 0.70), Vector3(-sg * 0.2, -1.0, 0.0), Vector3(sg * 1.0, -0.6, 0.0), "palm", "drape")
+			_hand(p, sg, Vector3(sg * (hh * 1.0 + 0.115 * H), rail + 0.014 * H, -back + 0.004 * H), Vector3(sg * 0.80, -0.12, -0.45), Vector3(0, -1, 0), Vector3(sg * 0.7, 0.1, -1.0), "palm", "drape")
 	else:
 		_stance(p, _stance_kind(), home * 0.85)
 		_stand(p, home * 0.85, home)

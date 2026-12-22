@@ -328,3 +328,34 @@ console.log("✓ 自己的心愿自己去做 / 你先定了不磨蹭 / 说的那
   }
 }
 console.log("✓ 你叫 TA 一块儿出门：六成跟着去、越亲近越肯、也有来不了的时候 / 你自己去 TA 不跟 / 跟到了就待在那儿，不照老打算回去上班");
+{
+  // 今天那件两个人的事（庙会上套圈）：TA 先到了多等你一会儿；你先到了，TA 放下自己找的事赶过来
+  const ev = "pl_fr_ring";
+  const zone = C.map.zones.find((z) => z.id === C.events.find((e) => e.id === ev).where);
+  const mid = (zone.span[0] + zone.span[1]) / 2, fairY = C.map.scenes.find((x) => x.id === zone.scene).floors[zone.floor];
+  const run = (s, pal, sec, until) => {
+    for (let i = 0; i < sec * TICK; i++) {
+      for (const o of G("palThink")(pal, s, C, TICK)) apply(s, "mei", o);
+      G("tandemEarly")(s, C, 1 / TICK, { qing: true, mei: true });
+      if (until(i)) return i / TICK;
+    }
+    return -1;
+  };
+  const there = (s) => G("worldInZone")(C, s.world.actors.mei, zone.id);
+  const a = dayAt(8, 3), pa = G("palNew")("mei", TICK);
+  a.world.fate.mirror = ev;
+  assert.ok(run(a, pa, 90, () => there(a)) > 0, "TA 往庙会去");
+  assert.ok(run(a, pa, 20, () => !there(a) || G("worldReady")(a, "mei")) < 0, "到了至少等你二十秒，不做别的");
+  assert.equal(G("tandemEarlyView")(a, C).role, "mei", "牌子上写得出 TA 在等你");
+  put(a, "mei", 1500, STREET_Y);
+  assert.equal(G("tandemEarlyView")(a, C), null, "TA 走开了，牌子上不再写在等");
+  // 你先到：TA 正在做自己找的事，撤下来去找你
+  const b = dayAt(8, 3), pb = G("palNew")("mei", TICK);
+  b.world.fate.mirror = ev;
+  pb.tried[ev + ":3"] = true; // 这一段已经去看过一回，你不在
+  put(b, "mei", ...spot("chess_table").at);
+  assert.equal(G("worldAct")(b, C, "mei", "chess_table").error, null);
+  put(b, "qing", mid, fairY);
+  assert.ok(run(b, pb, 90, () => there(b)) > 0, "你在庙会上等，TA 赶过来");
+}
+console.log("✓ 两个人的事：TA 先到了等你二十来秒 / 你先到了，TA 撤下手上的事赶过来");

@@ -292,6 +292,12 @@ func _menu() -> void:
 	_check(WorldView.route_exits(ex, "building", 720.0, "building", 260.0) == ["building.hall_up"], "要去的地方在楼顶：上楼顶")
 	_check(WorldView.route_exits(ex, "street", 2760.0, "primary", 6760.0) == ["street.to_primary"], "上学：街上往小学")
 	_check(WorldView.route_exits(ex, "street", 2760.0, "village", 30760.0).is_empty() and WorldView.route_exits(ex, "building", 720.0, "", 0.0).is_empty(), "走不到的、没有要去的地方：都不亮")
+	# 今天别的图上有事：该走的那个出口底下挂上那句提示（WorldView.hint_exits）
+	var hm := {"exits": ex, "scenes": [{"id": "river", "floors": [4760]}, {"id": "building", "floors": [260, 720]}], "zones": [{"id": "ice", "scene": "river", "floor": 0}, {"id": "roof", "scene": "building", "floor": 0}]}
+	var ht := [{"zone": "ice", "text": "河边有人喊", "when": [930, 1110]}, {"zone": "roof", "text": "楼顶掉了毛", "role": "mei"}]
+	_check(WorldView.hint_exits(hm, ht, "qing", "street", 2760.0, 0) == {"street.to_river": "傍晚：河边有人喊"}, "没到钟点写上是哪一段；只轮得到 TA 的不替我指：%s" % str(WorldView.hint_exits(hm, ht, "qing", "street", 2760.0, 0)))
+	_check(WorldView.hint_exits(hm, ht, "mei", "building", 720.0, 3) == {"building.hall_down": "河边有人喊", "building.hall_up": "楼顶掉了毛"}, "正当时不写哪一段；隔两张图先下楼：%s" % str(WorldView.hint_exits(hm, ht, "mei", "building", 720.0, 3)))
+	_check(WorldView.hint_exits(hm, ht, "qing", "street", 2760.0, 4).is_empty() and WorldView.hint_exits(hm, ht, "qing", "river", 4760.0, 3).is_empty(), "过了钟点、人已经在那张图上：不挂")
 	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
 	var desk: Dictionary = {}
 	for real_sp in real.map.spots:

@@ -439,7 +439,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const t of C.talents.filter((t) => t.unlock)) assert.ok((talentSeen.get(t.id) ?? 0) > 0, `藏着的天赋 ${t.name} 出过事以后也没人抽到`);
   // 活过九十要一辈子吃好睡好，这里不模拟过日子（同上面高寿的小结）
   const slow = new Set(C.remembered.filter((a) => (a.requires.minDiedAge ?? 0) >= 85).map((a) => a.id));
-  const deadNote = [...noted].filter(([id, n]) => n === 0 && !slow.has(id) && !held(C.remembered.find((a) => a.id === id).requires.flags) && !kidsRare(C.remembered.find((a) => a.id === id).requires.flags)).map(([id]) => id);
+  let deadNote = [...noted].filter(([id, n]) => n === 0 && !slow.has(id) && !held(C.remembered.find((a) => a.id === id).requires.flags) && !kidsRare(C.remembered.find((a) => a.id === id).requires.flags)).map(([id]) => id);
+  // 和上面的事件一样补抽：「两块招牌」要两个人都接下家里的营生，1500 世里就一两回，多几件行动随机数一挪就落到 0
+  const lateNote = [];
+  for (let seed = LIVES + 1; deadNote.length > 0 && seed <= LIVES + MORE; seed++) {
+    const got = oneLife(seed).s.noted;
+    for (const id of deadNote.filter((x) => got.includes(x))) lateNote.push(`${id}（第 ${seed} 条）`);
+    deadNote = deadNote.filter((x) => !got.includes(x));
+  }
+  if (lateNote.length) console.log(`  补抽：${lateNote.join("、")}`);
   assert.deepEqual(deadNote, [], `街坊从来没记住过的事：${deadNote.join(", ")}`);
   console.log("  街坊记住的事（每 100 世）：" + [...noted].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${C.remembered.find((a) => a.id === id).title} ${((n / LIVES) * 100).toFixed(1)}`).join("  "));
 }

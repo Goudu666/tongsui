@@ -1,0 +1,48 @@
+# 8 路公交车：火车站到动物园一趟。车上不分谁家的孩子，都得抓着拉手。车自己开着，窗外的城往后走，到站停一会儿；什么时候下都行。
+# 写法见 building.yaml 文件头。
+
+id: bus
+name: 8 路公交车
+width: 2000
+unlock: {}
+
+areas:
+  - { id: bus_front, name: 前车厢, span: [ 0, 1000 ], floor: 0 }
+  - { id: bus_rear, name: 后车厢, span: [ 1000, 2000 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 560, to: station, arrive: 1780, label: 火车站下车 }
+  - { id: to_zoo, at: 1440, to: zoo, arrive: 380, label: 动物园下车 }
+
+spots:
+  - { id: bus_hood, at: 300, area: bus_front, actions: [ bus_look, chat ] }
+  - { id: bus_joint, at: 1005, area: bus_rear, actions: [ bus_disc, chat ] }
+  - { id: bus_pole, at: 1230, area: bus_rear, actions: [ seat_yield, chat ] }
+  - { id: bus_row, at: 1660, area: bus_rear, actions: [ bus_round, read ] }
+
+npcs:
+  - id: bus_conductor
+    name: 售票员
+    at: 750
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 一米一以下不要票。别踮脚，我看见了。
+        - 抓稳了，拐弯。圆盘上那个小孩，两只手抓。
+      teen:
+        - 月票亮一下。亮的是你自己的那张。
+      default:
+        - 往里走，往里走，里头能打羽毛球。
+  - id: bus_granny
+    name: 拎鸡蛋的
+    at: 1880
+    slots: [ morning, am, pm ]
+    lines:
+      childhood:
+        - 慢点儿跑，我这一篮子可都是生的。
+      default:
+        - 坐了三十年 8 路，就没坐到头过。
+
+art: |
+  两节车厢的大通道，红漆车裙，奶油色的窗框，木条座。当中一道灰帆布折棚，底下一块圆盘，拐弯就转。
+  车头的发动机盖上铺着花棉被；一溜白拉手跟着晃。窗外铺面、行道树、路灯一直往后走，到站停下，门折开。

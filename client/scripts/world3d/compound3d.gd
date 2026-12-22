@@ -148,8 +148,8 @@ func _home(role: String) -> void:
 	for p in [[10.25, -1.55, "#c98a4a"], [10.8, -1.6, "#6f9a4e"], [10.52, -1.88, "#d9583e"]]:
 		bowl(Vector3(p[0], 0.776, p[1]), 0.12, 0.05, Color("#fbf8f0"), Color(str(p[2])))
 	lathe(Vector3(10.98, 0.776, -1.95), [[0.04, 0.0], [0.045, 0.14], [0.018, 0.2], [0.02, 0.24]], Color("#5a7a4a"), 8)
-	_chair(10.2, -0.98, acc)
-	_chair(10.85, -0.98, acc)
+	_chair(10.22, -2.32, acc, -1.0)
+	_chair(10.83, -2.32, acc, -1.0)
 	# 洗手池、热水器：过道口
 	b(11.25, 11.85, 0.72, 0.8, -2.72, -2.25, Color("#fbf8f0"))
 	lathe(Vector3(11.55, 0.0, -2.45), [[0.1, 0.0], [0.07, 0.1], [0.1, 0.72]], Color("#fbf8f0"), 10)
@@ -215,12 +215,12 @@ func _upright(at: Vector3) -> void:
 		b(at.x - 0.42 + i * 0.088, at.x - 0.39 + i * 0.088, 0.72, 0.735, at.z + 0.14, at.z + 0.24, Color("#1d1b20"))
 
 
-func _chair(x: float, z: float, acc: Color) -> void:
+func _chair(x: float, z: float, acc: Color, back := 1.0) -> void:
 	b(x - 0.2, x + 0.2, 0.42, 0.47, z - 0.2, z + 0.2, acc)
 	legs(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0.42, 0.02, OAK_D)
 	for s in [-0.17, 0.17]:
-		b(x + s - 0.02, x + s + 0.02, 0.46, 0.96, z + 0.16, z + 0.2, OAK_D)
-	b(x - 0.19, x + 0.19, 0.66, 0.96, z + 0.165, z + 0.195, OAK)
+		b(x + s - 0.02, x + s + 0.02, 0.46, 0.96, z + back * 0.18 - 0.02, z + back * 0.18 + 0.02, OAK_D)
+	b(x - 0.19, x + 0.19, 0.66, 0.96, z + back * 0.18 - 0.015, z + back * 0.18 + 0.015, OAK)
 
 
 func _window(x0: float, x1: float, y0: float, y1: float, acc: Color) -> void:

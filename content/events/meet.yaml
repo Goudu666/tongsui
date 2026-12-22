@@ -323,7 +323,7 @@
   when: [ 1080, 1320 ]
   hint: 饭馆的灯亮了。
   weight: 5
-  requires: { minAge: 23, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ] }
+  requires: { minAge: 23, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ], notFlags: [ fam_cut ] }
   title: 下回我请
   text: 又是吃饭。上回是一个付的，上上回也是。账单搁在桌子当中，这回谁都没先伸手。
   options:
@@ -350,7 +350,7 @@
   options:
     - { id: note, text: 说「写张借条」, tags: [ responsible ], effects: { self: { mood: 1 } } }
     - { id: sit, text: 先不提钱，坐一会儿, tags: [ patient ], effects: { self: { mood: 3 } } }
-    - { id: stuff, text: 把钱塞进那只包里, requires: { flags: [ fam_rich ] }, cost: 10, tags: [ gentle ], effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 3 } } }
+    - { id: stuff, text: 把钱塞进那只包里, requires: { flags: [ fam_rich ], notFlags: [ fam_cut ] }, cost: 10, tags: [ gentle ], effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 3 } } }
     - { id: enough, text: 改口说「凑够了」, requires: { flags: [ fam_poor ] }, tags: [ solitude ], effects: { self: { body: -1, energy: -15, mood: -5 }, bond: { close: -1 } } }
   resonance:
     note: { text: 借条写在烟盒背面。一个写「四十」，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty ] }
@@ -384,7 +384,7 @@
   kind: solo
   stage: young
   weight: 7
-  requires: { minAge: 24, maxAge: 29, flags: [ p_apart, fam_rich ], notFlags: [ married_other, p_estranged ], gap: [ 2, 4 ], minClose: 40, alone: false }
+  requires: { minAge: 24, maxAge: 29, flags: [ p_apart, fam_rich ], notFlags: [ fam_cut, married_other, p_estranged ], gap: [ 2, 4 ], minClose: 40, alone: false }
   title: 屋里没处坐
   text: 头一回正经上那家的门。屋里收拾过，床单是新的，折痕还在。那家大人让你坐，自己站着。
   options:

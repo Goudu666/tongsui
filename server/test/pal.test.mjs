@@ -359,3 +359,21 @@ console.log("✓ 你叫 TA 一块儿出门：六成跟着去、越亲近越肯�
   assert.ok(run(b, pb, 90, () => there(b)) > 0, "你在庙会上等，TA 赶过来");
 }
 console.log("✓ 两个人的事：TA 先到了等你二十来秒 / 你先到了，TA 撤下手上的事赶过来");
+{
+  // 自己随便找事做，走几步就到：九成以上在 PAL_STROLL 以内；量路要算上过门，隔着图的不算近
+  const s = dayAt(26, 2), a = s.world.actors.mei;
+  const far = G("palReach")(s, C, "mei", a);
+  assert.equal(far(a.x + 500, a.y), 500, "同一层：横着走多远就是多远");
+  const river = C.map.spots.find((x) => x.scene === "river");
+  assert.ok(far(...river.at) > 500 && far(...river.at) < Infinity, "隔一张图：走得到，过门也算路");
+  assert.equal(G("palNearest")([{ spot: river }, { spot: spot("chess_table") }], far).spot.id, "chess_table", "近的是街上这张棋桌，不是横坐标碰巧挨着的别的图");
+  let n = 0, long = 0;
+  for (let i = 0; i < 300; i++) {
+    const plan = G("palDecide")(G("palNew")("mei", TICK), s, C);
+    if (!plan.spot || !["grow", "variety"].includes(plan.why)) continue;
+    n++;
+    if (far(...plan.spot.at) > G("PAL_STROLL")) long++;
+  }
+  assert.ok(n > 60 && long / n < 0.12, `随便找的 ${n} 件事里有 ${long} 件要走远路`);
+}
+console.log("✓ 自己找事做先看近处：量路算上过门，隔着图的不再当近的");

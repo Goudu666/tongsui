@@ -63,6 +63,7 @@ var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默
 var place: Dictionary = {}
 var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着左右走。走去座位那几步要用
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
+var duo_t := -1.0             ## 两个人挨着、手上都有活，已经多久了；两边同一个钟，对得上眼（stage3d 喂）。负数 = 没在一块儿
 
 var _vel: Dictionary = {}  ## 弹簧现在的速度，键和 _pose 一样
 var _state := ""           ## 走 / 哪套动作 / 哪种情绪：换了就重新起一次过渡
@@ -1979,7 +1980,7 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 		p.prop_rot = Vector3(1.05, 0, 0)
 	var rot := Basis.from_euler(p.prop_rot)
 	var nib := pad + rot * (Vector3((0.030 - 0.070 * x) * H, 0.022 * H, -0.006 * H)) + rot * Vector3(jot.x, jot.z, 0.0)
-	nib = nib.lerp(_on_head(Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
+	nib = nib.lerp(_on_head(Vector3(-0.30, -1.12, 1.30) if _fit.get("flat", false) else Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
 	var grip := nib + (rot * Vector3(0.0, 0.0, -1.0) * 0.040 + Vector3(-0.012, 0.014, -0.012)) * H * (1.0 - think * 0.5)
 	# 写的时候手指朝下、朝前；想的时候手抬到下巴底下，手指朝上
 	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68).lerp(Vector3(0.42, 0.88, 0.05), think), Vector3(0.70, -0.55, -0.25).lerp(Vector3(0.55, 0.0, -0.85), think), Vector3(-1.0, -0.7, -0.4).lerp(Vector3(-0.6, -1.0, 0.15), think), "pinch", "pinch")

@@ -335,6 +335,16 @@ func _mood(lp: String, t: float) -> float:
 func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 	var on := _mood(lp, t)
 	var away := wrapf(f._yaw, -PI, PI)
+	var g := _glance()
+	var turn: float = g.turn * _mate_at()
+	f._add(p, "chest", Vector3(0, turn * 0.12, 0))
+	f._add(p, "neck", Vector3(-0.16 * absf(turn), turn * 0.46, 0))
+	f._add(p, "head", Vector3(-0.05 * absf(turn), turn * 0.42, 0.10 * float(g.warm) * _mate_side()))
+	if g.shy > 0.0:                         # 叫人逮着了：脖子一缩，脸往外一别
+		f._add(p, "neck", Vector3(0.03, -0.20 * float(g.shy) * _mate_side(), 0))
+		f._add(p, "head", Vector3(-0.04, -0.16 * float(g.shy) * _mate_side(), 0))
+	f._add(p, "cl_l", Vector3(0, 0, 0.12 * float(g.shy) + 0.07 * float(g.warm)))
+	f._add(p, "cl_r", Vector3(0, 0, -0.12 * float(g.shy) - 0.07 * float(g.warm)))
 	if absf(away) > 0.9:
 		# 面对面坐着，两张脸全是侧的：头往镜头这边偏一点
 		f._add(p, "neck", Vector3(0, -signf(away) * 0.40, 0))
@@ -363,6 +373,48 @@ func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 		f._add(p, "head", Vector3(0, 0, 0.07 * sin(t * 11.0) * yum))
 
 
+## 两个人挨着各忙各的，隔一阵有一出小戏，两边照同一个钟（f.duo_t）走：
+##   2.0 秒 小满偷看阿蘅一眼；3.4 秒阿蘅觉出来了，转过去；对上眼，小满赶紧别开脸，耳根红了；阿蘅笑一笑接着忙。
+##   7.6 秒 换阿蘅看他；8.8 秒他也转过来，挑一下眉；两个人都笑了。
+## 返回 {turn: 头转过去几分, eye: 眼睛转过去几分（总比头早一点）, shy: 叫人逮着了, warm: 笑}
+const DUO := 13.0
+
+func _glance() -> Dictionary:
+	var out := {"turn": 0.0, "eye": 0.0, "shy": 0.0, "warm": 0.0}
+	if f.duo_t < 0.0 or not f.mate.is_finite():
+		return out
+	var u := fmod(f.duo_t, DUO)
+	if f.role == "qing":
+		out.turn = _span(u, 2.00, 2.35, 3.95, 4.12) * 0.85 + _span(u, 8.75, 9.10, 10.7, 11.2)
+		out.eye = _span(u, 1.88, 2.00, 3.88, 3.96) + _span(u, 8.62, 8.74, 10.6, 10.8)
+		out.shy = _span(u, 3.95, 4.12, 5.0, 5.9)
+		out.warm = _span(u, 9.35, 9.60, 10.9, 11.5)
+	else:
+		out.turn = _span(u, 3.35, 3.70, 5.30, 5.80) + _span(u, 7.60, 8.00, 10.3, 10.8)
+		out.eye = _span(u, 3.22, 3.34, 5.20, 5.40) + _span(u, 7.46, 7.60, 10.2, 10.4)
+		out.warm = _span(u, 4.05, 4.35, 5.6, 6.4) + _span(u, 9.45, 9.75, 10.9, 11.6)
+	return out
+
+
+static func _span(u: float, a: float, b: float, c: float, d: float) -> float:
+	return smoothstep(a, b, u) * (1.0 - smoothstep(c, d, u))
+
+
+## 对方在我正前方的哪一边（弧度，正 = 左手边）。人就在旁边，头也只转到四分之三，剩下的交给眼睛，不然镜头里只剩后脑勺
+func _mate_at() -> float:
+	if not f.mate.is_finite():
+		return 0.0
+	var to: Vector3 = (f.transform.affine_inverse() * f.mate).rotated(Vector3.UP, -f._yaw)
+	var most := 0.70 if f.role == "qing" else 0.48      # 阿蘅两鬓的头发长，再转就把脸挡没了
+	return clampf(atan2(to.x, to.z), -most, most)
+
+
+## 对方算在我哪一边。面对面坐着时正前方分不出左右，脸又往镜头偏着，那就算镜头里头那一边：眼睛往那边看，躲的时候往镜头这边躲
+func _mate_side() -> float:
+	var at := _mate_at()
+	return signf(at) if absf(at) > 0.3 else signf(wrapf(f._yaw, -PI, PI))
+
+
 ## 好吃：隔一口来一回，咽下去之前肩膀一缩、眼睛一眯
 func _yum(t: float) -> float:
 	if f.role != "mei":
@@ -386,6 +438,18 @@ func manner_face(p: Dictionary, lp: String, t: float) -> void:
 		# 哼歌：嘴撮着一开一合，跟着头晃
 		p.open = maxf(float(p.get("open", 0.0)), 0.20 * on * absf(sin(t * 2.9)))
 		p.round = maxf(float(p.get("round", 0.0)), 0.7 * on)
+	var g := _glance()
+	var side := _mate_side()
+	p.look = (p.look as Vector2).lerp(Vector2(0.62 * side, 0.10), g.eye).lerp(Vector2(-0.55 * side, 0.18), g.shy)
+	p.flush = maxf(float(p.get("flush", 0.0)), 0.9 * float(g.shy) + 0.35 * float(g.warm))
+	p.brow_up = maxf(float(p.brow_up), 0.85 * float(g.shy) + 0.6 * float(g.eye))
+	p.smile = lerpf(float(p.smile), 0.95 if f.role == "mei" else 0.60, g.warm)
+	p.smile = lerpf(float(p.smile), -0.30, g.shy)            # 抿着嘴，眉头往上吊：慌了，不是瞪人
+	p.brow_knit = float(p.brow_knit) * (1.0 - float(g.shy))
+	p.wide = maxf(float(p.get("wide", 0.0)), 0.45 * float(g.shy))
+	p.happy = maxf(float(p.get("happy", 0.0)), float(g.warm) * (0.95 if f.role == "mei" else 0.0))
+	p.smirk = float(p.get("smirk", 0.0)) * (1.0 - float(g.shy)) + (0.35 * float(g.warm) if f.role == "qing" else 0.0)
+	p.open = float(p.get("open", 0.0)) * (1.0 - 0.8 * float(g.eye))
 	if lp == "eat":
 		var yum := _yum(t)
 		p.happy = maxf(float(p.get("happy", 0.0)), yum)

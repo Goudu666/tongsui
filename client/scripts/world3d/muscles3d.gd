@@ -1,0 +1,162 @@
+extends RefCounted
+## 脸上的肌肉：把「笑几分、眉头皱几分、看哪儿」翻成一块块肌肉各使多大劲，再写到模型的形态键上。
+## 名字用 ARKit 那 52 个（browInnerUp、eyeBlinkLeft、cheekSquintLeft……），中间按 FACS 的动作单元（AU）想：
+## 真人的脸没有「笑脸」这个零件，只有几块肌肉一起收。所以这里管三件事——
+##   联动  颧大肌把嘴角往斜上拉（AU12），眼轮匝肌跟着把脸颊顶起来、下眼皮往上推（AU6）；眼皮跟着眼珠上下走
+##   先后  眉眼先动、嘴慢半拍；笑是慢慢漾开、更慢地收，不是开关
+##   不齐  左右脸劲儿不一样大，松着的时候也有一点点动静
+## 怎么来的、看过哪些资料：docs/MOTION.md
+
+const SIDES := ["Left", "Right"]
+
+## 每块肌肉起、落要多久（秒，走完六成多）。眉毛、眼皮快，嘴角慢，落比起慢
+const PACE := {
+	"brow": Vector2(0.07, 0.16), "lid": Vector2(0.045, 0.09), "cheek": Vector2(0.17, 0.34), "corner": Vector2(0.15, 0.32),
+	"jaw": Vector2(0.035, 0.05), "lip": Vector2(0.06, 0.09), "chin": Vector2(0.14, 0.24),
+}
+## 一次眨眼（秒）：合上、停住、睁开。睁开那段越来越慢
+const BLINK := Vector3(0.075, 0.025, 0.24)
+const EYE_YAW := 0.46      ## 眼珠转到头，左右几弧度
+const EYE_PITCH := 0.34
+
+var shapes: Array = []     ## [网格, {形态键名: 序号}]
+var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
+var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
+var _au: Dictionary = {}   ## 肌肉现在使多大劲
+var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
+var _t := 0.0
+
+
+## 从一堆网格里找带表情形态键的；一张都没有就返回 null（旧模型，脸还是画在贴图上的）
+static func find(meshes: Array, seed_ := 0) -> RefCounted:
+	var got: Array = []
+	for mi: MeshInstance3D in meshes:
+		if mi == null or not mi.mesh is ArrayMesh:
+			continue
+		var names := {}
+		for i in mi.get_blend_shape_count():
+			names[str((mi.mesh as ArrayMesh).get_blend_shape_name(i))] = i
+		if names.has("jawOpen") or names.has("eyeBlinkLeft"):
+			got.append([mi, names])
+	if got.is_empty():
+		return null
+	var m: RefCounted = load("res://scripts/world3d/muscles3d.gd").new()
+	m.shapes = got
+	m._lean = [0.10, -0.08, 0.06, -0.12][absi(seed_) % 4]
+	return m
+
+
+## 眨到第 at 秒，眼皮合上几分；眨完了返回 -1
+static func blink_curve(at: float) -> float:
+	if at < BLINK.x:
+		var u := at / BLINK.x
+		return u * u * (3.0 - 2.0 * u)
+	at -= BLINK.x + BLINK.y
+	if at < 0.0:
+		return 1.0
+	if at > BLINK.z:
+		return -1.0
+	return pow(1.0 - at / BLINK.z, 2.2)
+
+
+## 想要的表情 -> 各动作单元使多大劲。p 是姿势里那几个数：smile（负的是撇嘴）、open、happy、brow_up、brow_knit、wide、squint、round
+static func units(p: Dictionary) -> Dictionary:
+	var smile := clampf(float(p.get("smile", 0.0)), -1.0, 1.0)
+	var open := clampf(float(p.get("open", 0.0)), 0.0, 1.0)
+	var happy := clampf(float(p.get("happy", 0.0)), 0.0, 1.0)
+	var up := clampf(float(p.get("brow_up", 0.0)), 0.0, 1.0)
+	var knit := clampf(float(p.get("brow_knit", 0.0)), 0.0, 1.0)
+	var wide := clampf(float(p.get("wide", 0.0)), 0.0, 1.0)
+	var squint := clampf(float(p.get("squint", 0.0)), 0.0, 1.0)
+	var rnd := clampf(float(p.get("round", 0.0)), 0.0, 1.0)
+	var joy := maxf(maxf(0.0, smile), happy)
+	var sad := maxf(0.0, -smile)
+	# 真笑：嘴角一过三分，脸颊就跟着起来
+	var cheek := smoothstep(0.30, 1.0, joy) * 0.85
+	return {
+		"au1": clampf(up * 0.85 + sad * 0.45, 0.0, 1.0),                 # 眉头往上（额肌内侧）
+		"au2": up * (1.0 - 0.9 * sad),                                   # 眉梢往上：难过时只抬眉头，不抬眉梢
+		"au4": clampf(knit + sad * 0.30, 0.0, 1.0),                      # 皱眉
+		"au5": wide,                                                     # 睁大
+		"au6": clampf(maxf(cheek, happy), 0.0, 1.0),                     # 脸颊、下眼皮
+		"au7": clampf(squint * 0.8 + knit * 0.22, 0.0, 1.0),             # 眯
+		"au9": 0.16 * joy * open + 0.12 * knit * sad,                    # 鼻翼
+		"au12": joy * (1.0 - 0.45 * rnd),                                # 嘴角往斜上
+		"au14": 0.22 * joy * (1.0 - open),                               # 嘴角往里一窝
+		"au15": sad,                                                     # 嘴角往下
+		"au17": sad * 0.55 * (1.0 - open),                               # 下巴往上一兜
+		"au10": smoothstep(0.25, 0.9, open) * joy * 0.45,                # 咧嘴：露上牙
+		"au16": smoothstep(0.15, 0.9, open) * (0.20 + 0.35 * joy),       # 下唇往下
+		"au18": rnd * 0.75,                                              # 撅
+		"au22": rnd * open * 0.7,                                        # 圆口
+		"au24": 0.35 * knit * (1.0 - joy) * (1.0 - open),                # 抿
+		"au26": open,                                                    # 下巴
+	}
+
+
+const GROUP := {"au1": "brow", "au2": "brow", "au4": "brow", "au5": "lid", "au6": "cheek", "au7": "lid", "au9": "cheek", "au10": "lip", "au12": "corner",
+	"au14": "corner", "au15": "corner", "au16": "lip", "au17": "chin", "au18": "lip", "au22": "lip", "au24": "lip", "au26": "jaw"}
+
+
+## 走一帧。look：眼睛看哪（-1..1，x 往本人左手，y 往上）；blink：眼皮合上几分；puff：这会儿正吸气还是呼气（-1..1）
+func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0) -> void:
+	_t += delta
+	var want := units(p)
+	for k: String in want:
+		var now := float(_au.get(k, want[k]))
+		var to := float(want[k])
+		var pace: Vector2 = PACE[GROUP[k]]
+		_au[k] = lerpf(now, to, 1.0 - exp(-delta / (pace.x if to > now else pace.y)))
+	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
+	for q: Array in shapes:
+		if not is_instance_valid(q[0]):
+			continue
+		for n: String in out:
+			if q[1].has(n):
+				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], out[n])
+
+
+func _write(look: Vector2, blink: float, puff: float) -> void:
+	var a := _au
+	eyes = Vector2(look.x * EYE_YAW, look.y * EYE_PITCH)
+	var down := maxf(0.0, -look.y)
+	var rise := maxf(0.0, look.y)
+	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
+	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)
+	out.browInnerUp = clampf(float(a.au1) + hum + 0.10 * rise, 0.0, 1.0)
+	out.jawOpen = clampf(float(a.au26) * 0.62 + 0.010 + 0.008 * puff, 0.0, 1.0)
+	out.mouthFunnel = float(a.au22)
+	out.mouthPucker = float(a.au18) * (1.0 - 0.5 * float(a.au26))
+	out.mouthShrugLower = float(a.au17)
+	out.mouthShrugUpper = float(a.au17) * 0.6     # 下唇顶上来，上唇得让，不然两片嘴唇穿在一起
+	out.mouthClose = 0.0
+	out.cheekPuff = 0.0
+	for i in 2:
+		var s: String = SIDES[i]
+		var side := 1.0 if i == 0 else -1.0
+		var g := 1.0 + _lean * side               # 这半边脸劲儿多大
+		var corner := clampf(float(a.au12) * g + 0.6 * hum * side, 0.0, 1.0)
+		var cheek := clampf(float(a.au6) * g, 0.0, 1.0)
+		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise, 0.0, 1.0)
+		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek, 0.0, 1.0)
+		# 眼皮：往下看上眼皮跟着垂，往上看跟着抬；笑起来下眼皮被脸颊顶上来；加起来不许过头，过头两片眼皮就穿了
+		var shut := maxf(blink, 0.42 * down)
+		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.55, 0.0, 1.0) * (1.0 - shut)
+		out["eyeBlink" + s] = clampf(shut + 0.12 * cheek * (1.0 - shut) - 0.10 * float(a.au5), 0.0, 1.0)
+		out["eyeSquint" + s] = tight
+		out["eyeWide" + s] = clampf(float(a.au5) * 0.9 + 0.28 * rise - 0.5 * tight, 0.0, 1.0) * (1.0 - shut)
+		out["cheekSquint" + s] = clampf(cheek + 0.10 * blink, 0.0, 1.0)
+		out["noseSneer" + s] = float(a.au9)
+		out["mouthSmile" + s] = corner * (0.92 - 0.16 * float(a.au26))
+		out["mouthDimple" + s] = float(a.au14) * g
+		out["mouthFrown" + s] = clampf(float(a.au15) * g, 0.0, 1.0) * 0.85
+		out["mouthUpperUp" + s] = float(a.au10) * g
+		out["mouthLowerDown" + s] = float(a.au16)
+		out["mouthPress" + s] = float(a.au24)
+		out["mouthStretch" + s] = 0.18 * corner * float(a.au26)
+		# 眼周的软肉跟着眼珠走（有眼球骨头也照写：这几个键管的是眼皮和眼窝，不是眼珠）
+		var outw := look.x * side
+		out["eyeLookOut" + s] = maxf(0.0, outw)
+		out["eyeLookIn" + s] = maxf(0.0, -outw)
+		out["eyeLookUp" + s] = rise
+		out["eyeLookDown" + s] = down

@@ -73,6 +73,9 @@ var _blink_at := -1.0      ## 这一次眨眼眨到第几秒；-1 没在眨
 var _seed := 0.0
 var _set_bones := false
 
+const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
+
 const EXPR := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "flush", "tear"]
 
 ## 手型：[食指根, 食指尖, 张开, 三指根, 三指尖, 拇指收拢, 拇指弯]，弧度。食指和另外三指永远不是一个弯度。
@@ -403,7 +406,7 @@ func _fingers() -> void:
 # ======================================================================
 
 func _face(delta: float, p: Dictionary) -> void:
-	if face_mat == null:
+	if face_mat == null and muscles == null:
 		return
 	# 视线：盯一处，停一两秒，再一下子跳到别处（扫视）。来回匀速转眼珠就是木偶
 	_fix_t -= delta
@@ -424,19 +427,27 @@ func _face(delta: float, p: Dictionary) -> void:
 		_look = Vector2.ZERO
 	if was.distance_to(glance) > 0.62 and _blink_at < 0.0:
 		_blink_t = minf(_blink_t, 0.02)  # 眼睛一下挪很远会带一次眨眼
-	face_mat.set_shader_parameter("look", _look)
-	# 眨眼：0.07 秒合上，停 0.04，0.16 秒睁开；五次里有一次连眨两下
+	# 眨眼：合得快、睁得慢（曲线在 muscles3d.gd）；五次里有一次连眨两下
 	_blink_t -= delta
 	if _blink_t <= 0.0 and _blink_at < 0.0:
 		_blink_at = 0.0
 		_blink_t = 0.34 if randf() < 0.2 else randf_range(2.0, 5.2)
 	var b := 0.0
 	if _blink_at >= 0.0:
-		b = smoothstep(0.0, 0.07, _blink_at) * (1.0 - smoothstep(0.11, 0.27, _blink_at))
+		b = Muscles.blink_curve(_blink_at)
 		_blink_at += delta
-		if _blink_at > 0.28:
+		if b < 0.0:
+			b = 0.0
 			_blink_at = -1.0
 	_blink = b
+	if muscles != null:
+		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
+		for n: String in ["eye_l", "eye_r"]:
+			if j.has(n):
+				(j[n] as Node3D).rotation = Vector3(-muscles.eyes.y, muscles.eyes.x, 0.0)
+	if face_mat == null:
+		return
+	face_mat.set_shader_parameter("look", _look)
 	face_mat.set_shader_parameter("blink", maxf(b, float(p.get("blink", 0.0))))
 	var hb := (j.head as Node3D).global_basis if is_inside_tree() else _fig_xf(j.head).basis
 	face_mat.set_shader_parameter("head_x", hb.x.normalized())
@@ -507,7 +518,8 @@ func _stand(p: Dictionary, w: float, home := 1.0, wide := 1.0) -> void:
 		big *= 0.7
 	var roll := w * big
 	p.x = float(p.get("x", 0.0)) + w * hh * (0.16 if kid or old else 0.34)
-	p.z = float(p.get("z", 0.0))
+	# 人站着重心落在脚踝前头、脚心上（unit_balance.gd 量的），不是压在脚后跟上往后倒
+	p.z = float(p.get("z", 0.0)) + {"childhood": 0.022, "old": 0.0}.get(stage, 0.030) * height
 	_add(p, "hips", Vector3(0.0, -w * 0.07, roll))
 	_add(p, "spine", Vector3(0.0, w * 0.03, -roll * 0.95))
 	_add(p, "chest", Vector3(0.0, w * 0.05, -roll * 0.75))

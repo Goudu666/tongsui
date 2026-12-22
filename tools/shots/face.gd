@@ -150,6 +150,9 @@ func _legacy() -> void:
 	fake.server_protocol = 3
 	main.net = fake
 	main.life = JSON.parse_string(FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir().path_join("ending_sample.json")))
+	main.life["abode"] = {"qing": "yard", "mei": "villa"}
+	main.life.persons.qing["familyId"] = "niu"
+	main.life.ending["later"] = {"qing": 3, "mei": 3}
 	main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
 	main.life["again"] = {"qing": false, "mei": true}
 	main.legacy.on_protocols({"qing": 3, "mei": 3})
@@ -159,11 +162,19 @@ func _legacy() -> void:
 	_bottom()
 	await _wait(0.4)
 	await _snap("legacy_end")
+	main.ending.show_ending_page()
+	await _wait(1.0)
+	await _snap("summary")
+	_bottom()
+	await _wait(0.4)
+	await _snap("summary2")
 	main.net = null
 	fake.queue_free()
 
 
 func _bottom() -> void:
+	if main.body == null:  # 长卷那页自己横着拖，没有竖着滚的一栏
+		return
 	var sc := main.body.get_parent().get_parent() as ScrollContainer
 	if sc != null:
 		sc.scroll_vertical = 100000

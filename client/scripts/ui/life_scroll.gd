@@ -248,6 +248,7 @@ func setup(life: Dictionary, content: Dictionary, p_names: Dictionary) -> void:
 	_anchors.append({"turn": maxf(end_turn, float(_anchors[-1].turn) + 1.0), "x": x + STEP})
 	custom_minimum_size = Vector2(x + STEP + TAIL + (TAIL_ART if _art(7) != null else 0.0), HEIGHT)
 	size = custom_minimum_size
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 相片缩得小，不带 mipmap 就全是麻点
 	_arrange(content)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()

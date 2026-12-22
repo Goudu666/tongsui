@@ -1,0 +1,522 @@
+# 两个人不住一处：在外头怎么碰上、怎么上对方家串门、家境差别怎么落到两个人中间（mt_ 前缀，docs/BIRTH.md、docs/MEET.md）。
+#
+# 十对里有九对不住一处（p_apart）。主线（story.yaml）写他们三岁怎么认识，这里写往后几十年在哪儿碰上。
+# 两位玩家读同一段字：不写「你家」「你爸」，不写谁富谁穷，用东西说话，让两个人自己对号入座。
+#   gap: [小, 大]          两个人差几档（0~4）。悬殊写 [3, 4]，差一点写 [1, 2]
+#   flags: [fam_rich, fam_poor]  两个人的并集：一头殷实以上，一头清贫以下
+#   选项的 requires 只看选的人：富的那个和穷的那个各有一条只有自己看得见的路，两条都有代价
+#
+# 伏笔：
+#   rx_mt_card   借书卡上写了名字 → 老年 mt_card_old
+#   rx_mt_warned 家里大人说少来往（mt_warn_rich / mt_warn_poor）→ 青年 mt_warn_back
+#   rx_mt_stood  挨说那回顶了嘴 → 中年 mt_stood_back
+#   p_mt_forty   差四十那回说开了（mt_forty）→ 中年 mt_repay
+#   rx_mt_favor  托那家的门路进的单位（mt_favor）→ 中年 mt_favor_back
+#   rx_mt_bag    拎着东西上过门（mt_first_visit_poor / _rich）→ 中年 mt_bag_back
+
+# ======================== 童年：在外头碰上 ========================
+
+- id: mt_two_ways
+  kind: mirror
+  stage: childhood
+  where: school
+  when: [ 930, 1110 ]
+  hint: 校门口的人往两头散。
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart ] }
+  title: 左和右
+  text: 放学，校门口的人往两头散。一个家在左边，一个家在右边。大人说过，放了学直接回家，别拐弯。
+  options:
+    - { id: left, text: 先往左送一段, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: right, text: 先往右送一段, tags: [ adventure ], effects: { self: { mood: 3, body: 0.3 } } }
+    - { id: count, text: 各走各的，数到五十回头, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: steps, text: 坐在台阶上写完作业再走, tags: [ responsible ], effects: { self: { mind: 1 } } }
+  resonance:
+    left: { text: 送到了左边那家的路口，又舍不得，折回来。末了右边那个到家，菜都凉了。, memory: 折回来的路, bond: { sync: 3, close: 3 } }
+    right: { text: 右边那条路上有个水坑，你俩一人跳了三回。鞋湿了，左边那个还得走回去。, memory: 三个水坑, bond: { sync: 3, close: 3 } }
+    count: { text: 数到五十，一齐回头，都看见了。又数五十，再回头，就剩一个小点儿了。, memory: 数到五十, bond: { sync: 4, close: 2 } }
+    steps: { text: 作业写完，校门口的人都走光了。看门的大爷把灯给你俩多留了一会儿。, memory: 多留的灯, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个往左走了几步，一个往右走了几步，都停下来等。等了一会儿，都走了。, bond: { close: 0 } }
+
+- id: mt_scale
+  kind: mirror
+  stage: childhood
+  where: shop
+  when: [ 720, 1110 ]
+  hint: 小卖部门口支了台磅秤。
+  weight: 5
+  requires: { minAge: 5, maxAge: 9, flags: [ p_apart ] }
+  title: 一毛钱称一回
+  text: 小卖部门口支了台磅秤，称一回一毛。你俩同一年生的，个头差着半个脑袋，都不信谁比谁沉。
+  options:
+    - { id: both, text: 两个人一块儿站上去, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: turn, text: 一人称一回, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: pocket, text: 往兜里揣两块石头, tags: [ competitive ], effects: { self: { mood: 4, charm: 0.5 } } }
+  resonance:
+    both: { text: 指针晃了半天才停。老板问写谁的名字，你俩说，写一个。, memory: 写一个名字, bond: { sync: 3, close: 3 } }
+    turn: { text: 差了六斤。老板把两张小票都写上，一人一张，日子写的是同一天。, memory: 差着六斤, bond: { sync: 2, close: 2 } }
+    pocket: { text: 两个人都沉了二斤。下来的时候，石头从裤腿里滚出来，一边一块。, memory: 裤腿里的石头, bond: { sync: 4, close: 2 } }
+  dissonance: { text: 一个刚站稳，一个从后头踩上来，指针打了个转，老板说，这回不算。, bond: { close: 0 } }
+
+- id: mt_rain_eaves
+  kind: mirror
+  stage: childhood
+  where: bikeshop
+  when: [ 900, 1110 ]
+  seasons: [ spring, summer, autumn ]
+  hint: 修车铺檐底下挤着人。
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, fam_rich, fam_poor ] }
+  title: 雨布和雨衣
+  text: 放学下雨，修车铺檐底下躲着两个人。一个穿着新雨衣，一个顶着块旧雨布。等的都不是一条路上的人。
+  options:
+    - { id: share, text: 换着披一会儿, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: boat, text: 叠只纸船放进水沟, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: run, text: 冲进雨里跑回去, tags: [ adventure ], effects: { self: { body: 1, mood: 4, energy: -6 } } }
+    - { id: ride, text: 让来接的车捎上那一个, requires: { flags: [ fam_rich ] }, tags: [ responsible ], effects: { self: { mood: 3 }, other: { energy: 6 }, bond: { close: 1 } } }
+    - { id: tarp, text: 把雨布撑起来，盖住俩人, requires: { flags: [ fam_poor ] }, tags: [ responsible ], effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } } }
+  resonance:
+    share: { text: 雨衣大，雨布更大。换过来一披，一个像蘑菇，一个像帐篷，在檐底下转圈。, memory: 蘑菇和帐篷, bond: { sync: 3, close: 3 } }
+    boat: { text: 两只纸船顺着水沟漂，一只是作业本的，一只是挂历纸的。漂到下水口，卡在了一块儿。, memory: 卡住的纸船, bond: { sync: 3, close: 2 } }
+    run: { text: 雨衣没系扣，雨布拖在身后。跑到路口分开的时候，两个人湿得一样透。, memory: 一样透, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 雨一会儿大一会儿小。檐底下站着的，先是两个，后来一个，后来一个也没有了。, bond: { close: 0 } }
+
+- id: mt_river_ditch
+  kind: mirror
+  stage: childhood
+  where: river
+  when: [ 480, 720 ]
+  hint: 河边有人在换东西。
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 换着玩
+  text: 河堤上，一个抱着辆遥控小汽车，一个拎着个自己做的铁丝轱辘。两样都停下了，都在看对方手里那样。
+  options:
+    - { id: trade, text: 换着玩一上午, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: race, text: 比比哪样跑得远, tags: [ competitive ], effects: { self: { mood: 4, body: 0.5 } } }
+    - { id: open, text: 拆开看看里头, tags: [ adventure ], effects: { self: { mind: 1, mood: 2 } } }
+  resonance:
+    trade: { text: 换到了晌午，谁也不提换回来。末了还是换了，一个回家要铁丝，一个回家画了张小汽车。, memory: 换了一上午, bond: { sync: 3, close: 3 } }
+    race: { text: 小汽车跑到一半没电了。铁丝轱辘还在滚，滚过了柳树，滚进了草窠。, memory: 还在滚的轱辘, bond: { sync: 3, close: 2 } }
+    open: { text: 零件摆了一地。装回去多出来一个小齿轮，后来安在了铁丝轱辘上。, memory: 多出的小齿轮, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一样在堤上跑，一样在堤下滚。跑一阵，停下来看看另一头，又接着跑。, bond: { close: 0 } }
+
+- id: mt_birthday_same
+  kind: mirror
+  stage: childhood
+  where: breakfast
+  when: [ 390, 480 ]
+  hint: 早点铺今天多煮了面。
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart ] }
+  title: 长一岁
+  text: 你俩的生日差着没几天，老板娘记混了，给一人下了一碗面，卧着鸡蛋：「今儿都算长一岁。」
+  options:
+    - { id: slurp, text: 一口气吸到头, tags: [ competitive ], effects: { self: { mood: 5, hunger: 12 } } }
+    - { id: egg, text: 把鸡蛋留到最后, tags: [ patient ], effects: { self: { mood: 6, hunger: 12 } } }
+    - { id: wish, text: 说一样想要的东西, tags: [ gentle ], effects: { self: { mood: 6, hunger: 10 } } }
+  resonance:
+    slurp: { text: 两根面条吸到头，汤甩了一脸。老板娘说：「行，都长命。」, memory: 甩一脸的汤, bond: { sync: 3, close: 2 } }
+    egg: { text: 碗里只剩两个鸡蛋了，你看看我，我看看你，谁先吃谁算小的。, memory: 谁算小的, bond: { sync: 4, close: 2 } }
+    wish: { text: 一个想要自己的一间屋，一个想要屋里有人说话。面坨了，都没觉出来。, memory: 坨了的面, bond: { sync: 3, close: 4 } }
+  dissonance: { text: 一个吃完了，抹抹嘴在等；一个数着面条吃。上学的铃，两个人都听见了。, bond: { close: 1 } }
+
+- id: mt_library_card
+  kind: mirror
+  stage: childhood
+  where: classroom
+  when: [ 720, 930 ]
+  hint: 图书角的铁皮柜开着。
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [ p_apart ] }
+  title: 借书卡
+  text: 教室图书角的书，后头都插着张借书卡。这一本翻到最后，上一行是一个名字，下一行还空着，等着写另一个。
+  options:
+    - { id: write, text: 写上名字，借回去, tags: [ patient ], effects: { self: { mind: 1 }, flags: [ rx_mt_card ] } }
+    - { id: fold, text: 在好看的那页折个角, tags: [ gentle ], effects: { self: { mood: 4 }, flags: [ rx_mt_card ] } }
+    - { id: aloud, text: 不借了，就在这儿念, tags: [ adventure ], effects: { self: { charm: 1, mood: 2 } } }
+  resonance:
+    write: { text: 那一学期，这张卡上就两个名字，你一行，我一行，写满了一面。, memory: 写满的借书卡, bond: { sync: 3, close: 3 } }
+    fold: { text: 折角的有两页。翻到第一页，笑了；翻到第二页，知道那一个也在这儿笑过。, memory: 两个折角, bond: { sync: 4, close: 3 } }
+    aloud: { text: 一人念一段。念到坏人出场，都压低了嗓子，后排睡觉的那个醒了。, memory: 压低的嗓子, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个刚还回去，一个才想起来借。书在柜子里躺了一个礼拜，卡上还空着那一行。, bond: { close: 0 } }
+
+# 开家长会：两家大人头一回坐在一张桌上
+- id: mt_parents_meet
+  kind: mirror
+  stage: childhood
+  where: yard
+  when: [ 930, 1110 ]
+  hint: 教室里坐满了大人。
+  weight: 5
+  requires: { minAge: 7, maxAge: 11, flags: [ p_apart, fam_rich, fam_poor ] }
+  title: 一条板凳
+  text: 开家长会，孩子都在操场上等。隔着窗户看得见，两家大人让老师排在了一条板凳上，中间空着一个人的地方。
+  options:
+    - { id: window, text: 扒着窗户往里看, tags: [ adventure ], effects: { self: { mood: 3 } } }
+    - { id: swing, text: 去玩单杠，不看, tags: [ solitude ], effects: { self: { body: 1 } } }
+    - { id: guess, text: 猜他们说什么, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 4 } } }
+  resonance:
+    window: { text: 老师念分数，念到你俩，两个大人都往本子上记。一个借了另一个的笔。, memory: 借的那支笔, bond: { sync: 3, close: 3 } }
+    swing: { text: 单杠上倒挂着，教室里的大人都是脚朝上的。看不出哪双鞋是谁家的。, memory: 倒着看的鞋, bond: { sync: 3, close: 2 } }
+    guess: { text: 你替这个配音，那边替那个配音，配着配着，两个大人成了亲家。, memory: 配的音, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 散会了，两家大人点了点头，各领各的。两个孩子让人牵着，倒退着走。, bond: { close: 0 } }
+
+# 串门：头一回去对方家。大杂院 / 小洋楼的门口
+- id: mt_socks
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 11, flags: [ fam_poor, p_apart ], gap: [ 2, 4 ] }
+  title: 脱鞋
+  text: 去同学家玩，进门要脱鞋。地板亮得照得见人。你低头看了看，左脚的袜子上有个洞。
+  options:
+    - { id: curl, text: 把脚指头蜷起来, tags: [ patient ], effects: { self: { mood: -3 } } }
+    - { id: off, text: 连袜子一块儿脱了, tags: [ adventure ], effects: { self: { mood: 4, charm: 0.5 } } }
+    - { id: home, text: 说家里等着，不进去了, tags: [ solitude ], effects: { self: { mood: -4 }, bond: { close: -1 } } }
+- id: mt_no_seat
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 11, flags: [ fam_rich, p_apart ], gap: [ 2, 4 ] }
+  title: 留下吃饭
+  text: 去同学家玩，那家大人留你吃饭。桌子是缝纫机翻过来的，桌上一盘炒鸡蛋，全搁在你跟前。
+  options:
+    - { id: eat, text: 吃光，说好吃, tags: [ gentle ], effects: { self: { mood: 3, hunger: 14 } } }
+    - { id: push, text: 把鸡蛋往当中推一推, tags: [ responsible ], effects: { self: { mood: 3, charm: 0.5 }, bond: { close: 1 } } }
+    - { id: invent, text: 说在家吃过了, tags: [ solitude ], effects: { self: { mood: -2, hunger: -4 } } }
+
+# ======================== 少年：差别看得见了 ========================
+
+- id: mt_lamp_seat
+  kind: mirror
+  stage: teen
+  where: middle_class
+  when: [ 1080, 1260 ]
+  hint: 晚自习的教室还亮着灯。
+  weight: 6
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 不回家的两个
+  text: 晚自习散了，教室里还剩两个。一个家里没有桌子，一个家里没有动静。看门的说，九点拉闸。
+  options:
+    - { id: near, text: 搬到一张桌上写, tags: [ gentle ], effects: { self: { mind: 1, mood: 3 } } }
+    - { id: test, text: 换着出题考, tags: [ competitive ], effects: { self: { mind: 1, energy: -4 } } }
+    - { id: talk, text: 合上书，说说家里, tags: [ patient ], effects: { self: { mood: 5 } } }
+  resonance:
+    near: { text: 一盏灯底下，两支笔沙沙响。九点整，灯灭了，那行字还是写完了。, memory: 九点的灯, bond: { sync: 3, close: 3 } }
+    test: { text: 出的题越来越偏，考到校长的自行车牌号。你俩都答上来了。, memory: 车牌号, bond: { sync: 4, close: 2 } }
+    talk: { text: 一个说夜里翻身都得喊一二三，一个说在屋里喊一声，能听见回声。, memory: 回声, bond: { sync: 3, close: 5 } }
+  dissonance: { text: 一个收了书包站在门口等，一个说还差两道题。灯一灭，走廊里两串脚步，一前一后。, bond: { close: 1 } }
+
+- id: mt_phone_book
+  kind: solo
+  stage: teen
+  where: shop
+  when: [ 1080, 1260 ]
+  hint: 公用电话空着。
+  weight: 5
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_poor ], gap: [ 3, 4 ] }
+  title: 三毛一分钟
+  text: 小卖部的公用电话，三毛一分钟。你拨过去，接的是阿姨：「您是哪位？什么事？」
+  options:
+    - { id: say, text: 报上名字，说同学, tags: [ gentle ], effects: { self: { charm: 1, mood: 1 }, bond: { close: 1 } } }
+    - { id: hang, text: 把听筒搁回去, tags: [ solitude ], effects: { self: { mood: -4 } } }
+    - { id: teacher, text: 说是老师让问的, tags: [ adventure ], effects: { self: { charm: 0.5, mood: 4 }, bond: { close: 1 } } }
+
+- id: mt_warn_rich
+  kind: solo
+  stage: teen
+  weight: 7
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_rich ], notFlags: [ fam_cut ], gap: [ 2, 4 ], minClose: 20 }
+  title: 少往那边跑
+  text: 晚饭吃到一半，你妈说：「听说你老往那边跑。交朋友是交朋友，也得看看是什么人家。」
+  options:
+    - { id: argue, text: 问「什么人家」, tags: [ adventure ], effects: { self: { mood: -3, charm: 0.5 }, bond: { close: 2 }, flags: [ rx_mt_warned, rx_mt_stood ] } }
+    - { id: nod, text: 「嗯」，低头扒饭, tags: [ patient ], effects: { self: { mood: -2 }, bond: { close: -2 }, flags: [ rx_mt_warned ] } }
+    - { id: hide, text: 往后说是去补课, tags: [ solitude ], effects: { self: { mood: 2 }, bond: { close: 1 }, flags: [ rx_mt_warned ] } }
+- id: mt_warn_poor
+  kind: solo
+  stage: teen
+  weight: 7
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_poor ], gap: [ 2, 4 ], minClose: 20 }
+  title: 人家的东西
+  text: 你带回来一本同学借的画册。你妈拿围裙擦了手才接过去，翻了两页，说：「人家的东西，早点还。」
+  options:
+    - { id: read, text: 当晚看完，明天就还, tags: [ responsible ], effects: { self: { mind: 1, energy: -6 }, flags: [ rx_mt_warned ] } }
+    - { id: say, text: 说「我们俩不分这个」, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 2 }, flags: [ rx_mt_warned, rx_mt_stood ] } }
+    - { id: cover, text: 拿挂历纸包上书皮, tags: [ patient ], effects: { self: { mood: 1 }, bond: { close: 1 }, flags: [ rx_mt_warned ] } }
+
+- id: mt_gift_rich
+  kind: solo
+  stage: teen
+  weight: 5
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_rich ], gap: [ 2, 4 ] }
+  title: 桌上的礼物
+  text: 过生日，桌上堆着一摞包好的礼物。最底下那个是拿作业纸包的，一只铁丝弯的小自行车，车轮能转。
+  options:
+    - { id: shelf, text: 摆在书架最上头, tags: [ gentle ], effects: { self: { mood: 5 }, bond: { close: 2 } } }
+    - { id: spin, text: 坐在地上转了一晚上, tags: [ patient ], effects: { self: { mood: 6 } } }
+    - { id: drawer, text: 收进抽屉，没跟人提, tags: [ solitude ], effects: { self: { mood: 1 } } }
+- id: mt_gift_poor
+  kind: solo
+  stage: teen
+  weight: 5
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_poor ], gap: [ 2, 4 ] }
+  title: 送什么
+  text: 那个同岁的要过生日，班里都在凑钱买东西。你兜里有三块，是这个月的菜票。
+  options:
+    - { id: wire, text: 拿铁丝弯一样东西, tags: [ patient ], effects: { self: { mind: 0.5, mood: 3 }, other: { mood: 4 }, bond: { close: 2 } } }
+    - { id: pay, text: 三块全凑进去, tags: [ responsible ], effects: { self: { mood: -3, hunger: -10 }, other: { mood: 2 } } }
+    - { id: skip, text: 那天说肚子疼, tags: [ solitude ], effects: { self: { mood: -4 }, bond: { close: -1 } } }
+
+# ======================== 青年：钱摆上了桌 ========================
+
+- id: mt_bill
+  kind: mirror
+  stage: young
+  where: mall
+  when: [ 1080, 1320 ]
+  hint: 饭馆的灯亮了。
+  weight: 5
+  requires: { minAge: 23, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ] }
+  title: 下回我请
+  text: 又是吃饭。上回是一个付的，上上回也是。账单搁在桌子当中，这回谁都没先伸手。
+  options:
+    - { id: speak, text: 把话说开, tags: [ responsible ], effects: { self: { mood: 1 } } }
+    - { id: split, text: 往后都一人一半, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: grab, text: 抢过来就付, cost: 7, tags: [ adventure ], effects: { self: { mood: 2 }, other: { mood: -1 } } }
+    - { id: home, text: 说「下回上我那儿吃」, requires: { flags: [ fam_poor ] }, tags: [ gentle ], effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 2 } } }
+  resonance:
+    speak: { text: 一个说我没当回事，一个说我知道，就是因为你没当回事。茶凉了，又续上。, memory: 凉了又续的茶, bond: { sync: 3, close: 5 } }
+    split: { text: 从那天起，馆子越吃越小，见面越来越勤。, memory: 越吃越小, bond: { sync: 3, close: 4 } }
+    grab: { text: 账单撕成了两半。收钱的拿透明胶粘上，说，你们商量好了再叫我。, memory: 粘上的账单, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 账付了。出了门，一个走得快，一个走得慢，隔着三块地砖，一路没说话。, bond: { close: -1 } }
+
+- id: mt_forty
+  kind: mirror
+  stage: young
+  where: river
+  when: [ 930, 1320 ]
+  hint: 河边有人来回走了三趟。
+  weight: 6
+  requires: { minAge: 22, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ], notFlags: [ fam_cut, p_estranged ], minClose: 15 }
+  title: 差四十
+  text: 一家的老人摔了腰，医院等着交钱，翻遍了还差四十。从桥头绕到柳树，话绕了半天才说出口。
+  options:
+    - { id: note, text: 说「写张借条」, tags: [ responsible ], effects: { self: { mood: 1 } } }
+    - { id: sit, text: 先不提钱，坐一会儿, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: stuff, text: 把钱塞进那只包里, requires: { flags: [ fam_rich ] }, cost: 10, tags: [ gentle ], effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 3 } } }
+    - { id: enough, text: 改口说「凑够了」, requires: { flags: [ fam_poor ] }, tags: [ solitude ], effects: { self: { body: -1, energy: -15, mood: -5 }, bond: { close: -1 } } }
+  resonance:
+    note: { text: 借条写在烟盒背面。一个写「四十」，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty ] }
+    sit: { text: 坐到船都靠了岸。临走，那只包里多了一个信封，谁也没低头看。, memory: 包里的信封, bond: { sync: 3, close: 5 }, flags: [ p_mt_forty ] }
+  dissonance: { text: 一个说了一半，一个听了一半。第二天，医院的窗口上，那笔钱已经有人交了。, bond: { close: 1 } }
+
+- id: mt_favor
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 23, maxAge: 28, flags: [ p_apart, fam_poor ], notFlags: [ job_desk, left_city ], gap: [ 3, 4 ], minClose: 25, alone: false }
+  title: 一句话的事
+  text: 那个同岁的说，家里认识个管事的，你要是想换个坐着的活儿，一句话的事。
+  options:
+    - { id: take, text: 去，把简历写上, tags: [ competitive ], effects: { self: { mood: 1 }, money: 8, flags: [ rx_mt_favor ] } }
+    - { id: test, text: 说「让我自己考一回」, tags: [ responsible ], effects: { self: { mind: 1, mood: -1, energy: -10 } } }
+    - { id: no, text: 谢了，岔开话, tags: [ solitude ], effects: { self: { mood: 2 }, bond: { close: -1 } } }
+
+- id: mt_first_visit_poor
+  kind: solo
+  stage: young
+  weight: 7
+  requires: { minAge: 24, maxAge: 29, flags: [ p_apart, fam_poor ], notFlags: [ married_other, p_estranged ], gap: [ 2, 4 ], minClose: 40, alone: false }
+  title: 两手东西
+  text: 头一回正经上那家的门。你在商场转了三圈，拎了两盒点心。到了门口才看清，人家门厅里堆着一摞一样的。
+  options:
+    - { id: ring, text: 照旧按铃, tags: [ adventure ], effects: { self: { charm: 1, mood: 2 }, bond: { close: 2 }, flags: [ rx_mt_bag ] } }
+    - { id: swap, text: 掉头去买两斤鲜虾, cost: 3, tags: [ patient ], effects: { self: { mood: 3 }, bond: { close: 2 }, flags: [ rx_mt_bag ] } }
+    - { id: walk, text: 在墙根底下转了三圈，走了, tags: [ solitude ], effects: { self: { mood: -6 }, bond: { close: -3 } } }
+- id: mt_first_visit_rich
+  kind: solo
+  stage: young
+  weight: 7
+  requires: { minAge: 24, maxAge: 29, flags: [ p_apart, fam_rich ], notFlags: [ married_other, p_estranged ], gap: [ 2, 4 ], minClose: 40, alone: false }
+  title: 屋里没处坐
+  text: 头一回正经上那家的门。屋里收拾过，床单是新的，折痕还在。那家大人让你坐，自己站着。
+  options:
+    - { id: sit, text: 坐床沿上，拉那家大人也坐, tags: [ gentle ], effects: { self: { charm: 1, mood: 3 }, bond: { close: 3 }, flags: [ rx_mt_bag ] } }
+    - { id: cook, text: 卷起袖子去择菜, tags: [ responsible ], effects: { self: { mood: 4 }, bond: { close: 2 }, flags: [ rx_mt_bag ] } }
+    - { id: short, text: 站着说了几句，先走了, tags: [ solitude ], effects: { self: { mood: -3 }, bond: { close: -2 } } }
+
+- id: mt_warn_back
+  kind: mirror
+  stage: young
+  where: river
+  when: [ 930, 1320 ]
+  hint: 河边栏杆上靠着个人。
+  weight: 10
+  requires: { minAge: 20, maxAge: 29, flags: [ p_apart, rx_mt_warned ], notFlags: [ p_estranged ], gap: [ 2, 4 ] }
+  title: 两边都说过
+  text: 河边说起中学那会儿。一个说，家里不让我跟你玩。另一个愣了一下：「我家也说过。」
+  options:
+    - { id: laugh, text: 问当时说的是哪句, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: now, text: 问「现在还说吗」, tags: [ adventure ], effects: { self: { mood: 2 } } }
+    - { id: river, text: 不接话，看船, tags: [ solitude ], effects: { self: { mood: 1 } } }
+  resonance:
+    laugh: { text: 一句是「看看什么人家」，一句是「人家的东西」。念了两遍，念成了一副对子。, memory: 一副对子, bond: { sync: 4, close: 4 } }
+    now: { text: 「说。」「我家也说。」船开过去了，栏杆上两只手没挪地方。, memory: 没挪的手, bond: { sync: 4, close: 5 } }
+    river: { text: 船是拉沙子的，吃水很深，走得慢。看着它过了桥洞，才都开口，说的是别的。, memory: 拉沙子的船, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个还想往下说，一个说风大。沿着河走了一段，到岔路口，都没提送。, bond: { close: 0 } }
+
+# ======================== 中年：过到一块儿，或者没有 ========================
+
+- id: mt_two_new_years
+  kind: mirror
+  stage: middle
+  where: alley
+  when: [ 930, 1110 ]
+  hint: 两家都打来了电话。
+  weight: 8
+  requires: { minAge: 30, maxAge: 48, flags: [ p_apart, p_married ], notFlags: [ parent_gone ], gap: [ 1, 4 ] }
+  title: 去谁家
+  text: 腊月二十八，两边都来了电话。一边桌子大，菜是订的；一边屋子小，馅已经剁上了。
+  options:
+    - { id: small, text: 去屋子小的那边, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: big, text: 去桌子大的那边, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: both, text: 把两边接到一处, cost: 8, tags: [ responsible ], effects: { self: { mood: 5, energy: -10 } } }
+    - { id: away, text: 哪家也不去，自己过, tags: [ adventure ], effects: { self: { mood: 2 } } }
+  resonance:
+    small: { text: 胳膊碰胳膊地包了二百个。大桌子那边送来一箱虾，压在了白菜底下。, memory: 二百个饺子, bond: { sync: 3, close: 3 } }
+    big: { text: 转盘转了一晚上。临走，兜里让人塞了一饭盒饺子，是屋子小的那边托人捎来的。, memory: 捎来的饭盒, bond: { sync: 3, close: 3 } }
+    both: { text: 两位老太太抢一块案板。擀到半夜，一个说你这皮薄，一个说你这馅香。, memory: 抢着的案板, bond: { sync: 4, close: 5 } }
+    away: { text: 电视开着，下了两碗方便面。十二点，两部电话一齐响了，谁也不接谁那部。, memory: 两碗面, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 各回了各家。两张桌上都多摆了一副碗筷，夹菜的时候，都往那边让了一筷子。, bond: { close: -1 } }
+
+- id: mt_turned
+  kind: mirror
+  stage: middle
+  where: breakfast
+  when: [ 390, 480 ]
+  hint: 早点铺多了个生面孔。
+  weight: 10
+  requires: { minAge: 40, flags: [ p_apart, fam_fallen, fam_poor ], notFlags: [ p_estranged ] }
+  title: 调了个儿
+  text: 早点铺里碰上了。从前坐小汽车来的那个，如今骑车来，数着零钱。鏊子跟前两个人都没先说话。
+  options:
+    - { id: two, text: 要两套，多加个鸡蛋, cost: 1, tags: [ gentle ], effects: { self: { mood: 4 }, other: { mood: 2 } } }
+    - { id: usual, text: 跟平常一样排队, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: ask, text: 问一句「难不难」, tags: [ responsible ], effects: { self: { mood: 1 }, other: { mood: 3 } } }
+  resonance:
+    two: { text: 你要了两套，那边也要了两套。四套煎饼搁在桌上，都笑了，坐下慢慢吃。, memory: 四套煎饼, bond: { sync: 4, close: 4 } }
+    usual: { text: 排到了，老板娘照旧磕了两个鸡蛋。收的钱，跟三十年前一样，一人一份。, memory: 一人一份, bond: { sync: 3, close: 4 } }
+    ask: { text: 「难不难？」「你那会儿难不难？」一个说还行，一个说，那就还行。, memory: 那就还行, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 一个先走了，把钱压在碗底下，多出一份。后走的那个看见了，揣起来，第二天又压了回去。, bond: { close: 1 } }
+
+- id: mt_repay
+  kind: mirror
+  stage: middle
+  where: river
+  when: [ 720, 1320 ]
+  hint: 河边有人掏出个信封。
+  weight: 10
+  requires: { minAge: 30, flags: [ p_mt_forty ], notFlags: [ p_estranged ] }
+  title: 四十块
+  text: 那年的四十块，装在信封里还回来了，连本带利。接信封的手没伸出来：「什么四十？」
+  options:
+    - { id: paper, text: 掏出那张烟盒纸, tags: [ patient ], effects: { self: { mood: 7 } } }
+    - { id: spend, text: 把它吃了, tags: [ adventure ], effects: { self: { mood: 6, hunger: 14 } } }
+    - { id: elder, text: 拿去给那位老人买东西, tags: [ responsible ], effects: { self: { mood: 5, charm: 0.3 } } }
+  resonance:
+    paper: { text: 烟盒纸的折痕快断了，「四十」还看得清。撕了一半，一人揣走一半。, memory: 一人一半的条, bond: { sync: 4, close: 5 } }
+    spend: { text: 四十块点了一桌。吃到最后剩八毛，又推了一回。, memory: 剩下的八毛, bond: { sync: 4, close: 4 } }
+    elder: { text: 买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：四十。, memory: 一条护腰, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 信封推过来，推过去，末了落在长椅上。走出去老远，两个人又一块儿跑回来拿。, bond: { close: 1 } }
+
+- id: mt_favor_back
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 30, maxAge: 57, flags: [ rx_mt_favor ], notFlags: [ laid_off ], alone: false }
+  title: 谁介绍来的
+  text: 单位里评先进，念到你的名字，后排有人小声说：「谁介绍来的，你们都忘了？」
+  options:
+    - { id: stand, text: 站起来，把奖状让出去, tags: [ responsible ], effects: { self: { mood: -3, charm: 1 } } }
+    - { id: take, text: 上去领了，回来接着干, tags: [ patient ], effects: { self: { mood: 1, mind: 0.5 }, money: 5 } }
+    - { id: tell, text: 晚上打电话说给那个人听, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 2 } } }
+
+- id: mt_bag_back
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [ rx_mt_bag, p_married ], gap: [ 2, 4 ], alone: false }
+  title: 门厅那摞点心
+  text: 收拾那边老人的门厅，柜顶上有两盒点心，早过了日子，绳子没解。是头一回上门时拎来的那种。
+  options:
+    - { id: ask, text: 问老人怎么没吃, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.2 }, bond: { close: 1 } } }
+    - { id: keep, text: 把盒子洗干净，装针线, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: toss, text: 趁老人午睡扔了, tags: [ solitude ], effects: { self: { mood: -1 } } }
+
+- id: mt_stood_back
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 30, maxAge: 57, flags: [ p_apart, rx_mt_stood ], notFlags: [ parent_gone, p_estranged, fam_cut ], alone: false }
+  title: 多蒸的一屉
+  text: 你回嘴的那顿饭，过去十好几年了。这天你妈多蒸了一屉包子，拿笼布包好：「给那个谁捎去。」
+  options:
+    - { id: carry, text: 趁热骑车送去, tags: [ gentle ], effects: { self: { mood: 6, energy: -4 }, other: { mood: 4 }, bond: { close: 2 } } }
+    - { id: who, text: 问「那个谁是谁」, tags: [ adventure ], effects: { self: { mood: 5, charm: 0.3 } } }
+    - { id: call, text: 把人叫到家里来吃, tags: [ responsible ], effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 3 } } }
+
+# ======================== 老年：都差不多了 ========================
+
+- id: mt_same_pill
+  kind: mirror
+  stage: old
+  where: lobby
+  when: [ 480, 720 ]
+  hint: 取药的窗口排着队。
+  weight: 6
+  requires: { flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 一个队
+  text: 取药的窗口，一个队。坐什么车来的，都得站着等。
+  options:
+    - { id: chat, text: 站着说会儿话, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: seat, text: 轮着去坐一会儿, tags: [ patient ], effects: { self: { energy: 6 } } }
+    - { id: read, text: 帮着念说明书, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 3 } } }
+  resonance:
+    chat: { text: 说到谁先到的早点铺，窗口喊了两遍名字，都没听见。, memory: 没听见的名字, bond: { sync: 3, close: 3 } }
+    seat: { text: 一把椅子，一个坐五分钟。表是一块，看的是两个人。, memory: 五分钟一换, bond: { sync: 3, close: 3 } }
+    read: { text: 一日三次，一次两片。念完一对，两袋药，是一样的。, memory: 一样的两袋, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个取了药在门口等，一个从侧门出去了。, bond: { close: 0 } }
+
+- id: mt_first_where
+  kind: mirror
+  stage: old
+  where: lake_path
+  when: [ 390, 1110 ]
+  hint: 湖边长椅上有人争起来了。
+  weight: 6
+  requires: { flags: [ p_apart ] }
+  title: 头一回
+  text: 争头一回见面是哪天。一个说下着小雨，一个说大太阳。
+  options:
+    - { id: rain, text: 是下着小雨, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: sun, text: 是大太阳, tags: [ competitive ], effects: { self: { mood: 4, energy: -2 } } }
+    - { id: fingers, text: 伸出三根手指头, tags: [ patient ], effects: { self: { mood: 6 } } }
+  resonance:
+    rain: { text: 都改口说下雨。那就是下雨。, memory: 那就是下雨, bond: { sync: 3, close: 3 } }
+    sun: { text: 都改口说大太阳。晒得长椅直烫。, memory: 改口的太阳, bond: { sync: 3, close: 3 } }
+    fingers: { text: 两只手都伸出来，都是三根。别的不争了。, memory: 三根手指头, bond: { sync: 5, close: 5 } }
+  dissonance: { text: 争到太阳落了，谁也没让。明天接着争。, bond: { close: 1 } }
+
+- id: mt_card_old
+  kind: solo
+  stage: old
+  weight: 8
+  requires: { flags: [ rx_mt_card, p_apart ] }
+  title: 借书卡
+  text: 旧书摊上翻到一本。后头还插着卡，两个名字，你一行，那边一行。
+  options:
+    - { id: buy, text: 买下来, cost: 1, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: line, text: 借支笔，再写一行, tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: back, text: 插回去，搁好, tags: [ patient ], effects: { self: { mood: 3 } } }

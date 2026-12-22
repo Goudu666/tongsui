@@ -53,7 +53,7 @@
       effects: { flags: [kid_mid_near] }
   resonance:
     key:
-      text: 回来的路上你们俩谁都没说话，到了楼门口才一起笑出来。
+      text: 回来的路上你们俩谁都没说话，到了街口才一起笑出来。
       bond: { close: 1 }
     near:
       text: 新书包挂在门后头。你们俩说，近点好，早上能多睡一会儿。

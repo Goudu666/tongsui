@@ -548,8 +548,10 @@ const story = { chapters: [], events: [] };
     nums.forEach((b, i) => { if (b !== i + 1) errors.push(`story 第${n}章：件数要从 1 连着往下排，缺了第 ${i + 1} 件`); });
     for (const b of nums) {
       const list = beats.get(`${n}.${b}`);
-      if (new Set(list.filter((e) => e.kind === "mirror").map((e) => `${e.scene}/${e.slot}`)).size > 1) {
-        errors.push(`story 第${n}章第${b}件：两个人一起的几个变体要在同一个地方、同一段（两个人纸带上写的是同一句）`);
+      // 不住一处的（p_apart）和住对门的是两辈子的事，各自对齐就行
+      for (const apart of [false, true]) {
+        const mirrors = list.filter((e) => e.kind === "mirror" && (e.requires?.flags ?? []).includes("p_apart") === apart);
+        if (new Set(mirrors.map((e) => `${e.scene}/${e.slot}`)).size > 1) errors.push(`story 第${n}章第${b}件：两个人一起的几个变体要在同一个地方、同一段（两个人纸带上写的是同一句）`);
       }
       if (n >= 5 && !list.some((e) => e.requires?.alone === true)) errors.push(`story 第${n}章第${b}件：缺对门不在时的变体（solo，requires.alone: true）`);
     }

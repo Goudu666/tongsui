@@ -1,6 +1,3081 @@
 {
- "version": "7012d4b1ced6",
+ "version": "963b3790a71e",
  "events": [
+  {
+   "id": "bd_y_tap",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [
+    "winter"
+   ],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "冻住的龙头",
+   "text": "院里的水龙头冻住了。九户人家等着做饭，几个大人围着它跺脚，谁也不肯先回屋烧那壶开水。",
+   "options": [
+    {
+     "id": "kettle",
+     "text": "把自家那壶端出来浇",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_tap"
+      ]
+     },
+     "after": "头一股水是黄的。九户人家排着队，都让你先接。"
+    },
+    {
+     "id": "snow",
+     "text": "去河边凿一桶冰",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_tap"
+      ]
+     },
+     "after": "冰化出来半桶，沉着沙子。够熬一锅粥。"
+    },
+    {
+     "id": "wait",
+     "text": "缩在门帘后头等",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1,
+       "energy": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "不知谁家的壶先响了。大人们搓着手笑开了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_address",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "家庭住址",
+   "text": "老师发下来一张表，有一栏是「家庭住址」。别人都填几楼几门。大杂院没有门牌，信都是喊着送的。",
+   "options": [
+    {
+     "id": "draw",
+     "text": "画了张小地图",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师拿着那张图真找来了，就是走反了一回。"
+    },
+    {
+     "id": "ask",
+     "text": "写「进胡同喊一声」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师念到这一行，停了停，用红笔描了一遍。"
+    },
+    {
+     "id": "blank",
+     "text": "空着交上去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "表退了回来，空着的那栏拿铅笔画了个圈。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_night",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 5,
+    "maxAge": 9,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "胡同口的厕所",
+   "text": "半夜憋醒了。厕所在胡同口，走过去六十来步，当中有一段没有灯。一家人都睡在一张大床上。",
+   "options": [
+    {
+     "id": "song",
+     "text": "唱着歌跑过去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "body": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "跑回来躺下，隔壁院的狗还在叫。"
+    },
+    {
+     "id": "wake",
+     "text": "捅醒边上那个",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "两个人一前一后，谁也没说自己害怕。"
+    },
+    {
+     "id": "hold",
+     "text": "憋到天亮",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "天刚发白，你头一个下了床。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_leak",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [
+    "summer"
+   ],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 5,
+    "maxAge": 11,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "盆不够了",
+   "text": "夜里下大雨，屋顶漏了五处。脸盆、锅、痰盂都接上了，还差一处，正好在你的书包上头。",
+   "options": [
+    {
+     "id": "bag",
+     "text": "抱着书包坐到天亮",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1,
+       "energy": -10,
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "书一页没湿。你在课堂上睡了一节课。"
+    },
+    {
+     "id": "bowl",
+     "text": "拿饭碗接，满了就倒",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "倒到第十一碗，雨停了。"
+    },
+    {
+     "id": "tune",
+     "text": "听哪个盆响得好听",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "痰盂最低，饭锅最脆。一家人都醒着，都听着。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_site",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 15,
+    "maxAge": 17,
+    "flags": [
+     "born_yard"
+    ],
+    "notFlags": [
+     "dropout"
+    ]
+   },
+   "title": "一天六块",
+   "text": "同院的大哥在工地扛水泥，一天六块，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」",
+   "options": [
+    {
+     "id": "go",
+     "text": "去，把整个暑假干满",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 1.5,
+       "mind": -0.5,
+       "energy": -20
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_site"
+      ],
+      "money": 14
+     },
+     "after": "开学那天，你的肩膀比校服宽了一块。"
+    },
+    {
+     "id": "half",
+     "text": "干半个月，留半个月念书",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mind": 0.5,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_site"
+      ],
+      "money": 6
+     },
+     "after": "工钱一张一张展平，夹在卷子里。"
+    },
+    {
+     "id": "no",
+     "text": "说还有作业",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "大哥说，行，念出来了别忘了院里。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_lamp",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 12,
+    "maxAge": 17,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "二十五瓦",
+   "text": "屋里一盏二十五瓦的灯。有人要睡，有人要缝活儿，你还有三张卷子。你爸伸手去够灯绳，手停在半空。",
+   "options": [
+    {
+     "id": "street",
+     "text": "搬板凳去路灯底下写",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "body": -0.5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "路灯底下有飞虫。你边写边往下抖。"
+    },
+    {
+     "id": "torch",
+     "text": "钻进被窝打手电",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "电池是新的，写到最后一道，光发黄了。"
+    },
+    {
+     "id": "off",
+     "text": "说「关吧，写完了」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "energy": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "灯灭了，你睁着眼，把那三道题在心里算完了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_scaffold",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 29,
+    "flags": [
+     "born_yard",
+     "rx_bd_site"
+    ]
+   },
+   "title": "那栋楼",
+   "text": "坐车路过对岸，一栋楼亮着灯。十几层往上，哪一层的水泥是你扛上去的，你还认得。",
+   "options": [
+    {
+     "id": "count",
+     "text": "数到那一层",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第十三层，左边第三扇，亮着灯，有人在炒菜。"
+    },
+    {
+     "id": "in",
+     "text": "下车，进去坐一趟电梯",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "电梯里就你一个。到了那层，你没下，又按了一楼。"
+    },
+    {
+     "id": "bro",
+     "text": "去看看那个大哥",
+     "cost": 3,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他的手比那年还厚。酒没喝完，他先睡着了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_hurt",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 22,
+    "maxAge": 28,
+    "flags": [
+     "born_yard"
+    ],
+    "notFlags": [
+     "parent_gone"
+    ]
+   },
+   "title": "一张纸和一沓钱",
+   "text": "你爸在工地让架子砸了脚。包工头拿来一张纸、一沓钱：签了字，这事就算完。大夫说，往后走路得拄棍。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "签字，先治脚",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 15
+     },
+     "after": "你爸把那支笔看了看，说，这笔不错。"
+    },
+    {
+     "id": "sue",
+     "text": "不签，去讨个说法",
+     "tags": [
+      "adventure"
+     ],
+     "cost": 5,
+     "effects": {
+      "self": {
+       "mind": 1,
+       "charm": 0.5,
+       "energy": -20,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "跑了半年。门槛让你踩熟了，钱还没下来。"
+    },
+    {
+     "id": "bargain",
+     "text": "蹲在工地门口磨三天",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -14,
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 10
+     },
+     "after": "第三天，包工头蹲下来，跟你并排抽了根烟。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_door",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 22,
+    "maxAge": 29,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "一把钥匙",
+   "text": "头一回自己租了间屋，六平米，有门，有锁。夜里躺下，没有人翻身，没有人咳嗽，反倒睡不着。",
+   "options": [
+    {
+     "id": "radio",
+     "text": "开着收音机睡",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "天亮了，里头还在报天气。"
+    },
+    {
+     "id": "back",
+     "text": "骑车回院里挤一宿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "energy": -6,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "床上给你留着缝，谁也没问你怎么回来了。"
+    },
+    {
+     "id": "lock",
+     "text": "起来把门锁了三回",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第三回锁上，你靠着门站了一会儿。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_split",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 54,
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "按户口分",
+   "text": "大杂院要拆，按户口本上的人头分房。九户人家一夜之间，本子上多出来十几口人。",
+   "options": [
+    {
+     "id": "honest",
+     "text": "几口人就写几口",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 10
+     },
+     "after": "分了一间半。楼长说，你家的字最好认。"
+    },
+    {
+     "id": "add",
+     "text": "把表舅也写上",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "charm": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 22
+     },
+     "after": "表舅住进来那间，窗户朝着你家。"
+    },
+    {
+     "id": "last",
+     "text": "等九户都签了再签",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 12
+     },
+     "after": "九户的手印按在一张纸上，红了一片。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_tap_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "born_yard",
+     "rx_bd_tap"
+    ]
+   },
+   "title": "拧不紧",
+   "text": "半夜厨房滴水。你躺着听了一会儿，没起来关。",
+   "options": [
+    {
+     "id": "listen",
+     "text": "接着听",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一滴，一滴。院里有人在排队。"
+    },
+    {
+     "id": "bucket",
+     "text": "起来拿个桶接上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "早上接了半桶，浇了花。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_y_fake",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "born_yard"
+    ]
+   },
+   "title": "仿古的院",
+   "text": "那条胡同修成了景儿。院当中摆着个铜的水龙头，不出水。",
+   "options": [
+    {
+     "id": "twist",
+     "text": "过去拧一下",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "拧不动，焊死的。"
+    },
+    {
+     "id": "line",
+     "text": "告诉照相的，队从这儿排",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "照相的真排了过去，排了五个。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_stoves",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 5,
+    "maxAge": 11,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "一条走廊的炉子",
+   "text": "到了饭点，走廊两边的炉子全点着了。你端着碗从这头走到那头，家家都往里夹一筷子。",
+   "options": [
+    {
+     "id": "walk",
+     "text": "走个来回",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "hunger": 16,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走到头，碗里堆成了尖。你妈问你还吃不吃饭。"
+    },
+    {
+     "id": "watch",
+     "text": "替隔壁看着锅",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "hunger": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "锅没糊。那家端过来一小碗，上头卧着肉皮。"
+    },
+    {
+     "id": "guess",
+     "text": "闭着眼猜谁家炒什么",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "猜对了七家。第八家今天没点火。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_salt",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "借一勺盐",
+   "text": "锅热了，盐罐见了底。你妈让你去隔壁借一勺。昨天借过酱油，前天借过葱。",
+   "options": [
+    {
+     "id": "go",
+     "text": "端着勺子就去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_salt"
+      ]
+     },
+     "after": "隔壁把勺子舀平了，又添了一点尖儿。"
+    },
+    {
+     "id": "trade",
+     "text": "拿两头蒜去换",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_salt"
+      ]
+     },
+     "after": "蒜没要。隔壁说，等你家炖鱼，匀我两口汤。"
+    },
+    {
+     "id": "bland",
+     "text": "说隔壁没人，淡着吃",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸吃了一口，看看你，什么也没说，又吃了一口。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_thin",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "五合板",
+   "text": "跟隔壁就隔着一层五合板。那家两口子吵架，每一句都听得真真的，吵到一半，忽然提到了你家。",
+   "options": [
+    {
+     "id": "ear",
+     "text": "把耳朵贴上去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "说的是你家人口少，用水省。也没别的。"
+    },
+    {
+     "id": "cough",
+     "text": "大声咳嗽两下",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那边一下子静了。过了一会儿，换成了收音机。"
+    },
+    {
+     "id": "book",
+     "text": "出声念课文",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "念到第二段，隔壁不吵了，有人跟着念。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_washroom",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "水房的镜子",
+   "text": "全楼层就水房有一面镜子。早上刷牙的排成一溜，你想把头发梳个样子，后头站着五个人。",
+   "options": [
+    {
+     "id": "early",
+     "text": "五点起来，先占上",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "五点钟，水房里已经有一个人了，也在梳头。"
+    },
+    {
+     "id": "spoon",
+     "text": "对着钢勺梳",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "勺子里的脸是倒着的，头发倒是顺了。"
+    },
+    {
+     "id": "all",
+     "text": "当着五个人梳完",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后头有人说，左边还翘着一撮。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_bell",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 14,
+    "maxAge": 17,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "没响的汽笛",
+   "text": "厂里的汽笛早上没响。走廊里的炉子还是六点点着的，大人们端着碗站着，谁也没进屋。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问你爸今天去不去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸说，去，机器得有人擦。"
+    },
+    {
+     "id": "stall",
+     "text": "放了学去摆个小摊",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 5
+     },
+     "after": "卖到天黑，剩了三双袜子。你爸收的摊。"
+    },
+    {
+     "id": "study",
+     "text": "回屋把门关上念书",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "门外头一直有人站着说话，声音压得很低。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_oil",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 22,
+    "maxAge": 29,
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "工作服的味儿",
+   "text": "新单位的同事凑过来闻了闻你的外套：「怎么一股炒菜味儿？」走廊里挂了一宿，家家的菜都在上头。",
+   "options": [
+    {
+     "id": "joke",
+     "text": "报出昨晚谁家炖的肉",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "同事听饿了，中午跟着你去吃了炖肉。"
+    },
+    {
+     "id": "coat",
+     "text": "买件外套放在单位",
+     "cost": 4,
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "新外套挂在单位，旧的那件穿着上楼。"
+    },
+    {
+     "id": "window",
+     "text": "把椅子挪到窗户边",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "窗户开了一上午，纸让风刮跑了两张。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_roomshare",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "born_tongzi"
+    ],
+    "notFlags": [
+     "parent_gone"
+    ]
+   },
+   "title": "腾一间",
+   "text": "隔壁空出来半间，厂里说谁先交十块归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。",
+   "options": [
+    {
+     "id": "take",
+     "text": "交十块，占上",
+     "cost": 10,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "energy": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "朝北，点着灯也凉。你爸把门框刷了一遍漆。"
+    },
+    {
+     "id": "give",
+     "text": "让给走廊那头五口人的",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "五口人搬过去那晚，走廊里给你端来一盆饺子。"
+    },
+    {
+     "id": "leave",
+     "text": "说不想一辈子住这儿",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈把那十块钱又缝回了棉袄里。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_salt_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "flags": [
+     "born_tongzi",
+     "rx_bd_salt"
+    ]
+   },
+   "title": "一袋盐",
+   "text": "搬进单元房，门一关，谁也不认识谁。做饭时发现没盐了，你站在自家门口，看着对面那扇防盗门。",
+   "options": [
+    {
+     "id": "knock",
+     "text": "敲门，借一勺",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "门开了条缝。她端出来一整罐，说，你自己舀。"
+    },
+    {
+     "id": "shop",
+     "text": "下楼买一袋",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "回来菜凉了。对面的门，一晚上没响。"
+    },
+    {
+     "id": "hang",
+     "text": "买两袋，挂对面一袋",
+     "cost": 1,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第二天，你家门把手上挂着一把香葱。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_t_smell",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "born_tongzi"
+    ]
+   },
+   "title": "炝锅",
+   "text": "楼下飘上来一股葱花味儿。你张嘴就报出一家人的姓。",
+   "options": [
+    {
+     "id": "down",
+     "text": "下楼看看是谁家",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "不是那家人。锅铲倒是一个响法。"
+    },
+    {
+     "id": "cook",
+     "text": "自己也炝个锅",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "hunger": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "窗户开着。楼下也有人抬头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_gate",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_compound"
+    ]
+   },
+   "title": "门岗",
+   "text": "大院门口有门岗，外头的孩子得登记才让进。你带回来一个同学，门岗问：「找谁？他爸在哪个科？」",
+   "options": [
+    {
+     "id": "vouch",
+     "text": "说「找我的」",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "门岗看了你两眼，在本子上写了你爸的名字。"
+    },
+    {
+     "id": "hole",
+     "text": "领着从后墙的洞钻",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "蹭了一身白灰。出来还得再蹭一回。"
+    },
+    {
+     "id": "outside",
+     "text": "那就在门外头玩",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "球踢进了院里。门岗给扔出来的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_hall",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_compound"
+    ]
+   },
+   "title": "大礼堂的票",
+   "text": "大礼堂礼拜六放电影，票按级别发，你爸那张在第五排。院里的孩子不看电影，先看票。",
+   "options": [
+    {
+     "id": "fifth",
+     "text": "坐第五排",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "旁边坐的是院长。你一晚上没敢嗑瓜子。"
+    },
+    {
+     "id": "back",
+     "text": "跟人换到最后一排",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "最后一排能站到椅子背上。散场，裤子上全是灰。"
+    },
+    {
+     "id": "booth",
+     "text": "去放映室看机器",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "师傅让你倒了一回片子。画面抖了一下，没人发现。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_rank",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "born_compound"
+    ]
+   },
+   "title": "谁听谁的",
+   "text": "院里的孩子打仗，谁当司令，看谁的爸官大。这个礼拜你爸提了半级，他们说，今天轮到你。",
+   "options": [
+    {
+     "id": "lead",
+     "text": "站到土堆上去",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你喊了一声冲，没人动。他们等着听往哪儿冲。"
+    },
+    {
+     "id": "draw",
+     "text": "说抓阄",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mind": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "抓着司令的是锅炉房老孙家的。那天打得最痛快。"
+    },
+    {
+     "id": "out",
+     "text": "不玩了，出大院找人",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "门岗问你去哪儿。你说，找人玩。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_call",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "born_compound"
+    ]
+   },
+   "title": "打过招呼了",
+   "text": "你考砸了，班主任却没叫家长，只说：「你爸打过招呼了。」同桌考得比你高两分，在走廊里站了一节课。",
+   "options": [
+    {
+     "id": "stand",
+     "text": "出去跟同桌一块儿站",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "同桌没看你，往边上让了半步。"
+    },
+    {
+     "id": "talk",
+     "text": "回家让你爸别打招呼",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸翻着报纸说，我没打过。报纸拿倒了。"
+    },
+    {
+     "id": "sit",
+     "text": "低头改卷子",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "红笔用完了，换了支蓝的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_quota",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "born_compound"
+    ],
+    "notFlags": [
+     "fam_cut",
+     "left_city",
+     "no_job"
+    ]
+   },
+   "title": "一个名额",
+   "text": "单位有一个进修的名额，考试你排第三。晚上你爸放下电话，说：「名单上，你在头一个。」",
+   "options": [
+    {
+     "id": "take",
+     "text": "去，把书念好",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 8
+     },
+     "after": "报到那天，名单贴在门口。你没往第二行看。"
+    },
+    {
+     "id": "give",
+     "text": "找领导，让第一名去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_quota"
+      ]
+     },
+     "after": "领导摘下眼镜擦了擦，问，你爸知道吗？"
+    },
+    {
+     "id": "ask",
+     "text": "问你爸欠了谁的情",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸说了一个名字，又说，你别管。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_dance",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 22,
+    "maxAge": 28,
+    "flags": [
+     "born_compound"
+    ],
+    "notFlags": [
+     "p_married",
+     "married_other"
+    ]
+   },
+   "title": "院里介绍的",
+   "text": "院里的阿姨给你介绍对象，见面先交换的不是名字，是两家大人的单位。她说：「门对门，户对户。」",
+   "options": [
+    {
+     "id": "meet",
+     "text": "坐下喝完那杯茶",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "茶喝到第三泡，两个人都在看墙上的钟。"
+    },
+    {
+     "id": "decline",
+     "text": "说心里有数了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "阿姨问是哪个单位的。你想了想，没答上来。"
+    },
+    {
+     "id": "swap",
+     "text": "俩人一商量，各回各家",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "出了门，握了握手，一个往左一个往右。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_quota_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "flags": [
+     "born_compound",
+     "rx_bd_quota"
+    ]
+   },
+   "title": "当年第一名",
+   "text": "办手续，窗口后头那个人看了看你的名字，又抬头看你：「那年的名额，是你让出来的。」",
+   "options": [
+    {
+     "id": "nod",
+     "text": "说「你本来就是第一」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他把章盖上，盖得端端正正。"
+    },
+    {
+     "id": "form",
+     "text": "把表递过去，照规矩办",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "该排的队，你一步没少排。他点了点头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_retire",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 57,
+    "flags": [
+     "born_compound"
+    ],
+    "notFlags": [
+     "parent_gone",
+     "fam_cut"
+    ]
+   },
+   "title": "不响的电话",
+   "text": "你爸退下来头一个月，家里的电话一天没响过。他拿起听筒听了听，有声，又搁回去了。",
+   "options": [
+    {
+     "id": "ring",
+     "text": "出门用公用电话打回去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "响到第二声他就接了：「喂，哪位？」"
+    },
+    {
+     "id": "chess",
+     "text": "领他去河边看下棋",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "energy": -4,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "看到第三盘，他张嘴支了一招，让人撵了。"
+    },
+    {
+     "id": "busy",
+     "text": "说线路可能有毛病",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他拿着改锥，把电话拆开，又装上了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_c_sign",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "born_compound"
+    ]
+   },
+   "title": "换了牌子",
+   "text": "大院换了牌子，门岗也撤了。你走到门口，还是站住了。",
+   "options": [
+    {
+     "id": "report",
+     "text": "冲空岗亭报个名字",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "树上的鸟飞了。你自己答了声「进吧」。"
+    },
+    {
+     "id": "hole",
+     "text": "去后墙找那个洞",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "洞堵上了，砖的颜色浅一块。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_table",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 5,
+    "maxAge": 11,
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "一张长桌子",
+   "text": "饭桌能坐十二个人，今晚坐了一个。阿姨把菜一样一样端上来，摆在离你最近的那一头，站在后头等着。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "拉阿姨坐下一块儿吃",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "阿姨坐了半个椅子边，给你剥了一只虾。"
+    },
+    {
+     "id": "far",
+     "text": "端着碗，十二把椅子挨个坐",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "坐到第九把，汤凉了。"
+    },
+    {
+     "id": "fast",
+     "text": "吃完上楼",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "hunger": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "楼下收碗的声音，你在楼上听得清清楚楚。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_driver",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "司机叔叔",
+   "text": "接你放学的叔叔，车里压着一张照片，是个跟你一般大的孩子。他说那孩子放学自己走，五里地。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问那孩子叫什么",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他说了名字，又说，学习比我强。"
+    },
+    {
+     "id": "early",
+     "text": "说「往后你早点回去」",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "body": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第二天他来得早，车擦得比平常亮。"
+    },
+    {
+     "id": "window",
+     "text": "扭头看窗户外头",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他把照片往里推了推，没再提。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_guests",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "下来弹一个",
+   "text": "楼下来了客人。你爸在楼梯口喊：「下来，给叔叔伯伯弹一个。」客厅里坐着七八个人，烟雾腾腾的。",
+   "options": [
+    {
+     "id": "play",
+     "text": "把练熟的那首弹完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "拍了一阵巴掌。你下琴凳的时候，他们已经在说别的了。"
+    },
+    {
+     "id": "wrong",
+     "text": "故意弹个跑调的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": -0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸的笑停在脸上。有个客人说，这孩子有意思。"
+    },
+    {
+     "id": "sick",
+     "text": "趴在被窝里装睡",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸推开门站了一会儿，把灯关了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_wall",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 5,
+    "maxAge": 11,
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "墙外头的皮球",
+   "text": "一只皮球从墙外头飞进来，滚到草地当中。墙外头有人喊：「劳驾，扔出来！」听声音，不止三个孩子。",
+   "options": [
+    {
+     "id": "throw",
+     "text": "使劲扔出去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "墙外头喊了声谢。过一会儿，球又飞进来了，像是故意的。"
+    },
+    {
+     "id": "carry",
+     "text": "抱着球从大门出去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他们看看你的鞋，问，你踢后卫行吗？"
+    },
+    {
+     "id": "keep",
+     "text": "不出声，等他们再喊",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "喊到第三遍，墙头上露出来一个脑袋。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_bike",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "撞歪的车把",
+   "text": "家里的车拐弯，刮倒了一辆三轮，一筐鸡蛋全碎了。司机下去给了一沓钱。你坐在后座，蹬车的大爷一直看着你。",
+   "options": [
+    {
+     "id": "sorry",
+     "text": "下车，自己去道歉",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_sorry"
+      ]
+     },
+     "after": "大爷摆了摆手，手上还沾着蛋清。"
+    },
+    {
+     "id": "push",
+     "text": "帮着把三轮推到修车铺",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.5,
+       "mood": 3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_sorry"
+      ]
+     },
+     "after": "修车爷爷看看车把，看看你，说，这个不收钱。"
+    },
+    {
+     "id": "glass",
+     "text": "把车窗摇上去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后视镜里，他蹲在地上，一个一个挑没碎的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_meeting",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 15,
+    "maxAge": 17,
+    "flags": [
+     "born_villa"
+    ],
+    "notFlags": [
+     "fam_cut"
+    ]
+   },
+   "title": "坐在后头听",
+   "text": "你爸让你去公司坐在后头听开会。会上要裁三十个人，名单传过来，你认得第七个：小学同学他爸。",
+   "options": [
+    {
+     "id": "speak",
+     "text": "举手说「第七个我认识」",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "屋里静了一下。你爸说，会后再说。名单没改。"
+    },
+    {
+     "id": "home",
+     "text": "晚上单独跟你爸说",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸看了你好一会儿，说，第八个也有孩子。"
+    },
+    {
+     "id": "pass",
+     "text": "把名单往下传",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "名单传到头，又传了回来，多了几个勾。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_sign",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "born_villa"
+    ],
+    "notFlags": [
+     "fam_cut"
+    ]
+   },
+   "title": "签个字",
+   "text": "你爸推过来一沓纸：「公司周转，你签个字，走个过场。」最后一页写着，还不上，拿你名下的抵。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "签了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_bd_sign"
+      ],
+      "money": 15
+     },
+     "after": "笔很好写。你爸把那沓纸收进包里，没看你。"
+    },
+    {
+     "id": "read",
+     "text": "从头一页看起，看了一宿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -14,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "看到第四十七页，天亮了。你把那一页折了个角。"
+    },
+    {
+     "id": "no",
+     "text": "把笔放下",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -5,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "笔在桌上滚了半圈，你爸拿手按住了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_small",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 22,
+    "maxAge": 28,
+    "flags": [
+     "born_villa"
+    ],
+    "notFlags": [
+     "no_job"
+    ]
+   },
+   "title": "头一份工钱",
+   "text": "头一个月的工钱，薄薄一个信封。家里一顿饭吃得比它多。你数了两遍，一分不差。",
+   "options": [
+    {
+     "id": "frame",
+     "text": "抽一张压在玻璃板底下",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "阿姨擦桌子，每回都绕着那张票子擦。"
+    },
+    {
+     "id": "treat",
+     "text": "请那个同岁的吃一顿",
+     "cost": 5,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "点了两个菜一碗汤，找回来四毛，一人两毛。"
+    },
+    {
+     "id": "driver",
+     "text": "给司机叔叔买条好烟",
+     "cost": 4,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "他没舍得抽，搁在车里，开春还在。"
+    },
+    {
+     "id": "hand",
+     "text": "整个信封搁在饭桌上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你爸掂了掂。第二天，信封又压在你枕头底下。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_seal",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 12,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 57,
+    "flags": [
+     "born_villa",
+     "rx_bd_sign"
+    ]
+   },
+   "title": "封条",
+   "text": "铁门上贴了封条。那年签的字，落在最后一页上，一笔一画都是你的。门铃还在，按下去不响。",
+   "options": [
+    {
+     "id": "pay",
+     "text": "该你的那份，一年一年还",
+     "cost": 20,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "头一年还的那笔，正好是你一年的工钱。"
+    },
+    {
+     "id": "move",
+     "text": "接上老人，租间小屋住",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "body": 0.5
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "老人转了一圈，说，这屋暖和，说话不用喊。"
+    },
+    {
+     "id": "fight",
+     "text": "找人打官司",
+     "cost": 14,
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -8,
+       "energy": -14
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "打到第三年，律师的头发也白了几根。"
+    },
+    {
+     "id": "go",
+     "text": "站一会儿，转身走",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "拐过街角，好像听见铃响了一声。你没回头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_bike_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "flags": [
+     "born_villa",
+     "rx_bd_sorry"
+    ]
+   },
+   "title": "一筐鸡蛋",
+   "text": "早市上买鸡蛋，摊主多给了两个，说他爸蹬了一辈子三轮，就念叨过一个下车说对不起的孩子。",
+   "options": [
+    {
+     "id": "say",
+     "text": "说「那孩子是我」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主擦了擦手，又往袋子里装了六个。"
+    },
+    {
+     "id": "pay",
+     "text": "两个鸡蛋的钱照付",
+     "cost": 1,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主把钱推回来，说，我爸知道了得骂我。"
+    },
+    {
+     "id": "hush",
+     "text": "笑笑，不说破",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "回家一个一个码进碗里，没有一个裂的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "bd_v_ticket",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "born_villa"
+    ]
+   },
+   "title": "一张门票",
+   "text": "小洋楼改成了展馆，门票十块。铁门上那个铃，写着请勿触摸。",
+   "options": [
+    {
+     "id": "ticket",
+     "text": "买张票，进去看看",
+     "cost": 2,
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "讲解的说错了，那间是厨房。你没吱声。"
+    },
+    {
+     "id": "bell",
+     "text": "按一下那个铃",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "还响。里头没人出来开门。"
+    },
+    {
+     "id": "wall",
+     "text": "绕到墙外头站站",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "墙矮了。踮踮脚，看得见草地。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
   {
    "id": "m_rise",
    "kind": "milestone",
@@ -1580,7 +4655,11 @@
    "hint": null,
    "requires": {
     "minAge": 9,
-    "maxAge": 11
+    "maxAge": 11,
+    "notFlags": [
+     "born_yard",
+     "born_villa"
+    ]
    },
    "title": "一箱书",
    "text": "楼上搬来个退休的老先生。你帮他把一箱书抬上楼，他翻开一本，指着一个字问你认不认得。",
@@ -1678,7 +4757,7 @@
       },
       "flags": []
      },
-     "after": "歌放到一半，对门那屋的收音机拧大了。"
+     "after": "歌放完了。第二天，对门把最后那句哼给你听。"
     },
     {
      "id": "home",
@@ -2594,7 +5673,7 @@
      ]
     },
     "keep": {
-     "text": "你们抱着空盒子蹲了半天，最后谁也没舍得往里放东西，又一路抱回了楼里。",
+     "text": "你们抱着空盒子蹲了半天，最后谁也没舍得往里放东西，又一路抱了回来。",
      "memory": "空着的盒子",
      "bond": {
       "sync": 2,
@@ -2883,7 +5962,7 @@
    ],
    "resonance": {
     "jump": {
-     "text": "刚扑腾了两下，岸上就有人喊「谁家孩子！」你们湿着裤衩一路跑回楼里，鞋还在河边。",
+     "text": "刚扑腾了两下，岸上就有人喊「谁家孩子！」你们湿着裤衩一路往家跑，鞋还在河边。",
      "memory": "落在河边的鞋",
      "bond": {
       "sync": 3,
@@ -3817,7 +6896,7 @@
       },
       "flags": []
      },
-     "after": "对门也穿着。你俩在楼道里互相瞅了瞅裤腿。"
+     "after": "对门也穿着。你俩互相瞅了瞅裤腿，谁也没笑谁。"
     }
    ],
    "resonance": null,
@@ -4838,7 +7917,10 @@
    "when": null,
    "hint": null,
    "requires": {
-    "minAge": 6
+    "minAge": 6,
+    "notFlags": [
+     "born_villa"
+    ]
    },
    "title": "贴吊钱儿",
    "text": "腊月二十八，大人踩着凳子往门框上贴吊钱儿，让你在底下扶着。红纸剪的鲤鱼和元宝，叫楼道的风吹得哗啦啦响。",
@@ -6242,7 +9324,7 @@
     ]
    },
    "title": "没人敲的门",
-   "text": "过年，楼里家家串门拜年。你家在这儿没有亲戚，爸妈在屋里包饺子，门一上午没人敲。",
+   "text": "过年，街坊家家串门拜年。你家在这儿没有亲戚，爸妈在屋里包饺子，门一上午没人敲。",
    "options": [
     {
      "id": "follow",
@@ -6356,7 +9438,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "粥端上楼还冒着热气。你坐在自己家桌上吃完了。"
+     "after": "粥端到家还冒着热气。你坐在自己家桌上吃完了。"
     },
     {
      "id": "no",
@@ -6983,7 +10065,7 @@
        "owe_street"
       ]
      },
-     "after": "门关上了。夜里楼道有人上上下下，你没睡踏实。"
+     "after": "门关上了。夜里外头脚步声来来回回，你没睡踏实。"
     }
    ],
    "resonance": null,
@@ -7786,7 +10868,7 @@
     }
    },
    "dissonance": {
-    "text": "那天是各回各家的。第二天一早，先下楼的那个，把两只马扎都摆好了。",
+    "text": "那天是各回各家的。第二天一早，先到的那个，把两只马扎都摆好了。",
     "bond": {
      "close": 0
     },
@@ -13417,7 +16499,7 @@
     },
     {
      "id": "here",
-     "text": "「河畔里三楼的。」",
+     "text": "「河边上的。」",
      "tags": [
       "patient"
      ],
@@ -13433,7 +16515,7 @@
       },
       "flags": []
      },
-     "after": "小孩儿说，我也是河畔里的，那咱俩一个地方的。"
+     "after": "小孩儿说，我也是河边上的，那咱俩一个地方的。"
     }
    ],
    "resonance": null,
@@ -14404,7 +17486,7 @@
       },
       "flags": []
      },
-     "after": "你俩蹲在楼道里，车从这头跑到那头，撞在暖气片上。"
+     "after": "你俩蹲在墙根，车从这头跑到那头，掉个头又跑回来。"
     },
     {
      "id": "hide",
@@ -14508,7 +17590,7 @@
    ],
    "resonance": {
     "skip": {
-     "text": "两个人都说不想去。那天你们在楼顶坐了一下午，谁也没提钱的事。",
+     "text": "两个人都说不想去。那天你们在河边坐了一下午，谁也没提钱的事。",
      "memory": "没去的春游",
      "bond": {
       "sync": 4,
@@ -19942,7 +23024,7 @@
        "rx_fy_sport"
       ]
      },
-     "after": "头一天光压腿。回家上楼，是扶着栏杆上去的。"
+     "after": "头一天光压腿。回家蹲不下去，扶着墙坐下的。"
     },
     {
      "id": "book",
@@ -21942,7 +25024,7 @@
     },
     {
      "id": "race",
-     "text": "比谁先跑到楼门口",
+     "text": "比谁先跑到街口",
      "tags": [
       "competitive"
      ],
@@ -22005,7 +25087,7 @@
      "flags": []
     },
     "race": {
-     "text": "两个人一路跑到楼门口，扶着膝盖喘。灯泡底下，谁也说不清谁先到的。",
+     "text": "两个人一路跑到街口，扶着膝盖喘。灯泡底下，谁也说不清谁先到的。",
      "memory": "扶着膝盖",
      "bond": {
       "sync": 3,
@@ -23517,7 +26599,7 @@
     ]
    },
    "title": "厂办",
-   "text": "你爸托人在厂办给你留了个位子，你没去。他在楼道里碰上你，问了句吃了没，就上楼了。",
+   "text": "你爸托人在厂办给你留了个位子，你没去。他在门口碰上你，问了句吃了没，就进去了。",
    "options": [
     {
      "id": "yield",
@@ -23594,7 +26676,7 @@
        "fam_cut"
       ]
      },
-     "after": "他说，那往后别说是我儿女。楼道的灯灭了。"
+     "after": "他说，那往后别说是我儿女。门口的灯灭了。"
     },
     {
      "id": "quiet",
@@ -25116,7 +28198,7 @@
       },
       "flags": []
      },
-     "after": "罐子放在两家门当间，谁听见叫谁出来看。"
+     "after": "罐子一家放一天。轮到对门那天，你屋里静得慌。"
     },
     {
      "id": "give",
@@ -25611,7 +28693,7 @@
     ]
    },
    "title": "窗玻璃上",
-   "text": "三楼的小姐姐把糖纸泡在脸盆里，捞出来一张一张贴在窗玻璃上。晾干了揭下来，平得跟新的一样。",
+   "text": "胡同里的小姐姐把糖纸泡在脸盆里，捞出来一张一张贴在窗玻璃上。晾干了揭下来，平得跟新的一样。",
    "options": [
     {
      "id": "learn",
@@ -25693,7 +28775,7 @@
     ]
    },
    "title": "缺一张金的",
-   "text": "过完年，楼道里扫出来的瓜子皮里夹着好些糖纸。家里那本厚词典里已经夹了三十来张，还缺一张金的。",
+   "text": "过完年，扫出来的瓜子皮里夹着好些糖纸。家里那本厚词典里已经夹了三十来张，还缺一张金的。",
    "options": [
     {
      "id": "box",
@@ -25821,7 +28903,7 @@
     ]
    },
    "title": "留着的糖纸",
-   "text": "楼里都知道你攒糖纸了。谁家吃了糖都给你留着：下棋的大爷给的折了个角，三楼的奶奶给的沾着面。",
+   "text": "街坊都知道你攒糖纸了。谁家吃了糖都给你留着：下棋的大爷给的折了个角，炸果子的奶奶给的沾着面。",
    "options": [
     {
      "id": "thank",
@@ -25855,7 +28937,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "你在背面拿铅笔写了小字：三楼奶奶，带面。"
+     "after": "你在背面拿铅笔写了小字：炸果子奶奶，带面。"
     },
     {
      "id": "bed",
@@ -26765,7 +29847,7 @@
     ]
    },
    "title": "靠墙的马扎",
-   "text": "楼下棋桌靠墙那个马扎，如今是你的。楼里的事，你比楼长先知道。",
+   "text": "棋桌靠墙那个马扎，如今是你的。胡同里的事，你比楼长先知道。",
    "options": [
     {
      "id": "hush",
@@ -27163,7 +30245,7 @@
     ]
    },
    "title": "手绢包着",
-   "text": "楼里传开了，说你会修东西。三楼的奶奶拿来一个不走的闹钟，拿手绢包着，说不急，慢慢弄。",
+   "text": "街坊传开了，说你会修东西。裁缝铺的奶奶拿来一个不走的闹钟，拿手绢包着，说不急，慢慢弄。",
    "options": [
     {
      "id": "gears",
@@ -27392,7 +30474,7 @@
        "rx_hb_fix_put"
       ]
      },
-     "after": "对门家的收音机又响了。对门妈隔着墙喊了声谢。"
+     "after": "对门家的收音机又响了。对门妈抓了一把糖给你。"
     },
     {
      "id": "seal",
@@ -29707,7 +32789,7 @@
     },
     {
      "id": "sing",
-     "text": "拉对门去楼顶自己唱",
+     "text": "拉对门去河边自己唱",
      "tags": [
       "gentle"
      ],
@@ -29722,7 +32804,7 @@
       },
       "flags": []
      },
-     "after": "楼顶上风大，调跑了也没人听见。你俩唱到关灯。"
+     "after": "河边风大，调跑了也没人听见。你俩唱到路灯亮。"
     }
    ],
    "resonance": null,
@@ -30553,7 +33635,7 @@
    ],
    "resonance": {
     "key": {
-     "text": "回来的路上你们俩谁都没说话，到了楼门口才一起笑出来。",
+     "text": "回来的路上你们俩谁都没说话，到了街口才一起笑出来。",
      "bond": {
       "close": 1
      },
@@ -32919,7 +36001,7 @@
       },
       "flags": []
      },
-     "after": "对门从三楼冲下来。你俩都挨了一下，钱还在。"
+     "after": "对门从早点铺里冲出来。你俩都挨了一下，钱还在。"
     }
    ],
    "resonance": null,
@@ -34227,7 +37309,7 @@
       },
       "flags": []
      },
-     "after": "楼道太短。你俩把它抱到楼顶上去开。"
+     "after": "路不平，走几步就翻。翻一回，换一个人开。"
     }
    ],
    "resonance": null,
@@ -34686,6 +37768,9 @@
     "minAge": 5,
     "flags": [
      "fam_rich"
+    ],
+    "notFlags": [
+     "born_villa"
     ]
    },
    "title": "另一个台",
@@ -35025,6 +38110,9 @@
     "minAge": 7,
     "flags": [
      "fam_rich"
+    ],
+    "notFlags": [
+     "born_villa"
     ]
    },
    "title": "那支自动铅笔",
@@ -35124,7 +38212,7 @@
    "options": [
     {
      "id": "give",
-     "text": "喊对门下楼，一人抱一个",
+     "text": "喊对门来，一人抱一个",
      "tags": [
       "gentle"
      ],
@@ -35607,6 +38695,9 @@
     "minAge": 5,
     "flags": [
      "fam_rich"
+    ],
+    "notFlags": [
+     "born_villa"
     ]
    },
    "title": "新装的热水器",
@@ -35765,7 +38856,7 @@
     ]
    },
    "title": "碗底下的两块钱",
-   "text": "今晚家里没人：一个值班，一个在外头。饭桌上扣着一只碗，碗底下压着两块钱。楼道里一股对门家的熬白菜味儿。",
+   "text": "今晚家里没人：一个值班，一个在外头。饭桌上扣着一只碗，碗底下压着两块钱。外头不知谁家熬白菜，味儿飘进来了。",
    "options": [
     {
      "id": "door",
@@ -35900,7 +38991,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "你端着盘子过楼道，奶油一点没蹭。"
+     "after": "你端着盘子走了一路，奶油一点没蹭。"
     }
    ],
    "resonance": null,
@@ -38578,7 +41669,7 @@
     ]
    },
    "title": "两个箱子",
-   "text": "两家孩子同一天走，一个往南，一个往北。楼下两个箱子的轱辘，一前一后响到路口。",
+   "text": "两家孩子同一天走，一个往南，一个往北。两个箱子的轱辘，一前一后响到街口。",
    "options": [
     {
      "id": "corner",
@@ -38661,7 +41752,7 @@
     }
    },
    "dissonance": {
-    "text": "轱辘声拐过路口就没了。楼道里两扇门都敞着，谁也没先关。",
+    "text": "轱辘声拐过路口就没了。两个人还站在原地，谁也没先走。",
     "bond": {
      "close": 0
     },
@@ -38684,7 +41775,8 @@
    "requires": {
     "flags": [
      "has_kid",
-     "p_married"
+     "p_married",
+     "p_door"
     ],
     "kidAge": [
      6,
@@ -38978,7 +42070,7 @@
       },
       "flags": []
      },
-     "after": "对门进门就说，我在那屋都闻见橘子味了。"
+     "after": "对门进门就说，我在外头都闻见橘子味了。"
     }
    ],
    "resonance": null,
@@ -40081,7 +43173,8 @@
    "requires": {
     "minAge": 75,
     "flags": [
-     "leg_any"
+     "leg_any",
+     "p_door"
     ],
     "alone": false
    },
@@ -40232,7 +43325,8 @@
    "hint": null,
    "requires": {
     "flags": [
-     "tal_linked"
+     "tal_linked",
+     "p_door"
     ],
     "alone": false
    },
@@ -44658,7 +47752,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "你爸拎着油出了门。你在屋里听对门的门响。"
+     "after": "你爸拎着油出了门。回来，兜里揣着冻柿子。"
     }
    ],
    "resonance": null,
@@ -45614,6 +48708,3129 @@
    "catches": []
   },
   {
+   "id": "mt_two_ways",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": "school",
+   "when": [
+    930,
+    1110
+   ],
+   "hint": "校门口的人往两头散。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "左和右",
+   "text": "放学，校门口的人往两头散。一个家在左边，一个家在右边。大人说过，放了学直接回家，别拐弯。",
+   "options": [
+    {
+     "id": "left",
+     "text": "先往左送一段",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "right",
+     "text": "先往右送一段",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "body": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "各走各的，数到五十回头",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "steps",
+     "text": "坐在台阶上写完作业再走",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "left": {
+     "text": "送到了左边那家的路口，又舍不得，折回来。末了右边那个到家，菜都凉了。",
+     "memory": "折回来的路",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "right": {
+     "text": "右边那条路上有个水坑，你俩一人跳了三回。鞋湿了，左边那个还得走回去。",
+     "memory": "三个水坑",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "count": {
+     "text": "数到五十，一齐回头，都看见了。又数五十，再回头，就剩一个小点儿了。",
+     "memory": "数到五十",
+     "bond": {
+      "sync": 4,
+      "close": 2
+     },
+     "flags": []
+    },
+    "steps": {
+     "text": "作业写完，校门口的人都走光了。看门的大爷把灯给你俩多留了一会儿。",
+     "memory": "多留的灯",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个往左走了几步，一个往右走了几步，都停下来等。等了一会儿，都走了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_scale",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": "shop",
+   "when": [
+    720,
+    1110
+   ],
+   "hint": "小卖部门口支了台磅秤。",
+   "requires": {
+    "minAge": 5,
+    "maxAge": 9,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "一毛钱称一回",
+   "text": "小卖部门口支了台磅秤，称一回一毛。你俩同一年生的，个头差着半个脑袋，都不信谁比谁沉。",
+   "options": [
+    {
+     "id": "both",
+     "text": "两个人一块儿站上去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "turn",
+     "text": "一人称一回",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "pocket",
+     "text": "往兜里揣两块石头",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "both": {
+     "text": "指针晃了半天才停。老板问写谁的名字，你俩说，写一个。",
+     "memory": "写一个名字",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "turn": {
+     "text": "差了六斤。老板把两张小票都写上，一人一张，日子写的是同一天。",
+     "memory": "差着六斤",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "pocket": {
+     "text": "两个人都沉了二斤。下来的时候，石头从裤腿里滚出来，一边一块。",
+     "memory": "裤腿里的石头",
+     "bond": {
+      "sync": 4,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个刚站稳，一个从后头踩上来，指针打了个转，老板说，这回不算。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_rain_eaves",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "weight": 5,
+   "where": "bikeshop",
+   "when": [
+    900,
+    1110
+   ],
+   "hint": "修车铺檐底下挤着人。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart",
+     "fam_rich",
+     "fam_poor"
+    ]
+   },
+   "title": "雨布和雨衣",
+   "text": "放学下雨，修车铺檐底下躲着两个人。一个穿着新雨衣，一个顶着块旧雨布。等的都不是一条路上的人。",
+   "options": [
+    {
+     "id": "share",
+     "text": "换着披一会儿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "boat",
+     "text": "叠只纸船放进水沟",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "run",
+     "text": "冲进雨里跑回去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "mood": 4,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "ride",
+     "text": "让来接的车捎上那一个",
+     "requires": {
+      "flags": [
+       "fam_rich"
+      ]
+     },
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {
+       "energy": 6
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    },
+    {
+     "id": "tarp",
+     "text": "把雨布撑起来，盖住俩人",
+     "requires": {
+      "flags": [
+       "fam_poor"
+      ]
+     },
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {
+       "mood": 3
+      },
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "share": {
+     "text": "雨衣大，雨布更大。换过来一披，一个像蘑菇，一个像帐篷，在檐底下转圈。",
+     "memory": "蘑菇和帐篷",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "boat": {
+     "text": "两只纸船顺着水沟漂，一只是作业本的，一只是挂历纸的。漂到下水口，卡在了一块儿。",
+     "memory": "卡住的纸船",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "run": {
+     "text": "雨衣没系扣，雨布拖在身后。跑到路口分开的时候，两个人湿得一样透。",
+     "memory": "一样透",
+     "bond": {
+      "sync": 4,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "雨一会儿大一会儿小。檐底下站着的，先是两个，后来一个，后来一个也没有了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_river_ditch",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": "river",
+   "when": [
+    480,
+    720
+   ],
+   "hint": "河边有人在换东西。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "换着玩",
+   "text": "河堤上，一个抱着辆遥控小汽车，一个拎着个自己做的铁丝轱辘。两样都停下了，都在看对方手里那样。",
+   "options": [
+    {
+     "id": "trade",
+     "text": "换着玩一上午",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "race",
+     "text": "比比哪样跑得远",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "body": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "open",
+     "text": "拆开看看里头",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "trade": {
+     "text": "换到了晌午，谁也不提换回来。末了还是换了，一个回家要铁丝，一个回家画了张小汽车。",
+     "memory": "换了一上午",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "race": {
+     "text": "小汽车跑到一半没电了。铁丝轱辘还在滚，滚过了柳树，滚进了草窠。",
+     "memory": "还在滚的轱辘",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "open": {
+     "text": "零件摆了一地。装回去多出来一个小齿轮，后来安在了铁丝轱辘上。",
+     "memory": "多出的小齿轮",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一样在堤上跑，一样在堤下滚。跑一阵，停下来看看另一头，又接着跑。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_birthday_same",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": "breakfast",
+   "when": [
+    390,
+    480
+   ],
+   "hint": "早点铺今天多煮了面。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "长一岁",
+   "text": "你俩的生日差着没几天，老板娘记混了，给一人下了一碗面，卧着鸡蛋：「今儿都算长一岁。」",
+   "options": [
+    {
+     "id": "slurp",
+     "text": "一口气吸到头",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "hunger": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "egg",
+     "text": "把鸡蛋留到最后",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "hunger": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wish",
+     "text": "说一样想要的东西",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "hunger": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "slurp": {
+     "text": "两根面条吸到头，汤甩了一脸。老板娘说：「行，都长命。」",
+     "memory": "甩一脸的汤",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "egg": {
+     "text": "碗里只剩两个鸡蛋了，你看看我，我看看你，谁先吃谁算小的。",
+     "memory": "谁算小的",
+     "bond": {
+      "sync": 4,
+      "close": 2
+     },
+     "flags": []
+    },
+    "wish": {
+     "text": "一个想要自己的一间屋，一个想要屋里有人说话。面坨了，都没觉出来。",
+     "memory": "坨了的面",
+     "bond": {
+      "sync": 3,
+      "close": 4
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个吃完了，抹抹嘴在等；一个数着面条吃。上学的铃，两个人都听见了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_library_card",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 6,
+   "where": "classroom",
+   "when": [
+    720,
+    930
+   ],
+   "hint": "图书角的铁皮柜开着。",
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "借书卡",
+   "text": "教室图书角的书，后头都插着张借书卡。这一本翻到最后，上一行是一个名字，下一行还空着，等着写另一个。",
+   "options": [
+    {
+     "id": "write",
+     "text": "写上名字，借回去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_mt_card"
+      ]
+     }
+    },
+    {
+     "id": "fold",
+     "text": "在好看的那页折个角",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_mt_card"
+      ]
+     }
+    },
+    {
+     "id": "aloud",
+     "text": "不借了，就在这儿念",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "write": {
+     "text": "那一学期，这张卡上就两个名字，你一行，我一行，写满了一面。",
+     "memory": "写满的借书卡",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "fold": {
+     "text": "折角的有两页。翻到第一页，笑了；翻到第二页，知道那一个也在这儿笑过。",
+     "memory": "两个折角",
+     "bond": {
+      "sync": 4,
+      "close": 3
+     },
+     "flags": []
+    },
+    "aloud": {
+     "text": "一人念一段。念到坏人出场，都压低了嗓子，后排睡觉的那个醒了。",
+     "memory": "压低的嗓子",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个刚还回去，一个才想起来借。书在柜子里躺了一个礼拜，卡上还空着那一行。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_parents_meet",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": "yard",
+   "when": [
+    930,
+    1110
+   ],
+   "hint": "教室里坐满了大人。",
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "p_apart",
+     "fam_rich",
+     "fam_poor"
+    ]
+   },
+   "title": "一条板凳",
+   "text": "开家长会，孩子都在操场上等。隔着窗户看得见，两家大人让老师排在了一条板凳上，中间空着一个人的地方。",
+   "options": [
+    {
+     "id": "window",
+     "text": "扒着窗户往里看",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "swing",
+     "text": "去玩单杠，不看",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "body": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "guess",
+     "text": "猜他们说什么",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "window": {
+     "text": "老师念分数，念到你俩，两个大人都往本子上记。一个借了另一个的笔。",
+     "memory": "借的那支笔",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "swing": {
+     "text": "单杠上倒挂着，教室里的大人都是脚朝上的。看不出哪双鞋是谁家的。",
+     "memory": "倒着看的鞋",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "guess": {
+     "text": "你替这个配音，那边替那个配音，配着配着，两个大人成了亲家。",
+     "memory": "配的音",
+     "bond": {
+      "sync": 4,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "散会了，两家大人点了点头，各领各的。两个孩子让人牵着，倒退着走。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_socks",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "fam_poor",
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "脱鞋",
+   "text": "去同学家玩，进门要脱鞋。地板亮得照得见人。你低头看了看，左脚的袜子上有个洞。",
+   "options": [
+    {
+     "id": "curl",
+     "text": "把脚指头蜷起来",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "蜷了一下午。回家路上，脚指头半天伸不直。"
+    },
+    {
+     "id": "off",
+     "text": "连袜子一块儿脱了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "光脚踩上去，凉的。那一个看了看，也把袜子脱了。"
+    },
+    {
+     "id": "home",
+     "text": "说家里等着，不进去了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {
+       "close": -1
+      },
+      "flags": []
+     },
+     "after": "你走到楼底下，听见楼上的窗户开了，没抬头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_no_seat",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "flags": [
+     "fam_rich",
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "留下吃饭",
+   "text": "去同学家玩，那家大人留你吃饭。桌子是缝纫机翻过来的，桌上一盘炒鸡蛋，全搁在你跟前。",
+   "options": [
+    {
+     "id": "eat",
+     "text": "吃光，说好吃",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "hunger": 14
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那家大人又炒了一盘。你后来才知道，那是一个礼拜的鸡蛋。"
+    },
+    {
+     "id": "push",
+     "text": "把鸡蛋往当中推一推",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "鸡蛋推到当中，一家人的筷子才动了。"
+    },
+    {
+     "id": "invent",
+     "text": "说在家吃过了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "hunger": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "肚子叫了一声，屋里的人都听见了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_lamp_seat",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 6,
+   "where": "middle_class",
+   "when": [
+    1080,
+    1260
+   ],
+   "hint": "晚自习的教室还亮着灯。",
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "不回家的两个",
+   "text": "晚自习散了，教室里还剩两个。一个家里没有桌子，一个家里没有动静。看门的说，九点拉闸。",
+   "options": [
+    {
+     "id": "near",
+     "text": "搬到一张桌上写",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "test",
+     "text": "换着出题考",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "talk",
+     "text": "合上书，说说家里",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "near": {
+     "text": "一盏灯底下，两支笔沙沙响。九点整，灯灭了，那行字还是写完了。",
+     "memory": "九点的灯",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "test": {
+     "text": "出的题越来越偏，考到校长的自行车牌号。你俩都答上来了。",
+     "memory": "车牌号",
+     "bond": {
+      "sync": 4,
+      "close": 2
+     },
+     "flags": []
+    },
+    "talk": {
+     "text": "一个说夜里翻身都得喊一二三，一个说在屋里喊一声，能听见回声。",
+     "memory": "回声",
+     "bond": {
+      "sync": 3,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个收了书包站在门口等，一个说还差两道题。灯一灭，走廊里两串脚步，一前一后。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_phone_book",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 5,
+   "where": "shop",
+   "when": [
+    1080,
+    1260
+   ],
+   "hint": "公用电话空着。",
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart",
+     "fam_poor"
+    ],
+    "gap": [
+     3,
+     4
+    ]
+   },
+   "title": "三毛一分钟",
+   "text": "小卖部的公用电话，三毛一分钟。你拨过去，接的是阿姨：「您是哪位？什么事？」",
+   "options": [
+    {
+     "id": "say",
+     "text": "报上名字，说同学",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "听筒里拖鞋响，一路跑过来的。你数了数，十九步。"
+    },
+    {
+     "id": "hang",
+     "text": "把听筒搁回去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老板说，没说话也得收三毛。"
+    },
+    {
+     "id": "teacher",
+     "text": "说是老师让问的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "那头接起来憋着笑：「老师好。」"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_warn_rich",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart",
+     "fam_rich"
+    ],
+    "notFlags": [
+     "fam_cut"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "minClose": 20
+   },
+   "title": "少往那边跑",
+   "text": "晚饭吃到一半，你妈说：「听说你老往那边跑。交朋友是交朋友，也得看看是什么人家。」",
+   "options": [
+    {
+     "id": "argue",
+     "text": "问「什么人家」",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "rx_mt_warned",
+       "rx_mt_stood"
+      ]
+     },
+     "after": "你爸把筷子放下了。那顿饭谁也没吃完。"
+    },
+    {
+     "id": "nod",
+     "text": "「嗯」，低头扒饭",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": [
+       "rx_mt_warned"
+      ]
+     },
+     "after": "有一个礼拜，你放了学直接回的家。"
+    },
+    {
+     "id": "hide",
+     "text": "往后说是去补课",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": [
+       "rx_mt_warned"
+      ]
+     },
+     "after": "你妈往你书包里多装了一块钱补课费。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_warn_poor",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart",
+     "fam_poor"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "minClose": 20
+   },
+   "title": "人家的东西",
+   "text": "你带回来一本同学借的画册。你妈拿围裙擦了手才接过去，翻了两页，说：「人家的东西，早点还。」",
+   "options": [
+    {
+     "id": "read",
+     "text": "当晚看完，明天就还",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_mt_warned"
+      ]
+     },
+     "after": "画册还回去的时候，书角比借来时还平。"
+    },
+    {
+     "id": "say",
+     "text": "说「我们俩不分这个」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "rx_mt_warned",
+       "rx_mt_stood"
+      ]
+     },
+     "after": "你妈没接话，把围裙又擦了一遍手。"
+    },
+    {
+     "id": "cover",
+     "text": "拿挂历纸包上书皮",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": [
+       "rx_mt_warned"
+      ]
+     },
+     "after": "还的时候那一个没让拆，说这样挺好。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_gift_rich",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart",
+     "fam_rich"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "桌上的礼物",
+   "text": "过生日，桌上堆着一摞包好的礼物。最底下那个是拿作业纸包的，一只铁丝弯的小自行车，车轮能转。",
+   "options": [
+    {
+     "id": "shelf",
+     "text": "摆在书架最上头",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "你妈擦灰，问这是哪儿来的。你说，买不着的。"
+    },
+    {
+     "id": "spin",
+     "text": "坐在地上转了一晚上",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "前轮有点歪，转起来一高一低，就是不停。"
+    },
+    {
+     "id": "drawer",
+     "text": "收进抽屉，没跟人提",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后来找东西翻出来过一回，车轮还能转。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_gift_poor",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "p_apart",
+     "fam_poor"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "送什么",
+   "text": "那个同岁的要过生日，班里都在凑钱买东西。你兜里有三块，是这个月的菜票。",
+   "options": [
+    {
+     "id": "wire",
+     "text": "拿铁丝弯一样东西",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 3
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "弯坏了三回。手上缠着胶布，交出去的。"
+    },
+    {
+     "id": "pay",
+     "text": "三块全凑进去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "hunger": -10
+      },
+      "other": {
+       "mood": 2
+      },
+      "bond": {},
+      "flags": []
+     },
+     "after": "礼物上写着全班的名字，你的排在当中。"
+    },
+    {
+     "id": "skip",
+     "text": "那天说肚子疼",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {
+       "close": -1
+      },
+      "flags": []
+     },
+     "after": "第二天课桌里有块蛋糕，拿作业纸包着。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_bill",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 5,
+   "where": "mall",
+   "when": [
+    1080,
+    1320
+   ],
+   "hint": "饭馆的灯亮了。",
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "p_apart",
+     "fam_rich",
+     "fam_poor"
+    ]
+   },
+   "title": "下回我请",
+   "text": "又是吃饭。上回是一个付的，上上回也是。账单搁在桌子当中，这回谁都没先伸手。",
+   "options": [
+    {
+     "id": "speak",
+     "text": "把话说开",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "split",
+     "text": "往后都一人一半",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "grab",
+     "text": "抢过来就付",
+     "cost": 7,
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": -1
+      },
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "home",
+     "text": "说「下回上我那儿吃」",
+     "requires": {
+      "flags": [
+       "fam_poor"
+      ]
+     },
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "speak": {
+     "text": "一个说我没当回事，一个说我知道，就是因为你没当回事。茶凉了，又续上。",
+     "memory": "凉了又续的茶",
+     "bond": {
+      "sync": 3,
+      "close": 5
+     },
+     "flags": []
+    },
+    "split": {
+     "text": "从那天起，馆子越吃越小，见面越来越勤。",
+     "memory": "越吃越小",
+     "bond": {
+      "sync": 3,
+      "close": 4
+     },
+     "flags": []
+    },
+    "grab": {
+     "text": "账单撕成了两半。收钱的拿透明胶粘上，说，你们商量好了再叫我。",
+     "memory": "粘上的账单",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "账付了。出了门，一个走得快，一个走得慢，隔着三块地砖，一路没说话。",
+    "bond": {
+     "close": -1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_forty",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": "river",
+   "when": [
+    930,
+    1320
+   ],
+   "hint": "河边有人来回走了三趟。",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 29,
+    "flags": [
+     "p_apart",
+     "fam_rich",
+     "fam_poor"
+    ],
+    "notFlags": [
+     "fam_cut",
+     "p_estranged"
+    ],
+    "minClose": 15
+   },
+   "title": "差四十",
+   "text": "一家的老人摔了腰，医院等着交钱，翻遍了还差四十。从桥头绕到柳树，话绕了半天才说出口。",
+   "options": [
+    {
+     "id": "note",
+     "text": "说「写张借条」",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sit",
+     "text": "先不提钱，坐一会儿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "stuff",
+     "text": "把钱塞进那只包里",
+     "requires": {
+      "flags": [
+       "fam_rich"
+      ]
+     },
+     "cost": 10,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    {
+     "id": "enough",
+     "text": "改口说「凑够了」",
+     "requires": {
+      "flags": [
+       "fam_poor"
+      ]
+     },
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "body": -1,
+       "energy": -15,
+       "mood": -5
+      },
+      "other": {},
+      "bond": {
+       "close": -1
+      },
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "note": {
+     "text": "借条写在烟盒背面。一个写「四十」，一个说别写日子，写了日子就得催。",
+     "memory": "没写日子的借条",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": [
+      "p_mt_forty"
+     ]
+    },
+    "sit": {
+     "text": "坐到船都靠了岸。临走，那只包里多了一个信封，谁也没低头看。",
+     "memory": "包里的信封",
+     "bond": {
+      "sync": 3,
+      "close": 5
+     },
+     "flags": [
+      "p_mt_forty"
+     ]
+    }
+   },
+   "dissonance": {
+    "text": "一个说了一半，一个听了一半。第二天，医院的窗口上，那笔钱已经有人交了。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_favor",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 28,
+    "flags": [
+     "p_apart",
+     "fam_poor"
+    ],
+    "notFlags": [
+     "job_desk",
+     "left_city"
+    ],
+    "gap": [
+     3,
+     4
+    ],
+    "minClose": 25,
+    "alone": false
+   },
+   "title": "一句话的事",
+   "text": "那个同岁的说，家里认识个管事的，你要是想换个坐着的活儿，一句话的事。",
+   "options": [
+    {
+     "id": "take",
+     "text": "去，把简历写上",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_mt_favor"
+      ],
+      "money": 8
+     },
+     "after": "椅子是软的。头一个礼拜，没人跟你说话。"
+    },
+    {
+     "id": "test",
+     "text": "说「让我自己考一回」",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 1,
+       "mood": -1,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "榜贴出来，你从后往前找，找着了，差一名。"
+    },
+    {
+     "id": "no",
+     "text": "谢了，岔开话",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {
+       "close": -1
+      },
+      "flags": []
+     },
+     "after": "那一个低头喝了口茶，说，当我没说。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_first_visit_poor",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 29,
+    "flags": [
+     "p_apart",
+     "fam_poor"
+    ],
+    "notFlags": [
+     "married_other",
+     "p_estranged"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "minClose": 40,
+    "alone": false
+   },
+   "title": "两手东西",
+   "text": "头一回正经上那家的门。你在商场转了三圈，拎了两盒点心。到了门口才看清，人家门厅里堆着一摞一样的。",
+   "options": [
+    {
+     "id": "ring",
+     "text": "照旧按铃",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "rx_mt_bag"
+      ]
+     },
+     "after": "那家老人接过点心，放在了那一摞的最上头。"
+    },
+    {
+     "id": "swap",
+     "text": "掉头去买两斤鲜虾",
+     "cost": 3,
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "rx_mt_bag"
+      ]
+     },
+     "after": "虾在袋子里蹦。那家老人乐了，说快拿盆来。"
+    },
+    {
+     "id": "walk",
+     "text": "在墙根底下转了三圈，走了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -6
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     },
+     "after": "二楼的窗帘动了一下。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_first_visit_rich",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 7,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 29,
+    "flags": [
+     "p_apart",
+     "fam_rich"
+    ],
+    "notFlags": [
+     "married_other",
+     "p_estranged"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "minClose": 40,
+    "alone": false
+   },
+   "title": "屋里没处坐",
+   "text": "头一回正经上那家的门。屋里收拾过，床单是新的，折痕还在。那家大人让你坐，自己站着。",
+   "options": [
+    {
+     "id": "sit",
+     "text": "坐床沿上，拉那家大人也坐",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": [
+       "rx_mt_bag"
+      ]
+     },
+     "after": "床往下一沉，两个人歪到了一块儿，都笑了。"
+    },
+    {
+     "id": "cook",
+     "text": "卷起袖子去择菜",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "rx_mt_bag"
+      ]
+     },
+     "after": "那家大人抢了两回，没抢过去。"
+    },
+    {
+     "id": "short",
+     "text": "站着说了几句，先走了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": []
+     },
+     "after": "走到胡同口，才听见有人追出来，端着碗水。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_warn_back",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 10,
+   "where": "river",
+   "when": [
+    930,
+    1320
+   ],
+   "hint": "河边栏杆上靠着个人。",
+   "requires": {
+    "minAge": 20,
+    "maxAge": 29,
+    "flags": [
+     "p_apart",
+     "rx_mt_warned"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "两边都说过",
+   "text": "河边说起中学那会儿。一个说，家里不让我跟你玩。另一个愣了一下：「我家也说过。」",
+   "options": [
+    {
+     "id": "laugh",
+     "text": "问当时说的是哪句",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "now",
+     "text": "问「现在还说吗」",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "river",
+     "text": "不接话，看船",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "laugh": {
+     "text": "一句是「看看什么人家」，一句是「人家的东西」。念了两遍，念成了一副对子。",
+     "memory": "一副对子",
+     "bond": {
+      "sync": 4,
+      "close": 4
+     },
+     "flags": []
+    },
+    "now": {
+     "text": "「说。」「我家也说。」船开过去了，栏杆上两只手没挪地方。",
+     "memory": "没挪的手",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "river": {
+     "text": "船是拉沙子的，吃水很深，走得慢。看着它过了桥洞，才都开口，说的是别的。",
+     "memory": "拉沙子的船",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个还想往下说，一个说风大。沿着河走了一段，到岔路口，都没提送。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_two_new_years",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 8,
+   "where": "alley",
+   "when": [
+    930,
+    1110
+   ],
+   "hint": "两家都打来了电话。",
+   "requires": {
+    "minAge": 30,
+    "maxAge": 48,
+    "flags": [
+     "p_apart",
+     "p_married"
+    ],
+    "notFlags": [
+     "parent_gone"
+    ],
+    "gap": [
+     1,
+     4
+    ]
+   },
+   "title": "去谁家",
+   "text": "腊月二十八，两边都来了电话。一边桌子大，菜是订的；一边屋子小，馅已经剁上了。",
+   "options": [
+    {
+     "id": "small",
+     "text": "去屋子小的那边",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "big",
+     "text": "去桌子大的那边",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "both",
+     "text": "把两边接到一处",
+     "cost": 8,
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "away",
+     "text": "哪家也不去，自己过",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "small": {
+     "text": "胳膊碰胳膊地包了二百个。大桌子那边送来一箱虾，压在了白菜底下。",
+     "memory": "二百个饺子",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "big": {
+     "text": "转盘转了一晚上。临走，兜里让人塞了一饭盒饺子，是屋子小的那边托人捎来的。",
+     "memory": "捎来的饭盒",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "both": {
+     "text": "两位老太太抢一块案板。擀到半夜，一个说你这皮薄，一个说你这馅香。",
+     "memory": "抢着的案板",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "away": {
+     "text": "电视开着，下了两碗方便面。十二点，两部电话一齐响了，谁也不接谁那部。",
+     "memory": "两碗面",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "各回了各家。两张桌上都多摆了一副碗筷，夹菜的时候，都往那边让了一筷子。",
+    "bond": {
+     "close": -1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_turned",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": "breakfast",
+   "when": [
+    390,
+    480
+   ],
+   "hint": "早点铺多了个生面孔。",
+   "requires": {
+    "minAge": 40,
+    "flags": [
+     "p_apart",
+     "fam_fallen",
+     "fam_poor"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "调了个儿",
+   "text": "早点铺里碰上了。从前坐小汽车来的那个，如今骑车来，数着零钱。鏊子跟前两个人都没先说话。",
+   "options": [
+    {
+     "id": "two",
+     "text": "要两套，多加个鸡蛋",
+     "cost": 1,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {
+       "mood": 2
+      },
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "usual",
+     "text": "跟平常一样排队",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "ask",
+     "text": "问一句「难不难」",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {
+       "mood": 3
+      },
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "two": {
+     "text": "你要了两套，那边也要了两套。四套煎饼搁在桌上，都笑了，坐下慢慢吃。",
+     "memory": "四套煎饼",
+     "bond": {
+      "sync": 4,
+      "close": 4
+     },
+     "flags": []
+    },
+    "usual": {
+     "text": "排到了，老板娘照旧磕了两个鸡蛋。收的钱，跟三十年前一样，一人一份。",
+     "memory": "一人一份",
+     "bond": {
+      "sync": 3,
+      "close": 4
+     },
+     "flags": []
+    },
+    "ask": {
+     "text": "「难不难？」「你那会儿难不难？」一个说还行，一个说，那就还行。",
+     "memory": "那就还行",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个先走了，把钱压在碗底下，多出一份。后走的那个看见了，揣起来，第二天又压了回去。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_repay",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": "river",
+   "when": [
+    720,
+    1320
+   ],
+   "hint": "河边有人掏出个信封。",
+   "requires": {
+    "minAge": 30,
+    "flags": [
+     "p_mt_forty"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "四十块",
+   "text": "那年的四十块，装在信封里还回来了，连本带利。接信封的手没伸出来：「什么四十？」",
+   "options": [
+    {
+     "id": "paper",
+     "text": "掏出那张烟盒纸",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "spend",
+     "text": "把它吃了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "hunger": 14
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "elder",
+     "text": "拿去给那位老人买东西",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "paper": {
+     "text": "烟盒纸的折痕快断了，「四十」还看得清。撕了一半，一人揣走一半。",
+     "memory": "一人一半的条",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    },
+    "spend": {
+     "text": "四十块点了一桌。吃到最后剩八毛，又推了一回。",
+     "memory": "剩下的八毛",
+     "bond": {
+      "sync": 4,
+      "close": 4
+     },
+     "flags": []
+    },
+    "elder": {
+     "text": "买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：四十。",
+     "memory": "一条护腰",
+     "bond": {
+      "sync": 4,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "信封推过来，推过去，末了落在长椅上。走出去老远，两个人又一块儿跑回来拿。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_favor_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "rx_mt_favor"
+    ],
+    "notFlags": [
+     "laid_off"
+    ],
+    "alone": false
+   },
+   "title": "谁介绍来的",
+   "text": "单位里评先进，念到你的名字，后排有人小声说：「谁介绍来的，你们都忘了？」",
+   "options": [
+    {
+     "id": "stand",
+     "text": "站起来，把奖状让出去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3,
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "奖状在后排转了一圈，又转回你桌上了。"
+    },
+    {
+     "id": "take",
+     "text": "上去领了，回来接着干",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1,
+       "mind": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 5
+     },
+     "after": "第二天，你还是头一个到的。"
+    },
+    {
+     "id": "tell",
+     "text": "晚上打电话说给那个人听",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "电话那头静了一会儿，说，那我也没少让人说。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_bag_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "flags": [
+     "rx_mt_bag",
+     "p_married"
+    ],
+    "gap": [
+     2,
+     4
+    ],
+    "alone": false
+   },
+   "title": "门厅那摞点心",
+   "text": "收拾那边老人的门厅，柜顶上有两盒点心，早过了日子，绳子没解。是头一回上门时拎来的那种。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问老人怎么没吃",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "老人说，那是头一回上门的点心，哪能吃。"
+    },
+    {
+     "id": "keep",
+     "text": "把盒子洗干净，装针线",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "盒盖上印着牡丹。针插在花心上。"
+    },
+    {
+     "id": "toss",
+     "text": "趁老人午睡扔了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "晚上老人在柜顶上摸了半天。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_stood_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 9,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "p_apart",
+     "rx_mt_stood"
+    ],
+    "notFlags": [
+     "parent_gone",
+     "p_estranged",
+     "fam_cut"
+    ],
+    "alone": false
+   },
+   "title": "多蒸的一屉",
+   "text": "你回嘴的那顿饭，过去十好几年了。这天你妈多蒸了一屉包子，拿笼布包好：「给那个谁捎去。」",
+   "options": [
+    {
+     "id": "carry",
+     "text": "趁热骑车送去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "energy": -4
+      },
+      "other": {
+       "mood": 4
+      },
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "笼布揭开还冒着气。那一个吃到第三个才说话。"
+    },
+    {
+     "id": "who",
+     "text": "问「那个谁是谁」",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈拿笼布抽了你一下，自己先笑了。"
+    },
+    {
+     "id": "call",
+     "text": "把人叫到家里来吃",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {
+       "mood": 5
+      },
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "你妈往那个碗里夹了四个，又夹了一个。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "mt_same_pill",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 6,
+   "where": "lobby",
+   "when": [
+    480,
+    720
+   ],
+   "hint": "取药的窗口排着队。",
+   "requires": {
+    "flags": [
+     "p_apart"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "一个队",
+   "text": "取药的窗口，一个队。坐什么车来的，都得站着等。",
+   "options": [
+    {
+     "id": "chat",
+     "text": "站着说会儿话",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "seat",
+     "text": "轮着去坐一会儿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "read",
+     "text": "帮着念说明书",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "chat": {
+     "text": "说到谁先到的早点铺，窗口喊了两遍名字，都没听见。",
+     "memory": "没听见的名字",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "seat": {
+     "text": "一把椅子，一个坐五分钟。表是一块，看的是两个人。",
+     "memory": "五分钟一换",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "read": {
+     "text": "一日三次，一次两片。念完一对，两袋药，是一样的。",
+     "memory": "一样的两袋",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个取了药在门口等，一个从侧门出去了。",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_first_where",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 6,
+   "where": "lake_path",
+   "when": [
+    390,
+    1110
+   ],
+   "hint": "湖边长椅上有人争起来了。",
+   "requires": {
+    "flags": [
+     "p_apart"
+    ]
+   },
+   "title": "头一回",
+   "text": "争头一回见面是哪天。一个说下着小雨，一个说大太阳。",
+   "options": [
+    {
+     "id": "rain",
+     "text": "是下着小雨",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sun",
+     "text": "是大太阳",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "energy": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "fingers",
+     "text": "伸出三根手指头",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "rain": {
+     "text": "都改口说下雨。那就是下雨。",
+     "memory": "那就是下雨",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "sun": {
+     "text": "都改口说大太阳。晒得长椅直烫。",
+     "memory": "改口的太阳",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "fingers": {
+     "text": "两只手都伸出来，都是三根。别的不争了。",
+     "memory": "三根手指头",
+     "bond": {
+      "sync": 5,
+      "close": 5
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "争到太阳落了，谁也没让。明天接着争。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_card_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 8,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "rx_mt_card",
+     "p_apart"
+    ]
+   },
+   "title": "借书卡",
+   "text": "旧书摊上翻到一本。后头还插着卡，两个名字，你一行，那边一行。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "买下来",
+     "cost": 1,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主说一块。你给了两块，没等找。"
+    },
+    {
+     "id": "line",
+     "text": "借支笔，再写一行",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "日子写的是今天。字比那年抖。"
+    },
+    {
+     "id": "back",
+     "text": "插回去，搁好",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走出去几步，又回头看了看那摊。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "catches": []
+  },
+  {
    "id": "m_demolish",
    "kind": "mirror",
    "stage": "middle",
@@ -46352,7 +52569,7 @@
     },
     {
      "id": "wait",
-     "text": "等对门签了再说",
+     "text": "等街坊都签了再说",
      "tags": [
       "patient"
      ],
@@ -46433,7 +52650,7 @@
     },
     {
      "id": "wait",
-     "text": "等对门签了再说",
+     "text": "等街坊都签了再说",
      "tags": [
       "patient"
      ],
@@ -46471,7 +52688,8 @@
     ],
     "notFlags": [
      "fam_cut",
-     "demo_signed"
+     "demo_signed",
+     "born_villa"
     ]
    },
    "title": "另一把钥匙",
@@ -46516,7 +52734,7 @@
     },
     {
      "id": "wait",
-     "text": "等对门签了再说",
+     "text": "等街坊都签了再说",
      "tags": [
       "patient"
      ],
@@ -46530,7 +52748,7 @@
        "demo_signed"
       ]
      },
-     "after": "你把协议推了回去。动迁组的人去敲了对门。"
+     "after": "你把协议推了回去。动迁组的人去敲了下一家。"
     }
    ],
    "resonance": null,
@@ -51874,7 +58092,7 @@
     }
    },
    "dissonance": {
-    "text": "天黑前，两个茶壶盖都剃成了。在楼道里碰上，都没笑，伸手去摸对方的后脑勺。",
+    "text": "天黑前，两个茶壶盖都剃成了。在胡同口碰上，都没笑，伸手去摸对方的后脑勺。",
     "bond": {
      "close": 0
     },
@@ -52004,7 +58222,10 @@
    ],
    "hint": "楼下卡车上的白菜堆成了山。",
    "requires": {
-    "minAge": 6
+    "minAge": 6,
+    "flags": [
+     "p_door"
+    ]
    },
    "title": "搬白菜",
    "text": "立冬。拉白菜的卡车往楼下一停，一家几百斤，得一趟趟抱上三楼，码在楼道里。大人说了：搬一棵，记一分。",
@@ -52910,7 +59131,7 @@
      "flags": []
     },
     "serve": {
-     "text": "端了四十多盘，谁也没接那个话茬。可从那天起，一个上楼，另一个准绕到那头下。",
+     "text": "端了四十多盘，谁也没接那个话茬。可从那天起，街上碰着，一个准绕到马路对面走。",
      "memory": "绕着走",
      "bond": {
       "sync": 3,
@@ -55196,7 +61417,7 @@
     ]
    },
    "title": "住哪儿",
-   "text": "孙辈问你小时候住哪儿。你指着那片新楼：三楼，对门是个同岁的。",
+   "text": "孙辈问你小时候住哪儿。你说早拆了。那阵子，有个同岁的。",
    "options": [
     {
      "id": "tell",
@@ -55213,7 +61434,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "讲到对门那扇门，孙辈问，那个人现在在哪儿。"
+     "after": "讲到那个同岁的，孙辈问，那人现在在哪儿。"
     },
     {
      "id": "walk",
@@ -59047,7 +65268,10 @@
    "hint": null,
    "requires": {
     "minAge": 36,
-    "maxAge": 59
+    "maxAge": 59,
+    "notFlags": [
+     "born_villa"
+    ]
    },
    "title": "修屋顶的钱",
    "text": "楼里凑钱修屋顶，钱一户户收上来了，装在一个饼干筒里，没人愿意管。",
@@ -59126,7 +65350,11 @@
    "hint": null,
    "requires": {
     "minAge": 30,
-    "maxAge": 58
+    "maxAge": 58,
+    "notFlags": [
+     "born_villa",
+     "born_yard"
+    ]
    },
    "title": "半夜的水",
    "text": "半夜，楼上的水管崩了，水顺着楼梯一级一级往下淌。",
@@ -59294,7 +65522,10 @@
    "hint": null,
    "requires": {
     "minAge": 32,
-    "maxAge": 59
+    "maxAge": 59,
+    "notFlags": [
+     "born_villa"
+    ]
    },
    "title": "四十分钟",
    "text": "半夜，楼上的老人犯了病。电话打过去，那边说车要等四十分钟。",
@@ -61795,7 +68026,7 @@
     ]
    },
    "title": "那一嗓子",
-   "text": "你们俩里嗓门大的那个，冲三楼喊了另一个的名字。可另一个就站在旁边。整栋楼的窗户一扇一扇推开了。",
+   "text": "你们俩里嗓门大的那个，站在胡同口喊了另一个的名字。可另一个就站在旁边。两边楼上的窗户一扇一扇推开了。",
    "options": [
     {
      "id": "wave",
@@ -61875,7 +68106,7 @@
     }
    },
    "dissonance": {
-    "text": "窗户一扇一扇关上了。那个名字还在楼道里打转，喊的和被喊的，耳朵一样红。",
+    "text": "窗户一扇一扇关上了。那个名字还在胡同里打转，喊的和被喊的，耳朵一样红。",
     "bond": {
      "close": 1
     },
@@ -62288,7 +68519,7 @@
     }
    },
    "dissonance": {
-    "text": "天黑透了，两个人在楼门口碰上。那截断线还攥在一个人手里，另一个接过去，绕成了一小团。",
+    "text": "天黑透了，两个人在街口碰上。那截断线还攥在一个人手里，另一个接过去，绕成了一小团。",
     "bond": {
      "close": 0
     },
@@ -64470,7 +70701,7 @@
     ]
    },
    "title": "同一条上学路",
-   "text": "上了家门口的高中，早上还是一前一后下楼。老板娘不用问，两套煎饼已经摊好了，一套多放葱花，一套不要香菜。",
+   "text": "上了家门口的高中，早上还是一前一后到。老板娘不用问，两套煎饼已经摊好了，一套多放葱花，一套不要香菜。",
    "options": [
     {
      "id": "ride",
@@ -68843,7 +75074,7 @@
      "flags": []
     },
     "relay": {
-     "text": "都说自己去还。到了楼门口，谁也没撒手，又一块儿跑回了学校。大爷给你俩找了两条毛巾。",
+     "text": "都说自己去还。到了街口，谁也没撒手，又一块儿跑回了学校。大爷给你俩找了两条毛巾。",
      "memory": "跑了个来回",
      "bond": {
       "sync": 2,
@@ -68853,7 +75084,7 @@
     }
    },
    "dissonance": {
-    "text": "你俩走走停停。走到楼门口，一边的裤腿湿到膝盖，另一边的书包湿了半截。",
+    "text": "你俩走走停停。走到街口，一边的裤腿湿到膝盖，另一边的书包湿了半截。",
     "bond": {
      "close": 0
     },
@@ -73328,8 +79559,8 @@
    ],
    "resonance": {
     "take": {
-     "text": "当天就把钱拍在了柜台上。招牌写什么吵了一宿，最后谁的名字都没写，就叫「对门」。",
-     "memory": "叫对门的铺子",
+     "text": "当天就把钱拍在了柜台上。招牌写什么吵了一宿，最后谁的名字都没写，就叫「同岁」。",
+     "memory": "叫同岁的铺子",
      "bond": {
       "sync": 3,
       "close": 3
@@ -73448,7 +79679,7 @@
      "flags": []
     },
     "leave": {
-     "text": "两个人朝相反的方向走了。那天晚上，三楼的两扇门关得特别响。",
+     "text": "两个人朝相反的方向走了。那天晚上，两家的门关得都特别响。",
      "memory": "关得很响的门",
      "bond": {
       "sync": 2,
@@ -73469,7 +79700,7 @@
     }
    },
    "dissonance": {
-    "text": "楼下剩了两个空酒瓶。三楼对门两家的灯，过了半夜都还亮着。",
+    "text": "楼下剩了两个空酒瓶。两家的灯，过了半夜都还亮着。",
     "bond": {
      "close": -2
     },
@@ -73695,7 +79926,7 @@
     ]
    },
    "title": "流水席",
-   "text": "楼下老街摆开了流水席，三楼有人结婚了。从小到大，你们头一回没坐在一张桌上：一个在主桌，一个在台下。",
+   "text": "老街摆开了流水席，有人结婚了。从小到大，你们头一回没坐在一张桌上：一个在主桌，一个在台下。",
    "options": [
     {
      "id": "toast",
@@ -73756,7 +79987,7 @@
      "flags": []
     },
     "speech": {
-     "text": "两个人抢一个话筒，一人说了一半，把小时候楼道里那点糗事抖落了个干净。满街的人笑翻了。",
+     "text": "两个人抢一个话筒，一人说了一半，把小时候那点糗事抖落了个干净。满街的人笑翻了。",
      "memory": "抖落的糗事",
      "bond": {
       "sync": 3,
@@ -75944,6 +82175,9 @@
     "minAge": 6,
     "flags": [
      "fam_rich"
+    ],
+    "notFlags": [
+     "born_villa"
     ]
    },
    "title": "头一台空调",
@@ -78678,7 +84912,7 @@
       "bond": {},
       "flags": []
      },
-     "after": "你数了数亮着的窗。对门原来那一格，是黑的。"
+     "after": "你数了数亮着的窗。数到第九格，忘了从哪儿数起的。"
     },
     {
      "id": "call",
@@ -80642,7 +86876,7 @@
      "flags": []
     },
     "carry": {
-     "text": "两个人扛着一张桌子回去，一人一头，进楼道时都喊「低头」。",
+     "text": "两个人扛着一张桌子回去，一人一头，进门时都喊「低头」。",
      "memory": "一人一头",
      "bond": {
       "sync": 3,
@@ -99009,6 +105243,332 @@
   ],
   "events": [
    {
+    "id": "s1_meet_gap",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 1,
+    "beat": 1,
+    "scene": "street",
+    "slot": "am",
+    "next": "上午，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "fam_rich",
+      "fam_poor"
+     ]
+    },
+    "title": "三根手指头",
+    "text": "早点铺门口，一个从小汽车上抱下来，一个从三轮车的菜筐里抱下来。老板娘问几岁了，两只手都伸出三根手指头。",
+    "options": [
+     {
+      "id": "knock",
+      "text": "钻到桌子底下敲三下",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "hide",
+      "text": "躲到大人腿后头",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "swap",
+      "text": "去坐坐那一辆",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "frog",
+      "text": "给铁皮青蛙上满弦",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "charm": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "paper",
+      "text": "按一下纸叠的青蛙",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "mind": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "knock": {
+      "text": "你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。",
+      "memory": "敲了三下",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_knock"
+      ]
+     },
+     "hide": {
+      "text": "一条笔挺的裤腿，一条沾着泥的裤腿，后头各探出半个脑袋。你探出来，那边就缩回去。",
+      "memory": "两条裤腿",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "swap": {
+      "text": "一个爬进了菜筐，一个坐上了皮座。两家大人喊了好几遍，谁也不肯下来。",
+      "memory": "换着坐的车",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "小汽车往桥那头开，三轮车往胡同里蹬。两个孩子都扭着脖子，扭到看不见了。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s1_meet",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 1,
+    "beat": 1,
+    "scene": "street",
+    "slot": "am",
+    "next": "上午，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "三根手指头",
+    "text": "早点铺排着队，两个大人腿边各站着一个孩子。老板娘问几岁了，两只手都伸出来，都是三根手指头。",
+    "options": [
+     {
+      "id": "knock",
+      "text": "钻到桌子底下敲三下",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "hide",
+      "text": "躲到大人腿后头",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "candy",
+      "text": "递过去一块糖",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "frog",
+      "text": "拿出上弦的铁皮青蛙",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "charm": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "paper",
+      "text": "拿出叠好的纸青蛙",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "mind": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "knock": {
+      "text": "你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。",
+      "memory": "敲了三下",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_knock"
+      ]
+     },
+     "hide": {
+      "text": "这条裤腿后头探出半个脑袋，那条后头就缩回去。队往前挪一步，两边跟着挪一步。",
+      "memory": "半个脑袋",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "candy": {
+      "text": "两块糖在桌子底下换了手。让大人牵走的时候，两个腮帮子都鼓着一边。",
+      "memory": "鼓着一边",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "frog": {
+      "text": "两只铁皮青蛙在桌面上蹦，一只蹦进了醋碟。老板娘拿抹布给捞了出来。",
+      "memory": "醋碟里的青蛙",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "paper": {
+      "text": "两只纸青蛙头碰头，按一下蹦一下。桌上有豆浆，蹦到后来都软了。",
+      "memory": "软了的青蛙",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "早点买好了，一家往东，一家往西。走出去老远，两个孩子的脖子还扭着。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s1_door_frogs",
     "kind": "mirror",
     "stage": "childhood",
@@ -99330,6 +105890,180 @@
     }
    },
    {
+    "id": "s1_breakfast_apart",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 1,
+    "beat": 2,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，楼下早点铺",
+    "replaces": [],
+    "requires": {
+     "minAge": 4,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "又是你们俩",
+    "text": "又在早点铺碰上了。这回大人站在马路对面，让你俩自己排。一个攥着钱，一个攥着从家里带的鸡蛋。",
+    "options": [
+     {
+      "id": "line",
+      "text": "规规矩矩排到头",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "egg",
+      "text": "把手里的举过头顶",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "squeeze",
+      "text": "从大人腿缝里往前钻",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "body": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "extra",
+      "text": "多买一套给那一个",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "cost": 1,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 3
+       },
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "half",
+      "text": "一套掰成两半",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "hunger": 10
+       },
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "line": {
+      "text": "排到了。老板娘接过鸡蛋，在鏊子边上一磕：「又是你们俩。」",
+      "memory": "又是你们俩",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "egg": {
+      "text": "钱和鸡蛋举得一般高。老板娘两样一块儿接了，摊成一套，铲子从当中一切。",
+      "memory": "当中一切",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "squeeze": {
+      "text": "你俩钻到最前头，让老板娘一手一个拎回了队尾。一撒手，钱和鸡蛋已经换了人拿。",
+      "memory": "换了人拿",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "extra": {
+      "text": "你多买一套递过去，那边也多买一套递过来。一人手里两套，烫得直倒手。",
+      "memory": "一人两套",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "half": {
+      "text": "两套都掰开了，你一半我一半地换。换完一看，还是一人一套。",
+      "memory": "换来的一套",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个到了鏊子跟前，一个还在队尾。前头的捧着纸包往后找，后头的让大人的后背挡住了。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s1_breakfast",
     "kind": "mirror",
     "stage": "childhood",
@@ -99501,6 +106235,231 @@
     }
    },
    {
+    "id": "s1_river_villa",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 1,
+    "beat": 3,
+    "scene": "river",
+    "slot": "evening",
+    "next": "傍晚，河边",
+    "replaces": [],
+    "requires": {
+     "minAge": 5,
+     "flags": [
+      "p_apart",
+      "born_villa"
+     ]
+    },
+    "title": "对岸的灯",
+    "text": "傍晚河边遛弯，两家大人又碰上了。对岸的灯一片一片亮起来。你俩里有一个，家就在那片灯里头。",
+    "options": [
+     {
+      "id": "hook",
+      "text": "伸出小拇指",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "count",
+      "text": "一盏一盏数",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mind": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "point",
+      "text": "找找哪盏是那一家",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "hook": {
+      "text": "「长大了住对门。」「住哪边？」没商量好，两根小拇指先勾上了。",
+      "memory": "先勾上了",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_promise"
+      ]
+     },
+     "count": {
+      "text": "数到一百多，对岸又亮了一片，只好从头数。住在那边的那个，也没数清过。",
+      "memory": "从头数",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "point": {
+      "text": "找了半天，指着一盏黄的，就算是它了。那天夜里，那扇窗户关灯又开灯，亮了三回。",
+      "memory": "亮了三回",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一家上了桥，一家沿着河往回走。桥上那个回头看，这边的灯稀稀拉拉，数得过来。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s1_river",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 1,
+    "beat": 3,
+    "scene": "river",
+    "slot": "evening",
+    "next": "傍晚，河边",
+    "replaces": [],
+    "requires": {
+     "minAge": 5,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "对岸的灯",
+    "text": "傍晚河边遛弯，两家大人又碰上了。你俩趴在栏杆上，对岸的灯一片一片亮起来，比这边多，也比这边高。",
+    "options": [
+     {
+      "id": "hook",
+      "text": "伸出小拇指",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "count",
+      "text": "一盏一盏数",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mind": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "point",
+      "text": "指着最高的那盏",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "hook": {
+      "text": "「长大了去那边住，住对门。」两根小拇指勾在栏杆上。两边大人喊了三遍回家，还勾着。",
+      "memory": "勾在栏杆上",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_promise"
+      ]
+     },
+     "count": {
+      "text": "数到一百多，对岸又亮了一片。一家往东走，一家往西走，你俩边走边从头数。",
+      "memory": "边走边数",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "point": {
+      "text": "两根手指头指着同一盏红的，都说那盏最高。往后走到河边，你俩都先找它。",
+      "memory": "那盏红的",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个让大人扛在脖子上走了，一个还趴在栏杆上。两头都喊了一声「明天」。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s1_roof",
     "kind": "mirror",
     "stage": "childhood",
@@ -99633,6 +106592,301 @@
     },
     "dissonance": {
      "text": "一个让大人牵着下楼，走一级，回一回头；一个趴在栏杆上，扭着脖子看楼梯。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s2_road_apart_gap",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 2,
+    "beat": 1,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，修车铺门口",
+    "replaces": [],
+    "requires": {
+     "minAge": 6,
+     "flags": [
+      "p_apart",
+      "fam_rich",
+      "fam_poor"
+     ]
+    },
+    "title": "上学的路",
+    "text": "开学第二个礼拜，小汽车在修车铺门口停下等灯。后座那个摇下了玻璃，路边那个脖子上挂着钥匙，正往学校走。",
+    "options": [
+     {
+      "id": "walk",
+      "text": "剩下的路一块儿走",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "race",
+      "text": "比谁先到校门口",
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "body": 1,
+        "energy": -4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "dawdle",
+      "text": "在修车铺门口蹲一会儿",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "car",
+      "text": "推开车门喊一声「上来」",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "energy": 4
+       },
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "hop",
+      "text": "坐一段那辆小汽车",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "walk": {
+      "text": "后座空了。小汽车跟在两个书包后头，开得比走路还慢，后头的车按了一路喇叭。",
+      "memory": "空着的后座",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "race": {
+      "text": "一个在车里喊「快」，一个在路边跑。过头一个路口，车让红灯拦下了。",
+      "memory": "红灯拦下的车",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "dawdle": {
+      "text": "修车爷爷补完一个胎，抬头看见门口蹲着两个书包：「还不走？要打铃了。」",
+      "memory": "补完一个胎",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "先进校门的那个没往里走，攥着铁栏杆往外看。小汽车也好，书包也好，还差着一个路口。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s2_road_apart",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 2,
+    "beat": 1,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，修车铺门口",
+    "replaces": [],
+    "requires": {
+     "minAge": 6,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "上学的路",
+    "text": "开学第二个礼拜，大人都说不送了。一个从东头来，一个从西头来，走到修车铺门口碰上了。还剩两个路口。",
+    "options": [
+     {
+      "id": "walk",
+      "text": "剩下的路一块儿走",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "race",
+      "text": "比谁先到校门口",
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "body": 1,
+        "energy": -4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "dawdle",
+      "text": "在修车铺门口蹲一会儿",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "key",
+      "text": "把钥匙塞进领口",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "walk": {
+      "text": "从那天起，先到修车铺的那个就在门口等。修车爷爷不用看表，看你俩。",
+      "memory": "不用看表",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "race": {
+      "text": "两只巴掌拍上铁栏杆，分不出先后。传达室的大爷说：「慢点儿，门跑不了。」",
+      "memory": "分不出先后",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "dawdle": {
+      "text": "补胎的水盆里冒了一串泡。你俩一人伸一根手指头，把那个窟窿堵上了。",
+      "memory": "堵上的窟窿",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "key": {
+      "text": "钥匙都掖进了领口，贴着肉，凉的。每过一个路口，都隔着衣裳按一下。",
+      "memory": "领口里的钥匙",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个在修车铺门口等了一阵，先走了。另一个跑过来，门口的板凳还没凉。",
      "bond": {
       "close": 0
      },
@@ -99949,6 +107203,118 @@
     },
     "dissonance": {
      "text": "先到的那个扒着校门往回看，慢了一个路口的那个，也在往前看。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s2_names_apart",
+    "kind": "mirror",
+    "stage": "childhood",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 2,
+    "beat": 2,
+    "scene": "primary",
+    "slot": "pm",
+    "next": "下午，小学教室",
+    "replaces": [],
+    "requires": {
+     "minAge": 7,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "一张课桌",
+    "text": "你俩分到了一张课桌。桌面上一层一层，全是早先的孩子刻的名字。铅笔盒里各有一把削铅笔的小刀。",
+    "options": [
+     {
+      "id": "carve",
+      "text": "刻两个人的名字",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "line",
+      "text": "在当中划一道线",
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "hand_in",
+      "text": "把小刀交给老师",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mind": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "carve": {
+      "text": "你刻一个，同桌刻一个，当中空出一个字，等想好了再刻。木屑吹了一地。",
+      "memory": "空着一个字",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_desk_names"
+      ]
+     },
+     "line": {
+      "text": "你从这头划，同桌从那头划，到当中没对上，差着半寸。那半寸后来搁橡皮。",
+      "memory": "差着半寸",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "hand_in": {
+      "text": "老师收了两把小刀，低头在桌面上找了一阵，指着一个名字：「这是你们校长。」",
+      "memory": "校长的名字",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "打铃了。桌面上多了半个名字，两只胳膊肘一左一右，正好盖住。",
      "bond": {
       "close": 0
      },
@@ -100462,6 +107828,389 @@
     }
    },
    {
+    "id": "s3_bridge_villa",
+    "kind": "mirror",
+    "stage": "teen",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 3,
+    "beat": 1,
+    "scene": "across",
+    "slot": "night",
+    "next": "晚上，送过桥去",
+    "replaces": [],
+    "requires": {
+     "minAge": 12,
+     "flags": [
+      "p_apart",
+      "born_villa"
+     ]
+    },
+    "title": "过桥",
+    "text": "放学晚了，没有大人接。一个家在桥那头，一个家在桥这头。走到桥当中，都站住了。",
+    "options": [
+     {
+      "id": "walk",
+      "text": "送到桥那头再回来",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "energy": -4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "look_back",
+      "text": "找找两家的窗户",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "mall",
+      "text": "先进商场转一圈",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "soda",
+      "text": "省下车钱买两瓶汽水",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      },
+      "cost": 1
+     },
+     {
+      "id": "taxi",
+      "text": "拦一辆小出租，绕一圈",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {
+        "mood": 4
+       },
+       "bond": {},
+       "flags": []
+      },
+      "cost": 2
+     }
+    ],
+    "resonance": {
+     "walk": {
+      "text": "送过去，不放心，又送回来。来回走了三趟，桥头卖白薯的收了摊，看着你俩直摇头。",
+      "memory": "送了三趟",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "look_back": {
+      "text": "一个指桥这头，一个指桥那头。各认了好一会儿，把对方家那扇窗户记下了。",
+      "memory": "记下的窗户",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "mall": {
+      "text": "一样东西也没买，把每一层的扶梯都坐了一遍。出了门，脚底下还像在往上走。",
+      "memory": "每一层扶梯",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     }
+    },
+    "dissonance": {
+     "text": "一个往前走，一个往回走，走到两头的桥墩，都停下来看了一眼桥当中。",
+     "bond": {
+      "close": 0
+     },
+     "flags": [
+      "p_bridge"
+     ]
+    }
+   },
+   {
+    "id": "s3_bridge_apart",
+    "kind": "mirror",
+    "stage": "teen",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 3,
+    "beat": 1,
+    "scene": "across",
+    "slot": "night",
+    "next": "晚上，过桥去对岸",
+    "replaces": [],
+    "requires": {
+     "minAge": 12,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "过桥",
+    "text": "没跟大人，自己过了桥。走近了，那片灯是一栋一栋的楼，没有一扇窗户是认识的。",
+    "options": [
+     {
+      "id": "look_back",
+      "text": "站在桥当中往回看",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "walk",
+      "text": "走回去，不坐车",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4,
+        "body": 1,
+        "energy": -6
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "mall",
+      "text": "进商场转一圈",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "taxi",
+      "text": "拦一辆小出租回去",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "cost": 2
+     },
+     {
+      "id": "soda",
+      "text": "省下车钱买两瓶汽水",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      },
+      "cost": 1
+     },
+     {
+      "id": "windows",
+      "text": "挑一栋楼，挑两扇窗",
+      "requires": {
+       "flags": [
+        "p_promise"
+       ]
+      },
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "look_back": {
+      "text": "从桥当中往回看，各找各家那点亮。找着了，才发现两家隔得不算远，一拃。",
+      "memory": "隔着一拃",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "walk": {
+      "text": "走到该分手的那个路口，腿都走直了。谁也没先拐弯，又多走了一个路口。",
+      "memory": "多走一个路口",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "mall": {
+      "text": "一样东西也没买，把每一层的扶梯都坐了一遍。出了门，脚底下还像在往上走。",
+      "memory": "每一层扶梯",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "taxi": {
+      "text": "司机问去哪儿，你俩报了两个地方。车在河边绕了个大弯，先送的谁，都没下车。",
+      "memory": "都没下车",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "soda": {
+      "text": "你递过去一瓶，那边也递过来一瓶，一人手里两瓶。瓶子得还，只好站在摊前喝完。",
+      "memory": "四瓶汽水",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     },
+     "windows": {
+      "text": "两扇挨着的窗户还黑着。你说：「就那两扇。」那边把门牌念了两遍。",
+      "memory": "黑着的两扇窗",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_bridge"
+      ]
+     }
+    },
+    "dissonance": {
+     "text": "桥头上，两只手指的不是一个方向。最后跟在一辆洒水车后头往回走，鞋帮子湿了一圈。",
+     "bond": {
+      "close": 0
+     },
+     "flags": [
+      "p_bridge"
+     ]
+    }
+   },
+   {
     "id": "s3_bridge",
     "kind": "mirror",
     "stage": "teen",
@@ -100708,6 +108457,121 @@
     }
    },
    {
+    "id": "s3_note_apart",
+    "kind": "mirror",
+    "stage": "teen",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 3,
+    "beat": 2,
+    "scene": "middle",
+    "slot": "pm",
+    "next": "下午，中学教室",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "一张纸条",
+    "text": "你俩换着借的课本，同一天还了回来。翻到当中，都夹着一张纸条，折了四折，压得平平的。",
+    "options": [
+     {
+      "id": "read",
+      "text": "放学走到没人处再看",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "reply",
+      "text": "写一句，夹回去",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "keep",
+      "text": "不拆，夹进日记本",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "read": {
+      "text": "一个走到车棚后头，一个走到操场那头，一样的四折打开了。最底下那行字，都很小。",
+      "memory": "最底下一行",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_note"
+      ]
+     },
+     "reply": {
+      "text": "第二天课本又换了回来。纸条上多了一行，字比上一行还小。",
+      "memory": "多了一行",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": [
+       "p_note"
+      ]
+     },
+     "keep": {
+      "text": "两张都没拆。两本日记，一本锁进了抽屉，一本塞在褥子底下。",
+      "memory": "没拆的纸条",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": [
+       "p_note"
+      ]
+     }
+    },
+    "dissonance": {
+     "text": "课本后来又换着借了几回，当中再没夹过纸。那一页上，还压着折过四折的印子。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s3_note_knob",
     "kind": "mirror",
     "stage": "teen",
@@ -100927,6 +108791,143 @@
     },
     "dissonance": {
      "text": "课本后来又换着借了几回，当中再没夹过纸。翻到那一页，还压着折过四折的印子。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s3_eve_apart_homes",
+    "kind": "mirror",
+    "stage": "teen",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 3,
+    "beat": 3,
+    "scene": "middle",
+    "slot": "evening",
+    "next": "傍晚，去中学认考场",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "认考场",
+    "text": "明天大考，今天来认座位。你俩的考场隔着一道墙，桌角贴着各自的号。看门的大爷说，六点锁门。",
+    "options": [
+     {
+      "id": "knock",
+      "text": "隔着墙敲三下",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 6
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "desk",
+      "text": "去垫垫那边的桌子腿",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "drill",
+      "text": "坐在座位上再背一遍",
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "mind": 1,
+        "energy": -4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "sleep",
+      "text": "认完了早点回家睡觉",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "energy": 8
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "knock": {
+      "text": "你敲了三下墙，那边也敲了三下。大爷在走廊里喊：「谁还没走？」都没吭声。",
+      "memory": "隔着墙三下",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "desk": {
+      "text": "你叠了张纸去垫那边的桌腿，那边正蹲在你这儿垫。两张桌子，第二天都没晃。",
+      "memory": "都没晃的桌子",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "drill": {
+      "text": "隔着墙，你背上一句，那边接下一句。背到锁门，还差两段。",
+      "memory": "还差两段",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "sleep": {
+      "text": "校门口分了手。那天晚上，两家的灯都关得早，两家的大人都踮着脚走路。",
+      "memory": "踮着脚走路",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "六点锁门。一个出来得早，在校门口站了站；一个出来得晚，大爷正往门上挂锁。",
      "bond": {
       "close": 0
      },
@@ -101457,6 +109458,235 @@
     },
     "dissonance": {
      "text": "门缝底下那两条光，当中差着一只鞋那么宽，一直到灭，也没挨上。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s4_stay_apart",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 1,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ],
+     "notFlags": [
+      "uni_away",
+      "uni_abroad",
+      "army",
+      "left_city"
+     ]
+    },
+    "title": "路口",
+    "text": "九月头一天，早点铺还是那条队。吃完这一套，一个往东，一个往西，往后不是一个钟点了。",
+    "options": [
+     {
+      "id": "weekend",
+      "text": "约好礼拜天还来",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "slow",
+      "text": "慢点儿吃",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3,
+        "hunger": 6
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "split",
+      "text": "吃完了各走各的",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "weekend": {
+      "text": "礼拜天，先来的占了座。老板娘端上来两套，问都没问是不是等人。",
+      "memory": "礼拜天的座",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "slow": {
+      "text": "豆浆喝到底，又要了一碗。后头等座的端着碗站了半天，谁也没好意思抬头。",
+      "memory": "又要了一碗",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "split": {
+      "text": "「走了。」「走了。」一个往东，一个往西，兜里都揣着半套没吃完的。",
+      "memory": "揣着的半套",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个走到路口才想起话没说完，回头一看，桌子已经收了，碗摞在一块儿。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s4_leave_apart",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 1,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，楼下的站牌",
+    "replaces": [
+     "y_station"
+    ],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "车窗",
+    "text": "去火车站的车停在站牌底下。走的那个挤上去了，车窗推开半截，包从那儿一件一件递。",
+    "options": [
+     {
+      "id": "write",
+      "text": "说一句「到了来信」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "give",
+      "text": "从窗户塞过去一包东西",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "wave",
+      "text": "什么也不说，摆摆手",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "write": {
+      "text": "「到了来信。」「到了就写。」喇叭响了，后头那句谁也没听清，都点了头。",
+      "memory": "都点了头",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "give": {
+      "text": "窗户里递出来一包，窗户外递进去一包。车开了才打开，都是煮鸡蛋。",
+      "memory": "两包煮鸡蛋",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "wave": {
+      "text": "手都举着。车拐过了路口，扫街的扫到站牌底下，绕开了一双没动的鞋。",
+      "memory": "没动的鞋",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "钟点记错了十分钟。跑到跟前，车窗已经关上了，隔着玻璃，只看见嘴在动。",
      "bond": {
       "close": 0
      },
@@ -102247,6 +110477,290 @@
     },
     "dissonance": {
      "text": "红灯底下，一辆车捏住了闸，另一辆骑过了马路才回头。隔着车流，手摆了两回。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s4_menu_gap",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 2,
+    "scene": "across",
+    "slot": "evening",
+    "next": "傍晚，对岸下馆子",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "fam_rich",
+      "fam_poor"
+     ],
+     "notFlags": [
+      "uni_away",
+      "uni_abroad",
+      "army",
+      "left_city"
+     ]
+    },
+    "title": "右边那一栏",
+    "text": "说好了一块儿下馆子。菜单一人一本，一个从左边看菜名，一个从右边看价钱。",
+    "options": [
+     {
+      "id": "split",
+      "text": "吃完各付各的",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "noodles",
+      "text": "要两碗面就行",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "treat",
+      "text": "说「这顿我请」",
+      "cost": 6,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {
+        "mood": 3
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "slip",
+      "text": "借口洗手，先把账结了",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "cost": 6,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": -2
+       },
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "stall",
+      "text": "起身说「我带你去个地方」",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "cost": 2,
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "split": {
+      "text": "账单撕成两半，一人一半。出了门，都把那半张揣进兜里，没扔。",
+      "memory": "半张账单",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "noodles": {
+      "text": "两碗面端上来，服务员把菜单收走了。汤都喝见了底，一个说淡，一个说正好。",
+      "memory": "见了底的汤",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "treat": {
+      "text": "两只手一齐按在账单上，谁也不撒。最后猜拳，三局两胜，猜了七局。",
+      "memory": "猜了七局",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个说点够了，一个说再添俩。菜上齐了，剩下半桌，一个要打包，一个已经在穿外套。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s4_menu",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 2,
+    "scene": "across",
+    "slot": "evening",
+    "next": "傍晚，对岸下馆子",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ],
+     "notFlags": [
+      "uni_away",
+      "uni_abroad",
+      "army",
+      "left_city"
+     ]
+    },
+    "title": "右边那一栏",
+    "text": "头一回自己下馆子。菜单翻开，你俩先看的都是右边那一栏。服务员拿着笔等着。",
+    "options": [
+     {
+      "id": "split",
+      "text": "吃完各付各的",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "noodles",
+      "text": "要两碗面就行",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "treat",
+      "text": "说「这顿我请」",
+      "cost": 6,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {
+        "mood": 3
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "split": {
+      "text": "钱凑在一个盘子里，多出两毛。推过来推过去，出门买了两根冰棍。",
+      "memory": "多出的两毛",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "noodles": {
+      "text": "两碗面，一碟花生。花生吃到剩一颗，搁在盘子当中，搁到打烊。",
+      "memory": "剩下的那颗",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "treat": {
+      "text": "两只手一齐按在账单上，谁也不撒。最后猜拳，三局两胜，猜了七局。",
+      "memory": "猜了七局",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个点了三个菜，一个说不饿。菜上来，不饿的那个筷子没停过。",
      "bond": {
       "close": 0
      },
@@ -103105,6 +111619,276 @@
     "dissonance": null
    },
    {
+    "id": "s4_new_year_apart_shut",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 3,
+    "scene": "river",
+    "slot": "night",
+    "next": "年三十晚上，河边",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "p_estranged"
+     ],
+     "notFlags": [
+      "p_reunited"
+     ]
+    },
+    "title": "年三十",
+    "text": "年三十夜里，河堤上有人放炮。隔着一溜烟，看见了那个同岁的。上回说话是哪年，都记得。",
+    "options": [
+     {
+      "id": "light",
+      "text": "点着自己那一挂",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "站着看那边放完",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "go",
+      "text": "掉头回家",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "light": {
+      "text": "两挂炮前后脚响了。响完，河堤上静了一会儿，都没先迈步。",
+      "memory": "前后脚的炮",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "stay": {
+      "text": "你等那边放，那边等你放。等到十二点，两挂炮都还拎在手里。",
+      "memory": "没放的炮",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "go": {
+      "text": "一个往东，一个往西。走到头一回顺路的那个修车铺，都放慢了。",
+      "memory": "都放慢了",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "烟散了，河堤那头空了。栏杆上搁着一挂没拆的炮，不知道是留给谁的。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s4_new_year_apart",
+    "kind": "mirror",
+    "stage": "young",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 4,
+    "beat": 3,
+    "scene": "river",
+    "slot": "night",
+    "next": "年三十晚上，河边",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "年三十",
+    "text": "年三十，两家各吃各的。吃完都说下去放挂炮，一个从桥东来，一个从桥西来，在河边碰上了。",
+    "options": [
+     {
+      "id": "roof",
+      "text": "把两挂炮接成一挂",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 6
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "dumplings",
+      "text": "掏出怀里那盒饺子",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {
+        "mood": 3,
+        "hunger": 8
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "walk",
+      "text": "沿着河走一段",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "watch",
+      "text": "递过去一只新手表",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "cost": 5,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 4
+       },
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "gloves",
+      "text": "递过去一副手套线织的",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 5
+       },
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "roof": {
+      "text": "你点这头，那边点那头，响声往当中跑，碰上了。对岸有人叫了一声好。",
+      "memory": "两头点的炮",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "dumplings": {
+      "text": "两个饭盒都揣得温乎乎的。换过来尝，馅不一样，醋都忘了带。",
+      "memory": "换着吃的饺子",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "walk": {
+      "text": "走到桥头，说送你过去；过了桥，说送你回来。十二点的炮响的时候，正在桥当中。",
+      "memory": "桥当中的炮",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "约的是河边，一个站在柳树底下，一个站在桥头。炮声太密，喊了好几声都没听见。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s4_new_year_shut",
     "kind": "mirror",
     "stage": "young",
@@ -103704,6 +112488,422 @@
      },
      "flags": []
     }
+   },
+   {
+    "id": "s5_apart_wed",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 1,
+    "scene": "street",
+    "slot": "evening",
+    "next": "傍晚，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "p_married"
+     ]
+    },
+    "title": "两头跑",
+    "text": "成了家，两边老人隔着半座城。礼拜六去一头，礼拜天去另一头，在街口碰头，手里都拎着东西。",
+    "options": [
+     {
+      "id": "swap",
+      "text": "换过来，各去对方爸妈那边",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "both",
+      "text": "一天跑完两家",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3,
+        "energy": -8
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "table",
+      "text": "把两边都请到街口吃",
+      "cost": 4,
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "swap": {
+      "text": "晚上一对，两边的老人问的是同一句：「那个怎么没来？」",
+      "memory": "那个怎么没来",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "both": {
+      "text": "头一家吃了半饱，第二家又端上来。回去的路上，走一段，歇一段。",
+      "memory": "两顿晚饭",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     "table": {
+      "text": "四个老人坐一张小桌，一开头都不说话。鏊子一响，倒说起孩子三岁那年来了。",
+      "memory": "四个老人一桌",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个去了东头，一个去了西头，都说在那边等。两边的菜都热了三回。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_apart_shut",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 1,
+    "scene": "street",
+    "slot": "evening",
+    "next": "傍晚，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "p_estranged"
+     ],
+     "notFlags": [
+      "p_reunited"
+     ]
+    },
+    "title": "空一张凳子",
+    "text": "傍晚的早点铺改卖馄饨。坐下才看见，隔着一张空凳子，是那个同岁的。",
+    "options": [
+     {
+      "id": "eat",
+      "text": "低头把馄饨吃完",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "hunger": 10
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "vinegar",
+      "text": "把醋瓶子推过去",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "mood": 3
+       },
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "leave",
+      "text": "端到外头去吃",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "eat": {
+      "text": "两碗馄饨吃得都很慢。老板娘收碗的时候，把那张空凳子也擦了擦。",
+      "memory": "擦过的凳子",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "vinegar": {
+      "text": "醋瓶子推过去，辣椒罐推过来。吃什么口，都还记得。",
+      "memory": "都还记得",
+      "bond": {
+       "sync": 3,
+       "close": 4
+      },
+      "flags": []
+     },
+     "leave": {
+      "text": "都端着碗站起来，在门口撞上了。汤洒了两双鞋，又都坐了回去。",
+      "memory": "洒了的汤",
+      "bond": {
+       "sync": 2,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一碗吃完了，一碗凉透了。凳子当中那截，一直没人坐。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_apart_pass",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 1,
+    "scene": "street",
+    "slot": "evening",
+    "next": "傍晚，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "回去看看",
+    "text": "傍晚，各自回爸妈那儿送东西，在街口碰上了。手里都拎着药，都说「没什么，老毛病」。",
+    "options": [
+     {
+      "id": "sit",
+      "text": "坐下喝碗馄饨再走",
+      "cost": 1,
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5,
+        "hunger": 10
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "compare",
+      "text": "把药盒拿出来对一对",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mind": 0.5,
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "go",
+      "text": "「改天」，先往家赶",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "sit": {
+      "text": "馄饨端上来，先说老人，再说工作，说到碗凉了，才问对方睡得好不好。",
+      "memory": "碗凉了",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "compare": {
+      "text": "两盒药是一样的，一盒贵，一盒便宜。对着说明书看了半天，写的是一样的字。",
+      "memory": "一样的药",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "go": {
+      "text": "「改天。」「改天。」走出去几步又都回头，把老人的电话念了一遍。",
+      "memory": "改天",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个站住了想说话，一个看了看表。药袋子在两只手里晃了晃，往两头去了。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_apart_alone",
+    "kind": "solo",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 1,
+    "scene": "street",
+    "slot": "evening",
+    "next": "傍晚，早点铺门口",
+    "replaces": [],
+    "requires": {
+     "alone": true,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "两副筷子",
+    "text": "傍晚去早点铺喝馄饨。老板娘摆上两副筷子，愣了一下，又收走一副。",
+    "options": [
+     {
+      "id": "keep",
+      "text": "说「搁着吧」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "eat",
+      "text": "趁热喝完",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "hunger": 12
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "visit",
+      "text": "打包一碗，送去给那家老人",
+      "cost": 1,
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": null,
+    "dissonance": null
    },
    {
     "id": "s5_one_door",
@@ -104699,6 +113899,168 @@
     "dissonance": null
    },
    {
+    "id": "s5_notice_apart",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 2,
+    "scene": "street",
+    "slot": "morning",
+    "next": "早上，街口的告示",
+    "replaces": [
+     "m_demolish"
+    ],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "红纸",
+    "text": "街口贴了张红纸，这一片都在红线里：早点铺、修车铺，还有你俩头一回碰上的那张桌子。",
+    "options": [
+     {
+      "id": "read",
+      "text": "从头看到尾",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "table",
+      "text": "问老板娘那张桌子还要不要",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "work",
+      "text": "转身去上班",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "buy",
+      "text": "打听新楼多少钱一平",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "mind": 0.5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "help",
+      "text": "帮修车铺往外搬东西",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "body": 0.5,
+        "mood": 3,
+        "energy": -8
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "read": {
+      "text": "看到最底下的日子，都掰着手指头算了算。算的不是搬家，是认识了多少年。",
+      "memory": "掰着手指头",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "table": {
+      "text": "桌子不要了。你俩把它翻过来，蹲下去，一人在桌底下敲了敲。",
+      "memory": "翻过来的桌子",
+      "bond": {
+       "sync": 3,
+       "close": 4
+      },
+      "flags": []
+     },
+     "work": {
+      "text": "站牌底下等的不是一趟车。两趟车都来了，都没上，回头又看了一眼。",
+      "memory": "没上的车",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     "help": {
+      "text": "墙上的二胡、门后的打气筒，一样一样抬上车。修车爷爷说，那只小板凳你俩拿走。",
+      "memory": "小板凳",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个早上看见了，一个晚上才看见。第二天红纸让雨打湿了，字还认得清。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
     "id": "s5_notice_shut",
     "kind": "mirror",
     "stage": "middle",
@@ -105637,6 +114999,302 @@
     "dissonance": null
    },
    {
+    "id": "s5_school_names",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 3,
+    "scene": "primary",
+    "slot": "pm",
+    "next": "下午，搬空的小学",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "p_desk_names"
+     ]
+    },
+    "title": "当中那个字",
+    "text": "小学要并校，课桌码在操场上等着拉走。你俩一张一张翻，翻到了：两个名字，当中空着一个字。",
+    "options": [
+     {
+      "id": "photo",
+      "text": "蹲下拍一张",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "carve",
+      "text": "把当中那个字刻上",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "carry",
+      "text": "问能不能搬走",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4,
+        "energy": -6
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "photo": {
+      "text": "照片里是一张桌面。边上多照进来两只手，指着两头。",
+      "memory": "照进来的手",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "carve": {
+      "text": "空了三十来年的那个字，拿钥匙一人刻了一半。收桌子的师傅看了一眼，没问。",
+      "memory": "一人刻一半",
+      "bond": {
+       "sync": 3,
+       "close": 4
+      },
+      "flags": []
+     },
+     "carry": {
+      "text": "师傅说搬吧，都是劈柴。桌子一人抬一头，抬到校门口，才想起没说好往谁家搬。",
+      "memory": "往谁家搬",
+      "bond": {
+       "sync": 3,
+       "close": 4
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个找着了，回头喊人。喊的那会儿，桌子让人搬上了车，摞在最底下。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_school_empty",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 3,
+    "scene": "primary",
+    "slot": "pm",
+    "next": "下午，搬空的小学",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "传达室",
+    "text": "小学要并校，操场上码满了课桌。传达室的大爷早不在了，窗台上还搁着他那只搪瓷缸子。",
+    "options": [
+     {
+      "id": "seat",
+      "text": "找找当年坐哪儿",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "rail",
+      "text": "再拍一回那道铁栏杆",
+      "tags": [
+       "adventure"
+      ],
+      "effects": {
+       "self": {
+        "mood": 5
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "shut",
+      "text": "帮着把大门带上",
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": {
+     "seat": {
+      "text": "坐进去，膝盖顶着桌斗。一个坐左边，一个坐右边，跟那年一样，胳膊肘碰上了。",
+      "memory": "碰上的胳膊肘",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "rail": {
+      "text": "两只巴掌一齐拍上去，嗡的一声。等了一会儿，没有人喊「慢点儿」。",
+      "memory": "嗡的一声",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "shut": {
+      "text": "两扇铁门，一人推一扇。合上了，都把手从栏杆缝里抽出来，锈了一掌心。",
+      "memory": "一掌心的锈",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一个进了教学楼，一个在操场上转。隔着空窗户，看见对方在别人的座位上坐着。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "s5_school_alone",
+    "kind": "solo",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 5,
+    "beat": 3,
+    "scene": "primary",
+    "slot": "pm",
+    "next": "下午，搬空的小学",
+    "replaces": [],
+    "requires": {
+     "alone": true,
+     "flags": [
+      "p_apart"
+     ]
+    },
+    "title": "课桌",
+    "text": "小学要并校，课桌码在操场上。你一张一张看过去，找着了那一张，桌斗里有半块橡皮。",
+    "options": [
+     {
+      "id": "sit",
+      "text": "坐左边，空着右边",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "eraser",
+      "text": "把橡皮揣进兜里",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "go",
+      "text": "摸摸桌面，往外走",
+      "tags": [
+       "solitude"
+      ],
+      "effects": {
+       "self": {
+        "mood": 1
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     }
+    ],
+    "resonance": null,
+    "dissonance": null
+   },
+   {
     "id": "s5_empty_names_shut",
     "kind": "mirror",
     "stage": "middle",
@@ -106421,6 +116079,144 @@
     ],
     "resonance": null,
     "dissonance": null
+   },
+   {
+    "id": "s6_ward_apart_gap",
+    "kind": "mirror",
+    "stage": "middle",
+    "seasons": [],
+    "weight": 1,
+    "where": null,
+    "when": null,
+    "hint": null,
+    "chapter": 6,
+    "beat": 1,
+    "scene": "hospital",
+    "slot": "night",
+    "next": "晚上，医院",
+    "replaces": [],
+    "requires": {
+     "flags": [
+      "p_apart",
+      "fam_rich",
+      "fam_poor"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "p_estranged",
+      "fam_fallen"
+     ]
+    },
+    "title": "一道走廊",
+    "text": "两家老人住进了一层楼。一头是单间，一头住着六个人。夜里你俩都出来，坐在走廊当中。",
+    "options": [
+     {
+      "id": "watch",
+      "text": "在走廊坐到天亮",
+      "tags": [
+       "patient"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3,
+        "energy": -14
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "swap",
+      "text": "去那头看看那家老人",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": 4
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
+     },
+     {
+      "id": "bed",
+      "text": "让护工两头都照应着",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ]
+      },
+      "cost": 6,
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {
+        "energy": 8
+       },
+       "bond": {},
+       "flags": []
+      }
+     },
+     {
+      "id": "porridge",
+      "text": "回去熬粥，多熬一碗",
+      "requires": {
+       "flags": [
+        "fam_poor"
+       ]
+      },
+      "tags": [
+       "responsible"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3,
+        "energy": -8
+       },
+       "other": {
+        "mood": 4
+       },
+       "bond": {},
+       "flags": []
+      }
+     }
+    ],
+    "resonance": {
+     "watch": {
+      "text": "走廊的灯隔一盏亮一盏。护士路过，问是哪床的，两个人指了两头。",
+      "memory": "指了两头",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     "swap": {
+      "text": "单间里太静，老人想听人说话。六人间里太吵，老人说，挺好，热闹。",
+      "memory": "静和热闹",
+      "bond": {
+       "sync": 3,
+       "close": 4
+      },
+      "flags": []
+     }
+    },
+    "dissonance": {
+     "text": "一头的门关着，一头的门关不上。走廊当中那张长椅，前半夜坐过一个，后半夜坐过另一个。",
+     "bond": {
+      "close": 0
+     },
+     "flags": []
+    }
    },
    {
     "id": "s6_ward_gone_shut",

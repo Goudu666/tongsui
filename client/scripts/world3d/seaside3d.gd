@@ -49,6 +49,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_dynamic_details()
 	_era_details()
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(33.4, 0, -1.0), 0.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(33.4, 0, -1.0), 0.0, 1.1]])
 	set_season(season)
 
 
@@ -60,7 +62,6 @@ func _props() -> void:
 	prop("bicycle", Vector3(6.6, 0, -1.2))
 	prop("cat_sit", Vector3(28.6, 0, -0.8), 0.3)
 	prop("crates", Vector3(30.4, 0, -1.0))
-	prop("pots_row", Vector3(33.4, 0, -1.0), 0.0, 1.1)
 	prop("suitcase", Vector3(36.6, 0, -1.0), 0.2)
 
 

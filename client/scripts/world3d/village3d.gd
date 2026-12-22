@@ -37,6 +37,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_country_road()
 	_props()
 	_commit(self)
+	_far_village()
 	_trees()
 	_crops_and_sunflowers()
 	_wild_flowers()
@@ -44,6 +45,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_era_props()
 	_creek_water()
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(13.4, 0, -1.1), 0.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(13.4, 0, -1.1), 0.0, 1.1], ["snowman", Vector3(16.5, 0, -1.15), 0.15], ["snow_heap", Vector3(7.0, 0, -1.25), 0.0, 0.9], ["snow_bank", Vector3(28.4, 0, -1.3)], ["coal_stack", Vector3(14.9, 0, -1.2)]], [[1.0, 15.6, 0.95], [23.0, 17.2, 1.25], [30.0, 37.0, 1.1]])
 	set_season(season)
 
 
@@ -54,7 +57,6 @@ func _props() -> void:
 	prop("cat_sleep", Vector3(9.4, 0, -0.8), 0.2)
 	prop("stool", Vector3(8.4, 0, -0.8))
 	prop("bucket_mop", Vector3(12.4, 0, -1.2))
-	prop("pots_row", Vector3(13.4, 0, -1.1), 0.0, 1.1)
 	prop("crates", Vector3(34.4, 0, -1.2))
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(15.6, 0.0, 0.55), 5, 1.0)
@@ -359,6 +361,22 @@ func _hills_bg() -> void:
 		_tool("hill_b").append_from(rise, 0, Transform3D(Basis.IDENTITY, Vector3(h2[0], -1.2, h2[1])))
 
 
+## 地那头还有人家：几座青瓦房、田埂上一排排钻天杨（夏天绿、秋天黄、冬天光着，杈上有喜鹊窝）
+func _far_village() -> void:
+	var houses := [["far_house", Vector3(-4.0, -0.1, -19.0), 0.12, 0.9], ["far_house", Vector3(18.6, -0.1, -22.0), -0.1, 0.95], ["far_house", Vector3(24.2, -0.1, -23.5), 0.05, 0.85], ["far_house", Vector3(36.0, -0.1, -20.0), -0.14, 0.95]]
+	_props_in(["spring", "summer", "autumn", "winter"], houses)
+	var rows: Array = []
+	for i in 26:
+		if i % 7 == 6:  # 排里缺一棵，才像真的
+			continue
+		rows.append([Vector3(-10.0 + i * 2.1 + _deco.randf_range(-0.3, 0.3), -0.1, -25.0 - (i % 9) * 0.35), _deco.randf_range(-0.4, 0.4), _deco.randf_range(0.8, 1.1)])
+	for g: Array in [["poplar", ["spring", "summer"]], ["poplar_gold", ["autumn"]], ["poplar_bare", ["winter"]]]:
+		var items: Array = []
+		for r: Array in rows:
+			items.append(["poplar_nest" if g[0] == "poplar_bare" and items.size() % 6 == 2 else g[0], r[0], r[1], r[2]])
+		_props_in(g[1], items)
+
+
 # ======================================================================
 # 大槐树、垂柳、丝瓜藤棚顶
 # ======================================================================
@@ -371,9 +389,19 @@ func _trees() -> void:
 	_tree(Vector3(28.5, 0.0, -4.6), 1.08, "willow")
 	_tree(Vector3(23.9, 0.0, -6.4), 1.05, "park")
 	_tree(Vector3(37.2, 0.0, -6.0), 1.25, "park")
-	_hedge(Vector3(10.85, 2.55, -1.8), 3.1, 0.24)
-	_hedge(Vector3(10.85, 2.55, -1.25), 2.9, 0.22)
 	_commit(self)
+	# 丝瓜架子：跟着柳树一样秋天发黄、冬天落光，只剩干藤
+	for h: Array in [[-1.8, 3.1, 0.24], [-1.25, 2.9, 0.22]]:
+		_hedge(Vector3(10.85, 2.55, float(h[0])), float(h[1]), float(h[2]))
+		_foliage[-1][2] = "willow"
+	var dry := Node3D.new()
+	add_child(dry)
+	_begin()
+	for k in 9:
+		var vx := 9.5 + k * 0.34
+		tube("trunk", PackedVector3Array([Vector3(vx, 2.56, -1.95), Vector3(vx + 0.12, 2.63, -1.6), Vector3(vx - 0.06, 2.57, -1.15), Vector3(vx + 0.05, 2.2 - (k % 3) * 0.16, -1.08)]), 0.011, 4)
+	_commit(dry, false)
+	_by_season.append([dry, ["winter"]])
 
 
 # ======================================================================

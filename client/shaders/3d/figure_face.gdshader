@@ -117,13 +117,13 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 		float ia = aa / r.x;
 		// 虹膜四层：外圈墨、上半暗、下半亮、最底下一弯最亮的；瞳孔里再压一圈
 		vec3 deep = iris_dark * 0.75;
-		vec3 iris = mix(iris_light, iris_dark, fill(m.y + 0.04 + 0.16 * abs(m.x), aa));
-		iris = mix(iris, deep, fill(m.y - 0.20 + 0.10 * abs(m.x), aa));
+		vec3 iris = mix(iris_light, iris_dark, fill(m.y - 0.08 + 0.16 * abs(m.x), aa));
+		iris = mix(iris, deep, fill(m.y - 0.27 + 0.10 * abs(m.x), aa));
 		vec2 bow = m / r - vec2(0.0, 0.10);
 		float glow = fill(0.90 - length(bow), aa * 2.0) * fill(length(bow / vec2(0.92, 0.72)) - 0.90, aa * 2.0) * fill(-m.y - 0.02, aa);
 		iris = mix(iris, min(iris_light * 1.55 + 0.16, vec3(1.0)), glow);
-		iris = mix(line_col, iris, fill(d - 0.13, ia));
-		vec2 pu = m / (r * vec2(0.44, 0.50));
+		iris = mix(line_col, iris, fill(d - 0.11, ia));
+		vec2 pu = m / (r * vec2(0.36, 0.43));
 		iris = mix(iris, deep, fill(1.22 - length(pu), ia * 2.0));
 		iris = mix(iris, line_col, fill(1.0 - length(pu), ia * 2.0));
 		// 高光：左上一大片，右下一小点，都是硬边

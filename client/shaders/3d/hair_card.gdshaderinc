@@ -12,6 +12,10 @@ uniform vec3 glow = vec3(0.42, 0.24, 0.20);   // 第二道：光进到头发里�
 uniform vec3 scalp = vec3(0.62, 0.47, 0.42);  // 头缝里露出来的头皮
 uniform float gloss = 70.0;
 uniform vec2 sway = vec2(0.0);
+// 头发往哪垂（头的坐标，长度一）：近根的一截跟得快，发梢慢半拍。由 hair3d.gd 的弹簧喂；头正着不动时就是正下方。
+uniform vec3 hang_near = vec3(0.0, -1.0, 0.0);
+uniform vec3 hang_far = vec3(0.0, -1.0, 0.0);
+const float SPAN = 0.072;                     // UV2.y 的单位合几米（头的半径）
 
 varying vec3 strand;
 varying vec3 across;
@@ -19,8 +23,20 @@ varying vec3 hair_t;
 varying vec3 hair_k;
 
 void vertex() {
-	float k = max(UV2.y, 0.0) * max(UV2.y, 0.0) * 0.10;
+	float far = max(UV2.y, 0.0);                  // 贴头皮的底是负数（透了几成），当零
+	float k = far * far * 0.10;
 	VERTEX.xz += sway * min(k, 1.0);
+	{
+		// 离根 len 米的地方，本来垂在正下方，现在垂到 hang 那边：越往梢偏得越多，贴着头皮的不动
+		float len = far * SPAN;
+		vec3 g = mix(hang_near, hang_far, smoothstep(0.05, 0.30, len));
+		vec3 off = (g - vec3(0.0, -1.0, 0.0)) * len * smoothstep(0.02, 0.16, len);
+		// 往头和脖子里钻的那一份挡掉大半：低头时后脑勺的头发搭在脖子上，两边的滑到脸前
+		vec2 out_dir = normalize(VERTEX.xz + vec2(0.0001));
+		float inward = min(0.0, dot(off.xz, out_dir));
+		off.xz -= out_dir * inward * 0.85;
+		VERTEX += off;
+	}
 	strand = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 	across = normalize(cross(normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), strand));
 	// 太阳投影的时候整个人顺着光往后退一截，自己身上不落碎影（和身子一样）

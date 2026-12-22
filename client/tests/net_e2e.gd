@@ -19,6 +19,8 @@ var phase := "start"
 var reconnects := 0
 var lost := 0
 var t0 := 0.0
+const WALK := 1300.0           ## 十几秒里走得到的远近
+var born := {}                ## 头一份快照里两个人各在哪儿 {role: Vector2}
 var remote_trace: Array = []  ## 对方在我画面上的位置（每帧）
 
 
@@ -99,6 +101,8 @@ func _on_snapshot(d: Dictionary) -> void:
 			world.setup(content, str(d.you), d.names)
 			world.net = net
 			world.move_report.connect(func(p): net.move(p))
+			for r in ["qing", "mei"]:
+				born[r] = Vector2(float(d.life.world.actors[r].x), float(d.life.world.actors[r].y))
 			phase = "life"
 			_play()
 		world.apply_snapshot_actors(d.life.world.actors)
@@ -111,9 +115,14 @@ func _on_world(d: Dictionary) -> void:
 
 
 func _target_of(role: String) -> Vector2:
-	# 两人在楼里碰头，各站一边。横版图里人只左右走：y 是出生那一层的地面，从内容里读，不写死
-	var floor_y := float(content.map.spawn[role][1])
-	return Vector2(1500.0 if role == "qing" else 1720.0, floor_y)
+	# 各自往自己住的那张图中间走，青停在左边、梅停在右边：住对门的就在楼里碰头，投胎投到两处的各走各的（server/src/birth.ts）。
+	# 横版图里人只左右走，y 是出生那一层的地面。都从头一份快照里读，不写死
+	var from: Vector2 = born[role]
+	var mid := 1600.0
+	for sc in content.map.scenes:
+		if from.y >= float(sc.top) and from.y < float(sc.top) + 2000.0:
+			mid = float(sc.width) / 2.0
+	return Vector2(clampf(mid + (-100.0 if role == "qing" else 120.0), from.x - WALK, from.x + WALK), from.y)
 
 
 func _target() -> Vector2:

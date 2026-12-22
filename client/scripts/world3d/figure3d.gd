@@ -26,8 +26,8 @@ const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "met
 
 ## 脸：眼睛多大多高、眉毛多重。照岁数分，男女各一份；街坊用 plain 收掉细节。
 const FACES := {
-	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
-	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
+	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.22, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
+	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.22, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
 	"boy_teen": {"eye_w": 0.232, "eye_h": -0.185, "eye_gap": 0.368, "lid_up": 0.6, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.08, "brow_y": 1.0, "brow_w": 0.18, "brow_slope": 0.26, "nose_h": -0.39, "mouth_w": 0.135, "mouth_h": -0.61},
 	"girl_teen": {"eye_w": 0.244, "eye_h": -0.195, "eye_gap": 0.372, "lid_up": 0.6, "lid_low": 0.44, "tilt": 0.16, "iris_size": 1.14, "brow_y": 1.16, "brow_w": 0.12, "brow_slope": 0.26, "nose_h": -0.385, "mouth_h": -0.6, "mouth_w": 0.12, "lash": 1.0, "blush": 0.22},
 	"boy_young": {"eye_w": 0.208, "eye_h": -0.145, "eye_gap": 0.355, "lid_up": 0.48, "lid_low": 0.36, "tilt": 0.14, "iris_size": 1.0, "brow_y": 0.92, "brow_w": 0.2, "brow_slope": 0.28, "nose_h": -0.39, "mouth_w": 0.155, "mouth_h": -0.61},

@@ -393,7 +393,9 @@ func show_result(e: Dictionary) -> void:
 			else:
 				var other: String = m._other()
 				var ev: Dictionary = m.events_by_id.get(e.events[other], {})
-				m._toast("TA 遇到了「%s」，选了：%s" % [str(ev.get("title", "")), option_text(e.events[other], e.choices[other])])
+				# TA 的选项里写的「对门」「TA」说的是我
+				var picked: String = str(option_text(e.events[other], e.choices[other])).replace("对门", "你").replace("TA", "你")
+				m._toast("TA 遇到了「%s」，选了：%s" % [str(ev.get("title", "")), picked])
 
 
 ## 两个人的结果卡（关口揭晓、默契结算、一二三）：一左一右站着两个人，字在中间。返回往里添字的那一栏。

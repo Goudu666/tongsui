@@ -746,7 +746,7 @@ func _show_title() -> void:
 		return
 	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
 	var first: Button = null
-	for it in [["一个人过 · TA 由电脑陪着", 62, P.QING, lobby.show_solo], ["联机 · 和 TA 一起过一辈子", 62, P.MEI, lobby.show_online],
+	for it in [["一个人过 · 有个同岁的人陪着", 62, P.QING, lobby.show_solo], ["联机 · 和 TA 一起过一辈子", 62, P.MEI, lobby.show_online],
 			["逛河畔里 · 拍照", 46, P.QING, _start_preview], ["人物册", 46, P.MEI, _show_portraits]]:
 		var b := TitleItem.new(it[0], it[1], it[2], col.get_child_count())
 		b.pressed.connect(it[3])

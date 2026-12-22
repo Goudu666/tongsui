@@ -54,6 +54,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 ## Blender 做的街上小件（set3d.prop）
 func _props() -> void:
+	_pole_bulb(Vector3(11.85, 0, -1.4), 3.25, -1.0)
 	prop("scooter", Vector3(1.6, 0, -1.0))
 	prop("crates", Vector3(5.6, 0, -1.1))
 	prop("bicycle", Vector3(6.6, 0, -1.2))

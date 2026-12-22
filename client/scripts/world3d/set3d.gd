@@ -360,13 +360,18 @@ func _merge_batches(merge: Dictionary) -> void:
 		_st[g] = groups[g]
 
 
-## 会动的小东西（critters3d.gd）：地上一小群麻雀（人走近就飞）、花上头的蝴蝶、锅上的热气
+## 会动的小东西（critters3d.gd）：地上一小群麻雀（人走近就飞）、花上头的蝴蝶、夏夜的萤火虫、锅上的热气
 func sparrows(at: Vector3, n := 4, spread := 0.8) -> Node3D:
 	return _critters("sparrow", at, n, spread)
 
 
 func butterflies(at: Vector3, n := 2, spread := 1.0) -> Node3D:
 	return _critters("butterfly", at, n, spread)
+
+
+## 夏天夜里的萤火虫，一群只画一次
+func fireflies(at: Vector3, n := 10, spread := 1.8) -> Node3D:
+	return _critters("firefly", at, n, spread)
 
 
 ## rise：飘多高（米）
@@ -621,6 +626,18 @@ func _lamp_post(at: Vector3, h: float, k: float) -> void:
 	cyl("metal", at, 0.025, 0.02, h, 6)
 	bx("lamp", at.x - 0.08, at.x + 0.08, at.y + h - 0.12, at.y + h, at.z - 0.08, at.z + 0.08)
 	_add_lamp(at + Vector3(0, h - 0.2, 0.2), Color(1.0, 0.8, 0.55), 4.0, 1.4 * k)
+
+
+## 木杆子挑一只白铁罩的灯泡：乡下的地头、海边的沙滩
+func _pole_bulb(at: Vector3, h: float, side := 1.0) -> void:
+	cyl("wood", at, 0.055, 0.042, h, 7)
+	tube("wood", PackedVector3Array([at + Vector3(0, h - 0.12, 0), at + Vector3(side * 0.62, h + 0.02, 0.12)]), 0.024, 5)
+	tube("metal", PackedVector3Array([at + Vector3(0, h - 0.5, 0), at + Vector3(side * 0.34, h - 0.06, 0.06)]), 0.012, 4)
+	var b := at + Vector3(side * 0.56, h - 0.3, 0.12)
+	tube("metal", PackedVector3Array([b + Vector3(0, 0.3, 0), b + Vector3(0, 0.08, 0)]), 0.008, 4)
+	cyl("metal_white", b, 0.17, 0.035, 0.11, 12)
+	cyl("lamp", b + Vector3(0, -0.075, 0), 0.03, 0.045, 0.08, 8)
+	_add_lamp(b + Vector3(0, -0.2, 0.3), Color(1.0, 0.82, 0.54), 7.5, 1.5)
 
 
 func _lamp_wall(at: Vector3) -> void:

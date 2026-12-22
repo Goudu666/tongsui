@@ -60,6 +60,8 @@ func _props() -> void:
 	sparrows(Vector3(24.0, 0.0, 0.5), 4)
 	butterflies(Vector3(12.6, 0.0, 1.5), 3, 1.4)
 	butterflies(Vector3(20.5, 0.0, 1.5), 2)
+	fireflies(Vector3(10.0, 0.0, 1.2), 9, 2.2)
+	fireflies(Vector3(23.0, 0.0, 1.2), 9, 2.2)
 
 
 func _materials() -> void:

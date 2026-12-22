@@ -57,6 +57,10 @@ func _props() -> void:
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(15.6, 0.0, 0.55), 5, 1.0)
 	butterflies(Vector3(19.0, 0.6, -0.9), 3, 1.4)
+	fireflies(Vector3(17.6, 0.3, -1.0), 12, 2.4)
+	fireflies(Vector3(22.4, 0.3, -1.0), 12, 2.4)
+	fireflies(Vector3(28.0, 0.2, -1.2), 8, 1.8)
+	_pole_bulb(Vector3(18.5, 0, -0.85), 2.9)
 
 
 func _materials() -> void:

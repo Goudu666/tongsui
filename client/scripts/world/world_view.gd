@@ -31,8 +31,8 @@ const ACTOR_SCALE := 1.5        ## 横版里人画大一点（精灵表是给俯
 const VIEW_MIN := 900.0         ## 镜头竖着至少看这么高（世界像素）：一层的图，地面在下面五分之四
 const HEAD_ROOM := 430.0        ## 最上一层地面往上留这么多：头、头顶上的字、HUD 那一条
 const FOOT_ROOM := 220.0        ## 最下一层地面往下留这么多：底下的按钮
-const VIEW_3D := 680.0          ## 实时 3D 的图镜头推近一点：人是真比例的，远了看不清脸
-const FOOT_ROOM_3D := 190.0
+const VIEW_3D := 545.0          ## 实时 3D 的图镜头推近一点：人是真比例的，远了看不清脸
+const FOOT_ROOM_3D := 118.0
 
 var map: Dictionary = {}
 var actions: Dictionary = {}
@@ -203,8 +203,9 @@ func _enter_scene(sc: Dictionary) -> void:
 ## 镜头框住这张图：竖着正好装下这一截（3D 的图推近一点）
 func _frame_camera(sc: Dictionary) -> void:
 	var floors: Array = sc.floors
-	var three := stage3d != null and Stage3D.supports(str(sc.get("id", ""))) and floors.size() == 1
-	var bottom := float(floors[-1]) + (FOOT_ROOM_3D if three else FOOT_ROOM)
+	var three := stage3d != null and Stage3D.supports(str(sc.get("id", "")))
+	_cam_floor = _floor_of(sc) if three else -1.0
+	var bottom := (_cam_floor if three else float(floors[-1])) + (FOOT_ROOM_3D if three else FOOT_ROOM)
 	var top := (bottom - VIEW_3D) if three else minf(float(floors[0]) - HEAD_ROOM, bottom - VIEW_MIN)
 	var view := get_viewport_rect().size
 	# 竖着正好装下这一截；横着比这张图还宽的长屏，再放大一点，别露出图外面
@@ -217,6 +218,36 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.position = Vector2(me().position.x if me() != null else 0.0, (top + bottom) / 2.0)
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
+
+
+## 自己站在哪一层（那层地面的 y）：3D 的图镜头只框人这一层，人才够大；楼里爬上楼顶，镜头跟着升上去
+var _cam_floor := -1.0
+const FLOOR_FOLLOW := 5.0  ## 换层时镜头追得多快
+
+func _floor_of(sc: Dictionary) -> float:
+	var floors: Array = sc.floors
+	var y := me().position.y if me() != null else float(floors[-1])
+	var best := float(floors[-1])
+	for f in floors:
+		if absf(float(f) - y) < absf(best - y):
+			best = float(f)
+	return best
+
+
+## 楼里上下楼：镜头的上下边一帧帧挪过去
+func _follow_floor(delta: float) -> void:
+	if _cam_floor < 0.0 or (scene.get("floors", []) as Array).size() < 2:
+		return
+	var want := _floor_of(scene)
+	if absf(want - _cam_floor) < 0.5:
+		return
+	_cam_floor = lerpf(_cam_floor, want, 1.0 - exp(-FLOOR_FOLLOW * delta))
+	if absf(want - _cam_floor) < 0.5:
+		_cam_floor = want
+	var high := float(camera.limit_bottom - camera.limit_top)
+	camera.limit_bottom = int(_cam_floor + FOOT_ROOM_3D)
+	camera.limit_top = int(_cam_floor + FOOT_ROOM_3D - high)
+	camera.position.y = _cam_floor + FOOT_ROOM_3D - high * 0.5
 
 
 ## 取景用世界里真正的镜头，3D 舞台照旧跟它对齐。只挪镜头，不碰两个人的位置。
@@ -467,6 +498,8 @@ func _process(delta: float) -> void:
 			if not other.is_local and not buf.is_empty():
 				other.net_target = buf.sample(render_t)
 	camera.position.x = a.position.x
+	if not _taking_photo:
+		_follow_floor(delta)
 	_enter_scene(scene_at(a.position.y))
 	if _taking_photo:
 		_photo_camera()

@@ -2343,7 +2343,7 @@ func tick(delta: float, cam_x: float) -> void:
 		oc = 1.0 if str(stage.weather) in ["rain", "snow"] else 0.0
 	if stage != null and "world" in stage and stage.world != null and "actors" in stage.world:
 		_theatre.tick(delta, stage.world.actors)
-	var day := clampf(1.0 - nt * 2.4, 0.0, 1.0) * (1.0 - oc * 0.35)
+	var day := 0.0  # 白天屋里靠窗光，不再另打散光
 	for f in _fills:
 		var l: OmniLight3D = f[0]
 		l.visible = day > 0.02 and absf(l.position.x - cam_x) < 13.0

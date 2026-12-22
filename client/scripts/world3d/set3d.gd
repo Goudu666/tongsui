@@ -12,14 +12,16 @@ extends Node3D
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const SURF := preload("res://shaders/3d/surface.gdshader")
 const FOLIAGE := preload("res://shaders/3d/foliage.gdshader")
+const HULL := preload("res://shaders/3d/hull.gdshader")
+const HULL_GROW := preload("res://shaders/3d/hull_grow.gdshader")
 const P := preload("res://scripts/ui/palette.gd")
 
 const FLOOR_H := 3.1  ## 一层多高
 
 ## 材质：名字 → [花纹, 主色, 第二色, 一块多大, 粗糙, 起伏, 脏, 颜色差, 金属]
 const MATS := {
-	"brick": [1, "#93402f", "#b3a693", Vector2(0.24, 0.065), 0.88, 1.0, 0.55, 0.16, 0.0],
-	"brick_dark": [1, "#7a3427", "#a1958a", Vector2(0.24, 0.065), 0.9, 1.0, 0.6, 0.14, 0.0],
+	"brick": [1, "#8e3b32", "#b3a693", Vector2(0.24, 0.065), 0.88, 1.0, 0.55, 0.16, 0.0],
+	"brick_dark": [1, "#6c2c2c", "#a1958a", Vector2(0.24, 0.065), 0.9, 1.0, 0.6, 0.14, 0.0],
 	"brick_grey": [1, "#6f6a64", "#a39c90", Vector2(0.24, 0.065), 0.9, 1.0, 0.5, 0.12, 0.0],
 	"plaster": [6, "#d6c8ab", "#000000", Vector2.ONE, 0.92, 0.7, 0.6, 0.1, 0.0],
 	"plaster_grey": [6, "#aaa498", "#000000", Vector2.ONE, 0.92, 0.7, 0.55, 0.1, 0.0],
@@ -110,6 +112,7 @@ func _mat(key: String) -> Material:
 	if not g.is_empty():
 		m.set_shader_parameter("emit", float(g[0]))
 		m.set_shader_parameter("emit_col", Color(str(g[1])))
+	m.set_shader_parameter("sky_tint", _sky_tint)
 	_apply_dry(m)
 	_mats[key] = m
 	return m
@@ -142,6 +145,103 @@ func _apply_dry(m: Material) -> void:
 
 func _begin() -> void:
 	_st = {}
+	_hull = null
+
+
+# ----------------------------------------------------------------------
+# 描边：人这一层的物件（桌、摊、车、门框、窗框）一圈墨。每件东西加进批次的时候顺手把它胀大一圈放进 _hull，
+# 一批只多画一次。墙、地、远景不描（docs/ART_DIRECTION.md 第 3 节）
+# ----------------------------------------------------------------------
+
+const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
+const HULL_BACK := -4.2      ## 比这儿还靠后的不描
+const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
+	"glass", "glass_far", "shopglass", "tar", "lamp", "water", "trunk"]
+var _hull: SurfaceTool = null
+static var _hull_mat: ShaderMaterial = null
+
+
+func _hull_ok(key: String, z_front: float, size: Vector3) -> bool:
+	if z_front < HULL_BACK or key in NO_HULL or key.begins_with("wall") or key.begins_with("floor") or key.begins_with("facade"):
+		return false
+	# 大片的面（墙、地、楼板）和细得没边的小零件都不描
+	var big := maxf(size.x, maxf(size.y, size.z))
+	var small := minf(size.x, minf(size.y, size.z))
+	return big > 0.07 and not (size.x > 5.0 and size.y > 1.2) and not (size.x > 3.0 and size.z > 1.6 and size.y < 0.12) and small < 2.6
+
+
+func _hull_tool() -> SurfaceTool:
+	if _hull == null:
+		_hull = SurfaceTool.new()
+		_hull.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _hull
+
+
+func _hull_box(key: String, size: Vector3, xf: Transform3D) -> void:
+	if _hull_ok(key, xf.origin.z + size.z * 0.5, size):
+		Kit.box_into(_hull_tool(), size + Vector3.ONE * HULL_W * 2.0, xf)
+
+
+func _hull_mi(parent: Node3D) -> void:
+	if _hull == null:
+		return
+	if _hull_mat == null:
+		_hull_mat = ShaderMaterial.new()
+		_hull_mat.shader = HULL
+	var mi := MeshInstance3D.new()
+	mi.name = "hull"
+	mi.mesh = _hull.commit()
+	mi.material_override = _hull_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	_hull = null
+
+
+## 各张图里零散用 Kit.mat 上色的小东西（不走批次的）：换成同一套料，明暗才跟别的一样是硬边两块；够大的再加一圈描边。
+## 发光的、透明的、绑着别的着色器的不动。stage3d 搭完一张图调一次
+func harden(n: Node = self) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+			var mi := c as MeshInstance3D
+			var m := mi.material_override as StandardMaterial3D
+			if m != null and not m.emission_enabled and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED \
+					and m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and m.albedo_texture == null:
+				mi.material_override = _hard_mat(m, mi)
+		harden(c)
+
+
+var _hard := {}
+
+func _hard_mat(m: StandardMaterial3D, mi: MeshInstance3D) -> Material:
+	var ab := mi.mesh.get_aabb().size * mi.scale
+	var lined := maxf(ab.x, maxf(ab.y, ab.z)) > 0.16 and mi.position.z > HULL_BACK
+	var key := "%s_%s_%s" % [m.albedo_color.to_html(), m.cull_mode, lined]
+	if not _hard.has(key):
+		var h := ShaderMaterial.new()
+		h.shader = SURF
+		h.set_shader_parameter("pattern", 0)
+		h.set_shader_parameter("col_a", m.albedo_color)
+		h.set_shader_parameter("rough", 0.8)
+		h.set_shader_parameter("grime", 0.0)
+		h.set_shader_parameter("sky_tint", _sky_tint)
+		_apply_dry(h)
+		if lined:
+			var line := ShaderMaterial.new()
+			line.shader = HULL_GROW
+			h.next_pass = line
+		_hard[key] = h
+	return _hard[key]
+
+
+## 玻璃上那两刀天光的颜色（stage3d 按时段给）
+func set_sky_tint(c: Color) -> void:
+	_sky_tint = c
+	for m in _mats.values():
+		if m is ShaderMaterial and (m as ShaderMaterial).shader == SURF:
+			(m as ShaderMaterial).set_shader_parameter("sky_tint", c)
+
+
+var _sky_tint := Color(0.42, 0.62, 0.72)
 
 
 func _tool(key: String) -> SurfaceTool:
@@ -164,6 +264,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}
+	_hull_mi(parent)
 
 
 ## 合批：merge 里写着「材质 → 并进哪一批」的那些面，把各自材质的底色乘进顶点色，并成一批，再交给 _commit（一张图少画几十批）。
@@ -203,21 +304,28 @@ func bx(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: 
 	var size := Vector3(absf(x1 - x0), absf(y1 - y0), absf(z1 - z0))
 	if size.x < 0.0005 or size.y < 0.0005 or size.z < 0.0005:
 		return
-	Kit.box_into(_tool(key), size, Transform3D(Basis(), Vector3((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0)), color)
+	var xf := Transform3D(Basis(), Vector3((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0))
+	Kit.box_into(_tool(key), size, xf, color)
+	_hull_box(key, size, xf)
 
 
 ## 盒子：按中心、大小，可绕 Y 转、绕 X 斜
 func bc(key: String, c: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0, color := Color.WHITE) -> void:
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	Kit.box_into(_tool(key), size, Transform3D(b, c), color)
+	_hull_box(key, size, Transform3D(b, c))
 
 
 func cyl(key: String, base: Vector3, r0: float, r1: float, h: float, seg := 10, color := Color.WHITE) -> void:
 	Kit.cyl_into(_tool(key), base, r0, r1, h, seg, color)
+	if _hull_ok(key, base.z + r0, Vector3(r0 * 2.0, h, r0 * 2.0)):
+		Kit.cyl_into(_hull_tool(), base - Vector3(0, HULL_W, 0), r0 + HULL_W, r1 + HULL_W, h + HULL_W * 2.0, seg)
 
 
 func tube(key: String, pts: PackedVector3Array, r: float, seg := 6, r_end := -1.0) -> void:
 	Kit.tube_into(_tool(key), pts, r, seg, r_end)
+	if r > 0.011 and pts.size() > 1 and _hull_ok(key, pts[0].z + r, Vector3(r * 2.0, r * 2.0, 0.5)):
+		Kit.tube_into(_hull_tool(), pts, r + HULL_W * 0.8, seg, -1.0 if r_end < 0.0 else r_end + HULL_W * 0.8)
 
 
 ## 一堵有窗洞的墙：墙面在 z（前脸），往里厚 thick；holes 是 Rect2(x, y, w, h)。
@@ -435,7 +543,7 @@ func _add_lamp(at: Vector3, col: Color, rng: float, energy: float, day := 0.0) -
 	l.position = at
 	l.light_color = col
 	l.omni_range = rng
-	l.omni_attenuation = 1.3
+	l.omni_attenuation = 0.85  # 圈有多大由 range 定，圈里一样亮（set_light.gdshaderinc 的 lamp_lit 切硬边）
 	l.light_energy = energy
 	l.set_meta("energy", energy)
 	l.set_meta("day", day)
@@ -503,9 +611,8 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for c in clumps:
 		var r: float = (float(c[1]) + _rng.randf() * 0.2) * s * (0.85 if kind == "willow" else 1.0)
-		var e := Kit.ellipsoid(Vector3(r * 1.1, r * (1.35 if kind == "willow" else 0.82), r), 12, 8)
 		var off: Vector3 = (c[0] as Vector3) - at + (Vector3(0, -0.6 * s, 0) if kind == "willow" else Vector3.ZERO)
-		st.append_from(e, 0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), off))
+		_crown(st, off, Vector3(r * 1.1, r * (1.35 if kind == "willow" else 0.82), r), 26, 0.62 * s)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
@@ -513,12 +620,42 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	_foliage.append([holder, mat, kind])
 
 
+## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
+func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) -> void:
+	st.append_from(Kit.ellipsoid(r * 0.86, 10, 7), 0, Transform3D(Basis(), c))
+	for i in cards:
+		# 撒在朝镜头的大半个球面上
+		var v := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.9, 1.0), _rng.randf_range(-0.25, 1.0))
+		if v.length_squared() < 0.02:
+			continue
+		v = v.normalized()
+		var at := c + Vector3(v.x * r.x, v.y * r.y, v.z * r.z) * _rng.randf_range(0.86, 1.06)
+		# 片子大致朝镜头，叶尖朝外
+		var up := Vector3(v.x, v.y + 0.12, 0.0)
+		up = up.normalized() if up.length_squared() > 0.01 else Vector3.UP
+		up = up.rotated(Vector3.BACK, _rng.randf_range(-0.7, 0.7))
+		var right := up.cross(Vector3(v.x * 0.35, v.y * 0.35, 1.0).normalized()).normalized()
+		var h := size * _rng.randf_range(0.42, 0.62)
+		var n := Vector3(v.x / r.x, v.y / r.y, v.z / r.z).normalized()
+		var tint := Color(_rng.randf(), 0, 0)
+		var q := [at - right * h - up * h, at + right * h - up * h, at + right * h + up * h, at - right * h + up * h]
+		var uv := [Vector2(2, 0), Vector2(3, 0), Vector2(3, 1), Vector2(2, 1)]
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_color(tint)
+			st.set_normal(n)
+			st.set_uv(uv[k])
+			st.add_vertex(q[k])
+
+
 func _hedge(at: Vector3, w: float, h: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("sway", 0.2)
 	var mi := MeshInstance3D.new()
-	mi.mesh = Kit.ellipsoid(Vector3(w / 2.0, h, 0.4), 18, 8)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_crown(st, Vector3.ZERO, Vector3(w / 2.0, h, 0.4), int(18.0 * maxf(w, 1.0)), 0.42)
+	mi.mesh = st.commit()
 	mi.material_override = mat
 	mi.position = at
 	add_child(mi)
@@ -542,11 +679,12 @@ func set_look(p_look: String) -> void:
 
 
 func set_season(season: String) -> void:
+	# 场景比人低一档饱和：叶子的暗面靠墨绿，亮面是一块平的
 	var cols := {
-		"spring": [Color("#418568"), Color("#97b85d")],
-		"summer": [Color("#1f594c"), Color("#79a740")],
-		"autumn": [Color("#ad532e"), Color("#dba444")],
-		"winter": [Color("#6b6a4e"), Color("#8a8763")],
+		"spring": [Color("#3f6b58"), Color("#9db368")],
+		"summer": [Color("#274f48"), Color("#6f9450")],
+		"autumn": [Color("#7c3f38"), Color("#d6963f")],
+		"winter": [Color("#4c4a48"), Color("#7c776a")],
 	}
 	var c: Array = cols.get(season, cols.summer)
 	for f in _foliage:
@@ -558,8 +696,8 @@ func set_season(season: String) -> void:
 			a = a.darkened(0.13)
 			b = b.lightened(0.07)
 		if kind == "hedge":
-			a = Color("#22563c")
-			b = Color("#628a4c")
+			a = Color("#24463f")
+			b = Color("#5a7d4a")
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
 		(f[0] as Node3D).visible = season != "winter" or kind == "hedge"

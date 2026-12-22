@@ -235,3 +235,27 @@ function seek(a, b, from = 1) {
     console.log("✓ 投胎页：两个人各是几等人家、住哪儿，快照里都有");
   }
 }
+
+// ---------- 走到了哪一等 ----------
+{
+  const s = begin(born(5));
+  const at = (money, flags, died) => G("birthLater")(C, { money, flags, diedAtAge: died });
+  assert.equal(at(0, [], 80), 0);
+  assert.equal(at(C.birth.tiers[3].worth, [], 80), 3, "正好够着就算");
+  assert.equal(at(C.birth.tiers[4].worth - C.birth.later.assets.home_own, ["home_own"], 80), 4, "房子也是家底");
+  assert.equal(at(9999, [], C.birth.later.minAge - 1), null, "走得早的不论");
+  assert.equal(at(9999, [], null), null, "还在的不论");
+  const from = G("birthView")(s, C, "qing");
+  for (const t of C.birth.tiers) {
+    const line = G("birthLaterText")(s, C, "qing", t.tier);
+    assert.ok(line.includes(from.place) && line.includes(t.name) && !line.includes("{"), line);
+  }
+  // 整个一世走完，结局里带着
+  for (const r of ROLES) Object.assign(s.persons[r], { alive: false, diedAtAge: 80, money: 0 });
+  assert.deepEqual({ ...G("lifeEnding")(s, C).later }, { qing: 0, mei: 0 });
+  const two = C.endings.pair.find((e) => e.apart && e.apart.text), told = (life) => G("lifeEndingText")(life, C, { pair: two.id, lives: G("lifeEnding")(s, C).lives });
+  let apart = null; for (let k = 1; !apart; k++) { const x = begin(born(k)); if (!G("birthNextDoor")(x)) apart = x; }
+  assert.ok(told(apart).includes(two.apart.text) && !told(apart).includes(two.text), "不住一处的结局用另一份字");
+  assert.ok(told(begin(G("lifeCreate")(5, C))).includes(two.text), "真对门的照旧");
+  console.log("✓ 走到了哪一等：钱加房子，够得着哪等是哪等；走得早的不论；结局里有那一句");
+}

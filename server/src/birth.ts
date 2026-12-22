@@ -20,11 +20,18 @@ interface BirthTier {
   place: string;
   line: string;
   weight: number;
+  worth: number;
   wake: Partial<Needs>;
   allowance: { [stage: string]: number };
 }
 
-interface Content { birth: { tiers: BirthTier[] } }
+/** 走的时候落到哪一等（birth.yaml 的 later） */
+interface BirthLater { minAge: number; assets: { [flag: string]: number }; lines: { [move: string]: string } }
+interface Content { birth: { tiers: BirthTier[]; later: BirthLater } }
+interface EndingResult {
+  /** 走的时候的家境是第几等（0~4）。走得早的不论，没有这个人；老存档整个没有 */
+  later?: { [R in Role]?: number };
+}
 interface Family { tier: number }
 interface Scene {
   /** 这张图是某一等人家住的地方 */
@@ -165,6 +172,22 @@ function birthMorning(s: LifeState, c: Content, role: Role) {
   lifeApplySelf(p, t.wake);
   var give = t.allowance[now.stage] || 0;
   if (give && !lifeHasFlag(p, "fam_cut")) p.money = Math.round((p.money + give) * 10) / 10;
+}
+
+/** 走的时候落到哪一等：兜里的钱加上房子，够得着哪一等的 worth 就是哪一等。走得早的不论 */
+function birthLater(c: Content, p: Person): number | null {
+  var l = c.birth.later, worth = p.money, t = 0;
+  if (p.diedAtAge === null || p.diedAtAge < l.minAge) return null;
+  for (var f in l.assets) if (lifeHasFlag(p, f)) worth += l.assets[f];
+  for (var i = 0; i < c.birth.tiers.length; i++) if (worth >= c.birth.tiers[i].worth) t = c.birth.tiers[i].tier;
+  return t;
+}
+
+/** 结局那段字里的一句：生在哪儿，走到了哪一等 */
+function birthLaterText(s: LifeState, c: Content, role: Role, later: number): string {
+  var from = birthView(s, c, role), d = later - from.tier;
+  var line = c.birth.later.lines[d >= 2 ? "far_up" : d === 1 ? "up" : d === 0 ? "same" : d === -1 ? "down" : "far_down"];
+  return line.split("{place}").join(from.place).split("{now}").join(c.birth.tiers[later].name);
 }
 
 /** 投胎页上头那一条（SNAPSHOT 的 rolls[role].home）：几等人家、住哪儿、家里什么样 */

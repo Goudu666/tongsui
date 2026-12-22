@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "8ff10b01194c",
+ "version": "d2d7facc7ac3",
  "events": [
   {
    "id": "m_rise",
@@ -114294,6 +114294,7 @@ var CONTENT: Content = {
     "place": "大杂院",
     "line": "一间小房住一家人，下雨天拿盆接水。",
     "weight": 15,
+    "worth": 0,
     "wake": {
      "hunger": -14,
      "energy": -4
@@ -114308,6 +114309,7 @@ var CONTENT: Content = {
     "place": "筒子楼",
     "line": "一层二十户，做饭在楼道，洗脸排队。",
     "weight": 24,
+    "worth": 120,
     "wake": {
      "hunger": -5
     },
@@ -114321,6 +114323,7 @@ var CONTENT: Content = {
     "place": "河畔里老楼",
     "line": "三楼两间屋，饿不着，也不敢乱花。",
     "weight": 30,
+    "worth": 200,
     "wake": {},
     "allowance": {}
    },
@@ -114332,6 +114335,7 @@ var CONTENT: Content = {
     "place": "单位大院",
     "line": "门口有人站岗，家里有暖气有电话。",
     "weight": 20,
+    "worth": 310,
     "wake": {
      "mood": 2
     },
@@ -114348,6 +114352,7 @@ var CONTENT: Content = {
     "place": "小洋楼",
     "line": "三层小楼带花园，做饭的阿姨先叫你吃。",
     "weight": 11,
+    "worth": 440,
     "wake": {
      "mood": 4,
      "energy": 4
@@ -114358,6 +114363,20 @@ var CONTENT: Content = {
      "young": 4
     }
    }
-  ]
+  ],
+  "later": {
+   "minAge": 45,
+   "assets": {
+    "home_own": 200,
+    "home_fixed": 40
+   },
+   "lines": {
+    "far_up": "生在{place}，一步一步走到了{now}。",
+    "up": "生在{place}，日子比爸妈那辈宽了一截，算得上{now}。",
+    "same": "生在{place}，过的还是{now}的日子。",
+    "down": "生在{place}，后来的日子紧了一截，落到了{now}。",
+    "far_down": "生在{place}，家底散了，老了只剩{now}。"
+   }
+  }
  }
 };

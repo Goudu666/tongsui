@@ -81,7 +81,7 @@ static func fit(base: Dictionary, abode: Variant, me := "") -> Dictionary:
 	if me != "" and home_of(abode, me) == YARD:
 		out.events = (out.get("events", []) as Array).map(func(ev): return _reword(ev, YARD_RULES) if _indoors(ev) else ev)
 	if out.has("map"):
-		out.map = _fit_map(out.map, abode)
+		out.map = _fit_map(out.map, abode, me)
 	return out
 
 
@@ -170,7 +170,7 @@ static func _reword(v: Variant, rules: Array = RULES) -> Variant:
 	return v
 
 
-static func _fit_map(map: Dictionary, abode: Variant) -> Dictionary:
+static func _fit_map(map: Dictionary, abode: Variant, me := "") -> Dictionary:
 	var homes := {}  # 是人家的图 -> 谁住这儿
 	for sc in map.get("scenes", []):
 		if bool(sc.get("home", false)):
@@ -191,7 +191,13 @@ static func _fit_map(map: Dictionary, abode: Variant) -> Dictionary:
 	out.spots = map.get("spots", []).filter(func(sp): return not shut.has(str(sp.get("zone", ""))))
 	out.exits = map.get("exits", []).filter(func(ex):
 		var who: Variant = homes.get(str(ex.get("to", "")))
-		return who == null or not (who as Array).is_empty())
+		return who == null or not (who as Array).is_empty()).map(func(ex):
+		var who: Variant = homes.get(str(ex.get("to", "")))
+		if me == "" or who == null or (who as Array).size() != 1:
+			return ex
+		var sign: Dictionary = ex.duplicate()  # 这一家只住一个人：路牌写谁的家，比写哪栋楼好认
+		sign.label = "回家" if (who as Array)[0] == me else "去TA家"
+		return sign)
 	var spawn: Dictionary = map.get("spawn", {}).duplicate()
 	for r in spawn:
 		var bed := _bed(out, home_of(abode, r), r)

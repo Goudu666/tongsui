@@ -153,7 +153,7 @@ interface PairEnding {
   id: string;
   title: string;
   text: string;
-  /** 两个人不住一处时整段换成这一份（客户端 world/near.gd） */
+  /** 两个人不住一处时整段换成这一份（结局那段字在 sim.ts，图鉴和一生小结在客户端 ui/near.gd） */
   apart?: { title?: string; text: string };
   requires: {
     flags?: string[];

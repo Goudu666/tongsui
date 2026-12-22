@@ -617,6 +617,7 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 ## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
 func show_wish(e: Dictionary) -> void:
 	m._open_modal()
+	m._stand([[m.my_role, "idle"]])
 	m._keep_result()
 	WishCard.build(m.modal_body, e, m.my_role)
 	m._gap(m.modal_body, 4)

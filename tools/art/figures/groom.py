@@ -809,22 +809,31 @@ BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130
 
 def boy_tousled(sc, seed=3):
     """小满：成束的碎短发。"""
-    g = Groom(sc, None, seed)
+    g = Groom(sc, hairline(front=44, temple=32, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
+    r = g.r
+    # 底：贴头皮的一层，后脑和耳朵上头的发束之间不露头皮
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 76, 100, 122, 180], [9, 10, 13, 9, 9, 13, 14]))
+    # 后颈、后脑垫两排短的，借来的那一层底下就是实的
+    for top, end, off, w, lift, row in ((6, -46, .10, .19, .10, np.arange(126, 236, 13)), (34, -20, .15, .24, .09, np.arange(98, 264, 17))):
+        for a in row:
+            j = r.uniform(-4, 4, 5)
+            g.lock(g.path([(a, top, .02), (a + j[0], top - (top - end) * .22, off * .8), (a + j[1], (top + end) / 2, off), (a + j[2], end + (top - end) * .2 + j[3], off * .8), (a + j[2] * 1.5, end + j[3], off * .6)]), w, lift=lift, flick=r.uniform(-.12, .12), layer=.3, split=1, stray=1, ao=.85)
     g.borrow([k for k in BOY if k < 67 and k != 23], split=2, stray=2)
     g.borrow([k for k in BOY if k >= 67], split=0, stray=0, ao=.8)
     # 头顶正中原来是个凹口，几束短的横过去盖上，顺便支出一点，剪影不圆
     for a, e, h, w, fl in ((-28, 66, .33, .17, -.10), (24, 70, .33, .15, .12), (-75, 72, .33, .15, -.08), (150, 66, .36, .15, .10)):
-        g.lock(g.path([(170, 80, .20), (a, 89 if abs(a) < 90 else 80, .30), (a, e + 6, h), (a, e - 14, h * .95), (a + fl * 40, e - 34, h * .86)], clear=.12), w, belly=.5, tip=.72, flick=fl, layer=.6, split=2, stray=2)
+        g.lock(g.path([(170, 80, .20), (a, 89 if abs(a) < 90 else 80, .22), (a, e + 6, h * .9), (a, e - 14, h * .95), (a + fl * 40, e - 34, h * .86)], clear=.12), w, belly=.5, tip=.72, flick=fl, layer=.6, split=2, stray=2)
     return g.done()
 
 
 def girl_lob(sc, seed=5):
     """阿蘅二十来岁：两千年前后时兴的外翘中长发（flipped-out lob）。刘海成束往她右边斜，两鬓各一束长的收着脸；
     身后顺着后脑下来，到脖子收进去，齐肩的地方一束束往外翘；她左边别到耳后，两根红发卡交叉别着。"""
-    g = Groom(sc, None, seed)
+    g = Groom(sc, hairline(front=46, temple=36, burn=2, ear=8, nape=-34), seed)
     g.crowd = 90.0
     r = g.r
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 11, 12, 10, 10]))
 
     def bell(waist, flip, low, start=.70):
         """钟形：耳朵以下往脖子收，梢头翘出去。waist 收到离轴心多远，flip 翘多少。"""
@@ -859,114 +868,6 @@ def round_(az, y, k=1.0, back=0.0):
     """垂下来的头发在头外头绕一圈的哪个位置：az 朝哪边，y 多高，k 离轴心多远。"""
     a = np.radians(az)
     return (1.03 * k * float(np.sin(a)), y, -.12 + 1.09 * k * float(np.cos(a)) + back, 1)
-
-
-def boy_shag(sc, seed=3, front=47, long=1.0):
-    """小满二十来岁：碎长的层次头（layered shag）。发旋在头顶偏后，发束往四面放射，一排压一排；
-    刘海是五六束大小不一的尖束，中间岔开一道缝露出眉心；鬓角收成一个尖，后颈一圈往外翘，头顶有几束支起来，剪影不圆。"""
-    g = Groom(sc, hairline(front=front, temple=34, burn=-14, ear=6, nape=-36), seed)
-    r = g.r
-    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 76, 100, 122, 180], [9, 10, 13, 9, 9, 13, 14]))
-    W = (172, 74)  # 发旋
-    j = lambda k: r.uniform(-k, k)
-
-    def fall(a, top, end, off, w, **k):
-        """从发旋那边出来，顺着 az=a 往下，梢头停在 end 度。off 中段垫多高。"""
-        b = a + j(5)
-        mid = (top + end) / 2
-        g.lock(g.path([(a, top, .02), (a + j(3), top - (top - end) * .22, off * .8), (b, mid, off), (b + j(4), end + (top - end) * .2, off * .8), (b + j(6), end, off * .55)]), w, **k)
-    # 从下往上一排排盖：后颈、后脑、两侧
-    for a in np.arange(112, 250, 15):
-        fall(a, 8, -44 - 6 * abs(np.cos(np.radians(a))) + j(4), .11, .19, lift=.10, flick=j(.12), layer=.3, split=1, stray=1)
-    for a in np.arange(104, 262, 17):
-        fall(a, 34, -16 + j(6), .17, .24, lift=.09, flick=j(.14), layer=.4)
-    for a in np.arange(98, 270, 21):
-        fall(a, 60, 8 + j(7), .22, .28, lift=.10, flick=j(.16), layer=.5)
-    # 两侧盖过耳朵上沿，鬓角一束尖的
-    for sd in (1, -1):
-        for a, top, end, off, w, fl in ((101, 46, -2, .16, .20, -.10), (90, 46, 0, .17, .20, .08), (79, 44, -8, .15, .19, -.05), (70, 42, -26, .12, .145, .02)):
-            fall(a * sd, top, end * long, off, w, lift=.05, flick=fl * sd, layer=.45)
-        for a, top, end, off, w, fl in ((96, 66, 16, .23, .25, .10), (76, 66, 10, .22, .24, -.10)):
-            fall(a * sd, top, end, off, w, lift=.07, flick=fl * sd, layer=.55)
-    # 头顶：从发旋往前后铺开，梢头支起来一点
-    for a in np.arange(110, 250, 28):
-        g.lock(g.path([(W[0], 86, .03), (a, 78, .20), (a + j(6), 62, .28), (a + j(8), 42 + j(5), .26)]), .27, lift=.12, flick=j(.2), layer=.6)
-    for sd in (1, -1):
-        g.lock(g.path([(W[0], 84, .03), (100 * sd, 84, .20), (84 * sd, 66, .29), (80 * sd, 44, .27), (80 * sd, 30, .22)]), .27, lift=.08, flick=-.12 * sd, layer=.65)
-        g.lock(g.path([(W[0], 84, .03), (60 * sd, 84, .21), (60 * sd, 66, .30), (62 * sd, 42, .27), (66 * sd, 22, .19), (68 * sd, 8, .13)]), .25, lift=.05, flick=.10 * sd, layer=.7)
-    # 刘海：左边（他的）三束往外，右边三束斜扫过额头，中间岔一道
-    F = [  # 根、拱起来的最高处、额头、梢头，半宽，甩
-        ((30, 80), (40, 64, .30), (44, 40, .29), (47, 18, .21), (50, -6, .14), .20, .06),
-        ((14, 80), (22, 64, .32), (27, 42, .33), (31, 22, .26), (33, 2, .18), .20, .08),
-        ((-4, 80), (4, 64, .33), (8, 44, .36), (13, 26, .29), (17, 9, .21), .16, .09),
-        ((-16, 80), (-10, 64, .33), (-7, 43, .36), (-10, 22, .28), (-17, 0, .19), .21, -.10),
-        ((-32, 80), (-26, 64, .32), (-27, 42, .32), (-33, 21, .25), (-39, -4, .17), .20, -.08),
-        ((-50, 80), (-43, 63, .29), (-46, 40, .27), (-52, 18, .19), (-57, -10, .13), .19, -.05)]
-    for b, c, d, e, f, w, fl in F:
-        g.lock(g.path([(b[0], b[1], .03), c, d, e, (f[0], f[1] * long, f[2])], clear=.09), w, belly=.55, tip=.72, flick=fl, layer=.75, split=2, stray=3)
-    # 压在上头的两三束短的，刘海才有前后
-    for b, c, d, e, w, fl in (((6, 82), (14, 68, .37), (18, 48, .40), (24, 30, .33), .13, .12), ((-24, 82), (-18, 68, .37), (-18, 48, .40), (-25, 28, .32), .14, -.12), ((-60, 80), (-56, 66, .34), (-58, 46, .33), (-64, 26, .24), .15, -.08)):
-        g.lock(g.path([(b[0], b[1], .06), c, d, e], clear=.12), w, belly=.5, tip=.72, flick=fl, layer=.9, split=1, stray=2)
-    # 头顶支棱起来的几束，破一破圆
-    for a, e, h, w, fl in ((150, 70, .42, .13, .10), (-140, 66, .40, .13, -.12), (-60, 78, .40, .11, -.10), (40, 78, .42, .12, .12), (-172, 58, .38, .13, .08)):
-        g.lock(g.path([(W[0], 82, .10), (a, e + 8, .26), (a, e - 8, h * .85), (a, e - 24, h)]), w, tip=.7, flick=fl, lift=.05, layer=.9, split=1, stray=1)
-    fuzz(g, 90, lambda az, el: np.stack([np.sign(az + 5) * .5, np.full(len(az), -.6), np.full(len(az), .2)], 1), lo=.10, hi=.22, band=6, side=62)
-    return g.done()
-
-
-def girl_flip(sc, seed=5, long=1.0):
-    """阿蘅二十来岁：两千年前后时兴的外翘中长发（flipped-out lob）。偏分，头顶蓬起来；刘海是斜着扫过去的几大束；
-    两鬓各一束长的收着脸（姬发式的鬓角，剪成斜尖）；身后几层，外层到下巴、里层到锁骨，梢头一束束往外翘。"""
-    g = Groom(sc, hairline(front=48, temple=36, burn=-4, ear=4, nape=-36), seed)
-    r = g.r
-    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 11, 12, 10, 10]))
-    p = 14  # 分缝在她左边
-    g.seam([(p, 51), (p, 62), (p + 1, 72), (p + 8, 82)], .020)
-    j = lambda k: r.uniform(-k, k)
-
-    def drop(a, top, y, k, flip, w, bulge=.20, **o):
-        """从分缝旁边出来盖过头顶，顺着 az=a 垂到 y，梢头翘出去 flip。"""
-        q = [(p + (a - p) * .10 if abs(a) < 120 else a, top, .03), (a * .55 + p * .45 if abs(a) < 120 else a, min(top, 78) - 4, bulge * .85), (a, 50 if top > 60 else top - 12, bulge), (a, 22 if top > 40 else top - 26, bulge)]
-        y0 = -.38
-        n = max(2, int((y0 - y) / .42))
-        for i, h in enumerate(np.linspace(y0, y, n + 1)):
-            f = i / n
-            q.append(round_(a + j(2), float(h), 1.06 - (1.06 - k) * float(ss(0, .75, f)) + flip * float(ss(.70, 1, f)) ** 1.5))
-        g.lock(g.path(q, 20), w, belly=.55, layer=o.pop("layer", .5), **o)
-    # 里层：到锁骨，压得住，翘得少
-    for a in np.arange(84, 280, 14):
-        drop(a, 30, -1.98 * long + j(.10), .88, .20, .24, .13, layer=.25, split=1, stray=1, flick=j(.16), ao=.85)
-    # 中层
-    for a in np.arange(86, 278, 16):
-        drop(a, 60, -1.66 * long + j(.09), .94, .34, .27, .19, layer=.45, split=2, stray=2, flick=j(.18))
-    # 外层：到下巴，翘得最开
-    for a in np.arange(94, 270, 19.5):
-        drop(a, 84, -1.24 * long + j(.09), 1.00, .34, .30, .25, layer=.6, split=2, stray=2, flick=j(.18))
-    # 两侧：她左边别到耳后，右边盖着半只耳朵
-    for a, y, k, fl, w in ((-98, -1.30, 1.0, .30, .25), (-84, -1.48, .98, .22, .22)):
-        drop(a, 74, y * long, k, fl, w, .23, layer=.65, flick=-.06)
-    for a, y, k, fl, w in ((104, -1.36, 1.02, .30, .24),):
-        drop(a, 74, y * long, k, fl, w, .20, layer=.65, flick=.06)
-    # 鬓角那束长的：从鬓角下来，贴着颧骨，到下巴收成斜尖
-    g.lock(g.path([(p - 8, 66, .04), (-30, 62, .22), (-58, 42, .24), (-70, 16, .20), (-.93, -.42, .42, 1), (-.90, -.86, .46, 1), (-.80, -1.36, .56, 1)], 20), .20, belly=.6, tip=.75, layer=.8, flick=.06, split=2, stray=3)
-    g.lock(g.path([(p + 6, 66, .04), (34, 60, .20), (58, 40, .21), (69, 14, .17), (.88, -.46, .44, 1), (.86, -.90, .48, 1), (.76, -1.34, .58, 1)], 20), .165, belly=.6, tip=.75, layer=.8, flick=-.05, split=2, stray=3)
-    # 刘海：从分缝起，拱起来，一束压一束往她右边扫
-    F = [((p - 1, 54), (4, 58, .24), (-3, 42, .31), (-6, 24, .26), (-10, 9, .18), .15, -.05),
-         ((p - 1, 58), (-3, 63, .27), (-14, 45, .32), (-20, 24, .26), (-27, 5, .17), .19, -.07),
-         ((p - 2, 62), (-10, 67, .28), (-28, 49, .31), (-36, 26, .24), (-44, 1, .15), .20, -.08),
-         ((p - 2, 66), (-20, 70, .28), (-42, 52, .29), (-52, 28, .22), (-60, -6, .14), .20, -.06),
-         ((p + 1, 54), (20, 57, .22), (27, 42, .28), (32, 25, .23), (39, 7, .16), .15, .07),
-         ((p + 1, 60), (26, 62, .25), (39, 46, .28), (47, 25, .21), (55, -3, .14), .18, .06)]
-    for b, c, d, e, f, w, fl in F:
-        g.lock(g.path([(b[0], b[1], .03), c, d, e, f], clear=.08), w, belly=.55, tip=.72, flick=fl, layer=.8, split=2, stray=3)
-    g.lock(g.path([(p - 2, 60, .06), (-6, 66, .33), (-20, 47, .37), (-27, 29, .30)], clear=.12), .12, belly=.5, tip=.7, flick=-.10, layer=.95, split=1, stray=2)
-    # 头顶那层：把分缝两边拱起来
-    for a, y, w in ((-62, 20, .27), (-88, 26, .28), (62, 20, .24), (90, 26, .27)):
-        g.lock(g.path([(p + (3 if a > 0 else -3), 74, .03), (a * .6, 76, .24), (a, 56, .28), (a, 36, .26), (a, y - 12, .23)]), w, belly=.5, layer=.7, lift=.02, split=2, stray=2)
-    for a in (118, 150, 180, -150, -118):
-        g.lock(g.path([(p + 10, 84, .03), (a, 80, .20), (a, 62, .28), (a + j(4), 40, .28), (a + j(5), 14, .26)]), .30, belly=.5, layer=.7, lift=.04, flick=j(.1), split=2, stray=2)
-    fuzz(g, 90, lambda az, el: np.stack([np.sign(az - p) * .9, np.full(len(az), .3), np.full(len(az), .1)], 1), lo=.10, hi=.22, band=6, side=55)
-    return g.done()
 
 
 def girl_bun(sc, seed=5, low=-.24, size=.46, part=9, brow=0):

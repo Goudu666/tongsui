@@ -145,6 +145,9 @@ def bind(m, pieces, b, names):
             free = w[:, lower].sum(1)
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
+        elif n.startswith("hairpin"):
+            w = np.zeros((len(x), len(names)), np.float32)
+            w[:, names.index("head")] = 1
         elif n.startswith(("armhole", "strap", "vee", "zip", "bib", "placket", "frog", "hemband", "belt", "shirtcollar")) and done:
             v, w0 = [np.vstack([q[a] for q in done.values()]) for a in (0, 1)]  # 缝在布上的小件跟着那块布走，不自己去找皮
             e, q = cKDTree(v).query(x, k=6)
@@ -153,12 +156,12 @@ def bind(m, pieces, b, names):
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
-            if n in ("skirt", "waistband"):  # 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
+            if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces):  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
                 left = ss(-.05, .05, x[:, 0])
                 w[:, lower] = 0
                 # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
-                go = .36 + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                go = (.36 if b.get("child") else .78 - .28 * ss(J["th_l"][1], J["kn_l"][1], x[:, 1])) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
                 w[:, names.index("th_l")] = go * leg * left
                 w[:, names.index("th_r")] = go * leg * (1 - left)
                 w[:, names.index("hips")] += (1 - go) * leg

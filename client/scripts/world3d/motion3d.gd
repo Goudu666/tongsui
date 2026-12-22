@@ -96,7 +96,7 @@ var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有�
 
 const EXPR := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "flush", "tear"]
 
-## 手型：[食指根, 食指尖, 张开, 三指根, 三指尖, 拇指收拢, 拇指弯]，弧度。食指和另外三指永远不是一个弯度。
+## 手型：[食指根, 食指尖, 张开, 三指根, 三指尖, 拇指收拢, 拇指弯, 中指跟着食指伸几分]，弧度，末一个可以不写。食指和另外三指永远不是一个弯度。
 const GRIPS := {
 	"relax": [0.20, 0.32, 0.03, 0.42, 0.58, 0.30, 0.22],
 	"open": [-0.10, 0.02, 0.16, -0.06, 0.06, -0.20, -0.05],
@@ -109,7 +109,7 @@ const GRIPS := {
 	"drape": [0.30, 0.42, 0.04, 0.42, 0.52, 0.22, 0.20],
 	"tap": [0.42, 0.62, 0.05, 0.50, 0.70, 0.25, 0.25],
 	"soft": [0.10, 0.22, 0.05, 0.38, 0.50, 0.18, 0.18],
-	"two": [0.02, 0.05, 0.03, 0.70, 0.85, 0.70, 0.50],
+	"two": [0.02, 0.05, 0.03, 1.20, 1.40, 0.80, 0.70, 1.0],
 }
 ## 五根手指的手另有几套：捏东西时拇指肚要真贴上食指肚
 const GRIPS_FIVE := {
@@ -484,7 +484,7 @@ func _grips(p: Dictionary) -> void:
 		var tap: Vector2 = p.get("tap_" + n, Vector2.ZERO)
 		p["gi0_" + n] = Vector3(g[0] + tap.x, g[1], g[2])
 		p["gi1_" + n] = Vector3(g[3] + tap.y, g[4], 0)
-		p["gi2_" + n] = Vector3(g[5], g[6], 0)
+		p["gi2_" + n] = Vector3(g[5], g[6], g[7] if g.size() > 7 else 0.0)
 
 
 func _fingers() -> void:
@@ -519,7 +519,12 @@ func _five(n: String, sg: float, a: Vector3, b: Vector3, c: Vector3) -> void:
 	fan *= 1.0 - smoothstep(0.3, 0.8, b.x)
 	for k: String in CASCADE:
 		var q: Vector3 = CASCADE[k]
-		_finger(k, n, sg, b.x + q.x * loose + drift * (1.0 + q.x * 6.0), b.y + q.y * loose, a.z * q.z, float(CLOSE[k]) * (1.0 - fan))
+		var root_ := b.x + q.x * loose + drift * (1.0 + q.x * 6.0)
+		var tip := b.y + q.y * loose
+		if k == "middle":
+			root_ = lerpf(root_, a.x + drift, c.z)
+			tip = lerpf(tip, a.y, c.z)
+		_finger(k, n, sg, root_, tip, a.z * q.z, float(CLOSE[k]) * (1.0 - fan))
 	(j["thumb1_" + n] as Node3D).rotation = Vector3(c.x * 0.45, -sg * c.x, 0)
 	(j["thumb2_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
 	if j.has("thumb3_" + n):

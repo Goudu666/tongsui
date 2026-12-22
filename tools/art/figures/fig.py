@@ -205,6 +205,64 @@ class Fig:
         _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         return across.reshape(-1)[first], along.reshape(-1)[first], inv.reshape(-1, 3), t.reshape(-1)[first]
 
+    @staticmethod
+    def painted(p):
+        """是不是画上去的（褶、缝线），不是一件东西。"""
+        return p.get("cav") is not None and np.min(p["cav"]) > 0.99
+
+    def settle(s, p, order):
+        """画上去的褶和缝线落到真正的布面上：衣服的网格减过面，和算出来的光滑面差几毫米，不挪就会一段一段埋进去。
+        权重也抄底下那块布的，摆姿势的时候一起动，不会一个动一个不动。返回 (新位置, 按 order 排的权重)。"""
+        if not hasattr(s, "ground"):
+            from scipy.spatial import cKDTree
+            s.ground = {}
+            for k in {q["kind"] for q in s.parts}:
+                V_, T_, W_, base = [], [], [], 0
+                for q in s.parts:
+                    if q["kind"] != k or s.painted(q):
+                        continue
+                    names, w = s.b.weights(q["v"], k)
+                    full = np.zeros((len(q["v"]), len(order)), np.float32)
+                    full[:, [order.index(n) for n in names]] = w
+                    V_.append(q["v"])
+                    T_.append(q["t"] + base)
+                    W_.append(full)
+                    base += len(q["v"])
+                if V_:
+                    v, t, w = np.vstack(V_), np.vstack(T_), np.vstack(W_)
+                    n = unit(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]))
+                    s.ground[k] = v, t, w, n, cKDTree(v[t].mean(1))
+        if p["kind"] not in s.ground:
+            return p["v"], None
+        v, t, w, n, tree = s.ground[p["kind"]]
+        P = p["v"]
+        idx = tree.query(P, min(16, len(t)))[1]
+        a, b, c = (v[t[idx, i]] for i in range(3))
+        # 投到三角上，重心坐标夹在里头
+        e0, e1, d = b - a, c - a, P[:, None] - a
+        d00, d01, d11 = (e0 * e0).sum(-1), (e0 * e1).sum(-1), (e1 * e1).sum(-1)
+        d20, d21 = (d * e0).sum(-1), (d * e1).sum(-1)
+        den = np.maximum(d00 * d11 - d01 * d01, 1e-14)
+        bc = np.stack([np.zeros_like(den), (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den], -1)
+        bc[..., 0] = 1 - bc[..., 1] - bc[..., 2]
+        bc = np.clip(bc, 0, None)
+        bc /= bc.sum(-1, keepdims=True)
+        q = bc[..., :1] * a + bc[..., 1:2] * b + bc[..., 2:] * c
+        far = np.linalg.norm(P[:, None] - q, axis=-1) + 0.05 * ((n[idx] * p["n"][:, None]).sum(-1) < 0.2)
+        best = far.argmin(1)
+        r = np.arange(len(P))
+        near = far[r, best] < 0.02
+        tri, bc, q = idx[r, best], bc[r, best], q[r, best]
+        sd = ((P - q) * n[tri]).sum(-1)
+        up = np.where(near, np.maximum(0.0022 - sd, 0), 0)
+        ww = (w[t[tri]] * bc[..., None]).sum(1)
+        if not near.all():
+            names, own = s.b.weights(P, p["kind"])
+            full = np.zeros_like(ww)
+            full[:, [order.index(k) for k in names]] = own
+            ww = np.where(near[:, None], ww, full)
+        return (P + n[tri] * up[:, None]).astype(np.float32), ww
+
     def merged(s, order):
         """并成一张：每块自己的颜色格、窝、描边、花样、骨头权重。"""
         V_, N_, T_, UV, UV2, J_, W_ = [], [], [], [], [], [], []
@@ -213,6 +271,10 @@ class Fig:
             v, n = p["v"], p["n"]
             cav = s.cavity(v, n, p["kind"]) if p.get("cav") is None else p["cav"]
             names, w = s.b.weights(v, p["kind"])
+            if s.painted(p):
+                v, ww = s.settle(p, order)
+                if ww is not None:
+                    names, w = list(order), ww
             across, along, tri, src = s.cloth(v, p["t"], names, w)
             v, n, cav, w = v[src], n[src], cav[src], w[src]
             slot = (SLOTS.index(p["slot"]) + 0.08 + 0.84 * np.clip(along / 2.0, 0, 1)) / 16      # 整数是颜色格，零头是布上的纵坐标

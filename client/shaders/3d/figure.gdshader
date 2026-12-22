@@ -8,7 +8,7 @@ render_mode cull_disabled, diffuse_lambert;
 
 uniform vec3 pal[16];
 uniform float prop = 0.0;       // 手上的小东西：没有格子号，整件一个颜色
-uniform float dots = 1.0;       // 交界上的网点，近景人像可以关小
+uniform float dots = 0.0;       // 交界上的网点。人身上不用，明暗就两块；留着给特写卡
 uniform float dot_cell = 5.0;
 uniform float shade_form = 0.5; // 站在影子里还留几成明暗：不留就黑成一块，人看不见了
 uniform float edge_light = 1.0; // 迎光那边的一道亮边
@@ -21,6 +21,10 @@ void vertex() {
 	slot = prop > 0.5 ? 1 : int(floor(UV.x * 16.0));
 	cave = prop > 0.5 ? 0.0 : UV.y;
 	pat = UV2.y;
+	// 太阳投影的时候整个人顺着光往后退一截：地上的影子位置不变，自己身上不落碎影（头发、胳膊、领子的影都是画的）
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
+		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, mix(0.25, 0.75, smoothstep(0.35, 0.8, VERTEX.y)), 0.0)).xyz;
+	}
 }
 
 void fragment() {
@@ -31,12 +35,21 @@ void fragment() {
 		c = mix(c, pal[6], smoothstep(0.5 - aa, 0.5 + aa, abs(fract(pat) - 0.5) * 2.0));
 	}
 	bool skin = slot == 0;
-	// 窝：领下、褶心、腋下。皮肤上只到暖褐，布上到墨。
-	float deep = smoothstep(0.40, 0.50, cave);
-	c = mix(c, skin ? c * vec3(0.62, 0.42, 0.42) : mix(INK, c, 0.18), deep * (skin ? 0.75 : 0.88));
+	if (skin) {
+		// 下巴落在脖子上的影：整整一块（wear.py 的 neck_shade 存的坡，在这里切）
+		c *= mix(vec3(1.0), vec3(0.80, 0.66, 0.70), smoothstep(0.44, 0.46, cave));
+	} else {
+		// 窝：领下、褶心。只有真夹住的地方才压墨，细细一道
+		c = mix(c, mix(INK, c, 0.30), smoothstep(0.66, 0.72, cave));
+	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	if (skin) {
+		// 和脸一样自带两成光（figure_face.gdshader 的 own）
+		ALBEDO = c * 0.82;
+		EMISSION = own_glow(c * 0.18);
+	}
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 		ALBEDO = c * 0.5;
@@ -48,7 +61,7 @@ void light() {
 	vec3 lc = LIGHT_COLOR / PI;
 	// 反光、亮边用不带色偏的亮度（主光减影色以后偏黄）
 	vec3 lw = vec3(dot(lc, vec3(0.4, 0.4, 0.2)));
-	float at = 0.10 + cave * 0.95;
+	float at = 0.10 + (slot == 0 ? 0.0 : cave * 0.45);
 	if (LIGHT_IS_DIRECTIONAL) {
 		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
 		float lit = ink_step(at, ndl);

@@ -15,9 +15,10 @@ class Body:
     def __init__(s, height, hr, girl=False, kid=False, build=1.0, belly=0.0, hunch=0.0, legs=0.515, shoulder=1.0, hip=1.0):
         s.H, s.hr, s.girl, s.kid, s.build, s.hunch = height, hr, girl, kid, build, hunch
         H = height
+        hr = s.hr = hr * (1.0 if kid else 1.06)     # 成年人七头身出头：镜头远，头小了看不清脸
         s.head_c = V(0, H - hr, hunch * 1.25 * H + 0.004)
         s.head_p = V(0, s.head_c[1] - hr * 0.80, s.head_c[2] - hr * 0.12)
-        s.neck_len = (0.028 if kid else 0.045 if girl else 0.042) * H
+        s.neck_len = (0.028 if kid else 0.034 if girl else 0.031) * H
         s.sh_y = s.head_c[1] - hr * 1.0 - s.neck_len
         s.neck_p = V(0, s.sh_y + 0.012 * H, hunch * 0.75 * H - 0.012 * H)
         s.hip_y = legs * H

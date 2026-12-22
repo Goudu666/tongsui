@@ -7,6 +7,8 @@ render_mode cull_back, diffuse_lambert;
 
 uniform float shade_form = 0.6; // 站在影子里还留几成明暗
 
+uniform float own = 0.18;       // 皮肤自带几成光
+
 uniform vec3 skin = vec3(0.98, 0.85, 0.76);
 uniform vec3 shade = vec3(0.80, 0.58, 0.56);     // 皮肤的暗面往这里偏（乘在环境光前）
 uniform vec3 line_col = vec3(0.10, 0.07, 0.10);
@@ -50,6 +52,10 @@ varying float dim;
 void vertex() {
 	at = vec3(UV, UV2.x);
 	ear = UV2.y;
+	// 太阳投影的时候整个人顺着光往后退一截：地上的影子位置不变，自己身上不落碎影（头发、胳膊、领子的影都是画的）
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
+		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
+	}
 }
 
 float ink(float d, float half_w, float aa) {
@@ -201,9 +207,9 @@ void fragment() {
 			c = mouth(c, p, px);
 		}
 	}
-	// 影子图在头前头一截的地方取：头发、鼻子的影是画的，不要自己投下来的碎影；走进楼影里照样暗
-	LIGHT_VERTEX = VERTEX + vec3(0.0, 0.18, 0.42);
-	ALBEDO = c;
+	// 人自己带一点光：天再黑脸也看得清（亮处总量不变，不会过曝）
+	ALBEDO = c * (1.0 - own);
+	EMISSION = own_glow(c * own);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
@@ -224,7 +230,8 @@ void light() {
 		vec2 n = vec2(at.x * s, at.y - nose_h);
 		float tri = step(0.0, n.x) * step(n.x, 0.13 * (1.0 - clamp((n.y + 0.02) / 0.26, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
 		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
-		float lit = mix(ink_step(0.12, dot(NORMAL, LIGHT)), smoothstep(-0.018, 0.018, field) * (1.0 - tri), front);
+		// 正面和侧面两种算法先并成一个场再切，分界线只有一条，不会并出第三块颜色
+		float lit = smoothstep(-0.018, 0.018, mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front)) * (1.0 - tri * front);
 		lit *= (1.0 - dim) * sun;
 		DIFFUSE_LIGHT += lc * lit;
 	} else {

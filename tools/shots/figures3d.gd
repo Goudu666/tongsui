@@ -40,7 +40,7 @@ func _run() -> void:
 	we.environment = env
 	vp.add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not opt.has("noshadow")
 	sun.rotation_degrees = Vector3(-38, -38, 0)
 	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
 	sun.light_energy = 1.0
@@ -116,7 +116,7 @@ func _run() -> void:
 	cam.look_at_from_position(Vector3(0, mid + span * (0.02 if close else 0.10), dist), Vector3(0, mid, 0))
 	cam.make_current()
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	for i in 3:
+	for i in 6:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var name: String = opt.name if opt.name != "" else "%s%s%s" % [opt.pose, "_close" if close else "", ("_" + str(opt.who).replace(":", "_").replace(",", "-")) if opt.who != "" else ""]

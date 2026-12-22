@@ -22,16 +22,16 @@ const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70,
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
 const SLOTS := ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
-const BASE_PAL := {"skin": "#F6D3BC", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
+const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
 
 ## 脸：眼睛多大多高、眉毛多重。照岁数分，男女各一份；街坊用 plain 收掉细节。
 const FACES := {
-	"boy_childhood": {"eye_w": 0.215, "eye_h": -0.215, "eye_gap": 0.385, "lid_up": 0.66, "lid_low": 0.44, "tilt": 0.02, "iris_size": 1.18, "brow_y": 1.22, "brow_w": 0.17, "brow_slope": 0.10, "nose_h": -0.42, "mouth_h": -0.585, "mouth_w": 0.12, "blush": 0.75},
-	"girl_childhood": {"eye_w": 0.220, "eye_h": -0.215, "eye_gap": 0.385, "lid_up": 0.72, "lid_low": 0.46, "tilt": 0.04, "iris_size": 1.2, "brow_y": 1.32, "brow_w": 0.11, "brow_slope": 0.10, "nose_h": -0.42, "mouth_h": -0.585, "mouth_w": 0.11, "blush": 0.85, "lash": 1.0},
-	"boy_teen": {"eye_w": 0.208, "eye_h": -0.165, "eye_gap": 0.375, "lid_up": 0.52, "lid_low": 0.36, "tilt": 0.13, "brow_y": 0.98, "brow_w": 0.18, "brow_slope": 0.30, "mouth_w": 0.135},
-	"girl_teen": {"eye_w": 0.212, "eye_h": -0.17, "eye_gap": 0.375, "lid_up": 0.62, "lid_low": 0.40, "tilt": 0.15, "iris_size": 1.08, "brow_y": 1.12, "brow_w": 0.12, "brow_slope": 0.26, "mouth_h": -0.63, "mouth_w": 0.12, "lash": 1.0, "blush": 0.25},
-	"boy_young": {"eye_w": 0.205, "eye_h": -0.145, "eye_gap": 0.372, "lid_up": 0.46, "lid_low": 0.32, "tilt": 0.15, "iris_size": 0.96, "brow_y": 0.90, "brow_w": 0.19, "brow_slope": 0.34, "mouth_w": 0.15},
-	"girl_young": {"eye_w": 0.212, "eye_h": -0.15, "eye_gap": 0.372, "lid_up": 0.56, "lid_low": 0.36, "tilt": 0.18, "iris_size": 1.02, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.30, "mouth_h": -0.635, "mouth_w": 0.135, "lash": 1.0},
+	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
+	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
+	"boy_teen": {"eye_w": 0.246, "eye_h": -0.190, "eye_gap": 0.388, "lid_up": 0.62, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.14, "brow_y": 1.06, "brow_w": 0.16, "brow_slope": 0.18, "nose_h": -0.41, "mouth_w": 0.12, "mouth_h": -0.655},
+	"girl_teen": {"eye_w": 0.258, "eye_h": -0.200, "eye_gap": 0.392, "lid_up": 0.76, "lid_low": 0.48, "tilt": 0.10, "iris_size": 1.26, "brow_y": 1.26, "brow_w": 0.105, "brow_slope": 0.12, "nose_h": -0.405, "mouth_h": -0.64, "mouth_w": 0.105, "lash": 1.0, "blush": 0.22},
+	"boy_young": {"eye_w": 0.228, "eye_h": -0.170, "eye_gap": 0.384, "lid_up": 0.54, "lid_low": 0.37, "tilt": 0.12, "iris_size": 1.06, "brow_y": 0.98, "brow_w": 0.17, "brow_slope": 0.2, "nose_h": -0.41, "mouth_w": 0.135, "mouth_h": -0.66},
+	"girl_young": {"eye_w": 0.240, "eye_h": -0.180, "eye_gap": 0.39, "lid_up": 0.68, "lid_low": 0.43, "tilt": 0.13, "iris_size": 1.17, "brow_y": 1.18, "brow_w": 0.105, "brow_slope": 0.14, "nose_h": -0.405, "mouth_h": -0.645, "mouth_w": 0.115, "lash": 1.0},
 	"boy_middle": {"eye_w": 0.196, "eye_h": -0.14, "eye_gap": 0.365, "lid_up": 0.40, "lid_low": 0.28, "tilt": 0.10, "iris_size": 0.90, "brow_y": 0.90, "brow_w": 0.21, "brow_slope": 0.26, "mouth_w": 0.16, "age": 0.62},
 	"girl_middle": {"eye_w": 0.202, "eye_h": -0.145, "eye_gap": 0.368, "lid_up": 0.50, "lid_low": 0.32, "tilt": 0.13, "iris_size": 0.95, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.24, "mouth_h": -0.635, "mouth_w": 0.14, "lash": 1.0, "age": 0.55},
 	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "age": 1.0},
@@ -286,6 +286,7 @@ func _face_mat(m: Dictionary, skin: Color, pal: Dictionary) -> ShaderMaterial:
 	f.set_shader_parameter("mole", 1.0 if role == "mei" and stage != "childhood" else 0.0)
 	f.set_shader_parameter("plain", 1.0 if folk else 0.0)
 	f.next_pass = _line_mat(false, 0.55)
+	(f.next_pass as ShaderMaterial).set_shader_parameter("face", 1.0)
 	return f
 
 

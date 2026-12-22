@@ -21,3 +21,8 @@ float ink_dots(vec2 frag, float cell, float tone) {
 	float aa = 0.75 / cell;
 	return (1.0 - smoothstep(r - aa, r + aa, length(q))) * step(0.004, tone);
 }
+
+// 自带的光：GL Compatibility 会把 EMISSION 当 sRGB 再解一遍，这里先编回去，写多少就亮多少
+vec3 own_glow(vec3 v) {
+	return mix(v * 12.92, 1.055 * pow(max(v, vec3(0.0031)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), v));
+}

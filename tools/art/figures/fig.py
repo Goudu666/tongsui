@@ -26,9 +26,9 @@ class Fig:
         s.parts = []
         s.occ = []
 
-    def add(s, f, lo, hi, slot, kind, tris=1500, res=0.005, line=1.0, pat=None, solid=True, gloss=0.0):
-        v, t, n = sdf.mesh(f, lo, hi, res, int(tris * s.lod))
-        s.parts.append(dict(v=v, t=t, n=n, slot=slot, kind=kind, line=line, pat=np.zeros(len(v)) if pat is None else pat(v)))
+    def add(s, f, lo, hi, slot, kind, tris=1500, res=0.005, line=1.0, pat=None, solid=True, soft=0.014, cav=None):
+        v, t, n = sdf.mesh(f, lo, hi, res, int(tris * s.lod), soft=soft)
+        s.parts.append(dict(v=v, t=t, n=n, slot=slot, kind=kind, line=line, pat=np.zeros(len(v)) if pat is None else pat(v), cav=None if cav is None else cav(v)))
         if solid:
             s.occ.append((f, np.asarray(lo) - 0.03, np.asarray(hi) + 0.03))
         return s.parts[-1]

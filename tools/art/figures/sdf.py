@@ -105,8 +105,12 @@ def crease(P, a, b, width, depth):
     return depth * fade * (np.exp(-(d * 1.9) ** 2) * 1.35 - 0.55 * np.exp(-((d - 1.0) * 1.4) ** 2))
 
 
-def mesh(f, lo, hi, res, tris, snap=2):
-    """距离场 → (顶点, 三角形, 法线)。"""
+def mesh(f, lo, hi, res, tris, snap=2, soft=None):
+    """距离场 → (顶点, 三角形, 法线)。
+
+    soft：取法线时往两边看多远（米）。形状照旧，法线从糊过一遍的形状上取（法线传递的做法），
+    明暗分界就是一条顺的弧，不会跟着小坑小包碎掉。
+    """
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     n = np.maximum(((hi - lo) / res).astype(int) + 1, 4)
     ax = [lo[i] + np.arange(n[i]) * res for i in range(3)]
@@ -120,7 +124,7 @@ def mesh(f, lo, hi, res, tris, snap=2):
     for _ in range(snap):
         g, d = grad(f, v)
         v = v - g * np.clip(d, -res, res)[:, None]
-    g, _ = grad(f, v)
+    g, _ = grad(f, v, soft or 0.0015)
     fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     if np.sum(fn * g[t[:, 0]]) < 0:
         t = t[:, ::-1]

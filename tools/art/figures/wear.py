@@ -9,6 +9,21 @@ def box(b, x, y0, y1, z=0.30):
 
 
 # ---------------------------------------------------------------- 皮肤
+def clean(v):
+    """皮肤上不要窝影，只留一整块明暗。"""
+    return np.zeros(len(v), np.float32)
+
+
+def neck_shade(b):
+    """下巴落在脖子上的影：一整块，下沿是往前坠的弧。存成斜坡，着色器在 0.45 上切一刀。"""
+    y0 = b.head_p[1] - b.hr * 0.42
+
+    def f(v):
+        line = y0 - 0.40 * b.hr * np.clip((v[:, 2] - b.neck_p[2]) / (b.hr * 0.4), -1, 1) * 0.6
+        return np.clip(0.45 + (v[:, 1] - line) / (b.hr * 0.5), 0, 1).astype(np.float32)
+    return f
+
+
 def skin(g, arms=False, legs=False, chest=False, start=0.34):
     b = g.b
     nk = b.neck()
@@ -19,21 +34,21 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
     base = b.y(0.55) if chest else b.neck_p[1] - 0.03 * b.H
     lim = lambda P: np.maximum(f(P), base - P[:, 1])
     w = b.sh_x + 0.02 if chest else b.hr
-    g.add(lim, V(-w, base - 0.01, -0.2), V(w, b.head_p[1] + b.hr * 0.45, 0.24), "skin", "neck" if not chest else "torso", 900 if chest else 260, 0.005, line=0.6)
+    g.add(lim, V(-w, base - 0.01, -0.2), V(w, b.head_p[1] + b.hr * 0.45, 0.24), "skin", "neck" if not chest else "torso", 900 if chest else 420, 0.005, line=0.6, cav=neck_shade(b))
     for n in "lr":
         sg = 1 if n == "l" else -1
         h = b.hand_sdf(n)
         o, m = b.J["hand_" + n], b.J["fm_" + n]
         lo, hi = np.minimum(o, m) - b.hand * 0.95, np.maximum(o, m) + b.hand * 0.95
-        g.add(h, lo, hi, "skin", "hand_" + n, 620, b.hand * 0.030, line=0.62)
+        g.add(h, lo, hi, "skin", "hand_" + n, 620, b.hand * 0.030, line=0.62, soft=0.004, cav=clean)
         if arms:
             a = b.bare_arm(n, start)
             p, q = b.J["sh_" + n], b.J["hand_" + n]
-            g.add(a, np.minimum(p, q) - 0.06, np.maximum(p, q) + 0.06, "skin", "arm_" + n, 420, 0.005, line=0.75)
+            g.add(a, np.minimum(p, q) - 0.06, np.maximum(p, q) + 0.06, "skin", "arm_" + n, 420, 0.005, line=0.75, cav=clean)
         if legs:
             a = b.bare_leg(n)
             p, q = b.J["th_" + n], b.J["an_" + n]
-            g.add(a, np.minimum(p, q) - 0.10, np.maximum(p, q) + 0.10, "skin", "leg_" + n, 560, 0.006, line=0.85)
+            g.add(a, np.minimum(p, q) - 0.10, np.maximum(p, q) + 0.10, "skin", "leg_" + n, 560, 0.006, line=0.85, cav=clean)
 
 
 # ---------------------------------------------------------------- 上身
@@ -128,7 +143,7 @@ def cuffs(g, slot, at=1.90, r=1.12, long=0.10, kind="fore_"):
         g.add(c, p - 0.06, p + 0.06, slot, kind + n, 150, 0.004, line=0.8)
 
 
-def ring_collar(g, slot, rows, kind="neck", open_=0.0, thick=0.006, n=28, tilt=0.12, tip=0.0, cx=0.0, line=0.9):
+def ring_collar(g, slot, rows, kind="neck", open_=0.0, thick=0.006, n=28, tilt=0.12, tip=0.0, cx=0.0, line=0.9, fade=0.0):
     """绕脖子一圈的领子。rows：[高（米，从领窝起）, 半径倍数（脖子）, 往前挪]；open_ 前面敞开多少弧度；tip 前头两角往下拉多长。"""
     b = g.b
     c = b.neck_p + V(0, 0.004 * b.H, 0.004)
@@ -140,8 +155,10 @@ def ring_collar(g, slot, rows, kind="neck", open_=0.0, thick=0.006, n=28, tilt=0
         dz = row[2] if len(row) > 2 else 0.0
         front = 0.5 + 0.5 * np.cos(th)
         near = np.clip(1 - np.minimum(th - open_, 2 * np.pi - open_ - th) / 0.55, 0, 1) ** 1.5 if open_ > 0 else 0
+        y = y * (1 - fade * near) + (rows[0][0] * fade * near)     # 领子到前头收低，和翻领接上
+        k = k + (rows[0][1] - k) * fade * near * 0.6
         drop = -tilt * r0 * front * 1.6 - tip * near * (row[3] if len(row) > 3 else 0)
-        pts.append(np.stack([np.sin(th) * r0 * k + cx, np.full_like(th, y) + drop, np.cos(th) * r0 * k * 0.94 + dz], 1) + c)
+        pts.append(np.stack([np.sin(th) * r0 * k + cx, np.zeros_like(th) + y + drop, np.cos(th) * r0 * k * 0.94 + dz], 1) + c)
     g.sheet(np.array(pts), slot, kind, thick, line)
 
 

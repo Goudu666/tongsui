@@ -21,6 +21,7 @@ varying vec3 strand;
 varying vec3 across;
 varying vec3 hair_t;
 varying vec3 hair_k;
+varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
 	float far = max(UV2.y, 0.0);                  // 贴头皮的底是负数（透了几成），当零
@@ -63,7 +64,10 @@ void fragment() {
 	float along = COLOR.g;
 	vec3 c = mix(root, base, smoothstep(0.02, 0.30, max(along, UV2.y * 0.7)));
 	c = mix(c, tip, 0.65 * smoothstep(0.45, 1.0, along));
-	c *= 0.88 + 0.24 * UV2.x;
+	float away = smoothstep(1.2, 3.2, mip);
+	hair_far = away;
+	a *= 1.0 - away * step(0.95, COLOR.b);        // 飞出来的单丝，远了比一个像素还细，只会闪
+	c *= 1.0 + (UV2.x - 0.5) * mix(0.24, 0.08, away);
 	c *= 1.0 + (tx.r - 0.5) * 0.55 * fine;
 	float deep = mix(0.72, tx.b, 0.45 + 0.55 * fine);
 	float ao = COLOR.r * mix(0.50, 1.0, deep);
@@ -78,7 +82,7 @@ void fragment() {
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
 	hair_t = T;
-	hair_k = vec3((tx.r - 0.5) * mix(0.25, 1.0, fine) + (UV2.x - 0.5) * 0.35, ao * (1.0 - bare), tx.r);
+	hair_k = vec3((tx.r - 0.5) * mix(0.0, 1.0, fine) + (UV2.x - 0.5) * mix(0.35, 0.08, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare), mix(tx.r, 0.5, away));
 #ifdef SOFT
 	ALPHA = a * step(a, 0.5) * 1.6;
 #else
@@ -108,7 +112,7 @@ void light() {
 	float s1 = strand_spec(T1, H, gloss);
 	float s2 = strand_spec(T2, H, gloss * 0.22) * (0.35 + 0.9 * hair_k.z);
 	// 天使环（angel ring）：头一道高光收成一圈有边的亮带，顺着每根丝的偏移长短不齐
-	float ring = smoothstep(0.30, 0.62, s1);
+	float ring = smoothstep(0.30, 0.62, s1) * mix(1.0, 0.45, hair_far);
 	float lit = att * smoothstep(-0.10, 0.45, ndl) * hair_k.y * hair_k.y;
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;

@@ -253,6 +253,50 @@
     talk: { text: 一个说夜里翻身都得喊一二三，一个说在屋里喊一声，能听见回声。, memory: 回声, bond: { sync: 3, close: 5 } }
   dissonance: { text: 一个收了书包站在门口等，一个说还差两道题。灯一灭，走廊里两串脚步，一前一后。, bond: { close: 1 } }
 
+- id: mt_ticket_row
+  kind: mirror
+  stage: teen
+  where: cinema_door
+  when: [ 1080, 1320 ]
+  hint: 电影院门口排着队。
+  weight: 6
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart ] }
+  title: 前排和楼上
+  text: 电影院的票分两种：楼上雅座一块五，头一排五毛，得仰着脖子看。你俩站在窗口前头，后面的人在催。
+  options:
+    - { id: front, text: 要两张头一排, cost: 1, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: up, text: 要两张楼上的, cost: 2, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: steps, text: 不进去，坐台阶上听, tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: slip, text: 从散场的门溜进去, tags: [ competitive ], effects: { self: { mood: 5, body: 0.5 } } }
+  resonance:
+    front: { text: 人脸有一面墙那么大。散了场，两个脖子都往后仰着，一路没低下来。, memory: 仰着的脖子, bond: { sync: 3, close: 3 } }
+    up: { text: 楼上软座能弹起来。坐下、站起来、又坐下，后头的人说，你俩到底看不看。, memory: 弹起来的座, bond: { sync: 3, close: 3 } }
+    steps: { text: 门缝里漏出来的声音，一个猜在打仗，一个猜在下雨。散场一问，是在炒菜。, memory: 听来的电影, bond: { sync: 4, close: 3 } }
+    slip: { text: 溜进去只赶上最后十分钟。往后好些年，你俩编了七八个开头。, memory: 七八个开头, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个进去了，一个没进去。散场的人涌出来，在台阶上把一个人和另一个人隔开了。, bond: { close: 0 } }
+
+- id: mt_rink
+  kind: mirror
+  stage: teen
+  where: rink
+  when: [ 930, 1320 ]
+  hint: 旱冰场的喇叭放着歌。
+  weight: 6
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart ] }
+  title: 租来的鞋
+  text: 旱冰场租鞋，两块钱一双，押学生证。鞋都是一个样的，轮子有一个不转。进了场，谁也看不出谁是谁家的。
+  options:
+    - { id: hand, text: 拉着手转一圈, cost: 2, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: fast, text: 往最快的那一圈里钻, cost: 2, tags: [ adventure ], effects: { self: { body: 1, mood: 5 } } }
+    - { id: rail, text: 扶着栏杆看别人滑, tags: [ solitude ], effects: { self: { mood: 3 } } }
+    - { id: around, text: 在场子外头跟着跑, tags: [ competitive ], effects: { self: { body: 0.5, mood: 4, energy: -5 } } }
+  resonance:
+    hand: { text: 一个会，一个不会。转到第三圈，不会的那个撒了手，会的那个摔了。, memory: 撒手的那圈, bond: { sync: 3, close: 4 } }
+    fast: { text: 一长串人甩起来，你俩在最后头，甩出去，撞在一块儿，一齐坐在地上。, memory: 甩出去的俩, bond: { sync: 4, close: 3 } }
+    rail: { text: 栏杆上趴了一下午。哪个要摔，提前说出来，十回说中了八回。, memory: 说中八回, bond: { sync: 3, close: 2 } }
+    around: { text: 场子里滑的回头看，栏杆外头两个跑着的，倒快了半圈。, memory: 快半圈, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个在里圈，一个在外圈。转过来碰上一回，转过去又碰上一回，没停下来。, bond: { close: 1 } }
+
 - id: mt_phone_book
   kind: solo
   stage: teen
@@ -315,6 +359,28 @@
     - { id: skip, text: 那天说肚子疼, tags: [ solitude ], effects: { self: { mood: -4 }, bond: { close: -1 } } }
 
 # ======================== 青年：钱摆上了桌 ========================
+
+- id: mt_train_cars
+  kind: mirror
+  stage: young
+  where: platform
+  when: [ 390, 1320 ]
+  hint: 站台上在播车次。
+  weight: 7
+  requires: { minAge: 19, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ] }
+  title: 三号和十一号
+  text: 站台上碰见了，坐的是一趟车。一张票是三号卧铺，一张票是十一号硬座，当中隔着餐车。
+  options:
+    - { id: dining, text: 约在餐车见, cost: 3, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: seat, text: 都挤到十一号去, tags: [ adventure ], effects: { self: { mood: 5, energy: -8 } } }
+    - { id: own, text: 各坐各的，到站见, tags: [ solitude ], effects: { self: { energy: 4 } } }
+    - { id: upgrade, text: 给那一张也补成卧铺, requires: { flags: [ fam_rich ] }, cost: 8, tags: [ responsible ], effects: { self: { mood: 2 }, other: { energy: 10, mood: -2 } } }
+    - { id: eggs, text: 拎着煮鸡蛋穿过八节车厢, requires: { flags: [ fam_poor ] }, tags: [ gentle ], effects: { self: { mood: 5 }, other: { mood: 6, hunger: 8 } } }
+  resonance:
+    dining: { text: 餐车里一壶茶续了五回。列车员擦桌子，绕着你俩的胳膊擦。, memory: 续了五回的茶, bond: { sync: 3, close: 4 } }
+    seat: { text: 三个人的座挤了五个。后半夜，两颗脑袋靠在了一块儿，谁先睡着的说不清。, memory: 十一号车厢, bond: { sync: 4, close: 4 } }
+    own: { text: 到站了，一个从车头那边走，一个从车尾那边走，在出站口撞了个满怀。, memory: 出站口, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个往前找，一个往后找，在两节车厢接头的地方错过去了，中间隔着一辆卖盒饭的小车。, bond: { close: 1 } }
 
 - id: mt_bill
   kind: mirror
@@ -1090,3 +1156,65 @@
     pot: { text: "一个抱锅，一个抱着锅盖。过坑的时候，响了一路。", memory: 锅和锅盖, bond: { sync: 5, close: 4 } }
     lamp: { text: "都买了。新屋里就一个插座，两盏灯轮着亮。", memory: 两盏台灯, bond: { sync: 4, close: 4 } }
   dissonance: { text: 东西搬完，天黑了。一个说请吃面，翻遍了，找不着碗。, bond: { close: 1 } }
+
+# ======================== 上门（筒子楼、大院） ========================
+
+- id: mt_visit_tongzi
+  kind: mirror
+  stage: childhood
+  where: tongzi_hall
+  when: [ 960, 1200 ]
+  hint: 楼道里的炉子全点着了。
+  weight: 9
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_tongzi ], gap: [ 1, 4 ] }
+  title: 这谁家孩子
+  text: 头一回有同学来筒子楼，正赶上饭点。楼道两边的炉子全着了，得侧着身子走。每过一家，就有人问：「这谁家孩子？」
+  options:
+    - { id: taste, text: 一家尝一口, tags: [ gentle ], effects: { self: { mood: 5, hunger: 12 } } }
+    - { id: fan, text: 蹲下帮着扇炉子, tags: [ responsible ], effects: { self: { body: 0.5, mood: 3 } } }
+    - { id: blind, text: 蒙上眼，猜走到哪家了, tags: [ adventure ], effects: { self: { mood: 6 } } }
+  resonance:
+    taste: { text: "从东头尝到西头，家里还没盛饭，两个人先都饱了。", memory: 东头到西头, bond: { sync: 3, close: 3 } }
+    fan: { text: "扇出两张黑脸。端锅的大婶瞅了瞅：「哪个是咱们楼的？」", memory: 两张黑脸, bond: { sync: 4, close: 3 } }
+    blind: { text: "走了个来回，就猜错一家。那家今天没开火，热的是剩菜。", memory: 蒙眼猜饭, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个在前头喊快点，一个让油烟挡在后头，隔着七八个炉子招手。, bond: { close: 1 } }
+
+- id: mt_visit_compound
+  kind: mirror
+  stage: childhood
+  where: compound_gate
+  when: [ 480, 1110 ]
+  hint: 大院门口有人在登记。
+  weight: 9
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_compound ], gap: [ 1, 4 ] }
+  title: 找谁
+  text: 头一回有同学来大院。门口站岗的伸手一拦：「找谁？」来的那个说了名字，人家翻开个大本子，让在上头签字。
+  options:
+    - { id: sign, text: 一笔一画签上名字, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 2 } } }
+    - { id: salute, text: 冲站岗的敬个礼, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: shout, text: 在门口喊名字, tags: [ competitive ], effects: { self: { mood: 4, charm: 0.3 } } }
+  resonance:
+    sign: { text: "刚签完，里头那个跑出来了，在底下也签了一个，挨着。", memory: 挨着的签名, bond: { sync: 4, close: 3 } }
+    salute: { text: "两个人一块儿敬的。站岗的绷了半天，也回了一个。", memory: 回敬的礼, bond: { sync: 4, close: 3 } }
+    shout: { text: "里头喊，外头也喊，喊的是两个名字。楼上的窗户一扇一扇开了。", memory: 门里门外喊, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 签完字，一个从左边那条路跑来接，一个已经从右边那条路找进去了。, bond: { close: 1 } }
+
+- id: mt_screen_back
+  kind: mirror
+  stage: teen
+  where: compound_yard
+  when: [ 1110, 1290 ]
+  hint: 院子当中扯起了一块白布。
+  weight: 8
+  requires: { minAge: 12, maxAge: 17, flags: [ p_apart, born_compound ], gap: [ 1, 4 ] }
+  title: 幕布反面
+  text: 大院放露天电影。本院的带板凳坐前头，外头来的站后头。幕布反面也看得见，就是字是反的。
+  options:
+    - { id: back, text: 上反面看去, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: share, text: 俩人挤一条板凳, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: tree, text: 上树看, tags: [ competitive ], effects: { self: { body: 0.5, mood: 4 } } }
+  resonance:
+    back: { text: "反面就两个人。上头的人都使左手，反着的字，念得比正面的还快。", memory: 反着的字, bond: { sync: 5, close: 4 } }
+    share: { text: "一条板凳坐两个。一个站起来叫好，那头就翘了。", memory: 翘起来的板凳, bond: { sync: 4, close: 3 } }
+    tree: { text: "树上早有人了。往边上挪了挪，树枝又往下沉了一截。", memory: 沉下去的树枝, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 散了场，灯一亮，坐着的和站着的混到了一块儿，往两个门走。, bond: { close: 1 } }

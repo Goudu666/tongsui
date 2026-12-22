@@ -1,0 +1,83 @@
+# 不同家境的人在庙会碰上（pl_fr_ 前缀）。where 用 content/maps/fair.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_fr_ring
+  kind: mirror
+  stage: childhood
+  where: fair_stalls
+  hint: 套圈的摊子跟前围了一圈人。
+  weight: 5
+  requires: { minAge: 4 }
+  title: 瓷兔子
+  text: 套圈，一毛钱三个。你俩看上的是同一只瓷兔子，蹲在最后一排，耳朵上有道金边。手里一共剩两个圈。
+  options:
+    - { id: rabbit, text: 就瞄那只兔子, tags: [ competitive ], effects: { self: { mood: 5 } } }
+    - { id: near, text: 套头一排的泥娃娃, tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: give, text: 把圈让给TA扔, tags: [ gentle ], effects: { self: { mood: 3 }, other: { mood: 4 } } }
+  resonance:
+    rabbit: { text: 两个圈一块儿飞出去，在兔子头顶上撞了一下，都掉了。摊主看了看，把兔子拿起来，又放下了。, memory: 半空撞上的圈, bond: { sync: 3, close: 3 } }
+    near: { text: 一人套着一个泥娃娃，一个缺鼻子，一个缺耳朵。摆在一块儿，正好凑一张整脸。, memory: 凑一张整脸, bond: { sync: 3, close: 3 } }
+    give: { text: 让来让去，圈掉在地上，骨碌骨碌滚过去，自己套住了一块糖。, memory: 自己滚去的圈, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个扔近了，一个扔远了。摊主拿长杆把圈一个一个勾回来，挂在胳膊上。, bond: { close: 1 } }
+
+- id: pl_fr_under
+  kind: mirror
+  stage: childhood
+  where: fair_stage
+  hint: 戏台底下的布帘子动了动。
+  weight: 5
+  requires: { minAge: 3, maxAge: 9 }
+  title: 戏台底下
+  text: 戏台底下有道缝，大人钻不进去。里头黑，头顶上咚咚地跑着人。两双眼睛，在黑里头对上了。
+  options:
+    - { id: stamp, text: 跟着头顶的脚步跺, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: peek, text: 从缝里看戏, tags: [ patient ], effects: { self: { mood: 4, charm: 0.3 } } }
+    - { id: bead, text: 找掉下来的珠子, tags: [ responsible ], effects: { self: { mood: 5 } } }
+  resonance:
+    stamp: { text: 头顶上跑一步，底下跺一步。台上的愣了一下，多跑了半圈。, memory: 多跑的半圈, bond: { sync: 4, close: 3 } }
+    peek: { text: 从缝里只看得见鞋。红的是好人，黑的是坏人，争了一下午。, memory: 看鞋认人, bond: { sync: 3, close: 3 } }
+    bead: { text: 找着三颗，绿的。一人一颗，剩下那颗又塞回了缝里，说好明年来拿。, memory: 缝里那颗珠子, bond: { sync: 3, close: 4 } }
+  dissonance: { text: 大人在外头喊名字，一个从左边钻出去，一个从右边钻出去，都是一头的灰。, bond: { close: 1 } }
+
+- id: pl_fr_sugar
+  kind: solo
+  stage: childhood
+  where: fair_stalls
+  weight: 5
+  requires: { minAge: 4, flags: [ fam_poor ] }
+  title: 转盘
+  text: 糖画摊上有个转盘，转着龙给龙，转着桃给桃，一毛一回。你攥着那一毛，看别人转了七回，没有一回是龙。
+  options:
+    - { id: spin, text: 转, cost: 0.1, tags: [ adventure ], effects: { self: { mood: 5, luck: 0.3 } } }
+    - { id: hold, text: 接着看, tags: [ patient ], effects: { self: { mood: 1, mind: 0.3 } } }
+    - { id: smell, text: 站到锅跟前去闻, tags: [ gentle ], effects: { self: { mood: 3 } } }
+
+- id: pl_fr_lost
+  kind: solo
+  stage: childhood
+  where: fair_gate
+  weight: 5
+  requires: { minAge: 4, maxAge: 9, flags: [ fam_rich ] }
+  title: 走散了
+  text: 你松开了阿姨的手，一回头，全是腿。卖糖堆儿的草把子从人头顶上过去，你跟着它走，走到了口子上。
+  options:
+    - { id: stay, text: 站在口子上不动, tags: [ patient ], effects: { self: { mood: -2, mind: 0.3 } } }
+    - { id: follow, text: 接着跟着草把子走, tags: [ adventure ], effects: { self: { mood: 6, energy: -5 } } }
+    - { id: tell, text: 跟卖糖堆儿的说名字, tags: [ responsible ], effects: { self: { charm: 0.5 } } }
+
+- id: pl_fr_again
+  kind: mirror
+  stage: old
+  where: fair_stage
+  hint: 戏台前头还空着两个座。
+  weight: 6
+  title: 头排
+  text: 如今坐得着头排了。台底下那道缝，拿板子钉上了。
+  options:
+    - { id: knock, text: 弯腰敲敲那块板, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: feet, text: 看台上的鞋, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: leave, text: 看一半，去吃碗面茶, tags: [ adventure ], effects: { self: { mood: 5, hunger: 12 } } }
+  resonance:
+    knock: { text: 敲了三下。里头咚咚地跑出来个孩子，一头的灰，瞪着你俩看。, memory: 一头灰的孩子, bond: { sync: 5, close: 4 } }
+    feet: { text: 都低着头。旁边的人问，你们看什么呢。都说：看好人。, memory: 看好人, bond: { sync: 5, close: 4 } }
+    leave: { text: 两碗面茶，转着圈喝。戏散了，碗底还剩一口，都没舍得。, memory: 碗底那一口, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个说这出听过，一个说没有。等唱完了才想起来，是一块儿听的。, bond: { close: 1 } }

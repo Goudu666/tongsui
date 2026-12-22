@@ -13,7 +13,7 @@ var MONEY_ADULT_AGE = 18;
 
 /** 这一局现在是不是按年算钱（两个人同岁，一局一个答案） */
 function moneyGrown(s: LifeState): boolean {
-  return lifeTimeAt(s.turn).age >= MONEY_ADULT_AGE;
+  return lifeAgeAt(s.turn) >= MONEY_ADULT_AGE;
 }
 
 /**

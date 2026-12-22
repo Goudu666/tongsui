@@ -146,7 +146,7 @@ function promiseHolds(s: LifeState, c: Content, d: PromiseDef, since: number): b
     if (!lifeHasAll(p.flags, k.flags) || !lifeHasNone(p.flags, k.notFlags)) return false;
     if (k.home || k.city) {
       var bed = worldHomeBed(s, c, ROLES[i]);
-      if (k.city && lifeFind(c.map.scenes, bed.scene).far) return false;
+      if (k.city && lifeAt(lifeMapIndex(c).scenes, bed.scene).far) return false;
       if (k.home && bed !== worldBedAt(s, c, ROLES[i])) return false;
     }
   }
@@ -192,7 +192,7 @@ function promiseOffer(s: LifeState, c: Content): { stage: Stage; left: number; l
 }
 
 function promiseInfo(e: PromiseEntry, d: PromiseDef | null, state: "made" | "kept" | "missed"): PromiseLogInfo {
-  return { id: e.id, title: e.title, state: state, due: e.dueAge, by: !!d && d.when === "by", made: lifeTimeAt(e.madeTurn).age };
+  return { id: e.id, title: e.title, state: state, due: e.dueAge, by: !!d && d.when === "by", made: lifeAgeAt(e.madeTurn) };
 }
 
 /**
@@ -243,7 +243,7 @@ function promiseSync(s: LifeState, c: Content, out: LogEntry[]): void {
   var all = promiseList(s);
   if (!all.length || !s.persons) return;
   var P = c.promises;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var win = promiseWindow(s, c);
   var both = s.persons.qing.alive && s.persons.mei.alive;
   var none = !s.persons.qing.alive && !s.persons.mei.alive;
@@ -321,7 +321,7 @@ function promiseView(s: LifeState, c: Content): PromiseView | null {
     var e = all[i];
     if (e.state === "open") {
       var d = promiseFind(c, e.id);
-      if (d) open.push({ id: e.id, title: e.title, how: d.how, due: e.dueAge, by: d.when === "by", made: lifeTimeAt(e.madeTurn).age });
+      if (d) open.push({ id: e.id, title: e.title, how: d.how, due: e.dueAge, by: d.when === "by", made: lifeAgeAt(e.madeTurn) });
     } else if (e.state === "asked" && offer && e.stage === offer.stage) {
       for (var r = 0; r < ROLES.length; r++) {
         var id = e.pick[ROLES[r]];

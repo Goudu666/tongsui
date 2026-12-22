@@ -41,8 +41,10 @@ const doIt = (s, r, sp, a) => G("worldAct")(s, C, r, sp, true, a);
 /** 这一段从头再来一回（测试里一段上好几回课：钟拨回去，定了的撤掉） */
 function again(s, r) { const a = s.world.actors[r]; a.spent = 0; delete a.spentSlot; delete s.world.ready[r]; }
 /** 把随机数钉住（考试用）：v 越大越考不过 */
-const pinRand = (v) => G(`var __skRand = __skRand || lifeRand; lifeRand = function (s) { return ${v}; }; 0`);
-const freeRand = () => G("lifeRand = __skRand; 0");
+const realRand = G("lifeRand");
+const setRand = G("(function (f) { lifeRand = f; })");
+const pinRand = (v) => setRand(() => v);
+const freeRand = () => setRand(realRand);
 
 // ---------- 0. 内容：每样本事有处学、有处用 ----------
 {

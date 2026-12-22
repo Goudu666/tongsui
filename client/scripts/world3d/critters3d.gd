@@ -1,6 +1,6 @@
 extends Node3D
-## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝。
-## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / kite 摆。
+## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / kite / traffic 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -8,7 +8,7 @@ const SCARE := 1.05        ## 人离这群多近就飞（米，按 x 算）
 const CLEAR := 2.4         ## 人走开多远才敢回来
 const AWAY := Vector2(9.0, 16.0)  ## 飞走以后隔多少秒回来
 const NEAR := 10.0
-const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0}  ## 在远处天上的，镜头隔得远也看得见
+const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0, "traffic": 60.0}  ## 在远处天上的，镜头隔得远也看得见
 const FLOCK_COLS := {  ## 身子、翅膀、翅膀尖
 	"pigeon": [Color("#e4e2de"), Color("#b9bcc6"), Color("#474453")],
 	"gull": [Color("#fbf8f0"), Color("#d5dbe2"), Color("#34303c")],
@@ -22,6 +22,10 @@ static var _wing: ArrayMesh = null
 var kind := "sparrow"
 var n := 4
 var spread := 0.9
+var vintage := false            ## 对岸的车：八九十年代的（面包车、黄面的）还是后来的（小轿车）
+var old_cars := [Color("#e8b632"), Color("#e8b632"), Color("#d9d4c6"), Color("#8e2f2a"), Color("#e8b632")]
+var new_cars := [Color("#e6e6e2"), Color("#b8433a"), Color("#3a4652"), Color("#3f78a8"), Color("#c9ccd0"), Color("#5a6b52")]
+var bus_cols := [Color("#b8433a"), Color("#2e8b7a"), Color("#3f78a8")]
 var foot := Vector3(-2.0, -6.0, 0.0)  ## 风筝线的那一头（相对风筝）
 var stage = null                ## Stage3D；null（标题页、单测）时没有人会吓着它
 var mat: Material = null        ## 认顶点色的料
@@ -46,6 +50,7 @@ func _ready() -> void:
 		"pigeon", "gull": _build_flock()
 		"dragonfly": _build_dragonflies()
 		"kite": _build_kite()
+		"traffic": _build_traffic()
 
 
 # ---------------------------------------------------------------- 搭
@@ -304,6 +309,95 @@ func _build_kite() -> void:
 	_items.append({"n": root, "line": string, "ph": _rng.randf() * TAU})
 
 
+static func _disc(r: float) -> Array:
+	var out: Array = []
+	for i in 8:
+		out.append(Vector3(cos(TAU * i / 8.0) * r, sin(TAU * i / 8.0) * r, 0.02))
+	return out
+
+
+static func _box(st: SurfaceTool, a: Vector3, b: Vector3, col: Color, white := false) -> void:
+	# white：这一块吃每辆车自己的颜色（实例色乘上去）
+	var c := Color.WHITE if white else col
+	var p := [Vector3(a.x, a.y, b.z), Vector3(b.x, a.y, b.z), Vector3(b.x, b.y, b.z), Vector3(a.x, b.y, b.z), Vector3(a.x, a.y, a.z), Vector3(b.x, a.y, a.z), Vector3(b.x, b.y, a.z), Vector3(a.x, b.y, a.z)]
+	for f in [[0, 1, 2, 3, Vector3.BACK], [1, 5, 6, 2, Vector3.RIGHT], [4, 0, 3, 7, Vector3.LEFT], [3, 2, 6, 7, Vector3.UP], [5, 4, 7, 6, Vector3.FORWARD]]:
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_color(c)
+			st.set_normal(f[4])
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(p[f[k]])
+
+
+## 对岸路上来回的车：远了只认个轮廓。小车一批、公交一批，车身颜色按实例给；夜里前头一团黄、后头一点红。
+## n 是一共几辆（每四辆里一辆公交），spread 是路的半截长。黄面的多不多看年代，搭图的脚本自己分两批摆
+func _build_traffic() -> void:
+	var cols: Array = old_cars if vintage else new_cars
+	var glass := Color("#2b3340")
+	var dark := Color("#26212b")
+	var car := SurfaceTool.new()
+	car.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if vintage:  # 面包车
+		_box(car, Vector3(-1.7, 0.35, -0.75), Vector3(1.75, 1.05, 0.75), dark, true)
+		_box(car, Vector3(-1.7, 1.05, -0.70), Vector3(1.35, 1.85, 0.70), dark, true)
+		_box(car, Vector3(-1.55, 1.12, -0.72), Vector3(1.15, 1.62, 0.72), glass)
+	else:
+		_box(car, Vector3(-2.1, 0.35, -0.85), Vector3(2.15, 0.95, 0.85), dark, true)
+		_box(car, Vector3(-1.35, 0.95, -0.75), Vector3(1.0, 1.50, 0.75), glass)
+		_box(car, Vector3(-1.1, 1.50, -0.72), Vector3(0.7, 1.58, 0.72), dark, true)
+	var bus := SurfaceTool.new()
+	bus.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box(bus, Vector3(-4.6, 0.45, -1.1), Vector3(4.6, 1.35, 1.1), dark, true)
+	_box(bus, Vector3(-4.6, 1.35, -1.1), Vector3(4.6, 2.90, 1.1), Color("#f4eee1"))
+	for k in 6:
+		_box(bus, Vector3(-4.35 + k * 1.45, 1.55, -1.13), Vector3(-3.15 + k * 1.45, 2.45, 1.13), glass)
+	for w in [[car, 1.2, 0.36], [bus, 3.0, 0.48]]:
+		for s in [-1.0, 1.0]:
+			_blob(w[0], Vector3(s * float(w[1]), float(w[2]), 0.0), Vector3(w[2], w[2], 1.0 if w[0] == car else 1.25), dark, 8, 4)
+	var lamp := SurfaceTool.new()
+	lamp.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pool: Array = []
+	for i in 10:
+		pool.append(Vector3(0.75 + 0.75 * cos(TAU * i / 10.0), 0.32 * sin(TAU * i / 10.0), 0.0))
+	_sheet(lamp, pool, Color(1.0, 0.86, 0.52, 0.42), Vector3.BACK)
+	_sheet(lamp, _disc(0.17), Color(1.0, 0.95, 0.76), Vector3.BACK)
+	var tail := SurfaceTool.new()
+	tail.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sheet(tail, _disc(0.14), Color(0.92, 0.22, 0.16), Vector3.BACK)
+	var lit := SurfaceTool.new()  # 夜里公交车一格一格亮着的窗
+	lit.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 6:
+		_box(lit, Vector3(-4.30 + k * 1.45, 1.60, -1.16), Vector3(-3.20 + k * 1.45, 2.40, 1.16), Color("#ffd98a"))
+	var box := AABB(Vector3(-spread - 6.0, -0.5, -3.0), Vector3(spread * 2.0 + 12.0, 5.0, 6.0))
+	for mesh in [car.commit(), bus.commit(), lamp.commit(), tail.commit(), lit.commit()]:
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = MultiMesh.new()
+		mi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		mi.multimesh.use_colors = _parts.size() < 2
+		mi.multimesh.mesh = mesh
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.custom_aabb = box
+		add_child(mi)
+		_parts.append(mi)
+	var glow := _flat(Color.WHITE)
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for k in [2, 3]:
+		_parts[k].material_override = glow
+		_parts[k].multimesh.instance_count = n
+	_parts[4].material_override = _flat(Color.WHITE)
+	var count := [0, 0]
+	for i in n:
+		var big := i % 4 == 0
+		var way := 1.0 if i % 2 == 0 else -1.0
+		_items.append({"bus": big, "slot": count[int(big)], "way": way, "at": (float(i) / n * 2.0 - 1.0) * spread + _rng.randf_range(-4.0, 4.0), "v": 4.6 if big else _rng.randf_range(5.6, 7.4)})
+		count[int(big)] += 1
+	_parts[0].multimesh.instance_count = count[0]
+	_parts[1].multimesh.instance_count = count[1]
+	_parts[4].multimesh.instance_count = count[1]
+	for b in _items:
+		_parts[int(b.bus)].multimesh.set_instance_color(b.slot, bus_cols[int(b.slot) % bus_cols.size()] if b.bus else cols[int(b.slot) % cols.size()])
+
+
 static func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -332,10 +426,11 @@ func _process(delta: float) -> void:
 		"pigeon", "gull": _tick_flock()
 		"dragonfly": _tick_dragonflies(delta)
 		"kite": _tick_kite()
+		"traffic": _tick_traffic()
 
 
 func _should_hide() -> bool:
-	if stage == null or kind == "steam":
+	if stage == null or kind in ["steam", "traffic"]:
 		return false
 	if kind == "firefly":
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
@@ -577,3 +672,24 @@ func _tick_kite() -> void:
 		var up := d.normalized()
 		var side := up.cross(Vector3.BACK).normalized()
 		b.line.transform = Transform3D(Basis(side, d, side.cross(up)), at)
+
+
+## 车匀速开，到头从另一头再来；近的一道往右、远的一道往左。灯只在夜里有
+func _tick_traffic() -> void:
+	var dark: bool = stage != null and stage.night > 0.35
+	_parts[2].visible = dark
+	_parts[3].visible = dark
+	_parts[4].visible = dark
+	for i in _items.size():
+		var b: Dictionary = _items[i]
+		var way: float = b.way
+		var x := fposmod(float(b.at) + way * float(b.v) * _t + spread, spread * 2.0) - spread
+		var z := 0.0 if way > 0.0 else -1.5
+		var turn := Basis(Vector3.UP, 0.0 if way > 0.0 else PI)
+		_parts[int(b.bus)].multimesh.set_instance_transform(b.slot, Transform3D(turn, Vector3(x, 0.0, z)))
+		if dark:
+			var half := 4.6 if b.bus else 2.1
+			if b.bus:
+				_parts[4].multimesh.set_instance_transform(b.slot, Transform3D(turn, Vector3(x, 0.0, z)))
+			_parts[2].multimesh.set_instance_transform(i, Transform3D(turn, Vector3(x + way * half, 0.75, z + 1.3)))
+			_parts[3].multimesh.set_instance_transform(i, Transform3D(turn, Vector3(x - way * half, 0.80, z + 1.3)))

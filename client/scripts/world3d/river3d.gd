@@ -38,6 +38,7 @@ const MAX_LAMPS := 8                             ## 兼容渲染器一个东西�
 var _water_mat: ShaderMaterial
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
 var _anim_t := 0.0
+var _boat: Node3D = null       ## 河上的船，慢慢走
 var _buoy_nodes: Array = []     ## [Node3D, base_y, phase, speed]
 var _sled_nodes: Array = []     ## [Node3D, base_x, phase, speed]
 
@@ -55,6 +56,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	sparrows(Vector3(10.4, 0.0, 0.35), 5, 1.0)  # 步道上啄食的麻雀，人走近就飞
 	sparrows(Vector3(22.6, 0.0, 0.35), 4)
 	pigeons(Vector3(15.0, 4.6, -13.5), 11, 5.5)
+	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 7, 70.0, true), 0, 1])
+	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 16, 70.0, false), 2, 4])
 	dragonflies(Vector3(12.6, 0.35, -1.6), 3, 1.6)
 	fireflies(Vector3(14.0, 0.0, 1.0), 9, 2.4)
 	fireflies(Vector3(26.0, 0.0, 1.0), 9, 2.4)
@@ -1032,6 +1035,7 @@ func _seasonal() -> void:
 	var boat := Node3D.new()
 	boat.name = "season_boat"
 	add_child(boat)
+	_boat = boat
 	_begin()
 	var hull := Color("#33414b")
 	var bz := -34.0
@@ -1109,6 +1113,8 @@ func set_season(season: String) -> void:
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
 	_anim_t += delta
+	if _boat != null and _boat.visible:  # 慢慢往下游走，出了画再从上游来
+		_boat.position.x = fposmod(_anim_t * 0.45 + 34.0, 90.0) - 34.0
 	for bp: Array in _buoy_nodes:
 		var bn: Node3D = bp[0]
 		if is_instance_valid(bn) and bn.get_parent() is Node3D and (bn.get_parent() as Node3D).visible:

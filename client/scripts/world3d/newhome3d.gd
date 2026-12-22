@@ -505,6 +505,7 @@ func _river_view() -> void:
 			bx("glass_far", sx + 0.5, sx + sw - 0.5, WY + 2.0 + f * 1.5, WY + 2.7 + f * 1.5, -59.98, -59.94, Color(_rng.randf(), _rng.randf(), _rng.randf()))
 		sx += sw + _rng.randf_range(0.2, 2.4)
 	_commit(self, false)
+	traffic(Vector3(16.0, WY + 0.86, -34.1), 12, 64.0, false).scale = Vector3.ONE * 0.5  # 滨河路上的车；对岸的楼是缩着做的，车也缩一半
 	# 对岸河堤上一排杨树
 	for g: Array in [["poplar", ["spring", "summer"]], ["poplar_gold", ["autumn"]], ["poplar_bare", ["winter"]]]:
 		var items: Array = []

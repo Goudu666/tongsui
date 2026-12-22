@@ -417,6 +417,13 @@ func kite(at: Vector3, look: int, hand: Vector3) -> Node3D:
 	return _critters("kite", at, look, 1.0, c)
 
 
+## 远处路上来回的车（at 是路面当中，half 是路的半截长）。vintage 是八九十年代的面包车；一样的路分两批摆，挂进 _era_nodes
+func traffic(at: Vector3, n: int, half: float, vintage: bool) -> Node3D:
+	var c := Critters.new()
+	c.vintage = vintage
+	return _critters("traffic", at, n, half, c)
+
+
 func _critters(kind: String, at: Vector3, n: int, spread: float, c := Critters.new()) -> Node3D:
 	c.kind = kind
 	c.n = n

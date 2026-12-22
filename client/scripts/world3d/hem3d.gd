@@ -52,8 +52,8 @@ static func skirt_length(mesh: Mesh) -> float:
 	return long
 
 
-## 坐下、蹲下，裙子搭在大腿上：hip、knee 是左右两条大腿的两头，人自己的坐标
-func drape(hip: PackedVector3Array, knee: PackedVector3Array) -> void:
+## 坐下、蹲下，裙子搭在大腿上：hip、knee 是左右两条大腿的两头，人自己的坐标；squat 是蹲着（底下没有凳子）的分量
+func drape(hip: PackedVector3Array, knee: PackedVector3Array, squat := 0.0) -> void:
 	if thick <= 0.0:
 		return
 	var flat := Vector2.ZERO
@@ -64,6 +64,8 @@ func drape(hip: PackedVector3Array, knee: PackedVector3Array) -> void:
 		flat[i] = smoothstep(0.45, 0.85, 1.0 - (hip[i] - knee[i]).normalized().y)
 	_feed("lap", flat)
 	_feed("lap_len", long)
+	_feed("lap_floor", 0.0)
+	_feed("lap_squat", squat)
 	_feed("lap_seat", minf(hip[0].y, hip[1].y) - thick * 1.2)
 
 

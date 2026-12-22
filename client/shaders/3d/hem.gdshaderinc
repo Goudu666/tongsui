@@ -27,6 +27,7 @@ uniform vec4 lap_knee_r = vec4(0.0);
 uniform vec2 lap = vec2(0.0);           // 左右腿各抬得多平，0 是站着
 uniform float lap_len = 1.0;            // 裙子从腰头到下摆多长
 const float LAP_FALL = 0.07;            // 绕过膝盖以后再垂多少米
+uniform float lap_squat = 0.0;          // 是蹲着还是坐着，1 是蹲
 uniform float lap_seat = -9.0;          // 凳子面有多高
 
 // 把裙子上的一点搭到腿上，朝向一起改（不改的话压下去的那块还照原来的朝向受光，发灰）。
@@ -69,8 +70,14 @@ float lap_drape(int slot, float hang, inout vec3 at, inout vec3 n) {
 	float fold = clamp((at.y - leg.y - leg.w) * 0.25, -0.008, 0.012);     // 褶子一层压一层，留住厚薄，不然叠在一个面上打架
 	to.xz = hip.xz + left * u + ahead * (min(d, edge) + fold * smoothstep(reach, edge, d));
 	to.y -= hang * 0.9;
-	if (at.y > leg.y && abs(off) < leg.w) {
-		float rise = sqrt(leg.w * leg.w - off * off);
+	// 蹲着的时候，膝盖前头垂着的那片比腿宽（坐着的不用，两侧自己垂得好）：宽出来的收到腿边上一起垂，不然一列搭着、一列掉下去，边上叠出一排尖角
+	float wide = leg.w * (1.0 + 1.5 * smoothstep(reach - 0.06, reach, d) * lap_squat);
+	bool on_leg = at.y > leg.y && abs(off) < wide;
+	if (on_leg) {
+		float held = mix(off, clamp(off, -leg.w * 0.96, leg.w * 0.96), lap_squat);
+		to.xz += left * (held - off) * 0.8;
+		off = held;
+		float rise = sqrt(max(leg.w * leg.w - off * off, 0.0));
 		float between = 4.0 * t * (1.0 - t) * smoothstep(0.06, 0.16, ul - ur);
 		float turn = clamp((d - reach) / knob, 0.0, 1.0);
 		float top = leg.y + (rise - 0.35 * leg.w * between) * sqrt(1.0 - turn * turn) - max(0.0, d - edge);
@@ -81,12 +88,24 @@ float lap_drape(int slot, float hang, inout vec3 at, inout vec3 n) {
 		}
 	}
 	// 够不着往下垂的那一截堆在凳子面上，往腿底下收，不然摊成一片尖
-	float left_over = clamp((lap_seat - to.y) * 6.0, 0.0, 0.75);
-	if (at.y <= leg.y || abs(off) >= leg.w) {
+	float left_over = clamp((lap_seat - to.y) * 6.0, 0.0, 0.75) * (1.0 - lap_squat);
+	if (!on_leg) {
 		to.y = max(to.y, lap_seat + (to.y - lap_seat) * 0.08);
 		to.xz = mix(to.xz, leg.xz, left_over);
 	}
 	at = mix(at, to, k);
 	n = normalize(mix(n, normalize(face), k * 0.85));
 	return laid;
+}
+
+// 跪下的时候后片拖到地上：到地面就往外摊开，不往下穿
+uniform float lap_floor = -9.0;         // 地面多高；不是裙子的不管
+void lap_ground(int slot, float hang, inout vec3 at) {
+	float under = lap_floor + 0.012 - at.y;
+	if (slot != 3 || under <= 0.0) {
+		return;
+	}
+	vec2 out_dir = normalize(at.xz - (lap_hip_l.xz + lap_hip_r.xz) * 0.5 + vec2(0.0001));
+	at.xz += out_dir * under * 0.7;
+	at.y = lap_floor + 0.012 + 0.010 * smoothstep(0.0, 0.10, under);
 }

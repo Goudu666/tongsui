@@ -74,7 +74,8 @@ python3 tools/art/figures/dress.py mei_young --base 底模目录 --body 身子�
 | **叠层（layering）** | 底层密、上层稀 | 每片头发铺三到五层：`full` 打底，`mid` 出形，`thin`、`fly` 破轮廓 |
 | **飞丝（flyaway）**、**绒发（baby hair）** | 翘出去的几根、发际线上又短又软的 | 头顶抬高的几缕，额角的 `fuzz` |
 | **渐层推剪（taper fade）** | 两鬓后颈由长到短淡进皮肤 | 头皮上那层底色按离发际线多远变透明，再压一层短发 |
-| **八字刘海（curtain bangs）**、**逗号刘海**、**C 字内扣** | 发型店的叫法 | `girl_young`、`boy_young` |
+| **八字刘海（curtain bangs）**、**逗号刘海**、**C 字内扣** | 发型店的叫法 | `girl_young`、`boy_parted` |
+| **碎盖（textured fringe）** | 头发从发旋往前铺，到眉毛上头碎成一绺一绺 | `boy_young`，刘海整个往一边偏一点，不能左右对称 |
 | **各向异性高光（Kajiya-Kay）** | 高光横在发丝方向上，两道，一道带发色 | `hair_card.gdshaderinc` 的 `fragment()`；`vertex()` 归动作那条线 |
 
 ### 衣服

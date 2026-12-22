@@ -44,26 +44,11 @@ def nearest(p, v, t):
     return q, f, b
 
 
-def shaded(f, on, J):
-    """脖子上哪儿在下巴的影子里：朝前上方看，被头挡住几成。"""
-    import bpy  # noqa: F401
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons(f.v.tolist(), f.t.tolist())
-    rays = [Vector(d).normalized() for d in ((0, .75, .66), (.25, .75, .6), (-.25, .75, .6), (0, .6, .8), (0, .9, .44))]
-    a = np.zeros(len(f.v))
-    a[on] = np.array([sum(tree.ray_cast(Vector(f.v[i] + f.n[i] * .002), r, .2)[0] is not None for r in rays) / len(rays) for i in on])
-    e = np.concatenate([f.t[:, [0, 1]], f.t[:, [1, 2]], f.t[:, [2, 0]]])
-    e = np.concatenate([e, e[:, ::-1]])
-    w = np.unique((f.v * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)
-    for _ in range(14):                               # 一格格算出来的是碎的，抹匀了影子的边才是一条弧
-        s, c = np.zeros(len(a)), np.zeros(len(a))
-        np.add.at(s, e[:, 0], a[e[:, 1]]), np.add.at(c, e[:, 0], 1)
-        a = np.where(f.tag == 3, (a + s / np.maximum(c, 1)) / 2, a)
-        m = np.zeros(w.max() + 1)                     # 贴图接缝两边是同一个点
-        np.maximum.at(m, w, a)
-        a = m[w]
-    return a[on]
+def shaded(v, chin):
+    """下巴落在脖子上的影：一条跟着下颌走的弧，中间最低，往两边、往后抬。写成到这条弧的远近，影子的边不跟着三角走。"""
+    front = v[:, 2].max()
+    line = chin - .024 + .55 * np.maximum(np.abs(v[:, 0]) - .006, 0) + .10 * (front - v[:, 2])
+    return np.clip(.5 + (v[:, 1] - line) / .024, 0, 1)
 
 
 def strands(path, at, s, girl):
@@ -86,6 +71,21 @@ def strands(path, at, s, girl):
     return v + at, n, out, np.stack([tone, halo], 1), d["t"]
 
 
+def worn(path, at):
+    """定稿的头发（<名字>_wear.glb 里的 hair，按头那根骨头摆的）：只拿来算刘海落在脸上的影。"""
+    b = open(path, "rb").read()
+    k = int.from_bytes(b[12:16], "little")
+    g, b = json.loads(b[20:20 + k]), b[28 + k:]
+    p = next(m for m in g["meshes"] if m["name"] == "hair")["primitives"][0]
+
+    def acc(i):
+        a = g["accessors"][i]
+        o = g["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0)
+        kind = {5126: "f4", 5125: "u4", 5123: "u2"}[a["componentType"]]
+        return np.frombuffer(b, kind, a["count"] * (3 if a["type"] == "VEC3" else 1), o)
+    return acc(p["attributes"]["POSITION"]).reshape(-1, 3).astype(float) + at, acc(p["indices"]).reshape(-1, 3).astype(int)
+
+
 def make(name, out, wear=None, size=2048, hair=None):
     t0 = time.time()
     c = cast.CAST[name]
@@ -105,6 +105,10 @@ def make(name, out, wear=None, size=2048, hair=None):
     at["eye_x"], at["mouth_y"] = face.eye[0], face.mouth[1]
     lips = head.shut(parts["face"])
     keys = head.keys(parts, names, at, c["base"])
+    for u in keys:                                    # 不张嘴的表情，上下唇一起走，不然一撇嘴就露牙
+        if u[:9] in ("mouthSmil", "mouthFrow", "mouthLeft", "mouthRigh", "mouthSmir", "mouthHe"):
+            for q in lips:
+                keys[u]["face"][q] = keys[u]["face"][q].mean(0)
     for u, k_ in c.get("rest", {}).items():           # 平常的嘴角：带一点笑，两边不一样高
         for n, q in parts.items():
             q.v = q.v + keys[u][n] * k_
@@ -151,7 +155,6 @@ def make(name, out, wear=None, size=2048, hair=None):
     e_ = soft(0, .02, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])[:, None] * (1 - g[:, None]) * .8
     f.n[on] = f.n[on] * (1 - e_) + tube * e_
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
-    print(name, '底边', len(hem), f.v[hem].min(0).round(3), f.v[hem].max(0).round(3))
     # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
     mid = f.v[hem].mean(0)
     ang = lambda p: np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2])
@@ -197,9 +200,12 @@ def make(name, out, wear=None, size=2048, hair=None):
         W[:, [body.ORDER.index(x) for x in b]] = 1
         return W
     H = strands(hair, J["head"], s, 0) if hair else None
-    pack = draw.paint(name, c, parts, dict(hair=(H[0], H[4]) if H else None, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=lips, order=order), out, size)
+    over = (H[0], H[4]) if H else None
+    if wear and os.path.exists(os.path.join(wear, name + "_wear.glb")):
+        over = worn(os.path.join(wear, name + "_wear.glb"), J["head"])
+    pack = draw.paint(name, c, parts, dict(hair=over, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=np.array([q[0] for q in lips]), order=order), out, size)
     f.uv[f.tag > 1] = 0
-    f.uv[on, 0] = shaded(f, on, J)
+    f.uv[on, 0] = shaded(f.v[on], chin)
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
     e = parts["iris"]
     We = rigid(len(e.v), "eye_l")

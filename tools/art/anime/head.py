@@ -50,7 +50,7 @@ class Mesh:
 
 
 def shut(f):
-    """底模的嘴闭着也留一条毫米宽的缝，从缝里看得见牙：把上下两排边捏到一条线上。返回口裂这一圈点（同一个 x 只留一个），从右嘴角到左嘴角。"""
+    """底模的嘴闭着也留一条毫米宽的缝，从缝里看得见牙：把上下两排边捏到一条线上。返回口裂上一处处的点（捏到一起的几个算一处），从右嘴角到左嘴角。"""
     t = f.weld[f.t]                                   # 按焊好的点找洞，贴图接缝不算边
     e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
     e, c = np.unique(e, axis=0, return_counts=True)
@@ -64,9 +64,9 @@ def shut(f):
         q = [k for k in r[i:] if p[k, 0] - p[r[i], 0] < 4e-4]
         m = np.isin(f.weld, q)
         f.v[m, 1:] = p[q][:, 1:].mean(0)
-        out.append(np.where(m)[0][0])
+        out.append(np.where(m)[0])
         i += len(q)
-    return np.array(out)
+    return out
 
 
 def load(kind):

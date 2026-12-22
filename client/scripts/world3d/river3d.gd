@@ -560,7 +560,7 @@ func _willows() -> void:
 			var a2 := TAU * float(k) / 9.0 + _rng.randf() * 0.5
 			var rr := _rng.randf_range(0.4, 1.1)
 			var c := top + Vector3(cos(a2) * rr, 0.45 + _rng.randf() * 0.45, sin(a2) * rr * 0.8 - 0.35)
-			st.append_from(Kit.ellipsoid(Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 8, 6), 0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), c))
+			_crown(st, c, Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 12, 0.5)
 	_commit(self)
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
@@ -597,7 +597,7 @@ func _planter_shrubs() -> void:
 	var x := -5.5
 	while x < B0 - 1.4:
 		var r := Vector3(_rng.randf_range(0.38, 0.52), _rng.randf_range(0.18, 0.26), 0.36)
-		st.append_from(Kit.ellipsoid(r, 9, 6), 0, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(x, 0.33, 2.41)))
+		_crown(st, Vector3(x, 0.33, 2.41), r, 16, 0.36)
 		x += _rng.randf_range(0.55, 0.8)
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
@@ -666,6 +666,7 @@ func _far_bank() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("sway", 0.3)
+	mat.set_shader_parameter("distant", true)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat

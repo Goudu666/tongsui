@@ -556,10 +556,10 @@ func _face(delta: float, p: Dictionary) -> void:
 		_near_t -= delta
 		if _near_t <= 0.0:
 			_near_t = 0.4
-			var close: bool = _head_px() > (90.0 if muscles.fine else 110.0)
-			if hair != null and close != muscles.fine:
-				hair.detail(close)
-			muscles.fine = close
+			var px := _head_px()
+			if hair != null:
+				hair.detail(px)
+			muscles.fine = px > (90.0 if muscles.fine else 110.0)
 		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
 		for n: String in ["eye_l", "eye_r"]:
 			if j.has(n):

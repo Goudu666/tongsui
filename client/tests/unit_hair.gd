@@ -54,9 +54,11 @@ func _initialize() -> void:
 	var solid := ShaderMaterial.new()
 	h.mats = [solid, ShaderMaterial.new()]
 	h.mesh = MeshInstance3D.new()
-	h.detail(false)
+	h.detail(30.0)
 	check(solid.next_pass == null and h.mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "离远了还在画两遍头发")
-	h.detail(true)
+	h.detail(70.0)
+	check(solid.next_pass == h.mats[1] and h.mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "不远不近：边要柔，影子可以不投")
+	h.detail(200.0)
 	check(solid.next_pass == h.mats[1] and h.mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "走近了头发没补回来")
 	h.mesh.free()
 	print("unit_hair ", "全过" if failed == 0 else "%d 处不对" % failed)

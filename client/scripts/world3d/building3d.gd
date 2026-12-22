@@ -125,6 +125,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_roof_era()
 	_memory_props()
 	_seasonal()
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(26.7, -0.82, ZF + 0.12)], ["pot_flower", Vector3(10.32, ROOF, -2.15), 0.0, 1.1], ["pots_row", Vector3(21.35, ROOF, -2.2), 0.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(26.7, -0.82, ZF + 0.12)], ["pots_winter", Vector3(21.35, ROOF, -2.2), 0.0, 1.1], ["coal_stack", Vector3(10.6, ROOF, -2.1), 0.0, 0.8]])
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.38)
 	# 白天屋里的天光：后窗进来的散光，夜里灯一亮就收
 	for role: String in ["qing", "mei"]:
@@ -302,7 +304,6 @@ func _downstairs() -> void:
 	for k in 4:
 		bx("cloth", 4.65 + k * 0.38, 4.95 + k * 0.38, -1.4 + (k % 2) * 0.12, -0.86, ZF + 0.49, ZF + 0.51, [Color("#d9d2c2"), Color("#6d7fa0"), Color("#c26b5a"), Color("#e8e1cf")][k])
 	bx("concrete", 26.0, 27.4, -0.88, -0.82, ZF, ZF + 0.25)
-	prop("pots_row", Vector3(26.7, -0.82, ZF + 0.12))
 
 
 ## 往下的楼梯：头一跑靠后墙往右下，缓台，第二跑贴着前头往左下；水泥台阶、铁栏杆木扶手
@@ -1128,8 +1129,6 @@ func _roof() -> void:
 	for k in 2:
 		var fx := 10.85 + k * 0.42
 		cyl("bamboo", Vector3(fx, ROOF, -1.0 - k * 0.1), 0.11, 0.11, 0.95, 10)
-	prop("pot_flower", Vector3(10.32, ROOF, -2.15), 0.0, 1.1)
-	prop("pots_row", Vector3(21.35, ROOF, -2.2), 0.0, 1.1)
 	# 鸽子棚（小时候到青年）在 _roof_era
 
 

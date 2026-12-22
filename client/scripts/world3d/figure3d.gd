@@ -326,6 +326,15 @@ func _human_mats(m: Dictionary) -> Dictionary:
 	teeth.set_shader_parameter("teeth", true)
 	var mats := {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
 		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": teeth}
+	# 描边：近看几乎没有，站进场景里才和墙、柜台的墨线接得上。肤色的线是褐的，不是黑的；
+	# 往后让一厘米，脖子接缝那儿两块皮之间的细缝就露它，不露一串黑点
+	mats.skin.set_shader_parameter("tone", _vec(meta.skin))
+	skin.set_shader_parameter("tone", _vec(meta.skin))
+	skin.next_pass = _line_mat(false, 0.26, Color("#7E5246"))
+	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.012)
+	mats.skin.next_pass = skin.next_pass
+	lash.next_pass = _line_mat(false, 0.30, Color("#1C1214"))
+	(lash.next_pass as ShaderMaterial).next_pass = null
 	if not m.cloth.is_empty():
 		mats.cloth = ShaderMaterial.new()
 		mats.cloth.shader = load("res://shaders/3d/cloth.gdshader")

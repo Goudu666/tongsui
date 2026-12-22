@@ -18,7 +18,6 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import bake
-import drape as D
 import glb
 import groom
 import looks
@@ -95,7 +94,7 @@ def bind(m, pieces, b, names):
     full = np.zeros((len(m["v"]), len(names)), np.float32)
     H = np.ptp(b["v"][:, 1])
     J = b["J"]
-    ss = lambda lo, hi, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x) - lo) / (hi - lo), 0, 1))
+    ss = lambda lo, hi, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x) - np.asarray(lo)) / (np.asarray(hi) - np.asarray(lo)), 0, 1))
 
     def near(x, ok):
         d, q = cKDTree(b["v"][ok]).query(x, k=16)
@@ -104,8 +103,8 @@ def bind(m, pieces, b, names):
         g /= g.sum(1, keepdims=True)
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
         return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
+    done = []
     limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
-    coat = D.Hull([W.shell(p["X"], p["close"]) for p in pieces if p["name"] in ("coat", "shirt")])
     for k, p in enumerate(pieces):
         i = np.nonzero(m["part"] == k)[0]
         x, n = m["v"][i], p["name"]
@@ -113,10 +112,10 @@ def bind(m, pieces, b, names):
             sg = n[-2:]
             a, e = J["sh" + sg], J["el" + sg]
             t = (x - a) @ (e - a) / ((e - a) @ (e - a))
-            # 腋下塞在外套里头的那一截留在身上：抬手的时候它绷成腋下那块布，不会整片翻出来
-            f, nn = coat.near(x)
-            deep = ((x - f) * nn).sum(1)
-            t = np.maximum(ss(.32, .55, t), np.minimum(ss(.02, .34, t), ss(-.006, .030, deep)))[:, None]
+            # 朝身子那一面过渡得更宽：腋下那块布一头在身上一头在胳膊上，抬手是绷开，不是整片翻出来
+            side = (x - a - np.outer(t, e - a))[:, 0] * (-1 if sg == "_l" else 1)
+            under = ss(-.02, .035, side)
+            t = ss(.02 + .20 * under, .34 + .32 * under, t)[:, None]
             w = near(x, limb)
             q = near(x, trunk)
             q[:, has(*ARM)] = 0
@@ -126,13 +125,20 @@ def bind(m, pieces, b, names):
             w = near(x, np.nonzero(~b["arm"] & (b["v"][:, 0] * (1 if sd == "_l" else -1) > -.004))[0])
             w[:, lower & ~np.array([q.endswith(sd) for q in names])] = 0
             crotch = J["th_l"][1] - .045 * H  # 中缝两边在裆那里要走得一模一样
-            stay = ss(crotch - .03 * H, crotch + .03 * H, x[:, 1]) * ss(.030, .0, np.abs(x[:, 0])) if n.startswith("leg") else 0 * x[:, 0]
+            stay = ss(crotch - .045 * H, crotch + .03 * H, x[:, 1]) * ss(.065, .0, np.abs(x[:, 0])) if n.startswith("leg") else 0 * x[:, 0]
             free = w[:, lower].sum(1)
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
+        elif n.startswith(("armhole", "strap", "vee", "zip", "bib", "placket", "frog", "hemband", "belt", "shirtcollar")) and done:
+            v, w0 = [np.vstack([q[a] for q in done]) for a in (0, 1)]  # 缝在布上的小件跟着那块布走，不自己去找皮
+            e, q = cKDTree(v).query(x, k=6)
+            g = 1 / (e + .002) ** 2
+            w = np.einsum("ab,abc->ac", g / g.sum(1, keepdims=True), w0[q])
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
+            if n in ("coat", "shirt", "knit"):
+                done.append((x, w))
         full[i] = w / w.sum(1, keepdims=True)
     o = np.argsort(-full, 1)[:, :4]
     w = np.take_along_axis(full, o, 1)
@@ -149,15 +155,12 @@ def cover(pieces, skin, b, look):
     if look.get("legs") is not None:  # 露着小腿的：只到裤脚、裙边、袜口
         lo, hi = look["legs"]
         hid &= (v[:, 1] > hi * J["kn_l"][1]) | (v[:, 1] < lo * J["kn_l"][1])
-    V, T = [], []
     for p in pieces:
-        if p["name"].startswith(("coat", "knit", "shirt")):
+        if p["name"] in ("coat", "knit", "shirt"):  # 一件一件地看，有一件盖住就算
             nv, nu = p["X"].shape[:2]
-            V.append(p["X"].reshape(-1, 3))
-            T.append(np.repeat(np.linspace(0, 1, nv), nu))
-    V, T = np.vstack(V), np.concatenate(T)
-    d, i = cKDTree(V).query(v)
-    hid |= (d < .05) & (T[i] > .03) & (T[i] < .97) & ~arm
+            T = np.repeat(np.linspace(0, 1, nv), nu)
+            d, i = cKDTree(p["X"].reshape(-1, 3)).query(v)
+            hid |= (d < .05) & (T[i] > .03) & (T[i] < .97) & ~arm
     if any(p["name"] == "roll" for p in pieces):
         hid |= (v[:, 1] < J["neck"][1] + .02) & ~arm
     s = [p for p in pieces if p["name"].startswith("sleeve")]
@@ -186,6 +189,7 @@ def main():
     if "cloth" in o.only:
         t = time.time()
         b = volume(os.path.join(o.body, who + ".npz"), names)
+        b["skull"] = skull(M["head"]["v"], J, who)  # 蝴蝶结要知道头在哪儿
         real, box = W.sew, at("_sewn.pkl")
 
         def sew(jobs):

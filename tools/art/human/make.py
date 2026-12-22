@@ -282,7 +282,11 @@ def make(name, out, size, wear=None):
     mm = {}
     for n, d in morph.items():
         mm[n] = (d, H.normals(v + units[n]) - n0)
-    add("head", hp, hn, H.t, huv, np.stack([ao, th], 1), H.weights(w), mm)
+    nape = rim[(hp[rim, 1] < lm["chin"][1] + 0.07) & (hp[rim, 2] < lm["chin"][2] - 0.045)]   # 接缝绕到耳后要高过下巴，嘴和眼的洞在前头
+    fr, tuck = hem_of(hp, hn, H.t, np.union1d(low, nape))
+    grow_ = lambda a: np.concatenate([a, a[fr]])
+    mm = {n: (grow_(d), grow_(e_)) for n, (d, e_) in mm.items()}
+    add("head", np.concatenate([hp, tuck[0]]), grow_(hn), np.concatenate([H.t, tuck[1]]), grow_(huv), grow_(np.stack([ao, th], 1)), grow_(H.weights(w)), mm)
     # 眼球
     pp, nn, tt, uu, u2, ww, o = [], [], [], [], [], [], 0
     for x, s in enumerate(("_l", "_r")):
@@ -325,7 +329,12 @@ def make(name, out, size, wear=None):
         t, qn, quv = s.t, s.normals(v), s.uv * [1, -1] + [0, 1]
         if n == "skin" and wear:                      # 衣服盖住的皮肤删掉
             gone = np.array(json.load(open(os.path.join(wear, name + "_hide.json"))), int)
-            t = np.delete(t, gone, 0)
+            keep = np.ones(len(t), bool)
+            keep[gone] = False
+            edge = np.zeros(len(q), bool)
+            edge[t[keep]] = True                      # 领口那一圈多留一排，领子晃开也不露洞
+            keep |= edge[t].any(1) & (np.linalg.norm(q[t].mean(1) - J["neck"], axis=1) < 0.10)
+            t = t[keep]
             on, t = np.unique(t, return_inverse=True)
             t = t.reshape(-1, 3)
             q, qn, quv, uv2, Ww = q[on], qn[on], quv[on], uv2[on], Ww[on]
@@ -348,6 +357,27 @@ def make(name, out, size, wear=None):
     import subprocess
     subprocess.run([sys.executable, os.path.join(HERE, "../figures/lids.py"), os.path.join(out, name)], check=True)  # 眼皮的账
     print("%s  %s 面  %d 个形变键  %.1f 秒" % (name, {n: len(m["t"]) for n, m in meshes}, len(mm), time.time() - t0), flush=True)
+
+
+def hem_of(p, n, t, rim):
+    """脖子接缝：头细分过、身子没有，两条边上的点对不齐，会漏出一串针眼。给头这一边加一圈九毫米的贴边，掖到身子的皮里头。
+    返回贴边的点各抄哪个点、（位置，三角）。"""
+    on = np.zeros(len(p), bool)
+    on[rim] = True
+    e = np.concatenate([t[:, [0, 1, 2]], t[:, [1, 2, 0]], t[:, [2, 0, 1]]])
+    key = np.sort(e[:, :2], 1) @ [len(p), 1]
+    _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    e = e[(cnt[inv.reshape(-1)] == 1) & on[e[:, 0]] & on[e[:, 1]]]
+    d = np.zeros_like(p)
+    for a in 0, 1:
+        np.add.at(d, e[:, a], (p[e[:, 0]] + p[e[:, 1]]) / 2 - p[e[:, 2]])
+    src = np.unique(e[:, :2])
+    d = d[src] - n[src] * (d[src] * n[src]).sum(1, keepdims=True)
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    new = np.full(len(p), -1)
+    new[src] = np.arange(len(src)) + len(p)
+    a, b = e[:, 0], e[:, 1]
+    return src, (p[src] + d * 0.009 - n[src] * 0.0014, np.concatenate([np.stack([b, a, new[a]], 1), np.stack([b, new[a], new[b]], 1)]))
 
 
 def publish(name, out, wear):

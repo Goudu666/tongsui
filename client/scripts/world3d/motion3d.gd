@@ -279,6 +279,10 @@ func _rel(n: Node3D) -> Transform3D:
 	return xf
 
 
+## 手腕折得到的极限（弧度）：x 往拇指、小指两边偏，z 往手心、手背折
+const WRIST := Vector3(0.62, 0.0, 1.22)
+
+
 func _solve_arms() -> void:
 	var s := _spec
 	for sg: float in [1.0, -1.0]:
@@ -303,14 +307,28 @@ func _solve_arms() -> void:
 				cl.rotation += Vector3(0.0, -sg * far * 0.22 * clampf(d.normalized().z, -1.0, 1.0), sg * (high * 0.34 + far * 0.06)) * w
 				up = _rel(cl)
 				d = up.affine_inverse() * wrist - sh.position
-			var got := _two_bone(d, up.basis.inverse() * (_pose["ik_pl_" + n] as Vector3))
-			if got.is_empty():
+			# 手腕折不过去的角度就不折（屈伸七十度、左右偏三十五度）；手改了朝向，手腕的位置跟着重算，
+			# 手掌该挨着哪还挨着哪：先保证碰得到，再管手摆成什么样
+			var pole := up.basis.inverse() * (_pose["ik_pl_" + n] as Vector3)
+			var shb := Basis.IDENTITY
+			var elb := Basis.IDENTITY
+			var wr := Basis.IDENTITY
+			var ok := true
+			for turn in 3:
+				var got := _two_bone(d, pole)
+				if got.is_empty():
+					ok = false
+					break
+				shb = got[0]
+				elb = Basis(Vector3.RIGHT, -float(got[1]))
+				var arm := (up.basis * shb * elb).orthonormalized()
+				var e := (arm.inverse() * hb).get_euler()
+				wr = Basis.from_euler(Vector3(clampf(e.x, -WRIST.x, WRIST.x), e.y, clampf(e.z, -WRIST.z, WRIST.z)))
+				if absf(e.x) <= WRIST.x and absf(e.z) <= WRIST.z:
+					break
+				d = up.affine_inverse() * ((_pose["ik_at_" + n] as Vector3) - arm * wr * (_pose["ik_of_" + n] as Vector3)) - sh.position
+			if not ok:
 				continue
-			var shb: Basis = got[0]
-			var elb := Basis(Vector3.RIGHT, -float(got[1]))
-			var wr := (up.basis * shb * elb).orthonormalized().inverse() * hb
-			var e := wr.get_euler()
-			wr = Basis.from_euler(Vector3(clampf(e.x, -1.35, 1.35), e.y, clampf(e.z, -1.0, 1.0)))
 			sh.quaternion = sh.quaternion.slerp(shb.get_rotation_quaternion(), w)
 			(j["el_" + n] as Node3D).quaternion = (j["el_" + n] as Node3D).quaternion.slerp(elb.get_rotation_quaternion(), w)
 			(j["hand_" + n] as Node3D).quaternion = (j["hand_" + n] as Node3D).quaternion.slerp(wr.get_rotation_quaternion(), w)
@@ -1261,10 +1279,10 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			# 搓衣服：两只手一前一后在盆里搓，身子跟着手一起一伏
 			var q := t * 5.2
 			_stand(p, 0.0, home, 1.25)
-			_bend(p, 0.62 + 0.05 * sin(q), 0.0, 0.0, 0.15)
+			_bend(p, 0.80 + 0.05 * sin(q), 0.0, 0.0, 0.05)
 			for sg: float in [1.0, -1.0]:
 				var r := sin(q) * sg
-				_hand(p, sg, Vector3(sg * 0.042 * H, _hip_y - 0.10 * H + 0.012 * H * r, (0.30 + 0.040 * r) * H), Vector3(-sg * 0.35, -0.65, 0.65), Vector3(-sg * 0.35, -0.75, -0.4), Vector3(sg * 1.0, 0.1, -0.5), "palm", "hold")
+				_hand(p, sg, Vector3(sg * 0.042 * H, _hip_y - 0.085 * H + 0.012 * H * r, (0.245 + 0.036 * r) * H), Vector3(-sg * 0.35, -0.65, 0.65), Vector3(-sg * 0.35, -0.75, -0.4), Vector3(sg * 1.0, 0.1, -0.5), "palm", "hold")
 			p.look = Vector2(0.0, -0.6)
 			p.brow_knit = 0.15
 		"kick":
@@ -1278,9 +1296,9 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			_crouch(p, 1.0, true)
 			var u := fmod(t, 1.5) / 1.5
 			var pull := smoothstep(0.05, 0.50, u) - smoothstep(0.62, 0.95, u)
-			_bend(p, 0.34 + 0.05 * pull, -0.10 * pull, 0.0, 0.5)
-			var hub := Vector3(0.0, 0.225 * H, 0.33 * H)
-			_hand(p, 1.0, hub + Vector3(0.095 * H, 0.03 * H, 0.0), Vector3(-0.25, 0.05, 1.0), Vector3(-1.0, 0, 0), Vector3(1.0, -0.4, -0.4), "palm", "hold")
+			_bend(p, 0.46 + 0.05 * pull, -0.10 * pull, 0.0, 0.3)
+			var hub := Vector3(-0.02 * H, 0.250 * H, 0.255 * H)
+			_hand(p, 1.0, hub + Vector3(0.085 * H, 0.03 * H, -0.02 * H), Vector3(-0.25, 0.05, 1.0), Vector3(-1.0, 0, 0), Vector3(1.0, -0.4, -0.4), "palm", "hold")
 			var ang := lerpf(0.9, -0.5, pull)
 			_hand(p, -1.0, hub + Vector3(-0.030 * H, sin(ang) * 0.095 * H, -cos(ang) * 0.095 * H), Vector3(0.75, 0.0, 0.65), Vector3(0.2, -1.0, 0.1), Vector3(-1.0, 0.3, -0.4), "grip", "fist")
 			p.prop = "wrench"
@@ -1314,7 +1332,10 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			_bend(p, 0.16 - 0.10 * toss, 0.08 * sin(q), 0.0, 0.8)
 			var pan := Vector3(0.0, top + 0.035 * H * toss, 0.285 * H - 0.03 * H * toss)
 			_hand(p, 1.0, pan + Vector3(0.125 * H, 0.020 * H, -0.045 * H), Vector3(-0.35, -0.10, 0.9), Vector3(-0.3, -1.0, 0.0), Vector3(1.0, -0.4, -0.7), "grip", "hold")
-			_hand(p, -1.0, pan + Vector3(-0.055 * H + 0.030 * H * cos(q), 0.105 * H + 0.012 * H * sin(q), -0.030 * H + 0.025 * H * sin(q)), Vector3(0.45, -0.45, 0.75), Vector3(0.7, -0.4, -0.2), Vector3(-1.0, -0.2, -0.5), "grip", "hold")
+			_hand(p, -1.0, pan + Vector3(-0.055 * H + 0.030 * H * cos(q), 0.105 * H + 0.012 * H * sin(q), -0.030 * H + 0.025 * H * sin(q)), Vector3(0.45, -0.45, 0.75), Vector3(0.7, -0.4, -0.2), Vector3(-1.0, -0.6, -0.3), "grip", "hold")
+			p.tool = "spatula"
+			p.stick_at = p.ik_at_r
+			p.stick_tip = pan + Vector3(-0.020 * H + 0.026 * H * cos(q), 0.012 * H, 0.025 * H * sin(q))
 			p.prop = "pan"
 			p.prop_at = pan
 			p.prop_rot = Vector3(-0.30 * toss, 0, 0)
@@ -1396,15 +1417,15 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			var u := fmod(t, 2.6) / 2.6
 			var drag := smoothstep(0.10, 0.70, u) - smoothstep(0.78, 1.0, u)
 			var lift := _beat(u, 0.70, 0.80, 0.92, 1.02)
-			_bend(p, 0.46, 0.10 * drag, 0.0, 0.35)
-			var tip := Vector3((-0.13 + 0.20 * drag) * H, (0.012 + 0.05 * lift) * H, (0.34 - 0.05 * sin(drag * PI)) * H)
-			var gripat := tip + Vector3(-0.03 * H, 0.135 * H, -0.045 * H)
+			_bend(p, 0.62, 0.10 * drag, 0.0, 0.25)
+			var tip := Vector3((-0.13 + 0.20 * drag) * H, (0.012 + 0.05 * lift) * H, (0.285 - 0.04 * sin(drag * PI)) * H)
+			var gripat := tip + Vector3(-0.034 * H, 0.155 * H, -0.050 * H)
 			_hand(p, -1.0, gripat, Vector3(0.35, -0.75, 0.55), Vector3(0.75, -0.2, -0.3), Vector3(-1.0, 0.2, -0.2), "pinch", "pinch")
 			_hand(p, 1.0, _rel(j.kn_l) * Vector3(0, 0.0, float(s.leg_r) * 1.1), Vector3(-0.35, -0.5, 0.75), Vector3(-0.2, -0.9, -0.3), Vector3(1.0, 0.1, -0.3), "palm", "drape")
 			p.prop = "pen"
 			p.prop_at = gripat
 			p.prop_rot = Vector3(-0.32, 0, 0.22)
-			p.prop_len = 1.6
+			p.prop_len = 1.9
 			p.look = Vector2(0.1 * drag, -0.6)
 			p.smile = 0.3
 		_:
@@ -1462,12 +1483,13 @@ func _pose_eat(p: Dictionary, t: float, face_dir: int) -> void:
 	var dig := _beat(u, 0.66, 0.74, 0.80, 0.98) * sin(t * 14.0)
 	_bend(p, 0.10 + 0.06 * up, 0.0, 0.0, 0.0)
 	_add(p, "neck", Vector3(0.14 + 0.10 * up, -fd * 0.06, 0.0))
-	var bowl := _on_chest(Vector3(0.050 * H, 0.030 * H + 0.030 * H * up, 0.180 * H))
+	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.034 * H * up, 0.165 * H))
 	_hand(p, 1.0, bowl + Vector3(0.010 * H, -0.012 * H, 0.0), Vector3(-0.55, 0.15, 0.80), Vector3(-0.15, 1.0, -0.1), Vector3(1.0, -1.0, 0.0), "palm", "cup")
 	var mouth := _on_head(Vector3(-0.02, -0.66, 1.08))
 	var tip := (bowl + Vector3(-0.012 * H, 0.040 * H + 0.006 * H * dig, 0.0)).lerp(mouth, up)
-	var grip := tip + Vector3(-0.070, 0.052, 0.050) * H
-	_hand(p, -1.0, grip, Vector3(0.80, -0.20, -0.10), Vector3(0.25, -0.85, -0.45), Vector3(-1.0, -0.75, 0.1), "pinch", "pinch")
+	# 送到嘴边时筷子放平、手在嘴的斜下方，胳膊肘贴着肋骨：剪影里脸不能被胳膊挡住
+	var grip := tip + Vector3(-0.074, lerpf(0.050, -0.016, up), lerpf(0.036, 0.050, up)) * H
+	_hand(p, -1.0, grip, Vector3(0.78, lerpf(-0.25, 0.20, up), 0.05), Vector3(0.30, -0.70, -0.60), Vector3(-0.35, -1.0, 0.0), "pinch", "pinch")
 	p.prop = "bowl"
 	p.prop_at = bowl
 	p.prop_rot = Vector3.ZERO
@@ -1505,7 +1527,7 @@ func _pose_keys(p: Dictionary, t: float, face_dir: int, piano: bool) -> void:
 		var x := sg * 0.060 * H
 		if piano:
 			x = sg * (0.115 + 0.055 * sin(t * 0.9 + sg)) * H
-		_hand(p, sg, Vector3(x, top + (0.030 if piano else 0.010) * H * hit, far + 0.008 * H * sin(q * 0.5)), Vector3(-sg * (0.10 if piano else 0.28), -0.22, 1.0), Vector3(-sg * 0.10, -1.0, 0.0), Vector3(sg * 1.0, -0.6, -0.5), "tips", "tap")
+		_hand(p, sg, Vector3(x, top + (0.030 if piano else 0.010) * H * hit, far + 0.008 * H * sin(q * 0.5)), Vector3(-sg * (0.10 if piano else 0.28), -0.22, 1.0), Vector3(-sg * 0.10, -1.0, 0.0), Vector3(sg * 0.55, -1.0, -0.4), "tips", "tap")
 		p["tap_" + n] = Vector2(-0.28 * maxf(0.0, sin(q * 1.3)), -0.28 * maxf(0.0, sin(q * 1.3 + 1.9)))
 	if piano:
 		p.look = Vector2(0.3 * sin(t * 0.9), -0.45)
@@ -1546,7 +1568,7 @@ func _pose_chess(p: Dictionary, t: float, face_dir: int) -> void:
 	var rest := Vector3(near * float(_spec.hip_half) * 0.9, thigh_y, float(_spec.thigh) * 0.72)
 	if go > 0.01:
 		var lift := Vector3(0, 0.05 * H * sin(go * PI), 0)
-		_hand(p, near, rest.lerp(at, go) + lift, Vector3(-near * 0.22, -0.55 * go - 0.2, 0.85), Vector3(-near * 0.30, -1.0, 0.0), Vector3(near * 1.0, -0.2, -0.4), "pinch" if go > 0.35 else "palm", "pinch" if go > 0.35 else "drape")
+		_hand(p, near, rest.lerp(at, go) + lift, Vector3(-near * 0.30, -0.34 * go - 0.2, 0.90), Vector3(-near * 0.45, -0.95, 0.0), Vector3(near * 0.8, -0.6, -0.3), "pinch" if go > 0.35 else "palm", "pinch" if go > 0.35 else "drape")
 	else:
 		_hand(p, near, rest, Vector3(-near * 0.22, -0.25, 0.95), Vector3(0, -1, -0.15), Vector3(near * 1.0, 0.0, -0.5), "palm", "drape")
 	# 另一只手：胳膊肘支在桌沿，手托着下巴；自己走子时放下来搭在桌边
@@ -1792,11 +1814,12 @@ func _pose_umbrella(p: Dictionary) -> void:
 func _place_props(p: Dictionary) -> void:
 	var want: String = str(p.get("prop", ""))
 	var show_umb := bool(p.get("umb_on", false)) and props.has("umbrella")
-	for k: String in [want, "pen" if p.has("pen_at") else "", "sticks" if p.has("stick_at") else ""]:
+	var tool_k := str(p.get("tool", "sticks"))
+	for k: String in [want, "pen" if p.has("pen_at") else "", tool_k if p.has("stick_at") else ""]:
 		if k != "" and not props.has(k):
 			_build_prop(k)
 	for k in props:
-		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and p.has("pen_at")) or (k == "sticks" and p.has("stick_at"))
+		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and p.has("pen_at")) or (k == tool_k and p.has("stick_at"))
 	if show_umb:
 		var umb: Node3D = props.umbrella
 		var hb := _fig_xf(j.hand_r).basis.orthonormalized()
@@ -1819,8 +1842,8 @@ func _place_props(p: Dictionary) -> void:
 		pen.position = _pose.pen_at
 		pen.rotation = Vector3(-0.55, 0, 0.45)
 		pen.scale = Vector3.ONE
-	if p.has("stick_at") and props.has("sticks"):
-		var st: Node3D = props.sticks
+	if p.has("stick_at") and props.has(tool_k):
+		var st: Node3D = props[tool_k]
 		var a: Vector3 = _pose.stick_at
 		var d: Vector3 = (_pose.stick_tip as Vector3) - a
 		if d.length_squared() > 1e-6:

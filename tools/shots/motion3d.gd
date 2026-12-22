@@ -129,7 +129,9 @@ func _run() -> void:
 		var act: String = job.get_slice("@", 0)
 		var who := job.get_slice("@", 1).split(",")
 		var label := "%s_%s" % [act, job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
-		if film > 0:
+		if opt.has("reach"):
+			_reach(act, who[0], label)
+		elif film > 0:
 			await _film(act, who, label, film)
 		else:
 			await _strip(act, who[0], label)
@@ -138,6 +140,30 @@ func _run() -> void:
 		bag.clear()
 		print("saved ", label)
 	quit()
+
+
+## 接触误差：手该落在哪、实际落在哪，差多少毫米；手腕折不过去、只好换个朝向时，手指偏了几度
+func _reach(act: String, who: String, label: String) -> void:
+	var f := _person(who, act)
+	var worst := {"l": 0.0, "r": 0.0}
+	var when := {"l": 0.0, "r": 0.0}
+	var wrist := 0.0
+	for i in 240:
+		f.animate(1.0 / 20.0)
+		if i < 24:
+			continue
+		for n: String in worst:
+			if float(f._pose.get("w_" + n, 0.0)) < 0.95:
+				continue
+			var hand: Node3D = f.j["hand_" + n]
+			var got: Vector3 = f._rel(hand) * (f._pose["ik_of_" + n] as Vector3)
+			var e: float = (got - (f._pose["ik_at_" + n] as Vector3)).length() * 1000.0
+			if e > worst[n]:
+				worst[n] = e
+				when[n] = i / 20.0
+			var fd: Vector3 = f._rel(hand).basis * Vector3.DOWN
+			wrist = maxf(wrist, rad_to_deg(fd.angle_to(f._pose["ik_fd_" + n])))
+	print("%-28s 左手差 %4.0f mm（%4.1f 秒） 右手差 %4.0f mm（%4.1f 秒） 手指朝向最多偏 %3.0f 度" % [label, worst.l, when.l, worst.r, when.r, wrist])
 
 
 func _strip(act: String, who: String, label: String) -> void:
@@ -163,7 +189,7 @@ func _strip(act: String, who: String, label: String) -> void:
 	var aspect := gap * (cols + 0.2) / (tall * 1.25 if not close else 0.62)
 	vp.size = Vector2i(int(420 * aspect), 420)
 	if close:
-		_aim(0.62, float(figs[0].height) - 0.22)
+		_aim(0.62, float(figs[0].height) * (0.62 if str(opt.close) == "hands" else 1.0) - (0.0 if str(opt.close) == "hands" else 0.22))
 	else:
 		_aim(tall * 1.25, tall * 0.53)
 	await _shoot("%s/%s.png" % [opt.out, label])

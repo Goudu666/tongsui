@@ -294,7 +294,7 @@ func _build_prop(kind: String) -> void:
 				_mesh(n, Kit.box(Vector3(0.108, 0.155, 0.006) * k), _toon(Color("#A8483A")), leaf * Vector3(sg * 0.054, 0, 0.004) * k, Vector3(0, sg * 0.24, 0))
 				_mesh(n, Kit.box(Vector3(0.100, 0.147, 0.010) * k), _toon(Color("#F2EBDC")), leaf * Vector3(sg * 0.051, 0, -0.002) * k, Vector3(0, sg * 0.24, 0))
 		"pad":
-			_mesh(n, Kit.box(Vector3(0.115, 0.155, 0.008) * H), _toon(Color("#3F5876")))
+			_mesh(n, Kit.box(Vector3(0.115, 0.155, 0.008) * H), _toon(Color("#C9A46A")))
 			_mesh(n, Kit.box(Vector3(0.106, 0.146, 0.008) * H), _toon(Color("#F2EBDC")), Vector3(0, 0, -0.002) * H)
 		"pen":
 			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -0.050, 0) * H, Vector3(0, 0.050, 0) * H]), 0.0045 * H, 6, 0.0035 * H), _toon(Color("#3A2A28")))
@@ -304,6 +304,9 @@ func _build_prop(kind: String) -> void:
 		"sticks":
 			for x: float in [-0.004, 0.004]:
 				_mesh(n, Kit.tube(PackedVector3Array([Vector3(x, 0.040, 0) * H, Vector3(x * 0.4, -0.108, 0) * H]), 0.0032 * H, 5, 0.0022 * H), _toon(Color("#8E5B3A")))
+		"spatula":
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.045, 0) * H, Vector3(0, -0.075, 0) * H]), 0.0052 * H, 6, 0.0042 * H), _toon(Color("#7A4E2E")))
+			_mesh(n, Kit.box(Vector3(0.036, 0.046, 0.004) * H), _toon(Color("#A9AEB8")), Vector3(0, -0.095, 0) * H)
 		"box":
 			_mesh(n, Kit.box(Vector3(0.225, 0.15, 0.165) * H), _toon(Color("#B48A5A")))
 			_mesh(n, Kit.box(Vector3(0.227, 0.152, 0.026) * H), _toon(Color("#D9C08E")))

@@ -331,21 +331,26 @@ class Body:
             leg("r", 1 - side)
         elif kind == "skirt":
             left = torso(one)
-            s._hem(P, left, add, 0.92)
+            s._hem(P, left, add, True)
         tot = sum(W.values())
         names = list(W)
         return names, np.stack([W[k] / np.maximum(tot, 1e-6) for k in names], 1)
 
-    def _hem(s, P, left, add, most=0.86):
-        """盖过胯的下摆、裙子：越往下越跟着腿走，过了膝盖再跟一点小腿。"""
-        dn = step(-0.02 * s.H, 0.17 * s.H, s.hip_y - P[:, 1]) * most
-        sd = step(-0.05 * s.H, 0.05 * s.H, P[:, 0]) if most > 0.9 else step(-0.022 * s.H, 0.022 * s.H, P[:, 0])
-        o = s.J["kn_l"][1]
-        kn = step(-0.02 * s.H, 0.20 * s.H, o - P[:, 1]) * 0.55
-        add("hips", left * (1 - dn))
+    def _hem(s, P, left, add, skirt=False):
+        """盖过胯的下摆、裙子。胯到大腿这一段和底下的腿用同一套权重（胯、半角、大腿），
+        坐下、蹲下的时候布才不会被大腿顶穿；左右两条腿之间慢慢过渡，过了膝盖再跟一点小腿。"""
+        wide = (0.036 if skirt else 0.022) * s.H
+        sd = step(-wide, wide, P[:, 0])
+        kn = step(-0.03 * s.H, 0.10 * s.H, s.J["kn_l"][1] - P[:, 1]) * 0.86
         for n, w in (("l", sd), ("r", 1 - sd)):
-            add("th_" + n, left * dn * w * (1 - kn))
-            add("kn_" + n, left * dn * w * kn)
+            o, a = s.leg_axis(n)
+            up = step(-0.17 * s.thigh, 0.22 * s.thigh, (P - o) @ a)
+            m = left * w
+            add("hips", m * np.clip(1 - 2 * up, 0, 1))
+            add("hb_" + n, m * (1 - np.abs(2 * up - 1)))
+            lo = m * np.clip(2 * up - 1, 0, 1)
+            add("th_" + n, lo * (1 - kn))
+            add("kn_" + n, lo * kn)
 
 
 def _two(a, b, c, ra, rb, rc, k):

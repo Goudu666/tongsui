@@ -1294,6 +1294,7 @@ static func route_exits(exits: Array, here: String, y: float, to_scene: String, 
 ## route：今天该去的地方要走的那几个出口（route_exits），牌子外头一圈波纹，底下挂 duty_label
 func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label: String) -> void:
 	var near := nearest_exit()
+	var said: Rect2 = street.said_rect() if street != null else Rect2()
 	for ex in map.get("exits", []):
 		if str(ex.scene) != here:
 			continue
@@ -1312,6 +1313,8 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		if box.size.x <= 0.0:
 			box = Rect2(want.position + Vector2(0, -112.0 * tag_k), want.size)
 		_taken.append(box)
+		if box.grow(4.0).intersects(said):
+			continue  # 街坊正站在牌子跟前说话：这几秒让他说完，底下的大按钮上写着去哪儿
 		var on_route := route.has(str(ex.id))
 		var mine := P.role_color(my_role)
 		var ci := c.get_canvas_item()

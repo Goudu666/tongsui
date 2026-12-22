@@ -224,6 +224,15 @@ func _spawn_walker() -> void:
 	_walkers.append(w)
 
 
+## 正说着的那句话占着哪一块（世界坐标）；没人开口是空的。出口的牌子看这个让一让
+func said_rect() -> Rect2:
+	for p in _people:
+		if is_instance_valid(p) and p.visible and p._say != "":
+			var r: Rect2 = p.say_rect()
+			return Rect2(p.position + r.position, r.size)
+	return Rect2()
+
+
 ## 主角（本地玩家）在哪：街坊搭腔看这个
 func me_pos() -> Variant:
 	if world == null or world.me() == null:
@@ -385,6 +394,11 @@ class Folk extends Node2D:
 			cv.draw_set_transform(Vector2.ZERO)
 		elif _bub != "" and _bub_t < 1.8:
 			Bubble.draw(cv, _bub, Vector2(_sprite.position.x + (-30.0 if _flip else 30.0), -196.0), 17.0, P.INK_SOFT, _bub_t, 1.8, 1.0 if _flip else -1.0)
+
+	## 那条纸片连上头的名字，占多大一块（脚底是原点）
+	func say_rect() -> Rect2:
+		var w := P.font().get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		return Rect2(_sprite.position.x * 1.6 - w / 2.0 - 26.0, -266.0 - _lift, w + 52.0, 70.0)
 
 	## 搭的那句话：一条纸片，上头一行小字写是谁
 	func _draw_say(cv: CanvasItem) -> void:

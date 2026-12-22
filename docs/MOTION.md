@@ -1,0 +1,121 @@
+# 动作、手和表情
+
+人物怎么站、怎么走、手放哪、脸怎么动。捏模型、材质在 [CHARACTERS.md](CHARACTERS.md)，这里只管「动」。
+
+代码：
+
+| 文件 | 管什么 |
+| --- | --- |
+| `client/scripts/world3d/motion3d.gd` | 所有姿势和动作：每帧先摆出想要的姿势，再用弹簧追过去 |
+| `client/scripts/world3d/muscles3d.gd` | 脸：把「笑几分、皱几分」翻成一块块肌肉的劲，写到形态键上 |
+| `client/scripts/world3d/contacts3d.gd` | 接触点：哪张图的哪张凳子多高、桌面多高、棋盘在哪，人该坐到哪去 |
+| `client/scripts/world3d/figure3d.gd` | 手里的东西（碗、鱼竿、扫帚、相机……）长什么样 |
+| `tools/art/figures/body.py` | 骨架和权重（旧模型） |
+
+## 毛病、专业叫法、怎么改
+
+看画面时先找毛病，再用专业的词把它说准，最后落到一个能量的数上。
+
+### 身子
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 站得像立正的木桩 | 对立平衡（contrapposto） | `_stand`：重心压一条腿，那边胯高，肩反着斜，头再正回来。松的腿往前外搁、膝盖弯 |
+| 看着往后倒、站不住 | 重心线（line of gravity）、支撑面 | 按真人各节的重量算全身重心（`unit_balance.gd`）。原来压在脚踝后头两三厘米，现在在前头两到六厘米 |
+| 一身姿势看不出在使劲 | 动态线（line of action） | `_bend`：腰、胸、脖子一起弯成弧，不是在腰上折一下 |
+| 涂黑了认不出在做什么 | 剪影可读性（silhouette） | 手和东西摆到身子外头；叉腰留出三角空；吃饭时肘贴肋骨，手停在下巴底下，脸露出来 |
+| 五个岁数一个站法 | 体态（carriage） | `_carriage`：小孩挺肚子，少年含胸，青年直，中年往后坐，老人背弯、下巴往前送 |
+| 站着不动像照片 | 待机呼吸、换重心 | 胸口和锁骨跟着气起来，肩慢半拍；站久了松一下再压回去 |
+
+### 手
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 手离棋盘、桌面差一截 | 接触点、反向动力学（IK） | 先定东西在哪，手再去够。`--reach` 量手离该落的地方差多少毫米 |
+| 手腕折成直角 | 关节活动范围 | `WRIST` 限住手腕；手改了朝向，位置重算三遍，先保证碰得到 |
+| 一块板子似的手 | 手指分组 | 食指单独，中指、无名指、小指一组；拇指另走 |
+| 松着的手几根手指一个弯度 | 手指瀑布（finger cascade） | `CASCADE`：食指到小指一根比一根弯；末节跟着中节弯三分之二 |
+| 捏筷子时拇指和食指够不着 | 对掌、指腹捏（pulp pinch） | 在新手的网格上解出五个角度，拇指肚和食指肚隔 8 到 10 毫米，正好夹一根筷子；捏点跟着改到真碰上的地方 |
+| 前臂一拧像糖纸 | 糖纸效应、扭转骨 | 手腕的拧分一半给前臂那根骨头 |
+| 胳膊一抬肩膀塌了 | 关节体积损失、修正形态 | 膝、肘、肩各有一根跟着转一半的骨头，往外顶一点 |
+| 举手时肩膀钉死 | 肩肱节律 | 胳膊抬三份，锁骨出一份 |
+
+### 走和做事
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 脚在地上滑 | 滑步（foot sliding） | 步长乘相位等于走过的路 |
+| 走路像飘 | contact / down / passing / up | 四个关键姿势：脚跟着地、身子最低、腿交错、身子最高 |
+| 像坐着走、上身往后仰 | 髋后伸（terminal stance）、蹬离（push-off） | `ahead`：身子走在脚前头，后腿才往后伸得开；脚跟翻得高一点。`unit_gait.gd` 量大腿、膝盖、上下颠 |
+| 五个岁数一个走法 | 步态 | 老人步子短、脚跟离地少；小孩胳膊甩得开 |
+| 停下来全身一起停 | 重叠动作、跟随 | 每个关节一根弹簧，硬度不同：头、手、辫子比身子晚停 |
+| 动作一开始就到位 | 预备动作 | 跳之前先蹲，吆喝之前先吸气往后仰 |
+| 街坊两只手在空气里比划 | 没有对象的动作 | 每位街坊一样营生（`stage3d.gd` 的 `FOLK_WORK`），手里有东西 |
+
+### 脸
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 表情像换贴纸 | 面部动作单元（FACS） | 不存「笑脸」，只存肌肉使多大劲（`units`），再写到 ARKit 的 52 个形态键 |
+| 嘴在笑、眼睛没笑 | 真笑：AU6 加 AU12 | 嘴角过三分，脸颊和下眼皮跟着上来；浅浅一笑不带 |
+| 难过时像惊讶 | AU1 加 AU4 加 AU15 | 只抬眉头，不抬眉梢，带一点皱 |
+| 往下看时瞪着眼 | 眼皮跟随 | 眼珠往下，上眼皮跟着垂；往上看跟着抬 |
+| 眨眼像关灯 | 眨眼的不对称 | 0.075 秒合上，0.24 秒睁开，越睁越慢 |
+| 眼珠匀速转 | 扫视（saccade） | 盯一处停一两秒，再一下跳到别处；跳得远会带一次眨眼 |
+| 左右脸一模一样 | 不对称 | 两边劲儿差一成 |
+| 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留三成四。各键占几成在底模上量，写在 `muscles3d.gd` 的 `LID` |
+| 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
+| 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
+
+## 半写实底模怎么接
+
+底模是 MakeHuman 的人体（CC0），`json` 里写着 `human`。它和旧模型的骨架名字一样，多了眼球和五根手指，但绑定姿势里胳膊、腿是斜着垂的，旧模型是笔直垂的。
+
+- `rig3d.gd` 先把每根骨头掰成笔直（所有动作都按这副骨架写），再给每根骨头记一个「斜了多少」；写回骨架时乘回去，网格就不会被扭。动作不用为新底模改一个字。
+- `figure3d.gd` 的 `_assemble_human` 建人，`_human_mats` 给材质。表情键、眼球每帧由 `muscles3d.gd` 喂。
+- 换底模以后要重新量的只有 `LID`（眼皮）和 `HAND_AT_FIVE`（手上哪一点去够东西，`tools/shots/hands.gd` 会报数）。
+
+表情键不便宜：显卡是一个不为零的键把整张脸算一遍。云端软件渲染里六个人同屏，十八个键多花 73 毫秒一帧；脑袋在屏幕上不到九十个像素高时只留看得见的十来个，降到 33 毫秒。绝对数没意义，看比例；真手机没量过。
+
+还没穿衣服的底模，拍图工具会把身子换成圆柱拼的人台（`tools/shots/mannequin.gd`）。
+
+## 一条命令看动作
+
+```bash
+# 连环图：吃饭，青年小满，坐在 0.34 米的凳子上
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- \
+  --out=/tmp/m --cols=6 --step=0.2 --jobs="eat@qing:young" --place=seat:0.34,table:0.72,edge:0.17
+# 手离该落的地方差多少毫米：加 --reach；录连续帧：加 --film=24 --secs=4
+# 表情近景，十六种一张图：
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young --dir=模型目录
+# 进游戏录：
+xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720 -s res://../tools/shots/scene3d.gd -- \
+  --scene=street --shots=shots.json --film=15 --out=/tmp/v
+```
+
+测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_world3d`。
+
+换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
+
+## 新开一个动作
+
+1. `motion3d.gd` 的 `_pose_loop` 里加一套。先写东西在哪，再用 `_hand` 让手去够；单位是米，乘身高 `H`。
+2. 一套动作里要有歇气的空当，不要一个循环转到底。
+3. 要坐、要靠、要扶，尺寸写进 `contacts3d.gd` 的 `SPOTS`，`unit_contacts` 会拿真场景核对。
+4. `--reach` 看差多少；拍连环图看剪影；进游戏拍一张。
+
+## 数从哪来
+
+打开看过、用上的：
+
+- 各节身体的重量和重心：de Leva 1996，经 [BMC 的笔记](https://nbviewer.jupyter.org/github/demotu/BMC/blob/master/notebooks/BodySegmentParameters.ipynb)。
+- 站着重心在脚踝前头：[Standing](https://en.wikipedia.org/wiki/Standing)。具体前多少它没给，两到六厘米是我们自己定的。
+- 眨眼合得快、睁得慢、三十帧一秒时九帧左右：[Trutoiu 等 2011](https://la.disneyresearch.com/wp-content/uploads/Modeling-and-Animating-Eye-Blinks-Paper.pdf)。
+- 动作单元和情绪的对应：[FACS](https://en.wikipedia.org/wiki/Facial_Action_Coding_System)；真笑带眼轮匝肌：[iMotions](https://imotions.com/blog/learning/research-fundamentals/duchenne-smile/)。
+- 松着的手：静止时指根弯 29 到 42 度、中节 42 到 50 度、末节 35 到 40 度，手垂着时被重力拉直一些：[Neff 和 Seidel 2006](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf)，只量了一个人。
+- 手指分组、手腕不要笔直：[AnimSchool](https://blog.animschool.edu/?p=1069)。
+- 走路四个关键姿势：[walk cycle](https://cgg.mff.cuni.cz/~semancik/localcopy/research/walking/walking.htm)。
+- 走路的角度：膝盖摆动时弯到 65 度、蹬离前髋往后伸 15 到 30 度，[密苏里大学的讲义](https://www.medicine.missouri.edu/sites/default/files/pm-r/2020_Normal_Gait.pdf)；重心上下约 5 厘米，[俄克拉荷马大学的讲义](https://ouhsc.edu/bserdac/dthompso/web/gait/knmatics/gait.htm)。
+- 老人脚踝蹬地少：[PMC9284670](https://pmc.ncbi.nlm.nih.gov/articles/PMC9284670)，样本小。
+
+我们自己定、没有出处的：手指末节跟中节弯三分之二、眼皮跟随垂几成、左右脸差一成、各块肌肉的快慢、手指瀑布每根差多少。看着调的，可以改。

@@ -89,6 +89,8 @@ var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
 var _turn_yaw := 0.0
 var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
+var skin_mat: ShaderMaterial = null   ## 日漫脸的皮肤：脸红、头朝哪每帧喂给它
+var _flush := 0.0
 var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
 
@@ -586,6 +588,10 @@ func _face(delta: float, p: Dictionary) -> void:
 			_blink_at = -1.0
 	_blink = b
 	if muscles != null:
+		if skin_mat != null:
+			_flush = lerpf(_flush, clampf(float(p.get("flush", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.35))   # 脸红是慢慢漫上来的
+			skin_mat.set_shader_parameter("flush", _flush)
+			skin_mat.set_shader_parameter("head_x", ((j.head as Node3D).global_basis if is_inside_tree() else _fig_xf(j.head).basis).x.normalized())
 		_near_t -= delta
 		if _near_t <= 0.0:
 			_near_t = 0.4
@@ -1364,6 +1370,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 	var t := emote_t
 	var H := height
 	var home := float(-face_dir)
+	e = {"laugh": "joy", "mad": "sad"}.get(e, e)   # 这两出只给主角青年时排过，别人还用老的
 	match e:
 		"wave":
 			# 招手：上臂先抬，前臂从肘上甩，手腕慢半拍；另一只胳膊不闲着，身子往那边斜

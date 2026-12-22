@@ -362,6 +362,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 		"mouth": make.call("anime_mouth", {})}
 	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))
 	limb.next_pass = skin.next_pass
+	skin_mat = skin
 	_dress(m, mats)
 	return mats
 

@@ -116,14 +116,21 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 		var side := 1.0 if n == "l" else -1.0
 		var from: Array = _foot(used[0][2], n, dir)
 		for i in range(1, used.size()):
-			var late := 0.05 if (n == "l") == (dir > 0) else 0.0
-			var since := t - late - float(used[i][0])
-			var e := _ease(used[i][3], since, used[i][1])
+			var to: Array = _foot(used[i][2], n, dir)
+			var was: Dictionary = used[i - 1][2]
+			var dur := float(used[i][1])
+			var since := t - float(used[i][0])
+			if not _aloft(was) and not _aloft(used[i][2]):
+				# 两只脚都要挪：没压着重量的那只先走，踩实了另一只才提；一起提就成了蹦
+				var free := "l" if float(was.get("x", 0.0)) <= 0.0 else "r"
+				dur = maxf(dur, 0.16) * 0.62
+				if _side(n, dir) != free:
+					since -= dur
+			var e := _ease(used[i][3], since, dur)
 			if e == 0.0:
 				break
-			var to: Array = _foot(used[i][2], n, dir)
 			var gap := Vector2(float(to[0]) - float(from[0]), float(to[2]) - float(from[2])).length()
-			var u := clampf(since / maxf(float(used[i][1]), 0.001), 0.0, 1.0)
+			var u := clampf(since / maxf(dur, 0.001), 0.0, 1.0)
 			var now: Array = []
 			for c in 5:
 				now.append(lerpf(from[c], to[c], e))
@@ -140,6 +147,11 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 			feet[i][1].y += 4.0 * u * (1.0 - u) * 0.040 * H
 			feet[i][2] += 4.0 * u * (1.0 - u) * 0.35
 	f._plant(p, feet, 0.996, maxf(0.0, drop) * (f._spec.thigh + f._spec.shin))
+
+
+## 这个姿势有没有脚是离地的（蹦起来、翘着后脚）
+static func _aloft(q: Dictionary) -> bool:
+	return maxf(q.ft_l[1], q.ft_r[1]) > 0.005
 
 
 ## [往外几个半胯宽, 离地, 往前（身高的几分之几）, 脚跟抬几弧度, 脚尖撇几弧度]
@@ -420,7 +432,7 @@ func _qing_sigh() -> Dictionary:
 
 func _qing_sad() -> Dictionary:
 	return _from("slouch", {
-		"spine": Vector3(-0.02, 0.02, 0.07), "chest": Vector3(0.30, 0.02, 0.06), "neck": Vector3(0.12, 0.04, 0.05), "head": Vector3(0.14, 0.06, 0.11), "z": 0.040, "drop": 0.010,
+		"spine": Vector3(-0.02, 0.02, 0.07), "chest": Vector3(0.30, 0.02, 0.06), "neck": Vector3(0.08, 0.00, 0.05), "head": Vector3(0.06, 0.00, 0.12), "z": 0.040, "drop": 0.010,
 		"cl_l": Vector3(0, -0.20, -0.10), "cl_r": Vector3(0, -0.20, -0.08), "face": {"smile": -0.75, "brow_up": 0.7, "brow_knit": 0.25, "blink": 0.12}, "look": Vector2(0.12, -0.60)})
 
 
@@ -585,7 +597,7 @@ func _mei_sigh() -> Dictionary:
 func _mei_sad() -> Dictionary:
 	var hip: float = f._spec.hip_half
 	return {
-		"hips": Vector3(0.03, 0.06, -0.08), "spine": Vector3(0.02, 0.0, 0.07), "chest": Vector3(0.14, 0.02, 0.06), "neck": Vector3(0.10, 0.02, 0.04), "head": Vector3(0.12, 0.02, 0.14), "x": -0.012, "drop": 0.012,
+		"hips": Vector3(0.03, 0.06, -0.08), "spine": Vector3(0.02, 0.0, 0.07), "chest": Vector3(0.14, 0.02, 0.06), "neck": Vector3(0.06, -0.02, 0.04), "head": Vector3(0.04, -0.04, 0.15), "x": -0.012, "drop": 0.012,
 		"ft_r": [0.42, 0.0, -0.005, 0.0, -0.10], "ft_l": [0.48, 0.0, 0.030, 0.05, -0.22], "cl_l": Vector3(0, -0.20, 0.02), "cl_r": Vector3(0, -0.20, 0.02),
 		"arm_l": {"sh": Vector3(-0.05, 0.10, 0.06), "el": Vector3(-0.30, 0, 0), "hand": Vector3(-0.05, -0.3, 0), "grip": "relax"},
 		"arm_r": {"on": "chest", "at": Vector3(-hip * 1.10, -float(f._spec.torso) * 0.16, hip * 0.62), "fd": Vector3(-0.95, 0.12, -0.30), "pn": Vector3(-0.25, 0.0, -1.0), "pl": Vector3(1.0, -0.75, 0.1), "point": "palm", "grip": "drape"},
@@ -601,7 +613,7 @@ func _mei_shy() -> Dictionary:
 	var hip: float = f._spec.hip_half
 	var H: float = f.height
 	return {
-		"hips": Vector3(0.02, 0.18, -0.12), "spine": Vector3(-0.02, 0.04, 0.12), "chest": Vector3(0.02, 0.06, 0.08), "neck": Vector3(0.07, -0.06, 0.02), "head": Vector3(0.07, -0.08, 0.14), "x": -0.022,
+		"hips": Vector3(0.02, 0.18, -0.12), "spine": Vector3(-0.02, 0.04, 0.12), "chest": Vector3(0.02, 0.06, 0.08), "neck": Vector3(0.05, -0.06, 0.02), "head": Vector3(0.02, -0.08, 0.15), "x": -0.022,
 		"ft_r": [0.40, 0.0, -0.005, 0.0, 0.02], "ft_l": [0.62, 0.0, 0.040, 0.32, -0.42], "cl_l": Vector3(0, -0.14, 0.12), "cl_r": Vector3(0, -0.14, 0.12),
 		"arm_l": {"on": "hips", "at": Vector3(0.006 * H, 0.022 * H, hip + 0.048 * H), "fd": Vector3(-0.62, -0.78, 0.08), "pn": Vector3(-0.2, 0.1, -1.0), "pl": Vector3(1.0, 0.0, -0.45), "point": "palm", "grip": "drape"},
 		"arm_r": {"on": "hips", "at": Vector3(0.006 * H, 0.036 * H, hip + 0.064 * H), "fd": Vector3(-0.62, -0.78, 0.08), "pn": Vector3(-0.2, 0.1, -1.0), "pl": Vector3(1.0, 0.0, -0.45), "point": "palm", "grip": "drape"},

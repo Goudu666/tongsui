@@ -8,6 +8,7 @@
 | --- | --- |
 | `client/scripts/world3d/motion3d.gd` | 所有姿势和动作：每帧先摆出想要的姿势，再用弹簧追过去 |
 | `client/scripts/world3d/muscles3d.gd` | 脸：把「笑几分、皱几分」翻成一块块肌肉的劲，写到形态键上 |
+| `client/scripts/world3d/acting3d.gd` | 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过、害羞、聊天，一张张关键姿势和它们的时间表 |
 | `client/scripts/world3d/contacts3d.gd` | 接触点：哪张图的哪张凳子多高、桌面多高、棋盘在哪，人该坐到哪去 |
 | `client/scripts/world3d/figure3d.gd` | 手里的东西（碗、鱼竿、扫帚、相机……）长什么样 |
 | `tools/art/figures/body.py` | 骨架和权重（旧模型） |
@@ -53,6 +54,43 @@
 | 停下来全身一起停 | 重叠动作、跟随 | 每个关节一根弹簧，硬度不同：头、手、辫子比身子晚停 |
 | 动作一开始就到位 | 预备动作 | 跳之前先蹲，吆喝之前先吸气往后仰 |
 | 街坊两只手在空气里比划 | 没有对象的动作 | 每位街坊一样营生（`stage3d.gd` 的 `FOLK_WORK`），手里有东西 |
+
+### 表演（主角青年）
+
+Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的风格然后搓很多细节然后融进这种我们做的现实风里」。动作的分法：**姿势和节奏学日本动画，做的事还是过日子的事**。没有亮相、没有耍帅的武打架势，只有插兜、捻头发、别头发、叉腰、挥手。
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 每个动作都是从站姿上长出来的一只手，身子没参加 | 关键姿势、姿势到姿势（key pose、pose to pose） | `acting3d.gd` 先一张张摆好，每张都管到全身：胯、胸、头、两只脚、两条胳膊、脸、眼神。`PLAYS` 只写第几秒到哪一张 |
+| 动作平、像在水里 | 间距（spacing）、缓动 | `snap` 一下就到再慢慢停，`back` 冲过头再回来，`in` 越来越快（往下蓄劲）。到一个大姿势只花 0.13 到 0.3 秒，停住的时间比走的时间长 |
+| 手一抬就到，没分量 | 预备（anticipation） | 每一出的头一张是反方向的：招手前先缩，蹦之前先蹲，笑之前先往后吸气，0.12 到 0.2 秒 |
+| 全身一起到位，像机器人 | 重叠、逐节断开（overlapping action、successive breaking of joints） | `LAG`：眼神早 0.09 秒，头晚 0.03，胸 0.06，肩 0.08，肘 0.11，手腕 0.15 |
+| 停住就成了照片 | 停顿里的微动（moving hold） | `CREEP`：到位时只走完九成三，剩下的用一秒多慢慢送完；上头再叠喘气和重心的小晃 |
+| 两边一模一样 | 双胞胎姿势（twinning） | 两只手、两只脚从来不摆成一样；胯和肩反着斜，头再斜一道 |
+| 没有一条线看得出劲往哪走 | 动态线、反转（line of action、reversal） | 小满站着是反 C：胯往前送，背松着弯；阿蘅是 S：胯顶到一边，头往另一边歪。招手、高兴时整条线反过来 |
+| 眼睛老往旁边飘 | 视线有目的（eye direction） | 每张姿势写明看哪：看人、看自己的头发、望街那头、看地上。随机乱瞟只留一成 |
+| 原地转身像转盘 | 重心、踏步 | `_turn`：身子先沉，两只脚一前一后倒过去，0.42 秒；挪脚时没压重量的那只先走，踩实了另一只才提 |
+| 两个人走路一个样 | 性格步态（personality walk） | `_walk_style`：阿蘅抬下巴、胯摆得开、手腕拖在胳膊后头；小满插兜含胸，肩膀随步子左右晃 |
+
+要不要整个身子也一拍二（每个姿势停两格，不补中间）：《罪恶装备 Xrd》这么做，动作像一张张画出来的。我们没有照搬：镜头一直在跟着人平移，身子一格一格跳，脚就会在地上抖。只有嘴形用了一拍二。
+
+演出的两条规矩：
+
+- 姿势全按「脸朝右」写，朝左整个镜像。`x` 正数永远是往外。
+- 一出戏一秒半上下就要演到位，联机表情只播 1.1 到 1.8 秒。
+
+### 日漫脸
+
+`meta` 里 `anime` 为真时走 `muscles3d.gd` 的 `_write_flat`，和写实那套分开：真人的脸样样只动一点，这种脸靠几个符号说话，要推到头。
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 眯眼笑像在眨眼 | 笑眼（`eyeHappy`，往上拱的弧） | 高兴过六成就换成弧，和眨眼二选一，不叠 |
+| 大笑是「啊」加翘嘴角 | 符号化的口型（mouth chart） | 张嘴笑用 `mouthGrin`；抿嘴赌气和难过用 `mouthHe`；坏笑用 `mouthSmirkLeft` |
+| 说话时嘴像果冻 | 口型一拍二（lip flap on twos） | `FLAP`：嘴形十二分之一秒才换一张，中间停住不滑 |
+| 表情正正经经，不俏皮 | 不对称、交叉 | 嘴挑左边，眉就抬右边 |
+| 眼珠转到眼角外头 | 平眼（flat iris）的转角上限 | 虹膜是一片，左右最多十一二度，上下七度半 |
+| 害羞一下子变红 | 先后 | 脸红用 0.35 秒慢慢漫上来，散得也慢 |
 
 ### 脸
 
@@ -125,7 +163,13 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
   --scene=street --shots=shots.json --film=15 --out=/tmp/v
 ```
 
-测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
+```bash
+# 一出连着的短戏，看动作和动作接得顺不顺（turn 是换个方向）：
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --humans --film=24 --secs=9 \
+  --out=/tmp/v --jobs="skit@mei:young" --skit="walk:1.4,idle:1.2,turn:1,wave:1.4,idle:0.8,joy:1.5,laugh:1.8"
+```
+
+测试：`unit_acting`（每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 
@@ -140,6 +184,12 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
 
 打开看过、用上的：
 
+- 《罪恶装备 Xrd》不补中间、每格都是关键姿势、手脚放大来夸张透视：[本村的 GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)；停一张画停多久、只动嘴和头发：[讲 Xrd 和《龙珠战士Z》动画的片子](https://amara.org/videos/bDmpkclvfB5I/en/3103527)的字幕。都没给一个姿势停几格。
+- 游戏里怎么用十二条动画原则（预备太长手感就钝、姿势要多停一会儿、跟随让人看出分量）：[Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)。
+- 剪影、关节要交替着斜、别摆成双胞胎：[Animator Island](https://www.animatorisland.com/perfect-posing-2-appealing-and-readable/)。
+- 女神异闻录 5 总攻击的拆解：几个人错开着起跳，后空翻缺一个往下蹲的预备：[片子](https://amara.org/videos/wIZbgZ3Jyy5D/en/3103539)的字幕。
+- 日本动画常见一张画停三格，约一秒八张；动得快的地方停两格或一格：[Anime News Network 词条](https://AnimeNewsNetwork.com/encyclopedia/lexicon.php?id=61)。我们的嘴形取停两格。
+
 - 各节身体的重量和重心：de Leva 1996，经 [BMC 的笔记](https://nbviewer.jupyter.org/github/demotu/BMC/blob/master/notebooks/BodySegmentParameters.ipynb)。
 - 站着重心在脚踝前头：[Standing](https://en.wikipedia.org/wiki/Standing)。具体前多少它没给，两到六厘米是我们自己定的。
 - 眨眼合得快、睁得慢、三十帧一秒时九帧左右：[Trutoiu 等 2011](https://la.disneyresearch.com/wp-content/uploads/Modeling-and-Animating-Eye-Blinks-Paper.pdf)。
@@ -152,4 +202,4 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
 - 走路的角度：膝盖摆动时弯到 65 度、蹬离前髋往后伸 15 到 30 度，[密苏里大学的讲义](https://www.medicine.missouri.edu/sites/default/files/pm-r/2020_Normal_Gait.pdf)；重心上下约 5 厘米，[俄克拉荷马大学的讲义](https://ouhsc.edu/bserdac/dthompso/web/gait/knmatics/gait.htm)。
 - 老人脚踝蹬地少：[PMC9284670](https://pmc.ncbi.nlm.nih.gov/articles/PMC9284670)，样本小。
 
-我们自己定、没有出处的：闭眼时眼珠退三毫米（真人也退，少一些，没找出处）、手指末节跟中节弯三分之二、眼皮跟随垂几成、左右脸差一成、各块肌肉的快慢、手指瀑布每根差多少。看着调的，可以改。
+我们自己定、没有出处的：`LAG` 里每一处晚多少秒、`CREEP` 留几成、每一下花多久、转身 0.42 秒、日漫脸各个形推多少、闭眼时眼珠退三毫米（真人也退，少一些，没找出处）、手指末节跟中节弯三分之二、眼皮跟随垂几成、左右脸差一成、各块肌肉的快慢、手指瀑布每根差多少。看着调的，可以改。

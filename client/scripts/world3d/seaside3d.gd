@@ -24,7 +24,6 @@ var _chimes: Node3D
 var _umbrellas: Node3D
 var _ship: Node3D
 var _ring_float: Node3D
-var _gulls: Array = []          ## [Node3D, 圆心, 半径, 速度, 相位]
 var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
 var _t := 0.0
 
@@ -607,19 +606,9 @@ func _dynamic_details() -> void:
 			bc("prop_col", Vector3(x - 0.44 + i * 0.29, 1.91, 1.16), Vector3(0.07, 0.85, 0.04), 0.0, 0.0, color.darkened(0.31))
 	_commit(_ship, false)
 
-	# 远方天空缓缓绕飞的小海鸥（5 只）
-	for i in 5:
-		var gn := Node3D.new()
-		add_child(gn)
-		_begin()
-		# 两翼先向上、再收尖。共用一批白色网格，远处也能辨出飞鸟的轮廓。
-		for side in [-1.0, 1.0]:
-			var bend := Vector3(0.245 * side, 0.117, 0.02)
-			tube("foam", PackedVector3Array([Vector3.ZERO, bend, Vector3(0.54 * side, 0.055, -0.10)]), 0.047, 4, 0.009)
-		tube("foam", PackedVector3Array([Vector3(0, 0, 0.19), Vector3(0, 0, -0.24)]), 0.073, 5, 0.012)
-		_commit(gn, false)
-		var center := Vector3(14.0 + float(i) * 4.5, 6.2 + (i % 2) * 1.6, -24.0 - float(i) * 3.5)
-		_gulls.append([gn, center, 3.8 + float(i) * 0.7, 0.36 + float(i) * 0.04, float(i) * 1.3])
+	# 两拨海鸥：近的一拨看得清翅膀尖，远的一拨在货轮那边
+	gulls(Vector3(12.0, 5.0, -13.0), 5, 6.0)
+	gulls(Vector3(29.0, 6.0, -20.0), 6, 8.0)
 
 
 # ======================================================================
@@ -690,17 +679,6 @@ func tick(delta: float, cam_x: float) -> void:
 	if _ship != null:
 		_ship.position.x = fposmod(64.0 + _t * 0.69, 128.0) - 44.0
 		_ship.position.y = SEA_Y + 0.2 + sin(_t * 0.7) * 0.06
-	# 海鸥绕飞
-	for g in _gulls:
-		var gn: Node3D = g[0]
-		var center: Vector3 = g[1]
-		var rad: float = float(g[2])
-		var spd: float = float(g[3])
-		var ph: float = float(g[4])
-		var ang := _t * spd + ph
-		gn.position = center + Vector3(cos(ang) * rad, sin(_t * 2.1 + ph) * 0.35, sin(ang) * rad * 0.45)
-		gn.rotation.y = -ang
-		gn.rotation.z = sin(_t * 5.2 + ph) * 0.16
 	# 同步海水天色（空安全）
 	if stage != null and _water_mat != null and stage.sky != null:
 		var sk: ShaderMaterial = stage.sky

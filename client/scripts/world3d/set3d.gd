@@ -204,7 +204,7 @@ func _hull_mi(parent: Node3D) -> void:
 	_hull = null
 
 
-func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> void:
+func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> MeshInstance3D:
 	if _hull_mat == null:
 		_hull_mat = ShaderMaterial.new()
 		_hull_mat.shader = HULL
@@ -214,6 +214,7 @@ func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> void:
 	mi.material_override = _hull_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	return mi
 
 
 # ----------------------------------------------------------------------
@@ -228,6 +229,7 @@ const PROP_LIBS := [PROPS_PATH]
 static var _prop_mesh := {}   ## 名字 → 网格
 ## 一张图的道具按 x 切成几段，各是一个网格：镜头外的那几段整个不画（合成一个的时候，拐角那头的菜摊也跟着画一遍）
 const PROP_SPAN := 9.0
+const BLOOM_KEY := 1000  ## 地里的花（bloom_*）另记一套段号：冬天整批收起来，雪地里不开花
 var _prop_st := {}    ## 第几段 → SurfaceTool
 var _prop_line := {}  ## 同上，描边
 
@@ -243,7 +245,7 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	if not _prop_mesh.has(n):
 		push_error("没有这件道具：%s" % n)
 		return
-	var k := floori(at.x / PROP_SPAN)
+	var k := floori(at.x / PROP_SPAN) + (BLOOM_KEY if n.begins_with("bloom") else 0)
 	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
 	_span_tool(_prop_st, k).append_from(m, 0, xf)
@@ -268,8 +270,12 @@ func _commit_props(parent: Node3D, shadows: bool) -> void:
 		if not shadows:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
+		if k > BLOOM_KEY / 2:
+			_by_season.append([mi, ["spring", "summer", "autumn"]])
 	for k: int in _prop_line:
-		_line_mi(parent, "props_line", _prop_line[k])
+		var line := _line_mi(parent, "props_line", _prop_line[k])
+		if k > BLOOM_KEY / 2:
+			_by_season.append([line, ["spring", "summer", "autumn"]])
 	_prop_st = {}
 	_prop_line = {}
 

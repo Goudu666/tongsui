@@ -97,7 +97,7 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 1. 新文件 `client/scripts/world3d/<id>3d.gd`，`extends "res://scripts/world3d/set3d.gd"`，照 `newhome3d.gd` 的 `build()` 写。
 2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
 3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
-4. 道具按 x 每 9 米合成一个网格（`PROP_SPAN`），镜头外的整段不画。一件道具跨两段也没关系，跟着落脚点走。小叶子、小花的段数在 `props_kit.leaf` 和 `_petals` 里按大小定，新做的植物用这两个，别自己写密的。
+4. 道具按 x 每 9 米合成一个网格（`PROP_SPAN`），镜头外的整段不画。一件道具跨两段也没关系，跟着落脚点走。地里的花（`bloom_*`）冬天自己收起来，不用分季摆。小叶子、小花的段数在 `props_kit.leaf` 和 `_petals` 里按大小定，新做的植物用这两个，别自己写密的。
 5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。夜里那张沿着整条街走一遍，人站到哪儿都得看得见脸：两盏灯之间黑成一团的，补一根 `_pole_bulb(…, HIGH_LAMP)` 或 `_street_lamp`。
 6. 改了着色器，推之前跑 `node tools/check-shaders.mjs`（`smoothstep` 的两头不许写反）和 `bash tools/ci/shader_check.sh`。
 

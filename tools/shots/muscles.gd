@@ -55,7 +55,11 @@ func _run() -> void:
 	var f := Figure.new()
 	vp.add_child(f)
 	var who: PackedStringArray = str(opt.who).split("_")
-	f.build(who[0], who[1])
+	if who[0] == "folk":
+		var girl: bool = who[1] in ["woman", "girl", "granny", "aunt"]      # 街坊：--who=folk_uncle，一个人一个样子
+		f.build("folk", {"boy": "childhood", "girl": "childhood", "granny": "old", "grandpa": "old"}.get(who[1], "middle"), {"model": str(opt.who), "girl": girl})
+	else:
+		f.build(who[0], who[1])
 	await process_frame   # 进了树引擎会把 _process 打开，等它打开了再关
 	f.set_process(false)
 	Mannequin.dress(f)

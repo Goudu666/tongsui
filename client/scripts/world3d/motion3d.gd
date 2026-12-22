@@ -1081,6 +1081,8 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		# 站久了松一下，再压回去
 		w *= 1.0 - 0.55 * smoothstep(0.80, 0.97, sin(_t * 0.27 + _seed * 2.0))
 	p.smile = 0.08 if quiet else (0.42 if kid or girl else 0.25)
+	if muscles != null and role == "folk":
+		p.smile = 0.55          # 街坊的眉眼平白看着发苦，见人带三分笑
 	_stance(p, _stance_kind(), w)
 	_stand(p, w, home)
 	_add(p, "neck", Vector3(0.0, -face_dir * 0.20, 0.0))

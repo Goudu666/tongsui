@@ -320,6 +320,8 @@ class Body:
                 w = step(-0.022, 0.030, tor - da) * step(-0.02, 0.03, t + 0.02)
                 w = np.where((t > s.upper * 0.75) & (P[:, 1] > s.hip_y + 0.03) & (da < 0.03), 1.0, w)
                 w = w * step(s.hip_y - 0.02, s.hip_y + 0.05, P[:, 1])
+                # 袖口在胯骨下头，又往外张一圈：别让它跟着身子走（一抬手就拉出尖刺）
+                w = np.where((t > s.upper * 1.35) & (da < 0.03 + 0.05 * step(s.upper * 1.35, s.upper * 1.7, t)) & (np.abs(P[:, 0]) > np.abs(o[0] + a[0] * t) - 0.040 * s.H), 1.0, w)
                 w = np.where((P[:, 0] > 0) == (n == "l"), w, 0)
                 arm(n, w * one)
                 rest = rest * (1 - w)

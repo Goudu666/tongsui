@@ -88,6 +88,7 @@ func _person(who: String, act: String) -> Node3D:
 	seed(7)
 	if act == "walk":
 		f.walking = true
+		f.set_meta("stride", f._stride_len() * 100.0 / 1.3)   # 游戏里小人放大 1.3 倍，步子跟着缩回来
 	elif act == "sleep":
 		f.asleep = true
 	elif act in EMOTES:

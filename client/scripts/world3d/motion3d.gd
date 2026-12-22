@@ -693,7 +693,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 func _pocket(p: Dictionary, sg: float) -> void:
 	var s := _spec
 	var hip: float = s.hip_half
-	_hand(p, sg, _on_hips(Vector3(sg * hip * 0.98, 0.016 * height, hip * 0.40)), Vector3(-sg * 0.45, -1.0, 0.05), Vector3(-sg, 0.0, -0.1), Vector3(sg * 0.75, -0.1, -1.0), "wrist", "drape")
+	_hand(p, sg, _on_hips(Vector3(sg * hip * 0.84, 0.012 * height, hip * 0.34)), Vector3(-sg * 0.45, -1.0, 0.05), Vector3(-sg, 0.0, -0.1), Vector3(sg * 0.75, -0.1, -1.0), "wrist", "drape")
 
 
 ## 背着手：一只手攥着另一只的手腕，搁在后腰
@@ -820,7 +820,9 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var old := stage == "old"
 	var br := sin(_t * 1.8 + _seed)
 	var swing := sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0
-	p["sh_" + n] = Vector3(0.09 + swing * sg - (0.10 if old else 0.0), sg * 0.10, sg * ((0.11 if kid else (0.075 if girl else 0.105)) + 0.03 * w * sg + br * 0.006))
+	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
+	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
+	p["sh_" + n] = Vector3(0.09 + swing * sg - (0.10 if old else 0.0), sg * 0.10, sg * ((0.11 if kid else (0.075 if girl else 0.105)) + skirt + 0.03 * w * sg + br * 0.006))
 	p["el_" + n] = Vector3(-(0.50 if old else (0.40 if girl else 0.32)) - 0.05 * w * sg, 0, -sg * 0.06)
 	p["hand_" + n] = Vector3(-0.10, -sg * (0.20 if girl else 0.42), -sg * 0.05)
 
@@ -1387,7 +1389,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			_stand(p, home * (0.7 + 0.2 * tug), home, 1.15)
 			_bend(p, -0.16 - 0.08 * tug, 0.0, 0.0, 0.8)
 			_add(p, "neck", Vector3(-0.32, -fd * 0.10, 0.06))
-			_hand(p, -1.0, _on_chest(Vector3(-0.10 * H, (0.335 - 0.07 * tug) * H, (0.17 - 0.05 * tug) * H)), Vector3(0.30, 0.85, 0.35), Vector3(0.7, 0.0, 0.5), Vector3(-1.0, -0.4, 0.1), "pinch", "pinch")
+			_hand(p, -1.0, _on_chest(Vector3(-(0.13 if stage != "childhood" else 0.215) * H, (0.335 - 0.07 * tug) * H, (0.17 - 0.05 * tug) * H)), Vector3(0.30, 0.85, 0.35), Vector3(0.7, 0.0, 0.5), Vector3(-1.0, -0.4, 0.1), "pinch", "pinch")
 			_hand(p, 1.0, _on_chest(Vector3(0.050 * H, (-0.045 - 0.025 * tug) * H, 0.185 * H)), Vector3(-0.75, 0.10, 0.60), Vector3(-0.3, 0.3, -0.9), Vector3(1.0, -0.8, 0.0), "grip", "hold")
 			p.smile = 0.9
 			p.open = 0.25 + 0.2 * tug

@@ -334,10 +334,11 @@ func _mood(lp: String, t: float) -> float:
 ## 身子这一半：要在摆手之前加，手是照着胸口和脸找地方的
 func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 	var on := _mood(lp, t)
-	if absf(f._yaw) > 0.9:
+	var away := wrapf(f._yaw, -PI, PI)
+	if absf(away) > 0.9:
 		# 面对面坐着，两张脸全是侧的：头往镜头这边偏一点
-		f._add(p, "neck", Vector3(0, -signf(f._yaw) * 0.24, 0))
-		f._add(p, "head", Vector3(0, -signf(f._yaw) * 0.18, 0))
+		f._add(p, "neck", Vector3(0, -signf(away) * 0.40, 0))
+		f._add(p, "head", Vector3(0, -signf(away) * 0.34, 0))
 	if f.role == "qing":
 		f._add(p, "spine", Vector3(-0.04, 0, 0.03 * dir))
 		f._add(p, "chest", Vector3(0.09, 0, 0.04 * dir))

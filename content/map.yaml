@@ -894,6 +894,155 @@ actions:
     needs: { mood: 5 }
     stats: { body: 0.06 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 十发子弹，一人五发。末一发两个人都不敢打，猜拳定的。 }
+  # 动物园（zoo.yaml）：看都不要钱
+  - id: monkey_watch
+    label: 看猴子
+    minutes: 30
+    needs: { mood: 5 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 你挠头，它也挠头。TA 挠头，它把脸扭过去了。 }
+  - id: elephant_feed
+    label: 喂大象
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一捆胡萝卜，一人一半。象鼻子先卷走你的，又回来闻 TA 的手心。 }
+  - id: panda_watch
+    label: 看熊猫吃竹子
+    minutes: 30
+    needs: { mood: 6 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 它吃了一根，又吃了一根。说好看完这根就走，说了四回。 }
+  # 百货大楼（store.yaml）：橱窗外头不要钱
+  - id: window_train
+    label: 趴橱窗上看小火车
+    minutes: 30
+    needs: { mood: 5 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 火车钻进山洞，从那头出来。玻璃上哈的两团气，挨到了一块儿。 }
+  - id: cloth_look
+    label: 摸摸布料
+    quick: true
+    minutes: 15
+    needs: { mood: 3 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一个喜欢格子的，一个喜欢带花的。售货员问扯几尺，两个人都往后退了一步。 }
+  - id: toy_look
+    label: 看柜台里的玩具
+    quick: true
+    minutes: 15
+    needs: { mood: 4 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 隔着玻璃，一人认领一样。你要那只青蛙，TA 要那辆救火车，明天还来看。 }
+  - id: toy_buy
+    label: 买一样玩具
+    quick: true
+    minutes: 15
+    money: -5
+    needs: { mood: 10 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 铁皮青蛙上满弦，在柜台上跳了十一下。一人拿一天，从今天算起。 }
+  - id: candy_weigh
+    label: 称二两糖
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6, hunger: 3 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 二两糖倒在手心里数，单出来一颗。咬成两半，一半大一半小。 }
+  - id: ice_cream
+    label: 吃一杯冰激凌
+    quick: true
+    minutes: 15
+    money: -2
+    needs: { mood: 9, hunger: 4 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一杯冰激凌两把小勺。顶上那颗樱桃推过来，又推过去，化在杯底了。 }
+  - id: soda_share
+    label: 坐下喝口水
+    quick: true
+    minutes: 15
+    needs: { mood: 3, energy: 3 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 凉白开倒了两杯，碰了一下，学大人的样子。 }
+  # 老街（lane.yaml）
+  - id: photo_window
+    label: 看橱窗里的相片
+    minutes: 30
+    needs: { mood: 4 }
+    stats: { charm: 0.08 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 给橱窗里的人编名字。穿学士服的那个，两个人都说像自己。 }
+  - id: photo_take
+    label: 照一张相
+    minutes: 30
+    money: -3
+    needs: { mood: 9 }
+    stats: { charm: 0.2 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 老师傅喊一二三，你眨眼了。又喊一回，TA 笑了。洗出来那张，谁也没看镜头。 }
+  - id: haircut
+    label: 剪头发
+    minutes: 40
+    money: -1
+    needs: { mood: 5 }
+    stats: { charm: 0.25 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 两把椅子挨着，围着一样的白布。镜子里对看一眼，都说对方剪秃了。 }
+  - id: bath_soak
+    label: 泡澡堂
+    minutes: 60
+    money: -1
+    requires: { minAge: 5 }
+    needs: { mood: 9, energy: 6 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 男的左边女的右边，说好打三点的钟就出来。出来的时候，两个人的手指头都泡皱了。 }
+  - id: bath_tea
+    label: 躺椅上歇会儿
+    minutes: 30
+    needs: { mood: 3, energy: 5 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 茶是最便宜的茶，续了四回水，喝到最后就剩热乎。 }
+  # 8 路公交车（bus.yaml）
+  - id: bus_look
+    label: 坐发动机盖上看街
+    minutes: 20
+    needs: { mood: 5 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 两个人数骑自行车的，数到三十七，车进站了，都忘了数到哪儿。 }
+  - id: bus_disc
+    label: 站在圆盘上等拐弯
+    minutes: 20
+    needs: { mood: 8, energy: -2 }
+    stats: { body: 0.08 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一拐弯，圆盘自己转了小半圈，一人抓一根扶手，谁先松手谁输。 }
+  - id: seat_yield
+    label: 给老人让座
+    minutes: 20
+    requires: { minAge: 5 }
+    needs: { mood: 5, energy: -2 }
+    stats: { mind: 0.05 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 你刚站起来，TA 也站起来了。空出两个座，最后坐下的是一篮子鸡蛋。 }
+  - id: bus_round
+    label: 坐到头再坐回来
+    minutes: 60
+    money: -1
+    needs: { mood: 9, energy: 5 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 坐到终点，售票员问怎么不下，两个人都说坐过站了。回来的路上，一个靠着窗户，一个靠着另一个。 }
+  # 河口饭店（hotel.yaml）：前厅花钱坐着吃，后厨站着挣钱
+  - id: wedding_watch
+    label: 看人家办喜事
+    minutes: 30
+    needs: { mood: 6 }
+    stats: { charm: 0.1 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一人抢着两块喜糖，换着吃。新娘子上台阶踩了裙子，两个人一起替她吸了口气。 }
+  - id: feast
+    label: 坐下点一桌菜
+    minutes: 60
+    money: -12
+    needs: { hunger: 45, mood: 10 }
+    stats: { charm: 0.2 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 转盘转过来，鱼头对着 TA。TA 又转回去半圈，对着你。 }
+  - id: dish_wash
+    label: 在后厨刷碗
+    minutes: 90
+    money: 3
+    requires: { minAge: 12, maxAge: 55 }
+    needs: { energy: -13, hunger: -6 }
+    stats: { body: 0.25 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个刷一个冲，摞到比人高，谁先说话谁去端。门一开，前头的音乐漏进来半句。 }
+  - id: staff_meal
+    label: 跟后厨的人吃口热的
+    minutes: 30
+    needs: { hunger: 26, mood: 4 }
+    requires: { hours: [780, 900] }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一人一只汽水箱坐着，碗里是前头没动过的四喜丸子。四个，一人两个。 }
   - id: feed_chicken
     label: 喂鸡、捡鸡蛋
     minutes: 40

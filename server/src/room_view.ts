@@ -178,6 +178,9 @@ function worldReadyView(life: LifeState): { [R in Role]: boolean } {
   return { qing: worldReady(life, "qing"), mei: worldReady(life, "mei") };
 }
 
+/** 今天命运准备的事，露给客户端的那一点：在哪一片、一句提示。发生以前不说是什么事 */
+interface HintView { zone: string; text: string; role?: Role; when?: [number, number] }
+
 function worldView(s: LifelineMatch) {
   var life = s.record.life!;
   var w = life.world;
@@ -229,13 +232,18 @@ function worldView(s: LifelineMatch) {
     tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, bed: worldHomeBed(life, CONTENT, r).id, duty: d ? { label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d), done: !!w.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r) } : null };
   }
   // 今天命运的「提示」：画在地图上，走近了才知道是什么事
-  var hints: { zone: string; text: string }[] = [];
+  // role：只轮得到谁（两个人的事不写）；when：碰得上的钟点。客户端拿这两样在出口的门牌底下替他指路（world_view.gd 的 _hint_exits），只加了可选字段
+  var hints: HintView[] = [];
   var fates = [w.fate.mirror, w.fate.qing, w.fate.mei];
   for (var f = 0; f < fates.length; f++) {
     var id = fates[f];
     if (!id || w.done.indexOf(id) >= 0) continue;
     var fe = lifeFindEvent(CONTENT, id);
-    if (fe.where && fe.hint) hints.push({ zone: fe.where, text: fe.hint });
+    if (!fe.where || !fe.hint) continue;
+    var hv: HintView = { zone: fe.where, text: fe.hint };
+    if (f > 0) hv.role = ROLES[f - 1];
+    if (fe.when) hv.when = [fe.when[0], fe.when[1]];
+    hints.push(hv);
   }
   // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
   var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event) } : null;

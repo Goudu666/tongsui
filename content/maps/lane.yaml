@@ -1,0 +1,61 @@
+# 老街：照相馆、理发馆、澡堂，谁家都得来的三家铺子。从百货大楼后门出去，右头通河口饭店。写法见 building.yaml 文件头。
+
+id: lane
+name: 老街
+width: 3400
+unlock: {}
+
+areas:
+  - { id: lane_photo, name: 照相馆, span: [ 0, 1150 ], floor: 0 }
+  - { id: lane_barber, name: 理发馆, span: [ 1150, 2200 ], floor: 0 }
+  - { id: lane_bath, name: 澡堂, span: [ 2200, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_store, at: 60, to: store, arrive: 3340, label: 回百货大楼 }
+  - { id: to_hotel, at: 3340, to: hotel, arrive: 60, label: 去河口饭店 }
+
+spots:
+  - { id: lane_window, at: 262, area: lane_photo, actions: [ photo_window, chat ] }
+  - { id: lane_studio, at: 815, area: lane_photo, actions: [ photo_take ] }
+  - { id: lane_chair, at: 1580, area: lane_barber, actions: [ haircut ] }
+  - { id: lane_wait, at: 2075, area: lane_barber, actions: [ read, chat ] }
+  - { id: lane_couch, at: 2660, area: lane_bath, actions: [ bath_soak, bath_tea ] }
+
+npcs:
+  - id: lane_photo_man
+    name: 照相的老师傅
+    at: 640
+    slots: [ am, pm ]
+    lines:
+      childhood:
+        - 看这儿，看小鸟。哎，眨眼了，再来。
+        - 橱窗里那张满月照，就你这么大。
+      young:
+        - 往中间靠靠，再靠靠，照的是两个人。
+      default:
+        - 底片我都留着，几十年了，丢不了。
+  - id: lane_barber_man
+    name: 剃头师傅
+    at: 1700
+    slots: [ morning, am, pm ]
+    lines:
+      childhood:
+        - 别动，动一下就是一个豁口。
+      teen:
+        - 学校说不许过眉毛，我给你留到眉毛。
+      default:
+        - 你这个旋儿，跟小时候一个样。
+  - id: lane_bath_man
+    name: 看澡堂的大爷
+    at: 2935
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 池子边上滑，别跑。
+      default:
+        - 进了这个门都一样，谁也看不出谁是干什么的。
+
+art: |
+  三家青砖老铺子连着，瓦檐底下三块匾。照相馆的橱窗挂着满月、毕业、结婚、全家福，门口一只木马；里间一块画出来的湖，一架蒙黑布的大座机。
+  理发馆门口三色柱转着，三把铸铁椅子对着一长条镜子，地上一圈碎头发。
+  澡堂挂着厚门帘，热气从底下冒出来；躺椅铺着蓝白条毛巾，池子那头写着四个字：水烫慢下。

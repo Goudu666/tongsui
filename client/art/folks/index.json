@@ -29,6 +29,10 @@
    "junk",
    "silou"
   ],
+  "bus": [
+   "bus_conductor",
+   "bus_granny"
+  ],
   "cinema": [
    "cinema_usher",
    "rink_boss"
@@ -50,6 +54,16 @@
    "nurse",
    "porter",
    "queue_old"
+  ],
+  "hotel": [
+   "hotel_doorman",
+   "hotel_waiter",
+   "hotel_chef"
+  ],
+  "lane": [
+   "lane_photo_man",
+   "lane_barber_man",
+   "lane_bath_man"
   ],
   "library": [
    "lib_keeper",
@@ -101,6 +115,10 @@
    "station_boiler",
    "station_guard"
   ],
+  "store": [
+   "store_toy_clerk",
+   "store_ice_clerk"
+  ],
   "street": [
    "shop_ayi",
    "shop_clerk",
@@ -123,6 +141,10 @@
   "yard": [
    "yard_dama",
    "yard_laotou"
+  ],
+  "zoo": [
+   "zoo_carrot",
+   "zoo_keeper"
   ]
  },
  "folks": {
@@ -243,6 +265,24 @@
     "dots"
    ]
   },
+  "bus_conductor": {
+   "scene": "bus",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "dots"
+   ]
+  },
+  "bus_granny": {
+   "scene": "bus",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
   "cinema_usher": {
    "scene": "cinema",
    "row": 0,
@@ -343,6 +383,60 @@
    "bubbles": [
     "dots",
     "zzz"
+   ]
+  },
+  "hotel_doorman": {
+   "scene": "hotel",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "hotel_waiter": {
+   "scene": "hotel",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "sweat"
+   ]
+  },
+  "hotel_chef": {
+   "scene": "hotel",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "sweat",
+    "talk"
+   ]
+  },
+  "lane_photo_man": {
+   "scene": "lane",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "lane_barber_man": {
+   "scene": "lane",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "lane_bath_man": {
+   "scene": "lane",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "lib_keeper": {
@@ -597,6 +691,24 @@
     "bang"
    ]
   },
+  "store_toy_clerk": {
+   "scene": "store",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "store_ice_clerk": {
+   "scene": "store",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
   "shop_ayi": {
    "scene": "street",
    "row": 0,
@@ -708,6 +820,24 @@
    "sit": true,
    "bubbles": [
     "dots"
+   ]
+  },
+  "zoo_carrot": {
+   "scene": "zoo",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "zoo_keeper": {
+   "scene": "zoo",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "sweat"
    ]
   }
  },

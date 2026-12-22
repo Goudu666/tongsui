@@ -1,0 +1,50 @@
+# 动物园：猴山、大象、熊猫，都不收钱看；喂大象的胡萝卜一块钱一捆。从游乐场右头走过去。写法见 building.yaml 文件头。
+
+id: zoo
+name: 动物园
+width: 3800
+unlock: {}
+
+areas:
+  - { id: zoo_gate, name: 动物园门口, span: [ 0, 900 ], floor: 0 }
+  - { id: monkey_hill, name: 猴山, span: [ 900, 2300 ], floor: 0 }
+  - { id: elephant_yard, name: 象馆, span: [ 2300, 3800 ], floor: 0 }
+
+exits:
+  - { id: to_funfair, at: 60, to: funfair, arrive: 3340, label: 回游乐场 }
+  - { id: to_bus, at: 380, to: bus, arrive: 1440, label: 坐 8 路公交车 }
+
+spots:
+  - { id: zoo_bench, at: 1550, area: monkey_hill, actions: [ chat, sketch, read ] }
+  - { id: zoo_wall, at: 1290, area: monkey_hill, actions: [ monkey_watch ] }
+  - { id: zoo_monkey, at: 2010, area: monkey_hill, actions: [ monkey_watch, chat ] }
+  - { id: zoo_elephant, at: 2740, area: elephant_yard, actions: [ elephant_feed, sketch ] }
+  - { id: zoo_panda, at: 3570, area: elephant_yard, actions: [ panda_watch, sketch ] }
+
+npcs:
+  - id: zoo_carrot
+    name: 卖胡萝卜的
+    at: 860
+    slots: [ am, pm ]
+    lines:
+      childhood:
+        - 手摊平了喂，别攥着，它不咬人。
+        - 没带钱？切剩下的头儿给你一个。
+      default:
+        - 莎莎认人，你小时候喂过，它记得。
+  - id: zoo_keeper
+    name: 养大象的
+    at: 3120
+    slots: [ morning, am, pm ]
+    lines:
+      childhood:
+        - 它一天吃二百斤，比你家一年吃的菜都多。
+      teen:
+        - 今天它不高兴，下雨前都这样。
+      default:
+        - 我退休它也退休，说好了的。
+
+art: |
+  两座石头门垛，左边浮雕长颈鹿，右边浮雕大象，当中一道青色的弧，嵌着五个字。门边一块手画的导游图，一辆卖胡萝卜的小车。
+  猴山是一圈矮墙围着的假山，墙头让胳膊肘磨亮了；猴子坐着、荡秋千，墙根下有人垫了砖。
+  象馆是圆顶的房子，像外国城堡，大象扇着耳朵；边上一丛竹子，一只熊猫坐着吃。远处墙头伸过来长颈鹿的脖子。

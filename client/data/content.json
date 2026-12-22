@@ -1,5 +1,5 @@
 {
- "version": "9fa247349ec7",
+ "version": "748552e54eed",
  "events": [
   {
    "id": "bd_y_tap",
@@ -101448,6 +101448,620 @@
     "menu": false
    },
    {
+    "id": "monkey_watch",
+    "label": "看猴子",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你挠头，它也挠头。TA 挠头，它把脸扭过去了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "elephant_feed",
+    "label": "喂大象",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一捆胡萝卜，一人一半。象鼻子先卷走你的，又回来闻 TA 的手心。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "panda_watch",
+    "label": "看熊猫吃竹子",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "它吃了一根，又吃了一根。说好看完这根就走，说了四回。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "window_train",
+    "label": "趴橱窗上看小火车",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "火车钻进山洞，从那头出来。玻璃上哈的两团气，挨到了一块儿。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "cloth_look",
+    "label": "摸摸布料",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个喜欢格子的，一个喜欢带花的。售货员问扯几尺，两个人都往后退了一步。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "toy_look",
+    "label": "看柜台里的玩具",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "隔着玻璃，一人认领一样。你要那只青蛙，TA 要那辆救火车，明天还来看。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "toy_buy",
+    "label": "买一样玩具",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 10
+    },
+    "stats": {},
+    "money": -5,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "铁皮青蛙上满弦，在柜台上跳了十一下。一人拿一天，从今天算起。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "candy_weigh",
+    "label": "称二两糖",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "hunger": 3
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "二两糖倒在手心里数，单出来一颗。咬成两半，一半大一半小。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "ice_cream",
+    "label": "吃一杯冰激凌",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "hunger": 4
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一杯冰激凌两把小勺。顶上那颗樱桃推过来，又推过去，化在杯底了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "soda_share",
+    "label": "坐下喝口水",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3,
+     "energy": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "凉白开倒了两杯，碰了一下，学大人的样子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "photo_window",
+    "label": "看橱窗里的相片",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {
+     "charm": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "给橱窗里的人编名字。穿学士服的那个，两个人都说像自己。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "photo_take",
+    "label": "照一张相",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "老师傅喊一二三，你眨眼了。又喊一回，TA 笑了。洗出来那张，谁也没看镜头。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "haircut",
+    "label": "剪头发",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {
+     "charm": 0.25
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两把椅子挨着，围着一样的白布。镜子里对看一眼，都说对方剪秃了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_soak",
+    "label": "泡澡堂",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 9,
+     "energy": 6
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "男的左边女的右边，说好打三点的钟就出来。出来的时候，两个人的手指头都泡皱了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_tea",
+    "label": "躺椅上歇会儿",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "茶是最便宜的茶，续了四回水，喝到最后就剩热乎。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_look",
+    "label": "坐发动机盖上看街",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人数骑自行车的，数到三十七，车进站了，都忘了数到哪儿。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_disc",
+    "label": "站在圆盘上等拐弯",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "energy": -2
+    },
+    "stats": {
+     "body": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一拐弯，圆盘自己转了小半圈，一人抓一根扶手，谁先松手谁输。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "seat_yield",
+    "label": "给老人让座",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 5,
+     "energy": -2
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你刚站起来，TA 也站起来了。空出两个座，最后坐下的是一篮子鸡蛋。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_round",
+    "label": "坐到头再坐回来",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": 5
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "坐到终点，售票员问怎么不下，两个人都说坐过站了。回来的路上，一个靠着窗户，一个靠着另一个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wedding_watch",
+    "label": "看人家办喜事",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人抢着两块喜糖，换着吃。新娘子上台阶踩了裙子，两个人一起替她吸了口气。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "feast",
+    "label": "坐下点一桌菜",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "hunger": 45,
+     "mood": 10
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "转盘转过来，鱼头对着 TA。TA 又转回去半圈，对着你。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dish_wash",
+    "label": "在后厨刷碗",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 55
+    },
+    "needs": {
+     "energy": -13,
+     "hunger": -6
+    },
+    "stats": {
+     "body": 0.25
+    },
+    "money": 3,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个刷一个冲，摞到比人高，谁先说话谁去端。门一开，前头的音乐漏进来半句。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "staff_meal",
+    "label": "跟后厨的人吃口热的",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      780,
+      900
+     ]
+    },
+    "needs": {
+     "hunger": 26,
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人一只汽水箱坐着，碗里是前头没动过的四喜丸子。四个，一人两个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "feed_chicken",
     "label": "喂鸡、捡鸡蛋",
     "minutes": 40,
@@ -103700,6 +104314,66 @@
      "minAge": 6
     },
     "far": false
+   },
+   {
+    "id": "zoo",
+    "name": "动物园",
+    "index": 23,
+    "top": 46000,
+    "width": 3800,
+    "floors": [
+     46760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "store",
+    "name": "百货大楼",
+    "index": 24,
+    "top": 48000,
+    "width": 3400,
+    "floors": [
+     48760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "lane",
+    "name": "老街",
+    "index": 25,
+    "top": 50000,
+    "width": 3400,
+    "floors": [
+     50760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "hotel",
+    "name": "河口饭店",
+    "index": 26,
+    "top": 52000,
+    "width": 3600,
+    "floors": [
+     52760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "bus",
+    "name": "8 路公交车",
+    "index": 27,
+    "top": 54000,
+    "width": 2000,
+    "floors": [
+     54760
+    ],
+    "unlock": null,
+    "far": false
    }
   ],
   "zones": [
@@ -103978,6 +104652,38 @@
     ]
    },
    {
+    "id": "bus_front",
+    "name": "前车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     54360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "bus_rear",
+    "name": "后车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     1000,
+     2000
+    ],
+    "rect": [
+     1000,
+     54360,
+     1000,
+     420
+    ]
+   },
+   {
     "id": "cinema_door",
     "name": "电影院门口",
     "scene": "cinema",
@@ -104200,6 +104906,102 @@
      1900,
      20360,
      900,
+     420
+    ]
+   },
+   {
+    "id": "hotel_door",
+    "name": "饭店门口",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     52360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "hotel_hall",
+    "name": "前厅",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     1000,
+     2500
+    ],
+    "rect": [
+     1000,
+     52360,
+     1500,
+     420
+    ]
+   },
+   {
+    "id": "hotel_kitchen",
+    "name": "后厨",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     2500,
+     3600
+    ],
+    "rect": [
+     2500,
+     52360,
+     1100,
+     420
+    ]
+   },
+   {
+    "id": "lane_photo",
+    "name": "照相馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     0,
+     1150
+    ],
+    "rect": [
+     0,
+     50360,
+     1150,
+     420
+    ]
+   },
+   {
+    "id": "lane_barber",
+    "name": "理发馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     1150,
+     2200
+    ],
+    "rect": [
+     1150,
+     50360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "lane_bath",
+    "name": "澡堂",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     2200,
+     3400
+    ],
+    "rect": [
+     2200,
+     50360,
+     1200,
      420
     ]
    },
@@ -104716,6 +105518,54 @@
     ]
    },
    {
+    "id": "store_front",
+    "name": "橱窗外头",
+    "scene": "store",
+    "floor": 0,
+    "span": [
+     0,
+     1200
+    ],
+    "rect": [
+     0,
+     48360,
+     1200,
+     420
+    ]
+   },
+   {
+    "id": "store_hall",
+    "name": "一楼柜台",
+    "scene": "store",
+    "floor": 0,
+    "span": [
+     1200,
+     2620
+    ],
+    "rect": [
+     1200,
+     48360,
+     1420,
+     420
+    ]
+   },
+   {
+    "id": "store_ice",
+    "name": "冷饮部",
+    "scene": "store",
+    "floor": 0,
+    "span": [
+     2620,
+     3400
+    ],
+    "rect": [
+     2620,
+     48360,
+     780,
+     420
+    ]
+   },
+   {
     "id": "breakfast",
     "name": "早点铺",
     "scene": "street",
@@ -105072,6 +105922,54 @@
      420
     ],
     "owner": "mei"
+   },
+   {
+    "id": "zoo_gate",
+    "name": "动物园门口",
+    "scene": "zoo",
+    "floor": 0,
+    "span": [
+     0,
+     900
+    ],
+    "rect": [
+     0,
+     46360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "monkey_hill",
+    "name": "猴山",
+    "scene": "zoo",
+    "floor": 0,
+    "span": [
+     900,
+     2300
+    ],
+    "rect": [
+     900,
+     46360,
+     1400,
+     420
+    ]
+   },
+   {
+    "id": "elephant_yard",
+    "name": "象馆",
+    "scene": "zoo",
+    "floor": 0,
+    "span": [
+     2300,
+     3800
+    ],
+    "rect": [
+     2300,
+     46360,
+     1500,
+     420
+    ]
    }
   ],
   "spots": [
@@ -105662,6 +106560,62 @@
     "action": "puppet_try"
    },
    {
+    "id": "bus_hood",
+    "zone": "bus_front",
+    "scene": "bus",
+    "at": [
+     300,
+     54760
+    ],
+    "actions": [
+     "bus_look",
+     "chat"
+    ],
+    "action": "bus_look"
+   },
+   {
+    "id": "bus_joint",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1005,
+     54760
+    ],
+    "actions": [
+     "bus_disc",
+     "chat"
+    ],
+    "action": "bus_disc"
+   },
+   {
+    "id": "bus_pole",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1230,
+     54760
+    ],
+    "actions": [
+     "seat_yield",
+     "chat"
+    ],
+    "action": "seat_yield"
+   },
+   {
+    "id": "bus_row",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1660,
+     54760
+    ],
+    "actions": [
+     "bus_round",
+     "read"
+    ],
+    "action": "bus_round"
+   },
+   {
     "id": "cinema_poster",
     "zone": "cinema_door",
     "scene": "cinema",
@@ -106158,6 +107112,142 @@
      "ward_meal"
     ],
     "action": "duty"
+   },
+   {
+    "id": "hotel_steps",
+    "zone": "hotel_door",
+    "scene": "hotel",
+    "at": [
+     820,
+     52760
+    ],
+    "actions": [
+     "wedding_watch",
+     "chat"
+    ],
+    "action": "wedding_watch"
+   },
+   {
+    "id": "hotel_table_a",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     1240,
+     52760
+    ],
+    "actions": [
+     "feast"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_table_b",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     2140,
+     52760
+    ],
+    "actions": [
+     "feast",
+     "chat"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_sink",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3140,
+     52760
+    ],
+    "actions": [
+     "dish_wash"
+    ],
+    "action": "dish_wash"
+   },
+   {
+    "id": "hotel_corner",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3415,
+     52760
+    ],
+    "actions": [
+     "staff_meal",
+     "chat"
+    ],
+    "action": "staff_meal"
+   },
+   {
+    "id": "lane_window",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     262,
+     50760
+    ],
+    "actions": [
+     "photo_window",
+     "chat"
+    ],
+    "action": "photo_window"
+   },
+   {
+    "id": "lane_studio",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     815,
+     50760
+    ],
+    "actions": [
+     "photo_take"
+    ],
+    "action": "photo_take"
+   },
+   {
+    "id": "lane_chair",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     1580,
+     50760
+    ],
+    "actions": [
+     "haircut"
+    ],
+    "action": "haircut"
+   },
+   {
+    "id": "lane_wait",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     2075,
+     50760
+    ],
+    "actions": [
+     "read",
+     "chat"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "lane_couch",
+    "zone": "lane_bath",
+    "scene": "lane",
+    "at": [
+     2660,
+     50760
+    ],
+    "actions": [
+     "bath_soak",
+     "bath_tea"
+    ],
+    "action": "bath_soak"
    },
    {
     "id": "lib_step",
@@ -106906,6 +107996,114 @@
      "letter"
     ],
     "action": "train_watch"
+   },
+   {
+    "id": "store_window",
+    "zone": "store_front",
+    "scene": "store",
+    "at": [
+     250,
+     48760
+    ],
+    "actions": [
+     "window_train"
+    ],
+    "action": "window_train"
+   },
+   {
+    "id": "store_mannequin",
+    "zone": "store_front",
+    "scene": "store",
+    "at": [
+     960,
+     48760
+    ],
+    "actions": [
+     "window_shop",
+     "chat"
+    ],
+    "action": "window_shop"
+   },
+   {
+    "id": "store_cloth",
+    "zone": "store_hall",
+    "scene": "store",
+    "at": [
+     1430,
+     48760
+    ],
+    "actions": [
+     "cloth_look"
+    ],
+    "action": "cloth_look"
+   },
+   {
+    "id": "store_toy",
+    "zone": "store_hall",
+    "scene": "store",
+    "at": [
+     1860,
+     48760
+    ],
+    "actions": [
+     "toy_look",
+     "toy_buy"
+    ],
+    "action": "toy_look"
+   },
+   {
+    "id": "store_bench",
+    "zone": "store_hall",
+    "scene": "store",
+    "at": [
+     2150,
+     48760
+    ],
+    "actions": [
+     "chat",
+     "read"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "store_candy",
+    "zone": "store_hall",
+    "scene": "store",
+    "at": [
+     2400,
+     48760
+    ],
+    "actions": [
+     "candy_weigh"
+    ],
+    "action": "candy_weigh"
+   },
+   {
+    "id": "store_bar",
+    "zone": "store_ice",
+    "scene": "store",
+    "at": [
+     2830,
+     48760
+    ],
+    "actions": [
+     "ice_cream"
+    ],
+    "action": "ice_cream"
+   },
+   {
+    "id": "store_table",
+    "zone": "store_ice",
+    "scene": "store",
+    "at": [
+     3200,
+     48760
+    ],
+    "actions": [
+     "soda_share",
+     "chat"
+    ],
+    "action": "soda_share"
    },
    {
     "id": "breakfast_stall",
@@ -107935,6 +109133,76 @@
      "knock"
     ],
     "action": "knock"
+   },
+   {
+    "id": "zoo_bench",
+    "zone": "monkey_hill",
+    "scene": "zoo",
+    "at": [
+     1550,
+     46760
+    ],
+    "actions": [
+     "chat",
+     "sketch",
+     "read"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "zoo_wall",
+    "zone": "monkey_hill",
+    "scene": "zoo",
+    "at": [
+     1290,
+     46760
+    ],
+    "actions": [
+     "monkey_watch"
+    ],
+    "action": "monkey_watch"
+   },
+   {
+    "id": "zoo_monkey",
+    "zone": "monkey_hill",
+    "scene": "zoo",
+    "at": [
+     2010,
+     46760
+    ],
+    "actions": [
+     "monkey_watch",
+     "chat"
+    ],
+    "action": "monkey_watch"
+   },
+   {
+    "id": "zoo_elephant",
+    "zone": "elephant_yard",
+    "scene": "zoo",
+    "at": [
+     2740,
+     46760
+    ],
+    "actions": [
+     "elephant_feed",
+     "sketch"
+    ],
+    "action": "elephant_feed"
+   },
+   {
+    "id": "zoo_panda",
+    "zone": "elephant_yard",
+    "scene": "zoo",
+    "at": [
+     3570,
+     46760
+    ],
+    "actions": [
+     "panda_watch",
+     "sketch"
+    ],
+    "action": "panda_watch"
    }
   ],
   "exits": [
@@ -108044,6 +109312,36 @@
     "ride": 0
    },
    {
+    "id": "bus.to_station",
+    "scene": "bus",
+    "at": [
+     560,
+     54760
+    ],
+    "to": "station",
+    "arrive": [
+     1780,
+     44760
+    ],
+    "label": "火车站下车",
+    "ride": 0
+   },
+   {
+    "id": "bus.to_zoo",
+    "scene": "bus",
+    "at": [
+     1440,
+     54760
+    ],
+    "to": "zoo",
+    "arrive": [
+     380,
+     46760
+    ],
+    "label": "动物园下车",
+    "ride": 0
+   },
+   {
     "id": "cinema.to_fair",
     "scene": "cinema",
     "at": [
@@ -108071,6 +109369,21 @@
      40760
     ],
     "label": "去游乐场",
+    "ride": 0
+   },
+   {
+    "id": "cinema.to_store",
+    "scene": "cinema",
+    "at": [
+     1560,
+     38760
+    ],
+    "to": "store",
+    "arrive": [
+     60,
+     48760
+    ],
+    "label": "过马路去百货大楼",
     "ride": 0
    },
    {
@@ -108134,6 +109447,21 @@
     "ride": 0
    },
    {
+    "id": "funfair.to_zoo",
+    "scene": "funfair",
+    "at": [
+     3340,
+     40760
+    ],
+    "to": "zoo",
+    "arrive": [
+     60,
+     46760
+    ],
+    "label": "去动物园",
+    "ride": 0
+   },
+   {
     "id": "hospital.to_park",
     "scene": "hospital",
     "at": [
@@ -108162,6 +109490,66 @@
     ],
     "label": "坐车回家",
     "ride": 30
+   },
+   {
+    "id": "hotel.to_lane",
+    "scene": "hotel",
+    "at": [
+     60,
+     52760
+    ],
+    "to": "lane",
+    "arrive": [
+     3340,
+     50760
+    ],
+    "label": "回老街",
+    "ride": 0
+   },
+   {
+    "id": "hotel.to_station",
+    "scene": "hotel",
+    "at": [
+     300,
+     52760
+    ],
+    "to": "station",
+    "arrive": [
+     1080,
+     44760
+    ],
+    "label": "过马路去火车站",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_store",
+    "scene": "lane",
+    "at": [
+     60,
+     50760
+    ],
+    "to": "store",
+    "arrive": [
+     3340,
+     48760
+    ],
+    "label": "回百货大楼",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_hotel",
+    "scene": "lane",
+    "at": [
+     3340,
+     50760
+    ],
+    "to": "hotel",
+    "arrive": [
+     60,
+     52760
+    ],
+    "label": "去河口饭店",
+    "ride": 0
    },
    {
     "id": "library.to_street",
@@ -108341,6 +109729,66 @@
      2760
     ],
     "label": "回河畔里",
+    "ride": 0
+   },
+   {
+    "id": "station.to_bus",
+    "scene": "station",
+    "at": [
+     1780,
+     44760
+    ],
+    "to": "bus",
+    "arrive": [
+     560,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
+   },
+   {
+    "id": "station.to_hotel",
+    "scene": "station",
+    "at": [
+     1080,
+     44760
+    ],
+    "to": "hotel",
+    "arrive": [
+     300,
+     52760
+    ],
+    "label": "过马路去河口饭店",
+    "ride": 0
+   },
+   {
+    "id": "store.to_cinema",
+    "scene": "store",
+    "at": [
+     60,
+     48760
+    ],
+    "to": "cinema",
+    "arrive": [
+     1560,
+     38760
+    ],
+    "label": "过马路去电影院",
+    "ride": 0
+   },
+   {
+    "id": "store.to_lane",
+    "scene": "store",
+    "at": [
+     3340,
+     48760
+    ],
+    "to": "lane",
+    "arrive": [
+     60,
+     50760
+    ],
+    "label": "出后门去老街",
     "ride": 0
    },
    {
@@ -108627,12 +110075,42 @@
     ],
     "label": "出胡同",
     "ride": 0
+   },
+   {
+    "id": "zoo.to_funfair",
+    "scene": "zoo",
+    "at": [
+     60,
+     46760
+    ],
+    "to": "funfair",
+    "arrive": [
+     3340,
+     40760
+    ],
+    "label": "回游乐场",
+    "ride": 0
+   },
+   {
+    "id": "zoo.to_bus",
+    "scene": "zoo",
+    "at": [
+     380,
+     46760
+    ],
+    "to": "bus",
+    "arrive": [
+     1440,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
    }
   ],
   "stride": 2000,
   "size": [
    5600,
-   46000
+   56000
   ],
   "spawn": {
    "qing": [

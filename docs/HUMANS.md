@@ -19,7 +19,7 @@ python3 tools/art/human/make.py --wear 头发衣服的目录     # 合好放进 
 godot --path client -- --humans                                              # 有新模型的用新的，没有的照旧
 ```
 
-四个岁数都有了；童年还没有，自动用原来的。要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
+主角五个岁数都有了；街坊还没有，自动用原来的。要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
 
 `human3d.gd` 常用参数：`--span=0.08`（拍多大一块，米）、`--key=mouthSmileLeft:0.7,jawOpen:0.2`（摆表情）、`--light=evening`、`--nohair`。没穿衣服的身子一律当灰人台，不拍肤色。
 
@@ -109,5 +109,5 @@ godot --path client -- --humans                                              # �
 - 头和身子的接缝，头那边细分过、身子没有，边上的点对不齐，会漏出一串黑点。`make.py` 的 `hem_of` 给头加一圈九毫米的贴边，掖进身子里。
 - 眉毛是从正面投上去的，画过了外眦会在太阳穴上拉成一根长线，所以眉尾收在外眦外几毫米。
 - 描边着色器里不描的点不能随手扔到画面外：相邻的三角会被扯向画面中间，成一团黑（`figure_line.gdshader`）。
-- 童年还差的：头身比要到五头半，脸要短，脖子细、肩窄。改了身子，衣服要跟着重做。
+- 小孩不是缩小的大人：头放大一成五（约五头半），脸短、眼睛大，脖子细、肩窄，上身直筒不收腰。改了身子，头发和衣服要跟着重做。
 - 没验过：真机帧率。一个主角连衣服头发的三角比旧的多不少，默认打开之前要减面，远处只留一圈描边。

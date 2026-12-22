@@ -1,5 +1,5 @@
 extends Node3D
-## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、一团团的热气。搭图的脚本用 set3d 的 sparrows / butterflies / steam 摆。
+## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气。搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -22,7 +22,9 @@ var _rng := RandomNumberGenerator.new()
 var _items: Array = []
 var _state := GROUND
 var _t := 0.0
+var _swarm: MultiMeshInstance3D = null
 var _wait := 0.0
+var _seen := false
 var _off := false               ## 这会儿不该出来（夜里、下雨、不是季节）
 
 
@@ -32,6 +34,7 @@ func _ready() -> void:
 		"sparrow": _build_sparrows()
 		"butterfly": _build_butterflies()
 		"steam": _build_steam()
+		"firefly": _build_fireflies()
 
 
 # ---------------------------------------------------------------- 搭
@@ -152,6 +155,35 @@ func _build_steam() -> void:
 		_items.append({"n": mi, "ph": float(i) / n, "x": _rng.randf_range(-0.5, 0.5)})
 
 
+## 萤火虫：一群一次画完（MultiMesh）。芯是亮的一点，外头一圈淡的光，都是平的圆片
+func _build_fireflies() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring in [[0.060, Color(0.86, 0.96, 0.45, 0.28), 0.0], [0.020, Color(1.0, 0.98, 0.72, 1.0), 0.002]]:
+		for i in 12:
+			var a := TAU * float(i) / 12.0
+			var b := TAU * float(i + 1) / 12.0
+			for v in [Vector3.ZERO, Vector3(cos(b), sin(b), 0.0), Vector3(cos(a), sin(a), 0.0)]:
+				st.set_color(ring[1])
+				st.set_normal(Vector3.BACK)
+				st.add_vertex(v * float(ring[0]) + Vector3(0.0, 0.0, ring[2]))
+	var m := _flat(Color.WHITE)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_swarm = MultiMeshInstance3D.new()
+	_swarm.multimesh = MultiMesh.new()
+	_swarm.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_swarm.multimesh.mesh = st.commit()
+	_swarm.multimesh.instance_count = n
+	_swarm.material_override = m
+	_swarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_swarm.custom_aabb = AABB(Vector3(-spread - 1.0, 0.0, -1.0), Vector3(spread * 2.0 + 2.0, 3.0, 2.0))
+	_swarm.visible = false
+	add_child(_swarm)
+	for i in n:
+		_items.append({"at": Vector3(_rng.randf_range(-spread, spread), _rng.randf_range(0.35, 1.9), _rng.randf_range(-0.6, 0.4)),
+			"ph": _rng.randf() * TAU, "sp": _rng.randf_range(0.6, 1.1)})
+
+
 static func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -176,11 +208,14 @@ func _process(delta: float) -> void:
 		"sparrow": _tick_sparrows(delta)
 		"butterfly": _tick_butterflies()
 		"steam": _tick_steam()
+		"firefly": _tick_fireflies()
 
 
 func _should_hide() -> bool:
 	if stage == null or kind == "steam":
 		return false
+	if kind == "firefly":
+		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
 	if stage.night > 0.35 or stage.weather == "rain":
 		return true
 	return kind == "butterfly" and not stage.season in ["spring", "summer"]
@@ -199,6 +234,13 @@ func _closest() -> float:
 
 func _tick_sparrows(delta: float) -> void:
 	var gap := _closest()
+	if not _seen:
+		# 进图的时候已经是夜里、下着雨：压根没来过，不演一遍飞走
+		_seen = true
+		if _off:
+			_state = GONE
+			for b in _items:
+				b.n.visible = false
 	match _state:
 		GROUND:
 			if gap < SCARE or _off:
@@ -313,6 +355,19 @@ func _tick_butterflies() -> void:
 		var flap := 0.95 * absf(sin(t * 8.5))
 		b.w[0].rotation.x = flap
 		b.w[1].rotation.x = -flap
+
+
+## 一明一暗地飘：亮的时候大，暗下去就缩没了
+func _tick_fireflies() -> void:
+	_swarm.visible = not _off
+	if _off:
+		return
+	for i in _items.size():
+		var b: Dictionary = _items[i]
+		var t: float = _t * float(b.sp) + float(b.ph)
+		var glow := smoothstep(-0.35, 0.55, sin(t * 1.7))
+		var p: Vector3 = b.at + Vector3(sin(t * 0.7) * 0.35, sin(t * 1.1 + 2.0) * 0.18, cos(t * 0.5) * 0.15)
+		_swarm.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(glow, 0.001)), p))
 
 
 func _tick_steam() -> void:

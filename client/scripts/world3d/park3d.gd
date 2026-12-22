@@ -60,6 +60,8 @@ func _props() -> void:
 	sparrows(Vector3(24.0, 0.0, 0.5), 4)
 	butterflies(Vector3(12.6, 0.0, 1.5), 3, 1.4)
 	butterflies(Vector3(20.5, 0.0, 1.5), 2)
+	fireflies(Vector3(10.0, 0.0, 1.2), 9, 2.2)
+	fireflies(Vector3(23.0, 0.0, 1.2), 9, 2.2)
 
 
 func _materials() -> void:
@@ -100,6 +102,9 @@ func _ground() -> void:
 	bx("granite", -10.0, 42.0, -0.25, 0.08, 1.65, 1.88)
 	# 前景柔缓草坪与花带（给画面底部添纵深，不遮挡人）
 	bx("grass", -10.0, 42.0, -0.28, -0.02, 1.88, 18.0)
+	_deco.seed = 5
+	_tufts(-8.0, 40.0, 1.95, 2.3, 130, 0.13)
+	_tufts(-8.0, 40.0, 2.3, 4.6, 420, 0.22)
 	# 低矮花坛边与前景矮石灯
 	var bx_pos := 2.4
 	while bx_pos < 31.0:

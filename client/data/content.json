@@ -1,5 +1,5 @@
 {
- "version": "08e9a9a5dd8f",
+ "version": "9fa247349ec7",
  "events": [
   {
    "id": "bd_y_tap",
@@ -61273,7 +61273,7 @@
       "charm": 0.7,
       "luck": 0.3
      },
-     "min": 6.9,
+     "min": 7.1,
      "tags": [
       "adventure"
      ],

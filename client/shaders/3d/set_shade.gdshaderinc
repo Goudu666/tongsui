@@ -11,10 +11,10 @@ varying float in_room;   // 1 = 在屋里：太阳光要过一遍窗棂
 float window_light(vec2 q, float aa) {
 	float x = fract(q.x / 3.7) * 3.7;
 	float inside = smoothstep(0.55 - aa, 0.55 + aa, x) * (1.0 - smoothstep(3.0 - aa, 3.0 + aa, x));
-	inside *= 1.0 - smoothstep(3.55 - aa, 3.55 + aa, q.y);
+	inside *= 1.0 - smoothstep(4.0 - aa, 4.0 + aa, q.y);
 	float bar = abs(fract((x - 0.55) / 0.8167 + 0.5) - 0.5) * 0.8167;
 	inside *= smoothstep(0.045 - aa, 0.045 + aa, bar) + step(x, 0.7) + step(2.85, x);
-	inside *= smoothstep(0.05 - aa, 0.05 + aa, abs(q.y - 2.55));
+	inside *= smoothstep(0.05 - aa, 0.05 + aa, abs(q.y - 2.35));
 	return clamp(inside, 0.0, 1.0);
 }
 

@@ -261,7 +261,7 @@ func _shell() -> void:
 	bx("asphalt", -0.36, W + 0.36, -0.02, 0.0, ZF - 0.02, ZF + 0.004)
 	# 两头的外墙：剖到的红砖，里面一层白灰
 	for xx in [[-0.36, 0.0], [W, W + 0.36]]:
-		bx("brick", float(xx[0]), float(xx[1]), -2.6, ROOF + 0.9, ZB - 0.3, ZF)
+		bx(ns("brick"), float(xx[0]), float(xx[1]), -2.6, ROOF + 0.9, ZB - 0.3, ZF)
 		bx("concrete", float(xx[0]) - 0.03, float(xx[1]) + 0.03, ROOF + 0.9, ROOF + 1.0, ZB - 0.33, ZF + 0.03)
 	# 楼道的天花、后墙
 	bx("wall_hall", 12.12, 19.88, CEIL - 0.02, CEIL, ZB, ZF)
@@ -453,8 +453,8 @@ func _home(role: String) -> void:
 	bx("furn_light", 0.0, 11.88, 3.85, 3.88, ZB, ZB + 0.03)  # 挂镜线
 	bx("wall_white", 0.0, 11.88, CEIL - 0.02, CEIL, ZB, ZF)
 	# 左边外墙里皮、右边和楼道之间的隔墙（前头留出走道，上头一道过梁）
-	bx("wall_white", 0.0, 0.015, 0.0, CEIL, ZB, ZF)
-	bx("wain", 0.0, 0.02, 0.0, 1.3, ZB, ZF)
+	bx(ns("wall_white"), 0.0, 0.015, 0.0, CEIL, ZB, ZF)
+	bx(ns("wain"), 0.0, 0.02, 0.0, 1.3, ZB, ZF)
 	bx("brick", 11.9, 12.1, 0.0, CEIL, ZB, -0.55)
 	bx("brick", 11.9, 12.1, 2.45, CEIL, -0.55, ZF)
 	bx("wall_white", 11.88, 11.9, 0.0, CEIL, ZB, -0.55)

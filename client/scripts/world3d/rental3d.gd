@@ -134,7 +134,7 @@ func _shell() -> void:
 	bx("rent_wall", -0.22, W + 0.22, CEIL, ROOF, ZB - 0.28, ZF)
 	bx("concrete", -0.24, W + 0.24, ROOF, ROOF + 0.07, ZB - 0.3, ZF + 0.04)
 	# 左右外墙
-	bx("rent_wall", -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
+	bx(ns("rent_wall"), -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	bx("hall_wall", W, W + 0.22, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	# 隔墙（rent_room | rent_hall）：保留前侧通道敞口，贴「402」小号牌
 	bx("rent_wall", 9.88, 10.08, 0.0, CEIL, ZB - 0.25, -1.78)
@@ -167,10 +167,17 @@ func _rent_room() -> void:
 	cyl("bulb_rent", Vector3(4.2, 3.12, -1.1), 0.09, 0.07, 0.14, 10)
 	cyl("metal_white", Vector3(4.2, 3.26, -1.1), 0.22, 0.09, 0.06, 10)
 
-	# 门口一侧简易挂衣架（x = 0.72）
-	cyl("iron_bed", Vector3(0.72, 0.0, -2.0), 0.02, 0.016, 1.68, 6)
-	bx("iron_bed", 0.56, 0.88, 0.0, 0.03, -2.02, -1.98)
-	bx("quilt_plaid", 0.66, 0.8, 1.12, 1.56, -2.06, -1.94)
+	# 门口一侧的挂衣架，墙上两张海报、一串小灯
+	prop("clothes_rack", Vector3(0.82, 0.0, -2.25), 0.0, 1.05)
+	prop("poster_a", Vector3(1.86, 1.94, ZB))
+	prop("poster_b", Vector3(2.94, 1.86, ZB), 0.0, 0.9)
+	prop("fairy_lights", Vector3(2.45, 2.72, ZB), 0.0, 1.05)
+	prop("guitar", Vector3(3.74, 0.0, -2.42), -0.12)
+	prop("curtain_warm", Vector3(5.98, 2.6, ZB + 0.12), 0.0, 0.78)
+	prop("aircon", Vector3(7.1, 2.78, ZB))
+	prop("suitcase", Vector3(5.92, 0.0, -2.3), 0.18)
+	prop("crates", Vector3(8.45, 0.0, -2.3), 0.0, 0.92)
+	prop("fridge_old", Vector3(9.42, 0.0, -2.36))
 
 	# --- rent_bed (2.6)：铁架单人床 + 床底纸箱 ---
 	bx("iron_bed", 1.56, 3.58, 0.0, 0.96, -2.56, -2.5)
@@ -198,7 +205,7 @@ func _rent_room() -> void:
 		bx("iron_bed", sx - 0.12, sx + 0.12, 0.0, 0.4, -1.94, -1.9)
 	# 桌上搪瓷碗与筷子筒
 	cyl("pillow_soft", Vector3(4.68, 0.735, -1.38), 0.065, 0.095, 0.075, 10)
-	cyl("basin_blue", Vector3(4.96, 0.735, -1.46), 0.04, 0.045, 0.1, 8)
+	prop("noodle_boxes", Vector3(5.04, 0.735, -1.4))
 
 	# --- rent_desk (7.0)：旧木书桌 + 书堆 + 暖黄台灯 ---
 	bx("wood", 6.26, 7.74, 0.72, 0.76, -2.44, -1.7)
@@ -209,24 +216,12 @@ func _rent_room() -> void:
 	bx("wood_light", 6.76, 7.22, 0.46, 0.88, -1.36, -1.31)
 	for lx2: float in [6.8, 7.18]:
 		bx("wood_light", lx2 - 0.02, lx2 + 0.02, 0.0, 0.43, -1.64, -1.34)
-	# 略微错落的书堆（深夜灯下读过的旧书）
-	var books: Array = [
-		[6.42, 0.76, 0.24, 0.055, "book_r1", 0.04],
-		[6.43, 0.815, 0.22, 0.05, "book_r2", -0.06],
-		[6.44, 0.865, 0.2, 0.048, "book_r3", 0.08],
-		[6.42, 0.913, 0.22, 0.042, "book_r1", -0.03],
-		[7.36, 0.76, 0.23, 0.05, "book_r3", -0.05],
-		[7.38, 0.81, 0.2, 0.045, "book_r2", 0.09],
-	]
-	for bk: Array in books:
-		bc(str(bk[4]), Vector3(float(bk[0]), float(bk[1]) + float(bk[3]) * 0.5, -2.14), Vector3(float(bk[2]), float(bk[3]), 0.17), float(bk[5]))
+	prop("desk_stuff", Vector3(7.28, 0.76, -2.04))
 	# 暖黄台灯（出租屋夜里最暖的那一点光）
 	cyl("iron_bed", Vector3(6.95, 0.76, -2.28), 0.08, 0.07, 0.03, 10)
 	tube("iron_bed", PackedVector3Array([Vector3(6.95, 0.79, -2.28), Vector3(6.95, 1.18, -2.28), Vector3(6.95, 1.32, -2.1)]), 0.012, 6)
 	cyl("lamp_amber", Vector3(6.95, 1.24, -2.06), 0.14, 0.06, 0.14, 10)
 	cyl("bulb_rent", Vector3(6.95, 1.19, -2.06), 0.055, 0.055, 0.07, 8)
-	# 打开的旧笔记本
-	bx("paper", 6.84, 7.18, 0.76, 0.778, -2.04, -1.82)
 
 	# --- 墙面小镜子（8.72）---
 	bx("wood", 8.48, 9.0, 1.05, 1.98, ZB, ZB + 0.035)
@@ -328,10 +323,14 @@ func _rent_hall() -> void:
 	cyl("cardboard", Vector3(14.0, 0.86, -2.42), 0.035, 0.03, 0.18, 8)
 	cyl("basin_red", Vector3(15.26, 0.86, -2.44), 0.032, 0.028, 0.15, 8)
 
-	# 走廊尽角：邻居临走留下的那盆小花与一只纸箱
-	bx("cardboard", 17.1, 17.58, 0.008, 0.36, -2.42, -1.96)
-	cyl("cardboard", Vector3(17.78, 0.008, -2.28), 0.12, 0.14, 0.22, 10)
-	cyl("pot_green", Vector3(17.78, 0.228, -2.28), 0.12, 0.18, 0.28, 8)
+	# 走廊里各家的东西：洗衣机、拖把桶、煤气罐、热水器；尽头是邻居临走留下的纸箱和那盆小花
+	prop("washer", Vector3(13.2, 0.0, -2.28))
+	prop("bucket_mop", Vector3(12.52, 0.0, -2.3))
+	prop("water_heater", Vector3(11.55, 2.0, ZB))
+	prop("gas_bottle", Vector3(16.92, 0.0, -2.2))
+	prop("boxes", Vector3(17.52, 0.008, -2.3), 0.0, 0.86)
+	prop("pot_flower", Vector3(17.4, 0.594, -2.3))
+	prop("stockpot", Vector3(14.28, 0.905, -2.14), 0.2, 0.8)
 
 	# --- 出门门框（to_away = 18.8）---
 	bx("iron_bed", 18.18, 19.04, 0.0, 2.38, ZB, ZB + 0.05)
@@ -708,13 +707,13 @@ func set_season(season: String) -> void:
 
 func _add_lamps() -> void:
 	# 共 7 盏灯（<= 8）
-	_add_lamp(Vector3(2.5, 2.35, -1.2), Color(1.0, 0.80, 0.54), 5.6, 1.15, 0.25)
-	_add_lamp(Vector3(4.2, 3.0, -1.05), Color(1.0, 0.82, 0.56), 6.2, 1.35, 0.35)
-	_add_lamp(Vector3(6.95, 1.48, -1.85), Color(1.0, 0.76, 0.44), 5.5, 1.75, 0.45)
-	_add_lamp(Vector3(11.5, 2.45, -1.4), Color(0.96, 0.93, 0.84), 5.5, 1.15, 0.32)
-	_add_lamp(Vector3(13.4, 2.95, -1.05), Color(1.0, 0.86, 0.62), 5.2, 1.05, 0.28)
-	_add_lamp(Vector3(15.2, 1.98, -1.75), Color(1.0, 0.85, 0.60), 6.2, 1.50, 0.48)
-	_add_lamp(Vector3(18.0, 2.85, -1.05), Color(1.0, 0.82, 0.56), 5.2, 1.05, 0.25)
+	_add_lamp(Vector3(2.5, 2.35, -1.2), Color(1.0, 0.80, 0.54), 3.7, 1.15, 0.25)
+	_add_lamp(Vector3(4.2, 3.0, -1.05), Color(1.0, 0.82, 0.56), 4.1, 1.35, 0.35)
+	_add_lamp(Vector3(6.95, 1.48, -1.85), Color(1.0, 0.76, 0.44), 3.6, 1.75, 0.45)
+	_add_lamp(Vector3(11.5, 2.45, -1.4), Color(0.96, 0.93, 0.84), 3.6, 1.15, 0.32)
+	_add_lamp(Vector3(13.4, 2.95, -1.05), Color(1.0, 0.86, 0.62), 3.4, 1.05, 0.28)
+	_add_lamp(Vector3(15.2, 1.98, -1.75), Color(1.0, 0.85, 0.60), 4.1, 1.50, 0.48)
+	_add_lamp(Vector3(18.0, 2.85, -1.05), Color(1.0, 0.82, 0.56), 3.4, 1.05, 0.25)
 
 
 func _quiet_shadows(n: Node) -> void:

@@ -309,6 +309,53 @@
    }
   }
  ],
+ "bus": [
+  {
+   "id": "bus_conductor",
+   "name": "售票员",
+   "at": 750,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "一米一以下不要票。别踮脚，我看见了。",
+     "抓稳了，拐弯。圆盘上那个小孩，两只手抓。"
+    ],
+    "teen": [
+     "月票亮一下。亮的是你自己的那张。"
+    ],
+    "default": [
+     "往里走，往里走，里头能打羽毛球。"
+    ]
+   }
+  },
+  {
+   "id": "bus_granny",
+   "name": "拎鸡蛋的",
+   "at": 1880,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "慢点儿跑，我这一篮子可都是生的。"
+    ],
+    "default": [
+     "坐了三十年 8 路，就没坐到头过。"
+    ]
+   }
+  }
+ ],
  "cinema": [
   {
    "id": "cinema_usher",
@@ -574,6 +621,142 @@
     "default": [
      "五点来的，还排在后头。",
      "你替谁排？我替我老伴儿。"
+    ]
+   }
+  }
+ ],
+ "hotel": [
+  {
+   "id": "hotel_doorman",
+   "name": "看门的",
+   "at": 560,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "喜糖一人两块，拿着，别挤。"
+    ],
+    "teen": [
+     "找后厨的？走边门，别踩红毯。"
+    ],
+    "default": [
+     "今天三家办喜事，走错了别随错了份子。"
+    ]
+   }
+  },
+  {
+   "id": "hotel_waiter",
+   "name": "端菜的",
+   "at": 1880,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "让一让，汤烫。"
+    ],
+    "default": [
+     "八桌都上齐了，我还没吃早饭。"
+    ]
+   }
+  },
+  {
+   "id": "hotel_chef",
+   "name": "掌勺的",
+   "at": 2780,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "站远点儿，油崩人。张嘴，尝尝咸淡。"
+    ],
+    "teen": [
+     "前头坐着的和后头站着的，吃的是一个锅里的。"
+    ],
+    "default": [
+     "火候这东西，教不会，得站够年头。"
+    ]
+   }
+  }
+ ],
+ "lane": [
+  {
+   "id": "lane_photo_man",
+   "name": "照相的老师傅",
+   "at": 640,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "看这儿，看小鸟。哎，眨眼了，再来。",
+     "橱窗里那张满月照，就你这么大。"
+    ],
+    "young": [
+     "往中间靠靠，再靠靠，照的是两个人。"
+    ],
+    "default": [
+     "底片我都留着，几十年了，丢不了。"
+    ]
+   }
+  },
+  {
+   "id": "lane_barber_man",
+   "name": "剃头师傅",
+   "at": 1700,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "别动，动一下就是一个豁口。"
+    ],
+    "teen": [
+     "学校说不许过眉毛，我给你留到眉毛。"
+    ],
+    "default": [
+     "你这个旋儿，跟小时候一个样。"
+    ]
+   }
+  },
+  {
+   "id": "lane_bath_man",
+   "name": "看澡堂的大爷",
+   "at": 2935,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "池子边上滑，别跑。"
+    ],
+    "default": [
+     "进了这个门都一样，谁也看不出谁是干什么的。"
     ]
    }
   }
@@ -1273,6 +1456,52 @@
    }
   }
  ],
+ "store": [
+  {
+   "id": "store_toy_clerk",
+   "name": "玩具柜的售货员",
+   "at": 1990,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "看可以，别趴玻璃，刚擦的。",
+     "上弦的那只青蛙？来，给你跳一回。"
+    ],
+    "default": [
+     "这种铁皮的早不做了，就剩柜里这一只。"
+    ]
+   }
+  },
+  {
+   "id": "store_ice_clerk",
+   "name": "冷饮部的阿姨",
+   "at": 3010,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "凉白开不要钱，杯子用完放回来。"
+    ],
+    "teen": [
+     "一瓶汽水两根吸管？行，给你们拿。"
+    ],
+    "default": [
+     "还是老味儿，换了三回机器了。"
+    ]
+   }
+  }
+ ],
  "street": [
   {
    "id": "shop_ayi",
@@ -1587,6 +1816,51 @@
     ],
     "default": [
      "坐会儿，不耽误我干活。"
+    ]
+   }
+  }
+ ],
+ "zoo": [
+  {
+   "id": "zoo_carrot",
+   "name": "卖胡萝卜的",
+   "at": 860,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "手摊平了喂，别攥着，它不咬人。",
+     "没带钱？切剩下的头儿给你一个。"
+    ],
+    "default": [
+     "莎莎认人，你小时候喂过，它记得。"
+    ]
+   }
+  },
+  {
+   "id": "zoo_keeper",
+   "name": "养大象的",
+   "at": 3120,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "它一天吃二百斤，比你家一年吃的菜都多。"
+    ],
+    "teen": [
+     "今天它不高兴，下雨前都这样。"
+    ],
+    "default": [
+     "我退休它也退休，说好了的。"
     ]
    }
   }

@@ -1,0 +1,53 @@
+# 百货大楼：橱窗里的小火车谁都能看，柜台里的东西得掏钱。从电影院门口过马路。写法见 building.yaml 文件头。
+
+id: store
+name: 百货大楼
+width: 3400
+unlock: {}
+
+areas:
+  - { id: store_front, name: 橱窗外头, span: [ 0, 1200 ], floor: 0 }
+  - { id: store_hall, name: 一楼柜台, span: [ 1200, 2620 ], floor: 0 }
+  - { id: store_ice, name: 冷饮部, span: [ 2620, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_cinema, at: 60, to: cinema, arrive: 1560, label: 过马路去电影院 }
+  - { id: to_lane, at: 3340, to: lane, arrive: 60, label: 出后门去老街 }
+
+spots:
+  - { id: store_window, at: 250, area: store_front, actions: [ window_train ] }
+  - { id: store_mannequin, at: 960, area: store_front, actions: [ window_shop, chat ] }
+  - { id: store_cloth, at: 1430, area: store_hall, actions: [ cloth_look ] }
+  - { id: store_toy, at: 1860, area: store_hall, actions: [ toy_look, toy_buy ] }
+  - { id: store_bench, at: 2150, area: store_hall, actions: [ chat, read ] }
+  - { id: store_candy, at: 2400, area: store_hall, actions: [ candy_weigh ] }
+  - { id: store_bar, at: 2830, area: store_ice, actions: [ ice_cream ] }
+  - { id: store_table, at: 3200, area: store_ice, actions: [ soda_share, chat ] }
+
+npcs:
+  - id: store_toy_clerk
+    name: 玩具柜的售货员
+    at: 1990
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 看可以，别趴玻璃，刚擦的。
+        - 上弦的那只青蛙？来，给你跳一回。
+      default:
+        - 这种铁皮的早不做了，就剩柜里这一只。
+  - id: store_ice_clerk
+    name: 冷饮部的阿姨
+    at: 3010
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 凉白开不要钱，杯子用完放回来。
+      teen:
+        - 一瓶汽水两根吸管？行，给你们拿。
+      default:
+        - 还是老味儿，换了三回机器了。
+
+art: |
+  石头门脸，当中一扇旋转门，雨篷上立着四个字。左边橱窗里一列小火车绕着雪山转，玻璃上有两个手印；右边橱窗里站着大衣和裙子，礼盒堆成一座山。
+  里头大理石柱子、玻璃灯、棋盘格地砖：布匹柜一墙布卷，玩具柜里铁皮青蛙和洋娃娃，糖果柜一排玻璃缸。
+  冷饮部是一道带高凳的吧台，墙上写着价钱，末一行是凉白开，不要钱。

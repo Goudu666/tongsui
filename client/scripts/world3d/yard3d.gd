@@ -450,7 +450,7 @@ func set_look(p_look: String) -> void:
 
 func _lights() -> void:
 	for x in [4.62, W - 4.62]:
-		_add_lamp(Vector3(x, 1.98, -0.7), Color(1.0, 0.76, 0.46), 4.4, 1.35)
+		_flood(Vector3(x, 1.98, -0.2), Color(1.0, 0.76, 0.46), 4.6, 1.3)
 	for x in [3.68, W - 3.68]:
 		_add_lamp(Vector3(x, 1.05, -1.6), Color(1.0, 0.8, 0.5), 2.2, 1.1)
 	for x in [6.42, W - 6.42]:

@@ -61,7 +61,7 @@ void fragment() {
 	v_rough = m.b;
 	v_thin = 1.0 - m.a;
 	v_ao = m.r;
-	ALBEDO = skin_night(col, g_night * 0.45);
+	ALBEDO = skin_night(col, g_night * 0.20);
 	ROUGHNESS = m.b;
 	SPECULAR = 0.0;
 	// 遮蔽带颜色：缝里不是黑的，是血色的
@@ -87,12 +87,14 @@ void light() {
 	float nl = dot(NORMAL, LIGHT), gl = dot(geo_n, LIGHT);
 	// 三个颜色各看各的法线：红的散得远，看磨平的
 	vec3 nd = vec3(mix(nl, gl, 0.85), mix(nl, gl, 0.45), mix(nl, gl, 0.25));
-	nd = (nd + 0.24) / 1.24;              // 太阳不是一个点，云和墙会把交界再抹开一点
+	// 太阳不是一个点，云和墙会把交界再抹开一点；灯箱、橱窗是一大片光，抹得更开，不然几盏灯的交界在脸上拼成一块块脏
+	float wrap = LIGHT_IS_DIRECTIONAL ? 0.24 : 0.75;
+	nd = (nd + wrap) / (1.0 + wrap);
 	float cv = clamp(v_curv * 0.7 + 0.30, 0.02, 0.98);
 	vec3 d = vec3(texture(lut, vec2(nd.r * 0.5 + 0.5, cv)).r, texture(lut, vec2(nd.g * 0.5 + 0.5, cv)).g, texture(lut, vec2(nd.b * 0.5 + 0.5, cv)).b);
 	// 影子的边也渗红
 	// 明暗交界自己会暗下去，影子贴图在那儿只会添锯齿：越贴近交界越不看它
-	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * 0.85);
+	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * (LIGHT_IS_DIRECTIONAL ? 0.85 : 0.35));
 	vec3 att = pow(vec3(sha), vec3(0.62, 0.95, 1.05));
 	float open = smoothstep(0.1, 0.75, v_ao);
 	DIFFUSE_LIGHT += key * pow(d, vec3(1.30)) * att * mix(0.55, 1.0, open);

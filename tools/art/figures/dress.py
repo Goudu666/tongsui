@@ -18,6 +18,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import bake
+import drape as D
 import glb
 import groom
 import looks
@@ -86,21 +87,52 @@ def volume(path, names):
 
 
 def bind(m, pieces, b, names):
-    """衣服跟着哪几根骨头走：照最近的皮，袖子只认胳膊，别的不认胳膊（不然一抬手衣襟跟着飞）。"""
-    armish = np.array([n.startswith(ARM + ("sh_", "sb_")) for n in names])
+    """衣服跟着哪几根骨头走：照最近的皮。袖子跟胳膊走，袖山那一段慢慢换成和身子那片一样，抬手才不会从肩头撕开；
+    身子那片不认胳膊（不然一抬手衣襟跟着飞）；一条裤腿只认自己那边的腿，裆往上只跟胯走。"""
+    has = lambda *q: np.array([n.startswith(q) for n in names])
+    armish = has(*ARM, "sh_", "sb_")
+    lower = has("th_", "kn_", "kb_", "an_", "ft_")
     full = np.zeros((len(m["v"]), len(names)), np.float32)
     H = np.ptp(b["v"][:, 1])
-    for k, p in enumerate(pieces):
-        i = np.nonzero(m["part"] == k)[0]
-        sleeve = p["name"].startswith("sleeve")
-        ok = np.nonzero(b["w"][:, armish].sum(1) > .35 if sleeve else ~b["arm"])[0]
-        d, q = cKDTree(b["v"][ok]).query(m["v"][i], k=16)
+    J = b["J"]
+    ss = lambda lo, hi, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x) - lo) / (hi - lo), 0, 1))
+
+    def near(x, ok):
+        d, q = cKDTree(b["v"][ok]).query(x, k=16)
         # 垂在外头的离皮远，多看几个点，左右两条腿分得开才不会从中间劈开
         g = 1 / (d ** 2 + (.25 * d[:, :1]) ** 2 + (.010 * H / 1.7) ** 2)
         g /= g.sum(1, keepdims=True)
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
-        if not sleeve and not p["name"].startswith(("leg", "shoe")):
-            w[:, np.array([n.startswith(ARM) for n in names])] = 0
+        return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
+    limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
+    coat = D.Hull([W.shell(p["X"], p["close"]) for p in pieces if p["name"] in ("coat", "shirt")])
+    for k, p in enumerate(pieces):
+        i = np.nonzero(m["part"] == k)[0]
+        x, n = m["v"][i], p["name"]
+        if n.startswith("sleeve"):
+            sg = n[-2:]
+            a, e = J["sh" + sg], J["el" + sg]
+            t = (x - a) @ (e - a) / ((e - a) @ (e - a))
+            # 腋下塞在外套里头的那一截留在身上：抬手的时候它绷成腋下那块布，不会整片翻出来
+            f, nn = coat.near(x)
+            deep = ((x - f) * nn).sum(1)
+            t = np.maximum(ss(.32, .55, t), np.minimum(ss(.02, .34, t), ss(-.006, .030, deep)))[:, None]
+            w = near(x, limb)
+            q = near(x, trunk)
+            q[:, has(*ARM)] = 0
+            w = w * t + q / np.maximum(q.sum(1, keepdims=True), 1e-6) * (1 - t)
+        elif n.startswith(("leg", "shoe")):
+            sd = n[-2:]
+            w = near(x, np.nonzero(~b["arm"] & (b["v"][:, 0] * (1 if sd == "_l" else -1) > -.004))[0])
+            w[:, lower & ~np.array([q.endswith(sd) for q in names])] = 0
+            crotch = J["th_l"][1] - .045 * H  # 中缝两边在裆那里要走得一模一样
+            stay = ss(crotch - .03 * H, crotch + .03 * H, x[:, 1]) * ss(.030, .0, np.abs(x[:, 0])) if n.startswith("leg") else 0 * x[:, 0]
+            free = w[:, lower].sum(1)
+            w[:, lower] *= (1 - stay)[:, None]
+            w[:, names.index("hips")] += free * stay
+        else:
+            w = near(x, trunk)
+            w[:, has(*ARM)] = 0
         full[i] = w / w.sum(1, keepdims=True)
     o = np.argsort(-full, 1)[:, :4]
     w = np.take_along_axis(full, o, 1)

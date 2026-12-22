@@ -72,7 +72,7 @@
 | 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留一半。各键占几成每张脸不一样，`tools/art/figures/lids.py` 量好写进模型的 json |
 | 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
 | 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
-| 一笑嘴咧到耳朵根，像小丑 | 嘴角位移（oral commissure excursion） | 成人抿嘴笑到最大，嘴角也只走 9.3 毫米；底模的键推到头是 14 到 18 毫米。`lids.py` 量出每张脸的 `grin`，按放宽三成的 12.2 毫米打折 |
+| 一笑嘴咧到耳朵根，像小丑 | 嘴角位移（oral commissure excursion） | 成人抿嘴笑到最大，嘴角也只走 9.3 毫米；底模的键推到头是 14 到 18 毫米。`lids.py` 量出每张脸的 `grin`，按放宽两成多的 11.5 毫米打折 |
 | 中年、老年的眼睛只剩一条缝 | 眼裂高度随岁数变化 | 二十几岁 9.3 毫米，六七十岁 8.5 毫米，只小一成。捏小了的眼睛，`awake` 让上眼皮平时就提着一点补回来 |
 
 ### 站姿
@@ -143,7 +143,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
 - 眨眼合得快、睁得慢、三十帧一秒时九帧左右：[Trutoiu 等 2011](https://la.disneyresearch.com/wp-content/uploads/Modeling-and-Animating-Eye-Blinks-Paper.pdf)。
 - 动作单元和情绪的对应：[FACS](https://en.wikipedia.org/wiki/Facial_Action_Coding_System)；真笑带眼轮匝肌：[iMotions](https://imotions.com/blog/learning/research-fundamentals/duchenne-smile/)。
 - 松着的手：静止时指根弯 29 到 42 度、中节 42 到 50 度、末节 35 到 40 度，手垂着时被重力拉直一些：[Neff 和 Seidel 2006](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf)，只量了一个人。
-- 嘴角能走多远：328 个健康人的三维照片，十六岁以上女 9.27、男 9.42 毫米（抿嘴笑到最大）：[PMC9911205](https://pmc.ncbi.nlm.nih.gov/articles/PMC9911205)。放宽三成是我们自己定的。
+- 嘴角能走多远：328 个健康人的三维照片，十六岁以上女 9.27、男 9.42 毫米（抿嘴笑到最大）：[PMC9911205](https://pmc.ncbi.nlm.nih.gov/articles/PMC9911205)。放宽两成多是我们自己定的。
 - 眼裂随岁数：20 到 39 岁 9.29、40 到 59 岁 8.70、60 到 79 岁 8.52 毫米：[PMC10371930](https://pmc.ncbi.nlm.nih.gov/articles/PMC10371930)。
 - 手指分组、手腕不要笔直：[AnimSchool](https://blog.animschool.edu/?p=1069)。
 - 走路四个关键姿势：[walk cycle](https://cgg.mff.cuni.cz/~semancik/localcopy/research/walking/walking.htm)。

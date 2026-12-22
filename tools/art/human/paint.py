@@ -179,6 +179,7 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
     """P、N：每个贴图点的位置和法线；UV0：底模原来的贴图坐标（取唇、睑、耳的分区图）。c：person.CAST 里那份。"""
     girl = c["sex"] == "female" and not c.get("minor") and c.get("lines", 0) < .8
     eye, w = lm["eye"], lm["outer"][0] - lm["inner"][0]
+    clean = c.get("clean", 0)                              # 往理想化退几步：毛孔、斑驳、修容收掉，眼线加实（动画电影里的皮肤）
     get = lambda m: ndimage.map_coordinates(np.asarray(m, np.float32) / 255, [(1 - UV0[..., 1]) * m.size[1] - 0.5, UV0[..., 0] * m.size[0] - 0.5], order=1, mode="nearest")
     lip, lid, ear = get(masks["lips"]), get(masks["eyelids"]), get(masks["ears"])
     lip = soft(0.45, 1.0, lip)
@@ -195,7 +196,7 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
     mul(blob(A, lm["tip"], (0.013, 0.012, 0.02)) * 0.7, (1.03, 0.82, 0.78))
     mul(soft(0.1, 0.9, ear) * 0.8, (1.02, 0.84, 0.80))
     jaw = blob(A, lm["chin"] + [0.012, 0.004, 0], (0.045, 0.026, 0.06))
-    mul(jaw * (0.35 if girl else 0.75), (0.93, 0.96, 0.97) if girl else (0.86, 0.90, 0.93))
+    mul(jaw * (0.35 if girl else 0.75) * (1 - .6 * clean), (0.93, 0.96, 0.97) if girl else (0.86, 0.90, 0.93))
     # 眼周：上睑褐粉，下睑一线卧蚕亮、下面一线影
     mul(blob(A, eye + [0.002, 0.006, 0.01], (w * 0.75, 0.007, 0.03)) * 0.45, (0.95, 0.80, 0.75))
     mul(blob(A, lm["inner"] + [0.0, -0.004, 0], (0.006, 0.007, 0.02)) * 0.4, (0.95, 0.78, 0.74))
@@ -209,7 +210,7 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
     mul(np.exp(-((X - side) / 0.0034) ** 2) * on * 0.28, (0.92, 0.82, 0.78))
     mul(np.exp(-(X / 0.0028) ** 2) * on * 0.8, (1.07, 1.06, 1.05))
     hollow = blob(A, [lm["outer"][0] + 0.006, lm["philtrum"][1] + 0.002, lm["eye"][2] - 0.03], (0.020, 0.013, 0.05))
-    mul(hollow * (0.40 if girl else 0.55), (0.90, 0.80, 0.77))
+    mul(hollow * (0.40 if girl else 0.55) * (1 - .6 * clean), (0.90, 0.80, 0.77))
     mul(blob(A, lm["chin"] + [0, 0.012, 0], (0.008, 0.007, 0.03)) * 0.5, (1.05, 1.04, 1.03))
     mul(blob(A, [0, lm["mouth"][1] - 0.0125, lm["mouth"][2]], (0.011, 0.0028, 0.03)) * 0.45, (0.88, 0.76, 0.73))
     # 鼻翼沟、人中两侧、口角
@@ -217,8 +218,8 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
     mul(blob(A, lm["corner"] + [0.001, 0, 0], (0.005, 0.004, 0.012)) * 0.35, (0.92, 0.80, 0.76))
     # 血色的斑驳：大块、细块两层
     mott = noise(P, 170, 1) * 0.6 + noise(P, 420, 2) * 0.4
-    col *= 1 + mott[..., None] * np.array([0.018, 0.045, 0.05])
-    spots = soft(0.80, 0.95, noise(P, 700, 3)) * (mid + 0.25) * 0.16
+    col *= 1 + mott[..., None] * np.array([0.018, 0.045, 0.05]) * (1 - .7 * clean)
+    spots = soft(0.80, 0.95, noise(P, 700, 3)) * (mid + 0.25) * 0.16 * (1 - clean)
     mul(spots, (0.80, 0.62, 0.50))
     # 嘴唇：里深外浅，唇缘发虚
     lc = hexc(c["lips"]) ** 2.2
@@ -239,7 +240,7 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
         arr[near] = cKDTree(q).query(A[near])[0]
     mul(np.exp(-(np.minimum(d, du) / 0.0010) ** 2) * 0.4, (1.0, 0.74, 0.70))
     # 睫毛根连成的一线：往外眦越来越粗，出外眦再挑出去一点
-    lw = (0.00125 if girl else 0.0009) * (0.7 + 0.75 * soft(lm["inner"][0], lm["outer"][0], X))
+    lw = (0.00125 if girl else 0.0009) * (1 + .55 * clean) * (0.7 + 0.75 * soft(lm["inner"][0], lm["outer"][0], X))
     mul(np.exp(-(du / lw) ** 4) * (0.95 if girl else 0.8), (0.10, 0.06, 0.055))
     mul(np.exp(-(d / 0.0006) ** 2) * (0.30 if girl else 0.22), (0.50, 0.36, 0.32))
     # 上睑沟（双眼皮那道褶）：睑缘上方两三毫米，跟着睑缘走，内窄外宽
@@ -268,12 +269,13 @@ def skin(P, N, UV0, ao, thick, curv, lm, c, masks):
     col = col * (1 - a) + hc * a
     if not girl and not c.get("minor"):                                       # 刮过的胡茬：唇上和下颌一层青
         beard = np.clip(blob(A, lm["philtrum"] + [0.012, 0, 0], (0.018, 0.006, 0.02)) + jaw * 0.8, 0, 1) * (1 - lip)
-        mul(beard * (0.10 + 0.10 * soft(0.2, 0.7, noise(P, 1500, 7))), (0.55, 0.62, 0.68))
+        mul((1 - .7 * clean) * beard * (0.10 + 0.10 * soft(0.2, 0.7, noise(P, 1500, 7))), (0.55, 0.62, 0.68))
     # 高度：毛孔（鼻、颊密，额疏）、细纹、唇纹、眉毛
     pore = np.minimum(noise(P, 1500, 4), noise(P + 0.013, 1900, 5))
     pz = 0.35 + 0.65 * np.clip(mid + blob(A, lm["tip"] + [0, 0.008, 0], (0.018, 0.02, 0.03)), 0, 1)
     h = soft(-0.75, -0.15, pore) * pz * 0.00006 + noise(P, 900, 6) * 0.00002
     h = h * (1 - lip) * (1 - 0.8 * np.exp(-(np.minimum(d, du) / 0.004) ** 2)) - lines * 0.00011 + bh * 0.00012 - fold * 0.00035 + blob(A, lm["low"] + [0, -0.0036, 0], (w * 0.42, 0.0020, 0.03)) * 0.0006 * (0 if c.get("lines", 0) > .5 else 1)
+    h = h * (1 - .7 * clean)
     if old:
         h = h - wd * 0.00085 - fn * 0.00034 - (1 - soft(0, 0.10, cr)) * 0.00005 * old * (1 - lip)
     # 粗糙：T 区和唇是油的、湿的，颊是哑的

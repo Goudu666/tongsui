@@ -194,7 +194,13 @@ def bake(pieces, body, path, side=2048):
         fn_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
         if (fn_ * ln.reshape(-1, 3)[f[:, 0]]).sum() < 0:
             f = f[:, ::-1]
+        if "drop" in p:  # 被外头那件盖严了的不留：省面，也不会从里头戳出来
+            f = f[~p["drop"][np.ix_(r, c if not p["close"] else c % p["X"].shape[1])].reshape(-1)[f].all(1)]
         m["t"].append(f + base)
         base += R * Q
     Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(path)
-    return {k: (np.vstack(q) if q[0].ndim > 1 else np.concatenate(q)) for k, q in m.items()}
+    m = {k: (np.vstack(q) if q[0].ndim > 1 else np.concatenate(q)) for k, q in m.items()}
+    use = np.unique(m["t"])  # 去掉面以后剩下的孤点一起去掉
+    new = np.zeros(len(m["v"]), int)
+    new[use] = np.arange(len(use))
+    return {k: (new[q] if k == "t" else q[use]) for k, q in m.items()}

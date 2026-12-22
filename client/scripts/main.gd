@@ -28,6 +28,7 @@ const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
 const DayCard := preload("res://scripts/ui/day_card.gd")
+const DaySnap := preload("res://scripts/ui/day_snap.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
@@ -77,6 +78,7 @@ var _puppet_recent: Array = []
 var menu_always := false     ## 截图、单测用：不联网也摆菜单（tools/shots/menu.gd）
 var fill_title: Label
 var fill_sub: Label
+var snaps: DaySnap          ## 一天留一张相片（day_snap.gd），收工的卡上贴出来
 var day_card: Control = null  ## 一天收工的小结卡正开着（爽感层 juice.gd 看它：开着的时候不飘字）
 ## 小结卡开着时到的事件：等卡合上再弹。服务器收完一天、下一跳（0.1 秒后）就发第二天一早的关口 / 主线，
 ## 原来直接把小结卡盖掉，一天的账一闪就没了
@@ -264,6 +266,8 @@ func _build_layers() -> void:
 	gestures = GestureTray.new(self)
 	hud.add_child(gestures)
 	promises = PromiseUi.new(self)
+	snaps = DaySnap.new(self)
+	add_child(snaps)
 	hud.add_child(promises)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
@@ -1605,14 +1609,24 @@ func _on_log_entries(data: Dictionary) -> void:
 			# 一天过完：撕下来的一页日历。分在外地和河畔里的时候，底下压着 TA 的信（post.ts）
 			var letters := LetterCard.mine(e, my_role)
 			var has_goal := not _dict(_dict(e.get("goal")).get(my_role)).is_empty()
-			_open_modal(MODAL_WIDE if not letters.is_empty() or has_goal else MODAL_WIDTH)
+			_open_modal(MODAL_WIDE if not letters.is_empty() or has_goal or snaps.score > 0 else MODAL_WIDTH)
+			var photo: Texture2D = snaps.photo() if letters.is_empty() else null  # 来信的那天，信就占满了
 			var page: Container = modal_body
 			var desk: Container = null
 			var side: Container = null  ## 右栏：下一道关（没有信的时候）
-			Kit.chip(modal_body, str(e.label), P.role_color(my_role))
-			_label(modal_body, str(e.text), P.FS_H, P.INK)
-			Kit.rule(modal_body, P.HAIR)
-			if not letters.is_empty():
+			var head: Container = modal_body
+			if photo != null:  # 左边是今天这张相片和一句话，右边是今天的账
+				var cols3: Array = _columns(modal_body, 1.0, 1.06, 64)
+				head = cols3[0]
+				page = cols3[1]
+				head.add_child(DayCard.Print.new(photo))
+			Kit.chip(head, str(e.label), P.role_color(my_role))
+			_label(head, str(e.text), P.FS_H, P.INK)
+			if photo == null:
+				Kit.rule(modal_body, P.HAIR)
+			if photo != null:
+				pass
+			elif not letters.is_empty():
 				var cols: Array = _columns(modal_body, 1.0, 1.25, 56)
 				page = cols[0]
 				desk = cols[1]
@@ -1621,7 +1635,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				page = cols2[0]
 				side = cols2[1]
 			# 今天的时间花在哪、长了多少、朝下一道关挪了几分、照这样还要几个日子（day_card.gd）
-			DayCard.build(page, e, my_role, _other(), names, side)
+			DayCard.build(page, e, my_role, _other(), names, side, head if photo != null else null)
 			day_card = page
 			# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
 			var soon := info.skills_soon(1)

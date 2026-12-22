@@ -306,6 +306,17 @@ func _world() -> void:
 			await _snap("reveal_same" if same else "reveal_apart")
 			main._close_modal()
 	if _wants("day"):
+		# 有相片的那天：两个人在一起写作业，等快门自己按
+		var ta: Node2D = main.world.actors.mei
+		ta.visible = true
+		ta.position = main.world.me().position + Vector2(150, 0)
+		ta.net_target = ta.position
+		for a: Node2D in [main.world.me(), ta]:
+			a.doing = "study"
+			a.action_label = "写作业"
+			a.together = true
+		await _wait(2.0)
+		print("相片 ", main.snaps.score, " ", main.snaps.frame())
 		main._on_log_entries({"entries": [{"kind": "day", "label": "11 岁 · 立秋", "text": "这一天，你们在一张桌上写完了作业。",
 			"gains": {"qing": {"mind": 0.21, "body": 0.04}, "mei": {"mind": 0.16}},
 			"spent": {"qing": [{"f": 420, "t": 470, "l": "早饭"}, {"f": 480, "t": 705, "l": "上学"}, {"f": 735, "t": 925, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}, {"f": 1120, "t": 1200, "l": "踢球"}],

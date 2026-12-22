@@ -92,6 +92,9 @@ void light() {
 	nd = (nd + wrap) / (1.0 + wrap);
 	float cv = clamp(v_curv * 0.7 + 0.30, 0.02, 0.98);
 	vec3 d = vec3(texture(lut, vec2(nd.r * 0.5 + 0.5, cv)).r, texture(lut, vec2(nd.g * 0.5 + 0.5, cv)).g, texture(lut, vec2(nd.b * 0.5 + 0.5, cv)).b);
+	if (!LIGHT_IS_DIRECTIONAL) {
+		d = mix(d, vec3(dot(d, vec3(0.30, 0.55, 0.15))), 0.8);  // 几盏灯各渗一圈红，叠起来就是一张醉脸
+	}
 	d.r = mix(d.r, d.g, 0.35);  // 红得太开，眼窝、鼻梁边会像哭过
 	// 影子的边也渗红
 	// 明暗交界自己会暗下去，影子贴图在那儿只会添锯齿：越贴近交界越不看它
@@ -104,7 +107,7 @@ void light() {
 	}
 	// 透光
 	float back = clamp(dot(-geo_n, LIGHT) * 0.7 + 0.35, 0.0, 1.0) * v_thin * v_thin;
-	DIFFUSE_LIGHT += key * vec3(0.85, 0.20, 0.10) * back * 0.55;
+	DIFFUSE_LIGHT += key * vec3(0.85, 0.20, 0.10) * back * (LIGHT_IS_DIRECTIONAL ? 0.55 : 0.10);  // 灯照不透人，夜里透红只剩耳朵尖一点
 	// 两层高光
 	vec3 H = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, H), 0.0, 1.0), nv = clamp(dot(NORMAL, VIEW), 0.02, 1.0), vh = clamp(dot(VIEW, H), 0.0, 1.0);

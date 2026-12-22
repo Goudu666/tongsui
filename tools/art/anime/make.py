@@ -159,14 +159,14 @@ def make(name, out, wear=None, size=2048, hair=None):
         return n / np.linalg.norm(n, axis=1, keepdims=True)
     f.n[on], bn = tube(f.v[on], f.n[on]), tube(bp, bn)
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
-    # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
+    # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出十二毫米的都算
     mid = f.v[hem].mean(0)
     ang = lambda p: np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2])
     o = np.argsort(ang(f.v[hem]))
     ha, hy = ang(f.v[hem])[o], f.v[hem][o, 1]
     c3 = bp[bt]
     line = np.interp(ang(c3.reshape(-1, 3)), np.r_[ha - 2 * np.pi, ha, ha + 2 * np.pi], np.r_[hy, hy, hy]).reshape(-1, 3)
-    gone = (c3[:, :, 1] > line + .006).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
+    gone = (c3[:, :, 1] > line + .012).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
     bt[gone] = 0                                      # 压成一点，不删：衣服那边的 hide.json 按三角的号认皮肤，次序不能动
     keep = np.ones(len(bt), bool)
     if wear and os.path.exists(os.path.join(wear, name + "_hide.json")):
@@ -211,7 +211,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     f.uv[f.tag > 1] = 0
     f.uv[on, 0] = shaded(f.v[on], chin, front)
     fold = np.zeros(len(f.v))                         # 下巴和脖子的夹角不描线
-    fold[on] = np.maximum(soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0]), soft(.050, .034, d))   # 和身子相接的那圈也不描
+    fold[on] = np.maximum(soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0]), soft(.030, .015, d))   # 和身子相接的那圈也不描
     fold[f.tag != 3] = soft(.012, .004, cKDTree(f.v[on]).query(f.v[f.tag != 3])[0])
     pack["head_uv2"][:, 1] = fold
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
@@ -223,7 +223,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     for n in "white", "line", "lash", "brow", "mouth":
         add(n, parts[n], rigid(len(parts[n].v), "head"), pack.get(n + "_uv2"))
     j, x = human.top4(bw[use])
-    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.stack([shaded(bp[use], chin, front) * (np.abs(bp[use][:, 0]) < .09), np.zeros(len(use))], 1), uv2=np.stack([np.zeros(len(use)), soft(.050, .034, cKDTree(f.v[hem]).query(bp[use])[0])], 1), j=j, w=x)))
+    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.stack([shaded(bp[use], chin, front) * (np.abs(bp[use][:, 0]) < .09), np.zeros(len(use))], 1), uv2=np.stack([np.zeros(len(use)), soft(.030, .015, cKDTree(f.v[hem]).query(bp[use])[0])], 1), j=j, w=x)))
     if H:
         j, x = human.top4(rigid(len(H[0]), "head"))
         meshes.append(("locks", dict(v=H[0], n=H[1], uv=H[2], uv2=H[3], t=H[4], j=j, w=x)))

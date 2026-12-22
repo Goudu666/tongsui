@@ -1123,7 +1123,12 @@ function lifeEnding(s: LifeState, c: Content): EndingResult {
       if (lifeLifeEndingOk(p, c.endings.lives[j])) { lives[ROLES[r]] = c.endings.lives[j].id; break; }
     }
   }
-  return { pair: pair, lives: lives };
+  var out: EndingResult = { pair: pair, lives: lives };
+  for (var q = 0; q < ROLES.length; q++) {
+    var later = birthLater(c, s.persons![ROLES[q]]);
+    if (later !== null) (out.later = out.later || {})[ROLES[q]] = later;
+  }
+  return out;
 }
 
 /** 长卷末尾的结局文字：两人的结局 + 各自的一生 */
@@ -1133,7 +1138,9 @@ function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
   for (var r = 0; r < ROLES.length; r++) {
     var p = s.persons![ROLES[r]];
     var le = lifeFind(c.endings.lives, e.lives[ROLES[r]]);
-    out += p.name + " ·「" + le.title + "」" + le.text.split("{name}").join(p.name) + "\n";
+    out += p.name + " ·「" + le.title + "」" + le.text.split("{name}").join(p.name);
+    var later = e.later && e.later[ROLES[r]];
+    out += (typeof later === "number" ? birthLaterText(s, c, ROLES[r], later) : "") + "\n";
   }
   return out;
 }

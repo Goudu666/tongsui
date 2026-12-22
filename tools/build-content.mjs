@@ -570,10 +570,18 @@ const story = { chapters: [], events: [] };
 const load = (f) => parse(readFileSync(join(root, "content", f), "utf8"));
 // 五等人家（birth.yaml，docs/BIRTH.md）：生在几等、住哪张图，投胎那一刻定
 const birth = load("birth.yaml");
-checkKeys("birth.yaml", birth, ["tiers"]);
+checkKeys("birth.yaml", birth, ["tiers", "later"]);
+checkKeys("birth.later", birth.later, ["minAge", "assets", "lines"]);
+const LATER_LINES = ["far_up", "up", "same", "down", "far_down"];
+checkKeys("birth.later.lines", birth.later.lines, LATER_LINES);
+for (const k of LATER_LINES) {
+  const l = birth.later.lines[k];
+  if (!l || !l.includes("{place}") || !l.includes("{now}") || l.length > 40) errors.push(`birth.later.lines.${k}: 必填，写上 {place} 和 {now}，不过 40 个字`);
+}
 (birth.tiers ?? []).forEach((t, i) => {
   const at = `birth.tiers#${t.tier}`;
-  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "weight", "wake", "allowance"]);
+  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "weight", "worth", "wake", "allowance"]);
+  if (!(i === 0 ? t.worth === 0 : t.worth > birth.tiers[i - 1].worth)) errors.push(`${at}.worth: 第一等写 0，往上一等比一等高`);
   checkKeys(`${at}.allowance`, t.allowance, STAGES);
   checkDeltas(`${at}.wake`, t.wake, NEED_KEYS);
   if (t.tier !== i) errors.push(`${at}: tier 从 0 往上一个挨一个写（这儿该是 ${i}）`);

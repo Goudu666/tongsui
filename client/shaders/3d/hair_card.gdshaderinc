@@ -99,8 +99,8 @@ void light() {
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	}
-	// 头发透光，明暗交界是软的；中间那一段收紧一点，一束一束才分得出面
-	float wrap = mix(smoothstep(-0.35, 0.95, ndl), smoothstep(-0.05, 0.40, ndl), 0.45);
+	// 头发透光，明暗交界是软的；再压一层三档的，和脸上的一刀明暗合得上
+	float wrap = mix(smoothstep(-0.35, 0.95, ndl), 0.6 * smoothstep(-0.04, 0.12, ndl) + 0.4 * smoothstep(0.40, 0.60, ndl), 0.5);
 	DIFFUSE_LIGHT += lc * wrap * att;
 	vec3 H = normalize(LIGHT + VIEW);
 	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.30));

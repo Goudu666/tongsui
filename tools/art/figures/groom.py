@@ -813,6 +813,9 @@ def boy_tousled(sc, seed=3):
     g.crowd = 90.0
     g.borrow([k for k in BOY if k < 67 and k != 23], split=2, stray=2)
     g.borrow([k for k in BOY if k >= 67], split=0, stray=0, ao=.8)
+    # 头顶正中原来是个凹口，几束短的横过去盖上，顺便支出一点，剪影不圆
+    for a, e, h, w, fl in ((-28, 66, .33, .17, -.10), (24, 70, .33, .15, .12), (-75, 72, .33, .15, -.08), (150, 66, .36, .15, .10)):
+        g.lock(g.path([(170, 80, .20), (a, 89 if abs(a) < 90 else 80, .30), (a, e + 6, h), (a, e - 14, h * .95), (a + fl * 40, e - 34, h * .86)], clear=.12), w, belly=.5, tip=.72, flick=fl, layer=.6, split=2, stray=2)
     return g.done()
 
 

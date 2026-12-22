@@ -126,7 +126,8 @@ void light() {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	}
 	float ndl = dot(NORMAL, LIGHT);
-	float lit = smoothstep(-0.18, 0.92, ndl);
+	// 三档明暗：交界收紧一截，脸是一刀明暗，布太软会像两个画风；褶子里的过渡还留着
+	float lit = mix(smoothstep(-0.18, 0.92, ndl), 0.55 * smoothstep(-0.02, 0.10, ndl) + 0.45 * smoothstep(0.42, 0.62, ndl), 0.55);
 	DIFFUSE_LIGHT += lc * lit * ATTENUATION;
 	float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 2.5);
 	vec3 H = normalize(LIGHT + VIEW);

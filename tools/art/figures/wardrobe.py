@@ -620,7 +620,7 @@ def buried(X, over, edge, hem, keep=.035):
     nv, nu = over.shape[:2]
     r, c = np.unravel_index(i, (nv, nu))
     far = np.minimum(cKDTree(edge).query(x)[0], cKDTree(hem).query(x)[0]) > keep
-    return ((d < .045) & far & (r > .05 * nv) & (r < .97 * nv)).reshape(X.shape[:2])
+    return ((d < .045) & far & (r > .05 * nv) & (r < .97 * nv) & (c > 3) & (c < nu - 4)).reshape(X.shape[:2])
 
 
 def _pants(s, L, R, pants, skin):
@@ -979,7 +979,7 @@ def girl_new(body):
         return out
     return _suit(body, True,
                  dict(kind="skirt", stuff="crepe", rise=.105, hem=1.10, flare=.26, pleats=22, deep=.017, shoes="boot"),
-                 dict(hem=.06, dip=.020, roll=.064, ease=lerp([0, .3, .6, .95, 1], [.005, .006, .007, .010, .008])),
+                 dict(hem=.06, dip=.020, roll=.050, ease=lerp([0, .3, .6, .95, 1], [.005, .006, .007, .010, .008])),
                  dict(stuff="wool", hem=-.045, open=.3, shut=1, meet=True, nip=.615, slack=1.0, gravity=.6, broad=lerp([0, .62, 1], [1, 1.0, 1.05]), relief=peacoat_relief(.072, .42), arm=lambda s, r, W, H: seam(s - W * .02) + seam(s - W * .30),
                       ease=lerp([0, .10, .25, .42, .55, .615, .70, .85, 1], [.004, .005, .009, .011, .006, .004, .018, .050, .085]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.0005, .001, .0045, .0075, .0085, .010])),
                  dict(low=.42, neck=60), dict(wide=.088, stand=.026, fall=.042, tip=.060), ("inner",), more)
@@ -1026,16 +1026,15 @@ def boy_new(body):
         for i, y in enumerate((.20, .36, .52, .68, .84, .965)):  # 门襟：左边一排工字扣
             out.append(piece("zip_btn%d" % i, stud(c, -.016 * k, y * H, .0085 * k, .0045, "rivet"), True, "metal", (1, 1), flat=True))
         for j, sd in enumerate((.095, -.095)):
-            out.append(piece("placket_pocket%d" % j, patch(c, sd * k, .172 * k, .102 * k, .112 * k, .0022, tilt=.22 * np.sign(sd), point=.012 * k, round_=.02), False, "top", (1, 1), relief=flap_relief, flip=False))
-            out.append(piece("placket_flap%d" % j, patch(c, sd * k, .166 * k, .110 * k, .040 * k, .0062, tilt=.22 * np.sign(sd), point=.014 * k, round_=.05), False, "trim", (1, 1), relief=flap_relief, flip=False))
-            out.append(piece("zip_flap%d" % j, stud(c, sd * k, .205 * k, .0075 * k, .0100, "rivet"), True, "metal", (1, 1), flat=True))
+            out.append(piece("placket_pocket%d" % j, patch(c, sd * k, .172 * k, .102 * k, .112 * k, .0042, tilt=.22 * np.sign(sd), point=.012 * k, round_=.02), False, "top", (1, 1), relief=flap_relief, flip=False))
+            out.append(piece("placket_flap%d" % j, patch(c, sd * k, .166 * k, .110 * k, .040 * k, .0085, tilt=.22 * np.sign(sd), point=.014 * k, round_=.05), False, "trim", (1, 1), relief=flap_relief, flip=False))
+            out.append(piece("zip_flap%d" % j, stud(c, sd * k, .205 * k, .0075 * k, .0125, "rivet"), True, "metal", (1, 1), flat=True))
         for n, S in (("l", SL), ("r", SR)):
             q = Cloth(S, True)
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(cuff(S, .90, 1.0, .0035), .8, axis=0), True, "trim", (3, 6), relief=lambda s_, r_, W_, H_: stitch(r_ - .005, s_, on=np.ones_like(s_ * r_)) + stitch(H_ - r_ - .005, s_, on=np.ones_like(s_ * r_))))
             out.append(piece("sleevebtn_" + n, stud(q, (.68 if n == "l" else .32) * np.linalg.norm(np.diff(S[-8], axis=0), axis=-1).sum(), -.022 * k, .0080 * k, .0080, "rivet"), True, "metal", (1, 1), flat=True))
         for n, L in zip("lr", s.legs):  # 裤脚翻上来一道，里子浅
             q = gaussian_filter1d(cuff(L, .925, 1.0, .0060), 1.0, axis=0)
-            q = np.concatenate([q[:1] - (q[1:2] - q[:1]) * 0 + 0, q])
             out.append(piece("legcuff_" + n, q, True, "extra", (3, 5), relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .006, s_, on=np.ones_like(s_ * r_))))
         return out + phones(s, C)
     return _suit(body, False,
@@ -1078,8 +1077,8 @@ def phones(s, C):
         prof = [(.10, .0165), (.46, .0165), (.52, .0145), (.80, .0140), (.90, .0110), (.98, .0060), (1.0, .0), (.96, -.0040), (1.02, -.0060), (1.06, -.0110), (.98, -.0170), (.60, -.0180)]
         cup = np.stack([p + (x * np.cos(ang)[:, None] + y * np.sin(ang)[:, None] * 1.12) * .032 * k * r + n * z * k for r, z in prof])
         out.append(piece("belt_cup%d" % i, cup, True, "ink", (1, 1), flat=True, zones=None))
-        disc = np.stack([p + (x * np.cos(ang)[:, None] + y * np.sin(ang)[:, None] * 1.12) * .032 * k * r + n * z * k for r, z in ((.02, .0172), (.30, .0176), (.44, .0172), (.47, .0160))])
-        out.append(piece("belt_disc%d" % i, disc, True, "metal", (1, 1), flat=True))
+        disc = np.stack([p + (x * np.cos(ang)[:, None] + y * np.sin(ang)[:, None] * 1.12) * .032 * k * r + n * z * k for r, z in ((.02, .0195), (.30, .0200), (.44, .0190), (.47, .0165))])
+        out.append(piece("belt_disc%d" % i, disc, True, "paper", (1, 1), flat=True))
     return out
 
 

@@ -13,6 +13,7 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（全部 14 张图已上实时 3D：楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、新家、医院、外地、出租屋；每张一个 *3d.gd，都从 set3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
@@ -631,6 +632,7 @@ func _sync_actors(delta: float) -> void:
 		f.visible = a.visible
 		f.position = to3d(a.position, 0.0 if r == world.my_role else -0.08)
 		f.walking = a.walking
+		f.heading = INF
 		f.phase = fmod(a._phase / 8.0, 1.0)
 		f.dir = -1 if a._dir == 3 else 1
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -642,6 +644,7 @@ func _sync_actors(delta: float) -> void:
 			f.emote_t = 0.0
 		f.emote = a._emote
 		f.asleep = a.asleep
+		_take_seat(r, a, f, delta)
 		var look_p := 0.0
 		if not a.walking and lp == "" and not a.asleep and a.visible:
 			var other_r := "mei" if r == "qing" else "qing"
@@ -654,8 +657,53 @@ func _sync_actors(delta: float) -> void:
 		f.look_partner = look_p
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
+	var q: Node3D = figures.get("qing")
+	var m: Node3D = figures.get("mei")
+	if q != null and m != null:
+		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
+		q.mate = m.position if near else Vector3.INF
+		m.mate = q.position if near else Vector3.INF
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
+## 2D 那边的站位不动，只挪 3D 小人，所以联机、存档、名字牌都不受影响
+const SEAT_WALK := 1.9   ## 走去座位多快（米/秒）
+var _off: Dictionary = {}   ## role -> 这会儿离走路那条线多远
+
+func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
+	var line := f.position
+	var want := Vector3.ZERO
+	var place := {}
+	if a.visible and not a.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+		var other_x := INF
+		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
+		var his := ""
+		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
+			other_x = o.position.x / 100.0
+			his = str(o._loop)
+		var got := Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		if not got.is_empty():
+			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
+			place = got.place
+	var off: Vector3 = _off.get(r, Vector3.ZERO)
+	var gone := off.distance_to(want)
+	if delta <= 0.0 or gone > 3.0:
+		off = want
+	elif gone > 0.001:
+		var to := off.move_toward(want, delta * SEAT_WALK * (1.5 if a.walking else 1.0))
+		if not a.walking and gone > 0.10:
+			# 还没走到：迈步，脸朝着座位；到了再坐
+			var d := want - off
+			f.walking = true
+			f.heading = atan2(d.x, d.z)
+			f.phase = fmod(float(f.get_meta("seat_phase", 0.0)) + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
+			f.set_meta("seat_phase", f.phase)
+		off = to
+	_off[r] = off
+	f.place = place
+	f.position = line + off
 
 
 func _stow_umbrella() -> void:

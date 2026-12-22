@@ -57,8 +57,10 @@ var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默
 
 
 ## 手边的家具（stage3d 按点位给，单位世界米，见 contacts3d.gd）：
-##   seat 坐面多高；table 桌面多高；edge 桌子近边离人多远；rail 栏杆多高
+##   seat 坐面多高；own 坐面底下没有现成的凳子（自己带一张马扎）；table 桌面多高；edge 桌子近边离人多远；
+##   rail 栏杆多高；board 棋盘、车轴在哪（从脚底下算的偏移）；crate 棋盘底下要自己摆只木箱；yaw 朝哪（弧度）
 var place: Dictionary = {}
+var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着左右走。走去座位那几步要用
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
 
 var _vel: Dictionary = {}  ## 弹簧现在的速度，键和 _pose 一样
@@ -572,6 +574,11 @@ func _on_hips(v: Vector3) -> Vector3:
 
 
 ## 世界里相对脚下的一点（米）→ root 坐标
+## 做事时朝哪：座位定了朝向就照座位
+func _facing(y: float) -> float:
+	return float(place.get("yaw", y))
+
+
 func _here(p: Dictionary, v: Vector3) -> Vector3:
 	return Basis(Vector3.UP, -float(p.get("yaw", 0.0))) * (v / maxf(scale.x, 0.01))
 
@@ -601,13 +608,15 @@ func _target_pose() -> Dictionary:
 	elif walking:
 		_pose_walk(p, face_dir)
 	elif loop != "":
-		p.yaw = face_dir * deg_to_rad(32.0)
+		p.yaw = _facing(face_dir * deg_to_rad(32.0))
 		_pose_loop(p, loop, face_dir)
 	elif emote != "":
 		p.yaw = face_dir * deg_to_rad(38.0)
 		_pose_emote(p, emote, face_dir)
 	else:
 		_pose_idle(p, face_dir)
+	if walking and is_finite(heading):
+		p.yaw = heading
 	return p
 
 
@@ -620,7 +629,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	var L: float = s.thigh + s.shin
 	p.yaw = face_dir * deg_to_rad(60.0)
 	# 人侧着六十度走，脚在自己的前后方向上只有 sin60 落在街的方向上：步子放大到 1/sin60，镜头里看脚才是踩住的
-	var C := _stride_len() / sin(absf(float(p.yaw)))
+	var C := _stride_len() / (1.0 if is_finite(heading) else sin(absf(float(p.yaw))))
 	var a := phase * TAU
 	var sway := sin(a - TAU * 0.05)
 	p.x = float(g.sway) * height * sway
@@ -1001,6 +1010,8 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	var seat := low * 1.0
 	if place.has("seat"):
 		seat = float(place.seat) / maxf(scale.x, 0.01)
+	if not place.has("seat") or bool(place.get("own", false)):
+		p.own_stool = seat
 	var hy: float = seat + float(s.leg_r) * 1.12
 	var back := girl or stage in ["childhood", "old"]
 	p.hips = Vector3(-0.10 if back else -0.16, 0, 0)
@@ -1026,7 +1037,14 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	if not arms:
 		return
 	var ty: float = hy + float(s.leg_r) * 1.18
-	if not girl and stage in ["teen", "young"]:
+	if place.has("table"):
+		# 跟前有桌子：两只小臂搭在桌沿上，手松松地叠着
+		_bend(p, 0.22, 0.0, 0.0, -0.3)
+		var top := float(place.table) / maxf(scale.x, 0.01)
+		var far := float(place.get("edge", 0.2)) / maxf(scale.x, 0.01)
+		for sg: float in [1.0, -1.0]:
+			_hand(p, sg, Vector3(sg * 0.022 * height, top + (0.022 if sg < 0.0 else 0.008) * height, far + 0.075 * height), Vector3(-sg * 0.85, -0.10, 0.50), Vector3(0, -1, 0), Vector3(sg * 1.0, -0.2, -0.3), "palm", "drape")
+	elif not girl and stage in ["teen", "young"]:
 		# 男孩坐着：往前探，胳膊肘撑在膝盖上，两手松松地搭在一块
 		_bend(p, 0.42, 0.0, 0.0, -0.55)
 		for sg: float in [1.0, -1.0]:
@@ -1299,14 +1317,16 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			var u := fmod(t, 1.5) / 1.5
 			var pull := smoothstep(0.05, 0.50, u) - smoothstep(0.62, 0.95, u)
 			_bend(p, 0.46 + 0.05 * pull, -0.10 * pull, 0.0, 0.3)
+			p.yaw = _facing(fd * deg_to_rad(55.0))
 			var hub := Vector3(-0.02 * H, 0.250 * H, 0.255 * H)
+			if place.has("board"):
+				hub = _here(p, place.board)
 			_hand(p, 1.0, hub + Vector3(0.085 * H, 0.03 * H, -0.02 * H), Vector3(-0.25, 0.05, 1.0), Vector3(-1.0, 0, 0), Vector3(1.0, -0.4, -0.4), "palm", "hold")
 			var ang := lerpf(0.9, -0.5, pull)
 			_hand(p, -1.0, hub + Vector3(-0.030 * H, sin(ang) * 0.095 * H, -cos(ang) * 0.095 * H), Vector3(0.75, 0.0, 0.65), Vector3(0.2, -1.0, 0.1), Vector3(-1.0, 0.3, -0.4), "grip", "fist")
 			p.prop = "wrench"
 			p.prop_at = hub + Vector3(-0.030 * H, 0, 0)
 			p.prop_rot = Vector3(ang, 0, 0)
-			p.yaw = fd * deg_to_rad(55.0)
 			p.look = Vector2(-0.1, -0.5)
 			p.brow_knit = 0.55 * pull + 0.2
 			p.smile = 0.05
@@ -1341,7 +1361,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.prop = "pan"
 			p.prop_at = pan
 			p.prop_rot = Vector3(-0.30 * toss, 0, 0)
-			p.yaw = fd * deg_to_rad(18.0)
+			p.yaw = _facing(fd * deg_to_rad(18.0))
 			p.look = Vector2(0.0, -0.62)
 			p.smile = 0.4
 			p.squint = 0.25
@@ -1356,7 +1376,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			var at := Vector3(-0.03 * H, _hip_y + float(p.y) + tor * (0.30 + 0.16 * bite), 0.20 * H - 0.03 * H * bite)
 			_hand(p, -1.0, at, Vector3(0.55, -0.10, 0.80), Vector3(0.75, -0.2, -0.6), Vector3(-1.0, -0.7, -0.2), "grip", "hold")
 			_hand(p, 1.0, at + Vector3(0.015 * H, -0.058 * H, -0.085 * H), Vector3(-0.75, 0.10, 0.60), Vector3(-0.4, 0.75, -0.5), Vector3(1.0, -0.6, -0.2), "grip", "hold")
-			p.yaw = fd * deg_to_rad(62.0)
+			p.yaw = _facing(fd * deg_to_rad(62.0))
 			p.prop = "rod"
 			p.prop_at = at
 			p.prop_rot = Vector3(0.05 * sin(t * 1.3) - 0.45 * bite + 0.02 * sin(t * 17.0) * bite, 0, 0)
@@ -1409,7 +1429,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			_bend(p, -0.05 - 0.05 * see, 0.0, 0.0, 0.2)
 			_hand(p, -1.0, _on_chest(Vector3((-0.10 + 0.13 * x) * H, (0.20 + 0.018 * stroke) * H, 0.27 * H)).lerp(_on_chest(Vector3(-0.10 * H, -0.05 * H, 0.14 * H)), see), Vector3(0.25, 0.55, 0.80), Vector3(0.55, -0.25, 0.8), Vector3(-1.0, -0.8, 0.0), "pinch", "pinch")
 			_hand(p, 1.0, _on_hips(Vector3(hh * 1.08, 0.070 * H, hh * 0.1)), Vector3(-0.35, -0.42, 0.85), Vector3(-1, -0.25, -0.2), Vector3(1.0, 0.0, -0.45), "palm", "drape")
-			p.yaw = fd * deg_to_rad(58.0)
+			p.yaw = _facing(fd * deg_to_rad(58.0))
 			p.look = Vector2(0.0, 0.25)
 			p.brow_knit = 0.3 * (1.0 - see)
 			p.smile = 0.2 + 0.4 * see
@@ -1446,12 +1466,22 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 	var pad: Vector3
 	if place.has("table"):
 		var top := float(place.table) / maxf(scale.x, 0.01)
-		_pose_sit(p, false)
+		if place.has("seat"):
+			_pose_sit(p, false)
+		else:
+			_stand(p, -fd * 0.85, -fd)
 		var far := float(place.get("edge", 0.24 * scale.x)) / maxf(scale.x, 0.01)
 		_bend(p, 0.34 - 0.18 * think, 0.0, 0.0, 0.30)
 		pad = Vector3(0, top + 0.008, far + 0.11 * H)
 		_hand(p, 1.0, pad + Vector3(0.095 * H, 0.012, -0.012 * H), Vector3(-0.72, -0.10, 0.68), Vector3(0, -1, 0), Vector3(1.0, -0.2, -0.5), "palm", "flat")
 		p.prop_rot = Vector3(PI * 0.5, 0, 0)
+	elif place.has("seat"):
+		# 有凳子没桌子：本子垫在腿上
+		_pose_sit(p, false)
+		_bend(p, 0.30 - 0.20 * think, 0.0, 0.0, 0.30)
+		pad = Vector3(0.012 * H, _hip_y + float(p.y) + float(_spec.leg_r) * 1.45 + 0.022 * H, float(_spec.thigh) * 0.74)
+		_hand(p, 1.0, pad + Vector3(0.062 * H, 0.004 * H, 0.0), Vector3(-0.60, -0.15, 0.75), Vector3(-0.2, -1.0, 0), Vector3(1.0, -0.4, -0.4), "palm", "drape")
+		p.prop_rot = Vector3(PI * 0.5 - 0.22, 0, 0)
 	else:
 		_stand(p, -fd * 0.85, -fd)
 		_bend(p, 0.10, 0.0, 0.0, 0.0)
@@ -1509,17 +1539,16 @@ func _pose_eat(p: Dictionary, t: float, face_dir: int) -> void:
 func _pose_keys(p: Dictionary, t: float, face_dir: int, piano: bool) -> void:
 	var H := height
 	var fd := float(face_dir)
-	var sit := piano or place.has("seat") or place.has("table")
-	var top := _hip_y + float(_spec.torso) * 0.24
-	if sit:
-		_pose_sit(p, false)
-		top = _hip_y + float(p.y) + float(_spec.torso) * 0.34
-	else:
-		_stand(p, -fd * 0.8, -fd)
+	_pose_sit(p, false)
+	var top: float = _hip_y + float(p.y) + float(_spec.torso) * 0.34
 	if place.has("table"):
 		top = float(place.table) / maxf(scale.x, 0.01) + 0.012 * H
 	var far := float(place.get("edge", 0.0)) / maxf(scale.x, 0.01)
 	far = (far + 0.055 * H) if far > 0.0 else 0.235 * H
+	if not place.has("table") or piano:
+		# 跟前没有桌子：自己带一张小桌摆打字机，弹琴就是一架脚踏风琴
+		p.own_desk = Vector3(0.0, top, far)
+		p.own_desk_kind = "organ" if piano else "typer"
 	var swell := sin(t * 1.1)
 	_bend(p, (0.16 + 0.06 * swell) if piano else 0.14, 0.05 * swell if piano else 0.0, 0.03 * swell if piano else 0.0, 0.5)
 	for sg: float in [1.0, -1.0]:
@@ -1541,7 +1570,7 @@ func _pose_keys(p: Dictionary, t: float, face_dir: int, piano: bool) -> void:
 		p.look = Vector2(0.06 * sin(t * 2.0), -0.05 if sin(t * 0.8) > -0.6 else -0.6)
 		p.brow_knit = 0.25
 		p.smile = 0.05
-	p.yaw = fd * deg_to_rad(40.0 if sit else 32.0)
+	p.yaw = _facing(fd * deg_to_rad(40.0))
 
 
 ## 下棋：一人一步。轮到我：看一眼、伸手拈起自己这边一颗、走一个弧落到棋盘中间、按实、收手；轮到对门：手托着下巴想。
@@ -1550,10 +1579,12 @@ func _pose_chess(p: Dictionary, t: float, face_dir: int) -> void:
 	var fd := float(face_dir)
 	var k := maxf(scale.x, 0.01)
 	_pose_sit(p, false)
-	p.yaw = fd * deg_to_rad(74.0)
+	p.yaw = _facing(fd * deg_to_rad(74.0))
 	var c := Vector3(0, 0.42 * H, 0.33 * H)
 	if place.has("board"):
 		c = _here(p, place.board)
+		if bool(place.get("crate", false)):
+			p.own_crate = c
 	var T := 8.0
 	var u := fmod(_t + (0.0 if role != "mei" else T * 0.5), T)
 	var go := _beat(u, 0.6, 1.25, 3.1, 3.8)
@@ -1593,12 +1624,16 @@ func _pose_talk(p: Dictionary, t: float, face_dir: int) -> void:
 	var H := height
 	var fd := float(face_dir)
 	var home := -fd
-	p.yaw = fd * deg_to_rad(56.0)
+	p.yaw = _facing(fd * deg_to_rad(56.0))
 	var T := 7.6
 	var u := fmod(_t + (0.0 if role != "mei" else T * 0.5), T)
 	var mine := _beat(u, 0.1, 0.5, 3.6, 4.1) if role != "folk" else 1.0
 	var beat := maxf(0.0, sin(t * 4.4)) * mine
-	_stand(p, home * (0.80 - 0.25 * mine * sin(t * 0.9)), home)
+	var sat := place.has("seat")
+	if sat:
+		_pose_sit(p, mine <= 0.02)
+	else:
+		_stand(p, home * (0.80 - 0.25 * mine * sin(t * 0.9)), home)
 	_bend(p, 0.05 + 0.05 * mine * sin(t * 2.2), -fd * 0.05, 0.03 * sin(t * 1.1), 0.0)
 	_add(p, "neck", Vector3(0.05 * beat, -fd * 0.22, 0.05 * sin(t * 1.3)))
 	var kind := int(floor((_t + _seed) / T)) % 3
@@ -1616,7 +1651,7 @@ func _pose_talk(p: Dictionary, t: float, face_dir: int) -> void:
 			_hang(p, 1.0, 0.0)
 		if not p.has("w_r"):
 			_hang(p, -1.0, 0.0)
-	else:
+	elif not sat:
 		_stance(p, _stance_kind(), home * 0.8)
 	# 听着：隔一会儿点两下头
 	var nod := _beat(fmod(u, 2.0), 0.9, 1.0, 1.35, 1.5) * (1.0 - mine)
@@ -1635,7 +1670,7 @@ func _pose_gaze(p: Dictionary, t: float, face_dir: int) -> void:
 	var fd := float(face_dir)
 	var home := -fd
 	var H := height
-	p.yaw = fd * deg_to_rad(48.0)
+	p.yaw = _facing(fd * deg_to_rad(48.0))
 	var pan := smoothstep(-0.5, 0.5, sin(t * 0.42)) * 2.0 - 1.0
 	if place.has("seat"):
 		_pose_sit(p)
@@ -1740,7 +1775,7 @@ func _pose_pass(p: Dictionary, face_dir: int) -> void:
 	var wind := smoothstep(0.80, 0.97, ph)
 	var kick := 1.0 - smoothstep(0.02, 0.20, ph) if ph < 0.5 else 0.0
 	var ready := 0.5 + 0.5 * sin(_t * 5.0)
-	p.yaw = face_dir * deg_to_rad(55.0)
+	p.yaw = _facing(face_dir * deg_to_rad(55.0))
 	p.x = hh * 0.30
 	p.hips = Vector3(0.06 * wind - 0.14 * kick, 0.20 * (wind - kick), 0.05)
 	_plant(p, [[1.0, Vector3(hh * 0.6, 0, 0), 0.0, 0.22]], 0.965)
@@ -1821,6 +1856,8 @@ func _place_props(p: Dictionary) -> void:
 		if k != "" and not props.has(k):
 			_build_prop(k)
 	for k in props:
+		if k.begins_with("own_"):
+			continue
 		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and p.has("pen_at")) or (k == tool_k and p.has("stick_at"))
 	if show_umb:
 		var umb: Node3D = props.umbrella
@@ -1850,10 +1887,37 @@ func _place_props(p: Dictionary) -> void:
 		var d: Vector3 = (_pose.stick_tip as Vector3) - a
 		if d.length_squared() > 1e-6:
 			st.transform = Transform3D(Basis(Quaternion(Vector3.DOWN, d.normalized())), a)
+	_place_own(p)
 	for key in ["prop_at", "prop_rot", "pen_at", "stick_at", "stick_tip"]:
 		if not p.has(key) or (p[key] == Vector3.ZERO and want == ""):
 			_pose.erase(key)
 			_vel.erase(key)
+
+
+## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
+func _place_own(p: Dictionary) -> void:
+	var desk := "own_" + str(p.get("own_desk_kind", ""))
+	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate")}
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate"]:
+		var on := bool(show.get(k, false))
+		if on and not props.has(k):
+			_build_prop(k)
+		if props.has(k):
+			(props[k] as Node3D).visible = on
+	# 家什搭的时候坐面、桌面都在 1 米高，按这会儿要多高压下来
+	if bool(show.own_stool):
+		(props.own_stool as Node3D).scale = Vector3(1.0, float(p.own_stool), 1.0)
+	if bool(show[desk]):
+		var n: Node3D = props[desk]
+		var at: Vector3 = p.own_desk
+		n.position = Vector3(0.0, 0.0, at.z)
+		(n.get_node("legs") as Node3D).scale = Vector3(1.0, at.y, 1.0)
+		(n.get_node("top") as Node3D).position.y = at.y
+	if bool(show.own_crate):
+		var c: Vector3 = p.own_crate
+		var n: Node3D = props.own_crate
+		n.position = Vector3(c.x, 0.0, c.z)
+		n.scale = Vector3(1.0, c.y, 1.0)
 
 
 ## 辫子、发梢：阻尼弹簧跟着步子起伏，再加一点风

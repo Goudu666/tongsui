@@ -1,0 +1,39 @@
+# 不同家境的人在游乐场碰上（pl_ff_ 前缀）。where 用 content/maps/funfair.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_ff_fence
+  kind: mirror
+  stage: childhood
+  where: funfair_gate
+  hint: 栏杆里外站着两个孩子。
+  weight: 7
+  requires: { minAge: 6, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 栏杆
+  text: 游乐场的栏杆，手伸得进来，人进不来。一个在里头举着棉花糖，一个在外头扒着栏杆。都认出来了。
+  options:
+    - { id: sugar, text: 棉花糖从栏杆缝里过, tags: [ gentle ], effects: { self: { mood: 5, hunger: 3 } } }
+    - { id: wheel, text: 一块儿数摩天轮转几圈, tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: gate, text: 都到门口去, tags: [ adventure ], effects: { self: { mood: 5, energy: -3 } } }
+  resonance:
+    sugar: { text: 缝太窄，棉花糖挤成了一根棍儿。里头咬一口，外头咬一口，栏杆上黏了好些天。, memory: 黏糊的栏杆, bond: { sync: 4, close: 4 } }
+    wheel: { text: 里头数的是十二圈，外头数的也是十二圈。最上头那个箱子，两边看着一样高。, memory: 十二圈, bond: { sync: 5, close: 3 } }
+    gate: { text: 一个出来了，一个还没进去。检票的看看这个，看看那个，把脸扭过去看天。, memory: 检票的看天, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 里头的让大人拉走了。外头的把手从栏杆里抽出来，手心里沾着一丝糖。, bond: { close: 0 } }
+
+- id: pl_ff_wheel
+  kind: mirror
+  stage: young
+  where: wheel
+  hint: 摩天轮底下有人在买票。
+  weight: 6
+  requires: { minClose: 20 }
+  title: 最高的地方
+  text: 摩天轮停在最高的地方，风吹得箱子直晃。底下的城看得见一半，小时候住的地方，拿手指头能盖住。
+  options:
+    - { id: point, text: 找自己家的房顶, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: shake, text: 使劲晃两下, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: hold, text: 抓住扶手，别往下看, tags: [ gentle ], effects: { self: { mood: 3 } } }
+  resonance:
+    point: { text: 两根手指头按在玻璃上，隔着一拃。从这儿看，走过去用不了两步。, memory: 隔着一拃, bond: { sync: 4, close: 5 } }
+    shake: { text: 底下的人喊别晃。都不晃了，憋着笑，箱子自己还在晃。, memory: 自己晃的箱子, bond: { sync: 4, close: 4 } }
+    hold: { text: 扶手就那么长，四只手，抓着抓着就叠在一块儿了。落了地，还抓着。, memory: 落地还抓着, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 一个往外看，一个闭着眼。箱子又动了，慢慢往下落，谁也没说话。, bond: { close: 1 } }

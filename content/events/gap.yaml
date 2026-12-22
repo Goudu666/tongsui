@@ -89,7 +89,7 @@
       tags: [responsible]
       effects: { self: { mind: 1 }, flags: [rx_gp_lesson] }
     - id: race
-      text: 比谁先跑到楼门口
+      text: 比谁先跑到街口
       tags: [competitive]
       effects: { self: { body: 1, energy: -6 } }
     - id: yam
@@ -108,7 +108,7 @@
       memory: 串了的一句
       bond: { sync: 3, close: 2 }
     race:
-      text: 两个人一路跑到楼门口，扶着膝盖喘。灯泡底下，谁也说不清谁先到的。
+      text: 两个人一路跑到街口，扶着膝盖喘。灯泡底下，谁也说不清谁先到的。
       memory: 扶着膝盖
       bond: { sync: 3, close: 2 }
   dissonance:

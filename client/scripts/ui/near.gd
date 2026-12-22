@@ -115,6 +115,25 @@ static func where_line(content: Dictionary, abode: Variant) -> String:
 	return "%s · %s" % [place_of(content, abode, "qing"), place_of(content, abode, "mei")]
 
 
+## 两个人认不认识（server/src/birth.ts 的 p_known）：真对门、老存档一直算认识
+static func known(life: Dictionary) -> bool:
+	if next_door(life.get("abode")) or not life.get("persons") is Dictionary:
+		return true
+	for p in (life.persons as Dictionary).values():
+		if p is Dictionary and p.get("flags") is Array and (p.flags as Array).has("p_known"):
+			return true
+	return false
+
+
+## 刚认识（日志带着 meet）：标记要等下一个快照才到，先自己记上
+static func meet(life: Dictionary) -> void:
+	if not life.get("persons") is Dictionary:
+		return
+	for p in (life.persons as Dictionary).values():
+		if p is Dictionary and p.get("flags") is Array and not (p.flags as Array).has("p_known"):
+			(p.flags as Array).append("p_known")
+
+
 ## 头一回认识的那张墨卡：[[字, 字号, 颜色], …]（fx.era_cards 的写法）
 static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> Array:
 	var who := func(r: String) -> String: return "%s的%s" % [place_of(content, abode, r), str(names.get(r, P.ROLE_NAME[r]))]
@@ -126,6 +145,19 @@ static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> 
 		["@rule", 0, Color(P.PAPER, 0.3)],
 		["往后上得了对方家的门。", 32, Color(P.PAPER, 0.85)],
 	]
+
+
+## 两个人生下来住的图（born_ 标记）：搬过家的（大杂院拆了），卷首写的还是生的那一处。没有标记的按今天住的算
+static func born_in(life: Dictionary) -> Dictionary:
+	var out := {}
+	var persons: Variant = life.get("persons")
+	for r in ["qing", "mei"]:
+		out[r] = home_of(life.get("abode"), r)
+		var p: Variant = persons.get(r) if persons is Dictionary else null
+		for f in (p.get("flags", []) if p is Dictionary and p.get("flags") is Array else []):
+			if str(f).begins_with("born_"):
+				out[r] = str(f).trim_prefix("born_")
+	return out
 
 
 static func place_of(content: Dictionary, abode: Variant, role: String) -> String:

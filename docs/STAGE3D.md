@@ -12,7 +12,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 暗面 = 底色 × 影色；亮面 = 底色 × 主光色。两块之间是硬边，影子边上一条网点。
 - 色调映射 LINEAR，不开雾、辉光、调色。
 - 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。
-- 傍晚灯先亮：17:20 到 18:20 店里、家里、窗户陆续亮到四五成（`stage3d._apply_time` 的 `early`），天黑再开足。太阳和灯是两遍画、加在一起的，所以这一阵太阳收三成多，不然窗光照到的墙会冲成柠檬黄。
+- 早晚灯和天光一起亮：傍晚 17:20 到 18:20 店里、家里、窗户陆续亮到四五成，天黑再开足；早上 7:00 到 7:50 陆续关（`stage3d._early`）。太阳和灯是两遍画、加在一起的，所以这一阵太阳收三成多，不然窗光照到的墙会冲成柠檬黄。
 - 透明的玻璃（橱窗）料名要进 `NO_HULL`：描边的外壳是实心的墨色，隔着玻璃看进去会整块发黑。
 
 各时段的颜色在 `stage3d.gd` 的 `DAY`、`NIGHT`、`OVERCAST`，由 `palette_at()` 插值。每张图的影子往哪个颜色偏，在 `SET_TINT` 里写一个。
@@ -30,6 +30,19 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 ## 料和描边
 
 `bx / bc / cyl / tube("料名", …)` 往批次里加东西，`_commit(self)` 收成一种料一个网格。描边是把东西胀大一圈只画背面，同一批自动带上；墙、地、玻璃、4.2 米以外的不描。透明的料要写进 `NO_HULL`，不然描边那层会从后头把它糊黑。
+
+## 地上的零碎
+
+平地上什么都没有就是一块色板。`set3d.gd` 里有四样，都用自己的随机数 `_deco`（先给它一个种子），加一处不会把别处摆好的东西挪了：
+
+| 函数 | 画什么 |
+| --- | --- |
+| `_tufts(x0, x1, z0, z1, n)` | 草丛，颜色跟着季节，和脚下的草地吃一样的光 |
+| `_patch(at, rx, rz, 颜色)` | 贴地的一块不规则的色：土坑、水洼、脚印、长到路上的草 |
+| `_ribbon(点, 宽, 颜色)` | 贴地的一条，两头收尖：车辙、沙纹、水线 |
+| `_boulder(at, 半径, 侧面, 顶面, 贴地一圈)` | 有棱有面的石头，自带描边 |
+
+贴地的高出地面 2 到 6 毫米就够，两层叠着再错开 4 毫米。写法看 `village3d.gd` 的 `_country_road()`、`seaside3d.gd` 的 `_beach()`。
 
 ## 道具
 
@@ -58,6 +71,8 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 | --- | --- |
 | 客厅 | `sofa` `sofa_old` `coffee_table` `tv_stand` `tv_old` `floor_lamp` `rug` `bookshelf` `shoe_rack` `coat_hooks`* `wall_frames`* `wall_clock`* `aircon`* `curtain_l`* `curtain_warm`* `curtain_mint`* `kid_toys` |
 | 植物 | `monstera` `snake_plant` `pothos` `pots_row` `pot_flower` `bloom_pink` `bloom_gold` `bloom_white` `bloom_violet` |
+| 夜市 | `cart_skewers`（烤串） `cart_noodles`（炒粉） `cart_fruit`（切水果） `cart_tea`（奶茶）：宽 1.7 米的摊车，招牌的字在场景里写 |
+| 菜摊 | `tray_tomato` `tray_cucumber` `tray_corn` `tray_eggplant` `tray_orange` `tray_greens` `tray_pepper` `tray_potato`（一屉宽 0.62 米，往镜头斜） `basket_apple` `basket_scallion` `cabbage_table` `cabbage_pile` |
 | 厨房、洗衣 | `fridge` `fridge_old` `washer` `rack_dishes` `wall_kitchen`* `stockpot` `gas_bottle` `laundry_rack` `bucket_mop` `water_heater`* |
 | 出租屋 | `clothes_rack` `suitcase` `boxes` `guitar` `noodle_boxes` `poster_a`* `poster_b`* `fairy_lights`* `fan_stand` `desk_stuff` |
 | 医院 | `hospital_bed` `iv_stand` `wheelchair` `vending` `water_cooler` `med_cart` `notice_board`* `ward_monitor`* `flowers_table` |
@@ -78,15 +93,16 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 ## 标题页、雨天、剖开的屋子
 
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
-- 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。阴天的七个颜色在 `Stage3D.OVERCAST`。
+- 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。夜里灯在湿地上拖一条断断续续的倒影（`set_shade.gdshaderinc`，走 `SPECULAR_LIGHT`，不乘底色）。阴天的七个颜色在 `Stage3D.OVERCAST`。
 - 剖开一面的屋子（教室、广播站），楼板、二层外墙、左山墙要用 `ns()` 的料，不然太阳全挡在外头，屋里一天到晚是影子。
 
 ## 会动的小东西
 
-`critters3d.gd`，搭图的时候用三个函数摆，不用自己写 `tick`：
+`critters3d.gd`，搭图的时候用四个函数摆，不用自己写 `tick`：
 
 - `sparrows(位置, 几只, 散多开)`：在地上蹦、啄，人走近一米就飞，走开一阵再落回来。夜里和下雨不出来。
 - `butterflies(位置, 几只, 飞多宽)`：春夏的白天才有，摆在花边上。
+- `fireflies(位置, 几只, 飞多宽)`：夏天夜里、不下雨才亮，一群只画一次。
 - `steam(位置, 飘多高, 几团)`：锅、蒸笼上的热气。
 
 镜头十米以外的不动。行为的单测是 `client/tests/unit_critters.gd`。

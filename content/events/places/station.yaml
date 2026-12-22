@@ -1,0 +1,53 @@
+# 不同家境的人在火车站碰上（pl_sn_ 前缀）。where 用 content/maps/station.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_sn_platform_ticket
+  kind: mirror
+  stage: childhood
+  where: platform
+  hint: 站台上有孩子在数车厢。
+  weight: 5
+  requires: { minAge: 6 }
+  title: 站台票
+  text: 五分钱一张站台票，进来不坐车，光看。绿皮车停三分钟，车窗里有人剥鸡蛋，有人冲你俩招手。
+  options:
+    - { id: count, text: 数有多少节, tags: [ patient ], effects: { self: { mind: 0.5 } } }
+    - { id: wave, text: 冲每个窗户都招手, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: run, text: 车开了跟着跑, tags: [ adventure ], effects: { self: { body: 0.6, mood: 5, energy: -6 } } }
+  resonance:
+    count: { text: 一个从头数，一个从尾数，在当中碰上了，加起来差一节。那一节是餐车，都没舍得走开。, memory: 差的那节餐车, bond: { sync: 4, close: 3 } }
+    wave: { text: 有个窗户里扔出来两个橘子，一人接住一个。车走远了，还不知道是谁扔的。, memory: 两个橘子, bond: { sync: 4, close: 4 } }
+    run: { text: 跑到站台头上，没有路了。车越来越小，铁轨还在响，两只手撑着膝盖听。, memory: 还在响的铁轨, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个看车头，一个看车尾。车一开，当中空了，隔着两条铁轨才看见对方。, bond: { close: 1 } }
+
+- id: pl_sn_bench
+  kind: solo
+  stage: young
+  where: station_hall
+  weight: 6
+  requires: { flags: [ fam_poor ], notFlags: [ parent_gone ] }
+  title: 一宿的长椅
+  text: 腊月二十六，票还没买着。售票厅的长椅坐满了，你垫着报纸坐在地上，前头还有四十来个人。
+  options:
+    - { id: hold, text: 接着排，天亮开窗, tags: [ patient ], effects: { self: { energy: -14, mood: 3 } } }
+    - { id: turn, text: 跟后头的换着睡, tags: [ gentle ], effects: { self: { energy: -7, charm: 0.4 } } }
+    - { id: back, text: 不买了，去退了铺盖, tags: [ solitude ], effects: { self: { mood: -4 } } }
+
+- id: pl_sn_pickup
+  kind: mirror
+  stage: young
+  where: platform
+  when: [ 390, 1320 ]
+  hint: 站台上有人举着块牌子。
+  weight: 7
+  requires: { minAge: 20, maxAge: 29, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 接站
+  text: 车进站了。一个扛着两个编织袋从车上挤下来，一个举着块牌子，来接单位的客人。
+  options:
+    - { id: bag, text: 一人扛一个袋子, tags: [ responsible ], effects: { self: { body: 0.5, energy: -6, mood: 3 } } }
+    - { id: flip, text: 把牌子翻过来写名字, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: wait, text: 陪着等那位客人, tags: [ patient ], effects: { self: { mood: 2, charm: 0.3 } } }
+  resonance:
+    bag: { text: "袋子里是老家的红薯。出了站，两个人的肩膀上都是土。", memory: 两袋红薯, bond: { sync: 4, close: 4 } }
+    flip: { text: "背面写的是对方的名字。举得高高的，举给一个已经站在跟前的人看。", memory: 牌子背面, bond: { sync: 5, close: 4 } }
+    wait: { text: "人走光了，客人也没来。两个人坐在编织袋上，看下一趟车进站。", memory: 坐在编织袋上, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 客人到了，牌子收了。编织袋已经上了天桥，走一步，歇一步。, bond: { close: 1 } }

@@ -46,8 +46,10 @@ function hook(s, id) {
   assert.ok(P && P.list.length >= 8, "至少八个钩");
   assert.deepEqual(Object.keys(P.stages).sort(), ["childhood", "middle", "teen", "young"], "童年到中年四个阶段拉钩，老了有心愿");
   for (const [st, rule] of Object.entries(P.stages)) {
-    const mine = P.list.filter((d) => d.stage === st);
-    assert.ok(mine.length >= 2 && mine.length <= 3, `${st}：两到三个`);
+    for (const homes of ["door", "apart"]) {
+      const mine = P.list.filter((d) => d.stage === st && (!d.homes || d.homes === homes));
+      assert.ok(mine.length >= 2 && mine.length <= 3, `${st}（${homes}）：两到三个`);
+    }
     assert.equal(G("lifeTimeAt")(turnAtAge(rule.from)).stage, st, `${st}：from 落在这个阶段里`);
   }
   for (const d of P.list) {
@@ -61,6 +63,18 @@ function hook(s, id) {
   assert.ok(Array.from(G("CLIENT_OPS")).includes(OP.PROMISE));
 }
 
+// ---------- 1a. 住对门的和不住一处的，摆的钩不一样（docs/BIRTH.md） ----------
+{
+  for (const [st, only] of [["childhood", { door: "door", apart: "tram" }], ["teen", { door: "sash", apart: "same" }]]) {
+    const s = lifeAt(P.stages[st].from);
+    const ids = () => J(G("promiseOffer")(s, C).list.map((d) => d.id));
+    assert.ok(ids().includes(only.door) && !ids().includes(only.apart), `${st}：住对门的摆 ${only.door}`);
+    s.abode = { qing: "building", mei: "villa" };
+    assert.equal(G("birthNextDoor")(s), false);
+    assert.ok(ids().includes(only.apart) && !ids().includes(only.door), `${st}：不住一处的摆 ${only.apart}`);
+  }
+}
+
 // ---------- 1. 哪些日子摆着钩 ----------
 {
   const rule = P.stages.childhood;
@@ -71,7 +85,7 @@ function hook(s, id) {
   const offer = G("promiseOffer")(s, C);
   assert.equal(offer.stage, "childhood");
   assert.equal(offer.left, rule.turns);
-  assert.equal(offer.list.length, P.list.filter((d) => d.stage === "childhood").length);
+  assert.equal(offer.list.length, P.list.filter((d) => d.stage === "childhood" && d.homes !== "apart").length);
   s.turn += rule.turns - 1;
   assert.equal(G("promiseOffer")(s, C).left, 1, "最后一个日子");
   s.turn += 1;

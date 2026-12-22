@@ -63,15 +63,15 @@ void sky() {
 		vec3 c = mix(horizon, mid, ink_dots(FRAGCOORD.xy, px, smoothstep(0.14, 0.46, h)));
 		c = mix(c, zenith, ink_dots(FRAGCOORD.xy + px * 0.5, px, smoothstep(0.62, 1.05, h)));
 		float aa = fwidth(az) * 1.2;
-		// 星星：几颗十字，不闪
+		// 星星：剪出来的四角星，大小、位置都错开，不闪
 		if (night_k > 0.4) {
-			vec2 sp = vec2(az, d.y) * 9.0;
+			vec2 sp = vec2(az, d.y) * 15.0;
 			vec2 cell = floor(sp);
-			float r = hash2(cell + 2.0);
-			vec2 f = abs(fract(sp) - 0.5);
-			float s = 0.10 * hash2(cell + 7.0) + 0.02;
-			float star = step(f.x * f.y * 90.0 + max(f.x, f.y) * 2.0, s * 2.0) * step(0.84, r) * step(0.25, h);
-			c = mix(c, PAPER, star * 0.9);
+			float s = mix(0.05, 0.15, pow(hash2(cell + 7.0), 3.0));
+			vec2 at = vec2(hash2(cell + 11.0), hash2(cell + 19.0)) * 0.6 + 0.2;
+			vec2 f = abs(fract(sp) - at);
+			float star = step(sqrt(f.x) + sqrt(f.y), sqrt(s)) * step(0.70, hash2(cell + 2.0)) * step(0.12, h);
+			c = mix(c, PAPER, star * mix(0.55, 0.95, smoothstep(0.06, 0.12, s)));
 		}
 		// 日月：一张圆纸片
 		vec2 q = vec2(az - sd.x / max(-sd.z, 0.05), d.y / max(-d.z, 0.05) - sd.y / max(-sd.z, 0.05));

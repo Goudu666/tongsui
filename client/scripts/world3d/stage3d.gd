@@ -10,7 +10,7 @@ extends CanvasLayer
 ## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
-## 哪张图有 3D：BUILDERS（全部 14 张图已上实时 3D：楼下这条街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、新家、医院、外地、出租屋；每张一个 *3d.gd，都从 set3d.gd 派生）。
+## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Contacts := preload("res://scripts/world3d/contacts3d.gd")
@@ -20,7 +20,7 @@ const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 
-## 每张图的搭法脚本用到再读（builder()）：十四张图的脚本一起解析太慢，标题页一张也用不上
+## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
 	"street": "res://scripts/world3d/street3d.gd", "building": "res://scripts/world3d/building3d.gd", "river": "res://scripts/world3d/river3d.gd",
 	"primary": "res://scripts/world3d/primary3d.gd", "middle": "res://scripts/world3d/middle3d.gd", "across": "res://scripts/world3d/across3d.gd",
@@ -28,23 +28,33 @@ const BUILDERS := {
 	"village": "res://scripts/world3d/village3d.gd", "newhome": "res://scripts/world3d/newhome3d.gd", "hospital": "res://scripts/world3d/hospital3d.gd",
 	"away": "res://scripts/world3d/away3d.gd", "rental": "res://scripts/world3d/rental3d.gd",
 	"yard": "res://scripts/world3d/yard3d.gd", "villa": "res://scripts/world3d/villa3d.gd",
+	"tongzi": "res://scripts/world3d/tongzi3d.gd", "compound": "res://scripts/world3d/compound3d.gd",
+	"fair": "res://scripts/world3d/fair3d.gd", "cinema": "res://scripts/world3d/cinema3d.gd",
+	"library": "res://scripts/world3d/library3d.gd", "station": "res://scripts/world3d/station3d.gd", "funfair": "res://scripts/world3d/funfair3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
 const SET_TINT := {
-	"building": "#5a5a8c",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
+	"building": "#6e6476",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
-	"rental": "#5e5c82",     # 出租屋：灰靛
-	"newhome": "#77708f",    # 新家：淡藕灰
+	"rental": "#7a6a72",     # 出租屋：旧墙的暖灰
+	"newhome": "#8f7f78",    # 新家：暖灰，屋里的白墙互相照着，暗的那面也是暖的
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
 	"yard": "#77605e",       # 大杂院：煤烟和旧木头的褐
 	"villa": "#74708c",      # 小洋楼：绒布的灰蓝
+	"tongzi": "#5c6a5e",     # 筒子楼：绿墙裙和油烟
+	"compound": "#6d5f52",   # 单位大院：红砖和松树
+	"fair": "#7a3a52",       # 庙会：灯笼底下的绛红
+	"cinema": "#5a4a80",     # 电影院：散场以后的紫
+	"library": "#4f6a5c",    # 图书馆：台灯罩子的绿
+	"station": "#5a6470",    # 火车站：铁和煤的灰蓝
+	"funfair": "#7a4f8a",    # 游乐场：棉花糖的粉紫
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）
@@ -483,6 +493,11 @@ static func palette_at(p_minute: float, p_night: float, overcast: float) -> Arra
 	return out
 
 
+## 天亮着、灯也开着的那两阵：早上七点到七点五十陆续关，傍晚五点二十到六点二十陆续开
+static func _early(m: float) -> float:
+	return maxf(1.0 - smoothstep(420.0, 470.0, m), smoothstep(1040.0, 1100.0, m))
+
+
 func _apply_time() -> void:
 	if sun == null:
 		return
@@ -503,7 +518,7 @@ func _apply_time() -> void:
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
 	elif scene_id in SLANT_SETS:
-		lift = 0.27
+		lift = 0.35
 	elif scene_id in CLASS_SETS:
 		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
@@ -521,8 +536,8 @@ func _apply_time() -> void:
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
 	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
-	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
-	sun.light_energy = 1.0 - 0.36 * early
+	var early := _early(minute) * (1.0 - night)
+	sun.light_energy = 1.0 - (0.5 if minute < 720.0 else 0.36) * early  # 早上的主光更亮，多让一点
 	if scene_id in SLANT_SETS:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
@@ -543,8 +558,8 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
-	# 天没黑透，店里、家里的灯先亮：五点半前后陆续开，窗户也跟着亮几格
-	early = smoothstep(1040.0, 1100.0, minute)
+	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
+	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_apply_lamps()
@@ -901,6 +916,10 @@ const FOLK_KIND := {
 	"stroller": "granny", "kite_old": "grandpa", "guard": "worker", "teacher": "woman", "grandparents": "grandpa", "landlord": "aunt", "neighbor_rent": "man",
 	"yam": "aunt", "photog": "man", "runner": "man", "shell_seller": "aunt", "lifeguard": "uncle", "angler": "grandpa", "inn_clerk": "woman",
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
+	"cinema_usher": "woman", "rink_boss": "man", "compound_guard": "grandpa", "compound_coach": "man", "fair_sugar_man": "uncle", "fair_ring_man": "man",
+	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
+	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
+	"yard_laotou": "grandpa",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -911,7 +930,10 @@ const FOLK_WORK := {
 	"stroller": "gaze", "kite_old": "kite", "guard": "read", "teacher": "chalk", "grandparents": "gaze", "landlord": "fan", "neighbor_rent": "eat",
 	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
-	"villa_gardener": "sweep", "villa_driver": "gaze", "yard_dama": "knit", "yard_laotou": "fan",
+	"cinema_usher": "read", "rink_boss": "call", "compound_guard": "read", "compound_coach": "exercise", "fair_sugar_man": "cook", "fair_ring_man": "call",
+	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "cook",
+	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
+	"yard_laotou": "knit",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

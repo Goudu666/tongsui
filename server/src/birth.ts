@@ -101,7 +101,7 @@ function birthMark(s: LifeState, c: Content) {
   var gap = Math.abs(birthFamilyTier(c, s.persons.qing.familyId).tier - birthFamilyTier(c, s.persons.mei.familyId).tier);
   for (var i = 0; i < ROLES.length; i++) {
     var p = s.persons[ROLES[i]];
-    lifeAddFlags(p, ["tier" + birthFamilyTier(c, p.familyId).tier, "born_" + birthHomeOf(s, ROLES[i]), "gap_" + gap]);
+    lifeAddFlags(p, ["tier" + birthFamilyTier(c, p.familyId).tier, "born_" + birthBornIn(s, ROLES[i]), "gap_" + gap]);
     lifeAddFlags(p, birthNextDoor(s) ? ["p_door", "p_known"] : ["p_apart"]);
   }
 }
@@ -112,6 +112,29 @@ function birthMeet(s: LifeState, entry: LogEntry) {
   lifeAddFlags(s.persons.qing, ["p_known"]);
   lifeAddFlags(s.persons.mei, ["p_known"]);
   entry.meet = true;
+}
+
+/** 搬家（大杂院拆了，eras.yaml 的 hits.move）：换住处，两个人的标记跟着换。返回这一搬是不是搬成了真对门 */
+function birthMove(s: LifeState, role: Role, home: string): boolean {
+  if (birthHomeOf(s, role) === home) return false;
+  var was = birthNextDoor(s);
+  s.abode = { qing: birthHomeOf(s, "qing"), mei: birthHomeOf(s, "mei") };
+  s.abode[role] = home;
+  var now = birthNextDoor(s);
+  if (was === now || !s.persons) return false;
+  for (var i = 0; i < ROLES.length; i++) {
+    var p = s.persons[ROLES[i]];
+    p.flags = p.flags.filter(function (f) { return f !== (now ? "p_apart" : "p_door"); });
+    lifeAddFlags(p, now ? ["p_door", "p_moved_door"] : ["p_apart"]);
+  }
+  return now;
+}
+
+/** 生下来住的那张图（born_ 标记）。搬过家的和今天住的不是一处；没有标记的按今天住的算 */
+function birthBornIn(s: LifeState, role: Role): string {
+  var fl = s.persons ? s.persons[role].flags : [];
+  for (var i = 0; i < fl.length; i++) if (fl[i].indexOf("born_") === 0) return fl[i].slice(5);
+  return birthHomeOf(s, role);
 }
 
 /** 这间屋 role 进不进得去做事：不是自己家的都不行。对方不住这张图，那一户就是不认识的人家 */
@@ -185,9 +208,10 @@ function birthLater(c: Content, p: Person): number | null {
 
 /** 结局那段字里的一句：生在哪儿，走到了哪一等 */
 function birthLaterText(s: LifeState, c: Content, role: Role, later: number): string {
-  var from = birthView(s, c, role), d = later - from.tier;
+  var d = later - birthFamilyTier(c, s.persons![role].familyId).tier, place = "", born = birthBornIn(s, role);
+  for (var i = 0; i < c.birth.tiers.length; i++) if (c.birth.tiers[i].home === born) place = c.birth.tiers[i].place;
   var line = c.birth.later.lines[d >= 2 ? "far_up" : d === 1 ? "up" : d === 0 ? "same" : d === -1 ? "down" : "far_down"];
-  return line.split("{place}").join(from.place).split("{now}").join(c.birth.tiers[later].name);
+  return line.split("{place}").join(place).split("{now}").join(c.birth.tiers[later].name);
 }
 
 /** 投胎页上头那一条（SNAPSHOT 的 rolls[role].home）：几等人家、住哪儿、家里什么样 */

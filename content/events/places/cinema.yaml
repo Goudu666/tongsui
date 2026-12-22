@@ -1,0 +1,27 @@
+# 不同家境的人在电影院碰上（pl_cn_ 前缀）。where 用 content/maps/cinema.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_cn_poster
+  kind: solo
+  stage: teen
+  where: cinema_door
+  weight: 6
+  requires: { minAge: 12, flags: [ fam_poor ] }
+  title: 海报底下
+  text: 电影院换海报，旧的那张撕下来卷着，搁在垃圾桶边上。票是买不起的，海报上的人冲你笑着。
+  options:
+    - { id: take, text: 卷起来带回家, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: ask, text: 问还招不招撕票的, tags: [ responsible ], effects: { self: { charm: 0.6 } } }
+    - { id: hear, text: 贴着后门听一场, tags: [ patient ], effects: { self: { mood: 5, mind: 0.3 } } }
+
+- id: pl_cn_two_seats
+  kind: solo
+  stage: teen
+  where: cinema_door
+  weight: 6
+  requires: { minAge: 12, flags: [ fam_rich ] }
+  title: 当中的好座
+  text: 你爸单位发的票，当中的好座，一发就是四张，家里没人有空。你一个人坐在四个座当中，左右搁着书包和外套。
+  options:
+    - { id: give, text: 出去把票送人, tags: [ gentle ], effects: { self: { mood: 6, charm: 0.5 } } }
+    - { id: alone, text: 四个座换着坐, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 看一半，走了, tags: [ solitude ], effects: { self: { mood: -3, energy: 4 } } }

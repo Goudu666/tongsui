@@ -216,7 +216,7 @@
   weight: 3
   requires: { minAge: 5, maxAge: 8, notFlags: [rx_ha_cr, rx_ha_ch] }
   title: 窗玻璃上
-  text: 三楼的小姐姐把糖纸泡在脸盆里，捞出来一张一张贴在窗玻璃上。晾干了揭下来，平得跟新的一样。
+  text: 胡同里的小姐姐把糖纸泡在脸盆里，捞出来一张一张贴在窗玻璃上。晾干了揭下来，平得跟新的一样。
   options:
     - id: learn
       text: 跟她学，回家也泡
@@ -239,7 +239,7 @@
   weight: 6
   requires: { minAge: 7, maxAge: 11, flags: [rx_ha_tz] }
   title: 缺一张金的
-  text: 过完年，楼道里扫出来的瓜子皮里夹着好些糖纸。家里那本厚词典里已经夹了三十来张，还缺一张金的。
+  text: 过完年，扫出来的瓜子皮里夹着好些糖纸。家里那本厚词典里已经夹了三十来张，还缺一张金的。
   options:
     - id: box
       text: 买一盒带金纸的糖
@@ -273,7 +273,7 @@
   weight: 6
   requires: { minAge: 7, maxAge: 11, flags: [rx_ha_tz] }
   title: 留着的糖纸
-  text: 楼里都知道你攒糖纸了。谁家吃了糖都给你留着：下棋的大爷给的折了个角，三楼的奶奶给的沾着面。
+  text: 街坊都知道你攒糖纸了。谁家吃了糖都给你留着：下棋的大爷给的折了个角，炸果子的奶奶给的沾着面。
   options:
     - id: thank
       text: 挨家去道谢
@@ -555,7 +555,7 @@
   weight: 10
   requires: { flags: [rx_ha_ch_kept] }
   title: 靠墙的马扎
-  text: 楼下棋桌靠墙那个马扎，如今是你的。楼里的事，你比楼长先知道。
+  text: 棋桌靠墙那个马扎，如今是你的。胡同里的事，你比楼长先知道。
   options:
     - id: hush
       text: 听见了，不往外说

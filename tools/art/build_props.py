@@ -300,31 +300,62 @@ def pothos(p):
         p.leaf((0, .13, .02), .17, .11, [LEAF, LEAF_L][i % 2], rot=(30, 0, a * .55), bend=.4)
 
 
+def _petals(r, n, wide, turn=0.0):
+    """一朵平的花：n 片圆头的花瓣，瓣与瓣之间收回到花心"""
+    pts = []
+    for i in range(n):
+        a = math.tau * i / n + turn
+        half = math.pi / n
+        for t, q in ((-.96, .30), (-.62 * wide, .80), (-.26 * wide, .99), (.26 * wide, .99), (.62 * wide, .80), (.96, .30)):
+            pts.append((r * q * math.cos(a + half * t), r * q * math.sin(a + half * t)))
+    return pts
+
+
+def _flower(p, at, r, col, col2, core, turn=0.0, n=5, tilt=-14):
+    """开着的花：底下一层大瓣、上头错开一层小瓣、当中一点花心"""
+    x, y, z = at
+    p.poly(_petals(r, n, .92, turn), .008, (x, y, z), col, rot=(tilt, 0, 0))
+    p.poly(_petals(r * .66, n, .92, turn + math.pi / n), .008, (x, y + .002, z + .010), col2, rot=(tilt, 0, 0))
+    p.ball((x, y + .004, z + .020), r * .22, core, seg=7, rings=4)
+
+
+def _pot(p, x, s, col):
+    p.lathe([(.07 * s, 0), (.10 * s, .14 * s), (.115 * s, .145 * s), (.11 * s, .18 * s)], (x, 0, 0), col, 12)
+    p.cyl((x, .165 * s, 0), .098 * s, .098 * s, .008, "#4a3428", 12)  # 盆里的土
+
+
 @prop
 def pots_row(p):
-    """一溜窗台、墙根的小花盆"""
-    for i, (x, c, s) in enumerate([(-.42, TERRA, 1.0), (-.12, "#5f7f86", .8), (.16, TERRA, 1.15), (.45, "#d9d2c4", .85)]):
-        p.lathe([(.07 * s, 0), (.10 * s, .14 * s), (.115 * s, .145 * s), (.11 * s, .18 * s)], (x, 0, 0), c, 11)
-        for k in range(6):
-            a = -75 + k * 30
-            p.leaf((x, .16 * s, 0), .22 * s + .04 * (k % 2), .07 * s, [LEAF, LEAF_D, LEAF_L][(k + i) % 3], rot=(22 if k % 2 else -8, 0, a), bend=.35)
-        if i % 2 == 0:
-            for k in range(4):
-                a = math.radians(-40 + k * 27)
-                q = (x + math.sin(a) * .22 * s, .18 * s + math.cos(a) * .22 * s, .05)
-                p.ball(q, .035 * s, MEI if i == 0 else LAMP, seg=7, rings=4)
+    """一溜窗台、墙根的小花盆：绣球一样的一簇红、吊兰、菊花、一盆肉的、一盆草花"""
+    _pot(p, -.42, 1.0, TERRA)
+    for k in range(7):
+        p.leaf((-.42, .16, 0), .17 + .03 * (k % 2), .085, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(26 if k % 2 else -4, 0, -84 + k * 28), bend=.4)
+    for k, (dx, dy, r) in enumerate([(-.11, .30, .040), (-.045, .37, .046), (.035, .385, .042), (.10, .31, .044), (-.01, .29, .048)]):
+        p.tube([(-.42, .17, 0), (-.42 + dx * .7, dy * .75, .02), (-.42 + dx, dy, .05)], .005, LEAF_D, 4)
+        _flower(p, (-.42 + dx, dy, .055 + .01 * (k % 2)), r, "#d8324e", "#ef6a7c", LAMP, .5 * k)
+    _pot(p, -.12, .8, "#5f7f86")
+    for k in range(11):  # 吊兰：细长的叶子拱起来往下垂
+        p.leaf((-.12, .13, 0), .25 + .05 * (k % 3), .028, [LEAF_L, LEAF, "#c9d99a"][k % 3], rot=(18 if k % 2 else -10, 0, -95 + k * 19), bend=1.0)
+    _pot(p, .16, 1.15, TERRA)
+    for k in range(8):
+        p.leaf((.16, .19, 0), .20 + .05 * (k % 2), .07, [LEAF_D, LEAF, LEAF_L][k % 3], rot=(24 if k % 2 else -6, 0, -80 + k * 23), bend=.35)
+    for k, (dx, dy, r) in enumerate([(-.12, .36, .050), (-.03, .45, .058), (.08, .42, .052), (.135, .33, .046), (.03, .335, .050)]):
+        p.tube([(.16, .2, 0), (.16 + dx * .6, dy * .78, .02), (.16 + dx, dy, .05)], .0055, LEAF_D, 4)
+        _flower(p, (.16 + dx, dy, .055 + .012 * (k % 2)), r, "#e59a1e", "#f8cf5c", "#8a4a1c", .4 * k, n=8)
+    _pot(p, .45, .85, "#d9d2c4")
+    for k in range(9):  # 肉的：一圈短厚的叶
+        p.leaf((.45, .145, 0), .11 + .03 * (k % 2), .055, ["#7fa38a", "#5f8a78", "#a9c0a0"][k % 3], rot=(34 if k % 2 else 2, 0, -88 + k * 22), bend=-.2)
 
 
 @prop
 def pot_flower(p):
-    p.lathe([(.075, 0), (.105, .14), (.12, .145), (.115, .18)], (0, 0, 0), TERRA, 11)
-    for k in range(6):
-        p.leaf((0, .16, 0), .23 + .04 * (k % 2), .075, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(22 if k % 2 else -8, 0, -75 + k * 30), bend=.35)
-    for k, a in enumerate((-34, -4, 28)):
-        t = math.radians(a)
-        q = (math.sin(t) * .26, .18 + math.cos(t) * .26, .05)
-        p.tube([(0, .17, 0), q], .005, LEAF_D, 4)
-        p.ball(q, .042, MEI if k != 1 else LAMP, seg=8, rings=5)
+    _pot(p, 0, 1.0, TERRA)
+    for k in range(7):
+        p.leaf((0, .16, 0), .19 + .05 * (k % 2), .075, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(24 if k % 2 else -6, 0, -84 + k * 28), bend=.38)
+    for k, (dx, dy, r) in enumerate([(-.13, .35, .052), (0.0, .43, .060), (.12, .37, .054)]):
+        p.tube([(0, .17, 0), (dx * .6, dy * .75, .02), (dx, dy, .05)], .0055, LEAF_D, 4)
+        c = ("#d8324e", "#ef6a7c", LAMP) if k != 1 else ("#e59a1e", "#f8cf5c", "#8a4a1c")
+        _flower(p, (dx, dy, .06), r, *c, turn=.5 * k, n=6)
 
 
 def _bloom(p, col, core, seed):

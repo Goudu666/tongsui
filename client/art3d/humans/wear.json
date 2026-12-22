@@ -258,7 +258,9 @@
    "sole": "#EFEBE2",
    "socks": "#EFE9DC",
    "extra": "#69724F",
-   "extra2": "#59623F"
+   "extra2": "#7A5A3E",
+   "inner": "#C24A44",
+   "metal": "#C9A45C"
   },
   "weave": {
    "bottom": "denim"

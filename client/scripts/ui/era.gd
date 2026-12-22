@@ -118,7 +118,7 @@ static func specs(page: Array) -> Array:
 			out.append([str(b.text), text_fs, P.INK_MID])
 		if str(b.get("hit", "")) != "":
 			var c: Color = b.get("color", P.QING)
-			out.append([str(b.hit), text_fs + 4, c.lightened(0.22)])
+			out.append([str(b.hit), text_fs + 4, c.darkened(0.12)])
 	return out
 
 

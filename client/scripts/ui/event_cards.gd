@@ -295,10 +295,9 @@ func _path_ruler(b: Button, my_goal: Dictionary, their_goal: Dictionary, pe: Dic
 	if not compact:
 		b.custom_minimum_size.y = 168
 	var lift := 12.0 if compact else 20.0
-	for c in b.get_children():  # 甲乙丙那枚印跟着字往上挪，别落在尺子上
-		if c is Label:
-			c.offset_top -= lift
-			c.offset_bottom -= lift
+	for c in b.get_children():  # 甲乙丙那个圈和字都往上挪，别落在尺子上
+		if c != r and c is Control:
+			c.offset_bottom -= lift * 2.0
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		var sb: StyleBox = b.get_theme_stylebox(st)
 		if sb != null:

@@ -517,6 +517,7 @@ func _stair(col: VBoxContainer, text: String, on_press: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", P.FS_H)
 	b.custom_minimum_size.y = 92
 	Kit.option_seal(b, i)
+	Kit.option_lines(b)
 	return b
 
 
@@ -528,6 +529,7 @@ func _option(grid: Container, text: String, on_press: Callable) -> Button:
 	b.custom_minimum_size.y = 120
 	# 左头一枚小印：甲乙丙丁，像在表上勾一格
 	Kit.option_seal(b, grid.get_child_count() - 1)
+	Kit.option_lines(b)
 	return b
 
 
@@ -1311,6 +1313,12 @@ func _refresh_partner() -> void:
 		small = "定了 · " + small
 	var color := P.role_color(_other())
 	var their_name := str(names.get(_other(), "TA"))
+	# 不住一个地方的：没在忙的时候，小字后头带一句住哪儿（快照 life.abode 和 rolls[TA].home，server/src/home.ts）
+	var abode: Dictionary = _dict(life.get("abode"))
+	if small.length() <= 5 and str(abode.get(my_role, "")) != str(abode.get(_other(), "")):
+		var lives := str(_dict(_dict(_dict(life.get("rolls")).get(_other())).get("home")).get("place", ""))
+		if lives != "":
+			small += " · 住" + lives
 	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
 	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))

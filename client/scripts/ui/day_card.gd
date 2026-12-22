@@ -222,13 +222,13 @@ class DayStrip extends Control:
 		if _t > 0.8:
 			set_process(false)
 
-	## 一块块斜着铰的色纸，从早到晚一块接一块拍上去
+	## 课程表上的一横条，从早到晚一格接一格涂上去
 	func _draw() -> void:
 		var f := P.display()
 		var ci := get_canvas_item()
 		var top := 34.0
 		var h := 58.0
-		Paper.slab(ci, Rect2(0, top, size.x, h), P.INK)
+		Kit.trough(self, Rect2(0, top, size.x, h))
 		var i := 0
 		for s in mine:
 			var k := clampf((_t - 0.1 - i * 0.05) / 0.12, 0.0, 1.0)
@@ -246,7 +246,8 @@ class DayStrip extends Control:
 				draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, top + h / 2.0 + 10.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, P.PAPER_HI)
 		for e in SLOT_EDGES:
 			var x := _x(e)
-			draw_line(Vector2(x + 7.0, top - 4.0), Vector2(x - 7.0, top + h + 4.0), P.PAPER_HI, 3.0, true)
+			draw_line(Vector2(x, top + 2.0), Vector2(x, top + h - 2.0), P.INK, 2.0)
+		Kit.trough_edge(self, Rect2(0, top, size.x, h))
 		# 段名写在每一段的中间，上面一行
 		var edges: Array = [DAY_FROM] + SLOT_EDGES + [DAY_TO]
 		for n in SLOT_NAMES.size():
@@ -279,6 +280,15 @@ class Grew extends Control:
 		if _t > 1.0:
 			set_process(false)
 
+	## 牌子上的字连成一句（单测对这个）
+	func words() -> String:
+		var out: Array = []
+		for k in ["body", "mind", "charm"]:
+			var v := float(gains.get(k, 0.0)) * 10.0
+			if v >= 0.15:
+				out.append("%s %s" % [P.STAT_NAME[k], "+%d" % int(round(v)) if v >= 0.95 else "一点"])
+		return "，".join(out)
+
 	func _draw() -> void:
 		var f := P.display()
 		var x := 8.0
@@ -299,9 +309,10 @@ class Grew extends Control:
 			var w := tw + nw + 52.0
 			if pop > 0.0:
 				var o := (1.0 - pop) * 16.0
-				Paper.sheet(get_canvas_item(), Rect2(x, 10.0, w, 70.0).grow(o), color if big else P.INK_MID, P.INK, P.SHADE, Vector2(3, 5), 2.6)
-				draw_string(f, Vector2(x + 20.0, 57.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.PAPER_HI)
-				draw_string(nf, Vector2(x + tw + 34.0, 72.0 if big else 58.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, P.PAPER_HI)
+				Paper.sheet(get_canvas_item(), Rect2(x, 10.0, w, 70.0).grow(o), color if big else P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 5), 2.6)
+				var ink := P.PAPER_HI if big else P.INK_MID
+				draw_string(f, Vector2(x + 20.0, 57.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
+				draw_string(nf, Vector2(x + tw + 34.0, 72.0 if big else 58.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, ink)
 			x += w + 24.0
 
 
@@ -322,12 +333,13 @@ class GoalBar extends Control:
 		# 刻度从 0 到线再往上留两成：够着了也看得出多出来多少
 		var top_v := maxf(need * 1.2, have * 1.05)
 		var xs := func(v: float) -> float: return clampf(v / maxf(top_v, 1.0), 0.0, 1.0) * size.x
-		Paper.slab(ci, Rect2(0, top, size.x, h), P.INK)
-		Paper.slab(ci, Rect2(3, top + 4.0, maxf(1.0, xs.call(have) - 3.0), h - 8.0), color)
+		Kit.trough(self, Rect2(0, top, size.x, h))
+		Paper.slab(ci, Rect2(1, top + 1.0, maxf(1.0, xs.call(have) - 1.0), h - 2.0), color)
 		if have > have0:  # 今天挪的那一截：灯黄，这一页唯一的黄
-			Paper.slab(ci, Rect2(xs.call(have0), top + 4.0, maxf(3.0, xs.call(have) - xs.call(have0)), h - 8.0), P.LAMP)
+			Paper.slab(ci, Rect2(xs.call(have0), top + 1.0, maxf(3.0, xs.call(have) - xs.call(have0)), h - 2.0), P.LAMP)
+		Kit.trough_edge(self, Rect2(0, top, size.x, h))
 		var lx: float = xs.call(need)
-		draw_line(Vector2(lx + 5.0, top - 12.0), Vector2(lx - 3.0, top + h + 6.0), P.MEI if have < need else P.INK, 6.0, true)
+		draw_line(Vector2(lx, top - 10.0), Vector2(lx, top + h + 6.0), P.MEI if have < need else P.INK, 6.0, true)
 		var moved := int(have) - int(have0)
 		var have_s := Money.text(have) if unit == "块" else (("%d 回" % int(have)) if unit == "回" else "%d%s" % [int(have), unit])
 		var moved_s: String = Money.signed_text(moved) if unit == "块" else "+%d" % moved

@@ -44,7 +44,7 @@ static func outline(r: Rect2, radius := ROUND) -> PackedVector2Array:
 
 static func slab(ci: RID, r: Rect2, color: Color, radius := 2.0) -> void:
 	if r.size.x > 0.0 and r.size.y > 0.0:
-		fill(ci, outline(r, radius), color)
+		fill(ci, outline(r, radius if minf(r.size.x, r.size.y) > 6.0 else 0.0), color)
 
 
 ## 沿着一串点画一笔。closed：画回起点，还多搭过去一小截

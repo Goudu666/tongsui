@@ -119,6 +119,8 @@ func _roll() -> void:
 	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
 		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
+	main.life.rolls.qing["home"] = {"tier": 1, "rank": "下等", "name": "清贫", "place": "河沿大杂院", "line": "爸在码头扛活，妈给人洗衣裳，月底总差几块钱。"}
+	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "五大道小洋楼", "line": "爸管着一座厂，家里有保姆，出门坐小汽车。"}
 	main.roll.show_roll()
 	await _wait(0.5)
 	while main.fx.is_busy():

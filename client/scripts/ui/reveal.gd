@@ -12,6 +12,7 @@ extends Control
 signal finished(passed: bool)
 
 const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const Money := preload("res://scripts/ui/money.gd")
 
@@ -144,21 +145,23 @@ func _draw() -> void:
 		draw_string(P.display(), Vector2(16, 36), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.PAPER_HI)
 	# 尺子
 	var ci := get_canvas_item()
-	Paper.slab(ci, Rect2(-2.0, ruler.position.y - 13.0, ruler.size.x + 4.0, 26.0), P.INK)
+	var frame := Rect2(0.0, ruler.position.y - 13.0, ruler.size.x, 26.0)
+	Kit.trough(self, frame)
 	for i in range(1, 8):
 		var tx := ruler.position.x + ruler.size.x * i / 8.0
-		draw_line(Vector2(tx + 3.0, ruler.position.y - 9.0), Vector2(tx - 3.0, ruler.position.y + 9.0), Color(P.PAPER, 0.22), 2.0, true)
+		draw_line(Vector2(tx, ruler.position.y + 3.0), Vector2(tx, ruler.position.y + 12.0), P.HAIR, 2.0)
 	var head := _x(v, ruler)
 	if scored:
-		Paper.slab(ci, Rect2(ruler.position.x + 3.0, ruler.position.y - 9.0, maxf(1.0, head - ruler.position.x - 3.0), 18.0), color)
+		Paper.slab(ci, Rect2(1.0, ruler.position.y - 12.0, maxf(1.0, head - 1.0), 24.0), color)
 		# 对门拉的那一截：接在自己的后头，对门的颜色，上面写谁拉的
 		var pk := _pull_k()
 		if pk > 0.0:
 			var px := _x(float(score) + float(pull) * pk, ruler)
-			Paper.slab(ci, Rect2(head, ruler.position.y - 9.0, maxf(1.0, px - head), 18.0), pull_color)
+			Paper.slab(ci, Rect2(head, ruler.position.y - 12.0, maxf(1.0, px - head), 24.0), pull_color)
 			var ptxt := "%s%s %s" % [pull_who, "垫了" if unit == "块" else "拉了", Money.amount(pull, unit)]
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
+	Kit.trough_edge(self, frame)
 	# 差一点的那条线：灰旗子，数完了抖两下
 	if scored and miss_on_ruler(miss, unit):
 		var mx := _x(float(miss.need), ruler)
@@ -185,7 +188,6 @@ func _draw() -> void:
 		var ux := w - 170.0
 		var pop := 1.0 + 0.18 * clampf(1.0 - since / 0.25, 0.0, 1.0) if since > 0.0 else 1.0
 		draw_set_transform(Vector2(ux - nw / 2.0, 98), 0.0, Vector2.ONE * pop)
-		draw_string(nf, Vector2(-nw / 2.0 + 5, 5), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, color)
 		draw_string(nf, Vector2(-nw / 2.0, 0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, P.INK)
 		draw_set_transform(Vector2.ZERO)
 		draw_string(f, Vector2(ux + 6, 92), str(shown[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)

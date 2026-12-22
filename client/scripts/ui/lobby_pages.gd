@@ -22,10 +22,10 @@ var _online_gen := 0            ## 第几回进联机页：慢网下来回点，
 
 
 ## 整页右边站着谁（page_back.gd）
-const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.81, "big": 1.14}]
+const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]
 const US := [
-	{"role": "qing", "stage": "teen", "pose": "idle", "side": -1, "at": 0.67, "big": 0.84},
-	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.885, "big": 1.12}]
+	{"role": "qing", "stage": "teen", "pose": "idle", "side": -1, "at": 0.70, "big": 0.78},
+	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
 
 
 func _init(main: Node) -> void:

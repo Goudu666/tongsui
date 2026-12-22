@@ -110,12 +110,12 @@ static func theme() -> Theme:
 ## 主要按钮：整块自己的颜色、白字、墨线。一页只有一个
 ## 这里的框不登记进 _accent_boxes：页面每次都重建，登记了只会越攒越多
 static func make_primary(b: Button) -> void:
-	var normal := _box(40.0, 24.0, 5.0, false)
+	var normal := _box(28.0, 24.0, 5.0, false)
 	normal.invert = true
-	var hover := _box(40.0, 24.0, 8.0, false)
+	var hover := _box(28.0, 24.0, 8.0, false)
 	hover.invert = true
 	hover.line = 5.0
-	var pressed := _box(40.0, 24.0, 4.0, false)
+	var pressed := _box(28.0, 24.0, 4.0, false)
 	pressed.invert = true
 	pressed.shift = Vector2(4, 4)
 	b.add_theme_stylebox_override("normal", normal)
@@ -124,7 +124,7 @@ static func make_primary(b: Button) -> void:
 	b.add_theme_stylebox_override("hover_pressed", pressed)
 	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, P.PAPER_HI)
-	b.add_theme_font_size_override("font_size", P.FS_H + 4)
+	b.add_theme_font_size_override("font_size", P.FS_H)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -480,6 +480,55 @@ static func make_option(b: Button) -> void:
 	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, P.PAPER_HI)
 	b.add_theme_color_override("font_disabled_color", P.INK_MID)
+
+
+## 选项底下那几句小字（线是几分、对门走不走得了、要花多少）：头一行是这条路，照旧大；后头的小一号、淡一档。
+## 按钮自己的字留着（声音、单测、排版都认它），只是不画，换成两层 Label
+static func option_lines(b: Button) -> void:
+	var cut := b.text.find("\n")
+	if cut < 0:
+		return
+	b.add_theme_font_size_override("font_size", P.FS_LABEL)
+	var col := VBoxContainer.new()
+	col.name = "Lines"
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.offset_left = 104.0
+	col.offset_right = -20.0
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	var big := label(col, b.text.left(cut), P.FS_LABEL + 4)
+	big.add_theme_font_override("font", P.display())
+	big.add_theme_constant_override("line_spacing", 0)
+	big.resized.connect(func():  # 差一两个字放不下的，小一号，别折成两行压到底下的尺子
+		var fs := P.FS_LABEL + 4
+		var w := P.display().get_string_size(big.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if w > big.size.x and w * 26.0 / fs <= big.size.x:
+			fs = maxi(26, int(fs * big.size.x / w) - 1)
+		if big.get_theme_font_size("font_size") != fs:
+			big.add_theme_font_size_override("font_size", fs))
+	var small := label(col, b.text.substr(cut + 1), P.FS_CAPTION)
+	small.add_theme_constant_override("line_spacing", 0)
+	var paint := func():
+		var hot := not b.disabled and (b.is_hovered() or b.button_pressed)
+		big.modulate = P.PAPER_HI if hot else (P.INK_MID if b.disabled else P.INK)
+		small.modulate = P.PAPER_HI if hot else P.INK_MID
+	for l in [big, small]:
+		l.add_theme_color_override("font_color", Color.WHITE)
+	paint.call()
+	b.draw.connect(paint)
+	for c in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(c, Color(0, 0, 0, 0))
+
+
+## 一根描了边的尺子（日结、揭晓）：浅底、墨边，里头涂到几成由调用的人画
+static func trough(c: CanvasItem, r: Rect2) -> void:
+	Paper.slab(c.get_canvas_item(), r, P.PAPER_DARK, 4.0)
+
+
+static func trough_edge(c: CanvasItem, r: Rect2) -> void:
+	Paper.stroke(c.get_canvas_item(), Paper.outline(r, 4.0), P.INK, 2.6, true, r.size.x)
 
 
 const SEALS := ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬"]

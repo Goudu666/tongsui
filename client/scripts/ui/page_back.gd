@@ -1,6 +1,6 @@
 extends Control
 ## 进世界之前那几页（一个人过、联机、配对码、找回、服务器、投胎、一生小结）和整屏的卡身后的版面：
-## 左边一大张方格纸，右边是老楼傍晚的那张画（和标题页同一张），人站在画前头。
+## 左边一大张方格纸，右边是老楼傍晚的楼顶（标题页那个镜头，没有人，tools/shots/keyart3d.gd --only=roof），人站在画前头。
 ##   play(look, 字, people)   look：
 ##     "scene"  左边纸、右边画（字：画上贴的那枚圆印里的一个字，不要就给空串）
 ##     "plain"  整屏都是纸
@@ -13,7 +13,7 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
 
 const IN := 0.24
-const ART := "res://art/keyart/title.jpg"
+const ART := "res://art/keyart/roof.jpg"
 const GRID := 54.0  ## 方格本一格多大
 
 var look := "plain"

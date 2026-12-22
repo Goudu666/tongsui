@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 菜单：右上角一颗小按钮（河畔里在「对门」那张牌底下），点开是一张从右边滑进来的纸。
 ## 手机的返回键、电脑上的 Esc 也能开、能关。
 ##
-## 河畔里，左边压暗的那一半是「这会儿」：两个圆（亲近越多叠得越多）、两个人的名字、几岁几点；
+## 河畔里，左边褪淡的那一半是「这会儿」：两个圆（亲近越多叠得越多）、两个人的名字、几岁几点；
 ## 右边那张纸：三条音量（音乐 / 街上的声音 / 动静）、这一世（成长账、下一道关），
 ## 最底下「接着过」，和回大厅、回标题、退出。
 ##
@@ -39,6 +39,7 @@ var button: Button
 var camera_button: Button
 var studio: PhotoStudio
 var _dim: Control
+var _hid_hud := false            ## 开菜单时把 HUD 藏了，关的时候要放回来
 var _back_art: PageBack          ## 褪淡的世界和站着的我
 var _info: Control               ## 左边：两个圆、名字、几岁几点
 var _sheet: PanelContainer
@@ -73,6 +74,7 @@ func _ready() -> void:
 	_sheet.anchor_left = 1.0
 	_sheet.anchor_right = 1.0
 	_sheet.anchor_bottom = 1.0
+	_sheet.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # 里头的字再长，也是往左撑，不会伸出屏幕
 	_sheet.visible = false
 	add_child(_sheet)
 	_body = VBoxContainer.new()
@@ -288,6 +290,8 @@ func open() -> void:
 	if _mode() != "page":
 		var me := str(main.get("my_role"))
 		_back_art.tone = Kit.accent
+		_hid_hud = main.hud.visible
+		main.hud.visible = false  # 菜单自己有几岁几点、亲近默契，别叠两层
 		_back_art.play("pause", "", [{"role": me, "stage": str(main._stage_shown) if str(main._stage_shown) != "" else "childhood", "pose": "idle", "side": -1, "at": 0.43, "big": 1.06}])
 	_sheet.visible = true
 	_cue("page")
@@ -310,6 +314,7 @@ func close() -> void:
 		return
 	_open = false
 	_cue("back")
+	_show_hud()
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)
@@ -320,7 +325,14 @@ func close() -> void:
 	_tween.chain().tween_callback(_hide_all)
 
 
+func _show_hud() -> void:
+	if _hid_hud:
+		_hid_hud = false
+		main.hud.visible = true
+
+
 func _hide_all() -> void:
+	_show_hud()
 	_dim.visible = false
 	_info.visible = false
 	_back_art.stop()
@@ -432,6 +444,11 @@ func _build() -> void:
 			b.autowrap_mode = TextServer.AUTOWRAP_OFF
 			b.add_theme_font_size_override("font_size", P.FS_LABEL)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			for st in ["normal", "hover", "pressed", "hover_pressed"]:
+				var sb: StyleBox = b.get_theme_stylebox(st).duplicate()
+				sb.content_margin_left = 14.0
+				sb.content_margin_right = 14.0
+				b.add_theme_stylebox_override(st, sb)
 
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL

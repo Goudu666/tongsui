@@ -17,6 +17,8 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 ## me / other = 两个人在做的事（map.yaml 的行动 id，决定演哪套动作）。
 const SHOTS := [
 	{"name": "title", "title": true},
+	# 没人的楼顶：大厅、开场白这些整页的右边（ui/page_back.gd），人另外站在前头。出来以后转成 client/art/keyart/roof.jpg
+	{"name": "roof", "title": true, "empty": true},
 	# 一 对门：三四岁，楼道里，两扇门对着；他朝对门招手
 	{"name": "ch1", "scene": "building", "floor": 1, "x": 1430, "gap": 260, "minute": 470, "stage": "childhood", "season": "spring", "turn": 0,
 		"me": "knock", "turn_to": {"qing": 35.0, "mei": -40.0}, "cam": Vector3(-0.35, 0.75, 4.4), "aim": Vector3(0.0, 0.8, 0.0), "fov": 34.0},
@@ -239,6 +241,9 @@ func _title(s: Dictionary) -> void:
 	var t3 := Title3D.new()
 	t3.quality = "keyart"
 	t3.hold = 0.0
+	if s.get("empty", false):
+		t3.shot = t3.shot.duplicate()
+		t3.shot["figs"] = []
 	root.add_child(t3)
 	await _frames(2)
 	# 风筝、鸽群、落叶要动起来一会儿才在该在的地方；头几帧编译 shader

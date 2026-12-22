@@ -10,6 +10,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
+const HomeStrip := preload("res://scripts/ui/home_strip.gd")
 const Era := preload("res://scripts/ui/era.gd")
 
 var m: Node  ## main.gd
@@ -46,7 +47,12 @@ func show_roll() -> void:
 	m.body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var mine: Dictionary = m.life.rolls[m.my_role]
 	var theirs: Dictionary = m.life.rolls[m._other()]
-	# 对门：我的出生证在左，TA 的在右
+	# 顶上通栏：户口簿，两家的家境（定死的）；底下才是能重抽的
+	var homes := HomeStrip.of(m.life.rolls, m.names, m.my_role, m._other())
+	if not homes.is_empty():
+		_cohort_head(m.body)
+		m.body.add_child(HomeStrip.new(homes, keep >= 0))
+	# 我的出生证在左，TA 的在右
 	var cols: Array = m._columns(m.body, 1.25, 1.0)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
@@ -55,14 +61,17 @@ func show_roll() -> void:
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	left.add_child(head)
-	_cohort_head(head)
+	if homes.is_empty():
+		_cohort_head(head)
 	m.legacy.roll_head(head)
+	if head.get_child_count() == 0:
+		head.queue_free()
 	var card := _roll_card(left, m.my_role, mine, true)
 	_drop_in(card)  # 每抽一次，新卡片"啪"地落下来
 	var them := HBoxContainer.new()
 	them.add_theme_constant_override("separation", 16)
 	right.add_child(them)
-	Kit.chip(them, "对门是", P.INK, 36)
+	Kit.chip(them, "对门是" if homes.is_empty() else "TA 是", P.INK, 30)
 	Kit.chip(them, "TA 定下来了" if bool(theirs.confirmed) else "TA 还在犹豫", P.MEI if bool(theirs.confirmed) else P.INK_MID, 28).size_flags_vertical = Control.SIZE_SHRINK_END
 	_roll_card(right, m._other(), theirs, false)
 	m.legacy.their_offer(right)
@@ -119,7 +128,8 @@ func _cohort_head(parent: Container) -> void:
 	var nl: Label = m._label(row, str(lines[0]), 52, P.INK)
 	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if lines.size() > 1:
-		m._label(parent, str(lines[1]), 28, P.INK_SOFT)
+		var note: Label = m._label(row if m.life.rolls[m.my_role].get("home") is Dictionary else parent, str(lines[1]), 28, P.INK_SOFT)
+		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## 投胎页右下：这一把抽出来的本事，头一道关（六岁上小学）上够不够得着。抽卡的好坏一眼就有了着落，
@@ -206,7 +216,8 @@ func _roll_card(parent: Container, role: String, r: Dictionary, full: bool) -> C
 	Kit.chip(head, str(m.names.get(role, P.ROLE_NAME[role])), color, 40 if full else 30)
 	var fam_label: Label = m._label(head, str(fam.get("name", r.familyId)), 56 if full else 40)
 	fam_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	m._label(col, "%s · 零花钱 %d 块" % [P.WEALTH_NAME[int(fam.get("wealth", 1))], int(fam.get("money", 0))], 30, P.INK_SOFT)
+	if m._dict(r.get("home")).is_empty():  # 有户口簿那条，家境不在这儿再写一遍
+		m._label(col, "%s · 零花钱 %d 块" % [P.WEALTH_NAME[int(fam.get("wealth", 1))], int(fam.get("money", 0))], 30, P.INK_SOFT)
 	m.legacy.house_line(col, r)
 	if full:
 		m._label(col, str(fam.get("desc", "")), 32)

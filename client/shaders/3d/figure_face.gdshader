@@ -1,0 +1,232 @@
+shader_type spatial;
+// 脸：五官直接画在头的正面。UV = 头里的 (x, y)，UV2 = (z, 是不是耳朵)，单位是头半径，原点在头心。
+// 画法：上眼线重、眼尾收尖，下眼线只有外侧一截；鼻子一笔，嘴一笔；影子是一整块。
+render_mode cull_back, diffuse_lambert;
+
+#include "res://shaders/3d/ink.gdshaderinc"
+
+uniform vec3 skin = vec3(0.98, 0.85, 0.76);
+uniform vec3 shade = vec3(0.80, 0.58, 0.56);     // 皮肤的暗面往这里偏（乘在环境光前）
+uniform vec3 line_col = vec3(0.10, 0.07, 0.10);
+uniform vec3 brow_col = vec3(0.12, 0.10, 0.14);
+uniform vec3 iris_dark = vec3(0.05, 0.16, 0.18);
+uniform vec3 iris_light = vec3(0.10, 0.62, 0.58);
+uniform vec3 lip = vec3(0.72, 0.36, 0.36);
+uniform sampler2D fringe : hint_default_black, filter_linear, repeat_disable; // 刘海落在脸上的影
+uniform vec3 head_x = vec3(1.0, 0.0, 0.0);
+uniform vec3 head_z = vec3(0.0, 0.0, 1.0);
+
+uniform float eye_w = 0.205;
+uniform float eye_h = -0.14;
+uniform float eye_gap = 0.37;
+uniform float lid_up = 0.52;
+uniform float lid_low = 0.34;
+uniform float tilt = 0.14;       // 外眼角比内眼角高多少
+uniform float lash = 0.0;        // 0 男 1 女
+uniform float iris_size = 1.0;
+uniform float brow_y = 1.12;
+uniform float brow_w = 0.15;
+uniform float brow_slope = 0.28;
+uniform float nose_h = -0.42;
+uniform float mouth_h = -0.645;
+uniform float mouth_w = 0.15;
+uniform float age = 0.0;
+uniform float blush = 0.0;
+uniform float mole = 0.0;
+uniform float plain = 0.0;       // 街坊：眼睛画简单一点
+
+uniform float blink = 0.0;
+uniform float happy = 0.0;
+uniform float smile = 0.3;
+uniform float open = 0.0;
+uniform vec2 look = vec2(0.0);
+
+varying vec3 at;
+varying float ear;
+varying float dim;
+
+void vertex() {
+	at = vec3(UV, UV2.x);
+	ear = UV2.y;
+}
+
+float ink(float d, float half_w, float aa) {
+	return 1.0 - smoothstep(half_w - aa, half_w + aa, abs(d));
+}
+
+float fill(float d, float aa) {
+	return smoothstep(-aa, aa, d);
+}
+
+// 一笔：a 到 b，中间粗两头尖
+float dash(vec2 p, vec2 a, vec2 b, float w, float aa) {
+	vec2 v = b - a;
+	float t = clamp(dot(p - a, v) / dot(v, v), 0.0, 1.0);
+	float k = sin(clamp(t * 0.92 + 0.05, 0.0, 1.0) * PI);
+	return ink(length(p - a - v * t), max(w * k, 0.0), aa) * step(0.02, k);
+}
+
+vec3 eyes(vec3 c, vec2 p, float px) {
+	float sd = sign(p.x);
+	vec2 q = vec2(abs(p.x) - eye_gap, p.y - eye_h) / eye_w;
+	float aa = px / eye_w * 0.8;
+	float x = clamp(q.x, -1.0, 1.0);
+	float arc = 1.0 - x * x;
+	float old = smoothstep(0.5, 1.0, age);
+	float chord = mix(-0.08, tilt, (x + 1.0) * 0.5) - 0.14 * old * smoothstep(0.0, 1.0, x);
+	float up = chord + (lid_up - 0.12 * old) * arc * (1.0 - 0.16 * x + 0.18 * x * x);
+	float lo = chord - lid_low * arc * (1.0 + 0.30 * x);
+	float shut = clamp(max(blink, happy), 0.0, 1.0);
+	float rest = mix(chord - lid_low * 0.55 * arc, chord + 0.42 * arc - 0.12, happy);
+	up = mix(up, rest, shut);
+	lo = mix(lo, rest, shut);
+	float inx = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, abs(q.x));
+	float inside = inx * fill(up - q.y, aa) * fill(q.y - lo, aa) * (1.0 - step(0.9, shut));
+	if (inside > 0.0) {
+		vec3 e = vec3(0.965, 0.955, 0.95);
+		vec2 m = q - vec2(-0.05 + look.x * sd * 0.34, 0.03 + look.y * 0.24);
+		vec2 r = vec2(0.43, 0.57) * iris_size;
+		float d = 1.0 - length(m / r);
+		float ia = aa / r.x;
+		vec3 iris = mix(iris_light, iris_dark, fill(m.y - 0.02 + 0.10 * abs(m.x), aa));
+		iris = mix(iris, iris_light * 1.25 + 0.08, fill(-m.y - 0.24 - 0.4 * m.x * m.x, aa) * 0.6);
+		iris = mix(line_col, iris, fill(d - 0.16, ia));
+		iris = mix(iris, line_col, fill(1.0 - length(m / (r * vec2(0.40, 0.44))), ia * 2.0));
+		vec2 g = vec2(m.x * sd, m.y);
+		iris = mix(iris, vec3(1.0), fill(1.0 - length((g - vec2(-0.15, 0.20)) / vec2(0.12, 0.13)), aa * 7.0));
+		iris = mix(iris, vec3(1.0), 0.8 * fill(1.0 - length((g - vec2(0.17, -0.22)) / vec2(0.06, 0.07)), aa * 12.0));
+		e = mix(e, iris, fill(d, ia));
+		// 上眼睑压在眼白上的影
+		e *= mix(vec3(1.0), vec3(0.66, 0.62, 0.76), fill(q.y - up + 0.20 + 0.06 * x, aa));
+		c = mix(c, e, inside);
+	}
+	// 上眼线：内细外粗，出了眼角再挑一笔
+	float tail = mix(1.20, 1.34, lash);
+	float cx = clamp(q.x, -1.06, tail);
+	float yy = q.x > 1.0 ? mix(up, chord, 1.0) + (q.x - 1.0) * mix(0.34, 0.62, lash) * (1.0 - 1.4 * shut) : up;
+	float th = mix(0.07, mix(0.205, 0.24, lash), smoothstep(-1.0, 0.55, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
+	th *= smoothstep(-1.10, -0.80, q.x) * (1.0 - smoothstep(0.92, tail, q.x));
+	th = max(th, aa * 0.9 * step(-1.0, q.x) * step(q.x, 1.0));
+	float line = ink(q.y - yy - th * 0.35, th * 0.62, aa) * step(-1.10, q.x) * step(q.x, tail);
+	// 下眼线：外侧一截
+	float un = ink(q.y - lo, 0.040, aa) * smoothstep(-0.05, 0.55, q.x) * inx * (1.0 - shut);
+	// 双眼皮
+	float fold = ink(q.y - up - 0.29 - 0.05 * x, 0.022, aa) * smoothstep(-0.75, -0.3, q.x) * (1.0 - smoothstep(0.75, 1.05, q.x)) * (1.0 - shut) * (1.0 - plain);
+	float lashes = 0.0;
+	if (lash > 0.5) {
+		lashes = dash(q, vec2(0.80, up + 0.05), vec2(1.20, up + 0.42), 0.055, aa) + dash(q, vec2(0.52, up + 0.05), vec2(0.80, up + 0.40), 0.045, aa);
+		lashes *= 1.0 - shut;
+	}
+	c = mix(c, line_col, clamp(line + lashes, 0.0, 1.0));
+	c = mix(c, line_col, 0.75 * un);
+	c = mix(c, mix(skin, line_col, 0.55), fold * 0.8);
+	// 眉毛：一笔斜的，难过时眉头往上
+	float bx = (q.x + 0.95) / 2.15;
+	float worry = max(0.0, -smile);
+	float by = brow_y + brow_slope * bx - 0.30 * smoothstep(0.62, 1.0, bx) + 0.05 * smile + worry * 0.30 * (1.0 - bx) - worry * 0.10 * bx - 0.10 * shut * (1.0 - happy) + 0.10 * happy;
+	float bt = brow_w * (1.0 - 0.75 * smoothstep(0.35, 1.0, bx)) * smoothstep(-0.03, 0.05, bx) * (1.0 - smoothstep(0.96, 1.02, bx));
+	c = mix(c, brow_col, ink(q.y - by, bt * 0.5, aa) * step(-0.03, bx) * step(bx, 1.02));
+	if (age > 0.4) {
+		// 眼袋、眼尾的纹
+		float w = smoothstep(0.4, 1.0, age);
+		vec3 crease = mix(skin * 0.72, line_col, 0.25);
+		float k = dash(q, vec2(-0.55, lo - 0.30), vec2(0.70, lo - 0.34), 0.030, aa);
+		k += old * (dash(q, vec2(1.18, 0.10), vec2(1.62, 0.28), 0.030, aa) + dash(q, vec2(1.18, -0.06), vec2(1.66, -0.06), 0.030, aa) + dash(q, vec2(1.12, -0.24), vec2(1.52, -0.42), 0.026, aa));
+		c = mix(c, crease, clamp(k, 0.0, 1.0) * w);
+	}
+	return c;
+}
+
+vec3 mouth(vec3 c, vec2 p, float px) {
+	float x = p.x / mouth_w;
+	float y = p.y - mouth_h - smile * 0.040 * (x * x - 0.35) - 0.006 * x;
+	float ends = 1.0 - smoothstep(0.94, 1.02, abs(x));
+	float gap = open * 0.13 * sqrt(max(0.0, 1.0 - x * x));
+	if (gap > 0.002) {
+		float hole = fill(-y, px) * fill(y + gap, px) * ends;
+		vec3 in_ = mix(vec3(0.30, 0.09, 0.12), vec3(0.80, 0.36, 0.38), fill(-y - gap * 0.55, px));
+		in_ = mix(in_, vec3(0.97), fill(y + 0.022, px));
+		c = mix(c, in_, hole);
+		c = mix(c, line_col, ink(y + gap, 0.006, px) * ends);
+	}
+	float th = 0.0055 + 0.0065 * smoothstep(0.55, 0.95, abs(x));
+	c = mix(c, line_col, ink(y, max(th, px * 0.7), px) * ends);
+	if (lash > 0.5) {
+		c = mix(c, lip, 0.55 * fill(-y - gap, px) * fill(y + gap + 0.034 * (1.0 - x * x), px) * step(abs(x), 0.8));
+	}
+	c = mix(c, skin * shade, 0.9 * dash(vec2(p.x, y + gap), vec2(-0.045, -0.085), vec2(0.045, -0.085), 0.010, px));
+	return c;
+}
+
+void fragment() {
+	vec2 p = at.xy;
+	float px = max(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))) * 0.75 + 0.0004;
+	vec3 c = skin;
+	dim = 0.0;
+	if (ear > 0.5) {
+		c = mix(skin, skin * shade, 0.35);
+	}
+	if (at.z > 0.25 && ear < 0.5) {
+		// 刘海的影、下巴底下的影
+		float f = texture(fringe, vec2(p.x, -p.y) * 0.5 + 0.5).r;
+		dim = smoothstep(0.42, 0.58, f);
+		if (blush > 0.0) {
+			vec2 b = vec2(abs(p.x) - 0.50, p.y + 0.37);
+			c = mix(c, vec3(0.96, 0.55, 0.52), blush * 0.55 * (1.0 - smoothstep(0.8, 1.0, length(b / vec2(0.17, 0.085)))));
+			for (int i = -1; i < 2; i++) {
+				vec2 o = vec2(float(i) * 0.075, 0.0);
+				c = mix(c, vec3(0.80, 0.30, 0.32), blush * dash(b, o + vec2(-0.02, -0.045), o + vec2(0.02, 0.045), 0.010, px));
+			}
+		}
+		if (age > 0.4) {
+			vec3 crease = mix(skin * 0.72, line_col, 0.25);
+			vec2 m = vec2(abs(p.x), p.y);
+			float w = smoothstep(0.4, 1.0, age);
+			float k = dash(m, vec2(0.13, nose_h - 0.02), vec2(0.27, mouth_h + 0.02), 0.012, px);
+			k += dash(m, vec2(mouth_w + 0.03, mouth_h - 0.01), vec2(mouth_w + 0.05, mouth_h - 0.11), 0.009, px) * w;
+			k += (dash(p, vec2(-0.24, 0.36), vec2(0.26, 0.38), 0.009, px) + dash(p, vec2(-0.18, 0.46), vec2(0.20, 0.47), 0.008, px)) * step(0.8, age);
+			c = mix(c, crease, clamp(k, 0.0, 1.0) * w);
+		}
+		if (mole > 0.5) {
+			c = mix(c, line_col, 1.0 - smoothstep(0.013 - px, 0.013 + px, length(p - vec2(0.50, eye_h - 0.15))));
+		}
+		// 鼻子：鼻底一笔，鼻尖一点亮
+		c = mix(c, mix(skin * shade, line_col, 0.45), dash(p, vec2(-0.050, nose_h - 0.040), vec2(0.055, nose_h - 0.034), 0.013, px));
+		if (abs(p.y - eye_h) < 0.62) {
+			c = eyes(c, p, px);
+		}
+		if (abs(p.x) < 0.30 && abs(p.y - mouth_h) < 0.26) {
+			c = mouth(c, p, px);
+		}
+	}
+	// 影子图在头前头一截的地方取：头发、鼻子的影是画的，不要自己投下来的碎影；走进楼影里照样暗
+	LIGHT_VERTEX = VERTEX + vec3(0.0, 0.18, 0.42);
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+
+void light() {
+	vec3 lc = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		float sun = smoothstep(0.42, 0.58, ATTENUATION);
+		vec3 hx = normalize((VIEW_MATRIX * vec4(head_x, 0.0)).xyz);
+		vec3 hz = normalize((VIEW_MATRIX * vec4(head_z, 0.0)).xyz);
+		float across = dot(LIGHT, hx);
+		float ahead = dot(LIGHT, hz);
+		// 分界线自己画：颧骨往外鼓，眼窝往里收，到下巴收窄
+		float bulge = 0.10 * exp(-pow((at.y + 0.30) * 4.0, 2.0)) - 0.07 * exp(-pow((at.y - eye_h) * 6.0, 2.0)) - 0.16 * smoothstep(-0.55, -0.95, at.y);
+		float field = at.x * across * 1.05 + ahead * 0.80 + bulge * abs(across) - 0.14;
+		// 鼻梁挡住的那一小块三角
+		float s = -sign(across);
+		vec2 n = vec2(at.x * s, at.y - nose_h);
+		float tri = step(0.0, n.x) * step(n.x, 0.13 * (1.0 - clamp((n.y + 0.02) / 0.26, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
+		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
+		float lit = mix(ink_step(0.12, dot(NORMAL, LIGHT)), smoothstep(-0.018, 0.018, field) * (1.0 - tri), front);
+		lit *= (1.0 - dim) * sun;
+		DIFFUSE_LIGHT += lc * lit;
+	} else {
+		float a = ATTENUATION * smoothstep(-0.1, 0.1, dot(NORMAL, LIGHT));
+		DIFFUSE_LIGHT += lc * (0.45 * smoothstep(0.10, 0.12, a) + 0.55 * smoothstep(0.34, 0.37, a)) * (1.0 - 0.5 * dim);
+	}
+}

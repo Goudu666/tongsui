@@ -1,124 +1,125 @@
 extends SceneTree
-## 3D 小人定妆照：两个主角五个岁数排一排（--pose=walk/idle/...），再拍一张近景。
-##   xvfb-run -a godot --path client --rendering-driver opengl3 -s ../tools/shots/figures3d.gd -- --out=/tmp/fig [--pose=idle] [--close]
+## 人物定妆照。
+##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --out=/tmp/fig \
+##     [--dir=/tmp/捏好的目录] [--who=qing:young,mei:old] [--pose=idle] [--close] [--spin] [--yaw=度] [--evening]
+## 不给 --who 就十个人排一排。--spin：同一个人转四个面。--close：头和肩。--dir：直接读刚捏好的 glb，不用先导入。
+## --folk：街坊（who 写模型名，folk_xxx）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
-var out := "/tmp/fig"
-var pose := "idle"
-var close := false
-var cx := -4.0
-var cy := 0.75
-var fov := 22.0
-var tag := ""
-var portrait := ""  ## qing:young —— 只拍一个人的近景（头和肩），正脸偏一点、背后一道逆光
-var fix_phase := -1.0  ## --phase=0.25：走路定在一步里的这一刻（不往前走）
-var sheet := ""        ## --sheet=qing:young：同一个人走一整步的 8 个瞬间排一排（按街上的 1.2 倍大小）
+var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
+
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--out="): out = a.trim_prefix("--out=")
-		elif a.begins_with("--pose="): pose = a.trim_prefix("--pose=")
-		elif a == "--close": close = true
-		elif a.begins_with("--style="): Figure.style = a.trim_prefix("--style=")
-		elif a.begins_with("--cx="): cx = float(a.trim_prefix("--cx="))
-		elif a.begins_with("--cy="): cy = float(a.trim_prefix("--cy="))
-		elif a.begins_with("--fov="): fov = float(a.trim_prefix("--fov="))
-		elif a.begins_with("--tag="): tag = a.trim_prefix("--tag=")
-		elif a.begins_with("--portrait="): portrait = a.trim_prefix("--portrait=")
-		elif a.begins_with("--phase="): fix_phase = float(a.trim_prefix("--phase="))
-		elif a.begins_with("--sheet="): sheet = a.trim_prefix("--sheet="); pose = "walk"
-	DirAccess.make_dir_recursive_absolute(out)
+		var kv := a.trim_prefix("--").split("=")
+		opt[kv[0]] = kv[1] if kv.size() > 1 else true
+	DirAccess.make_dir_recursive_absolute(opt.out)
 	_run()
 
+
 func _run() -> void:
+	if opt.dir != "":
+		Figure.dir_path = str(opt.dir).path_join("")
 	var vp := SubViewport.new()
-	vp.size = Vector2i(1920, 1080)
+	var sz := str(opt.size).split("x")
+	vp.size = Vector2i(int(sz[0]), int(sz[1]))
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.own_world_3d = true
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(vp)
+	# 光的约定见 ink.gdshaderinc：环境光 = 影色，太阳 / PI = 主光色 - 影色
+	var evening := opt.has("evening")
+	var shade := Color(0.36, 0.28, 0.50) if evening else Color(0.46, 0.43, 0.60)
+	var lit := Color(1.0, 0.80, 0.56) if evening else Color(1.0, 0.98, 0.94)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#cfc8bb")
+	env.background_color = Color("#d8735a") if evening else Color("#cfc6b4")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#b9c8dc")
-	env.ambient_light_energy = 0.35
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.95
-	env.tonemap_white = 6.0  # 光和调色跟街上（stage3d 白天）一样
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.1
-	env.adjustment_saturation = 1.12
-	var we := WorldEnvironment.new(); we.environment = env; vp.add_child(we)
-	var sun := DirectionalLight3D.new(); sun.shadow_enabled = true; sun.rotation_degrees = Vector3(-38, 35, 0); sun.light_color = Color(1.0, 0.96, 0.9); sun.light_energy = 0.75; vp.add_child(sun)
-	var fill := DirectionalLight3D.new(); fill.rotation_degrees = Vector3(-10, -140, 0); fill.light_color = Color(1.0, 0.93, 0.85); fill.light_energy = 0.25; vp.add_child(fill)
-	var floor := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(30, 30); floor.mesh = pm
-	var fm := StandardMaterial3D.new(); fm.albedo_color = Color("#6f685d"); fm.roughness = 0.9; floor.material_override = fm; vp.add_child(floor)
+	env.ambient_light_color = shade
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.rotation_degrees = Vector3(-38, -38, 0)
+	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
+	sun.light_energy = 1.0
+	sun.directional_shadow_max_distance = 20.0
+	vp.add_child(sun)
+	var floor := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(40, 40)
+	floor.mesh = pm
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color("#a89c88")
+	fm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	floor.material_override = fm
+	vp.add_child(floor)
+	var who: Array = []
+	if opt.who == "":
+		for st in ["childhood", "teen", "young", "middle", "old"]:
+			for r in ["qing", "mei"]:
+				who.append([r, st])
+	else:
+		for w in str(opt.who).split(","):
+			who.append(Array(w.split(":")))
+	var turn := opt.has("spin")
+	if turn:
+		who = [who[0], who[0], who[0], who[0]]
+	var close := opt.has("close")
+	var gap := 0.50 if close else 0.86
 	var figs: Array = []
-	var x := -4.5
-	var who := [["qing", "childhood"], ["mei", "childhood"], ["qing", "teen"], ["mei", "teen"], ["qing", "young"], ["mei", "young"], ["qing", "middle"], ["mei", "middle"], ["qing", "old"], ["mei", "old"]]
-	if portrait != "":
-		who = [portrait.split(":")]
-		var back := DirectionalLight3D.new(); back.rotation_degrees = Vector3(-25, 160, 0); back.light_color = Color(1.0, 0.86, 0.7); back.light_energy = 0.6; vp.add_child(back)
-	if sheet != "":
-		who = []
-		for i in 8:
-			who.append(sheet.split(":"))
-		x = -3.6
-	for pair in who:
-		if true:
-			var r: String = pair[0]
-			var st: String = pair[1]
-			var f := Figure.new()
-			vp.add_child(f)
-			f.build(r, st)
-			f.position = Vector3(x, 0, 0)
-			x += 1.0
-			if sheet != "":
-				f.scale = Vector3.ONE * 1.2
-				f.phase = float(figs.size()) / 8.0
-			elif fix_phase >= 0.0:
-				f.phase = fix_phase
-			f.dir = 1 if r == "qing" else -1
-			match pose:
-				"walk": f.walking = true
-				"idle": pass
-				"sleep": f.asleep = true
-				_:
-					if pose in ["joy", "sad", "five", "shy", "wave"]: f.emote = pose
-					else: f.loop = pose
-			figs.append(f)
+	for i in who.size():
+		var f := Figure.new()
+		vp.add_child(f)
+		var w: Array = who[i]
+		if str(w[0]).begins_with("folk"):
+			var girl: bool = str(w[0]).contains("woman") or str(w[0]).contains("girl") or str(w[0]).contains("granny")
+			f.build("folk", w[1] if w.size() > 1 else "young", {"model": w[0], "girl": girl})
+		else:
+			f.build(w[0], w[1])
+		f.set_process(false)
+		f.position.x = (i - (who.size() - 1) * 0.5) * gap
+		f.dir = 1 if i % 2 == 0 else -1
+		match opt.pose:
+			"walk": f.walking = true
+			"idle": pass
+			"sleep": f.asleep = true
+			_:
+				if opt.pose in ["joy", "sad", "five", "shy", "wave"]:
+					f.emote = opt.pose
+				else:
+					f.loop = opt.pose
+		f.phase = float(opt.phase) if opt.phase != "" else 0.12 + 0.1 * i
+		f._blink_t = 99.0
+		for n in 20:
+			f.animate(float(opt.t) / 20.0)
+		if turn:
+			f.rotation.y = -f._yaw + [0.35, 1.45, PI, -1.2][i]
+		elif opt.yaw != "":
+			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw))
+		f.animate(0.0001)
+		figs.append(f)
 	var cam := Camera3D.new()
 	vp.add_child(cam)
+	var aspect := float(vp.size.x) / vp.size.y
+	var tall := 0.0
+	for f in figs:
+		tall = maxf(tall, f.height)
+	var span := maxf(tall * 1.22, gap * (who.size() + 0.15) / aspect)
+	var mid := span * 0.5 - tall * 0.09
 	if close:
-		cam.fov = fov
-		cam.look_at_from_position(Vector3(cx, cy + 0.25, 3.6), Vector3(cx, cy, 0))
-	else:
-		cam.fov = 30
-		cam.look_at_from_position(Vector3(0, 1.4, 10.5), Vector3(0, 0.8, 0))
+		span = maxf(0.52, gap * who.size() / aspect)
+		mid = tall - span * 0.36
+	cam.fov = 14.0
+	var dist := span * 0.5 / tan(deg_to_rad(7.0))
+	cam.look_at_from_position(Vector3(0, mid + span * (0.02 if close else 0.10), dist), Vector3(0, mid, 0))
 	cam.make_current()
-	if sheet != "":
-		cam.fov = 30
-		cam.look_at_from_position(Vector3(-0.1, 1.3, 9.0), Vector3(-0.1, 1.0, 0))
-	for i in 40:
-		if sheet == "" and fix_phase < 0.0:
-			for f in figs:
-				f.phase = fmod(f.phase + 0.03, 1.0)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i in 3:
 		await process_frame
-	if portrait != "":
-		var f: Node3D = figs[0]
-		var hd: Node3D = f.j.head
-		var hp: Vector3 = hd.global_position + Vector3(0, f._spec.hr * 0.75, 0)
-		var fwd: Vector3 = (f.j.root as Node3D).global_transform.basis.z.normalized()
-		fwd = fwd.rotated(Vector3.UP, -0.3 if f.dir > 0 else 0.3)
-		cam.fov = 21.0
-		var dist: float = 1.35 + float(f._spec.hr) * 2.0
-		cam.look_at_from_position(hp + fwd * dist + Vector3(0, 0.06, 0), hp - Vector3(0, f._spec.hr * 0.55, 0))
-		for i in 3:
-			await process_frame
 	await RenderingServer.frame_post_draw
-	var name := "%s%s%s%s" % [pose, "_close" if close else "", ("_" + portrait.replace(":", "_")) if portrait != "" else "", tag]
-	if sheet != "":
-		name = "sheet_%s%s" % [sheet.replace(":", "_"), tag]
-	vp.get_texture().get_image().save_png("%s/%s.png" % [out, name])
+	var name: String = opt.name if opt.name != "" else "%s%s%s" % [opt.pose, "_close" if close else "", ("_" + str(opt.who).replace(":", "_").replace(",", "-")) if opt.who != "" else ""]
+	vp.get_texture().get_image().save_png("%s/%s.png" % [opt.out, name])
 	print("saved ", name)
 	quit()

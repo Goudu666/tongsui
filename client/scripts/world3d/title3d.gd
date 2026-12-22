@@ -350,55 +350,58 @@ func _watch(delta: float) -> void:
 class Fig extends "res://scripts/world3d/figure3d.gd":
 	var pose := ""
 
-	## 坐下时胯比脚底高多少（米，没乘缩放）：坐的那块要多高
+	## 坐面比脚底高多少（米，没乘缩放）：坐的那块要多高
 	func seat_height() -> float:
-		return _hip_y - float(_spec.get("thigh", 0.4)) * 0.92
+		return float(_spec.shin) + float(_spec.ankle)
 
 	func _target_pose() -> Dictionary:
 		if not pose.begins_with("perch"):
 			return super._target_pose()
+		place = {"seat": seat_height() * scale.y}
 		var keep := loop
 		loop = "sit"
 		var p := super._target_pose()
 		loop = keep
+		_free_arm(p, 1.0)
+		_free_arm(p, -1.0)
 		var tt := _t
 		var girl := role == "mei"
 		var sd := 1.0 if girl else 0.0
+		var H := height
+		var hh: float = _spec.hip_half
+		var top := seat_height()   # 墙头
+		var thigh_y := _hip_y + float(p.y) + float(_spec.leg_r) * 1.10
 		# 晃腿：两条腿错开着一前一后
 		var sw := sin(tt * (1.5 if girl else 1.1) + sd)
 		p.kn_l = Vector3(1.25 + sw * 0.28, 0, 0)
 		p.kn_r = Vector3(1.25 - sw * 0.28, 0, 0)
 		p.th_l = Vector3(-1.41, 0, 0.025 if girl else 0.17)
 		p.th_r = Vector3(-1.37, 0, -0.012 if girl else -0.17)
+		p.an_l = Vector3(0.30 - sw * 0.10, 0, 0)
+		p.an_r = Vector3(0.30 + sw * 0.10, 0, 0)
 		if not girl:
 			# 他：两只手撑在身后的压顶上，身子往后仰一点，仰着脸看天；隔一会儿扭头看她一眼
-			p.sh_l = Vector3(0.69, 0, 0.44)
-			p.sh_r = Vector3(0.68, 0, -0.47)
-			p.el_l = Vector3(-0.06, 0, 0)
-			p.el_r = Vector3(-0.06, 0, 0)
-			p.hand_l = Vector3(0.57, 0.0, 0.14)
-			p.hand_r = Vector3(0.57, 0.0, -0.14)
-			p.spine = Vector3(-0.08 + sin(tt * 1.7) * 0.012, 0.07, -0.039)
+			for sg: float in [1.0, -1.0]:
+				_hand(p, sg, Vector3(sg * (hh * 1.0 + 0.085 * H), top + 0.012 * H, -0.150 * H), Vector3(sg * 0.55, -0.10, -0.80), Vector3(0, -1, 0), Vector3(sg * 0.5, 0.0, -1.0), "palm", "flat")
+			p.spine = Vector3(-0.16 + sin(tt * 1.7) * 0.012, 0.05, -0.03)
+			p.chest = Vector3(-0.06, 0.04, 0.0)
 			var glance := smoothstep(0.55, 0.85, sin(tt * 0.27 + 0.6))
-			p.neck = Vector3(lerpf(-0.165, 0.09, glance), lerpf(-0.12, 0.40, glance), 0.0)
+			p.neck = Vector3(lerpf(-0.10, 0.14, glance), lerpf(-0.12, 0.40, glance), 0.0)
 			p.yaw = deg_to_rad(lerpf(6.0, 18.0, glance))
 			p.smile = 0.55 + 0.35 * glance
 		else:
-			# 她：两只手搭在膝盖上，侧过身朝着他说话；说着说着笑出来，偶尔转回来朝前头（镜头这边）看
-			p.sh_l = Vector3(-0.58, 0.04, -0.005)
-			p.sh_r = Vector3(-0.42, 0, -0.1)
-			p.el_l = Vector3(-1.12, 0.0, -0.13)
-			p.hand_l = Vector3(0.67, 0, 0)
-			p.el_r = Vector3(-0.55, 0, 0)
-			p.spine = Vector3(0.072 + 0.02 * sin(tt * 2.1), -0.08, 0.055)
+			# 她：左手撑着墙沿，右手搭在腿上，侧过身朝着他说话；说着说着笑出来，偶尔转回来朝前头（镜头这边）看
+			p.spine = Vector3(0.072 + 0.02 * sin(tt * 2.1), -0.06, 0.05)
+			p.chest = Vector3(0.0, -0.05, 0.02)
 			var front := smoothstep(0.6, 0.9, sin(tt * 0.21 + 2.4))
-			p.neck = Vector3(lerpf(-0.092, -0.065, front), lerpf(-0.49, 0.12, front), lerpf(0.08, -0.04, front))
+			p.neck = Vector3(lerpf(-0.03, 0.0, front), lerpf(-0.44, 0.12, front), lerpf(0.08, -0.04, front))
 			p.yaw = deg_to_rad(lerpf(-24.0, -10.0, front))
-			# 说话的时候右手抬起来比划两下
-			var talk := maxf(0.0, sin(tt * 0.5 + 1.0)) * (1.0 - front)
-			p.sh_r = Vector3(lerpf(-0.42, -0.9, talk), 0, lerpf(-0.1, -0.28, talk))
-			p.el_r = Vector3(lerpf(-0.55, -1.5, talk), 0, 0)
-			p.hand_r = Vector3(-0.2 * talk, talk * 0.35, 0.18 * talk)
+			_hand(p, 1.0, Vector3(hh * 1.0 + 0.055 * H, top + 0.012 * H, 0.030 * H), Vector3(0.30, -0.12, 0.90), Vector3(0, -1, 0), Vector3(0.9, 0.0, -0.8), "palm", "drape")
+			# 说话的时候右手抬起来比划两下，说完落回腿上
+			var talk := smoothstep(0.2, 0.7, sin(tt * 0.5 + 1.0)) * (1.0 - front)
+			var lap := Vector3(-hh * 0.62, thigh_y + 0.016 * H, float(_spec.thigh) * 0.70)
+			var say := _on_chest(Vector3(-0.115 * H, (-0.05 + 0.02 * sin(tt * 4.2)) * H, 0.17 * H))
+			_hand(p, -1.0, lap.lerp(say, talk), Vector3(0.45 - 0.55 * talk, -0.30 + 0.45 * talk, 0.85), Vector3(0.0 + 0.3 * talk, -1.0 + 1.8 * talk, -0.1), Vector3(-1.0, -0.6, -0.4), "palm", "drape" if talk < 0.5 else "cup")
 			p.open = maxf(0.0, sin(tt * 9.0)) * 0.35 * talk
 			p.smile = 0.75
 			p.happy = maxf(smoothstep(0.7, 1.0, sin(tt * 0.31 + 2.0)) * 0.8, front * 0.6)

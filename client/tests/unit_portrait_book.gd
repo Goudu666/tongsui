@@ -40,7 +40,14 @@ func _test() -> void:
 		for i in Book.STAGES.size():
 			book._buttons[2 + i].pressed.emit()
 			check(stage._person.stage == Book.STAGES[i] and stage._person.role == role, "两个人各有五个年龄")
-			check(stage._person.j.spine.get_node_or_null("tailoring") != null, "衣片跟着上身")
+			# 衣服和身子是同一张蒙皮网格：有皮、绑着骨架、骨架里有上身这根骨头，上身一弯衣服就跟着
+			var skel: Skeleton3D = stage._person.get_node("skeleton")
+			var cloth: MeshInstance3D = skel.get_node("body")
+			var at := skel.find_bone("spine")
+			var before := skel.get_bone_global_pose(at)
+			stage._person.j.spine.rotation.x += 0.3
+			stage._person._pose_bones()
+			check(cloth.skin != null and cloth.mesh != null and not before.is_equal_approx(skel.get_bone_global_pose(at)), "衣片跟着上身")
 	var figure := stage._person
 	for i in Book.POSES.size():
 		book._select(2, i)

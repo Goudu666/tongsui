@@ -1754,6 +1754,16 @@ def vest(s, K, hem, S, wide, k):
     return X, hole
 
 
+def afloat(line, hull, gap):
+    """一条线浮到布面上头 gap 那么高，不然滚边一段露一段埋。"""
+    p = gaussian_filter1d(np.asarray(line, float), 2.0, axis=0, mode="nearest")
+    for _ in range(4):
+        f, n = hull.near(p)
+        p = p + n * np.maximum(gap - ((p - f) * n).sum(1), 0)[:, None]
+        p = gaussian_filter1d(p, 1.2, axis=0, mode="nearest")
+    return p
+
+
 def piping(line, r, n=8):
     """沿着一条线滚的细圆边（嵌条）。"""
     p = gaussian_filter1d(np.asarray(line, float), 1.5, axis=0, mode="nearest")
@@ -1860,7 +1870,7 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
             t = np.clip((P[..., 1:2] - kn + .015 * k) / (top_ * .6), 0, 1)
             P = P + (P.mean(1, keepdims=True) - P) * t * [.32, 0, .32]
             out.append(piece("legunder_" + n, P, True, "socks" if high else bottom["slot"], (4, 6), drop=(y > kn + top_) | (y < low)))
-        out.append(piece("waistband", cuff(S, 0, .07, .004), True, bottom.get("band", bottom["slot"]), (2, 6)))
+        out.append(piece("waistband", cuff(S, 0, .07, .0065), True, bottom.get("band", bottom["slot"]), (2, 3)))
     C = None
     if over:
         C, hole = vest(s, K, over["hem"] * k, s.skirt, abs(s.J["sh_l"][0]) - .016 * k, k)
@@ -1949,7 +1959,7 @@ def girl_teen(body):
         out += school_badge(Cloth(C, False), .074 * k, .192 * k, k)
         at = head_at(s, 180, 45, .58)
         return out + [piece("hairbow_%d" % i, q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + np.array([0, .012, -.012]), (1, 0, 0), (0, .9, -.5), .070))]
-    return _young(body, True, dict(slot="inner", hem=.01, neck=.010, dip=NECK, ease=lerp([0, .3, 1], [.005, .009, .010])), dict(ease=lerp([0, .09, .18, .4, .55, 1], [.002, .003, .009, .014, .018, .020])),
+    return _young(body, True, dict(slot="inner", hem=.01, neck=.010, dip=NECK, ease=lerp([0, .3, 1], [.005, .009, .010])), dict(ease=lerp([0, .09, .18, .4, .50, .55, 1], [.002, .003, .009, .014, .012, .007, .006])),
                   dict(kind="skirt", rise=.105, flare=.15, pleats=24, slot="bottom", sock=.86, shoes="loafer"),
                   dict(hem=.045, neck=34, low=.36), more,
                   dict(coat=[("inner", .872, .884, 0, 1), ("accent", .894, .902, 0, 1)]))
@@ -2034,12 +2044,12 @@ def girl_childhood(body, straps=True, bows=True, skirt_="bottom", neck_=NECK):
         k = s.H / 1.70
         X = np.roll(K, K.shape[1] // 2, axis=1)
         c, _, _ = turn(X, D.Hull([shell(K, True)]), .055, wide=.02, stand=.006 * k, fall=.088 * k, tip=.094 * k, gorge=.97, notch=.004, soft=True)
-        out = [piece("shirtcollar", c, False, "inner", (2, 3), relief=edge_relief), piece("vee_pipe", piping(c[-1], .0042 * k), True, "accent", (2, 2))]  # 娃娃领，沿边滚一道红
+        out = [piece("shirtcollar", c, False, "inner", (2, 3), relief=edge_relief), piece("vee_pipe", piping(afloat(c[-1], D.Hull([shell(K, True)]), .0036 * k), .0042 * k), True, "accent", (2, 2))]  # 娃娃领，沿边滚一道红
         for i, sg in enumerate((1, -1) if straps else ()):  # 背带：前胸上去，翻过肩，后背下来
             u = lambda x: .5 + (x - .5) * sg
-            out.append(piece("strap_%d" % i, ribbon(K, True, [(u(.590), .92), (u(.596), .60), (u(.603), .42), (u(.616), .29), (u(.648), .16), (u(.755), .075), (u(.87), .15), (u(.91), .30), (u(.92), .60), (u(.925), .92)], .034 * k, .0080, n=160, m=7, soft=6), False, "top", (2, 2), flip=False, relief=edge_relief))
+            out.append(piece("strap_%d" % i, ribbon(K, True, [(u(.590), .89), (u(.596), .60), (u(.603), .42), (u(.616), .29), (u(.648), .16), (u(.755), .075), (u(.87), .15), (u(.91), .30), (u(.92), .60), (u(.925), .89)], .034 * k, .0080, n=160, m=7, soft=6), False, "top", (2, 2), flip=False, relief=edge_relief))
         if straps:
-            bib = [ribbon(K, True, [(.405, v), (.595, v)], .012, .0052, n=40, m=3, soft=2) for v in np.linspace(.40, .92, 26)]
+            bib = [ribbon(K, True, [(.405, v), (.595, v)], .012, .0052, n=40, m=3, soft=2) for v in np.linspace(.40, .885, 26)]
             out.append(piece("bib", (g := np.array([b[:, 1] for b in bib])), False, "top", (3, 4), relief=edge_relief))  # 护胸：前头一整片，带子扣在两个角上
             q = Cloth(g, False)
             for i, sd in enumerate((-1, 1)):
@@ -2051,7 +2061,7 @@ def girl_childhood(body, straps=True, bows=True, skirt_="bottom", neck_=NECK):
             x = unit(np.cross([0, 1.0, 0], o))
             out += [piece("hairbow%d_%d" % (sg, i), q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + o * .006 + np.array([0, .014, 0]), x + np.array([0, .25, 0]), (0, 1, 0), .058))]
         return out
-    return _young(body, True, dict(slot="inner", hem=.02, neck=.010, dip=neck_, ease=lerp([0, .3, 1], [.005, .012, .014])), dict(ease=lerp([0, .09, .18, .4, .53, .56, 1], [.002, .006, .024, .034, .032, .024, .02])),
+    return _young(body, True, dict(slot="inner", hem=.02, neck=.010, dip=neck_, ease=lerp([0, .3, 1], [.005, .012, .014])), dict(ease=lerp([0, .09, .18, .4, .50, .56, 1], [.002, .006, .024, .032, .022, .009, .008])),
                   dict(kind="skirt", rise=.10, flare=.20, pleats=16, deep=.016, slot=skirt_, band="accent" if skirt_ == "top" else skirt_, sock=.50 if straps else .30, shoes="mary"), None, more)
 
 

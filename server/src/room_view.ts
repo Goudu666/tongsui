@@ -109,6 +109,18 @@ var SNAPSHOT_LOG_TAIL = 40;
  * - 只带最近的日志，完整的一生在结局时再取
  * - 不能泄露：TA 在事件里选了什么（默契时刻要「不商量」）、命运给今天安排了什么事、随机数状态
  */
+/** 发出去的投胎（SNAPSHOT、ROLL_STATE）：每人多带一条 home，几等人家、住哪儿 */
+function rollsView(life: LifeState): any {
+  var out: any = {};
+  for (var i = 0; i < ROLES.length; i++) {
+    var r: any = {};
+    for (var k in life.rolls[ROLES[i]]) r[k] = (life.rolls[ROLES[i]] as any)[k];
+    r.home = birthView(life, CONTENT, ROLES[i]);
+    out[ROLES[i]] = r;
+  }
+  return out;
+}
+
 function snapshot(s: LifelineMatch, role: Role) {
   var life = s.record.life!;
   var view: any = {};
@@ -118,13 +130,7 @@ function snapshot(s: LifelineMatch, role: Role) {
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
-  view.rolls = {};
-  for (var bi = 0; bi < ROLES.length; bi++) {
-    var br: any = {};
-    for (var bk in life.rolls[ROLES[bi]]) br[bk] = (life.rolls[ROLES[bi]] as any)[bk];
-    br.home = birthView(life, CONTENT, ROLES[bi]);
-    view.rolls[ROLES[bi]] = br;
-  }
+  view.rolls = rollsView(life);
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
   // 出生年代和现在是哪个年代（era.ts）：给人看的名字，不给年份

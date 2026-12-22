@@ -13,7 +13,7 @@ interface StoryChapter {
   opens: StoryScene[];
   /** 章首那一句 */
   intro: string;
-  /** 两个人不住一处时章首卡上换成的字（客户端 world/near.gd） */
+  /** 两个人不住一处时章首卡上换成的字（客户端 ui/near.gd） */
   apart?: { title?: string; intro?: string };
   /** 收尾的关口（落在这一章里，或下一章的头一天） */
   closes: string[];

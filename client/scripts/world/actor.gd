@@ -71,7 +71,7 @@ const ACTION_LOOP := {
 	"square_dance": "exercise", "pair_cook": "cook", "gk_pickup": "talk",
 	# 门外的世界：早市、海边、乡下、看病、给住院的家里人送饭（content/maps/{market,seaside,village}.yaml、map.yaml 末尾）
 	"soy_milk": "eat", "stall_sell": "talk", "market_walk": "gaze", "buy_veg": "talk", "haul_crate": "carry", "scrap_sell": "carry",
-	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "fish", "ship_watch": "gaze",
+	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
 	# 家里的东西（content/home.yaml）：看电视、听广播是望着；游戏机、电脑是手上忙；糊纸盒是刷浆糊；攒钱买的是搬回家

@@ -831,6 +831,8 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var swing := sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0
 	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
 	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
+	if role == "mei" and stage == "young":
+		skirt = 0.075   # 阔腿裤比胯还宽，胳膊不让开手就陷进裤子里
 	p["sh_" + n] = Vector3(0.09 + swing * sg - (0.10 if old else 0.0), sg * 0.10, sg * ((0.11 if kid else (0.075 if girl else 0.105)) + skirt + 0.03 * w * sg + br * 0.006))
 	p["el_" + n] = Vector3(-(0.50 if old else (0.40 if girl else 0.32)) - 0.05 * w * sg, 0, -sg * 0.06)
 	p["hand_" + n] = Vector3(-0.10, -sg * (0.20 if girl else 0.42), -sg * 0.05)
@@ -1125,8 +1127,9 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var fall := smoothstep(0.12, 0.62, t)
 			var sigh := sin(clampf(t / 0.22, 0.0, 1.0) * PI) * (1.0 - fall)
 			_stand(p, home * 0.7, home)
-			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, 1.0)
-			_add(p, "neck", Vector3(0.12 * fall, -0.12 * fall, 0.05))
+			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, -0.1)
+			# 头低一点、歪一点就够了：再低下去脸全藏在刘海里，难过给谁看
+			_add(p, "neck", Vector3(0.05 * fall, -0.12 * fall, 0.13 * fall))
 			for sg: float in [1.0, -1.0]:
 				_hang(p, sg, 0.0)
 				var n := "l" if sg > 0.0 else "r"
@@ -1136,7 +1139,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			p.y = float(p.y) - 0.012 * H * fall
 			p.smile = -0.85
 			p.brow_knit = 0.25
-			p.brow_up = 0.3
+			p.brow_up = 0.6 * fall
 			p.look = Vector2(-0.1 * face_dir, -0.65)
 			p.blink = 0.28 * fall
 		"five":
@@ -1380,6 +1383,10 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.prop = "rod"
 			p.prop_at = at
 			p.prop_rot = Vector3(0.05 * sin(t * 1.3) - 0.45 * bite + 0.02 * sin(t * 17.0) * bite, 0, 0)
+			# 水在里头，人侧背着镜头：脸往回转一点，看得见侧脸
+			var away := maxf(0.0, absf(float(p.yaw)) - 1.45) * signf(float(p.yaw))
+			_add(p, "neck", Vector3(0.0, -clampf(away, -0.62, 0.62), 0.0))
+			_add(p, "chest", Vector3(0.0, -clampf(away * 0.25, -0.16, 0.16), 0.0))
 			p.look = Vector2(0.0, -0.15)
 			p.wide = bite
 			p.brow_up = bite

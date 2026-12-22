@@ -8,6 +8,10 @@ const OUT := "res://art3d/props/props.res"
 
 func _initialize() -> void:
 	var here := ProjectSettings.globalize_path("res://").path_join("../tools/art/out/props.json")
+	var out := OUT
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--in="): here = a.trim_prefix("--in=")
+		elif a.begins_with("--out="): out = a.trim_prefix("--out=")
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(here))
 	var lib := MeshLibrary.new()
 	var names := d.keys()
@@ -38,7 +42,7 @@ func _initialize() -> void:
 		lib.set_item_name(id, n)
 		lib.set_item_mesh(id, m)
 		id += 1
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
-	var e := ResourceSaver.save(lib, OUT, ResourceSaver.FLAG_COMPRESS)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
+	var e := ResourceSaver.save(lib, out, ResourceSaver.FLAG_COMPRESS)
 	print("装好 %d 件：%s" % [id, error_string(e)])
 	quit(0 if e == OK else 1)

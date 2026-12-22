@@ -36,7 +36,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 ```bash
 pip install bpy                                             # 和系统 Python 同一个大版本
 python3 tools/art/build_props.py                            # 写 tools/art/out/props.json
-godot --headless --path client -s ../tools/art/pack_props.gd   # 装成 client/art3d/props/props.res
+godot --headless --path client -s ../tools/art/pack_props.gd   # 装成 client/art3d/props/props.res；另一个库加 -- --in=… --out=res://…
 xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
   -s ../tools/shots/props3d.gd -- --out=/tmp/props          # 全部道具的样张
 ```
@@ -64,7 +64,7 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 
 \* 挂墙上，原点在贴墙那面。† 原点在顶上，往下挂。
 
-加一件：在 `build_props.py` 写一个 `@prop` 函数，跑上面三条，把 `props.res` 一起提交。要动样子也改脚本，别改 `.res`。
+加一件：在 `build_props.py` 写一个 `@prop` 函数，跑上面三条，把 `props.res` 一起提交。要动样子也改脚本，别改 `.res`。几条线同时加道具，就各写各的脚本、各装各的 `.res`，在 `set3d.gd` 的 `PROP_LIBS` 里加一行路径。
 
 ## 新开一张图
 

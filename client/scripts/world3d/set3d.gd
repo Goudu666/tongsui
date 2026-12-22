@@ -210,17 +210,22 @@ func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> void:
 # ----------------------------------------------------------------------
 
 const PROPS_PATH := "res://art3d/props/props.res"
-static var _prop_lib: MeshLibrary = null
+## 道具库可以有几个（几条线各做各的，二进制文件不撞）：从前往后找，先找到的算数
+const PROP_LIBS := [PROPS_PATH]
+static var _prop_mesh := {}   ## 名字 → 网格
 var _prop_st: SurfaceTool = null
 var _prop_line: SurfaceTool = null
 
 
 ## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
 func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
-	if _prop_lib == null:
-		_prop_lib = load(PROPS_PATH)
-	var id := _prop_lib.find_item_by_name(n)
-	if id < 0:
+	if _prop_mesh.is_empty():
+		for path: String in PROP_LIBS:
+			var lib: MeshLibrary = load(path)
+			for id in lib.get_item_list():
+				if not _prop_mesh.has(lib.get_item_name(id)):
+					_prop_mesh[lib.get_item_name(id)] = lib.get_item_mesh(id)
+	if not _prop_mesh.has(n):
 		push_error("没有这件道具：%s" % n)
 		return
 	if _prop_st == null:
@@ -228,7 +233,7 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 		_prop_line = SurfaceTool.new()
 		_prop_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_prop_line.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var m := _prop_lib.get_item_mesh(id)
+	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
 	_prop_st.append_from(m, 0, xf)
 	if m.get_surface_count() > 1 and at.z > HULL_BACK:

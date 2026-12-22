@@ -194,6 +194,8 @@ func animate(delta: float) -> void:
 	# 转身：头先转过去，身子随后
 	var want := float(p.get("yaw", 0.0))
 	_add(p, "neck", Vector3(0.0, clampf(angle_difference(_yaw, want), -1.2, 1.2) * 0.35, 0.0))
+	if muscles != null and muscles.flat and not asleep:
+		_chin(p)
 	_grips(p)
 	_spring(p, delta)
 	var h: Node3D = j.hips
@@ -215,6 +217,23 @@ func animate(delta: float) -> void:
 		_shadow.position.x = float(_pose.get("x", 0.0))
 		_shadow.position.z = float(_pose.get("z", 0.0)) * 0.6
 	_pose_bones()
+
+
+## 日漫脸别把下巴亮给镜头：仰过头就只剩下颌底下那一片，鼻子眼睛全压扁了。
+## 头颈一共只许仰到 CHIN_UP，多出来的交给眼睛往上看
+const CHIN_UP := -0.20
+
+func _chin(p: Dictionary) -> void:
+	var up := 0.0
+	for n: String in ["hips", "spine", "chest", "neck", "head"]:
+		up += (p.get(n, Vector3.ZERO) as Vector3).x
+	var over := CHIN_UP - up
+	if over <= 0.0:
+		return
+	_add(p, "neck", Vector3(over * 0.55, 0.0, 0.0))
+	_add(p, "head", Vector3(over * 0.45, 0.0, 0.0))
+	var eye: Vector2 = p.get("look", Vector2.ZERO)
+	p.look = Vector2(eye.x, clampf(eye.y + over * 1.6, -1.0, 1.0))
 
 
 ## 转身。演戏的主角原地转：先慢后快再慢，零点四秒里脚一前一后倒过去；别的时候身子追着方向走

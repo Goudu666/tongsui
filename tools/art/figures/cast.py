@@ -2,6 +2,7 @@
 import numpy as np
 
 import face as F
+import folds as D
 import head as H
 import locks as L
 import wear as W
@@ -134,28 +135,34 @@ def qing_young():
     b = Body(1.72, 0.1135, legs=0.525)
     g = Fig(b)
     W.skin(g)
-    W.inner(g, "accent", 0.010, pat=W.knit())
+    inn = W.inner(g, "accent", 0.010, pat=W.knit())
+    D.pullover(g, inn, "accent")
     keys = b.torso_keys()
     p = b.hips
     hem = -0.44
     keys = [[b.y(hem - .1), p * 1.32, p * 1.06, p * 1.18, 0, -0.005, 2.2], [b.y(-0.2), p * 1.22, p * 0.98, p * 1.08, 0, -0.004, 2.2], [b.y(0.02), p * 1.10, p * 0.82, p * 0.98, 0, -0.004, 2.3]] + keys[3:]
     solid = W.jacket_solid(b, lambda v: 0.020, hem, W.SLIM, 0.007, keys, shoulder=0.6)
-    W.top(g, solid, open_front(b, 0.046), hem=hem, tris=3800)
+    hole = open_front(b, 0.046)
+    W.top(g, solid, hole, hem=hem, tris=6000)
+    D.jacket(g, solid, hem=hem, keep=hole)
+    D.sleeve(g, solid)
+    D.armscye(g, solid)
+    D.hem_stitch(g, solid, hem + .035, keep=hole)
     y = b.y
     W.lapel(g, solid, [[0.050, y(0.40)], [0.056, y(0.74)], [0.064, y(1.00)], [0.104, y(0.985)], [0.128, y(0.88)], [0.100, y(0.845)], [0.116, y(0.79)]], "trim", edge="paper")
     # 胸口一个插袋，领子上一枚小别针，袖口一道翻边、一粒扣
     g.panel(solid, [[-0.128, y(0.70)], [-0.088, y(0.72)], [-0.088, y(0.685)], [-0.128, y(0.665)]], "trim", "top", 0.002, 0.003, edge="paper")
     W.buttons(g, solid, [(0.086, y(0.93))], 0.0065, "metal")
     W.cuffs(g, "trim", 1.88, 1.16, 0.13)
-    W.ring_collar(g, "trim", [[-0.012, 1.60, -0.012], [0.026, 1.54, -0.012], [0.030, 1.68, -0.013], [-0.010, 2.12, -0.013]], "spine_neck", open_=1.08, tilt=0.10, fade=.45)
-    W.ring_collar(g, "inner", [[-0.012, 1.24, 0.0], [0.012, 1.10, 0.0]], "spine_neck", tilt=0.14)
-    W.ring_collar(g, "accent", [[-0.016, 1.40, 0.0], [0.002, 1.26, 0.0], [-0.004, 1.42, 0.0]], "spine_neck", tilt=0.14, ribs=52)
+    D.collar(g, solid, "trim", open_=0.78, edge="paper")
+    D.band(g, "inner", 0.012, 0.002, drop=0.24, flare=0.004)
+    D.band(g, "accent", 0.004, 0.004, base=-0.014, drop=0.24, flare=0.004, ribs=52, under=inn)
     W.buttons(g, solid, [(0.060, y(0.28)), (0.062, y(0.08)), (0.066, y(-0.12))], 0.0085, "trim")
     for sg in (1, -1):
         g.panel(solid, [[sg * 0.080, y(0.03)], [sg * 0.140, y(0.06)], [sg * 0.140, y(-0.02)], [sg * 0.080, y(-0.05)]], "trim", "top", 0.002, 0.003, edge="paper")
     back = (V(0, 0, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1))
     g.seam(solid, [[0, y(0.02)], [0.002, y(hem + .02)]], 0.006, "ink", "top", 0.001, back)
-    W.trousers(g, W.TAPER)
+    D.trousers(g, W.trousers(g, W.TAPER))
     W.shoes(g, "sneaker")
     h = H.Hair(3)
     h.cap(H.hairline(46, 32, -10, -36), k=1.045)

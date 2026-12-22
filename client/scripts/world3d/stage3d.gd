@@ -917,7 +917,7 @@ const FOLK_KIND := {
 	"cinema_usher": "woman", "rink_boss": "man", "compound_guard": "grandpa", "compound_coach": "man", "fair_sugar_man": "uncle", "fair_ring_man": "man",
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
 	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
-	"yard_laotou": "grandpa",
+	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -929,9 +929,9 @@ const FOLK_WORK := {
 	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
 	"cinema_usher": "read", "rink_boss": "call", "compound_guard": "read", "compound_coach": "exercise", "fair_sugar_man": "cook", "fair_ring_man": "call",
-	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "cook",
+	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
 	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
-	"yard_laotou": "knit",
+	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

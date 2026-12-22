@@ -81,6 +81,9 @@ func _props() -> void:
 	prop("boxes", Vector3(38.0, 0, -1.2))
 	prop("bicycle", Vector3(44.0, 0, -1.1))
 	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(13.6, 0.0, 0.5), 4)
+	sparrows(Vector3(26.5, 0.0, 0.5), 4)
 
 
 func _ground() -> void:

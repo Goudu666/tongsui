@@ -1,0 +1,79 @@
+extends SceneTree
+## 场景里的麻雀（critters3d.gd）：没人就在地上，人走近一哄而飞，人走开过一阵落回来；夜里、下雨不出来。
+## 跑：godot --headless --path client -s res://tests/unit_critters.gd
+
+const Critters := preload("res://scripts/world3d/critters3d.gd")
+
+var _failed := 0
+
+
+class FakeStage extends RefCounted:
+	var cam: Node3D
+	var figures := {}
+	var night := 0.0
+	var weather := ""
+	var season := "spring"
+
+
+func _initialize() -> void:
+	var st := FakeStage.new()
+	st.cam = Node3D.new()
+	root.add_child(st.cam)
+	var man := Node3D.new()
+	root.add_child(man)
+	man.position.x = 8.0
+	st.figures["qing"] = man
+	var c := Critters.new()
+	c.n = 4
+	c.stage = st
+	c.mat = StandardMaterial3D.new()
+	root.add_child(c)
+	await process_frame
+	c.set_process(false)  # 时间由这里推，不看真实帧率
+
+	_run(c, 6.0)
+	_check(_on_ground(c) == 4, "没人的时候四只都在地上")
+	man.position.x = 1.2
+	_run(c, 0.7)
+	_check(_on_ground(c) == 0 and _shown(c) == 4, "人走近就全飞起来")
+	_run(c, 2.0)
+	_check(_shown(c) == 0, "飞远了就不见了")
+	_run(c, 30.0)
+	_check(_shown(c) == 0, "人还站在那儿，不回来")
+	man.position.x = 8.0
+	_run(c, 20.0)
+	_check(_on_ground(c) == 4, "人走开了，落回原来那块地")
+	st.night = 1.0
+	_run(c, 3.0)
+	_check(_shown(c) == 0, "天黑了就走")
+	_run(c, 30.0)
+	_check(_shown(c) == 0, "夜里不回来")
+	st.night = 0.0
+	st.weather = "rain"
+	_run(c, 30.0)
+	_check(_shown(c) == 0, "下雨也不出来")
+	st.weather = ""
+	_run(c, 20.0)
+	_check(_on_ground(c) == 4, "雨停了回来")
+	if _failed == 0:
+		print("✓ 麻雀：没人就在地上啄、人走近一哄而飞、走开了落回来、夜里和下雨不出来")
+	quit(1 if _failed > 0 else 0)
+
+
+func _run(c: Node3D, secs: float) -> void:
+	for i in int(secs * 30.0):
+		c._process(1.0 / 30.0)
+
+
+func _shown(c: Node3D) -> int:
+	return c.get_children().filter(func(b: Node3D) -> bool: return b.visible).size()
+
+
+func _on_ground(c: Node3D) -> int:
+	return c.get_children().filter(func(b: Node3D) -> bool: return b.visible and b.position.y < 0.1).size()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failed += 1
+		printerr("✗ ", what)

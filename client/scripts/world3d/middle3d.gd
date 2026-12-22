@@ -350,6 +350,8 @@ func _living() -> void:
 	prop("guitar", Vector3(15.75, 0.0, -3.2), 0.3)
 	prop("trash_bins", Vector3(18.75, 0.0, -1.2), 0.1)
 	prop("noodle_boxes", Vector3(1.35, 0.0, -0.75), 0.3)
+	sparrows(Vector3(3.6, 0.0, 0.7), 4)
+	sparrows(Vector3(21.0, 0.0, -0.6), 5, 1.0)
 
 
 ## 一张两人课桌 + 两把椅子，at 是桌子中心（地面）

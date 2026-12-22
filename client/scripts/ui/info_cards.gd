@@ -42,7 +42,7 @@ func show_goal_detail() -> void:
 	var my_c := P.role_color(m.my_role)
 	var their_c := P.role_color(m._other())
 	# 左边是这一关所有的线，右边是三项属性和「怎么长得快」
-	m._open_modal(m.MODAL_WIDE)
+	m._open_modal(m.MODAL_WIDE, true)
 	var cols: Array = m._columns(m.modal_body, 1.2, 1.0, 64)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
@@ -111,7 +111,7 @@ func show_growth() -> void:
 	var report: Control = m.juice.growth_report(m.MODAL_WIDE - 220.0)
 	if report == null:
 		return
-	m._open_modal(m.MODAL_WIDE - 100.0)
+	m._open_modal(m.MODAL_WIDE - 100.0, true)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 22)
 	m.modal_body.add_child(head)
@@ -207,7 +207,7 @@ func show_skills() -> void:
 	var page := skills_page(m.content, view, m.world.age)
 	var my_c := P.role_color(m.my_role)
 	var money := float(_dict(m.last_world.get("money")).get(m.my_role, 0))
-	m._open_modal(m.MODAL_WIDE)
+	m._open_modal(m.MODAL_WIDE, true)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 22)
 	m.modal_body.add_child(head)

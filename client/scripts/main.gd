@@ -1505,9 +1505,11 @@ func _on_world_state(data: Dictionary) -> void:
 
 
 ## width：卡片多宽。普通的 MODAL_WIDTH；选项并排或左右分栏的用 MODAL_WIDE / _options_width()
-func _open_modal(width := MODAL_WIDTH) -> void:
+## browse：自己点开看的卡（下一道关、成长账、本事），返回键就合上；别的卡要按卡上的按钮
+func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	day_card = null
 	_clear(modal_body)
+	modal.set_meta("browse", browse)
 	var fresh := not modal.visible
 	modal_card.custom_minimum_size.x = minf(width, ui.size.x - 96.0)
 	modal_card.size = Vector2.ZERO  # 上一张卡要是更宽更高，别把这张撑着

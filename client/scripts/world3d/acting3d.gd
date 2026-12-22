@@ -337,6 +337,8 @@ func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 	var away := wrapf(f._yaw, -PI, PI)
 	var g := _glance()
 	var turn: float = g.turn * _mate_at()
+	if f.role == "mei" and absf(away) > 0.9:
+		turn = 0.0                          # 面对面坐着，她的脸已经朝着他了，再转就只剩头发
 	f._add(p, "chest", Vector3(0, turn * 0.12, 0))
 	f._add(p, "neck", Vector3(-0.16 * absf(turn), turn * 0.46, 0))
 	f._add(p, "head", Vector3(-0.05 * absf(turn), turn * 0.42, 0.10 * float(g.warm) * _mate_side()))
@@ -444,7 +446,7 @@ func manner_face(p: Dictionary, lp: String, t: float) -> void:
 	p.flush = maxf(float(p.get("flush", 0.0)), 0.9 * float(g.shy) + 0.35 * float(g.warm))
 	p.brow_up = maxf(float(p.brow_up), 0.85 * float(g.shy) + 0.6 * float(g.eye))
 	p.smile = lerpf(float(p.smile), 0.95 if f.role == "mei" else 0.60, g.warm)
-	p.smile = lerpf(float(p.smile), -0.30, g.shy)            # 抿着嘴，眉头往上吊：慌了，不是瞪人
+	p.smile = lerpf(float(p.smile), -0.45, g.shy)            # 抿着嘴，眉头往上吊：慌了，不是瞪人
 	p.brow_knit = float(p.brow_knit) * (1.0 - float(g.shy))
 	p.wide = maxf(float(p.get("wide", 0.0)), 0.45 * float(g.shy))
 	p.happy = maxf(float(p.get("happy", 0.0)), float(g.warm) * (0.95 if f.role == "mei" else 0.0))

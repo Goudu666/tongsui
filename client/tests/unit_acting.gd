@@ -97,5 +97,44 @@ func _initialize() -> void:
 			up[n] = maxf(up[n], _sole(m, n))
 	_need(m._yaw < -0.35, "转身没转过去")
 	_need(up.l > 0.015 and up.r > 0.015, "转身时脚在地上拖（左 %.0f、右 %.0f 毫米）" % [up.l * 1000.0, up.r * 1000.0])
+	await _peek()
 	print("✓ 表演" if bad == 0 else "✗ 表演：%d 处" % bad)
 	quit(1 if bad else 0)
+
+
+## 并排坐着各看各的书：小满偷看一眼，阿蘅转过来，他赶紧别开脸；两个人照同一个钟，手一直没离开书
+func _peek() -> void:
+	var q := _build("qing", "idle")
+	var m := _build("mei", "idle")
+	q.position.x = -0.4
+	m.position.x = 0.4
+	var clock := 0.0
+	var top := {"qing": 0.0, "mei": 0.0}
+	var when := {"qing": -1.0, "mei": -1.0}
+	var red := 0.0
+	var away := 0.0
+	var chin := -INF
+	for i in int(7.0 / DT):
+		clock += DT
+		for f: Node3D in [q, m]:
+			f.loop = "read"
+			f.mate = (m if f == q else q).position
+			f.duo_t = clock
+			f.animate(DT)
+			var at := ((f._pose.neck as Vector3).y + (f._pose.head as Vector3).y) * (1.0 if f == q else -1.0)   # 正数 = 朝着对方
+			if clock > 1.0 and when[f.role] < 0.0 and at > 0.3:
+				when[f.role] = clock
+			top[f.role] = maxf(top[f.role], at)
+			if f == q and clock > 4.0 and clock < 5.0:
+				away = minf(away, at)
+			var up := 0.0
+			for n: String in ["hips", "spine", "chest", "neck", "head"]:
+				up += (f._pose[n] as Vector3).x
+			chin = maxf(chin, up)
+		red = maxf(red, q._flush)
+	_need(top.qing > 0.35 and top.mei > 0.3, "该看对方的时候没转过去（小满 %.2f，阿蘅 %.2f）" % [top.qing, top.mei])
+	_need(when.qing > 0.0 and when.mei > when.qing + 0.8, "先后乱了：小满 %.1f 秒，阿蘅 %.1f 秒" % [when.qing, when.mei])
+	_need(away < -0.15 and red > 0.5, "叫人逮着了，脸没别开、没红（%.2f，%.2f）" % [away, red])
+	_need(chin < 0.42, "看书时头低得只剩头顶（%.2f）" % chin)
+	q.free()
+	m.free()

@@ -766,3 +766,65 @@
     big: { text: 站在楼梯底下喊了一声，回声转了一圈。另一个说，我小时候天天听这个。, memory: 转一圈的回声, bond: { sync: 4, close: 4 } }
     sill: { text: 一间的窗户朝着墙，一间的朝着河。两个窗台坐下来都硌得慌。, memory: 硌人的窗台, bond: { sync: 4, close: 5 } }
   dissonance: { text: 一个走在前头讲，一个跟在后头听岔了。讲到门口，门锁着。, bond: { close: 1 } }
+
+# ======================== 中年第二批 ========================
+
+- id: mt_pickup
+  kind: mirror
+  stage: middle
+  where: school
+  when: [ 930, 1110 ]
+  hint: 校门口等孩子的人里有个眼熟的。
+  weight: 10
+  requires: { minAge: 36, maxAge: 48, flags: [ p_apart, has_kid ], gap: [ 2, 4 ], minClose: 15 }
+  title: 又是校门口
+  text: 校门口等着接孩子，一个开车来的，一个骑车来的。铃响以前，都在往同一棵树底下站。
+  options:
+    - { id: tree, text: 找树上刻过的那道印, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: yam, text: 买块烤红薯掰着吃, cost: 1, tags: [ patient ], effects: { self: { mood: 4, hunger: 8 } } }
+    - { id: ride, text: 骑上那辆车去兜一圈, tags: [ adventure ], effects: { self: { mood: 6, body: 0.3, energy: -4 } } }
+  resonance:
+    tree: { text: 当年量个子刻的，两道，挨着。如今都在肚脐眼那么高。, memory: 树上两道印, bond: { sync: 4, close: 3 } }
+    yam: { text: 掰开，大的那半往外递，两只手都往外推。铃响了，红薯还没吃。, memory: 推来推去的红薯, bond: { sync: 3, close: 4 } }
+    ride: { text: 一个骑，一个坐后头。孩子出了校门，看见俩大人从坡上冲下来，都没敢认。, memory: 冲下来的俩大人, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 铃响了。两个孩子出来，自己先认识上了，倒把俩大人晾在树底下。, bond: { close: 2 } }
+
+- id: mt_coat
+  kind: mirror
+  stage: middle
+  where: wholesale
+  when: [ 480, 1080 ]
+  hint: 棚子里有件棉袄，两头都拽着。
+  weight: 8
+  requires: { minAge: 33, maxAge: 57, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 同一件棉袄
+  text: 批发棚子里挂着一排棉袄。两个人从架子两头扒过来，手抓在了同一只袖子上。
+  options:
+    - { id: let, text: 松手，让给那头, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: two, text: 问还有没有第二件, cost: 3, tags: [ responsible ], effects: { self: { mood: 5, body: 0.3 } } }
+    - { id: haggle, text: 一块儿跟摊主砍价, tags: [ competitive ], effects: { self: { charm: 0.5, mood: 4 } } }
+  resonance:
+    let: { text: 两只手一块儿松的，棉袄掉在了地上。摊主捡起来拍拍：「到底谁要？」, memory: 掉地上的棉袄, bond: { sync: 4, close: 2 } }
+    two: { text: 还真有。那年冬天，城这头一件，城那头一件，扣子都是一个色的。, memory: 两件一样的棉袄, bond: { sync: 4, close: 4 } }
+    haggle: { text: 一个嫌贵，一个说走，走出去三步，摊主喊住了。这套词谁也没教过谁。, memory: 走出去三步, bond: { sync: 5, close: 3 } }
+  dissonance: { text: 一个买走了。出了棚子一瞧，外头冷，又折回来，问那边穿多大号。, bond: { close: 1 } }
+
+- id: mt_same_bench
+  kind: mirror
+  stage: old
+  where: river
+  when: [ 480, 1080 ]
+  hint: 栏杆上靠着两根拐棍。
+  weight: 9
+  requires: { flags: [ p_apart ], gap: [ 2, 4 ], minClose: 10 }
+  title: 两根拐棍
+  text: 一根红木的，一根是拖把杆锯的，并排靠在栏杆上。
+  options:
+    - { id: swap, text: 换着拄一会儿, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: race, text: 比谁先走到桥头, tags: [ competitive ], effects: { self: { body: 0.3, mood: 4, energy: -5 } } }
+    - { id: sit, text: 都靠那儿，坐着, tags: [ patient ], effects: { self: { energy: 6, mood: 2 } } }
+  resonance:
+    swap: { text: 都说还是对方那根好使。换着拄回了家，第二天谁也没提换回来。, memory: 换过的拐棍, bond: { sync: 5, close: 4 } }
+    race: { text: 走了四十分钟，同时到的。, memory: 四十分钟到桥头, bond: { sync: 4, close: 4 } }
+    sit: { text: 坐到太阳挪了地方，两根拐棍的影子叠成了一根。, memory: 叠在一块儿的影子, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 走的时候拿错了。走出去半里地，两个人又都往回走。, bond: { close: 2 } }

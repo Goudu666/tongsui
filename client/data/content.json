@@ -1,5 +1,5 @@
 {
- "version": "002711c814fb",
+ "version": "41d21c40332c",
  "events": [
   {
    "id": "bd_y_tap",
@@ -101836,7 +101836,7 @@
      "energy": -3
     },
     "stats": {
-     "charm": 0.05
+     "charm": 0.12
     },
     "money": 0,
     "together": {
@@ -101953,8 +101953,8 @@
      "energy": 3
     },
     "stats": {
-     "charm": 0.06,
-     "mind": 0.08
+     "charm": 0.15,
+     "mind": 0.12
     },
     "money": 0,
     "together": {
@@ -102012,8 +102012,8 @@
      "energy": 2
     },
     "stats": {
-     "mind": 0.15,
-     "charm": 0.05
+     "mind": 0.2,
+     "charm": 0.12
     },
     "money": -2,
     "together": {
@@ -102049,7 +102049,8 @@
      "hunger": -5
     },
     "stats": {
-     "body": 0.35
+     "body": 0.35,
+     "charm": 0.1
     },
     "money": -1,
     "together": {

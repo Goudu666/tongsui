@@ -745,7 +745,7 @@ actions:
     label: 逛庙会
     minutes: 40
     needs: { mood: 5, energy: -3 }
-    stats: { charm: 0.05 }
+    stats: { charm: 0.12 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 人太多，一个揪着另一个的衣角，从头挤到尾，出来一看揪的是别人。 }
   - id: sugar_draw
     label: 转一回糖画
@@ -773,7 +773,7 @@ actions:
     minutes: 60
     requires: { hours: [540, 1290] }
     needs: { mood: 5, energy: 3 }
-    stats: { charm: 0.06, mind: 0.08 }
+    stats: { charm: 0.15, mind: 0.12 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 条凳只剩半条，坐了两个人。台上唱什么没听清，记得谁也不敢先站起来。 }
   # 电影院和旱冰场（cinema.yaml）：看海报、扒栏杆不要钱
   - id: poster_look
@@ -788,7 +788,7 @@ actions:
     money: -2
     requires: { hours: [540, 1230] }
     needs: { mood: 8, energy: 2 }
-    stats: { mind: 0.15, charm: 0.05 }
+    stats: { mind: 0.2, charm: 0.12 }
     together: { needs: { mood: 6 }, bond: { close: 1 }, text: 灯一黑，两个人都不说话了。一包瓜子放在中间，两只手老碰上。 }
   - id: skate
     label: 租双鞋滑旱冰
@@ -796,7 +796,7 @@ actions:
     money: -1
     requires: { minAge: 7, maxAge: 45, hours: [720, 1290] }
     needs: { mood: 7, energy: -9, hunger: -5 }
-    stats: { body: 0.35 }
+    stats: { body: 0.35, charm: 0.1 }
     together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一个会，一个不会。会的那个倒着滑，伸着两只手，一直没敢撒开。 }
   - id: rink_watch
     label: 扒着栏杆看人滑冰

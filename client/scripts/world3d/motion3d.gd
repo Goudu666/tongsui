@@ -1081,6 +1081,8 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		# 站久了松一下，再压回去
 		w *= 1.0 - 0.55 * smoothstep(0.80, 0.97, sin(_t * 0.27 + _seed * 2.0))
 	p.smile = 0.08 if quiet else (0.42 if kid or girl else 0.25)
+	if muscles != null and role == "folk":
+		p.smile = 0.55          # 街坊的眉眼平白看着发苦，见人带三分笑
 	_stance(p, _stance_kind(), w)
 	_stand(p, w, home)
 	_add(p, "neck", Vector3(0.0, -face_dir * 0.20, 0.0))
@@ -1374,8 +1376,9 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	var swing := 0.0
 	if foot_y > 0.02 or stage == "childhood":
 		swing = sin(loop_t * 2.6) * 0.055 * height
-	# 姑娘家坐着两膝并拢，裙子也就搭得住；男的往外敞着
-	var knees := 0.24 if not girl else (-0.16 if stage in ["teen", "young", "middle"] else 0.04)
+	# 穿裙子坐着两膝并拢，裙子也就搭得住；穿长裤的不用，并紧了两条裤腿糊成一条；男的往外敞着
+	var skirt: bool = hem != null and hem.thick > 0.0
+	var knees := 0.24 if not girl else (-0.16 if skirt else 0.02)
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"
 		var tuck := 0.0

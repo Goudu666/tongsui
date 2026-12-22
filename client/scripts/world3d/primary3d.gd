@@ -68,6 +68,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_living()
 	_background()
 	_commit(self)
+	_props_in(["spring", "summer", "autumn"], [["pot_flower", Vector3(3.0, 0.0, -0.42), 0.5]])  # 门房的花，冬天端进屋
 	_era_parts()
 	_dynamic_parts()
 	_quiet_shadows(self)
@@ -420,9 +421,8 @@ func _classroom() -> void:
 		_class_lamps.append(lamps[-1])
 
 
-## 过日子的东西（道具库的件，docs/STAGE3D.md）：门房的花、墙根的垃圾桶、教室的绿植和墙上的相框、花坛里的花
+## 过日子的东西（道具库的件，docs/STAGE3D.md）：墙根的垃圾桶、教室的绿植和墙上的相框、花坛里的花
 func _living() -> void:
-	prop("pot_flower", Vector3(3.0, 0.0, -0.42), 0.5)
 	prop("cat_sleep", Vector3(3.6, 0.0, -0.7), 0.4)
 	prop("snake_plant", Vector3(8.55, Y0, ZF - 0.32), 0.3)
 	prop("pothos", Vector3(17.5, Y0 + 1.02, ZB + 0.2), 0.2)

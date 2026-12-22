@@ -241,14 +241,55 @@ function palSpots(s: LifeState, c: Content, role: Role, test: (act: Action, sp: 
   return out;
 }
 
-function palNearest(list: { spot: Spot; act: Action }[], a: Actor): { spot: Spot; act: Action } | null {
+/**
+ * 从 a 站的地方出发，走到各处要走多远（像素，过门、坐车折成路，算法同 palRoute）。返回 量(x, y)，走不到是 Infinity。
+ * 原来不在一层的一律当 3000：别的图上的点位只比横坐标，隔着三张图的也当近的。地图添到二十几张以后，TA 换个事做常要走一两分钟，你就干等着。
+ */
+function palReach(s: LifeState, c: Content, role: Role, a: Actor): (x: number, y: number) => number {
+  var at: { x: number; y: number; d: number; done: boolean }[] = [{ x: a.x, y: a.y, d: 0, done: false }];
+  var known: { [k: string]: number } = {};
+  var open: { [scene: string]: boolean } = {};
+  known[a.x + "," + a.y] = 0;
+  while (true) {
+    var cur = -1;
+    for (var i = 0; i < at.length; i++) if (!at[i].done && (cur < 0 || at[i].d < at[cur].d)) cur = i;
+    if (cur < 0) break;
+    var n = at[cur];
+    n.done = true;
+    for (var e = 0; e < c.map.exits.length; e++) {
+      var ex = c.map.exits[e];
+      if (ex.at[1] !== n.y) continue;
+      if (open[ex.to] === undefined) { var to = palSceneOf(c, ex.to); open[ex.to] = !!to && !worldSceneLock(s, c, to, role); }
+      if (!open[ex.to]) continue;
+      var d = n.d + Math.abs(n.x - ex.at[0]) + 40 + (ex.ride || 0) * 40;
+      var k = ex.arrive[0] + "," + ex.arrive[1];
+      if (known[k] === undefined) { known[k] = at.length; at.push({ x: ex.arrive[0], y: ex.arrive[1], d: d, done: false }); }
+      else if (d < at[known[k]].d) at[known[k]].d = d;
+    }
+  }
+  return function (x, y) {
+    var best = Infinity;
+    for (var j = 0; j < at.length; j++) if (at[j].y === y) best = Math.min(best, at[j].d + Math.abs(at[j].x - x));
+    return best;
+  };
+}
+
+function palNearest(list: { spot: Spot; act: Action }[], far: (x: number, y: number) => number): { spot: Spot; act: Action } | null {
   var best: { spot: Spot; act: Action } | null = null, bd = Infinity;
   for (var i = 0; i < list.length; i++) {
-    var o = list[i];
-    var d = Math.abs(o.spot.at[0] - a.x) + (o.spot.at[1] === a.y ? 0 : 3000);
-    if (d < bd) { bd = d; best = o; }
+    var d = far(list[i].spot.at[0], list[i].spot.at[1]);
+    if (d < bd) { bd = d; best = list[i]; }
   }
   return best;
+}
+
+/** 自己随便找事做，先看走几步就到的；一件都没有才往远处找。专门要去的（主线、今天的热闹、来找你、心愿）不受这个管 */
+var PAL_STROLL = 5000;
+/** 隔三差五也走远一回：换换地方 */
+var PAL_ROAM = 0.1;
+function palClose(list: { spot: Spot; act: Action }[], far: (x: number, y: number) => number): { spot: Spot; act: Action }[] {
+  var near = list.filter(function (o) { return far(o.spot.at[0], o.spot.at[1]) <= PAL_STROLL; });
+  return near.length ? near : list;
 }
 
 /** 你伸了手，TA 看几秒再接；TA 伸了另一个以后，你这么久没改主意，TA 就依你 */
@@ -342,7 +383,7 @@ function palYourThing(pal: PalState, s: LifeState, c: Content): { spot: Spot; ac
   });
   if (!same.length) return null;
   for (var i = 0; i < same.length; i++) if (same[i].spot.id === sp.id) return same[i];
-  return palNearest(same, s.world!.actors[me]!);
+  return palNearest(same, palReach(s, c, me, s.world!.actors[me]!));
 }
 
 /** 这件事对门（真人那边）也做得了：点位不是谁家里的，那张图进得去，站到那个点上轮到的是同一件事、做得成 */
@@ -363,7 +404,7 @@ function palBoth(s: LifeState, c: Content, you: Role, x: { spot: Spot; act: Acti
  * 返回的打算带 find：先走到你跟前说一声，再去那个点位整段做着等你（你哪一回过来都算搭伴，worldActOnce 的 deferred）。
  */
 function palInvite(pal: PalState, s: LifeState, c: Content): PalPlan | null {
-  var role = pal.role, you = lifeOther(role), w = s.world!, p = s.persons![role], a = w.actors[role]!;
+  var role = pal.role, you = lifeOther(role), w = s.world!, p = s.persons![role];
   var R = palRules(c).invite;
   if (pal.hands || w.slot >= SLOTS.length - 1) return null;
   var ya = w.actors[you];
@@ -374,14 +415,15 @@ function palInvite(pal: PalState, s: LifeState, c: Content): PalPlan | null {
   var pool = palSpots(s, c, role, function (act) { return !!act.together && !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money); })
     .filter(function (x) { return palBoth(s, c, you, x); });
   if (!pool.length) return null;
+  var far = palReach(s, c, you, ya); // 约你去的地方，离你近的先约：要走路的是你
   var pick: { spot: Spot; act: Action } | null = null;
   var kind = "invite";
   var forWish = false;
   if (inv.wish < R.wishPerDay) {
     var mineW = pool.filter(function (x) { return wishWants(s, c, role, x.act.id, true); });
     var yoursW = pool.filter(function (x) { return wishWants(s, c, you, x.act.id, true); });
-    if (mineW.length && Math.random() < R.wish) { pick = palNearest(mineW, a); kind = "invite_wish"; forWish = true; }
-    else if (yoursW.length && Math.random() < R.yours) { pick = palNearest(yoursW, a); kind = "invite_yours"; forWish = true; }
+    if (mineW.length && Math.random() < R.wish) { pick = palNearest(mineW, far); kind = "invite_wish"; forWish = true; }
+    else if (yoursW.length && Math.random() < R.yours) { pick = palNearest(yoursW, far); kind = "invite_yours"; forWish = true; }
   }
   if (!pick && inv.n < R.perDay && inv.wish === 0) { // 今天为心愿约过了就不再随口约（一天四段白天，约三回就成催了）
     var close = (s.bond && s.bond.close) || 0;
@@ -400,7 +442,7 @@ function palInvite(pal: PalState, s: LifeState, c: Content): PalPlan | null {
       if (!casual.length) return null;
       var fit = casual.filter(function (x) { return low ? (x.act.needs.mood || 0) >= 6 : !!want && ((x.act.stats as any)[want] || 0) > 0; });
       var from = fit.length ? fit : casual;
-      from.sort(function (x, y) { return Math.abs(x.spot.at[0] - a.x) + (x.spot.at[1] === a.y ? 0 : 3000) - Math.abs(y.spot.at[0] - a.x) - (y.spot.at[1] === a.y ? 0 : 3000); });
+      from.sort(function (x, y) { return far(x.spot.at[0], x.spot.at[1]) - far(y.spot.at[0], y.spot.at[1]); });
       pick = palPick(from.slice(0, 4));
     }
   }
@@ -484,13 +526,14 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     // 两个人的事：到了多等你一会儿（牌子上写着「TA 在庙会等你」），不是看一眼就走
     return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true, wait: j === 0 && s.persons![lifeOther(role)].alive ? PAL_WAIT_AT_HINT : 3 };
   }
+  var far = palReach(s, c, role, a);
   // 4. 过日子
-  var quick = function (aid: string) { return palNearest(palSpots(s, c, role, function (act) { return act.id === aid; }), a); };
+  var quick = function (aid: string) { return palNearest(palSpots(s, c, role, function (act) { return act.id === aid; }), far); };
   var o: { spot: Spot; act: Action } | null;
   if (p.needs.hunger < 45 && (o = quick("eat") || quick("eat_out"))) return { spot: o.spot, act: o.act, why: "eat", quick: true };
   if (p.needs.clean < 30 && (o = quick("wash"))) return { spot: o.spot, act: o.act, why: "wash", quick: true };
   if (w.slot === 4 || p.needs.energy < 15) {
-    o = palNearest(palSpots(s, c, role, function (act) { return act.sleep; }), a);
+    o = palNearest(palSpots(s, c, role, function (act) { return act.sleep; }), far);
     if (o) {
       var ya = w.actors[lifeOther(role)];
       if (ya && !ya.asleep && s.persons![lifeOther(role)].alive && Math.random() < 0.4) palSay(pal, s, c, "sleep", null, true);
@@ -521,7 +564,7 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
       if (le.post) for (var lj = 0; lj < le.post.length; lj++) if (le.post[lj].to === role) got = true;
     }
     if (got || s.turn - lastLetter >= 3) {
-      var ls = palNearest(palSpots(s, c, role, function (act) { return act.id === "letter"; }), a);
+      var ls = palNearest(palSpots(s, c, role, function (act) { return act.id === "letter"; }), far);
       if (ls && Math.random() < 0.7) { pal.letterTurn = s.turn; return { spot: ls.spot, act: ls.act, why: "letter" }; }
     }
   }
@@ -530,14 +573,14 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   if (!free.length) return { pass: true, why: "nothing" };
   if (p.needs.mood < 40) {
     var fun = free.filter(function (x) { return (x.act.needs.mood || 0) >= 8; });
-    var f0 = palNearest(fun, a);
+    var f0 = palNearest(fun, far);
     if (f0) return { spot: f0.spot, act: f0.act, why: "fun" };
   }
   // 自己心里搁着的那桩（wish.ts）：一个人就能了的自己去做（要两个人的在上面约你；对门不在了，一个人去也算）
   var alone = !s.persons![lifeOther(role)].alive;
   var mine = free.filter(function (x) { return wishWants(s, c, role, x.act.id) && (alone || !wishWants(s, c, role, x.act.id, true)); });
   if (mine.length && Math.random() < 0.8) {
-    var m0 = palNearest(mine, a)!;
+    var m0 = palNearest(mine, far)!;
     return { spot: m0.spot, act: m0.act, why: "wish" };
   }
   var want: string | null = null;
@@ -548,12 +591,12 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     var src = (kid ? x.act.kid : x.act.stats) as { [k: string]: number } | undefined;
     return (src && src[kid || want!]) || 0;
   };
-  var grow = free.filter(function (x) { return gain(x) > 0; }).sort(function (x, y) { return gain(y) - gain(x); });
+  var grow = palClose(free, far).filter(function (x) { return gain(x) > 0; }).sort(function (x, y) { return gain(y) - gain(x); });
   if (grow.length && Math.random() < 0.7) {
-    var g = palNearest(grow.slice(0, 3), a)!;
+    var g = palNearest(grow.slice(0, 3), far)!;
     return { spot: g.spot, act: g.act, why: "grow" };
   }
-  var v = palPick(free);
+  var v = palPick(Math.random() < PAL_ROAM ? free : palClose(free, far));
   return { spot: v.spot, act: v.act, why: "variety" };
 }
 

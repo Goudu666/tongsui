@@ -379,6 +379,8 @@ func _lights() -> void:
 		_flood(Vector3(x, CEIL - 0.6, -0.9), Color(0.95, 0.98, 0.9), 6.6, 0.9, 0.2)
 	for x in [10.9, 14.6, 19.9, 23.4]:
 		_add_lamp(Vector3(x, 2.3, -1.2), Color(1.0, 0.78, 0.48), 3.8, 1.4, 0.45)
+	for x in [12.8, 17.3, 21.7]:  # 楼道里的声控灯，管两盏灯当中那截黑
+		_flood(Vector3(x, 2.7, 0.3), Color(1.0, 0.84, 0.58), 5.0, 1.0, 0.2)
 	_add_lamp(Vector3(15.7, 2.3, -5.0), Color(1.0, 0.82, 0.54), 4.2, 1.4, 0.5)
 	_add_lamp(Vector3(19.2, 2.4, -4.6), Color(1.0, 0.8, 0.5), 3.8, 1.2, 0.4)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.72)

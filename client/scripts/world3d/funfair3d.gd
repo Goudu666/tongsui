@@ -56,6 +56,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	part("crowd", false)
 	_lights()
 	set_look(look)
+	_props_in(["winter"], [["snow_heap", Vector3(4.9, 0, -0.9), 0.0, 0.7], ["snowman", Vector3(23.6, 0, -1.7), -0.1, 1.0]], [[1.2, 9.0, 0.7], [28.0, 24.4, 0.75]])
 	set_season(season)
 
 
@@ -418,7 +419,7 @@ func _far() -> void:
 
 
 func _lights() -> void:
-	_add_lamp(Vector3(3.8, 2.4, -1.0), Color(1.0, 0.84, 0.58), 3.2, 1.1)
+	_flood(Vector3(3.8, 2.8, 0.3), Color(1.0, 0.84, 0.58), 5.6, 1.1)
 	_add_lamp(Vector3(7.05, 2.4, -1.2), Color(1.0, 0.82, 0.54), 4.4, 1.5)
 	_add_lamp(Vector3(9.8, 1.9, -0.7), Color(1.0, 0.84, 0.58), 2.8, 1.1)
 	_add_lamp(Vector3(MERRY.x - 0.8, 2.3, -2.4), Color(1.0, 0.8, 0.54), 4.6, 1.6, 0.7)

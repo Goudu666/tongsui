@@ -197,7 +197,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		out["eyeWide" + s] = wide
 		out["cheekSquint" + s] = clampf(cheek + 0.10 * blink, 0.0, 1.0)
 		out["noseSneer" + s] = float(a.au9)
-		out["mouthSmile" + s] = corner * (0.92 - 0.16 * float(a.au26))
+		out["mouthSmile" + s] = corner * (0.68 - 0.10 * float(a.au26))
 		out["mouthDimple" + s] = float(a.au14) * g
 		out["mouthFrown" + s] = clampf(float(a.au15) * g, 0.0, 1.0) * 0.85
 		out["mouthUpperUp" + s] = float(a.au10) * g

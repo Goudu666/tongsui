@@ -69,7 +69,10 @@ void fragment() {
 	// 湿面反出来的天光和一扇窗：上左一块大的，下右一点小的
 	vec3 rf = reflect(-VIEW, nn);
 	vec2 k = rf.xy;
-	float win = (1.0 - smoothstep(0.13, 0.165, max(abs(k.x + 0.27), abs(k.y - 0.34) * 0.8))) * cor;
+	// 眼神光：真按反射算，头一偏就没了，人立刻像死鱼眼。影棚里是跟着脸挪灯，这里让那扇窗始终挂在黑眼珠的左上角
+	vec3 off = X * d.x + Y * d.y;
+	vec2 c = off.xy / iris_r;
+	float win = (1.0 - smoothstep(0.17, 0.215, max(abs(c.x + 0.30), abs(c.y - 0.36) * 0.85))) * cor;
 	float dot2 = (1.0 - smoothstep(0.05, 0.09, length(k - vec2(0.26, -0.30)))) * cor;
 	float fr = pow(1.0 - clamp(dot(nn, VIEW), 0.0, 1.0), 4.0);
 	// 站远了那扇窗会把整只黑眼珠糊成灰的：越远收得越小，黑眼珠也再压深一点，隔着街也看得出在看哪儿

@@ -66,19 +66,25 @@ func decided_text() -> String:
 	return "这一段歇着"
 
 
-## 行动按钮：mode 是按下去做什么（act / cancel / ""），sub 是底下那行小字
-func set_action(mode: String, title: String, sub: String, dim: bool) -> void:
+## 行动按钮：mode 是按下去做什么（act / cancel / ""），sub 是底下那行小字。
+## dim 是按不动；quiet 是照样按得动、只是不催人按（还太小、一个人去不了的地方），两样都画成灰纸
+func set_action(mode: String, title: String, sub: String, dim: bool, quiet := false) -> void:
 	m.action_btn.set_meta("mode", mode)
 	m.action_title.text = title
 	m.action_sub.text = sub
 	m.action_sub.visible = sub != ""
 	m.action_btn.disabled = dim
-	# 字的颜色跟着按钮灰不灰走。只在变的时候设：同一个颜色再设一遍也会触发主题变更和重排，这里每帧都跑
-	if _action_dim != m.action_btn.disabled:
-		_action_dim = m.action_btn.disabled
-		m.action_title.add_theme_color_override("font_color", P.INK_MID if _action_dim else P.PAPER_HI)
-		m.action_sub.add_theme_color_override("font_color", P.INK_MID if _action_dim else Color(P.PAPER_HI, 0.78))
-	m.action_glyph.set_look("pause" if _action_dim else "play", P.INK_MID if _action_dim else P.INK, P.HAIR if _action_dim else P.PAPER_HI)
+	# 纸和字的颜色跟着灰不灰走。只在变的时候设：同一个颜色再设一遍也会触发主题变更和重排，这里每帧都跑
+	var grey := dim or quiet
+	if _action_dim != grey:
+		_action_dim = grey
+		Kit.make_primary(m.action_btn)
+		if grey:
+			for st in ["normal", "hover", "pressed", "hover_pressed"]:
+				m.action_btn.add_theme_stylebox_override(st, m.action_btn.get_theme_stylebox("disabled"))
+		m.action_title.add_theme_color_override("font_color", P.INK_MID if grey else P.PAPER_HI)
+		m.action_sub.add_theme_color_override("font_color", P.INK_MID if grey else Color(P.PAPER_HI, 0.78))
+	m.action_glyph.set_look("pause" if dim else "play", P.INK_MID if grey else P.INK, P.HAIR if grey else P.PAPER_HI)
 	m.action_btn.visible = true
 
 
@@ -92,9 +98,10 @@ func show_spot_action() -> void:
 		m.action_btn.set_meta("exit", str(ex.id))
 		var to: Dictionary = m.world.scenes.get(str(ex.to), {})
 		var sub := ActionText.exit_cost(ex, to, str(m.world.scene.get("id", "")))
-		if WorldView.too_young(to, m.world.age):
+		var young := WorldView.too_young(to, m.world.age)
+		if young:
 			sub = "还太小，一个人去不了" if m.world.age < 18 else "还不到常去的时候"
-		set_action("exit", str(ex.label), sub, false)
+		set_action("exit", str(ex.label), sub, false, young)
 		return
 	if spot.is_empty():
 		m.action_btn.visible = false

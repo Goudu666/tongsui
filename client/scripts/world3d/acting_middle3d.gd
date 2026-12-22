@@ -136,7 +136,7 @@ func _mei_pop() -> Dictionary:
 		"x": -0.022, "z": 0.030, "ft_r": [0.32, 0.0, -0.010, 0.0, 0.14], "ft_l": [0.75, 0.0, 0.055, 0.0, 0.34],
 		"cl_l": Vector3(0, -0.02, 0.02), "cl_r": Vector3(0, -0.04, 0.05),
 		"arm_l": {"sh": Vector3(-0.02, 0.10, 0.07), "el": Vector3(-0.42, 0, -0.02), "hand": Vector3(-0.15, -0.35, 0.10), "grip": "soft"},
-		"arm_r": {"on": "chest", "at": Vector3(-hip * 1.08, -float(f._spec.torso) * 0.17, hip * 0.70), "fd": Vector3(-0.95, 0.10, -0.26), "pn": Vector3(-0.25, 0.0, -1.0), "pl": Vector3(1.0, -0.75, 0.1), "point": "palm", "grip": "drape"},
+		"arm_r": {"on": "chest", "at": Vector3(-hip * 1.02, -float(f._spec.torso) * 0.075, hip * 0.70 + 0.030), "fd": Vector3(-0.95, 0.16, -0.26), "pn": Vector3(-0.25, 0.0, -1.0), "pl": Vector3(1.0, -0.75, 0.1), "point": "palm", "grip": "drape"},
 		"face": {"smile": 0.55, "brow_up": 0.20}, "look": Vector2(-0.24, 0.04)}
 
 

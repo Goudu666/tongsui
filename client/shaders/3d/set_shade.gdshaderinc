@@ -34,11 +34,15 @@ void light() {
 		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px));
 	}
-	// 湿地上灯的倒影：竖着拉长的一条，硬边
-	if (puddle > 0.01) {
+	// 湿地上灯的倒影：竖着拉长的一条，硬边，横着断成几截（水面在动）。水洼里亮，光是湿的地面只有淡淡一层。
+	// 走 SPECULAR_LIGHT：不乘底色，墨黑的水洼里照样映得出来
+	if (puddle > 0.01 && !LIGHT_IS_DIRECTIONAL) {
 		vec3 hv = normalize(LIGHT + VIEW);
 		vec3 lp = hv - NORMAL * dot(hv, NORMAL);
-		float d = length(vec2(lp.x * 5.0, lp.z * 0.9 + lp.y * 0.9));
-		DIFFUSE_LIGHT += lc * step(d, LIGHT_IS_DIRECTIONAL ? 0.16 : 0.34) * puddle * step(0.02, ATTENUATION) * 1.6;
+		float wob = sin(wpos.z * 21.0 + TIME * 1.7) * 0.012 + sin(wpos.z * 47.0 - TIME * 2.3) * 0.007;
+		float d = length(vec2((lp.x + wob) * 5.5, (lp.z + lp.y) * 0.62));
+		float cut = step(-0.55, sin(wpos.z * 33.0 + sin(wpos.x * 3.0) * 1.4 + TIME * 0.9));
+		vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+		SPECULAR_LIGHT += c * step(d, 0.30) * mix(cut, 1.0, step(d, 0.10)) * step(0.02, ATTENUATION) * smoothstep(0.30, 1.0, puddle + 0.08) * 0.9;
 	}
 }

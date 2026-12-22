@@ -114,7 +114,7 @@
       memory: 起了两个调
       bond: { sync: 2, close: 2 }
     go:
-      text: 两扇门是同时开的。两个新书包，一前一后下了楼，坐进了前后桌。
+      text: 两个新书包，一前一后进了校门，又一前一后坐下了，是前后桌。
       memory: 两个新书包
       bond: { sync: 1, close: 2 }
   dissonance:
@@ -373,7 +373,7 @@
       memory: 三点钟的太阳
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个往桥那边去，一个往胡同里拐。早上出门的钟点不一样了，楼道里碰不上了。
+    text: 一个往桥那边去，一个往胡同里拐。早上出门的钟点不一样了，早点铺里碰不上了。
     bond: { close: -3 }
 
 - id: m_gaokao
@@ -453,7 +453,7 @@
       memory: 对过的表
       bond: { sync: 3, close: 1 }
     local:
-      text: 两所学校隔着四站地。周末回河畔里，还是从同一个楼门进去。
+      text: 两所学校隔着四站地。周末回来，还是在那家早点铺碰头。
       memory: 四站地
       bond: { sync: 2, close: 2 }
     abroad:
@@ -461,7 +461,7 @@
       memory: 同一班飞机
       bond: { sync: 3, close: 1 }
     army:
-      text: 胸口戴着同一种红花，坐上同一趟车。车开了，楼里的人还站在路口。
+      text: 胸口戴着同一种红花，坐上同一趟车。车开了，街坊还站在路口。
       memory: 同一种红花
       bond: { sync: 3, close: 2 }
     retake:
@@ -740,8 +740,8 @@
       memory: 两包喜糖
       bond: { sync: 2, close: 1 }
     friend:
-      text: 话说开了，一个人笑，另一个也笑。下楼买了两瓶汽水，在楼道里喝完的。
-      memory: 楼道里的汽水
+      text: 话说开了，一个人笑，另一个也笑。买了两瓶汽水，蹲在台阶上喝完的。
+      memory: 台阶上的汽水
       bond: { sync: 3, close: 1 }
       flags: [p_confidant]
     alone:
@@ -863,15 +863,15 @@
       memory: 一趟就搬完
       bond: { sync: 2, close: 2 }
     stay:
-      text: 还是三楼，还是对门。暖气片还是那么烫手。
-      memory: 还是对门
+      text: 都没搬。钥匙还是那把，门锁该上油了，得往上提着拧。
+      memory: 提着拧的锁
       bond: { sync: 2, close: 2 }
     share:
       text: 两家搬进了一个院。院子不大，两扇门对着开，晾衣绳从这家窗台拴到那家窗台。
       memory: 门对着门
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个搬走了，一个留下了。留下的那个，有时候还会朝对面那扇门看一眼。
+    text: 一个搬走了，一个留下了。留下的那个，路过搬家卸车的地方，会慢两步。
     bond: { close: -3 }
 
 # 四十五岁：前半辈子攒下的三样东西（身体、本事、钱）各能换一样。只够顾好一头。
@@ -921,8 +921,8 @@
       effects: { self: { body: 2, mood: 4 }, flags: [mid_fit] }
   resonance:
     post:
-      text: 两个人都升了一级，都搬进了有窗户的那间屋。晚上回来得更晚了，可是楼道里的灯，后回来的那个总看见还亮着。
-      memory: 留着的楼道灯
+      text: 两个人都升了一级，都搬进了有窗户的那间屋。晚上下了班，隔着一条街，看得见对面那扇窗也还亮着。
+      memory: 对面那扇窗
       bond: { sync: 2, close: 1 }
     home:
       text: 医院的走廊里，你们一人守上半夜，一人守下半夜。交班的时候谁也不说话，把暖壶递过去。
@@ -987,7 +987,7 @@
   stage: old
   age: 70
   title: 七十
-  text: 三楼的楼梯一共四十二级，数了一辈子。从今年起，上下一趟要在二楼歇一回了。
+  text: 门口三级台阶，走了一辈子。从今年起，得扶着门框下了。
   options:
     - id: pair
       text: 两家并一家，搭伙过
@@ -998,7 +998,7 @@
       tags: [gentle]
       effects: { bond: { close: 3 } }
     - id: walk
-      text: 每天自己下楼走一圈
+      text: 每天自己出门走一圈
       score: { body: 1 }
       # 关口冲刺 11-11：六七十岁体魄 65~90，线 50 人人开局就过；抬到 75，底子一般的人要接着练才守得住
       # 11-28：老年一个日子长得动了（rules.yaml turnWeight.old 8），六十五岁下楼走一整天净长三到七分，75 认真的人九成开局就过；
@@ -1019,17 +1019,17 @@
       effects: { self: { mood: 2 } }
   resonance:
     pair:
-      text: 对门的那扇门不锁了。两家的碗筷放进了一个柜子，分不出哪只是谁家的。
+      text: 两家不分了。碗筷放进了一个柜子，分不出哪只是谁家的。
       memory: 一个柜子里的碗
       bond: { sync: 3, close: 4 }
       flags: [p_old_pair]
     walk:
-      text: 下楼的时候一个扶着左边的栏杆，一个扶着右边的。在二楼歇的那一回，正好说上两句话。
-      memory: 二楼歇一回
+      text: 走到河边，一个扶着左边的栏杆，一个扶着右边的。歇的那一回，正好说上两句话。
+      memory: 半道歇一回
       bond: { sync: 2, close: 2 }
     care:
-      text: 请来的两个人是同乡。她们在楼道里说家乡话，你们在各自屋里听着，一句也听不懂，听着挺热闹。
-      memory: 楼道里的家乡话
+      text: 请来的两个人是同乡。她们一见面就说家乡话，你俩坐在边上听着，一句也听不懂，听着挺热闹。
+      memory: 听不懂的家乡话
       bond: { sync: 1, close: 1 }
     sit:
       text: 两个阳台挨着。两把椅子，中间隔着一道矮墙，茶缸子就搁在墙头上。

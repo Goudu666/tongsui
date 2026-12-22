@@ -1,0 +1,672 @@
+# 五处住的地方，五种日子（bd_ 前缀，docs/BIRTH.md）。
+#
+# 两档以下、三档以上早有的事（kid_poor / kid_rich / tier_*）写的是「清贫」「殷实」，这里写的是**那个地方**：
+# 大杂院九户一个水龙头，筒子楼一条走廊的炉子，单位大院的门岗，小洋楼的铁门。
+# 每处从小到老一条线，选项都要付点什么：钱、力气、脸面，或者和那个同岁的远近。
+#
+#   born_yard      bd_y_*   水龙头、煤堆、没有门牌 → 工地还是念书 → 院子拆了按户口本分
+#   born_tongzi    bd_t_*   走廊里的炉子、借盐、公用的灯 → 厂子不行了 → 走廊的味儿
+#   born_compound  bd_c_*   门岗、大礼堂、看你爸是谁 → 名额 → 大院换了牌子
+#   born_villa     bd_v_*   铁门、司机、一张长桌子 → 签字 → 封条 / 买票进自己家
+#
+# 伏笔：rx_bd_site（跟着上了工地）→ bd_y_scaffold；rx_bd_sign（在担保那张纸上签了字）→ bd_v_seal；
+#   rx_bd_sorry（自己去道的歉）→ bd_v_bike_back；rx_bd_quota（名额让出去了）→ bd_c_quota_back；
+#   rx_bd_salt（走廊里借过盐）→ bd_t_salt_back；rx_bd_tap（半夜起来化龙头）→ bd_y_tap_old
+
+# ======================== 大杂院 ========================
+
+- id: bd_y_tap
+  kind: solo
+  stage: childhood
+  seasons: [ winter ]
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, flags: [ born_yard ] }
+  title: 冻住的龙头
+  text: 院里的水龙头冻住了。九户人家等着做饭，几个大人围着它跺脚，谁也不肯先回屋烧那壶开水。
+  options:
+    - { id: kettle, text: 把自家那壶端出来浇, tags: [ responsible ], effects: { self: { charm: 1, mood: 2 }, flags: [ rx_bd_tap ] } }
+    - { id: snow, text: 去河边凿一桶冰, tags: [ adventure ], effects: { self: { body: 1, energy: -10 }, flags: [ rx_bd_tap ] } }
+    - { id: wait, text: 缩在门帘后头等, tags: [ patient ], effects: { self: { mood: -1, energy: 2 } } }
+- id: bd_y_address
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 7, maxAge: 11, flags: [ born_yard ] }
+  title: 家庭住址
+  text: 老师发下来一张表，有一栏是「家庭住址」。别人都填几楼几门。大杂院没有门牌，信都是喊着送的。
+  options:
+    - { id: draw, text: 画了张小地图, tags: [ adventure ], effects: { self: { mind: 1, mood: 2 } } }
+    - { id: ask, text: 写「进胡同喊一声」, tags: [ gentle ], effects: { self: { charm: 1 } } }
+    - { id: blank, text: 空着交上去, tags: [ solitude ], effects: { self: { mood: -4 } } }
+- id: bd_y_night
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 5, maxAge: 9, flags: [ born_yard ] }
+  title: 胡同口的厕所
+  text: 半夜憋醒了。厕所在胡同口，走过去六十来步，当中有一段没有灯。一家人都睡在一张大床上。
+  options:
+    - { id: song, text: 唱着歌跑过去, tags: [ adventure ], effects: { self: { mood: 3, body: 0.5 } } }
+    - { id: wake, text: 捅醒边上那个, tags: [ gentle ], effects: { self: { mood: 1 } } }
+    - { id: hold, text: 憋到天亮, tags: [ patient ], effects: { self: { mood: -3, energy: -8 } } }
+- id: bd_y_leak
+  kind: solo
+  stage: childhood
+  seasons: [ summer ]
+  weight: 5
+  requires: { minAge: 5, maxAge: 11, flags: [ born_yard ] }
+  title: 盆不够了
+  text: 夜里下大雨，屋顶漏了五处。脸盆、锅、痰盂都接上了，还差一处，正好在你的书包上头。
+  options:
+    - { id: bag, text: 抱着书包坐到天亮, tags: [ responsible ], effects: { self: { mood: -1, energy: -10, mind: 1 } } }
+    - { id: bowl, text: 拿饭碗接，满了就倒, tags: [ patient ], effects: { self: { mood: 1, energy: -6 } } }
+    - { id: tune, text: 听哪个盆响得好听, tags: [ gentle ], effects: { self: { mood: 5 } } }
+- id: bd_y_site
+  kind: solo
+  stage: teen
+  weight: 9
+  requires: { minAge: 15, maxAge: 17, flags: [ born_yard ], notFlags: [ dropout ] }
+  title: 一天六块
+  text: 同院的大哥在工地扛水泥，一天六块，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」
+  options:
+    - { id: go, text: 去，把整个暑假干满, tags: [ responsible ], effects: { self: { body: 1.5, mind: -0.5, energy: -20 }, money: 14, flags: [ rx_bd_site ] } }
+    - { id: half, text: 干半个月，留半个月念书, tags: [ patient ], effects: { self: { body: 0.5, mind: 0.5, energy: -12 }, money: 6, flags: [ rx_bd_site ] } }
+    - { id: no, text: 说还有作业, tags: [ solitude ], effects: { self: { mind: 1, mood: -2 } } }
+- id: bd_y_lamp
+  kind: solo
+  stage: teen
+  weight: 6
+  requires: { minAge: 12, maxAge: 17, flags: [ born_yard ] }
+  title: 二十五瓦
+  text: 屋里一盏二十五瓦的灯。有人要睡，有人要缝活儿，你还有三张卷子。你爸伸手去够灯绳，手停在半空。
+  options:
+    - { id: street, text: 搬板凳去路灯底下写, tags: [ responsible ], effects: { self: { mind: 1, body: -0.5, energy: -8 } } }
+    - { id: torch, text: 钻进被窝打手电, tags: [ adventure ], effects: { self: { mind: 1, energy: -10 } } }
+    - { id: off, text: 说「关吧，写完了」, tags: [ gentle ], effects: { self: { mood: -2, energy: 6 } } }
+- id: bd_y_scaffold
+  kind: solo
+  stage: young
+  weight: 10
+  requires: { minAge: 20, maxAge: 29, flags: [ born_yard, rx_bd_site ] }
+  title: 那栋楼
+  text: 坐车路过对岸，一栋楼亮着灯。十几层往上，哪一层的水泥是你扛上去的，你还认得。
+  options:
+    - { id: count, text: 数到那一层, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: in, text: 下车，进去坐一趟电梯, tags: [ adventure ], effects: { self: { mood: 6, charm: 0.5 } } }
+    - { id: bro, text: 去看看那个大哥, cost: 3, tags: [ gentle ], effects: { self: { mood: 4, charm: 0.5 } } }
+- id: bd_y_hurt
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 22, maxAge: 28, flags: [ born_yard ], notFlags: [ parent_gone ] }
+  title: 一张纸和一沓钱
+  text: 你爸在工地让架子砸了脚。包工头拿来一张纸、一沓钱：签了字，这事就算完。大夫说，往后走路得拄棍。
+  options:
+    - { id: sign, text: 签字，先治脚, tags: [ responsible ], effects: { self: { mood: -6 }, money: 15 } }
+    - { id: sue, text: 不签，去讨个说法, tags: [ adventure ], cost: 5, effects: { self: { mind: 1, charm: 0.5, energy: -20, mood: -3 } } }
+    - { id: bargain, text: 蹲在工地门口磨三天, tags: [ patient ], effects: { self: { charm: 1, energy: -14, mood: -4 }, money: 10 } }
+- id: bd_y_door
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 22, maxAge: 29, flags: [ born_yard ] }
+  title: 一把钥匙
+  text: 头一回自己租了间屋，六平米，有门，有锁。夜里躺下，没有人翻身，没有人咳嗽，反倒睡不着。
+  options:
+    - { id: radio, text: 开着收音机睡, tags: [ patient ], effects: { self: { mood: 3, energy: 4 } } }
+    - { id: back, text: 骑车回院里挤一宿, tags: [ gentle ], effects: { self: { mood: 5, energy: -6, body: 0.2 } } }
+    - { id: lock, text: 起来把门锁了三回, tags: [ solitude ], effects: { self: { mood: 4 } } }
+- id: bd_y_split
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, maxAge: 54, flags: [ born_yard ] }
+  title: 按户口分
+  text: 大杂院要拆，按户口本上的人头分房。九户人家一夜之间，本子上多出来十几口人。
+  options:
+    - { id: honest, text: 几口人就写几口, tags: [ responsible ], effects: { self: { mood: 2, charm: 1 }, money: 10 } }
+    - { id: add, text: 把表舅也写上, tags: [ competitive ], effects: { self: { mood: -2, charm: -1 }, money: 22 } }
+    - { id: last, text: 等九户都签了再签, tags: [ patient ], effects: { self: { mood: 3 }, money: 12 } }
+- id: bd_y_tap_old
+  kind: solo
+  stage: old
+  weight: 9
+  requires: { flags: [ born_yard, rx_bd_tap ] }
+  title: 拧不紧
+  text: 半夜厨房滴水。你躺着听了一会儿，没起来关。
+  options:
+    - { id: listen, text: 接着听, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: bucket, text: 起来拿个桶接上, tags: [ responsible ], effects: { self: { mood: 3, body: 0.2 } } }
+- id: bd_y_fake
+  kind: solo
+  stage: old
+  weight: 6
+  requires: { flags: [ born_yard ] }
+  title: 仿古的院
+  text: 那条胡同修成了景儿。院当中摆着个铜的水龙头，不出水。
+  options:
+    - { id: twist, text: 过去拧一下, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: line, text: 告诉照相的，队从这儿排, tags: [ gentle ], effects: { self: { mood: 4, charm: 0.5 } } }
+
+# ======================== 筒子楼 ========================
+
+- id: bd_t_stoves
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 5, maxAge: 11, flags: [ born_tongzi ] }
+  title: 一条走廊的炉子
+  text: 到了饭点，走廊两边的炉子全点着了。你端着碗从这头走到那头，家家都往里夹一筷子。
+  options:
+    - { id: walk, text: 走个来回, tags: [ adventure ], effects: { self: { hunger: 16, charm: 0.5 } } }
+    - { id: watch, text: 替隔壁看着锅, tags: [ responsible ], effects: { self: { charm: 1, hunger: 6 } } }
+    - { id: guess, text: 闭着眼猜谁家炒什么, tags: [ gentle ], effects: { self: { mood: 6 } } }
+- id: bd_t_salt
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, flags: [ born_tongzi ] }
+  title: 借一勺盐
+  text: 锅热了，盐罐见了底。你妈让你去隔壁借一勺。昨天借过酱油，前天借过葱。
+  options:
+    - { id: go, text: 端着勺子就去, tags: [ adventure ], effects: { self: { charm: 1 }, flags: [ rx_bd_salt ] } }
+    - { id: trade, text: 拿两头蒜去换, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 2 }, flags: [ rx_bd_salt ] } }
+    - { id: bland, text: 说隔壁没人，淡着吃, tags: [ solitude ], effects: { self: { mood: -2 } } }
+- id: bd_t_thin
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ born_tongzi ] }
+  title: 五合板
+  text: 跟隔壁就隔着一层五合板。那家两口子吵架，每一句都听得真真的，吵到一半，忽然提到了你家。
+  options:
+    - { id: ear, text: 把耳朵贴上去, tags: [ adventure ], effects: { self: { mind: 0.5, mood: -2 } } }
+    - { id: cough, text: 大声咳嗽两下, tags: [ gentle ], effects: { self: { charm: 1 } } }
+    - { id: book, text: 出声念课文, tags: [ patient ], effects: { self: { mind: 1 } } }
+- id: bd_t_washroom
+  kind: solo
+  stage: teen
+  weight: 6
+  requires: { minAge: 13, maxAge: 17, flags: [ born_tongzi ] }
+  title: 水房的镜子
+  text: 全楼层就水房有一面镜子。早上刷牙的排成一溜，你想把头发梳个样子，后头站着五个人。
+  options:
+    - { id: early, text: 五点起来，先占上, tags: [ competitive ], effects: { self: { charm: 1, energy: -8 } } }
+    - { id: spoon, text: 对着钢勺梳, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: all, text: 当着五个人梳完, tags: [ adventure ], effects: { self: { charm: 1, mood: -2 } } }
+- id: bd_t_bell
+  kind: solo
+  stage: teen
+  weight: 6
+  requires: { minAge: 14, maxAge: 17, flags: [ born_tongzi ] }
+  title: 没响的汽笛
+  text: 厂里的汽笛早上没响。走廊里的炉子还是六点点着的，大人们端着碗站着，谁也没进屋。
+  options:
+    - { id: ask, text: 问你爸今天去不去, tags: [ gentle ], effects: { self: { mood: -2, charm: 0.5 } } }
+    - { id: stall, text: 放了学去摆个小摊, tags: [ responsible ], effects: { self: { charm: 1, energy: -10 }, money: 5 } }
+    - { id: study, text: 回屋把门关上念书, tags: [ solitude ], effects: { self: { mind: 1, mood: -3 } } }
+- id: bd_t_oil
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 22, maxAge: 29, flags: [ born_tongzi ] }
+  title: 工作服的味儿
+  text: 新单位的同事凑过来闻了闻你的外套：「怎么一股炒菜味儿？」走廊里挂了一宿，家家的菜都在上头。
+  options:
+    - { id: joke, text: 报出昨晚谁家炖的肉, tags: [ gentle ], effects: { self: { charm: 1, mood: 3 } } }
+    - { id: coat, text: 买件外套放在单位, cost: 4, tags: [ competitive ], effects: { self: { charm: 0.5, mood: -1 } } }
+    - { id: window, text: 把椅子挪到窗户边, tags: [ solitude ], effects: { self: { mood: -3 } } }
+- id: bd_t_roomshare
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 23, maxAge: 29, flags: [ born_tongzi ], notFlags: [ parent_gone ] }
+  title: 腾一间
+  text: 隔壁空出来半间，厂里说谁先交十块归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。
+  options:
+    - { id: take, text: 交十块，占上, cost: 10, tags: [ responsible ], effects: { self: { mood: 3, energy: 4 } } }
+    - { id: give, text: 让给走廊那头五口人的, tags: [ gentle ], effects: { self: { charm: 1, mood: 2 } } }
+    - { id: leave, text: 说不想一辈子住这儿, tags: [ adventure ], effects: { self: { mind: 0.5, mood: -3 } } }
+- id: bd_t_salt_back
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, flags: [ born_tongzi, rx_bd_salt ] }
+  title: 一袋盐
+  text: 搬进单元房，门一关，谁也不认识谁。做饭时发现没盐了，你站在自家门口，看着对面那扇防盗门。
+  options:
+    - { id: knock, text: 敲门，借一勺, tags: [ adventure ], effects: { self: { charm: 1, mood: 4 } } }
+    - { id: shop, text: 下楼买一袋, tags: [ solitude ], effects: { self: { mood: -1 } } }
+    - { id: hang, text: 买两袋，挂对面一袋, cost: 1, tags: [ gentle ], effects: { self: { mood: 5 } } }
+- id: bd_t_smell
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_tongzi ] }
+  title: 炝锅
+  text: 楼下飘上来一股葱花味儿。你张嘴就报出一家人的姓。
+  options:
+    - { id: down, text: 下楼看看是谁家, tags: [ adventure ], effects: { self: { mood: 5, charm: 0.5 } } }
+    - { id: cook, text: 自己也炝个锅, tags: [ gentle ], effects: { self: { mood: 4, hunger: 12 } } }
+
+# ======================== 单位大院 ========================
+
+- id: bd_c_gate
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, flags: [ born_compound ] }
+  title: 门岗
+  text: 大院门口有门岗，外头的孩子得登记才让进。你带回来一个同学，门岗问：「找谁？他爸在哪个科？」
+  options:
+    - { id: vouch, text: 说「找我的」, tags: [ responsible ], effects: { self: { charm: 1 }, bond: { close: 1 } } }
+    - { id: hole, text: 领着从后墙的洞钻, tags: [ adventure ], effects: { self: { body: 0.5, mood: 5 }, bond: { close: 1 } } }
+    - { id: outside, text: 那就在门外头玩, tags: [ gentle ], effects: { self: { mood: 1 } } }
+- id: bd_c_hall
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ born_compound ] }
+  title: 大礼堂的票
+  text: 大礼堂礼拜六放电影，票按级别发，你爸那张在第五排。院里的孩子不看电影，先看票。
+  options:
+    - { id: fifth, text: 坐第五排, tags: [ competitive ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 跟人换到最后一排, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.5 } } }
+    - { id: booth, text: 去放映室看机器, tags: [ patient ], effects: { self: { mind: 1 } } }
+- id: bd_c_rank
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 7, maxAge: 11, flags: [ born_compound ] }
+  title: 谁听谁的
+  text: 院里的孩子打仗，谁当司令，看谁的爸官大。这个礼拜你爸提了半级，他们说，今天轮到你。
+  options:
+    - { id: lead, text: 站到土堆上去, tags: [ competitive ], effects: { self: { charm: 1, mood: 4 } } }
+    - { id: draw, text: 说抓阄, tags: [ responsible ], effects: { self: { charm: 0.5, mind: 0.5 } } }
+    - { id: out, text: 不玩了，出大院找人, tags: [ solitude ], effects: { self: { mood: 1 }, bond: { close: 1 } } }
+- id: bd_c_call
+  kind: solo
+  stage: teen
+  weight: 6
+  requires: { minAge: 13, maxAge: 17, flags: [ born_compound ] }
+  title: 打过招呼了
+  text: 你考砸了，班主任却没叫家长，只说：「你爸打过招呼了。」同桌考得比你高两分，在走廊里站了一节课。
+  options:
+    - { id: stand, text: 出去跟同桌一块儿站, tags: [ gentle ], effects: { self: { charm: 1, energy: -5 } } }
+    - { id: talk, text: 回家让你爸别打招呼, tags: [ responsible ], effects: { self: { mind: 0.5, mood: -3 } } }
+    - { id: sit, text: 低头改卷子, tags: [ patient ], effects: { self: { mind: 1, mood: -2 } } }
+- id: bd_c_quota
+  kind: solo
+  stage: young
+  weight: 8
+  requires: { minAge: 23, maxAge: 29, flags: [ born_compound ], notFlags: [ fam_cut, left_city, no_job ] }
+  title: 一个名额
+  text: 单位有一个进修的名额，考试你排第三。晚上你爸放下电话，说：「名单上，你在头一个。」
+  options:
+    - { id: take, text: 去，把书念好, tags: [ competitive ], effects: { self: { mind: 1, mood: -2 }, money: 8 } }
+    - { id: give, text: 找领导，让第一名去, tags: [ responsible ], effects: { self: { charm: 1, mood: 1 }, flags: [ rx_bd_quota ] } }
+    - { id: ask, text: 问你爸欠了谁的情, tags: [ patient ], effects: { self: { mind: 0.5, mood: -4 } } }
+- id: bd_c_dance
+  kind: solo
+  stage: young
+  weight: 5
+  requires: { minAge: 22, maxAge: 28, flags: [ born_compound ], notFlags: [ p_married, married_other ] }
+  title: 院里介绍的
+  text: 院里的阿姨给你介绍对象，见面先交换的不是名字，是两家大人的单位。她说：「门对门，户对户。」
+  options:
+    - { id: meet, text: 坐下喝完那杯茶, tags: [ patient ], effects: { self: { charm: 1, mood: -1 } } }
+    - { id: decline, text: 说心里有数了, tags: [ adventure ], effects: { self: { mood: 3 }, bond: { close: 2 } } }
+    - { id: swap, text: 俩人一商量，各回各家, tags: [ gentle ], effects: { self: { mood: 4 } } }
+- id: bd_c_quota_back
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 36, flags: [ born_compound, rx_bd_quota ] }
+  title: 当年第一名
+  text: 办手续，窗口后头那个人看了看你的名字，又抬头看你：「那年的名额，是你让出来的。」
+  options:
+    - { id: nod, text: 说「你本来就是第一」, tags: [ gentle ], effects: { self: { mood: 8, charm: 1 } } }
+    - { id: form, text: 把表递过去，照规矩办, tags: [ responsible ], effects: { self: { mood: 5 } } }
+- id: bd_c_retire
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, maxAge: 57, flags: [ born_compound ], notFlags: [ parent_gone, fam_cut ] }
+  title: 不响的电话
+  text: 你爸退下来头一个月，家里的电话一天没响过。他拿起听筒听了听，有声，又搁回去了。
+  options:
+    - { id: ring, text: 出门用公用电话打回去, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: chess, text: 领他去河边看下棋, tags: [ patient ], effects: { self: { mood: 3, energy: -4, charm: 0.3 } } }
+    - { id: busy, text: 说线路可能有毛病, tags: [ solitude ], effects: { self: { mood: -2 } } }
+- id: bd_c_sign
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_compound ] }
+  title: 换了牌子
+  text: 大院换了牌子，门岗也撤了。你走到门口，还是站住了。
+  options:
+    - { id: report, text: 冲空岗亭报个名字, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: hole, text: 去后墙找那个洞, tags: [ patient ], effects: { self: { mood: 4, body: 0.2 } } }
+
+# ======================== 小洋楼 ========================
+
+- id: bd_v_table
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 5, maxAge: 11, flags: [ born_villa ] }
+  title: 一张长桌子
+  text: 饭桌能坐十二个人，今晚坐了一个。阿姨把菜一样一样端上来，摆在离你最近的那一头，站在后头等着。
+  options:
+    - { id: ask, text: 拉阿姨坐下一块儿吃, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.5 } } }
+    - { id: far, text: 端着碗，十二把椅子挨个坐, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: fast, text: 吃完上楼, tags: [ solitude ], effects: { self: { mood: -3, hunger: 6 } } }
+- id: bd_v_driver
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, flags: [ born_villa ] }
+  title: 司机叔叔
+  text: 接你放学的叔叔，车里压着一张照片，是个跟你一般大的孩子。他说那孩子放学自己走，五里地。
+  options:
+    - { id: ask, text: 问那孩子叫什么, tags: [ gentle ], effects: { self: { charm: 1 } } }
+    - { id: early, text: 说「往后你早点回去」, tags: [ responsible ], effects: { self: { mood: 3, body: 0.5 } } }
+    - { id: window, text: 扭头看窗户外头, tags: [ solitude ], effects: { self: { mood: -1 } } }
+- id: bd_v_guests
+  kind: solo
+  stage: childhood
+  weight: 5
+  requires: { minAge: 6, maxAge: 11, flags: [ born_villa ] }
+  title: 下来弹一个
+  text: 楼下来了客人。你爸在楼梯口喊：「下来，给叔叔伯伯弹一个。」客厅里坐着七八个人，烟雾腾腾的。
+  options:
+    - { id: play, text: 把练熟的那首弹完, tags: [ patient ], effects: { self: { charm: 1, mood: -2 } } }
+    - { id: wrong, text: 故意弹个跑调的, tags: [ adventure ], effects: { self: { mood: 5, charm: -0.5 } } }
+    - { id: sick, text: 趴在被窝里装睡, tags: [ solitude ], effects: { self: { mood: 1 } } }
+- id: bd_v_wall
+  kind: solo
+  stage: childhood
+  seasons: [ summer, autumn ]
+  weight: 5
+  requires: { minAge: 5, maxAge: 11, flags: [ born_villa ] }
+  title: 墙外头的皮球
+  text: 一只皮球从墙外头飞进来，滚到草地当中。墙外头有人喊：「劳驾，扔出来！」听声音，不止三个孩子。
+  options:
+    - { id: throw, text: 使劲扔出去, tags: [ gentle ], effects: { self: { body: 0.5, mood: 3 } } }
+    - { id: carry, text: 抱着球从大门出去, tags: [ adventure ], effects: { self: { charm: 1, mood: 5 } } }
+    - { id: keep, text: 不出声，等他们再喊, tags: [ patient ], effects: { self: { mood: 2 } } }
+- id: bd_v_bike
+  kind: solo
+  stage: teen
+  weight: 9
+  requires: { minAge: 13, maxAge: 17, flags: [ born_villa ] }
+  title: 撞歪的车把
+  text: 家里的车拐弯，刮倒了一辆三轮，一筐鸡蛋全碎了。司机下去给了一沓钱。你坐在后座，蹬车的大爷一直看着你。
+  options:
+    - { id: sorry, text: 下车，自己去道歉, tags: [ responsible ], effects: { self: { charm: 1, mood: 1 }, flags: [ rx_bd_sorry ] } }
+    - { id: push, text: 帮着把三轮推到修车铺, tags: [ gentle ], effects: { self: { body: 0.5, mood: 3, energy: -6 }, flags: [ rx_bd_sorry ] } }
+    - { id: glass, text: 把车窗摇上去, tags: [ solitude ], effects: { self: { mood: -6 } } }
+- id: bd_v_meeting
+  kind: solo
+  stage: teen
+  weight: 6
+  requires: { minAge: 15, maxAge: 17, flags: [ born_villa ], notFlags: [ fam_cut ] }
+  title: 坐在后头听
+  text: 你爸让你去公司坐在后头听开会。会上要裁三十个人，名单传过来，你认得第七个：小学同学他爸。
+  options:
+    - { id: speak, text: 举手说「第七个我认识」, tags: [ adventure ], effects: { self: { charm: 1, mood: -2 } } }
+    - { id: home, text: 晚上单独跟你爸说, tags: [ patient ], effects: { self: { mind: 1, mood: -1 } } }
+    - { id: pass, text: 把名单往下传, tags: [ solitude ], effects: { self: { mood: -6 } } }
+- id: bd_v_sign
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 23, maxAge: 29, flags: [ born_villa ], notFlags: [ fam_cut ] }
+  title: 签个字
+  text: 你爸推过来一沓纸：「公司周转，你签个字，走个过场。」最后一页写着，还不上，拿你名下的抵。
+  options:
+    - { id: sign, text: 签了, tags: [ gentle ], effects: { self: { mood: -1 }, money: 15, flags: [ rx_bd_sign ] } }
+    - { id: read, text: 从头一页看起，看了一宿, tags: [ patient ], effects: { self: { mind: 1, energy: -14, mood: -3 } } }
+    - { id: no, text: 把笔放下, tags: [ responsible ], effects: { self: { mood: -5, charm: 0.5 } } }
+- id: bd_v_small
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 22, maxAge: 28, flags: [ born_villa ], notFlags: [ no_job ] }
+  title: 头一份工钱
+  text: 头一个月的工钱，薄薄一个信封。家里一顿饭吃得比它多。你数了两遍，一分不差。
+  options:
+    - { id: frame, text: 抽一张压在玻璃板底下, tags: [ patient ], effects: { self: { mood: 7 } } }
+    - { id: treat, text: 请那个同岁的吃一顿, cost: 5, tags: [ gentle ], effects: { self: { mood: 5 }, other: { mood: 4 }, bond: { close: 2 } } }
+    - { id: driver, text: 给司机叔叔买条好烟, cost: 4, tags: [ responsible ], effects: { self: { mood: 5, charm: 0.5 } } }
+    - { id: hand, text: 整个信封搁在饭桌上, tags: [ responsible ], effects: { self: { mood: 3, charm: 0.3 } } }
+- id: bd_v_seal
+  kind: solo
+  stage: middle
+  weight: 12
+  requires: { minAge: 33, maxAge: 57, flags: [ born_villa, rx_bd_sign ] }
+  title: 封条
+  text: 铁门上贴了封条。那年签的字，落在最后一页上，一笔一画都是你的。门铃还在，按下去不响。
+  options:
+    - { id: pay, text: 该你的那份，一年一年还, cost: 20, tags: [ responsible ], effects: { self: { mood: -4, charm: 1 } } }
+    - { id: move, text: 接上老人，租间小屋住, tags: [ gentle ], effects: { self: { mood: -3, body: 0.5 }, bond: { close: 2 } } }
+    - { id: fight, text: 找人打官司, cost: 14, tags: [ competitive ], effects: { self: { mind: 1, mood: -8, energy: -14 } } }
+    - { id: go, text: 站一会儿，转身走, tags: [ solitude ], effects: { self: { mood: -6 } } }
+- id: bd_v_bike_back
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 30, flags: [ born_villa, rx_bd_sorry ] }
+  title: 一筐鸡蛋
+  text: 早市上买鸡蛋，摊主多给了两个，说他爸蹬了一辈子三轮，就念叨过一个下车说对不起的孩子。
+  options:
+    - { id: say, text: 说「那孩子是我」, tags: [ gentle ], effects: { self: { mood: 8 } } }
+    - { id: pay, text: 两个鸡蛋的钱照付, cost: 1, tags: [ responsible ], effects: { self: { mood: 6 } } }
+    - { id: hush, text: 笑笑，不说破, tags: [ solitude ], effects: { self: { mood: 3 } } }
+- id: bd_v_ticket
+  kind: solo
+  stage: old
+  weight: 8
+  requires: { flags: [ born_villa ] }
+  title: 一张门票
+  text: 小洋楼改成了展馆，门票十块。铁门上那个铃，写着请勿触摸。
+  options:
+    - { id: ticket, text: 买张票，进去看看, cost: 2, tags: [ patient ], effects: { self: { mood: 6 } } }
+    - { id: bell, text: 按一下那个铃, tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: wall, text: 绕到墙外头站站, tags: [ gentle ], effects: { self: { mood: 5 } } }
+
+# ======================== 中年、老年第二批：四种住处的人后来过的日子 ========================
+
+- id: bd_y_toilet
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, maxAge: 57, flags: [ born_yard ], notFlags: [ parent_gone ] }
+  title: 屋里的厕所
+  text: 新房里头一回有了自己的厕所。老人半夜起来，还是披上棉袄，拿着手电往楼下走。
+  options:
+    - { id: light, text: 过道里装盏小灯, cost: 2, tags: [ responsible ], effects: { self: { mood: 4 } } }
+    - { id: walk, text: 披上衣裳跟下去, tags: [ gentle ], effects: { self: { mood: 3, body: 0.3, energy: -3 } } }
+    - { id: tell, text: 隔着门说「咱家有」, tags: [ patient ], effects: { self: { mood: 2 } } }
+
+- id: bd_y_desk
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, maxAge: 54, flags: [ born_yard, has_kid ] }
+  title: 一人一间
+  text: 孩子嫌屋子小，摆不下书桌。你拿尺子量了量，比当年一家人睡的那间，还多出一步。
+  options:
+    - { id: tell, text: 讲讲当年那张大床, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: swap, text: 把自己那间腾出来, tags: [ responsible ], effects: { self: { mood: 3, energy: -5 } } }
+    - { id: fold, text: 打一张折叠的, cost: 3, tags: [ patient ], effects: { self: { mind: 0.3, mood: 2 } } }
+
+- id: bd_y_loan
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, flags: [ born_yard ] }
+  title: 三杯茶
+  text: 同院长大的那个找上门来，坐了半天，茶喝了三杯，才说孩子的学费还差一截。
+  options:
+    - { id: lend, text: 数够了递过去, cost: 8, tags: [ responsible ], effects: { self: { charm: 1, mood: 3 } } }
+    - { id: half, text: 先拿一半, cost: 4, tags: [ patient ], effects: { self: { charm: 0.5, mood: 1 } } }
+    - { id: feed, text: 叫孩子天天来家吃晚饭, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 2, energy: -4 } } }
+    - { id: tight, text: 说自己也紧, tags: [ solitude ], effects: { self: { mood: -5 } } }
+
+- id: bd_y_bowl
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_yard ] }
+  title: 空碗
+  text: 楼上送来一碗饺子。在院里那会儿，空碗是不能还回去的。
+  options:
+    - { id: fill, text: 装一碗咸菜还回去, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 5 } } }
+    - { id: wash, text: 洗干净送上去, tags: [ responsible ], effects: { self: { mood: 3, body: 0.2 } } }
+    - { id: down, text: 请人下来喝口茶, tags: [ adventure ], effects: { self: { mood: 6 } } }
+
+- id: bd_t_ticket
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 33, maxAge: 57, flags: [ born_tongzi ] }
+  title: 一沓澡票
+  text: 厂里的澡堂要关了。抽屉里还有一沓澡票，过了这个礼拜，就不作数了。
+  options:
+    - { id: soak, text: 泡到关门, tags: [ patient ], effects: { self: { energy: 10, mood: 4 } } }
+    - { id: share, text: 分给老邻居，一块儿去, tags: [ gentle ], effects: { self: { charm: 1, mood: 4 } } }
+    - { id: keep, text: 留一张夹进书里, tags: [ solitude ], effects: { self: { mood: 3 } } }
+
+- id: bd_t_lights
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, maxAge: 51, flags: [ born_tongzi ], notFlags: [ parent_gone ] }
+  title: 最后一个班
+  text: 厂子最后一天开工，车间的灯一排一排往下拉。你爸换上工作服，让你陪着去一趟。
+  options:
+    - { id: pull, text: 扶着他拉最后一盏, tags: [ responsible ], effects: { self: { mood: 3, charm: 0.5 } } }
+    - { id: photo, text: 在厂门口照张相, cost: 1, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: bolt, text: 捡一颗螺丝揣兜里, tags: [ solitude ], effects: { self: { mood: 1, mind: 0.3 } } }
+
+- id: bd_t_onion
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, flags: [ born_tongzi ] }
+  title: 楼道不许放东西
+  text: 新楼的楼道里贴了张条，不许堆放私人物品。整层楼看过去，说的就是你门口那捆葱。
+  options:
+    - { id: split, text: 把葱分给左邻右舍, tags: [ gentle ], effects: { self: { charm: 1, mood: 4 } } }
+    - { id: in, text: 拎回阳台去, tags: [ responsible ], effects: { self: { mood: -1 } } }
+    - { id: note, text: 在条子底下回一句, tags: [ adventure ], effects: { self: { mood: 5 } } }
+
+- id: bd_t_table
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_tongzi ] }
+  title: 一层楼的人
+  text: 当年那层楼的人凑了一桌。二十户，来了九户。
+  options:
+    - { id: door, text: 按门牌号坐, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: dish, text: 带上当年的拿手菜, cost: 1, tags: [ responsible ], effects: { self: { mood: 6, charm: 0.3 } } }
+    - { id: pour, text: 替没来的倒上, tags: [ patient ], effects: { self: { mood: 2 } } }
+
+- id: bd_c_deed
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, maxAge: 48, flags: [ born_compound ], notFlags: [ parent_gone, fam_cut ] }
+  title: 写谁的名
+  text: 公家的房子要卖给个人了，按工龄算。你爸把本子推到桌子当中：「写谁的名，你们定。」
+  options:
+    - { id: old, text: 写老人的, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 4 } } }
+    - { id: pay, text: 钱你出，还写老人的, cost: 10, tags: [ responsible ], effects: { self: { charm: 1, mood: 6 } } }
+    - { id: mine, text: 写自己的, tags: [ competitive ], effects: { self: { mood: -4, mind: 0.5 } } }
+
+- id: bd_c_corridor
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 36, maxAge: 57, flags: [ born_compound ] }
+  title: 走廊里的椅子
+  text: 当年老往你家送点心的那个，如今管着批条子。你去办事，在走廊里坐了一上午。
+  options:
+    - { id: sit, text: 接着坐, tags: [ patient ], effects: { self: { mind: 0.5, mood: -4 } } }
+    - { id: line, text: 下楼，按号排, tags: [ responsible ], effects: { self: { charm: 0.5, energy: -8 } } }
+    - { id: nick, text: 推门喊一声小名, tags: [ adventure ], effects: { self: { charm: 0.5, mood: 3 } } }
+
+- id: bd_c_coupon
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 33, flags: [ born_compound ] }
+  title: 大院饭票
+  text: 收拾柜子，翻出一沓食堂的饭票，够一家人吃一个月。食堂早改了饭馆，招牌都换过两回。
+  options:
+    - { id: ask, text: 拿去问还收不收, tags: [ adventure ], effects: { self: { mood: 5, charm: 0.3 } } }
+    - { id: deal, text: 分给当年的发小, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 4 } } }
+    - { id: wrap, text: 包好，放回去, tags: [ solitude ], effects: { self: { mood: 2 } } }
+
+- id: bd_c_six
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_compound ] }
+  title: 六点半
+  text: 六点半，你醒了。窗户外头没有喇叭，有鸟。
+  options:
+    - { id: drill, text: 起来做那套操, tags: [ responsible ], effects: { self: { body: 0.5, mood: 3 } } }
+    - { id: lie, text: 接着躺着, tags: [ patient ], effects: { self: { energy: 6 } } }
+    - { id: hum, text: 哼那段开头的曲子, tags: [ gentle ], effects: { self: { mood: 5 } } }
+
+- id: bd_v_bill
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { minAge: 30, maxAge: 42, flags: [ born_villa ] }
+  title: 三张单子
+  text: 头一回自己去交水费、电费、煤气费。窗口里的人翻了翻：「欠着三个月呢，以前谁交？」
+  options:
+    - { id: book, text: 买个本子，一笔笔记, cost: 1, tags: [ responsible ], effects: { self: { mind: 1, mood: 1 } } }
+    - { id: ask, text: 问清楚怎么算的, tags: [ patient ], effects: { self: { mind: 0.5 } } }
+    - { id: laugh, text: 说「以前不知道要交」, tags: [ adventure ], effects: { self: { mood: 3, charm: 0.3 } } }
+
+- id: bd_v_cook
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 33, flags: [ born_villa ] }
+  title: 菜单最底下
+  text: 当年给家里做饭的阿姨，开了间小饭馆。菜单最底下那一道，是你小时候才吃的。
+  options:
+    - { id: order, text: 点那一道, cost: 2, tags: [ gentle ], effects: { self: { mood: 6, hunger: 14 } } }
+    - { id: help, text: 进后厨帮着择菜, tags: [ responsible ], effects: { self: { charm: 0.5, mood: 4, energy: -5 } } }
+    - { id: watch, text: 坐角落，没说是谁, tags: [ solitude ], effects: { self: { mood: 2 } } }
+
+- id: bd_v_gate
+  kind: solo
+  stage: middle
+  weight: 12
+  requires: { minAge: 33, flags: [ born_villa, fam_fallen ] }
+  title: 门口的车
+  text: 往年过年，门口的车停到了街口。今年三十，扫得干干净净，一辆也没有。
+  options:
+    - { id: wrap, text: 关上门，包饺子, tags: [ gentle ], effects: { self: { mood: 4, hunger: 10 } } }
+    - { id: call, text: 给从前的司机打个电话, tags: [ responsible ], effects: { self: { charm: 1, mood: 2 } } }
+    - { id: bike, text: 推辆自行车停门口, tags: [ adventure ], effects: { self: { mood: 5 } } }
+
+- id: bd_v_keys
+  kind: solo
+  stage: old
+  weight: 7
+  requires: { flags: [ born_villa ] }
+  title: 一串钥匙
+  text: 一串铜钥匙，哪扇门的都有，就是门没有了。
+  options:
+    - { id: name, text: 一把一把想是哪扇, tags: [ patient ], effects: { self: { mood: 3, mind: 0.3 } } }
+    - { id: hang, text: 挂在窗口当风铃, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: lend, text: 给邻居家孩子玩, tags: [ adventure ], effects: { self: { mood: 4 } } }

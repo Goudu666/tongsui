@@ -61,7 +61,7 @@
   weight: 25
   requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_pull], notFlags: [fam_cut, job_desk, job_pull, own_shop, quit_job, left_city, laid_off, no_job] }
   title: 厂办
-  text: 你爸托人在厂办给你留了个位子，你没去。他在楼道里碰上你，问了句吃了没，就上楼了。
+  text: 你爸托人在厂办给你留了个位子，你没去。他在门口碰上你，问了句吃了没，就进去了。
   options:
     - id: yield
       text: 去厂办报到

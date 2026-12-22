@@ -68,32 +68,40 @@
  },
  "mei_middle": {
   "hair": {
-   "base": "#352120",
-   "root": "#1A1013",
-   "tip": "#4C2E28",
-   "glow": "#6A3E30",
-   "shine": "#A09590"
+   "base": "#402523",
+   "root": "#201318",
+   "tip": "#59342B",
+   "glow": "#784236",
+   "shine": "#CDAF9E"
   },
   "pal": {
-   "top": "#B89468",
-   "trim": "#A8845A",
+   "stripe": "#B8303E",
+   "top": "#BC9566",
+   "trim": "#AD875A",
+   "leather": "#54342A",
+   "metal": "#C9A45C",
    "accent": "#A8324A",
    "bottom": "#35313C",
    "shoes": "#3A2226",
    "sole": "#1C1719"
   },
   "weave": {
+   "stripe": "leather",
+   "top": "wool",
+   "trim": "wool",
+   "leather": "leather",
+   "metal": "leather",
    "accent": "knit",
    "shoes": "leather"
   }
  },
  "qing_middle": {
   "hair": {
-   "base": "#2A272C",
-   "root": "#151319",
-   "tip": "#3E3A41",
-   "glow": "#544E58",
-   "shine": "#A2A6B0"
+   "base": "#303039",
+   "root": "#17161F",
+   "tip": "#474754",
+   "glow": "#5A5B70",
+   "shine": "#B4BBCA"
   },
   "pal": {
    "top": "#5C4030",
@@ -109,6 +117,7 @@
    "top": "leather",
    "trim": "leather",
    "accent": "knit",
+   "bottom": "wool",
    "shoes": "leather"
   }
  },
@@ -121,6 +130,7 @@
    "shine": "#F2F0EE"
   },
   "pal": {
+   "stripe": "#B8303E",
    "top": "#9A3145",
    "trim": "#2E2730",
    "inner": "#EFE8DA",
@@ -129,6 +139,7 @@
    "sole": "#E4DDCE"
   },
   "weave": {
+   "stripe": "leather",
    "shoes": "wool"
   }
  },
@@ -159,11 +170,11 @@
  },
  "mei_teen": {
   "hair": {
-   "base": "#3A2220",
-   "root": "#1C1013",
-   "tip": "#5C3429",
-   "glow": "#80452F",
-   "shine": "#A09590"
+   "base": "#4A2A24",
+   "root": "#25151A",
+   "tip": "#683C2D",
+   "glow": "#8A4B39",
+   "shine": "#DDBBA8"
   },
   "pal": {
    "top": "#333A57",
@@ -182,11 +193,11 @@
  },
  "qing_teen": {
   "hair": {
-   "base": "#262329",
-   "root": "#131118",
-   "tip": "#37333A",
-   "glow": "#4A4450",
-   "shine": "#8C919E"
+   "base": "#34333F",
+   "root": "#191822",
+   "tip": "#4B4B5E",
+   "glow": "#5A5C78",
+   "shine": "#B9C2D6"
   },
   "pal": {
    "top": "#333A57",
@@ -206,14 +217,15 @@
  },
  "mei_childhood": {
   "hair": {
-   "base": "#3A2220",
-   "root": "#1C1013",
-   "tip": "#5C3429",
-   "glow": "#80452F",
-   "shine": "#A09590"
+   "base": "#4A2A24",
+   "root": "#25151A",
+   "tip": "#683C2D",
+   "glow": "#8A4B39",
+   "shine": "#DDBBA8"
   },
   "pal": {
    "top": "#B4324A",
+   "bottom": "#B4324A",
    "inner": "#F2EDE0",
    "accent": "#C23A50",
    "shoes": "#7E2234",
@@ -222,16 +234,17 @@
   },
   "weave": {
    "top": "wool",
+   "bottom": "wool",
    "shoes": "leather"
   }
  },
  "qing_childhood": {
   "hair": {
-   "base": "#262329",
-   "root": "#131118",
-   "tip": "#37333A",
-   "glow": "#4A4450",
-   "shine": "#8C919E"
+   "base": "#34333F",
+   "root": "#191822",
+   "tip": "#4B4B5E",
+   "glow": "#5A5C78",
+   "shine": "#B9C2D6"
   },
   "pal": {
    "top": "#EFE9DC",
@@ -435,6 +448,7 @@
   },
   "pal": {
    "top": "#6E7F8E",
+   "bottom": "#6E7F8E",
    "inner": "#E4DCC8",
    "accent": "#8496A6",
    "shoes": "#4A3436",
@@ -443,6 +457,7 @@
   },
   "weave": {
    "top": "wool",
+   "bottom": "wool",
    "shoes": "leather"
   }
  }

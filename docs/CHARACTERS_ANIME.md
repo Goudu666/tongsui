@@ -14,7 +14,7 @@ python3 tools/art/anime/make.py mei_young --wear /tmp/wear --game               
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --humans --who=mei:young --id --close --yaw=40
 ```
 
-青年两人已经在仓库里。童年、少年、中年、老年的脸在 `cast.py` 里有了，头发衣服还在做，游戏里暂时仍是第二套。
+主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们的脸是主角那一档岁数的脸换脸型、肤色和眉眼（`cast.py` 的 `FOLK`），眼睛统一深棕，布料贴图小一档。
 
 | 文件 | 管什么 |
 | --- | --- |
@@ -58,4 +58,6 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - **`_hide.json` 只能用一次**：`make.py --wear` 已经删过皮肤。拍片时那个目录里再留着它，手背和脖子会一片碎口子。
 - **眉毛的位置在 `ink.py` 的笔触里改**，挪眉毛的网格没用，贴图是按离眼心多远采样的。
 - **屋里的灯**：环境光偏紫，灯这一份多给点红，脸才有血色；头发的灯光压到白天的一半，不然黑发照成灰白。
+- **脖子接缝**：底模的下颌底往前铺，短脖子的人那一片正好顶着日漫头的脖子，露出一道深色的缝和几片尖角。`make.py` 的 `throat()` 把它立成一根管子，高过接缝的部分再往里缩八毫米，藏进头的脖子里；接缝那圈描边整层不画（`figure_line` 的 `cut`）。
+- **头型换了，头发要重新长**：拿别的头型上长的发片直接套，会露半个光头。`looks.py` 里的 `fit` 跟着头的大小走，同一档岁数按身高比例乘。
 - 贴图都要开 mipmap（`.import` 里 `mipmaps/generate=true`），不然人一小就闪。

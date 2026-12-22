@@ -2,7 +2,7 @@
 
 [`CHARACTERS.md`](CHARACTERS.md) 讲的是头一套人（日漫脸、描边）。这一篇讲第二套：同一条街上的人，照真人的比例和皮肤来做。画风的规矩仍在 [`ART_DIRECTION.md`](ART_DIRECTION.md)。
 
-> 12-22 起脸改走日漫的画法，见 [`CHARACTERS_ANIME.md`](CHARACTERS_ANIME.md)：青年两人已经换掉，这里讲的身子、骨架仍在用。
+> 12-22 起脸改走日漫的画法，见 [`CHARACTERS_ANIME.md`](CHARACTERS_ANIME.md)：主角五个岁数和街坊九个人都换掉了，这里讲的身子、骨架仍在用。
 
 头发和衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，表情和动作在 [`MOTION.md`](MOTION.md)。
 
@@ -21,7 +21,7 @@ python3 tools/art/human/make.py --wear 头发衣服的目录     # 合好放进 
 godot --path client -- --humans                                              # 有新模型的用新的，没有的照旧
 ```
 
-主角五个岁数都有了；街坊还没有，自动用原来的。要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
+主角五个岁数、街坊九个人都有了（没有的会自动用原来的）。要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
 
 `human3d.gd` 常用参数：`--span=0.08`（拍多大一块，米）、`--key=mouthSmileLeft:0.7,jawOpen:0.2`（摆表情）、`--light=evening`、`--nohair`。没穿衣服的身子一律当灰人台，不拍肤色。
 

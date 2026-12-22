@@ -1,5 +1,5 @@
 extends SceneTree
-## 两位主角青年、少年时的表演（acting3d.gd、acting_teen3d.gd）：每一出都演得完，脚不陷地、不悬空，手碰得到该碰的地方，
+## 两位主角五个岁数的表演（acting3d.gd、acting_child3d.gd、acting_teen3d.gd、acting_middle3d.gd、acting_old3d.gd）：每一出都演得完，脚不陷地、不悬空，手碰得到该碰的地方，
 ## 停住了还在动，左右镜像，眼睛比头先到。
 ##   godot --headless --path client -s res://tests/unit_acting.gd
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -35,7 +35,7 @@ func _sole(f: Node3D, n: String) -> float:
 func _initialize() -> void:
 	await process_frame
 	Figure.humans = true
-	for stage: String in ["young", "teen"]:
+	for stage: String in ["childhood", "teen", "young", "middle", "old"]:
 		for key: String in Acting.PLAYS:
 			_play(stage, key)
 	# 眼睛先到，头后到：望街那头那一下，眼神走到一半时头还没走到一半
@@ -101,8 +101,8 @@ func _play(stage: String, key: String) -> void:
 			var b: Vector3 = other._rel(other.j.hand_l).origin
 			skew = a.distance_to(Vector3(-b.x, b.y, b.z))
 	_need(low > -0.012, "%s：脚陷进地里 %.0f 毫米" % [stage + " " + key, -low * 1000.0])
-	# 少年招手踮着脚，脚踝高出来的那点是脚尖撑着的，不是悬空
-	_need(high < (0.045 if stage == "teen" else 0.035), "%s：站定了两只脚还都离地 %.0f 毫米" % [stage + " " + key, high * 1000.0])
+	# 小孩、少年招手踮着脚，脚踝高出来的那点是脚尖撑着的，不是悬空
+	_need(high < (0.045 if stage in ["childhood", "teen"] else 0.035), "%s：站定了两只脚还都离地 %.0f 毫米" % [stage + " " + key, high * 1000.0])
 	_need(miss < 0.020, "%s：手离该碰的地方差 %.0f 毫米" % [stage + " " + key, miss * 1000.0])
 	_need(still > 0.0008, "%s：停住以后像照片，头只动了 %.2f 毫米" % [stage + " " + key, still * 1000.0])
 	_need(skew < 0.03, "%s：朝左朝右不是镜像，手差 %.0f 毫米" % [stage + " " + key, skew * 1000.0])

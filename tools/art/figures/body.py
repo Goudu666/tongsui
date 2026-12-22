@@ -46,25 +46,39 @@ class Body:
     def _joints(s):
         ca, sa = np.cos(ARM), np.sin(ARM)
         cl, sl = np.cos(LEG), np.sin(LEG)
-        s.J = {"root": V(0, 0, 0), "hips": V(0, s.hip_y, 0), "spine": s.spine_p, "neck": s.neck_p, "head": s.head_p}
+        s.chest_p = V(0, s.hip_y + 0.60 * s.T, s.hunch * 0.20 * s.H)
+        s.J = {"root": V(0, 0, 0), "hips": V(0, s.hip_y, 0), "spine": s.spine_p, "chest": s.chest_p, "neck": s.neck_p, "head": s.head_p}
         s.sh_z = s.hunch * 0.45 * s.H - 0.004 * s.H
+        h = s.hand
         for n, sg in (("l", 1), ("r", -1)):
             a = V(sg * sa, -ca, 0)
             sh = V(sg * s.sh_x, s.sh_y - 0.022 * s.H, s.sh_z)
             s.J["sh_" + n] = sh
             s.J["el_" + n] = sh + a * s.upper
             s.J["hand_" + n] = sh + a * (s.upper + s.fore)
-            s.J["fk_" + n] = sh + a * (s.upper + s.fore + s.hand * 0.92)
-            s.J["fm_" + n] = sh + a * (s.upper + s.fore + s.hand * 1.42)
+            s.J["cl_" + n] = V(sg * 0.020 * s.H, s.sh_y - 0.014 * s.H, s.sh_z + 0.010 * s.H)
+            s.J["sb_" + n] = sh
+            s.J["eb_" + n] = s.J["el_" + n]
+            w = s.J["hand_" + n]
+            s.J["tw_" + n] = sh + a * (s.upper + s.fore * 0.55)
+            into = V(-sg * ca, -sa, 0)          # 手心朝的那边
+            for k, along, z, deep in (("fk", 0.92, -0.08, 0.0), ("fm", 1.42, -0.08, 0.03), ("fi", 0.90, 0.31, 0.0), ("fj", 1.38, 0.33, 0.03), ("ta", 0.18, 0.20, 0.06), ("tb", 0.60, 0.48, 0.12)):
+                s.J[k + "_" + n] = w + a * along * h + V(0, 0, z * h) + into * deep * h
             g = V(sg * sl, -cl, 0)
             th = V(sg * s.th_x, s.hip_y, 0)
             s.J["th_" + n] = th
             s.J["kn_" + n] = th + g * s.thigh
             s.J["an_" + n] = th + g * (s.thigh + s.shin)
-        s.PARENT = {"root": None, "hips": "root", "spine": "hips", "neck": "spine", "head": "neck"}
+            s.J["hb_" + n] = th
+            s.J["kb_" + n] = s.J["kn_" + n]
+            s.J["ft_" + n] = s.J["an_" + n] + V(0, -s.ankle * 0.74, s.foot * 0.45)
+        # cl 锁骨，tw 前臂拧，fi fj 食指，fk fm 另外三指，ta tb 拇指，ft 前脚掌；
+        # sb eb hb kb 是半角骨：跟着肩、肘、胯、膝转一半，弯到底关节也不塌
+        s.PARENT = {"root": None, "hips": "root", "spine": "hips", "chest": "spine", "neck": "chest", "head": "neck"}
         for n in "lr":
-            s.PARENT.update({"sh_" + n: "spine", "el_" + n: "sh_" + n, "hand_" + n: "el_" + n, "fk_" + n: "hand_" + n, "fm_" + n: "fk_" + n,
-                             "th_" + n: "hips", "kn_" + n: "th_" + n, "an_" + n: "kn_" + n})
+            s.PARENT.update({k + "_" + n: v if v in ("chest", "hips") else v + "_" + n for k, v in {
+                "cl": "chest", "sh": "cl", "sb": "cl", "el": "sh", "eb": "sh", "tw": "el", "hand": "el", "fk": "hand", "fm": "fk", "fi": "hand", "fj": "fi",
+                "ta": "hand", "tb": "ta", "th": "hips", "hb": "hips", "kn": "th", "kb": "th", "an": "kn", "ft": "an"}.items()})
 
     def bones(s):
         """[(名字, 父亲序号, 位置, 绑定时的整体变换)]。胳膊、腿上的骨头带着张开的角度。"""
@@ -73,10 +87,14 @@ class Body:
         for name in order:
             ang = 0.0
             sg = 1 if name.endswith("_l") else -1
-            if name[:2] in ("sh", "el", "ha", "fk", "fm"):
+            if name[:2] in ("sh", "el", "eb", "tw", "ha", "fk", "fm", "fi", "fj", "ta", "tb"):
                 ang = sg * ARM
-            elif name[:2] in ("th", "kn"):
+            elif name[:2] == "sb":
+                ang = sg * ARM * 0.5            # 半角骨绑的时候就只转了一半
+            elif name[:2] in ("th", "kn", "kb"):
                 ang = sg * LEG
+            elif name[:2] == "hb":
+                ang = sg * LEG * 0.5
             c, si = np.cos(ang), np.sin(ang)
             m = np.eye(4)
             m[:2, :2] = [[c, -si], [si, c]]
@@ -84,6 +102,11 @@ class Body:
             p = s.PARENT[name]
             out.append((name, order.index(p) if p else -1, s.J[name], m))
         return out
+
+    def locals(s):
+        """每个关节在父亲坐标里的位置，按垂手站直算。"""
+        xf = {q[0]: q[3] for q in s.bones()}
+        return {k: (xf[p][:3, :3].T @ (s.J[k] - s.J[p]) if p else s.J[k]) for k, p in s.PARENT.items()}
 
     # ---- 体块 ----
     def y(s, v):
@@ -166,25 +189,26 @@ class Body:
         z = V(0, 0, 1)
         h = s.hand
         g = 0.92 if s.girl else 1.0
-        palm = Loft([[-0.10 * h, 0.17 * h * g, 0.23 * h * g, 0.21 * h * g, 0, 0, 2.2], [0.15 * h, 0.18 * h * g, 0.31 * h * g, 0.27 * h * g, 0, 0, 2.6],
-                     [0.70 * h, 0.165 * h * g, 0.41 * h * g, 0.36 * h * g, 0, 0, 3.0], [0.98 * h, 0.13 * h * g, 0.38 * h * g, 0.35 * h * g, 0, 0, 2.8]], o, a, z, rnd=0.05 * h)
-        parts = [palm]
-        fr = 0.105 * h * g
-        for i, (zz, ln) in enumerate([(0.29, 0.90), (0.10, 1.0), (-0.09, 0.93), (-0.27, 0.74)]):
-            k = o + a * 0.86 * h + z * zz * h * g
-            m = k + a * ln * 0.52 * h - out * 0.05 * h + z * zz * 0.10 * h
-            t = m + a * ln * 0.44 * h - out * 0.16 * h
-            parts.append(_two(k, m, t, fr, fr * 0.92, fr * 0.68, 0.02 * h))
-        t0 = o + a * 0.22 * h + z * 0.22 * h - out * 0.03 * h
-        t1 = o + a * 0.62 * h + z * 0.50 * h * g - out * 0.10 * h
-        t2 = o + a * 0.98 * h + z * 0.55 * h * g - out * 0.17 * h
-        thumb = _two(t0, t1, t2, fr * 1.35, fr * 1.05, fr * 0.72, 0.03 * h)
+        palm = Loft([[-0.12 * h, 0.165 * h * g, 0.225 * h * g, 0.205 * h * g, 0, 0, 2.2], [0.14 * h, 0.175 * h * g, 0.30 * h * g, 0.26 * h * g, 0, 0, 2.5],
+                     [0.62 * h, 0.155 * h * g, 0.40 * h * g, 0.34 * h * g, 0, 0, 2.9], [0.92 * h, 0.120 * h * g, 0.39 * h * g, 0.33 * h * g, 0, 0, 2.7]], o, a, z, rnd=0.05 * h)
+        at = lambda along, zz, deep: o + a * along * h + z * zz * h * g - out * deep * h
+        fr = 0.100 * h * g
+        # 四指：食指自己一根、和另外三根隔一道缝；中指最长，小指短一截、根也低一截（手指分组）
+        finger = []
+        for zz, root, ln, r in ((0.315, 0.86, 0.90, 0.98), (0.095, 0.89, 1.00, 1.0), (-0.095, 0.86, 0.93, 0.95), (-0.265, 0.78, 0.72, 0.84)):
+            k, m, t = at(root, zz, 0.0), at(root + ln * 0.52, zz * 1.05, 0.05), at(root + ln * 0.95, zz * 1.02, 0.15)
+            finger.append(_two(k, m, t, fr * r, fr * r * 0.93, fr * r * 0.66, 0.02 * h))
+        # 拇指连着大鱼际，从手腕边上斜着出去
+        thumb = _two(at(0.16, 0.19, 0.07), at(0.60, 0.48, 0.13), at(0.97, 0.56, 0.19), fr * 1.55, fr * 1.08, fr * 0.74, 0.03 * h)
+        heel = blob(at(0.30, -0.16, 0.10), (0.16 * h, 0.26 * h, 0.17 * h))
 
         def f(P):
-            d = palm(P)
-            for q in parts[1:]:
-                d = smin(d, q(P), 0.05 * h)
-            return smin(d, thumb(P), 0.12 * h)
+            rest = finger[1](P)
+            for q in finger[2:]:
+                rest = smin(rest, q(P), 0.030 * h)
+            d = smin(palm(P), heel(P), 0.12 * h)
+            d = smin(d, np.minimum(rest, finger[0](P)), 0.055 * h)
+            return smin(d, thumb(P), 0.13 * h)
         return f
 
     # ---- 权重 ----
@@ -198,59 +222,87 @@ class Body:
         one = np.ones(N, np.float32)
 
         def torso(m):
-            sp = step(-0.09 * s.T, 0.13 * s.T, P[:, 1] - s.spine_p[1])
+            sp = step(-0.12 * s.T, 0.14 * s.T, P[:, 1] - s.spine_p[1])
+            ch = step(-0.16 * s.T, 0.16 * s.T, P[:, 1] - s.chest_p[1])
             nk = step(-0.012 * s.H, 0.022 * s.H, P[:, 1] - s.neck_p[1])
             nk = nk * (np.linalg.norm(P[:, [0, 2]] - s.neck_p[[0, 2]], axis=1) < s.hr * 0.75)
-            add("spine", m * sp * (1 - nk))
+            cl = step(0.30 * s.sh_x, 1.0 * s.sh_x, np.abs(P[:, 0])) * step(s.y(0.76), s.y(0.98), P[:, 1])
+            up = m * sp * (1 - nk) * ch
+            add("spine", m * sp * (1 - nk) * (1 - ch))
+            add("chest", up * (1 - cl))
+            for n in "lr":
+                add("cl_" + n, up * cl * ((P[:, 0] > 0) == (n == "l")))
             add("neck", m * sp * nk)
             return m * (1 - sp)
 
         def arm(n, m):
             o, a = s.arm_axis(n)
             t = (P - o) @ a
-            el = step(-0.20 * s.upper, 0.20 * s.upper, t - s.upper)
-            ha = step(-0.06 * s.fore, 0.05 * s.fore, t - s.upper - s.fore)
-            add("sh_" + n, m * (1 - el))
-            add("el_" + n, m * el * (1 - ha))
-            add("hand_" + n, m * el * ha)
+            el = step(-0.21 * s.upper, 0.21 * s.upper, t - s.upper)
+            f = (t - s.upper) / s.fore
+            ha = step(0.94, 1.05, f)
+            tw = step(0.38, 0.84, f)
+            near = step(-0.12 * s.upper, 0.34 * s.upper, t)
+            lo = np.clip(2 * el - 1, 0, 1)
+            add("sb_" + n, m * np.clip(1 - 2 * el, 0, 1) * (1 - near))
+            add("sh_" + n, m * np.clip(1 - 2 * el, 0, 1) * near)
+            add("eb_" + n, m * (1 - np.abs(2 * el - 1)))
+            add("el_" + n, m * lo * (1 - tw))
+            add("tw_" + n, m * lo * tw * (1 - ha))
+            add("hand_" + n, m * lo * ha)
 
-        def leg(n, m, hipw=None):
+        def leg(n, m):
             o, a = s.leg_axis(n)
             t = (P - o) @ a
-            kn = step(-0.17 * s.thigh, 0.17 * s.thigh, t - s.thigh)
+            kn = step(-0.19 * s.thigh, 0.19 * s.thigh, t - s.thigh)
             an = step(-0.02 * s.shin, 0.03 * s.shin, t - s.thigh - s.shin)
-            up = step(-0.13 * s.thigh, 0.16 * s.thigh, t) if hipw is None else 1 - hipw
-            add("hips", m * (1 - up))
-            add("th_" + n, m * up * (1 - kn))
-            add("kn_" + n, m * up * kn * (1 - an))
-            add("an_" + n, m * up * kn * an)
+            up = step(-0.17 * s.thigh, 0.22 * s.thigh, t)
+            add("hips", m * np.clip(1 - 2 * up, 0, 1))
+            add("hb_" + n, m * (1 - np.abs(2 * up - 1)))
+            lo = m * np.clip(2 * up - 1, 0, 1)
+            add("th_" + n, lo * np.clip(1 - 2 * kn, 0, 1))
+            add("kb_" + n, lo * (1 - np.abs(2 * kn - 1)))
+            add("kn_" + n, lo * np.clip(2 * kn - 1, 0, 1) * (1 - an))
+            add("an_" + n, lo * np.clip(2 * kn - 1, 0, 1) * an)
 
         if kind == "head":
             add("head", one)
         elif kind == "spine_neck":
-            add("spine", one * 0.82)
+            add("chest", one * 0.82)
             add("neck", one * 0.18)
         elif kind == "neck":
             h = step(s.neck_p[1] + 0.2 * s.neck_len, s.head_p[1] + s.hr * 0.1, P[:, 1])
             b = step(s.neck_p[1] - 0.03 * s.H, s.neck_p[1] + 0.01 * s.H, P[:, 1])
             add("head", h)
             add("neck", (1 - h) * b)
-            add("spine", (1 - h) * (1 - b))
+            add("chest", (1 - h) * (1 - b))
         elif kind.startswith("hand_"):
             n = kind[-1]
             o, a = s.arm_axis(n)
             t = (P - o) @ a - s.upper - s.fore
             h = s.hand
-            thumb = step(0.36 * h, 0.44 * h, P[:, 2] - o[2]) * step(0.2 * h, 0.4 * h, t) * (1 - step(1.15 * h, 1.3 * h, t))
-            k = step(0.80 * h, 1.04 * h, t) * (1 - thumb)
-            m = step(1.32 * h, 1.52 * h, t) * (1 - thumb)
-            add("hand_" + n, 1 - k)
-            add("fk_" + n, k * (1 - m))
-            add("fm_" + n, k * m)
+            z = P[:, 2] - o[2]
+            # 拇指：手掌侧前方那一条，越往下越往外
+            thumb = step(-0.03 * h, 0.06 * h, z - 0.20 * h - 0.42 * np.clip(t - 0.16 * h, 0, 0.5 * h)) * step(0.10 * h, 0.34 * h, t) * (1 - step(1.02 * h, 1.10 * h, t))
+            thumb = np.where((t > 0.80 * h) & (z < 0.45 * h), 0.0, thumb)
+            tip = step(0.48 * h, 0.72 * h, t)
+            k = step(0.80 * h, 1.02 * h, t) * (1 - thumb)
+            m = step(1.28 * h, 1.50 * h, t)
+            index = step(0.17 * h, 0.235 * h, z)
+            add("hand_" + n, (1 - k) * (1 - thumb))
+            add("ta_" + n, thumb * (1 - tip))
+            add("tb_" + n, thumb * tip)
+            add("fk_" + n, k * (1 - m) * (1 - index))
+            add("fm_" + n, k * m * (1 - index))
+            add("fi_" + n, k * (1 - m) * index)
+            add("fj_" + n, k * m * index)
         elif kind.startswith("fore_"):
-            add("el_" + kind[-1], one)
+            add("tw_" + kind[-1], one)
         elif kind.startswith("foot_"):
-            add("an_" + kind[-1], one)
+            n = kind[-1]
+            toe = step(-0.11 * s.foot, 0.10 * s.foot, P[:, 2] - s.J["ft_" + n][2])
+            add("an_" + n, 1 - toe)
+            add("ft_" + n, toe)
         elif kind.startswith("arm_"):
             arm(kind[-1], one)
         elif kind.startswith("leg_"):
@@ -268,6 +320,8 @@ class Body:
                 w = step(-0.022, 0.030, tor - da) * step(-0.02, 0.03, t + 0.02)
                 w = np.where((t > s.upper * 0.75) & (P[:, 1] > s.hip_y + 0.03) & (da < 0.03), 1.0, w)
                 w = w * step(s.hip_y - 0.02, s.hip_y + 0.05, P[:, 1])
+                # 袖口在胯骨下头，又往外张一圈：别让它跟着身子走（一抬手就拉出尖刺）
+                w = np.where((t > s.upper * 1.35) & (da < 0.03 + 0.05 * step(s.upper * 1.35, s.upper * 1.7, t)) & (np.abs(P[:, 0]) > np.abs(o[0] + a[0] * t) - 0.040 * s.H), 1.0, w)
                 w = np.where((P[:, 0] > 0) == (n == "l"), w, 0)
                 arm(n, w * one)
                 rest = rest * (1 - w)
@@ -279,21 +333,26 @@ class Body:
             leg("r", 1 - side)
         elif kind == "skirt":
             left = torso(one)
-            s._hem(P, left, add, 0.92)
+            s._hem(P, left, add, True)
         tot = sum(W.values())
         names = list(W)
         return names, np.stack([W[k] / np.maximum(tot, 1e-6) for k in names], 1)
 
-    def _hem(s, P, left, add, most=0.80):
-        """盖过胯的下摆、裙子：越往下越跟着腿走，过了膝盖再跟一点小腿。"""
-        dn = step(-0.02 * s.H, 0.17 * s.H, s.hip_y - P[:, 1]) * most
-        sd = step(-0.05 * s.H, 0.05 * s.H, P[:, 0])
-        o = s.J["kn_l"][1]
-        kn = step(-0.02 * s.H, 0.20 * s.H, o - P[:, 1]) * 0.55
-        add("hips", left * (1 - dn))
+    def _hem(s, P, left, add, skirt=False):
+        """盖过胯的下摆、裙子。胯到大腿这一段和底下的腿用同一套权重（胯、半角、大腿），
+        坐下、蹲下的时候布才不会被大腿顶穿；左右两条腿之间慢慢过渡，过了膝盖再跟一点小腿。"""
+        wide = (0.036 if skirt else 0.022) * s.H
+        sd = step(-wide, wide, P[:, 0])
+        kn = step(-0.03 * s.H, 0.10 * s.H, s.J["kn_l"][1] - P[:, 1]) * 0.86
         for n, w in (("l", sd), ("r", 1 - sd)):
-            add("th_" + n, left * dn * w * (1 - kn))
-            add("kn_" + n, left * dn * w * kn)
+            o, a = s.leg_axis(n)
+            up = step(-0.17 * s.thigh, 0.22 * s.thigh, (P - o) @ a)
+            m = left * w
+            add("hips", m * np.clip(1 - 2 * up, 0, 1))
+            add("hb_" + n, m * (1 - np.abs(2 * up - 1)))
+            lo = m * np.clip(2 * up - 1, 0, 1)
+            add("th_" + n, lo * (1 - kn))
+            add("kn_" + n, lo * kn)
 
 
 def _two(a, b, c, ra, rb, rc, k):

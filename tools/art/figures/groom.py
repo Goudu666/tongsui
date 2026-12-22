@@ -826,8 +826,9 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0):
-    """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。"""
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None):
+    """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。
+    rise 偏分的那条线（度）：沿着发际线起几束，先往上立一下再往两边倒，盖住露出来的发根。"""
     g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
     r = g.r
@@ -842,6 +843,10 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0):
     g.borrow([k for k in BOY if k >= 67], bend, split=0, stray=0, ao=.8, cut=cut)
     # 头顶正中原来是个凹口，两边鼓成两个包；几束短的横过去盖上，顺便支出一点，剪影不圆
     crown(g, ((150, .20), (180, .24), (212, .20), (118, .17), (242, .17)), (.17, .20, .26, .35, .36, .32))
+    for a in (-34, -20, -7, 6, 17, 27, 40) if rise is not None else ():
+        q = 1 if a > rise else -1
+        f, z = front - 3 - .12 * abs(a - rise), abs(a - rise)
+        g.lock(g.path([(a, f, .02), (a + 5 * q, f + 9, .10), (a + 20 * q, f + 9, .19), (a + 37 * q, f - 4, .20), (a + 48 * q, f - 21 - .25 * z, .16), (a + 52 * q, f - 33 - .3 * z, .13)], clear=.05), .13, thick=.36, root=.40, belly=.42, tip=.70, layer=.75, split=2, stray=1, spread=.4)
     return g.done()
 
 

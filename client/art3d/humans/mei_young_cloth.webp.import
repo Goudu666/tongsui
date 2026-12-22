@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6li3e5whnnl"
-path="res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.ctex"
+path.bptc="res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.bptc.ctex"
+path.astc="res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art3d/humans/mei_young_cloth.webp"
-dest_files=["res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.ctex"]
+dest_files=["res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.bptc.ctex", "res://.godot/imported/mei_young_cloth.webp-4d1b3689923e5eb9ff226d34dd631c05.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

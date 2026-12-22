@@ -409,7 +409,7 @@ func _bulbs() -> void:
 			cyl("lamp", p - Vector3(0, 0.22, 0), 0.03, 0.035, 0.1, 8)
 	# 光：几个灯泡底下各一盏（早上天刚亮也开着一点）
 	for lx in [6.2, 10.6]:
-		_add_lamp(Vector3(lx, 2.2, z), Color(1.0, 0.78, 0.5), 5.5, 1.4, 0.3)
+		_add_lamp(Vector3(lx, 2.2, z), Color(1.0, 0.78, 0.5), 6.4, 1.6, 0.3)
 
 
 func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D) -> MeshInstance3D:

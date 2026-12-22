@@ -472,26 +472,32 @@ func _fingers() -> void:
 
 ## 五根手指各弯各的（新底模）。a：食指 [根, 尖, 张开]；b：中、无、小 [根, 尖]；c：拇指 [收拢, 弯]。
 ## 松着的手从食指到小指一根比一根弯得多；攥紧了就齐了。末节跟着中节弯三分之二（同一根腱拉着）
+## 底模是张着手绑的，食指到小指岔开三十五度；松着的手只岔十来度，差的在这里收回来（弧度，正的往拇指那边）
+const CLOSE := {"index": -0.17, "middle": 0.09, "ring": 0.27, "pinky": 0.37}
 const CASCADE := {"middle": Vector3(-0.09, -0.06, 0.10), "ring": Vector3(0.02, 0.03, -0.35), "pinky": Vector3(0.12, 0.05, -1.0)}
 
 func _five(n: String, sg: float, a: Vector3, b: Vector3, c: Vector3) -> void:
 	var loose := 1.0 - smoothstep(0.9, 1.4, b.x)
 	var drift := 0.018 * sin(_t * 0.7 + _seed + sg)   # 手指也不是钉死的
-	_finger("index", n, sg, a.x + drift, a.y, a.z)
+	var fan := smoothstep(0.06, 0.14, a.z)            # 招手、摊开手才岔开；捏东西的食指照解出来的角度，不动它
+	_finger("index", n, sg, a.x + drift, a.y, a.z, CLOSE.index * (1.0 - fan))
+	fan *= 1.0 - smoothstep(0.3, 0.8, b.x)
 	for k: String in CASCADE:
 		var q: Vector3 = CASCADE[k]
-		_finger(k, n, sg, b.x + q.x * loose + drift * (1.0 + q.x * 6.0), b.y + q.y * loose, a.z * q.z)
+		_finger(k, n, sg, b.x + q.x * loose + drift * (1.0 + q.x * 6.0), b.y + q.y * loose, a.z * q.z, float(CLOSE[k]) * (1.0 - fan))
 	(j["thumb1_" + n] as Node3D).rotation = Vector3(c.x * 0.45, -sg * c.x, 0)
 	(j["thumb2_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
 	if j.has("thumb3_" + n):
 		(j["thumb3_" + n] as Node3D).rotation = Vector3(c.y * 0.5, 0, -sg * c.y * 0.6)
 
 
-func _finger(k: String, n: String, sg: float, root_: float, mid: float, open: float) -> void:
-	(j[k + "1_" + n] as Node3D).rotation = Vector3(-open, 0, -sg * root_)
-	(j[k + "2_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid)
+func _finger(k: String, n: String, sg: float, root_: float, mid: float, open: float, close: float) -> void:
+	# 先并拢再弯，后两节也绕并拢以后的那根轴弯：不然小指一弯就往外撇
+	var c := Basis(Vector3.RIGHT, -close)
+	(j[k + "1_" + n] as Node3D).basis = Basis.from_euler(Vector3(-open, 0, -sg * root_)) * c
+	(j[k + "2_" + n] as Node3D).basis = c.inverse() * Basis(Vector3.BACK, -sg * mid) * c
 	if j.has(k + "3_" + n):
-		(j[k + "3_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid * 0.66)
+		(j[k + "3_" + n] as Node3D).basis = c.inverse() * Basis(Vector3.BACK, -sg * mid * 0.66) * c
 
 
 # ======================================================================

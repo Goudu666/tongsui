@@ -256,7 +256,8 @@ func _wholesale(x0: float, x1: float) -> void:
 	for px in [x0 + 0.2, x1 - 0.2]:  # 中间不立柱子：卸货的人（haul_dock 19 米）就站在那儿
 		for pz in [BZ - 0.1, -7.5]:
 			cyl("metal", Vector3(px, 0.0, pz), 0.06, 0.06, top + (0.0 if pz > -1.0 else 0.6), 8)
-	Kit.box_into(_tool("iron"), Vector3(x1 - x0 + 0.6, 0.05, 7.8), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(4.5)), Vector3((x0 + x1) / 2.0, top + 0.3, -3.8)))
+	# 棚顶不投影：不然整个棚子底下是一块黑
+	Kit.box_into(_tool(ns("iron")), Vector3(x1 - x0 + 0.6, 0.05, 7.8), Transform3D(Basis(Vector3.RIGHT, deg_to_rad(4.5)), Vector3((x0 + x1) / 2.0, top + 0.3, -3.8)))
 	bx("metal", x0 - 0.3, x1 + 0.3, top - 0.12, top, BZ - 0.16, BZ - 0.04)
 	# 横梁上挂的牌子
 	bx("sign_red", (x0 + x1) / 2.0 - 1.1, (x0 + x1) / 2.0 + 1.1, top - 0.62, top - 0.15, BZ - 0.12, BZ - 0.08)
@@ -266,7 +267,17 @@ func _wholesale(x0: float, x1: float) -> void:
 	_dry(Vector3(x0, -0.05, -7.6), Vector3(x1, top - 0.2, BZ - 0.2))
 	# 卡车：倒着进来，车厢门开着，车头在后头
 	var tx := x0 + 4.2
-	bx("truck", tx - 1.2, tx + 1.2, 0.75, 3.1, -6.6, -2.4)
+	bx("truck", tx - 1.2, tx - 1.14, 0.75, 3.1, -6.6, -2.4)
+	bx("truck", tx + 1.14, tx + 1.2, 0.75, 3.1, -6.6, -2.4)
+	bx("truck", tx - 1.2, tx + 1.2, 3.04, 3.1, -6.6, -2.4)
+	bx("wood", tx - 1.14, tx + 1.14, 0.75, 0.8, -6.6, -2.4)
+	bx("metal", tx - 1.14, tx + 1.14, 0.8, 3.04, -3.7, -3.66)
+	# 两扇厢门往外敞着，门上两根锁杆
+	for sd in [-1.0, 1.0]:
+		var dx: float = tx + sd * 1.72
+		bx("truck", dx - 0.52, dx + 0.52, 0.78, 3.06, -2.42, -2.37)
+		for rod in [-0.2, 0.2]:
+			bx("chrome", dx + rod - 0.018, dx + rod + 0.018, 0.82, 3.02, -2.37, -2.34)
 	bx("metal", tx - 1.15, tx + 1.15, 0.45, 0.75, -6.6, -2.4)
 	bx("truck", tx - 1.1, tx + 1.1, 0.75, 2.6, -8.7, -6.7)
 	bx("glass", tx - 1.0, tx + 1.0, 1.75, 2.45, -6.72, -6.68)
@@ -275,8 +286,8 @@ func _wholesale(x0: float, x1: float) -> void:
 			_ring_b("rubber", Vector3(wx, 0.45, wz), 0.42, 0.13, Basis(Vector3.UP, PI / 2.0))
 	# 车厢里码的箱子（门开着看得见）
 	for kx in 4:
-		for ky in 4:
-			bx("cardboard", tx - 1.05 + kx * 0.52, tx - 0.57 + kx * 0.52, 0.78 + ky * 0.52, 1.26 + ky * 0.52, -2.95, -2.45, Color(1.0, 1.0, 1.0).darkened(_rng.randf() * 0.15))
+		for ky in [4, 3, 4, 2][kx]:
+			_carton(tx - 1.05 + kx * 0.52, tx - 0.57 + kx * 0.52, 0.8 + ky * 0.52, 1.28 + ky * 0.52, -3.2, -2.7, Color(1.0, 1.0, 1.0).darkened(_rng.randf() * 0.15))
 	# 棚子两头纸箱码到顶、一溜塑料筐
 	for side in [[x0 + 0.4, x0 + 2.4], [x1 - 2.4, x1 - 0.4]]:
 		var a: float = side[0]
@@ -284,7 +295,7 @@ func _wholesale(x0: float, x1: float) -> void:
 		while cx < float(side[1]) - 0.3:
 			var hh := _rng.randi_range(4, 7)
 			for ky in hh:
-				bx("cardboard", cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.2, Color.WHITE.darkened(_rng.randf() * 0.18))
+				_carton(cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.2, Color.WHITE.darkened(_rng.randf() * 0.18))
 			cx += 0.52
 	var crx := x0 + 0.6
 	while crx < x1 - 0.6:
@@ -300,6 +311,15 @@ func _wholesale(x0: float, x1: float) -> void:
 	_ring_b("rubber", Vector3(x1 - 3.25, 0.12, -1.65), 0.12, 0.03, Basis(Vector3.UP, PI / 2.0))
 	_ring_b("rubber", Vector3(x1 - 2.75, 0.12, -1.65), 0.12, 0.03, Basis(Vector3.UP, PI / 2.0))
 	_add_lamp(Vector3((x0 + x1) / 2.0, top - 0.4, -2.5), Color(0.95, 0.95, 1.0), 8.0, 1.6, 0.2)
+
+
+## 一只纸箱：正面一道封箱胶带、一块印的字条
+func _carton(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color) -> void:
+	bx("cardboard", x0, x1, y0, y1, z0, z1, col)
+	var cx := (x0 + x1) * 0.5
+	bx("tarp", cx - 0.03, cx + 0.03, y0, y1, z1, z1 + 0.004, Color("#d9b978"))
+	if _rng.randf() < 0.6:
+		bx("tarp", x0 + 0.05, x0 + 0.17, y0 + 0.08, y0 + 0.2, z1 + 0.001, z1 + 0.005, [Color("#c9473c"), Color("#3f8a5a"), Color("#3f6b9a")][_rng.randi() % 3])
 
 
 ## 叉车：中年起有（批发棚子的老板：「现在卸货有叉车了」）
@@ -409,7 +429,7 @@ func _bulbs() -> void:
 			cyl("lamp", p - Vector3(0, 0.22, 0), 0.03, 0.035, 0.1, 8)
 	# 光：几个灯泡底下各一盏（早上天刚亮也开着一点）
 	for lx in [6.2, 10.6]:
-		_add_lamp(Vector3(lx, 2.2, z), Color(1.0, 0.78, 0.5), 5.5, 1.4, 0.3)
+		_add_lamp(Vector3(lx, 2.2, z), Color(1.0, 0.78, 0.5), 6.4, 1.6, 0.3)
 
 
 func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D) -> MeshInstance3D:

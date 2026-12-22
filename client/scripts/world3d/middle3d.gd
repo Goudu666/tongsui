@@ -68,6 +68,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_radio_room()
 	_field()
 	_shed(23.3, 28.6)
+	_living()
 	_background()
 	_commit(self)
 	_facade()
@@ -266,9 +267,9 @@ func _classroom() -> void:
 	bx("terrazzo", B0, R1, -0.02, 0.006, BACK, BZ + 0.05)
 	bx("wall_white", x0, x1, 0.0, 3.0, BACK - 0.25, BACK)
 	bx("wain", x0, x1, 0.0, 1.05, BACK, BACK + 0.015)
-	bx("wall_white", x0 - 0.2, x0, 0.0, 3.0, BACK, BZ - 0.1)
-	bx("wain", x0, x0 + 0.015, 0.0, 1.05, BACK, BZ - 0.1)
-	bx("concrete", B0, B1, 2.98, 3.12, -10.0, BZ - 0.1)
+	bx(ns("wall_white"), x0 - 0.2, x0, 0.0, 3.0, BACK, BZ - 0.1)
+	bx(ns("wain"), x0, x0 + 0.015, 0.0, 1.05, BACK, BZ - 0.1)
+	bx(ns("concrete"), B0, B1, 2.98, 3.12, -10.0, BZ - 0.1)
 	# 楼门那段：实墙、门洞里是楼梯间（暗）、门口三级台阶
 	bx("wall_white", B0, x0, 0.0, 3.0, -10.0, BZ - 0.3)
 	bx("sign_ink", 6.98, 7.78, 0.0, 2.35, BZ - 0.31, BZ - 0.29)
@@ -340,6 +341,17 @@ func _classroom() -> void:
 		_class_lamps.append(l)
 
 
+## 过日子的东西（道具库的件，docs/STAGE3D.md）
+func _living() -> void:
+	prop("scooter", Vector3(3.35, 0.0, -2.3), 1.2)
+	prop("snake_plant", Vector3(8.35, 0.0, BZ - 0.4), 0.3)
+	prop("water_cooler", Vector3(14.95, 0.0, -3.9), -0.5)
+	prop("pothos", Vector3(17.35, 0.77, -1.05), 0.2, 0.8)
+	prop("guitar", Vector3(15.75, 0.0, -3.2), 0.3)
+	prop("trash_bins", Vector3(18.75, 0.0, -1.2), 0.1)
+	prop("noodle_boxes", Vector3(1.35, 0.0, -0.75), 0.3)
+
+
 ## 一张两人课桌 + 两把椅子，at 是桌子中心（地面）
 func _desk(at: Vector3, bag_col: Color) -> void:
 	var w := 1.1
@@ -390,17 +402,17 @@ func _radio_room() -> void:
 	var rb := -3.6
 	var top := 3.15
 	bx("wall_pink", x0, x1, 0.0, top, rb - 0.2, rb)
-	bx("wall_pink", x0 - 0.3, x0, 0.0, top, rb, BZ - 0.1)
+	bx(ns("wall_pink"), x0 - 0.3, x0, 0.0, top, rb, BZ - 0.1)
 	bx("wall_pink", x1, x1 + 0.2, 0.0, top, rb - 0.2, BZ - 0.1)
 	bx("wain", x0, x1, 0.0, 0.8, rb, rb + 0.015)
 	# 屋顶：平顶、压顶、女儿墙
-	bx("concrete", B1 - 0.1, R1, top, top + 0.18, rb - 0.2, BZ + 0.05)
-	bx("school_plaster", B1 - 0.1, R1, top + 0.18, top + 0.55, BZ - 0.1, BZ + 0.05)
-	bx("concrete", B1 - 0.15, R1 + 0.05, top + 0.55, top + 0.62, BZ - 0.12, BZ + 0.08)
+	bx(ns("concrete"), B1 - 0.1, R1, top, top + 0.18, rb - 0.2, BZ + 0.05)
+	bx(ns("school_plaster"), B1 - 0.1, R1, top + 0.18, top + 0.55, BZ - 0.1, BZ + 0.05)
+	bx(ns("concrete"), B1 - 0.15, R1 + 0.05, top + 0.55, top + 0.62, BZ - 0.12, BZ + 0.08)
 	bx("school_plaster", R1 - 0.15, R1, top + 0.18, top + 0.55, rb - 0.2, BZ)
 	# 门口两边的柱子
 	for p in [[B1 - 0.05, B1 + 0.2], [R1 - 0.25, R1]]:
-		bx("tile_gate", p[0], p[1], 0.0, top, BZ - 0.3, BZ + 0.02)
+		bx(ns("tile_gate"), p[0], p[1], 0.0, top, BZ - 0.3, BZ + 0.02)
 	# 后墙：隔音泡沫板、「广播站」红牌、磁带架
 	bx("foam", x0 + 0.15, x0 + 1.4, 1.0, 2.4, rb, rb + 0.04)
 	bx("sign_red", 16.2, 17.4, 2.55, 2.85, rb, rb + 0.04)
@@ -615,11 +627,12 @@ func _dusty_bike(at: Vector3) -> void:
 
 func _facade() -> void:
 	_begin()
-	_house_front("school_plaster", B0, B1, FLOOR_H, 2, BZ, -10.0, "frame_blue", 1.45, 1.15)
+	# 楼上的墙和梁不投影（ns）：太阳要照得进一层的教室
+	_house_front(ns("school_plaster"), B0, B1, FLOOR_H, 2, BZ, -10.0, "frame_blue", 1.45, 1.15)
 	# 一层：前面的梁、柱子（贴同样的料）
-	bx("school_plaster", B0, B1, 2.75, FLOOR_H, BZ - 0.3, BZ)
+	bx(ns("school_plaster"), B0, B1, 2.75, FLOOR_H, BZ - 0.3, BZ)
 	for p in [[B0, B0 + 0.3], [8.0 - 0.2, 8.05], [B1 - 0.25, B1]]:
-		bx("school_plaster", p[0], p[1], 0.0, 2.75, BZ - 0.35, BZ)
+		bx(ns("school_plaster"), p[0], p[1], 0.0, 2.75, BZ - 0.35, BZ)
 	# 一层后半截（教室后墙以后）实心
 	bx("school_plaster", B0, B1, 0.0, FLOOR_H, -10.0, BACK - 0.25)
 	# 楼头山墙：往操场那边

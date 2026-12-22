@@ -44,8 +44,8 @@ var _theatre: PuppetShow
 ## 三楼的专用花色。地板革只跟着 floor_rich 铺，走廊、普通人家各露自己的地面。
 const INDOOR := preload("res://shaders/3d/indoor.gdshader")
 const FINISHES := {
-	"wall_white": [0, "#eed8af", 0.94],
-	"wall_hall": [0, "#d1be9e", 0.96],
+	"wall_white": [0, "#f2e4c8", 0.94],
+	"wall_hall": [0, "#e0d3ba", 0.96],
 	"wain": [1, "#58947f", 0.58],
 	"wain_hall": [1, "#4d7f78", 0.64],
 	"floor_home": [2, "#88715c", 0.76],

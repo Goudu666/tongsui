@@ -1,7 +1,9 @@
-"""衣服、鞋。每个函数往 Fig 上加几块，尺寸都从 Body 推，换个人自己合身。"""
+"""衣服、鞋。每个函数往 Fig 上加几块，尺寸都从 Body 推，换个人自己合身。
+
+衣褶不在这里捏：两档明暗看不出几毫米的起伏，褶子是 folds.py 贴上去的影子片。"""
 import numpy as np
 
-from sdf import Loft, V, blob, cone, crease, smax, smin, step, unit
+from sdf import Loft, V, blob, cone, smax, smin, step, unit
 
 
 def box(b, x, y0, y1, z=0.30):
@@ -65,33 +67,7 @@ def knit(pitch=0.0125):
     return lambda v: 100 + np.arctan2(v[:, 0], v[:, 2] + 0.06) * 0.13 / pitch
 
 
-def creases(g, solid, lines, slot="ink", width=0.0045, kind="top"):
-    """画上去的衣褶：两头收尖的一笔。lines：[[(x, y), (x, y), …], …]（米，从正面投）。"""
-    for q in lines:
-        g.seam(solid, q, width, slot, kind, 0.0012, taper=True)
-
-
-def sleeve_folds(b, n, amp=0.006):
-    """肘弯里两道、袖口上头一道。"""
-    o, a = b.arm_axis(n)
-    r = b.arm_r * 1.7
-    sg = 1 if n == "l" else -1
-    z = V(0, 0, 1)
-    side = np.cross(a, z)
-
-    def f(P):
-        e = o + a * b.upper
-        d = crease(P, e + z * r - side * r - a * 0.035, e + z * r + side * r + a * 0.012, 0.016, amp)
-        d += crease(P, e + z * r * 1.1 + side * r + a * 0.055, e + z * r - side * r * 0.6 + a * 0.028, 0.014, amp * 0.8)
-        w = o + a * (b.upper + b.fore * 0.72)
-        d += crease(P, w + z * r - side * r, w + z * r * 0.8 + side * r + a * 0.022, 0.013, amp * 0.7)
-        s = o + a * 0.03
-        d += crease(P, s + z * r * 1.4 - side * r * 1.3 + a * 0.05, s + z * r * 1.3 + side * r * 0.8 + a * 0.012, 0.018, amp * 0.8)
-        return d
-    return f
-
-
-def jacket_solid(b, ease, hem, sleeve, folds=0.006, keys=None, shoulder=0.0, k=0.030):
+def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
     """一件外套的实心体：身子 + 两只袖子。hem 是下摆在躯干上的高度（0 是胯）。"""
     if keys is None and hem < 0.0:
         # 下摆盖过胯：躯干自己在裆那儿收窄，衣服不收
@@ -102,13 +78,10 @@ def jacket_solid(b, ease, hem, sleeve, folds=0.006, keys=None, shoulder=0.0, k=0
     arms = [b.arm(n, sleeve) for n in "lr"]
     # 从颈根斜到肩头的一条：肩线是一道直斜坡，不是两个球
     pads = [cone(V(sg * b.hr * 0.30, b.sh_y + 0.020 * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
-    fold = [sleeve_folds(b, n, folds) for n in "lr"] if folds else []
 
     def f(P):
         d = np.maximum(tor(P), b.y(hem) - P[:, 1])      # 只裁身子，短外套的袖子还是长的
         arm = np.minimum(arms[0](P), arms[1](P))
-        for q in fold:
-            arm = arm + q(P)
         d = smin(d, arm, k)
         for q in pads:
             d = smin(d, q(P), 0.035)
@@ -194,29 +167,13 @@ def buttons(g, solid, pts, r=0.006, slot="metal", kind="top"):
 
 
 # ---------------------------------------------------------------- 下身
-def trousers(g, prof, slot="bottom", top_=0.30, tris=2600, ease=0.011, crease_=True, folds=0.006, cuff=None, res=0.0055):
+def trousers(g, prof, slot="bottom", top_=0.30, tris=2600, ease=0.011, cuff=None, res=0.0055):
     b = g.b
     pel = b.torso(lambda v: ease)
     legs = {n: b.leg(n, prof) for n in "lr"}
 
     def f(P):
         a, c = legs["l"](P), legs["r"](P)
-        if folds:
-            for n, d in (("l", 0), ("r", 1)):
-                o, ax = b.leg_axis(n)
-                r = b.leg_r * 1.4
-                kn = o + ax * b.thigh
-                an = o + ax * (b.thigh + b.shin)
-                sg = 1 if n == "l" else -1
-                q = crease(P, kn + V(-sg * r, 0.03, r * 0.8), kn + V(sg * r, -0.012, r), 0.018, folds)
-                q = q + crease(P, kn + V(sg * r, -0.05, r * 0.9), kn + V(-sg * r * 0.5, -0.028, r), 0.015, folds * 0.8)
-                q = q + crease(P, an + V(-sg * r, 0.075, r), an + V(sg * r, 0.05, r), 0.015, folds)
-                q = q + crease(P, an + V(sg * r, 0.115, r * 0.8), an + V(-sg * r, 0.095, r), 0.014, folds * 0.8)
-                q = q + crease(P, V(sg * 0.012, b.hip_y - 0.045 * b.H, 0.09), V(sg * b.hips * 1.0, b.hip_y - 0.012 * b.H, 0.05), 0.017, folds * 0.9)
-                if d == 0:
-                    a = a + q
-                else:
-                    c = c + q
         d = smin(a, c, 0.012)
         p = np.maximum(pel(P), P[:, 1] - b.y(top_))
         d = smin(d, np.maximum(p, b.y(-0.24) - P[:, 1]), 0.028)

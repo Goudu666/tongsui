@@ -53,7 +53,7 @@ func _init() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_camera.environment = env
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-34, 38, 0)
+	sun.rotation_degrees = Vector3(-36, -38, 0)
 	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true

@@ -12,8 +12,7 @@ extends "res://scripts/world3d/street3d.gd"
 ## 所以楼顶和街上是一个质感。会动的（床单、鸽子、河面、云）是单独的节点，title3d.gd 每帧推。
 
 const CLOTH_WAVE := preload("res://shaders/3d/cloth_wave.gdshader")
-const WATER := preload("res://shaders/3d/title_water.gdshader")
-const CLOUD := preload("res://shaders/3d/title_cloud.gdshader")
+const WATER := preload("res://shaders/3d/river_water.gdshader")
 
 const PH := 0.62          ## 女儿墙压顶的上沿（人坐的高度）
 const PT := 0.13          ## 女儿墙半厚
@@ -29,7 +28,6 @@ var sheets: Array = []    ## 晾的东西：MeshInstance3D（cloth_wave 材质�
 var birds: Array = []     ## [Node3D, 绕圈半径, 相位, 高, 速度, 翅膀两片]
 var perched: Array = []   ## 墙头的鸽子：[Node3D, 相位]
 var water: MeshInstance3D
-var clouds: Array = []
 var kite: Node3D           ## 河边有人放风筝：风一阵一阵，风筝跟着摆
 var _kite_line: MeshInstance3D
 var _t := 0.0
@@ -54,6 +52,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_bags()
 	_coop()
 	_laundry_poles()
+	_living()
 	_neighbors()
 	_riverside()
 	_bridge()
@@ -64,7 +63,6 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_pigeons()
 	_flock()
 	_water()
-	_clouds()
 	_kite()
 	# 楼下街边、对面楼上的两棵树探上来（风吹着晃）
 	_tree(Vector3(-13.0, STREET_Y - 0.3, -19.0), 1.25, "willow")
@@ -105,6 +103,13 @@ func _commit_lofts() -> void:
 
 ## 材质：楼顶自己的几种先找，其余照街上的
 func _mat(key: String) -> Material:
+	if key.begins_with("far"):
+		# 对岸的剪影：平涂，不吃光；颜色 set_sky 按天色给（far 楼身、fars 背光那面、farw 亮着的窗）
+		if not _mats.has(key):
+			var flat := StandardMaterial3D.new()
+			flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_mats[key] = flat
+		return _mats[key]
 	if not ROOF_MATS.has(key):
 		return super._mat(key)
 	if _mats.has(key):
@@ -325,6 +330,17 @@ func _coop() -> void:
 		Kit.loft_into(_loft("sign_red"), [[ty - 0.02, 0.079, 0.079], [ty + 0.02, 0.079, 0.079]], 14, false, false, mx)
 
 
+## 楼顶上过日子的东西：花盆、马扎、鸟笼、墙头的猫（道具库的件，docs/STAGE3D.md）
+func _living() -> void:
+	prop("pots_row", Vector3(-0.1, 0.0, 0.42))
+	prop("pot_flower", Vector3(0.62, 0.0, 0.42), 0.4)
+	prop("cat_sit", Vector3(3.78, PH, 0.0), -0.35)
+	prop("pothos", Vector3(4.86, 0.0, 1.12), 0.3)
+	prop("stool", Vector3(-2.4, 0.0, 1.15), 0.5)
+	prop("crates", Vector3(6.35, 0.0, 0.55), -0.15)
+	prop("bucket_mop", Vector3(-4.6, 0.0, 0.5), 0.2)
+
+
 func _laundry_poles() -> void:
 	for x in [-10.6, -3.9]:
 		cyl("metal", Vector3(x, 0, 1.7), 0.03, 0.03, 2.05, 6)
@@ -491,7 +507,10 @@ func _far_city() -> void:
 	# 三排楼：[离河堤多远, 缩多少, 最少几层, 最多几层]
 	# [离河堤多远, 缩多少, 最少几层, 最多几层, 偶尔冒出来的高楼几层, 冒出来的几率]
 	var rows := [[RIVER_FAR - 16.0, 0.55, 2, 5, 8, 0.1], [RIVER_FAR - 60.0, 0.55, 4, 7, 12, 0.16], [RIVER_FAR - 140.0, 0.6, 5, 9, 18, 0.16]]
-	for row in rows:
+	for ri in rows.size():
+		var row: Array = rows[ri]
+		var body := "far%d" % ri
+		var dark := "fars%d" % ri
 		var bz: float = row[0]
 		var k: float = row[1]
 		var x := -330.0 + _rng.randf() * 10.0
@@ -503,13 +522,17 @@ func _far_city() -> void:
 				w *= 0.6
 			var fh := 2.9 * k
 			var h := floors * fh
-			var key: String = ["plaster_far", "brick_grey", "plaster_far", "concrete"][_rng.randi() % 4]
+			var key := body
 			bx(key, x, x + w, y0, y0 + h, bz - 12.0 * k, bz)
 			for f in floors:
 				var wx := x + 0.7 * k
 				while wx < x + w - 1.3 * k:
-					bx("glass_far", wx, wx + 1.0 * k, y0 + f * fh + 0.9 * k, y0 + f * fh + 2.1 * k, bz, bz + 0.05, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+					# 只画亮着的那几扇，一片楼才不花
+					if _rng.randf() < 0.3:
+						bx("farw%d" % ri, wx, wx + 1.0 * k, y0 + f * fh + 0.9 * k, y0 + f * fh + 2.1 * k, bz, bz + 0.05)
 					wx += 1.8 * k
+			# 右边一条背光面：一栋楼两块颜色
+			bx(dark, x + w * 0.74, x + w, y0, y0 + h, bz, bz + 0.03)
 			var top := y0 + h
 			var d := 12.0 * k
 			var roll := _rng.randf()
@@ -518,7 +541,7 @@ func _far_city() -> void:
 				var pitch := 0.55
 				var half := d * 0.5 / cos(pitch) + 0.2
 				for sgn in [-1.0, 1.0]:
-					bc("tiles", Vector3(x + w * 0.5, top + tan(pitch) * d * 0.25, bz - d * 0.5 + sgn * d * 0.25), Vector3(w + 0.4, 0.18, half), 0.0, sgn * pitch)
+					bc(dark, Vector3(x + w * 0.5, top + tan(pitch) * d * 0.25, bz - d * 0.5 + sgn * d * 0.25), Vector3(w + 0.4, 0.18, half), 0.0, sgn * pitch)
 			elif floors >= 6 and roll < 0.35:
 				# 退台：顶上两三层收进去一截
 				var inset := w * _rng.randf_range(0.18, 0.3)
@@ -529,11 +552,11 @@ func _far_city() -> void:
 				# 楼顶的小屋 / 水箱
 				var hx := x + w * _rng.randf_range(0.15, 0.6)
 				var hw := minf(w * 0.3, _rng.randf_range(2.0, 4.0) * k)
-				bx("concrete", hx, hx + hw, top, top + _rng.randf_range(1.4, 2.6) * k, bz - d * 0.7, bz - d * 0.3)
+				bx(dark, hx, hx + hw, top, top + _rng.randf_range(1.4, 2.6) * k, bz - d * 0.7, bz - d * 0.3)
 			if _rng.randf() < 0.3:
 				# 天线 / 避雷针
 				var axp := x + w * _rng.randf_range(0.2, 0.8)
-				tube("metal", PackedVector3Array([Vector3(axp, top, bz - d * 0.5), Vector3(axp, top + _rng.randf_range(2.5, 5.0) * k, bz - d * 0.5)]), 0.12 * k, 3)
+				tube(dark, PackedVector3Array([Vector3(axp, top, bz - d * 0.5), Vector3(axp, top + _rng.randf_range(2.5, 5.0) * k, bz - d * 0.5)]), 0.12 * k, 3)
 			if floors > 11 and _rng.randf() < 0.6:
 				# 高楼楼顶的红灯
 				bc("lantern", Vector3(x + w * 0.5, top + 0.4, bz - 3.0), Vector3(0.5, 0.5, 0.5))
@@ -543,26 +566,26 @@ func _far_city() -> void:
 	var fx := -95.0
 	for i in 7:
 		var x0 := fx + i * 5.0
-		bx("brick_grey", x0, x0 + 4.9, y0, y0 + 4.2, fz - 22.0, fz)
-		bc("tiles", Vector3(x0 + 2.45, y0 + 5.1, fz - 11.0), Vector3(4.9, 0.16, 22.0), 0.0, 0.0)
-		bc("glass_far", Vector3(x0 + 4.1, y0 + 4.9, fz - 11.0), Vector3(0.12, 1.7, 21.0), 0.0, 0.0, Color(0.9, 0.9, 0.2))
+		bx("far0", x0, x0 + 4.9, y0, y0 + 4.2, fz - 22.0, fz)
+		bc("fars0", Vector3(x0 + 2.45, y0 + 5.1, fz - 11.0), Vector3(4.9, 0.16, 22.0), 0.0, 0.0)
+		bc("farw0", Vector3(x0 + 4.1, y0 + 4.9, fz - 11.0), Vector3(0.12, 1.7, 21.0))
 	for p in [Vector3(-52.0, y0, fz - 16.0), Vector3(-118.0, y0, fz - 40.0)]:
-		cyl("brick_dark", p, 1.5, 0.9, 30.0, 12)
+		cyl("fars0", p, 1.5, 0.9, 30.0, 12)
 		for k2 in 3:
-			cyl("concrete", p + Vector3(0, 21.0 + k2 * 3.0, 0), 1.08 - k2 * 0.06, 1.08 - k2 * 0.06, 0.45, 12)
+			cyl("far0", p + Vector3(0, 21.0 + k2 * 3.0, 0), 1.08 - k2 * 0.06, 1.08 - k2 * 0.06, 0.45, 12)
 	var wt := Vector3(-30.0, y0, fz - 6.0)
-	cyl("concrete", wt, 1.1, 0.95, 15.0, 10)
-	cyl("concrete", wt + Vector3(0, 15.0, 0), 2.6, 2.9, 3.4, 14)
+	cyl("far0", wt, 1.1, 0.95, 15.0, 10)
+	cyl("far0", wt + Vector3(0, 15.0, 0), 2.6, 2.9, 3.4, 14)
 	# 塔吊：新楼在起来（太阳左边；长臂朝左伸，别横穿太阳——太阳在 x≈60 一带）
 	var cr := Vector3(22.0, y0, RIVER_FAR - 90.0)
 	for dx in [-0.6, 0.6]:
 		for dz in [-0.6, 0.6]:
-			tube("sign_red", PackedVector3Array([cr + Vector3(dx, 0, dz), cr + Vector3(dx, 38.0, dz)]), 0.09, 4)
-	tube("sign_red", PackedVector3Array([cr + Vector3(-26.0, 38.0, 0), cr + Vector3(9.0, 38.0, 0)]), 0.25, 4)
-	tube("metal", PackedVector3Array([cr + Vector3(-21, 38, 0), cr + Vector3(0, 42, 0), cr + Vector3(8, 38, 0)]), 0.07, 4)
-	tube("metal", PackedVector3Array([cr + Vector3(-16, 38, 0), cr + Vector3(-16, 31, 0)]), 0.06, 4)
-	bc("metal", cr + Vector3(-16, 31, 0), Vector3(0.56, 0.75, 0.48))
-	bx("concrete", cr.x + 7.0, cr.x + 10.5, cr.y + 36.6, cr.y + 38.0, cr.z - 0.9, cr.z + 0.9)
+			tube("fars1", PackedVector3Array([cr + Vector3(dx, 0, dz), cr + Vector3(dx, 38.0, dz)]), 0.09, 4)
+	tube("fars1", PackedVector3Array([cr + Vector3(-26.0, 38.0, 0), cr + Vector3(9.0, 38.0, 0)]), 0.25, 4)
+	tube("fars1", PackedVector3Array([cr + Vector3(-21, 38, 0), cr + Vector3(0, 42, 0), cr + Vector3(8, 38, 0)]), 0.07, 4)
+	tube("fars1", PackedVector3Array([cr + Vector3(-16, 38, 0), cr + Vector3(-16, 31, 0)]), 0.06, 4)
+	bc("fars1", cr + Vector3(-16, 31, 0), Vector3(0.56, 0.75, 0.48))
+	bx("far0", cr.x + 7.0, cr.x + 10.5, cr.y + 36.6, cr.y + 38.0, cr.z - 0.9, cr.z + 0.9)
 
 
 # ======================================================================
@@ -717,24 +740,6 @@ func _water() -> void:
 	add_child(water)
 
 
-## 云：远处几大片（傍晚底下被照成橙粉色）
-func _clouds() -> void:
-	var specs := [[Vector3(-160, 70, -420), Vector2(260, 46)], [Vector3(60, 105, -460), Vector2(300, 52)], [Vector3(220, 62, -400), Vector2(220, 40)], [Vector3(-40, 140, -520), Vector2(360, 60)], [Vector3(150, 170, -540), Vector2(300, 44)]]
-	for i in specs.size():
-		var q := QuadMesh.new()
-		q.size = specs[i][1]
-		var mi := MeshInstance3D.new()
-		mi.mesh = q
-		mi.position = specs[i][0]
-		var m := ShaderMaterial.new()
-		m.shader = CLOUD
-		m.set_shader_parameter("seed", float(i) * 3.7 + 1.0)
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-		clouds.append(mi)
-
-
 ## 风筝：一只红沙燕似的菱形风筝（不画字、不画脸），拖两条尾巴；线从河堤上拉上来
 func _kite() -> void:
 	kite = Node3D.new()
@@ -770,20 +775,21 @@ func _kite() -> void:
 	add_child(_kite_line)
 
 
-## 太阳往哪边（title3d 设光时告诉河面、云、床单：逆光透亮、河上一条光）
-func set_sun(dir_to_sun: Vector3, sun_col: Color, sky_hor: Color, sky_top: Color) -> void:
-	if water != null:
-		var m: ShaderMaterial = water.material_override
-		m.set_shader_parameter("sun_dir", dir_to_sun)
-		m.set_shader_parameter("sun_col", sun_col)
-		m.set_shader_parameter("sky_hor", sky_hor)
-		m.set_shader_parameter("sky_top", sky_top)
-	for c in clouds:
-		var cm: ShaderMaterial = (c as MeshInstance3D).material_override
-		cm.set_shader_parameter("sun_dir", dir_to_sun)
-		cm.set_shader_parameter("sun_col", sun_col)
-		cm.set_shader_parameter("sky_hor", sky_hor)
-		cm.set_shader_parameter("sky_top", sky_top)
+## 天的颜色（title3d 设光时告诉河面和对岸的城）。对岸一排比一排贴近天边色，像一层层剪纸；窗里的灯天擦黑才亮
+func set_sky(pal: Array, disc_dir: Vector3, night: float) -> void:
+	var m: ShaderMaterial = water.material_override
+	m.set_shader_parameter("sky_hor", pal[4])
+	m.set_shader_parameter("sky_top", pal[2])
+	m.set_shader_parameter("sun_dir", disc_dir)
+	m.set_shader_parameter("glint_col", (pal[5] as Color).lerp(Color("#fff3cf"), 0.5 * (1.0 - night)))
+	m.set_shader_parameter("bank_col", (pal[1] as Color).lerp(pal[3], 0.3))
+	var base: Color = (pal[1] as Color).lerp(pal[3], 0.32)
+	for i in 3:
+		var body := base.lerp(pal[4], [0.10, 0.34, 0.58][i])
+		(_mat("far%d" % i) as StandardMaterial3D).albedo_color = body
+		(_mat("fars%d" % i) as StandardMaterial3D).albedo_color = body.lerp(pal[1], 0.30)
+		var win := body.lerp(Color("#ffdf8c"), clampf(0.62 + night, 0.0, 1.0) * [1.0, 0.8, 0.55][i])
+		(_mat("farw%d" % i) as StandardMaterial3D).albedo_color = win
 
 
 ## 每帧：鸽子绕圈、扇翅膀；墙头的鸽子点头

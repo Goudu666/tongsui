@@ -28,14 +28,14 @@ const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "met
 const FACES := {
 	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
 	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
-	"boy_teen": {"eye_w": 0.246, "eye_h": -0.215, "eye_gap": 0.372, "lid_up": 0.6, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.08, "brow_y": 1.0, "brow_w": 0.18, "brow_slope": 0.18, "nose_h": -0.41, "mouth_w": 0.12, "mouth_h": -0.655},
-	"girl_teen": {"eye_w": 0.258, "eye_h": -0.225, "eye_gap": 0.378, "lid_up": 0.64, "lid_low": 0.44, "tilt": 0.12, "iris_size": 1.14, "brow_y": 1.16, "brow_w": 0.12, "brow_slope": 0.12, "nose_h": -0.405, "mouth_h": -0.64, "mouth_w": 0.105, "lash": 1.0, "blush": 0.22},
-	"boy_young": {"eye_w": 0.228, "eye_h": -0.195, "eye_gap": 0.362, "lid_up": 0.5, "lid_low": 0.36, "tilt": 0.14, "iris_size": 1.0, "brow_y": 0.92, "brow_w": 0.19, "brow_slope": 0.2, "nose_h": -0.41, "mouth_w": 0.135, "mouth_h": -0.66},
-	"girl_young": {"eye_w": 0.240, "eye_h": -0.205, "eye_gap": 0.368, "lid_up": 0.55, "lid_low": 0.39, "tilt": 0.18, "iris_size": 1.08, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.14, "nose_h": -0.405, "mouth_h": -0.645, "mouth_w": 0.115, "lash": 1.0},
-	"boy_middle": {"eye_w": 0.196, "eye_h": -0.14, "eye_gap": 0.365, "lid_up": 0.40, "lid_low": 0.28, "tilt": 0.10, "iris_size": 0.90, "brow_y": 0.90, "brow_w": 0.21, "brow_slope": 0.26, "mouth_w": 0.16, "age": 0.62},
-	"girl_middle": {"eye_w": 0.202, "eye_h": -0.145, "eye_gap": 0.368, "lid_up": 0.50, "lid_low": 0.32, "tilt": 0.13, "iris_size": 0.95, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.24, "mouth_h": -0.635, "mouth_w": 0.14, "lash": 1.0, "age": 0.55},
-	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "age": 1.0},
-	"girl_old": {"eye_w": 0.182, "eye_h": -0.135, "eye_gap": 0.358, "lid_up": 0.44, "lid_low": 0.26, "tilt": 0.02, "iris_size": 0.84, "brow_y": 1.10, "brow_w": 0.13, "brow_slope": 0.04, "mouth_h": -0.635, "mouth_w": 0.145, "lash": 0.0, "age": 1.0},
+	"boy_teen": {"eye_w": 0.232, "eye_h": -0.185, "eye_gap": 0.368, "lid_up": 0.6, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.08, "brow_y": 1.0, "brow_w": 0.18, "brow_slope": 0.26, "nose_h": -0.39, "mouth_w": 0.135, "mouth_h": -0.61},
+	"girl_teen": {"eye_w": 0.244, "eye_h": -0.195, "eye_gap": 0.372, "lid_up": 0.6, "lid_low": 0.44, "tilt": 0.16, "iris_size": 1.14, "brow_y": 1.16, "brow_w": 0.12, "brow_slope": 0.26, "nose_h": -0.385, "mouth_h": -0.6, "mouth_w": 0.12, "lash": 1.0, "blush": 0.22},
+	"boy_young": {"eye_w": 0.208, "eye_h": -0.145, "eye_gap": 0.355, "lid_up": 0.48, "lid_low": 0.36, "tilt": 0.14, "iris_size": 1.0, "brow_y": 0.92, "brow_w": 0.2, "brow_slope": 0.28, "nose_h": -0.39, "mouth_w": 0.155, "mouth_h": -0.61},
+	"girl_young": {"eye_w": 0.23, "eye_h": -0.155, "eye_gap": 0.36, "lid_up": 0.49, "lid_low": 0.35, "tilt": 0.23, "iris_size": 1.08, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.3, "nose_h": -0.385, "mouth_h": -0.6, "mouth_w": 0.135, "lash": 1.0},
+	"boy_middle": {"eye_w": 0.196, "eye_h": -0.14, "eye_gap": 0.365, "lid_up": 0.40, "lid_low": 0.28, "tilt": 0.10, "iris_size": 0.90, "brow_y": 0.90, "brow_w": 0.21, "brow_slope": 0.26, "mouth_w": 0.165, "mouth_h": -0.61, "age": 0.62},
+	"girl_middle": {"eye_w": 0.202, "eye_h": -0.145, "eye_gap": 0.368, "lid_up": 0.50, "lid_low": 0.32, "tilt": 0.13, "iris_size": 0.95, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.32, "mouth_h": -0.605, "mouth_w": 0.14, "lash": 1.0, "age": 0.55},
+	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "mouth_h": -0.615, "age": 1.0},
+	"girl_old": {"eye_w": 0.182, "eye_h": -0.135, "eye_gap": 0.358, "lid_up": 0.44, "lid_low": 0.26, "tilt": 0.02, "iris_size": 0.84, "brow_y": 1.10, "brow_w": 0.13, "brow_slope": 0.04, "mouth_h": -0.61, "mouth_w": 0.145, "lash": 0.0, "age": 1.0},
 }
 const IRIS := {"qing": ["#0C3440", "#22A99C"], "mei": ["#4A1020", "#D8485E"], "folk": ["#1E1512", "#6B4A34"]}
 
@@ -197,9 +197,9 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	else:
 		var cut := ShaderMaterial.new()
 		cut.shader = LINE
-		cut.set_shader_parameter("rim", 1.3)
+		cut.set_shader_parameter("rim", 0.9)
 		cut.set_shader_parameter("body", 1.0 if body else 0.0)
-		cut.set_shader_parameter("col", Vector3(0.80, 0.77, 0.73))
+		cut.set_shader_parameter("col", Vector3(0.62, 0.58, 0.58))
 		o.next_pass = cut
 	return o
 

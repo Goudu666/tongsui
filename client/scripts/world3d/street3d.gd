@@ -595,9 +595,10 @@ func _seasonal() -> void:
 	_commit(cart, true)
 	var ice_lbl := _label("冰棍", Vector3(0.0, 0.71, 0.242), 0.0028, Color("#f8f1e2"))
 	ice_lbl.reparent(cart, false)
+	# 躺椅摆在人后头、棋摊两边：不挡下棋的人
 	var chair_specs: Array = [
-		[Vector3(18.88, 0.0, 0.76), -0.36],
-		[Vector3(19.72, 0.0, 0.72), -0.56],
+		[Vector3(18.72, 0.0, -0.42), -0.2],
+		[Vector3(21.78, 0.0, -0.45), -0.4],
 	]
 	for cs: Array in chair_specs:
 		var ch := Node3D.new()
@@ -696,7 +697,7 @@ func _draw_bamboo_lounger() -> void:
 		tube("bamboo", PackedVector3Array([Vector3(0.32, 0.0, sz), Vector3(-0.24, 0.50, sz)]), 0.018, 5)
 		tube("bamboo", PackedVector3Array([Vector3(-0.28, 0.52, sz), Vector3(0.26, 0.50, sz)]), 0.016, 5)
 	Kit.box_into(_tool("goods"), Vector3(0.62, 0.03, 0.48), Transform3D(Basis(Vector3.BACK, -0.10), Vector3(0.05, 0.36, 0.0)), Color("#cfb072"))
-	Kit.box_into(_tool("goods"), Vector3(0.56, 0.03, 0.48), Transform3D(Basis(Vector3.BACK, 0.72), Vector3(-0.30, 0.62, 0.0)), Color("#c5a464"))
+	Kit.box_into(_tool("goods"), Vector3(0.56, 0.03, 0.48), Transform3D(Basis(Vector3.BACK, -0.9), Vector3(-0.30, 0.62, 0.0)), Color("#c5a464"))
 	for k: int in 4:
 		var ry: float = 0.46 + float(k) * 0.11
 		var rx: float = -0.18 - float(k) * 0.08

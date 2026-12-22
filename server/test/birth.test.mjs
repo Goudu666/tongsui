@@ -238,8 +238,7 @@ function seek(a, b, from = 1) {
 
 // ---------- 走到了哪一等 ----------
 {
-  const s = G("lifeCreate")(5, C, undefined, undefined, true);
-  G("lifeConfirm")(s, C, { qing: "小满", mei: "阿蘅" });
+  const s = begin(born(5));
   const at = (money, flags, died) => G("birthLater")(C, { money, flags, diedAtAge: died });
   assert.equal(at(0, [], 80), 0);
   assert.equal(at(C.birth.tiers[3].worth, [], 80), 3, "正好够着就算");

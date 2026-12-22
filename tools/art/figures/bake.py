@@ -152,6 +152,10 @@ def bake(pieces, body, path, side=2048):
             A = np.concatenate([A, A[:, :1]], 1)
         nu = X.shape[1]
         r, c = pick(nv, p["every"][0]), pick(nu, p["every"][1])
+        zones = [(q[0], *(np.round(np.array(q[1:3]) * (nv - 1))), *(np.round(np.array(q[3:5]) * (nu - 1)))) for q in p.get("zones", [])]
+        if zones:  # 染成别的颜色的几块：边界正好落在格子线上，一点锯齿都没有
+            r = np.unique(np.concatenate([r] + [q[1:3] for q in zones]).astype(int))
+            c = np.unique(np.concatenate([c] + [q[3:5] for q in zones]).astype(int))
         lo = X[np.ix_(r, c)]
         du = np.gradient(lo, axis=1)
         if p["close"]:
@@ -196,8 +200,18 @@ def bake(pieces, body, path, side=2048):
             f = f[:, ::-1]
         if "drop" in p:  # 被外头那件盖严了的不留：省面，也不会从里头戳出来
             f = f[~p["drop"][np.ix_(r, c if not p["close"] else c % p["X"].shape[1])].reshape(-1)[f].all(1)]
+        if zones:  # 颜色写在顶点上：每种颜色各留一份顶点，面去认自己那份（没用上的最后一起去掉）
+            slot = np.zeros(len(f), int)
+            at = (r[f // Q].mean(1), c[f % Q].mean(1))
+            for i, (_, a0, a1, b0, b1) in enumerate(zones):
+                slot[(at[0] > a0) & (at[0] < a1) & (at[1] > b0) & (at[1] < b1)] = i + 1
+            f = f + slot[:, None] * R * Q
+            for q in ("v", "n", "tan", "uv", "uv2", "col", "part"):
+                m[q].append(np.concatenate([m[q].pop()] * (len(zones) + 1)))
+            for i, z in enumerate(zones):
+                m["col"][-1][(i + 1) * R * Q:(i + 2) * R * Q, 0] = (SLOTS.index(z[0]) + .5) / 16
         m["t"].append(f + base)
-        base += R * Q
+        base += R * Q * (len(zones) + 1)
     Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(path)
     m = {k: (np.vstack(q) if q[0].ndim > 1 else np.concatenate(q)) for k, q in m.items()}
     use = np.unique(m["t"])  # 去掉面以后剩下的孤点一起去掉

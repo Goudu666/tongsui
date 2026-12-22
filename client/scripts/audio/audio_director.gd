@@ -62,6 +62,12 @@ const ACT_ALIAS := {"read": "study", "picture_book": "study", "walk_river": "pla
 	"shell_buy": "eat_out", "sea_swim": "play_river", "sand_castle": "play_alley", "tide_dig": "fish", "ship_watch": "play_river",
 	"feed_chicken": "play_alley", "farm_help": "work", "creek_fish": "fish", "star_night": "play_roof",
 	"see_doctor": "listen", "ward_meal": "eat",
+	# 碰得上面的地方（content/maps/{fair,cinema,library,station,funfair}.yaml）
+	"fair_walk": "eat_out", "sugar_draw": "eat_out", "ring_toss": "play_alley", "stage_crawl": "perform", "opera_watch": "perform",
+	"poster_look": "eat_out", "film": "listen", "skate": "play_alley", "rink_watch": "listen", "step_sit": "listen",
+	"borrow_book": "study", "lib_read": "study", "paper_read": "study",
+	"wait_sit": "listen", "board_read": "listen", "carry_bags": "work", "train_watch": "play_river",
+	"fence_watch": "play_alley", "merry_ride": "play_alley", "cotton_candy": "eat_out", "wheel_ride": "play_roof", "balloon_shoot": "play_alley",
 	# 家里的东西（content/home.yaml）
 	"hm_tv": "listen", "hm_radio": "listen", "hm_console": "play_alley", "hm_books": "study", "hm_tape": "study",
 	"hm_pc": "study", "hm_pc_game": "play_alley", "hm_milk": "eat", "hm_piece": "work",

@@ -242,7 +242,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		"end_text": end_text,
 		"life_no": int(life.get("life", 1)) if _num(life.get("life")) else 1,
 		"cohort": str(cohort.get("name", "")),
-		"where": Near.where_line(content, life.get("abode")),
+		"where": Near.where_line(content, Near.born_in(life)),
 		"people": people,
 		"between": {
 			"close": _float_or_null(bond.get("close")),

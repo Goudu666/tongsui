@@ -75,7 +75,7 @@
   kind: solo
   stage: childhood
   weight: 2
-  requires: { minAge: 5, flags: [fam_rich] }
+  requires: { minAge: 5, flags: [fam_rich], notFlags: [born_villa] }
   title: 另一个台
   text: 十二点半，楼道里家家的收音机都在说书，正说到大将被围。你家那台，你妈拧在了讲课的台上，声音开得挺大。
   options:
@@ -176,7 +176,7 @@
   when: [900, 1140]
   weight: 2
   hint: 墙根底下有人吹口哨。
-  requires: { minAge: 7, flags: [fam_rich] }
+  requires: { minAge: 7, flags: [fam_rich], notFlags: [born_villa] }
   title: 那支自动铅笔
   text: 放学走到胡同口，隔壁楼三个大孩子拦住了你，伸手要你书包里那支自动铅笔：「你家有的是。」
   options:
@@ -210,7 +210,7 @@
   text: 大人单位发了两个西瓜，车卸在楼门口就走了。家里还没人。你抱起一个，看不见脚底下。
   options:
     - id: give
-      text: 喊对门下楼，一人抱一个
+      text: 喊对门来，一人抱一个
       tags: [gentle]
       effects: { self: { mood: 3 }, other: { mood: 4 }, bond: { close: 1 } }
     - id: yard
@@ -353,7 +353,7 @@
   stage: childhood
   seasons: [winter]
   weight: 2
-  requires: { minAge: 5, flags: [fam_rich] }
+  requires: { minAge: 5, flags: [fam_rich], notFlags: [born_villa] }
   title: 新装的热水器
   text: 腊月底，楼里的人拎着网兜去澡堂子，在楼道里喊人搭伴。你家卫生间新装了热水器，你妈说，咱家不去。
   options:
@@ -402,7 +402,7 @@
   weight: 3
   requires: { minAge: 7, maxAge: 11, flags: [fam_rich] }
   title: 碗底下的两块钱
-  text: 今晚家里没人：一个值班，一个在外头。饭桌上扣着一只碗，碗底下压着两块钱。楼道里一股对门家的熬白菜味儿。
+  text: 今晚家里没人：一个值班，一个在外头。饭桌上扣着一只碗，碗底下压着两块钱。外头不知谁家熬白菜，味儿飘进来了。
   options:
     - id: door
       text: 去对门蹭一碗

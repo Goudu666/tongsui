@@ -38,7 +38,7 @@
   kind: solo
   stage: childhood
   weight: 0.3
-  requires: { minAge: 9, maxAge: 11 }
+  requires: { minAge: 9, maxAge: 11, notFlags: [born_yard, born_villa] }
   title: 一箱书
   text: 楼上搬来个退休的老先生。你帮他把一箱书抬上楼，他翻开一本，指着一个字问你认不认得。
   options:

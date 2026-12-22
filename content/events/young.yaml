@@ -484,8 +484,8 @@
       effects: { self: { mood: -5 } }
   resonance:
     take:
-      text: 当天就把钱拍在了柜台上。招牌写什么吵了一宿，最后谁的名字都没写，就叫「对门」。
-      memory: 叫对门的铺子
+      text: 当天就把钱拍在了柜台上。招牌写什么吵了一宿，最后谁的名字都没写，就叫「同岁」。
+      memory: 叫同岁的铺子
       bond: { sync: 3, close: 3 }
       flags: [p_partners]
     think:
@@ -529,7 +529,7 @@
       memory: 撞在一起的对不起
       bond: { sync: 3, close: 3 }
     leave:
-      text: 两个人朝相反的方向走了。那天晚上，三楼的两扇门关得特别响。
+      text: 两个人朝相反的方向走了。那天晚上，两家的门关得都特别响。
       memory: 关得很响的门
       bond: { sync: 2, close: -3 }
       flags: [p_estranged]
@@ -538,7 +538,7 @@
       memory: 路灯下的外套
       bond: { sync: 2, close: 1 }
   dissonance:
-    text: 楼下剩了两个空酒瓶。三楼对门两家的灯，过了半夜都还亮着。
+    text: 楼下剩了两个空酒瓶。两家的灯，过了半夜都还亮着。
     bond: { close: -2 }
     flags: [p_estranged]
 
@@ -618,7 +618,7 @@
   weight: 3
   requires: { minAge: 24, flags: [married_other], notFlags: [p_married] }
   title: 流水席
-  text: 楼下老街摆开了流水席，三楼有人结婚了。从小到大，你们头一回没坐在一张桌上：一个在主桌，一个在台下。
+  text: 老街摆开了流水席，有人结婚了。从小到大，你们头一回没坐在一张桌上：一个在主桌，一个在台下。
   options:
     - id: toast
       text: 隔着几张桌子举杯
@@ -638,7 +638,7 @@
       memory: 隔着三张桌子
       bond: { sync: 3, close: 2 }
     speech:
-      text: 两个人抢一个话筒，一人说了一半，把小时候楼道里那点糗事抖落了个干净。满街的人笑翻了。
+      text: 两个人抢一个话筒，一人说了一半，把小时候那点糗事抖落了个干净。满街的人笑翻了。
       memory: 抖落的糗事
       bond: { sync: 3, close: 3 }
     eat:

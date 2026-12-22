@@ -62,7 +62,7 @@ wishes:
 
   - id: promise
     title: 跟对门把河边再走一遍
-    from: 拉过钩：长大了也住对门。
+    from: 小时候在这儿拉过一回钩。
     any: [p_promise]
     pair: true
     acts: [walk_river, rail_talk]

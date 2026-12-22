@@ -194,7 +194,7 @@ void fragment() {
 	col *= 1.0 - wet * (0.10 + 0.18 * up);
 	float pool_n = fbm(wpos.xz * vec2(0.45, 1.3) + 9.0);
 	float pool = step(0.97, wnrm.y) * step(-20.0, wpos.z) * step(0.5, pool_n);  // 远山、斜坡上不积水
-	puddle = wet * up * mix(0.35, 1.0, pool);
+	puddle = wet * step(0.97, wnrm.y) * mix(0.35, 1.0, pool);  // 只有平地映得出灯，斜的瓦顶不映
 	if (wet * pool > 0.0) {
 		// 水洼：剪出来的一片天，边上一道亮，里头横着几条淡的水光，雨点打出一圈圈
 		vec2 rp = wpos.xz * vec2(2.2, 2.6);

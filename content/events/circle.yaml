@@ -324,7 +324,7 @@
   weight: 4
   requires: { minAge: 8, maxAge: 11, flags: [fam_outsider] }
   title: 没人敲的门
-  text: 过年，楼里家家串门拜年。你家在这儿没有亲戚，爸妈在屋里包饺子，门一上午没人敲。
+  text: 过年，街坊家家串门拜年。你家在这儿没有亲戚，爸妈在屋里包饺子，门一上午没人敲。
   options:
     - id: follow
       text: 跟着对门家去拜年

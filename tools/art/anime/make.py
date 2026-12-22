@@ -283,6 +283,7 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
 
 
 def publish(name, out, wear, side=2048):
+    side = 1024 if name.startswith("folk") else side                       # 街坊离得远
     """头发衣服和身子放到一处，贴图转 webp。眼线、遮罩是数据，不能有损。"""
     import shutil
     for q in "skin", "mask", "iris", "ink":

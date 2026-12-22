@@ -267,6 +267,7 @@ func _hair_mat(pal: Dictionary, shift := Vector3.ZERO) -> ShaderMaterial:
 	m.set_shader_parameter("radius", float(_spec.hr))
 	m.set_shader_parameter("shift", shift)
 	m.next_pass = _line_mat(false, 0.62)
+	m.next_pass.set_shader_parameter("col", _vec(pal.get("hair_dark", "#100F17")))  # 发束之间用头发自己的深色勾，不用黑墨，不然一头黑线
 	_hair_mats.append(m)
 	_hair_mats.append(m.next_pass)
 	if m.next_pass.next_pass != null:

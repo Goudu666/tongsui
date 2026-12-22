@@ -21,8 +21,8 @@ def who(name):
 
 
 
-QH = dict(hair="#2F3E68", hair_dark="#141629", shine="#7FA6D6")
-MH = dict(hair="#6A2838", hair_dark="#260F1A", shine="#E08A98")
+QH = dict(hair="#1C3468", hair_dark="#0D102C", shine="#8DB8EE")
+MH = dict(hair="#7E1C38", hair_dark="#2C0A20", shine="#EE93AC")
 QG = dict(hair="#A9ABB4", hair_dark="#5C5E6C", shine="#E4E6EA")
 
 
@@ -126,7 +126,7 @@ def qing_teen():
     arm_stripe(g, solid, "accent", -0.015, 0.006, 0.16, 0.80)
     W.cuffs(g, "trim", 1.93, 1.16, 0.10)
     D.collar(g, solid, "top", stand=0.040, fall=0.030, gap=0.012, open_=0.62, front=0.75, sag=0.20, spread=0.006, edge="accent")
-    D.band(g, "inner", 0.006, 0.003, base=-0.014, drop=0.24, flare=0.004, under=inn)
+    D.crew(g, b.under, 0.20, "inner")
     f = W.trousers(g, W.BAGGY)
     D.trousers(g, f)
     leg_stripe(g, f, "paper", 0.004, 0.015)
@@ -165,7 +165,7 @@ def qing_young():
     W.cuffs(g, "trim", 1.88, 1.16, 0.13)
     D.collar(g, solid, "trim", open_=0.74, tip=-0.50, point=1.0, sag=0.24, edge="paper")
     D.band(g, "inner", 0.012, 0.002, drop=0.24, flare=0.004)
-    D.band(g, "accent", 0.004, 0.004, base=-0.014, drop=0.24, flare=0.004, ribs=52, under=inn)
+    D.crew(g, b.under, 0.20, "accent", ribs=52)
     W.buttons(g, solid, [(0.060, y(0.28)), (0.062, y(0.08)), (0.066, y(-0.12))], 0.0085, "trim")
     for sg in (1, -1):
         g.panel(solid, [[sg * 0.080, y(0.03)], [sg * 0.140, y(0.06)], [sg * 0.140, y(-0.02)], [sg * 0.080, y(-0.05)]], "trim", "top", 0.002, 0.003, edge="paper")
@@ -199,7 +199,8 @@ def qing_middle():
     g.add(band, V(-.24, y(0.0), -.2), V(.24, y(0.15), .24), "trim", "torso", 500, 0.0055)
     W.lapel(g, solid, [[0.054, y(0.62)], [0.066, y(1.00)], [0.112, y(0.965)], [0.134, y(0.82)]], "leather")
     D.collar(g, solid, "leather", fall=0.052, open_=0.76, tip=-0.50, point=1.0, sag=0.24, edge="trim")
-    D.collar(g, inn, "paper", stand=0.014, fall=0.030, gap=0.004, open_=0.30, tip=-0.55, point=1.30, sag=0.30, edge="shade")
+    D.crew(g, b.under, 0.20, "accent", ribs=52)
+    D.collar(g, inn, "paper", front=0.05, stand=0.014, fall=0.030, gap=0.004, open_=0.30, tip=-0.55, point=1.30, sag=0.30, edge="shade")
     for sg in (1, -1):
         g.seam(solid, [[sg * 0.052, y(0.6)], [sg * 0.052, y(0.12)]], 0.006, "metal", "top", 0.001)
         g.seam(solid, [[sg * 0.088, y(0.22)], [sg * 0.128, y(0.42)]], 0.008, "metal", "top", 0.001)
@@ -210,7 +211,7 @@ def qing_middle():
     h = H.Hair(9)
     h.cap(H.hairline(47, 34, -8, -34), k=1.045)
     L.boy(L.Cut(h, True, .24), "boy_short")
-    return g, F.face("man", False, 1.0), h, {}, dict(weave=dict(leather="leather", accent="knit", bottom="cord"), pal=dict(QH, hair="#34343F", leather="#6B4636", trim="#3A2A2A", accent="#0C8577", bottom="#4A4852", shoes="#3A2620"))
+    return g, F.face("man", False, 1.0), h, {}, dict(weave=dict(leather="leather", accent="knit", bottom="cord"), pal=dict(QH, hair="#242C46", hair_dark="#0E1022", shine="#8299BE", leather="#6B4636", trim="#3A2A2A", accent="#0C8577", bottom="#4A4852", shoes="#3A2620"))
 
 
 @who("qing_old")
@@ -339,9 +340,9 @@ def mei_young():
     b = Body(1.66, 0.1100, girl=True, legs=0.535)
     g = Fig(b)
     W.skin(g)
-    inn = W.inner(g, "inner", 0.007, pat=W.knit())
+    inn = W.inner(g, "inner", 0.007, pat=W.knit(), high=True)
     D.pullover(g, inn, "inner", low=0.36)
-    D.band(g, "inner", 0.046, 0.004, base=-0.016, drop=0.20, flare=0.006, ribs=44, roll=0.026, under=inn)
+    D.band(g, "inner", 0.046, 0.004, base=-0.016, drop=0.20, flare=0.002, ribs=44, roll=0.026)
     solid = W.jacket_solid(b, lambda v: 0.018 + 0.010 * step(0.6, 0.35, v), 0.34, W.SLIM[:-1] + [[1.93, 1.10]], shoulder=0.7)
     W.top(g, solid, open_front(b, 0.044), hem=0.34, tris=3200)
     D.jacket(g, solid, "top", hem=0.34, keep=open_front(b, 0.044), waist=0, k=0.9)
@@ -378,7 +379,7 @@ def mei_middle():
     b = Body(1.64, 0.1125, girl=True, build=1.08, legs=0.515, hip=1.04)
     g = Fig(b)
     W.skin(g, legs=True)
-    inn = W.inner(g, "accent", 0.007)
+    inn = W.inner(g, "accent", 0.007, high=True)
     keys = b.torso_keys()
     p = b.hips
     keys = [[b.y(-1.02), p * 1.62, p * 1.30, p * 1.42, 0, -0.004, 2.1], [b.y(-0.5), p * 1.38, p * 1.10, p * 1.22, 0, -0.004, 2.1], [b.y(-0.1), p * 1.16, p * 0.90, p * 1.04, 0, -0.004, 2.2], [b.y(0.05), p * 1.08, p * 0.80, p * 0.94, 0, -0.004, 2.2]] + keys[3:]
@@ -391,7 +392,7 @@ def mei_middle():
     y = b.y
     W.lapel(g, solid, [[0.006, y(0.44)], [0.036, y(0.76)], [0.060, y(0.99)], [0.098, y(0.97)], [0.126, y(0.84)], [0.094, y(0.81)], [0.108, y(0.75)]], "trim")
     D.collar(g, solid, "top", stand=0.024, fall=0.046, gap=0.012, open_=0.76, tip=-0.50, point=1.0, sag=0.24, edge="trim")
-    D.band(g, "accent", 0.046, 0.004, base=-0.016, drop=0.20, flare=0.006, ribs=44, roll=0.026, under=inn)
+    D.band(g, "accent", 0.046, 0.004, base=-0.016, drop=0.20, flare=0.002, ribs=44, roll=0.026)
     co = b.coat
     bf = lambda P: np.maximum(np.maximum(co(P) - 0.004, P[:, 1] - y(0.40)), y(0.31) - P[:, 1])
     g.add(bf, V(-.16, y(.28), -.16), V(.16, y(.43), .17), "trim", "torso", 500, 0.005)
@@ -460,8 +461,8 @@ def folk_man():
     D.sleeve(g, solid, "top", k=1.0)
     D.armscye(g, solid)
     y = b.y
-    D.collar(g, solid, "top", fall=0.044, open_=0.66, sag=0.24, edge="trim")
-    D.band(g, "inner", 0.006, 0.003, base=-0.014, drop=0.24, flare=0.004, under=inn)
+    D.collar(g, solid, "top", fall=0.044, open_=0.66, sag=0.24, tip=-0.40, point=1.0, edge="trim")
+    D.crew(g, b.under, 0.20, "inner")
     pockets(g, solid, "trim", [(0.086, y(0.22)), (-0.086, y(0.22))], 0.032, 0.026)
     W.cuffs(g, "trim", 1.93, 1.18, 0.09)
     D.trousers(g, W.trousers(g, W.STRAIGHT))

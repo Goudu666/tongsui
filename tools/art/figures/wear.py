@@ -54,11 +54,20 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
 
 
 # ---------------------------------------------------------------- 上身
-def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None):
+def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None, high=False):
+    """外套里头那件。胸口顺着锁骨接到脖子上，不留一道平台；high 是高领（一直包上脖子，外头再套 band），不然按圆领剪开。"""
     b = g.b
     t = b.torso(lambda v: ease)
-    f = lambda P: np.maximum(np.maximum(t(P), P[:, 1] - b.y(top)), b.y(bottom) - P[:, 1])
-    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.03), slot, "torso", 900, 0.006, line=0.7, pat=pat)
+    nk = b.neck()
+    body = lambda P: smin(t(P), nk(P) - 0.0045, 0.028)
+    if high:
+        shut = lambda P: P[:, 1] - b.neck_p[1] - 0.012 * b.H
+    else:
+        hole = neckline(b, 0.20)
+        shut = lambda P: -hole(P)
+    f = lambda P: np.maximum(np.maximum(body(P), shut(P)), b.y(bottom) - P[:, 1])
+    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.10), slot, "torso", 1100, 0.006, line=0.7, pat=pat)
+    b.under = body
     return t
 
 

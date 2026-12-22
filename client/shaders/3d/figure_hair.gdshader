@@ -16,7 +16,7 @@ uniform vec2 sway = vec2(0.0);
 uniform vec3 shift = vec3(0.0); // 辫子的原点离头心多远
 
 varying float halo;
-varying float tone;
+varying flat float tone; // 一束一个数，不能插值：插出来的零头会让下面那几个 fract 来回跳，亮带里闪碎点
 
 void vertex() {
 	halo = UV2.y;
@@ -40,6 +40,9 @@ void fragment() {
 	// 亮带上下的底色跟着亮起来一层，由深到浅再到深，头发才有绸子的光泽
 	float glow = halo / 0.26;
 	c = mix(c, shine, 0.20 * exp(-glow * glow) * step(0.24, tone));
+	// 亮带底下到耳朵这一段沉下去，脸就从头发里亮出来；再往下（长发）又慢慢回到本色
+	float deep = smoothstep(0.24, 0.70, -halo) * (1.0 - smoothstep(1.1, 1.9, -halo));
+	c = mix(c, mix(dark, c, 0.45), 0.55 * deep);
 	// 束里顺着发丝的一笔：外层的束才有，三束里有两束
 	float seed = fract(tone * 23.7);
 	float at_x = UV.x - mix(-0.40, 0.30, seed);

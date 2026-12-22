@@ -309,6 +309,53 @@
    }
   }
  ],
+ "bus": [
+  {
+   "id": "bus_conductor",
+   "name": "售票员",
+   "at": 750,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "一米一以下不要票。别踮脚，我看见了。",
+     "抓稳了，拐弯。圆盘上那个小孩，两只手抓。"
+    ],
+    "teen": [
+     "月票亮一下。亮的是你自己的那张。"
+    ],
+    "default": [
+     "往里走，往里走，里头能打羽毛球。"
+    ]
+   }
+  },
+  {
+   "id": "bus_granny",
+   "name": "拎鸡蛋的",
+   "at": 1880,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "慢点儿跑，我这一篮子可都是生的。"
+    ],
+    "default": [
+     "坐了三十年 8 路，就没坐到头过。"
+    ]
+   }
+  }
+ ],
  "cinema": [
   {
    "id": "cinema_usher",

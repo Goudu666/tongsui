@@ -29,6 +29,10 @@
    "junk",
    "silou"
   ],
+  "bus": [
+   "bus_conductor",
+   "bus_granny"
+  ],
   "cinema": [
    "cinema_usher",
    "rink_boss"
@@ -259,6 +263,24 @@
    "sit": false,
    "bubbles": [
     "dots"
+   ]
+  },
+  "bus_conductor": {
+   "scene": "bus",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "dots"
+   ]
+  },
+  "bus_granny": {
+   "scene": "bus",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
    ]
   },
   "cinema_usher": {

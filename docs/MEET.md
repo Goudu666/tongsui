@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 不住一处的主线（每一件排在真对门的变体前头） | `content/story.yaml` 里 `# ---- 不住一处的 ----` 的几段 | `s1_`~`s7_`，`requires.flags` 带 `p_apart` |
 | 两个人在外头碰上、上门、家境差别带来的事 | `content/events/meet.yaml` | `mt_` |
-| 公共地方碰上的：庙会、图书馆、火车站、电影院、游乐场、动物园、百货大楼、老街、河口饭店 | `content/events/places/<图>.yaml` | `pl_fr_` `pl_lb_` `pl_sn_` `pl_cn_` `pl_ff_` `pl_zo_` `pl_sr_` `pl_ln_` `pl_ht_` |
+| 公共地方碰上的：庙会、图书馆、火车站、电影院、游乐场、动物园、百货大楼、老街、河口饭店、8 路公交车 | `content/events/places/<图>.yaml` | `pl_fr_` `pl_lb_` `pl_sn_` `pl_cn_` `pl_ff_` `pl_zo_` `pl_sr_` `pl_ln_` `pl_ht_` `pl_bs_` |
 | 大杂院、筒子楼、单位大院、小洋楼各自的一辈子 | `content/events/born.yaml` | `bd_y_` `bd_t_` `bd_c_` `bd_v_` |
 
 老楼河畔里那一档没有单独写：原来的内容就是。

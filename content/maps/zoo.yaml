@@ -12,6 +12,7 @@ areas:
 
 exits:
   - { id: to_funfair, at: 60, to: funfair, arrive: 3340, label: 回游乐场 }
+  - { id: to_bus, at: 380, to: bus, arrive: 1440, label: 坐 8 路公交车 }
 
 spots:
   - { id: zoo_bench, at: 1550, area: monkey_hill, actions: [ chat, sketch, read ] }

@@ -88397,6 +88397,550 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "catches": []
  },
  {
+  "id": "pl_bs_hood",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 9,
+  "where": "bus_front",
+  "when": [
+   390,
+   1110
+  ],
+  "hint": "8 路车的喇叭响了两声。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "p_apart"
+   ],
+   "gap": [
+    2,
+    4
+   ]
+  },
+  "title": "花棉被",
+  "text": "家里的车送去修了，头一回坐公交车，站在门口不知道往哪儿投钱。发动机盖的花棉被上，早坐着一个会坐的。",
+  "options": [
+   {
+    "id": "hood",
+    "text": "棉被上挤一挤",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stops",
+    "text": "挨着个儿背站名",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "mind": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "bell",
+    "text": "学售票员喊往里走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "charm": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "hood": {
+    "text": "底下是热的，还嗡嗡地颤。说话都带着颤音，说了一路。",
+    "memory": "颤着说的话",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "stops": {
+    "text": "一个背，一个跟着学。到末一站，换过来了，倒着背的。",
+    "memory": "倒着背的站名",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "bell": {
+    "text": "「往里走，里头能打羽毛球！」全车真往里挪了一步。",
+    "memory": "挪了一步的车",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "问明白了怎么投钱，也到站了。一个往下跳，一个在棉被上，挪出来半个空。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_bs_disc",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 8,
+  "where": "bus_rear",
+  "when": [
+   390,
+   1110
+  ],
+  "hint": "公交车拐弯，车里有人叫唤。",
+  "requires": {
+   "minAge": 5,
+   "maxAge": 11,
+   "flags": [
+    "p_apart"
+   ]
+  },
+  "title": "会转的地板",
+  "text": "两节车厢当中有块圆盘，车一拐弯就转。一个站在左半边，一个站在右半边，等着下一个路口。",
+  "options": [
+   {
+    "id": "free",
+    "text": "不扶，看谁先倒",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "hand",
+    "text": "拉着手站",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "guess",
+    "text": "猜下个路口往哪边转",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "mind": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "free": {
+    "text": "没分出来。两个人一块儿坐到了那篮鸡蛋边上，差一拃。",
+    "memory": "差一拃的鸡蛋",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "hand": {
+    "text": "一转，人没倒，换了个边。左边的成了右边的。",
+    "memory": "换了个边",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "guess": {
+    "text": "都说左。车没拐，直着开过去了，两个人还是往左歪了一下。",
+    "memory": "往左歪一下",
+    "bond": {
+     "sync": 5,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "路口到了，一个抓着栏杆，一个抓着大人的衣角。转过去，谁也看不见谁了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_bs_last",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 10,
+  "where": "bus_rear",
+  "when": [
+   1110,
+   1320
+  ],
+  "hint": "末班的 8 路还亮着灯。",
+  "requires": {
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "p_apart"
+   ],
+   "minClose": 12
+  },
+  "title": "末班车",
+  "text": "末班车上就剩两个人。一个早坐过了站，没下；一个的家下一站就到，也没站起来。",
+  "options": [
+   {
+    "id": "round",
+    "text": "坐到头，再坐回来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "glass",
+    "text": "在哈气上写字",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "quiet",
+    "text": "就这么坐着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "round": {
+    "text": "售票员数完了钱，回头看看，又给撕了两张票，没要钱。",
+    "memory": "白撕的两张票",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   },
+   "glass": {
+    "text": "一个写，一个猜。猜着的那个字，拿袖子擦了，谁也没念出来。",
+    "memory": "擦掉的字",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   },
+   "quiet": {
+    "text": "路灯一盏一盏从两张脸上过去。到了终点，车熄了火，还坐着。",
+    "memory": "过去的路灯",
+    "bond": {
+     "sync": 6,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "「下不下？」售票员问。一个下了，一个没赶上说话，门折上了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_bs_strap",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 8,
+  "where": "bus_rear",
+  "when": [
+   390,
+   1140
+  ],
+  "hint": "8 路车上，拉手碰得直响。",
+  "requires": {
+   "minAge": 33,
+   "maxAge": 57,
+   "flags": [
+    "p_apart"
+   ],
+   "gap": [
+    2,
+    4
+   ]
+  },
+  "title": "一根杆子",
+  "text": "一个的车送去修了，上来让人挤到了后门。攥住那根杆子，底下已经有一只手，攥了三十年。",
+  "options": [
+   {
+    "id": "shift",
+    "text": "往里挪，腾个站的地方",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "seat",
+    "text": "有座了，让对方坐",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "charm": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "extra",
+    "text": "坐过一站再下",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "shift": {
+    "text": "腾出来一只脚的地方。四只鞋，一双亮的，三站地都踩灰了。",
+    "memory": "踩灰的鞋",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "seat": {
+    "text": "让到第三回，上来个抱孩子的，坐下了。两个人都松了口气。",
+    "memory": "让没了的座",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "extra": {
+    "text": "说是话没说完。下来往回走那一站，倒谁也没说话。",
+    "memory": "多坐的一站",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "到站了，人往下涌。喊了一声什么，后头的没听清，车门折上了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_bs_card",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": "bus_front",
+  "when": [
+   480,
+   1080
+  ],
+  "hint": "8 路车慢慢靠了站。",
+  "requires": {
+   "minAge": 65,
+   "flags": [
+    "p_apart"
+   ]
+  },
+  "title": "滴，老年卡",
+  "text": "机器报了两声「老年卡」。一车的人，站起来四五个。",
+  "options": [
+   {
+    "id": "share",
+    "text": "坐一个座，一人一半",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stand",
+    "text": "都说不坐，站得住",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "body": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "loop",
+    "text": "坐到头，不下车",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "share": {
+    "text": "一人悬着半边。拐弯的时候，谁也没敢松手。",
+    "memory": "一人半个座",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "stand": {
+    "text": "站了一站地，一块儿坐下了。",
+    "memory": "站了一站地",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "loop": {
+    "text": "哪一站都有个说头。说到终点，还差两站没说完。",
+    "memory": "没说完的站",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个让人扶到前头，一个让人扶到后头，隔着一车人点了点头。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
   "id": "pl_cn_poster",
   "kind": "solo",
   "stage": "teen",
@@ -101025,7 +101569,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "7cb5916655ee",
+ "version": "c5be22ea4fb6",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -105650,6 +106194,115 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "bus_look",
+    "label": "坐发动机盖上看街",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人数骑自行车的，数到三十七，车进站了，都忘了数到哪儿。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_disc",
+    "label": "站在圆盘上等拐弯",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "energy": -2
+    },
+    "stats": {
+     "body": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一拐弯，圆盘自己转了小半圈，一人抓一根扶手，谁先松手谁输。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "seat_yield",
+    "label": "给老人让座",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 5,
+     "energy": -2
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你刚站起来，TA 也站起来了。空出两个座，最后坐下的是一篮子鸡蛋。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_round",
+    "label": "坐到头再坐回来",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": 5
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "坐到终点，售票员问怎么不下，两个人都说坐过站了。回来的路上，一个靠着窗户，一个靠着另一个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "wedding_watch",
     "label": "看人家办喜事",
     "minutes": 30,
@@ -108067,6 +108720,18 @@ var CONTENT: Content = {
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "bus",
+    "name": "8 路公交车",
+    "index": 27,
+    "top": 54000,
+    "width": 2000,
+    "floors": [
+     54760
+    ],
+    "unlock": null,
+    "far": false
    }
   ],
   "zones": [
@@ -108341,6 +109006,38 @@ var CONTENT: Content = {
      1000,
      -140,
      1200,
+     420
+    ]
+   },
+   {
+    "id": "bus_front",
+    "name": "前车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     54360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "bus_rear",
+    "name": "后车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     1000,
+     2000
+    ],
+    "rect": [
+     1000,
+     54360,
+     1000,
      420
     ]
    },
@@ -110219,6 +110916,62 @@ var CONTENT: Content = {
      "puppet_finish"
     ],
     "action": "puppet_try"
+   },
+   {
+    "id": "bus_hood",
+    "zone": "bus_front",
+    "scene": "bus",
+    "at": [
+     300,
+     54760
+    ],
+    "actions": [
+     "bus_look",
+     "chat"
+    ],
+    "action": "bus_look"
+   },
+   {
+    "id": "bus_joint",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1005,
+     54760
+    ],
+    "actions": [
+     "bus_disc",
+     "chat"
+    ],
+    "action": "bus_disc"
+   },
+   {
+    "id": "bus_pole",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1230,
+     54760
+    ],
+    "actions": [
+     "seat_yield",
+     "chat"
+    ],
+    "action": "seat_yield"
+   },
+   {
+    "id": "bus_row",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1660,
+     54760
+    ],
+    "actions": [
+     "bus_round",
+     "read"
+    ],
+    "action": "bus_round"
    },
    {
     "id": "cinema_poster",
@@ -112917,6 +113670,36 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "bus.to_station",
+    "scene": "bus",
+    "at": [
+     560,
+     54760
+    ],
+    "to": "station",
+    "arrive": [
+     1780,
+     44760
+    ],
+    "label": "火车站下车",
+    "ride": 0
+   },
+   {
+    "id": "bus.to_zoo",
+    "scene": "bus",
+    "at": [
+     1440,
+     54760
+    ],
+    "to": "zoo",
+    "arrive": [
+     380,
+     46760
+    ],
+    "label": "动物园下车",
+    "ride": 0
+   },
+   {
     "id": "cinema.to_fair",
     "scene": "cinema",
     "at": [
@@ -113307,6 +114090,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "station.to_bus",
+    "scene": "station",
+    "at": [
+     1780,
+     44760
+    ],
+    "to": "bus",
+    "arrive": [
+     560,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
+   },
+   {
     "id": "station.to_hotel",
     "scene": "station",
     "at": [
@@ -113650,12 +114448,27 @@ var CONTENT: Content = {
     ],
     "label": "回游乐场",
     "ride": 0
+   },
+   {
+    "id": "zoo.to_bus",
+    "scene": "zoo",
+    "at": [
+     380,
+     46760
+    ],
+    "to": "bus",
+    "arrive": [
+     1440,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
    }
   ],
   "stride": 2000,
   "size": [
    5600,
-   54000
+   56000
   ],
   "spawn": {
    "qing": [

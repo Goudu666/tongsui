@@ -474,13 +474,13 @@ class Groom:
             pr = np.interp(y, t, prof)
             Q = Q + sd * (o * (.45 * pr + spread * w * .8 * np.linspace(0, 1, S) ** 2.2))[:, None] + ot * (thick * (.42 + .10 * (1 - o * o)) * pr + .010)[:, None]
             s.lock(Q, w * r.uniform(.36, .52), thick * .9, .35, .45, tip, 0, 0, twist * .3, min(1.0, layer + .25), 0, 0, 0, 1.0, 3, face=ot if face is not None else None)
-        for j in range(stray):
+        for j in range(stray):  # 碎发贴着自己那一束走，飘远了又淡又细，看着像落在头上的灰
             y = np.clip(np.linspace(r.uniform(.1, .4), r.uniform(.8, 1.0), 9), 0, 1)
             Q = np.stack([np.interp(y, t, P[:, d]) for d in range(3)], 1)
             sd = np.stack([np.interp(y, t, side[:, d]) for d in range(3)], 1)
             ot = np.stack([np.interp(y, t, out[:, d]) for d in range(3)], 1)
             z = np.linspace(0, 1, 9)
-            Q = Q + (sd * (r.uniform(-.7, .7) * w + r.normal(0, .8) * w * z ** 2)[:, None]) + ot * (thick * w * .7 + .05 * fine * z * r.random())[:, None]
+            Q = Q + (sd * np.clip(r.uniform(-.7, .7) * w + r.normal(0, .8) * w * z ** 2, -.55 * w * (1 - .5 * z), .55 * w * (1 - .5 * z))[:, None]) + ot * (thick * w * .7 + .018 * fine * z * r.random())[:, None]
             s.cards(Q[None], np.array([.040]), "fly" if r.random() < .4 else "thin", .3, layer=1.0, hug=0, out=ot[None], taper=.6)
 
     def strokes(s, field, n, w, up=.0, layer=.5, span=(.03, .97), end=(1.0, 1.0), wave=.0, S=14, **kw):
@@ -592,7 +592,7 @@ class Groom:
             y = np.clip(np.linspace(r.uniform(.1, .45), r.uniform(.85, 1.0), 9), 0, 1)
             z = np.linspace(0, 1, 9)
             f = lambda A: np.stack([np.interp(y, t, A[:, c]) for c in range(3)], 1)
-            Q = f(P) + f(side) * (r.uniform(-.7, .7) * np.interp(y, t, pr) + r.normal(0, .6) * w * z ** 2)[:, None] + f(out) * (np.interp(y, t, top) + .015 + .06 * z * r.random())[:, None]
+            Q = f(P) + f(side) * np.clip(r.uniform(-.7, .7) * np.interp(y, t, pr) + r.normal(0, .6) * w * z ** 2, -np.interp(y, t, pr) - .02, np.interp(y, t, pr) + .02)[:, None] + f(out) * (np.interp(y, t, top) + .012 + .018 * z * r.random())[:, None]
             s.cards(Q[None], np.array([.034]), "fly" if r.random() < .4 else "thin", .3, layer=1.0, hug=0, out=f(out)[None], taper=.6)
 
     def _grid(s, rows, uv, ao, long=0.0):
@@ -843,9 +843,10 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, 
     g.borrow([k for k in BOY if k >= 67], bend, split=0, stray=0, ao=.8, cut=cut)
     # 头顶正中原来是个凹口，两边鼓成两个包；几束短的横过去盖上，顺便支出一点，剪影不圆
     crown(g, ((150, .20), (180, .24), (212, .20), (118, .17), (242, .17)), (.17, .20, .26, .35, .36, .32))
-    for a in (-34, -20, -7, 6, 17, 27, 40) if rise is not None else ():
+    gap = (-13, 0, 11, 22, 33) if front > 45 else ()  # 上了岁数发际线高，分缝露得宽，多垫一排
+    for a in (-34, -20, -7, 6, 17, 27, 40) + gap if rise is not None else ():
         q = 1 if a > rise else -1
-        f, z = front - 3 - .12 * abs(a - rise), abs(a - rise)
+        f, z = front - (1 if a in gap else 3) - .12 * abs(a - rise), abs(a - rise)
         g.lock(g.path([(a, f, .02), (a + 5 * q, f + 9, .10), (a + 20 * q, f + 9, .19), (a + 37 * q, f - 4, .20), (a + 48 * q, f - 21 - .25 * z, .16), (a + 52 * q, f - 33 - .3 * z, .13)], clear=.05), .13, thick=.36, root=.40, belly=.42, tip=.70, layer=.75, split=2, stray=1, spread=.4)
     return g.done()
 

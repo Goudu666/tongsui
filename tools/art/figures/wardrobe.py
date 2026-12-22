@@ -1772,6 +1772,13 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
         K = K + w * (D.tuck(K, True, D.Hull([shell(S, True)]), .006) - K)
         s.skirt = S
         out.append(piece("skirt", S, True, bottom["slot"], (6, 3), relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .016, s_), hang=lambda x: waist - x[:, 1]))
+        for n in "lr":  # 裙子里头一条打底短裤，盖到膝盖上沿：底模大腿那截本来就没有皮，裙摆一掀不能是空的
+            P, _ = s.leg(n, lambda v: .0022, rise=.02, hem=-.02, hold=.97)
+            P = P[:, :-1] if P.shape[1] % 2 else P
+            y = np.broadcast_to(P[..., 1].mean(1, keepdims=True), P.shape[:2])  # 按整圈去掉，边是齐的
+            high = bottom["sock"] > .8  # 过膝袜接到裙子里头，是一条连裤袜；短袜的是短裤
+            low = s.J["kn_l"][1] * (bottom["sock"] - .10 if high else .955)
+            out.append(piece("legunder_" + n, P, True, "socks" if high else bottom["slot"], (4, 6), drop=(y > s.J["th_l"][1] + .02 * k) | (y < low)))
         out.append(piece("waistband", cuff(S, 0, .07, .004), True, bottom.get("band", bottom["slot"]), (2, 6)))
     C = None
     if over:

@@ -10,6 +10,7 @@ uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 
 
 #include "hem.gdshaderinc"
 varying flat int slot;
+varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
 varying vec3 fuzz;
 varying float gloss;
 
@@ -28,6 +29,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	slot = int(COLOR.r * 16.0);
+	sewn = COLOR.g;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
@@ -44,6 +46,13 @@ float cloth_height(int kind, vec2 m, float fine) {
 	}
 	if (kind == 2) {
 		return (0.5 + 0.5 * sin((m.x + m.y * 0.6) * 4200.0)) * fine * 0.5 + noise(m * vec2(900.0, 260.0)) * 0.5;
+	}
+	if (kind == 4) { // 灯芯绒：一条条竖着的绒棱
+		float w = abs(fract(m.x * 330.0) - 0.5) * 2.0;
+		return (1.0 - w * w) * 0.9 + noise(m * vec2(1400.0, 420.0)) * 0.25 * fine;
+	}
+	if (kind == 5) { // 格子呢：细斜纹
+		return (0.5 + 0.5 * sin((m.x + m.y) * 3600.0)) * fine * 0.4 + noise(m * 700.0) * 0.5;
 	}
 	if (kind == 1) {
 		return noise(m * 520.0) * 0.6 + noise(m * 1300.0) * 0.5 * fine;
@@ -75,10 +84,20 @@ void fragment() {
 	float h = cloth_height(kind, UV2, fine);
 	float e = 0.0006;
 	vec2 g = vec2(cloth_height(kind, UV2 + vec2(e, 0.0), fine), cloth_height(kind, UV2 + vec2(0.0, e), fine)) - h;
-	t -= g * near * (kind == 7 ? 0.55 : 0.30);
+	t -= g * near * (kind == 7 ? 0.55 : kind == 4 ? 0.50 : 0.30);
 	N = normalize(T * t.x + B * t.y + N * sqrt(max(0.05, 1.0 - min(0.95, dot(t, t)))));
 	NORMAL = N;
-	float cav = b.a * 2.0 - 1.0;
+	float thread = sewn * smoothstep(0.90, 0.97, b.a); // 明线：凹凸那一格最亮的一档
+	float cav = min(b.a, mix(1.0, 0.88, sewn)) * 2.0 - 1.0;
+	if (kind == 5) { // 苏格兰格：宽的暗带压着底色，边上一细道浅的、一细道红的，横竖一样
+		vec2 q = abs(fract(UV2 / 0.082) - 0.5) * 2.0;
+		vec2 band = smoothstep(vec2(0.50), vec2(0.53), q);
+		c *= 1.0 - 0.30 * (band.x + band.y);
+		vec2 red = 1.0 - smoothstep(vec2(0.05), vec2(0.07), abs(q - 0.80));
+		vec2 thin = 1.0 - smoothstep(vec2(0.03), vec2(0.045), abs(q - 0.26));
+		c = mix(c, pal[14], 0.42 * (thin.x + thin.y - thin.x * thin.y));
+		c = mix(c, pal[15], 0.50 * (red.x + red.y - red.x * red.y));
+	}
 	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
 	float worn = kind == 2 ? 0.34 : 0.10;
 	c *= 1.0 + worn * cav;
@@ -86,7 +105,9 @@ void fragment() {
 		c = mix(c, c * 1.25 + 0.05, 0.6 * noise(UV2 * vec2(14.0, 5.0)) * smoothstep(-0.2, 0.6, cav + 0.2));
 		c *= 0.93 + 0.14 * noise(UV2 * vec2(1200.0, 160.0)) * near;
 	}
-	c *= mix(1.0, 0.80 + 0.34 * h, near * (kind == 7 ? 0.9 : 0.45));
+	c *= mix(1.0, 0.80 + 0.34 * h, near * (kind == 7 ? 0.9 : kind == 4 ? 0.8 : 0.45));
+	// 线的颜色：牛仔是橘黄的粗线，别的料子比布浅一点
+	c = mix(c, kind == 2 ? vec3(0.80, 0.52, 0.24) : c * 1.35 + 0.07, thread * 0.85);
 	float ao = pow(b.b, 1.35);
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
 	vec3 deep = c * c * 0.9 + c * 0.12;

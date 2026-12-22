@@ -15,12 +15,12 @@ INK2 = dict(base="#34333F", root="#191822", tip="#4B4B5E", glow="#5A5C78", shine
 CHESTNUT = dict(base="#6A3A2C", root="#371C1B", tip="#96583C", glow="#B8683E", shine="#F0CDB0", scalp="#C22B45")  # scalp 这格借给发卡
 
 LOOKS = {
-    "mei_young": dict(hair=G.girl_lob, wear=W.girl_young, shade=CHESTNUT,
-                      pal=dict(top="#A8324A", trim="#96283F", inner="#EFE8DA", accent="#A8324A", bottom="#4A444E", shoes="#2A2226", sole="#1C1719"),
-                      weave=dict(top="wool", trim="wool", inner="knit", shoes="leather")),
-    "qing_young": dict(hair=G.boy_tousled, wear=W.boy_young, shade=INK2,
-                       pal=dict(top="#2B3047", trim="#333955", accent="#6F8A7C", inner="#EDE6D8", bottom="#5E7391", shoes="#DDD8CC", sole="#EFEBE2"),
-                       weave=dict(top="wool", trim="wool", accent="knit", bottom="denim")),
+    "mei_young": dict(hair=G.girl_lob, fit=.957, wear=W.girl_new, shade=CHESTNUT, side=4096,
+                      pal=dict(top="#9E2B43", trim="#95263D", inner="#F1EADB", bottom="#3B3F52", extra="#D8CDB6", extra2="#A8324A", metal="#C9A45C", ink="#1E1A20", shoes="#4A2E26", sole="#1F181A", socks="#26222B"),
+                      weave=dict(top="wool", trim="wool", inner="knit", bottom="check", shoes="leather", metal="leather")),
+    "qing_young": dict(hair=G.boy_tousled, fit=.95, wear=W.boy_new, shade=INK2, side=4096,
+                       pal=dict(top="#566E8E", trim="#516885", accent="#6A8A82", inner="#F0EADC", bottom="#35333B", extra="#5A5862", metal="#B98A56", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", shoes="#EDE8DC", sole="#F1ECE0"),
+                       weave=dict(top="denim", trim="denim", accent="knit", bottom="cord", extra="cord", metal="leather", ink="leather")),
     "mei_middle": dict(hair=partial(G.girl_bun, brow=9), wear=W.girl_middle, shade=dict(base="#352120", root="#1A1013", tip="#4C2E28", glow="#6A3E30", shine="#A09590"),
                        pal=dict(top="#B89468", trim="#A8845A", accent="#A8324A", bottom="#35313C", shoes="#3A2226", sole="#1C1719"),
                        weave=dict(accent="knit", shoes="leather")),

@@ -57,6 +57,9 @@ SKULL = {"mei": ((.0927, .0699, .1089), .092, .101), "qing": ((.1103, .0723, .11
 
 def skull(h, J, who):
     """头心和头半径。发型都按头半径画，换个岁数照青年那颗头的比例缩放。"""
+    k = looks.LOOKS[who].get("fit")
+    if k:  # 日漫脸的头：大小是定死的，头心从头骨原点往上量
+        return J["head"] + np.array([0, .075, .012]) * k, .093 * k
     old, R, drop = SKULL["qing" if who.split("_")[0] == "qing" or who in looks.MEN else "mei"]
     top, eye = h[:, 1].max(), J["eye_l"][1]
     k = h[h[:, 1] > eye + .012]
@@ -67,9 +70,8 @@ def skull(h, J, who):
     return np.array([0, c, (a[:, 2].min() + a[:, 2].max()) / 2 + .002]), R * f
 
 
-def volume(path, names):
+def volume(z, names):
     """衣架：整个身子的网格、每个点归哪几根骨头。"""
-    z = np.load(path)
     order = [str(x) for x in z["order"]]
     w = z["w"]
     full = np.zeros((len(w), len(names)), np.float32)
@@ -83,6 +85,18 @@ def volume(path, names):
     s = J["sh_l"]
     arm |= sh & (z["v"][:, 1] < s[1] - .042 * np.ptp(z["v"][:, 1])) & (np.abs(z["v"][:, 0]) > abs(s[0]) - .02)
     return dict(v=z["v"].astype(float), n=z["n"].astype(float), t=z["t"], J=J, arm=arm, w=full)
+
+
+def whole(M, B):
+    """底模的 skin 本来就是脖子以下整身（日漫脸那一版），连上头就是衣架，不用另给 npz。"""
+    names = [x[0] for x in B]
+    P = [M["skin"], M["head"]]
+    v, n = [np.vstack([p[k] for p in P]).astype(float) for k in ("v", "n")]
+    t = np.vstack([P[0]["t"].astype(int), P[1]["t"].astype(int) + len(P[0]["v"])])
+    w = np.zeros((len(v), len(names)), np.float32)
+    np.add.at(w, (np.arange(len(v))[:, None], np.vstack([p["j"] for p in P]).astype(int)), np.vstack([p["w"] for p in P]))
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2])]
+    return dict(v=v, n=n, t=t, w=w, order=np.array(names), J=np.array([x[3][:3, 3] for x in B]))
 
 
 def bind(m, pieces, b, names):
@@ -190,7 +204,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
     a.add_argument("--base", required=True)
-    a.add_argument("--body", required=True)
+    a.add_argument("--body", default="")
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="hair,cloth")
     a.add_argument("--keep", action="store_true")
@@ -204,7 +218,7 @@ def main():
     parts = pickle.load(open(at("_parts.pkl"), "rb")) if os.path.exists(at("_parts.pkl")) else {}
     if "cloth" in o.only:
         t = time.time()
-        b = volume(os.path.join(o.body, who + ".npz"), names)
+        b = volume(np.load(os.path.join(o.body, who + ".npz")) if o.body else whole(M, B), names)
         if look.get("child"):
             b = W.childish(b)
         b["skull"] = skull(M["head"]["v"], J, who)  # 蝴蝶结要知道头在哪儿
@@ -236,7 +250,9 @@ def main():
         if "over" in parts:
             bv, bn = np.vstack([bv, parts["over"][0]]), np.vstack([bn, parts["over"][1]])
         near = (bv[:, 1] > c[1] - 8.2 * R) & (np.abs(bv[:, 0]) < 2.8 * R)
-        m = look["hair"](groom.Scalp((h["v"] - c) / R, h["t"], ((bv[near] - c) / R, bn[near])))
+        sc = groom.Scalp((h["v"] - c) / R, h["t"], ((bv[near] - c) / R, bn[near]))
+        sc.fit, sc.joint = look.get("fit", 1.0) / R, (J["head"] - c) / R  # 借来的发束按米存，从头骨原点量
+        m = look["hair"](sc)
         parts["hair"] = dict(v=m["v"] * R + c - J["head"], n=m["n"], t=m["t"], uv=m["uv"], uv2=m["uv2"], col=m["col"], tan=m["tan"])
         print("%s 头发 %d 面 %.1f 秒，头心 %s 半径 %.4f" % (who, len(m["t"]), time.time() - t, c.round(3), R))
     pickle.dump(parts, open(at("_parts.pkl"), "wb"))

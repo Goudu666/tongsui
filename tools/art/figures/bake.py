@@ -1,7 +1,7 @@
 """把落好的细布烘到粗网格上：法线、AO、凹槽，一个人的衣服一张 2048。
 
 通道：R G 切线空间的法线（0.5 是平），B 环境光遮蔽（AO），A 凹凸（cavity，0.5 是平，暗是沟、亮是棱）。
-顶点：uv 贴图坐标；uv2 布面上的米数（着色器拿来铺料子的纹路）；col = (料子格 / 16, 0, 离吊着它的那条边多远（米，下摆和裤脚拿来晃）, 1)；tan 横着的布纹。
+顶点：uv 贴图坐标；uv2 布面上的米数（着色器拿来铺料子的纹路）；col = (料子格 / 16, 有没有明线, 离吊着它的那条边多远（米，下摆和裤脚拿来晃）, 1)；tan 横着的布纹。
 """
 import bpy  # noqa: F401
 import numpy as np
@@ -99,6 +99,7 @@ def emboss(px, relief, Y, fb):
     W = np.interp(v, np.arange(len(across)), gaussian_filter(across, 3))[:, None]
     r = np.interp(v, np.arange(len(down)), down)[:, None]
     s = np.linspace(0, 1, w)[None] * W
+    D.THREAD.clear()
     z = gaussian_filter(relief(s, np.broadcast_to(r, s.shape), W, long), .7)
     du = np.gradient(z, axis=1) / (W / w)
     dv = np.gradient(z, axis=0) / (long / h)
@@ -113,7 +114,10 @@ def emboss(px, relief, Y, fb):
     out = px.copy()
     out[..., :2] = n * .5 + .5
     out[..., 2] = px[..., 2] * (1 - .55 * np.clip(low / .0012, 0, 1))
-    out[..., 3] = np.clip(px[..., 3] - np.clip(low / .0025, -.35, .45), .05, 1)
+    out[..., 3] = np.clip(px[..., 3] - np.clip(low / .0025, -.35, .45), .05, .88)
+    if D.THREAD:
+        t = np.max(D.THREAD, 0)
+        out[..., 3] = out[..., 3] * (1 - t) + t
     return out
 
 
@@ -190,7 +194,7 @@ def bake(pieces, body, path, side=2048):
         m["uv"].append(np.stack([(x0 + .5 + gu * (w - 1)) / side, (y0 + .5 + gv * (h - 1)) / side], -1).reshape(-1, 2))
         m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
         hang = p["hang"](lo.reshape(-1, 3)) if "hang" in p else np.zeros(R * Q)
-        m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.zeros(R * Q), np.clip(hang, 0, 1), np.ones(R * Q)], 1))
+        m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.full(R * Q, float("relief" in p)), np.clip(hang, 0, 1), np.ones(R * Q)], 1))
         m["part"].append(np.full(R * Q, k))
         q = D.quads(R, Q, False)
         f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])

@@ -9,6 +9,7 @@ extends Control
 ## main.gd → stage_page 摆。换到同一种版面不重新来一遍。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
 
@@ -84,7 +85,7 @@ func _draw() -> void:
 			var x := edge() - (1.0 - k) * w * 0.3
 			torn_sheet(self, x)
 			if word != "":
-				var at := Vector2(w - 150.0, 150.0)
+				var at := Vector2(w - 150.0 - Kit.safe_sides(self).y, 226.0)
 				draw_circle(at, 78.0, P.PAPER_HI, true, -1.0, true)
 				Paper.ring(get_canvas_item(), at, 78.0, tone, 5.0)
 				var f := P.serif()

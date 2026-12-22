@@ -130,6 +130,9 @@ func _cohort_head(parent: Container) -> void:
 	if lines.size() > 1:
 		var note: Label = m._label(row if m.life.rolls[m.my_role].get("home") is Dictionary else parent, str(lines[1]), 28, P.INK_SOFT)
 		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if note.get_parent() == row:  # 和年代写在一行里，挨着
+			nl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 
 ## 投胎页右下：这一把抽出来的本事，头一道关（六岁上小学）上够不够得着。抽卡的好坏一眼就有了着落，

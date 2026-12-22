@@ -30,7 +30,7 @@ const Money := preload("res://scripts/ui/money.gd")
 ## 两个人在默契事件里选了同一项，就是搭把手：按本事大的那个算。
 const STAT_TEXT := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
 
-const TITLE_FS := 96  ## 事件、关口的剪字标题
+const TITLE_FS := 96  ## 事件、关口的大标题
 
 var m: Node  ## main.gd
 

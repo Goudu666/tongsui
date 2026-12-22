@@ -358,7 +358,7 @@ def pot_flower(p):
         _flower(p, (dx, dy, .06), r, *c, turn=.5 * k, n=6)
 
 
-def _bloom(p, col, core, seed):
+def _bloom(p, col, pale, core, seed):
     """一丛草花：细叶、几根茎、六瓣的花"""
     r = random.Random(seed)
     for k in range(9):
@@ -368,33 +368,27 @@ def _bloom(p, col, core, seed):
         z = r.uniform(-.03, .05)
         p.tube([(x * .4, 0, 0), (x, h, z)], .005, LEAF_D, 4)
         s = r.uniform(.8, 1.15)
-        pts = []
-        for i in range(12):
-            a = math.tau * i / 12 + .3 * k
-            q = (.052 if i % 2 == 0 else .026) * s
-            pts.append((q * math.cos(a), q * math.sin(a)))
-        p.poly(pts, .012, (x, h, z), col, rot=(-24, 0, 0))
-        p.ball((x, h + .006 * s, z + .014), .015 * s, core, seg=7, rings=4)
+        _flower(p, (x, h, z), .054 * s, col, pale, core, .3 * k, 6, -24)
 
 
 @prop
 def bloom_pink(p):
-    _bloom(p, "#ef7f9c", LAMP, 3)
+    _bloom(p, "#ea6f90", "#f9b3c4", LAMP, 3)
 
 
 @prop
 def bloom_gold(p):
-    _bloom(p, LAMP, "#8a4a1c", 5)
+    _bloom(p, "#e59a1e", "#f8cf5c", "#8a4a1c", 5)
 
 
 @prop
 def bloom_white(p):
-    _bloom(p, PAPER, LAMP, 7)
+    _bloom(p, "#d9dbe2", PAPER, LAMP, 7)
 
 
 @prop
 def bloom_violet(p):
-    _bloom(p, "#8f6fc4", PAPER, 9)
+    _bloom(p, "#7a5bb4", "#b196dd", PAPER, 9)
 
 
 # ---------------------------------------------------------------- 厨房、洗衣
@@ -792,12 +786,13 @@ def flowers_table(p):
         p.box(-.21, .21, y - .12, y + .12, .198, .212, "#e6ecea", .006)
         p.box(-.05, .05, y + .05, y + .065, .21, .226, IRON)
     p.lathe([(.04, 0), (.055, .06), (.035, .16), (.045, .18)], (-.12, .70, 0), "#8fc4dc", 11)
-    for i, a in enumerate([-30, -8, 14, 34]):
-        t = math.radians(a)
+    for i, lean in enumerate([-30, -8, 14, 34]):
+        t = math.radians(lean)
         q = (-.12 + math.sin(t) * .26, .86 + math.cos(t) * .24, .02 * (i % 2))
         p.tube([(-.12, .84, 0), q], .005, LEAF_D, 4)
-        p.ball(q, .045, [MEI, LAMP, PAPER, MEI][i], seg=8, rings=5)
-        p.leaf((-.12, .86, 0), .16, .05, LEAF, rot=(10, 0, -a * 1.5 + 8))
+        a, b, c = [("#d8324e", "#ef6a7c", LAMP), ("#e59a1e", "#f8cf5c", "#8a4a1c"), ("#d9dbe2", PAPER, LAMP), ("#ea6f90", "#f9b3c4", LAMP)][i]
+        _flower(p, (q[0], q[1], q[2] + .02), .058, a, b, c, .5 * i, 6)
+        p.leaf((-.12, .86, 0), .16, .05, LEAF, rot=(10, 0, -lean * 1.5 + 8))
     for i, x in enumerate((.02, .09, .055)):
         p.ball((x, .74 + (.06 if i == 2 else 0), .08), .04, "#c9402f", seg=9, rings=6)
     p.lathe([(.065, 0), (.07, .04), (.07, .22), (.03, .30), (.034, .34)], (.16, .70, -.04), "#2f6b7a", 12)
@@ -890,10 +885,14 @@ def trike(p):
 @prop
 def crates(p):
     """啤酒箱、汽水箱"""
-    for x, y, c in [(-.24, 0, "#2f6b5e"), (-.22, .26, "#b8392f"), (.24, 0, "#c98f1e")]:
-        p.box(x - .21, x + .21, y, y + .25, -.15, .15, c, .012)
-        for s in (-1, 0, 1):
-            p.box(x + s * .125 - .045, x + s * .125 + .045, y + .06, y + .17, .148, .156, INK, .003)
+    for x, y, c, d in [(-.24, 0, "#2f6b5e", "#1d463f"), (-.22, .26, "#b8392f", "#7c2320"), (.24, 0, "#c98f1e", "#8a5f14")]:
+        p.box(x - .20, x + .20, y + .01, y + .24, -.14, .14, d, .006)          # 里头那层，从格子缝里露出来
+        for yy, h in ((0, .055), (.10, .035), (.20, .05)):                      # 三道横梁
+            p.box(x - .21, x + .21, y + yy, y + yy + h, -.15, .15, c, .006)
+        for s in (-1, -.34, .34, 1):                                            # 竖筋
+            p.box(x + s * .195 - .016, x + s * .195 + .016, y, y + .25, -.153, .153, c, .004)
+        p.box(x - .075, x + .075, y + .095, y + .165, .150, .158, PAPER, .003)  # 正面的牌子
+        p.box(x - .05, x + .05, y + .122, y + .138, .157, .162, c)
     for i in range(6):
         x, z = .10 + (i % 3) * .135, -.07 + (i // 3) * .14
         p.lathe([(.032, 0), (.032, .10), (.013, .15), (.013, .19)], (x, .16, z), "#5a3a22" if i % 2 else "#2f6b4a", 8)

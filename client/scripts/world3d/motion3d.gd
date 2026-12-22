@@ -196,6 +196,7 @@ func animate(delta: float) -> void:
 	_add(p, "neck", Vector3(0.0, clampf(angle_difference(_yaw, want), -1.2, 1.2) * 0.35, 0.0))
 	if muscles != null and muscles.flat and not asleep:
 		_chin(p)
+	_tuck_elbows(p)
 	_grips(p)
 	_spring(p, delta)
 	var h: Node3D = j.hips
@@ -237,6 +238,27 @@ func _chin(p: Dictionary) -> void:
 	_add(p, "head", Vector3(over * 0.45, 0.0, 0.0))
 	var eye: Vector2 = p.get("look", Vector2.ZERO)
 	p.look = Vector2(eye.x, clampf(eye.y + over * 1.6, -1.0, 1.0))
+
+
+## 对方紧挨在我哪一边：1 左手边，-1 右手边，0 没挨着
+func _beside() -> float:
+	if not mate.is_finite() or not is_inside_tree():
+		return 0.0
+	var to := (global_transform.affine_inverse() * mate).rotated(Vector3.UP, -_yaw)
+	if Vector2(to.x, to.z).length() > height * 0.42 or absf(to.x) < absf(to.z):
+		return 0.0
+	return signf(to.x)
+
+
+## 两个人挤一张桌子：挨着对方那边的胳膊肘收下来，别架着捅进人家袖子里
+func _tuck_elbows(p: Dictionary) -> void:
+	var by := _beside()
+	if by == 0.0:
+		return
+	var n := "l" if by > 0.0 else "r"
+	if p.has("ik_pl_" + n):
+		var pole: Vector3 = p["ik_pl_" + n]
+		p["ik_pl_" + n] = Vector3(pole.x * 0.2, minf(pole.y, 0.0) - 0.9, pole.z)
 
 
 ## 转身。演戏的主角原地转：先慢后快再慢，零点四秒里脚一前一后倒过去；别的时候身子追着方向走
@@ -402,6 +424,8 @@ func _lean_in() -> void:
 		if add.length() < 0.0005:
 			return
 		add = add.limit_length(0.22)
+		if muscles.flat:
+			(j.neck as Node3D).rotation.x -= 0.75 * maxf(add.x, 0.0)   # 身子探出去，脸还抬着，别拿头顶对着人
 		var up := _rel(sp.get_parent()).basis.orthonormalized()
 		sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
 
@@ -1674,7 +1698,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			var toss := _beat(fmod(t, 5.0), 4.0, 4.2, 4.3, 4.6)
 			_stand(p, home * 0.8, home)
 			_bend(p, 0.16 - 0.10 * toss, 0.08 * sin(q), 0.0, 0.8)
-			var pan := Vector3(0.0, top + 0.035 * H * toss, 0.285 * H - 0.03 * H * toss)
+			var pan := Vector3(-0.055 * H * _beside(), top + 0.035 * H * toss, 0.285 * H - 0.03 * H * toss)
 			_hand(p, 1.0, pan + Vector3(0.125 * H, 0.020 * H, -0.045 * H), Vector3(-0.35, -0.10, 0.9), Vector3(-0.3, -1.0, 0.0), Vector3(1.0, -0.4, -0.7), "grip", "hold")
 			_hand(p, -1.0, pan + Vector3(-0.055 * H + 0.030 * H * cos(q), 0.105 * H + 0.012 * H * sin(q), -0.030 * H + 0.025 * H * sin(q)), Vector3(0.45, -0.45, 0.75), Vector3(0.7, -0.4, -0.2), Vector3(-1.0, -0.6, -0.3), "grip", "hold")
 			p.tool = "spatula"

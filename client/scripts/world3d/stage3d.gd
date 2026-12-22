@@ -479,6 +479,11 @@ static func palette_at(p_minute: float, p_night: float, overcast: float) -> Arra
 	return out
 
 
+## 天亮着、灯也开着的那两阵：早上七点到七点五十陆续关，傍晚五点二十到六点二十陆续开
+static func _early(m: float) -> float:
+	return maxf(1.0 - smoothstep(420.0, 470.0, m), smoothstep(1040.0, 1100.0, m))
+
+
 func _apply_time() -> void:
 	if sun == null:
 		return
@@ -517,8 +522,8 @@ func _apply_time() -> void:
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
 	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
-	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
-	sun.light_energy = 1.0 - 0.36 * early
+	var early := _early(minute) * (1.0 - night)
+	sun.light_energy = 1.0 - (0.5 if minute < 720.0 else 0.36) * early  # 早上的主光更亮，多让一点
 	if scene_id in SLANT_SETS:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
@@ -539,8 +544,8 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
-	# 天没黑透，店里、家里的灯先亮：五点半前后陆续开，窗户也跟着亮几格
-	early = smoothstep(1040.0, 1100.0, minute)
+	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
+	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_apply_lamps()

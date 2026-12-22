@@ -424,6 +424,11 @@ func traffic(at: Vector3, n: int, half: float, vintage: bool) -> Node3D:
 	return _critters("traffic", at, n, half, c)
 
 
+## 冬天夜里远处放的烟花。at 是炸开的高处，n 是几个炮位，spread 是左右散多开
+func fireworks(at: Vector3, n := 2, spread := 10.0) -> Node3D:
+	return _critters("firework", at, n, spread)
+
+
 func _critters(kind: String, at: Vector3, n: int, spread: float, c := Critters.new()) -> Node3D:
 	c.kind = kind
 	c.n = n

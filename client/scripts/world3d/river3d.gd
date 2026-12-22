@@ -58,6 +58,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	pigeons(Vector3(15.0, 4.6, -13.5), 11, 5.5)
 	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 7, 70.0, true), 0, 1])
 	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 16, 70.0, false), 2, 4])
+	fireworks(Vector3(16.0, 9.2, -70.0), 3, 18.0).scale = Vector3.ONE * 1.5
 	dragonflies(Vector3(12.6, 0.35, -1.6), 3, 1.6)
 	fireflies(Vector3(14.0, 0.0, 1.0), 9, 2.4)
 	fireflies(Vector3(26.0, 0.0, 1.0), 9, 2.4)

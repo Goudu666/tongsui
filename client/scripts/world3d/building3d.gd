@@ -1241,6 +1241,7 @@ func _roof_era() -> void:
 	_commit(n)
 	_era_nodes.append([n, 0, 2])
 	_era_nodes.append([pigeons(Vector3(16.0, ROOF + 4.7, -15.0), 13, 6.0), 0, 2])  # 放出去的那一群，在楼顶上头盘
+	fireworks(Vector3(16.0, ROOF + 5.5, -24.0), 2, 11.0).scale = Vector3.ONE * 0.62
 	# 鸽子棚拆了以后：地上一块颜色浅的印子、一个空的笼子
 	n = Node3D.new()
 	add_child(n)

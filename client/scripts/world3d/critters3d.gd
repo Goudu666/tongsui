@@ -1,6 +1,6 @@
 extends Node3D
-## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车。
-## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic 摆。
+## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车，冬天夜里远处的烟花。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic / fireworks 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -8,7 +8,9 @@ const SCARE := 1.05        ## 人离这群多近就飞（米，按 x 算）
 const CLEAR := 2.4         ## 人走开多远才敢回来
 const AWAY := Vector2(9.0, 16.0)  ## 飞走以后隔多少秒回来
 const NEAR := 10.0
-const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0, "traffic": 60.0}  ## 在远处天上的，镜头隔得远也看得见
+const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0, "traffic": 60.0, "firework": 60.0}  ## 在远处天上的，镜头隔得远也看得见
+const SPARKS := 54         ## 一朵烟花几瓣：外圈 32、里圈 22
+const FIREWORK_COLS := [[Color("#ffd76a"), Color("#ff6f5e")], [Color("#ff8fa8"), Color("#fff1c9")], [Color("#8fe0c8"), Color("#ffd76a")], [Color("#fff1c9"), Color("#6fb6ff")]]
 const FLOCK_COLS := {  ## 身子、翅膀、翅膀尖
 	"pigeon": [Color("#e4e2de"), Color("#b9bcc6"), Color("#474453")],
 	"gull": [Color("#fbf8f0"), Color("#d5dbe2"), Color("#34303c")],
@@ -51,6 +53,7 @@ func _ready() -> void:
 		"dragonfly": _build_dragonflies()
 		"kite": _build_kite()
 		"traffic": _build_traffic()
+		"firework": _build_fireworks()
 
 
 # ---------------------------------------------------------------- 搭
@@ -309,6 +312,25 @@ func _build_kite() -> void:
 	_items.append({"n": root, "line": string, "ph": _rng.randf() * TAU})
 
 
+## 冬天夜里远处的烟花：n 个炮位轮流放，每一朵是一圈剪纸样的长瓣，散开、往下坠、收没
+func _build_fireworks() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sheet(st, [Vector3(-0.5, 0, 0), Vector3(0.18, 0.13, 0), Vector3(0.5, 0, 0), Vector3(0.18, -0.13, 0)], Color.WHITE, Vector3.BACK)
+	_swarm = MultiMeshInstance3D.new()
+	_swarm.multimesh = MultiMesh.new()
+	_swarm.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_swarm.multimesh.use_colors = true
+	_swarm.multimesh.mesh = st.commit()
+	_swarm.multimesh.instance_count = n * SPARKS
+	_swarm.material_override = _flat(Color.WHITE)
+	_swarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_swarm.custom_aabb = AABB(Vector3(-spread - 8.0, -14.0, -2.0), Vector3(spread * 2.0 + 16.0, 24.0, 4.0))
+	add_child(_swarm)
+	for i in n:
+		_items.append({"ph": float(i) / n * 5.2, "gap": 5.2 + float(i) * 0.7, "round": -1, "at": Vector3.ZERO, "r": 3.0, "cols": FIREWORK_COLS[0]})
+
+
 static func _disc(r: float) -> Array:
 	var out: Array = []
 	for i in 8:
@@ -427,6 +449,7 @@ func _process(delta: float) -> void:
 		"dragonfly": _tick_dragonflies(delta)
 		"kite": _tick_kite()
 		"traffic": _tick_traffic()
+		"firework": _tick_fireworks()
 
 
 func _should_hide() -> bool:
@@ -434,6 +457,8 @@ func _should_hide() -> bool:
 		return false
 	if kind == "firefly":
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
+	if kind == "firework":
+		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "winter"
 	if stage.night > 0.35 or stage.weather == "rain":
 		return true
 	match kind:
@@ -693,3 +718,39 @@ func _tick_traffic() -> void:
 				_parts[4].multimesh.set_instance_transform(b.slot, Transform3D(turn, Vector3(x, 0.0, z)))
 			_parts[2].multimesh.set_instance_transform(i, Transform3D(turn, Vector3(x + way * half, 0.75, z + 1.3)))
 			_parts[3].multimesh.set_instance_transform(i, Transform3D(turn, Vector3(x - way * half, 0.80, z + 1.3)))
+
+
+func _tick_fireworks() -> void:
+	_swarm.visible = not _off
+	if _off:
+		return
+	var mm := _swarm.multimesh
+	for i in _items.size():
+		var b: Dictionary = _items[i]
+		var clock: float = (_t + float(b.ph)) / float(b.gap)
+		var u := fmod(clock, 1.0) * float(b.gap)  # 这一朵放了几秒：先升 0.8 秒，再开 1.9 秒，剩下的空着
+		if int(clock) != int(b.round):
+			b.round = int(clock)
+			b.at = Vector3(_rng.randf_range(-spread, spread), _rng.randf_range(-0.8, 1.0), 0.0)
+			b.r = _rng.randf_range(2.3, 3.6)
+			b.cols = FIREWORK_COLS[_rng.randi() % FIREWORK_COLS.size()]
+		var at: Vector3 = b.at
+		var up := u / 0.8
+		var open := (u - 0.8) / 1.9
+		for k in SPARKS:
+			var x := Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), at)
+			var outer := k < 32
+			if up < 1.0:
+				if k < 5:  # 升上去的一道
+					var y := lerpf(-9.0, 0.0, 1.0 - pow(1.0 - up, 2.0)) - float(k) * 0.42
+					x = Transform3D(Basis(Vector3.BACK, PI / 2.0) * Basis.from_scale(Vector3.ONE * (0.5 - 0.08 * k)), at + Vector3(0.0, y, 0.0))
+			elif open < 1.0:
+				var a := TAU * (float(k) / 32.0 if outer else (float(k) + 0.5) / 22.0)
+				var far: float = float(b.r) * (1.0 if outer else 0.58) * (1.0 - exp(-4.2 * open)) * (0.93 + 0.07 * sin(float(k) * 2.4))
+				var fall := open * open * 1.3
+				var dir := Vector3(cos(a), sin(a), 0.0)
+				var lean := atan2(dir.y * (1.0 - open) - open * 0.8, dir.x * (1.0 - open * 0.4))  # 越往后越朝下
+				var len := (0.75 if outer else 0.5) * (1.0 - smoothstep(0.45, 1.0, open)) * float(b.r) / 3.0
+				x = Transform3D(Basis(Vector3.BACK, lean) * Basis.from_scale(Vector3(len, len * 1.1, 1.0) + Vector3.ONE * 0.0001), at + dir * far + Vector3(0.0, -fall, 0.0))
+			mm.set_instance_transform(i * SPARKS + k, x)
+			mm.set_instance_color(i * SPARKS + k, b.cols[0] if outer else b.cols[1])

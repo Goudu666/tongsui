@@ -1,5 +1,7 @@
 """捏半写实的人：python3 tools/art/human/make.py [名字 ...] [--out 目录] [--size 贴图边长]
 
+加 --wear 目录：头发衣服做好了，合起来放进游戏（client/art3d/humans）。贴图转成 webp，被衣服盖住的皮肤删掉。
+
 出 <名字>.glb（head 带 ARKit 形变键、eyes、lash、mouth、teeth、skin，全部蒙皮）、三张脸的贴图、<名字>.json。
 """
 import json
@@ -18,7 +20,7 @@ import person  # noqa: E402
 
 # muscles3d.gd 用不到的表情键，不导出
 UNUSED = ("tongueOut", "mouthClose", "cheekPuff", "jawForward", "jawLeft", "jawRight", "mouthLeft", "mouthRight", "mouthRollLower", "mouthRollUpper")
-OUT = os.path.join(HERE, "../../../client/art3d/figures")
+OUT = os.path.join(HERE, "../../../client/art3d/humans")
 
 
 def landmarks(v, S, masks, girl):
@@ -198,7 +200,7 @@ def shape(c):
     return raw, big, k
 
 
-def make(name, out, size):
+def make(name, out, size, wear=None):
     t0 = time.time()
     c = person.CAST[name]
     girl = c["sex"] == "female" and not c.get("minor") and c.get("lines", 0) < .8   # 上了妆的样子：密睫毛、眼线、唇色
@@ -320,7 +322,14 @@ def make(name, out, size):
         if n != "skin":
             Ww[:] = 0
             Ww[:, body.ORDER.index("head")] = 1
-        add(n, q, s.normals(v), s.t, s.uv * [1, -1] + [0, 1], uv2, Ww, m)
+        t, qn, quv = s.t, s.normals(v), s.uv * [1, -1] + [0, 1]
+        if n == "skin" and wear:                      # 衣服盖住的皮肤删掉
+            gone = np.array(json.load(open(os.path.join(wear, name + "_hide.json"))), int)
+            t = np.delete(t, gone, 0)
+            on, t = np.unique(t, return_inverse=True)
+            t = t.reshape(-1, 3)
+            q, qn, quv, uv2, Ww = q[on], qn[on], quv[on], uv2[on], Ww[on]
+        add(n, q, qn, t, quv, uv2, Ww, m)
     bones = []
     for n in body.ORDER:
         X = np.eye(4)
@@ -336,7 +345,22 @@ def make(name, out, size):
                 eye_r=float((v[body.group("helper-l-eye")][:, 1].max() - v[body.group("helper-l-eye")][:, 1].min()) / 2), iris=c["iris"], iris_r=round(c.get("iris_r", IRIS) / eye_r, 3), skin=c["skin"], pal={})
     with open(os.path.join(out, name + ".json"), "w") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(HERE, "../figures/lids.py"), os.path.join(out, name)], check=True)  # 眼皮的账
     print("%s  %s 面  %d 个形变键  %.1f 秒" % (name, {n: len(m["t"]) for n, m in meshes}, len(mm), time.time() - t0), flush=True)
+
+
+def publish(name, out, wear):
+    """头发衣服和身子放到一处，贴图转 webp（一张两兆的法线图压到三百来 KB）。"""
+    import shutil
+    for q in "skin", "normal", "mask":
+        p = os.path.join(out, "%s_%s.png" % (name, q))
+        Image.open(p).save(p[:-3] + "webp", quality=93, method=4, exact=True)
+        os.remove(p)
+    Image.open(os.path.join(wear, name + "_cloth.png")).save(os.path.join(out, name + "_cloth.webp"), quality=93, method=4, exact=True)
+    shutil.copy(os.path.join(wear, name + "_wear.glb"), out)
+    for f in "wear.json", "hair_cards.png":
+        shutil.copy(os.path.join(wear, f), out)
 
 
 def write(path, bones, meshes):
@@ -347,12 +371,15 @@ def write(path, bones, meshes):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    opt = {"--out": OUT, "--size": "2048"}
+    opt = {"--out": "", "--size": "2048", "--wear": ""}
     for q in list(opt):
         if q in args:
             i = args.index(q)
             opt[q] = args[i + 1]
             del args[i:i + 2]
-    os.makedirs(opt["--out"], exist_ok=True)
+    out, wear = opt["--out"] or OUT, opt["--wear"]
+    os.makedirs(out, exist_ok=True)
     for nm in args or list(person.CAST):
-        make(nm, opt["--out"], int(opt["--size"]))
+        make(nm, out, int(opt["--size"]), wear)
+        if wear:
+            publish(nm, out, wear)

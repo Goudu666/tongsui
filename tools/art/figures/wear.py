@@ -40,7 +40,7 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
         h = b.hand_sdf(n)
         o, m = b.J["hand_" + n], b.J["fm_" + n]
         lo, hi = np.minimum(o, m) - b.hand * 0.95, np.maximum(o, m) + b.hand * 0.95
-        g.add(h, lo, hi, "skin", "hand_" + n, 620, b.hand * 0.030, line=0.62, soft=0.004, cav=clean)
+        g.add(h, lo, hi, "skin", "hand_" + n, 1000, b.hand * 0.030, line=0.62, soft=0.004, cav=clean)
         if arms:
             a = b.bare_arm(n, start)
             p, q = b.J["sh_" + n], b.J["hand_" + n]

@@ -1,0 +1,206 @@
+extends SceneTree
+## 动作连续帧：一个动作按时间切成几格排一条，或者一帧帧存成视频。站姿、走路、做事、表情改完都用它自己看一遍。
+##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --out=/tmp/mo \
+##     --jobs="walk@qing:young;chess@mei:teen;idle@folk_uncle:old" [--cols=8] [--step=0.25] [--t0=1.0] [--close] [--yaw=度] [--dir=刚捏好的目录]
+## 走路按一整步均分；别的动作从 t0 起每格隔 step 秒。--film=24：每个 job 存 --secs 秒的连续帧（jpg），文件夹名就是动作名，
+## 走路时人真的往前走。一个 job 里用逗号隔开几个人就一起拍。
+const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Kit := preload("res://scripts/world3d/kit3d.gd")
+const EMOTES := ["joy", "sad", "five", "shy", "wave"]
+var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": ""}
+var vp: SubViewport
+var cam: Camera3D
+var bag: Array = []
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		var i := a.find("=")
+		if i > 0:
+			opt[a.substr(2, i - 2)] = a.substr(i + 1)
+		else:
+			opt[a.trim_prefix("--")] = true
+	DirAccess.make_dir_recursive_absolute(opt.out)
+	_run()
+
+
+func _world() -> void:
+	vp = SubViewport.new()
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.own_world_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	var shade := Color(0.46, 0.43, 0.60)
+	var lit := Color(1.0, 0.98, 0.94)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#cfc6b4")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = shade
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.rotation_degrees = Vector3(-38, -38, 0)
+	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
+	sun.directional_shadow_max_distance = 40.0
+	vp.add_child(sun)
+	var floor := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(60, 40)
+	floor.mesh = pm
+	floor.material_override = _flat(Color("#a89c88"))
+	vp.add_child(floor)
+	cam = Camera3D.new()
+	cam.fov = 14.0
+	vp.add_child(cam)
+	cam.make_current()
+
+
+func _flat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return m
+
+
+func _box(size: Vector3, at: Vector3, c := Color("#8d8577")) -> void:
+	var b := MeshInstance3D.new()
+	b.mesh = Kit.box(size)
+	b.position = at
+	b.material_override = _flat(c)
+	vp.add_child(b)
+	bag.append(b)
+
+
+func _person(who: String, act: String) -> Node3D:
+	var w := who.split(":")
+	var f := Figure.new()
+	vp.add_child(f)
+	if w[0].begins_with("folk"):
+		var girl: bool = w[0].contains("woman") or w[0].contains("girl") or w[0].contains("granny") or w[0].contains("aunt")
+		f.build("folk", w[1] if w.size() > 1 else "middle", {"model": w[0], "girl": girl, "stance": w[2] if w.size() > 2 else ""})
+	else:
+		f.build(w[0], w[1])
+	f.set_process(false)
+	seed(7)
+	if act == "walk":
+		f.walking = true
+	elif act == "sleep":
+		f.asleep = true
+	elif act in EMOTES:
+		f.emote = act
+	elif act != "idle":
+		f.loop = act
+	bag.append(f)
+	return f
+
+
+func _advance(f: Node3D, secs: float) -> void:
+	var n := maxi(1, int(ceil(secs * 30.0)))
+	for i in n:
+		f.animate(secs / n)
+
+
+func _aim(span: float, mid: float, x := 0.0) -> void:
+	var dist := span * 0.5 / tan(deg_to_rad(7.0))
+	cam.look_at_from_position(Vector3(x, mid + span * 0.10, dist), Vector3(x, mid, 0))
+
+
+func _shoot(path: String) -> void:
+	for i in 2:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var im := vp.get_texture().get_image()
+	if path.ends_with(".jpg"):
+		im.save_jpg(path, 0.92)
+	else:
+		im.save_png(path)
+
+
+func _run() -> void:
+	if opt.dir != "":
+		Figure.dir_path = str(opt.dir).path_join("")
+	_world()
+	var film := int(opt.film)
+	for job in str(opt.jobs).split(";", false):
+		var act: String = job.get_slice("@", 0)
+		var who := job.get_slice("@", 1).split(",")
+		var label := "%s_%s" % [act, job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
+		if film > 0:
+			await _film(act, who, label, film)
+		else:
+			await _strip(act, who[0], label)
+		for b in bag:
+			b.free()
+		bag.clear()
+		print("saved ", label)
+	quit()
+
+
+func _strip(act: String, who: String, label: String) -> void:
+	var cols := int(opt.cols)
+	var close := opt.has("close")
+	var figs: Array = []
+	var gap := 0.0
+	for i in cols:
+		var f := _person(who, act)
+		gap = 0.52 if close else f.height * (0.72 if act != "walk" else 0.62)
+		f.position.x = (i - (cols - 1) * 0.5) * gap
+		if act == "walk":
+			f.phase = float(i) / cols
+			for n in 40:
+				f.animate(0.033)
+		else:
+			_advance(f, float(opt.t0) + i * float(opt.step))
+		if opt.yaw != "":
+			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw))
+			f.animate(0.0001)
+		figs.append(f)
+	var tall: float = figs[0].height
+	var aspect := gap * (cols + 0.2) / (tall * 1.25 if not close else 0.62)
+	vp.size = Vector2i(int(420 * aspect), 420)
+	if close:
+		_aim(0.62, float(figs[0].height) - 0.22)
+	else:
+		_aim(tall * 1.25, tall * 0.53)
+	await _shoot("%s/%s.png" % [opt.out, label])
+
+
+func _film(act: String, who: Array, label: String, fps: int) -> void:
+	var dir := "%s/%s" % [opt.out, label]
+	DirAccess.make_dir_recursive_absolute(dir)
+	var figs: Array = []
+	var x := 0.0
+	var tall := 0.0
+	for w in who:
+		var f := _person(w, act)
+		x += f.height * 0.36
+		f.position.x = x
+		x += f.height * 0.36
+		tall = maxf(tall, f.height)
+		_advance(f, 0.5)
+		figs.append(f)
+	var sz := str(opt.size if opt.size != "" else "960x540").split("x")
+	vp.size = Vector2i(int(sz[0]), int(sz[1]))
+	var aspect := float(vp.size.x) / vp.size.y
+	var secs := float(opt.secs)
+	var run := 0.0
+	if act == "walk":
+		run = 0.9 * secs
+	var span := maxf(tall * 1.25, (x + run) / aspect)
+	if opt.has("close"):
+		span = maxf(0.6, x / aspect)
+		_aim(span, tall - span * 0.36, x * 0.5)
+	else:
+		_aim(span, span * 0.5 - tall * 0.09, (x + run) * 0.5)
+	for i in int(secs * fps):
+		for f in figs:
+			if act == "walk":
+				var step: float = 1.0 / fps * 0.9 * f.speed
+				f.position.x += step
+				f.phase = fmod(f.phase + step / f._stride_len(), 1.0)
+			f.animate(1.0 / fps)
+		await _shoot("%s/%04d.jpg" % [dir, i])

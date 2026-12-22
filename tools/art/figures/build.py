@@ -58,12 +58,7 @@ def make(name, out):
              thigh=b.thigh, shin=b.shin, ankle=b.ankle, foot=b.foot, upper=b.upper, fore=b.fore, hand=b.hand, arm_r=b.arm_r, leg_r=b.leg_r, depth=b.depth, neck=b.neck_len)
     s = {k: ([float(x) for x in q] if isinstance(q, list) else float(q)) for k, q in s.items()}
     meta["spec"] = s
-    meta["joints"] = {k: [float(x) for x in (b.J[k] - (b.J[p] if p else 0))] for k, p in b.PARENT.items()}
-    # 关节相对父亲的位置按垂手站直算：胳膊、腿的骨头本来就顺着 -Y
-    for q in "lr":
-        meta["joints"].update({"el_" + q: [0, -b.upper, 0], "hand_" + q: [0, -b.fore, 0], "fk_" + q: [0, -b.hand * .92, 0], "fm_" + q: [0, -b.hand * .5, 0],
-                               "kn_" + q: [0, -b.thigh, 0], "an_" + q: [0, -b.shin, 0]})
-    meta["joints"] = {k: [float(x) for x in q] for k, q in meta["joints"].items()}
+    meta["joints"] = {k: [round(float(x), 6) for x in q] for k, q in b.locals().items()}
     glb.write(os.path.join(out, name + ".glb"), bones, meshes, {})
     tris = {k: len(m["t"]) for k, m in meshes}
     print("%s  %s 面  %.1f 秒" % (name, tris, time.time() - t0), flush=True)

@@ -232,7 +232,9 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   assert.ok(rl < ps - 0.15, `殷实人家不上心有 ${Math.round(rl * 100)}% 上得了市重点（含交钱），清贫人家专心念书才 ${Math.round(ps * 100)}%：钱压过了活法`);
   // 三扇门以后（docs/MEANS.md 第八节）殷实的路本来就是铺好的：十二岁交钱进的重点班、中考线抬到 8.7 以后择校费那条 7.8 留的口子更大，
   // 不上心的殷实人家比小康多上三十来个点。这里只拦「钱一下子把不上心的全送进去」，从 25 个点放到 40 个点（means.test 的整体重写另有人接）
-  assert.ok(rl - ml <= 0.4, `钱让不上心的人多上了 ${Math.round((rl - ml) * 100)} 个点的市重点（${Math.round(ml * 100)}% → ${Math.round(rl * 100)}%）：择校的线太低`);
+  // 12-22 投胎定家境（docs/BIRTH.md）：能力值和家境分开，殷实的不再先天少给一点，家里起手的钱也多了，放到 50 个点。
+  // 上面那条不放：不上心的殷实人家还是比不过专心念书的清贫人家
+  assert.ok(rl - ml <= 0.5, `钱让不上心的人多上了 ${Math.round((rl - ml) * 100)} 个点的市重点（${Math.round(ml * 100)}% → ${Math.round(rl * 100)}%）：择校的线太低`);
   // 家底只够一两回：十二岁交了重点班，十五岁的择校费多半就拿不出了。这是殷实人家自己的取舍
   const paid = richLazy.flatMap((m) => [...Object.values(m.m_junior || {}), ...Object.values(m.m_senior || {})]).filter((p) => p.open.includes("paid")).length;
   assert.ok(rl >= ml && paid > 0, "交钱的路得真有人走得通，不然家底没处花");
@@ -346,7 +348,7 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
       assert.ok(tr.id === went || tr.group === went, `${id}：${before} 听家里的以后走的是 ${went}（实际 ${tr.id}）`);
     }
   }
-  // 二十二岁坐办公室：线谁都一样，头一年得自己先垫一笔；殷实人家家里出，家里不管了的自己出（docs/MEANS.md 第十节）
+  // 二十二岁坐办公室：线谁都一样，头一年得自己先垫一笔；殷实人家家里出，家里不管了的自己出（docs/MEANS.md 第十一节）
   {
     const desk = opt("m_job", "desk"), mj = ev("m_job");
     const costOf = (flags) => G("lifeOptionCost")(mj, desk, { flags });
@@ -500,7 +502,7 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
     // 清贫那档留一条下限（PR #73 评审）：100 局里专心 99~105、不上心 105~113，低一截是机制；跌破八成就是清贫念书的钱塌了
     else assert.ok(solo[i].med >= lazy[i].med * 0.8, `清贫：专心念书三十岁积蓄 ${solo[i].med}，不到不上心的（${lazy[i].med}）八成`);
   }
-  // 考场公平：清贫专心的中考比殷实不上心的高
-  assert.ok(solo[0].key > lazy[2].key + 0.25, `清贫专心中考 ${P(solo[0].key)}，殷实不上心 ${P(lazy[2].key)}`);
+  // 考场公平：清贫专心的中考比殷实不上心的高（能力值和家境分开以后 59% 对 34%，docs/MEANS.md 第十一节）
+  assert.ok(solo[0].key > lazy[2].key + 0.2, `清贫专心中考 ${P(solo[0].key)}，殷实不上心 ${P(lazy[2].key)}`);
   console.log(`✓ 三档拉开（一个人念书）：二十二岁坐办公室 ${solo.map((c) => P(c.desk)).join(" / ")}，三十岁有房 ${solo.map((c) => P(c.own)).join(" / ")}，落脚 ${solo.map((c) => P(c.home)).join(" / ")}，积蓄 ${solo.map((c) => Math.round(c.med)).join(" / ")} / 每档专心比不上心高（中考、办公室、积蓄）/ 清贫专心中考 ${P(solo[0].key)} 高过殷实不上心 ${P(lazy[2].key)}`);
 }

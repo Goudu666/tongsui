@@ -335,7 +335,7 @@ function hook(s, id) {
   old.version = 10;
   assert.deepEqual(J(G("lifeUpgrade")(old)), ["v10→v11", "v11→v12"]);
   assert.equal(old.promises.length, 0);
-  assert.equal(old.version, 11);
+  assert.equal(old.version, G("LIFE_VERSION"));
   assert.equal(G("promiseOffer")(old, C).stage, "childhood", "升上来的旧存档到了日子照样拉得了");
   // 内容里已经没有的钩：作罢，不抛错；兑过的留着
   hook(s, "sea");

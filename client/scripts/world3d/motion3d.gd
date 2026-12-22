@@ -73,6 +73,15 @@ var _blink_at := -1.0      ## 这一次眨眼眨到第几秒；-1 没在眨
 var _seed := 0.0
 var _set_bones := false
 
+const Hair := preload("res://scripts/world3d/hair3d.gd")
+const Rig := preload("res://scripts/world3d/rig3d.gd")
+var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
+var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
+const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
+var _near_t := 0.0
+var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
+
 const EXPR := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "flush", "tear"]
 
 ## 手型：[食指根, 食指尖, 张开, 三指根, 三指尖, 拇指收拢, 拇指弯]，弧度。食指和另外三指永远不是一个弯度。
@@ -87,6 +96,10 @@ const GRIPS := {
 	"flat": [0.06, 0.10, 0.05, 0.10, 0.14, 0.10, 0.10],
 	"drape": [0.30, 0.42, 0.04, 0.42, 0.52, 0.22, 0.20],
 	"tap": [0.42, 0.62, 0.05, 0.50, 0.70, 0.25, 0.25],
+}
+## 五根手指的手另有几套：捏东西时拇指肚要真贴上食指肚
+const GRIPS_FIVE := {
+	"pinch": [0.69, 0.58, 0.20, 1.00, 0.85, 0.31, 0.40],
 }
 
 
@@ -173,6 +186,8 @@ func animate(delta: float) -> void:
 	_fingers()
 	_face(delta, p)
 	_swing_tail(delta)
+	if hair != null:
+		_swing_hair(delta)
 	_place_props(p)
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
@@ -248,6 +263,13 @@ func _spring(p: Dictionary, delta: float) -> void:
 
 ## 手上的哪一点对到目标：手腕、手心、指尖、拇指食指捏住的地方。手的坐标，单位是手掌长；x 正数是手心那边。
 const HAND_AT := {"wrist": Vector3.ZERO, "palm": Vector3(0.17, -0.58, 0.02), "tips": Vector3(0.10, -1.72, 0.05), "pinch": Vector3(0.34, -1.22, 0.36), "grip": Vector3(0.30, -0.88, 0.02)}
+## 五根手指的新底模：真人的指头是往掌心弯着长的，捏点、指尖都比旧的块状手靠里、靠上。
+## 在网格上量的（tools/shots/hands.gd 报数）：小满、阿蘅两只手量出来差不到两毫米
+const HAND_AT_FIVE := {"palm": Vector3(0.17, -0.58, 0.02), "tips": Vector3(0.56, -1.33, 0.18), "pinch": Vector3(0.70, -0.88, 0.24), "grip": Vector3(0.42, -0.78, 0.02)}
+
+
+func hand_at(point: String) -> Vector3:
+	return HAND_AT_FIVE.get(point, HAND_AT[point]) if j.has("index1_l") else HAND_AT[point]
 
 
 ## sg：+1 左手 -1 右手。at 目标点；fingers 手指朝哪；palm 手心朝哪；pole 手肘往哪撇。
@@ -257,7 +279,7 @@ func _hand(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector
 	p["ik_fd_" + n] = fingers.normalized()
 	p["ik_pn_" + n] = palm.normalized()
 	p["ik_pl_" + n] = pole.normalized()
-	var of: Vector3 = HAND_AT[point]
+	var of: Vector3 = hand_at(point)
 	p["ik_of_" + n] = Vector3(of.x * -sg, of.y, of.z) * float(_spec.hand)
 	p["w_" + n] = w
 	p["grip_" + n] = grip
@@ -365,7 +387,9 @@ func _helpers() -> void:
 	var s := _spec
 	for n in ["l", "r"]:
 		for q: Array in [["sb_", "sh_"], ["eb_", "el_"], ["hb_", "th_"], ["kb_", "kn_"]]:
-			(j[q[0] + n] as Node3D).quaternion = Quaternion.IDENTITY.slerp((j[q[1] + n] as Node3D).quaternion, 0.5)
+			var full := (j[q[1] + n] as Node3D).quaternion
+			var bind: Quaternion = (_twist[q[1] + n] as Basis).get_rotation_quaternion() if not _twist.is_empty() else Quaternion.IDENTITY
+			(j[q[0] + n] as Node3D).quaternion = Quaternion.IDENTITY.slerp(full * bind.inverse(), 0.5) * bind
 		var ke: float = absf((j["el_" + n] as Node3D).rotation.x)
 		var kk: float = (j["kn_" + n] as Node3D).rotation.x
 		(j["eb_" + n] as Node3D).position = (j["el_" + n] as Node3D).position + Vector3(0, 0, -float(s.arm_r) * 0.42 * sin(minf(ke, PI) * 0.5))
@@ -376,7 +400,10 @@ func _helpers() -> void:
 ## 手型换成三组角度，跟别的关节一起过弹簧
 func _grips(p: Dictionary) -> void:
 	for n in ["l", "r"]:
-		var g: Array = GRIPS.get(str(p.get("grip_" + n, "relax")), GRIPS.relax)
+		var kind := str(p.get("grip_" + n, "relax"))
+		var g: Array = GRIPS.get(kind, GRIPS.relax)
+		if j.has("index1_" + n):
+			g = GRIPS_FIVE.get(kind, g)
 		var tap: Vector2 = p.get("tap_" + n, Vector2.ZERO)
 		p["gi0_" + n] = Vector3(g[0] + tap.x, g[1], g[2])
 		p["gi1_" + n] = Vector3(g[3] + tap.y, g[4], 0)
@@ -389,6 +416,9 @@ func _fingers() -> void:
 		var a: Vector3 = _pose["gi0_" + n]
 		var b: Vector3 = _pose["gi1_" + n]
 		var c: Vector3 = _pose["gi2_" + n]
+		if j.has("index1_" + n):
+			_five(n, sg, a, b, c)
+			continue
 		(j["fk_" + n] as Node3D).rotation = Vector3(a.z * 0.4, 0, -sg * b.x)
 		(j["fm_" + n] as Node3D).rotation = Vector3(0, 0, -sg * b.y)
 		if j.has("fi_" + n):
@@ -398,12 +428,48 @@ func _fingers() -> void:
 			(j["tb_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
 
 
+## 五根手指各弯各的（新底模）。a：食指 [根, 尖, 张开]；b：中、无、小 [根, 尖]；c：拇指 [收拢, 弯]。
+## 松着的手从食指到小指一根比一根弯得多；攥紧了就齐了。末节跟着中节弯三分之二（同一根腱拉着）
+const CASCADE := {"middle": Vector3(-0.09, -0.06, 0.10), "ring": Vector3(0.02, 0.03, -0.35), "pinky": Vector3(0.12, 0.05, -1.0)}
+
+func _five(n: String, sg: float, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var loose := 1.0 - smoothstep(0.9, 1.4, b.x)
+	var drift := 0.018 * sin(_t * 0.7 + _seed + sg)   # 手指也不是钉死的
+	_finger("index", n, sg, a.x + drift, a.y, a.z)
+	for k: String in CASCADE:
+		var q: Vector3 = CASCADE[k]
+		_finger(k, n, sg, b.x + q.x * loose + drift * (1.0 + q.x * 6.0), b.y + q.y * loose, a.z * q.z)
+	(j["thumb1_" + n] as Node3D).rotation = Vector3(c.x * 0.45, -sg * c.x, 0)
+	(j["thumb2_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
+	if j.has("thumb3_" + n):
+		(j["thumb3_" + n] as Node3D).rotation = Vector3(c.y * 0.5, 0, -sg * c.y * 0.6)
+
+
+func _finger(k: String, n: String, sg: float, root_: float, mid: float, open: float) -> void:
+	(j[k + "1_" + n] as Node3D).rotation = Vector3(-open, 0, -sg * root_)
+	(j[k + "2_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid)
+	if j.has(k + "3_" + n):
+		(j[k + "3_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid * 0.66)
+
+
 # ======================================================================
 # 脸：眼睛先到，头再跟上；眨眼闭得快、睁得慢；表情有轻重
 # ======================================================================
 
+## 脑袋在屏幕上多高（像素）；没有镜头（单测、出图）就当很近
+func _head_px() -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return 9999.0
+	var tall: float = get_viewport().get_visible_rect().size.y
+	var head := 0.23 * scale.x
+	if cam.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return tall * head / cam.size
+	return tall * head / (2.0 * tan(deg_to_rad(cam.fov) * 0.5) * maxf(0.05, cam.global_position.distance_to(global_position + Vector3.UP * height * scale.x)))
+
+
 func _face(delta: float, p: Dictionary) -> void:
-	if face_mat == null:
+	if face_mat == null and muscles == null:
 		return
 	# 视线：盯一处，停一两秒，再一下子跳到别处（扫视）。来回匀速转眼珠就是木偶
 	_fix_t -= delta
@@ -424,19 +490,31 @@ func _face(delta: float, p: Dictionary) -> void:
 		_look = Vector2.ZERO
 	if was.distance_to(glance) > 0.62 and _blink_at < 0.0:
 		_blink_t = minf(_blink_t, 0.02)  # 眼睛一下挪很远会带一次眨眼
-	face_mat.set_shader_parameter("look", _look)
-	# 眨眼：0.07 秒合上，停 0.04，0.16 秒睁开；五次里有一次连眨两下
+	# 眨眼：合得快、睁得慢（曲线在 muscles3d.gd）；五次里有一次连眨两下
 	_blink_t -= delta
 	if _blink_t <= 0.0 and _blink_at < 0.0:
 		_blink_at = 0.0
 		_blink_t = 0.34 if randf() < 0.2 else randf_range(2.0, 5.2)
 	var b := 0.0
 	if _blink_at >= 0.0:
-		b = smoothstep(0.0, 0.07, _blink_at) * (1.0 - smoothstep(0.11, 0.27, _blink_at))
+		b = Muscles.blink_curve(_blink_at)
 		_blink_at += delta
-		if _blink_at > 0.28:
+		if b < 0.0:
+			b = 0.0
 			_blink_at = -1.0
 	_blink = b
+	if muscles != null:
+		_near_t -= delta
+		if _near_t <= 0.0:
+			_near_t = 0.4
+			muscles.fine = _head_px() > (90.0 if muscles.fine else 110.0)
+		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
+		for n: String in ["eye_l", "eye_r"]:
+			if j.has(n):
+				(j[n] as Node3D).rotation = Vector3(-muscles.eyes.y, muscles.eyes.x, 0.0)
+	if face_mat == null:
+		return
+	face_mat.set_shader_parameter("look", _look)
 	face_mat.set_shader_parameter("blink", maxf(b, float(p.get("blink", 0.0))))
 	var hb := (j.head as Node3D).global_basis if is_inside_tree() else _fig_xf(j.head).basis
 	face_mat.set_shader_parameter("head_x", hb.x.normalized())
@@ -507,7 +585,8 @@ func _stand(p: Dictionary, w: float, home := 1.0, wide := 1.0) -> void:
 		big *= 0.7
 	var roll := w * big
 	p.x = float(p.get("x", 0.0)) + w * hh * (0.16 if kid or old else 0.34)
-	p.z = float(p.get("z", 0.0))
+	# 人站着重心落在脚踝前头、脚心上（unit_balance.gd 量的），不是压在脚后跟上往后倒
+	p.z = float(p.get("z", 0.0)) + {"childhood": 0.022, "old": 0.0}.get(stage, 0.030) * height
 	_add(p, "hips", Vector3(0.0, -w * 0.07, roll))
 	_add(p, "spine", Vector3(0.0, w * 0.03, -roll * 0.95))
 	_add(p, "chest", Vector3(0.0, w * 0.05, -roll * 0.75))
@@ -544,7 +623,7 @@ func _plant(p: Dictionary, feet: Array, reach := 0.996, drop := 0.0) -> void:
 		var foot: Vector3 = f[1]
 		var pv := _pivot(f[2], s.foot * 0.45, s.ankle, false)
 		var a := Vector3(foot.x, s.ankle + foot.y + pv.y, foot.z + pv.x)
-		var jt := hb * Vector3(sg * s.hip_half * 0.52, 0, 0) + Vector3(float(p.get("x", 0.0)), 0, float(p.get("z", 0.0)))
+		var jt := hb * _leg_at(sg) + Vector3(float(p.get("x", 0.0)), 0, float(p.get("z", 0.0)))
 		var r := L * reach
 		var dx := a.x - jt.x
 		var dz := a.z - jt.z
@@ -562,11 +641,16 @@ func _plant(p: Dictionary, feet: Array, reach := 0.996, drop := 0.0) -> void:
 func _on_head(v: Vector3) -> Vector3:
 	var hc: Array = _spec.head_c
 	var k: float = _skel.scale.x if _skel != null else 1.0
-	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + v * float(_spec.hr))
+	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + (v if _fit.is_empty() else Rig.on_head(v)) * float(_spec.hr))
 
 
 func _on_chest(v: Vector3) -> Vector3:
-	return _rel(j.get("chest", j.spine)) * v
+	return _rel(j.get("chest", j.spine)) * (v + (_fit.get("chest", Vector3.ZERO) as Vector3))
+
+
+## 髋关节在胯骨上的位置
+func _leg_at(sg: float) -> Vector3:
+	return (j["th_l" if sg > 0.0 else "th_r"] as Node3D).position
 
 
 func _on_hips(v: Vector3) -> Vector3:
@@ -633,6 +717,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	var a := phase * TAU
 	var sway := sin(a - TAU * 0.05)
 	p.x = float(g.sway) * height * sway
+	p.z = float(g.ahead) * height   # 身子走在脚前头：后腿蹬得出去，大腿才往后伸得开；不然像坐着走
 	var roll := float(g.roll) * sway
 	var yw := -float(g.pyaw) * cos(a)
 	p.hips = Vector3(float(g.tuck), yw, roll)
@@ -645,10 +730,10 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
 		var f := _foot_track(u, C, g)
-		var fx: float = sg * s.hip_half * 0.52 * float(g.width)
-		var jt := hb * Vector3(sg * s.hip_half * 0.52, 0, 0) + Vector3(float(p.x), 0, 0)
+		var fx: float = _leg_at(sg).x * float(g.width)
+		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		var dx: float = fx - jt.x
-		h = minf(h, sqrt(maxf(reach * reach - f.x * f.x - dx * dx, 0.01)) + f.y - jt.y)
+		h = minf(h, sqrt(maxf(reach * reach - pow(f.x - float(p.z), 2.0) - dx * dx, 0.01)) + f.y - jt.y)
 		var t := u / float(g.duty)
 		if t < 0.42:
 			dip = maxf(dip, sin(PI * t / 0.42))
@@ -661,6 +746,9 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 			var t2 := (u - float(g.duty)) / (1.0 - float(g.duty))
 			toe = lerpf(-float(g.toe), 0.0, smoothstep(0.0, 0.3, t2)) - 0.16 * smoothstep(0.55, 1.0, t2)
 		p["ft_l" if i == 0 else "ft_r"] = Vector3(toe, 0, 0)
+	# 腿一直绷到底的话，身子会照圆弧上下颠七八厘米；真人在最高的地方膝盖松一点，把它削平到五厘米上下
+	var low := _walk_low(C, g, reach)
+	h = low + (h - low) * float(g.bounce)
 	h -= dip * float(g.dip) * L
 	p.y = h - L
 	for i in 2:
@@ -889,22 +977,22 @@ func _fidget(p: Dictionary, _w: float) -> void:
 ## 每个岁数、男女走路的样子（幅度都是弧度 / 身高、腿长的几分之几）。arms：甩着 / 插兜 / 背着
 func _gait() -> Dictionary:
 	var girl := _girl()
-	var g := {"duty": 0.6, "reach": 0.996, "clr": 0.070, "heel": 0.34, "toe": 0.66, "dip": 0.030, "sway": 0.008, "roll": 0.05, "pyaw": 0.13, "shoulder": 0.10,
-		"lean": 0.05, "tuck": 0.03, "arm": 0.40, "arm_back": 0.08, "arm_out": 0.09, "el0": 0.24, "el1": 0.34, "width": 1.0, "toe_out": 0.12, "arms": "swing"}
+	var g := {"duty": 0.6, "reach": 0.996, "clr": 0.070, "heel": 0.36, "toe": 0.84, "dip": 0.008, "sway": 0.008, "roll": 0.05, "pyaw": 0.13, "shoulder": 0.10,
+		"lean": 0.12, "tuck": 0.03, "arm": 0.40, "arm_back": 0.08, "arm_out": 0.09, "el0": 0.24, "el1": 0.34, "width": 1.0, "toe_out": 0.12, "arms": "swing", "ahead": 0.032, "bounce": 1.0}
 	match stage:
 		"childhood":
 			# 小孩：步子碎、一颠一颠，胳膊甩得开，头大身子跟着晃
-			g.merge({"duty": 0.55, "reach": 0.985, "clr": 0.13, "heel": 0.36, "toe": 0.80, "dip": 0.055, "arm": 0.70, "arm_out": 0.20, "el0": 0.45, "el1": 0.55, "lean": 0.05, "sway": 0.014, "roll": 0.075, "shoulder": 0.16, "width": 1.25}, true)
+			g.merge({"duty": 0.55, "reach": 0.985, "clr": 0.13, "heel": 0.36, "toe": 0.80, "dip": 0.055, "arm": 0.70, "arm_out": 0.20, "el0": 0.45, "el1": 0.55, "lean": 0.10, "bounce": 1.0, "sway": 0.014, "roll": 0.075, "shoulder": 0.16, "width": 1.25, "ahead": 0.036}, true)
 		"teen":
 			# 少年：手插兜、含胸，脚跟不怎么落实，一步一弹
-			g.merge({"duty": 0.58, "reach": 0.995, "clr": 0.085, "toe": 0.76, "dip": 0.036, "arm": 0.48, "el1": 0.42, "lean": 0.07, "arms": "swing" if girl or role == "folk" else "pockets"}, true)
+			g.merge({"duty": 0.58, "reach": 0.995, "clr": 0.085, "toe": 0.84, "dip": 0.018, "arm": 0.48, "el1": 0.42, "lean": 0.07, "arms": "swing" if girl or role == "folk" else "pockets"}, true)
 		"middle":
 			# 中年：重心靠后，脚往外撇，胳膊甩得小，每一步都落得实
-			g.merge({"duty": 0.62, "clr": 0.055, "heel": 0.28, "toe": 0.52, "dip": 0.026, "arm": 0.28, "arm_out": 0.13, "el1": 0.22, "pyaw": 0.09, "lean": 0.0, "tuck": 0.0, "roll": 0.055, "width": 1.25, "toe_out": 0.24}, true)
+			g.merge({"duty": 0.62, "clr": 0.055, "heel": 0.30, "toe": 0.70, "dip": 0.006, "arm": 0.28, "arm_out": 0.13, "el1": 0.22, "pyaw": 0.09, "lean": 0.08, "bounce": 1.0, "tuck": 0.0, "roll": 0.055, "width": 1.25, "toe_out": 0.24}, true)
 		"old":
 			# 老人：步子短、脚擦着地，膝盖一直不打直，两脚都在地上的时间长，上身往前探
 			g.merge({"duty": 0.68, "reach": 0.968, "clr": 0.030, "heel": 0.10, "toe": 0.26, "dip": 0.010, "arm": 0.13, "arm_back": 0.0, "arm_out": 0.12, "el0": 0.62, "el1": 0.12,
-				"pyaw": 0.05, "shoulder": 0.03, "roll": 0.035, "sway": 0.013, "lean": 0.12, "tuck": 0.0, "width": 1.35, "toe_out": 0.30, "arms": "swing" if girl else "behind"}, true)
+				"pyaw": 0.05, "shoulder": 0.03, "roll": 0.035, "sway": 0.013, "lean": 0.12, "tuck": 0.0, "width": 1.35, "toe_out": 0.30, "ahead": 0.012, "bounce": 0.8, "arms": "swing" if girl else "behind"}, true)
 	if girl:
 		# 女孩：脚落在一条线上，胯摆得多一点，胳膊贴着身子、甩得小
 		g.width = float(g.width) * (0.7 if stage in ["childhood", "old"] else 0.22)
@@ -937,6 +1025,17 @@ func _stride_len() -> float:
 		px = float(get_meta("stride"))
 	var sc: float = global_transform.basis.get_scale().x if is_inside_tree() else scale.x
 	return px / 100.0 / maxf(sc, 0.01)
+
+
+## 两脚都着地那一会儿胯有多低（一步里最低的地方）
+func _walk_low(C: float, g: Dictionary, reach: float) -> float:
+	var z := float(g.ahead) * height
+	var low := INF
+	for k in 4:
+		for i in 2:
+			var f := _foot_track(fmod(float(k) * 0.035 + 0.5 * float(i), 1.0), C, g)
+			low = minf(low, sqrt(maxf(reach * reach - pow(f.x - z, 2.0), 0.01)) + f.y)
+	return low
 
 
 ## 一只脚在一整步里的轨迹。u：这只脚自己的进度（0 = 脚跟着地）。
@@ -983,7 +1082,7 @@ func _leg_ik(p: Dictionary, n: String, sg: float, foot: Vector3, pitch: float, t
 	var hp: Vector3 = p.get("hips", Vector3.ZERO)
 	var hb := Basis.from_euler(hp)
 	var hip := Vector3(float(p.get("x", 0.0)), _hip_y + float(p.get("y", 0.0)), float(p.get("z", 0.0)))
-	var jt := hip + hb * Vector3(sg * s.hip_half * 0.52, 0, 0)
+	var jt := hip + hb * _leg_at(sg)
 	var ty := -hp.y + sg * toe_out
 	var d := Basis(Vector3.UP, ty).inverse() * (hb.inverse() * (foot - jt))
 	var T: float = s.thigh
@@ -1127,7 +1226,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var fall := smoothstep(0.12, 0.62, t)
 			var sigh := sin(clampf(t / 0.22, 0.0, 1.0) * PI) * (1.0 - fall)
 			_stand(p, home * 0.7, home)
-			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, -0.1)
+			_bend(p, (0.24 if muscles != null else 0.34) * fall - 0.10 * sigh, 0.0, 0.0, -0.1)   # 新底模的脸会说话，背不用弓那么狠
 			# 头低一点、歪一点就够了：再低下去脸全藏在刘海里，难过给谁看
 			_add(p, "neck", Vector3(0.05 * fall, -0.12 * fall, 0.13 * fall))
 			for sg: float in [1.0, -1.0]:
@@ -1141,7 +1240,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			p.brow_knit = 0.25
 			p.brow_up = 0.6 * fall
 			p.look = Vector2(-0.1 * face_dir, -0.65)
-			p.blink = 0.28 * fall
+			p.blink = (0.10 if muscles != null else 0.28) * fall
 		"five":
 			_pose_five(p, t, face_dir)
 		"shy":
@@ -1151,7 +1250,8 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var girl := _girl()
 			if girl:
 				# 姑娘：手背挡在嘴前
-				_hand(p, -1.0, _on_head(Vector3(-0.10, -0.62, 1.18)), Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "drape")
+				var five: bool = j.has("index1_l")   # 真人的手指往掌心弯：离脸远一点、手放平，不然指尖插进额头
+				_hand(p, -1.0, _on_head(Vector3(-0.16, -0.95, 1.52) if five else Vector3(-0.10, -0.62, 1.18)), Vector3(0.80, 0.42, 0.10) if five else Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, -1.0) if five else Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "flat" if five else "drape")
 				_hand(p, 1.0, _on_chest(Vector3(-hh * 0.75, -float(_spec.torso) * 0.12, hh * 0.80)), Vector3(-0.9, 0.2, -0.3), Vector3(0, 0, -1), Vector3(1.0, -0.8, 0.1), "palm", "drape")
 			else:
 				_hand(p, -1.0, _on_head(Vector3(-0.42 + rub * 4.0, -0.10, -0.98)), Vector3(0.70, 0.45, -0.3), Vector3(0.1, 0.0, 1.0), Vector3(-1.0, 0.45, 0.25), "palm", "drape")
@@ -1631,7 +1731,8 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 	var nib := pad + rot * (Vector3((0.030 - 0.070 * x) * H, 0.022 * H, -0.006 * H)) + rot * Vector3(jot.x, jot.z, 0.0)
 	nib = nib.lerp(_on_head(Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
 	var grip := nib + (rot * Vector3(0.0, 0.0, -1.0) * 0.040 + Vector3(-0.012, 0.014, -0.012)) * H * (1.0 - think * 0.5)
-	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68), Vector3(0.70, -0.55, -0.25), Vector3(-1.0, -0.7, -0.4), "pinch", "pinch")
+	# 写的时候手指朝下、朝前；想的时候手抬到下巴底下，手指朝上
+	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68).lerp(Vector3(0.42, 0.88, 0.05), think), Vector3(0.70, -0.55, -0.25).lerp(Vector3(0.55, 0.0, -0.85), think), Vector3(-1.0, -0.7, -0.4).lerp(Vector3(-0.6, -1.0, 0.15), think), "pinch", "pinch")
 	p.prop = "pad"
 	p.prop_at = pad
 	p.pen_at = grip
@@ -2064,6 +2165,15 @@ func _place_own(p: Dictionary) -> void:
 		n.scale = Vector3(1.0, c.y, 1.0)
 
 
+func _swing_hair(delta: float) -> void:
+	var at := _fig_xf(j.head)
+	var up: Transform3D = global_transform if is_inside_tree() else transform
+	at = up * at
+	at.basis = at.basis.orthonormalized() * (_twist.head as Basis).inverse()
+	var gust := sin(_t * 0.61 + _seed) * sin(_t * 1.73) * 0.05 + sin(_t * 3.1 + _seed) * 0.012
+	hair.step(delta, at, Vector3(gust, 0.0, gust * 0.4))
+
+
 ## 辫子、发梢：阻尼弹簧跟着步子起伏，再加一点风
 func _swing_tail(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.04)
@@ -2116,6 +2226,11 @@ func _pose_bones() -> void:
 	var k: float = _skel.scale.x
 	for i in _bones.size():
 		var n: Node3D = _bones[i]
+		if not _twist.is_empty():
+			var up: Basis = _twist.get(n.get_parent().name, Basis.IDENTITY)
+			_skel.set_bone_pose_position(i, up * n.position / k)
+			_skel.set_bone_pose_rotation(i, (up * n.basis * (_twist[n.name] as Basis).inverse()).get_rotation_quaternion())
+			continue
 		if not _set_bones or i == 1 or n.name.begins_with("kb_") or n.name.begins_with("eb_"):
 			_skel.set_bone_pose_position(i, n.position / k)
 		_skel.set_bone_pose_rotation(i, n.quaternion)

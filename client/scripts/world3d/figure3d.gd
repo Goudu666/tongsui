@@ -320,7 +320,7 @@ func _human_mats(m: Dictionary) -> Dictionary:
 		f.set_shader_parameter("push", push)
 		f.set_shader_parameter("deep", deep)
 		return f
-	var teeth: ShaderMaterial = inside.call(Vector3(0.88, 0.83, 0.78), 0.0, 0.45)
+	var teeth: ShaderMaterial = inside.call(Vector3(0.95, 0.90, 0.83), 0.0, 0.28)
 	teeth.set_shader_parameter("teeth", true)
 	var mats := {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
 		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": teeth}

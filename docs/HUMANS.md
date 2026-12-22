@@ -12,6 +12,15 @@ python3 tools/art/human/make.py mei_young --out /tmp/hum          # 一个人约
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/human3d.gd -- --dir=/tmp/hum --who=mei_young --yaw=0,35
 ```
 
+**还没替换主线的人物。** 模型放在 `client/art3d/humans/`，默认不用，导出的包里也不带。想看：
+
+```bash
+python3 tools/art/human/make.py mei_young qing_young --wear 头发衣服的目录     # 合好放进 client/art3d/humans/
+godot --path client -- --humans                                              # 有新模型的用新的，没有的照旧
+```
+
+要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
+
 `human3d.gd` 常用参数：`--span=0.08`（拍多大一块，米）、`--key=mouthSmileLeft:0.7,jawOpen:0.2`（摆表情）、`--light=evening`、`--nohair`。没穿衣服的身子一律当灰人台，不拍肤色。
 
 | 文件 | 管什么 |
@@ -37,15 +46,17 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 | 词 | 说的是什么 | 青年阿蘅 | 青年小满 |
 | --- | --- | --- | --- |
-| 颧宽（bizygomatic） | 脸最宽的地方 | 134 | 137 |
-| 口平面宽 ÷ 颧宽 | 下颌收多少 | 0.78 | 0.84 |
-| 颏上宽 ÷ 颧宽 | 下巴尖不尖 | 0.60 | 0.64 |
-| 睑裂宽（palpebral fissure） | 眼睛多长 | 32.5 | 32.5 |
-| 内眦间距 ÷ 睑裂宽 | 三庭五眼的「一眼宽」 | 0.94 | 0.98 |
-| 睑裂高 | 眼睛睁多大 | 10.9 | 9.9 |
-| 眼到鼻下、口裂、颏 | 中下庭 | 45、62、92 | 49、68、104 |
-| 鼻翼宽 | | 29 | 33 |
-| 虹膜半径 | 真人 6，放大一点 | 7.1 | 7.1 |
+| 颧宽（bizygomatic） | 脸最宽的地方 | 133 | 134 |
+| 口平面宽 ÷ 颧宽 | 下颌收多少 | 0.85 | 0.84 |
+| 颏上宽 ÷ 颧宽 | 下巴尖不尖 | 0.72 | 0.71 |
+| 睑裂宽（palpebral fissure） | 眼睛多长，真人 30 上下 | 36.5 | 36 |
+| 内眦间距 ÷ 睑裂宽 | 三庭五眼的「一眼宽」 | 0.81 | 0.85 |
+| 眼到鼻下、口裂、颏 | 中下庭 | 44、60、87.5 | 47.5、65、96 |
+| 鼻翼宽 | 真人 34 上下 | 26.5 | 27 |
+
+这组数比真人的眼睛大两成、鼻子嘴巴小一圈，是故意的。照真人的数捏出来像蜡像，卡在恐怖谷里；骨相和皮肤留着真的，五官往理想化退半步，才好看。皮肤上的毛孔、斑驳也收掉七成（`person.py` 的 `clean`）。
+
+身子由 `Figure` 收：肩和胸收窄一成，头放大一成二，约七头身，照清瘦的东亚年轻人，不照模特。
 
 岁数靠比例，不靠贴皱纹：小孩眼到颏只有七十多毫米，老人上唇长、唇薄、腮肉往下走。皱纹是最后一层。
 
@@ -66,10 +77,20 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 读过的资料：Penner [预积分皮肤](https://www.slideshare.net/slideshow/penner-preintegrated-skin-rendering-siggraph-2011-advances-in-realtime-rendering-course/13966747)，GPU Gems 3 [第 14 章](https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch14.html)（散射用的六个高斯）。
 
+### 站进场景
+
+场景是硬边平涂，人是软皮肤，光靠材质接不上，靠这几样接：
+
+- **描边**：近看几乎没有，远了和墙、柜台的墨线接得上。肤色的线是深褐的，布的线跟着下摆一起晃（`hem.gdshaderinc`）。
+- **灯不染脸**：街灯是橙的，照在皮肤上只留两成半的颜色，几盏灯叠上来也不许过曝（`ink.gdshaderinc` 的 `skin_lamp`）。灯的明暗交界抹得比太阳开，不然脸上一块块发脏。
+- **舞台妆**：站远了眉眼只剩几个像素，平均下来就没了。着色器按屏幕上的大小把比肤色深的地方再压深。
+- **眼神光挂在黑眼珠上**：真按反射算，头一偏就没了，像死鱼眼。
+
 ## 5. 数据约定
 
 - 米，脚底在原点，脸朝 +Z，+X 是本人左手。站着垂手，骨头不带转角。
 - 网格：`head`（表情键）、`eyes`、`lash`、`mouth`、`teeth`、`skin`（脖子以下），都蒙在同一副骨架上。
+- `<名字>_wear.glb`：`hair` 不蒙皮、以头骨为原点；`cloth` 蒙在同名骨架上。颜色和料子在 `wear.json`。进了游戏的贴图是 webp。
 - 骨头名字沿用动作层那一套，另加 `eye_l/_r` 和分开的手指。
 - 贴图三张：`skin` 颜色，`normal` 法线，`mask`（R 遮蔽，G 曲率，B 粗糙，A 厚薄）。
 - `eyes` 的 `NORMAL` 是眼轴、`TANGENT` 是右向，虹膜在着色器里画；大小在 json 的 `iris_r`。
@@ -83,4 +104,5 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 投影那一趟整个头顺着光往后退一厘米，脸才不给自己投锯齿影。
 - 眼睑定位要用细分以后的曲面，控制点和曲面能差三毫米，睫毛会悬空。
 - 左右眼要放在一起解，分开解会互相盖掉，一只眼睛会从下睑漏出来。
+- glb 里网格和骨头重名（都叫 `head`），引擎会给骨头添个 `_2`，蒙皮就认不到，整颗头掉在地上。`figure3d.gd` 的 `_plain_skin` 管这个。
 - 没验过：真机帧率。

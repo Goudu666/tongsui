@@ -19,9 +19,12 @@ void fragment() {
 	ALBEDO = tone * mix(1.0 - deep, 1.0, face * face);
 	if (teeth) {
 		float seam = abs(fract(UV2.x + 0.5) - 0.5);     // 离最近的牙缝多远（一颗牙宽 1）
-		ALBEDO *= mix(vec3(0.91, 0.86, 0.84), vec3(1.0), smoothstep(0.0, 0.09, seam))  /* 牙缝只留一点意思，太清楚了像钢琴键 */;
-		ALBEDO *= mix(vec3(0.84, 0.72, 0.68), vec3(1.0), 1.0 - smoothstep(0.55, 1.0, UV2.y));
-		// 门牙亮，过了犬齿就没进嘴里的黑里去
-		ALBEDO *= mix(1.0, 0.12, smoothstep(1.4, 3.8, abs(UV2.x)));
+		// 牙缝不是一道黑线：牙挨着牙，只有靠牙尖那一小截张开个小口才暗，往上就是两颗牙各自圆过去的一点影
+		float gap = mix(0.84, 0.96, smoothstep(0.05, 0.40, UV2.y));
+		ALBEDO *= mix(vec3(gap, gap * 0.94, gap * 0.90), vec3(1.0), smoothstep(0.0, 0.10, seam));
+		ALBEDO *= 0.95 + 0.05 * smoothstep(0.0, 0.40, seam);
+		ALBEDO *= mix(vec3(0.90, 0.80, 0.74), vec3(1.0), 1.0 - smoothstep(0.55, 1.0, UV2.y));
+		// 门牙亮，过了犬齿就没进嘴里的暗红里去（不是发灰）
+		ALBEDO = mix(ALBEDO, vec3(0.16, 0.06, 0.06), 0.92 * smoothstep(1.6, 4.4, abs(UV2.x)));
 	}
 }

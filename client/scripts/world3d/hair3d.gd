@@ -9,8 +9,9 @@ const DOWN := Vector3(0.0, -1.0, 0.0)
 const REACH := 0.75                   ## 头歪了多少，头发最多垂过去几成（发根有劲，不会全垂直）
 
 var mats: Array = []
+var reach := REACH
+var far := DOWN                       ## 发梢（或者下摆）现在往哪垂，骨头自己的坐标
 var _near := DOWN
-var _far := DOWN
 var _vn := Vector3.ZERO
 var _vf := Vector3.ZERO
 var _was := Vector3.INF               ## 上一帧头在哪、多快
@@ -29,14 +30,14 @@ func step(delta: float, head: Transform3D, wind: Vector3) -> void:
 	_was = head.origin
 	var world := (DOWN + pull * 0.55 + wind).normalized()
 	var want := head.basis.orthonormalized().inverse() * world
-	want = DOWN.lerp(want, REACH).normalized()
+	want = DOWN.lerp(want, reach).normalized()
 	var n := 2 if dt > 0.02 else 1
 	var h := dt / n
 	for i in n:
 		_vn += ((want - _near) * NEAR.x - _vn * NEAR.y) * h
 		_near = (_near + _vn * h).normalized()
-		_vf += ((_near.lerp(want, 0.4) - _far) * FAR.x - _vf * FAR.y) * h
-		_far = (_far + _vf * h).normalized()
+		_vf += ((_near.lerp(want, 0.4) - far) * FAR.x - _vf * FAR.y) * h
+		far = (far + _vf * h).normalized()
 	for m: ShaderMaterial in mats:
 		m.set_shader_parameter("hang_near", _near)
-		m.set_shader_parameter("hang_far", _far)
+		m.set_shader_parameter("hang_far", far)

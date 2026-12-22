@@ -96,8 +96,11 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030, shut=Fa
         d = smin(d, arm, k)
         for q in pads:
             d = smin(d, q(P), 0.035)
-        if b.kid or shut:
-            d = smin(d, np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H), 0.018)
+        # 脖子根往后靠，布要把它包住，不然后领底下露一条肉。敞着穿的只包后半圈
+        root = np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H)
+        if not (b.kid or shut):
+            root = np.maximum(root, P[:, 2] - b.neck_p[2] + 0.01)
+        d = smin(d, root, 0.018)
         return d
     return f
 

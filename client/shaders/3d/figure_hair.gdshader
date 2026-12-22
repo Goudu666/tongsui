@@ -12,7 +12,7 @@ uniform vec3 dark = vec3(0.078, 0.071, 0.102);
 uniform vec3 shine = vec3(0.36, 0.50, 0.62);
 uniform float radius = 0.113;
 uniform float ring = 0.60;      // 亮片在头上多高
-uniform float ring_w = 0.085;
+uniform float ring_w = 0.115;
 uniform vec2 sway = vec2(0.0);
 uniform vec3 shift = vec3(0.0); // 辫子的原点离头心多远
 
@@ -56,11 +56,14 @@ void light() {
 		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
 		float lit = ink_step(0.18, ndl);
 		DIFFUSE_LIGHT += lc * lit * sun;
-		// 天使环：只在受光那半边。绕头一条连着的细带，下沿跟着每束头发拉出一个尖，长短不一
-		float u = abs(UV.x - 0.25 * (fract(tone * 3.7) - 0.5));
-		float y = at.y - ring - 0.07 * (fract(tone * 5.1) - 0.5);
-		float drip = ring_w * (0.02 + 1.15 * fract(tone * 7.9) * max(0.0, 1.0 - 1.5 * u));
-		float k = step(y, ring_w * 0.16) * step(-drip, y);
+		// 天使环：绕头一圈的亮带，前低后高。每束一片，上下都出尖，片和片挨着，远看连成环，近看是一瓣一瓣
+		float u = abs(UV.x - 0.3 * (fract(tone * 3.7) - 0.5));
+		float mid = ring - 0.10 * at.z - 0.10 * at.x * at.x + 0.09 * (fract(tone * 5.1) - 0.5);
+		float h = ring_w * (0.55 + 0.75 * fract(tone * 7.9)) * max(0.0, 1.0 - 1.15 * u * u);
+		float y = at.y - mid;
+		float k = step(y, h * 0.55) * step(-h, y) * step(0.16, fract(tone * 11.3));
+		// 亮带里留一道暗缝，像两笔画的
+		k *= 1.0 - step(abs(y - h * 0.12), 0.010) * step(u, 0.75);
 		k *= step(0.48, ndl) * step(0.15, dot(NORMAL, VIEW));
 		SPECULAR_LIGHT += vec3(dot(lc, vec3(0.4, 0.4, 0.2))) * 1.5 * shine * k * sun;
 	} else {

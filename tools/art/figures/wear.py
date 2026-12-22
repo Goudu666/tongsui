@@ -60,6 +60,17 @@ def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None):
     return t
 
 
+def knit(pitch=0.0125):
+    """毛衣的竖罗纹：按绕身子一圈的弧长数道数，着色器在格子边上画细线。"""
+    return lambda v: 100 + np.arctan2(v[:, 0], v[:, 2] + 0.06) * 0.13 / pitch
+
+
+def creases(g, solid, lines, slot="ink", width=0.0045, kind="top"):
+    """画上去的衣褶：两头收尖的一笔。lines：[[(x, y), (x, y), …], …]（米，从正面投）。"""
+    for q in lines:
+        g.seam(solid, q, width, slot, kind, 0.0012, taper=True)
+
+
 def sleeve_folds(b, n, amp=0.006):
     """肘弯里两道、袖口上头一道。"""
     o, a = b.arm_axis(n)
@@ -143,23 +154,29 @@ def cuffs(g, slot, at=1.90, r=1.12, long=0.10, kind="fore_"):
         g.add(c, p - 0.06, p + 0.06, slot, kind + n, 150, 0.004, line=0.8)
 
 
-def ring_collar(g, slot, rows, kind="neck", open_=0.0, thick=0.006, n=28, tilt=0.12, tip=0.0, cx=0.0, line=0.9, fade=0.0):
+def ring_collar(g, slot, rows, kind="neck", open_=0.0, thick=0.006, n=28, tilt=0.12, tip=0.0, cx=0.0, line=0.9, fade=0.0, ribs=0):
     """绕脖子一圈的领子。rows：[高（米，从领窝起）, 半径倍数（脖子）, 往前挪]；open_ 前面敞开多少弧度；tip 前头两角往下拉多长。"""
     b = g.b
     c = b.neck_p + V(0, 0.004 * b.H, 0.004)
     r0 = b.hr * 0.42
     th = np.linspace(open_, 2 * np.pi - open_, n) if open_ > 0 else np.linspace(0, 2 * np.pi, n)
     pts = []
-    for row in rows:
+    back = 0.5 - 0.5 * np.cos(th)
+    for j, row in enumerate(rows):
         y, k = row[0], row[1]
         dz = row[2] if len(row) > 2 else 0.0
         front = 0.5 + 0.5 * np.cos(th)
         near = np.clip(1 - np.minimum(th - open_, 2 * np.pi - open_ - th) / 0.55, 0, 1) ** 1.5 if open_ > 0 else 0
         y = y * (1 - fade * near) + (rows[0][0] * fade * near)     # 领子到前头收低，和翻领接上
         k = k + (rows[0][1] - k) * fade * near * 0.6
+        if open_ > 0.5 and j >= 2:
+            # 翻领的外沿在后颈往下贴着背，不往外支
+            k = k * (1 - 0.20 * back)
+            y = y - (0.004 if j == 2 else 0.016) * back
         drop = -tilt * r0 * front * 1.6 - tip * near * (row[3] if len(row) > 3 else 0)
         pts.append(np.stack([np.sin(th) * r0 * k + cx, np.zeros_like(th) + y + drop, np.cos(th) * r0 * k * 0.94 + dz], 1) + c)
-    g.sheet(np.array(pts), slot, kind, thick, line)
+    # ribs：罗纹领，竖着多少道
+    g.sheet(np.array(pts), slot, kind, thick, line, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)) if ribs else None)
 
 
 def lapel(g, solid, pts, slot, both=True, off=0.004, thick=0.005, edge=None, kind="top"):

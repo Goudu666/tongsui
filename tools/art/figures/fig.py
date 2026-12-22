@@ -132,7 +132,7 @@ class Fig:
         q[fl] = q[fl][:, ::-1]
         s.raw(p, q[hit[q].all(1)], n, slot, kind, 0.0)
 
-    def sheet(s, pts, slot, kind, thick=0.005, line=1.0, up=None):
+    def sheet(s, pts, slot, kind, thick=0.005, line=1.0, up=None, pat=None):
         """一张有厚度的皮：pts 是 (行, 列, 3) 的格点。领子、围巾、衣摆用。"""
         pts = np.asarray(pts, np.float32)
         R, C = pts.shape[:2]
@@ -161,7 +161,8 @@ class Fig:
         sn2 = np.vstack([sn, sn])
         fl = np.sum(fn * sn2[e[:, 0]], 1) < 0
         e[fl] = e[fl][:, ::-1]
-        s.raw(np.vstack([a, b, sv]), np.vstack([f, f[:, ::-1] + N, e + 2 * N]), np.vstack([n.reshape(-1, 3), -n.reshape(-1, 3), sn2]), slot, kind, line)
+        s.raw(np.vstack([a, b, sv]), np.vstack([f, f[:, ::-1] + N, e + 2 * N]), np.vstack([n.reshape(-1, 3), -n.reshape(-1, 3), sn2]), slot, kind, line,
+              None if pat is None else np.concatenate([pat.reshape(-1), pat.reshape(-1), pat.reshape(-1)[loop], pat.reshape(-1)[loop]]))
 
     def cavity(s, v, n):
         """窝有多深：沿法线往外走几步，看离别的东西多近。"""

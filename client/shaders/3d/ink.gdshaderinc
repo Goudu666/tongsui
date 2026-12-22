@@ -26,3 +26,6 @@ float ink_dots(vec2 frag, float cell, float tone) {
 vec3 own_glow(vec3 v) {
 	return mix(v * 12.92, 1.055 * pow(max(v, vec3(0.0031)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), v));
 }
+
+// 皮肤的暗面不是灰紫：太阳照不到的地方也留住这几成主光，红多蓝少，看着是暖的肤色（脸、脖子、手共用）
+const vec3 SKIN_SHADE = vec3(0.66, 0.36, 0.20);

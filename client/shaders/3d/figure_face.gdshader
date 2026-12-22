@@ -96,13 +96,21 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 		vec2 r = vec2(0.43, 0.57) * iris_size;
 		float d = 1.0 - length(m / r);
 		float ia = aa / r.x;
-		vec3 iris = mix(iris_light, iris_dark, fill(m.y - 0.02 + 0.10 * abs(m.x), aa));
-		iris = mix(iris, iris_light * 1.25 + 0.08, fill(-m.y - 0.24 - 0.4 * m.x * m.x, aa) * 0.6);
-		iris = mix(line_col, iris, fill(d - 0.16, ia));
-		iris = mix(iris, line_col, fill(1.0 - length(m / (r * vec2(0.40, 0.44))), ia * 2.0));
+		// 虹膜四层：外圈墨、上半暗、下半亮、最底下一弯最亮的；瞳孔里再压一圈
+		vec3 deep = iris_dark * 0.75;
+		vec3 iris = mix(iris_light, iris_dark, fill(m.y + 0.04 + 0.16 * abs(m.x), aa));
+		iris = mix(iris, deep, fill(m.y - 0.20 + 0.10 * abs(m.x), aa));
+		vec2 bow = m / r - vec2(0.0, 0.10);
+		float glow = fill(0.90 - length(bow), aa * 2.0) * fill(length(bow / vec2(0.92, 0.72)) - 0.90, aa * 2.0) * fill(-m.y - 0.02, aa);
+		iris = mix(iris, min(iris_light * 1.55 + 0.16, vec3(1.0)), glow);
+		iris = mix(line_col, iris, fill(d - 0.13, ia));
+		vec2 pu = m / (r * vec2(0.44, 0.50));
+		iris = mix(iris, deep, fill(1.22 - length(pu), ia * 2.0));
+		iris = mix(iris, line_col, fill(1.0 - length(pu), ia * 2.0));
+		// 高光：左上一大片，右下一小点，都是硬边
 		vec2 g = vec2(m.x * sd, m.y);
-		iris = mix(iris, vec3(1.0), fill(1.0 - length((g - vec2(-0.15, 0.20)) / vec2(0.12, 0.13)), aa * 7.0));
-		iris = mix(iris, vec3(1.0), 0.8 * fill(1.0 - length((g - vec2(0.17, -0.22)) / vec2(0.06, 0.07)), aa * 12.0));
+		iris = mix(iris, vec3(1.0), fill(1.0 - length((g - vec2(-0.16, 0.20)) / vec2(0.155, 0.175)), aa * 6.0));
+		iris = mix(iris, vec3(1.0), fill(1.0 - length((g - vec2(0.17, -0.20)) / vec2(0.075, 0.085)), aa * 10.0));
 		e = mix(e, iris, fill(d, ia));
 		// 上眼睑压在眼白上的影
 		e *= mix(vec3(1.0), vec3(0.66, 0.62, 0.76), fill(q.y - up + 0.20 + 0.06 * x, aa));
@@ -112,12 +120,12 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 	float tail = mix(1.20, 1.34, lash);
 	float cx = clamp(q.x, -1.06, tail);
 	float yy = q.x > 1.0 ? mix(up, chord, 1.0) + (q.x - 1.0) * mix(0.34, 0.62, lash) * (1.0 - 1.4 * shut) : up;
-	float th = mix(0.07, mix(0.205, 0.24, lash), smoothstep(-1.0, 0.55, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
+	float th = mix(0.10, mix(0.25, 0.29, lash), smoothstep(-1.0, 0.55, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
 	th *= smoothstep(-1.10, -0.80, q.x) * (1.0 - smoothstep(0.92, tail, q.x));
 	th = max(th, aa * 0.9 * step(-1.0, q.x) * step(q.x, 1.0));
 	float line = ink(q.y - yy - th * 0.35, th * 0.62, aa) * step(-1.10, q.x) * step(q.x, tail);
 	// 下眼线：外侧一截
-	float un = ink(q.y - lo, 0.040, aa) * smoothstep(-0.05, 0.55, q.x) * inx * (1.0 - shut);
+	float un = ink(q.y - lo, 0.045, aa) * smoothstep(-0.25, 0.45, q.x) * inx * (1.0 - shut);
 	// 双眼皮
 	float fold = ink(q.y - up - 0.29 - 0.05 * x, 0.022, aa) * smoothstep(-0.75, -0.3, q.x) * (1.0 - smoothstep(0.75, 1.05, q.x)) * (1.0 - shut) * (1.0 - plain);
 	float lashes = 0.0;
@@ -221,10 +229,11 @@ void light() {
 		vec3 hx = normalize((VIEW_MATRIX * vec4(head_x, 0.0)).xyz);
 		vec3 hz = normalize((VIEW_MATRIX * vec4(head_z, 0.0)).xyz);
 		float across = dot(LIGHT, hx);
-		float ahead = dot(LIGHT, hz);
+		// 脸有自己的光：正面至少吃到三成五，光从脑后来也不会整张脸闷在影里
+		float ahead = max(dot(LIGHT, hz), 0.35);
 		// 分界线自己画：颧骨往外鼓，眼窝往里收，到下巴收窄
 		float bulge = 0.10 * exp(-pow((at.y + 0.30) * 4.0, 2.0)) - 0.07 * exp(-pow((at.y - eye_h) * 6.0, 2.0)) - 0.16 * (1.0 - smoothstep(-0.95, -0.55, at.y));
-		float field = at.x * across * 1.05 + ahead * 0.80 + bulge * abs(across) - 0.14;
+		float field = at.x * across * 1.05 + ahead * 0.80 + bulge * abs(across) - 0.02;
 		// 鼻梁挡住的那一小块三角
 		float s = -sign(across);
 		vec2 n = vec2(at.x * s, at.y - nose_h);
@@ -232,8 +241,8 @@ void light() {
 		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
 		// 正面和侧面两种算法先并成一个场再切，分界线只有一条，不会并出第三块颜色
 		float lit = smoothstep(-0.018, 0.018, mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front)) * (1.0 - tri * front);
-		lit *= (1.0 - dim) * sun;
-		DIFFUSE_LIGHT += lc * lit;
+		lit *= 1.0 - dim;
+		DIFFUSE_LIGHT += lc * mix(SKIN_SHADE, vec3(1.0), lit) * sun;
 	} else {
 		// 脸上不用网点，边也只切一刀
 		float v = ATTENUATION * smoothstep(-0.5, 0.1, dot(NORMAL, LIGHT));

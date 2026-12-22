@@ -29,15 +29,15 @@ const FACES := {
 	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
 	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
 	"boy_teen": {"eye_w": 0.246, "eye_h": -0.190, "eye_gap": 0.388, "lid_up": 0.62, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.14, "brow_y": 1.06, "brow_w": 0.16, "brow_slope": 0.18, "nose_h": -0.41, "mouth_w": 0.12, "mouth_h": -0.655},
-	"girl_teen": {"eye_w": 0.258, "eye_h": -0.200, "eye_gap": 0.392, "lid_up": 0.76, "lid_low": 0.48, "tilt": 0.10, "iris_size": 1.26, "brow_y": 1.26, "brow_w": 0.105, "brow_slope": 0.12, "nose_h": -0.405, "mouth_h": -0.64, "mouth_w": 0.105, "lash": 1.0, "blush": 0.22},
+	"girl_teen": {"eye_w": 0.258, "eye_h": -0.200, "eye_gap": 0.392, "lid_up": 0.66, "lid_low": 0.43, "tilt": 0.12, "iris_size": 1.26, "brow_y": 1.26, "brow_w": 0.105, "brow_slope": 0.12, "nose_h": -0.405, "mouth_h": -0.64, "mouth_w": 0.105, "lash": 1.0, "blush": 0.22},
 	"boy_young": {"eye_w": 0.228, "eye_h": -0.170, "eye_gap": 0.384, "lid_up": 0.54, "lid_low": 0.37, "tilt": 0.12, "iris_size": 1.06, "brow_y": 0.98, "brow_w": 0.17, "brow_slope": 0.2, "nose_h": -0.41, "mouth_w": 0.135, "mouth_h": -0.66},
-	"girl_young": {"eye_w": 0.240, "eye_h": -0.180, "eye_gap": 0.39, "lid_up": 0.68, "lid_low": 0.43, "tilt": 0.13, "iris_size": 1.17, "brow_y": 1.18, "brow_w": 0.105, "brow_slope": 0.14, "nose_h": -0.405, "mouth_h": -0.645, "mouth_w": 0.115, "lash": 1.0},
+	"girl_young": {"eye_w": 0.240, "eye_h": -0.180, "eye_gap": 0.39, "lid_up": 0.56, "lid_low": 0.37, "tilt": 0.16, "iris_size": 1.17, "brow_y": 1.18, "brow_w": 0.105, "brow_slope": 0.14, "nose_h": -0.405, "mouth_h": -0.645, "mouth_w": 0.115, "lash": 1.0},
 	"boy_middle": {"eye_w": 0.196, "eye_h": -0.14, "eye_gap": 0.365, "lid_up": 0.40, "lid_low": 0.28, "tilt": 0.10, "iris_size": 0.90, "brow_y": 0.90, "brow_w": 0.21, "brow_slope": 0.26, "mouth_w": 0.16, "age": 0.62},
 	"girl_middle": {"eye_w": 0.202, "eye_h": -0.145, "eye_gap": 0.368, "lid_up": 0.50, "lid_low": 0.32, "tilt": 0.13, "iris_size": 0.95, "brow_y": 1.06, "brow_w": 0.12, "brow_slope": 0.24, "mouth_h": -0.635, "mouth_w": 0.14, "lash": 1.0, "age": 0.55},
 	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "age": 1.0},
 	"girl_old": {"eye_w": 0.182, "eye_h": -0.135, "eye_gap": 0.358, "lid_up": 0.44, "lid_low": 0.26, "tilt": 0.02, "iris_size": 0.84, "brow_y": 1.10, "brow_w": 0.13, "brow_slope": 0.04, "mouth_h": -0.635, "mouth_w": 0.145, "lash": 0.0, "age": 1.0},
 }
-const IRIS := {"qing": ["#0B2A30", "#1FA79A"], "mei": ["#3A0E1C", "#D4405A"], "folk": ["#1E1512", "#6B4A34"]}
+const IRIS := {"qing": ["#0C3440", "#22A99C"], "mei": ["#4A1020", "#D8485E"], "folk": ["#1E1512", "#6B4A34"]}
 
 var role := "qing"
 var stage := "childhood"
@@ -241,9 +241,9 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	else:
 		var cut := ShaderMaterial.new()
 		cut.shader = LINE
-		cut.set_shader_parameter("rim", 2.6)
+		cut.set_shader_parameter("rim", 1.3)
 		cut.set_shader_parameter("body", 1.0 if body else 0.0)
-		cut.set_shader_parameter("col", Vector3(0.965, 0.945, 0.902))
+		cut.set_shader_parameter("col", Vector3(0.80, 0.77, 0.73))
 		o.next_pass = cut
 	return o
 

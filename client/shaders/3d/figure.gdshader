@@ -34,6 +34,12 @@ void fragment() {
 		float aa = fwidth(pat) + 0.001;
 		c = mix(c, pal[6], smoothstep(0.5 - aa, 0.5 + aa, abs(fract(pat) - 0.5) * 2.0));
 	}
+	if (pat > 50.0) {
+		// 织纹：一道道竖的细线，离远了自己收掉
+		float w = fwidth(pat) + 0.001;
+		float rib = 1.0 - smoothstep(0.10 - w, 0.10 + w, abs(fract(pat) - 0.5));
+		c *= 1.0 - 0.20 * rib * (1.0 - smoothstep(0.25, 0.6, w));
+	}
 	bool skin = slot == 0;
 	if (skin) {
 		// 下巴落在脖子上的影：整整一块（wear.py 的 neck_shade 存的坡，在这里切）
@@ -70,7 +76,7 @@ void light() {
 		if (slot != 0 && dots > 0.0) {
 			lit *= 1.0 - ink_dots(FRAGCOORD.xy, dot_cell, band * 0.62) * dots;
 		}
-		DIFFUSE_LIGHT += lc * lit * sun;
+		DIFFUSE_LIGHT += lc * (slot == 0 ? mix(SKIN_SHADE, vec3(1.0), lit) : vec3(lit)) * sun;
 		float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		float rim = step(0.70, 1.0 - nv) * step(0.25, ndl) * (1.0 - smoothstep(0.2, 0.4, cave));
 		SPECULAR_LIGHT += lw * rim * sun * edge_light * 0.20;

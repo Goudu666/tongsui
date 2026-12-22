@@ -30,7 +30,7 @@ const BUILDERS := {
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
 const SET_TINT := {
-	"building": "#3f5a78",   # 老楼：旧绿墙裙的青蓝
+	"building": "#5a5a8c",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#7a3f5c",     # 早市：棚子底下的酱红
 	"hospital": "#3a7a7c",   # 医院：药水绿
@@ -461,7 +461,7 @@ const DAY := [
 	[1150.0, "#e07a5a", "#33285a", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
 ]
 const NIGHT := ["#56649c", "#24203f", "#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"]
-const OVERCAST := ["#aeb9c8", "#6a7090", "#66708c", "#8791a6", "#aab2be", "#98a2b4", "#747e98"]
+const OVERCAST := ["#cdd6de", "#8890b0", "#7583a4", "#97a6ba", "#c2ccd4", "#b4bfcc", "#8590aa"]
 
 
 ## 这会儿的七个颜色：主光、影、天顶、半空、天边、云亮、云影
@@ -506,7 +506,7 @@ func _apply_time() -> void:
 	if scene_id in SLANT_SETS:
 		day_dir = Vector3(0.56, -0.15, -0.62).normalized()  # 屋里：窗光要斜斜地够到后墙，还得照满大半面
 	elif scene_id in CLASS_SETS:
-		day_dir = Vector3(0.60, -0.28, -0.62).normalized()  # 学校：操场上影子拖长一点，教室里照得到课桌和黑板
+		day_dir = Vector3(0.60, -0.20, -0.62).normalized()  # 学校：操场上影子拖长一点，教室里照得到课桌和黑板
 	var moon_dir := Vector3(0.62, -0.80, -0.50).normalized()
 	var dir := day_dir.lerp(moon_dir, night).normalized()
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)

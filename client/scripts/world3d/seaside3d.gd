@@ -55,7 +55,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 ## Blender 做的街上小件（set3d.prop）
 func _props() -> void:
-	_pole_bulb(Vector3(11.85, 0, -1.4), 3.25, -1.0)
+	_pole_bulb(Vector3(11.85, 0, -1.4), 3.25, -1.0, HIGH_LAMP)
+	_pole_bulb(Vector3(19.7, 0, -1.4), 3.25, -1.0, HIGH_LAMP)
+	_pole_bulb(Vector3(26.6, 0, -1.4), 3.25, -1.0, HIGH_LAMP)
 	prop("scooter", Vector3(1.6, 0, -1.0))
 	prop("crates", Vector3(5.6, 0, -1.1))
 	prop("bicycle", Vector3(6.6, 0, -1.2))
@@ -453,12 +455,15 @@ func _headland_and_lighthouse() -> void:
 	# 红白相间小灯塔
 	var lx := 49.0
 	var lz := -66.5
-	cyl("inn_wall", Vector3(lx, 3.2, lz), 1.45, 1.25, 3.2, 12)
-	cyl("sign_red", Vector3(lx, 6.4, lz), 1.25, 1.1, 2.4, 12)
-	cyl("inn_wall", Vector3(lx, 8.8, lz), 1.1, 0.95, 2.6, 12)
-	cyl("sign_red", Vector3(lx, 11.4, lz), 0.95, 0.85, 1.6, 12)
-	cyl("beacon_sea", Vector3(lx, 13.0, lz), 0.72, 0.72, 1.35, 12)
-	cyl("sign_red", Vector3(lx, 14.35, lz), 0.95, 0.08, 1.5, 12)
+	# 做矮一截：真尺寸的塔顶出了画，灯看不见
+	cyl("inn_wall", Vector3(lx, 2.6, lz), 1.15, 1.02, 1.5, 12)
+	cyl("sign_red", Vector3(lx, 4.1, lz), 1.02, 0.92, 1.05, 12)
+	cyl("inn_wall", Vector3(lx, 5.15, lz), 0.92, 0.82, 1.1, 12)
+	cyl("sign_red", Vector3(lx, 6.25, lz), 0.82, 0.76, 0.55, 12)
+	cyl("sign_red", Vector3(lx, 6.8, lz), 0.95, 0.95, 0.1, 12)
+	cyl("beacon_sea", Vector3(lx, 6.9, lz), 0.56, 0.56, 0.62, 12)
+	cyl("sign_red", Vector3(lx, 7.52, lz), 0.74, 0.06, 0.62, 12)
+	beacon(Vector3(lx, 7.2, lz + 1.0), 40.0)
 
 
 # ======================================================================

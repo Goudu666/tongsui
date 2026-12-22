@@ -72,6 +72,7 @@ func _props() -> void:
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(13.2, 0.0, 0.55), 5, 1.0)
 	sparrows(Vector3(26.4, 0.0, 0.5), 4)
+	_pole_bulb(Vector3(30.4, 0, -1.2), 3.25, -1.0, HIGH_LAMP)  # 收废品那头夜里的灯
 
 
 func _ground() -> void:

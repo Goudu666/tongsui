@@ -655,9 +655,9 @@ func _lights() -> void:
 		_add_lamp(Vector3(m.call(3.55), 1.2, -1.9), Color(1.0, 0.82, 0.56), 3.0, 1.2)
 		_add_lamp(Vector3(m.call(5.86), 1.25, -1.2), Color(1.0, 0.86, 0.6), 3.4, 1.4)
 		_add_lamp(Vector3(m.call(8.6), 3.0, -1.0), Color(1.0, 0.85, 0.6), 4.2, 1.2)
-		_add_lamp(Vector3(m.call(11.35), 2.85, -0.9), Color(1.0, 0.86, 0.62), 5.0, 1.6)
+		_flood(Vector3(m.call(11.35), 2.85, -0.9), Color(1.0, 0.86, 0.62), 7.2, 1.6)
 		_add_lamp(Vector3(m.call(14.6), 2.7, -1.0), Color(1.0, 0.84, 0.58), 3.8, 1.2)
 	for x in [23.55, 26.45]:
 		_add_lamp(Vector3(x, 2.7, -1.0), Color(1.0, 0.82, 0.56), 3.6, 1.3)
-	_add_lamp(Vector3(20.0, 2.2, -4.2), Color(1.0, 0.82, 0.56), 4.4, 1.3)
+	_flood(Vector3(20.0, 2.2, -4.2), Color(1.0, 0.82, 0.56), 6.4, 1.3)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.6)

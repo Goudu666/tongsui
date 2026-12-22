@@ -105,7 +105,7 @@ function eraCohort(s: LifeState, c: Content): EraCohort | null {
 function eraYear(s: LifeState, c: Content, age?: number): number {
   var co = eraCohort(s, c);
   if (!co) return 0;
-  return co.born + (age === undefined ? lifeTimeAt(s.turn).age : age);
+  return co.born + (age === undefined ? lifeAgeAt(s.turn) : age);
 }
 
 function eraDecade(c: Content, year: number): EraDecade | null {
@@ -173,7 +173,7 @@ function eraHitFor(ev: EraEvent, p: Person, age: number): EraHit | null {
 function eraApply(s: LifeState, c: Content, ev: EraEvent, quiet: boolean): EraLogInfo {
   if (!s.eras) s.eras = [];
   s.eras.push(ev.id);
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var d = eraDecade(c, ev.year); // 中年三年一天、老年五年一天：按这件事发生那年算年代，不按今天
   var info: EraLogInfo = { id: ev.id, title: ev.title, text: ev.text, decade: d ? d.name : "", hits: {} };
   for (var i = 0; i < ROLES.length; i++) {

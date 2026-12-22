@@ -10,12 +10,10 @@
 //   家境：同一种活法殷实比小康多够着的不超过 15 个点（docs/MEANS.md，殷实另有花钱的路，按「本行的线 或 家里托人」算）。
 import { WAYS, live, climb } from "./paths.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 
 const code = readFileSync(new URL("../server/build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code);
 const C = G("CONTENT");
 const args = process.argv.slice(2);
 const N = Number(args.find((a) => /^\d+$/.test(a)) || 24);

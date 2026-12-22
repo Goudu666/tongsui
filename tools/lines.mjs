@@ -14,7 +14,7 @@
 // 只看属性的线（体魄、心智、魅力、运气），钱和亲近的线不归成长规则管。--from：只列这个数以上的线（十分制，默认 8.0）。
 // 打出来的是建议：挪不挪、挪多少，还得过一遍 tools/sprint.mjs 和 npm test（means / legacy / paths 钉着几条比例）。
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--") && a.endsWith(".json"));
@@ -23,9 +23,7 @@ const FROM = fromArg >= 0 ? Number(args[fromArg + 1]) : 8.0;
 if (files.length !== 2) { console.error("用法：node tools/lines.mjs <改之前的 raw.json> <改之后的 raw.json> [--from 8.0]"); process.exit(1); }
 
 const code = readFileSync(new URL("../server/build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
-const C = vm.runInContext("CONTENT", ctx);
+const C = loadEngine(code)("CONTENT");
 const STATS = ["body", "mind", "charm", "luck"];
 const CN = { body: "体魄", mind: "心智", charm: "魅力", luck: "运气" };
 

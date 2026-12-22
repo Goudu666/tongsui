@@ -91,17 +91,15 @@ static func theme() -> Theme:
 	th.set_color("font_disabled_color", "Button", P.INK_SOFT)
 	th.set_font("font", "Button", P.display())
 	th.set_font_size("font_size", "Button", P.FS_H)
-	# 输入框：只有一条底线，像表格里等着填的那一栏
-	var edit := StyleBoxFlat.new()
-	edit.bg_color = Color(P.PAPER, 0.0)
-	edit.border_color = P.INK
-	edit.border_width_bottom = 6
-	edit.content_margin_left = 8
-	edit.content_margin_right = 8
-	edit.content_margin_top = 22
-	edit.content_margin_bottom = 18
+	# 输入框：一条亮纸，和按钮一样斜着铰的，左边正等着填；点进去错开的那片专色露得更多
+	var edit := _box(30.0, 24.0, 6.0, false)
+	edit.fill = P.PAPER_HI
+	var focus := _box(30.0, 24.0, 12.0)
+	focus.fill = P.PAPER_HI
 	th.set_stylebox("normal", "LineEdit", edit)
-	th.set_stylebox("focus", "LineEdit", edit)
+	th.set_stylebox("focus", "LineEdit", focus)
+	th.set_font("font", "LineEdit", P.font())
+	th.set_font_size("font_size", "LineEdit", P.FS_BODY + 2)
 	th.set_color("font_color", "LineEdit", P.INK)
 	th.set_color("font_placeholder_color", "LineEdit", P.INK_SOFT)
 	th.set_color("caret_color", "LineEdit", accent)
@@ -142,11 +140,12 @@ static func tint(b: Button, color: Color) -> void:
 
 ## 次要按钮：平时只有字；手指停上去，底下垫出一条黑（返回、取消）
 static func make_quiet(b: Button) -> void:
+	var dark := on_ink(b)
 	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sb: StyleBox = StyleBoxEmpty.new()
 		if s in ["hover", "pressed", "hover_pressed"]:
 			sb = RisoBox.make(Color(0, 0, 0, 0), 0.0)
-			sb.fill = P.INK
+			sb.fill = P.PAPER_HI if dark else P.INK
 			sb.line = 0.0
 		sb.content_margin_left = 26
 		sb.content_margin_right = 26
@@ -155,9 +154,9 @@ static func make_quiet(b: Button) -> void:
 		b.add_theme_stylebox_override(s, sb)
 	b.add_theme_font_size_override("font_size", P.FS_BODY + 2)
 	for c in ["font_color", "font_focus_color"]:
-		b.add_theme_color_override(c, P.INK_MID)
+		b.add_theme_color_override(c, P.PAPER if dark else P.INK_MID)
 	for c in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(c, P.PAPER_HI)
+		b.add_theme_color_override(c, P.INK if dark else P.PAPER_HI)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -192,6 +191,7 @@ static func lively(b: Control, grow := 1.045, push := 10.0) -> void:
 ## 纸卡片（弹窗、抽卡的家庭卡）。block 传透明就没有色块
 static func card(block: Color, margin := 48.0, hatch := false, offset := 14.0) -> PanelContainer:
 	var p := PanelContainer.new()
+	p.set_meta("ground", "paper")
 	var sb := RisoBox.make(block, offset, margin)
 	sb.hatch = hatch
 	sb.fill = P.PAPER_HI
@@ -203,8 +203,45 @@ static func card(block: Color, margin := 48.0, hatch := false, offset := 14.0) -
 	return p
 
 
+## 这一处的底是墨还是纸：往上找，头一个写着 ground 的说了算（page 的内容栏写 "ink"，Kit.card 写 "paper"），都没有就是纸。
+## 字、细线、次要按钮照着它换深浅，页面里照旧写 P.INK、P.INK_SOFT 就行
+static func on_ink(node: Node) -> bool:
+	while node != null:
+		if node.has_meta("ground"):
+			return str(node.get_meta("ground")) == "ink"
+		node = node.get_parent()
+	return false
+
+
+static func on_ground(parent: Node, color: Color) -> Color:
+	if not on_ink(parent):
+		return color
+	if color.is_equal_approx(P.OVERLAP):
+		return P.PAPER_HI
+	if color.is_equal_approx(P.QING):
+		return P.QING_HOT
+	if color.is_equal_approx(P.MEI):
+		return P.MEI_HOT
+	if color.is_equal_approx(P.INK_SOFT) or color.is_equal_approx(P.INK_MID):
+		return P.PAPER.darkened(0.12)
+	if is_equal_approx(color.r, P.INK.r) and is_equal_approx(color.g, P.INK.g):
+		return Color(P.PAPER_HI, color.a)
+	return color
+
+
+## 墨底的纸片：里头的字自己反白（on_ink）。放在专色大底上的一小段说明用
+static func ink_card(block: Color, margin := 26.0, offset := 9.0) -> PanelContainer:
+	var p := card(block, margin, false, offset)
+	p.set_meta("ground", "ink")
+	var sb: StyleBox = p.get_theme_stylebox("panel")
+	sb.fill = P.INK
+	sb.ink = P.PAPER_HI
+	return p
+
+
 static func label(parent: Node, text: String, font_size := 40, color := P.INK, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
+	color = on_ground(parent, color)
 	l.text = text
 	l.add_theme_font_override("font", P.face(font_size))
 	l.add_theme_font_size_override("font_size", font_size)
@@ -274,7 +311,7 @@ static func gap(parent: Node, h := 40) -> Control:
 ## 一条墨线分隔，两头不顶格
 static func rule(parent: Node, color := P.INK, width := 2.0) -> Control:
 	var r := _Rule.new()
-	r.color = color
+	r.color = on_ground(parent, color)
 	r.width = width
 	r.custom_minimum_size = Vector2(0, 8)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -333,40 +370,52 @@ static func draw_pair(c: CanvasItem, center: Vector2, r: float, gap_px: float, a
 ## 属性：十个圆点，印了几个算几分
 class StatDots extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
+	const Cut := preload("res://scripts/ui/cut.gd")
 	var stats: Dictionary = {}
 	var color := P.QING
 	var compact := false
+	var _t := 0.0
 
 	func _init(p_stats: Dictionary, p_color: Color, p_compact := false) -> void:
 		stats = p_stats
 		color = p_color
 		compact = p_compact
-		custom_minimum_size = Vector2(0, 4 * _row())
+		custom_minimum_size = Vector2(0, 2 * _row())
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _row() -> float:
-		return 44.0 if compact else 56.0
+		return 72.0 if compact else 96.0
 
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+		if _t > 0.9:
+			set_process(false)
+
+	## 四项摆成两行两列：大数字压着一排斜格子，格子一格一格顶起来
 	func _draw() -> void:
-		var f := P.font()
-		var fs := 28 if compact else 34
-		var r := 9.0 if compact else 12.0
-		var pitch := 30.0 if compact else 40.0
-		var y := 0.0
+		var f := P.display()
+		var nf := P.num()
+		var fs := 30 if compact else 38
+		var ns := 58 if compact else 82
+		var cw := size.x / 2.0
+		var i := 0
 		for k in ["body", "mind", "charm", "luck"]:
-			var v := float(stats.get(k, 0))
-			var mid := y + _row() / 2.0
-			draw_string(f, Vector2(0, mid + fs * 0.36), str(P.STAT_NAME[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
-			var x0 := fs * 2.0 + 30.0
-			for i in 10:
-				var at := Vector2(x0 + i * pitch + r, mid)
-				if i < int(v):
-					draw_circle(at + Vector2(2, 2), r, color, true, -1.0, true)  # 色版错开一点
-					draw_arc(at, r, 0, TAU, 24, P.INK, 2.0, true)
-				else:
-					draw_arc(at, r, 0, TAU, 24, Color(P.INK_SOFT, 0.7), 1.5, true)
-			draw_string(f, Vector2(x0 + 10 * pitch + 14, mid + fs * 0.36), str(int(v)), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK_SOFT)
-			y += _row()
+			var v := int(stats.get(k, 0))
+			var at := Vector2((i % 2) * cw, (i / 2) * _row())
+			var mid := at.y + _row() * 0.5
+			var strong := v >= 7
+			draw_string(nf, Vector2(at.x, mid + ns * 0.40), str(v), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, color if strong else P.INK)
+			var x := at.x + ns * (0.98 if v > 9 else 0.62) + 12.0
+			draw_string(f, Vector2(x, mid - 4.0), str(P.STAT_NAME[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
+			var room := cw - (x - at.x) - 26.0
+			var h := 13.0 if compact else 18.0
+			var step := room / 10.0
+			var shown := clampf((_t - 0.12 - i * 0.07) / 0.35, 0.0, 1.0) * v
+			for j in 10:
+				var r := Rect2(x + j * step, mid + 10.0, step - 4.0, h)
+				Cut.slab(get_canvas_item(), r, color if j < shown else Color(P.PAPER_DARK, 1.0), 5.0)
+			i += 1
 
 
 # ----------------------------------------------------------------------

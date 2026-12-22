@@ -11,6 +11,7 @@ const BOX := Vector2(760, 940)
 
 var _stages: Dictionary = {}  ## role -> Portrait
 var _tween: Tween
+var _people: Array = []
 
 
 static func ok() -> bool:
@@ -22,15 +23,19 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## people：[{ role, stage, pose, side }]，side -1 站左边、1 站右边
+## people：[{ role, stage, pose, side }]，side -1 站左边、1 站右边。
+## 整页版面（page_back.gd）上还可以给 at（立像中线在屏宽的几分之几）和 big（放大几倍），不给就贴边站
 func play(people: Array, again := true) -> void:
 	for r in _stages:
 		(_stages[r] as Control).visible = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_people = []
 	if people.is_empty() or not is_inside_tree():
 		return
-	_tween = create_tween().set_parallel(true)
+	_people = people
+	if again:
+		_tween = create_tween().set_parallel(true)
 	for who in people:
 		var role := str(who.role)
 		if not _stages.has(role):
@@ -39,18 +44,35 @@ func play(people: Array, again := true) -> void:
 			_stages[role] = made
 		var st: Control = _stages[role]
 		var side := float(who.get("side", -1))
-		st.size = BOX
+		st.size = BOX * float(who.get("big", 1.0))
 		st.visible = true
 		st.show_model(role, str(who.get("stage", "childhood")), str(who.get("pose", "idle")), true)
 		var turn := deg_to_rad(26.0) * -side
 		st.rotate_by(turn - st._angle)
-		var out := 150.0 if people.size() > 1 else 60.0  # 两个人的时候各往外站一点，脸别让卡片挡住
-		var home := Vector2(-out if side < 0.0 else size.x - BOX.x + out, size.y - BOX.y + 10.0)
+		var home := _home(who)
 		if not again:
 			st.position = home
 			continue
 		st.position = home + Vector2(side * 520.0, 60.0)
 		_tween.tween_property(st, "position", home, IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.05)
+
+
+func _home(who: Dictionary) -> Vector2:
+	var box := BOX * float(who.get("big", 1.0))
+	var y := size.y - box.y + 10.0
+	if who.has("at"):
+		return Vector2(size.x * float(who.at) - box.x / 2.0, y)
+	var out := 150.0 if _people.size() > 1 else 60.0  # 两个人的时候各往外站一点，脸别让卡片挡住
+	return Vector2(-out if float(who.get("side", -1)) < 0.0 else size.x - box.x + out, y)
+
+
+## 屏幕大小变了：站回各自该站的地方
+func place() -> void:
+	if _tween != null and _tween.is_valid():
+		return
+	for who in _people:
+		if _stages.has(str(who.role)):
+			(_stages[str(who.role)] as Control).position = _home(who)
 
 
 func clear() -> void:

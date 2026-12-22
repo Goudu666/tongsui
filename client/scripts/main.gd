@@ -34,6 +34,7 @@ const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Backdrop := preload("res://scripts/ui/backdrop.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const PuppetBill := preload("res://scripts/ui/puppet_bill.gd")
 const SystemMenu := preload("res://scripts/ui/system_menu.gd")
@@ -86,6 +87,8 @@ var _clock_to := -1.0
 var _clock_t := 0.0
 var modal: ColorRect
 var modal_back: Backdrop  ## 弹窗后头劈过去的那几道色
+var _staging := false      ## stage_page 正在摆：换页时别把身后的版面撤了
+var page_back: PageBack    ## 进世界之前那几页身后的墨和专色（stage_page 摆）
 var modal_who: Cutin      ## 弹窗旁边站着的人像
 var modal_center: CenterContainer
 var modal_card: PanelContainer
@@ -129,6 +132,7 @@ var sysmenu: SystemMenu  ## 菜单：右上角的小按钮 / 返回键 / Esc（�
 var _preview_minute := 390.0
 const PAGE_WIDTH := 1560.0    ## 菜单页内容最宽这么多，再宽就居中（两栏）
 const COLUMN_WIDTH := 1040.0  ## 只有一栏的页面
+const STAGE_WIDTH := 900.0    ## 墨底整页左边那一栏（右边是人和专色，stage_page）
 const MODAL_WIDTH := 1040.0   ## 普通弹窗
 const MODAL_DIM := 0.66       ## 弹窗开着时底下的画面压多暗
 const MODAL_PAD := 20
@@ -223,6 +227,7 @@ func _build_layers() -> void:
 	guide.main = self
 	add_child(guide)
 	fx.card_hook = guide.card_lines
+	fx.people_hook = _card_people
 	juice = Juice.new()
 	juice.main = self
 	add_child(juice)
@@ -230,7 +235,13 @@ func _build_layers() -> void:
 	fx.report_shown.connect(func(): juice.cue("settle", -2.0))
 
 	# 全屏菜单（透明，透出底下带颗粒的纸）
+	page_back = PageBack.new()
+	page_back.visible = false
+	ui.add_child(page_back)
 	screen = Control.new()
+	screen.visibility_changed.connect(func():
+		if not screen.visible:
+			page_back.stop())
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(screen)
 
@@ -678,6 +689,30 @@ func _show_screen(id: String, scroll := true, width := PAGE_WIDTH) -> void:
 		screen.remove_child(c)
 		c.queue_free()
 	body = _scroll_column(screen, width) if scroll else null
+	if not _staging:
+		page_back.stop()
+
+
+## 墨底的整页：左边一栏字和按钮，右边人站在专色里（ui/page_back.gd）。返回内容栏，里头的字自己会反白（Kit.on_ink）。
+## look、word、people 见 page_back.play；head 是剪字的大标题，不要就给空串
+func stage_page(id: String, head: String, look: String, word := "", people: Array = [], width := STAGE_WIDTH) -> VBoxContainer:
+	_staging = true
+	page_back.play(look, word, people)
+	_show_screen(id, true, width)
+	_staging = false
+	body.set_meta("ground", "ink")
+	body.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	# 滚动区只占左边这一栏：滚动条别跑到人身后去
+	var frame := screen.get_child(0) as MarginContainer
+	var fit := func(): frame.add_theme_constant_override("margin_right", maxi(24, int(ui.size.x - width - 130.0 - Kit.safe_sides(ui).x)) if look != "split" else 24)
+	fit.call()
+	frame.resized.connect(fit)
+	if head != "":
+		var t := Kit.title(body, head, 128, P.MEI if look == "mei" else P.QING, true)
+		t.offset_transform_enabled = true
+		t.offset_transform_rotation = -0.035
+		_gap(body, 6)
+	return body
 
 
 # ======================================================================
@@ -1442,6 +1477,17 @@ func _open_modal(width := MODAL_WIDTH) -> void:
 	_modal_tween.tween_property(modal_card, "modulate:a", 1.0, 0.06).set_delay(0.04)
 	_modal_tween.tween_property(modal_card, "offset_transform_position", Vector2.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.04)
 	_modal_tween.tween_property(modal_card, "offset_transform_rotation", 0.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.04)
+
+
+## 整屏的卡（长大、年代、开场白）右边站着谁：两个人现在的样子。对门走了就只剩我
+func _card_people() -> Array:
+	var stage := _stage_shown if world != null and _stage_shown != "" else "childhood"
+	var out: Array = []
+	for role in ["qing", "mei"]:
+		if role != my_role and partner_gone(_dict(last_world.get("actors")), my_role, role):
+			continue
+		out.append({"role": role, "stage": stage, "pose": "wave" if role == my_role else "idle", "side": 1, "at": 0.67 if role == "qing" else 0.885, "big": 1.12 if role == my_role else 0.84})  # 招手那张取景远，不招手的缩一缩，两个人的头才一般大
+	return out
 
 
 ## 弹窗旁边站上人像：people 是 [[role, pose], …]，一个人站左边、卡片往右让；两个人一左一右、卡片居中。

@@ -8,6 +8,7 @@ extends CanvasLayer
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Cut := preload("res://scripts/ui/cut.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
 const SHADER := preload("res://shaders/print_in.gdshader")
 
 var _sheet: ColorRect
@@ -27,7 +28,11 @@ var _era_pages: Array = []
 var _era_now: Array = []
 var _era_up := false
 var _era_tap_at := 0.0
-const ERA_WIDTH := 1180.0  ## 年代卡上的字最宽这么多（再宽一行太长，读着累）
+const ERA_WIDTH := 860.0  ## 年代卡上的字最宽这么多（字在左，人和专色在右）
+## 卡后头的版面：右边整片专色，两个人现在的样子站在前头（page_back.gd）。people_hook 由 main.gd 给，返回 [{ role, stage, … }]
+var people_hook: Callable
+var _back: PageBack
+var _scene: Dictionary = {}  ## 这张卡用哪种版面 { look, word }，空的就只有墨
 
 
 func is_busy() -> bool:
@@ -45,6 +50,9 @@ func _ready() -> void:
 	_sheet.visible = false
 	_sheet.gui_input.connect(_on_sheet_input)
 	add_child(_sheet)
+	_back = PageBack.new()
+	_back.visible = false
+	add_child(_back)
 	_card = VBoxContainer.new()
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -186,6 +194,10 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		for spec in specs:
 			if spec.size() >= 3 and int(spec[1]) >= 100 and wide < 2100.0:
 				spec[1] = 120
+	# 长大了：字靠左，右边站着两个人长大以后的样子。有成绩单、有章画的照旧居中（那两样自己就是主角）
+	var side := report == null and people_hook.is_valid() and PageBack.Cutin.ok() and not specs.any(func(x): return str(x[0]) == "@art")
+	_scene = {"look": "both", "word": ""} if side else {"look": "ink", "word": ""}
+	_place(side)
 	for spec in specs:
 		if str(spec[0]) == "@pair":
 			var pd := _Pair.new()
@@ -205,20 +217,20 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 			continue
 		if int(spec[1]) >= 100:  # 章名、年纪：剪字，比原来还大一圈
 			var big := Cut.Ransom.new(str(spec[0]), int(int(spec[1]) * 1.35), P.MEI if into.get_child_count() % 2 == 0 else P.QING, true)
-			big.center = true
-			big.custom_minimum_size.x = 640.0 if report != null else 1500.0
-			big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			big.center = not side
+			big.custom_minimum_size.x = 640.0 if report != null else (ERA_WIDTH if side else 1500.0)
+			big.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if side else Control.SIZE_SHRINK_CENTER
 			into.add_child(big)
 			continue
 		var l := Label.new()
 		l.text = spec[0]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if side else HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_override("font", P.face(int(spec[1])))
 		l.add_theme_font_size_override("font_size", spec[1])
 		l.add_theme_color_override("font_color", spec[2])
-		if report != null:
+		if report != null or side:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = 640.0
+			l.custom_minimum_size.x = 640.0 if report != null else ERA_WIDTH
 		into.add_child(l)
 	_start(color, 1.0, true)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -232,6 +244,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		_tween.tween_callback(func(): report_shown.emit())
 	_tween.tween_interval(hold)
 	_tween.tween_property(_card, "modulate:a", 0.0, 0.08)
+	_tween.tween_callback(_back.stop)
 	_tween.tween_callback(func(): _mat.set_shader_parameter("cover", false))
 	_tween.tween_method(_set_progress, 0.0, 1.0, 0.4).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func():
@@ -246,6 +259,9 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 ## 卡上的字一行行从左右两边甩进来（一行左、一行右），不是整张淡进来
 func _enter_card() -> void:
 	_card.modulate.a = 1.0
+	if not _scene.is_empty():
+		var people: Array = people_hook.call() if people_hook.is_valid() and str(_scene.look) != "ink" else []
+		_back.play(str(_scene.look), str(_scene.word), people)
 	var rows: Array = []
 	for c in _card.get_children():
 		if c is Container and c.get_child_count() > 1 and not c is CenterContainer:
@@ -268,6 +284,15 @@ func _enter_card() -> void:
 		i += 1
 
 
+## 字摆哪儿：side 是靠左一栏（右边留给人），不然整屏居中
+func _place(side: bool) -> void:
+	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if side:
+		var wide := get_viewport().get_visible_rect().size.x
+		_card.offset_left = 90.0 + Kit.safe_sides(_sheet).x
+		_card.offset_right = _card.offset_left + ERA_WIDTH - wide
+
+
 # ---------------------------------------------------------------- 年代卡 ----
 
 func era_up() -> bool:
@@ -287,15 +312,7 @@ func era_cards(pages: Array) -> void:
 func _next_era() -> void:
 	if _era_pages.is_empty():
 		return
-	_era_now = _era_pages.pop_front()
-	_era_up = true
-	_busy_card = true
-	_report_up = false
-	for c in _card.get_children():
-		c.queue_free()
-	var width := minf(ERA_WIDTH, get_viewport().get_visible_rect().size.x - 160.0)
-	var col := era_column(_era_now, width, _era_pages.size())
-	_card.add_child(col)
+	_deal_era()
 	_card.modulate.a = 0.0
 	_start(P.INK, 1.0, true)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -304,12 +321,33 @@ func _next_era() -> void:
 	_tween.tween_callback(_enter_card)
 
 
+## 把排第一的那张年代卡的字摆上
+func _deal_era() -> void:
+	_era_now = _era_pages.pop_front()
+	_era_up = true
+	_busy_card = true
+	_report_up = false
+	for c in _card.get_children():
+		_card.remove_child(c)
+		c.queue_free()
+	var width := minf(ERA_WIDTH, get_viewport().get_visible_rect().size.x - 160.0)
+	_card.add_child(era_column(_era_now, width, _era_pages.size()))
+	_place(true)
+	_scene = {"look": "both", "word": ""}
+
+
 func _close_era() -> void:
 	if Time.get_ticks_msec() / 1000.0 < _era_tap_at:
 		return
+	if not _era_pages.is_empty():  # 后面还有：墨不撤，只把字换了甩进来
+		_deal_era()
+		_era_tap_at = Time.get_ticks_msec() / 1000.0 + 0.35
+		_enter_card()
+		return
 	_era_up = false
 	_start(P.INK, 0.0)
-	_tween.tween_property(_card, "modulate:a", 0.0, 0.08)
+	_back.stop()
+	_card.modulate.a = 0.0
 	_tween.tween_method(_set_progress, 0.0, 1.0, 0.4).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(func():
 		_sheet.visible = false
@@ -328,7 +366,7 @@ func _clear_card() -> void:
 ## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
 ## more：后面还有几张，底下的小字说一声
 static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
-	var f := P.font()
+	var f := P.display()
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 18)
@@ -337,18 +375,22 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	col.custom_minimum_size.x = width
 	for spec in specs:
 		if str(spec[0]) == "@rule":
-			var holder := CenterContainer.new()
+			var holder := HBoxContainer.new()
 			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var bar := ColorRect.new()
-			bar.color = spec[2]
-			bar.custom_minimum_size = Vector2(minf(420.0, width * 0.5), 3)
+			bar.color = P.QING if col.get_child_count() < 3 else P.MEI
+			bar.custom_minimum_size = Vector2(150, 12)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			holder.add_child(bar)
 			col.add_child(holder)
 			continue
+		if int(spec[1]) >= 88:  # 一件大事：剪字
+			var big := Cut.Ransom.new(str(spec[0]), int(spec[1]), P.MEI, true)
+			big.custom_minimum_size.x = width
+			col.add_child(big)
+			continue
 		var l := Label.new()
 		l.text = spec[0]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = width
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -359,11 +401,10 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 		col.add_child(l)
 	var cap := Label.new()
 	cap.text = "点一下，还有 %d 张" % more if more > 0 else "点一下接着过"
-	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cap.add_theme_font_override("font", f)
-	cap.add_theme_font_size_override("font_size", 24)
-	cap.add_theme_color_override("font_color", Color(P.PAPER, 0.45))
+	cap.add_theme_font_size_override("font_size", 32)
+	cap.add_theme_color_override("font_color", P.QING_HOT)
 	var gap := Control.new()  # 和正文隔开一点
 	gap.custom_minimum_size.y = 24
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

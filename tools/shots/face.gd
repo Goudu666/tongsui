@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,roll,hud,event,gate,reveal,after,day,goal,growth,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,hud,event,gate,reveal,after,day,goal,growth,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -71,6 +71,18 @@ func _run() -> void:
 		await _snap("code")
 		main.net = null
 		fake.queue_free()
+	if _wants("intro"):
+		main.fx.era_cards(main.guide.intro_pages())
+		await _wait(1.6)
+		await _snap("intro")
+		main.fx._era_pages.clear()
+		main.fx.dismiss()
+		await _wait(0.9)
+		main.fx.era_cards([load("res://scripts/ui/era.gd").specs([{"kicker": "七十年代", "title": "知青下乡", "text": "红榜贴在街道办门口，念到名字的，第二天就去领棉大衣。", "hit": "你抬头找了三遍，没有你。", "color": main.P.QING}])])
+		await _wait(1.6)
+		await _snap("era")
+		main.fx.dismiss()
+		await _wait(0.9)
 	if _wants("roll"):
 		await _roll()
 	if _wants("menu"):
@@ -80,11 +92,16 @@ func _run() -> void:
 		main.sysmenu.close()
 	if _wants("stage"):
 		main.fx.stage_card("12 岁", "少年", main.P.INK)
-		await _wait(1.6)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
 		await _snap("stage")
-		await _wait(2.4)
+		while main.fx.is_busy():
+			await process_frame
 		main.fx.chapter_card("第三章", "放学以后", "天黑得早了，楼道里的灯总有一盏是坏的。", "● ● ● ○ ○ ○ ○", "12 岁", 0.8, "", 3)
-		await _wait(1.8)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
 		await _snap("chapter")
 		await _wait(3.4)
 	for id in ["hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth"]:
@@ -95,10 +112,11 @@ func _run() -> void:
 
 
 func _roll() -> void:
+	main.life = {"phase": "roll", "turn": 0}
 	var fams: Array = main.content.families
 	var tals: Array = main.content.talents
 	main.names = {"qing": "小满", "mei": "阿蘅"}
-	main.life = {"phase": "roll", "turn": 0, "rolls": {
+	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
 		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
 	main.roll.show_roll()

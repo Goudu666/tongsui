@@ -32,7 +32,7 @@ LOOKS = {
                      pal=dict(top="#333A57", inner="#F2EDE0", accent="#B8304A", bottom="#2E3450", shoes="#2A2226", sole="#1C1719", socks="#262A40"), weave=dict(top="knit", bottom="wool", shoes="leather")),
     "qing_teen": dict(hair=partial(G.boy_young, seed=9, short=.93), wear=W.boy_teen, shade=INK,
                       pal=dict(top="#333A57", trim="#2B314B", inner="#EFE9DC", paper="#EDE7DA", accent="#3E9486", bottom="#333A57", metal="#A8A49A", shoes="#E4DFD2", sole="#EFEBE2"), weave=dict(top="plain", bottom="plain")),
-    "mei_childhood": dict(hair=G.girl_twin, wear=W.girl_childhood, shade=BROWN, legs=(.40, 1.55), child=True,
+    "mei_childhood": dict(hair=G.girl_twin, wear=W.girl_childhood, shade=BROWN, legs=(.40, 1.06), child=True,
                           pal=dict(top="#B4324A", inner="#F2EDE0", accent="#C23A50", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"), weave=dict(top="wool", shoes="leather")),
     "qing_childhood": dict(hair=partial(G.boy_young, seed=5, short=.84), wear=W.boy_childhood, shade=INK, legs=(.50, 1.2), child=True,
                            pal=dict(top="#EFE9DC", stripe="#3E8E80", accent="#3E8E80", bottom="#39415E", shoes="#E4DFD2", sole="#EFEBE2", socks="#EFE9DC", extra="#69724F", extra2="#59623F"), weave=dict(bottom="denim")),
@@ -53,7 +53,7 @@ LOOKS = {
                         pal=dict(top="#5E4C5E", trim="#2E2730", inner="#8C95A0", bottom="#34323C", shoes="#232026", sole="#E4DDCE"), weave=dict(inner="floral", shoes="wool")),
     "folk_boy": dict(hair=partial(G.boy_young, seed=31, short=.78), wear=partial(W.boy_childhood, bag=False), shade=INK, legs=(.50, 1.2), child=True,
                      pal=dict(top="#D9B878", stripe="#8E6E38", accent="#8E6E38", bottom="#4B5666", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2"), weave=dict(bottom="denim")),
-    "folk_girl": dict(hair=partial(G.girl_twin, seed=33), wear=W.girl_childhood, shade=dict(base="#33262A", root="#1A1216", tip="#4A3A3C", glow="#5E4A48", shine="#A0989A"), legs=(.40, 1.55), child=True,
+    "folk_girl": dict(hair=partial(G.girl_twin, seed=33), wear=W.girl_childhood, shade=dict(base="#33262A", root="#1A1216", tip="#4A3A3C", glow="#5E4A48", shine="#A0989A"), legs=(.40, 1.06), child=True,
                       pal=dict(top="#6E7F8E", inner="#E4DCC8", accent="#8496A6", shoes="#4A3436", sole="#1C1719", socks="#E9E2D2"), weave=dict(top="wool", shoes="leather")),
 }
 

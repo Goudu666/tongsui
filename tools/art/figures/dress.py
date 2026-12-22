@@ -143,9 +143,11 @@ def bind(m, pieces, b, names):
                 leg = w[:, lower].sum(1)
                 left = ss(-.05, .05, x[:, 0])
                 w[:, lower] = 0
-                w[:, names.index("th_l")] = .36 * leg * left
-                w[:, names.index("th_r")] = .36 * leg * (1 - left)
-                w[:, names.index("hips")] += .64 * leg
+                # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
+                go = .36 + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                w[:, names.index("th_l")] = go * leg * left
+                w[:, names.index("th_r")] = go * leg * (1 - left)
+                w[:, names.index("hips")] += (1 - go) * leg
             if vest and n in ("coat", "shirt"):  # 套着背心的：袖窿底下那个角不跟上臂走，不然背着手会翘起来
                 up = has("sh_", "sb_")
                 w[:, names.index("chest")] += .75 * w[:, up].sum(1)

@@ -80,6 +80,7 @@
 | `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
 | `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
+| `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171 已合入，第五批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 
 ---
 

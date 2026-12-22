@@ -62,6 +62,7 @@
 | `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
 | `T-MOD-06` | 青梅面部、发型与人物册美术升级 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,portrait_stage,hairdressing}.gd`、面部与头发着色器、`client/scripts/ui/portrait_book.gd`、角色测试 | `T-MOD-05` | `DONE` | `codex/face-art-direction`，按年龄重绘眉眼与鼻唇、调整头部曲面和头发投影、更新人物册构图，协议和存档不变 |
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |
+| `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | 分批小 PR；12-22 晚上这些文件请先别动 |
 
 ---
 
@@ -80,6 +81,7 @@
 | `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
 | `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
+| `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171 已合入，第五批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 
 ---
 

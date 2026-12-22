@@ -161,8 +161,9 @@ func _draw() -> void:
 			draw_string(f, cell.position + Vector2(12 if small else 14, mid + 8 if small else mid + 9), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION if small else P.FS_LABEL, Color(P.PAPER_HI if fl > 0.45 else color, a))
 		else:
 			draw_string(f, cell.position + Vector2(14, mid + 8), name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID if fl <= 0.45 else P.PAPER_HI)
-		var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-		draw_string(f, cell.position + Vector2(w - nw - 12, mid + 11), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, ink)
+		var nf := P.num()
+		var nw := nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		draw_string(nf, cell.position + Vector2(w - nw - 14, mid + 12), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
 		# 攒着的那零点几分：贴着格子底边一道细条
 		var bw := (w - 24.0) * float(_bit.get(k, 0.0))
 		var bf := clampf((float(_bit_flash.get(k, 0.0)) - _t) / 0.7, 0.0, 1.0)

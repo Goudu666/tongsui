@@ -348,7 +348,6 @@ func _nav_item(box: Container, id: String, text: String, sub: String) -> void:
 		var box_on := RisoBox.make(P.OVERLAP, 6.0, 0.0)
 		box_on.fill = P.PAPER_HI
 		box_on.line = P.LINE
-		box_on.overshoot = 5.0
 		sb = box_on
 	else:
 		sb = StyleBoxEmpty.new()

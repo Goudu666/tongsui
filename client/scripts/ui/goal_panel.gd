@@ -13,6 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
 
@@ -291,19 +292,19 @@ const SIDE := 196.0    ## 两头各留给一个人的数
 func _draw() -> void:
 	var f := P.font()
 	var r := Rect2(Vector2.ZERO, size)
-	# 一张纸 + 错位色块，和「我」的牌一个做法
-	Kit.draw_sheet(self, r, my_color)
+	# 一张通知单：左头是关口的名字，竖着一道自己的颜色
 	var band := BAND_W
-	draw_rect(Rect2(0, 0, band, size.y), my_color)
-	draw_line(Vector2(band, 0), Vector2(band, size.y), P.INK, P.LINE, true)
-	Kit.ink_frame(self, r)
+	var ci := get_canvas_item()
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.2)
+	Paper.slab(ci, Rect2(8, 14, 7, size.y - 28.0), my_color, 3.0)
+	Paper.stroke(ci, PackedVector2Array([Vector2(band + 10.0, 14), Vector2(band + 10.0, size.y - 14.0)]), P.INK, 2.2, false, 5.0)
 	var top := size.y / 2.0 - 4.0  ## 第一行字的基线
 	var low := size.y - 22.0       ## 第二行
 	var line := target_line(goal)
 	if line.is_empty():
 		# 没有非过不可的关了：写现在走的路和三项属性
-		Kit.text(self, Vector2(20, top), track if track != "" else "日子", P.FS_H - 8, P.PAPER_HI, false, band - 32)
-		Kit.text(self, Vector2(20, low), "照常过", P.FS_CAPTION, Color(P.PAPER_HI, 0.85), false, band - 32)
+		Kit.text(self, Vector2(28, top), track if track != "" else "日子", P.FS_H - 8, P.INK, false, band - 34)
+		Kit.text(self, Vector2(28, low), "照常过", P.FS_CAPTION, P.INK_MID, false, band - 34)
 		var parts: Array = []
 		for k in ["body", "mind", "charm"]:
 			if stats.has(k):
@@ -312,16 +313,16 @@ func _draw() -> void:
 		Kit.text(self, Vector2(band + 26, low), "往后没有非过不可的关了。" + _eff_text(), P.FS_CAPTION, P.INK_MID, false, size.x - band - 60)
 		return
 	# 孩子的关口标题长一点（「孩子小升初」）：放不下就小一号，最小到 FS_LABEL，别截掉
-	var tfs := P.FS_H - 6
-	while tfs > P.FS_LABEL and P.font().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 32:
+	var tfs := P.FS_H + 6
+	while tfs > P.FS_LABEL and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
 		tfs -= 2
-	Kit.text(self, Vector2(20, top), str(goal.title), tfs, P.PAPER_HI, false, band - 32)
+	Kit.text(self, Vector2(28, top), str(goal.title), tfs, P.INK, false, band - 34, P.serif())
 	# 心愿（服务器 wish.ts）：没有「还有几个日子」，写了了几桩
 	var wish := bool(goal.get("wish", false))
-	Kit.text(self, Vector2(20, low), Wish.tally(goal) if wish else turns_text(int(goal.turns)), P.FS_CAPTION, Color(P.PAPER_HI, 0.88), false, band - 32)
+	Kit.text(self, Vector2(28, low), Wish.tally(goal) if wish else turns_text(int(goal.turns)), P.FS_CAPTION, P.INK_MID, false, band - 34)
 	var unit := str(line.get("unit", "分"))
 	var side := SIDE
-	var x0 := band + 24.0
+	var x0 := band + 34.0
 	var tx := size.x - 44.0 - side
 	var both := shows_both(alone, size.x)
 	if not both:
@@ -437,13 +438,13 @@ func _same_gate() -> bool:
 
 ## 「58 / 64 分」：前面的数大，后面的线小。返回整串的宽。
 ## max_w：这一头最宽这么多。放不下（「100.0 / 93 分」「12.35 万」）大数就小一号，最小到 SCORE_FS_MIN，不压到中间线的名字上
-const SCORE_FS := 44
+const SCORE_FS := 48
 const SCORE_FS_MIN := 30
 
 
 func _score(f: Font, x: float, y: float, have_text: String, need_text: String, max_w := -1.0) -> float:
 	var fs := score_fs(f, have_text, need_text, max_w)
-	var hw := Kit.text(self, Vector2(x, y), have_text, fs, P.INK)
+	var hw := Kit.text(self, Vector2(x, y + 2.0), have_text, fs, P.INK, false, -1.0, P.num())
 	return hw + Kit.text(self, Vector2(x + hw + 2, y), need_text, P.FS_CAPTION, P.INK_MID)
 
 
@@ -451,7 +452,7 @@ func _score(f: Font, x: float, y: float, have_text: String, need_text: String, m
 static func score_fs(f: Font, have_text: String, need_text: String, max_w: float) -> int:
 	var fs := SCORE_FS
 	var tail := f.get_string_size(need_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 2.0
-	while max_w > 0.0 and fs > SCORE_FS_MIN and f.get_string_size(have_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + tail > max_w:
+	while max_w > 0.0 and fs > SCORE_FS_MIN and P.num().get_string_size(have_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + tail > max_w:
 		fs -= 2
 	return fs
 

@@ -21,13 +21,14 @@ static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fr
 const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70, "old": 1.60}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
+const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt"]  ## 料子，次序和 figure.gdshader 的 weave 对上
 const SLOTS := ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
 const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
 
 ## 脸：眼睛多大多高、眉毛多重。照岁数分，男女各一份；街坊用 plain 收掉细节。
 const FACES := {
-	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
-	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.08, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
+	"boy_childhood": {"eye_w": 0.228, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.80, "lid_low": 0.50, "tilt": 0.02, "iris_size": 1.34, "brow_y": 1.30, "brow_w": 0.17, "brow_slope": 0.22, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.11, "blush": 0.7},
+	"girl_childhood": {"eye_w": 0.234, "eye_h": -0.235, "eye_gap": 0.385, "lid_up": 0.86, "lid_low": 0.52, "tilt": 0.03, "iris_size": 1.38, "brow_y": 1.42, "brow_w": 0.11, "brow_slope": 0.22, "nose_h": -0.41, "mouth_h": -0.57, "mouth_w": 0.10, "blush": 0.8, "lash": 1.0},
 	"boy_teen": {"eye_w": 0.232, "eye_h": -0.185, "eye_gap": 0.368, "lid_up": 0.6, "lid_low": 0.42, "tilt": 0.10, "iris_size": 1.08, "brow_y": 1.0, "brow_w": 0.18, "brow_slope": 0.26, "nose_h": -0.39, "mouth_w": 0.135, "mouth_h": -0.61},
 	"girl_teen": {"eye_w": 0.244, "eye_h": -0.195, "eye_gap": 0.372, "lid_up": 0.6, "lid_low": 0.44, "tilt": 0.16, "iris_size": 1.14, "brow_y": 1.16, "brow_w": 0.12, "brow_slope": 0.26, "nose_h": -0.385, "mouth_h": -0.6, "mouth_w": 0.12, "lash": 1.0, "blush": 0.22},
 	"boy_young": {"eye_w": 0.208, "eye_h": -0.145, "eye_gap": 0.355, "lid_up": 0.48, "lid_low": 0.36, "tilt": 0.14, "iris_size": 1.0, "brow_y": 0.92, "brow_w": 0.2, "brow_slope": 0.28, "nose_h": -0.39, "mouth_w": 0.155, "mouth_h": -0.61},
@@ -155,6 +156,10 @@ func _assemble(m: Dictionary) -> void:
 	for c in cols:
 		arr.append(Vector3(c.r, c.g, c.b))
 	bm.set_shader_parameter("pal", arr)
+	var cloth := PackedInt32Array()
+	for s in SLOTS:
+		cloth.append(maxi(0, WEAVES.find(str(meta.get("weave", {}).get(s, "")))))
+	bm.set_shader_parameter("weave", cloth)
 	bm.next_pass = _line_mat(true)
 	var body := MeshInstance3D.new()
 	body.name = "body"

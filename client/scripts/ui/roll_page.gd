@@ -10,6 +10,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
+const HomeStrip := preload("res://scripts/ui/home_strip.gd")
 const Era := preload("res://scripts/ui/era.gd")
 
 var m: Node  ## main.gd
@@ -42,23 +43,48 @@ func show_roll() -> void:
 		var was: ScrollContainer = m._scroll_of(m.body)
 		if was != null:
 			keep = was.scroll_vertical
-	m._show_screen("roll")
+	m.stage_page("roll", "", "split", "", [], m.PAGE_WIDTH)
+	m.body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var mine: Dictionary = m.life.rolls[m.my_role]
 	var theirs: Dictionary = m.life.rolls[m._other()]
-	# 对门：我的出生证在左，TA 的在右
+	# 顶上通栏：户口簿，两家的家境（定死的）；底下才是能重抽的
+	var homes := HomeStrip.of(m.life.rolls, m.names, m.my_role, m._other())
+	if not homes.is_empty():
+		_cohort_head(m.body)
+		m.body.add_child(HomeStrip.new(homes, keep >= 0))
+	# 我的出生证在左，TA 的在右
 	var cols: Array = m._columns(m.body, 1.25, 1.0)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
-	m.legacy.roll_head(left)
-	_cohort_head(left)
+	left.add_theme_constant_override("separation", 20)
+	right.add_theme_constant_override("separation", 20)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	left.add_child(head)
+	if homes.is_empty():
+		_cohort_head(head)
+	m.legacy.roll_head(head)
+	if head.get_child_count() == 0:
+		head.queue_free()
 	var card := _roll_card(left, m.my_role, mine, true)
 	_drop_in(card)  # 每抽一次，新卡片"啪"地落下来
-	m._label(right, "对门是", 40, P.INK_SOFT)
+	var them := HBoxContainer.new()
+	them.add_theme_constant_override("separation", 16)
+	right.add_child(them)
+	Kit.chip(them, "对门是" if homes.is_empty() else "TA 是", P.INK, 30)
+	Kit.chip(them, "TA 定下来了" if bool(theirs.confirmed) else "TA 还在犹豫", P.MEI if bool(theirs.confirmed) else P.INK_MID, 28).size_flags_vertical = Control.SIZE_SHRINK_END
 	_roll_card(right, m._other(), theirs, false)
 	m.legacy.their_offer(right)
-	m._label(right, "TA 已经定下来了" if bool(theirs.confirmed) else "TA 还在犹豫", 30, P.INK_SOFT)
 	m._status(right)
-	_gate_preview(right, mine, theirs)
+	var gate_card := Kit.card(P.INK, 26.0, false, 9.0)
+	var gate_col := VBoxContainer.new()
+	gate_col.add_theme_constant_override("separation", 6)
+	gate_card.add_child(gate_col)
+	_gate_preview(gate_col, mine, theirs)
+	if gate_col.get_child_count() > 0:
+		right.add_child(gate_card)
+	else:
+		gate_card.free()
 	# 第二世起，我面前摆着的老物件在两栏下面通栏排开，定下来的按钮跟到它下面；头一世按钮就在出生证下面
 	m.legacy.my_offer(m.body)
 	var foot: Container = left
@@ -66,7 +92,7 @@ func show_roll() -> void:
 		foot = m._columns(m.body, 1.25, 1.0)[0]  # 和出生证一样宽，对齐在我这一边
 	var last: Control
 	if bool(mine.confirmed):
-		last = m._label(foot, "就这样了。等 TA 也定下来……", 36, P.INK_SOFT)
+		last = m._label(foot, "就这样了。等 TA 也定下来……", 40)
 	else:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 30)
@@ -98,11 +124,15 @@ func _cohort_head(parent: Container) -> void:
 	row.name = "Cohort"
 	row.add_theme_constant_override("separation", 18)
 	parent.add_child(row)
-	Kit.chip(row, "同一年生", P.OVERLAP, 28)
-	var nl: Label = m._label(row, str(lines[0]), 44, P.INK)
+	Kit.chip(row, "同一年生", P.MEI, 28)
+	var nl: Label = m._label(row, str(lines[0]), 52, P.INK)
 	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if lines.size() > 1:
-		m._label(parent, str(lines[1]), 28, P.INK_SOFT)
+		var note: Label = m._label(row if m.life.rolls[m.my_role].get("home") is Dictionary else parent, str(lines[1]), 28, P.INK_SOFT)
+		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if note.get_parent() == row:  # 和年代写在一行里，挨着
+			nl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 
 ## 投胎页右下：这一把抽出来的本事，头一道关（六岁上小学）上够不够得着。抽卡的好坏一眼就有了着落，
@@ -157,19 +187,20 @@ func _roll_points(r: Dictionary, w: Dictionary) -> int:
 	return int(floor(total * 10.0 + 0.001))
 
 
-## 卡片从上面一点落到它本来的位置。等容器排好版再动：位置是相对它自己该在的地方算的，
-## 不然会把卡片挪到页面最顶上，盖住页头
+## 出生证拍在桌上：大一圈、歪着，啪地落平。只动画面（offset_transform），不动容器排好的位置
 func _drop_in(card: Control) -> void:
 	card.modulate.a = 0.0
+	card.offset_transform_enabled = true
+	card.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	card.offset_transform_rotation = -0.09
+	card.offset_transform_scale = Vector2.ONE * 1.18
 	await m.get_tree().process_frame
 	if not is_instance_valid(card) or not card.is_inside_tree():
 		return
-	var y0 := card.position.y
-	var box := card.get_parent() as Container
 	var tw := card.create_tween().set_parallel(true)
-	tw.tween_property(card, "modulate:a", 1.0, 0.2)
-	tw.tween_method(func(v: float): card.position.y = y0 + v, -28.0, 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_callback(func(): box.queue_sort())  # 落的时候版面要是又变了，最后按容器的摆
+	tw.tween_property(card, "modulate:a", 1.0, 0.06)
+	tw.tween_property(card, "offset_transform_scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(card, "offset_transform_rotation", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## 一张"出生证"：色条上是名字和人家，下面是家境、天赋（盖的章）、四项属性
@@ -177,43 +208,31 @@ func _roll_card(parent: Container, role: String, r: Dictionary, full: bool) -> C
 	var fam: Dictionary = m.families.get(r.familyId, {})
 	var tal: Dictionary = m.talents.get(r.talentId, {})
 	var color := P.role_color(role)
-	var card := Kit.card(color, 44.0 if full else 34.0, true, 12.0 if full else 9.0)
+	var card := Kit.card(color, 36.0 if full else 26.0, false, 14.0 if full else 10.0)
 	parent.add_child(card)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 22 if full else 14)
+	col.add_theme_constant_override("separation", 16 if full else 10)
 	card.add_child(col)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 20)
 	col.add_child(head)
 	Kit.chip(head, str(m.names.get(role, P.ROLE_NAME[role])), color, 40 if full else 30)
-	var fam_label: Label = m._label(head, str(fam.get("name", r.familyId)), 50 if full else 36)
+	var fam_label: Label = m._label(head, str(fam.get("name", r.familyId)), 56 if full else 40)
 	fam_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	m._label(col, "%s · 零花钱 %d 块" % [P.WEALTH_NAME[int(fam.get("wealth", 1))], int(fam.get("money", 0))], 30, P.INK_SOFT)
+	if m._dict(r.get("home")).is_empty():  # 有户口簿那条，家境不在这儿再写一遍
+		m._label(col, "%s · 零花钱 %d 块" % [P.WEALTH_NAME[int(fam.get("wealth", 1))], int(fam.get("money", 0))], 30, P.INK_SOFT)
 	m.legacy.house_line(col, r)
 	if full:
-		m._label(col, str(fam.get("desc", "")), 36)
-		Kit.rule(col, Color(P.INK, 0.25))
+		m._label(col, str(fam.get("desc", "")), 32)
+		Kit.rule(col, P.INK, 4.0)
 	# 天赋：一枚梅红的章
 	var stamp := HBoxContainer.new()
 	stamp.add_theme_constant_override("separation", 20)
 	col.add_child(stamp)
-	var seal := Label.new()
-	seal.text = str(tal.get("name", r.talentId))
-	seal.add_theme_font_size_override("font_size", 34 if full else 28)
-	seal.add_theme_color_override("font_color", P.MEI)
-	var seal_box := StyleBoxFlat.new()
-	seal_box.bg_color = Color(P.MEI, 0.08)
-	seal_box.border_color = P.MEI
-	seal_box.set_border_width_all(3)
-	seal_box.set_corner_radius_all(4)
-	seal_box.content_margin_left = 16
-	seal_box.content_margin_right = 16
-	seal_box.content_margin_top = 6
-	seal_box.content_margin_bottom = 8
-	seal.add_theme_stylebox_override("normal", seal_box)
+	var seal := Kit.chip(stamp, str(tal.get("name", r.talentId)), P.MEI, 38 if full else 30)
 	seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	seal.rotation = -0.035
-	stamp.add_child(seal)
+	seal.offset_transform_enabled = true
+	seal.offset_transform_rotation = -0.05
 	if full:
 		var tal_desc: Label = m._label(stamp, str(tal.get("desc", "")), 30, P.INK_SOFT)
 		tal_desc.size_flags_vertical = Control.SIZE_SHRINK_CENTER

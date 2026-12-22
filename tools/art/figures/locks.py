@@ -49,6 +49,7 @@ class Cut:
 
     def __init__(s, hair, grown=False, crop=0.0, r=None, lod=1.0):
         s.hair, s.grown, s.crop, s.lod = hair, grown, crop, lod
+        s.laid = 0
         s.r = R if r is None else r
 
     def tube(s, pts, side, out, w, th, tone, sec, center):
@@ -91,6 +92,9 @@ class Cut:
         L = np.linalg.norm(p, axis=1)
         top = 1.155 + tone * .05 + .5 * (1 - ss(.35, .75, p[:, 1] / np.maximum(L, 1e-6)))
         p = p * np.where(L > top, (top + (L - top) * .18) / L, 1)[:, None]
+        # 一束压着一束：每束差一丁点高低，叠在一起才不会互相闪
+        s.laid += 1
+        p = p * (1 + .0042 * (s.laid % 6) * ss(.05, .3, t))[:, None]
         dome = unit(p * V(1, .86, 1))
         q = p * s.r + DROP
         tg = tangents(q)
@@ -342,10 +346,13 @@ def mantle(h, length=1.0):
         h.lock(np.array(p) * h.r + DROP, o, h.r[0] * w, h.r[0] * w * flat, tone, wide)
     for sg in (-1, 1):
         for k in range(6):
-            fall(sg * (1.45 + .30 * k), sg, k, (2.45 + .35 * k / 5) * length, -.045, .30, .12)
+            fall(sg * (1.45 + .30 * k), sg, k, (2.45 + .35 * k / 5) * length, -.045, .20 if k == 0 else .30, .12)
         for k in range(14):
             phi = sg * (1.30 + .137 * k + (.22 if sg < 0 else 0) * (1 - k / 13))
-            fall(phi, sg, k, (2.62 + .55 * k / 13 + .42 * np.sin(k * 3.93 + sg)) * length, .012 * (k % 2), (.19, .12, .16, .10)[k % 4], .50 + .22 * np.cos(k * 2.3 + sg))
+            fall(phi, sg, k, (2.62 + .55 * k / 13 + .42 * np.sin(k * 3.93 + sg)) * length, .016 * (k % 2) + .006 * (k % 3), (.115, .075, .125, .085, .16, .10)[k % 6], .52 + .26 * np.cos(k * 2.3 + sg), flat=.36)
+        # 耳后正对着人的那一片最显眼，再拆三束长短不一的压在上头
+        for k, (phi, w, ln, tone) in enumerate(((1.36, .075, 2.10, .74), (1.55, .060, 2.75, .34), (1.74, .085, 2.35, .80))):
+            fall(sg * phi, sg, k + 7, ln * length, .040 + .008 * k, w, tone, wide=.5, flat=.40)
         for k in range(4):
             fall(sg * (1.40 + .46 * k), sg, k + 20, (2.9 + .5 * np.sin(k * 2.1)) * length, .045, .030, .72)
 
@@ -356,7 +363,7 @@ def tied(h, to):
     h.hair.ring = ring_to(at(180, 90 - np.degrees(to), 1.08), .66)
     for sg in (-1, 1):
         for k in range(9):
-            phi, th = .42 + .098 * k, .22 + .18 * k
+            phi, th = .42 + .098 * k + .11 * max(0, k - 5), .22 + .18 * k      # 靠下的几束从耳朵上头起，别扎到脸上
             p, o = [], []
             for t in np.linspace(0, 1, 20):
                 lat = th + (to - th) * ss(.12, 1.05, t) - np.sin(np.pi * t) * .02

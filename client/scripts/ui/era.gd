@@ -107,18 +107,18 @@ static func specs(page: Array) -> Array:
 	for i in n:
 		var b: Dictionary = page[i]
 		if i > 0:
-			out.append(["@rule", 0, Color(P.PAPER, 0.3)])
+			out.append(["@rule", 0, P.HAIR])
 		var k := str(b.get("kicker", ""))
 		if k != "" and k != last_kicker:
-			out.append([k, 36, Color(P.PAPER, 0.7)])
+			out.append([k, 36, P.INK_MID])
 			last_kicker = k
 		if str(b.get("title", "")) != "":
-			out.append([str(b.title), title_fs, P.PAPER])
+			out.append([str(b.title), title_fs, P.INK])
 		if str(b.get("text", "")) != "":
-			out.append([str(b.text), text_fs, Color(P.PAPER, 0.85)])
+			out.append([str(b.text), text_fs, P.INK_MID])
 		if str(b.get("hit", "")) != "":
 			var c: Color = b.get("color", P.QING)
-			out.append([str(b.hit), text_fs + 4, c.lightened(0.22)])
+			out.append([str(b.hit), text_fs + 4, c.darkened(0.12)])
 	return out
 
 

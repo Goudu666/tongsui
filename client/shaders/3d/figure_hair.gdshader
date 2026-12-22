@@ -37,6 +37,9 @@ void fragment() {
 	c = mix(c, min(base * 1.13 + 0.008, vec3(max(0.86, base.g))), step(0.66, tone));
 	// 从发根到发梢慢慢变浅，往高光的颜色里偏一点
 	c = mix(c * 0.92, mix(c, shine, 0.17), smoothstep(0.35, 1.0, UV.y));
+	// 亮带上下的底色跟着亮起来一层，由深到浅再到深，头发才有绸子的光泽
+	float glow = halo / 0.26;
+	c = mix(c, shine, 0.20 * exp(-glow * glow) * step(0.24, tone));
 	// 束里顺着发丝的一笔：外层的束才有，三束里有两束
 	float seed = fract(tone * 23.7);
 	float at_x = UV.x - mix(-0.40, 0.30, seed);

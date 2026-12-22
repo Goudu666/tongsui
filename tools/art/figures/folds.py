@@ -84,7 +84,7 @@ def width(shape, t):
     return np.sin(np.pi * np.clip(t, 0, 1)) ** 0.85
 
 
-def stroke(g, surf, wrap, pts, w, slot, kind, shape="leaf", paint=PAINT_DARK, flip=False, off=0.0022, keep=None, hard=0.12, step=0.009, base=None):
+def stroke(g, surf, wrap, pts, w, slot, kind, shape="leaf", paint=PAINT_DARK, flip=False, off=0.0030, keep=None, hard=0.12, step=0.009, base=None):
     """布面上的一片影子。pts 是中间那条脊；w 最宽多少米；flip 换一边鼓。keep(P) 小于 0 的地方不画（门襟敞开的口子）。
     base：先打到这个面上再挪到 surf（身子两边有胳膊挡着，直接打会打到胳膊）。"""
     aim = base or surf
@@ -119,6 +119,22 @@ def stroke(g, surf, wrap, pts, w, slot, kind, shape="leaf", paint=PAINT_DARK, fl
     f = f[good[f].all(1)]
     far = np.max([np.linalg.norm(v[f[:, i]] - v[f[:, (i + 1) % 3]], axis=1) for i in range(3)], 0)
     f = f[far < step * 3.2]                      # 跨过两件东西中间的，不要
+    # 断成几截的只留最长的一截；剩不到四成就整笔不画，布面上不留碎屑
+    has = np.zeros(n + 1, bool)
+    has[np.unique(f.min(1) // M)] = True
+    has[n] = False
+    runs, s0 = [], None
+    for i_, h in enumerate(has):
+        if h and s0 is None:
+            s0 = i_
+        elif not h and s0 is not None:
+            runs.append((i_ - s0, s0))
+            s0 = None
+    if not runs or max(runs)[0] < 0.4 * (n - 1):
+        return
+    ln, s0 = max(runs)
+    row = f.min(1) // M
+    f = f[(row >= s0) & (row < s0 + ln)]
     if len(f):
         g.raw(v, f, m, slot, kind, 0.0, cav=np.full(len(v), paint, np.float32))
 
@@ -183,13 +199,16 @@ def pullover(g, surf, slot, k=1.0, low=0.10, kind="torso"):
         stroke(g, surf, w, pts, wd * 0.001 * k, slot, kind, shape, flip=flip)
 
 
-def trousers(g, surf, slot="bottom", k=1.0, wide=False, short=False, kind="bottom"):
+def trousers(g, surf, slot="bottom", k=1.0, wide=False, short=False, kind="bottom", hem=None):
     """裆上往外的拉扯褶、膝盖的 Z 字褶、裤脚堆在鞋面上的褶。"""
     b = g.b
     k = k * b.H / 1.7
     w = around(b)
     both(g, surf, w, [([(6, -.13), (26, -.05), (46, .03)], 26, "root", False), ([(9, -.20), (30, -.17), (54, -.18)], 20, "root", False),
                       ([(176, -.16), (156, -.17), (132, -.10)], 22, "root", True)], slot, kind, k)
+    for n in "lr":      # 裤脚一道明线
+        u = hem or (0.70 if short else 2.0 if wide else 1.95)
+        stroke(g, surf, limb(b, n, "leg"), [(a, u) for a in np.linspace(-176, 176, 13)], 0.0022 * k, slot, kind, "even", keep=lambda P, sg=1 if n == "l" else -1: P[:, 0] * sg - 0.002)
     if short:
         return
     for n, sg in (("l", 1), ("r", -1)):
@@ -234,7 +253,7 @@ def line(g, surf, wrap, pts, slot="ink", kind="top", w=0.0024, paint=PAINT_LINE,
 def armscye(g, surf, slot="top", kind="top", at=-0.13, keep=None):
     """袖窿：袖子接在身子上的那圈缝，前后都到腋下为止。"""
     for n in "lr":
-        line(g, surf, limb(g.b, n), [(-30, at + .22), (6, at + .10), (50, at), (100, at - .04), (145, at + .02), (196, at + .22)], slot, kind, 0.0030, keep=keep, shape="leaf")
+        line(g, surf, limb(g.b, n), [(-14, at + .17), (10, at + .09), (50, at), (100, at - .04), (145, at + .02), (180, at + .15)], slot, kind, 0.0030, keep=keep, shape="leaf")
 
 
 def hem_stitch(g, surf, v, slot="top", kind="top", keep=None, a0=-178, a1=178):
@@ -303,7 +322,7 @@ def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=
     g.sheet(pts, slot, kind, thick * s, line_, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)) if ribs else None)
     if edge:
         rim = np.vstack([pts[4:, 0], pts[-1, 1:-1], pts[4:, -1][::-1]])
-        ribbon(g, rim, U, 0.0022 * s, slot if edge == "shade" else edge, kind, 0.0085, PAINT_DARK if edge == "shade" else 0.0)
+        ribbon(g, rim, U, (0.0030 if edge == "shade" else 0.0024) * s, slot if edge == "shade" else edge, kind, 0.0108, PAINT_DARK if edge == "shade" else 0.0)
     return U
 
 
@@ -324,6 +343,29 @@ def ribbon(g, pts, surf, w, slot, kind, off, paint=0.0):
     fl = np.sum(fn * nn[f[:, 0]], 1) < 0
     f[fl] = f[fl][:, ::-1]
     g.raw(v, f, nn, slot, kind, 0.0, cav=np.full(len(v), paint, np.float32))
+
+
+def crew(g, solid, scoop, slot, w=0.013, ribs=40, thick=0.0045, n=41, kind="spine_neck"):
+    """圆领 T 恤的罗纹边：找出衣服被 wear.neckline 剪开的那一圈，罗纹就沿着这圈边缝上去，往脖子上收。"""
+    from wear import neck_edge
+    b = g.b
+    k = b.H / 1.7
+    th = np.linspace(0, 2 * np.pi, n)
+    sn, cs = np.sin(th), np.cos(th)
+    d = _radial(b, th)
+    rs = np.linspace(0.34, 0.98, 60) * b.hr
+    P = np.stack([b.neck_p + d * r + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r) - b.neck_p[1])[:, None] for r in rs]).astype(np.float32)
+    v = solid(P.reshape(-1, 3)).reshape(len(rs), n)
+    inside = v < 0
+    last = np.where(inside.any(0), len(rs) - 1 - np.argmax(inside[::-1], 0), 0)      # 最外头那次穿出衣服的地方
+    r = rs[last]
+    r[-1] = r[0]
+    pad = np.concatenate([r[-4:-1], r, r[1:4]])
+    r = np.convolve(pad, np.array([1, 2, 3, 4, 3, 2, 1]) / 16, "valid")
+    e = b.neck_p + d * r[:, None] + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r) - b.neck_p[1])[:, None]
+    m = unit(-d * 0.75 + V(0, 0.66, 0) + V(0, 0, 0.0))
+    rows = [e - m * 0.004 * k + V(0, 0.0015, 0), e + V(0, 0.004 * k, 0), e + m * w * 0.6 * k + V(0, 0.0035 * k, 0), e + m * w * k]
+    g.sheet(np.array(rows, np.float32), slot, kind, thick * k, 0.8, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)))
 
 
 def band(g, slot, high=0.018, gap=0.006, base=-0.014, drop=0.35, flare=0.010, ribs=0, thick=0.006, kind="spine_neck", rows=4, line_=0.8, roll=0.0, lean=0.0, n=33, under=None, edge=None):

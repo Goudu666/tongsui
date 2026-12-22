@@ -19,7 +19,6 @@ const MAX_LAMPS := 8    ## 兼容渲染器单物体最多吃 8 盏灯
 
 var _water_mat: ShaderMaterial
 var _boats: Array = []          ## [Node3D, 基准 Y, 相位]
-var _kites: Array = []          ## [Node3D, 基准位置, 相位]
 var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
 var _t := 0.0
 
@@ -59,6 +58,7 @@ func _props() -> void:
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(9.4, 0.0, 0.5), 5, 1.0)
 	sparrows(Vector3(24.0, 0.0, 0.5), 4)
+	dragonflies(Vector3(15.4, 0.2, -2.6), 4, 1.8)
 	butterflies(Vector3(12.6, 0.0, 1.5), 3, 1.4)
 	butterflies(Vector3(20.5, 0.0, 1.5), 2)
 	fireflies(Vector3(10.0, 0.0, 1.2), 9, 2.2)
@@ -573,25 +573,9 @@ func _boats_build() -> void:
 # ======================================================================
 
 func _season_props() -> void:
-	# 春天：天上飘着两只风筝（放风筝的 kite_old = 25.8）
-	var kite_grp := Node3D.new()
-	add_child(kite_grp)
-	var k_specs := [[25.6, 4.9, -7.8, Color("#e45850")], [28.4, 5.7, -11.2, Color("#f2c64b")]]
-	for ks in k_specs:
-		var kn := Node3D.new()
-		var kc := Vector3(float(ks[0]), float(ks[1]), float(ks[2]))
-		kn.position = kc
-		kite_grp.add_child(kn)
-		_begin()
-		Kit.box_into(_tool("flower_dot"), Vector3(0.45, 0.45, 0.02), Transform3D(Basis(Vector3.BACK, PI / 4.0), Vector3.ZERO), ks[3] as Color)
-		Kit.box_into(_tool("flower_dot"), Vector3(0.22, 0.22, 0.026), Transform3D(Basis(Vector3.BACK, PI / 4.0), Vector3.ZERO), Color("#fff5df"))
-		var tail := PackedVector3Array()
-		for i in 7:
-			tail.append(Vector3(-0.07 * float(i), -0.32 - 0.14 * float(i), 0.03 * sin(float(i))))
-		tube("pav_red", tail, 0.012, 4)
-		_commit(kn, false)
-		_kites.append([kn, kc, float(ks[0]) * 0.3])
-	_season_nodes.append([kite_grp, ["spring"]])
+	# 春天：天上飘着两只沙燕（放风筝的 kite_old = 25.8）
+	kite(Vector3(25.6, 4.7, -7.8), 0, Vector3(25.0, 0.86, -1.0))
+	kite(Vector3(29.0, 5.4, -11.2), 1, Vector3(31.0, 0.2, -4.0))
 
 	# 夏天：湖岸片片荷叶与粉白荷花
 	var lotus := Node3D.new()
@@ -676,13 +660,6 @@ func tick(delta: float, cam_x: float) -> void:
 		node.position.y = base_y + sin(_t * 1.45 + ph) * 0.032
 		node.rotation.z = sin(_t * 1.1 + ph) * 0.035
 		node.rotation.x = cos(_t * 0.9 + ph) * 0.018
-	# 春风筝轻摆
-	for k in _kites:
-		var kn: Node3D = k[0]
-		var bp: Vector3 = k[1]
-		var ph2: float = float(k[2])
-		kn.position = bp + Vector3(sin(_t * 0.8 + ph2) * 0.25, cos(_t * 1.2 + ph2) * 0.18, 0.0)
-		kn.rotation.z = sin(_t * 1.5 + ph2) * 0.09
 	# 同步湖水天色（空安全：无 stage 或无 sky 时不报错）
 	if stage != null and _water_mat != null and stage.sky != null:
 		var sk: ShaderMaterial = stage.sky

@@ -38,7 +38,6 @@ const MAX_LAMPS := 8                             ## 兼容渲染器一个东西�
 var _water_mat: ShaderMaterial
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
 var _anim_t := 0.0
-var _kite_pivots: Array = []    ## [Node3D, phase, speed, amp_z, amp_x]
 var _buoy_nodes: Array = []     ## [Node3D, base_y, phase, speed]
 var _sled_nodes: Array = []     ## [Node3D, base_x, phase, speed]
 
@@ -55,6 +54,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_bridge()
 	sparrows(Vector3(10.4, 0.0, 0.35), 5, 1.0)  # 步道上啄食的麻雀，人走近就飞
 	sparrows(Vector3(22.6, 0.0, 0.35), 4)
+	pigeons(Vector3(15.0, 4.6, -13.5), 11, 5.5)
+	dragonflies(Vector3(12.6, 0.35, -1.6), 3, 1.6)
 	fireflies(Vector3(14.0, 0.0, 1.0), 9, 2.4)
 	fireflies(Vector3(26.0, 0.0, 1.0), 9, 2.4)
 	_commit(self)
@@ -1049,24 +1050,10 @@ func _seasonal() -> void:
 		cyl("goods", Vector3(38.5 + float(k) * 2.4, WY + 0.6, gz), 1.2, 0.3, 0.9, 8, Color("#8e8c86"))
 	_commit(boat, false)
 	_season_nodes.append([boat, ["spring", "summer", "autumn"]])
-	# 春天：海河上空 3 只彩色菱形/燕子风筝随风轻轻起伏（带细斜线，绕锚点微摆不断线）
-	var kites := Node3D.new()
-	kites.name = "season_spring"
-	add_child(kites)
-	var kite_specs: Array = [
-		[Vector3(6.32, 0.58, -0.7), Vector3(1.08, 3.92, -6.8), "diamond", red, cream, 0.0, 1.15, 0.032, 0.018],
-		[Vector3(11.9, 0.96, RZ), Vector3(1.50, 4.24, -8.15), "swallow", Color("#3b83b8"), Color("#f2e8cf"), 2.1, 0.95, 0.028, 0.020],
-		[Vector3(16.6, 0.96, RZ), Vector3(1.30, 4.04, -9.45), "diamond", Color("#e07c3e"), cream, 4.0, 1.28, 0.034, 0.016],
-	]
-	for ks: Array in kite_specs:
-		var pivot := Node3D.new()
-		pivot.position = ks[0]
-		kites.add_child(pivot)
-		_begin()
-		_draw_kite_with_line(ks[1], str(ks[2]), ks[3], ks[4], cream)
-		_commit(pivot, false)
-		_kite_pivots.append([pivot, float(ks[5]), float(ks[6]), float(ks[7]), float(ks[8])])
-	_season_nodes.append([kites, ["spring"]])
+	# 春天：海河上空三只沙燕，线拴在栏杆上
+	kite(Vector3(7.4, 4.5, -7.5), 0, Vector3(6.32, 0.58, -0.7))
+	kite(Vector3(13.4, 5.2, -9.2), 1, Vector3(11.9, 0.96, RZ))
+	kite(Vector3(18.0, 4.8, -10.4), 2, Vector3(16.6, 0.96, RZ))
 	# 秋天：河堤石板边零星金黄落叶堆
 	var au := Node3D.new()
 	au.name = "season_autumn"
@@ -1088,34 +1075,6 @@ func _seasonal() -> void:
 		bc("goods", Vector3(fx, 0.008 + float(k2 % 2) * 0.003, fz), Vector3(0.08, 0.006, 0.05), _rng.randf() * TAU, 0.0, lc2)
 	_commit(au, false)
 	_season_nodes.append([au, ["autumn"]])
-
-
-func _draw_kite_with_line(kc: Vector3, kind: String, col_a: Color, col_b: Color, line_col: Color) -> void:
-	if kind == "swallow":
-		# 沙燕风筝：展开的双翼、圆润身子、金黄尾带
-		Kit.box_into(_tool("goods"), Vector3(0.28, 0.34, 0.016), Transform3D(Basis(Vector3.BACK, 0.0), kc), col_b)
-		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, 0.24), kc + Vector3(-0.24, 0.06, 0.0)), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, -0.24), kc + Vector3(0.24, 0.06, 0.0)), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.22, 0.09, 0.018), Transform3D(Basis(Vector3.BACK, 0.0), kc + Vector3(0.0, 0.20, 0.0)), col_a)
-		for side: float in [-1.0, 1.0]:
-			var stail := PackedVector3Array()
-			for i: int in 7:
-				stail.append(kc + Vector3(side * (0.12 + 0.04 * float(i)), -0.18 - 0.15 * float(i), 0.02 * sin(float(i))))
-			_tc(stail, 0.010, Color("#e4b84a"))
-	else:
-		Kit.box_into(_tool("goods"), Vector3(0.46, 0.46, 0.015), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.22, 0.22, 0.020), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_b)
-		var tail := PackedVector3Array()
-		for i: int in 8:
-			tail.append(kc + Vector3(-0.08 * float(i), -0.30 - 0.13 * float(i), 0.02 * sin(float(i))))
-		_tc(tail, 0.010, col_a)
-	var ln := PackedVector3Array()
-	for i: int in 11:
-		var t := float(i) / 10.0
-		var p := Vector3.ZERO.lerp(kc, t)
-		p.y -= 0.55 * 4.0 * t * (1.0 - t)
-		ln.append(p)
-	_tc(ln, 0.005, line_col)
 
 
 func _draw_ice_sled(iron: Color) -> void:
@@ -1150,12 +1109,6 @@ func set_season(season: String) -> void:
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
 	_anim_t += delta
-	for kp: Array in _kite_pivots:
-		var pn: Node3D = kp[0]
-		if is_instance_valid(pn) and pn.get_parent() is Node3D and (pn.get_parent() as Node3D).visible:
-			var ph: float = float(kp[1])
-			var sp: float = float(kp[2])
-			pn.rotation = Vector3(sin(_anim_t * sp * 0.7 + ph) * float(kp[4]), 0.0, sin(_anim_t * sp + ph) * float(kp[3]))
 	for bp: Array in _buoy_nodes:
 		var bn: Node3D = bp[0]
 		if is_instance_valid(bn) and bn.get_parent() is Node3D and (bn.get_parent() as Node3D).visible:

@@ -79,8 +79,27 @@ func _initialize() -> void:
 		st.weather = row[2]
 		_run(ff, 0.2)
 		_check(_shown(ff) == int(row[3]), "萤火虫：%s 夜%s %s" % [row[0], row[1], row[2]])
+	# 天上的和水边的：按季节、天黑、下雨出不出来；动一阵不跑丢
+	for row in [["pigeon", "autumn", 0.0, "", true], ["pigeon", "autumn", 1.0, "", false], ["pigeon", "summer", 0.0, "rain", false], ["gull", "winter", 0.0, "", true],
+			["kite", "spring", 0.0, "", true], ["kite", "summer", 0.0, "", false], ["dragonfly", "summer", 0.0, "", true], ["dragonfly", "autumn", 0.0, "", false]]:
+		var k := Critters.new()
+		k.kind = row[0]
+		k.n = 3
+		k.spread = 4.0
+		k.stage = st
+		k.mat = StandardMaterial3D.new()
+		st.season = row[1]
+		st.night = row[2]
+		st.weather = row[3]
+		root.add_child(k)
+		k.set_process(false)
+		_run(k, 8.0)
+		_check((_shown(k) > 0) == bool(row[4]), "%s：%s 夜%s %s" % [row[0], row[1], row[2], row[3]])
+		for p in k._parts:
+			for i in 3:
+				_check(p.multimesh.get_instance_transform(i).origin.length() < 8.0, "%s 没飞出自己那一圈" % row[0])
 	if _failed == 0:
-		print("✓ 麻雀：没人就在地上啄、人走近一哄而飞、走开了落回来、夜里和下雨不出来")
+		print("✓ 麻雀：没人就在地上啄、人走近一哄而飞、走开了落回来、夜里和下雨不出来；鸽群、海鸥、蜻蜓、风筝各按各的时候")
 	quit(1 if _failed > 0 else 0)
 
 

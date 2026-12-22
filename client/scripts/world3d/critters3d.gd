@@ -1,5 +1,6 @@
 extends Node3D
-## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气。搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam 摆。
+## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / kite 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -7,6 +8,11 @@ const SCARE := 1.05        ## 人离这群多近就飞（米，按 x 算）
 const CLEAR := 2.4         ## 人走开多远才敢回来
 const AWAY := Vector2(9.0, 16.0)  ## 飞走以后隔多少秒回来
 const NEAR := 10.0
+const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0}  ## 在远处天上的，镜头隔得远也看得见
+const FLOCK_COLS := {  ## 身子、翅膀、翅膀尖
+	"pigeon": [Color("#e4e2de"), Color("#b9bcc6"), Color("#474453")],
+	"gull": [Color("#fbf8f0"), Color("#d5dbe2"), Color("#34303c")],
+}
 
 enum { GROUND, UP, GONE, DOWN }
 
@@ -16,6 +22,7 @@ static var _wing: ArrayMesh = null
 var kind := "sparrow"
 var n := 4
 var spread := 0.9
+var foot := Vector3(-2.0, -6.0, 0.0)  ## 风筝线的那一头（相对风筝）
 var stage = null                ## Stage3D；null（标题页、单测）时没有人会吓着它
 var mat: Material = null        ## 认顶点色的料
 var _rng := RandomNumberGenerator.new()
@@ -23,6 +30,7 @@ var _items: Array = []
 var _state := GROUND
 var _t := 0.0
 var _swarm: MultiMeshInstance3D = null
+var _parts: Array[MultiMeshInstance3D] = []  ## 鸽群：身子、左翅、右翅，各画一次
 var _wait := 0.0
 var _seen := false
 var _off := false               ## 这会儿不该出来（夜里、下雨、不是季节）
@@ -35,6 +43,9 @@ func _ready() -> void:
 		"butterfly": _build_butterflies()
 		"steam": _build_steam()
 		"firefly": _build_fireflies()
+		"pigeon", "gull": _build_flock()
+		"dragonfly": _build_dragonflies()
+		"kite": _build_kite()
 
 
 # ---------------------------------------------------------------- 搭
@@ -184,6 +195,115 @@ func _build_fireflies() -> void:
 			"ph": _rng.randf() * TAU, "sp": _rng.randf_range(0.6, 1.1)})
 
 
+func _multi(mesh: Mesh, box: AABB) -> MultiMeshInstance3D:
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = MultiMesh.new()
+	mi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	mi.multimesh.mesh = mesh
+	mi.multimesh.instance_count = n
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = box
+	add_child(mi)
+	return mi
+
+
+## 平的一片，两面都看得见。pts 在 XY 或 XZ 面上，按扇形铺
+static func _sheet(st: SurfaceTool, pts: Array, col: Color, up: Vector3) -> void:
+	for j in range(1, pts.size() - 1):
+		for v in [pts[0], pts[j], pts[j + 1], pts[0], pts[j + 1], pts[j]]:
+			st.set_color(col)
+			st.set_normal(up)
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(v)
+
+
+## 天上盘着的一群：鸽子一圈一圈地绕，海鸥散一点、扇得慢。朝 +X，一群三次画完
+func _build_flock() -> void:
+	var cols: Array = FLOCK_COLS[kind]
+	var body := SurfaceTool.new()
+	body.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_blob(body, Vector3.ZERO, Vector3(0.17, 0.065, 0.060), cols[0], 7, 5)
+	_blob(body, Vector3(0.165, 0.035, 0.0), Vector3(0.055, 0.045, 0.042), cols[0] if kind == "gull" else Color("#6d7486"), 6, 4)
+	_blob(body, Vector3(0.228, 0.030, 0.0), Vector3(0.028, 0.011, 0.011), Color("#d98b3a") if kind == "gull" else cols[2], 5, 3)
+	_sheet(body, [Vector3(-0.12, 0.01, 0.0), Vector3(-0.31, 0.01, 0.075), Vector3(-0.33, 0.01, 0.0), Vector3(-0.31, 0.01, -0.075)], cols[1], Vector3.UP)
+	var long := 1.45 if kind == "gull" else 1.0
+	var wing := SurfaceTool.new()
+	wing.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sheet(wing, [Vector3(0.10, 0, 0.0), Vector3(0.12, 0, 0.16 * long), Vector3(-0.04, 0, 0.20 * long), Vector3(-0.10, 0, 0.0)], cols[1], Vector3.UP)
+	_sheet(wing, [Vector3(0.12, 0, 0.16 * long), Vector3(0.0, 0, 0.40 * long), Vector3(-0.06, 0, 0.37 * long), Vector3(-0.04, 0, 0.20 * long)], cols[2], Vector3.UP)
+	var box := AABB(Vector3(-spread - 3.0, -2.5, -5.0), Vector3(spread * 2.0 + 6.0, 5.0, 10.0))
+	var wm := wing.commit()
+	_parts = [_multi(body.commit(), box), _multi(wm, box), _multi(wm, box)]
+	for i in n:
+		_items.append({"lag": _rng.randf_range(0.0, 0.62 if kind == "pigeon" else TAU), "off": Vector3(_rng.randf_range(-1.1, 1.1), _rng.randf_range(-0.75, 0.75), _rng.randf_range(-1.2, 1.2)),
+			"ph": _rng.randf() * TAU, "size": _rng.randf_range(1.25, 1.55)})
+
+
+## 蜻蜓：停一停、窜一下
+func _build_dragonflies() -> void:
+	var cols := [Color("#c8402e"), Color("#2f7f8f"), Color("#c98a2a")]
+	for i in n:
+		var root := Node3D.new()
+		add_child(root)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var c: Color = cols[i % cols.size()]
+		_blob(st, Vector3(-0.075, 0.0, 0.0), Vector3(0.095, 0.007, 0.007), c, 5, 4)
+		_blob(st, Vector3(0.028, 0.004, 0.0), Vector3(0.028, 0.014, 0.012), c.darkened(0.25), 6, 4)
+		_blob(st, Vector3(0.062, 0.006, 0.0), Vector3(0.014, 0.014, 0.018), Color("#26212b"), 6, 4)
+		_mesh(st.commit(), root)
+		var wings: Array = []
+		for s in [-1.0, 1.0]:
+			var w := SurfaceTool.new()
+			w.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for x in [0.036, 0.004]:
+				_sheet(w, [Vector3(x, 0, 0.008 * s), Vector3(x + 0.016, 0, 0.075 * s), Vector3(x + 0.008, 0, 0.122 * s), Vector3(x - 0.012, 0, 0.110 * s), Vector3(x - 0.016, 0, 0.05 * s)], Color(0.90, 0.95, 0.97, 0.62), Vector3.UP)
+			var wi := _mesh(w.commit(), root)
+			var m := _flat(Color.WHITE)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			wi.material_override = m
+			wi.position.y = 0.014
+			wings.append(wi)
+		root.scale = Vector3.ONE * 2.0  # 比真的大一倍，不然远了只剩一根线
+		_items.append({"n": root, "w": wings, "from": Vector3.ZERO, "to": Vector3(_rng.randf_range(-spread, spread), _rng.randf_range(0.6, 1.5), _rng.randf_range(-0.3, 0.3)),
+			"u": 1.0, "next": _rng.randf() * 1.6, "yaw": 0.0, "ph": _rng.randf() * TAU})
+
+
+## 沙燕风筝（天津风筝魏扎的那种）：两只大膀子、剪刀尾，底下一根线牵到 foot。n 是花色
+func _build_kite() -> void:
+	var main: Color = [Color("#d8433a"), Color("#2f6fae"), Color("#2e8b7a")][n % 3]
+	var ink := Color("#26212b")
+	var paper := Color("#f7f0de")
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var face := Vector3.BACK
+	for s in [-1.0, 1.0]:
+		# 膀子：墨边、纸底、一块颜色、膀尖一道
+		_sheet(st, [Vector3(0, 0.20, 0), Vector3(s * 0.34, 0.33, 0), Vector3(s * 0.80, 0.20, 0), Vector3(s * 0.86, 0.02, 0), Vector3(s * 0.40, -0.06, 0), Vector3(0, -0.12, 0)], ink, face)
+		_sheet(st, [Vector3(0, 0.17, 0.01), Vector3(s * 0.34, 0.29, 0.01), Vector3(s * 0.77, 0.17, 0.01), Vector3(s * 0.81, 0.04, 0.01), Vector3(s * 0.40, -0.03, 0.01), Vector3(0, -0.08, 0.01)], paper, face)
+		_sheet(st, [Vector3(s * 0.10, 0.17, 0.02), Vector3(s * 0.35, 0.25, 0.02), Vector3(s * 0.58, 0.19, 0.02), Vector3(s * 0.60, 0.05, 0.02), Vector3(s * 0.38, 0.0, 0.02), Vector3(s * 0.12, 0.0, 0.02)], main, face)
+		_sheet(st, [Vector3(s * 0.66, 0.19, 0.02), Vector3(s * 0.77, 0.16, 0.02), Vector3(s * 0.80, 0.04, 0.02), Vector3(s * 0.68, 0.02, 0.02)], ink, face)
+		_sheet(st, [Vector3(s * 0.30, 0.17, 0.03), Vector3(s * 0.40, 0.17, 0.03), Vector3(s * 0.43, 0.10, 0.03), Vector3(s * 0.35, 0.05, 0.03), Vector3(s * 0.27, 0.10, 0.03)], Color("#f2c84b"), face)
+		# 剪刀尾
+		_sheet(st, [Vector3(0, -0.30, 0), Vector3(s * 0.10, -0.28, 0), Vector3(s * 0.40, -0.80, 0), Vector3(s * 0.20, -0.82, 0)], ink, face)
+		_sheet(st, [Vector3(s * 0.03, -0.32, 0.01), Vector3(s * 0.09, -0.31, 0.01), Vector3(s * 0.345, -0.775, 0.01), Vector3(s * 0.215, -0.785, 0.01)], main, face)
+	# 身子和脑袋
+	_sheet(st, [Vector3(-0.13, 0.20, 0.03), Vector3(0.13, 0.20, 0.03), Vector3(0.11, -0.22, 0.03), Vector3(0.0, -0.36, 0.03), Vector3(-0.11, -0.22, 0.03)], ink, face)
+	_sheet(st, [Vector3(-0.09, 0.12, 0.04), Vector3(0.09, 0.12, 0.04), Vector3(0.07, -0.20, 0.04), Vector3(0.0, -0.30, 0.04), Vector3(-0.07, -0.20, 0.04)], paper, face)
+	_sheet(st, [Vector3(-0.15, 0.24, 0.05), Vector3(-0.10, 0.37, 0.05), Vector3(0.0, 0.41, 0.05), Vector3(0.10, 0.37, 0.05), Vector3(0.15, 0.24, 0.05), Vector3(0.0, 0.14, 0.05)], ink, face)
+	for s in [-1.0, 1.0]:
+		_sheet(st, [Vector3(s * 0.025, 0.25, 0.06), Vector3(s * 0.05, 0.32, 0.06), Vector3(s * 0.10, 0.31, 0.06), Vector3(s * 0.11, 0.25, 0.06)], paper, face)
+	var root := Node3D.new()
+	add_child(root)
+	_mesh(st.commit(), root)
+	var line := SurfaceTool.new()
+	line.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sheet(line, [Vector3(-0.012, 0, 0), Vector3(0.012, 0, 0), Vector3(0.012, -1, 0), Vector3(-0.012, -1, 0)], Color("#e9e0cc"), face)
+	var string := _mesh(line.commit(), self)
+	_items.append({"n": root, "line": string, "ph": _rng.randf() * TAU})
+
+
 static func _flat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -200,7 +320,7 @@ static func _flat(c: Color) -> StandardMaterial3D:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	if stage != null and stage.cam != null and absf(stage.cam.global_position.x - global_position.x) > NEAR + spread:
+	if stage != null and stage.cam != null and absf(stage.cam.global_position.x - global_position.x) > float(FAR_KINDS.get(kind, NEAR)) + spread:
 		return
 	_t += delta
 	_off = _should_hide()
@@ -209,6 +329,9 @@ func _process(delta: float) -> void:
 		"butterfly": _tick_butterflies()
 		"steam": _tick_steam()
 		"firefly": _tick_fireflies()
+		"pigeon", "gull": _tick_flock()
+		"dragonfly": _tick_dragonflies(delta)
+		"kite": _tick_kite()
 
 
 func _should_hide() -> bool:
@@ -218,7 +341,11 @@ func _should_hide() -> bool:
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
 	if stage.night > 0.35 or stage.weather == "rain":
 		return true
-	return kind == "butterfly" and not stage.season in ["spring", "summer"]
+	match kind:
+		"butterfly": return not stage.season in ["spring", "summer"]
+		"dragonfly": return stage.season != "summer"
+		"kite": return stage.season != "spring"
+	return false
 
 
 ## 最近的人离这群多远（只按 x）
@@ -377,3 +504,76 @@ func _tick_steam() -> void:
 		node.position = Vector3(float(b.x) * 0.16 + sin(_t * 0.8 + float(b.ph) * 9.0) * 0.05 + u * 0.16, u * spread, 0.0)
 		var r := smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.62, 1.0, u)) * (0.17 + 0.20 * u)
 		node.scale = Vector3(r * 1.25, r, r * 0.5) + Vector3.ONE * 0.0001
+
+
+## 鸽群绕圈：整群跟着一个点走，拐弯时一齐侧过身子；扇一阵、滑一阵
+func _tick_flock() -> void:
+	for p in _parts:
+		p.visible = not _off
+	if _off:
+		return
+	var gull := kind == "gull"
+	var w := 0.16 if gull else 0.42
+	for i in _items.size():
+		var b: Dictionary = _items[i]
+		var a: float = _t * w - float(b.lag) + position.x
+		var here := _orbit(a, b, gull)
+		var ahead := _orbit(a + 0.05, b, gull) - here
+		var yaw := atan2(-ahead.z, ahead.x)
+		var bank := sin(a) * (0.35 if gull else 0.75)
+		var face := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, bank) * Basis.from_scale(Vector3.ONE * float(b.size))
+		_parts[0].multimesh.set_instance_transform(i, Transform3D(face, here))
+		var glide := smoothstep(-0.2, 0.5, sin(_t * (0.5 if gull else 0.9) + float(b.ph) * (1.0 if gull else 0.15)))
+		var flap := sin(_t * (6.0 if gull else 15.0) + float(b.ph)) * lerpf(0.12, 0.85, glide) + 0.18
+		_parts[1].multimesh.set_instance_transform(i, Transform3D(face * Basis(Vector3.RIGHT, -flap), here + face * Vector3(0, 0.03, 0.03)))
+		_parts[2].multimesh.set_instance_transform(i, Transform3D(face * Basis(Vector3.RIGHT, flap) * Basis.from_scale(Vector3(1, 1, -1)), here + face * Vector3(0, 0.03, -0.03)))
+
+
+func _orbit(a: float, b: Dictionary, gull: bool) -> Vector3:
+	var off: Vector3 = b.off
+	if gull:
+		return Vector3(cos(a) * spread * (0.7 + off.x * 0.3), sin(a * 1.7) * 0.25 + off.y * 1.2, sin(a) * 2.0 + off.z)
+	return Vector3(cos(a) * spread + off.x, sin(a * 2.0) * 0.22 + off.y, sin(a) * 2.6 + off.z)
+
+
+func _tick_dragonflies(delta: float) -> void:
+	for b in _items:
+		var node: Node3D = b.n
+		node.visible = not _off
+		if _off:
+			continue
+		if float(b.u) >= 1.0:
+			b.next = float(b.next) - delta
+			if float(b.next) <= 0.0:
+				b.from = b.to
+				b.to = Vector3(_rng.randf_range(-spread, spread), _rng.randf_range(0.6, 1.5), _rng.randf_range(-0.3, 0.3))
+				b.u = 0.0
+				b.next = _rng.randf_range(0.5, 2.2)
+				var d: Vector3 = b.to - b.from
+				b.yaw = atan2(-d.z, d.x)
+		else:
+			b.u = minf(float(b.u) + delta * 1.7, 1.0)
+		var u := smoothstep(0.0, 1.0, float(b.u))
+		node.position = (b.from as Vector3).lerp(b.to, u) + Vector3(0.0, sin(_t * 5.0 + float(b.ph)) * 0.012, 0.0)
+		node.rotation = Vector3(0.45, b.yaw, 0.0)  # 朝镜头侧一点，看得见四片翅膀
+		var buzz := sin(_t * 60.0 + float(b.ph)) * 0.35
+		b.w[0].rotation.x = buzz
+		b.w[1].rotation.x = -buzz
+
+
+## 风筝在风里晃：慢慢地左右荡，偶尔一沉；线跟着斜
+func _tick_kite() -> void:
+	for b in _items:
+		var node: Node3D = b.n
+		node.visible = not _off
+		b.line.visible = not _off
+		if _off:
+			continue
+		var t: float = _t + float(b.ph)
+		var at := Vector3(sin(t * 0.45) * 0.7 + sin(t * 1.7) * 0.08, sin(t * 0.8) * 0.22 + sin(t * 2.3) * 0.05, 0.0)
+		node.position = at
+		node.rotation = Vector3(-0.25 + sin(t * 1.9) * 0.08, sin(t * 0.7) * 0.3, -cos(t * 0.45) * 0.22 + sin(t * 2.6) * 0.04)
+		var d := at - foot
+		var up := d.normalized()
+		var side := up.cross(Vector3.BACK).normalized()
+		b.line.transform = Transform3D(Basis(side, d, side.cross(up)), at)

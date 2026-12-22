@@ -396,8 +396,28 @@ func steam(at: Vector3, rise := 0.9, n := 5) -> Node3D:
 	return _critters("steam", at, n, rise)
 
 
-func _critters(kind: String, at: Vector3, n: int, spread: float) -> Node3D:
+## 天上一圈一圈盘着的鸽群。at 是圈的正中，spread 是圈的半径；放在 z = -14 往后，y 照那么深的地方看得见的天来定
+func pigeons(at: Vector3, n := 9, spread := 6.0) -> Node3D:
+	return _critters("pigeon", at, n, spread)
+
+
+func gulls(at: Vector3, n := 5, spread := 7.0) -> Node3D:
+	return _critters("gull", at, n, spread)
+
+
+## 夏天水边的蜻蜓
+func dragonflies(at: Vector3, n := 3, spread := 1.2) -> Node3D:
+	return _critters("dragonfly", at, n, spread)
+
+
+## 春天的沙燕风筝。look 是花色（0 红、1 蓝、2 绿），hand 是线牵到哪儿（谁手里、哪根栏杆）
+func kite(at: Vector3, look: int, hand: Vector3) -> Node3D:
 	var c := Critters.new()
+	c.foot = hand - at
+	return _critters("kite", at, look, 1.0, c)
+
+
+func _critters(kind: String, at: Vector3, n: int, spread: float, c := Critters.new()) -> Node3D:
 	c.kind = kind
 	c.n = n
 	c.spread = spread

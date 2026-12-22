@@ -1997,7 +1997,9 @@ func _pose_eat(p: Dictionary, t: float, face_dir: int) -> void:
 	var dig := _beat(u, 0.66, 0.74, 0.80, 0.98) * sin(t * 14.0)
 	_bend(p, 0.10 + 0.06 * up, 0.0, 0.0, 0.0)
 	_add(p, "neck", Vector3(0.14 + 0.16 * up, -fd * 0.06, 0.0))
-	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.050 * H * up, 0.165 * H))
+	# 桌子对面近近地坐着人：碗往怀里收，不然两只碗、两双筷子在桌子当中打架
+	var gap := mate.distance_to(global_position) / maxf(scale.x, 0.01) if mate.is_finite() and is_inside_tree() else INF
+	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.050 * H * up, (0.125 if gap < 0.9 and place.has("seat") else 0.165) * H))
 	_hand(p, 1.0, bowl + Vector3(0.010 * H, -0.012 * H, 0.0), Vector3(-0.55, 0.15, 0.80), Vector3(-0.15, 1.0, -0.1), Vector3(1.0, -1.0, 0.0), "palm", "cup")
 	var mouth := _on_head(Vector3(-0.02, -0.66, 1.08))
 	var tip := (bowl + Vector3(-0.012 * H, 0.040 * H + 0.006 * H * dig, 0.0)).lerp(mouth, up)

@@ -216,20 +216,19 @@ func _film(act: String, who: Array, label: String, fps: int) -> void:
 	vp.size = Vector2i(int(sz[0]), int(sz[1]))
 	var aspect := float(vp.size.x) / vp.size.y
 	var secs := float(opt.secs)
-	var run := 0.0
-	if act == "walk":
-		run = 0.9 * secs
-	var span := maxf(tall * 1.25, (x + run) / aspect)
+	var span := maxf(tall * 1.25, x / aspect)
 	if opt.has("close"):
 		span = maxf(0.6, x / aspect)
 		_aim(span, tall - span * 0.36, x * 0.5)
 	else:
-		_aim(span, span * 0.5 - tall * 0.09, (x + run) * 0.5)
+		_aim(span, span * 0.5 - tall * 0.09, x * 0.5)
 	for i in int(secs * fps):
 		for f in figs:
 			if act == "walk":
 				var step: float = 1.0 / fps * 0.9 * f.speed
 				f.position.x += step
 				f.phase = fmod(f.phase + step / f._stride_len(), 1.0)
+				if f == figs[figs.size() / 2]:
+					cam.position.x += step   # 镜头跟着走
 			f.animate(1.0 / fps)
 		await _shoot("%s/%04d.jpg" % [dir, i])

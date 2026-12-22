@@ -7,6 +7,7 @@ extends SceneTree
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const EMOTES := ["joy", "sad", "five", "shy", "wave"]
+const Mannequin := preload("mannequin.gd")
 var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": ""}
 var vp: SubViewport
 var cam: Camera3D
@@ -85,6 +86,7 @@ func _person(who: String, act: String) -> Node3D:
 	else:
 		f.build(w[0], w[1])
 	f.set_process(false)
+	Mannequin.dress(f)
 	seed(7)
 	if act == "walk":
 		f.walking = true
@@ -216,20 +218,19 @@ func _film(act: String, who: Array, label: String, fps: int) -> void:
 	vp.size = Vector2i(int(sz[0]), int(sz[1]))
 	var aspect := float(vp.size.x) / vp.size.y
 	var secs := float(opt.secs)
-	var run := 0.0
-	if act == "walk":
-		run = 0.9 * secs
-	var span := maxf(tall * 1.25, (x + run) / aspect)
+	var span := maxf(tall * 1.25, x / aspect)
 	if opt.has("close"):
 		span = maxf(0.6, x / aspect)
 		_aim(span, tall - span * 0.36, x * 0.5)
 	else:
-		_aim(span, span * 0.5 - tall * 0.09, (x + run) * 0.5)
+		_aim(span, span * 0.5 - tall * 0.09, x * 0.5)
 	for i in int(secs * fps):
 		for f in figs:
 			if act == "walk":
 				var step: float = 1.0 / fps * 0.9 * f.speed
 				f.position.x += step
 				f.phase = fmod(f.phase + step / f._stride_len(), 1.0)
+				if f == figs[figs.size() / 2]:
+					cam.position.x += step   # 镜头跟着走
 			f.animate(1.0 / fps)
 		await _shoot("%s/%04d.jpg" % [dir, i])

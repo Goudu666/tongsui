@@ -1,0 +1,25 @@
+shader_type spatial;
+// 远处站着的人（place3d.bystander）：一张贴片，图是新画风的街坊拍下来的（tools/shots/crowd_atlas.gd）。
+// 图里只留了衣褶的深浅，亮还是暗照这儿的太阳和灯来：站进雨棚的影子里就暗。
+render_mode cull_disabled, specular_disabled;
+#include "set_light.gdshaderinc"
+
+uniform sampler2D sheet : filter_linear_mipmap;
+varying float dot_px;
+
+void fragment() {
+	vec4 t = texture(sheet, UV);
+	if (t.a < 0.5) discard;
+	ALBEDO = t.rgb * COLOR.rgb;
+	ROUGHNESS = 1.0;
+	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
+}
+
+void light() {
+	vec3 lc = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += lc * shadow_edge(ATTENUATION, FRAGCOORD.xy, dot_px);
+	} else {
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, 0.7, ATTENUATION, FRAGCOORD.xy, dot_px));
+	}
+}

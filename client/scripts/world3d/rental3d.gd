@@ -35,8 +35,6 @@ const MERGE := {
 	"hook_metal": "shiny",
 }
 
-var _steams: Array = []         ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
-var _mug_steams: Array = []     ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
 var _curtains: Array = []       ## [MeshInstance3D, 基准旋转 Z, 相位]
 var _laundry: Array = []        ## [Node3D, 基准 X 摆角, 相位, 振幅]
 var _opp_glows: Array = []      ## [StandardMaterial3D, 基准色, 相位, 速率]
@@ -389,19 +387,7 @@ func _hall_hooks_era() -> void:
 
 
 func _pot_steam() -> void:
-	for i: int in 6:
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.97, 0.95, 0.92, 0.34)
-		var mi := MeshInstance3D.new()
-		mi.mesh = Kit.ellipsoid(Vector3(0.11, 0.1, 0.1), 10, 8)
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var start := Vector3(14.92 + _rng.randf_range(-0.07, 0.07), 1.12, -2.14)
-		mi.position = start
-		add_child(mi)
-		_steams.append([mi, mat, start, float(i) * 0.45, 2.8 + float(i % 2) * 0.5])
+	vapor(Vector3(14.92, 1.06, -2.1), 0.55, 0.9, Color(0.97, 0.95, 0.92), 0.7, 0.26)
 
 
 func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
@@ -503,17 +489,7 @@ func _desk_mug_steam() -> void:
 	Kit.cyl_into(st_t, Vector3(0.0, 0.096, 0.0), 0.038, 0.038, 0.005, 10)
 	st_t.generate_normals()
 	_add_mesh(self, st_t.commit(), tea_mat, mp)
-
-	var puff_mesh := Kit.ellipsoid(Vector3(0.055, 0.048, 0.050), 8, 6)
-	for i: int in 4:
-		var sm := StandardMaterial3D.new()
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		sm.albedo_color = Color(0.98, 0.96, 0.92, 0.22)
-		var start := mp + Vector3(_rng.randf_range(-0.015, 0.015), 0.125, _rng.randf_range(-0.015, 0.015))
-		var mi := _add_mesh(self, puff_mesh, sm, start)
-		_mug_steams.append([mi, sm, start, float(i) * 0.72, 2.8 + float(i % 2) * 0.55])
+	vapor(mp + Vector3(0, 0.1, 0.02), 0.2, 0.34, Color(0.98, 0.96, 0.92), 0.55, 0.14)
 
 
 func _seasonal_props() -> void:
@@ -739,31 +715,6 @@ func tick(delta: float, cam_x: float) -> void:
 		var lo_v: Variant = stage.get("_lamp_on")
 		if lo_v is float or lo_v is int:
 			lamp_on = clampf(float(lo_v), 0.0, 1.0)
-	# 402 号灶眼小锅缓缓冒出热气
-	for st in _steams:
-		var mi: MeshInstance3D = st[0]
-		var mat: StandardMaterial3D = st[1]
-		var start: Vector3 = st[2]
-		var ph: float = float(st[3])
-		var dur: float = float(st[4])
-		var u: float = fposmod(_t + ph, dur) / dur
-		mi.position = start + Vector3(sin(_t * 1.6 + ph * 2.0) * (0.03 + u * 0.1), u * 0.86, cos(_t * 1.2 + ph) * 0.03)
-		var sc: float = 0.58 + u * 1.25
-		mi.scale = Vector3(sc, sc * 0.9, sc)
-		var alpha: float = sin(u * PI) * 0.34
-		mat.albedo_color = Color(0.97, 0.95, 0.92, alpha)
-	# 书桌热茶马克杯细小蒸汽
-	for ms in _mug_steams:
-		var mmi: MeshInstance3D = ms[0]
-		var mmat: StandardMaterial3D = ms[1]
-		var mstart: Vector3 = ms[2]
-		var mph: float = float(ms[3])
-		var mdur: float = float(ms[4])
-		var mu: float = fposmod(_t + mph, mdur) / mdur
-		mmi.position = mstart + Vector3(sin(_t * 1.8 + mph * 2.0) * (0.015 + mu * 0.045), mu * 0.38, cos(_t * 1.3 + mph) * 0.015)
-		var msc: float = 0.36 + mu * 0.62
-		mmi.scale = Vector3(msc, msc * 0.88, msc)
-		mmat.albedo_color = Color(0.98, 0.96, 0.92, sin(mu * PI) * 0.24)
 	# 窗帘与窗外晾衣轻摆
 	for c in _curtains:
 		var cmi: MeshInstance3D = c[0]

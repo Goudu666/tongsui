@@ -424,14 +424,13 @@ func _washstand(x: float, vel: Color) -> void:
 func _ground() -> void:
 	bx("lawn", ROOM, 26.6, -0.06, -0.01, -9.0, -1.0)
 	bx("flag", ROOM, 26.6, -0.06, 0.0, -1.0, ZF)
-	bx("stucco", ROOM, 26.6, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(ROOM, W - ROOM, ZF)
 	# 通喷水池、通铁门的石板小径
 	bx("flag", 21.0, 22.2, -0.05, 0.0, -2.0, -1.0)
 	bx("pavers", 26.6, W - ROOM, -0.06, 0.0, -1.9, ZF)
 	bx("curb", 26.6, W - ROOM, -0.2, 0.02, -2.15, -1.9)
 	bx("road", 26.6, W - ROOM, -0.3, -0.12, -7.0, -2.15)
 	bx("curb", 26.6, W - ROOM, -0.2, 0.0, -7.2, -7.0)
-	bx("brick_grey", 26.6, W - ROOM, -1.3, -0.06, -2.0, ZF - 0.02)
 
 
 func _garden() -> void:

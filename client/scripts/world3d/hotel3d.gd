@@ -68,7 +68,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 func _front() -> void:
 	bx("pavers", -6.0, IN_L, -0.06, 0.0, -9.0, ZF)
-	bx("brick_grey", -6.0, IN_L, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, IN_L, ZF)
 	var z := -3.2
 	wall("granite", 2.6, IN_L + 0.2, 0.0, 7.6, z, 0.5, [Rect2(5.2, 0.3, 2.6, 2.7)])
 	# 楼上的窗，一间一间客房，有的亮着
@@ -145,7 +145,7 @@ func _basket(at: Vector3) -> void:
 func _shell() -> void:
 	bx("carpet", IN_L, KIT, -0.05, 0.0, ZB, ZF)
 	bx("tile_f", KIT, W, -0.05, 0.0, ZB, ZF)
-	bx("brick_grey", IN_L, W + 0.35, -1.3, -0.05, -2.0, ZF - 0.02)
+	slab_cut(IN_L, W + 0.35, ZF)
 	bx("cream", IN_L, KIT, 0.0, CEIL, ZB - 0.3, ZB)
 	bx("tile_w", KIT, W, 0.0, CEIL, ZB - 0.3, ZB)
 	# 门厅那堵墙：上头封着，下头通着
@@ -251,21 +251,12 @@ func _round_table(at: Vector3) -> void:
 
 func _guests() -> void:
 	for e in [[15.88, -3.6, "#5f7484", false], [16.6, -3.8, "#b59d78", false], [17.32, -3.6, "#9b4a44", true], [20.68, -3.3, "#54705f", false], [21.4, -3.5, "#c2b194", true], [22.12, -3.3, "#46576e", false]]:
-		_sitter(Vector3(e[0], 0.0, e[1]), Color(str(e[2])), Color("#d8d3cc") if e[3] else Color("#2c2629"))
+		person("sit_old" if e[3] else ["sit_man", "sit_woman"][int(e[0] * 3.0) % 2], Vector3(e[0], 0.0, float(e[1]) + 0.12), 1.68, Color(str(e[2])))
 	# 台上的新人
 	bystander(Vector3(17.3, 0.36, -4.5), 1.72, Color("#2d3040"), Color("#2d3040"))
 	bystander(Vector3(17.95, 0.36, -4.45), 1.62, REDC, REDC, Color("#2c2629"), true)
 	for x in [17.22, 17.98]:
 		ell(Vector3(x, 1.62, -4.3), Vector3(0.05, 0.05, 0.03), GOLD if x < 17.5 else Color("#f2b8c4"), 7, 5)
-
-
-## 坐着的客人：只看得见桌子以上
-func _sitter(at: Vector3, top: Color, hair: Color) -> void:
-	lathe(at + Vector3(0, 0.46, 0), [[0.19, 0.0], [0.2, 0.25], [0.22, 0.5], [0.12, 0.62], [0.05, 0.66]], top, 10)
-	for s in [-1.0, 1.0]:
-		rod([at + Vector3(s * 0.2, 1.0, 0), at + Vector3(s * 0.27, 0.84, 0.2), at + Vector3(s * 0.12, 0.82, 0.42)], 0.055, top.darkened(0.08), 6)
-	ell(at + Vector3(0, 1.26, 0.05), Vector3(0.105, 0.125, 0.105), Color("#e0b496"), 10, 7)
-	ell(at + Vector3(0, 1.31, 0.015), Vector3(0.122, 0.12, 0.12), hair, 10, 7)
 
 
 # ---------------------------------------------------------------- 后厨
@@ -415,7 +406,8 @@ func _lights() -> void:
 	_flood(Vector3(6.5, 2.9, 0.1), Color(1.0, 0.84, 0.54), 7.8, 1.8, 0.3)
 	_add_lamp(Vector3(3.2, 2.4, -1.0), Color(1.0, 0.82, 0.54), 3.4, 1.0)
 	for x in [13.6, 21.6]:
-		_add_lamp(Vector3(x, 3.2, -1.9), Color(1.0, 0.84, 0.58), 5.6, 1.7, 0.8)
+		_flood(Vector3(x, 3.0, -0.3), Color(1.0, 0.84, 0.58), 6.6, 1.7, 0.8)
+		_add_lamp(Vector3(x, 2.7, -2.6), Color(1.0, 0.82, 0.56), 5.4, 1.5, 0.8)  # 照后墙和画
 	_add_lamp(Vector3(17.6, 3.0, -3.2), Color(1.0, 0.8, 0.56), 4.6, 1.5, 0.8)
 	_add_lamp(Vector3(27.6, 2.5, -3.4), Color(1.0, 0.92, 0.78), 5.0, 1.5, 0.7)
 	_add_lamp(Vector3(32.0, 2.8, -1.9), Color(0.94, 0.98, 1.0), 5.4, 1.4, 0.7)

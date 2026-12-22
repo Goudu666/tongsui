@@ -58,7 +58,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _outside() -> void:
 	bx("pavers", -6.0, IN_L, -0.06, 0.0, -1.2, ZF)
 	bx("lawn", -6.0, IN_L, -0.08, -0.01, -9.0, -1.2)
-	bx("brick_grey", -6.0, IN_L, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, IN_L, ZF)
 	var z := -3.3
 	# 石头门脸：方窗、拱窗、檐口一道齿
 	wall("ashlar", 0.6, IN_L + 0.2, 0.0, 6.2, z, 0.4, [Rect2(5.55, 0.4, 1.9, 2.5), Rect2(1.5, 1.2, 1.2, 1.7), Rect2(9.75, 1.2, 0.95, 1.7)])
@@ -123,7 +123,7 @@ func _outside() -> void:
 
 func _shell() -> void:
 	bx("parquet", IN_L, W, -0.05, 0.0, ZB, ZF)
-	bx("brick_grey", IN_L, W + 6.0, -1.3, -0.05, -2.0, ZF - 0.02)
+	slab_cut(IN_L, W + 6.0, ZF)
 	bx(ns("ashlar"), IN_L, IN_L + 0.2, 0.0, CEIL, -3.4, ZF)
 	bx(ns("cream"), IN_L + 0.2, IN_L + 0.22, 0.0, CEIL, ZB, ZF)
 	bx(ns("cream"), W - 0.02, W, 0.0, CEIL, ZB, ZF)
@@ -264,21 +264,12 @@ func _table() -> void:
 	book_pile(Vector3(22.45, 0.8, -1.3), ["#5f7a5a", "#d8cba8", "#6a4a5e"], 0.24, 0.18)
 	b(18.95, 19.12, 0.8, 0.83, -1.2, -1.13, Color("#d9485f"))
 	# 坐着的老人和学生，低着头
-	_reader(Vector3(23.95, 0.0, -2.42), Color("#7d8060"), Color("#d8d3cc"))
-	_reader(Vector3(17.65, 0.0, -2.42), Color("#46576e"), Color("#2c2629"))
+	person("sit_man", Vector3(23.95, 0.0, -2.3), 1.72, Color("#7d8060"))
+	person("sit_woman", Vector3(17.65, 0.0, -2.3), 1.64, Color("#46576e"))
 
 
 func f3(x0: float, x1: float, z0: float, z1: float, col: Color, y := 0.8) -> void:
 	bx("flat", x0, x1, y, y + 0.004, z0, z1, col)
-
-
-## 坐在长桌那头看书的人：只露上半身
-func _reader(at: Vector3, top: Color, hair: Color) -> void:
-	lathe(at + Vector3(0, 0.46, 0), [[0.19, 0.0], [0.2, 0.25], [0.22, 0.5], [0.12, 0.62], [0.05, 0.66]], top, 10)
-	for s in [-1.0, 1.0]:
-		rod([at + Vector3(s * 0.2, 1.0, 0), at + Vector3(s * 0.27, 0.86, 0.22), at + Vector3(s * 0.12, 0.84, 0.48)], 0.055, top.darkened(0.08), 6)
-	ell(at + Vector3(0, 1.24, 0.08), Vector3(0.105, 0.125, 0.105), Color("#e0b496"), 10, 7)
-	ell(at + Vector3(0, 1.29, 0.045), Vector3(0.122, 0.12, 0.12), hair, 10, 7)
 
 
 func _green_lamp(at: Vector3) -> void:

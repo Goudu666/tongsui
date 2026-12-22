@@ -903,6 +903,8 @@ func _sync_folks() -> void:
 		if f.loop != want:
 			f.loop_t = 0.0
 		f.loop = want
+		if "seated" in n:
+			n.seated = f.props.has("own_stool") and (f.props.own_stool as Node3D).visible
 		_folk_cull(f, n.visible, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):

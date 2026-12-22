@@ -15,7 +15,6 @@ var _cabbage: Node3D                ## 冬天：一垛垛大白菜
 var _season := "autumn"
 var _t := 0.0
 var _season_nodes: Dictionary = {}
-var _steam: Array = []              ## [MeshInstance3D, base_pos, phase, rise_h, scale_k]
 var _hangers: Array = []            ## [Node3D, phase, amp]
 var _brazier_mat: StandardMaterial3D
 
@@ -443,24 +442,9 @@ func _dynamic_parts() -> void:
 		_mi(tier_mesh, bam_mat, Vector3(3.12, 0.842 + float(tier_i) * 0.088, -1.98), self)
 	_mi(lid_mesh, bam_rim, Vector3(3.12, 1.072, -1.98), self)
 
-	var puff_mesh := Kit.ellipsoid(Vector3(0.14, 0.11, 0.14), 10, 7)
-	# 豆浆大锅 8 团热气 + 蒸笼 5 团热气
-	for i: int in 8:
-		var sm := StandardMaterial3D.new()
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		sm.albedo_color = Color(0.96, 0.96, 0.94, 0.0)
-		var pm := _mi(puff_mesh, sm, Vector3(2.4, 1.12, -1.7), self)
-		_steam.append([pm, Vector3(2.4, 1.08, -1.7), float(i) * 0.85, 1.18, 1.15])
-	for i: int in 5:
-		var sm := StandardMaterial3D.new()
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		sm.albedo_color = Color(0.97, 0.96, 0.94, 0.0)
-		var pm := _mi(puff_mesh, sm, Vector3(3.12, 1.12, -1.98), self)
-		_steam.append([pm, Vector3(3.12, 1.10, -1.98), float(i) * 1.15 + 0.4, 0.88, 0.72])
+	# 豆浆大锅和蒸笼的热气
+	vapor(Vector3(2.4, 1.06, -1.6), 1.05, 1.5, Color(0.97, 0.96, 0.94), 0.85, 0.4)
+	vapor(Vector3(3.12, 1.08, -1.9), 0.6, 1.0, Color(0.97, 0.96, 0.94), 0.75, 0.32)
 
 	# 2. 帆布棚下随风晃动的蒜辫、红辣椒串、小红价签（Z=-0.50，避开秤 9.6 与走道 Z=0）
 	var twine_mat := Kit.mat(Color("#a88b62"), 0.95)
@@ -811,20 +795,6 @@ func set_season(p_season: String) -> void:
 func tick(delta: float, cam_x: float) -> void:
 	_t += delta
 	super.tick(delta, cam_x)
-	# 早点摊大锅与蒸笼热气
-	for st_entry in _steam:
-		var mi: MeshInstance3D = st_entry[0]
-		var bp: Vector3 = st_entry[1]
-		var ph: float = float(st_entry[2])
-		var rise_h: float = float(st_entry[3])
-		var sk: float = float(st_entry[4])
-		var u: float = fposmod(_t * 0.34 + ph * 0.21, 1.0)
-		mi.position = bp + Vector3(sin(_t * 1.4 + ph) * 0.11 * u + u * 0.08, u * rise_h, cos(_t * 1.1 + ph) * 0.06 * u)
-		var sc: float = (0.45 + u * 1.25) * sk
-		mi.scale = Vector3(sc, sc * 0.85, sc)
-		var sm := mi.material_override as StandardMaterial3D
-		if sm != null:
-			sm.albedo_color.a = sin(u * PI) * 0.38
 	# 棚下蒜辫、红辣椒串、小红价签轻晃
 	for hg in _hangers:
 		var pv: Node3D = hg[0]

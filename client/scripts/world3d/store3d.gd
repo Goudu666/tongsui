@@ -62,7 +62,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 func _facade() -> void:
 	bx("pavers", -6.0, IN_L, -0.06, 0.0, -6.4, ZF)
-	bx("brick_grey", -6.0, IN_L, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, IN_L, ZF)
 	var z := FRONT
 	# 橱窗上头：石头墙，二楼一排拱窗，当中竖着霓虹招牌
 	bx("ashlar", 0.4, IN_L + 0.3, 3.3, 8.6, z - 3.4, z - 0.1)
@@ -224,7 +224,7 @@ func tick(delta: float, cam_x: float) -> void:
 
 func _shell() -> void:
 	bx("checker", IN_L, W, -0.05, 0.0, ZB, ZF)
-	bx("brick_grey", IN_L, W + 0.3, -1.3, -0.05, -2.0, ZF - 0.02)
+	slab_cut(IN_L, W + 0.3, ZF)
 	bx("cream", IN_L, W, 0.0, CEIL, ZB - 0.3, ZB)
 	bx(ns("cream"), IN_L, IN_L + 0.3, 2.6, CEIL + 0.4, ZB, ZF)
 	bx(ns("cream"), IN_L, IN_L + 0.3, 0.0, CEIL, ZB, -1.6)

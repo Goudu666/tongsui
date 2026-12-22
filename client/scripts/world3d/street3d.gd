@@ -106,8 +106,8 @@ func _corner(x0: float, x1: float) -> void:
 	_hedge(Vector3(x0 + 3.0, 0.85, -5.9), 2.6, 0.5)
 	# 路牌：蓝底白字，指向小学
 	cyl("metal", Vector3(1.4, 0, -0.2), 0.035, 0.035, 2.6, 8)
-	bx("sign_green", 0.5, 1.4, 2.2, 2.5, -0.23, -0.19)
-	_label("育红小学 ←", Vector3(0.95, 2.35, -0.185), 0.0065, Color("#f4eee1"))
+	bx("sign_green", 0.12, 1.4, 2.2, 2.5, -0.23, -0.19)
+	_label("育红小学 ←", Vector3(0.76, 2.35, -0.185), 0.0048, Color("#f4eee1"))
 	_tree(Vector3(-1.0, 0, -1.6), 1.0, "huai")
 
 
@@ -235,7 +235,7 @@ func _shop(x0: float, x1: float) -> void:
 	bx("chrome", door1 - 0.29, door1 - 0.15, 1.0, 1.04, z - 0.11, z - 0.06)
 	# 招牌：绿底白字
 	bx("sign_green", x0 + 0.6, x1 - 0.6, 2.62, 3.05, z + 0.01, z + 0.09)
-	_labels["shop"] = _label("小卖部", Vector3((x0 + x1) / 2.0, 2.84, z + 0.095), 0.011, Color("#f4eee1"))
+	_labels["shop"] = _label("小卖部", Vector3((x0 + x1) / 2.0, 2.84, z + 0.095), 0.0082, Color("#f4eee1"))
 	for sy in [2.65, 3.015]:
 		bx("paper", x0 + 0.64, x1 - 0.64, sy, sy + 0.011, z + 0.09, z + 0.096)
 	# 门口：冰柜（白的，印个「冰」）、邮筒（绿）
@@ -354,7 +354,8 @@ func _bikeshop(x0: float, x1: float) -> void:
 	# 去中学的路口：棚子左边一条窄路
 	bx("asphalt", x0, x0 + 1.9, -0.2, -0.01, -30.0, FZ - 0.4)
 	var s0 := x0 + 1.9
-	# 棚：三根铁柱、斜的波纹铁皮顶、后墙是砖
+	# 棚：三根铁柱、斜的波纹铁皮顶、后墙是砖、水泥地
+	bx("concrete", s0, x1, -0.2, -0.004, z - 2.8, z - 0.38)
 	bx("brick_grey", s0, x1, 0.0, 2.6, z - 3.0, z - 2.75)
 	bx("brick_grey", s0, s0 + 0.24, 0.0, 2.75, z - 3.0, z)
 	bx("brick_grey", x1 - 0.24, x1, 0.0, 2.75, z - 3.0, z)
@@ -472,8 +473,8 @@ func _teahouse(x0: float, x1: float) -> void:
 			cyl("metal_white", Vector3(tx - 0.15 + k * 0.3, 0.79, -0.75), 0.05, 0.065, 0.06, 10)
 	# 公交站（坐车去医院）
 	cyl("metal", Vector3(31.5, 0, -1.02), 0.04, 0.04, 2.5, 8)
-	bx("metal_white", 31.2, 31.8, 1.9, 2.5, -1.06, -0.98)
-	_label("公交\n医院方向", Vector3(31.5, 2.2, -0.975), 0.0042, Color("#b53a30"))
+	bx("metal_white", 31.08, 31.92, 1.92, 2.48, -1.06, -0.98)
+	_label("公交\n医院方向", Vector3(31.5, 2.2, -0.975), 0.0041, Color("#b53a30"))
 	_shop_light(Vector3(x0 + 2.0, 2.3, z - 1.5), 1.0)
 	_shop_light(Vector3(x1 - 2.0, 2.3, z - 1.5), 0.9)
 
@@ -548,9 +549,7 @@ func _era_bits() -> void:
 	for p in [[6.4, FLOOR_H + 0.45], [12.0, FLOOR_H + 0.5], [18.2, FLOOR_H * 2.0 + 0.4], [21.0, FLOOR_H + 0.4], [16.1, 0.45 + FLOOR_H * 2.0]]:
 		var ax: float = p[0]
 		var ay: float = p[1]
-		bx("metal_white", ax, ax + 0.8, ay, ay + 0.55, z + 0.02, z + 0.3)
-		cyl("metal", Vector3(ax + 0.3, ay + 0.28, z + 0.31), 0.18, 0.18, 0.01, 14)
-		bx("metal", ax - 0.02, ax + 0.82, ay - 0.04, ay, z, z + 0.32)
+		prop("aircon_out", Vector3(ax + 0.4, ay, z + 0.02))
 	var acs := Node3D.new()
 	add_child(acs)
 	_commit(acs)

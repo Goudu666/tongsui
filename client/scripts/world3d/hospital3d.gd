@@ -33,7 +33,6 @@ const MERGE := {
 }
 
 var _water_mat: ShaderMaterial
-var _steams: Array = []         ## [MeshInstance3D, StandardMaterial3D, 起点, 相位, 周期]
 var _curtains: Array = []       ## [MeshInstance3D, 基准旋转 Z, 相位]
 var _dust_motes: Array = []     ## [MeshInstance3D, 基准位置, 相位, 水平振幅, 竖直振幅, 材质索引]
 var _dust_mats: Array = []      ## [StandardMaterial3D]（共用材质，按相位与昼夜调节透明度）
@@ -304,21 +303,9 @@ func _ward_hall() -> void:
 
 
 func _boiler_steam() -> void:
-	# 轻量柔和的白气球团：从热水箱上方与龙头口缓缓升起、散开、淡出
-	for i: int in 8:
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.96, 0.98, 0.99, 0.36)
-		var mi := MeshInstance3D.new()
-		mi.mesh = Kit.ellipsoid(Vector3(0.14, 0.12, 0.12), 10, 8)
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var start_x: float = 17.66 + (0.28 if i % 2 == 0 else 0.0) + _rng.randf_range(-0.1, 0.1)
-		var start := Vector3(start_x, 2.08 if i < 6 else 1.22, -2.26 if i < 6 else -1.9)
-		mi.position = start
-		add_child(mi)
-		_steams.append([mi, mat, start, float(i) * 0.42, 3.2 + float(i % 3) * 0.45])
+	# 热水箱顶上一股，龙头底下一小股
+	vapor(Vector3(17.8, 2.0, -2.2), 0.8, 0.95, Color(0.96, 0.98, 0.99), 0.7, 0.24)
+	vapor(Vector3(17.95, 1.16, -1.86), 0.34, 0.5, Color(0.96, 0.98, 0.99), 0.6, 0.2)
 
 
 # ======================================================================
@@ -734,19 +721,6 @@ func tick(delta: float, cam_x: float) -> void:
 		var lo_v: Variant = stage.get("_lamp_on")
 		if lo_v is float or lo_v is int:
 			lamp_on = clampf(float(lo_v), 0.0, 1.0)
-	# 开水房白气缓缓升腾、膨大并淡出
-	for st in _steams:
-		var mi: MeshInstance3D = st[0]
-		var mat: StandardMaterial3D = st[1]
-		var start: Vector3 = st[2]
-		var ph: float = float(st[3])
-		var dur: float = float(st[4])
-		var u: float = fposmod(_t + ph, dur) / dur
-		mi.position = start + Vector3(sin(_t * 1.4 + ph * 2.0) * (0.04 + u * 0.14), u * 1.15, cos(_t * 1.1 + ph) * 0.04)
-		var sc: float = 0.65 + u * 1.45
-		mi.scale = Vector3(sc, sc * 0.9, sc)
-		var alpha: float = sin(u * PI) * 0.36
-		mat.albedo_color = Color(0.96, 0.98, 0.99, alpha)
 	# 病房白纱帘微摆
 	for c in _curtains:
 		var cmi: MeshInstance3D = c[0]

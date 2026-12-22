@@ -55,7 +55,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 func _ground() -> void:
 	bx("slab", -6.0, W + 6.0, -0.06, 0.0, -9.2, ZF)
-	bx("brick_grey", -6.0, W + 6.0, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, W + 6.0, ZF)
 	# 地上的竹签子、糖纸、瓜子皮
 	for i in 60:
 		var x := _rng.randf() * W

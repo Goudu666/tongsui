@@ -63,7 +63,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 func _ground() -> void:
 	bx("slab", -6.0, W + 6.0, -0.06, 0.0, -3.1, ZF)
-	bx("brick_grey", -6.0, W + 6.0, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, W + 6.0, ZF)
 	bx("lawn", -10.0, W + 10.0, -0.12, -0.02, -34.0, -3.1)
 	bx("sand", 22.8, W + 8.0, -0.06, 0.0, -12.0, -3.1)
 

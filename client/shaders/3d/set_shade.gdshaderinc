@@ -6,6 +6,12 @@ varying vec3 wpos;
 varying float dot_px;    // 网点一格多少像素
 varying float puddle;    // 这儿多湿（0 干）：映得出灯
 varying float in_room;   // 1 = 在屋里：太阳光要过一遍窗棂
+varying vec3 bump;       // 带细纹起伏的法线（看的坐标系）。明暗两块的界还按平的 NORMAL 切，起伏只在每一块里头出深浅
+
+// 细纹朝着光还是背着光：砖的上沿亮、下沿暗，跟着太阳走
+float relief_lit(vec3 n, vec3 l) {
+	return clamp(1.0 + (dot(bump, l) - dot(n, l)) * 1.15, 0.45, 1.5);
+}
 
 // 前墙上一排窗：每扇四格宽两格高。q 是光线倒着追到前墙上的位置（米），返回 1 = 透光
 float window_light(vec2 q, float aa) {
@@ -20,7 +26,7 @@ float window_light(vec2 q, float aa) {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	vec3 lc = LIGHT_COLOR / PI;
+	vec3 lc = LIGHT_COLOR / PI * relief_lit(NORMAL, LIGHT);
 	if (LIGHT_IS_DIRECTIONAL) {
 		// 屋里：光从（看不见的）前墙那几扇窗斜进来，窗棂的影子落在后墙、家具、地上
 		float gobo = 1.0;

@@ -68,7 +68,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 func _hall() -> void:
 	bx("terrazzo", 0.0, HALL, -0.05, 0.0, ZB, ZF)
-	bx("brick_grey", -6.0, HALL, -1.3, -0.05, -2.0, ZF - 0.02)
+	kerb_road(-6.0, HALL, ZF)
 	bx("platform", -6.0, 0.0, -0.05, 0.0, ZB, ZF)
 	var holes: Array = []
 	for x in [2.0, 13.0, 16.2]:
@@ -210,7 +210,7 @@ func _bags() -> void:
 
 func _platform() -> void:
 	bx("platform", HALL, W + 6.0, -0.05, 0.0, -3.1, ZF)
-	bx("brick_grey", HALL, W + 6.0, -1.3, -0.05, -2.0, ZF - 0.02)
+	slab_cut(HALL, W + 6.0, ZF)
 	b(HALL, W + 6.0, -0.9, 0.0, -3.22, -3.1, Color("#c9c0aa"))
 	b(HALL + 0.3, W + 6.0, 0.0, 0.008, -2.86, -2.74, Color("#efe6d2"))
 	bx("ballast", HALL - 1.0, W + 6.0, -1.0, -0.9, -14.0, -3.2)
@@ -300,9 +300,7 @@ func _coach(x0: float, x1: float, berth: bool) -> void:
 				if (i * 3 + k) % 5 == 0:
 					continue
 				var hx := x + 0.18 + k * 0.33
-				ell(Vector3(hx, 1.22 + 0.03 * k, zf + 0.05), Vector3(0.085, 0.1, 0.05), Color("#d9ab8c"), 9, 6)
-				ell(Vector3(hx, 1.27 + 0.03 * k, zf + 0.045), Vector3(0.095, 0.085, 0.05), Color("#2c2629") if (i + k) % 4 else Color("#cfcac2"), 9, 6)
-				ell(Vector3(hx, 1.03, zf + 0.04), Vector3(0.13, 0.09, 0.04), [Color("#5f7484"), Color("#9b4a44"), Color("#7d8060"), Color("#c2b194")][(i + k) % 4], 9, 5)
+				person(["man", "woman", "old", "woman"][(i + k) % 4], Vector3(hx, -0.33 + 0.03 * k, zf + 0.045), 1.66, Color.WHITE, 1.29)
 			for k in 2:
 				f(x + 0.05 + k * 0.33, x + 0.33 + k * 0.33, 1.62, 1.79, zf + 0.032, [Color("#a8623e"), Color("#b9c4cc"), Color("#7a4a34"), Color("#c9b9a0")][(i * 2 + k) % 4])
 

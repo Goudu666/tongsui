@@ -240,10 +240,10 @@ func _window(x0: float, x1: float, y0: float, y1: float, acc: Color) -> void:
 # ---------------------------------------------------------------- 院子
 
 func _yard() -> void:
-	bx("pavers", ROOM + 0.3, W - ROOM - 0.3, -0.06, 0.0, -2.4, ZF)
+	bx("pavers", ROOM - 0.02, W - ROOM + 0.02, -0.06, -0.002, -2.4, ZF)
 	bx("curb", ROOM + 0.3, W - ROOM - 0.3, -0.1, 0.03, -2.55, -2.4)
 	bx("court", ROOM + 0.3, W - ROOM - 0.3, -0.12, -0.04, -9.0, -2.55)
-	bx("redbrick", ROOM, W - ROOM, -1.4, -0.06, -2.0, ZF - 0.02)
+	kerb_road(ROOM, W - ROOM, ZF)
 	# 光荣榜：玻璃橱窗，红绸花，一排照片
 	for x in [13.3, 16.3]:
 		b(x - 0.06, x + 0.06, 0.0, 2.35, -2.12, -2.0, OAK_D)

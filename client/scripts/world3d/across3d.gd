@@ -21,7 +21,6 @@ var _screen_mat: ShaderMaterial
 var _mall_screen_node: Node3D
 var _screen_bands: Array = []       ## [MeshInstance3D, base_y, phase]
 var _drift_spring: Array = []       ## [MeshInstance3D, base_pos, phase, speed]
-var _chestnut_steam: Array = []     ## [MeshInstance3D, base_pos, phase]
 
 
 func build(sc: Dictionary, p_look: String, season: String) -> void:
@@ -281,7 +280,7 @@ func _key_school(x0: float, x1: float) -> void:
 	# 教学楼：五层白瓷砖，退在操场后头
 	upper_floors("tile_white", x0 - 0.5, x1 + 0.5, 0.0, 5, -12.0, -22.0, 1.4, 1.9)
 	bx("sign_red", x0 + 1.5, x1 - 1.5, 15.7, 16.3, -11.98, -11.93)
-	_label("好好学习  天天向上", Vector3((x0 + x1) / 2.0, 16.0, -11.92), 0.012, Color("#f3d98a"))
+	_label("好好学习  天天向上", Vector3((x0 + x1) / 2.0, 16.0, -11.92), 0.0105, Color("#f3d98a"))
 	_lamp_post(Vector3(g1 + 0.18, 2.72, z - 0.15), 0.35, 0.7)
 	_tree(Vector3(x1 - 1.0, 0, -3.0), 1.1, "huai")
 	_tree(Vector3(x0 + 2.9, 0, -4.5), 0.95, "huai")
@@ -1107,16 +1106,8 @@ func _build_autumn(parent: Node3D) -> void:
 	lbl.line_spacing = -8.0
 	cart.add_child(lbl)
 
-	# 7 团热气从栗子锅缓缓升起
-	var puff_m := Kit.ellipsoid(Vector3(0.11, 0.085, 0.11), 9, 6)
-	for i: int in 7:
-		var sm := StandardMaterial3D.new()
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		sm.albedo_color = Color(0.95, 0.94, 0.92, 0.0)
-		var pm := _mi(puff_m, sm, Vector3(-0.73, 1.18, -0.95), parent)
-		_chestnut_steam.append([pm, Vector3(-0.73, 1.16, -0.95), float(i) * 0.95])
+	# 栗子锅的热气
+	vapor(Vector3(-0.73, 1.14, -0.9), 0.75, 1.15, Color(0.95, 0.94, 0.92), 0.8, 0.34, parent)
 
 	# 沿街金黄落叶（路缘与树池，远离走道）
 	var leaf_mats: Array = [
@@ -1289,16 +1280,3 @@ func tick(delta: float, cam_x: float) -> void:
 			var py: float = 0.30 + fposmod(bp.y - _t * spd * 0.85, 4.1)
 			mi.position = Vector3(bp.x + sin(_t * 1.1 + ph) * 0.55, py, bp.z + cos(_t * 0.85 + ph) * 0.24)
 			mi.rotation = Vector3(_t * 1.3 + ph, _t * 0.9 + ph, sin(_t * 2.0 + ph) * 0.7)
-	# 秋日糖炒栗子小车热气
-	elif _season == "autumn":
-		for st_e in _chestnut_steam:
-			var mi: MeshInstance3D = st_e[0]
-			var bp: Vector3 = st_e[1]
-			var ph: float = float(st_e[2])
-			var u: float = fposmod(_t * 0.36 + ph * 0.19, 1.0)
-			mi.position = bp + Vector3(sin(_t * 1.5 + ph) * 0.08 * u + u * 0.06, u * 0.95, cos(_t * 1.2 + ph) * 0.05 * u)
-			var sc: float = 0.45 + u * 1.1
-			mi.scale = Vector3(sc, sc * 0.85, sc)
-			var sm := mi.material_override as StandardMaterial3D
-			if sm != null:
-				sm.albedo_color.a = sin(u * PI) * 0.36

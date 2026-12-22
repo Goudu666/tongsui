@@ -1,5 +1,6 @@
 shader_type sky;
-// 天（docs/ART_DIRECTION.md 第 5 节）：三块平色，交界处一条网点；云是剪出来的，一块亮一块影；太阳、月亮是一张圆纸片。
+// 天（docs/ART_DIRECTION.md 第 5 节）：从天边到头顶三个颜色慢慢过；云是一朵朵摞起来的，顶上接着光、底下发沉，边上毛；高处几丝卷云；
+// 太阳、月亮是一张圆纸片，外头一圈淡的光。
 // 颜色全由 stage3d 按时段给，sRGB 原值。辐照度不用天空算（环境光是定死的影色），所以立方体贴图那一遍只画底色。
 #include "ink.gdshaderinc"
 
@@ -59,9 +60,10 @@ void sky() {
 		COLOR = mix(horizon, mid, step(0.3, h));
 	} else {
 		float px = dot_px;
-		// 三块颜色，交界用网点过渡
-		vec3 c = mix(horizon, mid, ink_dots(FRAGCOORD.xy, px, smoothstep(0.14, 0.46, h)));
-		c = mix(c, zenith, ink_dots(FRAGCOORD.xy + px * 0.5, px, smoothstep(0.62, 1.05, h)));
+		// 三个颜色，刷子横着抹过去的：交界处高低不平
+		float brush = noise2(vec2(az * 3.0, d.y * 60.0)) * 0.5 + noise2(vec2(az * 9.0 + 3.0, d.y * 160.0)) * 0.3 - 0.4;
+		vec3 c = mix(horizon, mid, smoothstep(0.02, 0.58, h + brush * 0.10));
+		c = mix(c, zenith, smoothstep(0.50, 1.35, h + brush * 0.12));
 		float aa = fwidth(az) * 1.2;
 		// 星星：剪出来的四角星，大小、位置都错开，不闪
 		if (night_k > 0.4) {
@@ -76,7 +78,15 @@ void sky() {
 		// 日月：一张圆纸片
 		vec2 q = vec2(az - sd.x / max(-sd.z, 0.05), d.y / max(-d.z, 0.05) - sd.y / max(-sd.z, 0.05));
 		float disc = 1.0 - smoothstep(disc_r - aa, disc_r + aa, length(q));
+		c = mix(c, disc_col, 0.30 * exp(-max(length(q) - disc_r, 0.0) * 9.0) * (1.0 - 0.5 * night_k));
 		c = mix(c, disc_col, disc);
+		// 卷云：高处几丝，斜着拉长
+		{
+			vec2 cp = vec2(az * 2.2 + d.y * 5.0 + TIME * 0.002, d.y * 26.0 - az * 1.5);
+			float wisp = noise2(cp) * 0.55 + noise2(cp * vec2(2.3, 2.9) + 7.0) * 0.30 + noise2(cp * vec2(6.0, 5.0)) * 0.15;
+			float room = noise2(vec2(az * 1.3 + 5.0, d.y * 5.0));
+			c = mix(c, mix(cloud_col, mid, 0.25), 0.55 * smoothstep(0.50, 0.85, wisp) * smoothstep(0.35, 0.75, room) * smoothstep(0.25, 0.7, h) * (1.0 - night_k * 0.6));
+		}
 		// 云：远的一层小、压着天边；近的一层大
 		float t = TIME * 0.006;
 		if (cloud_amt > 0.02 && h > 0.0) {
@@ -84,13 +94,19 @@ void sky() {
 				float far = 1.0 - float(k);
 				float sc = mix(3.0, 6.5, far) * 0.2 / max(sky_height, 0.05);
 				vec2 p = vec2(az * sc * 0.72 + t * (1.0 + float(k)) + 13.0 * float(k), d.y * sc - mix(0.55, 0.10, far));
-				float edge = puffs(p, 17.0 * float(k) + 4.0);
+				// 边上毛一点：拿噪声把查的位置推一推
+				vec2 ragged = vec2(noise2(p * 7.0), noise2(p * 7.0 + 31.0)) - 0.5;
+				ragged += (vec2(noise2(p * 19.0), noise2(p * 19.0 + 13.0)) - 0.5) * 0.45;
+				vec2 pw = p + ragged * 0.085;
+				float edge = puffs(pw, 17.0 * float(k) + 4.0);
 				float w = aa * sc;
-				float body = smoothstep(-w, w, edge);
-				// 影子那一块：往左下偏一点再剪一刀
-				float inner = puffs(p + vec2(0.10, -0.09), 17.0 * float(k) + 4.0);
-				float dark = 1.0 - smoothstep(-w, w, inner);
-				vec3 cc = mix(cloud_col, cloud_shadow, dark);
+				float body = smoothstep(-w, w + 0.022, edge);
+				// 往光那边（右上）探一步：还在云里就是背光的，越往里越沉；三档颜色，档和档之间软一点
+				float inner = puffs(pw + vec2(0.09, 0.10), 17.0 * float(k) + 4.0);
+				float dark = smoothstep(-0.02, 0.16, inner) * 0.75 + smoothstep(0.10, 0.30, inner) * 0.25;
+				vec3 lit = mix(cloud_col, PAPER, 0.35 * (1.0 - night_k));
+				vec3 cc = mix(lit, cloud_shadow, dark * 0.85);
+				cc = mix(cc, mix(cloud_shadow, horizon, 0.45), 0.55 * (1.0 - smoothstep(0.0, 0.10, edge)) * step(0.0, inner) * 0.6);
 				cc = mix(cc, mid, 0.35 * far);
 				c = mix(c, cc, body);
 			}

@@ -13,7 +13,6 @@ extends "res://scripts/world3d/set3d.gd"
 const W := 40.0
 const MAX_LAMPS := 8    ## 兼容渲染器单物体最多吃 8 盏灯
 
-var _steam: Array = []          ## [Node3D, 基准位置, 相位, 速度]
 var _beacons: Array = []        ## [MeshInstance3D, 相位]（高楼顶与塔吊尖微弱红点）
 var _neon_mats: Array = []      ## [ShaderMaterial, 基准强度, 相位]
 var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
@@ -623,22 +622,8 @@ func _trees_and_planters() -> void:
 
 
 func _market_steam() -> void:
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Color(0.96, 0.95, 0.92, 0.22)
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	for i in 8:
-		var mi := MeshInstance3D.new()
-		var r: float = _rng.randf_range(0.14, 0.26)
-		mi.mesh = Kit.ellipsoid(Vector3(r, r * 0.72, r), 10, 8)
-		mi.material_override = smat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var bx_s: float = 22.02 if i < 5 else 17.2
-		var base := Vector3(bx_s + _rng.randf_range(-0.22, 0.28), 1.25, -1.68 + _rng.randf_range(-0.1, 0.1))
-		mi.position = base
-		add_child(mi)
-		_steam.append([mi, base, _rng.randf() * TAU, _rng.randf_range(0.45, 0.75)])
+	vapor(Vector3(22.05, 1.15, -1.6), 1.0, 1.7, Color(0.96, 0.95, 0.92), 0.8, 0.42)
+	vapor(Vector3(17.25, 1.15, -1.6), 0.7, 1.3, Color(0.96, 0.95, 0.92), 0.7, 0.36)
 
 
 func _street_lamps() -> void:
@@ -989,16 +974,6 @@ func tick(delta: float, cam_x: float) -> void:
 	# 写字楼后侧塔吊臂架慢速摆动
 	if _crane_pivot != null:
 		_crane_pivot.rotation.y = -0.14 + sin(_t * 0.22) * 0.28
-	# 夜市油烟缓缓上升散开
-	for s in _steam:
-		var node: Node3D = s[0]
-		var bp: Vector3 = s[1]
-		var ph: float = float(s[2])
-		var sp: float = float(s[3])
-		var u: float = fmod(_t * sp * 0.42 + ph * 0.16, 1.0)
-		node.position = bp + Vector3(sin(_t * 1.1 + ph) * 0.12 + u * 0.18, u * 1.08, cos(_t * 0.8 + ph) * 0.06)
-		var sc: float = 0.65 + sin(u * PI) * 0.72
-		node.scale = Vector3.ONE * sc
 	# 高楼与塔吊航空警示灯轻微明暗
 	for b in _beacons:
 		var bn: MeshInstance3D = b[0]

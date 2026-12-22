@@ -15,7 +15,7 @@ FACE = {
 
 
 # 颧骨到下巴的正面轮廓：一条凸的弧，中间没有折角。(下巴尖的高, 颧骨高, 颧骨半宽, 弧的指数，越小腮越饱)
-JAW = {"man": (-1.01, -.04, .825, .74), "girl": (-.965, -.04, .835, .78), "kid": (-.88, -.02, .885, .60), "old": (-.985, -.04, .825, .62)}
+JAW = {"man": (-.99, -.04, .79, .74), "girl": (-.945, -.04, .80, .72), "kid": (-.87, -.02, .875, .66), "old": (-.955, -.04, .825, .58)}
 
 
 def jawline(kind):
@@ -25,8 +25,9 @@ def jawline(kind):
     top = src[src[:, 0] > hi + .02]
     ys = lo + (hi - lo) * np.linspace(0, 1, 15) ** 1.35
     u = (ys - lo) / (hi - lo)
-    w = np.maximum(W * (1 - (1 - u) ** 2.2) ** e, .055)
-    f = np.interp(ys, src[:, 0], src[:, 2])
+    w = np.maximum(W * (1 - (1 - u) ** 2.2) ** e, .10)
+    # 侧脸：嘴唇往下慢慢往回收，下巴尖落在嘴唇后头，不往前撅
+    f = np.interp(ys, [lo, lo + .05, lo + .13, lo + .26, -.55, -.40, hi], [.52, .645, .715, .755, .785, .80, .825])
     b = np.interp(ys, src[:, 0], src[:, 3])
     return np.vstack([np.stack([ys, w, f, b], 1), top])
 
@@ -38,6 +39,7 @@ def face(kind, girl, jaw=1.0):
         k = 1 + (jaw - 1) * step(-0.2, -0.75, y) if jaw != 1 else 1
         rows.append([y, w * k, (f - b) / 2, (f - b) / 2, 0, (f + b) / 2, 2.15 if -.5 < y < .25 else 2.0])
     skull = Loft(rows, rnd=0.05)
+    lo = JAW[kind][0]
     old, kid = kind == "old", kind == "kid"
     # 鼻子：鼻梁从两眼中间起，鼻尖往上翘；侧面看额头、鼻根、鼻尖、人中、嘴唇、下巴是一条有起伏的线
     if kid:
@@ -56,8 +58,8 @@ def face(kind, girl, jaw=1.0):
     sock = [blob(V(s * .45, -.15, .96), V(.30, .155, .20)) for s in (1, -1)]
     lip = blob(V(0, -.632, .755), V(.17, .060, .078))
     low = blob(V(0, -.705, .745), V(.13, .050, .073))
-    dent = blob(V(0, -.785, .905), V(.24, .060, .085))
-    chin = blob(V(0, -.90 if not kid else -.80, .735), V(.13, .095, .115))
+    dent = blob(V(0, -.775, .895), V(.30, .060, .080))
+    chin = blob(V(0, lo + (.12 if not kid else .10), .645 if not kid else .69), V(.13, .085, .105))
     ears = [_ear(s) for s in (1, -1)]
     dip = [blob(V(s * .55, -.60, .66), V(.16, .18, .15)) for s in (1, -1)] if old else []
 

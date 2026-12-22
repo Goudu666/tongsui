@@ -3,6 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --out=/tmp/fig \
 ##     [--dir=/tmp/捏好的目录] [--who=qing:young,mei:old] [--pose=idle] [--close] [--spin] [--yaw=度] [--evening]
 ## 不给 --who 就十个人排一排。--spin：同一个人转四个面。--close：头和肩。--dir：直接读刚捏好的 glb，不用先导入。
+## --face=brow_up:1,wide:1：直接拧脸上的表情零件（名字见 figure_face.gdshader）。
 ## --folk：街坊（who 写模型名，folk_xxx）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
@@ -117,6 +118,13 @@ func _run() -> void:
 	cam.make_current()
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in 6:
+		await process_frame
+	if opt.has("face"):
+		for f in figs:
+			f.set_process(false)  # 进树以后引擎会把它重新打开
+			for part in str(opt.face).split(","):
+				var kv := part.split(":")
+				f.face_mat.set_shader_parameter(kv[0], float(kv[1]))
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var name: String = opt.name if opt.name != "" else "%s%s%s" % [opt.pose, "_close" if close else "", ("_" + str(opt.who).replace(":", "_").replace(",", "-")) if opt.who != "" else ""]

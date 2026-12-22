@@ -381,6 +381,14 @@ FOLKS = {
     # 百货大楼：玩具柜的、冷饮部的
     "store_toy_clerk": (look(F, "young", WHITE, coat=("mei", 0.5)), A.act_gaze, False, ["talk", "note"]),
     "store_ice_clerk": (look(F, "middle", WHITE, hat=("cap", ("paper",)), apron=("qing", 0.3)), act_steam, False, ["talk", "heart"]),
+    # 老街：照相的、剃头的、看澡堂的
+    "lane_photo_man": (look(M, "old", ("ink", 0.4)), act_flyer, False, ["talk", "heart"]),
+    "lane_barber_man": (look(M, "middle", WHITE, coat=("paper",)), A.act_gaze, False, ["talk", "note"]),
+    "lane_bath_man": (look(M, "old", WHITE), A.act_gaze, False, ["dots", "talk"]),
+    # 河口饭店：看门的、端菜的、掌勺的
+    "hotel_doorman": (look(M, "young", ("mei", 0.7), hat=("cap", ("mei",))), A.act_gaze, False, ["talk", "heart"]),
+    "hotel_waiter": (look(F, "young", WHITE, coat=("mei", 0.4)), A.act_carry, False, ["dots", "sweat"]),
+    "hotel_chef": (look(M, "middle", WHITE, hat=("cap", ("paper",)), apron=APRON), act_steam, False, ["sweat", "talk"]),
     # 早市（清贫人家的世界）：天不亮就出摊，穿得厚、旧，围裙、套袖
     "soy_seller": (look(F, "middle", ("ink", 0.3), cardigan=("ink", 0.4), apron=WHITE, prop="ink"), A.act_cook, False, ["steam", "talk"]),
     "veg_seller": (look(M, "middle", ("ink", 0.35), coat=("ink", 0.5), hat=CAP, apron=APRON), act_call, False, ["talk"]),

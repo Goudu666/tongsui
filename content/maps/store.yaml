@@ -12,6 +12,7 @@ areas:
 
 exits:
   - { id: to_cinema, at: 60, to: cinema, arrive: 1560, label: 过马路去电影院 }
+  - { id: to_lane, at: 3340, to: lane, arrive: 60, label: 出后门去老街 }
 
 spots:
   - { id: store_window, at: 250, area: store_front, actions: [ window_train ] }

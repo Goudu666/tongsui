@@ -578,6 +578,142 @@
    }
   }
  ],
+ "hotel": [
+  {
+   "id": "hotel_doorman",
+   "name": "看门的",
+   "at": 560,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "喜糖一人两块，拿着，别挤。"
+    ],
+    "teen": [
+     "找后厨的？走边门，别踩红毯。"
+    ],
+    "default": [
+     "今天三家办喜事，走错了别随错了份子。"
+    ]
+   }
+  },
+  {
+   "id": "hotel_waiter",
+   "name": "端菜的",
+   "at": 1880,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "让一让，汤烫。"
+    ],
+    "default": [
+     "八桌都上齐了，我还没吃早饭。"
+    ]
+   }
+  },
+  {
+   "id": "hotel_chef",
+   "name": "掌勺的",
+   "at": 2780,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "站远点儿，油崩人。张嘴，尝尝咸淡。"
+    ],
+    "teen": [
+     "前头坐着的和后头站着的，吃的是一个锅里的。"
+    ],
+    "default": [
+     "火候这东西，教不会，得站够年头。"
+    ]
+   }
+  }
+ ],
+ "lane": [
+  {
+   "id": "lane_photo_man",
+   "name": "照相的老师傅",
+   "at": 640,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "看这儿，看小鸟。哎，眨眼了，再来。",
+     "橱窗里那张满月照，就你这么大。"
+    ],
+    "young": [
+     "往中间靠靠，再靠靠，照的是两个人。"
+    ],
+    "default": [
+     "底片我都留着，几十年了，丢不了。"
+    ]
+   }
+  },
+  {
+   "id": "lane_barber_man",
+   "name": "剃头师傅",
+   "at": 1700,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "别动，动一下就是一个豁口。"
+    ],
+    "teen": [
+     "学校说不许过眉毛，我给你留到眉毛。"
+    ],
+    "default": [
+     "你这个旋儿，跟小时候一个样。"
+    ]
+   }
+  },
+  {
+   "id": "lane_bath_man",
+   "name": "看澡堂的大爷",
+   "at": 2935,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "池子边上滑，别跑。"
+    ],
+    "default": [
+     "进了这个门都一样，谁也看不出谁是干什么的。"
+    ]
+   }
+  }
+ ],
  "library": [
   {
    "id": "lib_keeper",

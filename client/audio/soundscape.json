@@ -8,7 +8,7 @@
   "weather：只在这些天气响；not_weather：这些天气不响；weather_gain：这个天气乘多少（单发既更少也更轻）。天气是 rain / snow / catkin / leaf，屋里的图（楼里、出租屋、医院、筒子楼、图书馆）没有天气。",
   "weather_db：这个天气整体压几 dB（写了 weather 的天气声自己不压）。sway：[秒, 最低]，一阵大一阵小。"
  ],
- "indoor": ["yard_qing", "yard_mei", "tongzi_qing", "tongzi_mei", "compound_qing", "compound_mei", "villa_qing", "villa_mei", "tongzi_hall", "tongzi_stair", "lib_room", "station_hall", "store_hall", "store_ice",
+ "indoor": ["yard_qing", "yard_mei", "tongzi_qing", "tongzi_mei", "compound_qing", "compound_mei", "villa_qing", "villa_mei", "tongzi_hall", "tongzi_stair", "lib_room", "station_hall", "store_hall", "store_ice", "lane_barber", "lane_bath", "hotel_hall", "hotel_kitchen",
     "home_qing", "home_mei", "hallway", "shop", "teahouse", "classroom", "middle_class", "radio_room", "mall", "bookstore",
   "office", "post", "flat", "landing", "rent_room", "rent_hall", "lobby", "ward_hall", "ward"],
  "reach": 420,
@@ -58,7 +58,7 @@
   {"files": ["keyboard"], "zones": {"alley": 0.8, "school": 0.3, "office": 0.6}, "hours": [[720, 1260]], "every": [22, 50], "stages": [0, 1, 0.4, 0, 0], "db": -13},
   {"files": ["pile"], "zones": {"river": 1.0, "roof": 0.8, "alley": 0.5, "in": 0.3}, "hours": [[480, 1050]], "every": [35, 75], "stages": [0, 0, 1, 0.3, 0], "not_weather": ["rain", "snow"], "db": -12},
   {"files": ["egg", "scrape", "bowl"], "zones": {"breakfast": 1.0, "market_mouth": 0.8, "veg_row": 0.3}, "reach": 380, "hours": [[390, 610]], "every": [4, 10], "stages": [1, 1, 1, 0.8, 0.6], "db": -14},
-  {"files": ["tea_laugh", "tea_clap", "bowl", "kuaiban_a"], "zones": {"store_hall": 0.35, "fair_stage": 0.9, "fair_stalls": 0.4, "teahouse": 1.0, "alley": 0.2}, "reach": 420, "hours": [[540, 1260]], "every": [6, 14], "stages": [1, 1, 0.9, 0.8, 0.7], "db": -14},
+  {"files": ["tea_laugh", "tea_clap", "bowl", "kuaiban_a"], "zones": {"store_hall": 0.35, "hotel_hall": 0.5, "fair_stage": 0.9, "fair_stalls": 0.4, "teahouse": 1.0, "alley": 0.2}, "reach": 420, "hours": [[540, 1260]], "every": [6, 14], "stages": [1, 1, 0.9, 0.8, 0.7], "db": -14},
   {"files": ["gull_a", "gull_b"], "zones": {"pier": 1.0, "rocks": 0.95, "sand": 0.9, "sea_street": 0.55}, "reach": 620, "hours": [[390, 1140]], "every": [12, 28], "stages": [1, 1, 1, 1, 1], "not_weather": ["rain", "snow"], "db": -15},
   {"files": ["rooster"], "zones": {"grandma_yard": 1.0, "village_gate": 0.9, "threshing": 0.85, "cornfield": 0.7}, "reach": 600, "hours": [[390, 540]], "every": [22, 48], "stages": [1, 1, 0.9, 0.8, 0.8], "db": -16},
   {"files": ["windchime_yard"], "zones": {"villa_garden": 0.7, "grandma_yard": 1.0, "garden": 0.9, "pavilion": 0.85, "flat": 0.35, "village_gate": 0.4}, "reach": 320, "every": [18, 42], "seasons": ["spring", "summer", "autumn"], "not_weather": ["rain", "snow"], "stages": [1, 1, 1, 0.9, 1], "db": -17},

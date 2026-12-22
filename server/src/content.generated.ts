@@ -90038,6 +90038,1371 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "catches": []
  },
  {
+  "id": "pl_ht_candy",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 7,
+  "where": "hotel_door",
+  "when": [
+   540,
+   1140
+  ],
+  "hint": "饭店门口放了一挂炮仗。",
+  "requires": {
+   "minAge": 5,
+   "maxAge": 11,
+   "flags": [
+    "p_apart"
+   ]
+  },
+  "title": "喜糖",
+  "text": "饭店门口撒喜糖。红毯上头的能站着挑，台阶底下的得蹲下抢。炮仗还没响完，两只手按住了同一块。",
+  "options": [
+   {
+    "id": "half",
+    "text": "咬开，一人一半",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "paper",
+    "text": "糖归一个，糖纸归一个",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "rush",
+    "text": "松开手，再抢一把",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "half": {
+    "text": "水果糖硬，咬了三口才开。一半大，一半小，都说自己那半甜。",
+    "memory": "咬开的喜糖",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "paper": {
+    "text": "糖一会儿就化了。糖纸夹在课本里，红的，一学期都没褪。",
+    "memory": "夹着的糖纸",
+    "bond": {
+     "sync": 5,
+     "close": 3
+    },
+    "flags": []
+   },
+   "rush": {
+    "text": "两个人四只手，抢了一兜。蹲在台阶边上数，数出来三颗是石子儿。",
+    "memory": "三颗石子儿",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "上头有人喊开席了。手一松，那块糖滚下了台阶，让一只皮鞋踩住了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_kids",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 6,
+  "where": "hotel_hall",
+  "when": [
+   600,
+   1200
+  ],
+  "hint": "前厅角上单摆了一张小桌。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "p_apart",
+    "born_compound",
+    "born_villa"
+   ]
+  },
+  "title": "小孩那桌",
+  "text": "大人谈事，小孩单坐一桌。大人那边敬到第三圈，小孩这边，两把椅子上的脚都还够不着地。",
+  "options": [
+   {
+    "id": "tower",
+    "text": "拿杯子摞个塔",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "under",
+    "text": "钻到桌子底下待着",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "toast",
+    "text": "学大人敬酒",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "charm": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "tower": {
+    "text": "摞到第六层，全桌都不敢喘气。大人那边一拍桌子，塔塌了。",
+    "memory": "六层的塔",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "under": {
+    "text": "桌布一放，外头就听不真了。底下能看见八双皮鞋，有一双没系带。",
+    "memory": "桌布底下",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "toast": {
+    "text": "「我干了，您随意。」汽水顶上来，两个人的鼻子都酸了。",
+    "memory": "汽水敬酒",
+    "bond": {
+     "sync": 5,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个让大人领去背诗了。背完回来，另一个趴在桌上，睡着了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_door",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 9,
+  "where": "hotel_kitchen",
+  "when": [
+   660,
+   1260
+  ],
+  "hint": "后厨的弹簧门来回晃。",
+  "requires": {
+   "minAge": 13,
+   "maxAge": 17,
+   "flags": [
+    "p_apart"
+   ],
+   "gap": [
+    2,
+    4
+   ]
+  },
+  "title": "弹簧门",
+  "text": "前厅办喜事，后厨刷碗，三块钱一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。",
+  "options": [
+   {
+    "id": "wash",
+    "text": "一块儿把那摞碗刷了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 3,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "soup",
+    "text": "蹲在后门口喝碗汤",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "window",
+    "text": "隔着门上的小窗打手势",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "wash": {
+    "text": "新衬衫的袖子卷到了胳膊肘。刷到第八十只，前头的酒散了。",
+    "memory": "第八十只碗",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_ht_door"
+    ]
+   },
+   "soup": {
+    "text": "丸子汤是掌勺的给的。一个碗，两把勺，前头正喊着敬酒。",
+    "memory": "后门口的汤",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_ht_door"
+    ]
+   },
+   "window": {
+    "text": "一个比了个圈，一个比了个三。比的是什么，后来谁也没说对过。",
+    "memory": "小窗上的手势",
+    "bond": {
+     "sync": 5,
+     "close": 3
+    },
+    "flags": [
+     "p_ht_door"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "门晃了两下，合上了。一个回去坐下，菜凉了；一个把水龙头拧大了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_gloves",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 7,
+  "where": "hotel_kitchen",
+  "when": [
+   660,
+   1260
+  ],
+  "hint": "水池边站着两个小工。",
+  "requires": {
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "p_apart",
+    "born_yard",
+    "born_tongzi"
+   ]
+  },
+  "title": "两只手套",
+  "text": "后厨招了两个刷碗的，胶皮手套就一副。水是凉的，碗摞得比人高，前厅还在一桌一桌地撤。",
+  "options": [
+   {
+    "id": "one",
+    "text": "一人戴一只",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "turn",
+    "text": "刷二十个换一回",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "race",
+    "text": "都不戴，看谁先刷完",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "one": {
+    "text": "戴手套的那只手洗，光着的那只手递。干到半夜，倒成了最快的一对。",
+    "memory": "一人一只手套",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "turn": {
+    "text": "数到十八就有人喊二十。喊的是没戴手套的那个，谁也没戳穿。",
+    "memory": "十八当二十",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "race": {
+    "text": "两个人四只手，通红。领钱的时候，票子都捏不住。",
+    "memory": "通红的手",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个分去了择菜，一个留在水池边。收工领钱，一前一后，都三块。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_fish",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 7,
+  "where": "hotel_hall",
+  "when": [
+   660,
+   1260
+  ],
+  "hint": "前厅还剩一桌没散。",
+  "requires": {
+   "minAge": 33,
+   "maxAge": 57,
+   "flags": [
+    "p_apart"
+   ],
+   "gap": [
+    1,
+    4
+   ]
+  },
+  "title": "半条鱼",
+  "text": "一张请帖，请到了一桌上。散了席，一个掏出饭盒装那半条鱼，一个已经招手叫人撤桌了。",
+  "options": [
+   {
+    "id": "pack",
+    "text": "把一桌都装上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "eat",
+    "text": "坐下，把鱼吃完",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "hunger": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "laugh",
+    "text": "说小时候可舍不得剩",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "pack": {
+    "text": "装了五个饭盒。出门在台阶上分，分到最后一个，推了半天。",
+    "memory": "五个饭盒",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "eat": {
+    "text": "灯关了一半。鱼头朝着谁谁喝，两个人把盘子转了好几圈。",
+    "memory": "转圈的鱼头",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "laugh": {
+    "text": "说的是一样的话，剩的不是一样的东西。一个剩的是粥，一个剩的是虾。",
+    "memory": "粥和虾",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "桌布一兜，都收走了。饭盒扣好，空的，又搁回了包里。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_last",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 14,
+  "where": "hotel_hall",
+  "when": [
+   600,
+   1200
+  ],
+  "hint": "饭店门口贴了张红纸。",
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "p_ht_door"
+   ]
+  },
+  "title": "最后一天",
+  "text": "河口饭店明天关张。弹簧门还在，推一下，晃半天。",
+  "options": [
+   {
+    "id": "push",
+    "text": "一人推一下",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "bowl",
+    "text": "上后厨找那个水池",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "order",
+    "text": "要一碗丸子汤",
+    "cost": 1,
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "push": {
+    "text": "一个从前厅推，一个从后厨推，门停在了当中。",
+    "memory": "停在当中的门",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "bowl": {
+    "text": "水池干了。两个人站在跟前，手都湿了似的甩了甩。",
+    "memory": "干了的水池",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "order": {
+    "text": "还是一个碗，两把勺。这回是坐着喝的。",
+    "memory": "坐着喝的汤",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在前厅等上菜，一个在后厨门口，看人刷碗。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ht_wage",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 8,
+  "where": "hotel_kitchen",
+  "when": [
+   660,
+   1260
+  ],
+  "hint": "后厨的水龙头没关严。",
+  "requires": {
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "fam_poor"
+   ]
+  },
+  "title": "没动过的肘子",
+  "text": "你在后厨刷了一晚上碗。撤下来一只肘子，没动过。掌勺的说，要就拿走。前厅的人正往外走，里头有你们班的。",
+  "options": [
+   {
+    "id": "take",
+    "text": "拿报纸包上，走前门",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你妈切了一盘。谁也没问哪儿来的。"
+   },
+   {
+    "id": "back",
+    "text": "包上，从后门走",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "多绕了一站地。到家，油洇透了三层报纸。"
+   },
+   {
+    "id": "stay",
+    "text": "把碗刷完再说",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刷完出来，肘子还在，掌勺的给你扣了个碗。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pl_ht_feast",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 8,
+  "where": "hotel_hall",
+  "when": [
+   660,
+   1260
+  ],
+  "hint": "前厅红纸黑字写着个名字。",
+  "requires": {
+   "maxAge": 21,
+   "flags": [
+    "fam_rich"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "二十桌",
+  "text": "前厅摆了二十桌，说是给你办的。来的人里，你认得四个。你爸端着酒杯，一桌一桌，说的都是你。",
+  "options": [
+   {
+    "id": "toast",
+    "text": "跟在后头一桌桌敬",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "敬到第十四桌，那桌是吃隔壁喜酒的，走错了。"
+   },
+   {
+    "id": "four",
+    "text": "找那四个坐一桌",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "四个人给你留着座，菜也给你夹好了，凉了。"
+   },
+   {
+    "id": "out",
+    "text": "上后厨门口站一会儿",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刷碗的递给你一瓶汽水：「躲酒的？今天第三个。」"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pl_ln_inch",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 8,
+  "where": "lane_photo",
+  "when": [
+   540,
+   1080
+  ],
+  "hint": "照相馆里有人喊看小鸟。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "p_apart"
+   ]
+  },
+  "title": "一寸",
+  "text": "上学要交一寸相。一个穿着借来的白衬衫，领子大一圈；一个带了三身，老师傅说，一寸的，就照个领子。",
+  "options": [
+   {
+    "id": "bird",
+    "text": "真去找那只小鸟",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "shirt",
+    "text": "白衬衫轮着穿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "still",
+    "text": "憋住，谁也不许眨眼",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "bird": {
+    "text": "师傅按下去的时候，两个人都扭着头。照片上，一个朝左，一个朝右。",
+    "memory": "没有的小鸟",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": [
+     "p_ln_photo"
+    ]
+   },
+   "shirt": {
+    "text": "相片出来，两个人，一个领子。老师贴本子的时候，看了两遍。",
+    "memory": "一个领子",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": [
+     "p_ln_photo"
+    ]
+   },
+   "still": {
+    "text": "憋得眼泪都下来了。师傅说，照个相，怎么都哭了。",
+    "memory": "憋出来的眼泪",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": [
+     "p_ln_photo"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "一个照完就走了，一个还在等衬衫的扣子缝上。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ln_cut",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 7,
+  "where": "lane_barber",
+  "when": [
+   540,
+   1080
+  ],
+  "hint": "理发馆的三色柱转起来了。",
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "p_apart"
+   ],
+   "gap": [
+    1,
+    4
+   ]
+  },
+  "title": "找平",
+  "text": "学校查头发。一个花五毛坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。",
+  "options": [
+   {
+    "id": "free",
+    "text": "让师傅一块儿找平",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "mirror",
+    "text": "两面镜子对着照那道沟",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "hat",
+    "text": "剃完，合着戴一顶帽子",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "free": {
+    "text": "师傅说，剃一个是剃，剃两个也是剃。出门，两个后脑勺一样青。",
+    "memory": "一样青的后脑勺",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "mirror": {
+    "text": "镜子里头还有镜子，一道沟，照出来几十道。",
+    "memory": "几十道沟",
+    "bond": {
+     "sync": 5,
+     "close": 3
+    },
+    "flags": []
+   },
+   "hat": {
+    "text": "查头发那天，帽子在两个书包里倒了四回手。",
+    "memory": "倒手的帽子",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "推子嗡嗡响。一个在椅子上不敢回头，一个在门口摸着后脑勺走了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ln_bath",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 8,
+  "where": "lane_bath",
+  "when": [
+   660,
+   1200
+  ],
+  "hint": "澡堂门口的队排到了街上。",
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "p_apart"
+   ]
+  },
+  "title": "腊月二十八",
+  "text": "年根底下，家家都来澡堂。一个家里没有热水，一个家里的锅炉坏了。洗完出来，都在门帘底下晾头发。",
+  "options": [
+   {
+    "id": "freeze",
+    "text": "比谁的头发先冻住",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pear",
+    "text": "分一个冻梨",
+    "cost": 0.3,
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "dry",
+    "text": "头发干了再走",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "freeze": {
+    "text": "一起冻住的。拿手一掰，嘎巴响，两个人谁也不敢再碰。",
+    "memory": "冻住的头发",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "pear": {
+    "text": "梨是黑的，一咬一嘴冰水。脸红扑扑的，分不清是谁家的孩子。",
+    "memory": "黑的冻梨",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "dry": {
+    "text": "暖气边上烤着两个脑袋，冒着白气。看澡堂的大爷说，像两屉馒头。",
+    "memory": "两屉馒头",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个有车来接，一个裹上围巾跑了。门帘底下，剩两摊水。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ln_window",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 7,
+  "where": "lane_photo",
+  "when": [
+   540,
+   1200
+  ],
+  "hint": "照相馆的橱窗换了新相片。",
+  "requires": {
+   "minAge": 21,
+   "maxAge": 29,
+   "flags": [
+    "p_apart"
+   ],
+   "notFlags": [
+    "married_other",
+    "p_estranged"
+   ],
+   "minClose": 20
+  },
+  "title": "橱窗",
+  "text": "橱窗里换了张结婚照。玻璃一反光，外头站着的两张脸，正好落在那两张脸上。",
+  "options": [
+   {
+    "id": "hold",
+    "text": "都别动",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "name",
+    "text": "念底下的价钱",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "in",
+    "text": "进去照一张合影",
+    "cost": 3,
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "hold": {
+    "text": "站到一片云过来，玻璃暗了，人家的脸又成了人家的。",
+    "memory": "玻璃上的脸",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "name": {
+    "text": "念完，一个说贵，一个说不贵。说的是两回事，都没往下说。",
+    "memory": "橱窗底下的价钱",
+    "bond": {
+     "sync": 3,
+     "close": 5
+    },
+    "flags": []
+   },
+   "in": {
+    "text": "师傅说，往中间靠靠，再靠靠。照出来，当中还隔着一拳。",
+    "memory": "隔着一拳",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个往前凑了凑，一个往后退了一步。玻璃里头，就剩那一对了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pl_ln_negative",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 14,
+  "where": "lane_photo",
+  "when": [
+   540,
+   1080
+  ],
+  "hint": "照相馆门口摆着一筐底片。",
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "p_ln_photo"
+   ]
+  },
+  "title": "一块钱一张",
+  "text": "照相馆关张，底片一块钱一张。翻着一条，两个小脑袋挨着。",
+  "options": [
+   {
+    "id": "light",
+    "text": "举起来对着太阳看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "cut",
+    "text": "剪开，一人一张",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "joke",
+    "text": "问师傅怎么才卖一块",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "light": {
+    "text": "底片上头发是白的。跟现在一样。",
+    "memory": "白头发的底片",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   },
+   "cut": {
+    "text": "剪子到了跟前，又收起来了。轮着放，一家一个月。",
+    "memory": "没剪开的底片",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   },
+   "joke": {
+    "text": "老师傅说，两个脑袋，算你们一个的钱。",
+    "memory": "一个的钱",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个还在找眼镜，那条底片又混回筐里去了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
   "id": "pl_lb_table",
   "kind": "mirror",
   "stage": "childhood",
@@ -98226,7 +99591,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "a8e78c5a326e",
+ "version": "eadd58e37752",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -102716,6 +104081,258 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "photo_window",
+    "label": "看橱窗里的相片",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {
+     "charm": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "给橱窗里的人编名字。穿学士服的那个，两个人都说像自己。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "photo_take",
+    "label": "照一张相",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "老师傅喊一二三，你眨眼了。又喊一回，TA 笑了。洗出来那张，谁也没看镜头。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "haircut",
+    "label": "剪头发",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {
+     "charm": 0.25
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两把椅子挨着，围着一样的白布。镜子里对看一眼，都说对方剪秃了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_soak",
+    "label": "泡澡堂",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 9,
+     "energy": 6
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "男的左边女的右边，说好打三点的钟就出来。出来的时候，两个人的手指头都泡皱了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_tea",
+    "label": "躺椅上歇会儿",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "茶是最便宜的茶，续了四回水，喝到最后就剩热乎。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wedding_watch",
+    "label": "看人家办喜事",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人抢着两块喜糖，换着吃。新娘子上台阶踩了裙子，两个人一起替她吸了口气。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "feast",
+    "label": "坐下点一桌菜",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "hunger": 45,
+     "mood": 10
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "转盘转过来，鱼头对着 TA。TA 又转回去半圈，对着你。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dish_wash",
+    "label": "在后厨刷碗",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 55
+    },
+    "needs": {
+     "energy": -13,
+     "hunger": -6
+    },
+    "stats": {
+     "body": 0.25
+    },
+    "money": 3,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个刷一个冲，摞到比人高，谁先说话谁去端。门一开，前头的音乐漏进来半句。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "staff_meal",
+    "label": "跟后厨的人吃口热的",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      780,
+      900
+     ]
+    },
+    "needs": {
+     "hunger": 26,
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人一只汽水箱坐着，碗里是前头没动过的四喜丸子。四个，一人两个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "feed_chicken",
     "label": "喂鸡、捡鸡蛋",
     "minutes": 40,
@@ -104992,6 +106609,30 @@ var CONTENT: Content = {
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "lane",
+    "name": "老街",
+    "index": 25,
+    "top": 50000,
+    "width": 3400,
+    "floors": [
+     50760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "hotel",
+    "name": "河口饭店",
+    "index": 26,
+    "top": 52000,
+    "width": 3600,
+    "floors": [
+     52760
+    ],
+    "unlock": null,
+    "far": false
    }
   ],
   "zones": [
@@ -105492,6 +107133,102 @@ var CONTENT: Content = {
      1900,
      20360,
      900,
+     420
+    ]
+   },
+   {
+    "id": "hotel_door",
+    "name": "饭店门口",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     52360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "hotel_hall",
+    "name": "前厅",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     1000,
+     2500
+    ],
+    "rect": [
+     1000,
+     52360,
+     1500,
+     420
+    ]
+   },
+   {
+    "id": "hotel_kitchen",
+    "name": "后厨",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     2500,
+     3600
+    ],
+    "rect": [
+     2500,
+     52360,
+     1100,
+     420
+    ]
+   },
+   {
+    "id": "lane_photo",
+    "name": "照相馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     0,
+     1150
+    ],
+    "rect": [
+     0,
+     50360,
+     1150,
+     420
+    ]
+   },
+   {
+    "id": "lane_barber",
+    "name": "理发馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     1150,
+     2200
+    ],
+    "rect": [
+     1150,
+     50360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "lane_bath",
+    "name": "澡堂",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     2200,
+     3400
+    ],
+    "rect": [
+     2200,
+     50360,
+     1200,
      420
     ]
    },
@@ -107546,6 +109283,142 @@ var CONTENT: Content = {
      "ward_meal"
     ],
     "action": "duty"
+   },
+   {
+    "id": "hotel_steps",
+    "zone": "hotel_door",
+    "scene": "hotel",
+    "at": [
+     820,
+     52760
+    ],
+    "actions": [
+     "wedding_watch",
+     "chat"
+    ],
+    "action": "wedding_watch"
+   },
+   {
+    "id": "hotel_table_a",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     1240,
+     52760
+    ],
+    "actions": [
+     "feast"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_table_b",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     2140,
+     52760
+    ],
+    "actions": [
+     "feast",
+     "chat"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_sink",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3140,
+     52760
+    ],
+    "actions": [
+     "dish_wash"
+    ],
+    "action": "dish_wash"
+   },
+   {
+    "id": "hotel_corner",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3415,
+     52760
+    ],
+    "actions": [
+     "staff_meal",
+     "chat"
+    ],
+    "action": "staff_meal"
+   },
+   {
+    "id": "lane_window",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     262,
+     50760
+    ],
+    "actions": [
+     "photo_window",
+     "chat"
+    ],
+    "action": "photo_window"
+   },
+   {
+    "id": "lane_studio",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     815,
+     50760
+    ],
+    "actions": [
+     "photo_take"
+    ],
+    "action": "photo_take"
+   },
+   {
+    "id": "lane_chair",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     1580,
+     50760
+    ],
+    "actions": [
+     "haircut"
+    ],
+    "action": "haircut"
+   },
+   {
+    "id": "lane_wait",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     2075,
+     50760
+    ],
+    "actions": [
+     "read",
+     "chat"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "lane_couch",
+    "zone": "lane_bath",
+    "scene": "lane",
+    "at": [
+     2660,
+     50760
+    ],
+    "actions": [
+     "bath_soak",
+     "bath_tea"
+    ],
+    "action": "bath_soak"
    },
    {
     "id": "lib_step",
@@ -109760,6 +111633,66 @@ var CONTENT: Content = {
     "ride": 30
    },
    {
+    "id": "hotel.to_lane",
+    "scene": "hotel",
+    "at": [
+     60,
+     52760
+    ],
+    "to": "lane",
+    "arrive": [
+     3340,
+     50760
+    ],
+    "label": "回老街",
+    "ride": 0
+   },
+   {
+    "id": "hotel.to_station",
+    "scene": "hotel",
+    "at": [
+     300,
+     52760
+    ],
+    "to": "station",
+    "arrive": [
+     1080,
+     44760
+    ],
+    "label": "过马路去火车站",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_store",
+    "scene": "lane",
+    "at": [
+     60,
+     50760
+    ],
+    "to": "store",
+    "arrive": [
+     3340,
+     48760
+    ],
+    "label": "回百货大楼",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_hotel",
+    "scene": "lane",
+    "at": [
+     3340,
+     50760
+    ],
+    "to": "hotel",
+    "arrive": [
+     60,
+     52760
+    ],
+    "label": "去河口饭店",
+    "ride": 0
+   },
+   {
     "id": "library.to_street",
     "scene": "library",
     "at": [
@@ -109940,6 +111873,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "station.to_hotel",
+    "scene": "station",
+    "at": [
+     1080,
+     44760
+    ],
+    "to": "hotel",
+    "arrive": [
+     300,
+     52760
+    ],
+    "label": "过马路去河口饭店",
+    "ride": 0
+   },
+   {
     "id": "store.to_cinema",
     "scene": "store",
     "at": [
@@ -109952,6 +111900,21 @@ var CONTENT: Content = {
      38760
     ],
     "label": "过马路去电影院",
+    "ride": 0
+   },
+   {
+    "id": "store.to_lane",
+    "scene": "store",
+    "at": [
+     3340,
+     48760
+    ],
+    "to": "lane",
+    "arrive": [
+     60,
+     50760
+    ],
+    "label": "出后门去老街",
     "ride": 0
    },
    {
@@ -110258,7 +112221,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   50000
+   54000
   ],
   "spawn": {
    "qing": [

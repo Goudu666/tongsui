@@ -143,7 +143,7 @@ func _shell() -> void:
 	cyl("iron_dark", Vector3(2.12, ROOF + 0.38, -1.78), 0.18, 0.18, 0.04, 10)
 	cyl("metal_white", Vector3(13.2, ROOF + 0.08, -2.0), 0.14, 0.14, 0.48, 8)
 	# 外侧山墙与内隔墙（flat | landing）
-	bx("wall_pure", -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
+	bx(ns("wall_pure"), -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	bx("facade_new", 16.76, 17.0, 0.0, ROOF + 0.08, ZB - 0.25, ZF - 0.05)
 	# 分隔墙做成窄后垛 + 顶梁，既交代分区又不挡角色从屋里走去电梯间
 	bx("wall_pure", 12.26, 12.46, 0.0, CEIL, ZB - 0.22, -1.75)
@@ -176,7 +176,7 @@ func _flat_room() -> void:
 		bx("wood_light", 3.47, 3.53, 0.06, CEIL - 0.12, gz - 0.02, gz + 0.02)
 
 	# --- new_bed (1.6) ---
-	bx("linen_warm", 0.55, 2.75, 0.008, 0.02, -2.05, -0.35)  # 浅米床边毯
+	prop("rug", Vector3(1.75, 0.008, -0.42), 0.0, 0.95)
 	bx("wood_light", 0.72, 2.52, 0.0, 0.28, -2.55, -0.78)     # 床架
 	bx("linen_warm", 0.76, 2.48, 0.28, 0.48, -2.52, -0.82)    # 床垫
 	bx("sage_cloth", 0.75, 2.49, 0.47, 0.54, -1.78, -0.80)    # 鼠尾草绿薄被
@@ -188,9 +188,11 @@ func _flat_room() -> void:
 	bx("wood_light", 2.72, 3.1, 0.34, 0.46, -2.12, -2.09)
 	cyl("brass_old", Vector3(2.91, 0.5, -2.32), 0.06, 0.03, 0.14, 8)
 	cyl("bulb_new", Vector3(2.91, 0.64, -2.32), 0.09, 0.075, 0.16, 10)
-	bx("wood_light", 1.15, 2.1, 1.58, 2.28, ZB, ZB + 0.04)
-	bx("sky_blue", 1.22, 2.03, 1.65, 2.21, ZB + 0.035, ZB + 0.05)
-	bx("sage_cloth", 1.22, 2.03, 1.65, 1.88, ZB + 0.04, ZB + 0.056)
+	prop("wall_frames", Vector3(1.55, 1.95, ZB))
+	prop("aircon", Vector3(2.75, 2.9, ZB))
+	prop("curtain_l", Vector3(0.32, 2.72, ZB + 0.16))
+	prop("floor_lamp", Vector3(0.34, 0.0, -2.2))
+	prop("cat_sleep", Vector3(2.08, 0.54, -1.15), -0.3)
 
 	# --- 低调「老物件架子」（墙边 x = 3.92，架子常驻，木盒与旧摆件按传承状态显现）---
 	bx("wood_light", 3.68, 4.56, 1.62, 1.67, ZB, ZB + 0.3)
@@ -202,11 +204,19 @@ func _flat_room() -> void:
 	bx("linen_warm", 3.97, 4.27, 2.03, 2.37, ZB + 0.028, ZB + 0.038)
 
 	# --- 餐厨墙面背景与 new_table (5.1) ---
-	bx("furn_white", 3.9, 6.28, 0.0, 0.84, ZB, -2.18)
+	bx("furn_white", 3.9, 5.6, 0.0, 0.84, ZB, -2.18)
+	for dx: float in [3.9, 4.47, 5.03]:
+		bx("linen_warm", dx + 0.03, dx + 0.54, 0.06, 0.8, -2.18, -2.165)
+		bx("iron_dark", dx + 0.2, dx + 0.37, 0.7, 0.72, -2.165, -2.145)
 	bx("wall_tile_w", 3.9, 6.28, 0.84, 1.56, ZB, ZB + 0.03)
-	bx("slab_trim", 3.88, 6.3, 0.84, 0.88, ZB, -2.14)
+	bx("slab_trim", 3.88, 5.62, 0.84, 0.88, ZB, -2.14)
 	cyl("rail_steel", Vector3(4.5, 0.88, -2.46), 0.02, 0.015, 0.24, 6)
-	bx("furn_white", 4.82, 6.18, 2.05, 2.75, ZB, -2.3)
+	bx("furn_white", 4.72, 5.6, 2.05, 2.75, ZB, -2.3)
+	bx("iron_dark", 5.15, 5.17, 2.1, 2.7, -2.3, -2.295)
+	prop("fridge", Vector3(6.0, 0.0, -2.36))
+	prop("wall_kitchen", Vector3(5.0, 1.46, ZB + 0.03), 0.0, 0.78)
+	prop("rack_dishes", Vector3(5.12, 0.88, -2.42), 0.0, 0.95)
+	prop("stockpot", Vector3(4.16, 0.88, -2.4), 0.3, 0.9)
 	# 餐桌
 	bx("oak_floor", 4.32, 5.88, 0.72, 0.76, -1.78, -0.92)
 	for lx: float in [4.44, 5.76]:
@@ -253,6 +263,9 @@ func _flat_room() -> void:
 		var bkey2: String = ["book_b", "book_c", "book_a"][bi2 % 3]
 		bx(bkey2, bx1, bx1 + 0.11, 2.32, 2.6, -2.56, -2.38)
 
+	prop("pothos", Vector3(7.86, 2.32, -2.52), 0.0, 0.8)
+	prop("wall_clock", Vector3(6.1, 2.42, ZB))
+
 	# --- kid_new_desk (9.0) ---
 	bx("furn_white", 8.46, 9.52, 0.64, 0.68, -2.4, -1.78)
 	for kx: float in [8.54, 9.44]:
@@ -260,6 +273,7 @@ func _flat_room() -> void:
 	bx("sky_blue", 8.8, 9.18, 0.36, 0.4, -1.68, -1.36)
 	bx("sky_blue", 8.8, 9.18, 0.4, 0.72, -1.4, -1.35)
 	cyl("iron_dark", Vector3(8.99, 0.0, -1.52), 0.025, 0.025, 0.36, 6)
+	prop("kid_toys", Vector3(8.95, 0.008, -0.88), 0.0, 0.95)
 	# 孩子桌上的绘本与笔筒 + 软木便签板
 	bx("book_c", 8.62, 8.88, 0.68, 0.74, -2.26, -2.02)
 	cyl("sky_blue", Vector3(9.3, 0.68, -2.22), 0.04, 0.045, 0.11, 8)
@@ -280,22 +294,10 @@ func _flat_room() -> void:
 	for rx: float in [10.4, 11.0, 11.6]:
 		bx("rail_steel", rx - 0.02, rx + 0.02, 0.18, 1.04, ZB - 0.06, ZB + 0.02)
 	# 花盆与阳台常青盆栽（10.6 附近摆得生机盎然）
-	var pots: Array = [
-		[10.22, -2.28, 0.16, 0.28, "pot_terra", 0.48],
-		[10.68, -2.32, 0.19, 0.34, "pot_white", 0.62],
-		[11.35, -2.24, 0.15, 0.24, "pot_terra", 0.38],
-		[11.88, -2.28, 0.18, 0.36, "pot_white", 0.72],
-	]
-	for p: Array in pots:
-		var px: float = float(p[0])
-		var pz: float = float(p[1])
-		var pr: float = float(p[2])
-		var ph: float = float(p[3])
-		var pk: String = str(p[4])
-		var lh: float = float(p[5])
-		cyl(pk, Vector3(px, 0.03, pz), pr * 0.78, pr, ph, 10)
-		cyl("leaf_indoor", Vector3(px, 0.03 + ph, pz), pr * 0.68, pr * 0.95, lh * 0.45, 8)
-		cyl("leaf_indoor", Vector3(px + 0.04, 0.03 + ph + lh * 0.32, pz - 0.03), pr * 0.56, pr * 0.22, lh * 0.55, 8)
+	prop("monstera", Vector3(10.3, 0.03, -2.3))
+	prop("snake_plant", Vector3(11.95, 0.03, -2.3))
+	prop("laundry_rack", Vector3(11.12, 0.03, -1.75), 0.0, 0.95)
+	prop("pots_row", Vector3(11.1, 0.03, -2.42), 0.0, 0.9)
 	# 小绿水壶
 	cyl("sage_cloth", Vector3(11.02, 0.03, -2.18), 0.085, 0.07, 0.18, 8)
 	tube("sage_cloth", PackedVector3Array([Vector3(11.09, 0.1, -2.18), Vector3(11.22, 0.22, -2.18)]), 0.014, 5)
@@ -384,11 +386,9 @@ func _landing_hall() -> void:
 		var hx: float = dx + 0.32 if dx < 14.6 else dx - 0.32
 		bx("rail_steel", hx - 0.045, hx + 0.045, 1.02, 1.05, ZB + 0.08, ZB + 0.13)
 		cyl("rail_steel", Vector3(dx, 1.58, ZB + 0.08), 0.018, 0.018, 0.018, 6)
-	# 走廊尽角一盆简约虎皮兰
-	cyl("pot_white", Vector3(16.52, 0.008, -2.28), 0.14, 0.17, 0.34, 10)
-	for li: int in 4:
-		var lx: float = 16.46 + float(li) * 0.04
-		bc("leaf_indoor", Vector3(lx, 0.56, -2.28), Vector3(0.05, 0.46 + float(li % 2) * 0.1, 0.02), float(li) * 0.5)
+	# 走廊尽角一盆虎皮兰，门边两只还没拆的箱子
+	prop("snake_plant", Vector3(15.52, 0.008, -2.35), 0.0, 0.8)
+	prop("boxes", Vector3(12.86, 0.008, -1.95), 0.0, 0.62)
 
 
 # ======================================================================
@@ -421,6 +421,10 @@ func _garden_area() -> void:
 		var sz: float = -1.52 + float(sy) * 0.13
 		bx("wood_light", bx0, bx1, 0.43, 0.47, sz - 0.04, sz + 0.04)
 	bx("wood_light", bx0, bx1, 0.64, 0.8, -1.56, -1.52)
+	prop("bicycle", Vector3(18.0, 0.0, -1.55), 0.06)
+	prop("chess_table", Vector3(19.5, 0.0, -1.0))
+	prop("cat_sit", Vector3(22.8, 0.0, -1.25), -0.4)
+	prop("scooter", Vector3(25.6, 0.0, -1.5), PI - 0.08)
 	# kid_garden (24.5) 旁低矮跳石圆砖
 	for si: int in 3:
 		cyl("slab_trim", Vector3(24.0 + float(si) * 0.55, 0.0, -1.25 - float(si % 2) * 0.16), 0.22, 0.22, 0.024, 10)
@@ -557,14 +561,14 @@ func _opposite_bank_eras() -> void:
 
 func _add_lamps() -> void:
 	# 刚好 8 盏灯，兼容渲染器零超限
-	_add_lamp(Vector3(1.9, 2.55, -1.2), Color(1.0, 0.85, 0.64), 6.5, 1.35, 0.25)
-	_add_lamp(Vector3(5.1, 2.15, -1.3), Color(1.0, 0.82, 0.56), 6.5, 1.55, 0.35)
-	_add_lamp(Vector3(7.45, 2.0, -1.55), Color(1.0, 0.84, 0.6), 6.5, 1.45, 0.30)
-	_add_lamp(Vector3(11.0, 2.8, -1.2), Color(0.95, 0.92, 0.86), 5.5, 1.05, 0.15)
-	_add_lamp(Vector3(14.6, 3.15, -1.1), Color(0.96, 0.95, 0.92), 6.8, 1.40, 0.45)
-	_add_lamp(Vector3(20.1, 2.38, -1.25), Color(1.0, 0.78, 0.48), 7.5, 1.55, 0.0)
-	_add_lamp(Vector3(23.0, 2.38, -1.25), Color(1.0, 0.78, 0.48), 7.5, 1.55, 0.0)
-	_add_lamp(Vector3(26.82, 2.65, -1.3), Color(1.0, 0.80, 0.52), 7.0, 1.45, 0.0)
+	_add_lamp(Vector3(1.9, 2.55, -1.2), Color(1.0, 0.85, 0.64), 4.3, 1.35, 0.25)
+	_add_lamp(Vector3(5.1, 2.15, -1.3), Color(1.0, 0.82, 0.56), 4.3, 1.55, 0.35)
+	_add_lamp(Vector3(7.45, 2.0, -1.55), Color(1.0, 0.84, 0.6), 4.3, 1.45, 0.30)
+	_add_lamp(Vector3(11.0, 2.8, -1.2), Color(0.95, 0.92, 0.86), 3.6, 1.05, 0.15)
+	_add_lamp(Vector3(14.6, 3.15, -1.1), Color(0.96, 0.95, 0.92), 4.5, 1.40, 0.45)
+	_add_lamp(Vector3(20.1, 2.38, -1.25), Color(1.0, 0.78, 0.48), 5.0, 1.55, 0.0)
+	_add_lamp(Vector3(23.0, 2.38, -1.25), Color(1.0, 0.78, 0.48), 5.0, 1.55, 0.0)
+	_add_lamp(Vector3(26.82, 2.65, -1.3), Color(1.0, 0.80, 0.52), 4.6, 1.45, 0.0)
 
 
 func _quiet_shadows(n: Node) -> void:

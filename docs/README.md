@@ -54,6 +54,7 @@
 | [AUDIO.md](AUDIO.md) | 做声音的人 | 声音设计、每个声音什么时候响、怎么加新声音 |
 | [collab/ART_BIBLE_ANIME.md](collab/ART_BIBLE_ANIME.md) | 做美术的人 | 日漫 3D 舞台和青梅孔版界面怎么放在一起不打架 |
 | [ART_DIRECTION.md](ART_DIRECTION.md) | 所有动画面的人 | 画风总纲：墨、纸、青梅两枚专色；影子、线、人、光、界面各怎么画 |
+| [STAGE3D.md](STAGE3D.md) | 动 3D 场景的人 | 光和料的约定、Blender 道具怎么做怎么摆、新开一张图要改哪几处 |
 | [../tools/art/README.md](../tools/art/README.md) | 做美术的人 | 美术生成器：孔版套色怎么「印」出来 |
 | [../tools/audio/README.md](../tools/audio/README.md) | 做声音的人 | 声音怎么合成 |
 

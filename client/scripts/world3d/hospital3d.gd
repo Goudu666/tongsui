@@ -129,7 +129,7 @@ func _shell() -> void:
 	bx("slab_hosp", -0.25, W + 0.25, ROOF, ROOF + 0.08, ZB - 0.32, ZF + 0.05)
 	bx("slab_hosp", -0.22, W + 0.22, ROOF + 0.08, ROOF + 0.38, ZB - 0.3, ZB - 0.1)
 	# 左右外山墙
-	bx("hosp_wall", -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
+	bx(ns("hosp_wall"), -0.22, 0.0, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	bx("hosp_wall_warm", W, W + 0.22, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	# 区域分隔短垛与过梁（保留前侧通透走道，绝不遮挡人物）
 	for dx: float in [9.5, 19.0]:
@@ -168,10 +168,11 @@ func _lobby() -> void:
 	bx("sign_green", 2.52, 3.88, 2.02, 2.34, -2.08, -2.02)
 	_label("→ 坐车回家", Vector3(3.2, 2.18, -2.0), 0.0045, Color("#f4f6f2"))
 	_lobby_bench(1.95, 3.65, -1.62)
-	# 门诊须知公告牌
-	bx("alu_frame", 2.05, 3.25, 1.48, 2.32, ZB, ZB + 0.03)
-	bx("paper", 2.11, 3.19, 1.54, 2.26, ZB + 0.025, ZB + 0.038)
-	_label("门诊须知", Vector3(2.65, 2.1, ZB + 0.05), 0.0036, Color("#2c6b56"))
+	# 宣传栏、饮水机、绿植
+	prop("notice_board", Vector3(2.66, 2.2, ZB), 0.0, 0.92)
+	prop("water_cooler", Vector3(3.74, 0.0, -2.4))
+	prop("snake_plant", Vector3(1.8, 0.0, -2.36), 0.0, 1.1)
+	prop("monstera", Vector3(9.12, 0.0, -2.3), 0.4, 0.95)
 
 	# 玻璃挂号窗口（hosp_queue = 5.2，横跨 4.1..8.15）
 	bx("hosp_tile", 4.05, 8.18, 0.0, 1.02, -2.18, -1.92)
@@ -257,15 +258,12 @@ func _ward_hall() -> void:
 	bx("wood_bench", 9.65, 16.45, 0.88, 0.94, ZB + 0.03, ZB + 0.09)
 	bx("steel_hosp", 9.65, 16.45, 1.31, 1.35, ZB + 0.01, ZB + 0.035)
 	# 两张走廊长椅（给 nurse = 14.6、porter = 10.9 留足走道）
-	_lobby_bench(10.05, 11.4, -1.68)
-	_lobby_bench(13.25, 14.55, -1.68)
-	# 轻巧不锈钢医用推车（静靠后侧）
-	bx("trolley_top", 10.7, 11.35, 0.72, 0.76, -2.38, -1.98)
-	bx("trolley_top", 10.7, 11.35, 0.26, 0.3, -2.38, -1.98)
-	for lx: float in [10.74, 11.31]:
-		for lz: float in [-2.34, -2.02]:
-			bx("steel_hosp", lx - 0.018, lx + 0.018, 0.0, 0.76, lz - 0.018, lz + 0.018)
-	cyl("sheet_white", Vector3(10.95, 0.76, -2.18), 0.1, 0.11, 0.12, 8)
+	_lobby_bench(10.75, 11.6, -1.68)
+	_lobby_bench(13.35, 14.3, -1.68)
+	prop("vending", Vector3(10.16, 0.0, -2.3))
+	prop("wheelchair", Vector3(14.92, 0.0, -1.85), 0.12)
+	prop("med_cart", Vector3(12.96, 0.0, -1.95))
+	prop("notice_board", Vector3(11.05, 2.1, ZB + 0.02), 0.0, 0.62)
 	# 两扇病房木门与门牌号「301」「302」
 	var doors: Array = [[12.15, "301"], [15.62, "302"]]
 	for d: Array in doors:
@@ -278,8 +276,7 @@ func _ward_hall() -> void:
 		_label(str(d[1]), Vector3(dx, 2.48, ZB + 0.075), 0.0044, Color("#f4f6f2"))
 	# 消防栓箱与圆挂钟
 	bx("red_cross", 13.72, 14.12, 0.96, 1.56, ZB, ZB + 0.08)
-	cyl("alu_frame", Vector3(14.6, 2.75, ZB + 0.02), 0.22, 0.22, 0.04, 14)
-	cyl("paper", Vector3(14.6, 2.75, ZB + 0.055), 0.19, 0.19, 0.015, 14)
+	prop("wall_clock", Vector3(13.95, 2.62, ZB), 0.0, 1.15)
 
 	# --- 开水房（16.5..18.9，白瓷砖壁面 + 不锈钢热水箱 + 白气）---
 	bx("hosp_tile", 16.5, 18.9, 0.0, CEIL, ZB - 0.22, ZB)
@@ -344,20 +341,12 @@ func _ward() -> void:
 	# 两道淡蓝隔帘轨道与垂挂隔帘（微收拢不挡人）
 	for cx: float in [21.95, 25.45]:
 		tube("steel_hosp", PackedVector3Array([Vector3(cx, 2.86, -2.68), Vector3(cx, 2.86, -0.78)]), 0.015, 6)
-		bx("curtain_blue", cx - 0.025, cx + 0.025, 0.56, 2.84, -2.66, -1.86)
-		bx("curtain_blue", cx - 0.03, cx + 0.03, 0.54, 2.84, -2.68, -2.42)
-	# 床头输液架（静立于二床旁）
-	cyl("steel_hosp", Vector3(24.92, 0.0, -2.18), 0.02, 0.015, 1.98, 6)
-	bx("steel_hosp", 24.78, 25.06, 0.02, 0.05, -2.2, -2.16)
-	bx("glass_hosp", 24.84, 24.92, 1.72, 1.88, -2.22, -2.14)
-
-	# 床头小柜与橘子、搪瓷杯
-	for lx: float in [21.25, 24.88]:
-		bx("trolley_top", lx - 0.22, lx + 0.22, 0.0, 0.68, -2.62, -2.16)
-		bx("wood_bench", lx - 0.2, lx + 0.2, 0.44, 0.64, -2.16, -2.14)
-	cyl("sheet_white", Vector3(21.2, 0.68, -2.35), 0.045, 0.048, 0.1, 8)
-	cyl("fruit_orange", Vector3(24.86, 0.68, -2.32), 0.045, 0.038, 0.068, 8)
-	cyl("fruit_orange", Vector3(24.95, 0.68, -2.28), 0.042, 0.036, 0.062, 8)
+		prop("curtain_mint", Vector3(cx, 2.84, -1.98), PI / 2.0, 0.98)
+	# 床头：输液架、花、苹果、暖壶
+	prop("iv_stand", Vector3(23.66, 0.0, -2.2))
+	prop("flowers_table", Vector3(24.94, 0.0, -2.36))
+	prop("flowers_table", Vector3(21.28, 0.0, -2.36), 0.0, 0.94)
+	prop("med_cart", Vector3(25.9, 0.0, -2.3), 0.0, 0.85)
 	# 二床正上方的暖黄小壁灯（柔和照亮陪床折叠椅）
 	bx("alu_frame", 23.8, 24.55, 2.02, 2.1, ZB, ZB + 0.08)
 	bx("bulb_warm", 23.86, 24.49, 1.99, 2.03, ZB + 0.01, ZB + 0.07)
@@ -367,14 +356,8 @@ func _ward() -> void:
 
 
 func _hospital_bed(cx: float) -> void:
-	# 白色铁管床架与床头/床尾护栏
-	bx("steel_hosp", cx - 0.46, cx + 0.46, 0.0, 0.92, -2.62, -2.56)
-	bx("steel_hosp", cx - 0.46, cx + 0.46, 0.0, 0.68, -0.94, -0.88)
-	bx("alu_frame", cx - 0.44, cx + 0.44, 0.36, 0.44, -2.58, -0.9)
-	# 床垫、白床单、淡蓝被子、略垫高的白枕
-	bx("sheet_white", cx - 0.42, cx + 0.42, 0.44, 0.62, -2.54, -0.94)
-	bx("blanket_pale", cx - 0.43, cx + 0.43, 0.56, 0.66, -1.98, -0.94)
-	bc("sheet_white", Vector3(cx, 0.68, -2.28), Vector3(0.56, 0.14, 0.34), 0.0, deg_to_rad(14.0))
+	# 床头朝墙，摇起来一截
+	prop("hospital_bed", Vector3(cx, 0.0, -1.68), PI / 2.0, 0.95)
 
 
 func _escort_folding_chair(cx: float, cz: float) -> void:
@@ -705,14 +688,14 @@ func set_season(season: String) -> void:
 
 func _add_lamps() -> void:
 	# 严格 8 盏灯
-	_add_lamp(Vector3(1.8, 3.1, -1.1), Color(0.95, 0.98, 0.96), 6.8, 1.35, 0.35)
-	_add_lamp(Vector3(5.8, 2.8, -1.4), Color(0.98, 0.96, 0.90), 7.5, 1.55, 0.50)
-	_add_lamp(Vector3(8.5, 3.1, -1.1), Color(0.94, 0.97, 0.95), 6.0, 1.20, 0.30)
-	_add_lamp(Vector3(11.8, 3.1, -1.1), Color(0.93, 0.98, 0.94), 6.8, 1.35, 0.45)
-	_add_lamp(Vector3(15.0, 3.1, -1.1), Color(0.93, 0.98, 0.94), 6.8, 1.35, 0.45)
-	_add_lamp(Vector3(17.85, 2.55, -1.75), Color(1.0, 0.88, 0.68), 5.8, 1.30, 0.40)
-	_add_lamp(Vector3(23.5, 2.05, -1.6), Color(1.0, 0.84, 0.58), 6.5, 1.65, 0.25)
-	_add_lamp(Vector3(25.9, 3.1, -1.1), Color(0.94, 0.97, 1.0), 6.8, 1.25, 0.30)
+	_add_lamp(Vector3(1.8, 3.1, -1.1), Color(0.78, 0.92, 0.84), 4.5, 1.35, 0.35)
+	_add_lamp(Vector3(5.8, 2.8, -1.4), Color(0.98, 0.96, 0.90), 5.0, 1.55, 0.50)
+	_add_lamp(Vector3(8.5, 3.1, -1.1), Color(0.78, 0.92, 0.84), 4.0, 1.20, 0.30)
+	_add_lamp(Vector3(11.8, 3.1, -1.1), Color(0.78, 0.92, 0.84), 4.5, 1.35, 0.45)
+	_add_lamp(Vector3(15.0, 3.1, -1.1), Color(0.78, 0.92, 0.84), 4.5, 1.35, 0.45)
+	_add_lamp(Vector3(17.85, 2.55, -1.75), Color(1.0, 0.88, 0.68), 3.8, 1.30, 0.40)
+	_add_lamp(Vector3(23.5, 2.05, -1.6), Color(1.0, 0.84, 0.58), 4.3, 1.65, 0.25)
+	_add_lamp(Vector3(25.9, 3.1, -1.1), Color(0.78, 0.92, 0.84), 4.5, 1.25, 0.30)
 
 
 func _quiet_shadows(n: Node) -> void:

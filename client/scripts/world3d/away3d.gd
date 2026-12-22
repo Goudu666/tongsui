@@ -45,6 +45,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_skyline()
 	_trees_and_planters()
 	_street_lamps()
+	_props()
 	_commit(self)
 	_era_layers()
 	_viaduct_and_train()
@@ -53,6 +54,21 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_seasonal_props()
 	set_look(look)
 	set_season(season)
+
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("suitcase", Vector3(4.2, 0, -1.0), 0.2)
+	prop("suitcase", Vector3(4.75, 0, -1.15), -0.15, 0.8)
+	prop("trash_bins", Vector3(6.5, 0, -1.3))
+	prop("bicycle", Vector3(13.0, 0, -1.0), 0.05)
+	prop("bicycle", Vector3(13.8, 0, -1.2), -0.05)
+	prop("crates", Vector3(17.4, 0, -1.0))
+	prop("scooter", Vector3(21.3, 0, -0.9), 3.2)
+	prop("vending", Vector3(24.2, 0, -1.4))
+	prop("trash_bins", Vector3(25.5, 0, -1.3))
+	prop("boxes", Vector3(33.4, 0, -1.2))
+	prop("trike", Vector3(36.6, 0, -1.1))
 
 
 func _materials() -> void:

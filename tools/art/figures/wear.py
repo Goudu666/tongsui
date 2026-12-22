@@ -54,11 +54,20 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
 
 
 # ---------------------------------------------------------------- 上身
-def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None):
+def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None, high=False):
+    """外套里头那件。胸口顺着锁骨接到脖子上，不留一道平台；high 是高领（一直包上脖子，外头再套 band），不然按圆领剪开。"""
     b = g.b
     t = b.torso(lambda v: ease)
-    f = lambda P: np.maximum(np.maximum(t(P), P[:, 1] - b.y(top)), b.y(bottom) - P[:, 1])
-    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.03), slot, "torso", 900, 0.006, line=0.7, pat=pat)
+    nk = b.neck()
+    body = lambda P: smin(t(P), nk(P) - 0.0045, 0.028)
+    if high:
+        shut = lambda P: P[:, 1] - b.neck_p[1] - 0.012 * b.H
+    else:
+        hole = neckline(b, 0.20, -0.30)
+        shut = lambda P: -hole(P)
+    f = lambda P: np.maximum(np.maximum(body(P), shut(P)), b.y(bottom) - P[:, 1])
+    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.10), slot, "torso", 1100, 0.006, line=0.7, pat=pat)
+    b.under = body
     return t
 
 
@@ -67,8 +76,9 @@ def knit(pitch=0.0125):
     return lambda v: 100 + np.arctan2(v[:, 0], v[:, 2] + 0.06) * 0.13 / pitch
 
 
-def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
-    """一件外套的实心体：身子 + 两只袖子。hem 是下摆在躯干上的高度（0 是胯）。"""
+def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030, shut=False):
+    """一件外套的实心体：身子 + 两只袖子。hem 是下摆在躯干上的高度（0 是胯）。
+    shut：扣着穿的衬衫、套头衫，布一直接到脖子根，领子才贴得住（孩子的脖子根靠后，一律接上）。"""
     if keys is None and hem < 0.0:
         # 下摆盖过胯：躯干自己在裆那儿收窄，衣服不收
         p = b.hips
@@ -78,7 +88,7 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
     arms = [b.arm(n, sleeve) for n in "lr"]
     nk = b.neck()
     # 从颈根斜到肩头的一条：肩线是一道直斜坡，不是两个球
-    pads = [cone(V(sg * b.hr * 0.30, b.sh_y + 0.020 * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
+    pads = [cone(V(sg * b.hr * 0.30, b.sh_y + (0.009 if shut and b.girl else 0.020) * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
 
     def f(P):
         d = np.maximum(tor(P), b.y(hem) - P[:, 1])      # 只裁身子，短外套的袖子还是长的
@@ -86,9 +96,11 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
         d = smin(d, arm, k)
         for q in pads:
             d = smin(d, q(P), 0.035)
-        if b.kid:
-            # 孩子的脖子根往后靠，布要把它包住，不然后颈下面露一块肉
-            d = smin(d, np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H), 0.018)
+        # 脖子根往后靠，布要把它包住，不然后领底下露一条肉。敞着穿的只包后半圈
+        root = np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H)
+        if not (b.kid or shut):
+            root = np.maximum(root, P[:, 2] - b.neck_p[2] + 0.01)
+        d = smin(d, root, 0.018)
         return d
     return f
 
@@ -115,20 +127,20 @@ LOOSE = [[-0.06, 1.1], [0.10, 1.72, 1.12], [0.5, 1.72, 1.12], [0.95, 1.58, 1.10]
 SHORT = [[-0.06, 1.05], [0.10, 1.66, 1.12], [0.45, 1.80, 1.12], [0.62, 1.86, 1.14]]
 
 
-def neck_edge(b, scoop, sn, cs, r):
-    """领窝那只漏斗的高度。sn cs 是绕脖子的方向（cs 1 是正前），r 离脖子轴多远。"""
+def neck_edge(b, scoop, sn, cs, r, nape=0.16):
+    """领窝那只漏斗的高度。sn cs 是绕脖子的方向（cs 1 是正前），r 离脖子轴多远，nape 后颈抬多高（穿在里头的压低，别从外套领子里顶出来）。"""
     front, back = np.clip(cs, 0, 1), np.clip(-cs, 0, 1)
-    return b.neck_p[1] + b.hr * (-scoop * front - 0.05 * np.abs(sn) + 0.16 * back) + 1.05 * np.maximum(r - b.hr * 0.46, 0)
+    return b.neck_p[1] + b.hr * (-scoop * front - 0.05 * np.abs(sn) + nape * back) + 1.05 * np.maximum(r - b.hr * 0.46, 0)
 
 
-def neckline(b, scoop):
+def neckline(b, scoop, nape=0.16):
     """领窝：绕着脖子斜着削掉一圈（漏斗形），前头比后头多削一点。领线因此是弯的，也不会在肩头留下两个尖。"""
     c = b.neck_p
 
     def f(P):
         d = P[:, [0, 2]] - c[[0, 2]]
         r = np.maximum(np.linalg.norm(d, axis=1), 1e-4)
-        return np.maximum(neck_edge(b, scoop, d[:, 0] / r, d[:, 1] / r, r) - P[:, 1], r - b.hr)
+        return np.maximum(neck_edge(b, scoop, d[:, 0] / r, d[:, 1] / r, r, nape) - P[:, 1], r - b.hr)
     return f
 
 

@@ -19,7 +19,7 @@ LOOKS = {
                       pal=dict(top="#93304A", trim="#8A2A43", inner="#F1EADB", bottom="#3B3F52", extra="#D8CDB6", extra2="#A8324A", metal="#C9A45C", ink="#1E1A20", shoes="#4A2E26", sole="#1F181A", socks="#26222B", stripe="#D4263C"),
                       weave=dict(top="wool", trim="wool", inner="knit", bottom="check", shoes="leather", metal="leather", stripe="leather")),
     "qing_young": dict(hair=G.boy_tousled, fit=.922, wear=W.boy_new, shade=INK2, side=4096,
-                       pal=dict(top="#566E8E", trim="#516885", accent="#6A8A82", inner="#F0EADC", bottom="#4A3F3C", extra="#7A6A60", metal="#B98A56", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", leather="#4A4146", shoes="#EDE8DC", sole="#F1ECE0"),
+                       pal=dict(top="#566E8E", trim="#516885", accent="#6A8A82", inner="#F0EADC", bottom="#574A42", extra="#7A6A60", metal="#B98A56", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", leather="#4A4146", shoes="#EDE8DC", sole="#F1ECE0"),
                        weave=dict(top="denim", trim="denim", accent="knit", bottom="cord", extra="cord", metal="leather", leather="leather", ink="plain")),
     "mei_middle": dict(hair=partial(G.girl_bun, brow=9), wear=W.girl_middle, shade=dict(base="#352120", root="#1A1013", tip="#4C2E28", glow="#6A3E30", shine="#A09590"),
                        pal=dict(top="#B89468", trim="#A8845A", accent="#A8324A", bottom="#35313C", shoes="#3A2226", sole="#1C1719"),

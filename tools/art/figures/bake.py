@@ -8,6 +8,8 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.sparse import coo_matrix, identity
+from scipy.sparse.linalg import factorized
 
 import drape as D
 from drape import unit
@@ -132,7 +134,36 @@ def thin(name):
         return 0.0
     if name.startswith(("collar", "shirtcollar")):  # 领尖描粗了会戳出一根黑刺
         return .5
-    return .4 if name.startswith(("zip_", "sleevebtn", "hairpin", "belt_wire", "belt_buckle", "belt_tongue")) else 1.0
+    return .4 if name.startswith(("zip_", "shoesole", "shoeline", "sleevebtn", "hairpin", "belt_wire", "belt_buckle", "belt_tongue")) else 1.0
+
+
+def grain(X):
+    """布纹（grain line）：真衣服的经线是竖着的，到肩上翻过去；网格的圈绕着领口走，照圈铺，斜纹会绕成唱片。
+    每一点先说好竖纹朝哪、横纹朝哪，再解一张最贴合的米数。正中竖线是零，往两边数；身前身后在侧缝对折。"""
+    nv, nu = X.shape[:2]
+    n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0))
+    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
+    if (n * (X - X.mean(1, keepdims=True))).sum() < 0:
+        n = -n
+    n = gaussian_filter1d(gaussian_filter1d(n, 5, axis=0, mode="nearest"), 5, axis=1, mode="nearest")
+    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
+    f = np.where(n[..., 2:] >= 0, 1.0, -1.0)
+    g = np.array([0, -1.0, 0]) + f * np.array([0, 0, .25])
+    g = g - n * (g * n).sum(-1, keepdims=True)
+    g /= np.linalg.norm(g, axis=-1, keepdims=True) + 1e-12
+    t = f * np.cross(n, g)
+    ids = np.arange(nv * nu).reshape(nv, nu)
+    i, j = np.concatenate([ids[:, :-1].ravel(), ids[:-1].ravel()]), np.concatenate([ids[:, 1:].ravel(), ids[1:].ravel()])
+    P, e = X.reshape(-1, 3), np.arange(len(i))
+    d = P[j] - P[i]
+    w = 1 / (np.linalg.norm(d, axis=1) + 1e-4)
+    A = coo_matrix((np.concatenate([-w, w]), (np.concatenate([e, e]), np.concatenate([i, j]))), (len(e), nv * nu)).tocsr()
+    out = []
+    solve = factorized((A.T @ A + identity(nv * nu) * 1e-3).tocsc())
+    for q in (t, g):
+        q = q.reshape(-1, 3)
+        out.append(solve(A.T @ (w * (d * (q[i] + q[j]) / 2).sum(1))))
+    return np.stack(out, -1).reshape(nv, nu, 2)
 
 
 def bake(pieces, body, path, side=2048):
@@ -144,7 +175,7 @@ def bake(pieces, body, path, side=2048):
         if p.get("flip") is None:
             if ((X - C) * N).sum() < 0:
                 N = -N
-        else:
+        elif p["flip"] != "keep":  # keep：裁的时候朝向已经对了（鞋带在胸口底下，照胸口量是反的）
             out = X - np.asarray(body["J"]["chest"])
             if (out * N).sum() < 0:
                 N = -N
@@ -201,10 +232,8 @@ def bake(pieces, body, path, side=2048):
         m["tan"].append(T.reshape(-1, 3))
         gu, gv = np.meshgrid(c / (nu - 1), r / (nv - 1))
         m["uv"].append(np.stack([(x0 + .5 + gu * (w - 1)) / side, (y0 + .5 + gv * (h - 1)) / side], -1).reshape(-1, 2))
-        if p.get("true"):  # 每一圈按自己的长短量，从后中往两边：一整件按一圈量，到肩头布纹会扯成一把放射的毛
-            run = np.concatenate([np.zeros((nv, 1)), np.cumsum(np.linalg.norm(np.diff(X, axis=1), axis=-1), axis=1)], 1)
-            run -= run[:, [nu // 2]] - um[nu // 2]
-            m["uv2"].append(np.stack([gaussian_filter1d(run, 4, axis=0)[np.ix_(r, c)], np.repeat(vm[r][:, None], Q, 1)], -1).reshape(-1, 2))
+        if p.get("true"):  # 布纹竖着走，不跟着网格的圈绕领口
+            m["uv2"].append(grain(X)[np.ix_(r, c)].reshape(-1, 2))
         else:
             m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
         hang = p["hang"](lo.reshape(-1, 3)) if "hang" in p else np.zeros(R * Q)

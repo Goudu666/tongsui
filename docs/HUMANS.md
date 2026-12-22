@@ -2,6 +2,8 @@
 
 [`CHARACTERS.md`](CHARACTERS.md) 讲的是头一套人（日漫脸、描边）。这一篇讲第二套：同一条街上的人，照真人的比例和皮肤来做。画风的规矩仍在 [`ART_DIRECTION.md`](ART_DIRECTION.md)。
 
+> 12-22 起脸改走日漫的画法，见 [`CHARACTERS_ANIME.md`](CHARACTERS_ANIME.md)：青年两人已经换掉，这里讲的身子、骨架仍在用。
+
 头发和衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，表情和动作在 [`MOTION.md`](MOTION.md)。
 
 ## 1. 一条命令

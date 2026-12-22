@@ -1,6 +1,7 @@
 """捏日漫脸的人：python3 tools/art/anime/make.py [名字 ...] --out 目录 [--wear 目录] [--game]
 
 --wear 是做好的头发衣服（tools/art/figures/dress.py 出的）：删掉衣服盖住的皮肤，刘海的影子也按它画。
+--form 把整个身子另存一份 npz 当衣架（dress.py 的 --body），童年、少年的模型里没有身子，做衣服得靠它。
 --game 再把头发衣服和贴图一起收进输出目录（不给 --out 就是 client/art3d/humans），贴图转 webp。
 
 头是 head.py 捏的（VRoid 的 CC0 样例头），脖子以下、手、骨架还是 tools/art/human 那副身子；接缝在脖子根，藏在领口里。
@@ -88,7 +89,7 @@ def worn(path, at):
     return acc(p["attributes"]["POSITION"]).reshape(-1, 3).astype(float) + at, acc(p["indices"]).reshape(-1, 3).astype(int)
 
 
-def make(name, out, wear=None, size=2048, hair=None):
+def make(name, out, wear=None, size=2048, hair=None, form=None):
     t0 = time.time()
     c = cast.CAST[name]
     # ---- 身子 ----
@@ -98,6 +99,10 @@ def make(name, out, wear=None, size=2048, hair=None):
     w = body.weights()
     v, J, _ = body.drop_arms(big(raw) * k, w)
     reg = body.regions()
+    whole = body.Surf(body.F[reg["skin"]], body.FT[reg["skin"]], 0)
+    if hc.get("minor"):                               # 未成年人不出身子：只留露在衣服外头的脖子、手、小臂、小腿
+        d = np.array(body.ORDER)[np.argmax(w[body.F[reg["skin"]]].sum(1), 1)]
+        reg["skin"] = reg["skin"][[n.split("_")[0] in human.SHOWN for n in d]]
     S = body.Surf(body.F[reg["skin"]], body.FT[reg["skin"]], 0)
     bp, bn, bt = S.at(v), S.normals(v), S.t.copy()
     bw = S.weights(w)
@@ -230,6 +235,9 @@ def make(name, out, wear=None, size=2048, hair=None):
     if H:
         j, x = human.top4(rigid(len(H[0]), "head"))
         meshes.append(("locks", dict(v=H[0], n=H[1], uv=H[2], uv2=H[3], t=H[4], j=j, w=x)))
+    if form:                                          # 衣架：给 dress.py 量体用的整个身子，不出图、不进仓库
+        fv, fw = whole.at(v), whole.weights(w)
+        np.savez_compressed(os.path.join(form, name + ".npz"), v=np.vstack([fv, f.v]), n=np.vstack([whole.normals(v), f.n]), t=np.vstack([whole.t, f.t + len(fv)]), w=np.vstack([fw, W]), order=np.array(body.ORDER), J=np.array([J[n] for n in body.ORDER]))
     bones = []
     for n in body.ORDER:
         X = np.eye(4)
@@ -271,7 +279,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     game = "--game" in args
     args = [a for a in args if a != "--game"]
-    opt = {"--out": OUT, "--wear": "", "--size": "2048", "--hair": ""}
+    opt = {"--out": OUT, "--wear": "", "--size": "2048", "--hair": "", "--form": ""}
     for q in list(opt):
         if q in args:
             i = args.index(q)
@@ -279,6 +287,6 @@ if __name__ == "__main__":
             del args[i:i + 2]
     os.makedirs(opt["--out"], exist_ok=True)
     for nm in args or list(cast.CAST):
-        make(nm, opt["--out"], opt["--wear"], int(opt["--size"]), os.path.join(opt["--hair"], "hair_%s.npz" % cast.CAST[nm]["locks"]) if opt["--hair"] else None)
+        make(nm, opt["--out"], opt["--wear"], int(opt["--size"]), os.path.join(opt["--hair"], "hair_%s.npz" % cast.CAST[nm]["locks"]) if opt["--hair"] else None, opt["--form"])
         if game:
             publish(nm, opt["--out"], opt["--wear"])

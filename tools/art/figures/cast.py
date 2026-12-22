@@ -125,8 +125,8 @@ def qing_teen():
     arm_stripe(g, solid, "paper", 0.004, 0.017, 0.16, 0.80)
     arm_stripe(g, solid, "accent", -0.015, 0.006, 0.16, 0.80)
     W.cuffs(g, "trim", 1.93, 1.16, 0.10)
-    D.collar(g, solid, "top", stand=0.040, fall=0.030, gap=0.012, open_=0.62, front=0.75, sag=0.20, spread=0.006, edge="accent")
-    D.crew(g, b.under, 0.20, "inner")
+    D.collar(g, solid, "top", stand=0.040, fall=0.040, gap=0.012, open_=0.62, front=0.75, sag=0.20, spread=0.006, edge="accent")
+    D.crew(g, b.under, 0.20, "inner", nape=-0.30)
     f = W.trousers(g, W.BAGGY)
     D.trousers(g, f)
     leg_stripe(g, f, "paper", 0.004, 0.015)
@@ -165,7 +165,7 @@ def qing_young():
     W.cuffs(g, "trim", 1.88, 1.16, 0.13)
     D.collar(g, solid, "trim", open_=0.74, tip=-0.50, point=1.0, sag=0.24, edge="paper")
     D.band(g, "inner", 0.012, 0.002, drop=0.24, flare=0.004)
-    D.crew(g, b.under, 0.20, "accent", ribs=52)
+    D.crew(g, b.under, 0.20, "accent", ribs=52, nape=-0.30)
     W.buttons(g, solid, [(0.060, y(0.28)), (0.062, y(0.08)), (0.066, y(-0.12))], 0.0085, "trim")
     for sg in (1, -1):
         g.panel(solid, [[sg * 0.080, y(0.03)], [sg * 0.140, y(0.06)], [sg * 0.140, y(-0.02)], [sg * 0.080, y(-0.05)]], "trim", "top", 0.002, 0.003, edge="paper")
@@ -199,7 +199,7 @@ def qing_middle():
     g.add(band, V(-.24, y(0.0), -.2), V(.24, y(0.15), .24), "trim", "torso", 500, 0.0055)
     W.lapel(g, solid, [[0.054, y(0.62)], [0.066, y(1.00)], [0.112, y(0.965)], [0.134, y(0.82)]], "leather")
     D.collar(g, solid, "leather", fall=0.052, open_=0.76, tip=-0.50, point=1.0, sag=0.24, edge="trim")
-    D.crew(g, b.under, 0.20, "accent", ribs=52)
+    D.crew(g, b.under, 0.20, "accent", ribs=52, nape=-0.30)
     D.collar(g, inn, "paper", front=0.05, stand=0.014, fall=0.030, gap=0.004, open_=0.30, tip=-0.55, point=1.30, sag=0.30, edge="shade")
     for sg in (1, -1):
         g.seam(solid, [[sg * 0.052, y(0.6)], [sg * 0.052, y(0.12)]], 0.006, "metal", "top", 0.001)
@@ -462,7 +462,7 @@ def folk_man():
     D.armscye(g, solid)
     y = b.y
     D.collar(g, solid, "top", fall=0.044, open_=0.66, sag=0.24, tip=-0.40, point=1.0, edge="trim")
-    D.crew(g, b.under, 0.20, "inner")
+    D.crew(g, b.under, 0.20, "inner", nape=-0.30)
     pockets(g, solid, "trim", [(0.086, y(0.22)), (-0.086, y(0.22))], 0.032, 0.026)
     W.cuffs(g, "trim", 1.93, 1.18, 0.09)
     D.trousers(g, W.trousers(g, W.STRAIGHT))

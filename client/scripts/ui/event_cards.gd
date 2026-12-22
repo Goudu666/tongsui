@@ -21,6 +21,8 @@ const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
+const Cutin := preload("res://scripts/ui/cutin.gd")
+const REVEAL_W := 860.0      ## 两边站着人的揭晓卡多宽
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 const PathRuler := preload("res://scripts/ui/path_ruler.gd")
@@ -414,9 +416,15 @@ func _show_milestone_result(e: Dictionary) -> void:
 		m._close_modal()
 		m._toast("%s：%s" % [str(ev.get("title", "")), option_text(e.events[m.my_role], results[m.my_role].get("option"))])
 		return
-	# 两个人都过这一关：两个圆在左，各自考了多少、走了哪条路在右
+	# 两个人都过这一关：一左一右站着两个人，中间是各自考了多少、走了哪条路。
+	# 站不了人的（平面画面、扛不住 3D）：两个圆在左，分在右
 	var box: VBoxContainer = m.modal_body
-	if both:
+	var stood := false
+	if both and Cutin.ok():
+		m._open_modal(REVEAL_W)
+		stood = m._stand([[m.my_role, "idle"], [m._other(), "idle"]]) > 0.0
+		box.add_theme_constant_override("separation", 20)
+	elif both:
 		m._open_modal(m.MODAL_WIDE - 160.0)
 		var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
 		var emblem: VBoxContainer = cols[0]
@@ -426,6 +434,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 		box.add_theme_constant_override("separation", 20)
 	else:
 		m._open_modal()
+		stood = m._stand([[m.my_role, "idle"]]) > 0.0
 	m._keep_result()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
@@ -438,7 +447,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 	var late: Array = []
 	var reveals: Array = []
 	var audio: Node = m.get_node_or_null("Audio")
-	var width: float = 740.0 if both else m.MODAL_WIDTH - 110.0
+	var width: float = REVEAL_W - 110.0 if both and Cutin.ok() else (740.0 if both else m.MODAL_WIDTH - 110.0)
 	for r in [m.my_role, m._other()]:
 		if not results.has(r):
 			continue
@@ -477,6 +486,10 @@ func _show_milestone_result(e: Dictionary) -> void:
 			rv.custom_minimum_size.x = width
 			if audio != null:
 				rv.sound = audio.reveal_cue if r == m.my_role and audio.has_method("reveal_cue") else audio.cue
+			if stood:  # 过了线，人跟着乐一下
+				rv.finished.connect(func(ok: bool):
+					if ok and is_instance_valid(m.modal_who):
+						m.modal_who.react(r, "joy"))
 			box.add_child(rv)
 			reveals.append(rv)
 			var pick: Label = m._label(box, "→ " + pick_text, 34, P.INK)
@@ -572,6 +585,7 @@ func check_verdict(c: Dictionary) -> String:
 ## 各自的事里挂着检定的选项：选完弹一张小卡，说成没成
 func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	m._open_modal()
+	m._stand([[m.my_role, "joy" if bool(c.get("ok", false)) else "shy"]])
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	var ok := bool(c.get("ok", false))
@@ -600,6 +614,7 @@ func show_wish(e: Dictionary) -> void:
 
 func _show_after(e: Dictionary) -> void:
 	m._open_modal()
+	m._stand([[m.my_role, "idle"]])
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]))

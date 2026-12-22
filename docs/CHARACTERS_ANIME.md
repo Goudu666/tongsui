@@ -2,7 +2,7 @@
 
 第三套人物。Goudu 看过半写实那套（[`HUMANS.md`](HUMANS.md)）之后定的方向：脸要像 P5 那样的美少年、美少女，细节搓够，再融进我们写实的衣服、材质和光里。
 
-所以是两半拼起来的：**脖子以上换成日漫脸，脖子以下还是第二套的身子**，骨架、表情的名字、衣服头发的文件都通用。和第二套共用一个开关（`-- --humans`），模型的 json 里写了 `anime` 的走这一套着色器。画风总纲仍是 [`ART_DIRECTION.md`](ART_DIRECTION.md)，头发衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，动作表情在 [`MOTION.md`](MOTION.md)。
+所以是两半拼起来的：**脖子以上换成日漫脸，脖子以下还是第二套的身子**，骨架、表情的名字、衣服头发的文件都通用。12-23 起游戏里默认用这套，`-- --figures=old` 切回头一套旧人物；模型的 json 里写了 `anime` 的走这一套着色器。画风总纲仍是 [`ART_DIRECTION.md`](ART_DIRECTION.md)，头发衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，动作表情在 [`MOTION.md`](MOTION.md)。
 
 ## 1. 命令
 
@@ -11,10 +11,10 @@ pip install bpy==5.3.1 numpy scipy pillow
 python3 tools/art/anime/make.py mei_young --out /tmp/an --form /tmp/form            # 裸头和手，一个人约 15 秒；--form 是给衣服量体的衣架
 python3 tools/art/figures/dress.py mei_young --base /tmp/an --body /tmp/form --out /tmp/wear
 python3 tools/art/anime/make.py mei_young --wear /tmp/wear --game                  # 合好放进 client/art3d/humans/
-xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --humans --who=mei:young --id --close --yaw=40
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --who=mei:young --id --close --yaw=40
 ```
 
-主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们的脸是主角那一档岁数的脸换脸型、肤色和眉眼（`cast.py` 的 `FOLK`），眼睛统一深棕，布料贴图小一档。
+主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们的脸是主角那一档岁数的脸换脸型、肤色和眉眼（`cast.py` 的 `FOLK`），眼睛统一深棕，布料贴图小一档。各人有各人的记号：上班族黑框眼镜、爷爷金丝圆眼镜（`wardrobe.py` 的 `glasses()`，在 `looks.py` 里给一个 `glasses=dict(…)` 就戴上），师傅和大叔有胡茬。
 
 | 文件 | 管什么 |
 | --- | --- |
@@ -41,6 +41,9 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 读过的资料：[《真·女神转生 V》的角色](https://cgworld.jp/article/unique-characters-and-demons-aimed-at-reproducing-the-original-illustrations-shin-megami-tensei-v.html)（法线修过再烘、头发高光从球面法线来）、[《灵魂骇客 2》的技术站](https://sites.google.com/view/soulhackers2techfeature/home)（明暗图、描边粗细）、[眼形怎么分性格](https://tips.clip-studio.com/zh-tw/articles/6515?org=1)。
 
+| **大人的骨相**（planes of the face） | 太阳穴、颧骨底下、鼻梁两侧各沉一层，颧骨和额头提一层亮。不画这层，街坊的脸一大片平色，站在主角旁边像纸片 | `cast.py` 的 `form`、`draw.py` |
+| **胡茬** | 上唇和腮边一层青灰，边是散的，嘴唇上没有 | `cast.py` 的 `stubble`、`beard` |
+
 ## 3. 两个人靠什么分得开
 
 | | 阿蘅 | 小满 |
@@ -54,6 +57,9 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 ## 4. 坑
 
+- **眉头压低就是凶**：街坊的眉借的是小满的，眉头低。`pen(calm=…)` 抬眉头：66 上下还是凶，70 到 75 平和，过了 95 就成了愁眉。
+- **看见里子的地方别再翻法线**：引擎对背面已经翻过一次，着色器里再翻一次，里子永远背光；抬胳膊时袖子里层顶出来一点，就是一块黑斑（`cloth.gdshader`）。
+- **原地重搭**：长大一岁是同一个节点重搭一遍。旧关节要先摘下来再删，不然名字还占着，新关节被引擎改名，骨头就认不着了（`figure3d.gd` 的 `build()`）。
 - **嘴**：底模的嘴闭着也留一条缝。`head.shut()` 把上下唇捏到一条线上；认嘴边的点要先把贴图接缝焊上，不然鼻子底下会多一条竖缝。不张嘴的表情，上下唇的位移也要取一样的，否则一撇嘴就露牙。
 - **`_hide.json` 只能用一次**：`make.py --wear` 已经删过皮肤。拍片时那个目录里再留着它，手背和脖子会一片碎口子。
 - **眉毛的位置在 `ink.py` 的笔触里改**，挪眉毛的网格没用，贴图是按离眼心多远采样的。

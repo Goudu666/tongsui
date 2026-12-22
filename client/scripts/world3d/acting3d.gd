@@ -509,7 +509,7 @@ func _hip_hand() -> Dictionary:
 func _qing_slouch() -> Dictionary:
 	return {
 		"hips": Vector3(-0.07, 0.10, -0.115), "spine": Vector3(-0.09, -0.02, 0.10), "chest": Vector3(0.17, -0.12, 0.10), "neck": Vector3(0.06, -0.10, -0.05), "head": Vector3(0.07, -0.14, -0.10),
-		"x": -0.022, "z": 0.052, "ft_r": [0.34, 0.0, -0.012, 0.0, 0.16], "ft_l": [1.30, 0.0, 0.075, 0.0, 0.52],
+		"x": -0.022, "z": 0.042, "ft_r": [0.34, 0.0, -0.012, 0.0, 0.16], "ft_l": [1.30, 0.0, 0.075, 0.0, 0.52],
 		"cl_l": Vector3(0, -0.10, 0.05), "cl_r": Vector3(0, -0.10, 0.11), "arm_l": _pocket(), "arm_r": _pocket(),
 		"face": {"smile": 0.10, "smirk": 0.25, "brow_up": 0.05, "squint": 0.12}, "look": Vector2(-0.22, 0.12)}
 

@@ -89,6 +89,8 @@ def occlude(pieces, body, far=.16, skip=2):
         w = (a > .15).astype(float)  # 埋在别的布底下的点是全黑的，和露着的点一插值，衣摆底下就是一块锯齿状的黑：埋着的按旁边露着的算，暗一点就够
         near = gaussian_filter(a * w, 2.0, mode=md) / np.maximum(gaussian_filter(w, 2.0, mode=md), 1e-3)
         p["ao"] = gaussian_filter(np.where(w > 0, a, near * .72), .9, mode=md)
+        if p["name"].startswith("sleeve"):
+            p["ao"] = np.maximum(p["ao"], .45)            # 胳膊垂着时窝在里头的地方，抬起手来就露在外头，烘死的黑会成一块块黑斑
         p["skip"] = skip
 
 

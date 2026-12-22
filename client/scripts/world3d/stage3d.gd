@@ -76,7 +76,10 @@ static var enabled := true
 static var mode := ""
 ## 自动模式下测出来太卡、退回了 2D；记在设置里，下次打开也是 2D，菜单里再选一次「自动」或「实时 3D」就重试
 static var auto_off := false
+## 自动模式下测出来吃力：先降一档（少画些像素、远一点就换省面的），还是太卡才退回 2D。也记在设置里
+static var light := false
 const VIDEO_CFG := "user://video.cfg"
+const HEAVY_MS := 36.0      ## 平均一帧超过这么久（不到 28 帧）算吃力，先降一档画质
 const SLOW_MS := 45.0       ## 平均一帧超过这么久（不到 22 帧）算太卡
 const WATCH_SKIP := 1.5     ## 刚搭好的头一秒半不算（编译 shader、建阴影图会卡一下）
 const WATCH_LEN := 4.0      ## 量多久
@@ -131,8 +134,8 @@ func _init() -> void:
 	# 等相机、人（Camera2D、Actor）这一帧都挪完了再对 3D：不然 3D 拖一帧，走路时出口牌、名字、点位圈
 	# 跟 3D 里的东西错开十几像素，一停下又弹回去
 	process_priority = 100
-	_render_scale = 0.8 if OS.has_feature("mobile") else 1.0
 	_build_viewports()
+	_fit()
 	_build_world()
 	visible = false
 	set_process(false)
@@ -178,6 +181,18 @@ func _build_viewports() -> void:
 	post.set_shader_parameter("soft", soft_vp.get_texture())
 	out.material = post
 	add_child(out)
+
+
+## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
+## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
+func _fit() -> void:
+	var phone := OS.has_feature("mobile")
+	_render_scale = (0.8 if phone else 1.0) * (0.75 if light else 1.0)
+	vp.mesh_lod_threshold = lod_px()
+
+
+static func lod_px() -> float:
+	return (4.0 if OS.has_feature("mobile") else 2.0) * (1.5 if light else 1.0)
 
 
 func _resize() -> void:
@@ -279,6 +294,7 @@ static func _load_mode() -> void:
 	if cf.load(VIDEO_CFG) == OK:
 		mode = str(cf.get_value("video", "mode", "auto"))
 		auto_off = bool(cf.get_value("video", "auto_off", false))
+		light = bool(cf.get_value("video", "light", false))
 	if not mode in ["auto", "on", "off"]:
 		mode = "auto"
 
@@ -288,6 +304,7 @@ static func set_mode(m: String, save := true) -> void:
 	_load_mode()
 	mode = m if m in ["auto", "on", "off"] else "auto"
 	auto_off = false
+	light = false
 	_watch_gen += 1
 	if save:
 		_save_mode()
@@ -297,14 +314,18 @@ static func _save_mode() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("video", "mode", mode)
 	cf.set_value("video", "auto_off", auto_off)
+	cf.set_value("video", "light", light)
 	cf.save(VIDEO_CFG)
 
 
-## 自动模式：3D 开着的头几秒量平均帧时间，太卡就记下来、退回 2D（一次运行只量一回；菜单里再选一次就再量）
+## 自动模式：3D 开着的头几秒量平均帧时间。吃力就降一档再量一回，降了还是太卡就退回 2D，都记下来
+## （一次运行只走一遍；菜单里再选一次就从头来）
 func _watch(delta: float) -> void:
 	if _seen_gen != _watch_gen:
 		_seen_gen = _watch_gen
 		_watched = false
+		_fit()
+		_resize()
 		_restart_watch()
 	if _watched or mode != "auto" or auto_off:
 		return
@@ -318,7 +339,14 @@ func _watch(delta: float) -> void:
 	_watched = true
 	var avg := _watch_sum / maxf(1.0, float(_watch_n)) * 1000.0
 	print("[3d] 开头 %.1f 秒平均一帧 %.1f ms" % [WATCH_LEN, avg])
-	if avg > SLOW_MS:
+	if avg > HEAVY_MS and not light:
+		light = true
+		_save_mode()
+		_fit()
+		_resize()
+		_watched = false
+		_restart_watch()
+	elif avg > SLOW_MS:
 		auto_off = true
 		_save_mode()
 		fell_back.emit()

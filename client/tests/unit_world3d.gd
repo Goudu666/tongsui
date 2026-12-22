@@ -69,18 +69,62 @@ func _check_model(f: Figure) -> void:
 	f.umbrella_side = 0
 
 
-func _initialize() -> void:
-	# 小人：每个人每个岁数都有完整的关节；身高照 actor.gd 的 HEIGHT（梅矮 6 厘米）
+## 现在用的这套人物：零件齐、都绑着骨架、没有飞出去的顶点；同一套模型网格共用，表情各是各的；手指会攥会张
+func _check_human(f: Figure) -> void:
+	var label := f.role + " " + f.stage
+	for part: String in ["head", "cloth", "skin", "iris"]:
+		var mi: MeshInstance3D = f._skel.get_node_or_null(part)
+		check(mi != null and mi.skin != null, "%s 的 %s 不在、或者没绑骨架" % [label, part])
+		if mi == null:
+			continue
+		var box := mi.mesh.get_aabb()
+		check(box.position.y > -0.03 and box.end.y < f.height + 0.12 and box.size.x < f.height, "%s 的 %s 有飞出去的顶点：%s" % [label, part, box])
+	check(f._skel.get_bone_count() == f._bones.size() and f._bones.size() >= 19, label + " 骨头和关节对不上")
+	check(f.muscles != null, label + " 脸上没有肌肉，做不了表情")
+	if label == "mei young":
+		var twin := Figure.new()
+		root.add_child(twin)
+		twin.build(f.role, f.stage)
+		var a: MeshInstance3D = f._skel.get_node("head")
+		var b: MeshInstance3D = twin._skel.get_node("head")
+		check(a.mesh == b.mesh, "同一套模型网格共用")
+		b.set_blend_shape_value(b.find_blend_shape_by_name("eyeBlinkLeft"), 1.0)
+		check(a.get_blend_shape_value(a.find_blend_shape_by_name("eyeBlinkLeft")) < 0.9, "眨眼不串到另一个人脸上")
+		twin.free()
+	f.emote = "wave"
+	f.umbrella_side = -1
+	f.animate(0.7)
+	var bent := func(n: String) -> float: return (f.j[n] as Node3D).quaternion.get_angle()
+	check(bent.call("middle1_l") < 0.6 and bent.call("middle1_r") > 0.9, "%s 右手握伞时攥着、左手展开：左 %.2f 右 %.2f" % [label, bent.call("middle1_l"), bent.call("middle1_r")])
+	f.emote = ""
+	f.umbrella_side = 0
+
+
+## 骨头跟着关节走：骨架里这几根骨头的位置和关节节点的位置是同一处
+func _check_follow(f: Figure, what: String) -> void:
+	for jn: String in ["hand_l", "an_r", "head"]:
+		var jt: Node3D = f.j[jn]
+		var want := f._fig_xf(jt).origin
+		var got: Vector3 = f._skel.get_bone_global_pose(f._bones.find(jt)).origin * f._skel.scale.x
+		check(got.distance_to(want) < 0.001, "%s：骨头 %s 没跟上关节：%s ≠ %s" % [what, jn, got, want])
+
+
+## 小人：每个人每个岁数都有完整的关节；身高照 actor.gd 的 HEIGHT（梅矮 6 厘米），新人物是按各自的比例捏的，差不过六厘米
+func _check_people(old_set: bool) -> void:
+	Figure.humans = not old_set
 	for r in ["qing", "mei"]:
 		for st in Actor.STAGES:
 			var f := Figure.new()
 			root.add_child(f)
 			f.build(r, st)
-			_check_model(f)
+			if old_set:
+				_check_model(f)
+			else:
+				_check_human(f)
 			for jn in ["root", "hips", "spine", "neck", "head", "sh_l", "el_l", "hand_r", "th_l", "kn_r", "an_l"]:
 				check(f.j.has(jn), "%s %s 少了关节 %s" % [r, st, jn])
 			var want: float = Actor.HEIGHT[st] / 100.0 - (0.06 if r == "mei" else 0.0)
-			check(absf(f.height - want) < 0.001, "%s %s 身高 %.2f ≠ %.2f" % [r, st, f.height, want])
+			check(absf(f.height - want) < (0.001 if old_set else 0.061), "%s %s 身高 %.2f ≠ %.2f" % [r, st, f.height, want])
 			# 每套动作演一会儿：关节角度都是有限数，不会转飞
 			var loops: Array = Actor.ACT_LOOP.duplicate()
 			loops.append_array(["sit", "wave", "busy"])
@@ -101,7 +145,16 @@ func _initialize() -> void:
 				f.phase = fmod(f.phase + 0.05, 1.0)
 				f.animate(0.033)
 			check(absf(f._yaw) > deg_to_rad(40.0), "%s %s 走路时没侧过身" % [r, st])
+			# 长大一岁是在原地重搭的：重搭完骨头还得认得关节
+			f.build(r, st)
+			f.animate(0.1)
+			_check_follow(f, "%s %s 重搭以后" % [r, st])
 			f.queue_free()
+
+
+func _initialize() -> void:
+	_check_people(true)
+	_check_people(false)
 	# 街：搭得起来，有灯、有树，年代换得动（便利店的店招在中年以后）
 	var s := Street3D.new()
 	root.add_child(s)
@@ -239,8 +292,8 @@ func _initialize() -> void:
 		folk = Figure.new()
 		root.add_child(folk)
 		folk.build("folk", row[0], {"model": "folk_" + kind, "height": row[1]})
-		check(folk.j.has("fm_r") and absf(folk.height - float(row[1])) < 0.001, "街坊 %s 没搭起来" % kind)
-		check(_shown_meshes(folk).size() <= 5, "街坊 %s 网格太多：%d" % [kind, _shown_meshes(folk).size()])
+		check(folk.j.has("middle1_r") and absf(folk.height - float(row[1])) < 0.001, "街坊 %s 没搭起来" % kind)
+		check(_shown_meshes(folk).size() <= 12, "街坊 %s 网格太多：%d" % [kind, _shown_meshes(folk).size()])
 	for id in Stage3D.FOLK_KIND:
 		check(Stage3D.FOLK_LOOK.has(Stage3D.FOLK_KIND[id]), "街坊 %s 的身段没写" % id)
 	var who := Node2D.new()
@@ -251,15 +304,7 @@ func _initialize() -> void:
 	for i in 8:
 		folk.phase = fmod(folk.phase + 0.07, 1.0)
 		folk._process(0.033)
-	for jn in ["hand_l", "an_r", "head"]:
-		var jt: Node3D = folk.j[jn]
-		var want3 := Transform3D.IDENTITY
-		var cur: Node = jt
-		while cur != folk:
-			want3 = (cur as Node3D).transform * want3
-			cur = cur.get_parent()
-		var got: Vector3 = folk._skel.get_bone_global_pose(folk._bones.find(jt)).origin * folk._skel.scale.x
-		check(got.distance_to(want3.origin) < 0.001, "骨头 %s 没跟上关节：%s ≠ %s" % [jn, got, want3.origin])
+	_check_follow(folk, "街坊")
 	# 出了镜头、影子也落不进来的藏起来、不摆姿势
 	stl.vp.size = Vector2i(1920, 1080)
 	stl.cam.position = Vector3(10.0, 1.0 + Stage3D.LIFT, Stage3D.DIST)
@@ -321,11 +366,24 @@ func _initialize() -> void:
 	check(not fell[0] and not Stage3D.auto_off, "60 帧不该退回 2D")
 	var st5 := Stage3D.new()
 	st5.fell_back.connect(func(): fell[0] = true)
-	for i in 120:
+	var fine: Array = [st5._render_scale, st5.vp.mesh_lod_threshold]
+	for i in 80:
 		st5._watch(0.08)
-	check(fell[0] and Stage3D.auto_off and not Stage3D.supports("street"), "12 帧该退回 2D")
+	check(not fell[0] and Stage3D.light and st5._render_scale < fine[0] and st5.vp.mesh_lod_threshold > fine[1], "12 帧该先降一档画质，不急着退回 2D")
+	for i in 80:
+		st5._watch(0.08)
+	check(fell[0] and Stage3D.auto_off and not Stage3D.supports("street"), "降了一档还是 12 帧，该退回 2D")
 	Stage3D.set_mode("auto", false)
-	check(Stage3D.supports("street") and not Stage3D.auto_off, "再选一次自动该重试 3D")
+	check(Stage3D.supports("street") and not Stage3D.auto_off and not Stage3D.light, "再选一次自动该重试 3D，画质也回到头一档")
+	# 25 帧的手机：降一档就停在那儿，不退回 2D
+	fell[0] = false
+	var st7 := Stage3D.new()
+	st7.fell_back.connect(func(): fell[0] = true)
+	for i in 160:
+		st7._watch(0.04)
+	check(not fell[0] and Stage3D.light and not Stage3D.auto_off and Stage3D.supports("street"), "25 帧的手机该降一档留在 3D")
+	st7.free()
+	Stage3D.set_mode("auto", false)
 	Stage3D.set_mode("off", false)
 	check(not Stage3D.supports("street"), "选了 2D 就不开 3D")
 	# 搭新图、编 shader 偶尔卡一两帧几百毫秒：一帧最多算 WATCH_CAP，不该就此退回 2D

@@ -15,9 +15,9 @@ const LINE := preload("res://shaders/3d/figure_line.gdshader")
 
 ## 模型在哪。出图脚本可以指到别的目录（刚捏好、还没导入的）。
 static var dir_path := "res://art3d/figures/"
-## 半写实的人（docs/HUMANS.md）还没替换主线：开了这个，humans/ 里有的就用新的，没有的照旧。
-## 打开：启动时带 -- --humans，或者项目设置 tongsui/figures/humans
-static var humans: bool = "--humans" in OS.get_cmdline_user_args() or bool(ProjectSettings.get_setting("tongsui/figures/humans", false))
+## 用哪一套人物：默认是 humans/ 里的第三套（docs/CHARACTERS_ANIME.md），里头没有的人自动用原来那套。
+## 换回原来那套看：启动时带 -- --figures=old，或者项目设置 tongsui/figures/humans=false。导出的包里只带新的。
+static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and bool(ProjectSettings.get_setting("tongsui/figures/humans", true))
 const HUMANS := "res://art3d/humans/"
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
 
@@ -49,7 +49,9 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	role = p_role
 	stage = p_stage if HEIGHT.has(p_stage) else "childhood"
 	look = p_look
+	# 先摘下来再删：名字还占着的话，新关节会被改名，骨头就认不着了（长大一岁是在原地重搭的）
 	for c in get_children():
+		remove_child(c)
 		c.queue_free()
 	j.clear()
 	props.clear()
@@ -243,9 +245,16 @@ static func _picture(path: String, from_res: bool) -> Texture2D:
 func _assemble_human(m: Dictionary) -> void:
 	var meta: Dictionary = m.meta
 	_spec = meta.spec.duplicate()
-	height = float(_spec.height)
 	_fit = Rig.fit(_spec, meta.joints)
 	_fit.flat = bool(meta.get("anime", false))
+	# 街坊同一个模型高矮差一点：整个人按比例缩放。两位主角的身高是捏的时候定的
+	height = float(look.get("height", _spec.height))
+	var k: float = height / float(_spec.height)
+	if absf(k - 1.0) > 0.001:
+		for key: String in _spec:
+			if _spec[key] is float and key != "depth":
+				_spec[key] *= k
+		_fit.chest *= k
 	_hip_y = _spec.hip_y
 	var rig := Rig.straighten(m.bones, meta.joints)
 	_twist = rig.twist
@@ -253,13 +262,14 @@ func _assemble_human(m: Dictionary) -> void:
 	_skel.name = "skeleton"
 	for b: Array in m.bones:
 		var up := int(b[1])
-		_bones.append(_joint(b[0], self if up < 0 else j[m.bones[up][0]], rig.pos[b[0]]))
+		_bones.append(_joint(b[0], self if up < 0 else j[m.bones[up][0]], rig.pos[b[0]] * k))
 		var i := _skel.add_bone(b[0])
 		if up >= 0:
 			_skel.set_bone_parent(i, up)
 	_shadow = Kit.blob_shadow(float(_spec.sh_half) * 2.6, float(_spec.sh_half) * 1.5, 0.55)
 	add_child(_shadow)
 	add_child(_skel)
+	_skel.scale = Vector3.ONE * k
 	var mats := _anime_mats(m) if bool(meta.get("anime", false)) else _human_mats(m)
 	for q: Array in m.parts:
 		var mi := MeshInstance3D.new()

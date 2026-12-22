@@ -149,3 +149,45 @@
     - { id: toast, text: "跟在后头一桌桌敬", tags: [ responsible ], effects: { self: { charm: 0.5, energy: -6 } } }
     - { id: four, text: "找那四个坐一桌", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: out, text: "上后厨门口站一会儿", tags: [ solitude ], effects: { self: { mood: 3 } } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_ht_match
+  kind: mirror
+  stage: young
+  where: hotel_hall
+  when: [ 660, 1260 ]
+  hint: 前厅靠窗摆了一桌八个菜。
+  weight: 8
+  requires: { minAge: 22, maxAge: 29, flags: [ p_apart, born_compound, born_villa ], notFlags: [ p_lovers, p_married, married_other, p_estranged ] }
+  title: 随便吃个饭
+  text: "两家大人张罗了一桌，说随便吃个饭。菜上到第六道，两个人才看出来，今天是来相看的。"
+  options:
+    - { id: first, text: "装作头一回见", tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: fish, text: "借口去后厨看鱼", tags: [ solitude ], effects: { self: { mood: 5 } } }
+    - { id: eat, text: "低头，把菜吃完", tags: [ patient ], effects: { self: { mood: 3, hunger: 12 } } }
+  resonance:
+    first: { text: "「您贵姓？」「免贵。」大人们直点头，桌子底下，两只脚都快踩肿了。", memory: 免贵, bond: { sync: 6, close: 4 } }
+    fish: { text: "在水池边站了二十分钟。掌勺的说，鱼早上桌了，你们看什么呢。", memory: 早上桌的鱼, bond: { sync: 5, close: 5 } }
+    eat: { text: "八个菜，吃了个精光。大人说，看来是都愿意。", memory: 八个空盘, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "一个说得直冒汗，一个数着桌布上的花。散了席，两家大人都说，再看看。", bond: { close: 1 } }
+
+- id: pl_ht_greens
+  kind: mirror
+  stage: middle
+  where: hotel_kitchen
+  when: [ 390, 1080 ]
+  hint: 后厨门口停了辆三轮车。
+  weight: 8
+  requires: { minAge: 33, maxAge: 55, flags: [ p_apart, born_yard, born_tongzi ] }
+  title: 送菜的
+  text: "厂子没了以后，一个在后厨择菜，一个蹬三轮给后厨送菜。门推开，都愣了。"
+  options:
+    - { id: sit, text: "坐下一块儿择", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: scale, text: "秤杆抬高一点", tags: [ gentle ], effects: { self: { charm: 0.2, mood: 3 } } }
+    - { id: water, text: "倒一茶缸热水", tags: [ responsible ], effects: { self: { mood: 5 } } }
+  resonance:
+    sit: { text: "一个掐头，一个去尾，一筐豆角。说的都是哪家的孩子多高了。", memory: 一筐豆角, bond: { sync: 4, close: 5 } }
+    scale: { text: "送的多给了二两，收的多记了二两。月底一对，正好四两。", memory: 正好四两, bond: { sync: 5, close: 5 } }
+    water: { text: "茶缸上印着厂名。两只手捂着，谁也没往那上头看。", memory: 印厂名的茶缸, bond: { sync: 4, close: 5 } }
+  dissonance: { text: "掌勺的在里头催。菜卸了，条子签了，三轮车又蹬走了。", bond: { close: 1 } }

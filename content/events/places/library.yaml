@@ -83,3 +83,45 @@
     read: { text: 念到一半，那头接了下去。旁边的孩子竖起指头：嘘。, memory: 嘘, bond: { sync: 5, close: 4 } }
     nap: { text: 醒的时候，一人身上搭着一件管理员的外套。, memory: 管理员的外套, bond: { sync: 4, close: 4 } }
   dissonance: { text: 一个睡着了，一个替着翻页，怕人说占座。, bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_lb_bigtype
+  kind: mirror
+  stage: old
+  where: lib_room
+  when: [ 540, 1080 ]
+  hint: 阅览室的老花镜让人借走了。
+  weight: 9
+  requires: { flags: [ p_apart ] }
+  title: 大字的书
+  text: "阅览室添了大字的书，就一本。两只手伸过去，碰上了。"
+  options:
+    - { id: turn, text: "一人看一页", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: aloud, text: "小声念出来", tags: [ gentle ], effects: { self: { mind: 0.1, mood: 4 } } }
+    - { id: slip, text: "夹张条，约下回", tags: [ responsible ], effects: { self: { mood: 6 } } }
+  resonance:
+    turn: { text: "一个看得快，一个看得慢。快的那个就看窗户，等着翻。", memory: 等着翻的页, bond: { sync: 5, close: 5 } }
+    aloud: { text: "念了两行，邻座的老头也把椅子往这边挪了挪。", memory: 挪过来的椅子, bond: { sync: 4, close: 5 } }
+    slip: { text: "条上写着礼拜三。下礼拜三，条还在，两个人也在。", memory: 礼拜三, bond: { sync: 5, close: 6 } }
+  dissonance: { text: "都说「您先看」。让了三回，书让一个小孩儿抽走了。", bond: { close: 1 } }
+
+- id: pl_lb_donate
+  kind: mirror
+  stage: old
+  where: lib_steps
+  when: [ 540, 1080 ]
+  hint: 图书馆台阶上摞着旧书。
+  weight: 9
+  requires: { flags: [ p_apart, born_compound, born_villa ] }
+  title: 两家的书
+  text: "两家的旧书都捐了，摞在台阶上，分不出哪本是哪家的。"
+  options:
+    - { id: leaf, text: "翻头一页找名字", tags: [ patient ], effects: { self: { mind: 0.1, mood: 4 } } }
+    - { id: keep, text: "各抽一本带走", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: carry, text: "一趟一趟往里搬", tags: [ responsible ], effects: { self: { mood: 4, energy: -4 } } }
+  resonance:
+    leaf: { text: "翻着一本，上头两个名字。借了没还的，也不知道是谁借谁的。", memory: 两个名字的书, bond: { sync: 5, close: 5 } }
+    keep: { text: "到家才看，抽的都是对方家的。谁也没打电话说。", memory: 抽错的书, bond: { sync: 5, close: 5 } }
+    carry: { text: "搬到末一摞，管理员出来了，说有车。", memory: 末一摞, bond: { sync: 4, close: 4 } }
+  dissonance: { text: "一个签完字先走了，一个坐在台阶上，把书又摸了一遍。", bond: { close: 1 } }

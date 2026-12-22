@@ -99,3 +99,40 @@
     cut: { text: "剪子到了跟前，又收起来了。轮着放，一家一个月。", memory: 没剪开的底片, bond: { sync: 5, close: 6 } }
     joke: { text: "老师傅说，两个脑袋，算你们一个的钱。", memory: 一个的钱, bond: { sync: 5, close: 5 } }
   dissonance: { text: "一个还在找眼镜，那条底片又混回筐里去了。", bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_ln_chair
+  kind: mirror
+  stage: old
+  where: lane_barber
+  when: [ 480, 1080 ]
+  hint: 理发馆的推子又响了。
+  weight: 9
+  requires: { flags: [ p_apart ] }
+  title: 一把椅子
+  text: "理发馆就剩一把椅子了。剃头师傅也老了，手有点抖。"
+  options:
+    - { id: after, text: "让对方先坐", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: elbow, text: "替师傅托着胳膊", tags: [ responsible ], effects: { self: { body: 0.1, mood: 4 } } }
+    - { id: sweep, text: "看地上的头发", tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    after: { text: "让了半天，师傅先坐下了：「你们商量，我歇会儿。」", memory: 师傅先坐下, bond: { sync: 5, close: 5 } }
+    elbow: { text: "一个剃，一个托，剃完了换过来。两个脑袋，都有点歪。", memory: 有点歪的头, bond: { sync: 5, close: 5 } }
+    sweep: { text: "一堆白的。扫到一块儿，分不出来了。", memory: 一堆白头发, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个剃完，天就晚了。师傅说，明儿头一个给那位剃。", bond: { close: 1 } }
+
+- id: pl_ln_family
+  kind: solo
+  stage: old
+  where: lane_photo
+  when: [ 540, 1080 ]
+  hint: 照相馆门口停着一家子。
+  weight: 8
+  requires: { flags: [ fam_poor, has_kid ] }
+  title: 坐当中
+  text: "照全家福，师傅让你坐当中那把椅子。你半天没敢坐实。"
+  options:
+    - { id: sit, text: "坐实了", tags: [ adventure ], effects: { self: { charm: 0.2, mood: 5 } } }
+    - { id: hands, text: "把手摆在膝盖上", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: small, text: "把最小的抱过来", tags: [ gentle ], effects: { self: { mood: 6 } } }

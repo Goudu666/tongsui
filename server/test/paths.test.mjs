@@ -33,7 +33,8 @@ const lift = mean(duo, "m_junior", "mind") - mean(solo, "m_junior", "mind");
 assert.ok(lift >= 0.2, `搭伴念书只比一个人多 ${lift.toFixed(2)} 点心智，没有搭伴的理由`);
 
 // 4. 一个人够不着所有的线：找工作那一关，没有谁五条路都走得通的活法占多数
-const mixed = run("混着来", 23);
+//    线划在四分之一上，真实比例在两成上下；16 条人生一次能跳出七八个点（内容一变随机数就跟着变），所以这一条多跑几世再判。
+const mixed = run("混着来", 23, N * 3);
 const all = people(mixed, "m_job").filter((p) => ["desk", "teach", "trade", "craft", "labor"].every((o) => p.open.includes(o))).length / people(mixed, "m_job").length;
 assert.ok(all <= 0.25, `什么都练一点的人有 ${Math.round(all * 100)}% 五条路都走得通，没有取舍了`);
 

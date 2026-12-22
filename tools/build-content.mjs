@@ -88,7 +88,7 @@ const ENDING_KEYS = ["id", "title", "text", "requires"];
 const MAP_KEYS = ["actions"];
 // content/maps/<图>.yaml：一张图一个文件，横着的一条剖面 / 街景，人只左右走
 // trip：出门才到得了的图（海边、乡下），别的图的出口不许指进来，只有事件的 goto 送得来；seen：来过的人打上的标记（server/src/outside.ts）
-const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "areas", "exits", "spots", "npcs", "props", "art"];
+const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "home", "areas", "exits", "spots", "npcs", "props", "art"];
 const AREA_KEYS = ["id", "name", "span", "floor", "owner"];
 const EXIT_KEYS = ["id", "at", "floor", "to", "arrive", "arriveFloor", "label", "ride"];
 const SPOT_KEYS = ["id", "area", "at", "action", "actions", "owner"];
@@ -101,7 +101,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
@@ -403,7 +403,7 @@ for (const file of eventFiles) {
 // ---------- 主线：七章、每章三件一定会发生的事（content/story.yaml） ----------
 // 原样带进 content.story，不进随机池（content.events）。怎么排、什么时候发生见 server/src/story.ts；replaces 的旧事件由引擎从随机池里摘掉。
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
-const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village"];
+const STORY_SCENES = SCENE_ORDER;
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
 const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];

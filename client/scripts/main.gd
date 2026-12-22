@@ -19,7 +19,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
@@ -99,6 +99,7 @@ var _page_id := ""       ## 现在是哪一页；换页时才播转场
 var scroll_replay: Control   ## 正盖在长卷页上放的一生回放（ui/life_replay.gd）；没在放是 null。声音那边看着它对拍子
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
+var _met := false        ## 不住一处的两个人刚认识（log 的 meet）：和年代卡一起排队弹
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
@@ -168,7 +169,7 @@ func _apply_content(c: Dictionary) -> void:
 	_fit_content()
 
 
-## 照这一世两个人的住处改一份内容用（world/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
+## 照这一世两个人的住处改一份内容用（ui/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
 func _fit_content() -> void:
 	var abode: Variant = life.get("abode")
 	_fitted_for = str(abode) + my_role
@@ -1089,6 +1090,7 @@ func _leave_world() -> void:
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
+	_met = false
 
 
 ## 十八岁那张过场卡上多交代的一句：兜里的零花钱换成折子，数从此按年写（ui/money.gd，docs/MONEY.md）
@@ -1455,6 +1457,9 @@ func _on_log_entries(data: Dictionary) -> void:
 	juice.on_log(data.entries)
 	for e in data.entries:
 		var kind := str(e.kind)
+		if e.get("meet") == true and world != null and not offline_preview:
+			_met = true
+			_era_wait = maxf(_era_wait, 0.5)
 		var echo: bool = kind == "solo" and e.get("duet") is Dictionary and e.duet.get("echo") == true
 		if kind in ["mirror", "milestone", "solo"] and not echo:
 			if not _held_event.is_empty() and str(_dict(_held_event.get("event")).get("eventId", "")) in _dict(e.get("events")).values():
@@ -1561,7 +1566,7 @@ func _on_log_entries(data: Dictionary) -> void:
 ## 年代卡：攒着的年代大事，等弹窗（关口揭晓、收工小结、事件）都关了、别的墨卡也揭开了，再一起弹。
 ## 几条连着来的排在一张卡里（Era.PER_CARD 一张），多了下一张
 func _pump_era(delta: float) -> void:
-	if _era_queue.is_empty():
+	if _era_queue.is_empty() and not _met:
 		return
 	if modal.visible or screen.visible or fx.is_busy():
 		_era_wait = maxf(_era_wait, 0.35)
@@ -1574,9 +1579,10 @@ func _pump_era(delta: float) -> void:
 
 ## 攒着的年代卡现在就弹（fx 那一层盖在弹窗上面）。关口当天先看年代卡：这一年的大事刚挪了今天这道关的线
 func _flush_era() -> void:
-	if _era_queue.is_empty():
+	if _era_queue.is_empty() and not _met:
 		return
-	var pages: Array = []
+	var pages: Array = [Near.met_card(content, life.get("abode"), names)] if _met else []
+	_met = false
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):
 		pages.append(Era.specs(pg))
 	_era_queue.clear()

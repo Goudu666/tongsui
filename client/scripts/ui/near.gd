@@ -7,6 +7,7 @@ extends RefCounted
 ##   文案  整段换掉的写在内容里（那一条旁边的 apart: { 字段: 新的 }）；剩下的「对门」换成「TA」
 ## 真对门（老存档、两个人都投到老楼）文案一个字不动，只是别处人家的出口不画。
 
+const P := preload("res://scripts/ui/palette.gd")
 const OLD_HOME := "building"
 const STRANGER := "别人家"
 ## 「对门」怎么换（故事线程照全部内容跑过一遍定的）：[正则, 换成什么]，从上到下依次换，前头的窄、后头的宽。
@@ -112,6 +113,19 @@ static func where_line(content: Dictionary, abode: Variant) -> String:
 	if next_door(abode):
 		return "河畔里 · 住对门"
 	return "%s · %s" % [place_of(content, abode, "qing"), place_of(content, abode, "mei")]
+
+
+## 头一回认识的那张墨卡：[[字, 字号, 颜色], …]（fx.era_cards 的写法）
+static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> Array:
+	var who := func(r: String) -> String: return "%s的%s" % [place_of(content, abode, r), str(names.get(r, P.ROLE_NAME[r]))]
+	return [
+		["头一回", 36, Color(P.PAPER, 0.7)],
+		["认识了", 132, P.PAPER],
+		[who.call("qing"), 38, P.QING.lightened(0.22)],
+		[who.call("mei"), 38, P.MEI.lightened(0.22)],
+		["@rule", 0, Color(P.PAPER, 0.3)],
+		["往后上得了对方家的门。", 32, Color(P.PAPER, 0.85)],
+	]
 
 
 static func place_of(content: Dictionary, abode: Variant, role: String) -> String:

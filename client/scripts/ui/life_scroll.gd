@@ -14,7 +14,7 @@ extends Control
 ## 回放（ui/life_replay.gd）用的也是这张纸：它只管告诉纸「笔尖走到哪儿了」（pen / now / clock），
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")

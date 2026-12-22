@@ -1,8 +1,8 @@
 extends SceneTree
 ## 两个人各住各的单测（不需要服务器）：godot --headless --path client -s res://tests/unit_near.gd
-## 查 world/near.gd：真对门一个字不改；不住一处的，没人认识的人家不画门、别人家的点位不摆、醒在自己床边、「对门」一个不剩。
+## 查 ui/near.gd：真对门一个字不改；不住一处的，没人认识的人家不画门、别人家的点位不摆、醒在自己床边、「对门」一个不剩。
 
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const Scroll := preload("res://scripts/ui/life_scroll.gd")
 
 var fails := 0

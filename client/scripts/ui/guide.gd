@@ -12,7 +12,7 @@ extends CanvasLayer
 ##   4. 过完一件主线，提示条写下一件在哪儿。
 ## main.gd 只挂两处：_build_layers 里 new 一个，_enter_world 里 enter()。
 
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const SAVE := "user://guide.cfg"
@@ -171,7 +171,7 @@ func chapters() -> Array:
 	return st.get("chapters", []) if st is Dictionary else []
 
 
-## 章名以内容表为准：不住一处的那一份已经换过字了（world/near.gd）。表里没有就用服务器给的
+## 章名以内容表为准：不住一处的那一份已经换过字了（ui/near.gd）。表里没有就用服务器给的
 func chapter_title(ch: int, told: String) -> String:
 	var list := chapters()
 	return str(list[ch - 1].get("title", told)) if ch >= 1 and ch <= list.size() else told

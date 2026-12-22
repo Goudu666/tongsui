@@ -12,7 +12,7 @@ extends Control
 ## 老存档、半截日志缺什么就不画什么，不报错。
 ## 宽度跟着页面走（setup 的 width），高度按内容算好放进 custom_minimum_size。
 
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")

@@ -678,6 +678,8 @@ interface LogEntry {
   gains?: { [R in Role]?: Partial<Stats> };
   /** 这件事里做过的检定 */
   checks?: { [R in Role]?: CheckResult };
+  /** 不住一处的两个人在这件事上头一回认识（birth.ts）。旧安装包不认也不碍事 */
+  meet?: boolean;
   /** 自己那件事（solo）选完以后这个人身上变了什么：结果卡底下那排小签读它（sim.ts → lifeGot）。没变的项不写 */
   got?: { [R in Role]?: EventGot };
   /** 一天的小结：这一天收工时走在哪条路上（tracks 的 id），和上回记下的（关口的 results.track 或前面哪天的 track）不一样才有 */

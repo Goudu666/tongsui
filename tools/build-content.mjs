@@ -406,7 +406,7 @@ for (const file of eventFiles) {
 // ---------- 主线：七章、每章三件一定会发生的事（content/story.yaml） ----------
 // 原样带进 content.story，不进随机池（content.events）。怎么排、什么时候发生见 server/src/story.ts；replaces 的旧事件由引擎从随机池里摘掉。
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
-const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"];
+const STORY_SCENES = SCENE_ORDER;
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
 const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must", "apart"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];

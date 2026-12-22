@@ -80,6 +80,9 @@
 | `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
 | `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
+| `T-SCN-20` | 贫富两头的家：`yard`（大杂院）、`villa`（小洋楼），街上添进出口；新地图的共用底子 `place3d.gd` | `[CLAUDE]` | `client/scripts/world3d/{place3d,yard3d,villa3d}.gd`, `content/maps/{yard,villa,street}.yaml`, `tools/art/folks.py` | `T-ART` 道具库（#167） | `DONE` | 随登记这一行的 PR 合入。谁住哪儿、进不进得去归投胎那条线（`home: true` 由引擎判） |
+| `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DOING` | 地点 id 和故事那条线对好了，写在各张 yaml 里 |
+| `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `TODO` | |
 
 ---
 

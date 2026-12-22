@@ -14,7 +14,7 @@ uniform sampler2D lut : filter_linear, repeat_disable;
 uniform bool plain = false;            // 身上的皮肤：没有自己的贴图，用平色
 uniform vec3 tone = vec3(0.95, 0.80, 0.72);
 uniform float bump = 1.0;
-uniform float shrink = 0.013;
+uniform float shrink = 0.017;
 uniform float flush : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 fill = vec3(0.050, 0.034, 0.020);  // 暗面里兜回来的一点暖（皮下散射 + 环境反弹）
 
@@ -41,6 +41,10 @@ void fragment() {
 	vec4 m = vec4(1.0, 0.12, 0.55, 1.0);
 	if (!plain) {
 		col = texture(skin_tex, UV).rgb;
+		// 站远了眉眼只剩几个像素，平均下来就淡没了：越远把比肤色深的地方压得越深，和舞台妆一个道理
+		float away = smoothstep(0.0012, 0.0060, max(fwidth(UV.x), fwidth(UV.y)));
+		float deep = clamp(dot(col, vec3(0.30, 0.55, 0.15)) / dot(tone, vec3(0.30, 0.55, 0.15)), 0.05, 1.0);
+		col *= mix(1.0, pow(deep, 0.8), away * (1.0 - smoothstep(0.62, 0.86, deep)));
 		m = texture(mask_tex, UV);
 		// 切线空间按屏幕导数现算，蒙皮和形变以后也不会歪
 		vec3 dp1 = dFdx(VERTEX), dp2 = dFdy(VERTEX);
@@ -57,11 +61,11 @@ void fragment() {
 	v_rough = m.b;
 	v_thin = 1.0 - m.a;
 	v_ao = m.r;
-	ALBEDO = skin_night(col, g_night);
+	ALBEDO = skin_night(col, g_night * 0.20);
 	ROUGHNESS = m.b;
 	SPECULAR = 0.0;
 	// 遮蔽带颜色：缝里不是黑的，是血色的
-	vec3 ao = pow(vec3(clamp(m.r * 1.08, 0.02, 1.0)), vec3(0.55, 0.85, 0.95));
+	vec3 ao = pow(vec3(clamp(m.r * 1.08, 0.02, 1.0)), vec3(0.42, 0.56, 0.60));
 	AO = 1.0;
 	AO_LIGHT_AFFECT = 0.0;
 	float up = NORMAL.y * 0.5 + 0.5;
@@ -77,15 +81,21 @@ float ggx(float nh, float a) {
 
 void light() {
 	vec3 key = LIGHT_COLOR / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		key = skin_lamp(key);
+	}
 	float nl = dot(NORMAL, LIGHT), gl = dot(geo_n, LIGHT);
 	// 三个颜色各看各的法线：红的散得远，看磨平的
 	vec3 nd = vec3(mix(nl, gl, 0.85), mix(nl, gl, 0.45), mix(nl, gl, 0.25));
-	nd = (nd + 0.24) / 1.24;              // 太阳不是一个点，云和墙会把交界再抹开一点
+	// 太阳不是一个点，云和墙会把交界再抹开一点；灯箱、橱窗是一大片光，抹得更开，不然几盏灯的交界在脸上拼成一块块脏
+	float wrap = LIGHT_IS_DIRECTIONAL ? 0.24 : 0.75;
+	nd = (nd + wrap) / (1.0 + wrap);
 	float cv = clamp(v_curv * 0.7 + 0.30, 0.02, 0.98);
 	vec3 d = vec3(texture(lut, vec2(nd.r * 0.5 + 0.5, cv)).r, texture(lut, vec2(nd.g * 0.5 + 0.5, cv)).g, texture(lut, vec2(nd.b * 0.5 + 0.5, cv)).b);
+	d.r = mix(d.r, d.g, 0.35);  // 红得太开，眼窝、鼻梁边会像哭过
 	// 影子的边也渗红
 	// 明暗交界自己会暗下去，影子贴图在那儿只会添锯齿：越贴近交界越不看它
-	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * 0.85);
+	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * (LIGHT_IS_DIRECTIONAL ? 0.62 : 0.35));
 	vec3 att = pow(vec3(sha), vec3(0.62, 0.95, 1.05));
 	float open = smoothstep(0.1, 0.75, v_ao);
 	DIFFUSE_LIGHT += key * pow(d, vec3(1.30)) * att * mix(0.55, 1.0, open);

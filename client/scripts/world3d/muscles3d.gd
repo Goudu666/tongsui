@@ -28,7 +28,7 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
 const NEAR := 0.42
-const REST := 0.13         ## 松着的脸嘴角也带一点点力，不是耷拉着的
+const REST := 0.07         ## 松着的脸嘴角也带一点点力，不是耷拉着的
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
@@ -99,8 +99,8 @@ static func units(p: Dictionary) -> Dictionary:
 	# 真笑：嘴角一过三分，脸颊就跟着起来
 	var cheek := smoothstep(0.30, 1.0, joy) * 0.85
 	return {
-		"au1": clampf(up * 0.85 + sad * 0.45, 0.0, 1.0),                 # 眉头往上（额肌内侧）
-		"au2": up * (1.0 - 0.9 * sad),                                   # 眉梢往上：难过时只抬眉头，不抬眉梢
+		"au1": clampf(up * 0.85 + sad * 0.45 + joy * 0.08, 0.0, 1.0),                 # 眉头往上（额肌内侧）
+		"au2": clampf(up * (1.0 - 0.9 * sad) + joy * 0.30, 0.0, 1.0),                                   # 眉梢往上：难过时只抬眉头，不抬眉梢
 		"au4": clampf(knit + sad * 0.30, 0.0, 1.0),                      # 皱眉
 		"au5": wide,                                                     # 睁大
 		"au6": clampf(maxf(cheek, happy), 0.0, 1.0),                     # 脸颊、下眼皮
@@ -110,7 +110,7 @@ static func units(p: Dictionary) -> Dictionary:
 		"au14": 0.22 * joy * (1.0 - open),                               # 嘴角往里一窝
 		"au15": sad,                                                     # 嘴角往下
 		"au17": sad * 0.55 * (1.0 - open),                               # 下巴往上一兜
-		"au10": smoothstep(0.25, 0.9, open) * joy * 0.45,                # 咧嘴：露上牙
+		"au10": smoothstep(0.25, 0.9, open) * joy * 0.36,                # 咧嘴：露上牙
 		"au16": smoothstep(0.15, 0.9, open) * (0.20 + 0.35 * joy),       # 下唇往下
 		"au18": rnd * 0.75,                                              # 撅
 		"au22": rnd * open * 0.7,                                        # 圆口
@@ -160,7 +160,7 @@ func eye_turn(side: float) -> Vector3:
 func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
 	eyes = (Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) + _jit) * turn
-	var down := maxf(0.0, -look.y) * 0.8      # 上眼皮跟到八成：眼珠转下去了，还看得见眼神
+	var down := maxf(0.0, -look.y) * 0.62     # 上眼皮跟到六成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
 	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)
@@ -168,7 +168,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 	var thought := 0.16 * smoothstep(0.55, 0.95, sin(_t * 0.47 + _lean * 40.0) * sin(_t * 0.31 + 0.6))
 	var rest := REST * (1.0 - float(a.au15)) * (1.0 - float(a.au4)) * (1.0 - float(a.au18))
 	out.browInnerUp = clampf(float(a.au1) + 0.5 * thought + hum + 0.10 * rise, 0.0, 1.0)
-	out.jawOpen = clampf(float(a.au26) * 0.62 + 0.010 + 0.008 * puff, 0.0, 1.0)
+	out.jawOpen = clampf(float(a.au26) * 0.46 + 0.010 + 0.008 * puff, 0.0, 1.0)
 	out.mouthFunnel = float(a.au22)
 	out.mouthPucker = float(a.au18) * (1.0 - 0.5 * float(a.au26))
 	out.mouthShrugLower = float(a.au17)
@@ -179,13 +179,13 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		var s: String = SIDES[i]
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + _lean * side               # 这半边脸劲儿多大
-		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 3.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
+		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 1.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
 		var cheek := clampf(float(a.au6) * g, 0.0, 1.0)
 		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise, 0.0, 1.0)
-		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek + thought * (0.5 + 2.0 * _lean * side), 0.0, 1.0)
+		out["browDown" + s] = clampf(float(a.au4) * g + thought * (0.5 + 2.0 * _lean * side), 0.0, 1.0)
 		# 眼皮按「眼裂还剩几成」算，不是几个键各写各的：往下看上眼皮跟着垂，笑起来下眼皮被脸颊顶上来，
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上
-		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.40, 0.0, 1.0) * (1.0 - blink)
+		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.26, 0.0, 1.0) * (1.0 - blink)
 		var wide := clampf(float(a.au5) * 0.9 + 0.12 * rise - 0.5 * tight, 0.0, 1.0) * (1.0 - blink)
 		var left: float = 1.0 - lid.down * down - lid.squint * tight - lid.cheek * cheek - lid.up * rise + lid.wide * wide
 		if left < SLIT:                           # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮
@@ -197,7 +197,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		out["eyeWide" + s] = wide
 		out["cheekSquint" + s] = clampf(cheek + 0.10 * blink, 0.0, 1.0)
 		out["noseSneer" + s] = float(a.au9)
-		out["mouthSmile" + s] = corner * (0.92 - 0.16 * float(a.au26))
+		out["mouthSmile" + s] = corner * (0.68 - 0.10 * float(a.au26))
 		out["mouthDimple" + s] = float(a.au14) * g
 		out["mouthFrown" + s] = clampf(float(a.au15) * g, 0.0, 1.0) * 0.85
 		out["mouthUpperUp" + s] = float(a.au10) * g

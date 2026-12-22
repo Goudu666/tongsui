@@ -8,10 +8,7 @@ uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
 uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
 
-// 吊着的那一截往哪偏：离固定边一米偏多少米，人自己的坐标。由 hem3d.gd 的弹簧喂，零就是跟着骨头不动
-uniform vec3 hem_coat = vec3(0.0);
-uniform vec3 hem_l = vec3(0.0);
-uniform vec3 hem_r = vec3(0.0);
+#include "hem.gdshaderinc"
 varying flat int slot;
 varying vec3 fuzz;
 varying float gloss;
@@ -31,15 +28,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	slot = int(COLOR.r * 16.0);
-	float hang = COLOR.b;
-	if (hang > 0.001) {
-		vec3 hem = slot != 3 ? hem_coat : VERTEX.x > 0.0 ? hem_l : hem_r;
-		vec3 off = hem * hang * smoothstep(0.0, 0.25, hang);
-		// 往腿里钻的那一份挡掉大半：布搭在腿上，不穿过去
-		vec2 out_dir = normalize(NORMAL.xz + vec2(0.0001));
-		off.xz -= out_dir * min(0.0, dot(off.xz, out_dir)) * 0.8;
-		VERTEX += off;
-	}
+	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}

@@ -396,6 +396,26 @@ func show_result(e: Dictionary) -> void:
 				m._toast("TA 遇到了「%s」，选了：%s" % [str(ev.get("title", "")), option_text(e.events[other], e.choices[other])])
 
 
+## 两个人的结果卡（关口揭晓、默契结算、一二三）：一左一右站着两个人，字在中间。返回往里添字的那一栏。
+## outcome、knew 是那两个圆怎么停（duet/resonance.gd）；站不了人的（平面画面、扛不住 3D）：两个圆在左，字在右。
+## small：站着人的时候两个圆缩到多大，摆在卡片顶上；0 是不摆（关口揭晓的字多，摆不下）
+func open_pair(outcome: Variant, knew: Variant = null, pose := "idle", small := 0.5) -> VBoxContainer:
+	var box: VBoxContainer = m.modal_body
+	if Cutin.ok():
+		m._open_modal(REVEAL_W)
+		m._stand([[m.my_role, pose], [m._other(), pose]])
+		if small > 0.0:
+			box.add_child(Resonance.new(outcome, knew, small))
+	else:
+		m._open_modal(m.MODAL_WIDE - 160.0)
+		var cols: Array = m._columns(box, 0.62, 1.0, 56)
+		(cols[0] as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+		cols[0].add_child(Resonance.new(outcome, knew))
+		box = cols[1]
+		box.add_theme_constant_override("separation", 20)
+	return box
+
+
 ## 关口揭晓：每个人考了多少、走上了哪条路；两个人都过这一关时，同路是两个圆叠住，分开走是各在一边
 func _show_milestone_result(e: Dictionary) -> void:
 	var results: Dictionary = _dict(e.get("results"))
@@ -416,22 +436,11 @@ func _show_milestone_result(e: Dictionary) -> void:
 		m._close_modal()
 		m._toast("%s：%s" % [str(ev.get("title", "")), option_text(e.events[m.my_role], results[m.my_role].get("option"))])
 		return
-	# 两个人都过这一关：一左一右站着两个人，中间是各自考了多少、走了哪条路。
-	# 站不了人的（平面画面、扛不住 3D）：两个圆在左，分在右
 	var box: VBoxContainer = m.modal_body
 	var stood := false
-	if both and Cutin.ok():
-		m._open_modal(REVEAL_W)
-		stood = m._stand([[m.my_role, "idle"], [m._other(), "idle"]]) > 0.0
-		box.add_theme_constant_override("separation", 20)
-	elif both:
-		m._open_modal(m.MODAL_WIDE - 160.0)
-		var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
-		var emblem: VBoxContainer = cols[0]
-		emblem.alignment = BoxContainer.ALIGNMENT_CENTER
-		emblem.add_child(Resonance.new(same))
-		box = cols[1]
-		box.add_theme_constant_override("separation", 20)
+	if both:
+		box = open_pair(same, null, "idle", 0.0)
+		stood = Cutin.ok()
 	else:
 		m._open_modal()
 		stood = m._stand([[m.my_role, "idle"]]) > 0.0
@@ -598,8 +607,8 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	Kit.rule(m.modal_body, Color(P.INK, 0.25))
 	m._label(m.modal_body, str(c.get("text", "")), 44, P.INK)
 	AfterCard.add_tags(m.modal_body, AfterCard.mine(e, m.my_role), m.my_role)
-	m._primary(m.modal_body, "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)
+	m._primary(m.modal_body, "嗯", m._close_modal)
 
 
 ## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
@@ -608,8 +617,8 @@ func show_wish(e: Dictionary) -> void:
 	m._open_modal()
 	m._keep_result()
 	WishCard.build(m.modal_body, e, m.my_role)
-	m._primary(m.modal_body, "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)
+	m._primary(m.modal_body, "嗯", m._close_modal)
 
 
 func _show_after(e: Dictionary) -> void:
@@ -618,5 +627,5 @@ func _show_after(e: Dictionary) -> void:
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]))
-	m._primary(m.modal_body, "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)
+	m._primary(m.modal_body, "嗯", m._close_modal)

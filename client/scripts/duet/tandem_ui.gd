@@ -12,7 +12,6 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
-const Resonance := preload("res://scripts/ui/resonance.gd")
 const Stage := preload("res://scripts/duet/tandem_stage.gd")
 
 const HEADLINE := {"tight": "分毫不差", "together": "齐了", "again": "齐了", "apart": "没齐"}
@@ -258,14 +257,8 @@ func show_result(e: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
 	var def: Dictionary = ev.get("tandem", {}) if ev.get("tandem") is Dictionary else {}
 	var end_names: Array = def.get("ends", ["这头", "那头"])
-	m._open_modal(m.MODAL_WIDE - 160.0)
+	var box: VBoxContainer = m.cards.open_pair("res" if ok else "miss", null, "joy" if ok else "shy")
 	m._keep_result()
-	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
-	var emblem: VBoxContainer = cols[0]
-	emblem.alignment = BoxContainer.ALIGNMENT_CENTER
-	emblem.add_child(Resonance.new("res" if ok else "miss"))
-	var box: VBoxContainer = cols[1]
-	box.add_theme_constant_override("separation", 20)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
@@ -301,8 +294,8 @@ func show_result(e: Dictionary) -> void:
 		notes.append(w)
 	if not notes.is_empty():
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
-	m._primary(box, "嗯", m._close_modal)
 	m._gap(box, 4)
+	m._primary(box, "嗯", m._close_modal)
 
 
 # ----------------------------------------------------------------------

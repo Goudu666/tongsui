@@ -2325,7 +2325,8 @@ func _pose_kick(p: Dictionary, t: float) -> void:
 	var hh: float = s.hip_half
 	p.x = -sg * hh * 0.35
 	p.hips = Vector3(-0.12 * k, 0, -sg * 0.08)
-	var foot := Vector3(sg * hh * 0.5, 0.17 * H * k, (0.03 + 0.17 * k) * H)
+	var low := 0.40 if hem != null and hem.thick > 0.0 else 1.0     # 穿裙子的用脚背轻轻颠，膝盖不往上提，裙子不翻
+	var foot := Vector3(sg * hh * 0.5, 0.17 * H * k * low, (0.03 + (0.17 + 0.06 * (1.0 - low)) * k) * H)
 	var other := Vector3(-sg * hh * 0.5, 0, 0)
 	var L: float = s.thigh + s.shin
 	_plant(p, [[-sg, other, 0.0, 0.22]], 0.975)
@@ -2342,7 +2343,7 @@ func _pose_kick(p: Dictionary, t: float) -> void:
 	p.hand_r = Vector3(0.0, -0.4, -0.25)
 	p.prop = "ball"
 	var fly := 4.0 * u * (1.0 - u)
-	p.prop_at = Vector3(lerpf(sg, -1.0 if (n + 1) % 4 < 3 else 1.0, u) * hh * 0.5, 0.20 * H + 0.30 * H * fly, 0.235 * H)
+	p.prop_at = Vector3(lerpf(sg, -1.0 if (n + 1) % 4 < 3 else 1.0, u) * hh * 0.5, (0.20 - 0.17 * (1.0 - low)) * H + 0.30 * H * fly, (0.235 + 0.10 * (1.0 - low)) * H)
 	p.prop_rot = Vector3(-t * 6.0, 0, 0)
 	p.look = Vector2(0.0, lerpf(-0.62, -0.05, fly))
 	_add(p, "neck", Vector3(-0.16 * fly, 0, 0))

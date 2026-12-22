@@ -1,5 +1,5 @@
 {
- "version": "3fe3bba1cf40",
+ "version": "7f4972ab2f93",
  "events": [
   {
    "id": "bd_y_tap",
@@ -101701,6 +101701,258 @@
     "menu": false
    },
    {
+    "id": "photo_window",
+    "label": "看橱窗里的相片",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {
+     "charm": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "给橱窗里的人编名字。穿学士服的那个，两个人都说像自己。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "photo_take",
+    "label": "照一张相",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "老师傅喊一二三，你眨眼了。又喊一回，TA 笑了。洗出来那张，谁也没看镜头。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "haircut",
+    "label": "剪头发",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {
+     "charm": 0.25
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两把椅子挨着，围着一样的白布。镜子里对看一眼，都说对方剪秃了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_soak",
+    "label": "泡澡堂",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 9,
+     "energy": 6
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "男的左边女的右边，说好打三点的钟就出来。出来的时候，两个人的手指头都泡皱了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bath_tea",
+    "label": "躺椅上歇会儿",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "茶是最便宜的茶，续了四回水，喝到最后就剩热乎。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wedding_watch",
+    "label": "看人家办喜事",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {
+     "charm": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人抢着两块喜糖，换着吃。新娘子上台阶踩了裙子，两个人一起替她吸了口气。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "feast",
+    "label": "坐下点一桌菜",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "hunger": 45,
+     "mood": 10
+    },
+    "stats": {
+     "charm": 0.2
+    },
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "转盘转过来，鱼头对着 TA。TA 又转回去半圈，对着你。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dish_wash",
+    "label": "在后厨刷碗",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 55
+    },
+    "needs": {
+     "energy": -13,
+     "hunger": -6
+    },
+    "stats": {
+     "body": 0.25
+    },
+    "money": 3,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个刷一个冲，摞到比人高，谁先说话谁去端。门一开，前头的音乐漏进来半句。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "staff_meal",
+    "label": "跟后厨的人吃口热的",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      780,
+      900
+     ]
+    },
+    "needs": {
+     "hunger": 26,
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人一只汽水箱坐着，碗里是前头没动过的四喜丸子。四个，一人两个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "feed_chicken",
     "label": "喂鸡、捡鸡蛋",
     "minutes": 40,
@@ -103977,6 +104229,30 @@
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "lane",
+    "name": "老街",
+    "index": 25,
+    "top": 50000,
+    "width": 3400,
+    "floors": [
+     50760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "hotel",
+    "name": "河口饭店",
+    "index": 26,
+    "top": 52000,
+    "width": 3600,
+    "floors": [
+     52760
+    ],
+    "unlock": null,
+    "far": false
    }
   ],
   "zones": [
@@ -104477,6 +104753,102 @@
      1900,
      20360,
      900,
+     420
+    ]
+   },
+   {
+    "id": "hotel_door",
+    "name": "饭店门口",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     52360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "hotel_hall",
+    "name": "前厅",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     1000,
+     2500
+    ],
+    "rect": [
+     1000,
+     52360,
+     1500,
+     420
+    ]
+   },
+   {
+    "id": "hotel_kitchen",
+    "name": "后厨",
+    "scene": "hotel",
+    "floor": 0,
+    "span": [
+     2500,
+     3600
+    ],
+    "rect": [
+     2500,
+     52360,
+     1100,
+     420
+    ]
+   },
+   {
+    "id": "lane_photo",
+    "name": "照相馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     0,
+     1150
+    ],
+    "rect": [
+     0,
+     50360,
+     1150,
+     420
+    ]
+   },
+   {
+    "id": "lane_barber",
+    "name": "理发馆",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     1150,
+     2200
+    ],
+    "rect": [
+     1150,
+     50360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "lane_bath",
+    "name": "澡堂",
+    "scene": "lane",
+    "floor": 0,
+    "span": [
+     2200,
+     3400
+    ],
+    "rect": [
+     2200,
+     50360,
+     1200,
      420
     ]
    },
@@ -106531,6 +106903,142 @@
      "ward_meal"
     ],
     "action": "duty"
+   },
+   {
+    "id": "hotel_steps",
+    "zone": "hotel_door",
+    "scene": "hotel",
+    "at": [
+     820,
+     52760
+    ],
+    "actions": [
+     "wedding_watch",
+     "chat"
+    ],
+    "action": "wedding_watch"
+   },
+   {
+    "id": "hotel_table_a",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     1240,
+     52760
+    ],
+    "actions": [
+     "feast"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_table_b",
+    "zone": "hotel_hall",
+    "scene": "hotel",
+    "at": [
+     2140,
+     52760
+    ],
+    "actions": [
+     "feast",
+     "chat"
+    ],
+    "action": "feast"
+   },
+   {
+    "id": "hotel_sink",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3140,
+     52760
+    ],
+    "actions": [
+     "dish_wash"
+    ],
+    "action": "dish_wash"
+   },
+   {
+    "id": "hotel_corner",
+    "zone": "hotel_kitchen",
+    "scene": "hotel",
+    "at": [
+     3415,
+     52760
+    ],
+    "actions": [
+     "staff_meal",
+     "chat"
+    ],
+    "action": "staff_meal"
+   },
+   {
+    "id": "lane_window",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     262,
+     50760
+    ],
+    "actions": [
+     "photo_window",
+     "chat"
+    ],
+    "action": "photo_window"
+   },
+   {
+    "id": "lane_studio",
+    "zone": "lane_photo",
+    "scene": "lane",
+    "at": [
+     815,
+     50760
+    ],
+    "actions": [
+     "photo_take"
+    ],
+    "action": "photo_take"
+   },
+   {
+    "id": "lane_chair",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     1580,
+     50760
+    ],
+    "actions": [
+     "haircut"
+    ],
+    "action": "haircut"
+   },
+   {
+    "id": "lane_wait",
+    "zone": "lane_barber",
+    "scene": "lane",
+    "at": [
+     2075,
+     50760
+    ],
+    "actions": [
+     "read",
+     "chat"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "lane_couch",
+    "zone": "lane_bath",
+    "scene": "lane",
+    "at": [
+     2660,
+     50760
+    ],
+    "actions": [
+     "bath_soak",
+     "bath_tea"
+    ],
+    "action": "bath_soak"
    },
    {
     "id": "lib_step",
@@ -108745,6 +109253,66 @@
     "ride": 30
    },
    {
+    "id": "hotel.to_lane",
+    "scene": "hotel",
+    "at": [
+     60,
+     52760
+    ],
+    "to": "lane",
+    "arrive": [
+     3340,
+     50760
+    ],
+    "label": "回老街",
+    "ride": 0
+   },
+   {
+    "id": "hotel.to_station",
+    "scene": "hotel",
+    "at": [
+     300,
+     52760
+    ],
+    "to": "station",
+    "arrive": [
+     1080,
+     44760
+    ],
+    "label": "过马路去火车站",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_store",
+    "scene": "lane",
+    "at": [
+     60,
+     50760
+    ],
+    "to": "store",
+    "arrive": [
+     3340,
+     48760
+    ],
+    "label": "回百货大楼",
+    "ride": 0
+   },
+   {
+    "id": "lane.to_hotel",
+    "scene": "lane",
+    "at": [
+     3340,
+     50760
+    ],
+    "to": "hotel",
+    "arrive": [
+     60,
+     52760
+    ],
+    "label": "去河口饭店",
+    "ride": 0
+   },
+   {
     "id": "library.to_street",
     "scene": "library",
     "at": [
@@ -108925,6 +109493,21 @@
     "ride": 0
    },
    {
+    "id": "station.to_hotel",
+    "scene": "station",
+    "at": [
+     1080,
+     44760
+    ],
+    "to": "hotel",
+    "arrive": [
+     300,
+     52760
+    ],
+    "label": "过马路去河口饭店",
+    "ride": 0
+   },
+   {
     "id": "store.to_cinema",
     "scene": "store",
     "at": [
@@ -108937,6 +109520,21 @@
      38760
     ],
     "label": "过马路去电影院",
+    "ride": 0
+   },
+   {
+    "id": "store.to_lane",
+    "scene": "store",
+    "at": [
+     3340,
+     48760
+    ],
+    "to": "lane",
+    "arrive": [
+     60,
+     50760
+    ],
+    "label": "出后门去老街",
     "ride": 0
    },
    {
@@ -109243,7 +109841,7 @@
   "stride": 2000,
   "size": [
    5600,
-   50000
+   54000
   ],
   "spawn": {
    "qing": [

@@ -51,6 +51,16 @@
    "porter",
    "queue_old"
   ],
+  "hotel": [
+   "hotel_doorman",
+   "hotel_waiter",
+   "hotel_chef"
+  ],
+  "lane": [
+   "lane_photo_man",
+   "lane_barber_man",
+   "lane_bath_man"
+  ],
   "library": [
    "lib_keeper",
    "lib_oldman"
@@ -351,6 +361,60 @@
    "bubbles": [
     "dots",
     "zzz"
+   ]
+  },
+  "hotel_doorman": {
+   "scene": "hotel",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "hotel_waiter": {
+   "scene": "hotel",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "sweat"
+   ]
+  },
+  "hotel_chef": {
+   "scene": "hotel",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "sweat",
+    "talk"
+   ]
+  },
+  "lane_photo_man": {
+   "scene": "lane",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "lane_barber_man": {
+   "scene": "lane",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "lane_bath_man": {
+   "scene": "lane",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "lib_keeper": {

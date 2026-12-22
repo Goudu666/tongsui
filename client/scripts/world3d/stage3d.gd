@@ -32,6 +32,7 @@ const BUILDERS := {
 	"fair": "res://scripts/world3d/fair3d.gd", "cinema": "res://scripts/world3d/cinema3d.gd",
 	"library": "res://scripts/world3d/library3d.gd", "station": "res://scripts/world3d/station3d.gd", "funfair": "res://scripts/world3d/funfair3d.gd",
 	"zoo": "res://scripts/world3d/zoo3d.gd", "store": "res://scripts/world3d/store3d.gd",
+	"lane": "res://scripts/world3d/lane3d.gd", "hotel": "res://scripts/world3d/hotel3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -56,8 +57,10 @@ const SET_TINT := {
 	"funfair": "#7a4f8a",    # 游乐场：棉花糖的粉紫
 	"zoo": "#5f7a52",        # 动物园：林子和竹子
 	"store": "#8a5a48",      # 百货大楼：铜和酒红
+	"lane": "#6f7476",       # 老街：青砖
+	"hotel": "#8c4a3a",      # 饭店：红毯和铜
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）
@@ -918,6 +921,7 @@ const FOLK_KIND := {
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
 	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
+	"lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -932,6 +936,7 @@ const FOLK_WORK := {
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
 	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
+	"lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

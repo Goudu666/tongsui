@@ -957,6 +957,67 @@ actions:
     minutes: 15
     needs: { mood: 3, energy: 3 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 凉白开倒了两杯，碰了一下，学大人的样子。 }
+  # 老街（lane.yaml）
+  - id: photo_window
+    label: 看橱窗里的相片
+    minutes: 30
+    needs: { mood: 4 }
+    stats: { charm: 0.08 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 给橱窗里的人编名字。穿学士服的那个，两个人都说像自己。 }
+  - id: photo_take
+    label: 照一张相
+    minutes: 30
+    money: -3
+    needs: { mood: 9 }
+    stats: { charm: 0.2 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 老师傅喊一二三，你眨眼了。又喊一回，TA 笑了。洗出来那张，谁也没看镜头。 }
+  - id: haircut
+    label: 剪头发
+    minutes: 40
+    money: -1
+    needs: { mood: 5 }
+    stats: { charm: 0.25 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 两把椅子挨着，围着一样的白布。镜子里对看一眼，都说对方剪秃了。 }
+  - id: bath_soak
+    label: 泡澡堂
+    minutes: 60
+    money: -1
+    requires: { minAge: 5 }
+    needs: { mood: 9, energy: 6 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 男的左边女的右边，说好打三点的钟就出来。出来的时候，两个人的手指头都泡皱了。 }
+  - id: bath_tea
+    label: 躺椅上歇会儿
+    minutes: 30
+    needs: { mood: 3, energy: 5 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 茶是最便宜的茶，续了四回水，喝到最后就剩热乎。 }
+  # 河口饭店（hotel.yaml）：前厅花钱坐着吃，后厨站着挣钱
+  - id: wedding_watch
+    label: 看人家办喜事
+    minutes: 30
+    needs: { mood: 6 }
+    stats: { charm: 0.1 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一人抢着两块喜糖，换着吃。新娘子上台阶踩了裙子，两个人一起替她吸了口气。 }
+  - id: feast
+    label: 坐下点一桌菜
+    minutes: 60
+    money: -12
+    needs: { hunger: 45, mood: 10 }
+    stats: { charm: 0.2 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 转盘转过来，鱼头对着 TA。TA 又转回去半圈，对着你。 }
+  - id: dish_wash
+    label: 在后厨刷碗
+    minutes: 90
+    money: 3
+    requires: { minAge: 12, maxAge: 55 }
+    needs: { energy: -13, hunger: -6 }
+    stats: { body: 0.25 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个刷一个冲，摞到比人高，谁先说话谁去端。门一开，前头的音乐漏进来半句。 }
+  - id: staff_meal
+    label: 跟后厨的人吃口热的
+    minutes: 30
+    needs: { hunger: 26, mood: 4 }
+    requires: { hours: [780, 900] }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一人一只汽水箱坐着，碗里是前头没动过的四喜丸子。四个，一人两个。 }
   - id: feed_chicken
     label: 喂鸡、捡鸡蛋
     minutes: 40

@@ -86,6 +86,7 @@
 | `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。地点 id 和故事那条线对好了，写在各张 yaml 里；`funfair` 接在电影院右头，`across.yaml` 没动 |
 | `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。连同 `yard`、`villa` 和五张公共图的 2D 底图一起补齐（`tools/art/bake2d.py`） |
 | `T-SCN-23` | 再添两处碰面的地方：`zoo`（动物园，接在游乐场右头）、`store`（百货大楼，电影院对过） | `[CLAUDE]` | `client/scripts/world3d/{zoo,store}3d.gd`, `content/maps/{zoo,store}.yaml`，`cinema.yaml`、`funfair.yaml` 的出口 | `T-SCN-21` | `DONE` | 随登记这一行的 PR 合入。看都不要钱：猴山、大象、熊猫、橱窗里的小火车；要钱的是胡萝卜、玩具、糖、冰激凌 |
+| `T-SCN-24` | 第三批碰面的地方：`lane`（老街：照相馆、理发馆、澡堂，接在百货大楼右头）、`hotel`（河口饭店：门口、前厅、后厨，接老街和火车站） | `[CLAUDE]` | `client/scripts/world3d/{lane,hotel}3d.gd`, `content/maps/{lane,hotel}.yaml`，`store.yaml`、`station.yaml` 的出口 | `T-SCN-23` | `DONE` | 随登记这一行的 PR 合入。饭店前厅办喜事、后厨洗碗，隔一道弹簧门：一个来吃席，一个来挣钱，能在同一张图上碰见 |
 | `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171 已合入，第五批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 
 ---

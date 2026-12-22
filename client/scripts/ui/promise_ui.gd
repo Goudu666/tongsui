@@ -145,7 +145,10 @@ func on_entry(e: Dictionary) -> void:
 
 
 func show_entry(e: Dictionary) -> void:
-	m._open_modal()
+	# 两个人的事，两个人站在卡两边：兑上了举手，没兑上低着头
+	m._open_modal(m.cards.REVEAL_W)
+	var pose: String = {"kept": "joy", "missed": "shy"}.get(Card.state(e), "idle")
+	m._stand([[m.my_role, pose], [_other(), pose]])
 	m._keep_result()
 	Card.build(m.modal_body, e)
 	m._primary(m.modal_body, "拉钩，说好了" if Card.state(e) == "made" else "嗯", m._close_modal)

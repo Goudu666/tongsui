@@ -57,6 +57,17 @@ const INTRO := [
 		["这一辈子会印成一张长卷，你们各是上面的一条线。关口上选了同一条路，两条线就并到一块儿。", 32]],
 ]
 
+## 每张右边贴的相片（photo_pile.gd）：五等人家、三个岁数、三道关、两个人
+const INTRO_PHOTOS := [
+	[{"art": "home_yard", "cap": "大杂院", "from": [0.0, 0.0, 1.0]}, {"art": "home_building", "cap": "老楼", "from": [0.0, 0.0, 1.0]},
+		{"art": "home_villa", "cap": "小洋楼", "from": [0.0, 0.0, 1.0]}],
+	[{"art": "ch1", "cap": "五岁", "from": [0.17, 0.0, 0.68]}, {"art": "ch3", "cap": "十六岁", "from": [0.15, 0.0, 0.68]},
+		{"art": "ch7", "cap": "七十岁", "from": [0.15, 0.0, 0.68]}],
+	[{"art": "ch2", "cap": "上小学", "from": [0.16, 0.0, 0.68]}, {"art": "ch4", "cap": "出远门", "from": [0.18, 0.0, 0.68]},
+		{"art": "ch5", "cap": "安家", "from": [0.16, 0.0, 0.68]}],
+	[{"art": "title", "cap": "放了学，楼顶上", "from": [0.49, 0.23, 0.42]}],
+]
+
 var main  ## main.gd（单测里是个只带 content 的假的）
 var _done: Dictionary = {}
 var _first_life := true
@@ -153,12 +164,11 @@ func intro(force := false) -> void:
 
 static func intro_pages() -> Array:
 	var pages: Array = []
-	for page in INTRO:
-		var specs: Array = []
+	for n in INTRO.size():
+		var page: Array = INTRO[n]
+		var specs: Array = [["@photos", 0, INTRO_PHOTOS[n]]]
 		for i in page.size():
 			var line: Array = page[i]
-			if i == 1:
-				specs.append(["@rule", 0, P.HAIR])
 			specs.append([line[0], line[1], P.INK if i == 0 else P.INK_MID])
 		pages.append(specs)
 	return pages
@@ -177,9 +187,17 @@ func chapter_title(ch: int, told: String) -> String:
 	return str(list[ch - 1].get("title", told)) if ch >= 1 and ch <= list.size() else told
 
 
-## 章首卡上那张画。头一章画的是楼道里两扇对着的门，不住一处的人生不摆
+## 章首卡上那张画。头一章画的是楼道里两扇对着的门，不住一处的人生改放两家的屋子（_homes_of）
 func _art_of(ch: int) -> int:
 	return 0 if ch == 1 and not Near.next_door(main.life.get("abode")) else ch
+
+
+func _homes_of(ch: int) -> Array:
+	var abode: Variant = main.life.get("abode")
+	if ch != 1 or Near.next_door(abode):
+		return []
+	var ids: Array = ["qing", "mei"].map(func(r: String) -> String: return Near.home_of(abode, r))
+	return ids if ids.all(func(id: String) -> bool: return main.fx.home_art(id) != null) else []
 
 
 func chapter_at(age: int) -> int:
@@ -243,7 +261,10 @@ func _dots(ch: int) -> String:
 func _chapter_card(ch: int, small: String) -> void:
 	var c: Dictionary = chapters()[ch - 1]
 	var num := "第%s章" % (CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch))
-	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0, chapter_more(ch), _art_of(ch))
+	var pair: float = CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0
+	if not _homes_of(ch).is_empty():
+		pair = 2.4  # 不住一处：两个圆还没挨上
+	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, pair, chapter_more(ch), _art_of(ch), _homes_of(ch))
 
 
 # ---------- 每帧 ----------

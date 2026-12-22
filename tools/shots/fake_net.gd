@@ -8,7 +8,7 @@ func connect_server() -> bool:
 
 func list_lifelines() -> void:
 	lifelines.emit([
-		{"lifelineId": "a", "role": "qing", "names": {"qing": "小满", "mei": "阿蘅"}, "paired": true, "phase": "life", "label": "7 岁 · 立夏", "code": "482913"},
+		{"lifelineId": "a", "role": "qing", "names": {"qing": "小满", "mei": "阿蘅"}, "paired": true, "phase": "life", "label": "17 岁 · 高三下学期", "code": "482913"},
 		{"lifelineId": "b", "role": "mei", "names": {"qing": "老顾", "mei": "小满"}, "paired": true, "phase": "ended", "label": "", "code": "117204"},
 		{"lifelineId": "c", "role": "qing", "names": {"qing": "小满"}, "paired": false, "phase": "roll", "label": "", "code": "905516"},
 	])

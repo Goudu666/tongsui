@@ -357,10 +357,10 @@ func _far() -> void:
 
 func _lights() -> void:
 	for x in [3.6, 10.8, 15.4]:
-		_add_lamp(Vector3(x, 3.7, -1.9), Color(1.0, 0.86, 0.6), 5.4, 1.5, 0.35)
+		_flood(Vector3(x, 3.7, -1.9), Color(1.0, 0.86, 0.6), 7.8, 1.5, 0.35)
 	for x in [5.3, 8.9]:
 		_add_lamp(Vector3(x, 2.0, -3.0), Color(1.0, 0.84, 0.56), 3.0, 1.3, 0.4)
 	for i in 5:
-		_add_lamp(Vector3(19.6 + i * 3.9, 3.1, -1.5), Color(1.0, 0.86, 0.62), 4.6, 1.4)
-	_add_lamp(Vector3(7.1, 3.4, -1.2), Color(1.0, 0.86, 0.6), 4.6, 1.2)
+		_flood(Vector3(19.6 + i * 3.9, 3.1, -0.3), Color(1.0, 0.86, 0.62), 6.7, 1.4)
+	_flood(Vector3(7.1, 3.4, -1.2), Color(1.0, 0.86, 0.6), 6.7, 1.2)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.6)

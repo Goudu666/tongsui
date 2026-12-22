@@ -1,5 +1,5 @@
 extends RefCounted
-## 进人生线之前的几页：联机（连服务器 → 大厅）、一个人过、配对码、换手机找回、服务器设置，和大厅里「继续」的那张单子。
+## 进人生线之前的几页：联机（连服务器 → 大厅）、一个人过、配对码、换手机找回、服务器设置，和大厅里「接着过」的那张单子。
 ## 只管把页面摆出来、把按钮接到 net（net/lifeline_client.gd）上；连上以后发生什么（快照来了进哪一页）还在 main.gd。
 ## 部件用 main.gd 的 _label / _button / _columns……，所以拿着 main（m）。照 legacy_ui.gd 的老办法：LobbyPages.new(self)。
 ##
@@ -14,9 +14,10 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const ServerConfig := preload("res://scripts/net/config.gd")
 const ServerSettings := preload("res://scripts/ui/server_settings.gd")
+const DayAlbum := preload("res://scripts/ui/day_album.gd")
 
 var m: Node  ## main.gd
-var lobby_list: VBoxContainer  ## 大厅里「继续」的人生线列表
+var lobby_list: VBoxContainer  ## 大厅里「接着过」的人生线列表
 var _lobby_solo := false       ## 这一页列的是一个人过的线（不是就列两个人的）
 var _online_gen := 0            ## 第几回进联机页：慢网下来回点，旧的那回连上了就别再动页面
 
@@ -110,7 +111,7 @@ func show_solo() -> void:
 	_back(col, m._show_title)
 
 
-## 「继续」那张单子占的地方：列出来之前是空的
+## 「接着过」那张单子占的地方：列出来之前是空的
 func _list_slot(parent: Container) -> void:
 	lobby_list = VBoxContainer.new()
 	lobby_list.add_theme_constant_override("separation", 18)
@@ -229,7 +230,8 @@ func on_lifelines(items: Array) -> void:
 		items = items.filter(func(it): return bool(it.get("solo", false)) == _lobby_solo)
 		if items.is_empty():
 			return
-	m._label(lobby_list, "继续", 40, P.INK_SOFT)
+	m._gap(lobby_list, 14)
+	m._label(lobby_list, "接着过", 40, P.INK_SOFT)
 	var last: String = m.net.last_lifeline()
 	# 上次玩的放最上面
 	items.sort_custom(func(a, b): return str(a.lifelineId) == last and str(b.lifelineId) != last)
@@ -250,7 +252,15 @@ func on_lifelines(items: Array) -> void:
 			text = "%s & %s · %s%s" % [me, str(nm.get(other_role, "")), m.legacy.life_text(it), where]
 		var id := str(it.lifelineId)
 		# 色块用这条人生线里自己的颜色：一眼看出当时是青还是梅
-		Kit.tint(m._button(lobby_list, text, func(): m.net.open_lifeline(id)), P.role_color(role))
+		var b: Button = m._button(lobby_list, text, func(): m.net.open_lifeline(id))
+		Kit.tint(b, P.role_color(role))
+		var pic := DayAlbum.latest(id, int(it.get("life", 1)))
+		if pic != null:  # 这条线最近一天的相片，别在右头
+			b.custom_minimum_size.y = 148.0
+			b.text = text.replace("%s · " % nm.get(other_role, ""), "%s\n" % nm.get(other_role, ""))  # 名字一行，过到哪天一行
+			for st in ["normal", "hover", "pressed", "hover_pressed"]:  # 名字长了折行，别钻到相片底下（tint 刚给它单独复制过）
+				b.get_theme_stylebox(st).content_margin_right = _Clip.PIC.x + 70.0
+			b.add_child(_Clip.new(pic))
 
 
 func on_net_created(code: String, lifeline_id: String) -> void:
@@ -270,3 +280,25 @@ func on_net_created(code: String, lifeline_id: String) -> void:
 	m._button(col, "TA 已经输好了，进去", func(): m.net.open_lifeline(lifeline_id))
 	m._status(col)
 	_back(col, show_online, "先回大厅")
+
+
+## 「接着过」那一条右头别着的相片：歪一点，上沿压出纸边
+class _Clip extends Control:
+	const Paper := preload("res://scripts/ui/paper.gd")
+	const PIC := Vector2(224, 126)
+	var tex: Texture2D
+
+	func _init(picture: Texture2D) -> void:
+		tex = picture
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		var at := Vector2(size.x - PIC.x / 2.0 - 44.0, size.y / 2.0 - 4.0)
+		var pic := Rect2(-PIC / 2.0, PIC)
+		draw_set_transform(at, deg_to_rad(2.4))
+		Paper.sheet(get_canvas_item(), pic.grow(9.0), P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(4, 5), 2.4, 2.0)
+		draw_texture_rect(tex, pic, false)
+		draw_rect(pic, Color(P.INK, 0.8), false, 1.4)
+		Paper.tape(self, Vector2(0, pic.position.y - 8.0), 76.0, Transform2D(deg_to_rad(2.4), at))
+		draw_set_transform(Vector2.ZERO)

@@ -10,13 +10,11 @@
 //   5) 全影子的人生里，活着的人每章三件按顺序都过到，每件一次；被顶替的旧事件一次也不出
 //   6) 一章三件按岁数摊开；章末还没碰上的一早强制发生；主线所在的图今天给这个人开着；家底门槛在服务器上也拦
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "../../tools/engine.mjs";
 import assert from "node:assert/strict";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code, { console, JSON, Math });
 const C = G("CONTENT");
 const lifeEligible = G("lifeEligible");
 const S = C.story;

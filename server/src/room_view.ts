@@ -194,7 +194,7 @@ function worldView(s: LifelineMatch) {
   var eff: any = {};
   var goals: any = {};
   var tracks: any = {};
-  var age = lifeTimeAt(life.turn).age;
+  var age = lifeAgeAt(life.turn);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i];
     var a = w.actors[r];

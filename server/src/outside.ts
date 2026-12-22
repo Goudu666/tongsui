@@ -43,7 +43,7 @@ function outsideLocal(s: LifeState, c: Content, ev: LifeEvent, far: boolean, rol
   var l = ev.requires && ev.requires.local;
   if (l !== undefined && l === far) return false;
   if (l && birthHomeOf(s, role) !== BIRTH_OLD_HOME) return false; // 楼道里的事只给住老楼的
-  if (ev.where && !!lifeFind(c.map.scenes, lifeFind(c.map.zones, ev.where).scene).far !== far) return false;
+  if (ev.where && !!lifeAt(lifeMapIndex(c).scenes, lifeAt(lifeMapIndex(c).zones, ev.where).scene).far !== far) return false;
   return true;
 }
 
@@ -74,7 +74,7 @@ function outsideLanding(c: Content, sc: Scene): [number, number] {
   for (var i = 0; i < c.map.exits.length; i++) if (c.map.exits[i].scene === sc.id) return [c.map.exits[i].at[0], c.map.exits[i].at[1]];
   for (var j = 0; j < c.map.spots.length; j++) {
     var sp = c.map.spots[j];
-    if (sp.scene === sc.id && !lifeFind(c.map.zones, sp.zone).owner) return [sp.at[0], sp.at[1]];
+    if (sp.scene === sc.id && !lifeAt(lifeMapIndex(c).zones, sp.zone).owner) return [sp.at[0], sp.at[1]];
   }
   return [40, sc.floors[0]];
 }
@@ -109,7 +109,7 @@ function outsideAfterEvent(s: LifeState, c: Content, pe: PendingEvent) {
   // 两个人今天被送到了同一张图上（叫上对门一块儿去了）：两个人的事也排一件那儿的（招待所的夜里、晒场上的露天电影）
   var w = s.world;
   var persons = s.persons!;
-  if (w.trip && w.trip.qing && w.trip.qing === w.trip.mei && persons.qing.alive && persons.mei.alive) outsideMirrorThere(s, c, lifeFind(c.map.scenes, w.trip.qing));
+  if (w.trip && w.trip.qing && w.trip.qing === w.trip.mei && persons.qing.alive && persons.mei.alive) outsideMirrorThere(s, c, lifeAt(lifeMapIndex(c).scenes, w.trip.qing));
 }
 
 /**
@@ -122,7 +122,7 @@ function outsideMirrorThere(s: LifeState, c: Content, sc: Scene) {
   if (cur && storyFindEvent(c, cur)) return;
   if (cur && w.done.indexOf(cur) < 0) {
     var cev = lifeFindEvent(c, cur);
-    if (!cev.where || lifeFind(c.map.zones, cev.where).scene === sc.id) return;
+    if (!cev.where || lifeAt(lifeMapIndex(c).zones, cev.where).scene === sc.id) return;
   }
   var persons = s.persons!;
   var t = lifeTimeAt(s.turn);
@@ -133,7 +133,7 @@ function outsideMirrorThere(s: LifeState, c: Content, sc: Scene) {
   var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges };
   var both = persons.qing.flags.concat(persons.mei.flags);
   var here = c.events.filter(function (e) {
-    return e.kind === "mirror" && !!e.where && lifeFind(c.map.zones, e.where).scene === sc.id
+    return e.kind === "mirror" && !!e.where && lifeAt(lifeMapIndex(c).zones, e.where).scene === sc.id
       && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]);
   });
   if (!here.length) return;
@@ -148,7 +148,7 @@ function outsideSend(s: LifeState, c: Content, role: Role, sceneId: string, near
   var a = w.actors[role];
   if (!a || !s.persons![role].alive) return null;
   var sc: Scene;
-  try { sc = lifeFind(c.map.scenes, sceneId); } catch (e) { return null; }
+  try { sc = lifeAt(lifeMapIndex(c).scenes, sceneId); } catch (e) { return null; }
   // 手上的事撤掉：前几段就开始的（日程）结算到这儿，这一段才定的撤回来、进门的钱退回去（同 worldMilestone）
   if (a.action) {
     if (a.from !== undefined && a.from < w.slot) worldFinish(s, c, role);
@@ -181,7 +181,7 @@ function outsideFateThere(s: LifeState, c: Content, role: Role, sc: Scene) {
   if (cur && storyFindEvent(c, cur)) return;
   if (cur && w.done.indexOf(cur) < 0) {
     var cev = lifeFindEvent(c, cur);
-    if (!cev.where || lifeFind(c.map.zones, cev.where).scene === sc.id) return;
+    if (!cev.where || lifeAt(lifeMapIndex(c).zones, cev.where).scene === sc.id) return;
   }
   var persons = s.persons!;
   var t = lifeTimeAt(s.turn);
@@ -193,7 +193,7 @@ function outsideFateThere(s: LifeState, c: Content, role: Role, sc: Scene) {
   var ka = kidAgeFor(s, role);
   if (ka !== null) ctx.kidAge = ka;
   var here = c.events.filter(function (e) {
-    return e.kind === "solo" && !!e.where && lifeFind(c.map.zones, e.where).scene === sc.id
+    return e.kind === "solo" && !!e.where && lifeAt(lifeMapIndex(c).zones, e.where).scene === sc.id
       && lifeEligible(e, t, persons[role].flags, mine, ctx) && outsideEither(e, [persons[role].flags]);
   });
   if (!here.length || lifeRand(s) >= 0.7) return;
@@ -208,7 +208,7 @@ function outsideFlagDuty(s: LifeState, c: Content, role: Role, d: Duty | null, r
   var fd = c.rules.daily.flagDuty;
   if (!fd) return d;
   var p = s.persons![role];
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   for (var f in fd) {
     var x = fd[f];
     if (!lifeHasFlag(p, f) || !lifeInRange(age, x.minAge, x.maxAge)) continue;

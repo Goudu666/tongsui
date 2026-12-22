@@ -17,6 +17,10 @@
    "clerk",
    "guard_office"
   ],
+  "arcade": [
+   "arcade_boss",
+   "arcade_kid"
+  ],
   "away": [
    "dorm_ayi",
    "stall_owner",
@@ -195,6 +199,24 @@
    "sit": false,
    "bubbles": [
     "dots"
+   ]
+  },
+  "arcade_boss": {
+   "scene": "arcade",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "arcade_kid": {
+   "scene": "arcade",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "note",
+    "heart"
    ]
   },
   "dorm_ayi": {

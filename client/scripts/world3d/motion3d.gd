@@ -45,6 +45,7 @@ var loop := ""             ## ACT_LOOP 里的名字 / sit / wave / busy；"" 没
 var loop_t := 0.0
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0
+var emote_n := 0          ## 这是 actor 那边的第几出（stage3d.gd 喂）
 var asleep := false
 var umbrella_side := 0      ## +1 左手、-1 右手，0 没有举伞
 var pass_phase := 0.0      ## 对踢：0 = 正好轮到我出脚
@@ -159,6 +160,11 @@ func _use_umbrella() -> bool:
 	if emote != "":
 		return emote == "sad"
 	return true
+
+
+## 同一个动作又来一遍：当成刚换的动作，弹簧先松后紧，不会一下跳回头一张
+func restage() -> void:
+	_state = ""
 
 
 func animate(delta: float) -> void:
@@ -1052,7 +1058,7 @@ func _walk_age(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 					_add(p, "sh_" + n, Vector3(0, 0, sg * 0.10))
 			else:
 				var hip: float = _spec.hip_half
-				_hand(p, 1.0, _on_chest(Vector3(hip * 0.30, float(_spec.torso) * 0.14, hip * 0.92)), Vector3(-0.75, 0.62, 0.1), Vector3(0.1, 0.0, -1.0), Vector3(1.0, -0.9, 0.0), "grip", "fist")
+				_hand(p, 1.0, _on_chest(Vector3(hip * 0.02, float(_spec.torso) * 0.17, hip * 0.96)), Vector3(-0.75, 0.62, 0.1), Vector3(0.1, 0.0, -1.0), Vector3(1.0, -0.9, 0.0), "grip", "fist")
 				_add(p, "chest", Vector3(-0.04, 0, roll * 0.6))
 				p.grip_r = "fist"
 			p.smile = 0.50 + 0.30 * head
@@ -2325,7 +2331,8 @@ func _pose_kick(p: Dictionary, t: float) -> void:
 	var hh: float = s.hip_half
 	p.x = -sg * hh * 0.35
 	p.hips = Vector3(-0.12 * k, 0, -sg * 0.08)
-	var foot := Vector3(sg * hh * 0.5, 0.17 * H * k, (0.03 + 0.17 * k) * H)
+	var low := 0.40 if hem != null and hem.thick > 0.0 else 1.0     # 穿裙子的用脚背轻轻颠，膝盖不往上提，裙子不翻
+	var foot := Vector3(sg * hh * 0.5, 0.17 * H * k * low, (0.03 + (0.17 + 0.06 * (1.0 - low)) * k) * H)
 	var other := Vector3(-sg * hh * 0.5, 0, 0)
 	var L: float = s.thigh + s.shin
 	_plant(p, [[-sg, other, 0.0, 0.22]], 0.975)
@@ -2342,7 +2349,7 @@ func _pose_kick(p: Dictionary, t: float) -> void:
 	p.hand_r = Vector3(0.0, -0.4, -0.25)
 	p.prop = "ball"
 	var fly := 4.0 * u * (1.0 - u)
-	p.prop_at = Vector3(lerpf(sg, -1.0 if (n + 1) % 4 < 3 else 1.0, u) * hh * 0.5, 0.20 * H + 0.30 * H * fly, 0.235 * H)
+	p.prop_at = Vector3(lerpf(sg, -1.0 if (n + 1) % 4 < 3 else 1.0, u) * hh * 0.5, (0.20 - 0.17 * (1.0 - low)) * H + 0.30 * H * fly, (0.235 + 0.10 * (1.0 - low)) * H)
 	p.prop_rot = Vector3(-t * 6.0, 0, 0)
 	p.look = Vector2(0.0, lerpf(-0.62, -0.05, fly))
 	_add(p, "neck", Vector3(-0.16 * fly, 0, 0))
@@ -2363,8 +2370,9 @@ func _pose_pass(p: Dictionary, face_dir: int) -> void:
 	p.x = hh * 0.30
 	p.hips = Vector3(0.06 * wind - 0.14 * kick, 0.20 * (wind - kick), 0.05)
 	_plant(p, [[1.0, Vector3(hh * 0.6, 0, 0), 0.0, 0.22]], 0.965)
-	var z := 0.0 - 0.20 * wind + 0.24 * kick
-	_leg_ik(p, "r", -1.0, Vector3(-hh * 0.62, s.ankle + (0.07 * wind + 0.09 * kick) * H, z * H), 0.65 * wind - 0.10 * kick, 0.25)
+	var low := 0.40 if hem != null and hem.thick > 0.0 else 1.0     # 穿裙子的推着踢，膝盖不提
+	var z := 0.0 - 0.20 * wind + (0.24 - 0.07 * (1.0 - low)) * kick
+	_leg_ik(p, "r", -1.0, Vector3(-hh * 0.62, s.ankle + (0.07 * wind + 0.09 * kick * low) * H, z * H), 0.65 * wind - 0.10 * kick, 0.25)
 	_bend(p, 0.12 + 0.03 * ready, -0.22 * (wind - kick), 0.0, 0.0)
 	# 侧过去一半、头往镜头这边转，从高处的镜头看得见脸（不然只看见头顶）
 	_add(p, "neck", Vector3(0.06, -face_dir * 0.32, 0))

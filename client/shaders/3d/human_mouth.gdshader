@@ -6,6 +6,7 @@ render_mode cull_back, unshaded, shadows_disabled;
 uniform vec3 tone = vec3(0.36, 0.13, 0.14);
 uniform float push = 0.0;
 uniform float deep : hint_range(0.0, 1.0) = 0.6;   // 侧着的面压暗多少
+uniform bool teeth = false;                        // 牙：UV2 = (第几颗，正中是 0，往两边数；0 牙尖 ~ 1 牙根)，整数处是牙缝
 
 void vertex() {
 	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -16,4 +17,11 @@ void vertex() {
 void fragment() {
 	float face = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	ALBEDO = tone * mix(1.0 - deep, 1.0, face * face);
+	if (teeth) {
+		float seam = abs(fract(UV2.x + 0.5) - 0.5);     // 离最近的牙缝多远（一颗牙宽 1）
+		ALBEDO *= mix(vec3(0.70, 0.60, 0.58), vec3(1.0), smoothstep(0.0, 0.12, seam));
+		ALBEDO *= mix(vec3(0.84, 0.72, 0.68), vec3(1.0), 1.0 - smoothstep(0.55, 1.0, UV2.y));
+		// 门牙亮，过了犬齿就没进嘴里的黑里去
+		ALBEDO *= mix(1.0, 0.16, smoothstep(1.8, 4.6, abs(UV2.x)));
+	}
 }

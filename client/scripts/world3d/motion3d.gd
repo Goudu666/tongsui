@@ -73,10 +73,12 @@ var _blink_at := -1.0      ## 这一次眨眼眨到第几秒；-1 没在眨
 var _seed := 0.0
 var _set_bones := false
 
+const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
 
@@ -184,6 +186,8 @@ func animate(delta: float) -> void:
 	_fingers()
 	_face(delta, p)
 	_swing_tail(delta)
+	if hair != null:
+		_swing_hair(delta)
 	_place_props(p)
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
@@ -1222,7 +1226,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var fall := smoothstep(0.12, 0.62, t)
 			var sigh := sin(clampf(t / 0.22, 0.0, 1.0) * PI) * (1.0 - fall)
 			_stand(p, home * 0.7, home)
-			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, -0.1)
+			_bend(p, (0.24 if muscles != null else 0.34) * fall - 0.10 * sigh, 0.0, 0.0, -0.1)   # 新底模的脸会说话，背不用弓那么狠
 			# 头低一点、歪一点就够了：再低下去脸全藏在刘海里，难过给谁看
 			_add(p, "neck", Vector3(0.05 * fall, -0.12 * fall, 0.13 * fall))
 			for sg: float in [1.0, -1.0]:
@@ -1236,7 +1240,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			p.brow_knit = 0.25
 			p.brow_up = 0.6 * fall
 			p.look = Vector2(-0.1 * face_dir, -0.65)
-			p.blink = 0.28 * fall
+			p.blink = (0.10 if muscles != null else 0.28) * fall
 		"five":
 			_pose_five(p, t, face_dir)
 		"shy":
@@ -1246,7 +1250,8 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var girl := _girl()
 			if girl:
 				# 姑娘：手背挡在嘴前
-				_hand(p, -1.0, _on_head(Vector3(-0.10, -0.62, 1.18)), Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "drape")
+				var five: bool = j.has("index1_l")   # 真人的手指往掌心弯：离脸远一点、手放平，不然指尖插进额头
+				_hand(p, -1.0, _on_head(Vector3(-0.16, -0.95, 1.52) if five else Vector3(-0.10, -0.62, 1.18)), Vector3(0.80, 0.42, 0.10) if five else Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, -1.0) if five else Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "flat" if five else "drape")
 				_hand(p, 1.0, _on_chest(Vector3(-hh * 0.75, -float(_spec.torso) * 0.12, hh * 0.80)), Vector3(-0.9, 0.2, -0.3), Vector3(0, 0, -1), Vector3(1.0, -0.8, 0.1), "palm", "drape")
 			else:
 				_hand(p, -1.0, _on_head(Vector3(-0.42 + rub * 4.0, -0.10, -0.98)), Vector3(0.70, 0.45, -0.3), Vector3(0.1, 0.0, 1.0), Vector3(-1.0, 0.45, 0.25), "palm", "drape")
@@ -2158,6 +2163,15 @@ func _place_own(p: Dictionary) -> void:
 		var n: Node3D = props.own_crate
 		n.position = Vector3(c.x, 0.0, c.z)
 		n.scale = Vector3(1.0, c.y, 1.0)
+
+
+func _swing_hair(delta: float) -> void:
+	var at := _fig_xf(j.head)
+	var up: Transform3D = global_transform if is_inside_tree() else transform
+	at = up * at
+	at.basis = at.basis.orthonormalized() * (_twist.head as Basis).inverse()
+	var gust := sin(_t * 0.61 + _seed) * sin(_t * 1.73) * 0.05 + sin(_t * 3.1 + _seed) * 0.012
+	hair.step(delta, at, Vector3(gust, 0.0, gust * 0.4))
 
 
 ## 辫子、发梢：阻尼弹簧跟着步子起伏，再加一点风

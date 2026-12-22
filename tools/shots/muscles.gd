@@ -1,6 +1,7 @@
 extends SceneTree
 ## 新底模的表情近景：一格一种表情，看肌肉联动对不对（client/scripts/world3d/muscles3d.gd）。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young [--dir=模型目录] [--yaw=20] [--only=笑,难过]
+## 录成连续帧：--film=24（一秒几帧）--hold=1.4（一种表情停几秒），--out 给目录；头会跟着转一点，头发也在动。
 ## 表情写成姿势里那几个数（smile、open、brow_up……），再加 look（看哪）、lid（眼皮合几分）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -11,7 +12,7 @@ const FACES := [
 	["往下看", {"look": Vector2(0.0, -1.0)}], ["往上看", {"look": Vector2(0.0, 1.0)}], ["斜着看", {"look": Vector2(0.9, 0.0), "smile": 0.2}], ["眨到一半", {"lid": 0.5}],
 	["闭眼笑", {"happy": 1.0, "smile": 0.9}], ["说「喔」", {"round": 0.9, "open": 0.4}], ["说「啊」", {"open": 0.7}], ["眯着", {"squint": 1.0, "brow_knit": 0.4}],
 ]
-var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "only": "", "size": "420", "cols": "4"}
+var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "only": "", "size": "420", "cols": "4", "film": "0", "hold": "1.4"}
 
 
 func _initialize() -> void:
@@ -30,6 +31,7 @@ func _run() -> void:
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.size = Vector2i(64, 64)     # 主窗口不看，别费工夫画它
 	root.add_child(vp)
 	var shade := Color(0.50, 0.48, 0.58)
 	var env := Environment.new()
@@ -68,6 +70,10 @@ func _run() -> void:
 	var y: float = f._rel(f.j.head).origin.y + 0.055
 	cam.look_at_from_position(Vector3(0, y, 0.29 * 0.5 / tan(deg_to_rad(7.0))), Vector3(0, y, 0))
 	var pick: Array = FACES.filter(func(q: Array) -> bool: return opt.only == "" or q[0] in str(opt.only).split(","))
+	if int(opt.film) > 0:
+		await _film(f, vp, pick)
+		quit()
+		return
 	var cols := mini(int(opt.cols), pick.size())
 	var sheet := Image.create(vp.size.x * cols, vp.size.y * int(ceil(pick.size() / float(cols))), false, Image.FORMAT_RGB8)
 	for i in pick.size():
@@ -85,3 +91,43 @@ func _run() -> void:
 		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, vp.size), Vector2i(i % cols, i / cols) * vp.size)
 	sheet.save_png(str(opt.out))
 	quit()
+
+
+func _film(f: Node3D, vp: SubViewport, pick: Array) -> void:
+	DirAccess.make_dir_recursive_absolute(str(opt.out))
+	var fps := int(opt.film)
+	var hold := float(opt.hold)
+	var head: Node3D = f.j.head
+	var rest := head.basis
+	var turn := Vector3.ZERO
+	var look := Vector2.ZERO
+	var blink_t := 1.1
+	var seen := 0
+	for i in int(pick.size() * hold * fps):
+		var t := float(i) / fps
+		var k := mini(int(t / hold), pick.size() - 1)
+		var p: Dictionary = pick[k][1]
+		# 眼睛先到，头慢半拍跟过去；换表情时常带一次眨眼
+		var to: Vector2 = p.get("look", Vector2(0.10 * sin(t * 1.3), 0.0))
+		look = look.lerp(to, 1.0 - exp(-20.0 / fps))
+		var want := Vector3(-0.10 * to.y + 0.10 * maxf(0.0, -float(p.get("smile", 0.0))) - 0.05 * float(p.get("open", 0.0)), 0.16 * to.x + 0.07 * sin(t * 0.9), 0.05 * sin(t * 0.7) + 0.05 * float(p.get("smile", 0.0)))
+		turn = turn.lerp(want, 1.0 - exp(-5.0 / fps))
+		if k != seen:
+			seen = k
+			blink_t = minf(blink_t, 0.02)
+		blink_t -= 1.0 / fps
+		var lid := 0.0
+		if blink_t <= 0.0:
+			lid = maxf(0.0, f.muscles.blink_curve(-blink_t))
+			if f.muscles.blink_curve(-blink_t) < 0.0:
+				blink_t = 1.9
+		head.basis = rest * Basis.from_euler(turn)
+		f.muscles.step(1.0 / fps, p, look, maxf(lid, float(p.get("lid", 0.0))), sin(t * 1.7))
+		for n: String in ["eye_l", "eye_r"]:
+			(f.j[n] as Node3D).rotation = Vector3(-f.muscles.eyes.y, f.muscles.eyes.x, 0.0)
+		f._pose_bones()
+		if f.hair != null:
+			f._t = t
+			f._swing_hair(1.0 / fps)
+		await RenderingServer.frame_post_draw
+		vp.get_texture().get_image().save_jpg("%s/%04d.jpg" % [opt.out, i], 0.93)

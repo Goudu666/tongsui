@@ -63,9 +63,16 @@
 | 眨眼像关灯 | 眨眼的不对称 | 0.075 秒合上，0.24 秒睁开，越睁越慢 |
 | 眼珠匀速转 | 扫视（saccade） | 盯一处停一两秒，再一下跳到别处；跳得远会带一次眨眼 |
 | 左右脸一模一样 | 不对称 | 两边劲儿差一成 |
-| 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留三成四。各键占几成在底模上量，写在 `muscles3d.gd` 的 `LID` |
+| 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留一半。各键占几成每张脸不一样，`tools/art/figures/lids.py` 量好写进模型的 json |
 | 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
 | 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
+
+### 头发
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 低头时头发跟着脑袋一起歪，像头盔 | 重力、二级运动（secondary motion） | `hair3d.gd` 算头发该往哪垂，离根越远弯得越多；往头和脖子里钻的那一份挡掉大半 |
+| 停步、转头时头发和头同时停 | 跟随、重叠动作（follow through、overlapping action） | 近根和发梢各一根阻尼弹簧，发梢软，晚半拍，荡两三下才停 |
 
 ## 半写实底模怎么接
 
@@ -73,7 +80,7 @@
 
 - `rig3d.gd` 先把每根骨头掰成笔直（所有动作都按这副骨架写），再给每根骨头记一个「斜了多少」；写回骨架时乘回去，网格就不会被扭。动作不用为新底模改一个字。
 - `figure3d.gd` 的 `_assemble_human` 建人，`_human_mats` 给材质。表情键、眼球每帧由 `muscles3d.gd` 喂。
-- 换底模以后要重新量的只有 `LID`（眼皮）和 `HAND_AT_FIVE`（手上哪一点去够东西，`tools/shots/hands.gd` 会报数）。
+- 换了脸跑一遍 `python3 tools/art/figures/lids.py 目录/mei_young`（眼皮）；换了手再量 `HAND_AT_FIVE`（手上哪一点去够东西，`tools/shots/hands.gd` 会报数）。
 
 表情键不便宜：显卡是一个不为零的键把整张脸算一遍。云端软件渲染里六个人同屏，十八个键多花 73 毫秒一帧；脑袋在屏幕上不到九十个像素高时只留看得见的十来个，降到 33 毫秒。绝对数没意义，看比例；真手机没量过。
 
@@ -93,7 +100,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
   --scene=street --shots=shots.json --film=15 --out=/tmp/v
 ```
 
-测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_world3d`。
+测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 

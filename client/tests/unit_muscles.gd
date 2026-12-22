@@ -34,7 +34,7 @@ func _initialize() -> void:
 		check(float(calm[k]) < 0.12, "没表情时 %s 该是松的：%.2f" % [k, calm[k]])
 	# 真笑带脸颊和下眼皮，浅浅一笑不带
 	var grin := _hold({"smile": 1.0})
-	check(float(grin.cheekSquintLeft) > 0.6 and float(grin.eyeSquintLeft) > 0.3, "笑开了脸颊和下眼皮得跟上")
+	check(float(grin.cheekSquintLeft) > 0.6 and float(grin.eyeSquintLeft) > 0.2, "笑开了脸颊和下眼皮得跟上")
 	check(float(_hold({"smile": 0.25}).cheekSquintLeft) < 0.05, "浅浅一笑只动嘴角")
 	check(absf(float(grin.mouthSmileLeft) - float(grin.mouthSmileRight)) > 0.03, "左右嘴角不该一样高")
 	# 难过抬眉头、不抬眉梢
@@ -49,7 +49,7 @@ func _initialize() -> void:
 			var o := _hold(p, Vector2(0.3, -0.6), b)
 			var slit := _slit(o)
 			check(slit > -0.03, "%s 眨到 %.1f 眼皮穿了：%.2f" % [p, b, slit])
-			check(b > 0.0 or slit > 0.15, "%s 醒着却闭了眼：%.2f" % [p, slit])
+			check(b > 0.0 or slit > 0.2, "%s 醒着却闭了眼：%.2f" % [p, slit])
 			check(b < 1.0 or slit < 0.03, "%s 眨到底没合上：%.2f" % [p, slit])
 			for k: String in o:
 				check(float(o[k]) >= 0.0 and float(o[k]) <= 1.0, "%s 出了界：%.2f" % [k, o[k]])

@@ -41,6 +41,21 @@
 xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script $PWD/tools/shots/face.gd -- --out=<目录> --only=title,hud,event
 ```
 
+### 投胎的头一屏：落在哪家（`ui/birth_page.gd`）
+
+两颗棋子各在五级台阶上跳，越跳越慢，停在哪级就是生在哪等人家（快照 `rolls[role].home`，规则见 [BIRTH.md](BIRTH.md)），盖章「头等 定了」。上头的相片跟着棋子翻，停下来的那张就是往后住的屋子。生在哪家不能重抽，所以这一屏**没有按钮**：点一下跳到停稳，再点一下翻过去，底下才是能重抽的出生证。一世只放一回；头一回的「怎么玩」盖着时先不动。
+
+![落在哪家](media/ui/birth.jpg)
+
+相片在 `client/art/keyart/home_<图的 id>.jpg`，从游戏里拍，新画了哪处的家照样补一张：
+
+```bash
+xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 -s ../tools/shots/scene3d.gd -- --scene=yard --shots=$PWD/tools/shots/homes.json --out=/tmp/h
+ffmpeg -i /tmp/h/home_yard.png -vf "crop=1920:860:0:62,scale=1280:-2" -q:v 3 client/art/keyart/home_yard.jpg   # 再把 .import 里的 mipmaps/generate 打开
+```
+
+长卷卷首（两张相片）和一生小结（五级小台阶：空心圈是生来那级，实心的是走时那级）用的是同一份数据。
+
 ## 字级（`palette.gd`）
 
 横屏设计稿高 1080，手机横拿时 1px ≈ 0.063mm。新写的界面只用这六档：

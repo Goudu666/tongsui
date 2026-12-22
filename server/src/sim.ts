@@ -127,13 +127,13 @@ var lifeIndex = (function () {
 
 /**
  * 抽一次。exceptFamily：两户人家是邻居，不能是同一家。
- * 四项属性的合计人人一样（rules.roll.budget，清贫人家多 1 点、殷实人家少 1 点）：
+ * 四项属性的合计人人一样（rules.roll.budget）：生在几等人家是另一回事，不拿能力值补，也不拿能力值扣（birth.ts）。
  * 人家和天赋的加成先占掉一部分点数，剩下的随机分。所以没有「强」的出身，只有长得不一样的出身。
  */
-function lifeRollOnce(s: { rng: number }, c: Content, exceptFamily: string | null, legacy?: Legacy): { familyId: string; talentId: string; stats: Stats } {
+/** fam 给了就是人家已经定了（重抽）：只抽天赋和能力值。apart：真投胎，两个人不投到同一处（birth.ts） */
+function lifeRollOnce(s: { rng: number }, c: Content, exceptFamily: string | null, legacy?: Legacy, fixed?: string, apart?: boolean): { familyId: string; talentId: string; stats: Stats } {
   var rr = c.rules.roll;
-  var fams = c.families.filter(function (f) { return f.id !== exceptFamily; });
-  var fam = lifePickWeighted(s, fams, function (f) { return f.weight; })!;
+  var fam = fixed ? lifeFind(c.families, fixed) : birthFamily(s, c, exceptFamily, !!apart);
   var tal = lifePickWeighted(s, legacyTalents(c, legacy), function (t) { return t.weight; })!; // 藏着的天赋要先出过那件事
   var keys: StatKey[] = ["body", "mind", "charm", "luck"];
   // 每项随机分到的底子在 [lo, hi] 里。加成大的那一项上限要让出来、加成是负的下限要垫上去，
@@ -163,7 +163,8 @@ function lifeRollOnce(s: { rng: number }, c: Content, exceptFamily: string | nul
 
 /** legacy：这条人生线之前几世留下的东西（legacy.ts）。头一世不传 */
 /** cohort：出生年代（content/eras.yaml 的 id）。不写 = 默认年代（九十年代初生，数值按它校的）；真开局由 rpc.ts / 再来一世用 eraPickCohort 抽 */
-function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string): LifeState {
+/** born：真投胎，按人家的档位各住各的（birth.ts）。不写 = 两个人都住老楼（测试、平衡工具都按它跑） */
+function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string, born?: boolean): LifeState {
   var s: LifeState = {
     version: LIFE_VERSION,
     contentVersion: c.version,
@@ -181,12 +182,13 @@ function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string):
     kids: [],
     promises: [],
   };
-  var q = lifeRollOnce(s, c, null, s.legacy);
-  var m = lifeRollOnce(s, c, q.familyId, s.legacy);
+  var q = lifeRollOnce(s, c, null, s.legacy, undefined, born);
+  var m = lifeRollOnce(s, c, q.familyId, s.legacy, undefined, born);
   s.rolls = {
     qing: { familyId: q.familyId, talentId: q.talentId, stats: q.stats, rerollsLeft: c.rules.roll.rerolls, confirmed: false },
     mei: { familyId: m.familyId, talentId: m.talentId, stats: m.stats, rerollsLeft: c.rules.roll.rerolls, confirmed: false },
   };
+  birthSettle(s, c, !!born); // 住在哪儿
   legacyRoll(s, c); // 第几世、家业、摆在面前的老物件
   var dc = eraDefaultCohort(c);
   s.cohort = cohort || (dc ? dc.id : undefined); // 两个人同一年生（era.ts）
@@ -194,17 +196,15 @@ function lifeCreate(seed: number, c: Content, legacy?: Legacy, cohort?: string):
   return s;
 }
 
-/** 重抽。返回错误信息或 null */
+/** 重抽：只换天赋和能力值，生在哪户人家不能换。返回错误信息或 null */
 function lifeReroll(s: LifeState, c: Content, role: Role): string | null {
   if (s.phase !== "roll") return "已经开始了";
   var r = s.rolls[role];
   if (r.confirmed) return "已经确认了";
   if (r.rerollsLeft <= 0) return "没有重抽次数了";
-  var next = lifeRollOnce(s, c, s.rolls[lifeOther(role)].familyId, s.legacy);
-  r.familyId = next.familyId;
+  var next = lifeRollOnce(s, c, null, s.legacy, r.familyId);
   r.talentId = next.talentId;
   r.stats = next.stats;
-  r.house = legacyHouse(c, s.legacy, next.familyId);
   r.rerollsLeft -= 1;
   return null;
 }
@@ -215,6 +215,7 @@ function lifeConfirm(s: LifeState, c: Content, role: Role, names: { [R in Role]:
   s.rolls[role].confirmed = true;
   if (!s.rolls.qing.confirmed || !s.rolls.mei.confirmed) return false;
   s.persons = { qing: lifeNewPerson(s, c, s.rolls.qing, names.qing), mei: lifeNewPerson(s, c, s.rolls.mei, names.mei) };
+  birthMark(s, c); // 几等人家、住哪儿、两个人差几等
   legacyBirth(s, c); // 家业、带着的老物件、上一世留在河畔里的痕迹
   eraStart(s, c); // 生之前的年代大事悄悄生效（era.ts）
   homeSync(s, c, null); // 生下来家里已经有的东西（home.ts）
@@ -652,6 +653,7 @@ function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: 
     var kas = ctx ? (ctx.kidAges || (ctx.kidAge !== undefined ? [ctx.kidAge] : [])) : [];
     if (!kas.some(function (ka) { return ka >= rq.kidAge![0] && ka <= rq.kidAge![1]; })) return false;
   }
+  if (!birthRequires(rq, flags)) return false;
   return lifeHasAll(flags, rq.flags) && lifeHasNone(flags, rq.notFlags);
 }
 
@@ -791,6 +793,7 @@ function lifeGot(a: EventGot, b: EventGot): EventGot | null {
 function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var ev = lifeFindEvent(c, pe.eventId);
   var entry = lifeEntry(s, pe.kind, "");
+  if (pe.kind === "mirror") birthMeet(s, entry); // 一起过完头一件事，就算认识了
   var grow = growthCtx(s, c, "event");
   lifeKidBind(s);
   entry.shadow = pe.shadow.slice();
@@ -1120,17 +1123,25 @@ function lifeEnding(s: LifeState, c: Content): EndingResult {
       if (lifeLifeEndingOk(p, c.endings.lives[j])) { lives[ROLES[r]] = c.endings.lives[j].id; break; }
     }
   }
-  return { pair: pair, lives: lives };
+  var out: EndingResult = { pair: pair, lives: lives };
+  for (var q = 0; q < ROLES.length; q++) {
+    var later = birthLater(c, s.persons![ROLES[q]]);
+    if (later !== null) (out.later = out.later || {})[ROLES[q]] = later;
+  }
+  return out;
 }
 
 /** 长卷末尾的结局文字：两人的结局 + 各自的一生 */
 function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
   var pe = lifeFind(c.endings.pair, e.pair);
-  var out = "「" + pe.title + "」" + pe.text + "\n";
+  var own = !birthNextDoor(s) && pe.apart; // 不住一处的有另一份就用那一份
+  var out = "「" + ((own && own.title) || pe.title) + "」" + (own ? own.text : pe.text) + "\n";
   for (var r = 0; r < ROLES.length; r++) {
     var p = s.persons![ROLES[r]];
     var le = lifeFind(c.endings.lives, e.lives[ROLES[r]]);
-    out += p.name + " ·「" + le.title + "」" + le.text.split("{name}").join(p.name) + "\n";
+    out += p.name + " ·「" + le.title + "」" + le.text.split("{name}").join(p.name);
+    var later = e.later && e.later[ROLES[r]];
+    out += (typeof later === "number" ? birthLaterText(s, c, ROLES[r], later) : "") + "\n";
   }
   return out;
 }

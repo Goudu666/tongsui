@@ -244,14 +244,14 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (body.reroll) {
       var err = lifeReroll(life, CONTENT, role);
       if (err) sendError(dispatcher, sender, err);
-      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+      send(dispatcher, OP.ROLL_STATE, { rolls: rollsView(life) });
     } else if (body.heirloom !== undefined) {
       var perr = legacyPick(life, role, body.heirloom === null ? null : String(body.heirloom));
       if (perr) sendError(dispatcher, sender, perr);
-      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+      send(dispatcher, OP.ROLL_STATE, { rolls: rollsView(life) });
     } else if (body.confirm) {
       var started = lifeConfirm(life, CONTENT, role, state.record.names);
-      send(dispatcher, OP.ROLL_STATE, { rolls: life.rolls });
+      send(dispatcher, OP.ROLL_STATE, { rolls: rollsView(life) });
       if (started) {
         save(nk, logger, state, tick);
         for (var rr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, rr as Role), [state.presences[rr as Role]!]);

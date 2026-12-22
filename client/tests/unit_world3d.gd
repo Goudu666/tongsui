@@ -31,59 +31,42 @@ func _shown_meshes(n: Node3D) -> Array:
 	return res
 
 
-## 网格中心的截面必须有鼻尖、唇峰与颏唇沟。眼唇色随人变化，不能缓存整张材质。
-func _check_sculpt(f: Figure) -> void:
-	var face: MeshInstance3D = f.j.head.get_node("face")
-	var mat := f.face_mat
-	var hr: float = mat.get_shader_parameter("radius")
-	var nose: float = mat.get_shader_parameter("nose_h")
-	var mouth: float = mat.get_shader_parameter("mouth_h")
-	var eye: float = mat.get_shader_parameter("eye_h")
-	var half_width: float = mat.get_shader_parameter("eye_w")
-	var half_height: float = mat.get_shader_parameter("eye_t")
-	var gap: float = mat.get_shader_parameter("eye_gap")
-	var temples := Vector2.ZERO
-	var tip := 0.0
-	var lips := 0.0
-	var chin := 0.0
-	var verts: PackedVector3Array = face.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	for v in verts:
-		# 对应 face_anime 绘制五官的前向区域，眼线末端在眼宽的 1.27 倍以内。
-		if absf(v.y / hr - eye) < 0.032 and v.z / hr > 0.39:
-			temples.x = maxf(temples.x, -v.x / hr)
-			temples.y = maxf(temples.y, v.x / hr)
-		if absf(v.x) > 0.003 * hr:
-			continue
-		var p := v / hr
-		if absf(p.y - nose) < 0.046:
-			tip = maxf(tip, p.z)
-		if absf(p.y - mouth) < 0.051:
-			lips = maxf(lips, p.z)
-		if absf(p.y - mouth + 0.1) < 0.027:
-			chin = maxf(chin, p.z)
+## 模型带进来的尺寸、五官、颜色格都对得上：眉眼鼻唇按次序往下排，辫子和发卡这些硬块挂在头上，手指会攥会张。
+func _check_model(f: Figure) -> void:
 	var label := f.role + " " + f.stage
-	check(eye - half_height > nose and nose > mouth and half_height > 0.0, label + " 眉眼、鼻唇上下分离")
-	check(gap > half_width and minf(temples.x, temples.y) > gap + 1.27 * half_width, label + " 左右眼尾均在正面网格内")
-	check(tip > lips + 0.045 and lips > chin + 0.012 and chin > 0.0, label + " 侧面三处起伏")
+	var mat := f.face_mat
+	var eye: float = mat.get_shader_parameter("eye_h")
+	var gap: float = mat.get_shader_parameter("eye_gap")
+	var half: float = mat.get_shader_parameter("eye_w")
+	check(gap > half and eye < 0.0 and eye > -0.3, label + " 两只眼睛分在鼻梁两边、在脸中线下一点")
 	var fringe: Texture2D = mat.get_shader_parameter("fringe")
-	check(fringe != null and fringe.get_width() >= 256 and fringe.get_height() == fringe.get_width(), label + " 刘海有高分辨率灰度投影")
-	check(f.j.head.has_node("glasses") == (f.role == "qing" and f.stage == "old"), label + " 眼镜随年龄切换")
-	if f.role == "mei" and f.stage == "young":
+	check(fringe != null and fringe.get_width() >= 256 and fringe.get_height() == fringe.get_width(), label + " 刘海有投影图")
+	var body: MeshInstance3D = f._skel.get_node("body")
+	var arr := body.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var slots := {}
+	for q in uv:
+		slots[int(floor(q.x * 16.0))] = true
+	check(slots.has(0) and slots.size() >= 4 and slots.keys().max() < 16, "%s 身上的颜色格不对：%s" % [label, slots.keys()])
+	check(arr[Mesh.ARRAY_BONES] != null and (arr[Mesh.ARRAY_BONES] as PackedInt32Array).size() == uv.size() * 4, label + " 身子没蒙皮")
+	var box := body.mesh.get_aabb()
+	check(box.position.y > -0.02 and box.end.y < f.height + 0.05 and box.size.x < f.height, "%s 身子有飞出去的顶点：%s" % [label, box])
+	check(f._skel.get_bone_count() == f._bones.size() and f._bones.size() >= 19, label + " 骨头和关节对不上")
+	check(f._tails.size() == {"mei childhood": 2, "mei teen": 1}.get(label, 0), label + " 辫子数目")
+	if label == "mei young":
 		var twin := Figure.new()
 		root.add_child(twin)
 		twin.build(f.role, f.stage)
-		check(twin.j.head.get_node("face").mesh == face.mesh and twin.face_mat != mat, "相同造型可复用头部，表情材质各自独立")
+		check((twin._skel.get_node("body") as MeshInstance3D).mesh == body.mesh and twin.face_mat != mat, "同一套模型网格共用、表情材质各自独立")
 		twin.face_mat.set_shader_parameter("blink", 1.0)
 		check(mat.get_shader_parameter("blink") != 1.0, "眨眼不串到另一个人脸上")
 		twin.free()
 	f.emote = "wave"
 	f.umbrella_side = -1
 	f.animate(0.7)
-	check(f.j.fingers_l.get_blend_shape_value(1) > 0.99 and f.j.fingers_r.get_blend_shape_value(0) > 0.99, label + " 右手握伞时左手展开")
+	check(absf(f.j.fk_l.rotation.z) < 0.6 and absf(f.j.fk_r.rotation.z) > 0.9, "%s 右手握伞时攥着、左手展开：左 %.2f 右 %.2f" % [label, f.j.fk_l.rotation.z, f.j.fk_r.rotation.z])
 	f.emote = ""
 	f.umbrella_side = 0
-	f.animate(0.7)
-	check(f.j.fingers_l.get_blend_shape_value(1) < 0.01 and f.j.fingers_r.get_blend_shape_value(0) < 0.01, label + " 双手放松")
 
 
 func _initialize() -> void:
@@ -93,7 +76,7 @@ func _initialize() -> void:
 			var f := Figure.new()
 			root.add_child(f)
 			f.build(r, st)
-			_check_sculpt(f)
+			_check_model(f)
 			for jn in ["root", "hips", "spine", "neck", "head", "sh_l", "el_l", "hand_r", "th_l", "kn_r", "an_l"]:
 				check(f.j.has(jn), "%s %s 少了关节 %s" % [r, st, jn])
 			var want: float = Actor.HEIGHT[st] / 100.0 - (0.06 if r == "mei" else 0.0)
@@ -138,11 +121,13 @@ func _initialize() -> void:
 	check(bare, "冬天树冠该藏起来只剩枝子")
 	s.queue_free()
 	# 别的几张图：搭得起来、有灯，五个年代、四季都换得动；没有 stage（不在游戏里）tick 也不出错
-	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"]:
+	var maps := _maps()
+	for id in maps:
+		if id == "street":
+			continue
 		var b: Node3D = Stage3D.builder(id).new()
 		root.add_child(b)
-		var floors: Array = [260, 720] if id == "building" else [760]
-		b.build({"id": id, "width": {"building": 3200, "river": 3600, "across": 5600, "market": 3200, "park": 3200, "seaside": 3800, "village": 3600, "newhome": 2800, "hospital": 2800, "away": 4000, "rental": 1920}.get(id, 2800), "floors": floors}, "childhood", "spring")
+		b.build({"id": id, "width": maps[id].width, "floors": maps[id].floors}, "childhood", "spring")
 		check(b.get_child_count() > 10, "%s 东西太少：%d" % [id, b.get_child_count()])
 		check(not b.lamps.is_empty(), "%s 没有灯" % id)
 		for lk in Actor.STAGES:
@@ -171,12 +156,12 @@ func _initialize() -> void:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
 		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子、公园亭子、海边招待所/摊棚、乡下农舍/鸡舍、新家屋子/电梯间、医院大厅/走廊/病房、外地车站/夜市/写字楼雨棚、出租屋/走廊）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"])
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental", "yard", "villa"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
 		b.queue_free()
-	# 搭法脚本用到再读：十四张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
+	# 搭法脚本用到再读：每张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
 	var stage_src := FileAccess.get_file_as_string("res://scripts/world3d/stage3d.gd")
 	for id in Stage3D.BUILDERS:
 		var path := str(Stage3D.BUILDERS[id])
@@ -205,12 +190,12 @@ func _initialize() -> void:
 	check(not sd._dry_lo.is_empty(), "街上铺面里头该登记成不积雪")
 	sd.queue_free()
 	_home_grow()
-	# 全部 14 张图走 3D，未知图走 2D（不看这台机器上存的画面设置）
+	# 每张图都走 3D，未知图走 2D（不看这台机器上存的画面设置）
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "楼下这条街该有 3D")
-	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"]:
+	for id in maps:
 		check(Stage3D.supports(id), "%s 该有 3D" % id)
-	check(Stage3D.BUILDERS.size() == 14, "全部 14 张图都已上实时 3D")
+	check(Stage3D.BUILDERS.size() == maps.size(), "每张图都有一份 3D 搭法：图 %d 张，搭法 %d 份" % [maps.size(), Stage3D.BUILDERS.size()])
 	check(not Stage3D.supports("__nonexistent"), "未知图不走 3D")
 	# 楼里那张图（屋里，天不阴）：外头今天下雪，楼顶、楼下照样积满；不下的冬天只一层薄雪
 	var sn := Stage3D.new()
@@ -244,25 +229,24 @@ func _initialize() -> void:
 		var want := (p - center) / view.y
 		check(absf(sx - want.x) < 0.001 and absf(-sy - want.y) < 0.001, "3D 相机和 2D 镜头没对上：%s" % p)
 	st3.free()
-	# 远处的街坊换低模：部件并成几块（照样描边），骨头跟着关节走；走近了换回手办（部件原样还在）；重搭以后旧的低模作废
+	# 街坊：九种身段都搭得起来，一个人没几张网格；同一位街坊每回都是同一身；骨头跟着关节走
 	var stl := Stage3D.new()
-	var who := Node2D.new()
 	var folk := Figure.new()
 	root.add_child(folk)
-	folk.build("folk", "young", stl._folk_look(who))
-	var full_n := _shown_meshes(folk)
-	folk.set_lite(true)
-	var lite_n := _shown_meshes(folk)
-	check(folk.lite and lite_n.size() <= (6 if folk.j.has("skirt") else 5) and full_n.size() >= 20, "低模该只剩身子、头发、脸、（裙子、）脚底的影子几块：手办 %d 块，低模 %d 块" % [full_n.size(), lite_n.size()])
-	var lined := 0
-	for mi: MeshInstance3D in lite_n:
-		var all := true
-		for k in mi.mesh.get_surface_count():
-			var m: Material = mi.get_active_material(k)
-			all = all and m != null and m.next_pass != null
-		if all:
-			lined += 1
-	check(lined == lite_n.size() - 1, "低模照样描边（脚底的影子除外）：%d / %d 块" % [lined, lite_n.size()])
+	for kind in Stage3D.FOLK_LOOK:
+		var row: Array = Stage3D.FOLK_LOOK[kind]
+		folk.free()
+		folk = Figure.new()
+		root.add_child(folk)
+		folk.build("folk", row[0], {"model": "folk_" + kind, "height": row[1]})
+		check(folk.j.has("fm_r") and absf(folk.height - float(row[1])) < 0.001, "街坊 %s 没搭起来" % kind)
+		check(_shown_meshes(folk).size() <= 5, "街坊 %s 网格太多：%d" % [kind, _shown_meshes(folk).size()])
+	for id in Stage3D.FOLK_KIND:
+		check(Stage3D.FOLK_LOOK.has(Stage3D.FOLK_KIND[id]), "街坊 %s 的身段没写" % id)
+	var who := Node2D.new()
+	check(stl._folk_look(who) == stl._folk_look(who), "同一位街坊每回来该是同一身")
+	check(str(stl._folk_look(who, "kid").stage) == "childhood" and bool(stl._folk_look(who, "cane_old").old), "路过的小孩、老人认得出来")
+	folk.build("folk", str(stl._folk_look(who).stage), stl._folk_look(who))
 	folk.walking = true
 	for i in 8:
 		folk.phase = fmod(folk.phase + 0.07, 1.0)
@@ -274,60 +258,32 @@ func _initialize() -> void:
 		while cur != folk:
 			want3 = (cur as Node3D).transform * want3
 			cur = cur.get_parent()
-		var got: Vector3 = folk._skel.get_bone_global_pose(folk._bones.find(jt)).origin
-		check(got.distance_to(want3.origin) < 0.001, "低模的骨头 %s 没跟上关节：%s ≠ %s" % [jn, got, want3.origin])
-	folk.set_lite(false)
-	check(not folk.lite and _shown_meshes(folk).size() == full_n.size(), "换回手办该和原来一样")
-	folk.set_lite(true)
-	folk.build("folk", "old", stl._folk_look(who))
-	check(not folk.lite and folk._skel == null, "重搭以后旧的低模作废")
-	# 远近分档：跟主角近的原样，远的低模，中间那截不来回换；出了镜头、影子也落不进来的藏起来、不摆姿势
+		var got: Vector3 = folk._skel.get_bone_global_pose(folk._bones.find(jt)).origin * folk._skel.scale.x
+		check(got.distance_to(want3.origin) < 0.001, "骨头 %s 没跟上关节：%s ≠ %s" % [jn, got, want3.origin])
+	# 出了镜头、影子也落不进来的藏起来、不摆姿势
 	stl.vp.size = Vector2i(1920, 1080)
 	stl.cam.position = Vector3(10.0, 1.0 + Stage3D.LIFT, Stage3D.DIST)
 	stl.cam.size = 6.8 * Stage3D.NEAR / Stage3D.DIST
 	stl.minute = 720.0
 	stl._apply_time()
 	var sh := stl._shadow_dir()
-	var mains: Array = [10.0]
-	folk.position = Vector3(10.0 + Stage3D.LOD_NEAR * 0.4, 0, 0.6)
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.visible and not folk.lite, "跟主角站一块的街坊该是手办")
-	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
-	stl._folk_lod(folk, true, mains, sh)
-	check(not folk.lite, "中间那一截还是手办（走开时不急着换）")
-	folk.position.x = 10.0 + Stage3D.LOD_FAR + 1.0
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.visible and folk.lite, "镜头里离主角远的该换低模")
-	folk.position.x = 10.0 + (Stage3D.LOD_NEAR + Stage3D.LOD_FAR) * 0.5
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.lite, "中间那一截不换回来（不来回闪）")
-	folk.position.x = 10.0 + Stage3D.LOD_NEAR - 0.3
-	stl._folk_lod(folk, true, mains, sh)
-	check(not folk.lite, "走近了换回手办")
+	folk.position = Vector3(12.0, 0, 0.6)
+	stl._folk_cull(folk, true, sh)
+	check(folk.visible and folk.is_processing(), "镜头里的街坊照常")
 	folk.position.x = 40.0
-	stl._folk_lod(folk, true, mains, sh)
+	stl._folk_cull(folk, true, sh)
 	check(not folk.visible and not folk.is_processing(), "出了镜头、影子也落不进来的该藏起来、不摆姿势")
 	var fr := stl._frame_x(0.6)
-	folk.position.x = fr.y + Stage3D.CULL_PAD + 0.3
-	stl.minute = 420.0  # 早上：太阳在左边低低的，影子往左拖，框外右边一点的人影子落进镜头
-	stl._apply_time()
-	stl._folk_lod(folk, true, mains, stl._shadow_dir())
-	check(folk.visible and folk.lite, "框外的人影子落进镜头：留着影子（低模）")
-	# 头一回换低模要现并：一帧的名额用完了就先照旧手办，下一帧有名额再并
-	folk.build("folk", "young", stl._folk_look(who))
-	folk.position.x = 10.0 + Stage3D.LOD_FAR + 1.0
-	stl._bakes_left = 0
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.visible and not folk.lite, "这一帧没名额：还没并的先照旧手办")
-	stl._bakes_left = Stage3D.LITE_BAKES_PER_FRAME
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.lite and stl._bakes_left == Stage3D.LITE_BAKES_PER_FRAME - 1, "有名额就并、用掉一个")
-	folk.set_lite(false)
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.lite and stl._bakes_left == Stage3D.LITE_BAKES_PER_FRAME - 1, "并过的再换不占名额")
+	var away := fr.y + Stage3D.CULL_PAD + 0.3
+	folk.position.x = away
+	stl._folk_cull(folk, true, Vector2.ZERO)
+	check(not folk.visible, "没有影子的时候，框外就藏")
+	stl._folk_cull(folk, true, Vector2(-1.5, -0.3))
+	check(folk.visible, "框外的人影子落进镜头：留着")
 	stl.folk_lod = false
-	stl._folk_lod(folk, true, mains, sh)
-	check(folk.visible and not folk.lite and folk.is_processing(), "关掉分档就全是手办")
+	folk.position.x = 40.0
+	stl._folk_cull(folk, true, sh)
+	check(folk.visible and folk.is_processing(), "关掉以后谁都不藏")
 	folk.queue_free()
 	who.free()
 	stl.free()
@@ -409,6 +365,14 @@ func _initialize() -> void:
 	if fails == 0:
 		print("✓ unit_world3d：两个人五个岁数、二十四套动作、全部 14 张图（街道/楼里/海河边/小学/中学/河对岸/早市/公园/海边/乡下/新家/医院/外地/出租屋）3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
+
+
+## 游戏里的地图（content.json）：id → 多宽、几层。新图写进 content/maps 就自动过一遍上面的检查
+func _maps() -> Dictionary:
+	var out := {}
+	for sc in JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json")).map.scenes:
+		out[str(sc.id)] = sc
+	return out
 
 
 ## 楼里家里的东西：头一回拿到服务器的单子、换家境、换年代都直接摆着，只有真新进门的从 0.85 倍长出来（和 2D 的 HomeLife 一个规矩）

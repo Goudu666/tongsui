@@ -14,6 +14,7 @@ extends Control
 ## 回放（ui/life_replay.gd）用的也是这张纸：它只管告诉纸「笔尖走到哪儿了」（pen / now / clock），
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
+const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -52,7 +53,6 @@ var clock := Callable()    ## x → 笔尖第几秒走到这儿（回放的时�
 var tail_at := {}          ## 卷尾那几段各是第几秒印的：pair / text / qing / mei / counts / art
 var window := Vector2(-INF, INF)  ## 屏幕上露着的那一段（x 的范围）：外面的不画，省得每帧画一整卷
 var _hit := {}             ## x → 第几秒（clock 的结果攥着，别每帧都去查）
-var _door := true          ## 两个人住对门（家境分出两处住处的，卷首不说这句）
 var _memo: Array = []      ## 共同回忆的名字各排在哪儿：[{ x, w, y }]，y 负数 = 排不下，只留个点
 var _pics: Array = []      ## 贴在纸下半截空处的相片：[{ ch, title, r }]
 var _trace := {}           ## 两条线和叠印的那几段，取好的点：{ qing, mei, overlap: [段] }。setup 之后头一回画的时候算
@@ -183,7 +183,19 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": str(it.text).replace("{name}", nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content)}
+
+
+## 两个人各生在几等人家（不住一处才写）：{ qing: {place, name}, mei: … }；真对门是 {}
+static func _born(life: Dictionary, content: Dictionary) -> Dictionary:
+	var abode: Variant = life.get("abode")
+	if Near.next_door(abode):
+		return {}
+	var out := {}
+	for r in ROLES:
+		var t := Near.tier_of(content, Near.home_of(abode, r))
+		out[r] = {"place": str(t.get("place", "")), "name": str(t.get("name", ""))}
+	return out
 
 
 static func _road(ev: Dictionary, option: String) -> String:
@@ -233,8 +245,6 @@ func setup(life: Dictionary, content: Dictionary, p_names: Dictionary) -> void:
 	_anchors.append({"turn": maxf(end_turn, float(_anchors[-1].turn) + 1.0), "x": x + STEP})
 	custom_minimum_size = Vector2(x + STEP + TAIL + (TAIL_ART if _art(7) != null else 0.0), HEIGHT)
 	size = custom_minimum_size
-	var abode := _dict(life.get("abode"))
-	_door = str(abode.get("qing", "")) == str(abode.get("mei", ""))
 	_arrange(content)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
@@ -288,7 +298,6 @@ func save_png(path: String) -> Error:
 	copy._anchors = _anchors
 	copy._memo = _memo
 	copy._pics = _pics
-	copy._door = _door
 	copy.custom_minimum_size = full
 	copy.size = full
 	vp.add_child(copy)
@@ -699,12 +708,29 @@ func _draw_head(f: Font) -> void:
 	x += _text(d, Vector2(x, 480), str(names.get("qing", "青")), 36, P.QING, -1)
 	x += _text(f, Vector2(x + 14, 480), "和", 28, P.INK_SOFT, -1) + 28
 	_text(d, Vector2(x, 480), str(names.get("mei", "梅")), 36, P.MEI, -1)
-	draw_string(f, Vector2(72, 528), "河畔里 · 住对门" if _door else "同一年生，两处住着", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_MID)
-	# 卷首贴一张：三四岁，楼道里两扇对着的门
-	_photo(_art(1), Rect2(70, 584, 300, 232), "三岁那年", 1.0, -0.02)
+	var born: Dictionary = model.get("born", {})
+	draw_string(f, Vector2(72, 528), "河畔里 · 住对门" if born.is_empty() else "同一座城，各生一处", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_MID)
+	# 卷首贴一张：三四岁，楼道里两扇对着的门。不住一处的没有那两扇门：两张纸条，写着各生在什么人家
+	if born.is_empty():
+		_photo(_art(1), Rect2(70, 584, 300, 232), "三岁那年", 1.0, -0.02)
+	else:
+		_draw_born(born)
 	# 起点：三岁
 	_age_tag(LEFT, 3)
-	_text(d, Vector2(LEFT, 138), "搬进对门" if _door else "头一年", 26, P.INK)
+	_text(d, Vector2(LEFT, 138), "搬进对门" if born.is_empty() else "头一回碰上", 26, P.INK)
+
+
+## 卷首的两张户口条：住处大字，家境小字，左头一道各人的颜色
+func _draw_born(born: Dictionary) -> void:
+	var y := 584.0
+	for r in ROLES:
+		var b: Dictionary = born[r]
+		var box := Rect2(70 if r == "qing" else 112, y, 262, 98)
+		Paper.sheet(get_canvas_item(), box, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(5, 6), 3.0, 4.0)
+		Paper.slab(get_canvas_item(), Rect2(box.position + Vector2(8, 8), Vector2(12, 82)), P.role_color(r))
+		draw_string(P.serif(), box.position + Vector2(36, 50), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, 216, 36, P.INK)
+		draw_string(P.font(), box.position + Vector2(36, 82), str(b.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.INK_MID)
+		y += 118.0
 
 
 func _draw_lines() -> void:

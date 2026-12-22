@@ -29,6 +29,8 @@ const MARKS = args.includes("--marks");
 // --from K：种子从第 K 条人生起编（几个进程分头跑同一批人生）；--raw <路径>：把每条人生、每个人的原始一行写出来（tools/variety.mjs 读）
 const FROM = Number(arg("from", 0));
 const RAW_OUT = arg("raw", null);
+// --born：照真的开局投胎，五等人家各住各的（docs/BIRTH.md）；不带就是两个人都住老楼，和以前的数比得上
+const BORN = args.includes("--born");
 const traceLog = [];
 
 // --build <路径>：换一份编译好的规则来跑（比如拿改之前的分支做对照）
@@ -183,7 +185,7 @@ function botChoose(s, role, ev, style, R) {
 
 function simulate(seed, cfg) {
   const R = rng(seed ^ 0x9e3779b9);
-  const s = lifeCreate(seed, C, cfg.legacy);
+  const s = lifeCreate(seed, C, cfg.legacy, undefined, BORN);
   for (const r of ROLES) for (let i = 0; i < cfg.rerolls[r]; i++) lifeReroll(s, C, r);
   const rolls = JSON.parse(JSON.stringify(s.rolls));
   lifeConfirm(s, C, "qing", { qing: "青", mei: "梅" });

@@ -119,9 +119,12 @@ assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).len
     } else if (w && !w.event && !w.playing && !G("worldReady")(life, "qing") && n % TICK === 0) {
       const a = w.actors.qing;
       const duty = G("worldDutyOpen")(life, C, "qing");
+      // 不住一处（这一世投的家境随机）：在自己家那张图上玩，TA 没认识之前进不来，到街上玩才看得出跟不跟
+      const at = (G("palSceneAt")(C, a.y) || {}).id;
+      const here = !G("birthNextDoor")(life) && (C.map.scenes.find((x) => x.id === at) || {}).home ? "street" : at;
       const opts = duty && w.slot >= G("worldDutySlots")(duty)[0] || w.slot === 4 ? [] : G("palSpots")(life, C, "qing", (act, sp) => {
         const z = C.map.zones.find((x) => x.id === sp.zone);
-        return !act.duty && !act.sleep && !act.quick && !(z && z.owner) && act.money >= 0 && sp.scene === (G("palSceneAt")(C, a.y) || {}).id;
+        return !act.duty && !act.sleep && !act.quick && !(z && z.owner) && act.money >= 0 && sp.scene === here;
       });
       if (!opts.length) msgs.push(r2.msg(me2, OP.PASS, {}));
       else {

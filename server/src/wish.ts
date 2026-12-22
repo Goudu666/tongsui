@@ -149,7 +149,7 @@ function wishNew(list: WishDef[]): { id: string; title: string; from: string }[]
 function wishSync(s: LifeState, c: Content, out: LogEntry[]): void {
   var W = c.wishes;
   if (!W || !W.list.length || s.phase !== "life" || !s.persons) return;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   if (age < W.fromAge) return;
   for (var i = 0; i < ROLES.length; i++) {
     var role = ROLES[i];
@@ -176,7 +176,7 @@ function wishStep(s: LifeState, c: Content, role: Role, act: Action, together: b
   if (!p.alive || !p.wishes || !p.wishes.length) return null;
   var other = s.persons[lifeOther(role)];
   var stamp = s.turn * 10 + s.world.slot;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var list: WishState[] = [];
   var out: { tie?: { f: string; l: string; k?: string }; tp?: [number, number, string]; logs: LogEntry[] } = { logs: [] };
   var hit = false;
@@ -263,7 +263,7 @@ function wishGoal(s: LifeState, c: Content, role: Role): GoalView | null {
     lines.push(gl);
   }
   if (!lines.length) return null;
-  return { id: "wish", title: "心愿", age: lifeTimeAt(s.turn).age, turns: 0, lines: lines, wish: true, done: wishDone(p) };
+  return { id: "wish", title: "心愿", age: lifeAgeAt(s.turn), turns: 0, lines: lines, wish: true, done: wishDone(p) };
 }
 
 /**

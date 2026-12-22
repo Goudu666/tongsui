@@ -82,7 +82,7 @@ function homeList(c: Content, p: Person): string[] {
 function homeSync(s: LifeState, c: Content, out: LogEntry[] | null) {
   var list = homeItems(c);
   if (!list.length || !s.persons || !c.eras || !c.eras.cohorts.length) return;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var year = eraYear(s, c);
   for (var r = 0; r < ROLES.length; r++) {
     var role = ROLES[r];
@@ -123,7 +123,7 @@ function homeCantBuy(s: LifeState, c: Content, role: Role, sp: Spot | null, act:
   var year = eraYear(s, c);
   if (year < it.buy.from) return "外头还没有卖的";
   if (it.gone !== null && year >= it.gone) return "早就没人用这个了";
-  if (lifeTimeAt(s.turn).age < it.buy.minAge) return "还太小了";
+  if (lifeAgeAt(s.turn) < it.buy.minAge) return "还太小了";
   return null;
 }
 

@@ -14,7 +14,7 @@
 //   earner 小财迷：够岁数了就去修车   drifter 随缘：什么都干一点    homebody 宅：吃了睡，睡了吃
 // 两个人的相处方式也分三种：glued 形影不离 / casual 碰上了就一起 / apart 各过各的
 import { readFileSync, writeFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, dflt) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : dflt; };
@@ -36,11 +36,9 @@ const traceLog = [];
 // --build <路径>：换一份编译好的规则来跑（比如拿改之前的分支做对照）
 const BUILD = arg("build", null);
 const code = readFileSync(BUILD ?? new URL("../server/build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code);
 const C = G("CONTENT");
-const has = (name) => vm.runInContext(`typeof ${name} !== "undefined"`, ctx);
+const has = (name) => G(`typeof ${name} !== "undefined"`);
 
 const ROLES = ["qing", "mei"];
 const STATS = ["body", "mind", "charm", "luck"];

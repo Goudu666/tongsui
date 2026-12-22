@@ -12,6 +12,8 @@ const BOX := Vector2(760, 940)
 var _stages: Dictionary = {}  ## role -> Portrait
 var _tween: Tween
 var _people: Array = []
+var _was: Dictionary = {}     ## 刚收走的人：role -> side
+var _was_frame := -1          ## 哪一帧收走的。紧跟着又请回来的（选完一件事，结果卡接着弹）站着不动，不重新走进来
 
 
 static func ok() -> bool:
@@ -30,12 +32,17 @@ func play(people: Array, again := true) -> void:
 		(_stages[r] as Control).visible = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	if people.is_empty() and not _people.is_empty():
+		_was = {}
+		for who in _people:
+			_was[str(who.role)] = float(who.get("side", -1))
+		_was_frame = Engine.get_process_frames()
 	_people = []
 	if people.is_empty() or not is_inside_tree():
 		return
 	_people = people
-	if again:
-		_tween = create_tween().set_parallel(true)
+	_tween = null
+	var just := Engine.get_process_frames() - _was_frame <= 2
 	for who in people:
 		var role := str(who.role)
 		if not _stages.has(role):
@@ -50,11 +57,23 @@ func play(people: Array, again := true) -> void:
 		var turn := deg_to_rad(26.0) * -side
 		st.rotate_by(turn - st._angle)
 		var home := _home(who)
-		if not again:
+		if not again or just and float(_was.get(role, 0.0)) == side:
 			st.position = home
 			continue
+		if _tween == null:
+			_tween = create_tween().set_parallel(true)
 		st.position = home + Vector2(side * 520.0, 60.0)
 		_tween.tween_property(st, "position", home, IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.05)
+
+
+## 站着的那个人换个样子（考过了蹦一下、没成挠挠头），人不挪地方
+func react(role: String, pose: String) -> void:
+	for who in _people:
+		if str(who.role) == role and _stages.has(role):
+			var st: Control = _stages[role]
+			var turn: float = st._angle
+			st.show_model(role, str(who.get("stage", "childhood")), pose, true)
+			st.rotate_by(turn - st._angle)
 
 
 func _home(who: Dictionary) -> Vector2:

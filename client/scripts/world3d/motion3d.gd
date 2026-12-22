@@ -58,7 +58,7 @@ var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默
 
 ## 手边的家具（stage3d 按点位给，单位世界米，见 contacts3d.gd）：
 ##   seat 坐面多高；own 坐面底下没有现成的凳子（自己带一张马扎）；table 桌面多高；edge 桌子近边离人多远；
-##   rail 栏杆多高；board 棋盘、车轴在哪（从脚底下算的偏移）；crate 棋盘底下要自己摆只木箱；yaw 朝哪（弧度）
+##   rail 身后的栏杆多高、back 离人多远；board 棋盘、车轴在哪（从脚底下算的偏移）；crate 棋盘底下要自己摆只木箱；yaw 朝哪（弧度）
 var place: Dictionary = {}
 var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着左右走。走去座位那几步要用
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
@@ -831,6 +831,8 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var swing := sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0
 	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
 	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
+	if role == "mei" and stage == "young":
+		skirt = 0.075   # 阔腿裤比胯还宽，胳膊不让开手就陷进裤子里
 	p["sh_" + n] = Vector3(0.09 + swing * sg - (0.10 if old else 0.0), sg * 0.10, sg * ((0.11 if kid else (0.075 if girl else 0.105)) + skirt + 0.03 * w * sg + br * 0.006))
 	p["el_" + n] = Vector3(-(0.50 if old else (0.40 if girl else 0.32)) - 0.05 * w * sg, 0, -sg * 0.06)
 	p["hand_" + n] = Vector3(-0.10, -sg * (0.20 if girl else 0.42), -sg * 0.05)
@@ -1125,8 +1127,9 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var fall := smoothstep(0.12, 0.62, t)
 			var sigh := sin(clampf(t / 0.22, 0.0, 1.0) * PI) * (1.0 - fall)
 			_stand(p, home * 0.7, home)
-			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, 1.0)
-			_add(p, "neck", Vector3(0.12 * fall, -0.12 * fall, 0.05))
+			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, -0.1)
+			# 头低一点、歪一点就够了：再低下去脸全藏在刘海里，难过给谁看
+			_add(p, "neck", Vector3(0.05 * fall, -0.12 * fall, 0.13 * fall))
 			for sg: float in [1.0, -1.0]:
 				_hang(p, sg, 0.0)
 				var n := "l" if sg > 0.0 else "r"
@@ -1136,7 +1139,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			p.y = float(p.y) - 0.012 * H * fall
 			p.smile = -0.85
 			p.brow_knit = 0.25
-			p.brow_up = 0.3
+			p.brow_up = 0.6 * fall
 			p.look = Vector2(-0.1 * face_dir, -0.65)
 			p.blink = 0.28 * fall
 		"five":
@@ -1380,6 +1383,10 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.prop = "rod"
 			p.prop_at = at
 			p.prop_rot = Vector3(0.05 * sin(t * 1.3) - 0.45 * bite + 0.02 * sin(t * 17.0) * bite, 0, 0)
+			# 水在里头，人侧背着镜头：脸往回转一点，看得见侧脸
+			var away := maxf(0.0, absf(float(p.yaw)) - 1.45) * signf(float(p.yaw))
+			_add(p, "neck", Vector3(0.0, -clampf(away, -0.62, 0.62), 0.0))
+			_add(p, "chest", Vector3(0.0, -clampf(away * 0.25, -0.16, 0.16), 0.0))
 			p.look = Vector2(0.0, -0.15)
 			p.wide = bite
 			p.brow_up = bite
@@ -1450,9 +1457,140 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.prop_len = 1.9
 			p.look = Vector2(0.1 * drag, -0.6)
 			p.smile = 0.3
+		"knit", "fan", "call", "flyer", "camera", "conduct", "sweep":
+			_pose_trade(p, lp, t, face_dir)
 		_:
 			_stand(p, home * 0.8, home)
 			_stance(p, "hang", home * 0.8)
+
+
+## 街坊的营生：织毛衣、摇蒲扇、吆喝、发传单、拍照、指挥、扫地。每样都有个歇气的空当，不是一个动作转到底
+func _pose_trade(p: Dictionary, lp: String, t: float, face_dir: int) -> void:
+	var H := height
+	var fd := float(face_dir)
+	var home := -fd
+	var hh: float = _spec.hip_half
+	p.yaw = _facing(fd * deg_to_rad(34.0))
+	match lp:
+		"knit":
+			# 两根针在肚子前头一挑一绕，织一阵低头数数针脚，再抬眼看看街面
+			_pose_sit(p, false)
+			var u := fmod(t, 7.0)
+			var see := _beat(u, 4.6, 5.1, 6.2, 6.8)
+			var q := t * 7.0
+			_bend(p, 0.16 - 0.08 * see, 0.0, 0.0, 0.0)
+			_add(p, "neck", Vector3(0.24 * (1.0 - see), -fd * 0.35 * see, 0.0))
+			var at := _on_chest(Vector3(0.0, -0.012 * H, 0.215 * H))
+			for sg: float in [1.0, -1.0]:
+				var k := (0.5 + 0.5 * sin(q + (0.0 if sg > 0.0 else PI))) * (1.0 - see)
+				_hand(p, sg, at + Vector3(sg * (0.034 - 0.010 * k) * H, 0.010 * H * k, 0.006 * H * k), Vector3(-sg * 0.62, 0.05, 0.75), Vector3(-sg * 0.35, -0.85, 0.25), Vector3(sg * 0.85, -1.0, -0.2), "pinch", "pinch")
+			p.prop = "knit"
+			p.prop_at = at
+			p.prop_rot = Vector3(0.10 * sin(q), 0.0, 0.06 * sin(q * 0.5))
+			p.look = Vector2(0.0, -0.65).lerp(Vector2(fd * 0.35, 0.05), see)
+			p.smile = 0.25 + 0.3 * see
+		"fan":
+			# 蒲扇：手腕带着扇，一下一下往胸口送风；另一只手搭在膝盖上
+			_pose_sit(p, false)
+			var q := t * 3.4
+			var slow := 0.55 + 0.45 * sin(t * 0.5)
+			var sw := sin(q) * (0.35 + 0.65 * slow)
+			_bend(p, -0.02, 0.0, 0.03 * sin(t * 0.5), 0.4)
+			_add(p, "neck", Vector3(0.02, -fd * 0.18 + 0.22 * sin(t * 0.4), 0.05))
+			var grip := _on_chest(Vector3((-0.105 + 0.012 * sw) * H, -0.045 * H, (0.165 + 0.014 * sw) * H))
+			_hand(p, -1.0, grip, Vector3(0.62, 0.30, 0.55), Vector3(0.45, -0.55, -0.55), Vector3(-0.7, -1.0, 0.0), "grip", "hold")
+			var lap := _rel(j.th_l)
+			_hand(p, 1.0, lap * Vector3(0, -float(_spec.thigh) * (0.62 if stage == "old" else 0.72), float(_spec.leg_r) * 1.12), Vector3(-0.25, -0.35, 0.9), Vector3(-0.1, -0.95, -0.2), Vector3(1.0, 0.0, -0.4), "palm", "drape")
+			p.prop = "fan"
+			p.prop_at = grip
+			p.prop_rot = Vector3(-0.25 - 0.38 * sw, 0.35, -0.30)
+			p.look = Vector2(0.25 * sin(t * 0.4), -0.05)
+			p.squint = 0.35
+			p.smile = 0.5
+		"call":
+			# 吆喝：吸一口气往后仰，手拢在嘴边喊出去，另一只手往摊子上一引；喊完听听有没有人应
+			var u := fmod(t, 5.2)
+			var go := _beat(u, 0.3, 0.85, 2.5, 3.1)
+			var push := _beat(u, 0.75, 1.0, 2.2, 2.6)
+			_stand(p, home * (0.8 - 0.5 * go), home)
+			_bend(p, -0.09 * _beat(u, 0.2, 0.55, 0.7, 1.0) + 0.11 * push, 0.10 * fd * go, 0.0, 0.7)
+			_add(p, "neck", Vector3(-0.10 * push, -fd * 0.12, 0.0))
+			_hand(p, 1.0, (_on_hips(Vector3(hh * 1.10, 0.070 * H, hh * 0.1))).lerp(_on_head(Vector3(0.80, -1.12, 1.02)), go), Vector3(-0.30, lerpf(-0.42, 0.85, go), lerpf(0.85, 0.42, go)), Vector3(-1.0, -0.15, lerpf(-0.2, 0.15, go)), Vector3(1.0, lerpf(0.0, -0.9, go), lerpf(-0.45, 0.1, go)), "palm", "cup" if go > 0.4 else "drape")
+			_hand(p, -1.0, _on_chest(Vector3((-0.150 - 0.055 * push) * H, (-0.105 + 0.045 * push) * H, (0.100 + 0.085 * push) * H)), Vector3(-0.35, 0.05, 0.9), Vector3(0.30, lerpf(-0.2, 0.95, push), 0.0), Vector3(-0.8, -1.0, -0.3), "palm", "cup" if push > 0.4 else "relax")
+			p.open = push * (0.55 + 0.25 * sin(t * 6.0))
+			p.brow_up = 0.6 * go
+			p.look = Vector2(fd * 0.25 * (1.0 - go), 0.05)
+			p.smile = 0.35
+		"flyer":
+			# 发传单：左胳膊托着一沓，右手抽一张递出去，身子跟着往前一送，没人接就收回来
+			var u := fmod(t, 3.4)
+			var give := _beat(u, 0.5, 1.0, 1.9, 2.4)
+			_stand(p, home * (0.8 - 0.9 * give), home)
+			_bend(p, 0.03 + 0.13 * give, 0.12 * fd * give, 0.0, 0.7)
+			var pile := _on_chest(Vector3(0.050 * H, -0.095 * H, 0.140 * H))
+			_hand(p, 1.0, pile, Vector3(-0.80, 0.05, 0.55), Vector3(-0.1, 0.95, 0.0), Vector3(1.0, -1.0, -0.2), "palm", "cup")
+			var out := (pile + Vector3(-0.035, 0.022, 0.012) * H).lerp(_on_chest(Vector3(-0.075 * H, -0.015 * H, 0.300 * H)), give)
+			_hand(p, -1.0, out, Vector3(0.35, 0.05, 0.9), Vector3(0.5, -0.75, 0.0), Vector3(-0.7, -1.0, -0.1), "pinch", "pinch")
+			p.prop = "flyer"
+			p.prop_at = out
+			p.prop_rot = Vector3(-0.25 - 0.55 * give, 0.0, 0.12)
+			p.look = Vector2(fd * 0.10, 0.05 - 0.5 * (1.0 - give))
+			p.open = 0.35 * _beat(u, 0.8, 1.0, 1.5, 1.8) * absf(sin(t * 9.0))
+			p.smile = 0.75
+			p.brow_up = 0.5 * give
+		"camera":
+			# 拍照：端起来贴着眼，胳膊肘夹住肋骨稳住，按一下，放下来看看景再找下一张
+			var u := fmod(t, 6.0)
+			var eye := _beat(u, 0.4, 1.0, 3.6, 4.2)
+			var snap := _beat(u, 2.5, 2.58, 2.68, 2.85)
+			_stand(p, home * 0.35, home, 1.2)
+			_bend(p, 0.05 + 0.07 * eye, 0.0, 0.0, 0.4)
+			var cam_at := _on_chest(Vector3(0.0, -0.050 * H, 0.150 * H)).lerp(_on_head(Vector3(0.0, 0.02, 1.42)), eye)
+			for sg: float in [1.0, -1.0]:
+				_hand(p, sg, cam_at + Vector3(sg * 0.036 * H, -0.010 * H, -0.006 * H), Vector3(-sg * 0.40, 0.55, 0.65), Vector3(-sg * 0.95, 0.10, 0.05), Vector3(sg * 0.45, -1.0, 0.0), "pinch", "pinch")
+			p.prop = "camera"
+			p.prop_at = cam_at
+			p.prop_rot = Vector3(lerpf(0.35, -0.02, eye) + 0.02 * snap, 0.0, 0.0)
+			p.squint = 0.6 * eye
+			p.look = Vector2(0.0, 0.0).lerp(Vector2(fd * 0.35, 0.15), 1.0 - eye)
+			p.smile = 0.3 + 0.3 * (1.0 - eye)
+		"conduct":
+			# 指挥四拍：下、里、外、上；两只手对着打，左手隔一句往上托一把
+			var b := t * 1.75
+			var bar := fmod(b, 4.0)
+			var k := int(floor(bar))
+			var e := smoothstep(0.0, 0.8, bar - float(k))
+			var pts := [Vector2(0.085, 0.235), Vector2(0.100, 0.010), Vector2(0.030, 0.085), Vector2(0.190, 0.100), Vector2(0.085, 0.235)]
+			var at: Vector2 = (pts[k] as Vector2).lerp(pts[k + 1], e) + Vector2(0.0, -0.022 * sin(e * PI))
+			var lift := _beat(fmod(b, 16.0), 11.6, 12.4, 14.6, 15.6)
+			_stand(p, home * 0.5 * sin(b * PI * 0.25), home, 1.1)
+			_bend(p, 0.05 - 0.07 * lift + 0.03 * cos(b * TAU), 0.06 * sin(b * PI * 0.5), 0.0, 0.5)
+			_hand(p, -1.0, _on_chest(Vector3((-0.045 - at.x) * H, at.y * H, 0.205 * H)), Vector3(0.18, 0.42, 0.85), Vector3(0.25, -0.9, 0.2), Vector3(-1.0, -0.7, 0.0), "pinch", "pinch")
+			_hand(p, 1.0, _on_chest(Vector3((0.045 + at.x) * H, at.y * H, 0.205 * H).lerp(Vector3(0.150, 0.130, 0.200) * H, lift)), Vector3(-0.18, 0.42, 0.85), Vector3(-0.25, lerpf(-0.9, 0.9, lift), 0.2), Vector3(1.0, -0.7, 0.0), "palm", "cup")
+			p.stick_at = p.ik_at_r
+			p.stick_tip = (p.ik_at_r as Vector3) + Vector3(0.10, 0.45, 0.80) * 0.2 * H
+			p.tool = "baton"
+			p.blink = 0.8 * lift
+			p.open = 0.20 + 0.25 * absf(sin(b * PI * 0.5))
+			p.brow_up = 0.3 + 0.6 * lift
+			p.smile = 0.5
+		"sweep":
+			# 扫地：扫帚头贴着地往一边带，带到头提起来收回；上手管方向、下手管劲
+			var u := fmod(t, 1.9) / 1.9
+			var go := smoothstep(0.05, 0.62, u) - smoothstep(0.70, 1.0, u)
+			var up := _beat(u, 0.62, 0.74, 0.88, 1.0)
+			_stand(p, home * (0.9 - 1.6 * go), home, 1.25)
+			_bend(p, 0.30, 0.20 - 0.40 * go, 0.0, 0.3)
+			var tip := Vector3((0.10 - 0.30 * go) * H, (0.012 + 0.045 * up) * H, 0.27 * H)
+			var high := _on_chest(Vector3(0.015 * H, -0.045 * H, 0.135 * H))
+			var low := high.lerp(tip, 0.19)
+			_hand(p, 1.0, high, Vector3(-0.75, -0.15, 0.55), Vector3(-0.3, -0.75, -0.5), Vector3(1.0, -0.5, -0.1), "grip", "hold")
+			_hand(p, -1.0, low, Vector3(0.65, -0.35, 0.65), Vector3(0.75, -0.15, -0.5), Vector3(-1.0, -0.6, -0.2), "grip", "hold")
+			p.stick_at = tip + (low - tip).normalized() * 0.375 * H
+			p.stick_tip = tip
+			p.tool = "broom"
+			p.look = Vector2(0.15 - 0.3 * go, -0.6)
+			p.smile = 0.1
 
 
 ## 写字：有桌子就坐下趴在桌上写；没有就把本子架在左胳膊上写。笔尖一直在纸上
@@ -1514,13 +1652,13 @@ func _pose_eat(p: Dictionary, t: float, face_dir: int) -> void:
 	var up := _beat(u, 0.16, 0.36, 0.46, 0.66)
 	var dig := _beat(u, 0.66, 0.74, 0.80, 0.98) * sin(t * 14.0)
 	_bend(p, 0.10 + 0.06 * up, 0.0, 0.0, 0.0)
-	_add(p, "neck", Vector3(0.14 + 0.10 * up, -fd * 0.06, 0.0))
-	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.034 * H * up, 0.165 * H))
+	_add(p, "neck", Vector3(0.14 + 0.16 * up, -fd * 0.06, 0.0))
+	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.050 * H * up, 0.165 * H))
 	_hand(p, 1.0, bowl + Vector3(0.010 * H, -0.012 * H, 0.0), Vector3(-0.55, 0.15, 0.80), Vector3(-0.15, 1.0, -0.1), Vector3(1.0, -1.0, 0.0), "palm", "cup")
 	var mouth := _on_head(Vector3(-0.02, -0.66, 1.08))
 	var tip := (bowl + Vector3(-0.012 * H, 0.040 * H + 0.006 * H * dig, 0.0)).lerp(mouth, up)
-	# 送到嘴边时筷子放平、手在嘴的斜下方，胳膊肘贴着肋骨：剪影里脸不能被胳膊挡住
-	var grip := tip + Vector3(-0.074, lerpf(0.050, -0.016, up), lerpf(0.036, 0.050, up)) * H
+	# 送到嘴边时手停在下巴底下、筷子斜着往上送：手越低肘越低，剪影里脸不被胳膊挡住
+	var grip := tip + Vector3(-0.074, lerpf(0.050, -0.058, up), lerpf(0.036, 0.030, up)) * H
 	_hand(p, -1.0, grip, Vector3(0.78, lerpf(-0.25, 0.20, up), 0.05), Vector3(0.30, -0.70, -0.60), Vector3(-0.35, -1.0, 0.0), "pinch", "pinch")
 	p.prop = "bowl"
 	p.prop_at = bowl
@@ -1590,12 +1728,15 @@ func _pose_chess(p: Dictionary, t: float, face_dir: int) -> void:
 	var go := _beat(u, 0.6, 1.25, 3.1, 3.8)
 	var carry := smoothstep(1.55, 2.35, u)
 	var press := _beat(u, 2.35, 2.48, 2.62, 2.8)
-	_bend(p, 0.26 + 0.12 * go, 0.0, 0.0, -0.10)
+	# 孩子胳膊短：往凳子前沿挪一挪，走子时整个人趴过去，子也落在棋盘自己这半边
+	var short := maxf(0.0, Vector2(c.x, c.z).length() - 0.33 * H)
+	p.z = float(p.z) + minf(short * 0.35, 0.07 * H)
+	_bend(p, 0.26 + (0.12 + clampf(short * 2.4, 0.0, 0.42)) * go, 0.0, 0.0, -0.10)
 	_add(p, "neck", Vector3(0.18, -fd * 0.30, 0.04))
 	# 走子用靠镜头这边的手，托腮用里侧的手：脸不挡
 	var near := -1.0 if fd > 0.0 else 1.0
 	var from := c + Vector3(near * 0.040 * H, 0.0, -0.085 * H)
-	var to := c + Vector3(near * 0.006 * H, 0.0, 0.004 * H)
+	var to := c + Vector3(near * 0.006 * H, 0.0, 0.004 * H - minf(short * 0.75, 0.13))
 	var at := from.lerp(to, carry) + Vector3(0, (0.012 + 0.055 * sin(carry * PI)) * H - 0.008 * H * press, 0)
 	var thigh_y := _hip_y + float(p.y) + float(_spec.leg_r) * 1.18
 	var rest := Vector3(near * float(_spec.hip_half) * 0.9, thigh_y, float(_spec.thigh) * 0.72)
@@ -1675,13 +1816,16 @@ func _pose_gaze(p: Dictionary, t: float, face_dir: int) -> void:
 	if place.has("seat"):
 		_pose_sit(p)
 	elif place.has("rail"):
-		# 胳膊肘支在栏杆上，屁股往后撅，一条腿松着
-		var top := float(place.rail) / maxf(scale.x, 0.01)
-		p.z = -0.10 * H
-		_stand(p, home * 0.9, home)
-		_bend(p, 0.42, 0.0, 0.0, -0.9)
+		# 背靠着栏杆：屁股抵着，身子往后倚，两只手一边一只搭在栏杆上，一条腿往前伸着
+		var k := maxf(scale.x, 0.01)
+		var hh: float = _spec.hip_half
+		var rail := float(place.rail) / k
+		var back := float(place.get("back", 0.25)) / k
+		p.z = -maxf(0.0, back - hh * 0.95 - 0.045 * H) * 0.6
+		_stand(p, home * 0.9, home, 1.1)
+		_bend(p, -0.13, 0.05 * pan, 0.0, 0.8)
 		for sg: float in [1.0, -1.0]:
-			_hand(p, sg, Vector3(sg * 0.025 * H, top + 0.015 * H, 0.25 * H), Vector3(-sg * 0.65, -0.25, 0.70), Vector3(-sg * 0.2, -1.0, 0.0), Vector3(sg * 1.0, -0.6, 0.0), "palm", "drape")
+			_hand(p, sg, Vector3(sg * (hh * 1.0 + 0.115 * H), rail + 0.014 * H, -back + 0.004 * H), Vector3(sg * 0.80, -0.12, -0.45), Vector3(0, -1, 0), Vector3(sg * 0.7, 0.1, -1.0), "palm", "drape")
 	else:
 		_stance(p, _stance_kind(), home * 0.85)
 		_stand(p, home * 0.85, home)

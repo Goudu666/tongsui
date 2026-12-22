@@ -343,7 +343,8 @@ def mantle(h, length=1.0):
             p.append(b)
             o.append(V(np.sin(phi), 0, np.cos(phi) - .38 * q))
         _relax(p, o, 9, 15)
-        h.lock(np.array(p) * h.r + DROP, o, h.r[0] * w, h.r[0] * w * flat, tone, wide)
+        i = np.unique(np.round(np.linspace(0, len(p) - 1, 20)).astype(int))      # 二十节、六边就够圆了：披发有五十多束，手机上省一半面
+        h.lock(np.array(p)[i] * h.r + DROP, np.array(o)[i], h.r[0] * w, h.r[0] * w * flat, tone, wide, 6)
     for sg in (-1, 1):
         for k in range(6):
             fall(sg * (1.45 + .30 * k), sg, k, (2.45 + .35 * k / 5) * length, -.045, .20 if k == 0 else .30, .12)

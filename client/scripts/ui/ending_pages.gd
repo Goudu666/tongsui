@@ -143,6 +143,7 @@ func save_picture(paper: Control, what: String, page: String, notify := Callable
 func show_ending_page() -> void:
 	m._leave_world()
 	m._show_screen("ending")
+	m.page_back.play("plain")
 	_scroll_saving = false  # 上一页没存完就被换掉了（纸跟着收走，那次存图不会再回来）：别让它一直占着
 	# 最上面是「一生」那张纸（ui/life_summary.gd）：一起走到的结局、两个人各自的一生、两个人之间
 	var paper := LifeSummary.new()

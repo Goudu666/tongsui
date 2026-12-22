@@ -95,6 +95,8 @@ func _person(who: String, act: String) -> Node3D:
 		f.emote = act
 	elif act != "idle":
 		f.loop = act
+	for kv in str(opt.get("place", "")).split(",", false):
+		f.place[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))   # --place=seat:0.44,table:0.73,edge:0.24
 	bag.append(f)
 	return f
 

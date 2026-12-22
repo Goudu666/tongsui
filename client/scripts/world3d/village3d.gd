@@ -34,10 +34,12 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_creek(24.0, 30.0)
 	_threshing(30.0, 36.5)
 	_hills_bg()
+	_country_road()
 	_props()
 	_commit(self)
 	_trees()
 	_crops_and_sunflowers()
+	_wild_flowers()
 	_dynamic_props()
 	_era_props()
 	_creek_water()
@@ -57,6 +59,10 @@ func _props() -> void:
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(15.6, 0.0, 0.55), 5, 1.0)
 	butterflies(Vector3(19.0, 0.6, -0.9), 3, 1.4)
+	fireflies(Vector3(17.6, 0.3, -1.0), 12, 2.4)
+	fireflies(Vector3(22.4, 0.3, -1.0), 12, 2.4)
+	fireflies(Vector3(28.0, 0.2, -1.2), 8, 1.8)
+	_pole_bulb(Vector3(18.5, 0, -0.85), 2.9)
 
 
 func _materials() -> void:
@@ -99,6 +105,58 @@ func _ground() -> void:
 	bx("grass", 29.4, 46.0, -0.38, -0.02, -32.0, -2.1)
 	bx("grass", -12.0, 24.6, -0.38, -0.02, 2.0, 14.0)
 	bx("grass", 29.4, 46.0, -0.38, -0.02, 2.0, 14.0)
+
+
+## 土路不是一块平板：两道车辙、几个土坑、碎石子，路边的草往路上长，近处一片高草里开着野花
+func _country_road() -> void:
+	_deco.seed = 7
+	var rut := Color("#a47d4c")
+	var dust := Color("#d3b07c")
+	for seg in [[-11.0, 24.2], [29.8, 45.0]]:
+		var a := float(seg[0])
+		var b := float(seg[1])
+		for lane in [-0.72, 0.62, 1.05]:
+			var pts := PackedVector3Array()
+			var n := int((b - a) / 0.6)
+			for i in n + 1:
+				var x := lerpf(a, b, float(i) / n)
+				pts.append(Vector3(x, 0.004, float(lane) + 0.09 * sin(x * 0.7 + float(lane) * 3.0) + 0.04 * sin(x * 1.9)))
+			_ribbon(pts, 0.15 if lane < 1.0 else 0.07, rut)
+		var x2 := a + 0.5
+		while x2 < b - 0.5:
+			_patch(Vector3(x2, 0.003, _deco.randf_range(-1.5, 1.6)), _deco.randf_range(0.25, 0.7), _deco.randf_range(0.08, 0.2), dust if _deco.randf() < 0.6 else rut)
+			x2 += _deco.randf_range(0.9, 2.0)
+		# 草从路两边往上长：草色的不规则边盖住那条直线
+		var x3 := a
+		while x3 < b:
+			for z in [-2.12, 2.02]:
+				if z < 0.0 and ((x3 > 5.6 and x3 < 15.4) or (x3 > 29.6 and x3 < 37.0)):  # 院子、打谷场自己有地面
+					continue
+				_patch(Vector3(x3, 0.006, float(z)), _deco.randf_range(0.4, 0.9), _deco.randf_range(0.12, 0.3), Color(0.8, 0.84, 0.8), 12, 0.3, "tuft")
+			x3 += 0.75
+		_tufts(a, b, 1.8, 2.15, int((b - a) * 3.0), 0.15)
+		_tufts(a, b, 2.15, 4.2, int((b - a) * 9.0), 0.24)
+		for i in int((b - a) * 0.7):
+			var r := _deco.randf_range(0.035, 0.085)
+			_boulder(Vector3(_deco.randf_range(a, b), 0.0, _deco.randf_range(-1.8, 1.9)), Vector3(r * 1.3, r * 0.8, r), Color("#9a9182"), Color("#c6bca8"), Color("#7d7362"), 6)
+
+	for g in [[-11.0, 5.7], [15.3, 24.2], [37.2, 45.0]]:
+		var w := float(g[1]) - float(g[0])
+		_tufts(g[0], g[1], -2.35, -1.95, int(w * 3.0), 0.17)
+		_tufts(g[0], g[1], -8.0, -2.3, int(w * 9.0), 0.2)
+
+
+## 路边的野花：冬天没有
+func _wild_flowers() -> void:
+	var nd := Node3D.new()
+	add_child(nd)
+	_begin()
+	for f in [[1.6, "bloom_white"], [3.4, "bloom_gold"], [6.8, "bloom_violet"], [9.6, "bloom_white"], [12.2, "bloom_gold"], [14.6, "bloom_pink"],
+			[17.4, "bloom_white"], [20.6, "bloom_gold"], [22.9, "bloom_violet"], [31.0, "bloom_gold"], [33.6, "bloom_white"], [35.8, "bloom_violet"]]:
+		for k in 3:  # 三三两两一片，不排队
+			prop(str(f[1]), Vector3(float(f[0]) + _deco.randf_range(-0.5, 0.5), -0.03, _deco.randf_range(2.3, 3.0)), _deco.randf_range(-0.3, 0.3), _deco.randf_range(0.6, 0.95))
+	_commit(nd, false)
+	_season_nodes.append([nd, ["spring", "summer", "autumn"]])
 
 
 # ======================================================================
@@ -468,6 +526,8 @@ func set_season(season: String) -> void:
 		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 	var g := {"spring": "#6b994a", "summer": "#4d823b", "autumn": "#9f8742", "winter": "#8a826c"}
 	(_mat("grass") as ShaderMaterial).set_shader_parameter("col_a", Color(str(g.get(season, "#5c8c42"))))
+	var hill := {"spring": "#7fa566", "summer": "#668f60", "autumn": "#a58d55", "winter": "#bcc4c6"}
+	(_mat("hill_a") as ShaderMaterial).set_shader_parameter("col_a", Color(str(hill.get(season, "#668f60"))))
 	if _corn_tall != null:
 		var c_tint := {
 			"spring": Color("#d8f0ad"),

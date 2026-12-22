@@ -35,8 +35,8 @@ const SHOTS := [
 	{"name": "ch5", "scene": "building", "floor": 1, "x": 1560, "gap": 120, "minute": 1150, "stage": "middle", "season": "spring", "turn": 0,
 		"me": "chat", "other": "chat", "cam": Vector3(-0.5, 1.0, 4.6), "aim": Vector3(0.0, 1.1, 0.0), "fov": 33.0},
 	# 六 半辈子：早点铺，夏天早上
-	{"name": "ch6", "scene": "street", "floor": 0, "x": 500, "gap": 105, "minute": 430, "stage": "middle", "season": "summer", "turn": 0,
-		"me": "eat_out", "other": "eat_out", "cam": Vector3(0.6, 1.0, 4.6), "aim": Vector3(0.0, 0.95, 0.0), "fov": 33.0},
+	{"name": "ch6", "scene": "street", "floor": 0, "x": 520, "gap": 125, "minute": 430, "stage": "middle", "season": "summer", "turn": 0,
+		"me": "chat", "other": "chat", "cam": Vector3(0.6, 1.0, 4.8), "aim": Vector3(0.0, 0.98, 0.0), "fov": 33.0},
 	# 七 河边：老了，秋天傍晚钓鱼
 	{"name": "ch7", "scene": "river", "floor": 0, "x": 1960, "gap": 120, "minute": 1135, "stage": "old", "season": "autumn", "turn": 0,
 		"me": "fish", "other": "walk_river", "cam": Vector3(-0.9, 1.6, 4.8), "aim": Vector3(0.2, 1.0, -0.4), "fov": 33.0},

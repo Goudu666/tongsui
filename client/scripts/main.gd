@@ -1359,6 +1359,15 @@ func _refresh_partner() -> void:
 		var lives := str(_dict(_dict(_dict(life.get("rolls")).get(_other())).get("home")).get("place", ""))
 		if lives != "":
 			small += " · 住" + lives
+	var tag := their_name if Near.known(life) else "？"  # 头顶的名牌、屏幕边那个圆
+	if other.display_name != tag:
+		other.display_name = tag
+		other.queue_redraw()
+	if not Near.known(life):
+		# 还没碰上：不知道叫什么、在做什么，只知道城里有这么个人。认识了那张卡一弹，名字才写上
+		their_name = "还不认识"
+		big = "有个同岁的人"
+		small = "住" + Near.place_of(content, abode, _other())
 	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
 	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))
@@ -1398,7 +1407,7 @@ func _refresh_partner() -> void:
 	var corner_x := slot_btn.position.x if slot_btn.visible else action_btn.position.x
 	if action_btn.visible and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
-	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": their_name}
+	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": tag}
 	if said != "":
 		# 走出画面了：纸条贴在屏幕边那个圆的里侧
 		var inward := -d.normalized()
@@ -1418,7 +1427,7 @@ func _refresh_goal(my_track: Dictionary) -> void:
 	goal_panel.alone = partner_gone(_dict(last_world.get("actors")), my_role, _other())
 	goal_panel.my_color = P.role_color(my_role)
 	goal_panel.their_color = P.role_color(_other())
-	goal_panel.their_name = str(names.get(_other(), "TA"))
+	goal_panel.their_name = str(names.get(_other(), "TA")) if Near.known(life) else "TA"
 	goal_panel.eff = float(_dict(last_world.get("eff")).get(my_role, 1.0))
 	goal_panel.track = str(my_track.get("label", ""))
 	goal_panel.stats = _dict(_dict(last_world.get("stats")).get(my_role))
@@ -1589,6 +1598,7 @@ func _on_log_entries(data: Dictionary) -> void:
 		var kind := str(e.kind)
 		if e.get("meet") == true and world != null and not offline_preview:
 			_met = true
+			Near.meet(life)
 			_era_wait = maxf(_era_wait, 0.5)
 		var echo: bool = kind == "solo" and e.get("duet") is Dictionary and e.duet.get("echo") == true
 		if kind in ["mirror", "milestone", "solo"] and not echo:

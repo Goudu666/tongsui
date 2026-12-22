@@ -153,8 +153,25 @@ func _bridgehead(x0: float, x1: float) -> void:
 	for lx in [s0 + 0.1, s1 - 0.1]:
 		cyl("chrome", Vector3(lx, 0, -0.9), 0.04, 0.04, 2.6, 8)
 	bx("metal_white", s0 - 0.15, s1 + 0.15, 2.6, 2.7, -1.35, 0.15)
-	bx("shopglass", s0 + 0.1, s1 - 0.1, 0.2, 2.5, -1.0, -0.97)
-	bx("paper", s1 - 1.3, s1 - 0.2, 0.6, 2.2, -1.03, -1.0, Color("#f4e2c4"))
+	bx("vitrine", s0 + 0.1, s1 - 0.1, 0.35, 2.5, -1.0, -0.99)
+	for ry in [0.33, 1.42, 2.5]:
+		bx("chrome", s0 + 0.1, s1 - 0.1, ry, ry + 0.035, -1.02, -0.97)
+	bx("chrome", s0 + 1.62, s0 + 1.66, 0.33, 2.5, -1.02, -0.97)
+	# 右边一块广告灯箱：汽水；左边一张线路图
+	bx("metal", s1 - 1.28, s1 - 0.2, 0.5, 2.3, -1.0, -0.9)
+	bx("paint", s1 - 1.22, s1 - 0.26, 0.56, 2.24, -0.9, -0.89, Color("#e8593c"))
+	bx("paint", s1 - 1.22, s1 - 0.26, 0.56, 1.0, -0.89, -0.885, Color("#f6c445"))
+	cyl("paint", Vector3(s1 - 0.74, 0.74, -0.86), 0.13, 0.13, 0.62, 12, Color("#f3efe4"))
+	cyl("paint", Vector3(s1 - 0.74, 1.36, -0.86), 0.13, 0.05, 0.22, 12, Color("#2f7d8c"))
+	cyl("paint", Vector3(s1 - 0.74, 1.58, -0.86), 0.05, 0.05, 0.12, 12, Color("#2f7d8c"))
+	_label("桔子汽水", Vector3(s1 - 0.74, 2.0, -0.87), 0.0042, Color("#fff4dc"))
+	bx("metal_white", s0 + 0.35, s0 + 1.4, 1.5, 2.1, -0.98, -0.95)
+	bx("sign_green", s0 + 0.35, s0 + 1.4, 1.98, 2.1, -0.95, -0.94)
+	for r in 2:
+		var ly := 1.8 - r * 0.17
+		bx("sign_red" if r else "metal_green", s0 + 0.44, s0 + 1.31, ly, ly + 0.018, -0.95, -0.94)
+		for q in 7:
+			bx("metal", s0 + 0.44 + q * 0.14, s0 + 0.47 + q * 0.14, ly - 0.012, ly + 0.03, -0.94, -0.932)
 	bx("metal", s0 + 0.3, s1 - 1.5, 0.42, 0.46, -0.9, -0.6)
 	bx("sign_green", s0 + 0.2, s0 + 1.6, 2.72, 2.98, -0.6, -0.56)
 	_label("桥头站", Vector3(s0 + 0.9, 2.85, -0.555), 0.006, Color("#f4eee1"))
@@ -421,6 +438,10 @@ func _university(x0: float, x1: float) -> void:
 		bx("awning", sx - 0.55, sx + 0.55, 1.9, 1.93, -1.05, -0.35)
 		bx("paper", sx - 0.35, sx + 0.35, 0.65, 0.92, -0.44, -0.43, Color("#f4e2c4"))
 		_label(str(st[1]), Vector3(sx, 0.78, -0.425), 0.0042, Color("#b53a30"))
+		match str(st[1]):
+			"煎饼": prop("jianbing_top", Vector3(sx, 1.03, -0.7), 0.0, 0.85)
+			"烤串": prop("skewer_top", Vector3(sx - 0.04, 1.03, -0.7), 0.0, 0.85)
+			_: prop("tanghulu_pole", Vector3(sx - 0.1, 0.22, -0.7), 0.4)
 		if st[1] == "烤串":  # 中间这辆借两边的光，只挂个灯泡（灯数省一盏）
 			cyl("metal", Vector3(sx + 0.45, 1.0, -0.7), 0.025, 0.02, 0.85, 6)
 			bx("lamp", sx + 0.37, sx + 0.53, 1.73, 1.85, -0.78, -0.62)
@@ -468,6 +489,36 @@ func _background_tall() -> void:
 # 年代
 # ======================================================================
 
+## 职工浴池的门脸：白瓷砖墙裙，挂着棉门帘的门，两扇哈着气的小窗，票价牌，门口条凳上搁着脸盆和毛巾
+func _bath_front(fac: Node3D, b0: float, b1: float, z: float) -> void:
+	bx("paint", b0 + 0.04, b1 - 0.04, 0.0, 1.05, z, z + 0.03, Color("#dfe6e0"))
+	for k in 5:
+		bx("concrete", b0 + 0.04, b1 - 0.04, k * 0.21, k * 0.21 + 0.008, z + 0.03, z + 0.034)
+	bx("metal_green", b0 + 0.04, b1 - 0.04, 1.05, 1.1, z, z + 0.04)
+	var d0 := b0 + 0.78
+	var d1 := d0 + 0.98
+	bx("tar", d0, d1, 0.0, 2.1, z + 0.035, z + 0.045)
+	for e in [[d0 - 0.09, d0, 0.0, 2.2], [d1, d1 + 0.09, 0.0, 2.2], [d0 - 0.09, d1 + 0.09, 2.1, 2.22]]:
+		bx("wood", e[0], e[1], e[2], e[3], z, z + 0.1)
+	# 棉门帘：两扇，一边掀起来一角，上头红字
+	for s in 2:
+		var x := d0 + 0.02 + s * 0.48
+		bx("paint", x, x + 0.46, 0.14 + s * 0.05, 2.08, z + 0.06, z + 0.09, Color("#e9e2d0"))
+		for q in 3:
+			bx("paint", x + 0.02, x + 0.44, 0.5 + q * 0.5, 0.515 + q * 0.5, z + 0.09, z + 0.094, Color("#b8ad95"))
+		bx("sign_red", x, x + 0.46, 0.14 + s * 0.05, 0.24 + s * 0.05, z + 0.088, z + 0.096)
+	_label_in(fac, "浴", Vector3((d0 + d1) / 2.0, 1.62, z + 0.1), 0.0085, Color("#b53a30"))
+	# 小高窗：毛玻璃，亮着里头的灯
+	for x in [b0 + 0.14, b1 - 0.62]:
+		bx("paint", x, x + 0.48, 1.42, 2.02, z + 0.0, z + 0.03, Color("#f1e6c4"))
+		for e in [[x - 0.04, x + 0.52, 1.38, 1.43], [x - 0.04, x + 0.52, 2.0, 2.05], [x - 0.04, x + 0.01, 1.38, 2.05], [x + 0.47, x + 0.52, 1.38, 2.05], [x + 0.22, x + 0.26, 1.42, 2.02]]:
+			bx("metal_green", e[0], e[1], e[2], e[3], z, z + 0.06)
+	# 票价牌
+	bx("sign_ink", d1 + 0.16, d1 + 0.5, 1.12, 1.34, z + 0.03, z + 0.06)
+	_label_in(fac, "男左女右", Vector3(d1 + 0.33, 1.23, z + 0.065), 0.0019, Color("#f4eee1"))
+
+
+
 ## 老厂换三回脸：童年少年是厂（红砖厂房、锯齿屋顶、高烟囱、厂门、职工浴池）；青年拆成工地；中年以后是新楼小区的大门
 func _factory_eras(x0: float, x1: float) -> void:
 	var z := FZ
@@ -503,8 +554,7 @@ func _factory_eras(x0: float, x1: float) -> void:
 	var b1 := gate0 - 0.6
 	bx("plaster_grey", b0, b1, 0.0, 3.4, z - 3.6, z)
 	bx("concrete", b0 - 0.1, b1 + 0.1, 3.4, 3.55, z - 3.7, z + 0.1)
-	bx("lantern", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z, z + 0.04, Color("#ffffff"))
-	bx("paper", b0 + 0.9, b0 + 1.8, 0.0, 2.1, z + 0.01, z + 0.03, Color("#e6e0cf"))
+	_bath_front(fac, b0, b1, z)
 	bx("sign_ink", b0 + 0.3, b1 - 0.3, 2.4, 2.85, z + 0.02, z + 0.08)
 	_label_in(fac, "职工浴池", Vector3((b0 + b1) / 2.0, 2.625, z + 0.085), 0.0062, Color("#f4eee1"))
 	cyl("metal", Vector3(b1 - 0.4, 3.55, z - 2.0), 0.08, 0.08, 1.6, 8)
@@ -673,17 +723,6 @@ func _mall_screen() -> void:
 func _lamp_head(at: Vector3) -> OmniLight3D:
 	_add_lamp(at, Color(1.0, 0.82, 0.58), 6.0, 1.2)
 	return lamps[-1][0]
-
-
-## 橱窗玻璃：透明（看得见里头的模特、书架；夜里店里的灯透出来），不投影
-func _mat(key: String) -> Material:
-	if key == "vitrine" and not _mats.has(key):
-		var m := StandardMaterial3D.new()
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(0.72, 0.88, 0.96, 0.14)
-		_mats[key] = m
-	return super._mat(key)
 
 
 ## 年代那一批里的字：跟着那一批开关

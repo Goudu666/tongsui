@@ -61732,7 +61732,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "charm": 0.7,
      "luck": 0.3
     },
-    "min": 6.9,
+    "min": 7.1,
     "tags": [
      "adventure"
     ],
@@ -98226,7 +98226,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "41d21c40332c",
+ "version": "14590769fec9",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {

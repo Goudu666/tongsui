@@ -37,6 +37,7 @@ const WISH_NOTE_H := 30.0  ## 心愿底下「哪桩没了」那一行（有才�
 const MAX_STOPS := 7       ## 一路最多几站（多了先省掉中间没盖章的站）
 const MIN_W := 1400.0      ## 再窄四个圆表和钱就挤到一起了（手机上 body 最窄也有 1488）
 const ORIGIN_H := 30.0     ## 色条下面出身那一行
+const CLIMB_H := 96.0      ## 生来第几等、走时第几等那五级台阶
 const TITLE_H := 80.0      ## 称号、活到几岁那一行
 
 var model: Dictionary = {}
@@ -113,6 +114,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		var fam := _find(content.get("families"), p.get("familyId"))
 		var tal := _find(content.get("talents"), p.get("talentId"))
 		var origin: Array = []
+		var climb := {}        # 生来第几等、走时第几等：画成五级台阶，出身那行就不写家境了
 		var short: Array = []  # 放不下的时候省掉家境那个词，天赋留着
 		if not fam.is_empty():
 			origin.append(str(fam.get("name", "")))
@@ -120,8 +122,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			var from := _tier_name(content, fam.get("tier", -1))
 			var later := _tier_name(content, _dict(_dict(life.get("ending")).get("later")).get(r, -1))
 			if from != "" and later != "":
-				origin.append("生来%s，走时%s" % [from, later])  # 走了多远（birth.yaml 的 later）
-				short = ["%s到%s" % [from, later]]  # 放不下也留着这一句，家和天赋别处还看得到
+				climb = {"from": int(fam.tier), "to": int(life.ending.later[r]), "text": "生来%s，走时%s" % [from, later]}
 			elif from != "":
 				origin.append(from)
 		if not tal.is_empty():
@@ -140,6 +141,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			"died": died,
 			"origin": " · ".join(origin),
 			"origin_short": " · ".join(short),
+			"climb": climb,
 			"stops": _stops(life, r, tracks, events) if whole else [],
 			"stats": _stats(life, p, r),
 			"money": _round_or_null(p.get("money")),
@@ -648,8 +650,13 @@ static func _lh(fs: int) -> float:
 	return round(fs * 1.46)
 
 
+## 光是数字的用数字那套窄黑体，别的按字号来（小标题最粗的黑体，正文半粗）
+static func _font(s: String, fs: int) -> Font:
+	return P.num() if fs >= P.FS_LABEL and s.is_valid_float() else P.face(fs)
+
+
 static func _sw(s: String, fs: int) -> float:
-	return P.font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return _font(s, fs).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 
 
 # ----------------------------------------------------------------------
@@ -835,7 +842,7 @@ static func _age_w(person: Dictionary) -> float:
 
 func _card_h(person: Dictionary, text_n: int) -> float:
 	var h := BAND + (ORIGIN_H if str(person.origin) != "" else 0.0) + (TITLE_H if _has_title(person) else 16.0)
-	h += text_n * _lh(P.FS_LABEL) + 34.0
+	h += text_n * _lh(P.FS_LABEL) + 34.0 + (0.0 if _dict(person.get("climb")).is_empty() else CLIMB_H)
 	var stops: Array = person.stops
 	if not stops.is_empty():
 		h += stops.size() * ROW + 14.0
@@ -944,7 +951,7 @@ func _draw() -> void:
 func _t(at: Vector2, s: String, fs: int, color: Color, align := -1) -> float:
 	var tw := _sw(s, fs)
 	var x := at.x - (tw * 0.5 if align == 0 else (tw if align > 0 else 0.0))
-	draw_string(P.font(), Vector2(x, at.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	draw_string(_font(s, fs), Vector2(x, at.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 	return tw
 
 
@@ -1023,6 +1030,9 @@ func _draw_person(r: String, rect: Rect2) -> void:
 	if str(p.title) != "":
 		_fit(Vector2(x - 12.0, y + 61), "「%s」" % str(p.title), int(_layout.title_fs), col, w - _age_w(p))
 	y += TITLE_H if _has_title(p) else 16.0
+	if not _dict(p.get("climb")).is_empty():
+		_draw_climb(p.climb, Vector2(x, y), w, col)
+		y += CLIMB_H
 	y = _lines(_layout.text_lines[r], y, x, P.FS_LABEL, P.INK_MID) + 16.0
 	Kit.hair(self, Vector2(x, y), Vector2(x + w, y))
 	y += 18.0
@@ -1114,6 +1124,27 @@ func _draw_person(r: String, rect: Rect2) -> void:
 
 ## 一项属性的圆表：细的一整圈是满分；实色到走的时候，浅色到最高到过的（比走的时候高才有），
 ## 生来的那个数是圈上一道短墨线（往下掉了也看得出来）；中间写走的时候的数
+## 这辈子走了几等：五级小台阶，空心圈是生来站的那级，实心的是走的时候站的那级，走过的几级涂上颜色
+func _draw_climb(c: Dictionary, at: Vector2, w: float, col: Color) -> void:
+	var from := int(c.from)
+	var to := int(c.to)
+	var top := func(k: int) -> Vector2: return at + Vector2(k * 38.0 + 19.0, 78.0 - 14.0 - k * 8.0)
+	for k in 5:
+		var h := 14.0 + k * 8.0
+		var on := k >= mini(from, to) and k <= maxi(from, to)
+		Paper.sheet(get_canvas_item(), Rect2(at + Vector2(k * 38.0, 78.0 - h), Vector2(39.0, h)), Color(col, 0.28) if on else P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 2.2, 1.0)
+	for d in [[from, P.PAPER_HI], [to, col]]:
+		var o: Vector2 = top.call(int(d[0])) - Vector2(0, 11.0)
+		draw_circle(o, 10.0, d[1], true, -1.0, true)
+		draw_arc(o, 10.0, 0, TAU, 28, P.INK, 2.4, true)
+	var x := at.x + 5 * 38.0 + 26.0
+	var room := at.x + w - x
+	_fit(Vector2(x, at.y + 40.0), str(c.text), P.FS_BODY, P.INK, room)
+	var gap := absi(to - from)
+	var note := "还是那一等" if gap == 0 else "往%s走了%s等" % ["上" if to > from else "下", ["", "一", "两", "三", "四"][gap]]
+	_fit(Vector2(x, at.y + 76.0), note, P.FS_CAPTION, P.INK_MID, room)
+
+
 func _dial(c: Vector2, v: Dictionary, col: Color) -> void:
 	var r := 36.0
 	var start := -PI * 0.5

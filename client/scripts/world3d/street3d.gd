@@ -323,6 +323,7 @@ func _alley(x0: float, x1: float) -> void:
 	cyl("stone", Vector3(cx, 0, -0.65), 0.16, 0.2, 0.66, 12)
 	cyl("stone", Vector3(cx, 0.66, -0.65), 0.42, 0.42, 0.06, 20)
 	bx("paper", cx - 0.2, cx + 0.2, 0.721, 0.723, -0.85, -0.45)
+	Kit.chess_into(_tool("goods"), _tool("goods"), _tool("goods"), Vector3(cx, 0.723, -0.65), 0.4)
 	for sx in [cx - 0.7, cx + 0.7]:
 		cyl("stone", Vector3(sx, 0, -0.65), 0.17, 0.15, 0.4, 12)
 	# 夜市的小摊（灯下一张桌子、一筐水果）
@@ -387,6 +388,9 @@ func _bikeshop(x0: float, x1: float) -> void:
 
 func _teahouse(x0: float, x1: float) -> void:
 	var z := FZ
+	extra_mats["tea_wall"] = [6, "#e6d8b8", "#000000", Vector2.ONE, 0.92, 0.4, 0.3, 0.06, 0.0]
+	extra_mats["ink_wash"] = [0, "#6f8488", "#000000", Vector2.ONE, 0.95, 0.0, 0.0, 0.0, 0.0]
+	extra_mats["bulb_tea"] = [0, "#e7c56a", "#000000", Vector2.ONE, 0.5, 0.0, 0.0, 0.0, 0.0]
 	# 两层木楼：一层敞开（戏台、茶座），二层木格窗，坡瓦檐
 	_room(x0 + 0.3, x1 - 0.3, 0.0, 2.75, z, 4.0, "wood", "wood_light")
 	bx("wood_red", x0, x0 + 0.3, 0.0, 6.2, z - 0.3, z + 0.05)
@@ -430,6 +434,32 @@ func _teahouse(x0: float, x1: float) -> void:
 	bx("lantern", st0 + 0.05, st0 + 1.55, 0.32, 2.6, z - 3.7, z - 3.62)
 	for cx in [st0 + 0.05, st0 + 1.5]:
 		bx("lantern", cx, cx + 0.06, 0.32, 2.6, z - 3.6, z - 0.6)
+	# 幕前：说大鼓书的一面鼓、一把三弦；幕顶一条流苏
+	prop("drum_set", Vector3(st0 + 0.62, 0.32, z - 1.6), 0.0, 1.05)
+	for k in 9:
+		bx("bulb_tea" if k % 2 else "sign_red", st0 + 0.05 + k * 0.166, st0 + 0.2 + k * 0.166, 2.36 - 0.05 * (k % 2), 2.6, z - 0.62, z - 0.6)
+	# 里头：墙裙往上刷白，茶叶柜，字画，格窗透进来的光，再摆两张方桌
+	bx("tea_wall", x0 + 0.3, x1 - 0.3, 0.95, 2.75, z - 4.0, z - 3.97)
+	prop("tea_cabinet", Vector3(36.55, 0.0, z - 3.7), 0.0, 1.05)
+	for w: Array in [[31.15, 0.62], [34.45, 0.5], [35.1, 0.36]]:
+		var wx := float(w[0])
+		var ww := float(w[1])
+		bx("wood_red", wx - 0.03, wx + ww + 0.03, 2.42, 2.46, z - 3.97, z - 3.92)
+		bx("paper", wx, wx + ww, 1.15, 2.42, z - 3.97, z - 3.95, Color("#f3ead4"))
+		bx("wood_red", wx - 0.03, wx + ww + 0.03, 1.11, 1.15, z - 3.97, z - 3.92)
+	_label("清\n茶", Vector3(35.28, 1.85, z - 3.94), 0.0075, Color("#2b2a33"))
+	_label("说\n书", Vector3(31.46, 1.85, z - 3.94), 0.0085, Color("#2b2a33"))
+	for m: Array in [[34.56, 1.3, 0.2, 0.34], [34.7, 1.3, 0.2, 0.52], [34.84, 1.3, 0.12, 0.26]]:  # 一轴水墨山
+		cyl("ink_wash", Vector3(float(m[0]), float(m[1]), z - 3.945), float(m[2]) * 0.5, 0.012, float(m[3]), 3)
+	for tx: float in [34.75, 37.35]:
+		bx("wood", tx - 0.45, tx + 0.45, 0.72, 0.77, z - 2.5, z - 1.8)
+		for lx: float in [tx - 0.4, tx + 0.4]:
+			bx("wood", lx - 0.03, lx + 0.03, 0.0, 0.72, z - 1.88, z - 1.82)
+		bx("wood", tx - 0.55, tx + 0.55, 0.42, 0.46, z - 1.6, z - 1.4)
+		for lx: float in [tx - 0.45, tx + 0.45]:
+			bx("wood", lx - 0.025, lx + 0.025, 0.0, 0.42, z - 1.53, z - 1.47)
+		for k in 3:
+			cyl("metal_white", Vector3(tx - 0.25 + k * 0.25, 0.77, z - 2.1), 0.045, 0.06, 0.06, 10)
 	# 茶座：方桌、长凳、盖碗
 	for tx in [35.8, 37.55]:
 		bx("wood", tx - 0.42, tx + 0.42, 0.74, 0.79, -1.1, -0.45)

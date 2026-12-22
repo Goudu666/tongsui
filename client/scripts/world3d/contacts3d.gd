@@ -12,6 +12,8 @@ extends RefCounted
 ##   x      这处东西的中间；人离它 reach 米以内、做的是 loops 里的动作，就算在用它
 ##   slots  座位 [x, z, 朝向（度，0 朝镜头，90 朝右）]，左边的在前；两个人各坐一个，一个人坐离自己近的
 ##   seat   坐面高；没有就是站着做；own = 1 坐面底下没有现成的凳子，自己带一张
+##   only   只有这几个年纪才摆着（孩子的小书桌，有了孩子才有）
+##   rail   身后的栏杆多高；back 离人多远（人背靠着它，手搭在上头）
 ##   table  桌面高；edge 桌沿离座位多远；board 棋盘、车轴这类手要去够的那一点
 const SPOTS := {
 	"street": [
@@ -23,14 +25,14 @@ const SPOTS := {
 		{"x": 35.8, "reach": 1.2, "loops": ["sit", "read"], "slots": [[35.54, -1.30, 8], [36.06, -1.30, -8]], "seat": 0.47, "table": 0.80, "edge": 0.20},
 	],
 	"building": [
-		{"x": 5.2, "reach": 0.75, "loops": ["write", "read", "type"], "slots": [[4.62, -1.60, 12], [5.22, -1.60, 4]], "seat": 0.47, "own": [1, 1], "table": 0.775, "edge": 0.29},
-		{"x": 6.6, "reach": 0.6, "loops": ["write"], "slots": [[6.44, -1.30, 4], [6.80, -1.34, -8]], "seat": 0.40, "own": [1, 1], "table": 0.595, "edge": 0.27},
+		{"x": 5.2, "reach": 0.75, "loops": ["write", "read", "type"], "slots": [[4.86, -1.60, 10], [5.38, -1.60, -2]], "seat": 0.47, "own": [1, 1], "table": 0.775, "edge": 0.29},
+		{"x": 6.6, "only": ["young", "middle", "old"], "reach": 0.6, "loops": ["write"], "slots": [[6.44, -1.30, 4], [6.80, -1.34, -8]], "seat": 0.40, "own": [1, 1], "table": 0.595, "edge": 0.27},
 		{"x": 8.0, "reach": 0.8, "loops": ["eat", "type"], "slots": [[7.70, -1.72, 12], [8.30, -1.72, -12]], "seat": 0.44, "own": [1, 1], "table": 0.735, "edge": 0.24},
 		{"x": 8.0, "reach": 0.8, "loops": ["cook"], "slots": [[7.70, -1.72, 12], [8.30, -1.72, -12]], "table": 0.735, "edge": 0.24},
 		{"x": 14.8, "reach": 0.8, "loops": ["write", "read"], "slots": [[14.80, -0.61, 14], [15.42, -0.61, -16]], "seat": 0.30, "own": [0, 1]},
 		{"x": 24.0, "reach": 0.8, "loops": ["eat", "type"], "slots": [[23.70, -1.72, 12], [24.30, -1.72, -12]], "seat": 0.42, "own": [1, 1], "table": 0.695, "edge": 0.24},
 		{"x": 24.0, "reach": 0.8, "loops": ["cook"], "slots": [[23.70, -1.72, 12], [24.30, -1.72, -12]], "table": 0.695, "edge": 0.24},
-		{"x": 25.4, "reach": 0.6, "loops": ["write"], "slots": [[25.24, -1.30, 4], [25.60, -1.34, -8]], "seat": 0.38, "own": [1, 1], "table": 0.555, "edge": 0.27},
+		{"x": 25.4, "only": ["young", "middle", "old"], "reach": 0.6, "loops": ["write"], "slots": [[25.24, -1.30, 4], [25.60, -1.34, -8]], "seat": 0.38, "own": [1, 1], "table": 0.555, "edge": 0.27},
 		{"x": 26.8, "reach": 0.75, "loops": ["write", "read", "type"], "slots": [[26.82, -1.60, -4], [27.44, -1.60, -12]], "seat": 0.43, "own": [1, 1], "table": 0.765, "edge": 0.29},
 	],
 	"hospital": [
@@ -38,6 +40,9 @@ const SPOTS := {
 	],
 	"market": [
 		{"x": 3.3, "reach": 1.1, "loops": ["eat"], "slots": [[2.75, -1.00, 72], [3.85, -1.00, -72]], "seat": 0.34, "table": 0.72, "edge": 0.17},
+	],
+	"park": [
+		{"x": 10.8, "reach": 1.0, "loops": ["gaze"], "slots": [[9.10, -1.24, 20], [9.74, -1.24, -20]], "rail": 0.895, "back": 0.26},
 	],
 	"middle": [
 		{"x": 10.9, "reach": 0.9, "loops": ["write", "read"], "slots": [[10.60, -1.52, 4], [11.14, -1.52, -4]], "seat": 0.46, "table": 0.745, "edge": 0.28},
@@ -55,7 +60,9 @@ const SPOTS := {
 		{"x": 7.0, "reach": 0.8, "loops": ["read"], "slots": [[6.30, -1.36, 60], [6.99, -1.49, 66]], "seat": 0.47, "own": [1, 0]},
 	],
 	"river": [
-		{"x": 20.0, "reach": 1.0, "loops": ["fish"], "slots": [[19.45, -0.62, 58], [20.55, -0.60, 58]], "seat": 0.32},
+		{"x": 13.1, "reach": 1.0, "loops": ["gaze"], "slots": [[12.72, -0.80, 20], [13.46, -0.80, -20]], "rail": 0.985, "back": 0.25},
+		{"x": 5.6, "reach": 1.0, "loops": ["gaze"], "slots": [[5.18, -0.68, 20], [5.94, -0.68, -20]], "seat": 0.435},
+		{"x": 20.0, "reach": 1.0, "loops": ["fish"], "slots": [[19.45, -0.62, 126], [20.55, -0.60, 132]], "seat": 0.32},
 	],
 	"away": [
 		{"x": 21.5, "reach": 1.6, "loops": ["eat"], "slots": [[21.90, -0.83, 16], [22.70, -0.83, -16]], "seat": 0.37},
@@ -64,6 +71,9 @@ const SPOTS := {
 	],
 	"across": [
 		{"x": 34.4, "reach": 1.0, "loops": ["eat"], "slots": [[33.86, -0.98, 72], [34.94, -0.98, -72]], "seat": 0.48, "own": [1, 1]},
+	],
+	"village": [
+		{"x": 27.0, "reach": 1.2, "loops": ["fish"], "slots": [[26.62, -0.20, 126], [27.42, -0.20, 132]]},
 	],
 	"seaside": [
 		{"x": 34.0, "reach": 1.0, "loops": ["eat"], "slots": [[33.15, -2.12, 74], [34.85, -2.12, -74]], "seat": 0.46, "table": 0.79, "edge": 0.24},
@@ -97,7 +107,7 @@ static func at(scene: String, loop: String, x: float, other_x := INF, other_loop
 	if best.has("seat"):
 		place.seat = best.seat
 		place.own = best.has("own") and int(best.own[k]) == 1
-	for key in ["table", "edge"]:
+	for key in ["table", "edge", "rail", "back"]:
 		if best.has(key):
 			place[key] = best[key]
 	var pos := Vector3(float(c[0]), 0.0, float(c[1]))

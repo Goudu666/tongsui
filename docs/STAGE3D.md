@@ -78,3 +78,13 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
 - 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。阴天的七个颜色在 `Stage3D.OVERCAST`。
 - 剖开一面的屋子（教室、广播站），楼板、二层外墙、左山墙要用 `ns()` 的料，不然太阳全挡在外头，屋里一天到晚是影子。
+
+## 会动的小东西
+
+`critters3d.gd`，搭图的时候用三个函数摆，不用自己写 `tick`：
+
+- `sparrows(位置, 几只, 散多开)`：在地上蹦、啄，人走近一米就飞，走开一阵再落回来。夜里和下雨不出来。
+- `butterflies(位置, 几只, 飞多宽)`：春夏的白天才有，摆在花边上。
+- `steam(位置, 飘多高, 几团)`：锅、蒸笼上的热气。
+
+镜头十米以外的不动。行为的单测是 `client/tests/unit_critters.gd`。

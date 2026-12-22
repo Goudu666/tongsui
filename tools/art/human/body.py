@@ -339,6 +339,9 @@ def canon(v, c, k):
     head = lambda q: soft(chin - 120 / k, chin - 20 / k, q[:, 1])
     sy = (v[STOMION[0]] * [0, 1, 1]) + [0, fy(sto) - v[STOMION[0], 1], 0]
 
+    vy = fy(v[:, 1])
+    jaw = (SKIN * soft(8 / k, 32 / k, np.abs(v[:, 0])) * (np.abs(v[:, 0]) < 1.2) * soft(ys[3] - 45 / k, ys[3] - 15 / k, vy) * (1 - soft(ys[2] - 4 / k, ys[2] + 14 / k, vy)) * soft(ez - 95 / k, ez - 75 / k, v[:, 2]))[:, None] * 0.8
+
     def f(q):
         q = q.copy()
         arm = (np.abs(q[:, 0]) > 1.2) | (q[:, 1] < chin - 58 / k)  # 肩膀、胳膊、脖子往下不动
@@ -351,7 +354,10 @@ def canon(v, c, k):
         x = x * (1 + (c["mouth"] - 1) * t)
         t = (1 - soft(6 / k, 20 / k, np.abs(y - my))) * (1 - soft(24 / k, 42 / k, np.abs(x))) * soft(ez - 35 / k, ez - 12 / k, q[:, 2])
         y = my + (y - my) * (1 + (c["lip"] - 1) * t)
-        return np.stack([x, y, q[:, 2]], 1)
+        q = np.stack([x, y, q[:, 2]], 1)
+        for w in (1, -.85) * 3:                       # 下颌缘收窄以后会折出一道棱，抹圆；一收一放（Taubin），脸不跟着瘦
+            q = q + (SMOOTH @ q - q) * jaw * w
+        return q
     return f
 
 

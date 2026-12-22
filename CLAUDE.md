@@ -7,7 +7,7 @@
 1. [`docs/collab/TASK_BOARD.md`](docs/collab/TASK_BOARD.md) — 你的开放 PR 队列、待认领任务、协议/存档版本预约表
 2. [`docs/collab/WORKFLOW.md`](docs/collab/WORKFLOW.md) — 分支规范、热点文件避冲突表、当前合并队列与验证矩阵
 3. [`docs/collab/GAMEPLAY_UPGRADE.md`](docs/collab/GAMEPLAY_UPGRADE.md) — Wave 2 可直接实施的技术规格书（重点看 Spec 2 / Spec 5）
-4. [`docs/collab/ART_BIBLE_ANIME.md`](docs/collab/ART_BIBLE_ANIME.md) — 青梅孔版 UI 与日漫 3D 舞台的和谐规范
+4. [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md) — 画风总纲（12-22 起，和下一条冲突时以它为准）；[`docs/collab/ART_BIBLE_ANIME.md`](docs/collab/ART_BIBLE_ANIME.md) — 青梅孔版 UI 与日漫 3D 舞台的和谐规范
 5. 文风与机制专档：[`docs/tianjin_style.md`](docs/tianjin_style.md)、[`docs/SKILLS.md`](docs/SKILLS.md)、[`docs/JUICE.md`](docs/JUICE.md)、[`docs/GDD.md`](docs/GDD.md)
 
 ## 2. 技术栈速览

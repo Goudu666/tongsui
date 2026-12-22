@@ -42,6 +42,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_scrap(23.0, 32.0)
 	_bulbs()
 	_background()
+	_props()
 	_commit(self)
 	_produce_sets()
 	_scale_eras()
@@ -54,6 +55,19 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 # ======================================================================
 # 地面：碎水泥地、湿的一块块、排水沟、菜叶子；前头一道马路牙子
 # ======================================================================
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("scooter", Vector3(1.4, 0, -0.9))
+	prop("crates", Vector3(4.9, 0, -0.7))
+	prop("cat_sit", Vector3(9.9, 0, -0.25), 0.3)
+	prop("trike", Vector3(15.4, 0, -0.8))
+	prop("boxes", Vector3(20.6, 0, -1.0))
+	prop("bicycle", Vector3(24.2, 0, -0.9))
+	prop("fridge_old", Vector3(28.6, 0, -1.6), -0.2)
+	prop("tv_old", Vector3(27.6, 0, -1.3), 0.2)
+	prop("washer", Vector3(29.4, 0, -1.5), 0.25)
+
 
 func _ground() -> void:
 	bx("concrete", -14.0, 46.0, -0.25, 0.0, -40.0, 1.6)

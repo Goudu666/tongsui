@@ -399,11 +399,11 @@ func _season() -> void:
 
 
 func _lights() -> void:
-	_add_lamp(Vector3(5.0, 2.5, -1.4), Color(1.0, 0.82, 0.54), 4.6, 1.5)
+	_flood(Vector3(5.0, 2.7, 0.2), Color(1.0, 0.82, 0.54), 6.7, 1.5)
 	_add_lamp(Vector3(8.5, 1.9, -0.8), Color(1.0, 0.84, 0.58), 3.0, 1.2)
-	_add_lamp(Vector3(10.0, 2.8, -2.2), Color(1.0, 0.84, 0.58), 5.0, 1.4)
+	_flood(Vector3(10.0, 2.8, -2.2), Color(1.0, 0.84, 0.58), 7.2, 1.4)
 	_add_lamp(Vector3(16.0, 3.0, -4.4), Color(1.0, 0.82, 0.56), 6.0, 1.3)
-	_add_lamp(Vector3(22.9, 2.8, -2.2), Color(1.0, 0.84, 0.58), 5.0, 1.4)
-	_add_lamp(Vector3(28.4, 3.2, -3.6), Color(1.0, 0.84, 0.6), 5.6, 1.4)
-	_add_lamp(Vector3(36.0, 2.6, -3.0), Color(1.0, 0.86, 0.62), 4.6, 1.4)
+	_flood(Vector3(22.9, 2.8, -2.2), Color(1.0, 0.84, 0.58), 7.2, 1.4)
+	_flood(Vector3(28.4, 3.2, -1.2), Color(1.0, 0.84, 0.6), 8.1, 1.4)
+	_flood(Vector3(36.0, 2.6, -3.0), Color(1.0, 0.86, 0.62), 6.7, 1.4)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.65)

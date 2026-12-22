@@ -493,7 +493,25 @@ func _river_view() -> void:
 	_begin()
 	bx("concrete", -20.0, 52.0, WY - 0.6, WY + 0.7, -35.8, -33.6)
 	bx("slab_trim", -20.0, 52.0, WY + 0.7, WY + 0.85, -35.85, -33.55)
+	# 再往后一层淡淡的城：高高低低的楼影，三个年代都在
+	var sx := -26.0
+	while sx < 60.0:
+		var sw := _rng.randf_range(4.0, 8.5)
+		var sh := _rng.randf_range(5.0, 11.5)
+		bx("plaster_far", sx, sx + sw, WY, WY + sh, -66.0, -60.0)
+		if _rng.randf() < 0.4:
+			bx("plaster_far", sx + sw * 0.3, sx + sw * 0.55, WY + sh, WY + sh + 1.3, -65.0, -62.0)
+		for f in int((sh - 2.0) / 1.5):
+			bx("glass_far", sx + 0.5, sx + sw - 0.5, WY + 2.0 + f * 1.5, WY + 2.7 + f * 1.5, -59.98, -59.94, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+		sx += sw + _rng.randf_range(0.2, 2.4)
 	_commit(self, false)
+	# 对岸河堤上一排杨树
+	for g: Array in [["poplar", ["spring", "summer"]], ["poplar_gold", ["autumn"]], ["poplar_bare", ["winter"]]]:
+		var items: Array = []
+		for k in 15:
+			if k % 5 != 3:
+				items.append([g[0], Vector3(-6.0 + k * 3.1 + 0.5 * sin(k * 2.3), WY + 0.8, -35.9), k * 0.7, 0.42 + 0.06 * (k % 3)])
+		_props_in(g[1], items)
 
 
 func _opposite_bank_eras() -> void:
@@ -526,19 +544,49 @@ func _opposite_bank_eras() -> void:
 	site_grp.name = "AcrossConstruction"
 	add_child(site_grp)
 	_begin()
-	bx("const_blue", -4.0, 38.0, WY + 0.85, WY + 2.15, -37.2, -36.6)
-	# 在建框架与绿色防尘网
-	bx("concrete", 4.5, 13.5, WY + 0.85, WY + 4.9, -44.0, -38.5)
-	bx("const_net", 4.3, 13.7, WY + 1.8, WY + 4.6, -38.45, -38.2)
-	bx("concrete", 19.0, 29.0, WY + 0.85, WY + 5.8, -45.0, -39.2)
-	bx("const_net", 18.8, 29.2, WY + 2.0, WY + 5.4, -39.15, -38.9)
-	# 两座高塔吊（醒目日漫剪影，吊臂正好横过阳台天际线）
+	bx("const_blue", -4.0, 38.0, WY + 0.85, WY + 1.75, -37.2, -36.6)
+	bx("slab_trim", -4.0, 38.0, WY + 1.75, WY + 1.85, -37.25, -36.55)
+	for k in 14:
+		bx("slab_trim", -3.0 + k * 3.0, -2.9 + k * 3.0, WY + 0.85, WY + 1.75, -36.6, -36.56)
+	# 两栋盖了一半的楼：一层层楼板、柱子，外头挂着防尘网，顶上露着钢筋
+	for b: Array in [[4.5, 13.5, 5, 3], [19.0, 29.0, 6, 4]]:
+		var x0: float = b[0]
+		var x1: float = b[1]
+		bx("concrete", x0 + 2.4, x1 - 2.4, WY + 0.85, WY + 0.85 + int(b[2]) * 0.98, -43.6, -42.0)
+		for f in int(b[2]):
+			var fy := WY + 0.85 + f * 0.98
+			bx("concrete", x0, x1, fy + 0.84, fy + 0.98, -44.0, -38.6)
+			for c in 6:
+				var px := x0 + 0.1 + c * (x1 - x0 - 0.4) / 5.0
+				bx("concrete", px, px + 0.22, fy, fy + 0.84, -38.95, -38.7)
+			if f < int(b[3]):
+				bx("const_net", x0 - 0.1, x0 + (x1 - x0) * (1.0 if f < int(b[3]) - 1 else 0.55), fy + 0.08, fy + 0.96, -38.45, -38.35)
+		for c in 14:
+			var rx := x0 + 0.2 + c * (x1 - x0 - 0.4) / 13.0
+			bx("metal", rx, rx + 0.035, WY + 0.85 + int(b[2]) * 0.98, WY + 1.3 + int(b[2]) * 0.98 + 0.12 * (c % 3), -38.9, -38.86)
+	# 两座塔吊：格子的塔身、斜拉的吊臂、配重、司机室，吊臂横过阳台的天际线
 	for cx: float in [11.2, 24.5]:
-		var ch: float = WY + 7.2 if cx < 15.0 else WY + 8.0
-		bx("crane_y", cx - 0.24, cx + 0.24, WY + 0.85, ch, -41.0, -40.5)
-		bx("crane_y", cx - 5.2, cx + 7.2, ch - 0.3, ch + 0.14, -40.95, -40.55)
-		bx("concrete", cx - 5.5, cx - 4.1, ch - 0.8, ch + 0.2, -41.15, -40.35)
-		bx("crane_y", cx + 4.5, cx + 4.58, WY + 4.4, ch - 0.28, -40.78, -40.7)
+		var ch: float = WY + 7.4 if cx < 15.0 else WY + 8.3
+		for side: float in [-0.22, 0.22]:
+			bx("crane_y", cx + side - 0.04, cx + side + 0.04, WY + 0.85, ch, -40.8, -40.7)
+		var my := WY + 0.9
+		var flip := 1.0
+		while my < ch - 0.3:
+			tube("crane_y", PackedVector3Array([Vector3(cx - 0.22 * flip, my, -40.7), Vector3(cx + 0.22 * flip, my + 0.42, -40.7)]), 0.028, 4)
+			my += 0.42
+			flip = -flip
+		tube("crane_y", PackedVector3Array([Vector3(cx, ch, -40.75), Vector3(cx, ch + 1.25, -40.75)]), 0.06, 4)
+		bx("crane_y", cx - 3.2, cx + 7.2, ch, ch + 0.07, -40.8, -40.7)
+		bx("crane_y", cx, cx + 6.9, ch + 0.38, ch + 0.43, -40.8, -40.7)
+		for k in 16:
+			var zx := cx + 0.1 + k * 0.43
+			tube("crane_y", PackedVector3Array([Vector3(zx, ch + (0.05 if k % 2 else 0.4), -40.72), Vector3(zx + 0.43, ch + (0.4 if k % 2 else 0.05), -40.72)]), 0.022, 3)
+		tube("metal", PackedVector3Array([Vector3(cx, ch + 1.22, -40.75), Vector3(cx + 5.2, ch + 0.42, -40.75)]), 0.018, 3)
+		tube("metal", PackedVector3Array([Vector3(cx, ch + 1.22, -40.75), Vector3(cx - 2.9, ch + 0.06, -40.75)]), 0.018, 3)
+		bx("concrete", cx - 3.2, cx - 2.3, ch - 0.5, ch + 0.02, -40.95, -40.55)
+		bx("slab_trim", cx + 0.28, cx + 0.72, ch - 0.55, ch - 0.02, -40.95, -40.5)
+		tube("metal", PackedVector3Array([Vector3(cx + 4.4, ch, -40.7), Vector3(cx + 4.4, ch - 2.1, -40.7)]), 0.014, 3)
+		bx("concrete", cx + 3.7, cx + 5.1, ch - 2.3, ch - 2.12, -40.9, -40.5)
 	_merge_batches(MERGE)
 	_commit(site_grp, false)
 	_era_nodes.append([site_grp, 3, 3])
@@ -556,7 +604,16 @@ func _opposite_bank_eras() -> void:
 		var mh: float = WY + float(mh_list[mi % mh_list.size()])
 		bx("plaster_far", mx, mx + mw, WY + 0.85, mh, -45.5, -38.2)
 		bx("slab_trim", mx - 0.1, mx + mw + 0.1, mh, mh + 0.42, -45.6, -38.1)
-		bx("glass_tower", mx + 0.45, mx + mw - 0.45, WY + 1.4, mh - 0.5, -38.18, -38.12, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+		# 一层层的窗，一格一个随机数：夜里有的亮有的黑。阳台一排排凸出来
+		var fy := WY + 1.35
+		while fy < mh - 0.6:
+			var wx := mx + 0.4
+			while wx < mx + mw - 1.0:
+				bx("glass_far", wx, wx + 0.82, fy, fy + 0.62, -38.18, -38.14, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+				wx += 1.02
+			bx("slab_trim", mx - 0.05, mx + mw + 0.05, fy - 0.2, fy - 0.1, -38.2, -37.9)
+			fy += 0.95
+		bx("slab_trim", mx + mw * 0.36, mx + mw * 0.62, mh + 0.42, mh + 1.2, -43.0, -40.0)
 		mx += mw + _rng.randf_range(2.2, 4.0)
 		mi += 1
 	_commit(mod_grp, false)

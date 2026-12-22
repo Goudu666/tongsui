@@ -8,7 +8,7 @@ import groom as G
 import wardrobe as W
 
 INK = dict(base="#262329", root="#131118", tip="#37333A", glow="#4A4450", shine="#8C919E")      # 小满：黑里透一点青
-BROWN = dict(base="#3A2220", root="#1C1013", tip="#5C3429", glow="#80452F", shine="#A09590")    # 阿蘅：深栗
+BROWN = dict(base="#4A2A24", root="#25151A", tip="#683C2D", glow="#8A4B39", shine="#DDBBA8")    # 阿蘅：深栗，比二十来岁深一档
 
 # 今晚重做的两位（12-22 夜）：发色亮一档，梢头暖，天使环才看得见
 INK2 = dict(base="#34333F", root="#191822", tip="#4B4B5E", glow="#5A5C78", shine="#B9C2D6")
@@ -34,11 +34,11 @@ LOOKS = {
                      weave=dict(top="wool", trim="wool", accent="knit", bottom="wool", shoes="wool")),
     "mei_teen": dict(hair=G.girl_high, fit=.979, side=4096, wear=W.girl_teen, shade=BROWN, legs=(.76, 1.2),
                      pal=dict(top="#333A57", inner="#F2EDE0", accent="#B8304A", bottom="#2E3450", shoes="#2A2226", sole="#1C1719", socks="#262A40"), weave=dict(top="knit", bottom="wool", shoes="leather")),
-    "qing_teen": dict(hair=partial(G.boy_tousled, seed=9, cut=G.trim(.94, .86, .88), nape=.92), fit=.954, side=4096, wear=W.boy_teen, shade=INK,
+    "qing_teen": dict(hair=partial(G.boy_tousled, seed=9, cut=G.trim(.94, .86, .88), nape=.92), fit=.954, side=4096, wear=W.boy_teen, shade=INK2,
                       pal=dict(top="#333A57", trim="#2B314B", inner="#EFE9DC", paper="#EDE7DA", accent="#3E9486", bottom="#333A57", metal="#A8A49A", shoes="#E4DFD2", sole="#EFEBE2"), weave=dict(top="plain", bottom="plain")),
     "mei_childhood": dict(hair=G.girl_pigtails, fit=.943, side=4096, wear=W.girl_childhood, shade=BROWN, legs=(.40, 1.06), child=True,
-                          pal=dict(top="#B4324A", inner="#F2EDE0", accent="#C23A50", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"), weave=dict(top="wool", shoes="leather")),
-    "qing_childhood": dict(hair=partial(G.boy_tousled, seed=5, cut=G.trim(.86, .78, .84), nape=.84), fit=.922, side=4096, wear=W.boy_childhood, shade=INK, legs=(.50, 1.2), child=True,
+                          pal=dict(top="#B4324A", bottom="#B4324A", inner="#F2EDE0", accent="#C23A50", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"), weave=dict(top="wool", bottom="wool", shoes="leather")),
+    "qing_childhood": dict(hair=partial(G.boy_tousled, seed=5, cut=G.trim(.86, .78, .84), nape=.84), fit=.922, side=4096, wear=W.boy_childhood, shade=INK2, legs=(.50, 1.2), child=True,
                            pal=dict(top="#EFE9DC", stripe="#3E8E80", accent="#3E8E80", bottom="#39415E", shoes="#E4DFD2", sole="#EFEBE2", socks="#EFE9DC", extra="#69724F", extra2="#59623F"), weave=dict(bottom="denim")),
     # 街坊：颜色压灰一点，不抢两个主角
     "folk_man": dict(hair=partial(G.boy_young, seed=17, short=.90), wear=W.boy_middle, shade=INK,
@@ -58,7 +58,7 @@ LOOKS = {
     "folk_boy": dict(hair=partial(G.boy_young, seed=31, short=.78), wear=partial(W.boy_childhood, bag=False), shade=INK, legs=(.50, 1.2), child=True,
                      pal=dict(top="#D9B878", stripe="#8E6E38", accent="#8E6E38", bottom="#4B5666", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2"), weave=dict(bottom="denim")),
     "folk_girl": dict(hair=partial(G.girl_twin, seed=33), wear=W.girl_childhood, shade=dict(base="#33262A", root="#1A1216", tip="#4A3A3C", glow="#5E4A48", shine="#A0989A"), legs=(.40, 1.06), child=True,
-                      pal=dict(top="#6E7F8E", inner="#E4DCC8", accent="#8496A6", shoes="#4A3436", sole="#1C1719", socks="#E9E2D2"), weave=dict(top="wool", shoes="leather")),
+                      pal=dict(top="#6E7F8E", bottom="#6E7F8E", inner="#E4DCC8", accent="#8496A6", shoes="#4A3436", sole="#1C1719", socks="#E9E2D2"), weave=dict(top="wool", bottom="wool", shoes="leather")),
 }
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

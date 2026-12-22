@@ -364,6 +364,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 		mats.locks = _hair_mat({"hair": look_.hair, "hair_dark": Color(str(look_.hair)).darkened(0.45), "shine": Color(str(look_.hair)).lightened(0.35)})
 	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.010)
+	(skin.next_pass as ShaderMaterial).set_shader_parameter("cut", 1.0)
 	limb.next_pass = skin.next_pass
 	skin_mat = skin
 	_dress(m, mats)

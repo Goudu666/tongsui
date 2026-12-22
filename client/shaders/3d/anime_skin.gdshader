@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_back;
 // 日漫脸的皮肤（docs/CHARACTERS.md 第三套）。脸、脖子、手共用：明暗只切一刀，刀口窄窄一道渗红；脸的切法由贴图里画的偏置改，
-// 鼻影、远眼底下那块三角亮都是画的，不靠真鼻子去投。UV2 = (1 有贴图 0 平色, 1 耳朵)。
+// 鼻影、远眼底下那块三角亮都是画的，不靠真鼻子去投。UV2 = (1 有贴图 0 平色, 1 不描线，给 figure_line 用)。
 #include "ink.gdshaderinc"
 
 uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;

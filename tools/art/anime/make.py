@@ -206,6 +206,10 @@ def make(name, out, wear=None, size=2048, hair=None):
     pack = draw.paint(name, c, parts, dict(hair=over, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=np.array([q[0] for q in lips]), order=order), out, size)
     f.uv[f.tag > 1] = 0
     f.uv[on, 0] = shaded(f.v[on], chin)
+    fold = np.zeros(len(f.v))                         # 下巴和脖子的夹角不描线
+    fold[on] = soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])
+    fold[f.tag != 3] = soft(.012, .004, cKDTree(f.v[on]).query(f.v[f.tag != 3])[0])
+    pack["head_uv2"][:, 1] = fold
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
     e = parts["iris"]
     We = rigid(len(e.v), "eye_l")

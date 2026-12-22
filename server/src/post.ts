@@ -50,7 +50,7 @@ interface LogEntry { post?: DeliveredLetter[]; crossed?: string }
 
 /** 这个人醒来的那一片是不是外地（world.ts 的 worldHomeBed） */
 function postSideOf(s: LifeState, c: Content, role: Role): "away" | "home" {
-  return lifeFind(c.map.scenes, worldHomeBed(s, c, role).scene).far ? "away" : "home";
+  return lifeAt(lifeMapIndex(c).scenes, worldHomeBed(s, c, role).scene).far ? "away" : "home";
 }
 
 /** 两个人分在两片：一个在外地醒来，一个在河畔里。对门不在了也写不了 */
@@ -72,7 +72,7 @@ function postWrite(s: LifeState, c: Content, role: Role) {
   if (!postApart(s, c, role) || postWroteToday(s, role)) return;
   var L = c.letters;
   var p = s.persons![role];
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var side = postSideOf(s, c, role);
   var tr = lifeTrack(c, p, age);
   // 家境的变体（课余打工、放了学帮家里，docs/MEANS.md 第八、九节）写的 group 是原来那条：信照原来那条挑

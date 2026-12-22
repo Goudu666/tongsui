@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, dflt) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : dflt; };
@@ -32,9 +32,8 @@ const BUILD = arg("build", null);
 const LIST = Number(arg("list", 12));
 
 const buildPath = BUILD ?? new URL("../server/build/index.js", import.meta.url).pathname;
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(readFileSync(buildPath, "utf8"), ctx);
-const C = vm.runInContext("CONTENT", ctx);
+const G = loadEngine(readFileSync(buildPath, "utf8"));
+const C = G("CONTENT");
 
 const STAGES = ["childhood", "teen", "young", "middle", "old"];
 const STAGE_CN = { childhood: "童年", teen: "少年", young: "青年", middle: "中年", old: "老年" };

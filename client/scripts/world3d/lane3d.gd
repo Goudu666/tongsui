@@ -441,7 +441,8 @@ func set_look(p_look: String) -> void:
 func _lights() -> void:
 	_add_lamp(Vector3(2.6, 2.4, -0.2), Color(1.0, 0.86, 0.6), 3.2, 1.5)
 	_add_lamp(Vector3(8.1, 2.7, -2.0), Color(1.0, 0.9, 0.7), 4.8, 1.7, 0.6)
-	_add_lamp(Vector3(12.6, 2.5, -0.5), Color(1.0, 0.84, 0.58), 3.0, 1.2)
+	_flood(Vector3(12.6, 2.5, -0.5), Color(1.0, 0.84, 0.58), 4.5, 1.2)
+	_flood(Vector3(23.0, 2.6, -0.4), Color(1.0, 0.84, 0.58), 4.6, 1.2)
 	_add_lamp(Vector3(15.8, 2.8, -2.3), Color(1.0, 0.93, 0.8), 4.6, 1.5, 0.6)
 	_add_lamp(Vector3(19.8, 2.8, -2.3), Color(1.0, 0.93, 0.8), 4.6, 1.5, 0.6)
 	_add_lamp(Vector3(26.4, 2.8, -2.2), Color(1.0, 0.87, 0.64), 5.0, 1.5, 0.6)

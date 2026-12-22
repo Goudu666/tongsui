@@ -412,7 +412,7 @@ func _far() -> void:
 
 
 func _lights() -> void:
-	_add_lamp(Vector3(6.5, 2.9, -1.2), Color(1.0, 0.84, 0.54), 5.4, 1.8, 0.3)
+	_flood(Vector3(6.5, 2.9, 0.1), Color(1.0, 0.84, 0.54), 7.8, 1.8, 0.3)
 	_add_lamp(Vector3(3.2, 2.4, -1.0), Color(1.0, 0.82, 0.54), 3.4, 1.0)
 	for x in [13.6, 21.6]:
 		_add_lamp(Vector3(x, 3.2, -1.9), Color(1.0, 0.84, 0.58), 5.6, 1.7, 0.8)

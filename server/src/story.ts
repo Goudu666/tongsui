@@ -124,18 +124,35 @@ function storyBeatsOf(s: LifeState, c: Content, n: number): StoryEvent[][] {
  * 复读的人那天照样让给关口（storyToday 的 milestone），主线挪到下一天。
  */
 function storyMilestoneDay(c: Content, turn: number): boolean {
-  var age = lifeTimeAt(turn).age;
+  var age = lifeAgeAt(turn);
   var ms = lifeMilestoneAt(c, age);
   if (!ms || ms.withStory || (ms.requires && ms.requires.flags && ms.requires.flags.length)) return false;
-  return turn === 0 || lifeTimeAt(turn - 1).age < age;
+  return turn === 0 || lifeAgeAt(turn - 1) < age;
 }
 
 /** 这一章的日子（withMilestones 为假时关口那天不算），按先后 */
-function storyChapterDays(c: Content, ch: StoryChapter, withMilestones: boolean): number[] {
+var storyChapterDays = (function () {
+  // 只看内容，和谁的一辈子没关系：算过一回就记着（一天要问好几回）。换了内容（lifeIndex 换了一份）就重算。给出去的只读
+  var of: LifeIndex | null = null;
+  var kept: { ch: StoryChapter; from: number; to: number; all: boolean; days: number[] }[] = [];
+  return function (c: Content, ch: StoryChapter, withMilestones: boolean): number[] {
+    var now = lifeIndex(c);
+    if (now !== of) { of = now; kept = []; }
+    for (var i = 0; i < kept.length; i++) {
+      var k = kept[i];
+      if (k.ch === ch && k.all === withMilestones && k.from === ch.ages[0] && k.to === ch.ages[1]) return k.days;
+    }
+    var days = storyChapterDaysWork(c, ch, withMilestones);
+    kept.push({ ch: ch, from: ch.ages[0], to: ch.ages[1], all: withMilestones, days: days });
+    return days;
+  };
+})();
+
+function storyChapterDaysWork(c: Content, ch: StoryChapter, withMilestones: boolean): number[] {
   var last = storyChapterLast(ch);
   var out: number[] = [];
   for (var t = 0; t < 400; t++) {
-    var age = lifeTimeAt(t).age;
+    var age = lifeAgeAt(t);
     if (age > last) break;
     if (age >= ch.ages[0] && (withMilestones || !storyMilestoneDay(c, t))) out.push(t);
   }
@@ -258,7 +275,7 @@ function storyMarkMissed(s: LifeState, c: Content, n: number) {
 /** 从今天起，这一章还剩几个能排主线的日子（关口那天不算，tight 时算；数到 limit 为止） */
 function storyDaysLeft(c: Content, turn: number, last: number, limit: number, tight?: boolean): number {
   var n = 0;
-  for (var k = 0; n <= limit && lifeTimeAt(turn + k).age <= last; k++) if (tight || !storyMilestoneDay(c, turn + k)) n++;
+  for (var k = 0; n <= limit && lifeAgeAt(turn + k) <= last; k++) if (tight || !storyMilestoneDay(c, turn + k)) n++;
   return n;
 }
 
@@ -352,7 +369,7 @@ function storyPlace(s: LifeState, c: Content, scene: string, role: Role): Spot |
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     if (sp.scene !== scene) continue;
-    var z = lifeFind(c.map.zones, sp.zone);
+    var z = lifeAt(lifeMapIndex(c).zones, sp.zone);
     if (!birthZoneShut(s, z, role)) return sp;
   }
   return null;
@@ -360,7 +377,7 @@ function storyPlace(s: LifeState, c: Content, scene: string, role: Role): Spot |
 
 /** 这个人这一章剩下的几件，从明天起一天一件还排得下（排不下的今天就得接着来） */
 function storyRoomFromTomorrow(s: LifeState, c: Content, role: Role): boolean {
-  var n = storyChapterAt(c, lifeTimeAt(s.turn).age);
+  var n = storyChapterAt(c, lifeAgeAt(s.turn));
   if (n === 0 || !s.persons![role].alive) return true;
   var ch = c.story.chapters[n - 1];
   var beats = storyBeatsOf(s, c, n);
@@ -409,7 +426,7 @@ function storyAfter(s: LifeState, c: Content, eventId: string) {
 function storyView(s: LifeState, c: Content): { chapter: number; title: string; intro: string; next: { [R in Role]?: string | null }; force: boolean } | null {
   var w = s.world;
   if (!w || !c.story) return null;
-  var n = storyChapterAt(c, lifeTimeAt(s.turn).age);
+  var n = storyChapterAt(c, lifeAgeAt(s.turn));
   if (n === 0) return null;
   var ch = c.story.chapters[n - 1];
   var own = (!birthNextDoor(s) && ch.apart) || {};

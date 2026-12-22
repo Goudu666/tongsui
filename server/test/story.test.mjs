@@ -7,14 +7,12 @@
 //   4) 多结局：每种结局和一生小结的条件都有人能走到；结局按顺序匹配
 //   5) 隔世的事：人生三世一串地连着过（带着上一世的传承投胎），上一世留下的痕迹这一世真的撞得见
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "../../tools/engine.mjs";
 import assert from "node:assert/strict";
 import { allHomes } from "./homes.mjs";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code, { console, JSON, Math });
 const C = allHomes(G("CONTENT"));
 const lifeCreate = G("lifeCreate"), lifeConfirm = G("lifeConfirm"), lifeReroll = G("lifeReroll");
 const lifeResolveEvent = G("lifeResolveEvent"), lifeEndDay = G("lifeEndDay"), lifeRand = G("lifeRand");

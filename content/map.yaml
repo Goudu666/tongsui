@@ -990,6 +990,39 @@ actions:
     minutes: 30
     needs: { mood: 3, energy: 5 }
     together: { needs: { mood: 4 }, bond: { close: 1 }, text: 茶是最便宜的茶，续了四回水，喝到最后就剩热乎。 }
+  # 游戏厅（arcade.yaml）：看不要钱
+  - id: arcade_watch
+    label: 站后头看人打
+    minutes: 30
+    needs: { mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 两个人看得比打的还急，一个喊跳，一个喊蹲。前头那人回头说，你俩来。 }
+  - id: arcade_play
+    label: 打两局街机
+    minutes: 30
+    money: -1
+    needs: { mood: 11, energy: -3 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 四个币，一人两个。最后一个币，TA 塞进你这边的口里。 }
+  - id: claw_try
+    label: 抓一回娃娃
+    minutes: 20
+    money: -1
+    needs: { mood: 7 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 爪子提起来又松开，隔着玻璃，两个人一块儿叹气。那只兔子还坐在老地方。 }
+  - id: dance_pad
+    label: 上跳舞机
+    minutes: 30
+    money: -1
+    needs: { mood: 9, energy: -8 }
+    stats: { body: 0.15 }
+    together: { needs: { mood: 7 }, bond: { close: 1 }, text: 一个管左右，一个管上下，配合得一塌糊涂。后头排队的人笑得忘了投币。 }
+  - id: net_surf
+    label: 上一个钟头网
+    minutes: 60
+    money: -2
+    requires: { minAge: 18 }
+    needs: { mood: 9, energy: -4 }
+    stats: { mind: 0.05 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 两台机器挨着，还是在屏幕上打字说话。打错一个字，隔壁先笑出声。 }
   # 8 路公交车（bus.yaml）
   - id: bus_look
     label: 坐发动机盖上看街

@@ -271,7 +271,7 @@ function skillUse(s: LifeState, c: Content, role: Role): { [skillId: string]: [s
   var p = s.persons![role];
   var gates = skillGateList(c);
   if (!gates.length) return out;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var seen = lifeSeenIds(s, role);
   var from: { [skillId: string]: string } = {};
   for (var i = 0; i < gates.length; i++) {
@@ -330,7 +330,7 @@ function skillViewMake(s: LifeState, c: Content, role: Role): SkillView {
   var list = skillList(c);
   for (var i = 0; i < list.length; i++) if (skillHas(p, list[i].id)) out.got.push(list[i].id);
   var year = eraYear(s, c);
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var opened: { [skillId: string]: boolean } = {};
   for (var j = 0; j < c.map.actions.length; j++) {
     var a = c.map.actions[j];

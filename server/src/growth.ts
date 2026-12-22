@@ -282,7 +282,7 @@ function growthLimit(s: LifeState, c: Content, role: Role): number {
  * 返回这次走了的人。
  */
 function growthDeaths(s: LifeState, c: Content, prevAge: number): Role[] {
-  var nextAge = lifeTimeAt(s.turn).age;
+  var nextAge = lifeAgeAt(s.turn);
   var gone: Role[] = [];
   var persons = s.persons!;
   var check = function (role: Role, notBefore: number) {

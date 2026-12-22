@@ -97219,7 +97219,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "748552e54eed",
+ "version": "1aefbc144136",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -101844,6 +101844,140 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "arcade_watch",
+    "label": "站后头看人打",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人看得比打的还急，一个喊跳，一个喊蹲。前头那人回头说，你俩来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "arcade_play",
+    "label": "打两局街机",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11,
+     "energy": -3
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "四个币，一人两个。最后一个币，TA 塞进你这边的口里。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "claw_try",
+    "label": "抓一回娃娃",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 7
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "爪子提起来又松开，隔着玻璃，两个人一块儿叹气。那只兔子还坐在老地方。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dance_pad",
+    "label": "上跳舞机",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.15
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个管左右，一个管上下，配合得一塌糊涂。后头排队的人笑得忘了投币。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "net_surf",
+    "label": "上一个钟头网",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 18
+    },
+    "needs": {
+     "mood": 9,
+     "energy": -4
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两台机器挨着，还是在屏幕上打字说话。打错一个字，隔壁先笑出声。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "bus_look",
     "label": "坐发动机盖上看街",
     "minutes": 20,
@@ -104382,6 +104516,20 @@ var CONTENT: Content = {
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "arcade",
+    "name": "游戏厅",
+    "index": 28,
+    "top": 56000,
+    "width": 3000,
+    "floors": [
+     56760
+    ],
+    "unlock": {
+     "minAge": 6
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -104510,6 +104658,54 @@ var CONTENT: Content = {
      4810,
      10360,
      790,
+     420
+    ]
+   },
+   {
+    "id": "arcade_door",
+    "name": "游戏厅门口",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     0,
+     760
+    ],
+    "rect": [
+     0,
+     56360,
+     760,
+     420
+    ]
+   },
+   {
+    "id": "arcade_hall",
+    "name": "街机厅",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     760,
+     1960
+    ],
+    "rect": [
+     760,
+     56360,
+     1200,
+     420
+    ]
+   },
+   {
+    "id": "arcade_net",
+    "name": "网吧",
+    "scene": "arcade",
+    "floor": 0,
+    "span": [
+     1960,
+     3000
+    ],
+    "rect": [
+     1960,
+     56360,
+     1040,
      420
     ]
    },
@@ -106161,6 +106357,73 @@ var CONTENT: Content = {
      "kid_class"
     ],
     "action": "kid_class"
+   },
+   {
+    "id": "arcade_step",
+    "zone": "arcade_door",
+    "scene": "arcade",
+    "at": [
+     330,
+     56760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "arcade_cab",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1145,
+     56760
+    ],
+    "actions": [
+     "arcade_watch",
+     "arcade_play"
+    ],
+    "action": "arcade_watch"
+   },
+   {
+    "id": "arcade_claw",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1580,
+     56760
+    ],
+    "actions": [
+     "claw_try"
+    ],
+    "action": "claw_try"
+   },
+   {
+    "id": "arcade_pad",
+    "zone": "arcade_hall",
+    "scene": "arcade",
+    "at": [
+     1790,
+     56760
+    ],
+    "actions": [
+     "dance_pad"
+    ],
+    "action": "dance_pad"
+   },
+   {
+    "id": "arcade_pc",
+    "zone": "arcade_net",
+    "scene": "arcade",
+    "at": [
+     2430,
+     56760
+    ],
+    "actions": [
+     "net_surf",
+     "side_translate"
+    ],
+    "action": "net_surf"
    },
    {
     "id": "away_drive",
@@ -109245,6 +109508,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "arcade.to_cinema",
+    "scene": "arcade",
+    "at": [
+     60,
+     56760
+    ],
+    "to": "cinema",
+    "arrive": [
+     2880,
+     38760
+    ],
+    "label": "回旱冰场",
+    "ride": 0
+   },
+   {
     "id": "away.to_home",
     "scene": "away",
     "at": [
@@ -109377,6 +109655,21 @@ var CONTENT: Content = {
      40760
     ],
     "label": "去游乐场",
+    "ride": 0
+   },
+   {
+    "id": "cinema.to_arcade",
+    "scene": "cinema",
+    "at": [
+     2880,
+     38760
+    ],
+    "to": "arcade",
+    "arrive": [
+     60,
+     56760
+    ],
+    "label": "去游戏厅",
     "ride": 0
    },
    {
@@ -110118,7 +110411,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   56000
+   58000
   ],
   "spawn": {
    "qing": [

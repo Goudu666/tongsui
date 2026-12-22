@@ -2,13 +2,11 @@
 // 假 Nakama 尽量贴近真的：存储带版本号（条件写入会冲突、写入返回新版本号）、matchCreate 同步调用 matchInit 并带 ctx.matchId、
 // 房间关闭后 matchGet 返回 null、通知会被记下来。
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "../../tools/engine.mjs";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
 /** 取模块里的全局函数 / 变量 */
-export const G = (name) => vm.runInContext(name, ctx);
+export const G = loadEngine(code);
 export const C = G("CONTENT");
 export const J = (x) => JSON.parse(JSON.stringify(x));
 export const SYSTEM_USER = "00000000-0000-0000-0000-000000000000";

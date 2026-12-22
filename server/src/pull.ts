@@ -221,7 +221,7 @@ function pullResolve(s: LifeState, c: Content, ev: LifeEvent, pe: PendingEvent):
       if (G) {
         gate.lines.push({ text: duetFill(off.unit === "块" ? G.money : G.pull, { a: names.a, b: names.b, x: off.unit === "块" ? moneyText(off.gap, moneyGrown(s)) : off.gap }), role: by });
         var mem = off.unit === "块" ? G.moneyMemory : G.pullMemory;
-        if (mem) s.memories.push({ title: mem, eventId: ev.id, turn: s.turn, age: lifeTimeAt(s.turn).age, vivid: 3 });
+        if (mem) s.memories.push({ title: mem, eventId: ev.id, turn: s.turn, age: lifeAgeAt(s.turn), vivid: 3 });
       }
     } else {
       var own = pullBestOwn(s, ev, pe, role);

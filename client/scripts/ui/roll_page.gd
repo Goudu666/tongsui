@@ -10,10 +10,13 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
+const BirthPage := preload("res://scripts/ui/birth_page.gd")
 const HomeStrip := preload("res://scripts/ui/home_strip.gd")
 const Era := preload("res://scripts/ui/era.gd")
 
 var m: Node  ## main.gd
+var birth: BirthPage            ## 正盖着的「落在哪家」那一屏；没有是 null
+var _born := ""                 ## 上回放的是哪一世、哪两家：一世只放一回
 var _roll_sig := ""             ## 投胎页上我这张出生证上回画成什么样：只有它变了才把页脚滚进来
 
 
@@ -22,6 +25,11 @@ func _init(main: Node) -> void:
 
 
 func on_roll_state(data: Dictionary) -> void:
+	# 家境只跟快照来（一落地就定死，重抽不动它）；这一包里没带就接着用快照里那份，不然一重抽户口簿就没了
+	var had: Variant = m.life.get("rolls")
+	for r in data.rolls:
+		if had is Dictionary and had.get(r) is Dictionary and had[r].has("home") and not data.rolls[r].has("home"):
+			data.rolls[r]["home"] = had[r].home
 	# 只是谁换了手里的老物件：原地改那几行，不整页重画（不然页面会跳回顶上，出生证也会再落一回）
 	var same: bool = m._page_id == "roll" and m.legacy.same_cards(m.life.get("rolls"), data.rolls)
 	m.life.rolls = data.rolls
@@ -50,6 +58,7 @@ func show_roll() -> void:
 	# 顶上通栏：户口簿，两家的家境（定死的）；底下才是能重抽的
 	var homes := HomeStrip.of(m.life.rolls, m.names, m.my_role, m._other())
 	if not homes.is_empty():
+		m._gap(m.body, 2)  # 头一行的条子歪着一点，别让滚动区的上沿切着
 		_cohort_head(m.body)
 		m.body.add_child(HomeStrip.new(homes, keep >= 0))
 	# 我的出生证在左，TA 的在右
@@ -113,6 +122,24 @@ func show_roll() -> void:
 	# 这台手机上头一回投胎：先翻几张墨卡说说这辈子怎么过（ui/guide.gd 的 INTRO；看过就不再放，菜单里「怎么玩」能再看）
 	if int(m.life.get("life", 1)) <= 1 and not bool(mine.confirmed):
 		m.guide.intro()
+	if not homes.is_empty() and not bool(mine.confirmed):
+		_show_birth(homes)
+
+
+## 投胎的头一屏：两个人各落在哪等人家（birth_page.gd）。TA 重抽会整页重画投胎页，这一屏盖在外头，不受影响
+func _show_birth(homes: Array) -> void:
+	var key := var_to_str([m.life.get("life", 1), homes])
+	if key == _born:
+		return
+	_born = key
+	if is_instance_valid(birth):
+		birth.queue_free()
+	birth = BirthPage.new()
+	birth.setup(homes)
+	birth.hold = m.fx.is_busy
+	birth.gone = func() -> bool: return m._page_id != "roll" or not m.screen.visible
+	birth.sound = m.juice.cue
+	m.screen.add_sibling(birth)  # 盖住这一页，压在弹窗和提示条底下
 
 
 ## 这一世两个人生在哪个年代（服务器 life.cohort）：同一年生，一个名字、一句小字。老服务器不发就不写

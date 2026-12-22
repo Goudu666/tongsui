@@ -56,6 +56,7 @@ func _run() -> void:
 		await _wait(2.6)
 		await _snap("title")
 	if _wants("lobby"):
+		_fake_album("a")
 		main.lobby.show_solo()
 		await _wait(1.0)
 		await _snap("solo")
@@ -410,9 +411,9 @@ func _world() -> void:
 
 
 ## 假装这一世留下了几张相片：拿章首的画裁几块
-func _fake_album() -> void:
+func _fake_album(on := "shots") -> void:
 	var Album: GDScript = main.snaps.DayAlbum
-	Album.line = "shots"
+	Album.line = on
 	for it in [[1, 2, "3 岁 · 立夏", 0.17], [2, 20, "7 岁 · 立秋", 0.1], [2, 34, "11 岁 · 立冬", 0.3], [3, 40, "13 岁 · 上半年", 0.15], [3, 43, "15 岁 · 上半年", 0.3], [3, 46, "16 岁 · 下半年", 0.05]]:
 		var img: Image = (load("res://art/keyart/ch%d.jpg" % it[0]) as Texture2D).get_image()
 		img.decompress()

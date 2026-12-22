@@ -14,11 +14,18 @@ static var _tex: Dictionary = {}  ## 读过的相片。要攥在手里：画完�
 
 
 static func dir(life: Dictionary) -> String:
-	return "%s/%s_%d" % [ROOT, line.validate_filename(), int(life.get("life", 1))] if line != "" else ""
+	return _dir(line, int(life.get("life", 1)))
+
+
+static func _dir(on: String, nth: int) -> String:
+	return "%s/%s_%d" % [ROOT, on.validate_filename(), nth] if on != "" else ""
 
 
 static func list(life: Dictionary) -> Array:
-	var at := dir(life)
+	return _list(dir(life))
+
+
+static func _list(at: String) -> Array:
 	if at == "" or not FileAccess.file_exists(at + "/index.json"):
 		return []
 	var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(at + "/index.json"))
@@ -75,8 +82,20 @@ static func over(all: Array) -> Array:
 	return out
 
 
+## 随便哪条线（还没进去的也行）最近一天的那张；没有就是 null
+static func latest(on: String, nth: int) -> Texture2D:
+	var all := _list(_dir(on, nth))
+	if all.is_empty():
+		return null
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("turn", 0)) > int(b.get("turn", 0)))
+	return _load(_dir(on, nth) + "/" + str(all[0].f))
+
+
 static func texture(life: Dictionary, p: Dictionary) -> Texture2D:
-	var path := dir(life) + "/" + str(p.f)
+	return _load(dir(life) + "/" + str(p.f))
+
+
+static func _load(path: String) -> Texture2D:
 	if not _tex.has(path):
 		var img := Image.load_from_file(path) if FileAccess.file_exists(path) else null
 		if img != null:

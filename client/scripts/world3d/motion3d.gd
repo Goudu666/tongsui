@@ -84,6 +84,7 @@ var _upright: Variant = null  ## 上身没探出去之前，腰的朝向
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
+const ActingChild := preload("res://scripts/world3d/acting_child3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
 const ActingMiddle := preload("res://scripts/world3d/acting_middle3d.gd")
 const ActingOld := preload("res://scripts/world3d/acting_old3d.gd")
@@ -886,7 +887,7 @@ func _act(p: Dictionary, what: String, t: float, face_dir: int) -> void:
 
 func _actor() -> Acting:
 	if _acting == null:
-		var by: GDScript = {"teen": ActingTeen, "middle": ActingMiddle, "old": ActingOld}.get(stage, Acting)
+		var by: GDScript = {"childhood": ActingChild, "teen": ActingTeen, "middle": ActingMiddle, "old": ActingOld}.get(stage, Acting)
 		_acting = by.new(self)
 	return _acting
 
@@ -980,7 +981,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		p.brow_up = 0.2
 
 
-## 有自己那套表演、手上有活时也带着性格的：两位主角，小孩那时候还没有
+## 有自己那套表演、手上有活时也带着性格的：两位主角。小孩干活是全身都在动，不叠这一层
 func _lively() -> bool:
 	return muscles != null and role != "folk" and stage != "childhood"
 

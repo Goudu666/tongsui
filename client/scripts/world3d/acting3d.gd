@@ -1,5 +1,5 @@
 extends RefCounted
-## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过（别的岁数换一套姿势：少年 acting_teen3d.gd，中年 acting_middle3d.gd，老年 acting_old3d.gd）。先摆关键姿势，再定什么时候到、怎么到。
+## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过（别的岁数换一套姿势：童年 acting_child3d.gd，少年 acting_teen3d.gd，中年 acting_middle3d.gd，老年 acting_old3d.gd）。先摆关键姿势，再定什么时候到、怎么到。
 ##   关键姿势（key pose）  每个姿势一眼认得出是谁、在干什么；一身只有一条动作线
 ##   先后（overlap）      眼睛先到，头、胯、胸、肩、肘、手腕依次跟上（LAG）；没有哪一下是全身一起到的
 ##   停顿（moving hold）  到位以后还慢慢往前送那么一点（CREEP），停住了也是活的
@@ -45,7 +45,7 @@ var _keys: Dictionary = {}
 
 
 static func knows(role: String, stage: String, what: String) -> bool:
-	return stage in ["teen", "young", "middle", "old"] and PLAYS.has("%s_%s" % [role, what])
+	return stage != "" and role != "folk" and PLAYS.has("%s_%s" % [role, what])
 
 
 func _init(figure: Node3D) -> void:

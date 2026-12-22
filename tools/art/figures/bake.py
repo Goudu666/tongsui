@@ -1,0 +1,156 @@
+"""把落好的细布烘到粗网格上：法线、AO、凹槽，一个人的衣服一张 2048。
+
+通道：R G 切线空间的法线（0.5 是平），B 环境光遮蔽（AO），A 凹凸（cavity，0.5 是平，暗是沟、亮是棱）。
+顶点：uv 贴图坐标；uv2 布面上的米数（着色器拿来铺料子的纹路）；col = (料子格 / 16, 离布边多近, 0, 1)；tan 横着的布纹。
+"""
+import bpy  # noqa: F401
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from PIL import Image
+from scipy.ndimage import gaussian_filter, map_coordinates
+
+import drape as D
+from drape import unit
+
+SLOTS = ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
+
+
+def pack(sizes, side, pad=6):
+    """一排排往里码，高的先码。放不下就整体缩小。返回 [(x, y, w, h)]。"""
+    k = 6.0
+    order = sorted(range(len(sizes)), key=lambda i: -sizes[i][1])
+    while True:
+        out, x, y, row = [None] * len(sizes), 0, 0, 0
+        for i in order:
+            w, h = [int(n * k) for n in sizes[i]]
+            if x + w + pad * 2 > side:
+                x, y, row = 0, y + row, 0
+            out[i] = (x + pad, y + pad, w, h)
+            x += w + pad * 2
+            row = max(row, h + pad * 2)
+        if y + row <= side and max(o[0] + o[2] for o in out) <= side:
+            return out
+        k *= .985
+
+
+def pick(n, every):
+    return np.unique(np.round(np.linspace(0, n - 1, max(2, int(round((n - 1) / every)) + 1))).astype(int))
+
+
+
+
+def lift(A, y, x, order=1):
+    return np.stack([map_coordinates(A[..., c], [y, x], order=order, mode="nearest") for c in range(A.shape[-1])], -1)
+
+
+def dirs(n=20):
+    i = np.arange(n) + .5
+    z = np.sqrt(1 - i / n * .96)
+    a = i * 2.39996
+    return np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], 1)
+
+
+def occlude(pieces, body, far=.16, skip=2):
+    """AO：每个点朝外打二十条光线，看几条跑得出去。"""
+    V, F, base = [np.asarray(body["v"], float)], [np.asarray(body["t"])], len(body["v"])
+    for p in pieces:
+        nv, nu = p["X"].shape[:2]
+        q = D.quads(nv, nu, p["close"]) + base
+        V.append(p["X"].reshape(-1, 3))
+        F.append(np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]))
+        base += nv * nu
+    tree = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist())
+    S = dirs()
+    for p in pieces:
+        X, N = p["X"][::skip, ::skip], p["N"][::skip, ::skip]
+        n = N.reshape(-1, 3)
+        t = unit(np.cross(n, np.where(np.abs(n[:, 1:2]) > .9, [[1.0, 0, 0]], [[0, 1.0, 0]])))
+        b = np.cross(n, t)
+        o = (X.reshape(-1, 3) + n * .0025).tolist()
+        d = S[None, :, 0, None] * t[:, None] + S[None, :, 1, None] * b[:, None] + S[None, :, 2, None] * n[:, None]
+        hit = np.zeros(len(o))
+        for i, dd in enumerate(d.tolist()):
+            for q in dd:
+                h = tree.ray_cast(o[i], q, far)
+                if h[0] is not None:
+                    hit[i] += 1 - .7 * h[3] / far
+        a = (1 - hit / len(S)).reshape(X.shape[:2])
+        p["ao"] = gaussian_filter(a, .7, mode=("nearest", "wrap" if p["close"] else "nearest"))
+        p["skip"] = skip
+
+
+def bake(pieces, body, path, side=2048):
+    """返回粗网格（一整块）并写出贴图。"""
+    for p in pieces:
+        X, c = p["X"], p["close"]
+        N = D.normals(X, c)
+        C = X.mean(1, keepdims=True)
+        if p.get("flip") is None:
+            if ((X - C) * N).sum() < 0:
+                N = -N
+        else:
+            out = X - np.asarray(body["J"]["chest"])
+            if (out * N).sum() < 0:
+                N = -N
+        p["N"] = N
+    occlude(pieces, body)
+    rect = pack([(p["X"].shape[1], p["X"].shape[0]) for p in pieces], side)
+    im = np.zeros((side, side, 4), np.float32)
+    im[...] = [.5, .5, 1, .5]
+    m = {k: [] for k in ("v", "n", "tan", "uv", "uv2", "col", "t", "part")}
+    base = 0
+    for k, (p, (x0, y0, w, h)) in enumerate(zip(pieces, rect)):
+        X, N, A = p["X"], p["N"], p["ao"]
+        nv = X.shape[0]
+        sm = gaussian_filter(X, (4, 4, 0), mode=("nearest", "wrap" if p["close"] else "nearest", "nearest"))
+        cav = ((X - sm) * N).sum(-1) / .0035
+        if p["close"]:  # 绕一圈的，贴图上接头那一列要有两份
+            X, N, cav = [np.concatenate([q, q[:, :1]], 1) for q in (X, N, cav)]
+            A = np.concatenate([A, A[:, :1]], 1)
+        nu = X.shape[1]
+        r, c = pick(nv, p["every"][0]), pick(nu, p["every"][1])
+        lo = X[np.ix_(r, c)]
+        du = np.gradient(lo, axis=1)
+        if p["close"]:
+            du[:, 0] = du[:, -1] = lo[:, 1] - lo[:, -2]
+        ln = unit(np.cross(np.gradient(lo, axis=0), du))
+        ln = ln * np.sign((ln * N[np.ix_(r, c)]).sum(-1, keepdims=True).mean())
+        T = unit(du - ln * (du * ln).sum(-1, keepdims=True))
+        # 贴图：每个像素上粗面的法线、切线，和细面的真法线
+        y, x = np.meshgrid(np.linspace(0, nv - 1, h), np.linspace(0, nu - 1, w), indexing="ij")
+        gy, gx = np.interp(y, r, np.arange(len(r))), np.interp(x, c, np.arange(len(c)))
+        fn, ft = unit(lift(ln, gy, gx)), lift(T, gy, gx)
+        ft = unit(ft - fn * (ft * fn).sum(-1, keepdims=True))
+        fb = np.cross(fn, ft)
+        hi = unit(lift(N, y, x))
+        ts = np.stack([(hi * ft).sum(-1), (hi * fb).sum(-1), np.maximum((hi * fn).sum(-1), .05)], -1)
+        ts = unit(ts)
+        ao = map_coordinates(A, [y / p["skip"], x / p["skip"]], order=1, mode="nearest")
+        cv = np.clip(.5 + .5 * map_coordinates(cav, [y, x], order=1, mode="nearest"), .05, 1)
+        px = np.concatenate([ts[..., :2] * .5 + .5, ao[..., None], cv[..., None]], -1)
+        if "draw" in p:
+            px = p["draw"](px, y / (nv - 1), x / (nu - 1), X)
+        pad = 5
+        im[y0 - pad:y0 + h + pad, x0 - pad:x0 + w + pad] = np.pad(px, ((pad, pad), (pad, pad), (0, 0)), mode="edge")
+        # 粗网格
+        R, Q = len(r), len(c)
+        vm = np.cumsum(np.concatenate([[0], np.linalg.norm(np.diff(X.mean(1), axis=0), axis=1) if not p.get("flat") else np.zeros(nv - 1)]))
+        um = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(X[nv // 3], axis=0), axis=1))])
+        m["v"].append(lo.reshape(-1, 3))
+        m["n"].append(ln.reshape(-1, 3))
+        m["tan"].append(T.reshape(-1, 3))
+        gu, gv = np.meshgrid(c / (nu - 1), r / (nv - 1))
+        m["uv"].append(np.stack([(x0 + .5 + gu * (w - 1)) / side, (y0 + .5 + gv * (h - 1)) / side], -1).reshape(-1, 2))
+        m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
+        m["col"].append(np.tile([(SLOTS.index(p["slot"]) + .5) / 16, 0, 0, 1], (R * Q, 1)))
+        m["part"].append(np.full(R * Q, k))
+        q = D.quads(R, Q, False)
+        f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+        v = lo.reshape(-1, 3)
+        fn_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+        if (fn_ * ln.reshape(-1, 3)[f[:, 0]]).sum() < 0:
+            f = f[:, ::-1]
+        m["t"].append(f + base)
+        base += R * Q
+    Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(path)
+    return {k: (np.vstack(q) if q[0].ndim > 1 else np.concatenate(q)) for k, q in m.items()}

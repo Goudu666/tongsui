@@ -34,9 +34,11 @@ void fragment() {
 	vec2 px = UV * vec2(textureSize(cards, 0));
 	float mip = max(0.0, 0.5 * log2(max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
 	float a = clamp(tx.a * (1.0 + mip * 0.28), 0.0, 1.0);
+	// 外头几层的根往里化开，不然一片片的齐头露在外头，像鱼鳞
+	a *= mix(1.0, smoothstep(0.02, 0.14, UV2.y + (tx.r - 0.5) * 0.08), step(0.05, COLOR.b));
 	float fine = 1.0 - smoothstep(0.8, 3.0, mip); // 近看才分得出一根根
 	float along = COLOR.g;
-	vec3 c = mix(root, base, smoothstep(0.02, 0.30, along));
+	vec3 c = mix(root, base, smoothstep(0.02, 0.30, max(along, UV2.y * 0.7)));
 	c = mix(c, tip, 0.65 * smoothstep(0.45, 1.0, along));
 	c *= 0.88 + 0.24 * UV2.x;
 	c *= 1.0 + (tx.r - 0.5) * 0.55 * fine;
@@ -84,5 +86,5 @@ void light() {
 	float lit = att * smoothstep(-0.10, 0.45, ndl) * hair_k.y * hair_k.y;
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
-	SPECULAR_LIGHT += sky * lit * (shine * s1 * 0.55 + glow * s2 * 0.60);
+	SPECULAR_LIGHT += sky * lit * (shine * s1 * 0.70 + glow * s2 * 0.75);
 }

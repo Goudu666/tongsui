@@ -211,7 +211,14 @@ void fragment() {
 	}
 	// 积雪：朝上的面盖成纸白，边缘是剪出来的
 	float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, noise(wpos.xz * 2.2));
-	col = mix(col, vec3(0.93, 0.95, 0.98), snow);
+	vec3 snow_col = vec3(0.93, 0.95, 0.98);
+	if (wpos.z < -29.0) {
+		// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
+		float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * smoothstep(5.0, 0.0, wpos.y);
+		snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);
+		snow_col = vec3(0.74, 0.80, 0.88);
+	}
+	col = mix(col, snow_col, snow);
 	emission *= 1.0 - snow;
 	ALBEDO = col * (1.0 - step(0.5, emit) * step(0.4, g_night));
 	ROUGHNESS = 1.0;

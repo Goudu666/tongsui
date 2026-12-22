@@ -156,9 +156,9 @@ function birthSceneLock(s: LifeState, sc: Scene, role: Role): string | null {
 
 /** 事情落在谁家那张图里的，只给住那儿的人。写了 p_apart 的是上门：进得去就行。roles 是要到场的人 */
 function birthEventHere(s: LifeState, c: Content, ev: LifeEvent, roles: Role[]): boolean {
-  var id = storyIs(ev) ? ev.scene : ev.where ? lifeFind(c.map.zones, ev.where).scene : null;
+  var id = storyIs(ev) ? ev.scene : ev.where ? lifeAt(lifeMapIndex(c).zones, ev.where).scene : null;
   if (!id) return true;
-  var sc = lifeFind(c.map.scenes, id);
+  var sc = lifeAt(lifeMapIndex(c).scenes, id);
   if (!sc.home) return true;
   var visit = ((ev.requires && ev.requires.flags) || []).indexOf("p_apart") >= 0;
   for (var i = 0; i < roles.length; i++) {

@@ -16,13 +16,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 import { WAYS, live, climb } from "./paths.mjs";
 
 const code = readFileSync(new URL("../server/build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code);
 const C = G("CONTENT");
 const ROLES = ["qing", "mei"];
 const COHORTS = C.eras.cohorts;

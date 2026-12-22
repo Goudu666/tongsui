@@ -171,8 +171,8 @@ function tandemEarlyView(s: LifeState, c: Content): { role: Role; sec: number; a
   var wa = w.actors[w.early.role];
   if (!worldIdle(wa) || !storyHere(c, mev, wa)) return null;
   var at = "";
-  if (mev.where) at = lifeFind(c.map.zones, mev.where).name;
-  else if (storyIs(mev)) at = lifeFind(c.map.scenes, mev.scene).name;
+  if (mev.where) at = lifeAt(lifeMapIndex(c).zones, mev.where).name;
+  else if (storyIs(mev)) at = lifeAt(lifeMapIndex(c).scenes, mev.scene).name;
   return { role: w.early.role, sec: Math.floor(w.early.sec), at: at };
 }
 

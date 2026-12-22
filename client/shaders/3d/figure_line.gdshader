@@ -14,6 +14,7 @@ uniform float scale = 1.0;
 uniform vec2 sway = vec2(0.0);
 uniform float hem = 0.0;         // 1 是会晃的布（COLOR 的写法见 cloth.gdshader）
 uniform float face = 0.0;        // 1 是脸：正对镜头时鼻子周围不描（鼻子只画一笔，见 figure_face）
+uniform float cut = 0.0;         // 1 是日漫脸：UV2.y 是不描的地方（下巴和脖子的夹角，线会从皮肤里戳出来）
 // 剪纸白边（只给两位主角）：墨线外头再套一圈纸色，整个推到人身后 back 米，暗处也不会糊进背景
 uniform float rim = 0.0;         // 纸边多宽（1080p 像素），0 是普通墨线
 uniform float back = 0.35;
@@ -26,9 +27,12 @@ void vertex() {
 	}
 	if (hem > 0.5) {
 		VERTEX += hem_off(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
+		VERTEX += lap_off(int(COLOR.r * 16.0), COLOR.b, VERTEX);
+		k *= COLOR.a; // 扣子细一半，贴在布上的袋盖、鞋带不描
 	}
 	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;
 	k *= 1.0 - face * smoothstep(0.79, 0.84, UV2.x) * smoothstep(0.45, 0.70, front);
+	k *= 1.0 - cut * UV2.y;
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec2 dir = normalize(n.xy + vec2(1e-5));
@@ -44,8 +48,10 @@ void vertex() {
 		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, back, 0.0));
 		clip.z = far.z / far.w * clip.w;
 	}
-	if (sink > 0.0 && rim <= 0.0) {
-		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, sink, 0.0));
+	// 布也往后让一点：翻起来看得见里子的地方（抬手的袖窿、掀起的下摆），墨线那层和布一样深，会整片盖成黑的
+	float deep = max(sink, hem > 0.5 ? 0.010 : 0.0);
+	if (deep > 0.0 && rim <= 0.0) {
+		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, deep, 0.0));
 		clip.z = far.z / far.w * clip.w;
 	}
 	clip.xy += dir * grow * w * 2.0 / VIEWPORT_SIZE * clip.w;
@@ -54,7 +60,7 @@ void vertex() {
 		VERTEX = vec3(0.0);
 	}
 	// 不描的点扔到画面外；脸上只有鼻子那几个点不描，扔出去会把相邻的三角朝画面中间扯成一团黑，所以留在原地、粗细为零
-	bool gone = IN_SHADOW_PASS || (k <= 0.01 && face < 0.5);
+	bool gone = IN_SHADOW_PASS || (k <= 0.01 && face < 0.5 && cut < 0.5);
 	POSITION = gone ? vec4(0.0, 0.0, -2.0, 1.0) : clip;
 }
 

@@ -10,13 +10,17 @@ import wardrobe as W
 INK = dict(base="#262329", root="#131118", tip="#37333A", glow="#4A4450", shine="#8C919E")      # 小满：黑里透一点青
 BROWN = dict(base="#3A2220", root="#1C1013", tip="#5C3429", glow="#80452F", shine="#A09590")    # 阿蘅：深栗
 
+# 今晚重做的两位（12-22 夜）：发色亮一档，梢头暖，天使环才看得见
+INK2 = dict(base="#34333F", root="#191822", tip="#4B4B5E", glow="#5A5C78", shine="#B9C2D6")
+CHESTNUT = dict(base="#573129", root="#2C1719", tip="#74432F", glow="#94503C", shine="#EBCDBB", scalp="#C22B45")  # scalp 这格借给发卡
+
 LOOKS = {
-    "mei_young": dict(hair=G.girl_young, wear=W.girl_young, shade=BROWN,
-                      pal=dict(top="#A8324A", trim="#96283F", inner="#EFE8DA", accent="#A8324A", bottom="#4A444E", shoes="#2A2226", sole="#1C1719"),
-                      weave=dict(top="wool", trim="wool", inner="knit", shoes="leather")),
-    "qing_young": dict(hair=G.boy_young, wear=W.boy_young, shade=INK,
-                       pal=dict(top="#2B3047", trim="#333955", accent="#6F8A7C", inner="#EDE6D8", bottom="#5E7391", shoes="#DDD8CC", sole="#EFEBE2"),
-                       weave=dict(top="wool", trim="wool", accent="knit", bottom="denim")),
+    "mei_young": dict(hair=G.girl_lob, fit=.929, wear=W.girl_new, shade=CHESTNUT, side=4096,
+                      pal=dict(top="#93304A", trim="#8A2A43", inner="#F1EADB", bottom="#3B3F52", extra="#D8CDB6", extra2="#A8324A", metal="#C9A45C", ink="#1E1A20", shoes="#4A2E26", sole="#1F181A", socks="#26222B", stripe="#D4263C"),
+                      weave=dict(top="wool", trim="wool", inner="knit", bottom="check", shoes="leather", metal="leather", stripe="leather")),
+    "qing_young": dict(hair=G.boy_tousled, fit=.922, wear=W.boy_new, shade=INK2, side=4096,
+                       pal=dict(top="#566E8E", trim="#516885", accent="#6A8A82", inner="#F0EADC", bottom="#574A42", extra="#7A6A60", metal="#B98A56", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", leather="#4A4146", shoes="#EDE8DC", sole="#F1ECE0"),
+                       weave=dict(top="denim", trim="denim", accent="knit", bottom="cord", extra="cord", metal="leather", leather="leather", ink="plain")),
     "mei_middle": dict(hair=partial(G.girl_bun, brow=9), wear=W.girl_middle, shade=dict(base="#352120", root="#1A1013", tip="#4C2E28", glow="#6A3E30", shine="#A09590"),
                        pal=dict(top="#B89468", trim="#A8845A", accent="#A8324A", bottom="#35313C", shoes="#3A2226", sole="#1C1719"),
                        weave=dict(accent="knit", shoes="leather")),

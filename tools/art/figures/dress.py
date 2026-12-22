@@ -57,6 +57,9 @@ SKULL = {"mei": ((.0927, .0699, .1089), .092, .101), "qing": ((.1103, .0723, .11
 
 def skull(h, J, who):
     """头心和头半径。发型都按头半径画，换个岁数照青年那颗头的比例缩放。"""
+    k = looks.LOOKS[who].get("fit")
+    if k:  # 日漫脸的头：大小是定死的，头心从头骨原点往上量
+        return J["head"] + np.array([0, .075, .012]) * k, .093 * k
     old, R, drop = SKULL["qing" if who.split("_")[0] == "qing" or who in looks.MEN else "mei"]
     top, eye = h[:, 1].max(), J["eye_l"][1]
     k = h[h[:, 1] > eye + .012]
@@ -67,9 +70,8 @@ def skull(h, J, who):
     return np.array([0, c, (a[:, 2].min() + a[:, 2].max()) / 2 + .002]), R * f
 
 
-def volume(path, names):
+def volume(z, names):
     """衣架：整个身子的网格、每个点归哪几根骨头。"""
-    z = np.load(path)
     order = [str(x) for x in z["order"]]
     w = z["w"]
     full = np.zeros((len(w), len(names)), np.float32)
@@ -83,6 +85,18 @@ def volume(path, names):
     s = J["sh_l"]
     arm |= sh & (z["v"][:, 1] < s[1] - .042 * np.ptp(z["v"][:, 1])) & (np.abs(z["v"][:, 0]) > abs(s[0]) - .02)
     return dict(v=z["v"].astype(float), n=z["n"].astype(float), t=z["t"], J=J, arm=arm, w=full)
+
+
+def whole(M, B):
+    """底模的 skin 本来就是脖子以下整身（日漫脸那一版），连上头就是衣架，不用另给 npz。"""
+    names = [x[0] for x in B]
+    P = [M["skin"], M["head"]]
+    v, n = [np.vstack([p[k] for p in P]).astype(float) for k in ("v", "n")]
+    t = np.vstack([P[0]["t"].astype(int), P[1]["t"].astype(int) + len(P[0]["v"])])
+    w = np.zeros((len(v), len(names)), np.float32)
+    np.add.at(w, (np.arange(len(v))[:, None], np.vstack([p["j"] for p in P]).astype(int)), np.vstack([p["w"] for p in P]))
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2])]
+    return dict(v=v, n=n, t=t, w=w, order=np.array(names), J=np.array([x[3][:3, 3] for x in B]))
 
 
 def bind(m, pieces, b, names):
@@ -103,7 +117,7 @@ def bind(m, pieces, b, names):
         g /= g.sum(1, keepdims=True)
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
         return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
-    done, vest = {}, any(p["name"].startswith("armhole") for p in pieces)
+    done, rigid, vest = {}, {}, any(p["name"].startswith("armhole") for p in pieces)
     limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
     for k, p in enumerate(pieces):
         i = np.nonzero(m["part"] == k)[0]
@@ -114,9 +128,9 @@ def bind(m, pieces, b, names):
             host = next((o for o in pieces if o["name"] == "shirt"), None) or next(o for o in pieces if o["name"] == "coat")
             v, w0 = done[host["name"]]
             # 袖窿那一圈抄旁边衣身的权重，像缝在一起；从袖子离开衣身的地方起，顺着布走一掌宽，慢慢交给胳膊
-            start = W.socket(X, host["X"], host["close"], main.get("cap", .34))
+            start = np.full(X.shape[1], 2.0) if host.get("true") else W.socket(X, host["X"], host["close"], main.get("cap", .34))  # 重新排过的袖子，头一圈就是袖窿
             run = np.concatenate([np.zeros((1, X.shape[1])), np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=-1), axis=0)])
-            t = ss(0, .09 * H / 1.7, run - np.array([np.interp(q, np.arange(len(X)), run[:, c]) for c, q in enumerate(start)]))
+            t = ss(0, (.07 if host.get("true") else .09) * H / 1.7, run - np.array([np.interp(q, np.arange(len(X)), run[:, c]) for c, q in enumerate(start)]))
             t = t.reshape(-1)[cKDTree(X.reshape(-1, 3)).query(x)[1]][:, None]
             e, q = cKDTree(v).query(x, k=6)
             g = 1 / (e + .003) ** 2
@@ -131,20 +145,29 @@ def bind(m, pieces, b, names):
             free = w[:, lower].sum(1)
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
+        elif n.startswith("hairpin"):
+            w = np.zeros((len(x), len(names)), np.float32)
+            w[:, names.index("head")] = 1
         elif n.startswith(("armhole", "strap", "vee", "zip", "bib", "placket", "frog", "hemband", "belt", "shirtcollar")) and done:
             v, w0 = [np.vstack([q[a] for q in done.values()]) for a in (0, 1)]  # 缝在布上的小件跟着那块布走，不自己去找皮
             e, q = cKDTree(v).query(x, k=6)
             g = 1 / (e + .002) ** 2
             w = np.einsum("ab,abc->ac", g / g.sum(1, keepdims=True), w0[q])
+            if n.startswith(("belt_cup", "belt_pad", "belt_disc", "belt_ring", "belt_buckle", "belt_tongue")):  # 耳罩是硬的，整只跟着一处走，不跟布一起拧
+                c = rigid.setdefault(n[-1], w.mean(0))
+                w = np.repeat(c[None], len(w), 0)
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
-            if n in ("skirt", "waistband"):  # 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
+            if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces):  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
-                left = ss(-.05, .05, x[:, 0])
                 w[:, lower] = 0
                 # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
-                go = .36 + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                z0 = x[:, 2] - J["th_l"][2]
+                # 大人：前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
+                half = .05 if b.get("child") else .05 + .06 * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
+                left = ss(-half, half, x[:, 0])
+                go = (.36 if b.get("child") else .42 + .55 * ss(-.10, -.03, z0)) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
                 w[:, names.index("th_l")] = go * leg * left
                 w[:, names.index("th_r")] = go * leg * (1 - left)
                 w[:, names.index("hips")] += (1 - go) * leg
@@ -152,6 +175,11 @@ def bind(m, pieces, b, names):
                 up = has("sh_", "sb_")
                 w[:, names.index("chest")] += .75 * w[:, up].sum(1)
                 w[:, up] *= .25
+            if p.get("true"):  # 腋窝往下的侧片不跟上臂走，不然一抬胳膊，腰和手肘之间拉出一片蝙蝠袖
+                up = has("sh_", "sb_")
+                k_ = (.9 * (1 - ss(J["sh_l"][1] - .17 * H / 1.7, J["sh_l"][1] - .05 * H / 1.7, x[:, 1])))[:, None]
+                w[:, names.index("chest")] += (k_ * w[:, up]).sum(1)
+                w[:, up] *= 1 - k_
             if n in ("coat", "shirt", "knit"):
                 done[n] = (x, w)
         full[i] = w / w.sum(1, keepdims=True)
@@ -190,7 +218,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
     a.add_argument("--base", required=True)
-    a.add_argument("--body", required=True)
+    a.add_argument("--body", default="")
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="hair,cloth")
     a.add_argument("--keep", action="store_true")
@@ -204,7 +232,7 @@ def main():
     parts = pickle.load(open(at("_parts.pkl"), "rb")) if os.path.exists(at("_parts.pkl")) else {}
     if "cloth" in o.only:
         t = time.time()
-        b = volume(os.path.join(o.body, who + ".npz"), names)
+        b = volume(np.load(os.path.join(o.body, who + ".npz")) if o.body else whole(M, B), names)
         if look.get("child"):
             b = W.childish(b)
         b["skull"] = skull(M["head"]["v"], J, who)  # 蝴蝶结要知道头在哪儿
@@ -236,7 +264,9 @@ def main():
         if "over" in parts:
             bv, bn = np.vstack([bv, parts["over"][0]]), np.vstack([bn, parts["over"][1]])
         near = (bv[:, 1] > c[1] - 8.2 * R) & (np.abs(bv[:, 0]) < 2.8 * R)
-        m = look["hair"](groom.Scalp((h["v"] - c) / R, h["t"], ((bv[near] - c) / R, bn[near])))
+        sc = groom.Scalp((h["v"] - c) / R, h["t"], ((bv[near] - c) / R, bn[near]))
+        sc.fit, sc.joint = look.get("fit", 1.0) / R, (J["head"] - c) / R  # 借来的发束按米存，从头骨原点量
+        m = look["hair"](sc)
         parts["hair"] = dict(v=m["v"] * R + c - J["head"], n=m["n"], t=m["t"], uv=m["uv"], uv2=m["uv2"], col=m["col"], tan=m["tan"])
         print("%s 头发 %d 面 %.1f 秒，头心 %s 半径 %.4f" % (who, len(m["t"]), time.time() - t, c.round(3), R))
     pickle.dump(parts, open(at("_parts.pkl"), "wb"))

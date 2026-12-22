@@ -12,6 +12,7 @@ const FACES := [
 	["难过", {"smile": -0.8, "brow_up": 0.6, "look": Vector2(0.1, -0.5)}], ["要哭", {"smile": -1.0, "brow_up": 0.9, "brow_knit": 0.5, "open": 0.2}], ["惊讶", {"wide": 0.8, "brow_up": 1.0, "open": 0.5}], ["生气", {"brow_knit": 1.0, "wide": 0.25, "squint": 0.3, "smile": -0.25}],
 	["往下看", {"look": Vector2(0.0, -1.0)}], ["往上看", {"look": Vector2(0.0, 1.0)}], ["斜着看", {"look": Vector2(0.9, 0.0), "smile": 0.2}], ["眨到一半", {"lid": 0.5}],
 	["闭眼笑", {"happy": 1.0, "smile": 0.9}], ["说「喔」", {"round": 0.9, "open": 0.4}], ["说「啊」", {"open": 0.7}], ["眯着", {"squint": 1.0, "brow_knit": 0.4}],
+	["坏笑", {"smile": 0.25, "smirk": 0.8, "squint": 0.2}], ["赌气", {"smile": -0.5, "brow_knit": 0.95, "puff": 0.8, "look": Vector2(-0.6, 0.08)}], ["不好意思", {"smile": 0.6, "brow_up": 0.7, "flush": 1.0, "look": Vector2(-0.45, 0.2)}], ["笑得弯腰", {"smile": 1.0, "open": 0.8, "happy": 1.0, "brow_up": 0.6}],
 ]
 var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "only": "", "size": "420", "cols": "4", "film": "0", "hold": "1.4", "part": "0/1"}
 

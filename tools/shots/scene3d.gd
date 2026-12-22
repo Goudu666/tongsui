@@ -8,6 +8,11 @@ extends SceneTree
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
+##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}]
+##   walk 走多少像素（负的往左），emote 演哪一出，face 朝哪边（1 右 -1 左，0 不管），loop 做着什么（"" 停下）。
+##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
+##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
+## --dir=：人物模型从这个目录读（刚捏好、还没进仓库的）。
 ## --perf：每张多量 60 帧，3D 和 2D 各一遍，打 PERF 行（llvmpipe 只看相对值、draw call）。--2d：拍 2D 版对照。
 var out := "/tmp/s3d"
 var scene_id := "street"
@@ -18,6 +23,7 @@ var perf := false
 var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Figure := preload("res://scripts/world3d/figure3d.gd")
 var main: Node
 
 
@@ -31,6 +37,7 @@ func _initialize() -> void:
 		elif a == "--perf": perf = true
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
 		elif a == "--2d": flat = true
+		elif a.begins_with("--dir="): Figure.dir_path = a.trim_prefix("--dir=").path_join("")
 	DirAccess.make_dir_recursive_absolute(out)
 	_run()
 
@@ -61,8 +68,14 @@ func _film(st: Node, s: Dictionary) -> void:
 	st.set_process(false)
 	for n: Node in [st.world] + st.figures.values() + st.folk_figs.values():
 		n.set_process(false)
+	var staged: bool = s.has("cues")
+	for a: Node in st.world.actors.values() if staged else []:
+		a.set_process(false)   # 位置和动作都听戏的，别让它自己再走一遍钟
 	for i in int(float(s.get("secs", 6.0)) * film):
+		_cue(st.world, s.get("cues", []), float(i) / film)
+		main._preview_minute = float(s.get("minute", 600))   # 拍一条片子天光别跟着跑
 		st._sync_actors(1.0 / film)
+		_dolly(st, s, float(i) / film)
 		for f: Node3D in st.figures.values() + st.folk_figs.values():
 			f.animate(1.0 / film)
 		await process_frame
@@ -70,6 +83,57 @@ func _film(st: Node, s: Dictionary) -> void:
 		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, i], 0.92)
 	for n: Node in [st, st.world] + st.figures.values() + st.folk_figs.values():
 		n.set_process(true)
+	for a: Node in st.world.actors.values() if staged else []:
+		a.set_process(true)
+
+
+## 排好的戏走到第 t 秒：谁在走、谁在演哪一出
+func _cue(w: Node, cues: Array, t: float) -> void:
+	for c: Dictionary in cues:
+		var a: Node2D = w.actors[c.who]
+		var at := float(c.t)
+		var secs := float(c.get("secs", 1.4))
+		var on := t >= at and t < at + secs
+		var just := t >= at and t - 1.0 / film < at
+		if c.has("walk"):
+			if on:
+				var v := float(c.walk) / secs
+				a.walking = true
+				a._dir = 3 if v < 0.0 else 2
+				a.position.x += v / film
+				a._phase += absf(v) / film / float(a.STRIDE.get(a.stage, 110.0)) * 8.0
+			elif t >= at + secs and t - 1.0 / film < at + secs:
+				a.walking = false
+				a._phase = 0.0
+		if c.has("emote"):
+			if on:
+				a._emote = str(c.emote)
+			elif t >= at + secs and t - 1.0 / film < at + secs:
+				a._emote = ""
+		if c.has("face") and just:
+			a.face_to = 0 if int(c.face) == 0 else (2 if int(c.face) > 0 else 3)
+			if int(c.face) != 0:
+				a._dir = 2 if int(c.face) > 0 else 3
+		if c.has("loop") and just:
+			a._loop = str(c.loop)
+
+
+func _dolly(st: Node, s: Dictionary, t: float) -> void:
+	var keys: Array = s.get("dolly", [])
+	if keys.is_empty() and s.has("zoom"):
+		var aim: Array = s.get("aim", [s.x, 0.95])
+		keys = [[0.0, s.zoom, aim[0], aim[1]]]
+	if keys.is_empty():
+		return
+	var k: Array = keys[0]
+	for i in range(1, keys.size()):
+		var u := smoothstep(float(keys[i - 1][0]), float(keys[i][0]), t)
+		if t >= float(keys[i - 1][0]):
+			k = [t, lerpf(keys[i - 1][1], keys[i][1], u), lerpf(keys[i - 1][2], keys[i][2], u), lerpf(keys[i - 1][3], keys[i][3], u)]
+	st._sync_camera()
+	var cam: Camera3D = st.cam
+	cam.position = Vector3(float(k[2]) / 100.0, float(k[3]) + st.LIFT, cam.position.z)
+	cam.size /= float(k[1])
 
 
 ## 走去座位、坐下、手搭上桌面要一两秒，软件渲染等不起：人先空跑这么久再拍
@@ -148,7 +212,7 @@ func _run() -> void:
 		var clean := bool(s.get("clean", false))
 		me.visible = not clean
 		if w.stage3d != null:
-			w.stage3d.layer = 100 if clean else -1  # 3D 那层提到最上面，盖住 2D 的字
+			w.stage3d.layer = 100 if clean or bool(s.get("bare", false)) else -1  # 3D 那层提到最上面，盖住 2D 的字
 		w._frame_camera(sc)  # 楼里换了层，镜头当场就位
 		w.camera.reset_smoothing()
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编

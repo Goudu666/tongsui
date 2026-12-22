@@ -109,8 +109,8 @@ static func units(p: Dictionary) -> Dictionary:
 	# 真笑：嘴角一过三分，脸颊就跟着起来
 	var cheek := smoothstep(0.30, 1.0, joy) * 0.85
 	return {
-		"au1": clampf(up * 0.85 + sad * 0.45 + joy * 0.08, 0.0, 1.0),                 # 眉头往上（额肌内侧）
-		"au2": clampf(up * (1.0 - 0.9 * sad) + joy * 0.30, 0.0, 1.0),                                   # 眉梢往上：难过时只抬眉头，不抬眉梢
+		"au1": clampf(up * 0.95 + sad * 0.45 + joy * 0.30, 0.0, 1.0),    # 眉头往上（额肌内侧）：高兴时眉头得先抬，只抬眉梢就成了坏笑
+		"au2": clampf(up * (1.0 - 0.9 * sad) + joy * 0.12, 0.0, 1.0),  # 眉梢往上：难过时只抬眉头，不抬眉梢
 		"au4": clampf(knit + sad * 0.30, 0.0, 1.0),                      # 皱眉
 		"au5": wide,                                                     # 睁大
 		"au6": clampf(maxf(cheek, happy), 0.0, 1.0),                     # 脸颊、下眼皮
@@ -176,7 +176,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
 	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)
 	# 眉头隔几秒紧一下又松开，像心里过了个念头
-	var thought := 0.16 * smoothstep(0.55, 0.95, sin(_t * 0.47 + _lean * 40.0) * sin(_t * 0.31 + 0.6))
+	var thought := 0.16 * smoothstep(0.55, 0.95, sin(_t * 0.47 + _lean * 40.0) * sin(_t * 0.31 + 0.6)) * (1.0 - float(a.au12))
 	var rest := REST * (1.0 - float(a.au15)) * (1.0 - float(a.au4)) * (1.0 - float(a.au18))
 	out.browInnerUp = clampf(float(a.au1) + 0.5 * thought + hum + 0.10 * rise, 0.0, 1.0)
 	out.jawOpen = clampf(float(a.au26) * 0.46 + 0.010 + 0.008 * puff, 0.0, 1.0)
@@ -205,7 +205,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		if left < least:                          # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮
 			tight = maxf(0.0, tight - (least - left) / lid.squint)
 			left = least
-		var shut := maxf(maxf(blink, 0.045 - 0.035 * puff), 0.45 * smoothstep(0.55, 1.0, _happy))
+		var shut := maxf(maxf(blink, 0.045 - 0.035 * puff), 0.22 * smoothstep(0.55, 1.0, _happy))
 		out["eyeBlink" + s] = lid.shut * left * shut
 		out["eyeSquint" + s] = tight
 		out["eyeWide" + s] = wide

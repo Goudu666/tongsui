@@ -322,7 +322,7 @@ def roll(s, knit, height=.055, off=.006):
     N = D.normals(T, True)
     N = N * np.sign(((T - T.mean(1, keepdims=True)) * N).sum())
     # 从外头那层的底边起，往上到顶，翻过去往里收一点。里头那层看不见，不做
-    low = T[4] + N[4] * (off + .010) - ax * .010
+    low = T[3] + N[3] * (off + .010) - ax * .017
     rows = [low, T[6] + N[6] * (off + .009)]
     rows += [T[i] + N[i] * (off + .003 * (23 - i) / 14) for i in range(8, 24, 2)]
     top = T[-1]

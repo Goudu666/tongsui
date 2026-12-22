@@ -18,6 +18,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import bake
+import drape as D
 import glb
 import groom
 import looks
@@ -104,6 +105,7 @@ def bind(m, pieces, b, names):
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
         return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
     limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
+    coat = D.Hull([W.shell(p["X"], p["close"]) for p in pieces if p["name"] in ("coat", "shirt")])
     for k, p in enumerate(pieces):
         i = np.nonzero(m["part"] == k)[0]
         x, n = m["v"][i], p["name"]
@@ -111,7 +113,10 @@ def bind(m, pieces, b, names):
             sg = n[-2:]
             a, e = J["sh" + sg], J["el" + sg]
             t = (x - a) @ (e - a) / ((e - a) @ (e - a))
-            t = ss(.02, .34, t)[:, None]
+            # 腋下塞在外套里头的那一截留在身上：抬手的时候它绷成腋下那块布，不会整片翻出来
+            f, nn = coat.near(x)
+            deep = ((x - f) * nn).sum(1)
+            t = np.maximum(ss(.32, .55, t), np.minimum(ss(.02, .34, t), ss(-.006, .030, deep)))[:, None]
             w = near(x, limb)
             q = near(x, trunk)
             q[:, has(*ARM)] = 0

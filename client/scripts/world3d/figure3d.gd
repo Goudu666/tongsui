@@ -73,6 +73,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_twist = {}
 	_fit = {}
 	hair = null
+	hem = null
 	if bool(model.meta.get("human", false)):
 		_assemble_human(model)
 	else:
@@ -124,7 +125,16 @@ static func _model(id: String) -> Dictionary:
 		for k: String in ["skin", "normal", "mask"]:
 			m["tex_" + k] = _picture(home.path_join("%s_%s" % [id, k]), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
-		m.wear = _wear_of(home, id, from_res, meta.joints)
+		var wear := _wear_of(home, id, from_res, meta.joints)
+		m.hair = wear.hair
+		m.cloth = wear.cloth
+		var hide := home.path_join(id + "_hide.json")
+		if not m.cloth.is_empty():
+			if FileAccess.file_exists(hide):
+				for q: Array in m.parts:
+					if q[0] == "skin":
+						q[1] = _cut(q[1], JSON.parse_string(FileAccess.get_file_as_string(hide)))
+			m.parts.append(["cloth", m.cloth.mesh, m.cloth.skin])
 		scene.free()
 		_models[home + id] = m
 		return m
@@ -135,10 +145,11 @@ static func _model(id: String) -> Dictionary:
 	return m
 
 
-## 新底模的头发和衣服另有一个文件（<名字>_wear.glb）。
-## hair：发片不蒙皮，以头骨为原点，直接挂在头上——蒙了皮 Godot 的兼容渲染器会把切线弄丢，顺着发丝走的高光就没了。
-## cloth：蒙在同名的骨架上，颜色和料子在 wear.json。
+## 新底模的头发和衣服另有一个文件（<名字>_wear.glb，两块网格 hair、cloth），颜色料子在 wear.json。
+## 头发不蒙皮，以头骨为原点直接挂在头上：蒙了皮 Godot 的兼容渲染器会把切线弄丢，顺着发丝走的高光就没了。
+## 衣服蒙在同名的骨架上。返回 {hair: {...}, cloth: {...}}，没有的那样是空的
 static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionary) -> Dictionary:
+	var out := {"hair": {}, "cloth": {}}
 	var path := home.path_join(id + "_wear.glb")
 	var scene: Node = null
 	if from_res:
@@ -149,19 +160,46 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 		doc.append_from_file(path, state)
 		scene = doc.generate_scene(state)
 	if scene == null:
-		return {}
-	var got: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(home.path_join("wear.json"))) as Dictionary).get(id, {}).duplicate()
+		return out
+	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("wear.json")))[id]
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		match _own_name(str(mi.name), []):
 			"hair":
-				got.hair_mesh = mi.mesh
+				out.hair = {"mesh": mi.mesh, "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
-				got.cloth_mesh = mi.mesh
-				got.cloth_skin = _plain_skin(mi.skin, joints)
+				var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+				out.cloth = {"mesh": mi.mesh, "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave,
+					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
 	scene.free()
-	got.cards = _picture(home.path_join("hair_cards"), from_res)
-	got.baked = _picture(home.path_join(id + "_cloth"), from_res)
-	return got
+	return out
+
+
+## 衣服和身子不是一个文件，骨头的次序不一定一样：改成按名字找骨头
+static func _skin_by_name(skin: Skin, sk: Skeleton3D, joints: Dictionary) -> Skin:
+	var out := Skin.new()
+	for i in skin.get_bind_count():
+		var n := str(skin.get_bind_name(i))
+		if n == "":
+			n = sk.get_bone_name(skin.get_bind_bone(i))
+		out.add_named_bind(_own_name(n, joints), skin.get_bind_pose(i))
+	return out
+
+
+## 衣服盖住的皮肤去掉：又省又不会从布里戳出来。list 是三角的号
+static func _cut(mesh: Mesh, list: Array) -> Mesh:
+	var gone := {}
+	for i: float in list:
+		gone[int(i)] = true
+	var a := mesh.surface_get_arrays(0)
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var keep := PackedInt32Array()
+	for t in idx.size() / 3:
+		if not gone.has(t):
+			keep.append_array([idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]])
+	a[Mesh.ARRAY_INDEX] = keep
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+	return m
 
 
 ## glb 里骨头和网格重名（都叫 head）时，引擎会给后一个添上 _2、2 这样的尾巴；这里去掉
@@ -213,11 +251,7 @@ func _assemble_human(m: Dictionary) -> void:
 	add_child(_shadow)
 	add_child(_skel)
 	var mats := _human_mats(m)
-	var parts: Array = m.parts.duplicate()
-	if m.wear.has("cloth_mesh"):
-		parts.append(["cloth", m.wear.cloth_mesh, m.wear.cloth_skin])
-		mats.cloth = _cloth_mat(m.wear)
-	for q: Array in parts:
+	for q: Array in m.parts:
 		var mi := MeshInstance3D.new()
 		mi.name = q[0]
 		mi.mesh = q[1]
@@ -228,24 +262,11 @@ func _assemble_human(m: Dictionary) -> void:
 		if not str(q[0]) in ["head", "skin", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_skel.add_child(mi)
-	if m.wear.has("hair_mesh"):
-		_wear_hair(m.wear)
-
-
-func _cloth_mat(w: Dictionary) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/3d/cloth.gdshader")
-	mat.set_shader_parameter("baked", w.baked)
-	var pal: Dictionary = (w.pal as Dictionary).merged(look.get("pal", {}), true)
-	var cols := PackedVector3Array()
-	var weave := PackedInt32Array()
-	for s: String in SLOTS:
-		cols.append(_vec(str(pal.get(s, pal.get("top", "#888888")))))
-		weave.append(maxi(0, WEAVES.find(str((w.weave as Dictionary).get(s, "")))))
-	mat.set_shader_parameter("pal", cols)
-	mat.set_shader_parameter("weave", weave)
-	mat.next_pass = _line_mat(false, 0.62)
-	return mat
+	if not m.hair.is_empty():
+		_wear_hair(m.hair)
+	if mats.has("cloth"):
+		hem = Hem.new()
+		hem.mat = mats.cloth
 
 
 func _wear_hair(h: Dictionary) -> void:
@@ -257,11 +278,11 @@ func _wear_hair(h: Dictionary) -> void:
 	solid.next_pass = soft
 	for mat: ShaderMaterial in [solid, soft]:
 		mat.set_shader_parameter("cards", h.cards)
-		for k: String in h.hair:
-			mat.set_shader_parameter(k, _vec(h.hair[k]))
+		for k: String in h.tones:
+			mat.set_shader_parameter(k, _vec(h.tones[k]))
 	var mi := MeshInstance3D.new()
 	mi.name = "hair"
-	mi.mesh = h.hair_mesh
+	mi.mesh = h.mesh
 	mi.material_override = solid
 	mi.basis = (_twist.head as Basis).inverse()       # 关节是掰直的，头发按网格的朝向长
 	mi.extra_cull_margin = 0.4
@@ -301,15 +322,32 @@ func _human_mats(m: Dictionary) -> Dictionary:
 		return f
 	var teeth: ShaderMaterial = inside.call(Vector3(0.88, 0.83, 0.78), 0.0, 0.45)
 	teeth.set_shader_parameter("teeth", true)
-	# 描边：近看几乎没有，站进场景里才和墙、柜台的墨线接得上；肤色的线是深褐的，不是黑的
-	skin.set_shader_parameter("tone", _vec(meta.skin))
-	var body: ShaderMaterial = plain.call(_vec(meta.skin))
-	skin.next_pass = _line_mat(false, 0.42, Color("#4A2A28"))
-	body.next_pass = skin.next_pass
-	lash.next_pass = _line_mat(false, 0.40, Color("#1C1214"))
-	(lash.next_pass as ShaderMaterial).next_pass = null
-	return {"head": skin, "skin": body, "eyes": eye, "lash": lash,
+	var mats := {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
 		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": teeth}
+	if not m.cloth.is_empty():
+		mats.cloth = ShaderMaterial.new()
+		mats.cloth.shader = load("res://shaders/3d/cloth.gdshader")
+		mats.cloth.set_shader_parameter("baked", m.cloth.baked)
+		var pal := BASE_PAL.duplicate()
+		pal.merge(m.cloth.pal, true)
+		_dye(mats.cloth, pal, m.cloth.weave)
+		var line := _line_mat(false, 0.62)
+		mats.cloth.next_pass = line
+		while line != null:                             # 描边跟着下摆一起晃
+			line.set_shader_parameter("hem", 1.0)
+			line = line.next_pass
+	return mats
+
+
+## 颜色和料子按格子（SLOTS）喂给衣服的材质
+static func _dye(mat: ShaderMaterial, pal: Dictionary, weave: Dictionary) -> void:
+	var cols := PackedVector3Array()
+	var kinds := PackedInt32Array()
+	for s: String in SLOTS:
+		cols.append(_vec(pal.get(s, pal.get({"stripe": "top", "trim": "top", "extra": "accent", "extra2": "accent"}.get(s, "ink"), "#14121A"))))
+		kinds.append(maxi(0, WEAVES.find(str(weave.get(s, "")))))
+	mat.set_shader_parameter("pal", cols)
+	mat.set_shader_parameter("weave", kinds)
 
 
 func _assemble(m: Dictionary) -> void:
@@ -346,19 +384,9 @@ func _assemble(m: Dictionary) -> void:
 	pal.merge(look.get("pal", {}), true)
 	var skin := Color(str(look.get("skin", pal.skin)))
 	pal.skin = skin.to_html(false)
-	var cols: Array[Color] = []
-	for s in SLOTS:
-		cols.append(Color(str(pal.get(s, pal.get({"stripe": "top", "trim": "top", "extra": "accent", "extra2": "accent"}.get(s, "ink"), "#14121A")))))
 	var bm := ShaderMaterial.new()
 	bm.shader = BODY
-	var arr := PackedVector3Array()
-	for c in cols:
-		arr.append(Vector3(c.r, c.g, c.b))
-	bm.set_shader_parameter("pal", arr)
-	var cloth := PackedInt32Array()
-	for s in SLOTS:
-		cloth.append(maxi(0, WEAVES.find(str(meta.get("weave", {}).get(s, "")))))
-	bm.set_shader_parameter("weave", cloth)
+	_dye(bm, pal, meta.get("weave", {}))
 	bm.next_pass = _line_mat(true)
 	var body := MeshInstance3D.new()
 	body.name = "body"
@@ -408,7 +436,7 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	return o
 
 
-func _vec(c: Variant) -> Vector3:
+static func _vec(c: Variant) -> Vector3:
 	var q := c as Color if c is Color else Color(str(c))
 	return Vector3(q.r, q.g, q.b)
 

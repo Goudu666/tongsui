@@ -2,6 +2,7 @@ extends SceneTree
 ## 新底模的表情近景：一格一种表情，看肌肉联动对不对（client/scripts/world3d/muscles3d.gd）。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young [--dir=模型目录] [--yaw=20] [--only=笑,难过]
 ## 录成连续帧：--film=24（一秒几帧）--hold=1.4（一种表情停几秒），--out 给目录；头会跟着转一点，头发也在动。
+## --part=0/4：四个进程分着拍，动作照样一帧帧算，只画轮到自己的。
 ## 表情写成姿势里那几个数（smile、open、brow_up……），再加 look（看哪）、lid（眼皮合几分）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -12,7 +13,7 @@ const FACES := [
 	["往下看", {"look": Vector2(0.0, -1.0)}], ["往上看", {"look": Vector2(0.0, 1.0)}], ["斜着看", {"look": Vector2(0.9, 0.0), "smile": 0.2}], ["眨到一半", {"lid": 0.5}],
 	["闭眼笑", {"happy": 1.0, "smile": 0.9}], ["说「喔」", {"round": 0.9, "open": 0.4}], ["说「啊」", {"open": 0.7}], ["眯着", {"squint": 1.0, "brow_knit": 0.4}],
 ]
-var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "only": "", "size": "420", "cols": "4", "film": "0", "hold": "1.4"}
+var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "only": "", "size": "420", "cols": "4", "film": "0", "hold": "1.4", "part": "0/1"}
 
 
 func _initialize() -> void:
@@ -81,7 +82,7 @@ func _run() -> void:
 		for n in 90:
 			f.muscles.step(1.0 / 30.0, p, p.get("look", Vector2.ZERO), float(p.get("lid", 0.0)))
 		for n: String in ["eye_l", "eye_r"]:
-			(f.j[n] as Node3D).rotation = Vector3(-f.muscles.eyes.y, f.muscles.eyes.x, 0.0)
+			(f.j[n] as Node3D).rotation = f.muscles.eye_turn(1.0 if n == "eye_l" else -1.0)
 		f._pose_bones()
 		for n in 2:
 			await process_frame
@@ -103,6 +104,8 @@ func _film(f: Node3D, vp: SubViewport, pick: Array) -> void:
 	var look := Vector2.ZERO
 	var blink_t := 1.1
 	var seen := 0
+	var part: PackedStringArray = str(opt.part).split("/")
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for i in int(pick.size() * hold * fps):
 		var t := float(i) / fps
 		var k := mini(int(t / hold), pick.size() - 1)
@@ -124,10 +127,14 @@ func _film(f: Node3D, vp: SubViewport, pick: Array) -> void:
 		head.basis = rest * Basis.from_euler(turn)
 		f.muscles.step(1.0 / fps, p, look, maxf(lid, float(p.get("lid", 0.0))), sin(t * 1.7))
 		for n: String in ["eye_l", "eye_r"]:
-			(f.j[n] as Node3D).rotation = Vector3(-f.muscles.eyes.y, f.muscles.eyes.x, 0.0)
+			(f.j[n] as Node3D).rotation = f.muscles.eye_turn(1.0 if n == "eye_l" else -1.0)
 		f._pose_bones()
 		if f.hair != null:
 			f._t = t
 			f._swing_hair(1.0 / fps)
+		if i % int(part[1]) != int(part[0]):
+			continue
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await process_frame
 		await RenderingServer.frame_post_draw
 		vp.get_texture().get_image().save_jpg("%s/%04d.jpg" % [opt.out, i], 0.93)

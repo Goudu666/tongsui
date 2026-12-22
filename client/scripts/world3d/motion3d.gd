@@ -23,6 +23,7 @@ var _yaw := 0.0
 var _t := 0.0
 var _blink_t := 2.0
 var _blink := 0.0
+var _aside := 0.0          ## 站着时头偏开多少，眼睛要看回来多少（弧度，每帧重算）
 var _look := Vector2.ZERO  ## 当前平滑后的眼神偏移（传给 face_mat 的 look）
 var _spec: Dictionary = {}
 var _hip_y := 0.5
@@ -74,10 +75,12 @@ var _seed := 0.0
 var _set_bones := false
 
 const Hair := preload("res://scripts/world3d/hair3d.gd")
+const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
@@ -181,6 +184,7 @@ func animate(delta: float) -> void:
 	h.position = Vector3(float(_pose.get("x", 0.0)), _hip_y + float(_pose.get("y", 0.0)), float(_pose.get("z", 0.0)))
 	_yaw = lerp_angle(_yaw, want, 1.0 - exp(-delta * 9.0))
 	(j.root as Node3D).rotation.y = _yaw
+	_lean_in()
 	_solve_arms()
 	_helpers()
 	_fingers()
@@ -188,6 +192,8 @@ func animate(delta: float) -> void:
 	_swing_tail(delta)
 	if hair != null:
 		_swing_hair(delta)
+	if hem != null:
+		_swing_hem(delta)
 	_place_props(p)
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
@@ -305,6 +311,42 @@ func _rel(n: Node3D) -> Transform3D:
 
 ## 手腕折得到的极限（弧度）：x 往拇指、小指两边偏，z 往手心、手背折
 const WRIST := Vector3(0.62, 0.0, 1.22)
+
+
+## 胳膊伸直了还差一点，就从腰上往那边探一探（最多十来度），和真人一样；差得多说明东西摆远了，不硬够
+func _lean_in() -> void:
+	if muscles == null:
+		return        # 旧模型的姿势是照着旧胳膊长短调好的
+	var sp: Node3D = j.spine
+	var long := (float(_spec.upper) + float(_spec.fore)) * 0.985
+	for turn in 2:
+		var add := Vector3.ZERO
+		var base := _rel(sp)
+		for n: String in ["l", "r"]:
+			var w := clampf(float(_pose.get("w_" + n, 0.0)), 0.0, 1.0)
+			if w < 0.01:
+				continue
+			var y: Vector3 = -(_pose["ik_fd_" + n] as Vector3).normalized()
+			var sg := 1.0 if n == "l" else -1.0
+			var x: Vector3 = (_pose["ik_pn_" + n] as Vector3) * -sg
+			x = (x - y * x.dot(y)).normalized()
+			if not x.is_finite() or x.length_squared() < 0.5:
+				x = y.cross(Vector3.BACK).normalized()
+			var wrist: Vector3 = (_pose["ik_at_" + n] as Vector3) - Basis(x, y, x.cross(y)) * (_pose["ik_of_" + n] as Vector3)
+			var sh := _rel(j["sh_" + n]).origin
+			var miss := (wrist - sh).length() - long
+			if miss <= 0.0:
+				continue
+			var arm := sh - base.origin
+			var pull := (wrist - sh).normalized()
+			var axis := arm.cross(pull)           # 绕腰转哪根轴，肩膀才往那边去
+			if axis.length() > 0.02:
+				add += axis.normalized() * minf(miss, 0.08) * w / axis.length()
+		if add.length() < 0.0005:
+			return
+		add = add.limit_length(0.22)
+		var up := _rel(sp.get_parent()).basis.orthonormalized()
+		sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
 
 
 func _solve_arms() -> void:
@@ -479,7 +521,8 @@ func _face(delta: float, p: Dictionary) -> void:
 		_fix_t = randf_range(0.5, 1.0) if far else randf_range(1.0, 2.8)
 		if far and randf() < 0.5:
 			_blink_t = minf(_blink_t, 0.03)
-	var glance := _fix
+	var glance := _fix - Vector2(_aside / Muscles.EYE_YAW * 0.8, 0.0)
+	_aside = 0.0
 	if face_to != 0:
 		glance = Vector2(0.50 * signf(face_to), 0.0) + _fix * 0.25
 	if p.has("look"):
@@ -511,7 +554,7 @@ func _face(delta: float, p: Dictionary) -> void:
 		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
 		for n: String in ["eye_l", "eye_r"]:
 			if j.has(n):
-				(j[n] as Node3D).rotation = Vector3(-muscles.eyes.y, muscles.eyes.x, 0.0)
+				(j[n] as Node3D).rotation = muscles.eye_turn(1.0 if n == "eye_l" else -1.0)
 	if face_mat == null:
 		return
 	face_mat.set_shader_parameter("look", _look)
@@ -847,6 +890,10 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	_stance(p, _stance_kind(), w)
 	_stand(p, w, home)
 	_add(p, "neck", Vector3(0.0, -face_dir * 0.20, 0.0))
+	if muscles != null and not kid:
+		# 头不正对着看的那一处，偏开七八度，眼睛再看回来：正脸正眼像证件照
+		_aside = 0.13 * signf(sin(_t * 0.23 + _seed * 1.7))
+		_add(p, "head", Vector3(0.0, _aside, 0.03 * signf(_aside)))
 	_fidget(p, w)
 
 
@@ -2170,8 +2217,18 @@ func _swing_hair(delta: float) -> void:
 	var up: Transform3D = global_transform if is_inside_tree() else transform
 	at = up * at
 	at.basis = at.basis.orthonormalized() * (_twist.head as Basis).inverse()
+	hair.step(delta, at, _gust())
+
+
+## 大衣下摆和裤脚
+func _swing_hem(delta: float) -> void:
+	var up: Transform3D = global_transform if is_inside_tree() else transform
+	hem.step(delta, {"coat": _fig_xf(j.hips), "l": _fig_xf(j.kn_l), "r": _fig_xf(j.kn_r)}, up, _gust() * 0.6)
+
+
+func _gust() -> Vector3:
 	var gust := sin(_t * 0.61 + _seed) * sin(_t * 1.73) * 0.05 + sin(_t * 3.1 + _seed) * 0.012
-	hair.step(delta, at, Vector3(gust, 0.0, gust * 0.4))
+	return Vector3(gust, 0.0, gust * 0.4)
 
 
 ## 辫子、发梢：阻尼弹簧跟着步子起伏，再加一点风

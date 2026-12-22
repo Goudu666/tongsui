@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, fog_disabled;
 
 #include "res://shaders/3d/ink.gdshaderinc"
+#include "res://shaders/3d/hem.gdshaderinc"
 
 uniform vec3 col = vec3(0.078, 0.071, 0.102);
 uniform float width = 0.0065;    // 世界里多粗（米）
@@ -11,6 +12,7 @@ uniform vec2 px = vec2(1.6, 6.0); // 屏幕上最细、最粗多少像素（1080
 uniform float body = 0.0;
 uniform float scale = 1.0;
 uniform vec2 sway = vec2(0.0);
+uniform float hem = 0.0;         // 1 是会晃的布（COLOR 的写法见 cloth.gdshader）
 uniform float face = 0.0;        // 1 是脸：正对镜头时鼻子周围不描（鼻子只画一笔，见 figure_face）
 // 剪纸白边（只给两位主角）：墨线外头再套一圈纸色，整个推到人身后 back 米，暗处也不会糊进背景
 uniform float rim = 0.0;         // 纸边多宽（1080p 像素），0 是普通墨线
@@ -20,6 +22,9 @@ void vertex() {
 	float k = body > 0.5 ? UV2.x : scale;
 	if (body < 0.5) {
 		VERTEX.xz += sway * UV.y * UV.y;
+	}
+	if (hem > 0.5) {
+		VERTEX += hem_off(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
 	}
 	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;
 	k *= 1.0 - face * smoothstep(0.79, 0.84, UV2.x) * smoothstep(0.45, 0.70, front);

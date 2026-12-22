@@ -8,6 +8,7 @@ uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
 uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
 
+#include "hem.gdshaderinc"
 varying flat int slot;
 varying vec3 fuzz;
 varying float gloss;
@@ -27,6 +28,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	slot = int(COLOR.r * 16.0);
+	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}

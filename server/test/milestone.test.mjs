@@ -247,6 +247,8 @@ function sleep(s, r) {
     assert.equal(G("lifeTrack")(C, s.persons.mei, 8).id, "primary");
     setSlot(s, G("worldDutySlots")(G("worldDuty")(s, C, "qing"))[0]);
     for (const r of ROLES) { at(s, r, "school_gate"); assert.equal(G("worldAct")(s, C, r, "school_gate").error, null); }
+    s.persons.qing.stats = J(s.persons.mei.stats); // 底子一样才比得出当没当学习委员
+    s.persons.qing.born = J(s.persons.mei.born);
     const before = { qing: s.persons.qing.stats.mind, mei: s.persons.mei.stats.mind };
     for (let i = 0; i < 4000 && s.world.actors.qing.action; i++) G("worldAdvance")(s, C, 0.5, ON);
     assert.ok(s.world.warm, "不同的小干部一起上学也是搭伴");

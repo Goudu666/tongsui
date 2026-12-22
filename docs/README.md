@@ -36,6 +36,7 @@
 | [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
 | [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
 | [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
+| [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [PROMISE.md](PROMISE.md) | `promise.ts` | 拉钩：每个阶段和对门拉一回钩，到了岁数兑不兑得上都记进长卷 |
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
 | [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |
@@ -54,6 +55,7 @@
 | [AUDIO.md](AUDIO.md) | 做声音的人 | 声音设计、每个声音什么时候响、怎么加新声音 |
 | [collab/ART_BIBLE_ANIME.md](collab/ART_BIBLE_ANIME.md) | 做美术的人 | 日漫 3D 舞台和青梅孔版界面怎么放在一起不打架 |
 | [ART_DIRECTION.md](ART_DIRECTION.md) | 所有动画面的人 | 画风总纲：墨、纸、青梅两枚专色；影子、线、人、光、界面各怎么画 |
+| [STAGE3D.md](STAGE3D.md) | 动 3D 场景的人 | 光和料的约定、Blender 道具怎么做怎么摆、新开一张图要改哪几处 |
 | [../tools/art/README.md](../tools/art/README.md) | 做美术的人 | 美术生成器：孔版套色怎么「印」出来 |
 | [../tools/audio/README.md](../tools/audio/README.md) | 做声音的人 | 声音怎么合成 |
 

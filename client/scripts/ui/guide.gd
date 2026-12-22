@@ -171,6 +171,17 @@ func chapters() -> Array:
 	return st.get("chapters", []) if st is Dictionary else []
 
 
+## 章名以内容表为准：不住一处的那一份已经换过字了（world/near.gd）。表里没有就用服务器给的
+func chapter_title(ch: int, told: String) -> String:
+	var list := chapters()
+	return str(list[ch - 1].get("title", told)) if ch >= 1 and ch <= list.size() else told
+
+
+## 章首卡上那张画。头一章画的是楼道里两扇对着的门，不住一处的人生不摆
+func _art_of(ch: int) -> int:
+	return 0 if ch == 1 and not Near.next_door(main.life.get("abode")) else ch
+
+
 func chapter_at(age: int) -> int:
 	var list := chapters()
 	for i in list.size():
@@ -190,7 +201,8 @@ func card_lines() -> Array:
 	_seen_chapter = ch
 	_card_chapter = ch
 	var c: Dictionary = chapters()[ch - 1]
-	var out: Array = [["@art", ch, 760.0], ["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.PAPER], [str(c.get("intro", "")), 34, Color(P.PAPER, 0.8)]]
+	var out: Array = [["@art", _art_of(ch), 760.0]] if _art_of(ch) > 0 else []
+	out.append_array([["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.PAPER], [str(c.get("intro", "")), 34, Color(P.PAPER, 0.8)]])
 	var less := chapter_more(ch)
 	if less != "":
 		out.append([less, 26, Color(P.PAPER, 0.6)])
@@ -205,7 +217,7 @@ func chapter_more(ch: int) -> String:
 	var names: Array = []
 	for id in c.get("opens", []):
 		for sc in map.get("scenes", []):
-			if str(sc.id) == str(id):
+			if str(sc.id) == Near.own_home(str(id), main.life.get("abode"), main.my_role):
 				names.append(str(sc.name))
 	var gates: Array = []
 	for id in c.get("closes", []):
@@ -231,7 +243,7 @@ func _dots(ch: int) -> String:
 func _chapter_card(ch: int, small: String) -> void:
 	var c: Dictionary = chapters()[ch - 1]
 	var num := "第%s章" % (CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch))
-	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0, chapter_more(ch), ch)
+	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0, chapter_more(ch), _art_of(ch))
 
 
 # ---------- 每帧 ----------

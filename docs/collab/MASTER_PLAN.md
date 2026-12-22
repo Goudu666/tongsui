@@ -9,6 +9,7 @@
 ## 1. 五大核心支柱
 
 ### 支柱一：日漫 3D 渲染引擎（Visual & Shaders）
+- **12-22 起**：场景的光、料、天空换成墨纸画风（`#165`），`anime_sky.gdshader` 由 `ink_sky.gdshader` 接替，移轴虚化和调色都撤了，现在的做法见 [STAGE3D.md](../STAGE3D.md)。下面这条是换之前的记录。
 - **现状**：已合入 `#127`（Wave 1），落地 GL Compatibility（OpenGL ES 3）实时 3D 舞台（`stage3d.gd` + `post3d.gdshader` 移轴虚化/暖桃金 halation/调色/暗角 + `surface.gdshader` 日漫手绘光照 + `anime_sky.gdshader`/`river_water.gdshader`/`river_glint.gdshader`），并建立三档日漫风格参数（`qingtou` 清透 / `qingchun` 青春 / `huiben` 绘本，见 `figure3d.gd` `STYLES`）。显影管线（PR `#122`）已合入 `main`，待接线。
 - **风险与缺口**：
   - 旧原型 `client/shaders/3d/face.gdshader` 中仍留有 `smoothstep(a, b, x)` 参数倒置（`a > b`），Wave 2 正在收尾（`T-VIS-01`）并新增全仓巡检脚本 `tools/check-shaders.mjs`（`T-VIS-02`）。

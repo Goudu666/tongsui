@@ -171,8 +171,8 @@ func _apply_content(c: Dictionary) -> void:
 ## 照这一世两个人的住处改一份内容用（world/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
 func _fit_content() -> void:
 	var abode: Variant = life.get("abode")
-	_fitted_for = str(abode)
-	content = Near.fit(_base_content, abode)
+	_fitted_for = str(abode) + my_role
+	content = Near.fit(_base_content, abode, my_role)
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -952,10 +952,10 @@ func _on_snapshot(data: Dictionary) -> void:
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
 	life = data.life
-	if str(life.get("abode")) != _fitted_for:
+	if str(life.get("abode")) + my_role != _fitted_for:
 		_fit_content()
 	if life.get("log") is Array:
-		life.log = Near.say_all(life.log, life.get("abode"))
+		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	_partner_online = bool(data.online[_other()])
@@ -1107,6 +1107,11 @@ func _grow_up(t: Dictionary) -> void:
 			world.set_look(_era_look()), MONEY_NOTE if stage == "young" else "")
 
 
+## 服务器发来的一句话：两个人不住一处，里头的「对门」换掉。没有就是 null
+func _told(text: Variant) -> Variant:
+	return Near.say(text, life.get("abode")) if text is String else null
+
+
 ## 两家的家境（屋里怎么摆）：0 清贫 1 小康 2 殷实，看投的那户人家（WEALTH_NAME 一样的读法）。
 ## 家道中落（fam_fallen）以后按小康算，和服务器 home.ts 一致
 func _home_wealth() -> Dictionary:
@@ -1213,7 +1218,7 @@ func _refresh_hud() -> void:
 	stat_strip.visible = not my_stats.is_empty() and hud.visible
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	var st: Dictionary = _dict(last_world.get("story"))
-	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": st.get("title", ""), "next": _dict(st.get("next")).get(my_role), "force": st.get("force", false)}
+	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
 	hud.kid = _kid_of(my_role)
 	if world != null:
 		world.kid_age = int(hud.kid.get("age", 0)) if not hud.kid.is_empty() else -1
@@ -1446,7 +1451,7 @@ func _replay_held() -> bool:
 
 
 func _on_log_entries(data: Dictionary) -> void:
-	data.entries = Near.say_all(data.entries, life.get("abode"))
+	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
 	juice.on_log(data.entries)
 	for e in data.entries:
 		var kind := str(e.kind)

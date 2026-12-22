@@ -406,7 +406,7 @@ for (const file of eventFiles) {
 // ---------- 主线：七章、每章三件一定会发生的事（content/story.yaml） ----------
 // 原样带进 content.story，不进随机池（content.events）。怎么排、什么时候发生见 server/src/story.ts；replaces 的旧事件由引擎从随机池里摘掉。
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
-const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"];
+const STORY_SCENES = SCENE_ORDER;
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
 const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must", "apart"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];
@@ -439,10 +439,11 @@ const story = { chapters: [], events: [] };
     if (!ch.id || !ch.title || !ch.intro) errors.push(`${at}: 需要 id / title / intro`);
     tooLong(at, "title", ch.title, STORY_MAX.title);
     tooLong(at, "intro", ch.intro, STORY_MAX.intro);
+    // 两个人不住一处时章首卡上换成的字（客户端 world/near.gd）
     if (ch.apart !== undefined) {
       checkKeys(`${at}.apart`, ch.apart, ["title", "intro"]);
-      if (!ch.apart?.title && !ch.apart?.intro) errors.push(`${at}.apart: 写了就要换 title 或者 intro`);
-      for (const k of ["title", "intro"]) if (ch.apart?.[k]) tooLong(`${at}.apart`, k, ch.apart[k], STORY_MAX[k]);
+      if (ch.apart?.title) tooLong(`${at}.apart`, "title", ch.apart.title, STORY_MAX.title);
+      if (ch.apart?.intro) tooLong(`${at}.apart`, "intro", ch.apart.intro, STORY_MAX.intro);
     }
     if (!(Array.isArray(ch.ages) && ch.ages.length === 2 && Number.isInteger(ch.ages[0]) && Number.isInteger(ch.ages[1]) && ch.ages[0] <= ch.ages[1])) {
       errors.push(`${at}.ages: 应为 [起始岁, 结束岁]`);

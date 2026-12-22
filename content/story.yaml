@@ -33,8 +33,8 @@ chapters:
     must: true
     opens: [ building, street ]
     intro: 三楼两扇门，门对着门。
-    # apart：两个人不住一处时换成这一套（docs/BIRTH.md 第二节）
-    apart: { title: 头一回, intro: 一条街，两头住着两家人。 }
+    # apart：两个人不住一处时换成这一套（docs/BIRTH.md）
+    apart: { title: 头一回, intro: 两处人家，同一年添了孩子。 }
     closes: [ m_school ]
   - id: class
     title: 一个班
@@ -42,7 +42,7 @@ chapters:
     must: true
     opens: [ primary, river ]
     intro: 从楼门口到校门口，一走六年。
-    apart: { intro: 从街口到校门口，一走六年。 }
+    apart: { intro: 两条路走到同一个校门口，一走六年。 }
     closes: [ m_club, m_junior ]
   - id: bridge
     title: 过桥

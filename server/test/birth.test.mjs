@@ -220,7 +220,8 @@ function seek(a, b, from = 1) {
     const snap = R.to(me, G("OP").SNAPSHOT).at(-1).data;
     for (const r of ROLES) {
       const h = snap.life.rolls[r].home, t = REAL.birth.tiers[tierOf(REAL, snap.life.rolls[r].familyId)];
-      assert.deepEqual([h.tier, h.rank, h.name, h.place, h.line], [t.tier, t.rank, t.name, t.place, t.line]);
+      const at = REAL.birth.tiers.find((x) => x.home === h.map); // 那一等的图还没画的，住处写真住的那儿
+      assert.deepEqual([h.tier, h.rank, h.name, h.place, h.line], [t.tier, t.rank, t.name, at.place, at.line]);
       assert.ok(snap.life.abode[r]);
     }
     assert.equal(R.life().rolls.qing.home, undefined, "只在发出去的那份里有，不进存档");

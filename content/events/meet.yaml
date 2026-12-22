@@ -163,6 +163,51 @@
   dissonance: { text: 散会了，两家大人点了点头，各领各的。两个孩子让人牵着，倒退着走。, bond: { close: 0 } }
 
 # 串门：头一回去对方家。大杂院 / 小洋楼的门口
+- id: mt_visit_yard
+  kind: mirror
+  stage: childhood
+  where: yard_court
+  when: [ 480, 1110 ]
+  hint: 院里的水龙头哗哗响。
+  weight: 9
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_yard ], gap: [ 2, 4 ] }
+  title: 九户一个龙头
+  text: 头一回有同学来大杂院。水龙头底下排着五只桶，九户人家使一个。来的那个站在边上，看水一桶一桶接满。
+  options:
+    - { id: carry, text: 一块儿抬一桶进屋, tags: [ responsible ], effects: { self: { body: 1, mood: 3, energy: -5 } } }
+    - { id: splash, text: 拿手堵住龙头滋水, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: count, text: 挨门认院里的人, tags: [ gentle ], effects: { self: { charm: 1 } } }
+    - { id: bed, text: 坐在床沿上看小人书, tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    carry: { text: 一根扁担，两个人抬，水晃出来一半。门槛那儿停下歇了一歇，剩的正好够沏茶。, memory: 晃剩的半桶, bond: { sync: 3, close: 3 } }
+    splash: { text: 水滋上了晾着的被面。九户人家出来了六户，你俩已经跑到了胡同口。, memory: 滋湿的被面, bond: { sync: 4, close: 3 } }
+    count: { text: 认到第七家，兜里已经装了一把瓜子、半块山芋、一个顶针。, memory: 七家的东西, bond: { sync: 3, close: 3 } }
+    bed: { text: 屋里没有椅子，都坐在床沿上。床一颤，小人书上的马也跟着跑。, memory: 床沿上的马, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个忙着往里让，一个还站在院当中，盯着那根滴水的绳子，数上头有几家的衣裳。, bond: { close: 1 } }
+
+- id: mt_visit_villa
+  kind: mirror
+  stage: childhood
+  where: villa_garden
+  when: [ 480, 1110 ]
+  hint: 铁门上的铃响了一声。
+  weight: 9
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_villa ], gap: [ 2, 4 ] }
+  title: 铁门上的铃
+  text: 头一回有同学来小洋楼。铁门上有个铃，够着了，按下去，里头响了一长串。出来开门的是个系围裙的阿姨。
+  options:
+    - { id: grass, text: 在草地上打滚, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: piano, text: 去敲那架钢琴, tags: [ gentle ], effects: { self: { charm: 1 } } }
+    - { id: wall, text: 爬上墙头往外看, tags: [ adventure ], effects: { self: { body: 1, mood: 4 } } }
+    - { id: cake, text: 坐好了吃点心, tags: [ patient ], effects: { self: { mood: 3, hunger: 10 } } }
+  resonance:
+    grass: { text: 草地是不许踩的。阿姨在台阶上站了一会儿，转身进屋，把窗帘拉上了。, memory: 拉上的窗帘, bond: { sync: 3, close: 3 } }
+    piano: { text: 四只手一齐按下去，楼上有人咳嗽了一声。再按，就按得很轻。, memory: 四只手, bond: { sync: 3, close: 3 } }
+    wall: { text: 骑在墙头上往外看，看得见河，看得见桥，桥那边灰的一片。一个说：「我住那儿。」, memory: 骑墙头, bond: { sync: 3, close: 4 } }
+    cake: { text: 点心摆在三层的盘子上。一人拿了一块，都没敢掉渣，拿手在底下接着。, memory: 接着的渣, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 屋子太大，一个在楼上喊，一个在楼下应，喊了好几声，才找着是哪个门。, bond: { close: 1 } }
+
+# 串门以后，两边大人各说了一句
 - id: mt_socks
   kind: solo
   stage: childhood

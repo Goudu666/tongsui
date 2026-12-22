@@ -42,6 +42,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_inn(32.0, 38.4)
 	_headland_and_lighthouse()
 	_string_lights()
+	_props()
 	_commit(self)
 	_ocean()
 	_beach_umbrellas()
@@ -49,6 +50,17 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_era_details()
 	set_look(look)
 	set_season(season)
+
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("scooter", Vector3(1.6, 0, -1.0))
+	prop("crates", Vector3(5.6, 0, -1.1))
+	prop("bicycle", Vector3(6.6, 0, -1.2))
+	prop("cat_sit", Vector3(28.6, 0, -0.8), 0.3)
+	prop("crates", Vector3(30.4, 0, -1.0))
+	prop("pots_row", Vector3(33.4, 0, -1.0), 0.0, 1.1)
+	prop("suitcase", Vector3(36.6, 0, -1.0), 0.2)
 
 
 func _materials() -> void:

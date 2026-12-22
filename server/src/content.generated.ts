@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "d35f361a2b11",
+ "version": "1f748c0e32b5",
  "events": [
   {
    "id": "bd_y_tap",
@@ -49550,6 +49550,280 @@ var CONTENT: Content = {
    "catches": []
   },
   {
+   "id": "mt_visit_yard",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 9,
+   "where": "yard_court",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": "院里的水龙头哗哗响。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart",
+     "born_yard"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "九户一个龙头",
+   "text": "头一回有同学来大杂院。水龙头底下排着五只桶，九户人家使一个。来的那个站在边上，看水一桶一桶接满。",
+   "options": [
+    {
+     "id": "carry",
+     "text": "一块儿抬一桶进屋",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "mood": 3,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "splash",
+     "text": "拿手堵住龙头滋水",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "count",
+     "text": "挨门认院里的人",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "bed",
+     "text": "坐在床沿上看小人书",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "carry": {
+     "text": "一根扁担，两个人抬，水晃出来一半。门槛那儿停下歇了一歇，剩的正好够沏茶。",
+     "memory": "晃剩的半桶",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "splash": {
+     "text": "水滋上了晾着的被面。九户人家出来了六户，你俩已经跑到了胡同口。",
+     "memory": "滋湿的被面",
+     "bond": {
+      "sync": 4,
+      "close": 3
+     },
+     "flags": []
+    },
+    "count": {
+     "text": "认到第七家，兜里已经装了一把瓜子、半块山芋、一个顶针。",
+     "memory": "七家的东西",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "bed": {
+     "text": "屋里没有椅子，都坐在床沿上。床一颤，小人书上的马也跟着跑。",
+     "memory": "床沿上的马",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个忙着往里让，一个还站在院当中，盯着那根滴水的绳子，数上头有几家的衣裳。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
+   "id": "mt_visit_villa",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 9,
+   "where": "villa_garden",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": "铁门上的铃响了一声。",
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11,
+    "flags": [
+     "p_apart",
+     "born_villa"
+    ],
+    "gap": [
+     2,
+     4
+    ]
+   },
+   "title": "铁门上的铃",
+   "text": "头一回有同学来小洋楼。铁门上有个铃，够着了，按下去，里头响了一长串。出来开门的是个系围裙的阿姨。",
+   "options": [
+    {
+     "id": "grass",
+     "text": "在草地上打滚",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "piano",
+     "text": "去敲那架钢琴",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wall",
+     "text": "爬上墙头往外看",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "cake",
+     "text": "坐好了吃点心",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3,
+       "hunger": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "grass": {
+     "text": "草地是不许踩的。阿姨在台阶上站了一会儿，转身进屋，把窗帘拉上了。",
+     "memory": "拉上的窗帘",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "piano": {
+     "text": "四只手一齐按下去，楼上有人咳嗽了一声。再按，就按得很轻。",
+     "memory": "四只手",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "wall": {
+     "text": "骑在墙头上往外看，看得见河，看得见桥，桥那边灰的一片。一个说：「我住那儿。」",
+     "memory": "骑墙头",
+     "bond": {
+      "sync": 3,
+      "close": 4
+     },
+     "flags": []
+    },
+    "cake": {
+     "text": "点心摆在三层的盘子上。一人拿了一块，都没敢掉渣，拿手在底下接着。",
+     "memory": "接着的渣",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "屋子太大，一个在楼上喊，一个在楼下应，喊了好几声，才找着是哪个门。",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   },
+   "catches": []
+  },
+  {
    "id": "mt_socks",
    "kind": "solo",
    "stage": "childhood",
@@ -97358,6 +97632,32 @@ var CONTENT: Content = {
     "far": true,
     "trip": true,
     "seen": "saw_village"
+   },
+   {
+    "id": "yard",
+    "name": "大杂院",
+    "index": 14,
+    "top": 28000,
+    "width": 3220,
+    "floors": [
+     28760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
+   },
+   {
+    "id": "villa",
+    "name": "小洋楼",
+    "index": 15,
+    "top": 30000,
+    "width": 5100,
+    "floors": [
+     30760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
    }
   ],
   "zones": [
@@ -98212,6 +98512,72 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "villa_qing",
+    "name": "青家",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     0,
+     1600
+    ],
+    "rect": [
+     0,
+     30360,
+     1600,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "villa_garden",
+    "name": "花园",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     1600,
+     2660
+    ],
+    "rect": [
+     1600,
+     30360,
+     1060,
+     420
+    ]
+   },
+   {
+    "id": "villa_road",
+    "name": "梧桐马路",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     2660,
+     3500
+    ],
+    "rect": [
+     2660,
+     30360,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "villa_mei",
+    "name": "梅家",
+    "scene": "villa",
+    "floor": 0,
+    "span": [
+     3500,
+     5100
+    ],
+    "rect": [
+     3500,
+     30360,
+     1600,
+     420
+    ],
+    "owner": "mei"
+   },
+   {
     "id": "village_gate",
     "name": "村口",
     "scene": "village",
@@ -98290,6 +98656,72 @@ var CONTENT: Content = {
      600,
      420
     ]
+   },
+   {
+    "id": "yard_qing",
+    "name": "青家",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     0,
+     820
+    ],
+    "rect": [
+     0,
+     28360,
+     820,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "yard_court",
+    "name": "院子",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     820,
+     1720
+    ],
+    "rect": [
+     820,
+     28360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "yard_lane",
+    "name": "窄胡同",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     1720,
+     2400
+    ],
+    "rect": [
+     1720,
+     28360,
+     680,
+     420
+    ]
+   },
+   {
+    "id": "yard_mei",
+    "name": "梅家",
+    "scene": "yard",
+    "floor": 0,
+    "span": [
+     2400,
+     3220
+    ],
+    "rect": [
+     2400,
+     28360,
+     820,
+     420
+    ],
+    "owner": "mei"
    }
   ],
   "spots": [
@@ -99694,6 +100126,251 @@ var CONTENT: Content = {
     "action": "kid_listen"
    },
    {
+    "id": "villa_bed_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     200,
+     30760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "villa_desk_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     540,
+     30760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "villa_kid_desk_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     690,
+     30760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "villa_corner_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     860,
+     30760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "villa_table_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     1150,
+     30760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "villa_basin_qing",
+    "zone": "villa_qing",
+    "scene": "villa",
+    "at": [
+     1490,
+     30760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "villa_bed_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4900,
+     30760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "villa_desk_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4560,
+     30760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "villa_kid_desk_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4410,
+     30760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "villa_corner_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     4240,
+     30760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "villa_table_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     3950,
+     30760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "villa_basin_mei",
+    "zone": "villa_mei",
+    "scene": "villa",
+    "at": [
+     3610,
+     30760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "villa_bell",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     2560,
+     30760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "villa_bench",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     1900,
+     30760
+    ],
+    "actions": [
+     "read",
+     "study",
+     "chat",
+     "sketch"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "villa_flowers",
+    "zone": "villa_garden",
+    "scene": "villa",
+    "at": [
+     2280,
+     30760
+    ],
+    "actions": [
+     "chat",
+     "flowers"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "villa_curb",
+    "zone": "villa_road",
+    "scene": "villa",
+    "at": [
+     2780,
+     30760
+    ],
+    "actions": [
+     "chat",
+     "play_alley"
+    ],
+    "action": "chat"
+   },
+   {
     "id": "yard_bed",
     "zone": "grandma_yard",
     "scene": "village",
@@ -99770,6 +100447,264 @@ var CONTENT: Content = {
      "star_night"
     ],
     "action": "star_night"
+   },
+   {
+    "id": "yard_bed_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     130,
+     28760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "yard_desk_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     340,
+     28760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "yard_kid_desk_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     430,
+     28760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "yard_table_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     530,
+     28760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "yard_corner_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     620,
+     28760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "yard_basin_qing",
+    "zone": "yard_qing",
+    "scene": "yard",
+    "at": [
+     715,
+     28760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "yard_bed_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     3090,
+     28760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "yard_desk_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2880,
+     28760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "yard_kid_desk_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2790,
+     28760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "yard_table_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2690,
+     28760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "yard_corner_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2600,
+     28760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "yard_basin_mei",
+    "zone": "yard_mei",
+    "scene": "yard",
+    "at": [
+     2505,
+     28760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "yard_knock",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     900,
+     28760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "yard_tap",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     1120,
+     28760
+    ],
+    "actions": [
+     "chat",
+     "coal"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "yard_step",
+    "zone": "yard_court",
+    "scene": "yard",
+    "at": [
+     1450,
+     28760
+    ],
+    "actions": [
+     "study",
+     "read",
+     "chat",
+     "learn_brush"
+    ],
+    "action": "study"
+   },
+   {
+    "id": "yard_rope",
+    "zone": "yard_lane",
+    "scene": "yard",
+    "at": [
+     1840,
+     28760
+    ],
+    "actions": [
+     "play_alley",
+     "chat"
+    ],
+    "action": "play_alley"
+   },
+   {
+    "id": "yard_knock_mei",
+    "zone": "yard_lane",
+    "scene": "yard",
+    "at": [
+     2320,
+     28760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
    }
   ],
   "exits": [
@@ -100104,6 +101039,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "street.to_yard",
+    "scene": "street",
+    "at": [
+     900,
+     2760
+    ],
+    "to": "yard",
+    "arrive": [
+     2060,
+     28760
+    ],
+    "label": "进胡同",
+    "ride": 0
+   },
+   {
     "id": "street.to_market",
     "scene": "street",
     "at": [
@@ -100164,6 +101114,21 @@ var CONTENT: Content = {
     "ride": 30
    },
    {
+    "id": "street.to_villa",
+    "scene": "street",
+    "at": [
+     3440,
+     2760
+    ],
+    "to": "villa",
+    "arrive": [
+     2960,
+     30760
+    ],
+    "label": "去小洋楼",
+    "ride": 0
+   },
+   {
     "id": "street.to_river",
     "scene": "street",
     "at": [
@@ -100176,6 +101141,21 @@ var CONTENT: Content = {
      4760
     ],
     "label": "去海河边",
+    "ride": 0
+   },
+   {
+    "id": "villa.to_street",
+    "scene": "villa",
+    "at": [
+     2960,
+     30760
+    ],
+    "to": "street",
+    "arrive": [
+     3440,
+     2760
+    ],
+    "label": "坐车去河畔里",
     "ride": 0
    },
    {
@@ -100192,12 +101172,27 @@ var CONTENT: Content = {
     ],
     "label": "坐车回家",
     "ride": 240
+   },
+   {
+    "id": "yard.to_street",
+    "scene": "yard",
+    "at": [
+     2060,
+     28760
+    ],
+    "to": "street",
+    "arrive": [
+     900,
+     2760
+    ],
+    "label": "出胡同",
+    "ride": 0
    }
   ],
   "stride": 2000,
   "size": [
    5600,
-   28000
+   32000
   ],
   "spawn": {
    "qing": [
@@ -103890,7 +104885,7 @@ var CONTENT: Content = {
    {
     "id": "l_kids_tongsui",
     "title": "两家的孩子",
-    "text": "{name} 家的孩子和对门家的同岁，一块儿上学，一块儿挨说，一块儿考。{name} 站在楼道里看两个孩子，看了很多年。",
+    "text": "{name} 家的孩子和对门家的同岁，一块儿上学，一块儿挨说，一块儿考。{name} 站在街口看两个孩子，看了很多年。",
     "requires": {
      "flags": [
       "has_kid",
@@ -106249,7 +107244,7 @@ var CONTENT: Content = {
     "must": true,
     "apart": {
      "title": "头一回",
-     "intro": "一条街，两头住着两家人。"
+     "intro": "两处人家，同一年添了孩子。"
     }
    },
    {
@@ -106270,7 +107265,7 @@ var CONTENT: Content = {
     ],
     "must": true,
     "apart": {
-     "intro": "从街口到校门口，一走六年。"
+     "intro": "两条路走到同一个校门口，一走六年。"
     }
    },
    {

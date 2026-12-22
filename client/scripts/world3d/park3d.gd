@@ -35,6 +35,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_pavilion(20.0)
 	_square(23.3, 32.0)
 	_far_park()
+	_props()
 	_commit(self)
 	_trees_and_hedges()
 	_gate_lamps_and_props()
@@ -44,6 +45,16 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_seasonal_props()
 	set_look(look)
 	set_season(season)
+
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("bicycle", Vector3(4.4, 0, -1.3))
+	prop("chess_table", Vector3(18.2, 0, -0.9))
+	prop("bird_cage", Vector3(20.8, 2.5, -1.0))
+	prop("cat_sleep", Vector3(12.6, 0, -0.8))
+	prop("kid_toys", Vector3(27.0, 0, -0.8))
+	prop("trike", Vector3(30.6, 0, -1.3))
 
 
 func _materials() -> void:
@@ -592,10 +603,10 @@ func _seasonal_props() -> void:
 	_begin()
 	var fx := -2.0
 	while fx < 34.0:
-		var fc: Color = [Color("#f4a6b8"), Color("#f8db7a"), Color("#fff0df"), Color("#c8a8eb")][_rng.randi() % 4]
+		var fc: String = ["bloom_pink", "bloom_gold", "bloom_white", "bloom_violet"][_rng.randi() % 4]
 		for k in 3:
 			var p := Vector3(fx + _rng.randf_range(-0.4, 0.4), -0.02, _rng.randf_range(2.25, 3.15))
-			cyl("flower_dot", p, 0.09, 0.04, 0.16, 6, fc)
+			prop(fc, p, _rng.randf_range(-0.5, 0.5), _rng.randf_range(0.9, 1.35))
 		fx += _rng.randf_range(0.9, 1.8)
 	_commit(fl, false)
 	_season_nodes.append([fl, ["spring", "summer", "autumn"]])

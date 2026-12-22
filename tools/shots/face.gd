@@ -323,8 +323,11 @@ func _world() -> void:
 				"mei": [{"f": 480, "t": 705, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}]},
 			"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 56, "have": 58, "need": 64, "unit": "分", "pace": 3, "ok": false},
 				"mei": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 65, "have": 66, "need": 64, "unit": "分", "ok": true}}}]})
+		main.snaps.DayAlbum.line = "shots"
+		main.snaps.keep({"turn": 34, "label": "11 岁 · 立秋"}, 2)
 		await _wait(1.4)
 		await _snap("day")
+		print("相册 ", main.snaps.DayAlbum.list(main.life))
 		main._close_modal()
 	if _wants("goal"):
 		main.info.show_goal_detail()

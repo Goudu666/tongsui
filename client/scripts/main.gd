@@ -1027,6 +1027,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
 	life = data.life
+	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
 	if str(life.get("abode")) + my_role != _fitted_for:
 		_fit_content()
 	if life.get("log") is Array:
@@ -1620,6 +1621,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				head = cols3[0]
 				page = cols3[1]
 				head.add_child(DayCard.Print.new(photo))
+				snaps.keep(e, guide.chapter_at(int(e.get("age", LifeTime.at(int(e.get("turn", 0))).age))))
 			Kit.chip(head, str(e.label), P.role_color(my_role))
 			_label(head, str(e.text), P.FS_H, P.INK)
 			if photo == null:

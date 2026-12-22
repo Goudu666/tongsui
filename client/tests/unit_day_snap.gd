@@ -119,6 +119,30 @@ func _initialize() -> void:
 	main.world.stage3d.on = false
 	run.call(6.0)
 	check(s.score == 0 and s.photo() == null, "平面画面没有相片")
+
+	# 相册：一章最多三张，留要紧的、散得开的；换一世换一本；最多留六世
+	var album := DaySnap.DayAlbum
+	album.line = "unit-album"
+	var life := {"life": 1}
+	var img := Image.create(80, 45, false, Image.FORMAT_RGB8)
+	check(album.list(life).is_empty(), "还没存过：空的")
+	for it in [[1, 3], [2, 1], [3, 2], [9, 2], [10, 2]]:
+		album.keep(life, img.duplicate(), 1, it[0], it[1], "%d 岁" % it[0])
+	var turns: Array = album.list(life).map(func(p: Dictionary) -> int: return int(p.turn))
+	turns.sort()
+	check(turns.size() == 3 and 1 in turns and not 2 in turns and 3 in turns, "一章留三张，站着的那张先丢：%s" % str(turns))
+	album.keep(life, img.duplicate(), 1, 1, 3, "再来一回")
+	check(album.list(life).size() == 3, "同一天再来一回：换掉，不多出一张")
+	check(DirAccess.get_files_at(album.dir(life)).size() == 4, "丢掉的那几张文件也删了")
+	check(album.texture(life, album.list(life)[0]) != null, "读得回来")
+	check(album.list({"life": 2}).is_empty(), "下一世另开一本")
+	for n in range(2, 9):
+		album.keep({"life": n}, img.duplicate(), 1, 1, 1, "")
+	check(DirAccess.get_directories_at(album.ROOT).size() <= album.LIVES, "一台设备最多留六世")
+	for d in DirAccess.get_directories_at(album.ROOT):
+		for f in DirAccess.get_files_at(album.ROOT + "/" + d):
+			DirAccess.remove_absolute("%s/%s/%s" % [album.ROOT, d, f])
+		DirAccess.remove_absolute(album.ROOT + "/" + d)
 	print("✓ unit_day_snap：一天一张相片，留最要紧的那一刻" if fails == 0 else "%d 处不对" % fails)
 	main.queue_free()
 	await process_frame

@@ -1,7 +1,10 @@
 extends Node
 ## 一天留一张相片：今天在一起、在做事的那一刻，照着游戏里的画面自己按一下快门，收工的卡（day_card.gd）上贴出来。
-## 不读回像素：一块小画布把 3D 那一帧裁一截、画一遍就停住，留下来的就是相片，手机上也不卡。
+## 按快门不读回像素：一块小画布把 3D 那一帧裁一截、画一遍就停住，留下来的就是相片，手机上也不卡。
+## 一天只读回一次，在收工的卡开着、人本来就停下来的时候：存进这一世的相册（day_album.gd），老了贴回长卷。
 ## 一天里按几回，留最要紧的那张：和 TA 一起做的 > 自己在做的 > 站着的。平面画面（跑不动 3D 的）没有相片，卡片照旧。
+
+const DayAlbum := preload("res://scripts/ui/day_album.gd")
 
 const SIZE := Vector2i(800, 450)
 const SETTLE := 0.7       ## 动作摆开了再按
@@ -40,6 +43,16 @@ func photo() -> Texture2D:
 		return null
 	_shown = true
 	return _vp.get_texture()
+
+
+## 收工的卡上贴着的这张存进相册。e 是那天的日结条目，ch 是第几章
+func keep(e: Dictionary, ch: int) -> void:
+	if score <= 0 or DisplayServer.get_name() == "headless":
+		return
+	var worth := score
+	await get_tree().create_timer(1.0).timeout  # 等卡站稳、相片显出来，再停那一下
+	if _shown:
+		DayAlbum.keep(main.life, _vp.get_texture().get_image(), ch, int(e.get("turn", 0)), worth, str(e.get("label", "")))
 
 
 ## 卡关了，从头攒下一天的

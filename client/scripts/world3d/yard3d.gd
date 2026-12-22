@@ -138,8 +138,6 @@ func _home(role: String) -> void:
 	rod([Vector3(3.8, 0.71, -2.0), Vector3(3.8, 0.98, -2.02), Vector3(3.7, 1.06, -1.94)], 0.012, IRON, 5)
 	lathe(Vector3(3.68, 0.95, -1.92), [[0.1, 0.0], [0.03, 0.1]], JADE, 12)
 	cyl("c", Vector3(3.92, 0.71, -1.75), 0.035, 0.04, 0.09, 8, TIN)
-	for i in 3:
-		f(2.9 + i * 0.0, 3.3, 0.0, 0.0, ZB, PAPER_C)
 	# 奖状：糊在报纸上，一张压一张
 	for i in 3:
 		var ax := 2.62 + i * 0.36
@@ -233,12 +231,6 @@ func _home(role: String) -> void:
 	item("console", role, root)
 
 
-func part_in(root: Node3D, nm: String) -> void:
-	var n := part(nm)
-	remove_child(n)
-	root.add_child(n)
-
-
 ## 瓦顶：房檐压在屋子前脸上头，往后抬起来；瓦上压着油毡和砖头，长着草
 func _roof(x0: float, x1: float) -> void:
 	var y0 := EAVE + 0.06
@@ -302,8 +294,6 @@ func _court() -> void:
 	bx("glass_far", 12.6, 13.25, 1.15, 1.85, -3.0, -2.97, Color(0.2, 0.7, 0.6))
 	b(12.54, 13.31, 1.08, 1.15, -3.0, -2.9, WOOD)
 	r(Vector3(13.91, 1.35, -2.94), Vector3(0.28, 0.28, 0.006), 0.0, 0.0, PI / 4.0, RED, "flat")
-	for x in [8.62, 9.72]:
-		pass
 	for x in [15.0, 16.02]:
 		f(x, x + 0.1, 0.8, 1.75, -2.52, RED)
 	# 公用水龙头：水泥池子，一根裹着草绳的铁管，排着队的水桶

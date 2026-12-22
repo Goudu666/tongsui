@@ -1,0 +1,65 @@
+# 单位大院：殷实的那一档住这儿（docs/BIRTH.md 二等）。一圈围墙，红砖宿舍楼，光荣榜，篮球架，门口有传达室。
+# 左边青家、右边梅家，中间是院子和大门；没投胎到这儿的那一户是别人家。写法见 building.yaml 文件头。
+
+id: compound
+name: 单位大院
+width: 4600
+home: true
+
+areas:
+  - { id: compound_qing, name: 青家, span: [ 0, 1200 ], floor: 0, owner: qing }
+  - { id: compound_yard, name: 院子, span: [ 1200, 2680 ], floor: 0 }
+  - { id: compound_gate, name: 大门口, span: [ 2680, 3400 ], floor: 0 }
+  - { id: compound_mei, name: 梅家, span: [ 3400, 4600 ], floor: 0, owner: mei }
+
+exits:
+  - { id: to_street, at: 3010, to: street, arrive: 2790, label: 出大门 }
+
+spots:
+  - { id: compound_bed_qing, at: 140, area: compound_qing, actions: [ sleep ], owner: qing }
+  - { id: compound_corner_qing, at: 395, area: compound_qing, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: qing }
+  - { id: compound_desk_qing, at: 560, area: compound_qing, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: qing }
+  - { id: compound_kid_desk_qing, at: 670, area: compound_qing, actions: [ kid_homework ], owner: qing }
+  - { id: compound_table_qing, at: 1000, area: compound_qing, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: qing }
+  - { id: compound_basin_qing, at: 1140, area: compound_qing, actions: [ wash ], owner: qing }
+  - { id: compound_bed_mei, at: 4460, area: compound_mei, actions: [ sleep ], owner: mei }
+  - { id: compound_corner_mei, at: 4205, area: compound_mei, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: mei }
+  - { id: compound_desk_mei, at: 4040, area: compound_mei, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: mei }
+  - { id: compound_kid_desk_mei, at: 3930, area: compound_mei, actions: [ kid_homework ], owner: mei }
+  - { id: compound_table_mei, at: 3600, area: compound_mei, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: mei }
+  - { id: compound_basin_mei, at: 3460, area: compound_mei, actions: [ wash ], owner: mei }
+  - { id: compound_knock, at: 1270, area: compound_yard, actions: [ knock ] }
+  - { id: compound_board, at: 1480, area: compound_yard, actions: [ read, chat ] }
+  - { id: compound_table, at: 2170, area: compound_yard, actions: [ play_alley, chat ] }
+  - { id: compound_bench, at: 2420, area: compound_yard, actions: [ study, read, chat, sketch ] }
+  - { id: compound_knock_mei, at: 3340, area: compound_gate, actions: [ knock ] }
+
+npcs:
+  - id: compound_guard
+    name: 传达室的大爷
+    at: 3190
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 出去玩儿？跟大爷说一声，几点回来。
+        - 找谁？哦，你呀，进去吧。
+      teen:
+        - 有你一封信，自己来拿。
+      default:
+        - 现在进门都刷卡，我就看个报。
+  - id: compound_coach
+    name: 打乒乓球的工程师
+    at: 2030
+    slots: [ pm, evening ]
+    lines:
+      childhood:
+        - 够得着台子了吗？够得着就来一局。
+      teen:
+        - 正手别抡圆了，借力。
+      default:
+        - 台子还是这张，缺的那个角是我磕的。
+
+art: |
+  两室一厅：里屋一张双人床，客厅铺着木地板，皮沙发、红电话、一盏五个头的吊灯，墙上一张大地图、一幅字。
+  院子里红砖宿舍楼白窗框，光荣榜扎着红绸花，水泥乒乓球台当中码一溜砖当网，雪松，篮球架，四只大喇叭。
+  大门两个方门垛，横梁上一颗红星，边上是传达室，窗台上摆着各家的牛奶瓶。

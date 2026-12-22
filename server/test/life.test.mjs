@@ -254,6 +254,8 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   R.loop([R.msg(pa, 2, { reroll: true })]);
   assert.equal(R.life().rolls.qing.rerollsLeft, before.rerollsLeft - 1);
   assert.ok(R.sent.some((m) => m.op === 3));
+  // 下面走的是老楼里那道门：把两个人都安在老楼（投胎可能落在别的几处，见 birth.test.mjs）
+  R.life().abode = { qing: "building", mei: "building" };
   R.loop([R.msg(pa, 2, { confirm: true }), R.msg(pb, 2, { confirm: true })]);
   assert.equal(R.life().phase, "life");
   assert.equal(R.sent.filter((m) => m.op === 1 && m.data.life.phase === "life").length, 2, "开局后重发快照");

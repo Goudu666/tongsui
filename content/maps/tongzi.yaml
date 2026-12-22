@@ -1,0 +1,70 @@
+# 筒子楼：清贫的那一档住这儿（docs/BIRTH.md 四等）。一条楼道串着十几户，一家一间，炉子摆在门口，水房和楼梯公用。
+# 左边青家、右边梅家，中间是三楼的楼道；没投胎到这儿的那一户是别人家。写法见 building.yaml 文件头。
+
+id: tongzi
+name: 筒子楼
+width: 3400
+home: true
+
+areas:
+  - { id: tongzi_qing, name: 青家, span: [ 0, 840 ], floor: 0, owner: qing }
+  - { id: tongzi_hall, name: 楼道, span: [ 840, 1760 ], floor: 0 }
+  - { id: tongzi_stair, name: 楼梯口, span: [ 1760, 2560 ], floor: 0 }
+  - { id: tongzi_mei, name: 梅家, span: [ 2560, 3400 ], floor: 0, owner: mei }
+
+exits:
+  - { id: to_street, at: 1960, to: street, arrive: 1140, label: 下楼出门 }
+
+spots:
+  - { id: tongzi_bed_qing, at: 130, area: tongzi_qing, actions: [ sleep ], owner: qing }
+  - { id: tongzi_desk_qing, at: 340, area: tongzi_qing, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: qing }
+  - { id: tongzi_kid_desk_qing, at: 430, area: tongzi_qing, actions: [ kid_homework ], owner: qing }
+  - { id: tongzi_table_qing, at: 570, area: tongzi_qing, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: qing }
+  - { id: tongzi_corner_qing, at: 680, area: tongzi_qing, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: qing }
+  - { id: tongzi_basin_qing, at: 778, area: tongzi_qing, actions: [ wash ], owner: qing }
+  - { id: tongzi_bed_mei, at: 3270, area: tongzi_mei, actions: [ sleep ], owner: mei }
+  - { id: tongzi_desk_mei, at: 3060, area: tongzi_mei, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: mei }
+  - { id: tongzi_kid_desk_mei, at: 2970, area: tongzi_mei, actions: [ kid_homework ], owner: mei }
+  - { id: tongzi_table_mei, at: 2830, area: tongzi_mei, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: mei }
+  - { id: tongzi_corner_mei, at: 2720, area: tongzi_mei, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: mei }
+  - { id: tongzi_basin_mei, at: 2622, area: tongzi_mei, actions: [ wash ], owner: mei }
+  - { id: tongzi_knock, at: 940, area: tongzi_hall, actions: [ knock ] }
+  - { id: tongzi_stove, at: 1180, area: tongzi_hall, actions: [ chat, coal ] }
+  # 水房：排着队接水，聊两句
+  - { id: tongzi_tap, at: 1560, area: tongzi_hall, actions: [ chat ] }
+  # 楼道里亮，孩子都搬小桌子出来写作业
+  - { id: tongzi_table, at: 1840, area: tongzi_stair, actions: [ study, read, chat, learn_brush ] }
+  - { id: tongzi_play, at: 2200, area: tongzi_stair, actions: [ play_alley, chat ] }
+  - { id: tongzi_knock_mei, at: 2460, area: tongzi_stair, actions: [ knock ] }
+
+npcs:
+  - id: tongzi_ayi
+    name: 炒菜的阿姨
+    at: 1060
+    slots: [ morning, evening ]
+    lines:
+      childhood:
+        - 躲开点儿，油锅崩人。
+        - 尝一口，咸不咸？
+      teen:
+        - 今天谁家炖肉，整层楼都知道。
+      young:
+        - 你家那只炉子还给你留着呢。
+      default:
+        - 现在家里都有厨房了，倒没人串味儿了。
+  - id: tongzi_uncle
+    name: 倒班回来的叔叔
+    at: 2330
+    slots: [ morning, evening ]
+    lines:
+      childhood:
+        - 小点儿声跑，叔叔刚下夜班。
+      teen:
+        - 写作业呢？灯泡暗，我给你换个亮的。
+      default:
+        - 一层楼十四户，走了九户了。
+
+art: |
+  一间十二平的屋子：角铁焊的上下铺，上铺码着箱子，绿漆墙裙，折叠圆桌，一墙奖状，一根日光灯管。
+  楼道里家家门口一只煤炉、一个小碗橱，墙上熏得发黄，头顶上拉着绳，晾着一溜衣裳。
+  当中是水房，一条水泥槽子六个龙头；边上是楼梯口，墙上一个红圈，里头写着三。

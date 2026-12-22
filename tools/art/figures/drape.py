@@ -12,6 +12,9 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 from scipy.spatial import cKDTree
 
 
+THREAD = []  # 画缝线的时候顺手记下线在哪儿（0~1），烘图时写进凹凸那一格的最亮一档，着色器认出来换成线的颜色
+
+
 def unit(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 

@@ -1,0 +1,640 @@
+extends RefCounted
+## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过。先摆关键姿势，再定什么时候到、怎么到。
+##   关键姿势（key pose）  每个姿势一眼认得出是谁、在干什么；一身只有一条动作线
+##   先后（overlap）      眼睛先到，头、胯、胸、肩、肘、手腕依次跟上（LAG）；没有哪一下是全身一起到的
+##   停顿（moving hold）  到位以后还慢慢往前送那么一点（CREEP），停住了也是活的
+## 姿势全按「脸朝右」写，朝左整个镜像。胳膊、脚的坐标以自己那边为准：x 正数永远是往外，左右手能互换着写。
+## 怎么来的、看过哪些资料：docs/MOTION.md「表演」
+
+## 每一处比胯晚多少秒动。负的是抢在前头
+const LAG := {"look": -0.09, "face": -0.03, "head": 0.03, "neck": 0.02, "hips": 0.0, "feet": 0.0, "spine": 0.03, "chest": 0.06, "cl": 0.07, "arm": 0.08, "grip": 0.10, "wrist": 0.15}
+const CREEP := 0.07        ## 到位以后还剩这么一成不到，用一秒多慢慢送完
+const FACE := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "blink", "flush", "smirk", "puff"]
+const MID := ["hips", "spine", "chest", "neck", "head"]
+
+## 胳膊的常用摆法（x 往外、y 往上、z 往前）
+const HANG := {"sh": Vector3(0.06, 0.10, 0.13), "el": Vector3(-0.38, 0, -0.05), "hand": Vector3(-0.10, -0.25, -0.05), "grip": "relax"}
+
+
+## 一出戏：[[第几秒开始, 花多久, 姿势名, 缓动], …]，第一行是起手的姿势。
+## 缓动：snap 一下就到、慢慢停；back 冲过头再回来；ease 慢起慢停；in 越来越快（预备往下沉用）
+const PLAYS := {
+	"qing_idle": [[0.0, 0.0, "slouch", "ease"], [4.2, 0.55, "fringe", "ease"], [6.6, 0.45, "slouch", "snap"], [10.5, 0.8, "street", "ease"], [14.0, 0.7, "slouch", "ease"]],
+	"mei_idle": [[0.0, 0.0, "pop", "ease"], [3.8, 0.50, "tuck", "ease"], [6.0, 0.45, "pop", "snap"], [9.2, 0.65, "peek", "back"], [13.2, 0.7, "pop", "ease"]],
+	"qing_wave": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.13, "yo_down", "in"], [0.13, 0.17, "yo", "back"], [0.62, 0.12, "yo_flick", "snap"]],
+	"mei_wave": [[0.0, 0.0, "pop", "ease"], [0.0, 0.15, "hi_down", "in"], [0.15, 0.20, "hi", "back"]],
+	"qing_joy": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.16, "yes_down", "in"], [0.18, 0.13, "yes", "back"]],
+	"mei_joy": [[0.0, 0.0, "pop", "ease"], [0.0, 0.16, "hop_down", "in"], [0.17, 0.14, "hop", "snap"], [0.46, 0.10, "hop_land", "snap"], [0.58, 0.22, "hop_end", "back"]],
+	"qing_laugh": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.14, "ha_in", "in"], [0.15, 0.22, "ha", "back"]],
+	"mei_laugh": [[0.0, 0.0, "pop", "ease"], [0.0, 0.16, "ha_in", "in"], [0.17, 0.22, "ha", "back"]],
+	"qing_mad": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.16, "mad_in", "in"], [0.18, 0.16, "mad", "snap"]],
+	"mei_mad": [[0.0, 0.0, "pop", "ease"], [0.0, 0.18, "mad_in", "in"], [0.20, 0.20, "mad", "back"]],
+	"qing_sad": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.22, "sigh", "ease"], [0.22, 0.55, "sad", "ease"]],
+	"mei_sad": [[0.0, 0.0, "pop", "ease"], [0.0, 0.22, "sigh", "ease"], [0.22, 0.55, "sad", "ease"]],
+	"qing_shy": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.12, "shy_in", "in"], [0.13, 0.26, "shy", "back"]],
+	"mei_shy": [[0.0, 0.0, "pop", "ease"], [0.0, 0.12, "shy_in", "in"], [0.13, 0.26, "shy", "back"]],
+	# 聊天：前半截自己说，后半截听。对门的钟错开半圈，两个人一递一句
+	"qing_talk": [[0.0, 0.0, "slouch", "ease"], [0.15, 0.30, "say_open", "back"], [1.75, 0.28, "say_far", "ease"], [3.3, 0.40, "slouch", "ease"], [5.6, 0.35, "hear", "ease"], [7.2, 0.45, "slouch", "ease"]],
+	"mei_talk": [[0.0, 0.0, "pop", "ease"], [0.10, 0.28, "say_two", "back"], [1.60, 0.26, "say_point", "back"], [2.9, 0.30, "say_two", "ease"], [3.8, 0.40, "hear", "ease"], [6.9, 0.45, "pop", "ease"]],
+}
+const LONG := {"qing_idle": 16.0, "mei_idle": 15.0, "qing_talk": 8.0, "mei_talk": 8.0}
+
+var f: Node3D
+var _keys: Dictionary = {}
+
+
+static func knows(role: String, stage: String, what: String) -> bool:
+	return stage == "young" and PLAYS.has("%s_%s" % [role, what])
+
+
+func _init(figure: Node3D) -> void:
+	f = figure
+
+
+## 把 what 演到第 t 秒，写进姿势 p
+func play(p: Dictionary, what: String, t: float, dir: int) -> void:
+	var play_: Array = PLAYS["%s_%s" % [f.role, what]]
+	if LONG.has("%s_%s" % [f.role, what]):
+		t = fmod(t, float(LONG["%s_%s" % [f.role, what]]))
+	var used: Array = []
+	for row: Array in play_:
+		# 更早的姿势早就走完了，从最近还没走完的那一个接着算
+		if row[0] <= t + 0.1 and t - float(row[0]) - float(row[1]) > 2.6:
+			used.clear()
+		used.append([row[0], row[1], _key(row[2]), row[3]])
+	_mid(p, used, t, dir)
+	_feet(p, used, t, dir)
+	for n: String in ["l", "r"]:
+		_arm(p, used, t, dir, n)
+	_face(p, used, t, dir)
+	call("_live_" + what, p, t, dir)
+
+
+## 走到几成了
+static func _ease(kind: String, since: float, dur: float) -> float:
+	if since <= 0.0:
+		return 0.0
+	var u := clampf(since / maxf(dur, 0.001), 0.0, 1.0)
+	match kind:
+		"in":
+			return u * u * (2.0 - u)
+		"back":
+			var q := u - 1.0
+			u = 1.0 + 2.5 * q * q * q + 1.5 * q * q
+		"snap":
+			u = 1.0 - pow(1.0 - u, 3.0)
+		_:
+			u = u * u * (3.0 - 2.0 * u)
+	return u * (1.0 - CREEP) + CREEP * (1.0 - exp(-maxf(0.0, since - dur * 0.6) / 0.8))
+
+
+## 一处的数，从头到尾一个姿势接一个姿势地走过去。late：比胯晚多少
+func _run(used: Array, t: float, late: float, get_: Callable) -> Variant:
+	var v: Variant = get_.call(used[0][2])
+	for i in range(1, used.size()):
+		var e := _ease(used[i][3], t - late - float(used[i][0]), used[i][1])
+		if e == 0.0:
+			break
+		v = v + (get_.call(used[i][2]) - v) * e
+	return v
+
+
+func _mid(p: Dictionary, used: Array, t: float, dir: int) -> void:
+	for k: String in MID:
+		var v: Vector3 = _run(used, t, LAG[k], func(q: Dictionary) -> Vector3: return q.get(k, Vector3.ZERO))
+		f._add(p, k, Vector3(v.x, v.y * dir, v.z * dir))
+	p.x = float(p.get("x", 0.0)) + dir * f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("x", 0.0)))
+	p.z = float(p.get("z", 0.0)) + f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("z", 0.03)))
+
+
+## 脚：挪窝要先提起来再放下，不在地上拖
+func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
+	var feet: Array = []
+	var hh: float = f._spec.hip_half
+	var H: float = f.height
+	for n: String in ["l", "r"]:
+		var side := 1.0 if n == "l" else -1.0
+		var from: Array = _foot(used[0][2], n, dir)
+		for i in range(1, used.size()):
+			var to: Array = _foot(used[i][2], n, dir)
+			var was: Dictionary = used[i - 1][2]
+			var dur := float(used[i][1])
+			var since := t - float(used[i][0])
+			if not _aloft(was) and not _aloft(used[i][2]):
+				# 两只脚都要挪：没压着重量的那只先走，踩实了另一只才提；一起提就成了蹦
+				var free := "l" if float(was.get("x", 0.0)) <= 0.0 else "r"
+				dur = maxf(dur, 0.16) * 0.62
+				if _side(n, dir) != free:
+					since -= dur
+			var e := _ease(used[i][3], since, dur)
+			if e == 0.0:
+				break
+			var gap := Vector2(float(to[0]) - float(from[0]), float(to[2]) - float(from[2])).length()
+			var u := clampf(since / maxf(dur, 0.001), 0.0, 1.0)
+			var now: Array = []
+			for c in 5:
+				now.append(lerpf(from[c], to[c], e))
+			if maxf(from[1], to[1]) < 0.005:
+				now[1] += 4.0 * u * (1.0 - u) * clampf(gap * 0.30, 0.0, 0.035)
+			from = now
+		feet.append([side, Vector3(side * from[0] * hh, from[1] * H, from[2] * H), from[3], from[4]])
+	var drop: float = _run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("drop", 0.0))
+	if f._turn_u >= 0.0:
+		# 原地转身：身子先沉一下，两只脚一前一后倒过去
+		drop += 0.035 * sin(PI * f._turn_u)
+		for i in 2:
+			var u := clampf(f._turn_u * 1.7 - (0.0 if (i == 0) == (dir > 0) else 0.7), 0.0, 1.0)
+			feet[i][1].y += 4.0 * u * (1.0 - u) * 0.040 * H
+			feet[i][2] += 4.0 * u * (1.0 - u) * 0.35
+	f._plant(p, feet, 0.996, maxf(0.0, drop) * (f._spec.thigh + f._spec.shin))
+
+
+## 这个姿势有没有脚是离地的（蹦起来、翘着后脚）
+static func _aloft(q: Dictionary) -> bool:
+	return maxf(q.ft_l[1], q.ft_r[1]) > 0.005
+
+
+## [往外几个半胯宽, 离地, 往前（身高的几分之几）, 脚跟抬几弧度, 脚尖撇几弧度]
+func _foot(q: Dictionary, n: String, dir: int) -> Array:
+	return q["ft_" + _side(n, dir)]
+
+
+## 镜像以后，左边演的是右边的戏
+static func _side(n: String, dir: int) -> String:
+	return n if dir > 0 else ("r" if n == "l" else "l")
+
+
+func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
+	var sg := 1.0 if n == "l" else -1.0
+	var a := _side(n, dir)
+	var late: float = LAG.arm
+	var flip := Vector3(1, sg, sg)
+	for k: Array in [["sh_", "sh", late], ["el_", "el", late + 0.03], ["hand_", "hand", LAG.wrist]]:
+		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return q["arm_" + a].get(k[1], HANG[k[1]]))
+		p[k[0] + n] = v * flip
+	var cl: Vector3 = _run(used, t, LAG.cl, func(q: Dictionary) -> Vector3: return q.get("cl_" + a, Vector3.ZERO))
+	f._add(p, "cl_" + n, cl * flip)
+	# 要够东西的手：两头都是够，就在两点之间走一条弧；一头是垂着，就把够的劲慢慢加上、退掉
+	var now := {}
+	var w := 0.0
+	for i in used.size():
+		var arm: Dictionary = used[i][2]["arm_" + a]
+		var since := t - late - float(used[i][0])
+		var e := 1.0 if i == 0 else _ease(used[i][3], since, used[i][1])
+		if e == 0.0:
+			break
+		if not arm.has("at"):
+			w = lerpf(w, 0.0, clampf(e, 0.0, 1.0))
+			continue
+		var to := _reach(arm, sg)
+		if w < 0.02 or now.is_empty():
+			now = to
+		else:
+			var u := clampf(since / maxf(float(used[i][1]), 0.001), 0.0, 1.0)
+			var gap: float = (to.at as Vector3).distance_to(now.at)
+			for k: String in to:
+				now[k] = (now[k] as Vector3).lerp(to[k], e)
+			now.at += Vector3(sg * 0.6, 0.0, 0.8) * 4.0 * u * (1.0 - u) * minf(gap * 0.22, 0.09)
+		w = lerpf(w, 1.0, clampf(e, 0.0, 1.0))
+	if w > 0.001 and not now.is_empty():
+		for k: String in now:
+			p["ik_%s_%s" % [k, n]] = now[k]
+		p["w_" + n] = w
+	for i in range(used.size() - 1, -1, -1):
+		if i == 0 or _ease(used[i][3], t - float(LAG.grip) - float(used[i][0]), used[i][1]) > 0.35:
+			p["grip_" + n] = used[i][2]["arm_" + a].get("grip", "relax")
+			break
+
+
+func _reach(arm: Dictionary, sg: float) -> Dictionary:
+	var m := Vector3(sg, 1, 1)
+	var at: Vector3 = f.call("_on_" + str(arm.on), (arm.at as Vector3) * m)
+	var of: Vector3 = f.hand_at(arm.get("point", "palm"))
+	return {"at": at, "fd": ((arm.fd as Vector3) * m).normalized(), "pn": ((arm.pn as Vector3) * m).normalized(), "pl": ((arm.pl as Vector3) * m).normalized(),
+		"of": Vector3(of.x * -sg, of.y, of.z) * float(f._spec.hand)}
+
+
+func _face(p: Dictionary, used: Array, t: float, dir: int) -> void:
+	for k: String in FACE:
+		p[k] = _run(used, t, LAG.face if k.begins_with("brow") else LAG.face + 0.05, func(q: Dictionary) -> float: return q.face.get(k, 0.0))
+	p.smirk = float(p.smirk) * dir
+	var l: Vector2 = _run(used, t, LAG.look, func(q: Dictionary) -> Vector2: return q.get("look", Vector2.ZERO))
+	p.look = Vector2(l.x * dir, l.y)
+
+
+# ======================================================================
+# 停住时还在动的那一层
+# ======================================================================
+
+func _live_idle(p: Dictionary, t: float, dir: int) -> void:
+	var s := sin(f._t * 0.9 + f._seed)
+	f._add(p, "hips", Vector3(0, 0, 0.010 * s))
+	f._add(p, "spine", Vector3(0, 0.012 * s, -0.012 * s))
+	f._add(p, "head", Vector3(0.010 * sin(f._t * 0.6), 0.015 * sin(f._t * 0.43 + 1.0), 0))
+	var n := _side("r", dir)
+	if f.role == "qing" and t > 4.9 and t < 6.6 and p.has("ik_at_" + n):
+		# 捻刘海：两个指头搓两下
+		p["ik_at_" + n] += Vector3(0.006 * sin(t * 11.0), 0.004 * cos(t * 11.0), 0) * float(f.height)
+	if f.role == "mei" and t > 9.8 and t < 13.2:
+		# 背着手，脚跟踮两下
+		p.y = float(p.y) + 0.006 * f.height * maxf(0.0, sin((t - 9.8) * 3.7))
+
+
+func _live_wave(p: Dictionary, t: float, dir: int) -> void:
+	var n := _side("r", dir)
+	var sg := 1.0 if n == "l" else -1.0
+	if f.role == "mei":
+		# 前臂从肘上甩，手腕慢半拍；越甩越小
+		var on := smoothstep(0.24, 0.36, t) * (1.0 - 0.5 * smoothstep(0.7, 1.5, t))
+		p["el_" + n] += Vector3(0, 0, sg * 0.34 * on * sin((t - 0.30) * 14.0))
+		p["hand_" + n] += Vector3(0, 0, -sg * 0.42 * on * sin((t - 0.30) * 14.0 - 1.0))
+		f._add(p, "head", Vector3(0, 0, 0.03 * dir * on * sin((t - 0.30) * 14.0 - 0.6)))
+
+
+func _live_joy(p: Dictionary, t: float, _dir: int) -> void:
+	# 笑出声：肩膀和胸口一抖一抖，越抖越轻
+	var on := smoothstep(0.45, 0.7, t) * exp(-maxf(0.0, t - 0.7) * 0.7)
+	_shake(p, t, on * 0.7)
+
+
+func _live_laugh(p: Dictionary, t: float, _dir: int) -> void:
+	_shake(p, t, smoothstep(0.25, 0.4, t) * (1.0 - 0.6 * smoothstep(1.2, 2.4, t)))
+
+
+func _live_mad(p: Dictionary, t: float, dir: int) -> void:
+	if f.role == "mei":
+		# 脚尖点地，不耐烦
+		var tap := maxf(0.0, sin((t - 0.6) * 11.0)) * smoothstep(0.6, 0.7, t)
+		p["ft_" + _side("l", dir)] = (p.get("ft_" + _side("l", dir), Vector3.ZERO) as Vector3) + Vector3(-0.30 * tap, 0, 0)
+
+
+func _live_sad(_p: Dictionary, _t: float, _dir: int) -> void:
+	pass
+
+
+func _live_shy(p: Dictionary, t: float, dir: int) -> void:
+	var n := _side("r", dir)
+	if f.role == "qing" and p.has("ik_at_" + n):
+		p["ik_at_" + n] += Vector3(0, 0.008 * f.height * sin(t * 13.0) * smoothstep(0.35, 0.5, t), 0)   # 搓后脖颈
+
+
+## 说话：手和头跟着字的轻重点下去，嘴一个字一个字地动；听着就偶尔点点头
+func _live_talk(p: Dictionary, t: float, dir: int) -> void:
+	var mine := smoothstep(0.1, 0.25, t) * (1.0 - smoothstep(3.3, 3.6, t))
+	var beat := pow(maxf(0.0, sin(t * 5.2)), 2.0) * mine
+	# 看着说话的人，不是看着镜头；想词儿的时候眼睛才挪开
+	f._add(p, "neck", Vector3(0, 0.14 * dir, 0))
+	f._add(p, "head", Vector3(0, 0.12 * dir, 0))
+	p.look = Vector2(p.look.x + 0.42 * dir, p.look.y)
+	f._add(p, "head", Vector3(0.055 * beat, 0, 0.02 * dir * sin(t * 1.9) * mine))
+	f._add(p, "chest", Vector3(0.022 * beat, 0, 0))
+	for n: String in ["l", "r"]:
+		if p.has("ik_at_" + n) and str(p.get("grip_" + n, "")) in ["cup", "point"]:
+			p["ik_at_" + n] += Vector3(0, -0.018 * f.height * beat, 0.010 * f.height * beat)
+	var nod := (smoothstep(4.6, 4.7, t) - smoothstep(5.2, 5.3, t)) * absf(sin((t - 4.6) * 9.0))
+	f._add(p, "head", Vector3(0.10 * nod, 0, 0))
+	var syl := absf(sin(f._t * 9.2)) * (0.45 + 0.55 * absf(sin(f._t * 2.7 + 0.6)))
+	p.open = maxf(float(p.open), 0.45 * syl * mine)
+	p.round = 0.55 * smoothstep(0.55, 0.9, sin(f._t * 3.9)) * mine
+	p.brow_up = clampf(float(p.brow_up) + 0.45 * beat + 0.3 * nod, 0.0, 1.0)
+
+
+func _shake(p: Dictionary, t: float, k: float) -> void:
+	var s := sin(t * 25.0)
+	f._add(p, "chest", Vector3(0.030 * k * s, 0, 0))
+	f._add(p, "head", Vector3(-0.022 * k * sin(t * 25.0 - 0.9), 0, 0))
+	f._add(p, "cl_l", Vector3(0, 0, 0.055 * k * s))
+	f._add(p, "cl_r", Vector3(0, 0, -0.055 * k * s))
+	p.open = clampf(float(p.open) + 0.16 * k * s, 0.0, 1.0)
+
+
+# ======================================================================
+# 关键姿势
+# ======================================================================
+
+func _key(name: String) -> Dictionary:
+	if not _keys.has(name):
+		_keys[name] = call("_%s_%s" % [f.role, name])
+	return _keys[name]
+
+
+## 在另一个姿势上改几处
+func _from(name: String, change: Dictionary) -> Dictionary:
+	var q := _key(name).duplicate(true)
+	q.merge(change, true)
+	return q
+
+
+func _pocket() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return {"on": "hips", "at": Vector3(hip * 0.84, 0.012 * f.height, hip * 0.34), "fd": Vector3(-0.45, -1.0, 0.05), "pn": Vector3(-1, 0, -0.1), "pl": Vector3(0.85, -0.1, -1.0), "point": "wrist", "grip": "drape"}
+
+
+func _hip_hand() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return {"on": "hips", "at": Vector3(hip * 1.06 + 0.004, 0.080 * f.height, hip * 0.05), "fd": Vector3(-0.35, -0.42, 0.85), "pn": Vector3(-1, -0.25, -0.2), "pl": Vector3(1, 0.05, -0.55), "point": "palm", "grip": "drape"}
+
+
+## 小满：两手插兜，胯往前送，背松着弯，头低一点、歪一点，眼睛从刘海底下看人。一条反 C 线
+func _qing_slouch() -> Dictionary:
+	return {
+		"hips": Vector3(-0.07, 0.10, -0.115), "spine": Vector3(-0.09, -0.02, 0.10), "chest": Vector3(0.17, -0.12, 0.10), "neck": Vector3(0.06, -0.10, -0.05), "head": Vector3(0.07, -0.14, -0.10),
+		"x": -0.022, "z": 0.052, "ft_r": [0.34, 0.0, -0.012, 0.0, 0.16], "ft_l": [1.30, 0.0, 0.075, 0.0, 0.52],
+		"cl_l": Vector3(0, -0.10, 0.05), "cl_r": Vector3(0, -0.10, 0.11), "arm_l": _pocket(), "arm_r": _pocket(),
+		"face": {"smile": 0.10, "smirk": 0.25, "brow_up": 0.05, "squint": 0.12}, "look": Vector2(-0.22, 0.12)}
+
+
+## 捻刘海：近处那只手从兜里抽出来，头迎过去，眼睛往上瞟自己的头发
+func _qing_fringe() -> Dictionary:
+	return _from("slouch", {
+		"chest": Vector3(0.10, -0.06, 0.13), "neck": Vector3(0.04, -0.06, -0.08), "head": Vector3(0.10, -0.06, -0.15),
+		"cl_r": Vector3(0, -0.12, 0.16), "arm_r": {"on": "head", "at": Vector3(0.22, 0.42, 1.12), "fd": Vector3(-0.45, 0.72, -0.35), "pn": Vector3(-0.35, -0.25, -0.9), "pl": Vector3(1.0, -0.75, 0.15), "point": "pinch", "grip": "pinch"},
+		"face": {"smile": 0.05, "brow_up": 0.35, "squint": 0.0, "smirk": 0.1}, "look": Vector2(-0.12, 0.55)})
+
+
+## 望街那头：重心倒到另一条腿，头转过去，下巴抬起来
+func _qing_street() -> Dictionary:
+	return _from("slouch", {
+		"hips": Vector3(-0.05, -0.02, 0.09), "spine": Vector3(-0.07, 0.06, -0.08), "chest": Vector3(0.10, 0.10, -0.08), "neck": Vector3(-0.02, 0.22, 0.03), "head": Vector3(-0.05, 0.26, 0.07),
+		"x": 0.020, "z": 0.045, "ft_r": [1.05, 0.0, 0.030, 0.06, 0.42], "ft_l": [0.62, 0.0, 0.0, 0.0, 0.26],
+		"face": {"smile": 0.05, "brow_up": 0.15, "squint": 0.30}, "look": Vector2(0.30, 0.10)})
+
+
+## 打招呼：先沉一下，手从兜里抽出来，再往上一扬，停在太阳穴边；下巴跟着一挑
+func _qing_yo_down() -> Dictionary:
+	return _from("slouch", {
+		"drop": 0.030, "chest": Vector3(0.24, -0.16, 0.10), "neck": Vector3(0.10, -0.10, 0.0), "head": Vector3(0.12, -0.12, -0.02),
+		"arm_r": {"on": "hips", "at": Vector3(0.115, 0.10, 0.10), "fd": Vector3(-0.3, -0.5, 0.8), "pn": Vector3(-1, 0, 0), "pl": Vector3(0.9, -0.2, -1.0), "point": "palm", "grip": "relax"},
+		"face": {"smile": 0.15, "brow_up": 0.1}, "look": Vector2(-0.26, 0.10)})
+
+
+func _qing_yo() -> Dictionary:
+	return _from("slouch", {
+		"hips": Vector3(-0.08, 0.10, -0.14), "spine": Vector3(-0.09, -0.02, 0.10), "chest": Vector3(0.06, -0.14, 0.11), "neck": Vector3(-0.06, -0.12, -0.06), "head": Vector3(-0.08, -0.16, -0.12),
+		"cl_r": Vector3(0, -0.06, 0.20), "arm_r": {"on": "head", "at": Vector3(1.75, 0.10, 0.95), "fd": Vector3(0.12, 0.98, 0.10), "pn": Vector3(-0.35, 0.0, 1.0), "pl": Vector3(0.9, -1.0, 0.0), "point": "palm", "grip": "two"},
+		"face": {"smile": 0.45, "smirk": 0.6, "brow_up": 0.55, "open": 0.10}, "look": Vector2(-0.28, 0.02)})
+
+
+func _qing_yo_flick() -> Dictionary:
+	return _from("yo", {
+		"head": Vector3(-0.04, -0.16, -0.16),
+		"arm_r": {"on": "head", "at": Vector3(2.15, 0.30, 1.15), "fd": Vector3(0.42, 0.86, 0.30), "pn": Vector3(-0.35, -0.2, 1.0), "pl": Vector3(0.9, -1.0, 0.0), "point": "palm", "grip": "two"},
+		"face": {"smile": 0.55, "smirk": 0.7, "brow_up": 0.30, "squint": 0.25}})
+
+
+## 高兴：攥着拳头往下一拽，「成了」
+func _qing_yes_down() -> Dictionary:
+	return _from("slouch", {
+		"drop": 0.05, "spine": Vector3(-0.02, 0.06, 0.05), "chest": Vector3(0.10, 0.16, 0.05), "neck": Vector3(-0.02, -0.12, 0), "head": Vector3(0.0, -0.16, 0),
+		"arm_r": {"on": "chest", "at": Vector3(0.19, 0.27, 0.22), "fd": Vector3(-0.1, 1.0, 0.1), "pn": Vector3(-0.3, 0.1, -1.0), "pl": Vector3(0.8, -1.0, 0.1), "point": "grip", "grip": "fist"},
+		"face": {"smile": 0.3, "brow_up": 0.6, "wide": 0.5, "open": 0.2}, "look": Vector2(-0.24, 0.05)})
+
+
+func _qing_yes() -> Dictionary:
+	return _from("slouch", {
+		"drop": 0.075, "hips": Vector3(0.05, 0.16, -0.10), "spine": Vector3(0.10, -0.08, 0.10), "chest": Vector3(0.12, -0.26, 0.14), "neck": Vector3(-0.06, 0.02, -0.06), "head": Vector3(-0.06, 0.0, -0.10),
+		"z": 0.020, "ft_r": [0.75, 0.0, -0.060, 0.12, 0.34], "ft_l": [1.35, 0.0, 0.105, 0.0, 0.40],
+		"cl_r": Vector3(0, 0.12, 0.05), "arm_r": {"on": "chest", "at": Vector3(0.205, 0.055, 0.20), "fd": Vector3(-0.10, 0.98, 0.12), "pn": Vector3(-0.55, 0.1, -0.85), "pl": Vector3(0.55, -1.0, -0.2), "point": "grip", "grip": "fist"},
+		"face": {"smile": 1.0, "open": 0.55, "happy": 0.55, "brow_up": 0.3, "smirk": 0.2}, "look": Vector2(-0.30, 0.05)})
+
+
+## 笑：偏过头去，手背挡着嘴，肩膀直抖
+func _qing_ha_in() -> Dictionary:
+	return _from("slouch", {"chest": Vector3(0.04, -0.08, 0.08), "neck": Vector3(-0.04, -0.06, 0), "head": Vector3(-0.06, -0.10, 0.02),
+		"face": {"smile": 0.35, "brow_up": 0.5, "wide": 0.3, "open": 0.12}})
+
+
+func _qing_ha() -> Dictionary:
+	return _from("slouch", {
+		"spine": Vector3(0.02, 0.04, 0.08), "chest": Vector3(0.22, 0.00, 0.08), "neck": Vector3(0.06, 0.02, 0.04), "head": Vector3(0.06, 0.06, 0.13),
+		"cl_r": Vector3(0, -0.14, 0.14), "arm_r": {"on": "head", "at": Vector3(0.22, -1.02, 1.42), "fd": Vector3(-0.66, 0.74, 0.0), "pn": Vector3(-0.15, 0.1, -1.0), "pl": Vector3(0.8, -1.0, 0.15), "point": "palm", "grip": "hold"},
+		"face": {"smile": 0.95, "open": 0.40, "happy": 0.95, "brow_up": 0.35}, "look": Vector2(0.05, -0.15)})
+
+
+## 生气：不吵，把脸别开，下巴收紧，眼睛斜着扫回来
+func _qing_mad_in() -> Dictionary:
+	return _from("slouch", {"chest": Vector3(0.06, -0.14, 0.08), "neck": Vector3(-0.04, -0.14, 0), "head": Vector3(-0.02, -0.20, -0.02), "cl_l": Vector3(0, -0.04, 0.14), "cl_r": Vector3(0, -0.04, 0.16),
+		"face": {"smile": -0.2, "brow_knit": 0.7, "wide": 0.35}})
+
+
+func _qing_mad() -> Dictionary:
+	return _from("slouch", {
+		"hips": Vector3(-0.04, 0.16, -0.09), "spine": Vector3(-0.05, 0.10, 0.07), "chest": Vector3(0.12, 0.04, 0.06), "neck": Vector3(0.04, -0.02, 0.02), "head": Vector3(0.10, -0.03, 0.08),
+		"ft_r": [0.55, 0.0, -0.02, 0.0, 0.22], "ft_l": [1.20, 0.0, 0.04, 0.0, 0.40], "cl_l": Vector3(0, -0.06, 0.15), "cl_r": Vector3(0, -0.06, 0.15),
+		"face": {"smile": -0.45, "brow_knit": 1.0, "squint": 0.40, "smirk": -0.3}, "look": Vector2(-0.62, 0.05)})
+
+
+## 难过：先提一口气，再从肩膀开始往下塌，手还插着兜；头最后低下去
+func _qing_sigh() -> Dictionary:
+	return _from("slouch", {"spine": Vector3(-0.12, 0, 0.08), "chest": Vector3(0.02, -0.06, 0.06), "neck": Vector3(-0.02, -0.06, 0), "head": Vector3(-0.04, -0.08, -0.03), "cl_l": Vector3(0, 0, 0.20), "cl_r": Vector3(0, 0, 0.20),
+		"face": {"smile": -0.3, "brow_up": 0.4, "brow_knit": 0.2, "open": 0.10}, "look": Vector2(0.05, 0.15)})
+
+
+func _qing_sad() -> Dictionary:
+	return _from("slouch", {
+		"spine": Vector3(-0.02, 0.02, 0.07), "chest": Vector3(0.30, 0.02, 0.06), "neck": Vector3(0.08, 0.00, 0.05), "head": Vector3(0.06, 0.00, 0.12), "z": 0.040, "drop": 0.010,
+		"cl_l": Vector3(0, -0.20, -0.10), "cl_r": Vector3(0, -0.20, -0.08), "face": {"smile": -0.75, "brow_up": 0.7, "brow_knit": 0.25, "blink": 0.12}, "look": Vector2(0.12, -0.60)})
+
+
+## 不好意思：手绕到后脖颈搓着，肩膀耸起来，脸扭开，嘴角压不住
+func _qing_shy_in() -> Dictionary:
+	return _from("slouch", {"drop": 0.02, "head": Vector3(-0.03, -0.16, 0), "cl_l": Vector3(0, 0, 0.16), "cl_r": Vector3(0, 0, 0.16), "face": {"wide": 0.7, "brow_up": 0.8, "open": 0.12, "flush": 0.3}, "look": Vector2(-0.26, 0.05)})
+
+
+func _qing_shy() -> Dictionary:
+	return _from("slouch", {
+		"spine": Vector3(-0.07, 0.03, 0.10), "chest": Vector3(0.14, 0.02, 0.12), "neck": Vector3(0.10, 0.04, 0.06), "head": Vector3(0.12, 0.08, 0.13), "cl_l": Vector3(0, -0.06, 0.14), "cl_r": Vector3(0, 0.04, 0.22),
+		"arm_r": {"on": "head", "at": Vector3(0.40, -0.55, -0.92), "fd": Vector3(-0.70, 0.40, -0.35), "pn": Vector3(-0.1, 0.0, 1.0), "pl": Vector3(1.0, 0.35, 0.35), "point": "palm", "grip": "drape"},
+		"face": {"smile": 0.55, "smirk": 0.4, "brow_up": 0.55, "brow_knit": 0.10, "flush": 1.0}, "look": Vector2(0.55, -0.20)})
+
+
+## 说：一只手从兜里掏出来摊开；再往旁边一比画。另一只手一直插着，话不多的人手也不多
+func _qing_say_open() -> Dictionary:
+	return _from("slouch", {
+		"chest": Vector3(0.14, -0.16, 0.11), "head": Vector3(0.03, -0.12, -0.13),
+		"arm_r": {"on": "chest", "at": Vector3(0.250, -0.125, 0.225), "fd": Vector3(0.42, 0.25, 0.88), "pn": Vector3(-0.25, 0.95, -0.1), "pl": Vector3(0.7, -1.0, -0.5), "point": "palm", "grip": "cup"},
+		"face": {"smile": 0.25, "smirk": 0.3, "brow_up": 0.25}, "look": Vector2(-0.20, 0.06)})
+
+
+func _qing_say_far() -> Dictionary:
+	return _from("say_open", {
+		"chest": Vector3(0.12, -0.02, 0.10), "neck": Vector3(0.03, 0.02, -0.03), "head": Vector3(0.0, 0.02, -0.07),
+		"arm_r": {"on": "chest", "at": Vector3(0.290, 0.010, 0.170), "fd": Vector3(0.55, 0.72, 0.40), "pn": Vector3(-0.45, 0.25, 0.85), "pl": Vector3(0.8, -1.0, -0.3), "point": "palm", "grip": "relax"},
+		"face": {"smile": 0.10, "brow_up": 0.45, "squint": 0.15}, "look": Vector2(0.20, 0.25)})
+
+
+## 听：头往说话的人那边一歪，眼睛带笑
+func _qing_hear() -> Dictionary:
+	return _from("slouch", {"chest": Vector3(0.18, -0.04, 0.08), "neck": Vector3(0.05, -0.02, -0.07), "head": Vector3(0.05, 0.0, -0.17), "face": {"smile": 0.50, "smirk": 0.4, "brow_up": 0.25, "squint": 0.2}})
+
+
+## 阿蘅：胯顶到一边，前头那条腿搭过来点着脚尖，一只手叉腰，头往另一边歪。一条 S 线
+func _mei_pop() -> Dictionary:
+	return {
+		"hips": Vector3(0.02, 0.14, -0.19), "spine": Vector3(-0.09, -0.04, 0.17), "chest": Vector3(-0.05, -0.16, 0.13), "neck": Vector3(0.03, -0.12, -0.05), "head": Vector3(-0.02, -0.16, -0.13),
+		"x": -0.036, "z": 0.030, "ft_r": [0.22, 0.0, -0.012, 0.0, 0.14], "ft_l": [-0.05, 0.0, 0.092, 0.20, 0.30],
+		"cl_l": Vector3(0, 0.02, -0.05), "cl_r": Vector3(0, 0.04, 0.10), "arm_r": _hip_hand(),
+		"arm_l": {"sh": Vector3(0.16, 0.10, 0.20), "el": Vector3(-0.46, 0, -0.04), "hand": Vector3(-0.22, -0.35, 0.22), "grip": "soft"},
+		"face": {"smile": 0.45, "brow_up": 0.12, "smirk": -0.15}, "look": Vector2(-0.24, 0.04)}
+
+
+## 别头发：远处那只手顺着鬓角往耳后带，头往手那边让，眼睛垂下去
+func _mei_tuck() -> Dictionary:
+	return _from("pop", {
+		"spine": Vector3(-0.05, -0.04, 0.13), "chest": Vector3(-0.02, -0.10, 0.08), "neck": Vector3(0.08, -0.06, 0.02), "head": Vector3(0.09, -0.06, 0.14),
+		"cl_l": Vector3(0, -0.02, 0.16), "arm_l": {"on": "head", "at": Vector3(0.92, -0.10, 0.12), "fd": Vector3(-0.30, 0.62, -0.72), "pn": Vector3(-0.9, 0.0, -0.3), "pl": Vector3(0.8, -1.0, 0.35), "point": "tips", "grip": "drape"},
+		"face": {"smile": 0.35, "blink": 0.15}, "look": Vector2(0.10, -0.40)})
+
+
+## 背着手探头：上身往前倾，从下往上看人，笑
+func _mei_peek() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	var H: float = f.height
+	var back := {"on": "hips", "at": Vector3(0.010 * H, 0.000 * H, -(hip + 0.034 * H)), "fd": Vector3(-0.45, -0.85, 0.05), "pn": Vector3(-0.3, 0.1, -1.0), "pl": Vector3(0.8, 0.0, -0.8), "point": "palm", "grip": "hold"}
+	return {
+		"hips": Vector3(0.20, 0.06, 0.10), "spine": Vector3(0.10, -0.04, -0.08), "chest": Vector3(0.02, -0.12, -0.10), "neck": Vector3(-0.12, -0.10, 0.04), "head": Vector3(-0.14, -0.14, 0.17),
+		"x": 0.020, "z": -0.010, "ft_r": [0.45, 0.0, 0.055, 0.10, -0.08], "ft_l": [0.30, 0.0, -0.010, 0.0, 0.10],
+		"cl_l": Vector3(0, 0.12, 0.02), "cl_r": Vector3(0, 0.12, 0.02), "arm_l": back, "arm_r": back.duplicate(),
+		"face": {"smile": 0.75, "brow_up": 0.45, "happy": 0.15}, "look": Vector2(-0.26, 0.10)}
+
+
+## 打招呼：先缩一下蓄着劲，再整个人往上蹿，胳膊举过头，后脚翘起来
+func _mei_hi_down() -> Dictionary:
+	return _from("pop", {
+		"drop": 0.055, "hips": Vector3(0.05, 0.10, -0.08), "spine": Vector3(0.06, -0.02, 0.05), "chest": Vector3(0.10, -0.10, 0.04), "neck": Vector3(0.02, -0.10, 0), "head": Vector3(-0.02, -0.14, 0.02),
+		"ft_l": [0.55, 0.0, 0.030, 0.10, 0.20],
+		"arm_r": {"sh": Vector3(0.10, 0.10, 0.30), "el": Vector3(-1.35, 0, 0.05), "hand": Vector3(0, 0.3, 0), "grip": "relax"},
+		"face": {"smile": 0.5, "brow_up": 0.8, "wide": 0.5, "open": 0.1}, "look": Vector2(-0.28, 0.06)})
+
+
+func _mei_hi() -> Dictionary:
+	return {
+		"hips": Vector3(-0.02, 0.12, 0.10), "spine": Vector3(-0.08, -0.06, 0.12), "chest": Vector3(-0.08, -0.14, 0.12), "neck": Vector3(-0.02, -0.12, -0.05), "head": Vector3(-0.06, -0.14, -0.17),
+		"x": 0.025, "z": 0.035, "ft_l": [0.18, 0.0, 0.0, 0.22, 0.12], "ft_r": [0.55, 0.075, -0.115, 1.05, 0.15],
+		"cl_l": Vector3(0, 0.05, 0.02), "cl_r": Vector3(0, 0.0, 0.16),
+		"arm_r": {"sh": Vector3(-0.30, 0.25, 2.35), "el": Vector3(-0.42, 0, 0.30), "hand": Vector3(0, 1.25, 0), "grip": "open"},
+		"arm_l": {"sh": Vector3(0.42, 0.10, 0.42), "el": Vector3(-0.35, 0, 0), "hand": Vector3(-0.15, -0.3, 0.35), "grip": "soft"},
+		"face": {"smile": 1.0, "open": 0.55, "happy": 0.55, "brow_up": 0.6}, "look": Vector2(-0.26, 0.04)}
+
+
+## 高兴：蹲、蹦、落地压一下、站稳了两只拳头还攥在下巴底下
+func _mei_hop_down() -> Dictionary:
+	return _fists({"drop": 0.16, "hips": Vector3(0.14, 0.08, 0), "spine": Vector3(0.10, -0.04, 0), "chest": Vector3(0.10, -0.08, 0), "neck": Vector3(-0.10, -0.12, 0), "head": Vector3(-0.12, -0.14, 0.02)},
+		{"smile": 0.6, "brow_up": 0.8, "wide": 0.5}, {"sh": Vector3(0.55, 0.0, 0.30), "el": Vector3(-0.70, 0, 0), "hand": Vector3.ZERO, "grip": "fist"})
+
+
+func _mei_hop() -> Dictionary:
+	var q := _fists({"hips": Vector3(-0.04, 0.08, -0.06), "spine": Vector3(-0.12, -0.04, 0.05), "chest": Vector3(-0.12, -0.10, 0.06), "neck": Vector3(-0.02, -0.12, 0), "head": Vector3(-0.06, -0.14, -0.10)},
+		{"smile": 1.0, "open": 0.75, "happy": 0.8, "brow_up": 0.7}, {"sh": Vector3(-0.45, 0.2, 2.45), "el": Vector3(-0.75, 0, 0.2), "hand": Vector3(0.1, 0.9, 0), "grip": "fist"})
+	q.ft_l = [0.45, 0.115, -0.03, 0.75, 0.05]
+	q.ft_r = [0.40, 0.215, -0.17, 1.35, 0.0]
+	return q
+
+
+func _mei_hop_land() -> Dictionary:
+	return _fists({"drop": 0.13, "hips": Vector3(0.12, 0.08, 0), "spine": Vector3(0.08, -0.04, 0), "chest": Vector3(0.06, -0.10, 0), "neck": Vector3(-0.06, -0.12, 0), "head": Vector3(-0.04, -0.14, 0)},
+		{"smile": 1.0, "open": 0.5, "happy": 1.0, "brow_up": 0.4}, _chin_fist())
+
+
+func _mei_hop_end() -> Dictionary:
+	var q := _fists({"hips": Vector3(0.02, 0.10, -0.11), "spine": Vector3(-0.03, -0.04, 0.10), "chest": Vector3(0.03, -0.12, 0.09), "neck": Vector3(0.0, -0.12, -0.05), "head": Vector3(-0.02, -0.14, -0.16)},
+		{"smile": 1.0, "open": 0.45, "happy": 0.9, "brow_up": 0.5}, _chin_fist())
+	q.x = -0.02
+	q.ft_l = [0.35, 0.0, 0.04, 0.30, -0.12]
+	return q
+
+
+func _fists(q: Dictionary, face: Dictionary, arm: Dictionary) -> Dictionary:
+	q.merge({"x": 0.0, "z": 0.03, "ft_l": [0.55, 0.0, 0.015, 0.0, 0.05], "ft_r": [0.55, 0.0, -0.015, 0.0, 0.05], "arm_l": arm, "arm_r": arm.duplicate(), "cl_l": Vector3(0, 0, 0.06), "cl_r": Vector3(0, 0, 0.06), "face": face, "look": Vector2(-0.24, 0.05)})
+	return q
+
+
+func _chin_fist() -> Dictionary:
+	return {"on": "head", "at": Vector3(0.46, -1.55, 1.10), "fd": Vector3(-0.35, 0.90, -0.05), "pn": Vector3(-0.9, 0.1, -0.3), "pl": Vector3(0.6, -1.0, -0.1), "point": "grip", "grip": "fist"}
+
+
+## 笑：先吸一口气往后仰，再捂着肚子弯下去
+func _mei_ha_in() -> Dictionary:
+	return _from("pop", {"spine": Vector3(-0.12, -0.04, 0.10), "chest": Vector3(-0.12, -0.12, 0.08), "neck": Vector3(-0.06, -0.10, 0), "head": Vector3(-0.10, -0.12, -0.04),
+		"face": {"smile": 0.6, "brow_up": 0.8, "wide": 0.4, "open": 0.3}})
+
+
+func _mei_ha() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return {
+		"hips": Vector3(0.16, 0.10, -0.12), "spine": Vector3(0.18, -0.06, 0.10), "chest": Vector3(0.16, -0.10, 0.10), "neck": Vector3(-0.10, -0.10, -0.03), "head": Vector3(-0.12, -0.12, -0.16),
+		"drop": 0.05, "x": -0.02, "z": -0.005, "ft_r": [0.40, 0.0, 0.0, 0.0, 0.10], "ft_l": [0.55, 0.0, 0.055, 0.16, -0.10],
+		"cl_l": Vector3(0, -0.08, 0.10), "cl_r": Vector3(0, -0.08, 0.10),
+		"arm_l": {"on": "hips", "at": Vector3(-0.015, 0.125 * f.height, hip + 0.050), "fd": Vector3(-0.92, 0.10, 0.10), "pn": Vector3(0.0, 0.0, -1.0), "pl": Vector3(1.0, -0.5, -0.1), "point": "palm", "grip": "drape"},
+		"arm_r": {"on": "head", "at": Vector3(0.10, -1.02, 1.50), "fd": Vector3(-0.72, 0.66, 0.05), "pn": Vector3(-0.1, 0.1, -1.0), "pl": Vector3(0.7, -1.0, 0.1), "point": "palm", "grip": "drape"},
+		"face": {"smile": 1.0, "open": 0.80, "happy": 1.0, "brow_up": 0.6}, "look": Vector2(-0.2, 0.0)}
+
+
+## 赌气：抱着胳膊扭过身去，腮帮子鼓着，眼睛还往回瞟
+func _mei_mad_in() -> Dictionary:
+	return _from("pop", {"drop": 0.02, "spine": Vector3(-0.06, -0.06, 0.08), "chest": Vector3(-0.10, -0.18, 0.05), "neck": Vector3(-0.04, -0.12, 0), "head": Vector3(-0.04, -0.18, 0.02), "cl_l": Vector3(0, 0, 0.18), "cl_r": Vector3(0, 0, 0.18),
+		"face": {"smile": -0.3, "brow_knit": 0.8, "wide": 0.6, "open": 0.12}})
+
+
+func _mei_mad() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	var tor: float = f._spec.torso
+	return {
+		"hips": Vector3(0.0, 0.22, -0.15), "spine": Vector3(-0.08, 0.12, 0.13), "chest": Vector3(-0.02, 0.06, 0.10), "neck": Vector3(0.0, -0.10, 0.0), "head": Vector3(-0.06, -0.12, 0.10),
+		"x": -0.030, "z": 0.030, "ft_r": [0.30, 0.0, -0.01, 0.0, 0.14], "ft_l": [1.00, 0.0, 0.080, 0.0, 0.48],
+		"cl_l": Vector3(0, -0.06, 0.12), "cl_r": Vector3(0, -0.06, 0.12),
+		"arm_r": {"on": "chest", "at": Vector3(-hip * 0.72, tor * 0.02, hip * 0.96), "fd": Vector3(-0.90, 0.32, -0.25), "pn": Vector3(-0.2, -0.1, -1.0), "pl": Vector3(1.0, -0.9, 0.35), "point": "palm", "grip": "drape"},
+		"arm_l": {"on": "chest", "at": Vector3(-hip * 0.62, tor * 0.05, hip * 0.66), "fd": Vector3(-0.95, 0.15, -0.35), "pn": Vector3(0.0, 0.1, -1.0), "pl": Vector3(1.0, -0.9, 0.35), "point": "palm", "grip": "flat"},
+		"face": {"smile": -0.55, "brow_knit": 0.95, "puff": 0.8, "squint": 0.15}, "look": Vector2(-0.34, 0.06)}
+
+
+## 难过：一只手攥住另一条胳膊，肩膀缩起来，脚尖往里
+func _mei_sigh() -> Dictionary:
+	return _from("pop", {"spine": Vector3(-0.10, -0.03, 0.10), "chest": Vector3(-0.08, -0.10, 0.08), "head": Vector3(-0.06, -0.10, -0.04), "cl_l": Vector3(0, 0, 0.18), "cl_r": Vector3(0, 0, 0.18),
+		"face": {"smile": -0.25, "brow_up": 0.6, "open": 0.12}, "look": Vector2(-0.1, 0.12)})
+
+
+func _mei_sad() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return {
+		"hips": Vector3(0.03, 0.06, -0.08), "spine": Vector3(0.02, 0.0, 0.07), "chest": Vector3(0.14, 0.02, 0.06), "neck": Vector3(0.06, -0.02, 0.04), "head": Vector3(0.04, -0.04, 0.15), "x": -0.012, "drop": 0.012,
+		"ft_r": [0.42, 0.0, -0.005, 0.0, -0.10], "ft_l": [0.48, 0.0, 0.030, 0.05, -0.22], "cl_l": Vector3(0, -0.20, 0.02), "cl_r": Vector3(0, -0.20, 0.02),
+		"arm_l": {"sh": Vector3(-0.05, 0.10, 0.06), "el": Vector3(-0.30, 0, 0), "hand": Vector3(-0.05, -0.3, 0), "grip": "relax"},
+		"arm_r": {"on": "chest", "at": Vector3(-hip * 1.10, -float(f._spec.torso) * 0.16, hip * 0.62), "fd": Vector3(-0.95, 0.12, -0.30), "pn": Vector3(-0.25, 0.0, -1.0), "pl": Vector3(1.0, -0.75, 0.1), "point": "palm", "grip": "drape"},
+		"face": {"smile": -0.85, "brow_up": 0.85, "brow_knit": 0.2, "blink": 0.12}, "look": Vector2(0.10, -0.55)}
+
+
+## 不好意思：两只手缠在身前，一个膝盖往里扣，低着头从刘海底下看人
+func _mei_shy_in() -> Dictionary:
+	return _from("pop", {"drop": 0.02, "head": Vector3(-0.05, -0.14, -0.02), "cl_l": Vector3(0, 0, 0.18), "cl_r": Vector3(0, 0, 0.18), "face": {"wide": 0.7, "brow_up": 0.9, "open": 0.15, "flush": 0.4}})
+
+
+func _mei_shy() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	var H: float = f.height
+	return {
+		"hips": Vector3(0.02, 0.18, -0.12), "spine": Vector3(-0.02, 0.04, 0.12), "chest": Vector3(0.02, 0.06, 0.08), "neck": Vector3(0.05, -0.06, 0.02), "head": Vector3(0.02, -0.08, 0.15), "x": -0.022,
+		"ft_r": [0.40, 0.0, -0.005, 0.0, 0.02], "ft_l": [0.62, 0.0, 0.040, 0.32, -0.42], "cl_l": Vector3(0, -0.14, 0.12), "cl_r": Vector3(0, -0.14, 0.12),
+		"arm_l": {"on": "hips", "at": Vector3(0.006 * H, 0.022 * H, hip + 0.048 * H), "fd": Vector3(-0.62, -0.78, 0.08), "pn": Vector3(-0.2, 0.1, -1.0), "pl": Vector3(1.0, 0.0, -0.45), "point": "palm", "grip": "drape"},
+		"arm_r": {"on": "hips", "at": Vector3(0.006 * H, 0.036 * H, hip + 0.064 * H), "fd": Vector3(-0.62, -0.78, 0.08), "pn": Vector3(-0.2, 0.1, -1.0), "pl": Vector3(1.0, 0.0, -0.45), "point": "palm", "grip": "drape"},
+		"face": {"smile": 0.60, "brow_up": 0.7, "flush": 1.0, "squint": 0.10}, "look": Vector2(-0.45, 0.22)}
+
+
+## 说：两只手比画；一根指头一点，「我跟你讲」
+func _mei_say_two() -> Dictionary:
+	var hand := {"on": "chest", "at": Vector3(0.165, -0.070, 0.235), "fd": Vector3(0.25, 0.42, 0.85), "pn": Vector3(-0.65, 0.72, 0.0), "pl": Vector3(0.8, -1.0, -0.4), "point": "palm", "grip": "cup"}
+	return _from("pop", {
+		"hips": Vector3(0.05, 0.12, -0.13), "spine": Vector3(0.0, -0.04, 0.12), "chest": Vector3(0.04, -0.14, 0.10), "head": Vector3(-0.05, -0.12, -0.12), "arm_l": hand, "arm_r": hand.duplicate(), "cl_l": Vector3(0, -0.08, 0.06), "cl_r": Vector3(0, -0.08, 0.06),
+		"face": {"smile": 0.65, "brow_up": 0.45}, "look": Vector2(-0.22, 0.06)})
+
+
+func _mei_say_point() -> Dictionary:
+	return _from("pop", {
+		"hips": Vector3(0.08, 0.10, -0.15), "spine": Vector3(0.05, -0.04, 0.13), "chest": Vector3(0.05, -0.16, 0.10), "head": Vector3(-0.06, -0.12, -0.17), "arm_l": _key("pop").arm_r,
+		"arm_r": {"on": "chest", "at": Vector3(0.175, 0.045, 0.215), "fd": Vector3(0.05, 0.98, 0.18), "pn": Vector3(-0.55, 0.0, 0.8), "pl": Vector3(0.7, -1.0, -0.1), "point": "palm", "grip": "point"},
+		"face": {"smile": 0.60, "brow_up": 0.65, "smirk": -0.3}, "look": Vector2(-0.24, 0.05)})
+
+
+## 听：两手背在身后，身子往前凑
+func _mei_hear() -> Dictionary:
+	return _from("peek", {"face": {"smile": 0.60, "brow_up": 0.50}})

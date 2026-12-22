@@ -1,5 +1,6 @@
 """头型、五官的起伏、耳朵。单位是头半径，原点在头心；不蒙皮，整个挂在头这一节上。五官的画法在 figure_face.gdshader。"""
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 import sdf
 from sdf import Loft, V, blob, cone, smax, smin, step, unit
@@ -27,7 +28,7 @@ def jawline(kind):
     u = (ys - lo) / (hi - lo)
     w = np.maximum(W * (1 - (1 - u) ** 2.2) ** e, .10)
     # 侧脸：嘴唇往下慢慢往回收，下巴尖落在嘴唇后头，不往前撅
-    f = np.interp(ys, [lo, lo + .05, lo + .13, lo + .26, -.55, -.40, hi], [.52, .645, .715, .755, .785, .80, .825])
+    f = PchipInterpolator([lo, lo + .05, lo + .13, lo + .26, -.50, -.36, hi], [.52, .645, .715, .757, .785, .80, .825])(ys)
     b = np.interp(ys, src[:, 0], src[:, 3])
     return np.vstack([np.stack([ys, w, f, b], 1), top])
 
@@ -45,10 +46,10 @@ def face(kind, girl, jaw=1.0):
     if kid:
         nose = cone(V(0, -.26, .80), V(0, -.405, .895), .03, .042)
     elif girl:
-        nose = cone(V(0, -.12, .80), V(0, -.395, .938), .028, .036)
+        nose = cone(V(0, -.12, .80), V(0, -.375, .938), .028, .036)
     else:
-        nose = cone(V(0, -.05, .815), V(0, -.40, .962), .034, .045 if not old else .062)
-    base = blob(V(0, -.435, .845), V(.085, .035, .075))
+        nose = cone(V(0, -.05, .815), V(0, -.38, .960), .034, .045 if not old else .062)
+    base = blob(V(0, -.412, .845), V(.085, .035, .075))
     root = cone(V(0, -.10, .76), V(0, -.38, .85), .045, .072)  # 鼻梁底下垫实，不然鼻尖和脸之间会漏出一个洞
     adds = [(nose, .11), (base, .07), (root, .06)]
     # 眉弓、颧骨往外，眼窝往里：四分之三侧面那条远边的轮廓全靠这几处
@@ -57,9 +58,9 @@ def face(kind, girl, jaw=1.0):
             adds.append((blob(V(s * .35, .09, .66), V(.30, .09, .15)), .14))
         adds.append((blob(V(s * .43, -.37, .53), V(.20, .16, .19)) if not old else blob(V(s * .47, -.31, .53), V(.19, .11, .20)), .20))
     sock = [blob(V(s * .45, -.15, .96), V(.30, .155, .20)) for s in (1, -1)]
-    lip = blob(V(0, -.632, .755), V(.17, .060, .078))
-    low = blob(V(0, -.705, .745), V(.13, .050, .073))
-    dent = blob(V(0, -.775, .895), V(.30, .060, .080))
+    lip = blob(V(0, -.602, .752), V(.17, .062, .078))
+    low = blob(V(0, -.672, .742), V(.13, .054, .073))
+    dent = blob(V(0, -.755, .900), V(.30, .070, .080))
     chin = blob(V(0, lo + (.12 if not kid else .10), .645 if not kid else .69), V(.13, .085, .105))
     ears = [_ear(s) for s in (1, -1)]
     dip = [blob(V(s * .55, -.60, .66), V(.16, .18, .15)) for s in (1, -1)] if old else []
@@ -74,10 +75,10 @@ def face(kind, girl, jaw=1.0):
             d = smax(d, -q(P), .16)
         if not kid:
             d = smin(d, root(P), .05)  # 眼窝挖完再垫一次
-        d = smin(d, lip(P), .11)
-        d = smin(d, low(P), .11)
-        d = smin(d, chin(P), .16)
-        d = smax(d, -dent(P), .13)
+        d = smin(d, lip(P), .13)
+        d = smin(d, low(P), .14)
+        d = smin(d, chin(P), .20)
+        d = smax(d, -dent(P), .16)
         for q in ears:
             d = smin(d, q(P), .03)
         return d
@@ -87,7 +88,7 @@ def face(kind, girl, jaw=1.0):
         for q in ears:
             d = smin(d, q(P), .03)
         return d
-    v, t, n = sdf.mesh(f, V(-1.1, -1.1, -1.1), V(1.1, 1.1, 1.12), 0.023, 4600)
+    v, t, n = sdf.mesh(f, V(-1.1, -1.1, -1.1), V(1.1, 1.1, 1.12), 0.019, 4600)
     # 明暗用圆润的头骨法线（法线传递），五官只留两成：脸上只要大块的影，不要碎影
     ns, _ = sdf.grad(soft, v, 0.05)
     n = unit(ns * 0.80 + n * 0.20)
@@ -96,7 +97,7 @@ def face(kind, girl, jaw=1.0):
 
 
 # 岁数越长脸越长越窄：(眼睛以下拉长几倍, 颧骨以下收窄几成, 整个头往上提多少头半径)
-GROW = {"childhood": (1.0, 0.0, 0.0), "teen": (1.11, .045, .05), "young": (1.20, .075, .09), "middle": (1.17, .045, .08), "old": (1.11, .0, .05)}
+GROW = {"childhood": (1.0, 0.0, 0.0), "teen": (1.11, .045, .05), "young": (1.175, .075, .08), "middle": (1.17, .045, .08), "old": (1.11, .0, .05)}
 
 
 def grow(v, stage):

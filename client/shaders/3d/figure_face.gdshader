@@ -136,10 +136,10 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 		c = mix(c, e, inside);
 	}
 	// 上眼线：内细外粗，出了眼角再挑一笔
-	float tail = mix(1.20, 1.34, lash);
+	float tail = mix(1.24, 1.46, lash);
 	float cx = clamp(q.x, -1.06, tail);
 	float yy = q.x > 1.0 ? mix(up, chord, 1.0) + (q.x - 1.0) * mix(0.34, 0.62, lash) * (1.0 - 1.4 * shut) : up;
-	float th = mix(0.08, mix(0.21, 0.24, lash), smoothstep(-0.9, 0.75, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
+	float th = mix(0.08, mix(0.22, 0.27, lash), smoothstep(-0.9, 0.75, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
 	th *= smoothstep(-1.10, -0.80, q.x) * (1.0 - smoothstep(0.92, tail, q.x));
 	th = max(th, aa * 0.9 * step(-1.0, q.x) * step(q.x, 1.0));
 	float line = ink(q.y - yy - th * 0.35, th * 0.62, aa) * step(-1.10, q.x) * step(q.x, tail);
@@ -187,7 +187,7 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 
 vec3 mouth(vec3 c, vec2 p, float px) {
 	float x = p.x / (mouth_w * (1.0 - 0.55 * round));
-	float y = p.y - mouth_h - smile * (1.0 - round) * 0.040 * (x * x - 0.35) - 0.006 * x * (1.0 - round);
+	float y = p.y - mouth_h - (smile + 0.12) * (1.0 - round) * 0.046 * (x * x - 0.35) - 0.007 * x * (1.0 - round);
 	y -= 0.035 * round * sqrt(max(0.0, 1.0 - x * x));
 	float ends = 1.0 - smoothstep(0.94, 1.02, abs(x));
 	float gap = max(open * 0.13, 0.075 * round) * sqrt(max(0.0, 1.0 - x * x));
@@ -273,7 +273,7 @@ void light() {
 		// 鼻梁挡住的那一小块三角
 		float s = -sign(across);
 		vec2 n = vec2(at.x * s, at.y - nose_h);
-		float tri = step(0.0, n.x) * step(n.x, 0.13 * (1.0 - clamp((n.y + 0.02) / 0.26, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
+		float tri = step(0.0, n.x) * step(n.x, 0.085 * (1.0 - clamp((n.y + 0.02) / 0.13, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
 		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
 		// 正面和侧面两种算法先并成一个场再切，分界线只有一条，不会并出第三块颜色
 		float cut = mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front);

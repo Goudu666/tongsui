@@ -12,6 +12,8 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 暗面 = 底色 × 影色；亮面 = 底色 × 主光色。两块之间是硬边，影子边上一条网点。
 - 色调映射 LINEAR，不开雾、辉光、调色。
 - 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。
+- 傍晚灯先亮：17:20 到 18:20 店里、家里、窗户陆续亮到四五成（`stage3d._apply_time` 的 `early`），天黑再开足。太阳和灯是两遍画、加在一起的，所以这一阵太阳收三成多，不然窗光照到的墙会冲成柠檬黄。
+- 透明的玻璃（橱窗）料名要进 `NO_HULL`：描边的外壳是实心的墨色，隔着玻璃看进去会整块发黑。
 
 各时段的颜色在 `stage3d.gd` 的 `DAY`、`NIGHT`、`OVERCAST`，由 `palette_at()` 插值。每张图的影子往哪个颜色偏，在 `SET_TINT` 里写一个。
 
@@ -78,3 +80,13 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
 - 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。阴天的七个颜色在 `Stage3D.OVERCAST`。
 - 剖开一面的屋子（教室、广播站），楼板、二层外墙、左山墙要用 `ns()` 的料，不然太阳全挡在外头，屋里一天到晚是影子。
+
+## 会动的小东西
+
+`critters3d.gd`，搭图的时候用三个函数摆，不用自己写 `tick`：
+
+- `sparrows(位置, 几只, 散多开)`：在地上蹦、啄，人走近一米就飞，走开一阵再落回来。夜里和下雨不出来。
+- `butterflies(位置, 几只, 飞多宽)`：春夏的白天才有，摆在花边上。
+- `steam(位置, 飘多高, 几团)`：锅、蒸笼上的热气。
+
+镜头十米以外的不动。行为的单测是 `client/tests/unit_critters.gd`。

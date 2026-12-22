@@ -78,7 +78,7 @@ func set_action(mode: String, title: String, sub: String, dim: bool) -> void:
 		_action_dim = m.action_btn.disabled
 		m.action_title.add_theme_color_override("font_color", P.INK_MID if _action_dim else P.PAPER_HI)
 		m.action_sub.add_theme_color_override("font_color", P.INK_MID if _action_dim else Color(P.PAPER_HI, 0.78))
-	m.action_glyph.set_look("pause" if _action_dim else "play", P.INK_MID if _action_dim else P.INK, P.HAIR if _action_dim else Kit.accent)
+	m.action_glyph.set_look("pause" if _action_dim else "play", P.INK_MID if _action_dim else P.INK, P.HAIR if _action_dim else P.PAPER_HI)
 	m.action_btn.visible = true
 
 

@@ -253,5 +253,9 @@ function seek(a, b, from = 1) {
   // 整个一世走完，结局里带着
   for (const r of ROLES) Object.assign(s.persons[r], { alive: false, diedAtAge: 80, money: 0 });
   assert.deepEqual({ ...G("lifeEnding")(s, C).later }, { qing: 0, mei: 0 });
+  const two = C.endings.pair.find((e) => e.apart && e.apart.text), told = (life) => G("lifeEndingText")(life, C, { pair: two.id, lives: G("lifeEnding")(s, C).lives });
+  let apart = null; for (let k = 1; !apart; k++) { const x = begin(born(k)); if (!G("birthNextDoor")(x)) apart = x; }
+  assert.ok(told(apart).includes(two.apart.text) && !told(apart).includes(two.text), "不住一处的结局用另一份字");
+  assert.ok(told(begin(G("lifeCreate")(5, C))).includes(two.text), "真对门的照旧");
   console.log("✓ 走到了哪一等：钱加房子，够得着哪等是哪等；走得早的不论；结局里有那一句");
 }

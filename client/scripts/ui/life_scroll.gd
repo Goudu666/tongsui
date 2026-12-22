@@ -18,6 +18,8 @@ const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const PromiseCard := preload("res://scripts/ui/promise_card.gd")
@@ -34,6 +36,9 @@ const SEP_APART := 78.0    ## 各走各的
 const LINE := 9.0
 const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年", "middle": "中年", "old": "老年"}
 const ROLES := ["qing", "mei"]
+const STAGE_FS := 46
+const PIC := Vector2(236, 196)  ## 相片连白边的大小
+const PIC_Y := 640.0
 
 var model: Dictionary = {}
 var names: Dictionary = {}
@@ -48,6 +53,8 @@ var clock := Callable()    ## x → 笔尖第几秒走到这儿（回放的时�
 var tail_at := {}          ## 卷尾那几段各是第几秒印的：pair / text / qing / mei / counts / art
 var window := Vector2(-INF, INF)  ## 屏幕上露着的那一段（x 的范围）：外面的不画，省得每帧画一整卷
 var _hit := {}             ## x → 第几秒（clock 的结果攥着，别每帧都去查）
+var _memo: Array = []      ## 共同回忆的名字各排在哪儿：[{ x, w, y }]，y 负数 = 排不下，只留个点
+var _pics: Array = []      ## 贴在纸下半截空处的相片：[{ ch, title, r }]
 var _trace := {}           ## 两条线和叠印的那几段，取好的点：{ qing, mei, overlap: [段] }。setup 之后头一回画的时候算
 
 
@@ -238,6 +245,7 @@ func setup(life: Dictionary, content: Dictionary, p_names: Dictionary) -> void:
 	_anchors.append({"turn": maxf(end_turn, float(_anchors[-1].turn) + 1.0), "x": x + STEP})
 	custom_minimum_size = Vector2(x + STEP + TAIL + (TAIL_ART if _art(7) != null else 0.0), HEIGHT)
 	size = custom_minimum_size
+	_arrange(content)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
 
@@ -288,6 +296,8 @@ func save_png(path: String) -> Error:
 	copy.model = model
 	copy.names = names
 	copy._anchors = _anchors
+	copy._memo = _memo
+	copy._pics = _pics
 	copy.custom_minimum_size = full
 	copy.size = full
 	vp.add_child(copy)
@@ -504,12 +514,15 @@ func _draw() -> void:
 	var f := P.font()
 	var w := size.x
 	draw_rect(Rect2(0, 0, w, HEIGHT), P.PAPER)
-	_draw_stages(f)
-	# 纸的上下两道边：墨线，下面错开一点的色线
+	_draw_stages()
+	# 纸的上下两道边：手画的墨线
+	var from := clampf(window.x - 100.0, 0.0, w)
+	var to := clampf(window.y + 100.0, 0.0, w)
+	PageBack.grid(self, Rect2(floorf(from / PageBack.GRID) * PageBack.GRID, 14.0, to - from, HEIGHT - 28.0))
 	for y in [14.0, HEIGHT - 14.0]:
-		draw_line(Vector2(0, y + 4), Vector2(w, y + 4), Color(P.MEI, 0.55), 3.0)
-		draw_line(Vector2(0, y), Vector2(w, y), P.INK, 3.0)
+		Paper.stroke(get_canvas_item(), PackedVector2Array([Vector2(0, y), Vector2(w, y)]), P.INK, 4.0, false, y)
 	_draw_head(f)
+	_draw_photos()
 	_draw_stitches()
 	_draw_lines()
 	_draw_memories(f)
@@ -538,65 +551,196 @@ func _fit(f: Font, pos: Vector2, text: String, font_size: int, color: Color, max
 	_text(f, pos, text, fs, color)
 
 
-## 阶段的底：隔一段垫一层深一点的纸，角上写着这是哪一段（回放时笔尖走进这一段，名字才印出来）
-func _draw_stages(f: Font) -> void:
+## 色条里一行白字（同路是叠印色，各走各的是各人的颜色）：路名都这么写，隔着一站也认得出是谁的
+func _chip(mid: Vector2, text: String, fs: int, color: Color, max_w := STEP - 20.0) -> void:
+	if color.a <= 0.0:
+		return
+	var f := P.display()
+	while fs > 18 and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24.0 > max_w:
+		fs -= 1
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	Paper.slab(get_canvas_item(), Rect2(mid.x - tw * 0.5 - 12.0, mid.y - fs * 0.72, tw + 24.0, fs * 1.44), color)
+	draw_string(f, Vector2(mid.x - tw * 0.5, mid.y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.PAPER_HI, color.a))
+
+
+## 岁数：一张小纸签，数字粗、「岁」小
+func _age_tag(x: float, age: int, alpha := 1.0) -> void:
+	if alpha <= 0.0:
+		return
+	var n := P.num()
+	var s := P.serif()
+	var nw := n.get_string_size(str(age), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	var w := nw + 62.0
+	Paper.sheet(get_canvas_item(), Rect2(x - w * 0.5, 56, w, 52), Color(P.PAPER_HI, alpha), Color(P.INK, alpha), Color(P.INK, 0.16 * alpha), Vector2(4, 5), 2.6, 4.0)
+	draw_string(n, Vector2(x - w * 0.5 + 15.0, 97), str(age), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(P.INK, alpha))
+	draw_string(s, Vector2(x - w * 0.5 + 21.0 + nw, 96), "岁", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(P.INK, alpha))
+
+
+## 从第 turn 个日子起的那一段，纸接在哪儿：前一站和这一站的正中间
+func _seam(turn: int) -> float:
+	var x := x_of(float(turn))
+	return x if turn == 0 else x - STEP * 0.5
+
+
+## 每一段是另接上去的一张纸：接口是撕出来的毛边，隔一张深一点，左下角写着这是哪一段
+func _draw_stages() -> void:
+	var ci := get_canvas_item()
 	var start := 0
 	for i in LifeTime.STAGES.size():
 		var st: Dictionary = LifeTime.STAGES[i]
 		var turns := int(round(float(st.years) * float(st.tpy)))
-		var x0 := x_of(float(start))
-		var x1 := x_of(float(start + turns)) if i < LifeTime.STAGES.size() - 1 else float(_anchors[-1].x)
+		# 接口落在两站正中间，不从站名和路名上撕过去
+		var x0 := _seam(start)
+		var x1 := _seam(start + turns) if i < LifeTime.STAGES.size() - 1 else size.x
 		if start > int(model.last) + 1:
 			break
-		if i % 2 == 1:
-			draw_rect(Rect2(x0, 18, x1 - x0, HEIGHT - 36), Color(P.PAPER_DARK, 0.75))
-		var a := fade(since(x0), 0.5)
-		if a > 0.0:
-			draw_string(f, Vector2(x0 + 22, HEIGHT - 40), str(STAGE_NAME.get(str(st.stage), "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(P.INK_SOFT, 0.8 * a))
 		start += turns
+		if i > 0 and x1 > window.x - 60.0 and x0 < window.y + 60.0:
+			var edge := PackedVector2Array()
+			var y := 14.0
+			var k := 0
+			while y < HEIGHT - 14.0:
+				edge.append(Vector2(x0 + Paper._rnd(i * 3.1, k) * 4.0, y))
+				y += 15.0 + absf(Paper._rnd(i * 7.7, k)) * 16.0
+				k += 1
+			edge.append(Vector2(x0, HEIGHT - 14.0))
+			var face := edge.duplicate()
+			var under := PackedVector2Array()
+			for pt in edge:
+				under.append(pt - Vector2(9, 0))
+			for poly in [under, face]:
+				poly.append(Vector2(x1, HEIGHT - 14.0))
+				poly.append(Vector2(x1, 14.0))
+			Paper.fill(ci, under, Color(P.INK, 0.16))
+			Paper.fill(ci, face, P.PAPER.lerp(P.PAPER_DARK, 0.45) if i % 2 == 1 else P.PAPER)
+			draw_polyline(edge, Color(P.INK, 0.75), 2.0, true)
+		var a := fade(since(x0), 0.5)
+		if a > 0.0 and _seen(x0):
+			draw_string(P.serif(), Vector2(x0 + 24, HEIGHT - 40), str(STAGE_NAME.get(str(st.stage), "")), HORIZONTAL_ALIGNMENT_LEFT, -1, STAGE_FS, Color(P.INK, 0.9 * a))
+
+
+## 相片：每一章的画贴一张，挑下半截没写字的地方贴，挤不下就不贴。回放时笔尖走到那儿才贴上去
+func _draw_photos() -> void:
+	for it in _pics:
+		var r: Rect2 = it.r
+		var age := since(r.position.x + r.size.x * 0.5)
+		if age < 0.0 or not _seen(r.get_center().x):
+			continue
+		_photo(_art(int(it.ch)), r, str(it.title), fade(age, 0.3), (-0.022 if int(it.ch) % 2 == 0 else 0.018), lerpf(1.12, 1.0, pop(age)))
+
+
+## 一张相片：白边、墨线、底下错开一点影子、上沿一截胶带，白边上写一句。r 是连白边的大小
+func _photo(tex: Texture2D, r: Rect2, caption: String, alpha := 1.0, tilt := 0.0, k := 1.0) -> void:
+	if tex == null or alpha <= 0.0:
+		return
+	var m := r.get_center()
+	draw_set_transform(m, tilt, Vector2(k, k))
+	var o := Rect2(-r.size * 0.5, r.size)
+	var foot := 44.0 if caption != "" else 10.0
+	Paper.sheet(get_canvas_item(), o, Color(P.PAPER_HI, alpha), Color(P.INK, alpha), Color(P.INK, 0.2 * alpha), Vector2(6, 7), 2.6, 3.0)
+	var pic := Rect2(o.position + Vector2(10, 10), o.size - Vector2(20, 10 + foot))
+	var ts := Vector2(tex.get_size())
+	var sw := minf(ts.x, ts.y * pic.size.x / pic.size.y)
+	var sh := sw * pic.size.y / pic.size.x
+	draw_texture_rect_region(tex, pic, Rect2((ts.x - sw) * 0.5, (ts.y - sh) * 0.5, sw, sh), Color(1, 1, 1, alpha))
+	draw_rect(pic, Color(P.INK, 0.8 * alpha), false, 1.6)
+	if caption != "":
+		_text(P.serif(), Vector2(0, o.end.y - 14.0), caption, 24, Color(P.INK, alpha))
+	draw_set_transform(Vector2.ZERO)
+	if alpha > 0.6:
+		Paper.tape(self, Vector2(m.x, r.position.y + 2.0), 84.0)
+
+
+## 共同回忆的名字排在哪一行、相片贴在哪儿：照整卷排一遍，和笔尖走到哪儿无关
+func _arrange(content: Dictionary) -> void:
+	_memo = []
+	_pics = []
+	var f := P.font()
+	var rows := [-1e9, -1e9, -1e9]
+	var taken: Array = []  # 下半截横向占掉的段
+	for m in model.memories:
+		var x := x_of(float(m.turn) + 0.5)
+		var tw := f.get_string_size(str(m.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var y := -1.0
+		for row in rows.size():
+			if x - tw * 0.5 > float(rows[row]) + 18.0:
+				y = 706.0 + row * 40.0
+				rows[row] = x + tw * 0.5
+				taken.append(Vector2(x - tw * 0.5 - 14.0, x + tw * 0.5 + 14.0))
+				break
+		_memo.append({"x": x, "w": tw, "y": y})
+	var start := 0
+	for st in LifeTime.STAGES:
+		var x0 := _seam(start)
+		taken.append(Vector2(x0 - 16.0, x0 + 40.0 + STAGE_FS * 2.0))
+		start += int(round(float(st.years) * float(st.tpy)))
+		if start > int(model.last):
+			break
+	var story := _dict(content.get("story"))
+	var chapters := _list(story.get("chapters"))
+	# 第一章贴在卷首，最后一章贴在卷尾
+	for i in range(1, chapters.size() - 1):
+		var from := x_of(float(_turn_of_age(int(_list(chapters[i].get("ages"))[0]), int(model.last))))
+		var to := x_of(float(_turn_of_age(int(_list(chapters[i + 1].get("ages"))[0]), int(model.last))))
+		var x := from + 20.0
+		while x + PIC.x < to:
+			var clear := true
+			for t in taken:
+				if x < t.y and x + PIC.x > t.x:
+					clear = false
+					x = maxf(x + 1.0, t.y)
+					break
+			if clear:
+				_pics.append({"ch": i + 1, "title": str(chapters[i].get("title", "")), "r": Rect2(Vector2(x, PIC_Y), PIC)})
+				break
 
 
 ## 卷首：两个圆、两个人的名字、从哪开始
 func _draw_head(f: Font) -> void:
 	Kit.draw_pair(self, Vector2(150, 250), 62.0, 46.0, 1.0, 3.0)
-	draw_string(f, Vector2(70, 420), "人生长卷", HORIZONTAL_ALIGNMENT_LEFT, -1, 60, P.INK)
+	var serif := P.serif()
+	var tw := serif.get_string_size("人生长卷", HORIZONTAL_ALIGNMENT_LEFT, -1, 66).x
+	Paper.marker(get_canvas_item(), Rect2(70, 406, tw * 0.5, 15), P.QING, 1.0)
+	Paper.marker(get_canvas_item(), Rect2(70 + tw * 0.5, 406, tw * 0.5, 15), P.MEI, 4.0)
+	draw_string(serif, Vector2(70, 416), "人生长卷", HORIZONTAL_ALIGNMENT_LEFT, -1, 66, P.INK)
 	var x := 72.0
-	x += _text(f, Vector2(x, 480), str(names.get("qing", "青")), 36, P.QING, -1)
-	x += _text(f, Vector2(x + 14, 480), "和", 30, P.INK_SOFT, -1) + 28
-	_text(f, Vector2(x, 480), str(names.get("mei", "梅")), 36, P.MEI, -1)
+	var d := P.display()
+	x += _text(d, Vector2(x, 480), str(names.get("qing", "青")), 36, P.QING, -1)
+	x += _text(f, Vector2(x + 14, 480), "和", 28, P.INK_SOFT, -1) + 28
+	_text(d, Vector2(x, 480), str(names.get("mei", "梅")), 36, P.MEI, -1)
 	var born: Dictionary = model.get("born", {})
-	draw_string(f, Vector2(72, 530), "河畔里 · 住对门" if born.is_empty() else "同一座城，各生一处", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
-	# 卷首贴一张：三四岁，楼道里两扇对着的门（第一章的画裁一块）
-	# 不住一处的没有那两扇门：两张小纸条，写着各生在什么人家
-	var a := _art(1) if born.is_empty() else null
-	if not born.is_empty():
-		_draw_born(f, born)
-	if a != null:
-		var ts := Vector2(a.get_size())
-		_inset(a, Rect2(ts.x * 0.5 - ts.x * 0.14, ts.y * 0.27, ts.x * 0.28, ts.x * 0.28 * 0.66), Rect2(72, 576, 300, 198))
-	# 起点：三岁，两扇对着的门
-	_text(f, Vector2(LEFT, 92), "3 岁", 44, P.INK)
-	_text(f, Vector2(LEFT, 130), "搬进对门" if born.is_empty() else "头一回碰上", 26, P.INK_SOFT)
+	draw_string(f, Vector2(72, 528), "河畔里 · 住对门" if born.is_empty() else "同一座城，各生一处", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_MID)
+	# 卷首贴一张：三四岁，楼道里两扇对着的门。不住一处的没有那两扇门：两张纸条，写着各生在什么人家
+	if born.is_empty():
+		_photo(_art(1), Rect2(70, 584, 300, 232), "三岁那年", 1.0, -0.02)
+	else:
+		_draw_born(born)
+	# 起点：三岁
+	_age_tag(LEFT, 3)
+	_text(d, Vector2(LEFT, 138), "搬进对门" if born.is_empty() else "头一回碰上", 26, P.INK)
 
 
-## 卷首的两张户口条：住处大字，家境小字，各压各的颜色，中间隔开一截
-func _draw_born(f: Font, born: Dictionary) -> void:
-	var y := 576.0
-	for r in ["qing", "mei"]:
+## 卷首的两张户口条：住处大字，家境小字，左头一道各人的颜色
+func _draw_born(born: Dictionary) -> void:
+	var y := 584.0
+	for r in ROLES:
 		var b: Dictionary = born[r]
-		var box := Rect2(72 if r == "qing" else 118, y, 254, 88)
-		draw_rect(Rect2(box.position + Vector2(8, 8), box.size), P.role_color(r))
-		draw_rect(box, P.PAPER_HI)
-		draw_rect(box, P.INK, false, 3.0)
-		draw_string(f, box.position + Vector2(18, 42), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.INK)
-		draw_string(f, box.position + Vector2(18, 74), str(b.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.role_color(r))
-		y += 110.0
+		var box := Rect2(70 if r == "qing" else 112, y, 262, 98)
+		Paper.sheet(get_canvas_item(), box, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(5, 6), 3.0, 4.0)
+		Paper.slab(get_canvas_item(), Rect2(box.position + Vector2(8, 8), Vector2(12, 82)), P.role_color(r))
+		draw_string(P.serif(), box.position + Vector2(36, 50), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, 216, 36, P.INK)
+		draw_string(P.font(), box.position + Vector2(36, 82), str(b.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.INK_MID)
+		y += 118.0
 
 
 func _draw_lines() -> void:
 	var tr := _traced()
 	var tip := maxf(pen, LEFT)
-	# 梅色的版故意印歪一点点
+	# 底下先走一道墨，上面才是各人的颜色：线就有了墨边
+	for r in ["mei", "qing"]:
+		var pts := _cut(tr[r], _lane(r, tip))
+		if pts.size() > 1:
+			draw_polyline(pts, P.INK, LINE + 5.0, true)
 	for r in ["mei", "qing"]:
 		var pts := _cut(tr[r], _lane(r, tip))
 		if pts.size() > 1:
@@ -606,6 +750,7 @@ func _draw_lines() -> void:
 		if pts.size() > 1:
 			draw_polyline(pts, P.OVERLAP, LINE - 1.0, true)
 	for r in ROLES:
+		draw_circle(Vector2(LEFT, _lane(r, LEFT)), 15.0, P.INK, true, -1.0, true)
 		draw_circle(Vector2(LEFT, _lane(r, LEFT)), 12.0, P.role_color(r), true, -1.0, true)
 
 
@@ -623,23 +768,16 @@ func _draw_stitches() -> void:
 		var b := _lane("mei", x) - LINE * 0.5
 		if b - a < 4.0:
 			continue
-		draw_line(Vector2(x, a), Vector2(x, b), Color(P.INK, 0.32 * fade(age, 0.25)), 2.0, true)
+		draw_line(Vector2(x, a), Vector2(x, b), Color(P.INK, 0.5 * fade(age, 0.25)), 2.4, true)
 
 
 ## 共同回忆：线中间一个点，名字写在下面。回放时笔尖走到，点弹出来、荡开一圈，名字跟着印上
 func _draw_memories(f: Font) -> void:
-	var rows := [-1e9, -1e9, -1e9]
-	for m in model.memories:
-		var x := x_of(float(m.turn) + 0.5)
+	for i in model.memories.size():
+		var m: Dictionary = model.memories[i]
+		var x := float(_memo[i].x)
 		var title := str(m.title)
-		var tw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		# 名字排在哪一行要照着整卷排（和笔尖走到哪儿无关），回放的时候才不会跳行
-		var y := -1.0
-		for row in rows.size():
-			if x - tw * 0.5 > float(rows[row]) + 18.0:
-				y = 706.0 + row * 40.0
-				rows[row] = x + tw * 0.5
-				break
+		var y := float(_memo[i].y)
 		var age := since(x)
 		if age < 0.0 or not _seen(x):
 			continue
@@ -776,9 +914,10 @@ func _draw_station(f: Font, i: int) -> void:
 	var a := fade(age, 0.3)
 	var s := pop(age)
 	var rise := (1.0 - a) * 12.0
-	_text(f, Vector2(x, 92 - rise), "%d 岁" % int(st.age), 44, Color(P.INK, a))
-	_text(f, Vector2(x, 130 - rise), str(st.title), 26, Color(P.INK_SOFT, a))
-	draw_dashed_line(Vector2(x, 150), Vector2(x, lerpf(150.0, 660.0, fade(age, 0.45))), Color(P.INK, 0.22), 2.0, 8.0)
+	var stem := MID - 172.0 if bool(st.same) else MID - SEP_APART - 112.0
+	draw_dashed_line(Vector2(x, 152), Vector2(x, lerpf(152.0, stem, fade(age, 0.45))), Color(P.INK, 0.3), 2.0, 8.0)
+	_age_tag(x, int(st.age), a)
+	_text(P.display(), Vector2(x, 138 - rise), str(st.title), 26, Color(P.INK, a))
 	var yq := _lane("qing", x)
 	var ym := _lane("mei", x)
 	var roads: Dictionary = st.roads
@@ -787,11 +926,11 @@ func _draw_station(f: Font, i: int) -> void:
 		# 同路：两个圆叠在一起（回放时是从挨着到叠上），路名只写一遍，下面是这一关留下的回忆
 		_ripple(Vector2(x, MID), age, 20.0, 66.0, [P.QING, P.MEI])
 		Kit.draw_pair(self, Vector2(x, MID), 20.0 * s, lerpf(34.0, 12.0, fade(age, 0.45)), 1.0, 2.0)
-		_text(f, Vector2(x, MID - 96), str(roads.qing.text), 30, Color(P.OVERLAP, b))
+		_chip(Vector2(x, MID - 72), str(roads.qing.text), 28, Color(P.OVERLAP, b))
 		# 两个人的分数各占一行：并排写的话，带着成绩档或「影子替选的」时会压到隔壁那一站
 		var sq := _score_text(roads.qing)
 		var sm := _score_text(roads.mei)
-		var row := MID - 138.0
+		var row := MID - 108.0
 		if sm != "":
 			_fit(f, Vector2(x, row), sm, 22, Color(P.MEI, b), STEP - 36.0)
 			row -= 30.0
@@ -809,15 +948,16 @@ func _draw_station(f: Font, i: int) -> void:
 		var up: bool = r == "qing"
 		var c := Vector2(x, y)
 		_ripple(c, age, 14.0, 44.0, [P.role_color(r)])
-		draw_circle(c, 17.0 * s, P.PAPER, true, -1.0, true)
+		draw_circle(c, 19.0 * s, P.INK, true, -1.0, true)
+		draw_circle(c, 16.0 * s, P.PAPER_HI, true, -1.0, true)
 		if bool(road.shadow):
 			draw_arc(c, 13.0 * s, 0, TAU, 32, P.role_color(r), 4.0, true)
 		else:
 			draw_circle(c, 14.0 * s, P.role_color(r), true, -1.0, true)
-		_text(f, Vector2(x, y - 34 if up else y + 52), str(road.text), 28, Color(P.role_color(r), b))
+		_chip(Vector2(x, y - 50 if up else y + 50), str(road.text), 26, Color(P.role_color(r), b))
 		var score := _score_text(road)
 		if score != "":
-			_fit(f, Vector2(x, y - 70 if up else y + 84), score, 22, Color(P.INK_SOFT, b), STEP - 36.0)
+			_fit(f, Vector2(x, y - 82 if up else y + 98), score, 22, Color(P.INK_MID, b), STEP - 36.0)
 
 
 ## 线的尽头：一个空圈，写着走的那一年
@@ -835,11 +975,12 @@ func _draw_ends(f: Font) -> void:
 		var s := pop(age)
 		var c := Vector2(x, _lane(r, x))
 		_ripple(c, age, 10.0, 40.0, [P.role_color(r)], 1.4)
-		draw_circle(c, 13.0 * s, P.PAPER, true, -1.0, true)
+		draw_circle(c, 16.0 * s, P.INK, true, -1.0, true)
+		draw_circle(c, 13.0 * s, P.PAPER_HI, true, -1.0, true)
 		draw_arc(c, 10.0 * s, 0, TAU, 32, P.role_color(r), 3.5, true)
 		# 岁数写在圈的右边：上下是这一站的路名
 		var nudge := (-10.0 if r == "qing" else 10.0) if tight else 0.0
-		_text(f, Vector2(x + 20, c.y + 9 + nudge), "%d 岁" % int(model.deaths[r].age), 24, Color(P.role_color(r), fade(age, 0.4, 0.2)), -1)
+		_text(P.display(), Vector2(x + 24, c.y + 9 + nudge), "%d 岁" % int(model.deaths[r].age), 24, Color(P.role_color(r), fade(age, 0.4, 0.2)), -1)
 
 
 ## 卷尾：两个人的结局、各自的一生、题词。回放时一段一段印（tail_at）
@@ -850,33 +991,36 @@ func _draw_tail(f: Font) -> void:
 	var width := TAIL - 190.0
 	var y := 150.0
 	if not model.pair.is_empty():
-		draw_string(f, Vector2(x - 14, y), "「%s」" % str(model.pair.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color(P.OVERLAP, _tail_alpha("pair")))
-		y += 52.0
+		var pa := _tail_alpha("pair")
+		var tw := P.serif().get_string_size(str(model.pair.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+		if pa > 0.0:
+			Paper.marker(get_canvas_item(), Rect2(x, y - 10, tw * 0.5 * pa, 18), Color(P.QING, pa), 1.0)
+			Paper.marker(get_canvas_item(), Rect2(x + tw * 0.5, y - 10, tw * 0.5 * pa, 18), Color(P.MEI, pa), 4.0)
+		draw_string(P.serif(), Vector2(x, y), str(model.pair.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 84, Color(P.INK, pa))
+		y += 58.0
 		y = _para(f, Vector2(x, y), str(model.pair.text), width, 30, Color(P.INK, _tail_alpha("text"))) + 26.0
 	for r in ROLES:
 		if not model.lives.has(r):
 			continue
 		var life_end: Dictionary = model.lives[r]
 		var a := _tail_alpha(r)
-		draw_rect(Rect2(x, y - 2, 8, 44), Color(P.role_color(r), a))
-		draw_string(f, Vector2(x + 24, y + 32), "%s ·「%s」" % [str(names.get(r, P.ROLE_NAME[r])), str(life_end.title)], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(P.role_color(r), a))
-		y = _para(f, Vector2(x + 24, y + 48), str(life_end.text), width - 24, 24, Color(P.INK_SOFT, a)) + 22.0
+		var who := str(names.get(r, P.ROLE_NAME[r]))
+		var ww := P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 24.0
+		_chip(Vector2(x + ww * 0.5, y + 20), who, 28, Color(P.role_color(r), a))
+		draw_string(P.serif(), Vector2(x + ww + 16, y + 32), str(life_end.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(P.INK, a))
+		y = _para(f, Vector2(x, y + 50), str(life_end.text), width, 24, Color(P.INK_MID, a)) + 24.0
 	var c: Dictionary = model.counts
 	var ca := _tail_alpha("counts")
 	var line := "一起过了 %d 个被记住的日子，搭伴 %d 回，同路 %d 关，各走各的 %d 关，留下 %d 段共同回忆。" % [int(c.days), int(c.together), int(c.same), int(c.apart), int(c.memories)]
 	draw_line(Vector2(x, HEIGHT - 170), Vector2(x + width, HEIGHT - 170), Color(P.INK, 0.3 * ca), 2.0)
-	_para(f, Vector2(x, HEIGHT - 150), line, width, 24, Color(P.INK_SOFT, ca))
+	_para(f, Vector2(x, HEIGHT - 150), line, width, 24, Color(P.INK_MID, ca))
 	# 右上角的两个圆：最后有多亲近，就叠多少
 	Kit.draw_pair(self, Vector2(x + width - 44, 100), 30.0, lerpf(56.0, 0.0, clampf(float(model.close) / 100.0, 0.0, 1.0)), _tail_alpha("pair"), 2.0)
 	# 卷尾最右边一张竖的：老了，还在河边（第七章的画裁中间一竖条）
 	var art := _art(7)
 	if art != null:
 		var aa := _tail_alpha("art")
-		var ts := Vector2(art.get_size())
-		var src_w := ts.y * 0.8
-		var dst := Rect2(x + width + 70.0, 96.0, 250.0, 250.0 / 0.8)
-		_inset(art, Rect2(ts.x * 0.5 - src_w * 0.5, 0, src_w, ts.y), dst, aa)
-		_text(f, Vector2(dst.position.x, dst.end.y + 52.0), "河边", 28, Color(P.INK_SOFT, aa), -1)
+		_photo(art, Rect2(x + width + 60.0, 110.0, 290.0, 400.0), "河边", aa, 0.02, lerpf(1.1, 1.0, aa))
 
 
 ## 第几章的画（res://art/keyart/ch{N}.jpg；没有就是 null，卷照常画）。
@@ -889,21 +1033,6 @@ static func _art(ch: int) -> Texture2D:
 		var path := "res://art/keyart/ch%d.jpg" % ch
 		_arts[ch] = load(path) if ResourceLoader.exists(path) else null
 	return _arts[ch]
-
-
-## 贴一张画：底下错开一块青、墨线框、四角裁切线（和界面的色块框一个路数）。alpha 是回放时印上去多少了
-func _inset(tex: Texture2D, src: Rect2, dst: Rect2, alpha := 1.0) -> void:
-	if alpha <= 0.0:
-		return
-	var ink := Color(P.INK, alpha)
-	draw_rect(Rect2(dst.position + Vector2(8, 8), dst.size), Color(P.QING, alpha))
-	draw_texture_rect_region(tex, dst, src, Color(1, 1, 1, alpha))
-	draw_rect(dst, ink, false, 3.0)
-	for corner in [dst.position, Vector2(dst.end.x, dst.position.y), Vector2(dst.position.x, dst.end.y), dst.end]:
-		var sx := -1.0 if corner.x < dst.get_center().x else 1.0
-		var sy := -1.0 if corner.y < dst.get_center().y else 1.0
-		draw_line(corner + Vector2(sx * 8, 0), corner + Vector2(sx * 26, 0), ink, 1.6)
-		draw_line(corner + Vector2(0, sy * 8), corner + Vector2(0, sy * 26), ink, 1.6)
 
 
 ## 画一段会折行的字，返回这段字的底边

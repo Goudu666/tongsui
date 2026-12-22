@@ -1134,7 +1134,8 @@ function lifeEnding(s: LifeState, c: Content): EndingResult {
 /** 长卷末尾的结局文字：两人的结局 + 各自的一生 */
 function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
   var pe = lifeFind(c.endings.pair, e.pair);
-  var out = "「" + pe.title + "」" + pe.text + "\n";
+  var own = !birthNextDoor(s) && pe.apart; // 不住一处的有另一份就用那一份
+  var out = "「" + ((own && own.title) || pe.title) + "」" + (own ? own.text : pe.text) + "\n";
   for (var r = 0; r < ROLES.length; r++) {
     var p = s.persons![ROLES[r]];
     var le = lifeFind(c.endings.lives, e.lives[ROLES[r]]);

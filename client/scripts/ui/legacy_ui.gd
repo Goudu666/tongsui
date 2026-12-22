@@ -72,7 +72,8 @@ func effect_text(h: Dictionary) -> String:
 func roll_head(body: Container) -> void:
 	var n := int(m.life.get("life", 1))
 	if n <= 1:
-		m._label(body, "你出生在……", 40, P.INK_SOFT)
+		if body.get_child_count() == 0 and not m.life.rolls[m.my_role].has("home"):  # 上头已经写着生在哪个年代、什么人家了，就不再起这个头
+			m._label(body, "你出生在……", 40, P.INK_SOFT)
 		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)

@@ -47,13 +47,13 @@ const GATE_NOTE_BOTH := "和 TA 挑了同一条，长卷上两条线就并在一
 ## 头一回投胎前的几张墨卡：这个游戏怎么玩（一辈子只过被记住的日子、一道关一条路、和 TA 一块儿）。
 ## 这台手机上头一回看到投胎页时放一遍（记在 user://guide.cfg 的 intro），菜单里「怎么玩」随时再看。字号、颜色按 Fx.era_column 的 [字, 字号, 颜色]
 const INTRO := [
-	[["同一座城，同一年出生", 60], ["投到什么人家，由不得你挑。大杂院、筒子楼、老楼、单位大院、小洋楼，五等人家，五样活法。", 36],
+	[["同一座城，同一年出生", 104], ["投到什么人家，由不得你挑。大杂院、筒子楼、老楼、单位大院、小洋楼，五等人家，五样活法。", 36],
 		["还有个孩子和你同一年生，可能就住对门，也可能隔着半座城。三岁那年开春，你们头一回碰上。", 32]],
-	[["只过被记住的日子", 60], ["小时候一季一天，上了中学半年一天，长大了一年一天，三十以后三年一天，老了五年一天。", 36],
+	[["只过被记住的日子", 104], ["小时候一季一天，上了中学半年一天，长大了一年一天，三十以后三年一天，老了五年一天。", 36],
 		["一天五段：早上、上午、下午、傍晚、晚上。每一段做点什么，写作业、踢球、帮家里、找 TA，钟就往前走。", 32]],
-	[["一道关，一条路", 60], ["上小学、中考、高考、找事由、安家……每个阶段走到头，都有一道关。", 36],
+	[["一道关，一条路", 104], ["上小学、中考、高考、找事由、安家……每个阶段走到头，都有一道关。", 36],
 		["平时做的事都在攒分。分数够哪条线，才走得了哪条路。顶上那条纸带，写着下一道关还差多少。", 32]],
-	[["和 TA 一块儿", 60], ["一起做同一件事，两个人都长得快些，也更近些。", 36],
+	[["和 TA 一块儿", 104], ["一起做同一件事，两个人都长得快些，也更近些。", 36],
 		["这一辈子会印成一张长卷，你们各是上面的一条线。关口上选了同一条路，两条线就并到一块儿。", 32]],
 ]
 
@@ -158,8 +158,8 @@ static func intro_pages() -> Array:
 		for i in page.size():
 			var line: Array = page[i]
 			if i == 1:
-				specs.append(["@rule", 0, Color(P.PAPER, 0.35)])
-			specs.append([line[0], line[1], P.PAPER if i == 0 else Color(P.PAPER, 0.82)])
+				specs.append(["@rule", 0, P.HAIR])
+			specs.append([line[0], line[1], P.INK if i == 0 else P.INK_MID])
 		pages.append(specs)
 	return pages
 
@@ -202,11 +202,11 @@ func card_lines() -> Array:
 	_card_chapter = ch
 	var c: Dictionary = chapters()[ch - 1]
 	var out: Array = [["@art", _art_of(ch), 760.0]] if _art_of(ch) > 0 else []
-	out.append_array([["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.PAPER], [str(c.get("intro", "")), 34, Color(P.PAPER, 0.8)]])
+	out.append_array([["第%s章 · %s" % [CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch), str(c.get("title", ""))], 56, P.INK], [str(c.get("intro", "")), 34, P.INK_MID]])
 	var less := chapter_more(ch)
 	if less != "":
-		out.append([less, 26, Color(P.PAPER, 0.6)])
-	out.append([_dots(ch), 34, Color(P.PAPER, 0.7)])
+		out.append([less, 26, P.INK_MID])
+	out.append([_dots(ch), 34, P.INK_MID])
 	return out
 
 

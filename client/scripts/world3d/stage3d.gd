@@ -35,8 +35,8 @@ const SET_TINT := {
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
-	"rental": "#4c4a8a",     # 出租屋：冷靛
-	"newhome": "#6a5a98",    # 新家：淡藕紫
+	"rental": "#5e5c82",     # 出租屋：灰靛
+	"newhome": "#77708f",    # 新家：淡藕灰
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
@@ -459,9 +459,9 @@ const DAY := [
 	[540.0, "#fff4dc", "#655f98", "#2f86c4", "#6fb9d8", "#d8ecea", "#f6f1e6", "#8fb2d6"],
 	[720.0, "#fffaf0", "#635a92", "#1f7cc0", "#58aed6", "#cfe8ea", "#fbf7ee", "#7fa8d4"],
 	[900.0, "#ffedc4", "#5e4f8a", "#2f79b4", "#7fb4c8", "#f2dfb4", "#f8efdc", "#9a94c0"],
-	[1000.0, "#ffd68a", "#513d7c", "#5a4a8c", "#d9705a", "#f5b04a", "#ffd88a", "#8a4468"],
-	[1080.0, "#ffbd5e", "#432f6c", "#3a2c5c", "#b8405a", "#f5a13a", "#ffb860", "#5a2c5c"],
-	[1150.0, "#e07a5a", "#33285a", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
+	[1000.0, "#ffdb9a", "#5d4b88", "#5a4a8c", "#d9705a", "#f5b04a", "#ffd88a", "#8a4468"],
+	[1080.0, "#ffc57a", "#574680", "#3a2c5c", "#b8405a", "#f5a13a", "#ffb860", "#5a2c5c"],
+	[1150.0, "#e08a68", "#443a70", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
 ]
 const NIGHT := ["#56649c", "#24203f", "#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"]
 const OVERCAST := ["#cdd6de", "#8890b0", "#7583a4", "#97a6ba", "#c2ccd4", "#b4bfcc", "#8590aa"]
@@ -501,7 +501,9 @@ func _apply_time() -> void:
 	var lift := 0.17  # 白天的影子别压成黑块，看得清里头的东西
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
-	elif scene_id in SLANT_SETS or scene_id in CLASS_SETS:
+	elif scene_id in SLANT_SETS:
+		lift = 0.27
+	elif scene_id in CLASS_SETS:
 		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
 	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路
@@ -517,7 +519,11 @@ func _apply_time() -> void:
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
-	sun.light_energy = 1.0
+	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
+	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
+	sun.light_energy = 1.0 - 0.36 * early
+	if scene_id in SLANT_SETS:
+		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
 	fill.visible = false
@@ -536,8 +542,10 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
-	RenderingServer.global_shader_parameter_set("g_night", clampf(night * 1.15 + overcast * 0.2, 0.0, 1.0))
-	_lamp_on = clampf((night - 0.15) / 0.45 + overcast * 0.4, 0.0, 1.0)
+	# 天没黑透，店里、家里的灯先亮：五点半前后陆续开，窗户也跟着亮几格
+	early = smoothstep(1040.0, 1100.0, minute)
+	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_apply_lamps()
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))

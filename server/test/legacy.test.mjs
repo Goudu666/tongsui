@@ -481,6 +481,7 @@ const lifeOne = liveOut(G("lifeCreate")(20261110, C));
   const mine = R.life().rolls.qing.offer[0];
   R.loop([R.msg(pa, OP.ROLL, { heirloom: mine })]);
   const rs = R.to(pb, OP.ROLL_STATE).at(-1).data;
+  for (const r of ROLES) assert.ok(rs.rolls[r].home && rs.rolls[r].home.place, "重抽、点头以后发的投胎也带着住哪儿");
   assert.equal(rs.rolls.qing.heirloomId, mine, "对门要看得见我挑了哪件");
   R.loop([R.msg(pa, OP.ROLL, { heirloom: "h_nope" })]);
   assert.equal(R.to(pa, OP.ERROR).at(-1).data.message, "这件东西不在你面前");

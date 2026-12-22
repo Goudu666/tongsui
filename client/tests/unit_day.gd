@@ -108,6 +108,8 @@ func _card() -> void:
 			strips += 1
 		elif c is DayCard.GoalBar:
 			bars += 1
+		elif c is DayCard.Grew:
+			text += c.words()
 		elif c is Label:
 			text += (c as Label).text
 	_check(strips == 1, "有一条今天的时间")
@@ -129,12 +131,14 @@ func _card() -> void:
 		for c in b2.get_children():
 			if c is Label:
 				lines.append((c as Label).text)
+			elif c is DayCard.Grew:
+				lines.append(c.words())
 		b2.free()
 		return lines
 	var work: Array = said.call({"gains": {"qing": {}}, "money": {"qing": 24}})
 	_check(work == ["这一年攒下 7200 块。"], "上了一天班：只写进账，不写没长什么：%s" % str(work))
 	var both: Array = said.call({"gains": {"qing": {"mind": 0.4}}, "money": {"qing": 24, "mei": 3}})
-	_check(both == ["这一天你长了：心智 +4", "这一年攒下 7200 块。"], "长了东西：进账跟在后面，对门的钱不写：%s" % str(both))
+	_check(both == ["心智 +4", "这一年攒下 7200 块。"], "长了东西：进账跟在后面，对门的钱不写：%s" % str(both))
 	var out: Array = said.call({"gains": {"qing": {}}, "money": {"qing": -2}})
 	_check(out == ["这一天没长什么，日子照样过去。", "这一年往外花了 600 块。"], "只花没挣：%s" % str(out))
 	var bar_e := {"gains": {"qing": {}}, "money": {"qing": 24}, "goal": {"qing": {"title": "安家", "turns": 2, "line": "攒够首付", "unit": "块", "have0": 126, "have": 150, "need": 200, "ok": false, "pace": 3}}}

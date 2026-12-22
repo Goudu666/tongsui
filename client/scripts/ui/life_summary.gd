@@ -17,6 +17,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 
@@ -985,14 +986,14 @@ func _draw_head() -> void:
 	if pair.is_empty():
 		_lines(_layout.head_lines, 104.0, cx, P.FS_LABEL, P.INK, 0)
 		return
-	# 结局的名字：叠印色的大字，梅色那块版没套准、往右下错一点；底下一道墨线压着一道梅色的线
+	# 结局的名字：粗宋体，底下一道荧光笔
 	var title := str(pair.title)
-	var tw := _sw(title, FS_DISPLAY)
+	var f := P.serif()
+	var tw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_DISPLAY).x
 	var base := HEAD_TOP
-	draw_line(Vector2(cx - tw * 0.5 - 30, base + 22), Vector2(cx + tw * 0.5 + 34, base + 24), Color(P.MEI, 0.6), 5.0, true)
-	draw_line(Vector2(cx - tw * 0.5 - 36, base + 18), Vector2(cx + tw * 0.5 + 26, base + 19), P.INK, 2.5, true)
-	_t(Vector2(cx + 4, base + 3), title, FS_DISPLAY, Color(P.MEI, 0.4), 0)
-	_t(Vector2(cx, base), title, FS_DISPLAY, P.OVERLAP, 0)
+	Paper.marker(get_canvas_item(), Rect2(cx - tw * 0.5, base - 6.0, tw * 0.5, FS_DISPLAY * 0.2), P.QING, 1.0)
+	Paper.marker(get_canvas_item(), Rect2(cx, base - 6.0, tw * 0.5, FS_DISPLAY * 0.2), P.MEI, 4.0)
+	draw_string(f, Vector2(cx - tw * 0.5, base), title, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_DISPLAY, P.INK)
 	_lines(_layout.head_lines, base + 38.0, cx, P.FS_BODY, P.INK, 0)
 
 

@@ -20,6 +20,10 @@ const FLOOR_H := 3.1  ## 一层多高
 
 ## 材质：名字 → [花纹, 主色, 第二色, 一块多大, 粗糙, 起伏, 脏, 颜色差, 金属]
 const MATS := {
+	# 地上的零碎（_tufts / _patch / _ribbon / _boulder）：白底，颜色写在顶点里
+	"tuft": [0, "#ffffff", "#000000", Vector2.ONE, 0.96, 0.0, 0.0, 0.0, 0.0],
+	"mark": [0, "#ffffff", "#000000", Vector2.ONE, 0.96, 0.0, 0.0, 0.0, 0.0],
+	"boulder": [0, "#ffffff", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
 	"brick": [1, "#8e3b32", "#b3a693", Vector2(0.24, 0.065), 0.88, 1.0, 0.55, 0.16, 0.0],
 	"brick_dark": [1, "#6c2c2c", "#a1958a", Vector2(0.24, 0.065), 0.9, 1.0, 0.6, 0.14, 0.0],
 	"brick_grey": [1, "#6f6a64", "#a39c90", Vector2(0.24, 0.065), 0.9, 1.0, 0.5, 0.12, 0.0],
@@ -160,7 +164,7 @@ const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
 const HULL_BACK := -4.2      ## 比这儿还靠后的不描
 ## 透明的玻璃也不能描：外壳是实心的墨色，隔着玻璃看进去整块发黑
 const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
-	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk"]
+	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk", "tuft", "mark"]
 var _hull: SurfaceTool = null
 static var _hull_mat: ShaderMaterial = null
 
@@ -320,7 +324,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		mi.mesh = st.commit()
 		mi.material_override = _mat(key)
 		mi.name = key
-		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "lamp", "paper"]:
+		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "lamp", "paper", "tuft", "mark"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}
@@ -772,6 +776,111 @@ func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) ->
 			st.add_vertex(q[k])
 
 
+# ----------------------------------------------------------------------
+# 地上的零碎：草丛、贴地的色块、长条、石头。平地上没有这些就是一块色板。
+# 用自己的随机数，加一处不会把别处摆好的东西挪了位置
+# ----------------------------------------------------------------------
+
+var _deco := RandomNumberGenerator.new()
+const TUFT_COL := {"spring": "#86b35c", "summer": "#5f9a49", "autumn": "#b99c50", "winter": "#978d74"}
+
+
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, col: Color) -> void:
+	for p in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(n)
+		st.set_uv(Vector2(p.x, p.z))
+		st.add_vertex(p)
+
+
+## 一片草丛：n 丛撒在 x0..x1、z0..z1 里，一丛五六根叶子。法线朝上，和脚下的草地吃一样的光；颜色跟着季节（set_season）
+func _tufts(x0: float, x1: float, z0: float, z1: float, n: int, h := 0.16, y := -0.02) -> void:
+	var st := _tool("tuft")
+	for i in n:
+		var c := Vector3(_deco.randf_range(x0, x1), y, _deco.randf_range(z0, z1))
+		var k := _deco.randf_range(0.7, 1.3)
+		var base := _deco.randf_range(0.78, 1.12)
+		for j in 6:
+			var lean := (float(j) - 2.5) / 2.5
+			var foot := c + Vector3(lean * 0.05 * k, 0.0, _deco.randf_range(-0.03, 0.03))
+			var tip := foot + Vector3(lean * h * 0.75 + _deco.randf_range(-0.03, 0.03), h * k * (1.15 - absf(lean) * 0.5), _deco.randf_range(-0.03, 0.05))
+			var w := 0.016 * k
+			var t := base * (0.86 if j % 2 else 1.12)
+			_tri(st, foot + Vector3(-w, 0, 0), tip, foot + Vector3(w, 0, 0), Vector3.UP, Color(t, t, t * 0.94))
+
+
+## 贴在地上的一块不规则的色（土坑、湿印子、掉的叶子底下那滩）：y 要比地面高一点点
+func _patch(at: Vector3, rx: float, rz: float, col: Color, seg := 14, rough := 0.22, key := "mark") -> void:
+	var st := _tool(key)
+	var rim := PackedVector3Array()
+	var ph := _deco.randf() * TAU
+	for i in seg:
+		var a := TAU * i / seg
+		var k := 1.0 + rough * (0.6 * sin(a * 3.0 + ph) + 0.4 * sin(a * 5.0 - ph * 2.0))
+		rim.append(at + Vector3(cos(a) * rx * k, 0.0, sin(a) * rz * k))
+	for i in seg:
+		_tri(st, at, rim[i], rim[(i + 1) % seg], Vector3.UP, col)
+
+
+## 贴在地上的一条（车辙、水线、沙纹）：沿 pts 走，宽 w，两头收尖
+func _ribbon(pts: PackedVector3Array, w: float, col: Color) -> void:
+	var st := _tool("mark")
+	var n := pts.size()
+	var l := PackedVector3Array()
+	var r := PackedVector3Array()
+	for i in n:
+		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var side := Vector3(d.z, 0.0, -d.x) * w * 0.5 * minf(1.0, 3.0 * minf(i, n - 1 - i) / float(n - 1))
+		l.append(pts[i] + side)
+		r.append(pts[i] - side)
+	for i in n - 1:
+		_tri(st, l[i], l[i + 1], r[i + 1], Vector3.UP, col)
+		_tri(st, l[i], r[i + 1], r[i], Vector3.UP, col)
+
+
+## 一块有棱有面的石头：一圈圈点往里外错开，每个面自己一个法线，亮面暗面是切出来的。
+## size 是半径；朝上的面用 top 的颜色，侧面用 col，贴地那一圈用 foot（长了青苔、泡过水）
+func _boulder(at: Vector3, size: Vector3, col: Color, top: Color, foot: Color, seg := 7) -> void:
+	var rows := [[-0.12, 1.02], [0.3, 1.0], [0.72, 0.78], [1.0, 0.36]]
+	var ring: Array = []
+	var spin := _deco.randf() * TAU
+	for r in rows:
+		var row := PackedVector3Array()
+		for i in seg:
+			var a := TAU * (i + _deco.randf_range(-0.22, 0.22)) / seg + spin
+			var k: float = float(r[1]) * _deco.randf_range(0.86, 1.1)
+			row.append(Vector3(cos(a) * size.x * k, (float(r[0]) + _deco.randf_range(-0.07, 0.07)) * size.y, sin(a) * size.z * k))
+		ring.append(row)
+	var crest := Vector3(_deco.randf_range(-0.1, 0.1) * size.x, size.y * 1.04, _deco.randf_range(-0.1, 0.1) * size.z)
+	var faces: Array = []
+	for j in ring.size() - 1:
+		for i in seg:
+			var i2 := (i + 1) % seg
+			faces.append([ring[j][i], ring[j + 1][i], ring[j + 1][i2], j])
+			faces.append([ring[j][i], ring[j + 1][i2], ring[j][i2], j])
+	for i in seg:
+		faces.append([ring[-1][i], crest, ring[-1][(i + 1) % seg], 3])
+	var st := _tool("boulder")
+	var hull := _hull_tool() if at.z + size.z > HULL_BACK else null
+	var fat := Vector3.ONE + Vector3(HULL_W / size.x, HULL_W / size.y, HULL_W / size.z) * 1.3
+	for f in faces:
+		var a: Vector3 = f[0]
+		var b: Vector3 = f[1]
+		var c: Vector3 = f[2]
+		var n := (c - a).cross(b - a).normalized()
+		if n.dot((a + b + c) / 3.0) < 0.0:  # 正面是顺时针：朝外
+			n = -n
+			var t := b
+			b = c
+			c = t
+		var tint := foot if f[3] == 0 else (top if n.y > 0.62 else col)
+		tint = tint * _deco.randf_range(0.93, 1.06)
+		tint.a = 1.0
+		_tri(st, at + a, at + b, at + c, n, tint)
+		if hull != null:
+			_tri(hull, at + a * fat, at + b * fat, at + c * fat, n, Color.WHITE)
+
+
 func _hedge(at: Vector3, w: float, h: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
@@ -826,6 +935,8 @@ func set_season(season: String) -> void:
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
 		(f[0] as Node3D).visible = season != "winter" or kind == "hedge"
+	if _mats.has("tuft"):
+		(_mats["tuft"] as ShaderMaterial).set_shader_parameter("col_a", Color(str(TUFT_COL.get(season, TUFT_COL.summer))))
 
 
 ## 每帧：只开镜头附近的灯（兼容渲染器一个东西最多吃八盏灯）

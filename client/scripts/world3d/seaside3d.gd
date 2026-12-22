@@ -69,8 +69,6 @@ func _materials() -> void:
 		"sand": [6, "#e8cfa0", "#000000", Vector2.ONE, 0.94, 0.55, 0.0, 0.14, 0.0],
 		"wet_sand": [6, "#b4976b", "#000000", Vector2.ONE, 0.34, 0.4, 0.0, 0.12, 0.0],
 		"seawall": [2, "#aba497", "#736e65", Vector2(0.55, 0.32), 0.86, 0.9, 0.3, 0.1, 0.0],
-		"rock_dark": [6, "#4e565e", "#000000", Vector2.ONE, 0.88, 1.25, 0.28, 0.18, 0.0],
-		"rock_wet": [6, "#384148", "#000000", Vector2.ONE, 0.36, 1.1, 0.22, 0.15, 0.0],
 		"wood_pier": [10, "#8f6f52", "#594331", Vector2(0.14, 1.0), 0.82, 0.85, 0.24, 0.12, 0.0],
 		"stripe_red": [7, "#d94a46", "#f8f3e9", Vector2(0.28, 1.0), 0.86, 0.35, 0.05, 0.0, 0.0],
 		"stripe_blue": [7, "#2f7da3", "#f4f6f8", Vector2(0.28, 1.0), 0.85, 0.35, 0.05, 0.0, 0.0],
@@ -194,12 +192,46 @@ func _beach(x0: float, x1: float) -> void:
 	bx("sign_red", cx + 0.01, cx + 0.18, 0.88, 0.99, cz - 0.01, cz + 0.01)
 	cyl("prop_col", Vector3(cx + 0.78, -0.02, cz + 0.12), 0.11, 0.14, 0.22, 10, Color("#2f92c8"))
 	tube("prop_col", PackedVector3Array([Vector3(cx - 0.72, 0.02, cz + 0.25), Vector3(cx - 0.52, 0.28, cz + 0.2)]), 0.014, 4)
-	# 散落的贝壳与卵石点缀沙滩
-	for i in 22:
-		var rx := _rng.randf_range(x0 + 0.5, x1 - 0.5)
-		var rz := _rng.randf_range(-2.3, 2.2)
-		cyl("prop_col", Vector3(rx, -0.01, rz), 0.055, 0.03, 0.03, 6, Color("#f2e4cf") if i % 2 == 0 else Color("#d2b89a"))
+	# 干沙上：风吹的沙纹，两串并排走过去的脚印，散着的贝壳
+	_deco.seed = 11
+	for k in 16:
+		var c := Vector3(_deco.randf_range(x0 + 0.6, x1 - 0.8), -0.004, _deco.randf_range(-2.4, 3.2))
+		var ln := _deco.randf_range(0.7, 1.8)
+		var bend := _deco.randf_range(0.04, 0.12)
+		for m in 3:
+			var pts := PackedVector3Array()
+			for i in 9:
+				var t := i / 8.0 - 0.5
+				pts.append(c + Vector3(t * ln * (1.0 - 0.2 * m), 0.0, 0.11 * m + bend * cos(t * PI)))
+			_ribbon(pts, 0.035, Color("#d3b382") if m % 2 == 0 else Color("#f6e4bd"))
+	for who in 2:
+		var x := x0 + 1.0
+		var foot := 0
+		while x < x1 - 0.6:
+			var z := 0.95 + who * 0.42 + 0.16 * sin(x * 0.55) + (0.07 if foot % 2 else -0.07)
+			_patch(Vector3(x, 0.0, z), 0.105 - who * 0.012, 0.042, Color("#c9a873"), 10, 0.08)
+			_patch(Vector3(x - 0.02, 0.002, z), 0.07, 0.024, Color("#b8945f"), 8, 0.05)
+			x += 0.36 - who * 0.03
+			foot += 1
+	for i in 26:
+		_shell(Vector3(_deco.randf_range(x0 + 0.5, x1 - 0.5), 0.0, _deco.randf_range(-2.3, 2.6)), _deco.randf_range(0.045, 0.085), [Color("#f7ead6"), Color("#e9b9a0"), Color("#cdb091")][i % 3])
+	_starfish(Vector3(10.2, 0.0, 1.9), 0.13, Color("#ee6f4e"), 0.4)
+	_crab(Vector3(15.1, 0.0, 0.6))
 
+
+## 扇贝：一面小扇子，几道棱
+func _shell(at: Vector3, r: float, col: Color) -> void:
+	var st := _tool("prop_col")
+	var turn := _deco.randf_range(-0.9, 0.9)
+	var hinge := at + Vector3(0, 0.012, 0) + Vector3(sin(turn), 0, cos(turn)) * r * 0.7
+	var prev := Vector3.ZERO
+	for i in 8:
+		var a := turn + PI + (float(i) - 3.5) * 0.3
+		var p := at + Vector3(sin(a), 0.0, cos(a)) * r + Vector3(0, 0.02 if i % 2 else 0.035, 0)
+		if i > 0:
+			_tri(st, hinge, prev, p, Vector3.UP, col * (1.0 if i % 2 else 0.84))
+			_tri(st, hinge, p, prev, Vector3.UP, col * (1.0 if i % 2 else 0.84))
+		prev = p
 
 # ======================================================================
 # 礁石与退潮水洼（19.0..26.0，tide_pool = 22.5）
@@ -208,32 +240,79 @@ func _beach(x0: float, x1: float) -> void:
 func _rocks(x0: float, x1: float) -> void:
 	# 礁石底座沙滩延伸
 	bx("wet_sand", x0 - 0.2, x1 + 0.4, -0.35, -0.04, -4.6, 8.0)
-	# 低平岸边石块（人行线保持畅通）
-	var rock_pts := [
-		[19.5, -2.0, 1.3, 0.65, 1.0], [20.6, -2.6, 1.8, 0.95, 1.4],
-		[21.6, -3.5, 1.5, 0.78, 1.2], [23.8, -2.9, 1.9, 1.05, 1.4],
-		[24.9, -2.2, 1.4, 0.72, 1.1], [25.6, -3.6, 1.2, 0.62, 1.0],
-		[20.2, 2.35, 1.1, 0.42, 0.9], [23.4, 2.55, 1.3, 0.48, 0.95],
-	]
-	for rp in rock_pts:
-		var rx := float(rp[0])
-		var rz := float(rp[1])
-		var rw := float(rp[2])
-		var rh := float(rp[3])
-		var rd := float(rp[4])
-		var rock := Kit.ellipsoid(Vector3(rw * 0.6, rh * 0.72, rd * 0.6), 7, 5)
-		var tilt := Basis(Vector3.UP, _rng.randf_range(-0.4, 0.4)) * Basis(Vector3.BACK, _rng.randf_range(-0.35, 0.35))
-		_tool("rock_dark" if rz > -1.0 else "rock_wet").append_from(rock, 0, Transform3D(tilt, Vector3(rx, -0.08, rz)))
-		var shard := Kit.ellipsoid(Vector3(rw * 0.36, rh * 0.52, rd * 0.43), 6, 4)
-		_tool("rock_dark").append_from(shard, 0, Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.5, 0.5)), Vector3(rx + rw * 0.42, -0.07, rz - rd * 0.18)))
-	# 退潮水洼（tide_pool = 22.5）：围着一圈小礁石、碧青色浅水盘、橘色小海星
+	# 礁石：有棱有面的，后头高、前头矮，贴水的一圈泡得发绿（人行线保持畅通）
+	_deco.seed = 23
+	var dark := Color("#59616b")
+	var top := Color("#8d949a")
+	var weed := Color("#3d4f45")
+	for r in [[19.3, -2.5, 0.95, 0.75, 0.7], [20.5, -3.1, 1.25, 1.15, 0.85], [21.75, -3.75, 1.0, 0.85, 0.7], [23.5, -3.35, 1.3, 1.3, 0.9],
+			[24.75, -2.65, 0.95, 0.8, 0.7], [25.75, -3.6, 0.9, 0.95, 0.7], [18.4, -3.3, 0.6, 0.42, 0.5], [22.55, -4.2, 0.8, 0.6, 0.5],
+			[20.0, -1.75, 0.5, 0.36, 0.38], [24.15, -1.75, 0.42, 0.3, 0.34], [25.4, -1.9, 0.34, 0.24, 0.28],
+			[20.2, 2.55, 0.85, 0.42, 0.55], [21.1, 2.9, 0.5, 0.26, 0.4], [23.7, 2.75, 0.95, 0.46, 0.6], [24.7, 2.5, 0.4, 0.22, 0.3]]:
+		_boulder(Vector3(float(r[0]), -0.08, float(r[1])), Vector3(float(r[2]), float(r[3]), float(r[4])), dark, top, weed, 8)
+	# 退潮留下的水洼（tide_pool = 22.5）：一圈石头围着，水分深浅两层，里头海星、小螃蟹、一丛海草
 	var px := 22.5
 	var pz := -1.85
-	cyl("rock_wet", Vector3(px, -0.05, pz), 1.12, 1.05, 0.11, 16)
-	cyl("water", Vector3(px, 0.06, pz), 0.92, 0.92, 0.015, 16, Color(0.5, 1.15, 1.35))
-	cyl("prop_col", Vector3(px + 0.32, 0.075, pz + 0.16), 0.075, 0.025, 0.022, 5, Color("#e87556"))
-	cyl("prop_col", Vector3(px - 0.28, 0.075, pz - 0.18), 0.055, 0.02, 0.02, 5, Color("#f0a25a"))
+	_patch(Vector3(px, -0.028, pz), 1.34, 0.78, Color("#8d7450"), 18, 0.1)
+	_patch(Vector3(px, -0.022, pz), 1.12, 0.6, Color("#3fa3a5"), 18, 0.1)
+	_patch(Vector3(px + 0.05, -0.016, pz - 0.08), 0.8, 0.36, Color("#1f6f83"), 16, 0.14)
+	for k in 13:
+		var a := TAU * k / 13.0 + 0.2
+		var rr := _deco.randf_range(0.13, 0.24)
+		_boulder(Vector3(px + cos(a) * 1.24, -0.05, pz + sin(a) * 0.7), Vector3(rr * 1.25, rr * 0.8, rr), dark, top, weed, 6)
+	for l in [[-0.5, 0.18, 0.5], [0.42, -0.12, 0.36], [-0.1, 0.34, 0.3]]:
+		_ribbon(PackedVector3Array([Vector3(px + l[0] - l[2] * 0.5, -0.01, pz + l[1]), Vector3(px + l[0], -0.01, pz + l[1] + 0.02), Vector3(px + l[0] + l[2] * 0.5, -0.01, pz + l[1])]), 0.035, Color("#d8f1ee"))
+	_starfish(Vector3(px + 0.36, -0.005, pz + 0.2), 0.12, Color("#ee6f4e"), 0.3)
+	_starfish(Vector3(px - 0.34, -0.005, pz - 0.06), 0.09, Color("#f2b04a"), 1.0)
+	_starfish(Vector3(21.2, -0.03, 0.75), 0.11, Color("#e2607a"), 0.5)
+	_crab(Vector3(23.75, 0.0, -1.0))
+	# 湿沙：水退下去留的一道道弯，冲上来的海草，几个亮着天光的小水坑
+	for k in 9:
+		var y0 := -1.2 + k * 0.42
+		var pts := PackedVector3Array()
+		for i in 15:
+			var x := lerpf(x0 + _deco.randf_range(0.0, 0.3), x1 + 0.2, i / 14.0)
+			pts.append(Vector3(x, -0.034, y0 + 0.13 * sin(x * 1.5 + k * 1.3)))
+		_ribbon(pts, 0.05, Color("#9a7c52") if k % 2 else Color("#c9ad80"))
+	for p in [[20.6, 0.95, 0.42, 0.13], [24.6, 1.5, 0.5, 0.15], [22.2, 1.75, 0.34, 0.1]]:
+		_patch(Vector3(p[0], -0.03, p[1]), p[2] * 1.18, p[3] * 1.3, Color("#8d7450"))
+		_patch(Vector3(p[0], -0.026, p[1]), p[2], p[3], Color("#7fc3d6"))
+		_ribbon(PackedVector3Array([Vector3(p[0] - p[2] * 0.4, -0.02, p[1]), Vector3(p[0], -0.02, p[1] - 0.02), Vector3(p[0] + p[2] * 0.3, -0.02, p[1])]), 0.03, Color("#e8f6f6"))
+	for w in [[19.9, 0.7], [23.1, 0.85], [25.3, 0.4], [21.7, 1.35]]:
+		_seaweed(Vector3(w[0], -0.02, w[1]), Color("#4a5a35") if _deco.randf() < 0.6 else Color("#6d4a35"))
 
+
+## 一只五个角的海星
+func _starfish(at: Vector3, r: float, col: Color, turn := 0.0) -> void:
+	for j in 5:
+		var a := TAU * j / 5.0 + turn
+		var d := Vector3(cos(a), 0.0, sin(a))
+		Kit.tube_into(_tool("prop_col"), PackedVector3Array([at + Vector3(0, 0.012, 0), at + d * r * 0.5 + Vector3(0, 0.012, 0), at + d * r]), r * 0.24, 5, r * 0.05, col)
+
+
+## 一只小螃蟹：扁壳、两只举着的钳子、几条腿
+func _crab(at: Vector3) -> void:
+	var c := Color("#d4573a")
+	cyl("prop_col", at + Vector3(0, 0.025, 0), 0.055, 0.075, 0.02, 9, c)
+	cyl("prop_col", at + Vector3(0, 0.045, 0), 0.075, 0.04, 0.03, 9, c.lightened(0.12))
+	for s: float in [-1.0, 1.0]:
+		Kit.tube_into(_tool("prop_col"), PackedVector3Array([at + Vector3(s * 0.06, 0.045, 0.02), at + Vector3(s * 0.12, 0.06, 0.05), at + Vector3(s * 0.1, 0.105, 0.06)]), 0.013, 5, 0.022, c)
+		for k in 3:
+			var z := -0.03 + k * 0.028
+			Kit.tube_into(_tool("prop_col"), PackedVector3Array([at + Vector3(s * 0.06, 0.04, z), at + Vector3(s * 0.115, 0.06, z), at + Vector3(s * 0.145, 0.0, z)]), 0.008, 4, 0.004, c)
+		cyl("prop_col", at + Vector3(s * 0.025, 0.07, 0.035), 0.006, 0.01, 0.025, 6, Color("#2b2a33"))
+
+
+## 冲上来的一绺海草
+func _seaweed(at: Vector3, col: Color) -> void:
+	for k in 5:
+		var a := _deco.randf_range(-0.7, 0.7)
+		var ln := _deco.randf_range(0.18, 0.42)
+		var pts := PackedVector3Array()
+		for i in 7:
+			var t := i / 6.0
+			pts.append(at + Vector3((t - 0.4) * ln * 1.6, 0.004 + k * 0.001, a * 0.1 + 0.05 * sin(t * 6.0 + k)))
+		_ribbon(pts, 0.035, col.lightened(0.08 * (k % 3)))
 
 # ======================================================================
 # 木桩长栈桥（26.0..32.0，pier_end = 29.5，angler = 30.5）
@@ -368,8 +447,9 @@ func _inn(x0: float, x1: float) -> void:
 
 func _headland_and_lighthouse() -> void:
 	# 右远方岬角（X = 48, Z = -68）
-	_tool("rock_dark").append_from(Kit.ellipsoid(Vector3(10, 4.2, 6), 12, 6), 0, Transform3D(Basis.IDENTITY, Vector3(48, -0.4, -68)))
-	_tool("rock_dark").append_from(Kit.ellipsoid(Vector3(6.8, 2.1, 4.8), 10, 6), 0, Transform3D(Basis.IDENTITY, Vector3(42, -0.3, -63)))
+	_deco.seed = 40
+	for r in [[48.0, -0.6, -68.0, 10.0, 3.9, 6.0], [41.5, -0.5, -63.0, 6.4, 2.0, 4.6], [55.5, -0.5, -66.0, 6.0, 2.4, 4.6]]:
+		_boulder(Vector3(r[0], r[1], r[2]), Vector3(r[3], r[4], r[5]), Color("#5d666f"), Color("#7f8d74"), Color("#434c52"), 11)
 	# 红白相间小灯塔
 	var lx := 49.0
 	var lz := -66.5

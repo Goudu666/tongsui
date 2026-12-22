@@ -7,6 +7,7 @@ extends SceneTree
 ##   "clean": true 只要屋子：没有人、没有字和点位（投胎页「落在哪家」那五张相片 client/art/keyart/home_*.jpg 就是这么拍的，名单在 tools/shots/homes.json）。
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
+## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
 ## --perf：每张多量 60 帧，3D 和 2D 各一遍，打 PERF 行（llvmpipe 只看相对值、draw call）。--2d：拍 2D 版对照。
 var out := "/tmp/s3d"
 var scene_id := "street"
@@ -14,6 +15,7 @@ var shots_path := ""
 var only: Array = []
 var hud := false
 var perf := false
+var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var main: Node
@@ -27,6 +29,7 @@ func _initialize() -> void:
 		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
 		elif a == "--hud": hud = true
 		elif a == "--perf": perf = true
+		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
 		elif a == "--2d": flat = true
 	DirAccess.make_dir_recursive_absolute(out)
 	_run()
@@ -47,6 +50,26 @@ func _default_shots(sc: Dictionary) -> Array:
 		res.append({"name": "%s_%d" % [scene_id, i + 1], "x": w * (0.1 + 0.2 * i), "floor": floors.size() - 1,
 			"minute": mins[i], "stage": stages[i], "season": ["spring", "summer", "autumn", "winter", "spring"][i], "gap": 130})
 	return res
+
+
+## 录一段：从人刚站到点位上开始，一格一格走（软件渲染不赶时间），存成 名字/0000.jpg…，再用 ffmpeg 拼
+func _film(st: Node, s: Dictionary) -> void:
+	var dir := "%s/%s" % [out, s.name]
+	DirAccess.make_dir_recursive_absolute(dir)
+	st._off.clear()   # 从走路那条线上起步，看得见人走过去
+	_settle(st, float(s.get("lead", 0.05)))
+	st.set_process(false)
+	for n: Node in [st.world] + st.figures.values() + st.folk_figs.values():
+		n.set_process(false)
+	for i in int(float(s.get("secs", 6.0)) * film):
+		st._sync_actors(1.0 / film)
+		for f: Node3D in st.figures.values() + st.folk_figs.values():
+			f.animate(1.0 / film)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, i], 0.92)
+	for n: Node in [st, st.world] + st.figures.values() + st.folk_figs.values():
+		n.set_process(true)
 
 
 ## 走去座位、坐下、手搭上桌面要一两秒，软件渲染等不起：人先空跑这么久再拍
@@ -131,6 +154,9 @@ func _run() -> void:
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编
 		await _frames(10 if s == shots[0] else 5)
 		main._preview_minute = float(s.get("minute", 600))
+		if film > 0:
+			await _film(w.stage3d, s)
+			continue
 		_settle(w.stage3d, float(s.get("wait", 2.6)))
 		await _frames(2)
 		await RenderingServer.frame_post_draw

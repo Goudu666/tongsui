@@ -1,14 +1,12 @@
-// 画风公用件（docs/ART_DIRECTION.md）：墨色、暗面、网点。场景和人物都引用这一份。
-// 颜色是线性空间的值，直接乘在 ALBEDO 上。
+// 画风公用件（docs/ART_DIRECTION.md）：墨色、影子、网点。场景和人物都引用这一份。
+// GL Compatibility 的着色器里没有线性空间，颜色一律写 sRGB 原值。
+//
+// 光的约定（场景 stage3d 定，场景和人共用）：
+//   环境光 = 这个时段的影色；太阳光 LIGHT_COLOR / PI = 主光色 - 影色。
+//   暗面 = ALBEDO × 环境光，亮面 = ALBEDO × (环境光 + LIGHT_COLOR / PI)。light() 里只判断照没照到，不要再乘一遍影色。
 
-const vec3 INK = vec3(0.0070, 0.0060, 0.0103);        // #14121A
-const vec3 PAPER = vec3(0.9216, 0.8796, 0.7913);      // #F6F1E6
-const vec3 DUSK_TINT = vec3(0.34, 0.285, 0.47);       // 暗面 = 底色乘它，偏影紫
-
-// 暗面的颜色。deep 0 是平常的背光面，1 是窝里，直接到墨。
-vec3 ink_shade(vec3 c, float deep) {
-	return mix(c * DUSK_TINT, INK, clamp(deep, 0.0, 1.0));
-}
+const vec3 INK = vec3(0.078, 0.071, 0.102);     // #14121A
+const vec3 PAPER = vec3(0.965, 0.945, 0.902);   // #F6F1E6
 
 // 硬边：x 过了 at 就是 1，只留抗锯齿那一点宽度。
 float ink_step(float at, float x) {

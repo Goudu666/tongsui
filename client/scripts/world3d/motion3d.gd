@@ -1075,7 +1075,10 @@ func _walk_age(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 			_add(p, "chest", Vector3(0, -face_dir * 0.12 * head, 0))
 			_add(p, "head", Vector3(-0.07 + 0.012 * beat, -face_dir * 0.24 * head, -0.05 * face_dir * head))
 			if girl:
+				# 身子往前探着，胳膊得往回收一点，不然两只手都吊在身前
 				for n: String in ["l", "r"]:
+					_add(p, "sh_" + n, Vector3(0.20, 0, 0))
+					_add(p, "el_" + n, Vector3(0.14, 0, 0))
 					p["grip_" + n] = "soft"
 			p.smile = 0.30 + 0.30 * head
 			p.happy = 0.20 * head

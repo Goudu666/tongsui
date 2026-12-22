@@ -306,6 +306,8 @@ func _spring(p: Dictionary, delta: float) -> void:
 	for key: String in _pose:
 		if not p.has(key) and _pose[key] is Vector3:
 			p[key] = Vector3.ZERO
+	if not p.has("squat"):
+		p.squat = 0.0
 	for w in ["w_l", "w_r"]:
 		if not p.has(w):
 			p[w] = 0.0
@@ -1498,6 +1500,7 @@ func _crouch(p: Dictionary, depth := 1.0, kneel := false) -> void:
 	var L: float = s.thigh + s.shin
 	p.hips = Vector3(0.10 * depth, 0, 0)
 	p.z = -0.05 * height * depth
+	p.squat = clampf(depth, 0.0, 1.0)      # 裙子要知道：蹲着的时候大腿底下没有凳子
 	var prim := _girl() and stage in ["teen", "young", "middle"]   # 穿裙子的蹲法：两膝并着，一只脚在后，脚跟踮起来
 	if kneel and prim:
 		p.y = 0.0
@@ -2513,7 +2516,7 @@ func _swing_hair(delta: float) -> void:
 func _swing_hem(delta: float) -> void:
 	var up: Transform3D = global_transform if is_inside_tree() else transform
 	hem.step(delta, {"coat": _fig_xf(j.hips), "l": _fig_xf(j.kn_l), "r": _fig_xf(j.kn_r)}, up, _gust() * 0.6)
-	hem.drape([_fig_xf(j.th_l).origin, _fig_xf(j.th_r).origin], [_fig_xf(j.kn_l).origin, _fig_xf(j.kn_r).origin])
+	hem.drape([_fig_xf(j.th_l).origin, _fig_xf(j.th_r).origin], [_fig_xf(j.kn_l).origin, _fig_xf(j.kn_r).origin], clampf(float(_pose.get("squat", 0.0)), 0.0, 1.0))
 
 
 func _gust() -> Vector3:

@@ -57,6 +57,7 @@ void vertex() {
 	sewn = COLOR.g;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	laid = lap_drape(slot, COLOR.b, VERTEX, NORMAL);
+	lap_ground(slot, COLOR.b, VERTEX);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}

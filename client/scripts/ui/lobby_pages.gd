@@ -21,18 +21,32 @@ var _lobby_solo := false       ## 这一页列的是一个人过的线（不是�
 var _online_gen := 0            ## 第几回进联机页：慢网下来回点，旧的那回连上了就别再动页面
 
 
+## 整页右边站着谁（page_back.gd）
+const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]
+const US := [
+	{"role": "qing", "stage": "teen", "pose": "idle", "side": -1, "at": 0.70, "big": 0.78},
+	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
+
+
 func _init(main: Node) -> void:
 	m = main
+
+
+func _solo_page() -> VBoxContainer:
+	return m.stage_page("solo", "一个人过", "scene", "青", ME_ALONE)
+
+
+func _online_page() -> VBoxContainer:
+	return m.stage_page("online", "联机", "scene", "", US)
 
 
 func show_online() -> void:
 	_online_gen += 1
 	var gen := _online_gen
-	m._show_screen("online", true, m.COLUMN_WIDTH)
-	m._label(m.body, "联机", 96)
+	_online_page()
 	if not NetClient.addon_available():
 		m._label(m.body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。\n确认 project.godot 里注册了 autoload「Nakama」，然后用 Godot 重新打开项目。", 36, P.MEI)
-		m._quiet(m.body, "返回", m._show_title)
+		_back(m.body, m._show_title)
 		return
 	if m.net != null and m.net.is_local():
 		m._drop_net()
@@ -46,7 +60,7 @@ func show_online() -> void:
 	if not ok:
 		_server_row(m.body)
 		m._primary(m.body, "重试", show_online)
-		m._quiet(m.body, "返回", m._show_title)
+		_back(m.body, m._show_title)
 		return
 	_show_lobby()
 
@@ -62,11 +76,10 @@ func show_solo() -> void:
 	else:
 		_online_gen += 1
 		var gen := _online_gen
-		m._show_screen("solo", true, m.COLUMN_WIDTH)
-		m._label(m.body, "一个人过", 96)
+		_solo_page()
 		if not NetClient.addon_available():
 			m._label(m.body, "没有找到 nakama-godot 插件（client/addons/com.heroiclabs.nakama）。", 36, P.MEI)
-			m._quiet(m.body, "返回", m._show_title)
+			_back(m.body, m._show_title)
 			return
 		if m.net != null and m.net.is_local():
 			m._drop_net()
@@ -78,82 +91,82 @@ func show_solo() -> void:
 		if not ok:
 			_server_row(m.body)
 			m._primary(m.body, "重试", show_solo)
-			m._quiet(m.body, "返回", m._show_title)
+			_back(m.body, m._show_title)
 			return
-	m._show_screen("solo")
-	var cols: Array = m._columns(m.body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	m._label(left, "一个人过", 96)
-	m._label(left, "你是青，投到哪户人家看命。同一年出生的那个人由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 32, P.INK_SOFT)
-	m._label(left, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
+	var col := _solo_page()
+	m._label(col, "你是青，投到哪户人家看命。同一年出生的那个人由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 34)
 	_lobby_solo = true
-	lobby_list = VBoxContainer.new()
-	lobby_list.add_theme_constant_override("separation", 20)
-	left.add_child(lobby_list)
-	m.net.list_lifelines()
-	m._quiet(left, "返回", m._show_title)
-	m._gap(right, 24)
-	var name_edit := LineEdit.new()
-	name_edit.placeholder_text = "你的名字（空着就叫小满）"
-	name_edit.max_length = 12
-	right.add_child(name_edit)
+	_list_slot(col)
+	var name_edit := _field(col, "你的名字（空着就叫小满）", 12)
 	var partner_edit: LineEdit = null
 	if not local:
-		partner_edit = LineEdit.new()
-		partner_edit.placeholder_text = "TA 叫什么（空着就叫阿蘅）"
-		partner_edit.max_length = 12
-		right.add_child(partner_edit)
-	Kit.tint(m._primary(right, "从三岁开始（我是青）", func():
+		partner_edit = _field(col, "TA 叫什么（空着就叫阿蘅）", 12)
+	Kit.tint(m._primary(col, "从三岁开始（我是青）", func():
 		var nm := name_edit.text.strip_edges()
 		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
 		m.net.create_lifeline(nm if nm != "" else "小满", true, pn)), P.QING)
-	m._status(right)
+	m._status(col)
+	m._label(col, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
+	_back(col, m._show_title)
+
+
+## 「继续」那张单子占的地方：列出来之前是空的
+func _list_slot(parent: Container) -> void:
+	lobby_list = VBoxContainer.new()
+	lobby_list.add_theme_constant_override("separation", 18)
+	parent.add_child(lobby_list)
+	m.net.list_lifelines()
+
+
+func _row(parent: Container) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 22)
+	parent.add_child(r)
+	return r
+
+
+func _field(parent: Container, hint: String, most: int) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = hint
+	e.max_length = most
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(e)
+	return e
+
+
+## 左下角的「返回」：靠左，不撑满一行
+func _back(parent: Container, to: Callable, text := "返回") -> void:
+	var b: Button = m._quiet(parent, text, to)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 
 func _show_lobby() -> void:
-	# 连上了：左边是「接着过」，右边是「新开一条 / 加入 TA 的」
-	m._show_screen("online")
-	var cols: Array = m._columns(m.body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	m._label(left, "联机", 96)
-	m._label(left, "一个人开一条人生线，把配对码发给另一个人。", 32, P.INK_SOFT)
+	# 连上了：上头「接着过」，下头「新开一条 / 加入 TA 的」
+	var col := _online_page()
+	m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
 	_lobby_solo = false
-
-	# 继续之前的人生线
-	lobby_list = VBoxContainer.new()
-	lobby_list.add_theme_constant_override("separation", 20)
-	left.add_child(lobby_list)
-	m.net.list_lifelines()
-	Kit.rule(left, Color(P.INK, 0.25))
-	m._label(left, "服务器：%s" % ServerConfig.url(), 28, P.INK_SOFT)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 26)
-	left.add_child(tools)
-	m._button(tools, "换手机找回", show_recovery)
-	m._button(tools, "服务器设置", show_server_settings)
-	m._quiet(left, "返回", m._show_title)
-
-	m._gap(right, 24)
-	var name_edit := LineEdit.new()
-	name_edit.placeholder_text = "你的名字（最多 12 个字）"
-	name_edit.max_length = 12
-	right.add_child(name_edit)
-	Kit.tint(m._primary(right, "开一条新的人生线（我是青）", func(): m.net.create_lifeline(name_edit.text)), P.QING)
-	m._gap(right, 10)
-	Kit.rule(right, Color(P.INK, 0.25))
-	var code_edit := LineEdit.new()
-	code_edit.placeholder_text = "输入 TA 发给你的 6 位配对码"
-	code_edit.max_length = 6
-	right.add_child(code_edit)
+	_list_slot(col)
+	# 一行一件事：左头填，右头按
+	var fresh := _row(col)
+	var name_edit := _field(fresh, "你的名字", 12)
+	Kit.tint(m._primary(fresh, "新开一条（我是青）", func(): m.net.create_lifeline(name_edit.text)), P.QING)
+	var join := _row(col)
+	var code_edit := _field(join, "TA 的 6 位配对码", 6)
 	code_edit.text_changed.connect(func(_t: String): m._set_status(""))  # 「配对码是 6 位」别在改的时候还挂着
-	Kit.tint(m._primary(right, "加入（我是梅）", func(): m.net.join_lifeline(code_edit.text.strip_edges(), name_edit.text)), P.MEI)
-	m._status(right)
+	Kit.tint(m._primary(join, "加入（我是梅）", func(): m.net.join_lifeline(code_edit.text.strip_edges(), name_edit.text)), P.MEI)
+	m._status(col)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 10)
+	col.add_child(tools)
+	_back(tools, m._show_title)
+	_back(tools, show_recovery, "换手机找回")
+	_back(tools, show_server_settings, "服务器设置")
+	m._label(col, "服务器：%s" % ServerConfig.url(), 24, P.INK_SOFT)
 
 
 func show_server_settings() -> void:
-	m._show_screen("server", true, m.COLUMN_WIDTH)
+	m.stage_page("server", "", "plain", "", [], m.COLUMN_WIDTH)
 	var panel := ServerSettings.new()
 	panel.done.connect(func(changed: bool):
 		if changed:
@@ -163,7 +176,9 @@ func show_server_settings() -> void:
 			show_solo()
 		else:
 			show_online())
-	m.body.add_child(panel)
+	var sheet := Kit.card(P.QING, 40.0)  # 一整张表都在纸上填
+	m.body.add_child(sheet)
+	sheet.add_child(panel)
 
 
 ## 服务器地址 + 设置入口（大厅和连不上时都显示）
@@ -174,27 +189,19 @@ func _server_row(parent: Container) -> void:
 
 ## 换手机找回：显示这台手机的找回码；或者输入旧手机的找回码
 func show_recovery() -> void:
-	m._show_screen("recovery")
-	var cols: Array = m._columns(m.body, 1.0, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	m._label(left, "换手机找回", 72)
-	m._label(left, "把下面的找回码记下来。换手机、卸载重装之后，在新手机上输入它，就能回到你们的人生线。", 34, P.INK_SOFT)
+	var col: VBoxContainer = m.stage_page("recovery", "换手机找回", "plain", "", [], m.COLUMN_WIDTH)
+	m._label(col, "把下面的找回码记下来。换手机、卸载重装之后，在新手机上输入它，就能回到你们的人生线。", 34)
 	# 和配对码一样，印在一张票上
-	var ticket := Kit.card(Kit.accent, 40.0)
-	left.add_child(ticket)
+	var ticket := Kit.card(Kit.accent, 34.0)
+	col.add_child(ticket)
 	var code_label: Label = m._label(ticket, "生成中……", 84, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	var copy_slot := VBoxContainer.new()
-	left.add_child(copy_slot)
-	m._gap(right, 30)
-	m._label(right, "我是从旧手机过来的", 44)
-	var edit := LineEdit.new()
-	edit.placeholder_text = "输入旧手机上的 10 位找回码"
-	edit.max_length = 12
-	right.add_child(edit)
-	m._primary(right, "找回", func(): m.net.recover(edit.text))
-	m._status(right)
-	m._quiet(right, "返回", show_online)
+	col.add_child(copy_slot)
+	m._label(col, "我是从旧手机过来的", 44)
+	var edit := _field(col, "输入旧手机上的 10 位找回码", 12)
+	m._primary(col, "找回", func(): m.net.recover(edit.text))
+	m._status(col)
+	_back(col, show_online)
 	var code: String = await m.net.recovery_code()
 	if not is_instance_valid(code_label):
 		return
@@ -247,22 +254,19 @@ func on_lifelines(items: Array) -> void:
 
 
 func on_net_created(code: String, lifeline_id: String) -> void:
-	m._show_screen("code")
-	var cols: Array = m._columns(m.body, 1.15, 1.0)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	m._label(left, "把配对码发给 TA", 44, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	# 配对码印在一张票上
-	var ticket := Kit.card(P.QING, 40.0)
-	left.add_child(ticket)
+	# TA 还没来：青站着等，梅那半边空着，印一个「等」
+	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0]])
+	m._label(col, "把配对码发给 TA。TA 输入之后，这里会自己进屋。", 34)
+	# 配对码印在一张票上，数字往大里写
+	var ticket := Kit.card(P.QING, 30.0)
+	col.add_child(ticket)
 	# 三个一组（「YA7 PCD」）：一个字一个空格的写法在 1920 宽的屏上会把最后一个字挤到第二行
 	var shown_code := (code.substr(0, 3) + " " + code.substr(3)) if code.length() == 6 else code
-	m._label(ticket, shown_code, 130, P.QING, HORIZONTAL_ALIGNMENT_CENTER)
-	m._label(left, "TA 输入之后，这里会自己进屋", 34, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	m._primary(right, "复制配对码", func():
+	var big: Label = m._label(ticket, shown_code, 170, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	big.add_theme_font_override("font", P.num())
+	Kit.tint(m._primary(col, "复制配对码", func():
 		DisplayServer.clipboard_set(code)
-		m._set_status("已复制，去微信粘贴给 TA"))
-	m._button(right, "TA 已经输好了，进去", func(): m.net.open_lifeline(lifeline_id))
-	m._status(right)
-	m._quiet(right, "先回大厅", show_online)
+		m._set_status("已复制，去微信粘贴给 TA")), P.QING)
+	m._button(col, "TA 已经输好了，进去", func(): m.net.open_lifeline(lifeline_id))
+	m._status(col)
+	_back(col, show_online, "先回大厅")

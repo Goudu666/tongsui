@@ -151,4 +151,4 @@ func show_entry(e: Dictionary) -> void:
 	m._primary(m.modal_body, "拉钩，说好了" if Card.state(e) == "made" else "嗯", m._close_modal)
 	m._gap(m.modal_body, 4)
 	if Card.state(e) != "missed":
-		m.juice.cue("stamp", -6.0, 0.0)
+		m.juice.cue("stamp", -6.0)

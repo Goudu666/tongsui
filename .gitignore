@@ -15,4 +15,5 @@ deploy/.env.*
 tools/art/style_lab/node_modules/
 tools/art/style_lab/fonts/
 tools/art/style_lab/out/
+tools/.fonts/
 tools/art/out/

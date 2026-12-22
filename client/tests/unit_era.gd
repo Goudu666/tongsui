@@ -83,7 +83,7 @@ func _initialize() -> void:
 	check(texts.has("@rule") and texts.find("@rule") > texts.find("下海") and texts.find("@rule") < texts.find("大哥大"), "两件中间一道细线")
 	check(texts.find("九十年代") < texts.find("下海") and texts.find("下海") < texts.find("街口的布告栏上，招工的条子一天比一天多。"), "从上到下：年代名、标题、正文")
 	var hit_spec: Array = specs[texts.find("爸爸辞了厂里的活，出去跑买卖。")]
-	check(Color(hit_spec[2]).is_equal_approx(P.QING.lightened(0.22)), "我这一句用自己的颜色（墨底上提亮一点）")
+	check(Color(hit_spec[2]).is_equal_approx(P.QING.darkened(0.12)), "我这一句用自己的颜色（纸上压深一点）")
 	var one := Era.specs([b0])
 	var title_fs := 0
 	for s in one:

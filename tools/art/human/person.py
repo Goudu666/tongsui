@@ -24,9 +24,9 @@ YOUNG = {
 # canon 里是毫米：颧宽、眼到鼻下、眼到口裂、眼到颏、鼻翼宽、睑裂宽、内眦间距。小孩的下半张脸短，老人的上唇长、口裂和颏靠近。
 KID = {"head/head-age-decr": .2, "cheek/*-cheek-volume-incr": .35, "nose/nose-greek-incr": -.35, "nose/nose-point-up": .35, "chin/chin-prominent-incr": -.25}
 AGES = {
-    "childhood": dict(age=("child", "young", .0), minor=True, keep=.55, weight="averageweight", slim=.0, lines=0, hold=.6, blush=.9, brow=(.72, .8, .9), iris_r=.0067, figure=dict(shoulder=0, chest=0, head=1.0, neck=.05, hands=0), face=KID,
-                      mei=dict(height=1.12, canon=dict(zyg=117, w_sub=.95, w_sto=.86, w_chin=.72, w_tip=.55, sub=37, sto=51, chin=77, alar=26, mouth=.90, lip=.74, eye_w=28.5, ic=28, eye_h=1.45, out=1.0)),
-                      qing=dict(height=1.14, canon=dict(zyg=119, w_sub=.95, w_sto=.865, w_chin=.73, w_tip=.56, sub=37.5, sto=52, chin=79, alar=27, mouth=.95, lip=.84, eye_w=28, ic=28.5, eye_h=1.4, out=1.0))),
+    "childhood": dict(age=("child", "young", .0), minor=True, keep=.55, weight="averageweight", slim=.0, lines=0, hold=.6, blush=.9, brow=(.72, .8, .9), iris_r=.0086, clean=.9, figure=dict(shoulder=.10, chest=.04, head=1.15, neck=.20, hands=.04), face=KID,
+                      mei=dict(height=1.12, blink=.04, canon=dict(lobe=8, jaw=.95, jaws=6, back=.5, zyg=119, w_sub=.97, w_sto=.92, w_chin=.82, w_tip=.62, sub=34.5, sto=47.5, chin=71, alar=23.5, mouth=.82, lip=.78, eye_w=32.5, ic=28, eye_h=1.6, ball=1.80, out=-.6)),
+                      qing=dict(height=1.14, blink=.04, canon=dict(lobe=6, jaw=.95, jaws=5, back=.5, zyg=121, w_sub=.97, w_sto=.92, w_chin=.82, w_tip=.63, sub=35, sto=48.5, chin=73, alar=24.5, mouth=.84, lip=.84, eye_w=32, ic=28.5, eye_h=1.55, ball=1.80, out=-.6))),
     "teen": dict(age=("child", "young", .62), minor=True, keep=.85, weight="averageweight", slim=.35, lines=0, hold=.85, blush=.85, brow=(.88, .9, .95), iris_r=.0088, clean=.9, face={"cheek/*-cheek-volume-incr": .12, "nose/nose-greek-incr": -.12},
                  mei=dict(height=1.52, blink=.05, canon=dict(zyg=125, w_sub=.94, w_sto=.87, w_chin=.77, w_tip=.58, sub=42, sto=58, chin=86, alar=26.5, mouth=.88, lip=.82, lobe=8, jaw=.95, jaws=6, back=.5, eye_w=34.5, ic=29.5, eye_h=1.5, ball=1.85, out=-.6)),
                  qing=dict(height=1.55, blink=.05, canon=dict(zyg=127, w_sub=.94, w_sto=.86, w_chin=.765, w_tip=.60, sub=44, sto=61, chin=92, alar=28, mouth=.88, lip=.92, jaw=.95, jaws=5, back=.5, eye_w=34, ic=30.5, eye_h=1.6, ball=1.85, out=-.6))),

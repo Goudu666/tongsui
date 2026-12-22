@@ -53,7 +53,9 @@ void vertex() {
 	if (IN_SHADOW_PASS) {
 		VERTEX = vec3(0.0);
 	}
-	POSITION = k > 0.01 && !IN_SHADOW_PASS ? clip : vec4(0.0, 0.0, -2.0, 1.0);
+	// 不描的点扔到画面外；脸上只有鼻子那几个点不描，扔出去会把相邻的三角朝画面中间扯成一团黑，所以留在原地、粗细为零
+	bool gone = IN_SHADOW_PASS || (k <= 0.01 && face < 0.5);
+	POSITION = gone ? vec4(0.0, 0.0, -2.0, 1.0) : clip;
 }
 
 void fragment() {

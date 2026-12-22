@@ -453,7 +453,7 @@ func _lights() -> void:
 			return x if side == 0.0 else W - x
 		_add_lamp(Vector3(m.call(2.6), 1.6, -1.7), Color(1.0, 0.82, 0.56), 3.4, 1.2, 0.2)
 		_add_lamp(Vector3(m.call(5.4), 1.4, -1.6), Color(1.0, 0.86, 0.6), 2.8, 1.1, 0.2)
-		_add_lamp(Vector3(m.call(8.3), 2.6, -0.9), Color(1.0, 0.87, 0.64), 4.8, 1.5, 0.3)
+		_flood(Vector3(m.call(7.9), 2.75, 0.1), Color(1.0, 0.87, 0.64), 6.4, 1.4, 0.3)
 		_add_lamp(Vector3(m.call(10.9), 2.4, -1.0), Color(1.0, 0.86, 0.62), 3.4, 1.2, 0.2)
 	for x in [28.2, 32.0]:
 		_flood(Vector3(x, 3.2, 0.3), Color(1.0, 0.84, 0.58), 6.7, 1.4)

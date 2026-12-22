@@ -534,10 +534,12 @@ func _bridge() -> void:
 # ======================================================================
 
 func _willows() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mat := ShaderMaterial.new()
+	mat.shader = FOLIAGE
 	_begin()
 	for p in WILLOWS:
+		var st := SurfaceTool.new()  # 一棵一个网格：镜头外的那几棵不用画，也不用投影子
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var x: float = p
 		var base := Vector3(x, 0.0, -0.62)
 		var lean := _rng.randf_range(-0.25, 0.25)
@@ -571,14 +573,12 @@ func _willows() -> void:
 			var rr := _rng.randf_range(0.4, 1.1)
 			var c := top + Vector3(cos(a2) * rr, 0.45 + _rng.randf() * 0.45, sin(a2) * rr * 0.8 - 0.35)
 			_crown(st, c, Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 12, 0.5)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		add_child(mi)
+		_foliage.append([mi, mat, "willow"])
 	_commit(self)
-	var mat := ShaderMaterial.new()
-	mat.shader = FOLIAGE
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	add_child(mi)
-	_foliage.append([mi, mat, "willow"])
 
 
 ## 不用透明面片：每组十几片长叶从枝头往下挑，末端有一点回弯，和树冠并在同一批里。

@@ -895,6 +895,14 @@ def crown(g, fan, high):
         g.parts[-1]["uv2"][:, 1] *= .1  # 贴着头的，不跟着甩
 
 
+def ridge(g, fan, low):
+    """往后梳的那几款：刘海是架在头顶上的一片，后缘比梳上去的头发高一截，从背后看像扣着个帽檐。从它上头起几束，顺着往后梳到扎头发的地方，把这一级盖平。low 梳到多高。"""
+    for a, w in fan:
+        b = 180 - (180 - a) * .55 if low > 30 else a
+        g.lock(g.path([((a + 180) % 360, 70, .19), ((a + 180) % 360, 84, .25), (a, 80, .25), (a, 66, .215), ((a + b) / 2, 54 if low > 30 else 46, .185), (b, low, .15)], clear=.08), w, thick=.22, root=.45, belly=.45, tip=.60, layer=.65, split=2, stray=1, spread=.25)
+        g.parts[-1]["uv2"][:, 1] *= .1
+
+
 def girl_lob(sc, seed=5):
     """阿蘅二十来岁：两千年前后时兴的外翘中长发（flipped-out lob）。刘海成束往她右边斜，两鬓各一束长的收着脸；
     身后顺着后脑下来，到脖子收进去，齐肩的地方一束束往外翘；她左边别到耳后，两根红发卡交叉别着。"""
@@ -1090,6 +1098,7 @@ def girl_high(sc, seed=11):
         comb_locks(g, COMB_UP, sd)
         temple_lock(g, sd)
     tuft(g, [(0, .66, -.86), (0, .76, -1.14), (0, .66, -1.46), (.02, .24, -1.70), (.05, -.32, -1.72), (.08, -.90, -1.60), (.10, -1.36, -1.52), (.11, -1.74, -1.60)], [.12, .20, .32, .40, .41, .36, .27, .16], n=10, flip=.10)
+    ridge(g, ((180, .24), (152, .24), (208, .24), (124, .22), (236, .22), (100, .18), (260, .18)), 46)
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
     return g.done()
 
@@ -1132,6 +1141,7 @@ def girl_knot(sc, seed=5, low=-.30, size=.44, turn=26, short=1.0, front=46, wisp
             a = sd * r.uniform(135, 168)
             g.lock(g.path([(a, -14, .02), (a, -24, .07), round_(a, -.72, .62), round_(a + 6 * sd, -.98 - .2 * r.random(), .62)], 12), .055, thick=.4, root=.6, belly=.4, layer=.6, split=1, stray=1, lift=.08)
     coil(g, (0, low, -1.12), size)
+    ridge(g, ((180, .24), (152, .24), (208, .24), (124, .22), (236, .22), (100, .18), (260, .18)), 20)
     g.borrow(FRINGE, sweep(turn), split=2, stray=2, wide=1.05, cut=lambda k: short)
     return g.done()
 
@@ -1152,6 +1162,10 @@ def girl_pigtails(sc, seed=21):
         temple_lock(g, sd, -.72, .13)
         x = lambda a, b, c: (a * sd, b, c)
         tuft(g, [x(.90, .42, -.38), x(1.10, .47, -.44), x(1.30, .38, -.48), x(1.44, .12, -.48), x(1.50, -.20, -.44), x(1.52, -.50, -.38), x(1.60, -.76, -.32)], [.13, .20, .27, .30, .27, .21, .14], n=7, flip=.08)
+    for sd in (1, -1):
+        for a, top in ((16, 0), (40, 0), (66, 0)):
+            b = 180 - a
+            g.lock(g.path([(a * .3 * sd, 78, .19), (90 * sd * (1 if a > 30 else 1.6), 84, .22), ((b * .72 + 30) * sd, 66, .20), (118 * sd, 46, .17), (112 * sd, 30, .15)], clear=.08), .19, thick=.22, root=.45, belly=.45, tip=.6, layer=.65, split=2, stray=1, spread=.25)
     g.borrow(FRINGE, sweep(16), split=2, stray=1, wide=1.12, cut=lambda k: .90)
     return g.done()
 

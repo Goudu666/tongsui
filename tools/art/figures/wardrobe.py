@@ -1584,6 +1584,8 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
     C = None
     if over:
         C, hole = vest(s, K, over["hem"] * k, s.skirt, abs(s.J["sh_l"][0]) - .016 * k, k)
+        f = np.clip((np.linspace(0, 1, len(C)) - .55) / .35, 0, 1)[:, None]  # 下摆放平，边上那两道才不会垂到胯两边去
+        C[..., 1] += (C[..., 1].mean(1, keepdims=True) - C[..., 1]) * f * f * (3 - 2 * f)
         C = front(C, over["neck"], over["low"])
         K = D.tuck(K, True, D.Hull([shell(C, False)]), .005)
         out.append(piece("coat", C, False, "top", (4, 5), relief=knit_relief(.050 * k), drop=hole))
@@ -1630,7 +1632,7 @@ def boy_teen(body):
             out.append(piece("zip_%d" % i, ribbon(C, False, [(u, .30), (u, .985)], .008, .002), False, "metal", (4, 2), flip=False, relief=lambda s, r, W, H: .0014 * bump((r / .0042) % 1 - .5, .4)))
         c = Cloth(C, False)
         W_, H = float(np.linalg.norm(np.diff(C[len(C) // 3], axis=0), axis=-1).sum()), c.down[-1]
-        out.append(piece("placket_badge", patch(c, .098 * k, .215 * k, .034 * k, .030 * k, .0036, point=.007 * k, round_=.10), False, "accent", (1, 1), flip=False, relief=badge_relief))  # 左胸一枚绣的校徽
+        out.append(piece("placket_badge", patch(c, .098 * k, .178 * k, .034 * k, .030 * k, .0036, point=.007 * k, round_=.10), False, "accent", (1, 1), flip=False, relief=badge_relief))  # 左胸一枚绣的校徽
         for j, sd in enumerate((.105, -.105)):  # 斜插兜，兜口一道拉链
             out.append(piece("placket_pocket%d" % j, patch(c, sd * k, .455 * k, .013 * k, .125 * k, .0034, tilt=.42 * np.sign(sd), round_=.06), False, "trim", (1, 1), flip=False, relief=lambda s_, r_, W_, H_: .0016 * bump(s_ - W_ * .5, .0022) + .0009 * bump((r_ / .0040) % 1 - .5, .4) * bump(s_ - W_ * .5, .0030)))
         out.append(piece("zip_pull", patch(c, .002, .30 * H + .012 * k, .007 * k, .024 * k, .0075, round_=.3), False, "metal", (1, 1), flip=False))
@@ -1660,8 +1662,8 @@ def girl_teen(body):
         out += [piece("tie_%d" % i, q, True, "accent", (1, 1)) for i, q in enumerate(bow(p, (1, 0, 0), (0, 1, .15), .050))]
         k = s.H / 1.70
         out.append(piece("placket_badge", patch(Cloth(C, False), .070 * k, .185 * k, .026 * k, .017 * k, .0042, round_=.06), False, "accent", (1, 1), flip=False, relief=badge_relief))  # 左胸的校徽
-        at = head_at(s, 180, 40, .47)
-        return out + [piece("hairbow_%d" % i, q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + np.array([0, .012, -.012]), (1, 0, 0), (0, .9, -.5), .066))]
+        at = head_at(s, 180, 45, .58)
+        return out + [piece("hairbow_%d" % i, q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + np.array([0, .012, -.012]), (1, 0, 0), (0, .9, -.5), .070))]
     return _young(body, True, dict(slot="inner", hem=.01, neck=.010, dip=NECK, ease=lerp([0, .3, 1], [.005, .009, .010])), dict(ease=lerp([0, .09, .18, .4, .55, 1], [.002, .003, .009, .014, .018, .020])),
                   dict(kind="skirt", rise=.105, flare=.15, pleats=24, slot="bottom", sock=.86),
                   dict(hem=.045, neck=34, low=.36), more,

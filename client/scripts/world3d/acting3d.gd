@@ -315,6 +315,81 @@ func _shake(p: Dictionary, t: float, k: float) -> void:
 
 
 # ======================================================================
+# 手上有活的时候：性格叠在活上
+# ======================================================================
+
+## 手里有活，两个人也不该一个样。小满脖子上挂着耳机，干活时跟着拍子点头，肩膀松着；阿蘅哼歌，头和腰左右轻轻晃，吃到好吃的眯起眼。
+## 都是一阵一阵的：BUSY_ON 秒里有，接着歇一会儿，不然就成了上了发条
+const HUM := ["busy", "cook", "wash", "fix", "brush", "sweep", "chalk", "carry", "gaze", "sit", "type", "knit"]   ## 手上不用动脑子的活
+const BUSY_ON := 7.0
+const BUSY_ALL := 11.5
+
+func _mood(lp: String, t: float) -> float:
+	if not lp in HUM:
+		return 0.0
+	var u := fmod(t + 3.0 * f._seed, BUSY_ALL)
+	return smoothstep(0.0, 0.8, u) * (1.0 - smoothstep(BUSY_ON - 0.8, BUSY_ON, u))
+
+
+## 身子这一半：要在摆手之前加，手是照着胸口和脸找地方的
+func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
+	var on := _mood(lp, t)
+	if f.role == "qing":
+		f._add(p, "spine", Vector3(-0.04, 0, 0.03 * dir))
+		f._add(p, "chest", Vector3(0.09, 0, 0.04 * dir))
+		f._add(p, "neck", Vector3(-0.02, 0, -0.02 * dir))
+		f._add(p, "head", Vector3(0.02, 0, -0.08 * dir))
+		# 点头：往下砸得快，抬得慢；肩膀隔一拍跟一下
+		var beat := pow(1.0 - fmod(t * 1.75, 1.0), 2.2)
+		var off := pow(1.0 - fmod(t * 0.875 + 0.5, 1.0), 2.2)
+		f._add(p, "neck", Vector3(0.055 * beat * on, 0, 0))
+		f._add(p, "head", Vector3(0.045 * beat * on, 0, 0.03 * dir * sin(t * 1.75 * PI) * on))
+		f._add(p, "cl_l", Vector3(0, 0, 0.05 * off * on))
+		f._add(p, "cl_r", Vector3(0, 0, -0.05 * off * on))
+	else:
+		var sway := sin(t * 2.9) * on
+		f._add(p, "chest", Vector3(-0.03, 0, 0.03 * dir - 0.030 * sway))
+		f._add(p, "spine", Vector3(0, 0, 0.022 * sway))
+		f._add(p, "head", Vector3(-0.02, 0, -0.07 * dir + 0.085 * sin(t * 2.9 - 0.7) * on))
+	if lp == "eat":
+		var yum := _yum(t)
+		f._add(p, "cl_l", Vector3(0, 0, 0.14 * yum))
+		f._add(p, "cl_r", Vector3(0, 0, -0.14 * yum))
+		f._add(p, "head", Vector3(0, 0, 0.07 * sin(t * 11.0) * yum))
+
+
+## 好吃：隔一口来一回，咽下去之前肩膀一缩、眼睛一眯
+func _yum(t: float) -> float:
+	if f.role != "mei":
+		return 0.0
+	var u := fmod(t, 5.2)
+	return smoothstep(1.28, 1.42, u) * (1.0 - smoothstep(2.05, 2.25, u))
+
+
+## 脸这一半：要在动作写完表情之后加
+func manner_face(p: Dictionary, lp: String, t: float) -> void:
+	var on := _mood(lp, t)
+	if f.role == "qing":
+		p.smirk = float(p.get("smirk", 0.0)) + 0.22
+		p.smile = lerpf(float(p.smile), 0.30, 0.5)
+		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.28 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
+		p.brow_knit = float(p.get("brow_knit", 0.0)) * (1.0 - 0.6 * on)
+	else:
+		p.smile = clampf(float(p.smile) + 0.15 + 0.15 * on, 0.0, 1.0)
+		p.brow_up = clampf(float(p.get("brow_up", 0.0)) + 0.15 + 0.15 * on, 0.0, 1.0)
+		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
+		# 哼歌：嘴撮着一开一合，跟着头晃
+		p.open = maxf(float(p.get("open", 0.0)), 0.20 * on * absf(sin(t * 2.9)))
+		p.round = maxf(float(p.get("round", 0.0)), 0.7 * on)
+	if lp == "eat":
+		var yum := _yum(t)
+		p.happy = maxf(float(p.get("happy", 0.0)), yum)
+		p.smile = lerpf(float(p.smile), 0.9, yum)
+		if f.role == "qing":
+			p.look = (p.look as Vector2) + Vector2(0.0, 0.10)
+
+
+# ======================================================================
 # 关键姿势
 # ======================================================================
 

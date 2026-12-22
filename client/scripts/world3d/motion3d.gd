@@ -220,15 +220,18 @@ func animate(delta: float) -> void:
 
 
 ## 日漫脸别把下巴亮给镜头：仰过头就只剩下颌底下那一片，鼻子眼睛全压扁了。
-## 头颈一共只许仰到 CHIN_UP，多出来的交给眼睛往上看
+## 低过头就只剩一个头顶，刘海把整张脸盖住。头颈一共只在这两个数之间，多出来的交给眼睛
 const CHIN_UP := -0.20
+const CHIN_DOWN := 0.42
 
 func _chin(p: Dictionary) -> void:
 	var up := 0.0
 	for n: String in ["hips", "spine", "chest", "neck", "head"]:
 		up += (p.get(n, Vector3.ZERO) as Vector3).x
 	var over := CHIN_UP - up
-	if over <= 0.0:
+	if up > CHIN_DOWN:
+		over = (CHIN_DOWN - up) * 0.75   # 往回抬，留四分之一，还看得出是低着头干活
+	elif over <= 0.0:
 		return
 	_add(p, "neck", Vector3(over * 0.55, 0.0, 0.0))
 	_add(p, "head", Vector3(over * 0.45, 0.0, 0.0))
@@ -820,7 +823,12 @@ func _target_pose() -> Dictionary:
 		_pose_walk(p, face_dir)
 	elif loop != "":
 		p.yaw = _facing(face_dir * deg_to_rad(32.0))
+		var own := _styled() and loop in MANNERED
+		if own:
+			_actor().manner(p, loop, loop_t, face_dir)
 		_pose_loop(p, loop, face_dir)
+		if own:
+			_actor().manner_face(p, loop, loop_t)
 	elif emote != "":
 		p.yaw = face_dir * deg_to_rad(38.0)
 		if _can_act(emote):
@@ -842,12 +850,20 @@ func _can_act(what: String) -> bool:
 
 
 func _act(p: Dictionary, what: String, t: float, face_dir: int) -> void:
-	if _acting == null:
-		_acting = Acting.new(self)
 	_crisp = true
 	# 演给镜头看的，脸要朝着人：面对面时才侧过去
 	p.yaw = face_dir * deg_to_rad(36.0 if face_to != 0 else 24.0)
-	_acting.play(p, what, t, face_dir)
+	_actor().play(p, what, t, face_dir)
+
+
+func _actor() -> Acting:
+	if _acting == null:
+		_acting = Acting.new(self)
+	return _acting
+
+
+## 手上有活、上身还能带点性格的那些。蹦、踢、做操、唱歌本来就满身是动作，不掺
+const MANNERED := ["busy", "cook", "wash", "fix", "brush", "sweep", "chalk", "carry", "gaze", "sit", "type", "knit", "eat", "read", "write", "chess", "fish", "fan", "camera", "flyer"]
 
 
 ## 走路。contact：脚跟着地，两腿撑到最开；down：膝盖接住，身子最低；passing：一条腿撑直，另一条折着过去；up：前脚掌蹬起，身子最高。
@@ -1378,7 +1394,13 @@ func _crouch(p: Dictionary, depth := 1.0, kneel := false) -> void:
 	var L: float = s.thigh + s.shin
 	p.hips = Vector3(0.10 * depth, 0, 0)
 	p.z = -0.05 * height * depth
-	if kneel:
+	var prim := _girl() and stage in ["teen", "young", "middle"]   # 穿裙子的蹲法：两膝并着，一只脚在后，脚跟踮起来
+	if kneel and prim:
+		p.y = 0.0
+		_plant(p, [[1.0, Vector3(hh * 0.45, 0, 0.13 * height), 0.0, 0.02], [-1.0, Vector3(-hh * 0.40, 0, -0.17 * height), 1.15, 0.02]], 0.99, L * 0.43)
+	elif prim:
+		_plant(p, [[1.0, Vector3(hh * 0.42, 0, 0.065 * height), 0.0, 0.0], [-1.0, Vector3(-hh * 0.36, 0, -0.075 * height), 0.90 * depth, 0.0]], 0.99, L * 0.52 * depth)
+	elif kneel:
 		# 单膝点地
 		p.y = 0.0
 		_plant(p, [[1.0, Vector3(hh * 0.85, 0, 0.15 * height), 0.0, 0.12], [-1.0, Vector3(-hh * 0.75, 0, -0.17 * height), 1.15, 0.05]], 0.99, L * 0.43)

@@ -28,7 +28,7 @@ func _init() -> void:
 		check(Near.next_door(abode), "都在老楼是真对门")
 		check(JSON.stringify(same.events) == JSON.stringify(base.events), "真对门：文案不动")
 		check(same.map.spots.any(func(s): return s.id == "bed_mei"), "真对门：对门家照样进得去")
-		check(not same.map.exits.any(func(e): return e.to == "villa"), "真对门：没人认识的小洋楼不画门")
+		check(same.map.exits.any(func(e): return e.to == "villa") == (abode == null), "真对门：没人认识的小洋楼不画门；没投胎随便逛的哪儿都去得了")
 		check(Near.where_line(base, abode) == "河畔里 · 住对门", "卷首照旧")
 
 	# 一个住大杂院，一个住小洋楼

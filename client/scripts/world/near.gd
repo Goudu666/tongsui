@@ -74,8 +74,8 @@ static func own_home(scene: String, abode: Variant, me: String) -> String:
 
 ## 这一世用的内容（base 不改）。me 是我这个角色：住大杂院的，自己那些事里没有楼
 static func fit(base: Dictionary, abode: Variant, me := "") -> Dictionary:
-	if base.is_empty():
-		return base
+	if base.is_empty() or not abode is Dictionary:
+		return base  # 还没投胎（标题页上随便逛逛、截图工具）：哪儿都去得了
 	var out: Dictionary = base.duplicate() if next_door(abode) else _reword(base)
 	if me != "" and home_of(abode, me) == YARD:
 		out.events = (out.get("events", []) as Array).map(func(ev): return _reword(ev, YARD_RULES) if _indoors(ev) else ev)

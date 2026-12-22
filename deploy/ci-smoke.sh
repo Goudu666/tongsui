@@ -49,6 +49,9 @@ trap cleanup EXIT
 # 只用 curl + sed，不依赖 jq
 json_field() { sed -nE "s/.*\"$1\" *: *\"([^\"]*)\".*/\1/p"; }
 
+# 只绑 127.0.0.1：GitHub 的机器上有时自带一个听在 127.0.0.2:443 的代理，绑所有地址会和它撞，绑本机这一个就不会
+export EDGE_BIND="${EDGE_BIND-127.0.0.1:}"
+
 held="$(who_has_ports)"
 if [[ -n $held ]]; then warn "开跑之前 80 / 443 上已经有东西："; printf '%s\n' "$held" >&2; fi
 

@@ -91,9 +91,10 @@ services:
     mem_limit: 256m
     # 只有 80 / 443 对公网开放（Docker 映射的端口会绕过 ufw，所以别的端口一律不映射或只绑 127.0.0.1）
     ports:
-      - "80:80"
-      - "443:443/tcp"
-      - "443:443/udp" # HTTP/3
+      # EDGE_BIND 平时是空的，绑所有地址；冒烟测试给 "127.0.0.1:"，只绑本机（ci-smoke.sh）
+      - "${EDGE_BIND:-}80:80"
+      - "${EDGE_BIND:-}443:443/tcp"
+      - "${EDGE_BIND:-}443:443/udp" # HTTP/3
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data # 证书在这里，别删

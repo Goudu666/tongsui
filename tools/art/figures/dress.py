@@ -162,12 +162,11 @@ def bind(m, pieces, b, names):
             if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces):  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
                 w[:, lower] = 0
-                # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
                 z0 = x[:, 2] - J["th_l"][2]
-                # 大人：前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
+                # 前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
                 half = .05 if b.get("child") else .05 + .06 * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
                 left = ss(-half, half, x[:, 0])
-                go = (.36 if b.get("child") else .42 + .55 * ss(-.10, -.03, z0)) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                go = .42 + .55 * ss(-.10 * H / 1.7, -.03 * H / 1.7, z0)
                 w[:, names.index("th_l")] = go * leg * left
                 w[:, names.index("th_r")] = go * leg * (1 - left)
                 w[:, names.index("hips")] += (1 - go) * leg

@@ -406,8 +406,8 @@ def shoe(s, n, up=.052, grow=.006, nu=72, nv=64):
     return X
 
 
-def ribbon(X, close, path, width, off=.0028, n=80, m=5):
-    """贴在布面上的一条边：滚边、裤缝条、拉链、背带。path 是 [(横着几成, 竖着几成), ...]，折角自己抹圆。返回 (n, m, 3)。"""
+def ribbon(X, close, path, width, off=.0028, n=80, m=5, soft=0):
+    """贴在布面上的一条边：滚边、裤缝条、拉链、背带。path 是 [(横着几成, 竖着几成), ...]，折角自己抹圆。soft 整条抹顺多少格：背带、书包带是自己绷直的，不跟着布的小坑走。返回 (n, m, 3)。"""
     N = D.normals(X, close)
     if ((X - X.mean(1, keepdims=True)) * N).sum() < 0:
         N = -N
@@ -425,6 +425,13 @@ def ribbon(X, close, path, width, off=.0028, n=80, m=5):
         j = j % nu
         return (A[i, j] * (1 - g) + A[i, k] * g) * (1 - f) + (A[i + 1, j] * (1 - g) + A[i + 1, k] * g) * f
     c, nn = at(X, u, v), unit(at(N, u, v))
+    if soft:
+        c, nn = gaussian_filter1d(c, soft, axis=0, mode="nearest"), unit(gaussian_filter1d(nn, soft * 1.5, axis=0, mode="nearest"))
+        hull = D.Hull([shell(X, close)])
+        for _ in range(3):  # 抹顺了会切进肩头，顶出来再抹
+            f, fn = hull.near(c)
+            c = c + nn * np.maximum(.0015 - ((c - f) * fn).sum(1), 0)[:, None]
+            c = gaussian_filter1d(c, 1.5, axis=0, mode="nearest")
     side = unit(np.cross(nn, np.gradient(c, axis=0)))
     w = np.linspace(-.5, .5, m)
     lift = off * np.array([-.3] + [1.0] * (m - 2) + [-.3])
@@ -1514,6 +1521,17 @@ def vest(s, K, hem, S, wide, k):
     return X, hole
 
 
+def piping(line, r, n=8):
+    """沿着一条线滚的细圆边（嵌条）。"""
+    p = gaussian_filter1d(np.asarray(line, float), 1.5, axis=0, mode="nearest")
+    t = unit(np.gradient(p, axis=0))
+    x = unit(np.cross(t, [0, .3, 1.0]))
+    y = np.cross(t, x)
+    a = np.linspace(-np.pi, np.pi, n, endpoint=False)[None, :, None]
+    p = p + y * np.sign((y * unit(p - p.mean(0))).sum()) * r * .3
+    return p[:, None] + (x[:, None] * np.cos(a) + y[:, None] * np.sin(a)) * r
+
+
 def armhole(C, hole, side, width):
     """沿着袖窿那一圈做一条圆滚边。"""
     nu = hole.shape[1]
@@ -1594,7 +1612,7 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
         for i, u in enumerate((0, 1)):  # V 领口的罗纹边
             out.append(piece("vee_%d" % i, ribbon(C, False, [(abs(u - .006), .006), (abs(u - .006), over["low"] + .01)], .014 * k, .003, n=50, m=5), False, "accent", (3, 1), flip=False))
     out.append(piece("shirt", K, True, top["slot"], (5, 4), true=True, relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_)))
-    deep = .38 if over else .46  # 套着背心的，袖子只缝到袖窿那么深
+    deep = .38 if over else .30  # 套着背心的，袖子只缝到袖窿那么深
     for n, q in (("l", seated(SL, K, True, deep)), ("r", seated(SR, K, True, deep))):
         out.append(piece("sleeve_" + n, q, True, top["slot"], (4, 5), cap=deep, relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_)))
     for n in "lr":
@@ -1673,11 +1691,11 @@ def girl_teen(body):
 def boy_childhood(body, bag=True, stripes=True, sock_=.60, neck_=NECK, arm_=1.0):
     """童年小满：横条短袖，藏青短裤，斜挎一只军绿书包，白袜子，球鞋。"""
     def more(s, K, C, SL, SR):
-        k, out = s.H / 1.70, [piece("neckband", gaussian_filter1d(cuff(K, 0, .055, .0028), 1.0, axis=0), True, "accent", (3, 8))]
+        k, out = s.H / 1.70, [piece("neckband", gaussian_filter(cuff(K, 0, .055, .0052), (1.0, 6.0, 0), mode=("nearest", "wrap", "nearest")), True, "accent", (3, 4))]
         if not bag:
             return out
         # 书包带从左肩斜到右胯，前后各一道，书包贴在右胯外头
-        out.append(piece("strap", ribbon(K, True, [(.30, .93), (.36, .72), (.47, .44), (.60, .17), (.72, .075), (.84, .14), (1.00, .40), (1.14, .70), (1.22, .93)], .030 * k, .0080, n=170, m=5), False, "extra", (2, 2), flip=False, relief=edge_relief))
+        out.append(piece("strap", ribbon(K, True, [(.30, .93), (.36, .72), (.47, .44), (.60, .17), (.72, .075), (.84, .14), (1.00, .40), (1.14, .70), (1.22, .93)], .030 * k, .0085, n=170, m=7, soft=5), False, "extra", (2, 2), flip=False, relief=edge_relief))
         side = K[int(.93 * len(K)), int(.25 * K.shape[1])]
         o = side + np.array([-.034 * k, -.045 * k, 0])
         a = np.linspace(-np.pi, np.pi, 48, endpoint=False)
@@ -1694,21 +1712,25 @@ def boy_childhood(body, bag=True, stripes=True, sock_=.60, neck_=NECK, arm_=1.0)
                        sleeve_l=[("stripe", v, v + .055, 0, 1) for v in (.42, .62, .82)], sleeve_r=[("stripe", v, v + .055, 0, 1) for v in (.42, .62, .82)]) if stripes else None)
 
 
-def girl_childhood(body, straps=True, bows=True, skirt_="top", neck_=NECK):
+def girl_childhood(body, straps=True, bows=True, skirt_="bottom", neck_=NECK):
     """童年阿蘅：白衬衫，梅红背带裙，羊角辫上两个蝴蝶结，白袜子，红皮鞋。"""
     def more(s, K, C, SL, SR):
         k = s.H / 1.70
         X = np.roll(K, K.shape[1] // 2, axis=1)
-        c, _, _ = turn(X, D.Hull([shell(K, True)]), .055, wide=.02, stand=.012, fall=.036, tip=.044, gorge=.97, notch=.004, soft=True)
-        out = [piece("shirtcollar", c, False, "inner", (2, 4), relief=edge_relief)]
+        c, _, _ = turn(X, D.Hull([shell(K, True)]), .055, wide=.02, stand=.006 * k, fall=.088 * k, tip=.094 * k, gorge=.97, notch=.004, soft=True)
+        out = [piece("shirtcollar", c, False, "inner", (2, 3), relief=edge_relief), piece("vee_pipe", piping(c[-1], .0042 * k), True, "accent", (2, 2))]  # 娃娃领，沿边滚一道红
         for i, sg in enumerate((1, -1) if straps else ()):  # 背带：前胸上去，翻过肩，后背下来
             u = lambda x: .5 + (x - .5) * sg
-            out.append(piece("strap_%d" % i, ribbon(K, True, [(u(.590), .97), (u(.595), .60), (u(.61), .30), (u(.65), .15), (u(.755), .075), (u(.87), .15), (u(.91), .30), (u(.92), .60), (u(.925), .97)], .034 * k, .0075, n=160, m=5), False, "top", (2, 2), flip=False, relief=edge_relief))
+            out.append(piece("strap_%d" % i, ribbon(K, True, [(u(.590), .92), (u(.595), .60), (u(.61), .30), (u(.65), .15), (u(.755), .075), (u(.87), .15), (u(.91), .30), (u(.92), .60), (u(.925), .92)], .034 * k, .0080, n=160, m=7, soft=5), False, "top", (2, 2), flip=False, relief=edge_relief))
         if straps:
-            bib = [ribbon(K, True, [(.405, v), (.595, v)], .012, .0048, n=40, m=2) for v in np.linspace(.52, .97, 26)]
-            out.append(piece("bib", np.array([b.mean(1) for b in bib]), False, "top", (3, 4), relief=edge_relief))
+            bib = [ribbon(K, True, [(.405, v), (.595, v)], .012, .0052, n=40, m=3, soft=2) for v in np.linspace(.40, .92, 26)]
+            out.append(piece("bib", (g := np.array([b[:, 1] for b in bib])), False, "top", (3, 4), relief=edge_relief))  # 护胸：前头一整片，带子扣在两个角上
+            q = Cloth(g, False)
+            for i, sd in enumerate((-1, 1)):
+                out.append(piece("zip_btn%d" % i, stud(q, sd * .016 * k, .016 * k, .0105 * k, .0095), True, "inner", (1, 1), flat=True))
+            out.append(piece("placket_pocket", patch(q, .5 * np.linalg.norm(np.diff(g[6], axis=0), axis=-1).sum(), .045 * k, .078 * k, .062 * k, .0036, round_=.12), False, "top", (1, 1), relief=flap_relief, flip=False))
         for sg in (1, -1) if bows else ():
-            at = head_at(s, 112 * sg, 25, .24)
+            at = head_at(s, 112 * sg, 27, .36)
             o = unit((at - s.b["skull"][0]) * [1, .3, 1])
             x = unit(np.cross([0, 1.0, 0], o))
             out += [piece("hairbow%d_%d" % (sg, i), q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + o * .006 + np.array([0, .014, 0]), x + np.array([0, .25, 0]), (0, 1, 0), .058))]

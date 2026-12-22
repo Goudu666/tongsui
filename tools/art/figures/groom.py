@@ -965,8 +965,9 @@ def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75):
     """扎起来的一把，成束的：中间一圈粗的，外头一圈细的错开长短，梢头收尖、往外撇一点。axis 中间那根线，fat 每一点多粗。"""
     A, w = np.array(axis, float), np.array(fat, float)
     d = unit(np.gradient(A, axis=0))
-    x = unit(np.cross(d, [.05, .1, 1.0]))
-    x = np.where((x @ x[0])[:, None] < 0, -x, x)
+    x = np.repeat(unit(np.cross(d[:1], [.05, .1, 1.0])), len(A), 0)
+    for i in range(1, len(A)):  # 顺着弯一路推过去。每一点各算各的，弯过九十度就翻个面，辫子在那儿拧成一节一节
+        x[i] = unit(x[i - 1] - d[i] * (x[i - 1] @ d[i]))
     y = np.cross(d, x)
     ring = lambda k: g.loom([[(*(A[i] + (x[i] * np.cos(t) + y[i] * np.sin(t)) * w[i] * k), 1) for i in range(len(A))] for t in np.linspace(0, 2 * np.pi, 13)])
     c = PchipInterpolator(np.linspace(0, 1, len(A)), A, axis=0)

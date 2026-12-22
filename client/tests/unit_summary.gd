@@ -92,8 +92,8 @@ func _initialize() -> void:
 	var moved := life.duplicate(true)
 	moved.ending.later = {"qing": 3}
 	var mv: Dictionary = LifeSummary.build(moved, content, names).people.qing
-	check(str(mv.origin) == "陈家 · 自行车铺 · 生来小康，走时殷实 · 过目不忘", "走了多远：" + str(mv.origin))
-	check(str(mv.origin_short) == "小康到殷实 · 过目不忘", "放不下时留着走了多远：" + str(mv.origin_short))
+	check(str(mv.climb.get("text")) == "生来小康，走时殷实" and int(mv.climb.from) == 2 and int(mv.climb.to) == 3, "走了多远画成台阶：" + str(mv.climb))
+	check(str(mv.origin) == "陈家 · 自行车铺 · 过目不忘", "有台阶了，出身那行不再写一遍家境：" + str(mv.origin))
 	# 一路
 	var qs: Array = q.stops
 	check(qs.size() == 4 and str(qs[0].label) == "上小学 · 学习委员" and int(qs[0].age) == 6, "「还没上学」不算一站，从上小学起：%s" % str(qs))

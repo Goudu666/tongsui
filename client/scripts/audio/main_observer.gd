@@ -76,7 +76,7 @@ func _dict(key: String) -> Dictionary:
 
 func _ctl(key: String) -> Control:
 	var v: Variant = main.get(key)
-	return v if v is Control and is_instance_valid(v) else null
+	return v if is_instance_valid(v) and v is Control else null  # 先问还在不在：放掉了的东西连「是不是」都问不得
 
 
 # ---------------------------------------------------------------- 按钮 ----

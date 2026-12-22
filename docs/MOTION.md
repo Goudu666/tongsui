@@ -36,6 +36,7 @@
 | 手腕折成直角 | 关节活动范围 | `WRIST` 限住手腕；手改了朝向，位置重算三遍，先保证碰得到 |
 | 一块板子似的手 | 手指分组 | 食指单独，中指、无名指、小指一组；拇指另走 |
 | 松着的手几根手指一个弯度 | 手指瀑布（finger cascade） | `CASCADE`：食指到小指一根比一根弯；末节跟着中节弯三分之二 |
+| 垂着的手像耙子，小指往外撇 | 手指内收（adduction）、屈曲轴 | 底模是张着手绑的，`CLOSE` 先把手指并拢，再绕并拢以后的轴弯；次序反了越弯越撇。招手、摊开手不并 |
 | 捏筷子时拇指和食指够不着 | 对掌、指腹捏（pulp pinch） | 在新手的网格上解出五个角度，拇指肚和食指肚隔 8 到 10 毫米，正好夹一根筷子；捏点跟着改到真碰上的地方 |
 | 前臂一拧像糖纸 | 糖纸效应、扭转骨 | 手腕的拧分一半给前臂那根骨头 |
 | 胳膊一抬肩膀塌了 | 关节体积损失、修正形态 | 膝、肘、肩各有一根跟着转一半的骨头，往外顶一点 |
@@ -71,6 +72,16 @@
 | 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留一半。各键占几成每张脸不一样，`tools/art/figures/lids.py` 量好写进模型的 json |
 | 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
 | 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
+| 高兴起来像坏笑 | 眉头眉梢的次序（AU1、AU2） | 高兴时眉头先抬、眉梢少抬；眼睛靠下眼皮顶上来变弯，上眼皮只落两成 |
+| 一笑嘴咧到耳朵根，像小丑 | 嘴角位移（oral commissure excursion） | 成人抿嘴笑到最大，嘴角也只走 9.3 毫米；底模的键推到头是 14 到 18 毫米。`lids.py` 量出每张脸的 `grin`，按放宽两成多的 11.5 毫米打折 |
+| 中年、老年的眼睛只剩一条缝 | 眼裂高度随岁数变化 | 二十几岁 9.3 毫米，六七十岁 8.5 毫米，只小一成。捏小了的眼睛，`awake` 让上眼皮平时就提着一点补回来 |
+
+### 站姿
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 侧面看头往前探，像乌龟颈 | 头前伸（forward head posture）、收下巴（chin tuck） | 按绑定姿势量耳朵比肩膀靠前多少（`Rig.fit` 的 `tuck`），脖子往后立，头反着转回来；老人只收一半 |
+| 捧着书越弯越低，最后对折 | 反馈回路（feedback loop） | 探身子是照着手够不够得着算的，书又捧在胸前跟着身子走。每帧先把上一帧探出去的收回来（`_upright`），再量胸口在哪 |
 
 ### 头发
 
@@ -83,7 +94,7 @@
 
 | 看着哪儿不对 | 专业叫法 | 怎么改 |
 | --- | --- | --- |
-| 走路时大衣下摆像铁皮 | 二级运动、下摆（hem）摆动 | `hem3d.gd`：下摆吊在胯上，两只裤脚各吊在自己那条小腿上，一处一组弹簧；布离固定边多远写在顶点色的蓝格里，越远偏得越多 |
+| 走路时大衣下摆像铁皮 | 二级运动、下摆（hem）摆动 | `hem3d.gd`：下摆吊在胯上，两只裤脚各吊在自己那条小腿上，一处一组弹簧；布离固定边多远写在顶点色的蓝格里，越远偏得越多；算法在 `hem.gdshaderinc`，布和描边共用，线跟着布走 |
 | 皮肤从布里戳出来 | 遮挡剔除（body masking） | `<名字>_hide.json` 列出衣服盖住的三角，加载时去掉（`_cut`） |
 | 衣服穿上以后乱成一团 | 蒙皮骨头对不上 | 衣服和身子是两个文件，骨头的次序不保证一样，按名字找（`_skin_by_name`） |
 
@@ -133,6 +144,8 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
 - 眨眼合得快、睁得慢、三十帧一秒时九帧左右：[Trutoiu 等 2011](https://la.disneyresearch.com/wp-content/uploads/Modeling-and-Animating-Eye-Blinks-Paper.pdf)。
 - 动作单元和情绪的对应：[FACS](https://en.wikipedia.org/wiki/Facial_Action_Coding_System)；真笑带眼轮匝肌：[iMotions](https://imotions.com/blog/learning/research-fundamentals/duchenne-smile/)。
 - 松着的手：静止时指根弯 29 到 42 度、中节 42 到 50 度、末节 35 到 40 度，手垂着时被重力拉直一些：[Neff 和 Seidel 2006](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf)，只量了一个人。
+- 嘴角能走多远：328 个健康人的三维照片，十六岁以上女 9.27、男 9.42 毫米（抿嘴笑到最大）：[PMC9911205](https://pmc.ncbi.nlm.nih.gov/articles/PMC9911205)。放宽两成多是我们自己定的。
+- 眼裂随岁数：20 到 39 岁 9.29、40 到 59 岁 8.70、60 到 79 岁 8.52 毫米：[PMC10371930](https://pmc.ncbi.nlm.nih.gov/articles/PMC10371930)。
 - 手指分组、手腕不要笔直：[AnimSchool](https://blog.animschool.edu/?p=1069)。
 - 走路四个关键姿势：[walk cycle](https://cgg.mff.cuni.cz/~semancik/localcopy/research/walking/walking.htm)。
 - 走路的角度：膝盖摆动时弯到 65 度、蹬离前髋往后伸 15 到 30 度，[密苏里大学的讲义](https://www.medicine.missouri.edu/sites/default/files/pm-r/2020_Normal_Gait.pdf)；重心上下约 5 厘米，[俄克拉荷马大学的讲义](https://ouhsc.edu/bserdac/dthompso/web/gait/knmatics/gait.htm)。

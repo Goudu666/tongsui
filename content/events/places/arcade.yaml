@@ -1,0 +1,81 @@
+# 不同家境的人在游戏厅碰上（pl_gm_ 前缀）。where 用 content/maps/arcade.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_gm_coin
+  kind: mirror
+  stage: childhood
+  where: arcade_hall
+  when: [ 780, 1140 ]
+  hint: 街机厅里有人喊「跳啊」。
+  weight: 9
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 一块钱四个
+  text: "一块钱四个币。一个兜里叮当响，打三回死三回；一个站在后头看了一夏天，哪儿有坑，闭着眼都知道。"
+  options:
+    - { id: tell, text: "一个打，一个在后头说", tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: halves, text: "一个管跑，一个管跳", tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: coin, text: "末一个币谁也不投", tags: [ patient ], effects: { self: { mood: 5 } } }
+  resonance:
+    tell: { text: "「跳。蹲。等会儿。跳！」头一回过了第四关，后头站着的比坐着的还喘。", memory: 第四关, bond: { sync: 5, close: 5 } }
+    halves: { text: "四只手挤在一个台子上。跳早了怨跑的，跑慢了怨跳的，币就剩一个了。", memory: 四只手一个人, bond: { sync: 4, close: 5 } }
+    coin: { text: "说好留着，下回一块儿来打。换币的说，这币过了夏天可就换样了。", memory: 留着的币, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "币打完了，一个又去换了一块钱的。回来，后头站着的那个地方空了。", bond: { close: 1 } }
+
+- id: pl_gm_claw
+  kind: mirror
+  stage: teen
+  where: arcade_hall
+  when: [ 780, 1260 ]
+  hint: 游戏厅里有只爪子哐当一声。
+  weight: 7
+  requires: { minAge: 12, maxAge: 17, flags: [ p_apart ] }
+  title: 总差一点
+  text: "抓娃娃的爪子总差那么一点。一个投了九回，一个在边上看出来了：它每十回，才使一回劲。"
+  options:
+    - { id: tenth, text: "第十回让对方投", tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: press, text: "一个看前头，一个看侧面", tags: [ patient ], effects: { self: { mood: 5, mind: 0.1 } } }
+    - { id: walk, text: "不抓了，走", tags: [ responsible ], effects: { self: { mood: 3 } } }
+  resonance:
+    tenth: { text: "抓上来了，是只缺了眼睛的熊。轮着养，一家一个礼拜。", memory: 轮着养的熊, bond: { sync: 5, close: 6 } }
+    press: { text: "「往左。再往左。放！」爪子下去，两个熊一块儿滚到了洞口，卡住了。", memory: 卡在洞口的熊, bond: { sync: 6, close: 4 } }
+    walk: { text: "走到门口，后头哐当一声，欢呼起来。谁也没回头，都憋着笑。", memory: 第十回的响声, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "第十回让一个小孩儿抢先投了。抱着娃娃的跑出去，两个人还盯着那只爪子。", bond: { close: 1 } }
+
+- id: pl_gm_night
+  kind: mirror
+  stage: young
+  where: arcade_net
+  when: [ 1080, 1320 ]
+  hint: 网吧里泡面的味儿飘出来了。
+  weight: 8
+  requires: { minAge: 19, maxAge: 27, flags: [ p_apart ] }
+  title: 包夜五块
+  text: "网吧包夜，五块钱。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。"
+  options:
+    - { id: noodle, text: "泡一碗面，两把叉子", cost: 0.3, tags: [ gentle ], effects: { self: { mood: 5, hunger: 10 } } }
+    - { id: type, text: "帮着打字", tags: [ responsible ], effects: { self: { mind: 0.2, mood: 3, energy: -5 } } }
+    - { id: dawn, text: "熬到天亮出去吃早点", tags: [ adventure ], effects: { self: { mood: 6, energy: -6 } } }
+  resonance:
+    noodle: { text: "一把叉子断了齿。断齿的那把，两个人抢着使。", memory: 断齿的叉子, bond: { sync: 5, close: 6 } }
+    type: { text: "一个念，一个敲。念着念着没声了，敲的那个把声音关小了。", memory: 关小的声音, bond: { sync: 5, close: 6 } }
+    dawn: { text: "掀开门帘，天是灰的。两个人眯着眼，像刚从地底下上来。", memory: 掀门帘的天, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个戴上耳机，一个趴下睡了。天亮的时候，睡着的那个身上多了件外套。", bond: { close: 1 } }
+
+- id: pl_gm_two
+  kind: mirror
+  stage: old
+  where: arcade_hall
+  when: [ 600, 1200 ]
+  hint: 游戏厅的老机器又亮了。
+  weight: 9
+  requires: { flags: [ p_apart ] }
+  title: 两台老机器
+  text: "游戏厅就剩两台老机器，还是那几个小人儿，跑得比从前快。"
+  options:
+    - { id: play, text: "换四个币，一人两个", cost: 1, tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: watch, text: "站后头看小孩打", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: screw, text: "问老板零件还有没有", tags: [ gentle ], effects: { self: { mood: 4, mind: 0.1 } } }
+  resonance:
+    play: { text: "头一关就都死了。旁边的小孩说：「您往上跳呀。」", memory: 往上跳呀, bond: { sync: 5, close: 5 } }
+    watch: { text: "看着看着，都喊出了声。小孩站起来，把座让了。", memory: 让出来的座, bond: { sync: 5, close: 5 } }
+    screw: { text: "老板搬出一箱旧的。三个脑袋凑在一块儿，找一颗弹簧。", memory: 一颗弹簧, bond: { sync: 4, close: 5 } }
+  dissonance: { text: "一个找花镜，一个找币口。都找着了，电停了。", bond: { close: 1 } }

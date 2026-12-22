@@ -52,6 +52,13 @@ func _init() -> void:
 	check(not Near.known(fresh) and Near.known({}) and Near.known(moved), "隔着半座城的一开头不认识，真对门和老存档都认识")
 	Near.meet(fresh)
 	check(Near.known(fresh), "碰上了就认识")
+	var wed := {"abode": abode, "persons": {"qing": {"flags": ["p_apart", "p_married"]}, "mei": {"flags": ["p_apart", "p_married"]}}}
+	check(Near.one_roof(wed, 33) and not Near.one_roof(wed, 29) and not Near.one_roof(fresh, 33), "成了一家、三十岁起才算住一块儿")
+	check(Near.moved_out(wed, 33) == ["qing", "mei"] and Near.moved_out(wed, 29).is_empty() and Near.moved_out(fresh, 33).is_empty(), "三十岁起搬出去的有谁")
+	signs.clear()
+	for e in Near.fit(base, abode, "qing", ["qing", "mei"]).map.exits:
+		signs[str(e.to)] = str(e.label)
+	check(signs.yard == "回老屋" and signs.villa == "去TA家老屋", "搬出去以后，路牌写老屋：%s / %s" % [signs.yard, signs.villa])
 	check(Near.born_in({}) == {"qing": "building", "mei": "building"}, "什么都没有的老存档：老楼")
 	var owners := {}
 	for z in fit.map.zones:

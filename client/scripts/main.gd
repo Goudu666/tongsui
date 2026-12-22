@@ -104,7 +104,7 @@ var toast: PanelContainer
 var toast_label: Label
 var _toast_tween: Tween
 var _toast_box := Vector2.ZERO  ## 提示条这一回的大小
-var _toast_over := false        ## 提示条是不是贴在顶上（开着弹窗）
+var _toast_at := "mid"          ## 提示条这会儿摆在哪：mid 下半截正中 / top 屏幕顶上（开着弹窗）/ corner 左下角（在河畔里走着）
 var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
@@ -150,7 +150,7 @@ const DOCK_GAP := 20.0      ## 行动按钮和两个次要按钮之间
 const DOCK_BOTTOM := 36.0   ## 离屏幕下沿
 const MENU_WIDTH := 1300.0 ## 那排牌子最宽摆这么多（靠右对齐，从行动按钮右边往左排）
 const CLOCK_SWEEP := 0.9  ## 做完一回，钟拨过去要几秒
-const TOAST_ANCHOR := 0.72  ## 提示条平时在屏高这么多的地方；开着弹窗时贴到顶上
+const TOAST_ANCHOR := 0.72  ## 整页上提示条在屏高这么多的地方（别处见 _toast_place）
 
 
 func _ready() -> void:
@@ -186,9 +186,8 @@ func _apply_content(c: Dictionary) -> void:
 ## 照这一世两个人的住处改一份内容用（ui/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
 ## moving：同一条人生里搬了家（大杂院拆了），只换世界，挂着的卡、排着队的年代卡都留着
 func _fit_content(moving := false) -> void:
-	var abode: Variant = life.get("abode")
-	_fitted_for = str(abode) + my_role
-	content = Near.fit(_base_content, abode, my_role)
+	_fitted_for = _fit_key()
+	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out())
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -208,6 +207,15 @@ func _fit_content(moving := false) -> void:
 			_move_house()
 		else:
 			_leave_world()  # 地图和行动表可能也变了：下一个快照到了按新内容重建
+
+
+## 谁已经搬出去住了（三十岁买了房、成了一家）：路牌上那一家写「老屋」
+func _moved_out() -> Array:
+	return Near.moved_out(life, int(LifeTime.at(int(life.get("turn", 0))).age))
+
+
+func _fit_key() -> String:
+	return "%s%s%s" % [life.get("abode"), my_role, _moved_out()]
 
 
 func _other() -> String:
@@ -639,38 +647,50 @@ func _set_status(text: String) -> void:
 	s.text = text
 
 
-## 提示条摆在哪：平时在屏幕下半截；开着弹窗时那里正是弹窗的按钮，纸条贴到屏幕顶上。drop 是落下来那一下还差多少
+## 提示条摆在哪。整页上在屏幕下半截正中；开着弹窗时那里正是弹窗的按钮，纸条贴到屏幕顶上；
+## 在河畔里走着的时候正中站着人（两个人搭上伴那一下最要看的就是人），贴到左下角，和右下角那排按钮一样高。drop 是落下来那一下还差多少
 func _toast_place(drop: float) -> void:
 	_toast_drop = drop
-	toast.anchor_top = 0.0 if _toast_over else TOAST_ANCHOR
+	toast.anchor_top = {"top": 0.0, "corner": 1.0}.get(_toast_at, TOAST_ANCHOR)
 	toast.anchor_bottom = toast.anchor_top
-	var mid := _toast_box.y / 2.0 + 8.0 if _toast_over else 0.0
+	var mid := 0.0
+	if _toast_at == "top":
+		mid = _toast_box.y / 2.0 + 8.0
+	elif _toast_at == "corner":
+		mid = (banner.offset_top - 14.0 if banner.visible else action_btn.offset_bottom) - _toast_box.y / 2.0
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 
 
-## 提示条多大。弹窗开着时缩成窄窄一条，贴在屏幕顶上，少压着卡
+## 提示条多大。弹窗开着时缩成窄窄一条，少压着卡；左下角那条别伸到右边那排按钮底下（按三个都在的时候算）
 func _toast_fit() -> void:
-	_toast_over = modal.visible
+	_toast_at = "top" if modal.visible else ("corner" if hud.visible and not screen.visible else "mid")
+	var over := _toast_at == "top"
+	var most := 860.0
+	if _toast_at == "corner":
+		most = clampf(ui.size.x + action_btn.offset_left - FILL_SIZE.x - SLOT_SIZE.x - DOCK_GAP * 3.0 - banner.offset_left - 64.0, 420.0, 860.0)
 	var text := toast_label.text
-	var fs := P.FS_LABEL if _toast_over else P.FS_BODY
+	var fs := P.FS_LABEL if over else (30 if _toast_at == "corner" else P.FS_BODY)
 	toast_label.add_theme_font_size_override("font_size", fs)
 	# 短的一行写完；长的折行，纸条的大小自己算（自动换行的 Label 报不准最小尺寸）
 	var f := P.font()
 	var text_size := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var wrap := text_size.x > 860.0
+	var wrap := text_size.x > most
 	if wrap:
-		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 860.0, fs)
-		text_size.x = 860.0
+		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, most, fs)
+		text_size.x = most
 		text_size.y *= 1.28
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	var pad := 8.0 if _toast_over else 26.0
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if wrap and _toast_at == "corner" else HORIZONTAL_ALIGNMENT_CENTER
+	var pad := 8.0 if over else (20.0 if _toast_at == "corner" else 26.0)
 	var face := toast.get_theme_stylebox("panel")
 	face.content_margin_top = pad
 	face.content_margin_bottom = pad
 	_toast_box = text_size + Vector2(64, pad * 2.0 + 8.0)
-	toast.offset_left = -_toast_box.x / 2.0
-	toast.offset_right = _toast_box.x / 2.0
+	toast.anchor_left = 0.0 if _toast_at == "corner" else 0.5
+	toast.anchor_right = toast.anchor_left
+	toast.offset_left = banner.offset_left if _toast_at == "corner" else -_toast_box.x / 2.0
+	toast.offset_right = toast.offset_left + _toast_box.x
 	toast.pivot_offset = _toast_box / 2.0
 
 
@@ -836,6 +856,7 @@ func _process(delta: float) -> void:
 		_:
 			dock.show_spot_action()
 			dock.set_slot_btn()
+			dock.place_slot_btn()
 
 
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
@@ -1043,7 +1064,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	juice.on_snapshot(data)
 	life = data.life
 	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
-	if str(life.get("abode")) + my_role != _fitted_for:
+	if _fit_key() != _fitted_for:
 		_fit_content(true)
 	if life.get("log") is Array:
 		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
@@ -1373,7 +1394,9 @@ func _refresh_partner() -> void:
 	var abode: Dictionary = _dict(life.get("abode"))
 	if small.length() <= 5 and str(abode.get(my_role, "")) != str(abode.get(_other(), "")):
 		var lives := str(_dict(_dict(_dict(life.get("rolls")).get(_other())).get("home")).get("place", ""))
-		if lives != "":
+		if Near.one_roof(life, world.age):
+			small += " · 跟你住一块儿"
+		elif lives != "":
 			small += " · 住" + lives
 	var tag := their_name if Near.known(life) else "？"  # 头顶的名牌、屏幕边那个圆
 	if other.display_name != tag:
@@ -1421,7 +1444,7 @@ func _refresh_partner() -> void:
 	var edge := c + d * k
 	# 别钻到行动按钮底下
 	var corner_x := slot_btn.position.x if slot_btn.visible else action_btn.position.x
-	if action_btn.visible and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
+	if (action_btn.visible or slot_btn.visible) and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": tag}
 	if said != "":
@@ -1505,9 +1528,11 @@ func _on_world_state(data: Dictionary) -> void:
 
 
 ## width：卡片多宽。普通的 MODAL_WIDTH；选项并排或左右分栏的用 MODAL_WIDE / _options_width()
-func _open_modal(width := MODAL_WIDTH) -> void:
+## browse：自己点开看的卡（下一道关、成长账、本事），返回键就合上；别的卡要按卡上的按钮
+func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	day_card = null
 	_clear(modal_body)
+	modal.set_meta("browse", browse)
 	var fresh := not modal.visible
 	modal_card.custom_minimum_size.x = minf(width, ui.size.x - 96.0)
 	modal_card.size = Vector2.ZERO  # 上一张卡要是更宽更高，别把这张撑着
@@ -1519,7 +1544,7 @@ func _open_modal(width := MODAL_WIDTH) -> void:
 	modal.visible = true
 	action_btn.visible = false
 	slot_btn.visible = false
-	if not _toast_over:  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
+	if _toast_at != "top":  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
 		_toast_fit()
 		_toast_place(_toast_drop)
 	# 世界褪成淡的，卡片从底下递上来（docs/UI.md「动效」）

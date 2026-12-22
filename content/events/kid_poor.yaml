@@ -80,6 +80,7 @@
   kind: solo
   stage: childhood
   where: breakfast
+  hint: 早点铺门口排着端锅的。
   when: [390, 600]
   weight: 2
   requires: { minAge: 6, flags: [fam_poor] }
@@ -105,6 +106,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 副食店飘出麻酱味儿。
   weight: 2
   requires: { minAge: 6, flags: [fam_poor] }
   title: 一两麻酱

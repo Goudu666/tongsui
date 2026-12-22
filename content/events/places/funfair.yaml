@@ -37,3 +37,25 @@
     shake: { text: 底下的人喊别晃。都不晃了，憋着笑，箱子自己还在晃。, memory: 自己晃的箱子, bond: { sync: 4, close: 4 } }
     hold: { text: 扶手就那么长，四只手，抓着抓着就叠在一块儿了。落了地，还抓着。, memory: 落地还抓着, bond: { sync: 4, close: 5 } }
   dissonance: { text: 一个往外看，一个闭着眼。箱子又动了，慢慢往下落，谁也没说话。, bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_ff_kids
+  kind: mirror
+  stage: middle
+  where: wheel
+  when: [ 540, 1200 ]
+  hint: 摩天轮底下有孩子在数票。
+  weight: 9
+  requires: { minAge: 33, maxAge: 46, flags: [ p_apart, has_kid ], gap: [ 2, 4 ] }
+  title: 一把票
+  text: "带孩子来游乐场。一个孩子手里一把票，一个孩子手里一张，在底下转了三圈，没定下坐哪样。"
+  options:
+    - { id: pool, text: "两个孩子的票搁一块儿数", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: coat, text: "抱着衣裳在底下等", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: up, text: "大人也上去坐一回", cost: 1, tags: [ adventure ], effects: { self: { mood: 7 } } }
+  resonance:
+    pool: { text: "数完一人一半，剩一张单的。两个孩子商量了半天，给了检票的。", memory: 剩一张单的, bond: { sync: 4, close: 5 } }
+    coat: { text: "两件小棉袄，一件沉一件轻，抱反了。孩子下来，都没说。", memory: 抱反的棉袄, bond: { sync: 5, close: 4 } }
+    up: { text: "到了最高的地方，两个大人先不说话了。底下，孩子冲上头招手。", memory: 底下招手的, bond: { sync: 4, close: 5 } }
+  dissonance: { text: "一个孩子上去了，一个孩子把那张票叠了又叠，揣回了兜里。", bond: { close: 1 } }

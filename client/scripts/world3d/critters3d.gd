@@ -1,6 +1,6 @@
 extends Node3D
-## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车，冬天夜里远处的烟花。
-## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic / fireworks 摆。
+## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车，冬天夜里远处的烟花，灯塔转着的光。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic / fireworks / beacon 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -8,7 +8,7 @@ const SCARE := 1.05        ## 人离这群多近就飞（米，按 x 算）
 const CLEAR := 2.4         ## 人走开多远才敢回来
 const AWAY := Vector2(9.0, 16.0)  ## 飞走以后隔多少秒回来
 const NEAR := 10.0
-const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0, "traffic": 60.0, "firework": 60.0}  ## 在远处天上的，镜头隔得远也看得见
+const FAR_KINDS := {"pigeon": 26.0, "gull": 26.0, "kite": 20.0, "traffic": 60.0, "firework": 60.0, "beacon": 60.0}  ## 在远处天上的，镜头隔得远也看得见
 const SPARKS := 54         ## 一朵烟花几瓣：外圈 32、里圈 22
 const FIREWORK_COLS := [[Color("#ffd76a"), Color("#ff6f5e")], [Color("#ff8fa8"), Color("#fff1c9")], [Color("#8fe0c8"), Color("#ffd76a")], [Color("#fff1c9"), Color("#6fb6ff")]]
 const FLOCK_COLS := {  ## 身子、翅膀、翅膀尖
@@ -54,6 +54,7 @@ func _ready() -> void:
 		"kite": _build_kite()
 		"traffic": _build_traffic()
 		"firework": _build_fireworks()
+		"beacon": _build_beacon()
 
 
 # ---------------------------------------------------------------- 搭
@@ -331,10 +332,36 @@ func _build_fireworks() -> void:
 		_items.append({"ph": float(i) / n * 5.2, "gap": 5.2 + float(i) * 0.7, "round": -1, "at": Vector3.ZERO, "r": 3.0, "cols": FIREWORK_COLS[0]})
 
 
+## 灯塔的光：左右各一道剪纸似的长三角，转到侧面就窄，转到正对镜头就在灯上闪一下。spread 是光有多长
+func _build_beacon() -> void:
+	for way in [1.0, -1.0]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for lay in [[0.25, 1.0, 0.075, 0.24, 0.0], [0.16, 0.8, 0.034, 0.42, 0.05]]:  # 灯口半宽、多长、那头半宽、浓淡、前后
+			var far: float = way * spread * float(lay[1])
+			for v in [[0.0, 1.0], [far, 1.0], [far, -1.0], [0.0, 1.0], [far, -1.0], [0.0, -1.0]]:
+				var tip: bool = v[0] != 0.0
+				st.set_color(Color(1.0, 0.93, 0.70, 0.0 if tip else float(lay[3])))  # 越远越淡，那头收没
+				st.set_normal(Vector3.BACK)
+				st.add_vertex(Vector3(v[0], float(v[1]) * (spread * float(lay[2]) if tip else float(lay[0])), lay[4]))
+		var m := _mesh(st.commit(), self)
+		m.material_override = _flat(Color.WHITE)
+		(m.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_items.append({"n": m})
+	var flash := SurfaceTool.new()
+	flash.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sheet(flash, _disc(1.0), Color(1.0, 0.95, 0.78, 0.9), Vector3.BACK)
+	var f := _mesh(flash.commit(), self)
+	f.material_override = _flat(Color.WHITE)
+	(f.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	f.position.z = 0.8
+	_items.append({"n": f})
+
+
 static func _disc(r: float) -> Array:
 	var out: Array = []
-	for i in 8:
-		out.append(Vector3(cos(TAU * i / 8.0) * r, sin(TAU * i / 8.0) * r, 0.02))
+	for i in 14:
+		out.append(Vector3(cos(TAU * i / 14.0) * r, sin(TAU * i / 14.0) * r, 0.02))
 	return out
 
 
@@ -450,6 +477,7 @@ func _process(delta: float) -> void:
 		"kite": _tick_kite()
 		"traffic": _tick_traffic()
 		"firework": _tick_fireworks()
+		"beacon": _tick_beacon()
 
 
 func _should_hide() -> bool:
@@ -457,6 +485,8 @@ func _should_hide() -> bool:
 		return false
 	if kind == "firefly":
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
+	if kind == "beacon":
+		return stage.night < 0.5
 	if kind == "firework":
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "winter"
 	if stage.night > 0.35 or stage.weather == "rain":
@@ -754,3 +784,14 @@ func _tick_fireworks() -> void:
 				x = Transform3D(Basis(Vector3.BACK, lean) * Basis.from_scale(Vector3(len, len * 1.1, 1.0) + Vector3.ONE * 0.0001), at + dir * far + Vector3(0.0, -fall, 0.0))
 			mm.set_instance_transform(i * SPARKS + k, x)
 			mm.set_instance_color(i * SPARKS + k, b.cols[0] if outer else b.cols[1])
+
+
+func _tick_beacon() -> void:
+	for b in _items:
+		b.n.visible = not _off
+	if _off:
+		return
+	var a := _t * 0.55 + 0.6
+	for i in 2:
+		_items[i].n.scale = Vector3(maxf(absf(cos(a)), 0.001), 1.0, 1.0)
+	_items[2].n.scale = Vector3.ONE * (0.45 + 0.75 * smoothstep(0.90, 1.0, absf(sin(a))))

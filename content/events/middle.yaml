@@ -512,6 +512,7 @@
   kind: solo
   stage: middle
   where: hallway
+  hint: 楼道里的灯自己亮了。
   weight: 2
   requires: { flags: [parent_gone] }
   title: 我回来了
@@ -591,6 +592,7 @@
   kind: solo
   stage: middle
   where: school
+  hint: 老校门口站着一群人照相。
   when: [600, 1080]
   weight: 2
   # 问的是不在身边的对门：对门在外地（minDistance）、还在（alone）的才碰上；平常天赋的人另有一回同学会（talent.yaml 的 f_tal_plain_reunion）

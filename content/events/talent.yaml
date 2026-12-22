@@ -50,6 +50,7 @@
   kind: solo
   stage: teen
   where: hallway
+  hint: 楼道里的电表嗡嗡转。
   when: [930, 1200]
   weight: 8
   requires: { flags: [fam_head] }
@@ -133,6 +134,7 @@
   kind: solo
   stage: teen
   where: roof
+  hint: 鸽子棚前头蹲着个人。
   weight: 8
   requires: { flags: [fam_pigeon] }
   title: 卖鸽子
@@ -155,6 +157,7 @@
   kind: solo
   stage: middle
   where: roof
+  hint: 鸽子绕着楼不肯落。
   when: [1020, 1200]
   weight: 8
   requires: { flags: [fam_pigeon, pigeon_book] }
@@ -318,6 +321,7 @@
   kind: solo
   stage: middle
   where: alley
+  hint: 小卖部里翻纸的声音。
   weight: 8
   requires: { flags: [fam_shop, shop_ice] }
   title: 折角的那一页
@@ -342,6 +346,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 小卖部的抽屉翻了个遍。
   weight: 2
   requires: { minAge: 6, flags: [tal_memory], notFlags: [fam_shop] }
   title: 赊账的本子
@@ -387,6 +392,7 @@
   kind: solo
   stage: childhood
   where: hallway
+  hint: 楼下有人敲煤气罐。
   weight: 2
   requires: { minAge: 7, flags: [tal_strong] }
   title: 扛煤气罐
@@ -409,6 +415,7 @@
   kind: solo
   stage: middle
   where: alley
+  hint: 楼下有人喊一二三。
   weight: 2
   requires: { flags: [tal_strong] }
   title: 大衣柜
@@ -433,6 +440,7 @@
   kind: solo
   stage: middle
   where: roof
+  hint: 楼顶的门没关。
   when: [1140, 1320]
   weight: 2
   requires: { alone: false, flags: [tal_sunny] }
@@ -541,6 +549,7 @@
   kind: solo
   stage: childhood
   where: breakfast
+  hint: 早点铺飘出一股新味儿。
   when: [390, 600]
   weight: 2
   requires: { minAge: 4, flags: [tal_foodie] }
@@ -604,6 +613,7 @@
   kind: solo
   stage: old
   where: roof
+  hint: 楼顶过了一群鸽子。
   weight: 5   # 老了、对门不在了、还养过小灰：本来就少；主线占了六十五岁那天以后，3 在 1500 条人生里也常常一次碰不上（随机数一挪就没了）
   requires: { alone: true, flags: [tal_pigeon, p_pigeon] }
   title: 小灰
@@ -668,6 +678,7 @@
   kind: solo
   stage: old
   where: alley
+  hint: 楼下好半天没人说话。
   weight: 2
   requires: { alone: false, flags: [tal_loud] }
   title: 喊一声
@@ -809,6 +820,7 @@
   kind: solo
   stage: childhood
   where: school
+  hint: 教室里在鼓掌。
   weight: 2
   requires: { minAge: 7, flags: [tal_plain] }
   title: 没念到的名字

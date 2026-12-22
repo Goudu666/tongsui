@@ -180,6 +180,114 @@ wishes:
     left: 第一百个故事，没找着人讲
     memory: 第一百个故事
 
+  # ---------- 生在哪一处留下的（docs/BIRTH.md、docs/MEET.md） ----------
+  - id: wheel
+    title: 坐到摩天轮顶上去
+    from: 小时候，那一张票够买三斤白菜。
+    any: [born_yard]
+    acts: [wheel_ride]
+    where: 游乐场
+    need: 2
+    done: 转到最高处，找见了从前院子那块地方，盖着楼。
+    left: 摩天轮的票，到了也没舍得买
+    memory: 摩天轮顶上
+
+  - id: table
+    title: 进前厅点一桌菜
+    from: 从前在楼道里做饭，一家炖肉，一层楼闻着。
+    any: [born_tongzi]
+    acts: [feast]
+    where: 河口饭店
+    need: 2
+    done: 四个菜，剩了两个，装饭盒带走了。桌布真白。
+    left: 饭店那桌菜，后来没去点
+    memory: 前厅那桌菜
+
+  - id: paper
+    title: 上报栏跟前看三天报
+    from: 从前报纸是送到门口的，头一份。
+    any: [born_compound]
+    acts: [paper_read]
+    where: 图书馆
+    need: 3
+    done: 看报的往边上让了让。谁也没问从前是哪个单位的。
+    left: 报栏跟前，没去站过
+    memory: 报栏跟前
+
+  - id: soak
+    title: 上澡堂泡一回
+    from: 小时候洗澡在自己家，关着门。
+    any: [born_villa]
+    acts: [bath_soak, bath_tea]
+    where: 老街
+    need: 2
+    done: 水烫。旁边躺着的递过来半个萝卜：「头一回来吧？」
+    left: 街口那个澡堂，没掀过门帘
+    memory: 半个萝卜
+
+  - id: counter
+    title: 上百货大楼摸摸料子
+    from: 从前一进门，就有人喊「您来了」。
+    any: [fam_fallen]
+    acts: [window_shop]
+    where: 百货大楼
+    need: 2
+    done: 摸了半天，买了一轴线。没人认得，走得也慢了。
+    left: 百货大楼，后来没再进去过
+    memory: 一轴线
+
+  - id: opera
+    title: 两个人去庙会听台戏
+    from: 两家住得远，小时候逢庙会才碰得上。
+    any: [p_apart]
+    pair: true
+    acts: [opera_watch, fair_walk]
+    where: 庙会
+    need: 2
+    done: 戏没听全。散了场，两个人往一个方向走。
+    alone: 台下空着一个凳子，你把外套搁上了。
+    left: 庙会那台戏，没再一块儿听
+    memory: 没听全的戏
+
+  - id: lastbus
+    title: 两个人上站台看看车
+    from: 从前每回见面，总有一个得先走。
+    any: [p_apart]
+    pair: true
+    acts: [train_watch]
+    where: 火车站
+    need: 2
+    done: 看了两趟车，没有一趟是要坐的。
+    alone: 看了两趟车。手里那张站台票，叠了又叠。
+    left: 站台那条长椅，没再去坐
+    memory: 不坐的那趟车
+
+  - id: inch
+    title: 两个人再照一张相
+    from: 小时候一块儿照过一寸相。
+    any: [p_ln_photo]
+    pair: true
+    acts: [photo_take, photo_window]
+    where: 老街照相馆
+    need: 2
+    done: 师傅喊看小鸟。两个人还是都扭了头。
+    alone: 照了一张单人的。左边空出来一块。
+    left: 说好的那张相，没照上
+    memory: 又扭了头
+
+  - id: soup
+    title: 两个人再喝碗丸子汤
+    from: 那年一个吃席，一个刷碗，当中一道门。
+    any: [p_ht_door]
+    pair: true
+    acts: [staff_meal, feast]
+    where: 河口饭店
+    need: 2
+    done: 一个碗，两把勺。掌勺的换了三个，汤还是那个味儿。
+    alone: 要了两把勺。一把搁在碗边上，没动。
+    left: 饭店那碗丸子汤，没再去喝
+    memory: 两把勺
+
   # ---------- 谁都可能有的 ----------
   - id: lake
     title: 绕着湖走满三圈

@@ -98,7 +98,8 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
 3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
 4. 道具按 x 每 9 米合成一个网格（`PROP_SPAN`），镜头外的整段不画。一件道具跨两段也没关系，跟着落脚点走。小叶子、小花的段数在 `props_kit.leaf` 和 `_petals` 里按大小定，新做的植物用这两个，别自己写密的。
-5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
+5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。夜里那张沿着整条街走一遍，人站到哪儿都得看得见脸：两盏灯之间黑成一团的，补一根 `_pole_bulb(…, HIGH_LAMP)` 或 `_street_lamp`。
+6. 改了着色器，推之前跑 `node tools/check-shaders.mjs`（`smoothstep` 的两头不许写反）和 `bash tools/ci/shader_check.sh`。
 
 ## 标题页、雨天、剖开的屋子
 
@@ -120,5 +121,6 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 - `sand_kite(位置, 花色, 线牵到哪儿)`：春天白天的沙燕风筝。线的那头要落在栏杆、长椅这类看得见的东西上，不要停在半空。
 - `traffic(路面当中, 几辆, 路的半截长, 是不是老式的)`：远处路上的车，夜里有车灯和亮着的车窗。对岸缩着做的，车也跟着缩（新家缩一半）。
 - `fireworks(炸开的高处, 几个炮位, 左右散多开)`：冬天夜里远处的烟花，一批只画一次。远近用节点的 `scale` 调。
+- `beacon(灯的位置, 光有多长)`：灯塔夜里转着的光。
 
 镜头十米以外的不动（天上的、远处的除外，见 `FAR_KINDS`）。行为的单测是 `client/tests/unit_critters.gd`。

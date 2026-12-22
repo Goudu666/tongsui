@@ -72,6 +72,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	var model := _model(str(look.get("model", "%s_%s" % [role, stage])))
 	_twist = {}
 	_fit = {}
+	_upright = null
 	hair = null
 	hem = null
 	if bool(model.meta.get("human", false)):
@@ -79,7 +80,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	else:
 		_assemble(model)
 	_layers(self)
-	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), model.meta)
+	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）
@@ -289,6 +290,7 @@ func _wear_hair(h: Dictionary) -> void:
 	(j.head as Node3D).add_child(mi)
 	hair = Hair.new()
 	hair.mats = [solid, soft]
+	hair.mesh = mi
 
 
 ## 新底模各块网格用什么材质：{网格名: 材质}
@@ -393,9 +395,19 @@ func _assemble(m: Dictionary) -> void:
 	pal.merge(look.get("pal", {}), true)
 	var skin := Color(str(look.get("skin", pal.skin)))
 	pal.skin = skin.to_html(false)
+	var cols: Array[Color] = []
+	for s in SLOTS:
+		cols.append(Color(str(pal.get(s, pal.get({"stripe": "top", "trim": "top", "extra": "accent", "extra2": "accent"}.get(s, "ink"), "#14121A")))))
 	var bm := ShaderMaterial.new()
 	bm.shader = BODY
-	_dye(bm, pal, meta.get("weave", {}))
+	var arr := PackedVector3Array()
+	for c in cols:
+		arr.append(Vector3(c.r, c.g, c.b))
+	bm.set_shader_parameter("pal", arr)
+	var cloth := PackedInt32Array()
+	for s in SLOTS:
+		cloth.append(maxi(0, WEAVES.find(str(meta.get("weave", {}).get(s, "")))))
+	bm.set_shader_parameter("weave", cloth)
 	bm.next_pass = _line_mat(true)
 	var body := MeshInstance3D.new()
 	body.name = "body"

@@ -74,14 +74,15 @@ static func own_home(scene: String, abode: Variant, me: String) -> String:
 
 
 ## 这一世用的内容（base 不改）。me 是我这个角色：住大杂院的，自己那些事里没有楼
-static func fit(base: Dictionary, abode: Variant, me := "") -> Dictionary:
+## away：谁已经搬出去住了（moved_out），那一家的路牌写「老屋」
+static func fit(base: Dictionary, abode: Variant, me := "", away := []) -> Dictionary:
 	if base.is_empty() or not abode is Dictionary:
 		return base  # 还没投胎（标题页上随便逛逛、截图工具）：哪儿都去得了
 	var out: Dictionary = base.duplicate() if next_door(abode) else _reword(base)
 	if me != "" and home_of(abode, me) == YARD:
 		out.events = (out.get("events", []) as Array).map(func(ev): return _reword(ev, YARD_RULES) if _indoors(ev) else ev)
 	if out.has("map"):
-		out.map = _fit_map(out.map, abode, me)
+		out.map = _fit_map(out.map, abode, me, away)
 	return out
 
 
@@ -132,6 +133,31 @@ static func meet(life: Dictionary) -> void:
 	for p in (life.persons as Dictionary).values():
 		if p is Dictionary and p.get("flags") is Array and not (p.flags as Array).has("p_known"):
 			(p.flags as Array).append("p_known")
+
+
+## 谁已经不住落地那一家了：三十岁起买了房的，或者生在两处、成了一家的（同 server/src/world.ts 的 worldHomeBed）
+static func moved_out(life: Dictionary, age: int) -> Array:
+	var persons: Variant = life.get("persons")
+	if age < 30 or not persons is Dictionary:
+		return []
+	return ["qing", "mei"].filter(func(r):
+		var p: Variant = (persons as Dictionary).get(r)
+		if not p is Dictionary or not p.get("flags") is Array:
+			return false
+		var flags: Array = p.flags
+		return flags.has("home_own") or (flags.has("p_married") and flags.has("p_apart")))
+
+
+## 生在两处的两个人成了一家，三十岁起住到一处了（server/src/world.ts 的 worldHomeBed）：牌子上不再写 TA 住爸妈那儿
+static func one_roof(life: Dictionary, age: int) -> bool:
+	var persons: Variant = life.get("persons")
+	if age < 30 or not persons is Dictionary:
+		return false
+	for r in ["qing", "mei"]:
+		var p: Variant = (persons as Dictionary).get(r)
+		if not p is Dictionary or not p.get("flags") is Array or not (p.flags as Array).has("p_married"):
+			return false
+	return true
 
 
 ## 头一回认识的那张墨卡：[[字, 字号, 颜色], …]（fx.era_cards 的写法）
@@ -202,7 +228,7 @@ static func _reword(v: Variant, rules: Array = RULES) -> Variant:
 	return v
 
 
-static func _fit_map(map: Dictionary, abode: Variant, me := "") -> Dictionary:
+static func _fit_map(map: Dictionary, abode: Variant, me := "", away := []) -> Dictionary:
 	var homes := {}  # 是人家的图 -> 谁住这儿
 	for sc in map.get("scenes", []):
 		if bool(sc.get("home", false)):
@@ -228,7 +254,11 @@ static func _fit_map(map: Dictionary, abode: Variant, me := "") -> Dictionary:
 		if me == "" or who == null or (who as Array).size() != 1:
 			return ex
 		var sign: Dictionary = ex.duplicate()  # 这一家只住一个人：路牌写谁的家，比写哪栋楼好认
-		sign.label = "回家" if (who as Array)[0] == me else "去TA家"
+		var left: bool = away.has((who as Array)[0])  # 搬出去了：这儿剩下的是老屋，家在别处
+		if (who as Array)[0] == me:
+			sign.label = "回老屋" if left else "回家"
+		else:
+			sign.label = "去TA家老屋" if left else "去TA家"
 		return sign)
 	var spawn: Dictionary = map.get("spawn", {}).duplicate()
 	for r in spawn:

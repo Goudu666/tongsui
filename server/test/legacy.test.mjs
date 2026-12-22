@@ -698,11 +698,13 @@ const give = (s, flags, roles = ROLES) => { for (const r of roles) s.persons[r].
   // 并一家是够不够线的二选一，64 条里差几个点就是一两个人的事；亲近是连续的数，用它钉「连心一头宽」：同种子搭伴过的，七十岁亲近得高过别人
   const closeAt = (runs) => avg(at(runs, "m_evening"), (p) => p.close);
   // 成家和下一代以后两口子的日子多了几件给亲近的事，两边都往一百挤，差距从 3 以上压到 2 上下（linkedDrift 0.5 时并一家到 65%，挪不得）：线放到 2
-  assert.ok(closeAt(nearL) > closeAt(nearO) + 2, `搭伴的连心七十岁亲近 ${closeAt(nearL).toFixed(1)}，没有高过别人（${closeAt(nearO).toFixed(1)}）：连心倒过来了`);
   // 六成那条线看的是够不够 62 分的二选一，96 条里一两个人就翻面：12-20 量过，同一批种子三段 96 条各是 60%、52%、63%，合起来 288 条 59%
   // （main 上 57%；别人 54%，main 上 60%）。所以这一条用 288 条量，线没动。
   // 另外量过：搭伴的两个人天天走动，亲近淡不淡轮不到 linkedDrift 说话（0.6 调到 0.75，288 条只从 59% 到 58%），这条再红别指望调它
-  const nearL3 = nearL.concat(Array.from({ length: 192 }, (_, i) => live((i + 97) * 7919, WAYS["搭伴念书"], 71, climb, as("linked"))));
+  const more = (runs, talent) => runs.concat(Array.from({ length: 192 }, (_, i) => live((i + 97) * 7919, WAYS["搭伴念书"], 71, climb, as(talent))));
+  const nearL3 = more(nearL, "linked"), nearO3 = more(nearO, "owl");
+  // 亲近那条 96 条也不够：一个人七十岁的亲近上下差十五到二十，12-22 量过同一版的三段 96 条，差距各是 1.1、4.3、7.0，合起来 288 条 4.1。照样用 288 条，线没动
+  assert.ok(closeAt(nearL3) > closeAt(nearO3) + 2, `搭伴的连心七十岁亲近 ${closeAt(nearL3).toFixed(1)}，没有高过别人（${closeAt(nearO3).toFixed(1)}，288 条）：连心倒过来了`);
   assert.ok(pairUp(nearL3) <= 0.6, `搭伴的连心七十岁能并一家的有 ${Math.round(pairUp(nearL3) * 100)}%（288 条），超过六成就是白给了`);
   // 各顾各的人也可能走到一块儿：随机事件加了三档童年以后（PR 随机事件那一笔），48 条里有一对清贫人家的孩子都没出远门、
   // 二十二岁进了同一所学校教书，天天一路去一路回，二十八岁亲近过了五十就成了家（main 上同一个种子二十八岁是 45，本来就挨着线）。

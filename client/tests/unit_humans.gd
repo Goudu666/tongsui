@@ -25,6 +25,12 @@ func _parts(f: Node3D) -> Dictionary:
 	return got
 
 
+## 头心比两肩连线靠前多少米
+func _ahead(f: Node3D) -> float:
+	var sh: Vector3 = (f._rel(f.j.sh_l).origin + f._rel(f.j.sh_r).origin) * 0.5
+	return (f._rel(f.j.head) * Vector3(0, 0.05, 0)).z - sh.z
+
+
 func _initialize() -> void:
 	_need(not Figure.humans, "没人打开的时候，主线还用原来的人物")
 	_need(not _parts(_build("mei", "young")).has("cloth"), "没打开时不该读到新模型")
@@ -44,6 +50,13 @@ func _initialize() -> void:
 			for i in 30:
 				f.animate(0.05)
 			_need(f.height > 1.4, "%s %s 的身高不对" % [role, stage])
+			# 站直了耳朵大致在肩的正上方（老人背弯，宽一点）；捧着书看上半天，身子不会越弯越低
+			_need(_ahead(f) < (0.03 if stage != "old" else 0.09), "%s %s 站着时头往前探了 %.0f 毫米" % [role, stage, _ahead(f) * 1000.0])
+			var tall: float = f._rel(f.j.head).origin.y
+			f.loop = "read"
+			for i in 240:
+				f.animate(0.05)
+			_need(f._rel(f.j.head).origin.y > tall * 0.93, "%s %s 看书看得腰都折了" % [role, stage])
 	_need(not _parts(_build("mei", "childhood")).has("cloth"), "还没有新模型的岁数照旧用原来的")
 	if bad == 0:
 		print("✓ 第二套人物：默认不用 / 打开后头发衣服骨头都对得上 / 没做的岁数照旧")

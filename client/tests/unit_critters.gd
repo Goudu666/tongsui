@@ -83,7 +83,8 @@ func _initialize() -> void:
 	for row in [["pigeon", "autumn", 0.0, "", true], ["pigeon", "autumn", 1.0, "", false], ["pigeon", "summer", 0.0, "rain", false], ["gull", "winter", 0.0, "", true],
 			["kite", "spring", 0.0, "", true], ["kite", "summer", 0.0, "", false], ["dragonfly", "summer", 0.0, "", true], ["dragonfly", "autumn", 0.0, "", false],
 			["traffic", "winter", 0.0, "rain", true], ["traffic", "summer", 1.0, "", true],
-			["firework", "winter", 1.0, "", true], ["firework", "winter", 0.0, "", false], ["firework", "summer", 1.0, "", false]]:
+			["firework", "winter", 1.0, "", true], ["firework", "winter", 0.0, "", false], ["firework", "summer", 1.0, "", false],
+			["beacon", "autumn", 1.0, "rain", true], ["beacon", "summer", 0.0, "", false]]:
 		var k := Critters.new()
 		k.kind = row[0]
 		k.n = 3

@@ -2,7 +2,7 @@ extends SceneTree
 ## 新底模的表情近景：一格一种表情，看肌肉联动对不对（client/scripts/world3d/muscles3d.gd）。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young [--dir=模型目录] [--yaw=20] [--only=笑,难过]
 ## 录成连续帧：--film=24（一秒几帧）--hold=1.4（一种表情停几秒），--out 给目录；头会跟着转一点，头发也在动。
-## --part=0/4：四个进程分着拍，动作照样一帧帧算，只画轮到自己的。
+## --part=0/4：四个进程分着拍，动作照样一帧帧算，只画轮到自己的；已经有的不重画，断了接着拍。
 ## 表情写成姿势里那几个数（smile、open、brow_up……），再加 look（看哪）、lid（眼皮合几分）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -132,7 +132,7 @@ func _film(f: Node3D, vp: SubViewport, pick: Array) -> void:
 		if f.hair != null:
 			f._t = t
 			f._swing_hair(1.0 / fps)
-		if i % int(part[1]) != int(part[0]):
+		if i % int(part[1]) != int(part[0]) or FileAccess.file_exists("%s/%04d.jpg" % [opt.out, i]):
 			continue
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await process_frame

@@ -103,23 +103,25 @@ def bind(m, pieces, b, names):
         g /= g.sum(1, keepdims=True)
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
         return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
-    done = []
+    done, vest = {}, any(p["name"].startswith("armhole") for p in pieces)
     limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
     for k, p in enumerate(pieces):
         i = np.nonzero(m["part"] == k)[0]
         x, n = m["v"][i], p["name"]
         if n.startswith("sleeve"):
-            sg = n[-2:]
-            a, e = J["sh" + sg], J["el" + sg]
-            t = (x - a) @ (e - a) / ((e - a) @ (e - a))
-            # 朝身子那一面过渡得更宽：腋下那块布一头在身上一头在胳膊上，抬手是绷开，不是整片翻出来
-            side = (x - a - np.outer(t, e - a))[:, 0] * (-1 if sg == "_l" else 1)
-            under = ss(-.02, .035, side)
-            t = ss(.02 + .20 * under, .34 + .32 * under, t)[:, None]
-            w = near(x, limb)
-            q = near(x, trunk)
-            q[:, has(*ARM)] = 0
-            w = w * t + q / np.maximum(q.sum(1, keepdims=True), 1e-6) * (1 - t)
+            main = p if n in ("sleeve_l", "sleeve_r") else next(o for o in pieces if o["name"] == "sleeve" + n[-2:])
+            X = main["X"]
+            host = next((o for o in pieces if o["name"] == "shirt"), None) or next(o for o in pieces if o["name"] == "coat")
+            v, w0 = done[host["name"]]
+            # 袖窿那一圈抄旁边衣身的权重，像缝在一起；从袖子离开衣身的地方起，顺着布走一掌宽，慢慢交给胳膊
+            start = W.socket(X, host["X"], host["close"], main.get("cap", .34))
+            run = np.concatenate([np.zeros((1, X.shape[1])), np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=-1), axis=0)])
+            t = ss(0, .09 * H / 1.7, run - np.array([np.interp(q, np.arange(len(X)), run[:, c]) for c, q in enumerate(start)]))
+            t = t.reshape(-1)[cKDTree(X.reshape(-1, 3)).query(x)[1]][:, None]
+            e, q = cKDTree(v).query(x, k=6)
+            g = 1 / (e + .003) ** 2
+            q = np.einsum("ab,abc->ac", g / g.sum(1, keepdims=True), w0[q])
+            w = near(x, limb) * t + q * (1 - t)
         elif n.startswith(("leg", "shoe")):
             sd = n[-2:]
             w = near(x, np.nonzero(~b["arm"] & (b["v"][:, 0] * (1 if sd == "_l" else -1) > -.004))[0])
@@ -130,27 +132,41 @@ def bind(m, pieces, b, names):
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
         elif n.startswith(("armhole", "strap", "vee", "zip", "bib", "placket", "frog", "hemband", "belt", "shirtcollar")) and done:
-            v, w0 = [np.vstack([q[a] for q in done]) for a in (0, 1)]  # 缝在布上的小件跟着那块布走，不自己去找皮
+            v, w0 = [np.vstack([q[a] for q in done.values()]) for a in (0, 1)]  # 缝在布上的小件跟着那块布走，不自己去找皮
             e, q = cKDTree(v).query(x, k=6)
             g = 1 / (e + .002) ** 2
             w = np.einsum("ab,abc->ac", g / g.sum(1, keepdims=True), w0[q])
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
+            if n in ("skirt", "waistband"):  # 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
+                leg = w[:, lower].sum(1)
+                left = ss(-.05, .05, x[:, 0])
+                w[:, lower] = 0
+                # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
+                go = .36 + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                w[:, names.index("th_l")] = go * leg * left
+                w[:, names.index("th_r")] = go * leg * (1 - left)
+                w[:, names.index("hips")] += (1 - go) * leg
+            if vest and n in ("coat", "shirt"):  # 套着背心的：袖窿底下那个角不跟上臂走，不然背着手会翘起来
+                up = has("sh_", "sb_")
+                w[:, names.index("chest")] += .75 * w[:, up].sum(1)
+                w[:, up] *= .25
             if n in ("coat", "shirt", "knit"):
-                done.append((x, w))
+                done[n] = (x, w)
         full[i] = w / w.sum(1, keepdims=True)
     o = np.argsort(-full, 1)[:, :4]
     w = np.take_along_axis(full, o, 1)
     return o, w / w.sum(1, keepdims=True)
 
 
-def cover(pieces, skin, b, look):
+def cover(pieces, skin, b, look, names):
     """衣服盖住的皮肤三角。"""
     v = skin["v"]
     J = b["J"]
-    _, k = cKDTree(b["v"]).query(v)
-    arm = b["arm"][k]
+    own = np.zeros((len(v), len(names)))  # 手垂着贴着胯，不能按离哪块皮近来分，要看它自己跟哪根骨头
+    np.add.at(own, (np.arange(len(v))[:, None], skin["j"]), skin["w"])
+    arm = np.array([q.startswith(ARM) for q in names])[own.argmax(1)] | b["arm"][cKDTree(b["v"]).query(v)[1]]
     hid = (v[:, 1] < J["chest"][1]) & ~arm
     if look.get("legs") is not None:  # 露着小腿的：只到裤脚、裙边、袜口
         lo, hi = look["legs"]
@@ -163,7 +179,7 @@ def cover(pieces, skin, b, look):
             hid |= (d < .05) & (T[i] > .03) & (T[i] < .97) & ~arm
     if any(p["name"] == "roll" for p in pieces):
         hid |= (v[:, 1] < J["neck"][1] + .02) & ~arm
-    s = [p for p in pieces if p["name"].startswith("sleeve")]
+    s = [p for p in pieces if p["name"] in ("sleeve_l", "sleeve_r")]  # 袖口的贴边不算，不然手心也当成盖住了
     V, T = np.vstack([p["X"].reshape(-1, 3) for p in s]), np.concatenate([np.repeat(np.linspace(0, 1, p["X"].shape[0]), p["X"].shape[1]) for p in s])
     d, i = cKDTree(V).query(v)
     hid = np.where(arm, (d < .05) & (T[i] < .90), hid)
@@ -189,6 +205,8 @@ def main():
     if "cloth" in o.only:
         t = time.time()
         b = volume(os.path.join(o.body, who + ".npz"), names)
+        if look.get("child"):
+            b = W.childish(b)
         b["skull"] = skull(M["head"]["v"], J, who)  # 蝴蝶结要知道头在哪儿
         real, box = W.sew, at("_sewn.pkl")
 
@@ -204,7 +222,7 @@ def main():
         m["j"], m["w"] = bind(m, pieces, b, names)
         m.pop("part")
         parts["cloth"] = m
-        json.dump([int(x) for x in cover(pieces, M["skin"], b, look)], open(at("_hide.json"), "w"), separators=(",", ":"))
+        json.dump([int(x) for x in cover(pieces, M["skin"], b, look, names)], open(at("_hide.json"), "w"), separators=(",", ":"))
         # 长头发要落在衣服外头：领子、肩膀留一份给梳头的用
         s = [W.shell(p["X"], p["close"]) for p in pieces if p["name"].startswith(("coat", "collar", "sleeve", "shirt", "knit"))]
         parts["over"] = [np.vstack([x[k][::4] for x in s]) for k in (0, 1)]

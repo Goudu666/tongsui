@@ -1,7 +1,8 @@
 shader_type spatial;
 // 晾衣绳上的布（标题页楼顶）：上沿夹在绳上不动，越往下被风吹得越鼓、越飘；一阵一阵的风。
-// 太阳从背后照过来时布是透光的（BACKLIGHT），床单边上一圈亮。
-render_mode cull_disabled, diffuse_burley;
+// 光和场景一套（set_light：两块、硬边）；布薄，太阳在哪面照两面都亮，褶子的凹处落在影里。
+render_mode cull_disabled, specular_disabled;
+#include "set_light.gdshaderinc"
 
 uniform vec3 col : source_color = vec3(0.95, 0.93, 0.89);
 uniform int pattern = 0;      // 0 素色 1 横条（毛巾） 2 红底大花（被面）
@@ -10,6 +11,7 @@ uniform float gust = 1.0;     // 吹得多厉害
 uniform float seed = 0.0;
 
 varying float hang;
+varying float fold;
 varying vec2 uv2;
 
 void vertex() {
@@ -23,6 +25,7 @@ void vertex() {
 	// 下摆被风掀起来一点、往一边扯
 	VERTEX.y += bulge * pow(hang, 2.0) * 0.35;
 	VERTEX.x += sin(t * 1.3 + hang * 2.0) * 0.04 * hang * gust;
+	fold = w;
 	uv2 = vec2(VERTEX.x, VERTEX.y);
 }
 
@@ -51,10 +54,17 @@ void fragment() {
 		c = mix(c, vec3(0.98, 0.78, 0.74), petal);
 		c = mix(c, vec3(0.98, 0.86, 0.4), (1.0 - smoothstep(0.03, 0.08, d)) * petal);
 	}
-	// 布纹和一点褶子里的暗
-	c *= 0.9 + 0.1 * noise(uv2 * 40.0);
 	ALBEDO = c;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.1;
-	BACKLIGHT = c * 0.75;
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float px = 5.0 * VIEWPORT_SIZE.y / 1080.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// 透光：正反面都算照着；风鼓起来的褶子背后留一条影
+		float lit = shadow_edge(ATTENUATION, FRAGCOORD.xy, px) * ink_step(-0.28, fold);
+		DIFFUSE_LIGHT += LIGHT_COLOR / PI * lit;
+	} else {
+		DIFFUSE_LIGHT += lamp_lit(LIGHT_COLOR / PI, abs(dot(NORMAL, LIGHT)), ATTENUATION, FRAGCOORD.xy, px);
+	}
 }

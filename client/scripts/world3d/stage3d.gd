@@ -911,6 +911,10 @@ const FOLK_KIND := {
 	"stroller": "granny", "kite_old": "grandpa", "guard": "worker", "teacher": "woman", "grandparents": "grandpa", "landlord": "aunt", "neighbor_rent": "man",
 	"yam": "aunt", "photog": "man", "runner": "man", "shell_seller": "aunt", "lifeguard": "uncle", "angler": "grandpa", "inn_clerk": "woman",
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
+	"cinema_usher": "woman", "rink_boss": "man", "compound_guard": "grandpa", "compound_coach": "man", "fair_sugar_man": "uncle", "fair_ring_man": "man",
+	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
+	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
+	"yard_laotou": "grandpa",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -921,6 +925,10 @@ const FOLK_WORK := {
 	"stroller": "gaze", "kite_old": "kite", "guard": "read", "teacher": "chalk", "grandparents": "gaze", "landlord": "fan", "neighbor_rent": "eat",
 	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
+	"cinema_usher": "read", "rink_boss": "call", "compound_guard": "read", "compound_coach": "exercise", "fair_sugar_man": "cook", "fair_ring_man": "call",
+	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "cook",
+	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
+	"yard_laotou": "knit",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

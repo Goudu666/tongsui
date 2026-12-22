@@ -164,8 +164,18 @@ func _station(x0: float, x1: float) -> void:
 	_dry(Vector3(x0 + 0.15, -0.05, -4.15), Vector3(x0 + 4.05, 3.65, -0.35))
 	# 候车厅背墙与大块玻璃
 	bx("mod_tile_dark", x0 - 4.0, x1 - 0.1, -0.1, 0.008, -4.2, -0.35)
-	bx("steel_dark", x0 - 3.6, x0 + 3.9, 0.0, 3.95, -5.0, -4.15)
-	bx("shopglass", x0 + 0.35, x0 + 3.65, 0.2, 2.85, -4.16, -4.1)
+	bx("steel_dark", x0 - 3.6, x0 + 0.3, 0.0, 3.95, -5.0, -4.15)
+	bx("steel_dark", x0 + 0.3, x0 + 3.9, 2.9, 3.95, -4.3, -4.15)
+	bx("steel_dark", x0 + 3.7, x0 + 3.9, 0.0, 2.9, -4.3, -4.15)
+	# 候车厅后墙是一面玻璃，看得见停车场上那辆大巴
+	bx("vitrine", x0 + 0.3, x0 + 3.7, 0.0, 2.9, -4.2, -4.18)
+	for k in 5:
+		bx("steel_dark", x0 + 0.28 + k * 0.85, x0 + 0.33 + k * 0.85, 0.0, 2.9, -4.24, -4.14)
+	bx("steel_dark", x0 + 0.3, x0 + 3.7, 0.92, 0.97, -4.24, -4.14)
+	bx("concrete", x0 - 4.0, 6.2, -0.1, 0.0, -14.0, -4.2)
+	prop("coach_bus", Vector3(1.5, 0.0, -7.0))
+	for k in 4:  # 停车位的白线
+		bx("poster", -2.4 + k * 2.6, -2.3 + k * 2.6, 0.0, 0.006, -9.0, -4.6, Color("#e9e6de"))
 	# 现代钢构悬挑雨棚
 	for px: float in [0.45, 2.05, 3.65]:
 		cyl("steel_pale", Vector3(px, 0.0, -0.62), 0.075, 0.07, 3.35, 10)
@@ -183,21 +193,25 @@ func _station(x0: float, x1: float) -> void:
 	for i in 5:
 		bx("paper", 0.84, 1.46, 1.02 + i * 0.14, 1.09 + i * 0.14, -2.52, -2.5)
 	_modern_bench(Vector3(2.75, 0.0, -1.65))
-	# 后方停靠的现代长途大巴剪影
-	bx("metal_white", -1.4, 3.4, 0.35, 2.75, -7.2, -5.2)
-	bx("bus_blue", -1.4, 3.4, 0.35, 1.35, -5.2, -5.16)
-	bx("office_glass", -1.1, 3.1, 1.55, 2.45, -5.2, -5.16)
-	for wx: float in [-0.4, 2.3]:
-		_ring_b("rubber", Vector3(wx, 0.36, -5.16), 0.28, 0.1, Basis())
-		cyl("steel_pale", Vector3(wx, 0.36, -5.22), 0.02, 0.02, 0.02, 6)
 	# 远处高架桥横梁（无河，是现代公路高架）
 	bx("concrete", -12.0, 14.0, 5.4, 6.25, -18.5, -14.0)
 	for gx: float in [-6.0, 3.0, 11.0]:
 		bx("concrete", gx - 0.55, gx + 0.55, 0.0, 5.4, -17.0, -15.6)
 	# 驾校报名亭（away_drive = 4.5）
-	bx("steel_pale", 4.12, 5.68, 0.0, 2.45, -2.75, -1.25)
-	bx("bus_blue", 4.12, 5.68, 0.0, 0.92, -1.25, -1.2)
-	bx("shopglass", 4.24, 5.56, 0.95, 2.02, -1.25, -1.2)
+	bx("steel_pale", 4.12, 5.68, 0.0, 2.45, -2.8, -2.72)
+	for wx: float in [4.12, 5.6]:
+		bx("steel_pale", wx, wx + 0.08, 0.0, 2.45, -2.75, -1.25)
+	bx("bus_blue", 4.12, 5.68, 0.0, 0.92, -1.3, -1.2)
+	bx("steel_pale", 4.08, 5.72, 0.92, 0.97, -1.42, -1.1)
+	bx("vitrine", 4.2, 5.6, 0.97, 2.38, -1.25, -1.24)
+	# 亭子里：几块路牌的挂图、一只台扇、一摞报名表
+	bx("poster", 4.3, 5.5, 1.1, 2.2, -2.72, -2.7, Color("#f4efe0"))
+	for k in 6:
+		var c := Vector3(4.5 + (k % 3) * 0.4, 1.92 - (k / 3) * 0.46, -2.69)
+		_ring_b("poster" if k % 2 else "sign_red", c, 0.12, 0.022, Basis())
+		bx("bus_blue" if k % 2 else "sign_ink", c.x - 0.05, c.x + 0.05, c.y - 0.018, c.y + 0.018, -2.69, -2.68)
+	bx("poster", 4.4, 4.72, 0.97, 1.03, -1.42, -1.2, Color("#f7f2e4"))
+	bx("sign_red", 5.1, 5.3, 0.97, 1.1, -1.38, -1.26)
 	bx("bus_blue", 4.04, 5.76, 2.38, 2.76, -2.82, -1.16)
 	_label("驾校报名", Vector3(4.9, 2.57, -1.15), 0.0046, Color("#f2f7ff"))
 	# 路边小橘红锥桶
@@ -478,13 +492,26 @@ func _lobby(x0: float, x1: float, z: float) -> void:
 func _post(x0: float, x1: float) -> void:
 	bx("mod_tile", x0, x1 + 6.0, -0.08, 0.008, -10.0, -0.35)
 	# 简洁奶油绿邮局立面
-	bx("post_wall", 34.4, 41.2, 0.0, 4.75, -7.8, -3.2)
+	bx("post_wall", 34.4, 41.2, 2.75, 4.75, -7.8, -3.45)
+	wall("post_wall", 34.4, 41.2, 0.0, 4.75, -3.2, 0.25, [Rect2(34.95, 0.85, 1.6, 1.8), Rect2(37.85, 0.85, 1.6, 1.8)])
+	# 屋里：柜台、包裹架、墙上的地图
+	_dry(Vector3(34.4, -0.05, -6.2), Vector3(41.2, 2.75, -3.2))
+	bx("post_win", 34.4, 41.2, 0.0, 2.75, -6.2, -6.1)
+	bx("bench_wood", 34.4, 41.2, -0.02, 0.01, -6.1, -3.45)
+	bx("post_green", 34.6, 41.0, 0.0, 1.02, -4.9, -4.5)
+	bx("bench_wood", 34.5, 41.1, 1.02, 1.08, -5.0, -4.42)
+	prop("parcel_shelf", Vector3(35.75, 0.0, -5.75))
+	prop("parcel_shelf", Vector3(38.65, 0.0, -5.75), 0.0, 1.02)
+	for sx: float in [35.1, 38.1, 39.1]:
+		bx("sign_ink", sx, sx + 0.24, 1.08, 1.3, -4.7, -4.62)
 	bx("post_green", 34.3, 41.3, 3.35, 4.05, -3.22, -3.02)
 	bx("post_green", 34.3, 41.3, 0.0, 0.52, -3.22, -3.08)
 	_label("邮 政  POST", Vector3(37.4, 3.7, -2.99), 0.006, Color("#f7f4e8"))
 	# 暖黄玻璃窗与门
-	bx("post_win", 34.95, 36.55, 0.85, 2.65, -3.2, -3.14)
-	bx("post_win", 37.85, 39.45, 0.85, 2.65, -3.2, -3.14)
+	for wx: float in [34.95, 37.85]:
+		bx("vitrine", wx, wx + 1.6, 0.85, 2.65, -3.3, -3.29)
+		for f: Array in [[0.0, 0.05, 0.0, 1.8], [0.775, 0.825, 0.0, 1.8], [1.55, 1.6, 0.0, 1.8], [0.0, 1.6, 1.28, 1.32], [0.0, 1.6, 1.75, 1.8]]:
+			bx("post_green", wx + f[0], wx + f[1], 0.85 + f[2], 0.85 + f[3], -3.3, -3.2)
 	bx("post_green", 36.85, 37.55, 0.0, 2.38, -3.22, -3.1)
 	bx("steel_pale", 34.9, 36.6, 0.8, 0.86, -3.2, -3.12)
 	bx("steel_pale", 37.8, 39.5, 0.8, 0.86, -3.2, -3.12)
@@ -588,7 +615,7 @@ func _era_layers() -> void:
 # ======================================================================
 
 func _trees_and_planters() -> void:
-	for tx: float in [5.95, 16.0, 25.65, 34.05, 39.45]:
+	for tx: float in [6.9, 16.0, 25.65, 34.05, 39.45]:
 		_tree(Vector3(tx, 0.0, -1.65), _rng.randf_range(0.75, 0.92), "cherry" if absf(tx - 16.0) < 0.01 else "tree")
 	for hx: float in [6.3, 13.7, 26.8, 33.4, 39.0]:
 		_hedge(Vector3(hx, 0.32, -1.2), 1.15, 0.36)
@@ -615,7 +642,7 @@ func _market_steam() -> void:
 
 func _street_lamps() -> void:
 	for lx: float in [3.2, 13.6, 19.6, 28.0, 34.4]:
-		_street_lamp(Vector3(lx, 0.0, 1.48))
+		_street_lamp(Vector3(lx, 0.0, -0.42))  # 退到人身后，别挡在镜头前
 
 
 func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:

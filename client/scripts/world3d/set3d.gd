@@ -622,7 +622,13 @@ func _wire(a: Vector3, b: Vector3, sag: float) -> void:
 
 
 func _street_lamp(at: Vector3) -> void:
-	cyl("metal", at, 0.07, 0.05, 4.8, 8)
+	cyl("metal", at, 0.055, 0.038, 4.8, 8)
+	# 铸铁的底座和两道箍，下头贴着小广告撕剩的白印子
+	cyl("metal", at, 0.13, 0.12, 0.1, 10)
+	cyl("metal", at + Vector3(0, 0.1, 0), 0.1, 0.062, 0.34, 10)
+	for y: float in [0.46, 2.6]:
+		cyl("metal", at + Vector3(0, y, 0), 0.066, 0.066, 0.04, 10)
+	bx("paper", at.x - 0.035, at.x + 0.035, at.y + 1.3, at.y + 1.42, at.z + 0.05, at.z + 0.056)
 	var top := at + Vector3(0, 4.8, 0)
 	# 灯臂伸到马路上（朝镜头这边），灯照着人行道和人，不贴着墙打出一块亮斑
 	var arm := PackedVector3Array([top, top + Vector3(0, 0.25, 0.3), top + Vector3(0, 0.3, 1.1), top + Vector3(0, 0.22, 1.5)])
@@ -630,7 +636,7 @@ func _street_lamp(at: Vector3) -> void:
 	var head := top + Vector3(0, 0.12, 1.5)
 	bx("metal", head.x - 0.18, head.x + 0.18, head.y, head.y + 0.1, head.z - 0.28, head.z + 0.28)
 	bx("lamp", head.x - 0.15, head.x + 0.15, head.y - 0.03, head.y, head.z - 0.24, head.z + 0.24)
-	_add_lamp(head + Vector3(0, -0.3, 0), Color(1.0, 0.72, 0.42), 10.0, 1.8)
+	_add_lamp(head + Vector3(0, -0.3, 0), Color(1.0, 0.72, 0.42), 10.0, 1.8, 0.0, HIGH_LAMP)
 
 
 func _lamp_post(at: Vector3, h: float, k: float) -> void:
@@ -661,13 +667,16 @@ func _shop_light(at: Vector3, k: float) -> void:
 	_add_lamp(at, Color(1.0, 0.82, 0.58), 5.5, 1.5 * k, 0.35)
 
 
+const HIGH_LAMP := 0.62
+
 ## 一盏灯：夜里 stage3d 按钟点开；day 白天也留一点（店里开着灯）
-func _add_lamp(at: Vector3, col: Color, rng: float, energy: float, day := 0.0) -> void:
+## fall 是衰减：着色器在 0.30 切硬边，默认 0.85 只照得到 4 米以内；挂得更高的灯给 HIGH_LAMP，不然地上只剩一圈网点
+func _add_lamp(at: Vector3, col: Color, rng: float, energy: float, day := 0.0, fall := 0.85) -> void:
 	var l := OmniLight3D.new()
 	l.position = at
 	l.light_color = col
 	l.omni_range = rng
-	l.omni_attenuation = 0.85  # 圈有多大由 range 定，圈里一样亮（set_light.gdshaderinc 的 lamp_lit 切硬边）
+	l.omni_attenuation = fall  # 圈有多大由 range 定，圈里一样亮（set_light.gdshaderinc 的 lamp_lit 切硬边）
 	l.light_energy = energy
 	l.set_meta("energy", energy)
 	l.set_meta("day", day)
@@ -936,6 +945,9 @@ func set_season(season: String) -> void:
 		if kind == "willow" and season != "autumn":
 			a = a.darkened(0.13)
 			b = b.lightened(0.07)
+		elif kind == "willow":  # 柳树秋天是黄的，不红
+			a = Color("#7d6a2e")
+			b = Color("#d3b04a")
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")

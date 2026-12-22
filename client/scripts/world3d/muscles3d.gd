@@ -16,10 +16,11 @@ const PACE := {
 }
 ## 一次眨眼（秒）：合上、停住、睁开。睁开那段越来越慢
 const BLINK := Vector3(0.075, 0.025, 0.24)
-const EYE_YAW := 0.46      ## 眼珠转到头，左右几弧度
+const EYE_YAW := 0.46      ## 眼珠转到头，左右几弧度（眼球半径 14 毫米时；球大了虹膜走得远，按半径折回来）
 const EYE_PITCH := 0.34
-## 眼皮的账：各个键推到头，占掉眼裂（上下眼皮的缝）几成。在底模上量的：青年阿蘅眼裂 10.4 毫米、小满 8.1 毫米，
-## 眨眼键推满是 15 到 17 毫米——推到 0.5 到 0.6 就合上了，再多两片眼皮就叠在一起。换底模要重新量
+const EYE_R := 0.014
+## 眼皮的账：各个键推到头，占掉眼裂（上下眼皮的缝）几成。每张脸不一样，tools/art/figures/lids.py 量好写在模型的 json 里（lid）；
+## 这里是没写时的估计。shut 是眨眼键推到多少正好合上——再多两片眼皮就叠在一起
 const LID := {"shut": 0.60, "down": 0.45, "squint": 0.43, "cheek": 0.13, "up": 0.15, "wide": 0.50}
 ## 脸在屏幕上只有几十个像素高的时候看不出来的几个键，远了就不写
 const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight", "mouthShrugUpper",
@@ -27,6 +28,8 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
+var lid: Dictionary = LID  ## 这张脸的眼皮账
+var turn := 1.0           ## 眼珠转角打几折
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
@@ -38,7 +41,7 @@ var _happy := 0.0          ## 笑得眯成一条缝：几分
 
 
 ## 从一堆网格里找带表情形态键的；一张都没有就返回 null（旧模型，脸还是画在贴图上的）
-static func find(meshes: Array, seed_ := 0) -> RefCounted:
+static func find(meshes: Array, seed_ := 0, meta := {}) -> RefCounted:
 	var got: Array = []
 	for mi: MeshInstance3D in meshes:
 		if mi == null or not mi.mesh is ArrayMesh:
@@ -52,6 +55,8 @@ static func find(meshes: Array, seed_ := 0) -> RefCounted:
 		return null
 	var m: RefCounted = load("res://scripts/world3d/muscles3d.gd").new()
 	m.shapes = got
+	m.lid = LID.merged(meta.get("lid", {}), true)
+	m.turn = clampf(EYE_R / float(meta.get("eye_r", EYE_R)), 0.5, 1.2)
 	m._lean = [0.10, -0.08, 0.06, -0.12][absi(seed_) % 4]
 	return m
 
@@ -132,7 +137,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 
 func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
-	eyes = Vector2(look.x * EYE_YAW, look.y * EYE_PITCH)
+	eyes = Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) * turn
 	var down := maxf(0.0, -look.y) * 0.8      # 上眼皮跟到八成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
@@ -157,12 +162,12 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上
 		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.40, 0.0, 1.0) * (1.0 - blink)
 		var wide := clampf(float(a.au5) * 0.9 + 0.12 * rise - 0.5 * tight, 0.0, 1.0) * (1.0 - blink)
-		var left := 1.0 - LID.down * down - LID.squint * tight - LID.cheek * cheek - LID.up * rise + LID.wide * wide
+		var left: float = 1.0 - lid.down * down - lid.squint * tight - lid.cheek * cheek - lid.up * rise + lid.wide * wide
 		if left < SLIT:                           # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮
-			tight = maxf(0.0, tight - (SLIT - left) / LID.squint)
+			tight = maxf(0.0, tight - (SLIT - left) / lid.squint)
 			left = SLIT
 		var shut := maxf(blink, 0.45 * smoothstep(0.55, 1.0, _happy))
-		out["eyeBlink" + s] = LID.shut * left * shut
+		out["eyeBlink" + s] = lid.shut * left * shut
 		out["eyeSquint" + s] = tight
 		out["eyeWide" + s] = wide
 		out["cheekSquint" + s] = clampf(cheek + 0.10 * blink, 0.0, 1.0)

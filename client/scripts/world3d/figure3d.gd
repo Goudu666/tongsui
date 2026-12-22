@@ -68,12 +68,13 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	var model := _model(str(look.get("model", "%s_%s" % [role, stage])))
 	_twist = {}
 	_fit = {}
+	hair = null
 	if bool(model.meta.get("human", false)):
 		_assemble_human(model)
 	else:
 		_assemble(model)
 	_layers(self)
-	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage))
+	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), model.meta)
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）
@@ -248,6 +249,8 @@ func _human_mats(m: Dictionary) -> Dictionary:
 	eye.shader = load("res://shaders/3d/human_eye.gdshader")
 	eye.set_shader_parameter("iris_a", _vec(meta.iris[0]))
 	eye.set_shader_parameter("iris_b", _vec(meta.iris[1]))
+	if meta.has("iris_r"):
+		eye.set_shader_parameter("iris_r", float(meta.iris_r))
 	var lash := ShaderMaterial.new()
 	lash.shader = load("res://shaders/3d/human_lash.gdshader")
 	var inside := func(tone: Vector3, push: float, deep: float) -> ShaderMaterial:
@@ -257,8 +260,10 @@ func _human_mats(m: Dictionary) -> Dictionary:
 		f.set_shader_parameter("push", push)
 		f.set_shader_parameter("deep", deep)
 		return f
+	var teeth: ShaderMaterial = inside.call(Vector3(0.88, 0.83, 0.78), 0.0, 0.45)
+	teeth.set_shader_parameter("teeth", true)
 	return {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
-		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": inside.call(Vector3(0.86, 0.80, 0.76), 0.0, 0.55)}
+		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": teeth}
 
 
 func _assemble(m: Dictionary) -> void:

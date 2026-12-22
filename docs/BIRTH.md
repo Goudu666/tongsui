@@ -111,6 +111,8 @@ requires:
 
 TA 正好住老楼的，两个人从这天起成了真对门：`p_apart` 换成 `p_door`，再加一个 `p_moved_door`（这辈子半路搬成的对门），还不认识的当天就算认识。两个人在年代卡上各看见一句（`hits.door` 的 `self` 和 `other`，`{ta}` 是对方的名字）。
 
+成了一家也搬。生在两处的两个人（`p_married` 加 `p_apart`）三十岁起都在新家 `newhome` 醒来，没买房的也一样（`world.ts` 的 `worldHomeBed`，`newhome.yaml` 的 `unlock`）；一方先走了，剩下的那个还住那儿。`abode` 不动，落地那两家还在，客户端的路牌改写「回老屋」「去TA家老屋」（`near.gd` 的 `moved_out`，买了房的也这么写）。真对门的不搬。
+
 写内容时：大杂院里的事写 `where` 或 `flags: [born_yard], notFlags: [yard_gone]`；写「搬到了 TA 对门」以后的事读 `p_moved_door`。
 
 ## 八、存档

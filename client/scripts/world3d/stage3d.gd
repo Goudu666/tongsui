@@ -446,6 +446,8 @@ func set_look(p_look: String) -> void:
 
 ## p_weather：这张图上正下着的（屋里的图是 ""，天不阴）；p_today：外头今天下的（楼里那张图下雪天楼顶、楼下照样积满）
 func set_season(p_season: String, p_weather: String, p_today := "") -> void:
+	if (p_season == "summer") != (season == "summer"):
+		_free_folks()  # 街坊得换衣裳（_folk_look 里背心短裤只在夏天）
 	season = p_season
 	weather = p_weather
 	today = p_today
@@ -958,6 +960,8 @@ const FOLK_LOOK := {
 	"boy": ["childhood", 1.15, ["#C9A15A", "#7F93A6", "#A9805E"], ["#4B5666", "#5A5248"]],
 	"girl": ["childhood", 1.12, ["#D8CDB6", "#B7A3B0", "#C9A15A"], ["#6E7F8E", "#7A6A5E"]],
 }
+## 屋里热，一年到头穿背心短裤的
+const VEST_ALL_YEAR := ["bath_uncle"]
 
 
 ## 街坊长什么样：按 id 挑身段和一套颜色；同一个人每回来都一样
@@ -972,6 +976,8 @@ func _folk_look(n: Node, walker := "") -> Dictionary:
 		kind = ["granny", "grandpa"][rng.randi() % 2]
 	elif kind == "":
 		kind = ["man", "woman", "man", "aunt", "worker", "woman", "uncle", "granny", "grandpa"][rng.randi() % 9]
+	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
+		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := str(row[2][rng.randi() % row[2].size()])
 	return {

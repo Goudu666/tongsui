@@ -67,7 +67,7 @@ func _props() -> void:
 	fireflies(Vector3(17.6, 0.3, -1.0), 12, 2.4)
 	fireflies(Vector3(22.4, 0.3, -1.0), 12, 2.4)
 	fireflies(Vector3(28.0, 0.2, -1.2), 8, 1.8)
-	_pole_bulb(Vector3(18.5, 0, -0.85), 2.9)
+	_pole_bulb(Vector3(18.5, 0, -0.85), 2.9, -1.0, HIGH_LAMP)
 
 
 func _materials() -> void:

@@ -200,6 +200,7 @@
   kind: solo
   stage: childhood
   where: hallway
+  hint: 楼道尽头黑着。
   weight: 2
   requires: { minAge: 6, flags: [tal_oldsoul] }
   title: 灯绳

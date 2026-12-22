@@ -186,9 +186,8 @@ func _apply_content(c: Dictionary) -> void:
 ## 照这一世两个人的住处改一份内容用（ui/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
 ## moving：同一条人生里搬了家（大杂院拆了），只换世界，挂着的卡、排着队的年代卡都留着
 func _fit_content(moving := false) -> void:
-	var abode: Variant = life.get("abode")
-	_fitted_for = str(abode) + my_role
-	content = Near.fit(_base_content, abode, my_role)
+	_fitted_for = _fit_key()
+	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out())
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -208,6 +207,15 @@ func _fit_content(moving := false) -> void:
 			_move_house()
 		else:
 			_leave_world()  # 地图和行动表可能也变了：下一个快照到了按新内容重建
+
+
+## 谁已经搬出去住了（三十岁买了房、成了一家）：路牌上那一家写「老屋」
+func _moved_out() -> Array:
+	return Near.moved_out(life, int(LifeTime.at(int(life.get("turn", 0))).age))
+
+
+func _fit_key() -> String:
+	return "%s%s%s" % [life.get("abode"), my_role, _moved_out()]
 
 
 func _other() -> String:
@@ -1056,7 +1064,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	juice.on_snapshot(data)
 	life = data.life
 	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
-	if str(life.get("abode")) + my_role != _fitted_for:
+	if _fit_key() != _fitted_for:
 		_fit_content(true)
 	if life.get("log") is Array:
 		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
@@ -1386,7 +1394,9 @@ func _refresh_partner() -> void:
 	var abode: Dictionary = _dict(life.get("abode"))
 	if small.length() <= 5 and str(abode.get(my_role, "")) != str(abode.get(_other(), "")):
 		var lives := str(_dict(_dict(_dict(life.get("rolls")).get(_other())).get("home")).get("place", ""))
-		if lives != "":
+		if Near.one_roof(life, world.age):
+			small += " · 跟你住一块儿"
+		elif lives != "":
 			small += " · 住" + lives
 	var tag := their_name if Near.known(life) else "？"  # 头顶的名牌、屏幕边那个圆
 	if other.display_name != tag:

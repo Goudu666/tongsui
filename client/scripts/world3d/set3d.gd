@@ -429,6 +429,11 @@ func fireworks(at: Vector3, n := 2, spread := 10.0) -> Node3D:
 	return _critters("firework", at, n, spread)
 
 
+## 灯塔夜里转着的光。at 是灯的位置，reach 是光有多长
+func beacon(at: Vector3, reach := 40.0) -> Node3D:
+	return _critters("beacon", at, 1, reach)
+
+
 func _critters(kind: String, at: Vector3, n: int, spread: float, c := Critters.new()) -> Node3D:
 	c.kind = kind
 	c.n = n
@@ -684,7 +689,7 @@ func _lamp_post(at: Vector3, h: float, k: float) -> void:
 
 
 ## 木杆子挑一只白铁罩的灯泡：乡下的地头、海边的沙滩
-func _pole_bulb(at: Vector3, h: float, side := 1.0) -> void:
+func _pole_bulb(at: Vector3, h: float, side := 1.0, fall := 0.85) -> void:
 	cyl("wood", at, 0.055, 0.042, h, 7)
 	tube("wood", PackedVector3Array([at + Vector3(0, h - 0.12, 0), at + Vector3(side * 0.62, h + 0.02, 0.12)]), 0.024, 5)
 	tube("metal", PackedVector3Array([at + Vector3(0, h - 0.5, 0), at + Vector3(side * 0.34, h - 0.06, 0.06)]), 0.012, 4)
@@ -692,7 +697,7 @@ func _pole_bulb(at: Vector3, h: float, side := 1.0) -> void:
 	tube("metal", PackedVector3Array([b + Vector3(0, 0.3, 0), b + Vector3(0, 0.08, 0)]), 0.008, 4)
 	cyl("metal_white", b, 0.17, 0.035, 0.11, 12)
 	cyl("lamp", b + Vector3(0, -0.075, 0), 0.03, 0.045, 0.08, 8)
-	_add_lamp(b + Vector3(0, -0.2, 0.3), Color(1.0, 0.82, 0.54), 7.5, 1.5)
+	_add_lamp(b + Vector3(0, -0.2, 0.3 if fall > HIGH_LAMP else 1.6), Color(1.0, 0.82, 0.54), 7.5, 1.5, 0.0, fall)  # 高杆灯往镜头这边挪，照得到人的正脸
 
 
 func _lamp_wall(at: Vector3) -> void:

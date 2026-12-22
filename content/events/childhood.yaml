@@ -119,6 +119,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 墙根儿堵着几个大孩子。
   when: [900, 1140]
   weight: 2
   requires: { minAge: 7, notFlags: [fam_poor, fam_rich] }
@@ -163,6 +164,7 @@
   kind: solo
   stage: childhood
   where: bikeshop
+  hint: 车铺墙上掉下一层灰。
   weight: 1
   requires: { minAge: 8 }
   title: 车铺里的旧二胡
@@ -748,6 +750,7 @@
   kind: solo
   stage: childhood
   where: hallway
+  hint: 暖气片咕噜咕噜响。
   seasons: [spring]
   weight: 3
   requires: { maxAge: 3 }
@@ -794,6 +797,7 @@
   kind: solo
   stage: childhood
   where: school
+  hint: 教室里忽然没人说话了。
   when: [600, 1080]
   seasons: [spring]
   weight: 2
@@ -864,6 +868,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 棋摊围了一圈人，没人吭声。
   when: [1080, 1300]
   seasons: [summer]
   weight: 2
@@ -889,6 +894,7 @@
   kind: solo
   stage: childhood
   where: river
+  hint: 河边柳树底下有手电在晃。
   when: [1140, 1320]
   seasons: [summer]
   weight: 2
@@ -981,6 +987,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 楼下的二胡空着弦等人。
   when: [1080, 1260]
   seasons: [autumn]
   weight: 3
@@ -1006,6 +1013,7 @@
   kind: solo
   stage: childhood
   where: roof
+  hint: 楼顶的鸽哨响了。
   when: [600, 1020]
   seasons: [autumn]
   weight: 3
@@ -1055,6 +1063,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 楼下有人喊糖堆儿。
   when: [900, 1140]
   seasons: [winter]
   weight: 3
@@ -1079,6 +1088,7 @@
   kind: solo
   stage: childhood
   where: river
+  hint: 冰面上鞭子甩得啪啪响。
   when: [600, 1020]
   seasons: [winter]
   weight: 2
@@ -1148,6 +1158,7 @@
   kind: solo
   stage: childhood
   where: hallway
+  hint: 暖气片后头有细细的叫声。
   weight: 3
   requires: { minAge: 6, flags: [cat_secret], notFlags: [cat_gone] }
   title: 纸箱里的小猫

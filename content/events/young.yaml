@@ -399,6 +399,7 @@
   kind: solo
   stage: young
   where: hallway
+  hint: 楼梯上有铁罐子磕碰的响动。
   weight: 2
   requires: { minAge: 22 }
   title: 二楼拐角

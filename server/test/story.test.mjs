@@ -209,6 +209,21 @@ const cards = seek("kd_door", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) 
 focused.push(shop, pigeon, parents, notice, album, cards);
 // 门不当户不对、成了一家（e_garlic）：要不住一处、一个殷实以上一个清贫以下
 if (APART) focused.push(seek("e_garlic", 1, (seed) => story(seed, wedChoice, 0, 0.95, undefined, 0, true), (r) => r.s.ending.pair === "e_garlic"));
+// 成了一家、有了孩子以后的事（mt_mr_*），和新家小区里的事（pl_nh_*）：不住一处的两个人先得成家，随手乱选的里头少，
+// 窗口窄的（上哪个小学、写谁的、一垄葱）4500 条里也可能是 0。照成家、要孩子的选法一条一条往下走，走到每件都碰上过
+const homeChoice = (s, role, ev) => ev.id === "y_kid" && ev.options.some((o) => o.id === "yes") ? "yes" : wedChoice(s, role, ev);
+if (APART) {
+  const left = new Set(C.events.filter((e) => /^(mt_mr_|pl_nh_)/.test(e.id) && !(e.requires?.flags ?? []).includes("home_own")).map((e) => e.id));
+  for (let seed = 1; left.size > 0 && seed <= TRIES; seed++) {
+    const run = story(seed, homeChoice, 0, 0.95, undefined, 0, true);
+    const got = run.seen.map((k) => k.split(":")[1]).filter((id) => left.has(id));
+    if (got.length > 0) focused.push(run);
+    for (const id of got) left.delete(id);
+  }
+  assert.deepEqual([...left], [], "成了一家以后的事，照成家的选法走也走不到");
+}
+// 两家孩子同岁、上中学那几年在早点铺排队（kd_queue）：和 kd_door 一样，各成各的家、同一年要孩子
+focused.push(seek("kd_queue", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) => saw(r, "kd_queue")));
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 

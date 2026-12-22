@@ -1,0 +1,98 @@
+# 不同家境的人在百货大楼碰上（pl_sr_ 前缀）。where 用 content/maps/store.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_sr_train
+  kind: mirror
+  stage: childhood
+  where: store_front
+  when: [ 540, 1140 ]
+  hint: 橱窗跟前趴着个孩子。
+  weight: 8
+  requires: { minAge: 5, maxAge: 11, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 小火车
+  text: 橱窗里，小火车一圈一圈地跑。一个贴着玻璃，看了半个钟头；一个从大门里出来，手里拎着个一样的盒子。
+  options:
+    - { id: tunnel, text: 数它钻几回山洞, tags: [ patient ], effects: { self: { mood: 5, mind: 0.3 } } }
+    - { id: open, text: 就在台阶上拆开装, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: whistle, text: 学火车叫, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.3 } } }
+  resonance:
+    tunnel: { text: "盒子搁在地上，两个人都贴着玻璃数。数到四十，鼻子在上头印了两个印。", memory: 玻璃上的鼻印, bond: { sync: 5, close: 3 } }
+    open: { text: "轨道接成一圈，摆满了台阶。过路的都绕着走，有个大爷还等它过了才迈腿。", memory: 台阶上的铁路, bond: { sync: 4, close: 5 } }
+    whistle: { text: "一个叫，一个哐当。橱窗里那趟停了，外头这趟还在开。", memory: 外头那趟车, bond: { sync: 5, close: 4 } }
+  dissonance: { text: 大人喊了一声，盒子拎走了。走出去老远，拎盒子的那个还回着头，看的是橱窗。, bond: { close: 1 } }
+
+- id: pl_sr_shoes
+  kind: mirror
+  stage: teen
+  where: store_hall
+  when: [ 540, 1140 ]
+  hint: 鞋柜台前头坐着两个人。
+  weight: 7
+  requires: { minAge: 12, maxAge: 17, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 试鞋
+  text: 鞋柜台前，一个试了三双，都说行；一个把一双试了三遍，看了三遍底下的价签，又放了回去。
+  options:
+    - { id: step, text: 俩人都穿上走两步, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: old, text: 说还是旧的跟脚, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: lace, text: 就买副鞋带, cost: 0.5, tags: [ gentle ], effects: { self: { mood: 5 } } }
+  resonance:
+    step: { text: "四只新鞋，在镜子跟前走了个来回，一齐吱吱地响。", memory: 吱吱响的新鞋, bond: { sync: 4, close: 4 } }
+    old: { text: "一块儿说的。出了大门，两双旧鞋，踩着一个点儿下的台阶。", memory: 跟脚的旧鞋, bond: { sync: 5, close: 4 } }
+    lace: { text: "一副拆成两根，一人一根。那个学期，两只左脚的鞋带是红的。", memory: 一人一根鞋带, bond: { sync: 5, close: 5 } }
+  dissonance: { text: 售货员只问那一个包不包。包好了，另一个已经在楼梯口等着了。, bond: { close: 1 } }
+
+- id: pl_sr_coat
+  kind: mirror
+  stage: young
+  where: store_hall
+  when: [ 600, 1200 ]
+  hint: 柜台里外站着两个认识的。
+  weight: 7
+  requires: { minAge: 20, maxAge: 29, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 柜台里外
+  text: 一个站柜台，量布、收钱、赔笑脸；一个来买料子，抬头一看，话到嘴边，成了「劳驾」。
+  options:
+    - { id: measure, text: 接着量，多放出一寸, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 3 } } }
+    - { id: laugh, text: 把「劳驾」再说一遍, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: wait, text: 等到下班一块儿走, tags: [ patient ], effects: { self: { mood: 4, energy: -4 } } }
+  resonance:
+    measure: { text: "多放了一寸。找钱的时候，那头也多数出来一张。谁也没说破。", memory: 多放的一寸, bond: { sync: 4, close: 4 } }
+    laugh: { text: "「劳驾。」「不劳驾。」柜台里外笑成一团，组长咳嗽了两声。", memory: 不劳驾, bond: { sync: 5, close: 4 } }
+    wait: { text: "铃一响，大楼的灯一层一层灭。出来的时候，一个揉着腿，一个拎着两份饭。", memory: 一层层灭的灯, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 后头排队的催上了。布包好，绳子打了个活扣，递过去，说「慢走」。, bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_sr_water
+  kind: mirror
+  stage: childhood
+  where: store_ice
+  when: [ 600, 1170 ]
+  hint: 冷饮部的勺子叮当响。
+  weight: 8
+  requires: { minAge: 5, maxAge: 11, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 末一行
+  text: "冷饮部的墙上写着价钱，末一行是凉白开，不要钱。一个要了头一行，一个要了末一行，坐在一张桌上。"
+  options:
+    - { id: spoon, text: "去要两把勺", tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: clink, text: "碰个杯", tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: drip, text: "看谁的杯子先不冒汗", tags: [ patient ], effects: { self: { mood: 5, mind: 0.2 } } }
+  resonance:
+    spoon: { text: "冰激凌当中划了条线。划着划着就化了，线也没了，两把勺还在找。", memory: 化了的线, bond: { sync: 5, close: 5 } }
+    clink: { text: "高脚杯碰搪瓷缸，当的一声。阿姨回头看，两个人都坐得笔直。", memory: 当的一声, bond: { sync: 5, close: 4 } }
+    drip: { text: "桌上两圈水印，慢慢连成了一个八字。", memory: 桌上的八字, bond: { sync: 5, close: 3 } }
+  dissonance: { text: "凉白开喝得快，喝完就没有坐着的道理了。杯子放回去，还冲阿姨说了声谢谢。", bond: { close: 1 } }
+
+- id: pl_sr_clerk
+  kind: solo
+  stage: old
+  where: store_hall
+  when: [ 540, 1200 ]
+  hint: 百货大楼换了一拨售货员。
+  weight: 8
+  requires: { flags: [ fam_rich ], notFlags: [ fam_cut ] }
+  title: 不认得了
+  text: "从前你一进门，就有人喊「您来了」。今天问了三声，没人抬头。"
+  options:
+    - { id: thread, text: "就买一轴线", cost: 0.2, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: train, text: "上橱窗看小火车", tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: ask, text: "打听从前那位还在不在", tags: [ gentle ], effects: { self: { mood: 2, charm: 0.2 } } }

@@ -2426,6 +2426,7 @@ func _swing_hair(delta: float) -> void:
 func _swing_hem(delta: float) -> void:
 	var up: Transform3D = global_transform if is_inside_tree() else transform
 	hem.step(delta, {"coat": _fig_xf(j.hips), "l": _fig_xf(j.kn_l), "r": _fig_xf(j.kn_r)}, up, _gust() * 0.6)
+	hem.drape([_fig_xf(j.th_l).origin, _fig_xf(j.th_r).origin], [_fig_xf(j.kn_l).origin, _fig_xf(j.kn_r).origin])
 
 
 func _gust() -> Vector3:

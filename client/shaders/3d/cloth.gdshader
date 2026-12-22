@@ -31,6 +31,7 @@ void vertex() {
 	slot = int(COLOR.r * 16.0);
 	sewn = COLOR.g;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
+	VERTEX += lap_off(slot, COLOR.b, VERTEX);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}

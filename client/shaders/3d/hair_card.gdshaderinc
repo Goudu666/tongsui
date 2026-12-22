@@ -1,0 +1,88 @@
+// 发片（hair cards）的着色，两遍共用：第一遍实的（alpha 过半，写深度），第二遍半透明的边（SOFT）。
+// 贴图四个通道、怎么画出来的，见 tools/art/figures/strands.py；发片怎么种怎么铺，见 groom.py。
+// COLOR = (AO, 顺着发丝 0 根 ~ 1 梢, 第几层)，UV2 = (这一片的号, 离根多远)，TANGENT = 发丝走向。
+// 高光是 Kajiya-Kay：看的是光和发丝的夹角，不是和面的夹角，所以亮带会横着绕头走、顺着丝断开。
+
+uniform sampler2D cards : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 base = vec3(0.16, 0.13, 0.13);   // 发色
+uniform vec3 root = vec3(0.09, 0.07, 0.08);   // 发根、压在底下的
+uniform vec3 tip = vec3(0.24, 0.18, 0.16);    // 发梢，晒浅了一点
+uniform vec3 shine = vec3(0.62, 0.60, 0.62);  // 头一道高光：天光的颜色
+uniform vec3 glow = vec3(0.42, 0.24, 0.20);   // 第二道：光进到头发里再出来，带发色
+uniform float gloss = 70.0;
+uniform vec2 sway = vec2(0.0);
+
+varying vec3 strand;
+varying vec3 across;
+varying vec3 hair_t;
+varying vec3 hair_k;
+
+void vertex() {
+	float k = UV2.y * UV2.y * 0.10;
+	VERTEX.xz += sway * min(k, 1.0);
+	strand = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
+	across = normalize(cross(normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), strand));
+	// 太阳投影的时候整个人顺着光往后退一截，自己身上不落碎影（和身子一样）
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
+		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
+	}
+}
+
+void fragment() {
+	vec4 tx = texture(cards, UV);
+	// 缩小以后 alpha 会糊成一片灰、头发变秃：按缩了几级补回来，再收紧边
+	vec2 px = UV * vec2(textureSize(cards, 0));
+	float mip = max(0.0, 0.5 * log2(max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
+	float a = clamp(tx.a * (1.0 + mip * 0.28), 0.0, 1.0);
+	float fine = 1.0 - smoothstep(0.8, 3.0, mip); // 近看才分得出一根根
+	float along = COLOR.g;
+	vec3 c = mix(root, base, smoothstep(0.02, 0.30, along));
+	c = mix(c, tip, 0.65 * smoothstep(0.45, 1.0, along));
+	c *= 0.88 + 0.24 * UV2.x;
+	c *= 1.0 + (tx.r - 0.5) * 0.55 * fine;
+	float deep = mix(0.72, tx.b, 0.45 + 0.55 * fine);
+	float ao = COLOR.r * mix(0.50, 1.0, deep);
+	ALBEDO = c * mix(0.42, 1.0, ao);
+	AO = 1.0;
+	// 高光要的几样：发丝实际的走向（贴图里歪的那点加上去）、这一根的偏移、露出来几成
+	vec3 T = normalize(normalize(strand) + normalize(across) * (tx.g - 0.5) * 1.1 * fine);
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL; // 背面也按朝外算，片子两面一个样
+	}
+	SPECULAR = 0.0;
+	ROUGHNESS = 1.0;
+	hair_t = T;
+	hair_k = vec3((tx.r - 0.5) * mix(0.25, 1.0, fine) + (UV2.x - 0.5) * 0.35, ao, tx.r);
+#ifdef SOFT
+	ALPHA = a * step(a, 0.5) * 1.6;
+#else
+	ALPHA = a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+#endif
+}
+
+float strand_spec(vec3 T, vec3 H, float power) {
+	float d = dot(T, H);
+	return smoothstep(-1.0, 0.0, d) * pow(max(0.0, 1.0 - d * d), power);
+}
+
+void light() {
+	vec3 lc = LIGHT_COLOR / PI;
+	float ndl = dot(NORMAL, LIGHT);
+	float att = ATTENUATION;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+	}
+	// 头发透光，明暗交界是软的
+	float wrap = smoothstep(-0.35, 0.95, ndl);
+	DIFFUSE_LIGHT += lc * wrap * att;
+	vec3 H = normalize(LIGHT + VIEW);
+	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.30));
+	vec3 T2 = normalize(hair_t + NORMAL * (0.16 + hair_k.x * 0.36));
+	float s1 = strand_spec(T1, H, gloss);
+	float s2 = strand_spec(T2, H, gloss * 0.22) * (0.35 + 0.9 * hair_k.z);
+	float lit = att * smoothstep(-0.10, 0.45, ndl) * hair_k.y * hair_k.y;
+	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
+	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
+	SPECULAR_LIGHT += sky * lit * (shine * s1 * 0.55 + glow * s2 * 0.60);
+}

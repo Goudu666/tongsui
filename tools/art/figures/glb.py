@@ -47,6 +47,8 @@ def write(path, bones, meshes, extras):
               "JOINTS_0": put(m["j"].astype(np.uint16), 34962), "WEIGHTS_0": put(m["w"].astype(np.float32), 34962)}
         if "col" in m:
             at["COLOR_0"] = put(m["col"].astype(np.float32), 34962)
+        if "tan" in m:  # 发丝的走向
+            at["TANGENT"] = put(np.concatenate([m["tan"], np.ones((len(m["v"]), 1))], 1).astype(np.float32), 34962)
         prim = {"attributes": at, "indices": put(m["t"].reshape(-1).astype(np.uint32), 34963), "material": len(gl_meshes)}
         gl_meshes.append({"name": name, "primitives": [prim]})
         nodes.append({"name": name, "mesh": len(gl_meshes) - 1, "skin": 0})

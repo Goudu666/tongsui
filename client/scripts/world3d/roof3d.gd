@@ -71,7 +71,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 		var m: ShaderMaterial = f[1]
 		m.set_shader_parameter("sway", 2.2)
 	set_look(look)
-	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(-0.1, 0.0, 0.42), 0.0, 1.0]])
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(-0.1, 0.0, 0.42), 0.0, 1.0], ["pot_flower", Vector3(0.62, 0.0, 0.42), 0.4]])
 	_props_in(["winter"], [["pots_winter", Vector3(-0.1, 0.0, 0.42), 0.0, 1.0]])
 	set_season(season)
 
@@ -334,7 +334,6 @@ func _coop() -> void:
 
 ## 楼顶上过日子的东西：花盆、马扎、鸟笼、墙头的猫（道具库的件，docs/STAGE3D.md）
 func _living() -> void:
-	prop("pot_flower", Vector3(0.62, 0.0, 0.42), 0.4)
 	prop("cat_sit", Vector3(3.78, PH, 0.0), -0.35)
 	prop("pothos", Vector3(4.86, 0.0, 1.12), 0.3)
 	prop("stool", Vector3(-2.4, 0.0, 1.15), 0.5)

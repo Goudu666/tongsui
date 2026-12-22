@@ -85,7 +85,7 @@
   where: garden
   when: [480, 930]
   hint: 花坛边上冒出一垄绿。
-  weight: 2
+  weight: 6
   title: 一垄葱
   text: 花园角上有人偷偷种了一垄葱。物业的小伙子装没看见。
   options:

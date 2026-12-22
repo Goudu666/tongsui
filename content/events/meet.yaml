@@ -1349,7 +1349,7 @@
   where: flat
   when: [ 390, 1320 ]
   hint: 玻璃板底下压着两张表。
-  weight: 10
+  weight: 30
   requires: { minAge: 33, maxAge: 42, flags: [ p_apart, p_married, has_kid ], gap: [ 2, 4 ] }
   title: 上哪个小学
   text: "孩子要上学了。一个说家门口的就挺好，一个已经托人问了河对岸的。"
@@ -1405,12 +1405,12 @@
 
 - id: mt_mr_deed
   kind: mirror
-  stage: old
+  stage: middle
   where: flat
   when: [ 390, 1320 ]
   hint: 抽屉里翻出个红本子。
-  weight: 12
-  requires: { flags: [ p_apart, p_married ], gap: [ 2, 4 ], alone: false }
+  weight: 16
+  requires: { minAge: 45, maxAge: 59, flags: [ p_apart, p_married ], gap: [ 2, 4 ], alone: false }
   title: 写谁的
   text: "房本要换新的。一个说写一个人的就行，一个没吭声。"
   options:
@@ -1419,6 +1419,6 @@
     - { id: pen, text: "把笔递过去", tags: [ gentle ], effects: { self: { mood: 6 } } }
   resonance:
     both: { text: "窗口里问谁写前头。两根手指头，指的都是对方。", memory: 谁写前头, bond: { sync: 5, close: 6 } }
-    old: { text: "旧的那本里夹着一张借条，四十年了，谁也没提过。", memory: 夹着的借条, bond: { sync: 5, close: 5 } }
+    old: { text: "旧的那本里夹着一张借条，好些年了，谁也没提过。", memory: 夹着的借条, bond: { sync: 5, close: 5 } }
     pen: { text: "递过来，递过去。办事的说，后头还有人呢。", memory: 递来递去的笔, bond: { sync: 5, close: 5 } }
   dissonance: { text: "说好了明天再来。出了门，一个走得快，一个走得慢。", bond: { close: 1 } }

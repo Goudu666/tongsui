@@ -57687,7 +57687,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 30,
   "where": "flat",
   "when": [
    390,
@@ -58027,9 +58027,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "mt_mr_deed",
   "kind": "mirror",
-  "stage": "old",
+  "stage": "middle",
   "seasons": [],
-  "weight": 12,
+  "weight": 16,
   "where": "flat",
   "when": [
    390,
@@ -58037,6 +58037,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "hint": "抽屉里翻出个红本子。",
   "requires": {
+   "minAge": 45,
+   "maxAge": 59,
    "flags": [
     "p_apart",
     "p_married"
@@ -58107,7 +58109,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "flags": []
    },
    "old": {
-    "text": "旧的那本里夹着一张借条，四十年了，谁也没提过。",
+    "text": "旧的那本里夹着一张借条，好些年了，谁也没提过。",
     "memory": "夹着的借条",
     "bond": {
      "sync": 5,
@@ -96006,7 +96008,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "garden",
   "when": [
    480,
@@ -102684,7 +102686,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "71fb74591df3",
+ "version": "64f3601a436a",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {

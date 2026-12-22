@@ -63,7 +63,7 @@ def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None, high=Fals
     if high:
         shut = lambda P: P[:, 1] - b.neck_p[1] - 0.012 * b.H
     else:
-        hole = neckline(b, 0.20)
+        hole = neckline(b, 0.20, -0.30)
         shut = lambda P: -hole(P)
     f = lambda P: np.maximum(np.maximum(body(P), shut(P)), b.y(bottom) - P[:, 1])
     g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.10), slot, "torso", 1100, 0.006, line=0.7, pat=pat)
@@ -124,20 +124,20 @@ LOOSE = [[-0.06, 1.1], [0.10, 1.72, 1.12], [0.5, 1.72, 1.12], [0.95, 1.58, 1.10]
 SHORT = [[-0.06, 1.05], [0.10, 1.66, 1.12], [0.45, 1.80, 1.12], [0.62, 1.86, 1.14]]
 
 
-def neck_edge(b, scoop, sn, cs, r):
-    """领窝那只漏斗的高度。sn cs 是绕脖子的方向（cs 1 是正前），r 离脖子轴多远。"""
+def neck_edge(b, scoop, sn, cs, r, nape=0.16):
+    """领窝那只漏斗的高度。sn cs 是绕脖子的方向（cs 1 是正前），r 离脖子轴多远，nape 后颈抬多高（穿在里头的压低，别从外套领子里顶出来）。"""
     front, back = np.clip(cs, 0, 1), np.clip(-cs, 0, 1)
-    return b.neck_p[1] + b.hr * (-scoop * front - 0.05 * np.abs(sn) + 0.16 * back) + 1.05 * np.maximum(r - b.hr * 0.46, 0)
+    return b.neck_p[1] + b.hr * (-scoop * front - 0.05 * np.abs(sn) + nape * back) + 1.05 * np.maximum(r - b.hr * 0.46, 0)
 
 
-def neckline(b, scoop):
+def neckline(b, scoop, nape=0.16):
     """领窝：绕着脖子斜着削掉一圈（漏斗形），前头比后头多削一点。领线因此是弯的，也不会在肩头留下两个尖。"""
     c = b.neck_p
 
     def f(P):
         d = P[:, [0, 2]] - c[[0, 2]]
         r = np.maximum(np.linalg.norm(d, axis=1), 1e-4)
-        return np.maximum(neck_edge(b, scoop, d[:, 0] / r, d[:, 1] / r, r) - P[:, 1], r - b.hr)
+        return np.maximum(neck_edge(b, scoop, d[:, 0] / r, d[:, 1] / r, r, nape) - P[:, 1], r - b.hr)
     return f
 
 

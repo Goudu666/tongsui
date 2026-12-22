@@ -1,0 +1,316 @@
+extends SceneTree
+## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
+##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
+## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
+
+var out_dir := "user://shots"
+var only: Array = []
+var main: Node
+const JUNIOR := {"id": "m_junior", "title": "小升初", "age": 12, "turns": 14, "lines": [
+	{"id": "key", "text": "去重点班", "by": "心智", "unit": "分", "have": 58, "need": 64, "ok": false}]}
+
+
+func _initialize() -> void:
+	load("res://scripts/world3d/stage3d.gd").mode = "on"  # 软件渲染慢，别让「自动」把 3D 关了
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+		if a.begins_with("--only="):
+			only = Array(a.trim_prefix("--only=").split(","))
+		if a == "--flat":
+			load("res://scripts/world3d/stage3d.gd").mode = "off"
+		if a.begins_with("--notch=") and float(a.trim_prefix("--notch=")) > 0.0:
+			var n := float(a.trim_prefix("--notch="))
+			load("res://scripts/ui/kit.gd").safe_override = Vector2(n, n)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run()
+
+
+func _wants(id: String) -> bool:
+	return only.is_empty() or only.has(id)
+
+
+func _wait(sec: float) -> void:
+	await create_timer(sec).timeout
+	for i in 3:
+		await process_frame
+
+
+func _snap(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, name])
+	print("shot ", name)
+
+
+func _run() -> void:
+	var cfg := ConfigFile.new()
+	for k in ["walk", "story", "slot", "wait", "together", "gate", "need", "night", "day", "goal"]:
+		cfg.set_value("tips", k, true)
+	cfg.save("user://guide.cfg")
+	change_scene_to_file("res://scenes/main.tscn")
+	await _wait(0.4)
+	main = current_scene
+	main.guide.process_mode = Node.PROCESS_MODE_DISABLED
+	if _wants("title"):
+		await _wait(2.6)
+		await _snap("title")
+	if _wants("lobby"):
+		main.lobby.show_solo()
+		await _wait(1.0)
+		await _snap("solo")
+		var fake: Node = load((get_script() as Script).resource_path.get_base_dir().path_join("fake_net.gd")).new()
+		main.add_child(fake)
+		fake.lifelines.connect(main.lobby.on_lifelines)
+		main.net = fake
+		main.lobby.show_online()
+		await _wait(1.0)
+		await _snap("lobby")
+		main.lobby.on_net_created("482913", "demo")
+		await _wait(1.0)
+		await _snap("code")
+		main.net = null
+		fake.queue_free()
+	if _wants("intro"):
+		main.fx.era_cards(main.guide.intro_pages())
+		await _wait(1.6)
+		await _snap("intro")
+		main.fx._era_pages.clear()
+		main.fx.dismiss()
+		await _wait(0.9)
+		main.fx.era_cards([load("res://scripts/ui/era.gd").specs([{"kicker": "七十年代", "title": "知青下乡", "text": "红榜贴在街道办门口，念到名字的，第二天就去领棉大衣。", "hit": "你抬头找了三遍，没有你。", "color": main.P.QING}])])
+		await _wait(1.6)
+		await _snap("era")
+		main.fx.dismiss()
+		await _wait(0.9)
+	if _wants("roll"):
+		await _roll()
+	if _wants("book"):
+		main._show_portraits()
+		await _wait(1.6)
+		await _snap("book")
+		main.screen.get_child(0).closed.emit()
+		await _wait(0.3)
+	if _wants("menu"):
+		main.sysmenu.open()
+		await _wait(0.9)
+		await _snap("menu")
+		main.sysmenu.close()
+	if _wants("stage"):
+		main.fx.stage_card("12 岁", "少年", main.P.INK)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
+		await _snap("stage")
+		while main.fx.is_busy():
+			await process_frame
+		main.fx.chapter_card("第三章", "放学以后", "天黑得早了，楼道里的灯总有一盏是坏的。", "● ● ● ○ ○ ○ ○", "12 岁", 0.8, "", 3)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
+		await _snap("chapter")
+		await _wait(3.4)
+	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
+		if _wants(id):
+			await _world()
+			break
+	quit()
+
+
+func _roll() -> void:
+	main.life = {"phase": "roll", "turn": 0}
+	var fams: Array = main.content.families
+	var tals: Array = main.content.talents
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
+		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
+		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
+	main.life.rolls.qing["home"] = {"tier": 1, "rank": "下等", "name": "清贫", "place": "河沿大杂院", "line": "爸在码头扛活，妈给人洗衣裳，月底总差几块钱。"}
+	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "五大道小洋楼", "line": "爸管着一座厂，家里有保姆，出门坐小汽车。"}
+	main.roll.show_roll()
+	await _wait(0.5)
+	while main.fx.is_busy():
+		main.fx._era_tap_at = 0.0
+		main.fx.dismiss()
+		await _wait(0.4)
+	await _wait(1.0)
+	await _snap("roll")
+
+
+func _world() -> void:
+	main._start_preview()
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	for r in ["qing", "mei"]:
+		main.world.actors[r].display_name = main.names[r]
+	main.toast.visible = false
+	await _wait(1.0)
+	main.offline_preview = false
+	main.life = {"turn": 17}
+	var theirs: Dictionary = JUNIOR.duplicate(true)
+	theirs.lines[0].have = 66
+	theirs.lines[0].ok = true
+	var duty := {"label": "上学", "spot": "school_gate", "arrive": [420, 540], "until": 930, "done": false, "open": true}
+	main.last_world = {"minute": 390.0, "slot": 0, "ready": {"qing": false, "mei": true}, "playing": false, "rest": false,
+		"needs": {"qing": {"hunger": 22, "energy": 81, "mood": 64, "clean": 47}}, "money": {"qing": 12}, "bond": {"sync": 14, "close": 46},
+		"goals": {"qing": JUNIOR.duplicate(true), "mei": theirs},
+		"stats": {"qing": {"body": 6.2, "mind": 5.8, "charm": 4.1, "luck": 5.0}, "mei": {"body": 4.4, "mind": 6.6, "charm": 6.9, "luck": 3.0}},
+		"eff": {"qing": 1.1, "mei": 0.9}, "story": {"chapter": 2, "title": "同桌", "next": "下午，校门口"},
+		"tracks": {"qing": {"id": "primary", "label": "上小学", "duty": duty}, "mei": {"id": "primary", "label": "上小学", "duty": duty}}}
+	main.world.duties = {"qing": duty, "mei": duty}
+	main._stage_shown = "childhood"
+	main.world.set_stage("childhood")
+	main.world.set_minute(462.0)
+	main._refresh_hud()
+	main._partner_online = true
+	main.world.actors.mei.doing = "study"
+	main.world.actors.mei.action_label = "写作业"
+	var me: Node2D = main.world.me()
+	me.position = Vector2(1610, 720)
+	me.walk_target = me.position
+	if _wants("pause"):
+		main.sysmenu.open()
+		await _wait(1.4)
+		await _snap("pause")
+		main.sysmenu.close()
+		await _wait(0.4)
+	if _wants("hud"):
+		await _wait(1.6)
+		await _snap("hud")
+		main._toast("同框 · 「俩鸡蛋，多放葱花。」你们说的是同一句。")
+		main.toast.visible = true
+		await _wait(0.6)
+		await _snap("toast")
+	var ev: Dictionary = {}
+	for e in main.content.events:
+		if e.get("options", []).size() == 3 and str(e.get("text", "")).length() > 40:
+			ev = e
+			break
+	if _wants("event"):
+		main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": ev.id, "kind": "solo"}})
+		await _wait(1.0)
+		await _snap("event")
+	if _wants("mirror"):
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
+		await _wait(1.0)
+		await _snap("mirror")
+		for same in [true, false]:
+			main.cards.show_mirror_result({"label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": ev.id},
+				"choices": {"qing": ev.options[0].id, "mei": ev.options[0 if same else 1].id}, "shadow": [], "resonance": same,
+				"text": "两个人谁也没看谁，手却伸向了同一边。" if same else "一个人在楼顶等了很久，另一个人已经在楼下了。"})
+			await _wait(1.9)
+			await _snap("mirror_same" if same else "mirror_apart")
+	main._close_modal()
+	if _wants("after"):
+		main._on_log_entries({"entries": [{"kind": "solo", "label": "7 岁 · 立夏", "events": {"qing": ev.id, "mei": null}, "choices": {"qing": ev.options[0].id, "mei": null},
+			"text": "你把那只鞋盒抱回了家，在阳台上给它留了一条缝。", "changes": {"qing": {"mood": 6}}}]})
+		await _wait(1.0)
+		await _snap("after")
+		main._close_modal()
+	if _wants("gate"):
+		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_junior", "kind": "milestone", "choices": {}, "swing": {"qing": 0.2, "mei": -0.1}},
+			"locks": {"qing": {"key": "心智 60 分，线是 64 分"}, "mei": {}}})
+		await _wait(1.0)
+		await _snap("gate")
+		main._close_modal()
+		await _many()
+	if _wants("reveal"):
+		for same in [true, false]:
+			main._on_log_entries({"entries": [{"kind": "milestone", "label": "12 岁 · 上学期", "events": {"qing": "m_junior", "mei": "m_junior"},
+				"choices": {"qing": "normal", "mei": "normal" if same else "key"}, "shadow": [], "resonance": same, "text": "三点半，校门口，还是你们俩。" if same else "一个三点半放学，一个要上到五点。先出来的那个，在校门口的台阶上多坐了一会儿。",
+				"results": {"qing": {"score": 60, "unit": "分", "grade": "过线", "line": 40, "option": "normal", "track": "junior"}, "mei": {"score": 65, "unit": "分", "grade": null, "option": "normal" if same else "key", "track": "junior" if same else "junior_key"}}}]})
+			await _wait(4.0)
+			await _snap("reveal_same" if same else "reveal_apart")
+			main._close_modal()
+	if _wants("day"):
+		main._on_log_entries({"entries": [{"kind": "day", "label": "11 岁 · 立秋", "text": "这一天，你们在一张桌上写完了作业。",
+			"gains": {"qing": {"mind": 0.21, "body": 0.04}, "mei": {"mind": 0.16}},
+			"spent": {"qing": [{"f": 420, "t": 470, "l": "早饭"}, {"f": 480, "t": 705, "l": "上学"}, {"f": 735, "t": 925, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}, {"f": 1120, "t": 1200, "l": "踢球"}],
+				"mei": [{"f": 480, "t": 705, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}]},
+			"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 56, "have": 58, "need": 64, "unit": "分", "pace": 3, "ok": false},
+				"mei": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 65, "have": 66, "need": 64, "unit": "分", "ok": true}}}]})
+		await _wait(1.4)
+		await _snap("day")
+		main._close_modal()
+	if _wants("goal"):
+		main.info.show_goal_detail()
+		await _wait(1.0)
+		await _snap("goal")
+		main._close_modal()
+	if _wants("growth"):
+		var pts := []
+		for i in 30:
+			var st := "childhood" if i < 14 else "teen"
+			pts.append([i, 3 + i * 0.5, st, 12.0 + i * 1.6, 10.0 + i * 1.9 + sin(i) * 2.0, 14.0 + i, 14.0 + i * 1.1, 16.0 + i * 1.7, 12.0 + i * 1.8])
+		main.juice.journal.pts = pts
+		main.juice.journal.stages = {"childhood": {"tg": 14, "res": 5, "ms": 2, "list": [{"a": 4, "t": "六一", "o": "站在最前头领唱", "ok": true}, {"a": 6, "t": "上小学", "o": "就近上", "ok": false, "gap": 3, "mt": "进重点小学"}]}, "teen": {"tg": 6, "res": 2, "ms": 1}}
+		main.info.show_growth()
+		await _wait(1.0)
+		await _snap("growth")
+		main._close_modal()
+		main.fx.stage_card("12 岁", "少年", main.P.INK)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(3.0)
+		await _snap("stage_report")
+		while main.fx.is_busy():
+			await process_frame
+	if _wants("skills"):
+		main.last_world.skills = {"qing": {"got": ["swim", "bike"], "open": {}, "use": {}}}
+		main.info.show_skills()
+		await _wait(1.0)
+		await _snap("skills")
+		main._close_modal()
+	if _wants("letter"):
+		main._on_log_entries({"entries": [{"kind": "day", "label": "19 岁 · 春", "text": "这一天过去了。", "gains": {"qing": {"mind": 0.2}, "mei": {}},
+			"spent": {"qing": [{"f": 480, "t": 705, "l": "上课"}], "mei": []},
+			"post": [{"from": "mei", "to": "qing", "side": "away", "label": "19 岁 · 春", "lines": ["这边的风比河边的还大，晾出去的衣裳得拿两个夹子。", "食堂的馒头是方的。你要是来，我请你吃一个。"]}]}]})
+		await _wait(1.2)
+		await _snap("letter")
+		main._close_modal()
+	if _wants("promise"):
+		main.promises.on_world({"promise": {"offer": {"stage": "childhood", "left": 3, "pick": {"qing": "sea", "mei": "door"}, "list": [
+			{"id": "sea", "title": "去看一回海", "text": "长大了，一块儿去看一回海。", "how": "三十岁以前，两个人都到过海边", "due": 30, "by": true},
+			{"id": "door", "title": "一直住对门", "text": "长大了谁也不搬走，还住对门。", "how": "三十岁那年，两个人都还住在楼里", "due": 30, "by": false}]}}})
+		main.promises.open()
+		await _wait(1.0)
+		await _snap("promise")
+		main._close_modal()
+		for st in ["made", "kept", "missed"]:
+			main.promises.show_entry({"label": "30 岁", "kind": "promise", "text": "长大了，一块儿去看一回海。", "promise": {"id": "sea", "title": "去看一回海", "state": st, "due": 30, "by": true, "made": 8}})
+			await _wait(1.0)
+			await _snap("promise_" + st)
+			main._close_modal()
+	if _wants("wish"):
+		main.cards.show_wish({"label": "60 岁", "age": 60, "kind": "wish", "events": {}, "choices": {}, "text": "", "wish": {"role": "qing", "new": [
+			{"title": "再去一回海边", "from": "八岁那年拉的钩，一直没去成。"}, {"title": "把老楼的门牌找回来", "from": "拆楼那天你没赶上。"}]}})
+		await _wait(1.0)
+		await _snap("wish")
+		main._close_modal()
+	if _wants("photo"):
+		main.sysmenu._open_studio()
+		await _wait(1.2)
+		await _snap("finder")
+		await main.sysmenu.studio._take()
+		await _wait(1.2)
+		await _snap("photo")
+
+
+func _many() -> void:
+	var ev: Dictionary = main.events_by_id.get("m_job", {})
+	var locks := {}
+	var lines := []
+	var k := 0
+	for o in ev.get("options", []):
+		if o.has("min") and float(o.min) > 0.0:
+			var need := int(round(float(o.min) * 10.0))
+			var have: int = need + [-6, 3, 4, 8, -11, 1][k % 6]
+			lines.append({"id": o.id, "text": o.text, "by": "心智", "unit": "分", "have": have, "need": need, "ok": false})
+			if have - 2 < need:
+				locks[o.id] = "心智 %d 分，线是 %d 分" % [have - 2, need]
+			k += 1
+	var g := {"id": "m_job", "title": ev.get("title", ""), "turns": 0, "lines": lines}
+	main.last_world.goals = {"qing": g, "mei": g}
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_job", "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}}, "locks": {"qing": locks, "mei": {}}})
+	await _wait(1.0)
+	await _snap("gate_many")
+	main._close_modal()

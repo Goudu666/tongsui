@@ -16,6 +16,7 @@ extends Node2D
 ## 没有贴图时退回 M0 的墨线简笔。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
@@ -125,6 +126,7 @@ var needs: Dictionary = {}       ## 我的饱腹 / 精力 / 心情 / 清洁（wo
 var face_to := 0                 ## 0 按走的方向；2 朝右 3 朝左（搭伴面对面、碰面招手时 world_view 设）
 var neighbor: Node2D  ## 对门也在跟前时，头顶两个气泡往两边让
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
+var tag_k := 1.0                 ## 名字牌缩到几成（world_view.gd 按镜头远近给，屏幕上总是一般大小）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
 var label_dy := 0.0              ## 两人挨着各做各的：一个人的那行字抬高一行，不叠在一起
@@ -556,7 +558,7 @@ func _draw_over(cv: CanvasItem) -> void:
 	if asleep:
 		_text(cv, "z z", Vector2(34, head + 30 + sin(_t * 2.0) * 6.0), 28, P.INK_SOFT)
 	elif action_label != "" and not quiet_label:
-		_text(cv, _doing_text(), Vector2(label_dx, label_dy + head - 8 + sin(_t * 3.0) * 3.0), 24, P.OVERLAP if together else Color(P.INK, 0.86), 6)
+		_doing_tag(cv, Vector2(label_dx, label_dy + head - 18 + sin(_t * 3.0) * 3.0), P.OVERLAP if together else P.INK)
 	_draw_bubbles(cv, head, c)
 
 
@@ -584,16 +586,37 @@ func _doing_text() -> String:
 	return ("一起" if together else "") + action_label + "中…"
 
 
-## 脚下的名字：垫一小片纸，压在网点和砖缝上也看得清。自己的那片多一条色边
+const NAME_FS := 26
+
+
+## 名字牌占的地方（相对脚下那一点）：点位的牌子靠它让开（world_view.gd → body_rects）
+func name_box() -> Rect2:
+	var w := P.display().get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FS).x
+	var k := tag_k / maxf(scale.x, 0.01)
+	return Rect2((-w / 2.0 - 16.0) * k + tag_dx, 14.0, (w + 32.0) * k, 36.0 * k)
+
+
+## 脚下的名字：自己的是整块专色反白，对门的是白纸黑字、边是 TA 的颜色
 func _name_tag(cv: CanvasItem, c: Color) -> void:
-	var f := P.font()
-	var w := f.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var r := Rect2(-w / 2.0 - 9.0 + tag_dx, 12.0, w + 18.0, 30.0)
-	if is_local:
-		cv.draw_rect(Rect2(r.position + Vector2(3, 3), r.size), c)
-	cv.draw_rect(r, Color(P.PAPER, 0.94))
-	cv.draw_rect(r, Color(P.INK, 0.8), false, 1.5)
-	cv.draw_string(f, Vector2(-w / 2.0 + tag_dx, 35.0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, c)
+	var box := name_box()
+	var k := tag_k / maxf(scale.x, 0.01)
+	cv.draw_set_transform(box.position, 0.0, Vector2(k, k))
+	var r := Rect2(Vector2.ZERO, box.size / k)
+	Paper.sheet(cv.get_canvas_item(), r, c if is_local else P.PAPER_HI, P.INK if is_local else c, P.SHADE, Vector2(2, 4), 2.6)
+	cv.draw_string(P.display(), Vector2(16.0, r.get_center().y + NAME_FS * 0.36), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FS, P.PAPER_HI if is_local else P.INK)
+	cv.draw_set_transform(Vector2.ZERO)
+
+
+## 头顶上「写作业中…」：一小片白纸，墨边
+func _doing_tag(cv: CanvasItem, at: Vector2, ink: Color) -> void:
+	var f := P.display()
+	var s := _doing_text()
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var k := tag_k / maxf(scale.x, 0.01)
+	cv.draw_set_transform(at, 0.0, Vector2(k, k))
+	Paper.sheet(cv.get_canvas_item(), Rect2(-w / 2.0 - 14.0, -18.0, w + 28.0, 36.0), P.PAPER_HI, ink, P.SHADE, Vector2(2, 4), 2.4)
+	cv.draw_string(f, Vector2(-w / 2.0, 9.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
+	cv.draw_set_transform(Vector2.ZERO)
 
 
 ## 精灵里的人有多高（世界像素）

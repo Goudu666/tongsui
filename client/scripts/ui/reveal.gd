@@ -12,6 +12,8 @@ extends Control
 signal finished(passed: bool)
 
 const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Money := preload("res://scripts/ui/money.gd")
 
 var who := ""                 ## 名字（左上）
@@ -46,7 +48,9 @@ const PULL_DUR := 0.7           ## 对门那一截接上来要多久
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(custom_minimum_size.x if custom_minimum_size.x > 0.0 else 720.0, 126)
+	# 底下没有那行小字（发挥、托底、差一点）的，矮一截，按钮才不会掉到卡片外头
+	var foot := luck != 0 or steady > 0 or pull > 0 or not miss.is_empty()
+	custom_minimum_size = Vector2(custom_minimum_size.x if custom_minimum_size.x > 0.0 else 720.0, 126 if foot else 98)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if unit != "分":
 		_lo = 0.0
@@ -138,26 +142,28 @@ func _draw() -> void:
 	var since := _t - _end  # 数完（连对门那截）多久了
 	# 名字
 	if who != "":
-		var nw := f.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-		draw_rect(Rect2(0, 6, nw + 24, 38), color)
-		draw_string(f, Vector2(12, 34), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.PAPER)
+		var nw := P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		Paper.slab(get_canvas_item(), Rect2(0, 2, nw + 32, 44), color)
+		draw_string(P.display(), Vector2(16, 36), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.PAPER_HI)
 	# 尺子
-	draw_line(ruler.position, ruler.position + Vector2(ruler.size.x, 0), Color(P.INK, 0.3), 2.0)
-	for i in 9:
+	var ci := get_canvas_item()
+	var frame := Rect2(0.0, ruler.position.y - 13.0, ruler.size.x, 26.0)
+	Kit.trough(self, frame)
+	for i in range(1, 8):
 		var tx := ruler.position.x + ruler.size.x * i / 8.0
-		draw_line(Vector2(tx, ruler.position.y - 5), Vector2(tx, ruler.position.y + 5), Color(P.INK, 0.28), 1.5)
+		draw_line(Vector2(tx, ruler.position.y + 3.0), Vector2(tx, ruler.position.y + 12.0), P.HAIR, 2.0)
 	var head := _x(v, ruler)
 	if scored:
-		draw_line(Vector2(ruler.position.x + 2, ruler.position.y + 3), Vector2(head + 2, ruler.position.y + 3), Color(P.INK, 0.3), 12.0)
-		draw_line(ruler.position, Vector2(head, ruler.position.y), color, 12.0)
+		Paper.slab(ci, Rect2(1.0, ruler.position.y - 12.0, maxf(1.0, head - 1.0), 24.0), color)
 		# 对门拉的那一截：接在自己的后头，对门的颜色，上面写谁拉的
 		var pk := _pull_k()
 		if pk > 0.0:
 			var px := _x(float(score) + float(pull) * pk, ruler)
-			draw_line(Vector2(head, ruler.position.y), Vector2(px, ruler.position.y), pull_color, 12.0)
+			Paper.slab(ci, Rect2(head, ruler.position.y - 12.0, maxf(1.0, px - head), 24.0), pull_color)
 			var ptxt := "%s%s %s" % [pull_who, "垫了" if unit == "块" else "拉了", Money.amount(pull, unit)]
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
+	Kit.trough_edge(self, frame)
 	# 差一点的那条线：灰旗子，数完了抖两下
 	if scored and miss_on_ruler(miss, unit):
 		var mx := _x(float(miss.need), ruler)
@@ -178,17 +184,17 @@ func _draw() -> void:
 		# 钱按 ui/money.gd 的写法（成年以后按年算：200 → 6 万），分照旧
 		var shown: Array = Money.parts(floor(v + 0.001)) if unit == "块" else [str(int(floor(v + 0.001))), unit]
 		var num := str(shown[0])
-		var big := 64
-		var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		var big := 104 if num.length() <= 3 else 72
+		var nf := P.num()
+		var nw := nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 		var ux := w - 170.0
 		var pop := 1.0 + 0.18 * clampf(1.0 - since / 0.25, 0.0, 1.0) if since > 0.0 else 1.0
-		draw_set_transform(Vector2(ux - nw / 2.0, 92), 0.0, Vector2.ONE * pop)
-		draw_string(f, Vector2(-nw / 2.0 + 3, 3), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(P.INK, 0.35))
-		draw_string(f, Vector2(-nw / 2.0, 0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, P.INK)
+		draw_set_transform(Vector2(ux - nw / 2.0, 98), 0.0, Vector2.ONE * pop)
+		draw_string(nf, Vector2(-nw / 2.0, 0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, P.INK)
 		draw_set_transform(Vector2.ZERO)
 		draw_string(f, Vector2(ux + 6, 92), str(shown[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
 		if pull > 0 and _t > _dur:
-			draw_string(f, Vector2(ux + 6, 58), Money.signed_text(pull) if unit == "块" else "+%d" % pull, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(pull_color, clampf((_t - _dur) / 0.3, 0.0, 1.0)))
+			draw_string(f, Vector2(ux + 6, 58), Money.signed_text(pull) if unit == "块" else "+%d" % pull, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(pull_color, clampf((_t - _dur) / 0.3, 0.0, 1.0)))
 	# 底下一行：发挥和托底
 	if since > 0.1:
 		var parts: Array = []
@@ -205,7 +211,7 @@ func _draw() -> void:
 		_seal(f, Vector2(w - 50.0, 66), since)
 	# 名次章：一条横的，实心，挨着名字（尺子右上头留给「差 3 分」）
 	if rank != "" and since > RANK_AT:
-		var nx := (f.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 24.0 + 22.0) if who != "" else 0.0
+		var nx := (P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 32.0 + 22.0) if who != "" else 0.0
 		_rank_stamp(f, Vector2(nx, 25), since - RANK_AT)
 
 
@@ -235,10 +241,8 @@ func _rank_stamp(f: Font, left_mid: Vector2, since: float) -> void:
 	var c := left_mid + Vector2(box.x / 2.0, 0)
 	draw_set_transform(c, 0.05, Vector2.ONE * s)
 	var r := Rect2(-box / 2.0, box)
-	draw_rect(Rect2(r.position + Vector2(4, 4), r.size), Color(P.INK, 0.3 * a))
-	draw_rect(r, Color(color, 0.95 * a))
-	draw_rect(r.grow(-5.0), Color(P.PAPER, 0.55 * a), false, 1.5)
-	draw_string(f, Vector2(-tw / 2.0, 9), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.PAPER, a))
+	Paper.sheet(get_canvas_item(), r, Color(P.LAMP, a), Color(P.INK, a), Color(P.INK, a), Vector2(5, 5), 2.0)
+	draw_string(f, Vector2(-tw / 2.0, 9), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, a))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -255,21 +259,20 @@ func _seal(f: Font, c: Vector2, since: float) -> void:
 	var s := lerpf(2.4, 1.0, 1.0 - pow(1.0 - k, 3.0))
 	var a := clampf(since / 0.08, 0.0, 1.0)
 	var txt := grade if grade != "" and grade.length() <= 4 else "过线"
-	var side := 84.0
 	draw_set_transform(c, -0.2, Vector2.ONE * s)
-	var r := Rect2(-side / 2.0, -side / 2.0, side, side)
-	draw_rect(r, Color(color, 0.16 * a))
-	draw_rect(r, Color(color, 0.92 * a), false, 5.0)
-	draw_rect(r.grow(-9.0), Color(color, 0.7 * a), false, 2.0)
-	var fs := 32 if txt.length() <= 2 else 22
+	# 一颗炸开的星，上头是白字
+	draw_circle(Vector2.ZERO, 62.0, Color(color, a), true, -1.0, true)
+	Paper.ring(get_canvas_item(), Vector2.ZERO, 69.0, Color(color, a), 4.0, 3.0)
+	f = P.display()
+	var fs := 34 if txt.length() <= 2 else 22
 	if txt.length() <= 2:
 		for i in txt.length():
 			var ch := txt.substr(i, 1)
 			var cw := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(f, Vector2(-cw / 2.0, -5 + i * 34), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(color, a))
+			draw_string(f, Vector2(-cw / 2.0, -5 + i * 34), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.PAPER_HI, a))
 	else:
 		var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, Vector2(-tw / 2.0, 9), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(color, a))
+		draw_string(f, Vector2(-tw / 2.0, 9), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.PAPER_HI, a))
 	draw_set_transform(Vector2.ZERO)
 	# 落下的那一下：四周溅几个墨点
 	if since < 0.45 and since > 0.1:

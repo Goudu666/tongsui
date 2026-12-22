@@ -30,6 +30,8 @@ const Money := preload("res://scripts/ui/money.gd")
 ## 两个人在默契事件里选了同一项，就是搭把手：按本事大的那个算。
 const STAT_TEXT := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck": "运气"}
 
+const TITLE_FS := 96  ## 事件、关口的大标题
+
 var m: Node  ## main.gd
 
 
@@ -78,6 +80,11 @@ func on_event_started(data: Dictionary) -> void:
 	var opts: Array = story_options(ev, my_locks)
 	m._open_modal(m._options_width(opts.size()))
 	m.modal.set_meta("waiting_event", pe.eventId)
+	# 人像站在旁边：自己的事一个人站左边，默契的事两个人一左一右；选项一级级往下错开
+	var stand: float = m._stand([[m.my_role, "idle"], [m._other(), "idle"]] if mirror else [[m.my_role, "idle"]])
+	var stairs := opts.size() <= 4
+	if stairs:
+		m.modal_card.custom_minimum_size.x = minf(1120.0, stand if stand > 0.0 else 1120.0)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	m.modal_body.add_child(head)
@@ -87,20 +94,20 @@ func on_event_started(data: Dictionary) -> void:
 	if mirror:
 		Kit.chip(head, "默契时刻 · 不要商量", P.role_color(m.my_role))
 	head_when(head)
-	m._label(m.modal_body, str(ev.get("title", "")), P.FS_TITLE + 4)
-	Kit.rule(m.modal_body)
+	Kit.title(m.modal_body, str(ev.get("title", "")), TITLE_FS)
 	m._label(m.modal_body, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)
 	m._gap(m.modal_body, 4)
-	# 选项并排：一张张票摆在正文下面
-	var grid: GridContainer = m._options(m.modal_body, opts.size())
+	# 选项：四条以内一级级往下错开，再多就并排
+	var grid: Container = m._option_stairs(m.modal_body) if stairs else m._options(m.modal_body, opts.size())
+	var add: Callable = m._stair if stairs else m._option
 	for o in opts:
 		var oid: String = o.id
 		var otext: String = o.text
 		if my_locks.has(oid):
-			var b: Button = m._option(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
+			var b: Button = add.call(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
 			b.disabled = true
 		else:
-			m._option(grid, otext, pick.bind(oid, otext, mirror))
+			add.call(grid, otext, pick.bind(oid, otext, mirror))
 	m._gap(m.modal_body, 4)
 
 
@@ -157,8 +164,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	sub.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	sub.autowrap_mode = TextServer.AUTOWRAP_OFF
 	head_when(head)
-	m._label(m.modal_body, str(ev.get("title", "")), P.FS_TITLE + 4)
-	Kit.rule(m.modal_body)
+	Kit.title(m.modal_body, str(ev.get("title", "")), TITLE_FS)
 	m._label(m.modal_body, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)
 	var luck := float(_dict(pe.get("swing")).get(m.my_role, 0.0))
 	var swing := int(round(luck * 10.0))
@@ -289,10 +295,9 @@ func _path_ruler(b: Button, my_goal: Dictionary, their_goal: Dictionary, pe: Dic
 	if not compact:
 		b.custom_minimum_size.y = 168
 	var lift := 12.0 if compact else 20.0
-	for c in b.get_children():  # 甲乙丙那枚印跟着字往上挪，别落在尺子上
-		if c is Label:
-			c.offset_top -= lift
-			c.offset_bottom -= lift
+	for c in b.get_children():  # 甲乙丙那个圈和字都往上挪，别落在尺子上
+		if c != r and c is Control:
+			c.offset_bottom -= lift * 2.0
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		var sb: StyleBox = b.get_theme_stylebox(st)
 		if sb != null:

@@ -5,6 +5,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
@@ -49,7 +50,10 @@ static func build(parent: Container, e: Dictionary, me: String, other: String, n
 	var on_bar := str(g.get("unit", "")) == "块" and int(g.get("have", 0)) > int(g.get("have0", 0))
 	var cash := "" if on_bar else cash_text(net)
 	if grew != "":
-		Kit.label(parent, "这一天你长了：" + grew, P.FS_BODY - 2, P.INK)
+		var row := Grew.new()
+		row.gains = _d(_d(e.get("gains")).get(me))
+		row.color = P.role_color(me)
+		parent.add_child(row)
 	elif cash == "" or net < 0.0:
 		Kit.label(parent, "这一天没长什么，日子照样过去。", P.FS_BODY - 2, P.INK)
 	if cash != "":
@@ -210,37 +214,106 @@ class DayStrip extends Control:
 	func _x(m: float) -> float:
 		return clampf((m - DAY_FROM) / (DAY_TO - DAY_FROM), 0.0, 1.0) * size.x
 
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+		if _t > 0.8:
+			set_process(false)
+
+	## 课程表上的一横条，从早到晚一格接一格涂上去
 	func _draw() -> void:
-		var f := P.font()
-		var top := 30.0
-		var h := 56.0
-		draw_rect(Rect2(0, top, size.x, h), Color(P.INK, 0.06))
+		var f := P.display()
+		var ci := get_canvas_item()
+		var top := 34.0
+		var h := 58.0
+		Kit.trough(self, Rect2(0, top, size.x, h))
+		var i := 0
 		for s in mine:
-			var r := Rect2(_x(float(s.f)), top, maxf(2.0, _x(float(s.t)) - _x(float(s.f))), h)
-			var c: Color = P.OVERLAP if bool(s.get("tg", false)) else my_color
-			draw_rect(r, Color(c, 0.85))
+			var k := clampf((_t - 0.1 - i * 0.05) / 0.12, 0.0, 1.0)
+			i += 1
+			if k <= 0.0:
+				continue
+			var r := Rect2(_x(float(s.f)) + 2.0, top + 4.0, maxf(3.0, _x(float(s.t)) - _x(float(s.f)) - 4.0), h - 8.0)
+			var c: Color = P.MEI if bool(s.get("tg", false)) and my_color == P.QING else (P.QING if bool(s.get("tg", false)) else my_color)
+			Paper.slab(ci, r.grow((1.0 - k) * 14.0), my_color)
+			if bool(s.get("tg", false)):  # 和 TA 一起：下半截是对门的颜色
+				Paper.slab(ci, Rect2(r.position + Vector2(0, r.size.y * 0.62), Vector2(r.size.x, r.size.y * 0.38)), c)
 			var label := str(s.get("l", ""))
-			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
-			if w + 12.0 < r.size.x:
-				draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, top + h / 2.0 + 9.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.PAPER_HI)
-		for i in SLOT_EDGES.size():
-			var x := _x(SLOT_EDGES[i])
-			draw_line(Vector2(x, top - 6.0), Vector2(x, top + h + 6.0), Color(P.INK, 0.5), 2.0)
+			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+			if w + 16.0 < r.size.x:
+				draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, top + h / 2.0 + 10.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, P.PAPER_HI)
+		for e in SLOT_EDGES:
+			var x := _x(e)
+			draw_line(Vector2(x, top + 2.0), Vector2(x, top + h - 2.0), P.INK, 2.0)
+		Kit.trough_edge(self, Rect2(0, top, size.x, h))
 		# 段名写在每一段的中间，上面一行
 		var edges: Array = [DAY_FROM] + SLOT_EDGES + [DAY_TO]
-		for i in SLOT_NAMES.size():
-			var mid := (_x(edges[i]) + _x(edges[i + 1])) / 2.0
-			var nw := f.get_string_size(SLOT_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
-			draw_string(f, Vector2(mid - nw / 2.0, 22.0), SLOT_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID)
+		for n in SLOT_NAMES.size():
+			var mid := (_x(edges[n]) + _x(edges[n + 1])) / 2.0
+			var nw := f.get_string_size(SLOT_NAMES[n], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
+			draw_string(f, Vector2(mid - nw / 2.0, 24.0), SLOT_NAMES[n], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID)
 		if theirs.is_empty():
 			return
-		var t2 := top + h + 18.0
-		var h2 := 14.0
-		draw_rect(Rect2(0, t2, size.x, h2), Color(P.INK, 0.06))
+		var t2 := top + h + 10.0
+		var h2 := 16.0
+		Paper.slab(ci, Rect2(0, t2, size.x, h2), P.PAPER_DARK)
 		for s in theirs:
-			var c2: Color = P.OVERLAP if bool(s.get("tg", false)) else their_color
-			draw_rect(Rect2(_x(float(s.f)), t2, maxf(2.0, _x(float(s.t)) - _x(float(s.f))), h2), Color(c2, 0.7))
-		draw_string(f, Vector2(0, t2 + h2 + 26.0), their_name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID)
+			Paper.slab(ci, Rect2(_x(float(s.f)), t2, maxf(2.0, _x(float(s.t)) - _x(float(s.f))), h2), their_color)
+		draw_string(f, Vector2(0, t2 + h2 + 28.0), their_name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, their_color)
+
+
+## 这一天长了什么：一项一片，大数字往外蹦；不到一分的写「一点」
+class Grew extends Control:
+	var gains: Dictionary = {}
+	var color := P.QING
+	var _t := 0.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(0, 92)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+		if _t > 1.0:
+			set_process(false)
+
+	## 牌子上的字连成一句（单测对这个）
+	func words() -> String:
+		var out: Array = []
+		for k in ["body", "mind", "charm"]:
+			var v := float(gains.get(k, 0.0)) * 10.0
+			if v >= 0.15:
+				out.append("%s %s" % [P.STAT_NAME[k], "+%d" % int(round(v)) if v >= 0.95 else "一点"])
+		return "，".join(out)
+
+	func _draw() -> void:
+		var f := P.display()
+		var x := 8.0
+		var i := 0
+		for k in ["body", "mind", "charm"]:
+			var v := float(gains.get(k, 0.0)) * 10.0
+			if v < 0.15:
+				continue
+			var pop := clampf((_t - 0.35 - i * 0.09) / 0.14, 0.0, 1.0)
+			i += 1
+			var big := v >= 0.95
+			var num := "+%d" % int(round(v)) if big else "一点"
+			var nf: Font = P.num() if big else f
+			var ns := 72 if big else 38
+			var nw := nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x
+			var name := str(P.STAT_NAME[k])
+			var tw := f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+			var w := tw + nw + 52.0
+			if pop > 0.0:
+				var o := (1.0 - pop) * 16.0
+				Paper.sheet(get_canvas_item(), Rect2(x, 10.0, w, 70.0).grow(o), color if big else P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 5), 2.6)
+				var ink := P.PAPER_HI if big else P.INK_MID
+				draw_string(f, Vector2(x + 20.0, 57.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
+				draw_string(nf, Vector2(x + tw + 34.0, 72.0 if big else 58.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, ink)
+			x += w + 24.0
 
 
 ## 一条线：从今天早上的分到现在的分（今天挪的那一截用实色），线的位置画一道竖杠写着要几分
@@ -254,23 +327,25 @@ class GoalBar extends Control:
 
 	func _draw() -> void:
 		var f := P.font()
-		var top := 40.0
+		var ci := get_canvas_item()
+		var top := 44.0
 		var h := 26.0
 		# 刻度从 0 到线再往上留两成：够着了也看得出多出来多少
 		var top_v := maxf(need * 1.2, have * 1.05)
 		var xs := func(v: float) -> float: return clampf(v / maxf(top_v, 1.0), 0.0, 1.0) * size.x
-		draw_rect(Rect2(0, top, size.x, h), Color(P.INK, 0.07))
-		draw_rect(Rect2(0, top, xs.call(have0), h), Color(color, 0.45))
-		if have > have0:
-			draw_rect(Rect2(xs.call(have0), top, xs.call(have) - xs.call(have0), h), color)
+		Kit.trough(self, Rect2(0, top, size.x, h))
+		Paper.slab(ci, Rect2(1, top + 1.0, maxf(1.0, xs.call(have) - 1.0), h - 2.0), color)
+		if have > have0:  # 今天挪的那一截：灯黄，这一页唯一的黄
+			Paper.slab(ci, Rect2(xs.call(have0), top + 1.0, maxf(3.0, xs.call(have) - xs.call(have0)), h - 2.0), P.LAMP)
+		Kit.trough_edge(self, Rect2(0, top, size.x, h))
 		var lx: float = xs.call(need)
-		draw_line(Vector2(lx, top - 8.0), Vector2(lx, top + h + 8.0), P.INK, 3.0)
+		draw_line(Vector2(lx, top - 10.0), Vector2(lx, top + h + 6.0), P.MEI if have < need else P.INK, 6.0, true)
 		var moved := int(have) - int(have0)
 		var have_s := Money.text(have) if unit == "块" else (("%d 回" % int(have)) if unit == "回" else "%d%s" % [int(have), unit])
 		var moved_s: String = Money.signed_text(moved) if unit == "块" else "+%d" % moved
 		var head := "%s　%s%s" % [label, have_s, ("（今天 %s）" % moved_s) if moved > 0 else ""]
 		# 这一行右边没别的东西：给满整宽（原来只给四分之三，「一口气背完一首长诗　21分（今天 +1）」的右括号被切掉）
-		draw_string(f, Vector2(0, 28.0), head, HORIZONTAL_ALIGNMENT_LEFT, size.x, P.FS_LABEL, P.INK)
+		draw_string(f, Vector2(0, 28.0), head, HORIZONTAL_ALIGNMENT_LEFT, size.x, P.FS_LABEL + 2, P.INK)
 		var need_s := ("%d 回" % int(need)) if unit == "回" else "线 %s" % (Money.text(need) if unit == "块" else str(int(need)))
 		var nw := f.get_string_size(need_s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
 		draw_string(f, Vector2(clampf(lx - nw / 2.0, 0.0, size.x - nw), top + h + 30.0), need_s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK_MID)

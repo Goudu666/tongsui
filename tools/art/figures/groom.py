@@ -525,10 +525,10 @@ def boy_parted(sc, seed=3, front=51, temple=36, thin=1.0):
     return g.done()
 
 
-def boy_young(sc, seed=3):
+def boy_young(sc, seed=3, front=45, short=1.0):
     """小满二十来岁：侧分碎盖（side-swept textured fringe）。头发从发旋往前铺，刘海整片朝他右边斜着走，
     四五大束互相搭着，梢头软、往里弯，额头只从缝里透一点；头顶有纹理，两边和后颈推短，淡进皮肤里。"""
-    g = Groom(sc, hairline(front=45, temple=33, burn=-16, ear=6, nape=-38), seed)
+    g = Groom(sc, hairline(front=front, temple=33, burn=-16, ear=6, nape=-38), seed)
     r = g.r
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 58, 68, 76, 100, 108, 122, 140, 180], [11, 13, 16, 20, 9, 9, 16, 26, 30, 30]))
     crop(g)
@@ -540,11 +540,11 @@ def boy_young(sc, seed=3):
         [(-176, 80, .03), (-26, 80, .18), (-17, 65, .28), (-23, 47, .30), (-32, 30, .24), (-43, 10, .14), (-52, -9, .11)],
         [(-175, 80, .03), (-52, 76, .19), (-41, 60, .27), (-46, 43, .25), (-54, 26, .17), (-62, 9, .10), (-67, -4, .07)],
         [(-175, 79, .03), (-76, 72, .18), (-64, 56, .22), (-68, 40, .15), (-74, 25, .08), (-78, 12, .04)]])
-    lk = g.bundle([.07, .27, .47, .68, .90], end=[.93, .97, 1.0, .96, 1.0], up=.045, jit=.03, turn=1)
+    lk = g.bundle([.07, .27, .47, .68, .90], end=short * np.array([.93, .97, 1.0, .96, 1.0]), up=.045, jit=.03, turn=1)
     g.weave(f, lk, 40, "full", .125, 0, .25, gather=.25, cut=(.80, .93), curl=.10, steps=14, taper=.5, loose=.01)
     g.weave(f, lk, 60, "full", .095, .022, .5, gather=.60, cut=(.84, 1.0), wave=.02, curl=.12, steps=15, taper=.7, loose=.012)
     g.weave(f, lk, 66, "mid", .080, .042, .75, gather=.66, cut=(.76, 1.04), roll=.2, wave=.035, curl=.14, steps=14, taper=.75, loose=.018)
-    lk2 = g.bundle([.17, .37, .58, .79], end=[.80, .88, .84, .86], up=.05, jit=.04, turn=1)  # 压在上头的一层，搭住束和束之间的缝
+    lk2 = g.bundle([.17, .37, .58, .79], end=short * np.array([.80, .88, .84, .86]), up=.05, jit=.04, turn=1)  # 压在上头的一层，搭住束和束之间的缝
     g.weave(f, lk2, 60, "mid", .085, .062, .9, gather=.60, cut=(.80, 1.05), roll=.25, wave=.04, curl=.10, steps=13, taper=.75, loose=.02)
     g.weave(f, lk, 34, "thin", .060, .062, 1.0, gather=.42, cut=(.72, 1.08), roll=.35, wave=.04, curl=.12, steps=13, loose=.035)
     for up, n in ((.075, 3),):
@@ -647,4 +647,87 @@ def girl_bun(sc, seed=5, low=-.24, size=.46, part=9):
         P = B + O * size * (1 + up)
         g.cards(P, np.full(n, w * size / .36), kind, .1, layer=.6, taper=.25, out=unit(O * [1, 1, 1.5]), hug=0, v=(.1, .9))
     fuzz(g, 60, lambda az, el: np.stack([np.sign(az) * .5, np.full(len(az), .2), np.full(len(az), -.6)], 1), lo=.10, hi=.22, band=6, side=60)
+    return g.done()
+
+
+def bangs(g, half=38, low=-6, thin=1.0):
+    """齐刘海往两边散一点：从头顶前头铺下来，搭到眉毛上，梢头往里扣，不是一刀切。thin 小于 1 是透着额头的薄刘海。"""
+    f = g.loom([[(a * .30, 72, .03), (a * .55, 63, .15), (a * .85, 46, .21), (a, 27, .19), (a * 1.06, 9, .13), (a * 1.08, low - abs(a) * .10, .10)] for a in np.linspace(-half, half, 7)])
+    lk = g.bundle([.06, .24, .41, .58, .75, .93], end=[1.0, .95, .98, .93, .97, 1.0], up=.03, jit=.03)
+    g.weave(f, lk, int(26 * thin), "full", .115, 0, .3, gather=.30, cut=(.84, .94), curl=.10, steps=12, taper=.5, loose=.01)
+    g.weave(f, lk, int(40 * thin), "mid", .085, .022, .6, gather=.60, cut=(.86, 1.0), roll=.15, curl=.12, steps=13, taper=.7, loose=.014)
+    g.weave(f, lk, 26, "thin", .060, .040, 1.0, gather=.40, cut=(.78, 1.05), roll=.3, wave=.03, curl=.12, steps=12, loose=.03)
+
+
+def tail(g, axis, fat, n=1.0, wave=.06):
+    """一把扎起来的头发：axis 是中间那根线走过的点（头半径为 1），fat 每一点多粗。"""
+    A, w = np.array(axis, float), np.array(fat, float)
+    d = unit(np.gradient(A, axis=0))
+    x = unit(np.cross(d, [.05, .1, 1.0]))
+    x = np.where((x @ x[0])[:, None] < 0, -x, x)
+    y = np.cross(d, x)
+    f = g.loom([[(*(A[i] + (x[i] * np.cos(t) + y[i] * np.sin(t)) * w[i]), 1) for i in range(len(A))] for t in np.linspace(0, 2 * np.pi, 13)])
+    lk = g.bundle(np.linspace(.04, .96, 9), end=g.r.uniform(.90, 1.0, 9), up=.03, jit=.05)
+    g.weave(f, lk, int(26 * n), "full", .150, -.05, .2, gather=.20, cut=(.86, .97), wave=wave * .5, steps=15, taper=.4)
+    g.weave(f, lk, int(34 * n), "full", .110, .0, .5, gather=.55, cut=(.84, 1.0), wave=wave, steps=15, taper=.6, loose=.015)
+    g.weave(f, lk, int(30 * n), "mid", .085, .03, .8, gather=.65, cut=(.74, 1.03), roll=.2, wave=wave * 1.3, steps=15, taper=.7, loose=.03)
+    g.weave(f, lk, int(14 * n), "thin", .060, .05, 1.0, gather=.4, cut=(.60, 1.05), roll=.4, wave=wave * 1.5, steps=13, loose=.06)
+
+
+def comb(g, guides, sd):
+    """从发际线往扎头发的地方梳紧的那一片。"""
+    f = g.loom(guides, sd)
+    lk = g.bundle(np.linspace(.04, .97, 9), up=.018, jit=.03, turn=sd)
+    g.weave(f, lk, 28, "full", .165, 0, .2, gather=.10, cut=(.98, 1.0), steps=13, taper=.1, v=(0, .85))
+    g.weave(f, lk, 36, "full", .110, .016, .5, gather=.35, cut=(.97, 1.0), wave=.018, steps=13, taper=.2, v=(0, .9), loose=.006)
+    g.weave(f, lk, 26, "mid", .080, .030, .8, gather=.40, cut=(.94, 1.0), roll=.2, wave=.025, steps=12, taper=.3, v=(0, .9), loose=.014)
+    g.weave(f, lk, 8, "thin", .055, .040, 1.0, gather=.3, cut=(.5, 1.0), roll=.3, wave=.04, steps=11, loose=.03)
+
+
+def whisker(g, sd):
+    """耳朵前头落下来的一缕。"""
+    b = g.loom([[(20, 56, .03), (44, 44, .15), (60, 24, .14), (68, 2, .11), (72, -18, .11), (73, -34, .16)], [(24, 58, .03), (50, 47, .15), (66, 26, .14), (74, 3, .11), (78, -16, .11), (79, -30, .16)]], sd)
+    g.weave(b, g.bundle([.5], up=.01, jit=.02, turn=sd), 12, "mid", .055, .01, .9, gather=.6, cut=(.80, 1.0), roll=.25, curl=.12, steps=12, taper=.65, loose=.018)
+
+
+def girl_ponytail(sc, seed=11):
+    """高马尾（high ponytail）：四周往后上方梳到一处扎起来，薄刘海，耳前各落一缕。"""
+    g = Groom(sc, hairline(front=48, temple=35, burn=-2, ear=5, nape=-34), seed)
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 9, 8, 8]))
+    for sd in (1, -1):
+        comb(g, [
+            [(1, 60, .02), (14, 74, .10), (100, 85, .12), (172, 62, .12), (178, 43, .13)],
+            [(34, 52, .02), (58, 60, .10), (110, 64, .12), (156, 53, .12), (177, 41, .13)],
+            [(58, 34, .02), (82, 42, .09), (120, 48, .11), (158, 45, .12), (176, 39, .13)],
+            [(76, 12, .02), (100, 22, .08), (132, 33, .10), (162, 37, .11), (176, 37, .13)],
+            [(112, 2, .02), (130, 12, .07), (150, 23, .09), (168, 31, .11), (177, 35, .13)],
+            [(150, -26, .02), (156, -8, .06), (164, 9, .08), (173, 24, .10), (179, 34, .13)],
+            [(179, -33, .02), (179, -14, .06), (179, 5, .08), (179, 22, .10), (180, 33, .13)]], sd)
+        whisker(g, sd)
+    tail(g, [(0, .66, -.86), (0, .74, -1.12), (0, .62, -1.42), (0, .22, -1.62), (0, -.32, -1.64), (0, -.86, -1.54), (0, -1.32, -1.44), (0, -1.62, -1.34)], [.10, .20, .33, .41, .42, .37, .26, .08])
+    bangs(g, thin=.75)
+    fuzz(g, 70, lambda az, el: np.stack([np.sign(az) * .5, np.full(len(az), .3), np.full(len(az), -.6)], 1), lo=.10, hi=.22, band=6, side=75)
+    return g.done()
+
+
+def girl_twin(sc, seed=21):
+    """羊角辫：中分到后脑，两边各扎一把，辫梢往外翘再垂下来，齐刘海。"""
+    g = Groom(sc, hairline(front=47, temple=34, burn=-2, ear=5, nape=-34), seed)
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 9, 8, 8]))
+    for sd in (1, -1):
+        comb(g, [
+            [(28, 50, .02), (46, 50, .10), (72, 42, .12), (94, 32, .13), (108, 26, .14)],
+            [(2, 66, .02), (30, 68, .10), (72, 58, .13), (98, 40, .14), (110, 28, .14)],
+            [(4, 84, .02), (70, 80, .11), (104, 60, .13), (112, 42, .14), (113, 29, .14)],
+            [(178, 70, .02), (155, 64, .11), (134, 50, .13), (120, 37, .14), (115, 27, .14)],
+            [(179, 40, .02), (162, 40, .10), (142, 36, .12), (126, 30, .13), (116, 25, .14)],
+            [(179, 8, .02), (162, 14, .08), (143, 18, .11), (127, 21, .13), (116, 22, .14)],
+            [(178, -30, .02), (160, -14, .07), (142, 0, .09), (126, 12, .12), (115, 20, .14)],
+            [(120, -8, .02), (120, 0, .06), (118, 8, .09), (115, 14, .12), (113, 19, .14)],
+            [(76, 10, .02), (86, 12, .06), (96, 15, .09), (105, 18, .12), (110, 21, .14)]], sd)
+        x = lambda a, b, c: (a * sd, b, c)
+        tail(g, [x(.92, .44, -.38), x(1.10, .52, -.45), x(1.34, .46, -.50), x(1.50, .16, -.50), x(1.54, -.24, -.44), x(1.48, -.60, -.36), x(1.40, -.84, -.30)], [.09, .15, .23, .27, .24, .16, .05], n=.7)
+    g.seam([(180, 82), (180, 60), (180, 35), (180, 10), (180, -14)], .022)
+    bangs(g, half=42, low=-4)
+    fuzz(g, 70, lambda az, el: np.stack([np.sign(az) * .5, np.full(len(az), .3), np.full(len(az), -.4)], 1), lo=.10, hi=.22, band=6, side=75)
     return g.done()

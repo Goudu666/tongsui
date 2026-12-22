@@ -142,8 +142,10 @@ void fragment() {
 		float rnd = COLOR.r < 0.999 ? COLOR.r : hash(id + vec2(7.0, 3.0));
 		float on = step(1.0 - lit_chance, rnd);
 		vec2 f = fract(uv / cell);
-		float ray = fract(uv.x * 0.42 - uv.y * 0.55 + rnd * 0.6);
-		float k = aa * 0.8;
+		// 整面的玻璃幕墙（没写顶点色）：天光是一大片斜的，跨着格子走；一格一格各斜各的，远了就是一片花
+		float sheet = step(0.999, COLOR.r);
+		float ray = fract(mix(uv.x * 0.42 - uv.y * 0.55 + rnd * 0.6, uv.x * 0.060 - uv.y * 0.046, sheet));
+		float k = aa * mix(0.8, 0.12, sheet);
 		float sheen = smoothstep(0.52 - k, 0.52 + k, ray) - smoothstep(0.72 - k, 0.72 + k, ray)
 					+ smoothstep(0.78 - k, 0.78 + k, ray) - smoothstep(0.82 - k, 0.82 + k, ray);
 		// 天光那两刀跟着影色走，傍晚发紫、中午发蓝

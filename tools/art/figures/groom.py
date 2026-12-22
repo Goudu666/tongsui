@@ -494,7 +494,7 @@ def boy_parted(sc, seed=3, front=51, temple=36, thin=1.0):
     g = Groom(sc, hairline(front=front, temple=temple, burn=-16, ear=6, nape=-38), seed)
     r = g.r
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 58, 68, 76, 100, 108, 122, 140, 180], [11, 13, 16, 20, 9, 9, 16, 26, 30, 30]))
-    g.seam([(22, 54), (25, 64), (30, 72), (50, 79)], .026)
+    g.seam([(22, 54), (25, 64), (30, 72), (50, 79)], .015)
     crop(g)
     right = [
         [(20, 53, .02), (16, 56, .14), (13, 47, .27), (7, 30, .25), (-2, 14, .18), (-12, 4, .12), (-17, -1, .10)],
@@ -519,6 +519,13 @@ def boy_parted(sc, seed=3, front=51, temple=36, thin=1.0):
         for up, k in ((.055, 4), (.095, 2)):  # 头顶翘起来的几缕，破一破轮廓
             g.weave(f, lk, k, "fly", .070, up, 1.0, gather=.1, cut=(.6, 1.0), roll=.7, wave=.06, steps=9, loose=.08, span=(.1, .95))
         g.weave(f, lk, 7, "thin", .060, .085, 1.0, gather=.7, cut=(.7, .95), roll=.4, steps=9, loose=.05, span=(.1, .9))
+    # 分缝另一头的额角：几绺斜下来的碎发盖一盖，不然那边光秃秃一块
+    f = g.loom([[(26, 62, .02), (21, 61, .13), (21, 49, .20), (25, 35, .19), (29, 23, .15), (32, 15, .11)],
+                [(29, 67, .02), (32, 64, .16), (37, 51, .20), (41, 36, .17), (44, 22, .13), (45, 12, .09)]])
+    lk = g.bundle(np.array([.10, .38, .66, .92]), up=.022, jit=.08, turn=1)
+    g.weave(f, lk, 26, "full", .085, .010, .5, gather=.80, cut=(.78, 1.0), steps=11, taper=.5, loose=.015)
+    g.weave(f, lk, 26, "mid", .065, .026, .8, gather=.75, cut=(.70, 1.05), roll=.25, steps=10, taper=.5, loose=.03)
+    g.weave(f, lk, 10, "thin", .050, .036, 1.0, gather=.5, cut=(.7, 1.05), roll=.4, steps=9, loose=.05)
     # 额头、额角的绒发：细、短、软，发际线才不是一条硬边
     fuzz(g, 150, lambda az, el: np.stack([np.sign(az - 20) * .9, np.full(len(az), .25), np.full(len(az), .1)], 1), lo=.10, hi=.26, band=7, side=50)
     fade(g)
@@ -553,7 +560,7 @@ def boy_young(sc, seed=3, front=45, short=1.0):
     return g.done()
 
 
-def girl_young(sc, seed=5):
+def girl_young(sc, seed=5, long=1.0):
     """阿蘅二十来岁：过锁骨的层次长发，偏一点的分缝；八字刘海成束，从额头中间弯出去，贴着颧骨收住脸；
     外层短、里层长，走一道缓的弯，发梢往里扣。"""
     g = Groom(sc, hairline(front=47, temple=35, burn=-4, ear=4, nape=-36), seed)
@@ -581,12 +588,12 @@ def girl_young(sc, seed=5):
             rear], sd)
         # 层次剪（long layers）：最里层最长，外头一层比一层短，每层的梢都往里弯；每束长短错开，底边是碎的，不是一刀
         m = np.linspace(.03, .97, 13)
-        lk = g.bundle(m, end=r.uniform(.93, 1.0, 13), up=.032, jit=.05, turn=sd)
+        lk = g.bundle(m, end=long * r.uniform(.93, 1.0, 13), up=.032, jit=.05, turn=sd)
         g.weave(f, lk, 26, "full", .180, 0, .2, gather=.45, cut=(.86, .98), wave=.040, curl=.10, steps=20, taper=.35, v=(0, .92))
         g.weave(f, lk, 36, "full", .125, .025, .5, gather=.76, cut=(.86, 1.0), wave=.085, curl=.14, steps=22, taper=.60, loose=.015)
         front = np.interp(m, [.03, .14, .32], [.72, .84, 1.0])
         for end, up, k, kind, w in ((.86, .050, 34, "mid", .105), (.74, .072, 28, "mid", .100), (.60, .090, 20, "mid", .095)):
-            lk2 = g.bundle(np.clip(m + r.uniform(-.03, .03, 13), .03, .97), end=end * front * r.uniform(.92, 1.06, 13), up=up * .7, jit=.09, turn=sd)
+            lk2 = g.bundle(np.clip(m + r.uniform(-.03, .03, 13), .03, .97), end=(1 - (1 - end) * long) * long * front * r.uniform(.92, 1.06, 13), up=up * .7, jit=.09, turn=sd)
             g.weave(f, lk2, k, kind, w, up, .75, gather=.80, cut=(.84, 1.05), roll=.2, wave=.115, curl=.19, steps=20, taper=.70, loose=.025)
         g.weave(f, lk, 28, "thin", .085, .080, 1.0, gather=.55, cut=(.60, 1.03), roll=.35, wave=.12, curl=.2, steps=17, taper=.6, loose=.045)
         g.weave(f, lk, 12, "fly", .100, .100, 1.0, gather=.15, cut=(.55, 1.0), roll=.6, wave=.14, curl=.1, steps=14, loose=.08)
@@ -614,18 +621,18 @@ def girl_young(sc, seed=5):
     return g.done()
 
 
-def girl_bun(sc, seed=5, low=-.24, size=.46, part=9):
-    """盘发（chignon）：偏分，两边松松地盖过耳朵上沿往后收，在后颈上头盘成一个髻，鬓边、后颈落几根碎的。low 髻的高低，size 多大。"""
-    g = Groom(sc, hairline(front=49, temple=36, burn=-2, ear=5, nape=-34), seed)
+def girl_bun(sc, seed=5, low=-.24, size=.46, part=9, brow=0):
+    """盘发（chignon）：偏分，两边松松地盖过耳朵上沿往后收，在后颈上头盘成一个髻，鬓边、后颈落几根碎的。low 髻的高低，size 多大，brow 发际线往下压几度。"""
+    g = Groom(sc, hairline(front=49 - brow, temple=36 - brow * .7, burn=-2, ear=5, nape=-34), seed)
     r = g.r
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 9, 8, 8]))
-    g.seam([(part, 52), (part, 62), (part + 1, 72), (part + 6, 82)], .024)
+    g.seam([(part, 52 - brow), (part, 62), (part + 1, 72), (part + 6, 82)], .024)
     B = np.array([0, low, -.99 - .25 * low])
     knot = lambda x, y: (float(B[0] + x * size), float(B[1] + y * size), float(B[2] + .02), 1)
     for sd in (1, -1):
         a0 = part
         f = g.loom([
-            [(a0, 51, .02), (a0 + 14 * sd, 54, .10), (42 * sd, 42, .16), (70 * sd, 22, .14), (98 * sd, 6, .15), (128 * sd, -8, .13), (156 * sd, -17, .12), knot(.30 * sd, .10)],
+            [(a0, 51 - brow, .02), (a0 + 14 * sd, 54 - brow, .12), (42 * sd, 42 - brow * .9, .17), (70 * sd, 22 - brow * .5, .14), (98 * sd, 6, .15), (128 * sd, -8, .13), (156 * sd, -17, .12), knot(.30 * sd, .10)],
             [(a0, 60, .02), (a0 + 20 * sd, 63, .11), (56 * sd, 52, .15), (84 * sd, 33, .14), (110 * sd, 14, .14), (138 * sd, -2, .12), (160 * sd, -12, .12), knot(.26 * sd, .30)],
             [(a0, 70, .02), (a0 + 34 * sd, 72, .12), (82 * sd, 60, .15), (108 * sd, 41, .14), (130 * sd, 20, .13), (150 * sd, 3, .12), (166 * sd, -8, .12), knot(.18 * sd, .50)],
             [(a0 * 2, 80, .02), (84 * sd, 79, .13), (128 * sd, 64, .15), (144 * sd, 42, .14), (156 * sd, 20, .13), (166 * sd, 4, .12), knot(.10 * sd, .62)],
@@ -635,6 +642,12 @@ def girl_bun(sc, seed=5, low=-.24, size=.46, part=9):
         g.weave(f, lk, 36, "full", .110, .020, .5, gather=.35, cut=(.95, 1.0), wave=.022, steps=15, taper=.2, v=(0, .9), loose=.008)
         g.weave(f, lk, 26, "mid", .085, .036, .8, gather=.40, cut=(.92, 1.0), roll=.2, wave=.03, steps=14, taper=.3, v=(0, .9), loose=.018)
         g.weave(f, lk, 12, "thin", .060, .048, 1.0, gather=.3, cut=(.6, 1.0), roll=.3, wave=.04, steps=12, loose=.035)
+        # 额角往两边斜下来的碎刘海，把额头收窄，梢头搭到耳朵前头
+        b = g.loom([[(a0, 53 - brow, .03), (a0 + 9 * sd, 54 - brow, .15), (29 * sd, 36 - brow, .20), (47 * sd, 15 - brow * .6, .16), (62 * sd, 2, .12), (72 * sd, -10, .12)],
+                    [(a0, 57 - brow, .03), (a0 + 14 * sd, 58 - brow, .15), (40 * sd, 43 - brow, .18), (59 * sd, 22 - brow * .6, .15), (72 * sd, 3, .12), (80 * sd, -8, .12)]])
+        lb = g.bundle([.2, .75], end=[.90, 1.0], up=.012, jit=.03, turn=sd)
+        g.weave(b, lb, 12, "mid", .070, .015, .7, gather=.65, cut=(.86, 1.0), roll=.2, steps=13, taper=.6, loose=.012)
+        g.weave(b, lb, 9, "thin", .050, .028, 1.0, gather=.5, cut=(.70, 1.0), roll=.3, curl=.08, steps=12, taper=.6, loose=.03)
         # 鬓角垂下来的一缕
         b = g.loom([[(a0 + 6 * sd, 52, .02), (30 * sd, 46, .12), (52 * sd, 28, .13), (66 * sd, 6, .10), (72 * sd, -14, .10), (74 * sd, -30, .14)], [(a0 + 8 * sd, 55, .02), (34 * sd, 49, .12), (58 * sd, 30, .13), (72 * sd, 7, .10), (78 * sd, -12, .10), (80 * sd, -26, .14)]])
         g.weave(b, g.bundle([.5], up=.01, jit=.02, turn=sd), 8, "thin", .050, .02, 1.0, gather=.6, cut=(.75, 1.0), roll=.3, curl=.10, steps=12, taper=.6, loose=.02)
@@ -646,7 +659,7 @@ def girl_bun(sc, seed=5, low=-.24, size=.46, part=9):
         O = np.stack([np.cos(t) * q, np.sin(t) * q, -np.sqrt(np.clip(1.08 - q ** 2, .02, 1)) * .80], -1)
         P = B + O * size * (1 + up)
         g.cards(P, np.full(n, w * size / .36), kind, .1, layer=.6, taper=.25, out=unit(O * [1, 1, 1.5]), hug=0, v=(.1, .9))
-    fuzz(g, 60, lambda az, el: np.stack([np.sign(az) * .5, np.full(len(az), .2), np.full(len(az), -.6)], 1), lo=.10, hi=.22, band=6, side=60)
+    fuzz(g, 150, lambda az, el: np.stack([np.sign(az - part) * .9, np.full(len(az), .5), np.full(len(az), -.6)], 1), lo=.10, hi=.22, band=6, side=60)
     return g.done()
 
 

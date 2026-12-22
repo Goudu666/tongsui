@@ -74,10 +74,12 @@ var _seed := 0.0
 var _set_bones := false
 
 const Hair := preload("res://scripts/world3d/hair3d.gd")
+const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
+var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
@@ -188,6 +190,8 @@ func animate(delta: float) -> void:
 	_swing_tail(delta)
 	if hair != null:
 		_swing_hair(delta)
+	if hem != null:
+		_swing_hem(delta)
 	_place_props(p)
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
@@ -2170,8 +2174,18 @@ func _swing_hair(delta: float) -> void:
 	var up: Transform3D = global_transform if is_inside_tree() else transform
 	at = up * at
 	at.basis = at.basis.orthonormalized() * (_twist.head as Basis).inverse()
+	hair.step(delta, at, _gust())
+
+
+## 大衣下摆和裤脚
+func _swing_hem(delta: float) -> void:
+	var up: Transform3D = global_transform if is_inside_tree() else transform
+	hem.step(delta, {"coat": _fig_xf(j.hips), "l": _fig_xf(j.kn_l), "r": _fig_xf(j.kn_r)}, up, _gust() * 0.6)
+
+
+func _gust() -> Vector3:
 	var gust := sin(_t * 0.61 + _seed) * sin(_t * 1.73) * 0.05 + sin(_t * 3.1 + _seed) * 0.012
-	hair.step(delta, at, Vector3(gust, 0.0, gust * 0.4))
+	return Vector3(gust, 0.0, gust * 0.4)
 
 
 ## 辫子、发梢：阻尼弹簧跟着步子起伏，再加一点风

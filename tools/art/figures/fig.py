@@ -179,6 +179,90 @@ class Fig:
             acc += w * np.clip(1 - d / h, 0, 1)
         return np.clip(acc, 0, 1) * (0.7 if kind == "bottom" else 1.0)      # 裆里只早一点进暗面，不压墨
 
+    def cloth(s, v, t, names, w):
+        """布上的横纵坐标（米），给织纹用：身子绕着竖轴量，胳膊、腿绕着自己的骨头量。
+        袖窿两边量法不一样，跨在缝上的三角要各用各的点，不然花纹会拉成丝。返回 (横, 纵, 新的三角, 每个点抄的是谁)。"""
+        maps = [lambda q: (np.arctan2(q[:, 0], q[:, 2] + 0.02) * 0.14, q[:, 1], 0.14)]
+        where = np.zeros(len(v), int)
+        for n in "lr":
+            for keys, axis, r in ((("sh_", "el_", "hand_"), s.b.arm_axis, 0.05), (("th_", "kn_", "an_"), s.b.leg_axis, 0.075)):
+                got = [i for i, k in enumerate(names) if k in [q + n for q in keys]]
+                if not got:
+                    continue
+                o, a = axis(n)
+                where[w[:, got].sum(1) > 0.5] = len(maps)
+                maps.append(lambda q, o=o, a=a, r=r: (np.arctan2((q - o) @ np.cross(a, V(0, 0, 1)), (q - o)[:, 2]) * r, 1.0 + (q - o) @ a, r))
+        side = where[t].max(1)                      # 一个三角只归一块
+        across, along = np.zeros(t.shape, np.float32), np.zeros(t.shape, np.float32)
+        for k, m in enumerate(maps):
+            f = side == k
+            if f.any():
+                x, y, r = m(v[t[f]].reshape(-1, 3))
+                x, y = x.reshape(-1, 3), y.reshape(-1, 3)
+                x = np.where(x - x[:, :1] > np.pi * r, x - 2 * np.pi * r, np.where(x - x[:, :1] < -np.pi * r, x + 2 * np.pi * r, x))      # 绕到背后接头的地方
+                across[f], along[f] = x, y
+        key = np.stack([t.reshape(-1), np.round(across.reshape(-1) * 5000).astype(int), np.round(along.reshape(-1) * 5000).astype(int)], 1)
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        return across.reshape(-1)[first], along.reshape(-1)[first], inv.reshape(-1, 3), t.reshape(-1)[first]
+
+    @staticmethod
+    def painted(p):
+        """是不是画上去的（褶、缝线），不是一件东西。"""
+        return p.get("cav") is not None and np.min(p["cav"]) > 0.99
+
+    def settle(s, p, order):
+        """画上去的褶和缝线落到真正的布面上：衣服的网格减过面，和算出来的光滑面差几毫米，不挪就会一段一段埋进去。
+        权重也抄底下那块布的，摆姿势的时候一起动，不会一个动一个不动。返回 (新位置, 按 order 排的权重)。"""
+        if not hasattr(s, "ground"):
+            from scipy.spatial import cKDTree
+            s.ground = {}
+            for k in {q["kind"] for q in s.parts}:
+                V_, T_, W_, base = [], [], [], 0
+                for q in s.parts:
+                    if q["kind"] != k or s.painted(q):
+                        continue
+                    names, w = s.b.weights(q["v"], k)
+                    full = np.zeros((len(q["v"]), len(order)), np.float32)
+                    full[:, [order.index(n) for n in names]] = w
+                    V_.append(q["v"])
+                    T_.append(q["t"] + base)
+                    W_.append(full)
+                    base += len(q["v"])
+                if V_:
+                    v, t, w = np.vstack(V_), np.vstack(T_), np.vstack(W_)
+                    n = unit(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]))
+                    s.ground[k] = v, t, w, n, cKDTree(v[t].mean(1))
+        if p["kind"] not in s.ground:
+            return p["v"], None
+        v, t, w, n, tree = s.ground[p["kind"]]
+        P = p["v"]
+        idx = tree.query(P, min(16, len(t)))[1]
+        a, b, c = (v[t[idx, i]] for i in range(3))
+        # 投到三角上，重心坐标夹在里头
+        e0, e1, d = b - a, c - a, P[:, None] - a
+        d00, d01, d11 = (e0 * e0).sum(-1), (e0 * e1).sum(-1), (e1 * e1).sum(-1)
+        d20, d21 = (d * e0).sum(-1), (d * e1).sum(-1)
+        den = np.maximum(d00 * d11 - d01 * d01, 1e-14)
+        bc = np.stack([np.zeros_like(den), (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den], -1)
+        bc[..., 0] = 1 - bc[..., 1] - bc[..., 2]
+        bc = np.clip(bc, 0, None)
+        bc /= bc.sum(-1, keepdims=True)
+        q = bc[..., :1] * a + bc[..., 1:2] * b + bc[..., 2:] * c
+        far = np.linalg.norm(P[:, None] - q, axis=-1) + 0.05 * ((n[idx] * p["n"][:, None]).sum(-1) < 0.2)
+        best = far.argmin(1)
+        r = np.arange(len(P))
+        near = far[r, best] < 0.02
+        tri, bc, q = idx[r, best], bc[r, best], q[r, best]
+        sd = ((P - q) * n[tri]).sum(-1)
+        up = np.where(near, np.maximum(0.0022 - sd, 0), 0)
+        ww = (w[t[tri]] * bc[..., None]).sum(1)
+        if not near.all():
+            names, own = s.b.weights(P, p["kind"])
+            full = np.zeros_like(ww)
+            full[:, [order.index(k) for k in names]] = own
+            ww = np.where(near[:, None], ww, full)
+        return (P + n[tri] * up[:, None]).astype(np.float32), ww
+
     def merged(s, order):
         """并成一张：每块自己的颜色格、窝、描边、花样、骨头权重。"""
         V_, N_, T_, UV, UV2, J_, W_ = [], [], [], [], [], [], []
@@ -186,8 +270,15 @@ class Fig:
         for p in s.parts:
             v, n = p["v"], p["n"]
             cav = s.cavity(v, n, p["kind"]) if p.get("cav") is None else p["cav"]
-            slot = np.full(len(v), (SLOTS.index(p["slot"]) + 0.5) / 16)
             names, w = s.b.weights(v, p["kind"])
+            if s.painted(p):
+                v, ww = s.settle(p, order)
+                if ww is not None:
+                    names, w = list(order), ww
+            across, along, tri, src = s.cloth(v, p["t"], names, w)
+            v, n, cav, w = v[src], n[src], cav[src], w[src]
+            slot = (SLOTS.index(p["slot"]) + 0.08 + 0.84 * np.clip(along / 2.0, 0, 1)) / 16      # 整数是颜色格，零头是布上的纵坐标
+            pat = p["pat"][src] if np.any(p["pat"]) else across
             top = np.argsort(-w, 1)[:, :4]
             ww = np.take_along_axis(w, top, 1)
             jj = np.array([order.index(k) for k in names])[top]
@@ -198,9 +289,9 @@ class Fig:
             ww = ww / np.maximum(ww.sum(1, keepdims=True), 1e-6)
             V_.append(v)
             N_.append(n)
-            T_.append(p["t"] + base)
+            T_.append(tri + base)
             UV.append(np.stack([slot, cav], 1))
-            UV2.append(np.stack([np.full(len(v), p["line"]), p["pat"]], 1))
+            UV2.append(np.stack([np.full(len(v), p["line"]), pat], 1))
             J_.append(jj)
             W_.append(ww)
             base += len(v)

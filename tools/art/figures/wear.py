@@ -33,7 +33,7 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
     if chest:
         tor = b.torso(lambda v: -0.001)
         f = lambda P: smin(nk(P), tor(P), 0.03)
-    base = b.y(0.55) if chest else b.neck_p[1] - 0.03 * b.H
+    base = b.y(0.55) if chest else b.neck_p[1] - 0.05 * b.H
     lim = lambda P: np.maximum(f(P), base - P[:, 1])
     w = b.sh_x + 0.02 if chest else b.hr
     g.add(lim, V(-w, base - 0.01, -0.2), V(w, b.head_p[1] + b.hr * 0.45, 0.24), "skin", "neck" if not chest else "torso", 900 if chest else 420, 0.005, line=0.6, cav=neck_shade(b))
@@ -76,6 +76,7 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
     tor = b.torso(ease, keys)
     b.coat = tor
     arms = [b.arm(n, sleeve) for n in "lr"]
+    nk = b.neck()
     # 从颈根斜到肩头的一条：肩线是一道直斜坡，不是两个球
     pads = [cone(V(sg * b.hr * 0.30, b.sh_y + 0.020 * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
 
@@ -85,6 +86,9 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
         d = smin(d, arm, k)
         for q in pads:
             d = smin(d, q(P), 0.035)
+        if b.kid:
+            # 孩子的脖子根往后靠，布要把它包住，不然后颈下面露一块肉
+            d = smin(d, np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H), 0.018)
         return d
     return f
 
@@ -111,9 +115,30 @@ LOOSE = [[-0.06, 1.1], [0.10, 1.72, 1.12], [0.5, 1.72, 1.12], [0.95, 1.58, 1.10]
 SHORT = [[-0.06, 1.05], [0.10, 1.66, 1.12], [0.45, 1.80, 1.12], [0.62, 1.86, 1.14]]
 
 
-def top(g, solid, hole=None, hem=-0.2, slot="top", kind="top", tris=3600, res=0.0052, pat=None, line=1.0):
+def neck_edge(b, scoop, sn, cs, r):
+    """领窝那只漏斗的高度。sn cs 是绕脖子的方向（cs 1 是正前），r 离脖子轴多远。"""
+    front, back = np.clip(cs, 0, 1), np.clip(-cs, 0, 1)
+    return b.neck_p[1] + b.hr * (-scoop * front - 0.05 * np.abs(sn) + 0.16 * back) + 1.05 * np.maximum(r - b.hr * 0.46, 0)
+
+
+def neckline(b, scoop):
+    """领窝：绕着脖子斜着削掉一圈（漏斗形），前头比后头多削一点。领线因此是弯的，也不会在肩头留下两个尖。"""
+    c = b.neck_p
+
+    def f(P):
+        d = P[:, [0, 2]] - c[[0, 2]]
+        r = np.maximum(np.linalg.norm(d, axis=1), 1e-4)
+        return np.maximum(neck_edge(b, scoop, d[:, 0] / r, d[:, 1] / r, r) - P[:, 1], r - b.hr)
+    return f
+
+
+def top(g, solid, hole=None, hem=-0.2, slot="top", kind="top", tris=3600, res=0.0052, pat=None, line=1.0, scoop=None):
+    """scoop：领窝前头比后颈低多少（头半径）。给了就把脖子根那块布剪掉，露出脖子，领子另外接。"""
     b = g.b
     f = cut(solid, hole) if hole else solid
+    if scoop is not None:
+        neck = neckline(b, scoop)
+        f = cut(f, neck)
     x = b.J["hand_l"][0] + 0.06
     return g.add(f, V(-x, min(b.y(hem), b.J['hand_l'][1] - 0.02) - 0.02, -0.26), V(x, b.y(1.12), 0.30), slot, kind, tris, res, pat=pat, line=line)
 
@@ -229,7 +254,7 @@ def belt(g, slot="leather", at=0.29, ease=0.013, wide=0.028, buckle="metal"):
 
 
 # ---------------------------------------------------------------- 鞋
-def shoes(g, style="sneaker", slot="shoes", sole="sole", lace="paper"):
+def shoes(g, style="sneaker", slot="shoes", sole="sole", lace="paper", stripe="accent"):
     b = g.b
     F, H = b.foot, b.H
     heel = {"heel": 0.032, "boot": 0.022, "leather": 0.014, "cloth": 0.007}.get(style, 0.014) * H / 1.7
@@ -248,13 +273,15 @@ def shoes(g, style="sneaker", slot="shoes", sole="sole", lace="paper"):
             u = np.clip((z - z0) / L, 0, 1)
             return heel * (1 - step(0.28, 0.62, u))
 
+        blunt = {"heel": 0.112, "leather": 0.125}.get(style, 0.142)
+
         def plan(e):
             return [[z0, 0.05 * F, 0.05 * F], [z0 + 0.05 * L, 0.115 * F, 0.115 * F], [z0 + 0.20 * L, 0.138 * F, 0.138 * F], [z0 + 0.45 * L, 0.140 * F, 0.140 * F],
-                    [z0 + 0.70 * L, 0.178 * F, 0.178 * F], [z0 + 0.86 * L, 0.150 * F, 0.150 * F], [z0 + 0.96 * L, 0.085 * F, 0.085 * F], [z1, 0.03 * F, 0.03 * F]]
+                    [z0 + 0.70 * L, 0.178 * F, 0.178 * F], [z0 + 0.86 * L, 0.168 * F, 0.168 * F], [z0 + 0.94 * L, blunt * F, 0], [z0 + 0.98 * L, blunt * 0.72 * F, 0], [z1, blunt * 0.36 * F, 0]]      # 鞋头是圆的，不收成尖
         base = np.array(plan(0))
         wz = np.array(base[:, 0])
         ww = base[:, 1] * slim
-        hump = {"sneaker": [0.60, 1.0, 1.0, 0.86, 0.50, 0.44, 0.34, 0.12], "leather": [0.7, 1.0, 1.0, 0.80, 0.44, 0.36, 0.28, 0.1]}.get(style, [0.7, 1.0, 1.0, 0.80, 0.44, 0.38, 0.28, 0.1])
+        hump = {"sneaker": [0.60, 1.0, 1.0, 0.86, 0.50, 0.46, 0.42, 0.36, 0.24], "leather": [0.7, 1.0, 1.0, 0.80, 0.44, 0.38, 0.34, 0.28, 0.18]}.get(style, [0.7, 1.0, 1.0, 0.80, 0.44, 0.40, 0.36, 0.30, 0.20])
 
         def upper(P, zz=wz, w_=ww, hh=np.array(hump) * top, o=o, sg=sg):
             q = P - o
@@ -282,13 +309,33 @@ def shoes(g, style="sneaker", slot="shoes", sole="sole", lace="paper"):
             return np.maximum(np.maximum(np.abs(q[:, 0] - bend) - w, np.maximum(y - up, lo - y)), np.maximum(z0 - z, z - z1))
         up2 = lambda P: smax(upper(P), -slab(P) - 0.002, 0.004) if style != "x" else upper(P)
         lo, hi = V(o[0] - 0.09, -0.01, z0 - 0.02), V(o[0] + 0.09, top + heel + 0.02, z1 + 0.02)
-        g.add(upper, lo, hi, slot, "foot_" + n, 520, 0.0045, line=0.9)
-        g.add(slab, lo, V(hi[0], heel + thick + 0.015, hi[2]), sole, "foot_" + n, 340, 0.0042, line=0.9)
-        if style == "sneaker" and lace:
-            fr = (V(o[0], 0, 0), V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))
-            for i in range(4):
-                z = z0 + L * (0.40 + 0.085 * i)
-                g.seam(upper, [[-0.022 * H / 1.7, z], [0.022 * H / 1.7, z + 0.004]], 0.006 * H / 1.7, lace, "foot_" + n, 0.002, fr, step=0.008)
+        g.add(upper, lo, hi, slot, "foot_" + n, 700, 0.0042, line=0.9)
+        g.add(slab, lo, V(hi[0], heel + thick + 0.015, hi[2]), sole, "foot_" + n, 520, 0.0042, line=0.9)
+        down = (V(o[0], 0, 0), V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))
+        k = H / 1.7
+        if style == "sneaker":
+            # 胶边上一道色、鞋头的胶盖、鞋舌两边的襟、鞋带
+            for out in (1, -1):
+                side = (V(o[0], 0, 0), V(0, 0, 1), V(0, 1, 0), V(-out, 0, 0))
+                g.seam(slab, [[z0 + L * 0.10, thick * 0.62], [z0 + L * 0.88, thick * 0.62]], 0.0045 * k, stripe, "foot_" + n, 0.0012, side)
+                g.seam(upper, [[out * 0.026 * k, z0 + L * 0.34], [out * 0.024 * k, z0 + L * 0.66], [out * 0.012 * k, z0 + L * 0.735]], 0.0026 * k, "ink", "foot_" + n, 0.0016, down, step=0.008)
+            a = np.linspace(-1, 1, 9)
+            g.seam(upper, np.stack([a * 0.048 * k, z0 + L * (0.82 - 0.050 * a ** 2)], 1), 0.0028 * k, "ink", "foot_" + n, 0.0016, down, step=0.008)
+            if lace:
+                for i in range(4):
+                    z = z0 + L * (0.40 + 0.080 * i)
+                    g.seam(upper, [[-0.021 * k, z - 0.003], [0.021 * k, z + 0.004]], 0.0062 * k, lace, "foot_" + n, 0.0030, down, step=0.008)
+        if style == "leather":
+            # 横包头一道，鞋带三道
+            a = np.linspace(-1, 1, 9)
+            g.seam(upper, np.stack([a * 0.044 * k, z0 + L * (0.80 - 0.035 * a ** 2)], 1), 0.0026 * k, "ink", "foot_" + n, 0.0016, down, step=0.008)
+            for i in range(3):
+                z = z0 + L * (0.44 + 0.065 * i)
+                g.seam(upper, [[-0.016 * k, z], [0.016 * k, z]], 0.0036 * k, "ink", "foot_" + n, 0.0022, down, step=0.008)
+        if style == "cloth":
+            # 布鞋的松紧口
+            for out in (1, -1):
+                g.seam(upper, [[out * 0.030 * k, z0 + L * 0.40], [out * 0.010 * k, z0 + L * 0.56]], 0.0030 * k, "paper", "foot_" + n, 0.0016, down, step=0.008)
         if style == "mary":
             fr = (V(o[0], 0, 0), V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))
             z = z0 + L * 0.46
@@ -307,7 +354,14 @@ def socks(g, high=1.25, slot="socks", fat=1.06):
                 if y >= high]
         lf = b.leg(n, prof)
         p, q = b.J["an_" + n], b.J["kn_" + n]
-        g.add(lf, np.minimum(p, q) - 0.07, np.maximum(p, q) + 0.07, slot, "leg_" + n, 320, 0.005, line=0.85)
+        g.add(lf, np.minimum(p, q) - 0.07, np.maximum(p, q) + 0.07, slot, "leg_" + n, 420, 0.005, line=0.85)
+        # 袜口一圈，比袜筒厚，盖住和腿相接的边
+        r = float(np.interp(high, [q[0] for q in prof], [q[1] for q in prof])) + (0.13 if high < 1.3 else 0.05)
+        d = np.interp(high, [q[0] for q in prof], [q[2] for q in prof]), np.interp(high, [q[0] for q in prof], [q[3] for q in prof])
+        cuff = b.leg(n, [[high - 0.05, r * 0.98, *d], [high - 0.04, r + 0.03, *d], [high + 0.05, r + 0.03, *d], [high + 0.06, r * 0.98, *d]])
+        o, a = b.leg_axis(n)
+        c = o + a * (b.thigh + (high - 1) * b.shin)
+        g.add(cuff, c - 0.075, c + 0.075, slot, "leg_" + n, 260, 0.004, line=0.8)
 
 
 # ---------------------------------------------------------------- 零碎

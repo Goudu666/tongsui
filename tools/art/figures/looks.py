@@ -10,10 +10,10 @@ BROWN = dict(base="#3A2220", root="#1C1013", tip="#5C3429", glow="#80452F", shin
 
 LOOKS = {
     "mei_young": dict(hair=G.girl_young, wear=W.girl_young, shade=BROWN,
-                      pal=dict(top="#A8324A", trim="#96283F", inner="#EFE8DA", accent="#A8324A", bottom="#4A444E", shoes="#2A2226"),
+                      pal=dict(top="#A8324A", trim="#96283F", inner="#EFE8DA", accent="#A8324A", bottom="#4A444E", shoes="#2A2226", sole="#1C1719"),
                       weave=dict(top="wool", trim="wool", inner="knit", shoes="leather")),
     "qing_young": dict(hair=G.boy_young, wear=W.boy_young, shade=INK,
-                       pal=dict(top="#2B3047", trim="#333955", accent="#6F8A7C", inner="#EDE6D8", bottom="#5E7391", shoes="#D9D3C6"),
+                       pal=dict(top="#2B3047", trim="#333955", accent="#6F8A7C", inner="#EDE6D8", bottom="#5E7391", shoes="#DDD8CC", sole="#EFEBE2"),
                        weave=dict(top="wool", trim="wool", accent="knit", bottom="denim")),
 }
 

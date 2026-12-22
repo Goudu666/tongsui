@@ -11,6 +11,9 @@ uniform vec2 px = vec2(1.6, 6.0); // 屏幕上最细、最粗多少像素（1080
 uniform float body = 0.0;
 uniform float scale = 1.0;
 uniform vec2 sway = vec2(0.0);
+// 剪纸白边（只给两位主角）：墨线外头再套一圈纸色，整个推到人身后 back 米，暗处也不会糊进背景
+uniform float rim = 0.0;         // 纸边多宽（1080p 像素），0 是普通墨线
+uniform float back = 0.35;
 
 void vertex() {
 	float k = body > 0.5 ? UV2.x : scale;
@@ -25,9 +28,14 @@ void vertex() {
 	float unit = VIEWPORT_SIZE.y / 1080.0;
 	float w = clamp(width * per_m, px.x * unit, px.y * unit) * k;
 	w *= 1.0 + 0.45 * smoothstep(-0.2, 0.8, dot(dir, vec2(0.6, -0.8)));
+	if (rim > 0.0) {
+		k = max(k, 0.5);
+		w = clamp(width * per_m, px.x * unit, px.y * unit) + rim * unit;
+		grow = 1.0;
+		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, back, 0.0));
+		clip.z = far.z / far.w * clip.w;
+	}
 	clip.xy += dir * grow * w * 2.0 / VIEWPORT_SIZE * clip.w;
-	// 往后退一点点，贴着的片不会互相盖出黑块
-	clip.z += 0.0 * clip.w;
 	POSITION = k > 0.01 ? clip : vec4(0.0, 0.0, -2.0, 1.0);
 }
 

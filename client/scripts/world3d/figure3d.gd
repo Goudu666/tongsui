@@ -238,6 +238,13 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	if role != "qing" and role != "mei":
 		o.set_shader_parameter("width", 0.0045)  # 街坊的线细一档
 		o.set_shader_parameter("px", Vector2(1.2, 4.0))
+	else:
+		var cut := ShaderMaterial.new()
+		cut.shader = LINE
+		cut.set_shader_parameter("rim", 2.6)
+		cut.set_shader_parameter("body", 1.0 if body else 0.0)
+		cut.set_shader_parameter("col", Vector3(0.965, 0.945, 0.902))
+		o.next_pass = cut
 	return o
 
 
@@ -257,6 +264,8 @@ func _hair_mat(pal: Dictionary, shift := Vector3.ZERO) -> ShaderMaterial:
 	m.next_pass = _line_mat(false, 0.62)
 	_hair_mats.append(m)
 	_hair_mats.append(m.next_pass)
+	if m.next_pass.next_pass != null:
+		_hair_mats.append(m.next_pass.next_pass)
 	return m
 
 

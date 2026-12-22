@@ -1,5 +1,5 @@
 extends Control
-## 人物册的转台。透明背景上只放一个人、暖色主光、补光和发梢的蓝色轮廓光。
+## 人物册的转台。透明背景上只放一个人、一盏硬边主光。
 ## 复用地图上的 Figure，包括关节动画、衣物、眨眼和辫子的惯性。转的是整个人，不动灯和镜头。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -45,28 +45,26 @@ func _init() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color.TRANSPARENT
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#c0d4ff")
-	env.ambient_light_energy = 0.347
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.06
-	env.tonemap_white = 6.0
+	# 光的约定见 ink.gdshaderinc：环境光 = 影色，太阳 / PI = 主光色 - 影色。只要一盏灯，轮廓光在着色器里
+	var shade := Color("#8A7FA8")
+	var lit := Color("#FFFAF0")
+	env.ambient_light_color = shade
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_camera.environment = env
-	_light(Vector3(-36, 42, 0), Color("#fff1e4"), 1.31)
-	_light(Vector3(-12, -48, 0), Color("#c5d8ff"), 0.31)
-	_light(Vector3(-22, -129, 0), Color("#a8ddff"), 1.315)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-34, 38, 0)
+	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
+	sun.light_energy = 1.0
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 12.0
+	_view.add_child(sun)
 	_shade = Kit.blob_shadow(1.0, 0.63, 0.22)
 	_view.add_child(_shade)
 	_view.add_child(_props)
 	resized.connect(_resize)
 	visibility_changed.connect(_refresh)
-
-
-func _light(angles: Vector3, color: Color, energy: float) -> void:
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = angles
-	light.light_color = color
-	light.light_energy = energy
-	_view.add_child(light)
 
 
 func _ready() -> void:

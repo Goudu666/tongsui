@@ -3,7 +3,9 @@ shader_type spatial;
 // 画法：上眼线重、眼尾收尖，下眼线只有外侧一截；鼻子一笔，嘴一笔；影子是一整块。
 render_mode cull_back, diffuse_lambert;
 
-#include "res://shaders/3d/ink.gdshaderinc"
+#include "res://shaders/3d/set_light.gdshaderinc"
+
+uniform float shade_form = 0.6; // 站在影子里还留几成明暗
 
 uniform vec3 skin = vec3(0.98, 0.85, 0.76);
 uniform vec3 shade = vec3(0.80, 0.58, 0.56);     // 皮肤的暗面往这里偏（乘在环境光前）
@@ -209,13 +211,13 @@ void fragment() {
 void light() {
 	vec3 lc = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float sun = smoothstep(0.42, 0.58, ATTENUATION);
+		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
 		vec3 hx = normalize((VIEW_MATRIX * vec4(head_x, 0.0)).xyz);
 		vec3 hz = normalize((VIEW_MATRIX * vec4(head_z, 0.0)).xyz);
 		float across = dot(LIGHT, hx);
 		float ahead = dot(LIGHT, hz);
 		// 分界线自己画：颧骨往外鼓，眼窝往里收，到下巴收窄
-		float bulge = 0.10 * exp(-pow((at.y + 0.30) * 4.0, 2.0)) - 0.07 * exp(-pow((at.y - eye_h) * 6.0, 2.0)) - 0.16 * smoothstep(-0.55, -0.95, at.y);
+		float bulge = 0.10 * exp(-pow((at.y + 0.30) * 4.0, 2.0)) - 0.07 * exp(-pow((at.y - eye_h) * 6.0, 2.0)) - 0.16 * (1.0 - smoothstep(-0.95, -0.55, at.y));
 		float field = at.x * across * 1.05 + ahead * 0.80 + bulge * abs(across) - 0.14;
 		// 鼻梁挡住的那一小块三角
 		float s = -sign(across);
@@ -226,7 +228,9 @@ void light() {
 		lit *= (1.0 - dim) * sun;
 		DIFFUSE_LIGHT += lc * lit;
 	} else {
-		float a = ATTENUATION * smoothstep(-0.1, 0.1, dot(NORMAL, LIGHT));
-		DIFFUSE_LIGHT += lc * (0.45 * smoothstep(0.10, 0.12, a) + 0.55 * smoothstep(0.34, 0.37, a)) * (1.0 - 0.5 * dim);
+		// 脸上不用网点，边也只切一刀
+		float v = ATTENUATION * smoothstep(-0.5, 0.1, dot(NORMAL, LIGHT));
+		vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, c * 0.9 * smoothstep(0.196, 0.204, v) * (1.0 - 0.45 * dim));
 	}
 }

@@ -154,7 +154,7 @@ def qing_young():
     W.shoes(g, "leather")
     h = H.Hair(3)
     H.boy_messy(h)
-    return g, H.face("man", False, 0.92), h, {}, dict(pal=dict(QH, top="#2C2B3D", trim="#3D3C52", inner="#F6F1E6", accent="#0FA594", bottom="#4B5066", shoes="#24212C", leather="#5A3A30"))
+    return g, H.face("man", False, 0.92), h, {}, dict(pal=dict(QH, top="#383852", trim="#4C4C6A", inner="#F6F1E6", accent="#0FA594", bottom="#4B5066", shoes="#24212C", leather="#5A3A30"))
 
 
 @who("qing_middle")

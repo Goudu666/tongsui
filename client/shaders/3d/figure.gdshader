@@ -4,12 +4,13 @@ shader_type spatial;
 // 网格由 tools/art/figures 生成：UV = (颜色格, 窝)，UV2 = (描边粗细, 花样坐标)。
 render_mode cull_disabled, diffuse_lambert;
 
-#include "res://shaders/3d/ink.gdshaderinc"
+#include "res://shaders/3d/set_light.gdshaderinc"
 
 uniform vec3 pal[16];
 uniform float prop = 0.0;       // 手上的小东西：没有格子号，整件一个颜色
 uniform float dots = 1.0;       // 交界上的网点，近景人像可以关小
 uniform float dot_cell = 5.0;
+uniform float shade_form = 0.5; // 站在影子里还留几成明暗：不留就黑成一块，人看不见了
 uniform float edge_light = 1.0; // 迎光那边的一道亮边
 
 varying flat int slot;
@@ -49,7 +50,7 @@ void light() {
 	vec3 lw = vec3(dot(lc, vec3(0.4, 0.4, 0.2)));
 	float at = 0.10 + cave * 0.95;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float sun = smoothstep(0.42, 0.58, ATTENUATION);
+		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
 		float lit = ink_step(at, ndl);
 		// 交界往亮面里渗一条网点
 		float band = 1.0 - clamp((ndl - at) / 0.17, 0.0, 1.0);
@@ -66,9 +67,8 @@ void light() {
 			SPECULAR_LIGHT += lw * (slot == 9 ? vec3(0.55) : mix(ALBEDO, vec3(0.3), 0.25) * 0.75) * step(slot == 9 ? 0.86 : 0.965, s) * sun;
 		}
 	} else {
-		// 路灯、店里的灯：也切成硬边，两级
-		float a = ATTENUATION * smoothstep(0.02, 0.06, ndl);
-		float k = 0.45 * smoothstep(0.10, 0.12, a) + 0.55 * smoothstep(0.34, 0.37, a);
-		DIFFUSE_LIGHT += lc * k;
+		// 路灯、店里的灯：和场景同一套（set_light.gdshaderinc）。几盏灯只取最亮的，不叠
+		vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, c * 0.9 * smoothstep(0.196, 0.204, ATTENUATION * smoothstep(-0.12, 0.3, ndl)));
 	}
 }

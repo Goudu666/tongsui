@@ -3,7 +3,9 @@ shader_type spatial;
 // UV = (横过发束 -1~1, 顺着发束 0 根 ~ 1 梢)，UV2.x = 这一束的编号。
 render_mode cull_disabled, diffuse_lambert;
 
-#include "res://shaders/3d/ink.gdshaderinc"
+#include "res://shaders/3d/set_light.gdshaderinc"
+
+uniform float shade_form = 0.5; // 站在影子里还留几成明暗
 
 uniform vec3 base = vec3(0.12, 0.12, 0.17);
 uniform vec3 dark = vec3(0.078, 0.071, 0.102);
@@ -39,7 +41,7 @@ void light() {
 	vec3 lc = LIGHT_COLOR / PI;
 	float ndl = dot(NORMAL, LIGHT);
 	if (LIGHT_IS_DIRECTIONAL) {
-		float sun = smoothstep(0.42, 0.58, ATTENUATION);
+		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
 		float lit = ink_step(0.18, ndl);
 		DIFFUSE_LIGHT += lc * lit * sun;
 		// 亮片：沿头顶一圈，每束错开，中间宽两边尖
@@ -51,7 +53,7 @@ void light() {
 		float k = step(y, hi) * step(-hi * 0.25 - lo, y) * step(0.012, hi) * step(0.28, ndl) * step(0.2, dot(NORMAL, VIEW));
 		SPECULAR_LIGHT += vec3(dot(lc, vec3(0.4, 0.4, 0.2))) * 1.8 * shine * k * sun;
 	} else {
-		float a = ATTENUATION * smoothstep(0.05, 0.09, ndl);
-		DIFFUSE_LIGHT += lc * (0.45 * smoothstep(0.10, 0.12, a) + 0.55 * smoothstep(0.34, 0.37, a));
+		vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, c * 0.9 * smoothstep(0.196, 0.204, ATTENUATION * smoothstep(-0.12, 0.3, ndl)));
 	}
 }

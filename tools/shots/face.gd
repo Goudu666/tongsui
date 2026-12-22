@@ -75,7 +75,10 @@ func _run() -> void:
 		main.fx.era_cards(main.guide.intro_pages())
 		await _wait(1.6)
 		await _snap("intro")
-		main.fx._era_pages.clear()
+		for i in 3:
+			main.fx._close_era()
+			await _wait(1.6)
+			await _snap("intro_%d" % (i + 2))
 		main.fx.dismiss()
 		await _wait(0.9)
 		main.fx.era_cards([load("res://scripts/ui/era.gd").specs([{"kicker": "七十年代", "title": "知青下乡", "text": "红榜贴在街道办门口，念到名字的，第二天就去领棉大衣。", "hit": "你抬头找了三遍，没有你。", "color": main.P.QING}])])
@@ -113,6 +116,13 @@ func _run() -> void:
 			await process_frame
 		await _wait(0.9)
 		await _snap("chapter")
+		while main.fx.is_busy():
+			await process_frame
+		main.fx.chapter_card("第一章", "同一年", "城里两处人家，同一年添了孩子。", "● ○ ○ ○ ○ ○ ○", "", 2.4, "新去处 大杂院、楼下", 0, ["yard", "villa"])
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
+		await _snap("chapter_1")
 		await _wait(3.4)
 	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
 		if _wants(id):

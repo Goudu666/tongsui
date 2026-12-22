@@ -721,17 +721,6 @@ func _lamp_head(at: Vector3) -> OmniLight3D:
 	return lamps[-1][0]
 
 
-## 橱窗玻璃：透明（看得见里头的模特、书架；夜里店里的灯透出来），不投影
-func _mat(key: String) -> Material:
-	if key == "vitrine" and not _mats.has(key):
-		var m := StandardMaterial3D.new()
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(0.72, 0.88, 0.96, 0.14)
-		_mats[key] = m
-	return super._mat(key)
-
-
 ## 年代那一批里的字：跟着那一批开关
 func _label_in(parent: Node3D, text: String, at: Vector3, px: float, col: Color) -> Label3D:
 	var l := _label(text, at, px, col)

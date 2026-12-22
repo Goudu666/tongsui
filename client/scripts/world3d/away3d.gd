@@ -63,9 +63,9 @@ func _props() -> void:
 	prop("trash_bins", Vector3(6.5, 0, -1.3))
 	prop("bicycle", Vector3(13.0, 0, -1.0), 0.05)
 	prop("bicycle", Vector3(13.8, 0, -1.2), -0.05)
-	prop("crates", Vector3(17.4, 0, -1.0))
-	prop("scooter", Vector3(21.3, 0, -0.9), 3.2)
-	prop("vending", Vector3(24.2, 0, -1.4))
+	prop("crates", Vector3(18.05, 0, -1.9))
+	prop("scooter", Vector3(20.7, 0, -1.6), 2.6)
+	prop("vending", Vector3(26.95, 0, -1.9))
 	prop("trash_bins", Vector3(25.5, 0, -1.3))
 	prop("boxes", Vector3(33.4, 0, -1.2))
 	prop("trike", Vector3(36.6, 0, -1.1))
@@ -91,6 +91,8 @@ func _materials() -> void:
 		"office_glass": [8, "#22384e", "#000000", Vector2(1.0, 1.85), 0.06, 0.0, 0.0, 0.0, 0.0],
 		"far_tower_a": [6, "#7a8899", "#000000", Vector2.ONE, 0.9, 0.2, 0.15, 0.06, 0.0],
 		"far_tower_b": [6, "#5c6a7a", "#000000", Vector2.ONE, 0.92, 0.2, 0.15, 0.06, 0.0],
+		"roller": [5, "#9aa3ad", "#000000", Vector2(0.09, 0.09), 0.6, 0.6, 0.35, 0.05, 0.2],
+		"lobby_wall": [0, "#e9e1d2", "#000000", Vector2.ONE, 0.6, 0.0, 0.0, 0.0, 0.0],
 		"tarp": [0, "#ffffff", "#000000", Vector2.ONE, 0.92, 0.35, 0.25, 0.08, 0.0],
 		"poster": [0, "#ffffff", "#000000", Vector2.ONE, 0.65, 0.0, 0.0, 0.0, 0.0],
 		"bus_blue": [0, "#2f6aa6", "#000000", Vector2.ONE, 0.34, 0.0, 0.0, 0.0, 0.28],
@@ -319,20 +321,17 @@ func _market(x0: float, x1: float) -> void:
 	_stall_canopy(18.15, 20.0, Color("#3a9ab2"))
 	_stall_canopy(21.6, 23.5, Color("#e6a23c"))
 	_stall_canopy(23.55, 25.45, Color("#49a882"))
-	# 左侧小吃车
-	bx("steel_pale", 16.55, 17.85, 0.0, 0.92, -2.05, -1.25)
-	bx("neon_amber", 16.6, 17.8, 0.94, 1.38, -1.78, -1.72)
-	# 主角夜市摊位（market_stall = 21.5）
-	bx("steel_pale", 21.65, 23.35, 0.0, 0.95, -2.05, -1.22)
-	bx("shopglass", 21.72, 23.28, 0.95, 1.48, -1.55, -1.48)
-	bx("neon_amber", 21.72, 23.28, 1.46, 1.54, -1.58, -1.48)
-	# 竹蒸笼与塑料小矮凳
-	cyl("bamboo", Vector3(22.02, 0.95, -1.68), 0.16, 0.16, 0.34, 12)
-	cyl("bamboo", Vector3(22.42, 0.95, -1.68), 0.15, 0.15, 0.24, 12)
-	for sx: float in [21.9, 22.7]:
-		bx("poster", sx - 0.14, sx + 0.14, 0.32, 0.36, -0.95, -0.7, Color("#d94c4c") if sx < 22.2 else Color("#3c78c8"))
-		for lx: float in [-0.1, 0.1]:
-			bx("steel_pale", sx + lx - 0.014, sx + lx + 0.014, 0.0, 0.32, -0.92, -0.74)
+	# 四辆摊车，一家一个样；棚子前沿底下挂灯箱招牌
+	for c: Array in [[17.15, "cart_skewers", "烤 串", "neon_amber"], [19.05, "cart_fruit", "切水果", "neon_mint"], [22.55, "cart_noodles", "炒粉 炒面", "neon_amber"], [24.5, "cart_tea", "奶 茶", "neon_pink"]]:
+		var cx := float(c[0])
+		prop(str(c[1]), Vector3(cx, 0.0, -1.65))
+		bx("steel_dark", cx - 0.62, cx + 0.62, 1.86, 2.2, -0.66, -0.58)
+		bx(str(c[3]), cx - 0.58, cx + 0.58, 1.9, 2.16, -0.58, -0.57)
+		_label(str(c[2]), Vector3(cx, 2.03, -0.565), 0.0052, Color("#2a1c20"))
+	prop("gas_bottle", Vector3(23.5, 0.0, -1.95))
+	for t: Array in [[21.95, "#d94c4c"], [22.75, "#3c78c8"], [18.75, "#d94c4c"], [19.35, "#e6a23c"]]:  # 塑料矮凳
+		prop("stool", Vector3(float(t[0]), 0.0, -0.85), 0.0, 0.72)
+	_shop_backs()
 	# 认不全的现代竖向霓虹灯牌（几何抽象块 + 陌生单字感，呼应「招牌认不全」）
 	_neon_sign(Vector3(16.9, 4.9, -4.1), Vector3(0.75, 2.3, 0.18), "neon_cyan", "南\n港")
 	_neon_sign(Vector3(19.1, 5.4, -4.1), Vector3(0.68, 2.7, 0.18), "neon_pink", "夜\n酒")
@@ -354,6 +353,29 @@ func _market(x0: float, x1: float) -> void:
 	_add_lamp(Vector3(20.8, 2.75, -2.6), Color(1.0, 0.56, 0.74), 5.5, 1.15)
 	_add_lamp(Vector3(22.1, 2.75, -1.2), Color(1.0, 0.76, 0.46), 6.5, 1.65, 0.2)
 	_add_lamp(Vector3(24.4, 2.85, -1.25), Color(0.7, 0.96, 0.9), 5.8, 1.2)
+
+
+## 摊子后头那两栋楼的底层：拉下来的卷帘门、还亮着的小门脸、墙上的外机和小广告
+func _shop_backs() -> void:
+	var z := -4.4
+	for seg: Array in [[16.15, "shut"], [17.45, "open"], [18.75, "shut"], [21.75, "open"], [23.05, "shut"], [24.35, "open"]]:
+		var x := float(seg[0])
+		bx("steel_dark", x, x + 1.2, 0.0, 2.75, z, z + 0.05)
+		if seg[1] == "shut":
+			bx("roller", x + 0.06, x + 1.14, 0.0, 2.3, z + 0.05, z + 0.08)
+			for k in 3:
+				bx("poster", x + 0.2 + k * 0.28, x + 0.4 + k * 0.28, 0.9 + 0.16 * (k % 2), 1.18 + 0.16 * (k % 2), z + 0.085, z + 0.09, [Color("#f1e6c4"), Color("#f3b8b0"), Color("#cfe3e8")][k])
+		else:
+			bx("post_win", x + 0.08, x + 1.12, 0.5, 2.3, z + 0.05, z + 0.06)
+			bx("bench_wood", x + 0.06, x + 1.14, 0.0, 0.5, z + 0.05, z + 0.1)
+			for sh in 3:
+				bx("steel_dark", x + 0.08, x + 1.12, 0.92 + sh * 0.42, 0.95 + sh * 0.42, z + 0.06, z + 0.16)
+				for b in 7:
+					var h := _deco.randf_range(0.14, 0.26)
+					bx("poster", x + 0.13 + b * 0.14, x + 0.22 + b * 0.14, 0.95 + sh * 0.42, 0.95 + sh * 0.42 + h, z + 0.07, z + 0.14, [Color("#c94c48"), Color("#3a8a7c"), Color("#e0a52a"), Color("#4c6fa0"), Color("#efe6d2")][(b + sh * 2) % 5])
+		bx("poster", x + 0.04, x + 1.16, 2.36, 2.7, z + 0.05, z + 0.08, [Color("#3a6f86"), Color("#b8483e"), Color("#4a7a55")][int(x) % 3])
+	prop("aircon_out", Vector3(20.0, 2.9, z + 0.02), 0.0, 0.9)
+	prop("aircon_out", Vector3(23.2, 2.9, z + 0.02), 0.0, 0.9)
 
 
 func _stall_canopy(x0: float, x1: float, col: Color) -> void:
@@ -384,7 +406,10 @@ func _worksite(x0: float, x1: float) -> void:
 	var ox1 := 33.55
 	var oz := -3.6
 	var oh := 17.5
-	bx("office_wall", ox0, ox1, 0.0, oh, oz - 6.6, oz)
+	bx("office_wall", ox0, ox1, 3.2, oh, oz - 6.6, oz)
+	bx("office_wall", ox0, ox0 + 0.45, 0.0, 3.2, oz - 6.6, oz)
+	bx("office_wall", ox1 - 0.45, ox1, 0.0, 3.2, oz - 6.6, oz)
+	_lobby(ox0 + 0.45, ox1 - 0.45, oz)
 	# 整齐竖向银灰窗棂与反光玻璃格子
 	var mx := ox0 + 0.35
 	while mx < ox1 - 0.3:
@@ -399,8 +424,6 @@ func _worksite(x0: float, x1: float) -> void:
 			gx += 1.15
 	bx("steel_dark", ox0 - 0.06, ox1 + 0.06, oh, oh + 0.55, oz - 6.65, oz + 0.12)
 	# 门厅玻璃大门与悬挑雨棚（away_work = 29.9）
-	bx("office_glass", 28.15, 31.65, 0.0, 2.85, oz - 0.02, oz + 0.06)
-	bx("post_win", 28.75, 31.05, 0.05, 2.65, oz - 0.08, oz - 0.02)
 	bx("steel_dark", 27.4, 32.4, 3.16, 3.38, oz, -0.45)
 	bx("shopglass", 27.55, 32.25, 3.12, 3.16, oz, -0.52)
 	for sx: float in [27.85, 31.95]:
@@ -416,6 +439,41 @@ func _worksite(x0: float, x1: float) -> void:
 # ======================================================================
 # 邮局（34.0..40.0）：整座外地城最暖的一点——暖灯照亮的经典绿色大信筒
 # ======================================================================
+
+## 写字楼的大堂：隔着玻璃看得见里头——前台、公司名牌的墙、电梯、刷卡的闸机、两盆绿植
+func _lobby(x0: float, x1: float, z: float) -> void:
+	_dry(Vector3(x0, -0.05, z - 3.2), Vector3(x1, 3.2, z))
+	bx("mod_tile", x0, x1, -0.02, 0.02, z - 3.2, z)
+	bx("lobby_wall", x0, x1, 0.0, 3.2, z - 3.3, z - 3.2)
+	bx("bench_wood", 28.7, 31.1, 0.0, 2.7, z - 3.2, z - 3.12)
+	for k in 8:  # 名牌：一行行小铜条
+		bx("brass", 29.0 + (k % 2) * 0.95, 29.0 + (k % 2) * 0.95 + (0.62 if k % 3 else 0.78), 1.6 + (k / 2) * 0.22, 1.67 + (k / 2) * 0.22, z - 3.12, z - 3.1)
+	# 前台
+	bx("lobby_wall", 29.0, 30.8, 0.0, 1.02, z - 2.5, z - 2.0)
+	bx("steel_dark", 28.92, 30.88, 1.02, 1.08, z - 2.56, z - 1.94)
+	bx("bulb_warm", 29.05, 30.75, 0.1, 0.14, z - 2.0, z - 1.98)
+	bx("steel_dark", 29.3, 29.75, 1.12, 1.42, z - 2.3, z - 2.27)
+	prop("flowers_table", Vector3(28.45, 0.0, z - 2.7), 0.0, 0.9)
+	prop("monstera", Vector3(27.2, 0.0, z - 1.3), 0.0, 1.15)
+	prop("monstera", Vector3(32.6, 0.0, z - 1.3), 0.5, 1.15)
+	# 电梯两扇
+	for ex: float in [27.1, 31.6]:
+		bx("steel_pale", ex, ex + 1.1, 0.0, 2.25, z - 3.2, z - 3.13)
+		bx("steel_dark", ex + 0.54, ex + 0.56, 0.0, 2.2, z - 3.13, z - 3.12)
+		bx("neon_amber", ex + 0.42, ex + 0.68, 2.34, 2.44, z - 3.18, z - 3.12)
+	# 闸机
+	for k in 4:
+		var gx := 28.6 + k * 0.85
+		bx("steel_pale", gx, gx + 0.2, 0.0, 0.95, z - 1.35, z - 0.6)
+		bx("neon_mint", gx + 0.05, gx + 0.15, 0.95, 0.965, z - 0.85, z - 0.68)
+	# 玻璃和框
+	bx("vitrine", x0, x1, 0.0, 3.16, z - 0.02, z)
+	for k in 7:
+		var fx := x0 + (x1 - x0) * k / 6.0
+		bx("steel_dark", fx - 0.03, fx + 0.03, 0.0, 3.2, z - 0.03, z + 0.05)
+	bx("steel_dark", x0, x1, 2.5, 2.56, z - 0.03, z + 0.05)
+	_shop_light(Vector3(29.9, 2.8, z - 1.6), 1.0)
+
 
 func _post(x0: float, x1: float) -> void:
 	bx("mod_tile", x0, x1 + 6.0, -0.08, 0.008, -10.0, -0.35)

@@ -32,12 +32,12 @@ const BUILDERS := {
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
 const SET_TINT := {
-	"building": "#5a5a8c",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
+	"building": "#6e6476",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
-	"rental": "#5e5c82",     # 出租屋：灰靛
-	"newhome": "#77708f",    # 新家：淡藕灰
+	"rental": "#7a6a72",     # 出租屋：旧墙的暖灰
+	"newhome": "#8f7f78",    # 新家：暖灰，屋里的白墙互相照着，暗的那面也是暖的
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
@@ -508,7 +508,7 @@ func _apply_time() -> void:
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
 	elif scene_id in SLANT_SETS:
-		lift = 0.27
+		lift = 0.35
 	elif scene_id in CLASS_SETS:
 		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档

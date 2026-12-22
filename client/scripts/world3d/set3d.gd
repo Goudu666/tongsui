@@ -101,6 +101,13 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _mat(key: String) -> Material:
 	if _mats.has(key):
 		return _mats[key]
+	if key == "vitrine":  # 看得见里头的玻璃（橱窗、站棚、大堂）：透明，不投影，不描边（NO_HULL）
+		var g := StandardMaterial3D.new()
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		g.albedo_color = Color(0.72, 0.88, 0.96, 0.14)
+		_mats[key] = g
+		return g
 	var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
 	var m := ShaderMaterial.new()
 	m.shader = SURF
@@ -324,7 +331,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		mi.mesh = st.commit()
 		mi.material_override = _mat(key)
 		mi.name = key
-		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "lamp", "paper", "tuft", "mark"]:
+		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}

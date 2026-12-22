@@ -71,6 +71,7 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 | --- | --- |
 | 客厅 | `sofa` `sofa_old` `coffee_table` `tv_stand` `tv_old` `floor_lamp` `rug` `bookshelf` `shoe_rack` `coat_hooks`* `wall_frames`* `wall_clock`* `aircon`* `curtain_l`* `curtain_warm`* `curtain_mint`* `kid_toys` |
 | 植物 | `monstera` `snake_plant` `pothos` `pots_row` `pot_flower` `bloom_pink` `bloom_gold` `bloom_white` `bloom_violet` |
+| 夜市 | `cart_skewers`（烤串） `cart_noodles`（炒粉） `cart_fruit`（切水果） `cart_tea`（奶茶）：宽 1.7 米的摊车，招牌的字在场景里写 |
 | 菜摊 | `tray_tomato` `tray_cucumber` `tray_corn` `tray_eggplant` `tray_orange` `tray_greens` `tray_pepper` `tray_potato`（一屉宽 0.62 米，往镜头斜） `basket_apple` `basket_scallion` `cabbage_table` `cabbage_pile` |
 | 厨房、洗衣 | `fridge` `fridge_old` `washer` `rack_dishes` `wall_kitchen`* `stockpot` `gas_bottle` `laundry_rack` `bucket_mop` `water_heater`* |
 | 出租屋 | `clothes_rack` `suitcase` `boxes` `guitar` `noodle_boxes` `poster_a`* `poster_b`* `fairy_lights`* `fan_stand` `desk_stuff` |

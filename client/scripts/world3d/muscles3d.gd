@@ -30,6 +30,7 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
 const NEAR := 0.42
+const SINK := 0.0030       ## 闭严时眼珠往后退多少（米）
 const REST := 0.07         ## 松着的脸嘴角也带一点点力，不是耷拉着的
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
@@ -37,6 +38,7 @@ var shapes: Array = []     ## [网格, {形态键名: 序号}]
 var lid: Dictionary = LID  ## 这张脸的眼皮账
 var turn := 1.0           ## 眼珠转角打几折
 var grin := 1.0            ## 嘴角的键打几折
+var _shut := 0.0           ## 这一帧眼睛闭上几分
 var awake := 0.0           ## 醒着时上眼皮平白提多少：捏小了的眼睛靠它睁到这个岁数该有的大小
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
@@ -162,6 +164,11 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v)
 
 
+## 闭眼时眼珠往眼窝里缩多少米：真人眨眼眼珠也往后退一两毫米；不退的话，眼睛大的孩子一闭眼，角膜会从眼皮里顶出来
+func eye_back() -> float:
+	return SINK * smoothstep(0.35, 0.9, _shut)
+
+
 ## 一只眼珠转多少（关节的旋转）。side：本人左眼 1，右眼 -1
 func eye_turn(side: float) -> Vector3:
 	return Vector3(-eyes.y, eyes.x - toe * side * turn, 0.0)
@@ -171,6 +178,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
 	eyes = (Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) + _jit) * turn
 	blink = minf(1.0, blink / 0.8)            # 闭眼唱歌、陶醉的时候要闭就闭严，留一道白缝像翻白眼
+	_shut = blink
 	var down := maxf(0.0, -look.y) * 0.62     # 上眼皮跟到六成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松

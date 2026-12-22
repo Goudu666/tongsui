@@ -78,6 +78,7 @@ const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
+var _eye_at := {}              ## 两只眼珠睁着时在哪
 var _upright: Variant = null  ## 上身没探出去之前，腰的朝向
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
@@ -570,6 +571,9 @@ func _face(delta: float, p: Dictionary) -> void:
 		for n: String in ["eye_l", "eye_r"]:
 			if j.has(n):
 				(j[n] as Node3D).rotation = muscles.eye_turn(1.0 if n == "eye_l" else -1.0)
+				if not _eye_at.has(n):
+					_eye_at[n] = (j[n] as Node3D).position
+				(j[n] as Node3D).position = (_eye_at[n] as Vector3) - Vector3(0, 0, muscles.eye_back())
 	if face_mat == null:
 		return
 	face_mat.set_shader_parameter("look", _look)

@@ -6,9 +6,9 @@ extends SceneTree
 ## 走路时人真的往前走。一个 job 里用逗号隔开几个人就一起拍。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
-const EMOTES := ["joy", "sad", "five", "shy", "wave"]
+const EMOTES := ["joy", "sad", "five", "shy", "wave", "laugh", "mad"]
 const Mannequin := preload("mannequin.gd")
-var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": ""}
+var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": "", "skit": ""}
 var vp: SubViewport
 var cam: Camera3D
 var bag: Array = []
@@ -88,14 +88,14 @@ func _person(who: String, act: String) -> Node3D:
 	f.set_process(false)
 	Mannequin.dress(f)
 	seed(7)
-	if act == "walk":
-		f.walking = true
+	if act in ["walk", "skit"]:
+		f.walking = act == "walk"
 		f.set_meta("stride", f._stride_len() * 100.0 / 1.3)   # 游戏里小人放大 1.3 倍，步子跟着缩回来
 	elif act == "sleep":
 		f.asleep = true
 	elif act in EMOTES:
 		f.emote = act
-	elif act != "idle":
+	elif not act in ["idle", "skit"]:
 		f.loop = act
 	for kv in str(opt.get("place", "")).split(",", false):
 		f.place[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))   # --place=seat:0.44,table:0.73,edge:0.24
@@ -128,6 +128,7 @@ func _shoot(path: String) -> void:
 func _run() -> void:
 	if opt.dir != "":
 		Figure.dir_path = str(opt.dir).path_join("")
+	await process_frame   # 树还没就绪就把人放进去，set_process(false) 会被就绪那一下冲掉，人自己又走一遍时间，录出来快好几倍
 	_world()
 	var film := int(opt.film)
 	for job in str(opt.jobs).split(";", false):
@@ -169,6 +170,27 @@ func _reach(act: String, who: String, label: String) -> void:
 			var fd: Vector3 = f._rel(hand).basis * Vector3.DOWN
 			wrist = maxf(wrist, rad_to_deg(fd.angle_to(f._pose["ik_fd_" + n])))
 	print("%-28s 左手差 %4.0f mm（%4.1f 秒） 右手差 %4.0f mm（%4.1f 秒） 手指朝向最多偏 %3.0f 度" % [label, worst.l, when.l, worst.r, when.r, wrist])
+
+
+## 一出连着的短戏：--skit="walk:1.6,idle:2,turn:1,wave:1.4,…"，job 写 skit@谁。turn 是换个方向站着；看的是动作和动作之间接得顺不顺
+func _cue(f: Node3D, t: float) -> void:
+	var at := 0.0
+	var what := "idle"
+	var turns := 0
+	var skit := str(opt.skit).split(",", false)
+	for i in skit.size():
+		if t < at:
+			break
+		what = skit[i].get_slice(":", 0)
+		turns += int(what == "turn")
+		at += float(skit[i].get_slice(":", 1))
+	f.dir = -1 if turns % 2 == 1 else 1
+	f.walking = what == "walk"
+	var e := what if what in EMOTES else ""
+	if f.emote != e:
+		f.emote_t = 0.0
+	f.emote = e
+	f.loop = "" if what in EMOTES or what in ["walk", "idle", "turn"] else what
 
 
 func _strip(act: String, who: String, label: String) -> void:
@@ -226,11 +248,13 @@ func _film(act: String, who: Array, label: String, fps: int) -> void:
 		_aim(span, span * 0.5 - tall * 0.09, x * 0.5)
 	for i in int(secs * fps):
 		for f in figs:
-			if act == "walk":
+			if act == "skit":
+				_cue(f, float(i) / fps)
+			if f.walking:
 				var step: float = 1.0 / fps * 0.9 * f.speed
-				f.position.x += step
+				f.position.x += step * f.dir
 				f.phase = fmod(f.phase + step / f._stride_len(), 1.0)
 				if f == figs[figs.size() / 2]:
-					cam.position.x += step   # 镜头跟着走
+					cam.position.x += step * f.dir   # 镜头跟着走
 			f.animate(1.0 / fps)
 		await _shoot("%s/%04d.jpg" % [dir, i])

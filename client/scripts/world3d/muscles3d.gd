@@ -52,6 +52,8 @@ var _sent: Dictionary = {} ## 上回真写到网格上的
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
+var _smirk := 0.0          ## 只挑一边：正的是左边嘴角、右边眉毛（交叉着才俏皮），负的反过来
+var _puff := 0.0           ## 鼓腮
 var _happy := 0.0          ## 笑得眯成一条缝：几分
 
 
@@ -151,6 +153,8 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		_jit_to = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.008, 0.024) * Vector2(1.0, 0.6)
 	_jit = _jit.lerp(_jit_to, 1.0 - exp(-delta / 0.012))
 	toe = lerpf(toe, atan(HALF_IPD / lerpf(FAR, NEAR, smoothstep(0.25, 0.8, -look.y))), 1.0 - exp(-delta / 0.12))
+	_smirk = lerpf(_smirk, clampf(float(p.get("smirk", 0.0)), -1.0, 1.0), 1.0 - exp(-delta / 0.12))
+	_puff = lerpf(_puff, clampf(float(p.get("puff", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.10))
 	_happy = lerpf(_happy, clampf(float(p.get("happy", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.16))
 	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
@@ -193,14 +197,15 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 	out.mouthShrugLower = float(a.au17)
 	out.mouthShrugUpper = float(a.au17) * 0.6     # 下唇顶上来，上唇得让，不然两片嘴唇穿在一起
 	out.mouthClose = 0.0
-	out.cheekPuff = 0.0
+	out.cheekPuff = _puff
 	for i in 2:
 		var s: String = SIDES[i]
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + _lean * side               # 这半边脸劲儿多大
 		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 1.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
+		corner = clampf(corner + 0.55 * maxf(0.0, _smirk * side) - 0.25 * maxf(0.0, -_smirk * side), 0.0, 1.0)
 		var cheek := clampf(float(a.au6) * g, 0.0, 1.0)
-		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise, 0.0, 1.0)
+		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise + 0.55 * maxf(0.0, -_smirk * side), 0.0, 1.0)
 		out["browDown" + s] = clampf(float(a.au4) * g + thought * (0.5 + 2.0 * _lean * side), 0.0, 1.0)
 		# 眼皮按「眼裂还剩几成」算，不是几个键各写各的：往下看上眼皮跟着垂，笑起来下眼皮被脸颊顶上来，
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上

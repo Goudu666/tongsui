@@ -4,6 +4,7 @@ extends SceneTree
 ## 表情写成姿势里那几个数（smile、open、brow_up……），再加 look（看哪）、lid（眼皮合几分）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Mannequin := preload("mannequin.gd")
 const FACES := [
 	["松着", {}], ["浅笑", {"smile": 0.35}], ["真笑", {"smile": 0.8, "squint": 0.1}], ["大笑", {"smile": 1.0, "open": 0.75, "brow_up": 0.3}],
 	["难过", {"smile": -0.8, "brow_up": 0.6, "look": Vector2(0.1, -0.5)}], ["要哭", {"smile": -1.0, "brow_up": 0.9, "brow_knit": 0.5, "open": 0.2}], ["惊讶", {"wide": 0.8, "brow_up": 1.0, "open": 0.5}], ["生气", {"brow_knit": 1.0, "wide": 0.25, "squint": 0.3, "smile": -0.25}],
@@ -53,11 +54,7 @@ func _run() -> void:
 	f.build(who[0], who[1])
 	await process_frame   # 进了树引擎会把 _process 打开，等它打开了再关
 	f.set_process(false)
-	var bare: MeshInstance3D = f._skel.get_node_or_null("skin")
-	if bare != null and f._skel.get_node_or_null("cloth") == null:
-		var grey := StandardMaterial3D.new()
-		grey.albedo_color = Color("#8b8f98")
-		bare.material_override = grey
+	Mannequin.dress(f)
 	# 身子摆正不动，只看脸
 	for b in f._bones:
 		(b as Node3D).rotation = Vector3.ZERO

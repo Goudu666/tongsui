@@ -62,7 +62,19 @@
 | 眨眼像关灯 | 眨眼的不对称 | 0.075 秒合上，0.24 秒睁开，越睁越慢 |
 | 眼珠匀速转 | 扫视（saccade） | 盯一处停一两秒，再一下跳到别处；跳得远会带一次眨眼 |
 | 左右脸一模一样 | 不对称 | 两边劲儿差一成 |
+| 一笑一低头就闭眼 | 眼裂高度（palpebral fissure） | 眼皮按「缝还剩几成」算账：往下看、脸颊顶、眯眼各占几成先扣掉，剩下的才归眨眼；醒着至少留三成四。各键占几成在底模上量，写在 `muscles3d.gd` 的 `LID` |
+| 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
 | 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
+
+## 半写实底模怎么接
+
+底模是 MakeHuman 的人体（CC0），`json` 里写着 `human`。它和旧模型的骨架名字一样，多了眼球和五根手指，但绑定姿势里胳膊、腿是斜着垂的，旧模型是笔直垂的。
+
+- `rig3d.gd` 先把每根骨头掰成笔直（所有动作都按这副骨架写），再给每根骨头记一个「斜了多少」；写回骨架时乘回去，网格就不会被扭。动作不用为新底模改一个字。
+- `figure3d.gd` 的 `_assemble_human` 建人，`_human_mats` 给材质。表情键、眼球每帧由 `muscles3d.gd` 喂。
+- 换底模以后要重新量的只有 `LID`（眼皮）和 `HAND_AT`（手上哪一点去够东西）。
+
+还没穿衣服的底模，拍图工具会把身子换成圆柱拼的人台（`tools/shots/mannequin.gd`）。
 
 ## 一条命令看动作
 
@@ -71,6 +83,8 @@
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- \
   --out=/tmp/m --cols=6 --step=0.2 --jobs="eat@qing:young" --place=seat:0.34,table:0.72,edge:0.17
 # 手离该落的地方差多少毫米：加 --reach；录连续帧：加 --film=24 --secs=4
+# 表情近景，十六种一张图：
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young --dir=模型目录
 # 进游戏录：
 xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720 -s res://../tools/shots/scene3d.gd -- \
   --scene=street --shots=shots.json --film=15 --out=/tmp/v

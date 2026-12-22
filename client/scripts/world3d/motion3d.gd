@@ -1695,7 +1695,8 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 	var nib := pad + rot * (Vector3((0.030 - 0.070 * x) * H, 0.022 * H, -0.006 * H)) + rot * Vector3(jot.x, jot.z, 0.0)
 	nib = nib.lerp(_on_head(Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
 	var grip := nib + (rot * Vector3(0.0, 0.0, -1.0) * 0.040 + Vector3(-0.012, 0.014, -0.012)) * H * (1.0 - think * 0.5)
-	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68), Vector3(0.70, -0.55, -0.25), Vector3(-1.0, -0.7, -0.4), "pinch", "pinch")
+	# 写的时候手指朝下、朝前；想的时候手抬到下巴底下，手指朝上
+	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68).lerp(Vector3(0.42, 0.88, 0.05), think), Vector3(0.70, -0.55, -0.25).lerp(Vector3(0.55, 0.0, -0.85), think), Vector3(-1.0, -0.7, -0.4).lerp(Vector3(-0.6, -1.0, 0.15), think), "pinch", "pinch")
 	p.prop = "pad"
 	p.prop_at = pad
 	p.pen_at = grip

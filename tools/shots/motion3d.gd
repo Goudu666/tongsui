@@ -7,6 +7,7 @@ extends SceneTree
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const EMOTES := ["joy", "sad", "five", "shy", "wave"]
+const Mannequin := preload("mannequin.gd")
 var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": ""}
 var vp: SubViewport
 var cam: Camera3D
@@ -85,10 +86,7 @@ func _person(who: String, act: String) -> Node3D:
 	else:
 		f.build(w[0], w[1])
 	f.set_process(false)
-	# 新底模还没穿衣服的时候，身子一律涂成灰的人台；看动作够用
-	var bare: MeshInstance3D = f._skel.get_node_or_null("skin")
-	if bare != null and f._skel.get_node_or_null("cloth") == null:
-		bare.material_override = _flat(Color("#8b8f98"))
+	Mannequin.dress(f)
 	seed(7)
 	if act == "walk":
 		f.walking = true

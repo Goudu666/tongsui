@@ -117,6 +117,8 @@ func _build_viewports(mobile: bool) -> void:
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_8X if quality == "keyart" else (Viewport.MSAA_2X if mobile else Viewport.MSAA_4X)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if quality != "keyart":
+		vp.mesh_lod_threshold = Stage3D.lod_px()
 	soft_vp.add_child(vp)
 	var down := TextureRect.new()
 	down.texture = vp.get_texture()

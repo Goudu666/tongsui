@@ -13,12 +13,14 @@ extends SceneTree
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
 ## --dir=：人物模型从这个目录读（刚捏好、还没进仓库的）。
+## --lod=：减面阈值（像素），和游戏里的比着看。--tex：列出舞台上的贴图各占多少显存。
 ## --perf：每张多量 60 帧，3D 和 2D 各一遍，打 PERF 行（llvmpipe 只看相对值、draw call）。--2d：拍 2D 版对照。
 var out := "/tmp/s3d"
 var scene_id := "street"
 var shots_path := ""
 var only: Array = []
 var hud := false
+var lod := 0.0  ## 减面阈值，0 是照游戏的
 var perf := false
 var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
@@ -34,6 +36,7 @@ func _initialize() -> void:
 		elif a.begins_with("--shots="): shots_path = a.trim_prefix("--shots=")
 		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
 		elif a == "--hud": hud = true
+		elif a.begins_with("--lod="): lod = float(a.trim_prefix("--lod="))
 		elif a == "--perf": perf = true
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
 		elif a == "--2d": flat = true
@@ -212,6 +215,8 @@ func _run() -> void:
 					c.visible = false
 		var clean := bool(s.get("clean", false))
 		me.visible = not clean
+		if w.stage3d != null and lod > 0.0:
+			w.stage3d.vp.mesh_lod_threshold = lod
 		if w.stage3d != null:
 			w.stage3d.layer = 100 if clean or bool(s.get("bare", false)) else -1  # 3D 那层提到最上面，盖住 2D 的字
 		w._frame_camera(sc)  # 楼里换了层，镜头当场就位
@@ -229,6 +234,8 @@ func _run() -> void:
 		img.save_png("%s/%s.png" % [out, s.name])
 		var info := RenderingServer.get_rendering_info
 		print("%s：%d 面，%d 次绘制，贴图 %d MB" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576])
+		if "--tex" in OS.get_cmdline_user_args():  # 贴图账：谁最占显存
+			_ledger(w.stage3d)
 		print("shot ", s.name, " 3d=", w.stage3d.active())
 		if perf:
 			for on in [true, false]:
@@ -249,3 +256,34 @@ func _run() -> void:
 			Stage3D.set_mode("off" if flat else "on", false)
 			w.reapply_3d()
 	quit()
+
+
+## 舞台上的材质用到的贴图，按显存从大到小
+func _ledger(stage: Node) -> void:
+	var bytes := {}
+	var mats: Array = []
+	for n: Node in stage.find_children("*", "", true, false):
+		if n is MeshInstance3D and n.mesh != null:
+			for i: int in n.mesh.get_surface_count():
+				mats.append(n.get_active_material(i))
+		elif n is MultiMeshInstance3D:
+			mats.append(n.material_override)
+	var seen := {}
+	while not mats.is_empty():
+		var m: Material = mats.pop_back()
+		if m == null or seen.has(m):
+			continue
+		seen[m] = true
+		mats.append(m.next_pass)
+		if m is ShaderMaterial:
+			for u: Dictionary in m.shader.get_shader_uniform_list():
+				var t: Variant = m.get_shader_parameter(u.name)
+				if t is Texture2D and t.get_image() != null:
+					bytes[t.resource_path] = t.get_image().get_data_size()
+	var names := bytes.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return bytes[a] > bytes[b])
+	var sum := 0
+	for k: String in names:
+		sum += bytes[k]
+		print("tex %.1f MB %s" % [bytes[k] / 1048576.0, k])
+	print("tex 合计 %.0f MB，%d 张" % [sum / 1048576.0, names.size()])

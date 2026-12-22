@@ -1010,7 +1010,7 @@ func _walk_style(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 	var eye := _beat(u, 3.6, 3.7, 5.2, 5.3)
 	var head := _beat(u, 3.72, 4.0, 5.25, 5.6)
 	if _girl():
-		_add(p, "chest", Vector3(-0.05, 0, 0))
+		_add(p, "chest", Vector3(-0.03, 0, 0))
 		_add(p, "neck", Vector3(-0.02, 0, -roll * 0.25))
 		_add(p, "head", Vector3(-0.03 - 0.025 * beat, -face_dir * 0.28 * head, -roll * 0.55 - 0.07 * face_dir * head))
 		for n: String in ["l", "r"]:
@@ -1048,7 +1048,7 @@ func _walk_age(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 			_add(p, "head", Vector3(-0.05 - 0.060 * beat, -face_dir * 0.34 * head, -roll * 0.7 - 0.08 * face_dir * head))
 			if girl:
 				# 企鹅手：胳膊往下伸、手掌往外翘
-				_add(p, "chest", Vector3(-0.08, 0, 0))
+				_add(p, "chest", Vector3(-0.04, 0, 0))
 				for n: String in ["l", "r"]:
 					var sg := 1.0 if n == "l" else -1.0
 					var ai := a + (0.0 if n == "l" else PI)
@@ -1327,7 +1327,7 @@ func _gait() -> Dictionary:
 	if _styled():
 		if girl:
 			# 阿蘅：步子轻、弹，胯摆得开，胳膊甩得高，上身立着
-			g.merge({"roll": 0.125, "pyaw": 0.21, "shoulder": 0.15, "arm": 0.52, "arm_out": 0.13, "arm_back": 0.13, "el0": 0.34, "el1": 0.50, "lean": 0.035, "sway": 0.013, "width": 0.05, "ahead": 0.030}, true)
+			g.merge({"roll": 0.125, "pyaw": 0.21, "shoulder": 0.15, "arm": 0.52, "arm_out": 0.13, "arm_back": 0.13, "el0": 0.34, "el1": 0.50, "lean": 0.15, "sway": 0.013, "width": 0.05, "ahead": 0.030}, true)
 		else:
 			# 小满：两手插兜，肩膀一边一下地晃，背松着
 			g.merge({"roll": 0.062, "pyaw": 0.15, "shoulder": 0.20, "lean": 0.03, "sway": 0.014, "width": 0.80, "toe_out": 0.20, "arms": "pockets"}, true)

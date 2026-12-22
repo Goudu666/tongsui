@@ -63,6 +63,7 @@ var look_partner := 0.0    ## 眼神/头部轻轻偏向对门（-1.0 ~ 1.0，默
 var place: Dictionary = {}
 var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着左右走。走去座位那几步要用
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
+var duo_t := -1.0             ## 两个人挨着、手上都有活，已经多久了；两边同一个钟，对得上眼（stage3d 喂）。负数 = 没在一块儿
 
 var _vel: Dictionary = {}  ## 弹簧现在的速度，键和 _pose 一样
 var _state := ""           ## 走 / 哪套动作 / 哪种情绪：换了就重新起一次过渡
@@ -83,6 +84,7 @@ var _upright: Variant = null  ## 上身没探出去之前，腰的朝向
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
+const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
 var _acting: RefCounted = null   ## 主角青年时一套一套的表演（acting3d.gd）
 var _crisp := false              ## 这会儿演的是定好了时间的关键姿势，弹簧跟紧，别把节奏抹平
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
@@ -882,7 +884,7 @@ func _act(p: Dictionary, what: String, t: float, face_dir: int) -> void:
 
 func _actor() -> Acting:
 	if _acting == null:
-		_acting = Acting.new(self)
+		_acting = ActingTeen.new(self) if stage == "teen" else Acting.new(self)
 	return _acting
 
 
@@ -976,7 +978,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 
 
 func _styled() -> bool:
-	return muscles != null and stage == "young" and role != "folk"
+	return muscles != null and stage in ["young", "teen"] and role != "folk"
 
 
 ## 走路里的性格，叠在步子上头：阿蘅抬着下巴、手腕拖在后头；小满含着胸、低一点头，肩膀跟着步子左右晃。
@@ -1362,6 +1364,8 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	var swing := 0.0
 	if foot_y > 0.02 or stage == "childhood":
 		swing = sin(loop_t * 2.6) * 0.055 * height
+	# 姑娘家坐着两膝并拢，裙子也就搭得住；男的往外敞着
+	var knees := 0.24 if not girl else (-0.16 if stage in ["teen", "young", "middle"] else 0.04)
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"
 		var tuck := 0.0
@@ -1369,7 +1373,7 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 			tuck = -0.03 * height if sg > 0.0 else 0.0   # 一只脚往后收一点，两条腿不并成一块
 		elif not girl and stage in ["teen", "young"]:
 			tuck = 0.05 * height if sg > 0.0 else -0.05 * height
-		_leg_ik(p, n, sg, Vector3(sg * hh * gap, s.ankle + foot_y, fz + tuck + swing * sg), 0.0, 0.04 if girl else 0.24)
+		_leg_ik(p, n, sg, Vector3(sg * hh * gap, s.ankle + foot_y, fz + tuck + swing * sg), 0.0, knees)
 	p.spine = (p.spine as Vector3) + Vector3(0.10, 0, 0)
 	if not arms:
 		return
@@ -1979,7 +1983,7 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 		p.prop_rot = Vector3(1.05, 0, 0)
 	var rot := Basis.from_euler(p.prop_rot)
 	var nib := pad + rot * (Vector3((0.030 - 0.070 * x) * H, 0.022 * H, -0.006 * H)) + rot * Vector3(jot.x, jot.z, 0.0)
-	nib = nib.lerp(_on_head(Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
+	nib = nib.lerp(_on_head(Vector3(-0.30, -1.12, 1.30) if _fit.get("flat", false) else Vector3(-0.35, -0.78, 1.25)), think)   # 想不出来：笔杆抵着下巴
 	var grip := nib + (rot * Vector3(0.0, 0.0, -1.0) * 0.040 + Vector3(-0.012, 0.014, -0.012)) * H * (1.0 - think * 0.5)
 	# 写的时候手指朝下、朝前；想的时候手抬到下巴底下，手指朝上
 	_hand(p, -1.0, grip, Vector3(0.55, -0.40, 0.68).lerp(Vector3(0.42, 0.88, 0.05), think), Vector3(0.70, -0.55, -0.25).lerp(Vector3(0.55, 0.0, -0.85), think), Vector3(-1.0, -0.7, -0.4).lerp(Vector3(-0.6, -1.0, 0.15), think), "pinch", "pinch")

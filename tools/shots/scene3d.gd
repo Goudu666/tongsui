@@ -127,7 +127,8 @@ func _dolly(st: Node, s: Dictionary, t: float) -> void:
 		return
 	var k: Array = keys[0]
 	for i in range(1, keys.size()):
-		var u := smoothstep(float(keys[i - 1][0]), float(keys[i][0]), t)
+		var gap := float(keys[i][0]) - float(keys[i - 1][0])
+		var u := smoothstep(float(keys[i - 1][0]), float(keys[i][0]), t) if gap > 0.05 else 1.0   # 两个秒数紧挨着就是切镜头，中间不许有半推半就的一格
 		if t >= float(keys[i - 1][0]):
 			k = [t, lerpf(keys[i - 1][1], keys[i][1], u), lerpf(keys[i - 1][2], keys[i][2], u), lerpf(keys[i - 1][3], keys[i][3], u)]
 	st._sync_camera()

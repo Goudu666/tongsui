@@ -159,7 +159,7 @@ def bind(m, pieces, b, names):
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
-            long = n == "coat" and x[:, 1].min() < J["th_l"][1] - .10 * H  # 到大腿的大衣，不能像裤子那样劈成两半
+            long = n == "coat" and x[:, 1].min() < J["th_l"][1] - .02 * H  # 过了胯的外套，不能像裤子那样劈成两半，后背正中会裂出一道
             if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces) or long:  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
                 w[:, lower] = 0

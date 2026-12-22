@@ -227,6 +227,8 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.save_png("%s/%s.png" % [out, s.name])
+		var info := RenderingServer.get_rendering_info
+		print("%s：%d 面，%d 次绘制，贴图 %d MB" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576])
 		print("shot ", s.name, " 3d=", w.stage3d.active())
 		if perf:
 			for on in [true, false]:

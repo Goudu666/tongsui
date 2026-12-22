@@ -83,6 +83,7 @@
    "accent": "#A8324A",
    "bottom": "#35313C",
    "shoes": "#3A2226",
+   "socks": "#3A2C30",
    "sole": "#1C1719"
   },
   "weave": {
@@ -111,6 +112,7 @@
    "bottom": "#494650",
    "metal": "#A89C86",
    "shoes": "#2E2220",
+   "socks": "#3A3840",
    "sole": "#191415"
   },
   "weave": {
@@ -139,6 +141,7 @@
    "sole": "#E4DDCE"
   },
   "weave": {
+   "top": "floral",
    "stripe": "leather",
    "shoes": "wool"
   }
@@ -146,7 +149,7 @@
  "qing_old": {
   "hair": {
    "base": "#8E8B8E",
-   "root": "#5A565C",
+   "root": "#7A767B",
    "tip": "#B4B0B0",
    "glow": "#C4BFBC",
    "shine": "#ECEAE8"

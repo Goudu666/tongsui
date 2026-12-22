@@ -28,6 +28,30 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// 暗花缎子上的一朵梅花：五个圆瓣、中间一点蕊。p 是离花心多少米，big 花有多大（瓣心离花心），返回 x 花瓣、y 花蕊和瓣缝
+vec2 plum(vec2 p, float big, float soft) {
+	float a = atan(p.y, p.x);
+	a = mod(a + 0.6283, 1.2566) - 0.6283;
+	float r = length(p);
+	float d = length(r * vec2(cos(a), sin(a)) - vec2(big, 0.0)) - big * 0.74;
+	float petal = 1.0 - smoothstep(-soft, soft, d);
+	float line = 1.0 - smoothstep(big * 0.06, big * 0.06 + soft * 2.0, abs(d + big * 0.16));
+	float eye = 1.0 - smoothstep(big * 0.20 - soft, big * 0.20 + soft, r);
+	return vec2(petal, max(line * 0.6, eye) * petal);
+}
+
+// 一格一朵，隔行错开，大小、朝向各不相同
+vec2 plum_field(vec2 m, float soft) {
+	vec2 q = m / vec2(0.056, 0.050);
+	q.x += 0.5 * mod(floor(q.y), 2.0);
+	vec2 id = floor(q);
+	float turn = hash(id) * 6.2832;
+	float small = step(0.55, hash(id + 7.0)); // 一半是小朵
+	vec2 p = (fract(q) - 0.5 - (vec2(hash(id + 3.0), hash(id + 5.0)) - 0.5) * 0.30) * vec2(0.056, 0.050);
+	p = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
+	return plum(p, mix(0.0082, 0.0048, small), soft);
+}
+
 void vertex() {
 	slot = int(COLOR.r * 16.0);
 	sewn = COLOR.g;
@@ -103,6 +127,13 @@ void fragment() {
 		c = mix(c, pal[14], 0.42 * (thin.x + thin.y - thin.x * thin.y));
 		c = mix(c, pal[15], 0.50 * (red.x + red.y - red.x * red.y));
 	}
+	float silk = 0.0;
+	if (kind == 6) { // 暗花：同一个颜色，花瓣亮一档，斜着看反一点光
+		vec2 f = plum_field(UV2, max(px * 0.7, 0.00012));
+		silk = f.x;
+		c = mix(c, c * 1.30 + 0.075, 0.60 * f.x);
+		c = mix(c, c * 0.62, 0.75 * f.y);
+	}
 	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
 	float worn = kind == 2 ? 0.34 : 0.10;
 	c *= 1.0 + worn * cav;
@@ -122,7 +153,7 @@ void fragment() {
 		ALBEDO *= 0.35;
 	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
-	gloss = kind == 3 ? 0.35 : kind == 0 ? 0.05 : 0.0;
+	gloss = kind == 3 ? 0.35 : kind == 6 ? 0.06 + 0.16 * silk : kind == 0 ? 0.05 : 0.0;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = pow(1.0 - max(0.0, dot(N, VIEW)), 3.0);

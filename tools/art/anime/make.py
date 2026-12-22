@@ -98,6 +98,9 @@ def make(name, out, wear=None, size=2048, hair=None):
     w = body.weights()
     v, J, _ = body.drop_arms(big(raw) * k, w)
     reg = body.regions()
+    if hc.get("minor"):                               # 未成年人不出身子：只留露在衣服外头的脖子、手、小臂、小腿
+        d = np.array(body.ORDER)[np.argmax(w[body.F[reg["skin"]]].sum(1), 1)]
+        reg["skin"] = reg["skin"][[n.split("_")[0] in human.SHOWN for n in d]]
     S = body.Surf(body.F[reg["skin"]], body.FT[reg["skin"]], 0)
     bp, bn, bt = S.at(v), S.normals(v), S.t.copy()
     bw = S.weights(w)

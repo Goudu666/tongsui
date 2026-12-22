@@ -22,6 +22,7 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const PageBack := preload("res://scripts/ui/page_back.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const DayAlbum := preload("res://scripts/ui/day_album.gd")
 const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 
 const HEIGHT := 880.0
@@ -54,7 +55,7 @@ var tail_at := {}          ## 卷尾那几段各是第几秒印的：pair / text
 var window := Vector2(-INF, INF)  ## 屏幕上露着的那一段（x 的范围）：外面的不画，省得每帧画一整卷
 var _hit := {}             ## x → 第几秒（clock 的结果攥着，别每帧都去查）
 var _memo: Array = []      ## 共同回忆的名字各排在哪儿：[{ x, w, y }]，y 负数 = 排不下，只留个点
-var _pics: Array = []      ## 贴在纸下半截空处的相片：[{ ch, title, r }]
+var _pics: Array = []      ## 贴在纸下半截空处的相片：[{ ch, title, r, tex 这一世自己留下的那张（没有就贴这一章的画） }]
 var _trace := {}           ## 两条线和叠印的那几段，取好的点：{ qing, mei, overlap: [段] }。setup 之后头一回画的时候算
 
 
@@ -183,7 +184,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": str(it.text).replace("{name}", nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content)}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
 
 
 ## 两个人各生在几等人家（不住一处才写）：{ qing: {place, name}, mei: … }；真对门是 {}
@@ -623,14 +624,14 @@ func _draw_stages() -> void:
 			draw_string(P.serif(), Vector2(x0 + 24, HEIGHT - 40), str(STAGE_NAME.get(str(st.stage), "")), HORIZONTAL_ALIGNMENT_LEFT, -1, STAGE_FS, Color(P.INK, 0.9 * a))
 
 
-## 相片：每一章的画贴一张，挑下半截没写字的地方贴，挤不下就不贴。回放时笔尖走到那儿才贴上去
+## 相片：这一世收工时留下的（day_album.gd），一章几张；一张也没留下的那一章贴它的画。挑下半截没写字的地方贴，挤不下就不贴。回放时笔尖走到那儿才贴上去
 func _draw_photos() -> void:
 	for it in _pics:
 		var r: Rect2 = it.r
 		var age := since(r.position.x + r.size.x * 0.5)
 		if age < 0.0 or not _seen(r.get_center().x):
 			continue
-		_photo(_art(int(it.ch)), r, str(it.title), fade(age, 0.3), (-0.022 if int(it.ch) % 2 == 0 else 0.018), lerpf(1.12, 1.0, pop(age)))
+		_photo(it.get("tex", _art(int(it.ch))), r, str(it.title), fade(age, 0.3), (-0.022 if int(r.position.x) % 2 == 0 else 0.018), lerpf(1.12, 1.0, pop(age)))
 
 
 ## 一张相片：白边、墨线、底下错开一点影子、上沿一截胶带，白边上写一句。r 是连白边的大小
@@ -682,21 +683,40 @@ func _arrange(content: Dictionary) -> void:
 			break
 	var story := _dict(content.get("story"))
 	var chapters := _list(story.get("chapters"))
-	# 第一章贴在卷首，最后一章贴在卷尾
-	for i in range(1, chapters.size() - 1):
+	var shots := DayAlbum.list(model.life)
+	shots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.worth) > int(b.worth))
+	for i in chapters.size():
 		var from := x_of(float(_turn_of_age(int(_list(chapters[i].get("ages"))[0]), int(model.last))))
-		var to := x_of(float(_turn_of_age(int(_list(chapters[i + 1].get("ages"))[0]), int(model.last))))
-		var x := from + 20.0
-		while x + PIC.x < to:
-			var clear := true
-			for t in taken:
-				if x < t.y and x + PIC.x > t.x:
-					clear = false
-					x = maxf(x + 1.0, t.y)
-					break
-			if clear:
+		var to := x_of(float(_turn_of_age(int(_list(chapters[i + 1].get("ages"))[0]), int(model.last)))) if i < chapters.size() - 1 else x_of(float(model.last) + 1.0)
+		# 这一章自己留下的相片：贴在那一天底下，挤着了就往两边让，让不开就不贴
+		var stuck := 0
+		for p in shots.filter(func(q: Dictionary) -> bool: return int(q.ch) == i + 1):
+			var x := _slot(taken, x_of(float(p.turn) + 0.5) - PIC.x * 0.5, from + 20.0, to)
+			if x < 0.0:
+				continue
+			_pics.append({"ch": i + 1, "title": str(p.get("label", "")), "r": Rect2(Vector2(x, PIC_Y), PIC), "tex": DayAlbum.texture(model.life, p)})
+			taken.append(Vector2(x - 14.0, x + PIC.x + 14.0))
+			stuck += 1
+		# 一张也没有：贴这一章的画。第一章的贴在卷首，最后一章的贴在卷尾
+		if stuck == 0 and i > 0 and i < chapters.size() - 1:
+			var x := _slot(taken, from + 20.0, from + 20.0, to)
+			if x >= 0.0:
 				_pics.append({"ch": i + 1, "title": str(chapters[i].get("title", "")), "r": Rect2(Vector2(x, PIC_Y), PIC)})
-				break
+				taken.append(Vector2(x - 14.0, x + PIC.x + 14.0))
+
+
+## 下半截哪儿还贴得下一张相片：离 want 最近的空当（from 到 to 之间），没有就是 -1
+static func _slot(taken: Array, want: float, from: float, to: float) -> float:
+	var best := -1.0
+	var tries: Array = [clampf(want, from, maxf(from, to - PIC.x))]
+	for t in taken:
+		tries.append_array([t.y, t.x - PIC.x])
+	for x: float in tries:
+		if x < from or x + PIC.x > to or best >= 0.0 and absf(x - want) >= absf(best - want):
+			continue
+		if not taken.any(func(t: Vector2) -> bool: return x < t.y and x + PIC.x > t.x):
+			best = x
+	return best
 
 
 ## 卷首：两个圆、两个人的名字、从哪开始

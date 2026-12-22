@@ -56,6 +56,7 @@ func _run() -> void:
 		await _wait(2.6)
 		await _snap("title")
 	if _wants("lobby"):
+		_fake_album("a")
 		main.lobby.show_solo()
 		await _wait(1.0)
 		await _snap("solo")
@@ -75,7 +76,10 @@ func _run() -> void:
 		main.fx.era_cards(main.guide.intro_pages())
 		await _wait(1.6)
 		await _snap("intro")
-		main.fx._era_pages.clear()
+		for i in 3:
+			main.fx._close_era()
+			await _wait(1.6)
+			await _snap("intro_%d" % (i + 2))
 		main.fx.dismiss()
 		await _wait(0.9)
 		main.fx.era_cards([load("res://scripts/ui/era.gd").specs([{"kicker": "七十年代", "title": "知青下乡", "text": "红榜贴在街道办门口，念到名字的，第二天就去领棉大衣。", "hit": "你抬头找了三遍，没有你。", "color": main.P.QING}])])
@@ -113,8 +117,15 @@ func _run() -> void:
 			await process_frame
 		await _wait(0.9)
 		await _snap("chapter")
+		while main.fx.is_busy():
+			await process_frame
+		main.fx.chapter_card("第一章", "同一年", "城里两处人家，同一年添了孩子。", "● ○ ○ ○ ○ ○ ○", "", 2.4, "新去处 大杂院、楼下", 0, ["yard", "villa"])
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(0.9)
+		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
+	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -156,6 +167,7 @@ func _legacy() -> void:
 	main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
 	main.life["again"] = {"qing": false, "mei": true}
 	main.legacy.on_protocols({"qing": 3, "mei": 3})
+	_fake_album()
 	main.ending.show_ending()
 	await _wait(1.4)
 	await _snap("ending")
@@ -241,6 +253,21 @@ func _world() -> void:
 	var me: Node2D = main.world.me()
 	me.position = Vector2(1610, 720)
 	me.walk_target = me.position
+	if _wants("album"):
+		_fake_album()
+		main.sysmenu.open()
+		await _wait(1.4)
+		await _snap("pause_album")
+		main.sysmenu.open_album()
+		await _wait(1.4)
+		await _snap("album_last")
+		for i in main.sysmenu.album.pages.size():
+			main.sysmenu.album.show_page(i)
+			await _wait(1.2)
+			await _snap("album_%d" % (i + 1))
+		main.sysmenu.album.close()
+		main.sysmenu.close()
+		await _wait(0.4)
 	if _wants("pause"):
 		main.sysmenu.open()
 		await _wait(1.4)
@@ -296,14 +323,28 @@ func _world() -> void:
 			await _snap("reveal_same" if same else "reveal_apart")
 			main._close_modal()
 	if _wants("day"):
+		# 有相片的那天：两个人在一起写作业，等快门自己按
+		var ta: Node2D = main.world.actors.mei
+		ta.visible = true
+		ta.position = main.world.me().position + Vector2(150, 0)
+		ta.net_target = ta.position
+		for a: Node2D in [main.world.me(), ta]:
+			a.doing = "study"
+			a.action_label = "写作业"
+			a.together = true
+		await _wait(2.0)
+		print("相片 ", main.snaps.score, " ", main.snaps.frame())
 		main._on_log_entries({"entries": [{"kind": "day", "label": "11 岁 · 立秋", "text": "这一天，你们在一张桌上写完了作业。",
 			"gains": {"qing": {"mind": 0.21, "body": 0.04}, "mei": {"mind": 0.16}},
 			"spent": {"qing": [{"f": 420, "t": 470, "l": "早饭"}, {"f": 480, "t": 705, "l": "上学"}, {"f": 735, "t": 925, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}, {"f": 1120, "t": 1200, "l": "踢球"}],
 				"mei": [{"f": 480, "t": 705, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}]},
 			"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 56, "have": 58, "need": 64, "unit": "分", "pace": 3, "ok": false},
 				"mei": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 65, "have": 66, "need": 64, "unit": "分", "ok": true}}}]})
+		main.snaps.DayAlbum.line = "shots"
+		main.snaps.keep({"turn": 34, "label": "11 岁 · 立秋"}, 2)
 		await _wait(1.4)
 		await _snap("day")
+		print("相册 ", main.snaps.DayAlbum.list(main.life))
 		main._close_modal()
 	if _wants("goal"):
 		main.info.show_goal_detail()
@@ -333,6 +374,11 @@ func _world() -> void:
 		main.info.show_skills()
 		await _wait(1.0)
 		await _snap("skills")
+		main._close_modal()
+		main.last_world.skills = {"qing": {"got": ["swim", "brush"], "open": {"learn_abacus": [2, 5, 0], "learn_run": [0, 6, 0], "learn_music_tea": [0, 8, 30], "learn_music": [0, 8, 120]}, "use": {"abacus": ["小升初", -4, "分"]}}}
+		main.info.show_skills()
+		await _wait(1.0)
+		await _snap("skills_open")
 		main._close_modal()
 	if _wants("letter"):
 		main._on_log_entries({"entries": [{"kind": "day", "label": "19 岁 · 春", "text": "这一天过去了。", "gains": {"qing": {"mind": 0.2}, "mei": {}},
@@ -367,6 +413,16 @@ func _world() -> void:
 		await main.sysmenu.studio._take()
 		await _wait(1.2)
 		await _snap("photo")
+
+
+## 假装这一世留下了几张相片：拿章首的画裁几块
+func _fake_album(on := "shots") -> void:
+	var Album: GDScript = main.snaps.DayAlbum
+	Album.line = on
+	for it in [[1, 2, "3 岁 · 立夏", 0.17], [2, 20, "7 岁 · 立秋", 0.1], [2, 34, "11 岁 · 立冬", 0.3], [3, 40, "13 岁 · 上半年", 0.15], [3, 43, "15 岁 · 上半年", 0.3], [3, 46, "16 岁 · 下半年", 0.05]]:
+		var img: Image = (load("res://art/keyart/ch%d.jpg" % it[0]) as Texture2D).get_image()
+		img.decompress()
+		Album.keep(main.life, img.get_region(Rect2i(int(it[3] * 1200.0), 0, 640, 360)), it[0], it[1], 2, it[2])
 
 
 func _many() -> void:

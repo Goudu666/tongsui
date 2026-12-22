@@ -419,7 +419,7 @@ func _qing_mad_in() -> Dictionary:
 
 func _qing_mad() -> Dictionary:
 	return _from("slouch", {
-		"hips": Vector3(-0.04, 0.16, -0.09), "spine": Vector3(-0.05, 0.10, 0.07), "chest": Vector3(0.12, 0.06, 0.06), "neck": Vector3(0.04, 0.05, 0.02), "head": Vector3(0.11, 0.06, 0.07),
+		"hips": Vector3(-0.04, 0.16, -0.09), "spine": Vector3(-0.05, 0.10, 0.07), "chest": Vector3(0.12, 0.04, 0.06), "neck": Vector3(0.04, -0.02, 0.02), "head": Vector3(0.10, -0.03, 0.08),
 		"ft_r": [0.55, 0.0, -0.02, 0.0, 0.22], "ft_l": [1.20, 0.0, 0.04, 0.0, 0.40], "cl_l": Vector3(0, -0.06, 0.15), "cl_r": Vector3(0, -0.06, 0.15),
 		"face": {"smile": -0.45, "brow_knit": 1.0, "squint": 0.40, "smirk": -0.3}, "look": Vector2(-0.62, 0.05)})
 
@@ -580,12 +580,12 @@ func _mei_mad() -> Dictionary:
 	var hip: float = f._spec.hip_half
 	var tor: float = f._spec.torso
 	return {
-		"hips": Vector3(0.0, 0.22, -0.15), "spine": Vector3(-0.08, 0.12, 0.13), "chest": Vector3(-0.02, 0.10, 0.10), "neck": Vector3(0.0, 0.02, 0.0), "head": Vector3(-0.07, 0.02, 0.09),
+		"hips": Vector3(0.0, 0.22, -0.15), "spine": Vector3(-0.08, 0.12, 0.13), "chest": Vector3(-0.02, 0.06, 0.10), "neck": Vector3(0.0, -0.10, 0.0), "head": Vector3(-0.06, -0.12, 0.10),
 		"x": -0.030, "z": 0.030, "ft_r": [0.30, 0.0, -0.01, 0.0, 0.14], "ft_l": [1.00, 0.0, 0.080, 0.0, 0.48],
 		"cl_l": Vector3(0, -0.06, 0.12), "cl_r": Vector3(0, -0.06, 0.12),
 		"arm_r": {"on": "chest", "at": Vector3(-hip * 0.72, tor * 0.02, hip * 0.96), "fd": Vector3(-0.90, 0.32, -0.25), "pn": Vector3(-0.2, -0.1, -1.0), "pl": Vector3(1.0, -0.9, 0.35), "point": "palm", "grip": "drape"},
 		"arm_l": {"on": "chest", "at": Vector3(-hip * 0.62, tor * 0.05, hip * 0.66), "fd": Vector3(-0.95, 0.15, -0.35), "pn": Vector3(0.0, 0.1, -1.0), "pl": Vector3(1.0, -0.9, 0.35), "point": "palm", "grip": "flat"},
-		"face": {"smile": -0.55, "brow_knit": 0.95, "puff": 0.8, "squint": 0.15}, "look": Vector2(-0.60, 0.08)}
+		"face": {"smile": -0.55, "brow_knit": 0.95, "puff": 0.8, "squint": 0.15}, "look": Vector2(-0.34, 0.06)}
 
 
 ## 难过：一只手攥住另一条胳膊，肩膀缩起来，脚尖往里

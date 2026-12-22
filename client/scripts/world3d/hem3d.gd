@@ -24,4 +24,7 @@ func step(delta: float, bones: Dictionary, body: Transform3D, wind: Vector3) -> 
 		b.basis = b.basis.orthonormalized()
 		var s: RefCounted = _at[k]
 		s.step(delta, body.orthonormalized() * b if body.basis.determinant() > 0.0 else b, wind)
-		mat.set_shader_parameter("hem_" + k, b.basis * (s.far - DOWN))
+		var m := mat
+		while m != null:                            # 布，和套在外头的描边
+			m.set_shader_parameter("hem_" + k, b.basis * (s.far - DOWN))
+			m = m.next_pass as ShaderMaterial

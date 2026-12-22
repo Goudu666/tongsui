@@ -507,7 +507,7 @@ def folk_uncle():
     W.top(g, bare, None, hem=0.10, slot="skin", tris=2400, line=0.8)
     fit = b.torso(lambda v: 0.008 + 0.006 * step(0.3, 0.0, v))
     neck = blob(V(0, y(1.10), 0.03), V(.058, y(1.10) - y(.78), .16))
-    arms = [b.arm(n, [[-0.22, 1.72], [0.40, 1.95]]) for n in "lr"]
+    arms = [b.arm(n, [[-0.28, 1.82], [0.40, 1.95]]) for n in "lr"]
 
     def f(P):
         d = np.maximum(np.minimum(fit(P), np.maximum(bare(P) - 0.008, y(.8) - P[:, 1])), y(0.02) - P[:, 1])

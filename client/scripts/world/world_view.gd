@@ -43,6 +43,8 @@ var age := 3                 ## 现在几岁（main 喂）：一个点位上挂�
 var kid_age := -1  ## 我孩子几岁（WORLD actors[我].kid.age）；没孩子 -1。带孩子的事 requires.kidAge 看它
 var goal_keys: Array = []    ## 纸带上正盯着的那条线看哪几项（main 喂）：能长这几项的点位，标签上写「长魅力」、用自己的颜色
 var _route: Array = []     ## 今天该去的地方下一步走哪几个出口（route_exits 的结果，按 _route_key 记着，不每帧重算）
+var _hint_ex := {}         ## 今天有事的地方该走哪个出口：出口 id → 那句提示（hint_exits 的结果，按 _hint_key 记着）
+var _hint_key := ""
 var _route_key := ""
 var beds: Dictionary = {}    ## role -> 今晚回哪张床（点位 id，服务器 WORLD 的 tracks[role].bed）。老服务器不发 = 晚上不指回家的路
 var duties: Dictionary = {}  ## role -> 今天该去的地方 { label, spot, arrive, until, done, open }，没有是 null（服务器 WORLD 里的 tracks）
@@ -882,6 +884,55 @@ func aim_route() -> Array:
 	return _route
 
 
+## 今天命运准备的事在别的图上：该走的那个出口底下挂上那句提示（「庙会上有人喊套圈」），跟着走就到了。
+## 原来提示只飘在它自己那张图上，人不在那儿就不知道今天哪儿有事，写好的相遇十件有九件白白过去。
+## 只替 role 指他自己的和两个人的；过了钟点的不挂，没到钟点的前头写上是哪一段。返回 { 出口 id: 字 }，一个出口只挂一句，两个人的事在前（服务器就是这么排的）。
+## 纯函数，单测 unit_day.gd
+static func hint_exits(m: Dictionary, list: Array, role: String, here: String, y: float, now: int) -> Dictionary:
+	var out := {}
+	for h: Dictionary in list:
+		if str(h.get("role", role)) != role:
+			continue
+		var text := str(h.get("text", ""))
+		var span: Array = h.get("when", []) if h.get("when") is Array else []
+		if span.size() == 2:
+			var first := -1
+			for i in range(clampi(now, 0, SLOTS.size() - 1), SLOTS.size()):
+				if float(span[0]) < SLOTS[i][1] and float(span[1]) > SLOTS[i][0]:
+					first = i
+					break
+			if first < 0:
+				continue
+			if first > now:
+				text = "%s：%s" % [SLOTS[first][2], text]
+		for z: Dictionary in m.get("zones", []):
+			if str(z.id) != str(h.zone):
+				continue
+			var there := str(z.get("scene", ""))
+			var floors: Array = []
+			for sc: Dictionary in m.get("scenes", []):
+				if str(sc.id) == there:
+					floors = sc.get("floors", [])
+			var f := int(z.get("floor", 0))
+			for id: String in route_exits(m.get("exits", []), here, y, there, float(floors[f]) if f < floors.size() else y):
+				if not out.has(id):
+					out[id] = text
+			break
+	return out
+
+
+func _hint_exits() -> Dictionary:
+	var my := me()
+	if my == null or hints.is_empty():
+		return {}
+	var here := str(scene.get("id", ""))
+	var key := "%s|%d|%d|%s" % [here, int(my.position.y), slot, str(hints)]
+	if key != _hint_key:
+		_hint_key = key
+		_hint_ex = hint_exits(map, hints, my_role, here, my.position.y, slot)
+	return _hint_ex
+
+
 ## 该奔的那个地方，在这张图上先奔哪一点：{ at: 世界坐标（贴边的箭头指着它）, x: 走到哪个横坐标, label: 「过桥上班」 }。
 ## 要走出口就是离我最近的那个该走的出口，已经到了那一层就是点位自己。没处可奔、走不到返回 {}。
 ## ui/guide.gd 拿它在那一点走出画面时贴一个屏幕边上的箭头，点一下箭头人就走到 x
@@ -1295,6 +1346,7 @@ static func route_exits(exits: Array, here: String, y: float, to_scene: String, 
 func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label: String) -> void:
 	var near := nearest_exit()
 	var said: Rect2 = street.said_rect() if street != null else Rect2()
+	var told := _hint_exits()
 	for ex in map.get("exits", []):
 		if str(ex.scene) != here:
 			continue
@@ -1334,9 +1386,17 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		# 今天该去的地方走这边：那一小条写去干什么（「上学」「过桥上班」），比「长魅力」要紧，占了它的位置
 		var aim := _aim_in(str(ex.to)) if str(ex.to) != here else ""
 		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
+		var under := box.end.y + 6.0 * tag_k
+		if told.has(str(ex.id)):
+			# 今天那边有事：叠印色的一条，和飘在那张图上的提示一个颜色，比「长魅力」要紧，挂在头一条
+			var hw := f.get_string_size(str(told[ex.id]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			var hb := Rect2(Vector2(box.get_center().x - (hw / 2.0 + 14.0) * tag_k, under), Vector2(hw + 28.0, 36.0) * tag_k)
+			draw_tag(c, hb, str(told[ex.id]), P.OVERLAP, 24, tag_k)
+			_taken.append(hb)
+			under = hb.end.y + 5.0 * tag_k
 		if strip != "":
 			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, box.end.y + 6.0 * tag_k), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)
+			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, under), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)
 
 
 const EXIT_FS := 28

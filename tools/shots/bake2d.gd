@@ -57,6 +57,8 @@ func _run() -> void:
 		w.street._walkers = []
 		await _frames(2)
 		var st: Node = w.stage3d
+		if "parked" in st.set3d:
+			st.set3d.parked = true
 		var vp := SubViewport.new()
 		vp.world_3d = st.vp.world_3d if st.vp.world_3d != null else st.vp.find_world_3d()
 		vp.transparent_bg = true

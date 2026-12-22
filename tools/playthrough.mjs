@@ -477,6 +477,14 @@ function playLife(seed) {
   }
   rep.misses = rep.days.filter((d) => d.storyMiss && d.storyMiss.length).map((d) => ({ turn: d.turn, age: G("lifeTimeAt")(d.turn).label, miss: d.storyMiss.map((id) => id + "@" + storyOf(id).slot + "/" + storyOf(id).scene + "/" + storyOf(id).kind), slots: d.slots.map((x) => SLOT_ZH[x.slot] + ":" + x.did.qing + "|" + x.did.mei).join("  ") }));
   rep.faults = logger.lines.filter((l) => l[0] === "error").map((l) => l[1]).slice(0, 10);
+  // 两个人的随机事出在哪张图上（主线不算）：看写好的相遇有没有人碰得上
+  rep.meets = {};
+  for (const e of s.log || []) {
+    if (e.kind !== "mirror" || storyOf(e.events.qing)) continue;
+    const where = evOf(e.events.qing).where;
+    const at = where ? sceneOf.get(zoneOf.get(where).scene).name : "不挑地方";
+    rep.meets[at] = (rep.meets[at] || 0) + 1;
+  }
   // 每道关两个人的分（比较按法、调数时看成长总量有没有跑偏）
   rep.gates = (s.log || []).filter((e) => e.kind === "milestone" && e.results).map((e) => ({ age: e.age, qing: e.results.qing ? e.results.qing.score : null, mei: e.results.mei ? e.results.mei.score : null, gate: e.gate || null }));
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
@@ -508,6 +516,7 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`  人家：青 ${rep.families.qing}  梅 ${rep.families.mei}`);
   if (LEARN) console.log(`  本事：青 ${(rep.skills.qing || []).join(" ") || "—"}  梅 ${(rep.skills.mei || []).join(" ") || "—"}`);
   console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件${rep.noWay.size ? `，住处够不着的 ${[...rep.noWay].join("、")}` : ""}）`);
+  console.log(`  随机碰上的：${Object.entries(rep.meets || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join("、")}`);
   if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});

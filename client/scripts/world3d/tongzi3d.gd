@@ -112,7 +112,7 @@ func _home(role: String) -> void:
 	lathe(Vector3(3.95, 1.02, -2.1), [[0.1, 0.0], [0.03, 0.1]], RED, 12)
 	book_pile(Vector3(4.2, 0.77, -1.95), ["#6b7c99", "#b9824f", "#7f9470"], 0.2)
 	b(3.28, 3.5, 0.778, 0.79, -1.98, -1.84, Color("#f1ead8"))
-	stool(Vector3(3.42, 0.0, -1.45), 0.44, 0.15, WOOD_L)
+	stool(Vector3(3.42, 0.0, -1.55), 0.44, 0.15, WOOD_L)
 	# 折叠圆桌：吃饭撑开，吃完靠墙；墙上奖状、挂历、一只五斗橱
 	cyl("c", Vector3(5.75, 0.7, -1.5), 0.46, 0.46, 0.035, 18, Color("#d9c49a"))
 	cyl("c", Vector3(5.75, 0.68, -1.5), 0.475, 0.475, 0.03, 18, TIN)
@@ -123,8 +123,8 @@ func _home(role: String) -> void:
 	bowl(Vector3(5.95, 0.735, -1.38), 0.075, 0.065, Color("#efe9da"), Color("#f7f3e8"))
 	bowl(Vector3(5.75, 0.735, -1.6), 0.13, 0.05, Color("#8fa6b8"), Color("#c98a4a"))
 	bowl(Vector3(5.5, 0.735, -1.65), 0.1, 0.045, Color("#efe9da"), Color("#6f9a4e"))
-	stool(Vector3(5.2, 0.0, -1.2), 0.42, 0.14, Color("#5d7f8c"))
-	stool(Vector3(6.3, 0.0, -1.15), 0.42, 0.14, Color("#5d7f8c"))
+	stool(Vector3(5.12, 0.0, -1.5), 0.42, 0.14, Color("#5d7f8c"))
+	stool(Vector3(6.38, 0.0, -1.5), 0.42, 0.14, Color("#5d7f8c"))
 	b(5.25, 6.15, 0.0, 0.92, ZB, ZB + 0.44, Color("#8a5f3e"))
 	for i in 2:
 		for k in 3:
@@ -348,8 +348,8 @@ func _hangings() -> void:
 	b(18.2, 18.45, 0.54, 0.55, -2.1, -1.9, Color("#f1ead8"))
 	b(18.55, 18.8, 0.54, 0.55, -2.05, -1.85, Color("#f1ead8"))
 	book_pile(Vector3(18.75, 0.54, -2.2), ["#d9485f", "#5a86b8", "#e6b84a"], 0.2, 0.14)
-	stool(Vector3(18.1, 0.0, -1.42), 0.3, 0.13, Color("#d9485f"))
-	stool(Vector3(18.85, 0.0, -1.4), 0.3, 0.13, Color("#5a86b8"))
+	stool(Vector3(17.84, 0.0, -2.0), 0.3, 0.13, Color("#d9485f"))
+	stool(Vector3(19.16, 0.0, -2.0), 0.3, 0.13, Color("#5a86b8"))
 	for i in 5:
 		ell(Vector3(14.02 + 0.03 * (i % 2), 2.3 - i * 0.07, HALL_B + 0.08), Vector3(0.045, 0.045, 0.04), Color("#ece3d2"), 7, 5)
 	b(20.78, 20.86, 1.55, 2.2, HALL_B + 0.06, HALL_B + 0.12, Color("#8c3f3a"))

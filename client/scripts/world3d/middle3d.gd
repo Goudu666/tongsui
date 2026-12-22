@@ -76,6 +76,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_era_bits()
 	_dynamic_parts()
 	set_look(look)
+	_props_in(["winter"], [["snowman", Vector3(22.3, 0, -3.3), 0.1], ["snow_heap", Vector3(3.4, 0, -1.0), 0.0, 0.85]])
 	set_season(season)
 
 
@@ -505,6 +506,15 @@ func _field() -> void:
 	bx("metal_white", bxp - 0.6, bxp + 0.6, 2.85, 3.6, -2.32, -2.28)
 	bx("sign_red", bxp - 0.2, bxp + 0.2, 3.0, 3.2, -2.28, -2.27)
 	_hoop(Vector3(bxp, 3.05, -2.06), 0.22)
+	# 球场的投光灯：晚自习前那一节课还有人在底下打球
+	for q: Vector3 in [Vector3(20.2, 0.0, -3.9), Vector3(23.9, 0.0, -9.6)]:
+		cyl("metal", q, 0.07, 0.05, 5.4, 8)
+		cyl("metal", q, 0.15, 0.13, 0.12, 10)
+		bx("metal", q.x - 0.5, q.x + 0.5, 5.3, 5.36, q.z - 0.03, q.z + 0.03)
+		for lx: float in [-0.32, 0.32]:
+			bx("metal", q.x + lx - 0.2, q.x + lx + 0.2, 5.36, 5.66, q.z - 0.06, q.z + 0.1)
+			bx("lamp", q.x + lx - 0.16, q.x + lx + 0.16, 5.4, 5.62, q.z + 0.1, q.z + 0.12)
+		_add_lamp(q + Vector3(0, 4.9, 0.9), Color(0.92, 0.95, 0.86), 12.0, 2.2, 0.0, HIGH_LAMP)
 	# 小球门：白漆管子、网
 	var gx0 := 20.4
 	var gx1 := 23.0

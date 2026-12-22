@@ -622,7 +622,13 @@ func _wire(a: Vector3, b: Vector3, sag: float) -> void:
 
 
 func _street_lamp(at: Vector3) -> void:
-	cyl("metal", at, 0.07, 0.05, 4.8, 8)
+	cyl("metal", at, 0.055, 0.038, 4.8, 8)
+	# 铸铁的底座和两道箍，下头贴着小广告撕剩的白印子
+	cyl("metal", at, 0.13, 0.12, 0.1, 10)
+	cyl("metal", at + Vector3(0, 0.1, 0), 0.1, 0.062, 0.34, 10)
+	for y: float in [0.46, 2.6]:
+		cyl("metal", at + Vector3(0, y, 0), 0.066, 0.066, 0.04, 10)
+	bx("paper", at.x - 0.035, at.x + 0.035, at.y + 1.3, at.y + 1.42, at.z + 0.05, at.z + 0.056)
 	var top := at + Vector3(0, 4.8, 0)
 	# 灯臂伸到马路上（朝镜头这边），灯照着人行道和人，不贴着墙打出一块亮斑
 	var arm := PackedVector3Array([top, top + Vector3(0, 0.25, 0.3), top + Vector3(0, 0.3, 1.1), top + Vector3(0, 0.22, 1.5)])
@@ -630,7 +636,7 @@ func _street_lamp(at: Vector3) -> void:
 	var head := top + Vector3(0, 0.12, 1.5)
 	bx("metal", head.x - 0.18, head.x + 0.18, head.y, head.y + 0.1, head.z - 0.28, head.z + 0.28)
 	bx("lamp", head.x - 0.15, head.x + 0.15, head.y - 0.03, head.y, head.z - 0.24, head.z + 0.24)
-	_add_lamp(head + Vector3(0, -0.3, 0), Color(1.0, 0.72, 0.42), 10.0, 1.8)
+	_add_lamp(head + Vector3(0, -0.3, 0), Color(1.0, 0.72, 0.42), 10.0, 1.8, 0.0, HIGH_LAMP)
 
 
 func _lamp_post(at: Vector3, h: float, k: float) -> void:
@@ -661,13 +667,16 @@ func _shop_light(at: Vector3, k: float) -> void:
 	_add_lamp(at, Color(1.0, 0.82, 0.58), 5.5, 1.5 * k, 0.35)
 
 
+const HIGH_LAMP := 0.62
+
 ## 一盏灯：夜里 stage3d 按钟点开；day 白天也留一点（店里开着灯）
-func _add_lamp(at: Vector3, col: Color, rng: float, energy: float, day := 0.0) -> void:
+## fall 是衰减：着色器在 0.30 切硬边，默认 0.85 只照得到 4 米以内；挂得更高的灯给 HIGH_LAMP，不然地上只剩一圈网点
+func _add_lamp(at: Vector3, col: Color, rng: float, energy: float, day := 0.0, fall := 0.85) -> void:
 	var l := OmniLight3D.new()
 	l.position = at
 	l.light_color = col
 	l.omni_range = rng
-	l.omni_attenuation = 0.85  # 圈有多大由 range 定，圈里一样亮（set_light.gdshaderinc 的 lamp_lit 切硬边）
+	l.omni_attenuation = fall  # 圈有多大由 range 定，圈里一样亮（set_light.gdshaderinc 的 lamp_lit 切硬边）
 	l.light_energy = energy
 	l.set_meta("energy", energy)
 	l.set_meta("day", day)
@@ -816,6 +825,37 @@ func _tufts(x0: float, x1: float, z0: float, z1: float, n: int, h := 0.16, y := 
 			_tri(st, foot + Vector3(-w, 0, 0), tip, foot + Vector3(w, 0, 0), Vector3.UP, Color(t, t, t * 0.94))
 
 
+## 只有某几季才有的一批道具：items = [[名字, 位置, 朝向, 大小], …]，后两样可以不写。在 set_season 之前调，别夹在 _begin / _commit 中间
+func _props_in(seasons: Array, items: Array, prints: Array = []) -> void:
+	var nd := Node3D.new()
+	nd.name = "props_" + str(seasons[0])
+	add_child(nd)
+	_begin()
+	for it: Array in items:
+		prop(str(it[0]), it[1], float(it[2]) if it.size() > 2 else 0.0, float(it[3]) if it.size() > 3 else 1.0)
+	for p: Array in prints:
+		_snow_prints(float(p[0]), float(p[1]), float(p[2]))
+	_commit(nd, false)
+	_by_season.append([nd, seasons])
+
+
+## 雪地上一行脚印，从 x0 走到 x1。法线朝镜头：朝上的面会被积雪盖白
+func _snow_prints(x0: float, x1: float, z: float, y := 0.014) -> void:
+	var st := _tool("mark")
+	var n := int(absf(x1 - x0) / 0.36)
+	var dir := signf(x1 - x0)
+	for i in n:
+		var c := Vector3(x0 + dir * i * 0.36, y, z + (0.075 if i % 2 else -0.075) + sin(i * 0.31) * 0.1)
+		for part: Array in [[0.045, 0.085, 0.042], [-0.085, 0.045, 0.034]]:  # 前掌、后跟
+			var m := c + Vector3(dir * float(part[0]), 0, 0)
+			var rim := PackedVector3Array()
+			for k in 8:
+				var a := TAU * k / 8
+				rim.append(m + Vector3(cos(a) * float(part[1]), 0, sin(a) * float(part[2])))
+			for k in 8:
+				_tri(st, m, rim[k], rim[(k + 1) % 8], Vector3.BACK, Color("#8fa3c4"))
+
+
 ## 贴在地上的一块不规则的色（土坑、湿印子、掉的叶子底下那滩）：y 要比地面高一点点
 func _patch(at: Vector3, rx: float, rz: float, col: Color, seg := 14, rough := 0.22, key := "mark") -> void:
 	var st := _tool(key)
@@ -919,7 +959,12 @@ func set_look(p_look: String) -> void:
 
 
 
+var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
+
+
 func set_season(season: String) -> void:
+	for g: Array in _by_season:
+		(g[0] as Node3D).visible = season in (g[1] as Array)
 	# 场景比人低一档饱和：叶子的暗面靠墨绿，亮面是一块平的
 	var cols := {
 		"spring": [Color("#3f6b58"), Color("#9db368")],
@@ -936,6 +981,9 @@ func set_season(season: String) -> void:
 		if kind == "willow" and season != "autumn":
 			a = a.darkened(0.13)
 			b = b.lightened(0.07)
+		elif kind == "willow":  # 柳树秋天是黄的，不红
+			a = Color("#7d6a2e")
+			b = Color("#d3b04a")
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")

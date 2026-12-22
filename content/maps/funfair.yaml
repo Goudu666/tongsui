@@ -11,6 +11,7 @@ areas:
 
 exits:
   - { id: to_cinema, at: 60, to: cinema, arrive: 3210, label: 回电影院 }
+  - { id: to_zoo, at: 3340, to: zoo, arrive: 60, label: 去动物园 }
 
 spots:
   - { id: funfair_rail, at: 280, area: funfair_gate, actions: [ fence_watch ] }

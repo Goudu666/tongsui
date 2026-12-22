@@ -1870,10 +1870,19 @@ const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
 writeFileSync(join(root, "client", "data", "content.json"), json + "\n");
+// 事件过了一千件，写成一整个字面量 tsc 会报 TS2590（类型的并集太大，算不下）。切成几段各自对类型，再接起来，顺序不变
+const EVENTS_PER_PART = 300;
+const eventParts = [];
+for (let i = 0; i < events.length; i += EVENTS_PER_PART) eventParts.push(events.slice(i, i + EVENTS_PER_PART));
+const partName = (i) => `CONTENT_EVENTS_${i + 1}`;
+const EVENTS_HERE = "@@events@@";
+const serverJson = JSON.stringify({ ...content, events: EVENTS_HERE }, null, 1)
+  .replace(`"${EVENTS_HERE}"`, () => `${partName(0)}.concat(${eventParts.slice(1).map((_, i) => partName(i + 1)).join(", ")})`);
 writeFileSync(
   join(root, "server", "src", "content.generated.ts"),
   `// 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content\n` +
-    `var CONTENT: Content = ${json};\n`,
+    eventParts.map((part, i) => `var ${partName(i)}: Content["events"] = ${JSON.stringify(part, null, 1)};\n`).join("") +
+    `var CONTENT: Content = ${serverJson};\n`,
 );
 writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street, null, 1) + "\n");
 {

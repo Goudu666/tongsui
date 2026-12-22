@@ -17,7 +17,7 @@ const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/anime_sky.gdshader")
+const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 
 ## 每张图的搭法脚本用到再读（builder()）：十四张图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -28,9 +28,22 @@ const BUILDERS := {
 	"away": "res://scripts/world3d/away3d.gd", "rental": "res://scripts/world3d/rental3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
+## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
+const SET_TINT := {
+	"building": "#3f5a78",   # 老楼：旧绿墙裙的青蓝
+	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
+	"market": "#7a3f5c",     # 早市：棚子底下的酱红
+	"hospital": "#3a7a7c",   # 医院：药水绿
+	"rental": "#4c4a8a",     # 出租屋：冷靛
+	"newhome": "#6a5a98",    # 新家：淡藕紫
+	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
+	"village": "#5a5a48",    # 乡下：土和草
+	"away": "#5a3f98",       # 外地：霓虹紫
+}
+const SLANT_SETS := ["building", "hospital", "rental", "newhome"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 static var _builders := {}
-const DIST := 15.0    ## 相机离人走的那条线多远（米）
-const LIFT := 2.1     ## 相机比取景框中心高多少（米）：看得见地面的进深
+const DIST := 10.0    ## 相机离人走的那条线多远（米）
+const LIFT := 1.55    ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
@@ -152,6 +165,8 @@ func _resize() -> void:
 	soft_vp.size = Vector2i(maxi(4, size.x / 4), maxi(4, size.y / 4))
 	var bm: ShaderMaterial = (soft_vp.get_child(1) as TextureRect).material
 	bm.set_shader_parameter("src_px", Vector2(1.0 / size.x, 1.0 / size.y))
+	sky.set_shader_parameter("dot_px", size.y / 1080.0 * 5.0)
+	post.set_shader_parameter("dot_px", px.y / 1080.0 * 5.0)
 	post.set_shader_parameter("soft_px", Vector2(1.0 / soft_vp.size.x, 1.0 / soft_vp.size.y))
 
 
@@ -167,22 +182,16 @@ func _build_world() -> void:
 	sk.sky_material = sky
 	sk.radiance_size = Sky.RADIANCE_SIZE_64
 	env.sky = sk
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.46
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 6.0
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = 0.003
-	env.fog_sky_affect = 0.0
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.02
-	env.adjustment_saturation = 1.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.05
-	env.glow_hdr_threshold = 1.1
+	# 环境光就是这个时段的影色，不从天空算；写进去什么颜色出来就是什么颜色（docs/ART_DIRECTION.md 第 5 节）
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_energy = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 1.0
+	env.fog_enabled = false
+	env.glow_enabled = false
+	env.adjustment_enabled = false
 	var we := WorldEnvironment.new()
 	we.environment = env
 	root3d.add_child(we)
@@ -190,7 +199,7 @@ func _build_world() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 42.0
-	sun.shadow_blur = 1.6
+	sun.shadow_blur = 2.2
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
 	root3d.add_child(sun)
@@ -331,6 +340,7 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.stage = self
 			root3d.add_child(set3d)
 			set3d.build(sc, look, season)
+			set3d.harden()
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
@@ -438,68 +448,87 @@ func set_time(p_minute: float, p_night: float) -> void:
 	_apply_time()
 
 
+## 一天的颜色（docs/ART_DIRECTION.md 第 5 节）：[几点, 主光, 影, 天顶, 半空, 天边, 云亮, 云影]，中间线性过渡。
+## 主光 × 底色 = 亮面，影 × 底色 = 暗面，全是 sRGB 原值
+const DAY := [
+	[390.0, "#ffe3b8", "#5f6796", "#5a8fc0", "#a9cdd8", "#f6dfb8", "#f6f1e6", "#c9a9b0"],
+	[540.0, "#fff4dc", "#655f98", "#2f86c4", "#6fb9d8", "#d8ecea", "#f6f1e6", "#8fb2d6"],
+	[720.0, "#fffaf0", "#635a92", "#1f7cc0", "#58aed6", "#cfe8ea", "#fbf7ee", "#7fa8d4"],
+	[900.0, "#ffedc4", "#5e4f8a", "#2f79b4", "#7fb4c8", "#f2dfb4", "#f8efdc", "#9a94c0"],
+	[1000.0, "#ffd68a", "#513d7c", "#5a4a8c", "#d9705a", "#f5b04a", "#ffd88a", "#8a4468"],
+	[1080.0, "#ffbd5e", "#432f6c", "#3a2c5c", "#b8405a", "#f5a13a", "#ffb860", "#5a2c5c"],
+	[1150.0, "#e07a5a", "#33285a", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
+]
+const NIGHT := ["#56649c", "#24203f", "#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"]
+const OVERCAST := ["#aeb9c8", "#6a7090", "#66708c", "#8791a6", "#aab2be", "#98a2b4", "#747e98"]
+
+
+## 这会儿的七个颜色：主光、影、天顶、半空、天边、云亮、云影
+static func palette_at(p_minute: float, p_night: float, overcast: float) -> Array:
+	var i := 0
+	while i < DAY.size() - 2 and p_minute > float(DAY[i + 1][0]):
+		i += 1
+	var u := clampf((p_minute - float(DAY[i][0])) / (float(DAY[i + 1][0]) - float(DAY[i][0])), 0.0, 1.0)
+	var out: Array = []
+	for k in 7:
+		var c := Color(str(DAY[i][k + 1])).lerp(Color(str(DAY[i + 1][k + 1])), u)
+		# 阴天压灰，夜里压墨
+		c = c.lerp(Color(OVERCAST[k]), overcast)
+		out.append(c.lerp(Color(NIGHT[k]).lerp(Color(NIGHT[k]).lightened(0.05), overcast), p_night))
+	return out
+
+
 func _apply_time() -> void:
 	if sun == null:
 		return
 	var t := clampf((minute - 330.0) / (1170.0 - 330.0), 0.0, 1.0)  # 5:30 日出 ~ 19:30 日落
 	var elev := sin(t * PI)
-	var warm := maxf(1.0 - smoothstep(390.0, 500.0, minute), smoothstep(990.0, 1110.0, minute))
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
-	var overcast := maxf(rain * 0.8, snow * 0.6)
-	# 白天的太阳：从左前方到右前方划过去；夜里换成冷的月光，从右上方来
-	var day_dir := Vector3(-cos(t * PI) * 0.9, -maxf(0.12, elev * 0.95), -0.55).normalized()
-	var moon_dir := Vector3(0.45, -0.8, -0.4).normalized()
+	var overcast := maxf(rain * 0.9, snow * 0.6)
+	var pal := palette_at(minute, night, overcast)
+	var key: Color = pal[0]
+	var shade: Color = pal[1]
+	# 每张图一个主色：影子往它那边偏（夜里都是墨，偏得少）
+	if SET_TINT.has(scene_id):
+		var tint := Color(str(SET_TINT[scene_id]))
+		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
+		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.62, 0.35, night))
+	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路
+	var day_dir := Vector3(lerpf(0.95, 0.62, elev), -lerpf(0.42, 0.80, elev), -0.62).normalized()
+	if scene_id in SLANT_SETS:
+		day_dir = Vector3(0.72, -0.30, -0.62).normalized()  # 屋里：窗光要斜斜地够到后墙
+	var moon_dir := Vector3(0.62, -0.80, -0.50).normalized()
 	var dir := day_dir.lerp(moon_dir, night).normalized()
-	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.BACK)
-	var day_col := Color("#fff3df").lerp(Color("#ffc88f"), warm)
-	sun.light_color = day_col.lerp(Color("#92afdc"), night)
-	sun.light_energy = lerpf(lerpf(1.22, 1.01, warm) * (1.0 - overcast * 0.7), 0.26, night)
-	sun.shadow_opacity = lerpf(1.0, 0.55, maxf(overcast, night))
-	fill.light_color = Color(1.0, 0.93, 0.85).lerp(Color(0.95, 0.88, 0.82), night)  # 夜里像路灯、窗里透出来的光（别太橙：脸会发红发烫）
-	fill.light_energy = lerpf(lerpf(0.18, 0.55, overcast * 0.6), 0.38, night)  # 阴雨白天照旧；夜里 0.38，脸融进夜景、五官还看得清
-	# 轮廓光：从人背后、和太阳相反的那一侧斜上方打过来（太阳在左，亮边就在右，两边都有光不发平）；
-	# 白天偏暖白、傍晚跟着太阳发橙、夜里换成冷一点的月光蓝（暖的补光 + 冷的轮廓光，夜里人最好看）
-	var rim_x := -signf(day_dir.x) if absf(day_dir.x) > 0.05 else 1.0
-	var rim_dir := Vector3(rim_x * 0.55, -0.42, 0.72).normalized()
-	rim.look_at_from_position(Vector3.ZERO, rim_dir, Vector3.UP)
-	rim.light_color = Color(1.0, 0.95, 0.88).lerp(Color(1.0, 0.7, 0.45), warm).lerp(Color(0.62, 0.74, 1.0), night)
-	rim.light_energy = lerpf(lerpf(0.55, 0.75, warm), 0.45, night) * (1.0 - overcast * 0.45)
-	# 天：白天蓝、傍晚橙紫、夜里深蓝；阴雨天灰
-	# 三段天空映在海河上。雪天保留一点蓝，避免白墙和雪混在一起。
-	var top := Color("#447bad").lerp(Color("#506883"), warm).lerp(Color("#1a2b43"), night)
-	var mid := Color("#83c8dd").lerp(Color("#cb8e86"), warm).lerp(Color("#3c5978"), night)
-	var hor := Color("#d1e9ec").lerp(Color("#ffdc9c"), warm).lerp(Color("#67728f"), night)
-	var grey := Color("#728aa7").lerp(Color("#222e4f"), night)
-	sky.set_shader_parameter("zenith", top.lerp(grey, overcast))
-	sky.set_shader_parameter("mid", mid.lerp(grey.lightened(0.13), overcast))
-	sky.set_shader_parameter("horizon", hor.lerp(grey.lightened(0.25), overcast))
-	sky.set_shader_parameter("glow", day_col)
-	sky.set_shader_parameter("night_k", night)
-	var cloud_lit := Color("#fff5e5").lerp(Color("#ffca95"), warm).lerp(Color("#7d97bd"), night)
-	sky.set_shader_parameter("cloud_col", cloud_lit.lerp(grey.lightened(0.26), overcast))
-	sky.set_shader_parameter("cloud_shadow", top.lerp(mid, 0.39).lerp(grey, overcast))
-	sky.set_shader_parameter("cloud_amt", 0.53 + overcast * 0.56)
-	sky.set_shader_parameter("glow_k", (1.0 - night) * (1.0 - overcast))
+	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)
+	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
+	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
+	sun.light_energy = 1.0
+	sun.shadow_opacity = 1.0
+	env.ambient_light_color = shade
+	fill.visible = false
+	rim.visible = false
+	sky.set_shader_parameter("zenith", pal[2])
+	sky.set_shader_parameter("mid", pal[3])
+	sky.set_shader_parameter("horizon", pal[4])
+	sky.set_shader_parameter("cloud_col", pal[5])
+	sky.set_shader_parameter("cloud_shadow", pal[6])
+	sky.set_shader_parameter("disc_col", Color("#f6f1e6").lerp(Color("#ffdf8c"), smoothstep(900.0, 1000.0, minute) * (1.0 - night)).lerp(pal[3], overcast))
+	sky.set_shader_parameter("night_k", night * (1.0 - overcast))
+	sky.set_shader_parameter("cloud_amt", 0.36 + overcast * 0.4)
 	# 镜头朝 -Z，主灯从镜头后照人。天空把同一段日弧投在前方，水面也用这条弧线。
-	var disc := Vector3((t - 0.5) * 0.54, 0.024 + elev * 0.15, -1.0)
-	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.175, 0.044, -1.0), night).normalized())
-	sky.set_shader_parameter("sky_height", 0.19 if scene_id == "building" else 0.11)
-	# 背光处留冷蓝。室内能看清桌椅，街上能看清树荫里的轮廓。
-	env.ambient_light_color = Color("#c4d5e9").lerp(Color("#9db1cb"), warm).lerp(Color("#627393"), night)
-	env.ambient_light_energy = lerpf(lerpf(0.52, 0.46, warm), 0.32, night) * (1.0 + overcast * 0.35)
-	env.fog_light_color = Color("#89bbd7").lerp(Color("#c8877b"), warm).lerp(Color("#3d5473"), night)
-	env.fog_density = 0.004 + overcast * 0.008
-	env.tonemap_exposure = lerpf(0.94, 1.1, night)
-	RenderingServer.global_shader_parameter_set("g_night", clampf(night * 1.15 + warm * 0.25 * (1.0 - night) + overcast * 0.2, 0.0, 1.0))
+	var low := smoothstep(900.0, 1080.0, minute)
+	var disc := Vector3(lerpf(-0.20, 0.17, t), lerpf(0.15, 0.055, low), -1.0)
+	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
+	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
+	sky.set_shader_parameter("sky_height", 0.22)
+	RenderingServer.global_shader_parameter_set("g_night", clampf(night * 1.15 + overcast * 0.2, 0.0, 1.0))
 	_lamp_on = clampf((night - 0.15) / 0.45 + overcast * 0.4, 0.0, 1.0)
 	_apply_lamps()
+	if set3d != null and set3d.has_method("set_sky_tint"):
+		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 	if post != null:
-		post.set_shader_parameter("gain", Color(1.0, 1.0, 1.0).lerp(Color(1.01, 0.98, 0.96), warm).lerp(Color(0.96, 0.98, 1.03), night))
-		post.set_shader_parameter("lift", Color(0.03, 0.05, 0.06).lerp(Color(0.04, 0.06, 0.095), night))
-		post.set_shader_parameter("saturation", lerpf(0.97, 0.88, night) * (1.0 - overcast * 0.13))
-		post.set_shader_parameter("bloom", lerpf(0.09, 0.35, night))
-		post.set_shader_parameter("bloom_cut", lerpf(0.85, 0.57, night))
+		post.set_shader_parameter("halo", (0.0 if scene_id in SLANT_SETS else 0.3) * night)
 
 
 func _process(delta: float) -> void:
@@ -522,7 +551,7 @@ func _apply_lamps() -> void:
 		if not is_instance_valid(l[0]):
 			continue
 		var light: Light3D = l[0]
-		var on := maxf(_lamp_on, float(light.get_meta("day", 0.0))) * float(l[1])
+		var on := _lamp_on * float(l[1])  # 白天不点：屋里靠窗光，灯一开就分不出亮暗
 		light.visible = on > 0.02
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 

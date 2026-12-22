@@ -1,0 +1,44 @@
+// 场景料子的 light()：surface（各种料）和 indoor（楼里的墙、地、木作）共用。
+// 用它的着色器在 vertex() 里写 wpos（世界坐标），在 fragment() 里写 dot_px、in_room、puddle。
+#include "set_light.gdshaderinc"
+
+varying vec3 wpos;
+varying float dot_px;    // 网点一格多少像素
+varying float puddle;    // 这儿多湿（0 干）：映得出灯
+varying float in_room;   // 1 = 在屋里：太阳光要过一遍窗棂
+
+// 前墙上一排窗：每扇四格宽两格高。q 是光线倒着追到前墙上的位置（米），返回 1 = 透光
+float window_light(vec2 q, float aa) {
+	float x = fract(q.x / 3.7) * 3.7;
+	float inside = smoothstep(0.55 - aa, 0.55 + aa, x) * (1.0 - smoothstep(3.0 - aa, 3.0 + aa, x));
+	inside *= 1.0 - smoothstep(3.55 - aa, 3.55 + aa, q.y);
+	float bar = abs(fract((x - 0.55) / 0.8167 + 0.5) - 0.5) * 0.8167;
+	inside *= smoothstep(0.045 - aa, 0.045 + aa, bar) + step(x, 0.7) + step(2.85, x);
+	inside *= smoothstep(0.05 - aa, 0.05 + aa, abs(q.y - 2.55));
+	return clamp(inside, 0.0, 1.0);
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	vec3 lc = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// 屋里：光从（看不见的）前墙那几扇窗斜进来，窗棂的影子落在后墙、家具、地上
+		float gobo = 1.0;
+		if (in_room > 0.5) {
+			vec3 l = normalize(mat3(INV_VIEW_MATRIX) * LIGHT);
+			vec2 q = wpos.xy + l.xy * (1.3 - wpos.z) / max(l.z, 0.1);
+			gobo = window_light(q, 0.6 * max(fwidth(q.x), fwidth(q.y)));
+		}
+		DIFFUSE_LIGHT += lc * gobo * sun_lit(ndl, ATTENUATION, FRAGCOORD.xy, dot_px);
+	} else {
+		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px));
+	}
+	// 湿地上灯的倒影：竖着拉长的一条，硬边
+	if (puddle > 0.01) {
+		vec3 hv = normalize(LIGHT + VIEW);
+		vec3 lp = hv - NORMAL * dot(hv, NORMAL);
+		float d = length(vec2(lp.x * 5.0, lp.z * 0.9 + lp.y * 0.9));
+		DIFFUSE_LIGHT += lc * step(d, LIGHT_IS_DIRECTIONAL ? 0.16 : 0.34) * puddle * step(0.02, ATTENUATION) * 1.6;
+	}
+}

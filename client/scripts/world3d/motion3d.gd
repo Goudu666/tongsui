@@ -615,6 +615,10 @@ func _carriage(p: Dictionary) -> void:
 			p.chest = Vector3(0.17, 0, 0)
 			p.neck = Vector3(-0.17, 0, 0)
 	if not _fit.is_empty():
+		if stage == "old":
+			# 底模的背自己就带驼，这里只添一半，不然弯成九十度的老太太
+			for k: String in ["spine", "chest", "neck"]:
+				p[k] = (p[k] as Vector3) * 0.5
 		# 收下巴：脖子往后立，头反着转回来，眼睛还是平视；老人留一半，背本来就弯
 		var tuck: float = float(_fit.tuck) * (0.5 if stage == "old" else 1.0)
 		_add(p, "neck", Vector3(-tuck, 0, 0))

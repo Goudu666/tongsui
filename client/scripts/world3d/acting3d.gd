@@ -372,14 +372,14 @@ func _qing_yo() -> Dictionary:
 	return _from("slouch", {
 		"hips": Vector3(-0.08, 0.10, -0.14), "spine": Vector3(-0.09, -0.02, 0.10), "chest": Vector3(0.06, -0.14, 0.11), "neck": Vector3(-0.06, -0.12, -0.06), "head": Vector3(-0.08, -0.16, -0.12),
 		"cl_r": Vector3(0, -0.06, 0.20), "arm_r": {"on": "head", "at": Vector3(1.75, 0.10, 0.95), "fd": Vector3(0.12, 0.98, 0.10), "pn": Vector3(-0.35, 0.0, 1.0), "pl": Vector3(0.9, -1.0, 0.0), "point": "palm", "grip": "two"},
-		"face": {"smile": 0.45, "smirk": 0.6, "brow_up": 0.55, "open": 0.10}, "look": Vector2(-0.28, 0.02)})
+		"face": {"smile": 0.55, "smirk": 0.45, "brow_up": 0.65, "open": 0.10}, "look": Vector2(-0.28, 0.02)})
 
 
 func _qing_yo_flick() -> Dictionary:
 	return _from("yo", {
 		"head": Vector3(-0.04, -0.16, -0.16),
 		"arm_r": {"on": "head", "at": Vector3(2.15, 0.30, 1.15), "fd": Vector3(0.42, 0.86, 0.30), "pn": Vector3(-0.35, -0.2, 1.0), "pl": Vector3(0.9, -1.0, 0.0), "point": "palm", "grip": "two"},
-		"face": {"smile": 0.55, "smirk": 0.7, "brow_up": 0.30, "squint": 0.25}})
+		"face": {"smile": 0.65, "smirk": 0.5, "brow_up": 0.45, "squint": 0.15}})
 
 
 ## 高兴：攥着拳头往下一拽，「成了」
@@ -395,7 +395,7 @@ func _qing_yes() -> Dictionary:
 		"drop": 0.075, "hips": Vector3(0.05, 0.16, -0.10), "spine": Vector3(0.10, -0.08, 0.10), "chest": Vector3(0.12, -0.26, 0.14), "neck": Vector3(-0.06, 0.02, -0.06), "head": Vector3(-0.06, 0.0, -0.10),
 		"z": 0.020, "ft_r": [0.75, 0.0, -0.060, 0.12, 0.34], "ft_l": [1.35, 0.0, 0.105, 0.0, 0.40],
 		"cl_r": Vector3(0, 0.12, 0.05), "arm_r": {"on": "chest", "at": Vector3(0.205, 0.055, 0.20), "fd": Vector3(-0.10, 0.98, 0.12), "pn": Vector3(-0.55, 0.1, -0.85), "pl": Vector3(0.55, -1.0, -0.2), "point": "grip", "grip": "fist"},
-		"face": {"smile": 1.0, "open": 0.55, "happy": 0.55, "brow_up": 0.3, "smirk": 0.2}, "look": Vector2(-0.30, 0.05)})
+		"face": {"smile": 1.0, "open": 0.55, "happy": 0.40, "brow_up": 0.7}, "look": Vector2(-0.30, 0.05)})
 
 
 ## 笑：偏过头去，手背挡着嘴，肩膀直抖
@@ -475,7 +475,7 @@ func _mei_pop() -> Dictionary:
 		"x": -0.036, "z": 0.030, "ft_r": [0.22, 0.0, -0.012, 0.0, 0.14], "ft_l": [-0.05, 0.0, 0.092, 0.20, 0.30],
 		"cl_l": Vector3(0, 0.02, -0.05), "cl_r": Vector3(0, 0.04, 0.10), "arm_r": _hip_hand(),
 		"arm_l": {"sh": Vector3(0.16, 0.10, 0.20), "el": Vector3(-0.46, 0, -0.04), "hand": Vector3(-0.22, -0.35, 0.22), "grip": "soft"},
-		"face": {"smile": 0.45, "brow_up": 0.12, "smirk": -0.15}, "look": Vector2(-0.24, 0.04)}
+		"face": {"smile": 0.62, "brow_up": 0.20, "smirk": -0.15}, "look": Vector2(-0.24, 0.04)}
 
 
 ## 别头发：远处那只手顺着鬓角往耳后带，头往手那边让，眼睛垂下去

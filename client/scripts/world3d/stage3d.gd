@@ -34,8 +34,8 @@ const SET_TINT := {
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
 	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
-	"rental": "#4c4a8a",     # 出租屋：冷靛
-	"newhome": "#6a5a98",    # 新家：淡藕紫
+	"rental": "#5e5c82",     # 出租屋：灰靛
+	"newhome": "#77708f",    # 新家：淡藕灰
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
@@ -498,7 +498,9 @@ func _apply_time() -> void:
 	var lift := 0.17  # 白天的影子别压成黑块，看得清里头的东西
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
-	elif scene_id in SLANT_SETS or scene_id in CLASS_SETS:
+	elif scene_id in SLANT_SETS:
+		lift = 0.27
+	elif scene_id in CLASS_SETS:
 		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
 	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路

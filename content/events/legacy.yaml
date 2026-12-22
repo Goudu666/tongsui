@@ -177,7 +177,7 @@
   kind: solo
   stage: old
   weight: 2
-  requires: { minAge: 75, flags: [leg_any], alone: false }
+  requires: { minAge: 75, flags: [leg_any, p_door], alone: false }
   title: 好像来过
   text: 打了个盹，梦见自己三岁，扶着暖气片学走路。醒了，手还扶着。
   options:
@@ -222,7 +222,7 @@
   kind: solo
   stage: teen
   weight: 2
-  requires: { flags: [tal_linked], alone: false }
+  requires: { flags: [tal_linked, p_door], alone: false }
   title: 灯也亮着
   text: 半夜忽然醒了，心里发慌，说不上为什么。探头往窗外一看，对门那扇窗也亮着。
   options:

@@ -212,7 +212,7 @@
   weight: 2
   requires: { minAge: 65, flags: [has_kid] }
   title: 住哪儿
-  text: 孙辈问你小时候住哪儿。你指着那片新楼：三楼，对门是个同岁的。
+  text: 孙辈问你小时候住哪儿。你说早拆了。那阵子，有个同岁的。
   options:
     - id: tell
       text: 从头讲起

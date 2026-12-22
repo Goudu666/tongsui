@@ -740,6 +740,160 @@ actions:
     needs: { mood: 3 }
     stats: { mind: 0.3, charm: 0.1 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 远处一条货轮，两个人一个数烟囱，一个数窗户，数到它看不见了。 }
+  # 庙会（fair.yaml）：花不了几个钱，不花钱也能逛
+  - id: fair_walk
+    label: 逛庙会
+    minutes: 40
+    needs: { mood: 5, energy: -3 }
+    stats: { charm: 0.12 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 人太多，一个揪着另一个的衣角，从头挤到尾，出来一看揪的是别人。 }
+  - id: sugar_draw
+    label: 转一回糖画
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 竹针停在兔子上。一只糖兔子掰成两半，谁也不要没耳朵的那半。 }
+  - id: ring_toss
+    label: 套圈
+    minutes: 20
+    money: -1
+    needs: { mood: 6, energy: -2 }
+    stats: { body: 0.08 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 五个圈，一人两个，剩下一个两只手一块儿撒。圈挂在暖壶上，转了半天没掉。 }
+  - id: stage_crawl
+    label: 钻到戏台底下
+    minutes: 30
+    requires: { maxAge: 11 }
+    needs: { mood: 7, energy: -3 }
+    stats: { body: 0.06, charm: 0.06 }
+    together: { needs: { mood: 5 }, bond: { close: 2 }, text: 台板一响，土就往下掉。两个人捂着嘴，数上头有几双靴子。 }
+  - id: opera_watch
+    label: 坐在台下看戏
+    minutes: 60
+    requires: { hours: [540, 1290] }
+    needs: { mood: 5, energy: 3 }
+    stats: { charm: 0.15, mind: 0.12 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 条凳只剩半条，坐了两个人。台上唱什么没听清，记得谁也不敢先站起来。 }
+  # 电影院和旱冰场（cinema.yaml）：看海报、扒栏杆不要钱
+  - id: poster_look
+    label: 看海报
+    quick: true
+    minutes: 15
+    needs: { mood: 3 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 对着一张海报，一人编一半。编到最后，骑马的娶了开火车的。 }
+  - id: film
+    label: 看一场电影
+    minutes: 100
+    money: -2
+    requires: { hours: [540, 1230] }
+    needs: { mood: 8, energy: 2 }
+    stats: { mind: 0.2, charm: 0.12 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 灯一黑，两个人都不说话了。一包瓜子放在中间，两只手老碰上。 }
+  - id: skate
+    label: 租双鞋滑旱冰
+    minutes: 60
+    money: -1
+    requires: { minAge: 7, maxAge: 45, hours: [720, 1290] }
+    needs: { mood: 7, energy: -9, hunger: -5 }
+    stats: { body: 0.35, charm: 0.1 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一个会，一个不会。会的那个倒着滑，伸着两只手，一直没敢撒开。 }
+  - id: rink_watch
+    label: 扒着栏杆看人滑冰
+    minutes: 30
+    needs: { mood: 4 }
+    stats: { charm: 0.06 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 猜下一个谁摔。猜错的给猜对的鞠一躬，鞠到腰都酸了。 }
+  # 图书馆（library.yaml）：不要钱
+  - id: step_sit
+    label: 在廊子底下坐会儿
+    quick: true
+    minutes: 15
+    needs: { energy: 3, mood: 2 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一人一张报纸垫着坐。谁也没说话，数对面屋檐滴了多少下。 }
+  - id: borrow_book
+    label: 借一本书
+    quick: true
+    minutes: 15
+    needs: { mood: 4 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 借书卡上，前一个名字是 TA 的。隔了三天。 }
+  - id: lib_read
+    label: 在阅览室看书
+    minutes: 90
+    requires: { minAge: 6, hours: [480, 1230] }
+    needs: { energy: -8, mood: 2 }
+    stats: { mind: 0.36 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 隔着一盏台灯，对面翻一页，这边也翻一页。后来谁先翻的，分不清了。 }
+  - id: paper_read
+    label: 站着看报
+    minutes: 30
+    requires: { minAge: 6, hours: [480, 1230] }
+    needs: { mood: 2, energy: -2 }
+    stats: { mind: 0.12 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一份报纸两个人看，你看正面，TA 看反面，念到好笑的地方才停。 }
+  # 火车站（station.yaml）
+  - id: wait_sit
+    label: 在长椅上坐会儿
+    quick: true
+    minutes: 15
+    needs: { energy: 3, mood: 1 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 给每个走过去的人编一趟车。扛扁担的去南方，抱花的哪儿也不去。 }
+  - id: board_read
+    label: 看车次牌
+    quick: true
+    minutes: 15
+    needs: { mood: 3 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一人挑一个站名，都没去过。说好了，谁先去谁写信回来。 }
+  - id: carry_bags
+    label: 帮人扛行李
+    minutes: 90
+    money: 2
+    requires: { minAge: 12, maxAge: 29 }
+    needs: { energy: -12, hunger: -6 }
+    stats: { body: 0.3 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一只大箱子，一人一个把。走到站台，手心里一人一道红印子。 }
+  - id: train_watch
+    label: 站在白线后头看火车
+    minutes: 40
+    needs: { mood: 5 }
+    stats: { mind: 0.12 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 车开了，两个人冲着每一扇窗户招手。有一个人也冲这边招了。 }
+  # 游乐场（funfair.yaml）：栏杆外头不要钱
+  - id: fence_watch
+    label: 隔着栏杆看
+    minutes: 30
+    needs: { mood: 4 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个数红的轿厢，一个数蓝的。数着数着，两边的手抓在同一根栏杆上。 }
+  - id: merry_ride
+    label: 坐一回转马
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 7 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一前一后两匹马，转了五圈，前头的老回头，怕后头的没跟上。 }
+  - id: cotton_candy
+    label: 买一支棉花糖
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6, hunger: 4 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一支棉花糖，一人从一边吃。吃到当中，鼻尖上都沾着糖丝。 }
+  - id: wheel_ride
+    label: 坐一圈摩天轮
+    minutes: 30
+    money: -3
+    requires: { minAge: 5 }
+    needs: { mood: 9 }
+    stats: { charm: 0.08 }
+    together: { needs: { mood: 6 }, bond: { close: 2 }, text: 转到最顶上停了一下。往下找自己家，一个往东指，一个往西指。 }
+  - id: balloon_shoot
+    label: 打气球
+    minutes: 20
+    money: -1
+    requires: { minAge: 6 }
+    needs: { mood: 5 }
+    stats: { body: 0.06 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 十发子弹，一人五发。末一发两个人都不敢打，猜拳定的。 }
   - id: feed_chicken
     label: 喂鸡、捡鸡蛋
     minutes: 40

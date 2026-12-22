@@ -272,7 +272,7 @@ function playLife(seed) {
   const players = { qing: makePlayer("qing", qa), mei: makePlayer("mei", ma) };
 
   const rep = {
-    seed, persona: PERSONA, ticks: 0, pull: { offered: 0 }, pullSeen: [], days: [], story: [], errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
+    seed, persona: PERSONA, ticks: 0, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
     firstHour: null, gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
@@ -327,6 +327,9 @@ function playLife(seed) {
       if (lastTurn >= 0 && lastSlot >= 0) daySlots.push(curSlotRec());
       if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), turn: lastTurn, endEnergy: prevEnergy, sec: seconds() - dayStart, slots: daySlots, storyMiss: dayStory.filter((id) => !rep.story.some((x) => x.id === id && x.turn === lastTurn)) });
       dayStory = [w.fate.mirror, w.fate.qing, w.fate.mei].filter((id) => id && storyOf(id));
+      // 不住一处的人够不着的主线（docs/BIRTH.md 第四节：没有合适的变体，这一件就跳过去），通关检查不算它错过
+      const chap = s.persons && G("storyChapterAt")(C, t.age);
+      if (chap) G("storyBeatsOf")(s, C, chap).forEach((vs, k) => { if (!vs.length) rep.noWay.add(chap + "-" + (k + 1)); });
       lastTurn = s.turn; dayStart = seconds(); daySlots = []; lastSlot = -1;
       for (const P of Object.values(players)) { P.wait = THINK.dayEnd * TICK; P.plan = null; P.tried.clear(); }
       const ch = G("storyChapterAt")(C, t.age);
@@ -504,7 +507,7 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`\n=== 第 ${i + 1} 世（seed ${rep.seed}，${rep.persona}）：现实 ${fmt(total)}，${rep.days.length} 个日子，结局 ${JSON.stringify(rep.end)}，再来一世 → ${rep.again}`);
   console.log(`  人家：青 ${rep.families.qing}  梅 ${rep.families.mei}`);
   if (LEARN) console.log(`  本事：青 ${(rep.skills.qing || []).join(" ") || "—"}  梅 ${(rep.skills.mei || []).join(" ") || "—"}`);
-  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件）`);
+  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件${rep.noWay.size ? `，住处够不着的 ${[...rep.noWay].join("、")}` : ""}）`);
   if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});
@@ -541,6 +544,7 @@ if (CHECK) {
     C.story.chapters.forEach((ch, i) => {
       const n = G("storyBeats")(C, i + 1).length;
       for (let k = 0; k < n; k++) if (G("lifeTimeAt")(G("storyOpenTurn")(C, ch, k, n)).age <= lastAge) {
+        if (r.noWay.has(i + 1 + "-" + (k + 1)) && !beats.has(i + 1 + "-" + (k + 1))) continue;
         want++;
         if (ch.must) { wantMust++; if (beats.has(i + 1 + "-" + (k + 1))) gotMust++; }
       }

@@ -29,10 +29,31 @@
    "junk",
    "silou"
   ],
+  "cinema": [
+   "cinema_usher",
+   "rink_boss"
+  ],
+  "compound": [
+   "compound_guard",
+   "compound_coach"
+  ],
+  "fair": [
+   "fair_sugar_man",
+   "fair_ring_man",
+   "fair_drum"
+  ],
+  "funfair": [
+   "funfair_ticket",
+   "funfair_operator"
+  ],
   "hospital": [
    "nurse",
    "porter",
    "queue_old"
+  ],
+  "library": [
+   "lib_keeper",
+   "lib_oldman"
   ],
   "market": [
    "soy_seller",
@@ -76,11 +97,19 @@
    "angler",
    "inn_clerk"
   ],
+  "station": [
+   "station_boiler",
+   "station_guard"
+  ],
   "street": [
    "shop_ayi",
    "shop_clerk",
    "grinder",
    "barber"
+  ],
+  "tongzi": [
+   "tongzi_ayi",
+   "tongzi_uncle"
   ],
   "villa": [
    "villa_gardener",
@@ -214,6 +243,83 @@
     "dots"
    ]
   },
+  "cinema_usher": {
+   "scene": "cinema",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "rink_boss": {
+   "scene": "cinema",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "note"
+   ]
+  },
+  "compound_guard": {
+   "scene": "compound",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "bang"
+   ]
+  },
+  "compound_coach": {
+   "scene": "compound",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "bang",
+    "heart"
+   ]
+  },
+  "fair_sugar_man": {
+   "scene": "fair",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "steam",
+    "note"
+   ]
+  },
+  "fair_ring_man": {
+   "scene": "fair",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk"
+   ]
+  },
+  "fair_drum": {
+   "scene": "fair",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "note",
+    "bang"
+   ]
+  },
+  "funfair_ticket": {
+   "scene": "funfair",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "funfair_operator": {
+   "scene": "funfair",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
   "nurse": {
    "scene": "hospital",
    "row": 0,
@@ -233,6 +339,23 @@
   "queue_old": {
    "scene": "hospital",
    "row": 2,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "zzz"
+   ]
+  },
+  "lib_keeper": {
+   "scene": "library",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "lib_oldman": {
+   "scene": "library",
+   "row": 1,
    "sit": false,
    "bubbles": [
     "dots",
@@ -457,6 +580,23 @@
     "dots"
    ]
   },
+  "station_boiler": {
+   "scene": "station",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "steam",
+    "dots"
+   ]
+  },
+  "station_guard": {
+   "scene": "station",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "bang"
+   ]
+  },
   "shop_ayi": {
    "scene": "street",
    "row": 0,
@@ -490,6 +630,23 @@
    "bubbles": [
     "dots",
     "note"
+   ]
+  },
+  "tongzi_ayi": {
+   "scene": "tongzi",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "steam",
+    "talk"
+   ]
+  },
+  "tongzi_uncle": {
+   "scene": "tongzi",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots"
    ]
   },
   "villa_gardener": {

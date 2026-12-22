@@ -246,11 +246,16 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   const pong = R.to(pa, 13).at(-1);
   assert.ok(pong && pong.data.t === 1234 && pong.to[0] === "sa", "PING 只回给本人");
 
+  // 房间的种子是随机的，十回里九回两个人投到两处；下面要走老楼的门，住处钉在对门
+  R.life().abode = { qing: "building", mei: "building" };
+
   // 抽卡
   const before = J(R.life().rolls.qing);
   R.loop([R.msg(pa, 2, { reroll: true })]);
   assert.equal(R.life().rolls.qing.rerollsLeft, before.rerollsLeft - 1);
   assert.ok(R.sent.some((m) => m.op === 3));
+  // 下面走的是老楼里那道门：把两个人都安在老楼（投胎可能落在别的几处，见 birth.test.mjs）
+  R.life().abode = { qing: "building", mei: "building" };
   R.loop([R.msg(pa, 2, { confirm: true }), R.msg(pb, 2, { confirm: true })]);
   assert.equal(R.life().phase, "life");
   assert.equal(R.sent.filter((m) => m.op === 1 && m.data.life.phase === "life").length, 2, "开局后重发快照");
@@ -278,7 +283,9 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   R.life().world.fate = { mirror: null, qing: null, mei: null, milestone: null };
   R.life().world.event = null;
   const door = C.map.exits.find((e) => e.id === "building.hall_down");
-  R.life().world.actors.qing.x = door.at[0];
+  // 投胎落在哪家是抽的，青可能住大杂院、小洋楼：这一段量的是老楼的出口，把住处钉在老楼（abode 不写就是），人整个挪过去
+  R.life().abode = {};
+  [R.life().world.actors.qing.x, R.life().world.actors.qing.y] = door.at;
   R.loop([R.msg(pa, 24, { exit: "building.hall_down", seq: 9 })]);
   assert.deepEqual([R.life().world.actors.qing.x, R.life().world.actors.qing.y], [...door.arrive], "EXIT：下楼到了街上");
   R.loop([R.msg(pa, 4, { x: door.at[0] - 100, y: 0, seq: 8 })]);

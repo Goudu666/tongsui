@@ -6,6 +6,7 @@ extends "res://scripts/world3d/set3d.gd"
 ## 灯：一件东西最多吃八盏，tick 只开离镜头最近的八盏。
 
 const MAX_LAMPS := 8
+const SOFT := ["flat", "glow", "ember", "neon_a", "neon_b"]  ## 薄片和自己发光的：不描边、不投影
 
 var _t := 0.0
 var _sways: Array = []     ## [Node3D, 相位, 幅度]：绳上晾的、挂的灯笼、幌子
@@ -22,6 +23,12 @@ func _base_mats() -> void:
 	extra_mats["flat"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.85, 0.0, 0.0, 0.0, 0.0]   # 同 c，贴墙的薄片：不描边、不投影
 	extra_mats["glow"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0]
 	extra_glow["glow"] = [1.0, "#ffd08a"]
+	extra_mats["ember"] = extra_mats["glow"]   # 灯笼、霓虹：夜里亮自己的红，不发白
+	extra_glow["ember"] = [0.9, "#e0301c"]
+	extra_mats["neon_a"] = extra_mats["glow"]   # 霓虹管：青、梅两种
+	extra_glow["neon_a"] = [1.2, "#38d6b4"]
+	extra_mats["neon_b"] = extra_mats["glow"]
+	extra_glow["neon_b"] = [1.2, "#ff4f86"]
 
 
 func part(nm: String, shadows := true, at := Vector3.ZERO) -> Node3D:
@@ -31,14 +38,21 @@ func part(nm: String, shadows := true, at := Vector3.ZERO) -> Node3D:
 	add_child(n)
 	_commit(n, shadows)
 	for c in n.get_children():
-		if str(c.name) in ["flat", "glow"]:
+		if str(c.name) in SOFT:
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
 
+## 同 part，挂到 root 底下（两家的屋子：梅家那份整个翻过来）
+func part_in(root: Node3D, nm: String) -> void:
+	var n := part(nm)
+	remove_child(n)
+	root.add_child(n)
+
+
 ## 贴墙的薄片、细得描不出边的：不描边
 func _hull_ok(key: String, z_front: float, size: Vector3) -> bool:
-	return key != "flat" and key != "glow" and super._hull_ok(key, z_front, size)
+	return key not in SOFT and super._hull_ok(key, z_front, size)
 
 
 # ---------------------------------------------------------------- 素料
@@ -62,6 +76,11 @@ func rod(pts: Array, rad: float, col: Color, seg := 6) -> void:
 	Kit.tube_into(_tool("c"), p, rad, seg, -1.0, col)
 	if rad > 0.011 and _hull_ok("c", p[0].z + rad, Vector3(rad * 2.0, 0.5, rad * 2.0)):
 		Kit.tube_into(_hull_tool(), p, rad + HULL_W * 0.8, seg)
+
+
+## 霓虹管：key = neon_a（青）/ neon_b（梅）/ glow（暖黄）
+func neon(pts: Array, key: String, col: Color, rad := 0.022) -> void:
+	Kit.tube_into(_tool(key), PackedVector3Array(pts), rad, 6, -1.0, col)
 
 
 func pole(base: Vector3, rad: float, h: float, col: Color, r1 := -1.0, seg := 10) -> void:
@@ -234,6 +253,17 @@ func hang(at: Vector3, phase: float, amp: float, parent: Node3D = null) -> Node3
 	_commit(n, true)
 	_sways.append([n, phase, amp])
 	return n
+
+
+## 搭一批东西搭到一半，插进去搭一件单独的（会动的），搭完接着原来那批
+func nested(f_build: Callable) -> void:
+	var keep := [_st, _hull, _prop_st, _prop_line]
+	_begin()
+	f_build.call()
+	_st = keep[0]
+	_hull = keep[1]
+	_prop_st = keep[2]
+	_prop_line = keep[3]
 
 
 ## 绳上晾的一件：kind = shirt / pants / sheet / towel / sock。坐标以夹子那点为 0
@@ -458,7 +488,7 @@ func lantern(at: Vector3, s := 1.0, col := Color("#c8302a")) -> void:
 	_begin()
 	rod([Vector3.ZERO, Vector3(0, -0.14 * s, 0)], 0.006, IRON, 4)
 	cyl("c", Vector3(0, -0.2 * s, 0), 0.07 * s, 0.07 * s, 0.05 * s, 10, BRASS)
-	ell(Vector3(0, -0.38 * s, 0), Vector3(0.23, 0.2, 0.23) * s, col, 14, 8, "glow")
+	ell(Vector3(0, -0.38 * s, 0), Vector3(0.23, 0.2, 0.23) * s, col, 14, 8, "ember")
 	cyl("c", Vector3(0, -0.6 * s, 0), 0.07 * s, 0.07 * s, 0.05 * s, 10, BRASS)
 	for i in 3:
 		rod([Vector3((i - 1) * 0.02 * s, -0.6 * s, 0), Vector3((i - 1) * 0.03 * s, -0.82 * s, 0)], 0.006, Color("#e2b04a"), 4)
@@ -506,3 +536,58 @@ func globe_lamp(at: Vector3, h := 3.3) -> void:
 	for s in [-0.42, 0.42]:
 		ell(at + Vector3(s, h + 0.13, 0), Vector3.ONE * 0.14, Color("#fff1cf"), 12, 8, "glow")
 	_add_lamp(at + Vector3(0, h, 0.6), Color(1.0, 0.82, 0.56), 5.2, 1.4)
+
+
+# ======================================================================
+# 公共场合：棚子、摊子、远处的人堆
+# ======================================================================
+
+## 一条条颜色相间的棚布，前低后高，前沿一溜半圆的边。x0..x1 宽，z0（后）..z1（前），y 是前沿多高，up 是后头高出多少
+func awning(x0: float, x1: float, y: float, z0: float, z1: float, up: float, cols: Array, wide := 0.3) -> void:
+	var n := maxi(2, int(round((x1 - x0) / wide)))
+	var w := (x1 - x0) / n
+	var run := z1 - z0
+	var tilt := atan2(up, run)
+	for i in n:
+		var cx := x0 + (i + 0.5) * w
+		var col := Color(cols[i % cols.size()])
+		bc("c", Vector3(cx, y + up * 0.5, (z0 + z1) * 0.5), Vector3(w, 0.03, sqrt(run * run + up * up)), 0.0, tilt, col)
+		var lip: Array = [Vector2(cx - w * 0.5, y + 0.01), Vector2(cx + w * 0.5, y + 0.01)]
+		lip.append_array(arc(cx, y - 0.1, w * 0.5, 0.09, 6, TAU, PI))
+		prism(lip, z1 - 0.01, z1 + 0.01, col.darkened(0.06), Transform3D.IDENTITY, "flat")
+
+
+## 一个摊：四根杆子、棚布、一张蒙着布的台子
+func stall(x0: float, x1: float, z: float, cols: Array, skirt: Color, h := 2.35, deep := 1.3) -> void:
+	for x in [x0 + 0.05, x1 - 0.05]:
+		pole(Vector3(x, 0.0, z - 0.05), 0.025, h, WOOD_L, 0.025, 6)
+		pole(Vector3(x, 0.0, z - deep), 0.025, h + 0.35, WOOD_L, 0.025, 6)
+	awning(x0 - 0.12, x1 + 0.12, h, z - deep - 0.05, z + 0.22, 0.4, cols)
+	b(x0 + 0.1, x1 - 0.1, 0.74, 0.8, z - 0.75, z - 0.02, WOOD_L)
+	drape(x0 + 0.1, x1 - 0.1, 0.02, 0.76, z - 0.03, skirt, maxi(3, int((x1 - x0) * 3.0)), 1.0, 0.0, 0.02)
+
+
+## 远处站着的一个人：只有个大概（头、身子、两条腿），颜色压一档，不抢主角
+func bystander(at: Vector3, h: float, top: Color, bottom: Color, hair := Color("#2c2629"), dress := false) -> void:
+	var s := h / 1.7
+	if dress:
+		lathe(at, [[0.2 * s, 0.32 * s], [0.13 * s, 0.95 * s]], bottom, 8)
+	else:
+		for k in [-0.075, 0.075]:
+			b(at.x + (k - 0.06) * s, at.x + (k + 0.06) * s, at.y, at.y + 0.84 * s, at.z - 0.07 * s, at.z + 0.07 * s, bottom)
+	lathe(at, [[0.15 * s, 0.8 * s], [0.17 * s, 1.0 * s], [0.2 * s, 1.32 * s], [0.12 * s, 1.44 * s], [0.05 * s, 1.47 * s]], top, 9)
+	for k in [-1.0, 1.0]:
+		rod([at + Vector3(k * 0.19, 1.36, 0) * s, at + Vector3(k * 0.24, 1.08, 0.03) * s, at + Vector3(k * 0.2, 0.84, 0.1) * s], 0.05 * s, top.darkened(0.08), 6)
+	ell(at + Vector3(0, 1.58, 0) * s, Vector3(0.1, 0.12, 0.1) * s, Color("#d9ab8c"), 9, 7)
+	ell(at + Vector3(0, 1.61, -0.025) * s, Vector3(0.115, 0.125, 0.11) * s, hair, 9, 7)
+
+
+## 一堆人：x0..x1 里站 n 个，大人小孩掺着，都是过日子的旧颜色
+func crowd(x0: float, x1: float, z: float, n: int, deep := 0.6) -> void:
+	var tops := ["#5f7484", "#8c5f4c", "#54705f", "#b59d78", "#74586c", "#c2b194", "#7d8060", "#9b4a44", "#46576e"]
+	var bots := ["#3a3f4c", "#4d443c", "#45536a", "#5c544a"]
+	for i in n:
+		var kid := i % 5 == 3
+		var x := lerpf(x0, x1, (i + 0.5 + _rng.randf_range(-0.3, 0.3)) / n)
+		bystander(Vector3(x, 0.0, z - _rng.randf() * deep), _rng.randf_range(1.05, 1.3) if kid else _rng.randf_range(1.75, 2.05),
+			Color(tops[_rng.randi() % tops.size()]), Color(bots[_rng.randi() % bots.size()]), Color("#d8d3cc") if i % 7 == 5 else Color("#2c2629"), i % 4 == 1)

@@ -23,7 +23,7 @@ hidden:
   - r_again
   - r_four_names
 
-sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, l_early]
+sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, e_bridge_ends, l_early]
 
 riddles:
   # 两个人
@@ -36,6 +36,10 @@ riddles:
   e_reunited: 走散了，后来又说上了话。
   e_partners: 两个人合开一间铺子。
   e_neighbors: 拉过钩，后来也没搬远。
+  e_forty: 有一年，差着四十块。
+  e_stood: 饭桌上替另一个回过嘴。
+  e_favor: 托过一句话，换来一份活儿。
+  e_bridge_ends: 家里不赞成，话也没说出口。
   e_unsaid: 有句话，只有一个人说出了口。
   e_letter: 离得远，有封信没回。
   e_kindred: 不常见面，心里有数。
@@ -140,6 +144,13 @@ riddles:
   l_single: 自己选了一个人过。
   l_parent: 有了自己的孩子。
   l_charmer: 走到哪儿，哪儿热闹。
+  l_bd_quota: 有个名额，让给了别人。
+  l_bd_sign: 在最后一页签过字。
+  l_bd_site: 上学那会儿扛过水泥。
+  l_bd_yard: 生在大杂院，平平常常。
+  l_bd_tongzi: 生在筒子楼，平平常常。
+  l_bd_compound: 生在单位大院，平平常常。
+  l_bd_villa: 生在小洋楼，平平常常。
   l_stayer: 一辈子没离开过天津。
   l_ordinary: 过了普通的一生。
 

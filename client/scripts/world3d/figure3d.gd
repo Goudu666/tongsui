@@ -332,6 +332,56 @@ func _build_prop(kind: String) -> void:
 			_mesh(n, Kit.ellipsoid(Vector3.ONE * br, 16, 10), _toon(Color("#F6F3EC")))
 			_mesh(n, Kit.ellipsoid(Vector3.ONE * br * 1.01, 6, 4), _toon(Color("#2B2A33"))).scale = Vector3(0.45, 0.45, 1.0)
 			n.set_meta("r", br)
+		"own_stool":
+			# 马扎：两副交叉的木腿、一块帆布面；高矮由 _place_own 压
+			var w := 0.105 * 1.6
+			var d := 0.085 * 1.6
+			for x: float in [-w, w]:
+				_mesh(n, Kit.tube(PackedVector3Array([Vector3(x, 0.0, -d), Vector3(x, 0.96, d)]), 0.013, 6), _toon(Color("#8A5A34")))
+				_mesh(n, Kit.tube(PackedVector3Array([Vector3(x * 0.88, 0.0, d), Vector3(x * 0.88, 0.96, -d)]), 0.013, 6), _toon(Color("#8A5A34")))
+			_mesh(n, Kit.box(Vector3(w * 2.15, 0.05, d * 2.1)), _toon(Color("#5B6B4E")), Vector3(0, 0.965, 0))
+		"own_typer", "own_organ":
+			var organ := kind == "own_organ"
+			var legs := Node3D.new()
+			legs.name = "legs"
+			n.add_child(legs)
+			var top := Node3D.new()
+			top.name = "top"
+			n.add_child(top)
+			var wide := 0.62 if organ else 0.52
+			var wood := _toon(Color("#5E3A28") if organ else Color("#9A7048"))
+			if organ:
+				# 脚踏风琴：两块侧板、后背板、键盘、谱架
+				for x: float in [-1.0, 1.0]:
+					_mesh(legs, Kit.box(Vector3(0.028, 0.96, 0.24)), wood, Vector3(x * wide * 0.5, 0.48, 0.12))
+				_mesh(legs, Kit.box(Vector3(wide, 0.90, 0.02)), wood, Vector3(0, 0.50, 0.17))
+				_mesh(top, Kit.box(Vector3(wide + 0.05, 0.035, 0.15)), wood, Vector3(0, -0.030, 0.02))
+				_mesh(top, Kit.box(Vector3(wide - 0.03, 0.014, 0.10)), _toon(Color("#F2ECDD")), Vector3(0, -0.006, 0.0))
+				var dark := _toon(Color("#2A2430"))
+				for i in 26:
+					if i % 7 != 2 and i % 7 != 6:
+						_mesh(top, Kit.box(Vector3(0.010, 0.010, 0.055)), dark, Vector3((i - 12.5) * (wide - 0.05) / 26.0 + 0.010, 0.005, 0.022))
+				_mesh(top, Kit.box(Vector3(wide + 0.05, 0.10, 0.12)), wood, Vector3(0, 0.025, 0.15))
+			else:
+				for x: float in [-1.0, 1.0]:
+					for z: float in [0.0, 1.0]:
+						_mesh(legs, Kit.box(Vector3(0.026, 0.97, 0.026)), wood, Vector3(x * wide * 0.46, 0.485, -0.04 + z * 0.28))
+				_mesh(top, Kit.box(Vector3(wide, 0.022, 0.38)), wood, Vector3(0, -0.032, 0.10))
+				# 打字机：键盘一阶阶上去，后头滚筒夹着一张纸
+				var body := _toon(Color("#3D5A57"))
+				_mesh(top, Kit.box(Vector3(0.25, 0.022, 0.10)), body, Vector3(0, -0.012, 0.0))
+				_mesh(top, Kit.box(Vector3(0.27, 0.060, 0.11)), body, Vector3(0, 0.008, 0.105))
+				for row in 3:
+					_mesh(top, Kit.box(Vector3(0.215, 0.008, 0.017)), _toon(Color("#EFE6D2")), Vector3(0, 0.002 + row * 0.004, -0.026 + row * 0.026))
+				_mesh(top, Kit.tube(PackedVector3Array([Vector3(-0.165, 0.048, 0.115), Vector3(0.165, 0.048, 0.115)]), 0.016, 8), _toon(Color("#26242C")))
+				_mesh(top, Kit.box(Vector3(0.17, 0.085, 0.004)), _toon(Color("#F6F1E6")), Vector3(0, 0.085, 0.128))
+		"own_crate":
+			# 倒扣的木箱，上头一张纸棋盘
+			_mesh(n, Kit.box(Vector3(0.36, 0.95, 0.34)), _toon(Color("#A77B49")), Vector3(0, 0.475, 0))
+			for y: float in [0.18, 0.52, 0.84]:
+				_mesh(n, Kit.box(Vector3(0.366, 0.035, 0.346)), _toon(Color("#7D5730")), Vector3(0, y, 0))
+			_mesh(n, Kit.box(Vector3(0.38, 0.02, 0.36)), _toon(Color("#B98C58")), Vector3(0, 0.955, 0))
+			_mesh(n, Kit.box(Vector3(0.27, 0.01, 0.27)), _toon(Color("#F2EBDC")), Vector3(0, 0.972, 0))
 	_layers(n)
 
 

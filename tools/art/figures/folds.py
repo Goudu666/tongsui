@@ -234,7 +234,7 @@ def line(g, surf, wrap, pts, slot="ink", kind="top", w=0.0024, paint=PAINT_LINE,
 def armscye(g, surf, slot="top", kind="top", at=-0.13, keep=None):
     """袖窿：袖子接在身子上的那圈缝，前后都到腋下为止。"""
     for n in "lr":
-        line(g, surf, limb(g.b, n), [(-30, at + .22), (6, at + .10), (50, at), (100, at - .04), (145, at + .02), (196, at + .22)], slot, kind, 0.0030, keep=keep, shape="leaf")
+        line(g, surf, limb(g.b, n), [(-14, at + .17), (10, at + .09), (50, at), (100, at - .04), (145, at + .02), (180, at + .15)], slot, kind, 0.0030, keep=keep, shape="leaf")
 
 
 def hem_stitch(g, surf, v, slot="top", kind="top", keep=None, a0=-178, a1=178):
@@ -303,7 +303,7 @@ def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=
     g.sheet(pts, slot, kind, thick * s, line_, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)) if ribs else None)
     if edge:
         rim = np.vstack([pts[4:, 0], pts[-1, 1:-1], pts[4:, -1][::-1]])
-        ribbon(g, rim, U, 0.0022 * s, slot if edge == "shade" else edge, kind, 0.0085, PAINT_DARK if edge == "shade" else 0.0)
+        ribbon(g, rim, U, (0.0030 if edge == "shade" else 0.0024) * s, slot if edge == "shade" else edge, kind, 0.0108, PAINT_DARK if edge == "shade" else 0.0)
     return U
 
 

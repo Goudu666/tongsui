@@ -93,7 +93,7 @@ def qing_childhood():
     g.panel(bag, [[o[2] - .062, o[1] - .005], [o[2] + .062, o[1] - .005], [o[2] + .062, o[1] + .055], [o[2] - .062, o[1] + .055]], "extra2", "torso", 0.002, 0.004, fr)
     h = H.Hair(5)
     H.boy_kid(h)
-    return g, F.face("kid", False), h, {}, dict(pal=dict(QH, top="#F6F1E6", stripe="#F6F1E6", accent="#0FA594", bottom="#2E3450", shoes="#2E3450", sole="#F6F1E6", extra="#5E6B45", extra2="#4C5838", socks="#F6F1E6"))
+    return g, F.face("kid", False), h, {}, dict(weave=dict(bottom="denim"), pal=dict(QH, top="#F6F1E6", stripe="#F6F1E6", accent="#0FA594", bottom="#2E3450", shoes="#2E3450", sole="#F6F1E6", extra="#5E6B45", extra2="#4C5838", socks="#F6F1E6"))
 
 
 @who("qing_teen")
@@ -176,7 +176,7 @@ def qing_young():
     h = H.Hair(3)
     h.cap(H.hairline(46, 32, -10, -36), k=1.045)
     L.boy(L.Cut(h))
-    return g, F.face("man", False, 0.96), h, {}, dict(pal=dict(QH, top="#333850", trim="#454C69", inner="#F6F1E6", accent="#12917F", bottom="#5F7595", shoes="#E9E3D6", sole="#F6F1E6", paper="#6E7896"))
+    return g, F.face("man", False, 0.96), h, {}, dict(weave=dict(top="wool", trim="wool", accent="knit", bottom="denim"), pal=dict(QH, top="#333850", trim="#454C69", inner="#F6F1E6", accent="#12917F", bottom="#5F7595", shoes="#E9E3D6", sole="#F6F1E6", paper="#6E7896"))
 
 
 @who("qing_middle")
@@ -199,7 +199,7 @@ def qing_middle():
     g.add(band, V(-.24, y(0.0), -.2), V(.24, y(0.15), .24), "trim", "torso", 500, 0.0055)
     W.lapel(g, solid, [[0.054, y(0.62)], [0.066, y(1.00)], [0.112, y(0.965)], [0.134, y(0.82)]], "leather")
     D.collar(g, solid, "leather", fall=0.052, open_=0.80, edge="trim")
-    D.collar(g, inn, "paper", stand=0.016, fall=0.034, gap=0.004, open_=0.20, tip=0.30, point=1.35, sag=0.16, edge="shade")
+    D.collar(g, inn, "paper", stand=0.016, fall=0.034, gap=0.004, open_=0.20, tip=0.30, point=1.30, sag=0.30, edge="shade")
     for sg in (1, -1):
         g.seam(solid, [[sg * 0.052, y(0.6)], [sg * 0.052, y(0.12)]], 0.006, "metal", "top", 0.001)
         g.seam(solid, [[sg * 0.088, y(0.22)], [sg * 0.128, y(0.42)]], 0.008, "metal", "top", 0.001)
@@ -210,7 +210,7 @@ def qing_middle():
     h = H.Hair(9)
     h.cap(H.hairline(47, 34, -8, -34), k=1.045)
     L.boy(L.Cut(h, True, .24), "boy_short")
-    return g, F.face("man", False, 1.0), h, {}, dict(pal=dict(QH, hair="#34343F", leather="#6B4636", trim="#3A2A2A", accent="#0C8577", bottom="#4A4852", shoes="#3A2620"))
+    return g, F.face("man", False, 1.0), h, {}, dict(weave=dict(leather="leather", accent="knit", bottom="cord"), pal=dict(QH, hair="#34343F", leather="#6B4636", trim="#3A2A2A", accent="#0C8577", bottom="#4A4852", shoes="#3A2620"))
 
 
 @who("qing_old")
@@ -236,7 +236,7 @@ def qing_old():
     W.flat_cap(g, "trim")
     h = H.Hair(11)
     H.bald_sides(h)
-    return g, F.face("old", False), h, {}, dict(pal=dict(QG, top="#4C5468", trim="#33384A", accent="#0FA594", bottom="#3B3A42", shoes="#1E1C24", paper="#E9E2D2", skin="#E9C2A6"))
+    return g, F.face("old", False), h, {}, dict(weave=dict(top="wool", accent="knit", trim="wool"), pal=dict(QG, top="#4C5468", trim="#33384A", accent="#0FA594", bottom="#3B3A42", shoes="#1E1C24", paper="#E9E2D2", skin="#E9C2A6"))
 
 
 # ================================================================ 阿蘅
@@ -276,7 +276,7 @@ def mei_childhood():
         H.tail(t, o, [V(0, 0, 0), V(sg * .26, .16, -.10), V(sg * .50, -.14, -.12), V(sg * .52, -.62, -.04)], .20, 7, .15)
         tails[k] = (t, o)
         W.bow(g, tuple(o + V(sg * .05, .03, .03)), .22, "accent", sg * 0.5)
-    return g, F.face("kid", True), h, tails, dict(pal=dict(MH, inner="#F6F1E6", top="#D42A48", accent="#E5264A", bottom="#D42A48", shoes="#8E1C32", sole="#2A1A20", socks="#F6F1E6"))
+    return g, F.face("kid", True), h, tails, dict(weave=dict(top="cord"), pal=dict(MH, inner="#F6F1E6", top="#D42A48", accent="#E5264A", bottom="#D42A48", shoes="#8E1C32", sole="#2A1A20", socks="#F6F1E6"))
 
 
 @who("mei_teen")
@@ -306,7 +306,7 @@ def mei_teen():
     for sg in (1, -1):
         g.seam(vest, [[sg * 0.056, y(1.0)], [sg * 0.006, y(0.60)]], 0.006, "accent", "torso", 0.0025)
     g.seam(vest, [[-.13, y(.17)], [.13, y(.17)]], 0.006, "accent", "torso", 0.0025)
-    D.collar(g, solid, "inner", stand=0.020, fall=0.040, gap=0.004, open_=0.20, tip=0.30, point=1.35, sag=0.14, edge="shade")
+    D.collar(g, solid, "inner", stand=0.020, fall=0.040, gap=0.004, open_=0.20, tip=0.30, point=1.30, sag=0.30, edge="shade")
     w = D.around(b)
     D.both(g, vest, w, [([(58, .62), (44, .52), (30, .47)], 18, "root", False), ([(74, .36), (56, .29), (38, .30)], 16, "root", True), ([(112, .62), (132, .50), (152, .46)], 20, "root", True)], "top", "torso", b.H / 1.7)
     # 领结
@@ -330,7 +330,7 @@ def mei_teen():
     L.ponytail(L.Cut(t), o)
     W.bow(g, tuple(o + V(0, .06, -.06)), .26)
     W.clip(g)
-    return g, F.face("girl", True, 0.94), h, {"tail_c": (t, o)}, dict(pal=dict(MH, inner="#F6F1E6", top="#333A57", accent="#E5264A", bottom="#2B304A", shoes="#3A2028", sole="#14121A", socks="#23253A"))
+    return g, F.face("girl", True, 0.94), h, {"tail_c": (t, o)}, dict(weave=dict(top="knit"), pal=dict(MH, inner="#F6F1E6", top="#333A57", accent="#E5264A", bottom="#2B304A", shoes="#3A2028", sole="#14121A", socks="#23253A"))
 
 
 @who("mei_young")
@@ -369,7 +369,7 @@ def mei_young():
     c, r = b.head_c, b.hr
     for sg in (1, -1):
         W.tube(g, c + np.array([[sg * .90, -.40, -.06], [sg * .93, -.52, -.04], [sg * .92, -.66, -.04]]) * r, .035 * r, "metal", "head", line=0.3)
-    return g, F.face("girl", True, 0.92), h, {}, dict(pal=dict(MH, top="#D8274A", trim="#A91A3A", inner="#F6F1E6", accent="#E5264A", bottom="#302D40", shoes="#2A1620", sole="#14121A", leather="#1E1A24"))
+    return g, F.face("girl", True, 0.92), h, {}, dict(weave=dict(top="wool", trim="wool", inner="knit"), pal=dict(MH, top="#D8274A", trim="#A91A3A", inner="#F6F1E6", accent="#E5264A", bottom="#302D40", shoes="#2A1620", sole="#14121A", leather="#1E1A24"))
 
 
 @who("mei_middle")
@@ -408,7 +408,7 @@ def mei_middle():
     L.tied(c, 1.62)
     H.bun(h, H.at(180, -8, 1.22), .34)
     W.clip(g)
-    return g, F.face("girl", True, 0.96), h, {}, dict(pal=dict(MH, top="#C9A67A", trim="#A98456", accent="#D8274A", shoes="#4A2430", sole="#14121A", socks="#2A2632", bottom="#302D40"))
+    return g, F.face("girl", True, 0.96), h, {}, dict(weave=dict(top="wool", trim="wool", accent="knit"), pal=dict(MH, top="#C9A67A", trim="#A98456", accent="#D8274A", shoes="#4A2430", sole="#14121A", socks="#2A2632", bottom="#302D40"))
 
 
 @who("mei_old")
@@ -442,7 +442,7 @@ def mei_old():
     H.pulled(h, (180, 24), front=True)
     H.bun(h, H.at(180, 26, 1.26), .32)
     W.clip(g, 66, 26)
-    return g, F.face("old", True, 0.94), h, {}, dict(pal=dict(hair="#B9B4BC", hair_dark="#6A6472", shine="#EFEAEE", top="#C6254A", trim="#96173A", accent="#E5264A", metal="#E0B455", bottom="#35323E", shoes="#1E1C24", paper="#E9E2D2", skin="#EAC5AC"))
+    return g, F.face("old", True, 0.94), h, {}, dict(weave=dict(top="quilt"), pal=dict(hair="#B9B4BC", hair_dark="#6A6472", shine="#EFEAEE", top="#C6254A", trim="#96173A", accent="#E5264A", metal="#E0B455", bottom="#35323E", shoes="#1E1C24", paper="#E9E2D2", skin="#EAC5AC"))
 
 
 # ================================================================ 街坊
@@ -473,7 +473,7 @@ def folk_man():
     h = H.Hair(71)
     h.cap(H.hairline(47, 34, -8, -34), k=1.05)
     L.boy(L.Cut(h, True, .24, lod=.5), "boy_short")
-    return g, F.face("man", False, 1.0), h, {}, dict(pal=dict(FH, top="#5A6478", trim="#424A5C", inner="#D9D2C4", bottom="#3B3C46", shoes="#2A2428"))
+    return g, F.face("man", False, 1.0), h, {}, dict(weave=dict(bottom="denim"), pal=dict(FH, top="#5A6478", trim="#424A5C", inner="#D9D2C4", bottom="#3B3C46", shoes="#2A2428"))
 
 
 @who("folk_worker")
@@ -491,13 +491,13 @@ def folk_worker():
     g.seam(solid, [[0.008, y(0.97)], [0.008, y(-0.15)]], 0.004, "ink", "top", 0.0015)
     W.buttons(g, solid, [(-0.004, y(v)) for v in (0.80, 0.56, 0.32, 0.08)], 0.0075, "trim")
     pockets(g, solid, "top", [(0.074, y(0.64)), (-0.074, y(0.64))], 0.032, 0.032)
-    D.collar(g, solid, "top", stand=0.018, fall=0.046, gap=0.006, open_=0.26, tip=0.30, point=1.35, sag=0.18, edge="shade")
+    D.collar(g, solid, "top", stand=0.018, fall=0.046, gap=0.006, open_=0.26, tip=0.30, point=1.30, sag=0.30, edge="shade")
     D.trousers(g, W.trousers(g, W.STRAIGHT))
     W.shoes(g, "sneaker")
     W.flat_cap(g, "top")
     h = H.Hair(73)
     H.bald_sides(h)
-    return g, F.face("man", False, 1.04), h, {}, dict(pal=dict(FH, top="#3F5876", trim="#2C3F58", bottom="#38465C", shoes="#5C6448", sole="#C9C2B0"))
+    return g, F.face("man", False, 1.04), h, {}, dict(weave=dict(top="denim"), pal=dict(FH, top="#3F5876", trim="#2C3F58", bottom="#38465C", shoes="#5C6448", sole="#C9C2B0"))
 
 
 @who("folk_uncle")
@@ -543,7 +543,7 @@ def folk_woman():
     y = b.y
     g.seam(solid, [[0.006, y(0.96)], [0.006, y(0.2)]], 0.004, "trim", "top", 0.0015)
     W.buttons(g, solid, [(-0.003, y(v)) for v in (0.84, 0.66, 0.48)], 0.006, "trim")
-    D.collar(g, solid, "top", stand=0.018, fall=0.042, gap=0.004, open_=0.24, tip=0.35, point=1.4, sag=0.18, edge="shade")
+    D.collar(g, solid, "top", stand=0.018, fall=0.042, gap=0.004, open_=0.24, tip=0.35, point=1.35, sag=0.30, edge="shade")
     f = W.skirt(g, 0.44, 1.30, "bottom", 0, 0.0, 0.32)
     D.drape(g, f, "bottom", 0.10, -0.44 / b.T, [18, 47, 82, 118, 150, 197, 232, 268, 305, 338], 26)
     W.belt(g, "leather", 0.30, 0.016, 0.026)
@@ -552,7 +552,7 @@ def folk_woman():
     h.cap(H.hairline(46, 32, -10, -38), k=1.05)
     L.girl(L.Cut(h, lod=.5), "bob")
     H.bob(h)
-    return g, F.face("girl", True, 0.96), h, {}, dict(pal=dict(FH, hair="#3A2C30", hair_dark="#1B1318", shine="#806A70", top="#B9A78C", trim="#8F7C64", bottom="#4A4356", shoes="#3A2C2C"))
+    return g, F.face("girl", True, 0.96), h, {}, dict(weave=dict(top="check"), pal=dict(FH, hair="#3A2C30", hair_dark="#1B1318", shine="#806A70", top="#B9A78C", trim="#8F7C64", bottom="#4A4356", shoes="#3A2C2C"))
 
 
 @who("folk_aunt")
@@ -567,7 +567,7 @@ def folk_aunt():
     D.sleeve(g, solid, "top", k=1.0)
     D.armscye(g, solid)
     y = b.y
-    D.collar(g, solid, "top", stand=0.014, fall=0.040, gap=0.005, open_=0.20, tip=0.25, point=1.15, sag=0.18, edge="shade")
+    D.collar(g, solid, "top", stand=0.014, fall=0.040, gap=0.005, open_=0.20, tip=0.25, point=1.15, sag=0.26, edge="shade")
     keys = [[b.y(-0.80), b.hips * 1.34, b.hips * 1.22, b.hips, 0, 0, 2.1], [b.y(-0.3), b.hips * 1.22, b.hips * 1.06, b.hips, 0, 0, 2.1], [b.y(0.02), b.hips * 1.08, b.hips * .84 + b.belly * .5, b.hips * .9, 0, -0.004, 2.2]] + b.torso_keys()[3:]
     ap = b.torso(lambda v: 0.032, keys)
     b.coat = ap
@@ -586,7 +586,7 @@ def folk_aunt():
     W.shoes(g, "cloth", sole="paper")
     h = H.Hair(79)
     H.perm(h)
-    return g, F.face("old", True, 1.0), h, {}, dict(pal=dict(FH, hair="#3B3036", hair_dark="#1A1418", shine="#7A6A70", top="#7C6A84", extra="#D8CDB6", extra2="#6C7A66", bottom="#3E3B48", shoes="#26222A", skin="#EEC4A6"))
+    return g, F.face("old", True, 1.0), h, {}, dict(weave=dict(top="floral", extra2="check"), pal=dict(FH, hair="#3B3036", hair_dark="#1A1418", shine="#7A6A70", top="#7C6A84", extra="#D8CDB6", extra2="#6C7A66", bottom="#3E3B48", shoes="#26222A", skin="#EEC4A6"))
 
 
 @who("folk_granny")
@@ -619,7 +619,7 @@ def folk_granny():
     h = H.Hair(81)
     H.pulled(h, (180, 10), front=True)
     H.bun(h, H.at(180, 10, 1.22), .28)
-    return g, F.face("old", True, 0.98), h, {}, dict(pal=dict(FH, hair="#A7A4AB", hair_dark="#5D5A64", shine="#E2DFE4", top="#5E4C5E", inner="#8C95A0", bottom="#34323C", shoes="#1E1C24", paper="#E9E2D2", skin="#E9C2A6"))
+    return g, F.face("old", True, 0.98), h, {}, dict(weave=dict(top="quilt", inner="floral"), pal=dict(FH, hair="#A7A4AB", hair_dark="#5D5A64", shine="#E2DFE4", top="#5E4C5E", inner="#8C95A0", bottom="#34323C", shoes="#1E1C24", paper="#E9E2D2", skin="#E9C2A6"))
 
 
 @who("folk_grandpa")
@@ -638,13 +638,13 @@ def folk_grandpa():
     D.armscye(g, solid)
     g.seam(solid, [[0.0, y(0.42)], [0.0, y(-0.09)]], 0.005, "ink", "top", 0.0015)
     W.buttons(g, solid, [(0.012, y(v)) for v in (.34, .18, .02)], 0.007, "trim")
-    D.collar(g, inn, "inner", stand=0.018, fall=0.038, gap=0.004, open_=0.18, tip=0.30, point=1.35, sag=0.16, edge="shade")
+    D.collar(g, inn, "inner", stand=0.018, fall=0.038, gap=0.004, open_=0.18, tip=0.30, point=1.30, sag=0.30, edge="shade")
     D.trousers(g, W.trousers(g, W.STRAIGHT))
     W.shoes(g, "cloth", sole="paper")
     h = H.Hair(83)
     h.cap(H.hairline(50, 36, -6, -32), k=1.05)
     L.boy(L.Cut(h, True, .43, lod=.5), "boy_old")
-    return g, F.face("old", False), h, {}, dict(pal=dict(FH, hair="#C9C7CC", hair_dark="#7A7882", shine="#F1EFF2", top="#75684F", trim="#4F4636", inner="#D9D2C4", bottom="#3C3D46", shoes="#1E1C24", paper="#E9E2D2", skin="#E6BE9F"))
+    return g, F.face("old", False), h, {}, dict(weave=dict(top="knit", bottom="cord"), pal=dict(FH, hair="#C9C7CC", hair_dark="#7A7882", shine="#F1EFF2", top="#75684F", trim="#4F4636", inner="#D9D2C4", bottom="#3C3D46", shoes="#1E1C24", paper="#E9E2D2", skin="#E6BE9F"))
 
 
 @who("folk_boy")
@@ -663,7 +663,7 @@ def folk_boy():
     W.shoes(g, "sneaker")
     h = H.Hair(85)
     H.boy_kid(h)
-    return g, F.face("kid", False), h, {}, dict(pal=dict(FH, top="#C9A15A", trim="#8E6E38", bottom="#4B5666", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2"))
+    return g, F.face("kid", False), h, {}, dict(weave=dict(top="check"), pal=dict(FH, top="#C9A15A", trim="#8E6E38", bottom="#4B5666", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2"))
 
 
 @who("folk_girl")
@@ -684,4 +684,4 @@ def folk_girl():
     h = H.Hair(87)
     H.girl_front(h, -36, kid=True)
     H.bob(h, -36)
-    return g, F.face("kid", True), h, {}, dict(pal=dict(FH, hair="#3A2C30", hair_dark="#1B1318", shine="#806A70", top="#D8CDB6", trim="#F1ECE2", bottom="#6E7F8E", shoes="#4A3436", socks="#E9E2D2"))
+    return g, F.face("kid", True), h, {}, dict(weave=dict(bottom="floral"), pal=dict(FH, hair="#3A2C30", hair_dark="#1B1318", shine="#806A70", top="#D8CDB6", trim="#F1ECE2", bottom="#6E7F8E", shoes="#4A3436", socks="#E9E2D2"))

@@ -179,6 +179,23 @@ class Fig:
             acc += w * np.clip(1 - d / h, 0, 1)
         return np.clip(acc, 0, 1) * (0.7 if kind == "bottom" else 1.0)      # 裆里只早一点进暗面，不压墨
 
+    def cloth(s, v, names, w):
+        """布上的横纵坐标（米），给织纹用：身子绕着竖轴量，胳膊、腿绕着自己的骨头量。"""
+        across = np.arctan2(v[:, 0], v[:, 2] + 0.02) * 0.14
+        along = v[:, 1].copy()
+        for n in "lr":
+            for keys, axis, r in ((("sh_", "el_", "hand_"), s.b.arm_axis, 0.05), (("th_", "kn_", "an_"), s.b.leg_axis, 0.075)):
+                got = [i for i, k in enumerate(names) if k in [q + n for q in keys]]
+                if not got:
+                    continue
+                on = w[:, got].sum(1) > 0.5
+                o, a = axis(n)
+                q = v[on] - o
+                x = np.cross(a, V(0, 0, 1))
+                across[on] = np.arctan2(q @ x, q[:, 2]) * r
+                along[on] = 1.0 + q @ a
+        return across.astype(np.float32), along.astype(np.float32)
+
     def merged(s, order):
         """并成一张：每块自己的颜色格、窝、描边、花样、骨头权重。"""
         V_, N_, T_, UV, UV2, J_, W_ = [], [], [], [], [], [], []
@@ -186,8 +203,10 @@ class Fig:
         for p in s.parts:
             v, n = p["v"], p["n"]
             cav = s.cavity(v, n, p["kind"]) if p.get("cav") is None else p["cav"]
-            slot = np.full(len(v), (SLOTS.index(p["slot"]) + 0.5) / 16)
             names, w = s.b.weights(v, p["kind"])
+            across, along = s.cloth(v, names, w)
+            slot = (SLOTS.index(p["slot"]) + 0.08 + 0.84 * np.clip(along / 2.0, 0, 1)) / 16      # 整数是颜色格，零头是布上的纵坐标
+            pat = p["pat"] if np.any(p["pat"]) else across
             top = np.argsort(-w, 1)[:, :4]
             ww = np.take_along_axis(w, top, 1)
             jj = np.array([order.index(k) for k in names])[top]
@@ -200,7 +219,7 @@ class Fig:
             N_.append(n)
             T_.append(p["t"] + base)
             UV.append(np.stack([slot, cav], 1))
-            UV2.append(np.stack([np.full(len(v), p["line"]), p["pat"]], 1))
+            UV2.append(np.stack([np.full(len(v), p["line"]), pat], 1))
             J_.append(jj)
             W_.append(ww)
             base += len(v)

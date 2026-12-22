@@ -269,6 +269,9 @@ func _assemble_human(m: Dictionary) -> void:
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth
+		for q: Array in m.parts:
+			if str(q[0]) == "cloth" and Hem.is_skirt(q[1]):
+				hem.thick = float(_spec.leg_r) + 0.004
 
 
 func _wear_hair(h: Dictionary) -> void:

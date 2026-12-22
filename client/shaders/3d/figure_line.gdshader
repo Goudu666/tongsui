@@ -27,6 +27,7 @@ void vertex() {
 	}
 	if (hem > 0.5) {
 		VERTEX += hem_off(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
+		VERTEX += lap_off(int(COLOR.r * 16.0), COLOR.b, VERTEX);
 		k *= COLOR.a; // 扣子细一半，贴在布上的袋盖、鞋带不描
 	}
 	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;

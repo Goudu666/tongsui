@@ -7,8 +7,10 @@ const Spring := preload("res://scripts/world3d/hair3d.gd")
 const DOWN := Vector3(0.0, -1.0, 0.0)
 const COAT := 0.55                    ## 呢子重，胯歪了多少，下摆自己垂回来几成
 const CUFF := 0.30                    ## 裤脚贴着腿，只荡一点
+const SKIRT := 3                      ## 裙子、裤子的颜色格
 
 var mat: ShaderMaterial
+var thick := 0.0                      ## 裙子底下的大腿多粗；零是没穿裙子
 var _at := {"coat": Spring.new(), "l": Spring.new(), "r": Spring.new()}
 
 
@@ -24,7 +26,38 @@ func step(delta: float, bones: Dictionary, body: Transform3D, wind: Vector3) -> 
 		b.basis = b.basis.orthonormalized()
 		var s: RefCounted = _at[k]
 		s.step(delta, body.orthonormalized() * b if body.basis.determinant() > 0.0 else b, wind)
-		var m := mat
-		while m != null:                            # 布，和套在外头的描边
-			m.set_shader_parameter("hem_" + k, b.basis * (s.far - DOWN))
-			m = m.next_pass as ShaderMaterial
+		_feed("hem_" + k, b.basis * (s.far - DOWN))
+
+
+## 穿的是不是裙子：裤子两条腿中间是空的，裙子正中间也有布
+static func is_skirt(mesh: Mesh) -> bool:
+	for i in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(i)
+		var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var tone: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		for n in tone.size():
+			if int(tone[n].r * 16.0) == SKIRT and tone[n].b > 0.15 and absf(at[n].x) < 0.03:
+				return true
+	return false
+
+
+## 坐下、蹲下，裙子搭在大腿上：hip、knee 是左右两条大腿的两头，人自己的坐标
+func drape(hip: PackedVector3Array, knee: PackedVector3Array) -> void:
+	if thick <= 0.0:
+		return
+	var flat := Vector2.ZERO
+	for i in 2:
+		var side := "l" if i == 0 else "r"
+		_feed("lap_hip_" + side, Vector4(hip[i].x, hip[i].y, hip[i].z, thick * 1.35))
+		_feed("lap_knee_" + side, Vector4(knee[i].x, knee[i].y, knee[i].z, thick))
+		flat[i] = smoothstep(0.45, 0.85, 1.0 - (hip[i] - knee[i]).normalized().y)
+	_feed("lap", flat)
+	_feed("lap_seat", minf(hip[0].y, hip[1].y) - thick * 1.2)
+
+
+## 布，和套在外头的描边
+func _feed(key: String, value: Variant) -> void:
+	var m := mat
+	while m != null:
+		m.set_shader_parameter(key, value)
+		m = m.next_pass as ShaderMaterial

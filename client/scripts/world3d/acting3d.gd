@@ -334,6 +334,10 @@ func _mood(lp: String, t: float) -> float:
 ## 身子这一半：要在摆手之前加，手是照着胸口和脸找地方的
 func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 	var on := _mood(lp, t)
+	if absf(f._yaw) > 0.9:
+		# 面对面坐着，两张脸全是侧的：头往镜头这边偏一点
+		f._add(p, "neck", Vector3(0, -signf(f._yaw) * 0.24, 0))
+		f._add(p, "head", Vector3(0, -signf(f._yaw) * 0.18, 0))
 	if f.role == "qing":
 		f._add(p, "spine", Vector3(-0.04, 0, 0.03 * dir))
 		f._add(p, "chest", Vector3(0.09, 0, 0.04 * dir))
@@ -372,8 +376,8 @@ func manner_face(p: Dictionary, lp: String, t: float) -> void:
 	if f.role == "qing":
 		p.smirk = float(p.get("smirk", 0.0)) + 0.22
 		p.smile = lerpf(float(p.smile), 0.30, 0.5)
-		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.28 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
-		p.brow_knit = float(p.get("brow_knit", 0.0)) * (1.0 - 0.6 * on)
+		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.42 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
+		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
 	else:
 		p.smile = clampf(float(p.smile) + 0.15 + 0.15 * on, 0.0, 1.0)
 		p.brow_up = clampf(float(p.get("brow_up", 0.0)) + 0.15 + 0.15 * on, 0.0, 1.0)

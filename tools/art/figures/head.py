@@ -15,11 +15,23 @@ def at(az, el, k=1.0):
     return q
 
 
+def ring(v):
+    """离天使环多远（头半径，正的在环上头）。环绕头一圈：正前低，两侧高，后脑略低。"""
+    return v[:, 1] - (.60 - .11 * np.maximum(v[:, 2], 0) - .05 * np.maximum(-v[:, 2], 0))
+
+
+def ring_to(o, at_=.62):
+    """梳到一处扎起来的头发：环是绕着头绳的一圈，离头绳 at_ 远。"""
+    o = np.asarray(o, np.float32)
+    return lambda v: np.linalg.norm(v - o, axis=1) - at_
+
+
 class Hair:
     def __init__(s, seed=1):
         s.r = np.random.default_rng(seed)
         s.v, s.n, s.t, s.uv, s.uv2 = [], [], [], [], []
         s.base = 0
+        s.ring = ring
 
     def lock(s, path, w, th=None, tone=None, root=0.55, belly=0.38, rings=11, up=None, sharp=1.0, free=False):
         """一束头发。path：[(az, el, k), ...] 或者 [V, ...]，三四个点。w 半宽，th 厚。"""
@@ -70,6 +82,8 @@ class Hair:
         s.n.append(n)
         s.t.append(f + s.base)
         s.uv.append(uv)
+        uv2 = np.array(uv2, np.float32)
+        uv2[:, 1] = s.ring(np.asarray(v, np.float32)) if callable(s.ring) else (s.ring - np.asarray(uv)[:, 1]) * 1.6
         s.uv2.append(uv2)
         s.base += len(v)
 

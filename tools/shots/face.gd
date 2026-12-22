@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -83,6 +83,8 @@ func _run() -> void:
 		await _snap("era")
 		main.fx.dismiss()
 		await _wait(0.9)
+	if _wants("birth"):
+		await _roll(true)
 	if _wants("roll"):
 		await _roll()
 	if _wants("legacy"):
@@ -167,7 +169,7 @@ func _bottom() -> void:
 		sc.scroll_vertical = 100000
 
 
-func _roll() -> void:
+func _roll(birth := false) -> void:
 	main.life = {"phase": "roll", "turn": 0}
 	var fams: Array = main.content.families
 	var tals: Array = main.content.talents
@@ -175,16 +177,27 @@ func _roll() -> void:
 	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
 		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
-	main.life.rolls.qing["home"] = {"tier": 1, "rank": "下等", "name": "清贫", "place": "河沿大杂院", "line": "爸在码头扛活，妈给人洗衣裳，月底总差几块钱。"}
-	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "五大道小洋楼", "line": "爸管着一座厂，家里有保姆，出门坐小汽车。"}
+	main.life.rolls.qing["home"] = {"tier": 1, "rank": "四等", "name": "清贫", "place": "筒子楼", "map": "tongzi", "line": "一条楼道住十几家，做饭在门口，水房在尽头。"}
+	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "小洋楼", "map": "villa", "line": "院里有树，屋里有钢琴，出门有车接。"}
 	main.roll.show_roll()
 	await _wait(0.5)
 	while main.fx.is_busy():
 		main.fx._era_tap_at = 0.0
 		main.fx.dismiss()
 		await _wait(0.4)
+	var page: Variant = main.roll.birth  # 上一回那张已经放掉了，不能写死类型
+	if birth:
+		for at in [1.2, 3.4, 8.0]:  # 棋子还在跳、我落稳了、两个人都定了
+			page.set_process(false)
+			page._t = at
+			page.queue_redraw()
+			await _wait(0.2)
+			await _snap("birth_%d" % roundi(at))
+	if is_instance_valid(page):
+		page.queue_free()
 	await _wait(1.0)
-	await _snap("roll")
+	if not birth:
+		await _snap("roll")
 
 
 func _world() -> void:

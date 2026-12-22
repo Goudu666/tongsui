@@ -120,7 +120,7 @@ const FAMILY_BUBBLES := {
 	"sit": ["dots", "heart"], "busy": ["dots", "sweat"], "wave": ["bang", "note"],
 }
 ## 情绪动作在基础表里的位置 [行, 起始列]
-const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4], "wave": [2, 4]}
+const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4], "wave": [2, 4], "laugh": [3, 0], "mad": [3, 4]}
 
 var role := "qing"
 var display_name := ""
@@ -442,11 +442,12 @@ func _tick_moods(delta: float) -> void:
 		play_emote("sad", 1.2)
 	elif md < 30.0:
 		bubble("cloud", 2.0)
-		play_emote("sad", 1.4)
+		play_emote("mad" if randf() < 0.35 else "sad", 1.8)
 	elif hu < 25.0:
 		bubble("steam", 1.8)
 	elif md > 78.0 and randf() < 0.5:
 		bubble("note", 1.6)
+		play_emote("laugh", 1.7)
 
 
 func _update_frame() -> void:

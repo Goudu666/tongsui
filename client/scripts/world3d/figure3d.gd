@@ -124,7 +124,7 @@ static func _model(id: String) -> Dictionary:
 				names.append([_own_name(sk.get_bone_name(i), meta.joints), sk.get_bone_parent(i)])
 			m.bones = names
 	if bool(meta.get("human", false)):
-		for k: String in ["skin", "normal", "mask"]:
+		for k: String in ["skin", "normal", "mask", "iris", "ink"]:
 			m["tex_" + k] = _picture(home.path_join("%s_%s" % [id, k]), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
 		var wear := _wear_of(home, id, from_res, meta.joints)
@@ -209,7 +209,7 @@ static func _own_name(n: String, known: Variant) -> String:
 	if n in known:
 		return n
 	var bare := n.rstrip("0123456789").trim_suffix("_")
-	return bare if bare in known or bare in ["head", "skin", "eyes", "lash", "mouth", "teeth", "hair", "cloth"] else n
+	return bare if bare in known or bare in ["head", "skin", "eyes", "lash", "mouth", "teeth", "hair", "cloth", "iris", "white", "line", "brow", "locks"] else n
 
 
 ## 蒙皮是按骨头名字认的：把引擎添的尾巴也从那份名单里去掉，不然整颗头没有骨头管，掉在地上
@@ -252,7 +252,7 @@ func _assemble_human(m: Dictionary) -> void:
 	_shadow = Kit.blob_shadow(float(_spec.sh_half) * 2.6, float(_spec.sh_half) * 1.5, 0.55)
 	add_child(_shadow)
 	add_child(_skel)
-	var mats := _human_mats(m)
+	var mats := _anime_mats(m) if bool(meta.get("anime", false)) else _human_mats(m)
 	for q: Array in m.parts:
 		var mi := MeshInstance3D.new()
 		mi.name = q[0]
@@ -264,7 +264,7 @@ func _assemble_human(m: Dictionary) -> void:
 		if not str(q[0]) in ["head", "skin", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_skel.add_child(mi)
-	if not m.hair.is_empty():
+	if not m.hair.is_empty() and not mats.has("locks"):
 		_wear_hair(m.hair)
 	if mats.has("cloth"):
 		hem = Hem.new()
@@ -336,6 +336,42 @@ func _human_mats(m: Dictionary) -> Dictionary:
 	mats.skin.next_pass = skin.next_pass
 	lash.next_pass = _line_mat(false, 0.30, Color("#1C1214"))
 	(lash.next_pass as ShaderMaterial).next_pass = null
+	_dress(m, mats)
+	return mats
+
+
+## 日漫脸（docs/CHARACTERS.md 第三套）：皮肤一刀明暗，眼白、虹膜、眼线、睫毛、眉各一层
+func _anime_mats(m: Dictionary) -> Dictionary:
+	var look_: Dictionary = m.meta.look
+	var make := func(file: String, args: Dictionary, order := 0) -> ShaderMaterial:
+		var f := ShaderMaterial.new()
+		f.shader = load("res://shaders/3d/%s.gdshader" % file)
+		for k: String in args:
+			f.set_shader_parameter(k, args[k])
+		f.render_priority = order
+		return f
+	var tone := _vec(look_.skin)
+	var skin: ShaderMaterial = make.call("anime_skin", {"tone": tone, "skin_tex": m.tex_skin, "mask_tex": m.tex_mask})
+	var limb: ShaderMaterial = make.call("anime_skin", {"tone": tone, "body": true})
+	var ink: Texture2D = m.tex_ink
+	var dark := _vec(Color(str(look_.hair)).darkened(0.45))
+	var line := {"ink_tex": ink, "col": dark}
+	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris}, 1),
+		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 2), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 3),
+		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 3),
+		"mouth": make.call("anime_mouth", {})}
+	if m.has("locks"):
+		mats.locks = _hair_mat({"hair": look_.hair, "hair_dark": Color(str(look_.hair)).darkened(0.45), "shine": Color(str(look_.hair)).lightened(0.35)})
+	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))
+	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.010)
+	(skin.next_pass as ShaderMaterial).set_shader_parameter("cut", 1.0)
+	limb.next_pass = skin.next_pass
+	skin_mat = skin
+	_dress(m, mats)
+	return mats
+
+
+func _dress(m: Dictionary, mats: Dictionary) -> void:
 	if not m.cloth.is_empty():
 		mats.cloth = ShaderMaterial.new()
 		mats.cloth.shader = load("res://shaders/3d/cloth.gdshader")
@@ -348,7 +384,6 @@ func _human_mats(m: Dictionary) -> Dictionary:
 		while line != null:                             # 描边跟着下摆一起晃
 			line.set_shader_parameter("hem", 1.0)
 			line = line.next_pass
-	return mats
 
 
 ## 颜色和料子按格子（SLOTS）喂给衣服的材质

@@ -63,7 +63,7 @@
 | `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
 | `T-MOD-06` | 青梅面部、发型与人物册美术升级 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,portrait_stage,hairdressing}.gd`、面部与头发着色器、`client/scripts/ui/portrait_book.gd`、角色测试 | `T-MOD-05` | `DONE` | `codex/face-art-direction`，按年龄重绘眉眼与鼻唇、调整头部曲面和头发投影、更新人物册构图，协议和存档不变 |
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |
-| `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；第二批：投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身。12-22 晚上这些文件请先别动 |
+| `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 
 ---
 
@@ -82,10 +82,13 @@
 | `T-SCN-14` | **Wave 2** 新增 `rental`（出租屋）实时 3D 场景 | `[AG]` | `client/scripts/world3d/rental3d.gd` + `.uid`, `stage3d.gd` | Wave 1 | `DONE` | 达成 14/14 全 3D；十平小屋+四灶眼公用厨房；全室内 `_dry()` |
 | `T-SCN-15` | 3D 家居记忆/本事/老物件陈列（Spec 3） | `[AG]` | `client/scripts/world3d/{building3d,newhome3d}.gd` | `#121`, `T-SCN-11` | `DONE` | `#121` 已合入；只读 `homes`/`skills`/`legacy`/`flags`，**零服务端改动** |
 | `T-SCN-16` | 四季 3D 街景/海河奇观（Spec 4：风筝、冰棍车、楼顶西瓜、大白菜板车、海河冰车、过年红灯笼） | `[AG]` | `client/scripts/world3d/{street3d,river3d,roof3d,set3d}.gd` | `T-SCN-01` | `DONE` | `#121` 已合入；客户端按季节/回合驱动，控灯数 ≤ 8、遵守 `tianjin_style.md` |
-| `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171、#173 已合入，第六、七批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
+| `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171、#173 已合入，第六到第八批 #175 已合入，第九批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 | `T-SCN-20` | 贫富两头的家：`yard`（大杂院）、`villa`（小洋楼），街上添进出口；新地图的共用底子 `place3d.gd` | `[CLAUDE]` | `client/scripts/world3d/{place3d,yard3d,villa3d}.gd`, `content/maps/{yard,villa,street}.yaml`, `tools/art/folks.py` | `T-ART` 道具库（#167） | `DONE` | 随登记这一行的 PR 合入。谁住哪儿、进不进得去归投胎那条线（`home: true` 由引擎判） |
 | `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。地点 id 和故事那条线对好了，写在各张 yaml 里；`funfair` 接在电影院右头，`across.yaml` 没动 |
 | `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。连同 `yard`、`villa` 和五张公共图的 2D 底图一起补齐（`tools/art/bake2d.py`） |
+| `T-SCN-23` | 再添两处碰面的地方：`zoo`（动物园，接在游乐场右头）、`store`（百货大楼，电影院对过） | `[CLAUDE]` | `client/scripts/world3d/{zoo,store}3d.gd`, `content/maps/{zoo,store}.yaml`，`cinema.yaml`、`funfair.yaml` 的出口 | `T-SCN-21` | `DONE` | 随登记这一行的 PR 合入。看都不要钱：猴山、大象、熊猫、橱窗里的小火车；要钱的是胡萝卜、玩具、糖、冰激凌 |
+| `T-SCN-24` | 第三批碰面的地方：`lane`（老街：照相馆、理发馆、澡堂，接在百货大楼右头）、`hotel`（河口饭店：门口、前厅、后厨，接老街和火车站） | `[CLAUDE]` | `client/scripts/world3d/{lane,hotel}3d.gd`, `content/maps/{lane,hotel}.yaml`，`store.yaml`、`station.yaml` 的出口 | `T-SCN-23` | `DONE` | 随登记这一行的 PR 合入。饭店前厅办喜事、后厨洗碗，隔一道弹簧门：一个来吃席，一个来挣钱，能在同一张图上碰见 |
+| `T-SCN-25` | `bus`（8 路公交车：两节车厢、折棚圆盘，窗外的街一直往后走，到站停、开门），火车站和动物园之间坐这趟 | `[CLAUDE]` | `client/scripts/world3d/bus3d.gd`, `content/maps/bus.yaml`，`station.yaml`、`zoo.yaml` 的出口 | `T-SCN-24` | `DONE` | 随登记这一行的 PR 合入。窗外流动的那层只用没花纹的料：花纹按世界坐标贴，一动就爬 |
 
 ---
 

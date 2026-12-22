@@ -1,0 +1,60 @@
+# 河口饭店：前厅办喜事，后厨刷碗，当中一道弹簧门。从老街右头走过来，火车站出站口对面。写法见 building.yaml 文件头。
+
+id: hotel
+name: 河口饭店
+width: 3600
+unlock: {}
+
+areas:
+  - { id: hotel_door, name: 饭店门口, span: [ 0, 1000 ], floor: 0 }
+  - { id: hotel_hall, name: 前厅, span: [ 1000, 2500 ], floor: 0 }
+  - { id: hotel_kitchen, name: 后厨, span: [ 2500, 3600 ], floor: 0 }
+
+exits:
+  - { id: to_lane, at: 60, to: lane, arrive: 3340, label: 回老街 }
+  - { id: to_station, at: 300, to: station, arrive: 1080, label: 过马路去火车站 }
+
+spots:
+  - { id: hotel_steps, at: 820, area: hotel_door, actions: [ wedding_watch, chat ] }
+  - { id: hotel_table_a, at: 1240, area: hotel_hall, actions: [ feast ] }
+  - { id: hotel_table_b, at: 2140, area: hotel_hall, actions: [ feast, chat ] }
+  - { id: hotel_sink, at: 3140, area: hotel_kitchen, actions: [ dish_wash ] }
+  - { id: hotel_corner, at: 3415, area: hotel_kitchen, actions: [ staff_meal, chat ] }
+
+npcs:
+  - id: hotel_doorman
+    name: 看门的
+    at: 560
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 喜糖一人两块，拿着，别挤。
+      teen:
+        - 找后厨的？走边门，别踩红毯。
+      default:
+        - 今天三家办喜事，走错了别随错了份子。
+  - id: hotel_waiter
+    name: 端菜的
+    at: 1880
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 让一让，汤烫。
+      default:
+        - 八桌都上齐了，我还没吃早饭。
+  - id: hotel_chef
+    name: 掌勺的
+    at: 2780
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 站远点儿，油崩人。张嘴，尝尝咸淡。
+      teen:
+        - 前头坐着的和后头站着的，吃的是一个锅里的。
+      default:
+        - 火候这东西，教不会，得站够年头。
+
+art: |
+  石头门脸，台阶上铺着红毯，两根铜柱子托着雨篷，门边两只花篮，一辆黑轿车扎着红绸花，地上一层炮仗皮。
+  前厅三张圆桌蒙着红桌布，台上一个大喜字，吊灯底下扯着拉花。
+  弹簧门那边是后厨：灶眼窜着火，水池边的碗摞得比人高，墙角一张小桌，两只汽水箱当凳子。

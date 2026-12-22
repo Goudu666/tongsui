@@ -17,6 +17,7 @@ const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 const PhotoStudio := preload("res://scripts/ui/photo_studio.gd")
+const AlbumPage := preload("res://scripts/ui/album_page.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
@@ -38,6 +39,8 @@ var main: Node                   ## scripts/main.gd
 var button: Button
 var camera_button: Button
 var studio: PhotoStudio
+var album: AlbumPage             ## 翻开的相册（album_page.gd）
+var _album_tag: AlbumTag        ## 左边那张相片：这一世最近留下的一张，点开是相册。一张也没有就不摆
 var _dim: Control
 var _hid_hud := false            ## 开菜单时把 HUD 藏了，关的时候要放回来
 var _back_art: PageBack          ## 褪淡的世界和站着的我
@@ -70,6 +73,10 @@ func _ready() -> void:
 	_info = _Info.new()
 	_info.visible = false
 	add_child(_info)
+	_album_tag = AlbumTag.new()
+	_album_tag.visible = false
+	_album_tag.pressed.connect(open_album)
+	add_child(_album_tag)
 	_sheet = Kit.card(Kit.accent, 36.0, true, 12.0)
 	_sheet.anchor_left = 1.0
 	_sheet.anchor_right = 1.0
@@ -151,6 +158,18 @@ func _open_studio() -> void:
 	studio.main = main
 	studio.closed.connect(close_studio)
 	add_child(studio)
+	_cue("page")
+
+
+## 翻相册：盖在菜单（或者长卷页）上面，合上还回到那儿
+func open_album() -> void:
+	if album != null or main == null:
+		return
+	album = AlbumPage.new(main.life, main.content)
+	album.closed.connect(func() -> void:
+		album = null
+		_cue("back"))
+	add_child(album)
 	_cue("page")
 
 
@@ -254,6 +273,10 @@ func _back() -> void:
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		close_studio()
 		return
+	if album != null:
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		album.close()
+		return
 	var fx: Variant = main.get("fx") if main != null else null
 	if not _open and fx != null and fx.is_busy():
 		fx.dismiss()
@@ -287,6 +310,8 @@ func open() -> void:
 	_info.visible = true
 	_info.set("t", 0.0)
 	_info.set_process(true)
+	_album_tag.visible = _mode() != "page" and _album_tag.fill(main.life)
+	_album_tag.position = Vector2(66.0 + Kit.safe_sides(_info).x, 250.0)
 	if _mode() != "page":
 		var me := str(main.get("my_role"))
 		_back_art.tone = Kit.accent
@@ -320,6 +345,7 @@ func close() -> void:
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_dim, "modulate:a", 0.0, P.T_FAST)
 	_info.visible = false
+	_album_tag.visible = false
 	_back_art.stop()
 	_tween.tween_property(_sheet, "position:x", _sheet.position.x + SHEET_W * 0.7, P.T_BASE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.chain().tween_callback(_hide_all)
@@ -335,6 +361,7 @@ func _hide_all() -> void:
 	_show_hud()
 	_dim.visible = false
 	_info.visible = false
+	_album_tag.visible = false
 	_back_art.stop()
 	_sheet.visible = false
 	_sheet.rotation = 0.0
@@ -559,6 +586,51 @@ class _Dim extends ColorRect:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		color = Color(P.PAPER, 0.35)
+
+
+## 左边贴着的一张相片：最近留下的那张，底下写「相册 · 几张」
+class AlbumTag extends Button:
+	const P := preload("res://scripts/ui/palette.gd")
+	const Kit := preload("res://scripts/ui/kit.gd")
+	const Paper := preload("res://scripts/ui/paper.gd")
+	const DayAlbum := preload("res://scripts/ui/day_album.gd")
+	var tex: Texture2D
+	var count := 0
+
+	func _init() -> void:
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		size = Vector2(396, 286)
+		custom_minimum_size = size
+		pivot_offset = size / 2.0
+		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+			add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		Kit.lively(self)
+
+	func fill(life: Dictionary) -> bool:
+		var all := DayAlbum.list(life)
+		count = all.size()
+		if count == 0:
+			return false
+		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.turn) < int(b.turn))
+		tex = DayAlbum.texture(life, all[-1])
+		accessibility_name = "相册，%d 张" % count
+		queue_redraw()
+		return tex != null
+
+	func _draw() -> void:
+		var ci := get_canvas_item()
+		var r := Rect2(-180, -130, 360, 260)
+		# 底下还压着两张
+		for i in range(mini(count, 3) - 1, -1, -1):
+			draw_set_transform(size / 2.0, deg_to_rad([-2.2, 3.0, -6.0][i]))
+			Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(5, 7), 2.6, 3.0)
+		var pic := Rect2(r.position + Vector2(12, 12), Vector2(336, 189))
+		draw_texture_rect(tex, pic, false)
+		draw_rect(pic, Color(P.INK, 0.8), false, 1.6)
+		draw_string(P.display(), Vector2(pic.position.x + 2.0, r.end.y - 18.0), "相册 · %d 张" % count, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK)
+		Paper.tape(self, Vector2(0, r.position.y + 2.0), 96.0, Transform2D(deg_to_rad(-2.2), size / 2.0))
+		draw_set_transform(Vector2.ZERO)
 
 
 ## 左边那一半：两个圆、名字、几岁几点、一句话。都印在压暗的墨上，纸色的字

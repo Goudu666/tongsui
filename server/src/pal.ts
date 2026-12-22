@@ -47,6 +47,8 @@ interface PalState {
   swapKey?: string;
   /** 这一段你来了、已经招呼过 */
   metKey?: string;
+  /** 这一段你先到了地方等 TA，TA 已经放下手上的事往那儿走了 */
+  earlyKey?: string;
   /** 今天被送出门（海边、乡下、早市、医院）以后，已经把在家那边的打算作废过了 */
   tripKey?: string;
   /** 拉钩（promise.ts）：这个阶段摆着钩的那些日子里 TA 掂量到哪儿了。每回整条换掉 */
@@ -77,6 +79,8 @@ interface PalPlan {
   act?: { id: string } | Action;
   walkTo?: [number, number];
   linger?: boolean;
+  /** 到了那儿待几秒再想下一件（linger 才看） */
+  wait?: number;
   quick?: boolean;
   sent?: boolean;
   /** 约你：先走到你跟前说一声（say 是说哪一类话），再去那个点位 */
@@ -98,6 +102,8 @@ var PAL_YIELDS: { [why: string]: "own" | "wish" | "invite" } = { grow: "own", fu
 var PAL_YIELD_WALKING = 0.7;
 /** 还没定就拐过来找你，三回里说一回「等等我」（回回说就贫了）；定了又撤回来找你的那一回一定说 */
 var PAL_JOIN_SAYS = 0.35;
+/** 两个人的事，TA 先到了地方等你几秒（现实时间）。够从家里走过两张图；你这一段已经定了别的事就不等 */
+var PAL_WAIT_AT_HINT = 24;
 /**
  * 你叫 TA 一块儿出门（门外的世界，outside.ts 的 tagAlong）：TA 六成跟着去，越亲近越肯去，顶到九成。
  * 影子不出门是怕在线的人对着一张空图；TA 是陪着你过的，你开口叫了就该多半来
@@ -421,6 +427,12 @@ function palYourThingIfFree(pal: PalState, s: LifeState, c: Content): { spot: Sp
   }
 }
 
+/** 今天那件两个人的事，你已经在地方上等着 role 这一位了（tandem.ts 的 early） */
+function palWaitedFor(s: LifeState, role: Role): boolean {
+  var w = s.world!;
+  return !!w.early && !w.event && w.early.role === lifeOther(role) && w.early.id === w.fate.mirror && w.done.indexOf(w.early.id) < 0;
+}
+
 function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   var role = pal.role, w = s.world!, p = s.persons![role], a = w.actors[role]!;
   // 1. 纸带上的下一件事（主线）
@@ -459,14 +471,18 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     var id = fates[j];
     if (!id || w.done.indexOf(id) >= 0 || storyFindEvent(c, id)) continue;
     var fe = palEvent(c, id);
-    if (!fe || !fe.where || !fe.hint || pal.tried[id + ":" + w.slot]) continue;
+    // 去过一回、你不在，就去忙自己的；你后来到了那儿等着（w.early），再去一回
+    var waited = j === 0 && palWaitedFor(s, role);
+    var key = id + ":" + w.slot + (waited ? ":early" : "");
+    if (!fe || !fe.where || !fe.hint || pal.tried[key]) continue;
     var z = palZoneOf(c, fe.where);
     if (!z || birthZoneShut(s, z, role)) continue;
     var zsc = palSceneOf(c, z.scene);
     if (!zsc || worldSceneLock(s, c, zsc, role)) continue;
     if (fe.when && !(fe.when[0] < SLOTS[w.slot][1] && fe.when[1] > SLOTS[w.slot][0])) continue;
-    pal.tried[id + ":" + w.slot] = true;
-    return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true };
+    pal.tried[key] = true;
+    // 两个人的事：到了多等你一会儿（牌子上写着「TA 在庙会等你」），不是看一眼就走
+    return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true, wait: j === 0 && s.persons![lifeOther(role)].alive ? PAL_WAIT_AT_HINT : 3 };
   }
   // 4. 过日子
   var quick = function (aid: string) { return palNearest(palSpots(s, c, role, function (act) { return act.id === aid; }), a); };
@@ -664,6 +680,14 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   if (!a) return out;
   var you = lifeOther(role);
   var youReady = worldReady(s, you);
+  // 你在那儿等 TA（今天那件两个人的事，你先到了）：TA 自己找的那几种事放下，过去。一段只叫得动一回
+  if (!pal.hands && palWaitedFor(s, role) && pal.earlyKey !== slotKey && !a.asleep && a.action !== "duty" && (!a.action || a.from === w.slot)) {
+    pal.earlyKey = slotKey;
+    if (worldReady(s, role)) send(OP.CANCEL, {});
+    pal.plan = null;
+    pal.wait = Math.round(0.8 * TICK);
+    return out;
+  }
   if (worldReady(s, role)) {
     // 定了也还看着你。整段押上的、这一段才开始的、自己找的那几种事才掂量；你已经在这儿搭上伴了就不走
     var cur = a.action ? palActionOf(c, a.action) : null;
@@ -732,7 +756,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       return out;
     }
     if (rt.exit) { send(OP.EXIT, { exit: rt.exit.id, seq: pal.moveSeq }); pal.wait = 4; return out; }
-    if (plan.walkTo && plan.linger) { pal.plan = null; pal.wait = Math.round(3 * TICK); return out; }
+    if (plan.walkTo && plan.linger) { pal.plan = null; pal.wait = Math.round((plan.wait || 3) * TICK); return out; }
     if (plan.walkTo) { pal.plan = { pass: true, why: plan.why + "-arrived" }; pal.wait = 5; return out; }
     var choice = plan.act && "puppet" in plan.act && plan.act.puppet ? plan.act.id : undefined;
     if (!plan.sent && plan.spot && worldCanAct(s, c, role, plan.spot.id, false, choice)) { pal.plan = { pass: true, why: "greyed" }; return out; }

@@ -264,7 +264,7 @@ func _table() -> void:
 	book_pile(Vector3(22.45, 0.8, -1.3), ["#5f7a5a", "#d8cba8", "#6a4a5e"], 0.24, 0.18)
 	b(18.95, 19.12, 0.8, 0.83, -1.2, -1.13, Color("#d9485f"))
 	# 坐着的老人和学生，低着头
-	_reader(Vector3(22.7, 0.0, -2.42), Color("#7d8060"), Color("#d8d3cc"))
+	_reader(Vector3(23.95, 0.0, -2.42), Color("#7d8060"), Color("#d8d3cc"))
 	_reader(Vector3(17.65, 0.0, -2.42), Color("#46576e"), Color("#2c2629"))
 
 

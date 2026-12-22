@@ -60,6 +60,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	for mi in find_children("vitrine", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(19.4, 0, -1.2), 0.0, 1.2]])
+	_props_in(["winter"], [["pots_winter", Vector3(19.4, 0, -1.2), 0.0, 1.2], ["snow_heap", Vector3(12.4, 0, -0.95)], ["snow_bank", Vector3(25.2, 0, -0.95)], ["snow_heap", Vector3(41.9, 0, -0.95), 0.0, 0.8]], [[13.0, 24.0, 1.0]])
 	set_season(season)
 
 
@@ -72,7 +74,6 @@ func _props() -> void:
 	prop("trash_bins", Vector3(10.6, 0, -1.2))
 	prop("bicycle", Vector3(12.0, 0, -1.1), 0.05)
 	prop("scooter", Vector3(16.3, 0, -1.0))
-	prop("pots_row", Vector3(19.4, 0, -1.2), 0.0, 1.2)
 	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
 	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
 	prop("vending", Vector3(29.0, 0, -1.2))
@@ -452,14 +453,16 @@ func _university(x0: float, x1: float) -> void:
 ## 电线杆没有了，换成高杆路灯（过了桥，街上干净）；行道树
 func _poles() -> void:
 	for lx in [-4.0, 11.0, 20.0, 28.0, 37.6, 48.5]:  # 躲开站人的地方（澡堂 8、商场门口、大学门口 44.5）
-		var at := Vector3(lx, 0, CURB - 0.25)
-		cyl("metal", at, 0.09, 0.06, 6.2, 8)
-		var top := at + Vector3(0, 6.2, 0)
+		var at := Vector3(lx, 0, -0.45)  # 立在人身后，别挡在镜头前
+		cyl("metal", at, 0.06, 0.042, 5.2, 8)
+		cyl("metal", at, 0.14, 0.13, 0.1, 10)
+		cyl("metal", at + Vector3(0, 0.1, 0), 0.105, 0.066, 0.42, 10)
+		var top := at + Vector3(0, 5.2, 0)
 		tube("metal", PackedVector3Array([top, top + Vector3(0, 0.2, 0.4), top + Vector3(0, 0.25, 1.6)]), 0.035, 6)
 		var head := top + Vector3(0, 0.15, 1.7)
 		bx("metal", head.x - 0.22, head.x + 0.22, head.y, head.y + 0.1, head.z - 0.32, head.z + 0.32)
 		bx("lamp", head.x - 0.18, head.x + 0.18, head.y - 0.03, head.y, head.z - 0.28, head.z + 0.28)
-		_add_lamp(head + Vector3(0, -0.4, -0.6), Color(1.0, 0.86, 0.66), 11.0, 1.8)
+		_add_lamp(head + Vector3(0, -0.4, -0.2), Color(1.0, 0.82, 0.58), 11.0, 2.3, 0.0, HIGH_LAMP)
 
 
 ## 后头的楼比河畔里高（八到十几层），远了被雾吃掉
@@ -884,7 +887,7 @@ func _dynamic_parts() -> void:
 
 
 func _build_spring(parent: Node3D) -> void:
-	# 铸铁高杆路灯悬挂春日淡彩花篮（Z=CURB-0.25=1.35，远离走道 Z=0）
+	# 铸铁高杆路灯悬挂春日淡彩花篮（跟着灯杆立在 z -0.45）
 	var iron_mat := Kit.mat(Color("#2d3236"), 0.5, 0.65)
 	var coco_mat := Kit.mat(Color("#7a5534"), 0.92)
 	var leaf_mat := Kit.mat(Color("#4c8244"), 0.82)
@@ -907,7 +910,7 @@ func _build_spring(parent: Node3D) -> void:
 	chain_m.height = 0.24
 	chain_m.radial_segments = 4
 	var fl_m := Kit.ellipsoid(Vector3(0.068, 0.055, 0.068), 8, 6)
-	var pz: float = CURB - 0.25
+	var pz := -0.45
 	for lx: float in [-4.0, 11.0, 20.0, 28.0, 37.6, 48.5]:
 		_mi(bracket_m, iron_mat, Vector3(lx, 3.30, pz), parent)
 		for side: float in [-1.0, 1.0]:

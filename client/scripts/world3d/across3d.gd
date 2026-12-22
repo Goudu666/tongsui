@@ -438,6 +438,10 @@ func _university(x0: float, x1: float) -> void:
 		bx("awning", sx - 0.55, sx + 0.55, 1.9, 1.93, -1.05, -0.35)
 		bx("paper", sx - 0.35, sx + 0.35, 0.65, 0.92, -0.44, -0.43, Color("#f4e2c4"))
 		_label(str(st[1]), Vector3(sx, 0.78, -0.425), 0.0042, Color("#b53a30"))
+		match str(st[1]):
+			"煎饼": prop("jianbing_top", Vector3(sx, 1.03, -0.7), 0.0, 0.85)
+			"烤串": prop("skewer_top", Vector3(sx - 0.04, 1.03, -0.7), 0.0, 0.85)
+			_: prop("tanghulu_pole", Vector3(sx - 0.1, 0.22, -0.7), 0.4)
 		if st[1] == "烤串":  # 中间这辆借两边的光，只挂个灯泡（灯数省一盏）
 			cyl("metal", Vector3(sx + 0.45, 1.0, -0.7), 0.025, 0.02, 0.85, 6)
 			bx("lamp", sx + 0.37, sx + 0.53, 1.73, 1.85, -0.78, -0.62)

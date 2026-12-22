@@ -1226,7 +1226,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var fall := smoothstep(0.12, 0.62, t)
 			var sigh := sin(clampf(t / 0.22, 0.0, 1.0) * PI) * (1.0 - fall)
 			_stand(p, home * 0.7, home)
-			_bend(p, 0.34 * fall - 0.10 * sigh, 0.0, 0.0, -0.1)
+			_bend(p, (0.24 if muscles != null else 0.34) * fall - 0.10 * sigh, 0.0, 0.0, -0.1)   # 新底模的脸会说话，背不用弓那么狠
 			# 头低一点、歪一点就够了：再低下去脸全藏在刘海里，难过给谁看
 			_add(p, "neck", Vector3(0.05 * fall, -0.12 * fall, 0.13 * fall))
 			for sg: float in [1.0, -1.0]:
@@ -1240,7 +1240,7 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			p.brow_knit = 0.25
 			p.brow_up = 0.6 * fall
 			p.look = Vector2(-0.1 * face_dir, -0.65)
-			p.blink = 0.28 * fall
+			p.blink = (0.10 if muscles != null else 0.28) * fall
 		"five":
 			_pose_five(p, t, face_dir)
 		"shy":
@@ -1250,7 +1250,8 @@ func _pose_emote(p: Dictionary, e: String, face_dir: int) -> void:
 			var girl := _girl()
 			if girl:
 				# 姑娘：手背挡在嘴前
-				_hand(p, -1.0, _on_head(Vector3(-0.10, -0.62, 1.18)), Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "drape")
+				var five: bool = j.has("index1_l")   # 真人的手指往掌心弯：离脸远一点、手放平，不然指尖插进额头
+				_hand(p, -1.0, _on_head(Vector3(-0.16, -0.95, 1.52) if five else Vector3(-0.10, -0.62, 1.18)), Vector3(0.80, 0.42, 0.10) if five else Vector3(0.75, 0.62, 0.0), Vector3(0.1, 0.1, -1.0) if five else Vector3(0.1, 0.1, 1.0), Vector3(-0.8, -1.0, 0.2), "palm", "flat" if five else "drape")
 				_hand(p, 1.0, _on_chest(Vector3(-hh * 0.75, -float(_spec.torso) * 0.12, hh * 0.80)), Vector3(-0.9, 0.2, -0.3), Vector3(0, 0, -1), Vector3(1.0, -0.8, 0.1), "palm", "drape")
 			else:
 				_hand(p, -1.0, _on_head(Vector3(-0.42 + rub * 4.0, -0.10, -0.98)), Vector3(0.70, 0.45, -0.3), Vector3(0.1, 0.0, 1.0), Vector3(-1.0, 0.45, 0.25), "palm", "drape")

@@ -1045,6 +1045,180 @@ def fan_ceiling(p):
         p.poly([(.10, -.05), (.66, -.075), (.66, .075), (.10, .05)], .012, (0, -.40, 0), WHITE, rot=(-90, 120 * a + 12, 0))
 
 
+# ---------------------------------------------------------------- 菜摊：一屉一屉斜着码的菜，底下是木屉，前头插一块价签
+# 屉面往镜头斜，(u, v) 是屉里的横竖，v 越大越靠后越高
+
+def _tray(p, tag="#d8324e"):
+    p.box(-.30, .30, .0, .04, -.38, .38, WOOD_D, .004)
+    for u0, u1, v0, v1 in [(-.31, .31, -.39, -.36), (-.31, -.285, -.39, .39), (.285, .31, -.39, .39)]:
+        n = 1 if v1 - v0 < .1 else 4   # 两边的帮跟着斜面一段段抬高
+        for i in range(n):
+            a, b = v0 + (v1 - v0) * i / n, v0 + (v1 - v0) * (i + 1) / n
+            p.box(u0, u1, 0, .115 + (max(a, -.36) + .36) * .40, -b, -a, WOOD, .004)
+    p.box(-.31, .31, 0, .40, -.40, -.375, WOOD, .004)
+    p.box(.10, .108, .10, .30, .385, .393, WOOD_L)
+    p.box(.03, .18, .21, .32, .393, .399, PAPER, .003)
+    p.box(.05, .16, .275, .295, .398, .402, tag)
+    p.box(.05, .12, .235, .255, .398, .402, tag)
+
+
+def _on(u, v, up=0.0):
+    return (u, .09 + (v + .36) * .40 + up, -v)
+
+
+def _rows(nu, nv, jitter, seed):
+    """码菜的格子：一排排错开半格，后来一层压在前一层的缝里"""
+    r = random.Random(seed)
+    for j in range(nv):
+        for i in range(nu - (j % 2)):
+            u = (-.5 + (i + .5 + .5 * (j % 2)) / nu) * .54
+            v = -.30 + .60 * j / max(1, nv - 1)
+            yield i, j, u + r.uniform(-jitter, jitter), v + r.uniform(-jitter, jitter), r
+
+
+@prop
+def tray_tomato(p):
+    _tray(p)
+    for i, j, u, v, r in _rows(6, 7, .006, 1):
+        c = _on(u, v, .035 + (.03 if (i + j) % 3 == 0 else 0))
+        p.ball(c, (.047, .042, .047), ["#d8382c", "#e4553a", "#c22c28"][(i * 2 + j) % 3], seg=7, rings=4)
+        p.poly([(q * math.cos(a), q * math.sin(a)) for a, q in ((math.tau * k / 8, .020 if k % 2 == 0 else .007) for k in range(8))], .004, (c[0], c[1] + .036, c[2] + .022), LEAF, rot=(-58, 0, 0))
+
+
+@prop
+def tray_cucumber(p):
+    _tray(p, LEAF)
+    for i, j, u, v, r in _rows(9, 3, .004, 2):
+        a, b = _on(u, v - .13, .035), _on(u + r.uniform(-.02, .02), v + .13, .035)
+        m = tuple((x + y) / 2 for x, y in zip(a, b))
+        p.tube([a, (m[0] + .008, m[1] + .012, m[2]), b], .026, ["#3f7a38", "#5a9446", "#356a34"][(i + j) % 3], 6, .018)
+        p.ball(a, .013, "#e8c84a", seg=5, rings=3)
+
+
+@prop
+def tray_eggplant(p):
+    _tray(p, "#6a4a86")
+    for i, j, u, v, r in _rows(6, 3, .006, 3):
+        a, b = _on(u, v - .10, .045), _on(u + r.uniform(-.02, .02), v + .09, .05)
+        p.ball(a, (.047, .045, .05), "#5b3a73" if (i + j) % 2 else "#6e4a8a", seg=8, rings=5)
+        p.tube([a, b], .044, "#5b3a73" if (i + j) % 2 else "#6e4a8a", 8, .024)
+        p.ball(b, (.032, .026, .024), LEAF, seg=6, rings=4)
+        p.tube([b, (b[0], b[1] + .03, b[2] - .03)], .008, LEAF_D, 4)
+
+
+@prop
+def tray_potato(p):
+    _tray(p, "#8a5a3a")
+    for i, j, u, v, r in _rows(6, 7, .012, 4):
+        p.ball(_on(u, v, .03 + r.uniform(0, .03)), (r.uniform(.045, .06), .038, .045), ["#c79a5e", "#b58548", "#d6b07a"][(i + j * 2) % 3], rot=(0, r.uniform(0, 180), r.uniform(-15, 15)), seg=6, rings=4)
+
+
+@prop
+def tray_orange(p):
+    _tray(p, "#e58a1e")
+    for i, j, u, v, r in _rows(6, 7, .004, 5):
+        c = _on(u, v, .038 + (.034 if (i + j) % 3 == 1 else 0))
+        p.ball(c, .046, ["#ee8f22", "#f4a83a", "#e27b1a"][(i + j * 2) % 3], seg=7, rings=4)
+        if (i + j) % 4 == 0:
+            p.leaf((c[0], c[1] + .04, c[2]), .06, .03, LEAF, rot=(50, r.uniform(-60, 60), 0), bend=.3)
+
+
+@prop
+def tray_pepper(p):
+    _tray(p, "#c9402f")
+    for i, j, u, v, r in _rows(5, 5, .008, 6):
+        c = _on(u, v, .045)
+        col = ["#4f8f3c", "#d8382c", "#f0b52e"][(0 if i < 2 else 1 if i < 4 else 2) if j < 5 else 0]
+        for k in range(3):
+            a = math.tau * k / 3 + j
+            p.ball((c[0] + .018 * math.cos(a), c[1], c[2] + .018 * math.sin(a)), (.036, .050, .036), col, seg=6, rings=4)
+        p.tube([(c[0], c[1] + .045, c[2]), (c[0] + .008, c[1] + .078, c[2] + .006)], .007, LEAF_D, 5)
+
+
+@prop
+def tray_corn(p):
+    _tray(p, "#e0a52a")
+    for i, j, u, v, r in _rows(6, 3, .004, 7):
+        a, b = _on(u, v - .12, .045), _on(u, v + .10, .05)
+        p.tube([a, b], .026, "#f2c640" if (i + j) % 2 else "#e4ae2c", 8, .040)
+        for s in (-1, 1):
+            p.leaf((b[0] + s * .012, b[1] - .01, b[2]), .19, .075, "#8fb35a" if s > 0 else "#6f9a48", rot=(112, 0, s * 16), bend=.25)
+
+
+@prop
+def tray_greens(p):
+    """一把一把的小白菜，根朝外，红绳扎着"""
+    _tray(p, LEAF)
+    for i, j, u, v, r in _rows(5, 3, .004, 8):
+        a = _on(u, v - .10, .05)
+        for k in range(3):
+            s = k - 1
+            p.leaf((a[0] + s * .014, a[1] + .006, a[2] - .05), .20, .10, [LEAF, LEAF_L, "#5f9a49"][(k + i) % 3], rot=(-62 - 6 * (k % 2), 0, -s * 17), bend=-.2)
+        p.tube([a, (a[0], a[1] + .035, a[2] - .09)], .020, "#eef0dc", 6, .034)
+        p.ring((a[0], a[1] + .014, a[2] - .035), .029, .006, MEI, 7, rot=(20, 0, 0), tseg=3)
+
+
+
+def _cabbage(p, at, k, turn):
+    """一棵大白菜，横着放，绿梢朝镜头：白帮裹着，外头几片绿叶子包过来"""
+    x, y, z = at
+    p.ball((x, y, z - .04), (.093, .088, .16), "#eef0dc", rot=(0, turn, 0), seg=9, rings=6)
+    p.ball((x, y, z + .07), (.098, .092, .085), "#cfdc9a", rot=(0, turn, 0), seg=9, rings=6)
+    for i, a in enumerate((-100, -48, 4, 56, 108)):
+        t = math.radians(a + turn * 2)
+        c = ["#6f9a48", "#8fb35a", "#5f8a40"][(i + k) % 3]
+        p.leaf((x + .088 * math.sin(t), y + .083 * math.cos(t), z - .02), .19, .12, c, rot=(78, 0, -a), bend=-.32)
+    p.ball((x, y, z + .142), (.034, .030, .02), "#e6ebb8", seg=6, rings=4)
+
+
+@prop
+def cabbage_table(p):
+    """案子上的一层大白菜"""
+    for i in range(5):
+        for j in range(2):
+            _cabbage(p, (-.42 + i * .21, .09 + .02 * j, .16 - j * .34), i + j, (i * 7 + j * 5) % 9 - 4)
+    for i in range(4):
+        _cabbage(p, (-.315 + i * .21, .24, .06), i, (i * 5) % 9 - 4)
+
+
+@prop
+def cabbage_pile(p):
+    """地上码成垛的冬储大白菜"""
+    for row in range(4):
+        for i in range(5 - row):
+            _cabbage(p, (-.42 + i * .21 + row * .105, .09 + row * .155, 0), i + row, (i * 7 + row * 3) % 7 - 3)
+
+
+def _basket(p, r=.24, h=.27):
+    p.lathe([(r * .78, 0), (r * .92, h * .5), (r, h), (r * .96, h + .012), (r * .90, h * .84)], (0, 0, 0), "#c79a55", 14)
+    for y, q in ((h * .30, .87), (h * .62, .95), (h * .98, 1.02)):
+        p.ring((0, y, 0), r * q, .010, "#9a7038", 18, rot=(90, 0, 0), tseg=4)
+    p.cyl((0, h * .82, 0), r * .9, r * .9, .008, "#6a4a28", 14)
+
+
+@prop
+def basket_apple(p):
+    _basket(p)
+    r = random.Random(4)
+    for k in range(17):
+        a, q = k * 2.4, .19 * math.sqrt(k / 17)
+        c = (q * math.cos(a), .275 + .075 * (1 - q / .19), q * math.sin(a))
+        p.ball(c, .056, ["#cf3a34", "#e06a4a", "#b92c30"][k % 3], seg=8, rings=5)
+        p.tube([(c[0], c[1] + .045, c[2]), (c[0] + .01, c[1] + .075, c[2])], .005, WOOD_D, 4)
+
+
+@prop
+def basket_scallion(p):
+    _basket(p)
+    r = random.Random(6)
+    for k in range(16):
+        a, q = k * 2.4, .15 * math.sqrt(k / 16)
+        x, z = q * math.cos(a), q * math.sin(a)
+        t = (x * 1.9, .30 + r.uniform(.24, .34), z * 1.7)
+        p.tube([(x, .2, z), (x * 1.2, .36, z * 1.2)], .013, "#eef0dc", 5)
+        p.tube([(x * 1.2, .36, z * 1.2), t], .013, LEAF_L if k % 3 else LEAF, 5, .004)
+
+
 def main():
     only = None
     for i, a in enumerate(sys.argv):

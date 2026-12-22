@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --headless --path client -s res://tests/unit_day_snap.gd
 
 const DaySnap := preload("res://scripts/ui/day_snap.gd")
+const AlbumPage := preload("res://scripts/ui/album_page.gd")
 
 var fails := 0
 
@@ -135,6 +136,22 @@ func _initialize() -> void:
 	check(album.list(life).size() == 3, "同一天再来一回：换掉，不多出一张")
 	check(DirAccess.get_files_at(album.dir(life)).size() == 4, "丢掉的那几张文件也删了")
 	check(album.texture(life, album.list(life)[0]) != null, "读得回来")
+	# 整屏的相册：有相片的章才有一页；一开就翻在最近那一页，翻过头停住，合上就没了
+	album.keep(life, img.duplicate(), 3, 45, 2, "15 岁")
+	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
+	var page := AlbumPage.new(life, content)
+	root.add_child(page)
+	await process_frame
+	check(page.pages.size() == 2 and page.at == 1, "两章有相片就是两页，先翻在最近的：%d / %d" % [page.at, page.pages.size()])
+	check(page.pages[0].photos.size() == 3 and page._next.disabled, "一章的相片都在一页上；最后一页不能再往下翻")
+	page.show_page(0)
+	page.show_page(-1)
+	check(page.at == 0 and page._prev.disabled, "头一页不能再往前翻")
+	var shut := [false]
+	page.closed.connect(func() -> void: shut[0] = true)
+	page.close()
+	await process_frame
+	check(shut[0] and not is_instance_valid(page), "合上")
 	check(album.list({"life": 2}).is_empty(), "下一世另开一本")
 	for n in range(2, 9):
 		album.keep({"life": n}, img.duplicate(), 1, 1, 1, "")

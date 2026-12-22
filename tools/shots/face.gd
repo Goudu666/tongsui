@@ -124,7 +124,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
+	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -251,6 +251,21 @@ func _world() -> void:
 	var me: Node2D = main.world.me()
 	me.position = Vector2(1610, 720)
 	me.walk_target = me.position
+	if _wants("album"):
+		_fake_album()
+		main.sysmenu.open()
+		await _wait(1.4)
+		await _snap("pause_album")
+		main.sysmenu.open_album()
+		await _wait(1.4)
+		await _snap("album_last")
+		for i in main.sysmenu.album.pages.size():
+			main.sysmenu.album.show_page(i)
+			await _wait(1.2)
+			await _snap("album_%d" % (i + 1))
+		main.sysmenu.album.close()
+		main.sysmenu.close()
+		await _wait(0.4)
 	if _wants("pause"):
 		main.sysmenu.open()
 		await _wait(1.4)
@@ -391,6 +406,16 @@ func _world() -> void:
 		await main.sysmenu.studio._take()
 		await _wait(1.2)
 		await _snap("photo")
+
+
+## 假装这一世留下了几张相片：拿章首的画裁几块
+func _fake_album() -> void:
+	var Album: GDScript = main.snaps.DayAlbum
+	Album.line = "shots"
+	for it in [[1, 2, "3 岁 · 立夏", 0.17], [2, 20, "7 岁 · 立秋", 0.1], [2, 34, "11 岁 · 立冬", 0.3], [3, 40, "13 岁 · 上半年", 0.15], [3, 43, "15 岁 · 上半年", 0.3], [3, 46, "16 岁 · 下半年", 0.05]]:
+		var img: Image = (load("res://art/keyart/ch%d.jpg" % it[0]) as Texture2D).get_image()
+		img.decompress()
+		Album.keep(main.life, img.get_region(Rect2i(int(it[3] * 1200.0), 0, 640, 360)), it[0], it[1], 2, it[2])
 
 
 func _many() -> void:

@@ -68,6 +68,8 @@ func _show_scroll(replay := false) -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if not LifeScroll.DayAlbum.list(m.life).is_empty():
+		m._quiet(bar, "翻相册", m.sysmenu.open_album)
 	m._quiet(bar, "再放一遍", func(): _play_scroll(view))
 	m._quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
 	m._primary(bar, "往下看", show_ending_page)

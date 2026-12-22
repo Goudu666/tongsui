@@ -103,8 +103,9 @@ static func marker(ci: RID, r: Rect2, color: Color, seed := 0.0) -> void:
 
 
 ## 一截透明胶带，贴在纸的上沿（弹窗）
-static func tape(c: CanvasItem, at: Vector2, w := 150.0) -> void:
-	c.draw_set_transform(at, -0.03)
+## base：纸要是歪着画的，把那张纸的变换也给来（自己的变换会盖掉画布上现在的那一个）
+static func tape(c: CanvasItem, at: Vector2, w := 150.0, base := Transform2D.IDENTITY) -> void:
+	c.draw_set_transform_matrix(base * Transform2D(-0.03, at))
 	var pts := PackedVector2Array([Vector2(-w / 2.0, -17), Vector2(w / 2.0, -17), Vector2(w / 2.0 - 4.0, -8), Vector2(w / 2.0, 1), Vector2(w / 2.0 - 4.0, 9),
 		Vector2(w / 2.0, 17), Vector2(-w / 2.0, 17), Vector2(-w / 2.0 + 4.0, 9), Vector2(-w / 2.0, 1), Vector2(-w / 2.0 + 4.0, -8)])
 	c.draw_colored_polygon(pts, Color(0.93, 0.86, 0.66, 0.78))

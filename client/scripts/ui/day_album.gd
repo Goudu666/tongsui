@@ -7,7 +7,7 @@ extends RefCounted
 const ROOT := "user://album"
 const PER := 3
 const LIVES := 6
-const SIZE := Vector2i(640, 360)
+const SIZE := Vector2i(800, 450)
 
 static var line := ""        ## 现在在哪条人生线里（main.gd 收到快照时写）
 static var _tex: Dictionary = {}  ## 读过的相片。要攥在手里：画完之前放掉，画出来是一块白

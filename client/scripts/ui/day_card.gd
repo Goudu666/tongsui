@@ -226,7 +226,8 @@ class Print extends Control:
 
 	func _draw() -> void:
 		var card := Vector2(size.x - 28.0, size.y - 40.0)
-		draw_set_transform(Vector2(size.x / 2.0, size.y / 2.0 + 6.0), deg_to_rad(TILT))
+		var base := Transform2D(deg_to_rad(TILT), Vector2(size.x / 2.0, size.y / 2.0 + 6.0))
+		draw_set_transform_matrix(base)
 		var r := Rect2(-card / 2.0, card)
 		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(6, 8), 3.0, 3.0)
 		var pic := r.grow(-EDGE)
@@ -235,7 +236,7 @@ class Print extends Control:
 		if blank > 0.0:
 			draw_rect(pic, Color(P.PAPER_HI, blank))
 		draw_rect(pic, Color(P.INK, 0.8), false, 1.8)
-		Paper.tape(self, Vector2(0, r.position.y + 2.0), 140.0)
+		Paper.tape(self, Vector2(0, r.position.y + 2.0), 140.0, base)
 		draw_set_transform(Vector2.ZERO)
 
 

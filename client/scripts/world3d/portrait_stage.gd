@@ -4,7 +4,7 @@ extends Control
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
-const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "eat", "exercise"]
+const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "sad", "eat", "exercise"]
 
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
@@ -113,7 +113,7 @@ func show_model(role: String, stage: String, pose: String, close: bool) -> void:
 		_angle = deg_to_rad({"idle": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
 		_person.walking = _pose == "walk"
 		_person.phase = 0.15
-		_person.emote = _pose if _pose in ["wave", "shy", "joy"] else ""
+		_person.emote = _pose if _pose in ["wave", "shy", "joy", "sad"] else ""
 		_person.emote_t = 0.0
 		_person.loop = _pose if _person.emote == "" and _pose not in ["idle", "walk"] else ""
 		_person.loop_t = 2.4 if _pose == "sing" else 0.0

@@ -498,10 +498,11 @@ func _show_milestone_result(e: Dictionary) -> void:
 			rv.custom_minimum_size.x = width
 			if audio != null:
 				rv.sound = audio.reveal_cue if r == m.my_role and audio.has_method("reveal_cue") else audio.cue
-			if stood:  # 过了线，人跟着乐一下
+			if stood:  # 过了线，人跟着乐一下；有线没过，肩膀塌下去；没有线的路站着不动
+				var lined := rv.line >= 0
 				rv.finished.connect(func(ok: bool):
-					if ok and is_instance_valid(m.modal_who):
-						m.modal_who.react(r, "joy"))
+					if (ok or lined) and is_instance_valid(m.modal_who):
+						m.modal_who.react(r, "joy" if ok else "sad"))
 			box.add_child(rv)
 			reveals.append(rv)
 			var pick: Label = m._label(box, "→ " + pick_text, 34, P.INK)

@@ -78,7 +78,7 @@ func show_result(e: Dictionary) -> void:
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
 	# 想到一块儿了，两个人一起乐
-	var box: VBoxContainer = m.cards.open_pair(outcome, d.get("knew"), "joy" if outcome == "res" else "idle")
+	var box: VBoxContainer = m.cards.open_pair(outcome, d.get("knew"), {"res": "joy", "miss": "sad"}.get(outcome, "idle"))
 	m._keep_result()
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
@@ -200,7 +200,7 @@ func show_echo(e: Dictionary) -> void:
 		m._toast(told + (HEADLINE[outcome] + "。" if mended else ""))
 		return
 	var other := "mei" if role == "qing" else "qing"
-	var box: VBoxContainer = m.cards.open_pair(outcome, null, "joy" if outcome == "res" else "idle")
+	var box: VBoxContainer = m.cards.open_pair(outcome, null, {"res": "joy", "miss": "sad"}.get(outcome, "idle"))
 	m._keep_result()
 	_head(box, outcome, "回话 · %s · %s" % [str(d.get("label", "")), str(ev.get("title", ""))])
 	_pick_row(box, role, m.cards.option_text(ev.get("id"), e.choices[role]))

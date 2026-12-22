@@ -91,7 +91,10 @@ func show_spot_action() -> void:
 	if not ex.is_empty() and (spot.is_empty() or absf(float(ex.at[0]) - me.position.x) < absf(float(spot.at[0]) - me.position.x)):
 		m.action_btn.set_meta("exit", str(ex.id))
 		var to: Dictionary = m.world.scenes.get(str(ex.to), {})
-		set_action("exit", str(ex.label), ActionText.exit_cost(ex, to, str(m.world.scene.get("id", ""))), false)
+		var sub := ActionText.exit_cost(ex, to, str(m.world.scene.get("id", "")))
+		if WorldView.too_young(to, m.world.age):
+			sub = "还太小，一个人去不了" if m.world.age < 18 else "还不到常去的时候"
+		set_action("exit", str(ex.label), sub, false)
 		return
 	if spot.is_empty():
 		m.action_btn.visible = false

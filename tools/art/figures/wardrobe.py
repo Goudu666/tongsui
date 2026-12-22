@@ -1331,7 +1331,7 @@ def boy_old(body, wrap=True):
     def more(s, C, K, SL, SR):
         return scarf(s, C) if wrap else []
     return _suit(body, False, dict(TROUSERS, shoes=cloth_shoe), dict(hem=-.020, dip=.045, ease=lerp([0, 1], [.004, .008])),
-                 dict(stuff="wool", hem=-.075, open=.3, lip=True, relief=tunic_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .024, .034, .040, .048]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .016, .017, .019])),
+                 dict(stuff="wool", hem=-.075, open=.3, lip=True, cap=.24, relief=tunic_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .024, .034, .040, .048]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .016, .017, .019])),
                  dict(low=.03, neck=9, lapel=False), dict(wide=.02, stand=.026, fall=.040, tip=.052, gorge=.97, notch=.003, soft=True), ("inner",), more)
 
 
@@ -1392,27 +1392,37 @@ def girl_middle(body):
         out.append(piece("belttail", tail, False, "leather", (2, 1), flip=False, relief=edge_relief))
         for n_, S in (("l", SL), ("r", SR)):  # 袖口一道襻
             out.append(piece("sleevecuff_" + n_, gaussian_filter1d(cuff(S, .84, .90, .0045), .8, axis=0), True, "trim", (2, 5), relief=lambda s_, r_, W_, H_: stitch(np.minimum(r_, H_ - r_) - .004, s_)))
-        return out
+        return out + hairstick(s, -.30)
     return _suit(body, True, dict(TROUSERS, stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .008, .016, .024, .030, .034])),
                  dict(hem=.09, dip=.020, roll=.076, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
                  dict(stuff="crepe", hem=-.200, open=6.0, lip=True, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
                  dict(low=.45, neck=60), dict(wide=.082, stand=.026, fall=.044, tip=.060), ("accent",), more)
 
 
-def girl_old(body, arms="top"):
+def girl_old(body, arms="top", stick=True):
     """老年阿蘅：梅红斜襟棉袄，墨边盘扣，深裤，布鞋。右衽：大襟盖到她右手边，从领口斜到腋下，再顺着侧缝下去。"""
     def more(s, C, K, SL, SR):
-        out = [piece("collar", upright(C), False, "trim", (2, 4), relief=edge_relief)]
+        c = Cloth(C, False)
+        seg = lambda v: float(np.linalg.norm(np.diff(C[int(v * (len(C) - 1))], axis=0), axis=-1).sum())
+        out = [piece("collar", upright(C, .046, .34), False, "trim", (2, 4), relief=edge_relief)]
         way = [(.998, .015), (.955, .10), (.86, .22), (.775, .33), (.755, .40), (.752, .985)]
         out.append(piece("placket", ribbon(C, False, way, .017, .004, n=140), False, "trim", (3, 1), flip=False, relief=lambda s, r, W, H: stitch(np.minimum(s, W - s) - .003, r)))
         out.append(piece("hemband", ribbon(C, False, [(0, .985), (1, .985)], .020, .004, n=160), False, "trim", (4, 1), flip=False))
         for i, q in enumerate(((.950, .108), (.842, .238), (.753, .43), (.752, .60), (.752, .77))):  # 盘扣：两道盘出来的襻，中间一粒结
-            for j, d in enumerate((-1, 1)):
-                out.append(piece("frog_%d_%d" % (i, j), ribbon(C, False, [q, (q[0] + d * .040, q[1] - .004)], .009, .0075, n=14), False, "trim", (2, 1), flip=False))
+            run = seg(q[1])
+            t = np.linspace(0, 1, 40)
+            for j, d in enumerate((-1, 1)):  # 一根细绳先直着出去，再绕回来盘成一个长圆的圈
+                x, y = d * (.004 + .040 * np.sin(np.pi * t) ** .8), .0085 * np.sin(2 * np.pi * t) * np.sin(np.pi * t) ** .5
+                w, n = c.at((q[0] + x / run) * (C.shape[1] - 1), q[1] * (len(C) - 1) + y / c.down[-1] * (len(C) - 1))
+                out.append(piece("frog_%d_%d" % (i, j), piping(w + n * .0085, .0026), True, "trim", (2, 1)))
+            w, n = c.at(np.array([q[0] * (C.shape[1] - 1)]), np.array([q[1] * (len(C) - 1.0)]))
+            a, b = np.linspace(-np.pi, np.pi, 14, endpoint=False), np.linspace(.05, np.pi - .05, 8)[:, None]
+            e = np.stack([np.sin(b) * np.cos(a), np.sin(b) * np.sin(a), np.cos(b) + 0 * a], -1)
+            out.append(piece("frog_%d_k" % i, w[0] + n[0] * .010 + e * .0062, True, "trim", (1, 1)))  # 中间的疙瘩
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(cuff(S, .93, 1.0, .004), .8, axis=0), True, "trim", (3, 8)))
-        return out
-    puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
+        return out + (hairstick(s, -.16) if stick else [])
+    puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, cap=.26, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
     return _suit(body, True, dict(TROUSERS, shoes=cloth_shoe), dict(hem=.05, dip=.040, ease=lerp([0, 1], [.004, .008])), puff, None, None, ("inner",), more, {} if arms == "top" else dict(sleeve_l=[(arms, 0, 1, 0, 1)], sleeve_r=[(arms, 0, 1, 0, 1)]))
 
 
@@ -1540,6 +1550,16 @@ def piping(line, r, n=8):
     a = np.linspace(-np.pi, np.pi, n, endpoint=False)[None, :, None]
     p = p + y * np.sign((y * unit(p - p.mean(0))).sum()) * r * .3
     return p[:, None] + (x[:, None] * np.cos(a) + y[:, None] * np.sin(a)) * r
+
+
+def hairstick(s, low):
+    """髻上横着插的一根红簪子，一头一粒珠。小时候的红头绳、二十来岁的红发卡，到老都在头上留一点红。"""
+    c, R = s.b["skull"]
+    a, b = np.array([-.60, low + .24, -1.20]), np.array([.62, low + .02, -1.22])
+    t = np.linspace(0, 1, 14)[:, None]
+    u, v = np.linspace(-np.pi, np.pi, 14, endpoint=False), np.linspace(.05, np.pi - .05, 8)[:, None]
+    e = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v) + 0 * u], -1)
+    return [piece("hairpin_0", piping(c + R * (a + (b - a) * t), .0026), True, "stripe", (1, 1), flat=True), piece("hairpin_1", c + R * b + e * .0068, True, "stripe", (1, 1), flat=True)]
 
 
 def armhole(C, hole, side, width):

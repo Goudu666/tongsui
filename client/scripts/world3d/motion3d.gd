@@ -213,7 +213,7 @@ func _spring(p: Dictionary, delta: float) -> void:
 	for key: String in p:
 		var v: Variant = p[key]
 		var vec := v is Vector3
-		if not vec and not (v is float) or key == "yaw":
+		if not vec and not (v is float) or key == "yaw" or key.begins_with("own_"):
 			continue
 		if not _pose.has(key):
 			_pose[key] = v
@@ -1907,7 +1907,7 @@ func _place_own(p: Dictionary) -> void:
 	# 家什搭的时候坐面、桌面都在 1 米高，按这会儿要多高压下来
 	if bool(show.own_stool):
 		(props.own_stool as Node3D).scale = Vector3(1.0, float(p.own_stool), 1.0)
-	if bool(show[desk]):
+	if bool(show.get(desk, false)):
 		var n: Node3D = props[desk]
 		var at: Vector3 = p.own_desk
 		n.position = Vector3(0.0, 0.0, at.z)

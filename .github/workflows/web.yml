@@ -11,9 +11,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# main 上让跑着的跑完再发网页，理由同 build.yml
 concurrency:
   group: web-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

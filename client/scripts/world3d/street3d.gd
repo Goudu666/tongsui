@@ -36,6 +36,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_era_bits()
 	_seasonal()
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(19.2, 0, -0.95), 0.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(19.2, 0, -0.95), 0.0, 1.1], ["snow_heap", Vector3(24.2, 0, -0.95), 0.0, 0.85], ["snow_bank", Vector3(12.9, 0, -0.95), 0.0, 0.8], ["coal_stack", Vector3(29.9, 0, -0.95), 0.0, 0.95], ["snowman", Vector3(-1.2, 0, -0.9), -0.1, 0.9]], [[2.0, 12.4, 0.95], [30.0, 19.0, 1.05]])
 	set_season(season)
 
 
@@ -48,7 +50,6 @@ func _props() -> void:
 	prop("bicycle", Vector3(-1.6, 0, -0.75))
 	prop("cat_sit", Vector3(9.0, 0, -0.7), 0.3)
 	prop("crates", Vector3(12.6, 0, -0.85), 0.0, 0.9)
-	prop("pots_row", Vector3(19.2, 0, -0.95), 0.0, 1.1)
 	prop("aircon_out", Vector3(22.4, 2.55, -1.05))
 	prop("scooter", Vector3(39.2, 0, -0.8), 3.14)
 	prop("trash_bins", Vector3(31.0, 0, -0.8), 0.0, 0.95)

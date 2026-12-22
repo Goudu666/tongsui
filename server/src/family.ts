@@ -28,7 +28,7 @@ function kidOf(s: LifeState, role: Role): Kid | null {
 
 /** 孩子几岁：爹妈现在的岁数 − 生的时候爹妈的岁数（两个人同岁） */
 function kidAgeOf(s: LifeState, kid: Kid): number {
-  return lifeTimeAt(s.turn).age - kid.bornAge;
+  return lifeAgeAt(s.turn) - kid.bornAge;
 }
 
 /** 这个人的孩子几岁（没孩子返回 null） */
@@ -51,7 +51,7 @@ function kidSync(s: LifeState, c: Content) {
   if (!s.persons) return;
   if (!s.kids) s.kids = [];
   var fr = familyRules(c);
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   // 成过家的人（跟对门 p_married，或者和别人 married_other）打一个 wed：内容里「成了家才问得着」的事读它（y_kid），没成家的读它的反面（mw_notice）。
   // requires 没有「两个标记有一个就行」的写法，所以引擎折一个。老存档下一回 kidSync 补上
   for (var wi = 0; wi < ROLES.length; wi++) {
@@ -234,7 +234,7 @@ function kidGateToday(s: LifeState, c: Content): LifeEvent | null {
 function kidGateTurns(s: LifeState, c: Content, kid: Kid, ev: LifeEvent): number {
   var k = lifeTurnsUntilAge(s.turn, kid.bornAge + ev.kidAge! - KID_GATE_LEAD);
   for (var n = 0; n < 6; n++) {
-    var own = lifeMilestoneAt(c, lifeTimeAt(s.turn + k).age);
+    var own = lifeMilestoneAt(c, lifeAgeAt(s.turn + k));
     if (!own) break;
     k++;
   }

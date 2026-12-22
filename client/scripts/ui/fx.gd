@@ -134,13 +134,16 @@ func stage_card(big: String, small: String, color: Color, swap := Callable(), no
 
 ## 进了新的一章：上面一行小字（几岁），然后「第几章」、章名、章首那一句，最底下七个点
 ## pair：两个圆隔多远（按半径算，0.5 叠得多、2.5 分得最开），这一章两个人大概的远近；less 是底下的小字（新去处一行、这一章到哪道关一行）
-## art：第几章（1~7），卡上放这一章的画（res://art/keyart/ch{N}.jpg，tools/art/keyart.py 出的横条）
-func chapter_card(num: String, title: String, intro: String, dots: String, small := "", pair := -1.0, less := "", art := 0) -> void:
+## art：第几章（1~7），卡上放这一章的画（res://art/keyart/ch{N}.jpg，tools/art/keyart.py 出的横条）；0 不放
+## homes：不住一处的头一章，放两家屋里的相片（keyart 里 home_{图}.jpg 的图名，青的在前），art 就不看了
+func chapter_card(num: String, title: String, intro: String, dots: String, small := "", pair := -1.0, less := "", art := 0, homes: Array = []) -> void:
 	_busy_card = true
 	var specs: Array = []
 	if small != "":
 		specs.append([small, 36, P.INK_MID])
-	if art > 0:
+	if not homes.is_empty():
+		specs.append(["@homes", 0, homes])
+	elif art > 0:
 		specs.append(["@art", art, 800.0])
 	if pair >= 0.0:
 		specs.append(["@pair", pair])
@@ -204,6 +207,18 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 			pd.gap = float(spec[1])
 			into.add_child(pd)
 			continue
+		if str(spec[0]) == "@homes":
+			var row := HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 56)
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for id in spec[2]:
+				var hd := _Art.new()
+				hd.tex = home_art(str(id))
+				hd.custom_minimum_size = Vector2(440, 198)
+				row.add_child(hd)
+			into.add_child(row)
+			continue
 		if str(spec[0]) == "@art":
 			var tex := chapter_art(int(spec[1]))
 			if tex != null:
@@ -261,7 +276,7 @@ func _enter_card() -> void:
 	_card.modulate.a = 1.0
 	if not _scene.is_empty():
 		var people: Array = people_hook.call() if people_hook.is_valid() and str(_scene.look) == "scene" else []
-		_back.play(str(_scene.look), str(_scene.word), people)
+		_back.play(str(_scene.look), str(_scene.word), people, _scene.get("photos", []))
 	var rows: Array = []
 	for c in _card.get_children():
 		if c is Container and c.get_child_count() > 1 and not c is CenterContainer:
@@ -336,6 +351,9 @@ func _deal_era() -> void:
 	_card.add_child(era_column(_era_now, width, _era_pages.size()))
 	_place(true)
 	_scene = {"look": "scene", "word": ""}
+	for spec in _era_now:
+		if str(spec[0]) == "@photos":
+			_scene = {"look": "album", "word": "", "photos": spec[2]}
 
 
 func _close_era() -> void:
@@ -372,7 +390,8 @@ static func _on_paper(c: Color) -> Color:
 	return c.darkened(0.15) if c.v > 0.7 and c.s < 0.75 else c
 
 
-## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
+## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线，
+## "@photos" 是右边那一页相片，_deal_era 拿走了，这儿跳过）。
 ## more：后面还有几张，底下的小字说一声
 static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	var f := P.display()
@@ -383,6 +402,8 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.custom_minimum_size.x = width
 	for spec in specs:
+		if str(spec[0]) == "@photos":
+			continue
 		if str(spec[0]) == "@rule":
 			var holder := HBoxContainer.new()
 			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -426,6 +447,12 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 static func chapter_art(ch: int) -> Texture2D:
 	var path := "res://art/keyart/ch%d.jpg" % ch
 	return load(path) if ch > 0 and ResourceLoader.exists(path) else null
+
+
+## 一处人家屋里的相片（还没拍的就是 null）
+static func home_art(id: String) -> Texture2D:
+	var path := "res://art/keyart/home_%s.jpg" % id
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 ## 章首卡上那一章的画：墨底上一张没裁的打样（纸色细框、四角裁切线），画面慢慢横移

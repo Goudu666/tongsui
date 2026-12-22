@@ -9,12 +9,10 @@
 //   - 一个人不该同时够着所有的线，不然就没有取舍了。
 // server/test/paths.test.mjs 用同一套机器人把上面几条钉成断言。
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadEngine } from "./engine.mjs";
 
 const code = readFileSync(new URL("../server/build/index.js", import.meta.url), "utf8");
-const ctx = vm.createContext({ console, JSON, Math, Date });
-vm.runInContext(code, ctx);
-const G = (name) => vm.runInContext(name, ctx);
+const G = loadEngine(code);
 const C = G("CONTENT");
 const ROLES = ["qing", "mei"];
 const spotOf = new Map(C.map.spots.map((sp) => [sp.id, sp]));

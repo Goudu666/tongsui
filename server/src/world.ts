@@ -39,7 +39,7 @@ var LEAD_PER_POINT = 0.1;
 var LEAD_MAX = 0.5;
 
 function worldFindAction(c: Content, id: string): Action {
-  return lifeFind(c.map.actions, id);
+  return lifeAt(lifeMapIndex(c).actions, id);
 }
 
 /**
@@ -92,10 +92,10 @@ function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?:
   var u = sc.unlock;
   if (!u) return null;
   var duty = today ? today.duty : worldDuty(s, c, role);
-  if (duty && lifeFind(c.map.spots, duty.spot).scene === sc.id) return null;
+  if (duty && lifeAt(lifeMapIndex(c).spots, duty.spot).scene === sc.id) return null;
   // 主线今天在这张图上等着他：第一次自己过桥看灯，就是主线带过去的
   if ((today ? today.story : storySceneToday(s, c, role)) === sc.id) return null;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var p = s.persons![role];
   var why = function (q: SceneUnlock): string | null {
     // 公园 45 岁才常去、新家 30 岁：二三十岁的人被拦下来，不能说「还太小了」
@@ -129,7 +129,7 @@ function worldSpotFor(s: LifeState, c: Content, action: string, role: Role): Spo
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     if (sp.action !== action) continue;
-    var z = lifeFind(c.map.zones, sp.zone);
+    var z = lifeAt(lifeMapIndex(c).zones, sp.zone);
     if (birthZoneOf(s, z) === role) return sp;
     if (!z.owner && !any) any = sp;
   }
@@ -142,7 +142,7 @@ function worldBedAt(s: LifeState, c: Content, role: Role): Spot {
   if (bed && bed.scene === birthHomeOf(s, role)) return bed;
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
-    if (sp.scene === BIRTH_OLD_HOME && sp.action === "sleep" && lifeFind(c.map.zones, sp.zone).owner === role) return sp;
+    if (sp.scene === BIRTH_OLD_HOME && sp.action === "sleep" && lifeAt(lifeMapIndex(c).zones, sp.zone).owner === role) return sp;
   }
   return bed!;
 }
@@ -154,10 +154,10 @@ function worldBedAt(s: LifeState, c: Content, role: Role): Spot {
  */
 function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var p = s.persons![role];
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var tr = lifeTrack(c, p, age);
   var want: string | null = null;
-  if (tr.duty && worldSceneOf(c, lifeFind(c.map.spots, tr.duty.spot)).far) want = "rental";
+  if (tr.duty && worldSceneOf(c, lifeAt(lifeMapIndex(c).spots, tr.duty.spot)).far) want = "rental";
   else if (age >= 30 && (lifeHasFlag(p, "home_own") || lifeHasAll(p.flags, ["p_married", "p_apart"]))) want = "newhome";
   return (want ? worldBedIn(c, want) : null) || worldBedAt(s, c, role);
 }
@@ -172,7 +172,7 @@ function worldBedIn(c: Content, scene: string): Spot | null {
 }
 
 function worldSceneOf(c: Content, sp: Spot): Scene {
-  return lifeFind(c.map.scenes, sp.scene);
+  return lifeAt(lifeMapIndex(c).scenes, sp.scene);
 }
 
 /** 人在不在外地那一片（外地、出租屋）。两片之间只能自己坐车（worldExit），影子和被叫过去的都过不去 */
@@ -312,8 +312,8 @@ function worldStartDay(s: LifeState, c: Content) {
   var reach = function (e: LifeEvent, r: Role): boolean {
     if (replaced[e.id]) return false;
     if (!e.where) return true;
-    var z = lifeFind(c.map.zones, e.where);
-    return !worldSceneLock(s, c, lifeFind(c.map.scenes, z.scene), r, { duty: lifeTrack(c, persons[r], t.age).duty, story: storyScene(r) });
+    var z = lifeAt(lifeMapIndex(c).zones, e.where);
+    return !worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, z.scene), r, { duty: lifeTrack(c, persons[r], t.age).duty, story: storyScene(r) });
   };
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }
@@ -355,7 +355,7 @@ function worldStartDay(s: LifeState, c: Content) {
   for (var hr = 0; hr < ROLES.length; hr++) {
     var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole);
     if (!ha || !hs) continue;
-    var far = lifeFind(c.map.scenes, hs).far;
+    var far = lifeAt(lifeMapIndex(c).scenes, hs).far;
     if (far === worldFarAt(c, ha)) continue;
     var hb = far ? worldBedIn(c, "rental") : worldBedAt(s, c, hrole);
     if (!hb) continue;
@@ -551,7 +551,7 @@ function worldExit(s: LifeState, c: Content, role: Role, exitId: string): string
   var ex: Exit;
   try { ex = lifeFind(c.map.exits, exitId); } catch (e) { return "没有这个出口"; }
   if (Math.abs(ex.at[0] - a.x) > SPOT_RADIUS || Math.abs(ex.at[1] - a.y) > 1) return "走近一点";
-  var to = lifeFind(c.map.scenes, ex.to);
+  var to = lifeAt(lifeMapIndex(c).scenes, ex.to);
   var lock = worldSceneLock(s, c, to, role);
   if (lock) return lock;
   a.x = ex.arrive[0];
@@ -571,7 +571,7 @@ function worldExit(s: LifeState, c: Content, role: Role, exitId: string): string
 /** 这个人今天的日程。没有（还没上学、退休了、今天歇着）返回 null。歇着的日子只有写了 restDuty 的路才有（清贫人家的孩子看一上午摊） */
 function worldDuty(s: LifeState, c: Content, role: Role): Duty | null {
   if (s.world!.off && s.world!.off[role]) return null;
-  var tr = lifeTrack(c, s.persons![role], lifeTimeAt(s.turn).age);
+  var tr = lifeTrack(c, s.persons![role], lifeAgeAt(s.turn));
   var d = s.world!.rest ? tr.restDuty || null : tr.duty;
   // 带着 rules.daily.flagDuty 里的标记（家里有人住院的少年）：上学拖到傍晚，歇着的日子在医院（outside.ts，返回副本）
   return outsideFlagDuty(s, c, role, d, !!s.world!.rest);
@@ -610,7 +610,7 @@ function worldTruant(s: LifeState, c: Content, role: Role, act: Action, slot: nu
   var d = worldDuty(s, c, role);
   if (!d) return false;
   var ds = worldDutySlots(d);
-  return slot >= ds[0] && slot <= ds[1] && growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age);
+  return slot >= ds[0] && slot <= ds[1] && growthTruantAge(c, s.persons![role], lifeAgeAt(s.turn));
 }
 
 /** 今天一整天没去上学（该上学的日子、没去报到）：返回心情掉多少（负数），不算逃学返回 0。lifeEndDay 在收工那一页写上 */
@@ -618,7 +618,7 @@ function worldTruantDay(s: LifeState, c: Content, role: Role): number {
   var w = s.world!;
   var tr = c.rules.growth.truant;
   if (!tr || w.rest || w.dutyDone[role] || !s.persons![role].alive || !w.actors[role]) return 0;
-  if (!worldDuty(s, c, role) || !growthTruantAge(c, s.persons![role], lifeTimeAt(s.turn).age)) return 0;
+  if (!worldDuty(s, c, role) || !growthTruantAge(c, s.persons![role], lifeAgeAt(s.turn))) return 0;
   return tr.mood;
 }
 
@@ -628,7 +628,7 @@ function worldTruantDay(s: LifeState, c: Content, role: Role): number {
  * 歇着的日子（restDuty）、不在那几岁、没有同组本来那条的，返回 null
  */
 function worldDutyAfter(s: LifeState, c: Content, role: Role, duty: Duty): Partial<Stats> | null {
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   if (s.world!.rest || !duty.stats || growthChosenWeight(c, age) <= 1) return null;
   var tr = lifeTrack(c, s.persons![role], age);
   if (!tr.group || tr.id === tr.group) return null;
@@ -659,7 +659,7 @@ function worldDutyOpen(s: LifeState, c: Content, role: Role): Duty | null {
  * want 是玩家在菜单上点的那一件；不给就是菜单上头一件能做的（影子、机器人、旧安装包都这么挑，校准过的数不动）。
  */
 function worldPickAction(s: LifeState, c: Content, role: Role, sp: Spot, want?: string): { act: Action | null; why: string } {
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var p = s.persons![role];
   var slot = s.world!.slot;
   var why = "这儿现在没什么可做的";
@@ -727,12 +727,12 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   if (!worldIdle(a)) return a.asleep ? "已经睡下了" : "这一段已经定了";
   if (w.ready[role]) return "这一段已经定了";
   var sp: Spot;
-  try { sp = lifeFind(c.map.spots, spotId); } catch (e) { return "没有这个地方"; }
+  try { sp = lifeAt(lifeMapIndex(c).spots, spotId); } catch (e) { return "没有这个地方"; }
   var dx = sp.at[0] - a.x, dy = sp.at[1] - a.y;
   if (!anywhere && dx * dx + dy * dy > SPOT_RADIUS * SPOT_RADIUS) return "走近一点";
   // 影子找事、跟着对门、睡觉都是直接到点位上的（anywhere）：那张图这个人去不了，就不能去（上学上班 worldSceneLock 自己放行）
   if (anywhere) {
-    var lock = worldSceneLock(s, c, lifeFind(c.map.scenes, sp.scene), role);
+    var lock = worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, sp.scene), role);
     if (lock) return lock;
     // 外地和河畔里之间隔着一趟车：影子、跟着对门过去的都过不去，得本人坐车
     if (worldSceneOf(c, sp).far !== worldFarAt(c, a)) return "隔着老远";
@@ -746,9 +746,9 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   var rq = act.requires || {};
   var p = s.persons![role];
   // 睡觉写着 owner：谁家屋里的床只给谁家的人睡；不分谁家的屋（出租屋、新家、招待所、姥姥家）谁都能睡
-  var spOwner = lifeFind(c.map.zones, sp.zone).owner;
+  var spOwner = lifeAt(lifeMapIndex(c).zones, sp.zone).owner;
   if (rq.owner && spOwner && spOwner !== role) return "这不是你的家";
-  if (spOwner && !birthZoneOf(s, lifeFind(c.map.zones, sp.zone))) return "这是别人家"; // 没人投到的那一户
+  if (spOwner && !birthZoneOf(s, lifeAt(lifeMapIndex(c).zones, sp.zone))) return "这是别人家"; // 没人投到的那一户
   if (rq.hours && !worldOverlaps(rq.hours, w.slot)) return "现在不是时候";
   if (act.duty && w.slot < worldDutySlots(worldDuty(s, c, role)!)[0]) return "还没到点";
   if (act.id === "letter" && !postApart(s, c, role)) return s.persons![lifeOther(role)].alive ? "TA 就在跟前，用不着写信" : "信寄不到了";
@@ -774,7 +774,7 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
 function worldSameThing(s: LifeState, c: Content, a: Actor | null, b: Actor | null): boolean {
   if (!a || !b || !a.action || a.action !== b.action || a.spot !== b.spot || a.asleep || b.asleep) return false;
   if (worldFindAction(c, a.action).duty) {
-    var age = lifeTimeAt(s.turn).age;
+    var age = lifeAgeAt(s.turn);
     var tq = lifeTrack(c, s.persons!.qing, age), tm = lifeTrack(c, s.persons!.mei, age);
     return (tq.group || tq.id) === (tm.group || tm.id);
   }
@@ -1040,7 +1040,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   var w = s.world!;
   var a = w.actors[role]!;
   var p = s.persons![role];
-  var sp = lifeFind(c.map.spots, spotId);
+  var sp = lifeAt(lifeMapIndex(c).spots, spotId);
   var act = worldPickAction(s, c, role, sp, want).act!;
   // 排戏这几道工序做完即换菜单（甚至会换对门那一份），不能把一整段预约在同一道工序上
   if (act.puppet && !once) return { error: "戏得一场一场演", together: null };
@@ -1171,11 +1171,11 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   var p = s.persons![role];
   var other = s.persons![lifeOther(role)];
   // 日程的结果写在路上（tracks.yaml），别的行动写在行动自己身上，按这一段里做了几遍放大
-  var duty = act.duty ? worldDuty(s, c, role) || lifeTrack(c, p, lifeTimeAt(s.turn).age).duty : null; // 歇着的日子是 restDuty
+  var duty = act.duty ? worldDuty(s, c, role) || lifeTrack(c, p, lifeAgeAt(s.turn)).duty : null; // 歇着的日子是 restDuty
   var times = duty || act.duty ? 1 : a.scale === undefined ? 1 : a.scale;
   var gains: Partial<Stats> = duty ? duty.stats : act.duty ? {} : act.stats;
   var needs: Partial<Needs> = duty ? duty.needs : act.duty ? {} : act.needs;
-  var money = duty ? worldWage(c, p, duty, lifeTimeAt(s.turn).age) : act.duty ? 0 : Math.max(0, act.money) * times;
+  var money = duty ? worldWage(c, p, duty, lifeAgeAt(s.turn)) : act.duty ? 0 : Math.max(0, act.money) * times;
   var eff = a.eff === undefined ? 1 : a.eff;
   var stats: SelfDelta = {};
   for (var k in gains) {
@@ -1282,7 +1282,7 @@ function worldShadowFind(s: LifeState, c: Content, role: Role, want: (act: Actio
   var found: Spot[] = [];
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
-    var z = lifeFind(c.map.zones, sp.zone);
+    var z = lifeAt(lifeMapIndex(c).zones, sp.zone);
     if (birthZoneShut(s, z, role)) continue; // 影子不上别人家
     var pick = worldPickAction(s, c, role, sp);
     if (pick.act && want(pick.act, sp) && !worldCanAct(s, c, role, sp.id, true)) found.push(sp);
@@ -1359,7 +1359,7 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
   }
   var duty = worldDutyOpen(s, c, role);
   if (duty && w.slot === worldDutySlots(duty)[0]) {
-    if (worldShadowGo(s, c, role, lifeFind(c.map.spots, duty.spot))) return;
+    if (worldShadowGo(s, c, role, lifeAt(lifeMapIndex(c).spots, duty.spot))) return;
   }
   // 2. TA 这一段定了一件我也能做的事：过去搭伴
   var partner = w.actors[lifeOther(role)];
@@ -1378,7 +1378,7 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
     pSpot = best.split("@")[1];
   }
   if (partner && pAct && pSpot && !partner.asleep && lifeRand(s) < SHADOW_FOLLOW) {
-    var there = lifeFind(c.map.spots, pSpot);
+    var there = lifeAt(lifeMapIndex(c).spots, pSpot);
     // TA 点的是菜单上的哪件就跟哪件
     var pWant = there.actions.indexOf(pAct) >= 0 ? pAct : undefined;
     var mine = worldPickAction(s, c, role, there, pWant).act;

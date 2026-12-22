@@ -1,5 +1,7 @@
 [
 	{"name": "home_yard", "scene": "yard", "clean": true, "x": 420, "floor": 0, "minute": 480, "stage": "childhood", "season": "spring", "turn": 0, "gap": null, "wealth": [0, 0], "decade": "八十年代"},
+	{"name": "home_tongzi", "scene": "tongzi", "clean": true, "x": 420, "floor": 0, "minute": 480, "stage": "childhood", "season": "spring", "turn": 0, "gap": null, "wealth": [0, 0], "decade": "八十年代"},
 	{"name": "home_building", "scene": "building", "clean": true, "x": 620, "floor": 1, "minute": 480, "stage": "childhood", "season": "spring", "turn": 0, "gap": null, "wealth": [1, 1], "decade": "八十年代", "items": ["radio"]},
+	{"name": "home_compound", "scene": "compound", "clean": true, "x": 600, "floor": 0, "minute": 480, "stage": "childhood", "season": "spring", "turn": 0, "gap": null, "wealth": [1, 1], "decade": "八十年代", "items": ["radio"]},
 	{"name": "home_villa", "scene": "villa", "clean": true, "x": 1000, "floor": 0, "minute": 480, "stage": "childhood", "season": "spring", "turn": 0, "gap": null, "wealth": [2, 2], "decade": "八十年代"}
 ]

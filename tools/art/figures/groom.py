@@ -826,23 +826,54 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3):
-    """小满：成束的碎短发。"""
-    g = Groom(sc, hairline(front=44, temple=32, burn=-6, ear=14, nape=-38), seed)
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0):
+    """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。"""
+    g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
     r = g.r
     # 底：贴头皮的一层，后脑和耳朵上头的发束之间不露头皮
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 76, 100, 122, 180], [9, 10, 13, 9, 9, 13, 14]))
     # 后颈、后脑垫两排短的，借来的那一层底下就是实的
-    for top, end, off, w, lift, row in ((6, -46, .10, .19, .10, np.arange(126, 236, 13)), (34, -20, .15, .24, .09, np.arange(98, 264, 17))):
+    for top, end, off, w, lift, row in ((6, 6 - 52 * nape, .10, .19, .10, np.arange(126, 236, 13)), (34, -20, .15, .24, .09, np.arange(98, 264, 17))):
         for a in row:
             j = r.uniform(-4, 4, 5)
             g.lock(g.path([(a, top, .02), (a + j[0], top - (top - end) * .22, off * .8), (a + j[1], (top + end) / 2, off), (a + j[2], end + (top - end) * .2 + j[3], off * .8), (a + j[2] * 1.5, end + j[3], off * .6)]), w, lift=lift, flick=r.uniform(-.12, .12), layer=.3, split=1, stray=1, ao=.85)
-    g.borrow([k for k in BOY if k < 67 and k != 23], split=2, stray=2)
-    g.borrow([k for k in BOY if k >= 67], split=0, stray=0, ao=.8)
+    g.borrow([k for k in BOY if k < 67 and k != 23], bend, split=2, stray=2, cut=cut)
+    g.borrow([k for k in BOY if k >= 67], bend, split=0, stray=0, ao=.8, cut=cut)
     # 头顶正中原来是个凹口，两边鼓成两个包；几束短的横过去盖上，顺便支出一点，剪影不圆
     crown(g, ((150, .20), (180, .24), (212, .20), (118, .17), (242, .17)), (.17, .20, .26, .35, .36, .32))
     return g.done()
+
+
+def _tips():
+    """借来的每一束，梢头朝哪边（度）、多高（头半径）。剪短的时候前头、两边、后头分开剪。"""
+    z = _shelf()
+    out = {}
+    for k in BOY:
+        m = z["strand"] == k
+        e = z["v"][m][z["uv"][m][:, 1] > .9].mean(0) - [0, .075, .012]
+        out[k] = float(azel(e[None] * [1, 1, 1])[0][0]), float(e[1] / .093)
+    return out
+
+
+def trim(front, side, back):
+    """剪到几成：前头、两边、后头。"""
+    q = _tips()
+    return lambda k: float(np.interp(abs((q[k][0] + 180) % 360 - 180), [25, 60, 95, 140], [front, side, side, back]))
+
+
+def parted(at, turn, up=0.0, start=.15):
+    """偏分：头发从 at 那条线往两边拨，turn 拨开多少度，up 前头的根往上撑多高。额头露出来一块，梢头还是一束束尖的往下垂。"""
+    def f(P, t, k):
+        a, _ = azel(P)
+        d = (a - at + 180) % 360 - 180
+        w = np.radians(turn) * np.sign(d[-1] if len(d) else 1) * np.clip((t - start) / (1 - start), 0, 1) ** .9 * (1 - ss(45, 95, np.abs(a)))
+        x = P[:, 0] * np.cos(w) + P[:, 2] * np.sin(w)
+        z = P[:, 2] * np.cos(w) - P[:, 0] * np.sin(w)
+        q = np.stack([x - P[:, 0], 0 * x, z - P[:, 2]], 1)
+        lift = up * np.sin(np.pi * np.clip(t * 1.15, 0, 1)) * (1 - ss(40, 85, np.abs(a)))
+        return q + unit(P * [1, .6, 1]) * lift[:, None]
+    return f
 
 
 def sweep(turn):
@@ -1063,6 +1094,48 @@ def girl_high(sc, seed=11):
     return g.done()
 
 
+COMB_LOW = [  # 从偏分的那条线松松地盖过耳朵上沿，往后收到后颈上头
+    [(10, 52, .02), (26, 54, .13), (50, 42, .18), (76, 20, .16), (102, 4, .16), (132, -8, .14), (160, -15, .13), (178, -17, .14)],
+    [(10, 62, .02), (34, 63, .13), (66, 50, .17), (92, 30, .16), (118, 12, .15), (144, -3, .13), (165, -10, .13), (179, -11, .14)],
+    [(10, 74, .02), (54, 73, .14), (94, 58, .17), (120, 38, .16), (140, 17, .15), (158, 1, .14), (171, -5, .13), (179, -6, .14)],
+    [(20, 84, .02), (110, 78, .15), (142, 58, .17), (158, 36, .16), (168, 16, .15), (175, 4, .14), (178, -1, .14), (179, -2, .15)],
+    [(172, 84, .03), (178, 68, .16), (179, 48, .16), (179, 30, .16), (179, 14, .15), (179, 6, .15), (179, 3, .15), (179, 1, .15)]]
+
+
+def coil(g, B, size, turns=1.35, n=3, flat=.62):
+    """髻：几股粗的绕着后头那根轴盘，一圈压一圈，中间收进去。B 是髻心，size 多大。"""
+    B = np.array(B, float)
+    ax = unit(np.array([0, -.25, -1.0]))
+    x = np.array([1.0, 0, 0])
+    y = np.cross(ax, x)
+    for k, (rho, fat, high) in enumerate(((.88, .40, .10), (.86, .34, .34), (.52, .38, .62), (.24, .30, .74))):
+        for i in range(n if k < 3 else 2):
+            z = np.linspace(0, 1, 20)
+            t = 2 * np.pi * (i / n + turns * z / n * 1.6) + k * .7
+            q = rho * (1 - .20 * z)
+            O = np.cos(t)[:, None] * x + np.sin(t)[:, None] * y
+            P = B + (O * (q * size)[:, None] + ax * (size * flat * high * (1 + .06 * np.sin(z * 3)))[:, None])
+            face = unit(O * (.35 + .75 * q)[:, None] + ax * (1.05 - .55 * q)[:, None])
+            g.lock(P, fat * size, thick=.75, root=.55, belly=.5, tip=.55, layer=.4 + .12 * k, split=3, spread=.30, stray=2, face=face)
+
+
+def girl_knot(sc, seed=5, low=-.30, size=.44, turn=26, short=1.0, front=46, wisps=1):
+    """阿蘅四十往后：偏分松松地拢到后颈上头盘一个髻。前头还是她那排往右斜的刘海，长了，拨开露一点额头；两鬓各落一束，后颈几根碎的。"""
+    g = Groom(sc, hairline(front=front, temple=36, burn=2, ear=8, nape=-34), seed)
+    g.crowd = 90.0
+    r = g.r
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 10, 8, 8]))
+    for sd in (1, -1):
+        comb_locks(g, COMB_LOW, sd, 9)
+        temple_lock(g, sd, -1.10 * short, .13)
+        for i in range(wisps):  # 后颈没拢住的
+            a = sd * r.uniform(135, 168)
+            g.lock(g.path([(a, -14, .02), (a, -24, .07), round_(a, -.72, .62), round_(a + 6 * sd, -.98 - .2 * r.random(), .62)], 12), .055, thick=.4, root=.6, belly=.4, layer=.6, split=1, stray=1, lift=.08)
+    coil(g, (0, low, -1.12), size)
+    g.borrow(FRINGE, sweep(turn), split=2, stray=2, wide=1.05, cut=lambda k: short)
+    return g.done()
+
+
 def temple_lock(g, sd, y=-1.25, w=.15):
     """鬓角一束长的，收着脸，盖住刘海和梳上去那片中间的缝。"""
     g.lock(g.path([(34 * sd, 66, .06), (50 * sd, 54, .15), (62 * sd, 34, .15), (70 * sd, 10, .12), round_(72 * sd, -.42, .98), round_(70 * sd, -.85, .96), round_(66 * sd, y, 1.0)], 18), w, thick=.40, root=.5, belly=.5, layer=.7, split=2, stray=2, lift=.06)
@@ -1078,7 +1151,7 @@ def girl_pigtails(sc, seed=21):
         comb_locks(g, COMB_SIDE, sd, 12)
         temple_lock(g, sd, -.72, .13)
         x = lambda a, b, c: (a * sd, b, c)
-        tuft(g, [x(.92, .44, -.38), x(1.12, .54, -.45), x(1.38, .46, -.50), x(1.54, .14, -.50), x(1.58, -.26, -.44), x(1.54, -.62, -.36), x(1.60, -.92, -.30)], [.10, .17, .26, .31, .28, .20, .12], n=8, flip=.12)
+        tuft(g, [x(.90, .42, -.38), x(1.10, .47, -.44), x(1.30, .38, -.48), x(1.44, .12, -.48), x(1.50, -.20, -.44), x(1.52, -.50, -.38), x(1.60, -.76, -.32)], [.13, .20, .27, .30, .27, .21, .14], n=7, flip=.08)
     g.borrow(FRINGE, sweep(16), split=2, stray=1, wide=1.12, cut=lambda k: .90)
     return g.done()
 

@@ -189,9 +189,24 @@ void fragment() {
 	float up = step(0.7, wnrm.y);
 	// 下雨：地面压到墨，水洼一块块映着天
 	float wet = g_wet * out_k;
-	col *= 1.0 - wet * (0.18 + 0.30 * up);
-	float pool = up * step(0.5, fbm(wpos.xz * vec2(0.45, 1.3) + 9.0));
+	col *= 1.0 - wet * (0.10 + 0.18 * up);
+	float pool_n = fbm(wpos.xz * vec2(0.45, 1.3) + 9.0);
+	float pool = step(0.97, wnrm.y) * step(-20.0, wpos.z) * step(0.5, pool_n);  // 远山、斜坡上不积水
 	puddle = wet * up * mix(0.35, 1.0, pool);
+	if (wet * pool > 0.0) {
+		// 水洼：剪出来的一片天，边上一道亮，里头横着几条淡的水光，雨点打出一圈圈
+		vec2 rp = wpos.xz * vec2(2.2, 2.6);
+		vec2 rc = floor(rp);
+		float life = fract(TIME * 1.1 + hash(rc) * 7.0);
+		float rd = length(fract(rp) - 0.5 - (vec2(hash(rc + 3.0), hash(rc + 5.0)) - 0.5) * 0.3);
+		float ring = step(abs(rd - life * 0.32), 0.02) * step(life, 0.8);
+		float band = step(0.62, noise(vec2(wpos.x * 0.7, wpos.z * 9.0)));
+		vec3 sky_c = sky_tint * mix(0.86, 0.60, g_night);
+		sky_c = mix(sky_c, sky_tint, band * 0.45);
+		sky_c = mix(sky_c, PAPER, max(ring * 0.55, step(pool_n, 0.508) * 0.25) * (1.0 - g_night * 0.6));
+		col = mix(col, vec3(0.0), 0.72 * wet);
+		emission = mix(emission, sky_c, 0.72 * wet);
+	}
 	// 积雪：朝上的面盖成纸白，边缘是剪出来的
 	float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, noise(wpos.xz * 2.2));
 	col = mix(col, vec3(0.93, 0.95, 0.98), snow);

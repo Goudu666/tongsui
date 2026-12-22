@@ -197,7 +197,7 @@ func _station(x0: float, x1: float) -> void:
 	_label("驾校报名", Vector3(4.9, 2.57, -1.15), 0.0046, Color("#f2f7ff"))
 	# 路边小橘红锥桶
 	cyl("poster", Vector3(4.02, 0.0, -0.78), 0.13, 0.03, 0.42, 8, Color("#ef6a35"))
-	_add_lamp(Vector3(2.0, 3.25, -1.6), Color(0.95, 0.96, 1.0), 7.5, 1.55, 0.18)
+	_add_lamp(Vector3(2.0, 3.25, -1.6), Color(0.78, 0.84, 0.98), 6.6, 1.55, 0.18)
 	_add_lamp(Vector3(4.85, 2.35, -1.1), Color(0.76, 0.92, 1.0), 5.0, 1.2)
 
 

@@ -59,7 +59,7 @@ void fragment() {
 	// 上睑和睫毛投下来的影
 	float sh = smoothstep(0.02 - lid, 0.42 - lid, d.y);
 	col *= mix(vec3(1.0), vec3(0.50, 0.42, 0.44), sh * 0.85);
-	col *= mix(vec3(1.0), vec3(0.72, 0.60, 0.58), smoothstep(-0.28, -0.50, d.y) * 0.0 + (1.0 - smoothstep(-0.50, -0.30, d.y)) * 0.6);
+	col *= mix(vec3(1.0), vec3(0.72, 0.60, 0.58), (1.0 - smoothstep(-0.50, -0.30, d.y)) * 0.6);
 	ALBEDO = skin_night(col, g_night * 0.5);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

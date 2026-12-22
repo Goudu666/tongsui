@@ -94,6 +94,10 @@ const GRIPS := {
 	"drape": [0.30, 0.42, 0.04, 0.42, 0.52, 0.22, 0.20],
 	"tap": [0.42, 0.62, 0.05, 0.50, 0.70, 0.25, 0.25],
 }
+## 五根手指的手另有几套：捏东西时拇指肚要真贴上食指肚
+const GRIPS_FIVE := {
+	"pinch": [0.69, 0.58, 0.20, 1.00, 0.85, 0.31, 0.40],
+}
 
 
 func _girl() -> bool:
@@ -254,6 +258,13 @@ func _spring(p: Dictionary, delta: float) -> void:
 
 ## 手上的哪一点对到目标：手腕、手心、指尖、拇指食指捏住的地方。手的坐标，单位是手掌长；x 正数是手心那边。
 const HAND_AT := {"wrist": Vector3.ZERO, "palm": Vector3(0.17, -0.58, 0.02), "tips": Vector3(0.10, -1.72, 0.05), "pinch": Vector3(0.34, -1.22, 0.36), "grip": Vector3(0.30, -0.88, 0.02)}
+## 五根手指的新底模：真人的指头是往掌心弯着长的，捏点、指尖都比旧的块状手靠里、靠上。
+## 在网格上量的（tools/shots/hands.gd 报数）：小满、阿蘅两只手量出来差不到两毫米
+const HAND_AT_FIVE := {"palm": Vector3(0.17, -0.58, 0.02), "tips": Vector3(0.56, -1.33, 0.18), "pinch": Vector3(0.70, -0.88, 0.24), "grip": Vector3(0.42, -0.78, 0.02)}
+
+
+func hand_at(point: String) -> Vector3:
+	return HAND_AT_FIVE.get(point, HAND_AT[point]) if j.has("index1_l") else HAND_AT[point]
 
 
 ## sg：+1 左手 -1 右手。at 目标点；fingers 手指朝哪；palm 手心朝哪；pole 手肘往哪撇。
@@ -263,7 +274,7 @@ func _hand(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector
 	p["ik_fd_" + n] = fingers.normalized()
 	p["ik_pn_" + n] = palm.normalized()
 	p["ik_pl_" + n] = pole.normalized()
-	var of: Vector3 = HAND_AT[point]
+	var of: Vector3 = hand_at(point)
 	p["ik_of_" + n] = Vector3(of.x * -sg, of.y, of.z) * float(_spec.hand)
 	p["w_" + n] = w
 	p["grip_" + n] = grip
@@ -384,7 +395,10 @@ func _helpers() -> void:
 ## 手型换成三组角度，跟别的关节一起过弹簧
 func _grips(p: Dictionary) -> void:
 	for n in ["l", "r"]:
-		var g: Array = GRIPS.get(str(p.get("grip_" + n, "relax")), GRIPS.relax)
+		var kind := str(p.get("grip_" + n, "relax"))
+		var g: Array = GRIPS.get(kind, GRIPS.relax)
+		if j.has("index1_" + n):
+			g = GRIPS_FIVE.get(kind, g)
 		var tap: Vector2 = p.get("tap_" + n, Vector2.ZERO)
 		p["gi0_" + n] = Vector3(g[0] + tap.x, g[1], g[2])
 		p["gi1_" + n] = Vector3(g[3] + tap.y, g[4], 0)

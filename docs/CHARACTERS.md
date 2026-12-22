@@ -5,7 +5,7 @@
 ## 1. 一条命令重捏
 
 ```bash
-pip install bpy==5.3.1 scipy pillow scikit-image mapbox_earcut
+pip install bpy==5.3.1 scipy pillow scikit-image mapbox_earcut mapbox_earcut
 python3 tools/art/figures/build.py                 # 19 个人全捏，约 2 分钟；后面跟名字只捏那几个
 godot --headless --path client --import
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --out=/tmp/fig

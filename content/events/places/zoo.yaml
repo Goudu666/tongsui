@@ -1,0 +1,41 @@
+# 不同家境的人在动物园碰上（pl_zo_ 前缀）。where 用 content/maps/zoo.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_zo_monkey
+  kind: mirror
+  stage: childhood
+  where: monkey_hill
+  when: [ 540, 1080 ]
+  hint: 猴山边上挤了一圈孩子。
+  weight: 7
+  requires: { minAge: 5, maxAge: 11, flags: [ p_apart ] }
+  title: 猴山
+  text: 猴山上，一只大猴坐在最高的石头上，底下的谁也不敢上去。栏杆外头，两个孩子的手里，都攥着半块馒头。
+  options:
+    - { id: small, text: 扔给最边上那只小的, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: king, text: 冲大猴做个鬼脸, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: eat, text: 自己吃了, tags: [ patient ], effects: { self: { hunger: 8, mood: 2 } } }
+  resonance:
+    small: { text: "两块馒头落在了一处。小猴一手抓一块，看看左边，又看看右边。", memory: 两手的馒头, bond: { sync: 5, close: 4 } }
+    king: { text: "大猴也咧了嘴。两个人吓得一块儿往后蹦，踩了别人的脚。", memory: 大猴咧了嘴, bond: { sync: 4, close: 3 } }
+    eat: { text: "蹲在栏杆外头，一人一口。山上那只，也蹲着，看着这两只。", memory: 蹲着的两只, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个扔高了，一个扔低了，大猴下来，都捡走了。, bond: { close: 1 } }
+
+- id: pl_zo_elephant
+  kind: mirror
+  stage: middle
+  where: elephant_yard
+  when: [ 540, 1080 ]
+  hint: 象馆前头有人在看牌子。
+  weight: 8
+  requires: { minAge: 33, maxAge: 57, flags: [ p_apart ], minClose: 10 }
+  title: 老象
+  text: 象馆的牌子换了新的，象还是那一头。两个人站在栏杆外头，都比上回来的时候矮了似的。
+  options:
+    - { id: age, text: 看牌子上它多大, tags: [ patient ], effects: { self: { mind: 0.5, mood: 3 } } }
+    - { id: call, text: 喊一声小时候起的名, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: apple, text: 买个苹果递过去, cost: 1, tags: [ adventure ], effects: { self: { mood: 5 } } }
+  resonance:
+    age: { text: "同一年生的。看了半天，都冲它点了点头。", memory: 同岁的象, bond: { sync: 5, close: 4 } }
+    call: { text: "两个人喊的是一个名。那头大耳朵，慢慢扇了一下。", memory: 扇了一下的耳朵, bond: { sync: 5, close: 4 } }
+    apple: { text: "鼻子伸过来，先闻了闻一个，又闻了闻另一个，才把苹果卷走。", memory: 闻了两个人, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个去给孩子买水，一个站着没动。象转过身去，把尾巴甩了两下。, bond: { close: 1 } }

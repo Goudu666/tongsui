@@ -88,6 +88,7 @@
 | `T-SCN-21` | 两人碰得着的公共地方：`fair`（庙会夜市）、`cinema`（电影院和旱冰场）、`library`、`station`、`funfair` | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新）, `street.yaml`、`across.yaml` 的出口 | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。地点 id 和故事那条线对好了，写在各张 yaml 里；`funfair` 接在电影院右头，`across.yaml` 没动 |
 | `T-SCN-22` | 中间两档的家：`tongzi`（筒子楼）、`compound`（单位大院） | `[CLAUDE]` | `client/scripts/world3d/{tongzi,compound}3d.gd`, `content/maps/{tongzi,compound}.yaml` | `T-SCN-20` | `DONE` | 随登记这一行的 PR 合入。连同 `yard`、`villa` 和五张公共图的 2D 底图一起补齐（`tools/art/bake2d.py`） |
 | `T-SCN-23` | 再添两处碰面的地方：`zoo`（动物园，接在游乐场右头）、`store`（百货大楼，电影院对过） | `[CLAUDE]` | `client/scripts/world3d/{zoo,store}3d.gd`, `content/maps/{zoo,store}.yaml`，`cinema.yaml`、`funfair.yaml` 的出口 | `T-SCN-21` | `DONE` | 随登记这一行的 PR 合入。看都不要钱：猴山、大象、熊猫、橱窗里的小火车；要钱的是胡萝卜、玩具、糖、冰激凌 |
+| `T-SCN-17` | 14 张图、标题页、道具库按新画法重做（两块颜色的硬边光影、Blender 道具库、雨天水洼、麻雀蝴蝶热气、傍晚先亮灯） | `[CLAUDE]` | `client/scripts/world3d/{set3d,stage3d,critters3d,title3d,roof3d}.gd` 与各图 `*3d.gd`、`client/shaders/3d/{surface,foliage,ink_sky,set_light}*`、`client/art3d/props/**`、`docs/STAGE3D.md` | `ART_DIRECTION.md` | `PR_OPEN` | #165、#167、#168、#171 已合入，第五批在走检查；做法写在 `docs/STAGE3D.md`，协议和存档不变 |
 | `T-SCN-24` | 第三批碰面的地方：`lane`（老街：照相馆、理发馆、澡堂，接在百货大楼右头）、`hotel`（河口饭店：门口、前厅、后厨，接老街和火车站） | `[CLAUDE]` | `client/scripts/world3d/{lane,hotel}3d.gd`, `content/maps/{lane,hotel}.yaml`，`store.yaml`、`station.yaml` 的出口 | `T-SCN-23` | `DONE` | 随登记这一行的 PR 合入。饭店前厅办喜事、后厨洗碗，隔一道弹簧门：一个来吃席，一个来挣钱，能在同一张图上碰见 |
 | `T-SCN-25` | `bus`（8 路公交车：两节车厢、折棚圆盘，窗外的街一直往后走，到站停、开门），火车站和动物园之间坐这趟 | `[CLAUDE]` | `client/scripts/world3d/bus3d.gd`, `content/maps/bus.yaml`，`station.yaml`、`zoo.yaml` 的出口 | `T-SCN-24` | `DONE` | 随登记这一行的 PR 合入。窗外流动的那层只用没花纹的料：花纹按世界坐标贴，一动就爬 |
 | `T-SCN-26` | `arcade`（游戏厅：街机、抓娃娃机、跳舞机，里头连着网吧），从旱冰场边上进来 | `[CLAUDE]` | `client/scripts/world3d/arcade3d.gd`, `content/maps/arcade.yaml`，`cinema.yaml` 的出口 | `T-SCN-25` | `DONE` | 随登记这一行的 PR 合入。屏幕里的方块是活的（`_sprites`），站后头看不要钱；上网要满 18 |
@@ -134,7 +135,7 @@
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, `content/after/**`, 生成产物 | `T-CNT-03` | `PR_OPEN` | 四张图各 6 件共 24 件（22 件各自的事、2 件默契事），66 条下文；分支 `claude/project-thread-u54mvi` |
 | `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `DONE` | 六样本事各添一条一生小结，街坊记住的事添「两家一桌菜」和认拉钩的「说话算话」（`x_promises_kept`）。老事件里认本事的路 12-09 已有五件，没再加 |
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
-| `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `IN_PROGRESS` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；新地图画出来以后接着写庙会、图书馆、火车站 |
+| `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `PR_OPEN` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；前四批随 #179 合入；拆迁后成对门、百货大楼、动物园、老街、河口饭店随后一条 |
 
 ---
 

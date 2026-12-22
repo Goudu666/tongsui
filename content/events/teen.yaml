@@ -177,6 +177,7 @@
   kind: solo
   stage: teen
   where: school
+  hint: 老师手里举着两张纸。
   weight: 2
   requires: { minAge: 13 }
   title: 谁抄的谁
@@ -243,6 +244,7 @@
   kind: solo
   stage: teen
   where: alley
+  hint: 胡同里有块蓝光招牌。
   when: [1140, 1320]
   weight: 2
   requires: { minAge: 14, flags: [netcafe] }
@@ -266,6 +268,7 @@
   kind: solo
   stage: teen
   where: bikeshop
+  hint: 车铺门口排着三辆瘪胎的。
   weight: 2
   requires: { minAge: 13 }
   title: 第一次挣钱
@@ -568,6 +571,7 @@
   kind: solo
   stage: teen
   where: bikeshop
+  hint: 车铺底下伸着两条腿。
   weight: 2
   requires: { minAge: 15, flags: [school_near] }
   title: 家门口
@@ -655,6 +659,7 @@
   kind: solo
   stage: teen
   where: school
+  hint: 操场那边一阵一阵地喊。
   when: [930, 1200]
   weight: 2
   requires: { minAge: 15 }

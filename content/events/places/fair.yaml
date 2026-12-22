@@ -8,7 +8,7 @@
   weight: 5
   requires: { minAge: 4 }
   title: 瓷兔子
-  text: 套圈，一毛钱三个。你俩看上的是同一只瓷兔子，蹲在最后一排，耳朵上有道金边。手里一共剩两个圈。
+  text: 套圈，一毛钱五个。你俩看上的是同一只瓷兔子，蹲在最后一排，耳朵上有道金边。手里一共剩两个圈。
   options:
     - { id: rabbit, text: 就瞄那只兔子, tags: [ competitive ], effects: { self: { mood: 5 } } }
     - { id: near, text: 套头一排的泥娃娃, tags: [ patient ], effects: { self: { mood: 4 } } }
@@ -42,6 +42,7 @@
   kind: solo
   stage: childhood
   where: fair_stalls
+  hint: 糖画摊上的转盘哗啦啦响。
   weight: 5
   requires: { minAge: 4, flags: [ fam_poor ] }
   title: 转盘
@@ -55,6 +56,7 @@
   kind: solo
   stage: childhood
   where: fair_gate
+  hint: 庙会口上人挤成了一团。
   weight: 5
   requires: { minAge: 4, maxAge: 9, flags: [ fam_rich ] }
   title: 走散了
@@ -81,3 +83,45 @@
     feet: { text: 都低着头。旁边的人问，你们看什么呢。都说：看好人。, memory: 看好人, bond: { sync: 5, close: 4 } }
     leave: { text: 两碗面茶，转着圈喝。戏散了，碗底还剩一口，都没舍得。, memory: 碗底那一口, bond: { sync: 4, close: 4 } }
   dissonance: { text: 一个说这出听过，一个说没有。等唱完了才想起来，是一块儿听的。, bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_fr_two_stalls
+  kind: mirror
+  stage: young
+  where: fair_stalls
+  when: [ 1020, 1320 ]
+  hint: 摊子尽头又多了一块塑料布。
+  weight: 8
+  requires: { minAge: 20, maxAge: 29, flags: [ p_apart, born_yard, born_tongzi ] }
+  title: 两块塑料布
+  text: "下了班在夜市摆地摊。一块塑料布上是袜子，一块上是发卡，当中就一盏灯。管事的一来，卷起来就得跑。"
+  options:
+    - { id: run, text: "听见哨子，一块儿卷", tags: [ adventure ], effects: { self: { mood: 5, energy: -4 } } }
+    - { id: one, text: "两块布并成一块", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: guard, text: "轮着望风", tags: [ responsible ], effects: { self: { mood: 4 } } }
+  resonance:
+    run: { text: "跑到胡同里打开一看，袜子里裹着发卡，发卡里头一只袜子，单的。", memory: 裹错的包袱, bond: { sync: 5, close: 5 } }
+    one: { text: "灯照得正好。买袜子的捎走了发卡，买发卡的问有没有小号的袜子。", memory: 并成一块的布, bond: { sync: 5, close: 5 } }
+    guard: { text: "一个卖，一个站口子上。那天管事的没来，望风的把半条街的人都看熟了。", memory: 轮着望风, bond: { sync: 4, close: 4 } }
+  dissonance: { text: "哨子一响，一个往东，一个往西。灯还亮着，底下剩了一只袜子。", bond: { close: 1 } }
+
+- id: pl_fr_park
+  kind: mirror
+  stage: old
+  where: fair_gate
+  when: [ 540, 1200 ]
+  hint: 庙会口上有人看自行车。
+  weight: 9
+  requires: { flags: [ p_apart ] }
+  title: 看车的
+  text: "庙会口上存车，一块一辆。看车的抬头，存车的低头，都认出来了。"
+  options:
+    - { id: stool, text: "搬个马扎，一块儿看车", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: tag, text: "车牌子上写名字", tags: [ gentle ], effects: { self: { charm: 0.1, mood: 4 } } }
+    - { id: ring, text: "挨着个儿拨车铃", tags: [ adventure ], effects: { self: { mood: 6 } } }
+  resonance:
+    stool: { text: "看到散场，丢了一个铃铛，多出来一把伞。", memory: 多出来的伞, bond: { sync: 5, close: 5 } }
+    tag: { text: "人家的写着号，这辆写着名字。风一吹，牌子翻过来翻过去。", memory: 写名字的车牌, bond: { sync: 4, close: 5 } }
+    ring: { text: "从头一辆拨到末一辆，一个这头，一个那头，拨到当中碰上了。", memory: 一排车铃, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "后头还排着车。钱找开了，牌子递过去，人让后头的推着往里走了。", bond: { close: 1 } }

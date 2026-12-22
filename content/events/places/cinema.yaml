@@ -4,6 +4,7 @@
   kind: solo
   stage: teen
   where: cinema_door
+  hint: 电影院门口有人踩着梯子。
   weight: 6
   requires: { minAge: 12, flags: [ fam_poor ] }
   title: 海报底下
@@ -17,6 +18,7 @@
   kind: solo
   stage: teen
   where: cinema_door
+  hint: 电影院的铃响了头一遍。
   weight: 6
   requires: { minAge: 12, flags: [ fam_rich ] }
   title: 当中的好座
@@ -25,3 +27,25 @@
     - { id: give, text: 出去把票送人, tags: [ gentle ], effects: { self: { mood: 6, charm: 0.5 } } }
     - { id: alone, text: 四个座换着坐, tags: [ adventure ], effects: { self: { mood: 4 } } }
     - { id: back, text: 看一半，走了, tags: [ solitude ], effects: { self: { mood: -3, energy: 4 } } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_cn_replay
+  kind: mirror
+  stage: middle
+  where: cinema_door
+  when: [ 840, 1290 ]
+  hint: 电影院门口贴了张老海报。
+  weight: 8
+  requires: { minAge: 35, maxAge: 57, flags: [ p_apart ], gap: [ 2, 4 ] }
+  title: 老片子
+  text: "电影院重放老片子。当年站在海报底下的，和当年坐当中好座的，这回票挨着。"
+  options:
+    - { id: lines, text: "跟着银幕上念词", tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: seat, text: "换个座，看看那边什么样", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: stay, text: "字幕放完了再走", tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    lines: { text: "都背得出来。一个是看会的，一个是隔着墙听会的。", memory: 隔着墙听会的, bond: { sync: 5, close: 5 } }
+    seat: { text: "换过来一看，一样。灯灭了以后，哪个座都一样。", memory: 哪个座都一样, bond: { sync: 5, close: 5 } }
+    stay: { text: "扫地的扫到脚底下，抬了抬脚，接着坐。", memory: 抬了抬脚, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "演到一半，一个的电话响了，猫着腰出去。回来的时候，灯亮了。", bond: { close: 1 } }

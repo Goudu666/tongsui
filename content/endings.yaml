@@ -75,6 +75,11 @@ pair:
     apart: { text: "头一回认识，敲了三下。后来搬过家，换过门，谁去谁家还是先敲三下，再推门。" }
     requires: { flags: [p_knock], minClose: 50, notFlags: [p_estranged] }
   # ---- 不住一处、家境差着的两个人（content/events/meet.yaml）：当年那一件事留到了老 ----
+  # 大杂院拆了，搬到了 TA 家对门（p_moved_door，规则在 birth.ts）
+  - id: e_moved_door
+    title: 后搬来的
+    text: 一个生在大杂院，一个生在老楼。平房一拆，搬成了门对门。后来楼也拆了，抓阄那天，两家抢着往一块儿抓。
+    requires: { flags: [p_moved_door], minClose: 45, notFlags: [p_married, p_estranged] }
   # 二十几岁差的那四十块（p_mt_forty）
   - id: e_forty
     title: 差四十

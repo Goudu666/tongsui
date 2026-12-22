@@ -23,6 +23,7 @@
   kind: solo
   stage: young
   where: station_hall
+  hint: 售票厅里的队拐了三道弯。
   weight: 6
   requires: { flags: [ fam_poor ], notFlags: [ parent_gone ] }
   title: 一宿的长椅
@@ -51,3 +52,40 @@
     flip: { text: "背面写的是对方的名字。举得高高的，举给一个已经站在跟前的人看。", memory: 牌子背面, bond: { sync: 5, close: 4 } }
     wait: { text: "人走光了，客人也没来。两个人坐在编织袋上，看下一趟车进站。", memory: 坐在编织袋上, bond: { sync: 4, close: 4 } }
   dissonance: { text: 客人到了，牌子收了。编织袋已经上了天桥，走一步，歇一步。, bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_sn_send
+  kind: mirror
+  stage: middle
+  where: platform
+  when: [ 480, 1200 ]
+  hint: 站台上全是送孩子的。
+  weight: 10
+  requires: { minAge: 47, maxAge: 55, flags: [ p_apart, has_kid ], gap: [ 1, 4 ] }
+  title: 一个车厢
+  text: "送孩子去外地念书。一个孩子拉着带轱辘的箱子，一个孩子扛着编织袋，上了一个车厢。"
+  options:
+    - { id: lift, text: "搭把手，把行李都举上去", tags: [ responsible ], effects: { self: { body: 0.2, mood: 4, energy: -4 } } }
+    - { id: tell, text: "隔着窗户嘱咐", tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: still, text: "站在原地，不往前挤", tags: [ patient ], effects: { self: { mood: 2 } } }
+  resonance:
+    lift: { text: "箱子和编织袋挤在一个架子上。车一动，编织袋靠住了箱子。", memory: 一个行李架, bond: { sync: 4, close: 5 } }
+    tell: { text: "两边嘱咐的是一样的话。里头两个孩子对着脸，一块儿点头。", memory: 一样的嘱咐, bond: { sync: 5, close: 4 } }
+    still: { text: "车走远了，两个人还站着。一个说风大，一个也说风大。", memory: 风大, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个追着车走了几步，一个早转过身去了，在擦眼镜。", bond: { close: 1 } }
+
+- id: pl_sn_queue
+  kind: solo
+  stage: middle
+  where: station_hall
+  when: [ 390, 1200 ]
+  hint: 售票厅半夜就排上人了。
+  weight: 8
+  requires: { minAge: 33, maxAge: 57, flags: [ fam_poor ] }
+  title: 替人排队
+  text: "你替人排队买票，一张挣五块。排了一宿，轮到你，窗口里头说，没了。"
+  options:
+    - { id: back, text: "挨个把定钱退了", tags: [ responsible ], effects: { self: { mood: -2, charm: 0.3 } } }
+    - { id: again, text: "接着排明天的", tags: [ patient ], effects: { self: { mood: -1, energy: -8 }, money: 3 } }
+    - { id: stand, text: "问还有没有站票", tags: [ adventure ], effects: { self: { mood: 3 } } }

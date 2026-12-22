@@ -20,7 +20,7 @@
   stage: childhood
   seasons: [ winter ]
   weight: 6
-  requires: { minAge: 6, maxAge: 11, flags: [ born_yard ] }
+  requires: { minAge: 6, maxAge: 11, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 冻住的龙头
   text: 院里的水龙头冻住了。九户人家等着做饭，几个大人围着它跺脚，谁也不肯先回屋烧那壶开水。
   options:
@@ -31,7 +31,7 @@
   kind: solo
   stage: childhood
   weight: 6
-  requires: { minAge: 7, maxAge: 11, flags: [ born_yard ] }
+  requires: { minAge: 7, maxAge: 11, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 家庭住址
   text: 老师发下来一张表，有一栏是「家庭住址」。别人都填几楼几门。大杂院没有门牌，信都是喊着送的。
   options:
@@ -42,7 +42,7 @@
   kind: solo
   stage: childhood
   weight: 5
-  requires: { minAge: 5, maxAge: 9, flags: [ born_yard ] }
+  requires: { minAge: 5, maxAge: 9, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 胡同口的厕所
   text: 半夜憋醒了。厕所在胡同口，走过去六十来步，当中有一段没有灯。一家人都睡在一张大床上。
   options:
@@ -54,7 +54,7 @@
   stage: childhood
   seasons: [ summer ]
   weight: 5
-  requires: { minAge: 5, maxAge: 11, flags: [ born_yard ] }
+  requires: { minAge: 5, maxAge: 11, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 盆不够了
   text: 夜里下大雨，屋顶漏了五处。脸盆、锅、痰盂都接上了，还差一处，正好在你的书包上头。
   options:
@@ -65,7 +65,7 @@
   kind: solo
   stage: teen
   weight: 9
-  requires: { minAge: 15, maxAge: 17, flags: [ born_yard ], notFlags: [ dropout ] }
+  requires: { minAge: 15, maxAge: 17, flags: [ born_yard ], notFlags: [ yard_gone, dropout ] }
   title: 一天六块
   text: 同院的大哥在工地扛水泥，一天六块，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」
   options:
@@ -76,7 +76,7 @@
   kind: solo
   stage: teen
   weight: 6
-  requires: { minAge: 12, maxAge: 17, flags: [ born_yard ] }
+  requires: { minAge: 12, maxAge: 17, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 二十五瓦
   text: 屋里一盏二十五瓦的灯。有人要睡，有人要缝活儿，你还有三张卷子。你爸伸手去够灯绳，手停在半空。
   options:
@@ -118,9 +118,9 @@
     - { id: lock, text: 起来把门锁了三回, tags: [ solitude ], effects: { self: { mood: 4 } } }
 - id: bd_y_split
   kind: solo
-  stage: middle
-  weight: 8
-  requires: { minAge: 33, maxAge: 54, flags: [ born_yard ] }
+  stage: young
+  weight: 14
+  requires: { minAge: 24, maxAge: 28, flags: [ born_yard ], notFlags: [ yard_gone ] }
   title: 按户口分
   text: 大杂院要拆，按户口本上的人头分房。九户人家一夜之间，本子上多出来十几口人。
   options:

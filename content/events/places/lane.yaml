@@ -1,0 +1,138 @@
+# 不同家境的人在老街碰上（pl_ln_ 前缀）。where 用 content/maps/lane.yaml 的 areas。写法见 docs/MEET.md。
+
+- id: pl_ln_inch
+  kind: mirror
+  stage: childhood
+  where: lane_photo
+  when: [ 540, 1080 ]
+  hint: 照相馆里有人喊看小鸟。
+  weight: 8
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart ] }
+  title: 一寸
+  text: "上学要交一寸相。一个穿着借来的白衬衫，领子大一圈；一个带了三身，老师傅说，一寸的，就照个领子。"
+  options:
+    - { id: bird, text: "真去找那只小鸟", tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: shirt, text: "白衬衫轮着穿", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: still, text: "憋住，谁也不许眨眼", tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    bird: { text: "师傅按下去的时候，两个人都扭着头。照片上，一个朝左，一个朝右。", memory: 没有的小鸟, bond: { sync: 5, close: 4 }, flags: [ p_ln_photo ] }
+    shirt: { text: "相片出来，两个人，一个领子。老师贴本子的时候，看了两遍。", memory: 一个领子, bond: { sync: 5, close: 5 }, flags: [ p_ln_photo ] }
+    still: { text: "憋得眼泪都下来了。师傅说，照个相，怎么都哭了。", memory: 憋出来的眼泪, bond: { sync: 4, close: 4 }, flags: [ p_ln_photo ] }
+  dissonance: { text: "一个照完就走了，一个还在等衬衫的扣子缝上。", bond: { close: 1 } }
+
+- id: pl_ln_cut
+  kind: mirror
+  stage: teen
+  where: lane_barber
+  when: [ 540, 1080 ]
+  hint: 理发馆的三色柱转起来了。
+  weight: 7
+  requires: { minAge: 12, maxAge: 17, flags: [ p_apart ], gap: [ 1, 4 ] }
+  title: 找平
+  text: "学校查头发。一个花五毛坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。"
+  options:
+    - { id: free, text: "让师傅一块儿找平", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: mirror, text: "两面镜子对着照那道沟", tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: hat, text: "剃完，合着戴一顶帽子", tags: [ patient ], effects: { self: { charm: 0.2, mood: 4 } } }
+  resonance:
+    free: { text: "师傅说，剃一个是剃，剃两个也是剃。出门，两个后脑勺一样青。", memory: 一样青的后脑勺, bond: { sync: 5, close: 4 } }
+    mirror: { text: "镜子里头还有镜子，一道沟，照出来几十道。", memory: 几十道沟, bond: { sync: 5, close: 3 } }
+    hat: { text: "查头发那天，帽子在两个书包里倒了四回手。", memory: 倒手的帽子, bond: { sync: 5, close: 4 } }
+  dissonance: { text: "推子嗡嗡响。一个在椅子上不敢回头，一个在门口摸着后脑勺走了。", bond: { close: 1 } }
+
+- id: pl_ln_bath
+  kind: mirror
+  stage: teen
+  where: lane_bath
+  when: [ 660, 1200 ]
+  hint: 澡堂门口的队排到了街上。
+  weight: 8
+  requires: { minAge: 12, maxAge: 17, flags: [ p_apart ] }
+  title: 腊月二十八
+  text: "年根底下，家家都来澡堂。一个家里没有热水，一个家里的锅炉坏了。洗完出来，都在门帘底下晾头发。"
+  options:
+    - { id: freeze, text: "比谁的头发先冻住", tags: [ competitive ], effects: { self: { mood: 6 } } }
+    - { id: pear, text: "分一个冻梨", cost: 0.3, tags: [ gentle ], effects: { self: { mood: 5, hunger: 5 } } }
+    - { id: dry, text: "头发干了再走", tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    freeze: { text: "一起冻住的。拿手一掰，嘎巴响，两个人谁也不敢再碰。", memory: 冻住的头发, bond: { sync: 5, close: 4 } }
+    pear: { text: "梨是黑的，一咬一嘴冰水。脸红扑扑的，分不清是谁家的孩子。", memory: 黑的冻梨, bond: { sync: 5, close: 5 } }
+    dry: { text: "暖气边上烤着两个脑袋，冒着白气。看澡堂的大爷说，像两屉馒头。", memory: 两屉馒头, bond: { sync: 4, close: 4 } }
+  dissonance: { text: "一个有车来接，一个裹上围巾跑了。门帘底下，剩两摊水。", bond: { close: 1 } }
+
+- id: pl_ln_window
+  kind: mirror
+  stage: young
+  where: lane_photo
+  when: [ 540, 1200 ]
+  hint: 照相馆的橱窗换了新相片。
+  weight: 7
+  requires: { minAge: 21, maxAge: 29, flags: [ p_apart ], notFlags: [ married_other, p_estranged ], minClose: 20 }
+  title: 橱窗
+  text: "橱窗里换了张结婚照。玻璃一反光，外头站着的两张脸，正好落在那两张脸上。"
+  options:
+    - { id: hold, text: "都别动", tags: [ patient ], effects: { self: { mood: 6 } } }
+    - { id: name, text: "念底下的价钱", tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: in, text: "进去照一张合影", cost: 3, tags: [ adventure ], effects: { self: { mood: 7 } } }
+  resonance:
+    hold: { text: "站到一片云过来，玻璃暗了，人家的脸又成了人家的。", memory: 玻璃上的脸, bond: { sync: 5, close: 5 } }
+    name: { text: "念完，一个说贵，一个说不贵。说的是两回事，都没往下说。", memory: 橱窗底下的价钱, bond: { sync: 3, close: 5 } }
+    in: { text: "师傅说，往中间靠靠，再靠靠。照出来，当中还隔着一拳。", memory: 隔着一拳, bond: { sync: 5, close: 6 } }
+  dissonance: { text: "一个往前凑了凑，一个往后退了一步。玻璃里头，就剩那一对了。", bond: { close: 1 } }
+
+- id: pl_ln_negative
+  kind: mirror
+  stage: old
+  where: lane_photo
+  when: [ 540, 1080 ]
+  hint: 照相馆门口摆着一筐底片。
+  weight: 14
+  requires: { minAge: 60, flags: [ p_ln_photo ] }
+  title: 一块钱一张
+  text: "照相馆清底片，一块钱一张。翻着一条，两个小脑袋挨着。"
+  options:
+    - { id: light, text: "举起来对着太阳看", tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: cut, text: "剪开，一人一张", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: joke, text: "问师傅怎么才卖一块", tags: [ adventure ], effects: { self: { mood: 5 } } }
+  resonance:
+    light: { text: "底片上头发是白的。跟现在一样。", memory: 白头发的底片, bond: { sync: 5, close: 6 } }
+    cut: { text: "剪子到了跟前，又收起来了。轮着放，一家一个月。", memory: 没剪开的底片, bond: { sync: 5, close: 6 } }
+    joke: { text: "老师傅说，两个脑袋，算你们一个的钱。", memory: 一个的钱, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个还在找眼镜，那条底片又混回筐里去了。", bond: { close: 1 } }
+
+# ---- 中年以后、同等人家 ----
+
+- id: pl_ln_chair
+  kind: mirror
+  stage: old
+  where: lane_barber
+  when: [ 480, 1080 ]
+  hint: 理发馆的推子又响了。
+  weight: 9
+  requires: { flags: [ p_apart ] }
+  title: 一把椅子
+  text: "理发馆就剩一把椅子了。剃头师傅也老了，手有点抖。"
+  options:
+    - { id: after, text: "让对方先坐", tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: elbow, text: "替师傅托着胳膊", tags: [ responsible ], effects: { self: { body: 0.1, mood: 4 } } }
+    - { id: sweep, text: "看地上的头发", tags: [ patient ], effects: { self: { mood: 4 } } }
+  resonance:
+    after: { text: "让了半天，师傅先坐下了：「你们商量，我歇会儿。」", memory: 师傅先坐下, bond: { sync: 5, close: 5 } }
+    elbow: { text: "一个剃，一个托，剃完了换过来。两个脑袋，都有点歪。", memory: 有点歪的头, bond: { sync: 5, close: 5 } }
+    sweep: { text: "一堆白的。扫到一块儿，分不出来了。", memory: 一堆白头发, bond: { sync: 5, close: 5 } }
+  dissonance: { text: "一个剃完，天就晚了。师傅说，明儿头一个给那位剃。", bond: { close: 1 } }
+
+- id: pl_ln_family
+  kind: solo
+  stage: old
+  where: lane_photo
+  when: [ 540, 1080 ]
+  hint: 照相馆门口停着一家子。
+  weight: 8
+  requires: { flags: [ fam_poor, has_kid ] }
+  title: 坐当中
+  text: "照全家福，师傅让你坐当中那把椅子。你半天没敢坐实。"
+  options:
+    - { id: sit, text: "坐实了", tags: [ adventure ], effects: { self: { charm: 0.2, mood: 5 } } }
+    - { id: hands, text: "把手摆在膝盖上", tags: [ patient ], effects: { self: { mood: 4 } } }
+    - { id: small, text: "把最小的抱过来", tags: [ gentle ], effects: { self: { mood: 6 } } }

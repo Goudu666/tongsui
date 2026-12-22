@@ -4,7 +4,8 @@
 id: newhome
 name: 新家
 width: 2800
-unlock: { minAge: 30, flags: [ home_own ] }
+# 两个人不住一处的成了一家，得有个一块儿住的地方：没买房的也住这儿（world.ts 的 worldHomeBed）
+unlock: { minAge: 30, any: [ { flags: [ home_own ] }, { flags: [ p_married, p_apart ] } ] }
 
 areas:
   - { id: flat, name: 屋里, span: [ 0, 1240 ], floor: 0 }

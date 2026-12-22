@@ -44,9 +44,8 @@ def nearest(p, v, t):
     return q, f, b
 
 
-def shaded(v, chin):
+def shaded(v, chin, front):
     """下巴落在脖子上的影：一条跟着下颌走的弧，中间最低，往两边、往后抬。写成到这条弧的远近，影子的边不跟着三角走。"""
-    front = v[:, 2].max()
     line = chin - .024 + .55 * np.maximum(np.abs(v[:, 0]) - .006, 0) + .10 * (front - v[:, 2])
     return np.clip(.5 + (v[:, 1] - line) / .024, 0, 1)
 
@@ -135,6 +134,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     chin = f.v[f.tag == 0][:, 1].min()
     # 脖子往下贴到身子上：离底边越近越贴，最后一圈就躺在身子的皮里
     on = np.where(f.tag == 3)[0]
+    front = f.v[on][:, 2].max()
     ww = np.unique((f.v * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)   # 贴图接缝两边是同一个点，不算底边
     ed = np.sort(np.concatenate([ww[f.t[:, [0, 1]]], ww[f.t[:, [1, 2]]], ww[f.t[:, [2, 0]]]]), 1)
     ed, cnt = np.unique(ed, axis=0, return_counts=True)
@@ -148,12 +148,16 @@ def make(name, out, wear=None, size=2048, hair=None):
     nn = (bn[bt[tri]] * bary[:, :, None]).sum(1)
     f.v[on] += (q + nn * (.0004 - .0012 * (d < 1e-6))[:, None] - f.v[on]) * g[:, None]
     f.n[on] = f.n[on] * (1 - g[:, None]) + nn * g[:, None]
-    # 脖子的明暗按圆柱算：真脖子的筋一条条切出来的影子是碎的
-    ax_ = np.interp(f.v[on, 1], [cut, chin], [(band[:, 2].min() + band[:, 2].max()) / 2, (band[:, 2].min() + band[:, 2].max()) / 2 + .006])
-    tube = np.stack([f.v[on, 0], np.full(len(on), .004), f.v[on, 2] - ax_], 1)
-    tube /= np.linalg.norm(tube, axis=1, keepdims=True)
-    e_ = soft(0, .02, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])[:, None] * (1 - g[:, None]) * .8
-    f.n[on] = f.n[on] * (1 - e_) + tube * e_
+    # 脖子的明暗按圆柱算：真脖子的筋一条条切出来的影子是碎的。身子露在领口里的那一截也一样，两块皮接得上
+    axis = (band[:, 2].min() + band[:, 2].max()) / 2
+
+    def tube(p, n):
+        r_ = np.stack([p[:, 0], np.full(len(p), .004), p[:, 2] - axis], 1)
+        r_ /= np.linalg.norm(r_, axis=1, keepdims=True)
+        k_ = (soft(J["neck"][1] - .035, J["neck"][1] + .005, p[:, 1]) * soft(.085, .060, np.abs(p[:, 0])))[:, None]
+        n = n * (1 - k_) + r_ * k_
+        return n / np.linalg.norm(n, axis=1, keepdims=True)
+    f.n[on], bn = tube(f.v[on], f.n[on]), tube(bp, bn)
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
     # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
     mid = f.v[hem].mean(0)
@@ -205,9 +209,9 @@ def make(name, out, wear=None, size=2048, hair=None):
         over = worn(os.path.join(wear, name + "_wear.glb"), J["head"])
     pack = draw.paint(name, c, parts, dict(hair=over, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=np.array([q[0] for q in lips]), order=order), out, size)
     f.uv[f.tag > 1] = 0
-    f.uv[on, 0] = shaded(f.v[on], chin)
+    f.uv[on, 0] = shaded(f.v[on], chin, front)
     fold = np.zeros(len(f.v))                         # 下巴和脖子的夹角不描线
-    fold[on] = soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])
+    fold[on] = np.maximum(soft(.030, .012, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0]), soft(.050, .034, d))   # 和身子相接的那圈也不描
     fold[f.tag != 3] = soft(.012, .004, cKDTree(f.v[on]).query(f.v[f.tag != 3])[0])
     pack["head_uv2"][:, 1] = fold
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
@@ -219,7 +223,7 @@ def make(name, out, wear=None, size=2048, hair=None):
     for n in "white", "line", "lash", "brow", "mouth":
         add(n, parts[n], rigid(len(parts[n].v), "head"), pack.get(n + "_uv2"))
     j, x = human.top4(bw[use])
-    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.zeros((len(use), 2)), uv2=np.zeros((len(use), 2)), j=j, w=x)))
+    meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.stack([shaded(bp[use], chin, front) * (np.abs(bp[use][:, 0]) < .09), np.zeros(len(use))], 1), uv2=np.stack([np.zeros(len(use)), soft(.050, .034, cKDTree(f.v[hem]).query(bp[use])[0])], 1), j=j, w=x)))
     if H:
         j, x = human.top4(rigid(len(H[0]), "head"))
         meshes.append(("locks", dict(v=H[0], n=H[1], uv=H[2], uv2=H[3], t=H[4], j=j, w=x)))

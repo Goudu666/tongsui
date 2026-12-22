@@ -204,7 +204,8 @@ def _to(a, b):
 
 class Figure:
     """体型：底模的「理想比例」肩宽头小，是健美杂志的身材。这里收肩、薄胸背、细脖子、小手，再把头放大到七头身出头。
-    c：shoulder（肩和胸收窄几成）、chest（胸背薄几成）、head（头放大几倍）、neck（脖子细几成）、hands（手收几成）。"""
+    c：shoulder（肩和胸收窄几成）、chest（胸背薄几成）、head（头放大几倍）、neck（脖子细几成）、hands（手收几成）、
+    legs（腿拉长几成，总高不变，腰线就上去了）、waist（腰收几成）、feet（脚收几成）。"""
 
     def __init__(s, v, w, c):
         J = joints(v)
@@ -220,6 +221,7 @@ class Figure:
         s.head = pick(i("head", "eye"))
         s.hand = {q: pick(w[:, [k for k, o in enumerate(ORDER) if o.endswith("_" + q) and o.split("_")[0] in ("hand",) + HANDS]].sum(1)) for q in "lr"}
         s.neck = pick(i("neck"))
+        s.foot = {q: pick(w[:, [k for k, o in enumerate(ORDER) if o.endswith("_" + q) and o.split("_")[0] in ("an", "ft")]].sum(1)) for q in "lr"}
         s.high = soft(J["spine"][1], J["chest"][1] + 0.6 * (J["sh_l"][1] - J["chest"][1]), v[:, 1]) * (1 - s.head)
 
     def __call__(s, v):
@@ -227,6 +229,17 @@ class Figure:
         v = v.copy()
         for q in "lr":
             v += (v - J["hand_" + q]) * (s.hand[q] * -c.get("hands", 0))[:, None]
+            v[:, [0, 2]] += (v - J["an_" + q])[:, [0, 2]] * (s.foot[q] * -c.get("feet", 0))[:, None]
+        tall = J["head"][1] - J["an_l"][1]
+        if c.get("waist"):
+            y0 = J["spine"][1] * .55 + J["chest"][1] * .45
+            nip = c["waist"] * np.exp(-((v[:, 1] - y0) / (.075 * tall)) ** 2) * (1 - s.arm)
+            v[:, 0] -= v[:, 0] * nip
+            v[:, 2] -= (v[:, 2] - J["spine"][2]) * nip * .6
+        if c.get("legs"):                             # 胯以下往下拉，胯以上整块挪；胳膊跟着上身走
+            hip, d = J["th_l"][1], .02 * tall
+            low = hip - d * np.logaddexp(0, (hip - v[:, 1]) / d)
+            v[:, 1] += c["legs"] * (low * (1 - s.arm) + hip * s.arm - hip)
         sx, a = J["sh_l"][0], c.get("shoulder", 0)
         sg, ax = np.sign(v[:, 0]), np.abs(v[:, 0])
         body = (1 - s.arm) * s.high * np.minimum(ax, sx)

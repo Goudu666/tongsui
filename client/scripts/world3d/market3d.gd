@@ -9,6 +9,7 @@ extends "res://scripts/world3d/set3d.gd"
 const BZ := -0.35     ## 棚子前沿（人走的线后头一点，人不钻棚子）
 const HZ := -4.2      ## 后头那溜平房的前脸
 
+var _stalls: PackedVector2Array = []   ## 菜摊的案子：左边在哪、多宽
 var _warm: Node3D                   ## 春夏秋：西红柿黄瓜茄子土豆
 var _cabbage: Node3D                ## 冬天：一垛垛大白菜
 var _season := "autumn"
@@ -167,14 +168,11 @@ func _veg_row(x0: float, x1: float) -> void:
 	while x < x1 - 1.0:
 		var w := minf(2.3, x1 - x - 0.1)
 		_canopy(x, x + w, tints[i % tints.size()])
+		_stalls.append(Vector2(x, w))
 		# 案子：两条木凳架一块板
 		bx("wood_light", x + 0.2, x + w - 0.2, 0.68, 0.74, -1.75, -0.85)
 		for lx in [x + 0.35, x + w - 0.45]:
 			bx("wood", lx, lx + 0.1, 0.0, 0.68, -1.65, -0.95)
-		# 竹筐：案子前头地上一两个
-		for k in 2:
-			if _rng.randf() < 0.75:
-				cyl("bamboo", Vector3(x + 0.5 + k * (w - 1.0), 0.0, -0.62), 0.2, 0.24, 0.3, 12)
 		x += w + 0.05
 		i += 1
 	# 看摊那家：一杆秤挂在棚子前沿横杆上、秤砣
@@ -208,45 +206,25 @@ func _produce_sets() -> void:
 	_warm = Node3D.new()
 	add_child(_warm)
 	_begin()
-	var veg := [
-		[Color("#c8392f"), Color("#a92e27")],   # 西红柿
-		[Color("#4f7a33"), Color("#3c6328")],   # 黄瓜
-		[Color("#5a3a66"), Color("#43294f")],   # 茄子
-		[Color("#b08a52"), Color("#9a7746")],   # 土豆
-		[Color("#d9a531"), Color("#c48f28")],   # 玉米、柿子椒
-	]
-	var x := 5.8
-	while x < 14.6:
-		for side in 2:
-			var v: Array = veg[_rng.randi() % veg.size()]
-			var cx := x + 0.55 + side * 0.95
-			# 码成一堆：中间高、四边低
-			for k in 40:
-				var p := Vector3(cx + _rng.randf_range(-0.38, 0.38), 0.77, _rng.randf_range(-1.6, -0.95))
-				var s := _rng.randf_range(0.06, 0.1)
-				var mound := (1.0 - absf(p.x - cx) / 0.42) * (1.0 - absf(p.z + 1.27) / 0.36)
-				p.y += _rng.randf_range(0.3, 1.0) * 0.2 * maxf(mound, 0.0)
-				bc("produce", p, Vector3(s, s * 0.85, s * (2.2 if v == veg[1] or v == veg[2] else 1.0)), _rng.randf() * TAU, 0.0, v[_rng.randi() % 2])
-		x += 2.35
+	# 一张案子三屉菜，相邻的不重样；案子前头的筐里是苹果、大葱
+	var trays := ["tray_tomato", "tray_cucumber", "tray_corn", "tray_eggplant", "tray_orange", "tray_greens", "tray_pepper", "tray_potato"]
+	var n := 0
+	for i in _stalls.size():
+		var s := _stalls[i]
+		for k in 3:
+			prop(trays[n % trays.size()], Vector3(s.x + 0.52 + k * (s.y - 1.04) / 2.0, 0.74, -1.3))
+			n += 1
+		prop("basket_scallion" if i % 2 else "basket_apple", Vector3(s.x + 0.42, 0.0, -0.6))
+		n += 1  # 三屉一错，下一家从别的菜开始
 	_commit(_warm)
 	_cabbage = Node3D.new()
 	add_child(_cabbage)
 	_begin()
 	# 冬储大白菜：案子上码一层，案子前头地上码成垛（一棵棵横着，绿梢朝外）
-	x = 5.8
-	while x < 14.6:
-		for k in 8:
-			var p := Vector3(x + 0.4 + k * 0.2, 0.86, -1.3 + _rng.randf_range(-0.2, 0.2))
-			bc("produce", p, Vector3(0.18, 0.2, 0.42), 0.0, 0.0, Color("#e9ecd2"))
-			bc("produce", p + Vector3(0, 0.02, 0.24), Vector3(0.17, 0.19, 0.08), 0.0, 0.0, Color("#86a85c"))
-		x += 2.35
-	for st in [[6.2, 6], [14.0, 4]]:  # 让开看摊的（9 米）、卖菜的（11.2 米）、转转的（13 米）
-		var sx: float = st[0]
-		for row in int(st[1]):
-			for k in int(st[1]) - row:
-				var p := Vector3(sx + k * 0.22 + row * 0.11, 0.1 + row * 0.19, -0.5)
-				bc("produce", p, Vector3(0.18, 0.18, 0.4), 0.0, 0.0, Color("#e4e8cc"))
-				bc("produce", p + Vector3(0, 0.0, 0.22), Vector3(0.17, 0.17, 0.06), 0.0, 0.0, Color("#7e9f55"))
+	for s in _stalls:
+		prop("cabbage_table", Vector3(s.x + s.y * 0.5, 0.74, -1.3), 0.0, 1.35)
+	for cx: float in [6.6, 14.4]:  # 让开看摊的（9 米）、卖菜的（11.2 米）、转转的（13 米）
+		prop("cabbage_pile", Vector3(cx, 0.0, -0.5))
 	_commit(_cabbage)
 
 

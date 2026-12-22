@@ -614,7 +614,8 @@
     - id: trade
       text: 在街口支个摊，做买卖
       score: { charm: 0.7, luck: 0.3 }
-      min: 6.9
+      # 投胎分了五等、两人各住各的、少年和刚工作的事添了一百来件以后，什么都练一点的人 27% 五条路全走得通（240 人），6.9 → 7.1 落回两成
+      min: 7.1
       tags: [adventure]
       effects: { flags: [job_trade] }
     - id: craft

@@ -283,7 +283,9 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   R.life().world.fate = { mirror: null, qing: null, mei: null, milestone: null };
   R.life().world.event = null;
   const door = C.map.exits.find((e) => e.id === "building.hall_down");
-  R.life().world.actors.qing.x = door.at[0];
+  // 投胎落在哪家是抽的，青可能住大杂院、小洋楼：这一段量的是老楼的出口，把住处钉在老楼（abode 不写就是），人整个挪过去
+  R.life().abode = {};
+  [R.life().world.actors.qing.x, R.life().world.actors.qing.y] = door.at;
   R.loop([R.msg(pa, 24, { exit: "building.hall_down", seq: 9 })]);
   assert.deepEqual([R.life().world.actors.qing.x, R.life().world.actors.qing.y], [...door.arrive], "EXIT：下楼到了街上");
   R.loop([R.msg(pa, 4, { x: door.at[0] - 100, y: 0, seq: 8 })]);

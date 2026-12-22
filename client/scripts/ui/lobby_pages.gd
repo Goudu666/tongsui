@@ -24,7 +24,7 @@ var _online_gen := 0            ## 第几回进联机页：慢网下来回点，
 ## 整页右边站着谁（page_back.gd）
 const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]
 const US := [
-	{"role": "qing", "stage": "teen", "pose": "idle", "side": -1, "at": 0.70, "big": 0.78},
+	{"role": "qing", "stage": "teen", "pose": "read", "side": -1, "at": 0.68, "big": 0.87},
 	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
 
 
@@ -255,7 +255,7 @@ func on_lifelines(items: Array) -> void:
 
 func on_net_created(code: String, lifeline_id: String) -> void:
 	# TA 还没来：青站着等，梅那半边空着，印一个「等」
-	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0]])
+	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0].merged({"at": 0.77, "big": 0.98}, true)])
 	m._label(col, "把配对码发给 TA。TA 输入之后，这里会自己进屋。", 34)
 	# 配对码印在一张票上，数字往大里写
 	var ticket := Kit.card(P.QING, 30.0)

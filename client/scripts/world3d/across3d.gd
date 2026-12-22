@@ -81,6 +81,9 @@ func _props() -> void:
 	prop("boxes", Vector3(38.0, 0, -1.2))
 	prop("bicycle", Vector3(44.0, 0, -1.1))
 	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(13.6, 0.0, 0.5), 4)
+	sparrows(Vector3(26.5, 0.0, 0.5), 4)
 
 
 func _ground() -> void:
@@ -202,8 +205,20 @@ func _youth_palace(x0: float, x1: float) -> void:
 	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "tile_white", "tile_white")
 	bx("pool", pool0 + 0.4, x1 - 0.4, 0.0, 0.03, z - 5.6, z - 1.0)
 	bx("plaster_grey", pool0, x1, 4.6, 5.0, z - 6.2, z + 0.05)
+	# 玻璃分格；池子里两道浮标、墙上一条蓝腰线、救生圈、扶梯
+	bx("metal_white", (pool0 + x1) / 2.0 - 0.025, (pool0 + x1) / 2.0 + 0.025, 0.5, 3.9, z - 0.22, z - 0.16)
+	bx("metal_white", pool0 + 0.25, x1 - 0.25, 2.55, 2.6, z - 0.22, z - 0.16)
+	bx("pool", pool0 + 0.3, x1 - 0.3, 1.5, 1.72, z - 5.99, z - 5.96)
+	for li in 2:
+		var lx := pool0 + 0.85 + li * 0.7
+		var lz := z - 5.5
+		while lz < z - 1.1:
+			bx("sign_red" if int((lz - z) * 5.0) % 2 == 0 else "metal_white", lx, lx + 0.07, 0.03, 0.08, lz, lz + 0.18)
+			lz += 0.2
+	for rx in [pool0 + 1.62, pool0 + 1.98]:
+		tube("chrome", PackedVector3Array([Vector3(rx, 0.0, z - 1.3), Vector3(rx, 0.75, z - 1.25), Vector3(rx, 0.8, z - 0.95), Vector3(rx, 0.0, z - 0.85)]), 0.022, 6)
 	_label("游泳馆", Vector3((pool0 + x1) / 2.0, 4.25, z + 0.01), 0.0055, Color("#b53a30"))
-	_shop_light(Vector3((pool0 + x1) / 2.0, 3.6, z - 3.0), 0.8)
+	_add_lamp(Vector3((pool0 + x1) / 2.0, 3.0, z - 2.6), Color(0.86, 0.95, 1.0), 7.0, 2.2, 0.35)
 	_lamp_wall(Vector3(mid, FLOOR_H - 0.45, z - 1.4))
 	_tree(Vector3(x0 + 0.4, 0, -0.9), 1.05, "huai")
 
@@ -251,7 +266,7 @@ func _key_school(x0: float, x1: float) -> void:
 	_label("好好学习  天天向上", Vector3((x0 + x1) / 2.0, 16.0, -11.92), 0.012, Color("#f3d98a"))
 	_lamp_post(Vector3(g1 + 0.18, 2.72, z - 0.15), 0.35, 0.7)
 	_tree(Vector3(x1 - 1.0, 0, -3.0), 1.1, "huai")
-	_tree(Vector3(x0 + 1.4, 0, -4.5), 1.0, "huai")
+	_tree(Vector3(x0 + 2.9, 0, -4.5), 0.95, "huai")
 
 
 ## 商场：四层，一层整排橱窗、中间转门；里头看得见滚梯；楼上是窗带。店招按年代换（set_look）
@@ -285,9 +300,7 @@ func _mall(x0: float, x1: float) -> void:
 		var mx := rr.position.x + 0.5
 		while mx < rr.end.x - 0.3:
 			var c: Color = [Color("#c9473c"), Color("#e9e1cf"), Color("#3f5f8a"), Color("#d9a531"), Color("#6b3c5b")][_rng.randi() % 5]
-			cyl("metal_white", Vector3(mx, 0.45, z - 0.7), 0.012, 0.012, 0.5, 5)
-			bx("goods", mx - 0.16, mx + 0.16, 0.95, 1.6, z - 0.78, z - 0.62, c)
-			bx("goods", mx - 0.1, mx + 0.1, 1.6, 1.85, z - 0.75, z - 0.65, Color("#e4c9a8"))
+			_mannequin(Vector3(mx, 0.45, z - 0.7), c, int(mx * 10.0) % 2 == 0)
 			mx += 0.8
 	# 门：玻璃门、门头雨搭
 	bx("vitrine", d0 + 0.1, d1 - 0.1, 0.0, 2.9, z - 0.3, z - 0.28)
@@ -301,6 +314,16 @@ func _mall(x0: float, x1: float) -> void:
 	for cxp in [x0 + 1.0, x0 + 3.2, x1 - 3.0]:
 		bx("vitrine", cxp, cxp + 1.6, 0.0, 0.95, z - 3.0, z - 2.5)
 		bx("wood_light", cxp, cxp + 1.6, 0.95, 1.0, z - 3.02, z - 2.48)
+	# 店堂里：吊着的长条灯、减价的旗子、几排衣裳、门口两盆绿植
+	for lx in [x0 + 1.4, x0 + 4.0, d1 + 0.9, x1 - 2.2]:
+		bx("lamp", lx, lx + 1.3, FLOOR_H + 0.05, FLOOR_H + 0.12, z - 3.2, z - 3.0)
+	for i in 5:
+		var fx := x0 + 1.6 + i * 1.75
+		bx("sign_red" if i % 2 == 0 else "metal_yellow", fx, fx + 0.42, 2.35, 3.05, z - 1.9, z - 1.88)
+	for rk in [[x0 + 1.8, z - 2.0], [x0 + 3.0, z - 4.2], [d1 + 1.0, z - 2.1], [x1 - 1.9, z - 3.8]]:
+		prop("clothes_rack", Vector3(rk[0], 0, rk[1]))
+	prop("monstera", Vector3(d0 + 0.35, 0, z - 0.9))
+	prop("monstera", Vector3(d1 - 0.35, 0, z - 0.9), 1.2)
 	# 大招牌：红底金字，横在一二层之间
 	bx("sign_red", x0 + 1.0, x1 - 1.0, FLOOR_H + 0.62, FLOOR_H + 1.5, z + 0.02, z + 0.12)
 	_labels["mall"] = _label("百 货 大 楼", Vector3((x0 + x1) / 2.0, FLOOR_H + 1.06, z + 0.125), 0.016, Color("#f3d98a"))
@@ -310,8 +333,27 @@ func _mall(x0: float, x1: float) -> void:
 	cyl("plaster_grey", Vector3(x1 - 0.4, 0, -0.9), 0.3, 0.25, 0.55, 12)
 	_tree(Vector3(x1 - 0.4, 0.55, -0.9), 0.45, "huai")
 	# 两盏就照满（兼容渲染器一个物件最多吃八盏灯，这一段还有路灯、书店、小吃摊）
-	_shop_light(Vector3(x0 + 2.6, 2.6, z - 2.5), 1.15)
-	_shop_light(Vector3(x1 - 3.4, 2.6, z - 2.5), 1.15)
+	_add_lamp(Vector3(x0 + 2.8, 2.9, z - 3.2), Color(1.0, 0.88, 0.68), 8.5, 3.2, 0.35)
+	_add_lamp(Vector3(x1 - 3.2, 2.9, z - 3.2), Color(1.0, 0.88, 0.68), 8.5, 3.2, 0.35)
+
+
+## 橱窗里的模特：有腰有肩，一半穿裙子一半穿裤子
+func _mannequin(at: Vector3, c: Color, skirt: bool) -> void:
+	var skin := Color("#d8cbb8")
+	cyl("goods", at, 0.15, 0.14, 0.03, 10, Color("#4a4650"))
+	if skirt:
+		cyl("goods", at + Vector3(0, 0.05, 0), 0.02, 0.02, 0.4, 6, skin)
+		cyl("goods", at + Vector3(0, 0.38, 0), 0.21, 0.1, 0.42, 10, c)
+	else:
+		for sx in [-0.06, 0.06]:
+			cyl("goods", at + Vector3(sx, 0.05, 0), 0.05, 0.07, 0.75, 8, c.darkened(0.45))
+	cyl("goods", at + Vector3(0, 0.78, 0), 0.1, 0.17, 0.38, 10, c.lightened(0.12))
+	cyl("goods", at + Vector3(0, 1.16, 0), 0.17, 0.05, 0.07, 10, c.lightened(0.12))
+	for sx in [-1.0, 1.0]:
+		tube("goods", PackedVector3Array([at + Vector3(sx * 0.17, 1.15, 0), at + Vector3(sx * 0.23, 0.9, 0.02), at + Vector3(sx * 0.19, 0.68, 0.08)]), 0.038, 6)
+	cyl("goods", at + Vector3(0, 1.22, 0), 0.035, 0.035, 0.08, 6, skin)
+	cyl("goods", at + Vector3(0, 1.28, 0), 0.06, 0.085, 0.12, 8, skin)
+	cyl("goods", at + Vector3(0, 1.40, 0), 0.085, 0.03, 0.08, 8, skin)
 
 
 ## 大书店：两层，一层整面落地窗，里头一排排书架；地上总坐着人（人是 2D 那边的街坊，不在这儿搭）
@@ -622,9 +664,8 @@ func _mat(key: String) -> Material:
 	if key == "vitrine" and not _mats.has(key):
 		var m := StandardMaterial3D.new()
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color = Color(0.78, 0.87, 0.92, 0.2)
-		m.roughness = 0.04
-		m.metallic_specular = 0.9
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.72, 0.88, 0.96, 0.14)
 		_mats[key] = m
 	return super._mat(key)
 

@@ -56,6 +56,12 @@ func _props() -> void:
 	prop("chess_table", Vector3(36.9, 0, -0.55))
 	prop("trike", Vector3(42.0, 0, -0.8))
 	prop("bicycle", Vector3(44.4, 0, -0.8))
+	# 会动的小东西（critters3d.gd）
+	steam(Vector3(4.82, 1.72, -0.65), 1.0)
+	steam(Vector3(5.8, 1.0, -0.65), 0.7, 4)
+	sparrows(Vector3(11.4, 0.0, 0.6), 4)
+	sparrows(Vector3(24.6, 0.0, 0.55), 5, 1.0)
+	sparrows(Vector3(35.0, 0.0, 0.6), 3, 0.6)
 
 
 func _ground() -> void:

@@ -4,21 +4,23 @@ extends Control
 ##   背后是海河、铁桥、对岸一格格亮起来的窗；镜头慢慢推近、退回，风吹着晾的床单、落叶、鸽子。
 ##   一打开先铺静帧 res://art/keyart/title.jpg（同一个镜头拍下来的，tools/shots/keyart3d.gd），
 ##   3D 搭好、头几帧画出来以后静帧化开，画面就「活」了；手机扛不住（画面设成 2D、自动模式量出来太卡）就一直是静帧。
-##   左边一层纸色盖上来，标志、一句话、按钮印在纸上；画从右边透出来；夕阳那边飘着光里的尘；
-##   四角裁切线、一排色标：这是一张还没裁的印刷打样。
+##   左边铺着一张撕下来的方格纸：上头两个圆里写着「同」「岁」，底下一条条大字（title_item.gd）；
+##   夕阳那边飘着光里的尘；右下角一块搪瓷门牌写着在哪儿。
 ## 没有静帧、也没有 3D 时退回纯纸色。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 
 const ART := "res://art/keyart/title.jpg"
 const LEFT := 96.0       ## 左栏离屏幕左边
 const COL_W := 620.0     ## 左栏（标志、按钮）的宽
-const LOGO_Y := 292.0
-const LOGO_R := 150.0
-const FADE_SOLID := 0.62  ## 纸色从左往右：这一段几乎盖满（相对左栏右边）
+const LOGO_Y := 262.0
+const LOGO_R := 142.0
+const LOGO_TILT := -0.05
 const DRIFT := 46.0      ## 一来一回推拉一次（秒）
 const MOTES := 34
 const LIVE_IN := 1.2     ## 静帧化成活的 3D 用多久（秒）
@@ -29,7 +31,6 @@ const K_EASE := 1.0      ## 静帧的推拉一秒最多挪多少（0..1）：在
 var _t := 0.0
 var _inset := Vector2.ZERO
 var _tex: Texture2D
-var _fade: GradientTexture2D
 var _motes: Array = []
 var live: Control = null  ## 活的 3D（title3d.gd）；null = 只有静帧
 var _live_a := 0.0       ## 3D 盖住静帧几成（0 只有静帧 → 1 只有 3D）
@@ -48,13 +49,6 @@ func _ready() -> void:
 	_inset = Kit.safe_sides(self)
 	if ResourceLoader.exists(ART):
 		_tex = load(ART)
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, FADE_SOLID, 1.0])
-	g.colors = PackedColorArray([Color(P.PAPER, 0.95), Color(P.PAPER, 0.86), Color(P.PAPER, 0.0)])
-	_fade = GradientTexture2D.new()
-	_fade.gradient = g
-	_fade.width = 256
-	_fade.height = 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for i in MOTES:
@@ -92,7 +86,7 @@ func _left() -> float:
 
 ## 按钮列放哪儿（main.gd 用）
 func buttons_rect() -> Rect2:
-	return Rect2(_left(), 600.0 + _drop(), COL_W, 0.0)
+	return Rect2(_left() - 10.0, 560.0 + _drop(), COL_W, 0.0)
 
 
 ## 静帧铺在哪儿：盖满屏幕、居中裁（和 3D 镜头一样按高度定取景：宽屏多看两边），只有静帧时慢慢推拉。
@@ -160,7 +154,6 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var f := P.font()
 	var a := clampf(_t / INTRO, 0.0, 1.0)
 	if _tex != null or live != null:
 		var r := art_rect()
@@ -168,25 +161,37 @@ func _draw() -> void:
 		if _tex != null and _live_a < 1.0:
 			draw_texture_rect(_tex, r, false, Color(1, 1, 1, a * (1.0 - _live_a)))
 		_draw_motes(r, a)
-		# 左边铺纸：标志和按钮印在纸上
-		var fw := _left() + COL_W + 420.0
-		draw_texture_rect(_fade, Rect2(0, 0, fw, size.y), false)
 		_draw_marks()
-	var cx := _left() + COL_W / 2.0
-	# 两个圆：开场时从两边滑进来（没套准），慢慢对上，之后轻轻呼吸
-	var settle := 1.0 - pow(1.0 - clampf(_t / 1.4, 0.0, 1.0), 3.0)
-	var gap := lerpf(LOGO_R * 3.4, LOGO_R * 1.36, settle) + sin(_t * 0.9) * 4.0 * settle
-	var c := Vector2(cx, LOGO_Y + _drop())
-	Kit.draw_pair(self, c, LOGO_R, gap, 1.0, 3.0)
-	var fs := 148
+	_draw_panel()
+	# 两个圆：开场时从两边滑进来叠上，之后轻轻呼吸
+	var hit := clampf(_t / 0.5, 0.0, 1.0)
+	var settle := 1.0 - pow(1.0 - hit, 3.0)
+	var gap := lerpf(LOGO_R * 2.6, LOGO_R * 1.46, settle) + sin(_t * 0.9) * 3.0 * settle
+	var c := Vector2(_left() + 44.0 + LOGO_R * 1.75, LOGO_Y + _drop())
+	var half := Vector2(gap / 2.0, 0.0).rotated(LOGO_TILT)
+	var ci := get_canvas_item()
+	Kit.draw_pair(self, c, LOGO_R, gap, 1.0, 0.0, LOGO_TILT)
+	# 墨线套得不准：老印刷那样，差几个点
+	Paper.ring(ci, c - half + Vector2(-5, 4), LOGO_R, P.INK, 3.6, 2.0)
+	Paper.ring(ci, c + half + Vector2(-5, 4), LOGO_R, P.INK, 3.6, 9.0)
+	var f := P.serif()
 	for i in 2:
 		var ch := "同" if i == 0 else "岁"
-		var at := c + Vector2((-0.5 if i == 0 else 0.5) * gap + (-13.0 if i == 0 else 13.0), 0.0)
+		var fs := 178
 		var w := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, at + Vector2(-w / 2.0, fs * 0.35), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.PAPER)
-	var line := "同一栋楼，同一年出生，同一生。"
-	var lw := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
-	draw_string(f, Vector2(cx - lw / 2.0, LOGO_Y + LOGO_R + 86.0 + _drop()), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color(P.INK, clampf(_t - 0.9, 0.0, 1.0)))
+		var at := c + (-half if i == 0 else half) * 1.08
+		draw_string(f, at + Vector2(-w / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.PAPER_HI)
+	var k := clampf((_t - 0.45) / 0.2, 0.0, 1.0)
+	if k > 0.0:
+		draw_string(P.serif(), Vector2(_left() + 44.0, LOGO_Y + LOGO_R + 82.0 + _drop()), "同一年出生，同一座城，同一生。", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(P.INK, k))
+
+
+## 左边那张撕下来的方格纸
+func _draw_panel() -> void:
+	var k := 1.0 - pow(1.0 - clampf(_t / 0.3, 0.0, 1.0), 3.0)
+	var edge := (_left() + COL_W + 60.0) * k
+	if edge > 20.0:
+		PageBack.torn_sheet(self, edge)
 
 
 ## 光里的尘：夕阳那边（画的右上）慢慢往上飘，一闪一闪
@@ -200,22 +205,7 @@ func _draw_motes(r: Rect2, a: float) -> void:
 		draw_circle(p, m.z, Color(1.0, 0.93, 0.78, 0.5 * tw * a))
 
 
-## 四角裁切线、右下的色标和图注：一张还没裁的打样
+## 右下角：在哪儿。一块搪瓷门牌
 func _draw_marks() -> void:
-	var f := P.font()
-	var m := 34.0
-	var r := Rect2(Vector2(m + _inset.x, m), size - Vector2(m * 2.0 + _inset.x + _inset.y, m * 2.0))
-	for corner in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
-		var sx := -1.0 if corner.x < size.x / 2.0 else 1.0
-		var sy := -1.0 if corner.y < size.y / 2.0 else 1.0
-		draw_line(corner + Vector2(-sx * 6, 0), corner + Vector2(-sx * 30, 0), Color(P.INK, 0.7), 2.0)
-		draw_line(corner + Vector2(0, -sy * 6), corner + Vector2(0, -sy * 30), Color(P.INK, 0.7), 2.0)
-	var x := r.end.x - 4 * 34.0 - 10.0
-	var y := r.end.y - 44.0
-	var cap := "天津 · 河畔里"
-	var cw := f.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	draw_rect(Rect2(x - cw - 34.0, y - 4.0, cw + 20.0, 34.0), Color(P.PAPER, 0.9))
-	draw_string(f, Vector2(x - cw - 24.0, y + 22.0), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.INK_SOFT)
-	for col in [P.INK, P.QING, P.MEI, P.OVERLAP]:
-		draw_rect(Rect2(x, y, 26, 26), col)
-		x += 34.0
+	var r := Rect2(size.x - 372.0 - _inset.y, size.y - 116.0, 316.0, 64.0)
+	Kit.draw_plate(self, r, "天津 · 河畔里", 34)

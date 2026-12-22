@@ -645,7 +645,7 @@ func stage_report() -> Control:
 	bridge[2] = prev
 	view.insert(view.size() - 1, bridge)
 	var r := Report.new()
-	r.setup(view, prev, P.role_color(_role()), P.role_color(_other()), _dict(journal.stages.get(prev)), true, true)
+	r.setup(view, prev, P.role_color(_role()), P.role_color(_other()), _dict(journal.stages.get(prev)), true)
 	return r
 
 
@@ -656,7 +656,7 @@ func growth_report(width := 1180.0) -> Control:
 		return null
 	var cur := str(pts[-1][2])
 	var r := Report.new()
-	r.setup(pts, cur, P.role_color(_role()), P.role_color(_other()), _dict(journal.stages.get(cur)), false, false, width)
+	r.setup(pts, cur, P.role_color(_role()), P.role_color(_other()), _dict(journal.stages.get(cur)), false, width)
 	return r
 
 

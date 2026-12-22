@@ -23,6 +23,7 @@
   kind: solo
   stage: teen
   where: lib_room
+  hint: 阅览室的窗户上全是哈气。
   weight: 6
   requires: { minAge: 12, flags: [ fam_poor ] }
   title: 有暖气的地方
@@ -36,6 +37,7 @@
   kind: solo
   stage: teen
   where: lib_steps
+  hint: 图书馆的台阶晒着太阳。
   weight: 6
   requires: { minAge: 12, flags: [ fam_rich ] }
   title: 台阶上

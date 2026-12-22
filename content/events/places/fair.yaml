@@ -42,6 +42,7 @@
   kind: solo
   stage: childhood
   where: fair_stalls
+  hint: 糖画摊上的转盘哗啦啦响。
   weight: 5
   requires: { minAge: 4, flags: [ fam_poor ] }
   title: 转盘
@@ -55,6 +56,7 @@
   kind: solo
   stage: childhood
   where: fair_gate
+  hint: 庙会口上人挤成了一团。
   weight: 5
   requires: { minAge: 4, maxAge: 9, flags: [ fam_rich ] }
   title: 走散了

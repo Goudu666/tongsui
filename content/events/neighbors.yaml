@@ -394,6 +394,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 副食店的提子碰着缸沿。
   weight: 2
   requires: { minAge: 6, notFlags: [fam_poor, fam_rich] }
   title: 二两麻酱

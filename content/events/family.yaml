@@ -10,6 +10,7 @@
   kind: solo
   stage: childhood
   where: bikeshop
+  hint: 车铺门口放着一盆水。
   weight: 3
   requires: { minAge: 5, flags: [fam_handy] }
   title: 脸盆里的气泡
@@ -68,6 +69,7 @@
   kind: solo
   stage: middle
   where: bikeshop
+  hint: 车铺里一颗螺丝拧了半天。
   weight: 8
   requires: { minAge: 36, flags: [fam_handy, chen_rust] }
   title: 那把扳手
@@ -208,6 +210,7 @@
   kind: solo
   stage: young
   where: breakfast
+  hint: 早点铺的铛还热着。
   weight: 8
   requires: { minAge: 21, flags: [fam_breakfast, zhou_dough] }
   title: 这摊子你要吗
@@ -875,6 +878,7 @@
   kind: solo
   stage: childhood
   where: alley
+  hint: 楼下有个东西自己会跑。
   weight: 2
   requires: { minAge: 5, flags: [fam_rich] }
   title: 会跑的小汽车

@@ -6335,7 +6335,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    900,
    1140
   ],
-  "hint": null,
+  "hint": "墙根儿堵着几个大孩子。",
   "requires": {
    "minAge": 7,
    "notFlags": [
@@ -6489,7 +6489,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 1,
   "where": "bikeshop",
   "when": null,
-  "hint": null,
+  "hint": "车铺墙上掉下一层灰。",
   "requires": {
    "minAge": 8
   },
@@ -7989,7 +7989,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 3,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "暖气片咕噜咕噜响。",
   "requires": {
    "maxAge": 3
   },
@@ -8143,7 +8143,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    600,
    1080
   ],
-  "hint": null,
+  "hint": "教室里忽然没人说话了。",
   "requires": {
    "minAge": 7
   },
@@ -8369,7 +8369,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    1080,
    1300
   ],
-  "hint": null,
+  "hint": "棋摊围了一圈人，没人吭声。",
   "requires": {
    "minAge": 6,
    "notFlags": [
@@ -8452,7 +8452,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    1140,
    1320
   ],
-  "hint": null,
+  "hint": "河边柳树底下有手电在晃。",
   "requires": {
    "minAge": 6
   },
@@ -8754,7 +8754,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    1080,
    1260
   ],
-  "hint": null,
+  "hint": "楼下的二胡空着弦等人。",
   "requires": {
    "minAge": 9,
    "flags": [
@@ -8840,7 +8840,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    600,
    1020
   ],
-  "hint": null,
+  "hint": "楼顶的鸽哨响了。",
   "requires": {
    "maxAge": 4
   },
@@ -8990,7 +8990,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    900,
    1140
   ],
-  "hint": null,
+  "hint": "楼下有人喊糖堆儿。",
   "requires": {
    "notFlags": [
     "fam_poor",
@@ -9072,7 +9072,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    600,
    1020
   ],
-  "hint": null,
+  "hint": "冰面上鞭子甩得啪啪响。",
   "requires": {
    "minAge": 5
   },
@@ -9294,7 +9294,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 3,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "暖气片后头有细细的叫声。",
   "requires": {
    "minAge": 6,
    "flags": [
@@ -15870,7 +15870,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 3,
   "where": "bikeshop",
   "when": null,
-  "hint": null,
+  "hint": "车铺门口放着一盆水。",
   "requires": {
    "minAge": 5,
    "flags": [
@@ -16050,7 +16050,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 8,
   "where": "bikeshop",
   "when": null,
-  "hint": null,
+  "hint": "车铺里一颗螺丝拧了半天。",
   "requires": {
    "minAge": 36,
    "flags": [
@@ -16510,7 +16510,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 8,
   "where": "breakfast",
   "when": null,
-  "hint": null,
+  "hint": "早点铺的铛还热着。",
   "requires": {
    "minAge": 21,
    "flags": [
@@ -18668,7 +18668,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "楼下有个东西自己会跑。",
   "requires": {
    "minAge": 5,
    "flags": [
@@ -36940,7 +36940,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    390,
    600
   ],
-  "hint": null,
+  "hint": "早点铺门口排着端锅的。",
   "requires": {
    "minAge": 6,
    "flags": [
@@ -37015,7 +37015,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "副食店飘出麻酱味儿。",
   "requires": {
    "minAge": 6,
    "flags": [
@@ -44478,7 +44478,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "weight": 2,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "楼道尽头黑着。",
   "requires": {
    "minAge": 6,
    "flags": [
@@ -59017,7 +59017,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "楼道里的灯自己亮了。",
   "requires": {
    "flags": [
     "parent_gone"
@@ -59303,7 +59303,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    600,
    1080
   ],
-  "hint": null,
+  "hint": "老校门口站着一群人照相。",
   "requires": {
    "minAge": 36,
    "minDistance": 2,
@@ -64159,7 +64159,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "副食店的提子碰着缸沿。",
   "requires": {
    "minAge": 6,
    "notFlags": [
@@ -66957,7 +66957,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    960,
    1200
   ],
-  "hint": null,
+  "hint": "河边的马扎空着一个。",
   "requires": {
    "flags": [
     "erhu"
@@ -67192,7 +67192,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    390,
    600
   ],
-  "hint": null,
+  "hint": "早点铺掀开了笼屉。",
   "requires": {
    "alone": true
   },
@@ -71810,7 +71810,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    930,
    1200
   ],
-  "hint": null,
+  "hint": "楼道里的电表嗡嗡转。",
   "requires": {
    "flags": [
     "fam_head"
@@ -72069,7 +72069,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 8,
   "where": "roof",
   "when": null,
-  "hint": null,
+  "hint": "鸽子棚前头蹲着个人。",
   "requires": {
    "flags": [
     "fam_pigeon"
@@ -72151,7 +72151,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    1020,
    1200
   ],
-  "hint": null,
+  "hint": "鸽子绕着楼不肯落。",
   "requires": {
    "flags": [
     "fam_pigeon",
@@ -72662,7 +72662,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 8,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "小卖部里翻纸的声音。",
   "requires": {
    "flags": [
     "fam_shop",
@@ -72739,7 +72739,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "小卖部的抽屉翻了个遍。",
   "requires": {
    "minAge": 6,
    "flags": [
@@ -72892,7 +72892,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "楼下有人敲煤气罐。",
   "requires": {
    "minAge": 7,
    "flags": [
@@ -72970,7 +72970,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "楼下有人喊一二三。",
   "requires": {
    "flags": [
     "tal_strong"
@@ -73048,7 +73048,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    1140,
    1320
   ],
-  "hint": null,
+  "hint": "楼顶的门没关。",
   "requires": {
    "alone": false,
    "flags": [
@@ -73381,7 +73381,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    390,
    600
   ],
-  "hint": null,
+  "hint": "早点铺飘出一股新味儿。",
   "requires": {
    "minAge": 4,
    "flags": [
@@ -73565,7 +73565,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 5,
   "where": "roof",
   "when": null,
-  "hint": null,
+  "hint": "楼顶过了一群鸽子。",
   "requires": {
    "alone": true,
    "flags": [
@@ -73745,7 +73745,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "alley",
   "when": null,
-  "hint": null,
+  "hint": "楼下好半天没人说话。",
   "requires": {
    "alone": false,
    "flags": [
@@ -74158,7 +74158,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "school",
   "when": null,
-  "hint": null,
+  "hint": "教室里在鼓掌。",
   "requires": {
    "minAge": 7,
    "flags": [
@@ -75313,7 +75313,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "school",
   "when": null,
-  "hint": null,
+  "hint": "老师手里举着两张纸。",
   "requires": {
    "minAge": 13
   },
@@ -75496,7 +75496,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    1140,
    1320
   ],
-  "hint": null,
+  "hint": "胡同里有块蓝光招牌。",
   "requires": {
    "minAge": 14,
    "flags": [
@@ -75571,7 +75571,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "bikeshop",
   "when": null,
-  "hint": null,
+  "hint": "车铺门口排着三辆瘪胎的。",
   "requires": {
    "minAge": 13
   },
@@ -76419,7 +76419,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 2,
   "where": "bikeshop",
   "when": null,
-  "hint": null,
+  "hint": "车铺底下伸着两条腿。",
   "requires": {
    "minAge": 15,
    "flags": [
@@ -76675,7 +76675,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    930,
    1200
   ],
-  "hint": null,
+  "hint": "操场那边一阵一阵地喊。",
   "requires": {
    "minAge": 15
   },
@@ -84900,7 +84900,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 2,
   "where": "hallway",
   "when": null,
-  "hint": null,
+  "hint": "楼梯上有铁罐子磕碰的响动。",
   "requires": {
    "minAge": 22
   },
@@ -88404,7 +88404,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 6,
   "where": "cinema_door",
   "when": null,
-  "hint": null,
+  "hint": "电影院门口有人踩着梯子。",
   "requires": {
    "minAge": 12,
    "flags": [
@@ -88476,7 +88476,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 6,
   "where": "cinema_door",
   "when": null,
-  "hint": null,
+  "hint": "电影院的铃响了头一遍。",
   "requires": {
    "minAge": 12,
    "flags": [
@@ -88751,7 +88751,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 5,
   "where": "fair_stalls",
   "when": null,
-  "hint": null,
+  "hint": "糖画摊上的转盘哗啦啦响。",
   "requires": {
    "minAge": 4,
    "flags": [
@@ -88825,7 +88825,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 5,
   "where": "fair_gate",
   "when": null,
-  "hint": null,
+  "hint": "庙会口上人挤成了一团。",
   "requires": {
    "minAge": 4,
    "maxAge": 9,
@@ -90145,7 +90145,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 6,
   "where": "lib_room",
   "when": null,
-  "hint": null,
+  "hint": "阅览室的窗户上全是哈气。",
   "requires": {
    "minAge": 12,
    "flags": [
@@ -90219,7 +90219,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 6,
   "where": "lib_steps",
   "when": null,
-  "hint": null,
+  "hint": "图书馆的台阶晒着太阳。",
   "requires": {
    "minAge": 12,
    "flags": [
@@ -96000,7 +96000,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "weight": 6,
   "where": "station_hall",
   "when": null,
-  "hint": null,
+  "hint": "售票厅里的队拐了三道弯。",
   "requires": {
    "flags": [
     "fam_poor"
@@ -98226,7 +98226,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "14590769fec9",
+ "version": "a8e78c5a326e",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {

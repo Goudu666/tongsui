@@ -4,6 +4,7 @@
   kind: solo
   stage: teen
   where: cinema_door
+  hint: 电影院门口有人踩着梯子。
   weight: 6
   requires: { minAge: 12, flags: [ fam_poor ] }
   title: 海报底下
@@ -17,6 +18,7 @@
   kind: solo
   stage: teen
   where: cinema_door
+  hint: 电影院的铃响了头一遍。
   weight: 6
   requires: { minAge: 12, flags: [ fam_rich ] }
   title: 当中的好座

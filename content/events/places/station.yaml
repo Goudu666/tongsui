@@ -23,6 +23,7 @@
   kind: solo
   stage: young
   where: station_hall
+  hint: 售票厅里的队拐了三道弯。
   weight: 6
   requires: { flags: [ fam_poor ], notFlags: [ parent_gone ] }
   title: 一宿的长椅

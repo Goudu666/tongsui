@@ -167,6 +167,9 @@ function tandemEarlyView(s: LifeState, c: Content): { role: Role; sec: number; a
   var wc = c.duet && c.duet.wait;
   if (!wc || w.early.sec < 1) return null;
   var mev = lifeFindEvent(c, w.early.id);
+  // 等不及走开了、去忙别的了：这会儿没在等（sec 留着，回来接着算）
+  var wa = w.actors[w.early.role];
+  if (!worldIdle(wa) || !storyHere(c, mev, wa)) return null;
   var at = "";
   if (mev.where) at = lifeFind(c.map.zones, mev.where).name;
   else if (storyIs(mev)) at = lifeFind(c.map.scenes, mev.scene).name;

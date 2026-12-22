@@ -1239,7 +1239,8 @@ func body_rects() -> Array:
 		var a: Actor = actors[r]
 		if a == null or not a.visible:
 			continue
-		var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0) * maxf(a.scale.y, 0.01)
+		# 画出来多高和节点的 scale 没关系（精灵、人偶都把它除掉了，见 actor.gd 的 _draw_over）：多乘一遍，牌子会让得太高，钻到顶上那排按钮底下
+		var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0)
 		out.append(Rect2(a.position + Vector2(-46.0, -h - 20.0), Vector2(92.0, h + 20.0)))
 		out.append(Rect2(a.position + a.name_box().position * a.scale, a.name_box().size * a.scale))
 	return out

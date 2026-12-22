@@ -3,7 +3,8 @@ extends Node
 ##   青：godot --headless --path client res://tests/net_e2e.tscn -- --device=e2e-q --bot=qing --codefile=/tmp/code
 ##   梅：godot --headless --path client res://tests/net_e2e.tscn -- --device=e2e-m --bot=mei  --codefile=/tmp/code
 ## 一般用 tools/net_e2e.sh 一起启动。流程：
-##   青开线写配对码 → 梅读码加入 → 青收到通知自动进屋 → 两人投胎 → 同框，各自走到地图上的一个点
+##   青开线写配对码 → 梅读码加入 → 青收到通知自动进屋 → 两人投胎 → 各自走到地图上的一个点
+##   （都生在老楼就在三楼碰头；生在两处的，各在自己家里走一段，对方的位置照样要对得上）
 ##   → 梅中途把 socket 硬断（模拟切网络），靠自动重连回来 → 两人互相看到对方停在对的位置
 ##   → 统计对方角色在画面上的移动是否平滑（插值缓冲）
 
@@ -19,6 +20,7 @@ var phase := "start"
 var reconnects := 0
 var lost := 0
 var t0 := 0.0
+var born: Dictionary = {}     ## 刚出生时两个人各站在哪儿：{ qing: Vector2, mei: Vector2 }
 var remote_trace: Array = []  ## 对方在我画面上的位置（每帧）
 
 
@@ -98,6 +100,9 @@ func _on_snapshot(d: Dictionary) -> void:
 			add_child(world)
 			world.setup(content, str(d.you), d.names)
 			world.net = net
+			for r in ["qing", "mei"]:
+				var a: Dictionary = d.life.world.actors[r]
+				born[r] = Vector2(a.x, a.y)
 			world.move_report.connect(func(p): net.move(p))
 			phase = "life"
 			_play()
@@ -111,9 +116,11 @@ func _on_world(d: Dictionary) -> void:
 
 
 func _target_of(role: String) -> Vector2:
-	# 两人在楼里碰头，各站一边。横版图里人只左右走：y 是出生那一层的地面，从内容里读，不写死
-	var floor_y := float(content.map.spawn[role][1])
-	return Vector2(1500.0 if role == "qing" else 1720.0, floor_y)
+	# 横版图里人只左右走：y 是出生那一层的地面，从快照里读，不写死
+	var at: Vector2 = born[role]
+	if world.scene_at(born.qing.y) == world.scene_at(born.mei.y) and str(world.scene_at(at.y).get("id", "")) == "building":
+		return Vector2(1500.0 if role == "qing" else 1720.0, at.y)  # 都住老楼：楼道里碰头，各站一边
+	return Vector2(at.x + (240.0 if role == "qing" else -240.0), at.y)  # 各住各的：青家在图的左头，梅家在右头，都往屋里走
 
 
 func _target() -> Vector2:

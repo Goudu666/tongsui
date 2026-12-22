@@ -40,13 +40,17 @@ class Mesh:
         half = lambda x: np.concatenate([x, (x[a] + x[b]) / 2])
         return Mesh(np.concatenate([s.v, mid]), half(s.n), half(s.uv), t, np.concatenate([s.m, (s.m[:, a] + s.m[:, b]) / 2], 1), np.concatenate([s.tag, np.maximum(s.tag[a], s.tag[b])]))
 
-    def warp(s, f):
-        """整块过一遍变形函数；形变键和法线跟着走。"""
+    def warp(s, f, wide=None, which=()):
+        """整块过一遍变形函数；形变键和法线跟着走。which 这几个键改用 wide 来捏：窄眼睛的人眯着笑，照着压扁的眼捏出来是一条波浪线，得按睁大的眼捏，弧才拱得起来。"""
         h = 1e-4
         v = f(s.v)
         J = np.stack([(f(s.v + np.eye(3)[k] * h) - v) / h for k in range(3)], 2)   # 点 × 输出 × 输入
         n = np.linalg.solve(np.swapaxes(J, 1, 2), s.n[:, :, None])[:, :, 0]
-        return Mesh(v, n, s.uv, s.t, np.stack([f(s.v + d) - v for d in s.m]) if len(s.m) else s.m, s.tag)
+        m = [f(s.v + d) - v for d in s.m]
+        for i in which:
+            k = soft(0, .0015, np.linalg.norm(s.m[i], axis=1))[:, None]   # 没动的点（另一只眼）不跟着变
+            m[i] = m[i] * (1 - k) + (wide(s.v + s.m[i]) - v) * k
+        return Mesh(v, n, s.uv, s.t, np.stack(m) if len(m) else s.m, s.tag)
 
 
 def shut(f):

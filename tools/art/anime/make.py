@@ -139,10 +139,12 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
         for n, q in parts.items():
             q.v = q.v + keys[u][n] * k_
     order = list(keys)
+    open_ = head.Face(parts, dict(c["face"], eye_h=max(c["face"].get("eye_h", 1), .92), eye_low=max(c["face"].get("eye_low", 1), .85), droop=0, tilt=max(c["face"].get("tilt", 0), 0)))
+    arc = [i for i, u in enumerate(order) if u.startswith("eyeHappy")] if c["face"].get("eye_h", 1) < .8 else []
     for n, q in parts.items():
         q.m = np.stack([keys[u][n] for u in order])
         w_ = getattr(q, "weld", None)
-        q = q.warp((lambda a: face(a, True)) if n == "iris" else face).finer()
+        q = (q.warp(lambda a: face(a, True)) if n == "iris" else q.warp(face, open_, arc)).finer()
         parts[n] = q
     f = parts["face"]
     tall = f.v[:, 1].max() - f.v[f.tag == 0][:, 1].min()

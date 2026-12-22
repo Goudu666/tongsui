@@ -1870,14 +1870,22 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
             t = np.clip((P[..., 1:2] - kn + .015 * k) / (top_ * .6), 0, 1)
             P = P + (P.mean(1, keepdims=True) - P) * t * [.32, 0, .32]
             out.append(piece("legunder_" + n, P, True, "socks" if high else bottom["slot"], (4, 6), drop=(y > kn + top_) | (y < low)))
-        out.append(piece("waistband", cuff(S, 0, .07, .0065), True, bottom.get("band", bottom["slot"]), (2, 3)))
+        if not over:  # 背心盖着的不做腰头，做了会从背心后腰顶出来
+            out.append(piece("waistband", cuff(S, 0, .07, .0065), True, bottom.get("band", bottom["slot"]), (2, 3)))
     C = None
     if over:
         C, hole = vest(s, K, over["hem"] * k, s.skirt, abs(s.J["sh_l"][0]) - .016 * k, k)
         f = np.clip((np.linspace(0, 1, len(C)) - .55) / .35, 0, 1)[:, None]  # 下摆放平，边上那两道才不会垂到胯两边去
         C[..., 1] += (C[..., 1].mean(1, keepdims=True) - C[..., 1]) * f * f * (3 - 2 * f)
         C = front(C, over["neck"], over["low"])
+        for p in out:
+            if p["name"] == "skirt":  # 背心盖着的裙腰往里收一公分二，不然从后腰的条纹里顶出来
+                X = p["X"]
+                d = (X - X.mean(1, keepdims=True)) * [1, 0, 1]
+                p["X"] = X - unit(d) * .012 * k * np.clip((X[..., 1:2] - C[-1, :, 1].mean() + .004) / .012, 0, 1)
         K = D.tuck(K, True, D.Hull([shell(C, False)]), .005)
+        d = (K - K.mean(1, keepdims=True)) * [1, 0, 1]
+        K = K - unit(d) * .032 * k * np.clip((C[-1, :, 1].mean() + .045 * k - K[..., 1:2]) / (.030 * k), 0, 1)  # 衬衫下摆掖在裙腰里头，跟着往里收
         out.append(piece("coat", C, False, "top", (4, 5), relief=knit_relief(.050 * k), drop=hole))
         for n, u in (("a", 0), ("b", 1)):  # 袖窿一圈滚边
             out.append(piece("armhole_" + n, armhole(C, hole, u, .012 * k), True, "accent" if over.get("trim") else "top", (2, 2)))

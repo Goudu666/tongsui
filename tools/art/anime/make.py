@@ -271,8 +271,11 @@ def publish(name, out, wear, side=2048):
         im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])   # 四个通道各管一样，不能按透明度混着缩
     im.save(os.path.join(out, name + "_cloth.webp"), quality=93, method=4, exact=True)
     shutil.copy(os.path.join(wear, name + "_wear.glb"), out)
-    for f in "wear.json", "hair_cards.png":
-        shutil.copy(os.path.join(wear, f), out)
+    shutil.copy(os.path.join(wear, "hair_cards.png"), out)
+    p = os.path.join(out, "wear.json")                                     # 只换这个人的颜色，别人的可能还没定稿
+    have = json.load(open(p)) if os.path.exists(p) else {}
+    have[name] = json.load(open(os.path.join(wear, "wear.json")))[name]
+    json.dump(have, open(p, "w"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

@@ -85,7 +85,7 @@ void light() {
 		if (slot == 4 || slot == 9 || slot == 11) {
 			// 皮子、金属：一块硬的反光
 			float s = dot(normalize(LIGHT + VIEW), NORMAL);
-			SPECULAR_LIGHT += lw * (slot == 9 ? vec3(0.55) : mix(ALBEDO, vec3(0.3), 0.25) * 0.75) * step(slot == 9 ? 0.86 : 0.965, s) * sun;
+			SPECULAR_LIGHT += lw * (slot == 9 ? vec3(0.55) : mix(ALBEDO, vec3(0.3), 0.15) * 0.55) * step(slot == 9 ? 0.86 : 0.985, s) * step(cave, 1.5) * sun;
 		}
 	} else {
 		// 路灯、店里的灯：和场景同一套（set_light.gdshaderinc）。几盏灯只取最亮的，不叠

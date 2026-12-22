@@ -48,7 +48,10 @@ def limb(b, n, which="arm"):
 def march(surf, p, d, n=48, reach=0.45):
     t = np.zeros(len(p), np.float32)
     for _ in range(n):
-        t += np.clip(surf(p + d * t[:, None]), -0.02, 0.05) * 0.85
+        q = surf(p + d * t[:, None])
+        t += np.clip(q, -0.02, 0.05) * 0.85
+        if np.abs(q).max() < 5e-4:
+            break
     q = p + d * t[:, None]
     return q.astype(np.float32), (np.abs(surf(q)) < 0.004) & (t < reach)
 
@@ -162,6 +165,8 @@ def jacket(g, surf, slot="top", hem=0.0, kind="top", k=1.0, keep=None, waist=1.0
     if waist:
         rows += [([(84, .33), (64, .285), (46, .31)], 17 * waist, "root", False),
                  ([(98, .27), (124, .235), (146, .275)], 19 * waist, "root", True)]
+    if hem < -0.6:
+        rows += [([(30, .02), (31, hem * .5), (33, hem + .01)], 24, "pipe", False), ([(82, .0), (84, hem * .5), (88, hem + .01)], 30, "pipe", True)]
     if hem < -0.12:
         rows += [([(56, .04), (59, hem * .5), (62, hem + .01)], 26, "pipe", False),
                  ([(126, .08), (130, hem * .5), (134, hem + .01)], 28, "pipe", True),
@@ -213,6 +218,14 @@ def drape(g, surf, slot, top, low, angles, w=14, kind="skirt", k=1.0):
         stroke(g, surf, r, [(a, t), (a * 1.02, (t + low) / 2), (a * 1.05, low)], w * 0.001 * k * (0.7 + 0.5 * ((i * 7) % 5) / 4), slot, kind, "pipe", flip=i % 2 == 0)
 
 
+def pleats(g, surf, slot, n, top, low, w=11, kind="skirt", k=1.0):
+    """百褶裙：每一道褶的背光面，从腰上一个点往下越来越宽。"""
+    r = around(g.b)
+    for i in range(n):
+        a = (i + .5) * 360 / n
+        stroke(g, surf, r, [(a, top), (a, (top + low) / 2), (a, low)], w * 0.001 * k * g.b.H / 1.7, slot, kind, "pipe", flip=True, hard=0.0, base=None)
+
+
 # ---------------------------------------------------------------- 裁片线、明线
 def line(g, surf, wrap, pts, slot="ink", kind="top", w=0.0024, paint=PAINT_LINE, keep=None, shape="even", off=0.0026):
     stroke(g, surf, wrap, pts, w * g.b.H / 1.7, slot, kind, shape, paint, keep=keep, off=off)
@@ -239,7 +252,7 @@ def neck_ring(b, th, y, gap, under=None):
     """脖子外头 gap 米的一圈点。y 是离领窝（neck_p）多高，可以每个角度不一样。"""
     nk = b.neck()
     if under is not None:
-        nk = lambda P, k=nk: np.minimum(k(P), under(P))
+        nk = lambda P, k=nk: np.minimum(k(P), np.maximum(under(P), k(P) - 0.020))      # 最多比脖子宽两厘米，别顺着肩膀摊开
     d = _radial(b, th)
     o = b.neck_p + V(0, 1, 0) * np.broadcast_to(y, th.shape)[:, None].astype(np.float32)
     # 轴跟着脖子往前倾
@@ -249,11 +262,11 @@ def neck_ring(b, th, y, gap, under=None):
     return p + d * np.broadcast_to(gap, th.shape)[:, None].astype(np.float32)
 
 
-def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=0.35, tip=0.16, base=-0.012, kind="spine_neck", thick=0.0045, edge=None, line_=0.9, n=33, spread=0.0, ribs=0, sag=0.28):
+def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=0.35, tip=0.16, point=0.72, base=-0.012, kind="spine_neck", thick=0.0045, edge=None, line_=0.9, n=33, spread=0.0, ribs=0, sag=0.28):
     """翻领：领座贴着脖子立起来，翻折线往外一折，领面顺着衣服面躺下去。
 
     stand 后颈领座多高，front 前头剩几成；fall 领面多宽；gap 离脖子多远（里头穿了几层）；open_ 前头敞多少弧度；
-    tip 领尖往前伸多少弧度；edge 给颜色格就压一道边线。"""
+    tip 领尖往前伸多少弧度；point 领尖那儿的领面是后颈的几成（衬衫的尖领大于 1）；edge 给颜色格就压一道边线。"""
     b = g.b
     s = b.H / 1.7
     stand, fall, gap = stand * s, fall * s, gap * s
@@ -277,8 +290,8 @@ def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=
         rad = unit(p * V(1, 0, 1) - (b.neck_p * V(1, 0, 1)))
         t = V(0, -1, 0) - m * (-m[:, 1:2])
         t = unit(t + rad * 0.15)
-        ds = fall / steps * (0.72 + 0.28 * back)
-        near = np.clip(1 - np.minimum(th - open_, 2 * np.pi - open_ - th) / 0.7, 0, 1)[:, None]
+        near = np.clip(1 - np.minimum(th - open_, 2 * np.pi - open_ - th) / 0.75, 0, 1)[:, None]
+        ds = fall / steps * (0.72 + 0.28 * back + (point - 0.72) * near[:, 0] ** 1.3)
         fwd = np.where(th < np.pi, -1, 1)[:, None] * np.stack([np.cos(th), 0 * th, -np.sin(th)], 1) * near * tip * 0.06 * s / steps
         p = p + t * ds[:, None] + fwd
         dd = U(p)
@@ -313,7 +326,7 @@ def ribbon(g, pts, surf, w, slot, kind, off, paint=0.0):
     g.raw(v, f, nn, slot, kind, 0.0, cav=np.full(len(v), paint, np.float32))
 
 
-def band(g, slot, high=0.018, gap=0.006, base=-0.014, drop=0.35, flare=0.010, ribs=0, thick=0.006, kind="spine_neck", rows=4, line_=0.8, roll=0.0, lean=0.0, n=33, under=None):
+def band(g, slot, high=0.018, gap=0.006, base=-0.014, drop=0.35, flare=0.010, ribs=0, thick=0.006, kind="spine_neck", rows=4, line_=0.8, roll=0.0, lean=0.0, n=33, under=None, edge=None):
     """贴着脖子一圈的领口：圆领、高领、立领。high 从领窝起多高；drop 前头比后头低多少（头半径）；flare 底下往外撇多少；
     roll 大于 0：翻下来一层（高领毛衣），是翻下来那层多宽。"""
     b = g.b
@@ -332,3 +345,5 @@ def band(g, slot, high=0.018, gap=0.006, base=-0.014, drop=0.35, flare=0.010, ri
             y = high * s - roll * s * u - drop * b.hr * fr * 0.45 - 0.001
             out.append(neck_ring(b, th, y, (gap + 0.0085 + 0.0015 * np.sin(u * np.pi)) * s))
     g.sheet(np.array(out, np.float32), slot, kind, thick * s, line_, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(out), 1)) if ribs else None)
+    if edge:
+        ribbon(g, out[-1], lambda P: b.neck()(P) - gap * s, 0.007 * s, edge, kind, thick * s * .5 + 0.0012)

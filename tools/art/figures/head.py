@@ -45,7 +45,7 @@ class Hair:
         out = unit(c - V(0, -.12, -.06)) if up is None else np.tile(unit(up), (rings, 1))
         side = unit(np.cross(tg, out))
         out = unit(np.cross(side, tg))
-        prof = np.where(t < belly, root + (1 - root) * np.sin(t / belly * np.pi / 2), np.cos((t - belly) / (1 - belly) * np.pi / 2) ** (0.85 * sharp))
+        prof = np.where(t < belly, root + (1 - root) * np.sin(t / belly * np.pi / 2), np.maximum(np.cos((t - belly) / (1 - belly) * np.pi / 2), 0) ** (0.85 * sharp))
         prof[-1] = 0.0
         sec = [(-1, 0), (-.55, .85), (0, 1.15), (.55, .85), (1, 0), (0, -.45)]
         M = len(sec)
@@ -183,7 +183,7 @@ def boy_kid(h):
         h.lock([(a * .35, 78, 1.04), (a * .7, 58, 1.17), (a * .95, 32, 1.16), (a * 1.02 - 5, e, 1.11)], .165)
     for s in (1, -1):
         h.lock([(s * 84, 30, 1.04), (s * 88, 8, 1.12), (s * 90, -10, 1.11), (s * 84, -26, 1.07)], .16)
-    h.lock([(180, 84, 1.0), (160, 86, 1.18), (60, 84, 1.38), (30, 70, 1.52)], .075, belly=.3)
+    h.lock([(180, 80, 1.0), (170, 84, 1.14), (100, 86, 1.27), (40, 80, 1.33)], .07, belly=.3)
 
 
 def girl_front(h, side_len=-52, sweep=1.0, kid=False):
@@ -323,13 +323,13 @@ def perm(h, grey=True):
 
 
 def bald_sides(h):
-    """头顶秃了，两边一圈：短，往后梳，一层压一层。"""
-    h.cap(lambda az: float(np.interp(abs(az), [0, 78, 84, 180], [60, 60, -6, -30])), k=1.03)
-    for a in range(80, 182, 14):
-        for s in (1, -1):
-            for e, l in ((26, 0), (8, 8), (-8, 14)):
-                if a > 175 and s < 0:
-                    continue
-                h.over((s * a, e), (s * min(a + 34, 182), e - 20 + l * .3), .17, (1.05, 1.10, 1.10, 1.03), belly=.4)
+    """头顶秃了，两边一圈：短，从鬓角往后梳，一层压一层。"""
+    h.cap(lambda az: float(np.interp(abs(az), [0, 78, 84, 180], [60, 60, -6, -30])), k=1.02)
     for s in (1, -1):
-        h.lock([(s * 74, 20, 1.03), (s * 78, 6, 1.07), (s * 80, -6, 1.06), (s * 80, -16, 1.02)], .10)
+        for i, (e, k) in enumerate(((-14, 1.05), (-2, 1.075), (10, 1.09), (22, 1.09), (34, 1.07))):
+            for j, a in enumerate((78, 104, 130)):
+                a1 = min(a + 58, 183)
+                h.over((s * (a + 4 * (i % 2)), e), (s * a1, e - 9 - 4 * (a1 > 150)), .115, (k - .05, k, k + .005, k - .02), belly=.45, rings=9, tone=.25 + .13 * ((i * 2 + j) % 5))
+        h.lock([(s * 76, 22, 1.03), (s * 78, 6, 1.06), (s * 79, -8, 1.05), (s * 77, -20, 1.01)], .085)
+        for a in (112, 128, 144, 160, 174):
+            h.lock([(s * a, -12, 1.02), (s * a, -24, 1.05), (s * (a + 3), -34, 1.03), (s * (a + 5), -41, 1.0)], .10, tone=.3)

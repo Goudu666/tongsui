@@ -54,11 +54,20 @@ def skin(g, arms=False, legs=False, chest=False, start=0.34):
 
 
 # ---------------------------------------------------------------- 上身
-def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None):
+def inner(g, slot="inner", ease=0.007, top=1.0, bottom=0.14, pat=None, high=False):
+    """外套里头那件。胸口顺着锁骨接到脖子上，不留一道平台；high 是高领（一直包上脖子，外头再套 band），不然按圆领剪开。"""
     b = g.b
     t = b.torso(lambda v: ease)
-    f = lambda P: np.maximum(np.maximum(t(P), P[:, 1] - b.y(top)), b.y(bottom) - P[:, 1])
-    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.03), slot, "torso", 900, 0.006, line=0.7, pat=pat)
+    nk = b.neck()
+    body = lambda P: smin(t(P), nk(P) - 0.0045, 0.028)
+    if high:
+        shut = lambda P: P[:, 1] - b.neck_p[1] - 0.012 * b.H
+    else:
+        hole = neckline(b, 0.20)
+        shut = lambda P: -hole(P)
+    f = lambda P: np.maximum(np.maximum(body(P), shut(P)), b.y(bottom) - P[:, 1])
+    g.add(f, *box(b, b.sh_x + 0.06, b.y(bottom) - 0.02, b.y(top) + 0.10), slot, "torso", 1100, 0.006, line=0.7, pat=pat)
+    b.under = body
     return t
 
 
@@ -67,8 +76,9 @@ def knit(pitch=0.0125):
     return lambda v: 100 + np.arctan2(v[:, 0], v[:, 2] + 0.06) * 0.13 / pitch
 
 
-def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
-    """一件外套的实心体：身子 + 两只袖子。hem 是下摆在躯干上的高度（0 是胯）。"""
+def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030, shut=False):
+    """一件外套的实心体：身子 + 两只袖子。hem 是下摆在躯干上的高度（0 是胯）。
+    shut：扣着穿的衬衫、套头衫，布一直接到脖子根，领子才贴得住（孩子的脖子根靠后，一律接上）。"""
     if keys is None and hem < 0.0:
         # 下摆盖过胯：躯干自己在裆那儿收窄，衣服不收
         p = b.hips
@@ -78,7 +88,7 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
     arms = [b.arm(n, sleeve) for n in "lr"]
     nk = b.neck()
     # 从颈根斜到肩头的一条：肩线是一道直斜坡，不是两个球
-    pads = [cone(V(sg * b.hr * 0.30, b.sh_y + 0.020 * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
+    pads = [cone(V(sg * b.hr * 0.30, b.sh_y + (0.009 if shut and b.girl else 0.020) * b.H, b.sh_z * 1.2), V(sg * b.sh_x * (1.02 + 0.10 * shoulder), b.sh_y - (0.017 - 0.008 * shoulder) * b.H, b.sh_z), 0.022 * b.H, (0.017 + 0.006 * shoulder) * b.H) for sg in (1, -1)]
 
     def f(P):
         d = np.maximum(tor(P), b.y(hem) - P[:, 1])      # 只裁身子，短外套的袖子还是长的
@@ -86,8 +96,7 @@ def jacket_solid(b, ease, hem, sleeve, keys=None, shoulder=0.0, k=0.030):
         d = smin(d, arm, k)
         for q in pads:
             d = smin(d, q(P), 0.035)
-        if b.kid:
-            # 孩子的脖子根往后靠，布要把它包住，不然后颈下面露一块肉
+        if b.kid or shut:
             d = smin(d, np.maximum(nk(P) - 0.007, P[:, 1] - b.neck_p[1] - 0.05 * b.H), 0.018)
         return d
     return f

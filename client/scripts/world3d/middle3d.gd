@@ -337,7 +337,7 @@ func _classroom() -> void:
 	for fx: float in [10.4, 13.0]:
 		cyl("metal_white", Vector3(fx, 2.55, -2.4), 0.012, 0.012, 0.45, 5)
 	for lx: float in [9.6, 13.4]:
-		var l := _class_lamp(Vector3(lx, 2.6, -2.0))
+		var l := _class_lamp(Vector3(lx, 2.6, -1.7))
 		_class_lamps.append(l)
 
 
@@ -382,10 +382,10 @@ func _class_lamp(at: Vector3) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.position = at
 	l.light_color = Color(0.96, 0.98, 1.0)
-	l.omni_range = 5.5
-	l.omni_attenuation = 1.0
-	l.light_energy = 1.05
-	l.set_meta("energy", 1.05)
+	l.omni_range = 9.0
+	l.omni_attenuation = 0.85
+	l.light_energy = 1.6
+	l.set_meta("energy", 1.6)
 	l.set_meta("day", 0.35)
 	l.shadow_enabled = false
 	l.visible = false

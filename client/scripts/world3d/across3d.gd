@@ -614,6 +614,22 @@ func _office_eras(x0: float, x1: float) -> void:
 	bx("granite", x0, x1, 0.0, 4.2, z - 14.0, z - 8.96)
 	bx("wood", x0 + 4.6, x0 + 7.0, 0.0, 1.1, z - 6.5, z - 5.8)
 	bx("chrome", x0 + 4.6, x0 + 7.0, 1.1, 1.14, z - 6.55, z - 5.75)
+	# 大堂里：前台后头一面木格墙、四根长灯、闸机、等人的沙发、绿植、楼层牌
+	bx("wood", x0 + 3.9, x0 + 7.6, 0.0, 3.2, z - 8.7, z - 8.6)
+	for k in 12:
+		bx("wood_light", x0 + 4.0 + k * 0.3, x0 + 4.12 + k * 0.3, 0.0, 3.2, z - 8.6, z - 8.54)
+	for k in 4:
+		bx("lamp", x0 + 0.9 + k * 1.8, x0 + 1.9 + k * 1.8, 3.72, 3.78, z - 4.4, z - 4.2)
+	for k in 4:
+		var tx := x0 + 0.9 + k * 0.62
+		bx("chrome", tx, tx + 0.16, 0.0, 0.95, z - 5.4, z - 4.4)
+		bx("screen", tx + 0.02, tx + 0.14, 0.95, 0.97, z - 4.7, z - 4.45)
+		if k < 3:
+			bx("sign_red", tx + 0.16, tx + 0.5, 0.62, 0.9, z - 4.95, z - 4.92)
+	prop("sofa", Vector3(x0 + 5.6, 0, z - 2.7))
+	prop("monstera", Vector3(x0 + 4.3, 0, z - 2.4), 0.6, 1.15)
+	prop("monstera", Vector3(x1 - 0.7, 0, z - 2.2), 0.0, 1.15)
+	prop("snake_plant", Vector3(x0 + 0.7, 0, z - 2.0))
 	bx("granite", x0 + 1.6, x0 + 6.4, 3.8, 4.2, z - 0.6, z + 1.8)
 	# 上头玻璃幕墙：一层一圈横梁，一格一格的玻璃（每格自己一个随机数，夜里亮不亮）
 	bx("granite", x0, x1, 4.2, h, z - 14.0, z - 1.0)
@@ -631,7 +647,7 @@ func _office_eras(x0: float, x1: float) -> void:
 	_label_in(glass, "国际金融中心", Vector3(x0 + 4.0, 4.425, z + 1.805), 0.0072, Color("#e7c56a"))
 	_commit(glass)
 	# 大堂里一盏（够照满八米深的厅；兼容渲染器一个物件最多吃八盏灯，这一段路灯、小推车已经占了几盏）
-	_add_lamp(Vector3((x0 + x1) / 2.0, 3.0, z - 3.6), Color(1.0, 0.86, 0.66), 8.0, 2.8, 0.45)
+	_add_lamp(Vector3((x0 + x1) / 2.0, 2.6, z - 4.2), Color(1.0, 0.90, 0.74), 12.0, 2.8, 0.45)
 	(lamps[-1][0] as Node3D).reparent(glass, false)
 	_era_nodes.append([glass, 2, 4])
 	# 夜里写字楼的窗多亮一些

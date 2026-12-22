@@ -1586,7 +1586,7 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			var tug := _beat(fmod(t, 2.4), 0.2, 0.5, 0.7, 1.5)
 			_stand(p, home * (0.7 + 0.2 * tug), home, 1.15)
 			_bend(p, -0.16 - 0.08 * tug, 0.0, 0.0, 0.8)
-			_add(p, "neck", Vector3(-0.32, -fd * 0.10, 0.06))
+			_add(p, "neck", Vector3(-0.32 if _fit.is_empty() else -0.18, -fd * 0.10, 0.06))
 			_hand(p, -1.0, _on_chest(Vector3(-(0.13 if stage != "childhood" else 0.215) * H, (0.335 - 0.07 * tug) * H, (0.17 - 0.05 * tug) * H)), Vector3(0.30, 0.85, 0.35), Vector3(0.7, 0.0, 0.5), Vector3(-1.0, -0.4, 0.1), "pinch", "pinch")
 			_hand(p, 1.0, _on_chest(Vector3(0.050 * H, (-0.045 - 0.025 * tug) * H, 0.185 * H)), Vector3(-0.75, 0.10, 0.60), Vector3(-0.3, 0.3, -0.9), Vector3(1.0, -0.8, 0.0), "grip", "hold")
 			p.smile = 0.9

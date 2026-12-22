@@ -196,7 +196,9 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		# 眼皮按「眼裂还剩几成」算，不是几个键各写各的：往下看上眼皮跟着垂，笑起来下眼皮被脸颊顶上来，
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上
 		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.40, 0.0, 1.0) * (1.0 - blink)
-		var wide := clampf(awake + float(a.au5) * 0.9 + 0.12 * rise - 0.5 * tight, 0.0, 1.0) * (1.0 - blink)
+		# 往上看，上眼皮得跟着眼珠提上去（提上睑肌），不然黑眼珠钻进眼皮里，只剩眼白
+		var lift: float = (0.26 + lid.up) / lid.wide * rise
+		var wide := clampf(awake + float(a.au5) * 0.9 * (1.0 - 0.5 * rise) + lift - 0.5 * tight, 0.0, 1.0) * (1.0 - blink)
 		var left: float = 1.0 - lid.down * down - lid.squint * tight - lid.cheek * cheek - lid.up * rise + lid.wide * wide
 		var least: float = SLIT * (1.0 + lid.wide * awake)
 		if left < least:                          # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮

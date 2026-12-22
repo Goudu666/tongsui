@@ -792,8 +792,8 @@ function lifeGot(a: EventGot, b: EventGot): EventGot | null {
 
 function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var ev = lifeFindEvent(c, pe.eventId);
-  if (pe.kind === "mirror") birthMeet(s); // 一起过完头一件事，就算认识了
   var entry = lifeEntry(s, pe.kind, "");
+  if (pe.kind === "mirror") birthMeet(s, entry); // 一起过完头一件事，就算认识了
   var grow = growthCtx(s, c, "event");
   lifeKidBind(s);
   entry.shadow = pe.shadow.slice();

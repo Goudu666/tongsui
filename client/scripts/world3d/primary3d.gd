@@ -65,6 +65,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_classroom()
 	_yard()
 	_front_bed()
+	_living()
 	_background()
 	_commit(self)
 	_era_parts()
@@ -269,11 +270,12 @@ func _school_building() -> void:
 	bx("terrazzo", x0 + 0.3, x1 - 0.3, Y0 - 0.02, Y0, ZB, ZF)
 	bx("concrete", x0, x1, Y0 - 0.06, Y0, ZF - 0.04, ZF + 0.02)
 	# 两头的山墙：一层剖到 ZF，砖的厚度露在剖面上
-	bx("brick", x0, x0 + 0.3, 0.0, top, zb, ZF)
+	# 楼板、二层、左山墙不投影（ns）：不然太阳全挡在外头，教室一天到晚泡在影子里
+	bx(ns("brick"), x0, x0 + 0.3, 0.0, top, zb, ZF)
 	bx("brick", x1 - 0.3, x1, 0.0, top, zb, ZF)
 	# 二楼楼板：剖面上一道水泥、底下刷白的天花
-	bx("concrete", x0, x1, FLOOR_H, FLOOR_H + 0.28, zb, ZF + 0.04)
-	bx("wall_white", x0 + 0.3, x1 - 0.3, FLOOR_H - 0.02, FLOOR_H, ZB, ZF)
+	bx(ns("concrete"), x0, x1, FLOOR_H, FLOOR_H + 0.28, zb, ZF + 0.04)
+	bx(ns("wall_white"), x0 + 0.3, x1 - 0.3, FLOOR_H - 0.02, FLOOR_H, ZB, ZF)
 	# 二层：一排窗，砖墙挖洞
 	var holes: Array = []
 	var n := 5
@@ -283,12 +285,12 @@ func _school_building() -> void:
 		var r := Rect2(wx, FLOOR_H + 0.95, 1.25, 1.5)
 		holes.append(r)
 		_dark_window(wx, FLOOR_H + 0.95, 1.25, 1.5, ZF)
-	wall("brick", x0, x1, FLOOR_H + 0.28, top, ZF, 0.3, holes)
-	bx("brick", x0, x1, FLOOR_H + 0.28, top, zb, ZF - 0.3)
+	wall(ns("brick"), x0, x1, FLOOR_H + 0.28, top, ZF, 0.3, holes)
+	bx(ns("brick"), x0, x1, FLOOR_H + 0.28, top, zb, ZF - 0.3)
 	# 檐口、坡瓦顶（镜头一般拍不到全，拍到一角就够）
-	bx("concrete", x0 - 0.12, x1 + 0.12, top, top + 0.16, zb - 0.12, ZF + 0.14)
+	bx(ns("concrete"), x0 - 0.12, x1 + 0.12, top, top + 0.16, zb - 0.12, ZF + 0.14)
 	var eave := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-26.0)), Vector3((x0 + x1) / 2.0, top + 0.75, ZF - 1.0))
-	Kit.box_into(_tool("tiles"), Vector3(x1 - x0 + 0.5, 0.08, 3.4), eave)
+	Kit.box_into(_tool(ns("tiles")), Vector3(x1 - x0 + 0.5, 0.08, 3.4), eave)
 	# 雨水管：右边山墙前脸，从檐口一直下到地
 	var px := x1 - 0.12
 	tube("metal_white", PackedVector3Array([Vector3(px, top, ZF + 0.12), Vector3(px, top - 0.3, ZF + 0.07), Vector3(px, 0.25, ZF + 0.07), Vector3(px, 0.05, ZF + 0.18)]), 0.045, 6)
@@ -314,11 +316,11 @@ func _classroom() -> void:
 	wall("wall_white", x0, x1, Y0, FLOOR_H, ZB, 0.27, [win_a, win_b])
 	wall("brick", x0 - 0.3, x1 + 0.3, 0.0, FLOOR_H + 0.28, ZB - 0.27, 0.03, [win_a, win_b])
 	# 两侧墙里皮
-	bx("wall_white", x0, x0 + 0.015, Y0, FLOOR_H, ZB, ZF)
+	bx(ns("wall_white"), x0, x0 + 0.015, Y0, FLOOR_H, ZB, ZF)
 	bx("wall_white", x1 - 0.015, x1, Y0, FLOOR_H, ZB, ZF)
 	# 绿墙裙：一圈到窗台下，上沿一道深绿线
 	bx("plaster_green", x0, x1, Y0, 1.12, ZB, ZB + 0.012)
-	bx("plaster_green", x0, x0 + 0.02, Y0, 1.12, ZB, ZF)
+	bx(ns("plaster_green"), x0, x0 + 0.02, Y0, 1.12, ZB, ZF)
 	bx("plaster_green", x1 - 0.02, x1, Y0, 1.12, ZB, ZF)
 	bx("wood_green", x0, x1, 1.1, 1.14, ZB, ZB + 0.02)
 	# 窗：木框刷白、玻璃不装（看得见后院的树），水泥窗台
@@ -416,6 +418,23 @@ func _classroom() -> void:
 	for p in [Vector3(13.2, 2.6, -1.0)]:
 		_add_lamp(p, Color(0.92, 0.97, 1.0), 7.0, 2.0, 0.42)
 		_class_lamps.append(lamps[-1])
+
+
+## 过日子的东西（道具库的件，docs/STAGE3D.md）：门房的花、墙根的垃圾桶、教室的绿植和墙上的相框、花坛里的花
+func _living() -> void:
+	prop("pot_flower", Vector3(3.0, 0.0, -0.42), 0.5)
+	prop("cat_sleep", Vector3(3.6, 0.0, -0.7), 0.4)
+	prop("snake_plant", Vector3(8.55, Y0, ZF - 0.32), 0.3)
+	prop("pothos", Vector3(17.5, Y0 + 1.02, ZB + 0.2), 0.2)
+	prop("trash_bins", Vector3(19.25, 0.0, -3.4), 0.15)
+	prop("crates", Vector3(18.95, 0.0, -1.6), 0.3, 0.8)
+	var blooms := ["bloom_pink", "bloom_gold", "bloom_white", "bloom_violet"]
+	var x := 0.7
+	var i := 0
+	while x < 28.0:
+		prop(blooms[i % 4], Vector3(x, 0.05, 2.36 + 0.1 * (i % 2)), float(i))
+		i += 1
+		x += 0.75 + 0.45 * (i % 3)
 
 
 # ======================================================================

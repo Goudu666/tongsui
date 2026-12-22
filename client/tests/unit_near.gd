@@ -1,8 +1,8 @@
 extends SceneTree
 ## 两个人各住各的单测（不需要服务器）：godot --headless --path client -s res://tests/unit_near.gd
-## 查 world/near.gd：真对门一个字不改；不住一处的，没人认识的人家不画门、别人家的点位不摆、醒在自己床边、「对门」一个不剩。
+## 查 ui/near.gd：真对门一个字不改；不住一处的，没人认识的人家不画门、别人家的点位不摆、醒在自己床边、「对门」一个不剩。
 
-const Near := preload("res://scripts/world/near.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const Scroll := preload("res://scripts/ui/life_scroll.gd")
 
 var fails := 0
@@ -28,7 +28,7 @@ func _init() -> void:
 		check(Near.next_door(abode), "都在老楼是真对门")
 		check(JSON.stringify(same.events) == JSON.stringify(base.events), "真对门：文案不动")
 		check(same.map.spots.any(func(s): return s.id == "bed_mei"), "真对门：对门家照样进得去")
-		check(not same.map.exits.any(func(e): return e.to == "villa"), "真对门：没人认识的小洋楼不画门")
+		check(same.map.exits.any(func(e): return e.to == "villa") == (abode == null), "真对门：没人认识的小洋楼不画门；没投胎随便逛的哪儿都去得了")
 		check(Near.where_line(base, abode) == "河畔里 · 住对门", "卷首照旧")
 
 	# 一个住大杂院，一个住小洋楼

@@ -440,7 +440,8 @@ function playLife(seed) {
         if (plan.walkTo && plan.linger) { P.plan = null; P.wait = 3 * TICK; continue; } // 站一会儿，没事就接着干别的
         if (plan.walkTo) { P.plan = { pass: true, why: plan.why + "-arrived" }; P.wait = 5; continue; }
         // 客户端在按钮上写着做不了的原因（比如过了两趟桥，「路上把这一段花掉了」），真人不会再按：这一段歇着
-        if (!plan.sent && G("worldCanAct")(s, C, r, plan.spot.id, false, MENU && plan.act ? plan.act.id : undefined)) { P.plan = { pass: true, why: plan.why + "-greyed" }; P.did = P.plan.why; continue; }
+        // 按过一回、还想接着按的也先看一眼：点位默认换成了顺手的那件（买早点），做完就是灰的
+        if ((!plan.sent || !ONCE) && G("worldCanAct")(s, C, r, plan.spot.id, false, MENU && plan.act ? plan.act.id : undefined)) { P.plan = { pass: true, why: plan.why + "-greyed" }; P.did = P.plan.why; continue; }
         if (ONCE && plan.sent && !plan.quick) {
           // 一回做完了（did 的序号变了）：看一眼结果、钟拨过去，再按一回；三成的时候换一件事
           if (((a.did && a.did.n) || 0) > plan.didN) { P.plan = rand() < 0.3 ? null : { ...plan, sent: false }; P.wait = Math.round(THINK.once * TICK); continue; }

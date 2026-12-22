@@ -783,7 +783,6 @@ function worldSameThing(s: LifeState, c: Content, a: Actor | null, b: Actor | nu
 /** 搭伴的心情、亲近和那一句话：每种每天只给一次（成长的倍率每次都有）。给了返回日志 */
 function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: boolean): LogEntry | null {
   var w = s.world!;
-  birthMeet(s); // 头一回搭伴也算认识了（birth.ts）
   w.warm = true; // 今天走动过了：亲近不会淡（growth.ts）
   var key = "together:" + act.id;
   if (!act.together || w.done.indexOf(key) >= 0) return null;
@@ -801,6 +800,7 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: bo
   for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
   var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
+  birthMeet(s, entry); // 头一回搭伴也算认识了（birth.ts）
   if (!deferLog) s.log.push(entry); // 演出要先写上共同回忆，再整条写进长卷（Nakama 宿主数组）
   return entry;
 }

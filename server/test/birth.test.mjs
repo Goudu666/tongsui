@@ -107,7 +107,10 @@ function seek(a, b, from = 1) {
     assert.equal(G("worldExit")(s, C, r, ex.id), null);
     assert.equal(sceneOf(s, r), "street");
   }
-  G("birthMeet")(s);
+  const note = {};
+  assert.equal(s.bond.close, 0, "还不认识，没有亲近");
+  G("birthMeet")(s, note);
+  assert.equal(note.meet, true);
   assert.equal(lock("qing", "compound"), null, "认识了就能上门");
   assert.match(lock("qing", "villa"), /没有认识的人/);
   // 对门家的床睡不得；自己那一侧没人投到的屋也不能用
@@ -127,7 +130,10 @@ function seek(a, b, from = 1) {
   assert.equal(here({ where: zone("yard"), requires: {} }, ["mei"]), false);
   assert.equal(here({ where: zone("yard"), requires: {} }, ROLES), false);
   assert.equal(here({ where: zone("yard"), requires: { flags: ["p_apart"] } }, ROLES), false, "还不认识，上不了门");
-  G("birthMeet")(s);
+  const note = {};
+  assert.equal(s.bond.close, 0, "还不认识，没有亲近");
+  G("birthMeet")(s, note);
+  assert.equal(note.meet, true);
   assert.equal(here({ where: zone("yard"), requires: { flags: ["p_apart"] } }, ROLES), true);
   assert.equal(here({ where: zone("building"), requires: {} }, ROLES), false, "楼道里的事只给住老楼的");
   assert.equal(here({ where: zone("street"), requires: {} }, ROLES), true);
@@ -178,6 +184,7 @@ function seek(a, b, from = 1) {
     met.push(first ? first.age : 99);
     ch.push(s.log.filter((e) => e.kind === "mirror").length);
     assert.ok(s.persons.qing.flags.includes("p_known"), "一辈子总会认识");
+    assert.equal(s.log.filter((e) => e.meet).length, 1, "只认识一回");
   }
   met.sort((a, b) => a - b);
   assert.ok(met[met.length >> 1] <= 9, `小时候就该碰上了：头一回在 ${met} 岁`);

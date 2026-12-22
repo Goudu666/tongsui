@@ -85,6 +85,7 @@ function birthSettle(s: LifeState, c: Content, born: boolean) {
     qing: born ? birthTierHome(c, birthFamilyTier(c, s.rolls.qing.familyId)) : BIRTH_OLD_HOME,
     mei: born ? birthTierHome(c, birthFamilyTier(c, s.rolls.mei.familyId)) : BIRTH_OLD_HOME,
   };
+  if (!birthNextDoor(s)) s.bond.close = 0; // 还不认识：住对门的一生下来就有那一点亲近，隔着半座城的没有
 }
 
 /** 两个人一出生就带着的标记。老存档在 lifeRepair 里补。幂等 */
@@ -98,11 +99,12 @@ function birthMark(s: LifeState, c: Content) {
   }
 }
 
-/** 认识了：头一回一起过完一件事，或者头一回搭伴。从此上得了对方家的门 */
-function birthMeet(s: LifeState) {
+/** 认识了：头一回一起过完一件事，或者头一回搭伴。从此上得了对方家的门。entry 是那件事的日志，记一笔 meet，客户端弹一张卡 */
+function birthMeet(s: LifeState, entry: LogEntry) {
   if (!s.persons || lifeHasFlag(s.persons.qing, "p_known")) return;
   lifeAddFlags(s.persons.qing, ["p_known"]);
   lifeAddFlags(s.persons.mei, ["p_known"]);
+  entry.meet = true;
 }
 
 /** 这间屋 role 进不进得去做事：不是自己家的都不行。对方不住这张图，那一户就是不认识的人家 */

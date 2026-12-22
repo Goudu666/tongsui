@@ -61,7 +61,7 @@ void fragment() {
 	v_rough = m.b;
 	v_thin = 1.0 - m.a;
 	v_ao = m.r;
-	ALBEDO = skin_night(col, g_night * 0.45);
+	ALBEDO = skin_night(col, g_night * 0.20);
 	ROUGHNESS = m.b;
 	SPECULAR = 0.0;
 	// 遮蔽带颜色：缝里不是黑的，是血色的

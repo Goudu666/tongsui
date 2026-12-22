@@ -429,7 +429,7 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	else:
 		var cut := ShaderMaterial.new()
 		cut.shader = LINE
-		cut.set_shader_parameter("rim", 0.9)
+		cut.set_shader_parameter("rim", 0.55)
 		cut.set_shader_parameter("body", 1.0 if body else 0.0)
 		cut.set_shader_parameter("col", Vector3(0.62, 0.58, 0.58))
 		o.next_pass = cut

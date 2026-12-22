@@ -28,7 +28,7 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
 const NEAR := 0.42
-const REST := 0.13         ## 松着的脸嘴角也带一点点力，不是耷拉着的
+const REST := 0.07         ## 松着的脸嘴角也带一点点力，不是耷拉着的
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
@@ -179,7 +179,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		var s: String = SIDES[i]
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + _lean * side               # 这半边脸劲儿多大
-		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 3.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
+		var corner := clampf(maxf(float(a.au12) * g, rest * (1.0 + 1.5 * _lean * side)) + 0.6 * hum * side, 0.0, 1.0)
 		var cheek := clampf(float(a.au6) * g, 0.0, 1.0)
 		out["browOuterUp" + s] = clampf(float(a.au2) * (1.0 + 1.6 * _lean * side) + 0.06 * rise, 0.0, 1.0)
 		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek + thought * (0.5 + 2.0 * _lean * side), 0.0, 1.0)

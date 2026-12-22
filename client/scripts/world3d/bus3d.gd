@@ -32,6 +32,7 @@ var _city: Node3D
 var _halt: Node3D
 var _leaves: Array = []   ## [Node3D, 往哪边折]
 var _wheels: Array = []
+var parked := false        ## 烘 2D 底图时停住：一片一片拍，街不能在两片当中往前走
 var _bt := T_STOP + T_UP + 2.4   ## 一进来正开着
 
 
@@ -466,7 +467,7 @@ func _roll(delta: float) -> void:
 
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
-	if _city != null:
+	if _city != null and not parked:
 		_roll(delta)
 
 

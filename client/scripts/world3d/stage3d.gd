@@ -516,7 +516,9 @@ func _apply_time() -> void:
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
-	sun.light_energy = 1.0
+	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
+	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
+	sun.light_energy = 1.0 - 0.36 * early
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
 	fill.visible = false
@@ -536,9 +538,9 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
 	# 天没黑透，店里、家里的灯先亮：五点半前后陆续开，窗户也跟着亮几格
-	var early := smoothstep(1040.0, 1100.0, minute)
+	early = smoothstep(1040.0, 1100.0, minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
-	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.5), 0.0, 1.0)
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_apply_lamps()
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))

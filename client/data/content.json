@@ -1,5 +1,5 @@
 {
- "version": "eadd58e37752",
+ "version": "7c7cb148c006",
  "events": [
   {
    "id": "bd_y_tap",
@@ -91026,7 +91026,8 @@
      ],
      "effects": {
       "self": {
-       "mood": 5
+       "charm": 0.2,
+       "mood": 4
       },
       "other": {},
       "bond": {},

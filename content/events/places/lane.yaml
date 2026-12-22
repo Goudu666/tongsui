@@ -33,7 +33,7 @@
   options:
     - { id: free, text: "让师傅一块儿找平", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: mirror, text: "两面镜子对着照那道沟", tags: [ adventure ], effects: { self: { mood: 6 } } }
-    - { id: hat, text: "剃完，合着戴一顶帽子", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: hat, text: "剃完，合着戴一顶帽子", tags: [ patient ], effects: { self: { charm: 0.2, mood: 4 } } }
   resonance:
     free: { text: "师傅说，剃一个是剃，剃两个也是剃。出门，两个后脑勺一样青。", memory: 一样青的后脑勺, bond: { sync: 5, close: 4 } }
     mirror: { text: "镜子里头还有镜子，一道沟，照出来几十道。", memory: 几十道沟, bond: { sync: 5, close: 3 } }

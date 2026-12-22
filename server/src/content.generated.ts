@@ -91031,7 +91031,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
     ],
     "effects": {
      "self": {
-      "mood": 5
+      "charm": 0.2,
+      "mood": 4
      },
      "other": {},
      "bond": {},
@@ -99591,7 +99592,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "eadd58e37752",
+ "version": "7c7cb148c006",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {

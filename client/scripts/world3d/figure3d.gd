@@ -118,6 +118,7 @@ static func _model(id: String) -> Dictionary:
 		for k: String in ["skin", "normal", "mask"]:
 			m["tex_" + k] = _picture(dir_path.path_join("%s_%s.png" % [id, k]), from_res)
 		m.lut = _picture(dir_path.path_join("skin_lut.png"), from_res)
+		m.hair = _hair_of(id, from_res)
 		scene.free()
 		_models[id] = m
 		return m
@@ -126,6 +127,31 @@ static func _model(id: String) -> Dictionary:
 	scene.free()
 	_models[id] = m
 	return m
+
+
+## 新底模的头发另有一个文件（<名字>_wear.glb，里头那块叫 hair）：发片不蒙皮，以头骨为原点，直接挂在头上。
+## 蒙了皮 Godot 的兼容渲染器会把切线弄丢，顺着发丝走的高光就没了
+static func _hair_of(id: String, from_res: bool) -> Dictionary:
+	var path := dir_path.path_join(id + "_wear.glb")
+	var scene: Node = null
+	if from_res:
+		scene = load(path).instantiate() if ResourceLoader.exists(path) else null
+	elif FileAccess.file_exists(path):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		doc.append_from_file(path, state)
+		scene = doc.generate_scene(state)
+	if scene == null:
+		return {}
+	var got := {}
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if _own_name(str(mi.name), []) == "hair":
+			got.mesh = mi.mesh
+	scene.free()
+	var tones: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir_path.path_join("hair.json")))
+	got.tones = tones.get(id, {})
+	got.cards = _picture(dir_path.path_join("hair_cards.png"), from_res)
+	return got if got.has("mesh") else {}
 
 
 ## glb 里骨头和网格重名（都叫 head）时，引擎会给后一个添上 _2、2 这样的尾巴；这里去掉
@@ -178,6 +204,30 @@ func _assemble_human(m: Dictionary) -> void:
 		if not str(q[0]) in ["head", "skin", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_skel.add_child(mi)
+	if not m.hair.is_empty():
+		_wear_hair(m.hair)
+
+
+func _wear_hair(h: Dictionary) -> void:
+	# 两遍：第一遍实的，写深度；第二遍补上半透明的边
+	var solid := ShaderMaterial.new()
+	solid.shader = load("res://shaders/3d/hair_card.gdshader")
+	var soft := ShaderMaterial.new()
+	soft.shader = load("res://shaders/3d/hair_card_soft.gdshader")
+	solid.next_pass = soft
+	for mat: ShaderMaterial in [solid, soft]:
+		mat.set_shader_parameter("cards", h.cards)
+		for k: String in h.tones:
+			mat.set_shader_parameter(k, _vec(h.tones[k]))
+	var mi := MeshInstance3D.new()
+	mi.name = "hair"
+	mi.mesh = h.mesh
+	mi.material_override = solid
+	mi.basis = (_twist.head as Basis).inverse()       # 关节是掰直的，头发按网格的朝向长
+	mi.extra_cull_margin = 0.4
+	(j.head as Node3D).add_child(mi)
+	hair = Hair.new()
+	hair.mats = [solid, soft]
 
 
 ## 新底模各块网格用什么材质：{网格名: 材质}

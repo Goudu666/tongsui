@@ -6,8 +6,8 @@ render_mode cull_back;
 
 uniform vec3 iris_a = vec3(0.10, 0.05, 0.03);  // 外圈
 uniform vec3 iris_b = vec3(0.42, 0.24, 0.13);  // 瞳孔边
-uniform float iris_r = 0.53;
-uniform float pupil : hint_range(0.2, 0.8) = 0.40;
+uniform float iris_r = 0.50;
+uniform float pupil : hint_range(0.2, 0.8) = 0.34;
 uniform float tear : hint_range(0.0, 1.0) = 0.0;
 uniform float lid = 0.0;                        // 上睑盖下来多少，影子跟着往下
 global uniform float g_night;

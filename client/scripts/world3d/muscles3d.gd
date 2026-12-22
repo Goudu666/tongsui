@@ -18,13 +18,13 @@ const PACE := {
 const BLINK := Vector3(0.075, 0.025, 0.24)
 const EYE_YAW := 0.46      ## 眼珠转到头，左右几弧度
 const EYE_PITCH := 0.34
-## 眼皮的账：各个键推到头，占掉眼裂（上下眼皮的缝）几成。在底模上量的：青年阿蘅眼裂 10.5 毫米、小满 8.5 毫米，
-## 眨眼键推满是 15 到 17 毫米——推到 0.6 就合上了，再多两片眼皮就叠在一起。换底模要重新量
+## 眼皮的账：各个键推到头，占掉眼裂（上下眼皮的缝）几成。在底模上量的：青年阿蘅眼裂 10.4 毫米、小满 8.1 毫米，
+## 眨眼键推满是 15 到 17 毫米——推到 0.5 到 0.6 就合上了，再多两片眼皮就叠在一起。换底模要重新量
 const LID := {"shut": 0.60, "down": 0.45, "squint": 0.43, "cheek": 0.13, "up": 0.15, "wide": 0.50}
 ## 脸在屏幕上只有几十个像素高的时候看不出来的几个键，远了就不写
 const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight", "mouthShrugUpper",
 	"noseSneerLeft", "noseSneerRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookInLeft", "eyeLookInRight", "eyeLookUpLeft", "eyeLookUpRight"]
-const SLIT := 0.34         ## 醒着的时候眼裂最少留几成
+const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
@@ -133,7 +133,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
 	eyes = Vector2(look.x * EYE_YAW, look.y * EYE_PITCH)
-	var down := maxf(0.0, -look.y)
+	var down := maxf(0.0, -look.y) * 0.8      # 上眼皮跟到八成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
 	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)
@@ -155,7 +155,7 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		out["browDown" + s] = clampf(float(a.au4) * g + 0.10 * cheek, 0.0, 1.0)
 		# 眼皮按「眼裂还剩几成」算，不是几个键各写各的：往下看上眼皮跟着垂，笑起来下眼皮被脸颊顶上来，
 		# 先把这些占掉的扣了，剩下的才归眨眼——这样怎么加都不会穿，眨到底也正好合上
-		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.55, 0.0, 1.0) * (1.0 - blink)
+		var tight := clampf(float(a.au7) * 0.75 + cheek * 0.40, 0.0, 1.0) * (1.0 - blink)
 		var wide := clampf(float(a.au5) * 0.9 + 0.12 * rise - 0.5 * tight, 0.0, 1.0) * (1.0 - blink)
 		var left := 1.0 - LID.down * down - LID.squint * tight - LID.cheek * cheek - LID.up * rise + LID.wide * wide
 		if left < SLIT:                           # 醒着的眼睛再眯也留一条缝，少顶一点下眼皮

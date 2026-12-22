@@ -14,7 +14,7 @@ uniform sampler2D lut : filter_linear, repeat_disable;
 uniform bool plain = false;            // 身上的皮肤：没有自己的贴图，用平色
 uniform vec3 tone = vec3(0.95, 0.80, 0.72);
 uniform float bump = 1.0;
-uniform float shrink = 0.007;
+uniform float shrink = 0.013;
 uniform float flush : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 fill = vec3(0.050, 0.034, 0.020);  // 暗面里兜回来的一点暖（皮下散射 + 环境反弹）
 
@@ -28,9 +28,10 @@ varying float v_ao;
 
 void vertex() {
 	NORMAL = normalize(NORMAL);
-	// 投影子的那一趟往里缩几毫米：脸不再给自己投锯齿影，鼻子、下巴落在别处的影还在
+	// 投影子的那一趟，整个人顺着光往后退一厘米：脸不给自己投锯齿影，鼻子、下巴落在远处的影还在
 	if (IN_SHADOW_PASS) {
-		VERTEX -= NORMAL * shrink;
+		vec3 ray = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, -1.0, 0.0)).xyz;
+		VERTEX += ray * shrink;
 	}
 }
 
@@ -79,12 +80,12 @@ void light() {
 	float nl = dot(NORMAL, LIGHT), gl = dot(geo_n, LIGHT);
 	// 三个颜色各看各的法线：红的散得远，看磨平的
 	vec3 nd = vec3(mix(nl, gl, 0.85), mix(nl, gl, 0.45), mix(nl, gl, 0.25));
-	nd = (nd + 0.14) / 1.14;              // 太阳不是一个点，云和墙会把交界再抹开一点
+	nd = (nd + 0.24) / 1.24;              // 太阳不是一个点，云和墙会把交界再抹开一点
 	float cv = clamp(v_curv * 0.7 + 0.30, 0.02, 0.98);
 	vec3 d = vec3(texture(lut, vec2(nd.r * 0.5 + 0.5, cv)).r, texture(lut, vec2(nd.g * 0.5 + 0.5, cv)).g, texture(lut, vec2(nd.b * 0.5 + 0.5, cv)).b);
 	// 影子的边也渗红
 	// 明暗交界自己会暗下去，影子贴图在那儿只会添锯齿：越贴近交界越不看它
-	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.12, 0.5, gl));
+	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * 0.85);
 	vec3 att = pow(vec3(sha), vec3(0.62, 0.95, 1.05));
 	float open = smoothstep(0.1, 0.75, v_ao);
 	DIFFUSE_LIGHT += key * pow(d, vec3(1.30)) * att * mix(0.55, 1.0, open);

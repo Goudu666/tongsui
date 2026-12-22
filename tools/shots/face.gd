@@ -375,6 +375,11 @@ func _world() -> void:
 		await _wait(1.0)
 		await _snap("skills")
 		main._close_modal()
+		main.last_world.skills = {"qing": {"got": ["swim", "brush"], "open": {"learn_abacus": [2, 5, 0], "learn_run": [0, 6, 0], "learn_music_tea": [0, 8, 30], "learn_music": [0, 8, 120]}, "use": {"abacus": ["小升初", -4, "分"]}}}
+		main.info.show_skills()
+		await _wait(1.0)
+		await _snap("skills_open")
+		main._close_modal()
 	if _wants("letter"):
 		main._on_log_entries({"entries": [{"kind": "day", "label": "19 岁 · 春", "text": "这一天过去了。", "gains": {"qing": {"mind": 0.2}, "mei": {}},
 			"spent": {"qing": [{"f": 480, "t": 705, "l": "上课"}], "mei": []},

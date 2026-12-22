@@ -12,6 +12,7 @@ const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const GoalRow := preload("res://scripts/ui/goal_row.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
+const SkillSheet := preload("res://scripts/ui/skill_sheet.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
 
 var m: Node  ## main.gd
@@ -206,53 +207,39 @@ func show_skills() -> void:
 	var my_c := P.role_color(m.my_role)
 	var money := float(_dict(m.last_world.get("money")).get(m.my_role, 0))
 	m._open_modal(m.MODAL_WIDE)
-	var cols: Array = m._columns(m.modal_body, 0.8, 1.6, 56)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
-	left.add_theme_constant_override("separation", 12)
-	right.add_theme_constant_override("separation", 12)
-
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	left.add_child(head)
-	Kit.chip(head, "本事", my_c)
-	var sub: Label = m._label(head, "学到手 %d 样" % page.got.size(), 30, P.INK_SOFT)
-	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if page.got.is_empty():
-		m._label(left, "还没有哪样是学到手的。", P.FS_BODY, P.INK_MID)
-		m._label(left, "右边是眼下学得了的：走到那个地方，点开菜单就是。", P.FS_LABEL, P.INK_SOFT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for g in page.got:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		left.add_child(row)
-		var gn: Label = m._label(row, str(g.name), P.FS_H, P.INK)
-		gn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		gn.autowrap_mode = TextServer.AUTOWRAP_OFF
-		var can: Label = m._label(row, str(g.can), P.FS_CAPTION, P.INK_SOFT)
-		can.size_flags_vertical = Control.SIZE_SHRINK_END
-	if not page.later.is_empty():
-		Kit.rule(left, Color(P.INK, 0.25))
-		m._label(left, "再大一些", P.FS_LABEL, P.INK_SOFT)
-		for l in (page.later as Array).slice(0, 5):
-			m._label(left, "%d 岁起　%s · %s" % [int(l.age), str(l.name), str(l.where)], P.FS_LABEL, P.INK_MID)
+	head.add_theme_constant_override("separation", 22)
+	m.modal_body.add_child(head)
+	Kit.title(head, "本事", 72, my_c)
+	var sub: Label = m._label(head, "学到手 %d 样" % page.got.size() if not page.got.is_empty() else "还没有哪样是学到手的", P.FS_LABEL, P.INK_SOFT)
+	sub.size_flags_vertical = Control.SIZE_SHRINK_END
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	m._label(right, "眼下学得了的" if not page.open.is_empty() else "眼下没有学得了的", P.FS_LABEL, P.INK_SOFT)
-	for o in (page.open as Array).slice(0, 7):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		right.add_child(row)
-		var name: Label = m._label(row, str(o.name), P.FS_BODY, P.INK)
-		name.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		name.custom_minimum_size.x = 210
-		var how: String = m.skills_how(o, money)
-		var mid := VBoxContainer.new()
-		mid.add_theme_constant_override("separation", 0)
-		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(mid)
-		m._label(mid, "%s · %s" % [str(o.where), str(o.label)], P.FS_LABEL, P.INK)
-		m._label(mid, how + (" · 学成" + str(o.use) if str(o.use) != "" else ""), P.FS_CAPTION, my_c if float(o.n) > 0.0 else P.INK_SOFT)
-	if page.open.size() > 7:
-		m._label(right, "还有 %d 样，走到地方点开菜单看" % (page.open.size() - 7), P.FS_CAPTION, P.INK_SOFT)
+	# 上头是听课票：走到那个地方，点开菜单就能学
+	m._label(m.modal_body, "眼下学得了的，走到那儿点开菜单就是" if not page.open.is_empty() else "眼下没有学得了的", P.FS_LABEL, P.INK_SOFT)
+	if not page.open.is_empty():
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 16)
+		grid.add_theme_constant_override("v_separation", 14)
+		m.modal_body.add_child(grid)
+		for o in page.open:
+			grid.add_child(SkillSheet.Ticket.new(o, m.skills_how(o, money), my_c))
+		for i in maxi(0, 3 - page.open.size()):  # 只有一两张也别拉满一整行
+			var none := Control.new()
+			none.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(none)
+
+	# 底下一排章：学到手的盖实了，再大些才学得了的只有一圈虚线
+	if not page.got.is_empty() or not page.later.is_empty():
+		Kit.rule(m.modal_body, Color(P.INK, 0.25))
+		var stamps := HFlowContainer.new()
+		stamps.add_theme_constant_override("h_separation", 8)
+		stamps.add_theme_constant_override("v_separation", 14)
+		m.modal_body.add_child(stamps)
+		for g in page.got:
+			stamps.add_child(SkillSheet.Stamp.new(g, my_c, true))
+		for l in page.later:
+			stamps.add_child(SkillSheet.Stamp.new(l, my_c, false))
 	m._primary(m.modal_body, "接着过", m._close_modal)
 	m._gap(m.modal_body, 4)

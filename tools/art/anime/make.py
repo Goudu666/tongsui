@@ -83,18 +83,29 @@ def make(name, out, wear=None, size=2048):
     for e in "_l", "_r":
         J["eye" + e] = face(at["eye" + e][None] * 1.0)[0] * s + move
     chin = f.v[f.tag == 0][:, 1].min()
-    # 脖子往下贴到身子上：越靠近下边越贴，最后一圈就躺在身子的皮里
+    # 脖子往下贴到身子上：离底边越近越贴，最后一圈就躺在身子的皮里
     on = np.where(f.tag == 3)[0]
-    lo = f.v[on, 1].min()
+    ed = np.sort(np.concatenate([f.t[:, [0, 1]], f.t[:, [1, 2]], f.t[:, [2, 0]]]), 1)
+    ed, cnt = np.unique(ed, axis=0, return_counts=True)
+    hem = np.unique(ed[cnt == 1])
+    hem = hem[(f.tag[hem] == 3)]
+    hem = hem[np.linalg.norm(f.v[hem][:, None] - f.v[f.tag != 3][None], axis=2).min(1) > 1e-4]   # 和下巴、后脑相接的那圈不算
+    from scipy.spatial import cKDTree
+    d = cKDTree(f.v[hem]).query(f.v[on])[0]
     q, tri, bary = nearest(f.v[on], bp, bt)
-    d = (f.v[on, 1] - lo) - np.interp(f.v[on, 2], [band[:, 2].min(), band[:, 2].max()], [0, .022])   # 前高后低，和底边平行
-    g = 1 - soft(.004, .034, d)
+    g = (1 - soft(.003, .030, d)) * soft(0, .016, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])   # 挨着下巴、后脑的那圈不动，不然裂开
     nn = (bn[bt[tri]] * bary[:, :, None]).sum(1)
-    f.v[on] += (q + nn * .0002 - f.v[on]) * g[:, None]
+    f.v[on] += (q + nn * (.0004 - .0012 * (d < 1e-6))[:, None] - f.v[on]) * g[:, None]
     f.n[on] = f.n[on] * (1 - g[:, None]) + nn * g[:, None]
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
-    # 身子的脖子被头这边盖住的一截去掉
-    gone = (bp[bt][:, :, 1].min(1) > np.interp(bp[bt][:, :, 2].mean(1), [band[:, 2].min(), band[:, 2].max()], [lo + .012, lo + .034])) & (np.abs(bp[bt][:, :, 0]).max(1) < .09)
+    # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
+    mid = f.v[hem].mean(0)
+    ang = lambda p: np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2])
+    o = np.argsort(ang(f.v[hem]))
+    ha, hy = ang(f.v[hem])[o], f.v[hem][o, 1]
+    c3 = bp[bt]
+    line = np.interp(ang(c3.reshape(-1, 3)), np.r_[ha - 2 * np.pi, ha, ha + 2 * np.pi], np.r_[hy, hy, hy]).reshape(-1, 3)
+    gone = (c3[:, :, 1] > line + .006).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
     bt[gone] = 0                                      # 压成一点，不删：衣服那边的 hide.json 按三角的号认皮肤，次序不能动
     keep = np.ones(len(bt), bool)
     if wear and os.path.exists(os.path.join(wear, name + "_hide.json")):

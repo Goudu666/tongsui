@@ -73,6 +73,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_quiet_shadows(self)
 	_update_legacy_vis()
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(11.1, 0.03, -2.42), 0.0, 0.9]])
+	_props_in(["winter"], [["pots_winter", Vector3(11.1, 0.03, -2.42), 0.0, 0.9]])
 	set_season(season)
 
 
@@ -297,7 +299,6 @@ func _flat_room() -> void:
 	prop("monstera", Vector3(10.3, 0.03, -2.3))
 	prop("snake_plant", Vector3(11.95, 0.03, -2.3))
 	prop("laundry_rack", Vector3(11.12, 0.03, -1.75), 0.0, 0.95)
-	prop("pots_row", Vector3(11.1, 0.03, -2.42), 0.0, 0.9)
 	# 小绿水壶
 	cyl("sage_cloth", Vector3(11.02, 0.03, -2.18), 0.085, 0.07, 0.18, 8)
 	tube("sage_cloth", PackedVector3Array([Vector3(11.09, 0.1, -2.18), Vector3(11.22, 0.22, -2.18)]), 0.014, 5)

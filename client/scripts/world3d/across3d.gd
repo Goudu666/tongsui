@@ -60,6 +60,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	for mi in find_children("vitrine", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_look(look)
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(19.4, 0, -1.2), 0.0, 1.2]])
+	_props_in(["winter"], [["pots_winter", Vector3(19.4, 0, -1.2), 0.0, 1.2], ["snow_heap", Vector3(12.4, 0, -0.95)], ["snow_bank", Vector3(25.2, 0, -0.95)], ["snow_heap", Vector3(41.9, 0, -0.95), 0.0, 0.8]], [[13.0, 24.0, 1.0]])
 	set_season(season)
 
 
@@ -72,7 +74,6 @@ func _props() -> void:
 	prop("trash_bins", Vector3(10.6, 0, -1.2))
 	prop("bicycle", Vector3(12.0, 0, -1.1), 0.05)
 	prop("scooter", Vector3(16.3, 0, -1.0))
-	prop("pots_row", Vector3(19.4, 0, -1.2), 0.0, 1.2)
 	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
 	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
 	prop("vending", Vector3(29.0, 0, -1.2))

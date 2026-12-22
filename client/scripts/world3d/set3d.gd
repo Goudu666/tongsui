@@ -825,6 +825,37 @@ func _tufts(x0: float, x1: float, z0: float, z1: float, n: int, h := 0.16, y := 
 			_tri(st, foot + Vector3(-w, 0, 0), tip, foot + Vector3(w, 0, 0), Vector3.UP, Color(t, t, t * 0.94))
 
 
+## 只有某几季才有的一批道具：items = [[名字, 位置, 朝向, 大小], …]，后两样可以不写。在 set_season 之前调，别夹在 _begin / _commit 中间
+func _props_in(seasons: Array, items: Array, prints: Array = []) -> void:
+	var nd := Node3D.new()
+	nd.name = "props_" + str(seasons[0])
+	add_child(nd)
+	_begin()
+	for it: Array in items:
+		prop(str(it[0]), it[1], float(it[2]) if it.size() > 2 else 0.0, float(it[3]) if it.size() > 3 else 1.0)
+	for p: Array in prints:
+		_snow_prints(float(p[0]), float(p[1]), float(p[2]))
+	_commit(nd, false)
+	_by_season.append([nd, seasons])
+
+
+## 雪地上一行脚印，从 x0 走到 x1。法线朝镜头：朝上的面会被积雪盖白
+func _snow_prints(x0: float, x1: float, z: float, y := 0.014) -> void:
+	var st := _tool("mark")
+	var n := int(absf(x1 - x0) / 0.36)
+	var dir := signf(x1 - x0)
+	for i in n:
+		var c := Vector3(x0 + dir * i * 0.36, y, z + (0.075 if i % 2 else -0.075) + sin(i * 0.31) * 0.1)
+		for part: Array in [[0.045, 0.085, 0.042], [-0.085, 0.045, 0.034]]:  # 前掌、后跟
+			var m := c + Vector3(dir * float(part[0]), 0, 0)
+			var rim := PackedVector3Array()
+			for k in 8:
+				var a := TAU * k / 8
+				rim.append(m + Vector3(cos(a) * float(part[1]), 0, sin(a) * float(part[2])))
+			for k in 8:
+				_tri(st, m, rim[k], rim[(k + 1) % 8], Vector3.BACK, Color("#8fa3c4"))
+
+
 ## 贴在地上的一块不规则的色（土坑、湿印子、掉的叶子底下那滩）：y 要比地面高一点点
 func _patch(at: Vector3, rx: float, rz: float, col: Color, seg := 14, rough := 0.22, key := "mark") -> void:
 	var st := _tool(key)
@@ -928,7 +959,12 @@ func set_look(p_look: String) -> void:
 
 
 
+var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
+
+
 func set_season(season: String) -> void:
+	for g: Array in _by_season:
+		(g[0] as Node3D).visible = season in (g[1] as Array)
 	# 场景比人低一档饱和：叶子的暗面靠墨绿，亮面是一块平的
 	var cols := {
 		"spring": [Color("#3f6b58"), Color("#9db368")],

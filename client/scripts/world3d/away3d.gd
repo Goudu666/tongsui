@@ -51,8 +51,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_viaduct_and_train()
 	_tower_crane()
 	_market_steam()
-	_seasonal_props()
+	_season_props()
 	set_look(look)
+	_props_in(["winter"], [["snow_heap", Vector3(12.6, 0, -0.95), 0.0, 0.8], ["snow_bank", Vector3(33.0, 0, -0.95), 0.0, 0.85]])
 	set_season(season)
 
 
@@ -819,7 +820,7 @@ func _tower_crane() -> void:
 	_beacons.append([tip_beacon, 0.8])
 
 
-func _seasonal_props() -> void:
+func _season_props() -> void:
 	# 保留原有花坛小花（春/夏/秋）
 	var fl := Node3D.new()
 	add_child(fl)

@@ -42,8 +42,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_era_props()
 	_lake_water()
 	_boats_build()
-	_seasonal_props()
+	_season_props()
 	set_look(look)
+	_props_in(["winter"], [["snowman", Vector3(17.6, 0, -1.25), -0.2, 1.05], ["snow_heap", Vector3(4.2, 0, -1.2), 0.0, 0.9], ["snow_bank", Vector3(29.0, 0, -1.2)]], [[2.0, 16.6, 1.0], [27.0, 18.6, 0.85]])
 	set_season(season)
 
 
@@ -571,7 +572,7 @@ func _boats_build() -> void:
 # 四季景物（春花坛与风筝、夏荷花、秋落叶与菊花）
 # ======================================================================
 
-func _seasonal_props() -> void:
+func _season_props() -> void:
 	# 春天：天上飘着两只风筝（放风筝的 kite_old = 25.8）
 	var kite_grp := Node3D.new()
 	add_child(kite_grp)

@@ -76,6 +76,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_era_bits()
 	_dynamic_parts()
 	set_look(look)
+	_props_in(["winter"], [["snowman", Vector3(22.3, 0, -3.3), 0.1], ["snow_heap", Vector3(3.4, 0, -1.0), 0.0, 0.85]])
 	set_season(season)
 
 

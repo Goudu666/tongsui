@@ -836,6 +836,7 @@ func _process(delta: float) -> void:
 		_:
 			dock.show_spot_action()
 			dock.set_slot_btn()
+			dock.place_slot_btn()
 
 
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
@@ -1421,7 +1422,7 @@ func _refresh_partner() -> void:
 	var edge := c + d * k
 	# 别钻到行动按钮底下
 	var corner_x := slot_btn.position.x if slot_btn.visible else action_btn.position.x
-	if action_btn.visible and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
+	if (action_btn.visible or slot_btn.visible) and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": tag}
 	if said != "":

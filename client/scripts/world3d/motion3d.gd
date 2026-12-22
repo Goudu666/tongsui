@@ -1052,7 +1052,7 @@ func _walk_age(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 					_add(p, "sh_" + n, Vector3(0, 0, sg * 0.10))
 			else:
 				var hip: float = _spec.hip_half
-				_hand(p, 1.0, _on_chest(Vector3(hip * 0.30, float(_spec.torso) * 0.14, hip * 0.92)), Vector3(-0.75, 0.62, 0.1), Vector3(0.1, 0.0, -1.0), Vector3(1.0, -0.9, 0.0), "grip", "fist")
+				_hand(p, 1.0, _on_chest(Vector3(hip * 0.02, float(_spec.torso) * 0.17, hip * 0.96)), Vector3(-0.75, 0.62, 0.1), Vector3(0.1, 0.0, -1.0), Vector3(1.0, -0.9, 0.0), "grip", "fist")
 				_add(p, "chest", Vector3(-0.04, 0, roll * 0.6))
 				p.grip_r = "fist"
 			p.smile = 0.50 + 0.30 * head

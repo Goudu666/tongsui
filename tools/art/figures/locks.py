@@ -317,29 +317,37 @@ def _curl(h, sg, long):
 
 
 def mantle(h, length=1.0):
-    """披发：肩头一条连着的大色面，外层几绺飘出轮廓，发尾不齐。"""
+    """披发：里层一条连着的大色面垫底，外层宽窄相间的发束，梢头分成几簇，簇和簇之间留出缝，最后飘出几根。"""
+    def fall(phi, sg, k, ln, push, w, tone, wide=.62, flat=.27):
+        p, o = [], []
+        for i in range(12):
+            t = i / 11
+            u = sph(.11 + 1.48 * t, phi - sg * .24 * (1 - t))
+            p.append(u * (1.018 + push + (.13 + .04 * np.cos(k * 2.0)) * np.sin(np.pi * t * .66)))
+            o.append(u)
+        p0 = p[-1]
+        z = min(p0[2], -.80)
+        # 每三束往同一处收：梢头成簇
+        g = sg * (1.45 + .62 * np.floor((abs(phi) - 1.30) / .62)) + sg * .2
+        cx = np.sin(g) * 1.02
+        c1 = V(p0[0], -1.3 * length, p0[2] - .17)
+        c2 = V(p0[0] * (1.45 + .16 * np.sin(3.64 * k)), -ln * .72, z * (1.42 + .16 * np.cos(2.9 * k)))
+        c3 = V(p0[0] * .45 + cx * .75 + .10 * np.sin(k * 5.1), -ln, z * (1.20 + .20 * np.sin(k * 3.47)))
+        for q in np.arange(1, 18) / 17:
+            b = bez(p0, c1, c2, c3, [q])[0]
+            b[0] += .13 * np.sin(q * 2 * np.pi) * np.sin(phi * 3.2)
+            p.append(b)
+            o.append(V(np.sin(phi), 0, np.cos(phi) - .38 * q))
+        _relax(p, o, 9, 15)
+        h.lock(np.array(p) * h.r + DROP, o, h.r[0] * w, h.r[0] * w * flat, tone, wide)
     for sg in (-1, 1):
-        for k in range(10):
-            phi = sg * (1.32 + .20 * k + (.30 if sg < 0 else 0) * (1 - k / 9))
-            p, o = [], []
-            for i in range(12):
-                t = i / 11
-                u = sph(.11 + 1.48 * t, phi - sg * .24 * (1 - t))
-                p.append(u * (1.018 + (.13 + .04 * np.cos(k * 2.0)) * np.sin(np.pi * t * .66)))
-                o.append(u)
-            p0 = p[-1]
-            ln = (2.68 + .60 * k / 9 + .31 * np.sin(k * 3.93 + sg)) * length
-            z = min(p0[2], -.80)
-            c1 = V(p0[0], -1.3 * length, p0[2] - .17)
-            c2 = V(p0[0] * (1.45 + .20 * np.sin(3.64 * k)), -ln * .72, z * (1.45 + .20 * np.cos(2.9 * k)))
-            c3 = V(p0[0] * (1.10 + .17 * np.sin(2.42 * k + sg)) + .22 * np.sin(phi * 5), -ln, z * (1.22 + .28 * np.sin(k * 3.47)))
-            for q in np.arange(1, 18) / 17:
-                b = bez(p0, c1, c2, c3, [q])[0]
-                b[0] += .13 * np.sin(q * 2 * np.pi) * np.sin(phi * 3.2)
-                p.append(b)
-                o.append(V(np.sin(phi), 0, np.cos(phi) - .38 * q))
-            _relax(p, o, 9, 15)
-            h.lock(np.array(p) * h.r + DROP, o, h.r[0] * (.27 if k else .13), h.r[0] * .075, .45 + .19 * np.cos(k * 3.78), .67)
+        for k in range(6):
+            fall(sg * (1.45 + .30 * k), sg, k, (2.45 + .35 * k / 5) * length, -.045, .30, .12)
+        for k in range(14):
+            phi = sg * (1.30 + .137 * k + (.22 if sg < 0 else 0) * (1 - k / 13))
+            fall(phi, sg, k, (2.62 + .55 * k / 13 + .42 * np.sin(k * 3.93 + sg)) * length, .012 * (k % 2), (.19, .12, .16, .10)[k % 4], .50 + .22 * np.cos(k * 2.3 + sg))
+        for k in range(4):
+            fall(sg * (1.40 + .46 * k), sg, k + 20, (2.9 + .5 * np.sin(k * 2.1)) * length, .045, .030, .72)
 
 
 def tied(h, to):
@@ -356,6 +364,15 @@ def tied(h, to):
                 p.append(u * (1.07 + .025 * np.sin(3.0 * k) * np.sin(np.pi * t) - .09 * (1 - ss(0, .22, t))))
                 o.append(u)
             h.lock(np.array(p) * h.r + DROP, o, h.r[0] * .165, h.r[0] * .042, .40 + .22 * np.sin(k * 2.7), .55, root=.12)
+        # 头顶后面那一片，一直盖到扎头的地方，不露底
+        for k in range(6):
+            phi = 1.36 + .30 * k
+            p, o = [], []
+            for t in np.linspace(0, 1, 16):
+                u = sph(.16 + (to - .16) * t, (phi + (3.09 - phi) * ss(.1, 1, t)) * sg)
+                p.append(u * (1.085 + .02 * np.sin(np.pi * t) + .006 * (k % 2)))
+                o.append(u)
+            h.lock(np.array(p) * h.r + DROP, o, h.r[0] * .17, h.r[0] * .04, .42 + .2 * np.sin(k * 2.1 + sg), .45, root=.35)
         # 后颈：发根压平了贴着头皮往上走，发际线是一条弯的 W，不是一排朝下的尖
         for i in range(7):
             az = 92 + 14.2 * i

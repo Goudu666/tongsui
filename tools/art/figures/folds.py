@@ -138,8 +138,8 @@ def sleeve(g, surf, slot="top", kind="top", k=1.0, long=True, keep=None):
     b = g.b
     for n, sg in (("l", 1), ("r", -1)):
         w = limb(b, n)
-        rows = [([(-42, .16), (-6, .36), (22, .62)], 20, "root", False),
-                ([(-140, .14), (176, .36), (150, .66)], 22, "root", True),
+        rows = [([(-22, .22), (10, .42), (36, .70)], 20, "root", False),
+                ([(-162, .20), (172, .42), (146, .72)], 22, "root", True),
                 ([(-20, .13), (24, .22), (58, .38)], 13, "root", True)]
         if long:
             rows += [([(-66, .97), (-14, .95), (38, .80)], 32, "root", True),
@@ -158,7 +158,7 @@ def jacket(g, surf, slot="top", hem=0.0, kind="top", k=1.0, keep=None, waist=1.0
     """上衣：腋下往胸口、往腰拉的褶，腰上挤出来的褶，盖过胯的下摆挂下来的管状褶，后背两道。"""
     k = k * g.b.H / 1.7
     w = around(g.b)
-    rows = [([(70, .72), (54, .655), (40, .655)], 22, "root", False),
+    rows = [([(62, .70), (48, .64), (34, .645)], 22, "root", False),
             ([(78, .60), (68, .47), (54, .38)], 20, "root", True),
             ([(112, .74), (132, .655), (150, .645)], 26, "root", True),
             ([(104, .58), (118, .46), (136, .40)], 22, "root", False)]
@@ -266,7 +266,7 @@ def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=
     """翻领：领座贴着脖子立起来，翻折线往外一折，领面顺着衣服面躺下去。
 
     stand 后颈领座多高，front 前头剩几成；fall 领面多宽；gap 离脖子多远（里头穿了几层）；open_ 前头敞多少弧度；
-    tip 领尖往前伸多少弧度；point 领尖那儿的领面是后颈的几成（衬衫的尖领大于 1）；edge 给颜色格就压一道边线。"""
+    tip 领尖往前伸多少弧度；point 领尖那儿的领面是后颈的几成（衬衫的尖领大于 1）；edge 给颜色格就压一道边线，给 shade 就压一道本色的暗线（白衬衫的领子全靠它看出边）。"""
     b = g.b
     s = b.H / 1.7
     stand, fall, gap = stand * s, fall * s, gap * s
@@ -303,7 +303,7 @@ def collar(g, solid, slot, stand=0.026, fall=0.046, gap=0.008, open_=0.9, front=
     g.sheet(pts, slot, kind, thick * s, line_, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)) if ribs else None)
     if edge:
         rim = np.vstack([pts[4:, 0], pts[-1, 1:-1], pts[4:, -1][::-1]])
-        ribbon(g, rim, U, 0.0022 * s, edge, kind, 0.0085)
+        ribbon(g, rim, U, 0.0022 * s, slot if edge == "shade" else edge, kind, 0.0085, PAINT_DARK if edge == "shade" else 0.0)
     return U
 
 

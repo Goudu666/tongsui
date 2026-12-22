@@ -1,30 +1,30 @@
 """每个人的脸和身子的参数。名字都是底模形变的名字（MakeHuman 的叫法），旁边注了它对应的解剖说法。"""
 YOUNG = {
-    "mei_young": dict(sex="female", age="young", height=1.66, weight="averageweight", muscle=0.6, slim=0.35, canon=dict(zyg=133, w_sub=.925, w_sto=.80, w_chin=.65, w_tip=.51, sub=45, sto=62, chin=92, alar=30, mouth=1.0, lip=.84, eye_w=32.5, ic=30.5, eye_h=1.35, ball=1.72, out=1.0), skin="#F4D3C4", iris=("#120A08", "#4A2C1C"), lips="#D9777A", brow_color="#3A2219", brow=dict(gap=.0155, arch=.0003, tail=.0120, thick=.0044, count=520, len=.0060, w=.00026, under=.55), face={
-        "head/head-oval": .6, "head/head-scale-horiz-decr": .45, "head/head-scale-vert-decr": .2, "unit/eyeBlinkLeft": .20, "unit/eyeBlinkRight": .20, "unit/mouthSmileLeft": .16, "unit/mouthSmileRight": .16,
+    "mei_young": dict(sex="female", age="young", height=1.66, weight="averageweight", muscle=0.45, slim=0.6, ideal=.3, figure=dict(shoulder=.10, chest=.10, head=1.125, neck=.10, hands=.08), canon=dict(zyg=133, w_sub=.92, w_sto=.815, w_chin=.68, w_tip=.52, sub=45, sto=62, chin=92, alar=30, mouth=1.0, lip=.84, eye_w=32.5, ic=30, eye_h=1.40, nose_z=2.0, mouth_z=-2.2, chin_z=1.2, ball=1.62, out=-.6), skin="#F4D3C4", iris=("#120A08", "#4A2C1C"), lips="#D9777A", brow_color="#3A2219", brow=dict(gap=.0155, arch=.0003, tail=.0120, thick=.0044, count=520, len=.0060, w=.00026, under=.55), face={
+        "head/head-oval": .6, "head/head-scale-horiz-decr": .45, "head/head-scale-vert-decr": .2, "unit/eyeBlinkLeft": .13, "unit/eyeBlinkRight": .13, "unit/mouthSmileLeft": .16, "unit/mouthSmileRight": .16,
         # 眼裂：高度、外眦上扬、眼距；上睑沟由 eyefold 管
-        "eyes/*-eye-scale-incr": .35, "eyes/*-eye-height2-incr": .12, "eyes/*-eye-height1-incr": .1, "eyes/*-eye-height3-incr": .2, "eyes/*-eye-corner2-up": .5, "eyes/*-eye-bag-decr": .3,
+        "eyes/*-eye-scale-incr": .35, "eyes/*-eye-height2-incr": .12, "eyes/*-eye-height1-incr": .1, "eyes/*-eye-height3-incr": .2, "eyes/*-eye-corner2-up": .5, "eyes/*-eye-bag-decr": .1, "eyebrows/eyebrows-trans-backward": .45,
         # 鼻根、鼻背、鼻翼、鼻尖
-        "nose/nose-width1-decr": .35, "nose/nose-width2-decr": .6, "nose/nose-width3-decr": .9, "nose/nose-point-width-decr": .7, "nose/nose-greek-incr": .5, "nose/nose-scale-vert-decr": .3, "nose/nose-point-up": .25, "nose/nose-flaring-decr": .5, "nose/nose-volume-decr": .2, 
+        "nose/nose-width1-decr": .35, "nose/nose-width2-decr": .6, "nose/nose-width3-decr": .9, "nose/nose-point-width-decr": .7, "nose/nose-greek-incr": .12, "nose/nose-scale-vert-decr": .3, "nose/nose-point-up": .25, "nose/nose-flaring-decr": .5, "nose/nose-volume-decr": .2, 
         # 丘比特弓、唇珠、口角
         "mouth/mouth-scale-horiz-decr": .45, "mouth/mouth-scale-vert-decr": .35, "mouth/mouth-cupidsbow-incr": .5, "mouth/mouth-angles-up": .4, "mouth/mouth-trans-up": .25, "mouth/mouth-upperlip-middle-down": .15,
         # 下颌角、颏点
         "chin/chin-width-decr": .6, "chin/chin-bones-decr": .45, "chin/chin-prominent-incr": .3, "chin/chin-height-decr": .3, "cheek/*-cheek-volume-incr": .0, "head/head-round": .15, "cheek/*-cheek-bones-decr": .2,
         "neck/neck-scale-horiz-decr": .3, "neck/measure-neck-height-decr": .4, "ears/*-ear-scale-decr": .3, "ears/*-ear-wing-decr": .5}),
-    "qing_young": dict(sex="male", age="young", height=1.76, weight="averageweight", muscle=0.35, slim=0.5, canon=dict(zyg=138, w_sub=.935, w_sto=.785, w_chin=.65, w_tip=.53, sub=49, sto=68, chin=104, alar=34, mouth=1.0, lip=.92, eye_w=32.5, ic=32, eye_h=1.3, ball=1.72, out=0.8), skin="#EAC3AA", iris=("#0E0807", "#3E2518"), lips="#C27A72", brow_color="#1E1311", brow=dict(gap=.0148, arch=.0002, tail=.0130, thick=.0064, count=760, len=.0070, w=.00030, under=.7), face={
-        "head/head-oval": .35, "head/head-scale-horiz-decr": .35, "head/head-scale-vert-decr": .15, "unit/eyeBlinkLeft": .13, "unit/eyeBlinkRight": .13, "unit/mouthSmileLeft": .16, "unit/mouthSmileRight": .16,
+    "qing_young": dict(sex="male", age="young", height=1.76, weight="averageweight", muscle=0.35, slim=0.75, ideal=.1, figure=dict(shoulder=.10, chest=.10, head=1.12, neck=.10, hands=.08), canon=dict(zyg=138, w_sub=.93, w_sto=.83, w_chin=.70, w_tip=.54, sub=49, sto=68, chin=104, alar=34, mouth=1.0, lip=.92, eye_w=32.5, ic=31, eye_h=1.32, nose_z=1.5, mouth_z=-4.0, chin_z=.8, ball=1.62, out=-.6), skin="#EAC3AA", iris=("#0E0807", "#3E2518"), lips="#C27A72", brow_color="#1E1311", brow=dict(gap=.0140, arch=.0010, tail=.0130, thick=.0064, count=760, len=.0070, w=.00030, under=.7), face={
+        "head/head-oval": .35, "head/head-scale-horiz-decr": .35, "head/head-scale-vert-decr": .15, "unit/eyeBlinkLeft": .10, "unit/eyeBlinkRight": .10, "unit/mouthSmileLeft": .16, "unit/mouthSmileRight": .16,
         "eyes/*-eye-scale-incr": .3, "eyes/*-eye-height2-incr": .1, "eyes/*-eye-height1-incr": .1, "eyes/*-eye-corner2-up": .35, "eyes/*-eye-bag-decr": .2,
-        "nose/nose-width1-decr": .3, "nose/nose-width2-decr": .5, "nose/nose-width3-decr": .8, "nose/nose-point-width-decr": .55, "nose/nose-greek-incr": .7, "nose/nose-flaring-decr": .4, "nose/nose-scale-vert-decr": .15,
+        "nose/nose-width1-decr": .3, "nose/nose-width2-decr": .5, "nose/nose-width3-decr": .8, "nose/nose-point-width-decr": .55, "nose/nose-greek-incr": .30, "nose/nose-flaring-decr": .4, "nose/nose-scale-vert-decr": .15,
         "mouth/mouth-cupidsbow-incr": .4, "mouth/mouth-scale-horiz-decr": .25, "mouth/mouth-scale-vert-decr": .3, "mouth/mouth-upperlip-height-decr": .25, "mouth/mouth-angles-up": .3, "mouth/mouth-trans-up": .12, "mouth/mouth-upperlip-middle-down": .15,
         "chin/chin-width-decr": .3, "chin/chin-bones-decr": .1, "chin/chin-prominent-incr": .45, "chin/chin-height-decr": .15, "cheek/*-cheek-volume-decr": .3,
-        "eyebrows/eyebrows-trans-down": .3, "eyebrows/eyebrows-trans-forward": .1, "ears/*-ear-wing-decr": .5, "ears/*-ear-scale-decr": .15}),
+        "eyebrows/eyebrows-trans-down": .15, "eyebrows/eyebrows-trans-backward": .55, "ears/*-ear-wing-decr": .5, "ears/*-ear-scale-decr": .15}),
 }
 
 # 同一个人的另外四个岁数：脸型的底子不变（YOUNG 里那些形变照旧，乘 keep），比例按那个岁数的真人改，再添上那个岁数才有的东西。
 # canon 里是毫米：颧宽、眼到鼻下、眼到口裂、眼到颏、鼻翼宽、睑裂宽、内眦间距。小孩的下半张脸短，老人的上唇长、口裂和颏靠近。
 KID = {"head/head-age-decr": .2, "cheek/*-cheek-volume-incr": .35, "nose/nose-greek-incr": -.35, "nose/nose-point-up": .35, "chin/chin-prominent-incr": -.25}
 AGES = {
-    "childhood": dict(age=("child", "young", .0), minor=True, keep=.55, weight="averageweight", slim=.0, lines=0, hold=.6, blush=.9, brow=(.72, .8, .9), iris_r=.0067, face=KID,
+    "childhood": dict(age=("child", "young", .0), minor=True, keep=.55, weight="averageweight", slim=.0, lines=0, hold=.6, blush=.9, brow=(.72, .8, .9), iris_r=.0067, figure=dict(shoulder=0, chest=0, head=1.0, neck=.05, hands=0), face=KID,
                       mei=dict(height=1.12, canon=dict(zyg=117, w_sub=.95, w_sto=.86, w_chin=.72, w_tip=.55, sub=37, sto=51, chin=77, alar=26, mouth=.90, lip=.74, eye_w=28.5, ic=28, eye_h=1.45, out=1.0)),
                       qing=dict(height=1.14, canon=dict(zyg=119, w_sub=.95, w_sto=.865, w_chin=.73, w_tip=.56, sub=37.5, sto=52, chin=79, alar=27, mouth=.95, lip=.84, eye_w=28, ic=28.5, eye_h=1.4, out=1.0))),
     "teen": dict(age=("child", "young", .62), minor=True, keep=.85, weight="averageweight", slim=.35, lines=0, hold=.85, blush=.85, brow=(.88, .9, .95), iris_r=.0070, face={"cheek/*-cheek-volume-incr": .12, "nose/nose-greek-incr": -.12},
@@ -45,6 +45,7 @@ def _aged(who, stage):
     y, a = YOUNG[who + "_young"], AGES[stage]
     b = a[who]
     c = {k: a[k] for k in ("age", "weight", "slim", "lines", "blush", "iris_r")}
+    c["ideal"], c["figure"] = y["ideal"], dict(y["figure"], **a.get("figure", {}))
     c.update(sex=y["sex"], muscle=y["muscle"], minor=a.get("minor", False), iris=y["iris"], height=b["height"])
     c["canon"] = dict(ball=1.72, hold=a.get("hold", 1), **b["canon"])
     c["skin"], c["lips"] = TONE[stage][who == "qing"], LIPS[stage][who == "qing"]

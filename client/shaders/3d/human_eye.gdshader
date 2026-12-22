@@ -40,7 +40,7 @@ void fragment() {
 	NORMAL = nn;
 	// 折射到虹膜平面
 	vec3 R = refract(-VIEW, nn, 1.0 / 1.376);
-	float depth = 0.20 / u * cor * (1.0 - smoothstep(0.0, iris_r, r) * 0.6);
+	float depth = 0.13 / u * cor * (1.0 - smoothstep(0.0, iris_r, r) * 0.6);
 	float rz = max(0.35, -dot(R, F));
 	vec2 q = d + vec2(dot(R, X), dot(R, Y)) / rz * depth;
 	float ir = length(q) / iris_r;

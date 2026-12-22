@@ -153,6 +153,9 @@ AT = {"hips": "joint-pelvis", "spine": "joint-spine-4", "chest": "joint-spine-2"
       "ring1": "finger-4-1", "ring2": "finger-4-2", "pinky1": "finger-5-1", "pinky2": "finger-5-2"}
 
 
+HANDS = tuple(f + i for f in ("thumb", "index", "middle", "ring", "pinky") for i in ("", "1", "2"))
+
+
 def weights():
     """底模 163 根骨头的权重折到我们的骨架上。脸上的肌肉骨都归头，表情走形变键。"""
     w = np.zeros((NV, len(ORDER)))
@@ -197,6 +200,45 @@ def _to(a, b):
     c = np.cross(a, b)
     K = np.array([[0, -c[2], c[1]], [c[2], 0, -c[0]], [-c[1], c[0], 0]])
     return np.eye(3) + K + K @ K / (1 + a @ b)
+
+
+class Figure:
+    """体型：底模的「理想比例」肩宽头小，是健美杂志的身材。这里收肩、薄胸背、细脖子、小手，再把头放大到七头身出头。
+    c：shoulder（肩和胸收窄几成）、chest（胸背薄几成）、head（头放大几倍）、neck（脖子细几成）、hands（手收几成）。"""
+
+    def __init__(s, v, w, c):
+        J = joints(v)
+        i = lambda *n: w[:, [k for k, o in enumerate(ORDER) if o.split("_")[0] in n]].sum(1)
+        b = group("body")
+        from scipy.spatial import cKDTree
+        near = b[cKDTree(v[b]).query(v)[1]]           # 辅助面片（关节、牙）没有权重，跟着最近的皮肤走
+        bare = w.sum(1) < 0.5
+        pick = lambda a: np.where(bare, a[near], a)
+        arm = pick(i("sh", "eb", "el", "tw", "hand", *HANDS) + 0.6 * i("sb") + 0.35 * i("cl"))
+        s.J, s.c = J, c
+        s.arm = np.clip(arm, 0, 1)
+        s.head = pick(i("head", "eye"))
+        s.hand = {q: pick(w[:, [k for k, o in enumerate(ORDER) if o.endswith("_" + q) and o.split("_")[0] in ("hand",) + HANDS]].sum(1)) for q in "lr"}
+        s.neck = pick(i("neck"))
+        s.high = soft(J["spine"][1], J["chest"][1] + 0.6 * (J["sh_l"][1] - J["chest"][1]), v[:, 1]) * (1 - s.head)
+
+    def __call__(s, v):
+        c, J = s.c, s.J
+        v = v.copy()
+        for q in "lr":
+            v += (v - J["hand_" + q]) * (s.hand[q] * -c.get("hands", 0))[:, None]
+        sx, a = J["sh_l"][0], c.get("shoulder", 0)
+        sg, ax = np.sign(v[:, 0]), np.abs(v[:, 0])
+        body = (1 - s.arm) * s.high * np.minimum(ax, sx)
+        v[:, 0] -= sg * a * (body + s.arm * sx)
+        cz = J["chest"][2]
+        v[:, 2] -= (v[:, 2] - cz) * c.get("chest", 0) * s.high * (1 - s.neck)
+        n0 = J["neck"] * 0.5 + J["head"] * 0.5
+        thin = c.get("neck", 0) * s.neck
+        v[:, 0] -= v[:, 0] * thin
+        v[:, 2] -= (v[:, 2] - n0[2]) * thin
+        h = c.get("head", 1) - 1
+        return v + (v - J["head"]) * (h * s.head)[:, None]
 
 
 def drop_arms(v, w):
@@ -339,6 +381,7 @@ def canon(v, c, k):
     head = lambda q: soft(chin - 120 / k, chin - 20 / k, q[:, 1])
     sy = (v[STOMION[0]] * [0, 1, 1]) + [0, fy(sto) - v[STOMION[0], 1], 0]
 
+    tip = v[TIP, 1]
     vy = fy(v[:, 1])
     jaw = (SKIN * soft(8 / k, 32 / k, np.abs(v[:, 0])) * (np.abs(v[:, 0]) < 1.2) * soft(ys[3] - 45 / k, ys[3] - 15 / k, vy) * (1 - soft(ys[2] - 4 / k, ys[2] + 14 / k, vy)) * soft(ez - 95 / k, ez - 75 / k, v[:, 2]))[:, None] * 0.8
 
@@ -354,7 +397,11 @@ def canon(v, c, k):
         x = x * (1 + (c["mouth"] - 1) * t)
         t = (1 - soft(6 / k, 20 / k, np.abs(y - my))) * (1 - soft(24 / k, 42 / k, np.abs(x))) * soft(ez - 35 / k, ez - 12 / k, q[:, 2])
         y = my + (y - my) * (1 + (c["lip"] - 1) * t)
-        q = np.stack([x, y, q[:, 2]], 1)
+        z = q[:, 2].copy()                            # 侧脸：鼻尖、嘴、颏各往前往后挪几毫米
+        for cy, wy, wx, back, n in ((fy(tip), 10, 17, 24, "nose_z"), (my, 13, 34, 38, "mouth_z"), (ys[3] + 9 / k, 13, 30, 38, "chin_z")):
+            t = np.exp(-((y - cy) / (wy / k)) ** 2) * np.exp(-(x / (wx / k)) ** 2) * soft(ez - back / k, ez - (back - 24) / k, z)
+            z = z + c.get(n, 0) / k * t
+        q = np.stack([x, y, z], 1)
         for w in (1, -.85) * 3:                       # 下颌缘收窄以后会折出一道棱，抹圆；一收一放（Taubin），脸不跟着瘦
             q = q + (SMOOTH @ q - q) * jaw * w
         return q

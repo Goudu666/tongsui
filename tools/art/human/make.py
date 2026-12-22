@@ -110,7 +110,7 @@ def lashes(v, lm_pts, eye, girl, upper):
     return np.array(P), np.array(N), np.array(T), own, np.array(tip)
 
 
-IRIS = 0.0071                                         # 虹膜半径：真人六毫米，放大一点，像戴了美瞳
+IRIS = 0.0077                                         # 虹膜半径：真人六毫米；头本身放大了一成二，再像戴了美瞳那样大一圈
 
 
 def ball(c, r, iris):
@@ -172,22 +172,29 @@ def vnormals(p, t):
 
 
 def grow(c):
-    v = body.grow(c["sex"], c["age"], c["weight"], float(c["muscle"]))
+    i = c.get("ideal", 0.45)                          # 「理想比例」用几成：腿长留着，宽肩不要
+    v = body.grow(c["sex"], c["age"], c["weight"], float(c["muscle"]), i)
     if c.get("fat"):                                  # 胖几成：在匀称和胖之间取
-        v = v * c["fat"] + body.grow(c["sex"], c["age"], "averageweight", float(c["muscle"])) * (1 - c["fat"])
+        v = v * c["fat"] + body.grow(c["sex"], c["age"], "averageweight", float(c["muscle"]), i) * (1 - c["fat"])
     if c.get("slim"):
-        v = v * (1 - c["slim"]) + body.grow(c["sex"], c["age"], "minweight", float(c["muscle"])) * c["slim"]
+        v = v * (1 - c["slim"]) + body.grow(c["sex"], c["age"], "minweight", float(c["muscle"]), i) * c["slim"]
     return v
 
 
 def shape(c):
     """一个人的脸和身子（底模坐标），外加「把任意一版底模点变成这个人」的函数，表情的位移走同一个函数。"""
     raw = body.morph(grow(c), c["face"])
-    k = c["height"] / np.ptp(raw[body.group("body")][:, 1])
-    q = c["canon"]
-    f = body.canon(raw, q, k * 1000)
-    eyes = body.Eyes(f(raw), (q["eye_w"] / 1000 / k, q["ic"] / 1000 / k, q["eye_h"], q["ball"], q["out"] / 1000 / k))
-    big = lambda a: eyes(f(a))
+    b = body.group("body")
+    k = c["height"] / np.ptp(raw[b][:, 1])
+    q, fig = c["canon"], c.get("figure", {})
+    k /= fig.get("head", 1)                           # canon 里的毫米说的是放大以后的头
+    f = body.canon(raw, q, k * 1000 * fig.get("head", 1))
+    m = 1 / 1000 / k / fig.get("head", 1)
+    eyes = body.Eyes(f(raw), (q["eye_w"] * m, q["ic"] * m, q["eye_h"], q["ball"], q["out"] * m))
+    faced = eyes(f(raw))
+    form = body.Figure(faced, body.weights(), fig)
+    big = lambda a: form(eyes(f(a)))
+    k = c["height"] / np.ptp(big(raw)[b][:, 1])
     return raw, big, k
 
 

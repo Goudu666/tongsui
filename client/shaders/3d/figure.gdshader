@@ -6,6 +6,8 @@ render_mode cull_disabled, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
 
+global uniform float g_night;
+
 uniform vec3 pal[16];
 uniform float prop = 0.0;       // 手上的小东西：没有格子号，整件一个颜色
 uniform float dots = 0.0;       // 交界上的网点。人身上不用，明暗就两块；留着给特写卡
@@ -44,6 +46,7 @@ void fragment() {
 	if (skin) {
 		// 下巴落在脖子上的影：整整一块（wear.py 的 neck_shade 存的坡，在这里切）
 		c *= mix(vec3(1.0), vec3(0.80, 0.66, 0.70), smoothstep(0.44, 0.46, cave));
+		c = skin_night(c, g_night);
 	} else {
 		// 窝：领下、褶心。只有真夹住的地方才压墨，细细一道
 		c = mix(c, mix(INK, c, 0.30), smoothstep(0.66, 0.72, cave));

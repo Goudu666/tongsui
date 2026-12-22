@@ -5,6 +5,8 @@ render_mode cull_back, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
 
+global uniform float g_night;
+
 uniform float shade_form = 0.6; // 站在影子里还留几成明暗
 
 uniform float own = 0.18;       // 皮肤自带几成光
@@ -239,7 +241,7 @@ void fragment() {
 			c = mix(c, line_col, 1.0 - smoothstep(0.013 - px, 0.013 + px, length(p - vec2(0.50, eye_h - 0.15))));
 		}
 		// 鼻子：鼻底一笔，鼻尖一点亮
-		c = mix(c, mix(skin * shade, line_col, 0.45), dash(p, vec2(-0.050, nose_h - 0.040), vec2(0.055, nose_h - 0.034), 0.013, px));
+		c = mix(c, mix(skin * shade, line_col, 0.45), dash(p, vec2(-0.050, nose_h - 0.040), vec2(0.050, nose_h - 0.034), 0.010, px));
 		if (abs(p.y - eye_h) < 0.62) {
 			c = eyes(c, p, px);
 		}
@@ -248,6 +250,7 @@ void fragment() {
 		}
 	}
 	// 人自己带一点光：天再黑脸也看得清（亮处总量不变，不会过曝）
+	c = skin_night(c, g_night);
 	ALBEDO = c * (1.0 - own);
 	EMISSION = own_glow(c * own);
 	ROUGHNESS = 1.0;

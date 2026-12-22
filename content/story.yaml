@@ -33,6 +33,8 @@ chapters:
     must: true
     opens: [ building, street ]
     intro: 三楼两扇门，门对着门。
+    # apart：两个人不住一处时换成这一套（docs/BIRTH.md 第二节）
+    apart: { title: 头一回, intro: 一条街，两头住着两家人。 }
     closes: [ m_school ]
   - id: class
     title: 一个班
@@ -40,6 +42,7 @@ chapters:
     must: true
     opens: [ primary, river ]
     intro: 从楼门口到校门口，一走六年。
+    apart: { intro: 从街口到校门口，一走六年。 }
     closes: [ m_club, m_junior ]
   - id: bridge
     title: 过桥
@@ -47,6 +50,7 @@ chapters:
     must: true
     opens: [ middle, across ]
     intro: 楼顶上看了好些年的灯，在桥那边。
+    apart: { intro: 隔着河看了好些年的灯，在桥那边。 }
     closes: [ m_senior, m_gaokao ]
   - id: apart
     title: 远近
@@ -59,12 +63,14 @@ chapters:
     ages: [ 30, 44 ]
     opens: [ newhome, rental ]
     intro: 成家的成家，搬走的搬走，老楼还在。
+    apart: { intro: 成家的成家，搬走的搬走，老街还在。 }
     closes: [ m_midlife ]
   - id: half
     title: 半辈子
     ages: [ 45, 59 ]
     opens: [ hospital ]
     intro: 楼没了，日子照旧早起。
+    apart: { intro: 街没了，日子照旧早起。 }
     closes: [ m_retire ]
   - id: river
     title: 河边
@@ -1356,7 +1362,7 @@ events:
         flags:
           - p_capsule
       keep:
-        text: 表戴上了，五毛揣回了兜里。空盒子抱回楼里，塞在一张床底下。柳树底下那个坑，没填。
+        text: 表戴上了，五毛揣回了兜里。空盒子抱了回去，塞在一张床底下。柳树底下那个坑，没填。
         memory: 空着的盒子
         bond:
           sync: 2
@@ -1450,7 +1456,7 @@ events:
         flags:
           - p_capsule
       keep:
-        text: 空盒子又一路抱回了楼里，塞在一张床底下。柳树底下那个坑，没填。
+        text: 空盒子又一路抱了回去，塞在一张床底下。柳树底下那个坑，没填。
         memory: 空着的盒子
         bond:
           sync: 2
@@ -3202,7 +3208,7 @@ events:
     text: 这边半夜，河畔里的鏊子该热上了。你摊开信纸，邮票比信封还贵，一封要走两个礼拜。
     options:
       - id: home
-        text: 问问楼里的事
+        text: 问问街坊的事
         tags:
           - gentle
         effects:
@@ -3276,7 +3282,7 @@ events:
     text: 单位宿舍熄了灯，你趴在床上借着走廊的光写信。两页纸，写的全是食堂的菜。
     options:
       - id: home
-        text: 问问楼里的事
+        text: 问问街坊的事
         tags:
           - gentle
         effects:
@@ -3348,7 +3354,7 @@ events:
     text: 退伍的铺盖卷还没拆开。你垫着它写信，寄信人那一栏，手一顺又写了信箱号。
     options:
       - id: home
-        text: 问问楼里的事
+        text: 问问街坊的事
         tags:
           - gentle
         effects:
@@ -3405,7 +3411,7 @@ events:
     text: 租的屋子没有桌子，窗户对着别人家的墙。你垫着纸箱写信，从头到尾写的是这边的天气。
     options:
       - id: home
-        text: 问问楼里的事
+        text: 问问街坊的事
         tags:
           - gentle
         effects:
@@ -4821,6 +4827,43 @@ events:
       text: 一个早上看见了，一个晚上才看见。第二天红纸让雨打湿了，字还认得清。
       bond:
         close: 0
+  - id: s5_notice_apart_alone
+    kind: solo
+    chapter: 5
+    beat: 2
+    scene: street
+    slot: morning
+    next: 早上，街口的告示
+    requires:
+      alone: true
+      flags:
+        - p_apart
+    title: 红纸
+    text: 街口贴了张红纸，这一片都要拆。老板娘在收桌子，问你，靠墙那张要不要。
+    options:
+      - id: take
+        text: 要，扛回家去
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 3
+            energy: -6
+      - id: read
+        text: 先把红纸看完
+        tags:
+          - patient
+        effects:
+          self:
+            mind: 0.3
+            mood: -1
+      - id: under
+        text: 蹲下看看桌子底下
+        tags:
+          - adventure
+        effects:
+          self:
+            mood: 2
   # ---- 完 ----
   - id: s5_notice_shut
     kind: mirror
@@ -6096,7 +6139,7 @@ events:
       notFlags:
         - p_reunited
     title: 隔着床
-    text: 两家老人住进了一间病房，一躺下就隔着床说起了老楼。你俩各坐各的床头。
+    text: 两家老人住进了一间病房，一躺下就隔着床说起了老街。你俩各坐各的床头。
     options:
       - id: watch
         text: 守到天亮
@@ -6107,7 +6150,7 @@ events:
             energy: -20
             mood: 3
       - id: listen
-        text: 听老人说老楼
+        text: 听老人说老街
         tags:
           - patient
         effects:
@@ -6382,7 +6425,7 @@ events:
             energy: -20
             mood: 3
       - id: listen
-        text: 听老人说老楼
+        text: 听老人说老街
         tags:
           - patient
         effects:
@@ -6471,7 +6514,7 @@ events:
           sync: 2
           close: 1
       listen:
-        text: 老人隔着帘子说老楼，说岔了一处。帘子那边有人笑了一声，这边也笑了。
+        text: 老人隔着帘子说老街，说岔了一处。帘子那边有人笑了一声，这边也笑了。
         memory: 帘子两边
         bond:
           sync: 2
@@ -6699,8 +6742,8 @@ events:
           sync: 3
           close: 3
       talk:
-        text: 压着嗓子说话。头一句还是外地的腔，到第三句，就是三楼的了。
-        memory: 三楼的口音
+        text: 压着嗓子说话。头一句还是外地的腔，到第三句，就是河边的了。
+        memory: 河边的口音
         bond:
           sync: 3
           close: 3
@@ -7316,6 +7359,193 @@ events:
         effects:
           self:
             hunger: 10
+  # ---- 不住一处的 ----
+  - id: s6_site_apart_shut
+    kind: mirror
+    chapter: 6
+    beat: 3
+    scene: river
+    slot: morning
+    next: 早上，河边往回看
+    requires:
+      flags:
+        - p_apart
+        - p_estranged
+      notFlags:
+        - p_reunited
+    title: 那条街
+    text: 从河边往回看，老街那块地上起了一片新楼。同一截栏杆，扶着两个人，没挨着。
+    options:
+      - id: nod
+        text: 点个头
+        tags:
+          - patient
+        effects:
+          self:
+            mood: 1
+      - id: shop
+        text: 找早点铺原来在哪儿
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 2
+      - id: go
+        text: 看一眼就走
+        tags:
+          - solitude
+        effects:
+          self:
+            mood: -1
+    resonance:
+      nod:
+        text: 点过头，又都扭回去看楼。河堤上跑着个孩子，手里举着半根果子。
+        memory: 半根果子
+        bond:
+          sync: 2
+          close: 2
+      shop:
+        text: 一个说在东边那棵树底下，一个说树早挪了。指来指去，指头碰了一下。
+        memory: 碰了一下
+        bond:
+          sync: 3
+          close: 3
+        flags:
+          - p_reunited
+      go:
+        text: 没多站，转身走了。走的是两头，步子一样慢。
+        memory: 一样慢
+        bond:
+          sync: 1
+          close: 1
+    dissonance:
+      text: 这边扭过脸来，那边正看着河。等那边转过脸，这边又看楼去了。
+      bond:
+        close: 0
+  - id: s6_site_apart
+    kind: mirror
+    chapter: 6
+    beat: 3
+    scene: river
+    slot: morning
+    next: 早上，河边往回看
+    requires:
+      flags:
+        - p_apart
+    title: 那条街
+    text: 从河边往回看，老街那块地上起了一片新楼，二十多层。早点铺在哪儿，一眼认不出来了。
+    options:
+      - id: shop
+        text: 找早点铺原来在哪儿
+        tags:
+          - patient
+        effects:
+          self:
+            mood: 3
+      - id: willow
+        text: 去找第三棵柳树
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 3
+      - id: homes
+        text: 指指自己家原先在哪头
+        tags:
+          - adventure
+        effects:
+          self:
+            mood: 2
+      - id: bridge
+        text: 走到桥当中往回看
+        requires:
+          flags:
+            - p_bridge
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 5
+      - id: go
+        text: 看一眼就走
+        tags:
+          - solitude
+        effects:
+          self:
+            mood: 0
+    resonance:
+      shop:
+        text: 顺着树找，数到第三棵，往左五步。一站上去，都说，是这儿，还烫脚。
+        memory: 往左五步
+        bond:
+          sync: 4
+          close: 4
+      willow:
+        text: 第三棵柳树还在，粗了好几圈。你俩一边一个伸开胳膊去搂，手指头还差着一截。
+        memory: 差着一截
+        bond:
+          sync: 3
+          close: 4
+      homes:
+        text: 一个往东指，一个往西指，胳膊伸得老长。两根手指头当中，就是这条河。
+        memory: 两根手指头
+        bond:
+          sync: 3
+          close: 3
+      bridge:
+        text: 走到桥当中往回看，两头的家都没了，桥还在。桥上风大，你俩都攥紧了领口。
+        memory: 攥紧的领口
+        bond:
+          sync: 4
+          close: 4
+      go:
+        text: 扭头去找早点。走出两条街才闻见一家，坐下，还是要了两套。
+        memory: 两条街外
+        bond:
+          sync: 3
+          close: 3
+    dissonance:
+      text: 说起早点铺原先在哪儿，两根手指头指的不是一处。各指了一会儿，又都放下了。
+      bond:
+        close: 0
+  - id: s6_site_apart_alone
+    kind: solo
+    chapter: 6
+    beat: 3
+    scene: river
+    slot: morning
+    next: 早上，河边往回看
+    requires:
+      alone: true
+      flags:
+        - p_apart
+    title: 那条街
+    text: 老街那块地上起了新楼。你站在河边，拿手比着，比到早点铺那儿，停住了。
+    options:
+      - id: stand
+        text: 走过去站一会儿
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 3
+      - id: two
+        text: 找家早点铺，要两套
+        cost: 1
+        tags:
+          - patient
+        effects:
+          self:
+            mood: 2
+            hunger: 14
+      - id: go
+        text: 转身回家
+        tags:
+          - solitude
+        effects:
+          self:
+            mood: -2
+  # ---- 完 ----
   - id: s6_site_cold
     kind: mirror
     chapter: 6
@@ -8311,6 +8541,135 @@ events:
         effects:
           self:
             mood: 2
+  # ---- 不住一处的 ----
+  - id: s7_bench_apart_far
+    kind: mirror
+    chapter: 7
+    beat: 3
+    scene: river
+    slot: evening
+    next: 傍晚，河边的长椅
+    requires:
+      flags:
+        - p_apart
+        - sm_far
+      notFlags:
+        - p_married
+        - p_estranged
+        - p_reunited
+    title: 长椅
+    text: 长椅上坐着个老人，看着眼熟。坐下才想起来，是那个同岁的。
+    options:
+      - id: sit
+        text: 坐着看河
+        tags:
+          - patient
+        effects:
+          self:
+            mood: 5
+      - id: ask
+        text: 伸出三根手指头
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 6
+      - id: leave
+        text: 起身回家
+        tags:
+          - solitude
+        effects:
+          self:
+            energy: 5
+      - id: knock
+        text: 在椅子底下敲三下
+        requires:
+          flags:
+            - p_knock
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 8
+    resonance:
+      sit:
+        text: 坐到对岸的灯亮齐了，起身各走一头。
+        memory: 各走一头
+        bond:
+          sync: 2
+          close: 1
+      ask:
+        text: 那只手也慢慢伸出来，三根，抖着。都没问叫什么名字。
+        memory: 抖着的三根
+        bond:
+          sync: 3
+          close: 3
+      leave:
+        text: 走出去几步，两头都回了一下头。
+        memory: 回了一下头
+        bond:
+          sync: 2
+          close: 1
+      knock:
+        text: 你敲了三下。那头愣了愣，弯下腰，也敲了三下。
+        memory: 愣了愣
+        bond:
+          sync: 3
+          close: 2
+    dissonance:
+      text: 长椅上空出来一截，柳条在当中扫来扫去。
+      bond:
+        close: 0
+  - id: s7_bench_apart_knock_alone
+    kind: solo
+    chapter: 7
+    beat: 3
+    scene: river
+    slot: evening
+    next: 傍晚，河边的长椅
+    requires:
+      alone: true
+      flags:
+        - p_apart
+        - p_knock
+      notFlags:
+        - p_note
+    title: 长椅
+    text: 长椅是木头的，跟早点铺那张桌子一个响法。对岸的灯亮了。
+    options:
+      - id: knock
+        text: 在椅子底下敲三下
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 4
+      - id: listen
+        text: 弯下腰听一会儿
+        tags:
+          - patient
+        effects:
+          self:
+            mood: 2
+      - id: sit
+        text: 坐到灯全亮
+        tags:
+          - solitude
+        effects:
+          self:
+            mood: 1
+            energy: 3
+      - id: hook
+        text: 小拇指勾住椅背
+        requires:
+          flags:
+            - p_promise
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: 5
+  # ---- 完 ----
   - id: s7_bench_shut
     kind: mirror
     chapter: 7

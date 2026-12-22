@@ -13,6 +13,8 @@ interface StoryChapter {
   opens: StoryScene[];
   /** 章首那一句 */
   intro: string;
+  /** 两个人不住一处时换成这一套（birth.ts） */
+  apart?: { title?: string; intro?: string };
   /** 收尾的关口（落在这一章里，或下一章的头一天） */
   closes: string[];
   /** 躲不过：一直没去，章里剩的日子不够了就硬塞（前三章，小时候住对门躲不开）。不写就是错过了就过去了 */
@@ -410,6 +412,7 @@ function storyView(s: LifeState, c: Content): { chapter: number; title: string; 
   var n = storyChapterAt(c, lifeTimeAt(s.turn).age);
   if (n === 0) return null;
   var ch = c.story.chapters[n - 1];
+  var own = (!birthNextDoor(s) && ch.apart) || {};
   var next: { [R in Role]?: string | null } = {};
   var force = false;
   for (var i = 0; i < ROLES.length; i++) {
@@ -425,5 +428,5 @@ function storyView(s: LifeState, c: Content): { chapter: number; title: string; 
       }
     }
   }
-  return { chapter: n, title: ch.title, intro: ch.intro, next: next, force: force };
+  return { chapter: n, title: own.title || ch.title, intro: own.intro || ch.intro, next: next, force: force };
 }

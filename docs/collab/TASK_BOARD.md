@@ -123,6 +123,7 @@
 | `T-CNT-04` | Wave 2 新 3D 地图专属事件扩充（`newhome`, `hospital`, `away`, `rental`） | `[CLAUDE]` | `content/events/places/{newhome,hospital,away,rental}.yaml`, `content/after/**`, 生成产物 | `T-CNT-03` | `PR_OPEN` | 四张图各 6 件共 24 件（22 件各自的事、2 件默契事），66 条下文；分支 `claude/project-thread-u54mvi` |
 | `T-CNT-05` | 老事件与 `remembered.yaml` 接入本事（`sk_*`）与一生小结补齐 | `[CLAUDE]` | `content/events/**`, `content/remembered.yaml`, `content/endings.yaml` | `#119` | `DONE` | 六样本事各添一条一生小结，街坊记住的事添「两家一桌菜」和认拉钩的「说话算话」（`x_promises_kept`）。老事件里认本事的路 12-09 已有五件，没再加 |
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
+| `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `IN_PROGRESS` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；新地图画出来以后接着写庙会、图书馆、火车站 |
 
 ---
 

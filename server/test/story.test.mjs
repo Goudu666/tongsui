@@ -9,12 +9,13 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import { allHomes } from "./homes.mjs";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
 const ctx = vm.createContext({ console, JSON, Math });
 vm.runInContext(code, ctx);
 const G = (name) => vm.runInContext(name, ctx);
-const C = G("CONTENT");
+const C = allHomes(G("CONTENT"));
 const lifeCreate = G("lifeCreate"), lifeConfirm = G("lifeConfirm"), lifeReroll = G("lifeReroll");
 const lifeResolveEvent = G("lifeResolveEvent"), lifeEndDay = G("lifeEndDay"), lifeRand = G("lifeRand");
 const lifeApplyBond = G("lifeApplyBond"), lifeApplySelf = G("lifeApplySelf"), growthCtx = G("growthCtx");
@@ -34,8 +35,9 @@ const byId = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
 // 不按着主线走的人（用户 12-01：自由度高，主线可以错过）：一部分人生里，排上的主线有 skip 成不去。
 // 用种子和事件 id 算，不动 lifeRand 的随机数顺序
 const skipHash = (seed, id) => { let h = seed >>> 0; for (const ch of id) h = (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0); return (h % 100) / 100; };
-function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip = 0) {
-  const s = lifeCreate(seed, C, legacy, G("eraPickCohort")(C, seed)); // 五个出生年代都抽（只在某个年代才有的事也要出得来）
+function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip = 0, born = false) {
+  // born：真投胎（birth.ts），十对里九对不住一处；不传就是两个人都住老楼对门
+  const s = lifeCreate(seed, C, legacy, G("eraPickCohort")(C, seed), born); // 五个出生年代都抽（只在某个年代才有的事也要出得来）
   for (let i = 0; i < rerolls; i++) { lifeReroll(s, C, "qing"); lifeReroll(s, C, "mei"); }
   // 老物件会变（atlas.ts）：面前摆着会变的那几件，就带上（先挑变过一回的），链尾那几个藏着的结局才走得到
   for (const r of ["qing", "mei"]) {
@@ -232,8 +234,9 @@ function oneLife(seed) {
   // 「两家孩子同岁、一块儿长大」的痕迹（p_kids_tongsui）要上一世两家都有孩子、又在孩子的事上同路，1500 条里只有个位数的人带着投胎，
   // 读它的「暖气片后头」（l_door_marks）跟着内容一动就抽成 0（三扇门那一轮就是，docs/MEANS.md 第八节）：每四串当作有一串上一世留下了这个痕迹
   if (nth === 1 && Math.floor(seed / CHAIN) % 4 === 1 && !(legacy.traces || []).includes("p_kids_tongsui")) legacy.traces = [...(legacy.traces || []), "p_kids_tongsui"];
+  // 三世一串，五串里三串是真投胎（多半不住一处），两串都住老楼：对门的老内容和不住一处的新内容都要出得来
   // 每五世里有一世不怎么跟着主线走：排上的主线六成不去（错过的记 sm_，后面读得到）
-  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0);
+  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0, Math.floor((seed - 1) / CHAIN) % 5 >= 2);
   legacy = JSON.parse(JSON.stringify(s.legacy));
   return { s, seen, nth };
 }

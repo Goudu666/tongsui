@@ -73,6 +73,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_twist = {}
 	_fit = {}
 	_upright = null
+	_eye_at = {}
 	hair = null
 	hem = null
 	if bool(model.meta.get("human", false)):

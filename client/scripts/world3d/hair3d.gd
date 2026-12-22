@@ -9,6 +9,7 @@ const DOWN := Vector3(0.0, -1.0, 0.0)
 const REACH := 0.75                   ## 头歪了多少，头发最多垂过去几成（发根有劲，不会全垂直）
 
 var mats: Array = []
+var mesh: MeshInstance3D = null
 var reach := REACH
 var far := DOWN                       ## 发梢（或者下摆）现在往哪垂，骨头自己的坐标
 var _near := DOWN
@@ -16,6 +17,17 @@ var _vn := Vector3.ZERO
 var _vf := Vector3.ZERO
 var _was := Vector3.INF               ## 上一帧头在哪、多快
 var _vel := Vector3.ZERO
+
+
+## px：头在屏幕上多高。头发是新人物身上最费的一块，看不出来的先省：
+## 不到一百像素，一根根的影子不投；不到四十五像素，发梢半透明的那一遍也不画（再早就看得见锯齿）
+func detail(px: float) -> void:
+	if mesh == null:
+		return
+	var shade := mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if px > (90.0 if shade else 110.0) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var solid: ShaderMaterial = mats[0]
+	solid.next_pass = mats[1] if px > (40.0 if solid.next_pass != null else 50.0) else null
 
 
 ## head：头在世界里的位置和朝向（掰直的坐标，y 朝上）；wind：风往哪吹、多大（世界坐标）

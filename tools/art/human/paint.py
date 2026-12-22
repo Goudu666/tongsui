@@ -126,6 +126,7 @@ def brows(fr, lm, spec, girl):
     # 眉头要虚：靠鼻子那三分之一渐渐淡掉
     x = np.abs((np.arange(fr.n) / fr.n - 0.5) * 2 * fr.h + fr.c[0])
     fade = 0.30 + 0.70 * soft(lm["inner"][0] - 0.001, lm["inner"][0] + (lm["outer"][0] - lm["inner"][0]) * 0.42, x)
+    fade = fade * (1 - soft(lm["outer"][0] + 0.001, lm["outer"][0] + 0.0075, x))   # 眉尾收在外眦外一点：再往外脸已经转到侧面，正面投过去会拉成一根长线
     return (np.asarray(hair) * fade[None]).astype(np.uint8), (np.asarray(under) * fade[None] ** 1.3).astype(np.uint8)
 
 

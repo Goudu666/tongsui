@@ -1,6 +1,6 @@
 """每个人的脸和身子的参数。名字都是底模形变的名字（MakeHuman 的叫法），旁边注了它对应的解剖说法。"""
 YOUNG = {
-    "mei_young": dict(sex="female", age="young", height=1.66, weight="averageweight", muscle=0.45, slim=0.6, ideal=.3, figure=dict(shoulder=.10, chest=.10, head=1.125, neck=.10, hands=.08), iris_r=.0097, clean=1, canon=dict(lobe=9, jaw=.95, jaws=8, back=.45, zyg=133, w_sub=.93, w_sto=.885, w_chin=.775, w_tip=.56, sub=44, sto=60, chin=87.5, alar=26.5, mouth=.84, lip=.86, eye_w=36.5, ic=29.5, eye_h=1.48, nose_z=2.4, mouth_z=-2.4, chin_z=2.4, ball=1.95, out=-1.8), skin="#F4D3C4", iris=("#120A08", "#4A2C1C"), lips="#D9777A", brow_color="#3A2219", brow=dict(gap=.0182, arch=.0003, tail=.0120, thick=.0044, count=520, len=.0060, w=.00026, under=.55), face={
+    "mei_young": dict(sex="female", age="young", height=1.66, weight="averageweight", muscle=0.45, slim=0.6, ideal=.3, figure=dict(shoulder=.10, chest=.10, head=1.125, neck=.10, hands=.08), iris_r=.0097, clean=1, canon=dict(lobe=9, jaw=.95, jaws=8, back=.45, zyg=127.5, w_sub=.945, w_sto=.885, w_chin=.775, w_tip=.56, sub=44, sto=60, chin=87.5, alar=26.5, mouth=.84, lip=.86, eye_w=36.5, ic=29.5, eye_h=1.48, nose_z=2.4, mouth_z=-2.4, chin_z=2.4, ball=1.95, out=-1.8), skin="#F4D3C4", iris=("#120A08", "#4A2C1C"), lips="#D9777A", brow_color="#3A2219", brow=dict(gap=.0182, arch=.0003, tail=.0065, thick=.0044, count=520, len=.0060, w=.00026, under=.55), face={
         "head/head-oval": .6, "head/head-scale-horiz-decr": .45, "head/head-scale-vert-decr": .2, "unit/eyeBlinkLeft": .05, "unit/eyeBlinkRight": .05, "unit/mouthSmileLeft": .14, "unit/mouthSmileRight": .14,
         # 眼裂：高度、外眦上扬、眼距；上睑沟由 eyefold 管
         "eyes/*-eye-scale-incr": .35, "eyes/*-eye-height2-incr": .12, "eyes/*-eye-height1-incr": .1, "eyes/*-eye-height3-incr": .2, "eyes/*-eye-corner2-up": .5, "eyes/*-eye-bag-decr": .1, "eyebrows/eyebrows-trans-backward": .45,
@@ -11,7 +11,7 @@ YOUNG = {
         # 下颌角、颏点
         "chin/chin-width-decr": .6, "chin/chin-bones-decr": .45, "chin/chin-prominent-incr": .3, "chin/chin-height-decr": .3, "cheek/*-cheek-volume-incr": .0, "head/head-round": .15, "cheek/*-cheek-bones-decr": .2,
         "neck/neck-scale-horiz-decr": .3, "neck/measure-neck-height-decr": .4, "ears/*-ear-scale-decr": .3, "ears/*-ear-wing-decr": .5}),
-    "qing_young": dict(sex="male", age="young", height=1.76, weight="averageweight", muscle=0.35, slim=0.75, ideal=.1, figure=dict(shoulder=.10, chest=.10, head=1.12, neck=.10, hands=.08), iris_r=.0094, clean=1, canon=dict(jaw=.95, jaws=5, back=.5, zyg=134, w_sub=.925, w_sto=.865, w_chin=.755, w_tip=.60, sub=47.5, sto=65, chin=96, alar=27, mouth=.84, lip=.95, eye_w=36, ic=30.5, eye_h=1.68, nose_z=1.6, mouth_z=-4.0, chin_z=1.8, ball=1.92, out=-1.8), skin="#EAC3AA", iris=("#0E0807", "#3E2518"), lips="#C27A72", brow_color="#1E1311", brow=dict(gap=.0178, arch=.0010, tail=.0130, thick=.0056, count=760, len=.0070, w=.00030, under=.7), face={
+    "qing_young": dict(sex="male", age="young", height=1.76, weight="averageweight", muscle=0.35, slim=0.75, ideal=.1, figure=dict(shoulder=.10, chest=.10, head=1.12, neck=.10, hands=.08), iris_r=.0094, clean=1, canon=dict(jaw=.95, jaws=5, back=.5, zyg=129.5, w_sub=.94, w_sto=.865, w_chin=.755, w_tip=.60, sub=47.5, sto=65, chin=96, alar=27, mouth=.84, lip=.95, eye_w=36, ic=30.5, eye_h=1.68, nose_z=1.6, mouth_z=-4.0, chin_z=1.8, ball=1.92, out=-1.8), skin="#EAC3AA", iris=("#0E0807", "#3E2518"), lips="#C27A72", brow_color="#1E1311", brow=dict(gap=.0178, arch=.0010, tail=.0070, thick=.0056, count=760, len=.0070, w=.00030, under=.7), face={
         "head/head-oval": .35, "head/head-scale-horiz-decr": .35, "head/head-scale-vert-decr": .15, "unit/eyeBlinkLeft": .04, "unit/eyeBlinkRight": .04, "unit/mouthSmileLeft": .13, "unit/mouthSmileRight": .13,
         "eyes/*-eye-scale-incr": .3, "eyes/*-eye-height2-incr": .1, "eyes/*-eye-height1-incr": .1, "eyes/*-eye-corner2-up": .35, "eyes/*-eye-bag-decr": .2,
         "nose/nose-width1-decr": .3, "nose/nose-width2-decr": .5, "nose/nose-width3-decr": .8, "nose/nose-point-width-decr": .55, "nose/nose-greek-incr": .15, "nose/nose-flaring-decr": .4, "nose/nose-scale-vert-decr": .15,
@@ -27,15 +27,15 @@ AGES = {
     "childhood": dict(age=("child", "young", .0), minor=True, keep=.55, weight="averageweight", slim=.0, lines=0, hold=.6, blush=.9, brow=(.72, .8, .9), iris_r=.0067, figure=dict(shoulder=0, chest=0, head=1.0, neck=.05, hands=0), face=KID,
                       mei=dict(height=1.12, canon=dict(zyg=117, w_sub=.95, w_sto=.86, w_chin=.72, w_tip=.55, sub=37, sto=51, chin=77, alar=26, mouth=.90, lip=.74, eye_w=28.5, ic=28, eye_h=1.45, out=1.0)),
                       qing=dict(height=1.14, canon=dict(zyg=119, w_sub=.95, w_sto=.865, w_chin=.73, w_tip=.56, sub=37.5, sto=52, chin=79, alar=27, mouth=.95, lip=.84, eye_w=28, ic=28.5, eye_h=1.4, out=1.0))),
-    "teen": dict(age=("child", "young", .62), minor=True, keep=.85, weight="averageweight", slim=.35, lines=0, hold=.85, blush=.85, brow=(.88, .9, .95), iris_r=.0070, face={"cheek/*-cheek-volume-incr": .12, "nose/nose-greek-incr": -.12},
-                 mei=dict(height=1.52, canon=dict(zyg=127, w_sub=.93, w_sto=.82, w_chin=.67, w_tip=.51, sub=42, sto=58, chin=86, alar=29, mouth=.96, lip=.78, eye_w=31, ic=29.5, eye_h=1.4, out=1.0)),
-                 qing=dict(height=1.55, canon=dict(zyg=130, w_sub=.935, w_sto=.80, w_chin=.66, w_tip=.52, sub=44, sto=61, chin=92, alar=31, mouth=1.0, lip=.9, eye_w=31, ic=31, eye_h=1.35, out=.8))),
-    "middle": dict(age=("young", "old", .42), keep=.8, weight="averageweight", slim=.1, lines=.40, hold=.75, blush=.7, brow=(1, .95, 1), iris_r=.0068, face={"eyes/*-eye-corner2-up": -.25, "ears/*-ear-lobe-decr": .4, "eyes/*-eye-bag-incr": .25, "mouth/mouth-laugh-lines-in": .3},
-                   mei=dict(height=1.64, blink=.19, canon=dict(zyg=136, w_sub=.94, w_sto=.83, w_chin=.69, w_tip=.54, sub=47, sto=65, chin=97, alar=32, mouth=1.02, lip=.80, eye_w=31, ic=31.5, eye_h=1.3, out=.6)),
-                   qing=dict(height=1.74, blink=.20, canon=dict(zyg=141, w_sub=.945, w_sto=.835, w_chin=.70, w_tip=.57, sub=51, sto=71, chin=109, alar=36, mouth=1.04, lip=.84, eye_w=31, ic=32.5, eye_h=1.25, out=.4))),
-    "old": dict(age=("young", "old", .92), keep=.6, weight="averageweight", slim=.25, lines=.9, hold=.30, blush=.6, brow=(1, .7, 1.05), iris_r=.0064, face={"eyes/*-eye-corner2-up": -.55, "eyes/*-eye-bag-incr": .5, "mouth/mouth-laugh-lines-in": .6, "cheek/*-cheek-volume-decr": .25, "ears/*-ear-lobe-incr": .15},
-                mei=dict(height=1.55, blink=.30, brow_color="#77706C", canon=dict(zyg=135, w_sub=.94, w_sto=.84, w_chin=.72, w_tip=.57, sub=48, sto=67, chin=95, alar=34, mouth=1.02, lip=.64, eye_w=29.5, ic=31.5, eye_h=1.22, out=0)),
-                qing=dict(height=1.64, blink=.28, brow_color="#8A8582", canon=dict(zyg=140, w_sub=.94, w_sto=.84, w_chin=.72, w_tip=.59, sub=52, sto=73, chin=108, alar=38, mouth=1.04, lip=.66, eye_w=29.5, ic=32.5, eye_h=1.2, out=0))),
+    "teen": dict(age=("child", "young", .62), minor=True, keep=.85, weight="averageweight", slim=.35, lines=0, hold=.85, blush=.85, brow=(.88, .9, .95), iris_r=.0088, clean=.9, face={"cheek/*-cheek-volume-incr": .12, "nose/nose-greek-incr": -.12},
+                 mei=dict(height=1.52, blink=.05, canon=dict(zyg=125, w_sub=.94, w_sto=.87, w_chin=.77, w_tip=.58, sub=42, sto=58, chin=86, alar=26.5, mouth=.88, lip=.82, lobe=8, jaw=.95, jaws=6, back=.5, eye_w=34.5, ic=29.5, eye_h=1.5, ball=1.85, out=-.6)),
+                 qing=dict(height=1.55, blink=.05, canon=dict(zyg=127, w_sub=.94, w_sto=.86, w_chin=.765, w_tip=.60, sub=44, sto=61, chin=92, alar=28, mouth=.88, lip=.92, jaw=.95, jaws=5, back=.5, eye_w=34, ic=30.5, eye_h=1.6, ball=1.85, out=-.6))),
+    "middle": dict(age=("young", "old", .42), keep=.8, weight="averageweight", slim=.1, lines=.40, hold=.75, blush=.7, brow=(1, .95, 1), iris_r=.0078, clean=.6, face={"eyes/*-eye-corner2-up": -.25, "ears/*-ear-lobe-decr": .4, "eyes/*-eye-bag-incr": .25, "mouth/mouth-laugh-lines-in": .3},
+                   mei=dict(height=1.64, blink=.08, canon=dict(zyg=136, w_sub=.94, w_sto=.83, w_chin=.69, w_tip=.54, sub=47, sto=65, chin=97, alar=29.5, mouth=.94, lip=.84, lobe=7, jaw=.95, jaws=5, back=.5, eye_w=33.5, ic=31, eye_h=1.55, nose_z=1.5, ball=1.85, out=-.6)),
+                   qing=dict(height=1.74, blink=.08, canon=dict(zyg=141, w_sub=.945, w_sto=.835, w_chin=.70, w_tip=.57, sub=51, sto=71, chin=109, alar=31.5, mouth=.94, lip=.90, jaw=.95, jaws=4, back=.5, eye_w=33.5, ic=32, eye_h=1.6, nose_z=1, ball=1.85, out=-.6))),
+    "old": dict(age=("young", "old", .92), keep=.6, weight="averageweight", slim=.25, lines=.9, hold=.30, blush=.6, brow=(1, .7, 1.05), iris_r=.0074, clean=.4, face={"eyes/*-eye-corner2-up": -.55, "eyes/*-eye-bag-incr": .5, "mouth/mouth-laugh-lines-in": .6, "cheek/*-cheek-volume-decr": .25, "ears/*-ear-lobe-incr": .15},
+                mei=dict(height=1.55, blink=.12, brow_color="#77706C", canon=dict(zyg=135, w_sub=.94, w_sto=.84, w_chin=.72, w_tip=.57, sub=48, sto=67, chin=95, alar=34, mouth=1.02, lip=.64, eye_w=32, ic=31, eye_h=1.75, ball=1.82, out=-.4)),
+                qing=dict(height=1.64, blink=.12, brow_color="#8A8582", canon=dict(zyg=140, w_sub=.94, w_sto=.84, w_chin=.72, w_tip=.59, sub=52, sto=73, chin=108, alar=38, mouth=1.04, lip=.66, eye_w=32, ic=32, eye_h=1.8, ball=1.82, out=-.4))),
 }
 TONE = {"childhood": ("#F6D6C8", "#EFCBB5"), "teen": ("#F4D3C5", "#EBC5AE"), "middle": ("#E9C6B2", "#DBB196"), "old": ("#E0BBA4", "#D2A88D")}
 LIPS = {"childhood": ("#DE8C8A", "#D08E86"), "teen": ("#DB8180", "#C6827A"), "middle": ("#C4706E", "#AE7268"), "old": ("#B47A74", "#A3736A")}
@@ -46,8 +46,9 @@ def _aged(who, stage):
     b = a[who]
     c = {k: a[k] for k in ("age", "weight", "slim", "lines", "blush", "iris_r")}
     c["ideal"], c["figure"] = y["ideal"], dict(y["figure"], **a.get("figure", {}))
+    c["clean"] = a.get("clean", 0)
     c.update(sex=y["sex"], muscle=y["muscle"], minor=a.get("minor", False), iris=y["iris"], height=b["height"])
-    c["canon"] = dict(ball=1.72, hold=a.get("hold", 1), **b["canon"])
+    c["canon"] = {"ball": 1.72, "hold": a.get("hold", 1), **b["canon"]}
     c["skin"], c["lips"] = TONE[stage][who == "qing"], LIPS[stage][who == "qing"]
     f = {k: w * a["keep"] for k, w in y["face"].items() if not k.startswith("unit/")}
     for k, w in a["face"].items():

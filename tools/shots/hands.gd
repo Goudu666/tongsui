@@ -68,6 +68,9 @@ func _run() -> void:
 		for b: String in ["thumb2_r", "index2_r"]:
 			tips[b] = _tip(f, b)
 	Mannequin.dress(f)
+	var coat: Node3D = f._skel.get_node_or_null("cloth") if f._skel != null else null
+	if coat != null:
+		coat.visible = false     # 衣摆挡着手；布盖住的皮肤本来就去掉了，只剩手和头
 	for n: String in ["chest", "hips", "th_l", "th_r"]:      # 身子挡镜头
 		for c in (f.j[n] as Node3D).get_children():
 			if c is MeshInstance3D:

@@ -58,6 +58,11 @@ const FINISHES := {
 }
 
 
+func _init() -> void:
+	super()
+	INDOOR.set_default_texture_parameter("grain", GRAIN)
+
+
 func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20261118
 	look = p_look

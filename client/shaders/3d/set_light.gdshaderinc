@@ -3,6 +3,12 @@
 // 值全是 sRGB 原值：GL Compatibility 不做线性转换，写进去什么出来就是什么。
 #include "ink.gdshaderinc"
 
+// 空气：越远的楼和树越往天色里化，前后就拉开了。掺在底色里，夜里、傍晚照旧跟着那个时段的光走
+const vec3 HAZE = vec3(0.70, 0.76, 0.80);
+float haze_at(vec3 world) {
+	return 0.58 * smoothstep(9.0, 44.0, -world.z);
+}
+
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成
 float shadow_edge(float a, vec2 frag, float px) {
 	float tone = 1.0 - smoothstep(0.08, 0.82, a);
@@ -21,5 +27,6 @@ vec3 lamp_lit(vec3 lc, float ndl, float att, vec2 frag, float px) {
 	float core = ink_step(0.30, v);
 	float ring = ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.20, 0.31, v) * 0.8);
 	vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
-	return c * 0.9 * max(core, ring);
+	// 圈里不是一块死亮：灯底下最亮，往圈边上落一档
+	return c * mix(0.66, 1.0, smoothstep(0.25, 1.0, v)) * max(core, ring);
 }

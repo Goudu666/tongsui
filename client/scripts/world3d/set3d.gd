@@ -11,6 +11,7 @@ extends Node3D
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const SURF := preload("res://shaders/3d/surface.gdshader")
+const GRAIN := preload("res://art3d/grain/grain.png")  ## 八层细纹（tools/art/build_grain.py）
 const FOLIAGE := preload("res://shaders/3d/foliage.gdshader")
 const HULL := preload("res://shaders/3d/hull.gdshader")
 const HULL_GROW := preload("res://shaders/3d/hull_grow.gdshader")
@@ -31,6 +32,7 @@ const MATS := {
 	"plaster_grey": [6, "#aaa498", "#000000", Vector2.ONE, 0.92, 0.7, 0.55, 0.1, 0.0],
 	"plaster_green": [6, "#5f806f", "#000000", Vector2.ONE, 0.85, 0.6, 0.5, 0.1, 0.0],
 	"plaster_far": [6, "#b9b2a4", "#000000", Vector2.ONE, 0.95, 0.3, 0.4, 0.1, 0.0],
+	"cellar": [6, "#4a3f46", "#000000", Vector2.ONE, 0.9, 0.5, 0.2, 0.1, 0.0],   # 剖面底下看不清的那一截
 	"concrete": [6, "#a29d93", "#000000", Vector2.ONE, 0.9, 0.5, 0.4, 0.1, 0.0],
 	"pavers": [2, "#aaa294", "#6f6961", Vector2(0.5, 0.5), 0.9, 1.0, 0.4, 0.12, 0.0],
 	"curb": [2, "#8d8880", "#5f5a55", Vector2(1.0, 0.25), 0.85, 1.0, 0.3, 0.08, 0.0],
@@ -98,6 +100,12 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 # 批次：同一种材质的东西并成一张网格
 # ======================================================================
 
+## 细纹是着色器的默认贴图：谁拿 SURF 建材质都带着，不用一个个设
+func _init() -> void:
+	SURF.set_default_texture_parameter("grain", GRAIN)
+	VAPOR.set_default_texture_parameter("grain", GRAIN)
+
+
 func _mat(key: String) -> Material:
 	if _mats.has(key):
 		return _mats[key]
@@ -108,6 +116,12 @@ func _mat(key: String) -> Material:
 		g.albedo_color = Color(0.72, 0.88, 0.96, 0.14)
 		_mats[key] = g
 		return g
+	if key == "crowdcard":  # 远处站着的人：贴片（place3d.bystander）
+		var cm := ShaderMaterial.new()
+		cm.shader = load("res://shaders/3d/crowd.gdshader")
+		cm.set_shader_parameter("sheet", load("res://art3d/crowd/crowd.png"))
+		_mats[key] = cm
+		return cm
 	var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
 	var m := ShaderMaterial.new()
 	m.shader = SURF
@@ -157,9 +171,123 @@ func _apply_dry(m: Material) -> void:
 
 func _begin() -> void:
 	_st = {}
+	_touch = []
 	_hull = null
 	_prop_st = {}
 	_prop_line = {}
+
+
+# ----------------------------------------------------------------------
+# 落地的影：东西挨着地的那一圈发黑，不然像飘着。搭的时候记下每件东西的脚印（_foot），够宽的平面记成地（_ground_at），
+# 交批的时候脚印落在哪块地上就在那儿贴一圈往外淡掉的墨。一批只多画一次
+# ----------------------------------------------------------------------
+
+const CONTACT := preload("res://shaders/3d/contact.gdshader")
+static var _contact_mat: ShaderMaterial = null
+var _touch: Array = []        ## 这一批的脚印：[x0, x1, z0, z1, 底在多高, 晕多宽, 多深]
+var _grounds: Array = []      ## 地：[x0, x1, z0, z1, 面在多高]
+var _outdoor_y := 0.0         ## 露天那层地多高：没搭成盒子的地也接得住影子
+
+
+func _foot(key: String, lo: Vector3, hi: Vector3, is_prop := false) -> void:
+	var size := hi - lo
+	if not is_prop and size.x > 2.4 and size.z > 0.55 and size.y < 0.6:
+		_grounds.append([lo.x, hi.x, lo.z, hi.z, hi.y])
+		return
+	if size.y < 0.1 or hi.z < HULL_BACK - 4.0 or key.begins_with("glass") or key == "lamp" or key == "vitrine":
+		return
+	if not is_prop and not _hull_ok(key, hi.z, size):
+		if size.y > 0.9 and size.x > 0.12:  # 墙：墙根一道宽的
+			_touch.append([lo.x, hi.x, lo.z, hi.z, lo.y, 0.42, 0.75])
+		return
+	var small := minf(size.x, size.z)
+	_touch.append([lo.x, hi.x, lo.z, hi.z, lo.y, clampf(small * 0.4, 0.035, 0.20), clampf(0.55 + small, 0.6, 1.0)])
+
+
+## 一件道具有几处挨着地：最底下 5 厘米的点按 12 厘米一格归堆，连着的格子算一处。桌子四条腿是四处，自行车两个轮子是两处，柜子是一整块
+static var _sole := {}   ## 名字 → [AABB, …]
+
+func _soles(n: String, m: Mesh) -> Array:
+	if _sole.has(n):
+		return _sole[n]
+	var out: Array = []
+	var ab := m.get_aabb()
+	if absf(ab.position.y) < 0.04 and ab.size.y > 0.1:
+		var at := {}
+		for v: Vector3 in m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if v.y < ab.position.y + 0.05:
+				var c := Vector2i(floori(v.x / 0.12), floori(v.z / 0.12))
+				at[c] = (at[c] as AABB).expand(v) if at.has(c) else AABB(v, Vector3.ZERO)
+		while not at.is_empty() and out.size() < 8:
+			var todo: Array = [at.keys()[0]]
+			var one: AABB = at[todo[0]]
+			while not todo.is_empty():
+				var c: Vector2i = todo.pop_back()
+				if not at.has(c):
+					continue
+				one = one.merge(at[c])
+				at.erase(c)
+				for dx in range(-2, 3):
+					for dz in range(-2, 3):
+						if at.has(c + Vector2i(dx, dz)):
+							todo.append(c + Vector2i(dx, dz))
+			one.size.y = maxf(ab.size.y, 0.12)
+			out.append(one)
+	_sole[n] = out
+	return out
+
+
+func _commit_touch(parent: Node3D) -> void:
+	var feet := _touch
+	_touch = []
+	if feet.is_empty() or (parent != self and not parent.transform.basis.is_equal_approx(Basis())):
+		return
+	var off := Vector3.ZERO if parent == self else parent.position
+	var st: SurfaceTool = null
+	for f: Array in feet:
+		var x0: float = f[0] + off.x
+		var x1: float = f[1] + off.x
+		var z0: float = f[2] + off.z
+		var z1: float = f[3] + off.z
+		var y: float = f[4] + off.y
+		var mx := (x0 + x1) * 0.5
+		var mz := (z0 + z1) * 0.5
+		var g: Array = []
+		for c: Array in _grounds:
+			if absf(float(c[4]) - y) < 0.035 and mz < float(c[3]) + 0.3 and z1 > float(c[2]) - 0.05 and mx > float(c[0]) - 0.05 and mx < float(c[1]) + 0.05:
+				g = c
+				break
+		if g.is_empty():
+			if absf(y - _outdoor_y) > 0.035:
+				continue
+			g = [-1e3, 1e3, -1e3, 1e3, _outdoor_y]
+		if st == null:
+			st = SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var w: float = f[5]
+		var top := maxf(float(g[4]), y) + 0.007 - off.y
+		# 里圈（贴着东西，最深）、外圈（淡没了）；外圈不出那块地的边
+		var inn := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
+		var out := [Vector2(x0 - w, z0 - w), Vector2(x1 + w, z0 - w), Vector2(x1 + w, z1 + w), Vector2(x0 - w, z1 + w)]
+		for i in 4:
+			if i == 0:
+				continue  # 背后那边看不见
+			var j := (i + 1) % 4
+			for q: Array in [[inn[i], 0.0], [out[i], 1.0], [out[j], 1.0], [inn[i], 0.0], [out[j], 1.0], [inn[j], 0.0]]:
+				var v: Vector2 = q[0]
+				st.set_uv(Vector2(float(q[1]), float(f[6])))
+				st.add_vertex(Vector3(clampf(v.x, float(g[0]), float(g[1])) - off.x, top, clampf(v.y, float(g[2]), float(g[3])) - off.z))
+	if st == null:
+		return
+	if _contact_mat == null:
+		_contact_mat = ShaderMaterial.new()
+		_contact_mat.shader = CONTACT
+	var mi := MeshInstance3D.new()
+	mi.name = "touch"
+	mi.mesh = st.commit()
+	mi.material_override = _contact_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
 
 
 # ----------------------------------------------------------------------
@@ -249,6 +377,9 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
 	_span_tool(_prop_st, k).append_from(m, 0, xf)
+	for f: AABB in _soles(n, m):
+		var box := xf * f
+		_foot("props", box.position, box.end, true)
 	if m.get_surface_count() > 1 and at.z > HULL_BACK:
 		_span_tool(_prop_line, k).append_from(m, 1, xf)
 
@@ -349,6 +480,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 	_st = {}
 	_hull_mi(parent)
 	_commit_props(parent, shadows)
+	_commit_touch(parent)
 
 
 ## 合批：merge 里写着「材质 → 并进哪一批」的那些面，把各自材质的底色乘进顶点色，并成一批，再交给 _commit（一张图少画几十批）。
@@ -397,9 +529,56 @@ func fireflies(at: Vector3, n := 10, spread := 1.8) -> Node3D:
 	return _critters("firefly", at, n, spread)
 
 
-## rise：飘多高（米）
+## 走道前头：路沿石、水沟边、柏油路，铺到镜头底下。z 是走道的前沿。老图的底下原来是一条灰砖断面
+func kerb_road(x0: float, x1: float, z: float) -> void:
+	bx("curb", x0, x1, -0.2, 0.0, z, z + 0.26)
+	bx("asphalt", x0, x1, -0.4, -0.16, z + 0.26, 26.0)
+	bx("paint", x0, x1, -0.16, -0.155, z + 0.46, z + 0.55)
+	var x := x0 + 1.0
+	while x < x1:
+		bx("paint", x, x + 2.2, -0.16, -0.155, 5.6, 5.75)
+		x += 4.5
+	x = x0 + 9.4
+	while x < x1 - 1.0:  # 雨水箅子
+		bx("metal", x, x + 0.8, -0.165, -0.15, z + 0.28, z + 0.63)
+		for i in 10:
+			bx("rubber", x + 0.03 + i * 0.076, x + 0.08 + i * 0.076, -0.15, -0.14, z + 0.3, z + 0.61)
+		x += 14.5
+
+
+## 剖开的屋子底下：一层楼板的断面，再往下是暗的
+func slab_cut(x0: float, x1: float, z: float, top := -0.05) -> void:
+	bx("concrete", x0, x1, top - 0.17, top, z - 3.0, z)
+	bx("cellar", x0, x1, top - 1.6, top - 0.17, z - 3.0, z - 0.1)
+
+
+const VAPOR := preload("res://shaders/3d/vapor.gdshader")
+
+
+## 热气、白烟：从 at 往上 h 米，最宽 w 米。一处一片板，丝在着色器里自己飘
+func vapor(at: Vector3, w: float, h: float, col := Color(0.97, 0.95, 0.92), dense := 0.75, speed := 0.3, parent: Node3D = null) -> MeshInstance3D:
+	var m := ShaderMaterial.new()
+	m.shader = VAPOR
+	m.set_shader_parameter("tint", col)
+	m.set_shader_parameter("dense", dense)
+	m.set_shader_parameter("size", Vector2(w, h))
+	m.set_shader_parameter("speed", speed)
+	m.set_shader_parameter("seed", fposmod(at.x * 0.37 + at.y * 0.71, 1.0))
+	var q := QuadMesh.new()
+	q.size = Vector2(w, h)
+	var mi := MeshInstance3D.new()
+	mi.name = "vapor"
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = at + Vector3(0, h * 0.5, 0)
+	(parent if parent != null else self).add_child(mi)
+	return mi
+
+
+## rise：飘多高（米）；n 是有多浓
 func steam(at: Vector3, rise := 0.9, n := 5) -> Node3D:
-	return _critters("steam", at, n, rise)
+	return vapor(at, rise * 0.62, rise * 1.15, Color(0.97, 0.95, 0.92), 0.12 * n + 0.15)
 
 
 ## 天上一圈一圈盘着的鸽群。at 是圈的正中，spread 是圈的半径；放在 z = -14 往后，y 照那么深的地方看得见的天来定
@@ -468,6 +647,7 @@ func bx(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: 
 	var xf := Transform3D(Basis(), Vector3((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0))
 	Kit.box_into(_tool(key), size, xf, color)
 	_hull_box(key, size, xf)
+	_foot(key, xf.origin - size * 0.5, xf.origin + size * 0.5)
 
 
 ## 盒子：按中心、大小，可绕 Y 转、绕 X 斜
@@ -475,12 +655,16 @@ func bc(key: String, c: Vector3, size: Vector3, yaw := 0.0, pitch := 0.0, color 
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	Kit.box_into(_tool(key), size, Transform3D(b, c), color)
 	_hull_box(key, size, Transform3D(b, c))
+	if absf(pitch) < 0.02:
+		var wide := (Transform3D(b, c) * AABB(size * -0.5, size))
+		_foot(key, wide.position, wide.end)
 
 
 func cyl(key: String, base: Vector3, r0: float, r1: float, h: float, seg := 10, color := Color.WHITE) -> void:
 	Kit.cyl_into(_tool(key), base, r0, r1, h, seg, color)
 	if _hull_ok(key, base.z + r0, Vector3(r0 * 2.0, h, r0 * 2.0)):
 		Kit.cyl_into(_hull_tool(), base - Vector3(0, HULL_W, 0), r0 + HULL_W, r1 + HULL_W, h + HULL_W * 2.0, seg)
+		_foot(key, base - Vector3(r0, 0.0, r0) * 0.8, base + Vector3(r0 * 0.8, h, r0 * 0.8))
 
 
 func tube(key: String, pts: PackedVector3Array, r: float, seg := 6, r_end := -1.0) -> void:

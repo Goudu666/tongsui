@@ -158,7 +158,8 @@ func _run() -> void:
 	for r in ["qing", "mei"]:
 		w.actors[r].display_name = main.names[r]
 	await _frames(2)
-	var sc: Dictionary = w.scenes.get(scene_id, {})
+	# --scene=*：一趟拍好几张图，每张在 shots 里写明 scene（引擎和人物只读一遍，快得多）
+	var sc: Dictionary = w.scenes.get(scene_id if scene_id != "*" else "street", {})
 	if sc.is_empty():
 		push_error("没有这张图：" + scene_id)
 		quit(1)
@@ -167,8 +168,10 @@ func _run() -> void:
 	if shots_path != "":
 		shots = JSON.parse_string(FileAccess.get_file_as_string(shots_path))
 	for s in shots:
-		if (not only.is_empty() and not str(s.name) in only) or str(s.get("scene", scene_id)) != scene_id:
+		if (not only.is_empty() and not str(s.name) in only) or (scene_id != "*" and str(s.get("scene", scene_id)) != scene_id):
 			continue
+		if scene_id == "*":
+			sc = w.scenes[str(s.scene)]
 		var floors: Array = sc.floors
 		var y := float(floors[int(s.get("floor", floors.size() - 1))])
 		var oy := float(floors[int(s.get("other_floor", s.get("floor", floors.size() - 1)))])

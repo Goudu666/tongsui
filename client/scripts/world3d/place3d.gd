@@ -10,7 +10,6 @@ const SOFT := ["flat", "glow", "ember", "neon_a", "neon_b"]  ## 薄片和自己�
 
 var _t := 0.0
 var _sways: Array = []     ## [Node3D, 相位, 幅度]：绳上晾的、挂的灯笼、幌子
-var _puffs: Array = []     ## [MeshInstance3D, 材质, 起点, 相位, 周期, 升多高, 多大, 多浓]
 var _spins: Array = []     ## [Node3D, 轴, 每秒转多少弧度]
 var _season_nodes: Array = []  ## [Node3D, 哪几季有]
 var _night_nodes: Array = []   ## 天黑了才亮的（灯串、投在地上的光）：Node3D
@@ -292,21 +291,9 @@ func laundry(at: Vector3, kind: String, col: Color, col2 := Color("#f0e8d6")) ->
 	hang(at, _rng.randf() * TAU, 0.07)
 
 
-## 冒气：n 团，从 at 往上升 rise 米
-func puff(at: Vector3, n: int, rise: float, size: float, col := Color(0.97, 0.95, 0.92), dense := 0.34, period := 3.0) -> void:
-	var mesh := Kit.ellipsoid(Vector3(1.0, 0.9, 0.9), 10, 7)
-	for i in n:
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(col.r, col.g, col.b, 0.0)
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.position = at
-		add_child(mi)
-		_puffs.append([mi, mat, at, period * float(i) / n, period, rise, size, dense])
+## 冒气：从 at 往上升 rise 米，size 是一团多大
+func puff(at: Vector3, _n: int, rise: float, size: float, col := Color(0.97, 0.95, 0.92), dense := 0.34, period := 3.0) -> void:
+	vapor(at, maxf(size * 4.5, rise * 0.5), rise * 1.3, col, minf(dense * 2.2, 0.95), rise / period)
 
 
 ## 家里有这样东西才摆：先 _begin、搭好，再 item("tv", "qing", 家那个节点)
@@ -364,13 +351,6 @@ func tick(delta: float, cam_x: float) -> void:
 		n.rotation.z = sin(_t * 0.82 + ph) * float(s[2]) * 0.45
 	for s in _spins:
 		(s[0] as Node3D).rotate_object_local(s[1], float(s[2]) * delta)
-	for p in _puffs:
-		var u: float = fposmod(_t + float(p[3]), float(p[4])) / float(p[4])
-		var mi: MeshInstance3D = p[0]
-		mi.position = (p[2] as Vector3) + Vector3(sin(_t * 1.1 + float(p[3]) * 2.0) * 0.12 * float(p[5]) * u + 0.18 * float(p[5]) * u * u, u * float(p[5]), 0.0)
-		mi.scale = Vector3.ONE * float(p[6]) * (0.45 + u * 1.3)
-		var m: StandardMaterial3D = p[1]
-		m.albedo_color.a = sin(u * PI) * float(p[7])
 	var on := 0.0
 	if stage != null:
 		on = float(stage.get("_lamp_on"))
@@ -573,19 +553,50 @@ func stall(x0: float, x1: float, z: float, cols: Array, skirt: Color, h := 2.35,
 	drape(x0 + 0.1, x1 - 0.1, 0.02, 0.76, z - 0.03, skirt, maxi(3, int((x1 - x0) * 3.0)), 1.0, 0.0, 0.02)
 
 
-## 远处站着的一个人：只有个大概（头、身子、两条腿），颜色压一档，不抢主角
-func bystander(at: Vector3, h: float, top: Color, bottom: Color, hair := Color("#2c2629"), dress := false) -> void:
-	var s := h / 1.7
-	if dress:
-		lathe(at, [[0.2 * s, 0.32 * s], [0.13 * s, 0.95 * s]], bottom, 8)
-	else:
-		for k in [-0.075, 0.075]:
-			b(at.x + (k - 0.06) * s, at.x + (k + 0.06) * s, at.y, at.y + 0.84 * s, at.z - 0.07 * s, at.z + 0.07 * s, bottom)
-	lathe(at, [[0.15 * s, 0.8 * s], [0.17 * s, 1.0 * s], [0.2 * s, 1.32 * s], [0.12 * s, 1.44 * s], [0.05 * s, 1.47 * s]], top, 9)
-	for k in [-1.0, 1.0]:
-		rod([at + Vector3(k * 0.19, 1.36, 0) * s, at + Vector3(k * 0.24, 1.08, 0.03) * s, at + Vector3(k * 0.2, 0.84, 0.1) * s], 0.05 * s, top.darkened(0.08), 6)
-	ell(at + Vector3(0, 1.58, 0) * s, Vector3(0.1, 0.12, 0.1) * s, Color("#d9ab8c"), 9, 7)
-	ell(at + Vector3(0, 1.61, -0.025) * s, Vector3(0.115, 0.125, 0.11) * s, hair, 9, 7)
+## 人群图（art3d/crowd/crowd.png，tools/shots/crowd_atlas.gd 拍的，8×4 格）里哪几格是谁。第三排是背影，第四排是坐着的
+const CROWD := {"man": [0, 1, 2, 3, 16, 17], "woman": [8, 9, 10, 11, 20, 21], "old": [4, 5, 6, 7, 18, 19], "kid": [12, 13, 14, 15, 22, 23],
+	"sit_man": [24], "sit_woman": [25, 27], "sit_old": [26], "ride": [28], "ride_old": [29], "sit_back": [30], "sit_back_kid": [31]}
+const CROWD_GRID := Vector2(8.0, 4.0)
+var _last_face := -1
+
+
+## 远处站着的一个人：一张贴片，吃场景的光。top 只拿来让两件一样的衣服差开一点颜色；头发浅的是老人，矮的是小孩，dress 是女的
+func bystander(at: Vector3, h: float, top: Color, _bottom: Color, hair := Color("#2c2629"), dress := false) -> void:
+	person("kid" if h < 1.45 else ("old" if hair.get_luminance() > 0.5 else ("woman" if dress else "man")), at, h, top)
+
+
+## 人群图里的一个人。at 是脚底，h 是站直了多高；from 是只要这么高往上的那一截（窗户里、椅背后头露出来的）；
+## turn 是 0 随便、1 照原样、-1 照镜子（ride 那两格原样朝右坐）
+func person(kind: String, at: Vector3, h: float, top := Color.WHITE, from := 0.0, turn := 0) -> void:
+	var pick: Array = CROWD[kind]
+	var n := int(absf(at.x * 7.3 + at.z * 13.1 + h * 5.0))
+	if int(pick[n % pick.size()]) == _last_face:
+		n += 1  # 挨着的两个别是同一张
+	var cell: int = pick[n % pick.size()]
+	_last_face = cell
+	if kind.begins_with("ride"):
+		at.x += 0.11 * h * (-1.0 if turn < 0 else 1.0)  # 侧着坐的那两格，人不在格子正中（crowd_atlas.gd）
+	var k := h / 488.0
+	var cut := (from / k + 8.0) / 512.0 if from > 0.0 else 0.0
+	var x0 := at.x - 128.0 * k
+	var x1 := at.x + 128.0 * k
+	var y0 := at.y - 8.0 * k + cut * 512.0 * k
+	var y1 := at.y + 504.0 * k
+	var u := Vector2(cell % 8, cell / 8) / CROWD_GRID
+	var u1 := u + Vector2(1.0, 1.0 - cut) / CROWD_GRID
+	if turn < 0 or (turn == 0 and n % 2 == 1):  # 一半的人照镜子
+		var t := u.x
+		u.x = u1.x
+		u1.x = t
+	var tint := Color.WHITE.lerp(top.lightened(0.35), 0.28)
+	var st := _tool("crowdcard")
+	for q: Array in [[x0, y0, u.x, u1.y], [x1, y1, u1.x, u.y], [x1, y0, u1.x, u1.y], [x0, y0, u.x, u1.y], [x0, y1, u.x, u.y], [x1, y1, u1.x, u.y]]:
+		st.set_color(tint)
+		st.set_normal(Vector3.BACK)
+		st.set_uv(Vector2(q[2], q[3]))
+		st.add_vertex(Vector3(q[0], q[1], at.z))
+	if from <= 0.0:
+		_touch.append([at.x - 0.13, at.x + 0.13, at.z - 0.06, at.z + 0.06, at.y, 0.2, 0.9])
 
 
 ## 一堆人：x0..x1 里站 n 个，大人小孩掺着，都是过日子的旧颜色

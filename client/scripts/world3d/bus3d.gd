@@ -232,24 +232,13 @@ func _front() -> void:
 	thermos(Vector3(0.78, 1.04, -0.75), Color("#c8483c"))
 
 
-## 坐着的乘客：侧脸朝左
-func _rider(x: float, z: float, top: Color, bottom: Color, hair: Color, seat := 0.46) -> void:
-	lathe(Vector3(x + 0.08, seat, z), [[0.17, 0.0], [0.18, 0.25], [0.2, 0.52], [0.11, 0.64], [0.05, 0.68]], top, 10)
-	for s in [-1.0, 1.0]:
-		rod([Vector3(x + 0.06, seat + 0.09, z + s * 0.09), Vector3(x - 0.4, seat + 0.1, z + s * 0.09), Vector3(x - 0.42, 0.06, z + s * 0.09)], 0.08, bottom, 7)
-		b(x - 0.56, x - 0.34, 0.0, 0.08, z + s * 0.09 - 0.05, z + s * 0.09 + 0.05, Color("#26262b"))
-		rod([Vector3(x + 0.06, seat + 0.5, z + s * 0.2), Vector3(x - 0.02, seat + 0.26, z + s * 0.24), Vector3(x - 0.27, seat + 0.24, z + s * 0.12)], 0.055, top.darkened(0.07), 6)
-	ell(Vector3(x + 0.03, seat + 0.82, z), Vector3(0.115, 0.135, 0.11), Color("#e0b496"), 10, 7)
-	ell(Vector3(x + 0.075, seat + 0.86, z), Vector3(0.125, 0.135, 0.125), hair, 10, 7)
-
-
 func _riders() -> void:
-	_rider(2.12, -1.5, Color("#46576e"), Color("#3a3f4c"), Color("#2c2629"), 0.54)                 # 司机
+	person("ride", Vector3(2.12, 0.08, -1.5), 1.66, Color("#46576e"), 0.0, -1)                 # 司机
 	b(1.98, 2.3, 1.5, 1.56, -1.62, -1.36, Color("#33445c"))
-	_rider(4.3, -1.98, Color("#9b7a4e"), Color("#4d443c"), Color("#d8d3cc"))
-	_rider(8.15, -1.98, Color("#54705f"), Color("#45536a"), Color("#2c2629"))
-	_rider(12.7, -1.98, Color("#a05a56"), Color("#3a3f4c"), Color("#2c2629"))
-	_rider(11.75, -1.52, Color("#6f7d92"), Color("#4d443c"), Color("#cfcac3"))
+	person("ride_old", Vector3(4.3, 0.0, -1.98), 1.66, Color("#9b7a4e"), 0.0, -1)
+	person("ride", Vector3(8.15, 0.0, -1.98), 1.66, Color("#54705f"), 0.0, -1)
+	person("ride", Vector3(12.7, 0.0, -1.98), 1.66, Color("#a05a56"), 0.0, -1)
+	person("ride_old", Vector3(11.75, 0.0, -1.52), 1.66, Color("#6f7d92"), 0.0, -1)
 	# 脚边的家伙什：一篮子鸡蛋、一捆葱、一只编织袋
 	lathe(Vector3(3.9, 0.0, -1.1), [[0.18, 0.0], [0.24, 0.22], [0.25, 0.24]], WOOD_L, 12)
 	for i in 6:

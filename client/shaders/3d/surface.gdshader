@@ -1,12 +1,13 @@
 shader_type spatial;
 // 场景的料：红砖、灰砖、抹灰墙、方砖、柏油、木板、波纹铁皮、玻璃、雨棚、油毡、瓦。
-// 画法（docs/ART_DIRECTION.md）：一种料一块平色，花纹只画几笔——砖墙不是每块砖都描，东一片西一片露几道缝；
-// 光只有照到和没照到两档，边上一条窄网点（set_light.gdshaderinc）。没有颗粒、没有渐变、没有高低起伏。
-// 不用贴图：按世界坐标现算。全局参数：g_wet 地湿、g_snow 朝上的面积雪、g_night 夜里亮窗。
+// 画法（docs/ART_DIRECTION.md、docs/STAGE3D.md「细纹」）：光还是照到和没照到两块、硬边；每一块里头是真料子——
+// 砖一块块有深浅、有缝有缺角，灰墙有抹痕和裂纹，木头有木纹，漆面有划痕和磕碰，边角磨亮，墙根发黑。
+// 花样按世界坐标排，细纹取自一张八层的贴图（grain.gdshaderinc）。全局参数：g_wet 地湿、g_snow 朝上的面积雪、g_night 夜里亮窗。
 // 屋里（楼里各家、教室、铺面里头、车棚底下）不下雪也不淋雨：set3d._dry 登记几个盒子，落在盒子里的面不湿不积雪。
 render_mode specular_disabled;
 
 #include "set_shade.gdshaderinc"
+#include "grain.gdshaderinc"
 
 global uniform float g_wet;
 global uniform float g_snow;
@@ -45,12 +46,6 @@ float noise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
-float fbm(vec2 p) {
-	float s = 0.0;
-	float a = 0.5;
-	for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; }
-	return s;
-}
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -75,125 +70,251 @@ void fragment() {
 	vec3 an = abs(wnrm);
 	// 按朝向取平面坐标：地面 xz，朝前后的墙 xy，朝左右的墙 zy
 	vec2 uv;
+	vec3 tu = vec3(1.0, 0.0, 0.0);   // 面上往右、往上各是世界里哪个方向
+	vec3 tv = vec3(0.0, 1.0, 0.0);
 	bool floor_face = an.y > 0.6;
-	if (floor_face) uv = wpos.xz * vec2(1.0, -1.0);
-	else if (an.x > an.z) uv = vec2(wpos.z, wpos.y);
-	else uv = vec2(wpos.x, wpos.y);
+	if (floor_face) {
+		uv = wpos.xz * vec2(1.0, -1.0);
+		tv = vec3(0.0, 0.0, -1.0);
+	} else if (an.x > an.z) {
+		uv = vec2(wpos.z, wpos.y);
+		tu = vec3(0.0, 0.0, 1.0);
+	} else {
+		uv = vec2(wpos.x, wpos.y);
+	}
 	float aa = max(0.0004, 0.6 * max(fwidth(uv.x), fwidth(uv.y)));
 	vec3 col = col_a;
 	vec3 emission = vec3(0.0);
-	float gloss = 0.0;
+	vec4 dirt = grain_at(uv, vec2(4.3), G_DIRT);        // 近处的脏：R 大团 G 中团 B 细点 A 往下淌
+	vec4 broad = grain_at(uv + 1.7, vec2(17.0), G_DIRT); // 远看的深浅：一面墙不是一个颜色
+	vec4 g = vec4(0.5);
+	vec2 nn = vec2(0.0);       // 起伏
+	float cut = 0.0;           // 缝：往里凹，光进不去
+	float rim = 0.0;           // 磨亮的边角
+	float worn = 0.0;          // 这种料边角磨不磨得亮
 	if (pattern == 1) {
-		// 砖：整面一块平色。一片片地露砖缝，零星几块深、几块浅，像用刀刻的
+		// 砖：一块块深浅不一，缝里是灰，缺角、气孔在贴图里；东一片西一片熏黑了，缝就看不大清
+		g = grain_at(uv, cell * vec2(8.0, 16.0), G_BRICK);
 		float row = floor(uv.y / cell.y);
-		float off = mod(row, 2.0) * 0.5;
-		float bx = floor(uv.x / cell.x + off);
-		vec2 f = vec2(fract(uv.x / cell.x + off), fract(uv.y / cell.y));
+		float bx = floor(uv.x / cell.x - mod(row + 1.0, 2.0) * 0.5);
 		float rnd = hash(vec2(bx, row) + 3.0);
-		float area = noise(vec2(uv.x * 0.55, uv.y * 0.9) + 11.0);
-		float shown = step(0.56, area + (rnd - 0.5) * 0.34);
-		vec2 e = min(f, 1.0 - f) * cell;
-		float gap = stroke(min(e.x, e.y), 0.014, aa);
-		col *= 1.0 - 0.10 * step(0.5, noise(uv * vec2(0.35, 0.22) + 5.0));
-		col = mix(col, col * 0.74, step(1.0 - vary * 0.55, rnd));
-		col = mix(col, mix(col, col_b, 0.30), step(rnd, vary * 0.28));
-		col = mix(col, col * 0.52, gap * shown);
+		float far_k = clamp(cell.y / (aa * 5.0), 0.0, 1.0);  // 远了一块块就不分了
+		col *= 1.0 + (g.b - 0.5) * 2.2;
+		col *= 1.0 - (0.10 + vary) * step(1.0 - vary * 0.6, rnd) * far_k;
+		col = mix(col, mix(col, col_b, 0.34), step(rnd, vary * 0.34) * far_k);
+		col *= mix(0.86, 1.08, broad.r);
+		float sooty = smoothstep(0.45, 0.85, broad.g);
+		vec3 lime = mix(col_a * 0.60, col_b * 0.92, 0.42);
+		col = mix(col, lime * (0.8 + 0.4 * dirt.b), (1.0 - g.a) * mix(0.85, 0.30, sooty));
+		cut = (1.0 - g.a) * 0.30;
+		nn = (g.rg * 2.0 - 1.0) * 0.9;
 	} else if (pattern == 2) {
-		// 方砖：缝是一道深线，隔几块换一档颜色
-		vec2 g = uv / cell;
-		vec2 f = fract(g);
+		// 方砖：一块块深浅不同，边沿磨圆，缝里积灰长草
+		g = grain_at(uv, vec2(1.35), G_STONE);
+		vec2 q = uv / cell;
+		vec2 f = fract(q);
 		vec2 e = min(f, 1.0 - f) * cell;
-		float rnd = hash(floor(g) + 1.7);
-		col *= 1.0 - vary * 0.9 * step(0.72, rnd);
-		col = mix(col, mix(col_b, col_b * 0.7, 0.5), stroke(min(e.x, e.y), 0.018, aa));
+		vec2 id = floor(q);
+		float rnd = hash(id + 1.7);
+		col *= 1.0 + (g.b - 0.5) * 2.0;
+		col *= 1.0 + (rnd - 0.55) * vary * 1.7;
+		col *= mix(0.90, 1.06, dirt.r);
+		float chip = 0.006 * step(0.80, dirt.g);
+		float d = min(e.x, e.y) - chip;
+		float gap = stroke(max(d, 0.0), 0.018, aa);
+		col = mix(col, mix(col_b * 0.55, vec3(0.30, 0.33, 0.20), 0.35 * step(0.72, dirt.g)), gap);
+		// 磨圆的边：朝着光的那两边亮，另外两边暗
+		float lip = (1.0 - smoothstep(0.010, 0.030, d)) * (1.0 - gap) * clamp(0.02 / aa, 0.0, 1.0);
+		nn = (g.rg * 2.0 - 1.0) * 0.8;
+		if (e.x < e.y) nn.x += (f.x < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
+		else nn.y += (f.y < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
 	} else if (pattern == 3) {
-		// 柏油：平的，几块补丁边上一道线
-		float patch = fbm(uv * 0.35);
-		col *= 1.0 - 0.16 * step(0.55, patch);
-		col *= 1.0 - 0.35 * stroke(abs(patch - 0.55) * 2.4, 0.03, aa * 2.0);
+		// 柏油：石子露着，几块补丁颜色深，边上一道缝
+		g = grain_at(uv, vec2(1.1), G_ASPHALT);
+		col *= 1.0 + (g.b - 0.5) * 2.0;
+		float patch = broad.r;
+		col *= 1.0 - 0.20 * step(0.62, patch);
+		col *= 1.0 - 0.40 * stroke(abs(patch - 0.62) * 2.4, 0.03, aa * 2.0);
+		col *= mix(0.92, 1.08, dirt.r);
+		nn = (g.rg * 2.0 - 1.0) * 0.8;
 	} else if (pattern == 4 || pattern == 10) {
-		// 木板：竖的（门、板墙）或横的（雨搭、地板），板缝一道线，几块板深一档，偶尔两笔木纹
+		// 木板：竖的（门、板墙）或横的（雨搭、地板）。一块板取一段木纹，板和板之间一道缝
 		vec2 q = pattern == 4 ? uv : uv.yx;
 		float b = floor(q.x / cell.x);
 		float f = fract(q.x / cell.x);
 		float rnd = hash(vec2(b, 3.0));
-		col *= 1.0 - (0.06 + vary) * step(0.6, rnd);
-		float gr = abs(fract(q.x / cell.x * 2.0 + 0.35 * noise(vec2(q.y * 1.6 + rnd * 40.0, b))) - 0.5) * cell.x * 0.5;
-		col = mix(col, col_b, 0.55 * stroke(gr, 0.006, aa) * step(0.45, noise(vec2(q.y * 0.9, b * 3.7))));
-		col = mix(col, col_b, stroke(min(f, 1.0 - f) * cell.x, 0.014, aa));
+		g = grain_at(vec2(f * cell.x + rnd * 7.0, q.y + rnd * 11.0), vec2(0.42, 1.7), G_WOOD);
+		col *= 1.0 + (rnd - 0.6) * (0.16 + vary);
+		col *= 1.0 + (g.b - 0.5) * 2.4;
+		col = mix(col, col_b, 0.42 * g.a);
+		col *= mix(0.90, 1.07, dirt.r);
+		float d = min(f, 1.0 - f) * cell.x;
+		float gap = stroke(d, 0.007, aa);
+		col = mix(col, col_b * 0.45, gap);
+		nn = (g.rg * 2.0 - 1.0) * 0.9;
+		nn.x += (f < 0.5 ? -1.0 : 1.0) * 0.35 * (1.0 - smoothstep(0.003, 0.011, d)) * clamp(0.008 / aa, 0.0, 1.0);
+		if (pattern == 10) nn = nn.yx;
+		// 漆掉了露出木头：只在脏的木料上（老门、老窗）
+		float bare = step(0.93 - grime * 0.13, dirt.g) * step(0.3, dirt.b);
+		col = mix(col, mix(col_b, vec3(0.55, 0.44, 0.33), 0.5), bare * step(0.4, grime) * 0.75);
+		worn = 0.7;
 	} else if (pattern == 5) {
-		// 波纹铁皮：一道亮一道暗，锈一块块的硬边
-		float w = fract(uv.x / cell.x);
-		col *= 1.0 - 0.28 * step(0.5, w) * clamp(cell.x / (aa * 5.0), 0.0, 1.0);
-		float rust = step(0.66, fbm(uv * vec2(3.0, 1.2)) + grime * 0.12);
-		col = mix(col, vec3(0.42, 0.22, 0.15), rust * 0.85);
+		// 波纹铁皮：一道道圆鼓的棱，锈从底下和钉眼往上爬
+		float w = uv.x / cell.x * 6.2832;
+		float near = clamp(cell.x / (aa * 5.0), 0.0, 1.0);
+		g = grain_at(uv, vec2(1.3), G_ENAMEL);
+		col *= 1.0 + (g.b - 0.5) * 1.6;
+		col *= 1.0 + 0.13 * sin(w + 0.7) * near;
+		vec4 spot = grain_at(uv + broad.b * 0.4, vec2(1.9), G_DIRT);   // 小块的锈，几处才有
+		float rust = smoothstep(0.80 - grime * 0.10, 0.88 - grime * 0.10, spot.r * 0.7 + spot.g * 0.2 + broad.g * 0.14);
+		rust = max(rust, 0.8 * smoothstep(0.80, 0.95, spot.a) * step(0.55, broad.g));
+		col = mix(col, mix(vec3(0.46, 0.24, 0.15), vec3(0.30, 0.15, 0.11), dirt.b), rust * 0.85);
+		nn = (g.rg * 2.0 - 1.0) * 0.5;
+		nn.x += cos(w) * 0.55 * near;
 	} else if (pattern == 6) {
-		// 抹灰墙：平色，几块掉了皮的、几块补过的，硬边
-		float blot = fbm(uv * vec2(0.7, 0.55) + 2.0);
-		col *= 1.0 - 0.24 * grime * step(0.40, grime) * step(0.66, blot);
+		// 抹灰墙：抹痕、细裂纹；大片深浅不匀，掉了皮的露出底下那层，边上一道阴影
+		g = grain_at(uv, vec2(2.4), G_PLASTER);
+		float shabby = smoothstep(0.1, 0.6, grime);   // 屋里的墙（grime 小）只留抹痕
+		col *= 1.0 + (g.b - 0.5) * mix(0.8, 1.8, shabby);
+		col *= mix(mix(0.965, 0.91, shabby), 1.045, broad.r) * mix(mix(0.985, 0.955, shabby), 1.03, dirt.g);
+		float bite = 1.0 - 0.055 * step(0.4, grime) - 0.10 * grime * grime;
+		float peel = dirt.r * 0.82 + dirt.g * 0.18 + (broad.g - 0.62) * 0.24;   // 大图那层压一压：同一块印子不会隔几米又来一次
+		float off = smoothstep(bite, bite + 0.012, peel) * step(0.35, grime) * (floor_face ? 0.35 : 1.0);  // 地上的不算掉皮，只是一块印子
+		float lip = smoothstep(bite - 0.02, bite, peel) * (1.0 - off) * step(0.35, grime);
+		col = mix(col, col * vec3(0.76, 0.70, 0.67), off);
+		col *= 1.0 + 0.10 * lip;
+		nn = (g.rg * 2.0 - 1.0) * mix(0.4, 0.8, shabby);
 	} else if (pattern == 7) {
-		// 条纹帆布（雨棚）
+		// 条纹帆布（雨棚）：布纹、褶子，太阳晒掉的颜色
 		float x = fract(uv.x / cell.x);
 		col = mix(col_a, col_b, smoothstep(0.5 - aa / cell.x, 0.5 + aa / cell.x, x) * (1.0 - smoothstep(1.0 - 2.0 * aa / cell.x, 1.0, x)));
+		g = grain_at(uv, vec2(0.8), G_CANVAS);
+		col *= 1.0 + (g.b - 0.5) * 1.8;
+		col = mix(col, col * 0.88 + 0.07, dirt.r * 0.6);
+		col *= mix(0.92, 1.0, step(dirt.a, 0.80));
+		nn = (g.rg * 2.0 - 1.0) * 0.9;
 	} else if (pattern == 8) {
-		// 玻璃：白天一块深的，斜着两刀天光；夜里有的窗亮灯，窗帘是剪影
+		// 玻璃：白天映着对面的天和楼，底下看得进屋里一点；夜里有的窗亮灯，窗帘是剪影
 		// 一扇窗一个随机数：搭的时候写在顶点色里（COLOR.r 亮不亮、COLOR.g 窗帘），没写就按格子算
 		vec2 id = floor(uv / cell) + COLOR.gb * 37.0;
 		float rnd = COLOR.r < 0.999 ? COLOR.r : hash(id + vec2(7.0, 3.0));
 		float on = step(1.0 - lit_chance, rnd);
-		vec2 f = fract(uv / cell);
+		vec2 f = UV.x > 3.5 && COLOR.r < 0.999 ? UV - 4.0 : fract(uv / cell);
 		// 整面的玻璃幕墙（没写顶点色）：天光是一大片斜的，跨着格子走；一格一格各斜各的，远了就是一片花
 		float sheet = step(0.999, COLOR.r);
 		float ray = fract(mix(uv.x * 0.42 - uv.y * 0.55 + rnd * 0.6, uv.x * 0.060 - uv.y * 0.046, sheet));
 		float k = aa * mix(0.8, 0.12, sheet);
 		float sheen = smoothstep(0.52 - k, 0.52 + k, ray) - smoothstep(0.72 - k, 0.72 + k, ray)
 					+ smoothstep(0.78 - k, 0.78 + k, ray) - smoothstep(0.82 - k, 0.82 + k, ray);
-		// 天光那两刀跟着影色走，傍晚发紫、中午发蓝
 		vec3 pane = mix(INK, col_a, 0.75);
-		emission = pane * 0.9 + sky_tint * sheen;
+		vec3 sky_in = mix(sky_tint, vec3(dot(sky_tint, vec3(0.3, 0.55, 0.15))), 0.30); // 玻璃里的天比真的天灰
+		// 映着的天：上头亮、往下暗；对面楼的影子从底下冒上来，高高低低
+		float roofs = 0.30 + 0.34 * hash(vec2(floor(uv.x * 1.1 + rnd * 9.0), 2.0)) + 0.10 * (rnd - 0.5);
+		float up = mix(f.y, fract(uv.y * 0.31), sheet);
+		vec3 mirror = mix(pane * 1.25, sky_in * 0.62, smoothstep(0.05, 1.05, up) * smoothstep(roofs - 0.015, roofs + 0.015, up));
+		mirror = mix(mirror, sky_in * 0.95, sheen * mix(0.42, 0.75, up));
+		mirror *= 0.90 + 0.16 * dirt.g;                                            // 擦不干净的水渍
+		mirror = mix(mirror, vec3(0.42, 0.40, 0.40), 0.16 * (1.0 - smoothstep(0.0, 0.30, f.y)) * dirt.r * (1.0 - sheet));
 		float drape = max(step(f.x, 0.16 + 0.2 * hash(id + 2.0)), step(1.0 - 0.3 * hash(id + 5.0), f.x)) * step(0.35, hash(id + 9.0));
-		vec3 glow = lit_col * mix(1.0, 0.62, drape);
+		float fold = 0.86 + 0.14 * sin(uv.x * 62.0 + sin(uv.y * 2.0) * 1.5);
+		vec3 linen = mix(vec3(0.62, 0.58, 0.50), vec3(0.46, 0.52, 0.50), step(0.5, hash(id + 13.0)));
+		mirror = mix(mirror, linen * fold * mix(0.50, 0.34, f.y), drape * 0.55 * (1.0 - sheet) * clamp(0.02 / aa, 0.0, 1.0));
+		emission = mirror;
+		vec3 glow = lit_col * mix(1.0, 0.62 * fold, drape);
 		glow *= mix(vec3(1.0), vec3(0.80, 0.70, 0.86), step(0.7, hash(id + vec2(1.0, 9.0))));
+		glow *= mix(0.78, 1.10, smoothstep(0.0, 0.9, f.y)) * (0.92 + 0.10 * dirt.g);
 		emission = mix(emission, glow, on * smoothstep(0.35, 0.6, g_night));
 		col = vec3(0.0);
 	} else if (pattern == 9) {
-		// 油毡屋顶：一卷卷搭着，搭头一道深线
+		// 油毡屋顶：一卷卷搭着，面上是砂，搭头一道深线
+		g = grain_at(uv, vec2(1.2), G_ASPHALT);
 		float row = fract(uv.y / cell.y);
+		col *= 1.0 + (g.b - 0.5) * 1.6;
 		col *= 1.0 - 0.14 * step(0.6, hash(vec2(floor(uv.y / cell.y), floor(uv.x / 2.7))));
 		col = mix(col, INK, 0.7 * stroke(min(row, 1.0 - row) * cell.y, 0.03, aa));
+		nn = (g.rg * 2.0 - 1.0) * 0.6;
 	} else if (pattern == 11) {
-		// 瓦：一道道瓦垄，半边亮半边暗
-		float w = fract(uv.x / cell.x);
+		// 瓦：一道道圆的瓦垄，一片压一片；几片颜色不一样，檐上长青苔
+		float w = uv.x / cell.x;
 		float row = fract(uv.y / cell.y);
-		col *= 1.0 - 0.32 * step(0.55, w) * clamp(cell.x / (aa * 5.0), 0.0, 1.0);
-		col = mix(col, INK, 0.45 * stroke(min(row, 1.0 - row) * cell.y, 0.03, aa) * step(0.3, hash(floor(uv / cell))));
+		float near = clamp(cell.x / (aa * 5.0), 0.0, 1.0);
+		g = grain_at(uv, vec2(1.1), G_STONE);
+		float rnd = hash(floor(vec2(w, uv.y / cell.y)));
+		col *= 1.0 + (g.b - 0.5) * 2.0;
+		col *= 1.0 + (rnd - 0.5) * 0.26 * near;
+		col *= 1.0 - 0.30 * smoothstep(0.35, 0.85, abs(fract(w) - 0.42) * 2.0) * near;
+		col = mix(col, INK, 0.60 * stroke(min(row, 1.0 - row) * cell.y, 0.03, aa));
+		col = mix(col, vec3(0.33, 0.38, 0.24), 0.5 * step(0.84, dirt.r) * step(0.4, dirt.b));
+		nn = (g.rg * 2.0 - 1.0) * 0.6;
+		nn.x += (fract(w) - 0.42) * 0.9 * near;
 	} else if (pattern == 12) {
 		// 书包帆布：磨白的几块
-		col *= 0.92;
-		col += vec3(0.09, 0.08, 0.06) * step(0.62, noise(uv * 20.0));
+		g = grain_at(uv, vec2(0.35), G_CANVAS);
+		col *= 0.92 + (g.b - 0.5) * 1.6;
+		col += vec3(0.09, 0.08, 0.06) * step(0.70, dirt.g);
+		nn = (g.rg * 2.0 - 1.0) * 0.8;
 	} else {
 		col *= COLOR.rgb;
-		// 镀铬、不锈钢、漆面：斜着一刀亮
-		gloss = step(rough, 0.36);
-		float ray2 = fract((uv.x + uv.y * 0.6) * 0.9 + wpos.z * 0.3);
-		col = mix(col, mix(col, PAPER, 0.55), gloss * (step(0.62, ray2) - step(0.78, ray2)) * 0.8);
+		float hard = 1.0 - step(0.6, rough);   // 漆面、搪瓷、铁；别的是纸、布、菜、果子
+		if (hard > 0.5) {
+			g = grain_at(uv, vec2(0.9), G_ENAMEL);
+			col *= 1.0 + (g.b - 0.5) * 1.1;
+			col *= mix(0.955, 1.025, dirt.g);
+			col = mix(col, col * 0.45 + vec3(0.05, 0.03, 0.02), g.a * 0.7);
+			nn = (g.rg * 2.0 - 1.0) * 0.7;
+			// 镀铬、不锈钢、漆面：斜着一刀亮，边是虚的
+			float gloss = step(rough, 0.36);
+			float ray2 = fract((uv.x + uv.y * 0.6) * 0.9 + wpos.z * 0.3);
+			float slash = smoothstep(0.58, 0.64, ray2) - smoothstep(0.76, 0.80, ray2);
+			col = mix(col, mix(col, PAPER, 0.42), gloss * slash * (0.55 + 0.45 * dirt.r));
+		} else {
+			g = grain_at(uv, vec2(1.1), G_STONE);
+			col *= 1.0 + (g.b - 0.5) * 0.9;
+			col *= mix(0.95, 1.03, dirt.g);
+			nn = (g.rg * 2.0 - 1.0) * 0.35;
+		}
+		worn = 1.0;
 	}
 	float out_k = dry_n > 0 ? outdoor(wpos) : 1.0;
 	in_room = 1.0 - out_k;
-	// 墙根、窗台下的水印：硬边的深一档，只在脏的料上
-	if (!floor_face && grime > 0.05 && pattern != 8) {
-		float edge = 0.10 + 0.34 * noise(vec2(uv.x * 1.7, 4.0)) * grime;
-		col *= 1.0 - 0.26 * step(wpos.y - ground_y, edge) * step(-0.05, wpos.y - ground_y);
-		float streak = step(0.80, noise(vec2(uv.x * 5.0, floor(uv.y * 0.32) * 7.0))) * step(fract(uv.y * 0.32), 0.75);
-		col *= 1.0 - 0.13 * grime * streak * (1.0 - in_room);
+	vec3 bn = wnrm;
+	// 盒子的边角：倒了一点圆角，朝着光的那条边亮；常碰的地方磨出一道浅的
+	if (worn > 0.0 && UV.x > 3.5) {
+		vec2 sz;
+		vec3 ds;
+		vec3 dt;
+		vec2 e = rim_dist(UV, wpos, sz, ds, dt);
+		float small = min(sz.x, sz.y);
+		float w = clamp(small * 0.10, 0.004, 0.012);
+		vec2 k = (1.0 - smoothstep(vec2(w * 0.4), vec2(w * 1.6), e)) * clamp(w * 1.5 / aa, 0.0, 1.0) * step(0.03, small);
+		bn += (ds * k.x + dt * k.y) * 0.75;
+		rim = max(k.x, k.y) * worn;
+		col = mix(col, col * 1.18 + 0.045, rim * smoothstep(0.35, 0.75, dirt.b) * 0.8);
+		// 面里头也不是一块死色：越靠底下越沉
+		if (!floor_face && small > 0.12) {
+			col *= mix(0.86, 1.03, smoothstep(0.0, 0.7, UV.y - 4.0));
+		}
 	}
+	// 墙根：潮气往上返，边是洇开的；窗台、檐口底下淌下来的水印
+	if (!floor_face && grime > 0.05 && pattern != 8) {
+		float h = wpos.y - ground_y;
+		float damp = (1.0 - smoothstep(0.0, 0.30 + 0.55 * dirt.r, h)) * step(-0.05, h);
+		col *= 1.0 - (0.16 + 0.26 * grime) * damp;
+		col *= 1.0 - 0.34 * (1.0 - smoothstep(0.0, 0.10, h)) * step(-0.05, h);
+		col *= 1.0 - 0.24 * grime * smoothstep(0.76, 0.96, dirt.a) * (1.0 - in_room);
+	}
+	bn = normalize(bn + (tu * nn.x + tv * nn.y) * mix(0.55, 1.0, clamp(relief, 0.0, 1.0)));
+	// 背光的那一块也有高低：朝上的接着天光亮一点，缝里暗
+	col *= 1.0 + 0.40 * clamp(bn.y - wnrm.y, -0.6, 0.6);
+	col *= 1.0 - cut;
 	// 屋里不淋雨也不积雪
 	float up = step(0.7, wnrm.y);
 	// 下雨：地面压到墨，水洼一块块映着天
 	float wet = g_wet * out_k;
 	col *= 1.0 - wet * (0.10 + 0.18 * up);
-	float pool_n = fbm(wpos.xz * vec2(0.45, 1.3) + 9.0);
-	float pool = step(0.97, wnrm.y) * step(-20.0, wpos.z) * step(0.5, pool_n);  // 远山、斜坡上不积水
+	float level = step(0.97, wnrm.y) * step(-20.0, wpos.z);  // 远山、斜坡上不积水
+	float pool_n = wet * level > 0.0 ? grain_at(wpos.xz + 3.0, vec2(9.0, 3.1), G_DIRT).r : 0.0;
+	float pool = step(0.60, pool_n);
 	puddle = wet * step(0.97, wnrm.y) * mix(0.35, 1.0, pool);  // 只有平地映得出灯，斜的瓦顶不映
 	if (wet * pool > 0.0) {
 		// 水洼：剪出来的一片天，边上一道亮，里头横着几条淡的水光，雨点打出一圈圈
@@ -205,21 +326,28 @@ void fragment() {
 		float band = step(0.62, noise(vec2(wpos.x * 0.7, wpos.z * 9.0)));
 		vec3 sky_c = sky_tint * mix(0.86, 0.60, g_night);
 		sky_c = mix(sky_c, sky_tint, band * 0.45);
-		sky_c = mix(sky_c, PAPER, max(ring * 0.55, step(pool_n, 0.508) * 0.25) * (1.0 - g_night * 0.6));
+		sky_c = mix(sky_c, PAPER, max(ring * 0.55, step(pool_n, 0.615) * 0.25) * (1.0 - g_night * 0.6));
 		col = mix(col, vec3(0.0), 0.72 * wet);
 		emission = mix(emission, sky_c, 0.72 * wet);
 	}
-	// 积雪：朝上的面盖成纸白，边缘是剪出来的
-	float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, noise(wpos.xz * 2.2));
-	vec3 snow_col = vec3(0.93, 0.95, 0.98);
-	if (wpos.z < -29.0) {
-		// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
-		float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));
-		snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);
-		snow_col = vec3(0.74, 0.80, 0.88);
+	// 积雪：朝上的面盖成纸白，边缘是剪出来的；雪面有起伏，低处发蓝
+	if (g_snow > 0.0) {
+		float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, dirt.g);
+		vec3 snow_col = mix(vec3(0.86, 0.90, 0.97), vec3(0.97, 0.975, 0.98), smoothstep(0.1, 0.8, dirt.r * 0.7 + broad.g * 0.3));
+		if (wpos.z < -29.0) {
+			// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
+			float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));
+			snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);
+			snow_col = vec3(0.74, 0.80, 0.88);
+		}
+		col = mix(col, snow_col, snow);
+		emission *= 1.0 - snow;
+		bn = normalize(mix(bn, wnrm, snow * 0.8));
 	}
-	col = mix(col, snow_col, snow);
-	emission *= 1.0 - snow;
+	bump = normalize((VIEW_MATRIX * vec4(bn, 0.0)).xyz);
+	float air = haze_at(wpos);  // 玻璃的底色是黑的，靠 emission 上色
+	col = mix(col, HAZE, air * (pattern == 8 ? 0.0 : 1.0));
+	emission = mix(emission, HAZE * step(0.001, dot(emission, emission)), air * (1.0 - g_night) * 0.8);
 	ALBEDO = col * (1.0 - step(0.5, emit) * step(0.4, g_night));
 	ROUGHNESS = 1.0;
 	EMISSION = emission + emit_col * min(emit, 1.0) * smoothstep(0.25, 0.55, g_night);

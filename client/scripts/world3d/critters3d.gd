@@ -1,6 +1,6 @@
 extends Node3D
 ## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车，冬天夜里远处的烟花，灯塔转着的光。
-## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic / fireworks / beacon 摆。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / pigeons / gulls / dragonflies / sand_kite / traffic / fireworks / beacon 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 
@@ -47,7 +47,6 @@ func _ready() -> void:
 	match kind:
 		"sparrow": _build_sparrows()
 		"butterfly": _build_butterflies()
-		"steam": _build_steam()
 		"firefly": _build_fireflies()
 		"pigeon", "gull": _build_flock()
 		"dragonfly": _build_dragonflies()
@@ -160,19 +159,6 @@ func _build_butterflies() -> void:
 			wings.append(w)
 		root.scale = Vector3.ONE * 1.5
 		_items.append({"n": root, "w": wings, "ph": _rng.randf() * TAU, "sp": _rng.randf_range(0.7, 1.1)})
-
-
-## 热气：几个纸剪的圆团往上飘，越飘越大、到头收没了。半透，边是硬的
-func _build_steam() -> void:
-	var ball := SphereMesh.new()
-	ball.radius = 0.5
-	ball.height = 1.0
-	ball.radial_segments = 12
-	ball.rings = 6
-	for i in n:
-		var mi := _mesh(ball, self)
-		mi.material_override = _flat(Color(0.93, 0.92, 0.91, 0.55))
-		_items.append({"n": mi, "ph": float(i) / n, "x": _rng.randf_range(-0.5, 0.5)})
 
 
 ## 萤火虫：一群一次画完（MultiMesh）。芯是亮的一点，外头一圈淡的光，都是平的圆片
@@ -470,7 +456,6 @@ func _process(delta: float) -> void:
 	match kind:
 		"sparrow": _tick_sparrows(delta)
 		"butterfly": _tick_butterflies()
-		"steam": _tick_steam()
 		"firefly": _tick_fireflies()
 		"pigeon", "gull": _tick_flock()
 		"dragonfly": _tick_dragonflies(delta)
@@ -481,7 +466,7 @@ func _process(delta: float) -> void:
 
 
 func _should_hide() -> bool:
-	if stage == null or kind in ["steam", "traffic"]:
+	if stage == null or kind == "traffic":
 		return false
 	if kind == "firefly":
 		return stage.night < 0.5 or stage.weather == "rain" or stage.season != "summer"
@@ -645,15 +630,6 @@ func _tick_fireflies() -> void:
 		var glow := smoothstep(-0.35, 0.55, sin(t * 1.7))
 		var p: Vector3 = b.at + Vector3(sin(t * 0.7) * 0.35, sin(t * 1.1 + 2.0) * 0.18, cos(t * 0.5) * 0.15)
 		_swarm.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(glow, 0.001)), p))
-
-
-func _tick_steam() -> void:
-	for b in _items:
-		var u := fmod(_t * 0.28 + float(b.ph), 1.0)
-		var node: Node3D = b.n
-		node.position = Vector3(float(b.x) * 0.16 + sin(_t * 0.8 + float(b.ph) * 9.0) * 0.05 + u * 0.16, u * spread, 0.0)
-		var r := smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.62, 1.0, u)) * (0.17 + 0.20 * u)
-		node.scale = Vector3(r * 1.25, r, r * 0.5) + Vector3.ONE * 0.0001
 
 
 ## 鸽群绕圈：整群跟着一个点走，拐弯时一齐侧过身子；扇一阵、滑一阵

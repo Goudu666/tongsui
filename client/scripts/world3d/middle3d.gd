@@ -175,7 +175,7 @@ func _stationery(x0: float, x1: float) -> void:
 		hx += w + 0.05
 	# 招牌
 	bx("sign_red", o0 + 0.6, o1 - 0.6, 2.8, 3.06, z + 0.0, z + 0.07)
-	_label("文 具", Vector3((o0 + o1) / 2.0, 2.93, z + 0.075), 0.009, Color("#f8f1e2"))
+	_label("文 具", Vector3((o0 + o1) / 2.0, 2.93, z + 0.075), 0.0052, Color("#f8f1e2"))
 	_shop_light(Vector3(-0.4, 2.2, z - 1.4), 0.8)
 
 

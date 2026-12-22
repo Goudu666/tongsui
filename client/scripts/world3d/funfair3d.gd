@@ -63,7 +63,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _ground() -> void:
 	bx("slab", -6.0, W + 6.0, -0.06, 0.0, -7.5, ZF)
 	bx("lawn", -8.0, W + 8.0, -0.1, -0.03, -30.0, -7.5)
-	bx("brick_grey", -6.0, W + 6.0, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, W + 6.0, ZF)
 	for i in 40:
 		bc("flat", Vector3(_rng.randf_range(0.5, W - 0.5), 0.004, _rng.randf_range(-1.2, 0.8)), Vector3(0.06, 0.004, 0.05), _rng.randf() * TAU, 0.0, [ROSE, GOLD, CREAM, TEAL][i % 4])
 
@@ -350,8 +350,7 @@ func _big_wheel() -> void:
 		lathe(Vector3(0, -1.2, 0), [[0.565, 0.0], [0.57, 0.07]], CREAM, 12)
 		if i % 3 != 1:
 			for s in [-0.17, 0.17]:
-				ell(Vector3(s, -0.82, 0.1), Vector3(0.1, 0.12, 0.1), Color("#d9ab8c"), 8, 6)
-				ell(Vector3(s, -0.77, 0.07), Vector3(0.115, 0.1, 0.11), Color("#2c2629"), 8, 6)
+				person("woman" if s < 0.0 else "man", Vector3(s, -2.3, 0.1), 1.66, Color.WHITE, 1.2)
 		var cab := Node3D.new()
 		_wheel.add_child(cab)
 		_commit(cab, false)

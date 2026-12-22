@@ -40,9 +40,9 @@ void vertex() {
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-// 一小枝：一根梗上七片尖叶子。q 在 -0.5..0.5，返回 1 = 有叶子
-float sprig(vec2 q) {
-	float hit = 0.0;
+// 一小枝：一根梗上七片尖叶子。q 在 -0.5..0.5，返回 x：1 = 有叶子，y：从叶柄到叶尖 0..1，z：离叶脉多远 0..1，w：第几片
+vec4 sprig(vec2 q) {
+	vec4 hit = vec4(0.0);
 	for (int i = 0; i < 7; i++) {
 		float fi = float(i);
 		float side = mod(fi, 2.0) * 2.0 - 1.0;
@@ -53,15 +53,17 @@ float sprig(vec2 q) {
 		float ln = 0.36 - abs(fi - 2.5) * 0.018;
 		float u = l.y / ln;
 		float w = 0.098 * sin(3.1416 * pow(clamp(u, 0.0, 1.0), 0.72));
-		hit = max(hit, step(abs(l.x), w) * step(0.0, u) * step(u, 1.0));
+		if (abs(l.x) < w && u > 0.0 && u < 1.0) hit = vec4(1.0, u, abs(l.x) / w, fi);
 	}
 	return hit;
 }
 
 void fragment() {
 	float rnd = 0.5;
+	vec4 lf = vec4(0.0);
 	if (card > 0.5) {
-		if (sprig(UV - vec2(2.5, 0.5)) < 0.5) discard;
+		lf = sprig(UV - vec2(2.5, 0.5));
+		if (lf.x < 0.5) discard;
 		rnd = COLOR.r;
 	} else if (dot(NORMAL, VIEW) < (distant ? 0.5 : 0.34) * noise(wpos * (distant ? vec3(2.0) : vec3(9.0, 13.0, 9.0)))) {
 		discard;
@@ -71,10 +73,37 @@ void fragment() {
 	// 底色分两档：上头、外头的浅，芯里、底下的深
 	float up = wnrm.y * 0.7 + (rnd - 0.5) * 0.9 + (noise(wpos * 1.1) - 0.5) * 0.7;
 	vec3 c = mix(leaf, leaf2, step(0.18, up) * (card > 0.5 || distant ? 1.0 : 0.6));
-	c = card > 0.5 ? c : mix(c, leaf * 0.72, distant ? 0.2 : 0.75);
+	if (card < 0.5) {
+		c = mix(c, leaf * 0.72, distant ? 0.2 : 0.75);
+		if (!distant) {
+			// 芯也不是一坨死绿：外头插的叶片盖不满，露出来的地方画两层叶子，里层暗、外层亮
+			vec3 an = abs(wnrm);
+			vec2 q = an.y > max(an.x, an.z) ? wpos.xz : (an.x > an.z ? wpos.zy : wpos.xy);
+			for (int k = 0; k < 2; k++) {
+				vec2 g = q / (k == 0 ? 0.30 : 0.38) + float(k) * vec2(0.37, 0.61);
+				vec2 id = floor(g);
+				float h = hash(vec3(id, float(k) + 2.0));
+				float a = h * 6.2832;
+				vec2 f = fract(g) - 0.5;
+				vec4 s = sprig(vec2(f.x * cos(a) - f.y * sin(a), f.x * sin(a) + f.y * cos(a)) * 1.02);
+				if (s.x > 0.5) {
+					vec3 tone = k == 0 ? leaf * 0.92 : mix(leaf, leaf2, 0.35 + 0.65 * step(0.45, h + up * 0.4));
+					c = tone * mix(0.82, 1.10, s.y) * (1.0 - 0.20 * (1.0 - smoothstep(0.05, 0.18, s.z)));
+				}
+			}
+		}
+	}
+	if (card > 0.5) {
+		// 一片叶子不是一块色：叶柄那头深、叶尖透亮，中间一道叶脉，两片之间差一点；大片里再有深有浅
+		float each = fract(lf.w * 0.37 + rnd * 5.3);
+		c *= mix(0.80, 1.14, lf.y) * mix(0.90, 1.10, each);
+		c *= 1.0 - 0.20 * (1.0 - smoothstep(0.05, 0.16, lf.z)) * step(lf.y, 0.86);
+		c += leaf2 * 0.10 * smoothstep(0.55, 1.0, lf.y) * smoothstep(-0.2, 0.6, wnrm.y);
+	}
+	c *= mix(0.84, 1.08, noise(wpos * 0.8 + 4.0));
 	float snow = step(0.36, g_snow * (wnrm.y * 0.6 + rnd * 0.5));
 	c = mix(c, vec3(0.93, 0.95, 0.98), snow * step(0.3, g_snow));
-	ALBEDO = c;
+	ALBEDO = mix(c, HAZE, haze_at(wpos));
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 }

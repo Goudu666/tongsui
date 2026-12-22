@@ -69,7 +69,8 @@ func _hull_ok(key: String, z_front: float, size: Vector3) -> bool:
 
 func _front() -> void:
 	bx("pavers", -6.0, IN_L, -0.06, 0.0, -9.0, ZF)
-	bx("brick_grey", -6.0, W + 0.35, -1.3, -0.06, -2.0, ZF - 0.02)
+	kerb_road(-6.0, IN_L, ZF)
+	slab_cut(IN_L, W + 0.35, ZF, -0.06)
 	var z := -2.9
 	wall("brick", 0.6, IN_L + 0.2, 0.0, 6.6, z, 0.4, [Rect2(4.3, 0.0, 1.9, 2.75)])
 	b(0.5, IN_L + 0.3, 6.6, 6.8, z - 0.4, z + 0.12, CREAM)
@@ -295,20 +296,10 @@ func _net() -> void:
 func _people() -> void:
 	# 打游戏的、上网的：都是后脑勺
 	for e in [[8.95, -3.18, 0.5, "#54705f"], [13.95, -3.18, 0.5, "#8a5f7a"], [26.25, -3.1, 0.46, "#5f7484"], [27.55, -3.1, 0.46, "#b59d78"]]:
-		_back(Vector3(e[0], e[2], e[1]), Color(str(e[3])))
+		person("sit_back_kid" if float(e[2]) >= 0.5 else "sit_back", Vector3(e[0], float(e[2]) - 0.46, float(e[1]) + 0.1), 1.3 if float(e[2]) >= 0.5 else 1.7, Color(str(e[3])))
 	# 站在后头看的
 	bystander(Vector3(8.35, 0.0, -1.95), 1.5, Color("#c8a24e"), Color("#45536a"))
 	bystander(Vector3(14.6, 0.0, -1.9), 1.75, Color("#5f7484"), Color("#3a3f4c"))
-
-
-## 坐着的人的后背
-func _back(at: Vector3, top: Color) -> void:
-	lathe(at, [[0.18, 0.0], [0.19, 0.25], [0.23, 0.5], [0.13, 0.62], [0.05, 0.66]], top, 10)
-	for s in [-1.0, 1.0]:
-		rod([at + Vector3(s * 0.21, 0.52, 0), at + Vector3(s * 0.27, 0.32, -0.2), at + Vector3(s * 0.14, 0.4, -0.45)], 0.055, top.darkened(0.08), 6)
-		rod([at + Vector3(s * 0.09, 0.06, 0), at + Vector3(s * 0.11, 0.06, -0.4), at + Vector3(s * 0.11, 0.02 - at.y, -0.42)], 0.08, Color("#3a3f4c"), 6)
-	ell(at + Vector3(0, 0.8, 0), Vector3(0.11, 0.13, 0.11), Color("#e0b496"), 10, 7)
-	ell(at + Vector3(0, 0.84, 0.03), Vector3(0.128, 0.135, 0.125), Color("#2c2629"), 10, 7)
 
 
 # ---------------------------------------------------------------- 屏幕

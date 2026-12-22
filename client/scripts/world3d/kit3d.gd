@@ -148,6 +148,9 @@ static func tube_into(st: SurfaceTool, points: PackedVector3Array, radius: float
 				st.add_vertex(rings[q[0]][q[1]])
 
 
+## 盒子一个面的四个角：UV 加 4，着色器看到大于 3.5 就知道这是盒子的面，算得出离边多远（grain.gdshaderinc 的 rim_dist），边角磨亮靠它
+const FACE_UV: Array[Vector2] = [Vector2(4, 4), Vector2(5, 4), Vector2(5, 5), Vector2(4, 5)]
+
 ## 往一个 SurfaceTool 里加一个盒子（街景大量的方块：墙、窗框、货架、招牌），可带变换
 static func box_into(st: SurfaceTool, size: Vector3, xf := Transform3D.IDENTITY, color := Color.WHITE) -> void:
 	var h := size / 2.0
@@ -160,10 +163,10 @@ static func box_into(st: SurfaceTool, size: Vector3, xf := Transform3D.IDENTITY,
 	for f in faces:
 		var nrm: Vector3 = (b * (f[4] as Vector3)).normalized()
 		var p := [xf * (c[f[0]] as Vector3), xf * (c[f[1]] as Vector3), xf * (c[f[2]] as Vector3), xf * (c[f[3]] as Vector3)]
-		for idx in [0, 2, 1, 0, 3, 2]:
+		for idx: int in [0, 2, 1, 0, 3, 2]:
 			st.set_color(color)
 			st.set_normal(nrm)
-			st.set_uv(Vector2(0, 0))
+			st.set_uv(FACE_UV[idx])
 			st.add_vertex(p[idx])
 
 

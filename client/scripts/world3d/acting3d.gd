@@ -34,7 +34,7 @@ const PLAYS := {
 	"qing_shy": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.12, "shy_in", "in"], [0.13, 0.26, "shy", "back"]],
 	"mei_shy": [[0.0, 0.0, "pop", "ease"], [0.0, 0.12, "shy_in", "in"], [0.13, 0.26, "shy", "back"]],
 	# 聊天：前半截自己说，后半截听。对门的钟错开半圈，两个人一递一句
-	"qing_talk": [[0.0, 0.0, "slouch", "ease"], [0.15, 0.30, "say_open", "back"], [1.75, 0.28, "say_far", "ease"], [3.3, 0.40, "slouch", "ease"], [5.6, 0.35, "hear", "ease"], [7.2, 0.45, "slouch", "ease"]],
+	"qing_talk": [[0.0, 0.0, "slouch", "ease"], [0.15, 0.30, "say_open", "back"], [1.35, 0.30, "say_far", "back"], [2.45, 0.24, "shrug", "back"], [3.45, 0.40, "slouch", "ease"], [5.0, 0.40, "hear", "ease"], [7.2, 0.45, "slouch", "ease"]],
 	"mei_talk": [[0.0, 0.0, "pop", "ease"], [0.10, 0.28, "say_two", "back"], [1.60, 0.26, "say_point", "back"], [2.9, 0.30, "say_two", "ease"], [3.8, 0.40, "hear", "ease"], [6.9, 0.45, "pop", "ease"]],
 }
 const LONG := {"qing_idle": 16.0, "mei_idle": 15.0, "qing_talk": 8.0, "mei_talk": 8.0}
@@ -448,19 +448,28 @@ func _qing_shy() -> Dictionary:
 		"face": {"smile": 0.55, "smirk": 0.4, "brow_up": 0.55, "brow_knit": 0.10, "flush": 1.0}, "look": Vector2(0.55, -0.20)})
 
 
-## 说：一只手从兜里掏出来摊开；再往旁边一比画。另一只手一直插着，话不多的人手也不多
+## 说：朝着对方那只手从兜里掏出来，往两人中间一摊，手心朝上；远看也认得出是在说话
 func _qing_say_open() -> Dictionary:
 	return _from("slouch", {
-		"chest": Vector3(0.14, -0.16, 0.11), "head": Vector3(0.03, -0.12, -0.13),
-		"arm_r": {"on": "chest", "at": Vector3(0.250, -0.125, 0.225), "fd": Vector3(0.42, 0.25, 0.88), "pn": Vector3(-0.25, 0.95, -0.1), "pl": Vector3(0.7, -1.0, -0.5), "point": "palm", "grip": "cup"},
-		"face": {"smile": 0.25, "smirk": 0.3, "brow_up": 0.25}, "look": Vector2(-0.20, 0.06)})
+		"chest": Vector3(0.13, 0.02, 0.12), "neck": Vector3(0.05, -0.02, -0.05), "head": Vector3(0.03, -0.04, -0.12), "cl_l": Vector3(0, -0.14, 0.10),
+		"arm_l": {"on": "chest", "at": Vector3(0.265, -0.060, 0.215), "fd": Vector3(0.70, 0.22, 0.68), "pn": Vector3(-0.15, 0.96, -0.2), "pl": Vector3(0.45, -1.0, -0.45), "point": "palm", "grip": "cup"},
+		"face": {"smile": 0.35, "smirk": 0.3, "brow_up": 0.25}, "look": Vector2(-0.20, 0.06)})
 
 
+## 再把手抬高、往外一撇：「就那边」，重心跟着倒过去，下巴也抬起来
 func _qing_say_far() -> Dictionary:
-	return _from("say_open", {
-		"chest": Vector3(0.12, -0.02, 0.10), "neck": Vector3(0.03, 0.02, -0.03), "head": Vector3(0.0, 0.02, -0.07),
-		"arm_r": {"on": "chest", "at": Vector3(0.290, 0.010, 0.170), "fd": Vector3(0.55, 0.72, 0.40), "pn": Vector3(-0.45, 0.25, 0.85), "pl": Vector3(0.8, -1.0, -0.3), "point": "palm", "grip": "relax"},
-		"face": {"smile": 0.10, "brow_up": 0.45, "squint": 0.15}, "look": Vector2(0.20, 0.25)})
+	return _from("street", {
+		"chest": Vector3(0.08, 0.04, -0.03), "neck": Vector3(0.0, 0.02, 0.0), "head": Vector3(-0.04, 0.0, 0.05), "cl_l": Vector3(0, -0.10, 0.18),
+		"arm_l": {"on": "chest", "at": Vector3(0.290, 0.060, 0.150), "fd": Vector3(0.62, 0.75, 0.22), "pn": Vector3(0.10, 0.30, 0.95), "pl": Vector3(0.50, -1.0, -0.35), "point": "palm", "grip": "relax"},
+		"face": {"smile": 0.20, "brow_up": 0.50, "squint": 0.10}, "look": Vector2(0.10, 0.12)})
+
+
+## 耸肩：两手一摊，肩膀提起来，嘴角一歪。说完了，爱信不信
+func _qing_shrug() -> Dictionary:
+	var hand := {"on": "chest", "at": Vector3(0.300, -0.050, 0.120), "fd": Vector3(0.92, 0.22, 0.32), "pn": Vector3(-0.10, 0.98, 0.05), "pl": Vector3(0.25, -1.0, -0.65), "point": "palm", "grip": "cup"}
+	return _from("slouch", {
+		"chest": Vector3(0.10, -0.04, 0.08), "neck": Vector3(0.10, -0.02, -0.08), "head": Vector3(0.0, -0.02, -0.16), "cl_l": Vector3(0, 0, 0.24), "cl_r": Vector3(0, 0, 0.24), "arm_l": hand, "arm_r": hand.duplicate(),
+		"face": {"smile": 0.45, "smirk": 0.55, "brow_up": 0.6}, "look": Vector2(-0.22, 0.05)})
 
 
 ## 听：头往说话的人那边一歪，眼睛带笑

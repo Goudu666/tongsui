@@ -3,15 +3,12 @@ shader_type spatial;
 // baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
 // 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
 render_mode cull_disabled, diffuse_lambert;
+#include "res://shaders/3d/hem.gdshaderinc"
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
 uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
 
-// 吊着的那一截往哪偏：离固定边一米偏多少米，人自己的坐标。由 hem3d.gd 的弹簧喂，零就是跟着骨头不动
-uniform vec3 hem_coat = vec3(0.0);
-uniform vec3 hem_l = vec3(0.0);
-uniform vec3 hem_r = vec3(0.0);
 varying flat int slot;
 varying vec3 fuzz;
 varying float gloss;
@@ -31,15 +28,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	slot = int(COLOR.r * 16.0);
-	float hang = COLOR.b;
-	if (hang > 0.001) {
-		vec3 hem = slot != 3 ? hem_coat : VERTEX.x > 0.0 ? hem_l : hem_r;
-		vec3 off = hem * hang * smoothstep(0.0, 0.25, hang);
-		// 往腿里钻的那一份挡掉大半：布搭在腿上，不穿过去
-		vec2 out_dir = normalize(NORMAL.xz + vec2(0.0001));
-		off.xz -= out_dir * min(0.0, dot(off.xz, out_dir)) * 0.8;
-		VERTEX += off;
-	}
+	VERTEX += hem_sway(VERTEX, NORMAL, COLOR);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}

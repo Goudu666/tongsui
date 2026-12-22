@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, fog_disabled;
 
 #include "res://shaders/3d/ink.gdshaderinc"
+#include "res://shaders/3d/hem.gdshaderinc"
 
 uniform vec3 col = vec3(0.078, 0.071, 0.102);
 uniform float width = 0.0065;    // 世界里多粗（米）
@@ -21,6 +22,7 @@ void vertex() {
 	if (body < 0.5) {
 		VERTEX.xz += sway * UV.y * UV.y;
 	}
+	VERTEX += hem_sway(VERTEX, NORMAL, COLOR);
 	float front = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz).z;
 	k *= 1.0 - face * smoothstep(0.79, 0.84, UV2.x) * smoothstep(0.45, 0.70, front);
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);

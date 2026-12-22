@@ -41,6 +41,10 @@ void fragment() {
 	vec4 m = vec4(1.0, 0.12, 0.55, 1.0);
 	if (!plain) {
 		col = texture(skin_tex, UV).rgb;
+		// 站远了眉眼只剩几个像素，平均下来就淡没了：越远把比肤色深的地方压得越深，和舞台妆一个道理
+		float away = smoothstep(0.0012, 0.0060, max(fwidth(UV.x), fwidth(UV.y)));
+		float deep = clamp(dot(col, vec3(0.30, 0.55, 0.15)) / dot(tone, vec3(0.30, 0.55, 0.15)), 0.05, 1.0);
+		col *= mix(1.0, pow(deep, 0.8), away * (1.0 - smoothstep(0.62, 0.86, deep)));
 		m = texture(mask_tex, UV);
 		// 切线空间按屏幕导数现算，蒙皮和形变以后也不会歪
 		vec3 dp1 = dFdx(VERTEX), dp2 = dFdy(VERTEX);
@@ -57,7 +61,7 @@ void fragment() {
 	v_rough = m.b;
 	v_thin = 1.0 - m.a;
 	v_ao = m.r;
-	ALBEDO = skin_night(col, g_night);
+	ALBEDO = skin_night(col, g_night * 0.45);
 	ROUGHNESS = m.b;
 	SPECULAR = 0.0;
 	// 遮蔽带颜色：缝里不是黑的，是血色的
@@ -77,6 +81,9 @@ float ggx(float nh, float a) {
 
 void light() {
 	vec3 key = LIGHT_COLOR / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		key = skin_lamp(key);
+	}
 	float nl = dot(NORMAL, LIGHT), gl = dot(geo_n, LIGHT);
 	// 三个颜色各看各的法线：红的散得远，看磨平的
 	vec3 nd = vec3(mix(nl, gl, 0.85), mix(nl, gl, 0.45), mix(nl, gl, 0.25));

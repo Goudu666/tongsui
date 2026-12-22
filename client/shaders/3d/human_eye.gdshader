@@ -40,7 +40,7 @@ void fragment() {
 	NORMAL = nn;
 	// 折射到虹膜平面
 	vec3 R = refract(-VIEW, nn, 1.0 / 1.376);
-	float depth = 0.20 / u * cor * (1.0 - smoothstep(0.0, iris_r, r) * 0.6);
+	float depth = 0.13 / u * cor * (1.0 - smoothstep(0.0, iris_r, r) * 0.6);
 	float rz = max(0.35, -dot(R, F));
 	vec2 q = d + vec2(dot(R, X), dot(R, Y)) / rz * depth;
 	float ir = length(q) / iris_r;
@@ -72,12 +72,15 @@ void fragment() {
 	float win = (1.0 - smoothstep(0.13, 0.165, max(abs(k.x + 0.27), abs(k.y - 0.34) * 0.8))) * cor;
 	float dot2 = (1.0 - smoothstep(0.05, 0.09, length(k - vec2(0.26, -0.30)))) * cor;
 	float fr = pow(1.0 - clamp(dot(nn, VIEW), 0.0, 1.0), 4.0);
-	EMISSION = own_glow(vec3(1.0, 0.98, 0.95) * (win * 0.85 + dot2 * 0.22) * (1.0 - 0.45 * g_night) + vec3(0.30, 0.33, 0.38) * fr * 0.5 + col * 0.05);
+	// 站远了那扇窗会把整只黑眼珠糊成灰的：越远收得越小，黑眼珠也再压深一点，隔着街也看得出在看哪儿
+	float away = smoothstep(0.02, 0.12, max(fwidth(UV.x), fwidth(UV.y)));
+	ALBEDO *= mix(1.0, mix(0.35, 1.25, smoothstep(0.9, 1.1, ir)), away);
+	EMISSION = own_glow(vec3(1.0, 0.98, 0.95) * (win * 0.85 + dot2 * 0.22) * (1.0 - 0.8 * away) * (1.0 - 0.45 * g_night) + vec3(0.30, 0.33, 0.38) * fr * 0.5 + col * 0.05);
 }
 
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	vec3 key = LIGHT_COLOR / PI;
+	vec3 key = LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI : skin_lamp(LIGHT_COLOR / PI);
 	DIFFUSE_LIGHT += key * smoothstep(-0.35, 0.85, nl) * mix(0.55, 1.0, ATTENUATION);
 	float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
 	SPECULAR_LIGHT += key * (smoothstep(0.9965, 0.9985, nh) * 1.2 + pow(nh, 90.0) * 0.16) * ATTENUATION;

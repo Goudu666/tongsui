@@ -45,7 +45,12 @@ static func fit(spec: Dictionary, at: Dictionary) -> Dictionary:
 	var sh := _v(at.cl_l) + _v(at.sh_l)
 	spec.hip_half = 0.095 * H             # 胯连肉半宽
 	spec.hand = float(spec.hand) / 1.72   # 旧的一「手」是腕到指根再多一点，不是整只手
+	# 绑定时耳朵比肩膀靠前多少；真人站直了耳朵大致在肩的正上方，多出来的靠收下巴（chin tuck）找回来
+	var neck := _v(at.neck)
+	var up := _v(at.head)
+	var ahead := neck.z + up.z - _v(at.cl_l).z - _v(at.sh_l).z
 	return {
+		"tuck": clampf((ahead - 0.012) / maxf(up.length(), 0.05), 0.0, 0.34),
 		# 胸前的点原来从旧胸骨关节算：旧的在肩下 0.1 个身高、身子正中
 		"chest": Vector3(0.0, sh.y - 0.0995 * H, 0.026 - chest.z),
 		"head": true,

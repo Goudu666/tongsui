@@ -614,6 +614,11 @@ func _carriage(p: Dictionary) -> void:
 			p.spine = Vector3(0.09, 0, 0)
 			p.chest = Vector3(0.17, 0, 0)
 			p.neck = Vector3(-0.17, 0, 0)
+	if not _fit.is_empty():
+		# 收下巴：脖子往后立，头反着转回来，眼睛还是平视；老人留一半，背本来就弯
+		var tuck: float = float(_fit.tuck) * (0.5 if stage == "old" else 1.0)
+		_add(p, "neck", Vector3(-tuck, 0, 0))
+		_add(p, "head", Vector3(tuck * 0.90 - (0.02 if role == "qing" and stage == "young" else 0.0), 0, 0))
 	# 喘气：胸口和锁骨一起起来，肩膀慢一点落下
 	var rate := 2.3 if stage == "childhood" else (1.55 if stage == "old" else 1.8)
 	var br := sin(_t * rate + _seed)

@@ -51,6 +51,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_university(41.6, 48.1)
 	_poles()
 	_background_tall()
+	_props()
 	_commit(self)
 	_factory_eras(5.1, 12.4)
 	_office_eras(48.1, 56.0)
@@ -65,6 +66,22 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 # ======================================================================
 # 地面：宽人行道、马路牙子、双向四车道、中间黄线和隔离栏
 # ======================================================================
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("trash_bins", Vector3(10.6, 0, -1.2))
+	prop("bicycle", Vector3(12.0, 0, -1.1), 0.05)
+	prop("scooter", Vector3(16.3, 0, -1.0))
+	prop("pots_row", Vector3(19.4, 0, -1.2), 0.0, 1.2)
+	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
+	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
+	prop("vending", Vector3(29.0, 0, -1.2))
+	prop("scooter", Vector3(33.6, 0, -1.0), 3.2)
+	prop("trash_bins", Vector3(36.2, 0, -1.2))
+	prop("boxes", Vector3(38.0, 0, -1.2))
+	prop("bicycle", Vector3(44.0, 0, -1.1))
+	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
+
 
 func _ground() -> void:
 	bx("pavers", -14.0, 68.0, -0.2, 0.0, FZ - 0.4, CURB)

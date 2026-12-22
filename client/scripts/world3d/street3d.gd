@@ -31,6 +31,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_street_end(38.2, 48.0)
 	_poles()
 	_background()
+	_props()
 	_commit(self)
 	_era_bits()
 	_seasonal()
@@ -41,6 +42,21 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 # ======================================================================
 # 地面：人行道方砖、马路牙子、柏油马路、车道线、井盖
 # ======================================================================
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("bicycle", Vector3(-1.6, 0, -0.75))
+	prop("cat_sit", Vector3(9.0, 0, -0.7), 0.3)
+	prop("crates", Vector3(12.6, 0, -0.85), 0.0, 0.9)
+	prop("pots_row", Vector3(19.2, 0, -0.95), 0.0, 1.1)
+	prop("aircon_out", Vector3(22.4, 2.55, -1.05))
+	prop("scooter", Vector3(39.2, 0, -0.8), 3.14)
+	prop("trash_bins", Vector3(31.0, 0, -0.8), 0.0, 0.95)
+	prop("bird_cage", Vector3(33.0, 2.35, -0.7))
+	prop("chess_table", Vector3(36.9, 0, -0.55))
+	prop("trike", Vector3(42.0, 0, -0.8))
+	prop("bicycle", Vector3(44.4, 0, -0.8))
+
 
 func _ground() -> void:
 	bx("pavers", -12.0, 52.0, -0.2, 0.0, FZ - 0.4, CURB)

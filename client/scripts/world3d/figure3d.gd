@@ -68,6 +68,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	var model := _model(str(look.get("model", "%s_%s" % [role, stage])))
 	_assemble(model)
 	_layers(self)
+	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage))
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）

@@ -392,6 +392,9 @@ func _fingers() -> void:
 		var a: Vector3 = _pose["gi0_" + n]
 		var b: Vector3 = _pose["gi1_" + n]
 		var c: Vector3 = _pose["gi2_" + n]
+		if j.has("index1_" + n):
+			_five(n, sg, a, b, c)
+			continue
 		(j["fk_" + n] as Node3D).rotation = Vector3(a.z * 0.4, 0, -sg * b.x)
 		(j["fm_" + n] as Node3D).rotation = Vector3(0, 0, -sg * b.y)
 		if j.has("fi_" + n):
@@ -399,6 +402,30 @@ func _fingers() -> void:
 			(j["fj_" + n] as Node3D).rotation = Vector3(0, 0, -sg * a.y)
 			(j["ta_" + n] as Node3D).rotation = Vector3(c.x * 0.45, -sg * c.x, 0)
 			(j["tb_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
+
+
+## 五根手指各弯各的（新底模）。a：食指 [根, 尖, 张开]；b：中、无、小 [根, 尖]；c：拇指 [收拢, 弯]。
+## 松着的手从食指到小指一根比一根弯得多；攥紧了就齐了。末节跟着中节弯三分之二（同一根腱拉着）
+const CASCADE := {"middle": Vector3(-0.09, -0.06, 0.10), "ring": Vector3(0.02, 0.03, -0.35), "pinky": Vector3(0.12, 0.05, -1.0)}
+
+func _five(n: String, sg: float, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var loose := 1.0 - smoothstep(0.9, 1.4, b.x)
+	var drift := 0.018 * sin(_t * 0.7 + _seed + sg)   # 手指也不是钉死的
+	_finger("index", n, sg, a.x + drift, a.y, a.z)
+	for k: String in CASCADE:
+		var q: Vector3 = CASCADE[k]
+		_finger(k, n, sg, b.x + q.x * loose + drift * (1.0 + q.x * 6.0), b.y + q.y * loose, a.z * q.z)
+	(j["thumb1_" + n] as Node3D).rotation = Vector3(c.x * 0.45, -sg * c.x, 0)
+	(j["thumb2_" + n] as Node3D).rotation = Vector3(c.y * 0.6, 0, -sg * c.y * 0.7)
+	if j.has("thumb3_" + n):
+		(j["thumb3_" + n] as Node3D).rotation = Vector3(c.y * 0.5, 0, -sg * c.y * 0.6)
+
+
+func _finger(k: String, n: String, sg: float, root_: float, mid: float, open: float) -> void:
+	(j[k + "1_" + n] as Node3D).rotation = Vector3(-open, 0, -sg * root_)
+	(j[k + "2_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid)
+	if j.has(k + "3_" + n):
+		(j[k + "3_" + n] as Node3D).rotation = Vector3(0, 0, -sg * mid * 0.66)
 
 
 # ======================================================================
@@ -645,6 +672,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	var a := phase * TAU
 	var sway := sin(a - TAU * 0.05)
 	p.x = float(g.sway) * height * sway
+	p.z = float(g.ahead) * height   # 身子走在脚前头：后腿蹬得出去，大腿才往后伸得开；不然像坐着走
 	var roll := float(g.roll) * sway
 	var yw := -float(g.pyaw) * cos(a)
 	p.hips = Vector3(float(g.tuck), yw, roll)
@@ -660,7 +688,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		var fx: float = sg * s.hip_half * 0.52 * float(g.width)
 		var jt := hb * Vector3(sg * s.hip_half * 0.52, 0, 0) + Vector3(float(p.x), 0, 0)
 		var dx: float = fx - jt.x
-		h = minf(h, sqrt(maxf(reach * reach - f.x * f.x - dx * dx, 0.01)) + f.y - jt.y)
+		h = minf(h, sqrt(maxf(reach * reach - pow(f.x - float(p.z), 2.0) - dx * dx, 0.01)) + f.y - jt.y)
 		var t := u / float(g.duty)
 		if t < 0.42:
 			dip = maxf(dip, sin(PI * t / 0.42))
@@ -673,6 +701,9 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 			var t2 := (u - float(g.duty)) / (1.0 - float(g.duty))
 			toe = lerpf(-float(g.toe), 0.0, smoothstep(0.0, 0.3, t2)) - 0.16 * smoothstep(0.55, 1.0, t2)
 		p["ft_l" if i == 0 else "ft_r"] = Vector3(toe, 0, 0)
+	# 腿一直绷到底的话，身子会照圆弧上下颠七八厘米；真人在最高的地方膝盖松一点，把它削平到五厘米上下
+	var low := _walk_low(C, g, reach)
+	h = low + (h - low) * float(g.bounce)
 	h -= dip * float(g.dip) * L
 	p.y = h - L
 	for i in 2:
@@ -901,22 +932,22 @@ func _fidget(p: Dictionary, _w: float) -> void:
 ## 每个岁数、男女走路的样子（幅度都是弧度 / 身高、腿长的几分之几）。arms：甩着 / 插兜 / 背着
 func _gait() -> Dictionary:
 	var girl := _girl()
-	var g := {"duty": 0.6, "reach": 0.996, "clr": 0.070, "heel": 0.34, "toe": 0.66, "dip": 0.030, "sway": 0.008, "roll": 0.05, "pyaw": 0.13, "shoulder": 0.10,
-		"lean": 0.05, "tuck": 0.03, "arm": 0.40, "arm_back": 0.08, "arm_out": 0.09, "el0": 0.24, "el1": 0.34, "width": 1.0, "toe_out": 0.12, "arms": "swing"}
+	var g := {"duty": 0.6, "reach": 0.996, "clr": 0.070, "heel": 0.36, "toe": 0.84, "dip": 0.008, "sway": 0.008, "roll": 0.05, "pyaw": 0.13, "shoulder": 0.10,
+		"lean": 0.12, "tuck": 0.03, "arm": 0.40, "arm_back": 0.08, "arm_out": 0.09, "el0": 0.24, "el1": 0.34, "width": 1.0, "toe_out": 0.12, "arms": "swing", "ahead": 0.032, "bounce": 1.0}
 	match stage:
 		"childhood":
 			# 小孩：步子碎、一颠一颠，胳膊甩得开，头大身子跟着晃
-			g.merge({"duty": 0.55, "reach": 0.985, "clr": 0.13, "heel": 0.36, "toe": 0.80, "dip": 0.055, "arm": 0.70, "arm_out": 0.20, "el0": 0.45, "el1": 0.55, "lean": 0.05, "sway": 0.014, "roll": 0.075, "shoulder": 0.16, "width": 1.25}, true)
+			g.merge({"duty": 0.55, "reach": 0.985, "clr": 0.13, "heel": 0.36, "toe": 0.80, "dip": 0.055, "arm": 0.70, "arm_out": 0.20, "el0": 0.45, "el1": 0.55, "lean": 0.10, "bounce": 1.0, "sway": 0.014, "roll": 0.075, "shoulder": 0.16, "width": 1.25, "ahead": 0.036}, true)
 		"teen":
 			# 少年：手插兜、含胸，脚跟不怎么落实，一步一弹
-			g.merge({"duty": 0.58, "reach": 0.995, "clr": 0.085, "toe": 0.76, "dip": 0.036, "arm": 0.48, "el1": 0.42, "lean": 0.07, "arms": "swing" if girl or role == "folk" else "pockets"}, true)
+			g.merge({"duty": 0.58, "reach": 0.995, "clr": 0.085, "toe": 0.84, "dip": 0.018, "arm": 0.48, "el1": 0.42, "lean": 0.07, "arms": "swing" if girl or role == "folk" else "pockets"}, true)
 		"middle":
 			# 中年：重心靠后，脚往外撇，胳膊甩得小，每一步都落得实
-			g.merge({"duty": 0.62, "clr": 0.055, "heel": 0.28, "toe": 0.52, "dip": 0.026, "arm": 0.28, "arm_out": 0.13, "el1": 0.22, "pyaw": 0.09, "lean": 0.0, "tuck": 0.0, "roll": 0.055, "width": 1.25, "toe_out": 0.24}, true)
+			g.merge({"duty": 0.62, "clr": 0.055, "heel": 0.30, "toe": 0.70, "dip": 0.006, "arm": 0.28, "arm_out": 0.13, "el1": 0.22, "pyaw": 0.09, "lean": 0.08, "bounce": 1.0, "tuck": 0.0, "roll": 0.055, "width": 1.25, "toe_out": 0.24}, true)
 		"old":
 			# 老人：步子短、脚擦着地，膝盖一直不打直，两脚都在地上的时间长，上身往前探
 			g.merge({"duty": 0.68, "reach": 0.968, "clr": 0.030, "heel": 0.10, "toe": 0.26, "dip": 0.010, "arm": 0.13, "arm_back": 0.0, "arm_out": 0.12, "el0": 0.62, "el1": 0.12,
-				"pyaw": 0.05, "shoulder": 0.03, "roll": 0.035, "sway": 0.013, "lean": 0.12, "tuck": 0.0, "width": 1.35, "toe_out": 0.30, "arms": "swing" if girl else "behind"}, true)
+				"pyaw": 0.05, "shoulder": 0.03, "roll": 0.035, "sway": 0.013, "lean": 0.12, "tuck": 0.0, "width": 1.35, "toe_out": 0.30, "ahead": 0.012, "bounce": 0.8, "arms": "swing" if girl else "behind"}, true)
 	if girl:
 		# 女孩：脚落在一条线上，胯摆得多一点，胳膊贴着身子、甩得小
 		g.width = float(g.width) * (0.7 if stage in ["childhood", "old"] else 0.22)
@@ -949,6 +980,17 @@ func _stride_len() -> float:
 		px = float(get_meta("stride"))
 	var sc: float = global_transform.basis.get_scale().x if is_inside_tree() else scale.x
 	return px / 100.0 / maxf(sc, 0.01)
+
+
+## 两脚都着地那一会儿胯有多低（一步里最低的地方）
+func _walk_low(C: float, g: Dictionary, reach: float) -> float:
+	var z := float(g.ahead) * height
+	var low := INF
+	for k in 4:
+		for i in 2:
+			var f := _foot_track(fmod(float(k) * 0.035 + 0.5 * float(i), 1.0), C, g)
+			low = minf(low, sqrt(maxf(reach * reach - pow(f.x - z, 2.0), 0.01)) + f.y)
+	return low
 
 
 ## 一只脚在一整步里的轨迹。u：这只脚自己的进度（0 = 脚跟着地）。

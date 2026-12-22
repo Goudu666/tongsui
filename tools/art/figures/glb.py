@@ -31,6 +31,22 @@ def write(path, bones, meshes, extras):
         accs.append(a)
         return len(accs) - 1
 
+    def thin(arr, on, box=False):
+        """稀疏存法：只写真动了的点，其余当零。形变键一多，密着写一个人要十九兆。"""
+        idx = np.flatnonzero(on)
+        if len(idx) == 0:
+            idx = np.array([0])
+        part = arr[idx].astype(np.float32)
+        ref = [put(idx.astype(np.uint16 if len(arr) < 65536 else np.uint32)), put(part)]
+        i, q = [accs[k] for k in ref]
+        del accs[-2:]
+        a = {"componentType": 5126, "count": len(arr), "type": "VEC3",
+             "sparse": {"count": len(idx), "indices": {"bufferView": i["bufferView"], "componentType": i["componentType"]}, "values": {"bufferView": q["bufferView"]}}}
+        if box:
+            a["min"], a["max"] = [float(min(x, 0)) for x in part.min(0)], [float(max(x, 0)) for x in part.max(0)]
+        accs.append(a)
+        return len(accs) - 1
+
     nodes = []
     for name, parent, _, xf in bones:
         loc = xf if parent < 0 else np.linalg.inv(bones[parent][3]) @ xf
@@ -47,8 +63,18 @@ def write(path, bones, meshes, extras):
               "JOINTS_0": put(m["j"].astype(np.uint16), 34962), "WEIGHTS_0": put(m["w"].astype(np.float32), 34962)}
         if "col" in m:
             at["COLOR_0"] = put(m["col"].astype(np.float32), 34962)
+        if "tan" in m:
+            at["TANGENT"] = put(m["tan"].astype(np.float32), 34962)
         prim = {"attributes": at, "indices": put(m["t"].reshape(-1).astype(np.uint32), 34963), "material": len(gl_meshes)}
-        gl_meshes.append({"name": name, "primitives": [prim]})
+        gm = {"name": name, "primitives": [prim]}
+        if m.get("morph"):  # 形变键：每个键一份位置差、法线差
+            prim["targets"] = []
+            for p, n in m["morph"].values():
+                on = (np.abs(p).max(1) > 4e-5) | (np.abs(n).max(1) > 0.012)
+                prim["targets"].append({"POSITION": thin(p, on, True), "NORMAL": thin(n, on)})
+            gm["extras"] = {"targetNames": list(m["morph"])}
+            gm["weights"] = [0.0] * len(m["morph"])
+        gl_meshes.append(gm)
         nodes.append({"name": name, "mesh": len(gl_meshes) - 1, "skin": 0})
         roots.append(len(nodes) - 1)
     doc = {"asset": {"version": "2.0", "generator": "tongsui figures"}, "scene": 0, "scenes": [{"nodes": roots, "extras": extras}],

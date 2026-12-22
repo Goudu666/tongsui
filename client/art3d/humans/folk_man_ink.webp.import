@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ptxvcnvpeatb"
-path.bptc="res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.bptc.ctex"
-path.astc="res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.astc.ctex"
+path="res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art3d/humans/folk_man_ink.webp"
-dest_files=["res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.bptc.ctex", "res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.astc.ctex"]
+dest_files=["res://.godot/imported/folk_man_ink.webp-6c0821d995fe06a537c591a1a468fca9.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -3,24 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf55kd160t5ho"
-path.bptc="res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.bptc.ctex"
-path.astc="res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.astc.ctex"
+path="res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art3d/humans/mei_young_skin.webp"
-dest_files=["res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.bptc.ctex", "res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.astc.ctex"]
+dest_files=["res://.godot/imported/mei_young_skin.webp-b801087e1d41e35b497825a472de2ca5.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

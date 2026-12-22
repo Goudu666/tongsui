@@ -259,3 +259,38 @@ function seek(a, b, from = 1) {
   assert.ok(told(begin(G("lifeCreate")(5, C))).includes(two.text), "真对门的照旧");
   console.log("✓ 走到了哪一等：钱加房子，够得着哪等是哪等；走得早的不论；结局里有那一句");
 }
+
+// ---------- 大杂院拆了：搬家 ----------
+{
+  const move = C.eras.events.filter((e) => e.hits.some((h) => h.move));
+  assert.equal(move.length, 3, "三片平房分三回拆");
+  for (const co of C.eras.cohorts) assert.ok(move.some((e) => e.year > co.born + 3 && e.year < co.born + 30), `${co.name}：住大杂院的在安家以前赶得上一回`);
+  /** 一个住大杂院、另一个住 home 的一世，过到拆那天 */
+  const upto = (home, cohort) => {
+    for (let k = 1; ; k++) {
+      const s = G("lifeCreate")(k, C, undefined, cohort, true);
+      if (s.abode.qing !== "yard" || s.abode.mei !== home) continue;
+      begin(s);
+      const day = C.eras.cohorts.find((x) => x.id === cohort).born, year = move.map((e) => e.year).find((y) => y > day + 3);
+      while (G("lifeTimeAt")(s.turn).age < year - day) G("lifeEndDay")(s, C);
+      return s;
+    }
+  };
+  const far = upto("villa", "c92");
+  assert.deepEqual(J(far.abode), { qing: "building", mei: "villa" }, "搬进老楼");
+  assert.ok(far.persons.qing.flags.includes("yard_gone") && far.persons.qing.flags.includes("born_yard") && far.persons.qing.flags.includes("p_apart"), "生在大杂院这件事不变，还是不住一处");
+  assert.equal(G("birthSceneLock")(far, C.map.scenes.find((x) => x.id === "yard"), "qing") !== null, true, "拆了的院子没有认识的人了");
+  assert.equal(G("worldBedAt")(far, C, "qing").scene, "building", "在新家的床上醒来");
+  const near = upto("building", "c92"), log = near.log.filter((e) => e.era && e.era.id === "era_pingfang2")[0];
+  assert.deepEqual(J(near.abode), { qing: "building", mei: "building" });
+  for (const r of ROLES) {
+    assert.ok(near.persons[r].flags.includes("p_door") && near.persons[r].flags.includes("p_moved_door") && !near.persons[r].flags.includes("p_apart"), "搬成了真对门");
+    assert.ok(near.persons[r].flags.includes("p_known"), "对门还能不认识");
+  }
+  assert.ok(log.era.hits.qing.includes(NAMES.mei) && log.era.hits.mei.includes(NAMES.qing), "两边各看见自己那一句");
+  assert.ok(G("birthLaterText")(near, C, "qing", 3).includes("大杂院"), "结局写的还是生的那一处");
+  const flags = J(near.persons.qing.flags);
+  G("lifeRepair")(near, C);
+  assert.deepEqual(J(near.persons.qing.flags), flags, "存了再读，标记不多不少");
+  console.log("✓ 大杂院拆了：搬进老楼；TA 正好住老楼的，从此门对门");
+}

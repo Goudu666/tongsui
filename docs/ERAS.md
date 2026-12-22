@@ -74,6 +74,7 @@
 
 - **`lines`**：带着本件 `flags` 的人，这条关口线挪多少。键是 `<关口 id>.<选项 id>`，那个选项必须本来就有 `min`。单位是给人看的那一套：**分数线按百分制分**（`-5` = 线低 5 分，build-content 换算成 `min` 的 `-0.5`），**积蓄线、亲近线按块 / 分原样**。挪完不能 ≤ 0，一次不能挪原线的六成以上。build-content 把它编进选项的 `eraLines: [{ flags, d }]`，引擎只读这个。
 - **`wages`**：带着本件标记、又带着键里这个标记的人，日程工钱乘这个数（0~3）。几件叠在一起是连乘（`eraWageFactor`，`world.ts` 的 `worldWage` 调它，只乘挣钱的日程）。
+- **`hits.move` / `hits.door`**：搬家，见 [`BIRTH.md`](BIRTH.md) 第七节。两样一起写。
 - **`hits`**：落到个人头上的。每个人从上往下取第一条 `requires` 满足的，可以一条都不中。生之前的不吃。
 - 每件大事至少要动一样：`lines`、`wages`、`hits`，或者有别的内容（行动、关口选项、事件、路线的 `requires`）读它的标记。纯新闻 build-content 不收。
 - 内容里读年代一律用 `requires.flags` / `notFlags` 读 `era_*`。关口选项可以要年代标记（`m_settle.unit` 要 `era_fenfang`，`m_settle.quota` 要 `era_huiluo`），但每道关仍要有一个无门槛的兜底。只在某个年代出现的普通事件放在 `content/events/eras.yaml`（现在七件：停薪留职、分房榜、厂门口、排队、课间、占座、头一趟）。

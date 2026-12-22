@@ -101,7 +101,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
@@ -593,7 +593,7 @@ for (const k of LATER_LINES) {
   produced.add(`born_${t.home}`);
 });
 for (let i = 0; i < (birth.tiers ?? []).length; i++) produced.add(`gap_${i}`);
-for (const f of ["p_door", "p_apart", "p_known"]) produced.add(f);
+for (const f of ["p_door", "p_apart", "p_known", "p_moved_door"]) produced.add(f);
 const TIER_WEALTH = [0, 0, 1, 2, 2]; // 几等人家对着老的三档家境（docs/MEANS.md）
 const families = load("families.yaml").map((f) => {
   if (!birth.tiers.some((t) => t.tier === f.tier)) errors.push(`families#${f.id}: tier 要是 birth.yaml 里的一等`);
@@ -1641,7 +1641,7 @@ const atlas = { hidden: [], sad: [], riddles: {}, says: {} };
 // 引擎读 era_* 标记：行动、关口选项、事件、路线的 requires 都能读它。lines 编进关口选项的 eraLines（引擎的 lifeOptionMin），
 // 单位和给人看的一样：分数线按百分制分，积蓄 / 亲近线按块 / 分。
 const ERA_KEYS = ["id", "year", "until", "title", "text", "flags", "clears", "lines", "wages", "hits"];
-const ERA_HIT_KEYS = ["requires", "text", "flags", "clears", "money", "savings"];
+const ERA_HIT_KEYS = ["requires", "text", "flags", "clears", "money", "savings", "move", "door"];
 const ERA_HIT_REQ_KEYS = ["flags", "notFlags", "minAge", "maxAge"];
 const eras = { decades: [], cohorts: [], events: [] };
 {
@@ -1721,7 +1721,14 @@ const eras = { decades: [], cohorts: [], events: [] };
       for (const f of h.flags ?? []) produced.add(f);
       if (h.money != null && typeof h.money !== "number") errors.push(`${hat}.money: 要是数`);
       if (h.savings != null && !(h.savings > 0 && h.savings <= 2)) errors.push(`${hat}.savings: 要是 0~2 之间的乘数`);
-      return { requires: h.requires ?? {}, text: h.text, flags: h.flags ?? [], clears: h.clears ?? [], money: h.money ?? 0, savings: h.savings ?? 1 };
+      // 搬家（birth.ts → birthMove）：搬到哪张人家的图；搬成了真对门的，两边各换一句
+      if ((h.move == null) !== (h.door == null)) errors.push(`${hat}: move 和 door 要一起写`);
+      if (h.move != null) {
+        if (!map.scenes.find((x) => x.id === h.move)?.home) errors.push(`${hat}.move: ${h.move} 不是人家的图`);
+        checkKeys(`${hat}.door`, h.door ?? {}, ["self", "other"]);
+        for (const k of ["self", "other"]) { needText(`${hat}.door.${k}`, h.door?.[k], 30); if (!h.door?.[k]?.includes("{ta}")) errors.push(`${hat}.door.${k}: 写上 {ta}`); }
+      }
+      return { requires: h.requires ?? {}, text: h.text, flags: h.flags ?? [], clears: h.clears ?? [], money: h.money ?? 0, savings: h.savings ?? 1, ...(h.move ? { move: h.move, door: h.door } : {}) };
     });
     eras.events.push({ id: ev.id, year: ev.year, until: ev.until ?? null, title: ev.title, text: ev.text, flags, clears: ev.clears ?? [], lines: ev.lines ?? {}, wages: ev.wages ?? {}, hits });
   }

@@ -170,7 +170,7 @@
   when: [ 480, 1110 ]
   hint: 院里的水龙头哗哗响。
   weight: 9
-  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_yard ], gap: [ 2, 4 ] }
+  requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_yard ], gap: [ 2, 4 ], notFlags: [ yard_gone ] }
   title: 九户一个龙头
   text: 头一回有同学来大杂院。水龙头底下排着五只桶，九户人家使一个。来的那个站在边上，看水一桶一桶接满。
   options:
@@ -1218,3 +1218,85 @@
     share: { text: "一条板凳坐两个。一个站起来叫好，那头就翘了。", memory: 翘起来的板凳, bond: { sync: 4, close: 3 } }
     tree: { text: "树上早有人了。往边上挪了挪，树枝又往下沉了一截。", memory: 沉下去的树枝, bond: { sync: 4, close: 3 } }
   dissonance: { text: 散了场，灯一亮，坐着的和站着的混到了一块儿，往两个门走。, bond: { close: 1 } }
+
+# ======================== 大杂院拆了，半路搬成对门（p_moved_door） ========================
+
+- id: mt_moved_night
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [ 1110, 1320 ]
+  hint: 楼道里那盏灯亮了又灭。
+  weight: 14
+  requires: { minAge: 6, maxAge: 11, flags: [ p_moved_door ] }
+  title: 墙那边
+  text: 搬进老楼的头一晚。隔着门，听得见那头在倒洗脚水，在咳嗽，在关灯。从前隔着半座城的人，就在对面。
+  options:
+    - { id: lamp, text: 把楼道的灯拉灭再拉亮, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: door, text: 光着脚站到门口去, tags: [ patient ], effects: { self: { mood: 4, energy: -3 } } }
+    - { id: pipe, text: 敲两下暖气管子, tags: [ gentle ], effects: { self: { mood: 5 } } }
+  resonance:
+    lamp: { text: "门缝底下的光也跟着，灭了，又亮了。来回了七八趟。", memory: 门缝底下的光, bond: { sync: 5, close: 4 } }
+    door: { text: "两扇门一块儿开了条缝。谁也没说话，都看了看对方的脚。", memory: 两条门缝, bond: { sync: 4, close: 4 } }
+    pipe: { text: "那头也敲了两下。楼下的敲了三下，嫌吵。", memory: 暖气管子, bond: { sync: 5, close: 4 } }
+  dissonance: { text: 一个听着听着睡着了，一个还醒着，数那头关了几回灯。, bond: { close: 1 } }
+
+- id: mt_moved_steps
+  kind: mirror
+  stage: teen
+  where: hallway
+  when: [ 930, 1320 ]
+  hint: 对面的门没关严。
+  weight: 12
+  requires: { minAge: 12, maxAge: 17, flags: [ p_moved_door ] }
+  title: 三步
+  text: 从前上门，得坐四站车，头一天就说好。如今趿拉着拖鞋，三步。真站到门口了，反倒不知道说什么。
+  options:
+    - { id: salt, text: 说来借勺盐, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: sit, text: 进门就坐下, tags: [ patient ], effects: { self: { mood: 3, energy: 4 } } }
+    - { id: run, text: 敲完就跑, tags: [ adventure ], effects: { self: { mood: 6, body: 0.2 } } }
+  resonance:
+    salt: { text: "那头端着个空盐罐，也正要出门借。", memory: 两个空盐罐, bond: { sync: 5, close: 4 } }
+    sit: { text: "坐到熄灯，说的话跟从前一样多，就是不用看末班车了。", memory: 不用赶的末班车, bond: { sync: 4, close: 5 } }
+    run: { text: "一块儿敲的，一块儿跑的，在楼梯拐角撞上了。", memory: 楼梯拐角, bond: { sync: 5, close: 4 } }
+  dissonance: { text: 一个去敲门的工夫，一个下楼买东西去了。绕了一圈，还是在楼门口碰上的。, bond: { close: 1 } }
+
+- id: mt_moved_chest
+  kind: mirror
+  stage: young
+  where: hallway
+  when: [ 600, 1200 ]
+  hint: 三楼楼道里卡着一个大柜子。
+  weight: 14
+  requires: { minAge: 19, maxAge: 29, flags: [ p_moved_door ], notFlags: [ p_estranged ] }
+  title: 卡住的柜子
+  text: 平房拆了，一家搬到了另一家对门。大柜子抬上三楼，卡在两扇门当中，两家谁也关不上门。
+  options:
+    - { id: turn, text: 一块儿立起来转, tags: [ responsible ], effects: { self: { body: 0.5, energy: -6, mood: 3 } } }
+    - { id: eat, text: 先在柜子上摆饭, tags: [ gentle ], effects: { self: { mood: 6, hunger: 12 } } }
+    - { id: saw, text: 找把锯，锯掉四条腿, tags: [ adventure ], effects: { self: { mood: 5, mind: 0.3 } } }
+  resonance:
+    turn: { text: "喊了一二三，没动。一个说往左，一个说往右，说的是同一边。", memory: 一二三，往左, bond: { sync: 4, close: 4 } }
+    eat: { text: "两家的菜摆了一柜子。吃完了，谁也想不起来柜子的事。", memory: 柜子上的饭, bond: { sync: 5, close: 5 } }
+    saw: { text: "锯下来四条腿，正好做了两个小板凳，一家一个。", memory: 柜子腿的板凳, bond: { sync: 5, close: 4 } }
+  dissonance: { text: 一个在里头推，一个在外头拉，推了半天才听见，两个人喊的不是一个数。, bond: { close: 1 } }
+
+- id: mt_moved_old
+  kind: mirror
+  stage: old
+  where: river
+  when: [ 480, 1080 ]
+  hint: 河边有人掰着手指头算年头。
+  weight: 12
+  requires: { flags: [ p_moved_door ] }
+  title: 后搬来的
+  text: 一个说，你们家是后搬来的。说了几十年了。
+  options:
+    - { id: count, text: 掰着指头算哪年, tags: [ patient ], effects: { self: { mind: 0.3, mood: 4 } } }
+    - { id: own, text: 认，是后搬来的, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.3 } } }
+    - { id: chest, text: 提那个柜子, tags: [ adventure ], effects: { self: { mood: 6 } } }
+  resonance:
+    count: { text: "算到一半，都不够指头使了，借了对方的手。", memory: 借来的指头, bond: { sync: 5, close: 4 } }
+    own: { text: "「后搬来的，也比谁住得都久。」两个人一块儿说的后半句。", memory: 后半句, bond: { sync: 5, close: 5 } }
+    chest: { text: "都说当年是自己先松的手。柜子早没了，小板凳还在。", memory: 谁先松的手, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个接着说起平房，一个接着说起老楼。说到天黑，说的都是一条街。, bond: { close: 1 } }

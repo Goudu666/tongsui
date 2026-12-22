@@ -188,7 +188,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 
 ## 两个人各生在几等人家（不住一处才写）：{ qing: {place, name}, mei: … }；真对门是 {}
 static func _born(life: Dictionary, content: Dictionary) -> Dictionary:
-	var abode: Variant = life.get("abode")
+	var abode := Near.born_in(life)
 	if Near.next_door(abode):
 		return {}
 	var out := {}

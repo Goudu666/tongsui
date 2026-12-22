@@ -93,6 +93,11 @@ def paint(name, c, parts, g, out, size):
     if c.get("mole"):
         d = np.hypot(x - c["mole"][0] * mm, y - ec[1] - c["mole"][1] * mm) / mm
         col = lay(col, rgb("#5A2E2C"), soft(1.35, .85, d) * fr)
+    old = np.zeros((size, size))
+    for q, wid, a in creases(c.get("lines", {}), ec / mm, ew / mm, eh / mm, tip / mm, mw / mm, np.interp(mw, m[:, 0], m[:, 1]) / mm):
+        dist, l_ = polyline(ax / mm, y / mm, q)
+        old = np.maximum(old, soft(.5, -.2, dist - wid * np.sin(np.pi * np.clip(l_, .02, .98)) ** .7) * a)
+    col = lay(col, deep * np.array([.80, .66, .66]), old * fr)
     # 耳朵里
     if ear.any():
         e0 = f.v[f.tag == 1]
@@ -116,7 +121,7 @@ def paint(name, c, parts, g, out, size):
     if ear.any():
         fixed -= w * .75
     if g.get("hair"):
-        fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm)
+        fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm) * soft(tip[1] - 4 * mm, tip[1] + 8 * mm, y)   # 鬓角的发梢在腮上投的碎影不要
     shine = np.exp(-(((x - .6 * mm) / (1.5 * mm)) ** 2 + ((y - tip[1] - 1.6 * mm) / (2.0 * mm)) ** 2)) * fr
     shine += .55 * np.exp(-((x - .5 * mm) / (1.1 * mm)) ** 2) * soft(8 * mm, 14 * mm, y - tip[1]) * soft(32 * mm, 20 * mm, y - tip[1]) * fr
     shine += .8 * np.exp(-((((x + 1.0 * mm) / (3.2 * mm)) ** 2) + ((dy + 2.7) / .75) ** 2) ** 1.5) * k * fr
@@ -145,6 +150,42 @@ def paint(name, c, parts, g, out, size):
         r[n + "_uv2"] = np.stack([(np.abs(v[:, 0]) - ec[0]) / ew, (v[:, 1] - ec[1]) / eh], 1)
     r["look"] = dict(brow=c["brow"], skin=c["skin"], hair=c["hair"], lip=c["lip"])
     return r
+
+
+def polyline(x, y, q):
+    """点到一条折线的距离、走到几成。"""
+    q = np.array(q, float)
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])
+    best, at = np.full(x.shape, 1e9), np.zeros(x.shape)
+    for i in range(len(q) - 1):
+        d, t = seg(x, y, q[i], q[i + 1])
+        k = d < best
+        best, at = np.where(k, d, best), np.where(k, (s[i] + t * (s[i + 1] - s[i])) / s[-1], at)
+    return best, at
+
+
+def creases(c, ec, ew, eh, tip, mw, my):
+    """岁数画在哪几条线上（毫米，只算一边）：法令、眼袋、鱼尾、抬头纹、腮边。动画里的大人就靠这几笔，不铺皱纹。返回 [折线, 半宽, 多重]。"""
+    out = []
+    if c.get("laugh"):
+        a, b = np.array([10.5, tip[1] - 1.5]), np.array([mw + 7.5, my - 1.5])
+        n = c.get("laugh_long", 1)
+        out.append(([a + (b - a) * t * n + [2.2 * np.sin(np.pi * t), 0] for t in np.linspace(.05, 1, 9)], .42, c["laugh"]))
+    if c.get("bag"):
+        out.append(([(ec[0] + ew * t, ec[1] - eh - 5.2 - 2.0 * np.sqrt(max(0, 1 - (t * 1.25 + .3) ** 2))) for t in np.linspace(-.92, .42, 9)], .34, c["bag"]))
+    for i in range(3):
+        if c.get("crow"):
+            t = np.radians([20, 2, -18][i])
+            p = np.array([ec[0] + ew + 4.5, ec[1] + [4, .5, -3][i]])
+            out.append(([p, p + np.array([np.cos(t), np.sin(t)]) * [6.0, 7.5, 6.0][i]], .32, c["crow"]))
+    for i in range(2):
+        if c.get("fore"):
+            out.append(([(t, ec[1] + 40 + i * 8 + 1.6 * np.cos(t / 7)) for t in np.linspace(-1, 19 - i * 3, 9)], .32, c["fore"]))
+    if c.get("jowl"):
+        out.append(([(mw + 5 + 2 * t, my - 9 - 9 * t) for t in np.linspace(0, 1, 5)], .36, c["jowl"]))
+    if c.get("frown"):
+        out.append(([(4.2, ec[1] + 15), (3.6, ec[1] + 22)], .34, c["frown"]))
+    return out
 
 
 def fringe(P, N, hit, hair, mm, n=512):

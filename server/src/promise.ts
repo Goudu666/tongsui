@@ -46,6 +46,8 @@ interface PromiseDef {
   boost: { events: string[]; x: number } | null;
   /** 这几个钩里有一个已经拉上了，这个就不摆 */
   not: string[];
+  /** door：只摆给住对门的两个人；apart：只摆给不住一处的；null：谁都摆（docs/BIRTH.md） */
+  homes: "door" | "apart" | null;
   kept: string;
   missed: string | null;
   gone: string | null;
@@ -180,7 +182,7 @@ function promiseOffer(s: LifeState, c: Content): { stage: Stage; left: number; l
   for (var j = 0; j < P.list.length; j++) {
     var d = P.list[j];
     if (d.stage !== win.stage) continue;
-    if (d.keep.home && !birthNextDoor(s)) continue; // 「一直住对门」：本来就不住一处的拉不了
+    if (d.homes && (d.homes === "door") !== birthNextDoor(s)) continue;
     if (d.not.some(function (n) { return made[n]; })) continue;
     // 已经够上了的不摆（两个人小时候都去过海边了，就不拉「去看一回海」）。数回数的从拉钩那天起数，摆的时候一定是零
     if (d.when === "by" && d.keep.together === null && promiseHolds(s, c, d, s.turn)) continue;

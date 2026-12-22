@@ -1475,7 +1475,7 @@ if (!(Number.isInteger(wishes.specific) && wishes.specific >= 0 && wishes.specif
 
 // ---------- 拉钩（promises.yaml，规则在 server/src/promise.ts，说明见 docs/PROMISE.md） ----------
 // 每个阶段可以和对门拉一回钩；兑不兑得上只读存档里已经有的东西（标记、亲近、远近、搭伴的回数、住在哪）。
-const PROMISE_KEYS = ["id", "stage", "title", "text", "how", "due", "when", "keep", "boost", "not", "kept", "missed", "gone", "memory"];
+const PROMISE_KEYS = ["id", "stage", "title", "text", "how", "due", "when", "keep", "boost", "not", "homes", "kept", "missed", "gone", "memory"];
 const PROMISE_KEEP = ["flags", "notFlags", "minClose", "maxDistance", "together", "home", "city"];
 const PROMISE_STAGES = ["childhood", "teen", "young", "middle"];
 const promisesRaw = load("promises.yaml") ?? {};
@@ -1553,18 +1553,23 @@ const promises = {
       boost = { events: ids, x: k.boost?.x ?? 1 };
     }
     if (k.not !== undefined && !(Array.isArray(k.not) && k.not.length)) errors.push(`${at}.not: 写成钩的 id 的列表`);
+    if (k.homes !== undefined && k.homes !== "door" && k.homes !== "apart") errors.push(`${at}.homes: 写 door（只给住对门的）或者 apart（只给不住一处的）`);
+    if (keep.home === true && k.homes === "apart") errors.push(`${at}.homes: 不住一处的两个人，兑不上 keep.home`);
     promises.list.push({
       id: k.id, stage: k.stage, title: k.title, text: k.text, how: k.how, due: k.due, when: k.when,
       keep: { flags: keep.flags ?? [], notFlags: keep.notFlags ?? [], minClose: keep.minClose ?? null, maxDistance: keep.maxDistance ?? null, together: keep.together ?? null, home: keep.home === true, city: keep.city === true },
-      boost, not: k.not ?? [], kept: k.kept, missed: k.missed ?? null, gone: k.gone ?? null, memory: k.memory,
+      boost, not: k.not ?? [], homes: k.homes ?? (keep.home === true ? "door" : null), kept: k.kept, missed: k.missed ?? null, gone: k.gone ?? null, memory: k.memory,
     });
   }
   const ids = promises.list.map((k) => k.id);
   if (new Set(ids).size !== ids.length) errors.push("promises.yaml: id 重复");
   for (const k of promises.list) for (const n of k.not) if (!ids.includes(n)) errors.push(`promises#${k.id}.not: 没有钩 "${n}"`);
   for (const st of Object.keys(promises.stages)) {
-    const n = promises.list.filter((k) => k.stage === st).length;
-    if (n < 2 || n > 3) errors.push(`promises.yaml: ${st} 摆 ${n} 个钩，要两到三个（少了没得挑，多了卡上摆不下）`);
+    // 住对门的和不住一处的各摆各的（homes），两头都得是两到三个
+    for (const homes of ["door", "apart"]) {
+      const n = promises.list.filter((k) => k.stage === st && (!k.homes || k.homes === homes)).length;
+      if (n < 2 || n > 3) errors.push(`promises.yaml: ${st} 给${homes === "door" ? "住对门的" : "不住一处的"}摆 ${n} 个钩，要两到三个（少了没得挑，多了卡上摆不下）`);
+    }
     // 摆出来的至少得有一个不会被 not 挡掉、也不会一上来就已经够上（at 的钩永远摆得出来）
     if (!promises.list.some((k) => k.stage === st && k.when === "at" && !k.not.length)) errors.push(`promises.yaml: ${st} 至少要有一个 at 的、不带 not 的钩（不然可能一个都摆不出来）`);
   }

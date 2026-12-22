@@ -69,6 +69,9 @@ func _props() -> void:
 	prop("trash_bins", Vector3(25.5, 0, -1.3))
 	prop("boxes", Vector3(33.4, 0, -1.2))
 	prop("trike", Vector3(36.6, 0, -1.1))
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(11.2, 0.0, 0.5), 4)
+	sparrows(Vector3(32.0, 0.0, 0.5), 4)
 
 
 func _materials() -> void:

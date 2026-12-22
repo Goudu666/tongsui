@@ -54,6 +54,9 @@ func _props() -> void:
 	prop("bucket_mop", Vector3(12.4, 0, -1.2))
 	prop("pots_row", Vector3(13.4, 0, -1.1), 0.0, 1.1)
 	prop("crates", Vector3(34.4, 0, -1.2))
+	# 会动的小东西（critters3d.gd）
+	sparrows(Vector3(15.6, 0.0, 0.55), 5, 1.0)
+	butterflies(Vector3(19.0, 0.6, -0.9), 3, 1.4)
 
 
 func _materials() -> void:

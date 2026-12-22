@@ -158,8 +158,9 @@ func _begin() -> void:
 
 const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
 const HULL_BACK := -4.2      ## 比这儿还靠后的不描
+## 透明的玻璃也不能描：外壳是实心的墨色，隔着玻璃看进去整块发黑
 const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
-	"glass", "glass_far", "shopglass", "pane", "tar", "lamp", "water", "trunk"]
+	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk"]
 var _hull: SurfaceTool = null
 static var _hull_mat: ShaderMaterial = null
 
@@ -211,6 +212,7 @@ func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> void:
 
 const PROPS_PATH := "res://art3d/props/props.res"
 ## 道具库可以有几个（几条线各做各的，二进制文件不撞）：从前往后找，先找到的算数
+const Critters := preload("res://scripts/world3d/critters3d.gd")
 const PROP_LIBS := [PROPS_PATH]
 static var _prop_mesh := {}   ## 名字 → 网格
 var _prop_st: SurfaceTool = null
@@ -356,6 +358,32 @@ func _merge_batches(merge: Dictionary) -> void:
 		_st.erase(key)
 	for g in groups:
 		_st[g] = groups[g]
+
+
+## 会动的小东西（critters3d.gd）：地上一小群麻雀（人走近就飞）、花上头的蝴蝶、锅上的热气
+func sparrows(at: Vector3, n := 4, spread := 0.8) -> Node3D:
+	return _critters("sparrow", at, n, spread)
+
+
+func butterflies(at: Vector3, n := 2, spread := 1.0) -> Node3D:
+	return _critters("butterfly", at, n, spread)
+
+
+## rise：飘多高（米）
+func steam(at: Vector3, rise := 0.9, n := 5) -> Node3D:
+	return _critters("steam", at, n, rise)
+
+
+func _critters(kind: String, at: Vector3, n: int, spread: float) -> Node3D:
+	var c := Critters.new()
+	c.kind = kind
+	c.n = n
+	c.spread = spread
+	c.stage = stage
+	c.mat = _mat("goods")
+	c.position = at
+	add_child(c)
+	return c
 
 
 ## 同一种料、但不投影子的一份：屋子剖面两头的山墙用它，不然太阳从左边斜进来，头一间屋整个泡在墙影里

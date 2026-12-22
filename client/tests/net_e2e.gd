@@ -9,6 +9,7 @@ extends Node
 
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
+const WALK := 1300.0  ## 走这么远要好几秒：断线那一下得断在半路上
 
 var bot := "qing"
 var codefile := ""
@@ -19,6 +20,7 @@ var phase := "start"
 var reconnects := 0
 var lost := 0
 var t0 := 0.0
+var born := {}  ## 两人落地时站在哪儿（头一张进了人生的快照）
 var remote_trace: Array = []  ## 对方在我画面上的位置（每帧）
 
 
@@ -93,6 +95,10 @@ func _on_snapshot(d: Dictionary) -> void:
 		phase = "roll"
 		net.confirm_roll()
 	elif ph == "life":
+		if born.is_empty():
+			for role in ["qing", "mei"]:
+				var a: Dictionary = d.life.world.actors[role]
+				born[role] = Vector2(float(a.x), float(a.y))
 		if world == null:
 			world = WorldView.new()
 			add_child(world)
@@ -110,10 +116,23 @@ func _on_world(d: Dictionary) -> void:
 		world.apply_world(d)
 
 
+## 各走到哪儿。投胎分住处：两家都在老楼，就在楼里碰头、各站一边；不在老楼的，在自己家那张图里走一样远。
+## 人只左右走，y 就是落地的那一层。图是抽出来的，所以从快照里读，不写死
 func _target_of(role: String) -> Vector2:
-	# 两人在楼里碰头，各站一边。横版图里人只左右走：y 是出生那一层的地面，从内容里读，不写死
-	var floor_y := float(content.map.spawn[role][1])
-	return Vector2(1500.0 if role == "qing" else 1720.0, floor_y)
+	var at: Vector2 = born[role]
+	var sc := _scene_at(at)
+	if str(sc.id) == "building":
+		return Vector2(1500.0 if role == "qing" else 1720.0, at.y)
+	var right := at.x < float(sc.width) * 0.5
+	return Vector2(clampf(at.x + (WALK if right else -WALK), 200.0, float(sc.width) - 200.0), at.y)
+
+
+func _scene_at(at: Vector2) -> Dictionary:
+	var best: Dictionary = content.map.scenes[0]
+	for sc: Dictionary in content.map.scenes:
+		if float(sc.top) <= at.y and float(sc.top) >= float(best.top):
+			best = sc
+	return best
 
 
 func _target() -> Vector2:

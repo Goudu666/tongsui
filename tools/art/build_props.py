@@ -303,10 +303,13 @@ def pothos(p):
 def _petals(r, n, wide, turn=0.0):
     """一朵平的花：n 片圆头的花瓣，瓣与瓣之间收回到花心"""
     pts = []
+    shape = ((-.96, .30), (-.62 * wide, .80), (-.26 * wide, .99), (.26 * wide, .99), (.62 * wide, .80), (.96, .30))
+    if r < .075:  # 小花隔着三米看，四个点就够
+        shape = ((-1.0, .46), (-.54, .92), (0, 1.0), (.54, .92))
     for i in range(n):
         a = math.tau * i / n + turn
         half = math.pi / n
-        for t, q in ((-.96, .30), (-.62 * wide, .80), (-.26 * wide, .99), (.26 * wide, .99), (.62 * wide, .80), (.96, .30)):
+        for t, q in shape:
             pts.append((r * q * math.cos(a + half * t), r * q * math.sin(a + half * t)))
     return pts
 
@@ -316,7 +319,7 @@ def _flower(p, at, r, col, col2, core, turn=0.0, n=5, tilt=-14):
     x, y, z = at
     p.poly(_petals(r, n, .92, turn), .008, (x, y, z), col, rot=(tilt, 0, 0))
     p.poly(_petals(r * .66, n, .92, turn + math.pi / n), .008, (x, y + .002, z + .010), col2, rot=(tilt, 0, 0))
-    p.ball((x, y + .004, z + .020), r * .22, core, seg=7, rings=4)
+    p.ball((x, y + .004, z + .020), r * .22, core, seg=6, rings=3)
 
 
 def _pot(p, x, s, col):
@@ -1656,10 +1659,11 @@ def _poplar(p, seed, cols):
         s = 1 if k % 2 else -1
         ln = 1.9 - k * .10
         w = (.16 + .30 * math.sin(math.pi * min(1, (k + 2) / 14)))
-        p.tube([(0, y, 0), (s * w * .8, y + ln * .45, .02), (s * w, y + ln, 0)], .032, "#7c7668", 3, r1=.008)
+        if not cols:  # 长着叶子的看不见枝子
+            p.tube([(0, y, 0), (s * w * .8, y + ln * .45, .02), (s * w, y + ln, 0)], .032, "#7c7668", 3, r1=.008)
         if cols:
             for j in range(2):
-                p.ball((s * w * r.uniform(.3, .9), y + ln * (.45 + .4 * j), r.uniform(-.1, .2)), (r.uniform(.26, .38), r.uniform(.45, .7), .26), cols[(k + j) % 3], rot=(0, 0, -s * 12), seg=6, rings=4)
+                p.ball((s * w * r.uniform(.3, .9), y + ln * (.45 + .4 * j), r.uniform(-.1, .2)), (r.uniform(.26, .38), r.uniform(.45, .7), .26), cols[(k + j) % 3], rot=(0, 0, -s * 12), seg=5, rings=3)
 
 
 @prop

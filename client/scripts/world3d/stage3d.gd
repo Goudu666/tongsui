@@ -32,13 +32,13 @@ const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下�
 const SET_TINT := {
 	"building": "#5a5a8c",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
 	"primary": "#4a5fa0", "middle": "#3d5c94",   # 学校：校服蓝
-	"market": "#7a3f5c",     # 早市：棚子底下的酱红
+	"market": "#74587a",     # 早市：棚子底下的藕灰
 	"hospital": "#3a7a7c",   # 医院：药水绿
 	"rental": "#4c4a8a",     # 出租屋：冷靛
 	"newhome": "#6a5a98",    # 新家：淡藕紫
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
-	"away": "#5a3f98",       # 外地：霓虹紫
+	"away": "#66609c",       # 外地：灰一点的霓虹紫
 }
 const SLANT_SETS := ["building", "hospital", "rental", "newhome"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
@@ -495,11 +495,11 @@ func _apply_time() -> void:
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
 		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.62, 0.35, night))
-	var lift := 0.10  # 白天的影子别压成黑块，看得清里头的东西
+	var lift := 0.17  # 白天的影子别压成黑块，看得清里头的东西
 	if scene_id == "building":
 		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
 	elif scene_id in SLANT_SETS or scene_id in CLASS_SETS:
-		lift = 0.18
+		lift = 0.20
 	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
 	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路
 	var day_dir := Vector3(lerpf(0.95, 0.62, elev), -lerpf(0.42, 0.80, elev), -0.62).normalized()
@@ -507,6 +507,8 @@ func _apply_time() -> void:
 		day_dir = Vector3(0.56, -0.15, -0.62).normalized()  # 屋里：窗光要斜斜地够到后墙，还得照满大半面
 	elif scene_id in CLASS_SETS:
 		day_dir = Vector3(0.60, -0.20, -0.62).normalized()  # 学校：操场上影子拖长一点，教室里照得到课桌和黑板
+	elif scene_id == "market":
+		day_dir = Vector3(0.58, -0.25, -0.62).normalized()  # 早市：一溜棚子，太阳低一点才照得到摊上
 	var moon_dir := Vector3(0.62, -0.80, -0.50).normalized()
 	var dir := day_dir.lerp(moon_dir, night).normalized()
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)

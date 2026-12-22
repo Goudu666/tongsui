@@ -4,6 +4,7 @@ extends SceneTree
 ##     [--dir=/tmp/捏好的目录] [--who=qing:young,mei:old] [--pose=idle] [--close] [--spin] [--yaw=度] [--evening]
 ## 不给 --who 就十个人排一排。--spin：同一个人转四个面。--close：头和肩。--dir：直接读刚捏好的 glb，不用先导入。
 ## --face=brow_up:1,wide:1：直接拧脸上的表情零件（名字见 figure_face.gdshader）。
+## --id：站直正视的证件照，配 --yaw=0,40,86 和 --smile=0.5。
 ## --folk：街坊（who 写模型名，folk_xxx）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
@@ -111,14 +112,30 @@ func _run() -> void:
 	var span := maxf(tall * 1.22, gap * (who.size() + 0.15) / aspect)
 	var mid := span * 0.5 - tall * 0.09
 	if close:
-		span = maxf(0.52, gap * who.size() / aspect)
-		mid = tall - span * 0.36
+		span = maxf(0.40 if opt.has("id") else 0.52, (0.33 if opt.has("id") else gap) * who.size() / aspect)
+		mid = tall - span * (0.42 if opt.has("id") else 0.36)
 	cam.fov = 14.0
 	var dist := span * 0.5 / tan(deg_to_rad(7.0))
 	cam.look_at_from_position(Vector3(0, mid + span * (0.02 if close else 0.10), dist), Vector3(0, mid, 0))
 	cam.make_current()
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in 6:
+		await process_frame
+	if opt.has("id"):  # 证件照：站直，正视前方，手垂着，脸上不使劲（--smile 带笑）
+		for i in figs.size():
+			var f: Node3D = figs[i]
+			f.set_process(false)
+			for n: Node3D in f._bones:
+				n.rotation = Vector3.ZERO
+			f._pose_bones()
+			f.rotation.y = 0.0
+			for c: Node in f.get_children():
+				if c is Node3D and absf((c as Node3D).rotation.y) > 0.0:
+					(c as Node3D).rotation.y = 0.0
+			f.rotation.y = deg_to_rad(float(str(opt.yaw if opt.yaw != "" else "0").split(",")[mini(i, str(opt.yaw).count(","))]))
+			f.muscles.step(5.0, {"smile": float(opt.get("smile", 0.0))}, Vector2.ZERO, 0.0)
+			if figs.size() == 1:
+				cam.position.x = (f.j.head as Node3D).global_position.x + 0.02 * sin(f.rotation.y)
 		await process_frame
 	if opt.has("face"):
 		for f in figs:

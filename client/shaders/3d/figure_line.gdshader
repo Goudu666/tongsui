@@ -17,6 +17,7 @@ uniform float face = 0.0;        // 1 是脸：正对镜头时鼻子周围不描
 // 剪纸白边（只给两位主角）：墨线外头再套一圈纸色，整个推到人身后 back 米，暗处也不会糊进背景
 uniform float rim = 0.0;         // 纸边多宽（1080p 像素），0 是普通墨线
 uniform float back = 0.35;
+uniform float sink = 0.0;        // 墨线往后让几米：脖子接缝那种两块皮挨着的地方，线不会从前面那块里戳出一串黑点
 
 void vertex() {
 	float k = body > 0.5 ? UV2.x : scale;
@@ -41,6 +42,10 @@ void vertex() {
 		w = clamp(width * per_m, px.x * unit, px.y * unit) + rim * unit;
 		grow = 1.0;
 		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, back, 0.0));
+		clip.z = far.z / far.w * clip.w;
+	}
+	if (sink > 0.0 && rim <= 0.0) {
+		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, sink, 0.0));
 		clip.z = far.z / far.w * clip.w;
 	}
 	clip.xy += dir * grow * w * 2.0 / VIEWPORT_SIZE * clip.w;

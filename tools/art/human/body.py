@@ -383,7 +383,7 @@ def canon(v, c, k):
 
     tip = v[TIP, 1]
     vy = fy(v[:, 1])
-    jaw = (SKIN * soft(8 / k, 32 / k, np.abs(v[:, 0])) * (np.abs(v[:, 0]) < 1.2) * soft(ys[3] - 45 / k, ys[3] - 15 / k, vy) * (1 - soft(ys[2] - 4 / k, ys[2] + 14 / k, vy)) * soft(ez - 95 / k, ez - 75 / k, v[:, 2]))[:, None] * 0.8
+    jaw = (SKIN * soft(12 / k, 36 / k, np.abs(v[:, 0])) * (np.abs(v[:, 0]) < 1.2) * soft(ys[3] - 45 / k, ys[3] - 15 / k, vy) * (1 - soft(ys[2] + 14 / k, ys[2] + 38 / k, vy)) * soft(ez - 95 / k, ez - 75 / k, v[:, 2]))[:, None] * c.get("jaw", .8)
 
     def f(q):
         q = q.copy()
@@ -404,7 +404,7 @@ def canon(v, c, k):
         t = np.exp(-((y - fy(sub) - 3 / k) / (12 / k)) ** 2) * soft(64 / k, 72 / k, np.abs(x)) * (1 - soft(ez - 70 / k, ez - 55 / k, z)) * ~arm
         x = x - np.sign(x) * t * c.get("lobe", 4.5) / k   # 耳垂贴着脸，不往外翻
         q = np.stack([x, y, z], 1)
-        for w in (1, -.85) * 3:                       # 下颌缘收窄以后会折出一道棱，抹圆；一收一放（Taubin），脸不跟着瘦
+        for w in (1, -c.get("back", .85)) * c.get("jaws", 3):                       # 下颌缘收窄以后会折出一道棱，抹圆；一收一放（Taubin），脸不跟着瘦
             q = q + (SMOOTH @ q - q) * jaw * w
         return q
     return f

@@ -121,7 +121,7 @@ def paint(name, c, parts, g, out, size):
     if ear.any():
         fixed -= w * .75
     if g.get("hair"):
-        fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm)
+        fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm) * soft(tip[1] - 4 * mm, tip[1] + 8 * mm, y)   # 鬓角的发梢在腮上投的碎影不要
     shine = np.exp(-(((x - .6 * mm) / (1.5 * mm)) ** 2 + ((y - tip[1] - 1.6 * mm) / (2.0 * mm)) ** 2)) * fr
     shine += .55 * np.exp(-((x - .5 * mm) / (1.1 * mm)) ** 2) * soft(8 * mm, 14 * mm, y - tip[1]) * soft(32 * mm, 20 * mm, y - tip[1]) * fr
     shine += .8 * np.exp(-((((x + 1.0 * mm) / (3.2 * mm)) ** 2) + ((dy + 2.7) / .75) ** 2) ** 1.5) * k * fr

@@ -214,7 +214,7 @@ void fragment() {
 	vec3 snow_col = vec3(0.93, 0.95, 0.98);
 	if (wpos.z < -29.0) {
 		// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
-		float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * smoothstep(5.0, 0.0, wpos.y);
+		float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));
 		snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);
 		snow_col = vec3(0.74, 0.80, 0.88);
 	}

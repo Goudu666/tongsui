@@ -360,8 +360,8 @@ func _build_beacon() -> void:
 
 static func _disc(r: float) -> Array:
 	var out: Array = []
-	for i in 8:
-		out.append(Vector3(cos(TAU * i / 8.0) * r, sin(TAU * i / 8.0) * r, 0.02))
+	for i in 14:
+		out.append(Vector3(cos(TAU * i / 14.0) * r, sin(TAU * i / 14.0) * r, 0.02))
 	return out
 
 
@@ -794,4 +794,4 @@ func _tick_beacon() -> void:
 	var a := _t * 0.55 + 0.6
 	for i in 2:
 		_items[i].n.scale = Vector3(maxf(absf(cos(a)), 0.001), 1.0, 1.0)
-	_items[2].n.scale = Vector3.ONE * (0.5 + 1.5 * smoothstep(0.90, 1.0, absf(sin(a))))
+	_items[2].n.scale = Vector3.ONE * (0.45 + 0.75 * smoothstep(0.90, 1.0, absf(sin(a))))

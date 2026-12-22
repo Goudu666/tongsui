@@ -261,7 +261,10 @@ func _dots(ch: int) -> String:
 func _chapter_card(ch: int, small: String) -> void:
 	var c: Dictionary = chapters()[ch - 1]
 	var num := "第%s章" % (CHAPTER_NUM[ch] if ch < CHAPTER_NUM.size() else str(ch))
-	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0, chapter_more(ch), _art_of(ch), _homes_of(ch))
+	var pair: float = CHAPTER_PAIR[ch - 1] if ch <= CHAPTER_PAIR.size() else -1.0
+	if not _homes_of(ch).is_empty():
+		pair = 2.4  # 不住一处：两个圆还没挨上
+	main.fx.chapter_card(num, str(c.get("title", "")), str(c.get("intro", "")), _dots(ch), small, pair, chapter_more(ch), _art_of(ch), _homes_of(ch))
 
 
 # ---------- 每帧 ----------

@@ -1,0 +1,25 @@
+// 场景这一层的光（docs/ART_DIRECTION.md 第 2、5 节）：两块、硬边、边上一条窄网点。
+// 约定：AMBIENT 是这个时段的影色，LIGHT_COLOR / PI 是「主光色 - 影色」。暗面 = 底色 × 影色，亮面 = 底色 × 主光色。
+// 值全是 sRGB 原值：GL Compatibility 不做线性转换，写进去什么出来就是什么。
+#include "ink.gdshaderinc"
+
+// 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成
+float shadow_edge(float a, vec2 frag, float px) {
+	float tone = 1.0 - smoothstep(0.08, 0.82, a);
+	return (1.0 - ink_dots(frag, px, tone) * step(0.02, tone)) * step(tone, 0.93);
+}
+
+// 太阳、月亮照没照到
+float sun_lit(float ndl, float att, vec2 frag, float px) {
+	return ink_step(0.05, ndl) * shadow_edge(att, frag, px);
+}
+
+// 路灯、台灯：灯底下整块亮，外头一圈网点，再外头不亮。
+// 灯开得多足只管亮度封顶，不管圈的大小（圈由 omni_range 定）
+vec3 lamp_lit(vec3 lc, float ndl, float att, vec2 frag, float px) {
+	float v = att * smoothstep(-0.12, 0.3, ndl);
+	float core = ink_step(0.30, v);
+	float ring = ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.20, 0.31, v) * 0.8);
+	vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+	return c * 0.9 * max(core, ring);
+}

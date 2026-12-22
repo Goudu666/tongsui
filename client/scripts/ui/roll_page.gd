@@ -25,6 +25,11 @@ func _init(main: Node) -> void:
 
 
 func on_roll_state(data: Dictionary) -> void:
+	# 家境只跟快照来（一落地就定死，重抽不动它）；这一包里没带就接着用快照里那份，不然一重抽户口簿就没了
+	var had: Variant = m.life.get("rolls")
+	for r in data.rolls:
+		if had is Dictionary and had.get(r) is Dictionary and had[r].has("home") and not data.rolls[r].has("home"):
+			data.rolls[r]["home"] = had[r].home
 	# 只是谁换了手里的老物件：原地改那几行，不整页重画（不然页面会跳回顶上，出生证也会再落一回）
 	var same: bool = m._page_id == "roll" and m.legacy.same_cards(m.life.get("rolls"), data.rolls)
 	m.life.rolls = data.rolls

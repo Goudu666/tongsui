@@ -1,11 +1,13 @@
 extends Control
-## 阶段成绩单：一个人生阶段过完（长大的那张墨卡上），或者点开 HUD 的「成长账」时看的那一张。
+## 阶段成绩单：一个人生阶段过完（长大的那张卡上），或者点开 HUD 的「成长账」时看的那一张。
 ##   上面：这一阶段三项各从多少长到多少（灰的是进这一阶段时就有的，彩色是这几年长的；空心圈是 TA 现在在哪）
 ##   下面：一路过来的长势（三项平均，百分制）：实线是我，细线是 TA；竖线隔开人生阶段，这一阶段垫一层底
 ##   最底下一行：这一阶段搭伴做了几回事、想到一块儿几回、过了几道关
-## 数据来自 juice.gd 记的成长账（每个日子一个点，存在 user://growth/）。on_ink：画在墨卡上（纸色字）还是纸上（墨色字）。
+## 数据来自 juice.gd 记的成长账（每个日子一个点，存在 user://growth/）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const KEYS := ["body", "mind", "charm"]
 const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年", "middle": "中年", "old": "老年"}
@@ -13,26 +15,22 @@ const ORDER := ["childhood", "teen", "young", "middle", "old"]
 
 var pts: Array = []          ## [[turn, age, stage, 我 b, m, c, TA b, m, c], …]（TA 不在了是 -1）
 var stage := "childhood"     ## 讲哪一阶段
-var done := true             ## 这一阶段过完了（墨卡上）还是正在过（点开看）
+var done := true             ## 这一阶段过完了（长大的卡上）还是正在过（点开看）
 var mine := P.QING
 var theirs := P.MEI
 var counts: Dictionary = {}  ## { tg 搭伴几回, res 想到一块儿几回, ms 过了几道关, list 每道关一行（juice.gd milestone_row） }
-var on_ink := true
 var _t := 0.0
-var _fg := P.PAPER
-var _soft := Color(P.PAPER, 0.6)
+var _fg := P.INK
+var _soft := P.INK_SOFT
 
 
-func setup(p_pts: Array, p_stage: String, p_mine: Color, p_theirs: Color, p_counts: Dictionary, p_on_ink := true, p_done := true, w := 860.0) -> void:
+func setup(p_pts: Array, p_stage: String, p_mine: Color, p_theirs: Color, p_counts: Dictionary, p_done := true, w := 860.0) -> void:
 	pts = p_pts
 	stage = p_stage
 	mine = p_mine
 	theirs = p_theirs
 	counts = p_counts
-	on_ink = p_on_ink
 	done = p_done
-	_fg = P.PAPER if on_ink else P.INK
-	_soft = Color(P.PAPER, 0.62) if on_ink else P.INK_SOFT
 	custom_minimum_size = Vector2(w, 560 + ledger_height(p_counts))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -94,8 +92,10 @@ func _draw() -> void:
 	# 标题
 	var title := "%s这些年" % str(STAGE_NAME.get(stage, ""))
 	var span := "%d – %d 岁" % [int(first[1]), int(last[1])] if int(first[1]) != int(last[1]) else "%d 岁" % int(first[1])
-	draw_string(f, Vector2(0, 40), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, _fg)
-	var tw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	var ci := get_canvas_item()
+	var tw := P.serif().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	Paper.marker(ci, Rect2(0, 34, tw * _ease(0.0, 0.4), 12), mine, 2.0)
+	draw_string(P.serif(), Vector2(0, 42), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, _fg)
 	draw_string(f, Vector2(tw + 18, 40), span + ("" if done else " · 还在过"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, _soft)
 	# 三行：从多少到多少
 	var top := _ledger(f, w)
@@ -107,31 +107,29 @@ func _draw() -> void:
 		var b := float(last[3 + i])
 		var them := float(last[6 + i])
 		var k := _ease(0.25 + i * 0.18, 1.15 + i * 0.18)
-		draw_string(f, Vector2(0, y + 10), P.STAT_NAME[KEYS[i]], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, _fg)
+		draw_string(P.display(), Vector2(0, y + 10), P.STAT_NAME[KEYS[i]], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, _fg)
 		var x0 := bar_x
 		var xa := bar_x + bar_w * clampf(a / 100.0, 0.0, 1.0)
 		var xb := bar_x + bar_w * clampf(lerpf(a, b, k) / 100.0, 0.0, 1.0)
-		draw_line(Vector2(x0, y), Vector2(bar_x + bar_w, y), Color(_fg, 0.25), 2.0)
-		for tick in 11:
-			var tx := bar_x + bar_w * tick / 10.0
-			draw_line(Vector2(tx, y - 4), Vector2(tx, y + 4), Color(_fg, 0.22), 1.5)
-		draw_line(Vector2(x0, y), Vector2(xa, y), Color(_fg, 0.45), 12.0)
+		# 一根格子：进这一阶段时就有的是墨色，这几年长的是自己的颜色
+		var frame := Rect2(x0, y - 11.0, bar_w, 22.0)
+		Kit.trough(self, frame)
+		Paper.slab(ci, Rect2(x0 + 1.0, y - 10.0, maxf(1.0, xa - x0 - 1.0), 20.0), P.INK_MID)
 		if xb > xa:
-			# 这几年长的：彩色，错开一点像套印
-			draw_line(Vector2(xa + 2, y + 3), Vector2(xb + 2, y + 3), Color(P.INK, 0.35), 12.0)
-			draw_line(Vector2(xa, y), Vector2(xb, y), mine, 12.0)
+			Paper.slab(ci, Rect2(xa, y - 10.0, xb - xa, 20.0), mine)
+		Kit.trough_edge(self, frame)
 		if them >= 0.0:
 			var ox := bar_x + bar_w * clampf(them / 100.0, 0.0, 1.0)
-			draw_circle(Vector2(ox, y), 9.0, P.INK if on_ink else P.PAPER, true, -1.0, true)
+			draw_circle(Vector2(ox, y), 11.0, P.PAPER_HI, true, -1.0, true)
 			draw_arc(Vector2(ox, y), 9.0, 0, TAU, 24, theirs, 3.5, true)
 		var shown_b := int(round(lerpf(a, b, k)))
 		var nums := "%d → %d" % [int(a), shown_b]
-		draw_string(f, Vector2(bar_x + bar_w + 24, y + 11), nums, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, _fg)
+		draw_string(f, Vector2(bar_x + bar_w + 24, y + 10), nums, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_MID)
 		var dv := shown_b - int(a)
 		if dv != 0:
 			var dt := ("+%d" % dv) if dv > 0 else ("−%d" % -dv)
-			var dw := f.get_string_size(dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-			draw_string(f, Vector2(w - dw, y + 12), dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, mine if dv > 0 else _soft)
+			var dw := P.num().get_string_size(dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+			draw_string(P.num(), Vector2(w - dw, y + 15), dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, mine if dv > 0 else _soft)
 	_curve(f, Rect2(0, 300 + top, w, 190))
 	# 最底下一行
 	var parts: Array = []
@@ -147,6 +145,7 @@ func _draw() -> void:
 
 ## 这一章的几场冲刺：一道关一行，「12 岁　小升初　→ 普通班　[过]　差 2 分没够上『去重点班』」。返回占了多高
 func _ledger(f: Font, w: float) -> float:
+	var ci := get_canvas_item()
 	var rows := ledger_rows(counts)
 	if rows.is_empty():
 		return 0.0
@@ -161,8 +160,8 @@ func _ledger(f: Font, w: float) -> float:
 		draw_string(f, Vector2(x, y), "%d 岁" % int(row.get("a", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(_soft, _soft.a * k))
 		x += 76.0
 		var title := str(row.get("t", ""))
-		draw_string(f, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(_fg, k))
-		x += f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 18.0
+		draw_string(P.display(), Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(_fg, k))
+		x += P.display().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 18.0
 		var pick := str(row.get("o", ""))
 		if pick != "":
 			var pt := "→ " + pick
@@ -180,8 +179,7 @@ func _ledger(f: Font, w: float) -> float:
 			draw_set_transform(c, -0.05, Vector2(sc, sc))
 			var lb := Rect2(-box.size / 2.0, box.size)
 			if ok:
-				draw_rect(Rect2(lb.position + Vector2(3, 3), lb.size), Color(P.INK, 0.35 * sk))
-				draw_rect(lb, Color(mine, sk))
+				Paper.slab(ci, lb, Color(mine, sk))
 				draw_string(f, lb.position + Vector2(11, 28), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(P.PAPER, sk))
 			else:
 				draw_rect(lb, Color(_soft, 0.8 * sk), false, 2.0)
@@ -263,10 +261,7 @@ func _curve(f: Font, r: Rect2) -> void:
 				shown.append(q)
 		if shown.size() >= 2:
 			if who[0] == 3:
-				var sh := PackedVector2Array()
-				for q in shown:
-					sh.append(q + Vector2(2, 3))
-				draw_polyline(sh, Color(P.INK, 0.35), who[2], true)
+				draw_polyline(shown, P.INK, who[2] + 4.0, true)
 			draw_polyline(shown, who[1], who[2], true)
 		if k >= 1.0:
 			var end: Vector2 = line[-1]
@@ -274,4 +269,4 @@ func _curve(f: Font, r: Rect2) -> void:
 			var v_end := avg(pts[-1], who[0])
 			if v_end >= 0.0:
 				var label := str(int(round(v_end)))
-				draw_string(f, end + Vector2(12, 30 if who[0] == 3 else -10), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, who[1])
+				draw_string(P.num(), end + Vector2(12, 30 if who[0] == 3 else -10), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, who[1])

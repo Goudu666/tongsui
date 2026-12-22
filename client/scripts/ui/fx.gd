@@ -443,14 +443,11 @@ class _Art extends Control:
 		var k := clampf(_t / 4.0, 0.0, 1.0)
 		var src := Rect2((ts.x - src_w) * lerpf(0.8, 0.2, k), (ts.y - src_h) * 0.5, src_w, src_h)
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(Rect2(r.position + Vector2(8, 8), r.size), Color(P.QING, 0.85))
+		# 一张带白边的相片，上沿一截胶带
+		Paper.sheet(get_canvas_item(), r.grow(10.0), P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(7, 8), 3.0, 3.0)
 		draw_texture_rect_region(tex, r, src)
-		draw_rect(r, P.PAPER, false, 2.0)
-		for corner in [r.position, Vector2(r.end.x, 0), Vector2(0, r.end.y), r.end]:
-			var sx := -1.0 if corner.x < 1.0 else 1.0
-			var sy := -1.0 if corner.y < 1.0 else 1.0
-			draw_line(corner + Vector2(sx * 10, 0), corner + Vector2(sx * 30, 0), P.INK_MID, 2.0)
-			draw_line(corner + Vector2(0, sy * 10), corner + Vector2(0, sy * 30), P.INK_MID, 2.0)
+		draw_rect(r, Color(P.INK, 0.8), false, 1.6)
+		Paper.tape(self, Vector2(r.size.x * 0.5, -8), 150.0)
 
 
 ## 章首卡上的两个圆：这一章两个人隔多远

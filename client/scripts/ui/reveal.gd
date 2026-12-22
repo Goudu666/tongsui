@@ -48,7 +48,9 @@ const PULL_DUR := 0.7           ## 对门那一截接上来要多久
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(custom_minimum_size.x if custom_minimum_size.x > 0.0 else 720.0, 126)
+	# 底下没有那行小字（发挥、托底、差一点）的，矮一截，按钮才不会掉到卡片外头
+	var foot := luck != 0 or steady > 0 or pull > 0 or not miss.is_empty()
+	custom_minimum_size = Vector2(custom_minimum_size.x if custom_minimum_size.x > 0.0 else 720.0, 126 if foot else 98)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if unit != "分":
 		_lo = 0.0

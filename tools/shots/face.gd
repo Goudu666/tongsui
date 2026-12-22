@@ -237,10 +237,23 @@ func _world() -> void:
 		await _snap("goal")
 		main._close_modal()
 	if _wants("growth"):
+		var pts := []
+		for i in 30:
+			var st := "childhood" if i < 14 else "teen"
+			pts.append([i, 3 + i * 0.5, st, 12.0 + i * 1.6, 10.0 + i * 1.9 + sin(i) * 2.0, 14.0 + i, 14.0 + i * 1.1, 16.0 + i * 1.7, 12.0 + i * 1.8])
+		main.juice.journal.pts = pts
+		main.juice.journal.stages = {"childhood": {"tg": 14, "res": 5, "ms": 2, "list": [{"a": 4, "t": "六一", "o": "站在最前头领唱", "ok": true}, {"a": 6, "t": "上小学", "o": "就近上", "ok": false, "gap": 3, "mt": "进重点小学"}]}, "teen": {"tg": 6, "res": 2, "ms": 1}}
 		main.info.show_growth()
 		await _wait(1.0)
 		await _snap("growth")
 		main._close_modal()
+		main.fx.stage_card("12 岁", "少年", main.P.INK)
+		while not main.fx._back.visible:
+			await process_frame
+		await _wait(3.0)
+		await _snap("stage_report")
+		while main.fx.is_busy():
+			await process_frame
 	if _wants("skills"):
 		main.last_world.skills = {"qing": {"got": ["swim", "bike"], "open": {}, "use": {}}}
 		main.info.show_skills()

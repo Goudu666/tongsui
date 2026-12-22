@@ -158,8 +158,9 @@ func _begin() -> void:
 
 const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
 const HULL_BACK := -4.2      ## 比这儿还靠后的不描
+## 透明的玻璃也不能描：外壳是实心的墨色，隔着玻璃看进去整块发黑
 const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
-	"glass", "glass_far", "shopglass", "pane", "tar", "lamp", "water", "trunk"]
+	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk"]
 var _hull: SurfaceTool = null
 static var _hull_mat: ShaderMaterial = null
 

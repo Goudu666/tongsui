@@ -895,7 +895,6 @@ func _build_spring(parent: Node3D) -> void:
 	var trunk_mat := Kit.mat(Color("#4f3b2f"), 0.92)
 	var pink_a := Kit.mat(Color("#f4bfd0"), 0.82)
 	var pink_b := Kit.mat(Color("#fce8ee"), 0.82)
-	var mag_w := Kit.mat(Color("#f7f1e6"), 0.80)
 	for side_cfg in [[23.12, -0.68, 1.0, false], [28.88, -0.68, -1.0, true]]:
 		var tx: float = float(side_cfg[0])
 		var tz: float = float(side_cfg[1])
@@ -913,17 +912,24 @@ func _build_spring(parent: Node3D) -> void:
 			Vector3(tx + dir * 0.56, 2.72, tz + 0.30),
 		])
 		_mi(Kit.tube(sub_pts, 0.045, 6, 0.018), trunk_mat, Vector3.ZERO, parent)
+		# 花团和树冠一个做法（set3d._crown）：芯子外头插一圈花枝，边是剪出来的，不是几个圆球
 		var clumps: Array = [
-			[Vector3(tx + dir * 0.25, 2.68, tz + 0.12), Vector3(0.42, 0.30, 0.34)],
-			[Vector3(tx + dir * 0.65, 2.95, tz + 0.22), Vector3(0.46, 0.32, 0.36)],
-			[Vector3(tx + dir * 0.92, 2.78, tz + 0.26), Vector3(0.34, 0.25, 0.28)],
-			[Vector3(tx + dir * 0.04, 2.86, tz - 0.06), Vector3(0.38, 0.28, 0.32)],
-			[Vector3(tx + dir * 0.54, 2.68, tz + 0.34), Vector3(0.32, 0.24, 0.26)],
+			[Vector3(tx + dir * 0.25, 2.72, tz + 0.10), Vector3(0.44, 0.32, 0.34)],
+			[Vector3(tx + dir * 0.68, 3.02, tz + 0.18), Vector3(0.48, 0.34, 0.36)],
+			[Vector3(tx + dir * 1.02, 2.80, tz + 0.22), Vector3(0.34, 0.25, 0.28)],
+			[Vector3(tx - dir * 0.10, 3.02, tz - 0.06), Vector3(0.40, 0.30, 0.32)],
+			[Vector3(tx + dir * 0.30, 3.30, tz + 0.02), Vector3(0.38, 0.28, 0.30)],
 		]
-		for ci: int in clumps.size():
-			var c_arr: Array = clumps[ci]
-			var bm: Material = mag_w if (is_mag and ci % 2 == 0) else (pink_a if ci % 2 == 0 else pink_b)
-			_mi(Kit.ellipsoid(c_arr[1] as Vector3, 10, 7), bm, c_arr[0] as Vector3, parent)
+		var bloom := ShaderMaterial.new()
+		bloom.shader = FOLIAGE
+		bloom.set_shader_parameter("leaf", Color("#c9b9ae") if is_mag else Color("#d98fa6"))
+		bloom.set_shader_parameter("leaf2", Color("#f7f1e6") if is_mag else Color("#ffd9e4"))
+		bloom.set_shader_parameter("sway", 0.4)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for c_arr: Array in clumps:
+			_crown(st, c_arr[0] as Vector3, c_arr[1] as Vector3, 22, 0.42)
+		_mi(st.commit(), bloom, Vector3.ZERO, parent)
 
 	# 地面散落春花花瓣（远离走道）
 	var petal_mesh := BoxMesh.new()

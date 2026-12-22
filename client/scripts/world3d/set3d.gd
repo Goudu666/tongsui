@@ -531,8 +531,8 @@ func fireflies(at: Vector3, n := 10, spread := 1.8) -> Node3D:
 
 ## 走道前头：路沿石、水沟边、柏油路，铺到镜头底下。z 是走道的前沿。老图的底下原来是一条灰砖断面
 func kerb_road(x0: float, x1: float, z: float) -> void:
-	bx("curb", x0, x1, -0.2, 0.0, z, z + 0.26)
-	bx("asphalt", x0, x1, -0.4, -0.16, z + 0.26, 26.0)
+	bx("curb", x0, x1, -2.2, 0.0, z, z + 0.26)
+	bx("asphalt", x0, x1, -2.2, -0.16, z + 0.26, 26.0)
 	bx("paint", x0, x1, -0.16, -0.155, z + 0.46, z + 0.55)
 	var x := x0 + 1.0
 	while x < x1:

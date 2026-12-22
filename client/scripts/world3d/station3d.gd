@@ -300,7 +300,7 @@ func _coach(x0: float, x1: float, berth: bool) -> void:
 				if (i * 3 + k) % 5 == 0:
 					continue
 				var hx := x + 0.18 + k * 0.33
-				person(["man", "woman", "old", "woman"][(i + k) % 4], Vector3(hx, -0.33 + 0.03 * k, zf + 0.026), 1.66, Color.WHITE, 1.29)
+				person(["man", "woman", "old", "woman"][(i + k) % 4], Vector3(hx, -0.33 + 0.03 * k, zf + 0.045), 1.66, Color.WHITE, 1.29)
 			for k in 2:
 				f(x + 0.05 + k * 0.33, x + 0.33 + k * 0.33, 1.62, 1.79, zf + 0.032, [Color("#a8623e"), Color("#b9c4cc"), Color("#7a4a34"), Color("#c9b9a0")][(i * 2 + k) % 4])
 

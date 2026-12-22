@@ -255,6 +255,8 @@ class Folk extends Node2D:
 	var _sprite: Sprite2D
 	var _over: Node2D
 	var _lift := 0.0  ## 旁边的主角头顶正写着"在做什么"：搭的话往上让一行
+	var seated := false  ## 3D 里坐着（stage3d 说的）：头矮一截，气泡跟着落下来，不压在身后的店招上
+	var _sink := 0.0
 	var _row := 0
 	var _working := true
 	var _left := 0.0
@@ -344,6 +346,7 @@ class Folk extends Node2D:
 						room += 50.0
 					lift = maxf(lift, minf(144.0, head + room - 186.0))
 		_lift = maxf(lift, lerpf(_lift, lift, minf(1.0, delta * 6.0)))
+		_sink = move_toward(_sink, 58.0 if seated and lift <= 0.0 else 0.0, delta * 400.0)
 		_settle = _settle + delta if occupied else 0.0
 		_away = 0.0 if occupied else _away + delta
 		if occupied and _settle > GIVE_WAIT and _give_side == 0.0:
@@ -395,12 +398,12 @@ class Folk extends Node2D:
 			_draw_say(cv)
 			cv.draw_set_transform(Vector2.ZERO)
 		elif _bub != "" and _bub_t < 1.8:
-			Bubble.draw(cv, _bub, Vector2(_sprite.position.x + (-30.0 if _flip else 30.0), -196.0), 17.0, P.INK_SOFT, _bub_t, 1.8, 1.0 if _flip else -1.0)
+			Bubble.draw(cv, _bub, Vector2(_sprite.position.x + (-30.0 if _flip else 30.0), -196.0 + _sink), 17.0, P.INK_SOFT, _bub_t, 1.8, 1.0 if _flip else -1.0)
 
 	## 那条纸片连上头的名字，占多大一块（脚底是原点）
 	func say_rect() -> Rect2:
 		var w := P.font().get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		return Rect2(_sprite.position.x * 1.6 + _say_dx(w) - w / 2.0 - 26.0, -266.0 - _lift, w + 52.0, 70.0)
+		return Rect2(_sprite.position.x * 1.6 + _say_dx(w) - w / 2.0 - 26.0, -266.0 - _lift + _sink, w + 52.0, 70.0)
 
 	## 纸条往里让多少：顶上两头是 HUD 的卡（左边年纪那张、右边 TA 那张），站在它们底下的人说话，字会被盖掉半句。
 	## 让到尖角还在纸条上为止
@@ -425,7 +428,7 @@ class Folk extends Node2D:
 		var ci := cv.get_canvas_item()
 		var w := f.get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		var dx := _say_dx(w)
-		var r := Rect2(dx - w / 2.0 - 18.0, -244.0 - _lift, w + 36.0, 44.0)
+		var r := Rect2(dx - w / 2.0 - 18.0, -244.0 - _lift + _sink, w + 36.0, 44.0)
 		r = Rect2(r.get_center() - r.size * a / 2.0, r.size * a)  # 弹出来、收回去，不淡
 		Paper.fill(ci, PackedVector2Array([Vector2(-13, r.end.y - 2), Vector2(13, r.end.y - 2), Vector2(5, r.end.y + 20)]), P.INK)
 		Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0)

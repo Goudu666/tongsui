@@ -50,10 +50,12 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
     if (f.wealth === 1) assert.ok(f.traits.includes("fam_nest"), `${f.name}：小康人家有爸妈攒的那笔钱`);
     if (f.wealth === 2) assert.equal(f.traits.filter((t) => t.startsWith("exp_")).length, 1, `${f.name}：殷实人家爸妈心里有一条路`);
   }
-  const w = C.families.reduce((a, f) => a + f.weight, 0);
-  const rich = C.families.filter((f) => f.wealth === 2).reduce((a, f) => a + f.weight, 0) / w;
-  // 一个人抽到殷实的约两成，两个人里有一个是的约三分之一：碰得上，又不是人人都是
-  assert.ok(rich >= 0.12 && rich <= 0.25, `抽到殷实人家的机会 ${Math.round(rich * 100)}%`);
+  // 先抽第几等、再抽哪一户（birth.ts）：殷实以上三成、清贫以下四成，两个人差着档位的日子要常见；头等的不到一成半
+  const share = (ok) => C.birth.tiers.filter(ok).reduce((a, t) => a + t.weight, 0) / C.birth.tiers.reduce((a, t) => a + t.weight, 0);
+  const rich = share((t) => t.tier >= 3), poor = share((t) => t.tier <= 1), top = share((t) => t.tier === 4);
+  assert.ok(rich >= 0.25 && rich <= 0.35, `投到殷实以上的机会 ${Math.round(rich * 100)}%`);
+  assert.ok(poor >= 0.33 && poor <= 0.45, `投到清贫以下的机会 ${Math.round(poor * 100)}%`);
+  assert.ok(top <= 0.15, `投到头等的机会 ${Math.round(top * 100)}%`);
   const gated = (flag) => C.events.filter((e) => e.kind === "milestone").flatMap((e) => e.options).filter((o) => (o.requires?.flags ?? []).includes(flag) || (o.requires?.notFlags ?? []).includes(flag));
   assert.ok(gated("fam_rich").length >= 5, "殷实人家在关口上要有几条自己的路");
   assert.ok(C.map.actions.some((a) => (a.requires.flags ?? []).includes("fam_poor")), "清贫人家要有自己能做的事，不只是少几样");

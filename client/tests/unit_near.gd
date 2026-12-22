@@ -36,7 +36,7 @@ func _init() -> void:
 	var fit := Near.fit(base, abode)
 	check(JSON.stringify(base) == before, "改的是副本，原样还在")
 	check(not Near.next_door(abode), "不住一处")
-	check(not JSON.stringify(fit).replace("住对门", "").replace("门对门", "").contains("对门"), "除了约好的「住对门」，文案里一个「对门」都不剩")
+	check(not JSON.stringify(fit).replace("住对门", "").replace("门对门", "").replace("三楼对门", "").replace("住在对门", "").contains("对门"), "除了约好的「住对门」，文案里一个「对门」都不剩")
 	check(fit.version == base.version and fit.events.size() == base.events.size(), "条目一条不少")
 	var tos: Array = fit.map.exits.map(func(e): return str(e.to))
 	check(tos.has("yard") and tos.has("villa"), "自己家、TA 家的门都在")
@@ -66,8 +66,27 @@ func _init() -> void:
 	# 服务器发来的字
 	check(Near.say("对门这回也掏不起了", abode) == "TA这回也掏不起了", "提示里的对门")
 	check(Near.say("对门这回也掏不起了", null) == "对门这回也掏不起了", "真对门不换")
-	check(Near.plain("长大了也住对门。") == "长大了也住对门。", "约好的「住对门」不换")
-	check(Near.plain("去对门借小人书。") == "去找TA借小人书。", "去对门：%s" % Near.plain("去对门借小人书。"))
+	for t in [
+		["去对门借一本小人书", "去找TA借一本小人书"],
+		["端一盘饺子去敲对门", "端一盘饺子去敲TA家的门"],
+		["对门家的大人接过盘子", "TA家的大人接过盘子"],
+		["对门的说：「他们会回来挖的吧。」", "TA说：「他们会回来挖的吧。」"],
+		["在楼道里听对门的门响", "在楼道里听TA家的门响"],
+		["先找对门的名字", "先找TA的名字"],
+		["长大了住对门", "长大了住对门"],
+		["备用钥匙只配了一把，挂在对门。", "备用钥匙只配了一把，挂在TA家。"],
+		["说你「天天跟对门那个混在一块儿」", "说你「天天跟TA混在一块儿」"],
+		["切一大块端到对门", "切一大块端到TA家"],
+		["去对门蹭一碗", "去TA家蹭一碗"],
+		["「你对门那位，回来没？」", "「你那个同岁的，回来没？」"],
+		["对门妈接过盐", "TA妈接过盐"],
+		["对门屋里不漏雨", "TA屋里不漏雨"],
+	]:
+		check(Near.plain(t[0]) == t[1], "「%s」换成「%s」，应该是「%s」" % [t[0], Near.plain(t[0]), t[1]])
+	# 住大杂院的没有楼；外头的事（学校的楼道）不动
+	var tales := {"events": [{"kind": "solo", "where": null, "text": "你下了楼，楼道里黑。"}, {"kind": "solo", "where": "school", "text": "楼道里贴着榜。"}]}
+	check(Near.fit(tales, abode, "qing").events.map(func(e): return e.text) == ["你出了门，院里黑。", "楼道里贴着榜。"], "大杂院：%s" % str(Near.fit(tales, abode, "qing").events))
+	check(Near.fit(tales, abode, "mei").events[0].text == "你下了楼，楼道里黑。", "住小洋楼的不换")
 	var logs := Near.say_all([{"kind": "home", "turn": 3, "text": "对门家添了电视。"}], abode)
 	check(logs[0].text == "TA家添了电视。" and int(logs[0].turn) == 3, "日志里的对门：%s" % str(logs[0].text))
 

@@ -199,7 +199,13 @@ const notice = seek("l_old_notice", 1, (seed) => story(seed, focusedChoice, 0, 0
 const wedChoice = (s, role, ev) => ev.id === "m_wed" && ev.options.some((o) => o.id === "us") ? "us" : focusedChoice(s, role, ev);
 const albumLegacy = () => { const l = JSON.parse(JSON.stringify(parents.s.legacy)); if (!l.heirlooms.includes("h_photo_two")) l.heirlooms.unshift("h_photo_two"); return l; };
 const album = seek("e_album", 1, (seed) => story(seed, wedChoice, 0, 0.95, albumLegacy()), (r) => r.s.ending.pair === "e_album");
-focused.push(shop, pigeon, parents, notice, album);
+// 两家孩子同岁、三到五岁那几年在楼道里塞画片（kd_door）：窗口就一两个日子，1500 条里 0 到 1 回。两个人各成各的家、同一年要孩子
+const kidChoice = (s, role, ev) => {
+  const prefer = { m_wed: "other", y_kid: "yes" }[ev.id];
+  return prefer && ev.options.some((o) => o.id === prefer) ? prefer : focusedChoice(s, role, ev);
+};
+const cards = seek("kd_door", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) => saw(r, "kd_door"));
+focused.push(shop, pigeon, parents, notice, album, cards);
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 

@@ -438,7 +438,7 @@ function happen(s, id, choices, shadow = []) {
 // ---------- local：事要对得上人在哪儿（outsideLocal） ----------
 {
   const far = (s, r) => G("outsideFar")(s, C, r);
-  const ok = (id, isFar) => G("outsideLocal")(C, ev(id), isFar);
+  const ok = (id, isFar) => G("outsideLocal")(lifeAt(23, 20, MID, MID), C, ev(id), isFar, "qing");
   // 内容：楼道里的事写了 local，外地那一片的事出在外地的图上
   assert.equal(ev("sv_big_pot").requires.local, true, "楼里办事支大锅：住在河畔里才碰得上");
   const awayEv = C.events.find((e) => e.where && scene(C.map.zones.find((z) => z.id === e.where).scene).far && !scene(C.map.zones.find((z) => z.id === e.where).scene).trip);

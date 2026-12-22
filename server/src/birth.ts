@@ -167,6 +167,8 @@ function birthMorning(s: LifeState, c: Content, role: Role) {
 
 /** 投胎页上头那一条（SNAPSHOT 的 rolls[role].home）：几等人家、住哪儿、家里什么样 */
 function birthView(s: LifeState, c: Content, role: Role): { tier: number; rank: string; name: string; place: string; line: string; map: string } {
-  var t = birthFamilyTier(c, s.rolls[role].familyId);
-  return { tier: t.tier, rank: t.rank, name: t.name, place: t.place, line: t.line, map: birthHomeOf(s, role) };
+  var t = birthFamilyTier(c, s.rolls[role].familyId), map = birthHomeOf(s, role), at = t;
+  // 真住的那张图和这一等的住处不是一处（那张图还没画、老存档）：住处写真住的那儿
+  for (var i = 0; i < c.birth.tiers.length; i++) if (c.birth.tiers[i].home === map) at = c.birth.tiers[i];
+  return { tier: t.tier, rank: t.rank, name: t.name, place: at.place, line: at.line, map: map };
 }

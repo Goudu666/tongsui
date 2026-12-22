@@ -171,8 +171,8 @@ func _apply_content(c: Dictionary) -> void:
 ## 照这一世两个人的住处改一份内容用（world/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
 func _fit_content() -> void:
 	var abode: Variant = life.get("abode")
-	_fitted_for = str(abode)
-	content = Near.fit(_base_content, abode)
+	_fitted_for = str(abode) + my_role
+	content = Near.fit(_base_content, abode, my_role)
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -952,10 +952,10 @@ func _on_snapshot(data: Dictionary) -> void:
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
 	life = data.life
-	if str(life.get("abode")) != _fitted_for:
+	if str(life.get("abode")) + my_role != _fitted_for:
 		_fit_content()
 	if life.get("log") is Array:
-		life.log = Near.say_all(life.log, life.get("abode"))
+		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	_partner_online = bool(data.online[_other()])
@@ -1446,7 +1446,7 @@ func _replay_held() -> bool:
 
 
 func _on_log_entries(data: Dictionary) -> void:
-	data.entries = Near.say_all(data.entries, life.get("abode"))
+	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
 	juice.on_log(data.entries)
 	for e in data.entries:
 		var kind := str(e.kind)

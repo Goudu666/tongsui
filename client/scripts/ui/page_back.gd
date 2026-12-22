@@ -5,6 +5,7 @@ extends Control
 ##     "scene"  左边纸、右边画（字：画上贴的那枚圆印里的一个字，不要就给空串）
 ##     "plain"  整屏都是纸
 ##     "split"  整屏都是纸，淡淡印着「青」「梅」（投胎）
+##     "album"  左边纸、右边一页相册（photos，见 photo_pile.gd）
 ##     "pause"  世界褪成淡的，人站左边（菜单）
 ## main.gd → stage_page 摆。换到同一种版面不重新来一遍。
 
@@ -12,6 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
+const PhotoPile := preload("res://scripts/ui/photo_pile.gd")
 
 const IN := 0.24
 const ART := "res://art/keyart/roof.jpg"
@@ -21,6 +23,7 @@ var look := "plain"
 var word := ""
 var tone := P.QING  ## 那枚印、那道边用谁的颜色
 var who: Cutin
+var pile: PhotoPile
 var _t := 0.0
 var _tex: Texture2D
 
@@ -30,10 +33,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	who = Cutin.new()
 	add_child(who)
+	pile = PhotoPile.new()
+	pile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pile.visible = false
+	add_child(pile)
 	resized.connect(func(): who.place())
 
 
-func play(p_look: String, p_word := "", people: Array = []) -> void:
+func play(p_look: String, p_word := "", people: Array = [], photos: Array = []) -> void:
 	var again := not visible or p_look != look or p_word != word
 	visible = true
 	look = p_look
@@ -44,6 +51,8 @@ func play(p_look: String, p_word := "", people: Array = []) -> void:
 		_t = 0.0
 		set_process(true)
 	who.play(people if Cutin.ok() else [], again)
+	pile.left = edge()
+	pile.play(photos)
 	queue_redraw()
 
 
@@ -52,6 +61,7 @@ func stop() -> void:
 		visible = false
 		_tex = null  # 满屏的图别一直占着
 		who.clear()
+		pile.play([])
 
 
 func _process(delta: float) -> void:
@@ -92,6 +102,9 @@ func _draw() -> void:
 				var fs := 92
 				var tw := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 				draw_string(f, at + Vector2(-tw / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tone)
+		"album":
+			draw_rect(Rect2(Vector2.ZERO, size), P.PAPER_DARK)
+			torn_sheet(self, edge() - (1.0 - k) * w * 0.3)
 		_:
 			draw_rect(Rect2(Vector2.ZERO, size), P.PAPER)
 			grid(self, Rect2(Vector2.ZERO, size))

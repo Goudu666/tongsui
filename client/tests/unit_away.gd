@@ -8,6 +8,7 @@ extends SceneTree
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
+const WorldView := preload("res://scripts/world/world_view.gd")
 
 var _failed := 0
 
@@ -32,6 +33,10 @@ func _check(ok: bool, what: String) -> void:
 
 func _exits() -> void:
 	var main: Script = load("res://scripts/main.gd")
+	_check(WorldView.too_young({"unlock": {"minAge": 6}}, 3) and not WorldView.too_young({"unlock": {"minAge": 6}}, 6), "图书馆六岁起")
+	_check(WorldView.too_young({"unlock": {"any": [{"minAge": 6, "flags": ["fam_poor"]}, {"minAge": 18}]}}, 5), "早市：哪一条都嫌小")
+	_check(not WorldView.too_young({"unlock": {"any": [{"minAge": 45}, {"flags": ["kin_care"]}]}}, 3), "医院：家里有人住院的孩子去得了，不说太小")
+	_check(not WorldView.too_young({}, 3), "没有门槛的图")
 	_check(ActionText.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river") == "去河对岸 · 路上 一个钟头", "过桥：%s" % ActionText.exit_cost({"to": "across", "ride": 60}, {"name": "河对岸"}, "river"))
 	_check(ActionText.exit_cost({"to": "away", "ride": 240}, {"name": "外地"}, "street") == "去外地 · 路上一整段", "去外地")
 	_check(ActionText.exit_cost({"to": "street"}, {"name": "楼下"}, "building") == "去楼下", "走过去的不写路上")

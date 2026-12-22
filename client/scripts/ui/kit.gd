@@ -415,11 +415,11 @@ static func draw_sheet(c: CanvasItem, r: Rect2, block := Color(0, 0, 0, 0), offs
 
 
 ## 搪瓷门牌：白底（选中的是专色底），离边一点又描一圈细线，四角四颗钉（出口、去处）
-static func draw_plate(c: CanvasItem, r: Rect2, s: String, fs := 28, hot := Color(0, 0, 0, 0), left := 0.0) -> void:
+static func draw_plate(c: CanvasItem, r: Rect2, s: String, fs := 28, hot := Color(0, 0, 0, 0), left := 0.0, dim := false) -> void:
 	var ci := c.get_canvas_item()
 	var on := hot.a > 0.0
-	var ink := P.PAPER_HI if on else P.INK
-	Paper.sheet(ci, r, hot if on else P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 5), 3.0, 9.0)
+	var ink := P.PAPER_HI if on else (P.INK_MID if dim else P.INK)
+	Paper.sheet(ci, r, hot if on else (P.PAPER.darkened(0.14) if dim else P.PAPER_HI), P.INK, P.SHADE, Vector2(3, 5), 3.0, 9.0)
 	Paper.stroke(ci, Paper.outline(r.grow(-6.0), 5.0), Color(ink, 0.75), 1.6, true, r.size.x)
 	for x in [r.position.x + 13.0, r.end.x - 13.0]:
 		c.draw_circle(Vector2(x, r.get_center().y), 2.6, Color(ink, 0.75), true, -1.0, true)

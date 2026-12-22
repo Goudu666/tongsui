@@ -21,6 +21,13 @@ func _hold(p: Dictionary, look := Vector2.ZERO, blink := 0.0, secs := 2.0) -> Di
 	return m.out
 
 
+## 眼裂还剩几成（1 = 平常睁着）：各个键占掉多少，见 muscles3d.gd 的 LID
+func _slit(o: Dictionary) -> float:
+	var l: Dictionary = Muscles.LID
+	return (1.0 - l.down * float(o.eyeLookDownLeft) - l.squint * float(o.eyeSquintLeft) - l.cheek * float(o.cheekSquintLeft)
+		- l.up * float(o.eyeLookUpLeft) + l.wide * float(o.eyeWideLeft) - float(o.eyeBlinkLeft) / float(l.shut))
+
+
 func _initialize() -> void:
 	var calm := _hold({})
 	for k: String in calm:
@@ -34,13 +41,16 @@ func _initialize() -> void:
 	var sad := _hold({"smile": -1.0, "brow_up": 0.6})
 	check(float(sad.browInnerUp) > 0.6 and float(sad.browOuterUpLeft) < 0.2, "难过时只抬眉头")
 	# 眼皮跟着眼珠
-	check(float(_hold({}, Vector2(0, -1)).eyeBlinkLeft) > 0.3, "往下看上眼皮要跟着垂")
-	check(float(_hold({}, Vector2(0, 1)).eyeWideLeft) > 0.2, "往上看上眼皮要跟着抬")
-	# 笑着闭眼：上下眼皮加起来不过头
+	check(_slit(_hold({}, Vector2(0, -1))) < 0.7, "往下看上眼皮要跟着垂")
+	check(float(_hold({}, Vector2(0, 1)).eyeLookUpLeft) > 0.9, "往上看眼皮要跟着抬")
+	# 眼裂：醒着怎么挤都留一条缝；眨到底正好合上，上下眼皮不叠
 	for p: Dictionary in [{"smile": 1.0, "squint": 1.0}, {"happy": 1.0}, {"wide": 1.0}, {"brow_knit": 1.0, "squint": 1.0}]:
 		for b in [0.0, 0.5, 1.0]:
 			var o := _hold(p, Vector2(0.3, -0.6), b)
-			check(float(o.eyeBlinkLeft) + 0.6 * float(o.eyeSquintLeft) < 1.15, "%s 眨到 %.1f 眼皮穿了" % [p, b])
+			var slit := _slit(o)
+			check(slit > -0.03, "%s 眨到 %.1f 眼皮穿了：%.2f" % [p, b, slit])
+			check(b > 0.0 or slit > 0.15, "%s 醒着却闭了眼：%.2f" % [p, slit])
+			check(b < 1.0 or slit < 0.03, "%s 眨到底没合上：%.2f" % [p, slit])
 			for k: String in o:
 				check(float(o[k]) >= 0.0 and float(o[k]) <= 1.0, "%s 出了界：%.2f" % [k, o[k]])
 	# 眨眼：合得快、睁得慢，九到十一帧（三十帧一秒）

@@ -200,8 +200,15 @@ func _human_mats(m: Dictionary) -> Dictionary:
 	eye.set_shader_parameter("iris_b", _vec(meta.iris[1]))
 	var lash := ShaderMaterial.new()
 	lash.shader = load("res://shaders/3d/human_lash.gdshader")
+	var inside := func(tone: Vector3, push: float, deep: float) -> ShaderMaterial:
+		var f := ShaderMaterial.new()
+		f.shader = load("res://shaders/3d/human_mouth.gdshader")
+		f.set_shader_parameter("tone", tone)
+		f.set_shader_parameter("push", push)
+		f.set_shader_parameter("deep", deep)
+		return f
 	return {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
-		"mouth": plain.call(Vector3(0.42, 0.16, 0.16)), "teeth": plain.call(Vector3(0.90, 0.87, 0.82))}
+		"mouth": inside.call(Vector3(0.34, 0.12, 0.13), 0.010, 0.75), "teeth": inside.call(Vector3(0.86, 0.80, 0.76), 0.0, 0.55)}
 
 
 func _assemble(m: Dictionary) -> void:

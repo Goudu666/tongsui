@@ -453,10 +453,10 @@ def fuzz(g, n, comb, lo=.12, hi=.30, band=6, side=88):
     g.cards(P, .040, "thin", .5, layer=.6, v=(.45, 1.0))
 
 
-def boy_parted(sc, seed=3):
+def boy_parted(sc, seed=3, front=51, temple=36, thin=1.0):
     """三七分：三七分，刘海从分缝拱起来，分几大束斜着扫过额头，梢在眉尾往里勾（逗号刘海）；
     头顶顺、不炸；两边和后颈推短，淡进皮肤里（two-block + taper fade）。"""
-    g = Groom(sc, hairline(front=51, temple=36, burn=-16, ear=6, nape=-38), seed)
+    g = Groom(sc, hairline(front=front, temple=temple, burn=-16, ear=6, nape=-38), seed)
     r = g.r
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 58, 68, 76, 100, 108, 122, 140, 180], [11, 13, 16, 20, 9, 9, 16, 26, 30, 30]))
     g.seam([(22, 54), (25, 64), (30, 72), (50, 79)], .026)
@@ -610,4 +610,40 @@ def girl_young(sc, seed=5):
         lb = g.bundle([.25, .8], end=[.86, 1.0], up=.02, jit=.02, turn=sd)
         g.weave(b, lb, 10, "mid", .070, .015, .8, gather=.75, cut=(.88, 1.0), roll=.2, curl=.12, steps=15, taper=.65, loose=.012)
         g.weave(b, lb, 7, "thin", .050, .03, 1.0, gather=.6, cut=(.8, 1.0), roll=.3, curl=.15, steps=14, loose=.03)
+    return g.done()
+
+
+def girl_bun(sc, seed=5, low=-.30, size=.36, part=9):
+    """盘发（chignon）：偏分，两边松松地盖过耳朵上沿往后收，在后颈上头盘成一个髻，鬓边、后颈落几根碎的。low 髻的高低，size 多大。"""
+    g = Groom(sc, hairline(front=49, temple=36, burn=-2, ear=5, nape=-34), seed)
+    r = g.r
+    g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 9, 8, 8]))
+    g.seam([(part, 52), (part, 62), (part + 1, 72), (part + 6, 82)], .024)
+    B = np.array([0, low, -1.20])
+    knot = lambda x, y: (float(B[0] + x * size), float(B[1] + y * size), float(B[2] + .02), 1)
+    for sd in (1, -1):
+        a0 = part
+        f = g.loom([
+            [(a0, 51, .02), (a0 + 14 * sd, 54, .10), (42 * sd, 42, .16), (70 * sd, 22, .14), (98 * sd, 6, .15), (128 * sd, -8, .13), (156 * sd, -17, .12), knot(.30 * sd, .10)],
+            [(a0, 60, .02), (a0 + 20 * sd, 63, .11), (56 * sd, 52, .15), (84 * sd, 33, .14), (110 * sd, 14, .14), (138 * sd, -2, .12), (160 * sd, -12, .12), knot(.26 * sd, .30)],
+            [(a0, 70, .02), (a0 + 34 * sd, 72, .12), (82 * sd, 60, .15), (108 * sd, 41, .14), (130 * sd, 20, .13), (150 * sd, 3, .12), (166 * sd, -8, .12), knot(.18 * sd, .50)],
+            [(a0 * 2, 80, .02), (84 * sd, 79, .13), (128 * sd, 64, .15), (144 * sd, 42, .14), (156 * sd, 20, .13), (166 * sd, 4, .12), knot(.10 * sd, .62)],
+            [(170 * sd, 83, .03), (176 * sd, 68, .13), (177 * sd, 46, .14), (178 * sd, 24, .13), (179 * sd, 6, .12), knot(.0, .66)]])
+        lk = g.bundle(np.linspace(.04, .97, 9), up=.022, jit=.04, turn=sd)
+        g.weave(f, lk, 26, "full", .165, 0, .2, gather=.10, cut=(.97, 1.0), steps=15, taper=.1, v=(0, .85))
+        g.weave(f, lk, 36, "full", .110, .020, .5, gather=.35, cut=(.95, 1.0), wave=.022, steps=15, taper=.2, v=(0, .9), loose=.008)
+        g.weave(f, lk, 26, "mid", .085, .036, .8, gather=.40, cut=(.92, 1.0), roll=.2, wave=.03, steps=14, taper=.3, v=(0, .9), loose=.018)
+        g.weave(f, lk, 12, "thin", .060, .048, 1.0, gather=.3, cut=(.6, 1.0), roll=.3, wave=.04, steps=12, loose=.035)
+        # 鬓角垂下来的一缕
+        b = g.loom([[(a0 + 6 * sd, 52, .02), (30 * sd, 46, .12), (52 * sd, 28, .13), (66 * sd, 6, .10), (72 * sd, -14, .10), (74 * sd, -30, .14)], [(a0 + 8 * sd, 55, .02), (34 * sd, 49, .12), (58 * sd, 30, .13), (72 * sd, 7, .10), (78 * sd, -12, .10), (80 * sd, -26, .14)]])
+        g.weave(b, g.bundle([.5], up=.01, jit=.02, turn=sd), 8, "thin", .050, .02, 1.0, gather=.6, cut=(.75, 1.0), roll=.3, curl=.10, steps=12, taper=.6, loose=.02)
+    # 髻：一股一股绕着后头那根轴盘，外圈低、里圈高，盘成个扁圆
+    for rho, n, w, kind, up in ((.94, 16, .150, "full", 0), (.72, 14, .150, "full", .02), (.46, 12, .140, "full", .03), (.86, 14, .100, "mid", .035), (.58, 12, .100, "mid", .05), (.30, 8, .110, "mid", .05), (.80, 8, .070, "thin", .06)):
+        t0 = np.arange(n) / n * 2 * np.pi + r.uniform(0, .3, n)
+        t = t0[:, None] + np.linspace(0, 1.9, 12)[None]
+        q = rho * (1 - .16 * np.linspace(0, 1, 12))[None] + .03 * np.sin(t * 3 + rho * 9)
+        O = np.stack([np.cos(t) * q, np.sin(t) * q, -np.sqrt(np.clip(1.08 - q ** 2, .02, 1)) * .80], -1)
+        P = B + O * size * (1 + up)
+        g.cards(P, np.full(n, w * size / .36), kind, .1, layer=.6, taper=.25, out=unit(O * [1, 1, 1.5]), hug=0, v=(.1, .9))
+    fuzz(g, 60, lambda az, el: np.stack([np.sign(az) * .5, np.full(len(az), .2), np.full(len(az), -.6)], 1), lo=.10, hi=.22, band=6, side=60)
     return g.done()

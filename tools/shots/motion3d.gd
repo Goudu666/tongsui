@@ -85,6 +85,10 @@ func _person(who: String, act: String) -> Node3D:
 	else:
 		f.build(w[0], w[1])
 	f.set_process(false)
+	# 新底模还没穿衣服的时候，身子一律涂成灰的人台；看动作够用
+	var bare: MeshInstance3D = f._skel.get_node_or_null("skin")
+	if bare != null and f._skel.get_node_or_null("cloth") == null:
+		bare.material_override = _flat(Color("#8b8f98"))
 	seed(7)
 	if act == "walk":
 		f.walking = true

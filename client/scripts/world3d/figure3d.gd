@@ -66,7 +66,12 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_tail_a = 0.0
 	_tail_py = 0.0
 	var model := _model(str(look.get("model", "%s_%s" % [role, stage])))
-	_assemble(model)
+	_twist = {}
+	_fit = {}
+	if bool(model.meta.get("human", false)):
+		_assemble_human(model)
+	else:
+		_assemble(model)
 	_layers(self)
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage))
 
@@ -95,23 +100,108 @@ static func _model(id: String) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir_path.path_join(id + ".json")))
 	var m := {"meta": meta, "tails": {}}
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-		var key := str(mi.name)
+		var key := _own_name(str(mi.name), [])
 		if key.begins_with("tail"):
 			m.tails[key] = mi.mesh
 		else:
 			m[key] = mi.mesh
-		if key == "body":
+		if bool(meta.get("human", false)) and mi.skin != null:
+			m.parts = m.get("parts", []) + [[key, mi.mesh, mi.skin]]
+		if key == "body" or (key == "skin" and bool(meta.get("human", false))):
 			m.skin = mi.skin
 			var names := []
 			var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
 			for i in sk.get_bone_count():
-				names.append([sk.get_bone_name(i), sk.get_bone_parent(i)])
+				names.append([_own_name(sk.get_bone_name(i), meta.joints), sk.get_bone_parent(i)])
 			m.bones = names
+	if bool(meta.get("human", false)):
+		for k: String in ["skin", "normal", "mask"]:
+			m["tex_" + k] = _picture(dir_path.path_join("%s_%s.png" % [id, k]), from_res)
+		m.lut = _picture(dir_path.path_join("skin_lut.png"), from_res)
+		scene.free()
+		_models[id] = m
+		return m
 	var png := dir_path.path_join(id + "_fringe.png")
 	m.fringe = load(png) if from_res else ImageTexture.create_from_image(Image.load_from_file(png))
 	scene.free()
 	_models[id] = m
 	return m
+
+
+## glb 里骨头和网格重名（都叫 head）时，引擎会给后一个添上 _2、2 这样的尾巴；这里去掉
+static func _own_name(n: String, known: Variant) -> String:
+	if n in known:
+		return n
+	var bare := n.rstrip("0123456789").trim_suffix("_")
+	return bare if bare in known or bare in ["head", "skin", "eyes", "lash", "mouth", "teeth", "hair", "cloth"] else n
+
+
+static func _picture(path: String, from_res: bool) -> Texture2D:
+	if from_res:
+		return load(path) if ResourceLoader.exists(path) else null
+	if not FileAccess.file_exists(path):
+		return null
+	var im := Image.load_from_file(path)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+## 半写实的人（新底模）：所有网格都蒙在同一副骨架上，脸靠形态键动（muscles3d.gd）
+func _assemble_human(m: Dictionary) -> void:
+	var meta: Dictionary = m.meta
+	_spec = meta.spec.duplicate()
+	height = float(_spec.height)
+	_fit = Rig.fit(_spec, meta.joints)
+	_hip_y = _spec.hip_y
+	var rig := Rig.straighten(m.bones, meta.joints)
+	_twist = rig.twist
+	_skel = Skeleton3D.new()
+	_skel.name = "skeleton"
+	for b: Array in m.bones:
+		var up := int(b[1])
+		_bones.append(_joint(b[0], self if up < 0 else j[m.bones[up][0]], rig.pos[b[0]]))
+		var i := _skel.add_bone(b[0])
+		if up >= 0:
+			_skel.set_bone_parent(i, up)
+	_shadow = Kit.blob_shadow(float(_spec.sh_half) * 2.6, float(_spec.sh_half) * 1.5, 0.55)
+	add_child(_shadow)
+	add_child(_skel)
+	var mats := _human_mats(m)
+	for q: Array in m.parts:
+		var mi := MeshInstance3D.new()
+		mi.name = q[0]
+		mi.mesh = q[1]
+		mi.skin = q[2]
+		mi.skeleton = NodePath("..")
+		mi.material_override = mats.get(q[0])
+		mi.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.6, 1.8))
+		if not str(q[0]) in ["head", "skin", "hair", "cloth"]:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_skel.add_child(mi)
+
+
+## 新底模各块网格用什么材质：{网格名: 材质}
+func _human_mats(m: Dictionary) -> Dictionary:
+	var meta: Dictionary = m.meta
+	var skin := ShaderMaterial.new()
+	skin.shader = load("res://shaders/3d/human_skin.gdshader")
+	for k: String in ["skin", "normal", "mask"]:
+		skin.set_shader_parameter(k + "_tex", m["tex_" + k])
+	if m.lut != null:
+		skin.set_shader_parameter("lut", m.lut)
+	var plain := func(tone: Vector3) -> ShaderMaterial:
+		var f: ShaderMaterial = skin.duplicate()
+		f.set_shader_parameter("plain", true)
+		f.set_shader_parameter("tone", tone)
+		return f
+	var eye := ShaderMaterial.new()
+	eye.shader = load("res://shaders/3d/human_eye.gdshader")
+	eye.set_shader_parameter("iris_a", _vec(meta.iris[0]))
+	eye.set_shader_parameter("iris_b", _vec(meta.iris[1]))
+	var lash := ShaderMaterial.new()
+	lash.shader = load("res://shaders/3d/human_lash.gdshader")
+	return {"head": skin, "skin": plain.call(_vec(meta.skin)), "eyes": eye, "lash": lash,
+		"mouth": plain.call(Vector3(0.42, 0.16, 0.16)), "teeth": plain.call(Vector3(0.90, 0.87, 0.82))}
 
 
 func _assemble(m: Dictionary) -> void:

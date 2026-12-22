@@ -73,6 +73,9 @@ var _blink_at := -1.0      ## 这一次眨眼眨到第几秒；-1 没在眨
 var _seed := 0.0
 var _set_bones := false
 
+const Rig := preload("res://scripts/world3d/rig3d.gd")
+var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
+var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
 
@@ -368,7 +371,9 @@ func _helpers() -> void:
 	var s := _spec
 	for n in ["l", "r"]:
 		for q: Array in [["sb_", "sh_"], ["eb_", "el_"], ["hb_", "th_"], ["kb_", "kn_"]]:
-			(j[q[0] + n] as Node3D).quaternion = Quaternion.IDENTITY.slerp((j[q[1] + n] as Node3D).quaternion, 0.5)
+			var full := (j[q[1] + n] as Node3D).quaternion
+			var bind: Quaternion = (_twist[q[1] + n] as Basis).get_rotation_quaternion() if not _twist.is_empty() else Quaternion.IDENTITY
+			(j[q[0] + n] as Node3D).quaternion = Quaternion.IDENTITY.slerp(full * bind.inverse(), 0.5) * bind
 		var ke: float = absf((j["el_" + n] as Node3D).rotation.x)
 		var kk: float = (j["kn_" + n] as Node3D).rotation.x
 		(j["eb_" + n] as Node3D).position = (j["el_" + n] as Node3D).position + Vector3(0, 0, -float(s.arm_r) * 0.42 * sin(minf(ke, PI) * 0.5))
@@ -583,7 +588,7 @@ func _plant(p: Dictionary, feet: Array, reach := 0.996, drop := 0.0) -> void:
 		var foot: Vector3 = f[1]
 		var pv := _pivot(f[2], s.foot * 0.45, s.ankle, false)
 		var a := Vector3(foot.x, s.ankle + foot.y + pv.y, foot.z + pv.x)
-		var jt := hb * Vector3(sg * s.hip_half * 0.52, 0, 0) + Vector3(float(p.get("x", 0.0)), 0, float(p.get("z", 0.0)))
+		var jt := hb * _leg_at(sg) + Vector3(float(p.get("x", 0.0)), 0, float(p.get("z", 0.0)))
 		var r := L * reach
 		var dx := a.x - jt.x
 		var dz := a.z - jt.z
@@ -601,11 +606,16 @@ func _plant(p: Dictionary, feet: Array, reach := 0.996, drop := 0.0) -> void:
 func _on_head(v: Vector3) -> Vector3:
 	var hc: Array = _spec.head_c
 	var k: float = _skel.scale.x if _skel != null else 1.0
-	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + v * float(_spec.hr))
+	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + (v if _fit.is_empty() else Rig.on_head(v)) * float(_spec.hr))
 
 
 func _on_chest(v: Vector3) -> Vector3:
-	return _rel(j.get("chest", j.spine)) * v
+	return _rel(j.get("chest", j.spine)) * (v + (_fit.get("chest", Vector3.ZERO) as Vector3))
+
+
+## 髋关节在胯骨上的位置
+func _leg_at(sg: float) -> Vector3:
+	return (j["th_l" if sg > 0.0 else "th_r"] as Node3D).position
 
 
 func _on_hips(v: Vector3) -> Vector3:
@@ -685,8 +695,8 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
 		var f := _foot_track(u, C, g)
-		var fx: float = sg * s.hip_half * 0.52 * float(g.width)
-		var jt := hb * Vector3(sg * s.hip_half * 0.52, 0, 0) + Vector3(float(p.x), 0, 0)
+		var fx: float = _leg_at(sg).x * float(g.width)
+		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		var dx: float = fx - jt.x
 		h = minf(h, sqrt(maxf(reach * reach - pow(f.x - float(p.z), 2.0) - dx * dx, 0.01)) + f.y - jt.y)
 		var t := u / float(g.duty)
@@ -1037,7 +1047,7 @@ func _leg_ik(p: Dictionary, n: String, sg: float, foot: Vector3, pitch: float, t
 	var hp: Vector3 = p.get("hips", Vector3.ZERO)
 	var hb := Basis.from_euler(hp)
 	var hip := Vector3(float(p.get("x", 0.0)), _hip_y + float(p.get("y", 0.0)), float(p.get("z", 0.0)))
-	var jt := hip + hb * Vector3(sg * s.hip_half * 0.52, 0, 0)
+	var jt := hip + hb * _leg_at(sg)
 	var ty := -hp.y + sg * toe_out
 	var d := Basis(Vector3.UP, ty).inverse() * (hb.inverse() * (foot - jt))
 	var T: float = s.thigh
@@ -2170,6 +2180,11 @@ func _pose_bones() -> void:
 	var k: float = _skel.scale.x
 	for i in _bones.size():
 		var n: Node3D = _bones[i]
+		if not _twist.is_empty():
+			var up: Basis = _twist.get(n.get_parent().name, Basis.IDENTITY)
+			_skel.set_bone_pose_position(i, up * n.position / k)
+			_skel.set_bone_pose_rotation(i, (up * n.basis * (_twist[n.name] as Basis).inverse()).get_rotation_quaternion())
+			continue
 		if not _set_bones or i == 1 or n.name.begins_with("kb_") or n.name.begins_with("eb_"):
 			_skel.set_bone_pose_position(i, n.position / k)
 		_skel.set_bone_pose_rotation(i, n.quaternion)

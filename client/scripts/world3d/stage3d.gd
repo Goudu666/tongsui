@@ -911,6 +911,7 @@ const FOLK_WORK := {
 	"stroller": "gaze", "kite_old": "kite", "guard": "read", "teacher": "chalk", "grandparents": "gaze", "landlord": "fan", "neighbor_rent": "eat",
 	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
+	"villa_gardener": "sweep", "villa_driver": "gaze", "yard_dama": "knit", "yard_laotou": "fan",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

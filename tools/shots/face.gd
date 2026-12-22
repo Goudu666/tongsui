@@ -104,7 +104,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter")
 		await _wait(3.4)
-	for id in ["hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth"]:
+	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth"]:
 		if _wants(id):
 			await _world()
 			break
@@ -159,6 +159,12 @@ func _world() -> void:
 	var me: Node2D = main.world.me()
 	me.position = Vector2(1630, 500)
 	me.walk_target = me.position
+	if _wants("pause"):
+		main.sysmenu.open()
+		await _wait(1.4)
+		await _snap("pause")
+		main.sysmenu.close()
+		await _wait(0.4)
 	if _wants("hud"):
 		await _wait(1.6)
 		await _snap("hud")
@@ -203,13 +209,17 @@ func _world() -> void:
 		for same in [true, false]:
 			main._on_log_entries({"entries": [{"kind": "milestone", "label": "12 岁 · 上学期", "events": {"qing": "m_junior", "mei": "m_junior"},
 				"choices": {"qing": "normal", "mei": "normal" if same else "key"}, "shadow": [], "resonance": same, "text": "三点半，校门口，还是你们俩。" if same else "一个三点半放学，一个要上到五点。先出来的那个，在校门口的台阶上多坐了一会儿。",
-				"results": {"qing": {"score": 60, "unit": "分", "grade": null, "option": "normal", "track": "junior"}, "mei": {"score": 65, "unit": "分", "grade": null, "option": "normal" if same else "key", "track": "junior" if same else "junior_key"}}}]})
+				"results": {"qing": {"score": 60, "unit": "分", "grade": "过线", "line": 40, "option": "normal", "track": "junior"}, "mei": {"score": 65, "unit": "分", "grade": null, "option": "normal" if same else "key", "track": "junior" if same else "junior_key"}}}]})
 			await _wait(4.0)
 			await _snap("reveal_same" if same else "reveal_apart")
 			main._close_modal()
 	if _wants("day"):
 		main._on_log_entries({"entries": [{"kind": "day", "label": "11 岁 · 立秋", "text": "这一天，你们在一张桌上写完了作业。",
-			"gains": {"qing": {"mind": 0.21, "body": 0.04}, "mei": {"mind": 0.16}}}]})
+			"gains": {"qing": {"mind": 0.21, "body": 0.04}, "mei": {"mind": 0.16}},
+			"spent": {"qing": [{"f": 420, "t": 470, "l": "早饭"}, {"f": 480, "t": 705, "l": "上学"}, {"f": 735, "t": 925, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}, {"f": 1120, "t": 1200, "l": "踢球"}],
+				"mei": [{"f": 480, "t": 705, "l": "上学"}, {"f": 940, "t": 1080, "l": "写作业", "tg": true}]},
+			"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 56, "have": 58, "need": 64, "unit": "分", "pace": 3, "ok": false},
+				"mei": {"title": "小升初", "turns": 4, "line": "去重点班", "have0": 65, "have": 66, "need": 64, "unit": "分", "ok": true}}}]})
 		await _wait(1.4)
 		await _snap("day")
 		main._close_modal()

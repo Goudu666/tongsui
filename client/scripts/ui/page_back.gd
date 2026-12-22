@@ -1,7 +1,7 @@
 extends Control
 ## 进世界之前那几页（一个人过、联机、配对码、找回、服务器、投胎、一生小结）身后的整屏版面：
 ## 墨打底，右边一大片专色斜着劈下来，里头印着巨大的一个字，边上一道白、一片网点，人站在最前头。
-##   play(look, 字, people)   look："qing" / "mei" 一片专色；"both" 青梅各一半；"split" 整屏从中间劈成青和梅（投胎）；"ink" 只有墨和网点
+##   play(look, 字, people)   look："qing" / "mei" 一片专色；"both" 青梅各一半；"split" 整屏从中间劈成青和梅（投胎）；"pause" 底不涂，左边一片 tone（菜单）；"ink" 只有墨和网点
 ## main.gd → stage_page 摆。换到同一种版面不重新劈一遍。
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -12,6 +12,7 @@ const IN := 0.24
 
 var look := "ink"
 var word := ""
+var tone := P.QING  ## "pause" 那一片用谁的颜色
 var who: Cutin
 var _t := 0.0
 var _drawn := -1.0
@@ -61,10 +62,20 @@ func _draw() -> void:
 	var ci := get_canvas_item()
 	var w := size.x
 	var h := size.y
-	draw_rect(Rect2(Vector2.ZERO, size), P.INK)
+	if look != "pause":
+		draw_rect(Rect2(Vector2.ZERO, size), P.INK)
 	var k := 1.0 - pow(1.0 - clampf(_t / IN, 0.0, 1.0), 3.0)
 	var drift := fmod(_t * 6.0, 26.0)
 	var s := h * 0.24
+	if look == "pause":  # 菜单：底下还是河畔里（压暗了），左半边斜着插一片自己的颜色，人站在上头
+		var x := w * 0.10 - (1.0 - k) * w
+		_slab(ci, x - 60.0, x + w * 0.40 + 40.0, s, h, P.INK)
+		_slab(ci, x, x + w * 0.36, s, h, tone)
+		_slab(ci, x + w * 0.36 + 14.0, x + w * 0.36 + 28.0, s, h, P.PAPER_HI)
+		if word != "":
+			_word(ci, word, Vector2(x + w * 0.20 + s * 0.5, h * 0.42), int(h * 0.80), Color(P.INK, 0.16))
+		Cut.dots(ci, Rect2(Vector2(x - 20.0 - drift, h * 0.5), Vector2(w * 0.36 + 60.0, h * 0.54)), Color(P.INK, 0.9), 27.0, 1, 0.98)
+		return
 	Cut.dots(ci, Rect2(Vector2(-40.0 - drift, h * 0.60), Vector2(w + 90.0, h * 0.45)), Color(P.PAPER, 0.05), 30.0, 1, 0.9)
 	match look:
 		"split":

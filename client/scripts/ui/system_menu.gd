@@ -11,6 +11,8 @@ extends CanvasLayer
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Cut := preload("res://scripts/ui/cut.gd")
+const PageBack := preload("res://scripts/ui/page_back.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
@@ -37,6 +39,7 @@ var button: Button
 var camera_button: Button
 var studio: PhotoStudio
 var _dim: Control
+var _back_art: PageBack          ## 左半边那一片专色和站着的我
 var _info: Control               ## 左边：两个圆、名字、几岁几点
 var _sheet: PanelContainer
 var _body: VBoxContainer
@@ -60,6 +63,9 @@ func _ready() -> void:
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			close())
 	add_child(_dim)
+	_back_art = PageBack.new()
+	_back_art.visible = false
+	add_child(_back_art)
 	_info = _Info.new()
 	_info.visible = false
 	add_child(_info)
@@ -277,22 +283,26 @@ func open() -> void:
 	_fill_info()
 	_dim.visible = true
 	_info.visible = true
+	_info.set("t", 0.0)
+	_info.set_process(true)
+	if _mode() != "page":
+		var me := str(main.get("my_role"))
+		_back_art.tone = Kit.accent
+		_back_art.play("pause", "歇", [{"role": me, "stage": str(main._stage_shown) if str(main._stage_shown) != "" else "childhood", "pose": "idle", "side": -1, "at": 0.43, "big": 1.06}])
 	_sheet.visible = true
 	_cue("page")
-	# 纸从右边滑进来，落定时稍微歪一下再摆正；左边那一半淡进来
+	# 纸从右边甩进来，歪着，落定摆正；左边那一片专色和人同时劈进来（page_back.gd）
 	if _tween != null:
 		_tween.kill()
 	_dim.modulate.a = 0.0
-	_info.modulate.a = 0.0
 	_sheet.pivot_offset = Vector2(SHEET_W / 2.0, 0)
 	_sheet.position.x += SHEET_W * 0.6
-	_sheet.rotation = 0.02
+	_sheet.rotation = 0.06
 	var to_x := _sheet.position.x - SHEET_W * 0.6
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(_dim, "modulate:a", 1.0, P.T_BASE)
-	_tween.tween_property(_info, "modulate:a", 1.0, P.T_SLOW).set_delay(0.08)
-	_tween.tween_property(_sheet, "position:x", to_x, P.T_SLOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_sheet, "rotation", -0.006, P.T_SLOW).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_dim, "modulate:a", 1.0, 0.1)
+	_tween.tween_property(_sheet, "position:x", to_x, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_sheet, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:
@@ -304,7 +314,8 @@ func close() -> void:
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_dim, "modulate:a", 0.0, P.T_FAST)
-	_tween.tween_property(_info, "modulate:a", 0.0, P.T_FAST)
+	_info.visible = false
+	_back_art.stop()
 	_tween.tween_property(_sheet, "position:x", _sheet.position.x + SHEET_W * 0.7, P.T_BASE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.chain().tween_callback(_hide_all)
 
@@ -312,6 +323,7 @@ func close() -> void:
 func _hide_all() -> void:
 	_dim.visible = false
 	_info.visible = false
+	_back_art.stop()
 	_sheet.visible = false
 	_sheet.rotation = 0.0
 
@@ -363,13 +375,12 @@ func _build() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", P.SP_S)
 	_body.add_child(head)
-	var title := Kit.label(head, "歇一会儿" if mode != "page" else "设置", P.FS_TITLE, P.INK)
+	var title := Kit.label(head, "设置", 64, P.INK)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var keys := Kit.label(head, "Esc / 返回键", P.FS_CAPTION, P.INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
 	keys.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Kit.rule(_body, P.INK, P.LINE)
+	Kit.rule(_body, P.INK, 8.0)
 
-	_section("声音")
 	var a := _audio()
 	for v in VOLUMES:
 		var s := InkSlider.new()
@@ -386,7 +397,6 @@ func _build() -> void:
 				_cue_at(bus))
 		_body.add_child(s)
 
-	_section("画面")
 	Stage3D.want_3d()  # 读一下设置
 	var vrow := HBoxContainer.new()
 	vrow.add_theme_constant_override("separation", P.SP_M)
@@ -399,8 +409,8 @@ func _build() -> void:
 		vb.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if on:
 			Kit.make_primary(vb)
-		else:
-			Kit.make_option(vb)
+			(vb.get_theme_stylebox("normal") as StyleBox).set("fill", Kit.accent)
+			(vb.get_theme_stylebox("normal") as StyleBox).set("ink", P.INK)
 		vb.add_theme_font_size_override("font_size", P.FS_BODY)
 		vb.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -417,7 +427,6 @@ func _build() -> void:
 		for pair in [["成长账", func(): main.info.show_growth()], ["下一道关", func(): main.info.show_goal_detail()], ["本事", func(): main.info.show_skills()], ["怎么玩", func(): main.show_intro()]]:
 			var fn: Callable = pair[1]
 			var b := Kit.button(row, pair[0], func(): _then(fn))
-			Kit.make_option(b)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			# 四块排一行：字小一号、不折行，不然「下一道关」折成两行，底下「回大厅」那行被挤出屏幕
 			b.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -471,10 +480,6 @@ func _set_video(m: String) -> void:
 	_build()
 
 
-func _section(text: String) -> void:
-	Kit.label(_body, text, P.FS_LABEL, P.INK_MID)
-
-
 func _quiet(parent: Container, text: String, on_press: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -516,6 +521,8 @@ func _fill_info() -> void:
 		d = {
 			"title": "%s · %s" % [str(names.get(me, P.ROLE_NAME.get(me, ""))), str(names.get(other, P.ROLE_NAME.get(other, "")))],
 			"line": ("%s · %s" % [when, P.clock(minute)]) if when != "" else P.clock(minute),
+			"close": int(bond.get("close", 0)),
+			"sync": int(bond.get("sync", 0)),
 			"bond": ("亲近 %d · 默契 %d" % [int(bond.get("close", 0)), int(bond.get("sync", 0))]) if not bond.is_empty() else "",
 			"note": "钟不会自己走：你不点，这一段就一直等着你。" if mode != "preview" else "这会儿没联网，只是在河畔里逛逛。",
 			# 亲近越多，两个圆叠得越多（和 HUD 对门那张牌上的两个圆一个意思）
@@ -555,47 +562,66 @@ class _Dim extends ColorRect:
 class _Info extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
 	const Kit := preload("res://scripts/ui/kit.gd")
+	const Cut := preload("res://scripts/ui/cut.gd")
 	var data: Dictionary = {}
 	var inset := 0.0
+	var t := 9.0
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+		if t > 1.0:
+			set_process(false)
+
+	func _in(delay: float) -> float:
+		return 1.0 - pow(1.0 - clampf((t - delay) / 0.2, 0.0, 1.0), 3.0)
+
 	func _draw() -> void:
 		if data.is_empty():
 			return
-		var left := 120.0 + inset
-		var w := maxf(size.x - left - 40.0, 200.0)
-		var r := 92.0
-		var gap := float(data.get("gap", 1.0)) * r
-		var cy := size.y * 0.5 - 118.0
-		var center := Vector2(left + r + gap / 2.0, cy)
-		Kit.draw_pair(self, center, r, gap, 1.0, 3.0)
-		# 我是哪个圆：底下一道我的颜色
-		if data.has("me"):
-			var mine: Vector2 = center + Vector2((-gap / 2.0) if data.me == "qing" else (gap / 2.0), 0)
-			draw_line(mine + Vector2(-r * 0.5, r + 22), mine + Vector2(r * 0.5, r + 22), P.PAPER_HI, 4.0, true)
-		var y := cy + r + 104.0
-		y += _line(left, y, str(data.get("title", "")), P.FS_HERO, P.PAPER_HI, w)
-		y += _line(left, y, str(data.get("line", "")), P.FS_H, Color(P.PAPER_HI, 0.86), w)
-		if str(data.get("bond", "")) != "":
-			y += _line(left, y, str(data.bond), P.FS_LABEL, Color(P.PAPER_HI, 0.66), w)
+		var left := 70.0 + inset
+		var pop: Array = []
+		for i in 4:
+			pop.append(clampf((t - 0.08 - i * 0.05) / 0.14, 0.0, 1.0))
+		Cut.ransom(self, Vector2(left, 120.0), "歇一会儿", 118, Kit.accent, true, 2.0, pop)
+		# 底下几条墨：名字、几岁几点、亲近和默契的大数，一条比一条往里缩
+		var y := size.y - 330.0
+		y = _slip(left, y, str(data.get("title", "")), 60, P.INK, P.PAPER_HI, _in(0.10))
+		y = _slip(left + 26.0, y, str(data.get("line", "")), 38, P.PAPER_HI, P.INK, _in(0.15))
+		if data.has("close"):
+			var x := left + 14.0 - (1.0 - _in(0.2)) * 900.0
+			for pair in [["亲近", int(data.close)], ["默契", int(data.sync)]]:
+				var num := str(pair[1])
+				var nw := P.num().get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
+				Cut.sheet(get_canvas_item(), Rect2(x, y, nw + 128.0, 92.0), P.INK, P.PAPER_HI, Kit.accent, Vector2(7, 7), 3.0)
+				draw_string(P.display(), Vector2(x + 22.0, y + 60.0), pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 34, P.PAPER)
+				draw_string(P.num(), Vector2(x + 104.0, y + 76.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 76, P.PAPER_HI)
+				x += nw + 160.0
+			y += 108.0
 		if str(data.get("note", "")) != "":
-			y += 18.0
-			draw_line(Vector2(left, y - 30.0), Vector2(left + 64.0, y - 30.0), Color(P.PAPER_HI, 0.5), 2.0, true)
-			_line(left, y, str(data.note), P.FS_LABEL, Color(P.PAPER_HI, 0.7), w)
+			_slip(left - 4.0, y + 4.0, str(data.note), 28, P.INK, P.PAPER, _in(0.25))
 
-	func _line(x: float, y: float, s: String, fs: int, color: Color, w: float) -> float:
+	## 一条斜纸上一行字；返回下一条该从哪儿起
+	func _slip(x: float, y: float, s: String, fs: int, face: Color, ink: Color, k: float) -> float:
 		if s == "":
-			return 0.0
-		draw_string(P.font(), Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, w, fs, color)
-		return fs * 1.55
+			return y
+		var f: Font = P.face(maxi(fs, 40)) if fs > 30 else P.font()
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var h := fs * 1.5
+		x -= (1.0 - k) * 900.0
+		Cut.slab(get_canvas_item(), Rect2(x, y, w + fs * 1.3, h), face)
+		draw_string(f, Vector2(x + fs * 0.65, y + h * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		return y + h + 8.0
 
 
 ## 一条音量：左边名字和一行小字，中间一把尺（十一道刻度，拖过的地方印我的颜色），右边数
 class InkSlider extends Control:
 	const P := preload("res://scripts/ui/palette.gd")
 	const Kit := preload("res://scripts/ui/kit.gd")
+	const Cut := preload("res://scripts/ui/cut.gd")
 	signal changed(value: float, done: bool)
 	var title := ""
 	var note := ""
@@ -640,26 +666,24 @@ class InkSlider extends Control:
 	func _draw() -> void:
 		var f := P.font()
 		var mid := size.y * 0.5
-		draw_string(f, Vector2(0, mid - 4.0), title, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W, P.FS_BODY, P.INK)
+		draw_string(P.display(), Vector2(0, mid - 4.0), title, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W, 40, P.INK)
 		draw_string(f, Vector2(0, mid + 30.0), note, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W, P.FS_CAPTION, P.INK_MID)
+		# 十格斜纸，拖过的印我的颜色，一格比一格高；把手是一片黑
 		var t := _track()
-		var y := t.position.y + t.size.y * 0.5
-		# 尺：一道细线和十一道刻度，逢五长一点
-		draw_line(Vector2(t.position.x, y), Vector2(t.end.x, y), P.HAIR, P.LINE_HAIR, true)
-		for i in 11:
-			var x := t.position.x + t.size.x * i / 10.0
-			var h := 14.0 if i % 5 == 0 else 7.0
-			draw_line(Vector2(x, y + 12.0), Vector2(x, y + 12.0 + h), Color(P.INK, 0.35), P.LINE_HAIR, true)
-		# 拖过的地方：一条我的颜色（错开一点，像第二块版），上面压一道墨
+		var y := t.end.y + 14.0
+		var ci := get_canvas_item()
+		var step := t.size.x / 10.0
 		var kx := t.position.x + t.size.x * value
-		if value > 0.0:
-			draw_rect(Rect2(t.position.x + 3.0, y - 6.0 + 3.0, kx - t.position.x, 12.0), Color(Kit.accent, 0.85))
-			draw_line(Vector2(t.position.x, y), Vector2(kx, y), P.INK, P.LINE, true)
-		# 把手：一张小纸片
-		var knob := Rect2(kx - 16.0, y - 24.0, 32.0, 48.0)
-		Kit.draw_sheet(self, knob, Kit.accent if value > 0.0 else Color(P.INK_SOFT, 0.4), 4.0)
-		draw_line(Vector2(kx, y - 12.0), Vector2(kx, y + 12.0), Color(P.INK, 0.5), P.LINE_HAIR, true)
+		for i in 10:
+			var h := 16.0 + i * 2.8
+			var r := Rect2(t.position.x + i * step, y - h, step - 5.0, h)
+			Cut.slab(ci, r, P.PAPER_DARK, 7.0)
+			var part := clampf((kx - r.position.x) / step, 0.0, 1.0)
+			if part > 0.0:
+				Cut.slab(ci, Rect2(r.position, Vector2(r.size.x * part, h)), Kit.accent, 7.0 if part >= 1.0 else 3.0)
+		Cut.sheet(ci, Rect2(kx - 10.0, y - 50.0, 20.0, 58.0), P.INK, P.PAPER_HI, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 8.0)
 		# 数：拖到底写「关」
 		var s := "关" if value <= 0.0 else str(int(roundf(value * 100.0)))
-		var sw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H).x
-		draw_string(f, Vector2(size.x - sw, mid + P.FS_H * 0.36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H, P.INK if value > 0.0 else P.MEI)
+		var nf: Font = P.display() if value <= 0.0 else P.num()
+		var sw := nf.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x
+		draw_string(nf, Vector2(size.x - sw, mid + 20.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, P.INK if value > 0.0 else P.MEI)

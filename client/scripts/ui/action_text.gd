@@ -6,6 +6,8 @@ extends RefCounted
 ## 口径跟着服务器：act_cost 里的累同 world.ts 的 worldNeedsFactor（倍数由调用的人算好递进来）。
 
 const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const RisoBox := preload("res://scripts/ui/riso_box.gd")
 const Money := preload("res://scripts/ui/money.gd")
 
 const MENU_H := 68.0  ## 点位菜单那排小牌子的高
@@ -123,20 +125,21 @@ static func menu_chip(text: String, on: bool, late: bool) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, MENU_H)
-	b.add_theme_font_size_override("font_size", P.FS_LABEL)
+	b.add_theme_font_override("font", P.display())
+	b.add_theme_font_size_override("font_size", 34)
+	# 挑中的那块整片是自己的颜色、往外顶；没挑的是黑片
 	for st in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = P.INK if on else (P.PAPER_HI if st != "pressed" else P.PAPER_DARK)
-		if st == "hover" and not on:
-			sb.bg_color = Color.WHITE.lerp(P.PAPER_HI, 0.4)
-		sb.border_color = P.INK
-		sb.set_border_width_all(int(round(P.LINE)))
+		var hot: bool = on or st != "normal"
+		var sb := RisoBox.make(P.INK if hot else Color(0, 0, 0, 0), 7.0 if hot else 0.0, 14.0)
+		sb.fill = Kit.accent if hot else (P.INK_MID if late else P.INK)
+		sb.ink = P.PAPER_HI
+		sb.line = 3.0
 		sb.content_margin_left = P.SP_M
 		sb.content_margin_right = P.SP_M
 		b.add_theme_stylebox_override(st, sb)
-	var fg: Color = P.PAPER_HI if on else (P.INK_MID if late else P.INK)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(c, fg)
+		b.add_theme_color_override(c, P.PAPER_HI if on or not late else P.PAPER_DARK)
+	Kit.lively(b, 1.05, 0.0)
 	return b
 
 

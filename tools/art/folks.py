@@ -385,6 +385,9 @@ FOLKS = {
     "lane_photo_man": (look(M, "old", ("ink", 0.4)), act_flyer, False, ["talk", "heart"]),
     "lane_barber_man": (look(M, "middle", WHITE, coat=("paper",)), A.act_gaze, False, ["talk", "note"]),
     "lane_bath_man": (look(M, "old", WHITE), A.act_gaze, False, ["dots", "talk"]),
+    # 8 路公交车：售票员、拎鸡蛋的
+    "bus_conductor": (look(F, "middle", ("qing", 0.6)), A.act_gaze, False, ["talk", "dots"]),
+    "bus_granny": (look(F, "old", ("mei", 0.4)), A.act_carry, False, ["talk", "heart"]),
     # 河口饭店：看门的、端菜的、掌勺的
     "hotel_doorman": (look(M, "young", ("mei", 0.7), hat=("cap", ("mei",))), A.act_gaze, False, ["talk", "heart"]),
     "hotel_waiter": (look(F, "young", WHITE, coat=("mei", 0.4)), A.act_carry, False, ["dots", "sweat"]),

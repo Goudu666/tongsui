@@ -8,7 +8,7 @@
   "weather：只在这些天气响；not_weather：这些天气不响；weather_gain：这个天气乘多少（单发既更少也更轻）。天气是 rain / snow / catkin / leaf，屋里的图（楼里、出租屋、医院、筒子楼、图书馆）没有天气。",
   "weather_db：这个天气整体压几 dB（写了 weather 的天气声自己不压）。sway：[秒, 最低]，一阵大一阵小。"
  ],
- "indoor": ["yard_qing", "yard_mei", "tongzi_qing", "tongzi_mei", "compound_qing", "compound_mei", "villa_qing", "villa_mei", "tongzi_hall", "tongzi_stair", "lib_room", "station_hall", "store_hall", "store_ice", "lane_barber", "lane_bath", "hotel_hall", "hotel_kitchen",
+ "indoor": ["yard_qing", "yard_mei", "tongzi_qing", "tongzi_mei", "compound_qing", "compound_mei", "villa_qing", "villa_mei", "tongzi_hall", "tongzi_stair", "lib_room", "station_hall", "store_hall", "store_ice", "lane_barber", "lane_bath", "hotel_hall", "hotel_kitchen", "bus_front", "bus_rear",
     "home_qing", "home_mei", "hallway", "shop", "teahouse", "classroom", "middle_class", "radio_room", "mall", "bookstore",
   "office", "post", "flat", "landing", "rent_room", "rent_hall", "lobby", "ward_hall", "ward"],
  "reach": 420,

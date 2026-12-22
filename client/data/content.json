@@ -1,5 +1,5 @@
 {
- "version": "5645082ad640",
+ "version": "748552e54eed",
  "events": [
   {
    "id": "bd_y_tap",
@@ -101836,6 +101836,115 @@
     "menu": false
    },
    {
+    "id": "bus_look",
+    "label": "坐发动机盖上看街",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人数骑自行车的，数到三十七，车进站了，都忘了数到哪儿。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_disc",
+    "label": "站在圆盘上等拐弯",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "energy": -2
+    },
+    "stats": {
+     "body": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一拐弯，圆盘自己转了小半圈，一人抓一根扶手，谁先松手谁输。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "seat_yield",
+    "label": "给老人让座",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 5,
+     "energy": -2
+    },
+    "stats": {
+     "mind": 0.05
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你刚站起来，TA 也站起来了。空出两个座，最后坐下的是一篮子鸡蛋。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bus_round",
+    "label": "坐到头再坐回来",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": 5
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "坐到终点，售票员问怎么不下，两个人都说坐过站了。回来的路上，一个靠着窗户，一个靠着另一个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "wedding_watch",
     "label": "看人家办喜事",
     "minutes": 30,
@@ -104253,6 +104362,18 @@
     ],
     "unlock": null,
     "far": false
+   },
+   {
+    "id": "bus",
+    "name": "8 路公交车",
+    "index": 27,
+    "top": 54000,
+    "width": 2000,
+    "floors": [
+     54760
+    ],
+    "unlock": null,
+    "far": false
    }
   ],
   "zones": [
@@ -104527,6 +104648,38 @@
      1000,
      -140,
      1200,
+     420
+    ]
+   },
+   {
+    "id": "bus_front",
+    "name": "前车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     54360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "bus_rear",
+    "name": "后车厢",
+    "scene": "bus",
+    "floor": 0,
+    "span": [
+     1000,
+     2000
+    ],
+    "rect": [
+     1000,
+     54360,
+     1000,
      420
     ]
    },
@@ -106405,6 +106558,62 @@
      "puppet_finish"
     ],
     "action": "puppet_try"
+   },
+   {
+    "id": "bus_hood",
+    "zone": "bus_front",
+    "scene": "bus",
+    "at": [
+     300,
+     54760
+    ],
+    "actions": [
+     "bus_look",
+     "chat"
+    ],
+    "action": "bus_look"
+   },
+   {
+    "id": "bus_joint",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1005,
+     54760
+    ],
+    "actions": [
+     "bus_disc",
+     "chat"
+    ],
+    "action": "bus_disc"
+   },
+   {
+    "id": "bus_pole",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1230,
+     54760
+    ],
+    "actions": [
+     "seat_yield",
+     "chat"
+    ],
+    "action": "seat_yield"
+   },
+   {
+    "id": "bus_row",
+    "zone": "bus_rear",
+    "scene": "bus",
+    "at": [
+     1660,
+     54760
+    ],
+    "actions": [
+     "bus_round",
+     "read"
+    ],
+    "action": "bus_round"
    },
    {
     "id": "cinema_poster",
@@ -109103,6 +109312,36 @@
     "ride": 0
    },
    {
+    "id": "bus.to_station",
+    "scene": "bus",
+    "at": [
+     560,
+     54760
+    ],
+    "to": "station",
+    "arrive": [
+     1780,
+     44760
+    ],
+    "label": "火车站下车",
+    "ride": 0
+   },
+   {
+    "id": "bus.to_zoo",
+    "scene": "bus",
+    "at": [
+     1440,
+     54760
+    ],
+    "to": "zoo",
+    "arrive": [
+     380,
+     46760
+    ],
+    "label": "动物园下车",
+    "ride": 0
+   },
+   {
     "id": "cinema.to_fair",
     "scene": "cinema",
     "at": [
@@ -109493,6 +109732,21 @@
     "ride": 0
    },
    {
+    "id": "station.to_bus",
+    "scene": "station",
+    "at": [
+     1780,
+     44760
+    ],
+    "to": "bus",
+    "arrive": [
+     560,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
+   },
+   {
     "id": "station.to_hotel",
     "scene": "station",
     "at": [
@@ -109836,12 +110090,27 @@
     ],
     "label": "回游乐场",
     "ride": 0
+   },
+   {
+    "id": "zoo.to_bus",
+    "scene": "zoo",
+    "at": [
+     380,
+     46760
+    ],
+    "to": "bus",
+    "arrive": [
+     1440,
+     54760
+    ],
+    "label": "坐 8 路公交车",
+    "ride": 0
    }
   ],
   "stride": 2000,
   "size": [
    5600,
-   54000
+   56000
   ],
   "spawn": {
    "qing": [

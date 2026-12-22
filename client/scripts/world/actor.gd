@@ -75,7 +75,7 @@ const ACTION_LOOP := {
 	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
-	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel}.yaml）
+	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店、公交车（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus}.yaml）
 	"fair_walk": "gaze", "sugar_draw": "brush", "ring_toss": "kick", "stage_crawl": "gaze", "opera_watch": "gaze",
 	"poster_look": "gaze", "film": "gaze", "skate": "exercise", "rink_watch": "gaze", "step_sit": "talk",
 	"borrow_book": "read", "lib_read": "read", "paper_read": "read",
@@ -84,6 +84,7 @@ const ACTION_LOOP := {
 	"monkey_watch": "gaze", "elephant_feed": "eat", "panda_watch": "gaze",
 	"window_train": "gaze", "cloth_look": "gaze", "toy_look": "gaze", "toy_buy": "carry", "candy_weigh": "eat", "ice_cream": "eat", "soda_share": "eat",
 	"photo_window": "gaze", "photo_take": "gaze", "haircut": "gaze", "bath_soak": "gaze", "bath_tea": "eat",
+	"bus_look": "gaze", "bus_disc": "gaze", "seat_yield": "gaze", "bus_round": "gaze",
 	"wedding_watch": "gaze", "feast": "eat", "dish_wash": "wash", "staff_meal": "eat",
 	# 家里的东西（content/home.yaml）：看电视、听广播是望着；游戏机、电脑是手上忙；糊纸盒是刷浆糊；攒钱买的是搬回家
 	"hm_tv": "gaze", "hm_radio": "gaze", "hm_console": "type", "hm_books": "read", "hm_tape": "read",

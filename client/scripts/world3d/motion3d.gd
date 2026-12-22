@@ -85,6 +85,8 @@ var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折�
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
+const ActingMiddle := preload("res://scripts/world3d/acting_middle3d.gd")
+const ActingOld := preload("res://scripts/world3d/acting_old3d.gd")
 var _acting: RefCounted = null   ## 主角青年时一套一套的表演（acting3d.gd）
 var _crisp := false              ## 这会儿演的是定好了时间的关键姿势，弹簧跟紧，别把节奏抹平
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
@@ -849,7 +851,7 @@ func _target_pose() -> Dictionary:
 		_pose_walk(p, face_dir)
 	elif loop != "":
 		p.yaw = _facing(face_dir * deg_to_rad(32.0))
-		var own := _styled() and loop in MANNERED
+		var own := _lively() and loop in MANNERED
 		if own:
 			_actor().manner(p, loop, _beat_t(), face_dir)
 		_pose_loop(p, loop, face_dir)
@@ -884,7 +886,8 @@ func _act(p: Dictionary, what: String, t: float, face_dir: int) -> void:
 
 func _actor() -> Acting:
 	if _acting == null:
-		_acting = ActingTeen.new(self) if stage == "teen" else Acting.new(self)
+		var by: GDScript = {"teen": ActingTeen, "middle": ActingMiddle, "old": ActingOld}.get(stage, Acting)
+		_acting = by.new(self)
 	return _acting
 
 
@@ -977,6 +980,12 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		p.brow_up = 0.2
 
 
+## 有自己那套表演、手上有活时也带着性格的：两位主角，小孩那时候还没有
+func _lively() -> bool:
+	return muscles != null and role != "folk" and stage != "childhood"
+
+
+## 走路也带性格的：青年和少年。中年、老年的步子本来就是照岁数写的（_gait）
 func _styled() -> bool:
 	return muscles != null and stage in ["young", "teen"] and role != "folk"
 
@@ -1589,7 +1598,7 @@ static func _beat(u: float, a: float, b: float, c: float, d: float) -> float:
 
 ## 手上这件事做到第几秒。两个人一起坐下吃饭、一起炒菜，各有各的快慢，不能一个节拍抬筷子
 func _beat_t() -> float:
-	if not _styled() or not loop in MANNERED:
+	if not _lively() or not loop in MANNERED:
 		return loop_t
 	return loop_t * 0.91 if role == "qing" else loop_t * 1.04 + 1.3
 

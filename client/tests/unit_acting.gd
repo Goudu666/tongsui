@@ -1,5 +1,5 @@
 extends SceneTree
-## 两位主角青年、少年时的表演（acting3d.gd、acting_teen3d.gd）：每一出都演得完，脚不陷地、不悬空，手碰得到该碰的地方，
+## 两位主角四个岁数的表演（acting3d.gd、acting_teen3d.gd、acting_middle3d.gd、acting_old3d.gd）：每一出都演得完，脚不陷地、不悬空，手碰得到该碰的地方，
 ## 停住了还在动，左右镜像，眼睛比头先到。
 ##   godot --headless --path client -s res://tests/unit_acting.gd
 const Figure := preload("res://scripts/world3d/figure3d.gd")
@@ -35,7 +35,7 @@ func _sole(f: Node3D, n: String) -> float:
 func _initialize() -> void:
 	await process_frame
 	Figure.humans = true
-	for stage: String in ["young", "teen"]:
+	for stage: String in ["young", "teen", "middle", "old"]:
 		for key: String in Acting.PLAYS:
 			_play(stage, key)
 	# 眼睛先到，头后到：望街那头那一下，眼神走到一半时头还没走到一半

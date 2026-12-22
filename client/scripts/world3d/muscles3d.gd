@@ -284,7 +284,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	var pout := maxf(_puff, smoothstep(0.55, 0.95, knit) * smoothstep(0.2, 0.5, sad) * 0.8)
 	pout = maxf(pout, 0.85 * sad * (1.0 - smoothstep(0.05, 0.25, open)))       # 难过是抿成往下弯的一条短线；嘴角往下硬拉会露一排牙
 	var talk := (1.0 - laugh) * (1.0 - pout)
-	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + (0.5 + 1.2 * calm) * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + 0.5 * down + calm * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) + hum, 0.0, 1.0 + 1.2 * calm)      # 低着头干活，刘海只露出眉头那一截，眉头不松开就像在瞪人
+	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + (0.5 + 1.2 * calm) * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + 0.5 * down + calm * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) * (1.0 - 0.8 * clampf(joy, 0.0, 1.0)) + hum, 0.0, 1.0 + 1.2 * calm)      # 低着头干活，刘海只露出眉头那一截，眉头不松开就像在瞪人；笑的时候不能松，松了就成了苦笑
 	out.jawOpen = clampf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.0, 1.0)
 	out.mouthTri = clampf(_said.z * talk * 0.9, 0.0, 1.0)
 	out.mouthFunnel = clampf(_said.y * open * 1.2 * talk, 0.0, 1.0)

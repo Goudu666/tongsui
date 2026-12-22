@@ -1,5 +1,5 @@
 extends RefCounted
-## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过（少年时换一套姿势，见 acting_teen3d.gd）。先摆关键姿势，再定什么时候到、怎么到。
+## 表演：两位主角青年时的招牌站姿、待机、打招呼、高兴、笑、赌气、难过（别的岁数换一套姿势：少年 acting_teen3d.gd，中年 acting_middle3d.gd，老年 acting_old3d.gd）。先摆关键姿势，再定什么时候到、怎么到。
 ##   关键姿势（key pose）  每个姿势一眼认得出是谁、在干什么；一身只有一条动作线
 ##   先后（overlap）      眼睛先到，头、胯、胸、肩、肘、手腕依次跟上（LAG）；没有哪一下是全身一起到的
 ##   停顿（moving hold）  到位以后还慢慢往前送那么一点（CREEP），停住了也是活的
@@ -40,20 +40,27 @@ const PLAYS := {
 const LONG := {"qing_idle": 16.0, "mei_idle": 15.0, "qing_talk": 8.0, "mei_talk": 8.0}
 
 var f: Node3D
+var pace := 1.0            ## 演得多快：岁数大了，同一张时间表慢着走
 var _keys: Dictionary = {}
 
 
 static func knows(role: String, stage: String, what: String) -> bool:
-	return stage in ["young", "teen"] and PLAYS.has("%s_%s" % [role, what])
+	return stage in ["teen", "young", "middle", "old"] and PLAYS.has("%s_%s" % [role, what])
 
 
 func _init(figure: Node3D) -> void:
 	f = figure
 
 
+## 这一出的时间表。别的岁数有几出不照着青年的来（中年人高兴了不蹦），在这儿换
+func _plays(key: String) -> Array:
+	return PLAYS[key]
+
+
 ## 把 what 演到第 t 秒，写进姿势 p
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
-	var play_: Array = PLAYS["%s_%s" % [f.role, what]]
+	var play_: Array = _plays("%s_%s" % [f.role, what])
+	t *= pace
 	if LONG.has("%s_%s" % [f.role, what]):
 		t = fmod(t, float(LONG["%s_%s" % [f.role, what]]))
 	var used: Array = []
@@ -351,6 +358,16 @@ func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 		# 面对面坐着，两张脸全是侧的：头往镜头这边偏一点
 		f._add(p, "neck", Vector3(0, -signf(away) * 0.40, 0))
 		f._add(p, "head", Vector3(0, -signf(away) * 0.34, 0))
+	_rhythm(p, t, dir, on)
+	if lp == "eat":
+		var yum := _yum(t)
+		f._add(p, "cl_l", Vector3(0, 0, 0.14 * yum))
+		f._add(p, "cl_r", Vector3(0, 0, -0.14 * yum))
+		f._add(p, "head", Vector3(0, 0, 0.07 * sin(t * 11.0) * yum))
+
+
+## 手上有活时身子跟着什么走：小满跟着耳机里的拍子点头，阿蘅哼着歌晃
+func _rhythm(p: Dictionary, t: float, dir: int, on: float) -> void:
 	if f.role == "qing":
 		f._add(p, "spine", Vector3(-0.04, 0, 0.03 * dir))
 		f._add(p, "chest", Vector3(0.09, 0, 0.04 * dir))
@@ -368,11 +385,6 @@ func manner(p: Dictionary, lp: String, t: float, dir: int) -> void:
 		f._add(p, "chest", Vector3(-0.03, 0, 0.03 * dir - 0.030 * sway))
 		f._add(p, "spine", Vector3(0, 0, 0.022 * sway))
 		f._add(p, "head", Vector3(-0.02, 0, -0.07 * dir + 0.085 * sin(t * 2.9 - 0.7) * on))
-	if lp == "eat":
-		var yum := _yum(t)
-		f._add(p, "cl_l", Vector3(0, 0, 0.14 * yum))
-		f._add(p, "cl_r", Vector3(0, 0, -0.14 * yum))
-		f._add(p, "head", Vector3(0, 0, 0.07 * sin(t * 11.0) * yum))
 
 
 ## 两个人挨着各忙各的，隔一阵有一出小戏，两边照同一个钟（f.duo_t）走：
@@ -428,18 +440,7 @@ func _yum(t: float) -> float:
 ## 脸这一半：要在动作写完表情之后加
 func manner_face(p: Dictionary, lp: String, t: float) -> void:
 	var on := _mood(lp, t)
-	if f.role == "qing":
-		p.smirk = float(p.get("smirk", 0.0)) + 0.22
-		p.smile = lerpf(float(p.smile), 0.30, 0.5)
-		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.42 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
-		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
-	else:
-		p.smile = clampf(float(p.smile) + 0.15 + 0.15 * on, 0.0, 1.0)
-		p.brow_up = clampf(float(p.get("brow_up", 0.0)) + 0.15 + 0.15 * on, 0.0, 1.0)
-		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
-		# 哼歌：嘴撮着一开一合，跟着头晃
-		p.open = maxf(float(p.get("open", 0.0)), 0.20 * on * absf(sin(t * 2.9)))
-		p.round = maxf(float(p.get("round", 0.0)), 0.7 * on)
+	_rhythm_face(p, t, on)
 	var g := _glance()
 	var side := _mate_side()
 	if p.has("look") or g.eye > 0.0 or g.shy > 0.0:
@@ -459,6 +460,21 @@ func manner_face(p: Dictionary, lp: String, t: float) -> void:
 		p.smile = lerpf(float(p.smile), 0.9, yum)
 		if f.role == "qing":
 			p.look = (p.look as Vector2) + Vector2(0.0, 0.10)
+
+
+func _rhythm_face(p: Dictionary, t: float, on: float) -> void:
+	if f.role == "qing":
+		p.smirk = float(p.get("smirk", 0.0)) + 0.22
+		p.smile = lerpf(float(p.smile), 0.30, 0.5)
+		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.42 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
+		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
+	else:
+		p.smile = clampf(float(p.smile) + 0.15 + 0.15 * on, 0.0, 1.0)
+		p.brow_up = clampf(float(p.get("brow_up", 0.0)) + 0.15 + 0.15 * on, 0.0, 1.0)
+		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
+		# 哼歌：嘴撮着一开一合，跟着头晃
+		p.open = maxf(float(p.get("open", 0.0)), 0.20 * on * absf(sin(t * 2.9)))
+		p.round = maxf(float(p.get("round", 0.0)), 0.7 * on)
 
 
 # ======================================================================

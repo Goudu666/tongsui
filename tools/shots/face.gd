@@ -281,6 +281,11 @@ func _world() -> void:
 		main.toast.visible = true
 		await _wait(0.6)
 		await _snap("toast")
+		main._toast("今天是六一。学校门口卖气球的比家长还多，阿蘅说她在最前头那一排，让你早点去占地方。")
+		main.banner.visible = true
+		await _wait(0.6)
+		await _snap("toast_long")
+		main.banner.visible = false
 	var ev: Dictionary = {}
 	for e in main.content.events:
 		if e.get("options", []).size() == 3 and str(e.get("text", "")).length() > 40:

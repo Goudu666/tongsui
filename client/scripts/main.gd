@@ -104,7 +104,7 @@ var toast: PanelContainer
 var toast_label: Label
 var _toast_tween: Tween
 var _toast_box := Vector2.ZERO  ## 提示条这一回的大小
-var _toast_over := false        ## 提示条是不是贴在顶上（开着弹窗）
+var _toast_at := "mid"          ## 提示条这会儿摆在哪：mid 下半截正中 / top 屏幕顶上（开着弹窗）/ corner 左下角（在河畔里走着）
 var _toast_drop := 0.0
 var _modal_tween: Tween
 var _page_id := ""       ## 现在是哪一页；换页时才播转场
@@ -150,7 +150,7 @@ const DOCK_GAP := 20.0      ## 行动按钮和两个次要按钮之间
 const DOCK_BOTTOM := 36.0   ## 离屏幕下沿
 const MENU_WIDTH := 1300.0 ## 那排牌子最宽摆这么多（靠右对齐，从行动按钮右边往左排）
 const CLOCK_SWEEP := 0.9  ## 做完一回，钟拨过去要几秒
-const TOAST_ANCHOR := 0.72  ## 提示条平时在屏高这么多的地方；开着弹窗时贴到顶上
+const TOAST_ANCHOR := 0.72  ## 整页上提示条在屏高这么多的地方（别处见 _toast_place）
 
 
 func _ready() -> void:
@@ -639,38 +639,50 @@ func _set_status(text: String) -> void:
 	s.text = text
 
 
-## 提示条摆在哪：平时在屏幕下半截；开着弹窗时那里正是弹窗的按钮，纸条贴到屏幕顶上。drop 是落下来那一下还差多少
+## 提示条摆在哪。整页上在屏幕下半截正中；开着弹窗时那里正是弹窗的按钮，纸条贴到屏幕顶上；
+## 在河畔里走着的时候正中站着人（两个人搭上伴那一下最要看的就是人），贴到左下角，和右下角那排按钮一样高。drop 是落下来那一下还差多少
 func _toast_place(drop: float) -> void:
 	_toast_drop = drop
-	toast.anchor_top = 0.0 if _toast_over else TOAST_ANCHOR
+	toast.anchor_top = {"top": 0.0, "corner": 1.0}.get(_toast_at, TOAST_ANCHOR)
 	toast.anchor_bottom = toast.anchor_top
-	var mid := _toast_box.y / 2.0 + 8.0 if _toast_over else 0.0
+	var mid := 0.0
+	if _toast_at == "top":
+		mid = _toast_box.y / 2.0 + 8.0
+	elif _toast_at == "corner":
+		mid = (banner.offset_top - 14.0 if banner.visible else action_btn.offset_bottom) - _toast_box.y / 2.0
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 
 
-## 提示条多大。弹窗开着时缩成窄窄一条，贴在屏幕顶上，少压着卡
+## 提示条多大。弹窗开着时缩成窄窄一条，少压着卡；左下角那条别伸到右边那排按钮底下（按三个都在的时候算）
 func _toast_fit() -> void:
-	_toast_over = modal.visible
+	_toast_at = "top" if modal.visible else ("corner" if hud.visible and not screen.visible else "mid")
+	var over := _toast_at == "top"
+	var most := 860.0
+	if _toast_at == "corner":
+		most = clampf(ui.size.x + action_btn.offset_left - FILL_SIZE.x - SLOT_SIZE.x - DOCK_GAP * 3.0 - banner.offset_left - 64.0, 420.0, 860.0)
 	var text := toast_label.text
-	var fs := P.FS_LABEL if _toast_over else P.FS_BODY
+	var fs := P.FS_LABEL if over else (30 if _toast_at == "corner" else P.FS_BODY)
 	toast_label.add_theme_font_size_override("font_size", fs)
 	# 短的一行写完；长的折行，纸条的大小自己算（自动换行的 Label 报不准最小尺寸）
 	var f := P.font()
 	var text_size := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var wrap := text_size.x > 860.0
+	var wrap := text_size.x > most
 	if wrap:
-		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 860.0, fs)
-		text_size.x = 860.0
+		text_size = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, most, fs)
+		text_size.x = most
 		text_size.y *= 1.28
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	var pad := 8.0 if _toast_over else 26.0
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if wrap and _toast_at == "corner" else HORIZONTAL_ALIGNMENT_CENTER
+	var pad := 8.0 if over else (20.0 if _toast_at == "corner" else 26.0)
 	var face := toast.get_theme_stylebox("panel")
 	face.content_margin_top = pad
 	face.content_margin_bottom = pad
 	_toast_box = text_size + Vector2(64, pad * 2.0 + 8.0)
-	toast.offset_left = -_toast_box.x / 2.0
-	toast.offset_right = _toast_box.x / 2.0
+	toast.anchor_left = 0.0 if _toast_at == "corner" else 0.5
+	toast.anchor_right = toast.anchor_left
+	toast.offset_left = banner.offset_left if _toast_at == "corner" else -_toast_box.x / 2.0
+	toast.offset_right = toast.offset_left + _toast_box.x
 	toast.pivot_offset = _toast_box / 2.0
 
 
@@ -1522,7 +1534,7 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	modal.visible = true
 	action_btn.visible = false
 	slot_btn.visible = false
-	if not _toast_over:  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
+	if _toast_at != "top":  # 还挂着的提示条让到顶上去，别压住这张卡的按钮
 		_toast_fit()
 		_toast_place(_toast_drop)
 	# 世界褪成淡的，卡片从底下递上来（docs/UI.md「动效」）

@@ -48,6 +48,24 @@ def nearest(p, v, t):
     return q, f, b
 
 
+def throat(v, at):
+    """底模的脖子一上来就往外铺成下颌底，短脖子的人那一片正好顶着日漫头的脖子。把它立成一根管子：每个方向最多粗到喉咙那么粗，多出来的往里收、往上顶，接着当脖子。"""
+    v = v.copy()
+    y = v[:, 1] - at[1]
+    x, z = v[:, 0], v[:, 2] - at[2]
+    a, r = np.abs(np.degrees(np.arctan2(x, z))), np.hypot(x, z)
+    base = lambda a: np.interp(a, [40, 80, 120], [-.035, -.004, .010])       # 量粗细的高度：前头量喉咙，两边、后头要让过斜方肌
+    near = (np.abs(y - base(a)) < .012) & (r < .10)
+    at_ = np.arange(0, 181, 15)
+    lim = np.array([np.median(r[near & (np.abs(a - q) < 14)]) if (near & (np.abs(a - q) < 14)).any() else np.nan for q in at_])
+    lim = np.interp(a, at_[~np.isnan(lim)], lim[~np.isnan(lim)])
+    over = np.maximum(r - lim, 0) * soft(-.010, .010, y - base(a)) * (y < .12) * (r < .14)
+    k = 1 - over / np.maximum(r, 1e-6)
+    v[:, 0], v[:, 2] = x * k, z * k + at[2]
+    v[:, 1] += over * .8
+    return v
+
+
 def shaded(v, chin, front):
     """下巴落在脖子上的影：一条跟着下颌走的弧，中间最低，往两边、往后抬。写成到这条弧的远近，影子的边不跟着三角走。"""
     line = chin - .024 + .55 * np.maximum(np.abs(v[:, 0]) - .006, 0) + .10 * (front - v[:, 2])
@@ -98,6 +116,7 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
     raw, big, k = human.shape(hc)
     w = body.weights()
     v, J, _ = body.drop_arms(big(raw) * k, w)
+    v = throat(v, J["neck"])
     reg = body.regions()
     whole = body.Surf(body.F[reg["skin"]], body.FT[reg["skin"]], 0)
     if hc.get("minor"):                               # 未成年人不出身子：只留露在衣服外头的脖子、手、小臂、小腿
@@ -174,7 +193,11 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
     ha, hy = ang(f.v[hem])[o], f.v[hem][o, 1]
     c3 = bp[bt]
     line = np.interp(ang(c3.reshape(-1, 3)), np.r_[ha - 2 * np.pi, ha, ha + 2 * np.pi], np.r_[hy, hy, hy]).reshape(-1, 3)
-    gone = (c3[:, :, 1] > line + .012).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
+    gone = (c3[:, :, 1] > line + .016).all(1) & (np.abs(c3[:, :, 0]).max(1) < .10)
+    up = np.interp(ang(bp), np.r_[ha - 2 * np.pi, ha, ha + 2 * np.pi], np.r_[hy, hy, hy])   # 留着的那一圈往里缩，藏到头的脖子里头，不然三角大的地方会支出尖来
+    sink = .008 * soft(.000, .012, bp[:, 1] - up) * (np.abs(bp[:, 0]) < .10)
+    r_ = np.stack([bp[:, 0], np.zeros(len(bp)), bp[:, 2] - axis], 1)
+    bp = bp - r_ / np.maximum(np.linalg.norm(r_, axis=1, keepdims=True), 1e-6) * sink[:, None]
     bt[gone] = 0                                      # 压成一点，不删：衣服那边的 hide.json 按三角的号认皮肤，次序不能动
     keep = np.ones(len(bt), bool)
     if wear and os.path.exists(os.path.join(wear, name + "_hide.json")):

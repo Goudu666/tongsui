@@ -4781,6 +4781,8 @@ events:
         requires:
           flags:
             - fam_rich
+          notFlags:
+            - fam_cut
         tags:
           - competitive
         effects:
@@ -5962,6 +5964,8 @@ events:
         requires:
           flags:
             - fam_rich
+          notFlags:
+            - fam_cut
         cost: 6
         tags:
           - responsible

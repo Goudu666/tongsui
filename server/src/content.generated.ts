@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "3bc8f3f3650d",
+ "version": "578f4f50fc35",
  "events": [
   {
    "id": "bd_y_tap",
@@ -116101,6 +116101,9 @@ var CONTENT: Content = {
       "requires": {
        "flags": [
         "fam_rich"
+       ],
+       "notFlags": [
+        "fam_cut"
        ]
       },
       "tags": [
@@ -118351,6 +118354,9 @@ var CONTENT: Content = {
       "requires": {
        "flags": [
         "fam_rich"
+       ],
+       "notFlags": [
+        "fam_cut"
        ]
       },
       "cost": 6,

@@ -1,5 +1,5 @@
 {
- "version": "3bc8f3f3650d",
+ "version": "578f4f50fc35",
  "events": [
   {
    "id": "bd_y_tap",
@@ -116100,6 +116100,9 @@
       "requires": {
        "flags": [
         "fam_rich"
+       ],
+       "notFlags": [
+        "fam_cut"
        ]
       },
       "tags": [
@@ -118350,6 +118353,9 @@
       "requires": {
        "flags": [
         "fam_rich"
+       ],
+       "notFlags": [
+        "fam_cut"
        ]
       },
       "cost": 6,

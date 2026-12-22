@@ -154,9 +154,9 @@ def sleeve(g, surf, slot="top", kind="top", k=1.0, long=True, keep=None):
     b = g.b
     for n, sg in (("l", 1), ("r", -1)):
         w = limb(b, n)
-        rows = [([(-22, .22), (10, .42), (36, .70)], 20, "root", False),
+        rows = [([(-6, .24), (16, .43), (38, .70)], 20, "root", False),
                 ([(-162, .20), (172, .42), (146, .72)], 22, "root", True),
-                ([(-20, .13), (24, .22), (58, .38)], 13, "root", True)]
+                ([(6, .15), (32, .23), (60, .38)], 13, "root", True)]
         if long:
             rows += [([(-66, .97), (-14, .95), (38, .80)], 32, "root", True),
                      ([(-62, 1.03), (-6, 1.09), (46, 1.27)], 30, "root", False),
@@ -345,24 +345,28 @@ def ribbon(g, pts, surf, w, slot, kind, off, paint=0.0):
     g.raw(v, f, nn, slot, kind, 0.0, cav=np.full(len(v), paint, np.float32))
 
 
-def crew(g, solid, scoop, slot, w=0.013, ribs=40, thick=0.0045, n=41, kind="spine_neck"):
+def crew(g, solid, scoop, slot, w=0.013, ribs=40, thick=0.0045, n=41, kind="spine_neck", nape=0.16):
     """圆领 T 恤的罗纹边：找出衣服被 wear.neckline 剪开的那一圈，罗纹就沿着这圈边缝上去，往脖子上收。"""
     from wear import neck_edge
     b = g.b
     k = b.H / 1.7
-    th = np.linspace(0, 2 * np.pi, n)
+    under = nape < 0         # 穿在外套里头：后半圈反正看不见，不做，省得从外套后领里顶出来
+    th = np.linspace(-1.9, 1.9, n) if under else np.linspace(0, 2 * np.pi, n)
     sn, cs = np.sin(th), np.cos(th)
     d = _radial(b, th)
     rs = np.linspace(0.34, 0.98, 60) * b.hr
-    P = np.stack([b.neck_p + d * r + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r) - b.neck_p[1])[:, None] for r in rs]).astype(np.float32)
+    P = np.stack([b.neck_p + d * r + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r, nape) - b.neck_p[1])[:, None] for r in rs]).astype(np.float32)
     v = solid(P.reshape(-1, 3)).reshape(len(rs), n)
     inside = v < 0
     last = np.where(inside.any(0), len(rs) - 1 - np.argmax(inside[::-1], 0), 0)      # 最外头那次穿出衣服的地方
     r = rs[last]
-    r[-1] = r[0]
-    pad = np.concatenate([r[-4:-1], r, r[1:4]])
+    if under:
+        pad = np.pad(r, 3, mode="edge")
+    else:
+        r[-1] = r[0]
+        pad = np.concatenate([r[-4:-1], r, r[1:4]])
     r = np.convolve(pad, np.array([1, 2, 3, 4, 3, 2, 1]) / 16, "valid")
-    e = b.neck_p + d * r[:, None] + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r) - b.neck_p[1])[:, None]
+    e = b.neck_p + d * r[:, None] + V(0, 1, 0) * (neck_edge(b, scoop, sn, cs, r, nape) - b.neck_p[1])[:, None]
     m = unit(-d * 0.75 + V(0, 0.66, 0) + V(0, 0, 0.0))
     rows = [e - m * 0.004 * k + V(0, 0.0015, 0), e + V(0, 0.004 * k, 0), e + m * w * 0.6 * k + V(0, 0.0035 * k, 0), e + m * w * k]
     g.sheet(np.array(rows, np.float32), slot, kind, thick * k, 0.8, pat=np.tile(100 + th / (2 * np.pi) * ribs, (len(rows), 1)))

@@ -38,7 +38,7 @@ const FACES := {
 	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "mouth_h": -0.615, "age": 1.0},
 	"girl_old": {"eye_w": 0.182, "eye_h": -0.135, "eye_gap": 0.358, "lid_up": 0.44, "lid_low": 0.26, "tilt": 0.02, "iris_size": 0.84, "brow_y": 1.10, "brow_w": 0.13, "brow_slope": 0.04, "mouth_h": -0.61, "mouth_w": 0.145, "lash": 0.0, "age": 1.0},
 }
-const IRIS := {"qing": ["#0C3440", "#22A99C"], "mei": ["#4A1020", "#D8485E"], "folk": ["#1E1512", "#6B4A34"]}
+const IRIS := {"qing": ["#0F4A58", "#2FC7B8"], "mei": ["#5E1428", "#EC5A6C"], "folk": ["#1E1512", "#6B4A34"]}
 
 
 func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
@@ -321,6 +321,7 @@ func _hair_mat(pal: Dictionary, shift := Vector3.ZERO) -> ShaderMaterial:
 	m.set_shader_parameter("radius", float(_spec.hr))
 	m.set_shader_parameter("shift", shift)
 	m.next_pass = _line_mat(false, 0.62)
+	m.next_pass.set_shader_parameter("col", _vec(pal.get("hair_dark", "#100F17")))  # 发束之间用头发自己的深色勾，不用黑墨，不然一头黑线
 	_hair_mats.append(m)
 	_hair_mats.append(m.next_pass)
 	if m.next_pass.next_pass != null:

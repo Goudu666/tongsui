@@ -1351,11 +1351,6 @@ func _refresh_partner() -> void:
 		small = ("和你搭伴 · " if other.together else "") + where
 	if decided:
 		small = "定了 · " + small
-	# 今天那件两个人的事，TA 先到了地方在等（WORLD 的 early，server/src/tandem.ts）：比在做什么要紧
-	var early: Dictionary = _dict(last_world.get("early"))
-	if str(early.get("role", "")) == _other() and str(early.get("at", "")) != "":
-		big = "在等你"
-		small = str(early.at)
 	var color := P.role_color(_other())
 	var their_name := str(names.get(_other(), "TA"))
 	# 不住一个地方的：没在忙的时候，小字后头带一句住哪儿（快照 life.abode 和 rolls[TA].home，server/src/home.ts）

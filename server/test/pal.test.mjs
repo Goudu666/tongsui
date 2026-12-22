@@ -346,7 +346,9 @@ console.log("✓ 你叫 TA 一块儿出门：六成跟着去、越亲近越肯�
   a.world.fate.mirror = ev;
   assert.ok(run(a, pa, 90, () => there(a)) > 0, "TA 往庙会去");
   assert.ok(run(a, pa, 20, () => !there(a) || G("worldReady")(a, "mei")) < 0, "到了至少等你二十秒，不做别的");
-  assert.equal(a.world.early.role, "mei", "牌子上写得出 TA 在等你");
+  assert.equal(G("tandemEarlyView")(a, C).role, "mei", "牌子上写得出 TA 在等你");
+  put(a, "mei", 1500, STREET_Y);
+  assert.equal(G("tandemEarlyView")(a, C), null, "TA 走开了，牌子上不再写在等");
   // 你先到：TA 正在做自己找的事，撤下来去找你
   const b = dayAt(8, 3), pb = G("palNew")("mei", TICK);
   b.world.fate.mirror = ev;

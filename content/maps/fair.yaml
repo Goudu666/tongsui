@@ -1,0 +1,64 @@
+# 庙会：庙门口那片空地，白天是摊子，天一黑挂满灯。谁家的孩子都来，不看家里有没有钱，两个人头一回碰上多半在这儿。
+# 从左到右：口子上的牌楼、摊子（糖画、套圈、风车、面人）、戏台（台底下有缝，小孩钻得进去）。写法见 building.yaml 文件头。
+
+id: fair
+name: 庙会
+width: 4000
+unlock: {}
+
+areas:
+  - { id: fair_gate, name: 口子上, span: [ 0, 1000 ], floor: 0 }
+  - { id: fair_stalls, name: 摊子上, span: [ 1000, 2500 ], floor: 0 }
+  - { id: fair_stage, name: 戏台底下, span: [ 2500, 4000 ], floor: 0 }
+
+exits:
+  - { id: to_street, at: 120, to: street, arrive: 3690, label: 回河畔里 }
+  - { id: to_cinema, at: 3900, to: cinema, arrive: 60, label: 去电影院 }
+
+spots:
+  - { id: fair_walk, at: 540, area: fair_gate, actions: [ fair_walk, chat ] }
+  - { id: fair_sugar, at: 1200, area: fair_stalls, actions: [ sugar_draw ] }
+  - { id: fair_ring, at: 1930, area: fair_stalls, actions: [ ring_toss ] }
+  - { id: fair_booth, at: 2360, area: fair_stalls, actions: [ night_market, side_couplets ] }
+  - { id: fair_under, at: 3010, area: fair_stage, actions: [ stage_crawl ] }
+  - { id: fair_bench, at: 3420, area: fair_stage, actions: [ opera_watch ] }
+
+npcs:
+  - id: fair_sugar_man
+    name: 画糖画的
+    at: 1110
+    slots: [ am, pm, evening, night ]
+    lines:
+      childhood:
+        - 转吧。转着龙，给你画条大的。
+        - 哈口气就化，拿稳了走。
+      teen:
+        - 长这么高了？还转不转？
+      default:
+        - 就剩我一个画的了，年轻人不学这个。
+  - id: fair_ring_man
+    name: 套圈的老板
+    at: 2210
+    slots: [ am, pm, evening, night ]
+    lines:
+      childhood:
+        - 站线外头，脚别过来。
+        - 那只兔子？你先套着再说。
+      teen:
+        - 手别抖，看准了再撒。
+      default:
+        - 给孩子套？还是自己套？
+  - id: fair_drum
+    name: 敲锣的
+    at: 3700
+    slots: [ pm, evening, night ]
+    lines:
+      childhood:
+        - 台底下是谁？出来，听见没有。
+      default:
+        - 一会儿就开场，往前坐，前头看得清。
+
+art: |
+  红柱绿瓦的牌楼，匾上写着「河口庙会」，两边石狮子，糖葫芦插满草靶子，一大把气球。
+  摊子一个挨一个，条纹棚布，糖画透着琥珀色，风车自己转；地上铺红布，摆着瓷兔子、暖壶、搪瓷盆，等着人套圈。
+  戏台一人多高，飞檐，红布围着台脚，围到一半缺了一块。台上一个花脸、一个青衣。后头是红庙墙、大殿、一座塔。

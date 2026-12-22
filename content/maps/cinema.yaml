@@ -1,0 +1,52 @@
+# 电影院和旱冰场：庙会那头再走几步。左边影院门口（台阶、售票口、手画的大海报），右边旱冰场（租鞋柜台、栏杆）。
+# 有钱的买票进去，没钱的在门口看海报、扒着栏杆看人滑，两边隔着一道栏杆。写法见 building.yaml 文件头。
+
+id: cinema
+name: 电影院
+width: 3300
+unlock: {}
+
+areas:
+  - { id: cinema_door, name: 电影院门口, span: [ 0, 1650 ], floor: 0 }
+  - { id: rink, name: 旱冰场, span: [ 1650, 3300 ], floor: 0 }
+
+exits:
+  - { id: to_fair, at: 60, to: fair, arrive: 3900, label: 去庙会 }
+  - { id: to_funfair, at: 3210, to: funfair, arrive: 60, label: 去游乐场 }
+
+spots:
+  - { id: cinema_poster, at: 330, area: cinema_door, actions: [ poster_look ] }
+  - { id: cinema_steps, at: 780, area: cinema_door, actions: [ chat, read ] }
+  - { id: cinema_ticket, at: 1160, area: cinema_door, actions: [ film ] }
+  - { id: rink_counter, at: 1960, area: rink, actions: [ skate ] }
+  - { id: rink_rail, at: 2350, area: rink, actions: [ rink_watch, rail_talk ] }
+
+npcs:
+  - id: cinema_usher
+    name: 检票的
+    at: 1010
+    slots: [ am, pm, evening, night ]
+    lines:
+      childhood:
+        - 一米一以下不要票。站直了，别踮脚。
+      teen:
+        - 学生票半价。学生证拿出来我看看。
+      young:
+        - 两位？后排还有座。
+      default:
+        - 老厅还放着呢，人少，随便坐。
+  - id: rink_boss
+    name: 租鞋的
+    at: 1800
+    slots: [ pm, evening, night ]
+    lines:
+      childhood:
+        - 没你的号，再长两年。
+      teen:
+        - 多大脚？鞋带系两道，别拖着。
+      default:
+        - 你年轻时候在这儿摔过。我记得。
+
+art: |
+  米黄的老影院，雨篷上一圈跑马灯，三级台阶，手画的大海报，售票口的拱窗和铜栏杆，门口一辆卖汽水瓜子的推车。
+  旱冰场是个大铁皮棚子，青梅两色的方格地，后墙画着浪和星星，镜面球转着，几个人一圈一圈地滑。

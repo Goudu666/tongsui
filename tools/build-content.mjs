@@ -554,8 +554,10 @@ const story = { chapters: [], events: [] };
     nums.forEach((b, i) => { if (b !== i + 1) errors.push(`story 第${n}章：件数要从 1 连着往下排，缺了第 ${i + 1} 件`); });
     for (const b of nums) {
       const list = beats.get(`${n}.${b}`);
-      if (new Set(list.filter((e) => e.kind === "mirror").map((e) => `${e.scene}/${e.slot}`)).size > 1) {
-        errors.push(`story 第${n}章第${b}件：两个人一起的几个变体要在同一个地方、同一段（两个人纸带上写的是同一句）`);
+      // 不住一处的（p_apart）和住对门的是两辈子的事，各自对齐就行
+      for (const apart of [false, true]) {
+        const mirrors = list.filter((e) => e.kind === "mirror" && (e.requires?.flags ?? []).includes("p_apart") === apart);
+        if (new Set(mirrors.map((e) => `${e.scene}/${e.slot}`)).size > 1) errors.push(`story 第${n}章第${b}件：两个人一起的几个变体要在同一个地方、同一段（两个人纸带上写的是同一句）`);
       }
       if (n >= 5 && !list.some((e) => e.requires?.alone === true)) errors.push(`story 第${n}章第${b}件：缺对门不在时的变体（solo，requires.alone: true）`);
     }
@@ -591,7 +593,7 @@ for (const k of LATER_LINES) {
   produced.add(`born_${t.home}`);
 });
 for (let i = 0; i < (birth.tiers ?? []).length; i++) produced.add(`gap_${i}`);
-for (const f of ["p_door", "p_apart", "p_known"]) produced.add(f);
+for (const f of ["p_door", "p_apart", "p_known", "p_moved_door"]) produced.add(f);
 const TIER_WEALTH = [0, 0, 1, 2, 2]; // 几等人家对着老的三档家境（docs/MEANS.md）
 const families = load("families.yaml").map((f) => {
   if (!birth.tiers.some((t) => t.tier === f.tier)) errors.push(`families#${f.id}: tier 要是 birth.yaml 里的一等`);
@@ -1473,7 +1475,7 @@ if (!(Number.isInteger(wishes.specific) && wishes.specific >= 0 && wishes.specif
 
 // ---------- 拉钩（promises.yaml，规则在 server/src/promise.ts，说明见 docs/PROMISE.md） ----------
 // 每个阶段可以和对门拉一回钩；兑不兑得上只读存档里已经有的东西（标记、亲近、远近、搭伴的回数、住在哪）。
-const PROMISE_KEYS = ["id", "stage", "title", "text", "how", "due", "when", "keep", "boost", "not", "kept", "missed", "gone", "memory"];
+const PROMISE_KEYS = ["id", "stage", "title", "text", "how", "due", "when", "keep", "boost", "not", "homes", "kept", "missed", "gone", "memory"];
 const PROMISE_KEEP = ["flags", "notFlags", "minClose", "maxDistance", "together", "home", "city"];
 const PROMISE_STAGES = ["childhood", "teen", "young", "middle"];
 const promisesRaw = load("promises.yaml") ?? {};
@@ -1551,18 +1553,23 @@ const promises = {
       boost = { events: ids, x: k.boost?.x ?? 1 };
     }
     if (k.not !== undefined && !(Array.isArray(k.not) && k.not.length)) errors.push(`${at}.not: 写成钩的 id 的列表`);
+    if (k.homes !== undefined && k.homes !== "door" && k.homes !== "apart") errors.push(`${at}.homes: 写 door（只给住对门的）或者 apart（只给不住一处的）`);
+    if (keep.home === true && k.homes === "apart") errors.push(`${at}.homes: 不住一处的两个人，兑不上 keep.home`);
     promises.list.push({
       id: k.id, stage: k.stage, title: k.title, text: k.text, how: k.how, due: k.due, when: k.when,
       keep: { flags: keep.flags ?? [], notFlags: keep.notFlags ?? [], minClose: keep.minClose ?? null, maxDistance: keep.maxDistance ?? null, together: keep.together ?? null, home: keep.home === true, city: keep.city === true },
-      boost, not: k.not ?? [], kept: k.kept, missed: k.missed ?? null, gone: k.gone ?? null, memory: k.memory,
+      boost, not: k.not ?? [], homes: k.homes ?? (keep.home === true ? "door" : null), kept: k.kept, missed: k.missed ?? null, gone: k.gone ?? null, memory: k.memory,
     });
   }
   const ids = promises.list.map((k) => k.id);
   if (new Set(ids).size !== ids.length) errors.push("promises.yaml: id 重复");
   for (const k of promises.list) for (const n of k.not) if (!ids.includes(n)) errors.push(`promises#${k.id}.not: 没有钩 "${n}"`);
   for (const st of Object.keys(promises.stages)) {
-    const n = promises.list.filter((k) => k.stage === st).length;
-    if (n < 2 || n > 3) errors.push(`promises.yaml: ${st} 摆 ${n} 个钩，要两到三个（少了没得挑，多了卡上摆不下）`);
+    // 住对门的和不住一处的各摆各的（homes），两头都得是两到三个
+    for (const homes of ["door", "apart"]) {
+      const n = promises.list.filter((k) => k.stage === st && (!k.homes || k.homes === homes)).length;
+      if (n < 2 || n > 3) errors.push(`promises.yaml: ${st} 给${homes === "door" ? "住对门的" : "不住一处的"}摆 ${n} 个钩，要两到三个（少了没得挑，多了卡上摆不下）`);
+    }
     // 摆出来的至少得有一个不会被 not 挡掉、也不会一上来就已经够上（at 的钩永远摆得出来）
     if (!promises.list.some((k) => k.stage === st && k.when === "at" && !k.not.length)) errors.push(`promises.yaml: ${st} 至少要有一个 at 的、不带 not 的钩（不然可能一个都摆不出来）`);
   }
@@ -1634,7 +1641,7 @@ const atlas = { hidden: [], sad: [], riddles: {}, says: {} };
 // 引擎读 era_* 标记：行动、关口选项、事件、路线的 requires 都能读它。lines 编进关口选项的 eraLines（引擎的 lifeOptionMin），
 // 单位和给人看的一样：分数线按百分制分，积蓄 / 亲近线按块 / 分。
 const ERA_KEYS = ["id", "year", "until", "title", "text", "flags", "clears", "lines", "wages", "hits"];
-const ERA_HIT_KEYS = ["requires", "text", "flags", "clears", "money", "savings"];
+const ERA_HIT_KEYS = ["requires", "text", "flags", "clears", "money", "savings", "move", "door"];
 const ERA_HIT_REQ_KEYS = ["flags", "notFlags", "minAge", "maxAge"];
 const eras = { decades: [], cohorts: [], events: [] };
 {
@@ -1714,7 +1721,14 @@ const eras = { decades: [], cohorts: [], events: [] };
       for (const f of h.flags ?? []) produced.add(f);
       if (h.money != null && typeof h.money !== "number") errors.push(`${hat}.money: 要是数`);
       if (h.savings != null && !(h.savings > 0 && h.savings <= 2)) errors.push(`${hat}.savings: 要是 0~2 之间的乘数`);
-      return { requires: h.requires ?? {}, text: h.text, flags: h.flags ?? [], clears: h.clears ?? [], money: h.money ?? 0, savings: h.savings ?? 1 };
+      // 搬家（birth.ts → birthMove）：搬到哪张人家的图；搬成了真对门的，两边各换一句
+      if ((h.move == null) !== (h.door == null)) errors.push(`${hat}: move 和 door 要一起写`);
+      if (h.move != null) {
+        if (!map.scenes.find((x) => x.id === h.move)?.home) errors.push(`${hat}.move: ${h.move} 不是人家的图`);
+        checkKeys(`${hat}.door`, h.door ?? {}, ["self", "other"]);
+        for (const k of ["self", "other"]) { needText(`${hat}.door.${k}`, h.door?.[k], 30); if (!h.door?.[k]?.includes("{ta}")) errors.push(`${hat}.door.${k}: 写上 {ta}`); }
+      }
+      return { requires: h.requires ?? {}, text: h.text, flags: h.flags ?? [], clears: h.clears ?? [], money: h.money ?? 0, savings: h.savings ?? 1, ...(h.move ? { move: h.move, door: h.door } : {}) };
     });
     eras.events.push({ id: ev.id, year: ev.year, until: ev.until ?? null, title: ev.title, text: ev.text, flags, clears: ev.clears ?? [], lines: ev.lines ?? {}, wages: ev.wages ?? {}, hits });
   }
@@ -1863,10 +1877,19 @@ const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
 writeFileSync(join(root, "client", "data", "content.json"), json + "\n");
+// 事件过了一千件，写成一整个字面量 tsc 会报 TS2590（类型的并集太大，算不下）。切成几段各自对类型，再接起来，顺序不变
+const EVENTS_PER_PART = 300;
+const eventParts = [];
+for (let i = 0; i < events.length; i += EVENTS_PER_PART) eventParts.push(events.slice(i, i + EVENTS_PER_PART));
+const partName = (i) => `CONTENT_EVENTS_${i + 1}`;
+const EVENTS_HERE = "@@events@@";
+const serverJson = JSON.stringify({ ...content, events: EVENTS_HERE }, null, 1)
+  .replace(`"${EVENTS_HERE}"`, () => `${partName(0)}.concat(${eventParts.slice(1).map((_, i) => partName(i + 1)).join(", ")})`);
 writeFileSync(
   join(root, "server", "src", "content.generated.ts"),
   `// 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content\n` +
-    `var CONTENT: Content = ${json};\n`,
+    eventParts.map((part, i) => `var ${partName(i)}: Content["events"] = ${JSON.stringify(part, null, 1)};\n`).join("") +
+    `var CONTENT: Content = ${serverJson};\n`,
 );
 writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street, null, 1) + "\n");
 {

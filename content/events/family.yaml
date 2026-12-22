@@ -582,7 +582,7 @@
       tags: [solitude]
       effects: { self: { mood: 5 } }
     - id: here
-      text: 「河畔里三楼的。」
+      text: 「河边上的。」
       tags: [patient]
       effects: { self: { mood: 6 }, other: { mood: 5 }, bond: { close: 1 } }
 
@@ -921,7 +921,7 @@
       effects: { self: { mood: 2 }, other: { mood: 3 } }
   resonance:
     skip:
-      text: 两个人都说不想去。那天你们在楼顶坐了一下午，谁也没提钱的事。
+      text: 两个人都说不想去。那天你们在河边坐了一下午，谁也没提钱的事。
       memory: 没去的春游
       bond: { sync: 4, close: 4 }
     earn:

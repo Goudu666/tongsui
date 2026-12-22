@@ -62,7 +62,7 @@ catches:
       bond: { sync: 3, close: 2 }
       flags: [p_took_sea]
     - pair: [go, wait]
-      text: 一个上了车，一个在楼下站着。三天后回来，兜里一把沙子，先敲的是对门。
+      text: 一个上了车，一个在街口站着。三天后回来，兜里一把沙子，先敲的是对门。
       memory: 一兜沙子
       bond: { sync: 2, close: 1 }
   out_sea_2:
@@ -72,7 +72,7 @@ catches:
       bond: { sync: 3, close: 2 }
       flags: [p_took_sea]
     - pair: [go, wait]
-      text: 一个上了车，一个在楼下挥手。回来那天，楼道里对门的门把上挂着一串贝壳。
+      text: 一个上了车，一个在街口挥手。回来那天，对门的门把上挂着一串贝壳。
       memory: 门把上的贝壳
       bond: { sync: 2, close: 1 }
   # 长大以后回去（out_sea_back / out_village_back）：还是一个叫、一个跟
@@ -93,7 +93,7 @@ catches:
       bond: { sync: 3, close: 2 }
       flags: [p_took_village]
     - pair: [go, wait]
-      text: 一个回了乡下，一个在楼下等。回来那天，半兜子新掰的玉米先给了对门。
+      text: 一个回了乡下，一个在街口等。回来那天，半兜子新掰的玉米先给了对门。
       memory: 半兜玉米
       bond: { sync: 2, close: 1 }
   out_village_2:
@@ -103,17 +103,17 @@ catches:
       bond: { sync: 3, close: 2 }
       flags: [p_took_village]
     - pair: [go, wait]
-      text: 一个回了乡下，一个在楼下等。回来的那个晒黑了一圈，拎着一兜鸡蛋，拿报纸裹着。
+      text: 一个回了乡下，一个在街口等。回来的那个晒黑了一圈，拎着一兜鸡蛋，拿报纸裹着。
       memory: 裹报纸的鸡蛋
       bond: { sync: 2, close: 1 }
   out_market_1:
     - pair: [invite, follow]
-      text: 一个说「来帮我看摊」，一个鞋都没提上就下了楼。车斗里挤着两个人，一摞筐。
+      text: 一个说「来帮我看摊」，一个鞋都没提上就跑出来了。车斗里挤着两个人，一摞筐。
       memory: 车斗里俩人
       bond: { sync: 3, close: 2 }
       flags: [p_took_market]
     - pair: [go, wait]
-      text: 一个出了摊，一个在楼下等。中午车回来，车斗里滚下来两根卖剩的黄瓜，是给对门的。
+      text: 一个出了摊，一个在街口等。中午车回来，车斗里滚下来两根卖剩的黄瓜，是给对门的。
       memory: 两根黄瓜
       bond: { sync: 2, close: 1 }
   out_market_2:
@@ -123,7 +123,7 @@ catches:
       bond: { sync: 3, close: 2 }
       flags: [p_took_market]
     - pair: [go, wait]
-      text: 一个出了摊，一个在楼下等。中午回来，兜里一把卖剩的小西红柿，红的都给了对门。
+      text: 一个出了摊，一个在街口等。中午回来，兜里一把卖剩的小西红柿，红的都给了对门。
       memory: 小西红柿
       bond: { sync: 2, close: 1 }
   out_kin_visit:

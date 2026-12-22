@@ -55,6 +55,30 @@ func _initialize() -> void:
 	st.weather = ""
 	_run(c, 20.0)
 	_check(_on_ground(c) == 4, "雨停了回来")
+	# 夜里才进图：一只也看不见，不会当着人的面飞走
+	st.night = 1.0
+	var late := Critters.new()
+	late.stage = st
+	late.mat = c.mat
+	root.add_child(late)
+	await process_frame
+	_check(_shown(late) == 0, "夜里进图，地上没有麻雀")
+	late.set_process(false)
+	st.night = 0.0
+	# 萤火虫只有夏天夜里、不下雨才亮
+	var ff := Critters.new()
+	ff.kind = "firefly"
+	ff.n = 6
+	ff.stage = st
+	root.add_child(ff)
+	await process_frame
+	ff.set_process(false)
+	for row in [["summer", 1.0, "", 1], ["summer", 0.0, "", 0], ["autumn", 1.0, "", 0], ["summer", 1.0, "rain", 0]]:
+		st.season = row[0]
+		st.night = row[1]
+		st.weather = row[2]
+		_run(ff, 0.2)
+		_check(_shown(ff) == int(row[3]), "萤火虫：%s 夜%s %s" % [row[0], row[1], row[2]])
 	if _failed == 0:
 		print("✓ 麻雀：没人就在地上啄、人走近一哄而飞、走开了落回来、夜里和下雨不出来")
 	quit(1 if _failed > 0 else 0)

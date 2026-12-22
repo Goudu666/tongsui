@@ -55,6 +55,8 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_bridge()
 	sparrows(Vector3(10.4, 0.0, 0.35), 5, 1.0)  # 步道上啄食的麻雀，人走近就飞
 	sparrows(Vector3(22.6, 0.0, 0.35), 4)
+	fireflies(Vector3(14.0, 0.0, 1.0), 9, 2.4)
+	fireflies(Vector3(26.0, 0.0, 1.0), 9, 2.4)
 	_commit(self)
 	_era_lamps()
 	_rail_paint()

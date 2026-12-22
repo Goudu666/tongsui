@@ -321,7 +321,7 @@
       bond: { sync: 3, close: 3 }
       flags: [p_capsule]
     keep:
-      text: 你们抱着空盒子蹲了半天，最后谁也没舍得往里放东西，又一路抱回了楼里。
+      text: 你们抱着空盒子蹲了半天，最后谁也没舍得往里放东西，又一路抱了回来。
       memory: 空着的盒子
       bond: { sync: 2, close: 1 }
   dissonance:
@@ -434,7 +434,7 @@
       effects: { self: { mind: 1 }, other: { mood: -5 } }
   resonance:
     jump:
-      text: 刚扑腾了两下，岸上就有人喊「谁家孩子！」你们湿着裤衩一路跑回楼里，鞋还在河边。
+      text: 刚扑腾了两下，岸上就有人喊「谁家孩子！」你们湿着裤衩一路往家跑，鞋还在河边。
       memory: 落在河边的鞋
       bond: { sync: 3, close: 3 }
     guard:
@@ -1104,7 +1104,7 @@
   stage: childhood
   seasons: [winter]
   weight: 2
-  requires: { minAge: 6 }
+  requires: { minAge: 6, notFlags: [born_villa] }
   title: 贴吊钱儿
   text: 腊月二十八，大人踩着凳子往门框上贴吊钱儿，让你在底下扶着。红纸剪的鲤鱼和元宝，叫楼道的风吹得哗啦啦响。
   options:

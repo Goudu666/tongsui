@@ -1,0 +1,50 @@
+# 图书馆：不要钱，谁都坐得下，冬天有暖气。左边是门口的石头台阶（廊子底下避得了雨），右边是阅览室，一张长桌两边对坐。
+# 写法见 building.yaml 文件头。
+
+id: library
+name: 图书馆
+width: 3000
+unlock: { minAge: 6 }
+
+areas:
+  - { id: lib_steps, name: 图书馆门口, span: [ 0, 1100 ], floor: 0 }
+  - { id: lib_room, name: 阅览室, span: [ 1100, 3000 ], floor: 0 }
+
+exits:
+  - { id: to_street, at: 100, to: street, arrive: 1930, label: 回河畔里 }
+
+spots:
+  - { id: lib_step, at: 480, area: lib_steps, actions: [ step_sit, chat ] }
+  - { id: lib_cards, at: 1290, area: lib_room, actions: [ borrow_book ] }
+  - { id: lib_seat, at: 1960, area: lib_room, actions: [ lib_read, study, side_translate, learn_english ] }
+  - { id: lib_seat_b, at: 2210, area: lib_room, actions: [ lib_read, study, letter ] }
+  - { id: lib_papers, at: 2600, area: lib_room, actions: [ paper_read ] }
+
+npcs:
+  - id: lib_keeper
+    name: 管借书的
+    at: 1510
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 手洗了没有？翻书别蘸唾沫。
+        - 轻点儿走，地板响。
+      teen:
+        - 这本你借第三回了，买得起也别买，这儿给你留着。
+      young:
+        - 考证的都坐窗户那边，亮。
+      default:
+        - 你那张借书卡，我还收着呢。
+  - id: lib_oldman
+    name: 看报的老头
+    at: 2740
+    slots: [ morning, am, pm ]
+    lines:
+      childhood:
+        - 小人书在那头，矮架子上。
+      default:
+        - 我天天来，报纸比家里全。
+
+art: |
+  灰石头的老房子，四根柱子托着门廊，台阶上垫着两张报纸。阅览室顶子很高，一圈跑马廊，书架顶到梁下。
+  三扇高窗，窗台上睡着一只猫。中间一张长桌，一溜绿罩台灯，两边椅子对着。门边一面借书卡抽屉柜，有一格没推回去。

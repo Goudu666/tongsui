@@ -300,34 +300,65 @@ def pothos(p):
         p.leaf((0, .13, .02), .17, .11, [LEAF, LEAF_L][i % 2], rot=(30, 0, a * .55), bend=.4)
 
 
+def _petals(r, n, wide, turn=0.0):
+    """一朵平的花：n 片圆头的花瓣，瓣与瓣之间收回到花心"""
+    pts = []
+    for i in range(n):
+        a = math.tau * i / n + turn
+        half = math.pi / n
+        for t, q in ((-.96, .30), (-.62 * wide, .80), (-.26 * wide, .99), (.26 * wide, .99), (.62 * wide, .80), (.96, .30)):
+            pts.append((r * q * math.cos(a + half * t), r * q * math.sin(a + half * t)))
+    return pts
+
+
+def _flower(p, at, r, col, col2, core, turn=0.0, n=5, tilt=-14):
+    """开着的花：底下一层大瓣、上头错开一层小瓣、当中一点花心"""
+    x, y, z = at
+    p.poly(_petals(r, n, .92, turn), .008, (x, y, z), col, rot=(tilt, 0, 0))
+    p.poly(_petals(r * .66, n, .92, turn + math.pi / n), .008, (x, y + .002, z + .010), col2, rot=(tilt, 0, 0))
+    p.ball((x, y + .004, z + .020), r * .22, core, seg=7, rings=4)
+
+
+def _pot(p, x, s, col):
+    p.lathe([(.07 * s, 0), (.10 * s, .14 * s), (.115 * s, .145 * s), (.11 * s, .18 * s)], (x, 0, 0), col, 12)
+    p.cyl((x, .165 * s, 0), .098 * s, .098 * s, .008, "#4a3428", 12)  # 盆里的土
+
+
 @prop
 def pots_row(p):
-    """一溜窗台、墙根的小花盆"""
-    for i, (x, c, s) in enumerate([(-.42, TERRA, 1.0), (-.12, "#5f7f86", .8), (.16, TERRA, 1.15), (.45, "#d9d2c4", .85)]):
-        p.lathe([(.07 * s, 0), (.10 * s, .14 * s), (.115 * s, .145 * s), (.11 * s, .18 * s)], (x, 0, 0), c, 11)
-        for k in range(6):
-            a = -75 + k * 30
-            p.leaf((x, .16 * s, 0), .22 * s + .04 * (k % 2), .07 * s, [LEAF, LEAF_D, LEAF_L][(k + i) % 3], rot=(22 if k % 2 else -8, 0, a), bend=.35)
-        if i % 2 == 0:
-            for k in range(4):
-                a = math.radians(-40 + k * 27)
-                q = (x + math.sin(a) * .22 * s, .18 * s + math.cos(a) * .22 * s, .05)
-                p.ball(q, .035 * s, MEI if i == 0 else LAMP, seg=7, rings=4)
+    """一溜窗台、墙根的小花盆：绣球一样的一簇红、吊兰、菊花、一盆肉的、一盆草花"""
+    _pot(p, -.42, 1.0, TERRA)
+    for k in range(7):
+        p.leaf((-.42, .16, 0), .17 + .03 * (k % 2), .085, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(26 if k % 2 else -4, 0, -84 + k * 28), bend=.4)
+    for k, (dx, dy, r) in enumerate([(-.11, .30, .040), (-.045, .37, .046), (.035, .385, .042), (.10, .31, .044), (-.01, .29, .048)]):
+        p.tube([(-.42, .17, 0), (-.42 + dx * .7, dy * .75, .02), (-.42 + dx, dy, .05)], .005, LEAF_D, 4)
+        _flower(p, (-.42 + dx, dy, .055 + .01 * (k % 2)), r, "#d8324e", "#ef6a7c", LAMP, .5 * k)
+    _pot(p, -.12, .8, "#5f7f86")
+    for k in range(11):  # 吊兰：细长的叶子拱起来往下垂
+        p.leaf((-.12, .13, 0), .25 + .05 * (k % 3), .028, [LEAF_L, LEAF, "#c9d99a"][k % 3], rot=(18 if k % 2 else -10, 0, -95 + k * 19), bend=1.0)
+    _pot(p, .16, 1.15, TERRA)
+    for k in range(8):
+        p.leaf((.16, .19, 0), .20 + .05 * (k % 2), .07, [LEAF_D, LEAF, LEAF_L][k % 3], rot=(24 if k % 2 else -6, 0, -80 + k * 23), bend=.35)
+    for k, (dx, dy, r) in enumerate([(-.12, .36, .050), (-.03, .45, .058), (.08, .42, .052), (.135, .33, .046), (.03, .335, .050)]):
+        p.tube([(.16, .2, 0), (.16 + dx * .6, dy * .78, .02), (.16 + dx, dy, .05)], .0055, LEAF_D, 4)
+        _flower(p, (.16 + dx, dy, .055 + .012 * (k % 2)), r, "#e59a1e", "#f8cf5c", "#8a4a1c", .4 * k, n=8)
+    _pot(p, .45, .85, "#d9d2c4")
+    for k in range(9):  # 肉的：一圈短厚的叶
+        p.leaf((.45, .145, 0), .11 + .03 * (k % 2), .055, ["#7fa38a", "#5f8a78", "#a9c0a0"][k % 3], rot=(34 if k % 2 else 2, 0, -88 + k * 22), bend=-.2)
 
 
 @prop
 def pot_flower(p):
-    p.lathe([(.075, 0), (.105, .14), (.12, .145), (.115, .18)], (0, 0, 0), TERRA, 11)
-    for k in range(6):
-        p.leaf((0, .16, 0), .23 + .04 * (k % 2), .075, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(22 if k % 2 else -8, 0, -75 + k * 30), bend=.35)
-    for k, a in enumerate((-34, -4, 28)):
-        t = math.radians(a)
-        q = (math.sin(t) * .26, .18 + math.cos(t) * .26, .05)
-        p.tube([(0, .17, 0), q], .005, LEAF_D, 4)
-        p.ball(q, .042, MEI if k != 1 else LAMP, seg=8, rings=5)
+    _pot(p, 0, 1.0, TERRA)
+    for k in range(7):
+        p.leaf((0, .16, 0), .19 + .05 * (k % 2), .075, [LEAF, LEAF_D, LEAF_L][k % 3], rot=(24 if k % 2 else -6, 0, -84 + k * 28), bend=.38)
+    for k, (dx, dy, r) in enumerate([(-.13, .35, .052), (0.0, .43, .060), (.12, .37, .054)]):
+        p.tube([(0, .17, 0), (dx * .6, dy * .75, .02), (dx, dy, .05)], .0055, LEAF_D, 4)
+        c = ("#d8324e", "#ef6a7c", LAMP) if k != 1 else ("#e59a1e", "#f8cf5c", "#8a4a1c")
+        _flower(p, (dx, dy, .06), r, *c, turn=.5 * k, n=6)
 
 
-def _bloom(p, col, core, seed):
+def _bloom(p, col, pale, core, seed):
     """一丛草花：细叶、几根茎、六瓣的花"""
     r = random.Random(seed)
     for k in range(9):
@@ -337,33 +368,27 @@ def _bloom(p, col, core, seed):
         z = r.uniform(-.03, .05)
         p.tube([(x * .4, 0, 0), (x, h, z)], .005, LEAF_D, 4)
         s = r.uniform(.8, 1.15)
-        pts = []
-        for i in range(12):
-            a = math.tau * i / 12 + .3 * k
-            q = (.052 if i % 2 == 0 else .026) * s
-            pts.append((q * math.cos(a), q * math.sin(a)))
-        p.poly(pts, .012, (x, h, z), col, rot=(-24, 0, 0))
-        p.ball((x, h + .006 * s, z + .014), .015 * s, core, seg=7, rings=4)
+        _flower(p, (x, h, z), .054 * s, col, pale, core, .3 * k, 6, -24)
 
 
 @prop
 def bloom_pink(p):
-    _bloom(p, "#ef7f9c", LAMP, 3)
+    _bloom(p, "#ea6f90", "#f9b3c4", LAMP, 3)
 
 
 @prop
 def bloom_gold(p):
-    _bloom(p, LAMP, "#8a4a1c", 5)
+    _bloom(p, "#e59a1e", "#f8cf5c", "#8a4a1c", 5)
 
 
 @prop
 def bloom_white(p):
-    _bloom(p, PAPER, LAMP, 7)
+    _bloom(p, "#d9dbe2", PAPER, LAMP, 7)
 
 
 @prop
 def bloom_violet(p):
-    _bloom(p, "#8f6fc4", PAPER, 9)
+    _bloom(p, "#7a5bb4", "#b196dd", PAPER, 9)
 
 
 # ---------------------------------------------------------------- 厨房、洗衣
@@ -761,12 +786,13 @@ def flowers_table(p):
         p.box(-.21, .21, y - .12, y + .12, .198, .212, "#e6ecea", .006)
         p.box(-.05, .05, y + .05, y + .065, .21, .226, IRON)
     p.lathe([(.04, 0), (.055, .06), (.035, .16), (.045, .18)], (-.12, .70, 0), "#8fc4dc", 11)
-    for i, a in enumerate([-30, -8, 14, 34]):
-        t = math.radians(a)
+    for i, lean in enumerate([-30, -8, 14, 34]):
+        t = math.radians(lean)
         q = (-.12 + math.sin(t) * .26, .86 + math.cos(t) * .24, .02 * (i % 2))
         p.tube([(-.12, .84, 0), q], .005, LEAF_D, 4)
-        p.ball(q, .045, [MEI, LAMP, PAPER, MEI][i], seg=8, rings=5)
-        p.leaf((-.12, .86, 0), .16, .05, LEAF, rot=(10, 0, -a * 1.5 + 8))
+        a, b, c = [("#d8324e", "#ef6a7c", LAMP), ("#e59a1e", "#f8cf5c", "#8a4a1c"), ("#d9dbe2", PAPER, LAMP), ("#ea6f90", "#f9b3c4", LAMP)][i]
+        _flower(p, (q[0], q[1], q[2] + .02), .058, a, b, c, .5 * i, 6)
+        p.leaf((-.12, .86, 0), .16, .05, LEAF, rot=(10, 0, -lean * 1.5 + 8))
     for i, x in enumerate((.02, .09, .055)):
         p.ball((x, .74 + (.06 if i == 2 else 0), .08), .04, "#c9402f", seg=9, rings=6)
     p.lathe([(.065, 0), (.07, .04), (.07, .22), (.03, .30), (.034, .34)], (.16, .70, -.04), "#2f6b7a", 12)
@@ -859,10 +885,14 @@ def trike(p):
 @prop
 def crates(p):
     """啤酒箱、汽水箱"""
-    for x, y, c in [(-.24, 0, "#2f6b5e"), (-.22, .26, "#b8392f"), (.24, 0, "#c98f1e")]:
-        p.box(x - .21, x + .21, y, y + .25, -.15, .15, c, .012)
-        for s in (-1, 0, 1):
-            p.box(x + s * .125 - .045, x + s * .125 + .045, y + .06, y + .17, .148, .156, INK, .003)
+    for x, y, c, d in [(-.24, 0, "#2f6b5e", "#1d463f"), (-.22, .26, "#b8392f", "#7c2320"), (.24, 0, "#c98f1e", "#8a5f14")]:
+        p.box(x - .20, x + .20, y + .01, y + .24, -.14, .14, d, .006)          # 里头那层，从格子缝里露出来
+        for yy, h in ((0, .055), (.10, .035), (.20, .05)):                      # 三道横梁
+            p.box(x - .21, x + .21, y + yy, y + yy + h, -.15, .15, c, .006)
+        for s in (-1, -.34, .34, 1):                                            # 竖筋
+            p.box(x + s * .195 - .016, x + s * .195 + .016, y, y + .25, -.153, .153, c, .004)
+        p.box(x - .075, x + .075, y + .095, y + .165, .150, .158, PAPER, .003)  # 正面的牌子
+        p.box(x - .05, x + .05, y + .122, y + .138, .157, .162, c)
     for i in range(6):
         x, z = .10 + (i % 3) * .135, -.07 + (i // 3) * .14
         p.lathe([(.032, 0), (.032, .10), (.013, .15), (.013, .19)], (x, .16, z), "#5a3a22" if i % 2 else "#2f6b4a", 8)
@@ -1013,6 +1043,415 @@ def fan_ceiling(p):
     p.lathe([(.05, 0), (.11, .03), (.11, .09), (.05, .13)], (0, -.46, 0), WHITE, 14)
     for a in range(3):
         p.poly([(.10, -.05), (.66, -.075), (.66, .075), (.10, .05)], .012, (0, -.40, 0), WHITE, rot=(-90, 120 * a + 12, 0))
+
+
+# ---------------------------------------------------------------- 菜摊：一屉一屉斜着码的菜，底下是木屉，前头插一块价签
+# 屉面往镜头斜，(u, v) 是屉里的横竖，v 越大越靠后越高
+
+def _tray(p, tag="#d8324e"):
+    p.box(-.30, .30, .0, .04, -.38, .38, WOOD_D, .004)
+    for u0, u1, v0, v1 in [(-.31, .31, -.39, -.36), (-.31, -.285, -.39, .39), (.285, .31, -.39, .39)]:
+        n = 1 if v1 - v0 < .1 else 4   # 两边的帮跟着斜面一段段抬高
+        for i in range(n):
+            a, b = v0 + (v1 - v0) * i / n, v0 + (v1 - v0) * (i + 1) / n
+            p.box(u0, u1, 0, .115 + (max(a, -.36) + .36) * .40, -b, -a, WOOD, .004)
+    p.box(-.31, .31, 0, .40, -.40, -.375, WOOD, .004)
+    p.box(.10, .108, .10, .30, .385, .393, WOOD_L)
+    p.box(.03, .18, .21, .32, .393, .399, PAPER, .003)
+    p.box(.05, .16, .275, .295, .398, .402, tag)
+    p.box(.05, .12, .235, .255, .398, .402, tag)
+
+
+def _on(u, v, up=0.0):
+    return (u, .09 + (v + .36) * .40 + up, -v)
+
+
+def _rows(nu, nv, jitter, seed):
+    """码菜的格子：一排排错开半格，后来一层压在前一层的缝里"""
+    r = random.Random(seed)
+    for j in range(nv):
+        for i in range(nu - (j % 2)):
+            u = (-.5 + (i + .5 + .5 * (j % 2)) / nu) * .54
+            v = -.30 + .60 * j / max(1, nv - 1)
+            yield i, j, u + r.uniform(-jitter, jitter), v + r.uniform(-jitter, jitter), r
+
+
+@prop
+def tray_tomato(p):
+    _tray(p)
+    for i, j, u, v, r in _rows(6, 7, .006, 1):
+        c = _on(u, v, .035 + (.03 if (i + j) % 3 == 0 else 0))
+        p.ball(c, (.047, .042, .047), ["#d8382c", "#e4553a", "#c22c28"][(i * 2 + j) % 3], seg=7, rings=4)
+        p.poly([(q * math.cos(a), q * math.sin(a)) for a, q in ((math.tau * k / 8, .020 if k % 2 == 0 else .007) for k in range(8))], .004, (c[0], c[1] + .036, c[2] + .022), LEAF, rot=(-58, 0, 0))
+
+
+@prop
+def tray_cucumber(p):
+    _tray(p, LEAF)
+    for i, j, u, v, r in _rows(9, 3, .004, 2):
+        a, b = _on(u, v - .13, .035), _on(u + r.uniform(-.02, .02), v + .13, .035)
+        m = tuple((x + y) / 2 for x, y in zip(a, b))
+        p.tube([a, (m[0] + .008, m[1] + .012, m[2]), b], .026, ["#3f7a38", "#5a9446", "#356a34"][(i + j) % 3], 6, .018)
+        p.ball(a, .013, "#e8c84a", seg=5, rings=3)
+
+
+@prop
+def tray_eggplant(p):
+    _tray(p, "#6a4a86")
+    for i, j, u, v, r in _rows(6, 3, .006, 3):
+        a, b = _on(u, v - .10, .045), _on(u + r.uniform(-.02, .02), v + .09, .05)
+        p.ball(a, (.047, .045, .05), "#5b3a73" if (i + j) % 2 else "#6e4a8a", seg=8, rings=5)
+        p.tube([a, b], .044, "#5b3a73" if (i + j) % 2 else "#6e4a8a", 8, .024)
+        p.ball(b, (.032, .026, .024), LEAF, seg=6, rings=4)
+        p.tube([b, (b[0], b[1] + .03, b[2] - .03)], .008, LEAF_D, 4)
+
+
+@prop
+def tray_potato(p):
+    _tray(p, "#8a5a3a")
+    for i, j, u, v, r in _rows(6, 7, .012, 4):
+        p.ball(_on(u, v, .03 + r.uniform(0, .03)), (r.uniform(.045, .06), .038, .045), ["#c79a5e", "#b58548", "#d6b07a"][(i + j * 2) % 3], rot=(0, r.uniform(0, 180), r.uniform(-15, 15)), seg=6, rings=4)
+
+
+@prop
+def tray_orange(p):
+    _tray(p, "#e58a1e")
+    for i, j, u, v, r in _rows(6, 7, .004, 5):
+        c = _on(u, v, .038 + (.034 if (i + j) % 3 == 1 else 0))
+        p.ball(c, .046, ["#ee8f22", "#f4a83a", "#e27b1a"][(i + j * 2) % 3], seg=7, rings=4)
+        if (i + j) % 4 == 0:
+            p.leaf((c[0], c[1] + .04, c[2]), .06, .03, LEAF, rot=(50, r.uniform(-60, 60), 0), bend=.3)
+
+
+@prop
+def tray_pepper(p):
+    _tray(p, "#c9402f")
+    for i, j, u, v, r in _rows(5, 5, .008, 6):
+        c = _on(u, v, .045)
+        col = ["#4f8f3c", "#d8382c", "#f0b52e"][(0 if i < 2 else 1 if i < 4 else 2) if j < 5 else 0]
+        for k in range(3):
+            a = math.tau * k / 3 + j
+            p.ball((c[0] + .018 * math.cos(a), c[1], c[2] + .018 * math.sin(a)), (.036, .050, .036), col, seg=6, rings=4)
+        p.tube([(c[0], c[1] + .045, c[2]), (c[0] + .008, c[1] + .078, c[2] + .006)], .007, LEAF_D, 5)
+
+
+@prop
+def tray_corn(p):
+    _tray(p, "#e0a52a")
+    for i, j, u, v, r in _rows(6, 3, .004, 7):
+        a, b = _on(u, v - .12, .045), _on(u, v + .10, .05)
+        p.tube([a, b], .026, "#f2c640" if (i + j) % 2 else "#e4ae2c", 8, .040)
+        for s in (-1, 1):
+            p.leaf((b[0] + s * .012, b[1] - .01, b[2]), .19, .075, "#8fb35a" if s > 0 else "#6f9a48", rot=(112, 0, s * 16), bend=.25)
+
+
+@prop
+def tray_greens(p):
+    """一把一把的小白菜，根朝外，红绳扎着"""
+    _tray(p, LEAF)
+    for i, j, u, v, r in _rows(5, 3, .004, 8):
+        a = _on(u, v - .10, .05)
+        for k in range(3):
+            s = k - 1
+            p.leaf((a[0] + s * .014, a[1] + .006, a[2] - .05), .20, .10, [LEAF, LEAF_L, "#5f9a49"][(k + i) % 3], rot=(-62 - 6 * (k % 2), 0, -s * 17), bend=-.2)
+        p.tube([a, (a[0], a[1] + .035, a[2] - .09)], .020, "#eef0dc", 6, .034)
+        p.ring((a[0], a[1] + .014, a[2] - .035), .029, .006, MEI, 7, rot=(20, 0, 0), tseg=3)
+
+
+
+def _cabbage(p, at, k, turn):
+    """一棵大白菜，横着放，绿梢朝镜头：白帮裹着，外头几片绿叶子包过来"""
+    x, y, z = at
+    p.ball((x, y, z - .04), (.093, .088, .16), "#eef0dc", rot=(0, turn, 0), seg=9, rings=6)
+    p.ball((x, y, z + .07), (.098, .092, .085), "#cfdc9a", rot=(0, turn, 0), seg=9, rings=6)
+    for i, a in enumerate((-100, -48, 4, 56, 108)):
+        t = math.radians(a + turn * 2)
+        c = ["#6f9a48", "#8fb35a", "#5f8a40"][(i + k) % 3]
+        p.leaf((x + .088 * math.sin(t), y + .083 * math.cos(t), z - .02), .19, .12, c, rot=(78, 0, -a), bend=-.32)
+    p.ball((x, y, z + .142), (.034, .030, .02), "#e6ebb8", seg=6, rings=4)
+
+
+@prop
+def cabbage_table(p):
+    """案子上的一层大白菜"""
+    for i in range(5):
+        for j in range(2):
+            _cabbage(p, (-.42 + i * .21, .09 + .02 * j, .16 - j * .34), i + j, (i * 7 + j * 5) % 9 - 4)
+    for i in range(4):
+        _cabbage(p, (-.315 + i * .21, .24, .06), i, (i * 5) % 9 - 4)
+
+
+@prop
+def cabbage_pile(p):
+    """地上码成垛的冬储大白菜"""
+    for row in range(4):
+        for i in range(5 - row):
+            _cabbage(p, (-.42 + i * .21 + row * .105, .09 + row * .155, 0), i + row, (i * 7 + row * 3) % 7 - 3)
+
+
+def _basket(p, r=.24, h=.27):
+    p.lathe([(r * .78, 0), (r * .92, h * .5), (r, h), (r * .96, h + .012), (r * .90, h * .84)], (0, 0, 0), "#c79a55", 14)
+    for y, q in ((h * .30, .87), (h * .62, .95), (h * .98, 1.02)):
+        p.ring((0, y, 0), r * q, .010, "#9a7038", 18, rot=(90, 0, 0), tseg=4)
+    p.cyl((0, h * .82, 0), r * .9, r * .9, .008, "#6a4a28", 14)
+
+
+@prop
+def basket_apple(p):
+    _basket(p)
+    r = random.Random(4)
+    for k in range(17):
+        a, q = k * 2.4, .19 * math.sqrt(k / 17)
+        c = (q * math.cos(a), .275 + .075 * (1 - q / .19), q * math.sin(a))
+        p.ball(c, .056, ["#cf3a34", "#e06a4a", "#b92c30"][k % 3], seg=8, rings=5)
+        p.tube([(c[0], c[1] + .045, c[2]), (c[0] + .01, c[1] + .075, c[2])], .005, WOOD_D, 4)
+
+
+@prop
+def basket_scallion(p):
+    _basket(p)
+    r = random.Random(6)
+    for k in range(16):
+        a, q = k * 2.4, .15 * math.sqrt(k / 16)
+        x, z = q * math.cos(a), q * math.sin(a)
+        t = (x * 1.9, .30 + r.uniform(.24, .34), z * 1.7)
+        p.tube([(x, .2, z), (x * 1.2, .36, z * 1.2)], .013, "#eef0dc", 5)
+        p.tube([(x * 1.2, .36, z * 1.2), t], .013, LEAF_L if k % 3 else LEAF, 5, .004)
+
+
+# ---------------------------------------------------------------- 夜市的摊车：宽 1.7 米，台面 0.92 米高，字在场景里写
+
+def _cart(p, col, col_d, trim=WHITE):
+    p.box(-.84, .84, .16, .90, -.36, .36, col, .02)
+    p.box(-.88, .88, .88, .93, -.42, .42, STEEL, .008)
+    p.box(-.78, .78, .26, .78, .355, .372, col_d, .008)
+    p.box(-.72, .72, .32, .72, .368, .384, trim, .006)
+    for x in (-.62, .62):
+        for z in (-.30, .30):
+            p.cyl((x, .085, z - .025), .085, .085, .05, INK, 12, rot=(90, 0, 0))
+            p.cyl((x, .085, z + .026), .035, .035, .01, STEEL, 8, rot=(90, 0, 0))
+
+
+def _bottle(p, x, y, z, col, cap=PAPER, h=.20):
+    p.lathe([(.034, 0), (.036, h * .6), (.014, h * .82), (.012, h)], (x, y, z), col, 8)
+    p.cyl((x, y + h, z), .013, .006, .03, cap, 6)
+
+
+@prop
+def cart_skewers(p):
+    """烤串：炭槽里一溜红炭，签子横着架，旁边一盘生的、几瓶料"""
+    _cart(p, "#b8322c", "#7c2320")
+    p.box(-.78, .22, .93, 1.05, -.16, .20, IRON, .01)
+    p.box(-.75, .19, 1.045, 1.055, -.12, .16, "#e8571e")
+    r = random.Random(3)
+    for k in range(16):
+        p.box(-.74 + k * .058, -.70 + k * .058, 1.05, 1.068, -.10 + r.uniform(0, .1), -.02 + r.uniform(0, .16), "#ffb23e" if k % 3 else "#8c2a18", .004)
+    for k in range(13):
+        x = -.72 + k * .072
+        p.tube([(x, 1.085, -.26), (x + r.uniform(-.01, .01), 1.095, .33)], .005, WOOD_L, 4)
+        for q in range(4):
+            p.box(x - .020, x + .020, 1.072, 1.112, -.10 + q * .062, -.052 + q * .062, ["#8a4426", "#a85a30", "#6e3320"][(k + q) % 3], .008)
+    p.box(.30, .80, .93, .955, -.22, .22, PAPER, .008)
+    for k in range(7):
+        x = .34 + k * .066
+        p.tube([(x, .985, -.20), (x, .985, .26)], .005, WOOD_L, 4)
+        for q in range(3):
+            p.box(x - .022, x + .022, .962, 1.004, -.10 + q * .07, -.045 + q * .07, ["#e58a7a", "#6f9a48", "#e9b9a0"][(k + q) % 3], .008)
+    for k, c in enumerate(("#8a2c22", "#5a3a22", "#e0a52a")):
+        _bottle(p, .40 + k * .11, .93, -.32, c, h=.17)
+
+
+@prop
+def cart_noodles(p):
+    """炒粉：一口颠着的大锅，摞着的碗，料盆，一排瓶子"""
+    _cart(p, "#2f6b7a", "#1d4652")
+    p.cyl((-.42, .93, 0), .24, .22, .10, IRON, 16)
+    p.lathe([(.10, 1.03), (.26, 1.08), (.33, 1.17), (.335, 1.175), (.31, 1.165), (.24, 1.09), (0, 1.055)], (-.42, 0, 0), "#34343f", 20)
+    for k in range(26):
+        a, q = k * 2.4, .20 * math.sqrt(k / 26)
+        p.tube([(-.42 + q * math.cos(a), 1.09, q * math.sin(a)), (-.42 + (q + .02) * math.cos(a + .5), 1.13, (q + .02) * math.sin(a + .5)), (-.42 + q * math.cos(a + 1), 1.10, q * math.sin(a + 1))], .012, ["#f0c860", "#e0a83e", "#f7dc8c", LEAF][k % 4], 4)
+    p.tube([(-.60, 1.16, .20), (-.86, 1.30, .36)], .018, WOOD, 7)
+    for k in range(3):
+        for n in range(5 - k):
+            p.lathe([(.045, 0), (.075, .045), (.079, .05), (.07, .045)], (-.02 + k * .17, .93 + n * .028, -.24), PAPER if n % 2 else "#cfe0e4", 12)
+    for k, c in enumerate(("#6f9a48", "#e0563a", "#f2d27a", "#b98f5e")):
+        x, z = .10 + (k % 2) * .19, -.02 + (k // 2) * .19
+        p.lathe([(.055, 0), (.08, .06), (.084, .065)], (x, .93, z), STEEL, 12)
+        p.ball((x, .985, z), (.072, .03, .072), c, seg=9, rings=5)
+    for k, c in enumerate(("#3a1f18", "#c22c28", "#e8d9a8", "#5a3a22")):
+        _bottle(p, .50 + k * .085, .93, -.22, c, MEI if k == 1 else PAPER, .21)
+    p.box(.46, .80, .93, 1.02, -.04, .26, "#e9e2d0", .01)
+    for k in range(9):
+        p.box(.48 + k * .034, .505 + k * .034, 1.02, 1.12 + .02 * (k % 2), .02, .10, WOOD_L if k % 2 else "#e8c48a")
+
+
+@prop
+def cart_fruit(p):
+    """切水果：一杯杯插着签的瓜，冰上摆着菠萝和西瓜"""
+    _cart(p, "#3f8a5a", "#28593c")
+    p.box(-.80, .80, .93, 1.00, -.34, .02, "#dff0f4", .01)
+    for k in range(3):   # 西瓜牙
+        x = -.62 + k * .20
+        p.poly([(-.10, 0), (.10, 0), (.07, .085), (0, .115), (-.07, .085)], .05, (x, 1.0, -.20), "#e8433a", rot=(-8, 0, 0))
+        p.poly([(-.115, -.018), (.115, -.018), (.10, 0), (-.10, 0)], .054, (x, 1.0, -.202), "#2d6833", rot=(-8, 0, 0))
+        for q in (-.04, 0, .04):
+            p.box(x + q - .006, x + q + .006, 1.03, 1.05, -.148, -.140, INK)
+    for k in range(2):   # 菠萝
+        x = .06 + k * .24
+        p.lathe([(.06, 0), (.085, .06), (.082, .15), (.05, .20)], (x, 1.0, -.18), "#d9962a", 10)
+        for a in range(7):
+            p.leaf((x, 1.19, -.18), .15, .035, LEAF if a % 2 else LEAF_D, rot=(-10 + 14 * (a % 2), 0, -60 + a * 20), bend=.5)
+    for k in range(3):
+        p.ball((.56 + (k % 2) * .12, 1.045 + .06 * (k // 2), -.18 + .06 * k), .055, "#ee8f22" if k % 2 else "#cf3a34", seg=8, rings=5)
+    cols = ["#e8433a", "#f2c640", "#9cc25a", "#ee8f22", "#f7ead6", "#e8433a", "#f2c640"]
+    for k, c in enumerate(cols):   # 前头一排塑料杯
+        x = -.69 + k * .23
+        p.lathe([(.045, 0), (.062, .12), (.066, .125)], (x, .93, .22), "#e6f0f2", 10)
+        for q in range(5):
+            a = q * 1.3
+            p.box(x + .03 * math.cos(a) - .022, x + .03 * math.cos(a) + .022, 1.03 + .012 * q, 1.075 + .012 * q, .22 + .03 * math.sin(a) - .02, .22 + .03 * math.sin(a) + .02, c, .006, rot=(0, 0, 0))
+        p.tube([(x, 1.08, .22), (x + .03, 1.20, .22)], .005, WOOD_L, 4)
+
+
+@prop
+def cart_tea(p):
+    """奶茶：一排盖着圆盖的杯子，两只保温桶，一摞空杯"""
+    _cart(p, "#e8c9b8", "#c98a7a", PAPER)
+    for k, c in enumerate(("#c9a27a", "#8a5a3a")):
+        x = -.62 + k * .30
+        p.lathe([(.11, 0), (.115, .02), (.115, .30), (.10, .335), (.03, .345)], (x, .93, -.14), STEEL, 14)
+        p.cyl((x, 1.275, -.14), .02, .02, .03, IRON, 8)
+        p.box(x - .014, x + .014, .985, 1.015, -.03, .02, IRON)
+        p.box(x - .06, x + .06, 1.08, 1.18, -.028, -.020, c, .004)
+    tea = ["#c99a68", "#e6b9b0", "#b7cf8a", "#8a5a3a", "#c99a68", "#f2d27a"]
+    for k, c in enumerate(tea):
+        x = -.02 + (k % 3) * .16
+        z = .20 if k < 3 else .02
+        p.lathe([(.043, 0), (.058, .15)], (x, .93, z), c, 10)
+        p.ball((x, 1.08, z), (.060, .042, .060), "#eef4f4", seg=9, rings=5, lo=0.0)
+        p.tube([(x, 1.08, z), (x + .015, 1.21, z)], .009, [MEI, QING, LAMP][k % 3], 5)
+        for q in range(5):
+            p.ball((x - .035 + q * .018, .945 + .010 * (q % 2), z + .042), .009, INK, seg=5, rings=3)
+    for k in range(3):
+        for n in range(6):
+            p.lathe([(.045, 0), (.060, .05)], (.52 + k * .13, .93 + n * .030, -.20), "#f4f6f4" if n % 2 else "#dbe4e6", 9)
+    p.box(.50, .80, .93, 1.16, .06, .20, "#3a3f4a", .012)
+    p.box(.53, .77, .98, 1.12, .20, .206, "#8fe0d0")
+
+
+# ---------------------------------------------------------------- 茶社、校门口的小摊
+
+@prop
+def tea_cabinet(p):
+    """茶叶柜：下头一格格小抽屉，上头摆着锡罐和紫砂壶"""
+    p.box(-.95, .95, 0, 2.05, -.22, .20, WOOD_D, .01)
+    for j in range(4):
+        for i in range(8):
+            x, y = -.90 + i * .226, .10 + j * .22
+            p.box(x, x + .20, y, y + .19, .20, .216, WOOD, .006)
+            p.box(x + .05, x + .15, y + .105, y + .155, .215, .221, PAPER)
+            p.ball((x + .10, y + .06, .226), .012, "#d2a24a", seg=6, rings=4)
+    for y in (1.04, 1.40, 1.76):
+        p.box(-.92, .92, y - .015, y, .10, .24, WOOD_L)
+        p.box(-.92, .92, y, y + .32, .10, .203, "#2a1a18")
+    r = random.Random(5)
+    for j, y in enumerate((1.04, 1.40)):
+        for i in range(9):
+            x = -.80 + i * .20
+            c = ["#b8392f", "#3a7a6a", "#d2a24a", "#d9d2c4", "#4c6fa0"][(i * 2 + j) % 5]
+            if (i + j) % 4 == 2:   # 紫砂壶
+                p.ball((x, y + .075, .17), (.065, .055, .055), "#8a4a34", seg=9, rings=6)
+                p.tube([(x + .05, y + .06, .17), (x + .10, y + .11, .17)], .012, "#8a4a34", 6, .008)
+                p.ball((x, y + .135, .17), .014, "#8a4a34", seg=6, rings=4)
+            else:
+                p.cyl((x, y, .16), .055, .055, .15 + .05 * (i % 2), c, 10)
+                p.cyl((x, y + .15 + .05 * (i % 2), .16), .035, .035, .03, c, 8)
+                p.box(x - .03, x + .03, y + .05, y + .12, .205, .218, PAPER)
+    for i in range(7):
+        x = -.78 + i * .26
+        p.lathe([(.05, 0), (.075, .07), (.06, .15), (.03, .18)], (x, 1.76, .16), ["#dfe6ea", "#4c6fa0", "#dfe6ea", "#8fb0a0"][i % 4], 10)
+
+
+@prop
+def drum_set(p):
+    """说大鼓书的：架子上一面扁鼓、鼓槌和板，后头椅子上靠着三弦"""
+    for a in range(3):
+        t = math.tau * a / 3 + .5
+        p.tube([(.20 * math.cos(t), 0, .20 * math.sin(t)), (-.10 * math.cos(t), .86, -.10 * math.sin(t))], .014, "#b8392f", 6)
+    p.ring((0, .46, 0), .045, .010, "#d2a24a", 10, rot=(90, 0, 0), tseg=4)
+    p.lathe([(.15, 0), (.19, .05), (.15, .10)], (0, .86, 0), "#b8392f", 18)
+    p.cyl((0, .96, 0), .15, .15, .008, "#f0dfb8", 18)
+    for k in range(14):
+        t = math.tau * k / 14
+        p.ball((.165 * math.cos(t), .94, .165 * math.sin(t)), .010, "#d2a24a", seg=5, rings=3)
+    p.tube([(-.06, .985, .08), (.16, .99, .02)], .010, WOOD_L, 6, .006)
+    # 椅子和三弦
+    p.box(.52, .96, .42, .46, -.30, .12, WOOD, .008)
+    for x in (.55, .93):
+        for z in (-.27, .09):
+            p.box(x - .02, x + .02, 0, .42 if z > 0 else .98, z - .02, z + .02, WOOD_D)
+    p.box(.55, .93, .80, .95, -.285, -.26, WOOD, .006)
+    p.box(.62, .84, .46, .72, -.08, .02, "#d9c08a", .05, rot=(-12, 0, 10))
+    p.tube([(.75, .62, -.04), (.60, 1.42, -.22)], .016, "#3a1f18", 6)
+    for k in range(3):
+        p.tube([(.56 + k * .01, 1.34 + k * .04, -.21), (.68 + k * .01, 1.36 + k * .04, -.21)], .008, WOOD_L, 5)
+
+
+@prop
+def tanghulu_pole(p):
+    """插冰糖葫芦的草把子"""
+    p.cyl((0, 0, 0), .025, .025, 1.30, WOOD, 8)
+    p.lathe([(.05, 1.02), (.15, 1.08), (.17, 1.32), (.15, 1.56), (.05, 1.62)], (0, 0, 0), "#d6b25e", 12)
+    for y in (1.14, 1.32, 1.50):
+        p.ring((0, y, 0), .168, .010, "#9a7038", 14, rot=(90, 0, 0), tseg=4)
+    for k in range(20):
+        t = k * 2.4
+        y = 1.10 + .024 * k
+        d = (math.cos(t), math.sin(t))
+        a = (.13 * d[0], y, .13 * d[1])
+        b = (.42 * d[0], y + .26, .42 * d[1])
+        p.tube([a, b], .005, WOOD_L, 4)
+        for q in range(5):
+            u = .38 + q * .145
+            c = tuple(m + (n - m) * u for m, n in zip(a, b))
+            p.ball(c, .030, "#e02c34" if (k + q) % 5 else "#f0b52e", seg=7, rings=5)
+
+
+@prop
+def jianbing_top(p):
+    """煎饼摊的台面：圆铛子上一张摊了蛋的煎饼，鸡蛋筐、面糊桶、酱罐、果子"""
+    p.cyl((-.16, 0, .02), .23, .23, .05, IRON, 20)
+    p.cyl((-.16, .05, .02), .205, .20, .006, "#e8c98a", 20)
+    for k in range(9):
+        t, q = k * 2.4, .15 * math.sqrt(k / 9)
+        p.cyl((-.16 + q * math.cos(t), .056, .02 + q * math.sin(t)), .035, .03, .004, ["#f4b942", "#fff1cf", "#6f9a48"][k % 3], 8)
+    p.tube([(-.16, .07, .02), (.02, .08, .22)], .008, WOOD_L, 5)
+    p.lathe([(.10, 0), (.13, .08), (.125, .09), (.09, .06)], (.24, 0, -.12), "#c79a55", 12)
+    for k in range(8):
+        t, q = k * 2.4, .07 * math.sqrt(k / 8)
+        p.ball((.24 + q * math.cos(t), .095, -.12 + q * math.sin(t)), (.027, .034, .027), "#e6b48a" if k % 3 else "#f3e2cc", seg=7, rings=5)
+    p.cyl((.44, 0, -.10), .075, .08, .16, "#dfe6ea", 12)
+    p.cyl((.44, .16, -.10), .07, .07, .004, "#f0dfb8", 12)
+    for k, c in enumerate(("#6a2a1c", "#c22c28", "#5f8a40")):
+        p.cyl((.16 + k * .12, 0, .16), .045, .045, .07, PAPER, 10)
+        p.cyl((.16 + k * .12, .07, .16), .04, .04, .006, c, 10)
+    for k in range(5):
+        p.tube([(-.52 + k * .035, .03 + .02 * (k % 2), -.20), (-.50 + k * .035, .035 + .02 * (k % 2), .16)], .020, "#d9962a" if k % 2 else "#c9822a", 6)
+
+
+@prop
+def skewer_top(p):
+    """小车上的炭槽和一排串"""
+    p.box(-.50, .50, 0, .10, -.12, .14, IRON, .008)
+    p.box(-.47, .47, .095, .104, -.09, .11, "#e8571e")
+    r = random.Random(3)
+    for k in range(13):
+        x = -.44 + k * .073
+        p.tube([(x, .13, -.20), (x, .14, .30)], .005, WOOD_L, 4)
+        for q in range(4):
+            p.box(x - .020, x + .020, .118, .158, -.09 + q * .058, -.043 + q * .058, ["#8a4426", "#a85a30", "#6e3320"][(k + q) % 3], .008)
+    for k, c in enumerate(("#8a2c22", "#5a3a22", "#e0a52a")):
+        _bottle(p, -.42 + k * .11, 0, -.24, c, h=.17)
 
 
 def main():

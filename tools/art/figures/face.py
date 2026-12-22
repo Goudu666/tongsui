@@ -95,6 +95,21 @@ def face(kind, girl, jaw=1.0):
     return v, t, n, ear.astype(np.float32)
 
 
+# 岁数越长脸越长越窄：(眼睛以下拉长几倍, 颧骨以下收窄几成, 整个头往上提多少头半径)
+GROW = {"childhood": (1.0, 0.0, 0.0), "teen": (1.11, .045, .05), "young": (1.20, .075, .09), "middle": (1.17, .045, .08), "old": (1.11, .0, .05)}
+
+
+def grow(v, stage):
+    """把捏好的脸按岁数拉长收窄。只动位置，UV 还是没拉以前的坐标，五官画的地方跟着一起走。"""
+    k, thin, lift = GROW[stage]
+    o = v.copy()
+    y = v[:, 1]
+    d = np.maximum(-.22 - y, 0)
+    o[:, 1] = y - (k - 1) * d * d / (d + .06) + lift
+    o[:, 0] = v[:, 0] * (1 - thin * step(.40, -.15, y))
+    return o
+
+
 def _ear(s):
     a = blob(V(s * .85, -.14, -.10), V(.085, .235, .15))
     b = blob(V(s * .93, -.12, -.02), V(.06, .13, .075))

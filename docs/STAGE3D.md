@@ -1,0 +1,74 @@
+# 3D 场景：光、料、道具，新图怎么接
+
+画风总纲在 [ART_DIRECTION.md](ART_DIRECTION.md)；这里写场景这一侧怎么做、为什么这么做。改之前先出图看，改完再出图看：`#127` 合进主线时检查全绿，画面却是一片白。
+
+## 光
+
+GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#808080`，`source_color` 原样通过。所以颜色一律按 sRGB 原值相加，不要自己 `pow(2.2)`。
+
+场景和人物守同一条约定，人站进屋里才不像贴上去的：
+
+- 环境光 = 这个时段的**影色**；太阳 `LIGHT_COLOR / PI` = **主光色 − 影色**。
+- 暗面 = 底色 × 影色；亮面 = 底色 × 主光色。两块之间是硬边，影子边上一条网点。
+- 色调映射 LINEAR，不开雾、辉光、调色。
+- 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。
+
+各时段的颜色在 `stage3d.gd` 的 `DAY`、`NIGHT`、`OVERCAST`，由 `palette_at()` 插值。每张图的影子往哪个颜色偏，在 `SET_TINT` 里写一个。
+
+太阳总从左上来。有屋子的图放低，光才够得到后墙：
+
+| 表 | 用在 | 光 |
+| --- | --- | --- |
+| `SLANT_SETS` | 大半是屋里 | 很低，过一遍窗棂，照满大半面后墙 |
+| `CLASS_SETS` | 一半院子一半教室 | 低一点，外头的影子也长一点 |
+| 都不写 | 街、公园、海边 | 随钟点升降 |
+
+屋里要登记 `_dry(盒子)`：不下雨雪，窗棂的影子也只画在这种盒子里。剖面**两头的山墙用 `ns("料名")`**，这份料不投影子，不然头一间屋整个泡在墙影里。屋里的灯 `omni_range` 用 3.5 到 5，再大夜里就是一片平光。
+
+## 料和描边
+
+`bx / bc / cyl / tube("料名", …)` 往批次里加东西，`_commit(self)` 收成一种料一个网格。描边是把东西胀大一圈只画背面，同一批自动带上；墙、地、玻璃、4.2 米以外的不描。透明的料要写进 `NO_HULL`，不然描边那层会从后头把它糊黑。
+
+## 道具
+
+家具和小件在 Blender 里用脚本做，一件一个函数，不手工摆弄模型文件：
+
+```bash
+pip install bpy                                             # 和系统 Python 同一个大版本
+python3 tools/art/build_props.py                            # 写 tools/art/out/props.json
+godot --headless --path client -s ../tools/art/pack_props.gd   # 装成 client/art3d/props/props.res
+xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
+  -s ../tools/shots/props3d.gd -- --out=/tmp/props          # 全部道具的样张
+```
+
+摆的时候在 `_begin()` 和 `_commit()` 之间写：
+
+```gdscript
+prop("sofa", Vector3(3.2, 0.0, -2.2))            # 名字、落地的正中
+prop("bicycle", Vector3(8.0, 0.0, -1.1), 0.05)   # 再给绕 Y 转多少弧度
+prop("aircon", Vector3(2.7, 2.9, ZB))            # 挂墙上的：给贴墙那面的正中
+prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
+```
+
+一批里摆多少件都只多画两次。正面朝镜头（+Z）。人走的线是 Z = 0，道具放在 −0.7 以后，别挡人。
+
+| 类 | 名字 |
+| --- | --- |
+| 客厅 | `sofa` `sofa_old` `coffee_table` `tv_stand` `tv_old` `floor_lamp` `rug` `bookshelf` `shoe_rack` `coat_hooks`* `wall_frames`* `wall_clock`* `aircon`* `curtain_l`* `curtain_warm`* `curtain_mint`* `kid_toys` |
+| 植物 | `monstera` `snake_plant` `pothos` `pots_row` `pot_flower` `bloom_pink` `bloom_gold` `bloom_white` `bloom_violet` |
+| 厨房、洗衣 | `fridge` `fridge_old` `washer` `rack_dishes` `wall_kitchen`* `stockpot` `gas_bottle` `laundry_rack` `bucket_mop` `water_heater`* |
+| 出租屋 | `clothes_rack` `suitcase` `boxes` `guitar` `noodle_boxes` `poster_a`* `poster_b`* `fairy_lights`* `fan_stand` `desk_stuff` |
+| 医院 | `hospital_bed` `iv_stand` `wheelchair` `vending` `water_cooler` `med_cart` `notice_board`* `ward_monitor`* `flowers_table` |
+| 街上、楼道 | `bicycle` `scooter` `trike` `crates` `cat_sit` `cat_sleep` `stool` `chess_table` `bird_cage`† `trash_bins` `aircon_out` |
+| 顶上 | `pendant`† `fan_ceiling`† |
+
+\* 挂墙上，原点在贴墙那面。† 原点在顶上，往下挂。
+
+加一件：在 `build_props.py` 写一个 `@prop` 函数，跑上面三条，把 `props.res` 一起提交。要动样子也改脚本，别改 `.res`。
+
+## 新开一张图
+
+1. 新文件 `client/scripts/world3d/<id>3d.gd`，`extends "res://scripts/world3d/set3d.gd"`，照 `newhome3d.gd` 的 `build()` 写。
+2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
+3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
+4. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。

@@ -56,6 +56,7 @@ const MATS := {
 	"stone": [6, "#8f8b84", "#000000", Vector2.ONE, 0.85, 1.0, 0.3, 0.1, 0.0],
 	"rubber": [0, "#1f1f22", "#000000", Vector2.ONE, 0.7, 0.0, 0.0, 0.0, 0.0],
 	"trunk": [4, "#4b3c2f", "#2f251c", Vector2(0.05, 1.0), 0.95, 1.4, 0.0, 0.2, 0.0],
+	"props": [0, "#ffffff", "#000000", Vector2.ONE, 0.7, 0.0, 0.0, 0.0, 0.0],
 	"lamp": [0, "#fff2cf", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0],
 	"lantern": [0, "#c8302a", "#000000", Vector2.ONE, 0.6, 0.0, 0.0, 0.0, 0.0],
 	"water": [0, "#4a5f63", "#000000", Vector2.ONE, 0.05, 0.0, 0.0, 0.0, 0.3],
@@ -146,6 +147,8 @@ func _apply_dry(m: Material) -> void:
 func _begin() -> void:
 	_st = {}
 	_hull = null
+	_prop_st = null
+	_prop_line = null
 
 
 # ----------------------------------------------------------------------
@@ -156,7 +159,7 @@ func _begin() -> void:
 const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
 const HULL_BACK := -4.2      ## 比这儿还靠后的不描
 const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
-	"glass", "glass_far", "shopglass", "tar", "lamp", "water", "trunk"]
+	"glass", "glass_far", "shopglass", "pane", "tar", "lamp", "water", "trunk"]
 var _hull: SurfaceTool = null
 static var _hull_mat: ShaderMaterial = null
 
@@ -185,16 +188,66 @@ func _hull_box(key: String, size: Vector3, xf: Transform3D) -> void:
 func _hull_mi(parent: Node3D) -> void:
 	if _hull == null:
 		return
+	_line_mi(parent, "hull", _hull)
+	_hull = null
+
+
+func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> void:
 	if _hull_mat == null:
 		_hull_mat = ShaderMaterial.new()
 		_hull_mat.shader = HULL
 	var mi := MeshInstance3D.new()
-	mi.name = "hull"
-	mi.mesh = _hull.commit()
+	mi.name = n
+	mi.mesh = st.commit()
 	mi.material_override = _hull_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
-	_hull = null
+
+
+# ----------------------------------------------------------------------
+# 道具：Blender 里做好的家具和小件（tools/art/build_props.py → art3d/props/props.res），按名字摆。
+# 一批里不管摆多少件，只多画两次：东西一次、描边一次
+# ----------------------------------------------------------------------
+
+const PROPS_PATH := "res://art3d/props/props.res"
+static var _prop_lib: MeshLibrary = null
+var _prop_st: SurfaceTool = null
+var _prop_line: SurfaceTool = null
+
+
+## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
+func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
+	if _prop_lib == null:
+		_prop_lib = load(PROPS_PATH)
+	var id := _prop_lib.find_item_by_name(n)
+	if id < 0:
+		push_error("没有这件道具：%s" % n)
+		return
+	if _prop_st == null:
+		_prop_st = SurfaceTool.new()
+		_prop_line = SurfaceTool.new()
+		_prop_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_prop_line.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var m := _prop_lib.get_item_mesh(id)
+	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
+	_prop_st.append_from(m, 0, xf)
+	if m.get_surface_count() > 1 and at.z > HULL_BACK:
+		_prop_line.append_from(m, 1, xf)
+
+
+func _commit_props(parent: Node3D, shadows: bool) -> void:
+	if _prop_st == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "props"
+	mi.mesh = _prop_st.commit()
+	mi.material_override = _mat("props")
+	if not shadows:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	_line_mi(parent, "props_line", _prop_line)
+	_prop_st = null
+	_prop_line = null
 
 
 ## 各张图里零散用 Kit.mat 上色的小东西（不走批次的）：换成同一套料，明暗才跟别的一样是硬边两块；够大的再加一圈描边。
@@ -260,11 +313,12 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		mi.mesh = st.commit()
 		mi.material_override = _mat(key)
 		mi.name = key
-		if not shadows or key in ["glass", "glass_far", "lamp", "paper"]:
+		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "lamp", "paper"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}
 	_hull_mi(parent)
+	_commit_props(parent, shadows)
 
 
 ## 合批：merge 里写着「材质 → 并进哪一批」的那些面，把各自材质的底色乘进顶点色，并成一批，再交给 _commit（一张图少画几十批）。
@@ -297,6 +351,15 @@ func _merge_batches(merge: Dictionary) -> void:
 		_st.erase(key)
 	for g in groups:
 		_st[g] = groups[g]
+
+
+## 同一种料、但不投影子的一份：屋子剖面两头的山墙用它，不然太阳从左边斜进来，头一间屋整个泡在墙影里
+func ns(key: String) -> String:
+	if _mats.has(key):  # 别的着色器的料（老楼的墙）：已经建好了，直接共用
+		_mats[key + "~"] = _mats[key]
+	else:
+		extra_mats[key + "~"] = extra_mats[key] if extra_mats.has(key) else MATS[key]
+	return key + "~"
 
 
 ## 盒子：按范围给（x0..x1, y0..y1, z0..z1）
@@ -620,9 +683,21 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	_foliage.append([holder, mat, kind])
 
 
+## 树冠里实心的芯。顶点色、UV 都写上，和叶片同一个格式：append_from 一张没有这两样的网格，后头的叶片就丢了 UV
+func _core(st: SurfaceTool, r: Vector3, xf: Transform3D, seg: int, rings: int) -> void:
+	var a := Kit.ellipsoid(r, seg, rings).surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	for i in v.size():
+		st.set_color(Color.WHITE)
+		st.set_normal(xf.basis * n[i])
+		st.set_uv(Vector2.ZERO)
+		st.add_vertex(xf * v[i])
+
+
 ## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
 func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) -> void:
-	st.append_from(Kit.ellipsoid(r * 0.86, 10, 7), 0, Transform3D(Basis(), c))
+	_core(st, r * 0.86, Transform3D(Basis(), c), 10, 7)
 	for i in cards:
 		# 撒在朝镜头的大半个球面上
 		var v := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.9, 1.0), _rng.randf_range(-0.25, 1.0))

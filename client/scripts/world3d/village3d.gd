@@ -34,6 +34,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_creek(24.0, 30.0)
 	_threshing(30.0, 36.5)
 	_hills_bg()
+	_props()
 	_commit(self)
 	_trees()
 	_crops_and_sunflowers()
@@ -42,6 +43,17 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_creek_water()
 	set_look(look)
 	set_season(season)
+
+
+## Blender 做的街上小件（set3d.prop）
+func _props() -> void:
+	prop("bicycle", Vector3(4.6, 0, -1.2))
+	prop("trike", Vector3(31.6, 0, -1.3))
+	prop("cat_sleep", Vector3(9.4, 0, -0.8), 0.2)
+	prop("stool", Vector3(8.4, 0, -0.8))
+	prop("bucket_mop", Vector3(12.4, 0, -1.2))
+	prop("pots_row", Vector3(13.4, 0, -1.1), 0.0, 1.1)
+	prop("crates", Vector3(34.4, 0, -1.2))
 
 
 func _materials() -> void:

@@ -551,7 +551,7 @@ func _willows() -> void:
 					ln = minf(ln, maxf(0.5, q.y - 2.6))
 				var r := _rng.randf_range(0.32, 0.48)
 				var tilt := Basis(Vector3.BACK, _rng.randf_range(-0.25, 0.25)) * Basis(Vector3.UP, _rng.randf() * TAU)
-				st.append_from(Kit.ellipsoid(Vector3(r, 0.34, r), 6, 4), 0, Transform3D(tilt, q))
+				_core(st, Vector3(r, 0.34, r), Transform3D(tilt, q), 6, 4)
 				for side in [-1, 0, 1]:
 					var spread := Vector3(side * 0.18, 0, sin(q.x * 6.0 + side) * 0.22)
 					var len_k := 0.8 + sin(q.z * 7.0 + side * 3.6) * 0.22

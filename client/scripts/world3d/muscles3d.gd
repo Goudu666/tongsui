@@ -282,7 +282,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	var pout := maxf(_puff, smoothstep(0.55, 0.95, knit) * smoothstep(0.2, 0.5, sad) * 0.8)
 	pout = maxf(pout, 0.85 * sad * (1.0 - smoothstep(0.05, 0.25, open)))       # 难过是抿成往下弯的一条短线；嘴角往下硬拉会露一排牙
 	var talk := (1.0 - laugh) * (1.0 - pout)
-	out.browInnerUp = clampf(float(a.au1) * 1.15 + 0.5 * sad + 0.25 * joy - 0.4 * knit + hum, 0.0, 1.0)
+	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + 0.5 * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + hum, 0.0, 1.0)
 	out.jawOpen = clampf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.0, 1.0)
 	out.mouthTri = clampf(_said.z * talk * 0.9, 0.0, 1.0)
 	out.mouthFunnel = clampf(_said.y * open * 1.2 * talk, 0.0, 1.0)
@@ -297,8 +297,8 @@ func _write_flat(look: Vector2, blink: float) -> void:
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + 1.5 * _lean * side
 		var cross := maxf(0.0, -_smirk * side)                                   # 嘴挑左边，眉抬右边
-		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g + 0.30 * joy + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
-		out["browDown" + s] = clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy), 0.0, 1.0)      # 笑着压眉就成了反派
+		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g * (1.0 - 0.45 * clampf(joy, 0.0, 1.0)) + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
+		out["browDown" + s] = clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy), 0.0, 1.0)      # 笑着压眉、只挑眉梢，都成了反派
 		var tight := clampf(float(a.au7) * 0.8 + 0.35 * float(a.au6), 0.0, 1.0) * (1.0 - blink)
 		out["eyeHappy" + s] = arc
 		out["eyeBlink" + s] = maxf(blink, droop * (1.0 - blink)) * (1.0 - arc)

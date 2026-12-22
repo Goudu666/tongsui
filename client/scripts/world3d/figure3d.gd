@@ -84,7 +84,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		if role == "qing":
-			muscles.calm = {"childhood": 0.2, "old": 0.25}.get(stage, 0.5)
+			muscles.calm = {"childhood": 0.2, "middle": 0.0, "old": 0.0}.get(stage, 0.5)      # 中年往后眉是平的，再松就成了愁眉
 			muscles.bow = {"childhood": 0.25, "teen": 0.5, "young": 0.8, "middle": 0.25}.get(stage, 0.0)
 			muscles.perk = 0.35 if stage == "old" else 0.0
 			muscles.hoist = 0.2

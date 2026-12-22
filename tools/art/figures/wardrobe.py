@@ -1592,7 +1592,7 @@ def girl_old(body, arms="top", stick=True):
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(cuff(S, .93, 1.0, .004), .8, axis=0), True, "trim", (3, 8)))
         return out + (hairstick(s, -.16) if stick else [])
-    puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, cap=.26, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
+    puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, cap=.26 if arms == "top" else .12, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
     return _suit(body, True, dict(TROUSERS, shoes="cloth"), dict(hem=.05, dip=.040, ease=lerp([0, 1], [.004, .008])), puff, None, None, ("inner",), more, {} if arms == "top" else dict(sleeve_l=[(arms, 0, 1, 0, 1)], sleeve_r=[(arms, 0, 1, 0, 1)]))
 
 
@@ -1986,15 +1986,19 @@ def childish(b):
 def cardigan(body):
     """遛弯的老头：对襟毛衣扣着，V 领里翻出衬衫领，深裤，布鞋。"""
     def more(s, C, K, SL, SR):
-        X = np.roll(K, K.shape[1] // 2, axis=1)
-        c, _, _ = turn(X, D.Hull([shell(K, True)]), .055, wide=.02, stand=.018, fall=.030, tip=.054, gorge=.97, notch=.004, soft=True)
-        out = [piece("shirtcollar", c, False, "inner", (2, 4), relief=edge_relief)]
+        x = K.reshape(-1, 3)  # 领子铺在开衫外头：里衣被开衫盖住的地方先抬到开衫面上，再照着抹平的这一层翻
+        f, n = D.Hull([shell(C, False)]).near(x)
+        d = f - x
+        up = (d * n).sum(1)
+        flat = np.linalg.norm(d - n * up[:, None], axis=1)
+        X = K + gaussian_filter((np.clip(up + .002, 0, .05) * (flat < .006)).reshape(K.shape[:2]), 3.0, mode=("nearest", "wrap"))[..., None] * Cloth(K, True).N
+        out = shirt_collar(X, s.H / 1.74, .032, .056)
         for i, u in enumerate((.006, .994)):
             out.append(piece("placket_%d" % i, ribbon(C, False, [(u, .004), (u, .985)], .026, .0034, n=140), False, "trim", (3, 1), flip=False, relief=lambda s, r, W, H: .0010 * bump((s / .0050) % 1 - .5, .5)))
         return out
     knit = knit_relief(.055)
     return _suit(body, False, dict(TROUSERS, shoes="cloth"), dict(hem=.05, dip=.030, ease=lerp([0, 1], [.004, .008])),
-                 dict(stuff="knit", hem=-.050, open=.3, relief=knit, arm=knit, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .022, .032, .038, .026]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .017, .018, .012])),
+                 dict(stuff="knit", hem=-.050, open=.3, lip=True, cap=.14, relief=knit, arm=knit, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .022, .032, .038, .026]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .017, .018, .012])),
                  dict(low=.42, neck=30, lapel=False), None, ("inner",), more)
 
 
@@ -2003,7 +2007,7 @@ def aunt(body):
     cover = [("extra", .60, .985, 0, 1)]
     rel = lambda s, r, W, H: stitch(np.minimum(s, W - s) - .010, r) + stitch(H - r - .020, s) + sum(button(s, r, .010, y, .0075) for y in (.10, .20, .30, .40, .50))
     return _suit(body, True, dict(TROUSERS, shoes="cloth"), dict(hem=.05, dip=.035, ease=lerp([0, 1], [.004, .008])),
-                 dict(stuff="crepe", hem=-.030, open=.3, relief=rel, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .010, .022, .026, .022, .020]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .013, .020, .022, .018])),
+                 dict(stuff="crepe", hem=-.030, open=.3, lip=True, cap=.12, relief=rel, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .010, .022, .026, .022, .020]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .013, .020, .022, .018])),
                  dict(low=.05, neck=12, lapel=False), dict(wide=.02, stand=.018, fall=.036, tip=.048, gorge=.97, notch=.003, soft=True), ("inner",), None, dict(sleeve_l=cover, sleeve_r=cover))
 
 

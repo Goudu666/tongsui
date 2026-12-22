@@ -275,6 +275,10 @@ func _live_sad(_p: Dictionary, _t: float, _dir: int) -> void:
 
 
 func _live_shy(p: Dictionary, t: float, dir: int) -> void:
+	# 脸别开了，眼睛还是忍不住溜回去瞟一眼
+	var peek := smoothstep(0.95, 1.02, t) * (1.0 - smoothstep(1.45, 1.55, t))
+	p.look = (p.look as Vector2).lerp(Vector2(0.75 * dir, 0.05), peek)
+	f._add(p, "head", Vector3(0, 0.05 * dir * peek, 0))
 	var n := _side("r", dir)
 	if f.role == "qing" and p.has("ik_at_" + n):
 		p["ik_at_" + n] += Vector3(0, 0.008 * f.height * sin(t * 13.0) * smoothstep(0.35, 0.5, t), 0)   # 搓后脖颈
@@ -408,7 +412,7 @@ func _qing_ha_in() -> Dictionary:
 
 func _qing_ha() -> Dictionary:
 	return _from("slouch", {
-		"spine": Vector3(0.02, 0.04, 0.08), "chest": Vector3(0.22, 0.00, 0.08), "neck": Vector3(0.06, 0.02, 0.04), "head": Vector3(0.06, 0.06, 0.13),
+		"spine": Vector3(0.02, 0.04, 0.08), "chest": Vector3(0.22, 0.00, 0.08), "neck": Vector3(0.05, -0.06, 0.04), "head": Vector3(0.03, -0.10, 0.13),
 		"cl_r": Vector3(0, -0.14, 0.14), "arm_r": {"on": "head", "at": Vector3(0.22, -1.02, 1.42), "fd": Vector3(-0.66, 0.74, 0.0), "pn": Vector3(-0.15, 0.1, -1.0), "pl": Vector3(0.8, -1.0, 0.15), "point": "palm", "grip": "hold"},
 		"face": {"smile": 0.95, "open": 0.40, "happy": 0.95, "brow_up": 0.35}, "look": Vector2(0.05, -0.15)})
 
@@ -445,9 +449,9 @@ func _qing_shy_in() -> Dictionary:
 
 func _qing_shy() -> Dictionary:
 	return _from("slouch", {
-		"spine": Vector3(-0.07, 0.03, 0.10), "chest": Vector3(0.14, 0.02, 0.12), "neck": Vector3(0.10, 0.04, 0.06), "head": Vector3(0.12, 0.08, 0.13), "cl_l": Vector3(0, -0.06, 0.14), "cl_r": Vector3(0, 0.04, 0.22),
+		"spine": Vector3(-0.07, 0.03, 0.10), "chest": Vector3(0.12, -0.06, 0.12), "neck": Vector3(0.08, -0.12, 0.05), "head": Vector3(0.07, -0.24, 0.15), "cl_l": Vector3(0, -0.06, 0.14), "cl_r": Vector3(0, 0.04, 0.22),
 		"arm_r": {"on": "head", "at": Vector3(0.40, -0.55, -0.92), "fd": Vector3(-0.70, 0.40, -0.35), "pn": Vector3(-0.1, 0.0, 1.0), "pl": Vector3(1.0, 0.35, 0.35), "point": "palm", "grip": "drape"},
-		"face": {"smile": 0.55, "smirk": 0.4, "brow_up": 0.55, "brow_knit": 0.10, "flush": 1.0}, "look": Vector2(0.55, -0.20)})
+		"face": {"smile": 0.45, "smirk": 0.25, "brow_up": 1.0, "flush": 1.0}, "look": Vector2(-0.50, -0.10)})
 
 
 ## 说：朝着对方那只手从兜里掏出来，往两人中间一摊，手心朝上；远看也认得出是在说话

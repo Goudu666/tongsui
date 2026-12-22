@@ -27,6 +27,7 @@ var shapes: Array = []     ## [网格, {形态键名: 序号}]
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
+var _sent: Dictionary = {} ## 上回真写到网格上的
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
 var _happy := 0.0          ## 笑得眯成一条缝：几分
@@ -114,12 +115,15 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		_au[k] = lerpf(now, to, 1.0 - exp(-delta / (pace.x if to > now else pace.y)))
 	_happy = lerpf(_happy, clampf(float(p.get("happy", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.16))
 	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
-	for q: Array in shapes:
-		if not is_instance_valid(q[0]):
+	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
+	for n: String in out:
+		var v := float(out[n]) if absf(out[n]) > 0.012 else 0.0
+		if absf(v - float(_sent.get(n, -1.0))) < 0.004 and (v > 0.0 or float(_sent.get(n, -1.0)) == 0.0):
 			continue
-		for n: String in out:
-			if q[1].has(n):
-				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], out[n])
+		_sent[n] = v
+		for q: Array in shapes:
+			if is_instance_valid(q[0]) and q[1].has(n):
+				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v)
 
 
 func _write(look: Vector2, blink: float, puff: float) -> void:

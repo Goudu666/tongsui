@@ -1,5 +1,5 @@
 extends SceneTree
-## 第二套人物（docs/HUMANS.md）：默认不用；打开以后五个岁数都读得进来，头发、衣服、骨头都对得上，动一动不出错。
+## 第二套和第三套人物（docs/HUMANS.md、docs/CHARACTERS_ANIME.md）：默认不用；打开以后五个岁数都读得进来，头发、衣服、骨头都对得上，动一动不出错。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var bad := 0
 
@@ -39,13 +39,22 @@ func _initialize() -> void:
 		for stage: String in ["childhood", "teen", "young", "middle", "old"]:
 			var f := _build(role, stage)
 			var parts := _parts(f)
-			for k: String in ["head", "eyes", "lash", "mouth", "teeth", "skin", "hair", "cloth"]:
+			var anime := bool(Figure._model("%s_%s" % [role, stage]).meta.get("anime", false))
+			_need(anime or stage != "young", "%s 的青年该是日漫脸" % role)
+			var own := ["iris", "white", "line", "lash", "brow"] if anime else ["eyes", "lash", "teeth"]
+			for k: String in ["head", "mouth", "skin", "hair", "cloth"] + own:
 				_need(parts.has(k), "%s %s 少了 %s" % [role, stage, k])
 			var sk: Skeleton3D = f.find_children("*", "Skeleton3D", true, false)[0]
 			for k: String in ["head", "skin", "cloth"]:
 				var skin: Skin = parts[k].skin
 				for i in skin.get_bind_count():
 					_need(sk.find_bone(skin.get_bind_name(i)) >= 0, "%s 的 %s 认不到骨头 %s" % [role, k, skin.get_bind_name(i)])
+			if anime:
+				# 眼线、睫毛和脸各是一张网格：一起眨，一起笑，名字得对得上
+				for k: String in ["head", "line", "lash", "white"]:
+					_need(parts[k].find_blend_shape_by_name("eyeHappyLeft") >= 0, "%s %s 的 %s 不会笑眼" % [role, stage, k])
+				for k: String in ["mouthGrin", "mouthHe", "browInnerUp"]:
+					_need(not f.find_children("*", "MeshInstance3D", true, false).filter(func(mi: MeshInstance3D) -> bool: return mi.find_blend_shape_by_name(k) >= 0).is_empty(), "%s %s 没有 %s" % [role, stage, k])
 			_need(parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "%s %s 不会眨眼" % [role, stage])
 			for i in 30:
 				f.animate(0.05)

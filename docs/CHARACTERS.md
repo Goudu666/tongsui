@@ -1,6 +1,6 @@
 # 人物怎么捏：方法、取舍和坑
 
-画风的规矩在 [`ART_DIRECTION.md`](ART_DIRECTION.md)，这一篇讲头一套人物（日漫脸、描边）具体怎么做出来，第二套半写实的见 [`HUMANS.md`](HUMANS.md)；每一条专业做法对到哪个文件。
+画风的规矩在 [`ART_DIRECTION.md`](ART_DIRECTION.md)，这一篇讲头一套人物（日漫脸、描边）具体怎么做出来，第二套半写实的见 [`HUMANS.md`](HUMANS.md)，第三套日漫脸接写实身子的见 [`CHARACTERS_ANIME.md`](CHARACTERS_ANIME.md)；每一条专业做法对到哪个文件。
 
 ## 1. 一条命令重捏
 

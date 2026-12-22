@@ -128,6 +128,19 @@ static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> 
 	]
 
 
+## 两个人生下来住的图（born_ 标记）：搬过家的（大杂院拆了），卷首写的还是生的那一处。没有标记的按今天住的算
+static func born_in(life: Dictionary) -> Dictionary:
+	var out := {}
+	var persons: Variant = life.get("persons")
+	for r in ["qing", "mei"]:
+		out[r] = home_of(life.get("abode"), r)
+		var p: Variant = persons.get(r) if persons is Dictionary else null
+		for f in (p.get("flags", []) if p is Dictionary and p.get("flags") is Array else []):
+			if str(f).begins_with("born_"):
+				out[r] = str(f).trim_prefix("born_")
+	return out
+
+
 static func place_of(content: Dictionary, abode: Variant, role: String) -> String:
 	return str(tier_of(content, home_of(abode, role)).get("place", "河畔里"))
 

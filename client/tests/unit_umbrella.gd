@@ -65,8 +65,9 @@ func _run() -> void:
 	m.position.x = q.position.x - 0.8
 	stage._sync_umbrella(0.1)
 	q.emote = "wave"
-	q.animate(0.5)
-	check(q.umbrella_side == -1 and q.j.sh_l.rotation.z > 2.0, "另一只手照样能招手")
+	for i in 8:
+		q.animate(0.1)
+	check(q.umbrella_side == -1 and q._rel(q.j.hand_l).origin.y > q._rel(q.j.neck).origin.y, "另一只手照样能招手（手举过肩）")
 	q.loop = "carry"
 	stage._sync_umbrella(0.1)
 	check(q.umbrella_side == 0 and m.umbrella_side == 1, "青搬箱子，梅接过来")

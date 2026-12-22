@@ -1,0 +1,128 @@
+extends RefCounted
+## 接触点：做事的时候人该在哪儿、坐多高、桌面多高、棋盘在哪。
+##
+## 手和屁股落不落得到东西上，先要知道东西在哪。这张表记的是每张图里已经摆好的家具（世界坐标，米；地面 y = 0）。
+## stage3d._sync_actors 每帧拿「哪张图、站在哪、做什么」来问（at），把人从走路那条线领到座位上，
+## 再把高矮远近交给小人（figure3d.place），小人的手自己够过去（motion3d._hand）。
+## 表里没有的地方，小人自己带一张马扎、一张小桌（motion3d 的 own_*），总归不坐在空气上。
+##
+## 家具挪了要跟着改这里；client/tests/unit_contacts.gd 会拿真的场景量一遍，对不上就红。
+
+## 每一处：
+##   x      这处东西的中间；人离它 reach 米以内、做的是 loops 里的动作，就算在用它
+##   slots  座位 [x, z, 朝向（度，0 朝镜头，90 朝右）]，左边的在前；两个人各坐一个，一个人坐离自己近的
+##   seat   坐面高；没有就是站着做；own = 1 坐面底下没有现成的凳子，自己带一张
+##   table  桌面高；edge 桌沿离座位多远；board 棋盘、车轴这类手要去够的那一点
+const SPOTS := {
+	"street": [
+		{"x": 20.1, "reach": 1.3, "loops": ["chess"], "slots": [[19.42, -0.65, 82], [20.78, -0.65, -82]], "seat": 0.41, "table": 0.73, "edge": 0.28, "board": [20.1, 0.735, -0.62]},
+		{"x": 5.3, "reach": 1.2, "loops": ["cook"], "slots": [[5.72, -1.24, 4], [6.20, -1.24, -10]], "table": 0.93, "edge": 0.27},
+		{"x": 5.3, "reach": 1.4, "loops": ["eat"], "slots": [[6.30, -0.75, 74], [7.20, -0.75, -74]], "seat": 0.34, "table": 0.72, "edge": 0.17},
+		{"x": 10.8, "reach": 1.2, "loops": ["write"], "slots": [[11.40, -1.22, 6], [11.95, -1.22, -8]], "table": 0.86, "edge": 0.26},
+		{"x": 27.1, "reach": 1.0, "loops": ["fix"], "slots": [[26.98, -1.06, 14], [27.62, -1.10, -30]], "board": [27.14, 0.72, -0.62]},
+		{"x": 35.8, "reach": 1.2, "loops": ["sit", "read"], "slots": [[35.54, -1.30, 8], [36.06, -1.30, -8]], "seat": 0.47, "table": 0.80, "edge": 0.20},
+	],
+	"building": [
+		{"x": 5.2, "reach": 0.75, "loops": ["write", "read", "type"], "slots": [[4.62, -1.60, 12], [5.22, -1.60, 4]], "seat": 0.47, "own": [1, 1], "table": 0.775, "edge": 0.29},
+		{"x": 6.6, "reach": 0.6, "loops": ["write"], "slots": [[6.44, -1.30, 4], [6.80, -1.34, -8]], "seat": 0.40, "own": [1, 1], "table": 0.595, "edge": 0.27},
+		{"x": 8.0, "reach": 0.8, "loops": ["eat", "type"], "slots": [[7.70, -1.72, 12], [8.30, -1.72, -12]], "seat": 0.44, "own": [1, 1], "table": 0.735, "edge": 0.24},
+		{"x": 8.0, "reach": 0.8, "loops": ["cook"], "slots": [[7.70, -1.72, 12], [8.30, -1.72, -12]], "table": 0.735, "edge": 0.24},
+		{"x": 14.8, "reach": 0.8, "loops": ["write", "read"], "slots": [[14.80, -0.61, 14], [15.42, -0.61, -16]], "seat": 0.30, "own": [0, 1]},
+		{"x": 24.0, "reach": 0.8, "loops": ["eat", "type"], "slots": [[23.70, -1.72, 12], [24.30, -1.72, -12]], "seat": 0.42, "own": [1, 1], "table": 0.695, "edge": 0.24},
+		{"x": 24.0, "reach": 0.8, "loops": ["cook"], "slots": [[23.70, -1.72, 12], [24.30, -1.72, -12]], "table": 0.695, "edge": 0.24},
+		{"x": 25.4, "reach": 0.6, "loops": ["write"], "slots": [[25.24, -1.30, 4], [25.60, -1.34, -8]], "seat": 0.38, "own": [1, 1], "table": 0.555, "edge": 0.27},
+		{"x": 26.8, "reach": 0.75, "loops": ["write", "read", "type"], "slots": [[26.82, -1.60, -4], [27.44, -1.60, -12]], "seat": 0.43, "own": [1, 1], "table": 0.765, "edge": 0.29},
+	],
+	"hospital": [
+		{"x": 23.3, "reach": 0.9, "loops": ["sit", "eat", "busy"], "slots": [[22.52, -0.74, 46], [23.18, -0.79, 38]], "seat": 0.48, "own": [1, 0]},
+	],
+	"market": [
+		{"x": 3.3, "reach": 1.1, "loops": ["eat"], "slots": [[2.75, -1.00, 72], [3.85, -1.00, -72]], "seat": 0.34, "table": 0.72, "edge": 0.17},
+	],
+	"middle": [
+		{"x": 10.9, "reach": 0.9, "loops": ["write", "read"], "slots": [[10.60, -1.52, 4], [11.14, -1.52, -4]], "seat": 0.46, "table": 0.745, "edge": 0.28},
+	],
+	"primary": [
+		{"x": 15.3, "reach": 0.9, "loops": ["write", "read"], "slots": [[15.03, -1.66, 4], [15.57, -1.66, -4]], "seat": 0.58, "table": 0.875, "edge": 0.28},
+	],
+	"newhome": [
+		{"x": 5.1, "reach": 0.9, "loops": ["eat"], "slots": [[4.62, -1.92, 8], [5.58, -1.92, -8]], "seat": 0.47, "table": 0.77, "edge": 0.14},
+		{"x": 7.3, "reach": 0.8, "loops": ["read"], "slots": [[6.52, -1.30, 60], [7.28, -1.43, 68]], "seat": 0.50, "own": [1, 0]},
+		{"x": 9.0, "reach": 0.7, "loops": ["write"], "slots": [[8.36, -1.40, 56], [8.99, -1.52, 62]], "seat": 0.41, "own": [1, 0]},
+	],
+	"rental": [
+		{"x": 4.8, "reach": 0.9, "loops": ["eat"], "slots": [[4.54, -1.92, 8], [5.06, -1.92, -8]], "seat": 0.44, "table": 0.75, "edge": 0.13},
+		{"x": 7.0, "reach": 0.8, "loops": ["read"], "slots": [[6.30, -1.36, 60], [6.99, -1.49, 66]], "seat": 0.47, "own": [1, 0]},
+	],
+	"river": [
+		{"x": 20.0, "reach": 1.0, "loops": ["fish"], "slots": [[19.45, -0.62, 58], [20.55, -0.60, 58]], "seat": 0.32},
+	],
+	"away": [
+		{"x": 21.5, "reach": 1.6, "loops": ["eat"], "slots": [[21.90, -0.83, 16], [22.70, -0.83, -16]], "seat": 0.37},
+		{"x": 24.2, "reach": 1.0, "loops": ["talk", "sit"], "slots": [[23.86, -1.08, 40], [24.54, -1.08, -40]], "seat": 0.48},
+		{"x": 14.7, "reach": 1.0, "loops": ["write", "read"], "slots": [[14.36, -1.12, 16], [15.00, -1.12, -12]], "seat": 0.48},
+	],
+	"across": [
+		{"x": 34.4, "reach": 1.0, "loops": ["eat"], "slots": [[33.86, -0.98, 72], [34.94, -0.98, -72]], "seat": 0.48, "own": [1, 1]},
+	],
+	"seaside": [
+		{"x": 34.0, "reach": 1.0, "loops": ["eat"], "slots": [[33.15, -2.12, 74], [34.85, -2.12, -74]], "seat": 0.46, "table": 0.79, "edge": 0.24},
+	],
+}
+## 没有现成棋桌的地方下棋（楼下打牌、教孩子下棋）：两张马扎、中间一只倒扣的木箱当桌子
+const LOOSE_CHESS := {"seat": 0.38, "table": 0.56, "gap": 0.66, "z": -0.10}
+
+
+## 人在这儿做这件事，该到哪去。x：站的地方（米）；other_x、other_loop：对门站的地方、在做什么（不在跟前就给 INF）。
+## 返回空的 = 就站在原处做；有的话：at 座位（世界坐标，y 是地面）、place 交给小人的那一份
+static func at(scene: String, loop: String, x: float, other_x := INF, other_loop := "") -> Dictionary:
+	var pair := is_finite(other_x)
+	var together := pair and other_loop == loop
+	# 两个人一起做时各往两边让了半步，按两人中间算
+	var best := _find(scene, loop, x, (x + other_x) * 0.5 if together else x)
+	if best.is_empty():
+		return _loose_chess(x, other_x if together else INF) if loop == "chess" else {}
+	var slots: Array = best.slots
+	var k := 0
+	if pair and not together:
+		# 各做各的，可用的是同一张桌子：也得一人一边
+		var his := _find(scene, other_loop, other_x, other_x)
+		pair = not his.is_empty() and absf(float(his.slots[0][0]) - float(slots[0][0])) < 0.4
+	if pair:
+		k = 0 if x <= other_x else 1
+	elif absf(x - float(slots[1][0])) < absf(x - float(slots[0][0])):
+		k = 1
+	var c: Array = slots[k]
+	var place := {"yaw": deg_to_rad(float(c[2]))}
+	if best.has("seat"):
+		place.seat = best.seat
+		place.own = best.has("own") and int(best.own[k]) == 1
+	for key in ["table", "edge"]:
+		if best.has(key):
+			place[key] = best[key]
+	var pos := Vector3(float(c[0]), 0.0, float(c[1]))
+	if best.has("board"):
+		var b: Array = best.board
+		place.board = Vector3(b[0], b[1], b[2]) - pos
+	return {"at": pos, "place": place}
+
+
+static func _find(scene: String, loop: String, x: float, mid: float) -> Dictionary:
+	var best := {}
+	var near := INF
+	for s: Dictionary in SPOTS.get(scene, []):
+		var d := minf(absf(x - float(s.x)), absf(mid - float(s.x)))
+		if loop in s.loops and d <= float(s.reach) and d < near:
+			near = d
+			best = s
+	return best
+
+
+static func _loose_chess(x: float, other_x: float) -> Dictionary:
+	var c := LOOSE_CHESS
+	var mid := (x + other_x) * 0.5 if is_finite(other_x) else x + float(c.gap)
+	var side := -1.0 if x < mid else 1.0
+	var pos := Vector3(mid + side * float(c.gap), 0.0, float(c.z))
+	# 木箱只由左边那个人带着，不然两只叠在一起
+	return {"at": pos, "place": {"yaw": -side * deg_to_rad(80.0), "seat": c.seat, "own": true, "table": c.table, "edge": float(c.gap) - 0.26,
+		"board": Vector3(-side * float(c.gap), float(c.table) + 0.012, 0.03), "crate": side < 0.0}}

@@ -13,6 +13,7 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
@@ -574,7 +575,6 @@ func _process(delta: float) -> void:
 		return
 	_sync_camera()
 	_sync_actors(delta)
-	_bakes_left = LITE_BAKES_PER_FRAME
 	_sync_folks()
 	if set3d.has_method("tick"):
 		set3d.tick(delta, cam.global_position.x)
@@ -656,6 +656,7 @@ func _sync_actors(delta: float) -> void:
 		f.visible = a.visible
 		f.position = to3d(a.position, 0.0 if r == world.my_role else -0.08)
 		f.walking = a.walking
+		f.heading = INF
 		f.phase = fmod(a._phase / 8.0, 1.0)
 		f.dir = -1 if a._dir == 3 else 1
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -667,6 +668,7 @@ func _sync_actors(delta: float) -> void:
 			f.emote_t = 0.0
 		f.emote = a._emote
 		f.asleep = a.asleep
+		_take_seat(r, a, f, delta)
 		var look_p := 0.0
 		if not a.walking and lp == "" and not a.asleep and a.visible:
 			var other_r := "mei" if r == "qing" else "qing"
@@ -679,8 +681,53 @@ func _sync_actors(delta: float) -> void:
 		f.look_partner = look_p
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
+	var q: Node3D = figures.get("qing")
+	var m: Node3D = figures.get("mei")
+	if q != null and m != null:
+		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
+		q.mate = m.position if near else Vector3.INF
+		m.mate = q.position if near else Vector3.INF
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
+## 2D 那边的站位不动，只挪 3D 小人，所以联机、存档、名字牌都不受影响
+const SEAT_WALK := 1.9   ## 走去座位多快（米/秒）
+var _off: Dictionary = {}   ## role -> 这会儿离走路那条线多远
+
+func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
+	var line := f.position
+	var want := Vector3.ZERO
+	var place := {}
+	if a.visible and not a.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+		var other_x := INF
+		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
+		var his := ""
+		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
+			other_x = o.position.x / 100.0
+			his = str(o._loop)
+		var got := Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		if not got.is_empty():
+			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
+			place = got.place
+	var off: Vector3 = _off.get(r, Vector3.ZERO)
+	var gone := off.distance_to(want)
+	if delta <= 0.0 or gone > 3.0:
+		off = want
+	elif gone > 0.001:
+		var to := off.move_toward(want, delta * SEAT_WALK * (1.5 if a.walking else 1.0))
+		if not a.walking and gone > 0.10:
+			# 还没走到：迈步，脸朝着座位；到了再坐
+			var d := want - off
+			f.walking = true
+			f.heading = atan2(d.x, d.z)
+			f.phase = fmod(float(f.get_meta("seat_phase", 0.0)) + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
+			f.set_meta("seat_phase", f.phase)
+		off = to
+	_off[r] = off
+	f.place = place
+	f.position = line + off
 
 
 func _stow_umbrella() -> void:
@@ -761,13 +808,6 @@ func _sync_folks() -> void:
 	var street = world.street
 	if street == null:
 		return
-	var mains: Array = []
-	for r in figures:
-		var mf: Node3D = figures[r]
-		if is_instance_valid(mf) and mf.visible:
-			mains.append(mf.position.x)
-	if mains.is_empty():
-		mains.append(cam.position.x)
 	var shadow := _shadow_dir()
 	var live := {}
 	var nodes: Array = []
@@ -782,21 +822,12 @@ func _sync_folks() -> void:
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
-			var lk := _folk_look(n)
-			var st := "young"
+			var kind := ""
 			if "speed" in n:
 				var kinds: Array = street._index.get("walkers", [])
-				var kind := str(kinds[n._row]) if n._row < kinds.size() else ""
-				if kind == "kid":
-					st = "childhood"
-					lk["height"] = 1.15
-					lk["head"] = 0.15
-				elif kind.contains("old") or bool(lk.get("old", false)):
-					st = "old"
-					lk["hair"] = "boy_old" if not lk.girl else "bun_grey"
-					lk.erase("hair_col")
-			if st == "young" and bool(lk.get("old", false)):
-				st = "old"  # 摆摊、坐着的老街坊：脸也是老人的（眼睛细、眼尾有纹）
+				kind = str(kinds[n._row]) if n._row < kinds.size() else ""
+			var lk := _folk_look(n, kind)
+			var st := str(lk.stage)
 			f.build("folk", st, lk)
 			f.set_meta("work", "busy")
 			folk_figs[n] = f
@@ -826,71 +857,34 @@ func _sync_folks() -> void:
 		if f.loop != want:
 			f.loop_t = 0.0
 		f.loop = want
-		_folk_lod(f, n.visible, mains, shadow)
+		_folk_cull(f, n.visible, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):
 			folk_figs[n].queue_free()
 			folk_figs.erase(n)
 
 
-## 人多的镜头（校门口、楼道、街上）大半的开销在小人身上：一个手办二十来节、每节一圈描边、再进一遍阴影图。
-## 街坊、路人照远近分三档（主角不动）：
-##   跟主角隔得近（LOD_NEAR 以内）：手办原样；
-##   离主角远（过了 LOD_FAR；中间那一截保持原样，不在人跟前来回换）、或者人在镜头外只有影子落进来：低模（figure3d.set_lite，
-##     还是那些网格和勾线，并成几块，只丢了布的细织纹和下摆缝线，远处看不出来）；
-##   出了镜头、影子也落不进镜头：整个藏起来，不进阴影图、不摆姿势。
-## folk_lod 关掉就全是手办（性能探针对比用）。
+## 街坊、路人出了镜头、影子也落不进来：整个藏起来，不进阴影图、不摆姿势。
+## 远近的面数不用管：一个人只有三四张网格，导入时自带低模，引擎按屏幕大小自己换。
+## folk_lod 关掉就谁都不藏（性能探针对比用）。
 var folk_lod := true
-## 头一回换低模要现并一次（约 0.8 个人偶的搭建时间，在主线程上）：一帧最多并这么多个，轮不上的先照旧用全模，
-## 不然一进图、一群路人进画面，几个人同一帧一起并，手机上卡一下
-const LITE_BAKES_PER_FRAME := 1
-var _bakes_left := LITE_BAKES_PER_FRAME
-const LOD_NEAR := 2.5   ## 米（默认镜头一米一百六十像素：两米半是小半个屏幕）
-const LOD_FAR := 3.5
 const CULL_PAD := 0.9   ## 镜头框外再留这么宽（米）才算出了镜头：半个身子、伸出去的胳膊还在框里
 
 
-func _folk_lod(f: Node3D, shown: bool, mains: Array, shadow: Vector2) -> void:
-	if not folk_lod:
-		if f.lite:
-			f.set_lite(false)
-		f.visible = shown
-		f.set_process(true)
-		return
-	var x := f.position.x
-	var fr := _frame_x(f.position.z)
-	var on_screen := x > fr.x - CULL_PAD and x < fr.y + CULL_PAD
-	var reach := on_screen
-	if not reach and shadow != Vector2.ZERO:
-		# 影子从脚底拖到影子尖：这一截落没落进镜头（影子往后墙那边去，那儿镜头框更宽，按影子尖的深度量）
-		var h: float = f.height * f.scale.y + 0.15
-		var tip := x + shadow.x * h
-		var fb := _frame_x(f.position.z + shadow.y * h)
-		reach = maxf(x, tip) > fb.x - CULL_PAD and minf(x, tip) < fb.y + CULL_PAD
-	shown = shown and reach
+func _folk_cull(f: Node3D, shown: bool, shadow: Vector2) -> void:
+	if folk_lod and shown:
+		var x := f.position.x
+		var fr := _frame_x(f.position.z)
+		var reach := x > fr.x - CULL_PAD and x < fr.y + CULL_PAD
+		if not reach and shadow != Vector2.ZERO:
+			# 影子从脚底拖到影子尖：这一截落没落进镜头（影子往后墙那边去，那儿镜头框更宽，按影子尖的深度量）
+			var h: float = f.height * f.scale.y + 0.15
+			var tip := x + shadow.x * h
+			var fb := _frame_x(f.position.z + shadow.y * h)
+			reach = maxf(x, tip) > fb.x - CULL_PAD and minf(x, tip) < fb.y + CULL_PAD
+		shown = reach
 	f.visible = shown
-	f.set_process(shown)  # 藏着的不摆姿势；再露面前姿势还是走之前的，几帧就追上（那时还在框外）
-	if not shown:
-		return
-	var near := INF
-	for mx in mains:
-		near = minf(near, absf(x - float(mx)))
-	if not on_screen:
-		if not f.lite:
-			_to_lite(f)  # 只有影子在镜头里：低模的影子和手办一模一样
-	elif f.lite and near < LOD_NEAR:
-		f.set_lite(false)
-	elif not f.lite and near > LOD_FAR:
-		_to_lite(f)
-
-
-## 换低模：并过的直接换；没并过的这一帧还有名额才并，没名额就下帧再说（先照旧全模）
-func _to_lite(f: Node3D) -> void:
-	if not f.lite_ready():
-		if _bakes_left <= 0:
-			return
-		_bakes_left -= 1
-	f.set_lite(true)
+	f.set_process(shown or not folk_lod)  # 藏着的不摆姿势；再露面前姿势还是走之前的，几帧就追上（那时还在框外）
 
 
 ## 镜头框在 Z = z 那个面上的左右边（世界 x，米）
@@ -911,33 +905,50 @@ func _shadow_dir() -> Vector2:
 	return v.limit_length(6.0)
 
 
-## 街坊长什么样：按 id 挑一套（衣服颜色、身高、胖瘦、发型）；行当决定手上干什么
-func _folk_look(n: Node) -> Dictionary:
+## 街坊的身段：哪位穿什么。没写到的（和路人）按 id 随便挑一套
+const FOLK_KIND := {
+	"piano_teacher": "woman", "bath_uncle": "uncle", "site_worker": "worker", "greeter": "woman", "clerk": "woman", "guard_office": "worker",
+	"dorm_ayi": "aunt", "stall_owner": "aunt", "coworker": "man", "postal": "worker", "er_nainai": "granny", "coal": "worker", "junk": "worker", "silou": "grandpa",
+	"nurse": "woman", "porter": "worker", "queue_old": "granny", "soy_seller": "aunt", "veg_seller": "aunt", "wholesale_boss": "man", "scrap_buyer": "worker",
+	"shed_ayi": "aunt", "stationery": "aunt", "dean": "man", "property": "man", "next_door": "woman", "dog_walker": "uncle", "conductor": "grandpa", "writer": "grandpa",
+	"stroller": "granny", "kite_old": "grandpa", "guard": "worker", "teacher": "woman", "grandparents": "grandpa", "landlord": "aunt", "neighbor_rent": "man",
+	"yam": "aunt", "photog": "man", "runner": "man", "shell_seller": "aunt", "lifeguard": "uncle", "angler": "grandpa", "inn_clerk": "woman",
+	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
+}
+## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
+const FOLK_LOOK := {
+	"man": ["middle", 1.70, ["#5A6478", "#6B5A4C", "#4E5B55", "#746C5E", "#4A4657"], ["#3B3C46", "#4A4440", "#34405A"]],
+	"worker": ["middle", 1.70, ["#3F5876", "#4F5B4A", "#5B5F69"], ["#38465C", "#3D4438", "#3B3C46"]],
+	"uncle": ["old", 1.66, ["#EFE9DC", "#D8D3C6"], ["#4F5B52", "#46506A", "#6B5A4C"]],
+	"woman": ["young", 1.60, ["#B9A78C", "#8C9AA8", "#C7B7B0", "#94876F", "#7E7390"], ["#4A4356", "#3B3C46", "#5A4A44"]],
+	"aunt": ["middle", 1.58, ["#7C6A84", "#6E7F8E", "#8E6E5E", "#6C7A66"], ["#3E3B48", "#3A3A3E"]],
+	"granny": ["old", 1.50, ["#5E4C5E", "#5A5648", "#46505E"], ["#34323C", "#3A3630"]],
+	"grandpa": ["old", 1.60, ["#75684F", "#5B6470", "#5E5550"], ["#3C3D46", "#43403C"]],
+	"boy": ["childhood", 1.15, ["#C9A15A", "#7F93A6", "#A9805E"], ["#4B5666", "#5A5248"]],
+	"girl": ["childhood", 1.12, ["#D8CDB6", "#B7A3B0", "#C9A15A"], ["#6E7F8E", "#7A6A5E"]],
+}
+
+
+## 街坊长什么样：按 id 挑身段和一套颜色；同一个人每回来都一样
+func _folk_look(n: Node, walker := "") -> Dictionary:
 	var id := str(n.get("id")) if "id" in n else str(n.get_instance_id())
-	var h := hash(id)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = h
-	var tops := ["#5A6B7D", "#8C5A44", "#3F5E52", "#B9A27A", "#6E4E66", "#2F3E55", "#C8B79A", "#7A7F5A", "#4B4A55"]
-	var bottoms := ["#2F3340", "#4A4038", "#3C4A5C", "#5A5248", "#262A33"]
-	var girl := rng.randf() < 0.45
-	var old := rng.randf() < 0.3
-	var lk := {
-		"top": tops[rng.randi() % tops.size()], "bottom": bottoms[rng.randi() % bottoms.size()],
-		"sleeve": 1.0 if rng.randf() < 0.7 else 0.5, "legs": 1.0,
-		"shoes": ["#2B2724", "#4A3328", "#5B5E63"][rng.randi() % 3], "shoe2": "#1E1B19",
-		"height": rng.randf_range(1.55, 1.78) - (0.08 if girl else 0.0) - (0.05 if old else 0.0),
-		"head": 0.132, "build": rng.randf_range(0.95, 1.12), "girl": girl, "old": old,
-		"hair": (["bun_grey", "bob"] if old else ["bob", "bun", "ponytail"])[rng.randi() % 2] if girl else (["boy_old", "boy_short"][0 if old else 1]),
-		# 日漫的肤色：浅、偏暖，人和人之间差一点
-		"skin": Color(1.0, 0.88, 0.8).lerp(Color(0.93, 0.76, 0.64), rng.randf()).to_html(),
+	rng.seed = hash(id)
+	var kind := str(FOLK_KIND.get(id, ""))
+	if walker == "kid":
+		kind = ["boy", "girl"][rng.randi() % 2]
+	elif walker.contains("old"):
+		kind = ["granny", "grandpa"][rng.randi() % 2]
+	elif kind == "":
+		kind = ["man", "woman", "man", "aunt", "worker", "woman", "uncle", "granny", "grandpa"][rng.randi() % 9]
+	var row: Array = FOLK_LOOK[kind]
+	var top := str(row[2][rng.randi() % row[2].size()])
+	return {
+		"model": "folk_" + kind, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
+		"height": float(row[1]) * rng.randf_range(0.965, 1.035),
+		"pal": {"top": top, "trim": "#" + Color(top).darkened(0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]},
+		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}
-	if old and not girl:
-		lk["hair"] = "boy_old"
-	if not old:
-		# 头发：黑、深棕、栗色几种
-		var hairs := ["#2A2328", "#3B2A26", "#4A3428", "#24232E", "#5A3B2C"]
-		lk["hair_col"] = hairs[rng.randi() % hairs.size()]
-	return lk
 
 
 ## 截图、对比用：画面里有没有 3D

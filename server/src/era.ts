@@ -28,6 +28,10 @@ interface EraHit {
   money: number;
   /** 积蓄乘这个数（1 = 不动） */
   savings: number;
+  /** 搬家：从今天起住这张图（birth.ts → birthMove） */
+  move?: string;
+  /** 搬过去正好和 TA 门对门：本人那句（self）、TA 看到的那句（other），{ta} 是对方的名字 */
+  door?: { self: string; other: string };
 }
 
 interface EraEvent {
@@ -184,7 +188,13 @@ function eraApply(s: LifeState, c: Content, ev: EraEvent, quiet: boolean): EraLo
     lifeAddFlags(p, h.flags);
     if (h.savings !== 1) p.money = Math.round(p.money * h.savings * 10) / 10;
     if (h.money) p.money = Math.max(0, Math.round((p.money + h.money) * 10) / 10);
-    info.hits[ROLES[i]] = h.text;
+    if (!h.move || !h.door || !birthMove(s, ROLES[i], h.move)) {
+      if (!info.hits[ROLES[i]]) info.hits[ROLES[i]] = h.text;
+      continue;
+    }
+    var ta = lifeOther(ROLES[i]);
+    info.hits[ROLES[i]] = h.door.self.split("{ta}").join(s.persons![ta].name);
+    if (s.persons![ta].alive) info.hits[ta] = h.door.other.split("{ta}").join(p.name);
   }
   return info;
 }
@@ -236,6 +246,7 @@ function eraTick(s: LifeState, c: Content, out: LogEntry[]) {
     var info = eraApply(s, c, due[i], false);
     var e = lifeEntry(s, "era", info.title + "。" + info.text);
     e.era = info;
+    if (birthNextDoor(s)) birthMeet(s, e); // 搬成了对门，还不认识的从此认识
     out.push(e);
     s.log.push(e);
   }

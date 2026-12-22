@@ -177,8 +177,8 @@ func _roll(birth := false) -> void:
 	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
 		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
 		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
-	main.life.rolls.qing["home"] = {"tier": 1, "rank": "四等", "name": "清贫", "place": "筒子楼", "map": "tongzi", "line": "一条楼道住十几家，做饭在门口，水房在尽头。"}
-	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "小洋楼", "map": "villa", "line": "院里有树，屋里有钢琴，出门有车接。"}
+	main.life.rolls.qing["home"] = {"tier": 0, "rank": "末等", "name": "赤贫", "place": "大杂院", "map": "yard", "line": "一间小房住一家人，下雨天拿盆接水。"}
+	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "小洋楼", "map": "villa", "line": "三层小楼带花园，做饭的阿姨先叫你吃。"}
 	main.roll.show_roll()
 	await _wait(0.5)
 	while main.fx.is_busy():

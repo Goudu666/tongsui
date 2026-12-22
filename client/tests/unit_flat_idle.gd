@@ -92,6 +92,17 @@ func _run() -> void:
 	_go(w, "street")
 	await process_frame
 	check(w.stage3d.active() and _total(_held(w)) == 0, "下楼到街上（3D）还是不读 2D 的贴图 %s" % str(_held(w)))
+	# 挥着手又挥一遍：3D 的人也从头挥，不接着上一遍的尾巴
+	var me: Node2D = w.actors.values()[0]
+	var fig: Node3D = w.stage3d.figures[w.actors.keys()[0]]
+	me.play_emote("wave")
+	w.stage3d._sync_actors(0.0)
+	fig.emote_t = 1.0
+	w.stage3d._sync_actors(0.0)
+	check(fig.emote_t == 1.0, "没有新的一出，不该从头来")
+	me.play_emote("wave")
+	w.stage3d._sync_actors(0.0)
+	check(fig.emote_t == 0.0 and fig.emote == "wave", "同一个动作再来一遍，没从头演")
 	check(not w.street._people.is_empty(), "街坊照旧在（身子由 3D 演，这里只是不读图集）")
 	for f in w.street._people:
 		check(f._sprite.vframes == (w.street._index.scenes.street as Array).size(), "街坊的图集行数照 index.json")

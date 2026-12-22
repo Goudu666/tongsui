@@ -180,6 +180,7 @@ var _loop := ""          ## 现在演的是哪一套（ACT_LOOP 里的名字，�
 var _loop_t := 0.0
 var _emote := ""         ## 正在演的情绪动作（EMOTE_CELL）
 var _emote_left := 0.0
+var emote_n := 0      ## 演过几出了：同一个动作接着再来一遍，也得从头演（stage3d.gd 看这个数）
 var _bubbles: Array = [] ## [{kind, t, life}]，最多两个，后来的顶掉先来的
 var _bubble_wait := 0.0  ## 下一个"做事气泡"还要等多久
 var _idle_wait := 4.0    ## 下一个"闲着气泡"还要等多久
@@ -361,6 +362,7 @@ func play_emote(name: String, secs := 1.3) -> void:
 		return
 	_emote = name
 	_emote_left = secs
+	emote_n += 1
 	_idle = 0.0
 
 

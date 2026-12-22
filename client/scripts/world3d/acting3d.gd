@@ -466,7 +466,8 @@ func _rhythm_face(p: Dictionary, t: float, on: float) -> void:
 	if f.role == "qing":
 		p.smirk = float(p.get("smirk", 0.0)) + 0.22
 		p.smile = lerpf(float(p.smile), 0.30, 0.5)
-		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.42 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
+		var flat: bool = f.muscles != null and f.stage in ["middle", "old"]   # 中年往后眉画平了，再抬就是一脸愁
+		p.brow_up = maxf(float(p.get("brow_up", 0.0)), 0.04 if flat else 0.42 + 0.12 * on)   # 他的眉毛生得压眼，不抬一点看着像在生气
 		p.brow_knit = float(p.get("brow_knit", 0.0)) * 0.3
 	else:
 		p.smile = clampf(float(p.smile) + 0.15 + 0.15 * on, 0.0, 1.0)

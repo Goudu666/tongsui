@@ -32,7 +32,7 @@ func _qing_slouch() -> Dictionary:
 ## 书包带从左肩斜到右胯，左手就攥在胸口那一段
 func _strap() -> Dictionary:
 	var hip: float = f._spec.hip_half
-	return {"on": "chest", "at": Vector3(hip * -0.02, 0.016 * f.height, hip * 0.98), "fd": Vector3(-0.55, 0.80, 0.05), "pn": Vector3(-0.35, -0.2, -0.95), "pl": Vector3(0.8, -1.0, 0.1), "point": "grip", "grip": "fist"}
+	return {"on": "chest", "at": Vector3(hip * -0.17, 0.022 * f.height, hip * 0.98), "fd": Vector3(-0.55, 0.80, 0.05), "pn": Vector3(-0.35, -0.2, -0.95), "pl": Vector3(0.8, -1.0, 0.1), "point": "grip", "grip": "fist"}
 
 
 ## 待机头一段：抬起胳膊，拿袖子横着抹一把鼻子

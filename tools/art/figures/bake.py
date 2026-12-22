@@ -61,7 +61,7 @@ def occlude(pieces, body, far=.16, skip=2):
     for sleeve in (False, True):
         V, F, base = [np.asarray(body["v"], float)], [T[arm[T].any(1) == sleeve]], len(body["v"])
         for p in pieces:
-            if p["name"].startswith("sleeve") != sleeve:
+            if p["name"].startswith("sleeve") != sleeve or p["name"].startswith("shoesock"):  # 袜子里那只脚和袜筒是插在一起的，算进去脚腕就黑一圈
                 continue
             nv, nu = p["X"].shape[:2]
             q = D.quads(nv, nu, p["close"]) + base
@@ -85,7 +85,10 @@ def occlude(pieces, body, far=.16, skip=2):
                 if h[0] is not None:
                     hit[i] += 1 - .7 * h[3] / far
         a = (1 - hit / len(S)).reshape(X.shape[:2])
-        p["ao"] = gaussian_filter(a, .7, mode=("nearest", "wrap" if p["close"] else "nearest"))
+        md = ("nearest", "wrap" if p["close"] else "nearest")
+        w = (a > .15).astype(float)  # 埋在别的布底下的点是全黑的，和露着的点一插值，衣摆底下就是一块锯齿状的黑：埋着的按旁边露着的算，暗一点就够
+        near = gaussian_filter(a * w, 2.0, mode=md) / np.maximum(gaussian_filter(w, 2.0, mode=md), 1e-3)
+        p["ao"] = gaussian_filter(np.where(w > 0, a, near * .72), .9, mode=md)
         p["skip"] = skip
 
 
@@ -134,7 +137,17 @@ def thin(name):
         return 0.0
     if name.startswith(("collar", "shirtcollar")):  # 领尖描粗了会戳出一根黑刺
         return .5
-    return .4 if name.startswith(("zip_", "shoesole", "shoeline", "sleevebtn", "hairpin", "belt_wire", "belt_buckle", "belt_tongue")) else 1.0
+    return .4 if name.startswith(("zip_", "shoesole", "shoeline", "sleevebtn", "hairpin", "belt_wire", "belt_buckle", "belt_tongue", "shoerim", "shoestrap", "shoebtn")) else 1.0
+
+
+def taper(name, rows):
+    """描边在下摆、袖口、裤脚、袜口收笔：外扩的那层壳到了开口的边上会多戳出来一截，像一对小钩子。"""
+    w = np.full(rows, thin(name))
+    if name.startswith(("coat", "shirt", "knit", "skirt", "sleeve_", "leg")) and rows > 5:
+        w[-3:] *= [.80, .50, .12]
+        if name.startswith("legsock"):
+            w[:2] *= [.12, .55]
+    return w
 
 
 def grain(X):
@@ -236,8 +249,10 @@ def bake(pieces, body, path, side=2048):
             m["uv2"].append(grain(X)[np.ix_(r, c)].reshape(-1, 2))
         else:
             m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
-        hang = p["hang"](lo.reshape(-1, 3)) if "hang" in p else np.zeros(R * Q)
-        m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.full(R * Q, float("relief" in p)), np.clip(hang, 0, 1), np.full(R * Q, thin(p["name"]))], 1))
+        # 晃多少是按颜色格分裤子和外套的（hem.gdshaderinc）：裤腿上染了条纹，条纹会照外套那份晃，从裤腿上裂开，所以有条纹的裤腿不晃
+        swing = "hang" in p and not (zones and p["name"].startswith("leg"))
+        hang = p["hang"](lo.reshape(-1, 3)) if swing else np.zeros(R * Q)
+        m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.full(R * Q, float("relief" in p)), np.clip(hang, 0, 1), np.repeat(taper(p["name"], R), Q)], 1))
         m["part"].append(np.full(R * Q, k))
         q = D.quads(R, Q, False)
         f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])

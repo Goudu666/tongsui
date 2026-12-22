@@ -677,8 +677,10 @@ func _sync_actors(delta: float) -> void:
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
-		if f.emote != a._emote:
+		if f.emote != a._emote or f.emote_n != a.emote_n:
 			f.emote_t = 0.0
+			f.restage()
+		f.emote_n = a.emote_n
 		f.emote = a._emote
 		f.asleep = a.asleep
 		_take_seat(r, a, f, delta)

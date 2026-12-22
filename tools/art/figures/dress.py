@@ -159,14 +159,14 @@ def bind(m, pieces, b, names):
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
-            long = n == "coat" and x[:, 1].min() < J["th_l"][1] - .10 * H  # 到大腿的大衣，不能像裤子那样劈成两半
+            long = n == "coat" and x[:, 1].min() < J["th_l"][1] - .02 * H  # 过了胯的外套，不能像裤子那样劈成两半，后背正中会裂出一道
             if n in ("skirt", "waistband") or n == "coat" and any(o["name"] == "skirt" for o in pieces) or long:  # 罩在裙子外头的大衣下摆也照裙子走，不然一迈腿裙子从下摆戳出来。 裙子主要跟胯走，大腿只带动三四成，剩下的荡交给弹簧；全跟大腿就成了一块硬板
                 leg = w[:, lower].sum(1)
                 w[:, lower] = 0
                 z0 = x[:, 2] - J["th_l"][2]
                 # 前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
-                rear = .42 if any(o["name"] == "skirt" for o in pieces) else .80  # 底下是裤子的，后片也得多跟，裤腿往后迈才不戳出来
-                half = .05 if b.get("child") else .05 + (.12 if rear > .5 else .06) * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
+                rear = .42 if any(o["name"] == "skirt" for o in pieces) else .95  # 底下是裤子的，后片也得多跟，裤腿往后迈才不戳出来
+                half = .05 if b.get("child") else .05 + (.05 if rear > .5 else .06) * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
                 left = ss(-half, half, x[:, 0])
                 go = rear + (.97 - rear) * ss(-.10 * H / 1.7, -.03 * H / 1.7, z0)
                 w[:, names.index("th_l")] = go * leg * left

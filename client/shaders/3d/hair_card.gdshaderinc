@@ -21,6 +21,7 @@ varying vec3 strand;
 varying vec3 across;
 varying vec3 hair_t;
 varying vec3 hair_k;
+varying vec3 round_n;     // 整颗头当一个球的法线：远了用它，一束束的沟不再各自发亮发暗
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
@@ -38,6 +39,7 @@ void vertex() {
 		off.xz -= out_dir * inward * 0.85;
 		VERTEX += off;
 	}
+	round_n = normalize((MODELVIEW_MATRIX * vec4(VERTEX - vec3(0.0, 0.09, 0.0), 0.0)).xyz);
 	strand = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 	across = normalize(cross(normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), strand));
 	// 太阳投影的时候整个人顺着光往后退一截，自己身上不落碎影（和身子一样）
@@ -51,7 +53,7 @@ void fragment() {
 	// 缩小以后 alpha 会糊成一片灰、头发变秃：按缩了几级补回来，再收紧边
 	vec2 px = UV * vec2(textureSize(cards, 0));
 	float mip = max(0.0, 0.5 * log2(max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
-	float a = clamp(tx.a * (1.0 + mip * 0.28), 0.0, 1.0);
+	float a = clamp(tx.a * (1.0 + mip * 0.55), 0.0, 1.0);
 	// 外头几层的根往里化开，不然一片片的齐头露在外头，像鱼鳞
 	a *= mix(1.0, smoothstep(0.02, 0.14, max(UV2.y, 0.0) + (tx.r - 0.5) * 0.08), step(0.05, COLOR.b));
 	// 发梢：一根一个长短，不是剪刀剪齐的
@@ -60,17 +62,17 @@ void fragment() {
 	// 贴头皮的底到发际线慢慢变透：不是一刀切，是一层越来越稀的短茬
 	float bald = max(-UV2.y, 0.0);
 	a *= 1.0 - smoothstep(0.0, 1.0, bald + (tx.r - 0.5) * 0.30 * step(0.001, bald));
-	float fine = 1.0 - smoothstep(0.8, 3.0, mip); // 近看才分得出一根根
+	float fine = 1.0 - smoothstep(0.4, 1.8, mip); // 近看才分得出一根根
 	float along = COLOR.g;
 	vec3 c = mix(root, base, smoothstep(0.02, 0.30, max(along, UV2.y * 0.7)));
 	c = mix(c, tip, 0.65 * smoothstep(0.45, 1.0, along));
-	float away = smoothstep(1.2, 3.2, mip);
+	float away = smoothstep(0.6, 2.0, mip);
 	hair_far = away;
 	a *= 1.0 - away * step(0.95, COLOR.b);        // 飞出来的单丝，远了比一个像素还细，只会闪
 	c *= 1.0 + (UV2.x - 0.5) * mix(0.24, 0.08, away);
 	c *= 1.0 + (tx.r - 0.5) * 0.55 * fine;
 	float deep = mix(0.72, tx.b, 0.45 + 0.55 * fine);
-	float ao = COLOR.r * mix(0.50, 1.0, deep);
+	float ao = mix(COLOR.r, 0.35 + 0.65 * COLOR.r, away) * mix(0.50, 1.0, mix(deep, 0.86, away)); // 远了，束和束之间的沟别压得太黑，不然一头的细黑线
 	float bare = smoothstep(0.35, 0.85, 1.0 - COLOR.a);
 	ALBEDO = mix(c * mix(0.42, 1.0, ao), scalp, bare);
 	AO = 1.0;
@@ -79,6 +81,7 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // 背面也按朝外算，片子两面一个样
 	}
+	NORMAL = normalize(mix(NORMAL, round_n, 0.8 * away));
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
 	hair_t = T;

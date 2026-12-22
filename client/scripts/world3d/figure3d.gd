@@ -82,6 +82,8 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		_assemble(model)
 	_layers(self)
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
+	if muscles != null and role == "qing" and stage == "young":
+		muscles.calm = 0.5
 
 
 ## 人身上的网格都多挂一层（stage3d 的补光只照这一层）
@@ -238,6 +240,7 @@ func _assemble_human(m: Dictionary) -> void:
 	_spec = meta.spec.duplicate()
 	height = float(_spec.height)
 	_fit = Rig.fit(_spec, meta.joints)
+	_fit.flat = bool(meta.get("anime", false))
 	_hip_y = _spec.hip_y
 	var rig := Rig.straighten(m.bones, meta.joints)
 	_twist = rig.twist

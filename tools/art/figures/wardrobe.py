@@ -1343,17 +1343,37 @@ def jean_relief(s, r, W, H):
 def shirt_collar(K, k, fall=.030, tip=.064):
     """毛衣里翻出来的衬衫领：领子、领尖中间那截门襟、第一粒扣子。"""
     out = []
-    X = np.roll(K, K.shape[1] // 2, axis=1) + 0.0
-    X = X + unit((X - X.mean(1, keepdims=True)) * [1, 0, 1]) * -.002
-    q, _, _ = turn(X, D.Hull([shell(K, True)]), .055, wide=.02, stand=.020, fall=fall, tip=tip, gorge=.985, notch=.002)
-    out.append(piece("shirtcollar", q, False, "inner", (2, 4), relief=edge_relief))
+    c = Cloth(K, True)
+    N, nu = 81, K.shape[1]
+    a = np.linspace(.016, .984, N)  # 从左领尖绕过后脖子到右领尖，正中留一道缝
+    f = np.abs(a - .5) * 2  # 后头 0，领尖 1
+    near = np.clip((f - .62) / .36, 0, 1)
+    high = (.026 - .010 * near ** 1.5) * k  # 领座后头高、前头低
+    long = fall * k + (tip - fall) * k * near ** 2.2  # 翻下来多长，到领尖拉长
+    away = np.sign(a - .5) * near ** 2 * .030  # 领尖往两边撇
+    u = (a + .5) % 1 * nu
+    e, _ = c.at(u, np.full(N, 1.0))
+    out_ = unit((e - e.mean(0)) * [1, 0, 1])
+    up = np.array([0, 1.0, 0]) - out_ * .22  # 领座贴着脖子往里收一点
+    rows = [e - out_ * .004 + up * (high * t)[:, None] for t in np.linspace(-.25, 1, 6)]
+    rows += [e + out_ * w + up * (high * t + .0022)[:, None] for w, t in ((-.0015, 1.02), (.0022, 1.0))]
+    rows += [e + out_ * (.0050 + .0022 * (1 - t)) + up * (high * t)[:, None] for t in (.8, .55, .3)]
+    for t in np.linspace(.06, 1, 11):  # 过了毛衣领口，贴着毛衣面往下铺
+        d = np.maximum(long - high, .004) * t
+        _, v = c.uv(np.zeros(N), d)
+        q, n = c.at((u - away * t * nu) % nu, np.maximum(v, 1.0))
+        rows.append(q + n * (.0072 - .0022 * t))
+    q = np.array(rows)
+    q = gaussian_filter1d(q, .8, axis=0, mode="nearest")
+    q[:, 6:-6] = gaussian_filter1d(q, 2.0, axis=1, mode="nearest")[:, 6:-6]
+    out.append(piece("shirtcollar", q, False, "inner", (1, 2), relief=lambda s_, r_, W_, H_: stitch(np.minimum(np.minimum(s_, W_ - s_), H_ - r_) - .0045, s_ + r_) * (r_ > .45 * H_)))
     kc = Cloth(K, True)  # 衬衫领底下的门襟和第一粒扣子，两片领尖中间不是空的
     uu = np.linspace(-1, 1, 9)
     top, tn = kc.at(.5 * K.shape[1] + uu * 5.0, np.full(9, 1.0))
-    low, ln = kc.at(.5 * K.shape[1] + uu * 5.0, np.full(9, .085 * len(K)))
+    low, ln = kc.at(.5 * K.shape[1] + uu * 5.0, np.full(9, .046 * len(K)))
     t = np.linspace(0, 1, 13)[:, None, None]
     q = (top + [0, .017 * k, -.004 * k])[None] * (1 - t) + low[None] * t + ln[None] * .0035
-    out.append(piece("vee_stand", q, False, "inner", (2, 2), flip=False, relief=lambda s_, r_, W_, H_: stitch(np.minimum(s_, W_ - s_) - .003, r_, on=np.ones_like(s_ * r_))))
+    out.append(piece("vee_stand", q, False, "inner", (2, 2), flip=False, relief=lambda s_, r_, W_, H_: stitch(np.minimum(s_, W_ - s_) - .003, r_)))
     out.append(piece("zip_collar", stud(Cloth(q, False), .5 * np.linalg.norm(np.diff(q[6], axis=0), axis=-1).sum(), .024 * k, .0050 * k, .0028), True, "paper", (1, 1), flat=True))
     return out
 
@@ -1388,7 +1408,7 @@ def boy_new(body):
                  dict(stuff="wool", hem=.030, open=9.0, cap=.24, lip=True, relief=trucker_relief, limp=lerp([0, .15, .42, .56, .75, 1], [1, 1.01, 1.06, 1.05, 1.03, 1.02]), arm=lambda s, r, W, H: seam(s - W * .02) + stitch(s - W * .02 - .004, r, on=np.ones_like(s * r)) + seam(s - W * .45) + stitch(s - W * .45 - .004, r, on=np.ones_like(s * r)),
                       ease=lerp([0, .12, .3, .5, .75, .92, 1], [.005, .006, .014, .018, .018, .012, .008]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.0005, .002, .0065, .0095, .0095, .007])),
                  dict(low=.14, neck=50, lapel=False), dict(wide=.03, stand=.026, fall=.044, tip=.070, gorge=.97, notch=.004, soft=True), ("accent",), more,
-                 dict(knit=[("inner", 0, .075, .462, .538)], neckband=[("inner", 0, 1, .462, .538)]))
+                 dict(knit=[("inner", 0, .030, .472, .528)], neckband=[("inner", 0, 1, .472, .528)]))
 
 
 def phones(s, C, K):
@@ -1465,7 +1485,7 @@ def boy_middle(body):
                  dict(stuff="wool", hem=.012, open=10.0, lip=True, relief=jacket_relief, arm=lambda s, r, W, H: seam(s - W * .02) + .0020 * step(.045 - (H - r), .003) + .0012 * (H - r < .043) * bump((s / .0085) % 1 - .5, .5),
                       ease=lerp([0, .12, .3, .5, .85, 1], [.006, .008, .024, .036, .040, .020]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.002, .004, .012, .017, .017, .008])),
                  dict(low=.12, neck=46, lapel=False), dict(wide=.03, stand=.026, fall=.044, tip=.066, gorge=.97, notch=.004, soft=True), ("accent",), more,
-                 dict(knit=[("inner", 0, .075, .462, .538)], neckband=[("inner", 0, 1, .462, .538)]))  # 领子中间露出来的是衬衫，不是毛衣
+                 dict(knit=[("inner", 0, .030, .472, .528)], neckband=[("inner", 0, 1, .472, .528)]))  # 领子中间露出来的是衬衫，不是毛衣
 
 
 def boy_old(body, wrap=True):
@@ -1544,12 +1564,20 @@ def girl_middle(body):
 def girl_old(body, arms="top", stick=True):
     """老年阿蘅：梅红斜襟棉袄，墨边盘扣，深裤，布鞋。右衽：大襟盖到她右手边，从领口斜到腋下，再顺着侧缝下去。"""
     def more(s, C, K, SL, SR):
+        k = 26  # 大襟是整片盖过去的，正中没有开口：两边抹成一片，绗的线才接得上
+        q = np.concatenate([C[:, -k:], C[:, :k]], 1)
+        soft = gaussian_filter1d(q, 6.0, axis=1, mode="nearest")
+        w = np.clip(1 - np.abs(np.arange(2 * k) - k + .5) / (k - 2), 0, 1)[None, :, None]
+        q = q + (soft - q) * np.minimum(1, w * 1.8)
+        q[:, k - 1] = q[:, k] = (q[:, k - 1] + q[:, k]) / 2
+        C[:, -k:], C[:, :k] = q[:, :k], q[:, k:]
         c = Cloth(C, False)
         seg = lambda v: float(np.linalg.norm(np.diff(C[int(v * (len(C) - 1))], axis=0), axis=-1).sum())
         out = [piece("collar", upright(C, .046, .34), False, "trim", (2, 4), relief=edge_relief)]
         way = [(.998, .015), (.955, .10), (.86, .22), (.775, .33), (.755, .40), (.752, .985)]
         out.append(piece("placket", ribbon(C, False, way, .017, .004, n=140), False, "trim", (3, 1), flip=False, relief=lambda s, r, W, H: stitch(np.minimum(s, W - s) - .003, r)))
-        out.append(piece("hemband", ribbon(C, False, [(0, .985), (1, .985)], .020, .004, n=160), False, "trim", (4, 1), flip=False))
+        out.append(piece("hemband", ribbon(C, False, [(0, .984), (1, .984)], .024, .0075, n=160), False, "trim", (4, 1), flip=False))
+        out.append(piece("hemband_mid", ribbon(np.concatenate([C[:, -40:-1], C[:, 1:40]], 1), False, [(0, .984), (1, .984)], .0255, .0080, n=40), False, "trim", (2, 1), flip=False))  # 正中接头盖住
         for i, q in enumerate(((.950, .108), (.842, .238), (.753, .43), (.752, .60), (.752, .77))):  # 盘扣：两道盘出来的襻，中间一粒结
             run = seg(q[1])
             t = np.linspace(0, 1, 40)

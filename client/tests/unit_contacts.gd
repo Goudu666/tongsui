@@ -102,6 +102,7 @@ func _initialize() -> void:
 		set3d.free()
 	_who_sits_where()
 	_lands()
+	_trades()
 	if failed == 0:
 		print("✓ unit_contacts：表里的坐面、桌面在场景里都量得到；人坐得实，手落得到")
 	quit(1 if failed else 0)
@@ -147,4 +148,33 @@ func _lands() -> void:
 		check(seat > 0.41 and seat < 0.41 + 0.16 * f.scale.y, "%s 坐下以后胯该在石墩上头一点：%.2f" % [st, seat])
 		check(worst < 0.03, "%s 手离该落的地方差了 %.0f 毫米" % [st, worst * 1000.0])
 		check(low < 0.03, "%s 走子的手没落到棋盘上：差 %.0f 毫米" % [st, low * 1000.0])
+		f.free()
+
+
+## 每位街坊干活时都有自己的营生，不许回到两只手在空气里比划的「busy」；手也得够得着东西
+func _trades() -> void:
+	var folks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/folks.json"))
+	folks = folks.get("folks", folks)
+	var jobs := {}
+	for sid: String in folks:
+		for q: Dictionary in folks[sid]:
+			check(Stage3D.FOLK_WORK.has(str(q.id)), "%s 的 %s 没写干活时做什么" % [sid, q.id])
+			jobs[str(Stage3D.FOLK_WORK.get(str(q.id), ""))] = str(Stage3D.FOLK_KIND.get(str(q.id), "man"))
+	check(not jobs.has("busy"), "街坊不许演 busy")
+	for lp: String in jobs:
+		var f := Figure.new()
+		root.add_child(f)
+		var row: Array = Stage3D.FOLK_LOOK[jobs[lp]]
+		f.build("folk", str(row[0]), {"model": "folk_" + str(jobs[lp]), "stage": row[0], "height": row[1], "girl": jobs[lp] in ["woman", "aunt", "granny"]})
+		f.loop = lp
+		var worst := 0.0
+		for i in 160:
+			f.animate(0.05)
+			if i < 30:
+				continue
+			for n in ["l", "r"]:
+				if float(f._pose.get("w_" + n, 0.0)) > 0.95:
+					var tip: Vector3 = f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)
+					worst = maxf(worst, tip.distance_to(f._pose["ik_at_" + n]))
+		check(worst < 0.06, "%s（%s）手离该落的地方差了 %.0f 毫米" % [lp, jobs[lp], worst * 1000.0])
 		f.free()

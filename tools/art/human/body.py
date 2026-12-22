@@ -401,6 +401,8 @@ def canon(v, c, k):
         for cy, wy, wx, back, n in ((fy(tip), 10, 17, 24, "nose_z"), (my, 13, 34, 38, "mouth_z"), (ys[3] + 9 / k, 13, 30, 38, "chin_z")):
             t = np.exp(-((y - cy) / (wy / k)) ** 2) * np.exp(-(x / (wx / k)) ** 2) * soft(ez - back / k, ez - (back - 24) / k, z)
             z = z + c.get(n, 0) / k * t
+        t = np.exp(-((y - fy(sub) - 3 / k) / (12 / k)) ** 2) * soft(64 / k, 72 / k, np.abs(x)) * (1 - soft(ez - 70 / k, ez - 55 / k, z)) * ~arm
+        x = x - np.sign(x) * t * c.get("lobe", 4.5) / k   # 耳垂贴着脸，不往外翻
         q = np.stack([x, y, z], 1)
         for w in (1, -.85) * 3:                       # 下颌缘收窄以后会折出一道棱，抹圆；一收一放（Taubin），脸不跟着瘦
             q = q + (SMOOTH @ q - q) * jaw * w

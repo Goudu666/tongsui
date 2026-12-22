@@ -1374,18 +1374,19 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		if on_route:
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
 			Paper.stroke(ci, Paper.outline(box.grow(6.0 + k * 20.0), 12.0), Color(mine, 0.9 * (1.0 - k)), 5.0, true)
-		var hot := is_near or on_route
+		var young := not on_route and too_young(to, age)
+		var hot := (is_near or on_route) and not young
 		c.draw_set_transform(box.position, 0.0, Vector2(tag_k, tag_k))
 		var plate := Rect2(Vector2.ZERO, box.size / tag_k)
-		Kit.draw_plate(c, plate, label, EXIT_FS, mine if hot else Color(0, 0, 0, 0), 22.0)
-		var ink := P.PAPER_HI if hot else P.INK
+		Kit.draw_plate(c, plate, label, EXIT_FS, mine if hot else Color(0, 0, 0, 0), 22.0, young)
+		var ink := P.PAPER_HI if hot else (P.INK_MID if young else P.INK)
 		var tip := Vector2(34.0, plate.get_center().y)
 		var across := dir.orthogonal()
 		Paper.fill(ci, PackedVector2Array([tip + dir * 11.0, tip - dir * 7.0 + across * 10.0, tip - dir * 7.0 - across * 10.0]), ink)
 		c.draw_set_transform(Vector2.ZERO)
 		# 那边有能长关口那一项的地方：牌子底下挂一小条自己颜色的「长魅力」
 		# 今天该去的地方走这边：那一小条写去干什么（「上学」「过桥上班」），比「长魅力」要紧，占了它的位置
-		var aim := _aim_in(str(ex.to)) if str(ex.to) != here else ""
+		var aim := _aim_in(str(ex.to)) if str(ex.to) != here and not young else ""
 		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
 		var under := box.end.y + 6.0 * tag_k
 		if told.has(str(ex.id)):
@@ -1397,6 +1398,18 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		if strip != "":
 			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, under), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)
+
+
+## 那张图照岁数铁定还去不了（content/map.yaml 的 unlock）：最宽的那一条也嫌小。牌子印灰，走到跟前按钮上写一声。
+## 别的由头（认不认识、有没有那本事）客户端说不准，今天要去报到、有人领着的又去得了，所以只是说一声，按下去还是服务器定
+static func too_young(to: Dictionary, now: int) -> bool:
+	var u: Variant = to.get("unlock")
+	if not u is Dictionary:
+		return false
+	if now < int(u.get("minAge", 0)):
+		return true
+	var ways: Array = u.get("any", [])
+	return not ways.is_empty() and ways.all(func(w: Dictionary) -> bool: return now < int(w.get("minAge", 0)))
 
 
 const EXIT_FS := 28

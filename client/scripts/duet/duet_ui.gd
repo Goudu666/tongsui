@@ -12,7 +12,6 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
-const Resonance := preload("res://scripts/ui/resonance.gd")
 
 const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位"}
 
@@ -78,15 +77,9 @@ func show_result(e: Dictionary) -> void:
 	var d: Dictionary = e.duet if e.get("duet") is Dictionary else {}
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
-	# 横屏：两个圆在左，谁选了什么、那句话在右
-	m._open_modal(m.MODAL_WIDE - 160.0)
+	# 想到一块儿了，两个人一起乐
+	var box: VBoxContainer = m.cards.open_pair(outcome, d.get("knew"), "joy" if outcome == "res" else "idle")
 	m._keep_result()
-	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
-	var emblem: VBoxContainer = cols[0]
-	emblem.alignment = BoxContainer.ALIGNMENT_CENTER
-	emblem.add_child(Resonance.new(outcome, d.get("knew")))
-	var box: VBoxContainer = cols[1]
-	box.add_theme_constant_override("separation", 20)
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
 	for r in ["qing", "mei"]:
@@ -109,8 +102,8 @@ func show_result(e: Dictionary) -> void:
 		notes.append(str(waited.line))
 	if not notes.is_empty():
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
-	m._primary(box, "嗯", m._close_modal)
 	m._gap(box, 4)
+	m._primary(box, "嗯", m._close_modal)
 
 
 # ----------------------------------------------------------------------
@@ -207,14 +200,8 @@ func show_echo(e: Dictionary) -> void:
 		m._toast(told + (HEADLINE[outcome] + "。" if mended else ""))
 		return
 	var other := "mei" if role == "qing" else "qing"
-	m._open_modal(m.MODAL_WIDE - 160.0)
+	var box: VBoxContainer = m.cards.open_pair(outcome, null, "joy" if outcome == "res" else "idle")
 	m._keep_result()
-	var cols: Array = m._columns(m.modal_body, 0.62, 1.0, 56)
-	var emblem: VBoxContainer = cols[0]
-	emblem.alignment = BoxContainer.ALIGNMENT_CENTER
-	emblem.add_child(Resonance.new(outcome, null, 0.78))
-	var box: VBoxContainer = cols[1]
-	box.add_theme_constant_override("separation", 20)
 	_head(box, outcome, "回话 · %s · %s" % [str(d.get("label", "")), str(ev.get("title", ""))])
 	_pick_row(box, role, m.cards.option_text(ev.get("id"), e.choices[role]))
 	_pick_row(box, other, m.cards.option_text(ev.get("id"), d.get("partner")))
@@ -223,5 +210,5 @@ func show_echo(e: Dictionary) -> void:
 	var lines: Array = d.get("lines", [])
 	if not lines.is_empty():
 		m._label(box, "\n".join(lines.map(func(l): return str(l))), 32, P.INK_SOFT)
-	m._primary(box, "嗯", m._close_modal)
 	m._gap(box, 4)
+	m._primary(box, "嗯", m._close_modal)

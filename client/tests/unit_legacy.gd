@@ -126,6 +126,17 @@ func _run() -> void:
 	rolls.qing.confirmed = true
 	main.roll.on_roll_state({"rolls": rolls})
 	check(tag(a) == null and tag(b) == null and texts().contains("带着「%s」出生。" % hs[0].name), "确认以后定下来：\n" + texts())
+	# 家境只跟快照来：这一包里不带，户口簿也不能没了
+	for r in ["qing", "mei"]:
+		main.life.rolls[r]["home"] = {"tier": 0, "rank": "末等", "name": "赤贫", "place": "大杂院", "line": "", "map": "yard"}
+	rolls = rolls.duplicate(true)
+	for r in ["qing", "mei"]:
+		rolls[r].erase("home")
+	rolls.mei.confirmed = true
+	main.roll.on_roll_state({"rolls": rolls})
+	check(main.life.rolls.qing.get("home") is Dictionary and texts().contains("TA 是"), "TA 定下来以后，两家的家境还在")
+	for r in ["qing", "mei"]:
+		main.life.rolls[r].erase("home")
 
 	# ---- 结局页：留下了什么、再来一世 ----
 	var ended := {"names": {"qing": "小满", "mei": "阿蘅"}, "you": "qing", "online": {"qing": true, "mei": true}, "protocols": {"qing": 3, "mei": 3},

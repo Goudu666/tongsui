@@ -4,6 +4,7 @@ extends SceneTree
 ##     --scene=building --out=/tmp/b3d [--shots=shots.json] [--only=a,b] [--hud] [--perf] [--2d]
 ## shots.json：[{"name":"b01", "x":520, "floor":1, "minute":480, "stage":"childhood", "season":"spring", "turn":0,
 ##               "gap":120, "other_floor":1, "me":"study", "other":"", "wealth":[1,2], "items":["tv","books"], "decade":"八十年代"}]
+##   "clean": true 只要屋子：没有人、没有字和点位（投胎页「落在哪家」那五张相片 client/art/keyart/home_*.jpg 就是这么拍的，名单在 tools/shots/homes.json）。
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
@@ -101,7 +102,7 @@ func _run() -> void:
 	if shots_path != "":
 		shots = JSON.parse_string(FileAccess.get_file_as_string(shots_path))
 	for s in shots:
-		if not only.is_empty() and not str(s.name) in only:
+		if (not only.is_empty() and not str(s.name) in only) or str(s.get("scene", scene_id)) != scene_id:
 			continue
 		var floors: Array = sc.floors
 		var y := float(floors[int(s.get("floor", floors.size() - 1))])
@@ -144,6 +145,10 @@ func _run() -> void:
 				var c = main.get(n)
 				if c is CanvasItem:
 					c.visible = false
+		var clean := bool(s.get("clean", false))
+		me.visible = not clean
+		if w.stage3d != null:
+			w.stage3d.layer = 100 if clean else -1  # 3D 那层提到最上面，盖住 2D 的字
 		w._frame_camera(sc)  # 楼里换了层，镜头当场就位
 		w.camera.reset_smoothing()
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编

@@ -193,8 +193,11 @@ static func _born(life: Dictionary, content: Dictionary) -> Dictionary:
 		return {}
 	var out := {}
 	for r in ROLES:
-		var t := Near.tier_of(content, Near.home_of(abode, r))
-		out[r] = {"place": str(t.get("place", "")), "name": str(t.get("name", ""))}
+		var id := Near.home_of(abode, r)
+		var t: Dictionary = _dict(_dict(_dict(life.get("rolls")).get(r)).get("home"))  # 快照里写着的那份最准；老存档按住处那张图查
+		if t.is_empty():
+			t = Near.tier_of(content, id)
+		out[r] = {"place": str(t.get("place", "")), "name": str(t.get("name", "")), "map": id}
 	return out
 
 
@@ -245,6 +248,7 @@ func setup(life: Dictionary, content: Dictionary, p_names: Dictionary) -> void:
 	_anchors.append({"turn": maxf(end_turn, float(_anchors[-1].turn) + 1.0), "x": x + STEP})
 	custom_minimum_size = Vector2(x + STEP + TAIL + (TAIL_ART if _art(7) != null else 0.0), HEIGHT)
 	size = custom_minimum_size
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 相片缩得小，不带 mipmap 就全是麻点
 	_arrange(content)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
@@ -720,15 +724,28 @@ func _draw_head(f: Font) -> void:
 	_text(d, Vector2(LEFT, 138), "搬进对门" if born.is_empty() else "头一回碰上", 26, P.INK)
 
 
-## 卷首的两张户口条：住处大字，家境小字，左头一道各人的颜色
+## 卷首的两张相片：各自生在的那间屋（投胎那屏上停下来的那张）。没拍过相片的写一张户口条：住处大字，家境小字
+static var _rooms: Dictionary = {}  # 画完之前相片得有人拿着，不然画出来是空的
+
+
 func _draw_born(born: Dictionary) -> void:
-	var y := 584.0
+	var y := 550.0
 	for r in ROLES:
 		var b: Dictionary = born[r]
-		var box := Rect2(70 if r == "qing" else 112, y, 262, 98)
+		var box := Rect2(52 if r == "qing" else 150, y, 226, 138)
+		var pic := "res://art/keyart/home_%s.jpg" % str(b.get("map", ""))
+		if ResourceLoader.exists(pic):
+			if not _rooms.has(pic):
+				_rooms[pic] = load(pic)
+			_photo(_rooms[pic], box, "%s · %s" % [b.place, b.name], 1.0, -0.02 if r == "qing" else 0.02)
+			Paper.slab(get_canvas_item(), Rect2(box.position + Vector2(-6, -8), Vector2(26, 26)), P.role_color(r))
+			y += 153.0
+			continue
+		box.size.y = 98.0
+		box.size.x = 262.0
 		Paper.sheet(get_canvas_item(), box, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(5, 6), 3.0, 4.0)
 		Paper.slab(get_canvas_item(), Rect2(box.position + Vector2(8, 8), Vector2(12, 82)), P.role_color(r))
-		draw_string(P.serif(), box.position + Vector2(36, 50), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, 216, 36, P.INK)
+		draw_string(P.serif(), box.position + Vector2(36, 50), str(b.place), HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 46.0, 36, P.INK)
 		draw_string(P.font(), box.position + Vector2(36, 82), str(b.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, P.INK_MID)
 		y += 118.0
 

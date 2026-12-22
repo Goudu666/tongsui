@@ -117,7 +117,7 @@ def bind(m, pieces, b, names):
         g /= g.sum(1, keepdims=True)
         w = np.einsum("ab,abc->ac", g, b["w"][ok][q])
         return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
-    done, vest = {}, any(p["name"].startswith("armhole") for p in pieces)
+    done, rigid, vest = {}, {}, any(p["name"].startswith("armhole") for p in pieces)
     limb, trunk = np.nonzero(b["w"][:, armish].sum(1) > .35)[0], np.nonzero(~b["arm"])[0]
     for k, p in enumerate(pieces):
         i = np.nonzero(m["part"] == k)[0]
@@ -128,9 +128,9 @@ def bind(m, pieces, b, names):
             host = next((o for o in pieces if o["name"] == "shirt"), None) or next(o for o in pieces if o["name"] == "coat")
             v, w0 = done[host["name"]]
             # 袖窿那一圈抄旁边衣身的权重，像缝在一起；从袖子离开衣身的地方起，顺着布走一掌宽，慢慢交给胳膊
-            start = W.socket(X, host["X"], host["close"], main.get("cap", .34))
+            start = np.full(X.shape[1], 2.0) if host.get("true") else W.socket(X, host["X"], host["close"], main.get("cap", .34))  # 重新排过的袖子，头一圈就是袖窿
             run = np.concatenate([np.zeros((1, X.shape[1])), np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=-1), axis=0)])
-            t = ss(0, .09 * H / 1.7, run - np.array([np.interp(q, np.arange(len(X)), run[:, c]) for c, q in enumerate(start)]))
+            t = ss(0, (.07 if host.get("true") else .09) * H / 1.7, run - np.array([np.interp(q, np.arange(len(X)), run[:, c]) for c, q in enumerate(start)]))
             t = t.reshape(-1)[cKDTree(X.reshape(-1, 3)).query(x)[1]][:, None]
             e, q = cKDTree(v).query(x, k=6)
             g = 1 / (e + .003) ** 2
@@ -153,6 +153,9 @@ def bind(m, pieces, b, names):
             e, q = cKDTree(v).query(x, k=6)
             g = 1 / (e + .002) ** 2
             w = np.einsum("ab,abc->ac", g / g.sum(1, keepdims=True), w0[q])
+            if n.startswith(("belt_cup", "belt_pad", "belt_disc", "belt_ring", "belt_buckle", "belt_tongue")):  # 耳罩是硬的，整只跟着一处走，不跟布一起拧
+                c = rigid.setdefault(n[-1], w.mean(0))
+                w = np.repeat(c[None], len(w), 0)
         else:
             w = near(x, trunk)
             w[:, has(*ARM)] = 0
@@ -161,7 +164,9 @@ def bind(m, pieces, b, names):
                 left = ss(-.05, .05, x[:, 0])
                 w[:, lower] = 0
                 # 小孩腿短、抬膝高，前片下半截多跟一点，不然膝盖从裙摆前头戳出来
-                go = (.36 if b.get("child") else .78 - .28 * ss(J["th_l"][1], J["kn_l"][1], x[:, 1])) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
+                z0 = x[:, 2] - J["th_l"][2]
+                # 大人：前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
+                go = (.36 if b.get("child") else .50 + .47 * ss(-.10, -.03, z0)) + .20 * bool(b.get("child")) * ss(J["th_l"][1] - .06 * H, J["kn_l"][1], x[:, 1]) * ss(.0, .06, x[:, 2])
                 w[:, names.index("th_l")] = go * leg * left
                 w[:, names.index("th_r")] = go * leg * (1 - left)
                 w[:, names.index("hips")] += (1 - go) * leg
@@ -169,6 +174,11 @@ def bind(m, pieces, b, names):
                 up = has("sh_", "sb_")
                 w[:, names.index("chest")] += .75 * w[:, up].sum(1)
                 w[:, up] *= .25
+            if p.get("true"):  # 腋窝往下的侧片不跟上臂走，不然一抬胳膊，腰和手肘之间拉出一片蝙蝠袖
+                up = has("sh_", "sb_")
+                k_ = (.9 * (1 - ss(J["sh_l"][1] - .17 * H / 1.7, J["sh_l"][1] - .05 * H / 1.7, x[:, 1])))[:, None]
+                w[:, names.index("chest")] += (k_ * w[:, up]).sum(1)
+                w[:, up] *= 1 - k_
             if n in ("coat", "shirt", "knit"):
                 done[n] = (x, w)
         full[i] = w / w.sum(1, keepdims=True)

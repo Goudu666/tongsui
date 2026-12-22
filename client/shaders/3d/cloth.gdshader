@@ -45,7 +45,9 @@ float cloth_height(int kind, vec2 m, float fine) {
 		return (1.0 - rib * rib) * 0.8 + 0.35 * smoothstep(0.0, 0.5, v) * (1.0 - smoothstep(0.5, 1.0, v)) * fine;
 	}
 	if (kind == 2) {
-		return (0.5 + 0.5 * sin((m.x + m.y * 0.6) * 4200.0)) * fine * 0.5 + noise(m * vec2(900.0, 260.0)) * 0.5;
+		// 右斜纹：一道道细棱，两毫米多一道；竖着的纱有粗有细（竹节），不能拉成长条，长条看着像毛
+		float w = abs(fract((m.x + m.y * 0.75) * 420.0) - 0.5) * 2.0;
+		return mix(0.5, smoothstep(0.15, 0.85, w), 0.25 + 0.75 * fine) * 0.75 + noise(m * vec2(1000.0, 700.0)) * 0.25 * fine;
 	}
 	if (kind == 4) { // 灯芯绒：一条条竖着的绒棱
 		float w = abs(fract(m.x * 330.0) - 0.5) * 2.0;
@@ -103,7 +105,8 @@ void fragment() {
 	c *= 1.0 + worn * cav;
 	if (kind == 2) {
 		c = mix(c, c * 1.25 + 0.05, 0.6 * noise(UV2 * vec2(14.0, 5.0)) * smoothstep(-0.2, 0.6, cav + 0.2));
-		c *= 0.93 + 0.14 * noise(UV2 * vec2(1200.0, 160.0)) * near;
+		c *= 0.97 + 0.06 * noise(UV2 * vec2(420.0, 9.0)) * near;
+		c = mix(c, c * 1.18 + 0.06, near * h * 0.55); // 棱上露出白纬纱
 	}
 	c *= mix(1.0, 0.80 + 0.34 * h, near * (kind == 7 ? 0.9 : kind == 4 ? 0.8 : 0.45));
 	// 线的颜色：牛仔是橘黄的粗线，别的料子比布浅一点

@@ -22,11 +22,12 @@ varying vec3 hair_t;
 varying vec3 hair_k;
 
 void vertex() {
-	float k = UV2.y * UV2.y * 0.10;
+	float far = max(UV2.y, 0.0);                  // 贴头皮的底是负数（透了几成），当零
+	float k = far * far * 0.10;
 	VERTEX.xz += sway * min(k, 1.0);
 	{
 		// 离根 len 米的地方，本来垂在正下方，现在垂到 hang 那边：越往梢偏得越多，贴着头皮的不动
-		float len = UV2.y * SPAN;
+		float len = far * SPAN;
 		vec3 g = mix(hang_near, hang_far, smoothstep(0.05, 0.30, len));
 		vec3 off = (g - vec3(0.0, -1.0, 0.0)) * len * smoothstep(0.02, 0.16, len);
 		// 往头和脖子里钻的那一份挡掉大半：低头时后脑勺的头发搭在脖子上，两边的滑到脸前

@@ -165,8 +165,8 @@ def bind(m, pieces, b, names):
                 w[:, lower] = 0
                 z0 = x[:, 2] - J["th_l"][2]
                 # 前片几乎全跟大腿（坐下来大腿抬平，不然从裙子上头穿出来），后片只跟一半，走起来才荡
-                rear = .42 if any(o["name"] == "skirt" for o in pieces) else .80  # 底下是裤子的，后片也得多跟，裤腿往后迈才不戳出来
-                half = .05 if b.get("child") else .05 + (.12 if rear > .5 else .06) * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
+                rear = .42 if any(o["name"] == "skirt" for o in pieces) else .95  # 底下是裤子的，后片也得多跟，裤腿往后迈才不戳出来
+                half = .05 if b.get("child") else .05 + (.05 if rear > .5 else .06) * (1 - ss(-.10, .0, z0))  # 身后左右两边换得慢一点，不然迈步的时候下摆拧成 S 形
                 left = ss(-half, half, x[:, 0])
                 go = rear + (.97 - rear) * ss(-.10 * H / 1.7, -.03 * H / 1.7, z0)
                 w[:, names.index("th_l")] = go * leg * left

@@ -85,7 +85,10 @@ def occlude(pieces, body, far=.16, skip=2):
                 if h[0] is not None:
                     hit[i] += 1 - .7 * h[3] / far
         a = (1 - hit / len(S)).reshape(X.shape[:2])
-        p["ao"] = gaussian_filter(a, .7, mode=("nearest", "wrap" if p["close"] else "nearest"))
+        md = ("nearest", "wrap" if p["close"] else "nearest")
+        w = (a > .15).astype(float)  # 埋在别的布底下的点是全黑的，和露着的点一插值，衣摆底下就是一块锯齿状的黑：埋着的按旁边露着的算，暗一点就够
+        near = gaussian_filter(a * w, 2.0, mode=md) / np.maximum(gaussian_filter(w, 2.0, mode=md), 1e-3)
+        p["ao"] = gaussian_filter(np.where(w > 0, a, near * .72), .9, mode=md)
         p["skip"] = skip
 
 

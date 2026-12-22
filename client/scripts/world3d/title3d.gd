@@ -4,8 +4,9 @@ extends Control
 ## 风从河上吹过来：晾的床单一鼓一鼓、槐树叶子晃着往下掉、天上一群鸽子绕圈。
 ##
 ## 画法和游戏里的街（stage3d.gd）是一套：同一个 surface 材质、同一套手办小人（figure3d.gd）、
-## 同一个合成（post3d.gdshader：移轴虚化、灯晕、调色、暗角、颗粒）。不同的是镜头：这里是电影镜头，
-## 不跟 2D 对齐，从人前头斜着拍，太阳在人背后（逆光，头发、肩膀描一道金边）。
+## 同一个合成（post3d.gdshader）、同一份光（docs/STAGE3D.md：环境光 = 影色，太阳 = 主光 - 影，硬边），
+## 颜色直接取 Stage3D.palette_at。不同的是镜头：这里是电影镜头，不跟 2D 对齐，从人前头斜着拍；
+## 落日画在人背后的天上，照人的光从左前方低低地斜过来（和游戏里一样，脸不落在影里）。
 ##
 ## 手机扛不扛得住：照游戏的「画面」设置走（Stage3D.want_3d）；自动模式下头 1.5 秒不算、量 4 秒平均帧时间，
 ## 超过 SLOW_MS 就发 gave_up（title_art.gd 换成静帧 title.jpg、拆掉这里），并记在 user://title3d.cfg，下回直接静帧。
@@ -16,9 +17,8 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Kit3 := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/title_sky.gdshader")
+const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 
-const FIG_LAYER := 2          ## 和 stage3d 一样：人身上多一层渲染层，补光、轮廓光只照人
 const SLOW_MS := 45.0         ## 平均一帧超过这么久算太卡（和 stage3d 同一个门槛）
 const WATCH_SKIP := 1.5
 const WATCH_LEN := 4.0
@@ -27,7 +27,7 @@ const CFG := "user://title3d.cfg"
 ## 标题页这一镜：搭哪张景、几点、什么季节；两个人多大、在哪、干什么；镜头从哪推到哪
 const TITLE := {
 	"set": "res://scripts/world3d/roof3d.gd",
-	"look": "teen", "season": "autumn", "minute": 1100.0, "night": 0.21,
+	"look": "teen", "season": "autumn", "minute": 985.0, "night": 0.0,
 	"figs": [
 		{"role": "qing", "stage": "teen", "at": Vector3(2.05, 0.0, 0.2), "yaw": -0.14, "pose": "perch_q"},
 		{"role": "mei", "stage": "teen", "at": Vector3(2.98, 0.0, 0.2), "yaw": -0.10, "pose": "perch_m"},
@@ -36,15 +36,10 @@ const TITLE := {
 	"cam_from": [Vector3(0.55, 1.23, 4.85), Vector3(2.42, 0.47, -5.7)],
 	"cam_to": [Vector3(0.85, 1.18, 4.25), Vector3(2.57, 0.44, -5.85)],
 	"fov": 32.0, "period": 48.0,
-	# 太阳在哪个方向（从人看过去）：人背后偏右、贴着对岸的楼顶
-	"sun": Vector3(0.374, 0.105, -0.922),
-	# 天：头顶深蓝 → 半空玫瑰 → 天边橙金；对岸的城沉成暗紫的剪影，雾是暖的；环境光一半取天、一半偏冷：亮面暖、暗面冷
-	"sky_top": Color("#3b5b87"), "sky_mid": Color("#c2828d"), "sky_hor": Color("#fba65f"),
-	"fog_col": Color("#926e7e"), "fog": 0.0035, "ambient": 0.45, "amb_sky": 0.34, "amb_col": Color("#93a3db"),
-	# 人：逆光里脸别发橙——补光偏冷、亮一点，轮廓光淡一点的暖，整体饱和度收一点
-	"fill": 1.20, "fill_col": Color("#dddeff"), "rim_col": Color("#ffe2c8"), "sat": 0.97,
-	"bloom": 0.20, "bloom_cut": 0.82,
-	"focus": 0.5, "band": 0.22, "tilt": 0.29,
+	# 天上的太阳在哪个方向（从人看过去）：两个人中间偏左，贴着对岸的楼顶；key 是照人的光往哪边走
+	"sun": Vector3(0.335, 0.088, -0.938), "disc_r": 0.062, "sky_height": 0.20,
+	"key": Vector3(0.74, -0.34, -0.58), "lift": 0.16, "windows": 0.42,
+	"tilt": 0.0,
 	"fig_scale": 1.12,
 	"leaves": true,
 }
@@ -63,8 +58,6 @@ var post: ShaderMaterial
 var root3d: Node3D
 var cam: Camera3D
 var sun: DirectionalLight3D
-var fill: DirectionalLight3D
-var rim: DirectionalLight3D
 var env: Environment
 var sky: ShaderMaterial
 var set3d: Node3D
@@ -156,6 +149,8 @@ func _resize() -> void:
 	soft_vp.size = Vector2i(maxi(4, s.x / 4), maxi(4, s.y / 4))
 	var bm: ShaderMaterial = (soft_vp.get_child(1) as TextureRect).material
 	bm.set_shader_parameter("src_px", Vector2(1.0 / s.x, 1.0 / s.y))
+	sky.set_shader_parameter("dot_px", s.y / 1080.0 * 5.0)
+	post.set_shader_parameter("dot_px", px.y / 1080.0 * 5.0)
 	post.set_shader_parameter("soft_px", Vector2(1.0 / soft_vp.size.x, 1.0 / soft_vp.size.y))
 
 
@@ -170,21 +165,10 @@ func _build_world(mobile: bool) -> void:
 	sk.sky_material = sky
 	sk.radiance_size = Sky.RADIANCE_SIZE_64
 	env.sky = sk
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.85
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 6.0
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_sky_affect = 0.0
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.03
-	env.adjustment_saturation = 1.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.32
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.08
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_energy = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var we := WorldEnvironment.new()
 	we.environment = env
 	root3d.add_child(we)
@@ -192,22 +176,10 @@ func _build_world(mobile: bool) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 30.0
-	sun.shadow_blur = 1.4
+	sun.shadow_blur = 2.2
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
 	root3d.add_child(sun)
-	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
-	sun.light_angular_distance = 1.6
-	fill = DirectionalLight3D.new()
-	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY  # 补光、轮廓光不在天上画太阳
-	fill.light_cull_mask = FIG_LAYER
-	fill.light_specular = 0.2
-	root3d.add_child(fill)
-	rim = DirectionalLight3D.new()
-	rim.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	rim.light_cull_mask = FIG_LAYER
-	rim.light_specular = 0.45
-	root3d.add_child(rim)
 	cam = Camera3D.new()
 	cam.near = 0.2
 	cam.far = 900.0
@@ -226,6 +198,7 @@ func _build_set() -> void:
 		set3d.set("stage", null)
 	root3d.add_child(set3d)
 	set3d.build(shot.get("sc", {}), str(shot.get("look", "teen")), str(shot.get("season", "autumn")))
+	set3d.harden()
 	if set3d.has_method("set_look"):
 		set3d.set_look(str(shot.get("look", "teen")))
 	for fd in shot.get("figs", []):
@@ -259,12 +232,9 @@ func _build_leaves() -> void:
 	leaves.local_coords = false
 	leaves.mesh = Kit3.ellipsoid(Vector3(0.015, 0.002, 0.009), 8, 4)
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#d9a63e")
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.8
-	m.backlight_enabled = true
-	m.backlight = Color(0.6, 0.45, 0.15)
 	leaves.material_override = m
 	leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -289,71 +259,37 @@ func _build_leaves() -> void:
 	root3d.add_child(leaves)
 
 
-## 光：太阳在人背后（逆光），只照人的补光从镜头这边来，轮廓光就是太阳那边打过来的金边
+## 光和天：颜色全取 Stage3D.palette_at，和游戏里同一个时辰一个样
 func _apply_light() -> void:
-	var minute := float(shot.get("minute", 1100.0))
 	var night := float(shot.get("night", 0.0))
-	var to_sun: Vector3 = (shot.get("sun", Vector3(-0.3, 0.08, -1.0)) as Vector3).normalized()
-	var elev := clampf(to_sun.y * 3.0, 0.0, 1.0)  # 太阳越低越暖
-	var warm := 1.0 - smoothstep(0.0, 0.6, elev)
 	var weather := str(shot.get("weather", ""))
-	var overcast := 0.8 if weather == "rain" else (0.6 if weather == "snow" else 0.0)
-	sun.look_at_from_position(Vector3.ZERO, -to_sun, Vector3.UP)
-	var day_col := Color(1.0, 0.96, 0.9).lerp(Color(1.0, 0.76, 0.58), warm)
-	sun.light_color = day_col.lerp(Color(0.55, 0.65, 0.95), night)
-	sun.light_energy = lerpf(lerpf(2.2, 1.7, warm) * (1.0 - overcast * 0.7), 0.2, night)
-	sun.shadow_opacity = lerpf(0.92, 0.55, maxf(overcast, night))
-	# 补光：从镜头左上方来，偏冷的白，让逆光里的脸不黑
-	fill.look_at_from_position(Vector3.ZERO, -(Vector3(0.35, 0.45, 1.0).normalized()), Vector3.UP)
-	fill.light_color = (shot.get("fill_col", Color(0.94, 0.93, 1.0)) as Color).lerp(Color(0.9, 0.88, 1.0), night)
-	fill.light_energy = float(shot.get("fill", 0.55)) * lerpf(1.0, 0.7, night) * (1.0 + overcast * 0.3)
-	# 轮廓光：从太阳那边、比太阳高一点打过来
-	var rim_from := (to_sun + Vector3(0.0, 0.35, 0.0)).normalized()
-	rim.look_at_from_position(Vector3.ZERO, -rim_from, Vector3.UP)
-	rim.light_color = (shot.get("rim_col", Color(1.0, 0.86, 0.68)) as Color).lerp(Color(0.62, 0.74, 1.0), night)
-	rim.light_energy = float(shot.get("rim", 0.9)) * lerpf(1.0, 0.5, night) * (1.0 - overcast * 0.5)
-	# 天：头顶深蓝、半空粉紫、天边橙金；夜里深蓝（镜头可以自己给 sky_top / sky_mid / sky_hor）
-	var top: Color = shot.get("sky_top", Color(0.25, 0.4, 0.7).lerp(Color(0.07, 0.13, 0.36), warm)).lerp(Color(0.02, 0.03, 0.08), night)
-	var mid: Color = shot.get("sky_mid", Color(0.55, 0.66, 0.82).lerp(Color(0.46, 0.36, 0.56), warm)).lerp(Color(0.06, 0.07, 0.16), night)
-	var hor: Color = shot.get("sky_hor", Color(0.82, 0.85, 0.88).lerp(Color(1.0, 0.6, 0.3), warm)).lerp(Color(0.16, 0.14, 0.24), night)
-	var grey := Color(0.56, 0.58, 0.62).lerp(Color(0.1, 0.11, 0.15), night)
-	top = top.lerp(grey, overcast)
-	mid = mid.lerp(grey, overcast)
-	hor = hor.lerp(grey.lightened(0.1), overcast)
-	sky.set_shader_parameter("sky_height", 0.215)
-	sky.set_shader_parameter("night", night)
-	sky.set_shader_parameter("overcast", overcast)
-	sky.set_shader_parameter("zenith", top)
-	sky.set_shader_parameter("mid", mid)
-	sky.set_shader_parameter("horizon", hor)
-	sky.set_shader_parameter("glow", Color(1.0, 0.78, 0.56).lerp(Color(1.0, 0.95, 0.88), 1.0 - warm))
-	sky.set_shader_parameter("sun_dir", to_sun)
-	sky.set_shader_parameter("glow_k", (1.0 - night) * (1.0 - overcast * 0.85))
-	env.ambient_light_energy = float(shot.get("ambient", 0.3)) * lerpf(1.0, 0.85, night) * (1.0 + overcast * 0.5)
-	# 环境光：一部分取天（暖），一部分是偏冷的蓝紫——亮面暖、暗面冷，脸不会整张发橙
-	env.ambient_light_sky_contribution = float(shot.get("amb_sky", 0.85))
-	env.ambient_light_color = shot.get("amb_col", Color(0.56, 0.6, 0.82))
-	# 雾：远处的城被吃成一层暖灰的剪影（朝着太阳那边亮一点）
-	env.fog_light_color = shot.get("fog_col", mid.lerp(top, 0.35).darkened(0.25)).lerp(Color(0.12, 0.12, 0.2), night * 0.5)
-	env.fog_sun_scatter = float(shot.get("scatter", 0.04)) * (1.0 - night)
-	env.fog_density = float(shot.get("fog", 0.0035)) + overcast * 0.006
-	env.tonemap_exposure = float(shot.get("exposure", 1.0)) * lerpf(1.0, 1.2, night)
+	var overcast := 0.9 if weather == "rain" else (0.6 if weather == "snow" else 0.0)
+	var pal: Array = Stage3D.palette_at(float(shot.get("minute", 985.0)), night, overcast)
+	var key: Color = pal[0]
+	var shade: Color = (pal[1] as Color).lightened(float(shot.get("lift", 0.1)) * (1.0 - night))
+	sun.look_at_from_position(Vector3.ZERO, (shot.get("key", Vector3(0.74, -0.34, -0.58)) as Vector3).normalized(), Vector3.UP)
+	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
+	sun.light_energy = 1.0
+	env.ambient_light_color = shade
+	var disc: Vector3 = (shot.get("sun", Vector3(0.3, 0.1, -1.0)) as Vector3).normalized()
+	for kv in [["zenith", pal[2]], ["mid", pal[3]], ["horizon", pal[4]], ["cloud_col", pal[5]], ["cloud_shadow", pal[6]],
+			["disc_col", Color("#ffe9a8").lerp(Color("#f6f1e6"), night).lerp(pal[3], overcast)], ["night_k", night * (1.0 - overcast)],
+			["cloud_amt", 0.36 + overcast * 0.4], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
+			["sky_height", float(shot.get("sky_height", 0.2))]]:
+		sky.set_shader_parameter(kv[0], kv[1])
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)
 	RenderingServer.global_shader_parameter_set("g_snow", 1.0 if weather == "snow" else (0.35 if str(shot.get("season", "")) == "winter" else 0.0))
-	RenderingServer.global_shader_parameter_set("g_night", clampf(night * 1.15 + warm * 0.22 * (1.0 - night) + overcast * 0.2, 0.0, 1.0))
-	if set3d != null and set3d.has_method("set_sun"):
-		set3d.set_sun(to_sun, sun.light_color * 1.4, hor, mid.lerp(top, 0.5))
+	# windows：天还亮着，近处几户先开了灯
+	var lit := clampf(maxf(night * 1.15, float(shot.get("windows", 0.0))) + overcast * 0.2, 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set("g_night", lit)
+	if set3d != null and set3d.has_method("set_sky_tint"):
+		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
+	if set3d != null and set3d.has_method("set_sky"):
+		set3d.set_sky(pal, disc, night)
 	_apply_lamps(clampf((night - 0.1) / 0.4 + overcast * 0.4, 0.0, 1.0))
-	post.set_shader_parameter("gain", Color(1.0, 0.98, 0.95).lerp(Color(1.03, 0.98, 0.93), warm * (1.0 - night)).lerp(Color(0.9, 0.95, 1.08), night))
-	post.set_shader_parameter("lift", Color(0.055, 0.045, 0.105).lerp(Color(0.0, 0.01, 0.03), night))
-	post.set_shader_parameter("saturation", float(shot.get("sat", 1.08)) * lerpf(1.0, 0.9, night) * (1.0 - overcast * 0.2))
-	post.set_shader_parameter("bloom", float(shot.get("bloom", lerpf(0.24, 0.38, night))))
-	post.set_shader_parameter("bloom_cut", float(shot.get("bloom_cut", lerpf(0.86, 0.66, night))))
-	post.set_shader_parameter("focus_y", float(shot.get("focus", 0.5)))
-	post.set_shader_parameter("focus_band", float(shot.get("band", 0.2)))
-	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.6)))
-	post.set_shader_parameter("vignette", 0.14)
-	post.set_shader_parameter("grain", 0.009 if quality == "keyart" else 0.016)
+	post.set_shader_parameter("halo", 0.3 * night)
+	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.0)))
+	post.set_shader_parameter("grain", 0.006 if quality == "keyart" else 0.010)
 
 
 func _apply_lamps(on: float) -> void:

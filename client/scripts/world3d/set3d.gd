@@ -165,7 +165,7 @@ static var _hull_mat: ShaderMaterial = null
 
 
 func _hull_ok(key: String, z_front: float, size: Vector3) -> bool:
-	if z_front < HULL_BACK or key in NO_HULL or key.begins_with("wall") or key.begins_with("floor") or key.begins_with("facade"):
+	if z_front < HULL_BACK or key in NO_HULL or key.begins_with("wall") or key.begins_with("floor") or key.begins_with("facade") or key.begins_with("far"):
 		return false
 	# 大片的面（墙、地、楼板）和细得没边的小零件都不描
 	var big := maxf(size.x, maxf(size.y, size.z))

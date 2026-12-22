@@ -5,6 +5,8 @@ render_mode cull_back, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
 
+global uniform float g_night;
+
 uniform float shade_form = 0.6; // 站在影子里还留几成明暗
 
 uniform float own = 0.18;       // 皮肤自带几成光
@@ -134,10 +136,10 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 		c = mix(c, e, inside);
 	}
 	// 上眼线：内细外粗，出了眼角再挑一笔
-	float tail = mix(1.20, 1.34, lash);
+	float tail = mix(1.24, 1.46, lash);
 	float cx = clamp(q.x, -1.06, tail);
 	float yy = q.x > 1.0 ? mix(up, chord, 1.0) + (q.x - 1.0) * mix(0.34, 0.62, lash) * (1.0 - 1.4 * shut) : up;
-	float th = mix(0.08, mix(0.21, 0.24, lash), smoothstep(-0.9, 0.75, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
+	float th = mix(0.08, mix(0.22, 0.27, lash), smoothstep(-0.9, 0.75, q.x)) * (1.0 - 0.35 * shut) * mix(1.0, 0.8, plain);
 	th *= smoothstep(-1.10, -0.80, q.x) * (1.0 - smoothstep(0.92, tail, q.x));
 	th = max(th, aa * 0.9 * step(-1.0, q.x) * step(q.x, 1.0));
 	float line = ink(q.y - yy - th * 0.35, th * 0.62, aa) * step(-1.10, q.x) * step(q.x, tail);
@@ -185,7 +187,7 @@ vec3 eyes(vec3 c, vec2 p, float px) {
 
 vec3 mouth(vec3 c, vec2 p, float px) {
 	float x = p.x / (mouth_w * (1.0 - 0.55 * round));
-	float y = p.y - mouth_h - smile * (1.0 - round) * 0.040 * (x * x - 0.35) - 0.006 * x * (1.0 - round);
+	float y = p.y - mouth_h - (smile + 0.12) * (1.0 - round) * 0.046 * (x * x - 0.35) - 0.007 * x * (1.0 - round);
 	y -= 0.035 * round * sqrt(max(0.0, 1.0 - x * x));
 	float ends = 1.0 - smoothstep(0.94, 1.02, abs(x));
 	float gap = max(open * 0.13, 0.075 * round) * sqrt(max(0.0, 1.0 - x * x));
@@ -213,10 +215,11 @@ void fragment() {
 	if (ear > 0.5) {
 		c = mix(skin, skin * shade, 0.35);
 	}
+	if (at.z > 0.02 && ear < 0.5) {
+		// 刘海的影
+		dim = smoothstep(0.42, 0.58, texture(fringe, vec2(p.x, -p.y) * 0.5 + 0.5).r);
+	}
 	if (at.z > 0.25 && ear < 0.5) {
-		// 刘海的影、下巴底下的影
-		float f = texture(fringe, vec2(p.x, -p.y) * 0.5 + 0.5).r;
-		dim = smoothstep(0.42, 0.58, f);
 		float red = clamp(blush + flush, 0.0, 1.2);
 		if (red > 0.0) {
 			vec2 b = vec2(abs(p.x) - 0.50, p.y + 0.37);
@@ -239,7 +242,7 @@ void fragment() {
 			c = mix(c, line_col, 1.0 - smoothstep(0.013 - px, 0.013 + px, length(p - vec2(0.50, eye_h - 0.15))));
 		}
 		// 鼻子：鼻底一笔，鼻尖一点亮
-		c = mix(c, mix(skin * shade, line_col, 0.45), dash(p, vec2(-0.050, nose_h - 0.040), vec2(0.055, nose_h - 0.034), 0.013, px));
+		c = mix(c, mix(skin * shade, line_col, 0.45), dash(p, vec2(-0.050, nose_h - 0.040), vec2(0.050, nose_h - 0.034), 0.010, px));
 		if (abs(p.y - eye_h) < 0.62) {
 			c = eyes(c, p, px);
 		}
@@ -248,6 +251,7 @@ void fragment() {
 		}
 	}
 	// 人自己带一点光：天再黑脸也看得清（亮处总量不变，不会过曝）
+	c = skin_night(c, g_night);
 	ALBEDO = c * (1.0 - own);
 	EMISSION = own_glow(c * own);
 	ROUGHNESS = 1.0;
@@ -269,10 +273,13 @@ void light() {
 		// 鼻梁挡住的那一小块三角
 		float s = -sign(across);
 		vec2 n = vec2(at.x * s, at.y - nose_h);
-		float tri = step(0.0, n.x) * step(n.x, 0.13 * (1.0 - clamp((n.y + 0.02) / 0.26, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
+		float tri = step(0.0, n.x) * step(n.x, 0.085 * (1.0 - clamp((n.y + 0.02) / 0.13, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
 		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
 		// 正面和侧面两种算法先并成一个场再切，分界线只有一条，不会并出第三块颜色
-		float lit = smoothstep(-0.018, 0.018, mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front)) * (1.0 - tri * front);
+		float cut = mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front);
+		// 边只留一两个像素的抗锯齿，场变得慢的地方（脸侧）也是硬边
+		float soft = clamp(fwidth(cut) * 0.8, 0.001, 0.03);
+		float lit = smoothstep(-soft, soft, cut) * (1.0 - tri * front);
 		lit *= 1.0 - dim;
 		DIFFUSE_LIGHT += lc * mix(SKIN_SHADE, vec3(1.0), lit) * sun;
 	} else {

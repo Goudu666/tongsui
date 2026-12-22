@@ -6,6 +6,8 @@ render_mode cull_disabled, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
 
+global uniform float g_night;
+
 uniform vec3 pal[16];
 uniform int weave[16];          // 每个颜色格是什么料子：1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 小花 7 毛衣 8 绗缝
 uniform float prop = 0.0;       // 手上的小东西：没有格子号，整件一个颜色
@@ -117,6 +119,7 @@ void fragment() {
 	if (skin) {
 		// 下巴落在脖子上的影：整整一块（wear.py 的 neck_shade 存的坡，在这里切）
 		c *= mix(vec3(1.0), vec3(0.80, 0.66, 0.70), smoothstep(0.44, 0.46, cave));
+		c = skin_night(c, g_night);
 	} else {
 		// 窝：领下、褶心。只有真夹住的地方才压墨，细细一道
 		// 2 往上是贴上去的影子片（tools/art/figures/folds.py），颜色不动，light() 里按没照到光算

@@ -72,3 +72,9 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
 3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
 4. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
+
+## 标题页、雨天、剖开的屋子
+
+- 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
+- 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。阴天的七个颜色在 `Stage3D.OVERCAST`。
+- 剖开一面的屋子（教室、广播站），楼板、二层外墙、左山墙要用 `ns()` 的料，不然太阳全挡在外头，屋里一天到晚是影子。

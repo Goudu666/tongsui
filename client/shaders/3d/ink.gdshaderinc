@@ -29,3 +29,8 @@ vec3 own_glow(vec3 v) {
 
 // 皮肤的暗面不是灰紫：太阳照不到的地方也留住这几成主光，红多蓝少，看着是暖的肤色（脸、脖子、手共用）
 const vec3 SKIN_SHADE = vec3(0.66, 0.36, 0.20);
+
+// 夜里的影色是蓝的，乘在皮肤上会发青发白：先把皮肤往暖里垫一点，乘完还是肤色
+vec3 skin_night(vec3 c, float night) {
+	return c * mix(vec3(1.0), vec3(1.16, 0.85, 0.60), night);
+}

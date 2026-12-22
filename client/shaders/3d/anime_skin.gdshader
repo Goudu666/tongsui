@@ -45,12 +45,12 @@ void fragment() {
 		flip = texture(mask_tex, vec2(1.0 - UV.x, UV.y)).r * 2.0 - 1.0;   // 光从右手来，偏置左右翻过来用
 	}
 	col = mix(col, col * vec3(1.0, 0.95, 0.94), flush);
-	ALBEDO = skin_night(col, g_night * 0.62);
+	ALBEDO = skin_night(col, g_night * 0.50);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = smoothstep(0.62, 0.86, f) * smoothstep(-0.3, 0.5, NORMAL.y + 0.4 * abs(NORMAL.x));
-	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g * (own > 0.5 ? 1.0 : 0.35) + col * vec3(0.16, 0.10, 0.075) * g_night);
+	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g * (own > 0.5 ? 1.0 : 0.35) + col * vec3(0.14, 0.10, 0.08) * g_night);
 }
 
 void light() {

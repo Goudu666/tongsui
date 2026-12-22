@@ -57,7 +57,8 @@ static func fit(spec: Dictionary, at: Dictionary) -> Dictionary:
 	}
 
 
-## 头上的点：旧的大头，眼睛在头心下面一点、嘴在 -0.66；真人五官占的地方长，嘴在 -1.15、下巴 -1.7（都以头半径为单位）
-static func on_head(v: Vector3) -> Vector3:
+## 头上的点：旧的大头，眼睛在头心下面一点、嘴在 -0.66；真人五官占的地方长，嘴在 -1.15、下巴 -1.7（都以头半径为单位）。
+## 日漫脸下半截短、脸面平：嘴在 -0.86，脸面往前只有真人的八成多
+static func on_head(v: Vector3, flat := false) -> Vector3:
 	var y := v.y + 0.2
-	return Vector3(v.x, -0.33 + y * (1.8 if y < 0.0 else 1.15), v.z)
+	return Vector3(v.x, -0.33 + y * (1.8 if y < 0.0 and not flat else 1.15), v.z * (0.84 if flat and v.z > 0.0 else 1.0))

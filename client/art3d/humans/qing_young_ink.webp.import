@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dilwddastore4"
-path="res://.godot/imported/qing_young_normal.webp-3dbfb833c6661dfa8f7885f7a69c6cc1.ctex"
+uid="uid://co4g275plr00h"
+path="res://.godot/imported/qing_young_ink.webp-56addfb45b350eab9babaf1c8d084d33.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art3d/humans/qing_young_normal.webp"
-dest_files=["res://.godot/imported/qing_young_normal.webp-3dbfb833c6661dfa8f7885f7a69c6cc1.ctex"]
+source_file="res://art3d/humans/qing_young_ink.webp"
+dest_files=["res://.godot/imported/qing_young_ink.webp-56addfb45b350eab9babaf1c8d084d33.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -223,7 +223,7 @@ func animate(delta: float) -> void:
 ## 日漫脸别把下巴亮给镜头：仰过头就只剩下颌底下那一片，鼻子眼睛全压扁了。
 ## 低过头就只剩一个头顶，刘海把整张脸盖住。头颈一共只在这两个数之间，多出来的交给眼睛
 const CHIN_UP := -0.20
-const CHIN_DOWN := 0.42
+const CHIN_DOWN := 0.20
 
 func _chin(p: Dictionary) -> void:
 	var up := 0.0
@@ -231,7 +231,7 @@ func _chin(p: Dictionary) -> void:
 		up += (p.get(n, Vector3.ZERO) as Vector3).x
 	var over := CHIN_UP - up
 	if up > CHIN_DOWN:
-		over = (CHIN_DOWN - up) * 0.75   # 往回抬，留四分之一，还看得出是低着头干活
+		over = (CHIN_DOWN - up) * 0.85   # 往回抬，留一点点，还看得出是低着头干活
 	elif over <= 0.0:
 		return
 	_add(p, "neck", Vector3(over * 0.55, 0.0, 0.0))
@@ -795,7 +795,7 @@ func _plant(p: Dictionary, feet: Array, reach := 0.996, drop := 0.0) -> void:
 func _on_head(v: Vector3) -> Vector3:
 	var hc: Array = _spec.head_c
 	var k: float = _skel.scale.x if _skel != null else 1.0
-	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + (v if _fit.is_empty() else Rig.on_head(v)) * float(_spec.hr))
+	return _rel(j.head) * (Vector3(hc[0], hc[1], hc[2]) * k + (v if _fit.is_empty() else Rig.on_head(v, bool(_fit.get("flat", false)))) * float(_spec.hr))
 
 
 func _on_chest(v: Vector3) -> Vector3:
@@ -849,10 +849,10 @@ func _target_pose() -> Dictionary:
 		p.yaw = _facing(face_dir * deg_to_rad(32.0))
 		var own := _styled() and loop in MANNERED
 		if own:
-			_actor().manner(p, loop, loop_t, face_dir)
+			_actor().manner(p, loop, _beat_t(), face_dir)
 		_pose_loop(p, loop, face_dir)
 		if own:
-			_actor().manner_face(p, loop, loop_t)
+			_actor().manner_face(p, loop, _beat_t())
 	elif emote != "":
 		p.yaw = face_dir * deg_to_rad(38.0)
 		if _can_act(emote):
@@ -1583,8 +1583,15 @@ static func _beat(u: float, a: float, b: float, c: float, d: float) -> float:
 	return smoothstep(a, b, u) * (1.0 - smoothstep(c, d, u))
 
 
+## 手上这件事做到第几秒。两个人一起坐下吃饭、一起炒菜，各有各的快慢，不能一个节拍抬筷子
+func _beat_t() -> float:
+	if not _styled() or not loop in MANNERED:
+		return loop_t
+	return loop_t * 0.91 if role == "qing" else loop_t * 1.04 + 1.3
+
+
 func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
-	var t := loop_t
+	var t := _beat_t()
 	var s := _spec
 	var H := height
 	var hh: float = s.hip_half
@@ -2001,7 +2008,7 @@ func _pose_eat(p: Dictionary, t: float, face_dir: int) -> void:
 	var gap := mate.distance_to(global_position) / maxf(scale.x, 0.01) if mate.is_finite() and is_inside_tree() else INF
 	var bowl := _on_chest(Vector3(0.045 * H, 0.012 * H + 0.050 * H * up, (0.125 if gap < 0.9 and place.has("seat") else 0.165) * H))
 	_hand(p, 1.0, bowl + Vector3(0.010 * H, -0.012 * H, 0.0), Vector3(-0.55, 0.15, 0.80), Vector3(-0.15, 1.0, -0.1), Vector3(1.0, -1.0, 0.0), "palm", "cup")
-	var mouth := _on_head(Vector3(-0.02, -0.66, 1.08))
+	var mouth := _on_head(Vector3(-0.02, -0.72 if _fit.get("flat", false) else -0.66, 1.08))
 	var tip := (bowl + Vector3(-0.012 * H, 0.040 * H + 0.006 * H * dig, 0.0)).lerp(mouth, up)
 	# 送到嘴边时手停在下巴底下、筷子斜着往上送：手越低肘越低，剪影里脸不被胳膊挡住
 	var grip := tip + Vector3(-0.074, lerpf(0.050, -0.058, up), lerpf(0.036, 0.030, up)) * H

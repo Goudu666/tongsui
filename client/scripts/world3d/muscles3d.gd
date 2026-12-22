@@ -36,7 +36,7 @@ const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
 ## 日漫脸（meta 里 anime 为真）：虹膜是贴着脸的一片，转过十二度就顶到眼角
 const FLAT_YAW := 0.20
-const FLAT_PITCH := 0.13
+const FLAT_PITCH := 0.17
 const FLAP := 1.0 / 12.0   ## 嘴形停多久换一次（秒）：日本动画的口型一拍二，十二分之一秒一张，不是连着滑的
 
 var flat := false          ## 是不是日漫脸
@@ -57,6 +57,7 @@ var _jit_t := 0.4
 var _rng := RandomNumberGenerator.new()
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
 var _sent: Dictionary = {} ## 上回真写到网格上的
+var calm := 0.0            ## 眉头平白松开几分：小满的眉毛生得压眼，什么都不做也像在生气
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
@@ -276,13 +277,14 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	# 笑眼：整条上睫毛压下来弯成弧。它和眨眼二选一，笑眯了就不用再眨
 	var arc := smoothstep(0.45, 0.80, _happy)
 	# 难过、低头看：上眼皮垂一点，眼睛就柔下来
-	var droop := 0.16 * sad + 0.24 * maxf(0.0, -look.y)
+	var down := maxf(0.0, -look.y)
+	var droop := 0.16 * sad + 0.42 * down
 	var open: float = _said.x
 	var laugh := smoothstep(0.25, 0.60, joy) * smoothstep(0.22, 0.5, open)      # 张嘴笑是倒三角的大嘴，不是「啊」加上翘的嘴角
 	var pout := maxf(_puff, smoothstep(0.55, 0.95, knit) * smoothstep(0.2, 0.5, sad) * 0.8)
 	pout = maxf(pout, 0.85 * sad * (1.0 - smoothstep(0.05, 0.25, open)))       # 难过是抿成往下弯的一条短线；嘴角往下硬拉会露一排牙
 	var talk := (1.0 - laugh) * (1.0 - pout)
-	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + 0.5 * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + hum, 0.0, 1.0)
+	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + 0.5 * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + 0.5 * down + calm * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) + hum, 0.0, 1.0)      # 低着头干活，刘海只露出眉头那一截，眉头不松开就像在瞪人
 	out.jawOpen = clampf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.0, 1.0)
 	out.mouthTri = clampf(_said.z * talk * 0.9, 0.0, 1.0)
 	out.mouthFunnel = clampf(_said.y * open * 1.2 * talk, 0.0, 1.0)
@@ -298,7 +300,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 		var g := 1.0 + 1.5 * _lean * side
 		var cross := maxf(0.0, -_smirk * side)                                   # 嘴挑左边，眉抬右边
 		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g * (1.0 - 0.45 * clampf(joy, 0.0, 1.0)) + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
-		out["browDown" + s] = clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy), 0.0, 1.0)      # 笑着压眉、只挑眉梢，都成了反派
+		out["browDown" + s] = clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy) * (1.0 - 0.8 * down), 0.0, 1.0)      # 笑着压眉、只挑眉梢，都成了反派
 		var tight := clampf(float(a.au7) * 0.8 + 0.35 * float(a.au6), 0.0, 1.0) * (1.0 - blink)
 		out["eyeHappy" + s] = arc
 		out["eyeBlink" + s] = maxf(blink, droop * (1.0 - blink)) * (1.0 - arc)

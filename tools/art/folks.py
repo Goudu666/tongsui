@@ -388,6 +388,9 @@ FOLKS = {
     # 8 路公交车：售票员、拎鸡蛋的
     "bus_conductor": (look(F, "middle", ("qing", 0.6)), A.act_gaze, False, ["talk", "dots"]),
     "bus_granny": (look(F, "old", ("mei", 0.4)), A.act_carry, False, ["talk", "heart"]),
+    # 游戏厅：换币的、旁边看的
+    "arcade_boss": (look(M, "middle", ("ink", 0.5), belly=0.2), A.act_gaze, False, ["talk", "note"]),
+    "arcade_kid": (look(M, "young", ("mei", 0.5)), A.act_gaze, False, ["note", "heart"]),
     # 河口饭店：看门的、端菜的、掌勺的
     "hotel_doorman": (look(M, "young", ("mei", 0.7), hat=("cap", ("mei",))), A.act_gaze, False, ["talk", "heart"]),
     "hotel_waiter": (look(F, "young", WHITE, coat=("mei", 0.4)), A.act_carry, False, ["dots", "sweat"]),

@@ -89,6 +89,7 @@
 | `T-SCN-23` | 再添两处碰面的地方：`zoo`（动物园，接在游乐场右头）、`store`（百货大楼，电影院对过） | `[CLAUDE]` | `client/scripts/world3d/{zoo,store}3d.gd`, `content/maps/{zoo,store}.yaml`，`cinema.yaml`、`funfair.yaml` 的出口 | `T-SCN-21` | `DONE` | 随登记这一行的 PR 合入。看都不要钱：猴山、大象、熊猫、橱窗里的小火车；要钱的是胡萝卜、玩具、糖、冰激凌 |
 | `T-SCN-24` | 第三批碰面的地方：`lane`（老街：照相馆、理发馆、澡堂，接在百货大楼右头）、`hotel`（河口饭店：门口、前厅、后厨，接老街和火车站） | `[CLAUDE]` | `client/scripts/world3d/{lane,hotel}3d.gd`, `content/maps/{lane,hotel}.yaml`，`store.yaml`、`station.yaml` 的出口 | `T-SCN-23` | `DONE` | 随登记这一行的 PR 合入。饭店前厅办喜事、后厨洗碗，隔一道弹簧门：一个来吃席，一个来挣钱，能在同一张图上碰见 |
 | `T-SCN-25` | `bus`（8 路公交车：两节车厢、折棚圆盘，窗外的街一直往后走，到站停、开门），火车站和动物园之间坐这趟 | `[CLAUDE]` | `client/scripts/world3d/bus3d.gd`, `content/maps/bus.yaml`，`station.yaml`、`zoo.yaml` 的出口 | `T-SCN-24` | `DONE` | 随登记这一行的 PR 合入。窗外流动的那层只用没花纹的料：花纹按世界坐标贴，一动就爬 |
+| `T-SCN-26` | `arcade`（游戏厅：街机、抓娃娃机、跳舞机，里头连着网吧），从旱冰场边上进来 | `[CLAUDE]` | `client/scripts/world3d/arcade3d.gd`, `content/maps/arcade.yaml`，`cinema.yaml` 的出口 | `T-SCN-25` | `DONE` | 随登记这一行的 PR 合入。屏幕里的方块是活的（`_sprites`），站后头看不要钱；上网要满 18 |
 
 ---
 

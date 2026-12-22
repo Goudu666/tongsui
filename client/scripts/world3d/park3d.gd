@@ -574,8 +574,8 @@ func _boats_build() -> void:
 
 func _season_props() -> void:
 	# 春天：天上飘着两只沙燕（放风筝的 kite_old = 25.8）
-	kite(Vector3(25.6, 4.7, -7.8), 0, Vector3(25.0, 0.86, -1.0))
-	kite(Vector3(29.0, 5.4, -11.2), 1, Vector3(31.0, 0.2, -4.0))
+	sand_kite(Vector3(25.6, 4.7, -7.8), 0, Vector3(25.0, 0.86, -1.0))
+	sand_kite(Vector3(29.0, 5.4, -11.2), 1, Vector3(31.0, 0.2, -4.0))
 
 	# 夏天：湖岸片片荷叶与粉白荷花
 	var lotus := Node3D.new()

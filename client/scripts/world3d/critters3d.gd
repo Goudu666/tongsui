@@ -1,6 +1,6 @@
 extends Node3D
 ## 场景里自己会动的小东西（docs/STAGE3D.md）：麻雀、蝴蝶、萤火虫、一团团的热气，天上盘着的鸽群和海鸥，水边的蜻蜓，春天的沙燕风筝，对岸路上来回的车。
-## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / kite / traffic 摆。
+## 搭图的脚本用 set3d 的 sparrows / butterflies / fireflies / steam / pigeons / gulls / dragonflies / sand_kite / traffic 摆。
 ## 麻雀在地上蹦、啄，人走近一米就一哄而飞，过一阵没人了再落回来；下雨和夜里不出来。
 ## 只有看得见（镜头十米以内）的才动，隔着图的、藏着的图里的都停着。
 

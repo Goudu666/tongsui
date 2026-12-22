@@ -411,7 +411,7 @@ func dragonflies(at: Vector3, n := 3, spread := 1.2) -> Node3D:
 
 
 ## 春天的沙燕风筝。look 是花色（0 红、1 蓝、2 绿），hand 是线牵到哪儿（谁手里、哪根栏杆）
-func kite(at: Vector3, look: int, hand: Vector3) -> Node3D:
+func sand_kite(at: Vector3, look: int, hand: Vector3) -> Node3D:
 	var c := Critters.new()
 	c.foot = hand - at
 	return _critters("kite", at, look, 1.0, c)

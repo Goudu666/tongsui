@@ -61,7 +61,7 @@ func _props() -> void:
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(15.6, 0.0, 0.55), 5, 1.0)
 	dragonflies(Vector3(26.4, 0.1, -1.8), 4, 1.5)
-	kite(Vector3(19.0, 5.0, -10.0), 0, Vector3(16.6, 1.2, -5.0))
+	sand_kite(Vector3(19.0, 5.0, -10.0), 0, Vector3(16.6, 1.2, -5.0))
 	butterflies(Vector3(19.0, 0.6, -0.9), 3, 1.4)
 	fireflies(Vector3(17.6, 0.3, -1.0), 12, 2.4)
 	fireflies(Vector3(22.4, 0.3, -1.0), 12, 2.4)

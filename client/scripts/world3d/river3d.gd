@@ -1055,9 +1055,9 @@ func _seasonal() -> void:
 	_commit(boat, false)
 	_season_nodes.append([boat, ["spring", "summer", "autumn"]])
 	# 春天：海河上空三只沙燕，线拴在栏杆上
-	kite(Vector3(7.4, 4.5, -7.5), 0, Vector3(6.32, 0.58, -0.7))
-	kite(Vector3(13.4, 5.2, -9.2), 1, Vector3(11.9, 0.96, RZ))
-	kite(Vector3(18.0, 4.8, -10.4), 2, Vector3(16.6, 0.96, RZ))
+	sand_kite(Vector3(7.4, 4.5, -7.5), 0, Vector3(6.32, 0.58, -0.7))
+	sand_kite(Vector3(13.4, 5.2, -9.2), 1, Vector3(11.9, 0.96, RZ))
+	sand_kite(Vector3(18.0, 4.8, -10.4), 2, Vector3(16.6, 0.96, RZ))
 	# 秋天：河堤石板边零星金黄落叶堆
 	var au := Node3D.new()
 	au.name = "season_autumn"

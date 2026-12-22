@@ -45,6 +45,10 @@ func _init() -> void:
 	for e in Near.fit(base, abode, "qing").map.exits:
 		signs[str(e.to)] = str(e.label)
 	check(signs.yard == "回家" and signs.villa == "去TA家", "路牌写谁的家：%s / %s" % [signs.yard, signs.villa])
+	# 搬过家的：今天门对门，卷首写的还是生的那一处
+	var moved := {"abode": {"qing": "building", "mei": "building"}, "persons": {"qing": {"flags": ["tier0", "born_yard"]}, "mei": {"flags": []}}}
+	check(Near.born_in(moved) == {"qing": "yard", "mei": "building"}, "生的那一处看 born_ 标记")
+	check(Near.born_in({}) == {"qing": "building", "mei": "building"}, "什么都没有的老存档：老楼")
 	var owners := {}
 	for z in fit.map.zones:
 		if z.get("owner") is String:

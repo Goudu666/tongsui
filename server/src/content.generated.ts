@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "d2d7facc7ac3",
+ "version": "73cf5f82149d",
  "events": [
   {
    "id": "m_rise",
@@ -112856,6 +112856,43 @@ var CONTENT: Content = {
     "hits": []
    },
    {
+    "id": "era_pingfang1",
+    "year": 1994,
+    "until": null,
+    "title": "平房拆了",
+    "text": "靠铁道那几片平房圈了起来，墙上写了字。一个院儿一个院儿往外搬，锅碗装在三轮上。",
+    "flags": [
+     "era_pingfang1"
+    ],
+    "clears": [],
+    "lines": {},
+    "wages": {},
+    "hits": [
+     {
+      "requires": {
+       "flags": [
+        "born_yard"
+       ],
+       "notFlags": [
+        "yard_gone"
+       ]
+      },
+      "text": "你家的院子也拆了，搬进河畔里老楼三层。",
+      "flags": [
+       "yard_gone"
+      ],
+      "clears": [],
+      "money": 0,
+      "savings": 1,
+      "move": "building",
+      "door": {
+       "self": "你家的院子拆了，搬进河畔里老楼，和{ta}家门对门。",
+       "other": "拆了的大杂院搬来一户，是{ta}家，和你家门对门。"
+      }
+     }
+    ]
+   },
+   {
     "id": "era_xiagang",
     "year": 1996,
     "until": 2006,
@@ -112968,6 +113005,43 @@ var CONTENT: Content = {
     "hits": []
    },
    {
+    "id": "era_pingfang2",
+    "year": 2003,
+    "until": null,
+    "title": "胡同没了",
+    "text": "又一片胡同推平了。推土机停在大杂院门口，几家人在瓦堆里找自己家的门牌。",
+    "flags": [
+     "era_pingfang2"
+    ],
+    "clears": [],
+    "lines": {},
+    "wages": {},
+    "hits": [
+     {
+      "requires": {
+       "flags": [
+        "born_yard"
+       ],
+       "notFlags": [
+        "yard_gone"
+       ]
+      },
+      "text": "你家的院子也拆了，搬进河畔里老楼三层。",
+      "flags": [
+       "yard_gone"
+      ],
+      "clears": [],
+      "money": 0,
+      "savings": 1,
+      "move": "building",
+      "door": {
+       "self": "你家的院子拆了，搬进河畔里老楼，和{ta}家门对门。",
+       "other": "拆了的大杂院搬来一户，是{ta}家，和你家门对门。"
+      }
+     }
+    ]
+   },
+   {
     "id": "era_fangjia1",
     "year": 2004,
     "until": null,
@@ -113074,6 +113148,43 @@ var CONTENT: Content = {
     },
     "wages": {},
     "hits": []
+   },
+   {
+    "id": "era_pingfang3",
+    "year": 2017,
+    "until": null,
+    "title": "最后一片平房",
+    "text": "城里最后几片平房腾空了。搬走的人回来照相，院里那棵枣树还在。",
+    "flags": [
+     "era_pingfang3"
+    ],
+    "clears": [],
+    "lines": {},
+    "wages": {},
+    "hits": [
+     {
+      "requires": {
+       "flags": [
+        "born_yard"
+       ],
+       "notFlags": [
+        "yard_gone"
+       ]
+      },
+      "text": "你家的院子也拆了，搬进河畔里老楼三层。",
+      "flags": [
+       "yard_gone"
+      ],
+      "clears": [],
+      "money": 0,
+      "savings": 1,
+      "move": "building",
+      "door": {
+       "self": "你家的院子拆了，搬进河畔里老楼，和{ta}家门对门。",
+       "other": "拆了的大杂院搬来一户，是{ta}家，和你家门对门。"
+      }
+     }
+    ]
    },
    {
     "id": "era_huiluo",

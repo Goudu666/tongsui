@@ -182,7 +182,8 @@ func _apply_content(c: Dictionary) -> void:
 
 
 ## 照这一世两个人的住处改一份内容用（ui/near.gd）：不住一处的，别处人家的门不画，「对门」换成「TA」
-func _fit_content() -> void:
+## moving：同一条人生里搬了家（大杂院拆了），只换世界，挂着的卡、排着队的年代卡都留着
+func _fit_content(moving := false) -> void:
 	var abode: Variant = life.get("abode")
 	_fitted_for = str(abode) + my_role
 	content = Near.fit(_base_content, abode, my_role)
@@ -201,7 +202,10 @@ func _fit_content() -> void:
 	if net != null:
 		net.content_version = ContentStore.version_of(content)
 	if world != null and not offline_preview:
-		_leave_world()  # 地图和行动表可能也变了：下一个快照到了按新内容重建
+		if moving:
+			_move_house()
+		else:
+			_leave_world()  # 地图和行动表可能也变了：下一个快照到了按新内容重建
 
 
 func _other() -> String:
@@ -1024,7 +1028,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	juice.on_snapshot(data)
 	life = data.life
 	if str(life.get("abode")) + my_role != _fitted_for:
-		_fit_content()
+		_fit_content(true)
 	if life.get("log") is Array:
 		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
 	var entries: Array = life.log if life.get("log") is Array else []
@@ -1121,6 +1125,24 @@ func _enter_world() -> void:
 	modal.visible = false
 	day_card = null
 	hud.visible = true
+	_build_world()
+	_layout_hud()
+	_refresh_hud()
+	if not offline_preview:
+		guide.enter()
+
+
+## 搬家：旧的那张图拆掉，按新内容再搭一个。长大的过场卡要是也赶在这天，照旧由 _grow_up 弹
+func _move_house() -> void:
+	var stage := _stage_shown
+	world.queue_free()
+	_build_world()
+	if stage != _stage_shown:
+		_stage_shown = stage
+		world.set_stage(stage)
+
+
+func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
 	world.setup(content, my_role, names)
@@ -1134,10 +1156,6 @@ func _enter_world() -> void:
 	world.net = null if offline_preview else net
 	world.move_report.connect(_on_move_report)
 	world.note.connect(_toast)
-	_layout_hud()
-	_refresh_hud()
-	if not offline_preview:
-		guide.enter()
 
 
 func _leave_world() -> void:
@@ -1693,7 +1711,7 @@ func _pump_era(delta: float) -> void:
 func _flush_era() -> void:
 	if _era_queue.is_empty() and not _met:
 		return
-	var pages: Array = [Near.met_card(content, life.get("abode"), names)] if _met else []
+	var pages: Array = [Near.met_card(content, Near.born_in(life), names)] if _met else []
 	_met = false
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):
 		pages.append(Era.specs(pg))

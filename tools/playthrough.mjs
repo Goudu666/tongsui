@@ -143,18 +143,16 @@ function spotsFor(s, role, test) {
   return out;
 }
 
-function nearest(list, a) {
-  let best = null, bd = Infinity;
-  for (const o of list) {
-    const d = Math.abs(o.spot.at[0] - a.x) + (o.spot.at[1] === a.y ? 0 : 3000);
-    if (d < bd) { bd = d; best = o; }
-  }
-  return best;
+/** 离得最近的那个。far 是 pal.ts 的 palReach：过门、坐车都折成路（原来别的图上的只比横坐标，隔三张图也当近的） */
+function nearest(list, far) {
+  return list.length ? list.reduce((b, o) => (far(...o.spot.at) < far(...b.spot.at) ? o : b)) : null;
 }
 
 /** 这一段打算干什么。careful 的人是一个认真玩、照着纸带走的人；casual 的人随便过 */
 function decide(s, P, partnerPlan) {
   const role = P.role, w = s.world, p = s.persons[role], a = w.actors[role];
+  let reach = null;
+  const far = (x, y) => (reach ||= G("palReach")(s, C, role, a))(x, y); // 用到了才量
   const age = G("lifeTimeAt")(s.turn).age;
   // 1. 纸带上的下一件事：在这一段就去那张图
   const ids = [w.fate.mirror, w.fate[role]].filter(Boolean);
@@ -190,7 +188,7 @@ function decide(s, P, partnerPlan) {
     }
   }
   // 3. 过日子
-  const quick = (id) => nearest(spotsFor(s, role, (act) => act.id === id), a);
+  const quick = (id) => nearest(spotsFor(s, role, (act) => act.id === id), far);
   if (p.needs.hunger < 45) { const o = quick("eat") || quick("eat_out"); if (o) return { ...o, why: "eat", quick: true }; }
   // 本事（LEARN=1，要和 MENU=1 一起用，docs/SKILLS.md）：纸带上哪条还没够着的线写着「有驾照的低 4 分」，认真的人就去学。
   // 上到一半的先上完（哪怕眼前这道关用不上它了）；都没上的挑离得最近的那条线上挪得最多的那样。
@@ -207,11 +205,11 @@ function decide(s, P, partnerPlan) {
     if (process.env.DEBUG_LEARN && age >= 18) console.error(role, age, w.slot, gl0 && gl0.id, hints.map((h) => h.id + (h.d || "") + " " + h.n).join(","), "|", spotsFor(s, role, (act) => !!act.learns).map((o) => o.act.id).join(","), "$" + Math.round(p.money));
     for (const h of hints) {
       const cls = spotsFor(s, role, (act) => act.learns === h.id);
-      if (cls.length && rand() < 0.85) return { ...nearest(cls, a), why: "learn:" + h.id };
+      if (cls.length && rand() < 0.85) return { ...nearest(cls, far), why: "learn:" + h.id };
     }
   }
   if (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY)) {
-    const o = nearest(spotsFor(s, role, (act) => act.sleep), a);
+    const o = nearest(spotsFor(s, role, (act) => act.sleep), far);
     if (o) return { ...o, why: "sleep" };
   }
   // 4. 空下来的时间
@@ -229,7 +227,7 @@ function decide(s, P, partnerPlan) {
   const low = gl && gl.lines.filter((l) => !l.ok).sort((x, y) => (x.need - x.have) / Math.max(1, x.need) - (y.need - y.have) / Math.max(1, y.need))[0]; // 和纸带一个算法（goal_panel.target_line）：差得最少的那条
   if (low && low.by === "亲近") {
     const tog = free.filter((o) => o.act.together && !w.done.includes("together:" + o.act.id)); // 同一件事搭伴一天只算一回，换着做
-    if (tog.length && rand() < 0.75) return { ...(partnerPlan && tog.find((o) => o.act.id === partnerPlan.act?.id)) || nearest(tog, a), why: "together" };
+    if (tog.length && rand() < 0.75) return { ...(partnerPlan && tog.find((o) => o.act.id === partnerPlan.act?.id)) || nearest(tog, far), why: "together" };
   }
   // 看积蓄的线（安家、四十五、退休、七十）：挑挣钱最多的活儿
   if (low && low.by === "积蓄") {
@@ -239,7 +237,7 @@ function decide(s, P, partnerPlan) {
   // 认真的人：心情差了先玩，不然朝下一个关口使劲（心智/体魄/魅力里最弱的那项），偶尔换换花样
   if (p.needs.mood < 40) {
     const fun = free.filter((o) => (o.act.needs.mood || 0) >= 8);
-    if (fun.length) return { ...nearest(fun, a), why: "fun" };
+    if (fun.length) return { ...nearest(fun, far), why: "fun" };
   }
   // 盯着纸带上那条线练（和影子一个算法：还没够着的线里最低的那条，都够着了就最高的那条）。
   // 原来读的 goal.stat 在 GoalView 上不存在，「认真的人」其实是三项轮着练（11-11 玩法总把关查出来的）
@@ -247,9 +245,10 @@ function decide(s, P, partnerPlan) {
   if (KIDS === "none" && want.startsWith("kid_")) want = ["mind", "charm"][s.turn % 2]; // 不押孩子：顾自己的四十五（心智和魅力）
   // 孩子的关口是纸带上最近的那道（kid_mind 这样的键）：认真的人带孩子去长那一项（docs/FAMILY.md）
   const by = (act) => (want.startsWith("kid_") ? (act.kid && act.kid[want.slice(4)]) || 0 : act.stats[want] || 0);
-  const grow = free.filter((o) => by(o.act) > 0).sort((x, y) => by(y.act) - by(x.act));
+  const grow = free.filter((o) => by(o.act) > 0).sort((x, y) => by(y.act) - by(x.act) || far(...x.spot.at) - far(...y.spot.at));
   if (grow.length && rand() < 0.75) return { ...grow[0], why: "grow:" + want };
-  return { ...pick(free), why: "variety" };
+  // 换换花样：十回有九回在近处换（人不会为了解闷每回都横穿半个城），和电脑扮的 TA 一个算法
+  return { ...pick(rand() < G("PAL_ROAM") ? free : G("palClose")(free, far)), why: "variety" };
 }
 
 // ---------- 一世 ----------

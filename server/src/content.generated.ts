@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "7012d4b1ced6",
+ "version": "a25a8d93602a",
  "events": [
   {
    "id": "m_rise",
@@ -98907,7 +98907,11 @@ var CONTENT: Content = {
     "closes": [
      "m_school"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "title": "同一年",
+     "intro": "城里两处人家，同一年添了孩子。"
+    }
    },
    {
     "id": "class",
@@ -98925,7 +98929,10 @@ var CONTENT: Content = {
      "m_club",
      "m_junior"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "intro": "两条路走到同一个校门口，一走六年。"
+    }
    },
    {
     "id": "bridge",
@@ -98943,7 +98950,10 @@ var CONTENT: Content = {
      "m_senior",
      "m_gaokao"
     ],
-    "must": true
+    "must": true,
+    "apart": {
+     "intro": "河这边看了好些年的灯，在桥那边。"
+    }
    },
    {
     "id": "apart",
@@ -98975,7 +98985,10 @@ var CONTENT: Content = {
     "intro": "成家的成家，搬走的搬走，老楼还在。",
     "closes": [
      "m_midlife"
-    ]
+    ],
+    "apart": {
+     "intro": "成家的成家，搬走的搬走，老街还在。"
+    }
    },
    {
     "id": "half",
@@ -98990,7 +99003,10 @@ var CONTENT: Content = {
     "intro": "楼没了，日子照旧早起。",
     "closes": [
      "m_retire"
-    ]
+    ],
+    "apart": {
+     "intro": "老街拆了一半，日子照旧早起。"
+    }
    },
    {
     "id": "river",

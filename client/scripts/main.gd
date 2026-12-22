@@ -1107,6 +1107,11 @@ func _grow_up(t: Dictionary) -> void:
 			world.set_look(_era_look()), MONEY_NOTE if stage == "young" else "")
 
 
+## 服务器发来的一句话：两个人不住一处，里头的「对门」换掉。没有就是 null
+func _told(text: Variant) -> Variant:
+	return Near.say(text, life.get("abode")) if text is String else null
+
+
 ## 两家的家境（屋里怎么摆）：0 清贫 1 小康 2 殷实，看投的那户人家（WEALTH_NAME 一样的读法）。
 ## 家道中落（fam_fallen）以后按小康算，和服务器 home.ts 一致
 func _home_wealth() -> Dictionary:
@@ -1213,7 +1218,7 @@ func _refresh_hud() -> void:
 	stat_strip.visible = not my_stats.is_empty() and hud.visible
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	var st: Dictionary = _dict(last_world.get("story"))
-	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": st.get("title", ""), "next": _dict(st.get("next")).get(my_role), "force": st.get("force", false)}
+	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
 	hud.kid = _kid_of(my_role)
 	if world != null:
 		world.kid_age = int(hud.kid.get("age", 0)) if not hud.kid.is_empty() else -1

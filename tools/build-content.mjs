@@ -408,7 +408,7 @@ for (const file of eventFiles) {
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
 const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"];
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
-const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must"];
+const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must", "apart"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];
 const STORY_OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost"];
 const STORY_TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
@@ -439,6 +439,12 @@ const story = { chapters: [], events: [] };
     if (!ch.id || !ch.title || !ch.intro) errors.push(`${at}: 需要 id / title / intro`);
     tooLong(at, "title", ch.title, STORY_MAX.title);
     tooLong(at, "intro", ch.intro, STORY_MAX.intro);
+    // 两个人不住一处时章首卡上换成的字（客户端 world/near.gd）
+    if (ch.apart !== undefined) {
+      checkKeys(`${at}.apart`, ch.apart, ["title", "intro"]);
+      if (ch.apart?.title) tooLong(`${at}.apart`, "title", ch.apart.title, STORY_MAX.title);
+      if (ch.apart?.intro) tooLong(`${at}.apart`, "intro", ch.apart.intro, STORY_MAX.intro);
+    }
     if (!(Array.isArray(ch.ages) && ch.ages.length === 2 && Number.isInteger(ch.ages[0]) && Number.isInteger(ch.ages[1]) && ch.ages[0] <= ch.ages[1])) {
       errors.push(`${at}.ages: 应为 [起始岁, 结束岁]`);
       continue;
@@ -453,7 +459,7 @@ const story = { chapters: [], events: [] };
       else if (milestoneAge[m] <= ch.ages[0] || milestoneAge[m] > ch.ages[1] + 1) errors.push(`${at}.closes: ${m} 在 ${milestoneAge[m]} 岁，不在这一章（${ch.ages[0]}–${ch.ages[1]}，或下一章头一天）`);
     }
     if (!(ch.closes?.length > 0)) errors.push(`${at}: 每章要以一道关收尾（closes）`);
-    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}) });
+    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}), ...(ch.apart ? { apart: ch.apart } : {}) });
   }
 
   const beats = new Map(); // "章.件" → 变体

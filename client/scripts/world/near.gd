@@ -67,6 +67,11 @@ static func home_of(abode: Variant, role: String) -> String:
 	return str((abode as Dictionary).get(role, OLD_HOME)) if abode is Dictionary else OLD_HOME
 
 
+## 章首卡上「新去处」写的那张图：老楼换成我自己家那一处
+static func own_home(scene: String, abode: Variant, me: String) -> String:
+	return home_of(abode, me) if scene == OLD_HOME else scene
+
+
 ## 这一世用的内容（base 不改）。me 是我这个角色：住大杂院的，自己那些事里没有楼
 static func fit(base: Dictionary, abode: Variant, me := "") -> Dictionary:
 	if base.is_empty():

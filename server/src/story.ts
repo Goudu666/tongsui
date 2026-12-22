@@ -13,6 +13,8 @@ interface StoryChapter {
   opens: StoryScene[];
   /** 章首那一句 */
   intro: string;
+  /** 两个人不住一处时章首卡上换成的字（客户端 world/near.gd） */
+  apart?: { title?: string; intro?: string };
   /** 收尾的关口（落在这一章里，或下一章的头一天） */
   closes: string[];
   /** 躲不过：一直没去，章里剩的日子不够了就硬塞（前三章，小时候住对门躲不开）。不写就是错过了就过去了 */

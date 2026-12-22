@@ -323,6 +323,7 @@ func _alley(x0: float, x1: float) -> void:
 	cyl("stone", Vector3(cx, 0, -0.65), 0.16, 0.2, 0.66, 12)
 	cyl("stone", Vector3(cx, 0.66, -0.65), 0.42, 0.42, 0.06, 20)
 	bx("paper", cx - 0.2, cx + 0.2, 0.721, 0.723, -0.85, -0.45)
+	Kit.chess_into(_tool("goods"), _tool("goods"), _tool("goods"), Vector3(cx, 0.723, -0.65), 0.4)
 	for sx in [cx - 0.7, cx + 0.7]:
 		cyl("stone", Vector3(sx, 0, -0.65), 0.17, 0.15, 0.4, 12)
 	# 夜市的小摊（灯下一张桌子、一筐水果）

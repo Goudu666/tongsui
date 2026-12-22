@@ -41,6 +41,10 @@ func _init() -> void:
 	var tos: Array = fit.map.exits.map(func(e): return str(e.to))
 	check(tos.has("yard") and tos.has("villa"), "自己家、TA 家的门都在")
 	check(not tos.has("tongzi") and not tos.has("compound"), "没人认识的人家不画门")
+	var signs := {}
+	for e in Near.fit(base, abode, "qing").map.exits:
+		signs[str(e.to)] = str(e.label)
+	check(signs.yard == "回家" and signs.villa == "去TA家", "路牌写谁的家：%s / %s" % [signs.yard, signs.villa])
 	var owners := {}
 	for z in fit.map.zones:
 		if z.get("owner") is String:

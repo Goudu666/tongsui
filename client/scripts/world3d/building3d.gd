@@ -789,7 +789,7 @@ func _hallway() -> void:
 	_ell("bulb", bp + Vector3(0, -0.05, 0), Vector3(0.04, 0.055, 0.04))
 	tube("paper", PackedVector3Array([bp + Vector3(0.02, 0.05, 0), bp + Vector3(0.03, -1.45, 0.01)]), 0.003, 3)
 	_ell("tint", bp + Vector3(0.03, -1.47, 0.01), Vector3(0.015, 0.02, 0.015), Color("#c8b48a"))
-	_add_lamp(bp + Vector3(0, -0.25, 0.3), Color(1.0, 0.76, 0.46), 5.8, 1.5, 0.22)
+	_add_lamp(bp + Vector3(0, -0.35, 0.9), Color(1.0, 0.8, 0.54), 8.5, 1.7, 0.22)
 	# 小板凳
 	var sx := 14.8
 	bx("wood_green", sx - 0.18, sx + 0.18, 0.26, 0.29, -0.72, -0.5)

@@ -282,7 +282,8 @@ def make(name, out, size, wear=None):
     mm = {}
     for n, d in morph.items():
         mm[n] = (d, H.normals(v + units[n]) - n0)
-    fr, tuck = hem_of(hp, hn, H.t, low)
+    nape = rim[(hp[rim, 1] < lm["chin"][1] + 0.07) & (hp[rim, 2] < lm["chin"][2] - 0.045)]   # 接缝绕到耳后要高过下巴，嘴和眼的洞在前头
+    fr, tuck = hem_of(hp, hn, H.t, np.union1d(low, nape))
     grow_ = lambda a: np.concatenate([a, a[fr]])
     mm = {n: (grow_(d), grow_(e_)) for n, (d, e_) in mm.items()}
     add("head", np.concatenate([hp, tuck[0]]), grow_(hn), np.concatenate([H.t, tuck[1]]), grow_(huv), grow_(np.stack([ao, th], 1)), grow_(H.weights(w)), mm)
@@ -328,7 +329,12 @@ def make(name, out, size, wear=None):
         t, qn, quv = s.t, s.normals(v), s.uv * [1, -1] + [0, 1]
         if n == "skin" and wear:                      # 衣服盖住的皮肤删掉
             gone = np.array(json.load(open(os.path.join(wear, name + "_hide.json"))), int)
-            t = np.delete(t, gone, 0)
+            keep = np.ones(len(t), bool)
+            keep[gone] = False
+            edge = np.zeros(len(q), bool)
+            edge[t[keep]] = True                      # 领口那一圈多留一排，领子晃开也不露洞
+            keep |= edge[t].any(1) & (np.linalg.norm(q[t].mean(1) - J["neck"], axis=1) < 0.10)
+            t = t[keep]
             on, t = np.unique(t, return_inverse=True)
             t = t.reshape(-1, 3)
             q, qn, quv, uv2, Ww = q[on], qn[on], quv[on], uv2[on], Ww[on]

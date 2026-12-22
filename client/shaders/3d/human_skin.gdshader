@@ -92,6 +92,7 @@ void light() {
 	nd = (nd + wrap) / (1.0 + wrap);
 	float cv = clamp(v_curv * 0.7 + 0.30, 0.02, 0.98);
 	vec3 d = vec3(texture(lut, vec2(nd.r * 0.5 + 0.5, cv)).r, texture(lut, vec2(nd.g * 0.5 + 0.5, cv)).g, texture(lut, vec2(nd.b * 0.5 + 0.5, cv)).b);
+	d.r = mix(d.r, d.g, 0.35);  // 红得太开，眼窝、鼻梁边会像哭过
 	// 影子的边也渗红
 	// 明暗交界自己会暗下去，影子贴图在那儿只会添锯齿：越贴近交界越不看它
 	float sha = mix(1.0, clamp(ATTENUATION, 0.0, 1.0), smoothstep(0.05, 0.5, gl) * (LIGHT_IS_DIRECTIONAL ? 0.62 : 0.35));

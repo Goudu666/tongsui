@@ -210,7 +210,7 @@ def cover(pieces, skin, b, look, names):
     s = [p for p in pieces if p["name"] in ("sleeve_l", "sleeve_r")]  # 袖口的贴边不算，不然手心也当成盖住了
     V, T = np.vstack([p["X"].reshape(-1, 3) for p in s]), np.concatenate([np.repeat(np.linspace(0, 1, p["X"].shape[0]), p["X"].shape[1]) for p in s])
     d, i = cKDTree(V).query(v)
-    hid = np.where(arm, (d < .05) & (T[i] < .90), hid)
+    hid = np.where(arm, (d < .05) & (T[i] < (.965 if look.get("legs") else .90)), hid)
     return np.nonzero(hid[skin["t"]].all(1))[0]
 
 

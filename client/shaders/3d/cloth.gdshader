@@ -116,6 +116,9 @@ void fragment() {
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
 	vec3 deep = c * c * 0.9 + c * 0.12;
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
+	if (!FRONT_FACING && slot == 3) { // 裙子里面、裤腿里面照不进光：坐下来从两膝中间看得见
+		ALBEDO *= 0.35;
+	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 0 ? 0.05 : 0.0;
 	ROUGHNESS = 1.0;

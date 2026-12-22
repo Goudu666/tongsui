@@ -29,14 +29,14 @@ func step(delta: float, bones: Dictionary, body: Transform3D, wind: Vector3) -> 
 		_feed("hem_" + k, b.basis * (s.far - DOWN))
 
 
-## 穿的是不是裙子：裤子两条腿中间是空的，裙子正中间也有布
+## 穿的是不是裙子：裤子两条腿中间是空的（最窄处离正中 11 毫米，见 wardrobe.py 的 part_legs），裙子正中间也有布
 static func is_skirt(mesh: Mesh) -> bool:
 	for i in mesh.get_surface_count():
 		var arr := mesh.surface_get_arrays(i)
 		var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var tone: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 		for n in tone.size():
-			if int(tone[n].r * 16.0) == SKIRT and tone[n].b > 0.15 and absf(at[n].x) < 0.03:
+			if int(tone[n].r * 16.0) == SKIRT and tone[n].b > 0.15 and absf(at[n].x) < 0.008:
 				return true
 	return false
 

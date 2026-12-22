@@ -101,6 +101,10 @@
    "station_boiler",
    "station_guard"
   ],
+  "store": [
+   "store_toy_clerk",
+   "store_ice_clerk"
+  ],
   "street": [
    "shop_ayi",
    "shop_clerk",
@@ -123,6 +127,10 @@
   "yard": [
    "yard_dama",
    "yard_laotou"
+  ],
+  "zoo": [
+   "zoo_carrot",
+   "zoo_keeper"
   ]
  },
  "folks": {
@@ -597,6 +605,24 @@
     "bang"
    ]
   },
+  "store_toy_clerk": {
+   "scene": "store",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "store_ice_clerk": {
+   "scene": "store",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
   "shop_ayi": {
    "scene": "street",
    "row": 0,
@@ -708,6 +734,24 @@
    "sit": true,
    "bubbles": [
     "dots"
+   ]
+  },
+  "zoo_carrot": {
+   "scene": "zoo",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "zoo_keeper": {
+   "scene": "zoo",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "sweat"
    ]
   }
  },

@@ -375,6 +375,12 @@ FOLKS = {
     # 游乐场：卖票的、开摩天轮的
     "funfair_ticket": (look(F, "young", ("mei", 0.5), hat=("cap", ("paper",)), prop="mei"), act_flyer, False, ["talk", "heart"]),
     "funfair_operator": (look(M, "middle", ("qing", 0.4), coat=("ink", 0.5), hat=CAP), A.act_gaze, False, ["dots"]),
+    # 动物园：卖胡萝卜的、养大象的
+    "zoo_carrot": (look(F, "middle", ("mei", 0.4), hat=("cap", ("paper",)), apron=APRON), act_flyer, False, ["talk", "heart"]),
+    "zoo_keeper": (look(M, "middle", ("qing", 0.55), hat=CAP_Q, apron=("ink", 0.4)), A.act_carry, False, ["dots", "sweat"]),
+    # 百货大楼：玩具柜的、冷饮部的
+    "store_toy_clerk": (look(F, "young", WHITE, coat=("mei", 0.5)), A.act_gaze, False, ["talk", "note"]),
+    "store_ice_clerk": (look(F, "middle", WHITE, hat=("cap", ("paper",)), apron=("qing", 0.3)), act_steam, False, ["talk", "heart"]),
     # 早市（清贫人家的世界）：天不亮就出摊，穿得厚、旧，围裙、套袖
     "soy_seller": (look(F, "middle", ("ink", 0.3), cardigan=("ink", 0.4), apron=WHITE, prop="ink"), A.act_cook, False, ["steam", "talk"]),
     "veg_seller": (look(M, "middle", ("ink", 0.35), coat=("ink", 0.5), hat=CAP, apron=APRON), act_call, False, ["talk"]),

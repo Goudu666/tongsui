@@ -894,6 +894,69 @@ actions:
     needs: { mood: 5 }
     stats: { body: 0.06 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 十发子弹，一人五发。末一发两个人都不敢打，猜拳定的。 }
+  # 动物园（zoo.yaml）：看都不要钱
+  - id: monkey_watch
+    label: 看猴子
+    minutes: 30
+    needs: { mood: 5 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 你挠头，它也挠头。TA 挠头，它把脸扭过去了。 }
+  - id: elephant_feed
+    label: 喂大象
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一捆胡萝卜，一人一半。象鼻子先卷走你的，又回来闻 TA 的手心。 }
+  - id: panda_watch
+    label: 看熊猫吃竹子
+    minutes: 30
+    needs: { mood: 6 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 它吃了一根，又吃了一根。说好看完这根就走，说了四回。 }
+  # 百货大楼（store.yaml）：橱窗外头不要钱
+  - id: window_train
+    label: 趴橱窗上看小火车
+    minutes: 30
+    needs: { mood: 5 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 火车钻进山洞，从那头出来。玻璃上哈的两团气，挨到了一块儿。 }
+  - id: cloth_look
+    label: 摸摸布料
+    quick: true
+    minutes: 15
+    needs: { mood: 3 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 一个喜欢格子的，一个喜欢带花的。售货员问扯几尺，两个人都往后退了一步。 }
+  - id: toy_look
+    label: 看柜台里的玩具
+    quick: true
+    minutes: 15
+    needs: { mood: 4 }
+    together: { needs: { mood: 4 }, bond: { close: 1 }, text: 隔着玻璃，一人认领一样。你要那只青蛙，TA 要那辆救火车，明天还来看。 }
+  - id: toy_buy
+    label: 买一样玩具
+    quick: true
+    minutes: 15
+    money: -5
+    needs: { mood: 10 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 铁皮青蛙上满弦，在柜台上跳了十一下。一人拿一天，从今天算起。 }
+  - id: candy_weigh
+    label: 称二两糖
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 6, hunger: 3 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 二两糖倒在手心里数，单出来一颗。咬成两半，一半大一半小。 }
+  - id: ice_cream
+    label: 吃一杯冰激凌
+    quick: true
+    minutes: 15
+    money: -2
+    needs: { mood: 9, hunger: 4 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一杯冰激凌两把小勺。顶上那颗樱桃推过来，又推过去，化在杯底了。 }
+  - id: soda_share
+    label: 坐下喝口水
+    quick: true
+    minutes: 15
+    needs: { mood: 3, energy: 3 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 凉白开倒了两杯，碰了一下，学大人的样子。 }
   - id: feed_chicken
     label: 喂鸡、捡鸡蛋
     minutes: 40

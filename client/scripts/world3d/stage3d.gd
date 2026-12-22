@@ -27,6 +27,7 @@ const BUILDERS := {
 	"market": "res://scripts/world3d/market3d.gd", "park": "res://scripts/world3d/park3d.gd", "seaside": "res://scripts/world3d/seaside3d.gd",
 	"village": "res://scripts/world3d/village3d.gd", "newhome": "res://scripts/world3d/newhome3d.gd", "hospital": "res://scripts/world3d/hospital3d.gd",
 	"away": "res://scripts/world3d/away3d.gd", "rental": "res://scripts/world3d/rental3d.gd",
+	"yard": "res://scripts/world3d/yard3d.gd", "villa": "res://scripts/world3d/villa3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -40,8 +41,10 @@ const SET_TINT := {
 	"park": "#2f6668", "river": "#33588a", "seaside": "#2f6aa0",
 	"village": "#5a5a48",    # 乡下：土和草
 	"away": "#66609c",       # 外地：灰一点的霓虹紫
+	"yard": "#77605e",       # 大杂院：煤烟和旧木头的褐
+	"villa": "#74708c",      # 小洋楼：绒布的灰蓝
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）
@@ -457,9 +460,9 @@ const DAY := [
 	[540.0, "#fff4dc", "#655f98", "#2f86c4", "#6fb9d8", "#d8ecea", "#f6f1e6", "#8fb2d6"],
 	[720.0, "#fffaf0", "#635a92", "#1f7cc0", "#58aed6", "#cfe8ea", "#fbf7ee", "#7fa8d4"],
 	[900.0, "#ffedc4", "#5e4f8a", "#2f79b4", "#7fb4c8", "#f2dfb4", "#f8efdc", "#9a94c0"],
-	[1000.0, "#ffd68a", "#513d7c", "#5a4a8c", "#d9705a", "#f5b04a", "#ffd88a", "#8a4468"],
-	[1080.0, "#ffbd5e", "#432f6c", "#3a2c5c", "#b8405a", "#f5a13a", "#ffb860", "#5a2c5c"],
-	[1150.0, "#e07a5a", "#33285a", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
+	[1000.0, "#ffdb9a", "#5d4b88", "#5a4a8c", "#d9705a", "#f5b04a", "#ffd88a", "#8a4468"],
+	[1080.0, "#ffc57a", "#574680", "#3a2c5c", "#b8405a", "#f5a13a", "#ffb860", "#5a2c5c"],
+	[1150.0, "#e08a68", "#443a70", "#241c44", "#5c2c5e", "#c4506a", "#8a4468", "#2c2048"],
 ]
 const NIGHT := ["#56649c", "#24203f", "#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"]
 const OVERCAST := ["#cdd6de", "#8890b0", "#7583a4", "#97a6ba", "#c2ccd4", "#b4bfcc", "#8590aa"]
@@ -517,7 +520,11 @@ func _apply_time() -> void:
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
-	sun.light_energy = 1.0
+	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
+	var early := smoothstep(1040.0, 1100.0, minute) * (1.0 - night)
+	sun.light_energy = 1.0 - 0.36 * early
+	if scene_id in SLANT_SETS:
+		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
 	fill.visible = false
@@ -536,8 +543,10 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
-	RenderingServer.global_shader_parameter_set("g_night", clampf(night * 1.15 + overcast * 0.2, 0.0, 1.0))
-	_lamp_on = clampf((night - 0.15) / 0.45 + overcast * 0.4, 0.0, 1.0)
+	# 天没黑透，店里、家里的灯先亮：五点半前后陆续开，窗户也跟着亮几格
+	early = smoothstep(1040.0, 1100.0, minute)
+	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_apply_lamps()
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
@@ -807,7 +816,7 @@ func _sync_folks() -> void:
 			var lk := _folk_look(n, kind)
 			var st := str(lk.stage)
 			f.build("folk", st, lk)
-			f.set_meta("work", "busy")
+			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
@@ -892,6 +901,16 @@ const FOLK_KIND := {
 	"stroller": "granny", "kite_old": "grandpa", "guard": "worker", "teacher": "woman", "grandparents": "grandpa", "landlord": "aunt", "neighbor_rent": "man",
 	"yam": "aunt", "photog": "man", "runner": "man", "shell_seller": "aunt", "lifeguard": "uncle", "angler": "grandpa", "inn_clerk": "woman",
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
+}
+## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
+const FOLK_WORK := {
+	"piano_teacher": "talk", "bath_uncle": "carry", "site_worker": "carry", "greeter": "flyer", "clerk": "read", "guard_office": "gaze",
+	"dorm_ayi": "knit", "stall_owner": "cook", "coworker": "type", "postal": "write", "er_nainai": "fan", "coal": "carry", "junk": "call", "silou": "read",
+	"nurse": "write", "porter": "carry", "queue_old": "gaze", "soy_seller": "cook", "veg_seller": "call", "wholesale_boss": "talk", "scrap_buyer": "carry",
+	"shed_ayi": "knit", "stationery": "read", "dean": "gaze", "property": "sweep", "next_door": "talk", "dog_walker": "gaze", "conductor": "conduct", "writer": "brush",
+	"stroller": "gaze", "kite_old": "kite", "guard": "read", "teacher": "chalk", "grandparents": "gaze", "landlord": "fan", "neighbor_rent": "eat",
+	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
+	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

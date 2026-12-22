@@ -38,7 +38,7 @@ const FACES := {
 	"boy_old": {"eye_w": 0.178, "eye_h": -0.13, "eye_gap": 0.355, "lid_up": 0.40, "lid_low": 0.24, "tilt": 0.0, "iris_size": 0.80, "brow_y": 1.06, "brow_w": 0.27, "brow_slope": 0.02, "mouth_w": 0.17, "mouth_h": -0.615, "age": 1.0},
 	"girl_old": {"eye_w": 0.182, "eye_h": -0.135, "eye_gap": 0.358, "lid_up": 0.44, "lid_low": 0.26, "tilt": 0.02, "iris_size": 0.84, "brow_y": 1.10, "brow_w": 0.13, "brow_slope": 0.04, "mouth_h": -0.61, "mouth_w": 0.145, "lash": 0.0, "age": 1.0},
 }
-const IRIS := {"qing": ["#0C3440", "#22A99C"], "mei": ["#4A1020", "#D8485E"], "folk": ["#1E1512", "#6B4A34"]}
+const IRIS := {"qing": ["#0F4A58", "#2FC7B8"], "mei": ["#5E1428", "#EC5A6C"], "folk": ["#1E1512", "#6B4A34"]}
 
 
 func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
@@ -313,6 +313,33 @@ func _build_prop(kind: String) -> void:
 		"spatula":
 			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.045, 0) * H, Vector3(0, -0.075, 0) * H]), 0.0052 * H, 6, 0.0042 * H), _toon(Color("#7A4E2E")))
 			_mesh(n, Kit.box(Vector3(0.036, 0.046, 0.004) * H), _toon(Color("#A9AEB8")), Vector3(0, -0.095, 0) * H)
+		"baton":
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.018, 0) * H, Vector3(0, -0.17, 0) * H]), 0.0036 * H, 5, 0.0016 * H), _toon(Color("#F2EBDC")))
+		"broom":
+			# 高粱苗扎的扫帚：把儿在手里，头到地
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.22, 0) * H, Vector3(0, -0.24, 0) * H]), 0.0068 * H, 6), _toon(Color("#B98C58")))
+			_mesh(n, Kit.loft([[-0.375, 0.062, 0.020], [-0.30, 0.044, 0.018], [-0.235, 0.012, 0.012]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 12, true, true), _toon(Color("#C9A15A")))
+			_mesh(n, Kit.loft([[-0.262, 0.028, 0.017], [-0.250, 0.023, 0.016]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 12, true, true), _toon(Color("#A8432F")))
+		"knit":
+			# 织了一半的毛衣片，挂在两根竹针上
+			_mesh(n, Kit.box(Vector3(0.085, 0.100, 0.007) * H), _toon(Color("#B65B4E")), Vector3(0, -0.052, 0.006) * H, Vector3(0.18, 0, 0))
+			_mesh(n, Kit.box(Vector3(0.087, 0.012, 0.009) * H), _toon(Color("#E9DCC0")), Vector3(0, -0.075, 0.002) * H, Vector3(0.18, 0, 0))
+			for sg: float in [1.0, -1.0]:
+				_mesh(n, Kit.tube(PackedVector3Array([Vector3(sg * 0.075, -0.012, -0.006) * H, Vector3(-sg * 0.045, 0.030, 0.014) * H]), 0.0026 * H, 5), _toon(Color("#D9B777")))
+		"fan":
+			# 蒲扇：把儿在手里，扇面朝上
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -0.030, 0) * H, Vector3(0, 0.075, 0) * H]), 0.0055 * H, 6), _toon(Color("#9A7440")))
+			_mesh(n, Kit.ellipsoid(Vector3(0.078, 0.070, 0.0035) * H, 16, 8), _toon(Color("#D8BC7C")), Vector3(0, 0.125, 0) * H)
+			_mesh(n, Kit.ellipsoid(Vector3(0.006, 0.066, 0.0050) * H, 8, 6), _toon(Color("#B08E50")), Vector3(0, 0.122, 0) * H)
+		"flyer":
+			_mesh(n, Kit.box(Vector3(0.068, 0.096, 0.0022) * H), _toon(Color("#F2EBDC")), Vector3(0.012, 0.036, 0) * H)
+			_mesh(n, Kit.box(Vector3(0.054, 0.024, 0.0034) * H), _toon(Color("#D9485F")), Vector3(0.012, 0.062, 0) * H)
+		"camera":
+			_mesh(n, Kit.box(Vector3(0.078, 0.046, 0.026) * H), _toon(Color("#2B2A33")))
+			_mesh(n, Kit.box(Vector3(0.079, 0.012, 0.027) * H), _toon(Color("#C9CBD0")), Vector3(0, 0.020, 0) * H)
+			_mesh(n, Kit.box(Vector3(0.024, 0.012, 0.022) * H), _toon(Color("#C9CBD0")), Vector3(0, 0.030, 0) * H)
+			var lens := _mesh(n, Kit.loft([[0.0, 0.017, 0.017], [0.026, 0.015, 0.015], [0.027, 0.0, 0.0]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 14, false, false), _toon(Color("#45424F")), Vector3(0, -0.003, 0.012) * H)
+			lens.rotation.x = PI / 2.0
 		"box":
 			_mesh(n, Kit.box(Vector3(0.225, 0.15, 0.165) * H), _toon(Color("#B48A5A")))
 			_mesh(n, Kit.box(Vector3(0.227, 0.152, 0.026) * H), _toon(Color("#D9C08E")))
@@ -383,6 +410,13 @@ func _build_prop(kind: String) -> void:
 				_mesh(n, Kit.box(Vector3(0.366, 0.035, 0.346)), _toon(Color("#7D5730")), Vector3(0, y, 0))
 			_mesh(n, Kit.box(Vector3(0.38, 0.02, 0.36)), _toon(Color("#B98C58")), Vector3(0, 0.955, 0))
 			_mesh(n, Kit.box(Vector3(0.27, 0.01, 0.27)), _toon(Color("#F2EBDC")), Vector3(0, 0.972, 0))
+			var men: Array[SurfaceTool] = []
+			for k in 3:
+				men.append(SurfaceTool.new())
+				men[k].begin(Mesh.PRIMITIVE_TRIANGLES)
+			Kit.chess_into(men[0], men[1], men[2], Vector3(0, 0.977, 0), 0.27)
+			for k in 3:
+				_mesh(n, men[k].commit(), _toon(Color(["#5a4632", "#ecd49c", "#a8452f"][k])))
 	_layers(n)
 
 

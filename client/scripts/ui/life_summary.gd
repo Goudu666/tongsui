@@ -12,6 +12,7 @@ extends Control
 ## 老存档、半截日志缺什么就不画什么，不报错。
 ## 宽度跟着页面走（setup 的 width），高度按内容算好放进 custom_minimum_size。
 
+const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Wish := preload("res://scripts/ui/wish_card.gd")
@@ -82,6 +83,14 @@ static func _find(list: Variant, id: Variant) -> Dictionary:
 	return {}
 
 
+## 第几等人家叫什么（birth.yaml）：赤贫 / 清贫 / 小康 / 殷实 / 富贵
+static func _tier_name(content: Dictionary, tier: Variant) -> String:
+	for t in _list(_dict(content.get("birth")).get("tiers")):
+		if _num(tier) and int(t.tier) == int(tier):
+			return str(t.name)
+	return ""
+
+
 ## 把 life 整理成这张纸要画的东西（纯数据，单测用）。
 ## 返回 { pair, end_text, life_no, cohort, people: { qing, mei }, between, memories }
 static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> Dictionary:
@@ -108,9 +117,13 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		if not fam.is_empty():
 			origin.append(str(fam.get("name", "")))
 			short.append(str(fam.get("name", "")))
-			var w := int(fam.get("wealth", -1))
-			if w >= 0 and w < P.WEALTH_NAME.size():
-				origin.append(str(P.WEALTH_NAME[w]))
+			var from := _tier_name(content, fam.get("tier", -1))
+			var later := _tier_name(content, _dict(_dict(life.get("ending")).get("later")).get(r, -1))
+			if from != "" and later != "":
+				origin.append("生来%s，走时%s" % [from, later])  # 走了多远（birth.yaml 的 later）
+				short = ["%s到%s" % [from, later]]  # 放不下也留着这一句，家和天赋别处还看得到
+			elif from != "":
+				origin.append(from)
 		if not tal.is_empty():
 			origin.append(str(tal.get("name", "")))
 			short.append(str(tal.get("name", "")))
@@ -227,6 +240,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 		"end_text": end_text,
 		"life_no": int(life.get("life", 1)) if _num(life.get("life")) else 1,
 		"cohort": str(cohort.get("name", "")),
+		"where": Near.where_line(content, life.get("abode")),
 		"people": people,
 		"between": {
 			"close": _float_or_null(bond.get("close")),
@@ -962,7 +976,7 @@ func _draw_head() -> void:
 	var cw := _sw(chip, P.FS_LABEL) + 30.0
 	draw_rect(Rect2(PAD, 40, cw, 44), P.OVERLAP)
 	_t(Vector2(PAD + 15, 72), chip, P.FS_LABEL, P.PAPER_HI)
-	var where := "河畔里 · 住对门"
+	var where := str(model.get("where", "河畔里 · 住对门"))
 	if str(model.cohort) != "":
 		where = str(model.cohort) + " · " + where
 	_t(Vector2(PAD + cw + 20, 71), where, P.FS_CAPTION, P.INK_MID)

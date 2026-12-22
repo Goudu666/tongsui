@@ -347,6 +347,12 @@ FOLKS = {
     "yam": (look(M, "middle", ("ink", 0.4), coat=("ink", 0.55), hat=CAP, apron=APRON), act_steam, False, ["talk", "steam"]),
     "photog": (look(M, "young", WHITE, coat=("qing", 0.45)), act_camera, False, ["spark"]),
     "runner": (look(F, "middle", ("mei", 0.4), pants=("ink", 0.7, "flat"), prop="mei"), A.act_exercise, False, ["sweat"]),
+    # 大杂院：接水的、糊纸盒的
+    "yard_dama": (look(F, "middle", ("ink", 0.35), cardigan=("mei", 0.3), apron=APRON, prop="mei"), A.act_carry, False, ["talk", "sweat"]),
+    "yard_laotou": (look(M, "old", ("ink", 0.3), coat=("ink", 0.5), glasses=True), act_stamp, True, ["dots"]),
+    # 小洋楼：剪冬青的园丁、擦车的司机
+    "villa_gardener": (look(M, "old", WHITE, coat=("qing", 0.35), hat=("cap", ("paper",)), apron=("qing", 0.3), prop="qing"), act_snip, False, ["note", "dots"]),
+    "villa_driver": (look(M, "middle", WHITE, coat=("ink", 0.7, "flat"), hat=CAP), A.act_gaze, False, ["dots"]),
     # 早市（清贫人家的世界）：天不亮就出摊，穿得厚、旧，围裙、套袖
     "soy_seller": (look(F, "middle", ("ink", 0.3), cardigan=("ink", 0.4), apron=WHITE, prop="ink"), A.act_cook, False, ["steam", "talk"]),
     "veg_seller": (look(M, "middle", ("ink", 0.35), coat=("ink", 0.5), hat=CAP, apron=APRON), act_call, False, ["talk"]),

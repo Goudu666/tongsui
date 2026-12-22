@@ -30,7 +30,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -82,13 +82,13 @@ const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf
 const learnRefs = [];
 const RESONANCE_KEYS = ["text", "memory", "bond", "flags"];
 const DISSONANCE_KEYS = ["text", "bond", "flags"];
-const FAMILY_KEYS = ["id", "name", "wealth", "weight", "money", "desc", "bonus", "traits"];
+const FAMILY_KEYS = ["id", "name", "tier", "wealth", "weight", "money", "desc", "bonus", "traits"];
 const TALENT_KEYS = ["id", "name", "weight", "desc", "bonus", "flags", "unlock"];
-const ENDING_KEYS = ["id", "title", "text", "requires"];
+const ENDING_KEYS = ["id", "title", "text", "requires", "apart"];
 const MAP_KEYS = ["actions"];
 // content/maps/<图>.yaml：一张图一个文件，横着的一条剖面 / 街景，人只左右走
 // trip：出门才到得了的图（海边、乡下），别的图的出口不许指进来，只有事件的 goto 送得来；seen：来过的人打上的标记（server/src/outside.ts）
-const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "areas", "exits", "spots", "npcs", "props", "art"];
+const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "home", "areas", "exits", "spots", "npcs", "props", "art"];
 const AREA_KEYS = ["id", "name", "span", "floor", "owner"];
 const EXIT_KEYS = ["id", "at", "floor", "to", "arrive", "arriveFloor", "label", "ride"];
 const SPOT_KEYS = ["id", "area", "at", "action", "actions", "owner"];
@@ -101,7 +101,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
@@ -146,6 +146,9 @@ function checkRequires(where, rq, allowed) {
       if (typeof v !== "boolean") errors.push(`${where}.requires.local: 必须是 true / false`);
     } else if (k === "kidAge") {
       if (!(Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 40) && v[0] <= v[1])) errors.push(`${where}.requires.kidAge: 应为 [从几岁, 到几岁]，0~40 的整数，起不大于止`);
+    } else if (k === "tier" || k === "gap") {
+      // 几等人家、两个人差几等（server/src/birth.ts）
+      if (!(Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 4) && v[0] <= v[1])) errors.push(`${where}.requires.${k}: 应为 [最小, 最大]，0~4 的整数，起不大于止`);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
       for (const ek of Object.keys(v)) if (ek !== "flags" && ek !== "notFlags") errors.push(`${where}.requires.either: 未知条件 "${ek}"（可用：flags, notFlags）`);
@@ -403,9 +406,9 @@ for (const file of eventFiles) {
 // ---------- 主线：七章、每章三件一定会发生的事（content/story.yaml） ----------
 // 原样带进 content.story，不进随机池（content.events）。怎么排、什么时候发生见 server/src/story.ts；replaces 的旧事件由引擎从随机池里摘掉。
 // 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
-const STORY_SCENES = ["building", "street", "river", "primary", "middle", "across", "away", "newhome", "rental", "park", "hospital", "market", "seaside", "village"];
+const STORY_SCENES = SCENE_ORDER;
 const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
-const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must"];
+const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must", "apart"];
 const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];
 const STORY_OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost"];
 const STORY_TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
@@ -436,6 +439,12 @@ const story = { chapters: [], events: [] };
     if (!ch.id || !ch.title || !ch.intro) errors.push(`${at}: 需要 id / title / intro`);
     tooLong(at, "title", ch.title, STORY_MAX.title);
     tooLong(at, "intro", ch.intro, STORY_MAX.intro);
+    // 两个人不住一处时章首卡上换成的字（客户端 world/near.gd）
+    if (ch.apart !== undefined) {
+      checkKeys(`${at}.apart`, ch.apart, ["title", "intro"]);
+      if (ch.apart?.title) tooLong(`${at}.apart`, "title", ch.apart.title, STORY_MAX.title);
+      if (ch.apart?.intro) tooLong(`${at}.apart`, "intro", ch.apart.intro, STORY_MAX.intro);
+    }
     if (!(Array.isArray(ch.ages) && ch.ages.length === 2 && Number.isInteger(ch.ages[0]) && Number.isInteger(ch.ages[1]) && ch.ages[0] <= ch.ages[1])) {
       errors.push(`${at}.ages: 应为 [起始岁, 结束岁]`);
       continue;
@@ -450,7 +459,7 @@ const story = { chapters: [], events: [] };
       else if (milestoneAge[m] <= ch.ages[0] || milestoneAge[m] > ch.ages[1] + 1) errors.push(`${at}.closes: ${m} 在 ${milestoneAge[m]} 岁，不在这一章（${ch.ages[0]}–${ch.ages[1]}，或下一章头一天）`);
     }
     if (!(ch.closes?.length > 0)) errors.push(`${at}: 每章要以一道关收尾（closes）`);
-    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}) });
+    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}), ...(ch.apart ? { apart: ch.apart } : {}) });
   }
 
   const beats = new Map(); // "章.件" → 变体
@@ -559,7 +568,34 @@ const story = { chapters: [], events: [] };
 
 // ---------- 家庭 / 天赋 ----------
 const load = (f) => parse(readFileSync(join(root, "content", f), "utf8"));
+// 五等人家（birth.yaml，docs/BIRTH.md）：生在几等、住哪张图，投胎那一刻定
+const birth = load("birth.yaml");
+checkKeys("birth.yaml", birth, ["tiers", "later"]);
+checkKeys("birth.later", birth.later, ["minAge", "assets", "lines"]);
+const LATER_LINES = ["far_up", "up", "same", "down", "far_down"];
+checkKeys("birth.later.lines", birth.later.lines, LATER_LINES);
+for (const k of LATER_LINES) {
+  const l = birth.later.lines[k];
+  if (!l || !l.includes("{place}") || !l.includes("{now}") || l.length > 40) errors.push(`birth.later.lines.${k}: 必填，写上 {place} 和 {now}，不过 40 个字`);
+}
+(birth.tiers ?? []).forEach((t, i) => {
+  const at = `birth.tiers#${t.tier}`;
+  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "weight", "worth", "wake", "allowance"]);
+  if (!(i === 0 ? t.worth === 0 : t.worth > birth.tiers[i - 1].worth)) errors.push(`${at}.worth: 第一等写 0，往上一等比一等高`);
+  checkKeys(`${at}.allowance`, t.allowance, STAGES);
+  checkDeltas(`${at}.wake`, t.wake, NEED_KEYS);
+  if (t.tier !== i) errors.push(`${at}: tier 从 0 往上一个挨一个写（这儿该是 ${i}）`);
+  if (!(t.weight > 0)) errors.push(`${at}.weight: 要是正数`);
+  for (const [k, n] of [["rank", 2], ["name", 4], ["place", 8], ["line", 24]]) if (!t[k] || t[k].length > n) errors.push(`${at}.${k}: 必填，不过 ${n} 个字`);
+  produced.add(`tier${t.tier}`); // server/src/birth.ts → birthMark
+  produced.add(`born_${t.home}`);
+});
+for (let i = 0; i < (birth.tiers ?? []).length; i++) produced.add(`gap_${i}`);
+for (const f of ["p_door", "p_apart", "p_known"]) produced.add(f);
+const TIER_WEALTH = [0, 0, 1, 2, 2]; // 几等人家对着老的三档家境（docs/MEANS.md）
 const families = load("families.yaml").map((f) => {
+  if (!birth.tiers.some((t) => t.tier === f.tier)) errors.push(`families#${f.id}: tier 要是 birth.yaml 里的一等`);
+  else if (TIER_WEALTH[f.tier] !== f.wealth) errors.push(`families#${f.id}: 第 ${f.tier} 等的 wealth 是 ${TIER_WEALTH[f.tier]}`);
   if (![0, 1, 2].includes(f.wealth)) errors.push(`families#${f.id}: wealth 必须是 0/1/2`);
   // 内容里读家境只认这两个标记（docs/MEANS.md），所以它们必须和 wealth 一一对应
   const tr = f.traits ?? [];
@@ -572,7 +608,7 @@ const families = load("families.yaml").map((f) => {
   if (f.wealth === 2 ? exps.length !== 1 || !["exp_book", "exp_pull", "exp_abroad", "exp_art"].includes(exps[0]) : exps.length) errors.push(`families#${f.id}: 殷实人家带一个 exp_book / exp_pull / exp_abroad / exp_art（爸妈心里那条路），别的人家不带`);
   checkKeys(`families#${f.id}`, f, FAMILY_KEYS);
   checkDeltas(`families#${f.id}.bonus`, f.bonus, STAT_KEYS);
-  return { id: f.id, name: f.name, wealth: f.wealth, weight: f.weight ?? 1, money: f.money ?? 0, desc: f.desc ?? "", bonus: f.bonus ?? {}, traits: f.traits ?? [] };
+  return { id: f.id, name: f.name, tier: f.tier, wealth: f.wealth, weight: f.weight ?? 1, money: f.money ?? 0, desc: f.desc ?? "", bonus: f.bonus ?? {}, traits: f.traits ?? [] };
 });
 const talents = load("talents.yaml").map((t) => {
   checkDeltas(`talents#${t.id}.bonus`, t.bonus, STAT_KEYS);
@@ -603,7 +639,13 @@ for (const [part, keys] of [["pair", PAIR_REQ_KEYS], ["lives", LIFE_REQ_KEYS]]) 
     if (ids.has(e.id)) errors.push(`${at}: id 重复`);
     ids.add(e.id);
     checkRequires(at, e.requires, keys);
-    endings[part].push({ id: e.id, title: e.title, text: e.text, requires: e.requires ?? {} });
+    // 两个人不住一处时换成的那一份（客户端 world/near.gd）
+    if (e.apart !== undefined) {
+      if (part !== "pair") errors.push(`${at}.apart: 只有两个人的结局才写`);
+      checkKeys(`${at}.apart`, e.apart, ["title", "text"]);
+      if (typeof e.apart?.text !== "string") errors.push(`${at}.apart: 至少要有 text`);
+    }
+    endings[part].push({ id: e.id, title: e.title, text: e.text, requires: e.requires ?? {}, ...(e.apart ? { apart: e.apart } : {}) });
   }
   const last = list.at(-1);
   if (last && Object.keys(last.requires ?? {}).length > 0) errors.push(`endings.${part}: 最后一条是兜底结局，不能有 requires`);
@@ -1000,9 +1042,10 @@ for (const sc of rawScenes) {
   };
   const unlock = sc.unlock && Object.keys(sc.unlock).length ? sc.unlock : null;
   if (sc.trip !== undefined && sc.trip !== true) errors.push(`${at}.trip: 只能写 true`);
+  if (sc.home !== undefined && (sc.home !== true || sc.unlock)) errors.push(`${at}.home: 只能写 true，也不写 unlock（谁进得去由 server/src/birth.ts 判）`);
   if (sc.seen !== undefined && !(typeof sc.seen === "string" && /^[a-z][a-z0-9_]*$/.test(sc.seen))) errors.push(`${at}.seen: 是一个标记名（小写字母、数字、下划线）`);
   if (sc.seen) produced.add(sc.seen); // 引擎打：来过这张图（server/src/outside.ts → outsideSeen）
-  scenes.push({ id: sc.id, name: sc.name ?? sc.id, index, top, width: sc.width, floors: floors.map((y) => top + y), unlock, far: !!sc.far, ...(sc.trip ? { trip: true } : {}), ...(sc.seen ? { seen: sc.seen } : {}) });
+  scenes.push({ id: sc.id, name: sc.name ?? sc.id, index, top, width: sc.width, floors: floors.map((y) => top + y), unlock, far: !!sc.far, ...(sc.trip ? { trip: true } : {}), ...(sc.home ? { home: true } : {}), ...(sc.seen ? { seen: sc.seen } : {}) });
   const mine = [];
   for (const ar of sc.areas ?? []) {
     const w = `${at}.areas#${ar.id}`;
@@ -1081,6 +1124,13 @@ for (let i = 0; i < exits.length; i++) {
     if (a.scene === b.scene && a.at[1] === b.at[1] && Math.abs(a.at[0] - b.at[0]) < EXIT_GAP)
       errors.push(`maps/${a.scene}.yaml: 出口 ${a.id} 和 ${b.id} 只隔 ${Math.abs(a.at[0] - b.at[0])}，至少要 ${EXIT_GAP}（两个都够得着）`);
   }
+}
+for (const t of birth.tiers) {
+  const sc = sceneById.get(t.home);
+  if (!sc) { console.warn(`! birth.tiers#${t.tier}：还没有 ${t.home} 这张图，投到这一等的先住老楼`); continue; }
+  if (!sc.home) { errors.push(`maps/${t.home}.yaml: 有人家住这儿，要写 home: true`); continue; }
+  for (const r of ["qing", "mei"]) for (const a of ["sleep", "eat"]) if (!spots.some((sp) => sp.action === a && sp.scene === t.home && zones.find((z) => z.id === sp.zone)?.owner === r)) errors.push(`maps/${t.home}.yaml: ${r} 那一户缺 ${a} 的点位（投到这儿的人在这儿醒、在这儿吃）`);
+  if (!exits.some((e) => e.scene === t.home && e.to === "street")) errors.push(`maps/${t.home}.yaml: 要有一个走到 street 的出口（两个人在外头碰得上）`);
 }
 const bedOf = (role) => spots.find((sp) => sp.action === "sleep" && sp.scene === "building" && zones.find((z) => z.id === sp.zone)?.owner === role);
 for (const r of ["qing", "mei"]) if (!bedOf(r)) errors.push(`maps/building.yaml: 没有 ${r} 家的床（每天早上从这儿起）`);
@@ -1808,7 +1858,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, pal };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, pal, birth };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

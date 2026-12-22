@@ -192,6 +192,26 @@ static func cyl_into(st: SurfaceTool, base: Vector3, r0: float, r1: float, h: fl
 				st.add_vertex(v)
 
 
+## 一盘下到一半的象棋：at 是棋盘面正中，w 棋盘多宽；两边的人坐在 x 两头，中间空着给手落子。
+## 线、浅子、深子各进一个 SurfaceTool（同一个也行，颜色写在顶点上）
+static func chess_into(line: SurfaceTool, pale: SurfaceTool, dark: SurfaceTool, at: Vector3, w: float) -> void:
+	var c := w * 0.92 / 9.0
+	var ink := Color("#5a4632")
+	for i in 10:
+		var x := (float(i) - 4.5) * c
+		box_into(line, Vector3(0.0035, 0.0016, c * 8.0), Transform3D(Basis(), at + Vector3(x, 0.0008, 0)), ink)
+	for i in 9:
+		var z := (float(i) - 4.0) * c
+		for sg: float in [-1.0, 1.0]:
+			box_into(line, Vector3(c * 4.0, 0.0016, 0.0035), Transform3D(Basis(), at + Vector3(sg * c * 2.5, 0.0008, z)), ink)
+	# [离自己底线几格, 横着第几路]
+	var men := {-1.0: [[0, 0], [0, 3], [0, 4], [0, 5], [1, 4], [2, 1], [2, 6], [3, 0], [3, 8]], 1.0: [[0, 1], [0, 4], [0, 5], [0, 8], [2, 2], [2, 7], [3, 2], [3, 6], [3, 8]]}
+	for sg: float in men:
+		for q: Array in men[sg]:
+			var p := at + Vector3(sg * (4.5 - float(q[0])) * c, 0.001, (float(q[1]) - 4.0) * c)
+			cyl_into(pale if sg < 0.0 else dark, p, c * 0.44, c * 0.40, 0.012, 10, Color("#ecd49c") if sg < 0.0 else Color("#a8452f"))
+
+
 static func box(size: Vector3) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -82,10 +82,18 @@
    "grinder",
    "barber"
   ],
+  "villa": [
+   "villa_gardener",
+   "villa_driver"
+  ],
   "village": [
    "grandma_v",
    "gate_old",
    "cousin"
+  ],
+  "yard": [
+   "yard_dama",
+   "yard_laotou"
   ]
  },
  "folks": {
@@ -484,6 +492,23 @@
     "note"
    ]
   },
+  "villa_gardener": {
+   "scene": "villa",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "note",
+    "dots"
+   ]
+  },
+  "villa_driver": {
+   "scene": "villa",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
   "grandma_v": {
    "scene": "village",
    "row": 0,
@@ -509,6 +534,23 @@
    "bubbles": [
     "talk",
     "note"
+   ]
+  },
+  "yard_dama": {
+   "scene": "yard",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "sweat"
+   ]
+  },
+  "yard_laotou": {
+   "scene": "yard",
+   "row": 1,
+   "sit": true,
+   "bubbles": [
+    "dots"
    ]
   }
  },

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -85,6 +85,8 @@ func _run() -> void:
 		await _wait(0.9)
 	if _wants("roll"):
 		await _roll()
+	if _wants("legacy"):
+		await _legacy()
 	if _wants("book"):
 		main._show_portraits()
 		await _wait(1.6)
@@ -115,6 +117,54 @@ func _run() -> void:
 			await _world()
 			break
 	quit()
+
+
+## 第二世的投胎页（页头、家业、老物件），和结局页底下的「留给河畔里」「再来一世」
+func _legacy() -> void:
+	var fams: Array = main.content.families
+	var tals: Array = main.content.talents
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	main.life = {"phase": "roll", "turn": 0, "life": 2,
+		"legacy": {"lives": 1, "families": {}, "heirlooms": [], "past": [{"life": 1, "pair": "e_neighbors", "close": 71, "memories": [],
+			"persons": {"qing": {"name": "小满", "diedAtAge": 79}, "mei": {"name": "阿蘅", "diedAtAge": 81}}}]},
+		"rolls": {
+			"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 5, "charm": 4, "luck": 3}, "confirmed": false, "rerollsLeft": 3,
+				"house": 1, "offer": ["h_whistle", "h_books", "h_tiger_shoes"], "heirloomId": "h_whistle"},
+			"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 4, "mind": 5, "charm": 6, "luck": 3}, "confirmed": false, "rerollsLeft": 2,
+				"house": 0, "offer": ["h_erhu", "h_candy_box", "h_mug"], "heirloomId": "h_erhu"}}}
+	main.roll.show_roll()
+	await _wait(0.5)
+	while main.fx.is_busy():
+		main.fx._era_tap_at = 0.0
+		main.fx.dismiss()
+		await _wait(0.4)
+	await _wait(1.0)
+	await _snap("legacy_roll")
+	_bottom()
+	await _wait(0.4)
+	await _snap("legacy_roll2")
+	var fake: Node = load((get_script() as Script).resource_path.get_base_dir().path_join("fake_net.gd")).new()
+	main.add_child(fake)
+	fake.server_protocol = 3
+	main.net = fake
+	main.life = JSON.parse_string(FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir().path_join("ending_sample.json")))
+	main.life["left"] = {"qing": "h_whistle", "mei": "h_erhu"}
+	main.life["again"] = {"qing": false, "mei": true}
+	main.legacy.on_protocols({"qing": 3, "mei": 3})
+	main.ending.show_ending()
+	await _wait(1.4)
+	await _snap("ending")
+	_bottom()
+	await _wait(0.4)
+	await _snap("legacy_end")
+	main.net = null
+	fake.queue_free()
+
+
+func _bottom() -> void:
+	var sc := main.body.get_parent().get_parent() as ScrollContainer
+	if sc != null:
+		sc.scroll_vertical = 100000
 
 
 func _roll() -> void:

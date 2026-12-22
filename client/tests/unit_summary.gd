@@ -88,7 +88,12 @@ func _initialize() -> void:
 	check(str(q.title) != "" and str(q.text).find("{name}") < 0, "称号和小结，名字填好了")
 	check(q.died == 81 and mm.died == null, "活到几岁：走了的写，还在的不写")
 	check(str(q.origin) == "陈家 · 自行车铺 · 小康 · 过目不忘", "出身：家、家境、天赋：" + str(q.origin))
-	check(str(mm.origin).find("殷实") >= 0, "殷实人家")
+	check(str(mm.origin).find("殷实") >= 0 or str(mm.origin).find("富贵") >= 0, "殷实人家：" + str(mm.origin))
+	var moved := life.duplicate(true)
+	moved.ending.later = {"qing": 3}
+	var mv: Dictionary = LifeSummary.build(moved, content, names).people.qing
+	check(str(mv.origin) == "陈家 · 自行车铺 · 生来小康，走时殷实 · 过目不忘", "走了多远：" + str(mv.origin))
+	check(str(mv.origin_short) == "小康到殷实 · 过目不忘", "放不下时留着走了多远：" + str(mv.origin_short))
 	# 一路
 	var qs: Array = q.stops
 	check(qs.size() == 4 and str(qs[0].label) == "上小学 · 学习委员" and int(qs[0].age) == 6, "「还没上学」不算一站，从上小学起：%s" % str(qs))

@@ -138,13 +138,14 @@ function promiseWindow(s: LifeState, c: Content): { stage: Stage; left: number }
 function promiseHolds(s: LifeState, c: Content, d: PromiseDef, since: number): boolean {
   if (!s.persons || !s.persons.qing.alive || !s.persons.mei.alive) return false;
   var k = d.keep;
+  if (k.home && !birthNextDoor(s)) return false;
   for (var i = 0; i < ROLES.length; i++) {
     var p = s.persons[ROLES[i]];
     if (!lifeHasAll(p.flags, k.flags) || !lifeHasNone(p.flags, k.notFlags)) return false;
     if (k.home || k.city) {
       var bed = worldHomeBed(s, c, ROLES[i]);
       if (k.city && lifeFind(c.map.scenes, bed.scene).far) return false;
-      if (k.home && bed !== worldSpotFor(c, "sleep", ROLES[i])) return false;
+      if (k.home && bed !== worldBedAt(s, c, ROLES[i])) return false;
     }
   }
   if (k.minClose !== null && s.bond.close < k.minClose) return false;
@@ -179,6 +180,7 @@ function promiseOffer(s: LifeState, c: Content): { stage: Stage; left: number; l
   for (var j = 0; j < P.list.length; j++) {
     var d = P.list[j];
     if (d.stage !== win.stage) continue;
+    if (d.keep.home && !birthNextDoor(s)) continue; // 「一直住对门」：本来就不住一处的拉不了
     if (d.not.some(function (n) { return made[n]; })) continue;
     // 已经够上了的不摆（两个人小时候都去过海边了，就不拉「去看一回海」）。数回数的从拉钩那天起数，摆的时候一定是零
     if (d.when === "by" && d.keep.together === null && promiseHolds(s, c, d, s.turn)) continue;

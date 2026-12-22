@@ -227,7 +227,7 @@ func _show_card(specs: Array, color: Color, swap: Callable, hold: float, report:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if side else HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_override("font", P.face(int(spec[1])))
 		l.add_theme_font_size_override("font_size", spec[1])
-		l.add_theme_color_override("font_color", spec[2])
+		l.add_theme_color_override("font_color", _on_paper(spec[2]))
 		if report != null or side:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 640.0 if report != null else ERA_WIDTH
@@ -367,6 +367,13 @@ func _clear_card() -> void:
 
 ## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
 ## more：后面还有几张，底下的小字说一声
+## 卡是纸底的：传来的要是纸色的字（老写法，那会儿是墨卡），换成墨色；青梅的字调亮过的压回去，不然看不清
+static func _on_paper(c: Color) -> Color:
+	if c.s < 0.2 and c.v > 0.75:
+		return P.INK if c.a > 0.9 else P.INK_MID
+	return c.darkened(0.15) if c.v > 0.7 and c.s < 0.75 else c
+
+
 static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	var f := P.display()
 	var col := VBoxContainer.new()
@@ -398,7 +405,7 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_override("font", P.face(int(spec[1])))
 		l.add_theme_font_size_override("font_size", spec[1])
-		l.add_theme_color_override("font_color", spec[2])
+		l.add_theme_color_override("font_color", _on_paper(spec[2]))
 		l.add_theme_constant_override("line_spacing", int(int(spec[1]) * 0.3))
 		col.add_child(l)
 	var cap := Label.new()

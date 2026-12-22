@@ -121,11 +121,13 @@ func _initialize() -> void:
 	check(bare, "冬天树冠该藏起来只剩枝子")
 	s.queue_free()
 	# 别的几张图：搭得起来、有灯，五个年代、四季都换得动；没有 stage（不在游戏里）tick 也不出错
-	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"]:
+	var maps := _maps()
+	for id in maps:
+		if id == "street":
+			continue
 		var b: Node3D = Stage3D.builder(id).new()
 		root.add_child(b)
-		var floors: Array = [260, 720] if id == "building" else [760]
-		b.build({"id": id, "width": {"building": 3200, "river": 3600, "across": 5600, "market": 3200, "park": 3200, "seaside": 3800, "village": 3600, "newhome": 2800, "hospital": 2800, "away": 4000, "rental": 1920}.get(id, 2800), "floors": floors}, "childhood", "spring")
+		b.build({"id": id, "width": maps[id].width, "floors": maps[id].floors}, "childhood", "spring")
 		check(b.get_child_count() > 10, "%s 东西太少：%d" % [id, b.get_child_count()])
 		check(not b.lamps.is_empty(), "%s 没有灯" % id)
 		for lk in Actor.STAGES:
@@ -154,12 +156,12 @@ func _initialize() -> void:
 					dry_ok = dry_ok and int((m as ShaderMaterial).get_shader_parameter("dry_n")) == b._dry_lo.size()
 			check(dry_ok, "%s 屋里的盒子没写到每种料上（冬天屋里会积雪）" % id)
 		# 敞着前脸的屋里（学校教室剖面、车棚、早市批发棚子、公园亭子、海边招待所/摊棚、乡下农舍/鸡舍、新家屋子/电梯间、医院大厅/走廊/病房、外地车站/夜市/写字楼雨棚、出租屋/走廊）：2D 的雪片不往里落，登记的得是真有的盒子
-		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"])
+		var od_ok: bool = (not b.open_dry.is_empty()) == (id in ["primary", "middle", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental", "yard", "villa"])
 		for i in b.open_dry:
 			od_ok = od_ok and int(i) < b._dry_lo.size()
 		check(od_ok, "%s 敞着前脸的屋里登记得不对：%s" % [id, b.open_dry])
 		b.queue_free()
-	# 搭法脚本用到再读：十四张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
+	# 搭法脚本用到再读：每张图的路径都在、读出来就是那份脚本、读过的记着；stage3d.gd 自己不再 preload 它们（开场少解析两百多毫秒）
 	var stage_src := FileAccess.get_file_as_string("res://scripts/world3d/stage3d.gd")
 	for id in Stage3D.BUILDERS:
 		var path := str(Stage3D.BUILDERS[id])
@@ -188,12 +190,12 @@ func _initialize() -> void:
 	check(not sd._dry_lo.is_empty(), "街上铺面里头该登记成不积雪")
 	sd.queue_free()
 	_home_grow()
-	# 全部 14 张图走 3D，未知图走 2D（不看这台机器上存的画面设置）
+	# 每张图都走 3D，未知图走 2D（不看这台机器上存的画面设置）
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "楼下这条街该有 3D")
-	for id in ["building", "river", "primary", "middle", "across", "market", "park", "seaside", "village", "newhome", "hospital", "away", "rental"]:
+	for id in maps:
 		check(Stage3D.supports(id), "%s 该有 3D" % id)
-	check(Stage3D.BUILDERS.size() == 14, "全部 14 张图都已上实时 3D")
+	check(Stage3D.BUILDERS.size() == maps.size(), "每张图都有一份 3D 搭法：图 %d 张，搭法 %d 份" % [maps.size(), Stage3D.BUILDERS.size()])
 	check(not Stage3D.supports("__nonexistent"), "未知图不走 3D")
 	# 楼里那张图（屋里，天不阴）：外头今天下雪，楼顶、楼下照样积满；不下的冬天只一层薄雪
 	var sn := Stage3D.new()
@@ -363,6 +365,14 @@ func _initialize() -> void:
 	if fails == 0:
 		print("✓ unit_world3d：两个人五个岁数、二十四套动作、全部 14 张图（街道/楼里/海河边/小学/中学/河对岸/早市/公园/海边/乡下/新家/医院/外地/出租屋）3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")
 	quit(1 if fails > 0 else 0)
+
+
+## 游戏里的地图（content.json）：id → 多宽、几层。新图写进 content/maps 就自动过一遍上面的检查
+func _maps() -> Dictionary:
+	var out := {}
+	for sc in JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json")).map.scenes:
+		out[str(sc.id)] = sc
+	return out
 
 
 ## 楼里家里的东西：头一回拿到服务器的单子、换家境、换年代都直接摆着，只有真新进门的从 0.85 倍长出来（和 2D 的 HomeLife 一个规矩）

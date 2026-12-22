@@ -33,6 +33,7 @@ chapters:
     must: true
     opens: [ building, street ]
     intro: 三楼两扇门，门对着门。
+    apart: { title: 同一年, intro: 城里两处人家，同一年添了孩子。 }
     closes: [ m_school ]
   - id: class
     title: 一个班
@@ -40,6 +41,7 @@ chapters:
     must: true
     opens: [ primary, river ]
     intro: 从楼门口到校门口，一走六年。
+    apart: { intro: 两条路走到同一个校门口，一走六年。 }
     closes: [ m_club, m_junior ]
   - id: bridge
     title: 过桥
@@ -47,6 +49,7 @@ chapters:
     must: true
     opens: [ middle, across ]
     intro: 楼顶上看了好些年的灯，在桥那边。
+    apart: { intro: 河这边看了好些年的灯，在桥那边。 }
     closes: [ m_senior, m_gaokao ]
   - id: apart
     title: 远近
@@ -59,12 +62,14 @@ chapters:
     ages: [ 30, 44 ]
     opens: [ newhome, rental ]
     intro: 成家的成家，搬走的搬走，老楼还在。
+    apart: { intro: 成家的成家，搬走的搬走，老街还在。 }
     closes: [ m_midlife ]
   - id: half
     title: 半辈子
     ages: [ 45, 59 ]
     opens: [ hospital ]
     intro: 楼没了，日子照旧早起。
+    apart: { intro: 老街拆了一半，日子照旧早起。 }
     closes: [ m_retire ]
   - id: river
     title: 河边

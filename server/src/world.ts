@@ -86,6 +86,8 @@ function worldSceneAt(c: Content, y: number): Scene | null {
 function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?: { duty: Duty | null; story: string | null }): string | null {
   // 今天事件的 goto 把他送来的（跟着家里出门、跟着对门去）：unlock 说不行也开着。早上排事的时候（today）还没出门，不算（outside.ts）
   if (!today && outsideSent(s, role, sc)) return null;
+  // 主线带着上门的那天开着；别的时候要认识了才进得了别人家（birth.ts）
+  if (sc.home) return (today ? today.story : storySceneToday(s, c, role)) === sc.id ? null : birthSceneLock(s, sc, role);
   if (sc.trip) return OUTSIDE_TRIP_LOCK; // 海边、乡下：只有 goto 送得来
   var u = sc.unlock;
   if (!u) return null;
@@ -122,16 +124,27 @@ function worldAliveRoles(s: LifeState): Role[] {
 }
 
 /** 按归属找点位：自己家的床、自己家的饭桌 */
-function worldSpotFor(c: Content, action: string, role: Role): Spot | null {
+function worldSpotFor(s: LifeState, c: Content, action: string, role: Role): Spot | null {
   var any: Spot | null = null;
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     if (sp.action !== action) continue;
     var z = lifeFind(c.map.zones, sp.zone);
-    if (z.owner === role) return sp;
+    if (birthZoneOf(s, z) === role) return sp;
     if (!z.owner && !any) any = sp;
   }
   return any;
+}
+
+/** 自己家那张床：生在哪张图上就是哪张图上的（birth.ts）。那张图还没有他的床（内容改了）就用老楼的 */
+function worldBedAt(s: LifeState, c: Content, role: Role): Spot {
+  var bed = worldSpotFor(s, c, "sleep", role);
+  if (bed && bed.scene === birthHomeOf(s, role)) return bed;
+  for (var i = 0; i < c.map.spots.length; i++) {
+    var sp = c.map.spots[i];
+    if (sp.scene === BIRTH_OLD_HOME && sp.action === "sleep" && lifeFind(c.map.zones, sp.zone).owner === role) return sp;
+  }
+  return bed!;
 }
 
 /**
@@ -145,7 +158,7 @@ function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var want: string | null = null;
   if (tr.duty && worldSceneOf(c, lifeFind(c.map.spots, tr.duty.spot)).far) want = "rental";
   else if (age >= 30 && lifeHasFlag(p, "home_own")) want = "newhome";
-  return (want ? worldBedIn(c, want) : null) || worldSpotFor(c, "sleep", role)!;
+  return (want ? worldBedIn(c, want) : null) || worldBedAt(s, c, role);
 }
 
 /** 一张图上的床（出租屋、新家：不分谁家） */
@@ -275,6 +288,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var st = persons[r].stats;
     persons[r].dayStart = { body: st.body, mind: st.mind, charm: st.charm, luck: st.luck };
     persons[r].dayMoney = persons[r].money;
+    birthMorning(s, c, r); // 家里的早饭和零花（birth.ts）
   }
 
   // 命运给今天准备的事：mirror 一件（两人都在世时），每人 solo 一件。要走到对的地方才会发生。
@@ -306,7 +320,7 @@ function worldStartDay(s: LifeState, c: Content) {
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
@@ -326,7 +340,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 各自的事要对得上人在哪儿：住在外地的人碰不上老楼楼道里的事，命运也不往隔着一趟车的那一片给他排事（outside.ts → outsideLocal）。
     // 两个人的事（mirror）不管：「留下的那个领着回来的那个沿河走」这种，本来就是一个人从外地回来
     var far = outsideFar(s, c, role);
-    var solos = c.events.filter(function (e) { return e.kind === "solo" && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(c, e, far) && reach(e, role); });
+    var solos = c.events.filter(function (e) { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); });
     if (solos.length > 0 && lifeRand(s) < 0.7) {
       var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
       fate[role] = pick.id;
@@ -342,7 +356,7 @@ function worldStartDay(s: LifeState, c: Content) {
     if (!ha || !hs) continue;
     var far = lifeFind(c.map.scenes, hs).far;
     if (far === worldFarAt(c, ha)) continue;
-    var hb = far ? worldBedIn(c, "rental") : worldSpotFor(c, "sleep", hrole);
+    var hb = far ? worldBedIn(c, "rental") : worldBedAt(s, c, hrole);
     if (!hb) continue;
     ha.x = hb.at[0] + (hrole === "mei" && actors.qing && actors.qing.y === hb.at[1] && Math.abs(actors.qing.x - hb.at[0]) < 60 ? 80 : 0);
     ha.y = hb.at[1];
@@ -733,6 +747,7 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   // 睡觉写着 owner：谁家屋里的床只给谁家的人睡；不分谁家的屋（出租屋、新家、招待所、姥姥家）谁都能睡
   var spOwner = lifeFind(c.map.zones, sp.zone).owner;
   if (rq.owner && spOwner && spOwner !== role) return "这不是你的家";
+  if (spOwner && !birthZoneOf(s, lifeFind(c.map.zones, sp.zone))) return "这是别人家"; // 没人投到的那一户
   if (rq.hours && !worldOverlaps(rq.hours, w.slot)) return "现在不是时候";
   if (act.duty && w.slot < worldDutySlots(worldDuty(s, c, role)!)[0]) return "还没到点";
   if (act.id === "letter" && !postApart(s, c, role)) return s.persons![lifeOther(role)].alive ? "TA 就在跟前，用不着写信" : "信寄不到了";
@@ -785,6 +800,7 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: bo
   for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
   var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
+  birthMeet(s, entry); // 头一回搭伴也算认识了（birth.ts）
   if (!deferLog) s.log.push(entry); // 演出要先写上共同回忆，再整条写进长卷（Nakama 宿主数组）
   return entry;
 }
@@ -1266,7 +1282,7 @@ function worldShadowFind(s: LifeState, c: Content, role: Role, want: (act: Actio
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     var z = lifeFind(c.map.zones, sp.zone);
-    if (z.owner && z.owner !== role) continue; // 影子不上别人家
+    if (birthZoneShut(s, z, role)) continue; // 影子不上别人家
     var pick = worldPickAction(s, c, role, sp);
     if (pick.act && want(pick.act, sp) && !worldCanAct(s, c, role, sp.id, true)) found.push(sp);
   }
@@ -1648,7 +1664,7 @@ function worldStoryForce(s: LifeState, c: Content, out: WorldTick): boolean {
       // 不在那张图上的，放过去（两个人挨着站）
       var here = worldSceneAt(c, a.y);
       if (!here || here.id !== ev.scene) {
-        var sp: Spot | null = spot0 || storyPlace(c, ev.scene, roles[k]);
+        var sp: Spot | null = spot0 || storyPlace(s, c, ev.scene, roles[k]);
         if (sp) { a.x = sp.at[0] + (spot0 ? 50 : 0); a.y = sp.at[1]; spot0 = spot0 || sp; }
       }
     }

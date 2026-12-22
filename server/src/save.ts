@@ -8,7 +8,7 @@
 //
 // 纯函数，不依赖 Nakama。
 
-var LIFE_VERSION = 11;
+var LIFE_VERSION = 12;
 
 /** 结构升级。返回做了什么（写服务器日志用）；存档比服务器还新时抛错（服务器被回滚了，不能硬读） */
 function lifeUpgrade(s: any): string[] {
@@ -102,6 +102,12 @@ function lifeUpgrade(s: any): string[] {
     v = 11;
     notes.push("v10→v11");
   }
+  if (v === 11) {
+    // v12：两个人各住各的（birth.ts，docs/BIRTH.md）。旧存档里的人生在「住对门」的规则下，都算住老楼；标记在 lifeRepair 里补（要读内容）
+    s.abode = { qing: BIRTH_OLD_HOME, mei: BIRTH_OLD_HOME };
+    v = 12;
+    notes.push("v11→v12");
+  }
   s.version = v;
   return notes;
 }
@@ -121,8 +127,11 @@ function lifeRepair(s: LifeState, c: Content): string[] {
     for (var i = 0; i < ROLES.length; i++) {
       var r = ROLES[i];
       var roll = s.rolls[r];
-      if (lifeHasId(c.families, roll.familyId) && lifeHasId(c.talents, roll.talentId)) continue;
-      var next = lifeRollOnce(s, c, s.rolls[lifeOther(r)].familyId, s.legacy);
+      var kept = lifeHasId(c.families, roll.familyId);
+      if (kept && lifeHasId(c.talents, roll.talentId)) continue;
+      // 人家还在就不换（投胎不能重抽）；人家没了才重定一户
+      var next = lifeRollOnce(s, c, s.rolls[lifeOther(r)].familyId, s.legacy, kept ? roll.familyId : undefined, !birthNextDoor(s));
+      if (!kept && !birthNextDoor(s)) s.abode![r] = birthTierHome(c, birthFamilyTier(c, next.familyId));
       notes.push("roll." + r + " " + roll.familyId + "/" + roll.talentId + " 已不存在，重抽");
       roll.familyId = next.familyId;
       roll.talentId = next.talentId;
@@ -131,6 +140,14 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       roll.confirmed = false;
     }
   }
+
+  // 住的那张图没了：搬回老楼
+  if (s.abode) for (var ab = 0; ab < ROLES.length; ab++) {
+    if (lifeHasId(c.map.scenes, s.abode[ROLES[ab]])) continue;
+    notes.push("abode." + ROLES[ab] + " " + s.abode[ROLES[ab]] + " 已不存在，搬回老楼");
+    s.abode[ROLES[ab]] = BIRTH_OLD_HOME;
+  }
+  birthMark(s, c); // 几等人家、住哪儿（旧存档没有）
 
   var w = s.world;
   if (s.phase === "life" && w) {
@@ -175,7 +192,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       var sc = worldSceneAt(c, a.y);
       if (!sc || sc.floors.indexOf(a.y) < 0 || a.x < 0 || a.x > sc.width) {
         var home = a.spot ? lifeFind(c.map.spots, a.spot) : null;
-        var at = home ? home.at : c.map.spawn[ROLES[j]];
+        var at = home ? home.at : worldBedAt(s, c, ROLES[j]).at;
         notes.push("actor." + ROLES[j] + " 站在地图外面（" + Math.round(a.x) + ", " + Math.round(a.y) + "），挪到 " + (home ? home.id : "家里"));
         a.x = at[0];
         a.y = at[1];

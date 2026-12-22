@@ -61,8 +61,8 @@ function homeHas(p: Person, id: string): boolean {
 
 /** 点位那一户：屋里的点位看屋主，楼道、街上没有屋主的看自己家 */
 function homeHolder(s: LifeState, c: Content, sp: Spot, role: Role): Person {
-  var owner: Role | undefined;
-  for (var i = 0; i < c.map.zones.length; i++) if (c.map.zones[i].id === sp.zone) owner = c.map.zones[i].owner;
+  var owner: Role | null = null;
+  for (var i = 0; i < c.map.zones.length; i++) if (c.map.zones[i].id === sp.zone) owner = birthZoneOf(s, c.map.zones[i]);
   return s.persons![owner || role];
 }
 

@@ -56,8 +56,7 @@ func show_goal_detail() -> void:
 		Kit.chip(head, "心愿" if is_wish else "下一个关口", my_c)
 		var when: Label = m._label(head, WishCard.tally(mine) if is_wish else "%d 岁 · %s" % [int(mine.age), GoalPanel.turns_text(int(mine.turns))], 30, P.INK_SOFT)
 		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		m._label(left, "心里搁着的事" if is_wish else str(mine.title), 64)
-		Kit.rule(left)
+		Kit.title(left, "心里搁着的事" if is_wish else str(mine.title), 84, my_c)
 		for l in mine.lines:
 			left.add_child(GoalRow.new(l, -1.0 if is_wish else GoalPanel.their_have(theirs if theirs is Dictionary and theirs.id == mine.id else null, str(l.id)), my_c, their_c))
 			if is_wish:
@@ -86,7 +85,7 @@ func show_goal_detail() -> void:
 				left.add_child(GoalRow.new(wl, -1.0, my_c, their_c, true))
 	else:
 		Kit.chip(left, "往后的日子", my_c)
-		m._label(left, "没有非过不可的关了", 56)
+		Kit.title(left, "没有非过不可的关了", 64, my_c)
 	PromiseCard.build_open(left, PromiseCard.open_of(m.last_world))  # 拉上了还没到岁数的钩
 	var mine_stats: Dictionary = _dict(stats.get(m.my_role))
 	var their_stats: Dictionary = _dict(stats.get(m._other()))
@@ -96,11 +95,12 @@ func show_goal_detail() -> void:
 			continue
 		var row := {"id": k, "text": P.STAT_NAME[k], "by": "", "unit": "分", "have": _points(mine_stats[k]), "need": 0, "ok": true}
 		right.add_child(GoalRow.new(row, float(_points(their_stats[k])) if their_stats.has(k) else -1.0, my_c, their_c))
-	m._label(right, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(m.names.get(m._other(), "TA")), 28, P.INK_SOFT)
 	# 往后哪道关认哪样本事、这阵子就能去学（眼前这道关的写在左边它那几条线底下）
 	GoalPanel.build_soon(right, skills_soon(), my_c)
-	m._gap(right, 6)
-	m._primary(right, "知道了", m._close_modal)
+	# 这段说明放在左边：左边常常只有一两条线，右边是满的
+	m._gap(left, 6)
+	m._label(left, "实心的点是你，空心的是%s。两个人在同一个地方做同一件事，都长得快一半；心情好的时候学得快，饿着困着学不进去。" % str(m.names.get(m._other(), "TA")), 28, P.INK_SOFT)
+	m._primary(m.modal_body, "知道了", m._close_modal)
 	m._gap(m.modal_body, 4)
 
 
@@ -113,11 +113,12 @@ func show_growth() -> void:
 		return
 	m._open_modal(m.MODAL_WIDE - 100.0)
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
+	head.add_theme_constant_override("separation", 22)
 	m.modal_body.add_child(head)
-	Kit.chip(head, "成长账", P.role_color(m.my_role))
+	Kit.title(head, "成长账", 72, P.role_color(m.my_role))
 	var sub: Label = m._label(head, "实线是你，细线是 %s。三项平均，百分制" % str(m.names.get(m._other(), "TA")), 28, P.INK_SOFT)
-	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sub.size_flags_vertical = Control.SIZE_SHRINK_END
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	m.modal_body.add_child(report)
 	m._primary(m.modal_body, "接着过", m._close_modal)
 	m._gap(m.modal_body, 4)

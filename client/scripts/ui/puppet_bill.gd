@@ -26,7 +26,7 @@ static func note(age: int, open: Array, alone: bool) -> String:
 		if open.has("puppet_finish"):
 			return "小时候的戏没演成。六十岁以后，还有机会把这一场补上。"
 		if open.has("puppet_return"):
-			return "小时候对门唱过这出戏。等到六十岁，你也能来唱一回。"
+			return "小时候 TA 唱过这出戏。等到六十岁，你也能来唱一回。"
 	elif open.has("puppet_return"):
 		return "轮到你一个人唱了。布后头那把椅子，还是搁在原处。" if alone else "想再搭一回台，得赶在同一段里演，两个钟得对得上。错过了就再约。"
 	elif open.has("puppet_finish"):

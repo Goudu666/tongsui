@@ -94,13 +94,13 @@ func show_solo() -> void:
 			_back(m.body, m._show_title)
 			return
 	var col := _solo_page()
-	m._label(col, "你住三楼，是青。对门由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 34)
+	m._label(col, "你是青，投到哪户人家看命。同一年出生的那个人由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 34)
 	_lobby_solo = true
 	_list_slot(col)
 	var name_edit := _field(col, "你的名字（空着就叫小满）", 12)
 	var partner_edit: LineEdit = null
 	if not local:
-		partner_edit = _field(col, "对门叫什么（空着就叫阿蘅）", 12)
+		partner_edit = _field(col, "TA 叫什么（空着就叫阿蘅）", 12)
 	Kit.tint(m._primary(col, "从三岁开始（我是青）", func():
 		var nm := name_edit.text.strip_edges()
 		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""

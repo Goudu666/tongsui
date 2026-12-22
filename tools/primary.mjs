@@ -74,7 +74,7 @@ function best(s, r, k, first) {
   const cands = [];
   for (const sp of C.map.spots) {
     const z = C.map.zones.find((z) => z.id === sp.zone);
-    if (z.owner && z.owner !== r) continue;
+    if (G("birthZoneShut")(s, z, r)) continue;
     for (const id of sp.actions) {
       const a = G("worldPickAction")(s, C, r, sp, id).act;
       if (!a || a.id !== id || a.duty || a.sleep || a.quick || (a.money || 0) < 0 || !(a.stats && a.stats[k] > 0)) continue;

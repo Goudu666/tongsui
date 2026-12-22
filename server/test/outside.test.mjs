@@ -57,7 +57,7 @@ function happen(s, id, choices, shadow = []) {
   }
   assert.ok(scene("market") && !scene("market").trip && !scene("market").far, "早市就在楼下，走得过去");
   assert.deepEqual(["market", "seaside", "village"].map((id) => scene(id).seen), ["saw_market", "saw_sea", "saw_village"]);
-  assert.deepEqual(J(C.map.scenes.slice(-3).map((x) => x.id)), ["market", "seaside", "village"], "新图排在最后（存档里的坐标靠顺序）");
+  assert.deepEqual(J(C.map.scenes.slice(11, 14).map((x) => x.id)), ["market", "seaside", "village"], "新图只往后加（存档里的坐标靠顺序）");
   const rd = C.tracks.filter((t) => t.restDuty);
   assert.ok(rd.length > 0 && rd.every((t) => t.restDuty.spot === "veg_stall"), "清贫人家歇着的日子都去早市看摊");
   assert.equal(scene(spot("veg_stall").scene).id, "market");
@@ -438,7 +438,7 @@ function happen(s, id, choices, shadow = []) {
 // ---------- local：事要对得上人在哪儿（outsideLocal） ----------
 {
   const far = (s, r) => G("outsideFar")(s, C, r);
-  const ok = (id, isFar) => G("outsideLocal")(C, ev(id), isFar);
+  const ok = (id, isFar) => G("outsideLocal")(lifeAt(23, 20, MID, MID), C, ev(id), isFar, "qing");
   // 内容：楼道里的事写了 local，外地那一片的事出在外地的图上
   assert.equal(ev("sv_big_pot").requires.local, true, "楼里办事支大锅：住在河畔里才碰得上");
   const awayEv = C.events.find((e) => e.where && scene(C.map.zones.find((z) => z.id === e.where).scene).far && !scene(C.map.zones.find((z) => z.id === e.where).scene).trip);

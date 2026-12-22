@@ -7,7 +7,7 @@ extends Node2D
 const SHADER := preload("res://shaders/grade.gdshader")
 const INDOOR := ["building", "rental", "hospital"]
 ## 地面线往下是马路的图：下雨时映出倒影（河边是堤岸、公园是草，不映）
-const ROAD := ["street", "across", "away", "newhome", "primary", "middle"]
+const ROAD := ["street", "across", "away", "newhome", "primary", "middle", "villa"]
 
 var art = null    ## scene_art：太阳在哪、地平线、阴天
 var light = null  ## print_light：夜、晚霞、清早

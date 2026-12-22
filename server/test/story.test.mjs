@@ -34,8 +34,10 @@ const byId = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
 // 不按着主线走的人（用户 12-01：自由度高，主线可以错过）：一部分人生里，排上的主线有 skip 成不去。
 // 用种子和事件 id 算，不动 lifeRand 的随机数顺序
 const skipHash = (seed, id) => { let h = seed >>> 0; for (const ch of id) h = (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0); return (h % 100) / 100; };
-function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip = 0) {
-  const s = lifeCreate(seed, C, legacy, G("eraPickCohort")(C, seed)); // 五个出生年代都抽（只在某个年代才有的事也要出得来）
+// born：真投胎（docs/BIRTH.md），两个人各住各的；不写就是都住老楼。别处人家的图还没进内容时，真投胎也都落在老楼
+const APART = C.map.scenes.filter((x) => x.home).length > 1;
+function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip = 0, born = false) {
+  const s = lifeCreate(seed, C, legacy, G("eraPickCohort")(C, seed), born); // 五个出生年代都抽（只在某个年代才有的事也要出得来）
   for (let i = 0; i < rerolls; i++) { lifeReroll(s, C, "qing"); lifeReroll(s, C, "mei"); }
   // 老物件会变（atlas.ts）：面前摆着会变的那几件，就带上（先挑变过一回的），链尾那几个藏着的结局才走得到
   for (const r of ["qing", "mei"]) {
@@ -199,7 +201,15 @@ const notice = seek("l_old_notice", 1, (seed) => story(seed, focusedChoice, 0, 0
 const wedChoice = (s, role, ev) => ev.id === "m_wed" && ev.options.some((o) => o.id === "us") ? "us" : focusedChoice(s, role, ev);
 const albumLegacy = () => { const l = JSON.parse(JSON.stringify(parents.s.legacy)); if (!l.heirlooms.includes("h_photo_two")) l.heirlooms.unshift("h_photo_two"); return l; };
 const album = seek("e_album", 1, (seed) => story(seed, wedChoice, 0, 0.95, albumLegacy()), (r) => r.s.ending.pair === "e_album");
-focused.push(shop, pigeon, parents, notice, album);
+// 两家孩子同岁、三到五岁那几年在楼道里塞画片（kd_door）：窗口就一两个日子，1500 条里 0 到 1 回。两个人各成各的家、同一年要孩子
+const kidChoice = (s, role, ev) => {
+  const prefer = { m_wed: "other", y_kid: "yes" }[ev.id];
+  return prefer && ev.options.some((o) => o.id === prefer) ? prefer : focusedChoice(s, role, ev);
+};
+const cards = seek("kd_door", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) => saw(r, "kd_door"));
+focused.push(shop, pigeon, parents, notice, album, cards);
+// 门不当户不对、成了一家（e_garlic）：要不住一处、一个殷实以上一个清贫以下
+if (APART) focused.push(seek("e_garlic", 1, (seed) => story(seed, wedChoice, 0, 0.95, undefined, 0, true), (r) => r.s.ending.pair === "e_garlic"));
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 
@@ -233,7 +243,7 @@ function oneLife(seed) {
   // 读它的「暖气片后头」（l_door_marks）跟着内容一动就抽成 0（三扇门那一轮就是，docs/MEANS.md 第八节）：每四串当作有一串上一世留下了这个痕迹
   if (nth === 1 && Math.floor(seed / CHAIN) % 4 === 1 && !(legacy.traces || []).includes("p_kids_tongsui")) legacy.traces = [...(legacy.traces || []), "p_kids_tongsui"];
   // 每五世里有一世不怎么跟着主线走：排上的主线六成不去（错过的记 sm_，后面读得到）
-  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0);
+  const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0, Math.floor(seed / CHAIN) % 2 === 1); // 一半的人家真投胎：不住一处的那些事也要有人碰上
   legacy = JSON.parse(JSON.stringify(s.legacy));
   return { s, seen, nth };
 }
@@ -336,27 +346,36 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet").map(([id]) => id);
+  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));
   // 「两家的孩子」（l_kids_tongsui）要这一世两家都有孩子、孩子的事又同路（p_kids_tongsui），1500 条里个位数，跟着随机数顺序在 0 和几回之间跳。
   // 走不走得到由 legacy.test「一生小结：两家的孩子」按标记直接钉着，这里不靠抽样
   const sampledRare = new Set(C.endings.lives.filter((e) => (e.requires.flags ?? []).includes("p_kids_tongsui")).map((e) => e.id));
-  // 「一大家子」（l_heir_siblings）要生在江家、三件江家的事一路过完（夏天楼道打地铺 → 妹妹的学费 → 那一间屋），最后选搬回来，
-  // 1500 条里 0 到 1 回（main 上也只有 0.0%），别处加一件事、多一个选项挪了随机数就落到 0。这里不靠抽样，按链条直接钉着：
-  // 每一步都要上一步的标记、最后一步真的发 took_over，带着两家标记的人一生小结就是它
+  // 「接下家里的营生」那几张（l_heir_*）都要生在某一户、那一户的事一路过完、最后选接下来。二十六户人家分五等，
+  // 一户轮到的回数少，1500 条里 0 到几回，跟着随机数跳。不靠抽样，按链条钉着：带着这一户的标记，
+  // 接下家的那件事要的标记一件一件发得出来，而且真有这一户的人，过完了一生小结就是它
   {
-    const chain = ["f_jiang_floor", "f_jiang_tuition", "f_jiang_room"].map((id) => C.events.find((e) => e.id === id));
-    assert.ok(chain.every(Boolean), "江家三件事都在");
-    for (let k = 1; k < chain.length; k++) {
-      const need = (chain[k].requires.flags ?? []).filter((f) => f !== "fam_siblings");
-      assert.ok(need.every((f) => chain[k - 1].options.some((o) => (o.effects?.flags ?? []).includes(f))), `${chain[k].id} 要的标记上一件发得出`);
+    const heirs = C.endings.lives.filter((e) => (e.requires.flags ?? []).includes("took_over") && e.requires.flags.some((f) => f.startsWith("fam_")));
+    assert.ok(heirs.length >= 5, "接下家里营生的小结还在");
+    for (const e of heirs) {
+      const fam = e.requires.flags.filter((f) => f.startsWith("fam_"));
+      const house = C.families.find((x) => fam.every((f) => x.traits.includes(f)));
+      assert.ok(house, `${e.id}：有人家带着 ${fam.join("、")}`);
+      // 只走这一户自己的事（要的标记里有本家的），从本家的标记出发，一轮一轮往外发
+      const own = new Set(house.traits);
+      const chain = C.events.filter((x) => (x.requires.flags ?? []).some((f) => fam.includes(f)));
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const x of chain.filter((v) => v.requires.flags.every((f) => own.has(f))))
+          for (const f of x.options.flatMap((o) => o.effects?.flags ?? [])) if (!own.has(f)) { own.add(f); grew = true; }
+      }
+      assert.ok(own.has("took_over"), `${e.id}：${house.name}的事一路过下来接得下家`);
+      const p = { flags: [...house.traits, "took_over"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+      assert.equal(C.endings.lives.find((x) => G("lifeLifeEndingOk")(p, x)).id, e.id, `${house.name}接下家的人，一生小结是「${e.title}」`);
+      sampledRare.add(e.id);
     }
-    assert.ok(chain[2].options.some((o) => (o.effects?.flags ?? []).includes("took_over")), "那一间屋能接下家");
-    const p = { flags: ["fam_poor", "fam_siblings", "took_over"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
-    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_heir_siblings", "接下江家的人，一生小结是「一大家子」");
-    sampledRare.add("l_heir_siblings");
   }
   // 「两副碗筷」（l_fh_split_kid）：和别人成了家 → 中年「一句吃了」没说话 → 「两个碗」去办了手续 → 有孩子。离婚这条本来就该少见，
   // 1500 条里 0 到几回，跟着随机数跳。按链条钉着：每一步要的标记上一步发得出，带着这几样标记的人一生小结就是它

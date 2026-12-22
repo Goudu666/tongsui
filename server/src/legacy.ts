@@ -487,7 +487,7 @@ function legacyAgainReady(s: LifeState): boolean {
  */
 function legacyRebirth(s: LifeState, c: Content): LifeState {
   var seed = Math.floor(lifeRand(s) * 0x7fffffff);
-  return lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort)); // 下一世换一个年代生（era.ts）
+  return lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort), true); // 下一世换一个年代生（era.ts）
 }
 
 // ---------- 三种藏着的天赋（growth.ts 里各一两行）----------

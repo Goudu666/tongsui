@@ -36,6 +36,7 @@
 | [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
 | [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
 | [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
+| [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [PROMISE.md](PROMISE.md) | `promise.ts` | 拉钩：每个阶段和对门拉一回钩，到了岁数兑不兑得上都记进长卷 |
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
 | [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |

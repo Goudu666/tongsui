@@ -56,7 +56,7 @@ function hook(s, id) {
     assert.ok(d.missed || d.gone, `${d.id}：没兑上有话说`);
     for (const id of d.boost ? d.boost.events : []) assert.equal(C.events.find((e) => e.id === id).kind, "mirror", `${d.id}：给机会的得是默契事`);
   }
-  assert.equal(G("LIFE_VERSION"), 11, "拉钩占的是存档 11 版");
+  assert.ok(G("LIFE_VERSION") >= 11, "拉钩占的是存档 11 版");
   assert.equal(OP.PROMISE, 34);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(OP.PROMISE));
 }
@@ -333,9 +333,9 @@ function hook(s, id) {
   const old = J(s);
   delete old.promises;
   old.version = 10;
-  assert.deepEqual(J(G("lifeUpgrade")(old)), ["v10→v11"]);
+  assert.deepEqual(J(G("lifeUpgrade")(old)), ["v10→v11", "v11→v12"]);
   assert.equal(old.promises.length, 0);
-  assert.equal(old.version, 11);
+  assert.equal(old.version, G("LIFE_VERSION"));
   assert.equal(G("promiseOffer")(old, C).stage, "childhood", "升上来的旧存档到了日子照样拉得了");
   // 内容里已经没有的钩：作罢，不抛错；兑过的留着
   hook(s, "sea");

@@ -8,7 +8,7 @@ import bpy  # noqa: F401  mathutils 要它先进来
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter
 from scipy.spatial import cKDTree
 
 
@@ -81,7 +81,11 @@ def tube(dummy, rows, front, nu, nv, ease, a0=-180.0, a1=180.0, clip=None, far=.
     if convex:
         r = np.array([_taut(x, th) for x in r])
     wrap = a1 - a0 > 359
-    r = gaussian_filter(r, (smooth * nv / 160, smooth * nu / 100), mode=("nearest", "wrap" if wrap else "nearest"))
+    m = ("nearest", "wrap" if wrap else "nearest")
+    skin, r = r, gaussian_filter(r, (smooth * nv / 160, smooth * nu / 100), mode=m)
+    for _ in range(3):  # 抹平会把高的地方削掉，肩头、胸口就从布里顶出来了：削掉多少补回来
+        d = np.clip(skin - r, 0, .03)
+        r = r + gaussian_filter(maximum_filter(d, 7, mode=m), (3, 3), mode=m)
     e = np.array([ease(x) for x in t])
     P = O + D * (r + e[:, None])[..., None]
     return P[:, :-1] if wrap else P  # 首尾同一列，留一列
@@ -260,14 +264,37 @@ def even(X, close, amount=1.0, wide=9.0):
     return X + (want - low)[None] * (k * amount)[:, None, None]
 
 
-def clear(X, hull, gap):
-    """套在外头的，钻到里头那件底下去的点推出来。"""
+def clear(X, close, hull, gap, soft=5.0):
+    """套在外头的，挨着里头那件太近的地方，顺着自己的朝向往外让。边上的布跟着一起让，不顶出小坑。"""
+    m = ("nearest", "wrap" if close else "nearest")
+    for _ in range(5):
+        N = normals(X, close)
+        if ((X - X.mean(1, keepdims=True)) * N).sum() < 0:
+            N = -N
+        N = unit(gaussian_filter(N, (soft, soft, 0), mode=m + ("nearest",)))
+        p, n = hull.near(X.reshape(-1, 3))
+        h = ((X.reshape(-1, 3) - p) * n).sum(-1)
+        far = np.linalg.norm(X.reshape(-1, 3) - p, axis=-1)
+        need = np.where((h < gap) & (far < .05), np.clip(gap - h, 0, .03), 0).reshape(X.shape[:2])
+        if need.max() < 5e-4:
+            break
+        X = X + N * np.maximum(need, 1.4 * gaussian_filter(need, soft, mode=m))[..., None]
+    return X
+
+
+def tuck(X, close, hull, gap, soft=4.0):
+    """穿在里头的，往里收，别从外头那件里顶出来。外头那件盖住的地方才管。"""
+    m = ("nearest", "wrap" if close else "nearest")
     for _ in range(4):
         x = X.reshape(-1, 3)
         p, n = hull.near(x)
         h = ((x - p) * n).sum(-1)
-        d = (n * np.clip(gap - h, 0, .03)[:, None]).reshape(X.shape)
-        X = X + np.maximum(np.abs(d), np.abs(gaussian_filter(d, (3, 3, 0)))) * np.sign(gaussian_filter(d, (3, 3, 0)) + d)  # 推的时候带着边上的布一起走，不顶出小坑
+        d = np.linalg.norm(x - p, axis=-1)
+        under = (d < .04) & ((np.abs(h) > d * .7) | (d < .004))  # 正对着才算盖住；敞开的前襟里露出来的那条不动
+        over = np.where((h > -gap) & under, np.clip(h + gap, 0, .03), 0).reshape(X.shape[:2])
+        if over.max() < 5e-4:
+            break
+        X = X - gaussian_filter(n.reshape(X.shape), (soft, soft, 0), mode=m + ("nearest",)) * np.maximum(over, 1.3 * gaussian_filter(over, soft, mode=m))[..., None]
     return X
 
 

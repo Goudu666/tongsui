@@ -7,7 +7,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 
 import drape as D
 from drape import unit
@@ -63,7 +63,7 @@ class Tailor:
         return P, pin
 
     # —— 上身：从下摆到领口。胸口以上圈心停住，射线抬头往领口收
-    def torso(s, hem, ease, nu=192, nv=221, open_=None, neck=.0, dip=.055, arm=-.006, convex=False, smooth=3.5):
+    def torso(s, hem, ease, nu=192, nv=221, open_=None, neck=.0, dip=.055, arm=.014, convex=False, smooth=3.5):
         """hem、neck 相对胯、颈根的高度（米）；open_：前襟敞开几度（一边）；dip：前头比后颈低多少；
         arm：袖窿比肩关节往外多少；convex：外套，凹处跨过去。"""
         J = s.J
@@ -81,7 +81,7 @@ class Tailor:
         out = .056 * s.H / 1.7 * (.92 if s.girl else 1.08) + (nk[2] + .012 - z) * c
         rim = np.degrees(np.arctan2(y - arm_y, np.maximum(out, .02)))
         for k, q in zip(np.linspace(.62, 1.0, 9)[1:], np.linspace(0, 1, 9)[1:]):
-            rows.append((k, top, rim * q))
+            rows.append((k, top, rim * q ** 1.35))
         wide = abs(sh[0]) + arm
 
         def clip(o, d):
@@ -187,23 +187,96 @@ def cuff(X, a, b, off=.0025, turns=1.0):
 
 # —————— 两身衣服
 
+def bump(d, wide):
+    """一道圆棱：离中线 d 米，半宽 wide。"""
+    return np.clip(1 - (d / wide) ** 2, 0, 1)
+
+
+def step(d, soft=.0008):
+    """一层布叠在另一层上的那个台阶。d 大于 0 是上头。"""
+    return np.clip(d / soft * .5 + .5, 0, 1)
+
+
+def stitch(d, along, pitch=.0042):
+    """明线：压出一条浅沟，线一针一针浮在上头。"""
+    return -.0005 * bump(d, .0022) + .0007 * bump(d, .0009) * np.clip(np.sin(along / pitch * 2 * np.pi) * 2 + .6, 0, 1)
+
+
+def seam(d):
+    """缝：两片布对上的地方陷下去一道，两边微微鼓。"""
+    return -.0012 * bump(d, .0016) + .0005 * (bump(d - .005, .004) + bump(d + .005, .004))
+
+
+def button(s, r, x, y, size=.0105):
+    q = np.hypot(s - x, r - y)
+    eye = sum(bump(np.hypot(s - x - a, r - y - b), .0014) for a in (-.0024, .0024) for b in (-.0024, .0024))
+    return .0030 * step(size - q, .0016) - .0012 * step(size * .66 - q, .0012) - .0012 * eye - .0010 * bump(q - size - .002, .0022)
+
+
+def coat_relief(pocket, buttons, flap=(.15, .055), chest=None):
+    """大衣的缝：后中缝、两道侧缝、前襟和下摆的明线、斜一点的口袋盖、扣子。"""
+    def f(s, r, W, H):
+        z = seam(s - W * .5) + seam(s - W * .27) + seam(s - W * .73)
+        z = z + stitch(np.minimum(s, W - s) - .008, r) + stitch(H - r - .022, s) + .0012 * step(np.minimum(s, W - s) - .0, .003)
+        for c, sg in ((pocket[0], 1), (W - pocket[0], -1)):
+            a, b = (s - c) * sg, r - pocket[1] + (s - c) * sg * -.10
+            inside = np.minimum(np.minimum(flap[0] / 2 - np.abs(a), b), flap[1] - b)
+            z = z + .0030 * step(inside, .0016) + stitch(inside - .006, s + r) * (inside > 0) - .0014 * bump(b, .0022) * (np.abs(a) < flap[0] / 2)
+        for y in buttons:
+            z = z + button(s, r, .024, y)
+            z = z - .0012 * bump(r - y, .0014) * (np.abs(W - s - .024) < .011) + .0006 * bump(r - y, .0034) * (np.abs(W - s - .024) < .013)
+        return z
+    return f
+
+
+def sleeve_relief(s, r, W, H):
+    z = seam(s - W * .02) + stitch(H - r - .030, s)
+    for i in range(3):
+        z = z + button(s, r, W * .10, H - .020 - .019 * i, .0072)
+    return z
+
+
+def edge_relief(s, r, W, H):
+    return stitch(np.minimum(np.minimum(s, W - s), H - r) - .006, s + r)
+
+
+def leg_relief(kind):
+    def f(s, r, W, H):
+        side = np.minimum(np.abs(s - W * .25), np.abs(s - W * .75))
+        z = seam(side)
+        if kind == "denim":
+            z = z + stitch(side - .006, r) + stitch(side - .012, r) + stitch(H - r - .014, s) + .0010 * step(.016 - (H - r))
+        else:  # 西裤的挺缝：前后各一道烫出来的棱
+            z = z + .0022 * bump(s - W * .5, .006) + .0022 * bump(np.minimum(s, W - s), .006) + seam(H - r - .030) * .5
+        return z
+    return f
+
+
+def knit_relief(band):
+    def f(s, r, W, H):
+        q = H - r
+        return .0016 * step(q - band, .004) - .0012 * bump(q - band, .003) + .0010 * bump((s / .0060) % 1 - .5, .5) * (q < band)
+    return f
+
+
 def roll(s, knit, height=.055, off=.006):
     """高领：照脖子裁一圈，往上立起来，再自己翻下来一半。"""
     J = s.J
-    base = knit[4]
-    nu = len(base)
+    nu = knit.shape[1]
     a, b = J["neck"] + np.array([0, -.005, .012]), J["neck"] * .35 + J["head"] * .65 + np.array([0, 0, .004])
     ax = unit(b - a)
-    T = D.tube(s.limb, [(0, a), (1, a + ax * height)], (0, 0, 1), nu + 1, 24, lambda v: .005, far=.12, smooth=6)
+    T = D.tube(s.limb, [(0, a), (1, a + ax * height)], (0, 0, 1), nu + 1, 24, lambda v: .005, far=.12, smooth=6,
+               clip=lambda o, d: np.full(o.shape[:2], .058 * s.H / 1.66))  # 上头几圈会打到下巴，封个顶
     N = D.normals(T, True)
     N = N * np.sign(((T - T.mean(1, keepdims=True)) * N).sum())
-    rows = [base + (T[6] - base) * k for k in (0, .35, .7)]
-    rows += [T[i] for i in range(6, 24, 2)]
+    # 从外头那层的底边起，往上到顶，翻过去往里收一点。里头那层看不见，不做
+    low = T[4] + N[4] * (off + .008) - ax * .012
+    rows = [low, T[6] + N[6] * (off + .006)]
+    rows += [T[i] + N[i] * (off + .003 * (23 - i) / 14) for i in range(8, 24, 2)]
     top = T[-1]
-    rows += [top + N[-1] * off * .5 + ax * .003]
-    rows += [T[i] + N[i] * (off + .002 * (23 - i) / 12) for i in range(23, 8, -2)]
-    X = np.array(rows)
-    return gaussian_filter1d(X, .8, axis=0)
+    rows += [top + N[-1] * off * .55 + ax * .0035, top - N[-1] * .001 + ax * .002, top - N[-1] * .003 - ax * .012]
+    X = gaussian_filter1d(np.array(rows), .8, axis=0)
+    return gaussian_filter1d(X, 4, axis=1, mode="wrap")
 
 
 def shoe(s, n, up=.052, grow=.006, nu=72, nv=64):
@@ -236,6 +309,17 @@ def shoe(s, n, up=.052, grow=.006, nu=72, nv=64):
     return X
 
 
+def calm(X, side):
+    """裤腿里侧的碎褶揉平一些，外侧和裤脚那几道大褶留着。side：这条腿在身子哪边。"""
+    m = ("nearest", "wrap", "nearest")
+    soft = gaussian_filter(X, (9, 4, 0), mode=m)
+    c = X.mean(1, keepdims=True)
+    inner = np.clip(-(X - c)[..., 0] * side / .06, 0, 1)
+    low = np.clip((np.linspace(0, 1, X.shape[0]) - .82) / .12, 0, 1)[:, None]
+    k = gaussian_filter(.30 + .62 * inner, 3, mode=m[:2]) * (1 - .7 * low)
+    return X + (soft - X) * k[..., None]
+
+
 def _suit(body, girl, pants, knit, coat, lap, coll, slots):
     """两身的裁法一样，尺寸不同：裤子和袖子先落，毛衣套在裤子外头，大衣套在最外头。"""
     s = Tailor(body, girl)
@@ -254,24 +338,33 @@ def _suit(body, girl, pants, knit, coat, lap, coll, slots):
     P, pin = s.torso(coat["hem"], coat["ease"], open_=coat["open"], neck=.006, convex=True, smooth=8)
     jobs.append((P, dict(stuff=coat["stuff"], hull=D.Hull([shell(form, False)]), pins=pin, close=False, gap=.009, slack=lerp([0, .3, .7, 1], [1, 1.0, 1.03, 1.02]), wide=lerp([0, .3, 1], [1, 1.0, 1.02]), seed=5)))
     L, R, SL, SR, K, C = sew(jobs)
-    cut = int(L.shape[0] * .965)  # 裤脚最底下那一圈托在鞋面上，卷成一团，裁掉
+    cut = int(L.shape[0] * pants["cut"])  # 裤脚最底下那一圈托在鞋面上，卷成一团，裁掉
     L, R = D.even(L[:cut], True), D.even(R[:cut], True)
-    legs = D.Hull([shell(L, True), shell(R, True)])
-    low = K.shape[0] * 2 // 3
-    K[low:] = D.clear(K[low:], legs, .010)
+    if pants["stuff"] == "denim":  # 牛仔布硬，大腿里侧不会皱成一串小人字
+        L, R = calm(L, 1), calm(R, -1)
+    n = int(SL.shape[0] * .935)
+    SL, SR = D.even(SL[:n], True, wide=30), D.even(SR[:n], True, wide=30)
+    C = D.even(C, False, wide=45)
+    # 毛衣盖在裤腰外头，大衣盖在毛衣外头：盖住的往里收
     K = D.even(K, True)
-    C = D.even(D.clear(C, D.Hull([shell(K, True)]), .010), False)
-    out = [piece("leg_l", L, True, "bottom"), piece("leg_r", R, True, "bottom"), piece("knit", K, True, slots[0], (7, 8)), piece("coat", C, False, "top"),
-           piece("sleeve_l", SL, True, "top"), piece("sleeve_r", SR, True, "top")]
+    over = D.Hull([shell(C, False)])
+    K = D.tuck(K, True, over, .006)
+    L, R = [D.tuck(D.tuck(q, True, D.Hull([shell(K, True)]), .010), True, over, .012) for q in (L, R)]
+    kn, waist = s.J["kn_l"][1], s.J["hips"][1] + .04
+    leg = dict(relief=leg_relief(pants["stuff"]), hang=lambda x: kn - x[:, 1])
+    out = [piece("leg_l", L, True, "bottom", **leg), piece("leg_r", R, True, "bottom", **leg),
+           piece("knit", K, True, slots[0], (7, 8), relief=knit_relief(.055)),
+           piece("coat", C, False, "top", relief=coat_relief(coat["pocket"], coat["buttons"]), hang=lambda x: waist - x[:, 1]),
+           piece("sleeve_l", SL, True, "top", relief=sleeve_relief), piece("sleeve_r", SR, True, "top", relief=sleeve_relief)]
     if knit.get("roll"):
-        out.append(piece("roll", roll(s, K, knit["roll"]), True, slots[0], (3, 8)))
+        out.append(piece("roll", roll(s, K, knit["roll"]), True, slots[0], (2, 8)))
+    else:
+        out.append(piece("neckband", gaussian_filter1d(cuff(K, 0, .055, .0028), 1.0, axis=0), True, slots[0], (3, 8), relief=lambda s, r, W, H: .0010 * bump((s / .0050) % 1 - .5, .5) + .0015 * bump(H - r, .004)))
     for i, side in enumerate((0, -1)):
-        out.append(piece("lapel_%d" % i, lapel(C, side, .02, lap["low"], lap["width"]), False, "trim", (3, 2), flip=bool(side)))
+        out.append(piece("lapel_%d" % i, lapel(C, side, .02, lap["low"], lap["width"]), False, "trim", (3, 2), flip=bool(side), relief=edge_relief))
     ring = C[4]
     o = unit((ring - s.J["neck"]) * np.array([1, 0, 1]))
-    out.append(piece("collar", collar(ring[4:-4], np.array([0, 1.0, 0]), o[4:-4], **coll), False, "trim", (2, 5)))
-    for nme, X in (("l", SL), ("r", SR)):
-        out.append(piece("cuff_" + nme, cuff(X, .91, 1.0), True, "trim", (4, 6)))
+    out.append(piece("collar", collar(ring[4:-4], np.array([0, 1.0, 0]), o[4:-4], **coll), False, "trim", (2, 5), relief=edge_relief))
     for n in "lr":
         out.append(piece("shoe_" + n, shoe(s, n), True, "shoes", (4, 5)))
     return out
@@ -287,18 +380,18 @@ def _peak(base, wide, notch=.16):
 def boy_young(body):
     """小满：藏青呢子短大衣敞着，灰绿圆领毛衣，水洗牛仔裤。"""
     return _suit(body, False,
-                 dict(stuff="denim", rise=.10, hem=-.03, floor=.062, wide=1.03, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .009, .014, .021, .023, .024]),
-                      slack=lerp([0, .1, .2, .45, .55, .65, .85, 1], [1, 1.01, 1.03, 1.05, 1.11, 1.06, 1.07, 1.16])),
+                 dict(stuff="denim", rise=.10, hem=-.035, floor=.050, cut=.945, wide=1.005, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .009, .014, .021, .023, .024]),
+                      slack=lerp([0, .1, .2, .45, .55, .65, .85, 1], [1, 1.005, 1.01, 1.015, 1.045, 1.02, 1.035, 1.10])),
                  dict(hem=-.045, dip=.050, ease=lerp([0, .3, .6, .95, 1], [.007, .010, .014, .020, .017])),
-                 dict(stuff="wool", hem=-.215, open=9.0, ease=lerp([0, .25, .6, 1], [.014, .020, .030, .050]), sleeve=lerp([0, .15, .5, .9, 1], [.009, .009, .011, .011, .013])),
-                 dict(low=.52, width=_peak(.036, .058)), dict(stand=.026, fall=.046, point=.012), ("accent",))
+                 dict(stuff="wool", hem=-.215, open=9.0, pocket=(.125, .50), buttons=(.30, .41, .52), ease=lerp([0, .12, .3, .6, 1], [.008, .008, .018, .030, .050]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
+                 dict(low=.52, width=_peak(.036, .058)), dict(stand=.022, fall=.056, point=.014), ("accent",))
 
 
 def girl_young(body):
     """阿蘅：梅红短外套，米白高领，高腰阔腿裤。"""
     return _suit(body, True,
-                 dict(stuff="crepe", rise=.155, hem=-.045, floor=.02, wide=lerp([0, .1, .3, 1], [1, 1.04, 1.10, 1.14]), gravity=2.2, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .010, .028, .050, .070, .085]),
+                 dict(stuff="crepe", rise=.118, hem=-.045, floor=.02, cut=.965, wide=lerp([0, .1, .3, 1], [1, 1.01, 1.03, 1.08]), gravity=2.2, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .010, .028, .050, .070, .085]),
                       slack=lerp([0, .15, 1], [1, 1.0, 1.01])),
-                 dict(hem=.09, dip=.030, roll=.058, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
-                 dict(stuff="wool", hem=.055, open=11.0, ease=lerp([0, .25, .6, 1], [.012, .016, .024, .038]), sleeve=lerp([0, .15, .5, .9, 1], [.007, .007, .009, .009, .011])),
-                 dict(low=.60, width=_peak(.032, .052)), dict(stand=.022, fall=.040, point=.010), ("inner",))
+                 dict(hem=.09, dip=.014, roll=.058, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
+                 dict(stuff="wool", hem=.055, open=11.0, pocket=(.115, .335), buttons=(.235, .315, .395), ease=lerp([0, .12, .3, .6, 1], [.006, .006, .014, .024, .038]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .002, .007, .010, .010, .012])),
+                 dict(low=.60, width=_peak(.032, .052)), dict(stand=.018, fall=.048, point=.012), ("inner",))

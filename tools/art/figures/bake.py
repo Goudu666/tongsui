@@ -1,7 +1,7 @@
 """把落好的细布烘到粗网格上：法线、AO、凹槽，一个人的衣服一张 2048。
 
 通道：R G 切线空间的法线（0.5 是平），B 环境光遮蔽（AO），A 凹凸（cavity，0.5 是平，暗是沟、亮是棱）。
-顶点：uv 贴图坐标；uv2 布面上的米数（着色器拿来铺料子的纹路）；col = (料子格 / 16, 离布边多近, 0, 1)；tan 横着的布纹。
+顶点：uv 贴图坐标；uv2 布面上的米数（着色器拿来铺料子的纹路）；col = (料子格 / 16, 0, 离吊着它的那条边多远（米，下摆和裤脚拿来晃）, 1)；tan 横着的布纹。
 """
 import bpy  # noqa: F401
 import numpy as np
@@ -52,16 +52,24 @@ def dirs(n=20):
 
 def occlude(pieces, body, far=.16, skip=2):
     """AO：每个点朝外打二十条光线，看几条跑得出去。"""
-    V, F, base = [np.asarray(body["v"], float)], [np.asarray(body["t"])], len(body["v"])
-    for p in pieces:
-        nv, nu = p["X"].shape[:2]
-        q = D.quads(nv, nu, p["close"]) + base
-        V.append(p["X"].reshape(-1, 3))
-        F.append(np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]))
-        base += nv * nu
-    tree = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist())
+    # 胳膊会动，它投在身上的暗不能烘死：袖子只和袖子算，别的只和别的算
+    arm = np.asarray(body["arm"], bool)
+    T = np.asarray(body["t"])
+    trees = {}
+    for sleeve in (False, True):
+        V, F, base = [np.asarray(body["v"], float)], [T[arm[T].any(1) == sleeve]], len(body["v"])
+        for p in pieces:
+            if p["name"].startswith("sleeve") != sleeve:
+                continue
+            nv, nu = p["X"].shape[:2]
+            q = D.quads(nv, nu, p["close"]) + base
+            V.append(p["X"].reshape(-1, 3))
+            F.append(np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]))
+            base += nv * nu
+        trees[sleeve] = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist())
     S = dirs()
     for p in pieces:
+        tree = trees[p["name"].startswith("sleeve")]
         X, N = p["X"][::skip, ::skip], p["N"][::skip, ::skip]
         n = N.reshape(-1, 3)
         t = unit(np.cross(n, np.where(np.abs(n[:, 1:2]) > .9, [[1.0, 0, 0]], [[0, 1.0, 0]])))
@@ -77,6 +85,41 @@ def occlude(pieces, body, far=.16, skip=2):
         a = (1 - hit / len(S)).reshape(X.shape[:2])
         p["ao"] = gaussian_filter(a, .7, mode=("nearest", "wrap" if p["close"] else "nearest"))
         p["skip"] = skip
+
+
+def emboss(px, relief, Y, fb):
+    """缝线、口袋、扣子：布料模拟落不出来的小高低，直接加到法线和凹凸上。
+    relief(s, r, W, H) 给高度（米）：s 横着量了多少米、r 竖着量了多少米，W、H 是这一件的总长。"""
+    h, w = px.shape[:2]
+    across = np.linalg.norm(np.diff(Y, axis=1), axis=-1).sum(1)
+    down = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Y.mean(1), axis=0), axis=-1))])
+    long = np.linalg.norm(np.diff(Y, axis=0), axis=-1).sum(0).mean()
+    down *= long / max(down[-1], 1e-6)
+    v = np.linspace(0, len(across) - 1, h)
+    W = np.interp(v, np.arange(len(across)), gaussian_filter(across, 3))[:, None]
+    r = np.interp(v, np.arange(len(down)), down)[:, None]
+    s = np.linspace(0, 1, w)[None] * W
+    z = gaussian_filter(relief(s, np.broadcast_to(r, s.shape), W, long), .7)
+    du = np.gradient(z, axis=1) / (W / w)
+    dv = np.gradient(z, axis=0) / (long / h)
+    # 竖着那个方向，贴图往下是 +v，和切线空间的第二根轴可能是反的
+    way = np.sign((np.gradient(map_coordinates_grid(Y, h, w), axis=0) * fb).sum(-1).mean())
+    n = px[..., :2] * 2 - 1
+    nz = np.sqrt(np.clip(1 - (n ** 2).sum(-1), .05, 1))
+    n = np.stack([n[..., 0] / nz - du, n[..., 1] / nz - dv * way], -1)
+    n = np.clip(n, -1.6, 1.6)
+    n = n / np.sqrt(1 + (n ** 2).sum(-1, keepdims=True))
+    low = gaussian_filter(z, 5) - z
+    out = px.copy()
+    out[..., :2] = n * .5 + .5
+    out[..., 2] = px[..., 2] * (1 - .55 * np.clip(low / .0012, 0, 1))
+    out[..., 3] = np.clip(px[..., 3] - np.clip(low / .0025, -.35, .45), .05, 1)
+    return out
+
+
+def map_coordinates_grid(X, h, w):
+    y, x = np.meshgrid(np.linspace(0, X.shape[0] - 1, h), np.linspace(0, X.shape[1] - 1, w), indexing="ij")
+    return lift(X, y, x)
 
 
 def bake(pieces, body, path, side=2048):
@@ -128,8 +171,8 @@ def bake(pieces, body, path, side=2048):
         ao = map_coordinates(A, [y / p["skip"], x / p["skip"]], order=1, mode="nearest")
         cv = np.clip(.5 + .5 * map_coordinates(cav, [y, x], order=1, mode="nearest"), .05, 1)
         px = np.concatenate([ts[..., :2] * .5 + .5, ao[..., None], cv[..., None]], -1)
-        if "draw" in p:
-            px = p["draw"](px, y / (nv - 1), x / (nu - 1), X)
+        if "relief" in p:
+            px = emboss(px, p["relief"], X, fb)
         pad = 5
         im[y0 - pad:y0 + h + pad, x0 - pad:x0 + w + pad] = np.pad(px, ((pad, pad), (pad, pad), (0, 0)), mode="edge")
         # 粗网格
@@ -142,7 +185,8 @@ def bake(pieces, body, path, side=2048):
         gu, gv = np.meshgrid(c / (nu - 1), r / (nv - 1))
         m["uv"].append(np.stack([(x0 + .5 + gu * (w - 1)) / side, (y0 + .5 + gv * (h - 1)) / side], -1).reshape(-1, 2))
         m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
-        m["col"].append(np.tile([(SLOTS.index(p["slot"]) + .5) / 16, 0, 0, 1], (R * Q, 1)))
+        hang = p["hang"](lo.reshape(-1, 3)) if "hang" in p else np.zeros(R * Q)
+        m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.zeros(R * Q), np.clip(hang, 0, 1), np.ones(R * Q)], 1))
         m["part"].append(np.full(R * Q, k))
         q = D.quads(R, Q, False)
         f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])

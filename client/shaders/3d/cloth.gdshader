@@ -1,6 +1,6 @@
 shader_type spatial;
 // 半写实的布：褶是布料模拟落出来再烘成法线的（tools/art/figures/drape.py、bake.py），这里只管受光和料子。
-// baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
+// baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
 // 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
 render_mode cull_disabled, diffuse_lambert;
 
@@ -9,7 +9,6 @@ uniform vec3 pal[16];
 uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
 
 varying flat int slot;
-varying vec3 tan_v;
 varying vec3 fuzz;
 varying float gloss;
 
@@ -28,7 +27,6 @@ float noise(vec2 p) {
 
 void vertex() {
 	slot = int(COLOR.r * 16.0);
-	tan_v = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}
@@ -59,7 +57,13 @@ void fragment() {
 	if (!FRONT_FACING) {
 		N = -N;
 	}
-	vec3 T = normalize(tan_v - N * dot(tan_v, N));
+	// 切线从屏幕上的变化率算：兼容渲染器里蒙皮以后的 TANGENT 全朝一个方向，不能用
+	vec3 px1 = dFdx(VERTEX);
+	vec3 px2 = dFdy(VERTEX);
+	vec2 uv1 = dFdx(UV);
+	vec2 uv2 = dFdy(UV);
+	vec3 T = (px1 * uv2.y - px2 * uv1.y) * sign(uv1.x * uv2.y - uv2.x * uv1.y);
+	T = normalize(T - N * dot(T, N) + vec3(1e-7, 0.0, 0.0));
 	vec3 B = cross(N, T);
 	vec2 t = (b.rg * 2.0 - 1.0) * 1.25;
 	// 近看才有的针脚、斜纹：高低差求导数当法线

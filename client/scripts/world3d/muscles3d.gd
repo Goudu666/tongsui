@@ -34,6 +34,14 @@ const SINK := 0.0030       ## 闭严时眼珠往后退多少（米）
 const REST := 0.07         ## 松着的脸嘴角也带一点点力，不是耷拉着的
 const SLIT := 0.52         ## 醒着的时候眼裂最少留几成
 
+## 日漫脸（meta 里 anime 为真）：虹膜是贴着脸的一片，转过十二度就顶到眼角
+const FLAT_YAW := 0.20
+const FLAT_PITCH := 0.13
+const FLAP := 1.0 / 12.0   ## 嘴形停多久换一次（秒）：日本动画的口型一拍二，十二分之一秒一张，不是连着滑的
+
+var flat := false          ## 是不是日漫脸
+var _flap_t := 0.0
+var _said := Vector3.ZERO  ## 这一格嘴形：张多大、圆几分、尖几分
 var shapes: Array = []     ## [网格, {形态键名: 序号}]
 var lid: Dictionary = LID  ## 这张脸的眼皮账
 var turn := 1.0           ## 眼珠转角打几折
@@ -72,10 +80,13 @@ static func find(meshes: Array, seed_ := 0, meta := {}) -> RefCounted:
 		return null
 	var m: RefCounted = load("res://scripts/world3d/muscles3d.gd").new()
 	m.shapes = got
+	m.flat = bool(meta.get("anime", false))
 	m.lid = LID.merged(meta.get("lid", {}), true)
 	m.turn = clampf(EYE_R / float(meta.get("eye_r", EYE_R)), 0.5, 1.2)
 	m.grin = clampf(GRIN / float(m.lid.get("grin", GRIN)), 0.4, 1.0)
-	if m.lid.has("gap"):
+	if m.flat:
+		m.turn = 1.0
+	if m.lid.has("gap") and not m.flat:
 		# 眼裂从二十岁到八十岁只小一成，老人不是一条缝
 		var gap := float(m.lid.gap)
 		var open: float = {"middle": 0.0088, "old": 0.0078}.get(str(meta.get("stage", "")), 0.0)
@@ -156,7 +167,16 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 	_smirk = lerpf(_smirk, clampf(float(p.get("smirk", 0.0)), -1.0, 1.0), 1.0 - exp(-delta / 0.12))
 	_puff = lerpf(_puff, clampf(float(p.get("puff", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.10))
 	_happy = lerpf(_happy, clampf(float(p.get("happy", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.16))
-	_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
+	if flat:
+		_flap_t -= delta
+		if _flap_t <= 0.0:
+			_flap_t = FLAP
+			var open := clampf(float(p.get("open", 0.0)), 0.0, 1.0)
+			var rnd := clampf(float(p.get("round", 0.0)), 0.0, 1.0)
+			_said = Vector3(open, rnd, open * (1.0 - rnd) * float(sin(_t * 7.0) > 0.0))
+		_write_flat(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0))
+	else:
+		_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
 	for n: String in out:
 		var v := float(out[n]) if absf(out[n]) > (0.012 if fine else 0.05) and (fine or not n in SMALL) else 0.0
@@ -170,11 +190,15 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 
 ## 闭眼时眼珠往眼窝里缩多少米：真人眨眼眼珠也往后退一两毫米；不退的话，眼睛大的孩子一闭眼，角膜会从眼皮里顶出来
 func eye_back() -> float:
+	if flat:
+		return 0.0
 	return SINK * smoothstep(0.35, 0.9, _shut)
 
 
 ## 一只眼珠转多少（关节的旋转）。side：本人左眼 1，右眼 -1
 func eye_turn(side: float) -> Vector3:
+	if flat:
+		return Vector3(-eyes.y, eyes.x, 0.0)
 	return Vector3(-eyes.y, eyes.x - toe * side * turn, 0.0)
 
 
@@ -237,3 +261,50 @@ func _write(look: Vector2, blink: float, puff: float) -> void:
 		out["eyeLookIn" + s] = maxf(0.0, -outw)
 		out["eyeLookUp" + s] = rise
 		out["eyeLookDown" + s] = down
+
+
+## 日漫脸的写法。这种脸靠几样东西说话：眉毛的高低和斜、眼睛睁多大还是弯成一条弧、嘴是哪个符号。
+## 每样都推到头，不像真人的脸那样样样只动一点；左右故意不齐，眉毛一高一低，嘴角只挑一边
+func _write_flat(look: Vector2, blink: float) -> void:
+	var a := _au
+	eyes = Vector2(look.x * FLAT_YAW, look.y * FLAT_PITCH) + _jit * 0.35
+	_shut = blink
+	var joy := float(a.au12)
+	var sad := float(a.au15)
+	var knit := float(a.au4)
+	var hum := 0.03 * sin(_t * 0.83 + 1.7)
+	# 笑眼：整条上睫毛压下来弯成弧。它和眨眼二选一，笑眯了就不用再眨
+	var arc := smoothstep(0.45, 0.80, _happy)
+	# 难过、低头看：上眼皮垂一点，眼睛就柔下来
+	var droop := 0.16 * sad + 0.24 * maxf(0.0, -look.y)
+	var open: float = _said.x
+	var laugh := smoothstep(0.25, 0.60, joy) * smoothstep(0.22, 0.5, open)      # 张嘴笑是倒三角的大嘴，不是「啊」加上翘的嘴角
+	var pout := maxf(_puff, smoothstep(0.55, 0.95, knit) * smoothstep(0.2, 0.5, sad) * 0.8)
+	pout = maxf(pout, 0.85 * sad * (1.0 - smoothstep(0.05, 0.25, open)))       # 难过是抿成往下弯的一条短线；嘴角往下硬拉会露一排牙
+	var talk := (1.0 - laugh) * (1.0 - pout)
+	out.browInnerUp = clampf(float(a.au1) * 1.15 + 0.5 * sad - 0.4 * knit + hum, 0.0, 1.0)
+	out.jawOpen = clampf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.0, 1.0)
+	out.mouthTri = clampf(_said.z * talk * 0.9, 0.0, 1.0)
+	out.mouthFunnel = clampf(_said.y * open * 1.2 * talk, 0.0, 1.0)
+	out.mouthPucker = clampf(_said.y * (1.0 - open) * talk, 0.0, 1.0)
+	out.mouthGrin = clampf(laugh * (0.55 + 0.45 * open), 0.0, 1.0)
+	out.mouthHe = pout
+	out.mouthLeft = 0.45 * maxf(0.0, _smirk) * (1.0 - laugh)
+	out.mouthRight = 0.45 * maxf(0.0, -_smirk) * (1.0 - laugh)
+	out.mouthSmirkLeft = maxf(0.0, _smirk) * (1.0 - laugh) * (1.0 - pout)
+	for i in 2:
+		var s: String = SIDES[i]
+		var side := 1.0 if i == 0 else -1.0
+		var g := 1.0 + 1.5 * _lean * side
+		var cross := maxf(0.0, -_smirk * side)                                   # 嘴挑左边，眉抬右边
+		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
+		out["browDown" + s] = clampf(knit * (1.0 + 0.8 * _lean * side) + 0.30 * float(a.au7) + 0.25 * maxf(0.0, _smirk * side), 0.0, 1.0)
+		var tight := clampf(float(a.au7) * 0.8 + 0.35 * float(a.au6), 0.0, 1.0) * (1.0 - blink)
+		out["eyeHappy" + s] = arc
+		out["eyeBlink" + s] = maxf(blink, droop * (1.0 - blink)) * (1.0 - arc)
+		out["eyeSquint" + s] = tight * (1.0 - arc)
+		out["eyeWide" + s] = clampf(float(a.au5) + 0.25 * float(a.au2) * (1.0 - joy), 0.0, 1.0) * (1.0 - blink) * (1.0 - arc)
+		out["cheekSquint" + s] = float(a.au6) * 0.7 * (1.0 - arc) * (1.0 - blink)
+		var corner := joy * g * (1.0 - 0.65 * laugh)
+		out["mouthSmile" + s] = clampf(corner + 0.5 * maxf(0.0, -_smirk) * float(side < 0.0) + 0.05, 0.0, 1.0) * (1.0 - pout)
+		out["mouthFrown" + s] = clampf(sad * g, 0.0, 1.0) * (1.0 - pout)

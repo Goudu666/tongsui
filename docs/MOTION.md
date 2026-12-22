@@ -67,6 +67,13 @@
 | 嘴角有黑点从脸上戳出来 | 口腔（mouth bag）穿模 | 口腔单独一个着色器 `human_mouth.gdshader`，沿视线往后让一厘米，不打光，越侧越黑 |
 | 五官同时到位 | 先后（timing） | 眉眼快，嘴角慢半拍；收比放慢 |
 
+### 头发
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 低头时头发跟着脑袋一起歪，像头盔 | 重力、二级运动（secondary motion） | `hair3d.gd` 算头发该往哪垂，离根越远弯得越多；往头和脖子里钻的那一份挡掉大半 |
+| 停步、转头时头发和头同时停 | 跟随、重叠动作（follow through、overlapping action） | 近根和发梢各一根阻尼弹簧，发梢软，晚半拍，荡两三下才停 |
+
 ## 半写实底模怎么接
 
 底模是 MakeHuman 的人体（CC0），`json` 里写着 `human`。它和旧模型的骨架名字一样，多了眼球和五根手指，但绑定姿势里胳膊、腿是斜着垂的，旧模型是笔直垂的。
@@ -93,7 +100,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
   --scene=street --shots=shots.json --film=15 --out=/tmp/v
 ```
 
-测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_world3d`。
+测试：`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 

@@ -829,7 +829,7 @@ func _sync_folks() -> void:
 			var lk := _folk_look(n, kind)
 			var st := str(lk.stage)
 			f.build("folk", st, lk)
-			f.set_meta("work", "busy")
+			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
@@ -914,6 +914,16 @@ const FOLK_KIND := {
 	"stroller": "granny", "kite_old": "grandpa", "guard": "worker", "teacher": "woman", "grandparents": "grandpa", "landlord": "aunt", "neighbor_rent": "man",
 	"yam": "aunt", "photog": "man", "runner": "man", "shell_seller": "aunt", "lifeguard": "uncle", "angler": "grandpa", "inn_clerk": "woman",
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
+}
+## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
+const FOLK_WORK := {
+	"piano_teacher": "talk", "bath_uncle": "carry", "site_worker": "carry", "greeter": "flyer", "clerk": "read", "guard_office": "gaze",
+	"dorm_ayi": "knit", "stall_owner": "cook", "coworker": "type", "postal": "write", "er_nainai": "fan", "coal": "carry", "junk": "call", "silou": "read",
+	"nurse": "write", "porter": "carry", "queue_old": "gaze", "soy_seller": "cook", "veg_seller": "call", "wholesale_boss": "talk", "scrap_buyer": "carry",
+	"shed_ayi": "knit", "stationery": "read", "dean": "gaze", "property": "sweep", "next_door": "talk", "dog_walker": "gaze", "conductor": "conduct", "writer": "brush",
+	"stroller": "gaze", "kite_old": "kite", "guard": "read", "teacher": "chalk", "grandparents": "gaze", "landlord": "fan", "neighbor_rent": "eat",
+	"yam": "call", "photog": "camera", "runner": "exercise", "shell_seller": "call", "lifeguard": "gaze", "angler": "fish", "inn_clerk": "sweep",
+	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

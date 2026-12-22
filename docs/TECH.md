@@ -100,7 +100,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `lifeline_create {name}` | 青 | 新建人生线，返回 6 位配对码 |
 | `lifeline_join {code, name}` | 梅 | 输入配对码加入，同时为两人各投一次胎 |
 | `lifeline_open {lifelineId, protocol}` | 任意一方 | 返回正在运行的房间 id，没有就从存档拉起（两人同时打开也只会有一个房间）。回复里带服务器的 `protocol` 和内容指纹 `content` |
-| `lifeline_list` | 任意 | 我参与的人生线：两人名字、是否已配对、阶段、第几世、走到哪一天（大厅的「继续」） |
+| `lifeline_list` | 任意 | 我参与的人生线：两人名字、是否已配对、阶段、第几世、走到哪一天（大厅的「接着过」） |
 | `lifeline_past {lifelineId, life}` | 任意一方 | 住户本：这条人生线上走完的某一世。只给挑过的那几样（结局、两个人的小传、回忆、留下的东西、街坊记住的事），不给长卷和随机数（[LEGACY.md](LEGACY.md) 第十一节） |
 | `content_get {offset}` | 任意 | 分块取服务器这一版的剧情内容：`{version, total, offset, chunk, done}` |
 | `server_info` | 任意 | `{protocol, minClientProtocol, content, lifeVersion, events}`，部署后自检用 |

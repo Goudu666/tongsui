@@ -37,7 +37,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"terrazzo": [6, "#b9b1a1", "#000000", Vector2.ONE, 0.55, 0.3, 0.25, 0.07, 0.0],
 		"wall_white": [6, "#e6dfcf", "#000000", Vector2.ONE, 0.92, 0.4, 0.35, 0.05, 0.0],
 		"board": [6, "#2b3a33", "#000000", Vector2.ONE, 0.9, 0.25, 0.25, 0.08, 0.0],
-		"cinder": [6, "#5d514b", "#000000", Vector2.ONE, 0.98, 1.5, 0.0, 0.2, 0.0],
+		"cinder": [6, "#8c5a48", "#000000", Vector2.ONE, 0.98, 1.5, 0.0, 0.2, 0.0],
 		"track_red": [6, "#a3483b", "#000000", Vector2.ONE, 0.9, 0.7, 0.0, 0.06, 0.0],
 		"dirt": [6, "#a08e72", "#000000", Vector2.ONE, 0.96, 1.1, 0.1, 0.16, 0.0],
 		"soil": [6, "#5a4636", "#000000", Vector2.ONE, 0.98, 1.4, 0.0, 0.18, 0.0],

@@ -50,6 +50,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_forklift()
 	_dynamic_parts()
 	set_look(look)
+	_props_in(["winter"], [["coal_stack", Vector3(4.6, 0, -1.0), 0.0, 0.95], ["snow_bank", Vector3(26.4, 0, -1.0)]])
 	set_season(season)
 
 

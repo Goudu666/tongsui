@@ -44,7 +44,49 @@ def nearest(p, v, t):
     return q, f, b
 
 
-def make(name, out, wear=None, size=2048):
+def shaded(f, on, J):
+    """脖子上哪儿在下巴的影子里：朝前上方看，被头挡住几成。"""
+    import bpy  # noqa: F401
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons(f.v.tolist(), f.t.tolist())
+    rays = [Vector(d).normalized() for d in ((0, .75, .66), (.25, .75, .6), (-.25, .75, .6), (0, .6, .8), (0, .9, .44))]
+    a = np.zeros(len(f.v))
+    a[on] = np.array([sum(tree.ray_cast(Vector(f.v[i] + f.n[i] * .002), r, .2)[0] is not None for r in rays) / len(rays) for i in on])
+    e = np.concatenate([f.t[:, [0, 1]], f.t[:, [1, 2]], f.t[:, [2, 0]]])
+    e = np.concatenate([e, e[:, ::-1]])
+    w = np.unique((f.v * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)
+    for _ in range(14):                               # 一格格算出来的是碎的，抹匀了影子的边才是一条弧
+        s, c = np.zeros(len(a)), np.zeros(len(a))
+        np.add.at(s, e[:, 0], a[e[:, 1]]), np.add.at(c, e[:, 0], 1)
+        a = np.where(f.tag == 3, (a + s / np.maximum(c, 1)) / 2, a)
+        m = np.zeros(w.max() + 1)                     # 贴图接缝两边是同一个点
+        np.maximum.at(m, w, a)
+        a = m[w]
+    return a[on]
+
+
+def strands(path, at, s, girl):
+    """头发网格（hair_*.npz 的格式）放到头上：贴图坐标换成（横过一束 -1..1，顺着 0 根 1 梢）。"""
+    d = np.load(path)
+    v, n, uv, st = d["v"].astype(float), d["n"].astype(float), d["uv"].astype(float), d["strand"]
+    v = (v - d["head"]) * s
+    out, tone = np.zeros_like(uv), np.zeros(len(v))
+    rng = np.random.default_rng(4)
+    for i in range(st.max() + 1):
+        q = st == i
+        for k in 0, 1:
+            a = uv[q, k]
+            out[q, k] = (a - a.min()) / max(np.ptp(a), 1e-6)
+        if np.corrcoef(out[q, 1], v[q, 1])[0, 1] > 0:   # 梢在下
+            out[q, 1] = 1 - out[q, 1]
+        tone[q] = rng.uniform()
+    out[:, 0] = out[:, 0] * 2 - 1
+    halo = (v[:, 1] - .150 * s / .98) / .11 + .35 * (1 - out[:, 1]) * 0
+    return v + at, n, out, np.stack([tone, halo], 1), d["t"]
+
+
+def make(name, out, wear=None, size=2048, hair=None):
     t0 = time.time()
     c = cast.CAST[name]
     # ---- 身子 ----
@@ -61,7 +103,11 @@ def make(name, out, wear=None, size=2048):
     parts, at, names = head.load(c["base"])
     face = head.Face(parts, c["face"])
     at["eye_x"], at["mouth_y"] = face.eye[0], face.mouth[1]
-    keys = head.keys(parts, names, at)
+    lips = head.shut(parts["face"])
+    keys = head.keys(parts, names, at, c["base"])
+    for u, k_ in c.get("rest", {}).items():           # 平常的嘴角：带一点笑，两边不一样高
+        for n, q in parts.items():
+            q.v = q.v + keys[u][n] * k_
     order = list(keys)
     for n, q in parts.items():
         q.m = np.stack([keys[u][n] for u in order])
@@ -85,11 +131,12 @@ def make(name, out, wear=None, size=2048):
     chin = f.v[f.tag == 0][:, 1].min()
     # 脖子往下贴到身子上：离底边越近越贴，最后一圈就躺在身子的皮里
     on = np.where(f.tag == 3)[0]
-    ed = np.sort(np.concatenate([f.t[:, [0, 1]], f.t[:, [1, 2]], f.t[:, [2, 0]]]), 1)
+    ww = np.unique((f.v * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)   # 贴图接缝两边是同一个点，不算底边
+    ed = np.sort(np.concatenate([ww[f.t[:, [0, 1]]], ww[f.t[:, [1, 2]]], ww[f.t[:, [2, 0]]]]), 1)
     ed, cnt = np.unique(ed, axis=0, return_counts=True)
-    hem = np.unique(ed[cnt == 1])
+    hem = np.where(np.isin(ww, ed[cnt == 1]))[0]
     hem = hem[(f.tag[hem] == 3)]
-    hem = hem[np.linalg.norm(f.v[hem][:, None] - f.v[f.tag != 3][None], axis=2).min(1) > 1e-4]   # 和下巴、后脑相接的那圈不算
+    hem = hem[np.linalg.norm(f.v[hem][:, None] - f.v[f.tag != 3][None], axis=2).min(1) > .002]   # 和下巴、后脑相接的那圈不算
     from scipy.spatial import cKDTree
     d = cKDTree(f.v[hem]).query(f.v[on])[0]
     q, tri, bary = nearest(f.v[on], bp, bt)
@@ -97,7 +144,14 @@ def make(name, out, wear=None, size=2048):
     nn = (bn[bt[tri]] * bary[:, :, None]).sum(1)
     f.v[on] += (q + nn * (.0004 - .0012 * (d < 1e-6))[:, None] - f.v[on]) * g[:, None]
     f.n[on] = f.n[on] * (1 - g[:, None]) + nn * g[:, None]
+    # 脖子的明暗按圆柱算：真脖子的筋一条条切出来的影子是碎的
+    ax_ = np.interp(f.v[on, 1], [cut, chin], [(band[:, 2].min() + band[:, 2].max()) / 2, (band[:, 2].min() + band[:, 2].max()) / 2 + .006])
+    tube = np.stack([f.v[on, 0], np.full(len(on), .004), f.v[on, 2] - ax_], 1)
+    tube /= np.linalg.norm(tube, axis=1, keepdims=True)
+    e_ = soft(0, .02, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])[:, None] * (1 - g[:, None]) * .8
+    f.n[on] = f.n[on] * (1 - e_) + tube * e_
     f.n /= np.linalg.norm(f.n, axis=1, keepdims=True)
+    print(name, '底边', len(hem), f.v[hem].min(0).round(3), f.v[hem].max(0).round(3))
     # 身子的脖子被头这边盖住的一截去掉：绕着脖子一圈，比底边高出六毫米的都算
     mid = f.v[hem].mean(0)
     ang = lambda p: np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2])
@@ -121,8 +175,8 @@ def make(name, out, wear=None, size=2048):
     # ---- 蒙皮 ----
     ih, ik = body.ORDER.index("head"), body.ORDER.index("neck")
     W = np.zeros((len(f.v), len(body.ORDER)))
-    r = soft(J["neck"][1] + .030, chin + .012, f.v[:, 1])
-    r[f.tag != 3] = np.maximum(r[f.tag != 3], soft(chin - .01, chin + .02, f.v[f.tag != 3, 1]))
+    r = np.ones(len(f.v))                             # 下巴底下跟着头走，往下五厘米慢慢交给脖子：低头时不折、不穿
+    r[on] = 1 - soft(.002, .052, cKDTree(f.v[f.tag != 3]).query(f.v[on])[0])
     W[:, ih], W[:, ik] = r, 1 - r
     wb = (bw[S.t[tri]] * bary[:, :, None]).sum(1)
     W[on] = W[on] * (1 - g[:, None]) + wb * g[:, None]
@@ -142,7 +196,10 @@ def make(name, out, wear=None, size=2048):
         W = np.zeros((n, len(body.ORDER)))
         W[:, [body.ORDER.index(x) for x in b]] = 1
         return W
-    pack = draw.paint(name, c, parts, dict(s=s, move=move, chin=chin, eye=face.eye * s + move, order=order), out, size)
+    H = strands(hair, J["head"], s, 0) if hair else None
+    pack = draw.paint(name, c, parts, dict(hair=(H[0], H[4]) if H else None, s=s, move=move, chin=chin, eye=face.eye * s + move, lips=lips, order=order), out, size)
+    f.uv[f.tag > 1] = 0
+    f.uv[on, 0] = shaded(f, on, J)
     add("head", f, W, pack["head_uv2"], pack.get("head_col"))
     e = parts["iris"]
     We = rigid(len(e.v), "eye_l")
@@ -153,6 +210,9 @@ def make(name, out, wear=None, size=2048):
         add(n, parts[n], rigid(len(parts[n].v), "head"), pack.get(n + "_uv2"))
     j, x = human.top4(bw[use])
     meshes.append(("skin", dict(v=bp[use], n=bn[use], t=bt, uv=np.zeros((len(use), 2)), uv2=np.zeros((len(use), 2)), j=j, w=x)))
+    if H:
+        j, x = human.top4(rigid(len(H[0]), "head"))
+        meshes.append(("locks", dict(v=H[0], n=H[1], uv=H[2], uv2=H[3], t=H[4], j=j, w=x)))
     bones = []
     for n in body.ORDER:
         X = np.eye(4)
@@ -176,7 +236,7 @@ def make(name, out, wear=None, size=2048):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    opt = {"--out": OUT, "--wear": "", "--size": "2048"}
+    opt = {"--out": OUT, "--wear": "", "--size": "2048", "--hair": ""}
     for q in list(opt):
         if q in args:
             i = args.index(q)
@@ -184,4 +244,4 @@ if __name__ == "__main__":
             del args[i:i + 2]
     os.makedirs(opt["--out"], exist_ok=True)
     for nm in args or list(cast.CAST):
-        make(nm, opt["--out"], opt["--wear"], int(opt["--size"]))
+        make(nm, opt["--out"], opt["--wear"], int(opt["--size"]), os.path.join(opt["--hair"], "hair_%s.npz" % cast.CAST[nm]["locks"]) if opt["--hair"] else None)

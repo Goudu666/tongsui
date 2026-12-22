@@ -49,6 +49,26 @@ class Mesh:
         return Mesh(v, n, s.uv, s.t, np.stack([f(s.v + d) - v for d in s.m]) if len(s.m) else s.m, s.tag)
 
 
+def shut(f):
+    """底模的嘴闭着也留一条毫米宽的缝，从缝里看得见牙：把上下两排边捏到一条线上。返回口裂这一圈点（同一个 x 只留一个），从右嘴角到左嘴角。"""
+    t = f.weld[f.t]                                   # 按焊好的点找洞，贴图接缝不算边
+    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
+    e, c = np.unique(e, axis=0, return_counts=True)
+    p = np.zeros((f.weld.max() + 1, 3))
+    p[f.weld] = f.v
+    r = np.unique(e[c == 1])
+    r = r[(np.abs(p[r, 0]) < .035) & (p[r, 2] > p[:, 2].max() - .035) & (np.abs(p[r, 1] - np.median(p[r][np.abs(p[r, 0]) < .012][:, 1])) < .006)]
+    r = r[np.argsort(p[r, 0])]
+    out, i = [], 0
+    while i < len(r):
+        q = [k for k in r[i:] if p[k, 0] - p[r[i], 0] < 4e-4]
+        m = np.isin(f.weld, q)
+        f.v[m, 1:] = p[q][:, 1:].mean(0)
+        out.append(np.where(m)[0][0])
+        i += len(q)
+    return np.array(out)
+
+
 def load(kind):
     d = np.load(os.path.join(HERE, "head_%s.npz" % kind))
     get = lambda n: [d[n + q].astype(float) if q != "_t" else d[n + q] for q in ("_v", "_n", "_uv", "_t")]
@@ -125,6 +145,12 @@ class Face:
         p[:, 0] += sg * d[:, 0] * g
         p[:, 1] += d[:, 1] * g
         p[:, 2] += c.get("eye_z", 0) * mm * g - np.maximum(e[:, 0], 0) * c.get("wrap", 0) * g
+        # 耳：底模的耳朵又大又招风，收小贴住
+        if c.get("ear"):
+            e = c["ear"]
+            r = soft(.080, .090, x0) * (1 - soft(.0, .012, p[:, 2] - s.nose[2] + .115))
+            p[:, 0] += sg * (np.minimum(x0, .086) + np.maximum(x0 - .086, 0) * e - x0) * r
+            p[:, 1] += (y0 - s.eye[1] + .012) * (.5 + .5 * e - 1) * r
         # 眉
         b = np.exp(-((y0 - s.eye[1] - .038) / .010) ** 2) * front
         p[:, 1] += (c.get("brow_y", 0) * mm + np.tan(np.radians(c.get("brow_tilt", 0))) * (x0 - s.eye[0])) * b
@@ -141,7 +167,7 @@ class Face:
 
 # ---- 形变键：底模的喜怒哀惊、眨眼、AIUEO，拆成左右，换成 ARKit 的名字 ----
 
-def keys(parts, names, at):
+def keys(parts, names, at, kind):
     ix = {n: i for i, n in enumerate(names)}
     left = {n: soft(-.004, .004, q.v[:, 0])[:, None] for n, q in parts.items()}
 
@@ -158,7 +184,7 @@ def keys(parts, names, at):
     K = {}
     eye_y = parts["white"].v[:, 1].mean()
     low = lambda v: 1 - soft(eye_y - .006, eye_y + .002, v[:, 1])
-    far = lambda v: soft(at["eye_x"] - .012, at["eye_x"] + .012, np.abs(v[:, 0]))
+    far = lambda v: .65 * soft(at["eye_x"] - .030, at["eye_x"] + .030, np.abs(v[:, 0]))
     ups = lambda v: soft(-.0002, .0006, v[:, 1] - at["mouth_y"])
     for s, q, l in (1, "Left", "L"), (-1, "Right", "R"):
         K["eyeBlink" + q] = mix({"EYE_Close_" + l: 1})
@@ -169,7 +195,7 @@ def keys(parts, names, at):
         K["browDown" + q] = mix({"BRW_Angry": 1}, s)
         K["browOuterUp" + q] = mix({"BRW_Surprised": 1}, s, far)
         K["mouthSmile" + q] = mix({"MTH_Fun": 1}, s)
-        K["mouthFrown" + q] = mix({"MTH_Angry": 1}, s)
+        K["mouthFrown" + q] = mix({"MTH_Sorrow": .8} if kind == "boy" else {"MTH_Angry": 1}, s)
         K["mouthUpperUp" + q] = mix({"MTH_I": .5}, s, ups)
         K["mouthLowerDown" + q] = mix({"MTH_I": .5}, s, lambda v: 1 - ups(v))
         K["mouthStretch" + q] = mix({"MTH_I": .5}, s)

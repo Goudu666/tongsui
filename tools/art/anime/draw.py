@@ -13,7 +13,9 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../human"))
+sys.path.insert(0, HERE)
 from paint import raster  # noqa: E402
+import ink  # noqa: E402
 
 
 def rgb(h):
@@ -66,21 +68,31 @@ def paint(name, c, parts, g, out, size):
     tip = v0[np.argmax(v0[:, 2])]
     n = np.exp(-((x / (9 * mm)) ** 2 + ((y - tip[1]) / (9 * mm)) ** 2)) * fr
     col = lay(col, rgb("#EFA294"), n * .28)
-    # 嘴：口裂在脸的那圈边上
-    ed = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
-    ed, cnt = np.unique(ed, axis=0, return_counts=True)
-    rim = np.unique(ed[cnt == 1])
-    m = f.v[rim]
-    m = m[(np.abs(m[:, 0]) < 35 * mm) & (m[:, 1] < tip[1] - 8 * mm) & (m[:, 1] > g["chin"] + 12 * mm) & (m[:, 2] > tip[2] - 40 * mm)]
-    my, mw = m[:, 1].mean(), np.abs(m[:, 0]).max()
+    # 嘴
+    m = f.v[g["lips"]]
+    m = m[np.argsort(m[:, 0])]
+    mw = np.abs(m[:, 0]).max()
+    my = np.interp(x, m[:, 0], m[:, 1])               # 口裂这条线在每个 x 上多高（带着平常那点笑）
     u = np.clip(ax / mw, 0, 1.3)
-    low = np.exp(-(((y - my + 4.2 * mm) / (3.6 * mm)) ** 2)) * soft(1.0, .45, u)
-    up = np.exp(-(((y - my - 1.8 * mm) / (1.9 * mm)) ** 2)) * soft(1.05, .5, u)
-    k = 1 if c["base"] == "girl" else .45
-    col = lay(col, lip, (low * .55 + up * .50) * k * fr)
-    ln = np.exp(-((y - my) / ((.55 + .35 * soft(.75, 1.0, u)) * mm)) ** 2) * (u < 1.08)
-    col = lay(col, deep * .42, ln * .85 * fr)
-    col = lay(col, deep, np.exp(-(((x / (7 * mm)) ** 2) + ((y - my + 9.5 * mm) / (1.6 * mm)) ** 2)) * .32 * fr)     # 下唇底下一小道
+    dy = (y - my) / mm
+    girl = c["base"] == "girl"
+    k = 1 if girl else .40
+    # 上唇一线深、下唇一团亮：上唇薄、有丘比特弓，下唇厚，往两头收没
+    peak = 2.5 - .8 * np.exp(-(u / .16) ** 2) - 1.9 * u ** 1.6
+    up = soft(peak + .7, peak - .5, dy) * soft(-.3, .2, dy) * soft(1.0, .82, u)
+    belly = 4.6 * np.sqrt(np.clip(1 - (u / .84) ** 2, 0, 1))
+    low = soft(-belly - .9, -belly + 1.0, dy) * soft(.2, -.4, dy) * soft(.90, .60, u)
+    col = lay(col, lip * .93, up * .95 * k * fr)
+    col = lay(col, lip * .72 + skin * .28, low * .92 * k * fr)
+    # 口裂：中间细、快到嘴角重一点、出头收尖；男的断一口气
+    w = np.interp(u, [0, .12, .45, .82, .96, 1.0], [.62, .50, .42, .72, .50, .0] if girl else [.62, .55, .60, .85, .60, .0])
+    ln = soft(w + .28, w - .12, np.abs(dy)) * (u < 1.0)
+    col = lay(col, deep * np.array([.40, .26, .28]), ln * fr)
+    col = lay(col, deep, np.exp(-((ax - mw - .8 * mm) / (1.5 * mm)) ** 2 - (dy / 1.5) ** 2) * .38 * fr)          # 嘴角窝
+    col = lay(col, deep, np.exp(-(((x / ((6.5 if girl else 8) * mm)) ** 2) + ((dy + (8.2 if girl else 8.8)) / 1.4) ** 2)) * .42 * fr)
+    if c.get("mole"):
+        d = np.hypot(x - c["mole"][0] * mm, y - ec[1] - c["mole"][1] * mm) / mm
+        col = lay(col, rgb("#5A2E2C"), soft(1.35, .85, d) * fr)
     # 耳朵里
     if ear.any():
         e0 = f.v[f.tag == 1]
@@ -92,8 +104,10 @@ def paint(name, c, parts, g, out, size):
     bias = np.zeros((size, size))
     # 光从人的左手（+x）来：鼻子右边落一小块三角影，左边是亮的
     s, h = -x / mm, (y - tip[1]) / mm
-    tri = soft(0, 1.2, s) * soft(9.5 - .42 * np.maximum(h + 3, 0), 7.5 - .42 * np.maximum(h + 3, 0), s) * soft(-6.5, -4.5, h) * soft(20, 10, h)
-    bias -= tri * .55 * fr
+    tall, wide = (9, 6.2) if girl else (15, 7.0)
+    edge = wide * np.clip(1 - np.clip((h + 3.0) / tall, 0, 1) ** 1.25, 0, 1)
+    tri = soft(-.4, .8, s) * soft(edge + .7, edge - .7, s) * soft(-6.0, -4.2, h) * (h < tall - 3)
+    bias -= tri * .5 * fr
     # 远眼底下那块三角亮（伦勃朗光）
     bias += np.exp(-(((-x - ec[0] + 3 * mm) / (13 * mm)) ** 2 + ((y - ec[1] + 24 * mm) / (11 * mm)) ** 2)) * .20 * fr
     bias -= np.exp(-(((-x - ec[0]) / (24 * mm)) ** 2 + ((y - ec[1] - 6 * mm) / (11 * mm)) ** 2)) * .10 * fr
@@ -101,12 +115,23 @@ def paint(name, c, parts, g, out, size):
     fixed -= .8 * np.exp(-(((x / (4.6 * mm)) ** 2) + ((y - tip[1] + 5.4 * mm) / (1.5 * mm)) ** 2) ** 2) * fr         # 鼻底
     if ear.any():
         fixed -= w * .75
+    if g.get("hair"):
+        fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm)
     shine = np.exp(-(((x - .6 * mm) / (1.5 * mm)) ** 2 + ((y - tip[1] - 1.6 * mm) / (2.0 * mm)) ** 2)) * fr
     shine += .55 * np.exp(-((x - .5 * mm) / (1.1 * mm)) ** 2) * soft(8 * mm, 14 * mm, y - tip[1]) * soft(32 * mm, 20 * mm, y - tip[1]) * fr
-    shine += .9 * np.exp(-(((x / (4.0 * mm)) ** 2) + ((y - my + 3.6 * mm) / (1.0 * mm)) ** 2)) * k * fr
-    save(np.stack([bias * .5 + .5, fixed, shine], -1), os.path.join(out, name + "_mask.png"))
+    shine += .8 * np.exp(-((((x + 1.0 * mm) / (3.2 * mm)) ** 2) + ((dy + 2.7) / .75) ** 2) ** 1.5) * k * fr
+    # 脸红：两颊到鼻梁横着一条，上头几道斜短线（A：0 到半是底，半往上是线）
+    band = np.exp(-(((ax - ec[0] - 2 * mm) / (20 * mm)) ** 2 + ((y - ec[1] + 23 * mm) / (8.5 * mm)) ** 2)) + .55 * np.exp(-((x / (24 * mm)) ** 2 + ((y - ec[1] + 20 * mm) / (5 * mm)) ** 2))
+    hatch = np.zeros_like(x)
+    for q in range(5):
+        cx = ec[0] + (q - 2) * 5.0 * mm
+        t_, l_ = seg(ax / mm, y / mm, ((cx - 1.6 * mm) / mm, (ec[1] - 27.5 * mm) / mm), ((cx + 1.6 * mm) / mm, (ec[1] - 20 * mm + abs(q - 2) * -.8 * mm) / mm))[::1]
+        hatch = np.maximum(hatch, soft(.55, .25, t_ - .35 * np.sin(np.pi * l_)))
+    red = np.where(hatch > .02, .5 + .5 * hatch, np.clip(band, 0, 1) * .49) * fr
+    save(np.stack([bias * .5 + .5, fixed, shine, red], -1), os.path.join(out, name + "_mask.png"))
     # ---- 眼 ----
     iris(c).save(os.path.join(out, name + "_iris.png"))
+    ink.draw(c["ink"], os.path.join(out, name + "_ink.png"))
     i = parts["iris"]
     uv2 = np.zeros((len(i.v), 2))
     for sg in 1, -1:
@@ -118,8 +143,27 @@ def paint(name, c, parts, g, out, size):
     for n in "white", "line", "lash", "brow":
         v = parts[n].v
         r[n + "_uv2"] = np.stack([(np.abs(v[:, 0]) - ec[0]) / ew, (v[:, 1] - ec[1]) / eh], 1)
-    r["look"] = dict(base=c["base"], skin=c["skin"], hair=c["hair"], lip=c["lip"])
+    r["look"] = dict(brow=c["brow"], skin=c["skin"], hair=c["hair"], lip=c["lip"])
     return r
+
+
+def fringe(P, N, hit, hair, mm, n=512):
+    """刘海落在脸上的影：从每个点朝前上方打几根射线，碰上头发就在影里。先在小图上算，放大再把边收利落。"""
+    import bpy  # noqa: F401
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    v, t = hair
+    tree = BVHTree.FromPolygons(v.tolist(), t.tolist())
+    k = P.shape[0] // n
+    p, nn, h = P[k // 2::k, k // 2::k], N[k // 2::k, k // 2::k], hit[k // 2::k, k // 2::k]
+    out = np.zeros((n, n), np.float32)
+    rays = [Vector(d).normalized() for d in ((0, .62, .78), (.05, .57, .80), (-.05, .57, .80), (0, .52, .84))]
+    top = P[hit][:, 2].max()
+    for i, j in zip(*np.where(h & (p[..., 2] > top - 95 * mm))):
+        o = Vector(p[i, j] + nn[i, j] * .0012)
+        out[i, j] = sum(tree.ray_cast(o, r, .06)[0] is not None for r in rays) / len(rays)
+    big = ndimage.zoom(ndimage.gaussian_filter(out, 1.1), k, order=1)
+    return soft(.38, .62, big)
 
 
 def iris(c, n=768):
@@ -148,5 +192,10 @@ def iris(c, n=768):
     col += b * .45 * halo[..., None]
     # 上半压一层睫毛影
     col *= (1 - .52 * soft(.05, .62, y + .10 * x * x))[..., None]
+    # 上半映着一弯天光，下半几道放射的碎亮
+    sky = np.exp(-((r - .70) / .10) ** 2) * soft(.10, .55, y) * soft(1.0, .3, np.abs(x + .1) / .75)
+    col += (np.array([.30, .34, .46]) * sky[..., None]) * .55
+    ray = np.clip(wave(f1[::2], th) * 1.6 - .35, 0, 1) * soft(.42, .60, r) * soft(.92, .78, r) * soft(-.05, -.45, y)
+    col += (d - col) * (ray * .75)[..., None]
     al = soft(1.0, .965, r)
     return Image.fromarray((np.clip(np.dstack([col, al]), 0, 1) * 255 + .5).astype(np.uint8))

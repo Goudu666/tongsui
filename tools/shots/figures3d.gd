@@ -97,8 +97,9 @@ func _run() -> void:
 			f.animate(float(opt.t) / 20.0)
 		if turn:
 			f.rotation.y = -f._yaw + [0.35, 1.45, PI, -1.2][i]
-		elif opt.yaw != "":
-			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw))
+		elif opt.yaw != "":  # 一个数是大家都转这么多；几个数用逗号隔开，一人一个
+			var ys := str(opt.yaw).split(",")
+			f.rotation.y = -f._yaw + deg_to_rad(float(ys[mini(i, ys.size() - 1)]))
 		f.animate(0.0001)
 		figs.append(f)
 	var cam := Camera3D.new()

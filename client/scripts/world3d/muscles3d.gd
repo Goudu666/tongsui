@@ -160,7 +160,7 @@ func eye_turn(side: float) -> Vector3:
 func _write(look: Vector2, blink: float, puff: float) -> void:
 	var a := _au
 	eyes = (Vector2(look.x * EYE_YAW, look.y * EYE_PITCH) + _jit) * turn
-	var down := maxf(0.0, -look.y) * 0.8      # 上眼皮跟到八成：眼珠转下去了，还看得见眼神
+	var down := maxf(0.0, -look.y) * 0.62     # 上眼皮跟到六成：眼珠转下去了，还看得见眼神
 	var rise := maxf(0.0, look.y)
 	# 松着的脸也不是死的：眉头、嘴角各有一点慢慢的紧和松
 	var hum := 0.022 * sin(_t * 0.83 + 1.7) + 0.016 * sin(_t * 1.91)

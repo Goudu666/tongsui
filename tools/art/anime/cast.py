@@ -86,26 +86,26 @@ for _s, _a in STAGES.items():
 
 # 街坊：借主角那一档岁数的脸，换脸型、肤色、眉眼。画得比主角省：眼睛小一圈、颜色是平常的深棕，不抢主角的戏
 FOLK = {
-    "man": ("qing", "middle", dict(tall=1.70, skin="#E6C09F", shade="#B87A64", hair="#26242A", lines=dict(laugh=.26, laugh_long=.6, bag=.22, frown=0), rest=dict(mouthSmileLeft=.40, mouthSmileRight=.40),
-                                   face=dict(jaw=1.04, chin=1.12, long=4.0, eye_h=.62, iris=.72, tilt=-1, nose_y=1, nose_z=.5, mouth_w=.92)), dict(brow=.95, calm=26)),
-    "worker": ("qing", "middle", dict(tall=1.70, skin="#D3A07A", shade="#9E6048", hair="#201E22", lines=dict(laugh=.42, laugh_long=.8, bag=.30, frown=.20), rest=dict(mouthSmileLeft=.50, mouthSmileRight=.50),
-                                      face=dict(cheek=1.02, jaw=1.10, chin_side=1.16, chin=1.22, long=4.5, eye_h=.58, iris=.70, tilt=0, nose_z=1.0, mouth_w=1.0)), dict(brow=1.35, calm=26)),
-    "uncle": ("qing", "old", dict(tall=1.66, skin="#DDB08E", shade="#AC705A", hair="#4A4646", brow="#3E3A3A", lines=dict(laugh=.55, laugh_long=.8, bag=.45, crow=.40, fore=.25, jowl=.25, frown=0), rest=dict(mouthSmileLeft=.55, mouthSmileRight=.55),
-                                 face=dict(cheek=1.05, jaw=1.16, chin_side=1.20, chin=1.20, long=2.5, eye_h=.55, iris=.68, tilt=-3, nose_z=1.5, mouth_w=.96)), dict(brow=1.2, calm=34)),
-    "grandpa": ("qing", "old", dict(tall=1.60, skin="#DCB496", hair="#C4C0BC", brow="#B4AFAB", rest=dict(mouthSmileLeft=.5, mouthSmileRight=.5),
-                                   face=dict(cheek=.95, jaw=.99, chin_side=1.02, chin=1.06, long=7.0, eye_h=.46, iris=.66, tilt=-5, nose_z=1.5)), dict(brow=1.5, calm=44)),
-    "woman": ("mei", "middle", dict(tall=1.60, skin="#F3D3BE", hair="#2E2224", brow="#4A3532", lines=dict(laugh=.16, laugh_long=.5, bag=.14), mole=None,
-                                   face=dict(cheek=1.03, jaw=1.02, chin_side=1.0, chin=1.0, long=1.5, eye_h=.78, iris=.80, tilt=1)), {}),
-    "aunt": ("mei", "middle", dict(tall=1.58, skin="#EBC6AA", shade="#C08672", hair="#3A2C2A", brow="#4E3B36", lines=dict(laugh=.42, laugh_long=.8, bag=.34, crow=.25), blush=.6, mole=None, rest=dict(mouthSmileLeft=.5, mouthSmileRight=.5),
-                                  face=dict(cheek=1.08, jaw=1.14, chin_side=1.15, chin=1.12, long=0, eye_h=.68, iris=.76, tilt=-1, nose_z=.5)), {}),
-    "granny": ("mei", "old", dict(tall=1.50, skin="#E6BFA3", hair="#B4AEAA", brow="#A09894", mole=None, rest=dict(mouthSmileLeft=.55, mouthSmileRight=.55),
-                                 face=dict(cheek=1.05, jaw=1.10, chin_side=1.08, chin=1.04, long=-1.0, eye_h=.52, iris=.72, tilt=-4)), {}),
-    "boy": ("qing", "childhood", dict(tall=1.15, skin="#EFC8A6", shade="#C98068", rest=dict(mouthSmileLeft=.55, mouthSmileRight=.55), face=dict(eye_h=1.02, eye_low=1.0, iris=.98, ear=.72, mouth_w=.80)), dict(calm=100)),
-    "girl": ("mei", "childhood", dict(tall=1.12, skin="#F6D6C2", hair="#2A2024", brow="#4A3532", mole=None, rest=dict(mouthSmileLeft=.5, mouthSmileRight=.5), face=dict(eye_h=.98, eye_low=1.02, iris=1.0, tilt=0)), {}),
+    "man": ("qing", "middle", dict(tall=1.70, skin="#F2D2BC", shade="#C3806E", hair="#26242A", lines=dict(laugh=.22, laugh_long=.55, bag=.18, frown=0), form=.8, lips=.6, rest=dict(mouthSmileLeft=.44, mouthSmileRight=.44),
+                                   face=dict(jaw=1.0, chin=1.04, chin_side=1.0, long=3.5, eye_h=.76, eye_low=.80, iris=.84, tilt=0, nose_y=1, nose_z=0, mouth_w=.92)), dict(brow=.92, calm=74)),
+    "worker": ("qing", "middle", dict(tall=1.70, skin="#E3B697", shade="#AE6E58", hair="#201E22", lines=dict(laugh=.34, laugh_long=.75, bag=.22), form=1.0, lips=.6, stubble=.50, rest=dict(mouthSmileLeft=.58, mouthSmileRight=.58),
+                                      face=dict(cheek=1.02, jaw=1.08, chin_side=1.12, chin=1.18, long=4.0, eye_h=.72, eye_low=.76, iris=.82, tilt=1, nose_z=.5, mouth_w=1.02)), dict(brow=1.25, calm=70)),
+    "uncle": ("qing", "old", dict(tall=1.66, skin="#EBC4A6", shade="#B97A64", hair="#4A4646", brow="#3E3A3A", lines=dict(laugh=.48, laugh_long=.8, bag=.34, crow=.40, fore=.18, jowl=.18, frown=0), form=.8, lips=.6, stubble=.34, blush=.35, rest=dict(mouthSmileLeft=.62, mouthSmileRight=.62),
+                                 face=dict(cheek=1.05, jaw=1.14, chin_side=1.18, chin=1.18, long=2.0, eye_h=.68, eye_low=.72, iris=.78, tilt=-2, nose_z=1.0, mouth_w=1.0)), dict(brow=1.10, calm=68)),
+    "grandpa": ("qing", "old", dict(tall=1.60, skin="#EBCBB2", shade="#BC8470", hair="#C4C0BC", brow="#A8A3A0", form=.9, lips=.55, stubble=.30, beard="#B8B4B0", blush=.30, lines=dict(laugh=.55, laugh_long=.9, bag=.42, crow=.45, fore=.34, jowl=.26, frown=0), rest=dict(mouthSmileLeft=.6, mouthSmileRight=.6),
+                                   face=dict(cheek=.96, jaw=.99, chin_side=1.02, chin=1.04, long=6.0, eye_h=.60, eye_low=.66, iris=.76, tilt=-4, nose_z=1.0)), dict(brow=1.45, calm=88)),
+    "woman": ("mei", "middle", dict(tall=1.60, skin="#F9DECE", hair="#2E2224", brow="#4A3532", lines=dict(laugh=.12, laugh_long=.5, bag=.10), form=.45, blush=.5, mole=None,
+                                   face=dict(cheek=1.02, jaw=1.0, chin_side=.97, chin=.96, long=1.5, eye_h=.88, eye_low=.90, iris=.90, tilt=3)), dict(lash=.8, wing=True)),
+    "aunt": ("mei", "middle", dict(tall=1.58, skin="#F3D2BA", shade="#C98C78", hair="#3A2C2A", brow="#4E3B36", lines=dict(laugh=.34, laugh_long=.75, bag=.24, crow=.25), form=.6, blush=.7, mole=None, rest=dict(mouthSmileLeft=.6, mouthSmileRight=.6),
+                                  face=dict(cheek=1.08, jaw=1.12, chin_side=1.12, chin=1.10, long=0, eye_h=.80, eye_low=.82, iris=.86, tilt=0, nose_z=.5)), {}),
+    "granny": ("mei", "old", dict(tall=1.50, skin="#F0D0BA", shade="#C48A78", hair="#B4AEAA", brow="#A09894", form=.6, blush=.6, mole=None, lines=dict(laugh=.50, laugh_long=.9, bag=.38, crow=.45, fore=.22, jowl=.22), rest=dict(mouthSmileLeft=.65, mouthSmileRight=.65),
+                                 face=dict(cheek=1.05, jaw=1.10, chin_side=1.08, chin=1.04, long=-1.0, eye_h=.64, eye_low=.70, iris=.80, tilt=-3)), {}),
+    "boy": ("qing", "childhood", dict(tall=1.15, skin="#F6D6BC", shade="#D08C74", rest=dict(mouthSmileLeft=.55, mouthSmileRight=.55), face=dict(eye_h=1.08, eye_low=1.05, iris=1.02, ear=.72, mouth_w=.80)), dict(calm=130)),
+    "girl": ("mei", "childhood", dict(tall=1.12, skin="#FBE0D0", hair="#2A2024", brow="#4A3532", mole=None, rest=dict(mouthSmileLeft=.5, mouthSmileRight=.5), face=dict(eye_h=1.02, eye_low=1.04, iris=1.02, tilt=2)), {}),
 }
 for _n, (_w, _s, _d, _p) in FOLK.items():
     _y, _a = CAST[_w + "_young"], STAGES[_s]
-    _c = deep(CAST["%s_%s" % (_w, _s)], dict(_d, iris=("#1C1210", "#6A4632", "#C99A74")))
+    _c = deep(CAST["%s_%s" % (_w, _s)], dict(_d, iris=("#180C0B", "#6B3A28", "#D08C5C")))
     _k = {**_a["pen"], **(_a["him"] if _w == "qing" else {}), "calm": _a["calm"][_w == "qing"], **_p}
     _i = pen(_y["ink"], **_k)
     _i["brow"].pop("gap", None)                       # 断眉只有小满有

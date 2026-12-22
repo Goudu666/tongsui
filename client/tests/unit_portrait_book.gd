@@ -40,9 +40,9 @@ func _test() -> void:
 		for i in Book.STAGES.size():
 			book._buttons[2 + i].pressed.emit()
 			check(stage._person.stage == Book.STAGES[i] and stage._person.role == role, "两个人各有五个年龄")
-			# 衣服和身子是同一张蒙皮网格：有皮、绑着骨架、骨架里有上身这根骨头，上身一弯衣服就跟着
+			# 衣服是一张蒙皮网格：有皮、绑着骨架、骨架里有上身这根骨头，上身一弯衣服就跟着
 			var skel: Skeleton3D = stage._person.get_node("skeleton")
-			var cloth: MeshInstance3D = skel.get_node("body")
+			var cloth: MeshInstance3D = skel.get_node("cloth")
 			var at := skel.find_bone("spine")
 			var before := skel.get_bone_global_pose(at)
 			stage._person.j.spine.rotation.x += 0.3

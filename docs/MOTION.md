@@ -187,7 +187,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1280x720
 
 ```bash
 # 一出连着的短戏，看动作和动作接得顺不顺（turn 是换个方向）：
-xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --humans --film=24 --secs=9 \
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --film=24 --secs=9 \
   --out=/tmp/v --jobs="skit@mei:young" --skit="walk:1.4,idle:1.2,turn:1,wave:1.4,idle:0.8,joy:1.5,laugh:1.8"
 ```
 

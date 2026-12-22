@@ -63,6 +63,17 @@ def paint(name, c, parts, g, out, size):
     # 颊：两团
     b = np.exp(-(((ax - ec[0] - 4 * mm) / (17 * mm)) ** 2 + ((y - ec[1] + 25 * mm) / (10 * mm)) ** 2))
     col = lay(col, rgb("#F2A296"), b * .55 * c["blush"] * fr)
+    # 大人的脸有骨头：太阳穴、颧骨底下、鼻梁两侧各沉一层，颧骨和眉弓上提一层亮。浅浅的，远看是脸有起伏，近看不脏
+    if c.get("form"):
+        q = c["form"]
+        nose = f.v[f.tag == 0][:, 1].min()            # 下巴尖
+        yy = (y - ec[1]) / (ec[1] - nose)             # 0 眼、-1 下巴尖
+        hollow = np.exp(-(((ax / mm - 47 - 16 * (yy + .55)) / 9) ** 2 + ((yy + .56) / .20) ** 2))
+        side = soft(48, 64, ax / mm) * soft(-.05, .25, yy) * .8
+        ridge = np.exp(-(((ax / mm - 9.0) / 3.4) ** 2 + ((yy + .02) / .16) ** 2)) * .75
+        col = lay(col, skin * .52 + deep * .48, np.clip(hollow + side + ridge, 0, 1) * .42 * q * fr)
+        bone = np.exp(-(((ax / mm - 40 - 10 * (yy + .3)) / 11) ** 2 + ((yy + .31) / .075) ** 2)) + .6 * np.exp(-((ax / mm / 15) ** 2 + ((yy - .42) / .16) ** 2))
+        col = lay(col, skin * .45 + .55 * np.array([1.0, .93, .86]), np.clip(bone, 0, 1) * .34 * q * fr)
     # 鼻：尖上一点血色，鼻底一笔，鼻梁一道亮
     v0 = f.v[(f.tag == 0) & (np.abs(f.v[:, 0]) < 1.5 * mm)]
     tip = v0[np.argmax(v0[:, 2])]
@@ -76,7 +87,7 @@ def paint(name, c, parts, g, out, size):
     u = np.clip(ax / mw, 0, 1.3)
     dy = (y - my) / mm
     girl = c["base"] == "girl"
-    k = 1 if girl else .40
+    k = 1 if girl else c.get("lips", .40)
     # 上唇一线深、下唇一团亮：上唇薄、有丘比特弓，下唇厚，往两头收没
     peak = 2.5 - .8 * np.exp(-(u / .16) ** 2) - 1.9 * u ** 1.6
     up = soft(peak + .7, peak - .5, dy) * soft(-.3, .2, dy) * soft(1.0, .82, u)
@@ -84,6 +95,17 @@ def paint(name, c, parts, g, out, size):
     low = soft(-belly - .9, -belly + 1.0, dy) * soft(.2, -.4, dy) * soft(.90, .60, u)
     col = lay(col, lip * .93, up * .95 * k * fr)
     col = lay(col, lip * .72 + skin * .28, low * .92 * k * fr)
+    # 胡茬：上唇、下巴、腮边一层青灰，嘴唇上没有；边是散的
+    if c.get("stubble"):
+        chin_ = f.v[f.tag == 0][:, 1].min()
+        yy = (y - my) / (my - chin_)
+        moust = np.exp(-(((ax / mm) / 21) ** 4)) * soft(2.6, 4.2, dy) * soft(tip[1] / mm - my / mm - 3.5, tip[1] / mm - my / mm - 7.0, dy)
+        jaw = soft(-.10 + .50 * soft(16, 46, ax / mm), -.75 + .60 * soft(16, 46, ax / mm), yy) * soft(70, 50, ax / mm) * soft(1.0, .1, yy)
+        rng = np.random.default_rng(5)
+        grit = ndimage.gaussian_filter(rng.random((size, size)), size / 2048)
+        grit = np.clip((grit - .5) * 5 + 1, .55, 1.45)
+        w = np.clip(np.maximum(moust * .9, jaw) * (1 - np.clip(up + low, 0, 1)) * grit, 0, 1)
+        col = lay(col, skin * .58 + rgb(c.get("beard", "#3E3A42")) * .42, w * c["stubble"] * fr)
     # 口裂：中间细、快到嘴角重一点、出头收尖；男的断一口气
     w = np.interp(u, [0, .12, .45, .82, .96, 1.0], [.62, .50, .42, .72, .50, .0] if girl else [.62, .55, .60, .85, .60, .0])
     ln = soft(w + .28, w - .12, np.abs(dy)) * (u < 1.0)

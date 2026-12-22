@@ -94,9 +94,7 @@ void fragment() {
 	int kind = weave[slot];
 	vec3 c = pal[slot];
 	vec3 N = normalize(NORMAL);
-	if (!FRONT_FACING) {
-		N = -N;
-	}
+	// 看见里子时引擎已经把法线翻过来了，别再翻一遍：翻两遍里子永远是背光的，抬胳膊时袖子里层顶出来一点就是一块黑斑
 	// 切线从屏幕上的变化率算：兼容渲染器里蒙皮以后的 TANGENT 全朝一个方向，不能用
 	vec3 px1 = dFdx(VERTEX);
 	vec3 px2 = dFdy(VERTEX);
@@ -151,6 +149,8 @@ void fragment() {
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
 	if (!FRONT_FACING && slot == 3 && laid < 0.5) { // 裙子里面、裤腿里面照不进光：坐下来从两膝中间看得见
 		ALBEDO *= 0.35;
+	} else if (!FRONT_FACING) {
+		ALBEDO *= 0.90;
 	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 6 ? 0.06 + 0.16 * silk : kind == 0 ? 0.05 : 0.0;

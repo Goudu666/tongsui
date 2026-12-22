@@ -14,14 +14,14 @@ python3 tools/art/human/make.py mei_young --out /tmp/hum          # 一个人约
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/human3d.gd -- --dir=/tmp/hum --who=mei_young --yaw=0,35
 ```
 
-**还没替换主线的人物。** 模型放在 `client/art3d/humans/`，默认不用，导出的包里也不带。想看：
+**12-23 起游戏里默认就用这副身子**（脸是日漫的那套），安装包和网页版也带着。模型放在 `client/art3d/humans/`。头一套旧人物留在仓库里，不进包：
 
 ```bash
 python3 tools/art/human/make.py --wear 头发衣服的目录     # 合好放进 client/art3d/humans/；不写名字是全部，也可以只写几个
-godot --path client -- --humans                                              # 有新模型的用新的，没有的照旧
+godot --path client -- --figures=old                                         # 切回头一套旧人物看
 ```
 
-主角五个岁数、街坊九个人都有了（没有的会自动用原来的）。要正式换上：`project.godot` 里加 `tongsui/figures/humans=true`，再把 `export_presets.cfg` 里两处 `art3d/humans/*` 去掉。
+主角五个岁数、街坊九个人都有了（没有的会自动用原来的）。要整个退回去：`project.godot` 里加 `tongsui/figures/humans=false`，再把 `export_presets.cfg` 里两个预设的 `art3d/humans` 和 `art3d/figures` 对调（`figures/skin_lut.png` 两套都要）。
 
 `human3d.gd` 常用参数：`--span=0.08`（拍多大一块，米）、`--key=mouthSmileLeft:0.7,jawOpen:0.2`（摆表情）、`--light=evening`、`--nohair`。没穿衣服的身子一律当灰人台，不拍肤色。
 

@@ -1496,6 +1496,51 @@ def phones(s, C, K):
     return out
 
 
+def glasses(b, slot="ink", wide=.0265, tall=.0195, square=3.2, wire=.0013, drop=.0035):
+    """一副眼镜：两只圆角方框、一道鼻梁、两条腿架到耳朵上。b["eye"] 是左眼眼白的（中心、半宽半高），量的是脸本身，框离脸留一条缝。"""
+    c, v = np.array(b["eye"], float), np.asarray(b["head"], float)
+    k = b["eye_w"] / .021
+    out = []
+
+    def tube(name, path, r, closed):
+        t = unit(np.gradient(path, axis=0) if not closed else np.roll(path, -1, 0) - np.roll(path, 1, 0))
+        u = unit(np.cross(t, [0.02, 1, .03])) if abs(t[:, 1]).max() < .8 else unit(np.cross(t, [0, .05, 1.0]))
+        w = np.cross(t, u)
+        a = np.linspace(-np.pi, np.pi, 8, endpoint=False)[:, None, None]
+        X = path + (u * np.cos(a) + w * np.sin(a)) * r
+        out.append(piece("hairpin_" + name, np.transpose(X, (1, 0, 2)) if not closed else np.transpose(np.concatenate([X, X[:, :1]], 1), (1, 0, 2)), True, slot, (2, 1), flat=True))
+
+    def face_z(x, y):
+        near = v[(np.hypot(v[:, 0] - x, v[:, 1] - y) < .006) & (v[:, 2] > c[2] - .05)]
+        return near[:, 2].max() if len(near) else c[2]
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    co, si = np.cos(a), np.sin(a)
+    rx, ry = wide * k, tall * k
+    x = c[0] + .001 + rx * np.sign(co) * np.abs(co) ** (2 / square)
+    y = c[1] - drop * k + ry * np.sign(si) * np.abs(si) ** (2 / square) * np.where(si > 0, .92, 1.0)
+    fz = np.array([face_z(p, q) for p, q in zip(x, y)])
+    lean = np.polyfit(x, fz, 1)                       # 镜片顺着脸往两边退一点
+    z = lean[0] * .75 * (x - c[0])
+    z += (fz - z).max() + .0035
+    rim = np.stack([x, y, z], 1)
+    for sg, n in ((1, "l"), (-1, "r")):
+        tube("rim_" + n, (rim if sg > 0 else rim[::-1]) * [sg, 1, 1], wire * k, True)
+    i = np.argmin(rim[:, 0] + np.abs(rim[:, 1] - c[1] - .001) * 2)
+    p = rim[i]
+    t = np.linspace(-1, 1, 13)
+    tube("bridge", np.stack([p[0] * t, p[1] + .0035 * k * (1 - t ** 2), np.maximum(p[2] + .004 * k * (1 - t ** 2), face_z(0, p[1]) * (np.abs(t) < .5) + .002)], 1), wire * .95 * k, False)
+    o = rim[np.argmax(rim[:, 0] + (rim[:, 1] - c[1]) * .4)]
+    ear = np.array([0, c[1] + .002, b["J"]["head"][2] - .004])
+    u = np.linspace(0, 1, 16)
+    zz = o[2] + (ear[2] - o[2]) * u
+    side = np.array([max([0] + list(v[(np.abs(v[:, 2] - q) < .006) & (np.abs(v[:, 1] - o[1]) < .006)][:, 0])) for q in zz])
+    xx = np.maximum.accumulate(np.maximum(side + .0022, o[0]))
+    path = np.stack([gaussian_filter1d(xx, 1.0, mode="nearest"), o[1] + (ear[1] - o[1]) * u, zz], 1)
+    for sg, n in ((1, "l"), (-1, "r")):
+        tube("leg_" + n, path * [sg, 1, 1], wire * .95 * k, False)
+    return out
+
+
 def cloth_shoe(s, r, W, H):
     """布鞋：鞋口一圈滚边，两边一块松紧。"""
     m, t = np.abs(s - W * .5), r / H

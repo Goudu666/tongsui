@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bw4pcw2vgw736"
-path="res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.ctex"
+path.bptc="res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.bptc.ctex"
+path.astc="res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art3d/humans/qing_childhood_mask.webp"
-dest_files=["res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.ctex"]
+dest_files=["res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.bptc.ctex", "res://.godot/imported/qing_childhood_mask.webp-bbb1e6548a32227845f80c91480cf721.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

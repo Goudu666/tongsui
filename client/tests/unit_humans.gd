@@ -1,5 +1,5 @@
 extends SceneTree
-## 第二套和第三套人物（docs/HUMANS.md、docs/CHARACTERS_ANIME.md）：默认不用；打开以后五个岁数都读得进来，头发、衣服、骨头都对得上，动一动不出错。
+## 第二套和第三套人物（docs/HUMANS.md、docs/CHARACTERS_ANIME.md）：默认就用，`-- --figures=old` 切回旧的；五个岁数都读得进来，头发、衣服、骨头都对得上，动一动不出错。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var bad := 0
 
@@ -32,8 +32,9 @@ func _ahead(f: Node3D) -> float:
 
 
 func _initialize() -> void:
-	_need(not Figure.humans, "没人打开的时候，主线还用原来的人物")
-	_need(not _parts(_build("mei", "young")).has("cloth"), "没打开时不该读到新模型")
+	_need(Figure.humans, "游戏里默认用这套人物")
+	Figure.humans = false
+	_need(not _parts(_build("mei", "young")).has("cloth"), "切回去以后还该搭得出旧人物")
 	Figure.humans = true
 	for role: String in ["mei", "qing"]:
 		for stage: String in ["childhood", "teen", "young", "middle", "old"]:
@@ -75,5 +76,5 @@ func _initialize() -> void:
 		for i in 10:
 			f.animate(0.05)
 	if bad == 0:
-		print("✓ 第三套人物：默认不用 / 打开后五个岁数和九个街坊的头发衣服骨头都对得上")
+		print("✓ 第三套人物：默认就用、切得回旧的；五个岁数和九个街坊的头发衣服骨头都对得上")
 	quit(1 if bad else 0)

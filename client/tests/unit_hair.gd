@@ -50,5 +50,14 @@ func _initialize() -> void:
 		var wild := Transform3D(Basis.from_euler(Vector3(randf_range(-1, 1), randf_range(-3, 3), randf_range(-1, 1))), Vector3(randf_range(-2, 2), 1.5, randf_range(-2, 2)))
 		h.step(randf_range(0.0, 0.4), wild, Vector3(randf(), 0, 0))
 		check(h.far.is_finite() and h._near.is_finite() and absf(h.far.length() - 1.0) < 0.01, "乱晃时算飞了")
+	# 离远了只画一遍、不投影，走近了再补回来
+	var solid := ShaderMaterial.new()
+	h.mats = [solid, ShaderMaterial.new()]
+	h.mesh = MeshInstance3D.new()
+	h.detail(false)
+	check(solid.next_pass == null and h.mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "离远了还在画两遍头发")
+	h.detail(true)
+	check(solid.next_pass == h.mats[1] and h.mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "走近了头发没补回来")
+	h.mesh.free()
 	print("unit_hair ", "全过" if failed == 0 else "%d 处不对" % failed)
 	quit(1 if failed > 0 else 0)

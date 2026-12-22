@@ -274,6 +274,7 @@ func _wear_hair(h: Dictionary) -> void:
 	(j.head as Node3D).add_child(mi)
 	hair = Hair.new()
 	hair.mats = [solid, soft]
+	hair.mesh = mi
 
 
 ## 新底模各块网格用什么材质：{网格名: 材质}

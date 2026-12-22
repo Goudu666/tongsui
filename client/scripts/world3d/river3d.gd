@@ -38,7 +38,7 @@ const MAX_LAMPS := 8                             ## 兼容渲染器一个东西�
 var _water_mat: ShaderMaterial
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
 var _anim_t := 0.0
-var _kite_pivots: Array = []    ## [Node3D, phase, speed, amp_z, amp_x]
+var _boat: Node3D = null       ## 河上的船，慢慢走
 var _buoy_nodes: Array = []     ## [Node3D, base_y, phase, speed]
 var _sled_nodes: Array = []     ## [Node3D, base_x, phase, speed]
 
@@ -55,6 +55,11 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_bridge()
 	sparrows(Vector3(10.4, 0.0, 0.35), 5, 1.0)  # 步道上啄食的麻雀，人走近就飞
 	sparrows(Vector3(22.6, 0.0, 0.35), 4)
+	pigeons(Vector3(15.0, 4.6, -13.5), 11, 5.5)
+	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 7, 70.0, true), 0, 1])
+	_era_nodes.append([traffic(Vector3(20.0, 0.22, FAR - 2.2), 16, 70.0, false), 2, 4])
+	fireworks(Vector3(16.0, 9.2, -70.0), 3, 18.0).scale = Vector3.ONE * 1.5
+	dragonflies(Vector3(12.6, 0.35, -1.6), 3, 1.6)
 	fireflies(Vector3(14.0, 0.0, 1.0), 9, 2.4)
 	fireflies(Vector3(26.0, 0.0, 1.0), 9, 2.4)
 	_commit(self)
@@ -529,10 +534,12 @@ func _bridge() -> void:
 # ======================================================================
 
 func _willows() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mat := ShaderMaterial.new()
+	mat.shader = FOLIAGE
 	_begin()
 	for p in WILLOWS:
+		var st := SurfaceTool.new()  # 一棵一个网格：镜头外的那几棵不用画，也不用投影子
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var x: float = p
 		var base := Vector3(x, 0.0, -0.62)
 		var lean := _rng.randf_range(-0.25, 0.25)
@@ -566,14 +573,12 @@ func _willows() -> void:
 			var rr := _rng.randf_range(0.4, 1.1)
 			var c := top + Vector3(cos(a2) * rr, 0.45 + _rng.randf() * 0.45, sin(a2) * rr * 0.8 - 0.35)
 			_crown(st, c, Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 12, 0.5)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		add_child(mi)
+		_foliage.append([mi, mat, "willow"])
 	_commit(self)
-	var mat := ShaderMaterial.new()
-	mat.shader = FOLIAGE
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	add_child(mi)
-	_foliage.append([mi, mat, "willow"])
 
 
 ## 不用透明面片：每组十几片长叶从枝头往下挑，末端有一点回弯，和树冠并在同一批里。
@@ -1031,6 +1036,7 @@ func _seasonal() -> void:
 	var boat := Node3D.new()
 	boat.name = "season_boat"
 	add_child(boat)
+	_boat = boat
 	_begin()
 	var hull := Color("#33414b")
 	var bz := -34.0
@@ -1049,24 +1055,10 @@ func _seasonal() -> void:
 		cyl("goods", Vector3(38.5 + float(k) * 2.4, WY + 0.6, gz), 1.2, 0.3, 0.9, 8, Color("#8e8c86"))
 	_commit(boat, false)
 	_season_nodes.append([boat, ["spring", "summer", "autumn"]])
-	# 春天：海河上空 3 只彩色菱形/燕子风筝随风轻轻起伏（带细斜线，绕锚点微摆不断线）
-	var kites := Node3D.new()
-	kites.name = "season_spring"
-	add_child(kites)
-	var kite_specs: Array = [
-		[Vector3(6.32, 0.58, -0.7), Vector3(1.08, 3.92, -6.8), "diamond", red, cream, 0.0, 1.15, 0.032, 0.018],
-		[Vector3(11.9, 0.96, RZ), Vector3(1.50, 4.24, -8.15), "swallow", Color("#3b83b8"), Color("#f2e8cf"), 2.1, 0.95, 0.028, 0.020],
-		[Vector3(16.6, 0.96, RZ), Vector3(1.30, 4.04, -9.45), "diamond", Color("#e07c3e"), cream, 4.0, 1.28, 0.034, 0.016],
-	]
-	for ks: Array in kite_specs:
-		var pivot := Node3D.new()
-		pivot.position = ks[0]
-		kites.add_child(pivot)
-		_begin()
-		_draw_kite_with_line(ks[1], str(ks[2]), ks[3], ks[4], cream)
-		_commit(pivot, false)
-		_kite_pivots.append([pivot, float(ks[5]), float(ks[6]), float(ks[7]), float(ks[8])])
-	_season_nodes.append([kites, ["spring"]])
+	# 春天：海河上空三只沙燕，线拴在栏杆上
+	sand_kite(Vector3(7.4, 4.5, -7.5), 0, Vector3(6.32, 0.58, -0.7))
+	sand_kite(Vector3(13.4, 5.2, -9.2), 1, Vector3(11.9, 0.96, RZ))
+	sand_kite(Vector3(18.0, 4.8, -10.4), 2, Vector3(16.6, 0.96, RZ))
 	# 秋天：河堤石板边零星金黄落叶堆
 	var au := Node3D.new()
 	au.name = "season_autumn"
@@ -1088,34 +1080,6 @@ func _seasonal() -> void:
 		bc("goods", Vector3(fx, 0.008 + float(k2 % 2) * 0.003, fz), Vector3(0.08, 0.006, 0.05), _rng.randf() * TAU, 0.0, lc2)
 	_commit(au, false)
 	_season_nodes.append([au, ["autumn"]])
-
-
-func _draw_kite_with_line(kc: Vector3, kind: String, col_a: Color, col_b: Color, line_col: Color) -> void:
-	if kind == "swallow":
-		# 沙燕风筝：展开的双翼、圆润身子、金黄尾带
-		Kit.box_into(_tool("goods"), Vector3(0.28, 0.34, 0.016), Transform3D(Basis(Vector3.BACK, 0.0), kc), col_b)
-		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, 0.24), kc + Vector3(-0.24, 0.06, 0.0)), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.52, 0.18, 0.014), Transform3D(Basis(Vector3.BACK, -0.24), kc + Vector3(0.24, 0.06, 0.0)), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.22, 0.09, 0.018), Transform3D(Basis(Vector3.BACK, 0.0), kc + Vector3(0.0, 0.20, 0.0)), col_a)
-		for side: float in [-1.0, 1.0]:
-			var stail := PackedVector3Array()
-			for i: int in 7:
-				stail.append(kc + Vector3(side * (0.12 + 0.04 * float(i)), -0.18 - 0.15 * float(i), 0.02 * sin(float(i))))
-			_tc(stail, 0.010, Color("#e4b84a"))
-	else:
-		Kit.box_into(_tool("goods"), Vector3(0.46, 0.46, 0.015), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_a)
-		Kit.box_into(_tool("goods"), Vector3(0.22, 0.22, 0.020), Transform3D(Basis(Vector3.BACK, PI / 4.0), kc), col_b)
-		var tail := PackedVector3Array()
-		for i: int in 8:
-			tail.append(kc + Vector3(-0.08 * float(i), -0.30 - 0.13 * float(i), 0.02 * sin(float(i))))
-		_tc(tail, 0.010, col_a)
-	var ln := PackedVector3Array()
-	for i: int in 11:
-		var t := float(i) / 10.0
-		var p := Vector3.ZERO.lerp(kc, t)
-		p.y -= 0.55 * 4.0 * t * (1.0 - t)
-		ln.append(p)
-	_tc(ln, 0.005, line_col)
 
 
 func _draw_ice_sled(iron: Color) -> void:
@@ -1150,12 +1114,8 @@ func set_season(season: String) -> void:
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
 	_anim_t += delta
-	for kp: Array in _kite_pivots:
-		var pn: Node3D = kp[0]
-		if is_instance_valid(pn) and pn.get_parent() is Node3D and (pn.get_parent() as Node3D).visible:
-			var ph: float = float(kp[1])
-			var sp: float = float(kp[2])
-			pn.rotation = Vector3(sin(_anim_t * sp * 0.7 + ph) * float(kp[4]), 0.0, sin(_anim_t * sp + ph) * float(kp[3]))
+	if _boat != null and _boat.visible:  # 慢慢往下游走，出了画再从上游来
+		_boat.position.x = fposmod(_anim_t * 0.45 + 34.0, 90.0) - 34.0
 	for bp: Array in _buoy_nodes:
 		var bn: Node3D = bp[0]
 		if is_instance_valid(bn) and bn.get_parent() is Node3D and (bn.get_parent() as Node3D).visible:

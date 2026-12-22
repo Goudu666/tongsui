@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "592373b7a86d",
+ "version": "6f63928981f6",
  "events": [
   {
    "id": "bd_y_tap",
@@ -103681,6 +103681,51 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_forty",
+    "title": "差四十",
+    "text": "那年一家的老人住院，差四十块，另一个给垫上了。后来谁家有事，头一个亮灯的，总是城那头那一家。",
+    "requires": {
+     "flags": [
+      "p_mt_forty"
+     ],
+     "minClose": 40,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_stood",
+    "title": "那顿晚饭",
+    "text": "十几岁那年，饭桌上有人说两家不一样，一个当场回了嘴。这事一直没提，几十年后，另一个从老人嘴里听来的。",
+    "requires": {
+     "flags": [
+      "rx_mt_stood"
+     ],
+     "minClose": 50,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
+    "id": "e_favor",
+    "title": "一句话的事",
+    "text": "一个替另一个说过一句话，换来一份坐着的活儿。往后说话，中间总垫着那一句。直到为一盘棋吵红了脸，才算扯平。",
+    "requires": {
+     "flags": [
+      "rx_mt_favor"
+     ],
+     "minClose": 25,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    }
+   },
+   {
     "id": "e_car_key",
     "title": "车和钥匙",
     "text": "一个坐家里的车上学，一个脖子上挂着钥匙走着去。后来日子各过各的，有了好吃的，还是先往对门端一碗。",
@@ -104000,6 +104045,22 @@ var CONTENT: Content = {
     "apart": {
      "title": "到底住近了",
      "text": "小时候隔着几条街。后来换新楼，抓阄分房那天，你们抓到了门对门的两套。街坊说是缘分，你们说，这叫赖上了。"
+    }
+   },
+   {
+    "id": "e_bridge_ends",
+    "title": "桥两头",
+    "text": "家里早说过，不是一路人。那句话走到了桥当中，还是没说出口。后来一个住桥东，一个住桥西，过桥都走得慢。",
+    "requires": {
+     "flags": [
+      "p_apart",
+      "p_missed",
+      "rx_mt_warned"
+     ],
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
     }
    },
    {
@@ -104808,6 +104869,36 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_bd_quota",
+    "title": "让出去的名额",
+    "text": "{name} 年轻时让出去过一个名额。后来排队、考试、分房，都排在自己该排的地方，夜里睡得踏实。",
+    "requires": {
+     "flags": [
+      "rx_bd_quota"
+     ]
+    }
+   },
+   {
+    "id": "l_bd_sign",
+    "title": "最后一页",
+    "text": "{name} 二十几岁，在一沓纸的最后一页签过字。后来再签什么，都从头一页看起，看得比谁都慢。",
+    "requires": {
+     "flags": [
+      "rx_bd_sign"
+     ]
+    }
+   },
+   {
+    "id": "l_bd_site",
+    "title": "一天六块",
+    "text": "{name} 十五六岁扛过水泥，一天六块。后来走过工地，总要站住，抬头数数盖到第几层了。",
+    "requires": {
+     "flags": [
+      "rx_bd_site"
+     ]
+    }
+   },
+   {
     "id": "l_early",
     "title": "早走的人",
     "text": "{name} 走得早了一些。楼里的人后来说起 {name}，还是那个跑得最快的孩子。",
@@ -105141,6 +105232,46 @@ var CONTENT: Content = {
      "stats": {
       "charm": 9.5
      }
+    }
+   },
+   {
+    "id": "l_bd_yard",
+    "title": "院里的水龙头",
+    "text": "{name} 生在大杂院，十几户人家用一个水龙头。后来拧开自家的龙头，总要先拿手试试，看冻没冻上。",
+    "requires": {
+     "flags": [
+      "born_yard"
+     ]
+    }
+   },
+   {
+    "id": "l_bd_tongzi",
+    "title": "一层楼的饭味",
+    "text": "{name} 生在筒子楼，谁家炖肉，一层楼都知道。后来家家关着门，菜做多了，还是想去敲敲对面。",
+    "requires": {
+     "flags": [
+      "born_tongzi"
+     ]
+    }
+   },
+   {
+    "id": "l_bd_compound",
+    "title": "大喇叭",
+    "text": "{name} 在单位大院长大，听着大喇叭起床。后来喇叭拆了，还是那个钟点醒，醒了先把被子叠方。",
+    "requires": {
+     "flags": [
+      "born_compound"
+     ]
+    }
+   },
+   {
+    "id": "l_bd_villa",
+    "title": "墙头",
+    "text": "{name} 生在小洋楼，花园的草有人剪。去过很多地方，记得最牢的，是小时候趴在墙头看见的那条街。",
+    "requires": {
+     "flags": [
+      "born_villa"
+     ]
     }
    },
    {
@@ -107063,6 +107194,7 @@ var CONTENT: Content = {
    "e_own_ways",
    "e_strangers",
    "e_nod",
+   "e_bridge_ends",
    "l_early"
   ],
   "riddles": {
@@ -107075,6 +107207,10 @@ var CONTENT: Content = {
    "e_reunited": "走散了，后来又说上了话。",
    "e_partners": "两个人合开一间铺子。",
    "e_neighbors": "拉过钩，后来也没搬远。",
+   "e_forty": "有一年，差着四十块。",
+   "e_stood": "饭桌上替另一个回过嘴。",
+   "e_favor": "托过一句话，换来一份活儿。",
+   "e_bridge_ends": "家里不赞成，话也没说出口。",
    "e_unsaid": "有句话，只有一个人说出了口。",
    "e_letter": "离得远，有封信没回。",
    "e_kindred": "不常见面，心里有数。",
@@ -107173,6 +107309,13 @@ var CONTENT: Content = {
    "l_single": "自己选了一个人过。",
    "l_parent": "有了自己的孩子。",
    "l_charmer": "走到哪儿，哪儿热闹。",
+   "l_bd_quota": "有个名额，让给了别人。",
+   "l_bd_sign": "在最后一页签过字。",
+   "l_bd_site": "上学那会儿扛过水泥。",
+   "l_bd_yard": "生在大杂院，平平常常。",
+   "l_bd_tongzi": "生在筒子楼，平平常常。",
+   "l_bd_compound": "生在单位大院，平平常常。",
+   "l_bd_villa": "生在小洋楼，平平常常。",
    "l_stayer": "一辈子没离开过天津。",
    "l_ordinary": "过了普通的一生。",
    "l_heir_breakfast": "生在周家，接下了家里的营生。",

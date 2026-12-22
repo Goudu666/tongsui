@@ -38,5 +38,5 @@ vec3 skin_night(vec3 c, float night) {
 // 街灯、灯箱照在皮肤上：灯是橙的，脸不能跟着变成橙的（眼睛会把灯色校掉大半）；几盏灯叠上来也不许糊成一片亮。
 vec3 skin_lamp(vec3 key) {
 	float l = dot(key, vec3(0.30, 0.55, 0.15));
-	return mix(vec3(l), key, 0.42) / (1.0 + 0.9 * l);
+	return mix(vec3(l), key, 0.42) * 0.55 / (1.0 + 1.1 * l);
 }

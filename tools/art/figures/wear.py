@@ -111,9 +111,15 @@ LOOSE = [[-0.06, 1.1], [0.10, 1.72, 1.12], [0.5, 1.72, 1.12], [0.95, 1.58, 1.10]
 SHORT = [[-0.06, 1.05], [0.10, 1.66, 1.12], [0.45, 1.80, 1.12], [0.62, 1.86, 1.14]]
 
 
-def top(g, solid, hole=None, hem=-0.2, slot="top", kind="top", tris=3600, res=0.0052, pat=None, line=1.0):
+def top(g, solid, hole=None, hem=-0.2, slot="top", kind="top", tris=3600, res=0.0052, pat=None, line=1.0, scoop=None):
+    """scoop：领窝前头比后颈低多少（头半径）。给了就把脖子根那块布剪掉，露出脖子，领子另外接。"""
     b = g.b
     f = cut(solid, hole) if hole else solid
+    if scoop is not None:
+        def neck(P, c=b.neck_p):
+            r = np.maximum(np.linalg.norm(P[:, [0, 2]] - c[[0, 2]], axis=1), 1e-4)
+            return np.maximum(c[1] - scoop * b.hr * (0.5 + 0.5 * (P[:, 2] - c[2]) / r) - P[:, 1], r - b.hr * 0.72)
+        f = cut(f, neck)
     x = b.J["hand_l"][0] + 0.06
     return g.add(f, V(-x, min(b.y(hem), b.J['hand_l'][1] - 0.02) - 0.02, -0.26), V(x, b.y(1.12), 0.30), slot, kind, tris, res, pat=pat, line=line)
 

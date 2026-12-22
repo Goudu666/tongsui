@@ -41,7 +41,7 @@ vec3 cloth(vec3 c, int kind, vec2 q, float w) {
 		vec2 g = vec2(q.x + q.y * 0.35, q.y - q.x * 0.35) / vec2(0.0024, 0.0075);
 		float h = hash(floor(g));
 		float bar = step(abs(fract(g.x) - 0.5), 0.26) * step(abs(fract(g.y) - 0.5), 0.40);
-		return c * (1.0 + bar * (step(0.86, h) * 0.30 - step(h, 0.12) * 0.22) * (1.0 - smoothstep(0.0008, 0.0022, w)));
+		return c * (1.0 + bar * (step(0.86, h) * 0.15 - step(h, 0.12) * 0.13) * (1.0 - smoothstep(0.0008, 0.0022, w)));
 	}
 	if (kind == 2) {
 		// 牛仔：细斜纹，再有几根粗细不匀的竖纱

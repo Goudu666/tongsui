@@ -179,22 +179,31 @@ class Fig:
             acc += w * np.clip(1 - d / h, 0, 1)
         return np.clip(acc, 0, 1) * (0.7 if kind == "bottom" else 1.0)      # 裆里只早一点进暗面，不压墨
 
-    def cloth(s, v, names, w):
-        """布上的横纵坐标（米），给织纹用：身子绕着竖轴量，胳膊、腿绕着自己的骨头量。"""
-        across = np.arctan2(v[:, 0], v[:, 2] + 0.02) * 0.14
-        along = v[:, 1].copy()
+    def cloth(s, v, t, names, w):
+        """布上的横纵坐标（米），给织纹用：身子绕着竖轴量，胳膊、腿绕着自己的骨头量。
+        袖窿两边量法不一样，跨在缝上的三角要各用各的点，不然花纹会拉成丝。返回 (横, 纵, 新的三角, 每个点抄的是谁)。"""
+        maps = [lambda q: (np.arctan2(q[:, 0], q[:, 2] + 0.02) * 0.14, q[:, 1], 0.14)]
+        where = np.zeros(len(v), int)
         for n in "lr":
             for keys, axis, r in ((("sh_", "el_", "hand_"), s.b.arm_axis, 0.05), (("th_", "kn_", "an_"), s.b.leg_axis, 0.075)):
                 got = [i for i, k in enumerate(names) if k in [q + n for q in keys]]
                 if not got:
                     continue
-                on = w[:, got].sum(1) > 0.5
                 o, a = axis(n)
-                q = v[on] - o
-                x = np.cross(a, V(0, 0, 1))
-                across[on] = np.arctan2(q @ x, q[:, 2]) * r
-                along[on] = 1.0 + q @ a
-        return across.astype(np.float32), along.astype(np.float32)
+                where[w[:, got].sum(1) > 0.5] = len(maps)
+                maps.append(lambda q, o=o, a=a, r=r: (np.arctan2((q - o) @ np.cross(a, V(0, 0, 1)), (q - o)[:, 2]) * r, 1.0 + (q - o) @ a, r))
+        side = where[t].max(1)                      # 一个三角只归一块
+        across, along = np.zeros(t.shape, np.float32), np.zeros(t.shape, np.float32)
+        for k, m in enumerate(maps):
+            f = side == k
+            if f.any():
+                x, y, r = m(v[t[f]].reshape(-1, 3))
+                x, y = x.reshape(-1, 3), y.reshape(-1, 3)
+                x = np.where(x - x[:, :1] > np.pi * r, x - 2 * np.pi * r, np.where(x - x[:, :1] < -np.pi * r, x + 2 * np.pi * r, x))      # 绕到背后接头的地方
+                across[f], along[f] = x, y
+        key = np.stack([t.reshape(-1), np.round(across.reshape(-1) * 5000).astype(int), np.round(along.reshape(-1) * 5000).astype(int)], 1)
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        return across.reshape(-1)[first], along.reshape(-1)[first], inv.reshape(-1, 3), t.reshape(-1)[first]
 
     def merged(s, order):
         """并成一张：每块自己的颜色格、窝、描边、花样、骨头权重。"""
@@ -204,9 +213,10 @@ class Fig:
             v, n = p["v"], p["n"]
             cav = s.cavity(v, n, p["kind"]) if p.get("cav") is None else p["cav"]
             names, w = s.b.weights(v, p["kind"])
-            across, along = s.cloth(v, names, w)
+            across, along, tri, src = s.cloth(v, p["t"], names, w)
+            v, n, cav, w = v[src], n[src], cav[src], w[src]
             slot = (SLOTS.index(p["slot"]) + 0.08 + 0.84 * np.clip(along / 2.0, 0, 1)) / 16      # 整数是颜色格，零头是布上的纵坐标
-            pat = p["pat"] if np.any(p["pat"]) else across
+            pat = p["pat"][src] if np.any(p["pat"]) else across
             top = np.argsort(-w, 1)[:, :4]
             ww = np.take_along_axis(w, top, 1)
             jj = np.array([order.index(k) for k in names])[top]
@@ -217,7 +227,7 @@ class Fig:
             ww = ww / np.maximum(ww.sum(1, keepdims=True), 1e-6)
             V_.append(v)
             N_.append(n)
-            T_.append(p["t"] + base)
+            T_.append(tri + base)
             UV.append(np.stack([slot, cav], 1))
             UV2.append(np.stack([np.full(len(v), p["line"]), pat], 1))
             J_.append(jj)

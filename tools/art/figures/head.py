@@ -202,22 +202,21 @@ def girl_front(h, side_len=-52, sweep=1.0, kid=False):
         h.lock([(s * 72, 44, 1.05), (s * 84, 16, 1.15), (s * 86, -16, 1.12), (s * 80, side_len * .72, 1.08)], .15)
 
 
-def pulled(h, to, w=.20, front=False):
+def pulled(h, to, w=.13, front=False):
     """往后脑一点收拢的底发（扎起来的头发）。to 是扎的位置 (az, el)。front：额前也梳上去，没有刘海。"""
-    h.cap(hairline(44, 32, -6, -34))
-    az0, el0 = to
-    for a in range(92, 274, 13):
-        d = abs(a - 180)
-        lo = np.interp(d, [0, 50, 66, 90], [-34, -30, -14, -2])
-        h.over((a, lo), to, w * .72, (1.02, 1.08, 1.11, 1.10))
-    for a, el in ((70, 26), (62, 44), (80, 10), (44, 60)):
+    line = hairline(40, 30, -6, -34)
+    h.cap(line, k=1.0)
+    keep, h.ring = h.ring, ring_to(at(*to, 1.08), .70)
+    # 从发际线一圈往扎头的地方梳：前头的从额头上起，靠下的从后颈起，一束挨一束，长短错开
+    for i, a in enumerate(np.arange(4, 180, 9.5)):
         for s in (1, -1):
-            h.over((s * a, el), to, w * .85, (1.05, 1.11, 1.12, 1.10))
-    for a in (-34, -17, 0, 17, 34):
-        h.over((a, 74 if not front else 44 - abs(a) * .1), to, w * .85, (1.06, 1.14 if front else 1.11, 1.13, 1.12, 1.10), rings=13)
-    if front:
-        for a in (-56, 56):
-            h.over((a, 38), to, w * .85, (1.04, 1.13, 1.13, 1.10))
+            e = line(a) - 1
+            up = 1.12 + .02 * np.sin(i * 2.3 + s) if a < 70 else 1.09
+            h.over((s * a, e), to, w * (1.05 if a < 70 else .95), (1.015, up - .02, up, 1.11, 1.09), rings=13, tone=.22 + .7 * ((i * 5 + (s > 0) * 3) % 9) / 9, root=.75)
+    # 上头再压几束宽的，把缝盖住
+    for a in (-48, -25, 0, 25, 48, 80, -80, 112, -112):
+        h.over((a, line(a) + 16), to, w * 1.35, (1.07, 1.125, 1.13, 1.12, 1.09), rings=13, tone=.5 + .1 * np.sin(a))
+    h.ring = keep
 
 
 def twin(h, sd=118, el=24):
@@ -295,31 +294,25 @@ def bob(h, low=-34, puff=1.0):
         h.lock([(a, 42, 1.05), (a, 14, 1.17 * puff), (a - s * 2, -14, 1.17 * puff), (a - s * 8, low + h.r.uniform(-5, 5), 1.05)], .19, root=.7, belly=.6)
 
 
-def perm(h, grey=True):
-    """烫过的卷：一团一团的小鼓包。"""
-    h.cap(hairline(46, 34, -4, -30))
+def perm(h):
+    """烫过的卷：一个个小圈，圈口朝外，越靠下越松。"""
+    h.cap(hairline(42, 32, -4, -30), k=1.03)
     n = 0
-    for el, k in ((78, 5), (54, 10), (30, 13), (6, 11), (-16, 8)):
+    for el, k, r in ((80, 5, .15), (60, 10, .16), (42, 13, .165), (22, 14, .17), (2, 13, .175), (-16, 9, .165)):
         for i in range(k):
-            a = i / k * 360 + n * 17 % 40
+            a = i / k * 360 + (n * 47) % 31
             q = ((a + 180) % 360) - 180
-            if el < 40 and abs(q) < (52 if el > 10 else 78):
+            if (el < 40 and abs(q) < (58 if el > 10 else 80)) or (el < 0 and abs(q) < 98):
                 continue
-            if el < 0 and abs(q) < 98:
-                continue
-            o = at(a, el, 1.08)
-            r = .19 * h.r.uniform(.9, 1.15)
-            v, nn, f, uv, uv2 = blob_mesh(o, V(r, r, r))
-            uv[:, 0] = np.repeat(np.linspace(-1, 1, 7), 12) * .9
-            uv2[:, 0] = h.r.random()
-            h._push(v, nn, f, uv, uv2)
+            o = at(a, el + h.r.uniform(-4, 4), 1.10)
+            out = unit(o)
+            e1 = unit(np.cross(out, V(0, 1, .2)))
+            e2 = np.cross(out, e1)
+            s0, turn = h.r.uniform(0, 6.28), (1 if i % 2 else -1)
+            rr = r * h.r.uniform(.85, 1.15)
+            pts = [o + (e1 * np.cos(s0 + turn * b) + e2 * np.sin(s0 + turn * b)) * rr * (1 - .10 * b / 5) + out * .07 * np.sin(b * .6) for b in np.linspace(0, 5.4, 7)]
+            h.lock([p.astype(np.float32) for p in pts], rr * .62, th=rr * .55, root=.55, belly=.45, up=out, free=True, rings=12, tone=h.r.uniform(.32, .95))
         n += 1
-    for a in (-40, -18, 4, 26, 46):
-        o = at(a, 50 - abs(a) * .1, 1.10)
-        r = .17
-        v, nn, f, uv, uv2 = blob_mesh(o, V(r, r, r))
-        uv[:, 0] = np.repeat(np.linspace(-1, 1, 7), 12) * .9
-        h._push(v, nn, f, uv, uv2)
 
 
 def bald_sides(h):

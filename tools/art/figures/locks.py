@@ -356,7 +356,7 @@ def tied(h, to):
     h.hair.ring = ring_to(at(180, 90 - np.degrees(to), 1.08), .66)
     for sg in (-1, 1):
         for k in range(9):
-            phi, th = .42 + .098 * k, .22 + .18 * k
+            phi, th = .42 + .098 * k + .11 * max(0, k - 5), .22 + .18 * k      # 靠下的几束从耳朵上头起，别扎到脸上
             p, o = [], []
             for t in np.linspace(0, 1, 20):
                 lat = th + (to - th) * ss(.12, 1.05, t) - np.sin(np.pi * t) * .02

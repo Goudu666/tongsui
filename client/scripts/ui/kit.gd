@@ -419,7 +419,7 @@ static func draw_plate(c: CanvasItem, r: Rect2, s: String, fs := 28, hot := Colo
 	var ci := c.get_canvas_item()
 	var on := hot.a > 0.0
 	var ink := P.PAPER_HI if on else (P.INK_MID if dim else P.INK)
-	Paper.sheet(ci, r, hot if on else (P.HAIR if dim else P.PAPER_HI), P.INK, P.SHADE, Vector2(3, 5), 3.0, 9.0)
+	Paper.sheet(ci, r, hot if on else (P.PAPER.darkened(0.14) if dim else P.PAPER_HI), P.INK, P.SHADE, Vector2(3, 5), 3.0, 9.0)
 	Paper.stroke(ci, Paper.outline(r.grow(-6.0), 5.0), Color(ink, 0.75), 1.6, true, r.size.x)
 	for x in [r.position.x + 13.0, r.end.x - 13.0]:
 		c.draw_circle(Vector2(x, r.get_center().y), 2.6, Color(ink, 0.75), true, -1.0, true)

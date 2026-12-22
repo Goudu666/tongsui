@@ -10,11 +10,15 @@ import wardrobe as W
 INK = dict(base="#262329", root="#131118", tip="#37333A", glow="#4A4450", shine="#8C919E")      # 小满：黑里透一点青
 BROWN = dict(base="#3A2220", root="#1C1013", tip="#5C3429", glow="#80452F", shine="#A09590")    # 阿蘅：深栗
 
+# 今晚重做的两位（12-22 夜）：发色亮一档，梢头暖，天使环才看得见
+INK2 = dict(base="#34333F", root="#191822", tip="#4B4B5E", glow="#5A5C78", shine="#B9C2D6")
+CHESTNUT = dict(base="#6A3A2C", root="#371C1B", tip="#96583C", glow="#B8683E", shine="#F0CDB0", scalp="#C22B45")  # scalp 这格借给发卡
+
 LOOKS = {
-    "mei_young": dict(hair=G.girl_young, wear=W.girl_young, shade=BROWN,
+    "mei_young": dict(hair=G.girl_lob, wear=W.girl_young, shade=CHESTNUT,
                       pal=dict(top="#A8324A", trim="#96283F", inner="#EFE8DA", accent="#A8324A", bottom="#4A444E", shoes="#2A2226", sole="#1C1719"),
                       weave=dict(top="wool", trim="wool", inner="knit", shoes="leather")),
-    "qing_young": dict(hair=G.boy_young, wear=W.boy_young, shade=INK,
+    "qing_young": dict(hair=G.boy_tousled, wear=W.boy_young, shade=INK2,
                        pal=dict(top="#2B3047", trim="#333955", accent="#6F8A7C", inner="#EDE6D8", bottom="#5E7391", shoes="#DDD8CC", sole="#EFEBE2"),
                        weave=dict(top="wool", trim="wool", accent="knit", bottom="denim")),
     "mei_middle": dict(hair=partial(G.girl_bun, brow=9), wear=W.girl_middle, shade=dict(base="#352120", root="#1A1013", tip="#4C2E28", glow="#6A3E30", shine="#A09590"),

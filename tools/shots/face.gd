@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,hud,event,gate,reveal,after,day,goal,growth,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,roll,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -85,6 +85,12 @@ func _run() -> void:
 		await _wait(0.9)
 	if _wants("roll"):
 		await _roll()
+	if _wants("book"):
+		main._show_portraits()
+		await _wait(1.6)
+		await _snap("book")
+		main.screen.get_child(0).closed.emit()
+		await _wait(0.3)
 	if _wants("menu"):
 		main.sysmenu.open()
 		await _wait(0.9)
@@ -104,7 +110,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter")
 		await _wait(3.4)
-	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth"]:
+	for id in ["pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -235,6 +241,45 @@ func _world() -> void:
 		await _wait(1.0)
 		await _snap("growth")
 		main._close_modal()
+	if _wants("skills"):
+		main.last_world.skills = {"qing": {"got": ["swim", "bike"], "open": {}, "use": {}}}
+		main.info.show_skills()
+		await _wait(1.0)
+		await _snap("skills")
+		main._close_modal()
+	if _wants("letter"):
+		main._on_log_entries({"entries": [{"kind": "day", "label": "19 岁 · 春", "text": "这一天过去了。", "gains": {"qing": {"mind": 0.2}, "mei": {}},
+			"spent": {"qing": [{"f": 480, "t": 705, "l": "上课"}], "mei": []},
+			"post": [{"from": "mei", "to": "qing", "side": "away", "label": "19 岁 · 春", "lines": ["这边的风比河边的还大，晾出去的衣裳得拿两个夹子。", "食堂的馒头是方的。你要是来，我请你吃一个。"]}]}]})
+		await _wait(1.2)
+		await _snap("letter")
+		main._close_modal()
+	if _wants("promise"):
+		main.promises.on_world({"promise": {"offer": {"stage": "childhood", "left": 3, "pick": {"qing": "sea", "mei": "door"}, "list": [
+			{"id": "sea", "title": "去看一回海", "text": "长大了，一块儿去看一回海。", "how": "三十岁以前，两个人都到过海边", "due": 30, "by": true},
+			{"id": "door", "title": "一直住对门", "text": "长大了谁也不搬走，还住对门。", "how": "三十岁那年，两个人都还住在楼里", "due": 30, "by": false}]}}})
+		main.promises.open()
+		await _wait(1.0)
+		await _snap("promise")
+		main._close_modal()
+		for st in ["made", "kept", "missed"]:
+			main.promises.show_entry({"label": "30 岁", "kind": "promise", "text": "长大了，一块儿去看一回海。", "promise": {"id": "sea", "title": "去看一回海", "state": st, "due": 30, "by": true, "made": 8}})
+			await _wait(1.0)
+			await _snap("promise_" + st)
+			main._close_modal()
+	if _wants("wish"):
+		main.cards.show_wish({"label": "60 岁", "age": 60, "kind": "wish", "events": {}, "choices": {}, "text": "", "wish": {"role": "qing", "new": [
+			{"title": "再去一回海边", "from": "八岁那年拉的钩，一直没去成。"}, {"title": "把老楼的门牌找回来", "from": "拆楼那天你没赶上。"}]}})
+		await _wait(1.0)
+		await _snap("wish")
+		main._close_modal()
+	if _wants("photo"):
+		main.sysmenu._open_studio()
+		await _wait(1.2)
+		await _snap("finder")
+		await main.sysmenu.studio._take()
+		await _wait(1.2)
+		await _snap("photo")
 
 
 func _many() -> void:

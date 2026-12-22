@@ -78,6 +78,7 @@ const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
 var _twist: Dictionary = {}   ## 新底模：每根骨头掰直时转了多少（rig3d.gd）；旧模型是空的
+var _upright: Variant = null  ## 上身没探出去之前，腰的朝向
 var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折算
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
@@ -157,6 +158,10 @@ func animate(delta: float) -> void:
 		_state = state
 		_since = 0.0
 	_since += delta
+	# 先把上一帧探出去的那一下收回来再量胸口在哪：书、本子是捧在胸前的，不收的话身子越探东西越远，东西越远身子越探
+	if _upright != null:
+		(j.spine as Node3D).basis = _upright
+		_upright = null
 	var p := _target_pose()
 	if umbrella_side != 0 and not asleep:
 		_pose_umbrella(p)
@@ -318,6 +323,7 @@ func _lean_in() -> void:
 	if muscles == null:
 		return        # 旧模型的姿势是照着旧胳膊长短调好的
 	var sp: Node3D = j.spine
+	_upright = sp.basis
 	var long := (float(_spec.upper) + float(_spec.fore)) * 0.985
 	for turn in 2:
 		var add := Vector3.ZERO

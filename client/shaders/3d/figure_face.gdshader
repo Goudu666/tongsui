@@ -215,10 +215,11 @@ void fragment() {
 	if (ear > 0.5) {
 		c = mix(skin, skin * shade, 0.35);
 	}
+	if (at.z > 0.02 && ear < 0.5) {
+		// 刘海的影
+		dim = smoothstep(0.42, 0.58, texture(fringe, vec2(p.x, -p.y) * 0.5 + 0.5).r);
+	}
 	if (at.z > 0.25 && ear < 0.5) {
-		// 刘海的影、下巴底下的影
-		float f = texture(fringe, vec2(p.x, -p.y) * 0.5 + 0.5).r;
-		dim = smoothstep(0.42, 0.58, f);
 		float red = clamp(blush + flush, 0.0, 1.2);
 		if (red > 0.0) {
 			vec2 b = vec2(abs(p.x) - 0.50, p.y + 0.37);
@@ -275,7 +276,10 @@ void light() {
 		float tri = step(0.0, n.x) * step(n.x, 0.13 * (1.0 - clamp((n.y + 0.02) / 0.26, 0.0, 1.0))) * step(-0.035, n.y) * step(0.16, abs(across));
 		float front = smoothstep(0.20, 0.42, at.z) * step(ear, 0.5);
 		// 正面和侧面两种算法先并成一个场再切，分界线只有一条，不会并出第三块颜色
-		float lit = smoothstep(-0.018, 0.018, mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front)) * (1.0 - tri * front);
+		float cut = mix((dot(NORMAL, LIGHT) - 0.12) * 0.9, field, front);
+		// 边只留一两个像素的抗锯齿，场变得慢的地方（脸侧）也是硬边
+		float soft = clamp(fwidth(cut) * 0.8, 0.001, 0.03);
+		float lit = smoothstep(-soft, soft, cut) * (1.0 - tri * front);
 		lit *= 1.0 - dim;
 		DIFFUSE_LIGHT += lc * mix(SKIN_SHADE, vec3(1.0), lit) * sun;
 	} else {

@@ -45,11 +45,12 @@ def face(kind, girl, jaw=1.0):
     if kid:
         nose = cone(V(0, -.26, .80), V(0, -.405, .895), .03, .042)
     elif girl:
-        nose = cone(V(0, -.12, .80), V(0, -.395, .955), .028, .036)
+        nose = cone(V(0, -.12, .80), V(0, -.395, .938), .028, .036)
     else:
-        nose = cone(V(0, -.05, .815), V(0, -.40, .985), .034, .045 if not old else .062)
+        nose = cone(V(0, -.05, .815), V(0, -.40, .962), .034, .045 if not old else .062)
     base = blob(V(0, -.435, .845), V(.085, .035, .075))
-    adds = [(nose, .11), (base, .07)]
+    root = cone(V(0, -.10, .76), V(0, -.38, .85), .045, .072)  # 鼻梁底下垫实，不然鼻尖和脸之间会漏出一个洞
+    adds = [(nose, .11), (base, .07), (root, .06)]
     # 眉弓、颧骨往外，眼窝往里：四分之三侧面那条远边的轮廓全靠这几处
     for s in (1, -1):
         if not kid:
@@ -71,6 +72,8 @@ def face(kind, girl, jaw=1.0):
             d = smax(d, -q(P), .11)
         for q in dip:
             d = smax(d, -q(P), .16)
+        if not kid:
+            d = smin(d, root(P), .05)  # 眼窝挖完再垫一次
         d = smin(d, lip(P), .11)
         d = smin(d, low(P), .11)
         d = smin(d, chin(P), .16)

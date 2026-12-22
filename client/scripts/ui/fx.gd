@@ -365,8 +365,6 @@ func _clear_card() -> void:
 		c.queue_free()
 
 
-## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
-## more：后面还有几张，底下的小字说一声
 ## 卡是纸底的：传来的要是纸色的字（老写法，那会儿是墨卡），换成墨色；青梅的字调亮过的压回去，不然看不清
 static func _on_paper(c: Color) -> Color:
 	if c.s < 0.2 and c.v > 0.75:
@@ -374,6 +372,8 @@ static func _on_paper(c: Color) -> Color:
 	return c.darkened(0.15) if c.v > 0.7 and c.s < 0.75 else c
 
 
+## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线）。
+## more：后面还有几张，底下的小字说一声
 static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	var f := P.display()
 	var col := VBoxContainer.new()

@@ -18,7 +18,7 @@ const WALK_PATH := "res://art/folks/walkers.png"
 const SLOT_STARTS := [390, 480, 720, 930, 1110, 1320]
 const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
 ## 没有路人穿过去的图：楼里、屋里，还有几家人的院子（路人会从人家床边走过去）
-const INDOOR := ["building", "rental", "yard", "villa"]
+const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library"]
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
 ## 给主角让地方：只在主角停下来做事、站得跟街坊几乎叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）

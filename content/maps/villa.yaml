@@ -52,7 +52,8 @@ npcs:
     slots: [ morning, evening ]
     lines:
       childhood:
-        - 慢点儿上车，书包给我。
+        - 慢点儿跑，这儿走车。
+        - 找谁？门铃够得着吗，我帮你按。
       teen:
         - 今天放学还是老地方等。
       default:

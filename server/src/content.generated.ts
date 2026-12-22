@@ -1,6 +1,6 @@
 // 由 tools/build-content.mjs 生成，请修改 content/*.yaml 后运行 npm run content
 var CONTENT: Content = {
- "version": "73cf5f82149d",
+ "version": "86414311e054",
  "events": [
   {
    "id": "m_rise",
@@ -87883,6 +87883,637 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "fair_walk",
+    "label": "逛庙会",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5,
+     "energy": -3
+    },
+    "stats": {
+     "charm": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "人太多，一个揪着另一个的衣角，从头挤到尾，出来一看揪的是别人。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "sugar_draw",
+    "label": "转一回糖画",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "竹针停在兔子上。一只糖兔子掰成两半，谁也不要没耳朵的那半。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "ring_toss",
+    "label": "套圈",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "energy": -2
+    },
+    "stats": {
+     "body": 0.08
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "五个圈，一人两个，剩下一个两只手一块儿撒。圈挂在暖壶上，转了半天没掉。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "stage_crawl",
+    "label": "钻到戏台底下",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "maxAge": 11
+    },
+    "needs": {
+     "mood": 7,
+     "energy": -3
+    },
+    "stats": {
+     "body": 0.06,
+     "charm": 0.06
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "台板一响，土就往下掉。两个人捂着嘴，数上头有几双靴子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "opera_watch",
+    "label": "坐在台下看戏",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      540,
+      1290
+     ]
+    },
+    "needs": {
+     "mood": 5,
+     "energy": 3
+    },
+    "stats": {
+     "charm": 0.15,
+     "mind": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "条凳只剩半条，坐了两个人。台上唱什么没听清，记得谁也不敢先站起来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "poster_look",
+    "label": "看海报",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "对着一张海报，一人编一半。编到最后，骑马的娶了开火车的。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "film",
+    "label": "看一场电影",
+    "minutes": 100,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      540,
+      1230
+     ]
+    },
+    "needs": {
+     "mood": 8,
+     "energy": 2
+    },
+    "stats": {
+     "mind": 0.2,
+     "charm": 0.12
+    },
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "灯一黑，两个人都不说话了。一包瓜子放在中间，两只手老碰上。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "skate",
+    "label": "租双鞋滑旱冰",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "maxAge": 45,
+     "hours": [
+      720,
+      1290
+     ]
+    },
+    "needs": {
+     "mood": 7,
+     "energy": -9,
+     "hunger": -5
+    },
+    "stats": {
+     "body": 0.35,
+     "charm": 0.1
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个会，一个不会。会的那个倒着滑，伸着两只手，一直没敢撒开。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "rink_watch",
+    "label": "扒着栏杆看人滑冰",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {
+     "charm": 0.06
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "猜下一个谁摔。猜错的给猜对的鞠一躬，鞠到腰都酸了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "step_sit",
+    "label": "在廊子底下坐会儿",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "energy": 3,
+     "mood": 2
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人一张报纸垫着坐。谁也没说话，数对面屋檐滴了多少下。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "borrow_book",
+    "label": "借一本书",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "借书卡上，前一个名字是 TA 的。隔了三天。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lib_read",
+    "label": "在阅览室看书",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "hours": [
+      480,
+      1230
+     ]
+    },
+    "needs": {
+     "energy": -8,
+     "mood": 2
+    },
+    "stats": {
+     "mind": 0.36
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "隔着一盏台灯，对面翻一页，这边也翻一页。后来谁先翻的，分不清了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "paper_read",
+    "label": "站着看报",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "hours": [
+      480,
+      1230
+     ]
+    },
+    "needs": {
+     "mood": 2,
+     "energy": -2
+    },
+    "stats": {
+     "mind": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一份报纸两个人看，你看正面，TA 看反面，念到好笑的地方才停。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wait_sit",
+    "label": "在长椅上坐会儿",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "energy": 3,
+     "mood": 1
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "给每个走过去的人编一趟车。扛扁担的去南方，抱花的哪儿也不去。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "board_read",
+    "label": "看车次牌",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人挑一个站名，都没去过。说好了，谁先去谁写信回来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "carry_bags",
+    "label": "帮人扛行李",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "maxAge": 29
+    },
+    "needs": {
+     "energy": -12,
+     "hunger": -6
+    },
+    "stats": {
+     "body": 0.3
+    },
+    "money": 2,
+    "together": {
+     "needs": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一只大箱子，一人一个把。走到站台，手心里一人一道红印子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "train_watch",
+    "label": "站在白线后头看火车",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 5
+    },
+    "stats": {
+     "mind": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "车开了，两个人冲着每一扇窗户招手。有一个人也冲这边招了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "fence_watch",
+    "label": "隔着栏杆看",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个数红的轿厢，一个数蓝的。数着数着，两边的手抓在同一根栏杆上。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "merry_ride",
+    "label": "坐一回转马",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 7
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一前一后两匹马，转了五圈，前头的老回头，怕后头的没跟上。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "cotton_candy",
+    "label": "买一支棉花糖",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "hunger": 4
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一支棉花糖，一人从一边吃。吃到当中，鼻尖上都沾着糖丝。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wheel_ride",
+    "label": "坐一圈摩天轮",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5
+    },
+    "needs": {
+     "mood": 9
+    },
+    "stats": {
+     "charm": 0.08
+    },
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "转到最顶上停了一下。往下找自己家，一个往东指，一个往西指。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "balloon_shoot",
+    "label": "打气球",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6
+    },
+    "needs": {
+     "mood": 5
+    },
+    "stats": {
+     "body": 0.06
+    },
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "十发子弹，一人五发。末一发两个人都不敢打，猜拳定的。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "feed_chicken",
     "label": "喂鸡、捡鸡蛋",
     "minutes": 40,
@@ -90045,6 +90676,96 @@ var CONTENT: Content = {
     "unlock": null,
     "far": false,
     "home": true
+   },
+   {
+    "id": "tongzi",
+    "name": "筒子楼",
+    "index": 16,
+    "top": 32000,
+    "width": 3400,
+    "floors": [
+     32760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
+   },
+   {
+    "id": "compound",
+    "name": "单位大院",
+    "index": 17,
+    "top": 34000,
+    "width": 4600,
+    "floors": [
+     34760
+    ],
+    "unlock": null,
+    "far": false,
+    "home": true
+   },
+   {
+    "id": "fair",
+    "name": "庙会",
+    "index": 18,
+    "top": 36000,
+    "width": 4000,
+    "floors": [
+     36760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "cinema",
+    "name": "电影院",
+    "index": 19,
+    "top": 38000,
+    "width": 3300,
+    "floors": [
+     38760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "funfair",
+    "name": "游乐场",
+    "index": 20,
+    "top": 40000,
+    "width": 3400,
+    "floors": [
+     40760
+    ],
+    "unlock": null,
+    "far": false
+   },
+   {
+    "id": "library",
+    "name": "图书馆",
+    "index": 21,
+    "top": 42000,
+    "width": 3000,
+    "floors": [
+     42760
+    ],
+    "unlock": {
+     "minAge": 6
+    },
+    "far": false
+   },
+   {
+    "id": "station",
+    "name": "火车站",
+    "index": 22,
+    "top": 44000,
+    "width": 3600,
+    "floors": [
+     44760
+    ],
+    "unlock": {
+     "minAge": 6
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -90323,6 +91044,184 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "cinema_door",
+    "name": "电影院门口",
+    "scene": "cinema",
+    "floor": 0,
+    "span": [
+     0,
+     1650
+    ],
+    "rect": [
+     0,
+     38360,
+     1650,
+     420
+    ]
+   },
+   {
+    "id": "rink",
+    "name": "旱冰场",
+    "scene": "cinema",
+    "floor": 0,
+    "span": [
+     1650,
+     3300
+    ],
+    "rect": [
+     1650,
+     38360,
+     1650,
+     420
+    ]
+   },
+   {
+    "id": "compound_qing",
+    "name": "青家",
+    "scene": "compound",
+    "floor": 0,
+    "span": [
+     0,
+     1200
+    ],
+    "rect": [
+     0,
+     34360,
+     1200,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "compound_yard",
+    "name": "院子",
+    "scene": "compound",
+    "floor": 0,
+    "span": [
+     1200,
+     2680
+    ],
+    "rect": [
+     1200,
+     34360,
+     1480,
+     420
+    ]
+   },
+   {
+    "id": "compound_gate",
+    "name": "大门口",
+    "scene": "compound",
+    "floor": 0,
+    "span": [
+     2680,
+     3400
+    ],
+    "rect": [
+     2680,
+     34360,
+     720,
+     420
+    ]
+   },
+   {
+    "id": "compound_mei",
+    "name": "梅家",
+    "scene": "compound",
+    "floor": 0,
+    "span": [
+     3400,
+     4600
+    ],
+    "rect": [
+     3400,
+     34360,
+     1200,
+     420
+    ],
+    "owner": "mei"
+   },
+   {
+    "id": "fair_gate",
+    "name": "口子上",
+    "scene": "fair",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     36360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "fair_stalls",
+    "name": "摊子上",
+    "scene": "fair",
+    "floor": 0,
+    "span": [
+     1000,
+     2500
+    ],
+    "rect": [
+     1000,
+     36360,
+     1500,
+     420
+    ]
+   },
+   {
+    "id": "fair_stage",
+    "name": "戏台底下",
+    "scene": "fair",
+    "floor": 0,
+    "span": [
+     2500,
+     4000
+    ],
+    "rect": [
+     2500,
+     36360,
+     1500,
+     420
+    ]
+   },
+   {
+    "id": "funfair_gate",
+    "name": "栏杆外头",
+    "scene": "funfair",
+    "floor": 0,
+    "span": [
+     0,
+     1200
+    ],
+    "rect": [
+     0,
+     40360,
+     1200,
+     420
+    ]
+   },
+   {
+    "id": "wheel",
+    "name": "摩天轮底下",
+    "scene": "funfair",
+    "floor": 0,
+    "span": [
+     1200,
+     3400
+    ],
+    "rect": [
+     1200,
+     40360,
+     2200,
+     420
+    ]
+   },
+   {
     "id": "lobby",
     "name": "挂号大厅",
     "scene": "hospital",
@@ -90367,6 +91266,38 @@ var CONTENT: Content = {
      1900,
      20360,
      900,
+     420
+    ]
+   },
+   {
+    "id": "lib_steps",
+    "name": "图书馆门口",
+    "scene": "library",
+    "floor": 0,
+    "span": [
+     0,
+     1100
+    ],
+    "rect": [
+     0,
+     42360,
+     1100,
+     420
+    ]
+   },
+   {
+    "id": "lib_room",
+    "name": "阅览室",
+    "scene": "library",
+    "floor": 0,
+    "span": [
+     1100,
+     3000
+    ],
+    "rect": [
+     1100,
+     42360,
+     1900,
      420
     ]
    },
@@ -90819,6 +91750,38 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "station_hall",
+    "name": "售票厅",
+    "scene": "station",
+    "floor": 0,
+    "span": [
+     0,
+     1800
+    ],
+    "rect": [
+     0,
+     44360,
+     1800,
+     420
+    ]
+   },
+   {
+    "id": "platform",
+    "name": "站台",
+    "scene": "station",
+    "floor": 0,
+    "span": [
+     1800,
+     3600
+    ],
+    "rect": [
+     1800,
+     44360,
+     1800,
+     420
+    ]
+   },
+   {
     "id": "breakfast",
     "name": "早点铺",
     "scene": "street",
@@ -90897,6 +91860,72 @@ var CONTENT: Content = {
      760,
      420
     ]
+   },
+   {
+    "id": "tongzi_qing",
+    "name": "青家",
+    "scene": "tongzi",
+    "floor": 0,
+    "span": [
+     0,
+     840
+    ],
+    "rect": [
+     0,
+     32360,
+     840,
+     420
+    ],
+    "owner": "qing"
+   },
+   {
+    "id": "tongzi_hall",
+    "name": "楼道",
+    "scene": "tongzi",
+    "floor": 0,
+    "span": [
+     840,
+     1760
+    ],
+    "rect": [
+     840,
+     32360,
+     920,
+     420
+    ]
+   },
+   {
+    "id": "tongzi_stair",
+    "name": "楼梯口",
+    "scene": "tongzi",
+    "floor": 0,
+    "span": [
+     1760,
+     2560
+    ],
+    "rect": [
+     1760,
+     32360,
+     800,
+     420
+    ]
+   },
+   {
+    "id": "tongzi_mei",
+    "name": "梅家",
+    "scene": "tongzi",
+    "floor": 0,
+    "span": [
+     2560,
+     3400
+    ],
+    "rect": [
+     2560,
+     32360,
+     840,
+     420
+    ],
+    "owner": "mei"
    },
    {
     "id": "villa_qing",
@@ -91699,6 +92728,476 @@ var CONTENT: Content = {
     "action": "puppet_try"
    },
    {
+    "id": "cinema_poster",
+    "zone": "cinema_door",
+    "scene": "cinema",
+    "at": [
+     330,
+     38760
+    ],
+    "actions": [
+     "poster_look"
+    ],
+    "action": "poster_look"
+   },
+   {
+    "id": "cinema_steps",
+    "zone": "cinema_door",
+    "scene": "cinema",
+    "at": [
+     780,
+     38760
+    ],
+    "actions": [
+     "chat",
+     "read"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "cinema_ticket",
+    "zone": "cinema_door",
+    "scene": "cinema",
+    "at": [
+     1160,
+     38760
+    ],
+    "actions": [
+     "film"
+    ],
+    "action": "film"
+   },
+   {
+    "id": "rink_counter",
+    "zone": "rink",
+    "scene": "cinema",
+    "at": [
+     1960,
+     38760
+    ],
+    "actions": [
+     "skate"
+    ],
+    "action": "skate"
+   },
+   {
+    "id": "rink_rail",
+    "zone": "rink",
+    "scene": "cinema",
+    "at": [
+     2350,
+     38760
+    ],
+    "actions": [
+     "rink_watch",
+     "rail_talk"
+    ],
+    "action": "rink_watch"
+   },
+   {
+    "id": "compound_bed_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     140,
+     34760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "compound_corner_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     395,
+     34760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "compound_desk_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     560,
+     34760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "compound_kid_desk_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     670,
+     34760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "compound_table_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     1000,
+     34760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "compound_basin_qing",
+    "zone": "compound_qing",
+    "scene": "compound",
+    "at": [
+     1140,
+     34760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "compound_bed_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     4460,
+     34760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "compound_corner_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     4205,
+     34760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "compound_desk_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     4040,
+     34760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "compound_kid_desk_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     3930,
+     34760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "compound_table_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     3600,
+     34760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "compound_basin_mei",
+    "zone": "compound_mei",
+    "scene": "compound",
+    "at": [
+     3460,
+     34760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "compound_knock",
+    "zone": "compound_yard",
+    "scene": "compound",
+    "at": [
+     1270,
+     34760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "compound_board",
+    "zone": "compound_yard",
+    "scene": "compound",
+    "at": [
+     1480,
+     34760
+    ],
+    "actions": [
+     "read",
+     "chat"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "compound_table",
+    "zone": "compound_yard",
+    "scene": "compound",
+    "at": [
+     2170,
+     34760
+    ],
+    "actions": [
+     "play_alley",
+     "chat"
+    ],
+    "action": "play_alley"
+   },
+   {
+    "id": "compound_bench",
+    "zone": "compound_yard",
+    "scene": "compound",
+    "at": [
+     2420,
+     34760
+    ],
+    "actions": [
+     "study",
+     "read",
+     "chat",
+     "sketch"
+    ],
+    "action": "study"
+   },
+   {
+    "id": "compound_knock_mei",
+    "zone": "compound_gate",
+    "scene": "compound",
+    "at": [
+     3340,
+     34760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "fair_walk",
+    "zone": "fair_gate",
+    "scene": "fair",
+    "at": [
+     540,
+     36760
+    ],
+    "actions": [
+     "fair_walk",
+     "chat"
+    ],
+    "action": "fair_walk"
+   },
+   {
+    "id": "fair_sugar",
+    "zone": "fair_stalls",
+    "scene": "fair",
+    "at": [
+     1200,
+     36760
+    ],
+    "actions": [
+     "sugar_draw"
+    ],
+    "action": "sugar_draw"
+   },
+   {
+    "id": "fair_ring",
+    "zone": "fair_stalls",
+    "scene": "fair",
+    "at": [
+     1930,
+     36760
+    ],
+    "actions": [
+     "ring_toss"
+    ],
+    "action": "ring_toss"
+   },
+   {
+    "id": "fair_booth",
+    "zone": "fair_stalls",
+    "scene": "fair",
+    "at": [
+     2360,
+     36760
+    ],
+    "actions": [
+     "night_market",
+     "side_couplets"
+    ],
+    "action": "night_market"
+   },
+   {
+    "id": "fair_under",
+    "zone": "fair_stage",
+    "scene": "fair",
+    "at": [
+     3010,
+     36760
+    ],
+    "actions": [
+     "stage_crawl"
+    ],
+    "action": "stage_crawl"
+   },
+   {
+    "id": "fair_bench",
+    "zone": "fair_stage",
+    "scene": "fair",
+    "at": [
+     3420,
+     36760
+    ],
+    "actions": [
+     "opera_watch"
+    ],
+    "action": "opera_watch"
+   },
+   {
+    "id": "funfair_rail",
+    "zone": "funfair_gate",
+    "scene": "funfair",
+    "at": [
+     280,
+     40760
+    ],
+    "actions": [
+     "fence_watch"
+    ],
+    "action": "fence_watch"
+   },
+   {
+    "id": "funfair_horse",
+    "zone": "wheel",
+    "scene": "funfair",
+    "at": [
+     1660,
+     40760
+    ],
+    "actions": [
+     "merry_ride"
+    ],
+    "action": "merry_ride"
+   },
+   {
+    "id": "funfair_candy",
+    "zone": "wheel",
+    "scene": "funfair",
+    "at": [
+     2060,
+     40760
+    ],
+    "actions": [
+     "cotton_candy"
+    ],
+    "action": "cotton_candy"
+   },
+   {
+    "id": "funfair_wheel",
+    "zone": "wheel",
+    "scene": "funfair",
+    "at": [
+     2600,
+     40760
+    ],
+    "actions": [
+     "wheel_ride"
+    ],
+    "action": "wheel_ride"
+   },
+   {
+    "id": "funfair_gun",
+    "zone": "wheel",
+    "scene": "funfair",
+    "at": [
+     3130,
+     40760
+    ],
+    "actions": [
+     "balloon_shoot"
+    ],
+    "action": "balloon_shoot"
+   },
+   {
     "id": "hosp_queue",
     "zone": "lobby",
     "scene": "hospital",
@@ -91725,6 +93224,77 @@ var CONTENT: Content = {
      "ward_meal"
     ],
     "action": "duty"
+   },
+   {
+    "id": "lib_step",
+    "zone": "lib_steps",
+    "scene": "library",
+    "at": [
+     480,
+     42760
+    ],
+    "actions": [
+     "step_sit",
+     "chat"
+    ],
+    "action": "step_sit"
+   },
+   {
+    "id": "lib_cards",
+    "zone": "lib_room",
+    "scene": "library",
+    "at": [
+     1290,
+     42760
+    ],
+    "actions": [
+     "borrow_book"
+    ],
+    "action": "borrow_book"
+   },
+   {
+    "id": "lib_seat",
+    "zone": "lib_room",
+    "scene": "library",
+    "at": [
+     1960,
+     42760
+    ],
+    "actions": [
+     "lib_read",
+     "study",
+     "side_translate",
+     "learn_english"
+    ],
+    "action": "lib_read"
+   },
+   {
+    "id": "lib_seat_b",
+    "zone": "lib_room",
+    "scene": "library",
+    "at": [
+     2210,
+     42760
+    ],
+    "actions": [
+     "lib_read",
+     "study",
+     "letter"
+    ],
+    "action": "lib_read"
+   },
+   {
+    "id": "lib_papers",
+    "zone": "lib_room",
+    "scene": "library",
+    "at": [
+     2600,
+     42760
+    ],
+    "actions": [
+     "paper_read"
+    ],
+    "action": "paper_read"
    },
    {
     "id": "market_soy",
@@ -92336,6 +93906,74 @@ var CONTENT: Content = {
     "action": "sleep"
    },
    {
+    "id": "station_bench",
+    "zone": "station_hall",
+    "scene": "station",
+    "at": [
+     330,
+     44760
+    ],
+    "actions": [
+     "wait_sit",
+     "chat"
+    ],
+    "action": "wait_sit"
+   },
+   {
+    "id": "station_window",
+    "zone": "station_hall",
+    "scene": "station",
+    "at": [
+     710,
+     44760
+    ],
+    "actions": [
+     "board_read"
+    ],
+    "action": "board_read"
+   },
+   {
+    "id": "station_carry",
+    "zone": "station_hall",
+    "scene": "station",
+    "at": [
+     1480,
+     44760
+    ],
+    "actions": [
+     "carry_bags",
+     "wait_sit"
+    ],
+    "action": "carry_bags"
+   },
+   {
+    "id": "station_edge",
+    "zone": "platform",
+    "scene": "station",
+    "at": [
+     2330,
+     44760
+    ],
+    "actions": [
+     "train_watch"
+    ],
+    "action": "train_watch"
+   },
+   {
+    "id": "station_sign",
+    "zone": "platform",
+    "scene": "station",
+    "at": [
+     2870,
+     44760
+    ],
+    "actions": [
+     "train_watch",
+     "letter"
+    ],
+    "action": "train_watch"
+   },
+   {
     "id": "breakfast_stall",
     "zone": "breakfast",
     "scene": "street",
@@ -92511,6 +94149,277 @@ var CONTENT: Content = {
      "kid_listen"
     ],
     "action": "kid_listen"
+   },
+   {
+    "id": "tongzi_bed_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     130,
+     32760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "tongzi_desk_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     340,
+     32760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "tongzi_kid_desk_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     430,
+     32760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "tongzi_table_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     570,
+     32760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "tongzi_corner_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     680,
+     32760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "tongzi_basin_qing",
+    "zone": "tongzi_qing",
+    "scene": "tongzi",
+    "at": [
+     778,
+     32760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "tongzi_bed_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     3270,
+     32760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "tongzi_desk_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     3060,
+     32760
+    ],
+    "actions": [
+     "picture_book",
+     "study",
+     "read",
+     "hm_books",
+     "hm_tape",
+     "buy_tape",
+     "learn_brush"
+    ],
+    "action": "picture_book"
+   },
+   {
+    "id": "tongzi_kid_desk_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     2970,
+     32760
+    ],
+    "actions": [
+     "kid_homework"
+    ],
+    "action": "kid_homework"
+   },
+   {
+    "id": "tongzi_table_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     2830,
+     32760
+    ],
+    "actions": [
+     "eat",
+     "hm_milk",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_piece",
+     "buy_console",
+     "learn_cook"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "tongzi_corner_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     2720,
+     32760
+    ],
+    "actions": [
+     "piano",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_pc"
+    ],
+    "action": "piano"
+   },
+   {
+    "id": "tongzi_basin_mei",
+    "zone": "tongzi_mei",
+    "scene": "tongzi",
+    "at": [
+     2622,
+     32760
+    ],
+    "actions": [
+     "wash"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "tongzi_knock",
+    "zone": "tongzi_hall",
+    "scene": "tongzi",
+    "at": [
+     940,
+     32760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
+   },
+   {
+    "id": "tongzi_stove",
+    "zone": "tongzi_hall",
+    "scene": "tongzi",
+    "at": [
+     1180,
+     32760
+    ],
+    "actions": [
+     "chat",
+     "coal"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "tongzi_tap",
+    "zone": "tongzi_hall",
+    "scene": "tongzi",
+    "at": [
+     1560,
+     32760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "tongzi_table",
+    "zone": "tongzi_stair",
+    "scene": "tongzi",
+    "at": [
+     1840,
+     32760
+    ],
+    "actions": [
+     "study",
+     "read",
+     "chat",
+     "learn_brush"
+    ],
+    "action": "study"
+   },
+   {
+    "id": "tongzi_play",
+    "zone": "tongzi_stair",
+    "scene": "tongzi",
+    "at": [
+     2200,
+     32760
+    ],
+    "actions": [
+     "play_alley",
+     "chat"
+    ],
+    "action": "play_alley"
+   },
+   {
+    "id": "tongzi_knock_mei",
+    "zone": "tongzi_stair",
+    "scene": "tongzi",
+    "at": [
+     2460,
+     32760
+    ],
+    "actions": [
+     "knock"
+    ],
+    "action": "knock"
    },
    {
     "id": "villa_bed_qing",
@@ -93201,6 +95110,96 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "cinema.to_fair",
+    "scene": "cinema",
+    "at": [
+     60,
+     38760
+    ],
+    "to": "fair",
+    "arrive": [
+     3900,
+     36760
+    ],
+    "label": "去庙会",
+    "ride": 0
+   },
+   {
+    "id": "cinema.to_funfair",
+    "scene": "cinema",
+    "at": [
+     3210,
+     38760
+    ],
+    "to": "funfair",
+    "arrive": [
+     60,
+     40760
+    ],
+    "label": "去游乐场",
+    "ride": 0
+   },
+   {
+    "id": "compound.to_street",
+    "scene": "compound",
+    "at": [
+     3010,
+     34760
+    ],
+    "to": "street",
+    "arrive": [
+     2790,
+     2760
+    ],
+    "label": "出大门",
+    "ride": 0
+   },
+   {
+    "id": "fair.to_street",
+    "scene": "fair",
+    "at": [
+     120,
+     36760
+    ],
+    "to": "street",
+    "arrive": [
+     3690,
+     2760
+    ],
+    "label": "回河畔里",
+    "ride": 0
+   },
+   {
+    "id": "fair.to_cinema",
+    "scene": "fair",
+    "at": [
+     3900,
+     36760
+    ],
+    "to": "cinema",
+    "arrive": [
+     60,
+     38760
+    ],
+    "label": "去电影院",
+    "ride": 0
+   },
+   {
+    "id": "funfair.to_cinema",
+    "scene": "funfair",
+    "at": [
+     60,
+     40760
+    ],
+    "to": "cinema",
+    "arrive": [
+     3210,
+     38760
+    ],
+    "label": "回电影院",
+    "ride": 0
+   },
+   {
     "id": "hospital.to_park",
     "scene": "hospital",
     "at": [
@@ -93229,6 +95228,21 @@ var CONTENT: Content = {
     ],
     "label": "坐车回家",
     "ride": 30
+   },
+   {
+    "id": "library.to_street",
+    "scene": "library",
+    "at": [
+     100,
+     42760
+    ],
+    "to": "street",
+    "arrive": [
+     1930,
+     2760
+    ],
+    "label": "回河畔里",
+    "ride": 0
    },
    {
     "id": "market.to_street",
@@ -93381,6 +95395,21 @@ var CONTENT: Content = {
     "ride": 240
    },
    {
+    "id": "station.to_street",
+    "scene": "station",
+    "at": [
+     100,
+     44760
+    ],
+    "to": "street",
+    "arrive": [
+     620,
+     2760
+    ],
+    "label": "回河畔里",
+    "ride": 0
+   },
+   {
     "id": "street.to_primary",
     "scene": "street",
     "at": [
@@ -93409,6 +95438,51 @@ var CONTENT: Content = {
     ],
     "label": "坐车去外地",
     "ride": 240
+   },
+   {
+    "id": "street.to_tongzi",
+    "scene": "street",
+    "at": [
+     1140,
+     2760
+    ],
+    "to": "tongzi",
+    "arrive": [
+     1960,
+     32760
+    ],
+    "label": "去筒子楼",
+    "ride": 0
+   },
+   {
+    "id": "street.to_compound",
+    "scene": "street",
+    "at": [
+     2790,
+     2760
+    ],
+    "to": "compound",
+    "arrive": [
+     3010,
+     34760
+    ],
+    "label": "去单位大院",
+    "ride": 0
+   },
+   {
+    "id": "street.to_station",
+    "scene": "street",
+    "at": [
+     620,
+     2760
+    ],
+    "to": "station",
+    "arrive": [
+     100,
+     44760
+    ],
+    "label": "去火车站",
+    "ride": 0
    },
    {
     "id": "street.to_middle",
@@ -93471,6 +95545,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "street.to_library",
+    "scene": "street",
+    "at": [
+     1930,
+     2760
+    ],
+    "to": "library",
+    "arrive": [
+     100,
+     42760
+    ],
+    "label": "去图书馆",
+    "ride": 0
+   },
+   {
     "id": "street.to_park",
     "scene": "street",
     "at": [
@@ -93516,6 +95605,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "street.to_fair",
+    "scene": "street",
+    "at": [
+     3690,
+     2760
+    ],
+    "to": "fair",
+    "arrive": [
+     120,
+     36760
+    ],
+    "label": "去庙会",
+    "ride": 0
+   },
+   {
     "id": "street.to_river",
     "scene": "street",
     "at": [
@@ -93528,6 +95632,21 @@ var CONTENT: Content = {
      4760
     ],
     "label": "去海河边",
+    "ride": 0
+   },
+   {
+    "id": "tongzi.to_street",
+    "scene": "tongzi",
+    "at": [
+     1960,
+     32760
+    ],
+    "to": "street",
+    "arrive": [
+     1140,
+     2760
+    ],
+    "label": "下楼出门",
     "ride": 0
    },
    {
@@ -93579,7 +95698,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   32000
+   46000
   ],
   "spawn": {
    "qing": [

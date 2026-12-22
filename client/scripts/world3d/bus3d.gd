@@ -181,7 +181,7 @@ func _seats() -> void:
 	legs(7.52, 7.73, -2.08, -1.67, 0.5, 0.025, IRON)
 	# 门边的牌子
 	_labels["fare"] = _label("票价 五角", Vector3(5.6, 3.15, ZW + 0.07), 0.005, REDB)
-	_labels["route"] = _label("火车站 － 动物园", Vector3(14.4, 3.15, ZW + 0.07), 0.0040, REDB)
+	_labels["route"] = _label("火车站 － 动物园", Vector3(14.4, 3.15, ZW + 0.07), 0.0034, REDB)
 	f(11.35, 13.1, 2.94, 3.32, ZW + 0.012, Color("#f6efdc"))
 	_label("老 幼 病 残 孕 专 座", Vector3(12.22, 3.13, ZW + 0.03), 0.0042, REDB)
 	f(15.6, 17.4, 2.94, 3.32, ZW + 0.012, Color("#f6efdc"))

@@ -562,9 +562,11 @@ func _lights() -> void:
 	_add_lamp(Vector3(18.4, 2.1, -1.3), Color(1.0, 0.78, 0.48), 4.4, 1.5)
 	_add_lamp(Vector3(20.6, 2.1, -1.3), Color(1.0, 0.78, 0.48), 4.4, 1.5)
 	_add_lamp(Vector3(23.9, 1.95, -1.2), Color(1.0, 0.8, 0.5), 3.2, 1.4)
-	_add_lamp(Vector3(17.6, 3.6, -6.0), Color(1.0, 0.66, 0.4), 6.5, 1.3)
+	_flood(Vector3(17.6, 3.6, -6.0), Color(1.0, 0.66, 0.4), 8.8, 1.3)
 	_add_lamp(Vector3(29.6, 3.2, -2.2), Color(1.0, 0.82, 0.54), 4.6, 1.6, 0.75)
 	_add_lamp(Vector3(33.6, 3.2, -2.2), Color(1.0, 0.82, 0.54), 4.6, 1.6, 0.75)
 	_add_lamp(Vector3(31.6, 1.7, 0.2), Color(1.0, 0.78, 0.5), 3.4, 1.0)
-	_add_lamp(Vector3(38.0, 2.9, -1.4), Color(1.0, 0.8, 0.52), 4.0, 1.2)
+	_flood(Vector3(38.0, 2.9, -1.4), Color(1.0, 0.8, 0.52), 5.4, 1.2)
+	for x in [2.2, 7.4, 13.3, 16.6, 22.2, 26.4, 36.0]:  # 摊子和摊子当中，人走过去别掉进黑里
+		_flood(Vector3(x, 3.4, 0.2), Color(1.0, 0.8, 0.54), 5.6, 1.1)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.6)

@@ -101,7 +101,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus", "arcade"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）

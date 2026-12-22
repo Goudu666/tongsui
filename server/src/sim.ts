@@ -52,7 +52,33 @@ function lifeOther(r: Role): Role {
 
 // ---------- 时间 ----------
 
+/**
+ * 第几个日子是什么时候。规则里到处都问，一辈子问上百万回，回回现拼「8 岁 · 春」那行字最费工夫：
+ * 头 LIFE_TIMES_KEPT 个日子（一辈子八十来个）算过一回就记着，给出去的是抄件，拿去改了也不碍事。记在闭包里，理由同 lifeIndex。
+ */
+var LIFE_TIMES_KEPT = 400;
+var lifeTimeKept = (function () {
+  var kept: { [turn: number]: TimeInfo } = {};
+  return function (turn: number): TimeInfo {
+    var hit = kept[turn];
+    if (hit) return hit;
+    var t = lifeTimeWork(turn);
+    if (turn >= 0 && turn < LIFE_TIMES_KEPT && turn === Math.floor(turn)) kept[turn] = t;
+    return t;
+  };
+})();
+
 function lifeTimeAt(turn: number): TimeInfo {
+  var t = lifeTimeKept(turn);
+  return { age: t.age, stage: t.stage, season: t.season, label: t.label };
+}
+
+/** 只问几岁的：不抄整份 */
+function lifeAgeAt(turn: number): number {
+  return lifeTimeKept(turn).age;
+}
+
+function lifeTimeWork(turn: number): TimeInfo {
   var start = 0;
   for (var i = 0; i < STAGE_TABLE.length; i++) {
     var st = STAGE_TABLE[i];
@@ -80,6 +106,48 @@ function lifeTimeAt(turn: number): TimeInfo {
 function lifeFind<T extends { id: string }>(list: T[], id: string): T {
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   throw new Error("not found: " + id);
+}
+
+/** 地图的索引：点位、地方、行动、图按 id 找。影子每一段要把两百来个点位看一遍，回回从头扫太慢。规矩同 lifeIndex */
+interface LifeMapIndex {
+  spots: { [id: string]: Spot };
+  zones: { [id: string]: Zone };
+  scenes: { [id: string]: Scene };
+  actions: { [id: string]: Action };
+}
+
+function lifeTable<T extends { id: string }>(list: T[]): { [id: string]: T } {
+  var out: { [id: string]: T } = Object.create(null);
+  for (var i = 0; i < list.length; i++) if (!out[list[i].id]) out[list[i].id] = list[i];
+  return out;
+}
+
+var lifeMapIndex = (function () {
+  var spots: Spot[] | null = null;
+  var zones: Zone[] | null = null;
+  var scenes: Scene[] | null = null;
+  var actions: Action[] | null = null;
+  var n = -1;
+  var idx: LifeMapIndex;
+  return function (c: Content): LifeMapIndex {
+    var m = c.map;
+    var len = m.spots.length + m.zones.length + m.scenes.length + m.actions.length;
+    if (m.spots === spots && m.zones === zones && m.scenes === scenes && m.actions === actions && len === n) return idx;
+    idx = { spots: lifeTable(m.spots), zones: lifeTable(m.zones), scenes: lifeTable(m.scenes), actions: lifeTable(m.actions) };
+    spots = m.spots;
+    zones = m.zones;
+    scenes = m.scenes;
+    actions = m.actions;
+    n = len;
+    return idx;
+  };
+})();
+
+/** 从索引里拿一样，没有就抛（和 lifeFind 一样） */
+function lifeAt<T>(table: { [id: string]: T }, id: string): T {
+  var hit = table[id];
+  if (!hit) throw new Error("not found: " + id);
+  return hit;
 }
 
 /** 内容的索引：按 id 找事件、关口单子（顺序和 c.events 里一样） */
@@ -460,7 +528,7 @@ function lifeMilestoneLocks(s: LifeState, c: Content): { [R in Role]?: { [option
 
 /** 从现在到满 age 岁的第一天，还要过几个日子（今天就是那天返回 0） */
 function lifeTurnsUntilAge(turn: number, age: number): number {
-  for (var k = 0; k < 400; k++) if (lifeTimeAt(turn + k).age >= age) return k;
+  for (var k = 0; k < 400; k++) if (lifeAgeAt(turn + k) >= age) return k;
   return 400;
 }
 
@@ -504,7 +572,7 @@ function lifeGoal(s: LifeState, c: Content, role: Role): GoalView | null {
   if (s.phase !== "life") return null;
   var p = s.persons![role];
   if (!p.alive) return null;
-  var age = lifeTimeAt(s.turn).age;
+  var age = lifeAgeAt(s.turn);
   var seen = lifeSeenIds(s, role);
   lifeKidBind(s);
   var best: LifeEvent | null = null;
@@ -554,7 +622,7 @@ function lifeGoalView(s: LifeState, c: Content, role: Role, best: LifeEvent, atA
     if (why) gl.era = why;
     if (!gl.ok) { var ph = pullGoalHint(s, c, role, best, o); if (ph) gl.pull = ph; }
     // 还没够着：哪样本事学到手这条线能低几分（skill.ts）
-    if (!gl.ok) { var sh = skillLineHints(c, p, o, at.flags, eraYear(s, c, atAge), raw, lifeTimeAt(s.turn).age); if (sh.length) gl.sk = sh; }
+    if (!gl.ok) { var sh = skillLineHints(c, p, o, at.flags, eraYear(s, c, atAge), raw, lifeAgeAt(s.turn)); if (sh.length) gl.sk = sh; }
     else if (!w.money && o.cost) {
       var gcost = lifeOptionCost(best, o, p);
       if (gcost > p.money) {
@@ -951,7 +1019,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   growthDayEnd(s, c);
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
-  var prevAge = lifeTimeAt(s.turn).age;
+  var prevAge = lifeAgeAt(s.turn);
   var sleeps: string[] = [];
   var sleepers: string[] = [];
   var cash: { [R in Role]?: number } = {};

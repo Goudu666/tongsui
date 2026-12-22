@@ -131,6 +131,55 @@
    }
   }
  ],
+ "arcade": [
+  {
+   "id": "arcade_boss",
+   "name": "换币的",
+   "at": 2110,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "一块四个。五毛？五毛两个，不赊账。",
+     "你妈来了我可拦不住，后门在那边。"
+    ],
+    "teen": [
+     "校服脱了再进来。算了，穿着也别进来。"
+    ],
+    "young": [
+     "包夜五块，泡面另算。"
+    ],
+    "default": [
+     "就剩这两台老机器，修一回，我得找半个月零件。"
+    ]
+   }
+  },
+  {
+   "id": "arcade_kid",
+   "name": "旁边看的",
+   "at": 960,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "往上跳，往上跳！哎呀。"
+    ],
+    "default": [
+     "您这手法，练过？"
+    ]
+   }
+  }
+ ],
  "away": [
   {
    "id": "dorm_ayi",

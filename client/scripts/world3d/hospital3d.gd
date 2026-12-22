@@ -174,6 +174,8 @@ func _lobby() -> void:
 	prop("snake_plant", Vector3(1.8, 0.0, -2.36), 0.0, 1.1)
 	prop("monstera", Vector3(9.12, 0.0, -2.3), 0.4, 0.95)
 
+	_flag_text("jinqi", Vector3(8.72, 2.2, ZB), "妙手\n回春", 0.0062)
+
 	# 玻璃挂号窗口（hosp_queue = 5.2，横跨 4.1..8.15）
 	bx("hosp_tile", 4.05, 8.18, 0.0, 1.02, -2.18, -1.92)
 	bx("slab_hosp", 3.98, 8.24, 1.02, 1.08, -2.22, -1.8)
@@ -264,6 +266,9 @@ func _ward_hall() -> void:
 	prop("wheelchair", Vector3(14.92, 0.0, -1.85), 0.12)
 	prop("med_cart", Vector3(12.96, 0.0, -1.95))
 	prop("notice_board", Vector3(11.05, 2.1, ZB + 0.02), 0.0, 0.62)
+	# 走廊墙上：病人送的锦旗、卫生宣传画
+	_flag_text("jinqi", Vector3(14.62, 2.22, ZB), "医者\n仁心", 0.0062)
+	prop("health_posters", Vector3(13.32, 1.98, ZB + 0.02), 0.0, 0.62)
 	# 两扇病房木门与门牌号「301」「302」
 	var doors: Array = [[12.15, "301"], [15.62, "302"]]
 	for d: Array in doors:
@@ -320,6 +325,11 @@ func _boiler_steam() -> void:
 # ward (19.0..28.0)：安静透亮的河景三床病房 + 陪床折叠椅（核心）
 # ======================================================================
 
+func _flag_text(n: String, at: Vector3, text: String, px: float) -> void:
+	prop(n, at)
+	_label(text, at + Vector3(0, 0, 0.03), px, Color("#f0cf72"))
+
+
 func _ward() -> void:
 	bx("hosp_lino", 19.0, W, -0.02, 0.008, ZB, ZF)
 	# 后墙挖出朝河大窗洞（19.8..27.2, 0.95..2.98）
@@ -334,6 +344,7 @@ func _ward() -> void:
 		bx("alu_frame", mx - 0.03, mx + 0.03, 0.95, 2.98, ZB - 0.12, ZB - 0.04)
 	bx("alu_frame", 19.85, 27.15, 2.28, 2.33, ZB - 0.11, ZB - 0.05)
 
+	_flag_text("jinqi_wide", Vector3(20.2, 3.32, ZB), "细心照料", 0.0045)
 	# 三张安静的病床（headboard 靠后墙，留出 Z=0 宽敞通道）
 	var bed_xs: Array = [20.55, 24.18, 26.72]
 	for bi: int in 3:

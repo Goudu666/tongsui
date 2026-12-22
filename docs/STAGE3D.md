@@ -12,6 +12,8 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 暗面 = 底色 × 影色；亮面 = 底色 × 主光色。两块之间是硬边，影子边上一条网点。
 - 色调映射 LINEAR，不开雾、辉光、调色。
 - 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。
+- 灯挂得高过 4 米，`_add_lamp` 的末一个参数给 `HIGH_LAMP`。默认的衰减到 4 米就掉到 0.30 的硬边以下，地上只剩一圈网点，等于没开灯（12-22 以前街上和河对岸的路灯都是这样）。
+- 路灯杆立在人身后（z -0.4 左右，灯臂伸到前头），别立在马路牙子上：杆子离镜头近，又粗又黑，正好挡在人脸上。
 - 早晚灯和天光一起亮：傍晚 17:20 到 18:20 店里、家里、窗户陆续亮到四五成，天黑再开足；早上 7:00 到 7:50 陆续关（`stage3d._early`）。太阳和灯是两遍画、加在一起的，所以这一阵太阳收三成多，不然窗光照到的墙会冲成柠檬黄。
 - 透明的玻璃（橱窗）料名要进 `NO_HULL`：描边的外壳是实心的墨色，隔着玻璃看进去会整块发黑。
 
@@ -44,6 +46,8 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 
 贴地的高出地面 2 到 6 毫米就够，两层叠着再错开 4 毫米。写法看 `village3d.gd` 的 `_country_road()`、`seaside3d.gd` 的 `_beach()`。
 
+只有某几季才有的道具走 `_props_in(季节, [[名字, 位置, 朝向, 大小], …], 脚印)`，在 `set_season` 之前调。花盆、开着的花、长着叶子的都要分季，不然雪地里开着花。
+
 ## 道具
 
 家具和小件在 Blender 里用脚本做，一件一个函数，不手工摆弄模型文件：
@@ -73,6 +77,11 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 | 植物 | `monstera` `snake_plant` `pothos` `pots_row` `pot_flower` `bloom_pink` `bloom_gold` `bloom_white` `bloom_violet` |
 | 夜市 | `cart_skewers`（烤串） `cart_noodles`（炒粉） `cart_fruit`（切水果） `cart_tea`（奶茶）：宽 1.7 米的摊车，招牌的字在场景里写 |
 | 菜摊 | `tray_tomato` `tray_cucumber` `tray_corn` `tray_eggplant` `tray_orange` `tray_greens` `tray_pepper` `tray_potato`（一屉宽 0.62 米，往镜头斜） `basket_apple` `basket_scallion` `cabbage_table` `cabbage_pile` |
+| 小摊和铺面 | `jianbing_top` `skewer_top` `tanghulu_pole`（摆在大学门口的推车上） `drum_set` `tea_cabinet`（茶社） `parcel_shelf`（邮局） `coach_bus`（长途大巴，长 6.4 米） |
+| 医院 | `jinqi`（竖锦旗） `jinqi_wide`（横的，字在场景里写） `health_posters`（三张一排） |
+| 门口和车 | `planter_long`（长花槽） `miandi`（黄面的，长 3.2 米，八九十年代用） |
+| 冬天 | `snowman` `snow_heap`（插着铁锨） `snow_bank`（靠着扫帚） `coal_stack`（蜂窝煤） `pots_winter` `ice_sled` |
+| 远处 | `poplar` `poplar_gold` `poplar_bare` `poplar_nest` `far_house`：面数压得低，只摆在 z -15 以外 |
 | 厨房、洗衣 | `fridge` `fridge_old` `washer` `rack_dishes` `wall_kitchen`* `stockpot` `gas_bottle` `laundry_rack` `bucket_mop` `water_heater`* |
 | 出租屋 | `clothes_rack` `suitcase` `boxes` `guitar` `noodle_boxes` `poster_a`* `poster_b`* `fairy_lights`* `fan_stand` `desk_stuff` |
 | 医院 | `hospital_bed` `iv_stand` `wheelchair` `vending` `water_cooler` `med_cart` `notice_board`* `ward_monitor`* `flowers_table` |
@@ -88,7 +97,8 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 1. 新文件 `client/scripts/world3d/<id>3d.gd`，`extends "res://scripts/world3d/set3d.gd"`，照 `newhome3d.gd` 的 `build()` 写。
 2. `stage3d.gd`：`BUILDERS` 加一行（路径字符串，懒加载）；`SET_TINT` 加主色；有屋子的写进 `SLANT_SETS` 或 `CLASS_SETS`。
 3. 一个物体最多吃 8 盏灯；`_dry` 的盒子最多 8 个。
-4. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
+4. 道具按 x 每 9 米合成一个网格（`PROP_SPAN`），镜头外的整段不画。一件道具跨两段也没关系，跟着落脚点走。小叶子、小花的段数在 `props_kit.leaf` 和 `_petals` 里按大小定，新做的植物用这两个，别自己写密的。
+5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。
 
 ## 标题页、雨天、剖开的屋子
 

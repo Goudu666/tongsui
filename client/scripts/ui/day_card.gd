@@ -20,7 +20,8 @@ const OUT_OF_REACH := 2
 
 ## 往 parent 里摆：今天的一条时间、长了什么、下一道关
 ## goal_parent：下一道关摆在哪（宽卡右栏）；不给就接着摆在 parent 里
-static func build(parent: Container, e: Dictionary, me: String, other: String, names: Dictionary, goal_parent: Container = null) -> void:
+## gains_parent：长了什么、兜里多了多少摆在哪（有相片的那天跟在相片底下）；不给也接着摆
+static func build(parent: Container, e: Dictionary, me: String, other: String, names: Dictionary, goal_parent: Container = null, gains_parent: Container = null) -> void:
 	var spent: Dictionary = _d(e.get("spent"))
 	var mine: Array = spent.get(me, []) if spent.get(me) is Array else []
 	var theirs: Array = spent.get(other, []) if spent.get(other) is Array else []
@@ -49,20 +50,21 @@ static func build(parent: Container, e: Dictionary, me: String, other: String, n
 	var net := float(_d(e.get("money")).get(me, 0.0))
 	var on_bar := str(g.get("unit", "")) == "块" and int(g.get("have", 0)) > int(g.get("have0", 0))
 	var cash := "" if on_bar else cash_text(net)
+	var into: Container = gains_parent if gains_parent != null else parent
 	if grew != "":
 		var row := Grew.new()
 		row.gains = _d(_d(e.get("gains")).get(me))
 		row.color = P.role_color(me)
-		parent.add_child(row)
+		into.add_child(row)
 	elif cash == "" or net < 0.0:
-		Kit.label(parent, "这一天没长什么，日子照样过去。", P.FS_BODY - 2, P.INK)
+		Kit.label(into, "这一天没长什么，日子照样过去。", P.FS_BODY - 2, P.INK)
 	if cash != "":
 		# 上了一天班什么也没长：进账就是这一页的正文；别的时候是底下一行小字
 		var lead := grew == "" and net > 0.0
-		Kit.label(parent, cash, P.FS_BODY - 2 if lead else P.FS_LABEL, P.INK if lead else P.INK_MID)
+		Kit.label(into, cash, P.FS_BODY - 2 if lead else P.FS_LABEL, P.INK if lead else P.INK_MID)
 	var gp: Container = goal_parent if goal_parent != null else parent
 	if not g.is_empty():
-		if goal_parent == null:
+		if goal_parent == null and gains_parent == null:
 			Kit.rule(parent, P.HAIR)
 		goal_block(gp, g, P.role_color(me))
 	var tg2: Dictionary = _d(_d(e.get("goal")).get(other))
@@ -201,6 +203,41 @@ static func _hours(mins: float) -> String:
 
 static func _d(v: Variant) -> Dictionary:
 	return v if v is Dictionary else {}
+
+
+## 今天的相片（day_snap.gd）：带白边、歪一点点，显影一样慢慢出来
+class Print extends Control:
+	const EDGE := 16.0
+	const TILT := -1.6
+	var tex: Texture2D
+	var _t := 0.0
+
+	func _init(p_tex: Texture2D) -> void:
+		tex = p_tex
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(560, 372)
+		resized.connect(func() -> void: custom_minimum_size.y = (size.x - 28.0 - EDGE * 2.0) * tex.get_height() / tex.get_width() + EDGE * 2.0 + 40.0)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+		if _t > 0.9:
+			set_process(false)
+
+	func _draw() -> void:
+		var card := Vector2(size.x - 28.0, size.y - 40.0)
+		var base := Transform2D(deg_to_rad(TILT), Vector2(size.x / 2.0, size.y / 2.0 + 6.0))
+		draw_set_transform_matrix(base)
+		var r := Rect2(-card / 2.0, card)
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(6, 8), 3.0, 3.0)
+		var pic := r.grow(-EDGE)
+		draw_texture_rect(tex, pic, false)
+		var blank := 1.0 - clampf((_t - 0.1) / 0.7, 0.0, 1.0)
+		if blank > 0.0:
+			draw_rect(pic, Color(P.PAPER_HI, blank))
+		draw_rect(pic, Color(P.INK, 0.8), false, 1.8)
+		Paper.tape(self, Vector2(0, r.position.y + 2.0), 140.0, base)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## 今天的一条时间：06:30 到 22:00，五段的分界画短线，做了事的地方是色块（搭伴是叠印色），上面写做了什么。对门的在底下细一条

@@ -224,6 +224,15 @@ func _spawn_walker() -> void:
 	_walkers.append(w)
 
 
+## 正说着的那句话占着哪一块（世界坐标）；没人开口是空的。出口的牌子看这个让一让
+func said_rect() -> Rect2:
+	for p in _people:
+		if is_instance_valid(p) and p.visible and p._say != "":
+			var r: Rect2 = p.say_rect()
+			return Rect2(p.position + r.position, r.size)
+	return Rect2()
+
+
 ## 主角（本地玩家）在哪：街坊搭腔看这个
 func me_pos() -> Variant:
 	if world == null or world.me() == null:
@@ -235,6 +244,8 @@ func me_pos() -> Variant:
 ## 一位街坊：干一阵、歇一阵；你走近了转过来搭一句
 ## ------------------------------------------------------------------
 class Folk extends Node2D:
+	const HUD_LEFT := 402.0   ## 屏幕左上角年纪那张卡到这儿（ui/hud.gd）
+	const HUD_RIGHT := 492.0  ## 右上角 TA 那张卡占这么宽
 	var id := ""
 	var scene_id := ""
 	var display_name := ""
@@ -386,6 +397,25 @@ class Folk extends Node2D:
 		elif _bub != "" and _bub_t < 1.8:
 			Bubble.draw(cv, _bub, Vector2(_sprite.position.x + (-30.0 if _flip else 30.0), -196.0), 17.0, P.INK_SOFT, _bub_t, 1.8, 1.0 if _flip else -1.0)
 
+	## 那条纸片连上头的名字，占多大一块（脚底是原点）
+	func say_rect() -> Rect2:
+		var w := P.font().get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		return Rect2(_sprite.position.x * 1.6 + _say_dx(w) - w / 2.0 - 26.0, -266.0 - _lift, w + 52.0, 70.0)
+
+	## 纸条往里让多少：顶上两头是 HUD 的卡（左边年纪那张、右边 TA 那张），站在它们底下的人说话，字会被盖掉半句。
+	## 让到尖角还在纸条上为止
+	func _say_dx(w: float) -> float:
+		var xf := get_global_transform_with_canvas()
+		var k := maxf(xf.get_scale().x, 0.01)
+		var x := xf.origin.x + _sprite.position.x * 1.6 * k
+		var half := (w / 2.0 + 26.0) * k
+		var lo := HUD_LEFT + half
+		var hi := get_viewport_rect().size.x - HUD_RIGHT - half
+		if lo > hi:
+			return 0.0
+		var most := maxf(0.0, w / 2.0 - 12.0)
+		return clampf((clampf(x, lo, hi) - x) / k, -most, most)
+
 	## 搭的那句话：一条纸片，上头一行小字写是谁
 	func _draw_say(cv: CanvasItem) -> void:
 		var f := P.font()
@@ -394,14 +424,15 @@ class Folk extends Node2D:
 			return
 		var ci := cv.get_canvas_item()
 		var w := f.get_string_size(_say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		var r := Rect2(-w / 2.0 - 18.0, -244.0 - _lift, w + 36.0, 44.0)
+		var dx := _say_dx(w)
+		var r := Rect2(dx - w / 2.0 - 18.0, -244.0 - _lift, w + 36.0, 44.0)
 		r = Rect2(r.get_center() - r.size * a / 2.0, r.size * a)  # 弹出来、收回去，不淡
 		Paper.fill(ci, PackedVector2Array([Vector2(-13, r.end.y - 2), Vector2(13, r.end.y - 2), Vector2(5, r.end.y + 20)]), P.INK)
 		Paper.sheet(ci, r, P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.0)
 		Paper.fill(ci, PackedVector2Array([Vector2(-7, r.end.y - 1), Vector2(8, r.end.y - 1), Vector2(4, r.end.y + 11)]), P.PAPER_HI)
 		if a < 0.95:
 			return
-		cv.draw_string(f, Vector2(-w / 2.0, r.get_center().y + 8.0), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, P.INK)
+		cv.draw_string(f, Vector2(dx - w / 2.0, r.get_center().y + 8.0), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, P.INK)
 		# 谁说的：左上角一小条墨
 		var df := P.display()
 		var nw := df.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x

@@ -613,7 +613,10 @@ func _water() -> void:
 		mi.material_override = _water_mat
 		mi.position = Vector3(21.6, p[1], -3.0)
 		add_child(mi)
+	var first := get_child_count()
 	puff(Vector3(21.6, 2.1, -3.0), 5, 0.45, 0.07, Color("#dff1f4"), 0.85, 1.1)
+	for i in range(first, get_child_count()):
+		_season_nodes.append([get_child(i), ["spring", "summer", "autumn"]])
 	var jet := StandardMaterial3D.new()
 	jet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	jet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -633,6 +636,20 @@ func _water() -> void:
 	mj.material_override = jet
 	mj.position = Vector3(21.6, 0, -3.0)
 	add_child(mj)
+	_season_nodes.append([mj, ["spring", "summer", "autumn"]])
+	# 冬天停了水，池子冻实，上头那只盘子沿上挂一圈冰溜子
+	_begin()
+	for i in 16:
+		var a := TAU * i / 16.0
+		var drop := 0.2 + 0.09 * (i * 7 % 4)
+		cyl("flat", Vector3(21.6 + cos(a) * 0.76, 1.24 - drop, -3.0 + sin(a) * 0.76), 0.005, 0.032, drop, 5, Color("#dcebf0"))
+	_season_nodes.append([part("fountain_ice", false), ["winter"]])
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	if _water_mat != null:
+		_water_mat.albedo_color = Color("#c9dde4") if season == "winter" else Color("#7fbfd0")
 
 
 func _season() -> void:
@@ -663,4 +680,6 @@ func _lights() -> void:
 	for x in [23.55, 26.45]:
 		_add_lamp(Vector3(x, 2.7, -1.0), Color(1.0, 0.82, 0.56), 3.6, 1.3)
 	_flood(Vector3(20.0, 2.2, -4.2), Color(1.0, 0.82, 0.56), 6.4, 1.3)
+	for x in [18.9, 23.3]:  # 廊下和门柱上的球灯照过来：人站在喷泉跟前，正脸是亮的
+		_flood(Vector3(x, 2.9, 0.5), Color(1.0, 0.84, 0.6), 6.4, 1.1)
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.6)

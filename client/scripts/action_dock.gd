@@ -10,7 +10,7 @@ extends RefCounted
 ## main.gd 在这几处调进来：
 ##   _process              → show_spot_action（每帧：站在哪个点位，按钮上写什么）
 ##   _build_layers         → on_action_pressed / on_slot_pressed / on_fill_pressed（三个按钮的 pressed）
-##   _layout_hud           → place_slot_btn
+##   _layout_hud、_process → place_slot_btn
 ##   _refresh_hud 等       → slot_state / ready_of / time_left / needs_factor
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -171,7 +171,6 @@ func show_spot_action() -> void:
 		m.fill_btn.set_meta("act", str(act.get("id", "")))
 		m.fill_btn.set_meta("first", str(m.action_btn.get_meta("first", "")))
 		m.fill_btn.visible = not bool(act.get("_late", false))
-	place_slot_btn()
 
 
 ## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）
@@ -207,10 +206,17 @@ func _partner_did_here(spot: Dictionary, act: Dictionary) -> bool:
 	return Vector2(float(other.get("x", 0)), float(other.get("y", 0))).distance_to(Vector2(float(spot.at[0]), float(spot.at[1]))) < 120.0
 
 
-## 「就这么过」贴在最左边：中间有「做到点」就让开
+## 「就这么过」贴在最左边：中间有「做到点」就让开。旁边没有事做、大按钮没出来的时候，它自己靠到右下角去
 func place_slot_btn() -> void:
-	var right: float = (m.fill_btn.offset_left if m.fill_btn.visible else m.action_btn.offset_left) - m.DOCK_GAP
+	var right: float = m.action_btn.offset_right
+	if m.fill_btn.visible:
+		right = m.fill_btn.offset_left - m.DOCK_GAP
+	elif m.action_btn.visible:
+		right = m.action_btn.offset_left - m.DOCK_GAP
 	if m.slot_btn.offset_right != right:
+		# 走过一个点位，大按钮冒出来，它往左让：滑过去，别跳
+		if m.slot_btn.visible and absf(m.slot_btn.offset_right - right) > 2.0:
+			right = lerpf(m.slot_btn.offset_right, right, minf(1.0, m.get_process_delta_time() * 16.0))
 		m.slot_btn.offset_right = right
 		m.slot_btn.offset_left = right - m.SLOT_SIZE.x
 		m.slot_btn.offset_bottom = m.action_btn.offset_bottom

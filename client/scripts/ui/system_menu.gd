@@ -269,6 +269,10 @@ func _back() -> void:
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		main._show_title()
 		return
+	if not _open and main != null and main.get("modal") != null and main.modal.visible and bool(main.modal.get_meta("browse", false)):
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		main._close_modal()
+		return
 	if studio != null:
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		close_studio()

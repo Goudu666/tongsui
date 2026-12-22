@@ -1239,7 +1239,8 @@ func body_rects() -> Array:
 		var a: Actor = actors[r]
 		if a == null or not a.visible:
 			continue
-		var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0) * maxf(a.scale.y, 0.01)
+		# 画出来多高和节点的 scale 没关系（精灵、人偶都把它除掉了，见 actor.gd 的 _draw_over）：多乘一遍，牌子会让得太高，钻到顶上那排按钮底下
+		var h := a._height() * (Actor.BODY_3D_K if a.body_3d else 1.0)
 		out.append(Rect2(a.position + Vector2(-46.0, -h - 20.0), Vector2(92.0, h + 20.0)))
 		out.append(Rect2(a.position + a.name_box().position * a.scale, a.name_box().size * a.scale))
 	return out
@@ -1345,6 +1346,7 @@ static func route_exits(exits: Array, here: String, y: float, to_scene: String, 
 ## route：今天该去的地方要走的那几个出口（route_exits），牌子外头一圈波纹，底下挂 duty_label
 func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label: String) -> void:
 	var near := nearest_exit()
+	var said: Rect2 = street.said_rect() if street != null else Rect2()
 	var told := _hint_exits()
 	for ex in map.get("exits", []):
 		if str(ex.scene) != here:
@@ -1364,6 +1366,8 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		if box.size.x <= 0.0:
 			box = Rect2(want.position + Vector2(0, -112.0 * tag_k), want.size)
 		_taken.append(box)
+		if box.grow(4.0).intersects(said):
+			continue  # 街坊正站在牌子跟前说话：这几秒让他说完，底下的大按钮上写着去哪儿
 		var on_route := route.has(str(ex.id))
 		var mine := P.role_color(my_role)
 		var ci := c.get_canvas_item()
@@ -1385,12 +1389,11 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		var strip := duty_label if on_route and duty_label != "" else ("那边长" + aim if aim != "" else "")
 		var under := box.end.y + 6.0 * tag_k
 		if told.has(str(ex.id)):
-			# 今天那边有事：叠印色的一条，和飘在那张图上的提示一个颜色，比「长魅力」要紧，挂在头一条
+			# 今天那边有事：叠印色的一条，和飘在那张图上的提示一个颜色。一句话挺长，压在牌子上沿，挂底下会糊住站在跟前的街坊的脸
 			var hw := f.get_string_size(str(told[ex.id]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-			var hb := Rect2(Vector2(box.get_center().x - (hw / 2.0 + 14.0) * tag_k, under), Vector2(hw + 28.0, 36.0) * tag_k)
+			var hb := Rect2(Vector2(box.get_center().x - (hw / 2.0 + 14.0) * tag_k, box.position.y - 42.0 * tag_k), Vector2(hw + 28.0, 36.0) * tag_k)
 			draw_tag(c, hb, str(told[ex.id]), P.OVERLAP, 24, tag_k)
 			_taken.append(hb)
-			under = hb.end.y + 5.0 * tag_k
 		if strip != "":
 			var aw := f.get_string_size(strip, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, under), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)

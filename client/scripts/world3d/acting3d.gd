@@ -233,8 +233,10 @@ func _live_idle(p: Dictionary, t: float, dir: int) -> void:
 	f._add(p, "head", Vector3(0.010 * sin(f._t * 0.6), 0.015 * sin(f._t * 0.43 + 1.0), 0))
 	var n := _side("r", dir)
 	if f.role == "qing" and t > 4.9 and t < 6.6 and p.has("ik_at_" + n):
-		# 捻刘海：两个指头搓两下
-		p["ik_at_" + n] += Vector3(0.006 * sin(t * 11.0), 0.004 * cos(t * 11.0), 0) * float(f.height)
+		# 往后捋：手贴着头发从额前慢慢推到头顶
+		var rake := smoothstep(4.9, 6.3, t)
+		p["ik_at_" + n] += Vector3(0, 0.010 * sin(rake * PI), -0.052 * rake) * float(f.height)
+		f._add(p, "head", Vector3(-0.07 * rake, 0, 0))
 	if f.role == "mei" and t > 9.8 and t < 13.2:
 		# 背着手，脚跟踮两下
 		p.y = float(p.y) + 0.006 * f.height * maxf(0.0, sin((t - 9.8) * 3.7))
@@ -344,11 +346,11 @@ func _qing_slouch() -> Dictionary:
 		"face": {"smile": 0.10, "smirk": 0.25, "brow_up": 0.05, "squint": 0.12}, "look": Vector2(-0.22, 0.12)}
 
 
-## 捻刘海：近处那只手从兜里抽出来，头迎过去，眼睛往上瞟自己的头发
+## 捋刘海：近处那只手从兜里抽出来，插进额前的头发往后捋；胳膊肘往外架，别横在脸前头；眼睛往上瞟自己的头发
 func _qing_fringe() -> Dictionary:
 	return _from("slouch", {
 		"chest": Vector3(0.10, -0.06, 0.13), "neck": Vector3(0.04, -0.06, -0.08), "head": Vector3(0.10, -0.06, -0.15),
-		"cl_r": Vector3(0, -0.12, 0.16), "arm_r": {"on": "head", "at": Vector3(0.22, 0.42, 1.12), "fd": Vector3(-0.45, 0.72, -0.35), "pn": Vector3(-0.35, -0.25, -0.9), "pl": Vector3(1.0, -0.75, 0.15), "point": "pinch", "grip": "pinch"},
+		"cl_r": Vector3(0, -0.12, 0.16), "arm_r": {"on": "head", "at": Vector3(0.50, 1.00, 0.95), "fd": Vector3(-0.62, 0.55, -0.50), "pn": Vector3(-0.35, -0.60, -0.72), "pl": Vector3(1.0, -0.12, -0.10), "point": "palm", "grip": "drape"},
 		"face": {"smile": 0.05, "brow_up": 0.35, "squint": 0.0, "smirk": 0.1}, "look": Vector2(-0.12, 0.55)})
 
 

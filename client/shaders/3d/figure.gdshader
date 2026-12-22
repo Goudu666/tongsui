@@ -49,7 +49,8 @@ void fragment() {
 		c = skin_night(c, g_night);
 	} else {
 		// 窝：领下、褶心。只有真夹住的地方才压墨，细细一道
-		c = mix(c, mix(INK, c, 0.30), smoothstep(0.66, 0.72, cave));
+		// 2 往上是贴上去的影子片（tools/art/figures/folds.py），颜色不动，light() 里按没照到光算
+		c = mix(c, mix(INK, c, 0.30), smoothstep(0.66, 0.72, cave) * (1.0 - step(1.5, cave)));
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
@@ -70,10 +71,11 @@ void light() {
 	vec3 lc = LIGHT_COLOR / PI;
 	// 反光、亮边用不带色偏的亮度（主光减影色以后偏黄）
 	vec3 lw = vec3(dot(lc, vec3(0.4, 0.4, 0.2)));
-	float at = 0.10 + (slot == 0 ? 0.0 : cave * 0.45);
+	bool painted = slot != 0 && cave > 1.5;     // 画上去的衣褶
+	float at = 0.10 + (slot == 0 || painted ? 0.0 : cave * 0.45);
 	if (LIGHT_IS_DIRECTIONAL) {
 		float sun = mix(shade_form, 1.0, smoothstep(0.42, 0.58, ATTENUATION));
-		float lit = ink_step(at, ndl);
+		float lit = painted ? 0.0 : ink_step(at, ndl);
 		// 交界往亮面里渗一条网点
 		float band = 1.0 - clamp((ndl - at) / 0.17, 0.0, 1.0);
 		if (slot != 0 && dots > 0.0) {
@@ -86,7 +88,7 @@ void light() {
 		if (slot == 4 || slot == 9 || slot == 11) {
 			// 皮子、金属：一块硬的反光
 			float s = dot(normalize(LIGHT + VIEW), NORMAL);
-			SPECULAR_LIGHT += lw * (slot == 9 ? vec3(0.55) : mix(ALBEDO, vec3(0.3), 0.25) * 0.75) * step(slot == 9 ? 0.86 : 0.965, s) * sun;
+			SPECULAR_LIGHT += lw * (slot == 9 ? vec3(0.55) : mix(ALBEDO, vec3(0.3), 0.15) * 0.55) * step(slot == 9 ? 0.86 : 0.991, s) * step(cave, 1.5) * sun;
 		}
 	} else {
 		// 路灯、店里的灯：和场景同一套（set_light.gdshaderinc）。几盏灯只取最亮的，不叠

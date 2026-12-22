@@ -30,12 +30,12 @@ class Fig:
         v, t, n = sdf.mesh(f, lo, hi, res, int(tris * s.lod), soft=soft)
         s.parts.append(dict(v=v, t=t, n=n, slot=slot, kind=kind, line=line, pat=np.zeros(len(v)) if pat is None else pat(v), cav=None if cav is None else cav(v)))
         if solid:
-            s.occ.append((f, np.asarray(lo) - 0.03, np.asarray(hi) + 0.03))
+            s.occ.append((f, np.asarray(lo) - 0.03, np.asarray(hi) + 0.03, kind))
         return s.parts[-1]
 
-    def raw(s, v, t, n, slot, kind, line=1.0, pat=None):
+    def raw(s, v, t, n, slot, kind, line=1.0, pat=None, cav=None):
         s.parts.append(dict(v=np.asarray(v, np.float32), t=np.asarray(t, np.int32), n=unit(n), slot=slot, kind=kind, line=line,
-                            pat=np.zeros(len(v)) if pat is None else pat))
+                            pat=np.zeros(len(v)) if pat is None else pat, cav=cav))
 
     # ---- 贴片 ----
     def cast(s, surf, uv, frame, far=0.5):
@@ -164,18 +164,20 @@ class Fig:
         s.raw(np.vstack([a, b, sv]), np.vstack([f, f[:, ::-1] + N, e + 2 * N]), np.vstack([n.reshape(-1, 3), -n.reshape(-1, 3), sn2]), slot, kind, line,
               None if pat is None else np.concatenate([pat.reshape(-1), pat.reshape(-1), pat.reshape(-1)[loop], pat.reshape(-1)[loop]]))
 
-    def cavity(s, v, n):
+    def cavity(s, v, n, kind=""):
         """窝有多深：沿法线往外走几步，看离别的东西多近。"""
         acc = np.zeros(len(v), np.float32)
         for h, w in ((0.007, 0.35), (0.018, 0.4), (0.042, 0.25)):
             q = v + n * h
             d = np.full(len(v), h, np.float32)
-            for f, lo, hi in s.occ:
+            for f, lo, hi, k in s.occ:
+                if k.startswith(("hand_", "fore_")) and k != kind:
+                    continue            # 捏的时候手张在大衣旁边，摆好姿势就不在那儿了，不算夹住
                 m = np.all((q > lo) & (q < hi), axis=1)
                 if m.any():
                     d[m] = np.minimum(d[m], f(q[m]))
             acc += w * np.clip(1 - d / h, 0, 1)
-        return np.clip(acc, 0, 1)
+        return np.clip(acc, 0, 1) * (0.7 if kind == "bottom" else 1.0)      # 裆里只早一点进暗面，不压墨
 
     def merged(s, order):
         """并成一张：每块自己的颜色格、窝、描边、花样、骨头权重。"""
@@ -183,7 +185,7 @@ class Fig:
         base = 0
         for p in s.parts:
             v, n = p["v"], p["n"]
-            cav = s.cavity(v, n) if p.get("cav") is None else p["cav"]
+            cav = s.cavity(v, n, p["kind"]) if p.get("cav") is None else p["cav"]
             slot = np.full(len(v), (SLOTS.index(p["slot"]) + 0.5) / 16)
             names, w = s.b.weights(v, p["kind"])
             top = np.argsort(-w, 1)[:, :4]

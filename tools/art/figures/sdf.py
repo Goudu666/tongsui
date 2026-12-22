@@ -94,17 +94,6 @@ def blob(c, r):
     return f
 
 
-def crease(P, a, b, width, depth):
-    """布上一道折：a 到 b 压下去一条窄沟，旁边鼓起来一点，两头收尖。返回加到距离上的量。"""
-    a, b = np.asarray(a, np.float32), np.asarray(b, np.float32)
-    ab = b - a
-    t = (P - a) @ ab / float(ab @ ab)
-    q = P - a - np.clip(t, 0, 1)[:, None] * ab
-    d = np.linalg.norm(q, axis=1) / width
-    fade = np.clip(1.25 - np.abs(np.clip(t, -0.3, 1.3) * 2 - 1), 0, 1)
-    return depth * fade * (np.exp(-(d * 1.9) ** 2) * 1.35 - 0.55 * np.exp(-((d - 1.0) * 1.4) ** 2))
-
-
 def mesh(f, lo, hi, res, tris, snap=2, soft=None):
     """距离场 → (顶点, 三角形, 法线)。
 
@@ -114,8 +103,7 @@ def mesh(f, lo, hi, res, tris, snap=2, soft=None):
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     n = np.maximum(((hi - lo) / res).astype(int) + 1, 4)
     ax = [lo[i] + np.arange(n[i]) * res for i in range(3)]
-    G = np.stack(np.meshgrid(*ax, indexing="ij"), -1).reshape(-1, 3).astype(np.float32)
-    D = np.concatenate([f(G[i:i + 400000]) for i in range(0, len(G), 400000)]).reshape(n)
+    D = sample(f, ax, n, res)
     if D.min() > 0 or D.max() < 0:
         raise ValueError("这块地方没有面")
     v, t, _, _ = marching_cubes(D, 0.0, spacing=(res,) * 3)
@@ -129,6 +117,18 @@ def mesh(f, lo, hi, res, tris, snap=2, soft=None):
     if np.sum(fn * g[t[:, 0]]) < 0:
         t = t[:, ::-1]
     return v.astype(np.float32), t.astype(np.int32), g.astype(np.float32)
+
+
+def sample(f, ax, n, res):
+    """格点上的距离。先隔一格粗算，只有离面近的地方再细算，别的地方只要正负号对就行（快三四倍，出来的面一样）。"""
+    def at(P):
+        return np.concatenate([f(P[i:i + 400000]) for i in range(0, len(P), 400000)]) if len(P) else np.zeros(0, np.float32)
+    c = [np.append(a[::2], a[-1] + res) if len(a) % 2 == 0 else a[::2] for a in ax]
+    D = at(np.stack(np.meshgrid(*c, indexing="ij"), -1).reshape(-1, 3).astype(np.float32)).reshape([len(q) for q in c])
+    D = D.repeat(2, 0).repeat(2, 1).repeat(2, 2)[:n[0], :n[1], :n[2]].astype(np.float32)
+    near = np.argwhere(np.abs(D) < res * 7)
+    D[tuple(near.T)] = at(np.stack([ax[i][near[:, i]] for i in range(3)], 1).astype(np.float32))
+    return D
 
 
 def grad(f, v, e=0.0015):

@@ -15,11 +15,23 @@ def at(az, el, k=1.0):
     return q
 
 
+def ring(v):
+    """离天使环多远（头半径，正的在环上头）。环绕头一圈：正前低，两侧高，后脑略低。"""
+    return v[:, 1] - (.60 - .11 * np.maximum(v[:, 2], 0) - .05 * np.maximum(-v[:, 2], 0))
+
+
+def ring_to(o, at_=.62):
+    """梳到一处扎起来的头发：环是绕着头绳的一圈，离头绳 at_ 远。"""
+    o = np.asarray(o, np.float32)
+    return lambda v: np.linalg.norm(v - o, axis=1) - at_
+
+
 class Hair:
     def __init__(s, seed=1):
         s.r = np.random.default_rng(seed)
         s.v, s.n, s.t, s.uv, s.uv2 = [], [], [], [], []
         s.base = 0
+        s.ring = ring
 
     def lock(s, path, w, th=None, tone=None, root=0.55, belly=0.38, rings=11, up=None, sharp=1.0, free=False):
         """一束头发。path：[(az, el, k), ...] 或者 [V, ...]，三四个点。w 半宽，th 厚。"""
@@ -33,7 +45,7 @@ class Hair:
         out = unit(c - V(0, -.12, -.06)) if up is None else np.tile(unit(up), (rings, 1))
         side = unit(np.cross(tg, out))
         out = unit(np.cross(side, tg))
-        prof = np.where(t < belly, root + (1 - root) * np.sin(t / belly * np.pi / 2), np.cos((t - belly) / (1 - belly) * np.pi / 2) ** (0.85 * sharp))
+        prof = np.where(t < belly, root + (1 - root) * np.sin(t / belly * np.pi / 2), np.maximum(np.cos((t - belly) / (1 - belly) * np.pi / 2), 0) ** (0.85 * sharp))
         prof[-1] = 0.0
         sec = [(-1, 0), (-.55, .85), (0, 1.15), (.55, .85), (1, 0), (0, -.45)]
         M = len(sec)
@@ -70,6 +82,8 @@ class Hair:
         s.n.append(n)
         s.t.append(f + s.base)
         s.uv.append(uv)
+        uv2 = np.array(uv2, np.float32)
+        uv2[:, 1] = s.ring(np.asarray(v, np.float32)) if callable(s.ring) else (s.ring - np.asarray(uv)[:, 1]) * 1.6
         s.uv2.append(uv2)
         s.base += len(v)
 
@@ -169,7 +183,7 @@ def boy_kid(h):
         h.lock([(a * .35, 78, 1.04), (a * .7, 58, 1.17), (a * .95, 32, 1.16), (a * 1.02 - 5, e, 1.11)], .165)
     for s in (1, -1):
         h.lock([(s * 84, 30, 1.04), (s * 88, 8, 1.12), (s * 90, -10, 1.11), (s * 84, -26, 1.07)], .16)
-    h.lock([(180, 84, 1.0), (160, 86, 1.18), (60, 84, 1.38), (30, 70, 1.52)], .075, belly=.3)
+    h.lock([(180, 80, 1.0), (170, 84, 1.14), (100, 86, 1.27), (40, 80, 1.33)], .07, belly=.3)
 
 
 def girl_front(h, side_len=-52, sweep=1.0, kid=False):
@@ -309,13 +323,12 @@ def perm(h, grey=True):
 
 
 def bald_sides(h):
-    """头顶秃了，两边一圈：短，往后梳，一层压一层。"""
-    h.cap(lambda az: float(np.interp(abs(az), [0, 78, 84, 180], [60, 60, -6, -30])), k=1.03)
-    for a in range(80, 182, 14):
-        for s in (1, -1):
-            for e, l in ((26, 0), (8, 8), (-8, 14)):
-                if a > 175 and s < 0:
-                    continue
-                h.over((s * a, e), (s * min(a + 34, 182), e - 20 + l * .3), .17, (1.05, 1.10, 1.10, 1.03), belly=.4)
+    """头顶秃了，两边一圈：短，从鬓角往后梳，一层压一层。"""
+    h.cap(lambda az: float(np.interp(abs(az), [0, 78, 84, 180], [60, 60, -6, -30])), k=1.02)
     for s in (1, -1):
-        h.lock([(s * 74, 20, 1.03), (s * 78, 6, 1.07), (s * 80, -6, 1.06), (s * 80, -16, 1.02)], .10)
+        for e, ln, k, w, st in ((30, 34, 1.085, .105, 13), (10, 30, 1.075, .10, 12), (-8, 28, 1.06, .095, 12)):
+            for a in range(84, 182, st):
+                a = a + h.r.uniform(-3, 3)
+                l2 = ln * h.r.uniform(.85, 1.15)
+                h.lock([(s * a, e + 6, 1.03), (s * (a + 4), e - l2 * .3, k), (s * (a + 9), e - l2 * .7, k - .01), (s * (a + 13), e - l2, k - .045)], w, th=w * .28, tone=h.r.uniform(.25, .75), root=.8, belly=.5, rings=8)
+        h.lock([(s * 76, 22, 1.03), (s * 78, 6, 1.06), (s * 79, -8, 1.05), (s * 77, -20, 1.01)], .085)

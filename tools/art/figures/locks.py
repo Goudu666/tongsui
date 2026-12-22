@@ -6,6 +6,7 @@ tone 越小越靠里、越暗，越大越靠外、越亮；影子只有一块，
 曲线沿用旧发型（hairdressing.gd）调好的那一套，搬到这里直接烘进模型。"""
 import numpy as np
 
+from head import at, ring_to
 from sdf import V, unit
 
 R = V(.905, 1.03, .985)
@@ -86,6 +87,10 @@ class Cut:
         clear = .94 + (.127 + tone * .057) * ss(0, .24, t)
         clear *= 1 - ss(.38, .82, -p[:, 1]) * .48
         p = np.where((L < clear)[:, None], p / L[:, None] * clear[:, None], p)
+        # 颅顶有个限高，几束的弧度冲得再高也收回来，头顶才是一个整块，不鼓包
+        L = np.linalg.norm(p, axis=1)
+        top = 1.155 + tone * .05 + .5 * (1 - ss(.35, .75, p[:, 1] / np.maximum(L, 1e-6)))
+        p = p * np.where(L > top, (top + (L - top) * .18) / L, 1)[:, None]
         dome = unit(p * V(1, .86, 1))
         q = p * s.r + DROP
         tg = tangents(q)
@@ -312,33 +317,43 @@ def _curl(h, sg, long):
 
 
 def mantle(h, length=1.0):
-    """披发：肩头一条连着的大色面，外层几绺飘出轮廓，发尾不齐。"""
+    """披发：里层一条连着的大色面垫底，外层宽窄相间的发束，梢头分成几簇，簇和簇之间留出缝，最后飘出几根。"""
+    def fall(phi, sg, k, ln, push, w, tone, wide=.62, flat=.27):
+        p, o = [], []
+        for i in range(12):
+            t = i / 11
+            u = sph(.11 + 1.48 * t, phi - sg * .24 * (1 - t))
+            p.append(u * (1.018 + push + (.13 + .04 * np.cos(k * 2.0)) * np.sin(np.pi * t * .66)))
+            o.append(u)
+        p0 = p[-1]
+        z = min(p0[2], -.80)
+        # 每三束往同一处收：梢头成簇
+        g = sg * (1.45 + .62 * np.floor((abs(phi) - 1.30) / .62)) + sg * .2
+        cx = np.sin(g) * 1.02
+        c1 = V(p0[0], -1.3 * length, p0[2] - .17)
+        c2 = V(p0[0] * (1.45 + .16 * np.sin(3.64 * k)), -ln * .72, z * (1.42 + .16 * np.cos(2.9 * k)))
+        c3 = V(p0[0] * .45 + cx * .75 + .10 * np.sin(k * 5.1), -ln, z * (1.20 + .20 * np.sin(k * 3.47)))
+        for q in np.arange(1, 18) / 17:
+            b = bez(p0, c1, c2, c3, [q])[0]
+            b[0] += .13 * np.sin(q * 2 * np.pi) * np.sin(phi * 3.2)
+            p.append(b)
+            o.append(V(np.sin(phi), 0, np.cos(phi) - .38 * q))
+        _relax(p, o, 9, 15)
+        h.lock(np.array(p) * h.r + DROP, o, h.r[0] * w, h.r[0] * w * flat, tone, wide)
     for sg in (-1, 1):
-        for k in range(10):
-            phi = sg * (1.32 + .20 * k + (.30 if sg < 0 else 0) * (1 - k / 9))
-            p, o = [], []
-            for i in range(12):
-                t = i / 11
-                u = sph(.11 + 1.48 * t, phi - sg * .24 * (1 - t))
-                p.append(u * (1.018 + (.13 + .04 * np.cos(k * 2.0)) * np.sin(np.pi * t * .66)))
-                o.append(u)
-            p0 = p[-1]
-            ln = (2.68 + .60 * k / 9 + .31 * np.sin(k * 3.93 + sg)) * length
-            z = min(p0[2], -.80)
-            c1 = V(p0[0], -1.3 * length, p0[2] - .17)
-            c2 = V(p0[0] * (1.45 + .20 * np.sin(3.64 * k)), -ln * .72, z * (1.45 + .20 * np.cos(2.9 * k)))
-            c3 = V(p0[0] * (1.10 + .17 * np.sin(2.42 * k + sg)) + .22 * np.sin(phi * 5), -ln, z * (1.22 + .28 * np.sin(k * 3.47)))
-            for q in np.arange(1, 18) / 17:
-                b = bez(p0, c1, c2, c3, [q])[0]
-                b[0] += .13 * np.sin(q * 2 * np.pi) * np.sin(phi * 3.2)
-                p.append(b)
-                o.append(V(np.sin(phi), 0, np.cos(phi) - .38 * q))
-            _relax(p, o, 9, 15)
-            h.lock(np.array(p) * h.r + DROP, o, h.r[0] * (.27 if k else .13), h.r[0] * .075, .45 + .19 * np.cos(k * 3.78), .67)
+        for k in range(6):
+            fall(sg * (1.45 + .30 * k), sg, k, (2.45 + .35 * k / 5) * length, -.045, .30, .12)
+        for k in range(14):
+            phi = sg * (1.30 + .137 * k + (.22 if sg < 0 else 0) * (1 - k / 13))
+            fall(phi, sg, k, (2.62 + .55 * k / 13 + .42 * np.sin(k * 3.93 + sg)) * length, .012 * (k % 2), (.19, .12, .16, .10)[k % 4], .50 + .22 * np.cos(k * 2.3 + sg))
+        for k in range(4):
+            fall(sg * (1.40 + .46 * k), sg, k + 20, (2.9 + .5 * np.sin(k * 2.1)) * length, .045, .030, .72)
 
 
 def tied(h, to):
     """从鬓角和耳后斜着往扎头处拢。to：扎的地方从头顶往下多少弧度（1.57 是后脑正中）。"""
+    keep = h.hair.ring
+    h.hair.ring = ring_to(at(180, 90 - np.degrees(to), 1.08), .66)
     for sg in (-1, 1):
         for k in range(9):
             phi, th = .42 + .098 * k, .22 + .18 * k
@@ -349,21 +364,37 @@ def tied(h, to):
                 p.append(u * (1.07 + .025 * np.sin(3.0 * k) * np.sin(np.pi * t) - .09 * (1 - ss(0, .22, t))))
                 o.append(u)
             h.lock(np.array(p) * h.r + DROP, o, h.r[0] * .165, h.r[0] * .042, .40 + .22 * np.sin(k * 2.7), .55, root=.12)
-        # 后颈往上收的几笔
-        for i in range(5):
-            a = 1.75 + .30 * i
+        # 头顶后面那一片，一直盖到扎头的地方，不露底
+        for k in range(6):
+            phi = 1.36 + .30 * k
+            p, o = [], []
+            for t in np.linspace(0, 1, 16):
+                u = sph(.16 + (to - .16) * t, (phi + (3.09 - phi) * ss(.1, 1, t)) * sg)
+                p.append(u * (1.085 + .02 * np.sin(np.pi * t) + .006 * (k % 2)))
+                o.append(u)
+            h.lock(np.array(p) * h.r + DROP, o, h.r[0] * .17, h.r[0] * .04, .42 + .2 * np.sin(k * 2.1 + sg), .45, root=.35)
+        # 后颈：发根压平了贴着头皮往上走，发际线是一条弯的 W，不是一排朝下的尖
+        for i in range(7):
+            az = 92 + 14.2 * i
+            lo = np.interp(az, [92, 112, 135, 158, 180], [-16, -27, -34, -36, -31]) + 1.5 * np.sin(i * 2.6)
             p, o = [], []
             for t in np.linspace(0, 1, 14):
-                u = sph(2.22 + (to - 2.22) * t, sg * (a + (3.09 - a) * ss(0, 1, t)))
-                p.append(u * (1.05 + .05 * ss(0, .5, t)) * V(1, 1, .95 + .05 * ss(0, .6, t)))
-                o.append(u)
-            h.lock(np.array(p) * h.r + DROP, o, h.r[0] * .16, h.r[0] * .04, .30 + .2 * np.sin(i * 1.9), .55, root=.2)
+                q = at(sg * (az + (178 - az) * ss(0, 1, t) * .96), lo + (90 - np.degrees(to) - lo) * t, 1.0 + .075 * ss(0, .45, t))
+                p.append(q)
+                o.append(unit(q * V(1, .5, 1)))
+            h.lock(np.array(p), o, h.r[0] * .155, h.r[0] * .036, .34 + .2 * np.sin(i * 1.9), .35, root=.80)
+        # 两根没拢进去的碎发
+        for i in range(2):
+            a = sg * (150 + 14 * i)
+            h.lock(np.array([at(a, -30, 1.02), at(a - sg * 2, -38, 1.06), at(a - sg * 5, -46, 1.10), at(a - sg * 9, -53, 1.13)]), [unit(at(a, -30) * V(1, 0, 1))] * 4, h.r[0] * .022, h.r[0] * .010, .5, .3, 5)
+    h.hair.ring = keep
 
 
 def ponytail(h, o, length=1.0, swing=1.0):
     """马尾：发根沿一圈排开，十束并成一把，三缕松开。o 是扎的那点（头半径，已含后移）。"""
     r = V(.905, 1.03, .985)
     o = np.asarray(o, float)
+    h.hair.ring = .38           # 亮带在发束的几成处
     for k in range(10):
         a = 2 * np.pi * k / 10
         ln = (2.32 + .33 * np.sin(4.82 * k)) * length

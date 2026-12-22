@@ -542,7 +542,11 @@ class Groom:
             lanes = strands.of("full")
             u0, u1 = lanes[s.r.integers(0, len(lanes))]
             room = np.clip(half.max() / .17, .35, 1)
-            U = (u0 + u1) / 2 + (x / hv).clip(-1, 1) * (u1 - u0) / 2 * room
+            # 横着在第几条丝上：同一竖列取一个数。按每个点自己的宽窄算，到梢头会抖成一道道锯齿
+            _, lane = np.unique(uv[:, 0].round(2), return_inverse=True)
+            mid = (tv > .15) & (tv < .7)
+            across = np.bincount(lane[mid], (x / hv)[mid], lane.max() + 1) / np.maximum(np.bincount(lane[mid], minlength=lane.max() + 1), 1)
+            U = (u0 + u1) / 2 + across[lane].clip(-1, 1) * (u1 - u0) / 2 * room
             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=-1))])
             face = (n * ov).sum(1)
             s.parts.append(dict(v=v, n=unit(n + sv * (x / hv * .25)[:, None]), t=f, tan=unit(on(tv, tg2)), uv=np.stack([U, (.04 + .62 * tv) * (strands.LOW - .012)], 1),
@@ -821,10 +825,17 @@ def boy_tousled(sc, seed=3):
             g.lock(g.path([(a, top, .02), (a + j[0], top - (top - end) * .22, off * .8), (a + j[1], (top + end) / 2, off), (a + j[2], end + (top - end) * .2 + j[3], off * .8), (a + j[2] * 1.5, end + j[3], off * .6)]), w, lift=lift, flick=r.uniform(-.12, .12), layer=.3, split=1, stray=1, ao=.85)
     g.borrow([k for k in BOY if k < 67 and k != 23], split=2, stray=2)
     g.borrow([k for k in BOY if k >= 67], split=0, stray=0, ao=.8)
-    # 头顶正中原来是个凹口，几束短的横过去盖上，顺便支出一点，剪影不圆
-    for a, e, h, w, fl in ((-28, 66, .33, .17, -.10), (24, 70, .33, .15, .12), (-75, 72, .33, .15, -.08), (150, 66, .36, .15, .10)):
-        g.lock(g.path([(170, 80, .20), (a, 89 if abs(a) < 90 else 80, .22), (a, e + 6, h * .9), (a, e - 14, h * .95), (a + fl * 40, e - 34, h * .86)], clear=.12), w, belly=.5, tip=.72, flick=fl, layer=.6, split=2, stray=2)
+    # 头顶正中原来是个凹口，两边鼓成两个包；几束短的横过去盖上，顺便支出一点，剪影不圆
+    crown(g, ((150, .20), (180, .24), (212, .20), (118, .17), (242, .17)), (.17, .20, .26, .35, .36, .32))
     return g.done()
+
+
+def crown(g, fan, high):
+    """发旋：借来的刘海和后脑两大片在头顶碰不上，低头就看见一道缝。从缝前头起几束往后、往两边盖过去，梢头压平，和后脑那片接上。"""
+    for a, w in fan:
+        el = zip(((a + 180) % 360, (a + 180) % 360, a, a, a, a), (72, 86, 80, 62, 42, 28), high)  # high：一路上各高出头皮多少，比底下那片刚好高一点，不能悬空
+        g.lock(g.path(list(el), clear=.08), w, thick=.30, root=.35, belly=.45, tip=.70, layer=.6, split=0, stray=0)
+        g.parts[-1]["uv2"][:, 1] *= .1  # 贴着头的，不跟着甩
 
 
 def girl_lob(sc, seed=5):
@@ -856,10 +867,12 @@ def girl_lob(sc, seed=5):
         return f
     g.borrow(EDGE, split=0, stray=0, ao=.7)
     g.borrow(INNER, bell(.84, .34, 1.3, .74), split=1, stray=1, ao=.72, wide=1.3, blunt=.9, cut=lambda k: .60 + r.uniform(-.03, .03))
-    g.borrow(BACK, bell(.96, .62, 1.15, .68), split=3, stray=2, wide=1.2, blunt=.8, cut=lambda k: .585 + r.uniform(-.035, .035))
+    g.borrow(BACK, bell(1.0, .46, 1.25, .60), split=3, stray=2, wide=1.2, blunt=.8, cut=lambda k: .585 + r.uniform(-.035, .035))
     # 两侧：接住刘海和身后那片中间的缝。右边盖着耳朵，左边绕到耳后
     for a, y, k, fl, w in ((-80, -1.62, 1.02, .34, .24), (-97, -1.78, 1.02, .38, .27), (96, -1.70, 1.05, .38, .25), (108, -1.80, 1.02, .38, .26)):
         g.lock(g.path([(a * .2, 86, .05), (a * .75, 72, .15), (a, 50, .17), (a, 24, .15), round_(a, -.30, 1.10), round_(a, -.80, 1.06), round_(a, -1.25, k * .97), round_(a, (y - 1.25) / 2 - .05, k + fl * .35), round_(a, y, k + fl * 1.3)], 20), w, thick=.35, root=.5, belly=.6, layer=.5, split=3, stray=3)
+    crown(g, ((104, .24), (128, .24), (256, .24), (232, .24)), (.15, .13, .15, .155, .11, .10))
+    crown(g, ((148, .20), (180, .26), (212, .20)), (.17, .15, .165, .17, .115, .10))
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
     return g.done()
 

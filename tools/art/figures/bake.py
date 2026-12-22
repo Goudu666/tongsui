@@ -7,7 +7,7 @@ import bpy  # noqa: F401
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
 import drape as D
 from drape import unit
@@ -128,9 +128,11 @@ def map_coordinates_grid(X, h, w):
 
 def thin(name):
     """描边粗细：扣子细一半，贴在布上的袋盖、鞋带不描，不然一圈黑墨把针脚全糊住。"""
-    if name.startswith(("placket_", "shoelace", "zip_back")):
+    if name.startswith(("placket_", "shoelace", "zip_back", "belt_disc", "belt_ring", "belt_tail", "belt_eye", "belt_soft", "lapel")):
         return 0.0
-    return .4 if name.startswith(("zip_", "sleevebtn", "hairpin")) else 1.0
+    if name.startswith(("collar", "shirtcollar")):  # 领尖描粗了会戳出一根黑刺
+        return .5
+    return .4 if name.startswith(("zip_", "sleevebtn", "hairpin", "belt_wire", "belt_buckle", "belt_tongue")) else 1.0
 
 
 def bake(pieces, body, path, side=2048):
@@ -199,7 +201,12 @@ def bake(pieces, body, path, side=2048):
         m["tan"].append(T.reshape(-1, 3))
         gu, gv = np.meshgrid(c / (nu - 1), r / (nv - 1))
         m["uv"].append(np.stack([(x0 + .5 + gu * (w - 1)) / side, (y0 + .5 + gv * (h - 1)) / side], -1).reshape(-1, 2))
-        m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
+        if p.get("true"):  # 每一圈按自己的长短量，从后中往两边：一整件按一圈量，到肩头布纹会扯成一把放射的毛
+            run = np.concatenate([np.zeros((nv, 1)), np.cumsum(np.linalg.norm(np.diff(X, axis=1), axis=-1), axis=1)], 1)
+            run -= run[:, [nu // 2]] - um[nu // 2]
+            m["uv2"].append(np.stack([gaussian_filter1d(run, 4, axis=0)[np.ix_(r, c)], np.repeat(vm[r][:, None], Q, 1)], -1).reshape(-1, 2))
+        else:
+            m["uv2"].append(np.stack(np.meshgrid(um[c], vm[r]), -1).reshape(-1, 2))
         hang = p["hang"](lo.reshape(-1, 3)) if "hang" in p else np.zeros(R * Q)
         m["col"].append(np.stack([np.full(R * Q, (SLOTS.index(p["slot"]) + .5) / 16), np.full(R * Q, float("relief" in p)), np.clip(hang, 0, 1), np.full(R * Q, thin(p["name"]))], 1))
         m["part"].append(np.full(R * Q, k))

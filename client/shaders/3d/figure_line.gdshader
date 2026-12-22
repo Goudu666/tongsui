@@ -47,8 +47,10 @@ void vertex() {
 		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, back, 0.0));
 		clip.z = far.z / far.w * clip.w;
 	}
-	if (sink > 0.0 && rim <= 0.0) {
-		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, sink, 0.0));
+	// 布也往后让一点：翻起来看得见里子的地方（抬手的袖窿、掀起的下摆），墨线那层和布一样深，会整片盖成黑的
+	float deep = max(sink, hem > 0.5 ? 0.010 : 0.0);
+	if (deep > 0.0 && rim <= 0.0) {
+		vec4 far = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) - vec4(0.0, 0.0, deep, 0.0));
 		clip.z = far.z / far.w * clip.w;
 	}
 	clip.xy += dir * grow * w * 2.0 / VIEWPORT_SIZE * clip.w;

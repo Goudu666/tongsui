@@ -145,8 +145,8 @@ func _process(delta: float) -> void:
 				var err := music_pos - t
 				# 差得不多就慢慢靠过去；差远了（切到后台回来）直接对上
 				t = music_pos if absf(err) > 0.5 else t + err * minf(1.0, delta * 4.0)
-			if t >= Timeline.LENGTH:
-				t = Timeline.LENGTH
+			if t >= Timeline.length:
+				t = Timeline.length
 				state = DONE
 			_apply(false, delta)
 		DONE:
@@ -157,7 +157,7 @@ func _process(delta: float) -> void:
 
 ## 直接摆到第 sec 秒的样子（出图、单测；镜头不追，直接到位）
 func show_at(sec: float) -> void:
-	t = clampf(sec, 0.0, Timeline.LENGTH)
+	t = clampf(sec, 0.0, Timeline.length)
 	if scroll != null and is_inside_tree():
 		_apply(true, 0.0)
 
@@ -203,7 +203,7 @@ func _apply(snap_cam: bool, delta: float) -> void:
 	var pen: float = timeline.x_at(t)
 	scroll.pen = pen
 	scroll.now = t
-	scroll.pulse = Timeline.pulse_at(t) if t < Timeline.BODY else 0.0
+	scroll.pulse = Timeline.pulse_at(t) if t < Timeline.body else 0.0
 	var target := clampf(pen - w * FOLLOW, 0.0, maxf(0.0, total - w))
 	_cam = target if snap_cam else lerpf(_cam, target, 1.0 - exp(-delta * CAM_RATE))
 	var near := Vector2(-_cam, size.y * 0.5 + BAND_TOP)
@@ -249,10 +249,10 @@ func _draw_over() -> void:
 	if scroll == null:
 		return
 	var f := P.font()
-	var strip := 1.0 - LifeScroll.fade(t, 0.6, Timeline.PULL.x - 0.8)
+	var strip := 1.0 - LifeScroll.fade(t, 0.6, Timeline.pull.x - 0.8)
 	if strip > 0.0:
 		_draw_strip(f, strip)
-	var card := LifeScroll.fade(t, 1.2, Timeline.PULL.y - 0.6)
+	var card := LifeScroll.fade(t, 1.2, Timeline.pull.y - 0.6)
 	if card > 0.0:
 		_draw_card(f, card)
 	# 头几秒告诉人能跳过；放完了告诉人点一下接着看（留一会儿再出来，片尾先干干净净停一下）

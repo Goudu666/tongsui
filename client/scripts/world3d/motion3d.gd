@@ -536,19 +536,28 @@ func _solve_arms() -> void:
 			var elb := Basis.IDENTITY
 			var wr := Basis.IDENTITY
 			var ok := true
-			for turn in 3:
+			var best := INF
+			for turn in 8:
 				var got := _two_bone(d, pole)
 				if got.is_empty():
-					ok = false
+					ok = best < INF
 					break
-				shb = got[0]
-				elb = Basis(Vector3.RIGHT, -float(got[1]))
-				var arm := (up.basis * shb * elb).orthonormalized()
+				var el_now := Basis(Vector3.RIGHT, -float(got[1]))
+				var arm := (up.basis * (got[0] as Basis) * el_now).orthonormalized()
 				var e := (arm.inverse() * hb).get_euler()
-				wr = Basis.from_euler(Vector3(clampf(e.x, -WRIST.x, WRIST.x), e.y, clampf(e.z, -WRIST.z, WRIST.z)))
-				if absf(e.x) <= WRIST.x and absf(e.z) <= WRIST.z:
+				var wr_now := Basis.from_euler(Vector3(clampf(e.x, -WRIST.x, WRIST.x), e.y, clampf(e.z, -WRIST.z, WRIST.z)))
+				var free := absf(e.x) <= WRIST.x and absf(e.z) <= WRIST.z
+				var to := up.affine_inverse() * ((_pose["ik_at_" + n] as Vector3) - arm * wr_now * (_pose["ik_of_" + n] as Vector3)) - sh.position
+				# 手离身子太近时这几步会来回跳、不往一处收：记住差得最少的那一次，跳起来就半步半步地走
+				var off := 0.0 if free else to.distance_to(d)
+				if off < best:
+					best = off
+					shb = got[0]
+					elb = el_now
+					wr = wr_now
+				if off < 0.002:
 					break
-				d = up.affine_inverse() * ((_pose["ik_at_" + n] as Vector3) - arm * wr * (_pose["ik_of_" + n] as Vector3)) - sh.position
+				d = to if turn < 2 else d.lerp(to, 0.5)
 			if not ok:
 				continue
 			sh.quaternion = sh.quaternion.slerp(shb.get_rotation_quaternion(), w)
@@ -571,7 +580,7 @@ func _carry_over(delta: float) -> void:
 		var far := 0.0
 		for n: String in ["hand_l", "hand_r"]:
 			far = maxf(far, (_hand_was[n] as Vector3).distance_to(_rel(j[n]).origin))
-		_debt_len = clampf(far * 0.66, 0.28, 0.80)
+		_debt_len = clampf(far * 0.80, 0.28, 0.90)
 		for n: String in ARM_CHAIN:
 			_debt[n] = (_was_arm[n] as Quaternion) * (j[n] as Node3D).quaternion.inverse()
 	elif _debt_t == 0.0:
@@ -598,7 +607,7 @@ func _no_flip(delta: float) -> void:
 	for n: String in ["sh_l", "sh_r", "el_l", "el_r", "hand_l", "hand_r"]:
 		var b: Node3D = j[n]
 		var q := b.quaternion
-		if _flip_was.has(n) and delta < 0.12 and not walking:
+		if _flip_was.has(n) and delta < 0.12 and not walking and _since < 0.9:
 			var w: Quaternion = _flip_was[n]
 			var ang := w.angle_to(q)
 			if ang > ARM_MAX * delta:

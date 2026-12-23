@@ -35,6 +35,7 @@ const DayCard := preload("res://scripts/ui/day_card.gd")
 const DaySnap := preload("res://scripts/ui/day_snap.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
+const SecretCard := preload("res://scripts/ui/secret_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
@@ -864,8 +865,10 @@ func _start_preview() -> void:
 	life = {"turn": 0}
 	last_world = {}
 	_enter_world()
-	_preview_minute = 390.0
-	_toast("点地面走动，右上角能拍照。回标题选「一个人过」就能开始这一生。")
+	_preview_minute = 930.0       # 从下午走到黄昏：头一眼就是最好看的那阵光
+	_stage_shown = "young"
+	world.set_stage("young")
+	_toast("点地面走动，右上角能拍照，三十个地方随便去。回标题选「一个人过」就能开始这一生。")
 
 
 func _process(delta: float) -> void:
@@ -1628,10 +1631,7 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
-		for r: String in modal_who.shown:      # 卡片上的高兴、难过带回街上
-			if world != null and world.actors.has(r):
-				world.actors[r].feel(modal_who.shown[r])
-		modal_who.shown = {}
+		_bring_home()
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
 	modal.visible = true
@@ -1692,6 +1692,15 @@ func _stand(people: Array) -> float:
 	return room
 
 
+## 结果卡收走的时候，卡片上演的高兴、难过带回街上：街上那两个人接着演，走路的样子也跟着变。
+## 卡片按「往下过」关掉、卡片接着换卡片，两头都要叫
+func _bring_home() -> void:
+	for r: String in modal_who.shown:
+		if world != null and world.actors.has(r):
+			world.actors[r].feel(modal_who.shown[r])
+	modal_who.shown = {}
+
+
 func _close_modal() -> void:
 	modal.visible = false
 	day_card = null
@@ -1701,6 +1710,7 @@ func _close_modal() -> void:
 		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+		_bring_home()
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
 	if _replaying:
@@ -1772,6 +1782,10 @@ func _on_log_entries(data: Dictionary) -> void:
 			promises.on_entry(e)
 		elif kind == "habit":
 			habits.on_entry(e)
+		elif kind == "hush":
+			# TA 瞒着我的事（服务器 secret.ts）：只知道有这么一件。还不认识的人，连这一句也没有
+			if Near.known(life):
+				_toast(SecretCard.hush_line(str(names.get(_other(), "TA"))))
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:

@@ -359,6 +359,16 @@ func sting(kind: String, db := 0.0) -> void:
 	music.sting(kind, db)
 
 
+## 单放一段音乐，正放着的硬切让开（投胎抽到上两等人家放 "rich"）。没有这一段返回 false，原来的声音照放
+func burst(name: String) -> bool:
+	return music.burst(name)
+
+
+## 菜单里换新歌 / 老歌
+func reload_songs() -> void:
+	music.reload_songs()
+
+
 func hush(rest_seconds := 6.0) -> void:
 	music.hush(rest_seconds)
 

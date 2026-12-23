@@ -132,6 +132,10 @@ var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
 var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
 var _borrowed := {}             ## 拍照时借来的钟点和天气：{minute, night, weather}；真的那份记在 _real 里，还的时候放回去
 var _real := {}
+## 拍照时摆的姿势（photo_finder.gd 给，空的就是没摆）：duet / emote / loop 三样里挑一样，t 停在第几秒，turn {qing, mei} 各转多少弧度，n 第几回。
+## 只摆 3D 小人，2D 那边的站位、在做的事都不动，不走服务器
+var pose := {}
+var hush := false               ## 拍照时请街坊路人让一让：站在人后头、从镜头跟前走过去的都先不画
 
 
 func _init() -> void:
@@ -658,7 +662,7 @@ func _apply_time() -> void:
 	var elev := sin(t * PI)
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
-	var overcast := maxf(rain * 0.9, snow * 0.6)
+	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
 	var pal := palette_at(minute, night, overcast)
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
@@ -825,15 +829,26 @@ func _sync_actors(delta: float) -> void:
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
 		var lp: String = a._loop
+		var em: String = a._emote
+		var em_n: int = a.emote_n
+		var posed: bool = not pose.is_empty() and not a.walking and not a.asleep
+		if posed:
+			lp = str(pose.get("loop", ""))
+			em = str(pose.get("emote", ""))
+			em_n = -1 - int(pose.get("n", 0))
+			f.face_to = 0
+		f.rotation.y = float((pose.get("turn", {}) as Dictionary).get(r, 0.0)) if posed and not pose.has("duet") and lp == "" else 0.0
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
 		f.live = str(Figure.Daily.LIVE.get(a.doing, "")) if lp != "" and lp != "pass" else ""
-		if f.emote != a._emote or f.emote_n != a.emote_n:
+		if f.emote != em or f.emote_n != em_n:
 			f.emote_t = 0.0
 			f.restage()
-		f.emote_n = a.emote_n
-		f.emote = a._emote
+		f.emote_n = em_n
+		f.emote = em
+		if posed and em != "":
+			f.emote_t = minf(f.emote_t, float(pose.get("t", 1.0)))
 		f.asleep = a.asleep
 		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
 		f.mood = a.heart()
@@ -856,7 +871,7 @@ func _sync_actors(delta: float) -> void:
 	if q != null and m != null:
 		q.partner = m
 		m.partner = q
-		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
+		var near := q.visible and m.visible and q.position.distance_to(m.position) < (2.2 if pose.is_empty() else 5.0)
 		q.mate = m.position if near else Vector3.INF
 		m.mate = q.position if near else Vector3.INF
 		var both: bool = near and q.loop != "" and m.loop != "" and not (q.walking or m.walking or q.asleep or m.asleep)
@@ -888,6 +903,9 @@ func ask_duet(name: String, secs := 20.0) -> void:
 
 func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	_ask_left -= delta
+	if not pose.is_empty():
+		_hold_duet(q, m, near, delta)
+		return
 	var free := near and absf(q.position.y - m.position.y) < 0.1
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
@@ -915,6 +933,23 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 			_duet_name = ""
 	for f: Node3D in [q, m]:
 		f.duet = _duet_name if _duet_t > 0.0 else ""
+		f.duet_t = _duet_t
+		f.duet_n = _duet_n
+
+
+## 拍照：点了哪一出就演哪一出，演到那一秒停住；没点的时候两个人都别自己演起来
+func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
+	var want := str(pose.get("duet", "")) if near and q.stage == m.stage else ""
+	if want != _duet_name or int(pose.get("n", 0)) != _duet_n:
+		_duet_t = 0.0
+	_duet_name = want
+	_duet_n = int(pose.get("n", 0))
+	_duet_wait = 3.5
+	if want != "" and absf(absf(q.position.x - m.position.x) - _duet_gap(q, m)) < 0.06:
+		var stop := float(pose.get("t", 2.0))
+		_duet_t = stop if _duet_t > stop else minf(_duet_t + delta, stop)
+	for f: Node3D in [q, m]:
+		f.duet = want if _duet_t > 0.0 else ""
 		f.duet_t = _duet_t
 		f.duet_n = _duet_n
 
@@ -993,7 +1028,7 @@ func _stow_shared() -> void:
 
 
 func _sync_umbrella(delta: float) -> void:
-	if weather != "rain" or set3d == null:
+	if weather != "rain" or set3d == null or pose.has("duet") or pose.has("emote") or pose.has("loop"):
 		_stow_umbrella()
 		return
 	var q: Node3D = figures.get("qing")
@@ -1128,7 +1163,7 @@ func _sync_folks() -> void:
 		f.loop = want
 		if "seated" in n:
 			n.seated = f.props.has("own_stool") and (f.props.own_stool as Node3D).visible
-		_folk_cull(f, n.visible, shadow)
+		_folk_cull(f, n.visible and not hush, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):
 			folk_figs[n].queue_free()

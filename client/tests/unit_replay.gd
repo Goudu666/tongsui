@@ -6,6 +6,7 @@ extends SceneTree
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const LifeReplay := preload("res://scripts/ui/life_replay.gd")
 const Timeline := preload("res://scripts/ui/life_replay_timeline.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 
 var fails := 0
 
@@ -60,9 +61,22 @@ func _initialize() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/manifest.json"))
 
 	# ---- 时间表上的数和曲子对得上（曲子重新合成、改了长度，这里要红）
-	check(absf(float(manifest.files["music/ending.ogg"].seconds) - Timeline.LENGTH) < 0.05, "回放的长度就是结局曲的长度（audio/manifest.json）")
-	check(Timeline.BODY < Timeline.CODA and Timeline.PULL.y < Timeline.LENGTH - 1.0, "两条线画完 → 八音盒 → 拉远 → 片尾停一会儿，都在曲子里面")
+	SongBook.load_list()
+	if SongBook.list.has("ending"):
+		Timeline.follow(SongBook.list.ending)
+		check(Timeline.parts.min() >= 0.0 and Timeline.body < Timeline.hits[0] and Timeline.pull.y < Timeline.length - 1.0, "新的结局曲：六段都写了，最后一下以后留够了镜头拉远")
+		Timeline.follow({})
+	SongBook.list = {}  # 下面量的是老的那首
+	check(absf(float(manifest.files["music/ending.ogg"].seconds) - Timeline.length) < 0.05, "回放的长度就是结局曲的长度（audio/manifest.json）")
+	check(Timeline.body < Timeline.hits[0] and Timeline.pull.y < Timeline.length - 1.0, "两条线画完 → 八音盒 → 拉远 → 片尾停一会儿，都在曲子里面")
 	check(Timeline.stage_starts() == [0, 36, 48, 60, 70], "五个阶段各从第几个日子起（和 life_time.gd 一个口径）")
+
+	# ---- 换一首结局曲（新歌），时间表跟着它的速度和段落换
+	Timeline.follow({"seconds": 72.0, "bpm": 96.0, "beats": 4, "sections": [{"name": "child", "bar": 0}, {"name": "teen", "bar": 6}, {"name": "young", "bar": 12},
+		{"name": "middle", "bar": 18}, {"name": "old", "bar": 22}, {"name": "close", "bar": 25}], "hits": [63.5, 64.5, 66.0]})
+	check(is_equal_approx(Timeline.body, 62.5) and is_equal_approx(Timeline.length, 72.0) and is_equal_approx(Timeline.parts[1], 15.0), "新的结局曲：第 25 小节收住、少年从第 6 小节起")
+	check(Timeline.hits[2] == 66.0 and Timeline.pull.x > 66.0 and Timeline.pull.y < 71.0, "收住以后的三下照歌单写的来，镜头等最后一下以后才拉远")
+	Timeline.follow({})
 
 	# ---- 活到老年的一生：照着曲子的五段走
 	var full := _life(content, [[12, 6, "m_school", "study", "study"], [36, 12, "m_junior", "key", "normal"], [48, 18, "m_gaokao", "away", "away"],
@@ -79,15 +93,15 @@ func _initialize() -> void:
 		gridded = gridded and _on_grid(tl.knots[i].x)
 	check(rising, "结点的时间和位置都往前走")
 	check(gridded, "每一站都落在半拍上")
-	check(absf(tl.knots[2].x - 4.0 * Timeline.BAR) < 0.001, "小升初（少年的头一天）落在第 5 小节的头上：" + str(tl.knots[2].x))
-	check(absf(tl.knots[3].x - 8.0 * Timeline.BAR) < 0.001 and absf(tl.knots[4].x - 12.0 * Timeline.BAR) < 0.001 and absf(tl.knots[5].x - 14.0 * Timeline.BAR) < 0.001,
+	check(absf(tl.knots[2].x - 4.0 * Timeline.bar) < 0.001, "小升初（少年的头一天）落在第 5 小节的头上：" + str(tl.knots[2].x))
+	check(absf(tl.knots[3].x - 8.0 * Timeline.bar) < 0.001 and absf(tl.knots[4].x - 12.0 * Timeline.bar) < 0.001 and absf(tl.knots[5].x - 14.0 * Timeline.bar) < 0.001,
 		"青年、中年、老年的头一天各落在曲子那一段的头上")
-	check(absf(tl.knots[tl.knots.size() - 2].x - Timeline.BODY) < 0.001 and is_equal_approx(tl.knots[tl.knots.size() - 2].y, float(scroll.anchors()[-1].x)), "两条线在最后一个合音上画完")
-	check(is_equal_approx(tl.x_at(0.0), LifeScroll.LEFT) and is_equal_approx(tl.x_at(Timeline.LENGTH), total), "从卷首走到纸的最右边")
+	check(absf(tl.knots[tl.knots.size() - 2].x - Timeline.body) < 0.001 and is_equal_approx(tl.knots[tl.knots.size() - 2].y, float(scroll.anchors()[-1].x)), "两条线在最后一个合音上画完")
+	check(is_equal_approx(tl.x_at(0.0), LifeScroll.LEFT) and is_equal_approx(tl.x_at(Timeline.length), total), "从卷首走到纸的最右边")
 	var prev := -1.0
 	var forward := true
 	var t := 0.0
-	while t <= Timeline.LENGTH:
+	while t <= Timeline.length:
 		var x: float = tl.x_at(t)
 		forward = forward and x >= prev - 0.01
 		prev = x
@@ -98,17 +112,17 @@ func _initialize() -> void:
 		round_trip = round_trip and absf(tl.x_at(tl.time_at(x)) - x) < 0.5
 	check(round_trip, "第几秒到哪儿、哪儿是第几秒，两头对得上")
 	check(tl.time_at(100.0) == 0.0, "卷首（笔尖还没动的那一段）算第 0 秒")
-	check(float(tl.tail.pair) == Timeline.BODY and float(tl.tail.counts) < Timeline.PULL.x, "卷尾的字在拉远之前印完")
-	check(Timeline.pull_at(Timeline.BODY) == 0.0 and Timeline.pull_at(Timeline.LENGTH) == 1.0, "拉远只在最后")
-	check(Timeline.pulse_at(Timeline.BEAT * 3.0 + 0.002) > 0.98 and Timeline.pulse_at(Timeline.BEAT * 3.5) < 0.3, "笔尖那一圈在拍子上最亮")
+	check(float(tl.tail.pair) == Timeline.body and float(tl.tail.counts) < Timeline.pull.x, "卷尾的字在拉远之前印完")
+	check(Timeline.pull_at(Timeline.body) == 0.0 and Timeline.pull_at(Timeline.length) == 1.0, "拉远只在最后")
+	check(Timeline.pulse_at(Timeline.beat * 3.0 + 0.002) > 0.98 and Timeline.pulse_at(Timeline.beat * 3.5) < 0.3, "笔尖那一圈在拍子上最亮")
 
 	# ---- 没活到老年：对不上五段，按纸上的距离匀着走
 	var short := _life(content, [[12, 6, "m_school", "study", "study"], [36, 12, "m_junior", "key", "normal"]], 40)
 	var short_scroll := _scroll(short, content)
 	var short_tl: RefCounted = Timeline.make(short_scroll.anchors(), short_scroll.custom_minimum_size.x)
 	check(not bool(short_tl.strict), "没活到老年：不照五段走")
-	check(_on_grid(short_tl.knots[1].x) and absf(short_tl.knots[2].x - short_tl.knots[1].x - (Timeline.BODY - Timeline.START) / 3.0) < Timeline.HALF, "站匀着排，还是落在半拍上")
-	check(absf(short_tl.knots[short_tl.knots.size() - 2].x - Timeline.BODY) < 0.001, "短的人生也是在最后一个合音上画完")
+	check(_on_grid(short_tl.knots[1].x) and absf(short_tl.knots[2].x - short_tl.knots[1].x - (Timeline.body - Timeline.start) / 3.0) < Timeline.half, "站匀着排，还是落在半拍上")
+	check(absf(short_tl.knots[short_tl.knots.size() - 2].x - Timeline.body) < 0.001, "短的人生也是在最后一个合音上画完")
 	short_scroll.free()
 
 	# ---- 挤在一起的站：一站至少隔半拍
@@ -119,11 +133,11 @@ func _initialize() -> void:
 	var crowd_tl: RefCounted = Timeline.make(crowd, 5000.0)
 	var apart := true
 	for i in range(1, crowd_tl.knots.size()):
-		apart = apart and crowd_tl.knots[i].x - crowd_tl.knots[i - 1].x >= Timeline.HALF - 0.0005
+		apart = apart and crowd_tl.knots[i].x - crowd_tl.knots[i - 1].x >= Timeline.half - 0.0005
 	check(apart, "挤在一起的站，一站至少隔半拍")
 	# 空的（没有关口）也不报错
 	var bare: RefCounted = Timeline.make([], 900.0)
-	check(bare.x_at(Timeline.LENGTH) == 900.0, "没有站也走得完")
+	check(bare.x_at(Timeline.length) == 900.0, "没有站也走得完")
 
 	# ---- 纸：笔尖没到的不印
 	var gate_x := float(scroll.anchors()[1].x)
@@ -169,7 +183,7 @@ func _initialize() -> void:
 	rp.show_at(10.0)
 	check(is_equal_approx(rp.scroll.pen, rp.timeline.x_at(10.0)) and rp.scroll.scale == Vector2.ONE, "放到第 10 秒：笔尖在时间表说的地方，纸是原大")
 	check(rp.scroll.window.y - rp.scroll.window.x == rp.size.x, "只画屏幕上露着的那一段")
-	rp.show_at(Timeline.LENGTH)
+	rp.show_at(Timeline.length)
 	check(rp.scroll.scale.x < 0.5 and rp.scroll.position.x >= 0.0 and rp.scroll.position.x + rp.scroll.custom_minimum_size.x * rp.scroll.scale.x <= rp.size.x + 0.5, "片尾：整张长卷都在屏幕里")
 	var got := [-1.0]
 	rp.closed.connect(func(at: float): got[0] = at)
@@ -184,7 +198,7 @@ func _initialize() -> void:
 	holes.setup({"log": null, "memories": null, "persons": null, "bond": null, "ending": null}, {"events": null, "endings": null}, {})
 	root.add_child(holes)
 	await process_frame
-	holes.show_at(Timeline.LENGTH)
+	holes.show_at(Timeline.length)
 	check(holes._born == 0 and holes._events.is_empty(), "半截的 life 也不报错")
 	holes.queue_free()
 

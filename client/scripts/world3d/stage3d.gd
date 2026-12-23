@@ -83,7 +83,6 @@ const VIDEO_CFG := "user://video.cfg"
 const TUNE := 2             ## 画质怎么分级改过就加一：以前量出来的不作数，重新量
 ## 画质一级一级怎么降：[少画多少像素, 减面阈值放大几倍, 影子贴图几成]。先省像素，人站得近，减面留到后头
 const RUNGS := [[1.0, 1.0, 1.0], [0.85, 1.0, 1.0], [0.72, 1.3, 0.5], [0.6, 1.6, 0.5]]
-const SafeFile := preload("res://scripts/net/safe_file.gd")
 const Pace := preload("res://scripts/world3d/pace3d.gd")
 const Heat := preload("res://scripts/world3d/heat3d.gd")
 ## 菜单里每选一次画面就加一：该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
@@ -329,7 +328,7 @@ static func _save_mode() -> void:
 	cf.set_value("video", "rung", rung)
 	cf.set_value("video", "tune", TUNE)
 	cf.set_value("video", "ver", _version())
-	SafeFile.save(cf, VIDEO_CFG)
+	cf.save(VIDEO_CFG)
 
 
 static func _version() -> String:

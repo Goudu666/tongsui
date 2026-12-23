@@ -13,6 +13,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
+const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
@@ -72,12 +73,14 @@ var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
+var focus: FocusUi  ## 心思：过一道关定一回这几年图什么，日子照着它自己过（ui/focus_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
 var action_title: Label    ## 行动按钮上的大字：做什么
 var action_sub: Label      ## 下面一行小字：多久、多少钱、搭不搭伴
 var action_glyph: Control  ## 行动按钮右头那颗圆（ui/icons.gd 的 Glyph）：能按是玩家的颜色，灰着是空圈
+var slot_glyph: Control     ## 「就这么过」左边那个记号：定了心思、自己要回来的那一段换成「接着放」
 var slot_btn: Button       ## 行动按钮左边的「就这么过」：这一段不做正经事
 var slot_title: Label
 var slot_sub: Label
@@ -299,6 +302,8 @@ func _build_layers() -> void:
 	hud.add_child(promises)
 	habits = HabitUi.new(self)
 	hud.add_child(habits)
+	focus = FocusUi.new(self)
+	hud.add_child(focus)
 	after = AfterMe.new(self)
 	hud.add_child(after)
 	goal_panel = GoalPanel.new()
@@ -363,7 +368,8 @@ func _build_layers() -> void:
 	slot_btn.add_child(slot_lines)
 	slot_lines.offset_left = 64
 	slot_lines.offset_right = -16
-	slot_btn.add_child(_dock_glyph("pause"))
+	slot_glyph = _dock_glyph("pause")
+	slot_btn.add_child(slot_glyph)
 	slot_title = Kit.label(slot_lines, "", P.FS_H - 6, P.INK)
 	slot_sub = Kit.label(slot_lines, "", P.FS_CAPTION, P.INK_MID)
 	for l in [slot_title, slot_sub]:
@@ -897,6 +903,9 @@ func _process(delta: float) -> void:
 		return
 	fill_btn.visible = false
 	menu_box.visible = false
+	if focus.auto():
+		dock.show_auto(focus.sub_text())
+		return
 	match dock.slot_state():
 		"playing":
 			# 这一段正在眼前过：什么都不用点
@@ -1288,6 +1297,7 @@ func _leave_world() -> void:
 	gestures.reset()
 	promises.reset()
 	habits.reset()
+	focus.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}
@@ -1600,6 +1610,7 @@ func _on_world_state(data: Dictionary) -> void:
 	waits.on_world(data)
 	promises.on_world(data)
 	habits.on_world(data)
+	focus.on_world(data)
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
@@ -1640,6 +1651,7 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 		modal.remove_meta("result")
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
+	modal.set_meta("turns", false)
 	modal.visible = true
 	action_btn.visible = false
 	slot_btn.visible = false
@@ -1699,6 +1711,7 @@ func _stand(people: Array) -> float:
 
 
 func _close_modal() -> void:
+	modal.set_meta("turns", false)
 	drama.stop()
 	modal.visible = false
 	day_card = null
@@ -1789,6 +1802,8 @@ func _on_log_entries(data: Dictionary) -> void:
 			promises.on_entry(e)
 		elif kind == "habit":
 			habits.on_entry(e)
+		elif kind == "focus":
+			focus.on_entry(e)
 		elif kind == "hush":
 			# TA 瞒着我的事（服务器 secret.ts）：只知道有这么一件。还不认识的人，连这一句也没有
 			if Near.known(life):
@@ -1886,6 +1901,7 @@ func _show_day(e: Dictionary) -> void:
 	var go := _primary(side if side != null else (desk if desk != null else page), "下一个被记住的日子", _close_modal)
 	_gap(page, 4)
 	_pin(go)
+	modal.set_meta("turns", letters.is_empty())  # 照着心思过的时候，看够了自己翻（focus_ui.gd）
 
 
 ## 年代卡：攒着的年代大事，等弹窗（关口揭晓、收工小结、事件）都关了、别的墨卡也揭开了，再一起弹。

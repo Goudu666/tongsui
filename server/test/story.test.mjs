@@ -357,8 +357,11 @@ for (let seed = 1; seed <= LIVES; seed++) {
   }
   // 离了、分开住以后从别处听说那位爱人（mate.yaml 的 mt8_*_gone）：三位里碰上哪一位再乘上离婚，同样不靠抽样，钉住那位认得出来
   const mateGone = (id) => /^mt8_\w+_gone$/.test(id) && C.events.some((e) => e.arc === "mate.1" && e.options.every((o) => byId.get(id).requires.flags.every((f) => o.effects.flags.includes(f))));
+  // 饭店翻修前最后一天（pl_ht_last）：年轻时在那道弹簧门跟前碰上过的，一百世里三四个，老了两个人的事又少，
+  // 主线上 1000 世、这边 2500 世里 0 到 1 回（分量加了也是）。钉住那个标记有人带着走完过一世，不靠抽样
+  const doorRare = (id) => id === "pl_ht_last" && byId.get(id).requires.flags.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
-  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id)).map(([id]) => id);
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -388,7 +391,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  // 和上面的事件一样补抽：「坐一晚上」「桥两头」这样的结局一千世里两三回，1500 条里本来就会偶尔落到 0
+  const latePair = [];
+  for (let seed = LIVES + 1; deadPair.length > 0 && seed <= LIVES + MORE; seed++) {
+    const got = oneLife(seed).s.ending.pair;
+    if (deadPair.includes(got)) latePair.push(`${got}（第 ${seed} 条）`);
+    deadPair = deadPair.filter((id) => id !== got);
+  }
+  if (latePair.length) console.log(`  补抽结局：${latePair.join("、")}`);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));

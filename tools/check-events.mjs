@@ -57,6 +57,8 @@ function walk(node, at, inReq) {
 const readYaml = (p) => { try { return parse(readFileSync(p, "utf8")) ?? []; } catch (e) { return { __error: e.message }; } };
 const secrets = readYaml(join(root, "content", "secrets.yaml"));
 for (const x of Array.isArray(secrets) ? secrets : []) for (const f of [x.knew, x.told]) if (f) addReader(f, `secrets#${x.id}`); // 说破了没有，也是读
+const drama = readYaml(join(root, "content", "drama.yaml")).scenes ?? {};
+for (const [id, sc] of Object.entries(drama)) for (const it of [...(sc.before ?? []), ...(sc.after ?? [])]) for (const k of ["flags", "notFlags", "meHas", "taHas"]) for (const f of it[k] ?? []) addReader(f, `drama#${id}`); // 演的时候念出来，也是读
 for (const p of new Set([...allFiles, ...targets])) { const y = readYaml(p); if (!y.__error) walk(y, p, false); }
 for (const f of ["endings.yaml", "remembered.yaml", "atlas.yaml", "story.yaml", "tracks.yaml", "map.yaml", "heirlooms.yaml", "letters.yaml", "duet.yaml", "secrets.yaml"]) {
   const p = join(root, "content", f);

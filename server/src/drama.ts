@@ -5,7 +5,7 @@
 // 发出去两处：EVENT 带 drama（选之前），LOG 的那一条带 drama（选之后；讣告带的是那一页上多出来的一行）。都不进长卷、不进存档，旧包不认也不碍事。
 
 /** 给客户端的一句。v：这是谁写的 / 说的（信、纸条），用那个人的颜色；c：这一句响什么（audio_director 的 cue） */
-interface DramaLine { t: string; v?: Role; c?: string }
+interface DramaLine { t: string; v?: Role; /** 纸上落的款，没有就落名字 */ n?: string; c?: string }
 type DramaView = { [R in Role]?: DramaLine[] };
 
 /** 内容里的一条（build-content 把光写一句话的也整成 { say }）。条件都满足、句子里的 {…} 都填得上，才说 */
@@ -26,14 +26,22 @@ interface DramaItem {
   /** 两个人标记的并集 */
   flags?: string[];
   notFlags?: string[];
+  /** 只看我身上 / 只看 TA 身上：一个人知道、另一个不知道的事，两块屏幕上各说各的 */
+  meHas?: string[];
+  taHas?: string[];
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
   voice?: "me" | "ta";
+  /** 落款前头加几个字（小时候的阿蘅）：故事里的人写的，别像对面那个真人刚写的 */
+  by?: string;
+  /** 两张纸写的一模一样（三岁选了同一样）：第二张不念了，说这一句 */
+  twin?: string;
   cue?: string;
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
 interface DramaRecall { from: string[]; as: { [pick: string]: string } }
-interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string } }
+interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string };
+  /** 各自的事（solo）：TA 那边不知道是什么事，只看见这一句（提示条，不演） */ other?: { [option: string]: string } }
 interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
 interface Content { drama?: DramaContent }
 interface LogEntry { /** 选完以后的几句（只在发给客户端的那一份上，不进长卷） */ drama?: DramaView }
@@ -90,6 +98,7 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
     var both = s.persons!.qing.flags.concat(s.persons!.mei.flags);
     if (!lifeHasAll(both, it.flags) || !lifeHasNone(both, it.notFlags)) return [];
   }
+  if (!lifeHasAll(s.persons![role].flags, it.meHas) || !lifeHasAll(s.persons![lifeOther(role)].flags, it.taHas)) return [];
   if (it.same !== undefined && (!mine || !theirs || (mine === theirs) !== it.same)) return [];
   if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
   if (it.mine && it.mine.indexOf(mine) < 0) return [];
@@ -110,6 +119,7 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
     if (!t) continue;
     var line: DramaLine = { t: t };
     if (it.voice) line.v = it.voice === "me" ? role : lifeOther(role);
+    if (it.by && line.v) line.n = it.by + s.persons![line.v].name;
     if (it.cue) line.c = it.cue;
     // 句子里自己敲了三下的，不用每条都写 cue
     else if (/敲了三下|，三下。$/.test(t)) line.c = "knock";
@@ -120,7 +130,13 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
 
 function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
   var out: DramaLine[] = [];
-  for (var i = 0; i < (items || []).length; i++) out = out.concat(dramaItem(s, c, items![i], role, picks));
+  // 纸上写的什么，不算名字
+  var bare = function (l: DramaLine): string { return l.t.split(s.persons!.qing.name).join("").split(s.persons!.mei.name).join(""); };
+  for (var i = 0; i < (items || []).length; i++) {
+    var got = dramaItem(s, c, items![i], role, picks), twin = items![i].twin;
+    if (twin && got.length === 1 && out.some(function (l) { return !!l.v && bare(l) === bare(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
+    out = out.concat(got);
+  }
   return out;
 }
 
@@ -153,6 +169,7 @@ function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
       if (!sc) continue;
       if (e.events[r]) lines = dramaLines(s, c, sc.after, r, e.choices);
       else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, e.choices);
+      else if (s.persons[r].alive && sc.other) lines = dramaLines(s, c, [{ ta: sc.other }], r, e.choices);
     }
     if (lines.length) { out[r] = lines; any = true; }
   }

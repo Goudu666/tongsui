@@ -131,7 +131,7 @@ function collect(C) {
   };
   for (const [id, d] of Object.entries(C.drama?.list ?? {})) add("drama", id, { kind: "drama" }, [
     ...["before", "after"].flatMap((k) => (d[k] ?? []).flatMap((it, i) => dramaText(it, `${k}[${i}]`))),
-    ...Object.entries(d.watch ?? {}).map(([o, t]) => ({ f: `watch.${o}`, role: "drama", text: t }))]);
+    ...["watch", "other"].flatMap((k) => Object.entries(d[k] ?? {}).map(([o, t]) => ({ f: `${k}.${o}`, role: "drama", text: t })))]);
   for (const [name, r] of Object.entries(C.drama?.recall ?? {})) add("recall", name, { kind: "drama" }, Object.entries(r.as).map(([o, t]) => ({ f: o, role: "drama", text: t })));
   for (const r of C.remembered ?? []) add("remembered", r.id, { kind: "remembered", shared: r.who === "pair" }, [{ f: "title", role: "memory", text: r.title }, { f: "desc", role: "prose", text: r.desc }]);
   for (const h of C.heirlooms ?? []) add("heirloom", h.id, { kind: "heirloom" }, [{ f: "name", role: "name", text: h.name }, { f: "desc", role: "prose", text: h.desc }, { f: "hint", role: "prose", text: h.hint }]);

@@ -154,7 +154,9 @@ func _run() -> void:
 	check(ui.night == null, "别的戏、还没选的时候不关灯")
 	ui.on_drama("ls_evening_wed", "after")
 	await wait(200)
-	check(ui.night != null and ui.busy(), "傍晚那场落了幕，灯关了")
+	check(ui.night == null, "还没去睡，灯先不关")
+	var slept := [0]
+	check(ui.before_sleep(func(): slept[0] += 1) and ui.night != null and ui.busy() and slept[0] == 0, "按了睡觉：先关灯")
 	net.sent.clear()
 	await wait(800)
 	await three(ui.press)
@@ -164,11 +166,12 @@ func _run() -> void:
 	await wait(1400)
 	check(ui.night.words().ends_with("也敲了三下。"), "那边也敲了：%s" % ui.night.words())
 	await wait(4200)
-	check(ui.night == null, "自己会睡着")
+	check(ui.night == null and slept[0] == 1, "收了就真去睡")
+	check(not ui.before_sleep(func(): pass), "一晚上只有一回")
 	ui.on_drama("ls_evening", "after")
 	main.life["turn"] = int(main.life.get("turn", 0)) + 1
 	await wait(100)
-	check(ui.night == null, "天亮了就不补")
+	check(not ui.before_sleep(func(): pass) and ui.night == null, "天亮了就不补")
 
 	# ---- 最后一回 ----
 	await process_frame

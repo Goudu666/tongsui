@@ -355,7 +355,10 @@ func on_action_pressed() -> void:
 					m._toast("还早呢。真要睡，再按一下")
 					return
 				_sleep_armed_at = -1
-				m.net.act(sp, true, _menu_act(m.action_btn))  # 正经事做一回；睡觉、上学、顺手的事服务器照旧
+				var act := _menu_act(m.action_btn)
+				if _is_bed(sp) and m.knocks.before_sleep(func(): m.net.act(sp, true, act)):
+					return
+				m.net.act(sp, true, act)  # 正经事做一回；睡觉、上学、顺手的事服务器照旧
 		"cancel":
 			m.net.cancel_slot()
 		"exit":
@@ -366,7 +369,11 @@ func on_action_pressed() -> void:
 
 ## 这个点位现在是不是「天还亮着就去睡」
 func _sleep_early(spot_id: String) -> bool:
-	if m.world == null or m.world.slot >= SLEEP_EARLY_BEFORE:
+	return m.world != null and m.world.slot < SLEEP_EARLY_BEFORE and _is_bed(spot_id)
+
+
+func _is_bed(spot_id: String) -> bool:
+	if m.world == null:
 		return false
 	for sp in m.world.map.spots:
 		if str(sp.id) == spot_id:
@@ -381,4 +388,6 @@ func _sleep_armed() -> bool:
 
 func on_slot_pressed() -> void:
 	if m.net != null and not m.offline_preview:
+		if m.world != null and m.world.slot == 4 and m.knocks.before_sleep(m.net.pass_slot):
+			return
 		m.net.pass_slot()

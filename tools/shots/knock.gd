@@ -134,6 +134,7 @@ func _run() -> void:
 	await _snap("k06_heard")
 	# 5. 最后一个傍晚，关灯以后
 	ui.on_drama("ls_evening", "after")
+	ui.before_sleep(func(): pass)
 	await _wait(3.6)
 	for i in 3:
 		if i > 0:

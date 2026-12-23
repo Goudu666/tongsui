@@ -72,7 +72,8 @@ var _hush_words := ""
 var _ward_theirs: Array = []  ## 隔壁小床敲的那段
 var _ward_life := 0          ## 哪一世的产房摆过了
 var _nobody := false         ## 「没有人应」只说一遍
-var _night_turn := -1        ## 哪一天的傍晚落了幕，等屏幕空出来就关灯
+var _night_turn := -1        ## 哪一天的傍晚落了幕，那天我去睡的时候关灯
+var _then := Callable()      ## 关灯那一屏收了以后接着办的（真去睡）
 
 
 func _init(main: Node) -> void:
@@ -498,12 +499,24 @@ func on_drama(event_id: String, part: String) -> void:
 		_night_turn = int(m.life.get("turn", 0))
 
 
+## 我要去睡了（action_dock.gd 按了「睡觉」，或者最后一段「就这么过」）。今晚要关灯敲三下的，先摆那一屏，收了再睡：返回 true
+func before_sleep(then: Callable) -> bool:
+	if _night_turn < 0 or _night_turn != int(m.life.get("turn", 0)) or night != null:
+		return false
+	_open_night()
+	_then = then
+	return true
+
+
 func _open_night() -> void:
 	_night_turn = -1
 	_mine = []
 	night = Night.new(m.my_role, _name(), code.gaps)
 	night.struck.connect(press)
-	night.closed.connect(_close_night)
+	night.closed.connect(func():
+		var then := _then
+		_close_night()
+		then.call())
 	add_child(night)
 	var audio: Node = m.get_node_or_null("Audio")
 	if audio != null and audio.has_method("still"):
@@ -514,6 +527,7 @@ func _close_night() -> void:
 	if night != null:
 		night.queue_free()
 		night = null
+	_then = Callable()
 
 
 ## 主线里写着敲了三下的那几句，响的也是两个人自己的节奏：三下各在第几秒
@@ -572,8 +586,6 @@ func _process(delta: float) -> void:
 		_calm = 0.0
 	if _night_turn >= 0 and _night_turn != int(m.life.get("turn", 0)):
 		_night_turn = -1  # 天都亮了，不补
-	elif _night_turn >= 0 and clear and night == null and stage == null:
-		_open_night()
 	if night != null and (m.modal.visible or m.screen.visible or m.world == null):
 		_close_night()
 	_place_handle()

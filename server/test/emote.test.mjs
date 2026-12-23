@@ -25,6 +25,25 @@ function start(partner = current) {
   return { R, greet, saved: () => record(a.lifelineId) };
 }
 
+// 投胎推门（36）：只在投胎那一段转给对门，不写进这一世
+{
+  const { rpc, nk } = fakeNakama();
+  const a = rpc("rpcLifelineCreate", qing.userId, { name: "小青" });
+  rpc("rpcLifelineJoin", mei.userId, { code: a.code, name: "小梅" });
+  const R = room(nk, rpc("rpcLifelineOpen", qing.userId, { lifelineId: a.lifelineId }).matchId);
+  for (const p of [qing, mei]) assert.ok(R.attempt(p, { protocol: String(current) }).accept);
+  R.join([qing, mei]);
+  const before = JSON.stringify(R.life().rolls);
+  R.loop([R.msg(qing, OP.GATE, { on: true, tier: 4 }), R.msg(mei, OP.GATE, { on: "yes" })]);
+  assert.deepEqual(J(R.to(mei, OP.GATE).at(-1).data), { role: "qing", on: true });
+  assert.deepEqual(J(R.to(qing, OP.GATE).at(-1).data), { role: "mei", on: false });
+  assert.equal(JSON.stringify(R.life().rolls), before, "推门不改家境");
+  R.loop([qing, mei].map((p) => R.msg(p, OP.ROLL, { confirm: true })));
+  const n = R.to(mei, OP.GATE).length;
+  R.loop([R.msg(qing, OP.GATE, { on: true })]);
+  assert.equal(R.to(mei, OP.GATE).length, n, "出生以后就没有门了");
+}
+
 assert.equal(OP.EMOTE, 33);
 assert.equal(G("EMOTE_SINCE_PROTOCOL"), 11);
 for (const old of [9, 10]) {

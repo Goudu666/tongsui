@@ -341,10 +341,13 @@ func _do_page(btns: Array) -> void:
 	if _now() - float(_pressed.at) < maxf(think, 0.5):
 		return
 	if page == "roll" and is_instance_valid(m.roll.birth) and not m.roll.birth.is_queued_for_deletion():
-		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，点一下过去
+		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，按住推门，推开了点一下过去
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = true
 		m.roll.birth._gui_input(tap)
+		if m.roll.birth.phase != "push":  # 推着门就按住不放，看着、摆着的时候一下一下点
+			tap.pressed = false
+			m.roll.birth._gui_input(tap)
 		return
 	match page:
 		"title":

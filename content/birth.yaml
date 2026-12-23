@@ -10,6 +10,7 @@
 #   home        住处：content/maps/ 里那张图的 id（那张图要写 home: true）
 #   place       住处给人看的名字（≤ 8 字）
 #   line        一句话说家里什么样（≤ 24 字）。写看得见的东西，不评价
+#   shots       推开门看见的三眼（每句 ≤ 16 字），对着 client/art/keyart/birth_<图>_1~3.jpg（拍法见 tools/shots/births.json）；第四张 _0 是整间屋
 #   weight      投到这一等的几率（相对数）
 #   worth       人走的时候家底到多少算这一等（规则里的数：兜里的钱加上房子），见最底下的 later
 #   wake        每天醒来时身上差多少（hunger 饱腹 / energy 精力 / mood 心情）。大杂院的孩子早上是饿着醒的
@@ -22,6 +23,10 @@ tiers:
     home: yard
     place: 大杂院
     line: 一间小房住一家人，下雨天拿盆接水。
+    shots:
+      - 一根水管，全院排着队接
+      - 你爸的三轮，后斗归你坐
+      - 炉子上的水，开了一天
     weight: 15
     worth: 0
     wake: { hunger: -14, energy: -4 }
@@ -32,6 +37,10 @@ tiers:
     home: tongzi
     place: 筒子楼
     line: 一层二十户，做饭在楼道，洗脸排队。
+    shots:
+      - 二十户做饭，闻得出谁家炖肉
+      - 上下铺，上头那层归你
+      - 楼梯口下棋，谁赢了谁让座
     weight: 24
     worth: 120
     wake: { hunger: -5 }
@@ -42,6 +51,10 @@ tiers:
     home: building
     place: 河畔里老楼
     line: 三楼两间屋，饿不着，也不敢乱花。
+    shots:
+      - 楼顶有鸽子，傍晚都往回飞
+      - 家里有台电视，邻居搬凳子来看
+      - 门对门，喊一声就出来
     weight: 30
     worth: 200
     wake: {}
@@ -52,6 +65,10 @@ tiers:
     home: compound
     place: 单位大院
     line: 门口有人站岗，家里有暖气有电话。
+    shots:
+      - 大门口有传达室，进来要登记
+      - 院里能打球，吉普停在树底下
+      - 沙发、暖气、一部红电话
     weight: 20
     worth: 310
     wake: { mood: 2 }
@@ -62,6 +79,10 @@ tiers:
     home: villa
     place: 小洋楼
     line: 三层小楼带花园，做饭的阿姨先叫你吃。
+    shots:
+      - 黑色小汽车，司机等在门口
+      - 三角钢琴，盖子支着
+      - 吊灯底下，长桌子摆好了
     weight: 11
     worth: 440
     wake: { mood: 4, energy: 4 }

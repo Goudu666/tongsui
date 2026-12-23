@@ -82,9 +82,10 @@ var OP = {
   EMOTE: 33, // c→s { kind }，s→c { role, kind, map, x, tick } 街上打招呼（room.ts 的 emoteSend）
   PROMISE: 34, // c→s { id } 伸手拉钩（promise.ts）：id 是伸哪一个，null 是把手收回去。拉上了走 LOG；摆着的钩和各伸了哪个在 WORLD 的 promise 里。旧服务器的 WORLD 没有这一栏，安装包就不发
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
+  GATE: 36, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.GATE];
 
 interface LifelineRecord {
   id: string;

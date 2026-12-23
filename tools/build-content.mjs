@@ -584,13 +584,14 @@ for (const k of LATER_LINES) {
 }
 (birth.tiers ?? []).forEach((t, i) => {
   const at = `birth.tiers#${t.tier}`;
-  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "weight", "worth", "wake", "allowance"]);
+  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "shots", "perks", "weight", "worth", "wake", "allowance"]);
   if (!(i === 0 ? t.worth === 0 : t.worth > birth.tiers[i - 1].worth)) errors.push(`${at}.worth: 第一等写 0，往上一等比一等高`);
   checkKeys(`${at}.allowance`, t.allowance, STAGES);
   checkDeltas(`${at}.wake`, t.wake, NEED_KEYS);
   if (t.tier !== i) errors.push(`${at}: tier 从 0 往上一个挨一个写（这儿该是 ${i}）`);
   if (!(t.weight > 0)) errors.push(`${at}.weight: 要是正数`);
   for (const [k, n] of [["rank", 2], ["name", 4], ["place", 8], ["line", 24]]) if (!t[k] || t[k].length > n) errors.push(`${at}.${k}: 必填，不过 ${n} 个字`);
+  if ((t.shots ?? []).length !== 3 || t.shots.some((x) => typeof x !== "string" || x.length > 16)) errors.push(`${at}.shots: 推开门看见的三眼，三句，每句不过 16 个字`);
   produced.add(`tier${t.tier}`); // server/src/birth.ts → birthMark
   produced.add(`born_${t.home}`);
 });

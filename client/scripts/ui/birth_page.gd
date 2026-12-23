@@ -1,118 +1,154 @@
 extends Control
-## 投胎的头一屏：两个人各站上五级台阶里的一级，盖章定死（规则在 server/src/birth.ts，设计见 docs/BIRTH.md）。
-## 棋子一级一级跳，越跳越慢，停在哪级就是生在哪等人家；上头的相片跟着翻，停下来那张就是往后住的屋子
-## （client/art/keyart/home_<图>.jpg，拍法见 tools/shots/homes.json）。能力值能重抽，这个不能，所以这儿一个按钮都没有：
-## 点一下直接跳到停稳，停稳了再点一下翻过去，底下就是投胎页（roll_page.gd）。
-## 只读快照 rolls[role].home（tier / rank / name / place / line / map）。每一世只放一回；旧服务器不发 home 就不放。
+## 投胎的头一屏「推门」（设计见 docs/BIRTH.md 第九节，规则在 server/src/birth.ts）。
+## 夜里一条胡同，两扇一模一样的门，一人一扇，按住往里推。越富的门越沉：穷人家的门没锁，一推就开；头等那扇一个人推不动，
+## 先开了门的那个人过来一起推。门缝里的光一节一节往上亮，到头等是先黑一下，再从门缝里炸出金的来。
+## 两个人永远是低的那家先开，高的那家后开（沉的那扇一个人推不开）；同一等就一块儿开。
+## 推开了镜头冲进去，看这家三眼、退出来看整间、盖章（birth_show.gd）；最后两家并排。
+##
+## 家境是服务器定死的，这一屏只是演出来：推多快推多慢都是那一家，没有快停在头等又滑下去的假动作。
+## TA 在线就看得见 TA 真的在推（消息 36）；TA 没动静、或者是电脑，过一会儿替 TA 推。
+## 只读快照 rolls[role].home。每一世只放一回；旧服务器不发 home 就不放。
 
 signal closed
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
-const PageBack := preload("res://scripts/ui/page_back.gd")
+const Gate := preload("res://scripts/ui/birth_gate.gd")
+const Show := preload("res://scripts/ui/birth_show.gd")
 
-const RANKS := ["末等", "四等", "三等", "二等", "头等"]
-const HOPS := 11              ## 一共跳几下
-const LATE := 0.9             ## TA 的棋子晚多久动
-const BASE_Y := 716.0         ## 台阶的底
-const STEP := Vector2(56, 34)  ## 最矮一级多高、一级比一级高多少
-const PIC_Y := 146.0
-const HOMES := ["yard", "tongzi", "building", "compound", "villa"]  ## 各等人家住的那张图（翻相片用；停下来以服务器给的 map 为准）
-const NUM := ["", "一", "两", "三", "四"]
+const NEED := [0.55, 1.0, 1.6, 2.4, 3.6]   ## 一等一等的门，按住多少秒推得开
+const DARK := 2.35     ## 头等：推到这儿，光全灭
+const BLAZE := 2.8     ## 再到这儿，金光炸出来
+const HELP_FROM := 1.9 ## 一个人推，最多推到这儿（TA 那扇轻的还没开，就等 TA）
+const TA_WAIT := 1.4   ## TA 没动静，我开始推以后过这么久替 TA 推
+const IDLE := 9.0      ## 谁都不推，过这么久自己开
+const SWING := 0.62    ## 门开到镜头冲进去
 
-var rows: Array = []          ## home_strip.gd 的 of()：[{ who, color, home }]，左边是我
+const RANKS := Show.RANKS
+
+var rows: Array = []          ## home_strip.gd 的 of()：[{ who, color, home, fam }]，左边是我
+var quick := false            ## 不是头一世：门轻一半，三眼只看一眼
 var hold := Callable()        ## 还有别的卡盖在上面（头一回的「怎么玩」）：返回 true 就先不动
 var gone := Callable()        ## 底下的投胎页已经翻走了（断线、退出）：返回 true 就跟着撤
 var sound := Callable()       ## func(cue, db, pitch)
-var _t := -0.35
-var _walk: Array = []         ## 每个人的棋子依次站在哪几级
-var _at: Array = []           ## 每一下几时起跳（最后多一个：停稳）
-var _heard := [0, 0]
-var _pics: Dictionary = {}    ## 图 id -> 相片
+var tell := Callable()        ## func(on)：告诉 TA 我在推（net.gate）
+var burst := Callable()       ## func(id) -> bool：头等自己的那句曲子
+var gate: Gate
+var show_: Show
+
+var phase := "push"           ## push 推门 / swing 门开了镜头往里冲 / look 看这家 / both 两家并排
+var _t := 0.0                 ## 进来多久
+var _pt := 0.0                ## 这一段多久
+var _held := [false, false]
+var _push := [0.0, 0.0]       ## 推了多久
+var _open := [false, false]
+var _seen := [false, false]
+var _step := [-1, -1]         ## 光亮到第几节
+var _first := -1.0            ## 我头一回按下去是什么时候
+var _ta_real := -99.0         ## TA 上一回真的来消息是什么时候
+var _now := 0                 ## 正看着谁家
+var _pop := [0.0, 0.0]
 var _going := false
+var _over: Control
+var _moved := false
 
 
-func setup(p_rows: Array) -> void:
+func setup(p_rows: Array, p_quick := false) -> void:
 	rows = p_rows
-	var maps := HOMES.duplicate()
-	for row in rows:
-		_walk.append(walk(tier_of(row.home)))
-		maps.append(str(row.home.get("map", "")))
-	for id in maps:
-		var pic := "res://art/keyart/home_%s.jpg" % id
-		if not _pics.has(id) and ResourceLoader.exists(pic):
-			_pics[id] = load(pic)
-	_at = beats()
+	quick = p_quick
 
 
 static func tier_of(home: Dictionary) -> int:
-	return clampi(int(home.get("tier", 0)), 0, RANKS.size() - 1)
+	return Show.tier_of(home)
 
 
-## 从停的那一级倒着走：到头就折回来，最后一格是 tier
-static func walk(tier: int) -> Array:
-	var out := [tier]
-	var dir := 1 if tier < 2 else -1
-	for i in HOPS:
-		var next: int = out[-1] + dir
-		if next < 0 or next >= RANKS.size():
-			dir = -dir
-			next = out[-1] + dir
-		out.append(next)
-	out.reverse()
-	return out
-
-
-## 每一下几时起跳：越跳越慢
-static func beats() -> Array:
-	var out := [0.0]
-	for i in HOPS:
-		out.append(float(out[-1]) + lerpf(0.09, 0.36, pow(float(i) / (HOPS - 1), 1.8)))
-	return out
-
-
-## 两个人隔着几等，最底下那一句
 static func gap_line(mine: Dictionary, theirs: Dictionary) -> String:
-	if str(mine.get("place", "")) == str(theirs.get("place", "")):
-		return "同一栋楼，门对着门。"
-	var gap := absi(tier_of(mine) - tier_of(theirs))
-	return "差了%s等。同一座城，同一年生。" % NUM[gap] if gap > 0 else "同一座城，同一年生。"
+	return Show.gap_line(mine, theirs)
+
+
+func need(i: int) -> float:
+	return NEED[tier_of(rows[i].home)] * (0.6 if quick else 1.0)
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	gate = Gate.new()
+	add_child(gate)
+	show_ = Show.new()
+	show_.rows = rows
+	show_.quick = quick
+	add_child(show_)
+	show_.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	show_.load_pics()
+	_over = Control.new()
+	_over.mouse_filter = MOUSE_FILTER_IGNORE
+	_over.draw.connect(_draw_over)
+	add_child(_over)
+	_over.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for i in 2:
+		gate.tint[i] = Show.TINT[0]
 
 
-func _start(i: int) -> float:
-	return LATE * i
-
-
-func _landed(i: int) -> float:
-	return _t - _start(i) - float(_at[-1])
-
-
+## 两家都看完了，摆在一块儿了
 func settled() -> bool:
-	return _landed(rows.size() - 1) > 0.9
+	return phase == "both" and _pt > 0.9
+
+
+## TA 那边按住了、松开了（消息 36）
+func ta_push(on: bool) -> void:
+	_ta_real = _t
+	_held[1] = on
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not ((event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)):
+	var press: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT) or event is InputEventScreenTouch
+	if not press:
 		return
 	accept_event()
-	if _t < 0.0 or _going:
+	if not event.pressed:
+		_me(false)
 		return
-	if not settled():
-		_t = maxf(_t, _start(rows.size() - 1) + float(_at[-1]) + 0.92)
-		queue_redraw()
+	if _going:
 		return
+	match phase:
+		"push":
+			_me(true)
+		"look":
+			if _pt > 0.35 and show_.tap():
+				_look_done()
+		"both":
+			if settled():
+				_leave()
+			else:
+				_pt = maxf(_pt, 0.92)
+				show_.t = maxf(show_.t, 1.6)
+
+
+func _me(on: bool) -> void:
+	if _held[0] == on:
+		return
+	_held[0] = on
+	if on and _first < 0.0:
+		_first = _t
+	if tell.is_valid() and phase == "push":
+		tell.call(on)
+	if on and phase == "push":
+		_cue("gate_push", -2.0, randf_range(0.94, 1.04))
+
+
+func _leave() -> void:
 	_going = true
 	closed.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "position:y", -size.y, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_callback(queue_free)
+
+
+func _cue(name: String, db := 0.0, pitch := 1.0) -> void:
+	if sound.is_valid():
+		sound.call(name, db, pitch)
 
 
 func _process(delta: float) -> void:
@@ -121,146 +157,246 @@ func _process(delta: float) -> void:
 		return
 	if hold.is_valid() and hold.call():
 		return
-	_t += minf(delta, 0.1)
-	for i in rows.size():
-		var n := _hop(i)
-		if n > int(_heard[i]):
-			_heard[i] = n
-			if sound.is_valid():
-				if n == HOPS:
-					sound.call("stamp", -3.0, 1.0)
-				else:
-					sound.call("bead", -5.0, [0.8409, 1.0, 1.1225, 1.2599, 1.4983][int(_walk[i][n])])
-	if _landed(rows.size() - 1) < 3.0:
-		queue_redraw()
+	advance(minf(delta, 0.1))
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), P.PAPER)
-	PageBack.grid(self, Rect2(Vector2.ZERO, size))
-	var ci := get_canvas_item()
-	var safe := Kit.safe_sides(self)
-	var mid := size.x / 2.0
-	var top := (size.y - 1080.0) / 2.0
-	# 中缝：一道手画的墨线
-	Paper.stroke(ci, PackedVector2Array([Vector2(mid, top + 60.0), Vector2(mid, top + 912.0)]), P.INK, 3.0, false, 2.0)
-	var w := minf(mid - maxf(safe.x, safe.y) - 130.0, 760.0)
-	for i in rows.size():
-		var x := mid - 65.0 - w if i == 0 else mid + 65.0
-		_half(i, Vector2(x, top), w)
-	# 最底下：隔着几等；再底下告诉人这个改不了
-	var a := clampf((_landed(rows.size() - 1) - 0.45) / 0.3, 0.0, 1.0)
-	if a > 0.0 and rows.size() == 2:
-		var line := gap_line(rows[0].home, rows[1].home)
-		var f := P.serif()
-		var tw := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
-		draw_string(f, Vector2(mid - tw / 2.0, top + 974.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(P.INK, a))
-		var hint := "生在哪家定了就是定了，本事还能重抽。点一下接着投胎"
-		var hw := P.font().get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
-		draw_string(P.font(), Vector2(mid - hw / 2.0, top + 1026.0), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, Color(P.INK_MID, a))
+## 往前走一步（单测、出图直接调）
+func advance(delta: float) -> void:
+	_t += delta
+	_pt += delta
+	match phase:
+		"push":
+			_do_push(delta)
+		"swing":
+			_do_swing(delta)
+		"look":
+			if _pt >= show_.length(_now):
+				_look_done()
+	show_.step(delta)
+	for c in show_.cues:
+		_cue(c[0], c[1], c[2])
+	show_.cues.clear()
+	if phase in ["push", "swing"]:
+		gate.step(delta, 2.2 if phase == "push" else 9.0)
+	_over.queue_redraw()
 
 
-func _half(i: int, o: Vector2, w: float) -> void:
-	var ci := get_canvas_item()
-	var row: Dictionary = rows[i]
-	var home: Dictionary = row.home
-	var color: Color = row.color
-	var tier := tier_of(home)
-	var since := _landed(i)
-	var df := P.display()
-	var sf := P.serif()
-	var who := str(row.who)
-	# 谁
-	var ww := df.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + 36.0
-	Paper.slab(ci, Rect2(o + Vector2(0, 58), Vector2(ww, 56)), color, 4.0)
-	draw_string(df, o + Vector2(18, 100), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, P.PAPER_HI)
-	draw_string(P.font(), o + Vector2(ww + 20.0, 98), "生在", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.INK_MID)
-	# 相片：棋子跳到哪级就翻到哪等人家的屋子，停稳了上色
-	var n := _hop(i)
-	var id := str(home.get("map", "")) if since >= 0.0 else str(HOMES[int(_walk[i][n])])
-	var settle := clampf(since / 0.25, 0.0, 1.0)
-	_photo(id, Rect2(o + Vector2(0, PIC_Y), Vector2(w, w * 0.448)), settle, (0.008 if i == 0 else -0.008) * settle)
-	# 五级台阶
-	var sw := w / RANKS.size()
-	for k in RANKS.size():
-		var h := STEP.x + k * STEP.y
-		var r := Rect2(o + Vector2(k * sw, BASE_Y - h), Vector2(sw + 3.0, h))
-		var hot := since >= 0.0 and k == tier
-		Paper.sheet(ci, r, color if hot else P.PAPER_HI, P.INK, Color(0, 0, 0, 0), Vector2.ZERO, 3.2, 2.0)
-		var rw := sf.get_string_size(RANKS[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		draw_string(sf, Vector2(r.get_center().x - rw / 2.0, o.y + BASE_Y - 17.0), RANKS[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, P.PAPER_HI if hot else (P.INK_SOFT if since >= 0.0 else P.INK))
-	# 棋子
-	var pos := _token(i, o, sw)
-	draw_circle(pos + Vector2(4, 5), 36.0, Color(P.INK, 0.25), true, -1.0, true)
-	draw_circle(pos, 36.0, color, true, -1.0, true)
-	Paper.ring(ci, pos, 36.0, P.INK, 3.4, i + 1.0)
-	var ch := who.left(1)
-	var cw := sf.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-	draw_string(sf, pos + Vector2(-cw / 2.0, 14), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, P.PAPER_HI)
-	if since < 0.0:
+# ---------------------------------------------------------------- 推
+
+func _do_push(delta: float) -> void:
+	if _first < 0.0 and _t > IDLE:
+		_first = _t
+		_held[0] = true
+	# TA：真人来过消息就听 TA 的，断了三秒没信、或者是电脑，替 TA 推
+	if _first >= 0.0 and _t - _ta_real > 3.0 and _t - _first > TA_WAIT * (0.4 if quick else 1.0):
+		_held[1] = true
+	var near := -1
+	for i in 2:
+		if _open[i]:
+			continue
+		var other: bool = _open[1 - i]
+		# 先开了门的那个人过来搭手：谁按住都算
+		var on: bool = _held[i] or (other and (_held[0] or _held[1]))
+		var most := _most(i)
+		if on:
+			_push[i] = minf(_push[i] + delta * (1.15 if other else 1.0), most)
+			near = i if i == 0 or near < 0 else near
+		elif _push[i] < _dark(i):  # 松了手往回弹一点；光灭了就停不住了
+			_push[i] = maxf(0.0, _push[i] - delta * 0.7)
+		else:
+			_push[i] += delta
+		_light(i, on, delta)
+	for i in 2:
+		if not _open[i] and _push[i] >= need(i):
+			_open[i] = true
+	if (_open[0] and not _seen[0]) or (_open[1] and not _seen[1]):
+		_begin_swing()
 		return
-	# 落稳了：什么人家、住哪儿、什么光景，一样跟一样出来
-	var a := clampf(since / 0.2, 0.0, 1.0)
-	var y := o.y + BASE_Y + 112.0
-	var name := str(home.get("name", ""))
-	var nw := sf.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 92).x
-	Paper.marker(ci, Rect2(o.x, y - 12.0, nw * a, 21.0), Color(color, a), i + 2.0)
-	draw_string(sf, Vector2(o.x, y + (1.0 - a) * 18.0), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 92, Color(P.INK, a))
-	var b := clampf((since - 0.18) / 0.25, 0.0, 1.0)
-	draw_string(P.font(), Vector2(o.x + nw + 30.0, y - 50.0), "住", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(P.INK_MID, b))
-	draw_string(df, Vector2(o.x + nw + 30.0, y - 4.0), str(home.get("place", "")), HORIZONTAL_ALIGNMENT_LEFT, w - nw - 180.0, 42, Color(P.INK, b))
-	draw_string(P.font(), Vector2(o.x, y + 62.0), str(home.get("line", "")), HORIZONTAL_ALIGNMENT_LEFT, w, 32, Color(P.INK_MID, b))
-	# 章
-	var k := clampf((since - 0.3) / 0.13, 0.0, 1.0)
-	if k > 0.0:
-		var s := lerpf(2.2, 1.0, 1.0 - pow(1.0 - k, 3.0))
-		draw_set_transform(Vector2(o.x + w - 70.0, y - 30.0), -0.16 + i * 0.1, Vector2(s, s))
-		Paper.ring(ci, Vector2.ZERO, 62.0, Color(P.MEI, k * 0.92), 5.0, i + 2.0)
-		for l in [[str(home.get("rank", RANKS[tier])), -5.0], ["定了", 36.0]]:
-			var lw := sf.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 39).x
-			draw_string(sf, Vector2(-lw / 2.0, l[1]), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 39, Color(P.MEI, k * 0.92))
-		draw_set_transform(Vector2.ZERO)
-
-
-## 第几下了（0 到 HOPS，HOPS 是停稳）
-func _hop(i: int) -> int:
-	var n := 0
-	while n < HOPS and _t - _start(i) >= float(_at[n + 1]):
-		n += 1
-	return n
-
-
-## 棋子这会儿在哪：在两级台阶之间跳一道弧
-func _token(i: int, o: Vector2, sw: float) -> Vector2:
-	var t := maxf(0.0, _t - _start(i))
-	var n := _hop(i)
-	var stand := func(k: int) -> Vector2: return o + Vector2((k + 0.5) * sw, BASE_Y - STEP.x - k * STEP.y - 39.0)
-	var a: Vector2 = stand.call(int(_walk[i][n]))
-	if n >= HOPS:
-		return a
-	var b: Vector2 = stand.call(int(_walk[i][n + 1]))
-	var u := clampf((t - float(_at[n])) / (float(_at[n + 1]) - float(_at[n])), 0.0, 1.0)
-	return a.lerp(b, u) - Vector2(0, sin(u * PI) * 34.0)
-
-
-## 屋子的相片。还在翻的时候蒙一层纸（看得出是谁家，看不真），settle 到 1 是停稳了；那张图还没拍过相片的空着
-func _photo(id: String, r: Rect2, settle: float, tilt: float) -> void:
-	draw_set_transform(r.get_center(), tilt, Vector2.ONE * (1.0 + sin(settle * PI) * 0.03))
-	var o := Rect2(-r.size / 2.0, r.size)
-	Paper.sheet(get_canvas_item(), o, P.PAPER_HI, P.INK, Color(P.INK, 0.2), Vector2(6, 7), 2.8, 3.0)
-	var pic := o.grow(-12.0)
-	var tex: Texture2D = _pics.get(id)
-	if tex == null and settle <= 0.0:  # 翻得飞快的时候，没拍过的那家拿老楼那张顶一下，别闪白
-		tex = _pics.get("building")
-	if tex != null:
-		var ts := Vector2(tex.get_size())
-		var sw := minf(ts.x, ts.y * pic.size.x / pic.size.y)
-		var sh := sw * pic.size.y / pic.size.x
-		draw_texture_rect_region(tex, pic, Rect2((ts.x - sw) / 2.0, (ts.y - sh) / 2.0, sw, sh))
-		if settle < 1.0:
-			draw_rect(pic, Color(P.PAPER, 0.55 * (1.0 - settle)))
+	var left := 0 if not _open[0] else 1
+	if _open[0] or _open[1]:
+		near = left  # 只剩一扇：两个人都到那扇跟前
+	if near >= 0:
+		var k := clampf(_push[near] / need(near), 0.0, 1.0)
+		var close: Array = Gate.side(Gate.NEAR, near)
+		var u := smoothstep(0.0, 1.0, 0.25 + 0.75 * k) * (1.0 if _open[1 - near] else 0.62)
+		gate.cam_to = [Gate.WIDE[0].lerp(close[0], u), Gate.WIDE[1].lerp(close[1], u), lerpf(Gate.WIDE[2], close[2], u)]
 	else:
-		draw_rect(pic, P.PAPER_DARK)
-	draw_rect(pic, Color(P.INK, 0.8), false, 1.8)
-	draw_set_transform(Vector2.ZERO)
-	Paper.tape(self, Vector2(r.get_center().x, r.position.y + 2.0), 120.0)
+		gate.cam_to = Gate.WIDE
+
+
+## 一个人最多推到哪儿：我这扇比 TA 的沉，就得等 TA 那扇开了、人过来搭手
+func _most(i: int) -> float:
+	if _open[1 - i] or tier_of(rows[i].home) <= tier_of(rows[1 - i].home):
+		return need(i) + 1.0
+	return minf(need(i) * 0.9, HELP_FROM * (0.6 if quick else 1.0))
+
+
+func _dark(i: int) -> float:
+	return DARK * (0.6 if quick else 1.0) if tier_of(rows[i].home) == 4 else 1e9
+
+
+## 门缝里的光：一节一节往上亮。末等到三等是一样的暗黄；二等推到一半亮一大截；头等先黑一下，再炸出金的来
+func _light(i: int, on: bool, delta: float) -> void:
+	var tier := tier_of(rows[i].home)
+	var p: float = _push[i] / (0.6 if quick else 1.0)
+	var s := -1
+	if p > 0.12:
+		s = 0
+	if tier >= 3 and p > 1.0:
+		s = 1
+	if tier == 4 and p > DARK:
+		s = 2
+	if tier == 4 and p > BLAZE:
+		s = 3
+	if s > _step[i]:
+		_step[i] = s
+		match s:
+			0: _cue("gate_glow", -8.0, 1.0)
+			1:
+				_cue("gate_glow", 0.0, 1.4983)
+				_pop[i] = 1.0
+			2: _cue("gate_hush", 0.0, 1.0)
+			3:
+				_cue("gate_gold", 0.0, 1.0)
+				_pop[i] = 1.0
+				gate.shake = 1.0
+				gate.flash = 0.55
+				gate.flash_col = Show.TINT[4]
+				if burst.is_valid():
+					burst.call("rich")
+				_buzz(120)
+	elif s < _step[i]:
+		_step[i] = s
+	_pop[i] = maxf(0.0, _pop[i] - delta * 2.4)
+	gate.flash = maxf(0.0, gate.flash - delta * 1.6)
+	var k := [0.0, 0.34, 0.86, 0.0, 1.35][s + 1] as float
+	var col: Color = [Show.TINT[1], Show.TINT[1], Show.TINT[3], Show.TINT[3], Show.TINT[4]][s + 1]
+	k *= clampf(p * 1.4, 0.3, 1.0) * (0.9 + 0.1 * sin(_t * 13.0 + i))
+	gate.crack[i] = lerpf(gate.crack[i], k + _pop[i] * 0.6, 1.0 - exp(-delta * (40.0 if s == 2 else 14.0)))
+	gate.glow[i] = 0.0
+	gate.tint[i] = col
+	# 门扇跟着手抖：推得越久越厉害
+	var amp := (0.006 + 0.02 * clampf(_push[i] / need(i), 0.0, 1.0)) if on else 0.0
+	if s == 2:
+		amp = 0.0
+	elif s == 3:
+		amp = 0.05
+	gate.jolt[i] = lerpf(gate.jolt[i], amp * (1.0 + 0.8 * sin(_t * 31.0)), 0.5)
+	if s == 3:
+		gate.shake = maxf(gate.shake, 0.55)
+
+
+func _begin_swing() -> void:
+	phase = "swing"
+	_pt = 0.0
+	_moved = false
+	if tell.is_valid() and _held[0]:
+		tell.call(false)
+	_now = 0 if _open[0] and not _seen[0] else 1
+	for i in 2:
+		if _open[i] and not _seen[i]:
+			gate.dress(i, tier_of(rows[i].home))
+			gate.crack[i] = 0.0
+	var tier := tier_of(rows[_now].home)
+	_cue(["gate_open_yard", "gate_open_yard", "gate_open", "gate_open", "gate_open_top"][tier])
+	_buzz(40 if tier < 4 else 200)
+	gate.shake = 1.0 if tier == 4 else 0.25
+
+
+func _do_swing(delta: float) -> void:
+	var tier := tier_of(rows[_now].home)
+	var stay := (0.75 if tier == 4 else 0.95) * (0.6 if quick else 1.0)  # 门开了先看一眼门后头站着谁，再冲进去
+	for i in 2:
+		if _open[i] and not _seen[i]:
+			var ti := tier_of(rows[i].home)
+			var fast := 7.0 if ti == 4 else 3.4
+			gate.open[i] = lerpf(gate.open[i], 1.0, 1.0 - exp(-delta * fast))
+			gate.jolt[i] = 0.0
+			gate.tint[i] = Show.TINT[ti]
+			gate.glow[i] = lerpf(gate.glow[i], [0.5, 0.55, 0.6, 0.75, 0.9][ti], 1.0 - exp(-delta * 8.0))
+	if _pt < stay:
+		gate.cam_to = Gate.side([Vector3(-2.75, 1.35, 5.2), Vector3(-2.75, 1.5, 0.0), 33.0], _now)
+		gate.flash = maxf(0.0, gate.flash - delta * 1.6)
+	else:
+		if not _moved:
+			_moved = true
+			_cue("gate_rush", -3.0)
+		gate.cam_to = Gate.side(Gate.IN, _now)
+		gate.flash_col = Show.TINT[tier].lerp(Color.WHITE, 0.3)
+		gate.flash = clampf((_pt - stay) / 0.42, 0.0, 1.0)
+		if _pt > stay + 0.44:
+			phase = "look"
+			_pt = 0.0
+			show_.look(_now)
+
+
+func _look_done() -> void:
+	_seen[_now] = true
+	if _open[1 - _now] and not _seen[1 - _now]:  # 同一等一块儿开的：接着看 TA 家
+		_now = 1 - _now
+		_pt = 0.0
+		show_.look(_now)
+		return
+	_pt = 0.0
+	if _seen[0] and _seen[1]:
+		phase = "both"
+		show_.both()
+		return
+	show_.mode = ""
+	show_.queue_redraw()
+	phase = "push"
+	gate.flash = 0.0
+	gate.shake = 0.0
+	gate.cut(Gate.WIDE)
+	_first = _t - TA_WAIT  # 剩下那扇：TA 马上过来推
+	if _held[0] and tell.is_valid():
+		tell.call(true)
+
+
+func _buzz(ms: int) -> void:
+	if OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms)
+
+
+# ---------------------------------------------------------------- 门上头的名字、底下那句话
+
+func _draw_over() -> void:
+	if phase != "push" and phase != "swing":
+		return
+	var ci := _over.get_canvas_item()
+	var df := P.display()
+	var a := clampf(_t / 0.4, 0.0, 1.0) * (1.0 if phase == "push" else clampf(1.0 - _pt / 0.2, 0.0, 1.0))
+	if a <= 0.0:
+		return
+	for i in 2:
+		var at := gate.lintel(i)
+		var who := str(rows[i].who)
+		var w := df.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + 40.0
+		var on: bool = _held[i] and not _open[i]
+		var r := Rect2(at + Vector2(-w / 2.0, -66.0), Vector2(w, 58.0))
+		Paper.sheet(ci, r, Color(rows[i].color, a), Color(P.INK, a), Color(0, 0, 0, 0), Vector2.ZERO, 3.0, i + 1.0)
+		_over.draw_string(df, r.position + Vector2(20, 43), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(P.PAPER_HI, a))
+		if on and not _open[1 - i]:
+			_over.draw_string(df, r.position + Vector2(w + 12.0, 42), "在推", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(P.PAPER, a))
+	if phase != "push":
+		return
+	# 底下一句：现在该干什么
+	var line := ""
+	var i := 0 if not _open[0] else 1
+	if _open[0] != _open[1]:
+		var heavy := tier_of(rows[i].home) == 4
+		line = ("%s这扇门太沉。按住，两个人一起推" if heavy else "%s这扇还没开。按住，帮着推") % ("你" if i == 0 else str(rows[1].who))
+	elif _held[0]:
+		line = "推不动，等 TA 来搭把手" if _push[0] >= _most(0) - 0.01 else "用力"
+	else:
+		line = "两扇一样的门，后头是谁家还不知道。按住，往里推"
+	var fs := 40
+	var lw := df.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r2 := Rect2(Vector2((size.x - lw) / 2.0 - 34.0, size.y - 138.0), Vector2(lw + 68.0, 78.0))
+	Paper.sheet(ci, r2, Color(P.PAPER_HI, a), Color(P.INK, a), Color(P.INK, 0.3 * a), Vector2(6, 7), 3.0, 5.0)
+	_over.draw_string(df, r2.position + Vector2(34, 54), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, a))
+	# 按住的时候纸条底边那条线往前走
+	var j := i if _open[0] != _open[1] else 0
+	var k := clampf(_push[j] / need(j), 0.0, 1.0)
+	if k > 0.0 and _step[j] < 2:
+		Paper.slab(ci, Rect2(r2.position + Vector2(10, 66), Vector2((r2.size.x - 20.0) * minf(k, 0.94), 7)), Color(rows[j].color, a), 3.0)

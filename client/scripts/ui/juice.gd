@@ -65,6 +65,12 @@ func cue(name: String, db := 0.0, pitch := 1.0) -> void:
 		a.cue(name, db, pitch)
 
 
+## 一句短曲（配乐那边的 burst）；没有这一句就返回 false，各处照放自己的音效
+func burst(id: String) -> bool:
+	var a := _audio()
+	return a != null and a.has_method("burst") and bool(a.burst(id))
+
+
 func _role() -> String:
 	return str(main.my_role)
 

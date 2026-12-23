@@ -103005,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "48faeb6da55a",
+ "version": "816a7dc08468",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -142510,6 +142510,11 @@ var CONTENT: Content = {
     "home": "yard",
     "place": "大杂院",
     "line": "一间小房住一家人，下雨天拿盆接水。",
+    "shots": [
+     "一根水管，全院排着队接",
+     "你爸的三轮，后斗归你坐",
+     "炉子上的水，开了一天"
+    ],
     "weight": 15,
     "worth": 0,
     "wake": {
@@ -142525,6 +142530,11 @@ var CONTENT: Content = {
     "home": "tongzi",
     "place": "筒子楼",
     "line": "一层二十户，做饭在楼道，洗脸排队。",
+    "shots": [
+     "二十户做饭，闻得出谁家炖肉",
+     "上下铺，上头那层归你",
+     "楼梯口下棋，谁赢了谁让座"
+    ],
     "weight": 24,
     "worth": 120,
     "wake": {
@@ -142539,6 +142549,11 @@ var CONTENT: Content = {
     "home": "building",
     "place": "河畔里老楼",
     "line": "三楼两间屋，饿不着，也不敢乱花。",
+    "shots": [
+     "楼顶有鸽子，傍晚都往回飞",
+     "家里有台电视，邻居搬凳子来看",
+     "门对门，喊一声就出来"
+    ],
     "weight": 30,
     "worth": 200,
     "wake": {},
@@ -142551,6 +142566,11 @@ var CONTENT: Content = {
     "home": "compound",
     "place": "单位大院",
     "line": "门口有人站岗，家里有暖气有电话。",
+    "shots": [
+     "大门口有传达室，进来要登记",
+     "院里能打球，吉普停在树底下",
+     "沙发、暖气、一部红电话"
+    ],
     "weight": 20,
     "worth": 310,
     "wake": {
@@ -142568,6 +142588,11 @@ var CONTENT: Content = {
     "home": "villa",
     "place": "小洋楼",
     "line": "三层小楼带花园，做饭的阿姨先叫你吃。",
+    "shots": [
+     "黑色小汽车，司机等在门口",
+     "三角钢琴，盖子支着",
+     "吊灯底下，长桌子摆好了"
+    ],
     "weight": 11,
     "worth": 440,
     "wake": {

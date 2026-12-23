@@ -1858,7 +1858,7 @@ func _flush_era() -> void:
 	_met = false
 	if _gone != "":
 		var person := _dict(_dict(life.get("persons")).get(_gone))
-		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season() if world != null else ""))
 		_gone = ""
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):
 		pages.append(Era.specs(pg))

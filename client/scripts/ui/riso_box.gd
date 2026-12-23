@@ -30,5 +30,5 @@ func _draw(ci: RID, rect: Rect2) -> void:
 	if block.a <= 0.0:
 		under.a = 0.0
 	if under.a > 0.0 and block_offset != Vector2.ZERO:
-		Paper.fill(ci, Paper.outline(Rect2(rect.position + block_offset, rect.size), radius), under)
+		Paper.slab(ci, Rect2(rect.position + block_offset, rect.size), under, radius)
 	Paper.sheet(ci, Rect2(rect.position + shift, rect.size), block if invert else fill, ink if line > 0.0 else Color(0, 0, 0, 0), Color(0, 0, 0, 0), Vector2.ZERO, line, radius)

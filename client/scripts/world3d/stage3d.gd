@@ -34,6 +34,7 @@ const BUILDERS := {
 	"zoo": "res://scripts/world3d/zoo3d.gd", "store": "res://scripts/world3d/store3d.gd",
 	"lane": "res://scripts/world3d/lane3d.gd", "hotel": "res://scripts/world3d/hotel3d.gd",
 	"bus": "res://scripts/world3d/bus3d.gd", "arcade": "res://scripts/world3d/arcade3d.gd",
+	"nook": "res://scripts/world3d/nook3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -61,9 +62,10 @@ const SET_TINT := {
 	"lane": "#6f7476",       # 老街：青砖
 	"hotel": "#8c4a3a",      # 饭店：红毯和铜
 	"bus": "#6f7a78",        # 公交车：车帮的灰绿
+	"nook": "#76706a",       # 小院：白墙和红砖中间的暖灰
 	"arcade": "#4a4468",     # 游戏厅：暗紫，屏幕的光
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）
@@ -1036,7 +1038,7 @@ const FOLK_KIND := {
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
 	"cinema_usher": "woman", "rink_boss": "man", "compound_guard": "grandpa", "compound_coach": "man", "fair_sugar_man": "uncle", "fair_ring_man": "man",
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
-	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
+	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt", "nook_landlord": "granny",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
 	"lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy",
 }
@@ -1051,7 +1053,7 @@ const FOLK_WORK := {
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
 	"cinema_usher": "read", "rink_boss": "call", "compound_guard": "read", "compound_coach": "exercise", "fair_sugar_man": "cook", "fair_ring_man": "call",
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
-	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
+	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry", "nook_landlord": "sweep",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
 	"lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze",
 }

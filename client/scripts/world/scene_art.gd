@@ -30,7 +30,7 @@ const FORE_PARALLAX := 1.55 ## 前景：比人走得快（贴着镜头）
 const FORE_SCALE := 1.8     ## 前景放大贴：离镜头近，东西大、虚（fore_dof.gdshader）
 const FORE := {"street": "street", "river": "river", "park": "green", "newhome": "green", "primary": "school",
 	"middle": "school", "across": "street", "away": "street", "market": "market", "seaside": "sea", "village": "field",
-	"yard": "street", "villa": "green", "compound": "green", "fair": "street", "cinema": "street", "funfair": "green", "zoo": "green", "store": "street", "lane": "street", "hotel": "street", "bus": "street", "arcade": "street"}
+	"yard": "street", "villa": "green", "compound": "green", "fair": "street", "cinema": "street", "funfair": "green", "zoo": "green", "store": "street", "lane": "street", "hotel": "street", "bus": "street", "arcade": "street", "nook": "street"}
 const ERAS := {"childhood": "child", "teen": "teen", "young": "young", "middle": "middle", "old": "old"}
 ## 树：画布多大（世界像素）、画的是多高的树（anchors 里的 h 按它缩放），和 tools/art/layers.py 的 TREES 一致
 const TREES := {"huai": [620, 700, 620], "willow": [640, 680, 580], "young": [300, 380, 320]}
@@ -55,6 +55,7 @@ const LAYOUT := {
 	"seaside": {"far": 610.0, "mid": null, "far_kind": "sea", "far_scale": 0.8, "far_haze": 0.34},
 	"village": {"far": 570.0, "mid": null, "far_kind": "village", "far_scale": 0.8, "far_haze": 0.32},
 	"yard": {"far": 440.0, "mid": 640.0},
+	"nook": {"far": 440.0, "mid": 640.0},
 	"villa": {"far": 480.0, "mid": 640.0},
 	"tongzi": {"far": 300.0, "mid": null},
 	"compound": {"far": 480.0, "mid": 640.0},

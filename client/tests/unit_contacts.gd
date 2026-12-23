@@ -6,7 +6,7 @@ extends SceneTree
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Figure := preload("res://scripts/world3d/figure3d.gd")
-const WIDTH := {"building": 3200, "river": 3600, "across": 5600, "market": 3200, "park": 3200, "seaside": 3800, "village": 3600, "hospital": 2800, "away": 4000, "rental": 1920, "street": 4000}
+const WIDTH := {"building": 3200, "river": 3600, "across": 5600, "market": 3200, "park": 3200, "seaside": 3800, "village": 3600, "hospital": 2800, "away": 4000, "rental": 1920, "nook": 2560, "street": 4000}
 const SLACK := 0.035   ## 量出来和表上差这么多（米）以内都算对
 
 var failed := 0

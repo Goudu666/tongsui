@@ -328,6 +328,8 @@ interface Scene {
   far: boolean;
   /** 出门才到得了的图（海边、乡下）：没有出口进来，只有事件的 goto 送得来（server/src/outside.ts） */
   trip?: boolean;
+  /** 租来的住处（小院）：住在里头的人和 TA 的对门进得来（world.ts → worldLodged） */
+  lodge?: boolean;
   /** 来过这张图的人打上这个标记（一生小结、结局读） */
   seen?: string;
 }

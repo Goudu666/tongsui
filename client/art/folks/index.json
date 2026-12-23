@@ -89,6 +89,9 @@
    "next_door",
    "dog_walker"
   ],
+  "nook": [
+   "nook_landlord"
+  ],
   "park": [
    "conductor",
    "writer",
@@ -560,6 +563,15 @@
    "bubbles": [
     "heart",
     "note"
+   ]
+  },
+  "nook_landlord": {
+   "scene": "nook",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "conductor": {

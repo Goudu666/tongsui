@@ -368,16 +368,17 @@ func _photo(p: Dictionary, t: float, dir: int) -> void:
 	p.blink = 0.0
 
 
+## 两个人的册子错开着排：并排照相，同一刻不摆同一个姿势
 func _album() -> Array:
 	var girl: bool = f.role == "mei"
 	match f.stage:
 		"childhood":
-			return ["@vee", "ha", "@spin_end", "@salute"] if girl else ["@vee", "@nape", "@salute", "yes_end"]
+			return ["ha", "@vee", "@spin_end", "@salute"] if girl else ["@vee", "@nape", "@salute", "yes_end"]
 		"old":
-			return ["pop", "@vee"] if girl else ["slouch", "@vee"]
+			return ["pop", "@vee"] if girl else ["@vee", "slouch"]
 		"middle":
 			return ["pop", "@vee", "peek"] if girl else ["slouch", "@collar_end", "@vee"]
-	return ["@vee", "pop", "peek", "@salute"] if girl else ["@vee", "slouch", "@nape" if f.stage == "young" else "fringe", "@salute"]
+	return ["pop", "@vee", "@salute", "peek"] if girl else ["@vee", "slouch", "@nape" if f.stage == "young" else "fringe", "@salute"]
 
 
 # ======================================================================

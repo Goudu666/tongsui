@@ -22,6 +22,8 @@ const STAGE_NAME := {"childhood": "童年", "teen": "少年", "young": "青年",
 const WHEN := ["立春", "立夏", "立秋", "立冬", "上学期", "下学期"]  ## LifeTime 标签里岁数后面那一截（没有的就写人生阶段）
 
 const LOW := 30.0          ## 需求低于这个数：圆表变梅红并抖动
+const NEED_JUMP := 12.0  ## 一口气补上这么多才亮（一点点挪的不亮）
+const NEED_LIT := 1.1    ## 亮几秒
 const TOP := 28.0          ## 顶上那条横带的上沿
 const SIDE := 32.0         ## 离屏幕左右边的距离（再加上 inset）
 const GAP := 20.0          ## 三块之间的空
@@ -53,6 +55,8 @@ var playing := false
 var tag := ""           ## 日历牌色条上额外的一个词（上学日、预览）
 var note := ""          ## 日历牌底下的一行小字（网络延迟）
 var needs: Dictionary = {}
+var _need_was: Dictionary = {}  ## 上一帧服务器说的数：看哪一样刚补上一截
+var _need_lit: Dictionary = {}  ## 需求 -> [还亮几秒, 从多少补起]
 var money := -1.0
 var bond: Dictionary = {}
 var partner: Dictionary = {}  ## 对门的牌 { name, color, online, big, small }；空的不画（离线逛逛）
@@ -90,6 +94,16 @@ func _process(delta: float) -> void:
 	for k in needs:
 		var target := float(needs[k])
 		var cur := float(_shown.get(k, target))
+		# 一口气补上一截（吃了顿饭、睡了一觉）：这一截先涂成自己的颜色，亮一下再归到墨里
+		var was := float(_need_was.get(k, target))
+		if target - was >= NEED_JUMP:
+			_need_lit[k] = [NEED_LIT, was]
+		_need_was[k] = target
+		if _need_lit.has(k):
+			_need_lit[k][0] -= delta
+			moving = true
+			if _need_lit[k][0] <= 0.0:
+				_need_lit.erase(k)
 		if absf(cur - target) > 0.05:
 			cur = lerpf(cur, target, 1.0 - exp(-6.0 * delta))
 			moving = true
@@ -340,6 +354,13 @@ func _gauge(r: Rect2, key: String) -> void:
 	Paper.slab(ci, bar, P.PAPER_DARK)
 	if v > 0.03:
 		Paper.slab(ci, Rect2(bar.position, Vector2(bar.size.x * v, bar.size.y)), color)
+	if _need_lit.has(key):
+		var left := clampf(float(_need_lit[key][0]) / NEED_LIT, 0.0, 1.0)
+		var from := clampf(float(_need_lit[key][1]) / 100.0, 0.0, 1.0)
+		if v > from + 0.02:
+			Paper.slab(ci, Rect2(bar.position + Vector2(bar.size.x * from, 0), Vector2(bar.size.x * (v - from), bar.size.y)), Color(Kit.accent, minf(1.0, left * 2.0)))
+		if v >= 0.95:  # 满了：格子外头再荡开一圈
+			Paper.stroke(ci, Paper.outline(bar.grow(3.0 + 7.0 * (1.0 - left)), 3.0), Color(Kit.accent, left), 2.6, true, gw + at.x)
 	Paper.stroke(ci, Paper.outline(bar, 3.0), color, 2.2, true, gw + at.x)
 	if low:
 		Kit.text(self, Vector2(bar.end.x, bar.position.y - 5.0), str(int(round(v * 100.0))), P.FS_CAPTION, P.MEI, true, -1.0, P.num())

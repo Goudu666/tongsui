@@ -88,6 +88,7 @@ function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?:
   if (!today && outsideSent(s, role, sc)) return null;
   // 主线带着上门的那天开着；别的时候要认识了才进得了别人家（birth.ts）
   if (sc.home) return (today ? today.story : storySceneToday(s, c, role)) === sc.id ? null : birthSceneLock(s, sc, role);
+  if (sc.lodge) return worldLodged(s, c, role) || worldLodged(s, c, lifeOther(role)) ? null : "那院里没有你认识的人"; // 小院：住这儿的，和来串门的对门
   if (sc.trip) return OUTSIDE_TRIP_LOCK; // 海边、乡下：只有 goto 送得来
   var u = sc.unlock;
   if (!u) return null;
@@ -158,17 +159,40 @@ function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var tr = lifeTrack(c, p, age);
   var want: string | null = null;
   if (tr.duty && worldSceneOf(c, lifeAt(lifeMapIndex(c).spots, tr.duty.spot)).far) want = "rental";
-  else if (age >= 30 && (lifeHasFlag(p, "home_own") || lifeHasAll(p.flags, ["p_married", "p_apart"]))) want = "newhome";
-  return (want ? worldBedIn(c, want) : null) || worldBedAt(s, c, role);
+  else if (age >= 30 && worldOwnRoof(p)) want = "newhome";
+  else if (worldLodged(s, c, role)) {
+    want = "nook";
+    // 成了一家的住一间屋：两个人都回左屋那张床，右屋空着放东西
+    if (lifeHasFlag(p, "p_married")) return worldBedIn(c, want, "qing") || worldBedAt(s, c, role);
+  }
+  return (want ? worldBedIn(c, want, role) : null) || worldBedAt(s, c, role);
 }
 
 /** 一张图上的床（出租屋、新家：不分谁家） */
-function worldBedIn(c: Content, scene: string): Spot | null {
+function worldBedIn(c: Content, scene: string, role?: Role): Spot | null {
+  var first: Spot | null = null;
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
-    if (sp.scene === scene && sp.actions.indexOf("sleep") >= 0) return sp;
+    if (sp.scene !== scene || sp.actions.indexOf("sleep") < 0) continue;
+    // 小院左右两间屋各一张床，按人分（床的 id 以 _qing / _mei 结尾）；别的图就一张
+    if (!role || sp.id === scene + "_bed_" + role) return sp;
+    if (!first) first = sp;
   }
-  return null;
+  return first;
+}
+
+/** 住在小院里（nook.yaml）：三十岁安家那一关租了房、两家合住的。成了一家的跟着搬的那个走：一个租了、一个说还住老屋，也还是住在一处 */
+function worldLodged(s: LifeState, c: Content, role: Role): boolean {
+  var p = s.persons![role], o = s.persons![lifeOther(role)];
+  if (!p.alive || lifeAgeAt(s.turn) < 30) return false;
+  var let0 = function (q: Person) { return lifeHasFlag(q, "home_rent") || lifeHasFlag(q, "home_share"); };
+  if (worldOwnRoof(p)) return false;
+  return let0(p) || (lifeHasFlag(p, "p_married") && lifeHasFlag(o, "p_married") && let0(o));
+}
+
+/** 三十岁以后住新家的：自己买了房，或者不住一处的两个人成了一家 */
+function worldOwnRoof(p: Person): boolean {
+  return lifeHasFlag(p, "home_own") || lifeHasAll(p.flags, ["p_married", "p_apart"]);
 }
 
 function worldSceneOf(c: Content, sp: Spot): Scene {
@@ -775,6 +799,7 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   if (rq.hours && !worldOverlaps(rq.hours, w.slot)) return "现在不是时候";
   if (act.duty && w.slot < worldDutySlots(worldDuty(s, c, role)!)[0]) return "还没到点";
   if (act.id === "letter" && !postApart(s, c, role)) return s.persons![lifeOther(role)].alive ? "TA 就在跟前，用不着写信" : "信寄不到了";
+  if (act.id === "pair_cook" && !s.persons![lifeOther(role)].alive) return "对门空了，凑不成一锅";
   if (act.id === "letter" && postWroteToday(s, role)) return "今天写过了";
   if (!act.quick && !act.duty && !act.sleep && worldTimeLeft(c, w, a) <= 0) return worldSpent(a, w.slot) > 0 ? "这一段的时间用完了" : "路上把这一段花掉了";
   // 楼顶影戏班不能拿剩下五分钟换一场戏，时间不够不扣也不记

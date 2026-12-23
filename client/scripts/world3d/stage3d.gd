@@ -34,6 +34,7 @@ const BUILDERS := {
 	"zoo": "res://scripts/world3d/zoo3d.gd", "store": "res://scripts/world3d/store3d.gd",
 	"lane": "res://scripts/world3d/lane3d.gd", "hotel": "res://scripts/world3d/hotel3d.gd",
 	"bus": "res://scripts/world3d/bus3d.gd", "arcade": "res://scripts/world3d/arcade3d.gd",
+	"nook": "res://scripts/world3d/nook3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -61,9 +62,10 @@ const SET_TINT := {
 	"lane": "#6f7476",       # 老街：青砖
 	"hotel": "#8c4a3a",      # 饭店：红毯和铜
 	"bus": "#6f7a78",        # 公交车：车帮的灰绿
+	"nook": "#76706a",       # 小院：白墙和红砖中间的暖灰
 	"arcade": "#4a4468",     # 游戏厅：暗紫，屏幕的光
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 10.0    ## 相机离人走的那条线多远（米）
@@ -155,7 +157,7 @@ func _build_viewports() -> void:
 	# 3D 的那个挂在糊图下面：子视口先画，糊图这一帧就拿得到新画面（不会拖一帧的影）
 	vp = SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_2X if OS.has_feature("mobile") else Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_2X if phone() else Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.positional_shadow_atlas_size = 1024
 	soft_vp.add_child(vp)
@@ -186,13 +188,17 @@ func _build_viewports() -> void:
 ## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
 ## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
 func _fit() -> void:
-	var phone := OS.has_feature("mobile")
-	_render_scale = (0.8 if phone else 1.0) * (0.75 if light else 1.0)
+	_render_scale = (0.8 if phone() else 1.0) * (0.75 if light else 1.0)
 	vp.mesh_lod_threshold = lod_px()
 
 
+## 是不是照手机的档位画。电脑上加 -- --phone 也算，好在电脑上看手机的画面、量手机的账
+static func phone() -> bool:
+	return OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args()
+
+
 static func lod_px() -> float:
-	return (4.0 if OS.has_feature("mobile") else 2.0) * (1.5 if light else 1.0)
+	return (4.0 if phone() else 2.0) * (1.5 if light else 1.0)
 
 
 func _resize() -> void:
@@ -265,7 +271,7 @@ func _build_world() -> void:
 	_ball.material_override = Kit.mat(Color("#F6F3EC"), 0.35)
 	_ball.visible = false
 	root3d.add_child(_ball)
-	RenderingServer.directional_shadow_atlas_set_size(2048 if OS.has_feature("mobile") else 4096, true)
+	RenderingServer.directional_shadow_atlas_set_size(2048 if phone() else 4096, true)
 
 
 ## 这张图的搭法脚本（set3d.gd 的子类）。读过的记在 _builders 里：图拆掉以后脚本也不放，回来不用再解析一遍
@@ -943,7 +949,8 @@ func _sync_folks() -> void:
 			var lk := _folk_look(n, kind)
 			var st := str(lk.stage)
 			f.build("folk", st, lk)
-			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
+			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
+			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
@@ -1032,7 +1039,7 @@ const FOLK_KIND := {
 	"shop_ayi": "aunt", "shop_clerk": "woman", "grinder": "worker", "barber": "man", "grandma_v": "granny", "gate_old": "grandpa", "cousin": "man",
 	"cinema_usher": "woman", "rink_boss": "man", "compound_guard": "grandpa", "compound_coach": "man", "fair_sugar_man": "uncle", "fair_ring_man": "man",
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
-	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt",
+	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt", "nook_landlord": "granny",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
 	"lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy",
 }
@@ -1047,7 +1054,7 @@ const FOLK_WORK := {
 	"shop_ayi": "knit", "shop_clerk": "talk", "grinder": "call", "barber": "sweep", "grandma_v": "fan", "gate_old": "fan", "cousin": "talk",
 	"cinema_usher": "read", "rink_boss": "call", "compound_guard": "read", "compound_coach": "exercise", "fair_sugar_man": "cook", "fair_ring_man": "call",
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
-	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry",
+	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry", "nook_landlord": "sweep",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
 	"lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze",
 }
@@ -1079,13 +1086,16 @@ func _folk_look(n: Node, walker := "") -> Dictionary:
 		kind = ["granny", "grandpa"][rng.randi() % 2]
 	elif kind == "":
 		kind = ["man", "woman", "man", "aunt", "worker", "woman", "uncle", "granny", "grandpa"][rng.randi() % 9]
+	var kin: Dictionary = n.look if "look" in n else {}
+	if not kin.is_empty():
+		kind = str(kin.kind)
 	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
 		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := str(row[2][rng.randi() % row[2].size()])
 	return {
 		"model": "folk_" + kind, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
-		"height": float(row[1]) * rng.randf_range(0.965, 1.035),
+		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
 		"pal": {"top": top, "trim": "#" + Color(top).darkened(0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]},
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}

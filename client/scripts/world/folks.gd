@@ -13,12 +13,13 @@ const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const FOLKS_PATH := "res://data/folks.json"
 const INDEX_PATH := "res://art/folks/index.json"
+const KIN_PATH := "res://art/folks/kin.png"
 const WALK_PATH := "res://art/folks/walkers.png"
 ## 一天五段的起点（同 world_view.SLOTS）
 const SLOT_STARTS := [390, 480, 720, 930, 1110, 1320]
 const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
 ## 没有路人穿过去的图：楼里、屋里，还有几家人的院子（路人会从人家床边走过去）
-const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade"]
+const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade", "nook"]
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
 ## 给主角让地方：只在主角停下来做事、站得跟街坊几乎叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）
@@ -43,6 +44,7 @@ var _people: Array = []       ## 眼前这张图上的街坊（Folk）
 var _walkers: Array = []      ## 正在走的路人（Walker）
 var _spawn_wait := 1.5
 var _slot := -1
+var kin: Array = []            ## 家里人（kin.gd 的 rows）：爱人、孩子，照街坊的样子摆
 var talk_until := 0.0  ## 同一时间只让一位街坊开口（几个人挨着站时纸条不叠在一块）
 ## 这张图是实时 3D：街坊、路人照旧在这儿干活、搭腔、让路，身子由 world3d/stage3d.gd 换成 3D 小人演，这里只留说的话和气泡。
 ## 两张图集（一张图的街坊 + 路人，带 mipmap 共 28 MB 显存）这时候不读；回到 2D 再读、贴回各人身上。
@@ -121,7 +123,7 @@ func _sync_sheets() -> void:
 	_tex = load(_sheet) if _sheet != "" and not body_3d else null
 	_walk_tex = load(WALK_PATH) if _has_walk and not body_3d else null
 	for f in _people:
-		f._sprite.texture = _tex
+		f._sprite.texture = _tex if f.look.is_empty() else (null if body_3d else load(KIN_PATH))
 	for w in _walkers:
 		w._sprite.texture = _walk_tex
 
@@ -159,12 +161,27 @@ func _rebuild() -> void:
 			continue
 		want[str(n.id)] = n
 	for f in _people.duplicate():
-		if not want.has(f.id) or f.scene_id != sid:
+		if f.look.is_empty() and (not want.has(f.id) or f.scene_id != sid) or not f.look.is_empty() and not kin.any(func(k): return _kin_key(k) == f.id):
 			_people.erase(f)
 			f.queue_free()
+	for k in kin:
+		if not _index.get("folks", {}).has(str(k.id)):
+			continue
+		# 换了一家的、长高了的重摆；只是换了句话说的，人不动
+		for f in _people.duplicate():
+			if f.id != _kin_key(k):
+				continue
+			if f.look != _kin_look(k) or f.scene_id != sid:
+				_people.erase(f)
+				f.queue_free()
+			else:
+				f.lines = {"default": k.lines}
 	var have := {}
 	for f in _people:
 		have[f.id] = true
+	for k in kin:
+		if not have.has(_kin_key(k)) and _index.get("folks", {}).has(str(k.id)):
+			_add_kin(k, sid)
 	var floors: Array = scene.get("floors", [0])
 	for id in want:
 		if have.has(id) or _sheet == "":
@@ -183,6 +200,37 @@ func _rebuild() -> void:
 		add_child(f)
 		f.setup(_tex, int(info.row), _sheet_rows(), float(_index.scale), Vector2(_index.foot[0], _index.foot[1]))
 		_people.append(f)
+
+
+## 眼前这张图上该有哪几位家里人（world_view 每次收到 WORLD、换图时给）
+func set_kin(rows: Array) -> void:
+	if str(rows) == str(kin):
+		return
+	kin = rows
+	_rebuild()
+
+
+func _kin_key(k: Dictionary) -> String:
+	return "%s@%s" % [k.id, k.owner]
+
+
+func _kin_look(k: Dictionary) -> Dictionary:
+	return {"kind": k.kind, "height": k.height, "work": k.work, "at": k.at}
+
+
+func _add_kin(k: Dictionary, sid: String) -> void:
+	var info: Dictionary = _index.folks[str(k.id)]
+	var f := Folk.new()
+	f.id = _kin_key(k)
+	f.scene_id = sid
+	f.display_name = str(k.name)
+	f.lines = {"default": k.lines}
+	f.look = _kin_look(k)
+	f.host = self
+	f.position = (k.at as Vector2) - Vector2(0, 1)
+	add_child(f)
+	f.setup(null if body_3d else load(KIN_PATH), int(info.row), (_index.scenes.kin as Array).size(), float(_index.scale), Vector2(_index.foot[0], _index.foot[1]))
+	_people.append(f)
 
 
 func _process(delta: float) -> void:
@@ -251,6 +299,7 @@ class Folk extends Node2D:
 	var display_name := ""
 	var lines: Dictionary = {}
 	var bubbles: Array = []
+	var look: Dictionary = {}  ## 家里人才有：身段、多高、手上做什么（kin.gd）；街坊是空的
 	var host: Node = null
 	var _sprite: Sprite2D
 	var _over: Node2D

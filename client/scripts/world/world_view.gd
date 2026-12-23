@@ -19,6 +19,7 @@ const Weather := preload("res://scripts/world/weather.gd")
 const Folks := preload("res://scripts/world/folks.gd")
 const Atmos := preload("res://scripts/world/atmos.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const Kin := preload("res://scripts/world/kin.gd")
 const HomeLife := preload("res://scripts/world/home_life.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const SPOT_RADIUS := 100.0  ## 比服务器的 110 小一点，避免边缘抖动
@@ -40,6 +41,7 @@ var map: Dictionary = {}
 var actions: Dictionary = {}
 var my_role := "qing"
 var age := 3                 ## 现在几岁（main 喂）：一个点位上挂着几件事，按年纪取第一件合适的
+var family: Dictionary = {}  ## role -> { mate, kid }（WORLD 的 actors）：家里看得见的人
 var kid_age := -1  ## 我孩子几岁（WORLD actors[我].kid.age）；没孩子 -1。带孩子的事 requires.kidAge 看它
 var goal_keys: Array = []    ## 纸带上正盯着的那条线看哪几项（main 喂）：能长这几项的点位，标签上写「长魅力」、用自己的颜色
 var _route: Array = []     ## 今天该去的地方下一步走哪几个出口（route_exits 的结果，按 _route_key 记着，不每帧重算）
@@ -197,6 +199,7 @@ func _enter_scene(sc: Dictionary) -> void:
 		weather.set_scene(str(sc.id))
 	if street != null:
 		street.show_scene(sc, three)
+		_sync_kin()
 	if atmos != null:
 		atmos.set_scene(sc)
 	if home != null:
@@ -516,7 +519,10 @@ func _process(delta: float) -> void:
 	if _taking_photo:
 		_photo_camera()
 	_tap_t += delta
-	_marks.queue_redraw()
+	_marks_t += delta
+	if _marks_t >= MARKS_EVERY:
+		_marks_t = 0.0
+		_marks.queue_redraw()
 	if watching != "":
 		seen.visible = true
 		return
@@ -624,6 +630,10 @@ func apply_world(view: Dictionary) -> void:
 				buf.push(t, server_pos)
 	if street != null:
 		street.set_busy(busy)
+	for r in ["qing", "mei"]:
+		var row: Variant = view.actors.get(r)
+		family[r] = {"mate": row.get("mate"), "kid": row.get("kid")} if row is Dictionary else {}
+	_sync_kin()
 	var needs: Variant = view.get("needs")
 	if needs is Dictionary:
 		for r in actors:
@@ -792,6 +802,12 @@ func place_name(pos: Vector2, role: String) -> String:
 
 
 ## 跟前的出口（门、楼梯、街口）。没有返回 {}
+## 家里人（爱人、孩子）该在眼前这张图上的摆出来
+func _sync_kin() -> void:
+	if street != null:
+		street.set_kin(Kin.rows(family, beds, map, str(scene.get("id", "")), street.SLOT_IDS[street._slot_of(minute)], _season, street.stage == "old"))
+
+
 func nearest_exit() -> Dictionary:
 	var a := me()
 	if a == null or not a.visible or a.action_label != "" or a.asleep or _exiting > 0.0:
@@ -799,7 +815,7 @@ func nearest_exit() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := SPOT_RADIUS
 	for ex in map.get("exits", []):
-		if absf(float(ex.at[1]) - a.position.y) > 1.0:
+		if absf(float(ex.at[1]) - a.position.y) > 1.0 or vacant(ex):
 			continue
 		var d := absf(float(ex.at[0]) - a.position.x)
 		if d < best_d:
@@ -842,6 +858,16 @@ func nearest_spot() -> Dictionary:
 	return best
 
 
+## 通往没人住的小院（scene 的 lodge）的门：两个人都不住那儿，就当没有这扇门，街上不挂牌子也走不进去
+func vacant(ex: Dictionary) -> bool:
+	if not bool((scenes.get(str(ex.to), {}) as Dictionary).get("lodge", false)):
+		return false
+	for r in beds:
+		if str(_spot(str(beds[r])).get("scene", "")) == str(ex.to):
+			return false
+	return true
+
+
 ## 我今天该去的地方（还去得了才算）。没有返回 {}
 func my_duty() -> Dictionary:
 	var d: Variant = duties.get(my_role)
@@ -863,10 +889,12 @@ func aim() -> Dictionary:
 	if my == null or slot < SLOTS.size() - 1 or my.asleep or my.doing != "":
 		return {}
 	var here := str(scene.get("id", ""))
+	var bed := _spot(str(beds.get(my_role, "")))
+	if not bed.is_empty() and str(bed.get("scene", "")) == here:
+		return {"spot": bed, "label": "睡觉"}  # 小院里两张床，回自己那张
 	for sp in map.get("spots", []):
 		if str(sp.get("scene", "")) == here and (sp.get("actions", []) as Array).has("sleep") and spot_owner(sp) == "":
 			return {"spot": sp, "label": "睡觉"}
-	var bed := _spot(str(beds.get(my_role, "")))
 	return {} if bed.is_empty() else {"spot": bed, "label": "回家睡觉"}
 
 
@@ -1185,6 +1213,7 @@ func draw_marks(c: CanvasItem) -> void:
 	for r in actors:
 		actors[r].tag_k = tag_k
 	_taken = body_rects()
+	var seen := seen_rect()
 	var labeled: Array = []  ## 挨得很近的同名互动点（两扇门）只写一次
 	var tags: Array = []     ## 要写的牌子 [先后, 字, 钉子在哪, 底色]，攒齐了一块儿排
 	var who: Actor = actors.get(my_role)
@@ -1202,6 +1231,8 @@ func draw_marks(c: CanvasItem) -> void:
 		if str(sp.get("scene", "")) != here:
 			continue
 		var at := Vector2(sp.at[0], sp.at[1])
+		if not seen.has_point(at):
+			continue  # 整张图的钉子原来每帧都画一遍，街上一帧四百多次绘制，九成在镜头外头
 		var act := action_of(sp)
 		if act.is_empty():
 			continue  # 这个年纪、这个时候在这儿没事可做：不画，免得走过去扑个空
@@ -1250,6 +1281,17 @@ func draw_marks(c: CanvasItem) -> void:
 				var top := Vector2(z.rect[0] + z.rect[2] / 2.0, z.rect[1] + 36 + sin(Time.get_ticks_msec() / 900.0) * 4.0)
 				var tw := f.get_string_size(str(h.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 				draw_tag(c, Rect2(top + Vector2(-tw / 2.0 - 14, -26) * tag_k, Vector2(tw + 28, 38) * tag_k), str(h.text), P.OVERLAP, 26, tag_k)
+
+
+const MARKS_EVERY := 0.030   ## 点位和门牌多久重画一回（秒）：它们画在世界里，镜头挪了不用重画，高刷屏上别跟着一秒画一百二十回
+const SEEN_PAD := 280.0      ## 镜头框外头再留这么宽（世界像素），这以外的点位和门牌不画
+var _marks_t := 0.0
+
+
+## 镜头这会儿看得见的那一块（世界坐标，留了边）
+func seen_rect() -> Rect2:
+	var size := get_viewport_rect().size / camera.zoom
+	return Rect2(camera.get_screen_center_position() - size * 0.5, size).grow(SEEN_PAD)
 
 
 const TAG_FS := 24
@@ -1303,10 +1345,7 @@ func _draw_pin(c: CanvasItem, at: Vector2, near: bool, color: Color) -> void:
 	var ci := c.get_canvas_item()
 	c.draw_set_transform(at, 0.0, Vector2(tag_k, tag_k))
 	at = Vector2.ZERO
-	c.draw_circle(at + Vector2(1.5, 3.0), 10.0, P.SHADE, true, -1.0, true)
-	c.draw_circle(at, 10.0, P.PAPER_HI, true, -1.0, true)
-	c.draw_circle(at, 5.5, P.role_color(my_role) if near else color, true, -1.0, true)
-	Paper.ring(ci, at, 10.0, P.INK, 2.4)
+	Paper.pin(ci, at, 10.0, P.role_color(my_role) if near else color)
 	if near:
 		var r := 20.0 + sin(Time.get_ticks_msec() / 160.0) * 2.5
 		Paper.ring(ci, at, r + 1.0, P.PAPER_HI, 7.0, 4.0)
@@ -1374,10 +1413,13 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 	var near := nearest_exit()
 	var said: Rect2 = street.said_rect() if street != null else Rect2()
 	var told := _hint_exits()
+	var seen := seen_rect()
 	for ex in map.get("exits", []):
-		if str(ex.scene) != here:
+		if str(ex.scene) != here or vacant(ex):
 			continue
 		var at := Vector2(float(ex.at[0]), float(ex.at[1]))
+		if at.x < seen.position.x or at.x > seen.end.x:
+			continue
 		var label := str(ex.label)
 		var to: Dictionary = scenes.get(str(ex.to), {})
 		var is_near: bool = not near.is_empty() and str(near.id) == str(ex.id)

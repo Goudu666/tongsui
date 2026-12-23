@@ -493,4 +493,27 @@ function hook(s, id) {
   assert.equal(run(e.s, e.pal, 30, 0.1).length, 0);
 }
 
+// ---------- 路票上提一句：走了会破掉哪个还开着的钩 ----------
+{
+  const gate = (s, id) => { s.world.event = { eventId: id, kind: "milestone", roles: ["qing", "mei"], choices: {}, shadow: [] }; return J(G("promiseWarns")(s, C) ?? null); };
+  const s = lifeAt(18);
+  const uni = C.events.find((e) => e.id !== "m_wed" && e.kind === "milestone" && e.age === 18);
+  const away = J(uni.options.filter((o) => (o.effects.flags || []).some((f) => ["uni_away", "uni_abroad", "army"].includes(f))).map((o) => o.id).sort());
+  assert.ok(away.length, "十八岁那道关得有去外地的路");
+  assert.equal(gate(s, uni.id), null, "没拉过钩不提");
+  const made = (id) => [{ id, stage: def(id).stage, madeTurn: 0, dueAge: def(id).due, title: def(id).title, pick: { qing: id, mei: id }, state: "open" }];
+  s.promises = made("near");
+  const warn = gate(s, uni.id);
+  assert.deepEqual(Object.keys(warn.qing).sort(), away, "去外地的每一条都提，留下的都不提");
+  assert.equal(warn.mei[away[0]], def("near").title);
+  s.promises = [{ ...made("near")[0], state: "kept" }];
+  assert.equal(gate(s, uni.id), null, "已经兑上的不提");
+  s.promises = made("sixty");
+  assert.equal(gate(s, uni.id), null, "和住在哪没关系的钩不提");
+  s.promises = made("near");
+  s.persons.qing.flags.push("uni_away");
+  assert.equal(gate(s, uni.id)?.qing, undefined, "早就破了的，不赖这一回");
+  console.log("✓ 路票上提一句会破掉哪个钩：只提住处那几个 / 兑上的、早破了的不提");
+}
+
 console.log("promise.test ✓");

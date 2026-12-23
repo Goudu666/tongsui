@@ -916,6 +916,8 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       if (!entry.results) entry.results = {};
       var scored = false;
       for (var swk in sw) scored = true;
+      // 成家那一关按亲近看能不能走到一起，不是卷子：走了不看线的路（和别人成家、一个人过），揭晓时不拿亲近数一遍分
+      if (!o.min && sw.close) scored = false;
       entry.results[role] = {
         score: shown,
         // 走的是不看分的路、这一关也没有统一的卷子：没有分数可记。score 照旧是数字（旧安装包拿它当数字用），画不画看 scored

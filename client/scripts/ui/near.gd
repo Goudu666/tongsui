@@ -141,17 +141,21 @@ static func meet(life: Dictionary) -> void:
 			(p.flags as Array).append("p_known")
 
 
-## 谁已经不住落地那一家了：三十岁起买了房的，或者生在两处、成了一家的（同 server/src/world.ts 的 worldHomeBed）
+## 谁已经不住落地那一家了：三十岁起买了房的、租了房住进小院的，或者生在两处、成了一家的（同 server/src/world.ts 的 worldHomeBed）
 static func moved_out(life: Dictionary, age: int) -> Array:
 	var persons: Variant = life.get("persons")
 	if age < 30 or not persons is Dictionary:
 		return []
-	return ["qing", "mei"].filter(func(r):
+	var flags_of := func(r: String) -> Array:
 		var p: Variant = (persons as Dictionary).get(r)
-		if not p is Dictionary or not p.get("flags") is Array:
-			return false
-		var flags: Array = p.flags
-		return flags.has("home_own") or (flags.has("p_married") and flags.has("p_apart")))
+		return p.flags if p is Dictionary and p.get("flags") is Array else []
+	var lets := func(flags: Array) -> bool: return flags.has("home_rent") or flags.has("home_share")
+	return ["qing", "mei"].filter(func(r):
+		var flags: Array = flags_of.call(r)
+		var other: Array = flags_of.call("mei" if r == "qing" else "qing")
+		if flags.has("home_own") or lets.call(flags):
+			return true
+		return flags.has("p_married") and (flags.has("p_apart") or (other.has("p_married") and lets.call(other))))
 
 
 ## 生在两处的两个人成了一家，三十岁起住到一处了（server/src/world.ts 的 worldHomeBed）：牌子上不再写 TA 住爸妈那儿

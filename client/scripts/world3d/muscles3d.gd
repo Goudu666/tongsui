@@ -57,6 +57,7 @@ var _jit_t := 0.4
 var _rng := RandomNumberGenerator.new()
 var _au: Dictionary = {}   ## 肌肉现在使多大劲
 var _sent: Dictionary = {} ## 上回真写到网格上的
+var _gape := false         ## 嘴里那张网格的键这一帧动过
 var narrow := 1.0          ## 往上看转几成：中年、老年的眼睛细，转足了只剩眼白
 var calm := 0.0            ## 眉头平白松开几分：小满的眉毛生得压眼，什么都不做也像在生气
 var bow := 0.0             ## 笑开时眉头多抬几分：青年小满的眉毛往里压，不抬就是坏笑
@@ -191,6 +192,27 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		for q: Array in shapes:
 			if is_instance_valid(q[0]) and q[1].has(n):
 				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v)
+				if flat and q[0].name == &"mouth":
+					_gape = true
+	if _gape:
+		_gape = false
+		_inside()
+
+
+## 台上隔着老远，嘴又闭着：口腔、牙那张网格整个不画（十几个形态键，光它就占一张脸的两成）
+func _inside() -> void:
+	for q: Array in shapes:
+		var mi := q[0] as MeshInstance3D
+		if is_instance_valid(mi) and mi.name == &"mouth":
+			var open := fine
+			for n: String in q[1]:
+				open = open or float(_sent.get(n, 0.0)) > 0.08
+			mi.visible = open
+
+
+## 网格换过了（figure3d.gd 的 sharpen）：每个键都重写一遍
+func rewrite() -> void:
+	_sent.clear()
 
 
 ## 闭眼时眼珠往眼窝里缩多少米：真人眨眼眼珠也往后退一两毫米；不退的话，眼睛大的孩子一闭眼，角膜会从眼皮里顶出来

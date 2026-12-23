@@ -64,6 +64,18 @@
    "hotel_waiter",
    "hotel_chef"
   ],
+  "kin": [
+   "kin_wife",
+   "kin_husband",
+   "kin_wife_old",
+   "kin_husband_old",
+   "kin_boy",
+   "kin_girl",
+   "kin_lad",
+   "kin_lass",
+   "kin_son",
+   "kin_daughter"
+  ],
   "lane": [
    "lane_photo_man",
    "lane_barber_man",
@@ -88,6 +100,9 @@
    "property",
    "next_door",
    "dog_walker"
+  ],
+  "nook": [
+   "nook_landlord"
   ],
   "park": [
    "conductor",
@@ -434,6 +449,86 @@
     "talk"
    ]
   },
+  "kin_wife": {
+   "scene": "kin",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk"
+   ]
+  },
+  "kin_husband": {
+   "scene": "kin",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk"
+   ]
+  },
+  "kin_wife_old": {
+   "scene": "kin",
+   "row": 2,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "kin_husband_old": {
+   "scene": "kin",
+   "row": 3,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "kin_boy": {
+   "scene": "kin",
+   "row": 4,
+   "sit": false,
+   "bubbles": [
+    "note"
+   ]
+  },
+  "kin_girl": {
+   "scene": "kin",
+   "row": 5,
+   "sit": false,
+   "bubbles": [
+    "note"
+   ]
+  },
+  "kin_lad": {
+   "scene": "kin",
+   "row": 6,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "kin_lass": {
+   "scene": "kin",
+   "row": 7,
+   "sit": false,
+   "bubbles": [
+    "dots"
+   ]
+  },
+  "kin_son": {
+   "scene": "kin",
+   "row": 8,
+   "sit": false,
+   "bubbles": [
+    "talk"
+   ]
+  },
+  "kin_daughter": {
+   "scene": "kin",
+   "row": 9,
+   "sit": false,
+   "bubbles": [
+    "talk"
+   ]
+  },
   "lane_photo_man": {
    "scene": "lane",
    "row": 0,
@@ -560,6 +655,15 @@
    "bubbles": [
     "heart",
     "note"
+   ]
+  },
+  "nook_landlord": {
+   "scene": "nook",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "conductor": {

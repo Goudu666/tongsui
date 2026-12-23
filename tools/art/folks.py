@@ -349,6 +349,18 @@ FOLKS = {
     "runner": (look(F, "middle", ("mei", 0.4), pants=("ink", 0.7, "flat"), prop="mei"), A.act_exercise, False, ["sweat"]),
     # 大杂院：接水的、糊纸盒的
     "yard_dama": (look(F, "middle", ("ink", 0.35), cardigan=("mei", 0.3), apron=APRON, prop="mei"), A.act_carry, False, ["talk", "sweat"]),
+    # 家里人（client/scripts/world/kin.gd）：爱人、孩子
+    "kin_wife": (look(F, "middle", WHITE, cardigan=("ink", 0.3), apron=APRON), A.act_talk, False, ["talk"]),
+    "kin_husband": (look(M, "middle", WHITE, coat=("ink", 0.4)), A.act_talk, False, ["talk"]),
+    "kin_wife_old": (look(F, "old", ("ink", 0.25), cardigan=("ink", 0.4)), A.act_gaze, False, ["dots"]),
+    "kin_husband_old": (look(M, "old", ("ink", 0.25), coat=("ink", 0.45), glasses=True), A.act_gaze, False, ["dots"]),
+    "kin_boy": (look(M, "child", ("ink", 0.2)), A.act_gaze, False, ["note"]),
+    "kin_girl": (look(F, "child", ("ink", 0.2)), A.act_gaze, False, ["note"]),
+    "kin_lad": (look(M, "teen", WHITE, coat=("ink", 0.35)), A.act_read, False, ["dots"]),
+    "kin_lass": (look(F, "teen", WHITE, cardigan=("ink", 0.3)), A.act_read, False, ["dots"]),
+    "kin_son": (look(M, "young", ("ink", 0.3), coat=("ink", 0.5)), A.act_talk, False, ["talk"]),
+    "kin_daughter": (look(F, "young", WHITE, coat=("ink", 0.4)), A.act_talk, False, ["talk"]),
+    "nook_landlord": (look(F, "old", ("ink", 0.35), cardigan=("mei", 0.4), apron=APRON, prop="mei"), act_sweep, False, ["dots", "talk"]),
     "yard_laotou": (look(M, "old", ("ink", 0.3), coat=("ink", 0.5), glasses=True), act_stamp, True, ["dots"]),
     # 小洋楼：剪冬青的园丁、擦车的司机
     "villa_gardener": (look(M, "old", WHITE, coat=("qing", 0.35), hat=("cap", ("paper",)), apron=("qing", 0.3), prop="qing"), act_snip, False, ["note", "dots"]),
@@ -466,6 +478,7 @@ def main():
     ap.add_argument("--only", default="", help="只出这几张图（逗号分隔），加 walkers 出路人")
     a = ap.parse_args()
     folks = json.load(open(FOLKS_JSON, encoding="utf-8"))
+    folks["kin"] = [{"id": k} for k in FOLKS if k.startswith("kin_")]  # 家里人不属于哪张图，单出一张
     os.makedirs(OUT_DIR, exist_ok=True)
     only = set(a.only.split(",")) if a.only else None
     index = {"scale": SCALE, "cell": [CELL_W, CELL_H], "foot": list(FOOT), "scenes": {}, "folks": {},

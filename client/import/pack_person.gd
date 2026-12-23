@@ -1,0 +1,148 @@
+@tool
+extends RefCounted
+## 人物模型（art3d/humans/*.glb）导入时过这一道：网格收成压得很紧的一包，进游戏再摊开（scripts/world3d/person_pack.gd）。
+## 每个人两份网格：
+##   near  近看的（拍照、相册、定妆），点和面一个不少；用到了才摊开
+##   far   台上用的，从自动减面的某一级起头，只留用得着的点。显卡每帧给衣服、脸蒙皮是按整张网格的点数算的，
+##         引擎换到省面的那一级也省不掉，所以光减面不够，点也得真减
+## 顺手扔掉没人用的：切线（除了头发，着色器都不读）、投影子用的副本（着色器改了顶点，引擎用不上它）、
+## 不动的表情形态键。新加的 .glb 在 .import 里写上 import_script/path="res://import/person.gd"。
+## 只在编辑器里跑，不进安装包。
+
+const Pack := preload("res://scripts/world3d/person_pack.gd")
+const Hem := preload("res://scripts/world3d/hem3d.gd")
+## far 从多粗的那一级起头：省下来的轮廓最多挪这么多（米）。脸留得细，衣服大头朝下
+const FAR := {"cloth": 0.0100, "hair": 0.0100, "": 0.0045}
+## 日漫脸不写的形态键（muscles3d.gd 的 _write_flat）
+const IDLE_KEYS := ["mouthLowerDownLeft", "mouthLowerDownRight", "mouthStretchLeft", "mouthStretchRight", "mouthUpperUpLeft", "mouthUpperUpRight"]
+const STILL := 0.00005      ## 一个形态键最多只挪这么多（米），在这张网格上就当它不动
+const GRID := 1.0 / 32768.0 ## 点的位置收到这么细的格子上（0.03 毫米），看不出来，压得下去
+
+
+static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
+	var kind := name.rstrip("0123456789").trim_suffix("_")
+	var arrays := mesh.surface_get_arrays(0)
+	if kind != "hair":
+		arrays[Mesh.ARRAY_TANGENT] = null
+	arrays[Mesh.ARRAY_VERTEX] = _snap(arrays[Mesh.ARRAY_VERTEX])
+	for k in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		var uv: PackedVector2Array = arrays[k]
+		for i in uv.size():
+			uv[i] = uv[i].snapped(Vector2.ONE * GRID)
+		arrays[k] = uv
+	var keys: Array[String] = []
+	var blends: Array[Array] = []
+	var all := mesh.surface_get_blend_shape_arrays(0)
+	for i in mesh.get_blend_shape_count():
+		var key := str(mesh.get_blend_shape_name(i))
+		var b: Array = all[i]
+		if key in IDLE_KEYS or not _moves(arrays[Mesh.ARRAY_VERTEX], b[Mesh.ARRAY_VERTEX]):
+			continue
+		for k in b.size():
+			if k != Mesh.ARRAY_VERTEX and k != Mesh.ARRAY_NORMAL:
+				b[k] = null
+		b[Mesh.ARRAY_VERTEX] = _snap(b[Mesh.ARRAY_VERTEX])
+		keys.append(key)
+		blends.append(b)
+	var lods := _lods(mesh)
+	var wide := mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+	var out := {"keys": keys}
+	var from := float(FAR.get(kind, FAR[""]))
+	var start := -1.0
+	for d: float in lods:
+		if d <= from:
+			start = maxf(start, d)
+	if start > 0.0 and (folk or kind != "hair"):      # 头发不蒙皮，没用到的点本来就不算；主角的只存一份
+		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide))
+	if not out.has("far") or not folk:      # 街坊不近看，只留台上那份
+		out.near = Pack.squeeze(_mesh(arrays, blends, keys, lods, wide))
+	if kind == "cloth" and Hem.is_skirt(mesh):
+		out.skirt = Hem.skirt_length(mesh)
+	return out
+
+
+static func _snap(v: PackedVector3Array) -> PackedVector3Array:
+	for i in v.size():
+		v[i] = v[i].snapped(Vector3.ONE * GRID)
+	return v
+
+
+static func _moves(a: PackedVector3Array, b: PackedVector3Array) -> bool:
+	for i in a.size():
+		if a[i].distance_squared_to(b[i]) > STILL * STILL:
+			return true
+	return false
+
+
+## 引擎导入时算好的几级减面：{挪多远: 三角的号}
+static func _lods(mesh: ArrayMesh) -> Dictionary:
+	var out := {}
+	var s: Dictionary = (mesh.get("_surfaces") as Array)[0]
+	var raw: Array = s.get("lods", [])
+	var wide := mesh.surface_get_array_len(0) > 65535
+	for i in range(0, raw.size(), 2):
+		var bytes: PackedByteArray = raw[i + 1]
+		var idx := PackedInt32Array()
+		if wide:
+			idx = bytes.to_int32_array()
+		else:
+			idx.resize(bytes.size() / 2)
+			for k in idx.size():
+				idx[k] = bytes.decode_u16(k * 2)
+		out[float(raw[i])] = idx
+	return out
+
+
+static func _mesh(arrays: Array, blends: Array[Array], keys: Array[String], lods: Dictionary, flags: int) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	m.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for k in keys:
+		m.add_blend_shape(k)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, blends, lods, flags)
+	return m
+
+
+## 从 start 那一级起头，只留它用到的点；更粗的几级接着当它的减面
+static func _thin(arrays: Array, blends: Array[Array], keys: Array[String], lods: Dictionary, start: float, flags: int) -> ArrayMesh:
+	var to := {}
+	var used := PackedInt32Array()
+	var sorted := lods.keys()
+	sorted.sort()
+	var less := {}
+	var first := PackedInt32Array()
+	for d: float in sorted:
+		if d < start:
+			continue
+		var idx: PackedInt32Array = lods[d]
+		for k in idx.size():
+			if not to.has(idx[k]):
+				to[idx[k]] = used.size()
+				used.append(idx[k])
+			idx[k] = to[idx[k]]
+		if d == start:
+			first = idx
+		else:
+			less[d] = idx
+	var thin: Array = _pick(arrays, used)
+	thin[Mesh.ARRAY_INDEX] = first
+	var bs: Array[Array] = []
+	for b in blends:
+		bs.append(_pick(b, used))
+	return _mesh(thin, bs, keys, less, flags)
+
+
+static func _pick(arrays: Array, used: PackedInt32Array) -> Array:
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for k in arrays.size():
+		if arrays[k] == null or k == Mesh.ARRAY_INDEX:
+			continue
+		var per: int = arrays[k].size() / n
+		var a: Variant = arrays[k].duplicate()
+		a.resize(used.size() * per)
+		for i in used.size():
+			for q in per:
+				a[i * per + q] = arrays[k][used[i] * per + q]
+		out[k] = a
+	return out

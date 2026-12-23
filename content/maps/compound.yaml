@@ -13,7 +13,7 @@ areas:
   - { id: compound_mei, name: 梅家, span: [ 3400, 4600 ], floor: 0, owner: mei }
 
 exits:
-  - { id: to_street, at: 3010, to: street, arrive: 2790, label: 出大门 }
+  - { id: to_street, at: 3010, to: street, arrive: 2760, label: 出大门 }
 
 spots:
   - { id: compound_bed_qing, at: 140, area: compound_qing, actions: [ sleep ], owner: qing }

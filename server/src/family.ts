@@ -242,6 +242,17 @@ function kidGateTurns(s: LifeState, c: Content, kid: Kid, ev: LifeEvent): number
 }
 
 /** WORLD 里每个人的孩子卡片（没有就不发）：shared 是两口子共用的这一个 */
+/**
+ * 和别人成了家的那位（married_other）：家里看得见的人，只给客户端画（client/scripts/world/kin.gd），不进结算。
+ * 离了、分开住的不在；mood 是这日子过得热不热，day 是 TA 今天看见你怎么上的班（加班 / 半天假）。
+ */
+function mateView(s: LifeState, role: Role): { mood: "warm" | "cold"; day?: string } | undefined {
+  var p = s.persons![role];
+  if (!p.alive || !lifeHasFlag(p, "married_other") || lifeHasFlag(p, "p_married") || lifeHasFlag(p, "rx_fh_split") || lifeHasFlag(p, "rx_fh_apart")) return undefined;
+  var day = s.world && s.world.shift ? s.world.shift[role] : undefined;
+  return day ? { mood: lifeHasFlag(p, "rx_fh_cold") ? "cold" : "warm", day: day } : { mood: lifeHasFlag(p, "rx_fh_cold") ? "cold" : "warm" };
+}
+
 function kidView(s: LifeState, role: Role): { name: string; age: number; stats: { body: number; mind: number; charm: number }; shared: boolean } | undefined {
   var kid = kidOf(s, role);
   if (!kid) return undefined;

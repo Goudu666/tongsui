@@ -18,15 +18,89 @@ static func _rnd(seed: float, i: int) -> float:
 	return fposmod(sin(seed * 12.9898 + i * 78.233) * 43758.5453, 1.0) * 2.0 - 1.0
 
 
+## 一张样子（纸、钉子、色条）合成一个网格，一次画完：引擎的多边形和折线是一条命令一次绘制，一张纸原来要六次，
+## 街上一屏牌子就是三百多次，手机的处理器大半花在这上头。边上的抗锯齿也自己带，粗细看着和引擎的折线一样。
+class Cut extends RefCounted:
+	const FEATHER := 1.25  ## 羽化多宽
+	var v := PackedVector2Array()
+	var c := PackedColorArray()
+	var i := PackedInt32Array()
+
+	func fill(pts: PackedVector2Array, color: Color, convex := true) -> void:
+		if color.a <= 0.0 or pts.size() < 3:
+			return
+		var base := v.size()
+		var n := pts.size()
+		v.append_array(pts)
+		var cs := PackedColorArray()
+		cs.resize(n)
+		cs.fill(color)
+		c.append_array(cs)
+		if convex:
+			for k in range(1, n - 1):
+				i.append_array([base, base + k, base + k + 1])
+		else:
+			for k in Geometry2D.triangulate_polygon(pts):
+				i.append(base + k)
+		if color.a >= 0.99:
+			var edge := pts.duplicate()
+			edge.append(pts[0])
+			line(edge, color, 1.2)
+
+	## 一条带羽化边的折线：每个点四个顶点（外羽、外沿、内沿、内羽），拐角斜接
+	func line(pts: PackedVector2Array, color: Color, w: float) -> void:
+		var path := PackedVector2Array([pts[0]])
+		for p in pts:
+			if p.distance_squared_to(path[path.size() - 1]) > 0.0025:
+				path.append(p)
+		var n := path.size()
+		if n < 2 or color.a <= 0.0:
+			return
+		var out := w * 0.5 + FEATHER * 0.4  # 羽化压在边线上，里外各一半，看着就是 w 那么宽
+		var core := maxf(0.0, w * 0.5 - FEATHER * 0.3)
+		var none := Color(color, 0.0)
+		var loop := pts[0].is_equal_approx(pts[pts.size() - 1])
+		var base := v.size()
+		for k in n:
+			var from := (path[k] - path[k - 1]).normalized() if k > 0 else ((path[0] - path[n - 2]).normalized() if loop else Vector2.ZERO)
+			var to := (path[k + 1] - path[k]).normalized() if k < n - 1 else ((path[1] - path[0]).normalized() if loop else Vector2.ZERO)
+			var side := (from + to).normalized().orthogonal()
+			if side == Vector2.ZERO:
+				side = (from if from != Vector2.ZERO else to).orthogonal()
+			var lean := absf(side.dot((from if from != Vector2.ZERO else to).orthogonal()))
+			side /= maxf(lean, 0.4)
+			v.append_array([path[k] + side * out, path[k] + side * core, path[k] - side * core, path[k] - side * out])
+			c.append_array([none, color, color, none])
+			if k > 0:
+				var q := base + k * 4
+				for s in 3:
+					i.append_array([q - 4 + s, q - 3 + s, q + s, q - 3 + s, q + 1 + s, q + s])
+
+	func draw(ci: RID, at := Vector2.ZERO) -> void:
+		if i.size() > 0:
+			RenderingServer.canvas_item_add_triangle_array(ci, i, v if at == Vector2.ZERO else Transform2D(0.0, at) * v, c)
+
+
+const KEEP_CUTS := 256
+static var _cuts := {}  ## 剪好的样子：[哪一种, 大小, 颜色……] -> Cut。一样大小一样颜色的纸只算一回，挪地方只是平移
+
+
+## 有剪好的就拿来画；没有就给一张空的，叫的人往里剪
+static func _cut(key: Array) -> Cut:
+	var got: Cut = _cuts.get(key)
+	if got == null:
+		if _cuts.size() >= KEEP_CUTS:
+			_cuts.clear()
+		got = Cut.new()
+		_cuts[key] = got
+	return got
+
+
 ## 实心多边形，边上补一圈抗锯齿（canvas 的多边形自己没有）
 static func fill(ci: RID, pts: PackedVector2Array, color: Color) -> void:
-	if color.a <= 0.0 or pts.size() < 3:
-		return
-	RenderingServer.canvas_item_add_polygon(ci, pts, PackedColorArray([color]))
-	if color.a >= 0.99:
-		var ring_pts := pts.duplicate()
-		ring_pts.append(pts[0])
-		RenderingServer.canvas_item_add_polyline(ci, ring_pts, PackedColorArray([color]), 1.2, true)
+	var cut := Cut.new()
+	cut.fill(pts, color, false)
+	cut.draw(ci)
 
 
 ## 圆角矩形的一圈点，从左上角往右走
@@ -43,12 +117,22 @@ static func outline(r: Rect2, radius := ROUND) -> PackedVector2Array:
 
 
 static func slab(ci: RID, r: Rect2, color: Color, radius := 2.0) -> void:
-	if r.size.x > 0.0 and r.size.y > 0.0:
-		fill(ci, outline(r, radius if minf(r.size.x, r.size.y) > 6.0 else 0.0), color)
+	if r.size.x <= 0.0 or r.size.y <= 0.0 or color.a <= 0.0:
+		return
+	var cut := _cut([&"slab", r.size, color, radius])
+	if cut.i.is_empty():
+		cut.fill(outline(Rect2(Vector2.ZERO, r.size), radius if minf(r.size.x, r.size.y) > 6.0 else 0.0), color)
+	cut.draw(ci, r.position)
 
 
 ## 沿着一串点画一笔。closed：画回起点，还多搭过去一小截
 static func stroke(ci: RID, pts: PackedVector2Array, color: Color, w := 3.0, closed := false, seed := 0.0) -> void:
+	var cut := Cut.new()
+	_stroke(cut, pts, color, w, closed, seed)
+	cut.draw(ci)
+
+
+static func _stroke(cut: Cut, pts: PackedVector2Array, color: Color, w: float, closed: bool, seed: float) -> void:
 	if color.a <= 0.0 or w <= 0.0 or pts.size() < 2:
 		return
 	var path := pts.duplicate()
@@ -71,24 +155,66 @@ static func stroke(ci: RID, pts: PackedVector2Array, color: Color, w := 3.0, clo
 				out.append(a + d * ((c + 1.0) / (cuts + 1.0)) + side * _rnd(s, n) * minf(1.1, w * 0.34))
 			n += 1
 			out.append(b + (side * _rnd(s, n) * 0.5 if len > 12.0 else Vector2.ZERO))
-		RenderingServer.canvas_item_add_polyline(ci, out, PackedColorArray([color]), w * (0.78 if pass_i == 0 else 0.52), true)
+		cut.line(out, color, w * (0.78 if pass_i == 0 else 0.52))
 
 
 ## 一张纸。under 是底下错开的那一层（影子或专色，透明就没有），w 是墨线粗细
 static func sheet(ci: RID, r: Rect2, face: Color, ink: Color, under := Color(0, 0, 0, 0), offset := Vector2(5, 6), w := 3.0, radius := ROUND) -> void:
-	if under.a > 0.0 and offset != Vector2.ZERO:
-		fill(ci, outline(Rect2(r.position + offset, r.size), radius), under)
-	var pts := outline(r, radius)
-	fill(ci, pts, face)
-	stroke(ci, pts, ink, w, true, r.size.x * 0.013 + r.size.y * 0.029)
+	var cut := _cut([&"sheet", r.size, face, ink, under, offset, w, radius])
+	if cut.i.is_empty():
+		if under.a > 0.0 and offset != Vector2.ZERO:
+			cut.fill(outline(Rect2(offset, r.size), radius), under)
+		var pts := outline(Rect2(Vector2.ZERO, r.size), radius)
+		cut.fill(pts, face)
+		_stroke(cut, pts, ink, w, true, r.size.x * 0.013 + r.size.y * 0.029)
+	cut.draw(ci, r.position)
+
+
+## 搪瓷门牌的底子：一张纸，离边一点又描一圈细线，左右各一颗钉（Kit.draw_plate）
+static func plate(ci: RID, r: Rect2, face: Color, ink: Color) -> void:
+	var cut := _cut([&"plate", r.size, face, ink])
+	if cut.i.is_empty():
+		var at := Rect2(Vector2.ZERO, r.size)
+		cut.fill(outline(Rect2(Vector2(3, 5), r.size), 9.0), P.SHADE)
+		var pts := outline(at, 9.0)
+		cut.fill(pts, face)
+		_stroke(cut, pts, P.INK, 3.0, true, r.size.x * 0.013 + r.size.y * 0.029)
+		_stroke(cut, outline(at.grow(-6.0), 5.0), Color(ink, 0.75), 1.6, true, r.size.x)
+		for x in [13.0, r.size.x - 13.0]:
+			cut.fill(_round(Vector2(x, r.size.y * 0.5), 2.6), Color(ink, 0.75))
+	cut.draw(ci, r.position)
+
+
+## 点位的钉子：影子、白底、中间一点颜色、一圈墨线（world_view.gd）
+static func pin(ci: RID, at: Vector2, radius: float, color: Color) -> void:
+	var cut := _cut([&"pin", radius, color])
+	if cut.i.is_empty():
+		cut.fill(_round(Vector2(1.5, 3.0), radius), P.SHADE)
+		cut.fill(_round(Vector2.ZERO, radius), P.PAPER_HI)
+		cut.fill(_round(Vector2.ZERO, radius * 0.55), color)
+		cut.line(_ring(Vector2.ZERO, radius, 1.0), P.INK, 2.4)
+	cut.draw(ci, at)
+
+
+static func _round(at: Vector2, radius: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 24:
+		pts.append(at + Vector2.from_angle(TAU * k / 24.0) * radius)
+	return pts
 
 
 static func ring(ci: RID, at: Vector2, radius: float, color: Color, w := 3.0, seed := 1.0) -> void:
+	var cut := Cut.new()
+	cut.line(_ring(at, radius, seed), color, w)
+	cut.draw(ci)
+
+
+static func _ring(at: Vector2, radius: float, seed: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in 27:
 		var a := -1.9 + TAU * i / 24.0
 		pts.append(at + Vector2.from_angle(a) * (radius + _rnd(seed, i) * minf(0.9, radius * 0.03)))
-	RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([color]), w, true)
+	return pts
 
 
 ## 荧光笔似的一道：两头不齐，中间实

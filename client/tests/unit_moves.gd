@@ -44,6 +44,8 @@ func _watch(m: Dictionary, f: Node3D, t: float) -> void:
 	if lo > float(m.get("high", 0.0)):
 		m.high = lo
 		m.high_t = t
+	m.up = float(m.get("up", 0.0)) + DT if lo > 0.03 else 0.0
+	m.hung = maxf(m.get("hung", 0.0), m.up)
 	for n: String in ["l", "r"]:
 		if float(f._pose.get("w_" + n, 0.0)) > 0.98 and absf(f._vel.get("y", 0.0)) < 0.05 and (f._vel.get("ik_at_" + n, Vector3.ZERO) as Vector3).length() < 0.05:
 			var got: Vector3 = f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)
@@ -58,6 +60,7 @@ func _judge(m: Dictionary, what: String, hops: bool, reach := 0.030) -> void:
 		print("%-32s 陷地 %4.0f（%.1f 秒）  悬空 %4.0f（%.1f 秒）  手差 %4.0f（%.1f 秒）  镜像差 %4.0f 毫米" % [what, -float(m.low) * 1000.0, m.low_t, float(m.get("high", 0.0)) * 1000.0, m.get("high_t", 0.0), m.get("miss", 0.0) * 1000.0, m.get("miss_t", 0.0), m.get("skew", 0.0) * 1000.0])
 	_need(m.low > -0.028, "%s：脚陷进地里 %.0f 毫米" % [what, -float(m.low) * 1000.0])
 	_need(hops or float(m.get("high", 0.0)) < 0.045, "%s：两只脚都离地 %.0f 毫米" % [what, float(m.get("high", 0.0)) * 1000.0])
+	_need(float(m.get("hung", 0.0)) < 0.5, "%s：人挂在半空 %.1f 秒没落地" % [what, m.get("hung", 0.0)])
 	_need(float(m.get("miss", 0.0)) < reach, "%s：手离该碰的地方差 %.0f 毫米" % [what, float(m.get("miss", 0.0)) * 1000.0])
 	# 小孩站着左右晃，朝左朝右晃的先后不分，多留一点
 	_need(float(m.get("skew", 0.0)) < (0.13 if what.begins_with("childhood") else 0.06), "%s：朝左朝右不是镜像，差 %.0f 毫米" % [what, float(m.get("skew", 0.0)) * 1000.0])

@@ -170,7 +170,7 @@ func _rps(p: Dictionary, t: float, dir: int) -> void:
 	var mine: int = hq if qing else hm
 	var won: bool = win_q == qing
 	_side(p, dir, 56.0)
-	_body(p, [[2.75, 0.14, _cheer_in() if won else _loss_in(), "in"], [2.90, 0.18, _cheer() if won else _loss(), "back"]] if t > 2.75 else [], t, dir)
+	_body(p, (_cheer(2.75) if won else [[2.75, 0.14, _loss_in(), "in"], [2.90, 0.18, _loss(), "back"]]) if t > 2.75 else [], t, dir)
 	var on := smoothstep(0.05, 0.35, t) * (1.0 - smoothstep(2.70, 2.90, t))
 	var n := "r" if dir > 0 else "l"
 	var sg := 1.0 if n == "l" else -1.0
@@ -200,20 +200,18 @@ func _rps(p: Dictionary, t: float, dir: int) -> void:
 		a._shake(p, t, 0.4 * (1.0 - smoothstep(4.0, 5.0, t)))
 
 
-func _cheer_in() -> String:
-	return "yes_down" if f.role == "qing" else "hop_down"
-
-
-func _cheer() -> String:
-	return "yes" if f.role == "qing" else "hop_end"
+## 赢了：照平时高兴的那一出从头演（小孩要蹦起来再落地，光摆蹦到顶的那张人就挂在半空了）
+func _cheer(at: float) -> Array:
+	return a._plays(f.role + "_joy").slice(1).map(func(r: Array) -> Array: return [at + float(r[0]), r[1], r[2], r[3]])
 
 
 func _loss_in() -> String:
-	return "ha_in" if f.role == "qing" else "mad_in"
+	return "@reach_in" if f.role == "qing" else "mad_in"
 
 
 func _loss() -> String:
-	return "shy" if f.role == "qing" else "mad"
+	# 输了：缩一下脖子，两条胳膊一耷拉，自己先乐了。不挠头，挠头的胳膊会挡住脸
+	return "@reach_drop" if f.role == "qing" else "mad"
 
 
 # ======================================================================

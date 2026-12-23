@@ -223,12 +223,15 @@ function decide(s, P, partnerPlan) {
       if (cls.length && rand() < 0.85) return { ...nearest(cls, far), why: "learn:" + h.id };
     }
   }
-  if (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY)) {
+  // 纸带上写着今天傍晚、夜里还有一件主线：认真的人省着点劲，别白天把自己累趴下，也别睡到半道睡过去
+  const later = PERSONA === "careful" ? Math.max(-1, ...ids.map((id) => (storyOf(id) && !w.done.includes(id) ? SLOTS.indexOf(storyOf(id).slot) : -1))) - w.slot : 0;
+  if (later <= 0 && (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY))) {
     const o = nearest(spotsFor(s, role, (act) => act.sleep), far);
     if (o) return { ...o, why: "sleep" };
   }
   // 4. 空下来的时间
-  const free = spotsFor(s, role, (act) => !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money));
+  const spare = later > 0 ? (p.needs.energy - 20) / later : Infinity;
+  const free = spotsFor(s, role, (act) => !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money) && -(act.needs.energy || 0) <= spare);
   if (!free.length) return { pass: true, why: "nothing" };
   if (PERSONA === "casual" && rand() < 0.35) return { pass: true, why: "lazy" };
   // 对门定了的事，能一起就一起（真人会看对门的牌子）

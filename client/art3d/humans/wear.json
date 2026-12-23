@@ -1516,5 +1516,110 @@
    "ink": "twill",
    "metal": "leather"
   }
+ },
+ "mei_teen_rich": {
+  "pal": {
+   "top": "#F6EEDD",
+   "trim": "#EEE4CF",
+   "inner": "#FFFDF6",
+   "accent": "#C0202F",
+   "metal": "#E2B24A",
+   "bottom": "#A5222F",
+   "shoes": "#1E181C",
+   "socks": "#2A2430",
+   "sole": "#120E12",
+   "ink": "#3A0E16",
+   "stripe": "#D4263C",
+   "paper": "#F3E2C4"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "twill",
+   "inner": "satin",
+   "accent": "satin",
+   "bottom": "check",
+   "shoes": "leather",
+   "metal": "leather"
+  }
+ },
+ "qing_teen_rich": {
+  "pal": {
+   "top": "#F6EEDD",
+   "trim": "#EEE4CF",
+   "inner": "#FFFDF6",
+   "accent": "#1F8E82",
+   "metal": "#E2B24A",
+   "bottom": "#2A3450",
+   "shoes": "#4A2A1E",
+   "socks": "#2A3450",
+   "sole": "#17110F",
+   "ink": "#17151A",
+   "stripe": "#1F8E82",
+   "paper": "#FFFDF6"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "twill",
+   "inner": "satin",
+   "accent": "satin",
+   "bottom": "wool",
+   "shoes": "leather",
+   "metal": "leather"
+  }
+ },
+ "mei_teen_poor": {
+  "pal": {
+   "top": "#5E6A88",
+   "trim": "#4E5976",
+   "inner": "#C22C3C",
+   "paper": "#DDD8CB",
+   "accent": "#C8505C",
+   "bottom": "#5E6A88",
+   "metal": "#A8A49A",
+   "leather": "#EDE0D4",
+   "extra2": "#C4485A",
+   "extra": "#A08A66",
+   "ink": "#3C4664",
+   "shoes": "#26222A",
+   "sole": "#EDE6D4",
+   "stripe": "#D4263C",
+   "socks": "#8E95A6"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "knit",
+   "inner": "knit",
+   "bottom": "twill",
+   "ink": "twill",
+   "leather": "print",
+   "stripe": "knit",
+   "shoes": "wool"
+  }
+ },
+ "qing_teen_poor": {
+  "pal": {
+   "top": "#5E6A88",
+   "trim": "#4E5976",
+   "inner": "#EFE9DC",
+   "paper": "#DDD8CB",
+   "accent": "#4E9C8E",
+   "bottom": "#5E6A88",
+   "metal": "#A8A49A",
+   "leather": "#3E5272",
+   "extra": "#A08A66",
+   "ink": "#3C4664",
+   "shoes": "#66704A",
+   "sole": "#D8D2BE",
+   "stripe": "#4F5838",
+   "socks": "#8E95A6"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "knit",
+   "bottom": "twill",
+   "ink": "twill",
+   "leather": "sashiko",
+   "extra": "sashiko"
+  }
  }
 }

@@ -49,7 +49,10 @@ func _initialize() -> void:
 				_need(Figure.outfit(id, m + "_" + s) == "%s_%s" % [id, m], "%s %s %s 没挑到" % [id, m, s])
 			for s: String in ["summer", "winter"]:
 				_need(Figure.outfit(id, m + "_" + s) == "%s_%s_%s" % [id, m, s], "%s %s %s 没挑到" % [id, m, s])
-	for id: String in ["mei_teen", "qing_teen", "mei_middle", "qing_old"]:
+	for id: String in ["mei_teen", "qing_teen"]:      # 少年只有春秋两季
+		for m: String in ["rich", "poor"]:
+			_need(Figure.outfit(id, m + "_autumn") == "%s_%s" % [id, m], "%s %s 没挑到" % [id, m])
+	for id: String in ["mei_middle", "qing_old"]:
 		for s: String in ["spring", "summer", "autumn", "winter"]:
 			for m: String in ["rich", "poor"]:
 				var one := Figure.outfit(id, m + "_" + s)

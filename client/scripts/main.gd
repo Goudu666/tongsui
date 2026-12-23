@@ -1515,7 +1515,7 @@ func _refresh_partner() -> void:
 		if said != "":
 			var card := hud.them_rect()
 			# 相机、菜单和打招呼都在牌子下沿，纸条再让一行
-			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0
+			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0 + (KnockUi.HANDLE.y + 8.0 if knocks.handle.visible else 0.0)  # 「敲三下」那颗按钮底下
 			if gestures.tray.visible:
 				top += gestures.tray.get_rect().end.y - SystemMenu.BUTTON_SIZE.y
 			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)

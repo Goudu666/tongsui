@@ -24,6 +24,7 @@ var _quiet := 0.0        ## 上一下过去多久了
 var _n := {"qing": 0, "mei": 0}
 var _hit := {"qing": -9.0, "mei": -9.0}
 var _out := -1.0
+var _first := ""         ## 谁先敲的
 
 
 func _init(p_me: String, p_them: String, p_gaps: Array) -> void:
@@ -37,6 +38,8 @@ func _init(p_me: String, p_them: String, p_gaps: Array) -> void:
 
 
 func beat(role: String, i: int) -> void:
+	if _first == "":
+		_first = role
 	_n[role] = i + 1
 	_hit[role] = _t
 	_quiet = 0.0
@@ -78,7 +81,9 @@ func _process(delta: float) -> void:
 
 func words() -> String:
 	if int(_n[Mark.other(me)]) >= 3:
-		return "%s也敲了三下。" % them if int(_n[me]) >= 3 else "%s敲了三下。" % them
+		if int(_n[me]) < 3:
+			return "%s敲了三下。" % them
+		return "你也敲了三下。" if _first == Mark.other(me) else "%s也敲了三下。" % them
 	return "关了灯。敲三下，那边就知道你还没睡。" if int(_n[me]) == 0 else ""
 
 

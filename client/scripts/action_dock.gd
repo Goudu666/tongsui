@@ -130,6 +130,7 @@ func show_spot_action() -> void:
 	var mine: Dictionary = m._dict(m._dict(m.last_world.get("actors")).get(m.my_role))
 	var left := time_left(mine)
 	var plain := not bool(act.get("sleep", false)) and not bool(act.get("duty", false)) and not bool(act.get("quick", false))
+	var idle := false  # 摆着，这会儿做了也没用：灰的
 	if bool(act.get("sleep", false)):
 		# 一睁眼就站在床边：大按钮写着「睡觉」，头一回玩的人一按，这一天就没了。天还亮着就说清楚，按两下才睡
 		cost.append("睡到明天" if m.world.slot >= SLEEP_EARLY_BEFORE else ("再按一下，今天就过完了" if _sleep_armed() else "天还亮着，今天就过完了"))
@@ -153,7 +154,11 @@ func show_spot_action() -> void:
 	elif act.has("puppet"):
 		cost.push_front(str(act.puppet.hint))
 	if str(act.get("id", "")) == "letter":
-		cost.append("明天早上到 TA 手里")
+		if _apart():
+			cost.append("明天早上到 TA 手里")
+		else:  # 服务器不收（world.ts：两个人在同一片）。照样写「明天到」、按了才说不行，人会一直按
+			cost = ["TA 就在跟前，用不着写信"]
+			idle = true
 	# TA 这一段也在这儿做同一件事：现在去做就是搭伴，两个人都长得快
 	if m.world.partner_doing(spot, act) or _partner_did_here(spot, act):
 		cost.append("和 TA 搭伴")
@@ -164,12 +169,14 @@ func show_spot_action() -> void:
 	m.action_btn.set_meta("first", str(m.world.head_of(spot).get("id", "")))
 	if bool(act.get("_late", false)):
 		cost = [ActionText.late_text(act)]
+		idle = false
 	var spent := plain and not mine.is_empty() and left <= 0.0
 	if spent:
 		cost = ["这一段的时间用完了" if float(mine.get("sp", 0)) > 0.0 else "路上把这一段花掉了"]
 	if not spent and act.has("puppet") and left < float(act.minutes) and not bool(act.get("_late", false)):
 		spent = true
 		cost = ["时间不够，下一段再来"]
+	spent = spent or idle
 	if m.offline_preview:
 		cost = ["回标题，开始一生后能做"]
 	set_action("act", str(act.get("label", "")), ActionText.fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), m.offline_preview or spent or bool(act.get("_late", false)),
@@ -183,6 +190,18 @@ func show_spot_action() -> void:
 		m.fill_btn.set_meta("act", str(act.get("id", "")))
 		m.fill_btn.set_meta("first", str(m.action_btn.get_meta("first", "")))
 		m.fill_btn.visible = not bool(act.get("_late", false))
+
+
+## 两个人是不是分在两片（一个在外地、一个在河畔里）：看各自今晚回哪张床，和服务器 post.ts 的 postApart 一样
+func _apart() -> bool:
+	var far := []
+	for role in [m.my_role, m._other()]:
+		var bed := str(m._dict(m._dict(m.last_world.get("tracks")).get(role)).get("bed", ""))
+		for sp in m.content.get("map", {}).get("spots", []):
+			if str(sp.get("id", "")) == bed:
+				far.append(m.world.scenes.get(str(sp.get("scene", "")), {}).get("far", false) == true)
+				break
+	return far.size() < 2 or far[0] != far[1]  # 旧服务器不发 bed：说不准，照旧让他按
 
 
 ## 行动按钮底下那行小字能摆多宽（按钮宽 − 左边的留白 − 右边的圆钮）

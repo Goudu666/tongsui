@@ -92,6 +92,13 @@ func _run() -> void:
 	world(null)
 	check(main.waits.slot_tail() == "", "不等了就不写")
 
+	# 写信：两个人今晚回的床在同一片，按钮灰着说清楚；分在两片才写得了
+	for pair in [["rent_bed", true], ["door_qing", false]]:
+		main.last_world["tracks"] = {"qing": {"bed": pair[0]}, "mei": {"bed": "door_mei"}}
+		check(main.dock._apart() == pair[1], "床在 %s：%s写信" % [pair[0], "该" if pair[1] else "用不着"])
+	main.last_world.erase("tracks")
+	check(main.dock._apart(), "旧服务器不发 bed：照旧让按")
+
 	# 你不在的时候：先说过了什么，再问欠着的
 	var gate: Dictionary = {}
 	for e in main.content.events:

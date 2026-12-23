@@ -181,7 +181,7 @@ func _process(delta: float) -> void:
 
 # ---------- 自己翻页 ----------
 
-## 正开着的这张卡能不能自己翻：收工页（来信的那天不翻，信要慢慢看）、平常事的结果。关口揭晓、心愿、习惯不翻
+## 正开着的这张卡能不能自己翻：收工页（来信的那天不翻，信要慢慢看）、平常事和两个人那些事的结果。关口揭晓、心愿、习惯不翻
 func _turns() -> bool:
 	return bool(_view.get("on", false)) and m.modal.visible and bool(m.modal.get_meta("turns", false)) and not after_on()
 

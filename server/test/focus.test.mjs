@@ -245,7 +245,7 @@ function pair(age = 8) {
   for (let i = 0; i < 12 * TICK; i++) r.loop();
   r.loop([r.msg(me, OP.ROLL, { confirm: true })]);
   assert.equal(r.life().phase, "life");
-  const theirs = r.state.record.solo, mine = G("lifeOther")(theirs);
+  const theirs = r.state.record.solo;
   const life = r.life();
   life.turn = turnAtAge(8);
   G("worldStartDay")(life, C);

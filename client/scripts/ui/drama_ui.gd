@@ -289,6 +289,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0, size.y - bar, size.x, bar), P.INK)
 	var line: Dictionary = _lines[_i]
 	var text := str(line.get("t", ""))
+	if not line.has("v"):
+		_draw_shade(bar)
 	if line.has("v"):
 		_draw_paper(text, str(line.v))
 		return
@@ -297,6 +299,17 @@ func _draw() -> void:
 		var k := clampf(_t / 0.25, 0.0, 1.0)
 		_draw_line(str(_lines[_i - 1].get("t", "")), y - lerpf(0.0, 78.0, k), int(lerpf(FS_LINE, FS_LAST, k)), lerpf(1.0, 0.42, k), 999.0)
 	_draw_line(text, y + _kick(), FS_LINE, 1.0, (_t - (0.35 if _i == 0 else 0.0)) * CPS)
+
+
+## 字底下那层影子，压在人像前头：衣裳是浅色的，白字也看得清
+func _draw_shade(bar: float) -> void:
+	var low := size.y - bar
+	var high := low - 250.0
+	var mid := low - 130.0
+	var none := Color(P.INK, 0.0)
+	var deep := Color(P.INK, 0.8 * shut())
+	draw_polygon(PackedVector2Array([Vector2(0, high), Vector2(size.x, high), Vector2(size.x, mid), Vector2(0, mid)]), PackedColorArray([none, none, deep, deep]))
+	draw_rect(Rect2(0, mid, size.x, low - mid), deep)
 
 
 ## 一行居中的字，从左往右一个一个显出来。shown 是出到第几个字

@@ -113,6 +113,7 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 		_pose = pose if pose in POSES else "idle"
 		_angle = deg_to_rad({"idle": 28, "still": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
 		_person.calm = _pose == "still"  # 和平常站着一样，只是脸上不带笑
+		_person.posed = _close
 		_person.walking = _pose == "walk"
 		_person.phase = 0.15
 		_person.emote = _pose if _pose in ["wave", "shy", "joy", "sad"] else ""

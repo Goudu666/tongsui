@@ -29,6 +29,7 @@ const AGAIN := 31      ## c→s {yes}  一世走完以后点「再来一世」�
 const TANDEM := 32     ## c→s {grip: 0|1|null} 攥住一头 / 松手，{tap: true, t} 点一下（t 是估的房间时刻，秒）；s→c {role, grip} | {role, tap, round} | {miss, round} | {bump, grip}（要两个人同时动手的事，duet/tandem_ui.gd）
 const EMOTE := 33      ## c→s {kind}，s→c {role, kind, map, x, tick} 街上打招呼
 const PROMISE := 34    ## c→s {id}  伸手拉钩：id 是伸哪一个，null 是把手收回去。WORLD 带着 promise 的服务器才认（旧服务器不发那一栏，就不摆钩）
+const PHOTO := 36      ## c→s {ask 姿势} | {yes} | {film 底片}，s→c {by, film} 合影：两个人都点头才摆，底片到了各洗一张。WORLD 带着 photo 的服务器才认
 const HABIT := 35      ## c→s {id}  过了一道坎，挑一个习惯（只认摆着的那三个）。WORLD 带着 habits 的服务器才认
 const FOCUS := 40      ## c→s {id} 定心思 | {on} 日子自己过 / 自己来 | {mine} 这一段归我 / 接着照过 | {join} 岔口上过去找 TA | {hold} 正看着卡，先别走。WORLD 带着 focus 的服务器才认
 ## 从这个协议版本起才有传承（老物件、再来一世）。服务器或对门的安装包比它旧，就不给「再来一世」的按钮

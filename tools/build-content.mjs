@@ -2079,7 +2079,7 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
 }
 
 // ---------- 一个人过时对门的那个人（pal.yaml，规则在 server/src/pal.ts，说明见 docs/PAL.md） ----------
-const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "half", "sleep", "vow_ask", "vow_yes", "vow_other"];
+const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "half", "sleep", "vow_ask", "vow_yes", "vow_other", "photo_yes"];
 const PAL_WITH_ACT = ["invite", "invite_wish", "invite_yours", "again"];
 const palRaw = load("pal.yaml") ?? {};
 checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "vow", "lines"]);

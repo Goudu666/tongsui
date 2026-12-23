@@ -49,6 +49,8 @@ var pose := 0
 var minute := 600.0
 var weather := ""
 var thirds := false
+var duo: Node                  ## 合影那一头（photo_call.gd）：该不该先叫一声、应了没有
+var _want := 0                 ## 叫了 TA、等着点头的那个姿势
 var _n := 0                    ## 摆过几回姿势
 var _turn := {"qing": 0, "mei": 0}
 var _ui: Control
@@ -74,6 +76,7 @@ var _ease: Tween              ## 镜头自己挪过去的那一下；手一碰�
 func _init(p_main: Node) -> void:
 	main = p_main
 	stage = main.world.stage3d
+	duo = main.photo_call
 
 
 func _ready() -> void:
@@ -138,6 +141,8 @@ func _ready() -> void:
 	_curtain.mouse_filter = MOUSE_FILTER_IGNORE
 	_curtain.hide()
 	add_child(_curtain)
+	duo.answered.connect(_on_answer)
+	duo.over.connect(_on_over)
 	resized.connect(_layout)
 	_layout()
 	var here := _here()
@@ -151,6 +156,9 @@ func _ready() -> void:
 ## 全还回去：镜头、姿势、钟点、天气、2D 那一层
 func shut() -> void:
 	set_process(false)
+	duo.answered.disconnect(_on_answer)
+	duo.over.disconnect(_on_over)
+	duo.leave()
 	stage.pose = {}
 	stage.hush = false
 	if is_instance_valid(rig):
@@ -287,7 +295,7 @@ func take(v: Dictionary, keep := false) -> void:
 	weather = v.w if (v.w != "snow" or stage.season == "winter") and (v.w != "rain" or stage.season != "winter") else ""
 	_air()
 	if can_pose(int(v.pose), Lab.who(w)):
-		strike(int(v.pose))
+		pick(int(v.pose))
 	_turn = {"qing": int(v.turn[0]), "mei": int(v.turn[1])}
 	frame_at(v, false)
 	rig.look = int(v.k)
@@ -367,8 +375,8 @@ func _pose_page() -> void:
 	for i in POSES.size():
 		if not can_pose(i, who):
 			continue
-		var c := Bits.Chip.new(POSES[i].name, strike.bind(i))
-		c.on = pose == i
+		var c := Bits.Chip.new(POSES[i].name, pick.bind(i))
+		c.on = (_want if duo.waiting() else pose) == i
 		chips.append(c)
 	_row(chips)
 	var p: Dictionary = POSES[pose]
@@ -398,6 +406,37 @@ func can_pose(i: int, who: Array) -> bool:
 	if not p.has("duet"):
 		return true
 	return who.size() == 2 and who[0].stage == who[1].stage and absf(who[0].position.x - who[1].position.x) < 4.8 and (p.has("any") or who[0].stage in Duo.SHOW[p.duet].at)
+
+
+## 点了一个姿势。对门是个在场的人，先叫一声，TA 点头了才摆；站好了以后随便换
+func pick(i: int) -> void:
+	if i > 0 and duo.should_ask():
+		_want = i
+		if not duo.waiting() or int(duo.now.get("pose", 0)) != i:
+			duo.ask(i)
+		hint("叫%s了，等 TA 点头" % duo.their_name())
+		fill()
+		return
+	if duo.together() and duo.mine():
+		duo.ask(i)
+	strike(i)
+
+
+func _on_answer(yes: bool) -> void:
+	if yes:
+		main.juice.cue("stamp", -8)
+		hint("%s站过来了" % duo.their_name())
+		var i := _want if can_pose(_want, Lab.who(main.world)) else 0
+		strike(i)
+	else:
+		hint("%s这会儿不方便，先拍自己的" % duo.their_name())
+		fill()
+	_want = 0
+
+
+func _on_over() -> void:
+	hint("%s走开了" % duo.their_name())
+	strike(0)
 
 
 func strike(i: int) -> void:
@@ -628,7 +667,7 @@ func _tap(at: Vector2) -> void:
 func _process(delta: float) -> void:
 	var look := {}
 	for r: String in _turn:
-		look[r] = deg_to_rad([rig.yaw, rig.yaw + (70.0 if r == _left() else -70.0), rig.yaw + 180.0][_turn[r]])
+		look[r] = Lab.facing(_turn[r], rig.yaw, r == _left())
 	stage.pose.turn = look
 	if rig.subjects.any(func(x: Variant) -> bool: return not is_instance_valid(x)):
 		rig.subjects = Lab.who(main.world)
@@ -640,10 +679,7 @@ func _process(delta: float) -> void:
 
 ## 站在画面左边的是谁：侧过去的时候朝着对方
 func _left() -> String:
-	var w: Array = Lab.who(main.world)
-	if w.size() < 2:
-		return "qing"
-	return w[0].role if w[0].position.x < w[1].position.x else w[1].role
+	return Lab.left_of(Lab.who(main.world))
 
 
 # ---------------------------------------------------------------- 快门 ----
@@ -667,7 +703,7 @@ func film() -> Dictionary:
 	var spots := []
 	for f: Node3D in Lab.who(w):
 		spots.append([f.role, snappedf(w.actors[f.role].position.x, 1.0)])
-	return {"v": 1, "map": str(w.scene.id), "y": w.me().position.y, "m": roundf(minute), "w": weather, "se": stage.season, "st": str(w.me().stage), "who": spots, "pose": pose, "t": snappedf(float(stage.pose.get("t", 0.0)), 0.01), "turn": [_turn.qing, _turn.mei], "fr": rig.frame()}
+	return {"v": 1, "map": str(w.scene.id), "y": w.me().position.y, "m": roundf(minute), "w": weather, "se": stage.season, "st": str(w.me().stage), "who": spots, "pose": pose, "t": snappedf(float(stage.pose.get("t", 0.0)), 0.01), "turn": [_turn.qing, _turn.mei], "h": int(stage.hush), "on": rig.subjects.filter(is_instance_valid).map(func(x: Node3D) -> String: return x.role), "fr": rig.frame()}
 
 
 ## 相框里拍到了谁（名字先青后梅）、左右是不是反着的

@@ -103545,7 +103545,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "352889081d4a",
+ "version": "e5c12e406ba3",
  "drama": {
   "recall": {
    "letter": {
@@ -145870,6 +145870,11 @@ var CONTENT: Content = {
    "vow_other": [
     "换一个，拉这个行不行？",
     "那个悬。拉这个吧。"
+   ],
+   "photo_yes": [
+    "来，我站这儿行吗？",
+    "等等，我理一下头发。",
+    "拍吧，我不动。"
    ]
   }
  },

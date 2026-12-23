@@ -31,6 +31,7 @@ signal event_started(data: Dictionary)
 signal log_entries(data: Dictionary)
 signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
+signal photo_film(data: Dictionary)      ## 合影：对门按了快门，底片到了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
@@ -773,6 +774,11 @@ func send_habit(habit_id: String) -> void:
 	_send(Op.HABIT, {"id": habit_id})
 
 
+## 合影（服务器 photo.ts）：叫 TA 一起 {ask 姿势}、点头摇头 {yes}、按了快门 {film}
+func send_photo(body: Dictionary) -> void:
+	_send(Op.PHOTO, body)
+
+
 ## 心思（服务器 focus.ts）：定一个 {id}、开关 {on}、这一段归我 {mine}、过去找 TA {join}、先别走 {hold}
 func send_focus(body: Dictionary) -> void:
 	_send(Op.FOCUS, body)
@@ -882,6 +888,8 @@ func _on_message(op: int, text: String) -> void:
 		again_state.emit(data)
 	elif op == Op.EMOTE:
 		emote_received.emit(data)
+	elif op == Op.PHOTO:
+		photo_film.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
 	elif op == Op.ERROR:

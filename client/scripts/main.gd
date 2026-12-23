@@ -12,6 +12,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const PhotoCall := preload("res://scripts/ui/photo_call.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
@@ -70,6 +71,7 @@ var screen: Control      ## 全屏菜单页
 var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
+var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
@@ -187,6 +189,8 @@ func _ready() -> void:
 	sysmenu = SystemMenu.new()
 	sysmenu.main = self
 	add_child(sysmenu)
+	photo_call = PhotoCall.new(self)
+	sysmenu.add_child(photo_call)  # 跟取景框一层：正拿着相机也看得见 TA 在叫
 	_show_title()
 
 
@@ -1063,6 +1067,7 @@ func _make_net() -> void:
 		net.again_state.connect(legacy.on_again)
 		net.tandem_beat.connect(tandem.on_beat)
 		net.emote_received.connect(gestures.receive)
+		net.photo_film.connect(photo_call.on_film)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1296,6 +1301,7 @@ func _leave_world() -> void:
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
+	photo_call.reset()
 	habits.reset()
 	focus.reset()
 	after.reset()
@@ -1609,6 +1615,7 @@ func _on_world_state(data: Dictionary) -> void:
 	tandem.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
+	photo_call.on_world(data)
 	habits.on_world(data)
 	focus.on_world(data)
 	if world != null:

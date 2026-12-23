@@ -307,6 +307,11 @@ func _process(delta: float) -> void:
 		stage, LifeTime.season_of(turn), minute, school_day,
 		sync, modal != null and modal.visible, _weather(world), Era.look_for("", Era.era_of(last, life)))
 
+	# 副歌进来，画面跟着亮一点
+	var stage3d: Variant = world.get("stage3d")
+	if stage3d != null:
+		stage3d.swell = audio.music.swell()
+
 	_watch_acts(delta)
 
 	# 脚步：有 3D 小人就跟着他们的脚；没有就按走了多远数

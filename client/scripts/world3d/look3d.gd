@@ -104,11 +104,11 @@ static func _col(v: Variant) -> Color:
 
 
 ## inside：大半是屋里。光从窗户来，不从屏幕那一角整片染
-static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false, vivid := 1.0, lean := []) -> void:
+static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false, vivid := 1.0, lean := [], lit := 1.0) -> void:
 	var g := at(minute, night, wet)
 	if lean.size() == 2:
 		Mood.grade(g, lean[0], lean[1])
-	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0))
+	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0) * lit)
 	post.set_shader_parameter("glow_col", g[2])
 	post.set_shader_parameter("wash_col", g[3])
 	post.set_shader_parameter("wash", float(g[4]) * (0.55 if inside else 1.0))

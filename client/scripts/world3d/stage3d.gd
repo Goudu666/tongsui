@@ -138,6 +138,8 @@ var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
 ## 这一刻的光（剧情镜头用）：空着就照钟点来。能写的有 key 主光色、sun 太阳往哪走（Vector3）、rim [往哪照, 颜色, 多亮]、
 ## lamp 灯开几成、ratio 光比。写完叫一声 _apply_time()，演完清空再叫一声
 var moment := {}
+var swell := 0.0             ## 副歌涨到几成（audio/main_observer.gd 每帧写）：人的边光、灯晕、霓虹跟着亮一点
+var _swell := 0.0
 var age := ""               ## 几岁了（五个阶段键）。和 look（街上是哪个年代）不是一回事
 var _mood := "child"         ## 这会儿跟着哪首歌的颜色（mood3d.gd）
 var _tone: Dictionary = Mood.tone("child")
@@ -747,7 +749,7 @@ func _apply_time() -> void:
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
 	rim.light_color = edge[1]
-	rim.light_energy = edge[2]
+	rim.light_energy = float(edge[2]) * (1.0 + 0.4 * _swell)
 	sky.set_shader_parameter("zenith", pal[2])
 	sky.set_shader_parameter("mid", pal[3])
 	sky.set_shader_parameter("horizon", pal[4])
@@ -768,6 +770,8 @@ func _apply_time() -> void:
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
+	if set3d != null and "neon_lift" in set3d:
+		set3d.neon_lift = 0.85 + 0.55 * _swell
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 		var clear := (1.0 - overcast) * (1.0 - night)
@@ -775,7 +779,7 @@ func _apply_time() -> void:
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
 	if post != null:
-		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid, [key, shade])
+		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell)
 
 
 func _process(delta: float) -> void:
@@ -791,6 +795,9 @@ func _process(delta: float) -> void:
 	if _tone_t < 1.0:
 		_tone_t = minf(1.0, _tone_t + delta / Mood.FADE)
 		_retone(false)
+		_apply_time()
+	if absf(swell - _swell) > 0.004:   # 副歌进来、出去的那一小节才重算
+		_swell = move_toward(_swell, swell, delta * 1.6)
 		_apply_time()
 	cine.tick(delta, who.heading() if who != null else 0.0)
 	_sync_camera()
@@ -818,6 +825,8 @@ func _apply_lamps() -> void:
 		if night > 0.0:
 			var far := smoothstep(0.3, 1.8, _off_centre(light) - near) if single else smoothstep(3.0, 7.5, absf(light.position.x - cam.position.x))
 			on *= lerpf(1.0, lerpf(1.0, float(_tone.lone), far), night)
+		if light.has_meta("neon"):
+			on *= 1.0 + 0.25 * _swell * float(_tone.neon)
 		if light is OmniLight3D and scene_id in SLANT_SETS:  # 屋里的灯照得到多大一圈：中年的家、租的屋子只照亮跟前
 			var full: float = light.get_meta("range", light.omni_range)
 			light.set_meta("range", full)

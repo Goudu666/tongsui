@@ -50,5 +50,11 @@ func _initialize() -> void:
 	for a: String in Mood.TONES:   # 哪两套之间都走得过去（有的没写天、树叶、水）
 		for b: String in Mood.TONES:
 			Mood.tint(Stage3D.palette_at(600.0, 0.0, 0.0), Mood.mix(Mood.tone(a), Mood.tone(b), 0.4), 0.0, 0.0, 0.0)
+
+	# 副歌：踩着头一拍起，段落里是满的，出去一小节落回去；没有副歌的歌不动
+	var song := {"bpm": 120.0, "beats": 4, "seconds": 40.0, "sections": [{"name": "verse", "bar": 0}, {"name": "chorus", "bar": 8}, {"name": "outro", "bar": 16}]}
+	for at: Array in [[8.0, 0.0], [16.0, 0.0], [17.1, 1.0], [31.0, 1.0], [34.1, 0.0]]:
+		check(is_equal_approx(SongBook.swell(song, at[0]), at[1]), "第 %.1f 秒该是 %.0f，算出来 %.2f" % [at[0], at[1], SongBook.swell(song, at[0])])
+	check(SongBook.swell({"bpm": 96.0, "sections": [{"name": "loop", "bar": 0}]}, 5.0) == 0.0, "没有副歌的歌，画面不该跟着涨")
 	print("ok unit_mood" if fails == 0 else "失败 %d 条" % fails)
 	quit(1 if fails > 0 else 0)

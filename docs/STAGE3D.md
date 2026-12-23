@@ -51,6 +51,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 夜里一个画面一盏主灯：离镜头三米以内的灯照旧，七米半以外的剩 `lone` 那么多。中年的家、租的屋子（`pool` 不到 1）只留最近的一盏，圈也小一点。
 - 霓虹（`set3d.tube_light / tube_text / tube_glow / tube_lamp`）只给青年那几年入夜的街，和游戏厅。`tube_lamp` 是把已有的那盏灯换个颜色，不另外加灯。
 - 前景（`set3d.bough`，哪张图放在哪写在 `BOUGHS`）：画面顶上探进来一枝暗的，头顶外头还有一棵只投影子的。别的脚本接管镜头时自动收起，树影留着。
+- 副歌进来（`stage3d.swell`，`audio/main_observer.gd` 每帧写）：人的边光、灯晕、霓虹亮一点，踩着头一拍起，半小节涨满，出了副歌一小节落回去。只听歌单里写好的段落，不看音量。
 - 新写一首地方的歌：歌单里写 `place`，这里 `PLACES` 加一行、`TONES` 配一套。
 
 ### 成片（`post3d.gdshader` + `look3d.gd`）

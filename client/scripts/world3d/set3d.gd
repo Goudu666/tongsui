@@ -830,6 +830,7 @@ func gable_roof(x0: float, x1: float, y: float, z0: float, z1: float, rise: floa
 ## 斜着穿过来的光柱：一头在 a（窗口、门洞），一头在 b（光落下的地方），宽 w 米。早晚有光的时候才亮（stage3d 每次改钟点叫 set_beams）
 const BEAM := preload("res://shaders/3d/beam.gdshader")
 var _tube_lights: Array = []   ## 霓虹灯管和字
+var neon_lift := 1.0       ## 副歌来了霓虹的晕涨一点（stage3d.swell）
 var _tubes_on := 0.0       ## 霓虹开几成
 var _beams: Array = []   ## [材质, 什么时候亮]："day" 白天的窗光 / "dusk" 傍晚的落日 / "lamp" 夜里的灯
 
@@ -875,7 +876,7 @@ func lamp_share(at: Vector3) -> float:
 ## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成
 func set_beams(sun: Color, day: float, dusk: float, lamp: float) -> void:
 	for b: Array in _beams:
-		var k: float = {"day": day, "dusk": dusk, "lamp": lamp, "neon": lamp * _tubes_on}[b[1]]
+		var k: float = {"day": day, "dusk": dusk, "lamp": lamp, "neon": lamp * _tubes_on * neon_lift}[b[1]]
 		if b[1] != "neon":  # 霓虹自己的颜色，定下来就不变
 			(b[0] as ShaderMaterial).set_shader_parameter("col", Color("#ffb469") if b[1] == "lamp" else sun)
 		(b[0] as ShaderMaterial).set_shader_parameter("on", k)

@@ -42,6 +42,7 @@ func _world(extra: Dictionary) -> void:
 
 
 func _run() -> void:
+	load("res://scripts/world3d/stage3d.gd").set_mode("on", false)  # 出图机器慢，别让它自己退回平面画
 	change_scene_to_file("res://scenes/main.tscn")
 	await _wait(1.5)
 	main = current_scene
@@ -65,7 +66,7 @@ func _run() -> void:
 		"duet": {"keep": 8, "epitaph": [], "owed": {"mei": [], "qing": [day.call(2).merged({"eventId": kite.id, "shadow": "wait", "partner": "climb", "outcome": "miss"})]}}}
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 	main._grow_up(main.LifeTime.at(now))
-	await _wait(3.0)
+	await _wait(8.0)
 	main.offline_preview = false
 	main.net = load((get_script() as Script).resource_path.get_base_dir().path_join("fake_net.gd")).new()
 	main.add_child(main.net)

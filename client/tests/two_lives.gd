@@ -252,6 +252,11 @@ func _press(b: Button, why := "") -> void:
 	var c := b.get_global_rect().get_center()
 	var view := Rect2(Vector2.ZERO, m.ui.size)
 	var off := not view.has_point(c)
+	if off and c.x > 0.0 and c.x < view.size.x:
+		var up: Node = b.get_parent()
+		while up != null and not (up is ScrollContainer and up.is_visible_in_tree()):
+			up = up.get_parent()
+		off = up == null  # 滚动页上往下翻就到（结局页的「再来一世」）
 	_say("press", {"text": _face(b), "off": off, "why": why, "page": m._page_id})
 	if off:
 		_log("按钮在屏幕外头：%s %s" % [_face(b), c])

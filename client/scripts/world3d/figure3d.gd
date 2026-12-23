@@ -8,6 +8,7 @@ extends "res://scripts/world3d/motion3d.gd"
 ## 画风见 docs/ART_DIRECTION.md。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Pack := preload("res://scripts/world3d/person_pack.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
@@ -19,6 +20,9 @@ static var dir_path := "res://art3d/figures/"
 ## 换回原来那套看：启动时带 -- --figures=old，或者项目设置 tongsui/figures/humans=false。导出的包里只带新的。
 static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and bool(ProjectSettings.get_setting("tongsui/figures/humans", true))
 const HUMANS := "res://art3d/humans/"
+var sharp := false             ## 身上这会儿是不是近看的那份网格
+var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头）
+var _worn := {}                ## 网格名 -> 身上的 MeshInstance3D
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
 var wearing := ""  ## 身上这一身的名字，见 outfit()
 static var _outfits := {}  ## 名字 → {name, cloth, parts}：这个人身上现在这一身（_dressed）
@@ -79,6 +83,9 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	if bool(model.meta.get("human", false)):
 		wearing = outfit(id, str(look.get("season", "")))
 		model = _dressed(model, id, wearing)
+	_packs = model.get("packs", {})
+	_worn = {}
+	sharp = false
 	_twist = {}
 	_fit = {}
 	_upright = null
@@ -126,12 +133,13 @@ static func _model(id: String) -> Dictionary:
 	var m := {"meta": meta, "tails": {}}
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		var key := _own_name(str(mi.name), [])
+		var mesh := _mesh_of(mi, key, m)
 		if key.begins_with("tail"):
-			m.tails[key] = mi.mesh
+			m.tails[key] = mesh
 		else:
-			m[key] = mi.mesh
+			m[key] = mesh
 		if bool(meta.get("human", false)) and mi.skin != null:
-			m.parts = m.get("parts", []) + [[key, mi.mesh, _plain_skin(mi.skin, meta.joints)]]
+			m.parts = m.get("parts", []) + [[key, mesh, _plain_skin(mi.skin, meta.joints)]]
 		if key == "body" or (key == "skin" and bool(meta.get("human", false))):
 			m.skin = mi.skin
 			var names := []
@@ -143,9 +151,13 @@ static func _model(id: String) -> Dictionary:
 		for k: String in ["skin", "normal", "mask", "iris", "ink"]:
 			m["tex_" + k] = _picture(home.path_join("%s_%s" % [id, k]), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
-		var wear := _wear_of(home, id, from_res, meta.joints)
+		var wear := _wear_of(home, id, from_res, meta.joints, m)
 		m.hair = wear.hair
-		_outfits[home + id] = _fitted(m, home, id, wear)
+		var packs := {}                                # 衣服的包跟着衣服走，换季一起让出来
+		if m.get("packs", {}).has("cloth"):
+			packs.cloth = m.packs.cloth
+			m.packs.erase("cloth")
+		_outfits[home + id] = _fitted(m, home, id, wear, packs)
 		scene.free()
 		_models[home + id] = m
 		return m
@@ -171,31 +183,77 @@ static func outfit(id: String, season: String) -> String:
 static func _dressed(body: Dictionary, id: String, one: String) -> Dictionary:
 	var home: String = HUMANS if dir_path.begins_with("res://") else dir_path
 	if _outfits.get(home + id, {}).get("name", "") != one:
-		_outfits[home + id] = _fitted(body, home, one, _wear_of(home, one, home.begins_with("res://"), body.meta.joints))
+		var packs := {}
+		_outfits[home + id] = _fitted(body, home, one, _wear_of(home, one, home.begins_with("res://"), body.meta.joints, {"packs": packs}), packs)
 	var worn: Dictionary = _outfits[home + id]
 	var m := body.duplicate()
 	m.cloth = worn.cloth
 	m.parts = worn.parts
+	m.packs = (body.get("packs", {}) as Dictionary).merged(worn.packs, true)
 	return m
 
 
-static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionary) -> Dictionary:
+static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionary, packs := {}) -> Dictionary:
 	if wear.cloth.is_empty():
-		return {"name": one, "cloth": {}, "parts": body.parts}
+		return {"name": one, "cloth": {}, "parts": body.parts, "packs": packs}
 	var parts := []
-	var hide := home.path_join(one + "_hide.json")
+	var path := home.path_join(one + "_hide.json")
+	var hide: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	for q: Array in body.parts:
-		parts.append([q[0], _cut(q[1], JSON.parse_string(FileAccess.get_file_as_string(hide))), q[2]] if q[0] == "skin" and FileAccess.file_exists(hide) else q)
+		if q[0] == "skin" and hide != null:
+			q = [q[0], _cut(q[1], hide), q[2]]
+			if body.get("packs", {}).has("skin"):
+				packs.skin = (body.packs.skin as Dictionary).duplicate()
+				packs.skin.erase("near_mesh")
+				packs.skin.hide = hide
+		parts.append(q)
 	parts.append(["cloth", wear.cloth.mesh, wear.cloth.skin])
 	if wear.has("bare"):
 		parts.append(["bare", wear.bare[0], wear.bare[1]])
-	return {"name": one, "cloth": wear.cloth, "parts": parts}
+	return {"name": one, "cloth": wear.cloth, "parts": parts, "packs": packs}
+
+
+## 这一块的网格。导入时打过包的（import/person.gd）先摊开台上用的那份，近看的那份记在 model.packs 里，用到再摊（sharpen）
+static func _mesh_of(mi: MeshInstance3D, key: String, model: Dictionary) -> Mesh:
+	if not mi.has_meta(Pack.KEY):
+		return mi.mesh
+	var pack: Dictionary = mi.get_meta(Pack.KEY)
+	if pack.has("near") and pack.has("far"):
+		model.packs = model.get("packs", {})
+		model.packs[key] = pack
+	return Pack.open(pack, "far")
+
+
+## 裙子多长，不是裙子就是 0
+static func _skirt(mi: MeshInstance3D) -> float:
+	if mi.has_meta(Pack.KEY):
+		return float((mi.get_meta(Pack.KEY) as Dictionary).get("skirt", 0.0))
+	return Hem.skirt_length(mi.mesh) if Hem.is_skirt(mi.mesh) else 0.0
+
+
+## 近看（拍照、相册、定妆）换成一个点不少的网格，回到台上再换回来。两份的形态键、骨头都一样，姿势接得上
+func sharpen(on: bool) -> void:
+	if on == sharp or _packs.is_empty():
+		return
+	sharp = on
+	for key: String in _packs:
+		var pack: Dictionary = _packs[key]
+		if on and not pack.has("near_mesh"):
+			pack.near_mesh = Pack.open(pack, "near")
+			if pack.has("hide"):
+				pack.near_mesh = _cut(pack.near_mesh, pack.hide)
+		for mi: MeshInstance3D in _worn.get(key, []):
+			if not mi.has_meta("far_mesh"):
+				mi.set_meta("far_mesh", mi.mesh)
+			mi.mesh = pack.near_mesh if on else mi.get_meta("far_mesh")
+	if muscles != null:
+		muscles.rewrite()
 
 
 ## 新底模的头发和衣服另有一个文件（<名字>_wear.glb，两块网格 hair、cloth），颜色料子在 wear.json。
 ## 头发不蒙皮，以头骨为原点直接挂在头上：蒙了皮 Godot 的兼容渲染器会把切线弄丢，顺着发丝走的高光就没了。
 ## 衣服蒙在同名的骨架上。bare 是季节衣服多露出来的那几块皮。返回 {hair: {...}, cloth: {...}, bare: [网格, 蒙皮]}，没有的那样是空的
-static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionary) -> Dictionary:
+static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionary, model: Dictionary) -> Dictionary:
 	var out := {"hair": {}, "cloth": {}}
 	var path := home.path_join(id + "_wear.glb")
 	var scene: Node = null
@@ -213,12 +271,12 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		match _own_name(str(mi.name), []):
 			"hair":
-				out.hair = {"mesh": mi.mesh, "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
+				out.hair = {"mesh": _mesh_of(mi, "hair", model), "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
-				out.cloth = {"mesh": mi.mesh, "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave,
+				out.cloth = {"mesh": _mesh_of(mi, "cloth", model), "skirt": _skirt(mi), "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave,
 					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
 			"bare":
-				out.bare = [mi.mesh, _skin_by_name(mi.skin, sk, joints)]
+				out.bare = [_mesh_of(mi, "bare", model), _skin_by_name(mi.skin, sk, joints)]
 	scene.free()
 	return out
 
@@ -234,17 +292,34 @@ static func _skin_by_name(skin: Skin, sk: Skeleton3D, joints: Dictionary) -> Ski
 	return out
 
 
-## 衣服盖住的皮肤去掉：又省又不会从布里戳出来。list 是三角的号
-static func _cut(mesh: Mesh, list: Array) -> Mesh:
-	var gone := {}
-	for i: float in list:
-		gone[int(i)] = true
+## 衣服盖住的皮肤去掉：又省又不会从布里戳出来。平常那身的 hide 是三角的号；季节衣服的记的是点的位置（1/32768 米一格，
+## in 整个埋在衣服里的，rim 边上一圈的），这样台上那份减过面的皮也对得上：三个点都在里头、又不全是边上的，这个三角就去掉
+static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
 	var a := mesh.surface_get_arrays(0)
 	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var keep := PackedInt32Array()
-	for t in idx.size() / 3:
-		if not gone.has(t):
-			keep.append_array([idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]])
+	if hide is Dictionary:
+		var at := {}
+		for k: String in ["in", "rim"]:
+			var row: Array = hide[k]
+			for i in range(0, row.size(), 3):
+				at[Vector3i(int(row[i]), int(row[i + 1]), int(row[i + 2]))] = 2 if k == "in" else 1
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var deep := PackedByteArray()
+		deep.resize(v.size())
+		for i in v.size():
+			deep[i] = at.get(Vector3i((v[i] * 32768.0).round()), 0)
+		for t in range(0, idx.size(), 3):
+			var d := [deep[idx[t]], deep[idx[t + 1]], deep[idx[t + 2]]]
+			if d.min() == 0 or d.max() == 1:
+				keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	else:
+		var gone := {}
+		for i: float in hide:
+			gone[int(i)] = true
+		for t in idx.size() / 3:
+			if not gone.has(t):
+				keep.append_array([idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]])
 	a[Mesh.ARRAY_INDEX] = keep
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
@@ -319,16 +394,18 @@ func _assemble_human(m: Dictionary) -> void:
 		mi.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.6, 1.8))
 		if not str(q[0]) in ["head", "skin", "bare", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
+			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
+		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):
 		_wear_hair(m.hair)
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth
-		for q: Array in m.parts:
-			if str(q[0]) == "cloth" and Hem.is_skirt(q[1]):
-				hem.thick = float(_spec.leg_r) + 0.004
-				hem.long = Hem.skirt_length(q[1])
+		if float(m.cloth.skirt) > 0.0:
+			hem.thick = float(_spec.leg_r) + 0.004
+			hem.long = float(m.cloth.skirt)
 
 
 func _wear_hair(h: Dictionary) -> void:
@@ -348,6 +425,7 @@ func _wear_hair(h: Dictionary) -> void:
 	mi.material_override = solid
 	mi.basis = (_twist.head as Basis).inverse()       # 关节是掰直的，头发按网格的朝向长
 	mi.extra_cull_margin = 0.4
+	_worn["hair"] = [mi]
 	(j.head as Node3D).add_child(mi)
 	hair = Hair.new()
 	hair.mats = [solid, soft]

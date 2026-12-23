@@ -34,6 +34,10 @@ func _mesh(f: Node3D, part: String) -> MeshInstance3D:
 	return null
 
 
+func _faces(f: Node3D, part: String) -> int:
+	return (_mesh(f, part).mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+
+
 func _initialize() -> void:
 	var tones: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Figure.HUMANS + "wear.json"))
 	for one: String in MUST:
@@ -59,6 +63,17 @@ func _initialize() -> void:
 		_need(cloth != null and cloth.mesh != _mesh(_build(id, ""), "cloth").mesh, "%s 和平常那身是同一块布" % one)
 		_need((cloth.material_override as ShaderMaterial).get_shader_parameter("baked") != null, "%s 没有贴图" % one)
 		_need(_mesh(f, "hair") != null and _mesh(f, "head") != null, "%s 换了衣服丢了头" % one)
+		# 多盖住的皮真的去掉了：台上那份、近看那份都是（两份的三角号不一样，按点的位置认）
+		if FileAccess.file_exists(Figure.HUMANS + one + "_hide.json"):
+			var plain := _build(id, "")
+			for near: bool in [false, true]:
+				f.sharpen(near)
+				plain.sharpen(near)
+				_need(_faces(f, "skin") < _faces(plain, "skin"), "%s 盖住的皮没去掉（近看 %s）" % [one, near])
+		f.sharpen(true)
+		_need(_faces(f, "cloth") > 20000, "%s 近看不是细的那份" % one)
+		f.sharpen(false)
+		_need(_faces(f, "cloth") < 20000, "%s 台上还穿着细的那份" % one)
 		for loop: String in ["", "sit", "read"]:
 			f.loop = loop
 			for i in 12:

@@ -146,6 +146,10 @@ func _build_solo_umbrella() -> void:
 	pass
 
 
+func sharpen(_on: bool) -> void:
+	pass
+
+
 func _build_prop(_kind: String) -> void:
 	pass
 
@@ -689,6 +693,7 @@ func _face(delta: float, p: Dictionary) -> void:
 			if hair != null:
 				hair.detail(px)
 			muscles.fine = px > (90.0 if muscles.fine else 110.0)
+			sharpen(muscles.fine)
 		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
 		for n: String in ["eye_l", "eye_r"]:
 			if j.has(n):

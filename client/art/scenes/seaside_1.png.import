@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/seaside_1.png-7c15db3e2e6d9f8e7c7d97e7a44f9cb
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

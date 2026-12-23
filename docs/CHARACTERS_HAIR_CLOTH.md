@@ -192,7 +192,7 @@ python3 tools/art/figures/dress.py mei_young --base 底模目录 --body 身子�
 - `figure3d.gd` 的 `outfit(名字, 季节)` 说穿哪一身。`_outfits` 一个人只留身上那一身，换季时旧的让出显存。
 - `stage3d.gd` 的 `clothes_season()`：冬天进了楼、医院、出租屋脱大衣，穿春秋那身。换季、换图时 `_redress()` 把衣服不对的人拆掉重搭，都在转场里头。弹窗旁边的人像（`cutin.gd`）跟着穿同一身。
 - 款式在 `tools/art/figures/seasons.py`，颜色、料子在 `looks.py`（`of` 写借谁的身子，`tex` 是进游戏的贴图边长，现在都是 1280）。
-- 一身进安装包约 1.6 MB，十四身 23 MB 上下（网格一半、贴图一半）。
+- 一身进安装包约 1.8 MB，十四身 25 MB（网格过了 `import/person.gd`：近看一份、台上一份）。`_hide.json` 记的是点的位置，不是三角的号：台上那份皮减过面，号对不上。
 
 ```bash
 # 做一身，直接放进 client/art3d/humans（--base 完整的底模，--body 整个身子的 npz，青年不用给）

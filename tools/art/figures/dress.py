@@ -6,7 +6,7 @@
 --keep 不重新落布，沿用上一次落好的，改缝线、改贴图的时候快。衣服蒙皮在同名的骨架上；头发是硬的，挂在 head 骨底下。
 季节衣服（looks.py 里带 of 的，名字是 <人>_<季节>）只出衣服：头、头发、身子还用原来那份。平常那身没盖住、这身盖住的皮写进 _hide.json；
 平常那身盖住、这身露出来的皮（底模进游戏时已经剪掉了）单独一块网格 bare 放在同一个 glb 里。--game 是游戏里那份底模的目录，两边照它对。
-_hide.json 是 skin 网格里被衣服盖住、应该删掉的三角序号。
+_hide.json 是 skin 网格里被衣服盖住、应该删掉的三角序号（季节衣服的是点的位置，见 spots）。
 """
 import argparse
 import json
@@ -276,6 +276,17 @@ def shown(M, G, H, hid):
     return np.nonzero(gone[i] & same)[0], dict(q, t=new.reshape(-1, 3), uv=z, uv2=line)
 
 
+def spots(G, hid):
+    """多盖住的三角换成点的位置（figure3d.gd 的 _cut）：台上那份皮减过面，三角的号对不上，点还是那些点。
+    in 四周全盖住了，rim 在边上；1/32768 米一格，和 import/pack_person.gd 收点的格子一样。"""
+    m = np.zeros(len(G["t"]), bool)
+    m[hid] = True
+    p = np.floor(np.asarray(G["v"], float) * 32768 + .5).astype(int)
+    a, b = ({tuple(x) for x in p[np.unique(G["t"][q])]} for q in (m, ~m))
+    flat = lambda s: [int(x) for q in sorted(s) for x in q]
+    return {"in": flat(a - b), "rim": flat(a & b)} if m.any() else {}
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
@@ -322,12 +333,14 @@ def main():
         parts["cloth"] = m
         hid = cover(pieces, M["skin"], b, look, names)
         if own != who:
-            hid, bare = shown(M["skin"], *(load(os.path.join(o.game, own + ".glb"))[0][k] for k in ("skin", "head")), hid)
+            game = load(os.path.join(o.game, own + ".glb"))[0]
+            hid, bare = shown(M["skin"], game["skin"], game["head"], hid)
             parts.pop("bare", None)
             if bare:
                 parts["bare"] = bare
             print("%s 多盖住 %d 面皮，补上 %d 面" % (who, len(hid), len(bare["t"]) if bare else 0))
-        json.dump([int(x) for x in hid], open(at("_hide.json"), "w"), separators=(",", ":"))
+            hid = spots(game["skin"], hid)
+        json.dump(hid if own != who else [int(x) for x in hid], open(at("_hide.json"), "w"), separators=(",", ":"))
         # 长头发要落在衣服外头：领子、肩膀留一份给梳头的用
         s = [W.shell(p["X"], p["close"]) for p in pieces if p["name"].startswith(("coat", "collar", "sleeve", "shirt", "knit"))]
         parts["over"] = [np.vstack([x[k][::4] for x in s]) for k in (0, 1)]
@@ -357,7 +370,7 @@ def main():
 
 def install(who, own, out, game, tone, side):
     """季节衣服放进游戏：网格、贴图（缩到 side，转 webp）、多盖住的皮，wear.json 里添上颜色。底模和平常那身一个字节都不动。
-    贴图的导入设置照平常那张抄：不是 Basis 的话安装包里不压缩，一张就是五六兆。"""
+    贴图的导入设置照平常那张抄：不是 Basis 的话安装包里不压缩，一张就是五六兆；网格不过 import/person.gd，就没有台上用的省点那份。"""
     import shutil
     from PIL import Image
     shutil.copy(os.path.join(out, who + "_wear.glb"), game)
@@ -369,10 +382,11 @@ def install(who, own, out, game, tone, side):
     im = Image.open(os.path.join(out, who + "_cloth.png"))
     im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])  # 四个通道各管一样，不能按透明度混着缩
     im.save(os.path.join(game, who + "_cloth.webp"), quality=93, method=4, exact=True)
-    t = os.path.join(game, who + "_cloth.webp.import")
-    if not os.path.exists(t):
-        s = open(os.path.join(game, own + "_cloth.webp.import")).read()
-        open(t, "w").write("[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n" + s[s.index("[params]"):])
+    for ext, kind in ("_cloth.webp", 'importer="texture"\ntype="CompressedTexture2D"'), ("_wear.glb", 'importer="scene"\nimporter_version=1\ntype="PackedScene"'):
+        t = os.path.join(game, who + ext + ".import")
+        if not os.path.exists(t):
+            s = open(os.path.join(game, own + ext + ".import")).read()
+            open(t, "w").write("[remap]\n\n" + kind + "\n\n" + s[s.index("[params]"):])
     f = os.path.join(game, "wear.json")
     have = json.load(open(f))
     have[who] = tone

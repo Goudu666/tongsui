@@ -155,7 +155,7 @@ func _build_viewports() -> void:
 	# 3D 的那个挂在糊图下面：子视口先画，糊图这一帧就拿得到新画面（不会拖一帧的影）
 	vp = SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_2X if OS.has_feature("mobile") else Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_2X if phone() else Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.positional_shadow_atlas_size = 1024
 	soft_vp.add_child(vp)
@@ -186,13 +186,17 @@ func _build_viewports() -> void:
 ## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
 ## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
 func _fit() -> void:
-	var phone := OS.has_feature("mobile")
-	_render_scale = (0.8 if phone else 1.0) * (0.75 if light else 1.0)
+	_render_scale = (0.8 if phone() else 1.0) * (0.75 if light else 1.0)
 	vp.mesh_lod_threshold = lod_px()
 
 
+## 是不是照手机的档位画。电脑上加 -- --phone 也算，好在电脑上看手机的画面、量手机的账
+static func phone() -> bool:
+	return OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args()
+
+
 static func lod_px() -> float:
-	return (4.0 if OS.has_feature("mobile") else 2.0) * (1.5 if light else 1.0)
+	return (4.0 if phone() else 2.0) * (1.5 if light else 1.0)
 
 
 func _resize() -> void:
@@ -265,7 +269,7 @@ func _build_world() -> void:
 	_ball.material_override = Kit.mat(Color("#F6F3EC"), 0.35)
 	_ball.visible = false
 	root3d.add_child(_ball)
-	RenderingServer.directional_shadow_atlas_set_size(2048 if OS.has_feature("mobile") else 4096, true)
+	RenderingServer.directional_shadow_atlas_set_size(2048 if phone() else 4096, true)
 
 
 ## 这张图的搭法脚本（set3d.gd 的子类）。读过的记在 _builders 里：图拆掉以后脚本也不放，回来不用再解析一遍

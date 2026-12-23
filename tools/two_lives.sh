@@ -13,7 +13,7 @@ GODOT="${GODOT:-godot}"
 CLIENT="${CLIENT_DIR:-client}"
 OUT="${OUT:-$(mktemp -d /tmp/tongsui-two.XXXX)}"
 mkdir -p "$OUT"
-run="$(date +%s)$RANDOM"
+run="${RUN:-$(date +%s)$RANDOM}"  # 写死 RUN 和 OUT，再带 --resume，就是同两个人接着上回那条线
 code="$OUT/code"
 rm -f "$code"
 
@@ -30,7 +30,7 @@ side() {
     sleep "${AWAY:-20}"
     n=$((n + 1))
     more="--resume"
-    extra="${extra//quit@*([0-9])/}"
+    extra="${extra//quit@+([a-z0-9])/}"
   done
 }
 shopt -s extglob

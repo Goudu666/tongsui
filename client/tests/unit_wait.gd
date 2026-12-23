@@ -86,7 +86,7 @@ func _run() -> void:
 	# 一段日子：按钮底下写着，不再弹提示条
 	main.toast_label.text = ""
 	world({"role": "qing", "sec": 30, "away": false, "slot": true})
-	check(main.toast_label.text == "" and main.waits.slot_mine_text() == "30 秒后影子替你定", "这一段：写在按钮底下")
+	check(main.toast_label.text == "" and main.waits.slot_mine_text() == "TA 在等你 · 30 秒", "这一段：写在按钮底下")
 	world({"role": "mei", "sec": 30, "away": false, "slot": true})
 	check(main.waits.slot_wait_text() == "等 TA 定这一段 · 再等 30 秒" and main.waits.slot_mine_text() == "", "等的那一边也看得见")
 	world(null)

@@ -67,7 +67,7 @@ func slot_wait_text() -> String:
 func slot_mine_text() -> String:
 	var h := hold()
 	if h.get("slot") == true and str(h.get("role", "")) == str(m.my_role) and int(h.get("sec", 99)) <= SAY_AT[0]:
-		return "%s后影子替你定" % span(int(h.sec))
+		return "TA 在等你 · %s" % span(int(h.sec))  # 按钮窄，写不下「影子替你定」
 	return ""
 
 
@@ -183,7 +183,7 @@ static func _row(e: Dictionary, me: String, events: Dictionary, names: Dictionar
 
 func _show(a: Dictionary, rows: Dictionary, asks: int) -> void:
 	var box: VBoxContainer = m.modal_body
-	m._open_modal(m.MODAL_WIDE)
+	m._open_modal(m.MODAL_WIDTH + 120.0)
 	m._keep_result()  # 没关之前新来的事先压着
 	var color := P.role_color(str(m.my_role))
 	Kit.chip(box, "你不在的时候", color)

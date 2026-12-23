@@ -8,7 +8,7 @@ extends Node
 ##   --think=<秒>         每张卡看多久再按（默认 0.4；写 6 差不多是真人）
 ##   --seed=<数>          选什么、往哪儿走
 ##   --again              走完以后两个人都点「再来一世」，重新投胎再停
-##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子：
+##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子（写 @gone 是两个人里走了一个以后）：
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --shots=<目录>       关键的几屏存图（要真渲染器）
@@ -41,8 +41,10 @@ var _state_at := 0.0
 var _spent := {}       ## 各种状态一共多少秒
 var _moved_at := 0.0
 var _progress := ""
+const GONE := 100000  ## 岔子写 @gone：两个人里走了一个以后才出
 var _busy_fault := false
 var _resumed := false
+var _still := false
 var _done := false
 var _tap_at := 0.0
 var _taps := 0
@@ -95,7 +97,7 @@ func _ready() -> void:
 	for f in _arg("faults").split(",", false):
 		var at := f.split("@")
 		var what := at[0].split(":")
-		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": int(at[1])})
+		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1])})
 	m = Main.instantiate()
 	add_child(m)
 	_say("start", {"resume": _has("resume")})
@@ -293,7 +295,14 @@ func _process(delta: float) -> void:
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
 	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig]
-	if now != _progress:
+	if m.after.on:
+		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
+	if m.waits.still() != _still:
+		_still = not _still
+		_say("still", {"on": _still})
+		_log("日子停着，等 TA 回来" if _still else "日子又走了")
+		_shot("still")
+	if now != _progress or _still or _busy_fault:
 		_progress = now
 		_moved_at = _now()
 	elif _now() - _moved_at > STUCK:
@@ -523,14 +532,22 @@ func _do_here() -> void:
 
 # ---------------------------------------------------------------- 出岔子 ----
 
+func _someone_gone() -> bool:
+	var ps: Variant = m.life.get("persons")
+	return ps is Dictionary and (ps.qing.get("alive") == false or ps.mei.get("alive") == false)
+
+
 func _faults() -> void:
 	if _busy_fault or faults.is_empty() or m.world == null:
 		return
 	if _has("resume") and not _resumed:
 		_resumed = true  # 接着上回：上回那个进程里出过的岔子不再出一遍
-		faults = faults.filter(func(x): return int(x.turn) > _turn)
+		faults = faults.filter(func(x): return int(x.turn) > _turn and not (int(x.turn) == GONE and _someone_gone()))
 		return
-	if _turn < int(faults[0].turn):
+	if int(faults[0].turn) == GONE:
+		if not _someone_gone():
+			return
+	elif _turn < int(faults[0].turn):
 		return
 	var f: Dictionary = faults.pop_front()
 	_busy_fault = true

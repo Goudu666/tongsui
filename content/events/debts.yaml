@@ -243,7 +243,7 @@
   where: alley
   when: [ 1080, 1320 ]
   hint: 路灯底下两个马扎，一瓶酒。
-  weight: 60
+  weight: 240
   requires: { minAge: 24, maxAge: 29, flags: [ rx_quota_hid, rx_quota_knew ], notFlags: [ rx_quota_asked, p_estranged, p_married ] }
   title: 那年的头一名
   text: 初二晚上，酒喝到一半，一个忽然问：「那年考头一名的是谁？」炮仗响了一阵，没人答话。
@@ -304,7 +304,7 @@
   where: breakfast
   when: [ 390, 600 ]
   hint: 早点铺里就剩一张空桌。
-  weight: 30
+  weight: 80
   requires: { flags: [ p_estranged, p_fight_quota ], notFlags: [ p_reunited ] }
   title: 一张空桌
   text: 早点铺就剩一张空桌，两头各放下一碗浆子。抬头看了一眼，谁也没端起来走。
@@ -324,7 +324,7 @@
   where: river
   when: [ 1020, 1320 ]
   hint: 柳树底下的石凳上，压着半块砖。
-  weight: 30
+  weight: 45
   requires: { flags: [ p_estranged, p_fight_money ], notFlags: [ p_reunited ] }
   title: 半块砖
   text: 每年腊月二十三，石凳上都有一个信封，拿半块砖压着。今年，撞上了放信封的那只手。
@@ -344,7 +344,7 @@
   where: bridge
   when: [ 1020, 1320 ]
   hint: 铁桥上风大，迎面来了个人。
-  weight: 30
+  weight: 45
   requires: { flags: [ p_estranged, p_fight_words ], notFlags: [ p_reunited ] }
   title: 过去三步
   text: 桥上风大。迎面来的那个人，帽子压得很低。擦着肩走过去三步，两个人的脚步都停了。

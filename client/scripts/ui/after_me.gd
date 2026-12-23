@@ -19,6 +19,7 @@ var on := false          ## 正看着 TA 过
 var _queue: Array = []   ## 排着的几句
 var _line := ""
 var _t := 0.0
+var _paused := false     ## 字幕上正挂着「日子停着」
 var _memory := 0         ## 接下来想起第几段共同回忆
 
 
@@ -34,6 +35,7 @@ func reset() -> void:
 	visible = false
 	_queue.clear()
 	_line = ""
+	_paused = false
 	_t = 0.0
 	_memory = 0
 
@@ -134,6 +136,16 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	# TA 也不在：服务器让日子停着（server/src/wait.ts 的 waitRuns），这句一直挂着，等 TA 回来
+	if m.waits.still():
+		_line = "%s这会儿不在。日子停着，等 TA 回来接着过。" % _their_name()
+		_t = clampf(_t, FADE, HOLD)
+		_paused = true
+		queue_redraw()
+		return
+	if _paused:
+		_paused = false
+		_line = ""
 	if _line == "" or _t > HOLD + FADE:
 		_t = 0.0
 		if _queue.is_empty():

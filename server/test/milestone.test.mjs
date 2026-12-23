@@ -283,7 +283,7 @@ function sleep(s, r) {
     older.world.dutyDone = { qing: true, mei: true };
     assert.notEqual(pick(older, "qing", "school_gate"), "club_math", "小学毕业以后小组就散了");
     // 客户端不知道标记：WORLD 里带一张「我挣来的去处」的单子
-    const view = G("worldView")({ record: { life: s }, moveSeq: {}, tick: 0 });
+    const view = G("worldView")({ record: { life: s }, moveSeq: {}, presences: {}, tick: 0 });
     // 单子里还有家境给的（学琴、帮家里干活，见 test/means.test.mjs），这里只看关口挣来的
     const clubs = (r) => J(view.tracks[r].unlocks).filter((id) => id.startsWith("club_")).sort();
     assert.deepEqual(clubs("qing"), ["club_math", "club_sport"]);

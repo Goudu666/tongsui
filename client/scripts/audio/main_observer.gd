@@ -91,7 +91,8 @@ func _ctl(key: String) -> Control:
 func _on_node_added(n: Node) -> void:
 	if n is LineEdit:
 		n.text_changed.connect(func(_t): audio.cue("type", 0.0, randf_range(0.92, 1.08)))
-	elif n is BaseButton:
+	elif n is BaseButton and not n.has_meta("heard"):  # 挪过窝的按钮（main.gd 的 _pin）会再进一次树，别连两遍
+		n.set_meta("heard", true)
 		n.pressed.connect(_on_pressed.bind(n))
 
 

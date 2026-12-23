@@ -7,6 +7,7 @@ extends SceneTree
 ## 跑：godot --headless --path client -s res://tests/unit_guide.gd
 
 const Guide := preload("res://scripts/ui/guide.gd")
+const WorldView := preload("res://scripts/world/world_view.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 
 var _failed := 0
@@ -49,6 +50,27 @@ func _route(c: Dictionary) -> void:
 	_check(Guide.route(map, home, "building").is_empty(), "人就在楼里：不指路")
 	var to_river := Guide.route(map, home, "river")
 	_check(str(to_river.get("id", "")) == "building.hall_down", "从家里去河边先下楼：%s" % to_river.get("id", "（没找到）"))
+	# 走哪扇门看得见的岁数：别领着孩子去推还不让进的门（12-24，联机走一遍时撞上的）
+	var bad := []
+	for age: int in [5, 8, 14, 22]:
+		var shut := {}
+		for s in map.scenes:
+			if WorldView.too_young(s, age):
+				shut[str(s.id)] = true
+		for sc in map.scenes.filter(func(x): return not shut.has(str(x.id))):
+			for ex in map.exits.filter(func(x): return str(x.to) in ["street", "building", "river"]):
+				var here := Vector2(float(ex.arrive[0]), float(ex.arrive[1]))
+				var way := Guide.route(map, here, str(sc.id), shut)
+				if way.is_empty() or str(way.to) == str(sc.id):
+					continue
+				if shut.has(str(way.to)) and not Guide._route(map, here, str(sc.id), {str(way.to): true}).is_empty():
+					bad.append("%d 岁 %s→%s 走 %s" % [age, ex.to, sc.id, way.id])
+	_check(bad.is_empty(), "路标领去推不让进的门：%s" % [bad.slice(0, 5)])
+	var fork := Vector2(float(down.arrive[0]) + 1500.0, float(down.arrive[1]))
+	for px in range(0, 6000, 200):
+		fork.x = float(px)
+		var w5 := Guide.route(map, fork, "river", {"park": true})
+		_check(str(w5.get("to", "")) != "park", "五岁去海河边，在街上 %d 那儿不往公园领" % px)
 	# 日程的箭头：那一点还在画面里不画；出了画面贴边，和别的圆撞了往下让
 	var view := Rect2(0, 0, 1920, 1080)
 	_check(Guide.duty_seat(view, Vector2(900, 500), [], Vector2.ZERO).is_empty(), "该走的出口在画面里：不贴箭头")

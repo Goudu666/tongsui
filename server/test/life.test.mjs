@@ -354,9 +354,9 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   assert.ok(!JSON.stringify(R.to(pb3, 1).at(-1).data).includes('"hide"'), "快照里不能出现 TA 选的选项");
   assert.equal(R.to(pb3, 1).at(-1).data.life.world.fate, undefined, "快照不剧透今天的命运");
 
-  // 梅掉线，12 秒后影子替梅选（main.ts SHADOW_WAIT_SECONDS）
+  // 梅看着这张卡走开了：等 TA 一分钟，影子才替梅选（wait.ts HOLD_STEPPED_OUT；几种等法见 wait.test.mjs）
   R.leave([pb3]);
-  for (let i = 0; i < 11 * 10; i++) R.loop();
+  for (let i = 0; i < 59 * 10; i++) R.loop();
   assert.ok(R.life().world.event, "还没到影子时间");
   for (let i = 0; i < 15; i++) R.loop();
   assert.equal(R.life().world.event, null, "影子应代选");

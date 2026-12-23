@@ -348,12 +348,23 @@ func _follow_story(world, w: Dictionary) -> void:
 		var key := "%s|%d|%d" % [_target.scene, int(me.position.y), int(me.position.x / 60.0)]
 		if key != _route_key:
 			_route_key = key
-			_route_cache = route(main.content.get("map", {}), me.position, _target.scene)
+			var shut := {}
+			for sc in world.scenes.values():
+				if world.too_young(sc, world.age):
+					shut[str(sc.id)] = true
+			_route_cache = route(main.content.get("map", {}), me.position, _target.scene, shut)
 		_route_exit = _route_cache
 
 
-## 从这儿去那张图要先走哪个出口（出口连成的图上找横着走得最少的路；走出口不算路）
-static func route(map: Dictionary, from: Vector2, scene_id: String) -> Dictionary:
+## 从这儿去那张图要先走哪个出口（出口连成的图上找横着走得最少的路；走出口不算路）。
+## shut：照岁数还去不了的图，不从中间穿（12-24：五岁的孩子去海河边，路标指着公园的门，按多少下都是「一个人去不了公园」）；
+## 要去的那张图本身不拦，主线那天它开着。绕不过去才照旧指
+static func route(map: Dictionary, from: Vector2, scene_id: String, shut := {}) -> Dictionary:
+	var way := _route(map, from, scene_id, shut)
+	return way if not way.is_empty() or shut.is_empty() else _route(map, from, scene_id, {})
+
+
+static func _route(map: Dictionary, from: Vector2, scene_id: String, shut: Dictionary) -> Dictionary:
 	var exits: Array = map.get("exits", [])
 	var best := {}
 	var dist := {}
@@ -386,7 +397,7 @@ static func route(map: Dictionary, from: Vector2, scene_id: String) -> Dictionar
 				best = first[key]
 			continue
 		for ex in exits:
-			if absf(float(ex.at[1]) - float(cur[1])) > 1.0:
+			if absf(float(ex.at[1]) - float(cur[1])) > 1.0 or (shut.has(str(ex.to)) and str(ex.to) != scene_id):
 				continue
 			var nk := "%d,%d" % [int(ex.arrive[0]), int(ex.arrive[1])]
 			var nd := d0 + absf(float(cur[0]) - float(ex.at[0])) + 40.0

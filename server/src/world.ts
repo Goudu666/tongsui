@@ -376,8 +376,15 @@ function worldStartDay(s: LifeState, c: Content) {
   // 回来的这一天不上学不上班（歇着）
   var off: { [R in Role]?: boolean } = {};
   var back = false;
+  // 两个人的事（不是主线的那些）也一样：一个在外地、一个在河畔里，今天准备的那件就是「TA 回来一趟」——不把人接回来，
+  // 隔着四个钟头的车，影子也叫不过来，非得有人先坐一整段的车才碰得上。考试、报到那天不接：人走不开
+  var visit: string | null = null;
+  if (fate.mirror && !story.mirror && !story.qing && !story.mei && !msDue && !kidGate && outsideFar(s, c, "qing") !== outsideFar(s, c, "mei")) {
+    var vw = lifeFindEvent(c, fate.mirror).where;
+    if (vw) visit = lifeAt(lifeMapIndex(c).zones, vw).scene;
+  }
   for (var hr = 0; hr < ROLES.length; hr++) {
-    var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole);
+    var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole) || visit;
     if (!ha || !hs) continue;
     var far = lifeAt(lifeMapIndex(c).scenes, hs).far;
     if (far === worldFarAt(c, ha)) continue;

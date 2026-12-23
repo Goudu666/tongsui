@@ -27,6 +27,7 @@ const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
+const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
 const LegacyUI := preload("res://scripts/ui/legacy_ui.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
@@ -133,6 +134,7 @@ var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
+var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
 var lobby: LobbyPages  ## 进人生线之前的几页：联机大厅、一个人过、配对码、找回、服务器设置（ui/lobby_pages.gd）
 var roll: RollPage  ## 投胎页：两张出生证、头一道关够不够得着（ui/roll_page.gd）
@@ -164,6 +166,7 @@ const TOAST_ANCHOR := 0.72  ## 整页上提示条在屏高这么多的地方（�
 func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
+	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
 	roll = RollPage.new(self)
@@ -892,15 +895,15 @@ func _process(delta: float) -> void:
 			slot_btn.visible = false
 		"full":
 			# 一件一件把这一段做满了：等 TA，或者等这一段过去
-			dock.set_action("", "这一段做满了", "等 TA 定这一段" if not dock.ready_of(_other()) else "", true)
+			dock.set_action("", "这一段做满了", waits.slot_wait_text() if not dock.ready_of(_other()) else "", true)
 			slot_btn.visible = false
 		"decided":
 			# 定下了还能改：按钮变成「改主意」，底下写定了什么、在等谁
-			dock.set_action("cancel", "改主意", dock.decided_text(), false)
+			dock.set_action("cancel", "改主意", dock.decided_text() + waits.slot_tail(), false)
 			slot_btn.visible = false
 		"busy":
 			# 前几段就开始的事（上学、上班）：撤不回，只等这一段过去
-			dock.set_action("", dock.decided_text(), "等 TA 定这一段" if not dock.ready_of(_other()) else "", true)
+			dock.set_action("", dock.decided_text(), waits.slot_wait_text() if not dock.ready_of(_other()) else "", true)
 			slot_btn.visible = false
 		_:
 			dock.show_spot_action()
@@ -1100,7 +1103,11 @@ func _on_presence(data: Dictionary) -> void:
 	var first := _partner_online == null
 	_partner_online = now_online
 	if world != null and not offline_preview and not (first and now_online):
-		_toast("TA 上线了" if now_online else "TA 下线了，TA 的影子会替 TA 过日子")
+		var they_gone := partner_gone(_dict(last_world.get("actors")), my_role, _other())
+		if now_online:
+			_toast("TA 上线了")
+		elif not they_gone and not after.on:  # TA 走了以后只是在看：没有日子要影子替；我走了以后底下那条字幕会说日子停着
+			_toast("TA 下线了，TA 的影子会替 TA 过日子")
 
 
 # ======================================================================
@@ -1144,7 +1151,10 @@ func _on_snapshot(data: Dictionary) -> void:
 			if AfterMe.watching(life, my_role):
 				after.begin()
 			_refresh_hud()
-			duet.on_snapshot()  # 我不在的时候影子替我选过的，现在问我
+			if AfterMe.watching(life, my_role):
+				return
+			waits.on_snapshot(data)  # 我不在的时候过了什么，先说一遍
+			duet.on_snapshot()  # 影子替我选过的，现在问我
 		"ended":
 			after.reset()
 			_gone = ""  # 两个人都走了：直接放一生，离世那一页不再单独弹
@@ -1578,6 +1588,7 @@ func _on_world_state(data: Dictionary) -> void:
 			_held_event = {}
 	juice.on_world(data)
 	tandem.on_world(data)
+	waits.on_world(data)
 	promises.on_world(data)
 	habits.on_world(data)
 	if world != null:
@@ -1593,7 +1604,7 @@ func _on_world_state(data: Dictionary) -> void:
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):
 		var s := modal_body.get_node_or_null("Status") as Label
 		if s != null and ev.roles.has(_other()):
-			s.text = "TA 已经选好了" if ev.chosen[_other()] else "TA 还在想……"
+			s.text = WaitUI.partner_line(waits.hold(), bool(ev.chosen[_other()]))
 
 
 # ======================================================================
@@ -1691,6 +1702,8 @@ func _close_modal() -> void:
 	if _replaying:
 		return
 	if _replay_held() or after.on:
+		return
+	if waits.check():
 		return
 	duet.check_owed()  # 还有欠着的话就接着问
 

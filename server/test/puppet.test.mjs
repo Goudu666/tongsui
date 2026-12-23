@@ -31,7 +31,7 @@ function evening(age, s = null, slot = 3) {
   }
   return s;
 }
-const open = (s, r) => J(G("worldView")({ record: { life: s }, moveSeq: {}, tick: 0 }).tracks[r].unlocks);
+const open = (s, r) => J(G("worldView")({ record: { life: s }, moveSeq: {}, presences: {}, tick: 0 }).tracks[r].unlocks);
 const finish = (s) => J(G("lifeEnding")(s, C));
 
 // 两道工序能换顺序，担子能换肩，在真存档那样的一次序列化之后还接得上。

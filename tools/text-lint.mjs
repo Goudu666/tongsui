@@ -122,6 +122,17 @@ function collect(C) {
   for (const e of C.endings?.pair ?? []) add("ending", e.id, { kind: "ending", shared: true }, [{ f: "title", role: "title", text: e.title }, { f: "text", role: "prose", text: e.text }]);
   for (const e of C.endings?.lives ?? []) add("ending", e.id, { kind: "ending" }, [{ f: "title", role: "title", text: e.title }, { f: "text", role: "prose", text: e.text }]);
   for (const [k, lines] of Object.entries(C.letters?.lines ?? {})) lines.forEach((t, i) => add("letter", `${k}[${i}]`, { kind: "letter" }, [{ f: "line", role: "prose", text: t }]));
+  // 重场戏（content/drama.yaml）：一场一个单元。信和纸条是小孩自己写的，按对白看
+  const dramaText = (it, f) => {
+    if (it.any) return it.any.flatMap((x, i) => dramaText(x, `${f}.any[${i}]`));
+    const q = (t) => (it.voice && !t.startsWith("「") ? `「${t}」` : t);
+    const vals = [["say", it.say], ...["me", "ta", "pair"].flatMap((k) => Object.entries(it[k] ?? {}).map(([o, t]) => [`${k}.${o}`, t]))];
+    return vals.flatMap(([k, t]) => [].concat(t ?? []).map((x) => ({ f: `${f}.${k}`, role: "drama", text: q(x) })));
+  };
+  for (const [id, d] of Object.entries(C.drama?.list ?? {})) add("drama", id, { kind: "drama" }, [
+    ...["before", "after"].flatMap((k) => (d[k] ?? []).flatMap((it, i) => dramaText(it, `${k}[${i}]`))),
+    ...Object.entries(d.watch ?? {}).map(([o, t]) => ({ f: `watch.${o}`, role: "drama", text: t }))]);
+  for (const [name, r] of Object.entries(C.drama?.recall ?? {})) add("recall", name, { kind: "drama" }, Object.entries(r.as).map(([o, t]) => ({ f: o, role: "drama", text: t })));
   for (const r of C.remembered ?? []) add("remembered", r.id, { kind: "remembered", shared: r.who === "pair" }, [{ f: "title", role: "memory", text: r.title }, { f: "desc", role: "prose", text: r.desc }]);
   for (const h of C.heirlooms ?? []) add("heirloom", h.id, { kind: "heirloom" }, [{ f: "name", role: "name", text: h.name }, { f: "desc", role: "prose", text: h.desc }, { f: "hint", role: "prose", text: h.hint }]);
   for (const h of C.home?.items ?? []) add("home", h.id, { kind: "home" }, [{ f: "name", role: "name", text: h.name }, { f: "text", role: "prose", text: h.text }]);
@@ -136,7 +147,7 @@ const QUOTE = /[「『“]([^」』”]*)[」』”]/gu;
 const speech = (s) => [...String(s).matchAll(QUOTE)].map((m) => m[1]);
 const narration = (s) => String(s).replace(QUOTE, "　");
 const han = (s) => String(s).match(/\p{Script=Han}+/gu) ?? [];
-const NARRATIVE = new Set(["text", "resonance", "dissonance", "prose", "hint", "intro", "after"]);
+const NARRATIVE = new Set(["text", "resonance", "dissonance", "prose", "hint", "intro", "after", "drama"]);
 function grams(s, n) { const out = new Set(); for (const run of han(s)) { const cs = [...run]; for (let i = 0; i + n <= cs.length; i++) out.add(cs.slice(i, i + n).join("")); } return out; }
 function jaccard(a, b) { if (!a.size || !b.size) return 0; let x = 0; const [s, l] = a.size < b.size ? [a, b] : [b, a]; for (const g of s) if (l.has(g)) x++; return x / (a.size + b.size - x); }
 const dialectIn = (s) => {

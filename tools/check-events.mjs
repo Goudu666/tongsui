@@ -113,6 +113,7 @@ for (const p of targets) {
     const opts = ev.options ?? [];
     if (td) continue; // 不选，动手：下面查的都是选项
     if (opts.length < 2) push(`${at}: 至少两个选项`);
+    if (ev.fixed) continue; // 先走的那个人的傍晚和早上：后果是那句话往后怎么被念出来（content/drama.yaml），不给数值
     const sig = (o) => JSON.stringify([o.effects ?? {}, o.cost ?? 0, o.requires ?? {}]);
     if (opts.length >= 2 && new Set(opts.map(sig)).size < opts.length) push(`${at}: 有两个选项效果一模一样（换了字，后果没变）`);
     const real = opts.some((o) => {

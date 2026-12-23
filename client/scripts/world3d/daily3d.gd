@@ -334,7 +334,7 @@ func _candy(p: Dictionary, t: float, dir: int) -> void:
 	var u := fmod(t, 4.2)
 	var bite := _beat(u, 1.1, 1.5, 1.9, 2.2)
 	var yum := _beat(u, 2.1, 2.35, 3.4, 3.9)
-	var far: Vector3 = f._on_chest(Vector3(sg * 0.190 * H, -0.035 * H, 0.165 * H))
+	var far: Vector3 = f._on_chest(Vector3(sg * 0.215 * H, 0.040 * H, 0.165 * H))
 	var near: Vector3 = f._on_head(Vector3(sg * 0.42, -1.85, 1.75))
 	var at := far.lerp(near, bite)
 	f._hand(p, sg, at, Vector3(-sg * 0.65, 0.40, 0.60), Vector3(-sg * 0.65, -0.1, -0.70), Vector3(sg, -1.0, -0.1), "grip", "hold")

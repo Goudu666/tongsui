@@ -8,7 +8,7 @@ extends SceneTree
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
-##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}]
+##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}]
 ##   walk 走多少像素（负的往左），emote 演哪一出，face 朝哪边（1 右 -1 左，0 不管），loop 做着什么（"" 停下）。
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
@@ -75,7 +75,7 @@ func _film(st: Node, s: Dictionary) -> void:
 	for a: Node in st.world.actors.values() if staged else []:
 		a.set_process(false)   # 位置和动作都听戏的，别让它自己再走一遍钟
 	for i in int(float(s.get("secs", 6.0)) * film):
-		_cue(st.world, s.get("cues", []), float(i) / film)
+		_cue(st, s.get("cues", []), float(i) / film)
 		main._preview_minute = float(s.get("minute", 600))   # 拍一条片子天光别跟着跑
 		st._sync_actors(1.0 / film)
 		_dolly(st, s, float(i) / film)
@@ -91,7 +91,8 @@ func _film(st: Node, s: Dictionary) -> void:
 
 
 ## 排好的戏走到第 t 秒：谁在走、谁在演哪一出
-func _cue(w: Node, cues: Array, t: float) -> void:
+func _cue(st: Node, cues: Array, t: float) -> void:
+	var w: Node = st.world
 	for c: Dictionary in cues:
 		var a: Node2D = w.actors[c.who]
 		var at := float(c.t)
@@ -119,6 +120,16 @@ func _cue(w: Node, cues: Array, t: float) -> void:
 				a._dir = 2 if int(c.face) > 0 else 3
 		if c.has("loop") and just:
 			a._loop = str(c.loop)
+		if c.has("do") and just:             # 行动 id：照游戏里的来，"laps"、"huqin"…；"" 就是收工
+			a.doing = str(c.do)
+			a._loop = str(a.ACTION_LOOP.get(a.doing, "busy")) if a.doing != "" else ""
+		if c.has("duet") and just:           # 两个人凑一块儿演一出（duo3d.gd）
+			st.ask_duet(str(c.duet))
+			st._duet_wait = 0.0
+			st._duet_n = int(c.get("turn", st._duet_n))
+		if c.has("fid") and just:            # 站着的小动作（fidgets3d.gd）
+			var f: Node3D = st.figures[c.who]
+			f._actor().deck.only(str(c.fid), f._since * f._actor().pace)
 
 
 func _dolly(st: Node, s: Dictionary, t: float) -> void:
@@ -136,6 +147,9 @@ func _dolly(st: Node, s: Dictionary, t: float) -> void:
 			k = [t, lerpf(keys[i - 1][1], keys[i][1], u), lerpf(keys[i - 1][2], keys[i][2], u), lerpf(keys[i - 1][3], keys[i][3], u)]
 	st._sync_camera()
 	var cam: Camera3D = st.cam
+	if s.get("follow", false):           # 跟拍：dolly 里的 x 当成「比两个人中间偏多少」
+		k = k.duplicate()
+		k[2] = float(k[2]) + (st.figures.qing.position.x + st.figures.mei.position.x) * 50.0
 	cam.position = Vector3(float(k[2]) / 100.0, float(k[3]) + st.LIFT, cam.position.z)
 	cam.size /= float(k[1])
 

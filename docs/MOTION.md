@@ -12,6 +12,9 @@
 | `client/scripts/world3d/acting_child3d.gd` | 童年的表演，从少年的改：小满拽着书包带、拿袖子抹鼻子、指天上的东西、两只胳膊一起摇、连蹦两下；阿蘅背着手晃、摸摸两边的小辫子；难过了都是揉着眼睛哭。时间表快一成（`pace`） |
 | `client/scripts/world3d/acting_teen3d.gd` | 少年的表演：时间表还用上面那张，关键姿势换成十五六岁的。小满两手插校服兜、挺着肚子站，招手抡圆了胳膊，得意了攥拳头，赌气抱着胳膊；阿蘅两手背在身后、脚尖点地，招手两只手举在脸边，赌气攥着拳头鼓着腮帮子。没换的那几张从青年的姿势上长出来 |
 | `client/scripts/world3d/acting_middle3d.gd`、`acting_old3d.gd` | 中年、老年的表演，一层接一层长出来（老年的从中年的改）。时间表走得慢（`pace`，中年 0.86，老年 0.70），高兴了不蹦（`MINE`）。中年小满插兜站着、撑着后腰往后仰、手搭凉棚、拍手，阿蘅搭着胳膊肘、捶腰、叉腰；老年小满背着手、摸下巴、伸指头点着人，阿蘅两手叠在肚子上、抹眼角。手上有活时叫人看见了，中年人躲一半，老两口不躲，都笑 |
+| `client/scripts/world3d/fidgets3d.gd` | 站着没事时的小动作，二十六出：伸懒腰、看表、踢石子、看蚂蚁、转圈、捶腰……按岁数、天气、累不累发牌 |
+| `client/scripts/world3d/duo3d.gd` | 对手戏，八出：拍手歌、石头剪刀布、咬耳朵、撞肩、理领子、牵手、挽胳膊、拉钩。两个人闲着站在一块儿就演；拉钩只在真拉上钩时演 |
+| `client/scripts/world3d/daily3d.gd` | 各处的日常，十二出：晨跑、太极、广场舞、滑冰、挖沙、套圈、喂鸡、喝豆浆、棉花糖、照相、看戏、二胡。`LIVE` 表写着哪个行动 id 演哪一出 |
 | `client/scripts/world3d/contacts3d.gd` | 接触点：哪张图的哪张凳子多高、桌面多高、棋盘在哪，人该坐到哪去 |
 | `client/scripts/world3d/figure3d.gd` | 手里的东西（碗、鱼竿、扫帚、相机……）长什么样 |
 | `tools/art/figures/body.py` | 骨架和权重（旧模型） |
@@ -57,6 +60,30 @@
 | 停下来全身一起停 | 重叠动作、跟随 | 每个关节一根弹簧，硬度不同：头、手、辫子比身子晚停 |
 | 动作一开始就到位 | 预备动作 | 跳之前先蹲，吆喝之前先吸气往后仰 |
 | 街坊两只手在空气里比划 | 没有对象的动作 | 每位街坊一样营生（`stage3d.gd` 的 `FOLK_WORK`），手里有东西 |
+
+### 跑、起步、停步
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 走着走着两条腿倒腾成了轮子 | 步频（cadence）、步长（stride length） | 游戏里走速一直是 330 像素一秒，合 2.54 米。原来步长写死，青年一秒倒腾 2.75 个来回，老人 4.2 个。`_natural_stride` 改成按速度算步长 |
+| 该跑的速度还在走 | 弗劳德数（Froude number，v²/gL） | `_gear`：过 0.52 换成跑，低于 0.36 换回走，中间留一段免得来回跳 |
+| 跑起来像快走 | 腾空期（flight phase）、触地占比（duty factor） | `RUN`：每个岁数两只脚都离地的时间不一样，少年最长，中年最短；老人不跑，只是走快些 |
+| 一按就到全速，一松就钉住 | 起步（gait initiation）、停步、惯性 | `follow`：人追着目标点走，临界阻尼，不过冲。`_momentum` 按加速度让身子前倾、后仰，停稳后再补一小步 |
+| 往回转时闪过一张站着的姿势 | 过渡（transition） | 掉头那一下还算在走，不回待机 |
+| 穿裙子跑膝盖戳出来 | 穿模、步态限制 | 有裙子时膝盖不往上提，步子贴着地送出去；脚离地最少留腿长的百分之八，不蹭地 |
+
+### 闲着的时候、两个人的时候
+
+| 看着哪儿不对 | 专业叫法 | 怎么改 |
+| --- | --- | --- |
+| 站久了就那两招来回演 | 待机打断（idle break、fidget） | `fidgets3d.gd`：洗牌再发，最近四出不重样；中间有时只换一次重心 |
+| 大冬天和三伏天站得一样 | 情境待机（contextual idle） | `when`：冷了哈气搓手，热了拿手扇，下雨下雪伸手接，累了打哈欠，饿了捂肚子。对得上时候的那几出权重是平常的三四倍 |
+| 两个人挨着站，像两张贴纸 | 对手戏（acting and reacting）、接触 | `duo3d.gd`：两个人照同一个钟，先动的先起，另一个慢半拍。手碰手的地方按对方身上那一点现算（`_on_mate`），个子不一样也碰得上 |
+| 两个人离得太远，够不着 | 站位（staging、blocking） | `stage3d.gd` 的 `_duet`：先各让一半，走到 `gap` 写的远近再开演 |
+| 姿势摆好以后再往下沉，脚就陷进地里 | 逆解（IK）、骨盆高度 | 起伏走 `_dip`：胯低多少，两条腿跟着弯多少。别直接减 `p.y` |
+| 一只脚抬着，踩着的那只也跟着飘 | 支撑脚（stance foot） | `_feet`：另一只落稳了，踩着的这只才许挪 |
+| 坐着脚悬在地上头六厘米 | 接触 | `_pose_sit`：大腿许往下斜一点，脚踩得着就踩着；高出太多才悬着晃 |
+| 朝右写黑板，胳膊把脸挡了 | 剪影、朝镜头让 | 朝右时身子多转一点、手往外够；小孩的手放低 |
 
 ### 表演（主角青年）
 
@@ -191,6 +218,15 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
   --out=/tmp/v --jobs="skit@mei:young" --skit="walk:1.4,idle:1.2,turn:1,wave:1.4,idle:0.8,joy:1.5,laugh:1.8"
 ```
 
+```bash
+# 小动作、对手戏、日常各看一出：fid-名字@谁:岁数、duo-名字@岁数（--turn= 换谁先手）、日常直接写名字
+xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- \
+  --out=/tmp/m --cols=6 --step=0.5 --t0=0.8 --jobs="fid-stretch@qing:young;duo-clap@childhood;taiji@mei:old"
+# 看跑步：--skit 里写 run、back；--pace=2.54 是游戏里的走速
+```
+
+真场景里也能点名：`cues` 里写 `"do": "huqin"`（行动 id）、`"duet": "clap"`、`"fid": "stretch"`；镜头跟着人走就在外层写 `"follow": true`，这时 `dolly` 里的 x 是比两个人中间偏多少。
+
 排一出戏进真场景拍（走位、表情、手上的活、镜头推拉都写在 shots.json 里，写法见 `scene3d.gd` 开头）：两个镜头之间直接切，就写两个紧挨着的秒数。
 
 ```json
@@ -199,7 +235,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
   "dolly": [[0, 5.0, 512, 1.36], [4.5, 5.4, 512, 1.38], [4.51, 13, 490, 1.62], [13, 13.4, 490, 1.62]]}]
 ```
 
-测试：`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
+测试：`unit_moves`（小动作、对手戏、日常一出一出演完：脚不陷不飘、手碰得到、左右镜像；跑步的步频、腾空、脚滑不滑、停下来不倒退；`--say` 打出每一出的数和最坏的那一秒，`--stage=young` 只量一个岁数）、`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 
@@ -209,6 +245,8 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 2. 一套动作里要有歇气的空当，不要一个循环转到底。
 3. 要坐、要靠、要扶，尺寸写进 `contacts3d.gd` 的 `SPOTS`，`unit_contacts` 会拿真场景核对。
 4. `--reach` 看差多少；拍连环图看剪影；进游戏拍一张。
+
+加一出小动作：`fidgets3d.gd` 的 `DECK` 里加一行（谁、哪几个岁数、什么时候、多常见、多长、时间表），写 `_名字` 摆关键姿势，要一直在动的再写 `_do_名字`。对手戏加在 `duo3d.gd` 的 `SHOW`。加完 `unit_moves` 自己会量到它。
 
 ## 数从哪来
 
@@ -232,4 +270,8 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 走路的角度：膝盖摆动时弯到 65 度、蹬离前髋往后伸 15 到 30 度，[密苏里大学的讲义](https://www.medicine.missouri.edu/sites/default/files/pm-r/2020_Normal_Gait.pdf)；重心上下约 5 厘米，[俄克拉荷马大学的讲义](https://ouhsc.edu/bserdac/dthompso/web/gait/knmatics/gait.htm)。
 - 老人脚踝蹬地少：[PMC9284670](https://pmc.ncbi.nlm.nih.gov/articles/PMC9284670)，样本小。
 
-我们自己定、没有出处的：`LAG` 里每一处晚多少秒、`CREEP` 留几成、每一下花多久、转身 0.42 秒、日漫脸各个形推多少、闭眼时眼珠退三毫米（真人也退，少一些，没找出处）、手指末节跟中节弯三分之二、眼皮跟随垂几成、左右脸差一成、各块肌肉的快慢、手指瀑布每根差多少。看着调的，可以改。
+- 起步先往后、往要抬的那只脚压一下再出去，这一段平常走约半秒、走最快时约 0.3 秒：[PMC8543010](https://pmc.ncbi.nlm.nih.gov/articles/PMC8543010/)。
+- 待机：一分钟喘十五到二十口气，胸口动一两厘米，四到八秒换一次重心，小动作叠在上面，两边对称就显假：[MoCap Online](https://mocaponline.com/blogs/mocap-news/idle-animation-game-dev-guide)。
+- 两段动作怎么接：断开的地方让速度自己衰减掉，0.2 秒上下：[Dead Blending](https://theorangeduck.com/page/dead-blending)。我们的弹簧做的是同一件事。
+
+我们自己定、没有出处的：换跑和换回走的两道线（0.52、0.36）、每个岁数腾空多久、小动作和对手戏每一下花多久、`LAG` 里每一处晚多少秒、`CREEP` 留几成、每一下花多久、转身 0.42 秒、日漫脸各个形推多少、闭眼时眼珠退三毫米（真人也退，少一些，没找出处）、手指末节跟中节弯三分之二、眼皮跟随垂几成、左右脸差一成、各块肌肉的快慢、手指瀑布每根差多少。看着调的，可以改。

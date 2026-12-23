@@ -51,6 +51,8 @@ interface SealedSlip {
   opened: number;
   text: string;
   st: "open" | "sealed" | "dug" | "read";
+  /** 挖到了，两个人都说再埋回去：这一世走完也不翻出来，留给下一世 */
+  stay?: boolean;
 }
 
 interface Content { sealed?: SealedContent }
@@ -120,7 +122,10 @@ function sealedAfterEvent(s: LifeState, c: Content, pe: PendingEvent): void {
     if (!mine.length) {
       if (both && age >= R.from && age < R.until && lifeHasFlag(s.persons.qing, R.flag) && lifeHasFlag(s.persons.mei, R.flag))
         next = next.concat(ROLES.map(function (r) { return { k: k as SealedKind, from: r, n: life, at: age, wrote: 0, opened: 0, text: "", st: "open" as "open" }; }));
-    } else if (R.dig.indexOf(pe.eventId) >= 0 && !stays(R.stay)) next = sealedDig(next, function (x) { return x.k === k && x.n === life; });
+    } else if (R.dig.indexOf(pe.eventId) >= 0) {
+      if (stays(R.stay)) next = next.map(function (x) { return x.k === k && x.n === life && x.st !== "read" ? sealedWith(x, { stay: true }) : x; });
+      else next = sealedDig(next, function (x) { return x.k === k && x.n === life; });
+    }
   }
   if (C.past.indexOf(pe.eventId) >= 0 && !stays(C.pastStay)) next = sealedDig(next, function (x) { return x.n < life; });
   if (next !== list) s.sealed = next;
@@ -132,6 +137,14 @@ function sealedDig(list: SealedSlip[], which: (x: SealedSlip) => boolean): Seale
   if (!hit.length) return list;
   var worth = hit.some(function (x) { return x.text !== ""; });
   return list.map(function (x) { return hit.indexOf(x) < 0 ? x : sealedWith(x, { st: worth ? "dug" : "read" }); });
+}
+
+/** 两个人都走完了（sim.ts 收尾）：这一世没碰上挖盒子那件事的，收拾屋子的时候翻出来，在结局页上拆。
+ *  真人写的那一行，不能因为那天没走到河边就再也见不着；自己说了埋回去的才留给下一世 */
+function sealedLast(s: LifeState, c: Content): void {
+  if (!c.sealed || !s.sealed) return;
+  var life = sealedLife(s);
+  for (var k in c.sealed.kinds) s.sealed = sealedDig(s.sealed, function (x) { return x.k === k && x.n === life && !x.stay; });
 }
 
 /** 写上，封死。返回错在哪；封上了就再也改不了 */
@@ -211,7 +224,7 @@ function sealedBusy(s: LifeState, c: Content, role: Role): boolean {
   return sealedList(s).some(function (x) { return (x.from === role && sealedCan(s, c, x)) || x.st === "dug"; });
 }
 
-/** 换世：写了字、没拆的带走。结局那一刻两个人都拆得了，还剩下的就是谁也没去拆的，照样埋着 */
+/** 换世：写了字、没拆的带走。说了埋回去的，和结局那一刻摆在眼前也没去拆的，照样埋着 */
 function sealedCarry(s: LifeState): SealedSlip[] {
   var left = sealedList(s).filter(function (x) { return x.text !== "" && x.st !== "read"; }).map(function (x) { return sealedWith(x, { st: "sealed" }); });
   return left.slice(Math.max(0, left.length - SEALED_KEEP));
@@ -227,10 +240,13 @@ function sealedBoost(s: LifeState, c: Content, eventId: string): number {
 
 /** 结局里的那一句：还有写了字没拆的。只说还在，不说写了什么 */
 function sealedEndingText(s: LifeState): string {
+  var count = function (n: number) { return (n === 1 ? "一张" : PROMISE_NUM[Math.min(n, 9)] + "张") + "没拆的纸。\n"; };
+  var dug = sealedList(s).filter(function (x) { return x.text !== "" && x.st === "dug"; });
+  var found = dug.length ? "收拾屋子的时候，翻出来" + count(dug.length) : "";
   var left = sealedList(s).filter(function (x) { return x.text !== "" && x.st !== "read" && x.st !== "dug"; });
-  if (!left.length) return "";
+  if (!left.length) return found;
   var box = left.some(function (x) { return x.k === "box"; });
-  return (box ? "第三棵柳树底下，还埋着" : "旧课本里，还夹着") + (left.length === 1 ? "一张" : PROMISE_NUM[Math.min(left.length, 9)] + "张") + "没拆的纸。\n";
+  return found + (box ? "第三棵柳树底下，还埋着" : "旧课本里，还夹着") + count(left.length);
 }
 
 /** 电脑对门写哪一句：按 TA 这辈子的种子定，不吃随机数 */

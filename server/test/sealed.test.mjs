@@ -178,6 +178,30 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
   assert.equal(n.sealed.filter((x) => x.n === 2).length, 2);
 }
 
+// ---------- 5.5 那天没碰上挖盒子：走完了翻出来；说了埋回去的不翻 ----------
+{
+  const s = lifeAt(8);
+  bury(s);
+  write(s, "qing", "box", "那天没走到河边");
+  const back = J(s);
+  s.phase = "ended"; s.world = null;
+  G("sealedLast")(s, C);
+  assert.deepEqual(view(s).map((x) => x.st), ["dug", "dug"]);
+  assert.ok(!JSON.stringify(view(s)).includes("河边"), "翻出来了，没拆之前还是不给看");
+  assert.equal(G("sealedEndingText")(s), "收拾屋子的时候，翻出来一张没拆的纸。\n");
+  assert.equal(read(s, "mei", "box").entry.sealed.text, "那天没走到河边");
+  live(back, S.kinds.box.dig[0], both("rebury"), 65);
+  back.phase = "ended"; back.world = null;
+  G("sealedLast")(back, C);
+  assert.deepEqual(back.sealed.map((x) => [x.st, x.stay]), [["sealed", true], ["open", true]]);
+  const empty = lifeAt(8);
+  bury(empty);
+  empty.phase = "ended"; empty.world = null;
+  G("sealedLast")(empty, C);
+  assert.equal(view(empty), null, "两张白纸，不提");
+  assert.equal(G("sealedEndingText")(empty), "");
+}
+
 // ---------- 6. 真的房间：两个人，封着的字一个都不漏 ----------
 {
   const { nk, rpc, record } = fakeNakama();

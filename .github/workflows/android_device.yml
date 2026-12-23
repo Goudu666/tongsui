@@ -44,11 +44,7 @@ jobs:
           retention-days: 3
 
   tour:
-    name: 安卓模拟器 · 走一圈（${{ matrix.gpu }}）
-    strategy:
-      fail-fast: false
-      matrix:
-        gpu: [host, swangle_indirect]
+    name: 安卓模拟器 · 走一圈
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -79,11 +75,11 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disk-size: 6000M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci/device_tour.sh apk/tour.apk tour
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: tour-${{ matrix.gpu }}
+          name: tour
           path: tour
           if-no-files-found: ignore

@@ -318,10 +318,25 @@ func on_fill_pressed() -> void:
 		m.net.act(str(m.fill_btn.get_meta("spot")), false, _menu_act(m.fill_btn))
 
 
+## 照着心思过（ui/focus_ui.gd）：人自己在走、在做，底下只留一颗「我来」。灰纸，不催人按
+func show_auto(sub: String) -> void:
+	m.fill_btn.visible = false
+	m.menu_box.visible = false
+	m.slot_btn.visible = false
+	set_action("mine", "我来", sub, false, true)
+
+
 ## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等
 func set_slot_btn() -> void:
 	if m.offline_preview or m.world.me() == null or not m.world.me().visible:
 		m.slot_btn.visible = false
+		return
+	m.slot_glyph.kind = "play" if m.focus.lent() else "pause"
+	m.slot_glyph.queue_redraw()
+	if m.focus.lent():  # 定了心思，这一段是自己要回来的：交回去，人接着照着过
+		m.slot_title.text = "接着照过"
+		m.slot_sub.text = "交给它去过"
+		m.slot_btn.visible = true
 		return
 	m.slot_title.text = "就这么过"
 	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
@@ -356,6 +371,8 @@ func on_action_pressed() -> void:
 					return
 				_sleep_armed_at = -1
 				m.net.act(sp, true, _menu_act(m.action_btn))  # 正经事做一回；睡觉、上学、顺手的事服务器照旧
+		"mine":
+			m.focus.take()
 		"cancel":
 			m.net.cancel_slot()
 		"exit":
@@ -380,5 +397,9 @@ func _sleep_armed() -> bool:
 
 
 func on_slot_pressed() -> void:
-	if m.net != null and not m.offline_preview:
+	if m.net == null or m.offline_preview:
+		return
+	if m.focus.lent():
+		m.focus.give_back()
+	else:
 		m.net.pass_slot()

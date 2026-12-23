@@ -24,7 +24,7 @@ const KNOCKS := [0.0, 0.2, 0.4]  ## act_knock.ogg 里三下各在第几秒
 ## 站着是什么样子：事件 id 的开头 → [选之前, 选之后]。没写的是平常站着；对得上好几条的，写在后头的算
 const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
 	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"],
-	"dq_": ["still", "still"], "dq_paper_lent": ["idle", "idle"], "dq_page_knew": ["still", "idle"], "dq_number_back": ["idle", "idle"],
+	"dq_": ["still", "still"], "tk_": ["still", "still"], "ww_": ["still", "idle"], "dk_teacher": ["still", "still"], "dk_desk": ["idle", "idle"], "dq_paper_lent": ["idle", "idle"], "dq_page_knew": ["still", "idle"], "dq_number_back": ["idle", "idle"],
 	"y_fight_": ["still", "still"], "m_reunion_": ["still", "idle"]}
 ## 选之前的末一句，人忽然变个样子（门关上了，屋里一下子变得很大）
 const TURNS := {"s1_door": "sad"}

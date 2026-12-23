@@ -82,7 +82,7 @@ node tools/shots/drama_dump.mjs /tmp/drama.json 8   # 再出图，用法在 tool
 
 ## 六、欠着的：吵翻有由头，和好认的是那一桩
 
-`content/events/debts.yaml`。两个人之间有名有姓的几笔账，写的时候守三条：两头都是真想要、或者真怕的，谁也不当坏人；一头选了，另一头几年以后自己碰上；吵翻有由头，和好认的就是那一桩。
+`content/events/debts.yaml`、`content/events/holds.yaml`。两个人之间有名有姓的几笔账，写的时候守三条：两头都是真想要、或者真怕的，谁也不当坏人；一头选了，另一头几年以后自己碰上；吵翻有由头，和好认的就是那一桩。
 
 | 哪一笔 | 起头 | 对方那头 | 后来 |
 | --- | --- | --- | --- |
@@ -90,6 +90,9 @@ node tools/shots/drama_dump.mjs /tmp/drama.json 8   # 再出图，用法在 tool
 | 押题卷 | 就一份，TA 来借（`dq_paper`） | 从七到九 / 老同学 / 看三遍 | 老了翻出第八页（`dq_page`） |
 | 礼拜六上午 | 答辩和出殡是同一个上午（`dq_saturday`） | 八个人抬，来了七个 | 自己家老人走的时候，头一个到的是 TA（`dq_thanks`） |
 | 专家号 | 就一个号，两家老人（`dq_number`） | 号塞到手里，还热着 | 老了换一个人先来排（`dq_number_back`、`dq_number_mine`） |
+| 课桌上的名字 | 老师问谁起的头，两个人同时开口（`dk_who`） | 一个站起来认，一个指着 TA | 指了人的那个，老师退休那桌上又听见一回（`dk_teacher`）；老了翻出那张课桌（`dk_desk`） |
+| 后天的票 | 票买好了，头天夜里 TA 家老人让救护车拉走（`tk_ticket`） | 走了的：走廊窗户里看头班车（`tk_hall`）；悄悄退了的：书里掉出条子（`tk_stub`）；说了的：「睡过头了」（`tk_slept`） | 走了的，在外地住院，联系人那栏填谁（`tk_form`） |
+| 喊错的那一声 | TA 打盹醒来，管你叫妈（`ww_mom`） | 那块屏幕上，坐在床边的就是妈 | 应了那一声的，TA 后来想起来是谁（`ww_woke`） |
 | 那笔钱 | `mt_forty`（`p_mt_owe`） | | 「真不急」（`y_fight_money`）→ 半块砖（`m_reunion_money`） |
 | 那句话 | 一个说了，一个没接（`p_deflect`） | | 存车处（`y_fight_words`）→ 过去三步（`m_reunion_words`）；没吵的在铁桥上（`m_bridge_said`），各自成了家的饭扣在锅里（`m_bridge_home`） |
 

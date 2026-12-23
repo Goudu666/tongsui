@@ -35840,7 +35840,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个开了口，一个没有。后来在黑板边上站了一节课的，就一个人。",
+   "text": "在黑板边上站了一节课的，就一个人。坐着的那个，那节课一个字也没听进去。",
    "bond": {
     "close": -2
    },
@@ -35852,19 +35852,6 @@ var CONTENT_EVENTS_2: Content["events"] = [
    {
     "pair": [
      "me",
-     "ta"
-    ],
-    "text": "「是我。」「是 TA。」两句话，说的是一个人。那个人在黑板边上站了一节课，没往旁边看。",
-    "memory": "说的是一个人",
-    "bond": {
-     "sync": 1,
-     "close": -3
-    },
-    "flags": []
-   },
-   {
-    "pair": [
-     "me",
      "hush"
     ],
     "text": "一个站起来了，一个没有。放学路上，没站的那个，把攒的烟盒纸全掏出来了。",
@@ -35872,19 +35859,6 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "bond": {
      "sync": 2,
      "close": 2
-    },
-    "flags": []
-   },
-   {
-    "pair": [
-     "ta",
-     "hush"
-    ],
-    "text": "手指头指过去，那边没抬头，也没吭声。指着的那根手指头，慢慢缩回去了。",
-    "memory": "缩回去的手指头",
-    "bond": {
-     "sync": 1,
-     "close": -2
     },
     "flags": []
    }
@@ -113475,7 +113449,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "a6eb5cc93165",
+ "version": "2f7d2db0fe98",
  "drama": {
   "recall": {
    "letter": {
@@ -115191,7 +115165,7 @@ var CONTENT: Content = {
      },
      {
       "pair": {
-       "me/ta": "「是我。」你站起来了。同一句话里头，有人也说：是你。",
+       "me/ta": "「是我。」你站起来了。旁边那个声音，说的也是你。",
        "ta/me": "「是{ta}。」你说。{ta}已经自己站起来了。"
       }
      },
@@ -115353,7 +115327,6 @@ var CONTENT: Content = {
     ],
     "other": {
      "go": "天亮的时候，楼道里少了一家的脚步声。{ta}走了。",
-     "quiet": "{ta}提着两瓶罐头来了，坐了一宿，没说要去哪儿。",
      "tell": "「票我退了。」{ta}说。你想说谢谢，说出来的是：「你傻啊。」"
     }
    },

@@ -50,6 +50,8 @@ func _book() -> void:
 				var gap := _gap(Faces.of(id, AGES[i], "mei"), Faces.of(id, AGES[n], "mei"))
 				_want(gap > 0.12, "%s：%s 和 %s 几乎一样（%.2f）" % [id, AGES[i], AGES[n], gap])
 	# 忍：想笑又抿着，想哭又抿着，都在抖
+	for st: String in AGES:
+		_want(Faces.of("hold_tears", st, "mei").tear < 0.62, "%s：忍着不哭，眼泪却掉下来了" % st)      # 过了 0.62 就往下淌
 	var laugh := Faces.of("hold_laugh", "young", "mei")
 	var tears := Faces.of("hold_tears", "young", "mei")
 	_want(laugh.smile > 0.7 and laugh.press > 0.5 and laugh.shake > 0.5, "憋笑得是笑着抿、抿着抖")

@@ -77,7 +77,7 @@ const AGE := {
 const BY_AGE := {
 	"childhood": {
 		"sad": {"smile": -0.90, "press": 0.55, "puff": 0.35, "blink": 0.10, "ache": 1.0},
-		"hold_tears": {"puff": 0.55, "wide": 0.55, "tear": 0.62, "shake": 1.0},
+		"hold_tears": {"puff": 0.55, "wide": 0.55, "tear": 0.46, "shake": 1.0},
 		"cry": {"open": 0.10, "blink": 0.45, "smile": -0.90, "press": 0.6},
 		"shy": {"smile": 0.70, "press": 0.25, "happy": 0.55},
 		"mad": {"puff": 0.95, "press": 0.30},
@@ -105,6 +105,7 @@ const BY_AGE := {
 		"fluster": {"wide": 0.35, "open": 0.05, "press": 0.50, "smile": 0.20},
 	},
 	"old": {
+		"hold_tears": {"tear": 0.52, "puff": 0.0},
 		"soft": {"smile": 0.50, "happy": 0.40, "brow_up": 0.35},
 		"smile": {"smile": 0.85, "happy": 0.50, "brow_up": 0.45},
 		"beam": {"happy": 1.0, "smile": 1.0, "press": 0.45, "tear": 0.25, "flush": 0.6},

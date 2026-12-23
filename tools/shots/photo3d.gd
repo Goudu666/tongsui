@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 -s ../tools/shots/photo3d.gd -- \
 ##     --out=/tmp/p --shots=photos.json [--only=a,b]
 ## photos.json：[{"name":"p1", "scene":"park", "x":900, "gap":90, "minute":1080, "stage":"young", "season":"autumn", "weather":"", "turn":0,
-##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "duet":"hands", "at":2.0}]
+##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "pose":{"duet":"hands","t":3.2}}]
 ##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Rig := preload("res://scripts/world3d/photo_rig3d.gd")
@@ -11,6 +11,7 @@ const Light := preload("res://scripts/world/print_light.gd")
 var out := "/tmp/p"
 var path := ""
 var only: Array = []
+var shot_n := 0
 
 
 func _initialize() -> void:
@@ -66,14 +67,17 @@ func _run() -> void:
 		st.borrow_air({})
 		await _frames(3)
 		st.borrow_air({"minute": m, "night": st.night_at(m), "weather": str(s.get("weather", ""))})
-		if s.has("duet"):
-			st.ask_duet(str(s.duet))
-			st._duet_wait = 0.0
+		var p: Dictionary = (s.get("pose", {}) as Dictionary).duplicate()
+		var turn: Array = s.get("turn_to", [0, 0])
+		p.turn = {"qing": deg_to_rad(float(turn[0])), "mei": deg_to_rad(float(turn[1]))}
+		shot_n += 1
+		p.n = shot_n
+		st.pose = p
+		st.hush = not bool(s.get("folks", false))
 		var q: Node3D = st.figures.qing
 		var a: Node3D = st.figures.mei
-		for i in int(float(s.get("at", 1.6)) * 20.0):
+		for i in int((float(p.get("t", 1.0)) + 1.4) * 20.0):
 			st._sync_actors(0.05)
-			_turn(s, q, a)
 			for f: Node3D in [q, a]:
 				f.animate(0.05)
 		rig.subjects = [q, a]
@@ -84,16 +88,9 @@ func _run() -> void:
 		rig.load_frame(s.get("frame", {}))
 		st.lens = rig
 		for i in 4:
-			_turn(s, q, a)
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s.png" % [out, s.name])
 		var info := RenderingServer.get_rendering_info
 		print("%s：%d 面，%d 次绘制" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	quit()
-
-
-func _turn(s: Dictionary, q: Node3D, a: Node3D) -> void:
-	if s.has("turn_to"):
-		q.heading = deg_to_rad(float(s.turn_to[0]))
-		a.heading = deg_to_rad(float(s.turn_to[1]))

@@ -68,8 +68,8 @@ func _show_scroll(replay := false) -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-	if not LifeScroll.DayAlbum.list(m.life).is_empty():
-		m._quiet(bar, "翻相册", m.sysmenu.open_album)
+	if not LifeScroll.DayAlbum.list(m.life).is_empty() or not LifeScroll.SnapAlbum.of_life(LifeScroll.DayAlbum.line, int(m.life.get("life", 1))).is_empty():
+		m._quiet(bar, "翻相册", m.sysmenu.open_album.bind(false))
 	m._quiet(bar, "再放一遍", func(): _play_scroll(view))
 	m._quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
 	for b in bar.get_children():
@@ -181,7 +181,7 @@ func show_ending_page() -> void:
 	var tag: Button = m.sysmenu.AlbumTag.new()
 	if tag.fill(m.life):
 		tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		tag.pressed.connect(m.sysmenu.open_album)
+		tag.pressed.connect(m.sysmenu.open_album.bind(false))
 		m._gap(right, 20)
 		right.add_child(tag)
 	else:

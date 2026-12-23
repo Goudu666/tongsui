@@ -3,6 +3,7 @@ render_mode cull_back;
 // 眼球。UV 是从球心看出去的方向（正前是 0,0），NORMAL 是眼轴、TANGENT 是眼的右向，所以转眼珠时虹膜跟着走。
 // 虹膜在角膜后头三毫米：视线进角膜要折一下（折射率 1.376），侧看时虹膜会往里沉。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform vec3 iris_a = vec3(0.10, 0.05, 0.03);  // 外圈
 uniform vec3 iris_b = vec3(0.42, 0.24, 0.13);  // 瞳孔边
@@ -83,7 +84,8 @@ void fragment() {
 
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	vec3 key = LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI : skin_lamp(LIGHT_COLOR / PI);
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	vec3 key = LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI * (1.0 - back) : skin_lamp(LIGHT_COLOR / PI);
 	DIFFUSE_LIGHT += key * smoothstep(-0.35, 0.85, nl) * mix(0.55, 1.0, ATTENUATION);
 	float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
 	SPECULAR_LIGHT += key * (smoothstep(0.9965, 0.9985, nh) * 1.2 + pow(nh, 90.0) * 0.16) * ATTENUATION;

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/fair_3.png-5f73f253f20cd2dd6ea5d5a3766ea64f.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

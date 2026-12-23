@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // 眼白。UV2 = 这只眼里的位置（x 往外眦，y 往上，半个眼裂是 1）：上头压着一道睫毛的影，两头偏粉。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform vec3 white = vec3(0.985, 0.970, 0.965);
 uniform vec3 under = vec3(0.66, 0.60, 0.72);
@@ -19,7 +20,8 @@ void fragment() {
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		key = skin_lamp(key) * ATTENUATION;
 	}

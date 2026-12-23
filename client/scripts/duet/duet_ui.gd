@@ -107,6 +107,7 @@ func show_result(e: Dictionary) -> void:
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
 	m._gap(box, 4)
 	m._primary(box, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）
 
 
 # ----------------------------------------------------------------------
@@ -215,3 +216,4 @@ func show_echo(e: Dictionary) -> void:
 		m._label(box, "\n".join(lines.map(func(l): return str(l))), 32, P.INK_SOFT)
 	m._gap(box, 4)
 	m._primary(box, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

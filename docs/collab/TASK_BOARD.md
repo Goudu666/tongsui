@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `39` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 39 = DUO`（34、35只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `39–40` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 39 = DUO, 40 = FOCUS`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.focus` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -35,6 +35,7 @@
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
 | `OP.PHOTO` | **`36`** | 合影：谁按了快门，把「底片」（镜头、钟点、姿势几个数）发给对方，两台机器各洗一张；存档里留一份（可选字段） | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：照 `HABIT` 的办法，WORLD 带着才发 |
 | `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `PR_OPEN` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
+| `OP.FOCUS` | **`40`** | 定心思、日子自己过（[`FOCUS.md`](../FOCUS.md)，c→s `{id｜on｜mine｜join｜hold}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.focus`、`Person.focus / focused` 都是可选字段 |
 | `OP` 预留段 | `37–38` | 已约给：37 敲门暗号、38 写信。要新号先登记 | 公共 | `FREE` | 申请前登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
@@ -102,6 +103,7 @@
 | `T-SCN-29` | 家里看得见人：和别人成了家的那位爱人、孩子，早上和傍晚以后在家里站着，走近了说一句 | `[CLAUDE]` | `content/kin.yaml`, `client/scripts/world/{kin,folks}.gd`, `server/src/family.ts` | `T-SCN-28` | `DONE` | 只是画面，不进结算；`WORLD.actors[role].mate` 是可选字段，协议版本不动。规则见 `docs/FAMILY.md` 第二节 |
 | `T-SCN-30` | 拍照的镜头：真透视、能绕着人转、换焦段、真景深；借钟点和天气；观景点；照片进相册 | `[CLAUDE]` | `client/scripts/world3d/photo_rig3d.gd`, `client/shaders/3d/photo_*.gdshader`, `client/scripts/ui/{photo_studio,album_page,day_album}.gd`, `stage3d.gd`（`lens`、`borrow_air`、`air` 三个口子）, `tools/shots/photo3d.gd` | `T-SCN-27` | `IN_PROGRESS` | 别的线要接管镜头，也走 `stage3d.lens`（有 `aim(cam)` 就行） |
 | `T-SCN-31` | 专门跑去看的风景：山上的长城（云海日出）、河灯、雪乡、花堤 | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新） | `T-SCN-30` | `IN_PROGRESS` | 一张图一条 PR |
+| `T-SCN-32` | 镜头和光重做一遍：镜头放低拉近、太阳会走、每张图一个光比、轮廓光、成片调色、光柱、剧情镜头；街上改成平房瓦顶加一条拱门深胡同；主角站住时街坊让开 | `[CLAUDE]` | `client/scripts/world3d/{look3d,cine3d,stage3d,set3d,street3d,building3d}.gd`, `client/scripts/world/folks.gd`, `client/shaders/3d/{post3d,glow_far,beam,surface,backlight}*` 与人物着色器的 `light()` | `T-SCN-27` | `IN_PROGRESS` | 协议和存档不变。做法见 [`docs/STAGE3D.md`](../STAGE3D.md)「光」「镜头」；接着按音画对照表给每首歌配颜色和光 |
 
 ---
 
@@ -136,6 +138,7 @@
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |
 | `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `DONE` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |
 | `T-GP-11` | 习惯：属性过 60 / 75 / 88 三道坎各挑一个，养十年、三十年长一档 | `[CLAUDE]` | `content/habits.yaml`, `server/src/{habit,world,growth,sim,skill,circle,pull,pal,save,room,room_view}.ts`, `client/scripts/ui/{habit_ui,habit_card,stat_strip,juice}.gd`, `tools/habits.mjs` | `OP.HABIT=35` | `DONE` | 设计见 [`HABIT.md`](../HABIT.md)。`worldEfficiency` / `worldBoost` / `worldPayFee` 的签名多了 `c` |
+| `T-GP-12` | 养成不用一直点：过一道关定一回心思，日子自己过，碰上事才停 | `[CLAUDE]` | `content/focus.yaml`, `server/src/{focus,pal,room,room_view,world,sim,save,main}.ts`, `client/scripts/ui/{focus_ui,focus_card,focus_sheet,guide,event_cards}.gd`, `client/scripts/{main,action_dock}.gd`, `client/scripts/world/{actor,world_view}.gd`, `tools/{taps,focus,playthrough}.mjs` | `OP.FOCUS=40` | `DONE` | 设计和前后对比见 [`FOCUS.md`](../FOCUS.md) |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
 

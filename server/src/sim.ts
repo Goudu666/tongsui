@@ -1019,6 +1019,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var parts: string[] = [];
   // 记下今天的心气，亲近变淡，岁数不饶人（要赶在下面「心情回归日常」之前）
   growthDayEnd(s, c);
+  focusDayEnd(s, c); // 今天照着心思过没有（focus.ts）
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
   var prevAge = lifeAgeAt(s.turn);

@@ -366,7 +366,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 两个人的事（mirror）不管：「留下的那个领着回来的那个沿河走」这种，本来就是一个人从外地回来
     var far = outsideFar(s, c, role);
     var solos = c.events.filter(function (e) { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); });
-    if (solos.length > 0 && lifeRand(s) < 0.7) {
+    if (solos.length > 0 && lifeRand(s) < focusSolo(c, persons[role])) {
       var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
       fate[role] = pick.id;
     }
@@ -1027,11 +1027,12 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var mineRuns = (w.runs && w.runs[role]) || [];
   var again = mineRuns.length > 0 && mineRuns[mineRuns.length - 1].a === act.id;
   var hb = habitGrow(s, c, role, false, w.slot, times, again ? times : 0, worldDidToday(w, role, act.id) ? 0 : times);
+  var fx = focusGrow(c, p, act); // 心思的劲头（focus.ts）：没定过心思是 1
   var raw: SelfDelta = {};
   var boosted: SelfDelta = {};
   var bmax = 0;
   for (var k in act.stats) {
-    var v = ((act.stats as any)[k] as number) * eff * times * hb.x;
+    var v = ((act.stats as any)[k] as number) * eff * times * hb.x * fx;
     if (k === "mind" && lifeHasFlag(p, "tal_memory")) v *= MEMORY_BOOST; // 过目不忘：自己坐下来念的时候快一倍
     (raw as any)[k] = v;
     var m = together ? worldBoost(c, p, other, k) : 1;
@@ -1261,9 +1262,10 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   // 习惯（habit.ts）：整段押上的，头一遍算今天头一回，后头几遍算接着做
   var hslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
   var hb = habitGrow(s, c, role, act.duty, hslot, times, Math.max(0, times - 1), worldDidToday(s.world!, role, act.id) ? 0 : Math.min(1, times));
+  var fx = focusGrow(c, p, act); // 心思的劲头（focus.ts）：没定过心思是 1
   var stats: SelfDelta = {};
   for (var k in gains) {
-    var v = ((gains as any)[k] as number) * eff * times * hb.x;
+    var v = ((gains as any)[k] as number) * eff * times * hb.x * fx;
     if (a.together) {
       v *= worldBoost(c, p, other, k);
     } else if (a.tgMin && !act.duty && a.start !== undefined && a.until !== null) {
@@ -1377,6 +1379,8 @@ function worldShadowFind(s: LifeState, c: Content, role: Role, want: (act: Actio
 
 /** 下一个关口最缺的那项属性（没有关口了返回 null） */
 function worldShadowNeed(s: LifeState, c: Content, role: Role): string | null {
+  var own = focusOf(c, s.persons![role]);
+  if (own && own.kind === "stat") return own.stat!; // 定了心思的人，不在的时候影子也照着它过（focus.ts）
   var goal = lifeGoal(s, c, role);
   if (!goal) return null;
   var ev = lifeFindEvent(c, goal.id);

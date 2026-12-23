@@ -677,7 +677,7 @@ interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit" | "focus";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };

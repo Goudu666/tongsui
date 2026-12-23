@@ -1,0 +1,261 @@
+// 心思（docs/FOCUS.md）：过一道关定一回这几年图什么，定了日子自己往下过，碰上事才停下来问人。
+// 钉住：没定过的人一分不变 / 什么时候该定、摆得出哪几样 / 劲头怎么攒、换了归零、两个人一样快一倍 / 收工记账 / 内容修复、存档往返 /
+// 房间：定了不用再按、人自己走完一天；自己上手的那一段归人、下一段接着；看着卡不走；路上的旧 MOVE 不顶；岔口；电脑对门也定；离开的人不照着过。
+import assert from "node:assert/strict";
+import { G, C, NAMES, J, fakeNakama, room } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"];
+const OP = G("OP");
+const F = C.focus;
+const TICK = 10;
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+const can = (s, r = "qing") => J(G("focusCan")(s, C, r).map((f) => f.id));
+const pick = (s, id, r = "qing") => G("focusPick")(s, C, r, id);
+const due = (s, r = "qing") => G("focusDue")(s, C, r);
+// 房间里的机器人掷 Math.random：按固定的种子来，红了能照着重放
+let birth = 97;
+Math.random = () => { birth = (Math.imul(birth, 1664525) + 1013904223) >>> 0; return birth / 4294967296; };
+
+function lifeAt(age, seed = 11) {
+  const s = G("lifeCreate")(seed, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  return s;
+}
+
+// ---------- 0. 内容、消息号 ----------
+{
+  assert.equal(OP.FOCUS, 40);
+  assert.ok(Array.from(G("CLIENT_OPS")).includes(OP.FOCUS));
+  for (const f of F.list) {
+    assert.ok(f.down.length && f.cost, `${f.id}：没有白给的`);
+    for (const st of ["childhood", "teen", "young", "middle", "old"]) assert.ok(G("focusName")(f, st), `${f.id} 在 ${st} 有叫法`);
+  }
+}
+
+// ---------- 1. 什么时候定、摆哪几样 ----------
+{
+  const s = lifeAt(3);
+  assert.equal(due(s), false, "头一天先自己走走");
+  assert.match(pick(s, "study").error, /头一天/);
+  s.turn = 1;
+  assert.equal(due(s), true, "第二个日子问头一回");
+  assert.deepEqual(can(s), ["study", "body", "people", "you", "free"], "三岁：挣钱、手艺、孩子都不摆");
+  assert.match(pick(s, "earn").error, /定不了/);
+  s.world.fate.milestone = "m_x";
+  assert.equal(due(s), false, "关口还没过完先不问");
+  delete s.world.fate.milestone;
+  const e = pick(s, "study");
+  assert.equal(e.entry.kind, "focus");
+  assert.equal(due(s), false);
+  s.turn = turnAtAge(F.ages[1]) - 1;
+  assert.equal(due(s), false, "没到下一道");
+  s.turn = turnAtAge(F.ages[1]);
+  assert.equal(due(s), true, "到了岁数再问");
+  assert.ok(can(lifeAt(20)).includes("earn") && !can(lifeAt(20)).includes("home"), "没孩子不摆陪孩子");
+  const k = lifeAt(32);
+  k.persons.qing.flags.push("has_kid");
+  G("kidSync")(k, C);
+  assert.ok(can(k).includes("home"));
+  k.persons.mei.alive = false;
+  assert.ok(!can(k).includes("you"), "对门走了，不摆跟 TA 一块儿");
+}
+
+// ---------- 2. 没定过的人一分不变；劲头 ----------
+{
+  const s = lifeAt(8);
+  const p = s.persons.qing;
+  const study = C.map.actions.find((a) => !a.duty && !a.quick && a.stats.mind > 0), run = C.map.actions.find((a) => !a.duty && a.stats.body > 0 && !a.stats.mind);
+  assert.equal(G("focusGrow")(C, p, study), 1);
+  assert.equal(G("focusSolo")(C, p), 0.7, "没定过：各自的事还是七成");
+  const before = JSON.stringify(s);
+  G("focusDayEnd")(s, C);
+  assert.equal(JSON.stringify(s), before, "收工也不动");
+  pick(s, "study");
+  assert.equal(G("focusGrow")(C, p, study), 1, "刚定下来还没有劲头");
+  const day = (r = "qing", a = study.id) => { s.world.segs = { [r]: [{ f: 960, t: 1080, a, l: "写作业", tg: true }] }; G("focusDayEnd")(s, C); };
+  day();
+  assert.equal(G("focusGrow")(C, p, study), 1 + F.grow);
+  assert.equal(G("focusGrow")(C, p, run), 1, "不对路的事不多长");
+  day("qing", run.id);
+  assert.equal(p.focus.n, 1, "没照着过的那天不算");
+  for (let i = 0; i < 9; i++) day();
+  assert.equal(G("focusGrow")(C, p, study), 1 + F.max, "封顶");
+  assert.equal(p.focus.acts["写作业"], 1200);
+  // 同一天改主意不留案底；隔天换了收成一段
+  s.turn += 1;
+  pick(s, "body");
+  assert.equal(p.focused.length, 1);
+  assert.deepEqual([p.focused[0].id, p.focused[0].top, p.focused[0].n], ["study", "写作业", 10]);
+  assert.ok(p.flags.includes("fd_study") && p.flags.includes("fo_body") && !p.flags.includes("fo_study"), "标记跟着换");
+  assert.equal(G("focusGrow")(C, p, run), 1, "换了心思，劲头从头攒");
+  pick(s, "free");
+  assert.equal(p.focused.length, 1, "一天里反复改不留案底");
+  assert.equal(G("focusSolo")(C, p), 0.9, "由着性子来：碰上的事多");
+  // 接着来：劲头不断
+  p.focus = { ...p.focus, id: "body", k: 3, age: F.ages[1] };
+  p.flags = p.flags.filter((f) => f !== "fo_free").concat("fo_body");
+  s.turn = turnAtAge(F.ages[3]);
+  pick(s, "body");
+  assert.equal(p.focus.k, 3);
+}
+
+// ---------- 3. 两个人一样，劲头快一倍 ----------
+{
+  const s = lifeAt(8);
+  pick(s, "study"); pick(s, "study", "mei");
+  assert.equal(G("focusPact")(s), true);
+  const study = C.map.actions.find((a) => !a.duty && !a.quick && a.stats.mind > 0);
+  s.world.segs = { qing: [{ f: 960, t: 1080, a: study.id, l: "写作业" }], mei: [] };
+  G("focusDayEnd")(s, C);
+  assert.equal(s.persons.qing.focus.k, F.pact);
+  assert.equal(s.persons.mei.focus.k, 0, "没照着过的那个不沾光");
+}
+
+// ---------- 4. 照这样过到哪儿 ----------
+{
+  const s = lifeAt(10); // 九岁那道关已经过了，眼前是小升初
+  for (const r of ROLES) Object.assign(s.persons[r].stats, { mind: 4, body: 4, charm: 4 });
+  const v = J(G("focusView")(s, C, "qing", false));
+  assert.equal(v.due, true);
+  assert.ok(v.aim.study, "念书说得出能到几分");
+  assert.ok(v.aim.study.to > v.aim.study.have, `朝着它使劲会涨：${JSON.stringify(v.aim.study)}`);
+  assert.equal(v.aim.free, undefined, "看不到分上的不说");
+  assert.deepEqual(J(G("focusView")(s, C, "qing", false)), v, "同一天再问一遍是同一份");
+}
+
+// ---------- 5. 内容修复、存档往返 ----------
+{
+  const s = lifeAt(8);
+  pick(s, "study");
+  s.persons.qing.focus = { ...s.persons.qing.focus, id: "gone" };
+  s.persons.qing.flags.push("fo_gone");
+  s.persons.qing.focused = [{ id: "gone2" }, { id: "body" }];
+  const notes = [];
+  G("focusRepair")(s, C, notes);
+  assert.equal(s.persons.qing.focus, undefined);
+  assert.ok(!s.persons.qing.flags.includes("fo_gone") && notes.length === 1);
+  assert.deepEqual(J(s.persons.qing.focused.map((x) => x.id)), ["body"]);
+  s.turn += 1;
+  pick(s, "body");
+  assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
+}
+
+// ---------- 6. 房间：两个真人 ----------
+function pair(age = 8) {
+  const env = fakeNakama();
+  const qa = { userId: "u-q", sessionId: "s-q", username: "q" }, ma = { userId: "u-m", sessionId: "s-m", username: "m" };
+  const made = env.rpc("rpcLifelineCreate", qa.userId, { name: "小青" });
+  env.rpc("rpcLifelineJoin", ma.userId, { code: made.code, name: "小梅" });
+  const open = env.rpc("rpcLifelineOpen", qa.userId, { lifelineId: made.lifelineId });
+  const r = room(env.nk, open.matchId);
+  r.join([qa, ma]);
+  r.loop([r.msg(qa, OP.ROLL, { confirm: true }), r.msg(ma, OP.ROLL, { confirm: true })]);
+  const life = r.life();
+  life.turn = turnAtAge(age);
+  G("worldStartDay")(life, C);
+  life.world.fate = { mirror: null, qing: null, mei: null };
+  const world = (who) => { let w = {}; for (const m of r.to(who, OP.WORLD)) w = { ...w, ...m.data }; return w; };
+  // 新的一天命运又会排上事，摆出来就停下来等人：这里只看平常日子，一件不留
+  const loop = (msgs) => { const w = r.life().world; w.fate = { mirror: null, qing: null, mei: null }; w.event = null; r.loop(msgs); };
+  return { r, qa, ma, world, loop };
+}
+{
+  const { r, qa, ma, world, loop } = pair();
+  const at = () => ({ ...r.life().world.actors.qing });
+  const x0 = at().x;
+  for (let i = 0; i < 5 * TICK; i++) loop();
+  assert.equal(at().x, x0, "没定心思：谁也不替你动");
+  assert.equal(world(qa).focus.qing.due, true);
+  loop([r.msg(qa, OP.FOCUS, { id: "study" }), r.msg(ma, OP.FOCUS, { id: "body" })]);
+  assert.equal(r.life().persons.qing.focus.id, "study");
+  loop(); loop();
+  assert.equal(world(qa).focus.qing.auto, true);
+  // 看着一张卡：先别走
+  loop([r.msg(qa, OP.FOCUS, { hold: true })]);
+  const x1 = at();
+  for (let i = 0; i < 4 * TICK; i++) loop();
+  assert.deepEqual([at().x, at().y, at().action], [x1.x, x1.y, x1.action], "看着卡的时候人不动");
+  loop([r.msg(qa, OP.FOCUS, { hold: false })]);
+  // 路上的旧 MOVE 不顶；自己上手的那一段归人
+  for (let i = 0; i < 25; i++) loop();
+  const mid = at();
+  loop([r.msg(qa, OP.MOVE, { x: mid.x + 400, y: mid.y, seq: 1 })]);
+  assert.ok(Math.abs(at().x - mid.x) < 60, "照着过的时候，走路的旧包不认");
+  loop([r.msg(qa, OP.FOCUS, { mine: true })]);
+  const slot = r.life().world.slot, own = at();
+  assert.equal(G("roomAutoOn")(r.state, "qing"), false);
+  for (let i = 0; i < 4 * TICK; i++) loop();
+  assert.equal(at().x, own.x, "这一段归我：不替我走");
+  loop([r.msg(qa, OP.PASS, {})]);
+  for (let i = 0; i < 120 * TICK && r.life().world.slot === slot; i++) loop();
+  assert.equal(G("roomAutoOn")(r.state, "qing"), true, "过了这一段，接着照着过");
+  // 一下不按，一天自己过完（碰上事的那天要停下来等人，所以把命运清空）
+  const turn = r.life().turn;
+  let n = 0;
+  while (r.life().turn === turn && n++ < 400 * TICK) loop();
+  assert.equal(r.life().turn, turn + 1, "一天自己过完了");
+  const day = r.to(qa, OP.LOG).flatMap((m) => m.data.entries || []).filter((e) => e.kind === "day").pop();
+  assert.ok(day.spent.qing.length >= 1, `做了几件事：${JSON.stringify(day.spent.qing)}`);
+  assert.ok(r.life().persons.qing.focus.n >= 0);
+  // 碰上事：停下来等人，不替人选
+  r.life().world.event = { eventId: C.events.find((e) => e.kind === "solo").id, kind: "solo", roles: ["qing"], choices: {}, shadow: [] };
+  for (let i = 0; i < 10 * TICK; i++) r.loop();
+  assert.ok(r.life().world.event && !r.life().world.event.choices.qing, "事情摆着等本人");
+  r.life().world.event = null;
+  // 关了：一直自己来
+  r.loop([r.msg(qa, OP.FOCUS, { on: false })]);
+  assert.equal(G("roomAutoOn")(r.state, "qing"), false);
+  r.loop([r.msg(qa, OP.FOCUS, { on: true })]);
+  assert.equal(G("roomAutoOn")(r.state, "qing"), true);
+  r.leave([qa]);
+  assert.equal(G("roomAutoOn")(r.state, "qing"), false, "人走了归影子");
+}
+
+// ---------- 7. 岔口：TA 在做别的事，问一声 ----------
+{
+  const s = lifeAt(9);
+  pick(s, "study");
+  const pal = G("palNew")("qing", TICK, true);
+  pal.auto = true;
+  s.world.slot = 3; s.world.minute = 930;
+  s.world.dutyDone = { qing: true, mei: true };
+  s.persons.qing.needs = { hunger: 90, energy: 90, mood: 80, clean: 90 };
+  const play = G("palSpots")(s, C, "mei", (a) => a.together && !a.stats.mind && !a.duty && !a.quick && !a.puppet && !a.money).find((o) => !C.map.zones.find((z) => z.id === o.spot.zone).owner);
+  assert.ok(play, "找得到一件能搭伴、不长心智的事");
+  Object.assign(s.world.actors.mei, { x: play.spot.at[0], y: play.spot.at[1], action: play.act.id, spot: play.spot.id, from: 3, until: 1110 });
+  const plan = () => G("palDecide")(pal, s, C);
+  assert.equal(plan().why, "wait");
+  assert.equal(pal.ask.label, play.act.label);
+  pal.ask = { ...pal.ask, yes: true };
+  const go = plan();
+  assert.equal(go.why, "together", "点了过去就过去");
+  assert.equal(go.act.id, play.act.id);
+}
+
+// ---------- 8. 一个人过：电脑对门也定，不抢在你前头 ----------
+{
+  const env = fakeNakama();
+  const me = { userId: "u-solo", sessionId: "s-solo", username: "me" };
+  const made = env.rpc("rpcLifelineCreate", me.userId, { name: "小青", solo: true });
+  const r = room(env.nk, env.rpc("rpcLifelineOpen", me.userId, { lifelineId: made.lifelineId }).matchId);
+  r.join([me]);
+  for (let i = 0; i < 12 * TICK; i++) r.loop();
+  r.loop([r.msg(me, OP.ROLL, { confirm: true })]);
+  assert.equal(r.life().phase, "life");
+  const theirs = r.state.record.solo, mine = G("lifeOther")(theirs);
+  const life = r.life();
+  life.turn = turnAtAge(8);
+  G("worldStartDay")(life, C);
+  life.world.fate = { mirror: null, qing: null, mei: null };
+  for (let i = 0; i < 12 * TICK; i++) r.loop();
+  assert.equal(r.life().persons[theirs].focus, undefined, "你没定，TA 也没有");
+  r.loop([r.msg(me, OP.FOCUS, { id: "study" })]);
+  for (let i = 0; i < 15 * TICK; i++) r.loop();
+  assert.ok(r.life().persons[theirs].focus, "你定了，TA 琢磨一会儿也定一个");
+  assert.equal(G("roomAutoOn")(r.state, theirs), false, "TA 的座位归 TA 自己走");
+}
+
+console.log("focus.test ✓");

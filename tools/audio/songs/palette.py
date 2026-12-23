@@ -5,6 +5,7 @@
 from tongsui_audio import sampler
 
 from .engine import *
+from .real import archtop, flute, fingers, kit, loose, nylon, room, suitcase, upright  # noqa: F401
 
 
 def norm(x):
@@ -57,8 +58,9 @@ def q_middle(s, seq, key="q"):
     """爵士吉他弹八度，Wes Montgomery 那种松。"""
     N = s.notes(seq, key, leg=.98, late=.012)
     N = [(a, d, m, v, *(r or ((-1.0,) if d > .9 else ()))) for a, d, m, v, *r in N]     # 长音从低半音滑进来
-    x = mix((font(N, s.n, 0, 26, vib=(5.0, 9, .35)), 1), (font([(a + .006, *r) for a, *r in oct(N, -1)], s.n, 0, 26), .75), (s.play(seq, lambda m, d, v: fm(m, d, v, 1.0, .8, .4, 1.4, .2, .1), key), .25))
-    x = comp(peak(lp(hp(x, 150), 6500), 1800, .8, 2.5), -20, 2.5, .008, .12)
+    N = loose(N, key, .005, .08)
+    x = mix((archtop(N, s.n, key), 1), (archtop([(a + .007, *r) for a, *r in oct(N, -1)], s.n, key + "8"), .75), (font(N, s.n, 0, 26), .18))
+    x = comp(peak(lp(hp(x, 140), 5500), 1900, .8, 3), -20, 2.5, .008, .12)
     return verb(pan(x, -.14), 1.5, .2)
 
 
@@ -95,11 +97,11 @@ def m_young(s, seq, key="m"):
 def m_middle(s, seq, key="m"):
     N = s.notes(seq, key, late=.016)
     N = [(a, d, m, v, *(r or ((-1.2,) if d > .9 else ()))) for a, d, m, v, *r in N]
-    sax = font(N, s.n, 0, 65, slide_t=.07, vib=(5.0, 16, .35))
     v = vox_line([n[:4] for n in N], ["u", "ua", "o", "a"], s.n, .07, (5, 16, .3), .12, .025, .14, 45, 3, 9)
     y = mono_line([n[:4] for n in N], s.n, .07, 2, 6, .5, 0, 700, 1300, .25, .9, .02, .1, (5, 14, .3), s=.85, seed=46)     # 话筒管那种含着说的合成器
-    x = mix((v, 1), (y, .4), (lp(sax, 4200), .35))
-    x = comp(peak(hp(x, 200), 900, .8, 1.5), -20, 2.5, .01, .12)
+    br = flute([(a, d, m - 12, v) for a, d, m, v, *_ in N], s.n, key)                   # 底下垫一支低八度的长笛，给嗓子一口气
+    x = mix((v, 1), (y, .35), (br, .3))
+    x = comp(peak(peak(hp(x, 200), 700, .8, -1.5), 3000, .8, 3), -20, 2.5, .01, .12)
     return verb(pingpong(pan(x, .12), s.t(.75), .3, .12), 1.9, .26)
 
 

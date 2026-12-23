@@ -33,12 +33,20 @@ const DECK := {
 	"hum": {"who": "mei", "at": ["teen", "young", "middle"], "w": 1.2, "len": 4.6, "rows": [[0.0, 0.35, "@hum", "ease"]]},
 	"skirt": {"who": "mei", "at": ["teen", "young"], "w": 0.9, "len": 2.8, "rows": [[0.0, 0.32, "@skirt", "ease"], [1.6, 0.35, "@skirt_see", "back"]]},
 	"heel": {"who": "mei", "at": ["childhood", "teen"], "w": 1.0, "len": 4.0, "rows": [[0.0, 0.35, "@heel", "ease"]]},
+	# 心情：低落的叹口气、拿脚尖蹭地、抬头望一望远处；高兴的踮着脚颠两下、自己偷着乐
+	"sigh": {"at": ALL, "when": "low", "w": 6.0, "len": 3.8, "rows": [[0.0, 0.75, "@sigh_in", "ease"], [0.95, 0.40, "@sigh_out", "ease"]]},
+	"scuff": {"at": ["childhood", "teen", "young"], "when": "low", "w": 4.0, "len": 4.4, "rows": [[0.0, 0.45, "@scuff", "ease"]]},
+	"far": {"at": ALL, "when": "low", "w": 4.0, "len": 4.6, "rows": [[0.0, 0.80, "@far", "ease"]]},
+	"bob": {"at": ALL, "when": "high", "w": 3.0, "len": 2.6, "rows": [[0.0, 0.25, "@bob", "back"]]},
+	"giggle": {"at": ALL, "when": "high", "w": 3.0, "len": 3.0, "rows": [[0.0, 0.35, "@giggle", "ease"]]},
 	# 中年、老年：身上的零件要动一动
 	"neck": {"who": "qing", "at": ["young", "middle"], "w": 1.1, "len": 3.8, "rows": [[0.0, 0.40, "@neck", "ease"]]},
 	"collar": {"at": ["middle"], "w": 1.0, "len": 2.8, "rows": [[0.0, 0.32, "@collar", "back"], [1.7, 0.30, "@collar_end", "back"]]},
 	"thump": {"at": ["old"], "w": 1.4, "len": 4.0, "rows": [[0.0, 0.50, "@thump", "ease"]]},
 	"swing": {"at": ["old"], "w": 1.2, "len": 5.2, "rows": [[0.0, 0.40, "@swing", "ease"]]},
 }
+## 心里难受的时候没心思做的
+const PLAYFUL := ["street", "peek", "spin", "plane", "hop", "pebble", "hum", "skirt", "heel", "swing", "stretch", "ants"]
 ## 动静大的：蹲下去、转起来、满地走。半身人像里（f.posed）不做，不然人就掉出画外了
 const BIG := ["ants", "spin", "plane", "hop", "pebble", "swing", "stretch", "heel", "skirt"]
 ## acting*.gd 的 _live_idle 是照老时间表写的：这四出各自从第几秒开始
@@ -50,6 +58,7 @@ var now := ""       ## 这会儿在演哪一出
 var start := 0.0    ## 从这一轮的第几秒开始演
 var rows: Array = []
 var span := 0.0
+var glum := false   ## 这一轮是不是耷拉着站
 var _t0 := 0.0
 var _last: Array = []
 var _calm := false
@@ -78,15 +87,16 @@ func tick(t: float) -> float:
 
 
 func _deal(first: bool) -> void:
+	glum = f.felt < (-0.30 if glum else -0.42)
 	now = pick()
 	_last.append(now)
 	if _last.size() > 4:
 		_last.pop_front()
 	var home := base()
 	var hold := _rng.randf_range(1.8, 2.8) if first else _rng.randf_range(2.6, 4.2)
-	rows = [[0.0, 0.0, home, "ease"]]
+	rows = [[0.0, 0.0 if first else 0.6, home, "ease"]]
 	if not first and _rng.randf() < 0.65:
-		rows.append([hold, 0.65, "@shift", "ease"])     # 重心倒到另一条腿上，歇一会儿再倒回来
+		rows.append([hold, 0.65, "@glum_shift" if glum else "@shift", "ease"])     # 重心倒到另一条腿上，歇一会儿再倒回来
 		hold += _rng.randf_range(2.4, 3.6)
 		rows.append([hold, 0.60, home, "ease"])
 		hold += 1.0
@@ -105,6 +115,7 @@ func _deal(first: bool) -> void:
 func only(name: String, at := 0.0) -> void:
 	now = name if name != "" else ("fringe" if f.role == "qing" else "tuck")
 	_t0 = at
+	glum = f.felt < -0.42
 	span = 1e6
 	start = 0.5 if name != "" else span
 	rows = [[0.0, 0.0, base(), "ease"]]
@@ -121,6 +132,8 @@ func pick() -> String:
 	for k: String in DECK:
 		var d: Dictionary = DECK[k]
 		if not f.stage in d.at or d.get("who", f.role) != f.role or k in _last or (f.posed and k in BIG) or not _when(str(d.get("when", ""))):
+			continue
+		if f.felt < -0.25 and k in PLAYFUL:
 			continue
 		sum += float(d.w)
 		pool.append([k, sum])
@@ -148,13 +161,22 @@ func _when(what: String) -> bool:
 			return str(air.get("weather", "")) in ["rain", "snow"] and not bool(air.get("inside", false))
 		"tired":
 			return float(air.get("energy", 60.0)) < 32.0
+		"low":
+			return f.felt < -0.35
+		"high":
+			return f.felt > 0.45
 		"hungry":
 			return float(air.get("hunger", 60.0)) < 32.0
 	return false
 
 
-func base() -> String:
+func home() -> String:
 	return "slouch" if f.role == "qing" else "pop"
+
+
+## 这会儿怎么站着：心里难受的时候换一副站相，过去了再换回来
+func base() -> String:
+	return "@glum" if glum else home()
 
 
 func key(name: String) -> Dictionary:
@@ -162,7 +184,7 @@ func key(name: String) -> Dictionary:
 
 
 func _of(change: Dictionary) -> Dictionary:
-	return a._from(base(), change)
+	return a._from(home(), change)
 
 
 ## 停住时还在动的那一层。t 从这一出开头算起
@@ -194,10 +216,61 @@ func _girl() -> bool:
 
 ## 换重心：胯、胸、头三道斜线一起翻过来
 func _shift() -> Dictionary:
-	var q: Dictionary = a._key(base())
+	var q: Dictionary = a._key(home())
 	var flip := func(v: Vector3, k: float) -> Vector3: return Vector3(v.x, v.y, -v.z * k)
 	return _of({"hips": flip.call(q.hips, 0.75), "spine": flip.call(q.spine, 0.75), "chest": flip.call(q.chest, 0.7), "head": flip.call(q.head, 0.6), "x": -float(q.x) * 0.7,
 		"look": Vector2(0.12, 0.05)})
+
+
+## 难受时的站相。小满：手插得更深，背弯下去，头垂着，拿脚边的地看；阿蘅：两只脚并着，一只手攥着另一条胳膊，整个人往里收
+func _glum() -> Dictionary:
+	if _girl():
+		return _of({"hips": Vector3(0.02, 0.04, -0.07), "spine": Vector3(0.02, 0.0, 0.06), "chest": Vector3(0.16, -0.06, 0.05), "neck": Vector3(0.08, -0.04, 0.02), "head": Vector3(0.10, -0.08, 0.10), "x": -0.014, "z": 0.030,
+			"ft_r": [0.45, 0.0, -0.004, 0.0, 0.02], "ft_l": [0.42, 0.0, 0.035, 0.0, -0.04], "cl_l": Vector3(0, -0.18, -0.06), "cl_r": Vector3(0, -0.18, 0.0),
+			"arm_l": _hang(Vector3(0.0, 0.10, 0.07), Vector3(-0.14, 0, 0)), "arm_r": a.show._to_arm(),
+			"face": {"smile": -0.45, "ache": 0.7, "brow_up": 0.5, "blink": 0.12}, "look": Vector2(-0.05, -0.50)})
+	return _of({"hips": Vector3(-0.03, 0.06, -0.07), "spine": Vector3(0.02, 0.0, 0.06), "chest": Vector3(0.30, -0.06, 0.06), "neck": Vector3(0.12, -0.04, 0.0), "head": Vector3(0.12, -0.06, 0.06), "x": -0.012,
+		"ft_l": [0.72, 0.0, 0.020, 0.0, 0.16], "cl_l": Vector3(0, -0.22, 0.0), "cl_r": Vector3(0, -0.22, 0.04),
+		"face": {"smile": -0.40, "smirk": 0.0, "ache": 0.6, "brow_up": 0.4, "blink": 0.14}, "look": Vector2(0.05, -0.55)})
+
+
+func _on_glum(change: Dictionary) -> Dictionary:
+	return a._from("@glum", change)
+
+
+func _glum_shift() -> Dictionary:
+	return _on_glum({"hips": Vector3(0.0, 0.0, 0.06), "spine": Vector3(0.03, 0.0, -0.05), "head": Vector3(0.10, 0.06, -0.06), "x": 0.014, "look": Vector2(0.15, -0.50)})
+
+
+## 叹气：肩膀跟着一口气提到耳朵边，停一下，一下子放掉
+func _sigh_in() -> Dictionary:
+	return _on_glum({"spine": Vector3(-0.07, 0.0, 0.05), "chest": Vector3(-0.02, -0.04, 0.05), "neck": Vector3(0.0, -0.04, 0.0), "head": Vector3(-0.02, -0.06, 0.06), "cl_l": Vector3(0, -0.04, 0.24), "cl_r": Vector3(0, -0.04, 0.24),
+		"face": {"smile": -0.25, "ache": 0.7, "brow_up": 0.6, "blink": 0.55}, "look": Vector2(0.0, -0.10)})
+
+
+func _sigh_out() -> Dictionary:
+	return _on_glum({"drop": 0.018, "cl_l": Vector3(0, -0.24, -0.16), "cl_r": Vector3(0, -0.24, -0.14), "face": {"smile": -0.40, "ache": 0.8, "round": 0.45, "open": 0.16, "blink": 0.35}, "look": Vector2(0.10, -0.60)})
+
+
+func _scuff() -> Dictionary:
+	return _on_glum({"x": -0.024, "ft_l": [0.80, 0.0, 0.085, 0.10, 0.05], "look": Vector2(0.12, -0.65)})
+
+
+## 抬头望一眼远处，没看见什么，又垂下来
+func _far() -> Dictionary:
+	return _on_glum({"spine": Vector3(-0.05, 0.02, 0.05), "chest": Vector3(0.08, 0.08, 0.05), "neck": Vector3(-0.02, 0.10, 0.0), "head": Vector3(-0.06, 0.14, 0.04), "face": {"smile": -0.20, "ache": 0.8, "brow_up": 0.6}, "look": Vector2(0.35, 0.28)})
+
+
+## 高兴得站不住：踮着脚颠两下
+func _bob() -> Dictionary:
+	return _of({"spine": Vector3(-0.09, 0.0, 0.03), "chest": Vector3(-0.05, -0.06, 0.03), "neck": Vector3(0.0, -0.06, 0.0), "head": Vector3(-0.03, -0.10, -0.12), "x": 0.0, "z": 0.036, "cl_l": Vector3(0, 0.04, 0.10), "cl_r": Vector3(0, 0.04, 0.10),
+		"ft_r": [0.50, 0.0, 0.0, 0.0, 0.10], "ft_l": [0.55, 0.0, 0.015, 0.0, 0.12], "face": {"smile": 1.0, "happy": 0.40, "brow_up": 0.50, "open": 0.15}, "look": Vector2(-0.22, 0.08)})
+
+
+## 想起什么来，自己偷着乐：手背挡着嘴，肩膀一抖一抖
+func _giggle() -> Dictionary:
+	return _of({"spine": Vector3(0.0, 0.0, 0.04), "chest": Vector3(0.10, -0.06, 0.04), "neck": Vector3(0.03, -0.06, 0.0), "head": Vector3(0.04, -0.10, -0.12), "cl_r": Vector3(0, -0.08, 0.16), "arm_r": a.show._to_mouth(),
+		"face": {"smile": 0.95, "happy": 0.80, "brow_up": 0.35, "flush": 0.30}, "look": Vector2(-0.15, -0.15)})
 
 
 ## 伸懒腰：先缩一下，两只手扣在头顶往上抻，脚跟都踮起来了；再往一边弯；一松劲，胳膊掉下来
@@ -495,6 +568,26 @@ func _nudge(p: Dictionary, n: String, v: Vector3) -> void:
 
 func _near(dir: int) -> String:
 	return "r" if dir > 0 else "l"
+
+
+func _do_scuff(p: Dictionary, t: float, _dir: int) -> void:
+	# 脚尖在地上来回画
+	var on := smoothstep(0.4, 0.7, t) * (1.0 - smoothstep(3.7, 4.1, t))
+	f._add(p, "th_l", Vector3(-0.07 * sin(t * 4.6) * on, 0.0, 0.0))
+	f._add(p, "kn_l", Vector3(0.07 * sin(t * 4.6) * on, 0.0, 0.0))
+
+
+func _do_bob(p: Dictionary, t: float, _dir: int) -> void:
+	var u := clampf((t - 0.2) / 1.7, 0.0, 1.0)
+	f._dip(p, 0.020 * f.height * (0.5 - 0.5 * cos(u * TAU * 4.0)) * (1.0 if u < 1.0 else 0.0))
+	f._add(p, "head", Vector3(0.05 * sin(u * TAU * 4.0), 0.0, 0.0))
+
+
+func _do_giggle(p: Dictionary, t: float, _dir: int) -> void:
+	var on := smoothstep(0.35, 0.6, t) * (1.0 - smoothstep(2.0, 2.7, t))
+	for n: String in ["cl_l", "cl_r"]:
+		f._add(p, n, Vector3(0.0, 0.0, (1.0 if n == "cl_l" else -1.0) * 0.05 * on * maxf(0.0, sin(t * 21.0))))
+	f._add(p, "chest", Vector3(0.022 * on * sin(t * 21.0), 0.0, 0.0))
 
 
 func _do_stretch(p: Dictionary, t: float, _dir: int) -> void:

@@ -37,12 +37,14 @@ function outsideFar(s: LifeState, c: Content, role: Role): boolean {
 /**
  * 各自的事（solo）要对得上人在哪儿（早上排事的时候看，worldStartDay；两个人的事不管）：
  *   requires.local  true 只给住在河畔里老楼的，false 只给住在外地的；没写不管
+ *   requires.near   true 只在两个人都住在河畔里的时候
  *   where           事情出在哪张图上：那张图和这个人得在同一片。住在外地的人，命运不往老楼那一片给他排事（隔着四个钟头的车，白白落空）
  */
 function outsideLocal(s: LifeState, c: Content, ev: LifeEvent, far: boolean, role: Role): boolean {
   var l = ev.requires && ev.requires.local;
   if (l !== undefined && l === far) return false;
   if (l && birthHomeOf(s, role) !== BIRTH_OLD_HOME) return false; // 楼道里的事只给住老楼的
+  if (ev.requires && ev.requires.near && (far || (s.persons![lifeOther(role)].alive && outsideFar(s, c, lifeOther(role))))) return false;
   if (ev.where && !!lifeAt(lifeMapIndex(c).scenes, lifeAt(lifeMapIndex(c).zones, ev.where).scene).far !== far) return false;
   return true;
 }

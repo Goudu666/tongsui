@@ -31,7 +31,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "ta"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -144,6 +144,8 @@ function checkRequires(where, rq, allowed) {
       else if (k === "flags") for (const f of v) consumed.push([where, f]);
     } else if (k === "alone") {
       if (typeof v !== "boolean") errors.push(`${where}.requires.alone: 必须是 true / false`);
+    } else if (k === "near") {
+      if (v !== true) errors.push(`${where}.requires.near: 只能写 true`);
     } else if (k === "local") {
       if (typeof v !== "boolean") errors.push(`${where}.requires.local: 必须是 true / false`);
     } else if (k === "kidAge") {
@@ -281,6 +283,7 @@ for (const file of eventFiles) {
     }
     checkRequires(at, ev.requires, REQ_KEYS);
     if (ev.requires?.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
+    if (ev.requires?.near && ev.kind !== "solo") errors.push(`${at}: requires.near 只能用于 solo（mirror 本来就要两个人到场）`);
     if (ev.requires?.ta && ev.kind !== "solo") errors.push(`${at}: requires.ta 看的是对方的标记，只能用于 solo（mirror 的 flags 本来就是两个人合起来看）`);
     // arc：一辈子的线上的一步（server/src/arc.ts）。不抢随机池，够条件的那天傍晚一定来
     if (ev.arc !== undefined) {
@@ -2161,7 +2164,7 @@ writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street
     if (list.length) folks[sc.id] = list;
   }
   // 家里人（爱人、孩子）说的话：哪几档固定，client/scripts/world/kin.gd 按档取
-  const KIN = { mate: ["morning", "evening", "night", "push", "half", "cold", "old"], kid: ["small", "child", "teen", "grown"] };
+  const KIN = { mate: ["morning", "evening", "night", "push", "half", "cold", "old", "song", "ji", "shao"], kid: ["small", "child", "teen", "grown"] };
   const kin = load("kin.yaml") ?? {};
   for (const who of Object.keys(kin)) if (!KIN[who]) errors.push(`kin.yaml: 不认识的 "${who}"（${Object.keys(KIN).join(" / ")}）`);
   for (const [who, keys] of Object.entries(KIN)) {

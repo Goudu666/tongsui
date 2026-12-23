@@ -55,7 +55,7 @@ const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点
 const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
-const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2 };
+const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40 };
 
 const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
@@ -287,7 +287,7 @@ function playLife(seed) {
 
   const rep = {
     seed, persona: PERSONA, ticks: 0, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
-    firstHour: null, gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
+    firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
@@ -427,6 +427,8 @@ function playLife(seed) {
       const peKey = pe.eventId + "@" + s.turn + ":" + w.slot + ":" + pe.roles.join(",");
       if (curEvent !== peKey) {
         curEvent = peKey; eventSince = seconds();
+        // 两个人一起经历的事占几成，照着这张单子数（tools/together.mjs）
+        rep.beats.push({ id: pe.eventId, kind: pe.kind, story: !!storyOf(pe.eventId), roles: [...pe.roles], alive: ["qing", "mei"].filter((r) => s.persons[r].alive).length, turn: s.turn, age: t.age, at: Math.round(seconds()), sec: 0 });
         const ev = evOf(pe.eventId);
         const st = storyOf(pe.eventId);
         const kind = pe.kind === "milestone" ? "milestone" : st ? "story" : pe.kind;
@@ -442,6 +444,9 @@ function playLife(seed) {
         }
         const len = (ev.text || "").length + (ev.options || []).reduce((n, o) => n + (o.text || "").length, 0);
         for (const r of pe.roles) players[r].wait = Math.round((pe.kind === "milestone" ? THINK.milestone : THINK.event + len * THINK.perChar) * TICK);
+        // 两个人动手的（一二三、双人戏）：机器人不会画也不会数，照真人演一场的工夫等着，再把手交给服务器
+        if (ev.duo) for (const r of pe.roles) players[r].wait += THINK.duo * TICK;
+        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem);
       }
       for (const r of pe.roles) {
         const P = players[r];
@@ -475,6 +480,7 @@ function playLife(seed) {
       if (seconds() - eventSince > 120 && !rep.stalls.some((x) => x.event === pe.eventId && x.turn === s.turn)) {
         rep.stalls.push({ turn: s.turn, age: t.age, slot: w.slot, event: pe.eventId, roles: pe.roles, choices: { ...pe.choices }, why: "event stuck" });
       }
+      rep.beats[rep.beats.length - 1].sec += 1 / TICK;
       step(msgs);
       continue;
     }
@@ -577,6 +583,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎

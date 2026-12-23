@@ -137,9 +137,9 @@ const steadyChoice = (s, role, ev) => G("lifeShadowChoose")(s, C, role, ev.id);
     assert.ok(own.length >= 1, `${t.name} 没有专属剧情`);
   }
   for (const ev of C.events) {
-    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格；要两个人同时动手的事（tandem）不是选出来的，on / off 是引擎折的
-    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1) || ev.tandem, `${ev.id}.${o.id} 没有性格标签，影子不会学`);
-    if (ev.kind === "mirror") assert.ok(Object.keys(ev.resonance).length >= 1, `${ev.id} 没有任何共鸣`);
+    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格；要两个人同时动手的事（tandem、duo）不是选出来的，on / off 是引擎折的
+    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1) || ev.tandem || ev.duo, `${ev.id}.${o.id} 没有性格标签，影子不会学`);
+    if (ev.kind === "mirror" && !ev.duo) assert.ok(Object.keys(ev.resonance).length >= 1, `${ev.id} 没有任何共鸣`);
   }
   console.log(`✓ 规模：${C.events.length} 个事件 / 每季都有默契事件 / 七个地点都有 / ${C.families.length} 户人家各有专属线 / ${C.talents.length - 1} 种天赋各有专属剧情`);
 }
@@ -442,6 +442,14 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_apart", "rx_fh_apart_sun"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
     sampledRare.add("l_fh_apart");
+  }
+  // 「借来的泳裤」（l_took_sea）、「看过一上午摊」（l_took_market）：小时候叫对门家带去过一回，一辈子只有千分之几的人（content/endings.yaml 里也写着）。
+  // 12-24 多了双人戏和重场戏，随机数往后一挪，前一张落到 0。照上面的办法按链条钉着：标记有人发得出，被带去的那一个一生小结就是它
+  for (const [id, flag] of [["l_took_sea", "p_took_sea"], ["l_took_market", "p_took_market"]]) {
+    assert.ok(C.events.some((e) => (e.catches ?? []).some((x) => (x.flags ?? []).includes(flag))), `${flag} 有一件「搭上了」发得出（content/duet.yaml）`);
+    const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `带着 ${flag} 的人，一生小结是它`);
+    sampledRare.add(id);
   }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {

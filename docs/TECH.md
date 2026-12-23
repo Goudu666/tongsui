@@ -137,6 +137,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
+| 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -275,9 +276,9 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
-| `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+| `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |
 
-目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）、`info_cards.gd`（自己点开看的三张：「下一道关」「成长账」「本事」）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 

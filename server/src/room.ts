@@ -399,6 +399,15 @@ function roomTookOver(state: LifelineMatch, role: Role, op: number): boolean {
   return op !== OP.CANCEL; // 撤回已经撤过了
 }
 
+/** 双人戏里的一下（duo.ts）：马上转给说过「我看着呢」的那几个 */
+function roomDuo(d: nkruntime.MatchDispatcher, s: LifelineMatch, msgs: DuoMsg[]): void {
+  for (var i = 0; i < msgs.length; i++) {
+    var to: nkruntime.Presence[] = [];
+    for (var j = 0; j < msgs[i].to.length; j++) { var p = s.presences[msgs[i].to[j]]; if (p) to.push(p); }
+    if (to.length) send(d, OP.DUO, msgs[i].body, to);
+  }
+}
+
 /**
  * 一条房间消息（客户端发来的，或者电脑陪着的座位想做的）：按消息号交给规则。
  * sender 是真人的连接；电脑的座位是 null（出错不用回话，TA 下一跳自己换主意）
@@ -503,6 +512,11 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.entry) {
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [td.entry]));
     }
+  } else if (op === OP.DUO) {
+    var du = duoInput(life, CONTENT, role, body, !sender);
+    if (du.error) sendError(dispatcher, sender, du.error);
+    roomDuo(dispatcher, state, du.msgs);
+    if (du.entry) broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [du.entry]));
   } else if (op === OP.AGAIN) {
     if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
     // 票记在存档里（重连、重启、回滚都不丢），变了就马上存一次；换世在下面，两票齐了就换。
@@ -676,7 +690,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         }
       }
       var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), roomUnhurried(state));
-      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
+      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
+      if (t.duo) roomDuo(dispatcher, state, t.duo);
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, t.entries));
       if (t.dayEnded) {

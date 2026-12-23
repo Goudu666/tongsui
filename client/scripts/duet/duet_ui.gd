@@ -96,6 +96,9 @@ func show_result(e: Dictionary) -> void:
 	var owed: Variant = d.get("owed")
 	if owed is String and owed != m.my_role and _texts("echo").has("kept"):
 		notes.append(_fill(str(_texts("echo").kept), {"b": _name(owed)}))
+	# 双人戏（duet/duo_ui.gd）：选之前演的那一场是怎么成的
+	if e.get("duo") is Dictionary and str(e.duo.get("line", "")) != "":
+		notes.append(str(e.duo.line))
 	# 等（duet/tandem_ui.gd）：这件事之前谁先到的、等了多久
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:

@@ -46,6 +46,7 @@ var _busy_fault := false
 var _resumed := false
 var _still := false
 var _done := false
+var _duo_at := 0.0
 var _tap_at := 0.0
 var _taps := 0
 var _shot_n := 0
@@ -181,6 +182,8 @@ func _bare(e: Dictionary) -> Dictionary:
 		out["tandem"] = e.tandem.get("out")
 	if e.get("sealed") is Dictionary:
 		out["sealed"] = e.sealed
+	if e.get("duo") is Dictionary:
+		out["duo"] = [e.duo.get("scene"), e.duo.get("out"), e.duo.get("keep")]
 	for key in ["wish", "promise", "habit", "skill", "home"]:
 		if e.get(key) is Dictionary:
 			out[key] = str(e[key].get("id", e[key].get("name", ""))) + str(e[key].get("role", ""))
@@ -221,6 +224,8 @@ func _where_am_i(btns: Array) -> String:
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
+		if m.duo.is_open():
+			return "duo"
 		if btns.is_empty():
 			return "wait_choice" if m.modal.has_meta("waiting_event") else "wait_modal"
 		return "modal"
@@ -297,6 +302,8 @@ func _process(delta: float) -> void:
 		_do_tandem()
 	if m.sealed.mode != "" and not _busy_fault:
 		_do_sealed()
+	if m.duo.is_open() and not _busy_fault:
+		_do_duo()
 	_tick += delta
 	if _tick < LOOK:
 		return
@@ -426,7 +433,7 @@ func _once(key: String, f: Callable) -> void:
 
 
 func _do_card(btns: Array) -> void:
-	if m.tandem.is_open():
+	if m.tandem.is_open() or m.duo.is_open():
 		return
 	var text := _modal_text()
 	if text != _card_sig:
@@ -497,6 +504,34 @@ func _do_tandem() -> void:
 			m.tandem._on_grip(0 if bot == "qing" else 1)
 	else:
 		m.tandem._on_tap()
+
+
+## 双人戏：点掉开场那张纸，轮到画就画两笔，轮到猜就挨个猜（真的走台子上的手指头）
+func _do_duo() -> void:
+	var st = m.duo.stage
+	if _now() - _duo_at < maxf(0.6, think * 0.5):
+		return
+	_duo_at = _now()
+	if not st.opened:
+		st.skip_intro()
+		return
+	if not st.both_ready() or st.ending != "":
+		return
+	var at := Vector2.INF
+	if st.phase == "pick" and st._mine():
+		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
+	elif st.phase == "draw" and not st._mine():
+		for i in st.tiles.size():
+			if not st.wrong.has(i) and at == Vector2.INF:
+				at = st._tile_rect(i).get_center()
+	elif st.phase == "draw" and st.look == 0:
+		var r: Rect2 = st._page()
+		at = r.position + r.size * Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))
+	if at == Vector2.INF:
+		return
+	st._press(at)
+	st._drag(at + Vector2(40, 30))
+	st._release(at + Vector2(40, 30))
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

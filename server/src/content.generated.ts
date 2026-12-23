@@ -76985,7 +76985,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 5,
+  "weight": 14,
   "where": "roof",
   "when": null,
   "hint": "楼顶过了一群鸽子。",
@@ -99983,7 +99983,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 14,
+  "weight": 40,
   "where": "hotel_hall",
   "when": [
    600,
@@ -101750,7 +101750,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 9,
+  "weight": 36,
   "where": "lib_steps",
   "when": [
    540,
@@ -109971,10 +109971,65 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
+ },
+ {
+  "id": "u_note",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   480,
+   720
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 8,
+   "maxAge": 10
+  },
+  "title": "传纸条",
+  "text": "第三节课，老师转过身去抄题，抄了半黑板。一张纸条从桌子底下推过来，角上写着一个字：猜。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "note",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "3133972d7e1f",
+ "version": "4f7539785502",
  "drama": {
   "recall": {
    "letter": {
@@ -130117,6 +130172,329 @@ var CONTENT: Content = {
    ],
    "close": 1,
    "memory": "等来的人"
+  }
+ },
+ "duo": {
+  "note": {
+   "outs": {
+    "quick": {
+     "text": "一张{x}，一张{y}，都是一眼猜着的。下课铃响了，纸条折了四折，两个人抢着往自己铅笔盒里塞。",
+     "memory": "铅笔盒里的画",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "wrong": {
+     "text": "明明画的是{w}，先猜成了{z}。画的那个趴在桌上，肩膀直抖。",
+     "memory": "猜岔了的画",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "told": {
+     "text": "那张{t}到底没猜着，凑到耳朵边上才说出来。纸条翻过去，重看了一遍。",
+     "memory": "耳朵边上的话",
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "caught": {
+     "text": "粉笔头正打在{c}的手背上。纸条叫老师收走，贴在黑板边上，全班猜了一个礼拜。",
+     "memory": "黑板边上的画",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "words": [
+    {
+     "id": "@",
+     "text": "TA",
+     "ink": [
+      "qdw3mei3of43ufp43g84fgq4vh55ehi5zhs6mhy7ai27zi28ohy9dhsa2hiaph6bagqbsg9c8fqclf5cuejd0dxd2dad0cpcvc4cmbkc9b3btanbbabaqa1a39u9f9r8q9q819u7ba06na960am5fb14wbi4gc244cm3ud83odv3meh3o",
+      "q9i649k5l9s52a34laj45b23sbp3hce39d534dw32en34fe39g33hgq3sh945hp4li052i85lia64",
+      "qc87kck7tck8cc78kbv8abx7rca7k",
+      "qfk7kfw7tfw8cfj8kf78af97rfm7k",
+      "qfja7f8aoenb0dwb4d5b0ckaoc9a7",
+      "qa06e9v739q7s9l8h9g969da099au96bo",
+      "qhs6ehx73i27si78hic96ifa0ijauimbo"
+     ]
+    },
+    {
+     "id": "popsicle",
+     "text": "冰棍",
+     "ink": [
+      "qb4c8b4bjb4aub4a5b49gb48rb482b47db46ob45zb45abe4qbo46by3mcl3fd939dw32ej39f73ffu3mg446ge4qgo5ago5zgo6ogo7dgo82go8rgo9ggoa5goaugobjgoc8fzc8fac8elc8dwc8d7c8cic8btc8b4c8",
+      "qdcc8dcd0dcdsdcekdcfcdcg4dwg4egg4egfcegekegdsegd0egc8",
+      "qcs5acs60cs6pcs7fcs85cs8vcs9kcsaa",
+      "qf05af060f06pf07ff085f08vf09kf0aa"
+     ]
+    },
+    {
+     "id": "bike",
+     "text": "自行车",
+     "ink": [
+      "q8c8m908o9n8wa897aq9nb5a6bgarbmbeboc2blcqbdddb0dxakefa1et9ff38sf984fa7gf66uex69ek5se35fdj55cx51ca51bl56ay5fac5t9s6a9b6u8z7h8q858m8t8n",
+      "qjg8mk48okr8wlc97lu9nm9a6mkarmqbemsc2mpcqmhddm4dxloefl5etkjf3jwf9j8faikf6hyexhdekgwe3gjdjg9cxg5cag5blgaaygjacgx9she9bhy8zil8qj98mjx8n",
+      "q8cby8rbc96ap9la3a09gaf8uau87b97lbo6ycd6yd26ydr6yeg6yf56yfu6ygj6yh86ygt7lge87fz8ufk9gf5a3eqapebbcdwbyd7bycibybtbyb4byafby9qby91by8cby",
+      "qdwbydmbcdcapd2a3cs9gci8uc887by7lbo6ybe69b45k",
+      "qa05kar5kbh5kc85k",
+      "qjgbyj7baiyamip9yig9ai78mhy7yhp7ahg6mh75ygy5ag450fa4qeq5a"
+     ]
+    },
+    {
+     "id": "cabbage",
+     "text": "大白菜",
+     "ink": [
+      "qdw7ieh7kf27rfm81g48fgj8xgx9ih7a5heauhhbkhicahed0h7dpgxecgkexg5fffnfuf4g5ejgbdygedcgccrg6c8fwbqfibaf0awegamdtafd4abceaaboadayaka9au9lb690bm8ic483cn7sd77ldt7iee7k",
+      "q9lau95ae8q9u8f97878i837r827085698c5i8m4v8z499e3s9w3faf36az32bj33c33acl3ld240dg4k",
+      "qec4keq40f73lfp3ag933gt32hd36hw3fie3sit49j64vjg5ijn69jq70jp7rjl8ijd97j29uinaei7au",
+      "qba6fb55qb451b84cbg3obt33c82mcr29db21dw1yeh21f129fk2mfz33gc3ogk4cgo51gn5qgi6f",
+      "qdwfkdweudwe5dwdfdwcqdwc0dwbbdwaldw9wdw96",
+      "qdwcsdic6d4bkcqayccacby9q",
+      "qdwcseac6eobkf2ayfgacfu9q"
+     ]
+    },
+    {
+     "id": "cat",
+     "text": "小猫",
+     "ink": [
+      "qbo3mce3od33vdq45ea4keq51f15lf866fa6sf67eey7yel8he38ydi9bcu9kc59pbf9qap9ma19e9f928w8n8i84887k836z836d885r8i578x4p9g49a23yaq3qbg3mc63n",
+      "q8m508p4b8r3m8u2x8w289e2n9v32ad3hau3w",
+      "qci3wd03hdh32dz2neg28ej2xel3meo4beq50",
+      "qaf5yaq66ap6nae6ua46la564ah5y",
+      "qcx5yd866d76ncw6ucm6lcn64cz5y",
+      "qbe7nby7nbo82be7n",
+      "q8c787n736y6y696t5k6o",
+      "q8c7x7n816y8569885k8c",
+      "qf078fp73ge6yh36ths6o",
+      "qf07xfp81ge85h388hs8c",
+      "q9tbxa0beabawaqagb9a1bw9pck9gdb9ae296eu96fl9agc9gh09phna1i6agilawiwbej3bx",
+      "q9qd2agd2b6d2bwd2cnd2ddd2e3d2etd2fjd2g9d2h0d2hqd2igd2j6d2",
+      "qj6csjvcdkkbyl9bjlyb4m1afm39qm691m88c"
+     ]
+    },
+    {
+     "id": "fish",
+     "text": "鱼",
+     "ink": [
+      "qc85ad35bdx5feq5kfh5sg762gt6ehd6rhu76i77lig82il8jim91ij9iic9zi0afhmauh3b8giblfubvf3c4ebcbdhcfcncibsciaxcfa4cb9cc48lbv7xbk7cb86uau6fae649y5x9h5u905v8i61816a7l6n75746q7n6d8a62905s9r5kak5ebf5bc95ad45b",
+      "qic8wiw8hjg82k07nkk78l46tlo6em85zms5kmo68mk6wmg7kmc88m88wmc9kmga8mkawmobkmsc8m8btlobel4azkkakk0a5jg9qiw9bic8w",
+      "q8w7o987v988a8v8g8j888l7u8y7o",
+      "qb46ebi6jbu6zc37nc78gc79cc3a5buatbib9b4be",
+      "qd25adf4qdr46e43meg32ev3rfa4gfp55g45u"
+     ]
+    },
+    {
+     "id": "sun",
+     "text": "太阳",
+     "ink": [
+      "qdw5aek5cf75jfs5tgb67gr6ph479hd7vhh8jhi96hd9uh5aggtb1gdbjfubxf9c8encfdzcidbcgcocac2c0bjbmb3b5apalag9zab9caa8oae81am7eax6ubd6bbv5wcg5ld35ddq5aee5b",
+      "qdw46dw3cdw2idw1o",
+      "qdwdmdwegdwfadwg4",
+      "q968w8h8w7s8w738w6e8w",
+      "qim8wjb8wk08wkp8wle8w",
+      "qak5ka3539l4l94448m3m",
+      "qh85khq53i74lip44j63m",
+      "qakc8a3cq9ld794dp8me6",
+      "qh8c8hqcqi7d7ipdpj6e6"
+     ]
+    },
+    {
+     "id": "umbrella",
+     "text": "雨伞",
+     "ink": [
+      "q6e8c6f7q6j756q6k6z607a5g7o4y834g8l40953m9q39ad2yb12pbq2hcf2cd629dw28em29fd2cg22hgr2phf2yi239in3mj740jp4gk44yki5gkt60l26kl975ld7qle8c",
+      "q6e8c71827p7s8c7i8y7s9j82a58car82be7sc07icn7sd982dw8cej82f57sfs7ige7sh182hn8ci982iu7sjg7ik37skr82le8c",
+      "qdw28dw2ydw3ndw4ddw52dw5sdw6hdw77dw7wdw8mdw9cdwa1dwardwbgdwc6dwcvdwdldweadwf0dmfkdcg4csg4c8g4btf5"
+     ]
+    },
+    {
+     "id": "glasses",
+     "text": "眼镜",
+     "ink": [
+      "q9q64ah66b66cbu6nce70cu7hd580db8kdc95d69pcwa8chapbxb3babealbl9ubo94bn8ebh7qb775au6oae6c9v669b648r68866i7n6w767f6r826f8r689h64a865",
+      "qi264it66ji6ck66nkq70l67hlh80ln8klo95li9pl8a8ktapk9b3jmbeixbli6bohgbngqbhg2b7fhauf0aeeo9vei9beg8rek86eu7nf876fr6rge6fh368ht64ik65",
+      "qdc8mdw87eg8m",
+      "q648m5i8c4v82497s3m7i3c87328w",
+      "qlo8mmb8cmx82nk7so67iog87oq8w"
+     ]
+    },
+    {
+     "id": "house",
+     "text": "房子",
+     "ink": [
+      "q7s8c7s937s9u7sal7sbc7sc37scu7sdl7sec7sf37sfu8ifu98fu9yfuaofubdfuc3fuctfudjfue9fuezfufpfugffuh4fuhufuikfujafuk0fuk0f3k0eck0dlk0cuk0c3k0bck0alk09uk093k08c",
+      "q648m6o86787r7s7b8c6v8w6f9g60a05kak54b44pbo49c83tcs3ddc2ydw2ieg2yf03dfk3tg449go4ph854hs5kic60iw6fjg6vk07bkk7rl486lo8mkz8mk98mjk8miu8mi58mhf8mgq8mg08mfb8mel8mdw8md78mch8mbs8mb28mad8m9n8m8y8m888m7j8m6t8m648m",
+      "qcifucif5ciegcidrcid2cicdcibod7bodwboelbofabofacdfad2fadrfaegfaf5fafu",
+      "q8wa09na0ada0b4a0b4arb4bhb4c8adc89nc88wc88wbh8war8wa0",
+      "qgoa0hfa0i5a0iwa0iwariwbhiwc8i5c8hfc8goc8gobhgoargoa0"
+     ]
+    },
+    {
+     "id": "kite",
+     "text": "风筝",
+     "ink": [
+      "qdw1oef28ey2sfg3cfz3wgi4gh150hj5ki264hn6oh878gt7sge8cfz8wfk9gf5a0eqakebb4dwbodhb4d2akcna0c89gbt8wbe8caz7sak78a56o9q64a95kas50ba4gbt3wcc3ccv2sdd28dw1o",
+      "qdw1odw2edw33dw3tdw4jdw59dw5ydw6odw7edw83dw8tdw9jdwa9dwaydwbo",
+      "q9q64af64b464bt64ci64d764dw64el64fa64fz64go64hd64i264",
+      "qdwbodjc8d5cscsdcdcdpdwe3egegdzexdjfdd2fudrgeeggy"
+     ]
+    },
+    {
+     "id": "bulb",
+     "text": "灯泡",
+     "ink": [
+      "qb89var9ead8va28a9u7o9r719q6d9u5qa153ac4iaq3zb63ibp34ca2tcx2mdk2ie82iev2mfi2tg334gm3ih23zhg4ihr53hy5qi26di171hy7ohq8ahf8vh19egk9v",
+      "qb99vbfajbmb7bsbubyci",
+      "qgj9vgdajg7b7g0bufuci",
+      "qbycicqcidicieacif2cifucifudcfue6fuf0f2f0eaf0dif0cqf0byf0bye6bydcbyci",
+      "qbydccqdcdidceadcf2dcfudc",
+      "qbye6cqe6die6eae6f2e6fue6",
+      "qci8ccs7ld26vdc64dp6ve37leg8ceq7lf06vfa64"
+     ]
+    },
+    {
+     "id": "egg",
+     "text": "荷包蛋",
+     "ink": [
+      "q789g7g8s7o847w7g846s8c64905y9o5sac5mb05gbo5acd4vd24gdr41eg3mf23wfn46g94ggv4qhg50i25aii5uiy6eje6yju7ika82kg8qkm9eksa2kyaql4bekgbqjsc2j4ceigcqhsd2h3dhgedwfpebf0eqecegdoe6d0dwccdmbodcb0daacd89od690d48cd284cc7wbm7oaw7ga6789g",
+      "qdw73em76f97hfr7wg48gg993g69qfwaafeasesb3e3b9ddb7cpazc5akbra1bk9fbk8sbt87c87pct7bdi74e874"
+     ]
+    },
+    {
+     "id": "tanghulu",
+     "text": "糖葫芦",
+     "ink": [
+      "qhs20if25iy2ija31je3oj94biv4tib55ho58h252gk4ng943g63ggd2ugs2chd22i021",
+      "qfk4dg74igq4vh25eh661h16ogn76g37ifg7leu7fec70e16gdy5te557ek4pf54ffs4e",
+      "qdc6qdz6vei78eu7rey8eet91ef9jdv9vd89ycm9sc49dbt8tbq86bx7kcc72cx6sdk6r",
+      "qb493br98ca9lcma4cqarclbec7bwbnc8b0cbaec59wbq9lb69iaj9p9xa49fap95bc94",
+      "qa0by9hci8zd28gdm7ye67feq6xfa6efu"
+     ]
+    },
+    {
+     "id": "key",
+     "text": "钥匙",
+     "ink": [
+      "q825k8q5m9d5u9y65ag6lav74b67pbc8cbe90bb9ob3abaqavaabd9rbr95c18ic77uc876c46kbv5zbi5ib155ah4v9v4r984r8j4w7w557a5j6q60696k5x775o7v5k8j5l",
+      "q827n8p7t958a9b8y949k8ma07za57c9x6x9f6t8r72857l7q887n",
+      "qbe8wc48wcu8wdk8wea8wf08wfq8wgg8wh68whw8wim8wjc8wk28wks8wli8wm88w",
+      "qjg8wjg9qjgakjgbe",
+      "qle8wle9jlea7leau"
+     ]
+    },
+    {
+     "id": "scissors",
+     "text": "剪子",
+     "ink": [
+      "q8wb99kbda5boamc5awcrazdfaue2aiena1f39ffd8rff83f97jex74ee6vds6td470ch7dbx7wbi8iba96ba",
+      "q8w2n9k2ra532am3jaw45az4tau5gai61a16h9f6r8r6t836n7j6b745s6v566t4i703v7d3b7w2w8i2o962o",
+      "qakbyb6blbsb9ceawd0ajdna7e99uev9ifh95g38sgp8ghb83hx7qij7ej571js6pke6cl05zlm5nm85a",
+      "qak64b76hbv6uci76d57jdt7weg89f38lfr8yge9bh19ohpa1icadizaqjnb3kabgkxbsllc5m8ci"
+     ]
+    },
+    {
+     "id": "worm",
+     "text": "蚯蚓",
+     "ink": [
+      "q46b44laf509q5f915u8c6h8c758c7s8c87918m9q91af9gb4a3bearbobebybwbccdapcva3dc9gdr8ze68hel80f07ifn7sgb82gy8chb91hn9qi0aficb4izbejnbokabyksbel9aulraam89qmp99n58tnm8c"
+     ]
+    },
+    {
+     "id": "fart",
+     "text": "放屁",
+     "ink": [
+      "qdrbyd5c8cicfbucib6chaicc9wc49bbr8sbc8cau7zaa7q9o7k907i8c7k7o7q707z6e8c5u8s5c9b4x9w4kai4cb647bu46ci49d54gdr4q",
+      "qboa0cia2daa7e1afepaqfab3frbjg4c0gbcjged2gbdlg4e4frelfaf1epfee1fp",
+      "qegaafaaag4aa",
+      "qic91j197jh9mjka6j8aoimayhwaxhcakh3a1h99iht94ii91",
+      "qku7nll7sm685mh8nmg98m39qlha2kqa5k09zjg9lj692j98hjo80kb7pl27n",
+      "qnw5poo5tpb64ps6lpz75pv7ppi87ow8ko58rnd8pmn8gm481lu7ilu6xm56emp5zne5ro65q"
+     ]
+    },
+    {
+     "id": "tree",
+     "text": "大树",
+     "ink": [
+      "qcsg4ctffcveqcwe1cxdccycnd0byd1b9d2ak",
+      "qfag4f9fff8eqf6e1f5dcf4cnf3byf1b9f0ak",
+      "qc8ahblapawaua6at9hap8uag8aa37t9n7h947a8j787y7c7d7l6t7z6b8h5w925l9q5daf5ab55c",
+      "q9s5j9q4z9t4fa13wad3eau2xbe2kc229cr22di1yea1yf122fq29ge2kgy2xhf3ehr3whz4fi24zi05j",
+      "qgx5chn5aic5dj05ljl5wk36bkh6tkq7dku7yks8jkl94k99njsa3j8agilaphwath6aughapfuah",
+      "qc8aud0audsauekaufcaug4au"
+     ]
+    },
+    {
+     "id": "melon",
+     "text": "西瓜",
+     "ink": [
+      "qdw3men3nfd3rg33wgs44hg4ei24qim54j55jjl60jz6ikb71kk7mkq86kt8sku9dkr9ykmajkeb4k4bnjqc6jbcnitd3i9dihnduh0e5gcedfmekeweoe5eqdfeqcoenbyeib9ebale29ydq9ddd8tcz8cci7xc07lbh7bay74ad6z9s6y966z8l74807b7f7k6v7x6c8b5v8t5e9c4z9x4mak4bb841bx3ucn3pdd3ne43mev3o",
+      "qdw3mdh4bd250cn5pc86ecb73cd7scg8hci96cg9vcdakcbb9c8bycncnd2dcdhe1dweq",
+      "qdw3md83zcj4cbv4pb751aj5e9u5r9664916w8w7n8r8f8m968r9y8wap91bh96c89uclajcyb7dbbvdncje0d8eddweq",
+      "qdw3mek3zf94cfx4pgl51h95ehy5rim64ir6wiw7nj18fj696j19yiwapirbhimc8hyclh9cygldbfxdnf9e0ekeddweq",
+      "qdw3me62xeg28f023fk1y"
+     ]
+    },
+    {
+     "id": "train",
+     "text": "火车",
+     "ink": [
+      "q5kdc5kcl5kbv5kb45kad5k9n5k8w5k855k7f5k6o696o6y6o7n6o8c6o916o9q6oaf6ob46ob47fb485b48wb49nb4adb4b4b4bvb4clb4dcafdc9qdc91dc8cdc7ndc6ydc69dc5kdc",
+      "qb496bt96cj96d896dx96en96fc96g196gr96hg96i596iv96jk96k996kz96lo96lo9vloaklob9lobylocnlodckzdck9dcjkdcivdci5dchgdcgrdcg1dcfcdcendcdxdcd8dccjdcbtdcb4dc",
+      "qjg96jg8fjg7njg6wjg64k064kk64kk6wkk7nkk8fkk96",
+      "q82ci8qco98d49gds9ceg8xez8bf97mf872eu6qe96pdl70cz7lcl89ci",
+      "qdccie0coeid4eqdsemege7ezdlf9cwf8cceuc0e9bzdlcaczcvcldjci",
+      "qimcijacojsd4k0dsjwegjhezivf9i6f8hmeuhae9h9dlhkczi5clitci",
+      "ql43hlw3nme42mh4mm454lf5ekm5djz50jq4hjx3ykj3klb3h",
+      "qnm1ooe1tp026pa2op538on3nnx3vn33umf3km033m02jmd22n11qnu1o",
+      "q6o827g8287828z829q829q8t9q9j9qaa8zaa87aa7gaa6oaa6o9j6o8t6o82"
+     ]
+    },
+    {
+     "id": "snow",
+     "text": "雪人",
+     "ink": [
+      "qdw7sel7ufa7zfy87gk8ih38whl9chz9viaafiib0ilbmimc9iicviadghze1hlejh4f0gkfefyfpfbfxemg2dxg4d8g2cjfybvfqb9feapf1a8ek9te29idi9bcw97ca96bo9ab29hag9s9wa69dan8xb78jbt87cg7zd57udu7sek7t",
+      "qdw2iel2lf82tft36ga3ogl49gs4wgt5jgn67gc6sfx7afd7peq7ye182dc80cp7tc37hbm70b96gb15taz55b34ibd3wbs3dcb2ycx2odm2ieb2j",
+      "qcx4id44md44ucw4ycq4tcr4lcy4i",
+      "qev4if24mf24ueu4yeo4tep4lew4i",
+      "qdw5fej5kf55pfs5uge5zfk61eq62dw64",
+      "q9gau8uad899x7n9g718z6g8j5u82",
+      "qicauiyadjj9xk59gkr8zlc8jly82",
+      "qdwame3aqe3aydvb2dpaxdqapdxam",
+      "qdwcae3cee3cmdvcqdpcldqcddxca"
+     ]
+    },
+    {
+     "id": "thunder",
+     "text": "打雷",
+     "ink": [
+      "q6e786b6l675x645a6o4v784g7s418c3m8z3r9l3wa841au46be3rby3cci2xd22idu2nel2sfd2xg432go3jh83zhs4gih4gj64gjv4gkk4gl153lh5rly6elh6vl17bkk7sjv7sj57sig7shq7sh17sgb7sfm7sew7se77sdh7scs7sc27sbd7san7s9y7s987s8j7s7t7s747s6e7s6e78",
+      "qf082em8me796dt9qdfaad1aucmbec8byd2bydwbyeqbyeccjdzd5dldqd7ebctewcgfic2g3bogo"
+     ]
+    },
+    {
+     "id": "snot",
+     "text": "流鼻涕",
+     "ink": [
+      "qdw1oej1pf61tfs20ge29gy2lhh2zhz3fif3xis4hj452jd5ojk6bjo6zjq7njp8cjm90jg9nj8aaixawikbgi5bzhocgh6cugmd7g1dhfedoesdte5dwdhdvcudsc8dnbmdeb1d4ahcr9zcb9jbu94bb8saq8ia48a9h858u8285827h856t8a658h5i8r4w934b9h3s9x3aaf2vaz2ibk27c51ycs1sdf1pe21oep1q",
+      "qbo5mc05vc06ebn6mbb6cbd5tbq5m",
+      "qg45mgg5vgg6eg36mfr6cft5tg65m",
+      "qdw6odm7bdc7zd28mdw8meq8m",
+      "qdh8wdf9ndeaddcb4dhbydmcs",
+      "qeb8wec9leeaaefazegboedcfe9d5e6dw",
+      "qbyc8cqc8dic8eac8f2c8fuc8"
+     ]
+    }
+   ]
   }
  },
  "letters": {

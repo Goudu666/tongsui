@@ -100,7 +100,7 @@
 | `T-SCN-28` | 小院 `nook`：三十岁租房、两家合住的人住的地方。两间屋门对着门，中间水龙头、灶和一根晾衣绳；谁进得来由 `lodge` 判 | `[CLAUDE]` | `client/scripts/world3d/nook3d.gd`, `content/maps/{nook,street}.yaml`, `server/src/world.ts` | `T-SCN-27` | `DONE` | 规则见 `docs/BIRTH.md` 第七节末尾；`away.test` 断言醒在哪张床 |
 | `T-SCN-29` | 家里看得见人：和别人成了家的那位爱人、孩子，早上和傍晚以后在家里站着，走近了说一句 | `[CLAUDE]` | `content/kin.yaml`, `client/scripts/world/{kin,folks}.gd`, `server/src/family.ts` | `T-SCN-28` | `DONE` | 只是画面，不进结算；`WORLD.actors[role].mate` 是可选字段，协议版本不动。规则见 `docs/FAMILY.md` 第二节 |
 | `T-SCN-30` | 拍照的镜头：真透视、能绕着人转、换焦段、真景深；借钟点和天气；观景点；照片进相册 | `[CLAUDE]` | `client/scripts/world3d/photo_rig3d.gd`, `client/shaders/3d/photo_*.gdshader`, `client/scripts/ui/{photo_studio,album_page,day_album}.gd`, `stage3d.gd`（`lens`、`borrow_air`、`air` 三个口子）, `tools/shots/photo3d.gd` | `T-SCN-27` | `DONE` | 别的线要接管镜头，也走 `stage3d.lens`（有 `aim(cam)` 就行） |
-| `T-SCN-31` | 专门跑去看的风景：山上的长城（云海日出）、河灯、雪乡、花堤 | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新） | `T-SCN-30` | `IN_PROGRESS` | 一张图一条 PR。长城 `greatwall` 做完了（底子 `vista3d.gd`、`tools/art/build_vista.gd`）；取景点（每张图两三个）跟着一起做 |
+| `T-SCN-31` | 专门跑去看的风景：山上的长城（云海日出）、河灯、雪乡、花堤 | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新） | `T-SCN-30` | `IN_PROGRESS` | 一张图一条 PR。长城 `greatwall` 做完了（底子 `vista3d.gd`、`tools/art/build_vista.gd`）；放灯的河湾 `lantern`（底子 `shore3d.gd`）和每张图两三个取景点（`vistas.gd`）做完了 |
 
 ---
 

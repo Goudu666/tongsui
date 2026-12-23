@@ -18,10 +18,16 @@ var _clouds: Array = []        ## 云海的料
 var parked := false:
 	set(v):
 		parked = v
-		for n in ["hills", "clouds"]:
+		for n in ["hills", "clouds", "far", "far_in_water", "boat_in_water", "lamps", "lamps_in_water", "lamps_glow"]:
 			var far := get_node_or_null(n)
 			if far != null:
 				(far as Node3D).visible = not v
+		var pond := get_node_or_null("pond") as MeshInstance3D
+		if v and pond != null:   # 倒影一片一片拍会错开，2D 那边铺一层平的水色
+			var flat := StandardMaterial3D.new()
+			flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			flat.albedo_color = Color("#6f94a0")
+			pond.material_override = flat
 var night_wall := 0.0          ## 夜里远处那道城墙上的灯亮几成（天全黑时）
 
 

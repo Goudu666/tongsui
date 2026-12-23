@@ -937,6 +937,19 @@ actions:
     money: -2
     needs: { mood: 8 }
     together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。 }
+  # 放灯的河湾（lantern.yaml）：天黑了才放灯，看灯不要钱
+  - id: lamp_float
+    label: 放一盏河灯
+    minutes: 30
+    requires: { hours: [1080, 1440] }
+    money: -2
+    needs: { mood: 13 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 两盏灯挨着下的水，漂出去老远还挨着。谁先认不出来的，都不肯说。 }
+  - id: lamp_watch
+    label: 看水里的影子
+    minutes: 30
+    needs: { mood: 9 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 桥在水里也有半个，合起来是个圆。一阵风来，圆的碎了，又慢慢长好。 }
   # 百货大楼（store.yaml）：橱窗外头不要钱
   - id: window_train
     label: 趴橱窗上看小火车

@@ -103545,7 +103545,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "0f3f828ae140",
+ "version": "4c51479ee48b",
  "drama": {
   "recall": {
    "letter": {
@@ -109451,6 +109451,61 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "lamp_float",
+    "label": "放一盏河灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1080,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 13
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "两盏灯挨着下的水，漂出去老远还挨着。谁先认不出来的，都不肯说。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lamp_watch",
+    "label": "看水里的影子",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "桥在水里也有半个，合起来是个圆。一阵风来，圆的碎了，又慢慢长好。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -112487,6 +112542,20 @@ var CONTENT: Content = {
      "minAge": 8
     },
     "far": false
+   },
+   {
+    "id": "lantern",
+    "name": "放灯的河湾",
+    "index": 31,
+    "top": 62000,
+    "width": 3000,
+    "floors": [
+     62760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -113211,6 +113280,54 @@ var CONTENT: Content = {
      2200,
      50360,
      1200,
+     420
+    ]
+   },
+   {
+    "id": "bay_willow",
+    "name": "河湾柳树下",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     0,
+     1050
+    ],
+    "rect": [
+     0,
+     62360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "bay_steps",
+    "name": "下水的石阶",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1050,
+     1950
+    ],
+    "rect": [
+     1050,
+     62360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "bay_boat",
+    "name": "泊船的地方",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1950,
+     3000
+    ],
+    "rect": [
+     1950,
+     62360,
+     1050,
      420
     ]
    },
@@ -115641,6 +115758,61 @@ var CONTENT: Content = {
      "bath_tea"
     ],
     "action": "bath_soak"
+   },
+   {
+    "id": "bay_stall",
+    "zone": "bay_willow",
+    "scene": "lantern",
+    "at": [
+     430,
+     62760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "bay_steps",
+    "zone": "bay_steps",
+    "scene": "lantern",
+    "at": [
+     1500,
+     62760
+    ],
+    "actions": [
+     "lamp_float",
+     "lamp_watch"
+    ],
+    "action": "lamp_float"
+   },
+   {
+    "id": "bay_boat",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2300,
+     62760
+    ],
+    "actions": [
+     "lamp_watch",
+     "walk_river"
+    ],
+    "action": "lamp_watch"
+   },
+   {
+    "id": "bay_bench",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2760,
+     62760
+    ],
+    "actions": [
+     "wait_sit",
+     "lamp_watch"
+    ],
+    "action": "wait_sit"
    },
    {
     "id": "lib_step",
@@ -118098,6 +118270,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "lantern.to_river",
+    "scene": "lantern",
+    "at": [
+     100,
+     62760
+    ],
+    "to": "river",
+    "arrive": [
+     3320,
+     4760
+    ],
+    "label": "沿河走回去",
+    "ride": 20
+   },
+   {
     "id": "library.to_street",
     "scene": "library",
     "at": [
@@ -118261,6 +118448,21 @@ var CONTENT: Content = {
     ],
     "label": "过桥",
     "ride": 60
+   },
+   {
+    "id": "river.to_lantern",
+    "scene": "river",
+    "at": [
+     3320,
+     4760
+    ],
+    "to": "lantern",
+    "arrive": [
+     100,
+     62760
+    ],
+    "label": "沿河走到河湾",
+    "ride": 20
    },
    {
     "id": "seaside.to_home",
@@ -118701,7 +118903,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   62000
+   64000
   ],
   "spawn": {
    "qing": [

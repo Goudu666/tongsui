@@ -85,6 +85,10 @@
    "lane_barber_man",
    "lane_bath_man"
   ],
+  "lantern": [
+   "bay_lamp_seller",
+   "bay_boatman"
+  ],
   "library": [
    "lib_keeper",
    "lib_oldman"
@@ -572,6 +576,24 @@
   "lane_bath_man": {
    "scene": "lane",
    "row": 2,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
+   ]
+  },
+  "bay_lamp_seller": {
+   "scene": "lantern",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "bay_boatman": {
+   "scene": "lantern",
+   "row": 1,
    "sit": false,
    "bubbles": [
     "dots",

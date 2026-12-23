@@ -859,6 +859,48 @@
    }
   }
  ],
+ "lantern": [
+  {
+   "id": "bay_lamp_seller",
+   "name": "扎灯的",
+   "at": 660,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "蹲稳了再撒手，灯跑不了。"
+    ],
+    "young": [
+     "写上名字也行，不写它也认得路。"
+    ],
+    "default": [
+     "挡着点儿风，点着了再放。"
+    ]
+   }
+  },
+  {
+   "id": "bay_boatman",
+   "name": "看船的",
+   "at": 2080,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "default": [
+     "明儿一早我划到下头，把灯都捞回来。"
+    ]
+   }
+  }
+ ],
  "library": [
   {
    "id": "lib_keeper",

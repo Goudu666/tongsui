@@ -1,0 +1,45 @@
+# 放灯的河湾：海河下游拐弯的地方，水静。天黑以后两块钱一盏纸灯，点上，从石阶上放下去，顺水漂走。
+# 白天是一处安静的河岸：柳树、石阶、泊着的木船、对岸一溜老房子和圆拱桥。看灯不要钱。写法见 building.yaml 文件头。
+
+id: lantern
+name: 放灯的河湾
+width: 3000
+unlock: { minAge: 5 }
+
+areas:
+  - { id: bay_willow, name: 河湾柳树下, span: [ 0, 1050 ], floor: 0 }
+  - { id: bay_steps, name: 下水的石阶, span: [ 1050, 1950 ], floor: 0 }
+  - { id: bay_boat, name: 泊船的地方, span: [ 1950, 3000 ], floor: 0 }
+
+exits:
+  - { id: to_river, at: 100, to: river, arrive: 3320, label: 沿河走回去, ride: 20 }
+
+spots:
+  - { id: bay_stall, at: 430, area: bay_willow, actions: [ chat ] }
+  - { id: bay_steps, at: 1500, area: bay_steps, actions: [ lamp_float, lamp_watch ] }
+  - { id: bay_boat, at: 2300, area: bay_boat, actions: [ lamp_watch, walk_river ] }
+  - { id: bay_bench, at: 2760, area: bay_boat, actions: [ wait_sit, lamp_watch ] }
+
+npcs:
+  - id: bay_lamp_seller
+    name: 扎灯的
+    at: 660
+    slots: [ pm, evening, night ]
+    lines:
+      childhood:
+        - 蹲稳了再撒手，灯跑不了。
+      young:
+        - 写上名字也行，不写它也认得路。
+      default:
+        - 挡着点儿风，点着了再放。
+  - id: bay_boatman
+    name: 看船的
+    at: 2080
+    slots: [ am, pm, evening ]
+    lines:
+      default:
+        - 明儿一早我划到下头，把灯都捞回来。
+
+art: |
+  青石铺的河岸，矮石墩穿着铁链，两棵大柳树垂到水面。当中一段石阶下到水边。一架子纸莲花灯，横杆上挂着方灯。
+  水面静得照得见对岸：白墙灰瓦的老房子，一格格亮着的窗，一座圆拱桥，桥洞和倒影合成一个圆；远处一座五层的塔。

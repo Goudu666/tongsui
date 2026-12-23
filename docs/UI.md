@@ -69,6 +69,18 @@ ffmpeg -i /tmp/h/home_yard.png -vf "crop=1920:860:0:62,scale=1280:-2" -q:v 3 cli
 
 ![收工的卡](media/ui/day_card.jpg)
 
+### 拍照模式（`ui/photo_finder.gd`、`world3d/photo_rig3d.gd`）
+
+右上角的相机点开就是取景框；标题页的「逛河畔里 · 拍照」不用投胎，三十个地方、四季、五个岁数随便挑。
+
+- **镜头**是真透视（平时那个是跟 2D 对齐的移轴镜头）：拖着绕人转，滚轮、两指推拉，两指平移，点人对焦。转多少有数（`photo_rig3d.gd` 的 `FREE`、`LIMITS`），布景只有朝镜头这一面。
+- **天光**借 `stage3d.borrow_air`，**姿势**摆在 `stage3d.pose`，**路人**由 `stage3d.hush` 藏：都只改这台机器的画面，收起时一样样还回去。剧情、收工要自动拍一张双人照：`await Lab.pair(world)`（`world3d/photo_lab.gd`）。
+- **胶卷**九味（`ui/photo_looks.gd`），取景时看见什么样、洗出来就什么样。雨雪花瓣是 3D 里的（`world3d/photo_air3d.gd`），近的虚成光斑。
+- **快门**另洗一张大的（电脑 3840×2160，手机和网页 2560×1440），跟画质档位没关系；自动放进相册，不要了再拿掉。
+- **相片**在 `ui/snap_album.gd`（`user://snaps/`，最多 160 张，不上传），每张带底片（几百字节的数）。这一世拍的跟在那一章的相册页后头、贴进人生长卷；**照片墙**（`ui/photo_wall.gd`）一行一个地方、四格四季，空格写着还没拍，逛逛时点了就去。
+- 画不动 3D 的机器上还是原来那个只能拉近拉远的取景框。
+- 出图：`tools/shots/studio3d.gd` 走一遍界面，`tools/shots/photo3d.gd` 照底片洗照片。
+
 头一回的「怎么玩」四张，右边是一页相册（`ui/photo_pile.gd`），相片一张张落下来；`guide.gd` 的 `INTRO_PHOTOS` 写着每页贴哪几张。
 
 ## 字级（`palette.gd`）

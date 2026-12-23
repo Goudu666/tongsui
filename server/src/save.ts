@@ -159,6 +159,12 @@ function lifeRepair(s: LifeState, c: Content): string[] {
         w.fate[slots[f]] = null;
       }
     }
+    if (w.fate.arc) for (var fa = 0; fa < ROLES.length; fa++) {
+      var aid = w.fate.arc[ROLES[fa]];
+      if (!aid || lifeHasEvent(c, aid)) continue;
+      notes.push("fate.arc." + ROLES[fa] + " " + aid + " 已不存在，作废");
+      delete w.fate.arc[ROLES[fa]];
+    }
     if (w.fate.force) w.fate.force = w.fate.force.filter(function (id) { return lifeHasEvent(c, id); });
     if (w.event) {
       if (!lifeHasEvent(c, w.event.eventId)) {

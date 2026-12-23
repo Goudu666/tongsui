@@ -1,5 +1,5 @@
 {
- "version": "dce20142b800",
+ "version": "1a3b04b05fbf",
  "events": [
   {
    "id": "bd_y_tap",
@@ -142799,5 +142799,6 @@
     "far_down": "生在{place}，家底散了，老了只剩{now}。"
    }
   }
- }
+ },
+ "secrets": []
 }

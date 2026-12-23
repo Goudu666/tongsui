@@ -94,6 +94,8 @@ func _person(who: String, act: String) -> Node3D:
 	if act in ["walk", "skit"]:
 		f.walking = act == "walk"
 		f.speed = float(opt.pace)
+		if opt.has("carry"):   # --carry=nape：手怎么放（walks3d.gd 的 carry）
+			f._trip = maxi(0, (Figure.Walks.BASE[str(f.role) + "_" + str(f.stage)].carry as Array).find(str(opt.carry)))
 	elif act == "sleep":
 		f.asleep = true
 	elif act in EMOTES:

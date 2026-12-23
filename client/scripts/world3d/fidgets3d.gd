@@ -111,7 +111,7 @@ func _deal(first: bool) -> void:
 	var home := base()
 	var hold := _rng.randf_range(1.4, 2.2) if first else _rng.randf_range(2.0, 3.4)
 	rows = [[0.0, 0.0 if first else 0.7, home, "ease"]]
-	if not first and stand == "" and _rng.randf() < 0.65:
+	if not first and stand == "" and _rng.randf() < 0.35:
 		rows.append([hold, 0.65, "@glum_shift" if glum else "@shift", "ease"])     # 重心倒到另一条腿上，歇一会儿再倒回来
 		hold += _rng.randf_range(2.0, 3.2)
 		rows.append([hold, 0.60, home, "ease"])

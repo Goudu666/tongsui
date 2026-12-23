@@ -2,14 +2,15 @@ extends RefCounted
 ## 走法表：两位主角每个岁数平常怎么走，再往上叠心情、天气。数直接并进 motion3d.gd 的 _gait()。
 ## 平常走的数照真人步态量过再调（步频、步宽、头上下起伏、胯肩对拧），来历见 docs/MOTION.md「走法」。
 ## v 这个人平常走多快（自己坐标里的米每秒）；k 步子多长（_natural_stride 的系数）；g 盖掉 _gait 的同名数；
-## carry 手怎么放，一趟换一种：swing 甩着 / pockets 两手插兜 / pocket 一手插兜 / behind 背着 / strap 揪着书包带 / penguin 翘着手
+## carry 手怎么放，一趟换一种：swing 甩着 / pockets 两手插兜 / pocket 一手插兜 / behind 背着 / strap 揪着书包带 / penguin 翘着手 /
+## nape 抱着后脑勺 / beam 张着胳膊踩砖缝
 const BASE := {
-	"qing_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.60, "dip": 0.055, "arm": 0.62}, "carry": ["strap", "swing"]},
-	"mei_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.50, "dip": 0.050, "roll": 0.09, "pyaw": 0.12, "arm": 0.55}, "carry": ["penguin", "swing"]},
-	"qing_teen": {"v": 1.25, "k": 2.45, "g": {"width": 0.40, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10}, "carry": ["swing", "pockets", "pocket"]},
-	"mei_teen": {"v": 1.20, "k": 2.45, "g": {"width": 0.25, "dip": 0.030, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.46}, "carry": ["swing"]},
-	"qing_young": {"v": 1.30, "k": 2.40, "g": {"width": 0.35, "dip": 0.028, "shoulder": 0.09, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10, "ahead": 0.038}, "carry": ["swing", "pocket", "swing", "pockets"]},
-	"mei_young": {"v": 1.20, "k": 2.40, "g": {"width": 0.20, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.42}, "carry": ["swing"]},
+	"qing_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.60, "dip": 0.055, "arm": 0.62}, "carry": ["strap", "swing", "beam"]},
+	"mei_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.50, "dip": 0.050, "roll": 0.09, "pyaw": 0.12, "arm": 0.55}, "carry": ["penguin", "beam", "swing"]},
+	"qing_teen": {"v": 1.25, "k": 2.45, "g": {"width": 0.40, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10}, "carry": ["swing", "pockets", "nape", "pocket"]},
+	"mei_teen": {"v": 1.20, "k": 2.45, "g": {"width": 0.25, "dip": 0.030, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.46}, "carry": ["swing", "behind", "swing", "beam"]},
+	"qing_young": {"v": 1.30, "k": 2.40, "g": {"width": 0.35, "dip": 0.028, "shoulder": 0.09, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10, "ahead": 0.038}, "carry": ["swing", "pocket", "nape", "pockets"]},
+	"mei_young": {"v": 1.20, "k": 2.40, "g": {"width": 0.20, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.42}, "carry": ["swing", "behind", "swing", "beam"]},
 	"qing_middle": {"v": 1.22, "k": 2.35, "g": {"width": 0.42, "dip": 0.022, "arm": 0.32, "shoulder": 0.07}, "carry": ["swing", "pocket", "pockets"]},
 	"mei_middle": {"v": 1.15, "k": 2.35, "g": {"width": 0.35, "dip": 0.020, "arm": 0.30, "roll": 0.070}, "carry": ["swing", "pocket"]},
 	"qing_old": {"v": 0.90, "k": 2.25, "g": {"width": 0.45, "duty": 0.64, "dip": 0.014, "arm": 0.27, "arm_out": 0.09}, "carry": ["swing", "behind"]},

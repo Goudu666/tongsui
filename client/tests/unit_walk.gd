@@ -29,6 +29,7 @@ func _initialize() -> void:
 		f.build(who.get_slice("_", 0), who.get_slice("_", 1))
 		f.set_process(false)
 		_cycle(f, who)
+		_carries(f, who)
 		_turn(f, who)
 		_stands(f, who)
 		f.free()
@@ -115,6 +116,34 @@ func _cycle(f: Node3D, who: String) -> void:
 	for i in 90:
 		f.position = f.follow(goal, DT, false)
 		f.animate(DT)
+
+
+## 每一种手的放法都走一段：手碰得到该碰的地方，两只脚轮着踩得到地
+func _carries(f: Node3D, who: String) -> void:
+	var list: Array = Walks.BASE[who].carry
+	for k in list.size():
+		var goal: Vector3 = f.position
+		f._trip = k
+		f.heading = PI * 0.5
+		var off := 0.0
+		var low := {"l": INF, "r": INF}
+		for i in 150:
+			goal.x += float(Walks.BASE[who].v) * DT
+			f.position = f.follow(goal, DT, true)
+			f.animate(DT)
+			if i < 60:
+				continue
+			for n: String in low:
+				low[n] = minf(low[n], (f._rel(f.j["an_" + n]).origin as Vector3).y - float(f._spec.ankle))
+				if float(f._pose.get("w_" + n, 0.0)) > 0.98:
+					off = maxf(off, ((f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)) as Vector3).distance_to(f._pose["ik_at_" + n]))
+		_need(f._carry == str(list[k]), "%s：该是 %s，走成了 %s" % [who, list[k], f._carry])
+		_need(off < 0.040, "%s 走路 %s：手差 %.0f 毫米" % [who, list[k], off * 1000.0])
+		_need(minf(low.l, low.r) > -0.030 and maxf(low.l, low.r) < 0.030, "%s 走路 %s：脚最低 %.0f、%.0f 毫米" % [who, list[k], low.l * 1000.0, low.r * 1000.0])
+		f.heading = INF
+		for i in 60:
+			f.position = f.follow(goal, DT, false)
+			f.animate(DT)
 
 
 ## 原地转身：头先到，胯随后，两只脚最后，一前一后

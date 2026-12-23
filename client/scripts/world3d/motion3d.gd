@@ -1201,6 +1201,11 @@ func _actor() -> Acting:
 const MANNERED := ["busy", "cook", "wash", "fix", "brush", "sweep", "chalk", "carry", "gaze", "sit", "type", "knit", "eat", "read", "write", "chess", "fish", "fan", "camera", "flyer"]
 
 
+## 踩砖缝的时候身子往哪边歪
+func _tipsy(a: float) -> float:
+	return 0.10 * sin(a - 0.6) + 0.20 * sin(_t * 1.7 + _seed) * _beat(fmod(_t + _seed, 4.6), 1.6, 2.1, 2.9, 3.5)
+
+
 ## 走路。contact：脚跟着地，两腿撑到最开；down：膝盖接住，身子最低；passing：一条腿撑直，另一条折着过去；up：前脚掌蹬起，身子最高。
 ## 胯和肩反着拧；胳膊慢半拍，手腕再慢半拍；头稳着。
 func _pose_walk(p: Dictionary, face_dir: int) -> void:
@@ -1274,6 +1279,24 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 			_pocket(p, sg)
 		elif carry == "behind":
 			_behind(p, sg)
+		elif carry == "nape":
+			var up := 0.03 * float(sg < 0.0)
+			_hand(p, sg, _on_head(Vector3(sg * 0.26, 0.02 + up * 4.0, -1.02 - up)), Vector3(-sg * 0.90, 0.34, -0.10), Vector3(-sg * 0.1, 0.0, 1.0), Vector3(sg, 0.30, -0.15), "palm", "drape")
+			_add(p, "cl_" + n, Vector3(0, sg * 0.10, sg * 0.22))
+		elif carry == "beam":
+			# 踩着砖缝走：两只胳膊张开，一边高一边低地找平衡，每隔一阵歪大一点再扳回来
+			var tip := _tipsy(a)
+			p["sh_" + n] = Vector3(0.06, 0, sg * 1.18 - 0.9 * tip)
+			p["el_" + n] = Vector3(-0.22, 0, 0)
+			p["hand_" + n] = Vector3(0, -sg * 0.5, sg * 0.42)
+			p["grip_" + n] = "flat"
+	if carry == "beam":
+		var tip := _tipsy(a)
+		_add(p, "spine", Vector3(0, 0, tip * 0.35))
+		_add(p, "chest", Vector3(0, 0, tip * 0.45))
+		_add(p, "head", Vector3(0.16, 0, -tip * 0.5))
+	elif carry == "nape":
+		_add(p, "chest", Vector3(-0.10, 0, 0))
 	if carry == "swing" and stage == "childhood":
 		p.grip_l = "relax"
 	# 心情、累、天气压在身上的那一层（walks3d.gd 的 pose）：冷了耸肩，低落了驼着
@@ -1348,7 +1371,7 @@ func _walk_style(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 		p.brow_up = 0.15 + 0.35 * head
 	else:
 		# 插着兜就松松垮垮地含着胸；甩开胳膊走，身子是立起来的
-		var slack := 0.35 if _carry == "swing" else 1.0
+		var slack := 0.35 if _carry in ["swing", "nape"] else 1.0
 		_add(p, "spine", Vector3(-0.05 * slack - (1.0 - slack) * 0.03, 0, 0))
 		_add(p, "chest", Vector3(0.17 * slack + 0.020 * beat, 0, roll * 1.1))
 		_add(p, "neck", Vector3(0.05 * slack, 0, -roll * 0.5))
@@ -1469,7 +1492,7 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	var w := home * (0.86 + 0.14 * sin(_t * 0.5 + _seed))
 	if kid:
 		# 小孩站不住：两条腿倒来倒去，还踮脚
-		w = clampf(sin(_t * 0.8 + _seed) * 1.7, -1.0, 1.0)
+		w = home * clampf(sin(_t * 0.8 + _seed) * 1.7, -1.0, 1.0)
 		w *= 1.5 - 0.5 * w * w
 	elif stage == "old":
 		w = 0.5 * sin(_t * 0.33 + _seed)
@@ -1557,7 +1580,7 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var kid := stage == "childhood"
 	var old := stage == "old"
 	var br := sin(_t * 1.8 + _seed)
-	var swing := sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0
+	var swing := dir * sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0   # 朝左朝右是镜像，甩的那只手也要换
 	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
 	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
 	if role == "mei" and stage == "young":
@@ -1683,6 +1706,8 @@ func _gait_of() -> Dictionary:
 			_gait_pose = g.pose
 			g = g.g
 			g.arms = _carry
+			if _carry == "beam":     # 后脚跟贴着前脚尖，一脚一脚落在一条线上
+				g.merge({"width": 0.0, "sway": 0.004, "roll": 0.05, "pyaw": 0.05, "shoulder": 0.03, "clr": float(g.clr) * (1.0 if hem != null and float(hem.thick) > 0.0 else 1.3), "toe_out": 0.0}, true)
 	if stage == "old" and speed > 1.3:
 		# 老人赶路：步子放开，胳膊甩起来，还是两只脚轮着踩地，不腾空
 		var w := smoothstep(1.3, 2.1, speed)

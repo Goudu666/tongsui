@@ -163,11 +163,12 @@
     - { id: pour, text: 给 TA 把茶续上, tags: [ patient ], effects: { self: { mood: -6 }, bond: { close: 1 } } }
     - { id: why, text: 问「那会儿怎么不找我」, tags: [ adventure ], effects: { self: { mood: -9 }, bond: { close: -2 } } }
 
-# 老了：头一回收下，没马上还
+# 老了：头一回收下，没马上还。下午来，赶在「门口的包」（晚上）前头，两件落在同一天也接得上
 - id: wt_yard_orange
   kind: solo
   arc: yard.4
   stage: old
+  when: [ 720, 930 ]
   requires: { near: true, minAge: 63, flags: [ born_yard ], notFlags: [ p_estranged ], ta: { notFlags: [ fam_poor ] }, alone: false }
   title: 一兜橘子
   text: TA 拎来一兜橘子。你去柜子里找回礼，找到一半，手停了。
@@ -179,6 +180,7 @@
   kind: solo
   arc: yard.4
   stage: old
+  when: [ 720, 930 ]
   requires: { near: true, minAge: 63, flags: [ born_yard ], notFlags: [ p_estranged ], ta: { flags: [ fam_poor ] }, alone: false }
   title: 一兜橘子
   text: TA 拎来一兜橘子。你去柜子里找回礼，找到一半，手停了。
@@ -291,6 +293,7 @@
   kind: solo
   arc: tongzi.4
   stage: old
+  when: [ 720, 930 ]
   requires: { near: true, minAge: 63, flags: [ born_tongzi ], notFlags: [ rx_wt_tz_late, p_estranged ], alone: false }
   title: 大白天
   text: 晒着太阳睡着了。睁眼天都黑了，TA 还在边上坐着，没叫你。
@@ -302,6 +305,7 @@
   kind: solo
   arc: tongzi.4
   stage: old
+  when: [ 720, 930 ]
   requires: { near: true, minAge: 63, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [ p_estranged ], alone: false }
   title: 大白天
   text: 晒着太阳睡着了。睁眼天都黑了，TA 还在边上坐着，没叫你。
@@ -352,9 +356,9 @@
   stage: young
   requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, stayed, own_shop, own_stall, p_married ], ta: { flags: [ rx_wt_call_told ] } }
   title: 一个位子
-  text: 外地给你留了个位子，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。
+  text: 外地给你留了个位子，还有一笔安家费，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。
   options:
-    - { id: go, text: 回话说去, tags: [ adventure ], effects: { self: { charm: 0.5, mood: -4 }, bond: { distance: 2 }, flags: [ left_city ] } }
+    - { id: go, text: 回话说去, tags: [ adventure ], effects: { self: { charm: 0.5, mood: -4 }, bond: { distance: 2 }, money: 40, flags: [ left_city ] } }
     - { id: stay, text: 回话说不去了, tags: [ gentle ], effects: { self: { mood: 2 }, bond: { close: 4 }, flags: [ stayed ] } }
     - { id: pass, text: 拖过了礼拜五, tags: [ patient ], effects: { self: { mood: -5 }, flags: [ stayed ] } }
 
@@ -401,6 +405,7 @@
   kind: solo
   arc: building.4
   stage: old
+  when: [ 1110, 1320 ]
   requires: { minAge: 63, flags: [ born_building ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_wt_call_knew ] }, alone: false }
   title: 门口的包
   text: TA 要去外地住一阵，站在门口没动。包在你手里拎着。
@@ -412,6 +417,7 @@
   kind: solo
   arc: building.4
   stage: old
+  when: [ 1110, 1320 ]
   requires: { minAge: 63, flags: [ born_building ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_call_knew ] }, alone: false }
   title: 门口的包
   text: TA 要去外地住一阵，站在门口没动。包在你手里拎着。

@@ -85294,7 +85294,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   720,
+   930
+  ],
   "hint": null,
   "requires": {
    "near": true,
@@ -85386,7 +85389,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   720,
+   930
+  ],
   "hint": null,
   "requires": {
    "near": true,
@@ -86175,7 +86181,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   720,
+   930
+  ],
   "hint": null,
   "requires": {
    "near": true,
@@ -86265,7 +86274,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   720,
+   930
+  ],
   "hint": null,
   "requires": {
    "near": true,
@@ -86615,7 +86627,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    }
   },
   "title": "一个位子",
-  "text": "外地给你留了个位子，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。",
+  "text": "外地给你留了个位子，还有一笔安家费，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。",
   "options": [
    {
     "id": "go",
@@ -86634,7 +86646,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "flags": [
       "left_city"
-     ]
+     ],
+     "money": 40
     },
     "after": "TA 来送你，站在站台上，把车厢从头数到尾。"
    },
@@ -86965,7 +86978,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   1110,
+   1320
+  ],
   "hint": null,
   "requires": {
    "minAge": 63,
@@ -87065,7 +87081,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [],
   "weight": 1,
   "where": null,
-  "when": null,
+  "when": [
+   1110,
+   1320
+  ],
   "hint": null,
   "requires": {
    "minAge": 63,
@@ -109415,7 +109434,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c53d2db1ff70",
+ "version": "0c02bc9d9805",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -149118,7 +149137,7 @@ var CONTENT: Content = {
    "options": [
     "pay"
    ],
-   "line": "那年医院里差的那截钱，是{name}交的。{ta}问遍了人，没问到。",
+   "line": "那年{ta}家老人住院，差的那截钱是{name}交的，没让窗口说。",
    "knew": "rx_wt_yard_knew"
   },
   {

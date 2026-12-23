@@ -88,6 +88,13 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
     }
+    // 一辈子的线（arc.ts）：照 worldFate 的样子排在当天那几件后头；早上排好了、对方今天先走了一步的，这一版不来
+    for (const r of alive) {
+      const id = fate.arc && fate.arc[r];
+      if (!id || w.done.includes(id) || !G("arcStill")(s, r, byId.get(id))) continue;
+      settle({ eventId: id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, byId.get(id)) }, shadow: [] });
+      seen.push(r + ":" + id);
+    }
     // 日子不只是事件：每人每天还会上学、写作业、玩、干活里挑两样（长属性，也让岁数大了不至于荒废）
     for (const r of alive) for (let i = 0; i < 2; i++) lifeApplySelf(s.persons[r], DAILY[Math.floor(lifeRand(s) * DAILY.length)].stats, growthCtx(s, C, "action"));
     if (alive.length === 2 && lifeRand(s) < near) {
@@ -331,7 +338,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
     assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
   }
-  let never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 离了、分开住以后从别处听说那位爱人（mate.yaml 的 mt8_*_gone）：三位里碰上哪一位再乘上离婚，同样不靠抽样，钉住那位认得出来
+  const mateGone = (id) => /^mt8_\w+_gone$/.test(id) && C.events.some((e) => e.arc === "mate.1" && e.options.every((o) => byId.get(id).requires.flags.every((f) => o.effects.flags.includes(f))));
+  let never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。

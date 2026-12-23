@@ -142,8 +142,9 @@ def paint(name, c, parts, g, out, size):
     if ear.any():
         e0 = f.v[f.tag == 1]
         cy, cz = np.median(e0[:, 1]), np.median(e0[:, 2])
-        w = np.exp(-(((y - cy) / (14 * mm)) ** 2 + ((z - cz) / (9 * mm)) ** 2)) * ear
-        col = lay(col, deep, w * .45)
+        w = np.exp(-(((y - cy - 1 * mm) / (13 * mm)) ** 2 + ((z - cz) / (7 * mm)) ** 2))
+        w = soft(.40, .62, w) * ear                     # 一笔利落的影，不是一团红
+        col = lay(col, deep, w * .32)
     save(col, os.path.join(out, name + "_skin.png"))
     # ---- 明暗 ----
     bias = np.zeros((size, size))
@@ -159,7 +160,7 @@ def paint(name, c, parts, g, out, size):
     fixed = np.ones((size, size))
     fixed -= .8 * np.exp(-(((x / (4.6 * mm)) ** 2) + ((y - tip[1] + 5.4 * mm) / (1.5 * mm)) ** 2) ** 2) * fr         # 鼻底
     if ear.any():
-        fixed -= w * .75
+        fixed -= w * .55
     if g.get("hair"):
         fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm) * soft(tip[1] - 4 * mm, tip[1] + 8 * mm, y)   # 鬓角的发梢在腮上投的碎影不要
     shine = np.exp(-(((x - .6 * mm) / (1.5 * mm)) ** 2 + ((y - tip[1] - 1.6 * mm) / (2.0 * mm)) ** 2)) * fr

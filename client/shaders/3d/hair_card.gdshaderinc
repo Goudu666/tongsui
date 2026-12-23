@@ -22,6 +22,7 @@ varying vec3 across;
 varying vec3 hair_t;
 varying vec3 hair_k;
 varying vec3 round_n;     // 整颗头当一个球的法线：远了用它，一束束的沟不再各自发亮发暗
+varying vec3 round_t;     // 那颗球上从头顶往下走的方向：天使环照它走，一圈是连着的
 varying float hair_lock;  // 这一束的号，-0.5..0.5
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
@@ -43,6 +44,10 @@ void vertex() {
 	vec3 ball = VERTEX - vec3(0.0, 0.09, 0.0);
 	ball.y = max(ball.y, -0.25 * length(ball.xz)); // 垂下来的（马尾、胡子）当成竖着的柱子，不朝地
 	round_n = normalize((MODELVIEW_MATRIX * vec4(ball, 0.0)).xyz);
+	{
+		vec3 n = normalize(ball);
+		round_t = normalize((MODELVIEW_MATRIX * vec4(vec3(0.0, -1.0, 0.0) + n * n.y + vec3(0.0, 0.0, 0.001), 0.0)).xyz);
+	}
 	strand = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 	across = normalize(cross(normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), strand));
 	// 太阳投影的时候整个人顺着光往后退一截，自己身上不落碎影（和身子一样）
@@ -85,10 +90,11 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // 背面也按朝外算，片子两面一个样
 	}
-	NORMAL = normalize(mix(NORMAL, round_n, away));
+	// 法线传递（normal transfer）：明暗照整颗头那个球算，一束束自己的鼓只留四成。各算各的，亮块就碎成一格一格
+	NORMAL = normalize(mix(NORMAL, normalize(round_n), mix(0.62, 1.0, away)));
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
-	hair_t = T;
+	hair_t = normalize(mix(T * sign(dot(T, round_t) + 0.0001), round_t, 0.70));
 	hair_k = vec3((tx.r - 0.5) * mix(0.0, 1.0, fine) + (UV2.x - 0.5) * mix(0.35, 0.08, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare), mix(tx.r, 0.5, away));
 #ifdef SOFT
 	ALPHA = a * step(a, 0.5) * 1.6;
@@ -111,7 +117,7 @@ void light() {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b))) * 0.55; // 屋里三四盏灯叠上来，黑头发会照成灰的
 	}
 	// 三档明暗，边是收紧的：和脸上那一刀合得上。交界不照网格走，顺着一束束的号错开，切出来是一缕一缕的
-	float cutline = ndl + (hair_lock * 0.34 + (hair_k.z - 0.5) * 0.22) * (1.0 - hair_far * 0.8);
+	float cutline = ndl + (hair_lock * 0.20 + (hair_k.z - 0.5) * 0.22) * (1.0 - hair_far * 0.8);
 	float wrap = 0.62 * smoothstep(-0.02, 0.10, cutline) + 0.38 * smoothstep(0.44, 0.56, cutline);
 	DIFFUSE_LIGHT += lc * wrap * att;
 	vec3 H = normalize(LIGHT + VIEW);

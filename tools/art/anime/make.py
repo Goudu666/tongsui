@@ -211,9 +211,11 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
         h = np.array(json.load(open(os.path.join(wear, name + "_hide.json"))), int)
         m = np.ones(len(bt), bool)
         m[h] = False
-        edge = np.zeros(len(bp), bool)
-        edge[bt[m]] = True
-        keep = m | (edge[bt].any(1) & (np.linalg.norm(bp[bt].mean(1) - J["neck"], axis=1) < .12))
+        keep = m
+        for _ in range(c.get("nape", 1)):             # 领口里头多留几圈脖子：立领开口低的，仰头、歪头时才不露空
+            edge = np.zeros(len(bp), bool)
+            edge[bt[keep]] = True
+            keep = keep | (edge[bt].any(1) & (np.linalg.norm(bp[bt].mean(1) - J["neck"], axis=1) < .12))
     bt = bt[keep & ~gone] if wear else bt
     use, bt = np.unique(bt, return_inverse=True)
     bt = bt.reshape(-1, 3)

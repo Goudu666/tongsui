@@ -4,6 +4,10 @@ render_mode cull_disabled;
 #include "ink.gdshaderinc"
 
 void fragment() {
+	// 下牙不画：张嘴大笑时只剩两头的尖，从嘴角戳出来像獠牙。日漫的嘴本来也只画一排上牙
+	if (UV.x < 0.5 && UV.y > 0.25 && UV.y < 0.5) {
+		discard;
+	}
 	vec3 c = mix(vec3(0.42, 0.13, 0.15), vec3(0.62, 0.22, 0.24), smoothstep(0.55, 0.95, UV.y));
 	if (UV.y < 0.5) {
 		c = UV.x < 0.5 ? vec3(0.97, 0.95, 0.93) : mix(vec3(0.70, 0.28, 0.30), vec3(0.93, 0.50, 0.50), smoothstep(0.50, 0.75, UV.x) * (1.0 - smoothstep(0.75, 0.95, UV.x)));

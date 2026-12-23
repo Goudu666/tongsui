@@ -23,6 +23,7 @@ import bake
 import glb
 import groom
 import looks
+import taper
 import wardrobe as W
 
 ARM = ("el_", "eb_", "tw_", "hand_", "thumb", "index", "middle", "ring", "pinky")
@@ -333,6 +334,8 @@ def main():
         m = bake.bake(pieces, b, at("_cloth.png"), look.get("side", 2048))
         m["j"], m["w"] = bind(m, pieces, b, names)
         m.pop("part")
+        if look.get("taper"):
+            m["v"] = taper.taper(m, J, *look["taper"])
         parts["cloth"] = m
         hid = cover(pieces, M["skin"], b, look, names)
         if own != who:

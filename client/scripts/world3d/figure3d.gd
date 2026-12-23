@@ -659,6 +659,36 @@ func _build_prop(kind: String) -> void:
 			_mesh(n, Kit.loft([[-0.012, 0.055, 0.055], [0.016, 0.082, 0.082]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 18, true, false), _toon(Color("#2A2830")))
 			_mesh(n, Kit.loft([[0.006, 0.068, 0.068], [0.010, 0.0, 0.0]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 14, false, false), _toon(Color("#E0A24A")))
 			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0.070, 0.012, -0.022) * H, Vector3(0.165, 0.024, -0.060) * H]), 0.0085 * H, 6), _toon(Color("#5A3A2A")))
+		"scoop":
+			# 小铲子：把儿朝上攥着，铲头往前往下
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.030, -0.012) * H, Vector3(0, -0.050, 0.020) * H]), 0.0070 * H, 6), _toon(Color("#D9485F")))
+			_mesh(n, Kit.box(Vector3(0.050, 0.066, 0.005) * H), _toon(Color("#D9485F")), Vector3(0, -0.080, 0.032) * H, Vector3(-0.38, 0, 0))
+			for x: float in [-0.024, 0.024]:
+				_mesh(n, Kit.box(Vector3(0.004, 0.060, 0.016) * H), _toon(Color("#D9485F")), Vector3(x, -0.078, 0.038) * H, Vector3(-0.38, 0, 0))
+		"ring":
+			var loop_pts := PackedVector3Array()
+			for i in 21:
+				loop_pts.append(Vector3(cos(i * TAU / 20.0), 0, sin(i * TAU / 20.0)) * 0.058 * H)
+			_mesh(n, Kit.tube(loop_pts, 0.0046 * H, 6), _toon(Color("#C99A4B")))
+		"cup":
+			_mesh(n, Kit.loft([[-0.030, 0.022, 0.022], [0.030, 0.029, 0.029]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 16, true, false), _toon(Color("#F2EFE6")))
+			_mesh(n, Kit.loft([[0.006, 0.0262, 0.0262], [0.014, 0.0272, 0.0272]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 16, false, false), _toon(Color("#2E8B7A")))
+			_mesh(n, Kit.loft([[0.022, 0.0265, 0.0265], [0.023, 0.0, 0.0]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 14, false, false), _toon(Color("#EADFC4")))
+		"candy":
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -0.045, 0) * H, Vector3(0, 0.080, 0) * H]), 0.0034 * H, 5), _toon(Color("#D9B777")))
+			for q: Array in [[0.0, 0.125, 0.0, 0.058], [-0.030, 0.110, 0.010, 0.040], [0.032, 0.115, -0.006, 0.042], [0.006, 0.165, 0.004, 0.042], [0.0, 0.110, 0.030, 0.038]]:
+				_mesh(n, Kit.ellipsoid(Vector3(q[3], q[3] * 0.92, q[3]) * H, 12, 8), _toon(Color("#F3B6C4")), Vector3(q[0], q[1], q[2]) * H)
+		"huqin":
+			# 二胡：六角琴筒、细长琴杆、两个弦轴、弯琴头
+			_mesh(n, Kit.loft([[-0.048, 0.030, 0.030], [0.030, 0.027, 0.027]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 6, true, true), _toon(Color("#5A2E22")), Vector3(0, 0.026, 0) * H, Vector3(PI / 2.0, 0, 0))
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.0, 0) * H, Vector3(0, 0.40, 0) * H, Vector3(0, 0.430, -0.012) * H, Vector3(0, 0.440, -0.034) * H]), 0.0058 * H, 6), _toon(Color("#6B3A28")))
+			for y: float in [0.335, 0.372]:
+				_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, y, 0.008) * H, Vector3(0, y, -0.052) * H]), 0.0050 * H, 6), _toon(Color("#3A2A28")))
+			for x: float in [-0.002, 0.002]:
+				_mesh(n, Kit.tube(PackedVector3Array([Vector3(x, 0.052, 0.024) * H, Vector3(x, 0.350, 0.008) * H]), 0.0008 * H, 4), _toon(Color("#E9DCC0")))
+		"bow":
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.012, 0) * H, Vector3(0, -0.16, -0.012) * H, Vector3(0, -0.33, 0) * H]), 0.0032 * H, 5), _toon(Color("#B98C58")))
+			_mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.0, 0.010) * H, Vector3(0, -0.33, 0.003) * H]), 0.0014 * H, 4), _toon(Color("#F6F1E6")))
 		"stone":
 			_mesh(n, Kit.loft([[-0.006, 0.014, 0.014], [0.006, 0.014, 0.014], [0.0062, 0.0, 0.0]].map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]), 12, true, false), _toon(Color("#E9D3A0")))
 		"ball":

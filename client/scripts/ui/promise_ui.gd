@@ -151,7 +151,11 @@ func show_entry(e: Dictionary) -> void:
 	m._stand([[m.my_role, pose], [_other(), pose]])
 	m._keep_result()
 	Card.build(m.modal_body, e)
-	m._primary(m.modal_body, "拉钩，说好了" if Card.state(e) == "made" else "嗯", m._close_modal)
+	var made: bool = Card.state(e) == "made"
+	m._primary(m.modal_body, "拉钩，说好了" if made else "嗯", func() -> void:
+		m._close_modal()
+		if made and m.world.stage3d != null:
+			m.world.stage3d.ask_duet("pinky"))      # 卡一收，台上两个人真把小指头勾上（duo3d.gd）
 	m._gap(m.modal_body, 4)
 	if Card.state(e) != "missed":
 		m.juice.cue("stamp", -6.0)

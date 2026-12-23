@@ -2,13 +2,13 @@ extends SceneTree
 ## 动作连续帧：一个动作按时间切成几格排一条，或者一帧帧存成视频。站姿、走路、做事、表情改完都用它自己看一遍。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --out=/tmp/mo \
 ##     --jobs="walk@qing:young;chess@mei:teen;idle@folk_uncle:old" [--cols=8] [--step=0.25] [--t0=1.0] [--close] [--yaw=度] [--dir=刚捏好的目录]
-## 走路按一整步均分；别的动作从 t0 起每格隔 step 秒。--film=24：每个 job 存 --secs 秒的连续帧（jpg），文件夹名就是动作名，
+## 走路按一整步均分，--pace= 走多快（米每秒，2.54 是游戏里赶路的速度，会跑起来；1.3 是走）；别的动作从 t0 起每格隔 step 秒。--film=24：每个 job 存 --secs 秒的连续帧（jpg），文件夹名就是动作名，
 ## 走路时人真的往前走。一个 job 里用逗号隔开几个人就一起拍。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const EMOTES := ["joy", "sad", "five", "shy", "wave", "laugh", "mad"]
 const Mannequin := preload("mannequin.gd")
-var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": "", "skit": ""}
+var opt := {"out": "/tmp/mo", "jobs": "", "cols": "8", "step": "0.25", "t0": "1.0", "dir": "", "yaw": "", "film": "0", "secs": "3", "size": "", "skit": "", "pace": "2.54"}
 var vp: SubViewport
 var cam: Camera3D
 var bag: Array = []
@@ -90,13 +90,15 @@ func _person(who: String, act: String) -> Node3D:
 	seed(7)
 	if act in ["walk", "skit"]:
 		f.walking = act == "walk"
-		f.set_meta("stride", f._stride_len() * 100.0 / 1.3)   # 游戏里小人放大 1.3 倍，步子跟着缩回来
+		f.speed = float(opt.pace)
 	elif act == "sleep":
 		f.asleep = true
 	elif act in EMOTES:
 		f.emote = act
-	elif not act in ["idle", "skit"]:
+	elif not act in ["idle", "skit"] and not act.begins_with("fid-") and not act.begins_with("duo-"):
 		f.loop = act
+		if act in Figure.Daily.ALL:
+			f.live = act
 	for kv in str(opt.get("place", "")).split(",", false):
 		f.place[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))   # --place=seat:0.44,table:0.73,edge:0.24
 	bag.append(f)
@@ -107,6 +109,14 @@ func _advance(f: Node3D, secs: float) -> void:
 	var n := maxi(1, int(ceil(secs * 30.0)))
 	for i in n:
 		f.animate(secs / n)
+
+
+## 待机小动作（fidgets3d.gd）只看一出：job 写 fid-stretch@qing:young，t0 从这一出开头算起
+func _fidget(f: Node3D, name: String) -> void:
+	f.animate(0.01)
+	var deck: RefCounted = f._actor().deck
+	deck.only(name)
+	_advance(f, 0.5 / f._actor().pace)
 
 
 func _aim(span: float, mid: float, x := 0.0) -> void:
@@ -135,7 +145,10 @@ func _run() -> void:
 		var act: String = job.get_slice("@", 0)
 		var who := job.get_slice("@", 1).split(",")
 		var label := "%s_%s" % [act, job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
-		if opt.has("reach"):
+		if act.begins_with("duo-"):
+			label = job.replace("@", "_")
+			await _duo(act.substr(4), who[0], label, film)
+		elif opt.has("reach"):
 			_reach(act, who[0], label)
 		elif film > 0:
 			await _film(act, who, label, film)
@@ -146,6 +159,50 @@ func _run() -> void:
 		bag.clear()
 		print("saved ", label)
 	quit()
+
+
+## 对手戏（duo3d.gd）：job 写 duo-clap@childhood。不录像就按 --t0、--step 切 cols 格
+func _duo(name: String, stage: String, label: String, fps: int) -> void:
+	const Duo := preload("res://scripts/world3d/duo3d.gd")
+	var pair := [_person("qing:" + stage, "idle"), _person("mei:" + stage, "idle")]
+	var gap: float = float(Duo.SHOW[name].gap) * (pair[0].height + pair[1].height) * 0.5
+	for i in 2:
+		var f: Node3D = pair[i]
+		var o: Node3D = pair[1 - i]
+		f.position.x = (-0.5 if i == 0 else 0.5) * gap
+		f.partner = o
+		f.dir = 1 if i == 0 else -1
+		f.duet = name
+		f.duet_n = int(opt.get("turn", 0))
+	for f: Node3D in pair:
+		f.mate = f.partner.position
+	var tall: float = maxf(pair[0].height, pair[1].height)
+	var rate := fps if fps > 0 else 30
+	var span := tall * 1.25 if not opt.has("close") else 0.75
+	var dir := "%s/%s" % [opt.out, label]
+	var sz := str(opt.size if opt.size != "" else ("640x640" if fps > 0 else "330x420")).split("x")
+	vp.size = Vector2i(int(sz[0]), int(sz[1]))
+	_aim(span, tall * 0.53 if not opt.has("close") else tall * 0.80)
+	if fps > 0:
+		DirAccess.make_dir_recursive_absolute(dir)
+	var strip := Image.create(vp.size.x * int(opt.cols), vp.size.y, false, Image.FORMAT_RGB8)
+	var shot := 0
+	for i in int(float(Duo.SHOW[name].len) * rate):
+		for f: Node3D in pair:
+			f.duet_t = float(i) / rate
+			f.animate(1.0 / rate)
+		if fps > 0:
+			await _shoot("%s/%04d.jpg" % [dir, i])
+		elif shot < int(opt.cols) and i / float(rate) >= float(opt.t0) + shot * float(opt.step):
+			for k in 2:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var im := vp.get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			strip.blit_rect(im, Rect2i(Vector2i.ZERO, vp.size), Vector2i(vp.size.x * shot, 0))
+			shot += 1
+	if fps <= 0:
+		strip.save_png("%s/%s.png" % [opt.out, label])
 
 
 ## 接触误差：手该落在哪、实际落在哪，差多少毫米；手腕折不过去、只好换个朝向时，手指偏了几度
@@ -172,8 +229,8 @@ func _reach(act: String, who: String, label: String) -> void:
 	print("%-28s 左手差 %4.0f mm（%4.1f 秒） 右手差 %4.0f mm（%4.1f 秒） 手指朝向最多偏 %3.0f 度" % [label, worst.l, when.l, worst.r, when.r, wrist])
 
 
-## 一出连着的短戏：--skit="walk:1.6,idle:2,turn:1,wave:1.4,…"，job 写 skit@谁。turn 是换个方向站着；看的是动作和动作之间接得顺不顺
-func _cue(f: Node3D, t: float) -> void:
+## 一出连着的短戏：--skit="walk:1.6,run:1,back:1,idle:2,turn:1,wave:1.4,…"，job 写 skit@谁。turn 是换个方向站着；看的是动作和动作之间接得顺不顺
+func _cue(f: Node3D, t: float, dt: float) -> void:
 	var at := 0.0
 	var what := "idle"
 	var turns := 0
@@ -185,12 +242,17 @@ func _cue(f: Node3D, t: float) -> void:
 		turns += int(what == "turn")
 		at += float(skit[i].get_slice(":", 1))
 	f.dir = -1 if turns % 2 == 1 else 1
-	f.walking = what == "walk"
+	var v := {"walk": 1.3, "run": 2.54, "back": -2.54}.get(what, 0.0) as float
+	if v != 0.0:
+		f.dir = signi(int(signf(v)))
+	var goal: Vector3 = f.get_meta("goal", f.position) + Vector3(v * dt, 0, 0)
+	f.set_meta("goal", goal)
+	f.position = f.follow(goal, dt, v != 0.0)
 	var e := what if what in EMOTES else ""
 	if f.emote != e:
 		f.emote_t = 0.0
 	f.emote = e
-	f.loop = "" if what in EMOTES or what in ["walk", "idle", "turn"] else what
+	f.loop = "" if what in EMOTES or what in ["walk", "run", "back", "idle", "turn"] else what
 
 
 func _strip(act: String, who: String, label: String) -> void:
@@ -207,6 +269,8 @@ func _strip(act: String, who: String, label: String) -> void:
 			for n in 40:
 				f.animate(0.033)
 		else:
+			if act.begins_with("fid-"):
+				_fidget(f, act.substr(4))
 			_advance(f, float(opt.t0) + i * float(opt.step))
 		if opt.yaw != "":
 			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw))
@@ -249,9 +313,9 @@ func _film(act: String, who: Array, label: String, fps: int) -> void:
 	for i in int(secs * fps):
 		for f in figs:
 			if act == "skit":
-				_cue(f, float(i) / fps)
-			if f.walking:
-				var step: float = 1.0 / fps * 0.9 * f.speed
+				_cue(f, float(i) / fps, 1.0 / fps)
+			if f.walking and act != "skit":
+				var step: float = f.speed / fps
 				f.position.x += step * f.dir
 				f.phase = fmod(f.phase + step / f._stride_len(), 1.0)
 				if f == figs[figs.size() / 2]:

@@ -695,25 +695,24 @@ func _sync_actors(delta: float) -> void:
 			f.build(r, a.stage)
 			figures[r] = f
 		f.visible = a.visible
-		f.position = to3d(a.position, 0.0 if r == world.my_role else -0.08)
-		f.walking = a.walking
+		_glide(r, a, f, delta)
 		f.heading = INF
-		f.phase = fmod(a._phase / 8.0, 1.0)
-		f.dir = -1 if a._dir == 3 else 1
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
 		var lp: String = a._loop
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
+		f.live = str(Figure.Daily.LIVE.get(a.doing, "")) if lp != "" and lp != "pass" else ""
 		if f.emote != a._emote or f.emote_n != a.emote_n:
 			f.emote_t = 0.0
 			f.restage()
 		f.emote_n = a.emote_n
 		f.emote = a._emote
 		f.asleep = a.asleep
+		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
 		_take_seat(r, a, f, delta)
 		var look_p := 0.0
-		if not a.walking and lp == "" and not a.asleep and a.visible:
+		if not f.walking and lp == "" and not a.asleep and a.visible:
 			var other_r := "mei" if r == "qing" else "qing"
 			if world.actors.has(other_r):
 				var other = world.actors[other_r]
@@ -727,14 +726,78 @@ func _sync_actors(delta: float) -> void:
 	var q: Node3D = figures.get("qing")
 	var m: Node3D = figures.get("mei")
 	if q != null and m != null:
+		q.partner = m
+		m.partner = q
 		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
 		q.mate = m.position if near else Vector3.INF
 		m.mate = q.position if near else Vector3.INF
 		var both: bool = near and q.loop != "" and m.loop != "" and not (q.walking or m.walking or q.asleep or m.asleep)
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
+		_duet(q, m, near, delta)
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
+## 只在自己这台上演着看，不走服务器
+const Duo := preload("res://scripts/world3d/duo3d.gd")
+var _duet_name := ""
+var _duet_t := 0.0
+var _duet_wait := 3.5
+var _duet_n := randi() % 97
+var _duet_last := ""
+var _ask := ""          ## 点了名要演的（拉钩）
+var _ask_left := 0.0
+
+func ask_duet(name: String, secs := 20.0) -> void:
+	_ask = name
+	_ask_left = secs
+
+
+func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
+	_ask_left -= delta
+	var free := near and absf(q.position.y - m.position.y) < 0.1
+	for f: Node3D in [q, m]:
+		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
+	for r: String in ["qing", "mei"]:
+		free = free and not world.actors[r].walking and world.actors[r].face_to == 0
+	if not free:
+		_duet_name = ""
+		_duet_wait = maxf(_duet_wait, 3.0) if near else 3.5
+	elif _duet_name == "":
+		_duet_wait -= delta
+		var asked := _ask != "" and _ask_left > 0.0
+		if asked or _duet_wait <= 0.0:
+			_duet_name = _ask if asked else (Duo.pick(q.stage, float(world.get("bond_close")) if "bond_close" in world else 0.0, _duet_last, randf()) if q.stage == m.stage else "")
+			_ask = ""
+			_duet_last = _duet_name
+			_duet_t = 0.0
+			_duet_n += 1
+			_duet_wait = randf_range(6.0, 11.0)
+	else:
+		# 走到位了钟才走
+		var gap: float = absf(q.position.x - m.position.x)
+		if absf(gap - _duet_gap(q, m)) < 0.06:
+			_duet_t += delta
+		if _duet_t > float(Duo.SHOW[_duet_name].len):
+			_duet_name = ""
+	for f: Node3D in [q, m]:
+		f.duet = _duet_name if _duet_t > 0.0 else ""
+		f.duet_t = _duet_t
+		f.duet_n = _duet_n
+
+
+func _duet_gap(q: Node3D, m: Node3D) -> float:
+	return float(Duo.SHOW[_duet_name].gap) * (q.height + m.height) * 0.5 * FIG_SCALE
+
+
+## 3D 小人跟着 2D 的位置走（motion3d 的 follow）。落后的那一截告诉 2D，名字牌、气泡跟着人走
+func _glide(r: String, a: Node2D, f: Node3D, delta: float) -> void:
+	var at := to3d(a.position, 0.0 if r == world.my_role else -0.08)
+	f.dir = -1 if a._dir == 3 else 1
+	f.position = f.follow(at, delta, a.walking, not a.visible or a.asleep)
+	a.fig_dx = (f.position.x - at.x) * 100.0
 
 
 ## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
@@ -746,7 +809,7 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 	var line := f.position
 	var want := Vector3.ZERO
 	var place := {}
-	if a.visible and not a.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
 		var other_x := INF
 		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 		var his := ""
@@ -757,6 +820,10 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
+	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):
+		# 演对手戏：两个人各让一半，凑到合适的远近
+		var ox := to3d(world.actors["mei" if r == "qing" else "qing"].position).x
+		want.x = (line.x + ox) * 0.5 + (1.0 if line.x > ox or line.x == ox and r == "mei" else -1.0) * _duet_gap(figures.qing, figures.mei) * 0.5 - line.x
 	var off: Vector3 = _off.get(r, Vector3.ZERO)
 	var gone := off.distance_to(want)
 	if delta <= 0.0 or gone > 3.0:
@@ -768,8 +835,9 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 			var d := want - off
 			f.walking = true
 			f.heading = atan2(d.x, d.z)
-			f.phase = fmod(float(f.get_meta("seat_phase", 0.0)) + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
-			f.set_meta("seat_phase", f.phase)
+			f.speed = SEAT_WALK / FIG_SCALE
+			f.push = 0.0
+			f.phase = fmod(f.phase + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
 		off = to
 	_off[r] = off
 	f.place = place

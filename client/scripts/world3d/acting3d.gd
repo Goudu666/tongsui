@@ -19,8 +19,7 @@ const HANG := {"sh": Vector3(0.06, 0.10, 0.13), "el": Vector3(-0.38, 0, -0.05), 
 ## 一出戏：[[第几秒开始, 花多久, 姿势名, 缓动], …]，第一行是起手的姿势。
 ## 缓动：snap 一下就到、慢慢停；back 冲过头再回来；ease 慢起慢停；in 越来越快（预备往下沉用）
 const PLAYS := {
-	"qing_idle": [[0.0, 0.0, "slouch", "ease"], [4.2, 0.55, "fringe", "ease"], [6.6, 0.45, "slouch", "snap"], [10.5, 0.8, "street", "ease"], [14.0, 0.7, "slouch", "ease"]],
-	"mei_idle": [[0.0, 0.0, "pop", "ease"], [3.8, 0.50, "tuck", "ease"], [6.0, 0.45, "pop", "snap"], [9.2, 0.65, "peek", "back"], [13.2, 0.7, "pop", "ease"]],
+	"qing_idle": [], "mei_idle": [],   # 待机一轮一轮现发（fidgets3d.gd）
 	"qing_wave": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.13, "yo_down", "in"], [0.13, 0.17, "yo", "back"], [0.62, 0.12, "yo_flick", "snap"]],
 	"mei_wave": [[0.0, 0.0, "pop", "ease"], [0.0, 0.15, "hi_down", "in"], [0.15, 0.20, "hi", "back"]],
 	"qing_joy": [[0.0, 0.0, "slouch", "ease"], [0.0, 0.16, "yes_down", "in"], [0.18, 0.13, "yes", "back"]],
@@ -37,11 +36,16 @@ const PLAYS := {
 	"qing_talk": [[0.0, 0.0, "slouch", "ease"], [0.15, 0.30, "say_open", "back"], [1.35, 0.30, "say_far", "back"], [2.45, 0.24, "shrug", "back"], [3.45, 0.40, "slouch", "ease"], [5.0, 0.40, "hear", "ease"], [7.2, 0.45, "slouch", "ease"]],
 	"mei_talk": [[0.0, 0.0, "pop", "ease"], [0.10, 0.28, "say_two", "back"], [1.60, 0.26, "say_point", "back"], [2.9, 0.30, "say_two", "ease"], [3.8, 0.40, "hear", "ease"], [6.9, 0.45, "pop", "ease"]],
 }
-const LONG := {"qing_idle": 16.0, "mei_idle": 15.0, "qing_talk": 8.0, "mei_talk": 8.0}
+const LONG := {"qing_talk": 8.0, "mei_talk": 8.0}
 
 var f: Node3D
 var pace := 1.0            ## 演得多快：岁数大了，同一张时间表慢着走
+var deck: RefCounted       ## 待机小动作
+var duo: RefCounted        ## 两个人站在一块儿时的互动
 var _keys: Dictionary = {}
+
+const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
+const Duo := preload("res://scripts/world3d/duo3d.gd")
 
 
 static func knows(role: String, stage: String, what: String) -> bool:
@@ -50,6 +54,8 @@ static func knows(role: String, stage: String, what: String) -> bool:
 
 func _init(figure: Node3D) -> void:
 	f = figure
+	deck = Fidgets.new(self)
+	duo = Duo.new(self)
 
 
 ## 这一出的时间表。别的岁数有几出不照着青年的来（中年人高兴了不蹦），在这儿换
@@ -59,10 +65,28 @@ func _plays(key: String) -> Array:
 
 ## 把 what 演到第 t 秒，写进姿势 p
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
+	if what == "idle":
+		_idle(p, t * pace, dir)
+		return
 	var play_: Array = _plays("%s_%s" % [f.role, what])
 	t *= pace
 	if LONG.has("%s_%s" % [f.role, what]):
 		t = fmod(t, float(LONG["%s_%s" % [f.role, what]]))
+	perform(p, play_, t, dir)
+	call("_live_" + what, p, t, dir)
+
+
+## 没事站着：一轮里先站稳，再来一出小动作
+func _idle(p: Dictionary, t: float, dir: int) -> void:
+	var u: float = deck.tick(t)
+	perform(p, deck.rows, u, dir)
+	var since: float = u - deck.start
+	_live_idle(p, float(deck.WAS[deck.now]) + since if deck.now in deck.WAS and since > 0.0 else 0.0, dir)
+	deck.live(p, since, dir)
+
+
+## 照一张时间表摆到第 t 秒
+func perform(p: Dictionary, play_: Array, t: float, dir: int) -> void:
 	var used: Array = []
 	for row: Array in play_:
 		# 更早的姿势早就走完了，从最近还没走完的那一个接着算
@@ -74,7 +98,9 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 	for n: String in ["l", "r"]:
 		_arm(p, used, t, dir, n)
 	_face(p, used, t, dir)
-	call("_live_" + what, p, t, dir)
+	var squat: float = _run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("squat", 0.0))
+	if squat > 0.01:
+		p.squat = squat
 
 
 ## 走到几成了
@@ -133,6 +159,10 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 				dur = maxf(dur, 0.16) * 0.62
 				if _side(n, dir) != free:
 					since -= dur
+			var rest: bool = float(from[1]) < 0.005 and float(to[1]) < 0.005      # 这只脚一直踩着，另一只抬着：等那只落稳了再挪
+			var lone: bool = rest and (_aloft(was) or _aloft(used[i][2]))
+			if lone and _aloft(was) and not _aloft(used[i][2]):
+				since -= dur * 0.7
 			var e := _ease(used[i][3], since, dur)
 			if e == 0.0:
 				break
@@ -142,7 +172,7 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 			for c in 5:
 				now.append(lerpf(from[c], to[c], e))
 			if maxf(from[1], to[1]) < 0.005:
-				now[1] += 4.0 * u * (1.0 - u) * clampf(gap * 0.30, 0.0, 0.035)
+				now[1] += 4.0 * u * (1.0 - u) * clampf(gap * 0.30, 0.0, 0.010 if lone and _aloft(used[i][2]) else 0.035)
 			from = now
 		feet.append([side, Vector3(side * from[0] * hh, from[1] * H, from[2] * H), from[3], from[4]])
 	var drop: float = _run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("drop", 0.0))
@@ -484,7 +514,7 @@ func _rhythm_face(p: Dictionary, t: float, on: float) -> void:
 
 func _key(name: String) -> Dictionary:
 	if not _keys.has(name):
-		_keys[name] = call("_%s_%s" % [f.role, name])
+		_keys[name] = deck.key(name.substr(1)) if name.begins_with("@") else call("_%s_%s" % [f.role, name])
 	return _keys[name]
 
 

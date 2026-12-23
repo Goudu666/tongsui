@@ -58,7 +58,7 @@
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-MOD-01` | 五阶段日漫比例、3D 鼻梁与下颌线、发丝高光（`hair_anime.gdshader`）与眼神层次打磨 | `[AG]` | `client/scripts/world3d/{kit3d,figure3d}.gd`, `client/shaders/3d/{hair_anime,face_anime,toon}.gdshader` | `T-VIS-01` | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`）；待有 Godot 环境重拍 `title`/`ch1`/`ch3`/`ch5`/`ch7` 复核 |
-| `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `PR_OPEN` | #128 挥手和呼唤已接入，拉钩动作待做 |
+| `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `PR_OPEN` | #128 挥手和呼唤已接入；拉钩动作见 T-MOD-10 |
 | `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `PR_OPEN` | #128、#129 单人打伞与双人共伞一起验证 |
 | `T-MOD-04` | 四季日常服饰微变（冬棉袄/围巾、夏短袖/草帽） | `[AG]` | `client/scripts/world3d/figure3d.gd` | `T-MOD-01` | `TODO` | 仅换色与轻量挂件，控制顶点数 |
 | `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
@@ -66,6 +66,7 @@
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |
 | `T-MOD-08` | 第二套人物：半写实的人体底模、软皮肤、发片头发、布料模拟的衣服，主角五个岁数都有了 | `[CC]` | `tools/art/human/**`、`client/art3d/humans/**`、`client/shaders/3d/{human_*,hair_card*,cloth,hem}.*`、`client/scripts/world3d/{figure3d,muscles3d,hem3d,hair3d}.gd` | `T-MOD-07` | `DONE` | 身子、骨架、衣服料子给 T-MOD-09 用，脸已换成日漫的。做法见 [`HUMANS.md`](../HUMANS.md) |
 | `T-MOD-09` | 第三套人物：日漫脸的美少年、美少女接在第二套的身子上，成束的头发，讲究细节的衣服，表情和性格动作 | `[CC]` | `tools/art/anime/**`、`client/art3d/humans/**`、`client/shaders/3d/{anime_*,hair_card*,cloth,hem,figure_line}.*`、`client/scripts/world3d/{figure3d,muscles3d,motion3d,acting3d}.gd` | `T-MOD-08` | `DONE` | 12-23 起游戏里默认用这套，安装包和网页版都带；`-- --figures=old` 切回旧的。手机上卡了先降一档再退 2D，真机帧率还没量。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
+| `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 
 ---

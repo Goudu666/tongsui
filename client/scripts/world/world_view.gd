@@ -59,6 +59,7 @@ var decade := ""                  ## 年代名（era.decade）：电视、电脑
 var minute := 0.0            ## 现在几点（一天里的第几分钟）：有的去处只在一段钟点里开
 var slot := 0                ## 现在是一天里的第几段（SLOTS）。离线预览跟着 minute 算
 var playing := false         ## 两个人都定了，这一段正在眼前过：这时候不能走、不能做事
+var bond_close := 0.0   ## 默契里的「亲近」（main 喂）：两个人站着没事时演哪几出，看它
 var actors: Dictionary = {}  ## role -> Actor
 var hints: Array = []
 var controllable := true

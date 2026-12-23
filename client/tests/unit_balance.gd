@@ -63,6 +63,8 @@ func _initialize() -> void:
 			var share := 0.0
 			var ahead := 0.0
 			var n := 0
+			f.animate(0.01)
+			f._actor().deck.only("")          # 量的是站姿；小动作有自己的 unit_moves
 			for i in 240:
 				f.animate(0.05)
 				if i < 40:

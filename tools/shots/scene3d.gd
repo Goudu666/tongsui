@@ -161,7 +161,9 @@ func _dolly(st: Node, s: Dictionary, t: float) -> void:
 	if s.get("follow", false):           # 跟拍：dolly 里的 x 当成「比两个人中间偏多少」
 		k = k.duplicate()
 		k[2] = float(k[2]) + (st.figures.qing.position.x + st.figures.mei.position.x) * 50.0
-	cam.position = Vector3(float(k[2]) / 100.0, float(k[3]) + st.LIFT, cam.position.z)
+	# 移轴镜头：相机偏在取景框外头多少，每张图不一样，从 frustum_offset 倒着算
+	var off: Vector2 = cam.frustum_offset * cam.position.z / st.NEAR
+	cam.position = Vector3(float(k[2]) / 100.0 - off.x, float(k[3]) - off.y, cam.position.z)
 	cam.size /= float(k[1])
 
 

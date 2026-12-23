@@ -121,7 +121,8 @@ const FAMILY_BUBBLES := {
 	"sit": ["dots", "heart"], "busy": ["dots", "sweat"], "wave": ["bang", "note"],
 }
 ## 情绪动作在基础表里的位置 [行, 起始列]
-const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4], "wave": [2, 4], "laugh": [3, 0], "mad": [3, 4]}
+const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4], "wave": [2, 4], "laugh": [3, 0], "mad": [3, 4],
+	"win": [3, 0], "yes": [3, 0], "relief": [3, 0], "good": [3, 0], "warm": [3, 0], "bad": [3, 4], "fail": [3, 4], "miss": [3, 4], "grief": [3, 4]}   ## 后两行是大事过后的那几出（drama3d.gd），平面画面里借用高兴、泄气的格子
 
 var role := "qing"
 var display_name := ""
@@ -369,6 +370,25 @@ func play_emote(name: String, secs := 1.3) -> void:
 	_idle = 0.0
 
 
+## 心里那点事：刚出的大事留下的劲头（-1 到 1），过一阵自己淡下去
+const FEEL := {"win": [1.0, 5.0], "yes": [0.75, 2.8], "relief": [0.8, 3.6], "good": [0.55, 1.6], "warm": [0.85, 2.6], "bad": [-0.7, 3.2], "fail": [-1.0, 5.4], "miss": [-0.65, 3.4], "grief": [-1.0, 6.0]}
+const FEEL_FADE := 26.0
+var _glow := 0.0
+
+## 刚看完一张结果卡（main.gd）：人在街上把这股劲演完，之后一阵子走路站着都带着它
+func feel(what: String) -> void:
+	if not FEEL.has(what):
+		return
+	_glow = FEEL[what][0]
+	if not asleep and action_label == "":
+		play_emote(what, FEEL[what][1])
+
+
+## 这会儿心情多好（-1 到 1）：平日的底子加上刚出的那件事
+func heart() -> float:
+	return clampf((float(needs.get("mood", 60.0)) - 58.0) / 34.0 * (1.0 - 0.8 * absf(_glow)) + _glow, -1.0, 1.0)
+
+
 ## 头顶冒一个气泡（bubble.gd 的 kind）
 func bubble(kind: String, life := 1.8) -> void:
 	if kind == "pair" and quiet_label:
@@ -406,6 +426,7 @@ func react(did: Dictionary) -> void:
 func _tick_moods(delta: float) -> void:
 	for b in _bubbles:
 		b.t = float(b.t) + delta
+	_glow = move_toward(_glow * exp(-delta / FEEL_FADE), 0.0, delta * 0.004)
 	_bubbles = _bubbles.filter(func(b): return float(b.t) < float(b.life))
 	if _emote_left > 0.0:
 		_emote_left -= delta

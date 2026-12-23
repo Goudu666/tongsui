@@ -1628,6 +1628,10 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+		for r: String in modal_who.shown:      # 卡片上的高兴、难过带回街上
+			if world != null and world.actors.has(r):
+				world.actors[r].feel(modal_who.shown[r])
+		modal_who.shown = {}
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
 	modal.visible = true

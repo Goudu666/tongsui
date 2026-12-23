@@ -260,7 +260,7 @@ func show_result(e: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
 	var def: Dictionary = ev.get("tandem", {}) if ev.get("tandem") is Dictionary else {}
 	var end_names: Array = def.get("ends", ["这头", "那头"])
-	var box: VBoxContainer = m.cards.open_pair("res" if ok else "miss", null, "joy" if ok else "shy")
+	var box: VBoxContainer = m.cards.open_pair("res" if ok else "miss", null, "yes" if ok else "bad")
 	m._keep_result()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)

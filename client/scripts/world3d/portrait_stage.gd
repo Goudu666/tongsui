@@ -4,7 +4,27 @@ extends Control
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Drama := preload("res://scripts/world3d/drama3d.gd")
 const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "sad", "eat", "exercise", "still"]
+## 演戏时的镜头（drama3d.gd 的每一出）：[第几秒开始, 花多久, 画面里装下身高的几成]。愣住的时候凑近，炸开的时候一下子拉远，往下塌的时候慢慢推上去
+const SHOTS := {
+	"": [[0.0, 0.0, 0.50], [0.4, 7.0, 0.455]],
+	"win": [[0.0, 0.0, 0.50], [0.05, 0.8, 0.43], [0.94, 0.20, 0.56], [2.9, 3.0, 0.46]],
+	"yes": [[0.0, 0.0, 0.50], [0.02, 0.35, 0.46], [0.44, 0.18, 0.55], [2.0, 2.5, 0.47]],
+	"await": [[0.0, 0.0, 0.50], [0.0, 3.5, 0.43]],
+	"farewell": [[0.0, 0.0, 0.56], [1.0, 9.0, 0.48]],
+	"relief": [[0.0, 0.0, 0.50], [0.05, 0.9, 0.43], [1.0, 1.6, 0.50], [2.9, 3.0, 0.46]],
+	"fail": [[0.0, 0.0, 0.50], [0.05, 0.9, 0.44], [1.0, 1.3, 0.50], [2.6, 4.6, 0.385]],
+	"grief": [[0.0, 0.0, 0.54], [0.6, 8.0, 0.43]],
+	"bad": [[0.0, 0.0, 0.50], [0.0, 0.12, 0.485], [0.9, 5.0, 0.44]],
+}
+## 演戏时的光：[第几秒开始变, 变多久, 影子的颜色, 亮处的颜色]。高兴是暖的，塌下去的时候天暗一层、往蓝里走
+const DAY := [Color("#8A7FA8"), Color("#FFFAF0")]
+const GLOW := {
+	"yes": [0.4, 0.4, Color("#A07E98"), Color("#FFF6DC")], "good": [0.3, 0.6, Color("#947E9E"), Color("#FFF8E6")], "farewell": [0.0, 2.0, Color("#A8869A"), Color("#FFEFCF")],
+	"win": [0.95, 0.5, Color("#A07E98"), Color("#FFF6DC")], "relief": [1.2, 1.4, Color("#947E9E"), Color("#FFF7E2")], "warm": [0.8, 1.2, Color("#A07E98"), Color("#FFF5DE")], "glad": [0.6, 0.6, Color("#947E9E"), Color("#FFF8E6")],
+	"fail": [0.7, 2.2, Color("#6A6C96"), Color("#E0DDE6")], "grief": [0.2, 2.6, Color("#666A94"), Color("#D9D8E4")], "bad": [0.3, 1.4, Color("#767AA4"), Color("#E8E8EE")], "miss": [1.0, 1.6, Color("#747AA6"), Color("#E6E7EF")], "worry": [0.5, 1.4, Color("#7C7DA8"), Color("#EFEDF0")],
+}
 
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
@@ -12,6 +32,12 @@ var _person: Figure
 var _pose := ""
 var _angle := 0.0
 var _close := false
+var _span_now := 0.5
+var _lit := Color.WHITE
+var _side := -1            ## 站在卡片哪一边：-1 左边、1 右边。右边的人照镜子演，两个人都朝着中间
+var _env: Environment
+var _from := [0.5, DAY[0], DAY[1]]   ## 上一出停在哪：镜头、影子、亮处。换一出时从这儿接着走，不跳
+var _sun := DirectionalLight3D.new()
 var _gaze := Vector2.ZERO
 var _shade: MeshInstance3D
 var _props := Node3D.new()
@@ -45,16 +71,13 @@ func _init() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color.TRANSPARENT
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	# 光的约定见 ink.gdshaderinc：环境光 = 影色，太阳 / PI = 主光色 - 影色。只要一盏灯，轮廓光在着色器里
-	var shade := Color("#8A7FA8")
-	var lit := Color("#FFFAF0")
-	env.ambient_light_color = shade
+	_env = env
 	env.ambient_light_energy = 1.0
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_camera.environment = env
-	var sun := DirectionalLight3D.new()
+	var sun := _sun
+	_light(DAY[0], DAY[1])
 	sun.rotation_degrees = Vector3(-36, -38, 0)
-	sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -93,9 +116,22 @@ func _resize() -> void:
 	_view.size = Vector2i(px.round()).maxi(2)
 
 
+## 光的约定见 ink.gdshaderinc：环境光 = 影色，太阳 / PI = 主光色 - 影色。只要一盏灯，轮廓光在着色器里
+func _light(shade: Color, lit: Color) -> void:
+	_lit = lit
+	_env.ambient_light_color = shade
+	_sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
+
+
+## 站哪一边（show_model 之前说）
+func cue(side: int) -> void:
+	_side = side
+
+
 ## season 是身上该穿哪个季节的衣服，空的穿平常那身（见 figure3d.gd 的 outfit）
 func show_model(role: String, stage: String, pose: String, close: bool, season := "") -> void:
 	_close = close
+	_from = [_span_now, _env.ambient_light_color, _lit] if _person != null and _acts() else []
 	var changed := _person == null or role != _person.role or stage != _person.stage or _person.wearing != Figure.outfit("%s_%s" % [role, stage], season)
 	if changed:
 		if _person != null:
@@ -110,13 +146,14 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 		_shade.position.x = -_person.height * 0.07
 		_props.scale = Vector3.ONE * _person.height
 	if changed or pose != _pose:
-		_pose = pose if pose in POSES else "idle"
+		_pose = pose if pose in POSES or Drama.has(pose) else "idle"
 		_angle = deg_to_rad({"idle": 28, "still": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
 		_person.calm = _pose == "still"  # 和平常站着一样，只是脸上不带笑
 		_person.posed = _close
 		_person.walking = _pose == "walk"
 		_person.phase = 0.15
-		_person.emote = _pose if _pose in ["wave", "shy", "joy", "sad"] else ""
+		_person.dir = -1 if _side > 0 and _acts() else 1
+		_person.emote = _pose if _pose in ["wave", "shy", "joy", "sad"] or _acts() else ""
 		_person.emote_t = 0.0
 		_person.loop = _pose if _person.emote == "" and _pose not in ["idle", "walk", "still"] else ""
 		_person.loop_t = 2.4 if _pose == "sing" else 0.0
@@ -127,10 +164,19 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 		elif _pose in ["read", "kite"]:
 			_person.animate(0.35)
 		_set_props()
+	if changed or not _acts():
+		_from = []
+		_light(DAY[0], DAY[1])
 	_orient()
 	_meet_camera(0.15)
 	_frame()
 	_refresh()
+
+
+## 演的是不是关键时刻的那几出
+func _acts() -> bool:
+	return Drama.has(_pose)
+
 
 
 func rotate_by(radians: float) -> void:
@@ -167,6 +213,10 @@ func _frame() -> void:
 	if _pose == "joy":
 		center += h * 0.045
 		span += h * 0.11
+	if _acts():
+		span = h * _shot()
+		center = h - span * 0.40
+		lift = span * 0.16
 	# 近景拉长焦距，减小眼距和鼻尖在转身时的透视变形。
 	_camera.fov = 15.5 if _close else 21.0
 	var dist := span * 0.5 / tan(deg_to_rad(_camera.fov * 0.5))
@@ -186,6 +236,30 @@ func _process(delta: float) -> void:
 	_person.animate(dt)
 	_orient()
 	_meet_camera(dt)
+	if _acts():
+		_frame()
+		var g: Array = GLOW.get(_pose, [0.0, 0.8, DAY[0], DAY[1]])
+		var k := smoothstep(float(g[0]), float(g[0]) + float(g[1]), _person.emote_t)
+		var shade := (DAY[0] as Color).lerp(g[2], k)
+		var lit := (DAY[1] as Color).lerp(g[3], k)
+		if not _from.is_empty():
+			var on := smoothstep(0.0, 0.5, _person.emote_t)
+			shade = (_from[1] as Color).lerp(shade, on)
+			lit = (_from[2] as Color).lerp(lit, on)
+		_light(shade, lit)
+
+
+## 这会儿镜头装下身高的几成
+func _shot() -> float:
+	var rows: Array = SHOTS.get(_pose, SHOTS[""])
+	var v: float = rows[0][2]
+	for r: Array in rows:
+		var u := clampf((_person.emote_t - float(r[0])) / maxf(float(r[1]), 0.001), 0.0, 1.0)
+		v = lerpf(v, r[2], u * u * (3.0 - 2.0 * u))
+	if not _from.is_empty():
+		v = lerpf(float(_from[0]), v, smoothstep(0.0, 0.35, _person.emote_t))
+	_span_now = v
+	return maxf(v, float(_person._spec.hr) * 4.4 / _person.height)
 
 
 ## 目光停留在镜头附近。转到侧后方时自然看向前方，读书和追风筝时保留原动作的视线。

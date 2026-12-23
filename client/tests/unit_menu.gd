@@ -10,6 +10,7 @@ extends SceneTree
 
 const Menu := preload("res://scripts/ui/system_menu.gd")
 const Mix := preload("res://scripts/audio/mix_table.gd")
+const SongBook := preload("res://scripts/audio/song_book.gd")
 const Director := preload("res://scripts/audio/audio_director.gd")
 
 var _failed := 0
@@ -95,10 +96,7 @@ func _run() -> void:
 	_check(texts.has("退出游戏") and texts.has("回去"), "标题页的菜单应有「回去」「退出游戏」：%s" % [texts])
 
 	# 音量：拖动（没松手）只改分贝，松手写盘
-	var sliders: Array = []
-	for c in menu._body.get_children():
-		if c is Menu.InkSlider:
-			sliders.append(c)
+	var sliders: Array = menu._body.find_children("*", "", true, false).filter(func(c): return c is Menu.InkSlider)
 	_check(sliders.size() == 3, "应有三条音量，有 %d 条" % sliders.size())
 	if sliders.size() == 3:
 		var sfx: Menu.InkSlider = sliders[2]
@@ -120,6 +118,26 @@ func _run() -> void:
 		var music: Menu.InkSlider = sliders[0]
 		music._set_from(t.end.x + 10.0, true)
 		_check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")) and is_equal_approx(audio.volume.Music, 1.0), "音乐拉满应不再静音")
+
+	# 有新歌的时候，音乐那一条旁边多一颗按钮，新歌老歌换着听
+	SongBook.load_list()
+	var songs: Dictionary = SongBook.list
+	SongBook.list = {"none": {}}
+	menu._build()
+	var tune := _find(menu, "换老歌")
+	_check(tune != null, "有新歌时应有换歌的按钮")
+	if tune != null:
+		tune.pressed.emit()
+		var saved := ConfigFile.new()
+		saved.load(Director.SETTINGS)
+		_check(not SongBook.on and saved.get_value("audio", "songs", true) == false and _find(menu, "换新歌") != null, "点一下换成老歌，记进设置")
+		_check(is_equal_approx(float(saved.get_value("audio", "music", -1.0)), 1.0), "换歌不该把音量丢了")
+	SongBook.on = true
+	SongBook.list = {}
+	menu._build()
+	_check(_find(menu, "换老歌") == null and _find(menu, "换新歌") == null, "没有新歌就不摆这颗按钮")
+	SongBook.list = songs
+	menu._build()
 
 	menu._toggled_at = -1.0  # 两下 Esc 隔得太近会被当成手机返回键的一下（按键 + 通知）
 	_esc()

@@ -21,6 +21,8 @@ const AlbumPage := preload("res://scripts/ui/album_page.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
+const SongBook := preload("res://scripts/audio/song_book.gd")
+
 const LAYER := 8                 ## 界面（1）、开局纸条（4）、搭伴小游戏（5）上面，转场（50）下面
 const BUTTON_SIZE := Vector2(88, 60)
 const BUTTON_TOP_MENU := 28.0
@@ -438,7 +440,18 @@ func _build() -> void:
 				au.set_volume(bus, val, done)
 			if done and bus != "Music":
 				_cue_at(bus))
-		_body.add_child(s)
+		if bus == "Music" and SongBook.any():
+			# 两套配乐换着听
+			s.note = "放着新歌" if SongBook.on else "放着老歌"
+			var tune := HBoxContainer.new()
+			tune.add_theme_constant_override("separation", P.SP_S)
+			_body.add_child(tune)
+			tune.add_child(s)
+			var swap := _quiet(tune, "换老歌" if SongBook.on else "换新歌", _swap_songs)
+			swap.size_flags_horizontal = Control.SIZE_SHRINK_END
+			swap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		else:
+			_body.add_child(s)
 
 	Stage3D.want_3d()  # 读一下设置
 	var vrow := HBoxContainer.new()
@@ -517,6 +530,14 @@ func _build() -> void:
 		var local: bool = main.get("net") != null and main.net.has_method("is_local") and main.net.is_local()
 		var where := "存档在这个浏览器里" if local else "你不在的时候日子停着等你"
 		Kit.label(_body, where + "；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _swap_songs() -> void:
+	SongBook.choose(not SongBook.on)
+	var a := _audio()
+	if a != null and a.has_method("reload_songs"):
+		a.reload_songs()
+	_build()
 
 
 func _set_video(m: String) -> void:

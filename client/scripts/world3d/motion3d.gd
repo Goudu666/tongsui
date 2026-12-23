@@ -532,19 +532,28 @@ func _solve_arms() -> void:
 			var elb := Basis.IDENTITY
 			var wr := Basis.IDENTITY
 			var ok := true
-			for turn in 3:
+			var best := INF
+			for turn in 8:
 				var got := _two_bone(d, pole)
 				if got.is_empty():
-					ok = false
+					ok = best < INF
 					break
-				shb = got[0]
-				elb = Basis(Vector3.RIGHT, -float(got[1]))
-				var arm := (up.basis * shb * elb).orthonormalized()
+				var el_now := Basis(Vector3.RIGHT, -float(got[1]))
+				var arm := (up.basis * (got[0] as Basis) * el_now).orthonormalized()
 				var e := (arm.inverse() * hb).get_euler()
-				wr = Basis.from_euler(Vector3(clampf(e.x, -WRIST.x, WRIST.x), e.y, clampf(e.z, -WRIST.z, WRIST.z)))
-				if absf(e.x) <= WRIST.x and absf(e.z) <= WRIST.z:
+				var wr_now := Basis.from_euler(Vector3(clampf(e.x, -WRIST.x, WRIST.x), e.y, clampf(e.z, -WRIST.z, WRIST.z)))
+				var free := absf(e.x) <= WRIST.x and absf(e.z) <= WRIST.z
+				var to := up.affine_inverse() * ((_pose["ik_at_" + n] as Vector3) - arm * wr_now * (_pose["ik_of_" + n] as Vector3)) - sh.position
+				# 手离身子太近时这几步会来回跳、不往一处收：记住差得最少的那一次，跳起来就半步半步地走
+				var off := 0.0 if free else to.distance_to(d)
+				if off < best:
+					best = off
+					shb = got[0]
+					elb = el_now
+					wr = wr_now
+				if off < 0.002:
 					break
-				d = up.affine_inverse() * ((_pose["ik_at_" + n] as Vector3) - arm * wr * (_pose["ik_of_" + n] as Vector3)) - sh.position
+				d = to if turn < 2 else d.lerp(to, 0.5)
 			if not ok:
 				continue
 			sh.quaternion = sh.quaternion.slerp(shb.get_rotation_quaternion(), w)

@@ -99,6 +99,8 @@ interface LifeEvent {
   /** flags：共同标记（p_ 开头），共鸣/错位时两个人都会得到 */
   resonance: { [optionId: string]: { text: string; memory?: string; bond: Partial<Bond>; flags: string[] } } | null;
   dissonance: { text: string; bond: Partial<Bond>; flags: string[] } | null;
+  /** 一辈子的线上的哪一步（arc.ts）：不进随机池，够条件的那天傍晚一定来；同名的只碰上一件 */
+  arc?: string;
   // ---- 以下只有 milestone 有 ----
   /** 到这个年纪的第一天发生 */
   age?: number;
@@ -135,6 +137,8 @@ interface EventRequires {
   /** true：这个人这会儿住在河畔里才发生（早上在楼里、新家醒来）；在外地念书、上班、当兵的碰不上楼道里的事。
    *  false：住在外地才发生。只管各自的事（solo），两个人的事不看（server/src/outside.ts → outsideLocal） */
   local?: boolean;
+  /** 对方身上有没有这些标记（只给各自的事用：TA 替你交了钱、TA 接过那个电话）。对方走了也照看 TA 生前的 */
+  ta?: { flags?: string[]; notFlags?: string[] };
 }
 
 /** 抽事件时除了年龄和标记以外还要看的东西 */
@@ -144,6 +148,8 @@ interface EligibleCtx {
   /** 这个人的孩子几岁（没有孩子不写；mirror 抽事件时是两家里任一个孩子在段里就行，见 world.ts） */
   kidAge?: number;
   kidAges?: number[];
+  /** 对方的标记（requires.ta 看它）。不给的，写了 ta 的事一律不来 */
+  ta?: string[];
 }
 
 // ---------- 结局（content/endings.yaml） ----------
@@ -663,6 +669,8 @@ interface WorldState {
     mirror: string | null; qing: string | null; mei: string | null; milestone?: string | null;
     /** 今天的主线事件（mirror / qing / mei 里是主线的那几件）到了章末还没碰上：一早就发生，不等人走过去（server/src/story.ts） */
     force?: string[];
+    /** 今天轮到谁走一辈子的线上的哪一步（arc.ts），是在上面那几件以外多出来的。可选：没有轮到的、旧存档没有 */
+    arc?: { [R in Role]?: string };
   };
   /** 已经触发过的 fate */
   done: string[];
@@ -677,7 +685,7 @@ interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit" | "hush";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };

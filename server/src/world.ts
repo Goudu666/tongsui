@@ -386,8 +386,9 @@ function worldStartDay(s: LifeState, c: Content) {
   // 隔着四个钟头的车，影子也叫不过来，非得有人先坐一整段的车才碰得上。考试、报到那天不接：人走不开
   var visit: string | null = null;
   if (fate.mirror && !story.mirror && !story.qing && !story.mei && !msDue && !kidGate && outsideFar(s, c, "qing") !== outsideFar(s, c, "mei")) {
-    var vw = lifeFindEvent(c, fate.mirror).where;
+    var ve = lifeFindEvent(c, fate.mirror), vw = ve.where;
     if (vw) visit = lifeAt(lifeMapIndex(c).zones, vw).scene;
+    else if (ve.duo) visit = worldHomeBed(s, c, outsideFar(s, c, "qing") ? "mei" : "qing").scene; // 双人戏没有定在哪儿：谁在河畔里，就回谁那儿
   }
   for (var hr = 0; hr < ROLES.length; hr++) {
     var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole) || visit;

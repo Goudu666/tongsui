@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -44,6 +44,22 @@ const HANDS = {
         say({ guess: guessed++ ? right : (right + 3) % 8 });
         wait = 3;
       }
+    };
+  },
+  /** 青：趁黑往前伸，亮了收；牵上以后一直按着，--drop 是走几步就松 */
+  hands() {
+    let p = 0, wait = 1.5, down = false;
+    return () => {
+      const h = pe.duo.hands;
+      if (h.phase === "hold") {
+        if (h.held > 3 && h.squeeze.qing < 1 || h.held > 7 && h.squeeze.qing < 2) say({ down: true, squeeze: 1 }); if (process.argv.includes("--drop") && h.held > 5 && down) { down = false; say({ down: false }); } return; }
+      if (pe.duo.clock < h.stun[me]) { p = h.at[me] * 100; wait = 0.5; return; }
+      if ((wait -= 0.1) > 0) return;
+      if (h.lit) { if (!process.argv.includes("--shy") && down) { down = false; p = 0; say({ down: false }); } return; }
+      if (h.at.qing + h.at.mei >= 1.9) return;
+      p = Math.min(120, p + 5);
+      down = true;
+      say({ p: Math.round(p) });
     };
   },
 };

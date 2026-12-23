@@ -103057,10 +103057,72 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "scene": "note",
    "alone": true
   }
+ },
+ {
+  "id": "u_hands",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   1260,
+   1380
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "minClose": 20,
+   "notFlags": [
+    "married_other",
+    "p_estranged",
+    "p_married",
+    "rx_fh_other"
+   ]
+  },
+  "title": "头一回牵手",
+  "text": "晚上十点，沿着河往回走。路灯隔一盏坏一盏，两只手垂在中间，差一拳。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "hands",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "9e7da30950f2",
+ "version": "2abed98d0811",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -121940,6 +122002,44 @@ var CONTENT: Content = {
      ]
     }
    ]
+  },
+  "hands": {
+   "outs": {
+    "past": {
+     "text": "到了楼门口，谁也没松。两个人牵着走过了头，又折回来，从头送了一遍。",
+     "memory": "走过了头",
+     "bond": {
+      "close": 4,
+      "sync": 2
+     },
+     "flags": []
+    },
+    "door": {
+     "text": "一路牵到楼门口。{c}先松的手，松开以后那只手在兜里揣着，一直没拿出来。",
+     "memory": "揣在兜里的手",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "lamps": {
+     "text": "每走到一盏亮的底下，就有一只手缩回去。过了{n}盏，才在黑地里牵上。",
+     "memory": "坏掉的路灯",
+     "bond": {
+      "close": 3,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "short": {
+     "text": "牵上了，没走几步，{c}的手先抽了回去，装作去拢头发。{o}的手还伸在那儿。",
+     "memory": "还伸着的手",
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    }
+   }
   }
  },
  "letters": {

@@ -106,6 +106,10 @@ class Person extends "res://scripts/world3d/figure3d.gd":
 	var head_to := Vector3.ZERO    ## 脖子：[低头, 往左, 歪]
 	var feel := {}                 ## 脸上：smile / open / brow_up / brow_knit……盖在动作的上头
 	var gaze: Variant = null       ## 眼睛往哪儿看（-1~1）
+	var hand_to: Variant = null    ## 一只手伸到世界里的哪一点；空着就照动作来
+	var hand_side := 1.0           ## 哪只手：1 左 -1 右
+	var hand_w := 0.0              ## 伸出去几成（0 照动作甩着，1 全照 hand_to）
+	var hand_grip := "relax"
 	var _head := Vector3.ZERO
 
 	func _process(delta: float) -> void:
@@ -121,4 +125,7 @@ class Person extends "res://scripts/world3d/figure3d.gd":
 			p[k] = feel[k]
 		if gaze is Vector2:
 			p.look = gaze
+		if hand_to is Vector3 and hand_w > 0.01:
+			var at: Vector3 = (j.root as Node3D).global_transform.affine_inverse() * (hand_to as Vector3)
+			_hand(p, hand_side, at, Vector3(hand_side * 0.16, -1.0, 0.16), Vector3(-hand_side, 0.0, 0.2), Vector3(hand_side * 0.6, 0.1, -1.0), "palm", hand_grip, hand_w)
 		return p

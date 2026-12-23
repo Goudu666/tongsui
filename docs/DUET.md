@@ -159,8 +159,11 @@
 | 岁数 | 哪一场 | 两只手各干什么 | 留下来什么 |
 | --- | --- | --- | --- |
 | 8–10 | **传纸条**（`u_note`） | 一个画，一个猜，画完换手；对方也能往纸上添两笔；老师粉笔一停，手得停住 | 两张画，结算卡上并排钉着 |
+| 20–29 | **头一回牵手**（`u_hands`） | 一人管一只手，手指头按住往中间挪；走到亮的灯底下得收回来；挨住了都别动就牵上了，手指头动一动是捏 TA 一下；谁都不松就走过了头 | 牵上以后拍的那一张，和走过的那条路 |
 
 ![传纸条：开场、画、老师回头、猜着了、没收、结算卡](img/duo_note.jpg)
+
+![头一回牵手：往中间挪、手背蹭了一下、灯一照、牵上了、捏一下、结算卡](img/duo_hands.jpg)
 
 每一场都守的几条：
 
@@ -190,6 +193,8 @@
 | `client/scripts/duet/duo_stage.gd` | 每一场都有的：开场那张纸、收发、手指头、横幅和印 |
 | `client/scripts/duet/duo_set.gd` | 背后的实景：照标题页（`title3d.gd`）那一套搭一张 3D 图，人朝哪、什么表情由台子定。盖满屏时街上那份 3D 停着，同一时间只画一份；太慢或画面设成平面的，台子自己画平的 |
 | `client/scripts/duet/duo_note.gd`、`note_class.gd`、`note_sheet.gd` | 传纸条的台子、教室、那张纸 |
+| `server/src/duo_hands.ts` | 头一回牵手的规则：灯什么时候亮、手缩回来、蹭一下、牵上、捏一下、先松手的是谁 |
+| `client/scripts/duet/duo_hands.gd`、`hands_walk.gd`、`hands_strip.gd` | 头一回牵手的台子、河边那条夜路、结算卡上的照片和路 |
 | `tools/shots/duo_dump.mjs`、`tools/shots/duo.gd` | 用真规则跑一场存成一条条消息，再照着放、拍图、录像 |
 
 状态：`PendingEvent.duo`（可选字段，存档版本不动），结算在 `LogEntry.duo {scene, out, lead, auto, keep, line}`。`WORLD`、`EVENT`、快照里只有 `{scene, alone, lead, over}`，画的是什么不从那儿漏。

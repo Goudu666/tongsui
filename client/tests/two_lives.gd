@@ -463,6 +463,9 @@ func _do_duo() -> void:
 		return
 	if not st.both_ready() or st.ending != "":
 		return
+	if m.duo.event_id == "u_hands":
+		_do_hands(st)
+		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
 		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
@@ -478,6 +481,26 @@ func _do_duo() -> void:
 	st._press(at)
 	st._drag(at + Vector2(40, 30))
 	st._release(at + Vector2(40, 30))
+
+
+## 「头一回牵手」：黑的地方往前伸，亮了收，牵上以后按着，过了楼门口再松
+func _do_hands(st) -> void:
+	var mid: Vector2 = st.size / 2.0
+	if st.phase == "hold":
+		if st.door and st._down:
+			st._down = false
+			st._release(mid)
+		elif not st.door and not st.down[st.my_role]:
+			st._down = true
+			st._press(mid)
+	elif st.lit:
+		if st._down:
+			st._down = false
+			st._release(mid)
+	elif not st._grip:
+		st._down = true
+		st._press(mid)
+		st._drag(mid + Vector2(st.FULL, 0))
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

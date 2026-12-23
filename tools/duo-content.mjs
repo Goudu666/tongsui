@@ -1,14 +1,14 @@
 // 双人戏的内容（content/duo.yaml）：校验、把画的样子摊成笔画、把「整件事就是一场戏」的折成引擎认的默契事件。
 // tools/build-content.mjs 在事件和主线都读完以后调它。规则见 server/src/duo.ts，玩法见 docs/DUET.md 第七节。
 
-const SCENES = ["note"]; // 和 server/src/duo.ts 的 duoScene 一样，加一场两边一起加
-const SCENE_KEYS = { note: ["words"] };
+const SCENES = ["note", "hands"]; // 和 server/src/duo.ts 的 duoScene 一样，加一场两边一起加
+const SCENE_KEYS = { note: ["words"], hands: [] };
 const EVENT_KEYS = ["id", "stage", "when", "requires", "title", "text", "self"];
 const OUT_KEYS = ["ok", "text", "memory", "bond", "flags"];
 /** 每场的 text 里除了 {a} {b} 还能填什么，和长度按几个字算 */
-const WORDS = { note: { x: 3, y: 3, z: 3, w: 3, t: 3, c: 2 } };
+const WORDS = { note: { x: 3, y: 3, z: 3, w: 3, t: 3, c: 2 }, hands: { c: 2, o: 2, n: 2 } };
 /** 每场怎么成的有哪几种（server/src/duo_*.ts 的返回值） */
-const OUTS = { note: ["quick", "wrong", "told", "caught"] };
+const OUTS = { note: ["quick", "wrong", "told", "caught"], hands: ["past", "lamps", "door", "short"] };
 const W = 1000, H = 640;
 
 const len = (s) => [...String(s ?? "")].length;

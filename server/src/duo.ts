@@ -78,6 +78,7 @@ interface DuoScene {
 
 function duoScene(id: string): DuoScene | null {
   if (id === "note") return DUO_NOTE;
+  if (id === "hands") return DUO_HANDS;
   return null;
 }
 

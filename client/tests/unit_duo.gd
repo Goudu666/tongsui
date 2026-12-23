@@ -5,6 +5,7 @@ extends SceneTree
 const Op := preload("res://scripts/net/protocol.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
+const Hands := preload("res://scripts/duet/duo_hands.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -175,5 +176,74 @@ func _run() -> void:
 	await process_frame
 	check(not main.duo.is_open() and not main.modal.visible, "事情没了，台子和弹窗都收")
 
+	await _hands()
+
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
+
+
+## ---- 头一回牵手 ----
+func _hands() -> void:
+	var walk := func(more := {}) -> Dictionary:
+		var f := {"scene": "hands", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "walk",
+			"at": {"qing": 0, "mei": 0}, "down": {"qing": false, "mei": false}, "lit": false, "next": 6.0, "touched": false, "held": 0, "door": false}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_hands", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "hands", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Hands, "摆出来的是「头一回牵手」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(walk.call())
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	drag(mid + Vector2(st.FULL * 0.5, 0))
+	st._scene_tick(0.1)
+	check(last() == {"p": 50}, "手伸到一半，实际 %s" % str(last()))
+	drag(mid + Vector2(st.FULL * 9.0, 0))
+	st._scene_tick(0.1)
+	check(last() == {"p": 160}, "再远也只伸得到这儿")
+	# 对方的手一格一格来，匀着走过去；松开以后自己收回去
+	main.duo.on_msg({"r": "mei", "p": 60, "down": true})
+	for i in 20:
+		st._scene_tick(0.05)
+	check(absf(st.at.mei - 0.6) < 0.02, "对方的手伸到了")
+	main.duo.on_msg({"r": "mei", "down": false})
+	for i in 40:
+		st._scene_tick(0.05)
+	check(st.at.mei < 0.05, "对方松开，手收回去了")
+	# 灯一照：手缩回来，得重新按
+	main.duo.on_msg({"lit": 1, "next": 2.6})
+	main.duo.on_msg({"shy": "qing"})
+	net.sent.clear()
+	drag(mid + Vector2(st.FULL, 0))
+	st._scene_tick(0.1)
+	check(st.at.qing == 0.0 and net.sent.is_empty(), "缩回来以后手指头得重新按")
+	press(mid, false)
+	check(last() == {"down": false}, "松开说一声")
+	# 牵上的那一下手指头没按着：说实话，再按回来
+	net.sent.clear()
+	main.duo.on_msg(walk.call({"phase": "hold", "at": {"qing": 100, "mei": 95}, "down": {"qing": true, "mei": true}}))
+	check(last() == {"down": false}, "牵上了可是没按着，告诉服务器")
+	press(mid)
+	check(last() == {"down": true}, "按回来")
+	st._t += 2.0
+	drag(mid + Vector2(60, 0))
+	check(last() == {"down": true, "squeeze": 1}, "手指头动一动是捏一下，实际 %s" % str(last()))
+	net.sent.clear()
+	drag(mid + Vector2(160, 0))
+	check(net.sent.is_empty(), "捏不了那么快")
+	main.duo.on_msg({"squeeze": "mei"})
+	main.duo.on_msg({"door": 1})
+	main.duo.on_msg({"over": "door"})
+	var e := {"turn": 90, "age": 22, "label": "22 岁 · 秋", "kind": "mirror", "minute": 1320, "events": {"qing": "u_hands", "mei": "u_hands"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一路牵到楼门口。",
+		"duo": {"scene": "hands", "out": "door", "lead": "qing", "auto": [], "keep": {"secs": 17, "first": "qing", "squeeze": {"qing": 1, "mei": 1}, "shy": {"qing": 1, "mei": 0}, "past": false}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("一路牵到楼门口"), "台子收了，结算卡在")
+	main._close_modal()

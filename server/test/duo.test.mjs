@@ -280,4 +280,110 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   assert.ok(R.loop([R.msg(pa, OP.DUO, { hi: true })]), "戏演完了才到的一下不算错");
 }
 
+// ---------- 头一回牵手 ----------
+{
+  const begin = (seed = 23) => {
+    const s = life(seed);
+    const pe = put(s, "u_hands");
+    send(s, "qing", { hi: true });
+    const v = send(s, "mei", { hi: true }).msgs.find((m) => m.body.full).body.full;
+    assert.equal(v.phase, "walk");
+    assert.ok(v.next > 0, "前头那盏灯还有几秒，屏幕上看得见");
+    return [s, pe, pe.duo.hands];
+  };
+  const both = (s, p) => { send(s, "qing", { p }); return send(s, "mei", { p }); };
+  // 手伸到哪儿马上转给对面，乱填的不认，再远也只到那儿
+  {
+    const [s, , h] = begin();
+    near(send(s, "qing", { p: 40 }).msgs, [{ to: ["mei"], body: { r: "qing", p: 40, down: true } }]);
+    send(s, "qing", { p: 9999 });
+    assert.equal(h.at.qing, 1.6);
+    for (const p of ["x", null, NaN, {}]) send(s, "mei", { p });
+    assert.ok(h.at.mei >= 0 && h.at.mei <= 1.6);
+    near(send(s, "qing", { down: false }).msgs, [{ to: ["mei"], body: { r: "qing", down: false } }]);
+    run(s, 1);
+    assert.ok(h.at.qing < 1.3, "松开以后手自己收回去");
+  }
+  // 亮的底下手还伸着：缩回来，记一回；收好了的不算
+  {
+    const [s, , h] = begin();
+    const m = run(s, 20, { until: () => h.lit }).msgs;
+    near(m.at(-1).body, { lit: 1, next: 2.6 });
+    send(s, "qing", { p: 80 });
+    send(s, "mei", { p: 30 });
+    const shy = run(s, 1.2).msgs.filter((x) => x.body.shy);
+    near(shy.map((x) => x.body), [{ shy: "qing" }]);
+    near(h.shy, { qing: 1, mei: 0 });
+    send(s, "qing", { p: 90 });
+    assert.equal(h.at.qing, 0, "刚缩回来，这一会儿不听使唤");
+  }
+  // 头一回只蹭一下，紧跟着就走到亮处；下一段黑的再挨住、都不动才牵上。牵到楼门口、走过了头
+  const hold = (seed) => {
+    const [s, pe, h] = begin(seed);
+    both(s, 100);
+    const m = run(s, 0.2).msgs;
+    assert.ok(m.some((x) => x.body.touch) && h.touched && h.phase === "walk");
+    run(s, 3, { until: () => h.lit });
+    assert.ok(h.lit, "刚蹭着就走到了亮的底下");
+    run(s, 6, { until: () => !h.lit });
+    both(s, 100);
+    run(s, 1);
+    assert.equal(h.phase, "walk", "没挨够");
+    const full = run(s, 1).msgs.filter((x) => x.body.full);
+    assert.equal(full.length, 2);
+    assert.equal(h.phase, "hold");
+    return [s, pe, h];
+  };
+  {
+    const [s, pe, h] = hold();
+    near(send(s, "mei", { down: true, squeeze: 1 }).msgs.map((m) => m.body), [{ squeeze: "mei" }]);
+    near(send(s, "mei", { down: true, squeeze: 1 }).msgs, [], "捏不了那么快");
+    send(s, "qing", { down: false });
+    run(s, 0.8);
+    send(s, "qing", { down: true });
+    const r = run(s, 60);
+    assert.ok(r.msgs.some((m) => m.body.door), "走到楼门口说一声");
+    const e = r.entries[0];
+    assert.equal(e.duo.out, "past", "手滑一下按回来不算松；谁都不松就走过了头");
+    assert.equal(e.duo.keep.squeeze.mei, 1);
+    assert.ok(e.resonance && s.memories.some((x) => x.title === "走过了头"));
+    assert.ok(h.held > 20 && !s.world.event && pe.duo.over === "past");
+  }
+  for (const [sec, out] of [[4, "short"], [15, "door"]]) {
+    const [s] = hold(29);
+    run(s, sec);
+    send(s, "mei", { down: false });
+    const e = run(s, 5).entries[0];
+    assert.equal(e.duo.out, out);
+    assert.ok(e.text.includes(NAMES.mei), "先松手的是谁写明白");
+    assert.ok(!/[{}]/.test(e.text));
+  }
+  // 电脑对门：从头走得完，你捏它一下它捏回来；两边都没人在，掷一回
+  {
+    const s = life(31), pe = put(s, "u_hands");
+    G("duoInput")(s, C, "mei", { auto: true }, true);
+    send(s, "qing", { hi: true });
+    const h = pe.duo.hands;
+    let e = null;
+    for (let i = 0; i < 900 && !e; i++) {
+      if (h.phase === "walk" && !h.lit && pe.duo.clock >= h.stun.qing && h.at.qing + h.at.mei < 1.9) send(s, "qing", { p: Math.min(120, h.at.qing * 100 + 5) });
+      if (h.phase === "walk" && h.lit) send(s, "qing", { down: false });
+      if (h.phase === "hold" && h.held > 3 && !h.squeeze.qing) send(s, "qing", { down: true, squeeze: 1 });
+      e = run(s, 0.1).entries[0];
+    }
+    assert.equal(e.duo.out, "past", "电脑对门不先松手");
+    near(e.duo.keep.squeeze, { qing: 1, mei: 1 });
+    const outs = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const x = life(seed);
+      put(x, "u_hands");
+      const d = run(x, 5, { online: { qing: false, mei: false } }).entries[0];
+      assert.ok(d && !/[{}]/.test(d.text));
+      outs.add(d.duo.out);
+    }
+    assert.ok(outs.size >= 3, [...outs].join());
+  }
+}
+
+console.log("✓ 双人戏：头一回牵手（灯照见缩手、蹭一下、牵上、捏一下、楼门口、走过了头、电脑对门）");
 console.log("✓ 双人戏：传纸条（两个人、影子、电脑对门、旧安装包、老师回头、排日子）");

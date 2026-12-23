@@ -13,6 +13,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Stage := preload("res://scripts/duet/duo_stage.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
+const Hands := preload("res://scripts/duet/duo_hands.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -33,11 +34,13 @@ func _make(scene: String, ev: Dictionary) -> Stage:
 	match scene:
 		"note":
 			return Note.new(m.my_role, m.names, title, text)
+		"hands":
+			return Hands.new(m.my_role, m.names, title, text)
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands"]
 
 
 func is_open() -> bool:
@@ -185,6 +188,8 @@ func show_result(e: Dictionary) -> void:
 	match str(d.get("scene", "")):
 		"note":
 			Note.result(box, _dict(d.get("keep")), m.names, _auto_mark(e))
+		"hands":
+			Hands.result(box, _dict(d.get("keep")), m.names)
 	m._label(box, str(e.text), 44, P.OVERLAP if ok else P.INK)
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:

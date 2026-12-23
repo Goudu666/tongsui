@@ -865,8 +865,10 @@ func _start_preview() -> void:
 	life = {"turn": 0}
 	last_world = {}
 	_enter_world()
-	_preview_minute = 390.0
-	_toast("点地面走动，右上角能拍照。回标题选「一个人过」就能开始这一生。")
+	_preview_minute = 930.0       # 从下午走到黄昏：头一眼就是最好看的那阵光
+	_stage_shown = "young"
+	world.set_stage("young")
+	_toast("点地面走动，右上角能拍照，三十个地方随便去。回标题选「一个人过」就能开始这一生。")
 
 
 func _process(delta: float) -> void:

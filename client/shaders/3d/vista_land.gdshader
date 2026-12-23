@@ -23,6 +23,7 @@ uniform vec3 rock : source_color = vec3(0.55, 0.50, 0.46);
 uniform vec3 brick : source_color = vec3(0.86, 0.76, 0.58);
 uniform float thick = 0.0085;   // 空气多厚
 uniform float mist_y = -6.0;    // 雾到多高
+uniform float snow_min = 0.0;   // 高山上的雪不等今天下不下
 uniform float lit_wall = 0.0;   // 夜里城墙上的灯亮几成
 
 varying vec3 wp;
@@ -98,7 +99,9 @@ void fragment() {
 		lit = smoothstep(-0.02, 0.22, dot(n, to_sun));
 	}
 	// 雪：平的地方、树顶都落得住；没下雪的冬天只有一层薄的
-	float cover = smoothstep(0.55 - 0.35 * g_snow, 0.80 - 0.25 * g_snow, n.y + (n2(wp.xz * 0.5) - 0.5) * 0.35) * smoothstep(0.02, 0.35, g_snow);
+	float sn = max(g_snow, snow_min);
+	float cover = smoothstep(0.55 - 0.35 * sn, 0.80 - 0.25 * sn, n.y + (n2(wp.xz * 0.5) - 0.5) * 0.35) * smoothstep(0.02, 0.35, sn);
+	cover *= COLOR.a < 0.25 ? 1.0 - 0.75 * smoothstep(0.22, 0.48, COLOR.b) : 1.0;   // 树底下那圈雪落不着，露着本来的颜色
 	base = mix(base, vec3(0.93, 0.95, 0.99), cover * (COLOR.a > 0.25 && COLOR.a < 0.75 ? 0.8 : 0.92));
 	vec3 c = base * mix(shade * 1.12, key, lit) * (1.0 - 0.42 * dip);
 	// 城墙上一溜灯：夜里顺着山脊亮一条

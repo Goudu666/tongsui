@@ -40,7 +40,7 @@ Goudu 12-22 原话：「我是希望你一开始投胎就有富贵贫穷（这�
 | 楼下那条街 | `street` | 3 |
 | 庙会、电影院、游乐场（新） | `fair` `cinema` `funfair` | 3 |
 | 动物园、百货大楼、老街、河口饭店、8 路公交车、游戏厅（新） | `zoo` `store` `lane` `hotel` `bus` `arcade` | 3 |
-| 长城（坐火车去，新） | `greatwall` | 8 |
+| 长城、雪乡（坐火车去，新） | `greatwall` `snowtown` | 8 |
 | 海河边、放灯的河湾（新） | `river` `lantern` | 5 |
 | 小学、图书馆（新）、火车站（新） | `primary` `library` `station` | 6 |
 | 中学 | `middle` | 12 |

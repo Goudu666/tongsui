@@ -103545,7 +103545,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "4c51479ee48b",
+ "version": "bf8ea4fa0901",
  "drama": {
   "recall": {
    "letter": {
@@ -109506,6 +109506,111 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "fire_warm",
+    "label": "围着火堆坐会儿",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脸烤得发烫，后背还是凉的。TA 挪过来，你们背靠着背，换着烤。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "snow_gaze",
+    "label": "看谷底那些灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 10
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你说要是住那间，TA 说那间烟囱歪。挑了半天，挑中同一间。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "pear_bite",
+    "label": "买两个冻梨",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "hunger": 4
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "凉得一块儿捂腮帮子。TA 说不吃了，过一会儿又来要一口。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wood_split",
+    "label": "帮着码柴火",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -112556,6 +112661,20 @@ var CONTENT: Content = {
      "minAge": 5
     },
     "far": false
+   },
+   {
+    "id": "snowtown",
+    "name": "雪乡",
+    "index": 32,
+    "top": 64000,
+    "width": 3200,
+    "floors": [
+     64760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -113856,6 +113975,54 @@ var CONTENT: Content = {
      3200,
      24360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "snow_door",
+    "name": "头一户门前",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     0,
+     1110
+    ],
+    "rect": [
+     0,
+     64360,
+     1110,
+     420
+    ]
+   },
+   {
+    "id": "snow_yard",
+    "name": "场院的火堆",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1110,
+     1840
+    ],
+    "rect": [
+     1110,
+     64360,
+     730,
+     420
+    ]
+   },
+   {
+    "id": "snow_sled",
+    "name": "停爬犁的地方",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1840,
+     3200
+    ],
+    "rect": [
+     1840,
+     64360,
+     1360,
      420
     ]
    },
@@ -116603,6 +116770,74 @@ var CONTENT: Content = {
     "action": "sleep"
    },
    {
+    "id": "snow_stand",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     330,
+     64760
+    ],
+    "actions": [
+     "pear_bite"
+    ],
+    "action": "pear_bite"
+   },
+   {
+    "id": "snow_eave",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     760,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "chat"
+    ],
+    "action": "snow_gaze"
+   },
+   {
+    "id": "snow_fire",
+    "zone": "snow_yard",
+    "scene": "snowtown",
+    "at": [
+     1470,
+     64760
+    ],
+    "actions": [
+     "fire_warm",
+     "snow_gaze"
+    ],
+    "action": "fire_warm"
+   },
+   {
+    "id": "snow_wood",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2060,
+     64760
+    ],
+    "actions": [
+     "wood_split"
+    ],
+    "action": "wood_split"
+   },
+   {
+    "id": "snow_sleigh",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2820,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "wait_sit"
+    ],
+    "action": "snow_gaze"
+   },
+   {
     "id": "station_bench",
     "zone": "station_hall",
     "scene": "station",
@@ -118480,6 +118715,21 @@ var CONTENT: Content = {
     "ride": 240
    },
    {
+    "id": "snowtown.to_station",
+    "scene": "snowtown",
+    "at": [
+     120,
+     64760
+    ],
+    "to": "station",
+    "arrive": [
+     2560,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
+   },
+   {
     "id": "station.to_street",
     "scene": "station",
     "at": [
@@ -118537,6 +118787,21 @@ var CONTENT: Content = {
      60760
     ],
     "label": "坐火车去爬长城",
+    "ride": 120
+   },
+   {
+    "id": "station.to_snowtown",
+    "scene": "station",
+    "at": [
+     2600,
+     44760
+    ],
+    "to": "snowtown",
+    "arrive": [
+     160,
+     64760
+    ],
+    "label": "坐火车进山看雪",
     "ride": 120
    },
    {
@@ -118903,7 +119168,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   64000
+   66000
   ],
   "spawn": {
    "qing": [

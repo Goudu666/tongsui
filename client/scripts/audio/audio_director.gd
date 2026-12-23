@@ -80,7 +80,7 @@ const ACT_ALIAS := {
 	"mall_clerk": "shop", "night_market": "shop", "stall_sell": "shop", "buy_veg": "shop", "scrap_sell": "shop", "shell_buy": "shop", "cotton_candy": "shop", "candy_weigh": "shop", "cloth_look": "shop", "toy_look": "shop", "toy_buy": "shop", "badge_buy": "shop", "buy_console": "shop", "buy_tape": "shop", "buy_pc": "shop",
 	# 坐着看着、说话
 	"puppet_free": "chat", "puppet_teach": "chat",
-	"rail_talk": "sit", "balcony": "sit", "ship_watch": "sit", "train_watch": "sit", "step_sit": "sit", "wait_sit": "sit", "star_night": "sit", "cloud_watch": "sit", "lamp_watch": "sit", "photo_window": "sit", "panda_watch": "sit", "rink_watch": "sit",
+	"rail_talk": "sit", "balcony": "sit", "ship_watch": "sit", "train_watch": "sit", "step_sit": "sit", "wait_sit": "sit", "star_night": "sit", "cloud_watch": "sit", "lamp_watch": "sit", "snow_gaze": "sit", "fire_warm": "sit", "pear_bite": "munch", "wood_split": "heave", "photo_window": "sit", "panda_watch": "sit", "rink_watch": "sit",
 	"bus_look": "bus", "bus_disc": "bus", "seat_yield": "bus", "bus_round": "bus",
 	"fence_watch": "oh", "monkey_watch": "oh", "wedding_watch": "oh", "stage_crawl": "oh", "valley_shout": "oh",
 	"elephant_feed": "munch",

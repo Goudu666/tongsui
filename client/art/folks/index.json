@@ -138,6 +138,10 @@
    "angler",
    "inn_clerk"
   ],
+  "snowtown": [
+   "snow_pear_seller",
+   "snow_sledder"
+  ],
   "station": [
    "station_boiler",
    "station_guard"
@@ -842,6 +846,24 @@
    "sit": false,
    "bubbles": [
     "dots"
+   ]
+  },
+  "snow_pear_seller": {
+   "scene": "snowtown",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "snow_sledder": {
+   "scene": "snowtown",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "station_boiler": {

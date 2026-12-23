@@ -129,11 +129,12 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 
 ### 远处是真山的图
 
-墙外、窗外要看得很远的图（长城 `greatwall3d.gd`，后头还有雪乡），底子是 `vista3d.gd`：
+墙外、窗外要看得很远的图（长城 `greatwall3d.gd`、雪乡 `snowtown3d.gd`），底子是 `vista3d.gd`：
 
-- `hills("<名字>")` 读一片烘好的山。山脊、城墙、树写在 `tools/art/build_vista.gd` 的 `PLACES`，改了重烘：`godot --headless --path client -s ../tools/art/build_vista.gd -- --only=<名字>`，一片山七万面、一兆，画一次。平时的镜头抬头只看得到地平线上头 0.12 的坡，所以山不用高，要往远了铺。
+- `hills("<名字>")` 读一片烘好的山。山脊、城墙、树写在 `tools/art/build_vista.gd` 的 `PLACES`，改了重烘：`godot --headless --path client -s ../tools/art/build_vista.gd -- --only=<名字>`，一片山六七万面、一兆，画一次。村子躺在谷底的加 `valley`，不长树的地方写 `bare`，松林写 `"tree": "pine"`。平时的镜头抬头只看得到地平线上头 0.12 的坡，所以山不用高，要往远了铺。
 - `cloud_sea(高, 左, 右, 近, 远, 列, 行)` 铺一层云海：顶点照噪声鼓成一团团，按深度化进山里。
 - 山和云不吃灯、不收影子，颜色在 `air()` 里从天上抄：换钟点、换天气、拍照借天光都跟着变。四季的山色在 `HILLS`。
+- 厚雪（`snowtown3d.gd` 的 `_cap`）：一整块往外探、边上抹圆的雪，盖屋顶、柴垛、篱笆桩都是它，只在冬天挂出来。火堆是 `flame.gdshader`，三片朝着镜头的方片。
 
 ### 照得出倒影的水
 

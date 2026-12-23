@@ -22,6 +22,10 @@ var parked := false:
 			var far := get_node_or_null(n)
 			if far != null:
 				(far as Node3D).visible = not v
+		for c in get_children():   # 烟：一片一片拍会断
+			var mi := c as MeshInstance3D
+			if mi != null and mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == VAPOR:
+				mi.visible = not v
 		var pond := get_node_or_null("pond") as MeshInstance3D
 		if v and pond != null:   # 倒影一片一片拍会错开，2D 那边铺一层平的水色
 			var flat := StandardMaterial3D.new()

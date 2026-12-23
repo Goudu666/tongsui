@@ -1571,6 +1571,52 @@
    }
   }
  ],
+ "snowtown": [
+  {
+   "id": "snow_pear_seller",
+   "name": "卖冻梨的",
+   "at": 200,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "先拿凉水缓着，别上牙就咬。"
+    ],
+    "default": [
+     "黑的甜，别嫌它不好看。"
+    ]
+   }
+  },
+  {
+   "id": "snow_sledder",
+   "name": "赶爬犁的",
+   "at": 2560,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "坐当中，把脚收进来。"
+    ],
+    "old": [
+     "毯子盖上腿，山里的风硬。"
+    ],
+    "default": [
+     "夜里再出来看一眼，灯都亮着。"
+    ]
+   }
+  }
+ ],
  "station": [
   {
    "id": "station_boiler",

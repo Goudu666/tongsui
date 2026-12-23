@@ -22,6 +22,18 @@ const PLACES := {
 		],
 		"walls": [0, 1], "wall_k": 0.62, "trees": 1100,
 	},
+	# 雪乡：村子躺在谷底，谷底往里慢慢抬（valley：从 z 多远开始抬、一米抬多少），两边的山往后收成一个口子
+	"snowtown": {
+		"x": [-130.0, 165.0], "z": [-11.0, -215.0], "cols": 140, "rows": 80, "floor": -3.0, "slope": 0.46, "rough": 0.62,
+		"valley": [-11.0, 0.12],
+		"ridges": [
+			[[-34, -26, 5.5], [-26, -44, 9.0], [-14, -66, 11.5], [-20, -92, 15.0], [-4, -120, 16.0], [-14, -160, 23.0]],
+			[[62, -24, 6.0], [52, -46, 9.5], [44, -68, 11.0], [54, -96, 16.0], [40, -126, 17.0], [56, -166, 25.0]],
+			[[-80, -50, 13.0], [-92, -90, 20.0], [-80, -150, 26.0]], [[104, -56, 14.0], [112, -100, 21.0], [96, -156, 27.0]],
+			[[-60, -200, 30.0], [-10, -206, 26.0], [22, -210, 32.0], [60, -206, 27.0], [110, -206, 33.0]],
+		],
+		"walls": [], "trees": 1500, "tree": "pine", "bare": [[-2.0, -46.0, 36.0]],
+	},
 }
 var fbm := FastNoiseLite.new()
 var only := ""
@@ -58,7 +70,15 @@ func _height(p: Dictionary, x: float, z: float) -> float:
 	var rib := 1.0 - absf(fbm.get_noise_2d(x * 1.6 + 40.0, z * 1.6))   # 一道道的山筋
 	var h := maxf(best, p.floor)
 	var off := clampf((_ridge_gap(p, at) - 1.6) / 6.0, 0.0, 1.0)            # 脊上留平：城墙要站得住
+	var up := 0.0
+	if p.has("valley"):   # 谷底：平着往里抬；山脚和它接圆
+		up = maxf(p.valley[0] - z, 0.0) * float(p.valley[1])
+		var k := clampf((h - up) / 5.0 + 0.5, 0.0, 1.0)
+		h = lerpf(up, h, k) + 5.0 * k * (1.0 - k) * 0.5
+		off *= k
 	h += (fbm.get_noise_2d(x, z) * lerpf(3.4, 7.0, far) + (rib * rib - 0.55) * lerpf(2.6, 6.0, far)) * off * p.rough
+	if p.has("valley"):
+		h += fbm.get_noise_2d(x * 2.0, z * 2.0) * 0.5 * clampf((p.valley[0] - z) / 10.0, 0.0, 1.0)
 	return maxf(h, p.floor)
 
 
@@ -126,8 +146,16 @@ func _bake(id: String, p: Dictionary) -> void:
 		var y := _height(p, x, z)
 		if y < -6.5:
 			continue
+		var held := false
+		for q: Array in p.get("bare", []):   # 村子、场院那块不长树：[左, 远, 右]
+			held = held or (x > q[0] and x < q[2] and z > q[1])
+		if held:
+			continue
 		var s := rng.randf_range(0.8, 1.6) * lerpf(1.0, 1.35, clampf(-z / 70.0, 0.0, 1.0))
-		_blob(st, Vector3(x, y + s * 0.55, z), Vector3(s, s * rng.randf_range(0.9, 1.35), s), rng, rng.randf())
+		if str(p.get("tree", "")) == "pine":
+			_pine(st, Vector3(x, y - 0.1, z), s * 0.85, rng)
+		else:
+			_blob(st, Vector3(x, y + s * 0.55, z), Vector3(s, s * rng.randf_range(0.9, 1.35), s), rng, rng.randf())
 		made += 1
 	st.commit(mesh)
 	mesh.surface_set_name(1, "trees")
@@ -174,6 +202,30 @@ func _blob(st: SurfaceTool, c: Vector3, r: Vector3, rng: RandomNumberGenerator, 
 		for k in 2:
 			for v: Vector3 in [pts[k][i], pts[k + 1][i], pts[k][n], pts[k][n], pts[k + 1][i], pts[k + 1][n]]:
 				put.call(v)
+
+
+## 一棵松：三层裙摆，一层比一层小，边上参差；朝上的面落得住雪
+func _pine(st: SurfaceTool, at: Vector3, r: float, rng: RandomNumberGenerator) -> void:
+	var tone := rng.randf()
+	var tall := r * rng.randf_range(3.0, 4.2)
+	for k in 3:
+		var y0: float = tall * [0.10, 0.36, 0.62][k]
+		var y1: float = tall * [0.56, 0.80, 1.0][k]
+		var w: float = r * [1.0, 0.76, 0.5][k]
+		var turn := rng.randf() * TAU
+		var rim: Array = []
+		for i in 8:
+			var a := turn + TAU * i / 8.0
+			rim.append(at + Vector3(cos(a) * w * (1.0 if i % 2 == 0 else 0.74), y0 + (0.0 if i % 2 == 0 else 0.10 * r), sin(a) * w * (1.0 if i % 2 == 0 else 0.74)))
+		var tip := at + Vector3(0, y1, 0)
+		for i in 8:
+			var a: Vector3 = rim[i]
+			var c: Vector3 = rim[(i + 1) % 8]
+			for v: Vector3 in [tip, a, c]:
+				var out := Vector3(v.x - at.x, 0, v.z - at.z).normalized() if v != tip else ((a + c) * 0.5 - at) * Vector3(1, 0, 1)
+				st.set_normal((out.normalized() * 0.75 + Vector3.UP * 0.66).normalized())
+				st.set_color(Color(tone, 0.0, 0.05 if v == tip else 0.5, 0.0))
+				st.add_vertex(v)
 
 
 ## 盘在山脊上的城墙：一小段一小段的墙身，两边一个个垛子，拐弯和高处一座敌楼

@@ -47,6 +47,8 @@ const DECK := {
 }
 ## 心里难受的时候没心思做的
 const PLAYFUL := ["street", "peek", "spin", "plane", "hop", "pebble", "hum", "skirt", "heel", "swing", "stretch", "ants"]
+## 动静大的：蹲下去、转起来、满地走。半身人像里（f.posed）不做，不然人就掉出画外了
+const BIG := ["ants", "spin", "plane", "hop", "pebble", "swing", "stretch", "heel", "skirt"]
 ## acting*.gd 的 _live_idle 是照老时间表写的：这四出各自从第几秒开始
 const WAS := {"fringe": 4.2, "street": 10.5, "tuck": 3.8, "peek": 9.2}
 
@@ -59,6 +61,7 @@ var span := 0.0
 var glum := false   ## 这一轮是不是耷拉着站
 var _t0 := 0.0
 var _last: Array = []
+var _calm := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -70,6 +73,10 @@ func _init(actor: RefCounted) -> void:
 
 ## 站了 t 秒了：轮到哪一段，返回这一段走了多久。站着的一段里先稳稳站住，换一次重心，再演一出
 func tick(t: float) -> float:
+	if f.calm != _calm:  # 忽然静下来（或者不用静了）：手上那出不演完，就地站住
+		_calm = f.calm
+		_t0 = t
+		_deal(true)
 	if rows.is_empty() or t < _t0:
 		_t0 = 0.0
 		_deal(true)
@@ -94,6 +101,9 @@ func _deal(first: bool) -> void:
 		rows.append([hold, 0.60, home, "ease"])
 		hold += 1.0
 	start = hold
+	if _calm:  # 只站着，倒倒重心
+		span = hold
+		return
 	for r: Array in DECK[now].rows:
 		rows.append([start + float(r[0]), r[1], r[2], r[3]])
 	var end := start + float(DECK[now].len)
@@ -121,7 +131,7 @@ func pick() -> String:
 	var sum := 0.0
 	for k: String in DECK:
 		var d: Dictionary = DECK[k]
-		if not f.stage in d.at or d.get("who", f.role) != f.role or k in _last or not _when(str(d.get("when", ""))):
+		if not f.stage in d.at or d.get("who", f.role) != f.role or k in _last or (f.posed and k in BIG) or not _when(str(d.get("when", ""))):
 			continue
 		if f.felt < -0.25 and k in PLAYFUL:
 			continue

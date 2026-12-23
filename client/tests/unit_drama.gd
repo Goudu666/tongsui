@@ -1,208 +1,131 @@
 extends SceneTree
-## 关键时刻的十五出（drama3d.gd）、按事情的好坏挑哪一出（tone.gd）、心情写在身上（motion3d.gd 的 _feeling）、收手和小步走。
-##   godot --headless --path client -s res://tests/unit_drama.gd [-- --say]
-const Figure := preload("res://scripts/world3d/figure3d.gd")
-const Drama := preload("res://scripts/world3d/drama3d.gd")
-const Actor := preload("res://scripts/world/actor.gd")
-const Tone := preload("res://scripts/ui/tone.gd")
-const STAGES := ["childhood", "teen", "young", "middle", "old"]
-const DT := 1.0 / 60.0
-var bad := 0
-var say := false
+## 重场戏（ui/drama_ui.gd，不需要服务器）：godot --headless --path client -s res://tests/unit_drama.gd
+## 用真的主场景：事情来了先演、演完摆选项卡；选完先演、演完才是结果卡；演着的时候来的（小结、下一件事）排在后头，一样不丢；
+## 影子替我选了就不演了；讣告那一页多一句；我不在了，TA 独自过的那件写成字幕。老服务器不带 drama，照旧直接弹卡。
+
+const DramaUi := preload("res://scripts/ui/drama_ui.gd")
+const AfterMe := preload("res://scripts/ui/after_me.gd")
+
+var fails := 0
+var main: Node
 
 
-func _need(ok: bool, what: String) -> void:
+func check(ok: bool, what: String) -> void:
 	if not ok:
-		bad += 1
+		fails += 1
 		print("✗ ", what)
 
 
-func _initialize() -> void:
+func _init() -> void:
+	_run()
+
+
+func snapshot() -> Dictionary:
+	var person := func(who: String) -> Dictionary: return {"name": who, "alive": true, "diedAtAge": null, "needs": {"hunger": 80, "energy": 80, "mood": 60}, "flags": []}
+	var actor := func(x: float) -> Dictionary: return {"x": x, "y": 520.0, "act": null, "spot": null, "sleep": false, "seq": 0}
+	return {"names": {"qing": "小满", "mei": "阿蘅"}, "you": "qing", "online": {"qing": true, "mei": true}, "solo": true, "protocols": {}, "lifelineId": "t",
+		"life": {"phase": "life", "turn": 5, "log": [], "bond": {"close": 40, "sync": 30}, "cohort": {"id": "c92"}, "memories": [],
+			"persons": {"qing": person.call("小满"), "mei": person.call("阿蘅")},
+			"world": {"minute": 390, "slot": 0, "rest": false, "event": null, "actors": {"qing": actor.call(800.0), "mei": actor.call(1500.0)}}}}
+
+
+func event(before: Array) -> Dictionary:
+	var out := {"event": {"eventId": "s2_capsule", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "chosen": {"qing": false, "mei": false}, "shadow": []}, "locks": {}}
+	if not before.is_empty():
+		out["drama"] = {"qing": before, "mei": [{"t": "这是给阿蘅看的"}]}
+	return out
+
+
+func entry(kind: String, more: Dictionary) -> Dictionary:
+	var e := {"turn": 5, "age": 8, "label": "8 岁那几年", "kind": kind, "text": "盒子埋下去了。", "minute": 390, "events": {}, "choices": {}, "shadow": []}
+	e.merge(more, true)
+	return e
+
+
+func result(after: Array) -> Dictionary:
+	var e := entry("mirror", {"events": {"qing": "s2_capsule", "mei": "s2_capsule"}, "choices": {"qing": "letter", "mei": "marble"}, "resonance": false})
+	if not after.is_empty():
+		e["drama"] = {"qing": after}
+	return e
+
+
+## 点到这一段演完
+func through() -> int:
+	var n := 0
+	while main.drama.on and n < 60:
+		main.drama._t = 99.0
+		main.drama.tap()
+		n += 1
+	return n
+
+
+func buttons() -> Array:
+	return main.modal_card.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())
+
+
+func _run() -> void:
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
 	await process_frame
-	say = "--say" in OS.get_cmdline_user_args()
-	Figure.humans = true
-	_tones()
-	for stage: String in STAGES:
-		for role: String in ["qing", "mei"]:
-			var f := Figure.new()
-			root.add_child(f)
-			f.build(role, stage)
-			f.set_process(false)
-			var who := "%s %s" % [stage, role]
-			_shows(f, who)
-			_hands(f, who)
-			_mood(f, who)
-			_stroll(f, who)
-			_near_mesh(f, who)
-			f.free()
-	print("✓ 关键时刻和心情" if bad == 0 else "✗ 关键时刻和心情：%d 处" % bad)
-	quit(1 if bad else 0)
+	await process_frame
+	main._on_snapshot(snapshot())
+	await process_frame
 
+	# 选之前：先演，再摆卡
+	main.cards.on_event_started(event([{"t": "「老了是多老？」"}, {"t": "「头发都白了的那种。」"}]))
+	check(main.drama.on and main.drama.part == "before", "事情来了先演")
+	check(main.modal.visible and not main.modal_center.visible, "演着的时候弹窗算开着，卡片收起来")
+	check(str(main.modal.get_meta("waiting_event", "")) == "s2_capsule", "断线回来认得出这件事正摆着")
+	main.drama._t = 0.2
+	main.drama.tap()
+	check(main.drama.on and main.drama._i == 0, "字没出完，点一下只是把字出完")
+	check(through() == 2, "两句，一句一下")
+	check(not main.drama.on and main.modal_center.visible and buttons().size() >= 5, "演完摆出选项卡")
 
-func _tones() -> void:
-	_need(Tone.gate(true, 20) == "win" and Tone.gate(true, 2) == "relief" and Tone.gate(false, -5) == "fail", "关口揭晓挑错了戏")
-	_need(Drama.has(Tone.pair("res")) and Drama.has(Tone.pair("miss")), "默契结算挑的戏没有")
-	for what: String in Actor.FEEL:
-		_need(Drama.has(what) and Actor.EMOTE_CELL.has(what), "街上演不了「%s」" % what)
-	var a := Actor.new()
-	a.needs = {"mood": 58.0}
-	var calm := a.heart()
-	a.action_label = "忙着"      # 手上有事就不演，劲头照样留着
-	a.feel("fail")
-	_need(absf(calm) < 0.05 and a.heart() < -0.8, "落榜以后心情没掉下来")
-	a.feel("win")
-	_need(a.heart() > 0.8, "考上以后心情没起来")
-	a.free()
+	# 选完：先演，再揭晓；演着的时候小结和下一件事都来了
+	main._on_log_entries({"entries": [result([{"t": "你背过身去写。"}, {"t": "信", "v": "mei"}, {"t": "你敲了三下。", "c": "knock"}])]})
+	check(main.drama.on and main.drama.part == "after", "选完再演几句")
+	main._on_log_entries({"entries": [entry("day", {"text": "一天过完了。", "day": {}})]})
+	main.cards.on_event_started(event([]))
+	check(main.drama.on and main._held_logs.size() == 1 and not main._held_event.is_empty(), "演着的时候来的排在后头")
+	await process_frame
+	await process_frame
+	check(through() == 3, "三句演完")
+	check(main.modal.visible and main.modal.has_meta("result") and main._held_logs.size() == 1, "先是结果卡，小结还排着")
+	main._close_modal()
+	check(main.day_card != null and main._held_logs.is_empty(), "关了结果卡是小结")
+	main._close_modal()
+	check(main.modal.has_meta("waiting_event") and main._held_event.is_empty(), "再往后是压着的那件事")
 
+	# 影子替我选了：不演了，直接看结果
+	main._close_modal()
+	main.cards.on_event_started(event([{"t": "头一句"}]))
+	main._on_log_entries({"entries": [result([])]})
+	check(not main.drama.on and main.modal_center.visible and main.modal.has_meta("result"), "演到一半事情结了，直接看结果")
+	main._close_modal()
 
-func _still(f: Node3D, secs := 1.5) -> void:
-	f.emote = ""
-	f.walking = false
-	for i in int(secs / DT):
-		f.animate(DT)
+	# 老服务器：没有 drama，照旧
+	main.cards.on_event_started(event([]))
+	check(not main.drama.on and buttons().size() >= 5, "不带话的直接弹卡")
+	main._close_modal()
+	check(DramaUi.lines_for({"drama": null}, "qing").is_empty() and DramaUi.lines_for({"drama": {"mei": [{"t": "x"}]}}, "qing").is_empty(), "没有给我的话就是空的")
 
+	# 换了一页，戏跟着收
+	main.cards.on_event_started(event([{"t": "头一句"}]))
+	main.modal.visible = false
+	await process_frame
+	await process_frame
+	check(not main.drama.on and main.modal_center.visible, "弹窗让别处关了，戏也收了")
 
-func _hand(f: Node3D, n: String) -> Vector3:
-	return f._rel(f.j[n]).origin
+	# 讣告那一页
+	var words := "\n".join(AfterMe.page("mei", "qing", 80, main.life, main.names, main.content, "", [{"t": "三岁那年，从门缝底下推过去一块糖。"}]).map(func(x): return str(x[0])))
+	check(words.contains("推过去一块糖"), "离世那一页带着那一句：" + words)
 
+	# 信怎么分行
+	var rows := DramaUi.letter_rows("「老了的小满：三岁给你的那块糖是最后一块。我说家里还有一罐，是骗你的。」", ThemeDB.fallback_font, 46, 700.0)
+	check(str(rows[0]) == "老了的小满：" and rows.size() >= 2, "称呼单占一行：" + str(rows))
+	check(rows.all(func(x): return not "，。：？！".contains(str(x).left(1))), "标点不顶在行头：" + str(rows))
 
-## 每一出从头演到尾：脚不进地，手不瞬移，脸和别的出不一样
-func _shows(f: Node3D, who: String) -> void:
-	var faces := {}
-	for what: String in Drama.SHOW:
-		_still(f, 0.6)
-		f.emote = what
-		f.emote_t = 0.0
-		var low := INF
-		var jump := 0.0
-		var was := [_hand(f, "hand_l"), _hand(f, "hand_r")]
-		for i in 170:                # 一秒三十格，演到五秒半多
-			f.animate(1.0 / 30.0)
-			for n: String in ["l", "r"]:
-				low = minf(low, f._rel(f.j["an_" + n]).origin.y - float(f._spec.ankle))
-			for k in 2:
-				var at := _hand(f, ["hand_l", "hand_r"][k])
-				jump = maxf(jump, at.distance_to(was[k]))
-				was[k] = at
-			if i == 165:
-				faces[what] = f.muscles.out.duplicate()
-		_need(low > -0.014, "%s %s：脚陷进地里 %.0f 毫米" % [who, what, -low * 1000.0])
-		_need(jump < 0.30, "%s %s：手一帧跳了 %.0f 厘米" % [who, what, jump * 100.0])
-		if say:
-			print("%s %s 脚 %.0f 毫米，手最快一帧 %.1f 厘米" % [who, what, low * 1000.0, jump * 100.0])
-	for q: Array in [["win", "fail"], ["warm", "miss"], ["glad", "worry"], ["relief", "bad"], ["yes", "grief"]]:
-		var d := 0.0
-		for k: String in faces[q[0]]:
-			d += absf(float(faces[q[0]][k]) - float(faces[q[1]].get(k, 0.0)))
-		_need(d > 1.2, "%s：「%s」和「%s」是同一张脸（差 %.2f）" % [who, q[0], q[1], d])
-
-
-## 一出演完收回平常站姿，手一帧最多走十厘米
-func _hands(f: Node3D, who: String) -> void:
-	for what: String in ["wave", "joy", "laugh", "mad", "shy"]:
-		_still(f)
-		f.emote = what
-		f.emote_t = 0.0
-		for i in 108:
-			f.animate(DT)
-		f.emote = ""
-		var was := [_hand(f, "hand_l"), _hand(f, "hand_r")]
-		var jump := 0.0
-		for i in 60:
-			f.animate(DT)
-			for k in 2:
-				var at := _hand(f, ["hand_l", "hand_r"][k])
-				jump = maxf(jump, at.distance_to(was[k]))
-				was[k] = at
-		if say:
-			print("%s %s 收手最快一帧 %.1f 厘米" % [who, what, jump * 100.0])
-		_need(jump < 0.10, "%s：%s 演完，手一帧跳了 %.0f 厘米" % [who, what, jump * 100.0])
-
-
-## 难过的时候头比高兴时低，走路胳膊甩得小
-func _mood(f: Node3D, who: String) -> void:
-	var head := {}
-	var arm := {}
-	for m: float in [-1.0, 1.0]:
-		f.mood = m
-		f.felt = m
-		f.emote = ""
-		f._actor().deck.rows = []        # 重新发一轮，站相照这会儿的心情挑
-		_still(f, 1.6)
-		head[m] = f._rel(f.j.head).basis.z.y      # 脸朝上朝下
-		f.walking = true
-		f.speed = 1.3
-		var lo := INF
-		var hi := -INF
-		for i in 150:
-			f.phase = fmod(f.phase + 1.3 * DT / f._stride_len(), 1.0)
-			f.animate(DT)
-			if i > 50:
-				var z: float = _hand(f, "hand_l").z - f._rel(f.j.chest).origin.z
-				lo = minf(lo, z)
-				hi = maxf(hi, z)
-		arm[m] = hi - lo
-		f.walking = false
-	f.mood = 0.0
-	f.felt = 0.0
-	f._actor().deck.rows = []
-	if say:
-		print("%s 头低 %.0f 度，甩手 %.0f / %.0f 毫米" % [who, rad_to_deg(head[1.0] - head[-1.0]), arm[-1.0] * 1000.0, arm[1.0] * 1000.0])
-	_need(head[1.0] - head[-1.0] > 0.10, "%s：难过和高兴，头一样高" % who)
-	_need(arm[-1.0] < arm[1.0] + 0.005, "%s：难过时胳膊甩得比高兴时还大" % who)
-
-
-## 小步走（1.3 米每秒）：踩实的那只脚挪的速度，占人走的速度几成
-func _stroll(f: Node3D, who: String) -> void:
-	_still(f)
-	var goal := Vector3.ZERO
-	f.position = Vector3.ZERO
-	f.dir = 1
-	f.follow(goal, DT, false, true)
-	var ft := {"ft_l": [], "ft_r": []}
-	for i in 300:
-		goal.x += 1.3 * DT
-		f.position = f.follow(goal, DT, true)
-		f.animate(DT)
-		if i > 100:
-			for k: String in ft:
-				ft[k].append(f.j[k].global_position)
-	var slip := 0.0
-	var held := 0
-	for k: String in ft:
-		var lo := INF
-		for v: Vector3 in ft[k]:
-			lo = minf(lo, v.y)
-		for i in range(1, ft[k].size()):
-			if ft[k][i].y - lo < 0.022 and ft[k][i - 1].y - lo < 0.022:
-				slip += absf(ft[k][i].x - ft[k][i - 1].x)
-				held += 1
-	var skid := slip / maxf(held * DT, 0.001) / 1.3
-	if say:
-		print("%s 小步走，脚滑 %.0f%%" % [who, skid * 100.0])
-	_need(skid < 0.18, "%s：小步走脚在滑，%.0f%%" % [who, skid * 100.0])
-	f.walking = false
-	f.position = Vector3.ZERO
-
-
-## 近看那套网格的每一级减面，三角都只连着挨着的点。编号写错过一回，两只手之间扯出一大片皮（import/pack_person.gd）
-func _near_mesh(f: Node3D, who: String) -> void:
-	f.sharpen(true)
-	for key: String in ["head", "skin"]:
-		if not f._worn.has(key):
-			continue
-		var mesh: Mesh = f._worn[key][0].mesh
-		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		for lod: Dictionary in RenderingServer.mesh_get_surface(mesh.get_rid(), 0).get("lods", []):
-			if float(lod.edge_length) > 0.02:
-				continue        # 再粗的那几级本来就只剩个大概
-			var idx: PackedByteArray = lod.index_data
-			var wide := v.size() > 65535
-			var n := idx.size() / (4 if wide else 2)
-			var worst := 0.0
-			for i in range(0, n - 2, 3):
-				var a := v[idx.decode_u32(i * 4) if wide else idx.decode_u16(i * 2)]
-				var b := v[idx.decode_u32(i * 4 + 4) if wide else idx.decode_u16(i * 2 + 2)]
-				worst = maxf(worst, a.distance_to(b))
-			_need(worst < 0.30, "%s：%s 减面以后有一条 %.0f 厘米长的边" % [who, key, worst * 100.0])
-	f.sharpen(false)
+	# 每一句都放得进屏幕：内容里最长的旁白也不用缩到看不清
+	print("✓ unit_drama" if fails == 0 else "✗ unit_drama：%d 处" % fails)
+	quit(1 if fails > 0 else 0)

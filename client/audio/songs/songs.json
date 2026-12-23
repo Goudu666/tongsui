@@ -1,0 +1,109 @@
+{
+ "songs": {
+  "roll": {
+   "name": "等开奖",
+   "bpm": 140,
+   "beats": 4,
+   "key": "D",
+   "bars": 12,
+   "sections": [
+    {
+     "name": "loop",
+     "bar": 0
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 20.5714,
+   "stems": []
+  },
+  "title": {
+   "name": "同岁",
+   "bpm": 80,
+   "beats": 4,
+   "key": "D",
+   "bars": 20,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "build",
+     "bar": 4
+    },
+    {
+     "name": "drop",
+     "bar": 8
+    },
+    {
+     "name": "post",
+     "bar": 16
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 60.0,
+   "stems": []
+  },
+  "young": {
+   "name": "压马路",
+   "bpm": 108,
+   "beats": 4,
+   "key": "D",
+   "bars": 40,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "pre",
+     "bar": 12
+    },
+    {
+     "name": "chorus",
+     "bar": 16
+    },
+    {
+     "name": "break",
+     "bar": 24
+    },
+    {
+     "name": "chorus2",
+     "bar": 28
+    },
+    {
+     "name": "outro",
+     "bar": 36
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 88.8889,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  }
+ },
+ "shorts": {
+  "rich": {
+   "seconds": 20.5714
+  }
+ }
+}

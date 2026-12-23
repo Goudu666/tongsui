@@ -51,6 +51,7 @@ var _space: Dictionary = {}     ## 地点 -> 哪种屋子（spaces 的键）
 var _floor: Dictionary = {}     ## 地点 -> 脚底下是什么（floors 的键）
 var _lanes: Array[Lane] = []
 var _here := Vector2.ZERO       ## 听的人在哪儿
+var muted: Array = []           ## 这会儿不响的现场音乐：放着地方的歌，由它顶掉（song_book.gd 的 instead_of）
 var music_near := 0.0           ## 现场的音乐有多近（0~1）
 
 
@@ -286,7 +287,7 @@ func update(delta: float, pos: Vector2, minute: float, stage: String, season: St
 	_here = pos
 	var near := 0.0
 	for b in _beds:
-		var w := _weight(b.cfg, pos, minute, stage_i, season) if active else 0.0
+		var w := _weight(b.cfg, pos, minute, stage_i, season) if active and not b.cfg.file in muted else 0.0
 		var at := Vector2.INF
 		if w > 0.0 and b.cfg.has("from"):
 			at = _source(b.cfg, pos)

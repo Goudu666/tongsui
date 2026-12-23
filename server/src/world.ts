@@ -560,7 +560,7 @@ function worldExit(s: LifeState, c: Content, role: Role, exitId: string): string
   // 过桥、坐车：路上的时间从这一段里扣（这一段再做事就只剩扣掉以后的那些；去外地一趟就是一整段）
   if (ex.ride > 0) {
     if (a.rideSlot !== w.slot) a.ride = 0;
-    a.ride = (a.ride || 0) + ex.ride;
+    a.ride = (a.ride || 0) + Math.round(ex.ride * (1 - habitVal(c, s.persons![role], "ride"))); // 说走就走（habit.ts）
     a.rideSlot = w.slot;
   }
   return null;
@@ -583,6 +583,7 @@ function worldWage(c: Content, p: Person, duty: Duty, age: number): number {
   var wf = c.rules.daily.wageFlags;
   var from = c.rules.daily.wageFlagsFrom || 0;
   if (m > 0 && wf && age >= from) for (var f in wf) if (lifeHasFlag(p, f)) m *= wf[f];
+  if (m > 0) m *= 1 + habitVal(c, p, "wage"); // 会办事（habit.ts）
   if (m > 0) m *= eraWageFactor(c, p); // 年代大事：下海那几年做买卖的、下岗那几年厂里的（era.ts）
   return Math.round(m * 10) / 10;
 }
@@ -710,10 +711,10 @@ function worldPickAction(s: LifeState, c: Content, role: Role, sp: Spot, want?: 
  * 现在的状态做事有多少效率：心情越好学得越快（心情 100 → 1.2，50 → 0.9，0 → 0.6），饿着、困着再打折。
  * 所以玩不是浪费时间：玩够了再念书，比闷着头念一天划算。
  */
-function worldEfficiency(p: Person): number {
-  var e = 0.6 + (p.needs.mood / 100) * 0.6;
+function worldEfficiency(c: Content, p: Person): number {
+  var e = Math.max(0.6 + (p.needs.mood / 100) * 0.6, habitVal(c, p, "steady")); // 坐得住（habit.ts）：心情再差也有个底
   if (p.needs.hunger < 30) e *= 0.6;
-  if (p.needs.energy < 25) e *= 0.6;
+  if (p.needs.energy < 25) e *= Math.max(0.6, habitVal(c, p, "grit")); // 扛得住：累着也不怎么打折
   return Math.round(e * 100) / 100;
 }
 
@@ -793,12 +794,20 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: bo
   var lift = Math.max(0.5, 1 + charm * c.rules.daily.charmTogether);
   var needs: SelfDelta = {};
   for (var nk in act.together.needs) (needs as any)[nk] = ((act.together.needs as any)[nk] as number) * (nk === "mood" ? lift : 1);
-  lifeApplySelf(s.persons!.qing, needs);
-  lifeApplySelf(s.persons!.mei, needs);
+  // 有说有笑（habit.ts）：自己的心情多加一截；亲近是两个人的，按两人里高的那个算
+  var warm = 0;
+  for (var wi = 0; wi < ROLES.length; wi++) {
+    var wp = s.persons![ROLES[wi]];
+    var wv = habitVal(c, wp, "warm");
+    warm = Math.max(warm, wv);
+    var mine: SelfDelta = {};
+    for (var mk in needs) (mine as any)[mk] = ((needs as any)[mk] as number) * (mk === "mood" ? 1 + wv : 1);
+    lifeApplySelf(wp, mine);
+  }
   var tb: any = {};
   var tk = act.quick ? 1 : c.rules.bond.slotTogether || 1;
   var cw = c.rules.bond.closeWeight ? c.rules.bond.closeWeight[lifeTimeAt(s.turn).stage] : 1; // 老了，凑一块儿的一段顶好几年
-  for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw : 1) : (act.together.bond as any)[bk];
+  for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw * (1 + warm) : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
   var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
   birthMeet(s, entry); // 头一回搭伴也算认识了（birth.ts）
@@ -823,7 +832,7 @@ function worldFeePaid(w: WorldState, role: Role, actId: string): boolean {
 }
 
 /** 付进门的钱：这一段同一件事只付一回（坐一下午茶社也只付一壶茶钱）。返回付了多少（正数） */
-function worldPayFee(s: LifeState, role: Role, act: Action, guest: boolean): number {
+function worldPayFee(s: LifeState, c: Content, role: Role, act: Action, guest: boolean): number {
   var w = s.world!;
   if (act.money >= 0) return 0;
   var payer = guest ? lifeOther(role) : role;
@@ -831,7 +840,14 @@ function worldPayFee(s: LifeState, role: Role, act: Action, guest: boolean): num
   s.persons![payer].money += act.money;
   if (!w.paid) w.paid = [];
   w.paid.push(role + ":" + act.id);
-  return -act.money;
+  return -act.money - habitThrift(c, s.persons![payer], -act.money); // 记账（habit.ts）：省回来的不算花了
+}
+
+/** 这件事今天做过没有（看今天的时间条） */
+function worldDidToday(w: WorldState, role: Role, actId: string): boolean {
+  var list = (w.segs && w.segs[role]) || [];
+  for (var i = 0; i < list.length; i++) if (list[i].a === actId) return true;
+  return false;
 }
 
 /** 两段时间 [f1, t1)、[f2, t2) 重叠了多少分钟 */
@@ -839,10 +855,10 @@ function worldOverlap(f1: number, t1: number, f2: number, t2: number): number {
   return Math.max(0, Math.min(t1, t2) - Math.max(f1, f2));
 }
 
-/** 搭伴的倍率：1.5，TA 这项比你高再多一点（带） */
-function worldBoost(p: Person, other: Person, k: string): number {
+/** 搭伴的倍率：1.5，TA 这项比你高再多一点（带）。习惯（habit.ts）：自己爱问人、取长补短，TA 带得动人，都往上添 */
+function worldBoost(c: Content, p: Person, other: Person, k: string): number {
   var lead = other.alive && k in p.stats ? lifeClamp((other.stats[k as StatKey] - p.stats[k as StatKey]) * LEAD_PER_POINT, 0, LEAD_MAX) : 0;
-  return TOGETHER_BOOST + lead;
+  return TOGETHER_BOOST + lead * (1 + habitVal(c, p, "lead")) + habitVal(c, p, "together") + (other.alive ? habitVal(c, other, "mentor") : 0);
 }
 
 /**
@@ -874,7 +890,7 @@ function worldJoinLate(s: LifeState, c: Content, role: Role, run: Run): LogEntry
   var extra: SelfDelta = {};
   var b = 0;
   for (var k in run.raw) {
-    var m = worldBoost(p, other, k);
+    var m = worldBoost(c, p, other, k);
     b = Math.max(b, m);
     (extra as any)[k] = ((run.raw as any)[k] as number) * (m - 1);
   }
@@ -944,7 +960,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var beforeStats = worldStatsCopy(p);
   var beforeNeeds: Needs = { hunger: p.needs.hunger, energy: p.needs.energy, mood: p.needs.mood, clean: p.needs.clean };
   var moneyBefore = p.money;
-  var fee = worldPayFee(s, role, act, guest);
+  var fee = worldPayFee(s, c, role, act, guest);
 
   // 搭伴：对门一件一件做过的那一回，或者对门正整段地做着它（那一段从他的 start 一直到段尾）
   var run = other.alive ? worldPartnerRun(w, role, act.id, sp.id, f, t) : null;
@@ -952,18 +968,25 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
     && worldOverlap(f, t, b.start === undefined ? SLOTS[w.slot][0] : b.start, SLOTS[w.slot][1]) * 2 >= use;
   var together = !!run || deferred;
 
-  var eff = worldEfficiency(p);
+  var eff = worldEfficiency(c, p);
+  // 习惯（habit.ts）：接着做的（这一段刚做过的又是它）、今天头一回做的、一早做的、歇着的日子做的，各有各的加成
+  var mineRuns = (w.runs && w.runs[role]) || [];
+  var again = mineRuns.length > 0 && mineRuns[mineRuns.length - 1].a === act.id;
+  var hb = habitGrow(s, c, role, false, w.slot, times, again ? times : 0, worldDidToday(w, role, act.id) ? 0 : times);
   var raw: SelfDelta = {};
   var boosted: SelfDelta = {};
   var bmax = 0;
   for (var k in act.stats) {
-    var v = ((act.stats as any)[k] as number) * eff * times;
+    var v = ((act.stats as any)[k] as number) * eff * times * hb.x;
     if (k === "mind" && lifeHasFlag(p, "tal_memory")) v *= MEMORY_BOOST; // 过目不忘：自己坐下来念的时候快一倍
     (raw as any)[k] = v;
-    var m = together ? worldBoost(p, other, k) : 1;
+    var m = together ? worldBoost(c, p, other, k) : 1;
     bmax = Math.max(bmax, m);
     (boosted as any)[k] = v * m;
   }
+  var spilled = habitSpill(c, p, boosted); // 触类旁通
+  if (spilled) hb.by.push(spilled);
+  if (together) hb.by = hb.by.concat(habitPair(c, p, other));
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率，长在自己的孩子身上
   var kraw: Partial<Stats> | null = null;
   var kgot: Partial<Stats> | null = null;
@@ -982,6 +1005,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var nf = times * worldNeedsFactor(c, w.slot, act);
   var needs: SelfDelta = {};
   for (var nk in act.needs) (needs as any)[nk] = ((act.needs as any)[nk] as number) * nf;
+  needs = habitNeeds(c, p, needs);
   lifeApplySelf(p, boosted, growthCtx(s, c, "action", worldChosen(s, c, role, act, w.slot), worldTruant(s, c, role, act, w.slot), !!act.learns && !skillHas(p, act.learns)));
   lifeApplySelf(p, needs);
   worldDecay(c, p, a, t, use); // 这一个半钟头里自己也饿了、困了
@@ -1015,6 +1039,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
     s: worldStatsDiff(beforeStats, p), nd: worldNeedsDiff(beforeNeeds, p), m: Math.round((p.money - moneyBefore) * 10) / 10, tg: together,
   };
   if (together) a.did.b = Math.round(bmax * 100) / 100;
+  if (hb.by.length) a.did.hb = hb.by; // 哪几个习惯帮上了忙：客户端跟着这一下亮出来
   if (times < 1) a.did.part = Math.round(times * 100) / 100;
   if (kgot) a.did.k = kgot;
   if (walked && walked.tie) a.did.tie = walked.tie;
@@ -1052,6 +1077,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   if (act.quick) {
     lifeApplySelf(p, act.needs);
     p.money += act.money;
+    habitThrift(c, p, -act.money);
     if (act.id === "eat") worldMealMood(c, p);
     w.quick.push(role + ":" + act.id);
     if (act.buys) { var bought = homeBuy(s, c, role, act); return { error: null, together: null, logs: bought ? [bought] : [] }; } // 攒钱买回来的（home.ts）
@@ -1067,7 +1093,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
   a.action = act.id;
   a.spot = sp.id;
   a.from = w.slot;
-  a.eff = worldEfficiency(p);
+  a.eff = worldEfficiency(c, p);
   if (act.sleep) {
     a.asleep = true;
     a.until = null;
@@ -1081,7 +1107,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
     a.start = worldClock(w, a);
     a.scale = Math.round((worldTimeLeft(c, w, a) / act.minutes) * 100) / 100;
     a.guest = meansNeedsHost(p, act) || undefined; // 对门带着做的（means.ts）
-    a.fee = worldPayFee(s, role, act, !!a.guest) || undefined; // 花的钱是进门的钱，坐一下午也只付一回；被带的那份对门出
+    a.fee = worldPayFee(s, c, role, act, !!a.guest) || undefined; // 花的钱是进门的钱，坐一下午也只付一回；被带的那份对门出
     // 对门这一段一件一件做过同一件事（在这个人整段的时间里）：那几回补上搭伴，这一段按陪了多少分钟给倍率
     var pr = s.persons![lifeOther(role)].alive && w.runs ? w.runs[lifeOther(role)] || [] : [];
     for (var ri = 0; ri < pr.length; ri++) {
@@ -1177,16 +1203,18 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   var needs: Partial<Needs> = duty ? duty.needs : act.duty ? {} : act.needs;
   var money = duty ? worldWage(c, p, duty, lifeAgeAt(s.turn)) : act.duty ? 0 : Math.max(0, act.money) * times;
   var eff = a.eff === undefined ? 1 : a.eff;
+  // 习惯（habit.ts）：整段押上的，头一遍算今天头一回，后头几遍算接着做
+  var hslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
+  var hb = habitGrow(s, c, role, act.duty, hslot, times, Math.max(0, times - 1), worldDidToday(s.world!, role, act.id) ? 0 : Math.min(1, times));
   var stats: SelfDelta = {};
   for (var k in gains) {
-    var v = ((gains as any)[k] as number) * eff * times;
+    var v = ((gains as any)[k] as number) * eff * times * hb.x;
     if (a.together) {
-      var lead = other.alive ? lifeClamp((other.stats[k as StatKey] - p.stats[k as StatKey]) * LEAD_PER_POINT, 0, LEAD_MAX) : 0;
-      v *= TOGETHER_BOOST + lead;
+      v *= worldBoost(c, p, other, k);
     } else if (a.tgMin && !act.duty && a.start !== undefined && a.until !== null) {
       // 对门只是一件一件地陪了一阵：陪了几成时间，搭伴的倍率就给几成
       var share = lifeClamp(a.tgMin / Math.max(1, a.until - a.start), 0, 1);
-      v *= 1 + (worldBoost(p, other, k) - 1) * share;
+      v *= 1 + (worldBoost(c, p, other, k) - 1) * share;
     }
     if (k === "mind" && !act.duty && lifeHasFlag(p, "tal_memory")) v *= MEMORY_BOOST; // 过目不忘：自己坐下来念的时候快一倍
     (stats as any)[k] = v;
@@ -1197,6 +1225,8 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   var ntimes = duty || act.duty ? times : a.from !== undefined && a.from >= 0 ? times * worldNeedsFactor(c, a.from, act) : times <= 1 ? times : 1 + (times - 1) * worldNeedsUse(c);
   var scaled: SelfDelta = {};
   for (var nk in needs) (scaled as any)[nk] = ((needs as any)[nk] as number) * ntimes;
+  scaled = habitNeeds(c, p, scaled);
+  habitSpill(c, p, stats); // 触类旁通（habit.ts）：上学长的心智也算
   // 状态、搭伴、天赋先乘好，再交给成长规则按年纪和底子折算（growth.ts → growthApply）
   var after = duty ? worldDutyAfter(s, c, role, duty) : null;
   if (after) {
@@ -1211,8 +1241,7 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
     lifeApplySelf(p, sBase, growthCtx(s, c, "action", false));
     lifeApplySelf(p, sAfter, growthCtx(s, c, "action", true));
   } else {
-    var fslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
-    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, fslot), !duty && worldTruant(s, c, role, act, fslot), !duty && !!act.learns && !skillHas(p, act.learns)));
+    lifeApplySelf(p, stats, growthCtx(s, c, "action", !duty && worldChosen(s, c, role, act, hslot), !duty && worldTruant(s, c, role, act, hslot), !duty && !!act.learns && !skillHas(p, act.learns)));
   }
   lifeApplySelf(p, scaled);
   // 带孩子（family.ts）：孩子那份按同样的状态、遍数、搭伴倍率长。两口子一起带同一个孩子，两份都长在这一个身上
@@ -1483,6 +1512,7 @@ function worldMilestone(s: LifeState, c: Content, out: WorldTick): boolean {
     var swing = 0;
     if (ms.swing) {
       var hand = (lifeRand(s) - 0.5) * SWING_RANGE;
+      if (hand < 0) hand *= 1 - habitVal(c, s.persons![r], "calm"); // 临场不慌（habit.ts）
       // 默契托底：知道对门在考场外头等着，手气差的那一半按默契折掉一些。手气好的时候不多给，属性也不动
       var steady = hand < 0 && lifePairBond(s, r) ? Math.round(-hand * growthSteadyShare(c, s.bond.sync) * 100) / 100 : 0;
       if (steady > 0) pe.steady![r] = steady;

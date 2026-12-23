@@ -304,6 +304,10 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
     if (pr.error) sendError(dispatcher, sender, pr.error);
     if (pr.entry) broadcastLog(dispatcher, [pr.entry]);
+  } else if (op === OP.HABIT) {
+    var hp = habitPick(life, CONTENT, role, String(body.id));
+    if (hp.error) sendError(dispatcher, sender, hp.error);
+    if (hp.entry) broadcastLog(dispatcher, [hp.entry]);
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;

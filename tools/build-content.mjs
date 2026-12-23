@@ -1575,6 +1575,69 @@ const promises = {
   }
 }
 
+// ---------- 习惯（habits.yaml，规则在 server/src/habit.ts，说明见 docs/HABIT.md） ----------
+// fx 是引擎认的几种；数的上下限写死在这儿：写大了一个数，整条成长曲线就跟着跑了
+const HABIT_FX = {
+  walk: [0.1, 0.5], wake: [70, 100], free: [0.05, 0.5], dawn: [0.1, 0.8], grit: [0.6, 1], streak: [0.1, 0.6], age: [0.1, 0.7], ride: [0.1, 0.9], stamina: [0.1, 0.5],
+  steady: [0.7, 1.2], together: [0.05, 0.3], fresh: [0.1, 0.6], calm: [0.1, 0.8], spill: [0.05, 0.4], learn: [1.1, 2], thrift: [0.05, 0.3], late: [0.1, 0.6], check: [0.03, 0.2],
+  forget: [2, 20], tie: [1.1, 2], warm: [0.1, 0.5], keep: [0.1, 0.8], lead: [0.2, 1], wage: [0.02, 0.12], mentor: [0.05, 0.4], easy: [0.1, 0.9], pull: [1, 4],
+};
+const HABIT_STATS = ["body", "mind", "charm"];
+const habitsRaw = load("habits.yaml") ?? {};
+checkKeys("habits.yaml", habitsRaw, ["tiers", "years", "cap", "list"]);
+const habits = { tiers: habitsRaw.tiers ?? [], years: habitsRaw.years ?? [], cap: habitsRaw.cap ?? 0, list: [] };
+{
+  const text = (at, v, max) => {
+    if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
+    if ([...v].length > max) errors.push(`${at}: ${[...v].length} 字，超过 ${max} 字（${v}）`);
+    if (/[他她]/.test(v)) errors.push(`${at}: 不写他 / 她（${v}）`);
+    if (/\d{4}|[一二三四五六七八九〇零]{4}年/.test(v)) errors.push(`${at}: 不写年份`);
+  };
+  if (habits.tiers.length !== 3) errors.push("habits.yaml.tiers: 正好三道坎（界面上每项画三格）");
+  habits.tiers.forEach((t, i) => {
+    const at = `habits.yaml.tiers[${i}]`;
+    checkKeys(at, t, ["need", "age", "name"]);
+    const prev = habits.tiers[i - 1];
+    if (!(isNum(t.need) && t.need > (prev?.need ?? 0) && t.need < 10)) errors.push(`${at}.need: 0~10 之间，一道比一道高`);
+    if (!(Number.isInteger(t.age) && t.age > (prev?.age ?? 3))) errors.push(`${at}.age: 整数，一道比一道晚（四岁以后）`);
+    for (const k of HABIT_STATS) text(`${at}.name.${k}`, t.name?.[k], 3);
+  });
+  if (!(habits.years.length === 2 && habits.years.every(Number.isInteger) && habits.years[0] > 0 && habits.years[1] > habits.years[0])) errors.push("habits.yaml.years: 两个整数，后一个比前一个大（满几年长一档）");
+  if (!(isNum(habits.cap) && habits.cap >= 0.2 && habits.cap <= 1)) errors.push("habits.yaml.cap: 几个习惯叠起来最多多长几成（0.2 ~ 1）");
+  const usedFx = new Set();
+  for (const [i, h] of (habitsRaw.list ?? []).entries()) {
+    const at = `habits#${h.id ?? i}`;
+    checkKeys(at, h, ["id", "stat", "tier", "name", "fx", "v", "unit", "do", "on", "ten", "thirty"]);
+    if (!/^[a-z]+$/.test(h.id ?? "")) errors.push(`${at}: id 只用小写字母`);
+    if (!HABIT_STATS.includes(h.stat)) errors.push(`${at}.stat: 只有 ${HABIT_STATS.join(" / ")}（运气是命，不靠养）`);
+    if (![1, 2, 3].includes(h.tier)) errors.push(`${at}.tier: 1 / 2 / 3`);
+    const range = HABIT_FX[h.fx];
+    if (!range) errors.push(`${at}.fx: 引擎不认识 "${h.fx}"（${Object.keys(HABIT_FX).join(" / ")}）`);
+    else if (usedFx.has(h.fx)) errors.push(`${at}.fx: "${h.fx}" 已经有一个习惯在改了（同一条规矩只归一个）`);
+    usedFx.add(h.fx);
+    const v = Array.isArray(h.v) ? h.v : [];
+    if (v.length !== 3 || !v.every(isNum)) errors.push(`${at}.v: 三个数（刚养成、十年、三十年）`);
+    else {
+      if (!(v[0] < v[1] && v[1] < v[2])) errors.push(`${at}.v: 养得越久越灵，三个数要一个比一个大`);
+      if (range && (v[0] < range[0] || v[2] > range[1])) errors.push(`${at}.v: ${h.fx} 只能在 ${range[0]} ~ ${range[1]} 之间`);
+    }
+    if (h.unit !== "pct" && h.unit !== "num") errors.push(`${at}.unit: 写 pct（0.2 显示成 20%）或者 num（照写）`);
+    if (typeof h.do !== "string" || h.do.split("{v}").length !== 2) errors.push(`${at}.do: 要带一个 {v}`);
+    const does = v.map((x) => String(h.do).replace("{v}", h.unit === "pct" ? `${Math.round(x * 100)}%` : String(x)));
+    for (const d of does) text(`${at}.do`, d, 22);
+    text(`${at}.name`, h.name, 6);
+    for (const k of ["on", "ten", "thirty"]) text(`${at}.${k}`, h[k], 24);
+    produced.add(`hb_${h.id}`);
+    habits.list.push({ id: h.id, stat: h.stat, tier: h.tier, name: h.name, fx: h.fx, v, does, on: h.on, ten: h.ten, thirty: h.thirty });
+  }
+  if (new Set(habits.list.map((h) => h.id)).size !== habits.list.length) errors.push("habits.yaml: id 重复");
+  if (new Set(habits.list.map((h) => h.name)).size !== habits.list.length) errors.push("habits.yaml: 名字重复");
+  for (const k of HABIT_STATS) for (const t of [1, 2, 3]) {
+    const n = habits.list.filter((h) => h.stat === k && h.tier === t).length;
+    if (n !== 3) errors.push(`habits.yaml: ${k} 第 ${t} 道坎摆了 ${n} 个，要正好三个（卡上是三张并排）`);
+  }
+}
+
 // ---------- 传承：留给下一世的痕迹、能解开天赋的事 ----------
 // 规则自己会打的标记，内容里不能发（发了分不清是谁打的）
 for (const f of produced) {
@@ -1872,7 +1935,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, pal, birth };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, pal, birth };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
@@ -1918,4 +1981,4 @@ console.log(`✓ ${events.length} 个事件  ` + STAGES.map((s) => `${s}:${by(s)
   `  |  主线 ${story.chapters.length} 章 ${new Set(story.events.map((e) => e.chapter + "." + e.beat)).size} 件（${story.events.length} 个变体）` +
   `  |  结局 ${endings.pair.length} 种 · 一生 ${endings.lives.length} 种  |  检定 ${checks.length} 处  |  搭上了 ${catchCount} 组` +
   `  |  下文 ${STAGES.map((st) => `${st}:${afterCover[st].have}/${afterCover[st].need}`).join(" ")}` +
-  `  |  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);
+  `  |  习惯 ${habits.list.length} 个  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);

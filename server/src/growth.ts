@@ -155,7 +155,7 @@ function growthCheckChance(c: Content, ck: Check, me: Person, partner: Person | 
   }
   var p = r.base + (eff - ck.dc) * r.perPoint;
   if (ck.stat !== "luck") p += (me.stats.luck - 5) * r.luck;
-  p += legacyCheckBonus(c, me); // 老灵魂
+  p += legacyCheckBonus(c, me) + habitVal(c, me, "check"); // 老灵魂；心里有数（habit.ts）
   return { p: lifeClamp(p, r.min, r.max), help: help };
 }
 
@@ -228,6 +228,7 @@ function growthDayEnd(s: LifeState, c: Content) {
   var rb = c.rules.bond;
   if (bothAlive && s.world && (!s.world.warm || s.world.back) && s.bond.close > rb.driftFloor) {
     var drift = legacyDrift(c, s, rb.drift[t.stage] * (1 + s.bond.distance * rb.driftDistance)); // 连心
+    drift *= 1 - Math.max(habitVal(c, persons.qing, "keep"), habitVal(c, persons.mei, "keep")); // 惦记人（habit.ts）：有一个人惦记着就淡得慢
     s.bond.close = Math.max(rb.driftFloor, Math.round((s.bond.close - drift) * 100) / 100);
   }
 
@@ -240,7 +241,7 @@ function growthDayEnd(s: LifeState, c: Content) {
     // 岁数不饶人：当天动过、用过脑子的掉得少
     var ag = c.rules.aging;
     var active = p.active || { body: false, mind: false };
-    var db = growthAgingRate(ag.body, t.age) * years * (active.body ? ag.activeFactor : 1);
+    var db = growthAgingRate(ag.body, t.age) * years * (active.body ? ag.activeFactor : 1) * (1 - habitVal(c, p, "age")); // 饭后走走（habit.ts）
     var dm = growthAgingRate(ag.mind, t.age) * years * (active.mind ? ag.activeFactor : 1);
     if (db > 0) p.stats.body = lifeClamp(Math.round((p.stats.body - db) * 1000) / 1000, 0, 10);
     if (dm > 0) p.stats.mind = lifeClamp(Math.round((p.stats.mind - dm) * 1000) / 1000, 0, 10);

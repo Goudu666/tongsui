@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -125,7 +125,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "wish", "photo"]:
+	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "wish", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -405,6 +405,37 @@ func _world() -> void:
 			await _wait(1.0)
 			await _snap("promise_" + st)
 			main._close_modal()
+	if _wants("habit"):
+		main.last_world.habits = {"qing": {"got": [["legs", 1, 8], ["sweet", 0, 14]], "offer": {"stat": "mind", "tier": 1}}, "mei": {"got": [["fresh", 0, 7], ["laugh", 0, 9]], "offer": null}}
+		main.last_world.fine = {"qing": {"body": 78.4, "mind": 61.2, "charm": 63.0}, "mei": {"body": 50.0, "mind": 70.0, "charm": 60.0}}
+		main.world.age = 19
+		main._refresh_hud()
+		main.habits._shown = {"mind1": true}
+		main.habits.on_world(main.last_world)
+		await _wait(0.6)
+		await _snap("habit_hud")
+		main.habits.open()
+		await _wait(1.0)
+		await _snap("habit_pick")
+		main._close_modal()
+		main.habits.show_page()
+		await _wait(1.0)
+		await _snap("habit_page")
+		main._close_modal()
+		main.habits.show_entry({"label": "19 岁 · 春", "kind": "habit", "text": "不懂就问，一道题能追到楼下。", "habit": {"role": "qing", "id": "ask", "name": "爱问人", "lv": 0, "does": "搭伴做事，再多长 15%"}})
+		await _wait(1.2)
+		await _snap("habit_got")
+		main._close_modal()
+		main._on_log_entries({"entries": [{"kind": "day", "label": "38 岁 · 立夏", "age": 38, "turn": 60, "text": "这一天过去了。", "gains": {"qing": {}, "mei": {}}, "money": {"qing": 1.2, "mei": 0},
+			"spent": {"qing": [{"f": 480, "t": 1080, "l": "上班"}], "mei": []}},
+			{"kind": "habit", "label": "38 岁", "text": "同行的人总在后头喊，慢点儿走。", "habit": {"role": "qing", "id": "legs", "name": "腿脚快", "lv": 1, "does": "走路快 30%"}}]})
+		await _wait(1.2)
+		await _snap("habit_day")
+		main._close_modal()
+		main.juice._pop_circle("qing", [["起得早", "+50%", "hb"], ["爱问人", "+15%", "hb"]], 0.0)
+		main.juice._pop_circle("mei", [["心智过了 60 ·", "开窍了", "tie"]], 0.0)
+		await _wait(0.6)
+		await _snap("habit_tags")
 	if _wants("wish"):
 		main.cards.show_wish({"label": "60 岁", "age": 60, "kind": "wish", "events": {}, "choices": {}, "text": "", "wish": {"role": "qing", "new": [
 			{"title": "再去一回海边", "from": "八岁那年拉的钩，一直没去成。"}, {"title": "把老楼的门牌找回来", "from": "拆楼那天你没赶上。"}]}})

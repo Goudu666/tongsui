@@ -1069,8 +1069,8 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     }
     // 回合之间的日子：需求回到日常水平，心情慢慢回归
     p.needs.hunger = 75;
-    p.needs.energy = tired ? (early ? eb!.energy : 65) : 90;
-    p.needs.mood = Math.round(p.needs.mood * 0.6 + 60 * 0.4);
+    p.needs.energy = Math.max(tired ? (early ? eb!.energy : 65) : 90, habitVal(c, p, "wake")); // 睡得香（habit.ts）
+    p.needs.mood = Math.min(100, Math.round(p.needs.mood * 0.6 + 60 * 0.4) + habitVal(c, p, "forget")); // 不记仇
   }
   // 两个人一个样就并成一句（「两个人都睡得很香」），不一样才各说各的
   if (sleeps.length === 2 && sleeps[0] === sleeps[1]) parts.push("两个人都" + sleeps[0]);
@@ -1108,6 +1108,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
 
   // 拉过的钩（promise.ts）：够上了就兑，到了岁数没够上记一句。赶在结局之前：两个人都走了，还开着的钩在这儿了结
   promiseSync(s, c, out);
+  habitSync(s, c, out); // 养满年头的习惯长一档（habit.ts）
 
   // 路上的信：今天早上该到的送到（post.ts），挂在「这一天过去了」那条上
   postDeliver(s, c, summary);

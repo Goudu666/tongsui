@@ -6,6 +6,8 @@
 数都在 [`content/rules.yaml`](../content/rules.yaml)，规则在 [`server/src/growth.ts`](../server/src/growth.ts)，
 验证工具是 [`tools/balance.mjs`](../tools/balance.mjs)（`npm run balance`）。
 
+属性过了 60、75、88 分能养成什么习惯，见 [`HABIT.md`](HABIT.md)（12-23 起）：这里管数怎么长，那里管长到了有什么用。
+
 玩法方向（《同岁》的核心是什么、节点和路线怎么走）由"重审核心玩法"的工作来定，这里只管数值的地基。
 属性仍然是体魄、心智、魅力、运气四项，0 到 10。
 

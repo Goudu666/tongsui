@@ -82,9 +82,10 @@ var OP = {
   TANDEM: 32, // c→s { grip: 0 | 1 | null } 攥住一头 / 松手，或 { tap: true, t } 点一下（t 是安装包估的房间时刻，秒）  s→c { role, grip } | { role, tap, round } | { miss, round } | { bump, grip } 马上转给两边（tandem.ts）
   EMOTE: 33, // c→s { kind }，s→c { role, kind, map, x, tick } 街上打招呼（room.ts 的 emoteSend）
   PROMISE: 34, // c→s { id } 伸手拉钩（promise.ts）：id 是伸哪一个，null 是把手收回去。拉上了走 LOG；摆着的钩和各伸了哪个在 WORLD 的 promise 里。旧服务器的 WORLD 没有这一栏，安装包就不发
+  HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT];
 
 interface LifelineRecord {
   id: string;

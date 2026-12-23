@@ -1366,7 +1366,7 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	var w := home * (0.86 + 0.14 * sin(_t * 0.5 + _seed))
 	if kid:
 		# 小孩站不住：两条腿倒来倒去，还踮脚
-		w = clampf(sin(_t * 0.8 + _seed) * 1.7, -1.0, 1.0)
+		w = home * clampf(sin(_t * 0.8 + _seed) * 1.7, -1.0, 1.0)
 		w *= 1.5 - 0.5 * w * w
 	elif stage == "old":
 		w = 0.5 * sin(_t * 0.33 + _seed)
@@ -1454,7 +1454,7 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var kid := stage == "childhood"
 	var old := stage == "old"
 	var br := sin(_t * 1.8 + _seed)
-	var swing := sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0
+	var swing := dir * sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0   # 朝左朝右是镜像，甩的那只手也要换
 	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
 	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
 	if role == "mei" and stage == "young":

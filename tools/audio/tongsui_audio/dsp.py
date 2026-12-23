@@ -410,6 +410,22 @@ def level(x: np.ndarray, target_lufs: float | None = None, peak: float = -1.5) -
     return y
 
 
+def glue(x: np.ndarray, room: float = 14.0, most: float = 7.0) -> np.ndarray:
+    """敲一下就完的声音，尖峰比身子高太多：放到能听清的音量，尖峰就顶到头了。尖峰高出身子（最响的 400 ms 均方）
+    room dB 以上的部分软压下去，最多压 most dB，像磁带录得满一点。本来就饱满的声音不动。"""
+    y = np.asarray(x, dtype=np.float64)
+    p = np.mean(y ** 2, axis=1) if y.ndim == 2 else y ** 2
+    n = min(sec(0.4), len(p))
+    c = np.concatenate([[0.0], np.cumsum(p)])
+    body = 10 * np.log10(np.max(c[n:] - c[:-n]) / sec(0.4) + 1e-12)
+    d = float(np.clip(peak_db(y) - body - room, 0.0, most))
+    if d < 0.5:
+        return y
+    k = float(db(d))
+    top = np.abs(y).max()
+    return np.tanh(y / top * k) / np.tanh(k) * top
+
+
 # ---------------------------------------------------------------- 导出 ----
 
 def write_ogg(path: Path, x: np.ndarray, quality: float = 3.0) -> None:

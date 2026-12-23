@@ -4,7 +4,9 @@
 
 底模目录里是 <名字>.glb（人物线程出的裸头和手，骨架以它为准）；身子目录里是 <名字>.npz（整个身子的体积，只当衣架用，不出图）。
 --keep 不重新落布，沿用上一次落好的，改缝线、改贴图的时候快。衣服蒙皮在同名的骨架上；头发是硬的，挂在 head 骨底下。
-_hide.json 是 skin 网格里被衣服盖住、应该删掉的三角序号。
+季节衣服（looks.py 里带 of 的，名字是 <人>_<季节>）只出衣服：头、头发、身子还用原来那份。平常那身没盖住、这身盖住的皮写进 _hide.json；
+平常那身盖住、这身露出来的皮（底模进游戏时已经剪掉了）单独一块网格 bare 放在同一个 glb 里。--game 是游戏里那份底模的目录，两边照它对。
+_hide.json 是 skin 网格里被衣服盖住、应该删掉的三角序号（季节衣服的是点的位置，见 spots）。
 """
 import argparse
 import json
@@ -217,6 +219,74 @@ def cover(pieces, skin, b, look, names):
     return np.nonzero(hid[skin["t"]].all(1) | up[skin["t"]].any(1))[0]
 
 
+def sunk(M, H, G):
+    """完整底模的脖子照 anime/make.py 的办法往里缩一圈，藏到头带的那截脖子里头。H 头的网格，G 游戏里的皮。
+    返回 (缩过的点, 每个点比头的底边高出多少)。那边缩的时候绕的轴没存下来，挨个试，挑和 G 对得最齐的。"""
+    v, t = M["v"], H["t"]
+    ww = np.unique((H["v"] * 20000).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)  # 贴图接缝两边算一个点
+    e = np.sort(np.concatenate([ww[t[:, [0, 1]]], ww[t[:, [1, 2]]], ww[t[:, [2, 0]]]]), 1)
+    e, n = np.unique(e[e[:, 0] != e[:, 1]], axis=0, return_counts=True)
+    h = H["v"][np.isin(ww, e[n == 1])]
+    h = h[h[:, 1] < h[:, 1].min() + .05]  # 只要脖子底下那一圈
+    ang = lambda p: np.arctan2(p[:, 0] - h[:, 0].mean(), p[:, 2] - h[:, 2].mean())
+    o = np.argsort(ang(h))
+    a, y = ang(h)[o], h[o, 1]
+    up = v[:, 1] - np.interp(ang(v), np.r_[a - 2 * np.pi, a, a + 2 * np.pi], np.r_[y, y, y])
+    k = np.clip(up / .012, 0, 1)
+    k = .008 * k * k * (3 - 2 * k) * (np.abs(v[:, 0]) < .10)
+    best = None
+    for z in np.arange(-.06, .05, .002):
+        r = v * [1, 0, 1] - [0, 0, z]
+        q = v - r / np.maximum(np.linalg.norm(r, axis=1, keepdims=True), 1e-6) * k[:, None]
+        far = (cKDTree(q).query(G["v"])[0] > 3e-4).sum()
+        if best is None or far < best[0]:
+            best = far, q
+    return best[1], np.where(np.abs(v[:, 0]) < .10, up, -1)
+
+
+def shown(M, G, H, hid):
+    """季节衣服和平常那身露出来的皮差在哪儿。M 完整底模的皮，G 游戏里剪过的，hid 这身盖住的三角（M 里的序号）。
+    返回 (G 里该去掉的三角, 该补上的一块网格或者 None)。两边的点次序不一定一样，按三角的中心对。"""
+    q, up = sunk(M, H, G)
+    M = dict(M, v=q.astype(np.float32))
+    mid = lambda s: s["v"][s["t"]].mean(1)
+    d, i = cKDTree(mid(M)).query(mid(G))
+    same = d < 3e-4
+    top = mid(M)[:, 1].max()
+    if (mid(G)[~same][:, 1] < top - .13).any():  # 脖子根那一小片进游戏时照头又收过一回（anime/make.py），别处一点都不该差
+        raise SystemExit("底模和游戏里的对不上，差 %.4f 米" % d.max())
+    gone, have = np.zeros(len(M["t"]), bool), np.zeros(len(M["t"]), bool)
+    gone[hid], have[i[same]] = True, True
+    edge = np.zeros(len(M["v"]), bool)
+    edge[M["t"][~gone]] = True
+    gone &= ~(edge[M["t"]].any(1) & (up[M["t"]] > -.09).all(1))  # 领口里多留一圈，低头挺胸时领子离开脖子也看不见里头
+    if (~same).any():  # 对不齐的那一圈连同边上一条都再垫一层，不然两块皮之间漏针眼
+        have &= cKDTree(mid(G)[~same]).query(mid(M))[0] > .024
+    have |= (up[M["t"]] > .022).all(1)  # 头带的脖子已经盖住了
+    t = M["t"][~gone & ~have]
+    if not len(t):
+        return np.nonzero(gone[i] & same)[0], None
+    use, new = np.unique(t, return_inverse=True)
+    q = {k: M[k][use] for k in ("v", "n", "j", "w")}
+    if (~same).any():  # 和脖子根那片叠着的一圈压在底下一点，不然两层皮抢着画，成一串碎点
+        e = cKDTree(mid(G)[~same]).query(q["v"])[0]
+        q["v"] = q["v"] - q["n"] * (.0016 * np.clip((.030 - e) / .012, 0, 1))[:, None]
+    z = np.zeros((len(use), 2))
+    line = np.stack([z[:, 0], np.clip((up[use] + .035) / .012, 0, 1)], 1)  # 贴着头底边的一圈不描（figure_line 的 cut），两块皮挨着，线会戳出来
+    return np.nonzero(gone[i] & same)[0], dict(q, t=new.reshape(-1, 3), uv=z, uv2=line)
+
+
+def spots(G, hid):
+    """多盖住的三角换成点的位置（figure3d.gd 的 _cut）：台上那份皮减过面，三角的号对不上，点还是那些点。
+    in 四周全盖住了，rim 在边上；1/32768 米一格，和 import/pack_person.gd 收点的格子一样。"""
+    m = np.zeros(len(G["t"]), bool)
+    m[hid] = True
+    p = np.floor(np.asarray(G["v"], float) * 32768 + .5).astype(int)
+    a, b = ({tuple(x) for x in p[np.unique(G["t"][q])]} for q in (m, ~m))
+    flat = lambda s: [int(x) for q in sorted(s) for x in q]
+    return {"in": flat(a - b), "rim": flat(a & b)} if m.any() else {}
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
@@ -225,20 +295,23 @@ def main():
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="hair,cloth")
     a.add_argument("--keep", action="store_true")
+    a.add_argument("--install", action="store_true", help="季节衣服做好直接放进 --game")
+    a.add_argument("--game", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../client/art3d/humans"))
     o = a.parse_args()
     who = o.name
     at = lambda s: os.path.join(o.out, who + s)
     look = looks.LOOKS[who]
-    M, B = load(os.path.join(o.base, who + ".glb"))
+    own = look.get("of", who)  # 季节衣服借谁的身子
+    M, B = load(os.path.join(o.base, own + ".glb"))
     J = {x[0]: x[3][:3, 3] for x in B}
     names = [x[0] for x in B]
     parts = pickle.load(open(at("_parts.pkl"), "rb")) if os.path.exists(at("_parts.pkl")) else {}
     if "cloth" in o.only:
         t = time.time()
-        b = volume(np.load(os.path.join(o.body, who + ".npz")) if o.body else whole(M, B), names)
+        b = volume(np.load(os.path.join(o.body, own + ".npz")) if o.body else whole(M, B), names)
         if look.get("child"):
             b = W.childish(b)
-        b["skull"] = skull(M["head"]["v"], J, who)  # 蝴蝶结要知道头在哪儿
+        b["skull"] = skull(M["head"]["v"], J, own)  # 蝴蝶结要知道头在哪儿
         real, box = W.sew, at("_sewn.pkl")
 
         def sew(jobs):
@@ -258,12 +331,21 @@ def main():
         m["j"], m["w"] = bind(m, pieces, b, names)
         m.pop("part")
         parts["cloth"] = m
-        json.dump([int(x) for x in cover(pieces, M["skin"], b, look, names)], open(at("_hide.json"), "w"), separators=(",", ":"))
+        hid = cover(pieces, M["skin"], b, look, names)
+        if own != who:
+            game = load(os.path.join(o.game, own + ".glb"))[0]
+            hid, bare = shown(M["skin"], game["skin"], game["head"], hid)
+            parts.pop("bare", None)
+            if bare:
+                parts["bare"] = bare
+            print("%s 多盖住 %d 面皮，补上 %d 面" % (who, len(hid), len(bare["t"]) if bare else 0))
+            hid = spots(game["skin"], hid)
+        json.dump(hid if own != who else [int(x) for x in hid], open(at("_hide.json"), "w"), separators=(",", ":"))
         # 长头发要落在衣服外头：领子、肩膀留一份给梳头的用
         s = [W.shell(p["X"], p["close"]) for p in pieces if p["name"].startswith(("coat", "collar", "sleeve", "shirt", "knit"))]
         parts["over"] = [np.vstack([x[k][::4] for x in s]) for k in (0, 1)]
         print("%s 衣服 %d 面 %.1f 秒" % (who, len(m["t"]), time.time() - t))
-    if "hair" in o.only:
+    if "hair" in o.only and own == who:
         t = time.time()
         h, s = M["head"], M["skin"]
         c, R = skull(h["v"], J, who)
@@ -278,9 +360,37 @@ def main():
         parts["hair"] = dict(v=m["v"] * R + c - J["head"], n=m["n"], t=m["t"], uv=m["uv"], uv2=m["uv2"], col=m["col"], tan=m["tan"])
         print("%s 头发 %d 面 %.1f 秒，头心 %s 半径 %.4f" % (who, len(m["t"]), time.time() - t, c.round(3), R))
     pickle.dump(parts, open(at("_parts.pkl"), "wb"))
-    glb.write(at("_wear.glb"), B, [(k, parts[k]) for k in ("hair", "cloth") if k in parts], {})
+    glb.write(at("_wear.glb"), B, [(k, parts[k]) for k in ("hair", "cloth", "bare") if k in parts], {})
     f = os.path.join(o.out, "wear.json")
-    json.dump({n: dict(hair=x["shade"], pal=x["pal"], weave=x["weave"]) for n, x in looks.LOOKS.items()}, open(f, "w"), ensure_ascii=False, indent=1)
+    tones = {n: dict(**({"hair": x["shade"]} if "of" not in x else {}), pal=x["pal"], weave=x["weave"]) for n, x in looks.LOOKS.items()}
+    json.dump(tones, open(f, "w"), ensure_ascii=False, indent=1)
+    if o.install:
+        install(who, own, o.out, o.game, tones[who], look.get("tex", 1536))
+
+
+def install(who, own, out, game, tone, side):
+    """季节衣服放进游戏：网格、贴图（缩到 side，转 webp）、多盖住的皮，wear.json 里添上颜色。底模和平常那身一个字节都不动。
+    贴图的导入设置照平常那张抄：不是 Basis 的话安装包里不压缩，一张就是五六兆；网格不过 import/person.gd，就没有台上用的省点那份。"""
+    import shutil
+    from PIL import Image
+    shutil.copy(os.path.join(out, who + "_wear.glb"), game)
+    hide = os.path.join(out, who + "_hide.json")
+    if len(json.load(open(hide))):
+        shutil.copy(hide, game)
+    elif os.path.exists(os.path.join(game, who + "_hide.json")):
+        os.remove(os.path.join(game, who + "_hide.json"))
+    im = Image.open(os.path.join(out, who + "_cloth.png"))
+    im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])  # 四个通道各管一样，不能按透明度混着缩
+    im.save(os.path.join(game, who + "_cloth.webp"), quality=93, method=4, exact=True)
+    for ext, kind in ("_cloth.webp", 'importer="texture"\ntype="CompressedTexture2D"'), ("_wear.glb", 'importer="scene"\nimporter_version=1\ntype="PackedScene"'):
+        t = os.path.join(game, who + ext + ".import")
+        if not os.path.exists(t):
+            s = open(os.path.join(game, own + ext + ".import")).read()
+            open(t, "w").write("[remap]\n\n" + kind + "\n\n" + s[s.index("[params]"):])
+    f = os.path.join(game, "wear.json")
+    have = json.load(open(f))
+    have[who] = tone
+    json.dump(have, open(f, "w"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

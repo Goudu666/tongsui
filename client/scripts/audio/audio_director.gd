@@ -10,7 +10,8 @@ extends Node
 ##   sting(kind)                          默契乐句
 ##   reveal_cue(cue, db, pitch)           关口揭晓那把尺子的声音：音效照放，再起高光（rise / pass / top / miss）
 ##   grow(stage)                          长大：放 grow_<阶段>，这一段配乐收掉，放完从新阶段开始
-##   step(role, pos, moved, mine)         脚步
+##   step(role, pos, moved, mine)         脚步（没有 3D 小人时，按走了多远数步子）
+##   footfall(role, pos, mine, gain, run)  脚步（3D 小人的脚真落地那一下）
 ##   ending_time() / ending_restart()     结局曲放到第几秒、从头再放（一生回放对拍子）
 ##
 ## 设计说明见 docs/AUDIO.md；素材由 tools/audio/build_audio.py 生成。
@@ -28,58 +29,76 @@ const STAGE_FILE := {"childhood": "child", "teen": "teen", "young": "young", "mi
 ## 一步多长（像素）。小孩步子碎，老人步子慢
 const STRIDE := {"child": 44.0, "teen": 54.0, "young": 60.0, "middle": 60.0, "old": 48.0}
 const STEP_PITCH := {"child": 1.18, "teen": 1.06, "young": 1.0, "middle": 0.96, "old": 0.92}
-## 没有专门音效的行动，借用相近的
-const ACT_ALIAS := {"read": "study", "picture_book": "study", "walk_river": "play_river", "dine": "eat_out", "ball": "play_alley", "chat": "listen", "club_math": "study", "club_sport": "play_alley", "club_art": "perform",
-	# 新地图上的去处（content/maps/）：先借近的声音，以后要专门的再加素材
-	"chess": "study", "blackboard": "study", "broadcast": "perform", "rail_talk": "play_river", "window_shop": "eat_out", "dine_west": "eat_out", "read_store": "study", "night_snack": "eat_out", "cook": "eat", "balcony": "play_roof", "morning_walk": "play_river", "choir": "perform", "ground_write": "study", "accompany": "wash",
-	# 家境（docs/MEANS.md）
-	"piano": "perform", "tutor": "study", "help_out": "work", "factory_bath": "wash", "letter": "study",
-	# 外地（content/maps/away.yaml）
-	"club_campus": "perform",
-	# 同一道关不同的冲法、各条路下了班的营生（docs/MEANS.md 第六节）
-	"swim_class": "play_river", "lang_class": "study", "banquet": "eat_out", "night_class": "study",
-	"side_tutor": "study", "side_fix": "work", "night_market": "eat_out", "overtime": "study", "night_shift": "work",
-	"run_dawn": "play_river", "old_lessons": "study",
-	# 点位菜单上后添的（content/map.yaml 末尾）
-	"pancake": "eat_out", "tea_runner": "listen", "mall_clerk": "eat_out", "river_run": "play_river", "laps": "play_alley", "hopscotch": "play_alley",
-	"sketch": "study", "coal": "work", "cards": "listen", "teach_chess": "study", "flowers": "play_roof", "boat": "play_river", "huqin": "perform",
-	"tea_box": "listen",
-	# 本事（content/skills.yaml）：上课的、有驾照开出来的营生
-	"learn_swim": "play_river", "learn_cook": "eat", "english_corner": "study", "learn_english": "study", "learn_computer": "study", "learn_ledger": "study",
-	"learn_craft": "work", "learn_drive": "work", "night_cab": "work", "learn_taiji": "play_river",
-	"side_books": "study", "side_translate": "study", "side_typing": "study", "side_overhaul": "work", "side_feast": "eat",
-	"puppet_try": "play_roof", "puppet_cut": "study", "puppet_voice": "perform", "puppet_show": "perform", "puppet_paid": "perform",
-	"puppet_free": "listen", "puppet_gig": "perform", "puppet_teach": "perform", "puppet_return": "perform", "puppet_finish": "perform",
-	"learn_brush": "study", "learn_music": "perform", "learn_music_tea": "perform", "learn_abacus": "study", "learn_run": "play_alley",
-	"side_couplets": "study", "side_music": "perform",
-	# 后半生押时间（content/events/later.yaml）
-	"old_breakfast": "work", "old_bikes": "work", "mind_kids": "play_alley", "grandkid_park": "play_river",
-	# 带孩子（docs/FAMILY.md）
-	"kid_homework": "study", "kid_run": "play_river", "kid_listen": "listen", "kid_class": "study",
-	"square_dance": "perform", "pair_cook": "eat", "gk_pickup": "play_alley",
-	# 门外的世界（content/maps/{market,seaside,village}.yaml）：早市借早点铺的吆喝、海边和河沟借河边的水声、地里的活借干活
-	"soy_milk": "eat_out", "stall_sell": "eat_out", "market_walk": "eat_out", "buy_veg": "eat_out", "haul_crate": "work", "scrap_sell": "work",
-	"shell_buy": "eat_out", "sea_swim": "play_river", "sand_castle": "play_alley", "tide_dig": "fish", "ship_watch": "play_river",
-	"feed_chicken": "play_alley", "farm_help": "work", "creek_fish": "fish", "star_night": "play_roof",
-	"see_doctor": "listen", "ward_meal": "eat",
-	# 碰得上面的地方（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus,arcade}.yaml）
-	"fair_walk": "eat_out", "sugar_draw": "eat_out", "ring_toss": "play_alley", "stage_crawl": "perform", "opera_watch": "perform",
-	"poster_look": "eat_out", "film": "listen", "skate": "play_alley", "rink_watch": "listen", "step_sit": "listen",
-	"borrow_book": "study", "lib_read": "study", "paper_read": "study",
-	"wait_sit": "listen", "board_read": "listen", "carry_bags": "work", "train_watch": "play_river",
-	"fence_watch": "play_alley", "merry_ride": "play_alley", "cotton_candy": "eat_out", "wheel_ride": "play_roof", "balloon_shoot": "play_alley",
-	"monkey_watch": "play_alley", "elephant_feed": "eat", "panda_watch": "listen",
-	"window_train": "play_alley", "cloth_look": "listen", "toy_look": "listen", "toy_buy": "play_alley", "candy_weigh": "eat_out", "ice_cream": "eat_out", "soda_share": "eat",
-	"photo_window": "listen", "photo_take": "listen", "haircut": "listen", "bath_soak": "wash", "bath_tea": "eat",
-	"arcade_watch": "play_alley", "arcade_play": "play_alley", "claw_try": "listen", "dance_pad": "play_alley", "net_surf": "study",
-	"bus_look": "listen", "bus_disc": "play_alley", "seat_yield": "listen", "bus_round": "listen",
-	"wedding_watch": "play_alley", "feast": "eat_out", "dish_wash": "wash", "staff_meal": "eat",
-	# 家里的东西（content/home.yaml）
-	"hm_tv": "listen", "hm_radio": "listen", "hm_console": "play_alley", "hm_books": "study", "hm_tape": "study",
-	"hm_pc": "study", "hm_pc_game": "play_alley", "hm_milk": "eat", "hm_piece": "work",
-	"buy_console": "work", "buy_tape": "work", "buy_pc": "work",
-	# 人际圈子（content/circle.yaml）：攒门路的几样
-	"class_help": "study", "help_neighbor": "work", "visit_kin": "listen", "treat": "eat_out"}
+## 行动 → 声音（素材在 sfx/act_*.ogg，做法在 tools/audio/tongsui_audio/foley.py）。没写在这儿的行动用自己的名字
+const ACT_ALIAS := {
+	# 吃喝
+	"soy_milk": "drink", "soda_share": "drink", "hm_milk": "drink",
+	"dine": "feast", "dine_west": "feast", "banquet": "feast", "treat": "feast", "staff_meal": "feast", "ward_meal": "feast",
+	"pancake": "eat_out", "night_snack": "eat_out",
+	"pair_cook": "cook", "learn_cook": "cook", "old_breakfast": "cook", "side_feast": "cook",
+	"ice_cream": "spoon", "sugar_draw": "spoon",
+	"bath_tea": "listen", "tea_box": "listen", "tea_runner": "listen",
+	# 纸笔、书本、桌子上的活
+	"kid_homework": "study", "club_math": "study", "tutor": "study", "lang_class": "study", "night_class": "study", "kid_class": "study", "side_tutor": "study", "letter": "study", "sketch": "study", "old_lessons": "study",
+	"picture_book": "read", "read_store": "read", "lib_read": "read", "borrow_book": "read", "hm_books": "read",
+	"paper_read": "newspaper", "board_read": "newspaper", "poster_look": "newspaper", "window_shop": "newspaper",
+	"ground_write": "brush", "learn_brush": "brush", "side_couplets": "brush",
+	"blackboard": "chalk",
+	"learn_ledger": "abacus", "learn_abacus": "abacus", "side_books": "abacus",
+	"overtime": "typing", "side_translate": "typing", "side_typing": "typing", "learn_computer": "typing", "net_surf": "typing", "hm_pc": "typing", "hm_pc_game": "typing",
+	"english_corner": "cassette", "learn_english": "cassette", "hm_tape": "cassette",
+	"see_doctor": "stamp",
+	# 水
+	"factory_bath": "bath",
+	"bath_soak": "wash", "accompany": "wash",
+	"swim_class": "swim", "learn_swim": "swim", "sea_swim": "swim",
+	"creek_fish": "wade", "tide_dig": "wade",
+	"boat": "row",
+	# 跑跑跳跳、玩
+	"hopscotch": "hop",
+	"run_dawn": "run", "river_run": "run", "laps": "run", "club_sport": "run", "learn_run": "run", "kid_run": "run", "mind_kids": "run",
+	"walk_river": "stroll", "morning_walk": "stroll", "grandkid_park": "stroll", "gk_pickup": "stroll", "market_walk": "stroll", "fair_walk": "stroll", "visit_kin": "stroll",
+	"teach_chess": "chess",
+	"hm_console": "gamepad", "arcade_play": "gamepad", "arcade_watch": "gamepad",
+	"claw_try": "claw",
+	"merry_ride": "carousel", "window_train": "carousel",
+	"wheel_ride": "cabin",
+	"ring_toss": "rings",
+	"balloon_shoot": "shoot",
+	"sand_castle": "sand",
+	# 干活
+	"side_fix": "work", "learn_craft": "work", "side_overhaul": "work", "old_bikes": "work",
+	"learn_drive": "ignition", "night_cab": "ignition",
+	"night_shift": "heave", "haul_crate": "heave", "carry_bags": "heave", "coal": "heave", "help_neighbor": "heave",
+	"farm_help": "hoe",
+	"feed_chicken": "feed",
+	"help_out": "sweep", "class_help": "sweep",
+	"hm_piece": "craft", "puppet_cut": "craft",
+	"flowers": "water",
+	"photo_take": "photo",
+	"mall_clerk": "shop", "night_market": "shop", "stall_sell": "shop", "buy_veg": "shop", "scrap_sell": "shop", "shell_buy": "shop", "cotton_candy": "shop", "candy_weigh": "shop", "cloth_look": "shop", "toy_look": "shop", "toy_buy": "shop", "buy_console": "shop", "buy_tape": "shop", "buy_pc": "shop",
+	# 坐着看着、说话
+	"puppet_free": "chat", "puppet_teach": "chat",
+	"rail_talk": "sit", "balcony": "sit", "ship_watch": "sit", "train_watch": "sit", "step_sit": "sit", "wait_sit": "sit", "star_night": "sit", "photo_window": "sit", "panda_watch": "sit", "rink_watch": "sit",
+	"bus_look": "bus", "bus_disc": "bus", "seat_yield": "bus", "bus_round": "bus",
+	"fence_watch": "oh", "monkey_watch": "oh", "wedding_watch": "oh", "stage_crawl": "oh",
+	"elephant_feed": "munch",
+	"hm_tv": "tv",
+	"hm_radio": "radio",
+	"film": "cinema",
+	# 台上、乐器
+	"club_art": "perform", "club_campus": "perform", "opera_watch": "perform", "kid_listen": "perform", "puppet_show": "perform", "puppet_paid": "perform", "puppet_gig": "perform", "puppet_return": "perform", "puppet_finish": "perform",
+	"broadcast": "mic",
+	"learn_music": "huqin", "learn_music_tea": "huqin", "side_music": "huqin",
+	"choir": "sing", "puppet_voice": "sing",
+	"square_dance": "claps", "puppet_try": "claps",
+	"learn_taiji": "taiji"
+}
+## 做得久的事隔这么多秒再轻轻响一声（倒水、翻页、敲键盘不会只有一下）；这几样只响一下
+const ACT_AGAIN := Vector2(7.0, 12.0)
+const ACT_ONCE := ["sleep", "duty", "knock", "photo_take", "bus_look", "bus_round", "bus_disc", "seat_yield"]
+## 每种地面录了几步（foley.py 的 STEP_TAKES）
+const STEP_TAKES := 5
 ## 揭晓：名次章的音高（reveal.gd 砸横章那一下），认它来起 top
 const TOP_PITCH := 1.12
 ## 揭晓的声音隔这么久没来，下一颗算盘珠就算新的一回揭晓
@@ -104,6 +123,12 @@ var _focus := 0.0
 var _reveal_at := -100.0  ## 上一下揭晓的声音是什么时候（秒）
 var _rose := false        ## 这一回揭晓的 rise 起过了
 var _took_over_at := -100.0  ## 上一回揭晓的高光真响起来是什么时候
+var _weather := ""
+var _here := Vector2.ZERO  ## 我在哪儿
+var _space := {}           ## 这会儿的回声：{size, damp, wet}（一点点挪过去，跨门槛不咔哒）
+var _last_step := {}       ## 角色 -> 上一步用的第几个素材
+var _theirs_pan: AudioEffectPanner
+var _theirs_cut: AudioEffectLowPassFilter
 
 
 func _ready() -> void:
@@ -116,7 +141,7 @@ func _ready() -> void:
 	music.manifest = parsed if parsed is Dictionary else {}
 	for i in 10:
 		_pool.append(_player("Sfx"))
-	for i in 4:
+	for i in 6:
 		_steps.append(_player("Steps"))
 	_load_settings()
 	_apply_volume()
@@ -140,18 +165,52 @@ func _player(bus: String) -> AudioStreamPlayer:
 func _make_buses() -> void:
 	for bus_name in Mix.BUS_DB:  # 总线的音量也照表（原来只有 Ambience 在 set_life 里设了，Music / Sfx 一直是 0）
 		AudioServer.set_bus_volume_db(_bus(bus_name, "Master"), float(Mix.BUS_DB[bus_name]))
-	var steps := _bus("Steps", "Sfx")
-	if AudioServer.get_bus_effect_count(steps) == 0:
-		var rv := AudioEffectReverb.new()  # 楼道里的脚步有回声，出了楼道就关掉
-		rv.room_size = 0.55
-		rv.damping = 0.6
-		rv.wet = 0.28
-		rv.dry = 1.0
-		AudioServer.add_bus_effect(steps, rv)
-		AudioServer.set_bus_effect_enabled(steps, 0, false)
+	# 身边的声音（脚步、手上的活）走 Steps，挂这间屋子的回声；对门那个人的先过 Theirs：偏在那一边，远了发闷
+	_room_fx(_bus("Steps", "Sfx"))
+	var theirs := _bus("Theirs", "Steps")
+	if AudioServer.get_bus_effect_count(theirs) == 0:
+		AudioServer.add_bus_effect(theirs, AudioEffectLowPassFilter.new())
+		AudioServer.add_bus_effect(theirs, AudioEffectPanner.new())
+	_theirs_cut = AudioServer.get_bus_effect(theirs, 0)
+	_theirs_pan = AudioServer.get_bus_effect(theirs, 1)
+	# 环境里的单发和有位置的声音走 Room（soundscape.gd 往里接），同一间屋子同一种回声
+	_room_fx(_bus(Soundscape.ROOM, "Ambience"))
 	if AudioServer.get_bus_effect_count(0) == 0:
 		var lim: AudioEffect = ClassDB.instantiate("AudioEffectHardLimiter") if ClassDB.class_exists("AudioEffectHardLimiter") else AudioEffectLimiter.new()
 		AudioServer.add_bus_effect(0, lim)
+
+
+func _room_fx(bus: int) -> void:
+	if AudioServer.get_bus_effect_count(bus) > 0:
+		return
+	var rv := AudioEffectReverb.new()
+	rv.room_size = 0.5
+	rv.damping = 0.6
+	rv.hipass = 0.12
+	rv.wet = 0.0
+	rv.dry = 1.0
+	AudioServer.add_bus_effect(bus, rv)
+	AudioServer.set_bus_effect_enabled(bus, 0, false)
+
+
+## 走进哪间屋子就换成哪种回声（声景表的 spaces）：楼道硬、长；澡堂瓷砖亮；家里短而软；室外没有
+func _step_space(delta: float, want: Dictionary) -> void:
+	var k := 1.0 - exp(-delta * 5.0)
+	var wet := lerpf(float(_space.get("wet", 0.0)), float(want.get("wet", 0.0)), k)
+	_space["wet"] = wet
+	if not want.is_empty():  # 出了门让尾巴带着原来那间屋子的样子散掉
+		_space["size"] = lerpf(float(_space.get("size", want.size)), float(want.size), k)
+		_space["damp"] = lerpf(float(_space.get("damp", want.damp)), float(want.damp), k)
+	for bus_name: String in ["Steps", Soundscape.ROOM]:
+		var b := AudioServer.get_bus_index(bus_name)
+		var on := wet > 0.012
+		if AudioServer.is_bus_effect_enabled(b, 0) != on:
+			AudioServer.set_bus_effect_enabled(b, 0, on)
+		if on:
+			var rv: AudioEffectReverb = AudioServer.get_bus_effect(b, 0)
+			rv.wet = wet
+			rv.room_size = float(_space.get("size", 0.5))
+			rv.damping = float(_space.get("damp", 0.6))
 
 
 func _bus(bus_name: String, send: String) -> int:
@@ -243,42 +302,56 @@ func set_life(map: Dictionary, my_role: String, me_pos: Vector2, other_pos: Vari
 	# 弹窗（事件、一天结束）出来的时候，把环境音让一让
 	_focus = move_toward(_focus, 1.0 if focus else 0.0, get_process_delta_time() * 2.0)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience") - 6.0 * _focus)
-	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Steps"), 0, scape.zone_at(me_pos) == "hallway")
+	_weather = weather
+	_here = me_pos
+	_step_space(get_process_delta_time(), scape.space_at(me_pos))
+	if other_pos is Vector2:
+		var dx: float = other_pos.x - me_pos.x
+		_theirs_pan.pan = clampf(dx / Soundscape.PAN_WIDTH, -1.0, 1.0) * Soundscape.PAN_MAX
+		_theirs_cut.cutoff_hz = clampf(16000.0 * exp(-absf(dx) / 900.0), 900.0, 16000.0)
+	# 走到戏台、旱冰场跟前，那儿有现成的音乐：配乐让开
+	music.give_way(scape.music_near)
 
 
 ## 没进河畔里的时候（菜单页）也要每帧调一次，让环境音淡出去
 func idle() -> void:
 	if scape.is_setup:
 		scape.update(get_process_delta_time(), Vector2.ZERO, 720.0, _look, "spring", false)
+	music.give_way(0.0)
+	_step_space(get_process_delta_time(), {})
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience"))
 
 
-func cue(cue_name: String, db := 0.0, pitch := 1.0) -> void:
+func cue(cue_name: String, db := 0.0, pitch := 1.0, bus := "Sfx") -> void:
 	var s := _load(cue_name)
 	if s == null:
 		return
 	var p := _pool[_pool_i]
 	_pool_i = (_pool_i + 1) % _pool.size()
+	p.bus = bus
 	p.stream = s
 	p.volume_db = float(Mix.CUE_DB.get(cue_name, -6.0)) + db
 	p.pitch_scale = pitch
 	p.play()
 
 
-## 开始做一件事（吃饭、写作业、放鸽子……）。mine=false 是对方在做，轻一点
-func act(action_id: String, mine := true, near := 1.0) -> void:
+## 开始做一件事（吃饭、写作业、放鸽子……）。mine=false 是对方在做，轻一点，从 TA 那边来。
+## again：还在做，隔一阵又响一声，再轻一点
+func act(action_id: String, mine := true, near := 1.0, again := false) -> void:
 	var cue_name := act_cue(action_id, _stage)
+	var db := -8.0 if again else 0.0
+	var pitch := randf_range(0.97, 1.03)
 	if mine:
-		cue(cue_name, -4.0)
+		cue(cue_name, db - 4.0, pitch, "Steps")
 	elif near > 0.15:
-		cue(cue_name, -10.0 + linear_to_db(near))
+		cue(cue_name, db - 10.0 + linear_to_db(near), pitch, "Theirs")
 
 
-## 一个行动在这个阶段（STAGE_FILE 的值）用哪条音效。还没有自己声音的行动借一条近的（ACT_ALIAS）。
+## 一个行动在这个阶段（STAGE_FILE 的值）用哪条音效：查 ACT_ALIAS，没写的用自己的名字。
 ## 单测按这张映射查素材（tests/unit_audio.gd），所以新加行动要么有 sfx/act_<id>.ogg，要么在这里有去处
 static func act_cue(action_id: String, stage_file: String) -> String:
 	if action_id == "duty":  # 「该干的事」：小时候是上学，长大了是上班
-		action_id = "school" if stage_file in ["child", "teen"] else "work"
+		return "act_school" if stage_file in ["child", "teen"] else "act_stamp"
 	return "act_" + str(ACT_ALIAS.get(action_id, action_id))
 
 
@@ -334,22 +407,33 @@ func grow(stage: String) -> void:
 	music.grow(s)
 
 
-## 脚步。moved：这一帧走了多远；gain 0~1：离听的人多近
+## 没有 3D 小人时的脚步：走够一步响一下。moved：这一帧走了多远；gain 0~1：离听的人多近
 func step(role: String, pos: Vector2, moved: float, mine: bool, gain := 1.0) -> void:
 	_walked[role] = float(_walked.get(role, 0.0)) + moved
 	if _walked[role] < float(STRIDE[_stage]):
 		return
 	_walked[role] = 0.0
+	footfall(role, pos, mine, gain)
+
+
+## 一只脚落地。踩的是什么看声景表的 floors（下雨踩水、下雪踩雪）；五个素材轮着挑，不连着用同一个，
+## 音高和轻重再各偏一点点。run：跑着；soft：站住时并过去的那半步
+func footfall(role: String, pos: Vector2, mine: bool, gain := 1.0, run := false, soft := false) -> void:
 	if gain < 0.08:
 		return
-	var s := _load("step_%s_%d" % ["indoor" if scape.is_indoor(pos) else "outdoor", randi() % 4])
+	var i := randi() % (STEP_TAKES - 1)
+	if i >= int(_last_step.get(role, STEP_TAKES)):
+		i += 1
+	_last_step[role] = i
+	var s := _load("step_%s_%d" % [scape.floor_at(pos, _weather), i])
 	if s == null:
 		return
 	var p := _steps[_step_i]
 	_step_i = (_step_i + 1) % _steps.size()
+	p.bus = "Steps" if mine else "Theirs"
 	p.stream = s
-	p.volume_db = (-9.0 if mine else -13.0) + linear_to_db(gain)
-	p.pitch_scale = float(STEP_PITCH[_stage]) * randf_range(0.93, 1.07)
+	p.volume_db = (-9.0 if mine else -13.0) + linear_to_db(gain) + (2.5 if run else 0.0) - (7.0 if soft else 0.0) + randf_range(-1.2, 1.2)
+	p.pitch_scale = float(STEP_PITCH[_stage]) * randf_range(0.94, 1.06) * (1.04 if run else 1.0)
 	p.play()
 
 

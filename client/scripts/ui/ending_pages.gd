@@ -13,6 +13,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const LifeReplay := preload("res://scripts/ui/life_replay.gd")
 const LifeSummary := preload("res://scripts/ui/life_summary.gd")
+const KeepWall := preload("res://scripts/duet/keep_wall.gd")
 const SecretCard := preload("res://scripts/ui/secret_card.gd")
 
 var m: Node  ## main.gd
@@ -25,7 +26,7 @@ func _init(main: Node) -> void:
 
 ## 一生走完：先看长卷，再翻到「一生」那一页。已经翻过去了就留在那页（再来一世的票变了会重画它）
 func show_ending() -> void:
-	if m._page_id == "scroll":
+	if m._page_id in ["scroll", "keeps"]:
 		return
 	if m._page_id == "ending" or not _has_scroll():
 		show_ending_page()
@@ -76,9 +77,54 @@ func _show_scroll(replay := false) -> void:
 	for b in bar.get_children():
 		if b is Button:
 			b.autowrap_mode = TextServer.AUTOWRAP_OFF  # 「存成一张图」折成两行就比旁边的高一头
-	m._primary(bar, "往下看", show_ending_page)
+	m._primary(bar, "往下看", show_keeps)
 	if replay:
 		_play_scroll(view)
+
+
+## 各自留下的那几天（duet/keep_wall.gd，docs/KEEP.md）：先补最后这一章，再一张一张翻开。一天也没摆出来过的（很旧的存档）直接往下
+func show_keeps() -> void:
+	m._leave_world()
+	m.keeps.on_life(m.life)
+	if m.keeps.list.is_empty():
+		show_ending_page()
+		return
+	m._show_screen("keeps", false)
+	var wall := KeepWall.new(str(m.my_role), str(m.names.get(m._other(), "TA")))
+	wall.titles = m.guide.chapters().map(func(c: Dictionary) -> String: return str(c.get("title", "")))
+	wall.photo = func(d: Dictionary) -> Variant: return m.keeps.photos([d])[0]
+	wall.art = m.keeps.chapter_art
+	wall.cue.connect(func(cue_name: String, db: float) -> void: m.juice.cue(cue_name, db))
+	wall.fill.connect(func(ch: int) -> void: m.keeps.ask(ch))
+	m.screen.add_child(wall)
+	var bar := KeepsBar.new()
+	bar.wall = wall
+	m.screen.add_child(bar)
+	var go: Button = m._primary(bar, "往下看", show_ending_page)
+	go.size_flags_horizontal = Control.SIZE_SHRINK_END
+	go.autowrap_mode = TextServer.AUTOWRAP_OFF
+	m.keeps.on_wall(wall)
+
+
+## 墙底下那一行：翻完了才说那句话
+class KeepsBar extends HBoxContainer:
+	var wall: KeepWall
+	var _say: Label
+
+	func _ready() -> void:
+		var sides := Kit.safe_sides(self)
+		set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		offset_left = sides.x + 74.0
+		offset_right = -sides.y - 74.0
+		offset_top = -118.0
+		offset_bottom = -24.0
+		_say = Kit.label(self, "", P.FS_BODY, P.INK)
+		_say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_say.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		move_child(_say, 0)
+
+	func _process(_delta: float) -> void:
+		_say.text = wall.words() if wall.done() else ""
 
 
 ## 一生回放：盖在长卷页上面放。放完了被点掉、或者中途跳过，下面那张纸停在回放说的地方

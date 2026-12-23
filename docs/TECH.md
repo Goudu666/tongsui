@@ -60,7 +60,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 ### 规则只写一份（服务器为准）
 
-`server/src/` 里只有六个壳文件碰 Nakama（`nkruntime`）：`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room_knock.ts`、`room.ts`（2026-12-20 从一千一百多行的 `main.ts` 拆出来，只搬家没改逻辑）。
+`server/src/` 里只有七个壳文件碰 Nakama（`nkruntime`）：`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room_knock.ts`、`room_keep.ts`、`room.ts`（2026-12-20 从一千一百多行的 `main.ts` 拆出来，只搬家没改逻辑）。
 其余文件都是纯函数规则，不依赖 Nakama，Node 里可以直接单测。Nakama 的 JS 运行时不支持 ES Module，
 所以所有文件都是全局脚本，由 `tsc` 按 `outFile` 拼成一个 `build/index.js`（类型都在 `types.ts`）。
 
@@ -72,6 +72,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `room_view.ts` | 壳：房间往外发的。`snapshot`、`worldView`、`worldDelta`、谁在线、`sendSince` | 本文「房间协议」 |
 | `room.ts` | 壳：七个房间回调、收消息（`roomHandle`）、每一跳（`lifelineLoop`）、街上打招呼（`emoteSend`）、存档、出错回滚（`faultClose`） | 本文 |
 | `room_knock.ts` | 壳：敲三下在房间里的那一半，一下一下转给对门、电脑那一位怎么应 | [KNOCK.md](KNOCK.md) |
+| `room_keep.ts` | 壳：留一天在房间里的那一半，变了就把各人看得见的那一份发给各人、电脑那一位什么时候留 | [KEEP.md](KEEP.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
@@ -81,6 +82,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `knock.ts` | 敲三下：定暗号、像不像、平时敲、最后一回 | [KNOCK.md](KNOCK.md) |
+| `keep.ts` | 留一天：章末摆哪几天、各留一天、是不是同一天、谁看得见什么 | [KEEP.md](KEEP.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
@@ -92,7 +94,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 - 客户端不做任何结算，只负责画、走、发指令。自己的角色走动由客户端预测，服务器限速后广播；对方的角色按广播插值。
 - 唯一在客户端重复的规则是「回合 → 年龄标签」（`client/scripts/ui/life_time.gd`，只用于显示）。
 - 两端各抄一份的常量（消息号、协议版本、年龄阶段表、走动限速）由 `server/test/arch.test.mjs` 逐项比对。
-- 边界有测试守着（`server/test/boundary.test.mjs`）：只有五个壳文件出现 `nkruntime`；`Math.random` 和 `Date` 只在 `store.ts`、`rpc.ts`、`room.ts`、`pal.ts`；没有 `import` / `export`；`main.ts` 不超过 250 行。
+- 边界有测试守着（`server/test/boundary.test.mjs`）：只有七个壳文件出现 `nkruntime`；`Math.random` 和 `Date` 只在 `store.ts`、`rpc.ts`、`room.ts`、`pal.ts`；没有 `import` / `export`；`main.ts` 不超过 250 行。
 
 ## 房间协议
 
@@ -137,6 +139,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 | 37 KNOCK | 双向 | 敲三下（`knock.ts`，设计见 docs/KNOCK.md）。c→s `{i, o}` 第几下、离头一下多少毫秒，`{ready: true}`；s→c `{role, i, o}` 只给对门，`{role, done: true, what, gaps, …}` 两边都给。没有抬协议：`WORLD.knock` 和快照的 `life.knock` 在才发 |
+| 41 KEEP | 双向 | 留一天（`keep.ts`，设计见 docs/KEEP.md）。c→s `{ch, turn}` 这一章留这天，留下不改；s→c `{list}` 各人看得见的那一份（`KeepView`），谁留了就重发一回。快照的 `life.keep` 有才发，没有抬协议 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。

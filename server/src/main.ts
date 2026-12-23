@@ -84,9 +84,10 @@ var OP = {
   KNOCK: 37, // c→s { i: 0|1|2, o } 敲一下（i 第几下，o 离头一下多少毫秒）或 { ready: true } 蹲下来等着定暗号；s→c { role, i, o } 那一下马上转给对门，{ role, done: true, what, gaps, … } 三下敲完了算什么（knock.ts 的 KnockOut）。没有抬协议：快照的 life.knock 有才发，旧安装包不认这个号，听不见而已
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
+  KEEP: 41, // c→s { ch, turn } 这一章留这天，留下不改；s→c { list } 各人看得见的那一份（keep.ts 的 KeepView，TA 留的哪天走完了才有），谁留了就重发一回。没有抬协议：快照的 life.keep 有才发，旧安装包不认这个号，看不见而已
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.KNOCK, OP.FOCUS];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.KNOCK, OP.FOCUS, OP.KEEP];
 
 interface LifelineRecord {
   id: string;

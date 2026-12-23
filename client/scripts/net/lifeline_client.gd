@@ -34,6 +34,7 @@ signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
+signal keep_changed(data: Dictionary)  ## 留一天：章末摆出来了几天、谁留过了
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
 
 const Config := preload("res://scripts/net/config.gd")
@@ -802,6 +803,11 @@ func knock_ready() -> void:
 	_send(Op.KNOCK, {"ready": true})
 
 
+## 留一天（服务器 keep.ts）：第几章，留的是第几个日子
+func keep_day(ch: int, turn: int) -> void:
+	_send(Op.KEEP, {"ch": ch, "turn": turn})
+
+
 ## 住户本：读这条人生线上走完的某一世（服务器挑过的那几样）。
 ## 读不到就发 null，不弹错：老服务器没有这个接口，界面照着快照里的小传画就行
 func fetch_past(life_no: int) -> void:
@@ -897,5 +903,7 @@ func _on_message(op: int, text: String) -> void:
 		tandem_beat.emit(data)
 	elif op == Op.KNOCK:
 		knock_heard.emit(data)
+	elif op == Op.KEEP:
+		keep_changed.emit(data)
 	elif op == Op.ERROR:
 		failed.emit(str(data.get("message", "")))

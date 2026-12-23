@@ -69,7 +69,7 @@ func on_event_started(data: Dictionary) -> void:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
 	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
-	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")):
+	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")) or m.keeps.busy():
 		m._held_event = data
 		return
 	# 重场戏先演几句，演完再回到这儿摆卡（ui/drama_ui.gd）

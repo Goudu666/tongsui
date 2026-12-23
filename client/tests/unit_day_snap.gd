@@ -130,11 +130,20 @@ func _initialize() -> void:
 	for it in [[1, 3], [2, 1], [3, 2], [9, 2], [10, 2]]:
 		album.keep(life, img.duplicate(), 1, it[0], it[1], "%d 岁" % it[0])
 	var turns: Array = album.list(life).map(func(p: Dictionary) -> int: return int(p.turn))
+	check(turns.size() == 5, "正过着的这一章先都留着，章末要摆出来挑：%s" % str(turns))
+	album.held = {9: false, 2: true}
+	album.keep(life, img.duplicate(), 2, 12, 1, "")
+	turns = album.list(life).filter(func(p: Dictionary) -> bool: return int(p.ch) == 1).map(func(p: Dictionary) -> int: return int(p.turn))
+	check(turns.size() == 3 and 2 in turns and 9 in turns, "摆出来过的那几天不丢：%s" % str(turns))
+	album.held = {}
+	album.keep(life, img.duplicate(), 1, 1, 3, "")
+	album.keep(life, img.duplicate(), 1, 3, 2, "")
+	turns = album.list(life).filter(func(p: Dictionary) -> bool: return int(p.ch) == 1).map(func(p: Dictionary) -> int: return int(p.turn))
 	turns.sort()
-	check(turns.size() == 3 and 1 in turns and not 2 in turns and 3 in turns, "一章留三张，站着的那张先丢：%s" % str(turns))
+	check(turns.size() == 3 and 1 in turns and not 2 in turns and 3 in turns, "过完的一章留三张，站着的那张先丢：%s" % str(turns))
 	album.keep(life, img.duplicate(), 1, 1, 3, "再来一回")
-	check(album.list(life).size() == 3, "同一天再来一回：换掉，不多出一张")
-	check(DirAccess.get_files_at(album.dir(life)).size() == 4, "丢掉的那几张文件也删了")
+	check(album.list(life).size() == 4, "同一天再来一回：换掉，不多出一张")
+	check(DirAccess.get_files_at(album.dir(life)).size() == 5, "丢掉的那几张文件也删了")
 	check(album.texture(life, album.list(life)[0]) != null, "读得回来")
 	# 整屏的相册：有相片的章才有一页；一开就翻在最近那一页，翻过头停住，合上就没了
 	album.keep(life, img.duplicate(), 3, 45, 2, "15 岁")
@@ -142,7 +151,7 @@ func _initialize() -> void:
 	var page := AlbumPage.new(life, content)
 	root.add_child(page)
 	await process_frame
-	check(page.pages.size() == 2 and page.at == 1, "两章有相片就是两页，先翻在最近的：%d / %d" % [page.at, page.pages.size()])
+	check(page.pages.size() == 3 and page.at == 2, "三章有相片就是三页，先翻在最近的：%d / %d" % [page.at, page.pages.size()])
 	check(page.pages[0].photos.size() == 3 and page._next.disabled, "一章的相片都在一页上；最后一页不能再往下翻")
 	page.show_page(0)
 	page.show_page(-1)

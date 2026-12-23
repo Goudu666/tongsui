@@ -104,6 +104,11 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var sk := _dict(e.get("skill"))
 				if str(sk.get("role", "")) in ROLES:
 					homes.append({"turn": turn, "role": str(sk.role), "name": str(sk.get("name", ""))})
+			"habit":
+				# 养成了一个习惯（content/habits.yaml）：也掐一道。养满十年、三十年的不掐
+				var hb := _dict(e.get("habit"))
+				if str(hb.get("role", "")) in ROLES and int(hb.get("lv", 0)) == 0:
+					homes.append({"turn": turn, "role": str(hb.role), "name": str(hb.get("name", ""))})
 			"wish":
 				# 了了一桩心愿（服务器 wish.ts）：和学到手一样本事一样，在纸的下沿掐一道
 				var wi := _dict(e.get("wish"))

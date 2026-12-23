@@ -200,9 +200,10 @@ function skillStep(s: LifeState, c: Content, role: Role, act: Action, times: num
   if (!(had > 0) && !act.learnFree) {
     if (p.money < sk.fee) return null; // 整段押上以后钱花到别处去了：这一回白坐，没报上名
     p.money = Math.round((p.money - sk.fee) * 10) / 10;
+    habitThrift(c, p, sk.fee);
   }
   if (!p.learn) p.learn = {};
-  var n = Math.round((had + times) * 100) / 100;
+  var n = Math.round((had + times * (habitVal(c, p, "learn") || 1)) * 100) / 100; // 上手快（habit.ts）
   if (n < sk.times - 1e-6) {
     p.learn[sk.id] = n;
     return { tp: [Math.floor(n * 10) / 10, sk.times, sk.learn] };

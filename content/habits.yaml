@@ -1,0 +1,92 @@
+# 习惯：三项各有三道坎，过一道，从三个习惯里挑一个，跟一辈子（规则在 server/src/habit.ts，设计说明见 docs/HABIT.md）。
+#
+# 属性长了几分，日子得跟着变样：过一道坎不只是数大了一截，是这个人从此多了一样看得见的本领。
+# 挑哪个没有对错，挑的是活法：一个人苦练、两个人搭伴、什么都试、精力管够、会过日子，各是各的路子。
+# 养得越久越灵：满 years[0] 年、满 years[1] 年各长一档（v 的第二、第三个数）。成年以后属性长不动了，长的是这个。
+#
+#   tiers    三道坎：need 是属性到多少（十分制，界面上 ×10），age 是最早几岁（小时候先学会走路再说），name 是过了这道坎的人什么样（≤ 3 字）
+#   years    养满几年长第一档、第二档
+#   cap      几个习惯叠在同一回做事上，成长最多多几成（0.8 = 八成）。不封顶的话全押一项的人能滚雪球
+#
+#   list     每项每道坎正好三个
+#     id     小写字母。挑了以后身上带 hb_<id> 这个标记，事件、行动、小结都能认
+#     name   名字（≤ 6 字）
+#     fx     改哪条规矩（habit.ts 认的几种，新的要先写代码）
+#     v      刚养成 / 十年 / 三十年 各是多少
+#     unit   给人看的时候怎么写数：pct 0.2 → 20%；num 照写；min 省下来的份数，也写成百分比
+#     do     一句话说清楚有什么用，{v} 是上面那个数（≤ 22 字）。只说规矩，不抒情
+#     on     养成那天长卷上的一句；ten / thirty 是满十年、三十年的一句（≤ 24 字）。说事不说情（docs/tianjin_style.md），不写他 / 她、不写年份
+
+tiers:
+  - { need: 6.0, age: 7,  name: { body: 结实,   mind: 开窍,   charm: 大方 } }
+  - { need: 7.5, age: 12, name: { body: 有劲,   mind: 明白,   charm: 讨喜 } }
+  - { need: 8.8, age: 18, name: { body: 铁打的, mind: 通透,   charm: 有人缘 } }
+years: [10, 30]
+cap: 0.8
+
+list:
+  # ---------- 体魄 60：先有个好底子 ----------
+  - { id: legs, stat: body, tier: 1, name: 腿脚快, fx: walk, v: [0.2, 0.3, 0.4], unit: pct, do: "走路快 {v}",
+      on: 下楼从来是两级两级地下。, ten: 同行的人总在后头喊，慢点儿走。, thirty: 头发白了，走路还是带风。 }
+  - { id: sleep, stat: body, tier: 1, name: 睡得香, fx: wake, v: [80, 90, 100], unit: num, do: "前一天再累，早上精力也有 {v}",
+      on: 沾枕头就着，打雷也叫不醒。, ten: 多累的一天，睡一觉就过去了。, thirty: 都说上了岁数觉少，这条不灵。 }
+  - { id: busy, stat: body, tier: 1, name: 闲不住, fx: free, v: [0.25, 0.35, 0.45], unit: pct, do: "不上学不上班的日子，做事多长 {v}",
+      on: 放了假也不赖床，一早就在外头转。, ten: 歇着反倒浑身不自在。, thirty: 谁家有事，头一个到的还是这个人。 }
+  # ---------- 体魄 75：力气往哪儿使 ----------
+  - { id: dawn, stat: body, tier: 2, name: 起得早, fx: dawn, v: [0.5, 0.65, 0.8], unit: pct, do: "早上那一段，做事多长 {v}",
+      on: 天没亮，外头先响起的是这双脚。, ten: 早点铺一开门，头一个客人总是同一个。, thirty: 闹钟早就不用上了。 }
+  - { id: grit, stat: body, tier: 2, name: 扛得住, fx: grit, v: [0.8, 0.9, 1.0], unit: pct, do: "累着做事，也有平时的 {v}",
+      on: 眼皮打架了，手里的活还没放下。, ten: 熬过的夜，都长在身上了。, thirty: 这点累，早就算不上累。 }
+  - { id: streak, stat: body, tier: 2, name: 一口气, fx: streak, v: [0.35, 0.5, 0.6], unit: pct, do: "一件事接着做，第二回起多长 {v}",
+      on: 一上手就不抬头，叫三声才答应。, ten: 一件事没做完，饭都不想吃。, thirty: 一辈子就会这一招：接着干。 }
+  # ---------- 体魄 88：力气使不完的人 ----------
+  - { id: stroll, stat: body, tier: 3, name: 饭后走走, fx: age, v: [0.3, 0.45, 0.6], unit: pct, do: "上了岁数，体魄少掉 {v}",
+      on: 吃完饭下楼，沿着河走到路灯亮。, ten: 那条路上有几棵树，心里有数。, thirty: 体检的大夫问，平时都练什么。 }
+  - { id: go, stat: body, tier: 3, name: 说走就走, fx: ride, v: [0.4, 0.6, 0.8], unit: pct, do: "过桥坐车，路上的时间省 {v}",
+      on: 鞋就摆在门口，一抬脚就出去了。, ten: 桥上哪个钟点堵，闭着眼都知道。, thirty: 一个布兜，去哪儿都够了。 }
+  - { id: tough, stat: body, tier: 3, name: 使不完的劲, fx: stamina, v: [0.2, 0.3, 0.4], unit: pct, do: "做什么事，精力少费 {v}",
+      on: 一天下来，还能再扛两袋米上楼。, ten: 年轻人都歇了，这边还没歇。, thirty: 要搬东西，还是有人先喊这个名字。 }
+
+  # ---------- 心智 60：怎么学 ----------
+  - { id: sit, stat: mind, tier: 1, name: 坐得住, fx: steady, v: [0.9, 1.0, 1.1], unit: pct, do: "心情再差，做事也有 {v} 的劲头",
+      on: 窗户外头放炮，笔也没停。, ten: 心里有事，就先把手上的做完。, thirty: 天大的事，也先坐下来。 }
+  - { id: ask, stat: mind, tier: 1, name: 爱问人, fx: together, v: [0.15, 0.2, 0.3], unit: pct, do: "搭伴做事，再多长 {v}",
+      on: 不懂就问，一道题能追到楼下。, ten: 问过的人，后来都成了熟人。, thirty: 跟小辈请教，也不觉得难为情。 }
+  - { id: fresh, stat: mind, tier: 1, name: 什么都想试, fx: fresh, v: [0.35, 0.5, 0.6], unit: pct, do: "今天头一回做的事，多长 {v}",
+      on: 没见过的，都想上手摸一摸。, ten: 家里总有一样刚学到一半的东西。, thirty: 有新鲜事，还是头一个凑上去。 }
+  # ---------- 心智 75：学来干什么 ----------
+  - { id: calm, stat: mind, tier: 2, name: 临场不慌, fx: calm, v: [0.4, 0.55, 0.7], unit: pct, do: "关口上手气差，少丢 {v}",
+      on: 铃响之前，先把笔摆好。, ten: 越到要紧的时候，说话越慢。, thirty: 别人慌的时候，都往这边看。 }
+  - { id: link, stat: mind, tier: 2, name: 触类旁通, fx: spill, v: [0.25, 0.3, 0.4], unit: pct, do: "长心智时，最弱那项跟着长 {v}",
+      on: 算盘珠子和跳皮筋，琢磨琢磨是一个理。, ten: 隔着行，也能听出门道。, thirty: 什么事到手里，转两圈就通了。 }
+  - { id: quick, stat: mind, tier: 2, name: 上手快, fx: learn, v: [1.5, 1.75, 2], unit: num, do: "上课学本事，一回顶 {v} 回",
+      on: 别人还在看说明书，这边已经装好了。, ten: 师傅只演一遍，就够了。, thirty: 新东西换了一茬又一茬，样样都会使。 }
+  # ---------- 心智 88：把日子过明白 ----------
+  - { id: ledger, stat: mind, tier: 3, name: 记账, fx: thrift, v: [0.15, 0.2, 0.25], unit: pct, do: "平日里花的钱，省回 {v}",
+      on: 月底坐在灯底下，一笔一笔对。, ten: 一抽屉的小本子，哪年买的锅都查得着。, thirty: 账本摞起来，比字典还厚。 }
+  - { id: late, stat: mind, tier: 3, name: 学到老, fx: late, v: [0.3, 0.45, 0.6], unit: pct, do: "三十岁以后，做事多长 {v}",
+      on: 睡前总要翻几页，灯关得比谁都晚。, ten: 书架添了一层，又添了一层。, thirty: 老花镜换了三副，书没停过。 }
+  - { id: sure, stat: mind, tier: 3, name: 心里有数, fx: check, v: [0.08, 0.12, 0.16], unit: pct, do: "要看本事的事，把握多 {v}",
+      on: 开口之前，先在心里过一遍。, ten: 拿不准的事，从来不拍胸脯。, thirty: 一桩事成不成，看一眼就知道八九分。 }
+
+  # ---------- 魅力 60：怎么跟人处 ----------
+  - { id: letgo, stat: charm, tier: 1, name: 不记仇, fx: forget, v: [8, 12, 16], unit: num, do: "睡一觉，心情多回 {v}",
+      on: 晚上还在怄气，早上就忘了为什么。, ten: 吵过架的人，后来还一块儿吃饭。, thirty: 不高兴的事，都记不到第二天。 }
+  - { id: sweet, stat: charm, tier: 1, name: 嘴甜, fx: tie, v: [1.5, 1.75, 2], unit: num, do: "攒门路，一回顶 {v} 回",
+      on: 一进院，挨家挨户叫过去。, ten: 办事的窗口，也有人冲这边点头。, thirty: 街上谁家的孩子，都跟着叫得甜。 }
+  - { id: laugh, stat: charm, tier: 1, name: 有说有笑, fx: warm, v: [0.2, 0.3, 0.4], unit: pct, do: "搭伴时，心情和亲近多加 {v}",
+      on: 两个人一凑，老远就听见笑。, ten: 有这个人在，饭桌上不冷场。, thirty: 说过一百遍的笑话，还是有人笑。 }
+  # ---------- 魅力 75：人情往来 ----------
+  - { id: miss, stat: charm, tier: 2, name: 惦记人, fx: keep, v: [0.35, 0.5, 0.65], unit: pct, do: "见不着面的日子，亲近少淡 {v}",
+      on: 看见好吃的，先想着给谁留一份。, ten: 走到哪儿，都记得寄点东西回来。, thirty: 电话本上的号码，一个也没划掉。 }
+  - { id: copy, stat: charm, tier: 2, name: 取长补短, fx: lead, v: [0.5, 0.75, 1.0], unit: pct, do: "搭伴时，TA 强的那项多沾 {v} 的光",
+      on: 看见别人做得好，就站在旁边多看一会儿。, ten: 身上有好几个人的影子。, thirty: 说起本事，先说是跟谁学的。 }
+  - { id: earn, stat: charm, tier: 2, name: 会办事, fx: wage, v: [0.05, 0.08, 0.1], unit: pct, do: "上班的工钱多 {v}",
+      on: 话说到点子上，事也办到点子上。, ten: 领导换了几任，都留着这个人。, thirty: 老主顾搬了家，还绕远来找。 }
+  # ---------- 魅力 88：身边的人跟着好 ----------
+  - { id: guide, stat: charm, tier: 3, name: 带得动人, fx: mentor, v: [0.2, 0.25, 0.35], unit: pct, do: "搭伴做事，TA 再多长 {v}",
+      on: 说一声走，后头就跟上好几个人。, ten: 带过的人，也开始带人了。, thirty: 名字没人喊了，都喊一声师傅。 }
+  - { id: easy, stat: charm, tier: 3, name: 心宽, fx: easy, v: [0.4, 0.6, 0.8], unit: pct, do: "做烦心的事，心情少掉 {v}",
+      on: 天塌下来，先把面煮上。, ten: 急事到了这儿，都变得不急了。, thirty: 多难的坎，说起来都像笑话。 }
+  - { id: hand, stat: charm, tier: 3, name: 拉人一把, fx: pull, v: [2, 3, 4], unit: num, do: "关口上，能多拉 TA {v} 分",
+      on: 自己上了岸，先回头伸手。, ten: 好几个孩子的书，都是这边给的。, thirty: 受过帮衬的人，逢年过节都来坐坐。 }

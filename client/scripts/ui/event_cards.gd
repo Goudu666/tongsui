@@ -371,6 +371,8 @@ func show_result(e: Dictionary) -> void:
 			show_wish(e)
 		"promise":
 			m.promises.show_entry(e)
+		"habit":
+			m.habits.show_entry(e)
 		"mirror":
 			show_mirror_result(e)
 		"milestone":

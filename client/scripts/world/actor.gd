@@ -20,6 +20,7 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
+var walk_k := 1.0          ## 走路快几成：「腿脚快」这个习惯（ui/habit_ui.gd 给，1.4 封顶，在服务器的限速以内）
 const RESUME_MAX := 3      ## 站住以后被服务器往回截，最多重新朝终点走几回
 const CELL := Vector2(200, 220)
 const FOOT := Vector2(100, 206)
@@ -268,7 +269,7 @@ func nudge(step: Vector2) -> void:
 ## 本地角色沿路径走 delta 秒（_process 每帧调；单测直接调）
 func advance(delta: float) -> void:
 	var busy := action_label != "" or asleep
-	var budget := WALK_SPEED * delta
+	var budget := WALK_SPEED * walk_k * delta
 	while not busy and budget > 0.0 and not _path.is_empty():
 		var to := _path[0] - position
 		if to.length() <= budget:

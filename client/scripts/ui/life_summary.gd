@@ -146,6 +146,7 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 			"stats": _stats(life, p, r),
 			"money": _round_or_null(p.get("money")),
 			"skills": skills_of(life, r),
+			"habits": habits_of(life, r),
 			"wishes": Wish.summary_text(Wish.summary(p.get("wishes"), _dict(content.get("wishes")).get("list"))),
 			"wish_note": Wish.summary_note(Wish.summary(p.get("wishes"), _dict(content.get("wishes")).get("list"))),
 		}
@@ -272,6 +273,18 @@ static func skills_of(life: Dictionary, r: String) -> Array:
 		var nm := str(sk.get("name", ""))
 		if str(sk.get("role", "")) == r and nm != "" and not out.has(nm):
 			out.append(nm)
+	return out
+
+
+## 这个人养成的习惯（日志里 kind "habit"、头一档的那几条，content/habits.yaml），按养成的先后
+static func habits_of(life: Dictionary, r: String) -> Array:
+	var out: Array = []
+	for e in _list(life.get("log")):
+		if not e is Dictionary or str(e.get("kind", "")) != "habit":
+			continue
+		var hb := _dict(e.get("habit"))
+		if str(hb.get("role", "")) == r and int(hb.get("lv", 0)) == 0 and str(hb.get("name", "")) != "":
+			out.append(str(hb.name))
 	return out
 
 
@@ -848,6 +861,8 @@ func _card_h(person: Dictionary, text_n: int) -> float:
 		h += stops.size() * ROW + 14.0
 	if not _list(person.get("skills")).is_empty():
 		h += SKILL_H
+	if not _list(person.get("habits")).is_empty():
+		h += SKILL_H
 	if str(person.get("wishes", "")) != "":
 		h += SKILL_H + (WISH_NOTE_H if str(person.get("wish_note", "")) != "" else 0.0)
 	if not _dict(person.stats).is_empty() or person.money != null:
@@ -1082,6 +1097,12 @@ func _draw_person(r: String, rect: Rect2) -> void:
 	if not learned.is_empty():
 		var lw0 := _t(Vector2(x, y + 28.0), "学到手的", P.FS_CAPTION, P.INK_SOFT)
 		_fit(Vector2(x + lw0 + 16.0, y + 28.0), " · ".join(learned), P.FS_CAPTION, P.INK, w - lw0 - 16.0)
+		y += SKILL_H
+	# 养成的习惯：也是一行
+	var formed: Array = _list(p.get("habits"))
+	if not formed.is_empty():
+		var hw0 := _t(Vector2(x, y + 28.0), "习惯", P.FS_CAPTION, P.INK_SOFT)
+		_fit(Vector2(x + hw0 + 16.0, y + 28.0), " · ".join(formed), P.FS_CAPTION, P.INK, w - hw0 - 16.0)
 		y += SKILL_H
 	# 心愿（服务器 wish.ts）：几桩了了几桩；底下一行是没了的那一桩（「那盘棋，到了也没下完」）
 	var wished := str(p.get("wishes", ""))

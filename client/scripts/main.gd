@@ -12,6 +12,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -64,6 +65,7 @@ var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
 var action_title: Label    ## 行动按钮上的大字：做什么
@@ -281,13 +283,15 @@ func _build_layers() -> void:
 	snaps = DaySnap.new(self)
 	add_child(snaps)
 	hud.add_child(promises)
+	habits = HabitUi.new(self)
+	hud.add_child(habits)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
 	hud.add_child(goal_panel)
 	stat_strip = StatStrip.new()
 	stat_strip.visible = false
-	stat_strip.pressed.connect(info.show_growth)
+	stat_strip.pressed.connect(habits.show_page)
 	hud.add_child(stat_strip)
 	# 行动按钮：右下角，右手拇指够得着。两行字自己摆（按钮本身不带字）
 	action_btn = Button.new()
@@ -1212,6 +1216,7 @@ func _leave_world() -> void:
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
+	habits.reset()
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
@@ -1342,6 +1347,7 @@ func _refresh_hud() -> void:
 	stat_strip.stats = my_stats
 	stat_strip.fine = _dict(_dict(last_world.get("fine")).get(my_role))
 	stat_strip.color = P.role_color(my_role)
+	stat_strip.set_habits(content, _dict(_dict(last_world.get("habits")).get(my_role)))
 	stat_strip.visible = not my_stats.is_empty() and hud.visible
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	world.bond_close = float(hud.bond.get("close", 0.0))
@@ -1507,6 +1513,7 @@ func _on_world_state(data: Dictionary) -> void:
 	juice.on_world(data)
 	tandem.on_world(data)
 	promises.on_world(data)
+	habits.on_world(data)
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)
@@ -1665,6 +1672,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "promise":
 			# 拉钩（服务器 promise.ts）：拉上了、兑上了、没兑上，两个人看的是同一张卡
 			promises.on_entry(e)
+		elif kind == "habit":
+			habits.on_entry(e)
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
@@ -1704,6 +1713,7 @@ func _on_log_entries(data: Dictionary) -> void:
 			# 今天的时间花在哪、长了多少、朝下一道关挪了几分、照这样还要几个日子（day_card.gd）
 			DayCard.build(page, e, my_role, _other(), names, side, head if photo != null else null)
 			day_card = page
+			habits.day_block(page)
 			# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
 			var soon := info.skills_soon(1)
 			if not soon.is_empty():

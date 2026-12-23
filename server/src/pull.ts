@@ -132,7 +132,7 @@ function pullOffer(s: LifeState, c: Content, ev: LifeEvent, pe: PendingEvent, ro
       return { by: other, gap: cgap, unit: "块", reach: creach, pay: true };
     }
     if (gap <= 0 || myCost > me.money) return null; // 分和钱都差的，一把拉不过来
-    var reach = pullReachPoints(c, s.bond.sync);
+    var reach = pullReachPoints(c, s.bond.sync) + habitVal(c, them, "pull"); // 拉人一把（habit.ts）
     if (gap > reach || spare < gap) return null;
     return { by: other, gap: gap, unit: "分", reach: reach };
   }

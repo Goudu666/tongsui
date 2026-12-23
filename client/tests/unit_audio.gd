@@ -7,6 +7,8 @@ extends SceneTree
 ##   - 地点权重：站在里面是 1，走远了归 0
 ##   - 配乐播放器：一段放完会歇，换阶段不报错；时段 / 天气的混音往对的方向走；A / B 曲轮着放；
 ##     高光压低配乐、rise 被 pass 淡掉、top 从 pass 接上；长大时这一段收掉、放完从新阶段开始
+##   - 新歌（song_book.gd）：歌单里的文件都在、分轨等长、段落在曲子里；没有的年纪退回老的；
+##     入夜撤鼓换 night；过线和长大以后从副歌头上进来；菜单里换一下马上换过来；rich 硬切投胎的曲子、放完再回来
 ##   - 导演：揭晓一回只起一回 rise；观察者：揭晓接管了就不再叠「关口」乐句，阶段往后走才算长大
 ##   - 观察者依赖的主场景属性、联机信号、按钮字样都还在
 ## 跑法：godot --headless --path client -s res://tests/unit_audio.gd
@@ -14,6 +16,7 @@ extends SceneTree
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Director := preload("res://scripts/audio/audio_director.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 const Observer := preload("res://scripts/audio/main_observer.gd")
 
 var _failures := 0
@@ -221,6 +224,8 @@ func _run() -> void:
 	_check_observer()
 	_check_feet()
 	_check_give_way(manifest)
+	_check_song_list()
+	_check_songs(manifest)
 
 	print("%s unit_audio.gd：%d 个声音文件、声景表、配乐播放器" % ["✓" if _failures == 0 else "✗", count])
 	quit(1 if _failures > 0 else 0)
@@ -405,6 +410,143 @@ func _check_grow(manifest: Dictionary) -> void:
 	m._process(0.5)
 	_ok(not m.highlight_playing() and m._hl.all(func(h): return not h.busy() or h.to <= MusicPlayer.SILENT + 1.0), "离开河畔里，高光跟着收掉")
 	m.queue_free()
+
+
+## 歌单和文件对得上（还没有新歌的时候是空的，也算过）
+func _check_song_list() -> void:
+	SongBook.load_list()
+	for id in SongBook.list:
+		var s: Dictionary = SongBook.list[id]
+		var files: Array = s.stems.map(func(k): return "%s_%s" % [id, k]) if not s.stems.is_empty() else [id]
+		for k in s.stems:
+			_ok(k in MusicPlayer.SONG_STEMS, "新歌 %s 的分轨叫 %s，播放器不认得" % [id, k])
+		for f in files:
+			var a: Variant = load("%s%s.ogg" % [SongBook.DIR, f])
+			_ok(a is AudioStream and absf(a.get_length() - float(s.seconds)) < 0.0005, "新歌 %s 缺了，或者长度和歌单对不上" % f)
+		if id in Director.STAGE_FILE.values():
+			_ok(SongBook.section_at(s, "chorus") > 0.0, "新歌 %s 没写副歌从哪儿起" % id)
+	for f in SongBook.shorts:
+		_ok(load("%s%s.ogg" % [SongBook.DIR, f]) is AudioStream, "新歌里短的 %s 缺了" % f)
+
+
+## 新歌怎么放。拿老素材冒充一首（塞进播放器的缓存里），不管新歌写没写好都能测
+func _check_songs(manifest: Dictionary) -> void:
+	var keep := [SongBook.list, SongBook.shorts, SongBook.on]
+	var seconds := float(manifest.stages.young.seconds)
+	SongBook.on = true
+	SongBook.shorts = {}
+	SongBook.list = {"young": {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base", "qing", "mei", "night"],
+		"sections": [{"name": "intro", "bar": 0}, {"name": "chorus", "bar": 8}]}}
+	var m := MusicPlayer.new()
+	m.manifest = manifest
+	root.add_child(m)
+	for k in SongBook.list.young.stems:
+		m._cache["songs/young_" + k] = m._load("young_" + ("bed" if k in ["drums", "base", "night"] else k), true)
+	m.set_mode("life")
+	m.set_stage("child")
+	_ok(m._song.is_empty() and "bed" in m._names, "童年还没有新歌：放老的那套")
+	m.set_stage("young")
+	_ok(not m._song.is_empty() and "drums" in m._names and not "bed" in m._names, "青年有新歌：放新的")
+	m.set_mix("qing", 1.0, true, 40.0, 600.0)
+	_ok(m._target.drums > -3.0 and m._target.night < -20.0, "白天鼓在、night 不响：%.1f / %.1f" % [m._target.drums, m._target.night])
+	m.set_mix("qing", 1.0, true, 40.0, 1260.0)
+	_ok(m._target.drums <= MusicPlayer.SILENT + 1.0 and m._target.night > -1.0, "入夜撤鼓，night 顶上：%.1f / %.1f" % [m._target.drums, m._target.night])
+	m.set_mix("qing", 1.0, true, 40.0, 600.0, "rain")
+	_ok(m._target.drums < -5.0 and m._target.night > -3.0 and m._target.base > -3.0, "下雨鼓退一半，和弦还在")
+	m.set_mix("qing", 1.0, true, 40.0, 600.0)
+	for i in 40:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._t < 5.0, "从头放起")
+	m._variant = "soft"
+	_ok(m._stem_db("drums") <= MusicPlayer.SILENT and m._stem_db("qing") > -3.0 and m._stem_db("night") > -5.0, "不带鼓的那种放法：鼓撤掉，主旋律还在")
+	m._variant = "bed"
+	_ok(m._stem_db("drums") > -3.0 and m._stem_db("qing") <= MusicPlayer.SILENT, "不带主旋律的那种放法")
+	m._variant = "a"
+
+	# 过线：收干净，高光放开的时候从副歌头上进来
+	m.highlight("young_pass")
+	var left := float(manifest.files["music/young_pass.ogg"].seconds) - MusicPlayer.HL_RELEASE
+	m._process(0.1)
+	for i in int(left * 10.0) - 3:
+		m._process(0.1)
+	_ok(not m.is_playing_piece(), "过线：副歌进来之前先收干净")
+	for i in 5:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._t >= 19.2 and m._t < 20.0 and m.variant() == "a", "过线：从副歌头上（第 8 小节，19.2 秒）进来：%.2f" % m._t)
+
+	# 菜单里换成老的：这一段收掉，马上起老的那套；再换回来
+	SongBook.on = false
+	m.reload_songs()
+	for i in 25:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._song.is_empty() and "bed" in m._names, "换成老歌，两秒半里换过来")
+	SongBook.on = true
+	m.reload_songs()
+	for i in 25:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and not m._song.is_empty(), "换回新歌也一样")
+
+	# 长大：长大那段放完，从新阶段的副歌进来
+	m._apply_stage("teen")
+	m._state = MusicPlayer.REST
+	m._stems.stop()
+	m.grow("young")
+	for i in int(float(manifest.files["music/grow_young.ogg"].seconds) * 10.0) + 3:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m.stage == "young" and m._t >= 19.2, "长大：从副歌头上进来：%s %.2f" % [m.stage, m._t])
+
+	# 地方的歌：到了旱冰场换成它，走了换回来；写明地点的比写整张图的优先
+	SongBook.list["wave"] = {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base"], "place": {"zones": ["rink"], "instead_of": ["mus_disco"]}}
+	SongBook.list["film"] = {"stems": [], "place": {"scenes": ["cinema"]}}
+	_ok(SongBook.place_song("rink", "cinema") == "wave" and SongBook.place_song("cinema_door", "cinema") == "film" and SongBook.place_song("river", "river") == "", "哪个地方放哪首")
+	for k in ["drums", "base"]:
+		m._cache["songs/wave_" + k] = m._load("teen_bed", true)
+	m.set_place("wave")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._names == ["drums", "base"] and m._t < 2.0, "到了旱冰场，三秒半里换成那儿的歌，从头放：%s %.1f" % [m._names, m._t])
+	m._apply_stage("young")
+	m._state = MusicPlayer.REST
+	m.highlight("young_pass")
+	for i in int(left * 10.0) + 3:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._t < 2.0, "这首没写副歌：过线以后从头进")
+	m.set_place("")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and "qing" in m._names, "走了换回青年那首")
+	SongBook.on = false
+	_ok(SongBook.place_song("rink", "cinema") == "", "选了老歌，地方的歌也不放")
+	SongBook.on = true
+	var d := Director.new()
+	root.add_child(d)
+	d._scene_of = {"rink": "cinema", "river": "river"}
+	d._step_place("rink")
+	_ok(d.music._place == "wave" and d.scape.muted == ["mus_disco"], "导演：到了旱冰场，现场的迪斯科让给新歌")
+	d._step_place("out")
+	_ok(d.music._place == "wave", "两个地点之间的空当不换歌")
+	d._step_place("river")
+	_ok(d.music._place == "" and d.scape.muted.is_empty(), "到了河边都还回去")
+	d.queue_free()
+
+	# 投胎抽到好人家：没有 rich 就什么也不动；有的话硬切，放完再从头
+	m.set_mode("roll")
+	for i in 30:
+		m._process(0.1)
+	_ok(m._single.playing, "投胎的曲子在放")
+	_ok(not m.burst("no_such") and m._single.playing, "没有这一段：返回 false，投胎的曲子照放")
+	SongBook.shorts = {"rich": {}}
+	m._cache["songs/rich"] = m._load("young_pass")
+	_ok(m.burst("rich") and not m._single.playing and m.highlight_playing("rich"), "rich 硬切进来")
+	m._process(0.5)
+	_ok(not m._single.playing, "rich 放着的时候投胎的曲子不响")
+	for i in 60:
+		m._process(0.1)
+	_ok(m._single.playing, "rich 放完，投胎的曲子回来")
+	m.queue_free()
+	SongBook.list = keep[0]
+	SongBook.shorts = keep[1]
+	SongBook.on = keep[2]
 
 
 ## 导演：一回揭晓只起一回 rise；pass / miss / 名次章各起各的

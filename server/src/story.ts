@@ -327,7 +327,7 @@ function storyToday(s: LifeState, c: Content, t: TimeInfo, milestone: boolean): 
     var alone = !persons[lifeOther(role)].alive;
     var list = beats[at[role]!];
     for (var m = 0; m < list.length; m++) {
-      if (list[m].kind === "solo" && birthEventHere(s, c, list[m], [role]) && lifeEligible(list[m], tt, persons[role].flags, {}, { bond: s.bond, alone: alone })) { out[role] = list[m].id; break; }
+      if (list[m].kind === "solo" && birthEventHere(s, c, list[m], [role]) && lifeEligible(list[m], tt, persons[role].flags, {}, { bond: s.bond, alone: alone, ta: persons[lifeOther(role)].flags })) { out[role] = list[m].id; break; }
     }
     if (out[role] && left(role)) out.force.push(out[role]!);
     else if (out[role] && short(role)) out.last.push(out[role]!);

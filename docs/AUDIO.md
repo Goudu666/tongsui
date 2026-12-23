@@ -305,8 +305,11 @@ client/scripts/audio/
   music_player.gd     配乐：分轨同步、按距离/默契/时间混音、一段一歇、换阶段、默契乐句
   soundscape.gd       环境音：读声景表，算地点权重，调循环音量，撒单发声，摆左右远近
   main_observer.gd    观察者：看主场景的状态和联机信号，翻译成导演的接口
+client/scripts/ui/
+  song_book.gd        歌单：新歌有哪几首、怎么分段；放新歌还是老歌
 client/audio/
   music/ amb/ sfx/    生成的 .ogg（勿手改）
+  songs/              新写的歌和歌单 songs.json（tools/audio/pack_songs.py 压进来的，勿手改）
   manifest.json       生成的清单：时长、响度、各阶段循环长度
   soundscape.json     声景表（手写的设计数据）
 ```
@@ -333,8 +336,31 @@ audio.ending_restart()                  # 结局曲从头再放
 ```
 
 最后两个是给结局的一生回放（`ui/life_replay.gd`，见 [TECH.md](TECH.md)「一生回放」）对拍子用的：观察者看着 `main.scroll_replay`，
-把曲子放到第几秒写进它的 `music_pos`；它的 `music_serial` 变了（进场、再放一遍）就把结局曲从头放。回放的时间表是照着结局曲的小节排的，
-**改 `music.py` 的 `ending()`（速度、每段几小节、八音盒那三下的位置）要同时改 `ui/life_replay_timeline.gd` 文件头上的常量**。
+把曲子放到第几秒写进它的 `music_pos`；它的 `music_serial` 变了（进场、再放一遍）就把结局曲从头放。回放的时间表是照着结局曲的小节排的：
+新歌的结局曲在歌单里写着速度、六段各从第几小节起、收住以后要对画面的三下（`hits`），时间表照着排，换曲子不用改代码；
+老的那首写在 `ui/life_replay_timeline.gd` 的 `OLD` 里，**改 `music.py` 的 `ending()` 要同时改它**。
+
+### 两套配乐
+
+`client/audio/songs/` 是后来写的歌，`client/audio/music/` 是早先那套（上面第 2、3 节说的）。菜单「音乐」那条旁边能换，记在 `user://audio.cfg`。
+**按首算**：歌单里没有的年纪、场合照放老的，所以新歌可以一首一首进来。两套都在 D 大调 / B 小调 / D 宫上，混着放、和街上的二胡碰上都不跑调。
+
+| | 老的那套 | 新歌 |
+| --- | --- | --- |
+| 一段 | 16 小节 | 整首（前奏、主歌、副歌、尾奏），75~100 秒，放一遍歇一会儿 |
+| 分轨 | bed qing mei he qing_b mei_b morn eve | drums base qing mei he night |
+| 轮着放 | A 曲、B 曲、只有伴奏 | 整的、不带鼓、不带主旋律 |
+| 入夜、下雨 | 伴奏撤掉，eve 托着 | 鼓撤掉（下雨退一半），night 顶上 |
+| 过线、长大 | 高光放完，歇够了再起 | 高光一放开，**从副歌头上进来**（歌单里名叫 `chorus` 的那一段） |
+| 投胎抽到上两等人家 | 没有 | `audio.burst("rich")`：投胎的曲子硬切掉，放完再从头 |
+
+有的地方有自己的歌（歌单里带 `place` 的）：`scenes` 是哪几张图，`zones` 是哪几个地点（比整张图优先），`instead_of` 是由它顶掉的现场音乐。
+人到了就换成它，走了换回本年纪那首。只有 drums、base 两条，夜里、下雨照样撤鼓。没列进 `instead_of` 的现场音乐（广场舞、合唱、戏台）照旧，走近了配乐让开。
+
+短的（揭晓、长大、乐句）和老的同名，歌单的 `shorts` 里有就放新的，没有放老的。
+
+加一首歌：无损分轨和 `song.json` 放一个目录，`python3 tools/audio/pack_songs.py <目录> <id>`（它查等长、整小节、响度、体积，推到和老的一样的 −20 LUFS），
+再跑 `godot --headless --path client --import`，把 `.ogg`、`.import`、`songs.json` 一起提交，来源写进 `client/audio/LICENSE.md`。
 
 总线（在代码里建，没有 `default_bus_layout.tres`）：
 
@@ -373,7 +399,7 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。
 - 话匣子里的相声没有任何真实的词句和人声。
 - 同一份代码生成的文件逐字节相同，所以没改的声音不会在 git 里显示为改动。
-- 体积：401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
+- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 24 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
 - 音量：三条总线和每个音效的 dB 都在 `client/scripts/audio/mix_table.gd`，口径写在表的注释里（点按最轻；反馈清楚；结果类最重但不超过配乐 +2 LU）。
   `python3 tools/audio/analyze.py client/audio/sfx --out /tmp/an --game` 按这张表算每个声音在游戏里多响。
 - 响度：配乐四轨全开 −20 LUFS，循环环境音 −28 LUFS 再按声景表各自加减，游戏里实录整体约 −18~−21 LUFS；关掉配乐，29 张图静听在 −26（庙会、动物园）到 −39 LUFS（各家屋里）之间，左右差大多在 1 dB 上下。

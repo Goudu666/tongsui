@@ -10,18 +10,26 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const Postcard := preload("res://scripts/ui/postcard.gd")
 const PhotoStory := preload("res://scripts/ui/photo_story.gd")
 const Develop := preload("res://scripts/ui/develop.gd")
+const Finder := preload("res://scripts/ui/photo_finder.gd")
+const SnapAlbum := preload("res://scripts/ui/snap_album.gd")
+const DayAlbum := preload("res://scripts/ui/day_album.gd")
+const LifeTime := preload("res://scripts/ui/life_time.gd")
 
 signal closed
 
 var main: Node
+var finder: Finder        ## 3D 画面的取景框；画不动 3D 的机器上是空的，用底下那个只能拉近拉远的
+var _full: Image          ## 刚洗出来的大图
+var _kept := {}           ## 刚放进相册的那条
 var _hidden: Array[Node] = []
 var _mask: int
 var _busy := false
-var _live: Control
+var _live: Control       ## 平面画面的取景框
 var _leave: Button
 var _shutter: Button
 var _clean: Button
 var _zoom: Button
+var _toss: Button
 var _tray: Control
 var _preview: TextureRect
 var _actions: VBoxContainer
@@ -46,7 +54,13 @@ func _ready() -> void:
 	get_viewport().canvas_cull_mask &= ~Overlay.LABEL_LAYER
 	main.world.controllable = false
 	main.world.set_photo_mode(true)
-	_make_finder()
+	if main.world.stage3d != null and main.world.stage3d.active():
+		finder = Finder.new(main)
+		finder.shot.connect(_take)
+		finder.leave.connect(closed.emit)
+		add_child(finder)
+	else:
+		_make_finder()
 	_make_tray()
 	resized.connect(_layout)
 	_layout()
@@ -54,6 +68,8 @@ func _ready() -> void:
 
 func finish() -> void:
 	hide()
+	if finder != null:
+		finder.shut()
 	get_viewport().canvas_cull_mask = _mask
 	for panel in _hidden:
 		panel.show()
@@ -109,7 +125,7 @@ func _draw_shutter() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	# 净屏时，点画面任何地方都能叫回快门。
-	if not _busy and not _tray.visible and event is InputEventMouseButton and event.pressed:
+	if finder == null and not _busy and not _tray.visible and event is InputEventMouseButton and event.pressed:
 		_live.show()
 
 
@@ -143,10 +159,15 @@ func _make_tray() -> void:
 	_tray.add_child(_actions)
 	Kit.title(_actions, "照相馆", 60)
 	_style = _button(_actions, "双色显影", _toggle_print)
-	var save := _button(_actions, "存成图片", _save)
+	var save := _button(_actions, "存成明信片" if finder != null else "存成图片", _save)
+	if finder != null:   # 3D 的底片洗得出大图：不带纸边，当壁纸用
+		save = _button(_actions, "存成大图", _save_full)
+		_actions.move_child(save, 1)
 	Kit.make_primary(save)
 	Kit.tint(save, P.MEI)
 	_button(_actions, "再拍一张", _retake)
+	if finder != null:
+		_toss = _button(_actions, "这张不要", _drop)
 	_button(_actions, "收起", closed.emit)
 	for item in _actions.get_children():
 		if item is Button:
@@ -172,20 +193,29 @@ func _layout() -> void:
 	var safe := Kit.safe_sides(self)
 	var f := frame(size)
 	var mid := size * 0.5
+	if finder == null:
+		_layout_live(f, mid, safe)
+	_layout_tray(mid, safe)
+
+
+func _layout_live(f: Rect2, mid: Vector2, safe: Vector2) -> void:
 	_leave.position = Vector2(minf(f.end.x, size.x - safe.y) - 222, f.position.y + 62)
 	var y := size.y - 106
 	_zoom.position = Vector2(mid.x - 272, y - 38)
 	_shutter.position = Vector2(mid.x, y) - Vector2(72, 72)
 	_clean.position = Vector2(mid.x + 116, y - 38)
 	_live.queue_redraw()
+
+
+func _layout_tray(mid: Vector2, safe: Vector2) -> void:
 	var area := size - Vector2(460 + safe.x + safe.y, 96)
 	var paper := Vector2(Postcard.SIZE)
 	_preview.size = paper * minf(area.x / paper.x, area.y / paper.y)
 	var left := mid.x - (_preview.size.x + 360) * 0.5
 	_preview.position = Vector2(left, mid.y - _preview.size.y * 0.5)
 	var x := left + _preview.size.x + 72
-	_actions.position = Vector2(x, mid.y - 324)
-	_notice.position = Vector2(x - 24, mid.y + 290)
+	_actions.position = Vector2(x, mid.y - (410 if finder != null else 324))
+	_notice.position = Vector2(x - 24, mid.y + (390 if finder != null else 290))
 	_notice.size = Vector2(332, 220)
 	_tray.queue_redraw()
 
@@ -212,6 +242,9 @@ func _take() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_busy = true
+	if finder != null:
+		await _take_3d()
+		return
 	_live.hide()
 	main.juice.cue("stamp", -5, 1.4)
 	await RenderingServer.frame_post_draw
@@ -237,8 +270,78 @@ func _take() -> void:
 	create_tween().tween_property(_preview, "scale", Vector2.ONE, P.T_BASE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+## 3D：照底片洗一张大的，明信片用缩小的那张；顺手放进相册，不想要再拿掉
+func _take_3d() -> void:
+	main.juice.cue("act_photo")
+	_meta = _description()
+	var note := _note()
+	_full = await finder.shoot()
+	_busy = false
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	if _full == null or _full.is_empty():
+		main._toast("没能拍下来，再试一次吧。")
+		return
+	_kept = SnapAlbum.keep(_full, note)
+	var small: Image = _full.duplicate()
+	small.resize(int(Postcard.WINDOW.size.x), int(Postcard.WINDOW.size.y), Image.INTERPOLATE_LANCZOS)
+	_raw = ImageTexture.create_from_image(small)
+	_print = null
+	finder.hide()
+	_tray.show()
+	_toss.visible = not _kept.is_empty()
+	_notice.text = "放进相册了" if not _kept.is_empty() else ""
+	_show_paper(_raw)
+	_preview.pivot_offset = _preview.size * 0.5
+	_preview.scale = Vector2(0.94, 0.94)
+	create_tween().tween_property(_preview, "scale", Vector2.ONE, P.T_BASE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## 相册里那条记录：哪一世、第几章、哪儿、什么季节，连底片
+func _note() -> Dictionary:
+	var world = main.world
+	var turn := int(main.life.get("turn", 0))
+	var out := {"map": str(world.scene.id), "place": _meta.get("place", ""), "season": world.stage3d.season, "minute": finder.minute, "weather": finder.weather, "stage": str(world.me().stage),
+		"cap": str(_meta.get("caption", "")), "label": "随手留影", "film": finder.film()}
+	if not main.offline_preview:
+		var t := LifeTime.at(turn)
+		out.merge({"line": DayAlbum.line, "life": int(main.life.get("life", 1)), "turn": turn, "ch": main.guide.chapter_at(int(t.age)), "label": "%d 岁 · %s" % [int(t.age), str(_meta.get("place", ""))]}, true)
+	return out
+
+
+func _drop() -> void:
+	if _busy:
+		return
+	SnapAlbum.drop(_kept)
+	_kept = {}
+	_retake()
+
+
+func _save_full() -> void:
+	if _busy:
+		return
+	_busy = true
+	var paper := FullSize.new()
+	paper.img = _full
+	add_child(paper)
+	await main.ending.save_picture(paper, "风景", "world", func(s: String): _notice.text = s)
+	paper.queue_free()
+	_busy = false
+
+
+## 大图走跟长卷一样的存法（ending_pages.save_picture 只认会自己存 png 的纸）
+class FullSize extends Control:
+	var img: Image
+	func save_png(path: String) -> Error:
+		return img.save_png(path) if img != null else ERR_CANT_CREATE
+
+
 func _description() -> Dictionary:
 	var world = main.world
+	if finder != null:
+		var seen := finder.seen()
+		_swap = seen.swap
+		return PhotoStory.describe(world.scene, main.life, main.content, seen.names, main.offline_preview, world.me().position)
 	var in_frame := []
 	var xs := []
 	for role in ["qing", "mei"]:
@@ -294,7 +397,10 @@ func _retake() -> void:
 	if _busy:
 		return
 	_tray.hide()
-	_live.show()
+	if finder != null:
+		finder.show()
+	else:
+		_live.show()
 	_paper.setup(null, {})
 	_raw = null
 	_print = null

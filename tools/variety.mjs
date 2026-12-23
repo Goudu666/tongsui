@@ -56,7 +56,7 @@ function walk(node, where, inReq) {
     // 记在哪件事 / 哪条结局名下：选项（带 effects 的）记到它那件事上
     const w = node.id && typeof node.id === "string" && !("effects" in node) ? node.id : where;
     if (inReq && (k === "flags" || k === "notFlags") && Array.isArray(v)) { for (const f of v) if (typeof f === "string") addReader(f, w); continue; }
-    if (k === "requires" || k === "either" || k === "unlock" || k === "any") { walk(v, w, true); continue; }
+    if (k === "requires" || k === "ta" || k === "either" || k === "unlock" || k === "any") { walk(v, w, true); continue; }
     if (k === "flagsIf" && Array.isArray(v)) { for (const x of v) { for (const f of [...(x.flags || []), ...(x.notFlags || [])]) addReader(f, w); } continue; }
     if ((k === "expect" || k === "lockBy") && v && typeof v === "object" && !Array.isArray(v)) { for (const f of Object.keys(v)) addReader(f, w); continue; }
     if (k === "homePays" && Array.isArray(v)) { for (const f of v) addReader(f, w); continue; }

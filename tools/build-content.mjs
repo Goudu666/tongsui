@@ -31,7 +31,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "ta"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -57,7 +57,7 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -151,6 +151,15 @@ function checkRequires(where, rq, allowed) {
     } else if (k === "tier" || k === "gap") {
       // 几等人家、两个人差几等（server/src/birth.ts）
       if (!(Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 4) && v[0] <= v[1])) errors.push(`${where}.requires.${k}: 应为 [最小, 最大]，0~4 的整数，起不大于止`);
+    } else if (k === "ta") {
+      // 对方身上的标记（各自的事才写）：{ flags?, notFlags? }
+      if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.ta: 应为 { flags?, notFlags? }`); continue; }
+      for (const [tk, tv] of Object.entries(v)) {
+        if (tk !== "flags" && tk !== "notFlags") errors.push(`${where}.requires.ta: 未知条件 "${tk}"（可用：flags, notFlags）`);
+        else if (!(Array.isArray(tv) && tv.length && tv.every((f) => typeof f === "string"))) errors.push(`${where}.requires.ta.${tk}: 必须是标记列表`);
+        else if (tk === "flags") for (const f of tv) consumed.push([`${where}.requires.ta`, f]);
+      }
+      if (!Object.keys(v).length) errors.push(`${where}.requires.ta: 要写 flags 或 notFlags`);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
       for (const ek of Object.keys(v)) if (ek !== "flags" && ek !== "notFlags") errors.push(`${where}.requires.either: 未知条件 "${ek}"（可用：flags, notFlags）`);
@@ -227,7 +236,8 @@ for (const file of eventFiles) {
     if (!STAGES.includes(ev.stage)) errors.push(`${at}: stage 必须是 ${STAGES.join(" / ")}`);
     for (const s of ev.seasons ?? []) if (!SEASONS.includes(s)) errors.push(`${at}: 未知季节 ${s}`);
     if (!ev.title || !ev.text) errors.push(`${at}: 缺少 title 或 text`);
-    if (ev.kind === "mirror" && !ev.where) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
+    if (ev.fixed !== undefined && (ev.fixed !== true || ms || ev.where || ev.when || ev.weight !== undefined)) errors.push(`${at}.fixed: 只能写 true，不写 where / when / weight（什么时候发生由 server/src/last.ts 定）`);
+    if (ev.kind === "mirror" && !ev.where && !ev.fixed) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
     if (ev.when && !(Array.isArray(ev.when) && ev.when.length === 2)) errors.push(`${at}: when 应为 [起始分钟, 结束分钟]`);
     else if (ev.when && !(typeof ev.when[0] === "number" && typeof ev.when[1] === "number" && ev.when[0] < ev.when[1])) errors.push(`${at}: when 的起始分钟要小于结束分钟`);
     if (!Array.isArray(ev.options) || ev.options.length < (ms ? 1 : 2)) errors.push(`${at}: 至少${ms ? "一" : "两"}个选项`);
@@ -271,6 +281,13 @@ for (const file of eventFiles) {
     }
     checkRequires(at, ev.requires, REQ_KEYS);
     if (ev.requires?.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
+    if (ev.requires?.ta && ev.kind !== "solo") errors.push(`${at}: requires.ta 看的是对方的标记，只能用于 solo（mirror 的 flags 本来就是两个人合起来看）`);
+    // arc：一辈子的线上的一步（server/src/arc.ts）。不抢随机池，够条件的那天傍晚一定来
+    if (ev.arc !== undefined) {
+      if (typeof ev.arc !== "string" || !/^[a-z_]+\.\d+$/.test(ev.arc)) errors.push(`${at}.arc: 写 <线>.<第几步>，比如 yard.2`);
+      if (ev.kind !== "solo") errors.push(`${at}.arc: 只有各自的事（solo）写得了`);
+      if (ev.where || ev.hint) errors.push(`${at}.arc: 不写 where / hint（人在哪儿都来，不用找）`);
+    }
     if (ev.seasons?.length && ev.stage !== "childhood") errors.push(`${at}: 只有童年有季节，${ev.stage} 不要写 seasons`);
     const optionIds = new Set();
     for (const o of ev.options ?? []) {
@@ -400,6 +417,8 @@ for (const file of eventFiles) {
       requires: ev.requires ?? {}, title: ev.title, text: ev.text, options: ev.options,
       resonance: ev.resonance ?? null, dissonance: ev.dissonance ?? null,
       ...(tandem ? { tandem } : {}),
+      ...(ev.fixed ? { fixed: true } : {}),
+      ...(ev.arc ? { arc: ev.arc } : {}),
       ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }
@@ -567,6 +586,82 @@ const story = { chapters: [], events: [] };
   for (const f of STORY_PENDING_FLAGS) {
     if (produced.has(f)) errors.push(`story：${f} 已经有关口会发了，从 STORY_PENDING_FLAGS 里删掉`);
     produced.add(f);
+  }
+}
+
+// ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
+// 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
+const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "if", "voice", "cue"];
+const drama = { recall: {}, list: {} };
+{
+  let raw = {};
+  try { raw = parse(readFileSync(join(root, "content", "drama.yaml"), "utf8"), { maxAliasCount: 400 }) ?? {}; }
+  catch (e) { errors.push(`drama.yaml: 读不了（${e.message}）`); }
+  checkKeys("drama.yaml", raw, ["recall", "scenes"]);
+  const all = new Map([...events, ...story.events].map((e) => [e.id, e]));
+  const picks = (id) => new Set((all.get(id)?.options ?? []).map((o) => o.id));
+  const names = new Set(Object.keys(raw.recall ?? {}));
+  const fill = /\{(?:me|ta)(?:\.([a-z_]+))?\}/g;
+  // 查一句话：{…} 写得对不对；字数里 {me} 按两个字算，翻出来的另算
+  const text = (at, t, max) => {
+    if (typeof t !== "string" || !t) return errors.push(`${at}: 缺少文字`);
+    for (const m of t.matchAll(fill)) if (m[1] && !names.has(m[1])) errors.push(`${at}: 没有 recall「${m[1]}」`);
+    const bare = t.replace(fill, (_, n) => (n ? "" : "某某"));
+    if (/[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 me / ta / me.名字 / ta.名字（${t}）`);
+    if ([...bare].length > max) errors.push(`${at}: ${[...bare].length} 字，上限 ${max}（${t}）`);
+    if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她（${t}）`);
+  };
+  for (const [name, rc] of Object.entries(raw.recall ?? {})) {
+    const at = `drama.recall.${name}`;
+    checkKeys(at, rc, ["from", "as"]);
+    for (const id of rc.from ?? []) if (!all.has(id)) errors.push(`${at}.from: 没有事件 ${id}`);
+    if (!rc.from?.length || !Object.keys(rc.as ?? {}).length) errors.push(`${at}: 需要 from 和 as`);
+    const as = {};
+    for (const [k, v] of Object.entries(rc.as ?? {})) {
+      const [id, opt] = k.includes(".") ? k.split(".") : [null, k];
+      const from = id ? [id] : rc.from ?? [];
+      if (id && !(rc.from ?? []).includes(id)) errors.push(`${at}.as.${k}: ${id} 不在 from 里`);
+      if (!["*", "_"].includes(opt) && !from.some((f) => picks(f).has(opt))) errors.push(`${at}.as.${k}: 哪件事都没有选项 ${opt}`);
+      text(`${at}.as.${k}`, v, DRAMA_MAX.letter);
+      as[k] = v;
+    }
+    drama.recall[name] = { from: rc.from ?? [], as };
+  }
+  const item = (at, it, opts) => {
+    if (typeof it === "string") it = { say: it };
+    if (!it || typeof it !== "object") { errors.push(`${at}: 是一句话，或者 { say / any / me / ta / pair … }`); return {}; }
+    checkKeys(at, it, DRAMA_ITEM_KEYS);
+    if (["say", "any", "me", "ta", "pair"].filter((k) => it[k] !== undefined).length !== 1) errors.push(`${at}: say / any / me / ta / pair 正好写一样`);
+    const opt = (o, where) => { if (!opts || !opts.has(o)) errors.push(`${where}: 没有选项 ${o}`); };
+    const out = { ...it };
+    if (it.say !== undefined) text(`${at}.say`, it.say, DRAMA_MAX.line);
+    if (it.if !== undefined) text(`${at}.if`, it.if, DRAMA_MAX.line);
+    if (it.any) out.any = it.any.map((x, i) => item(`${at}.any[${i}]`, x, opts));
+    for (const k of ["me", "ta", "pair"]) for (const [o, v] of Object.entries(it[k] ?? {})) {
+      for (const x of k === "pair" ? o.split("/") : [o]) opt(x, `${at}.${k}`);
+      for (const line of [].concat(v)) text(`${at}.${k}.${o}`, line, DRAMA_MAX.line);
+    }
+    for (const k of ["either", "mine"]) for (const o of it[k] ?? []) opt(o, `${at}.${k}`);
+    for (const f of [...(it.flags ?? []), ...(it.notFlags ?? [])]) consumed.push([at, f]);
+    if (it.voice !== undefined && !["me", "ta"].includes(it.voice)) errors.push(`${at}.voice: 只能是 me / ta`);
+    return out;
+  };
+  for (const [id, sc] of Object.entries(raw.scenes ?? {})) {
+    const at = `drama.${id}`;
+    checkKeys(at, sc, ["before", "after", "watch"]);
+    if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
+    // 几个变体共用一份的：选项写在哪个变体上都算数
+    const shared = Object.entries(raw.scenes).filter(([, o]) => (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
+    const opts = new Set(shared.flatMap((k) => [...picks(k)]));
+    const out = {};
+    for (const part of ["before", "after"]) {
+      if (!sc[part]) continue;
+      if (sc[part].length > DRAMA_MAX.lines) errors.push(`${at}.${part}: ${sc[part].length} 条，超过 ${DRAMA_MAX.lines} 条`);
+      out[part] = sc[part].map((it, i) => item(`${at}.${part}[${i}]`, it, part === "after" ? opts : null));
+    }
+    if (sc.watch) { for (const [o, v] of Object.entries(sc.watch)) { if (!opts.has(o)) errors.push(`${at}.watch: 没有选项 ${o}`); text(`${at}.watch.${o}`, v, DRAMA_MAX.line); } out.watch = sc.watch; }
+    drama.list[id] = out;
   }
 }
 
@@ -848,6 +943,23 @@ const afterCover = Object.fromEntries(STAGES.map((st) => [st, { have: 0, need: 0
     }
   }
 }
+
+// ---------- 没告诉 TA 的事（secrets.yaml，server/src/secret.ts）----------
+const secrets = (load("secrets.yaml") ?? []).map((x) => {
+  const at = `secrets#${x.id ?? "?"}`;
+  checkKeys(at, x, ["id", "events", "options", "line", "knew", "told"]);
+  if (!x.id || !Array.isArray(x.events) || !x.events.length || !Array.isArray(x.options) || !x.options.length) errors.push(`${at}: 需要 id / events / options`);
+  for (const eid of x.events ?? []) {
+    const ev = events.find((e) => e.id === eid);
+    if (!ev || ev.kind !== "solo") { errors.push(`${at}: 没有叫「${eid}」的各自的事（solo）`); continue; }
+    if (!ev.options.some((y) => x.options?.includes(y.id))) errors.push(`${at}: ${eid} 里没有要瞒的那几项`);
+  }
+  for (const o of x.options ?? []) if (!events.some((e) => x.events?.includes(e.id) && e.options.some((y) => y.id === o))) errors.push(`${at}: 这几件事都没有选项「${o}」`);
+  if (typeof x.line !== "string" || !x.line.includes("{name}") || [...x.line].length > 44) errors.push(`${at}.line: 一句话，写上 {name}（瞒着的那个人），不超过 44 个字`);
+  for (const k of ["knew", "told"]) if (x[k] !== undefined) consumed.push([`${at}.${k}`, x[k]]);
+  return { id: x.id, events: x.events ?? [], options: x.options ?? [], line: x.line ?? "", ...(x.knew ? { knew: x.knew } : {}), ...(x.told ? { told: x.told } : {}) };
+});
+if (new Set(secrets.map((x) => x.id)).size !== secrets.length) errors.push("secrets.yaml: id 重复");
 
 // ---------- 传承：老物件 ----------
 const heirlooms = (load("heirlooms.yaml") ?? []).map((h) => {
@@ -1974,7 +2086,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

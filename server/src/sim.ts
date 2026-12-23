@@ -702,6 +702,7 @@ function lifeInRange(v: number, lo: number | undefined, hi: number | undefined):
 }
 
 function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: string]: boolean }, ctx?: EligibleCtx): boolean {
+  if (ev.fixed) return false; // 什么时候发生由代码定（last.ts）
   if (ev.stage !== t.stage) return false;
   if (seen[ev.id]) return false;
   if (ev.seasons.length > 0 && (t.season === null || ev.seasons.indexOf(t.season) < 0)) return false;
@@ -721,6 +722,7 @@ function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: 
     var kas = ctx ? (ctx.kidAges || (ctx.kidAge !== undefined ? [ctx.kidAge] : [])) : [];
     if (!kas.some(function (ka) { return ka >= rq.kidAge![0] && ka <= rq.kidAge![1]; })) return false;
   }
+  if (rq.ta && !(ctx && ctx.ta && lifeHasAll(ctx.ta, rq.ta.flags) && lifeHasNone(ctx.ta, rq.ta.notFlags))) return false;
   if (!birthRequires(rq, flags)) return false;
   return lifeHasAll(flags, rq.flags) && lifeHasNone(flags, rq.notFlags);
 }

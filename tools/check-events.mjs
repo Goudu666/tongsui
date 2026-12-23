@@ -49,14 +49,16 @@ function walk(node, at, inReq) {
   const here = typeof node.id === "string" && !("effects" in node) ? node.id : at;
   for (const [k, v] of Object.entries(node)) {
     if (inReq && (k === "flags" || k === "notFlags") && Array.isArray(v)) { for (const f of v) addReader(f, here); continue; }
-    if (k === "requires" || k === "either" || k === "unlock" || k === "any") { walk(v, here, true); continue; }
+    if (k === "requires" || k === "ta" || k === "either" || k === "unlock" || k === "any") { walk(v, here, true); continue; }
     if (k === "flagsIf" && Array.isArray(v)) { for (const x of v) for (const f of [...(x.flags || []), ...(x.notFlags || [])]) addReader(f, here); continue; }
     walk(v, here, inReq);
   }
 }
 const readYaml = (p) => { try { return parse(readFileSync(p, "utf8")) ?? []; } catch (e) { return { __error: e.message }; } };
+const secrets = readYaml(join(root, "content", "secrets.yaml"));
+for (const x of Array.isArray(secrets) ? secrets : []) for (const f of [x.knew, x.told]) if (f) addReader(f, `secrets#${x.id}`); // 说破了没有，也是读
 for (const p of new Set([...allFiles, ...targets])) { const y = readYaml(p); if (!y.__error) walk(y, p, false); }
-for (const f of ["endings.yaml", "remembered.yaml", "atlas.yaml", "story.yaml", "tracks.yaml", "map.yaml", "heirlooms.yaml", "letters.yaml", "duet.yaml"]) {
+for (const f of ["endings.yaml", "remembered.yaml", "atlas.yaml", "story.yaml", "tracks.yaml", "map.yaml", "heirlooms.yaml", "letters.yaml", "duet.yaml", "secrets.yaml"]) {
   const p = join(root, "content", f);
   if (existsSync(p)) walk(readYaml(p), f, false);
 }
@@ -111,6 +113,7 @@ for (const p of targets) {
     const opts = ev.options ?? [];
     if (td) continue; // 不选，动手：下面查的都是选项
     if (opts.length < 2) push(`${at}: 至少两个选项`);
+    if (ev.fixed) continue; // 先走的那个人的傍晚和早上：后果是那句话往后怎么被念出来（content/drama.yaml），不给数值
     const sig = (o) => JSON.stringify([o.effects ?? {}, o.cost ?? 0, o.requires ?? {}]);
     if (opts.length >= 2 && new Set(opts.map(sig)).size < opts.length) push(`${at}: 有两个选项效果一模一样（换了字，后果没变）`);
     const real = opts.some((o) => {

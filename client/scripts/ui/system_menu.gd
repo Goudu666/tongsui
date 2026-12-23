@@ -77,7 +77,7 @@ func _ready() -> void:
 	add_child(_info)
 	_album_tag = AlbumTag.new()
 	_album_tag.visible = false
-	_album_tag.pressed.connect(open_album)
+	_album_tag.pressed.connect(open_album.bind(false))
 	add_child(_album_tag)
 	_sheet = Kit.card(Kit.accent, 36.0, true, 12.0)
 	_sheet.anchor_left = 1.0
@@ -164,10 +164,14 @@ func _open_studio() -> void:
 
 
 ## 翻相册：盖在菜单（或者长卷页）上面，合上还回到那儿
-func open_album() -> void:
+## wall：直接翻到照片墙；逛逛的时候点空格就去那儿
+func open_album(wall := false) -> void:
 	if album != null or main == null:
 		return
-	album = AlbumPage.new(main.life, main.content)
+	album = AlbumPage.new(main.life, main.content, wall, bool(main.get("offline_preview")))
+	album.wanted.connect(func(map: String, season: String) -> void:
+		if studio != null and studio.finder != null:
+			studio.finder.visit(map, season))
 	album.closed.connect(func() -> void:
 		album = null
 		_cue("back"))
@@ -622,6 +626,7 @@ class AlbumTag extends Button:
 	const Kit := preload("res://scripts/ui/kit.gd")
 	const Paper := preload("res://scripts/ui/paper.gd")
 	const DayAlbum := preload("res://scripts/ui/day_album.gd")
+	const SnapAlbum := preload("res://scripts/ui/snap_album.gd")
 	var tex: Texture2D
 	var count := 0
 
@@ -637,9 +642,15 @@ class AlbumTag extends Button:
 
 	func fill(life: Dictionary) -> bool:
 		var all := DayAlbum.list(life)
-		count = all.size()
+		var own := SnapAlbum.of_life(DayAlbum.line, int(life.get("life", 1)))
+		count = all.size() + own.size()
 		if count == 0:
 			return false
+		if not own.is_empty():   # 自己拍的好看些，摆在最上头
+			tex = SnapAlbum.texture(own[-1])
+			accessibility_name = "相册，%d 张" % count
+			queue_redraw()
+			return tex != null
 		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.turn) < int(b.turn))
 		tex = DayAlbum.texture(life, all[-1])
 		accessibility_name = "相册，%d 张" % count

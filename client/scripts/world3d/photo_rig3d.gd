@@ -4,6 +4,8 @@ extends Node
 ## 布景只有朝镜头这一面，所以不许绕到人背后去：左右转多少、多近多远，每张图在 LIMITS 里有数，没写的用 FREE。
 ## 摆好的一整套（frame()）就是一张照片的「底片」：几个数，发给对方、记进存档，哪台机器上都洗得出同一张。
 
+const Looks := preload("res://scripts/ui/photo_looks.gd")
+const Air := preload("res://scripts/world3d/photo_air3d.gd")
 const COC := preload("res://shaders/3d/photo_coc.gdshader")
 const DOF := preload("res://shaders/3d/photo_dof.gdshader")
 const BLUR_MAX := 0.03       ## 最多虚到画面高的百分之三
@@ -23,12 +25,16 @@ var mm := 35.0
 var roll := 0.0
 var blur := 0.35                ## 虚化 0..1
 var focus := 0.0                ## 对焦在多远；0 是对在人身上
+var tall := 1.0                 ## 屏幕比相框高几倍：平板上下多出来的那截不算在焦段里
+var look := 0                   ## 哪一味胶卷（ui/photo_looks.gd 的序号）、用几成
+var look_k := 1.0
 var subjects: Array = []        ## 对焦、对准用的人（Node3D）
 var _film: MeshInstance3D       ## 贴在镜头上的那片板：写每个点虚多大
 var _coc: ShaderMaterial
 var _dof: ShaderMaterial
 var _dof_vp: SubViewport        ## 3D 的画面先在这儿虚化，再交给 stage3d 的成片（post3d）
 var _pic: TextureRect
+var air: Node3D                 ## 3D 里落的雨雪花瓣（photo_air3d.gd）
 var _dome: MeshInstance3D       ## 背景透明的时候引擎不画天，自己罩一个
 var _sky: ShaderMaterial
 static var _dome_code := {}     ## 天的着色器 → 罩子用的那份
@@ -62,6 +68,8 @@ func _init(p_stage: CanvasLayer) -> void:
 	_sky.render_priority = -128
 	_dome.material_override = _sky
 	stage.root3d.add_child(_dome)
+	air = Air.new()
+	stage.root3d.add_child(air)
 	_see_through(true)
 	_dof = ShaderMaterial.new()
 	_dof.shader = DOF
@@ -122,6 +130,7 @@ func fit(taps := 32) -> void:
 func close() -> void:
 	_film.queue_free()
 	_dome.queue_free()
+	air.queue_free()
 	_see_through(false)
 	stage.post.set_shader_parameter("sharp", stage.vp.get_texture())
 	if stage.lens == self:
@@ -163,7 +172,7 @@ func aim(cam: Camera3D) -> void:
 	at.z = maxf(at.z, Z_MIN)
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
-	cam.fov = fov_of(mm)
+	cam.fov = rad_to_deg(2.0 * atan(SENSOR * 0.5 / mm * tall))
 	cam.near = 0.08
 	cam.far = float(l.get("sight", 320.0))
 	cam.frustum_offset = Vector2.ZERO
@@ -177,7 +186,11 @@ func aim(cam: Camera3D) -> void:
 	_dome.global_position = cam.global_position
 	_dome.scale = Vector3.ONE * cam.far * 0.96
 	_coc.set_shader_parameter("focus", d)
-	_coc.set_shader_parameter("power", power_at(d) if blur > 0.01 else 0.0)
+	_coc.set_shader_parameter("power", power_at(d) / tall if blur > 0.01 else 0.0)
+	Looks.pour(_dof, look, look_k)
+	stage.post.set_shader_parameter("halo", (0.0 if stage.scene_id in stage.SLANT_SETS else 0.3) * stage.night + Looks.halo(look, look_k))
+	air.fall(Air.kind_of(stage.season, stage.weather, stage.scene_id in stage.INDOOR_SETS))
+	air.follow(cam, not stage.weather_mask().is_empty(), stage.night)
 
 
 ## 虚化 0..1 → 光圈（f/16 到 f/0.7）→ 无穷远处的弥散圆半径占画面高几分之几
@@ -190,7 +203,7 @@ func power_at(d: float) -> float:
 ## 人离镜头多远（顺着镜头方向）；两个人都在就取近的那个的脸再往里一点
 func subject_depth(cam: Camera3D) -> float:
 	var best := INF
-	for f: Node3D in subjects:
+	for f: Variant in subjects:   # 换了岁数、换了季节，小人会重搭，手里这个可能已经没了
 		if is_instance_valid(f) and f.visible:
 			var p: Vector3 = f.global_position + Vector3(0, float(f.height) * f.scale.y * 0.9, 0)
 			best = minf(best, -(cam.global_transform.affine_inverse() * p).z)
@@ -200,7 +213,7 @@ func subject_depth(cam: Camera3D) -> float:
 ## 几个数，够把这张照片再洗一遍
 func frame() -> Dictionary:
 	return {"a": [snappedf(mark.x, 0.01), snappedf(mark.y, 0.01), snappedf(mark.z, 0.01)], "y": snappedf(yaw, 0.1), "p": snappedf(pitch, 0.1), "d": snappedf(dist, 0.01),
-		"l": snappedf(mm, 0.1), "r": snappedf(roll, 0.1), "b": snappedf(blur, 0.01), "f": snappedf(focus, 0.01)}
+		"l": snappedf(mm, 0.1), "r": snappedf(roll, 0.1), "b": snappedf(blur, 0.01), "f": snappedf(focus, 0.01), "k": look, "s": snappedf(look_k, 0.01)}
 
 
 func load_frame(s: Dictionary) -> void:
@@ -213,4 +226,33 @@ func load_frame(s: Dictionary) -> void:
 	roll = float(s.get("r", roll))
 	blur = float(s.get("b", blur))
 	focus = float(s.get("f", focus))
+	look = clampi(int(s.get("k", look)), 0, Looks.LOOKS.size() - 1)
+	look_k = clampf(float(s.get("s", look_k)), 0.0, 1.0)
 	hold()
+
+
+## 自己把人框好：一个人七分身，两个人都进来。离得太远框不下，就只拍头一个
+func greet(who: Array) -> void:
+	subjects = who.filter(func(f: Variant) -> bool: return is_instance_valid(f) and f.visible)
+	if subjects.is_empty():
+		return
+	if subjects.size() > 1 and absf(subjects[0].global_position.x - subjects[1].global_position.x) > 4.5:
+		subjects = [subjects[0]]
+	var lo := INF
+	var hi := -INF
+	var tallest := 0.0
+	var mid := Vector3.ZERO
+	for f: Node3D in subjects:
+		lo = minf(lo, f.global_position.x)
+		hi = maxf(hi, f.global_position.x)
+		tallest = maxf(tallest, float(f.height) * f.scale.y)
+		mid += f.global_position / subjects.size()
+	mark = Vector3((lo + hi) * 0.5, mid.y + tallest * 0.60, mid.z)
+	mm = 50.0
+	yaw = 14.0
+	pitch = 3.0
+	roll = 0.0
+	focus = 0.0
+	blur = 0.55
+	var t := SENSOR * 0.5 / mm
+	dist = maxf(tallest * 1.02 / (2.0 * t), (hi - lo + 1.1) / (2.0 * t * 16.0 / 9.0) * 1.35)

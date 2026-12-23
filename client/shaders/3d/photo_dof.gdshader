@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // 拍照时的景深，第二遍：照着镜头光圈那么大的圆去收颜色。每个点虚多大在 src 的透明度里（photo_coc.gdshader 写的）。
 // 亮的点（灯、星、水面的碎光）收得重，虚出来是一颗颗圆光斑。
+#include "photo_look.gdshaderinc"
 uniform sampler2D src : filter_linear, repeat_disable;
 uniform sampler2D src_near : filter_nearest, repeat_disable;   // 同一张，不插值：两个物体交界的地方，虚多大不能取中间数
 uniform float limit = 0.028;
@@ -49,5 +50,5 @@ void fragment() {
 		}
 		col = sum / w;
 	}
-	COLOR = vec4(col, 1.0);
+	COLOR = vec4(develop(col, UV, floor(UV * size)), 1.0);
 }

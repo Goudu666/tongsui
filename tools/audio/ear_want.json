@@ -1,0 +1,11 @@
+{
+ "child_mei": ["flute", "wind instrument"],
+ "teen_qing": ["guitar"],
+ "teen_mei": ["harmonica", "accordion"],
+ "young_qing": ["guitar"],
+ "young_mei": ["saxophone", "brass", "trumpet"],
+ "middle_qing": ["piano"],
+ "middle_mei": ["cello", "bowed string"],
+ "old_qing": ["mallet percussion", "vibraphone", "glockenspiel"],
+ "old_mei": ["clarinet"]
+}

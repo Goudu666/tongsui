@@ -416,7 +416,7 @@ STAGES = {
 # 早上那一层：乐器、音区（MIDI 上下限）、每小节在第几拍点一下（按小节轮着用）、「泛音」长音垫多少
 MORN = {
     "child": dict(inst="glock", lo=81, hi=93, pat=[[0, 1.5, 3], [.5, 2], [0, 2, 2.5], [1, 3]], glass=0.10),
-    "teen": dict(inst="harmonic", lo=74, hi=86, pat=[[0, 2.5], [1.5], [0, 3], [2]], glass=0.12),
+    "teen": dict(inst="harmonic", lo=74, hi=83, pat=[[0, 2.5], [1.5], [0, 3], [2]], glass=0.12),
     "young": dict(inst="fm_bell", lo=79, hi=91, pat=[[.5, 2.5], [1.5, 3.5], [0, 1.5], [2.5]], glass=0.10),
     "middle": dict(inst="celesta", lo=74, hi=88, pat=[[0, 1, 2], [3], [.5, 2], []], glass=0.12),
     "old": dict(inst="music_box_hit", lo=81, hi=91, pat=[[0], [], [2], []], glass=0.08),  # 童年的八音盒回来了
@@ -1322,6 +1322,9 @@ def roll_loop() -> dict:
     return dict(audio=level(y, -22.0, -3), length=ck.length)
 
 
+ENDING_SECONDS = 61.135
+
+
 def ending() -> dict:
     """一生：同一个主题从头到尾走一遍，每四小节老一个阶段，最后八音盒一个人收尾。不循环。"""
     bpm = 74
@@ -1340,6 +1343,8 @@ def ending() -> dict:
     for i, (deg, gap) in enumerate([(3, 0.0), (5, 1.0), (6, 2.25)]):
         coda.add(inst.music_box(P(deg, 1), 2.0, 0.7 - 0.08 * i), gap, 0.5)
     mx.add(_hall_pad(coda.buf, decay=2.8, predelay=0.024, damp=4400.0, wet=0.34, width=1.05, low_cut=150.0), t)
-    y = trim(mx.buf, -62, 1.5)
+    # 一生回放的时间表（client/scripts/ui/life_replay_timeline.gd 的 LENGTH）认这个长度：换乐器、改混响都不许变
+    y = trim(mx.buf, -62, 1.5)[:sec(ENDING_SECONDS)]
+    y = np.concatenate([y, np.zeros((sec(ENDING_SECONDS) - len(y), 2))])
     y = warmth(y, drive=0.16)
     return dict(audio=level(y, -20.0, -2), length=len(y) / 44100.0)

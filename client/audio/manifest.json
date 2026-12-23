@@ -486,568 +486,568 @@
   },
   "music/child_bed.ogg": {
    "seconds": 40.0,
-   "lufs": -24.8,
-   "peak": -11.2,
+   "lufs": -24.9,
+   "peak": -3.8,
    "loop": true,
-   "bytes": 334277
+   "bytes": 440516
   },
   "music/child_call_mei.ogg": {
-   "seconds": 4.096,
-   "lufs": -18.0,
-   "peak": -10.0,
-   "bytes": 30461
+   "seconds": 3.817,
+   "lufs": -18.2,
+   "peak": -9.2,
+   "bytes": 27468
   },
   "music/child_call_qing.ogg": {
-   "seconds": 5.206,
+   "seconds": 3.048,
    "lufs": -18.0,
-   "peak": -6.8,
-   "bytes": 28252
+   "peak": -3.0,
+   "bytes": 25281
   },
   "music/child_eve.ogg": {
    "seconds": 40.0,
-   "lufs": -26.2,
-   "peak": -14.7,
+   "lufs": -26.4,
+   "peak": -15.0,
    "loop": true,
-   "bytes": 188411
+   "bytes": 200519
   },
   "music/child_he.ogg": {
    "seconds": 40.0,
-   "lufs": -36.1,
-   "peak": -21.0,
+   "lufs": -36.4,
+   "peak": -22.6,
    "loop": true,
-   "bytes": 128383
+   "bytes": 169959
   },
   "music/child_mei.ogg": {
    "seconds": 40.0,
-   "lufs": -22.7,
-   "peak": -11.6,
+   "lufs": -22.9,
+   "peak": -14.2,
    "loop": true,
-   "bytes": 170991
+   "bytes": 147818
   },
   "music/child_mei_b.ogg": {
    "seconds": 40.0,
-   "lufs": -22.8,
-   "peak": -9.5,
+   "lufs": -22.9,
+   "peak": -14.2,
    "loop": true,
-   "bytes": 173291
+   "bytes": 153481
   },
   "music/child_mismatch.ogg": {
-   "seconds": 6.646,
+   "seconds": 5.544,
    "lufs": -17.0,
-   "peak": -7.1,
-   "bytes": 48354
+   "peak": -2.5,
+   "bytes": 44896
   },
   "music/child_miss.ogg": {
-   "seconds": 3.598,
+   "seconds": 3.523,
    "lufs": -18.0,
-   "peak": -6.1,
-   "bytes": 27673
+   "peak": -5.5,
+   "bytes": 29551
   },
   "music/child_morn.ogg": {
    "seconds": 40.0,
-   "lufs": -30.8,
-   "peak": -20.6,
+   "lufs": -31.0,
+   "peak": -17.2,
    "loop": true,
-   "bytes": 138666
+   "bytes": 174086
   },
   "music/child_pass.ogg": {
-   "seconds": 4.099,
+   "seconds": 4.049,
    "lufs": -18.0,
-   "peak": -6.3,
-   "bytes": 31640
+   "peak": -5.7,
+   "bytes": 36604
   },
   "music/child_qing.ogg": {
    "seconds": 40.0,
-   "lufs": -21.7,
-   "peak": -8.9,
+   "lufs": -21.9,
+   "peak": -6.6,
    "loop": true,
-   "bytes": 163566
+   "bytes": 203360
   },
   "music/child_qing_b.ogg": {
    "seconds": 40.0,
-   "lufs": -21.8,
-   "peak": -9.6,
+   "lufs": -21.9,
+   "peak": -7.7,
    "loop": true,
-   "bytes": 173416
+   "bytes": 214390
   },
   "music/child_resonance.ogg": {
-   "seconds": 7.797,
-   "lufs": -17.0,
-   "peak": -3.0,
-   "bytes": 53064
+   "seconds": 6.319,
+   "lufs": -17.1,
+   "peak": -2.0,
+   "bytes": 52401
   },
   "music/child_rise.ogg": {
-   "seconds": 2.685,
+   "seconds": 2.681,
    "lufs": -18.5,
-   "peak": -6.6,
-   "bytes": 14876
+   "peak": -5.1,
+   "bytes": 16443
   },
   "music/child_top.ogg": {
-   "seconds": 5.491,
-   "lufs": -18.2,
-   "peak": -6.0,
-   "bytes": 41074
+   "seconds": 5.471,
+   "lufs": -18.4,
+   "peak": -5.7,
+   "bytes": 48567
   },
   "music/ending.ogg": {
    "seconds": 61.135,
    "lufs": -20.0,
-   "peak": -6.3,
+   "peak": -3.5,
    "loop": false,
-   "bytes": 527510
+   "bytes": 573718
   },
   "music/grow_middle.ogg": {
-   "seconds": 6.645,
-   "lufs": -18.0,
-   "peak": -5.2,
-   "bytes": 50966
-  },
-  "music/grow_old.ogg": {
-   "seconds": 7.198,
-   "lufs": -18.0,
-   "peak": -4.9,
-   "bytes": 51230
-  },
-  "music/grow_teen.ogg": {
-   "seconds": 6.421,
-   "lufs": -18.0,
-   "peak": -5.2,
-   "bytes": 48000
-  },
-  "music/grow_young.ogg": {
-   "seconds": 6.29,
+   "seconds": 6.666,
    "lufs": -18.0,
    "peak": -5.9,
-   "bytes": 51791
+   "bytes": 50030
+  },
+  "music/grow_old.ogg": {
+   "seconds": 7.185,
+   "lufs": -18.0,
+   "peak": -4.9,
+   "bytes": 50484
+  },
+  "music/grow_teen.ogg": {
+   "seconds": 6.39,
+   "lufs": -18.0,
+   "peak": -3.0,
+   "bytes": 55089
+  },
+  "music/grow_young.ogg": {
+   "seconds": 6.242,
+   "lufs": -18.0,
+   "peak": -3.4,
+   "bytes": 46881
   },
   "music/middle_bed.ogg": {
    "seconds": 53.333,
-   "lufs": -25.7,
-   "peak": -12.0,
+   "lufs": -25.4,
+   "peak": -9.1,
    "loop": true,
-   "bytes": 398149
+   "bytes": 474689
   },
   "music/middle_call_mei.ogg": {
-   "seconds": 5.482,
+   "seconds": 5.516,
    "lufs": -18.0,
-   "peak": -8.0,
-   "bytes": 38538
+   "peak": -8.2,
+   "bytes": 41093
   },
   "music/middle_call_qing.ogg": {
-   "seconds": 5.46,
+   "seconds": 5.133,
    "lufs": -18.0,
-   "peak": -5.1,
-   "bytes": 39804
+   "peak": -5.7,
+   "bytes": 33234
   },
   "music/middle_eve.ogg": {
    "seconds": 53.333,
-   "lufs": -26.7,
-   "peak": -16.2,
+   "lufs": -26.3,
+   "peak": -15.5,
    "loop": true,
-   "bytes": 260131
+   "bytes": 292074
   },
   "music/middle_he.ogg": {
    "seconds": 53.333,
-   "lufs": -36.1,
-   "peak": -21.0,
+   "lufs": -35.7,
+   "peak": -20.1,
    "loop": true,
-   "bytes": 250540
+   "bytes": 266578
   },
   "music/middle_mei.ogg": {
    "seconds": 53.333,
-   "lufs": -22.2,
-   "peak": -8.6,
+   "lufs": -21.9,
+   "peak": -11.0,
    "loop": true,
-   "bytes": 242932
+   "bytes": 281140
   },
   "music/middle_mei_b.ogg": {
    "seconds": 53.333,
-   "lufs": -22.2,
-   "peak": -10.1,
+   "lufs": -21.9,
+   "peak": -11.6,
    "loop": true,
-   "bytes": 274354
+   "bytes": 298299
   },
   "music/middle_mismatch.ogg": {
-   "seconds": 8.742,
+   "seconds": 7.8,
    "lufs": -17.0,
-   "peak": -6.8,
-   "bytes": 58604
+   "peak": -5.3,
+   "bytes": 57368
   },
   "music/middle_miss.ogg": {
-   "seconds": 4.215,
+   "seconds": 4.19,
    "lufs": -18.0,
-   "peak": -6.9,
-   "bytes": 31353
+   "peak": -4.5,
+   "bytes": 33438
   },
   "music/middle_morn.ogg": {
    "seconds": 53.333,
-   "lufs": -30.2,
-   "peak": -17.9,
+   "lufs": -29.9,
+   "peak": -14.9,
    "loop": true,
-   "bytes": 198409
+   "bytes": 214422
   },
   "music/middle_pass.ogg": {
-   "seconds": 4.26,
+   "seconds": 4.254,
    "lufs": -18.0,
-   "peak": -4.4,
-   "bytes": 31441
+   "peak": -3.8,
+   "bytes": 33771
   },
   "music/middle_qing.ogg": {
    "seconds": 53.333,
-   "lufs": -21.2,
-   "peak": -6.4,
+   "lufs": -20.8,
+   "peak": -5.7,
    "loop": true,
-   "bytes": 258225
+   "bytes": 220983
   },
   "music/middle_qing_b.ogg": {
    "seconds": 53.333,
-   "lufs": -21.2,
-   "peak": -6.4,
+   "lufs": -20.8,
+   "peak": -7.4,
    "loop": true,
-   "bytes": 265690
+   "bytes": 229888
   },
   "music/middle_resonance.ogg": {
-   "seconds": 9.389,
-   "lufs": -17.7,
-   "peak": -2.0,
-   "bytes": 65076
+   "seconds": 8.816,
+   "lufs": -17.0,
+   "peak": -3.1,
+   "bytes": 66057
   },
   "music/middle_rise.ogg": {
-   "seconds": 2.692,
+   "seconds": 2.683,
    "lufs": -18.5,
-   "peak": -6.3,
-   "bytes": 15842
+   "peak": -5.9,
+   "bytes": 15980
   },
   "music/middle_top.ogg": {
-   "seconds": 5.818,
-   "lufs": -17.7,
-   "peak": -4.0,
-   "bytes": 42544
+   "seconds": 5.801,
+   "lufs": -17.3,
+   "peak": -3.6,
+   "bytes": 44928
   },
   "music/old_bed.ogg": {
    "seconds": 60.952,
-   "lufs": -27.4,
-   "peak": -15.5,
+   "lufs": -26.4,
+   "peak": -13.0,
    "loop": true,
-   "bytes": 510406
+   "bytes": 527353
   },
   "music/old_call_mei.ogg": {
-   "seconds": 5.925,
+   "seconds": 5.73,
    "lufs": -18.0,
-   "peak": -10.7,
-   "bytes": 41375
+   "peak": -9.5,
+   "bytes": 38457
   },
   "music/old_call_qing.ogg": {
-   "seconds": 6.575,
+   "seconds": 5.29,
    "lufs": -18.0,
-   "peak": -6.8,
-   "bytes": 27318
+   "peak": -4.5,
+   "bytes": 32189
   },
   "music/old_eve.ogg": {
    "seconds": 60.952,
-   "lufs": -28.4,
-   "peak": -16.9,
+   "lufs": -27.4,
+   "peak": -14.7,
    "loop": true,
-   "bytes": 257846
+   "bytes": 290097
   },
   "music/old_he.ogg": {
    "seconds": 60.952,
-   "lufs": -38.8,
-   "peak": -24.4,
+   "lufs": -38.0,
+   "peak": -23.6,
    "loop": true,
-   "bytes": 192177
+   "bytes": 253185
   },
   "music/old_mei.ogg": {
    "seconds": 60.952,
-   "lufs": -22.4,
-   "peak": -11.8,
+   "lufs": -21.4,
+   "peak": -12.5,
    "loop": true,
-   "bytes": 260743
+   "bytes": 294494
   },
   "music/old_mei_b.ogg": {
    "seconds": 60.952,
-   "lufs": -22.4,
-   "peak": -10.8,
+   "lufs": -21.4,
+   "peak": -13.1,
    "loop": true,
-   "bytes": 280354
+   "bytes": 306807
   },
   "music/old_mismatch.ogg": {
-   "seconds": 9.955,
+   "seconds": 7.877,
    "lufs": -17.0,
-   "peak": -7.6,
-   "bytes": 59830
+   "peak": -5.9,
+   "bytes": 57634
   },
   "music/old_miss.ogg": {
-   "seconds": 4.359,
+   "seconds": 4.267,
    "lufs": -18.0,
-   "peak": -7.8,
-   "bytes": 30748
+   "peak": -4.6,
+   "bytes": 30752
   },
   "music/old_morn.ogg": {
    "seconds": 60.952,
-   "lufs": -33.4,
-   "peak": -22.2,
+   "lufs": -32.4,
+   "peak": -16.3,
    "loop": true,
-   "bytes": 197324
+   "bytes": 205088
   },
   "music/old_pass.ogg": {
-   "seconds": 4.467,
+   "seconds": 4.383,
    "lufs": -18.0,
-   "peak": -6.2,
-   "bytes": 32097
+   "peak": -2.9,
+   "bytes": 32292
   },
   "music/old_qing.ogg": {
    "seconds": 60.952,
-   "lufs": -21.4,
-   "peak": -10.6,
+   "lufs": -20.3,
+   "peak": -6.5,
    "loop": true,
-   "bytes": 171516
+   "bytes": 250184
   },
   "music/old_qing_b.ogg": {
    "seconds": 60.952,
-   "lufs": -21.4,
-   "peak": -10.1,
+   "lufs": -20.3,
+   "peak": -7.2,
    "loop": true,
-   "bytes": 172737
+   "bytes": 238563
   },
   "music/old_resonance.ogg": {
-   "seconds": 11.114,
+   "seconds": 9.124,
    "lufs": -17.0,
    "peak": -2.5,
-   "bytes": 67137
+   "bytes": 66968
   },
   "music/old_rise.ogg": {
-   "seconds": 2.7,
+   "seconds": 2.693,
    "lufs": -18.5,
-   "peak": -6.1,
-   "bytes": 14653
+   "peak": -5.9,
+   "bytes": 15441
   },
   "music/old_top.ogg": {
-   "seconds": 6.066,
-   "lufs": -17.3,
-   "peak": -5.3,
-   "bytes": 42498
+   "seconds": 5.928,
+   "lufs": -18.2,
+   "peak": -2.3,
+   "bytes": 43678
   },
   "music/roll.ogg": {
    "seconds": 20.87,
    "lufs": -22.0,
-   "peak": -12.3,
+   "peak": -6.9,
    "loop": true,
-   "bytes": 161864
+   "bytes": 231736
   },
   "music/teen_bed.ogg": {
    "seconds": 45.714,
-   "lufs": -24.9,
-   "peak": -11.8,
+   "lufs": -24.6,
+   "peak": -8.6,
    "loop": true,
-   "bytes": 461986
+   "bytes": 494669
   },
   "music/teen_call_mei.ogg": {
-   "seconds": 4.418,
-   "lufs": -18.0,
-   "peak": -7.9,
-   "bytes": 35796
-  },
-  "music/teen_call_qing.ogg": {
-   "seconds": 4.257,
+   "seconds": 4.194,
    "lufs": -18.0,
    "peak": -6.6,
-   "bytes": 34785
+   "bytes": 35221
+  },
+  "music/teen_call_qing.ogg": {
+   "seconds": 3.586,
+   "lufs": -18.0,
+   "peak": -3.9,
+   "bytes": 29502
   },
   "music/teen_eve.ogg": {
    "seconds": 45.714,
-   "lufs": -26.4,
-   "peak": -15.3,
+   "lufs": -26.1,
+   "peak": -14.6,
    "loop": true,
-   "bytes": 204439
+   "bytes": 237545
   },
   "music/teen_he.ogg": {
    "seconds": 45.714,
-   "lufs": -36.3,
-   "peak": -20.1,
+   "lufs": -36.0,
+   "peak": -21.2,
    "loop": true,
-   "bytes": 208889
+   "bytes": 224928
   },
   "music/teen_mei.ogg": {
    "seconds": 45.714,
-   "lufs": -22.9,
-   "peak": -10.7,
+   "lufs": -22.6,
+   "peak": -9.8,
    "loop": true,
-   "bytes": 208873
+   "bytes": 236319
   },
   "music/teen_mei_b.ogg": {
    "seconds": 45.714,
-   "lufs": -22.9,
-   "peak": -10.7,
+   "lufs": -22.6,
+   "peak": -11.3,
    "loop": true,
-   "bytes": 231531
+   "bytes": 254755
   },
   "music/teen_mismatch.ogg": {
-   "seconds": 6.195,
+   "seconds": 5.907,
    "lufs": -17.0,
-   "peak": -6.0,
-   "bytes": 50041
+   "peak": -2.5,
+   "bytes": 48004
   },
   "music/teen_miss.ogg": {
-   "seconds": 3.934,
+   "seconds": 3.812,
    "lufs": -18.0,
-   "peak": -7.6,
-   "bytes": 33367
+   "peak": -6.6,
+   "bytes": 33388
   },
   "music/teen_morn.ogg": {
    "seconds": 45.714,
-   "lufs": -30.9,
-   "peak": -19.5,
+   "lufs": -30.6,
+   "peak": -21.8,
    "loop": true,
-   "bytes": 155846
+   "bytes": 196487
   },
   "music/teen_pass.ogg": {
-   "seconds": 4.232,
+   "seconds": 4.186,
    "lufs": -18.0,
-   "peak": -6.2,
-   "bytes": 34604
+   "peak": -5.4,
+   "bytes": 36637
   },
   "music/teen_qing.ogg": {
    "seconds": 45.714,
-   "lufs": -21.9,
-   "peak": -7.8,
+   "lufs": -21.6,
+   "peak": -5.4,
    "loop": true,
-   "bytes": 223545
+   "bytes": 216134
   },
   "music/teen_qing_b.ogg": {
    "seconds": 45.714,
-   "lufs": -21.9,
-   "peak": -9.3,
+   "lufs": -21.6,
+   "peak": -5.9,
    "loop": true,
-   "bytes": 232661
+   "bytes": 217832
   },
   "music/teen_resonance.ogg": {
-   "seconds": 7.145,
-   "lufs": -17.0,
-   "peak": -3.2,
-   "bytes": 56391
+   "seconds": 6.802,
+   "lufs": -17.4,
+   "peak": -2.0,
+   "bytes": 56680
   },
   "music/teen_rise.ogg": {
-   "seconds": 2.7,
+   "seconds": 2.691,
    "lufs": -18.5,
-   "peak": -6.7,
-   "bytes": 15588
+   "peak": -7.4,
+   "bytes": 15552
   },
   "music/teen_top.ogg": {
-   "seconds": 5.626,
-   "lufs": -16.7,
-   "peak": -4.9,
-   "bytes": 45323
+   "seconds": 5.579,
+   "lufs": -18.2,
+   "peak": -4.7,
+   "bytes": 47157
   },
   "music/title.ogg": {
    "seconds": 50.526,
    "lufs": -23.0,
-   "peak": -10.8,
+   "peak": -7.6,
    "loop": true,
-   "bytes": 485132
+   "bytes": 497368
   },
   "music/young_bed.ogg": {
    "seconds": 38.4,
-   "lufs": -24.6,
-   "peak": -11.4,
+   "lufs": -24.9,
+   "peak": -8.4,
    "loop": true,
-   "bytes": 378250
+   "bytes": 407265
   },
   "music/young_call_mei.ogg": {
-   "seconds": 4.61,
+   "seconds": 4.286,
    "lufs": -18.0,
-   "peak": -10.5,
-   "bytes": 37055
+   "peak": -8.2,
+   "bytes": 32357
   },
   "music/young_call_qing.ogg": {
-   "seconds": 4.614,
+   "seconds": 4.215,
    "lufs": -18.0,
-   "peak": -8.1,
-   "bytes": 35712
+   "peak": -6.2,
+   "bytes": 28829
   },
   "music/young_eve.ogg": {
    "seconds": 38.4,
-   "lufs": -26.1,
-   "peak": -14.3,
+   "lufs": -26.4,
+   "peak": -13.4,
    "loop": true,
-   "bytes": 177056
+   "bytes": 185010
   },
   "music/young_he.ogg": {
    "seconds": 38.4,
-   "lufs": -36.1,
-   "peak": -21.6,
+   "lufs": -36.3,
+   "peak": -21.0,
    "loop": true,
-   "bytes": 180780
+   "bytes": 190678
   },
   "music/young_mei.ogg": {
    "seconds": 38.4,
-   "lufs": -22.6,
-   "peak": -12.2,
+   "lufs": -22.9,
+   "peak": -10.2,
    "loop": true,
-   "bytes": 206988
+   "bytes": 180982
   },
   "music/young_mei_b.ogg": {
    "seconds": 38.4,
-   "lufs": -22.6,
-   "peak": -10.5,
+   "lufs": -22.9,
+   "peak": -11.1,
    "loop": true,
-   "bytes": 219002
+   "bytes": 196761
   },
   "music/young_mismatch.ogg": {
-   "seconds": 6.509,
+   "seconds": 6.061,
    "lufs": -17.0,
-   "peak": -5.4,
-   "bytes": 51484
+   "peak": -4.3,
+   "bytes": 44769
   },
   "music/young_miss.ogg": {
-   "seconds": 3.676,
+   "seconds": 3.617,
    "lufs": -18.0,
-   "peak": -7.6,
-   "bytes": 30422
+   "peak": -5.3,
+   "bytes": 27037
   },
   "music/young_morn.ogg": {
    "seconds": 38.4,
-   "lufs": -30.6,
-   "peak": -20.6,
+   "lufs": -30.9,
+   "peak": -20.8,
    "loop": true,
-   "bytes": 138778
+   "bytes": 138650
   },
   "music/young_pass.ogg": {
-   "seconds": 4.078,
+   "seconds": 4.067,
    "lufs": -18.0,
-   "peak": -7.1,
-   "bytes": 33665
+   "peak": -7.4,
+   "bytes": 29487
   },
   "music/young_qing.ogg": {
    "seconds": 38.4,
-   "lufs": -21.6,
-   "peak": -9.4,
+   "lufs": -21.9,
+   "peak": -5.0,
    "loop": true,
-   "bytes": 219192
+   "bytes": 178074
   },
   "music/young_qing_b.ogg": {
    "seconds": 38.4,
-   "lufs": -21.6,
-   "peak": -10.2,
+   "lufs": -21.9,
+   "peak": -7.6,
    "loop": true,
-   "bytes": 216018
+   "bytes": 176194
   },
   "music/young_resonance.ogg": {
-   "seconds": 7.181,
-   "lufs": -17.0,
-   "peak": -4.5,
-   "bytes": 56319
+   "seconds": 7.089,
+   "lufs": -18.0,
+   "peak": -2.0,
+   "bytes": 53575
   },
   "music/young_rise.ogg": {
    "seconds": 2.7,
    "lufs": -18.5,
-   "peak": -6.7,
-   "bytes": 23465
+   "peak": -5.0,
+   "bytes": 23742
   },
   "music/young_top.ogg": {
    "seconds": 5.491,
-   "lufs": -17.0,
-   "peak": -6.3,
-   "bytes": 44857
+   "lufs": -17.7,
+   "peak": -6.9,
+   "bytes": 39762
   },
   "sfx/act_eat.ogg": {
    "seconds": 1.265,

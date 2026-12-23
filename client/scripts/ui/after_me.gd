@@ -64,7 +64,7 @@ static func watching(life: Dictionary, me: String) -> bool:
 ## 离世那一页上的字（Fx.era_cards 的写法）。season 是右边那个人穿哪个季节的衣服，和街上一样
 static func page(role: String, me: String, age: int, life: Dictionary, names: Dictionary, content: Dictionary, season := "") -> Array:
 	var other := "mei" if me == "qing" else "qing"
-	var out: Array = [["@people", 0, [{"role": role, "stage": "old", "season": season, "pose": "wave", "side": 1, "at": 0.77, "big": 1.12}]]]
+	var out: Array = [["@people", 0, [{"role": role, "stage": "old", "season": season, "pose": "farewell", "side": 1, "at": 0.77, "big": 1.12}]]]
 	var born := LifeTime.born_year(life, content)
 	if born > 0:
 		out.append(["%d 到 %d" % [born, born + age], 38, P.INK_MID])

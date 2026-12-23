@@ -6,12 +6,15 @@ extends Control
 const Portrait := preload("res://scripts/world3d/portrait_stage.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 
+const Drama := preload("res://scripts/world3d/drama3d.gd")
+
 const IN := 0.2
 const BOX := Vector2(760, 940)
 
 var _stages: Dictionary = {}  ## role -> Portrait
 var _tween: Tween
 var _people: Array = []
+var shown: Dictionary = {}    ## role -> 这张卡上最后演的是哪一出；关了卡，街上那个人接着这股劲
 var _was: Dictionary = {}     ## 刚收走的人：role -> side
 var _was_frame := -1          ## 哪一帧收走的。紧跟着又请回来的（选完一件事，结果卡接着弹）站着不动，不重新走进来
 
@@ -41,6 +44,7 @@ func play(people: Array, again := true) -> void:
 	if people.is_empty() or not is_inside_tree():
 		return
 	_people = people
+	shown = {}
 	_tween = null
 	var just := Engine.get_process_frames() - _was_frame <= 2
 	for who in people:
@@ -50,11 +54,14 @@ func play(people: Array, again := true) -> void:
 			add_child(made)
 			_stages[role] = made
 		var st: Control = _stages[role]
+		shown[role] = str(who.get("pose", "idle"))
 		var side := float(who.get("side", -1))
 		st.size = BOX * float(who.get("big", 1.0))
 		st.visible = true
+		st.cue(int(signf(side)))
 		st.show_model(role, str(who.get("stage", "childhood")), str(who.get("pose", "idle")), true, str(who.get("season", "")))
-		var turn := deg_to_rad(26.0) * -side
+		# 演戏的时候身子别侧太过：脸往镜头这边让一点（cheat out），表情才看得见
+		var turn := deg_to_rad(13.0 if Drama.has(str(who.get("pose", ""))) else 26.0) * -side
 		st.rotate_by(turn - st._angle)
 		var home := _home(who)
 		if not again or just and float(_was.get(role, 0.0)) == side:
@@ -68,8 +75,11 @@ func play(people: Array, again := true) -> void:
 
 ## 站着的那个人换个样子（考过了蹦一下、没成挠挠头），人不挪地方
 func react(role: String, pose: String) -> void:
+	if not visible or not ok():
+		return
 	for who in _people:
 		if str(who.role) == role and _stages.has(role):
+			shown[role] = pose
 			var st: Control = _stages[role]
 			var turn: float = st._angle
 			st.show_model(role, str(who.get("stage", "childhood")), pose, true, str(who.get("season", "")))

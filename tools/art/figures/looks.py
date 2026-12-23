@@ -101,6 +101,27 @@ LOOKS = {
                      pal=dict(top="#D9B878", stripe="#8E6E38", accent="#8E6E38", bottom="#4B5666", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2"), weave=dict(bottom="denim")),
     "folk_girl": dict(hair=partial(G.girl_pigtails, seed=33), fit=.943, wear=W.girl_childhood, shade=dict(base="#33262A", root="#1A1216", tip="#4A3A3C", glow="#5E4A48", shine="#A0989A"), legs=(.40, 1.06), child=True,
                       pal=dict(top="#6E7F8E", bottom="#6E7F8E", inner="#E4DCC8", accent="#8496A6", shoes="#4A3436", sole="#1C1719", socks="#E9E2D2"), weave=dict(top="wool", bottom="wool", shoes="leather")),
+    # 街坊换季：只做平常那身不合时令的。贴图小一号；上衣、裤子的颜色进游戏还要按人换（stage3d.gd 的 FOLK_LOOK）
+    "folk_man_summer": dict(of="folk_man", tex=768, fit=.887, wear=Y.boy_middle_summer, glasses=dict(), side=2048,
+                            pal=dict(top="#D9DDDC", trim="#D9DDDC", extra2="#8F9AA6", inner="#EDE8DC", accent="#3B4048", bottom="#3B3C46", metal="#8C887E", paper="#E9E3D6", shoes="#2A2428", socks="#3A3840", sole="#1C1719"),
+                            weave=dict(top="pin", trim="pin", bottom="wool", metal="leather", shoes="leather")),
+    "folk_worker_summer": dict(of="folk_worker", tex=768, fit=.887, wear=Y.boy_old_summer, side=2048,
+                               pal=dict(top="#A9B8C6", trim="#94A5B6", accent="#4A5666", inner="#EDE8DC", bottom="#3C4A60", shoes="#5C6448", sole="#C9C2B0"), weave=dict(bottom="denim")),
+    "folk_grandpa_summer": dict(of="folk_grandpa", tex=768, fit=.885, wear=Y.boy_old_summer, side=2048, glasses=dict(slot="metal", square=2.2, tall=.0205, wire=.0011, drop=.006),
+                                pal=dict(top="#E4DECF", trim="#D5CDBB", accent="#7A6E5A", inner="#F0EBDF", bottom="#5B5C64", shoes="#232026", sole="#E4DDCE"), weave=dict(bottom="wool", shoes="wool")),
+    "folk_aunt_summer": dict(of="folk_aunt", tex=768, fit=.877, wear=Y.aunt_summer, side=2048,
+                             pal=dict(top="#DDD3DC", trim="#C9BBC9", inner="#EDE8DC", extra="#8A9A84", extra2="#8A6A94", paper="#F1ECE0", bottom="#3E3B48", shoes="#26222A", sole="#E4DDCE"), weave=dict(top="print", trim="print", bottom="wool", shoes="wool")),
+    "folk_granny_summer": dict(of="folk_granny", tex=768, fit=.897, wear=Y.granny_summer, side=2048,
+                               pal=dict(top="#D3D6D8", trim="#4A5262", inner="#EFE8DA", extra="#7C8A96", extra2="#5E6E86", bottom="#4A4852", shoes="#232026", sole="#E4DDCE"), weave=dict(top="print", shoes="wool")),
+    "folk_woman_winter": dict(of="folk_woman", tex=768, fit=.888, wear=partial(Y.girl_middle_winter, stick=False), side=2048,
+                              pal=dict(top="#8C7A68", trim="#6E5E50", inner="#CFC2AE", accent="#D8CFC0", extra="#B7A48C", metal="#A89A7C", bottom="#35313C", shoes="#3A2C2C", socks="#3A2C30", sole="#1C1719"),
+                              weave=dict(accent="knit", inner="knit", trim="knit", metal="leather", shoes="leather")),
+    "folk_boy_winter": dict(of="folk_boy", tex=768, fit=.930, wear=Y.boy_childhood_winter, side=2048, child=True,
+                            pal=dict(top="#5E6E84", trim="#50607A", leather="#6E5A44", accent="#B0843E", inner="#EFE9DC", metal="#8C7A54", bottom="#3E424E", stripe="#8E6E38", shoes="#6A5A50", sole="#E9E2D2", socks="#E9E2D2", paper="#E9E2D2"),
+                            weave=dict(top="cord", trim="cord", accent="knit", bottom="cord", metal="leather")),
+    "folk_girl_winter": dict(of="folk_girl", tex=768, fit=.943, wear=Y.girl_childhood_winter, side=2048, child=True,
+                             pal=dict(top="#B98A5E", trim="#8E6844", inner="#F2EDE0", accent="#8496A6", paper="#EFE8DA", extra="#DCD2BC", bottom="#4A4E5E", shoes="#4A3436", sole="#1C1719", socks="#E9E2D2"),
+                             weave=dict(extra="knit", bottom="cord", shoes="leather")),
 }
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

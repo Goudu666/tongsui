@@ -761,5 +761,154 @@
    "bottom": "cord",
    "shoes": "leather"
   }
+ },
+ "folk_grandpa_summer": {
+  "pal": {
+   "top": "#E4DECF",
+   "trim": "#D5CDBB",
+   "accent": "#7A6E5A",
+   "inner": "#F0EBDF",
+   "bottom": "#5B5C64",
+   "shoes": "#232026",
+   "sole": "#E4DDCE"
+  },
+  "weave": {
+   "bottom": "wool",
+   "shoes": "wool"
+  }
+ },
+ "folk_worker_summer": {
+  "pal": {
+   "top": "#A9B8C6",
+   "trim": "#94A5B6",
+   "accent": "#4A5666",
+   "inner": "#EDE8DC",
+   "bottom": "#3C4A60",
+   "shoes": "#5C6448",
+   "sole": "#C9C2B0"
+  },
+  "weave": {
+   "bottom": "denim"
+  }
+ },
+ "folk_man_summer": {
+  "pal": {
+   "top": "#D9DDDC",
+   "trim": "#D9DDDC",
+   "extra2": "#8F9AA6",
+   "inner": "#EDE8DC",
+   "accent": "#3B4048",
+   "bottom": "#3B3C46",
+   "metal": "#8C887E",
+   "paper": "#E9E3D6",
+   "shoes": "#2A2428",
+   "socks": "#3A3840",
+   "sole": "#1C1719"
+  },
+  "weave": {
+   "top": "pin",
+   "trim": "pin",
+   "bottom": "wool",
+   "metal": "leather",
+   "shoes": "leather"
+  }
+ },
+ "folk_aunt_summer": {
+  "pal": {
+   "top": "#DDD3DC",
+   "trim": "#C9BBC9",
+   "inner": "#EDE8DC",
+   "extra": "#8A9A84",
+   "extra2": "#8A6A94",
+   "paper": "#F1ECE0",
+   "bottom": "#3E3B48",
+   "shoes": "#26222A",
+   "sole": "#E4DDCE"
+  },
+  "weave": {
+   "top": "print",
+   "trim": "print",
+   "bottom": "wool",
+   "shoes": "wool"
+  }
+ },
+ "folk_granny_summer": {
+  "pal": {
+   "top": "#D3D6D8",
+   "trim": "#4A5262",
+   "inner": "#EFE8DA",
+   "extra": "#7C8A96",
+   "extra2": "#5E6E86",
+   "bottom": "#4A4852",
+   "shoes": "#232026",
+   "sole": "#E4DDCE"
+  },
+  "weave": {
+   "top": "print",
+   "shoes": "wool"
+  }
+ },
+ "folk_woman_winter": {
+  "pal": {
+   "top": "#8C7A68",
+   "trim": "#6E5E50",
+   "inner": "#CFC2AE",
+   "accent": "#D8CFC0",
+   "extra": "#B7A48C",
+   "metal": "#A89A7C",
+   "bottom": "#35313C",
+   "shoes": "#3A2C2C",
+   "socks": "#3A2C30",
+   "sole": "#1C1719"
+  },
+  "weave": {
+   "accent": "knit",
+   "inner": "knit",
+   "trim": "knit",
+   "metal": "leather",
+   "shoes": "leather"
+  }
+ },
+ "folk_girl_winter": {
+  "pal": {
+   "top": "#B98A5E",
+   "trim": "#8E6844",
+   "inner": "#F2EDE0",
+   "accent": "#8496A6",
+   "paper": "#EFE8DA",
+   "extra": "#DCD2BC",
+   "bottom": "#4A4E5E",
+   "shoes": "#4A3436",
+   "sole": "#1C1719",
+   "socks": "#E9E2D2"
+  },
+  "weave": {
+   "extra": "knit",
+   "bottom": "cord",
+   "shoes": "leather"
+  }
+ },
+ "folk_boy_winter": {
+  "pal": {
+   "top": "#5E6E84",
+   "trim": "#50607A",
+   "leather": "#6E5A44",
+   "accent": "#B0843E",
+   "inner": "#EFE9DC",
+   "metal": "#8C7A54",
+   "bottom": "#3E424E",
+   "stripe": "#8E6E38",
+   "shoes": "#6A5A50",
+   "sole": "#E9E2D2",
+   "socks": "#E9E2D2",
+   "paper": "#E9E2D2"
+  },
+  "weave": {
+   "top": "cord",
+   "trim": "cord",
+   "accent": "knit",
+   "bottom": "cord",
+   "metal": "leather"
+  }
  }
 }

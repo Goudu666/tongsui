@@ -53,7 +53,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 
 ## 远处的人
 
-`place3d.gd` 的 `person(哪种人, 脚底, 身高, 衣服颜色, 从多高往上露, 朝哪边)`、`bystander()`、`crowd()` 都是贴片，图是 `client/art3d/crowd/crowd.png`：九个街坊的新模型拍的 32 格，站着、背影、坐着吃饭看书、侧着坐车。一个人两个三角形，吃场景的光，也投影子。街坊的模型或衣服改了就重拍：`tools/shots/crowd_atlas.gd`，命令在文件开头。别再拿盒子和球搭没有脸的人。
+`place3d.gd` 的 `person(哪种人, 脚底, 身高, 衣服颜色, 从多高往上露, 朝哪边)`、`bystander()`、`crowd()` 都是贴片，图是 `client/art3d/crowd/crowd.png`（夏天、冬天另有 `crowd_summer.png`、`crowd_winter.png`，换季时换）：九个街坊的新模型拍的 32 格，站着、背影、坐着吃饭看书、侧着坐车。一个人两个三角形，吃场景的光，也投影子。街坊的模型或衣服改了就重拍：`tools/shots/crowd_atlas.gd`，命令在文件开头。别再拿盒子和球搭没有脸的人。
 
 ## 招牌
 

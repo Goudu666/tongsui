@@ -518,6 +518,8 @@ func _dress(m: Dictionary, mats: Dictionary) -> void:
 		mats.cloth.set_shader_parameter("baked", m.cloth.baked)
 		var pal := BASE_PAL.duplicate()
 		pal.merge(m.cloth.pal, true)
+		if role == "folk":
+			pal.merge(look.get("pal", {}), true)  # 街坊一个模子好几个人，靠颜色分（stage3d.gd 的 FOLK_LOOK）
 		_dye(mats.cloth, pal, m.cloth.weave)
 		var line := _line_mat(false, 0.62)
 		mats.cloth.next_pass = line

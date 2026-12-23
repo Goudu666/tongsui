@@ -1,70 +1,99 @@
 extends SceneTree
-## 人像的表演连续帧：剧情卡旁边那半身像（world3d/portrait_stage.gd），一出戏按时刻切成几格排一条，或者一帧帧存下来拼片子。
-##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/drama.gd -- --out=/tmp/dr \
-##     --jobs="win@mei:young;fail@qing:teen" [--at=0.1,0.6,1.2,3.4,5.2] [--film=24 --secs=8] [--side=1] [--season=winter] [--h=520]
-const Portrait := preload("res://scripts/world3d/portrait_stage.gd")
-const BOX := Vector2(760, 940)
-var opt := {"out": "/tmp/dr", "jobs": "", "at": "0.0,0.35,1.1,2.0,3.4,5.0,7.0", "film": "0", "secs": "8", "side": "-1", "season": "", "h": "520"}
+## 重场戏一句一张：先演的几句、选项卡、选完的几句、结果卡。改 content/drama.yaml 或 ui/drama_ui.gd 以后看一遍。
+##   node tools/shots/drama_dump.mjs <json>   先让影子过几辈子，把每件重场戏当时的局面记下来
+##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script tools/shots/drama.gd -- --out=<目录> --frames=<json> [--only=s7_dig,ls_morning]
+## 不联网：把记下来的 SNAPSHOT / WORLD / EVENT / LOG 原样喂给 main.gd。
+
+var out_dir := "user://shots"
+var frames: Dictionary = {}
+var only: Array = []
+var main: Node
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
-		var i := a.find("=")
-		if i > 0:
-			opt[a.substr(2, i - 2)] = a.substr(i + 1)
-	DirAccess.make_dir_recursive_absolute(opt.out)
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+		if a.begins_with("--frames="):
+			frames = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("--frames=")))
+		if a.begins_with("--only="):
+			only = Array(a.trim_prefix("--only=").split(","))
+	DirAccess.make_dir_recursive_absolute(out_dir)
 	_run()
 
 
+func _wait(sec: float) -> void:
+	await create_timer(sec).timeout
+
+
+## 软件渲染一秒画不了几张：街景画过一张就停住（最后那张留着），等的都按帧数算，人才站得稳
+func _frames(n: int) -> void:
+	var t := Time.get_ticks_msec()
+	for i in n:
+		await process_frame
+	print("  %d 帧 %d 毫秒" % [n, Time.get_ticks_msec() - t])
+
+
+func _freeze() -> void:
+	for v in [main.world.stage3d.vp, main.world.stage3d.soft_vp]:
+		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func _snap(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, name])
+	print("shot ", name, " ", Time.get_ticks_msec() / 1000, " 秒")
+
+
+func _drama(tag: String) -> void:
+	var i := 0
+	while main.drama.on:
+		main.drama._open = 9.0
+		main.drama._t = 9.0
+		await _frames(9 if i == 0 else 2)
+		await _snap("%s_%02d" % [tag, i])
+		main.drama._t = 9.0
+		main.drama.tap()
+		i += 1
+
+
 func _run() -> void:
-	var h := int(opt.h)
-	var box := Vector2(h * BOX.x / BOX.y, h)
-	var vp := SubViewport.new()
-	vp.size = Vector2i(box.round())
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(vp)
-	var paper := ColorRect.new()
-	paper.color = Color("#cfc6b4")
-	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vp.add_child(paper)
-	var st: Control = Portrait.new()
-	vp.add_child(st)
-	st.size = box
-	await process_frame
-	for job: String in str(opt.jobs).split(";", false):
-		var side := float(opt.side)
-		var part := job.split("@")
-		var who := part[1].split(":")
-		if who.size() > 2:
-			side = float(who[2])
-		if st.has_method("cue"):
-			st.cue(int(side))
-		st.show_model(who[0], who[1], part[0], true, str(opt.season))
-		st.rotate_by(deg_to_rad(13.0 if FileAccess.file_exists("res://scripts/world3d/drama3d.gd") and load("res://scripts/world3d/drama3d.gd").has(part[0]) else 26.0) * -side - st._angle)
-		st.set_process(false)
-		var name := job.replace("@", "_").replace(":", "_")
-		var t := 0.0
-		var film := int(opt.film)
-		if film > 0:
-			DirAccess.make_dir_recursive_absolute("%s/%s" % [opt.out, name])
-			for i in int(float(opt.secs) * film):
-				st._process(1.0 / film)
-				await process_frame
-				await RenderingServer.frame_post_draw
-				vp.get_texture().get_image().save_jpg("%s/%s/%04d.jpg" % [opt.out, name, i], 0.92)
+	load("res://scripts/world3d/stage3d.gd").set_mode("on", false)  # 出图机器慢，别让它自己退回平面画
+	change_scene_to_file("res://scenes/main.tscn")
+	await _wait(1.5)
+	main = current_scene
+	print("开机 %d 秒" % (Time.get_ticks_msec() / 1000))
+	for id in frames:
+		if not only.is_empty() and not only.any(func(o): return str(id).begins_with(o)):
 			continue
-		var row: Array = []
-		for at: String in str(opt.at).split(","):
-			while t < float(at) - 0.0001:
-				var dt := minf(1.0 / 30.0, float(at) - t)
-				st._process(dt)
-				t += dt
-			await process_frame
-			await RenderingServer.frame_post_draw
-			row.append(vp.get_texture().get_image())
-		var w: int = row[0].get_width()
-		var sheet := Image.create(w * row.size(), row[0].get_height(), false, row[0].get_format())
-		for i in row.size():
-			sheet.blit_rect(row[i], Rect2i(Vector2i.ZERO, row[i].get_size()), Vector2i(w * i, 0))
-		sheet.save_jpg("%s/%s.jpg" % [opt.out, name], 0.92)
+		var f: Dictionary = frames[id]
+		main.my_role = f.me
+		main._on_snapshot(f.snapshot)
+		main._on_world_state(f.world.duplicate(true))
+		await _frames(2)
+		while main.fx.is_busy():
+			main.fx.dismiss()
+			await _wait(0.3)
+		main._close_modal()
+		_freeze()
+		print("%s 摆好 %d 秒" % [id, Time.get_ticks_msec() / 1000])
+		if f.has("event"):
+			main.cards.on_event_started(f.event)
+			await _drama(str(id) + "_a")
+			await _frames(4)
+			await _snap(str(id) + "_b_card")
+		main._on_log_entries({"entries": [f.entry]})
+		await _drama(str(id) + "_c")
+		await _frames(6)
+		for i in 40:  # 讣告是整屏一页，等它撕开铺平
+			if str(id) != "death" or main.fx.is_busy() and i > 25:
+				break
+			await _frames(1)
+		await _snap(str(id) + "_d_result")
+		while main.fx.is_busy():
+			main.fx.dismiss()
+			await _wait(0.3)
+		main._held_logs.clear()
+		main._held_event = {}
+		main._close_modal()
 	quit()

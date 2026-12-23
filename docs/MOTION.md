@@ -202,7 +202,7 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 
 哪件事演哪一出由 `ui/tone.gd` 定：事情来了看选项给的心情和几个词，揭晓看过没过线、差几分。加一出：`SHOW` 里写时间表，写它用到的 `_姿势()`，要单给一个人写就叫 `_qing_姿势()`。
 
-看图：`tools/shots/drama.gd -- --out=/tmp/d --jobs="win@mei:young;fail@qing:teen" --at=0.6,1.5,3.2,6.0`。
+看图：`tools/shots/acts.gd -- --out=/tmp/d --jobs="win@mei:young;fail@qing:teen" --at=0.6,1.5,3.2,6.0`。
 
 ## 心情
 
@@ -246,7 +246,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 一出演完收回平常站姿，手原来一帧能跳 62 厘米。混合两套姿势会插出半路的怪样子，所以用惯性化（inertialization，《战争机器 4》的办法，只读过摘要）：胳膊立刻照新姿势摆好，再把换的那一刻差的那一截叠回去，照五次曲线还清（`_carry_over`）。
 
-## 量过的数（2026-12-24，`tests/unit_drama.gd`、`/mnt/project-files/scorecard/tools/moves.gd`）
+## 量过的数（2026-12-24，`tests/unit_acts.gd`、`/mnt/project-files/scorecard/tools/moves.gd`）
 
 | 量什么 | 改前 | 改后 |
 | --- | --- | --- |

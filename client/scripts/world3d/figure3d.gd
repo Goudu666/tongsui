@@ -153,6 +153,9 @@ static func warm(id: String, season := "") -> bool:
 		_land()
 	if _models.has(key):
 		return true
+	if not OS.has_feature("threads"):
+		_keep(key, _read(id, season))  # 网页版没有线程：Thread 起不来，is_alive() 却一直是真，_land 会等到天荒地老
+		return true
 	if key != _reading and not _line.any(func(q: Array) -> bool: return q[0] == key):
 		_line.append([key, id, season])
 	if _reading == "" and not _line.is_empty():

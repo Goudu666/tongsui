@@ -1665,6 +1665,8 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var roles = worldAliveRoles(s);
 
   // 关口躲不掉：一天一开头，轮得到的人放下手里的事（睡着的叫起来）一起面对
+  // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
+  if (lastBegin(s, c, out)) return out;
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
   // 主线到了章末还没碰上：一早就发生，不等人走过去
   if (worldStoryForce(s, c, out)) return out;

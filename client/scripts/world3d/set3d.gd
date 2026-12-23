@@ -81,6 +81,8 @@ var eye := {}                 ## 这张图的镜头比平时差多少（米）�
 var _mats: Dictionary = {}
 var _st: Dictionary = {}      ## 当前批次：材质名 → SurfaceTool
 var _era_nodes: Array = []    ## [节点, 从哪个年代起有, 到哪个年代止]
+var _season_now := "summer"
+var _tone := {}               ## 这会儿的歌给的颜色（mood3d.tone）：树叶、河水用
 var _foliage: Array = []      ## 树冠（季节换颜色）
 var _rng := RandomNumberGenerator.new()
 var _labels: Dictionary = {}  ## 店招 → Label3D
@@ -827,6 +829,8 @@ func gable_roof(x0: float, x1: float, y: float, z0: float, z1: float, rise: floa
 
 ## 斜着穿过来的光柱：一头在 a（窗口、门洞），一头在 b（光落下的地方），宽 w 米。早晚有光的时候才亮（stage3d 每次改钟点叫 set_beams）
 const BEAM := preload("res://shaders/3d/beam.gdshader")
+var _tube_lights: Array = []   ## 霓虹灯管和字
+var _tubes_on := 0.0       ## 霓虹开几成
 var _beams: Array = []   ## [材质, 什么时候亮]："day" 白天的窗光 / "dusk" 傍晚的落日 / "lamp" 夜里的灯
 
 func beam(a: Vector3, b: Vector3, w: float, when := "day", k := 1.0, w_end := -1.0) -> void:
@@ -871,9 +875,51 @@ func lamp_share(at: Vector3) -> float:
 ## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成
 func set_beams(sun: Color, day: float, dusk: float, lamp: float) -> void:
 	for b: Array in _beams:
-		var k: float = {"day": day, "dusk": dusk, "lamp": lamp}[b[1]]
-		(b[0] as ShaderMaterial).set_shader_parameter("col", Color("#ffb469") if b[1] == "lamp" else sun)
+		var k: float = {"day": day, "dusk": dusk, "lamp": lamp, "neon": lamp * _tubes_on}[b[1]]
+		if b[1] != "neon":  # 霓虹自己的颜色，定下来就不变
+			(b[0] as ShaderMaterial).set_shader_parameter("col", Color("#ffb469") if b[1] == "lamp" else sun)
 		(b[0] as ShaderMaterial).set_shader_parameter("on", k)
+
+
+## 一根霓虹灯管，外头带一圈晕。只在青年那几年的夜里亮（mood3d 的 neon），别的时候整根不在
+func tube_light(pts: PackedVector3Array, col: Color, halo := 0.0) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st, pts, 0.02, 5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col.lightened(0.45)
+	var mi := MeshInstance3D.new()
+	mi.name = "neon"
+	mi.mesh = st.commit()
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	_tube_lights.append(mi)
+	if halo > 0.0:
+		var box := mi.mesh.get_aabb()
+		tube_glow(box.get_center() + Vector3(0, 0, 0.05), maxf(box.size.x, box.size.y) * 0.5 + halo, col)
+
+
+## 霓虹字：发亮的字，后头一团晕
+func tube_text(text: String, at: Vector3, px: float, col: Color) -> void:
+	var l := _label(text, at, px, col.lightened(0.5))
+	l.shaded = false
+	l.visible = false
+	_tube_lights.append(l)
+
+
+func tube_glow(at: Vector3, r: float, col: Color, k := 0.8) -> void:
+	glow_spot(at, r, "neon", k)
+	(_beams[-1][0] as ShaderMaterial).set_shader_parameter("col", col)
+
+
+## 刚加的那盏灯，霓虹亮着的时候换成这个颜色（不另外加灯：一个东西最多吃八盏）
+func tube_lamp(col: Color) -> void:
+	var l: Light3D = lamps[-1][0]
+	l.set_meta("neon", col)
+	l.set_meta("plain", l.light_color)
 
 
 ## 老厂的烟囱：一道道箍，顶上三圈白
@@ -1287,6 +1333,69 @@ func _boulder(at: Vector3, size: Vector3, col: Color, top: Color, foot: Color, s
 			_tri(hull, at + a * fat, at + b * fat, at + c * fat, n, Color.WHITE)
 
 
+## 哪张图、哪几处有前景的枝子：露天、边上真有树的地方（米；负的是从右往左探）。隔开放，走几步露一枝
+const BOUGHS := {
+	"street": [4.6, -15.8, 24.2, -35.6], "park": [3.4, -12.6, 21.8, -29.0], "zoo": [5.4, -15.0, 24.0, -34.6],
+	"lane": [2.6, -12.4, 23.0], "village": [5.0, -15.4, 23.4, -32.0], "compound": [15.6, -23.4, 30.8],
+	"villa": [16.2, -25.4, 34.4], "primary": [2.8, -25.2], "middle": [2.4], "fair": [3.0, -20.0, 38.0], "funfair": [4.0, -16.4, 31.0],
+}
+
+var _front_boughs: Array = []
+
+
+## 镜头被别人接管的时候（拍照、剧情）收起来：机位一往前，这几枝就怼在脸上。树影留着
+func show_boughs(on: bool) -> void:
+	for n: Node3D in _front_boughs:
+		n.visible = on
+
+
+func boughs(id: String) -> void:
+	for x: float in BOUGHS.get(id, []):
+		bough(absf(x), signf(x))
+
+
+## 镜头跟前探进来的一枝（前景）：从画面顶上垂下来一截，暗的，压住最近的那一层，后头就显得深。
+## 只占顶上一成多，不挡人；冬天剩光杆。shade 是头顶上看不见的那棵：只投影子，树影落在墙上地上
+func bough(x: float, side := 1.0, shade := true, z := 3.1) -> void:
+	var holder := Node3D.new()
+	holder.name = "bough"
+	add_child(holder)
+	var mat := ShaderMaterial.new()
+	mat.shader = FOLIAGE
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 100.0) + 7
+	var pts := PackedVector3Array([Vector3(x - side * 1.5, 3.85, z), Vector3(x - side * 0.5, 3.36, z - 0.1), Vector3(x + side * 0.35, 3.10, z), Vector3(x + side * 1.0, 3.02, z + 0.1)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st, pts, 0.035, 5, 0.012)
+	var stem := _leaf_mesh(st, _mat("trunk"), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	add_child(stem)
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 5:
+		var c := pts[0].lerp(pts[3], 0.24 + 0.19 * k) + Vector3(0, -0.13 + rng.randf() * 0.16, rng.randf() * 0.2)
+		_crown(st, c, Vector3(0.36, 0.17, 0.2) * (1.1 - 0.12 * k), 9, 0.34)
+	var front := _leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	holder.add_child(front)
+	_front_boughs.append_array([stem, front])
+	if shade:
+		st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in 4:
+			var c := Vector3(x - 3.2 + 1.1 * k, 5.5 + 0.5 * sin(k * 2.3 + x), 2.7 + 0.4 * cos(k * 1.7))
+			_crown(st, c, Vector3(0.75, 0.45, 0.6), 12, 0.6)
+		holder.add_child(_leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY))
+	_foliage.append([holder, mat, "bough"])
+
+
+func _leaf_mesh(st: SurfaceTool, mat: Material, casts: int) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = casts as GeometryInstance3D.ShadowCastingSetting
+	return mi
+
+
 func _hedge(at: Vector3, w: float, h: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
@@ -1325,10 +1434,19 @@ var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
 
 
 func set_season(season: String) -> void:
+	_season_now = season
 	for g: Array in _by_season:
 		(g[0] as Node3D).visible = season in (g[1] as Array)
 	if _mats.has("crowdcard"):  # 远处的人也换季：夏天、冬天各有一张（tools/shots/crowd_atlas.gd）
 		(_mats.crowdcard as ShaderMaterial).set_shader_parameter("sheet", load("res://art3d/crowd/crowd%s.png" % ("_" + season if season in ["summer", "winter"] else "")))
+	if _mats.has("tuft"):
+		(_mats["tuft"] as ShaderMaterial).set_shader_parameter("col_a", Color(str(TUFT_COL.get(season, TUFT_COL.summer))))
+	_tint_leaves()
+
+
+## 树叶的颜色：季节定底子，再往这会儿的歌那边偏
+func _tint_leaves() -> void:
+	var season := _season_now
 	# 场景比人低一档饱和：叶子的暗面靠墨绿，亮面是一块平的
 	var cols := {
 		"spring": [Color("#3f6b58"), Color("#9db368")],
@@ -1351,11 +1469,32 @@ func set_season(season: String) -> void:
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")
+		if _tone.get("leaf", []).size() == 2 and season != "winter":  # 跟着歌走；秋天的红黄留着，少偏一点
+			var k := 0.24 if season == "autumn" else 0.5
+			a = a.lerp(_tone.leaf[0], k)
+			b = b.lerp(_tone.leaf[1], k)
+		if kind == "bough":   # 前景压暗，亮的留给后头
+			a = a.darkened(0.55)
+			b = b.darkened(0.42)
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
 		(f[0] as Node3D).visible = season != "winter" or kind == "hedge"
-	if _mats.has("tuft"):
-		(_mats["tuft"] as ShaderMaterial).set_shader_parameter("col_a", Color(str(TUFT_COL.get(season, TUFT_COL.summer))))
+
+
+## 颜色跟着歌走（stage3d 在换图、长大的时候喊）：树叶和水一起偏过去
+func set_tone(t: Dictionary) -> void:
+	_tone = t
+	_tubes_on = float(t.neon)
+	for n: Node3D in _tube_lights:
+		n.visible = _tubes_on > 0.5
+	for l: Array in lamps:
+		if (l[0] as Node).has_meta("neon"):
+			(l[0] as Light3D).light_color = (l[0].get_meta("plain") as Color).lerp(l[0].get_meta("neon"), _tubes_on)
+	_tint_leaves()
+	var m: ShaderMaterial = (get("_water_mat") as ShaderMaterial) if "_water_mat" in self else null
+	if m != null:
+		m.set_shader_parameter("tone", t.water if t.water != null else m.get_shader_parameter("deep"))
+		m.set_shader_parameter("tone_k", 0.5 if t.water != null else 0.0)
 
 
 ## 每帧：只开镜头附近的灯（兼容渲染器一个东西最多吃八盏灯）

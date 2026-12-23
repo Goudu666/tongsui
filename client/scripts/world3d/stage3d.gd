@@ -20,6 +20,7 @@ const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 const Look := preload("res://scripts/world3d/look3d.gd")
+const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
@@ -137,6 +138,11 @@ var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
 ## 这一刻的光（剧情镜头用）：空着就照钟点来。能写的有 key 主光色、sun 太阳往哪走（Vector3）、rim [往哪照, 颜色, 多亮]、
 ## lamp 灯开几成、ratio 光比。写完叫一声 _apply_time()，演完清空再叫一声
 var moment := {}
+var age := ""               ## 几岁了（五个阶段键）。和 look（街上是哪个年代）不是一回事
+var _mood := "child"         ## 这会儿跟着哪首歌的颜色（mood3d.gd）
+var _tone: Dictionary = Mood.tone("child")
+var _tone_from := {}
+var _tone_t := 1.0
 var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
 var _borrowed := {}             ## 拍照时借来的钟点和天气：{minute, night, weather}；真的那份记在 _real 里，还的时候放回去
 var _real := {}
@@ -468,6 +474,8 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.stage = self
 			root3d.add_child(set3d)
 			set3d.build(sc, look, season)
+			if set3d.has_method("boughs"):
+				set3d.boughs(id)
 			set3d.harden()
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
@@ -490,6 +498,7 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.set_season(season)
 	set3d.visible = true
 	_redress()
+	_retone(true)
 	_apply_time()
 	_apply_season()
 	cine.enter(id)
@@ -550,6 +559,30 @@ func set_look(p_look: String) -> void:
 	look = p_look
 	if set3d != null and set3d.has_method("set_look"):
 		set3d.set_look(look)
+
+
+## 几岁了（五个阶段）：颜色跟着这个年纪的歌走，长大那一下慢慢换
+func set_age(p_age: String) -> void:
+	if p_age == age:
+		return
+	var first := age == ""
+	age = p_age
+	_retone(first or Cine.steady)
+	_apply_time()
+
+
+## 该用哪一套颜色（mood3d.gd）。换图当场换，长大走 Mood.FADE 秒
+func _retone(at_once: bool) -> void:
+	var want: String = Mood.pick(scene_id, age)
+	if want != _mood:
+		_mood = want
+		_tone_from = {} if at_once else _tone
+		_tone_t = 1.0 if at_once else 0.0
+	elif at_once:
+		_tone_t = 1.0
+	_tone = Mood.mix(_tone_from, Mood.tone(_mood), smoothstep(0.0, 1.0, _tone_t))
+	if set3d != null and set3d.has_method("set_tone"):
+		set3d.set_tone(_tone)
 
 
 ## p_weather：这张图上正下着的（屋里的图是 ""，天不阴）；p_today：外头今天下的（楼里那张图下雪天楼顶、楼下照样积满）
@@ -678,7 +711,7 @@ func _apply_time() -> void:
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
 	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
-	var pal := palette_at(minute, night, overcast)
+	var pal := Mood.tint(palette_at(minute, night, overcast), _tone, Look.dusk(minute), night, overcast)
 	pal[0] = moment.get("key", pal[0])
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
@@ -686,8 +719,8 @@ func _apply_time() -> void:
 	if SET_TINT.has(scene_id):
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
-		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.62, 0.35, night))
-	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)))
+		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.36, 0.22, night))
+	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio)
 	var day_dir := Look.sun_dir(scene_id, minute, scene_id in SLANT_SETS, scene_id in CLASS_SETS)
 	if set3d != null and "sun_to" in set3d and not set3d.sun_to.is_empty():
 		var by_day: Vector3 = set3d.sun_to.get("day", day_dir)
@@ -742,7 +775,7 @@ func _apply_time() -> void:
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
 	if post != null:
-		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS)
+		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid, [key, shade])
 
 
 func _process(delta: float) -> void:
@@ -755,6 +788,10 @@ func _process(delta: float) -> void:
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
 	var who = world.me() if world.has_method("me") else null
+	if _tone_t < 1.0:
+		_tone_t = minf(1.0, _tone_t + delta / Mood.FADE)
+		_retone(false)
+		_apply_time()
 	cine.tick(delta, who.heading() if who != null else 0.0)
 	_sync_camera()
 	_sync_actors(delta)
@@ -765,17 +802,39 @@ func _process(delta: float) -> void:
 
 
 func _apply_lamps() -> void:
+	# 夜里一个画面一盏主灯：人跟前那盏照旧，离得越远越让着它，黑的地方才有得看。
+	# 屋里（pool 不到 1 的那几首歌）更狠：只留最近的一盏，走到两盏当中慢慢交接
+	var single: bool = scene_id in SLANT_SETS and float(_tone.pool) < 1.0
+	var near := INF
+	if single and night > 0.0:
+		for l in _lamps:
+			if is_instance_valid(l[0]) and float(l[1]) > 0.0:
+				near = minf(near, _off_centre(l[0]))
 	for l in _lamps:
 		if not is_instance_valid(l[0]):
 			continue
 		var light: Light3D = l[0]
 		var on: float = _lamp_on * float(l[1]) * (set3d.lamp_share(light.position) if set3d != null and set3d.has_method("lamp_share") else 1.0)  # 白天不点：屋里靠窗光，灯一开就分不出亮暗
+		if night > 0.0:
+			var far := smoothstep(0.3, 1.8, _off_centre(light) - near) if single else smoothstep(3.0, 7.5, absf(light.position.x - cam.position.x))
+			on *= lerpf(1.0, lerpf(1.0, float(_tone.lone), far), night)
+		if light is OmniLight3D and scene_id in SLANT_SETS:  # 屋里的灯照得到多大一圈：中年的家、租的屋子只照亮跟前
+			var full: float = light.get_meta("range", light.omni_range)
+			light.set_meta("range", full)
+			light.omni_range = full * lerpf(1.0, float(_tone.pool), night)
 		light.visible = on > 0.02
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
+## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
+func _off_centre(light: Light3D) -> float:
+	return Vector2(light.position.x - cam.position.x, light.position.y - cam.position.y).length()
+
+
 ## 2D 镜头看到的世界矩形 → 3D 相机（Z = 0 的面上逐像素重合）
 func _sync_camera() -> void:
+	if set3d != null and set3d.has_method("show_boughs"):
+		set3d.show_boughs(lens == null)
 	if lens != null:
 		lens.aim(cam)
 		return

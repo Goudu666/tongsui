@@ -323,6 +323,7 @@ func _apply_3d(sc: Dictionary) -> void:
 	if weather != null:
 		weather.set_mask(stage3d.weather_mask() if three else [])
 	if three:
+		stage3d.set_age(_stage_now)
 		stage3d.set_look(scene_look())
 		stage3d.set_season(_season, weather.kind if weather != null else "", weather.today() if weather != null else "")
 		stage3d.set_time(minute, light.night)
@@ -439,6 +440,8 @@ func set_stage(stage: String) -> void:
 	if light != null:
 		light.set_stage(stage, not _stage_set)
 	_stage_set = true
+	if stage3d != null:
+		stage3d.set_age(stage)
 	_apply_scene_look()
 
 

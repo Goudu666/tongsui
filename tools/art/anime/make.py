@@ -115,7 +115,7 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
     hc["figure"] = dict(hc["figure"], **c["figure"])
     raw, big, k = human.shape(hc)
     w = body.weights()
-    v, J, _ = body.drop_arms(big(raw) * k, w)
+    v, J, _ = body.drop_arms(big(raw) * k, w, c.get("slope", 0))
     v = throat(v, J["neck"])
     reg = body.regions()
     whole = body.Surf(body.F[reg["skin"]], body.FT[reg["skin"]], 0)
@@ -138,6 +138,11 @@ def make(name, out, wear=None, size=2048, hair=None, form=None):
     for u, k_ in c.get("rest", {}).items():           # 平常的嘴角：带一点笑，两边不一样高
         for n, q in parts.items():
             q.v = q.v + keys[u][n] * k_
+        if u.startswith("eyeHappy"):                  # 平常就眯着笑的人：眨眼、笑眼从眯着的地方接着走，不会合过头
+            for n in parts:
+                keys["eyeBlink" + u[8:]][n] = keys["eyeBlink" + u[8:]][n] - keys[u][n] * k_
+                for w_ in "eyeSquint", "eyeHappy":
+                    keys[w_ + u[8:]][n] = keys[w_ + u[8:]][n] * (1 - k_)
     order = list(keys)
     open_ = head.Face(parts, dict(c["face"], eye_h=max(c["face"].get("eye_h", 1), .92), eye_low=max(c["face"].get("eye_low", 1), .85), droop=0, tilt=max(c["face"].get("tilt", 0), 0)))
     arc = [i for i, u in enumerate(order) if u.startswith("eyeHappy")] if c["face"].get("eye_h", 1) < .8 else []

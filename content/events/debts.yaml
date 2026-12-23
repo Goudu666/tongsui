@@ -283,7 +283,7 @@
   where: alley
   when: [ 1080, 1320 ]
   hint: 喜酒散了，存车处剩两辆车。
-  weight: 40
+  weight: 14
   requires: { minAge: 22, maxAge: 29, flags: [ p_deflect ], notFlags: [ p_estranged, p_married, p_lovers ] }
   title: 存车处
   text: 喝完喜酒散了席，存车处就剩两辆车，挨着。一个蹲下开锁，开了半天：「那天那句，你听见了吧。」

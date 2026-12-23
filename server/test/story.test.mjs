@@ -388,7 +388,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  // 和上面的事件一样补抽：「坐一晚上」「桥两头」这样的结局一千世里两三回，1500 条里本来就会偶尔落到 0
+  const latePair = [];
+  for (let seed = LIVES + 1; deadPair.length > 0 && seed <= LIVES + MORE; seed++) {
+    const got = oneLife(seed).s.ending.pair;
+    if (deadPair.includes(got)) latePair.push(`${got}（第 ${seed} 条）`);
+    deadPair = deadPair.filter((id) => id !== got);
+  }
+  if (latePair.length) console.log(`  补抽结局：${latePair.join("、")}`);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));

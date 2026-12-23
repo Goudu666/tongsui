@@ -13286,7 +13286,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "mirror",
   "stage": "young",
   "seasons": [],
-  "weight": 40,
+  "weight": 14,
   "where": "alley",
   "when": [
    1080,
@@ -28185,7 +28185,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 4,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": "玻璃柜里一排表在走。",
@@ -28320,7 +28320,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 20,
   "where": null,
   "when": null,
   "hint": "镊子夹着一根游丝。",
@@ -112500,7 +112500,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c6133912853e",
+ "version": "b987fe471e38",
  "drama": {
   "recall": {
    "letter": {

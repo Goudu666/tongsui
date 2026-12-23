@@ -349,6 +349,7 @@ FOLKS = {
     "runner": (look(F, "middle", ("mei", 0.4), pants=("ink", 0.7, "flat"), prop="mei"), A.act_exercise, False, ["sweat"]),
     # 大杂院：接水的、糊纸盒的
     "yard_dama": (look(F, "middle", ("ink", 0.35), cardigan=("mei", 0.3), apron=APRON, prop="mei"), A.act_carry, False, ["talk", "sweat"]),
+    "nook_landlord": (look(F, "old", ("ink", 0.35), cardigan=("mei", 0.4), apron=APRON, prop="mei"), act_sweep, False, ["dots", "talk"]),
     "yard_laotou": (look(M, "old", ("ink", 0.3), coat=("ink", 0.5), glasses=True), act_stamp, True, ["dots"]),
     # 小洋楼：剪冬青的园丁、擦车的司机
     "villa_gardener": (look(M, "old", WHITE, coat=("qing", 0.35), hat=("cap", ("paper",)), apron=("qing", 0.3), prop="qing"), act_snip, False, ["note", "dots"]),

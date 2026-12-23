@@ -522,6 +522,8 @@ func _check_places(table: Dictionary, manifest: Dictionary, map: Dictionary) -> 
 			_ok(zones.has(z), "屋子 %s 里的地点不存在：%s" % [k, z])
 			_ok(not seen.has(z), "地点 %s 写进了两种屋子" % z)
 			seen[z] = true
+	for z in table.indoor:
+		_ok(seen.has(z), "屋里的地点 %s 没写进 spaces（哪种屋子、多少回声）" % z)
 	var kinds := {"concrete": true, "asphalt": true, "wet": true, "snow": true}
 	for k in table.floors:
 		kinds[k] = true

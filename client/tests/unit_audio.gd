@@ -82,6 +82,8 @@ func _run() -> void:
 		_ok(cfg.has("every") or cfg.has("at"), "单发声要有 every 或 at：" + str(cfg.files))
 		_check_cfg(cfg, zone_ids)
 
+	_check_places(table, manifest, content.map)
+
 	# 行动音：地图上的每个行动，在每个阶段都落在一条真有的声音上（按导演的映射查：duty 分上学 / 上班，没有自己声音的借一条近的）
 	for a in content.map.actions:
 		for stage in Director.STAGE_FILE.values():
@@ -89,6 +91,7 @@ func _run() -> void:
 			_ok(manifest.files.has("sfx/%s.ogg" % cue_name), "行动没有声音：%s（%s 阶段落在 %s）" % [a.id, stage, cue_name])
 	for from in Director.ACT_ALIAS:
 		_ok(manifest.files.has("sfx/act_%s.ogg" % Director.ACT_ALIAS[from]), "ACT_ALIAS 把 %s 指到了不存在的声音" % from)
+		_ok(not manifest.files.has("sfx/act_%s.ogg" % from), "%s 有自己的声音，不该再借别的" % from)
 
 	# 观察者的依赖：它读的属性、听的信号、认的按钮字样都还在。
 	# 观察者对不上就不出声、不报错，所以改名要在这里变成红的，不能等人发现游戏哑了一块
@@ -99,6 +102,13 @@ func _run() -> void:
 	var handlers := (Observer as Script).get_script_method_list().map(func(m): return m.name)
 	for prop in Observer.WORLD_READS:
 		_ok(_declares(world_src, "var", prop), "world_view.gd 里没有属性 %s 了（见 main_observer.gd 的 WORLD_READS）" % prop)
+	var stage3d_src := FileAccess.get_file_as_string("res://scripts/world3d/stage3d.gd")
+	for prop in Observer.STAGE3D_READS:
+		_ok(_declares(stage3d_src, "var", prop), "stage3d.gd 里没有属性 %s 了（见 main_observer.gd 的 STAGE3D_READS）" % prop)
+	_ok(stage3d_src.contains("\nfunc active("), "stage3d.gd 里没有 active() 了：脚步要靠它知道有没有 3D 小人")
+	var motion_src := FileAccess.get_file_as_string("res://scripts/world3d/motion3d.gd")
+	for prop in Observer.FIGURE_READS:
+		_ok(_declares(motion_src, "var", prop), "motion3d.gd 里没有属性 %s 了（见 main_observer.gd 的 FIGURE_READS）" % prop)
 	for prop in Observer.WEATHER_READS:
 		_ok(_declares(weather_src, "var", prop), "weather.gd 里没有属性 %s 了（见 main_observer.gd 的 WEATHER_READS）" % prop)
 	for st in Observer.STAGE_ORDER:
@@ -166,6 +176,7 @@ func _run() -> void:
 				found = true
 				bw = maxf(bw, scape._weight(c, zone_centers[zid], 500.0, 0, "summer"))
 		_ok(found and bw > 0.0, "新铺底声 %s 在 %s 的权重应该大于 0（实测 %.3f）" % [bed_name, zid, bw])
+	_check_lanes(scape)
 	# 跑一整天：各种地点、各个阶段，不能报错
 	scape.active = true
 	for stage in Soundscape.STAGES:
@@ -208,6 +219,8 @@ func _run() -> void:
 	_check_grow(manifest)
 	_check_director()
 	_check_observer()
+	_check_feet()
+	_check_give_way(manifest)
 
 	print("%s unit_audio.gd：%d 个声音文件、声景表、配乐播放器" % ["✓" if _failures == 0 else "✗", count])
 	quit(1 if _failures > 0 else 0)
@@ -487,3 +500,116 @@ func _ok(cond: bool, msg: String) -> void:
 	if not cond:
 		_failures += 1
 		printerr("[audio] ✗ " + msg)
+
+
+## 声景表里说地方的那几样：点位、屋子、脚底下，和每种地面的脚步素材
+func _check_places(table: Dictionary, manifest: Dictionary, map: Dictionary) -> void:
+	var spots := {}
+	for sp in map.spots:
+		spots[str(sp.id)] = true
+	var zones := {}
+	for z in map.zones:
+		zones[str(z.id)] = true
+	for cfg in table.beds + table.shots:
+		for id in cfg.get("from", []):
+			_ok(spots.has(id), "声景表的 from 指到了不存在的点位：%s" % id)
+	var seen := {}
+	for k in table.spaces:
+		var sp: Dictionary = table.spaces[k]
+		for f in ["size", "damp", "wet"]:
+			_ok(sp.has(f) and float(sp[f]) >= 0.0 and float(sp[f]) <= 1.0, "屋子 %s 的 %s 要在 0~1" % [k, f])
+		for z in sp.zones:
+			_ok(zones.has(z), "屋子 %s 里的地点不存在：%s" % [k, z])
+			_ok(not seen.has(z), "地点 %s 写进了两种屋子" % z)
+			seen[z] = true
+	for z in table.indoor:
+		_ok(seen.has(z), "屋里的地点 %s 没写进 spaces（哪种屋子、多少回声）" % z)
+	var kinds := {"concrete": true, "asphalt": true, "wet": true, "snow": true}
+	for k in table.floors:
+		kinds[k] = true
+		for z in table.floors[k]:
+			_ok(zones.has(z), "地面 %s 里的地点不存在：%s" % [k, z])
+	for k in kinds:
+		for i in Director.STEP_TAKES:
+			_ok(manifest.files.has("sfx/step_%s_%d.ogg" % [k, i]), "地面 %s 缺第 %d 步的脚步声" % [k, i])
+
+
+## 有位置的声音：左边的在左、右边的在右，越远越闷，隔着墙更闷；雨天踩水、雪天踩雪
+func _check_lanes(scape: Soundscape) -> void:
+	var l: Soundscape.Lane = scape._lanes[0]
+	l.wall = false
+	l.at = Vector2(1000, 0)
+	l.aim(Vector2(400, 0))
+	_ok(l.pan.pan > 0.3, "声音在右边：声像该偏右（%.2f）" % l.pan.pan)
+	var near_hz := l.cut.cutoff_hz
+	l.aim(Vector2(2400, 0))
+	_ok(l.pan.pan < -0.7 and l.pan.pan >= -Soundscape.PAN_MAX - 0.001, "声音在左边远处：偏左但不推到底（%.2f）" % l.pan.pan)
+	_ok(l.cut.cutoff_hz < near_hz, "远了要闷一些")
+	var open_hz := l.cut.cutoff_hz
+	l.wall = true
+	l.aim(Vector2(2400, 0))
+	_ok(l.cut.cutoff_hz < open_hz, "隔着墙要更闷")
+	_ok(Soundscape._falloff({"ref": 500}, 500.0) < 0.51 and Soundscape._falloff({"ref": 500}, 0.0) > 0.99, "走开 ref 像素小一半")
+	_ok(not scape.space_at(Vector2(740, 470)).is_empty(), "楼道里该有回声")
+	var street := Vector2.ZERO
+	for z in scape._zones:
+		if z.id == "river":
+			street = z.rect.get_center()
+	_ok(scape.space_at(street).is_empty(), "河边不该有屋里的回声")
+	_ok(scape.floor_at(street, "rain") == "wet" and scape.floor_at(street, "snow") == "snow", "室外雨天踩水、雪天踩雪")
+	_ok(scape.floor_at(Vector2(740, 470), "rain") != "wet", "楼道里下雨也不踩水")
+
+
+## 脚步跟着 3D 小人的脚：一整步两声；起步相位跳一下不算；站住后并一脚，轻的
+func _check_feet() -> void:
+	var stub := GDScript.new()
+	stub.source_code = "extends Node\nvar steps := []\nfunc footfall(_r, _p, _m, _g, run := false, soft := false):\n\tsteps.append([run, soft])\n"
+	stub.reload()
+	var fig_src := GDScript.new()
+	fig_src.source_code = "extends RefCounted\nvar phase := 0.1\nvar walking := false\nvar _runs := false\n"
+	fig_src.reload()
+	var audio: Node = stub.new()
+	var fig: RefCounted = fig_src.new()
+	var ob := Observer.new()
+	ob.audio = audio
+	ob._watch_feet("qing", fig, Vector2.ZERO, true, 1.0, 0.016)
+	fig.walking = true
+	fig.phase = 0.80
+	ob._watch_feet("qing", fig, Vector2.ZERO, true, 1.0, 0.016)
+	_ok(audio.steps.is_empty(), "起步那一下脚还在半空，不响")
+	for i in 100:  # 走两整步
+		fig.phase = fmod(fig.phase + 0.02, 1.0)
+		ob._watch_feet("qing", fig, Vector2.ZERO, true, 1.0, 0.016)
+	_ok(audio.steps.size() == 4, "两整步该响四下：%d" % audio.steps.size())
+	fig.walking = false
+	for i in 30:
+		ob._watch_feet("qing", fig, Vector2.ZERO, true, 1.0, 0.016)
+	_ok(audio.steps.size() == 5 and audio.steps[4][1], "站住以后并一脚，轻轻一声：%s" % [audio.steps])
+	ob.free()
+	audio.free()
+
+
+## 现场的音乐近了，配乐退下去、这一段收掉；走开了过一会儿才再起
+func _check_give_way(manifest: Dictionary) -> void:
+	var m := MusicPlayer.new()
+	m.manifest = manifest
+	root.add_child(m)
+	m.set_mode("life")
+	m.set_stage("young")
+	for i in 40:
+		m._process(0.1)
+	_ok(m.is_playing_piece(), "让开之前先放着一段")
+	m.give_way(0.8)
+	for i in 10:
+		m._process(0.1)
+	_ok(m._yield_db < -10.0, "走到戏台跟前，一秒里配乐退下去：%.1f" % m._yield_db)
+	for i in 100:
+		m._process(0.1)
+	_ok(not m.is_playing_piece(), "一直在跟前：这一段收掉，不起新的")
+	m.give_way(0.0)
+	m._process(0.1)
+	_ok(not m.is_playing_piece(), "刚走开不马上起")
+	for i in 400:
+		m._process(0.1)
+	_ok(m._yield_db > -0.5, "走远了，配乐的音量回来：%.1f" % m._yield_db)
+	m.queue_free()

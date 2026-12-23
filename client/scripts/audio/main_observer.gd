@@ -19,7 +19,12 @@ const READS := ["world", "net", "life", "last_world", "my_role", "content", "eve
 ## 从 main.scroll_replay（scripts/ui/life_replay.gd，一生回放）读写的属性：music_serial 变了就把结局曲从头放，music_pos 每帧写回去
 const REPLAY_PROPS := ["music_pos", "music_serial"]
 ## 从 main.world（scripts/world/world_view.gd）读的属性
-const WORLD_READS := ["actors", "weather"]
+const WORLD_READS := ["actors", "weather", "stage3d"]
+## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
+const STAGE3D_READS := ["figures"]
+## 从 3D 小人（scripts/world3d/motion3d.gd）读的：一整步走到哪儿（0 左脚落地、0.5 右脚落地）、走没走、跑没跑
+const FIGURE_READS := ["phase", "walking", "_runs"]
+const CLOSE_STEP := 0.2  ## 站住以后，拖在后头那只脚并过去要这么久（motion3d.gd 的 _momentum）
 ## 从 main.world.weather（scripts/world/weather.gd）读的属性：现在下的是什么
 const WEATHER_READS := ["kind"]
 ## 监听的联机信号（scripts/net/lifeline_client.gd）
@@ -48,6 +53,8 @@ var _other_chosen := false
 var _paired := false  ## 这会儿两人正搭伴做同一件事（world_state 里 actors[我].tg）
 var _partner_live := true
 var _last_pos := {}
+var _feet := {}    ## 角色 -> {half, on, close}：这半步是哪只脚、上一帧在不在走、并脚还差几秒
+var _again := {}   ## 角色 -> 手上这件事隔几秒再响一声
 var _page_cool := 0.0
 var _life_stage := ""     ## 河畔里看到的人生阶段（LifeTime 的名字）。变了就是长大了
 var _milestone_wait := -1.0  ## 日志里来了关口揭晓：等一会儿看揭晓的尺子接没接管
@@ -183,6 +190,8 @@ func _on_world_state(data: Dictionary) -> void:
 			var act: Variant = a.get("act") if a is Dictionary else null
 			if act != null and _acts.get(r) != act and _acts.has(r):
 				audio.act(str(act), r == me, _near())
+			if act != _acts.get(r):
+				_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
 			_acts[r] = act
 			# 一回一回当场做完的（did 的序号变了，不是对门补上的那一份）：也响一声那件事
 			var did: Variant = a.get("did") if a is Dictionary else null
@@ -261,6 +270,7 @@ func _process(delta: float) -> void:
 		_scene = scene
 		audio.set_scene(scene)
 		_last_pos.clear()
+		_feet.clear()
 		_life_stage = ""  # 刚进河畔里不算长大
 	_watch_replay()
 	_watch_milestone(delta)
@@ -296,15 +306,62 @@ func _process(delta: float) -> void:
 		stage, LifeTime.season_of(turn), minute, school_day,
 		sync, modal != null and modal.visible, _weather(world), Era.look_for("", Era.era_of(last, life)))
 
-	# 脚步
+	_watch_acts(delta)
+
+	# 脚步：有 3D 小人就跟着他们的脚；没有就按走了多远数
+	var figures := _figures(world)
 	for r in actors:
 		var actor: Variant = actors[r]
 		var pos: Vector2 = actor.position
 		var moved: float = pos.distance_to(_last_pos.get(r, pos))
 		_last_pos[r] = pos
-		if moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
-			var gain := 1.0 if r == me else 1.0 - smoothstep(150.0, 900.0, pos.distance_to(a.position))
+		var gain := 1.0 if r == me else 1.0 - smoothstep(150.0, 900.0, pos.distance_to(a.position))
+		var fig: Variant = figures.get(r)
+		if fig is Object and is_instance_valid(fig):
+			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
+		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
+
+
+## 3D 正在画的话，两个小人；不然是空的
+func _figures(world: Object) -> Dictionary:
+	var s: Variant = world.get("stage3d")
+	if not (s is Object and is_instance_valid(s) and s.has_method("active") and s.active()):
+		return {}
+	var f: Variant = s.get("figures")
+	return f if f is Dictionary else {}
+
+
+## 脚真落地的那一帧响一下：左脚在相位 0、右脚在 0.5。起步时相位会跳一下，不算；站住后并脚轻轻一声
+func _watch_feet(r: String, fig: Object, pos: Vector2, mine: bool, gain: float, delta: float) -> void:
+	var on := bool(fig.get("walking"))
+	var half := int(float(fig.get("phase")) * 2.0) % 2
+	var st: Dictionary = _feet.get(r, {"half": half, "on": false, "close": -1.0})
+	if on:
+		if st.on and half != st.half:
+			audio.footfall(r, pos, mine, gain, bool(fig.get("_runs")))
+		st.close = -1.0
+	elif st.on:
+		st.close = CLOSE_STEP
+	elif st.close > 0.0:
+		st.close -= delta
+		if st.close <= 0.0:
+			audio.footfall(r, pos, mine, gain, false, true)
+	st.half = half
+	st.on = on
+	_feet[r] = st
+
+
+## 手上的事还没做完：隔几秒再轻轻响一声
+func _watch_acts(delta: float) -> void:
+	for r in _acts:
+		var act: Variant = _acts[r]
+		if act == null or str(act) in audio.ACT_ONCE:
+			continue
+		_again[r] = float(_again.get(r, audio.ACT_AGAIN.y)) - delta
+		if _again[r] <= 0.0:
+			_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
+			audio.act(str(act), r == _role(), _near(), true)
 
 
 ## 现在下的是什么：rain / snow / catkin / leaf / ""（屋里的图、读不到都是 ""）

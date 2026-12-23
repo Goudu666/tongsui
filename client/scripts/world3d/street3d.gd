@@ -14,6 +14,8 @@ extends "res://scripts/world3d/set3d.gd"
 const FZ := -1.25     ## 店面那堵墙的前脸
 const CURB := 1.45    ## 马路牙子
 const WIDTH := 40.0
+const DOOR_X := 16.9     ## 3 号楼单元门的正中
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
 
@@ -299,44 +301,10 @@ func _alley(x0: float, x1: float) -> void:
 	tube("metal", PackedVector3Array([Vector3(lane0, 2.3, -14.0), Vector3(lane1, 2.25, -14.0)]), 0.008, 4)
 	for k in 3:
 		bx("goods", lane0 + 0.2 + k * 0.35, lane0 + 0.45 + k * 0.35, 1.7, 2.25, -14.02, -13.98, [Color("#d9485f"), Color("#e8e2d4"), Color("#4a6aa0")][k])
-	# 3 号楼：三层红砖，一层也是住家的窗，中间单元门
-	upper_floors("brick", b0, b1, 0.0, 3, z, z - 11.0, 1.15, 1.85)
+	# 3 号楼：上头两层红砖；底下一层单搭，门洞是真通的
+	upper_floors("brick", b0, b1, FLOOR_H, 2, z, z - 11.0, 1.15, 1.85, 0.55, FLOOR_H)
+	_entrance(b0, b1)
 	_lane(b1, 22.9)
-	# 单元门：门洞、门头雨搭、台阶、门牌
-	var dx := 16.4    # 第一扇窗的轴线，门框遮严窗洞
-	bx("concrete", dx - 0.72, dx + 0.72, 0.0, 2.45, z, z + 0.11)
-	bx("metal", dx - 0.63, dx + 0.63, 0.0, 2.35, z + 0.11, z + 0.13)
-	for side in [-1.0, 1.0]:
-		var panel_x: float = dx + side * 0.308
-		bx("metal_green", panel_x - 0.296, panel_x + 0.296, 0.15, 2.32, z + 0.13, z + 0.15)
-		bx("glass", panel_x - 0.217, panel_x + 0.217, 1.17, 2.21, z + 0.15, z + 0.16, Color(0.9, 0.2, 0))
-		for x_off in [-0.12, 0.0, 0.12]:
-			bx("metal_green", panel_x + x_off - 0.012, panel_x + x_off + 0.012, 1.17, 2.21, z + 0.16, z + 0.19)
-		for y_off in [0.265, 0.645]:
-			bx("metal", panel_x - 0.226, panel_x + 0.226, y_off, y_off + 0.32, z + 0.15, z + 0.16)
-			bx("metal_green", panel_x - 0.21, panel_x + 0.21, y_off + 0.012, y_off + 0.306, z + 0.16, z + 0.18)
-		bc("chrome", Vector3(dx + side * 0.046, 1.07, z + 0.19), Vector3(0.036, 0.21, 0.08))
-	bx("concrete", dx - 0.95, dx + 0.95, 2.45, 2.57, z, z + 0.75)
-	bx("concrete", dx - 0.8, dx + 0.8, 0.0, 0.14, z, z + 0.35)
-	bx("sign_green", dx + 0.75, dx + 1.25, 1.7, 2.05, z + 0.01, z + 0.05)
-	_label("3号楼", Vector3(dx + 1.0, 1.875, z + 0.055), 0.0034, Color("#f4eee1"))
-	# 告示栏：两条腿、一块板、贴着几张纸
-	var nx := 15.3
-	for lx in [nx - 0.62, nx + 0.62]:
-		bx("metal", lx - 0.03, lx + 0.03, 0.0, 1.95, -0.85, -0.79)
-	bx("wood_red", nx - 0.72, nx + 0.72, 0.95, 1.95, -0.86, -0.8)
-	bx("sign_red", nx - 0.78, nx + 0.78, 1.95, 2.1, -0.9, -0.74)
-	_label("告  示", Vector3(nx, 2.025, -0.735), 0.004, Color("#f8f1e2"))
-	for k in 4:
-		var left := nx - 0.6 + k * 0.31
-		var right := left + _rng.randf_range(0.2, 0.27)
-		var bottom := 1.1 + _rng.randf() * 0.28
-		var top := 1.56 + _rng.randf() * 0.32
-		bx("paper", left, right, bottom, top, -0.8, -0.795)
-		bx("wood_red", left + 0.04, right - 0.04, top - 0.06, top - 0.036, -0.795, -0.789)
-		for line in int((top - bottom - 0.08) / 0.038):
-			var sy := top - 0.095 - line * 0.038
-			bx("wood", left + 0.019, right - 0.025 - (line % 3) * 0.02, sy, sy + 0.01, -0.795, -0.789)
 	# 石头棋桌、两个石墩
 	var cx := 20.1
 	cyl("stone", Vector3(cx, 0, -0.65), 0.16, 0.2, 0.66, 12)
@@ -364,6 +332,136 @@ func _alley(x0: float, x1: float) -> void:
 	for k in 4:
 		_tree(Vector3(g0 + 0.5 + k * 0.5, 0, -6.0 - k * 2.7), 0.8 + _rng.randf() * 0.4, "huai")
 	_hedge(Vector3((g0 + x1) / 2.0, 0.0, -3.0), x1 - g0 - 0.2, 0.6)
+
+
+## 3 号楼门口，两个人从小站到老的地方。门开着，看得见里头：刷了半截绿漆的楼道、信箱、往上拐的楼梯、一只灯泡，
+## 夜里那一块黄光从门里铺到人行道上。墙根是水刷石的墙裙，爬山虎从门头爬到二楼，边上一块黑板报
+func _entrance(b0: float, b1: float) -> void:
+	extra_mats["dado"] = [6, "#a59c8c", "#000000", Vector2.ONE, 0.92, 0.8, 0.5, 0.08, 0.0]
+	extra_mats["hall_up"] = [0, "#ead9b2", "#000000", Vector2.ONE, 0.92, 0.2, 0.25, 0.0, 0.0]
+	extra_mats["hall_low"] = [0, "#5f8f74", "#000000", Vector2.ONE, 0.7, 0.2, 0.25, 0.0, 0.0]
+	extra_mats["hall_step"] = [0, "#b9a88a", "#000000", Vector2.ONE, 0.9, 0.3, 0.2, 0.0, 0.0]
+	extra_mats["chalkboard"] = [0, "#2a463c", "#000000", Vector2.ONE, 0.9, 0.2, 0.3, 0.0, 0.0]
+	extra_mats["enamel"] = [0, "#2f5f9e", "#000000", Vector2.ONE, 0.5, 0.0, 0.15, 0.0, 0.0]
+	extra_mats["chalk"] = [0, "#ffffff", "#000000", Vector2.ONE, 0.95, 0.0, 0.0, 0.0, 0.0]
+	extra_glow["hall_up"] = [0.44, "#d8883e"]
+	extra_glow["hall_low"] = [0.30, "#7a7a34"]
+	extra_glow["hall_step"] = [0.34, "#a8662e"]
+	var z := FZ
+	var dx := DOOR_X
+	var h0 := dx - 0.70
+	var h1 := dx + 0.70
+	var top := 2.42
+	var wx := 18.25
+	wall("brick", b0, b1, 0.0, FLOOR_H, z, 0.3, [Rect2(h0, -0.1, h1 - h0, top + 0.1), Rect2(wx, 1.15, 1.15, 1.4)])
+	window(wx, 1.15, 1.15, 1.4, z)
+	bx("brick", b0, h0 - 0.35, 0.0, FLOOR_H, z - 11.0, z - 0.3)
+	bx("brick", h1 + 0.35, b1, 0.0, FLOOR_H, z - 11.0, z - 0.3)
+	bx("brick", h0 - 0.35, h1 + 0.35, 0.0, FLOOR_H, z - 11.0, z - 3.9)
+	for seg: Array in [[b0, h0 - 0.26], [h1 + 0.26, b1]]:   # 墙裙
+		bx("dado", seg[0], seg[1], 0.0, 1.0, z, z + 0.05)
+		bx("concrete", seg[0], seg[1], 1.0, 1.06, z, z + 0.08)
+	# 门套、雨搭、台阶
+	for sx: float in [-1.0, 1.0]:
+		var e := dx + sx * 0.70
+		bx("concrete", minf(e, e + sx * 0.26), maxf(e, e + sx * 0.26), 0.0, top + 0.2, z - 0.02, z + 0.12)
+	bx("concrete", h0 - 0.26, h1 + 0.26, top, top + 0.26, z - 0.02, z + 0.12)
+	bx("concrete", h0 - 0.45, h1 + 0.45, top + 0.26, top + 0.38, z, z + 0.85)
+	bx("dado", h0 - 0.40, h1 + 0.40, 0.0, 0.13, z - 0.2, z + 0.42)
+	# 两扇绿漆的门往里敞着，贴着两边墙；门上的福字倒着
+	for sx: float in [-1.0, 1.0]:
+		var e := dx + sx * 0.66
+		bx("metal_green", minf(e, e + sx * 0.05), maxf(e, e + sx * 0.05), 0.13, 2.36, z - 0.98, z - 0.28)
+		bx("glass", minf(e - sx * 0.01, e), maxf(e - sx * 0.01, e), 1.25, 2.15, z - 0.88, z - 0.38, Color(0.9, 0.2, 0))
+	# 楼道：半截绿漆半截白灰，一层台阶一层台阶往里、往上
+	var back := z - 3.7
+	_dry(Vector3(h0 - 0.35, -0.05, back), Vector3(h1 + 0.35, 2.9, z - 0.05))
+	bx("hall_step", h0 - 0.35, h1 + 0.35, -0.02, 0.13, back, z - 0.2)
+	for w: Array in [[h0 - 0.35, h0 - 0.25, back, z - 0.3], [h1 + 0.25, h1 + 0.35, back, z - 0.3], [h0 - 0.35, h1 + 0.35, back - 0.1, back]]:
+		bx("hall_low", w[0], w[1], 0.0, 1.32, w[2], w[3])
+		bx("hall_up", w[0], w[1], 1.32, 3.0, w[2], w[3])
+	bx("hall_up", h0 - 0.3, h1 + 0.3, 2.95, 3.05, back, z - 0.3)
+	for k in 10:
+		bx("hall_step", dx - 0.10, h1 + 0.25, 0.13, 0.13 + 0.165 * (k + 1), z - 1.35 - 0.235 * (k + 1), z - 1.35 - 0.235 * k)
+	for k in 6:   # 栏杆
+		var hz := z - 1.45 - 0.42 * k
+		bx("metal_green", dx - 0.12, dx - 0.09, 0.2 + 0.295 * k, 1.05 + 0.295 * k, hz - 0.015, hz + 0.015)
+	tube("wood", PackedVector3Array([Vector3(dx - 0.105, 1.02, z - 1.35), Vector3(dx - 0.105, 2.72, z - 3.7)]), 0.032, 6)
+	for k in 6:   # 墙上一排信箱
+		var bxk := h0 - 0.20 + (k % 3) * 0.24
+		var byk := 1.42 + (k / 3) * 0.26
+		bx("metal_green", bxk, bxk + 0.21, byk, byk + 0.22, back, back + 0.12)
+		bx("sign_ink", bxk + 0.04, bxk + 0.17, byk + 0.13, byk + 0.15, back + 0.12, back + 0.125)
+	bx("sign_red", h1 + 0.02, h1 + 0.22, 1.5, 1.9, back + 0.01, back + 0.03)
+	tube("metal", PackedVector3Array([Vector3(dx - 0.25, 2.95, z - 1.5), Vector3(dx - 0.25, 2.38, z - 1.5)]), 0.008, 4)
+	cyl("lamp", Vector3(dx - 0.25, 2.28, z - 1.5), 0.05, 0.03, 0.1, 10)
+	# 门牌：蓝底白字的搪瓷牌
+	bx("enamel", h1 + 0.36, h1 + 0.88, 1.86, 2.16, z, z + 0.03)
+	_label("3 号楼", Vector3(h1 + 0.62, 2.01, z + 0.036), 0.0036, Color("#f4f1e6"))
+	# 门头一盏搪瓷罩的灯
+	tube("metal", PackedVector3Array([Vector3(dx, top + 0.62, z), Vector3(dx, top + 0.80, z + 0.3), Vector3(dx, top + 0.72, z + 0.52)]), 0.016, 6)
+	cyl("metal_green", Vector3(dx, top + 0.56, z + 0.52), 0.19, 0.05, 0.15, 14)
+	cyl("lamp", Vector3(dx, top + 0.50, z + 0.52), 0.055, 0.055, 0.07, 10)
+	_add_lamp(Vector3(dx - 0.1, 2.2, z + 0.9), Color(1.0, 0.76, 0.46), 4.4, 1.6)
+	_blackboard(14.98)
+	_ivy([[Vector3(14.95, 4.3, z + 0.08), Vector3(0.55, 1.5, 0.13), 46], [Vector3(15.35, 5.6, z + 0.08), Vector3(0.9, 0.8, 0.13), 40],
+		[Vector3(15.6, 3.05, z + 0.10), Vector3(1.0, 0.34, 0.14), 40], [Vector3(17.35, 3.12, z + 0.12), Vector3(0.85, 0.28, 0.16), 34], [Vector3(19.7, 3.4, z + 0.08), Vector3(0.42, 1.9, 0.13), 40]])
+	# 光：楼道里白天也亮着一点；夜里从门里铺出来，一直铺到马路牙子
+	var g := Glow.new()
+	g.panel(h0 - 0.25, h1 + 0.25, 0.13, 2.95, back + 0.02, Color(1.0, 0.68, 0.34), 0.36)
+	g.panel(h0, h1, 0.13, top, z - 0.9, Color(1.0, 0.66, 0.34), 0.14)
+	g.soft(Vector3(dx - 0.25, 2.3, z - 1.4), 0.7, Color(1.0, 0.74, 0.40), 0.8)
+	add_child(g.mesh(0.45))
+	var n := Glow.new()
+	n.pool(Vector3(dx, 0.014, 0), 0.85, z + 0.4, CURB - 0.05, Color(1.0, 0.66, 0.32), 0.55)
+	n.soft(Vector3(dx, top + 0.5, z + 0.58), 0.6, Color(1.0, 0.72, 0.38), 0.6)
+	add_child(n.mesh())
+
+
+## 黑板报：木头框、一条小檐，彩粉笔画的题头和花，底下一行行的字（是道道，不是真字）
+func _blackboard(cx: float) -> void:
+	var z := FZ + 0.09
+	bx("wood", cx - 0.80, cx + 0.80, 1.12, 2.24, z, z + 0.05)
+	bx("chalkboard", cx - 0.74, cx + 0.74, 1.18, 2.18, z + 0.05, z + 0.06)
+	bx("wood", cx - 0.86, cx + 0.86, 2.24, 2.30, z, z + 0.20)
+	bx("wood", cx - 0.80, cx + 0.80, 1.08, 1.12, z, z + 0.12)
+	for k in 3:   # 粉笔头
+		bx("chalk", cx + 0.3 + k * 0.1, cx + 0.36 + k * 0.1, 1.12, 1.135, z + 0.07, z + 0.085, [Color("#f4f1e8"), Color("#f2b8b0"), Color("#f3dc8c")][k])
+	_label("黑 板 报", Vector3(cx, 2.05, z + 0.068), 0.0042, Color("#f6e6a6"))
+	var f := z + 0.062
+	for k in 16:   # 题头底下的花边
+		var u := cx - 0.66 + k * 0.088
+		bx("chalk", u, u + 0.055, 1.93 + 0.012 * (k % 2), 1.942 + 0.012 * (k % 2), f - 0.002, f, [Color("#f2a7a0"), Color("#a9d8c0")][k % 2])
+	for col in 2:
+		for line in 9:
+			var x := cx - 0.66 + col * 0.52
+			var y := 1.84 - line * 0.066
+			bx("chalk", x, x + 0.44 - 0.09 * float((line * 5 + col * 2) % 4), y, y + 0.014, f - 0.002, f, Color("#d9ddd2"))
+	# 右下角一朵向日葵
+	var c := Vector3(cx + 0.55, 1.62, f)
+	for k in 10:
+		var a := TAU * k / 10.0
+		bc("chalk", c + Vector3(cos(a), sin(a), 0) * 0.095, Vector3(0.07, 0.030, 0.003), 0.0, 0.0, Color("#f2cf5e"))
+	bc("chalk", c, Vector3(0.10, 0.10, 0.004), 0.0, 0.0, Color("#c98a4e"))
+	bx("chalk", c.x - 0.007, c.x + 0.007, 1.22, 1.52, f - 0.002, f, Color("#a9d8c0"))
+	bx("chalk", c.x, c.x + 0.10, 1.34, 1.37, f - 0.002, f, Color("#a9d8c0"))
+
+
+## 爬山虎：一片片贴着墙（按季节换色、冬天落光，和树走同一套）
+func _ivy(patches: Array) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = FOLIAGE
+	mat.set_shader_parameter("sway", 0.12)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Array in patches:
+		_crown(st, p[0], p[1], p[2], 0.40)
+	var mi := MeshInstance3D.new()
+	mi.name = "ivy"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	add_child(mi)
+	_foliage.append([mi, mat, "huai"])
 
 
 ## 河畔里：从楼边上往里去的一条里弄，这条街的主画面。口上一道青砖拱门，门里两边的平房一间间往远处缩，

@@ -60,6 +60,11 @@ func _run() -> void:
 		var st: Node = w.stage3d
 		if "parked" in st.set3d:
 			st.set3d.parked = true
+		# 夜里的光斑是加在画面上的板（glow3d.gd）：透明底上什么颜色也没加，却写进一块不透明的黑
+		for mi: MeshInstance3D in st.set3d.find_children("*", "MeshInstance3D", true, false):
+			var m := mi.material_override as ShaderMaterial
+			if m != null and m.shader != null and m.shader.resource_path.ends_with("glow_card.gdshader"):
+				mi.visible = false
 		var vp := SubViewport.new()
 		vp.world_3d = st.vp.world_3d if st.vp.world_3d != null else st.vp.find_world_3d()
 		vp.transparent_bg = true

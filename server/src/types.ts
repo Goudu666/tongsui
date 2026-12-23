@@ -692,6 +692,8 @@ interface LogEntry {
   shadow: Role[];
   resonance: boolean | null;
   text: string;
+  /** 搭伴（together）：一起做的是哪个行动。旧安装包不认也不碍事 */
+  act?: string;
   /** 关口：每个人的得分（属性类按百分制，钱类按块）、成绩和走上的路 */
   results?: { [R in Role]?: {
     score: number; scored?: boolean; unit: string; grade: string | null; option: string; track: string;
@@ -783,6 +785,8 @@ interface LifeState {
   ending?: EndingResult;
   /** 孩子（docs/FAMILY.md）。LIFE_VERSION 9 起有 */
   kids?: Kid[];
+  /** 哪件事几岁那年一起做过（行动 id → 岁数，从小到大）：各处的痕迹照它摆（world.ts 的 worldTrace）。可选：旧存档没有 */
+  traces?: { [actId: string]: number[] };
 }
 
 interface TimeInfo {

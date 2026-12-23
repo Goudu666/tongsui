@@ -840,6 +840,20 @@ function worldSameThing(s: LifeState, c: Content, a: Actor | null, b: Actor | nu
   return true;
 }
 
+/**
+ * 地方记得他们：哪件事、几岁那年一起做过，记在 LifeState.traces 里。墙上的身高、座椅背上的「正」字照它摆（client traces3d.gd）。
+ * 一年一笔。记满了丢掉中间的：头几回和最近的都要留着
+ */
+var TRACE_MAX = 16;
+function worldTrace(s: LifeState, actId: string, age: number) {
+  var all = s.traces || (s.traces = {});
+  var ages = (all[actId] || []).slice(); // 不原地 push（宿主对象）
+  if (ages.length && ages[ages.length - 1] === age) return;
+  ages.push(age);
+  if (ages.length > TRACE_MAX) ages = ages.slice(0, TRACE_MAX / 2).concat(ages.slice(ages.length - TRACE_MAX / 2));
+  all[actId] = ages;
+}
+
 /** 搭伴的心情、亲近和那一句话：每种每天只给一次（成长的倍率每次都有）。给了返回日志 */
 function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: boolean): LogEntry | null {
   var w = s.world!;
@@ -868,6 +882,8 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: bo
   for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw * (1 + warm) : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
   var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
+  entry.act = act.id;
+  worldTrace(s, act.id, entry.age);
   birthMeet(s, entry); // 头一回搭伴也算认识了（birth.ts）
   if (!deferLog) s.log.push(entry); // 演出要先写上共同回忆，再整条写进长卷（Nakama 宿主数组）
   return entry;

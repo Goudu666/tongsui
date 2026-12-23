@@ -173,3 +173,48 @@ assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).len
 }
 
 console.log(`✓ solo：开线即投胎、电脑定投胎、${ticks} 跳过三天（走路 ${palMoves}、做事 ${palActs}）、没让影子替、人走日子停`);
+
+// 9. 一个人过也能当梅：座位、名字、列表、电脑坐哪边都跟着换
+{
+  const MEI = "user-solo-mei";
+  const made4 = rpc("rpcLifelineCreate", MEI, { name: "阿蘅", solo: true, role: "mei" });
+  assert.equal(made4.role, "mei");
+  const rec4 = record(made4.lifelineId);
+  assert.equal(rec4.solo, "qing", "电脑坐青");
+  assert.equal(rec4.members.mei, MEI);
+  assert.ok(G("palIsUser")(rec4.members.qing));
+  assert.deepEqual([rec4.names.qing, rec4.names.mei], ["小满", "阿蘅"]);
+  assert.equal(rpc("rpcLifelineList", MEI, {}).lifelines[0].role, "mei");
+  const r4 = room(nk, rpc("rpcLifelineOpen", MEI, { lifelineId: made4.lifelineId }).matchId);
+  const me4 = { userId: MEI, sessionId: "s-mei", username: "me4", node: "n" };
+  r4.attempt(me4, { protocol: String(G("PROTOCOL_VERSION")) });
+  r4.join([me4]);
+  assert.equal(r4.to(me4, OP.SNAPSHOT).at(-1).data.you, "mei");
+  for (let i = 0; i < 12 * TICK; i++) r4.loop();
+  assert.equal(r4.life().rolls.qing.confirmed, true, "电脑定下青的投胎");
+  r4.loop([r4.msg(me4, OP.ROLL, { confirm: true })]);
+  assert.equal(r4.life().phase, "life");
+
+  // 10. 我先走了：剩下电脑一个人的日子放得快；电脑先走、两个都在、真人联机都不快
+  const st = (solo, qing, mei) => ({ speed: 1, record: { solo, life: null } , life: { phase: "life", persons: { qing: { alive: qing }, mei: { alive: mei } } } });
+  const speed = (x) => G("roomSpeed")(x, x.life);
+  assert.equal(speed(st("mei", true, true)), 1);
+  assert.equal(speed(st("mei", true, false)), 1, "电脑先走，我照常过");
+  assert.equal(speed(st("mei", false, true)), G("GONE_SPEED"));
+  assert.equal(speed(st("qing", true, false)), G("GONE_SPEED"));
+  assert.equal(speed(st(undefined, false, true)), 1, "两个真人：还在的那个人在好好过");
+
+  // 走了十年往后，TA 的日子几秒翻过一天，一直翻到结局；停不住、也不会卡在事件上
+  const l4 = r4.life();
+  const turn95 = Array.from({ length: 400 }, (_, i) => i).find((i) => G("lifeAgeAt")(i) >= 80);
+  l4.turn = turn95;
+  l4.persons.mei.alive = false;
+  l4.persons.mei.diedAtAge = 66;
+  l4.persons.qing.lifespan = 99;
+  G("worldStartDay")(l4, C);
+  let n4 = 0;
+  while (r4.life().phase !== "ended" && n4 < 120 * TICK) { r4.loop(); n4++; }
+  assert.equal(r4.life().phase, "ended", "两分钟里翻到结局");
+  assert.ok(r4.life().persons.qing.diedAtAge > 80);
+}
+console.log("✓ solo：当梅也行；我先走了，剩下的日子放得快");

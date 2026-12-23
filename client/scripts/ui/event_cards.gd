@@ -36,6 +36,7 @@ const STAT_TEXT := {"body": "体魄", "mind": "心智", "charm": "魅力", "luck
 const TITLE_FS := 96  ## 事件、关口的大标题
 
 var m: Node  ## main.gd
+var _gate_seen := ""  ## 哪道关的选路卡在眼前摆过：没摆过就揭晓的，揭晓卡上补一句是什么事
 
 
 func _init(main: Node) -> void:
@@ -153,11 +154,17 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	var opts: Array = milestone_options(ev, _dict(locks.get(m.my_role)))
 	m._open_modal(m._options_width(opts.size()))
 	m.modal.set_meta("waiting_event", pe.eventId)
-	# 只有一条路可走的人，服务器已经替他定了：直接显示结果，等对门
+	# 只有一条路可走的人，服务器已经替他定了（lifeStartEvent 的 forced）：关口照样整张摆出来，够不着的几条差多少看得见，
+	# 剩下那条自己按下去。原来直接写「你选了 坐在台下拍巴掌」：头一回玩的人连有这么一道关都不知道，就过去了。
+	# 自己选过了又重连回来的（路不止一条），还是直接等对门
 	var fixed: Variant = _dict(pe.get("choices")).get(m.my_role, pe.get("mine"))
-	if fixed != null:
+	var only: bool = fixed != null and opts.all(func(o): return str(o.id) == str(fixed) or _dict(locks.get(m.my_role)).has(str(o.id)))
+	if fixed != null and not only:
 		pick_shown(str(fixed), option_text(pe.eventId, fixed), both)
 		return
+	if only:
+		m.modal.set_meta("gate_only", true)  # 没按之前揭晓先压着（main.gd → _on_log_entries）
+	_gate_seen = str(pe.eventId)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	m.modal_body.add_child(head)
@@ -218,7 +225,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 				note += "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
 			elif both and gated:
 				note += ("\n%s 够不着这条" if their_locks.has(oid) else "\n%s 也走得了") % their_name
-			b = m._option(grid, otext + note, _pick_path.bind(oid, otext, both))
+			b = m._option(grid, otext + note, _pick_only.bind(otext, both) if only else _pick_path.bind(oid, otext, both))
 		_path_ruler(b, my_goal, their_goal, pe, oid, my_locks.has(oid), their_locks.has(oid), opts.size() > 6)
 	m._gap(m.modal_body, 4)
 
@@ -323,6 +330,15 @@ static func path_have(have: float, swing: float, need: float, locked: bool) -> f
 func _pick_path(option_id: String, option_text: String, waiting: bool) -> void:
 	m.net.choose(option_id)
 	pick_shown(option_id, option_text, waiting)
+
+
+## 只剩一条路的那一下：服务器早记下了，不用再发。揭晓要是已经压在后头，合上卡就轮到它
+func _pick_only(option_text: String, waiting: bool) -> void:
+	m.modal.remove_meta("gate_only")
+	if m._held_logs.is_empty():
+		pick_shown("", option_text, waiting)
+	else:
+		m._close_modal()
 
 
 func pick(option_id: String, option_text: String, mirror: bool) -> void:
@@ -453,6 +469,10 @@ func _show_milestone_result(e: Dictionary) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
+	# 两个人都只剩一条路的关，服务器不等人选，当场就揭晓；收工卡看久了，那张选路的卡也会被跳过去。没见过那张卡的，先说清是什么事
+	if _gate_seen != str(ev.get("id", "")) and str(ev.get("text", "")) != "":
+		m._label(box, str(ev.text), P.FS_LABEL, P.INK_MID)
+	_gate_seen = ""
 	var kid_gate := ev.has("kidAge")  # 孩子的关口（kid_gates.yaml）：分是孩子的，路是爹妈替孩子选的
 	Kit.chip(head, ("同路" if same else "各走各的") if both else ("孩子的关口" if kid_gate else "人生关口"), P.OVERLAP if same else P.INK)
 	var when: Label = m._label(head, "%s · %s" % [str(e.label), str(ev.get("title", ""))], 30, P.INK_SOFT)
@@ -519,13 +539,17 @@ func _show_milestone_result(e: Dictionary) -> void:
 			var pick: Label = m._label(row, pick_text, 38, P.INK)
 			pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			_paid_row(box, res, r, [])
+			# 走的是不看分的路，也说一声离哪条最近：平时攒的分差了多少，下一道关心里有数
+			var short: Dictionary = _dict(res.get("near"))
+			if r == m.my_role and not short.is_empty() and not str(short.get("option")).begins_with("grade:"):
+				m._label(box, near_line(short, option_text(e.events[r], short.get("option"))), P.FS_LABEL, P.INK_MID)
 	var track_label := ""
 	for tr in m.content.get("tracks", []):
 		if tr.id == results[m.my_role].get("track"):
 			track_label = str(tr.label)
 	if str(e.get("text", "")) != "":
 		var rule := Kit.rule(box, Color(P.INK, 0.25))
-		var said: Label = m._label(box, str(e.text), 44, P.OVERLAP if same else P.INK)
+		var said: Label = m._label(box, str(e.text), 38 if both else 44, P.OVERLAP if same else P.INK)
 		if not reveals.is_empty():
 			for c in [rule, said]:
 				if c is CanvasItem:
@@ -547,7 +571,7 @@ func _show_milestone_result(e: Dictionary) -> void:
 		if not reveals.is_empty():
 			from.modulate.a = 0.0
 			late.append(from)
-	m._primary(box, "往下过", m._close_modal)
+	m._pin(m._primary(box, "往下过", m._close_modal))
 	m._gap(m.modal_body, 4)
 	if reveals.is_empty():
 		return
@@ -569,6 +593,11 @@ func _show_milestone_result(e: Dictionary) -> void:
 				if is_instance_valid(c):
 					tw.tween_property(c, "modulate:a", 1.0, 0.22)
 		)
+
+
+## 走了不看分的路，离得最近的那条差多少（服务器 results.near，和结局页「差一点」同一个数）
+static func near_line(near: Dictionary, path: String) -> String:
+	return "离「%s」就差 %s。" % [path, Money.amount(int(near.get("need", 0)) - int(near.get("have", 0)), str(near.get("unit", "分")))]
 
 
 ## 盖印的那一下：弹窗卡片跟着震一下

@@ -88,11 +88,13 @@ class Ticket extends BaseButton:
 			fs -= 1  # 差一两个字的缩一缩，别把最后一个字单独落到下一行
 		Sheet.para(self, y + 212.0, r.position.x + 18.0, r.size.x - 36.0, str(does[0]), fs, P.INK, P.display())
 		_steps(ci, Rect2(r.position.x + 40.0, y + 304.0, r.size.x - 80.0, 118.0), does)
-		var y2 := r.end.y - 48.0
+		var said := str(habit.get("on", ""))
+		var sh := P.font().get_multiline_string_size(said, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 24.0, P.FS_CAPTION).y
+		var y2 := r.end.y - 48.0 if theirs != "" else r.end.y - 14.0 - sh  # 话长的折成两行，往上长，别掉到卡外头
 		if theirs != "":
 			Sheet.para(self, y2, r.position.x + 16.0, r.size.x - 32.0, "%s也有这个" % theirs, P.FS_CAPTION, P.INK_MID, P.font())
 		else:
-			Sheet.para(self, y2, r.position.x + 12.0, r.size.x - 24.0, str(habit.get("on", "")), P.FS_CAPTION, P.INK_SOFT, P.font())
+			Sheet.para(self, y2, r.position.x + 12.0, r.size.x - 24.0, said, P.FS_CAPTION, P.INK_SOFT, P.font())
 
 	## 三级台阶：养得越久越灵
 	func _steps(ci: RID, box: Rect2, does: Array) -> void:

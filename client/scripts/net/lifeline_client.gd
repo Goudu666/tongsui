@@ -455,9 +455,12 @@ func _rpc(id: String, payload: Dictionary) -> Variant:
 	return JSON.parse_string(res.payload)
 
 
-## solo：一个人过，对门由电脑陪着（服务器上的 pal.ts；网页版是页面里的 web/local.js）。partner 是给对门起的名字
-func create_lifeline(player_name: String, solo := false, partner := "") -> void:
+## solo：一个人过，对门由电脑陪着（服务器上的 pal.ts；网页版是页面里的 web/local.js）。partner 是给对门起的名字，
+## role 是一个人过时你当谁（"mei" 是当梅；旧服务器不认，照旧给青，以快照里的 you 为准）
+func create_lifeline(player_name: String, solo := false, partner := "", role := "qing") -> void:
 	var payload := {"name": player_name}
+	if solo and role == "mei":
+		payload["role"] = role
 	if solo and local == null:
 		payload["solo"] = true
 		if partner != "":

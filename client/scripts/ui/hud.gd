@@ -447,7 +447,7 @@ func _them(_f: Font, r: Rect2) -> void:
 	var room := r.end.x - x - 18.0
 	var name := str(partner.get("name", "TA"))
 	var nw := minf(P.serif().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H).x, room - 40.0)
-	Paper.marker(ci, Rect2(x, at.y + 43.0, nw, 9.0), color, 3.0)
+	Paper.marker(ci, Rect2(x, at.y + 49.0, nw, 8.0), color, 3.0)  # 垫在字脚底下：高了压着字，像被划掉了
 	Kit.text(self, Vector2(x, at.y + 47.0), name, P.FS_H, P.INK, false, room - 40.0, P.serif())
 	# 在线是一个实心的点；人不在、影子替着，是一个空圈
 	var dot := Vector2(r.end.x - 26.0, at.y + 31.0)

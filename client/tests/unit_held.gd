@@ -28,7 +28,7 @@ func _init() -> void:
 
 
 func buttons() -> Array:
-	return main.modal_body.find_children("*", "Button", true, false)
+	return main.modal_card.find_children("*", "Button", true, false)
 
 
 func press(text: String) -> void:
@@ -148,6 +148,28 @@ func _run() -> void:
 	main._on_log_entries({"entries": [settled]})
 	check(texts().contains("花了 2.64 万，存折上还剩 1.71 万。"), "揭晓卡上写着花了多少、还剩多少：\n" + texts())
 	check(not texts().contains("2.19 万"), "对门还剩多少不写")
+	press("往下过")
+
+	# ---- 只剩一条路的关口：服务器替他定了，卡照样整张摆出来，自己按下去；没按之前揭晓压着 ----
+	var open_path := ""
+	var all_locks := {}
+	for o in gate.options:
+		if open_path == "" and not o.has("min"):
+			open_path = str(o.id)
+		else:
+			all_locks[o.id] = "差 9 分"
+	var at_only := started(gate, ["qing", "mei"])
+	at_only["locks"] = {"qing": all_locks, "mei": {}}
+	at_only.event["choices"] = {"qing": open_path, "mei": null}
+	main.cards.on_event_started(at_only)
+	check(main.modal.has_meta("gate_only") and texts().contains(str(gate.title)) and buttons().size() == gate.options.size(), "一条路也把整张选路卡摆出来：%d 张票" % buttons().size())
+	main._on_log_entries({"entries": [reveal]})
+	check(main.modal.has_meta("gate_only") and main._held_logs.size() == 1, "没按之前揭晓压着")
+	for b in buttons():
+		if not b.disabled and str(b.text).split("\n")[0] == str(main.cards.option_text(gate.id, open_path)):
+			b.pressed.emit()
+			break
+	check(main.modal.visible and texts().contains("两个人各走各的那一步"), "按了才揭晓：\n" + texts())
 	press("往下过")
 
 	if fails == 0:

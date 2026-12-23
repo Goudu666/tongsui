@@ -44,7 +44,7 @@ func _init() -> void:
 	var signs := {}
 	for e in Near.fit(base, abode, "qing").map.exits:
 		signs[str(e.to)] = str(e.label)
-	check(signs.yard == "回家" and signs.villa == "去TA家", "路牌写谁的家：%s / %s" % [signs.yard, signs.villa])
+	check(signs.yard == "回家" and signs.villa == "去 TA 家", "路牌写谁的家：%s / %s" % [signs.yard, signs.villa])
 	# 搬过家的：今天门对门，卷首写的还是生的那一处
 	var moved := {"abode": {"qing": "building", "mei": "building"}, "persons": {"qing": {"flags": ["tier0", "born_yard"]}, "mei": {"flags": []}}}
 	check(Near.born_in(moved) == {"qing": "yard", "mei": "building"}, "生的那一处看 born_ 标记")
@@ -58,7 +58,7 @@ func _init() -> void:
 	signs.clear()
 	for e in Near.fit(base, abode, "qing", ["qing", "mei"]).map.exits:
 		signs[str(e.to)] = str(e.label)
-	check(signs.yard == "回老屋" and signs.villa == "去TA家老屋", "搬出去以后，路牌写老屋：%s / %s" % [signs.yard, signs.villa])
+	check(signs.yard == "回老屋" and signs.villa == "去 TA 家老屋", "搬出去以后，路牌写老屋：%s / %s" % [signs.yard, signs.villa])
 	check(Near.born_in({}) == {"qing": "building", "mei": "building"}, "什么都没有的老存档：老楼")
 	var owners := {}
 	for z in fit.map.zones:
@@ -83,23 +83,24 @@ func _init() -> void:
 	check(Near.where_line(base, abode) == "大杂院 · 小洋楼", "卷首写两处：%s" % Near.where_line(base, abode))
 
 	# 服务器发来的字
-	check(Near.say("对门这回也掏不起了", abode) == "TA这回也掏不起了", "提示里的对门")
+	check(Near.say("对门这回也掏不起了", abode) == "TA 这回也掏不起了", "提示里的对门")
 	check(Near.say("对门这回也掏不起了", null) == "对门这回也掏不起了", "真对门不换")
 	for t in [
-		["去对门借一本小人书", "去找TA借一本小人书"],
-		["端一盘饺子去敲对门", "端一盘饺子去敲TA家的门"],
-		["对门家的大人接过盘子", "TA家的大人接过盘子"],
-		["对门的说：「他们会回来挖的吧。」", "TA说：「他们会回来挖的吧。」"],
-		["在楼道里听对门的门响", "在楼道里听TA家的门响"],
-		["先找对门的名字", "先找TA的名字"],
+		["去对门借一本小人书", "去找 TA 借一本小人书"],
+		["端一盘饺子去敲对门", "端一盘饺子去敲 TA 家的门"],
+		["对门家的大人接过盘子", "TA 家的大人接过盘子"],
+		["对门的说：「他们会回来挖的吧。」", "TA 说：「他们会回来挖的吧。」"],
+		["在楼道里听对门的门响", "在楼道里听 TA 家的门响"],
+		["先找对门的名字", "先找 TA 的名字"],
 		["长大了住对门", "长大了住对门"],
-		["备用钥匙只配了一把，挂在对门。", "备用钥匙只配了一把，挂在TA家。"],
-		["说你「天天跟对门那个混在一块儿」", "说你「天天跟TA混在一块儿」"],
-		["切一大块端到对门", "切一大块端到TA家"],
-		["去对门蹭一碗", "去TA家蹭一碗"],
+		["备用钥匙只配了一把，挂在对门。", "备用钥匙只配了一把，挂在 TA 家。"],
+		["说你「天天跟对门那个混在一块儿」", "说你「天天跟 TA 混在一块儿」"],
+		["切一大块端到对门", "切一大块端到 TA 家"],
+		["叫对门下楼一块儿看", "叫 TA 出来一块儿看"],
+		["去对门蹭一碗", "去 TA 家蹭一碗"],
 		["「你对门那位，回来没？」", "「你那个同岁的，回来没？」"],
-		["对门妈接过盐", "TA妈接过盐"],
-		["对门屋里不漏雨", "TA屋里不漏雨"],
+		["对门妈接过盐", "TA 妈接过盐"],
+		["对门屋里不漏雨", "TA 屋里不漏雨"],
 	]:
 		check(Near.plain(t[0]) == t[1], "「%s」换成「%s」，应该是「%s」" % [t[0], Near.plain(t[0]), t[1]])
 	# 住大杂院的没有楼；外头的事（学校的楼道）不动
@@ -107,7 +108,7 @@ func _init() -> void:
 	check(Near.fit(tales, abode, "qing").events.map(func(e): return e.text) == ["你出了门，院里黑。", "楼道里贴着榜。"], "大杂院：%s" % str(Near.fit(tales, abode, "qing").events))
 	check(Near.fit(tales, abode, "mei").events[0].text == "你下了楼，楼道里黑。", "住小洋楼的不换")
 	var logs := Near.say_all([{"kind": "home", "turn": 3, "text": "对门家添了电视。"}], abode)
-	check(logs[0].text == "TA家添了电视。" and int(logs[0].turn) == 3, "日志里的对门：%s" % str(logs[0].text))
+	check(logs[0].text == "TA 家添了电视。" and int(logs[0].turn) == 3, "日志里的对门：%s" % str(logs[0].text))
 
 	# 内容里自己写了 apart 的，整段换
 	var own := Near.fit({"endings": {"pair": [{"id": "e", "title": "对门", "text": "旧", "apart": {"title": "半座城", "text": "新"}}]}}, abode)

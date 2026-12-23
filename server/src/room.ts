@@ -334,6 +334,26 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
   }
 }
 
+/**
+ * 房间走多快。一个人过、你先走了：剩下的是电脑陪着的那个人一个人的日子，你只能看着，放快些（一天半分多钟）。
+ * 两个真人联机不快：还在的那个人在好好过。
+ */
+var GONE_SPEED = 6;
+function roomSpeed(state: LifelineMatch, life: LifeState): number {
+  var base = state.speed || 1;
+  var pal = state.record.solo;
+  if (!pal || state.record.pilot || life.phase !== "life" || !life.persons) return base;
+  return life.persons[pal].alive && !life.persons[lifeOther(pal)].alive ? Math.max(base, GONE_SPEED) : base;
+}
+
+/** 你走了十年往后，TA 的日子不再一件件演：每一段都歇着，几秒翻过一天。最多能差二十八年，全演完要看四五分钟 */
+var GONE_WATCH_YEARS = 10;
+function roomHurry(state: LifelineMatch, life: LifeState, pal: Role): boolean {
+  if (state.record.solo !== pal || state.record.pilot || life.phase !== "life" || !life.world || !life.persons || life.world.event) return false;
+  var you = life.persons[lifeOther(pal)];
+  return life.persons[pal].alive && !you.alive && lifeAgeAt(life.turn) - (you.diedAtAge || 0) >= GONE_WATCH_YEARS;
+}
+
 var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, messages) {
   var life = state.record.life!;
   state.tick = tick;
@@ -375,9 +395,13 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var pal = state.pals[palRole]!;
       var human = state.record.solo ? lifeOther(state.record.solo) : palRole;
       if (!state.presences[human]) continue;
+      if (roomHurry(state, life, palRole)) {
+        if (!worldReady(life, palRole)) worldPass(life, CONTENT, palRole);
+        continue;
+      }
       var ops: PalOp[] = [];
       try {
-        ops = palThink(pal, life, CONTENT, TICK_RATE, state.speed);
+        ops = palThink(pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
       } catch (e) {
         logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));
         pal.plan = null;
@@ -428,7 +452,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
           if (state.presences[tr] && (state.protocols[tr] || 0) < TANDEM_SINCE_PROTOCOL && !tandemOf(w.event).auto[tr]) tandemHandOver(w.event, tr, false);
         }
       }
-      var t = worldAdvance(life, CONTENT, (state.speed || 1) / TICK_RATE, steering(state), state.record.solo && !state.record.pilot ? lifeOther(state.record.solo) : null);
+      var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), state.record.solo && !state.record.pilot ? lifeOther(state.record.solo) : null);
       if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT) });
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
       broadcastLog(dispatcher, t.entries);

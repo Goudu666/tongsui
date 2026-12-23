@@ -1100,10 +1100,13 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var gone = growthDeaths(s, c, prevAge);
   for (var d = 0; d < gone.length; d++) {
     var pp = persons[gone[d]];
-    var de = lifeEntry(s, "death", pp.name + " 在 " + pp.diedAtAge + " 岁那年离开了。");
+    var de = lifeEntry(s, "death", nameThen(pp.name) + "在 " + pp.diedAtAge + " 岁那年离开了。");
+    de.gone = gone[d];
     de.age = pp.diedAtAge!;
     out.push(de);
     s.log.push(de);
+    // 人刚走，剩下的那个第二天早上不会哼着歌蹦。过几个日子自己缓过来（上面的「不记仇」）
+    if (persons[lifeOther(gone[d])].alive) lifeApplySelf(persons[lifeOther(gone[d])], { mood: GONE_MOOD });
   }
 
   // 拉过的钩（promise.ts）：够上了就兑，到了岁数没够上记一句。赶在结局之前：两个人都走了，还开着的钩在这儿了结
@@ -1201,6 +1204,19 @@ function lifeEnding(s: LifeState, c: Content): EndingResult {
 }
 
 /** 长卷末尾的结局文字：两人的结局 + 各自的一生 */
+/** 对门走了，剩下那个人的心情掉多少 */
+var GONE_MOOD = -30;
+
+/** 名字后头接汉字：「小满在」「Tom 在」。名字末尾是字母数字才空一格 */
+function nameThen(name: string): string {
+  return /[A-Za-z0-9]$/.test(name) ? name + " " : name;
+}
+
+/** 内容里的 {name}（后头习惯空一格）换成名字，空不空格看名字 */
+function nameIn(text: string, name: string): string {
+  return text.split("{name} ").join(nameThen(name)).split("{name}").join(name);
+}
+
 function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
   var pe = lifeFind(c.endings.pair, e.pair);
   var own = !birthNextDoor(s) && pe.apart; // 不住一处的有另一份就用那一份
@@ -1208,7 +1224,7 @@ function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
   for (var r = 0; r < ROLES.length; r++) {
     var p = s.persons![ROLES[r]];
     var le = lifeFind(c.endings.lives, e.lives[ROLES[r]]);
-    out += p.name + " ·「" + le.title + "」" + le.text.split("{name}").join(p.name);
+    out += p.name + " ·「" + le.title + "」" + nameIn(le.text, p.name);
     var later = e.later && e.later[ROLES[r]];
     out += (typeof later === "number" ? birthLaterText(s, c, ROLES[r], later) : "") + "\n";
   }

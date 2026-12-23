@@ -84,6 +84,8 @@ var _last_next := ""
 var _last_turn := -1
 var _marks: Control
 var _go_hit: Control        ## 「去」那个箭头上盖的一块看不见的手感区：点一下，人走到该走的出口跟前
+var _main_hit: Control      ## 「主」那个圆上的手感区：点一下，人走到主线要走的那个出口跟前
+var _main_rect := Rect2()
 var _go_rect := Rect2()     ## 这一帧箭头画在哪儿（没画是空的）
 var _route_exit: Dictionary = {}  ## 主线路标指着的出口
 var _route_key := ""
@@ -109,14 +111,10 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	root.add_child(_marks)
-	_go_hit = Control.new()
-	_go_hit.mouse_filter = Control.MOUSE_FILTER_STOP
-	_go_hit.visible = false
-	_go_hit.gui_input.connect(func(e: InputEvent):
-		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
-			if main != null and main.world != null:
-				main.world.walk_to_aim())
-	root.add_child(_go_hit)
+	_go_hit = _hit_area(root, func(): main.world.walk_to_aim())
+	_main_hit = _hit_area(root, func():
+		if not _route_exit.is_empty():
+			main.world.walk_to_x(float(_route_exit.at[0])))
 	_tip = Kit.card(P.INK, 24.0, false, 6.0)
 	_tip.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tip.modulate.a = 0.0
@@ -274,7 +272,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and main.modal.visible
+		var covered: bool = main != null and (main.modal.visible or main.after.on)
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -291,6 +289,10 @@ func _process(delta: float) -> void:
 	if _go_hit.visible:
 		_go_hit.position = _go_rect.position
 		_go_hit.size = _go_rect.size
+	_main_hit.visible = _main_rect.has_area()
+	if _main_hit.visible:
+		_main_hit.position = _main_rect.position
+		_main_hit.size = _main_rect.size
 	var world = main.world if main != null else null
 	if world == null or main.offline_preview or main.screen.visible:
 		_route_exit = {}
@@ -540,10 +542,24 @@ func _place_tip() -> void:
 
 # ---------- 画：主线的路标 ----------
 
+## 屏幕边上那种圆的手感区：看不见，点一下做一件事
+func _hit_area(root: Control, on_tap: Callable) -> Control:
+	var hit := Control.new()
+	hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	hit.visible = false
+	hit.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+			if main != null and main.world != null:
+				on_tap.call())
+	root.add_child(hit)
+	return hit
+
+
 func _draw_marks() -> void:
 	_go_rect = Rect2()
+	_main_rect = Rect2()
 	var world = main.world if main != null else null
-	if world == null or main.modal.visible or main.screen.visible or main.offline_preview:
+	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on:
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()
@@ -568,10 +584,10 @@ func _draw_marks() -> void:
 		else:
 			_edge_arrow(f, view, at)
 	elif world.slot != int(_target.get("slot", -1)) and int(_target.get("slot", -1)) >= 0:
-		# 到了那张图，还没到那一段：脚下写一句
+		# 到了那张图，还没到那一段：头顶上写一句（脚下有名牌，叠在一块儿两行都看不清）
 		var me = world.me()
 		if me != null and me.visible:
-			var at: Vector2 = xf * (me.position + Vector2(0, 40))
+			var at: Vector2 = xf * (me.position - Vector2(0, me._height() + 26.0))
 			_tag(f, at, "到了%s就在这儿" % SLOT_NAME[int(_target.slot)])
 
 
@@ -657,6 +673,7 @@ func _edge_arrow(f: Font, view: Rect2, at: Vector2) -> void:
 	var tip := c + dir * (r + 22.0)
 	var side := Vector2(0, 15)
 	var base := c + dir * (r - 6.0)
+	_main_rect = Rect2(c, Vector2.ZERO).grow(r + 24.0)
 	_marks.draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), P.INK)
 	_marks.draw_circle(c, r, P.INK, true, -1.0, true)
 	_marks.draw_arc(c, r, 0, TAU, 32, P.PAPER, 2.0, true)

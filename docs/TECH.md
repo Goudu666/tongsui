@@ -112,13 +112,13 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 | op | 方向 | 内容 |
 | --- | --- | --- |
-| 1 SNAPSHOT | s→c | `{lifelineId, names, life, you, online, protocols, tick}` 进房（含断线重连）、开局、每天结束、换世时发。`protocols` 是两边安装包的协议版本（不在线是 0）。`life.world` 只带时钟、人物和事件（`event.chosen` 只说谁选了，`event.mine` 是我自己选的），不带 TA 的选项、今天的命运和随机数状态 |
+| 1 SNAPSHOT | s→c | `{lifelineId, names, life, you, online, protocols, tick}` 进房（含断线重连）、开局、每天结束、换世时发。进门那一份可能带 `away`（你不在的时候过了什么，见「两个人过一辈子」）。`protocols` 是两边安装包的协议版本（不在线是 0）。`life.world` 只带时钟、人物和事件（`event.chosen` 只说谁选了，`event.mine` 是我自己选的），不带 TA 的选项、今天的命运和随机数状态 |
 | 2 ROLL | c→s | `{reroll: true}`、`{confirm: true}`，或 `{heirloom: id \| null}` 挑一件老物件带上 / 放下 |
 | 3 ROLL_STATE | s→c | `{rolls}` 两人当前抽到的家庭、天赋、属性、剩余次数，以及家业传了几代（`house`）、面前摆着的老物件（`offer`）、挑中的那件（`heirloomId`） |
 | 4 MOVE | c→s | `{x, y, seq}` 约 10 Hz，seq 递增；服务器丢掉乱序旧包，限速（360 px/s，间隔最多按 1 秒算）和边界 |
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
 | 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
-| 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，带 `bed`（今晚回哪张床的点位 id，客户端晚上照它指回家的路，可选字段），`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
+| 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，带 `bed`（今晚回哪张床的点位 id，客户端晚上照它指回家的路，可选字段），`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。`hold: {role, sec, away, slot}` 是这会儿在等谁、还有几秒影子替他定（没在等是 `null`），`still` 是日子停着（只剩走了的那个人在看），都是可选字段。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
 | 8 EVENT | s→c | `{event, locks, pulls, costs}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的；有要掏钱的路还带 `costs: {role: {optionId: 钱}}`（没有就是 `null`，旧服务器不带），走得了的路票上写「要花 …」（[MONEY.md](MONEY.md) 第一节）。快照里 `world.event` 带同样的三项 |
 | 9 ERROR | s→c | `{message}` |
 | 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?, paid?, left?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路；`paid` 是这一关掏出去的钱、`left` 是掏完兜里还剩多少，没花钱就没有），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
@@ -134,11 +134,40 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 
-- 事件进行中时钟暂停；没选的人都离线时，等 12 秒后由影子代选（`SHADOW_WAIT_SECONDS`）。
+- 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
 - 一个人定了，另一个在线的人 90 秒还不定，影子替他定；不在线的人由影子在在线的人定了以后定。
 - 掉线 10 秒之内影子不接手（切网络、进电梯）；超过 10 秒影子替他过日子；本人回来时影子手上的事（睡觉、上学除外）停下，把身体还给他。
 - 每天结束、有人掉线、每 30 秒各存一次档。两人都下线后世界停住，2 分钟后房间关闭，存档里的 matchId 清空，下次打开从存档重新拉起。
+
+### 两个人过一辈子（`server/src/wait.ts`、`room.ts`）
+
+两个人很少能一直同时在。规矩是：在的人不干等，不在的人不被替掉要紧的事，回来的人知道错过了什么。
+
+一件事摆着、有人还没选：
+
+| 没选的那个人 | 等多久 | 从哪儿数 |
+| --- | --- | --- |
+| 这件事摆出来以前就不在 | 12 秒 | 别人都选完了 |
+| 看着这张卡走开的（来电话、去微信上商量） | 1 分钟；关口 3 分钟 | 他走开、别人都选完了。回来就从头数 |
+| 在线，不动 | 90 秒；关口 4 分钟 | 对门选完了在等他。两个人都没选，谁也没在等谁，不数 |
+| 一个人过的你 | 不数 | |
+
+- 两个人都不在：日子停着，这件事也不数。两个人一起切出去商量，回来还是那张卡。
+- 一个人先走了、在旁边看着 TA 往后的日子：活着的那个人不在，日子就停着（`WORLD.still`），不由影子替他把剩下的年头过完；他三天没来，影子才接着过，这一世总有个头。
+- 还有几秒两边都看得见（`WORLD.hold`）：等的那一边写在「等 TA」的卡和按钮底下，被等的那一边剩一分钟、二十秒时各提一句（`client/scripts/duet/wait_ui.gd`）。
+- 回来：存档的 `left[role]` 记着他走的时候是第几天、长卷第几条。进门那一份 `SNAPSHOT` 带 `away: {turn, days, log}`，客户端摆一张「你不在的时候」：影子替你定了哪几件、出了什么事。欠着回话的默契事只说有几件，不说影子选了什么，关了这张再一件件问。断一下就回来的不提，一个人过的也不提。
+- 一个人在外地、一个在河畔里，命运又给两个人排了一件事：那天早上两个人就在事情出的那一片醒来，挪过去的歇一天（`world.ts` 的 `visit`，和主线过年回来是一个道理）。考试、报到那天不挪。
+
+**怎么走一遍**：`tools/two_lives.sh` 起两个真客户端（真界面，默认无头）连真 Nakama，只按看得见的按钮，从大厅开线过到结局，两边各写一份记录，`tools/two_lives_check.mjs` 逐条对：长卷、每天的快照、同一跳的街上要一处不差，再把谁等了谁多久、掉在屏幕外头的按钮、报错的提示条列出来。
+
+```bash
+nakama … --runtime.env TONGSUI_DEBUG=1 --runtime.env TONGSUI_SPEED=8   # 调试快进，不然一辈子要一个多钟头
+bash tools/two_lives.sh --think=0.3 --again                            # 顺着走完，再来一世
+MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_lives.sh   # 断线、切后台、回大厅、放着不动、退出再开
+```
+
+两个进程在一台机器上，网络和手都是假的：手机真机上的切后台、发热、两只手的反应，它看不出来。
 
 ### 版本：服务器和安装包分开更新
 

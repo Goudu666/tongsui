@@ -309,7 +309,8 @@ func set_slot_btn() -> void:
 	var alone: bool = m.solo_line or (m.net != null and m.net.is_local())
 	# 对门走了：服务器把空着的那一头算作定了（worldReady），这里不能跟着写「TA 定了」
 	var gone: bool = m.partner_gone(m._dict(m.last_world.get("actors")), m.my_role, m._other())
-	m.slot_sub.text = ("TA 定了，不急" if alone else "TA 定了，在等你") if ready_of(m._other()) and not gone else "这一段歇着"
+	var due: String = "" if alone or gone else m.waits.slot_mine_text()
+	m.slot_sub.text = due if due != "" else ("TA 定了，不急" if alone else "TA 定了，在等你") if ready_of(m._other()) and not gone else "这一段歇着"
 	m.slot_btn.visible = true
 
 

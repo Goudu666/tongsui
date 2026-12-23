@@ -21,7 +21,6 @@ var MATCH_NAME = "lifeline";
 var TICK_RATE = 10; // 走动需要实时，一秒十跳
 var WORLD_BROADCAST_EVERY = 2; // 每 2 跳（5Hz）广播一次世界状态，客户端插值
 var SAVE_EVERY_SECONDS = 30;
-var SHADOW_WAIT_SECONDS = 12; // 事件里搭档离线时，等多久让影子代选（原来 30 秒：刚上手的人对着「TA 还在想……」干等半分钟，以为卡了）
 var EMPTY_CLOSE_SECONDS = 120; // 房间空了多久后关闭
 var MOVE_MAX_DT = 1.0; // 两次 MOVE 之间最多按 1 秒算限速，防止站久了一步瞬移
 var NOTIFY_PARTNER_JOINED = 101; // 通知码：TA 输入了配对码
@@ -103,7 +102,11 @@ interface LifelineRecord {
   /** 房间因为规则代码出错而回滚过几次、最近一次的原因（排查用，见 faultClose） */
   faults?: number;
   lastFault?: string;
+  /** 各自上回离开的时候（matchLeave 记，回来就清）：走到第几世第几天、长卷写到第几条、几点（ms）。回来时据此说「你不在的时候」 */
+  left?: { [R in Role]?: LeftMark };
 }
+
+interface LeftMark { life: number; turn: number; log: number; at: number }
 
 interface LifelineMatch {
   lifelineId: string;
@@ -119,8 +122,10 @@ interface LifelineMatch {
   lastMoveTick: { [R in Role]?: number };
   /** 已处理的各自最后一条 MOVE 序号，随 WORLD 回给客户端做位置校正 */
   moveSeq: { [R in Role]?: number };
-  /** 当前事件开始等待离线搭档的 tick */
-  eventWaitSince: number | null;
+  /** 眼前这件事正在等谁（wait.ts）：key 换了就从头数；since 是开始数的 tick */
+  hold: { key: string; since: number } | null;
+  /** 眼前这件事摆出来以后，谁在过场（切出去商量的人多等一会儿） */
+  seen: { key: string; roles: { [R in Role]?: boolean } } | null;
   lastSaveTick: number;
   emptyTicks: number;
   /** 当前 tick，快照和 WORLD 都带上，客户端按它插值 */

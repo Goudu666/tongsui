@@ -198,6 +198,21 @@ function worldDutyView(life: LifeState, r: Role, d: Duty, p: Person, age: number
   };
 }
 
+/** 不催的那个人：一个人过时的你（对门是电脑，日子停着等你）。两个真人、调试自动驾驶都没有 */
+function roomUnhurried(s: LifelineMatch): Role | null {
+  return s.record.solo && !s.record.pilot ? lifeOther(s.record.solo) : null;
+}
+
+/** 这会儿在等谁、还有几秒影子替他定（wait.ts）。没人在等就是 null */
+function holdView(s: LifelineMatch): HoldView | null {
+  var life = s.record.life!;
+  var here = online(s);
+  if (!life.world!.event) return waitSlot(life, here, roomUnhurried(s));
+  var h = s.hold && s.seen ? waitEvent(life, CONTENT, here, s.seen.roles, roomUnhurried(s)) : null;
+  if (!h || h.key !== s.hold!.key) return null;
+  return { role: h.roles[0], sec: Math.max(0, Math.ceil(h.secs - (s.tick - s.hold!.since) / TICK_RATE)), away: h.away, slot: false };
+}
+
 function worldView(s: LifelineMatch) {
   var life = s.record.life!;
   var w = life.world;
@@ -286,5 +301,8 @@ function worldView(s: LifelineMatch) {
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动
     promise: promiseView(life, CONTENT),
+    // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
+    hold: holdView(s),
+    still: !roomRuns(s, life),
   };
 }

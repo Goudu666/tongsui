@@ -4,6 +4,7 @@
 //   3) 两片之间：影子、跟着对门去的都过不去，只能本人坐车
 //   4) 写信：分在两片才写得了，一天一封；下个日子早上到（出国的再晚一天），挂在「这一天过去了」上；亲近、心情；两封错过去多一点默契；按顺序轮着写
 //   5) 主线在另一片：那天就在那一片醒来，歇着；大人那件落在上班的钟点上，那天歇着
+//   6) 随机的两个人的事也接人：分在两片的日子抽到了，两个人在事情出的那一片醒来，挪过去的那个歇着；关口那天不接
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
 
@@ -20,7 +21,8 @@ function life(age, { qing = [], mei = [], quiet = true, seed = 11 } = {}) {
   s.persons.qing.flags.push(...qing);
   s.persons.mei.flags.push(...mei);
   if (quiet) for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
-  G("worldStartDay")(s, C);
+  // 分在两片的日子抽到两个人的事，会把人接到一处（第 5 节专门量）；前几节要的是平常的一天，抽到就重来
+  for (let i = 0; i < 60; i++) { G("worldStartDay")(s, C); if (!quiet || !s.world.back) break; }
   s.world.fate = { mirror: null, qing: null, mei: null };
   s.world.rest = true; // 不用去上学上班，想做什么做什么
   return s;
@@ -72,7 +74,7 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
     for (const a of ["eat", "wash", "sleep", "cook", "chat", "kid_homework"]) assert.ok(acts.includes(a), `小院缺 ${a}`);
   }
   // 客户端晚上照 WORLD 的 tracks[r].bed 指回家的路：和醒来的那张床是同一张
-  const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
+  const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, presences: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
   assert.deepEqual(beds(life(8)), ["bed_qing", "bed_mei"], "小时候各回各家");
   assert.deepEqual(beds(life(19, { qing: ["uni_away"] })), ["rent_bed", "bed_mei"], "在外地的回出租屋");
   assert.deepEqual(beds(life(33, { mei: ["home_own"] })), ["bed_qing", "new_bed"], "买了房的回新家");
@@ -243,4 +245,30 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   }
   assert.ok(n > 0 && rested === n, `落在上班钟点的主线那天都歇着（${rested}/${n}）`);
   console.log(`✓ 主线在另一片：过年那天在家醒来、歇着、挡不住这一年的生分 / 落在上班钟点的那天歇着（${n} 回）`);
+}
+
+// ---------- 6. 随机的两个人的事也接人 ----------
+{
+  let met = 0, gate = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const s = life(19, { qing: ["left_city"], seed });
+    for (let t = at(20); t < at(45); t++) {
+      s.turn = t;
+      G("worldStartDay")(s, C);
+      const w = s.world, id = w.fate.mirror;
+      if (!id || G("storyFindEvent")(C, id) || G("outsideFar")(s, C, "qing") === G("outsideFar")(s, C, "mei")) continue;
+      const where = C.map.zones.find((z) => z.id === G("lifeFindEvent")(C, id).where);
+      const far = !!C.map.scenes.find((x) => x.id === where.scene).far;
+      const sides = ["qing", "mei"].map((r) => G("worldFarAt")(C, w.actors[r]));
+      if (w.fate.milestone) { gate++; assert.deepEqual(J(sides), [true, false], "考试、报到那天各在各的地方"); continue; }
+      assert.deepEqual(J(sides), [far, far], `${id} 出在哪一片，两个人就在哪一片醒来`);
+      met++;
+      const guest = far ? "mei" : "qing", host = far ? "qing" : "mei";
+      assert.equal(w.off[guest], true, "挪过去的那个歇着");
+      assert.ok(!w.off[host], "在原地的那个照常");
+      assert.equal(w.back, true, "算回来一趟：挡不住这一年的生分");
+    }
+  }
+  assert.ok(met >= 10, `样本够（${met}）`);
+  console.log(`✓ 随机的两个人的事也接人：${met} 天都在同一片醒来，挪过去的歇着、另一个照常 / 关口那天不接（${gate} 天）`);
 }

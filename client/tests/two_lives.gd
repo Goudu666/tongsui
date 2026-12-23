@@ -1,0 +1,565 @@
+extends Node
+## 两个人联机过一辈子：真界面（main.tscn）、真 Nakama，两个进程各坐一边，从大厅开线一直过到结局。
+## 只按屏幕上按得到的按钮、只往走得到的地方走，和人一样；同时把看到的、等的都记下来（--trace 一行一条 JSON），
+## 两边的记录由 tools/two_lives_check.mjs 对：是不是同一件事、谁干等了多久、有没有卡死。
+## 一般用 tools/two_lives.sh 一起启动。
+##   --bot=qing|mei  --codefile=/tmp/code  --trace=/tmp/x.ndjson
+##   --until=<第几天>     过到这一天就停（不写就到结局）
+##   --think=<秒>         每张卡看多久再按（默认 0.4；写 6 差不多是真人）
+##   --seed=<数>          选什么、往哪儿走
+##   --again              走完以后两个人都点「再来一世」，重新投胎再停
+##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子：
+##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
+##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
+##   --shots=<目录>       关键的几屏存图（要真渲染器）
+
+const Main := preload("res://scenes/main.tscn")
+const Guide := preload("res://scripts/ui/guide.gd")
+const LOOK := 0.1
+const STUCK := 150.0  ## 两边都不动这么久（现实里的秒）就算卡死
+
+var bot := "qing"
+var codefile := ""
+var until := 9999
+var think := 0.4
+var m: Node
+var rng := RandomNumberGenerator.new()
+var trace: FileAccess
+var faults: Array = []
+var shots := ""
+var t0 := 0
+
+var _tick := 0.0
+var _hooked: Node = null
+var _card_sig := ""
+var _card_at := 0.0
+var _turn := -1
+var _plan := {}        ## 这一段打算做什么 { slot, turn, kind, until }
+var _pressed := {}     ## 菜单页上按过的，别连着按
+var _state := ""
+var _state_at := 0.0
+var _spent := {}       ## 各种状态一共多少秒
+var _moved_at := 0.0
+var _progress := ""
+var _busy_fault := false
+var _resumed := false
+var _done := false
+var _tap_at := 0.0
+var _taps := 0
+var _shot_n := 0
+var _again := false
+var _voted := false
+var _lobby_at := -99.0
+
+
+func _arg(key: String, fallback := "") -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % key):
+			return a.trim_prefix("--%s=" % key)
+	return fallback
+
+
+func _has(key: String) -> bool:
+	return OS.get_cmdline_user_args().has("--" + key)
+
+
+func _now() -> float:
+	return (Time.get_ticks_msec() - t0) / 1000.0
+
+
+func _say(kind: String, d := {}) -> void:
+	d["t"] = snappedf(_now(), 0.01)
+	d["k"] = kind
+	d["turn"] = _turn
+	if trace != null:
+		trace.store_line(JSON.stringify(d))
+		trace.flush()
+
+
+func _log(s: String) -> void:
+	print("[%s %6.1fs 第%d天] %s" % [bot, _now(), _turn, s])
+
+
+func _ready() -> void:
+	t0 = Time.get_ticks_msec()
+	bot = _arg("bot", "qing")
+	codefile = _arg("codefile", "/tmp/tongsui-two-code")
+	until = int(_arg("until", "9999"))
+	think = float(_arg("think", "0.4"))
+	shots = _arg("shots")
+	_again = _has("again")
+	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
+	if _arg("trace") != "":
+		trace = FileAccess.open(_arg("trace"), FileAccess.READ_WRITE if _has("resume") and FileAccess.file_exists(_arg("trace")) else FileAccess.WRITE)
+		trace.seek_end()
+	for f in _arg("faults").split(",", false):
+		var at := f.split("@")
+		var what := at[0].split(":")
+		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": int(at[1])})
+	m = Main.instantiate()
+	add_child(m)
+	_say("start", {"resume": _has("resume")})
+
+
+func _finish(ok: bool, why: String) -> void:
+	if _done:
+		return
+	_done = true
+	_enter_state("done")
+	_say("end", {"ok": ok, "why": why, "spent": _spent})
+	_log(("PASS " if ok else "FAIL ") + why)
+	if not ok:
+		_shot("fail")
+	await get_tree().create_timer(3.0).timeout  # 别让自己下线影响 TA 收尾
+	m.net.go_offline()
+	get_tree().quit(0 if ok else 1)
+
+
+# ---------------------------------------------------------------- 记下来 ----
+
+func _hook() -> void:
+	if m.net == null or m.net == _hooked:
+		return
+	_hooked = m.net
+	m.net.snapshot.connect(_on_snapshot)
+	m.net.world_state.connect(_on_world)
+	m.net.log_entries.connect(_on_log)
+	m.net.event_started.connect(func(d: Dictionary): _say("event", {"id": str(d.event.eventId), "roles": d.event.roles, "ek": str(d.event.kind)}))
+	m.net.failed.connect(func(t: String): _say("failed", {"text": t}))
+	m.net.connection_changed.connect(func(on: bool): _say("conn", {"on": on}))
+	m.net.presence.connect(func(d: Dictionary): _say("presence", {"online": d.online}))
+
+
+func _md5(v: Variant) -> String:
+	return JSON.stringify(v, "", true).md5_text().left(12)
+
+
+func _on_snapshot(d: Dictionary) -> void:
+	var life: Dictionary = d.life
+	var turn := int(life.get("turn", 0))
+	if turn != _turn:
+		_turn = turn
+		_log("%s · %s" % [str(life.phase), _when()])
+	var row := {"phase": str(life.phase), "life": int(life.get("life", 1)), "tick": int(d.get("tick", 0)), "total": int(life.get("logTotal", 0)),
+		"bond": life.get("bond"), "memories": _md5(life.get("memories")), "abode": life.get("abode"), "you": str(d.you)}
+	if life.get("persons") is Dictionary:
+		row["persons"] = {}
+		for r in ["qing", "mei"]:
+			var p: Dictionary = life.persons[r]
+			row.persons[r] = {"alive": p.get("alive"), "hash": _md5(p), "money": p.get("money"), "stats": p.get("stats"), "age": p.get("diedAtAge")}
+	if str(life.phase) == "ended":
+		row["ending"] = _md5(life.get("ending"))
+		row["log"] = _md5((life.log as Array).map(func(e): return _bare(e)))
+	_say("snap", row)
+
+
+func _when() -> String:
+	return str(preload("res://scripts/ui/life_time.gd").at(maxi(_turn, 0)).label)
+
+
+func _on_world(d: Dictionary) -> void:
+	var row := {"tick": int(d.get("tick", 0)), "h": _md5(d)}
+	if row.tick % 10 == 0:
+		row["m"] = d.get("minute")
+		row["s"] = d.get("slot")
+	_say("w", row)
+
+
+## 一条长卷里两边该一样的那些（字会按各自住哪儿换说法，不比）
+func _bare(e: Dictionary) -> Dictionary:
+	var out := {}
+	for key in ["kind", "turn", "age", "events", "choices", "resonance", "shadow", "gone", "waited", "results"]:
+		if e.has(key):
+			out[key] = e[key]
+	if e.get("tandem") is Dictionary:
+		out["tandem"] = e.tandem.get("out")
+	for key in ["wish", "promise", "habit", "skill", "home"]:
+		if e.get(key) is Dictionary:
+			out[key] = str(e[key].get("id", e[key].get("name", ""))) + str(e[key].get("role", ""))
+	return out
+
+
+func _on_log(d: Dictionary) -> void:
+	for e in d.entries:
+		_say("log", {"e": _bare(e), "text": str(e.get("text", ""))})
+
+
+func _enter_state(s: String) -> void:
+	if s == _state:
+		return
+	var dt := _now() - _state_at
+	if _state != "":
+		_spent[_state] = snappedf(float(_spent.get(_state, 0.0)) + dt, 0.01)
+		if dt > 3.0 and _state.begins_with("wait"):
+			_say("waited", {"what": _state, "secs": snappedf(dt, 0.1)})
+	_state = s
+	_state_at = _now()
+
+
+## 我这会儿在干什么：动得了 / 在等 TA / 日子在过
+func _where_am_i(btns: Array) -> String:
+	if m.net == null or not m.net.is_online() or m.net.match_id == "":
+		return "offline"
+	if m.screen.visible:
+		return "wait_page_" + str(m._page_id) if btns.is_empty() else "page"
+	if m.world == null:
+		return "none"
+	if m.fx.is_busy():
+		return "card"
+	if m.after.on:
+		return "after"
+	if m.modal.visible:
+		if m.tandem.is_open():
+			return "tandem"
+		if btns.is_empty():
+			return "wait_choice" if m.modal.has_meta("waiting_event") else "wait_modal"
+		return "modal"
+	var ev: Variant = m.last_world.get("event")
+	if ev is Dictionary and not ev.roles.has(m.my_role):
+		return "wait_theirs"
+	match m.dock.slot_state():
+		"playing":
+			return "playing"
+		"decided", "full", "busy":
+			return "wait_slot"
+	return "free"
+
+
+# ---------------------------------------------------------------- 手 ----
+
+func _buttons(root: Node) -> Array:
+	var out: Array = []
+	for b in root.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and not b.disabled and not b.is_queued_for_deletion():
+			out.append(b)
+	return out
+
+
+func _face(b: Button) -> String:
+	var s := b.text
+	if s == "":
+		for l in b.find_children("*", "Label", true, false):
+			s += l.text + " "
+	if s == "" and b.has_meta("title"):
+		s = str(b.get_meta("title"))
+	return s.strip_edges().replace("\n", " / ")
+
+
+func _press(b: Button, why := "") -> void:
+	# 掉在屏幕外头的按钮人按不着：先看它的正中在不在屏里
+	var c := b.get_global_rect().get_center()
+	var view := Rect2(Vector2.ZERO, m.ui.size)
+	var off := not view.has_point(c)
+	_say("press", {"text": _face(b), "off": off, "why": why, "page": m._page_id})
+	if off:
+		_log("按钮在屏幕外头：%s %s" % [_face(b), c])
+	b.pressed.emit()
+
+
+func _shot(tag: String) -> void:
+	if shots == "" or DisplayServer.get_name() == "headless":
+		return
+	_shot_n += 1
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d_%s.jpg" % [shots, bot, _shot_n, tag], 0.85)
+
+
+func _modal_text() -> String:
+	var out: Array = []
+	for n in m.modal_card.find_children("*", "", true, false):
+		if n is Label and n.is_visible_in_tree() and n.text != "":
+			out.append(n.text)
+		elif n is Button and n.is_visible_in_tree():
+			out.append("[%s]%s" % [_face(n), "(灰)" if n.disabled else ""])
+	return " | ".join(out)
+
+
+func _process(delta: float) -> void:
+	if _done:
+		return
+	_hook()
+	if m.tandem.is_open() and not _busy_fault:
+		_do_tandem()
+	_tick += delta
+	if _tick < LOOK:
+		return
+	_tick = 0.0
+	_faults()
+	var btns: Array = []
+	if m.screen.visible:
+		btns = _buttons(m.screen)
+	elif m.modal.visible:
+		btns = _buttons(m.modal_card)
+	if not _busy_fault:
+		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
+	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig]
+	if now != _progress:
+		_progress = now
+		_moved_at = _now()
+	elif _now() - _moved_at > STUCK:
+		_say("stuck", {"state": _state, "text": _modal_text() if m.modal.visible else "", "world": JSON.stringify(m.last_world.get("event")), "ready": m.last_world.get("ready")})
+		_finish(false, "卡死：%s 停了 %d 秒 %s" % [_state, int(STUCK), _modal_text() if m.modal.visible else ""])
+		return
+	if _busy_fault:
+		return
+	if m.fx.is_busy():
+		if m.fx.has_method("dismiss"):
+			m.fx.dismiss()
+		return
+	if m.screen.visible:
+		_do_page(btns)
+	elif m.modal.visible:
+		_do_card(btns)
+	elif m.world != null and not m.after.on:
+		if _turn >= until:
+			_finish(true, "过到第 %d 天" % _turn)
+			return
+		_do_world()
+
+
+func _do_page(btns: Array) -> void:
+	var page := str(m._page_id)
+	if page != str(_pressed.get("page", "")):
+		_pressed = {"page": page, "at": _now()}
+		_say("page", {"page": page})
+		_shot("page_" + page)
+		return
+	if _now() - float(_pressed.at) < maxf(think, 0.5):
+		return
+	if page == "roll" and is_instance_valid(m.roll.birth) and not m.roll.birth.is_queued_for_deletion():
+		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，点一下过去
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		m.roll.birth._gui_input(tap)
+		return
+	match page:
+		"title":
+			_once("online", func(): m.lobby.show_online())
+		"online":
+			var last: String = m.net.last_lifeline() if m.net != null else ""
+			if (_has("resume") or _pressed.has("back") or _turn >= 0) and last != "":
+				for b in btns:
+					if _face(b).contains("·") and _face(b).contains("&") and _now() > _lobby_at:
+						_once("open", func(): _press(b, "接着过"))
+						return
+				return
+			if bot == "qing":
+				for b in btns:
+					if _face(b).begins_with("新开一条"):
+						_once("new", func():
+							m.net.created.connect(_on_code, CONNECT_ONE_SHOT)
+							_press(b))
+			elif FileAccess.file_exists(codefile):
+				var code := FileAccess.get_file_as_string(codefile).strip_edges()
+				for b in btns:
+					if _face(b).begins_with("加入") and code.length() == 6:
+						_once("join", func():
+							DirAccess.remove_absolute(codefile)
+							for e in m.screen.find_children("*", "LineEdit", true, false):
+								if str(e.placeholder_text).contains("配对码"):
+									e.text = code
+							_press(b))
+		"roll":
+			for b in btns:
+				if _face(b).contains("出生"):
+					_once("born%d" % int(m.life.get("life", 1)), func(): _press(b))
+			if _again and _voted and int(m.life.get("life", 1)) > 1:
+				_finish(true, "又投了一回胎：第 %d 世" % int(m.life.life))
+		"scroll":
+			if is_instance_valid(m.scroll_replay) and not m.scroll_replay.is_queued_for_deletion():
+				_once("skip", func(): m.scroll_replay.queue_free())
+				m.scroll_replay = null
+				return
+			for b in btns:
+				if _face(b) == "往下看":
+					_once("down", func(): _press(b))
+		"ending":
+			if not _again:
+				_finish(true, "走到结局，%s" % str(m.life.get("ending", {}).get("title", "")) if m.life.get("ending") is Dictionary else "走到结局")
+				return
+			for b in btns:
+				if _face(b) == "再来一世":
+					_once("again", func():
+						_voted = true
+						_press(b))
+
+
+func _on_code(code: String, _id: String) -> void:
+	var f := FileAccess.open(codefile, FileAccess.WRITE)
+	f.store_string(code)
+	f.close()
+	_log("开线，配对码 " + code)
+
+
+func _once(key: String, f: Callable) -> void:
+	if _pressed.has(key) and _now() - float(_pressed[key]) < 12.0:
+		return
+	_pressed[key] = _now()
+	f.call()
+
+
+func _do_card(btns: Array) -> void:
+	if m.tandem.is_open():
+		return
+	var text := _modal_text()
+	if text != _card_sig:
+		_card_sig = text
+		_card_at = _now()
+		_say("card", {"text": text})
+		_shot("card")
+		return
+	if btns.is_empty() or _now() - _card_at < think * rng.randf_range(0.6, 1.4):
+		return
+	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
+	_card_sig = ""
+	_press(b)
+
+
+func _do_tandem() -> void:
+	var st = m.tandem.stage
+	if st == null or st.result != "":
+		return
+	# 跟着房间的钟数：两个进程各数各的，都点在同一个 0.8 秒的格子上
+	var beat: float = floorf(m.net.clock.server_now() / 0.8)
+	if beat == _tap_at:
+		return
+	_tap_at = beat
+	if st.phase == "grip":
+		if st.my_end() < 0:
+			m.tandem._on_grip(0 if bot == "qing" else 1)
+	else:
+		m.tandem._on_tap()
+
+
+## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过
+func _do_world() -> void:
+	_card_sig = ""
+	if m.last_world.is_empty() or m.dock.slot_state() != "open":
+		return
+	var slot := int(m.last_world.get("slot", 0))
+	if int(_plan.get("slot", -1)) != slot or int(_plan.get("turn", -1)) != _turn:
+		var roll := rng.randf()
+		_plan = {"slot": slot, "turn": _turn, "until": _now() + 14.0 + think, "from": _now(), "kind": "pass" if roll < 0.35 else ("near" if roll < 0.6 else "fate"), "spot": ""}
+		if not m.world.my_duty().is_empty() and rng.randf() < 0.75:
+			_plan.kind = "duty"
+		return
+	if _now() - float(_plan.from) < think:
+		return
+	if _now() > float(_plan.until):
+		_plan.kind = "pass"
+	var me = m.world.me()
+	if me == null or not me.visible:
+		return
+	match str(_plan.kind):
+		"pass":
+			if m.slot_btn.visible:
+				_press(m.slot_btn)
+				_plan.until = _now() + 5.0
+				_plan.from = _now() + 1.0
+		"near":
+			if str(_plan.spot) == "":
+				var here := str(m.world.scene.get("id", ""))
+				var near: Array = m.content.map.spots.filter(func(s): return str(s.get("scene", "")) == here and absf(float(s.at[1]) - me.position.y) < 2.0 and not m.world.action_of(s).is_empty() and not bool(m.world.action_of(s).get("sleep", false)))
+				if near.is_empty():
+					_plan.kind = "pass"
+					return
+				var s: Dictionary = near[rng.randi_range(0, near.size() - 1)]
+				_plan.spot = str(s.id)
+				_plan["x"] = float(s.at[0])
+				m.world.walk_to_x(_plan.x)
+			elif absf(me.position.x - float(_plan.x)) < 40.0:
+				_do_here()
+		"duty":
+			if m.world.my_duty().is_empty():
+				_plan.kind = "pass"
+				return
+			var mark: Dictionary = m.world.aim_mark()
+			if mark.is_empty():
+				_plan.kind = "pass"
+			elif absf(me.position.x - float(mark.x)) < 40.0:
+				if str(m.action_btn.get_meta("mode", "")) == "exit" or not m.world.aim_route().is_empty():
+					_use_exit()
+				else:
+					_do_here()
+			else:
+				m.world.walk_to_aim()
+		"fate":
+			# 主线的路标、门牌底下那句「今天哪儿有事」
+			if m.guide._route_exit.is_empty():
+				if m.guide._target.is_empty() or str(m.guide._target.get("scene", "")) != str(m.world.scene.get("id", "")):
+					_plan.kind = "near"
+				elif int(m.guide._target.get("slot", -1)) != slot:
+					_plan.kind = "near"
+				return  # 到了：站着等 TA
+			var x := float(m.guide._route_exit.at[0])
+			if absf(me.position.x - x) < 40.0:
+				_use_exit()
+			else:
+				m.world.walk_to_x(x)
+
+
+func _use_exit() -> void:
+	if m.action_btn.visible and not m.action_btn.disabled and str(m.action_btn.get_meta("mode", "")) == "exit" and _now() - float(_plan.get("exit_at", -9.0)) > 1.5:
+		_plan["exit_at"] = _now()
+		_press(m.action_btn, "exit")
+	elif str(m.action_btn.get_meta("mode", "")) != "exit" and _now() - float(_plan.from) > 9.0:
+		_plan.kind = "pass"
+
+
+func _do_here() -> void:
+	if _now() - float(_plan.get("act_at", -9.0)) < 1.0:
+		return
+	_plan["act_at"] = _now()
+	if m.fill_btn.visible and not m.fill_btn.disabled and rng.randf() < 0.7:
+		_press(m.fill_btn, "fill")
+	elif m.action_btn.visible and not m.action_btn.disabled:
+		_press(m.action_btn, "act")
+		_plan["n"] = int(_plan.get("n", 0)) + 1
+		if int(_plan.n) > 2:
+			_plan.kind = "pass"
+	else:
+		_plan.kind = "pass"
+
+
+# ---------------------------------------------------------------- 出岔子 ----
+
+func _faults() -> void:
+	if _busy_fault or faults.is_empty() or m.world == null:
+		return
+	if _has("resume") and not _resumed:
+		_resumed = true  # 接着上回：上回那个进程里出过的岔子不再出一遍
+		faults = faults.filter(func(x): return int(x.turn) > _turn)
+		return
+	if _turn < int(faults[0].turn):
+		return
+	var f: Dictionary = faults.pop_front()
+	_busy_fault = true
+	_say("fault", f)
+	_log("出岔子：%s %s" % [f.kind, f.secs])
+	_enter_state("fault_" + str(f.kind))
+	match str(f.kind):
+		"drop":
+			m.net.socket.close()
+			await get_tree().create_timer(0.2).timeout
+		"sleep":
+			# 切后台：引擎停转，socket 没人收，回来以后系统发 RESUMED
+			var nk := get_tree().root.get_node("Nakama")
+			m.net.notification(NOTIFICATION_APPLICATION_PAUSED)
+			m.process_mode = Node.PROCESS_MODE_DISABLED
+			nk.process_mode = Node.PROCESS_MODE_DISABLED
+			await get_tree().create_timer(f.secs).timeout
+			m.process_mode = Node.PROCESS_MODE_INHERIT
+			nk.process_mode = Node.PROCESS_MODE_INHERIT
+			m.net.notification(NOTIFICATION_APPLICATION_RESUMED)
+		"lobby":
+			_lobby_at = _now() + float(f.secs)
+			_pressed = {"page": "", "at": _now()}
+			m.leave_to_lobby()
+		"idle":
+			await get_tree().create_timer(f.secs).timeout
+		"quit":
+			_say("quit")
+			get_tree().quit(7)
+			return
+	_say("fault_over", {"kind": f.kind})
+	_busy_fault = false

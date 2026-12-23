@@ -10,7 +10,7 @@ const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t
 const spot = (id) => C.map.spots.find((sp) => sp.id === id);
 const ev = (id) => C.events.find((e) => e.id === id);
 function at(s, r, id) { const a = s.world.actors[r]; a.x = spot(id).at[0]; a.y = spot(id).at[1]; }
-const view = (s) => G("worldView")({ record: { life: s }, moveSeq: {}, tick: 0 });
+const view = (s) => G("worldView")({ record: { life: s }, moveSeq: {}, presences: {}, tick: 0 });
 const kidOf = (s, r) => G("kidOf")(s, r);
 
 /** 两个大人，到了 age 岁那天，傍晚那一段刚开头。属性、需求拉齐 */

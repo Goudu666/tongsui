@@ -33,7 +33,7 @@ function evening(seed = 5, age = 8) {
   return s;
 }
 const once = (s, r, sp) => G("worldAct")(s, C, r, sp, true);
-const view = (s) => G("worldView")({ record: { life: s }, moveSeq: {}, tick: 0 });
+const view = (s) => G("worldView")({ record: { life: s }, moveSeq: {}, presences: {}, tick: 0 });
 /** 走完这一段（两个人都定了以后） */
 function pass(s) {
   const from = s.world.slot, turn = s.turn;

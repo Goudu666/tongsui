@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # 端到端联机测试：真 PostgreSQL + 真 Nakama（加载 server/build/index.js）+ 两个真 Godot 客户端进程。
-# 三段，共用一台 Nakama：
+# 四段，共用一台 Nakama：
 #   1. 走一遍玩家会走的路：开人生线 → 对方输配对码加入 → 都进房间 → 重抽 → 确认投胎 → 收到实时世界（client/tests/e2e_online.gd）
 #   2. 断网重连：两个人同框各走到一个地方，其中一个中途把 socket 硬断、靠自动重连回来，
 #      两边都走到了、互相看到对方停在对的位置（client/tests/net_e2e.gd；本地单跑用 tools/net_e2e.sh）
 #   3. 信号不好：中间夹一条会使坏的网线，掉进黑洞、进房没回音、掐断、切后台，一种来一遍，都要自己回到人生里
 #      （client/tests/weak_net.gd + tools/flaky_proxy.mjs；本地单跑用 tools/weak_net.sh）
+#   4. 一起过完头一天：真界面，只按看得见的按钮，过完把两边的长卷、快照、街上逐条对一遍
+#      （client/tests/two_lives.gd；本地用 tools/two_lives.sh 能一直过到结局）
 #
 #   npm run server:build && bash tools/fetch_addons.sh --no-font   # 先准备好模块和插件
 #   bash tools/ci/e2e_online.sh
@@ -23,7 +25,7 @@ chmod 777 "$DIR"
 [[ -d client/addons/com.heroiclabs.nakama ]] || { echo "缺 nakama-godot 插件，先 bash tools/fetch_addons.sh --no-font" >&2; exit 1; }
 
 cleanup() {
-  docker rm -f "$NET-host" "$NET-join" "$NET-qing" "$NET-mei" "$NET-weak" "$NET-proxy" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
+  docker rm -f "$NET-host" "$NET-join" "$NET-one" "$NET-two" "$NET-qing" "$NET-mei" "$NET-weak" "$NET-proxy" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -52,7 +54,7 @@ run_pair() {
   for who in "$a" "$b"; do
     if [[ "$who" == "$a" ]]; then args="$a_args"; else args="$b_args"; fi
     docker run -d --name "$NET-$who" --network "$NET" -v "$ROOT:/w" -v "$DIR:/e2e" -w /w "$GODOT_IMAGE" \
-      sh -c "timeout 120 godot --headless --path client $args --server=http://$NET-nakama:7350" >/dev/null
+      sh -c "timeout ${LIMIT:-120} godot --headless --path client $args --server=http://$NET-nakama:7350" >/dev/null
   done
   for who in "$a" "$b"; do
     code="$(docker wait "$NET-$who")"
@@ -78,6 +80,11 @@ run_pair "开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时
 run_pair "同框走动 → 一方硬断 socket → 自动重连 → 两边位置对得上" \
   qing "res://tests/net_e2e.tscn -- --device=net-e2e-qing-$$ --bot=qing --codefile=/e2e/net-code" \
   mei  "res://tests/net_e2e.tscn -- --device=net-e2e-mei-$$ --bot=mei --codefile=/e2e/net-code"
+
+LIMIT=300 run_pair "一起过完头一天" \
+  one "res://tests/two_lives.tscn -- --device=two-qing-$$ --bot=qing --codefile=/e2e/two-code --trace=/e2e/two-qing.ndjson --until=1 --seed=3" \
+  two "res://tests/two_lives.tscn -- --device=two-mei-$$ --bot=mei --codefile=/e2e/two-code --trace=/e2e/two-mei.ndjson --until=1 --seed=3"
+node tools/two_lives_check.mjs "$DIR/two-qing.ndjson" "$DIR/two-mei.ndjson"
 
 echo "▶ 信号不好 → 自己连回来"
 docker run -d --name "$NET-proxy" --network "$NET" -v "$ROOT/tools:/t:ro" node:22-alpine \

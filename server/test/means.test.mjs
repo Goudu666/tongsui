@@ -85,7 +85,7 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   const SLOTS = G("SLOTS");
   const setSlot = (s, i) => { s.world.slot = i; s.world.minute = SLOTS[i][0]; s.world.dutyDone = { qing: true, mei: true }; };
   const fee = (id) => -C.map.actions.find((a) => a.id === id).money;
-  const view = (st) => G("worldView")({ record: { life: st }, moveSeq: {}, tick: 0 });
+  const view = (st) => G("worldView")({ record: { life: st }, moveSeq: {}, presences: {}, tick: 0 });
   const pass = (s, online = ON) => { const from = s.world.slot, turn = s.turn; for (let i = 0; i < 4000 && s.world.slot === from && s.turn === turn; i++) G("worldAdvance")(s, C, 0.5, online); };
 
   // 董家（殷实）的青去学琴，吴家（清贫）的梅自己进不去，青定了学琴，梅走过去就能跟着学；两份钱都是青出

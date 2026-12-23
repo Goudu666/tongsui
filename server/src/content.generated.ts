@@ -35737,7 +35737,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "mirror",
   "stage": "childhood",
   "seasons": [],
-  "weight": 7,
+  "weight": 2,
   "where": "school",
   "when": [
    480,
@@ -35848,7 +35848,47 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "p_dk"
    ]
   },
-  "catches": []
+  "catches": [
+   {
+    "pair": [
+     "me",
+     "ta"
+    ],
+    "text": "「是我。」「是 TA。」两句话，说的是一个人。那个人在黑板边上站了一节课，没往旁边看。",
+    "memory": "说的是一个人",
+    "bond": {
+     "sync": 1,
+     "close": -3
+    },
+    "flags": []
+   },
+   {
+    "pair": [
+     "me",
+     "hush"
+    ],
+    "text": "一个站起来了，一个没有。放学路上，没站的那个，把攒的烟盒纸全掏出来了。",
+    "memory": "一沓烟盒纸",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   },
+   {
+    "pair": [
+     "ta",
+     "hush"
+    ],
+    "text": "手指头指过去，那边没抬头，也没吭声。指着的那根手指头，慢慢缩回去了。",
+    "memory": "缩回去的手指头",
+    "bond": {
+     "sync": 1,
+     "close": -2
+    },
+    "flags": []
+   }
+  ]
  },
  {
   "id": "dk_teacher",
@@ -35895,7 +35935,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 7
      },
      "flags": []
-    }
+    },
+    "after": "散席，老师拉住你，说，那两个名字，你刻得浅。"
    },
    {
     "id": "pour",
@@ -35912,7 +35953,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 4
      },
      "flags": []
-    }
+    },
+    "after": "散席的时候，那杯酒，TA 喝干了。"
    },
    {
     "id": "laugh",
@@ -35927,7 +35969,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": []
-    }
+    },
+    "after": "那只虾，你吃了。凉的。"
    }
   ],
   "resonance": null,
@@ -35937,31 +35980,35 @@ var CONTENT_EVENTS_2: Content["events"] = [
  },
  {
   "id": "dk_desk",
-  "kind": "mirror",
+  "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
-  "where": "school",
-  "when": [
-   540,
-   1020
-  ],
-  "hint": "操场上堆着旧桌椅。",
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
   "requires": {
+   "near": true,
    "minAge": 60,
    "flags": [
     "p_dk"
    ],
    "notFlags": [
     "p_estranged"
-   ]
+   ],
+   "ta": {
+    "notFlags": [
+     "rx_dk_desk"
+    ]
+   },
+   "alone": false
   },
   "title": "第三排靠窗",
-  "text": "老学校处理旧桌椅，堆了一操场。翻到底下那张，两个名字还在。",
+  "text": "老学校处理旧桌椅。翻到底下那张，你和 TA 的名字还在。",
   "options": [
    {
     "id": "carry",
-    "text": "抬回家去",
+    "text": "喊 TA 来，一块儿抬",
     "tags": [
      "adventure"
     ],
@@ -35971,77 +36018,59 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "energy": -8
      },
      "other": {},
-     "bond": {},
-     "flags": []
-    }
+     "bond": {
+      "close": 6
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "入冬，桌面上码了一层白菜，那两个字露在外头。"
    },
    {
     "id": "sit",
-    "text": "找两把椅子，坐下",
+    "text": "坐下，只占半边",
     "tags": [
      "gentle"
-    ],
-    "effects": {
-     "self": {
-      "mood": 6
-     },
-     "other": {},
-     "bond": {},
-     "flags": []
-    }
-   },
-   {
-    "id": "ask",
-    "text": "问「到底谁起的头」",
-    "tags": [
-     "competitive"
     ],
     "effects": {
      "self": {
       "mood": 5
      },
      "other": {},
-     "bond": {},
-     "flags": []
-    }
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "收旧货的来了，你拿手按着，说这张不卖。"
+   },
+   {
+    "id": "ask",
+    "text": "打电话问「谁起的头」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "电话打了四十分钟，也没说清是谁。"
    }
   ],
-  "resonance": {
-   "carry": {
-    "text": "一人抬一头，三站地歇了五回。如今搁在阳台上，码白菜。",
-    "memory": "码白菜的课桌",
-    "bond": {
-     "sync": 3,
-     "close": 5
-    },
-    "flags": []
-   },
-   "sit": {
-    "text": "椅子太矮，膝盖顶着桌肚。两只胳膊肘一左一右，还是老地方。",
-    "memory": "还是老地方",
-    "bond": {
-     "sync": 4,
-     "close": 5
-    },
-    "flags": []
-   },
-   "ask": {
-    "text": "「你。」「你。」手指头对着指。看操场的老头说，要拉走就快点。",
-    "memory": "到老没说清",
-    "bond": {
-     "sync": 4,
-     "close": 5
-    },
-    "flags": []
-   }
-  },
-  "dissonance": {
-   "text": "收旧货的车来了。两个人都伸手，把那张按住了。",
-   "bond": {
-    "close": 3
-   },
-   "flags": []
-  },
+  "resonance": null,
+  "dissonance": null,
+  "arc": "desk.3",
   "catches": []
  },
  {
@@ -36049,7 +36078,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 14,
+  "weight": 3,
   "where": null,
   "when": null,
   "hint": null,
@@ -36081,7 +36110,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    "alone": false
   },
   "title": "后天的票",
-  "text": "去外地上班的票买好了，后天的。夜里，救护车停在楼下，抬走了 TA 家老人。TA 家能跑腿的，就 TA 一个。",
+  "text": "去外地上班的票，是后天的。夜里，救护车开到楼下，抬走了 TA 家老人。能跑腿的，就 TA 一个。",
   "options": [
    {
     "id": "go",
@@ -36103,7 +36132,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "left_city",
       "rx_tk_went"
      ]
-    }
+    },
+    "after": "到了地方，下雨。你头一件事是找电话，拨到一半，挂了。"
    },
    {
     "id": "quiet",
@@ -36123,7 +36153,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "stayed",
       "rx_tk_quiet"
      ]
-    }
+    },
+    "after": "后来那趟车每天都从桥上过。你听得出来是哪一趟。"
    },
    {
     "id": "tell",
@@ -36143,7 +36174,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "stayed",
       "rx_tk_told"
      ]
-    }
+    },
+    "after": "往后好些年，TA 家做了好吃的，头一碗先端过来。"
    }
   ],
   "resonance": null,
@@ -36172,7 +36204,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    },
    "alone": false
   },
-  "title": "头班车",
+  "title": "十六节",
   "text": "走廊尽头有扇窗户，看得见铁道。五点四十，头班车开过去了。TA 在上头。",
   "options": [
    {
@@ -36188,7 +36220,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": []
-    }
+    },
+    "after": "天大亮了，早点铺支起了锅。你站着喝了一碗浆子。"
    },
    {
     "id": "wave",
@@ -36205,7 +36238,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 3
      },
      "flags": []
-    }
+    },
+    "after": "护士擦玻璃，擦到那个手印，绕过去了。"
    },
    {
     "id": "back",
@@ -36223,7 +36257,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": -3
      },
      "flags": []
-    }
+    },
+    "after": "水打回来，老人醒了，问你，外头什么响。"
    }
   ],
   "resonance": null,
@@ -36273,7 +36308,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 7
      },
      "flags": []
-    }
+    },
+    "after": "出院那天，单子上那一栏，墨水洇开了一点。"
    },
    {
     "id": "work",
@@ -36288,7 +36324,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": []
-    }
+    },
+    "after": "单位来了个人，放下一袋苹果，看了看表。"
    },
    {
     "id": "blank",
@@ -36303,7 +36340,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": []
-    }
+    },
+    "after": "隔壁床的家里人，给你也打了一份饭。"
    }
   ],
   "resonance": null,
@@ -36335,7 +36373,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    "alone": false
   },
   "title": "夹在书里的",
-  "text": "从 TA 那儿借来的书里，掉出一张退票的条子。日子，是你家老人住院的第二天。",
+  "text": "从 TA 那儿借来的书里，掉出一张退票的条子。日子，是你家老人上手术台的头一天。",
   "options": [
    {
     "id": "ask",
@@ -36354,7 +36392,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_tk_knew"
      ]
-    }
+    },
+    "after": "走的时候，TA 送你到楼梯口，说，书不着急还。"
    },
    {
     "id": "back",
@@ -36373,7 +36412,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_tk_knew"
      ]
-    }
+    },
+    "after": "那本书后来你又借了一回。条子还在。"
    },
    {
     "id": "buy",
@@ -36393,7 +36433,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_tk_knew"
      ]
-    }
+    },
+    "after": "那张相片，TA 摆在了电视机上头。"
    }
   ],
   "resonance": null,
@@ -36442,7 +36483,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 6
      },
      "flags": []
-    }
+    },
+    "after": "散席，TA 走在前头，走着走着，慢下来等你。"
    },
    {
     "id": "rice",
@@ -36459,7 +36501,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 4
      },
      "flags": []
-    }
+    },
+    "after": "出门的时候，TA 说，你那勺子，手真重。"
    },
    {
     "id": "hush",
@@ -36474,7 +36517,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": []
-    }
+    },
+    "after": "那天的碗，是你抢着洗的。"
    }
   ],
   "resonance": null,
@@ -36487,7 +36531,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 18,
+  "weight": 60,
   "where": null,
   "when": null,
   "hint": null,
@@ -36530,7 +36574,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_ww_yes"
      ]
-    }
+    },
+    "after": "晚饭吃得挺香。TA 把碗底也刮净了。"
    },
    {
     "id": "name",
@@ -36549,7 +36594,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_ww_name"
      ]
-    }
+    },
+    "after": "晚饭的时候，TA 问，我刚才喊你什么了？"
    },
    {
     "id": "hold",
@@ -36568,7 +36614,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [
       "rx_ww_hold"
      ]
-    }
+    },
+    "after": "天黑了，你才去拉灯。"
    }
   ],
   "resonance": null,
@@ -36615,7 +36662,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 5
      },
      "flags": []
-    }
+    },
+    "after": "晚上，TA 过来坐了一会儿，什么也没说。"
    },
    {
     "id": "wash",
@@ -36632,7 +36680,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 5
      },
      "flags": []
-    }
+    },
+    "after": "往后吃饭前，你俩都先洗手，谁也没说为什么。"
    },
    {
     "id": "keep",
@@ -36649,7 +36698,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "close": 1
      },
      "flags": []
-    }
+    },
+    "after": "那碗饭，TA 吃完了。"
    }
   ],
   "resonance": null,
@@ -113425,7 +113475,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "48d9b845890d",
+ "version": "a6eb5cc93165",
  "drama": {
   "recall": {
    "letter": {
@@ -115124,7 +115174,7 @@ var CONTENT: Content = {
    "dk_who": {
     "before": [
      {
-      "say": "尺子敲了三下。没人说话。"
+      "say": "尺子又敲了一下。教室里没一点声音。"
      },
      {
       "say": "你看了{ta}一眼。{ta}也在看你。"
@@ -115198,15 +115248,40 @@ var CONTENT: Content = {
     ],
     "after": [
      {
+      "me": {
+       "carry": [
+        "一人抬一头，三站地歇了五回。",
+        "搁在阳台上，{ta}看了看，说：「码白菜正好。」"
+       ],
+       "sit": [
+        "椅子太矮，膝盖顶着桌肚。",
+        "看操场的老头来赶人，看了看那两个名字，又走开了。"
+       ],
+       "ask": [
+        "「谁起的头？」",
+        "「你。」{ta}想都没想。",
+        "「是你。」"
+       ]
+      }
+     },
+     {
+      "mine": [
+       "carry",
+       "ask"
+      ],
       "meHas": [
        "rx_dk_told"
       ],
       "taHas": [
        "rx_dk_me"
       ],
-      "say": "「那年黑板边上，腿酸不酸？」你问。"
+      "say": "「那年站一节课，腿酸不酸？」你问。"
      },
      {
+      "mine": [
+       "carry",
+       "ask"
+      ],
       "meHas": [
        "rx_dk_told"
       ],
@@ -115216,15 +115291,23 @@ var CONTENT: Content = {
       "say": "「酸。」"
      },
      {
+      "mine": [
+       "carry",
+       "ask"
+      ],
       "meHas": [
        "rx_dk_me"
       ],
       "taHas": [
        "rx_dk_told"
       ],
-      "say": "「那年黑板边上，腿酸不酸？」{ta}问。"
+      "say": "「那年站一节课，」{ta}说，「腿酸不酸？」"
      },
      {
+      "mine": [
+       "carry",
+       "ask"
+      ],
       "meHas": [
        "rx_dk_me"
       ],
@@ -115232,18 +115315,13 @@ var CONTENT: Content = {
        "rx_dk_told"
       ],
       "say": "「酸。」你说。"
-     },
-     {
-      "flags": [
-       "rx_dk_me"
-      ],
-      "notFlags": [
-       "rx_dk_told",
-       "rx_dk_hush"
-      ],
-      "say": "两把椅子一块儿响的那一声，你俩都还记得。"
      }
-    ]
+    ],
+    "other": {
+     "carry": "{ta}喊你去抬一张课桌。你的名字还在上头。",
+     "sit": "{ta}说在学校操场上坐了一下午，坐的是你俩那张课桌。",
+     "ask": "{ta}打电话来，头一句是：「谁起的头？」你说：「你。」"
+    }
    },
    "tk_ticket": {
     "before": [
@@ -115258,13 +115336,13 @@ var CONTENT: Content = {
      {
       "me": {
        "go": [
-        "你走的时候，天还没亮。",
+        "出门那会儿，天还没亮。",
         "你在{ta}家门口站了站。里头没人。"
        ],
        "quiet": [
         "窗口里问：「不走了？」",
         "「不走了。」",
-        "退回来的钱，买了两兜橘子，提到医院去了。"
+        "退回来的钱，买了两瓶黄桃罐头，提到医院去了。"
        ],
        "tell": [
         "「票我退了。」你说。",
@@ -115275,7 +115353,7 @@ var CONTENT: Content = {
     ],
     "other": {
      "go": "天亮的时候，楼道里少了一家的脚步声。{ta}走了。",
-     "quiet": "{ta}提着两兜橘子来了，坐了一宿，没说要去哪儿。",
+     "quiet": "{ta}提着两瓶罐头来了，坐了一宿，没说要去哪儿。",
      "tell": "「票我退了。」{ta}说。你想说谢谢，说出来的是：「你傻啊。」"
     }
    },
@@ -115307,7 +115385,7 @@ var CONTENT: Content = {
       "say": "护士把笔递过来：「家里人的电话，写一个。」"
      },
      {
-      "say": "你那年走的时候，也有人在医院走廊里，一个人。"
+      "say": "你坐头班车那天，也有人在医院走廊里，一个人。"
      }
     ],
     "after": [
@@ -115326,7 +115404,7 @@ var CONTENT: Content = {
       "mine": [
        "ta"
       ],
-      "say": "第三天晚上，{ta}推门进来了，提着两兜橘子。"
+      "say": "第三天晚上，{ta}推门进来了，提着两瓶黄桃罐头。"
      }
     ],
     "other": {
@@ -156076,6 +156154,17 @@ var CONTENT: Content = {
    ],
    "line": "{ta}来借押题卷，{name}说还没做完。头一个礼拜就做完了。",
    "knew": "rx_paper_knew"
+  },
+  {
+   "id": "ticket",
+   "events": [
+    "tk_ticket"
+   ],
+   "options": [
+    "quiet"
+   ],
+   "line": "{ta}家老人住院那年，{name}退了一张去外地的票。没跟{ta}说。",
+   "knew": "rx_tk_knew"
   },
   {
    "id": "yard_paid",

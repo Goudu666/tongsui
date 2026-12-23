@@ -91,5 +91,5 @@ func _own_shot(what: String) -> void:
 	img.convert(Image.FORMAT_RGB8)
 	img.resize(960, 540, Image.INTERPOLATE_BILINEAR)
 	var b := Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.7))
-	for i in range(0, b.length(), 3000):
-		print("[own] %s %d %s" % [what, i / 3000, b.substr(i, 3000)])
+	for i in range(0, b.length(), 900):
+		print("[own] %s %d %s" % [what, i / 900, b.substr(i, 900)])

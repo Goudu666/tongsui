@@ -10,11 +10,23 @@ extends Node
 ##   "weather_gain": {天气: 倍数}  这个天气少一点（单发既更少也更轻）
 ##   表顶上的 "weather_db": {天气: dB}  这个天气整体多响（下雪 -3.5：世界静了），天气自己的声音不算在内
 ##   "sway": [秒, 最低]  一阵大一阵小（雨）：音量在「最低」和 1 之间慢慢起落，一个来回大约这么多秒
+## 左右和远近：声音有自己的位置。写了 "from": [点位 id] 的就在那几个点位上（油锅在早点摊、风琴在转马那儿），
+##   走开 "ref" 像素小一半；没写的单发在它那片地方里随便找个位置。有位置的声音走一条「道」（Lane）：
+##   一条自己的总线，挂着声像和低通——偏左偏右，远了先闷后小，隔着墙再闷一层。
+## 现场的音乐（"music": true）响着的时候，music_near 告诉导演让配乐退下去。
+## 屋子（spaces）和脚底下（floors）也写在声景表里：space_at / floor_at。
 
 const DIR := "res://audio/amb/"
 const TABLE := "res://audio/soundscape.json"
 const BUS := "Ambience"
 const SILENT := -60.0
+const ROOM := "Room"            ## 单发和有位置的声音先过这条总线：屋里的回声挂在这儿
+const LANES := 8                ## 同时最多几个有位置的声音（前三条给循环，后五条给单发）
+const BED_LANES := 3
+const PAN_WIDTH := 950.0        ## 偏出这么多像素（半个屏幕）就到最边上
+const PAN_MAX := 0.8            ## 不推到底：戴耳机时一只耳朵全空很难受
+const FAR_LEN := 1150.0         ## 每远这么多像素，高频的截止点掉到 1/e
+const WALL := 0.35              ## 隔着墙，截止点再乘这么多
 const STAGES := ["child", "teen", "young", "middle", "old"]
 
 var table: Dictionary = {}
@@ -34,6 +46,30 @@ var _clock := 0.0
 var _zw: Dictionary = {}        ## 这一帧里按 reach 缓存的地点分量（听的人这一帧只在一个地方）
 var _weather := ""
 var _weather_db: Dictionary = {}
+var _spots: Dictionary = {}     ## 点位 id -> 位置
+var _space: Dictionary = {}     ## 地点 -> 哪种屋子（spaces 的键）
+var _floor: Dictionary = {}     ## 地点 -> 脚底下是什么（floors 的键）
+var _lanes: Array[Lane] = []
+var _here := Vector2.ZERO       ## 听的人在哪儿
+var music_near := 0.0           ## 现场的音乐有多近（0~1）
+
+
+## 一条道：一条总线，挂声像和低通。声音放着的时候人在走，左右和远近每帧跟着变
+class Lane:
+	var bus := ""
+	var pan: AudioEffectPanner
+	var cut: AudioEffectLowPassFilter
+	var at := Vector2.ZERO
+	var wall := false
+	var player: AudioStreamPlayer = null
+
+	func busy() -> bool:
+		return player != null and player.playing
+
+	func aim(from: Vector2) -> void:
+		var dx := at.x - from.x
+		pan.pan = clampf(dx / PAN_WIDTH, -1.0, 1.0) * PAN_MAX
+		cut.cutoff_hz = clampf(18000.0 * exp(-absf(dx) / FAR_LEN) * (WALL if wall else 1.0), 700.0, 18000.0)
 
 
 func setup(map: Dictionary) -> void:
@@ -46,6 +82,18 @@ func setup(map: Dictionary) -> void:
 	_zones.clear()
 	for z in map.get("zones", []):
 		_zones.append({"id": str(z.id), "rect": Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3])})
+	_spots.clear()
+	for s in map.get("spots", []):
+		_spots[str(s.id)] = Vector2(s.at[0], s.at[1])
+	_space.clear()
+	for k in table.get("spaces", {}):
+		for z in table.spaces[k].get("zones", []):
+			_space[z] = k
+	_floor.clear()
+	for k in table.get("floors", {}):
+		for z in table.floors[k]:
+			_floor[z] = k
+	_make_lanes()
 	if _beds.is_empty():
 		for cfg in table.get("beds", []):
 			var p := AudioStreamPlayer.new()
@@ -56,11 +104,41 @@ func setup(map: Dictionary) -> void:
 		for cfg in table.get("shots", []):
 			var every: Array = cfg.get("every", [20, 40])
 			_shots.append({"cfg": cfg, "wait": randf_range(0.3, 1.0) * float(every[1]), "last": -99.0})
-		for i in 6:
+		for i in LANES - BED_LANES:  # 每条单发的道配一个播放器
 			var p := AudioStreamPlayer.new()
-			p.bus = BUS
+			p.bus = _lanes[BED_LANES + i].bus
 			add_child(p)
 			_pool.append(p)
+			_lanes[BED_LANES + i].player = p
+
+
+## 总线：Lane0…7 → Room（屋里的回声）→ Ambience。只建一次，导演重进了就接着用
+func _make_lanes() -> void:
+	if not _lanes.is_empty():
+		return
+	_bus(ROOM, BUS)
+	for i in LANES:
+		var l := Lane.new()
+		l.bus = "Lane%d" % i
+		var b := _bus(l.bus, ROOM)
+		if AudioServer.get_bus_effect_count(b) == 0:
+			var cut := AudioEffectLowPassFilter.new()
+			cut.resonance = 0.4
+			AudioServer.add_bus_effect(b, cut)
+			AudioServer.add_bus_effect(b, AudioEffectPanner.new())
+		l.cut = AudioServer.get_bus_effect(b, 0)
+		l.pan = AudioServer.get_bus_effect(b, 1)
+		_lanes.append(l)
+
+
+static func _bus(bus_name: String, send: String) -> int:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i < 0:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus_name)
+		AudioServer.set_bus_send(i, send if AudioServer.get_bus_index(send) >= 0 else "Master")
+	return i
 
 
 func _load(file: String, loop := false) -> AudioStream:
@@ -99,6 +177,60 @@ func zone_at(pos: Vector2) -> String:
 
 func is_indoor(pos: Vector2) -> bool:
 	return zone_at(pos) in _indoor
+
+
+## 这儿是哪种屋子：声景表 spaces 里的一项（size / damp / wet）；室外是空的
+func space_at(pos: Vector2) -> Dictionary:
+	var k: Variant = _space.get(zone_at(pos))
+	return table.spaces[k] if k != null else {}
+
+
+## 脚底下踩的是什么（floors 的键）。室外下雨踩水、下雪踩雪
+func floor_at(pos: Vector2, weather := "") -> String:
+	var z := zone_at(pos)
+	if not z in _indoor:
+		if weather == "snow":
+			return "snow"
+		if weather == "rain":
+			return "wet"
+	return str(_floor.get(z, "concrete" if z in _indoor else "asphalt"))
+
+
+## 写了 from 的声音这会儿在哪个点位：同一张图上离得最近的那个。没有就是 INF
+func _source(cfg: Dictionary, pos: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for id in cfg.get("from", []):
+		var at: Variant = _spots.get(id)
+		if at != null and absf(at.y - pos.y) < 700.0 and (best == Vector2.INF or absf(at.x - pos.x) < absf(best.x - pos.x)):
+			best = at
+	return best
+
+
+## 走远了小多少：ref 像素小一半，再远接着小
+static func _falloff(cfg: Dictionary, d: float) -> float:
+	return 1.0 / (1.0 + pow(d / float(cfg.get("ref", 600.0)), 1.5))
+
+
+## 没写 from 的单发：在它最响的那片地方里随便找个位置，离人别太远
+func _roam(cfg: Dictionary, pos: Vector2) -> Vector2:
+	var zw: Dictionary = _zw.get(float(cfg.get("reach", _reach)), {})
+	var best := 0.0
+	var rect := Rect2(pos - Vector2(900.0, 0.0), Vector2(1800.0, 1.0))
+	for z in _zones:
+		var w := float(cfg.zones.get(z.id, 0.0)) * float(zw.get(z.id, 0.0))
+		if w > best:
+			best = w
+			rect = z.rect
+	var lo := maxf(rect.position.x, pos.x - 1100.0)
+	var hi := maxf(lo, minf(rect.end.x, pos.x + 1100.0))
+	return Vector2(randf_range(lo, hi), pos.y)
+
+
+## 人在屋里、声音在外头（或者隔壁屋）：隔着墙
+func _walled(from: Vector2, at: Vector2) -> bool:
+	var a := zone_at(from)
+	var b := zone_at(Vector2(at.x, from.y))
+	return a != b and (a in _indoor or b in _indoor)
 
 
 static func _hours(cfg: Dictionary, minute: float) -> float:
@@ -151,8 +283,17 @@ func update(delta: float, pos: Vector2, minute: float, stage: String, season: St
 	_minute = minute
 	_clock += delta
 	_zw.clear()
+	_here = pos
+	var near := 0.0
 	for b in _beds:
 		var w := _weight(b.cfg, pos, minute, stage_i, season) if active else 0.0
+		var at := Vector2.INF
+		if w > 0.0 and b.cfg.has("from"):
+			at = _source(b.cfg, pos)
+			if at != Vector2.INF:
+				w *= _falloff(b.cfg, absf(at.x - pos.x))
+		if b.cfg.get("music", false):
+			near = maxf(near, w)
 		if w > 0.0 and b.cfg.has("sway"):
 			w *= _sway(b.cfg.sway, b.phase)
 		var want := float(b.cfg.get("db", 0.0)) + _hush(b.cfg) + linear_to_db(w) if w > 0.003 else SILENT
@@ -161,13 +302,31 @@ func update(delta: float, pos: Vector2, minute: float, stage: String, season: St
 		if b.db <= SILENT + 0.5:
 			if p.playing:
 				p.stop()
+			if b.has("lane"):
+				b.lane.player = null
+				b.erase("lane")
 			continue
 		if not p.playing:
 			p.stream = _load(str(b.cfg.file), true)
 			if p.stream == null:
 				continue
+			p.bus = BUS
+			if at != Vector2.INF:
+				for i in BED_LANES:
+					if _lanes[i].player == null:
+						_lanes[i].player = p
+						b["lane"] = _lanes[i]
+						p.bus = _lanes[i].bus
+						break
 			p.play(randf() * p.stream.get_length())
 		p.volume_db = b.db
+		if b.has("lane") and at != Vector2.INF:
+			b.lane.at = at
+			b.lane.wall = _walled(pos, at)
+	music_near = clampf(near, 0.0, 1.0)
+	for l in _lanes:
+		if l.busy():
+			l.aim(pos)
 	if not active:
 		return
 	for s in _shots:
@@ -201,16 +360,31 @@ func _fire(s: Dictionary, w: float) -> void:
 	if w <= 0.02:
 		return
 	var files: Array = s.cfg.files
-	var stream := _load(str(files[randi() % files.size()]))
+	var n := randi() % files.size()
+	if files.size() > 1 and n == int(s.get("file", -1)):
+		n = (n + 1) % files.size()  # 同一条不连着放两回
+	s["file"] = n
+	var stream := _load(str(files[n]))
 	if stream == null:
 		return
-	var p := _pool[_pool_i]
+	var at := _source(s.cfg, _here)
+	if at != Vector2.INF:
+		w *= _falloff(s.cfg, absf(at.x - _here.x))
+		if w <= 0.02:
+			return
+	else:
+		at = _roam(s.cfg, _here)
+	var k := _pool_i
 	for i in _pool.size():  # 找一个空闲的；都在响就顶掉最早的
-		var q := _pool[(_pool_i + i) % _pool.size()]
-		if not q.playing:
-			p = q
+		if not _pool[(_pool_i + i) % _pool.size()].playing:
+			k = (_pool_i + i) % _pool.size()
 			break
-	_pool_i = (_pool_i + 1) % _pool.size()
+	_pool_i = (k + 1) % _pool.size()
+	var p := _pool[k]
+	var lane := _lanes[BED_LANES + k]
+	lane.at = at
+	lane.wall = _walled(_here, at)
+	lane.aim(_here)
 	p.stream = stream
 	p.volume_db = float(s.cfg.get("db", -12.0)) + _hush(s.cfg) + linear_to_db(clampf(w, 0.05, 1.0))
 	p.pitch_scale = randf_range(0.97, 1.03)

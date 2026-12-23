@@ -156,6 +156,42 @@ function promiseHolds(s: LifeState, c: Content, d: PromiseDef, since: number): b
   return true;
 }
 
+/**
+ * 正在进行的关口里，哪条路会破掉一个还开着的钩：{ role: { optionId: 钩的名字 } }，都不破返回 null。
+ * 只看「谁也不走远」「一直住对门」「住得近一点」这几个看人住在哪的：选了以后到兑的那个岁数人在外地，或者搬走了。
+ * 只提一句，不拦：钩是自己拉的，路也是自己选的（docs/PROMISE.md）
+ */
+function promiseWarns(s: LifeState, c: Content): { [R in Role]?: { [optionId: string]: string } } | null {
+  var pe = s.world && s.world.event;
+  if (!pe || pe.kind !== "milestone" || !s.persons || !s.persons.qing.alive || !s.persons.mei.alive) return null;
+  var ev = lifeFindEvent(c, pe.eventId);
+  var out: { [R in Role]?: { [optionId: string]: string } } = {};
+  var any = false;
+  for (var i = 0; i < promiseList(s).length; i++) {
+    var e = promiseList(s)[i], d = e.state === "open" ? promiseFind(c, e.id) : null;
+    if (!d || !(d.keep.home || d.keep.city)) continue;
+    for (var j = 0; j < pe.roles.length; j++) {
+      var r = pe.roles[j], flags = s.persons[r].flags;
+      if (promiseAway(c, flags, e.dueAge, d.keep.home)) continue; // 早就破了，不赖这一回
+      for (var k = 0; k < ev.options.length; k++) {
+        var o = ev.options[k];
+        if (!promiseAway(c, flags.concat(o.effects.flags || []), e.dueAge, d.keep.home)) continue;
+        var row = out[r] || (out[r] = {});
+        row[o.id] = d.title;
+        any = true;
+      }
+    }
+  }
+  return any ? out : null;
+}
+
+/** 带着这些标记活到 age 岁：人在外地；home 再加上搬出了自己家（worldHomeBed 的那几样） */
+function promiseAway(c: Content, flags: string[], age: number, home: boolean): boolean {
+  var duty = lifeTrack(c, { flags: flags } as Person, age).duty;
+  if (duty && lifeAt(lifeMapIndex(c).scenes, lifeAt(lifeMapIndex(c).spots, duty.spot).scene).far) return true;
+  return home && age >= 30 && ["home_own", "home_rent", "home_share"].some(function (f) { return flags.indexOf(f) >= 0; });
+}
+
 /** 从 since 那天起搭伴做过几回事（长卷上的 together） */
 function promiseTogether(s: LifeState, since: number): number {
   var n = 0;

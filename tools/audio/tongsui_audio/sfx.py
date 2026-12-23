@@ -1,4 +1,4 @@
-"""界面、行动、脚步和几个仪式性的声音。
+"""界面音和几个仪式性的声音（行动、脚步在 foley.py，这里只管登记和响度）。
 
 界面音的材料只用三样：纸、木头、印泥——和画面的孔版套色是一家。
 没有「叮」「咻」这类电子提示音。
@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import amb, inst
-from .dsp import (SR, TAU, Mix, bp, bursts, db, fade, far, hp, level, lfo_noise, lp, midi, modal, moving_band, reson, reverb,
-                  rng_for, sec, softclip, swell, times, to_stereo, trim, white)
+from . import amb, foley, inst
+from .dsp import (Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reverb, rng_for, sec, softclip,
+                  to_stereo, trim, white)
 from .music import P
 
 
@@ -108,139 +108,6 @@ def coin():
         gap *= 0.6
         v *= 0.65
     return mx.mono()
-
-
-def knock():
-    """开门喊一声之前：笃、笃笃。"""
-    rng = rng_for("knock")
-    mx = Mix(1.2)
-    for i, t in enumerate([0.02, 0.32, 0.47]):
-        y = modal(sec(0.25), [182, 415, 890, 1650], [0.05, 0.035, 0.02, 0.01], [1.0, 0.8, 0.5, 0.25], rng, 0.003)
-        mx.add(y, t, 1.0 if i != 1 else 0.85)
-    return reverb(mx.buf, 1.3, 0.22, 3200, 29)
-
-
-def eat():
-    """吃饭：筷子碰碗。"""
-    return amb.bowl_clink()
-
-
-def study():
-    """写作业：铅笔在本上走。"""
-    rng = rng_for("study")
-    mx = Mix(1.6)
-    t = 0.03
-    for i in range(7):
-        d = sec(rng.uniform(0.08, 0.2))
-        y = bp(white(d, rng), 2200, 7000) * np.hanning(d) ** 0.6 * (0.6 + 0.4 * np.abs(lfo_noise(d, 60, rng)))
-        mx.add(y, t, rng.uniform(0.5, 0.9))
-        t += d / SR + rng.uniform(0.02, 0.09)
-    return mx.mono()
-
-
-def wash():
-    """洗澡：搪瓷盆「当」一声，热水倒进去。"""
-    rng = rng_for("wash")
-    mx = Mix(2.4)
-    mx.add(modal(sec(0.9), [905, 2280, 3710, 5400], [0.3, 0.2, 0.12, 0.07], [1.0, 0.7, 0.4, 0.2], rng, 0.002), 0.02, 0.5)
-    d = sec(1.8)
-    x = np.linspace(0, 1, d)
-    pour = bp(white(d, rng), 400, 5000) * swell(d, 0.3, 0.7) * (0.6 + 0.4 * np.abs(lfo_noise(d, 25, rng)))
-    mx.add(pour, 0.25, 0.35)
-    for i in range(22):
-        bd = sec(rng.uniform(0.02, 0.05))
-        tt = times(bd)
-        f0 = rng.uniform(350, 700) * (1 + 0.8 * i / 22)   # 水越满，咕嘟声越高
-        b = np.sin(TAU * (f0 * tt + 4 * f0 * tt * tt)) * np.exp(-tt / (bd / SR * 0.4))
-        mx.add(fade(b, 0.001, 0.004), 0.3 + rng.uniform(0, 1.5), rng.uniform(0.15, 0.4), pan=rng.uniform(-0.3, 0.3))
-    return reverb(mx.buf, 0.5, 0.12, 5000, 31)
-
-
-def rope():
-    """跳皮筋：脚落地的节奏就是主题的节奏——小皮球，架脚踢。"""
-    rng = rng_for("rope")
-    mx = Mix(2.6)
-    step = 0.26
-    for i, on in enumerate([1, 1, 1, 0, 1, 1, 1, 0]):
-        if not on:
-            continue
-        t = 0.03 + i * step
-        hop = lp(white(sec(0.05), rng), 900) * np.exp(-times(sec(0.05)) / 0.012) + \
-            bp(white(sec(0.05), rng), 1500, 4500) * np.exp(-times(sec(0.05)) / 0.008) * 0.4
-        mx.add(hop, t, 0.8 if i % 4 != 2 else 1.0)
-        d = sec(0.12)
-        tt = times(d)
-        twang = np.sin(TAU * np.cumsum(175 - 55 * tt / 0.12) / SR) * np.exp(-tt / 0.035)  # 皮筋「嘣」一下
-        mx.add(twang, t + 0.02, 0.35)
-    return far(mx.buf, 0.1, 0.5, 33)
-
-
-def kite():
-    """放风筝：纸在风里抖。"""
-    rng = rng_for("kite")
-    n = sec(2.4)
-    g = swell(n, 0.4, 0.8)
-    flut = bursts(n, rng, 22, (0.015, 0.04), (700, 3600)) * g * 3
-    wind = moving_band(n, rng, 400, 2000, 0.8) * g * 0.6
-    return to_stereo(flut, 0.2) + to_stereo(wind, -0.2)
-
-
-def wrench():
-    """帮爷爷修车：扳手的棘轮，末了敲一下。"""
-    rng = rng_for("wrench")
-    mx = Mix(1.8)
-    for i in range(7):
-        y = modal(sec(0.04), [2700 * rng.uniform(0.96, 1.04), 4300, 6100], [0.008, 0.005, 0.003], [1.0, 0.6, 0.3], rng, 0.001)
-        mx.add(y, 0.03 + i * 0.085, 0.7)
-    y = modal(sec(0.6), [1310, 2980, 4500, 560], [0.2, 0.13, 0.07, 0.05], [1.0, 0.6, 0.4, 0.4], rng, 0.002)
-    mx.add(y, 0.78, 0.9)
-    return far(mx.buf, 0.1, 0.5, 35)
-
-
-def teacup():
-    """喝茶听一段：盖碗的盖子在碗沿上刮两下，扣回去。"""
-    rng = rng_for("teacup")
-    mx = Mix(1.6)
-    for t, d in [(0.02, 0.16), (0.26, 0.2)]:
-        n = sec(d)
-        mx.add(bp(white(n, rng), 3200, 8200) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * 0.25, t, 0.6, pan=-0.1)
-    for t, p, g in [(0.56, 1.0, 0.9), (0.63, 1.31, 0.4)]:
-        y = modal(sec(0.6), [1650 * p, 3720 * p, 6100 * p, 8900 * p], [0.16, 0.1, 0.05, 0.03], [1.0, 0.55, 0.3, 0.15], rng, 0.001)
-        mx.add(y, t, g, pan=0.1)
-    return reverb(mx.buf, 0.7, 0.14, 5000, 43)
-
-
-def on_stage():
-    """上台来一段：醒木一拍，台下稀稀拉拉一阵掌声。"""
-    rng = rng_for("on_stage")
-    mx = Mix(2.6)
-    mx.add(xingmu(), 0.0, 0.9)
-    mx.add(lp(amb.applause(1.7, rng), 5000), 0.55, 0.2)
-    return reverb(mx.buf, 0.9, 0.18, 4500, 45)
-
-
-def fishing():
-    """跟大爷钓鱼：甩一竿，漂落在水上。"""
-    rng = rng_for("fishing")
-    mx = Mix(2.0)
-    n = sec(0.34)
-    mx.add(moving_band(n, rng, 900, 4200, 5.0, q=2.0) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2, 0.02, 0.5, pan=-0.2)
-    mx.add(amb.water_plop(), 0.8, 0.7, pan=0.2)
-    return mx.buf
-
-
-def step(surface: str, i: int):
-    """脚步。indoor：水泥地，闷，带一点鞋底；outdoor：土路柏油，沙沙的。"""
-    rng = rng_for("step_%s_%d" % (surface, i))
-    d = sec(0.16)
-    tt = times(d)
-    if surface == "indoor":
-        y = modal(d, [118 * rng.uniform(0.9, 1.1), 265, 520], [0.03, 0.02, 0.012], [1.0, 0.6, 0.3], rng, 0.003)
-        y += bp(white(d, rng), 1500, 4200) * np.exp(-tt / 0.012) * 0.18
-    else:
-        y = lp(white(d, rng), 500) * np.exp(-tt / 0.02) * 0.9
-        y += bp(white(d, rng), 1200, 6000) * np.exp(-tt / rng.uniform(0.025, 0.045)) * (0.5 + 0.5 * np.abs(lfo_noise(d, 80, rng))) * 0.6
-    return fade(y, 0.001, 0.03)
 
 
 def door_open():
@@ -411,25 +278,26 @@ UI = {
     "stamp": stamp, "cord": cord, "coin": coin, "birth": birth, "day_end": day_end, "death": death,
     "door_open": door_open, "door_close": door_close, "bell_duet": amb.bell_duet,
 }
-ACTIONS = {
-    "eat": eat, "eat_out": amb.egg_sizzle, "sleep": cord, "study": study, "wash": wash, "knock": knock,
-    "play_roof": amb.wing_flap, "play_river": kite, "play_alley": rope, "work": wrench,
-    "school": lambda: amb.school_bell(True), "listen": teacup, "perform": on_stage, "fish": fishing,
-}
-STEPS = {"step_%s_%d" % (s, i): (lambda s=s, i=i: step(s, i)) for s in ("indoor", "outdoor") for i in range(4)}
+# 行动（act_<名字>）和脚步在 foley.py；睡觉是拉灯，上学是电铃
+ACTIONS = {**foley.ACTIONS, "sleep": cord, "school": lambda: amb.school_bell(True)}
+STEPS = foley.STEPS
 
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
-# 脚步按响度对齐（八个之间原来差 3 dB，走起来一步轻一步重），峰值不过 -6。
-# 土路的沙沙声 2~6 kHz 占一大半，比水泥地再轻 2 dB（和 analyze.py 的 HARSH_LU 同一个口径）
-STEP_LUFS = {"indoor": -21.5, "outdoor": -23.5}
+# 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。
+# 沙沙的那几种地 2~6 kHz 占得多，再轻 2 dB（和 analyze.py 的 HARSH_LU 同一个口径）；草和沙子本来就轻
+STEP_LUFS = {"brick": -23.0, "asphalt": -23.0, "dirt": -23.5, "gravel": -23.5, "wet": -23.5, "snow": -23.5, "grass": -25.5, "sand": -25.5}
 
 
 def render(name: str) -> np.ndarray:
     """文件都按峰值放到 -4 dBFS 左右（上面 PEAKS 的几个例外），谁该多响由 client/scripts/audio/mix_table.gd 的 CUE_DB 管。"""
     table = {**UI, **{"act_" + k: v for k, v in ACTIONS.items()}, **STEPS}
-    y = trim(to_stereo(table[name]()), -58, 0.12)
+    y = trim(to_stereo(table[name]()), -52 if name.startswith("act_") else -58, 0.12)
     if name.startswith("step"):
-        return level(y, STEP_LUFS[name.split("_")[1]], -6.0)
+        return level(glue(y, 12.0), STEP_LUFS.get(name.split("_")[1], -21.5), -6.0)[:, 0]
+    if name.startswith("act_") and np.allclose(y[:, 0], y[:, 1]):
+        y = y[:, 0]  # 手边的声音没有左右，存成单声道
+    if name.startswith("act_"):
+        y = glue(y)
     return level(y, None, PEAKS.get(name, -4.0))
 
 

@@ -44,7 +44,11 @@ jobs:
           retention-days: 3
 
   tour:
-    name: 安卓模拟器 · 走一圈
+    name: 安卓模拟器 · 走一圈（${{ matrix.gpu }}）
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [host, swangle_indirect]
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -59,6 +63,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # 默认的 swiftshader_indirect 不能用：那层翻译把引擎里 256 格的全局参数块也算进片元 uniform 的上限（261），
+      # 连引擎自带的着色器都链接不过，屏上一片空白（godotengine/godot#109550）。host 走检查机上的 Mesa 软件渲染
+      - name: 软件显卡（Mesa）和一块虚拟屏
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libgl1 >/dev/null
+          Xvfb :99 -screen 0 1280x1024x24 +extension GLX >/dev/null 2>&1 &
+          echo "DISPLAY=:99" >>"$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >>"$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -66,11 +79,11 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disk-size: 6000M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci/device_tour.sh apk/tour.apk tour
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: tour
+          name: tour-${{ matrix.gpu }}
           path: tour
           if-no-files-found: ignore

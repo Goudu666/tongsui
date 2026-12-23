@@ -5,6 +5,7 @@ extends SceneTree
 ## 不给 --who 就十个人排一排。--spin：同一个人转四个面。--close：头和肩。--dir：直接读刚捏好的 glb，不用先导入。
 ## --face=brow_up:1,wide:1：直接拧脸上的表情零件（名字见 figure_face.gdshader）。
 ## --id：站直正视的证件照，配 --yaw=0,40,86 和 --smile=0.5。
+## --season=summer：穿哪个季节的衣服，没有那一身的还穿平常的。
 ## --folk：街坊（who 写模型名，folk_xxx）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
@@ -77,9 +78,9 @@ func _run() -> void:
 		var w: Array = who[i]
 		if str(w[0]).begins_with("folk"):
 			var girl: bool = str(w[0]).contains("woman") or str(w[0]).contains("girl") or str(w[0]).contains("granny")
-			f.build("folk", w[1] if w.size() > 1 else "young", {"model": w[0], "girl": girl})
+			f.build("folk", w[1] if w.size() > 1 else "young", {"model": w[0], "girl": girl, "season": str(opt.get("season", ""))})
 		else:
-			f.build(w[0], w[1])
+			f.build(w[0], w[1], {"season": str(opt.get("season", ""))})
 		f.set_process(false)
 		f.position.x = (i - (who.size() - 1) * 0.5) * gap
 		f.dir = 1 if i % 2 == 0 else -1

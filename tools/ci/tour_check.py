@@ -9,7 +9,9 @@ import pathlib
 import re
 import sys
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageFile, ImageStat
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True  # 日志偶尔丢一行，剩下的照看
 
 out = pathlib.Path(sys.argv[1])
 parts: dict[str, dict[int, str]] = {}

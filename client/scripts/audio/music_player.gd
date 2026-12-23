@@ -23,6 +23,7 @@ const BUS := "Music"
 const SILENT := -60.0
 const FADE_RATE := 28.0   ## 分轨音量每秒最多变多少 dB
 const LAYER_RATE := 10.0  ## morn / eve 两层慢一点（天气说变就变，耳朵里要慢慢变）
+const YIELD_DB := -34.0     ## 走到现场的音乐（转马、戏台）跟前，配乐退到这儿；退到底这一段就收掉
 const REVEAL_DUCK := -12.0  ## 揭晓的高光响着，配乐压这么多
 const HL_RELEASE := 1.5     ## 高光还剩这么多秒（都是余音了）配乐就开始放开
 const HL_DB := 0.0        ## 高光文件本身是 -18 LUFS，比配乐全开（-20）响一点，不再加减
@@ -56,6 +57,8 @@ var _variant := "a"
 var _duck := 0.0           ## 默契乐句响的时候把配乐压下去
 var _duck_left := 0.0
 var _duck_db := 0.0        ## 实际压了多少（平滑过的）
+var _yield := 0.0          ## 现场的音乐有多近（0~1，soundscape.gd 的 music_near）
+var _yield_db := 0.0
 var _single_want := ""
 var _single_now := ""
 var _pending_stage := ""
@@ -295,6 +298,11 @@ func hush(rest_seconds := 6.0) -> void:
 		_hush_rest = rest_seconds  # 这一段正在收的话，收完了还认这个数（长大那段也不能把它吃掉）
 
 
+## 现场有音乐（戏台、旱冰场的喇叭）：配乐让开，两支曲子速度不一样，叠着就打架
+func give_way(near: float) -> void:
+	_yield = near
+
+
 func is_playing_piece() -> bool:
 	return _state == PLAY
 
@@ -491,6 +499,9 @@ func _process(delta: float) -> void:
 	if _duck_left > 0.0:
 		_duck_left -= delta
 	var duck_want := minf(_duck if _duck_left > 0.0 else 0.0, REVEAL_DUCK if revealing else 0.0)
+	_yield_db = move_toward(_yield_db, YIELD_DB * smoothstep(0.04, 0.45, _yield), (14.0 if _yield > 0.04 else 6.0) * delta)
+	if _yield_db <= YIELD_DB + 1.0:
+		_stop_piece()
 	_duck_db = move_toward(_duck_db, duck_want, (80.0 if duck_want < _duck_db else 24.0) * delta)  # 高光一完就放开，别留一个坑
 
 	# 单曲（标题 / 投胎 / 一生）：先把上一首淡掉，再换下一首
@@ -513,6 +524,8 @@ func _process(delta: float) -> void:
 			if _stems.playing:
 				_stems.stop()
 			_rest -= delta
+			if _yield_db < -6.0:
+				_rest = maxf(_rest, 3.0)  # 走开了再过一会儿才起，别紧追着
 			if _rest <= 0.0 and _hold <= 0.0 and mode == "life":
 				if _pending_stage != "":
 					_apply_stage(_pending_stage)
@@ -526,7 +539,7 @@ func _process(delta: float) -> void:
 				var rate := LAYER_RATE if k == "morn" or k == "eve" else FADE_RATE
 				_cur[k] = move_toward(_cur[k], _stem_db(k), rate * delta)
 			_push_volumes()
-			_stems.volume_db = _piece_db + _duck_db
+			_stems.volume_db = _piece_db + _duck_db + _yield_db
 			if _piece_db <= SILENT + 0.5 or _t >= _len:
 				_stems.stop()
 				_state = REST if mode == "life" else OFF

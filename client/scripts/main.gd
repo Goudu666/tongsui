@@ -672,7 +672,7 @@ func _toast_place(drop: float) -> void:
 func _toast_fit() -> void:
 	_toast_at = "top" if modal.visible else ("corner" if hud.visible and not screen.visible else "mid")
 	var over := _toast_at == "top"
-	var most := 860.0
+	var most := 1320.0 if over else 860.0  # 卡上头只有窄窄一条地方：宁可长，不折成两行压着卡
 	if _toast_at == "corner":
 		most = clampf(ui.size.x + action_btn.offset_left - FILL_SIZE.x - SLOT_SIZE.x - DOCK_GAP * 3.0 - banner.offset_left - 64.0, 420.0, 860.0)
 	var text := toast_label.text
@@ -1583,11 +1583,12 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 ## 整屏的卡（长大、年代、开场白）右边站着谁：两个人现在的样子。对门走了就只剩我
 func _card_people() -> Array:
 	var stage := _stage_shown if world != null and _stage_shown != "" else "childhood"
+	var season := world.stage3d.clothes_season() if world != null else ""
 	var out: Array = []
 	for role in ["qing", "mei"]:
 		if role != my_role and partner_gone(_dict(last_world.get("actors")), my_role, role):
 			continue
-		out.append({"role": role, "stage": stage, "pose": "wave" if role == my_role else "idle", "side": 1, "at": 0.67 if role == "qing" else 0.885, "big": 1.12 if role == my_role else 0.84})  # 招手那张取景远，不招手的缩一缩，两个人的头才一般大
+		out.append({"role": role, "stage": stage, "season": season, "pose": "wave" if role == my_role else "idle", "side": 1, "at": 0.67 if role == "qing" else 0.885, "big": 1.12 if role == my_role else 0.84})  # 招手那张取景远，不招手的缩一缩，两个人的头才一般大
 	return out
 
 
@@ -1602,7 +1603,7 @@ func _stand(people: Array) -> float:
 		var a: Variant = world.actors.get(role)
 		if a == null or partner_gone(_dict(last_world.get("actors")), my_role, role) and role != my_role:
 			continue
-		out.append({"role": role, "stage": str(a.stage), "pose": str(people[i][1]), "side": -1 if role == my_role else 1, "big": 0.92})
+		out.append({"role": role, "stage": str(a.stage), "season": world.stage3d.clothes_season(), "pose": str(people[i][1]), "side": -1 if role == my_role else 1, "big": 0.92})
 	if out.is_empty():
 		return -1.0
 	modal_who.play(out)

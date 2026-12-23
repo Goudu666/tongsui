@@ -7,6 +7,8 @@ extends SceneTree
 ##     [--grow]                                              录一回长大：从 --stage 长到下一个阶段
 ##     [--at=building|street|river]                         只录一件事时站在哪张图上（给了 --weather 默认 street，否则 building）
 ##     [--hushed]                                            揭晓前照真的流程先「关口到来」（音乐收住），听静场里的高光
+##     [--tour=market,fair,hotel 或 --tour=all] [--each=12]  一张图一张图地去站着：先听环境，走几步，再做一件那儿的事
+##     [--mute=Music]                                        关掉一条总线，单听剩下的（Music / Ambience / Sfx）
 ##     [--trace]                                             每 0.25 秒打印配乐的状态（压了多少、哪段、哪些高光在响、总线低通）
 ## 默认流程：进「先逛逛」→ 从青家出门，经楼道下楼，到街上的早点铺、胡同，再到海河边，再回楼里梅家门口，
 ## 途中依次触发醒木、青的半句、梅的半句、共鸣、同框车铃、一天结束。
@@ -31,6 +33,9 @@ var _reveal := ""
 var _grow := false
 var _hushed := false
 var _trace := false
+var _tour := ""
+var _mute := ""
+var _each := 12.0
 var _at := ""
 var _trace_t := 0.0
 var _main: Node
@@ -63,6 +68,12 @@ func _initialize() -> void:
 			_hushed = true
 		elif arg.begins_with("--at="):
 			_at = arg.trim_prefix("--at=")
+		elif arg.begins_with("--tour="):
+			_tour = arg.trim_prefix("--tour=")
+		elif arg.begins_with("--mute="):
+			_mute = arg.trim_prefix("--mute=")
+		elif arg.begins_with("--each="):
+			_each = float(arg.trim_prefix("--each="))
 		elif arg == "--trace":
 			_trace = true
 	# 文件名和 LifeTime 的名字都认
@@ -79,8 +90,10 @@ func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0 - _rec_at
 
 
+## 按录音走到的长度记，不按墙上的钟：机器忙的时候录音会掉几拍，两个钟越走越开
 func _mark(what: String) -> void:
-	print("[capture] mark %.2f %s" % [_now(), what])
+	var clip := _rec.get_recording() if _rec != null else null
+	print("[capture] mark %.2f %s" % [clip.get_length() if clip != null else _now(), what])
 
 
 func _go(world: Node, to: Vector2) -> void:
@@ -140,7 +153,7 @@ func _run() -> void:
 	root.add_child(_main)
 	await _wait(0.2)
 	var audio: Node = _main.get_node("Audio")
-	var focused := _reveal != "" or _grow
+	var focused := _reveal != "" or _grow or _tour != ""
 	if not focused:
 		_start_rec()
 		await _wait(4.0)  # 标题音乐
@@ -149,8 +162,12 @@ func _run() -> void:
 	_main.life = {"turn": _first_turn(_stage)}
 	_main.world.set_stage(_stage)
 	audio.music.rest_range = Vector2(6.0, 9.0)
+	if _mute != "":  # 走导演的音量，不写盘（直接关总线会被它每帧盖回来）
+		audio.set_volume(_mute, 0.0, false)
 	print("[capture] 阶段 %s  钟点 %s  天气 %s" % [_stage, "走着" if _minute < 0.0 else str(_minute), _weather if _weather != "" else "照季节"])
-	if focused:
+	if _tour != "":
+		await _go_round(audio)
+	elif focused:
 		await _focused(audio)
 	else:
 		await _walk(audio)
@@ -198,6 +215,41 @@ func _walk(audio: Node) -> void:
 	audio.hush(7.0)
 	audio.cue("day_end")
 	await _wait(6.0)
+
+
+## 一张图一张图地去：站到那儿第一个有事做的点位跟前，听一会儿，走几步，做那件事
+func _go_round(audio: Node) -> void:
+	var map: Dictionary = _main.content.map
+	var want := _tour.split(",")
+	_start_rec()
+	for sc in map.scenes:
+		if _tour != "all" and not str(sc.id) in want:
+			continue
+		var spot: Dictionary = {}
+		var act := ""
+		for sp in map.spots:
+			if str(sp.scene) != str(sc.id):
+				continue
+			var list: Array = sp.get("actions", [])
+			var id := str(sp.get("action", list[0] if not list.is_empty() else ""))
+			if id != "" and id != "sleep":
+				spot = sp
+				act = id
+				break
+		if spot.is_empty():
+			continue
+		var me: Node2D = _main.world.me()
+		me.position = Vector2(float(spot.at[0]) - 260.0, float(spot.at[1]))
+		me.walk_target = me.position
+		await _wait(1.5)
+		_mark("scene " + str(sc.id))
+		await _wait(_each * 0.5)
+		_mark("walk " + str(sc.id))
+		_go(_main.world, Vector2(spot.at[0], 0))
+		await _wait(_each * 0.2)
+		_mark("act %s %s" % [sc.id, act])
+		audio.act(act)
+		await _wait(_each * 0.3)
 
 
 ## 只录一件事：揭晓或长大

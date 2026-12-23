@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .dsp import SR, TAU, _k_weight, db, fade, lp, midi, peak, sec, shelf
+from .dsp import SR, TAU, _k_weight, db, fade, lp, midi, sec
 
 DEB = "http://archive.ubuntu.com/ubuntu/pool/universe/m/musescore-general-soundfont/musescore-general-soundfont_0.2.1-1_all.deb"
 DEB_SHA = "e6af0c766f01aef2602ecf785633d152be6a262907426ad2bdc1e873516ae183"

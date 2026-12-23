@@ -60,7 +60,7 @@
 | `T-MOD-01` | 五阶段日漫比例、3D 鼻梁与下颌线、发丝高光（`hair_anime.gdshader`）与眼神层次打磨 | `[AG]` | `client/scripts/world3d/{kit3d,figure3d}.gd`, `client/shaders/3d/{hair_anime,face_anime,toon}.gdshader` | `T-VIS-01` | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`）；待有 Godot 环境重拍 `title`/`ch1`/`ch3`/`ch5`/`ch7` 复核 |
 | `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `PR_OPEN` | #128 挥手和呼唤已接入；拉钩动作见 T-MOD-10 |
 | `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `PR_OPEN` | #128、#129 单人打伞与双人共伞一起验证 |
-| `T-MOD-04` | 四季日常服饰微变（冬棉袄/围巾、夏短袖/草帽） | `[AG]` | `client/scripts/world3d/figure3d.gd` | `T-MOD-01` | `TODO` | 仅换色与轻量挂件，控制顶点数 |
+| `T-MOD-04` | 四季换装：两位主角夏装、冬装、孩子的春秋装，冬天进屋脱大衣 | `[CC]` | `tools/art/figures/seasons.py`、`client/scripts/world3d/{figure3d,stage3d}.gd`、`client/art3d/humans/*_{summer,autumn,winter}_*` | `T-MOD-01` | `IN_PROGRESS` | 主角十四身已做，做法见 `CHARACTERS_HAIR_CLOTH.md` 第 6 节；接着做街坊 |
 | `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
 | `T-MOD-06` | 青梅面部、发型与人物册美术升级 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,portrait_stage,hairdressing}.gd`、面部与头发着色器、`client/scripts/ui/portrait_book.gd`、角色测试 | `T-MOD-05` | `DONE` | `codex/face-art-direction`，按年龄重绘眉眼与鼻唇、调整头部曲面和头发投影、更新人物册构图，协议和存档不变 |
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |
@@ -96,6 +96,7 @@
 | `T-SCN-26` | `arcade`（游戏厅：街机、抓娃娃机、跳舞机，里头连着网吧），从旱冰场边上进来 | `[CLAUDE]` | `client/scripts/world3d/arcade3d.gd`, `content/maps/arcade.yaml`，`cinema.yaml` 的出口 | `T-SCN-25` | `DONE` | 随登记这一行的 PR 合入。屏幕里的方块是活的（`_sprites`），站后头看不要钱；上网要满 18 |
 | `T-SCN-27` | 29 张图做到配得上新人物：八层细纹、落地的影、热气、人群图（没有脸的纸片路人全换掉）、路沿和剖面、招牌检查 | `[CLAUDE]` | `client/shaders/3d/{surface,indoor,foliage,vapor,contact,crowd}.gdshader`, `client/scripts/world3d/{set3d,place3d}.gd` 与各图, `tools/art/build_grain.py`, `tools/shots/{crowd_atlas,sign_check}.gd` | `T-SCN-17` | `DONE` | 随登记这一行的 PR 合入。做法见 [`docs/STAGE3D.md`](../STAGE3D.md)「细纹」「远处的人」「招牌」 |
 | `T-SCN-28` | 小院 `nook`：三十岁租房、两家合住的人住的地方。两间屋门对着门，中间水龙头、灶和一根晾衣绳；谁进得来由 `lodge` 判 | `[CLAUDE]` | `client/scripts/world3d/nook3d.gd`, `content/maps/{nook,street}.yaml`, `server/src/world.ts` | `T-SCN-27` | `DONE` | 规则见 `docs/BIRTH.md` 第七节末尾；`away.test` 断言醒在哪张床 |
+| `T-SCN-29` | 家里看得见人：和别人成了家的那位爱人、孩子，早上和傍晚以后在家里站着，走近了说一句 | `[CLAUDE]` | `content/kin.yaml`, `client/scripts/world/{kin,folks}.gd`, `server/src/family.ts` | `T-SCN-28` | `DONE` | 只是画面，不进结算；`WORLD.actors[role].mate` 是可选字段，协议版本不动。规则见 `docs/FAMILY.md` 第二节 |
 
 ---
 
@@ -104,14 +105,14 @@
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-AUD-01` | 电影级 OST 编曲与 DSP 质感提升（保持 D 宫五声主题与青拨梅吟结构） | `[AG]` | `tools/audio/tongsui_audio/{music,inst,dsp}.py` | 无 | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`）；待有 `numpy`/`scipy`/`ffmpeg` 环境重烘 `client/audio/music/*.ogg` 并跑 `analyze.py` |
-| `T-AUD-02` | Wave 1 新增 3 图空间声景补齐（`park`, `seaside`, `village`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-08..10` | `TODO` | 3 张场景已合入（`#127`）；湖水/写水字、海浪/鸥鸣、玉米地蝉鸣与夏夜蛙虫 |
-| `T-AUD-03` | Wave 2 新增 4 图空间声景补齐（`newhome`, `hospital`, `away`, `rental`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-11..14` | `TODO` | 电梯/空调、开水房/大厅回声、异乡夜市/车站、公用灶台 |
+| `T-AUD-02` | Wave 1 新增 3 图空间声景补齐（`park`, `seaside`, `village`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-08..10` | `DONE` | 3 张场景已合入（`#127`）；湖水/写水字、海浪/鸥鸣、玉米地蝉鸣与夏夜蛙虫。随 `T-AUD-08` 一起做了 |
+| `T-AUD-03` | Wave 2 新增 4 图空间声景补齐（`newhome`, `hospital`, `away`, `rental`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-11..14` | `DONE` | 电梯/空调、开水房/大厅回声、异乡夜市/车站、公用灶台。随 `T-AUD-08` 一起做了 |
 | `T-AUD-04` | Wave 2 新玩法 SFX 合成（挥手呼唤、拉钩约定、`did.j`「TA 来了」） | `[AG]` | `tools/audio/tongsui_audio/sfx.py`, `client/audio/sfx/**`, `client/scripts/audio/audio_director.gd` | Spec 1/2/5 | `TODO` | 遵守纸/木头/印泥材料语言，无廉价电子音 |
 | `T-AUD-05` | 配合 `#124` 结局长卷一生回放的音频过渡打磨 | `[AG]` / `[CLAUDE]` | `client/scripts/audio/**` | `#124` | `TODO` | 前置 `#124` 已合入，可随时认领评审混音曲线 |
 | `T-AUD-06` | 真人戴耳机试听与分轨响度精调 | `[HUMAN]` + `[AG]` | `client/scripts/audio/mix_table.gd`, `client/audio/soundscape.json`, `docs/AUDIO.md §9` | `T-AUD-01..04` | `TODO` | 弥补程序合成无耳缺陷，Wave 3 发行前必做 |
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
-| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DOING` | 紧接着上一条 |
-| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DOING` | 只读 `motion3d.gd` 的步态相位，不改它 |
+| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
 
 ---
 

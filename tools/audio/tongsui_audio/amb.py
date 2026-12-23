@@ -1,4 +1,4 @@
-"""河畔里的环境音。全部合成，没有录音。
+"""河畔里的环境音：天、鸟、虫、老楼和街上的老声音。雨水、人群、各处的机器和现场音乐在 places.py。
 
 分两类：
   LOOPS   铺底的循环（空气、河水、鏊子、蝉、话匣子……），首尾无缝
@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import inst
-from .dsp import (SR, TAU, Mix, bp, bursts, cents, colored, db, echo, fade, far, hp, level, lfo_noise, loop_wrap, loop_xfade, lp,
-                  midi, modal, moving_band, peak, reson, reverb, rng_for, sec, shelf, softclip, swell, times, to_stereo, trim,
+from . import inst, mat, places
+from .dsp import (SR, TAU, Mix, bp, bursts, cents, colored, echo, fade, far, glue, hp, level, lfo_noise, loop_wrap, loop_xfade, lp,
+                  modal, moving_band, peak, reson, reverb, rng_for, sec, softclip, swell, times, to_stereo, trim,
                   white)
 
 LOOP_LUFS = -28.0
@@ -196,28 +196,6 @@ def _fold(x, n):
     return loop_wrap(x, n)
 
 
-def river():
-    """海河：水拍岸的一层，偶尔咕咚一声，上面一点风。"""
-    rng = rng_for("river")
-    n = sec(20)
-    wave = 0.5 + 0.5 * np.sin(TAU * 0.23 * times(n) + lfo_noise(n, 0.2, rng) * 1.5)
-    wash = bp(colored(n, rng, -3), 300, 2400) * (0.25 + 0.75 * wave ** 3)
-    low = lp(colored(n, rng, -6), 180) * 0.7
-    lap = bursts(n, rng, 9, (0.02, 0.07), (500, 3000)) * (0.3 + 0.7 * wave ** 2) * 3.0
-    y = Mix(20)
-    y.add(wash + low, 0, 1.0, pan=-0.2)
-    y.add(lap, 0, 0.6, pan=0.3)
-    for _ in range(11):  # 水泡：一小段往上翘的正弦
-        d = sec(rng.uniform(0.03, 0.09))
-        f0 = rng.uniform(280, 800)
-        tt = times(d)
-        b = np.sin(TAU * (f0 * tt + 0.5 * f0 * 9 * tt * tt)) * np.exp(-tt / (d / SR * 0.4))
-        y.add(fade(b, 0.002, 0.005), rng.uniform(0.2, 19.0), rng.uniform(0.1, 0.3), pan=rng.uniform(-0.6, 0.6))
-    wind = moving_band(n, rng, 300, 1400, 0.12) * 0.05 * (0.5 + 0.5 * lfo_noise(n, 0.15, rng)) ** 2
-    y.add(wind, 0, 1.0, pan=0.1)
-    return loop_xfade(y.buf[:n], 3.0)
-
-
 def roof_wind():
     rng = rng_for("roof_wind")
     n = sec(20)
@@ -227,17 +205,6 @@ def roof_wind():
     flap = bursts(n, rng, 2.5, (0.03, 0.08), (300, 1500)) * g * 4.0  # 晾着的被单
     y = to_stereo(a, -0.3) + to_stereo(b, 0.4) + to_stereo(flap, 0.2) * 0.3
     return loop_xfade(y, 3.0)
-
-
-def sizzle():
-    """鏊子：面糊摊开之后那一片细密的滋啦，底下一层热气。"""
-    rng = rng_for("sizzle")
-    n = sec(14)
-    body = hp(white(n, rng), 3500) * (0.6 + 0.4 * np.abs(lfo_noise(n, 14, rng))) * (0.7 + 0.3 * lfo_noise(n, 0.5, rng))
-    pops = bursts(n, rng, 160, (0.001, 0.005), (2500, 9000), 2.0) * 5.0
-    steam = bp(white(n, rng), 900, 3000) * 0.12 * (0.7 + 0.3 * lfo_noise(n, 0.7, rng))
-    y = to_stereo(body * 0.4 + pops, 0.0) + to_stereo(steam, -0.3)
-    return loop_xfade(y, 2.0)
 
 
 def hallway_tone():
@@ -294,132 +261,12 @@ def radio_xiangsheng():
     return _fold(far(y, 0.35, 0.7, 31), sec(total))
 
 
-def school_din():
-    """课间：一操场的孩子，听不清谁在喊什么。"""
-    rng = rng_for("school")
-    total = 16.0
-    mx = Mix(total + 1)
-    for _ in range(26):
-        d = rng.uniform(0.5, 2.2)
-        y = babble(d, rng, rng.uniform(290, 460), rng.uniform(4.5, 6.5), phrase=(2, 7), pause=(0.2, 0.9), lively=1.4)
-        mx.add(y * swell(len(y), 0.3), rng.uniform(0, total - 0.5), rng.uniform(0.15, 0.6), pan=rng.uniform(-0.9, 0.9))
-    steps = bursts(sec(total), rng, 14, (0.01, 0.03), (200, 1200)) * 0.5
-    mx.add(steps, 0, 0.4)
-    y = _fold(mx.buf, sec(total))
-    return _fold(far(y, 0.6, 1.1, 33), sec(total))
-
-
-def traffic_modern():
-    """后来的街：自行车少了，多了一层持续的胎噪。"""
-    rng = rng_for("traffic")
-    n = sec(20)
-    mx = Mix(20)
-    base = bp(colored(n, rng, -4), 120, 1500) * (1 + 0.3 * lfo_noise(n, 0.2, rng))
-    mx.add(base, 0, 0.5)
-    for _ in range(5):  # 一辆辆过去
-        d = sec(rng.uniform(3.5, 6))
-        y = bp(colored(d, rng, -3), 200, 2600) * swell(d, rng.uniform(0.4, 0.6), 2.0)
-        mx.add(y, rng.uniform(0, 14), rng.uniform(0.4, 0.8), pan=rng.uniform(-0.7, 0.7))
-    return loop_xfade(_fold(mx.buf, n), 3.0)
-
-
 # ============================================================ 天气 ====
 # 下雨、下雪、秋风。画面上的天气（client/scripts/world/weather.gd）有了，耳朵里也得有。
 # 循环的做法：噪声那几层多做 k 秒再首尾交叠（loop_xfade）；一下一下的雨点、滴水是「事件」，
 # 撒在 0~n 之间，尾巴折回开头（loop_wrap），所以接缝上一个点不多、一个点不少。
 
 DRIP = (587.3, 659.3, 880.0, 987.8)  # 屋檐滴水的「叮」落在 D 宫五声上（D5 E5 A5 B5），和配乐不打架
-
-
-def _bubble(rng, f0: float, d: float = 0.03, rise: float = 1.6, click: float = 0.3) -> np.ndarray:
-    """水泡：一滴水砸进水里，带进去一个小气泡，气泡响一声往上翘的「啵」（Minnaert 共振）。"""
-    n = sec(d * 4)
-    tt = times(n)
-    f = f0 * (1.0 + rise * tt / (d * 4))
-    y = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-tt / d)
-    k = sec(0.002)
-    y[:k] += white(k, rng) * np.linspace(1, 0, k) * click
-    return fade(y, 0.0015, 0.01)
-
-
-def _drop_events(mx: Mix, rng, n: int, rate: float, f_lo: float, f_hi: float, gain: float, d=(0.012, 0.035), pan=0.8):
-    """往带子上撒 rate 个/秒的水泡。"""
-    for _ in range(rng.poisson(rate * n / SR)):
-        y = _bubble(rng, rng.uniform(f_lo, f_hi), rng.uniform(*d), rng.uniform(0.6, 2.4), rng.uniform(0.1, 0.5))
-        mx.add(y, rng.uniform(0, n / SR), gain * rng.uniform(0.2, 1.0) ** 1.5, pan=rng.uniform(-pan, pan))
-
-
-def _eaves(mx: Mix, rng, n: int, periods, gain: float):
-    """屋檐滴水：几个滴水的地方，各滴各的，差不多匀，又不齐。"""
-    for i, per in enumerate(periods):
-        f0 = DRIP[i % len(DRIP)]
-        pan = (-0.7, 0.55, -0.2, 0.8)[i % 4]
-        t = rng.uniform(0, per)
-        while t < n / SR:
-            y = _bubble(rng, f0 * rng.uniform(0.985, 1.015), rng.uniform(0.035, 0.06), 0.9, 0.25)
-            y = y + 0.25 * lp(white(len(y), rng), 900) * np.exp(-times(len(y)) / 0.008)  # 落地那一下
-            mx.add(y, t, gain * rng.uniform(0.55, 1.0), pan=pan)
-            t += per * rng.uniform(0.75, 1.3)
-
-
-def _rain_body(n: int, rng, heavy: bool) -> np.ndarray:
-    """雨的那一片：成千上万的雨点合成一层「沙——」。高频不能太亮，不然听一会儿就累。"""
-    hiss = bp(colored(n, rng, -4.5), 350, 4500) * (0.8 + 0.2 * lfo_noise(n, 0.25, rng))
-    grit = bursts(n, rng, 900 if heavy else 380, (0.001, 0.004), (700, 4000), 1.6) * (4.0 if heavy else 3.0)
-    tap = bursts(n, rng, 60 if heavy else 30, (0.003, 0.009), (350, 1800), 2.0) * 6.0  # 近处打在东西上的
-    roar = hp(lp(colored(n, rng, -5), 500), 140 if heavy else 220) * (0.9 if heavy else 0.2) * (1 + 0.25 * lfo_noise(n, 0.2, rng))
-    y = hiss * (0.55 if heavy else 0.45) + grit + tap + roar
-    y = peak(y, 3000, 0.7, -6.0)                            # 3 kHz 附近挖一块：扎耳朵的那段，听一小时会累
-    return shelf(lp(y, 5000 if heavy else 4000), 2500, -4.0)
-
-
-def _gutter(n: int, rng) -> np.ndarray:
-    """下水口哗哗的流水：带通噪声，被很快的随机起伏切成一串咕噜。"""
-    flow = bp(colored(n, rng, -3), 300, 1600)
-    gurgle = (0.5 + 0.5 * lfo_noise(n, 11, rng)) ** 2
-    return reson(flow, 620, 2.0, 1.0) * gurgle * (0.7 + 0.3 * lfo_noise(n, 0.3, rng))
-
-
-def rain(heavy: bool = False):
-    """户外的雨。轻：细密的一层，屋檐慢慢滴，积水里偶尔啵一声。重：一片哗哗，下水口在流，水泡密。"""
-    name = "rain_heavy" if heavy else "rain_light"
-    rng = rng_for(name)
-    dur, k = 16.0, 3.0
-    n, nk = sec(dur), sec(dur + k)
-    l = _rain_body(nk, rng, heavy)
-    r = _rain_body(nk, rng_for(name + "_r"), heavy)
-    bed = np.stack([l * 0.8 + r * 0.2, r * 0.8 + l * 0.2], axis=1)
-    if heavy:
-        bed = bed + to_stereo(_gutter(nk, rng), 0.35) * 0.35
-    bed = loop_xfade(bed, k)
-    ev = Mix(dur)
-    _drop_events(ev, rng, n, 16 if heavy else 6, 900, 2600, 0.10 if heavy else 0.09)      # 积水里的水泡
-    _eaves(ev, rng, n, (0.55, 0.8, 1.15, 0.37) if heavy else (1.3, 2.1, 1.7), 0.18 if heavy else 0.2)
-    ev_buf = loop_wrap(reverb(ev.buf, 0.7, 0.18, 4000, 101), n)
-    return bed + ev_buf * (1.0 if heavy else 1.2)
-
-
-def rain_indoor():
-    """屋里听雨：外头那一片隔着墙，只剩闷闷的低处；窗玻璃上细细的嗒嗒；窗台上一滴一滴。"""
-    rng = rng_for("rain_in")
-    dur, k = 14.0, 2.5
-    n, nk = sec(dur), sec(dur + k)
-    muffled = lp(colored(nk, rng, -3.5), 650) * (0.85 + 0.15 * lfo_noise(nk, 0.2, rng))
-    muffled = hp(muffled, 70)
-    room = lp(colored(nk, rng, -6), 160) * 0.25
-    bed = loop_xfade(to_stereo(muffled, -0.1) + to_stereo(room, 0.2) + to_stereo(lp(colored(nk, rng, -3.5), 650), 0.6) * 0.4, k)
-    ev = Mix(dur)
-    for _ in range(rng.poisson(14 * dur)):                   # 玻璃上的雨点：很短，有一点玻璃的声
-        f = rng.uniform(1900, 3300)
-        y = modal(sec(0.03), [f, f * 1.63], [0.006, 0.004], [1.0, 0.4], rng, 0.0008)
-        ev.add(lp(y, 3800), rng.uniform(0, dur), 0.08 * rng.uniform(0.2, 1.0) ** 2, pan=rng.uniform(-0.9, 0.2))
-    t = 0.4
-    while t < dur:                                            # 窗台：铁皮雨搭上一滴一滴「嗒」
-        y = modal(sec(0.18), [740, 1480, 2210], [0.045, 0.025, 0.012], [1.0, 0.35, 0.15], rng, 0.002)
-        ev.add(lp(y, 2500), t, 0.22 * rng.uniform(0.6, 1.0), pan=-0.45)
-        t += 1.45 * rng.uniform(0.7, 1.35)
-    ev_buf = loop_wrap(reverb(ev.buf, 0.45, 0.25, 3000, 103), n)
-    return bed + ev_buf
 
 
 def snow_hush():
@@ -456,26 +303,23 @@ def thunder(variant: int = 0):
 
 
 def snow_steps(variant: int = 0):
-    """有人踩着雪走过去：咯吱、咯吱。雪越冷越「吱」。"""
+    """有人踩着雪走过去：咯吱、咯吱。"""
     rng = rng_for("snow_steps%d" % variant)
     count, gap = (5, 0.56) if variant == 0 else (4, 0.68)
     mx = Mix(count * gap + 1.0)
     for i in range(count):
-        d = sec(rng.uniform(0.14, 0.2))
-        x = np.linspace(0, 1, d)
-        env = np.sin(np.pi * x ** 0.7) ** 1.5
-        crunch = bursts(d, rng, 900, (0.001, 0.004), (350, 2200), 1.4) * env * 6.0
-        sq = sec(0.07)
-        tq = times(sq)
-        rate = rng.uniform(260, 380) * (1 + 0.3 * np.sin(np.pi * tq / 0.07))   # 粘一下滑一下的「吱」
-        pulse = (np.sin(TAU * np.cumsum(rate) / SR) > 0.6).astype(float)
-        squeak = reson(pulse - pulse.mean(), rng.uniform(950, 1250), 4.0) * np.hanning(sq) * 1.5
-        step = np.zeros(d + sq)
-        step[:d] += crunch
-        step[sec(0.04):sec(0.04) + sq] += squeak
-        g = 0.55 + 0.45 * np.sin(np.pi * (i + 0.5) / count)  # 走近、走远
-        mx.add(lp(step, 3200), 0.05 + i * gap * rng.uniform(0.93, 1.07), g, pan=-0.5 + i / count)
-    return far(mx.buf, 0.4, 0.9, 107 + variant)
+        mx.add(snow_crunch(rng), 0.03 + i * gap + float(rng.uniform(-0.03, 0.03)), float(rng.uniform(0.7, 1.0)), pan=-0.4 + 0.8 * i / count)
+    return far(mx.buf, 0.25, 0.4, 61)
+
+
+def snow_crunch(rng) -> np.ndarray:
+    """一脚踩进雪里：几百粒冰碴一层层压实，先脆后闷，末了挤出一点「吱」。"""
+    d = sec(rng.uniform(0.24, 0.32))
+    x = np.linspace(0, 1, d)
+    env = np.clip(x / 0.12, 0, 1) * (1 - x) ** 0.8 + 0.5 * np.exp(-((x - 0.62) / 0.13) ** 2)
+    y = mat.crackle(d, rng, 3800, (900, 6500), 2.2) * env
+    y += bp(white(d, rng), 250, 1100) * env * 0.12
+    return fade(y, 0.004, 0.03)
 
 
 def snow_fall(variant: int = 0):
@@ -517,123 +361,6 @@ def leaf_gust(variant: int = 0):
 
 # ============================================================ 扩展场景循环 ====
 
-def sea_surf():
-    """渤海/北戴河的海浪：低沉的海体涌动 + 卷起后退的白沫沙沙声，左右缓缓漂移。"""
-    rng = rng_for("sea_surf")
-    rng_r = rng_for("sea_surf_r")
-    dur, k = 20.0, 4.0
-    n = sec(dur + k)
-    tt = times(n)
-    # 慢涌周期（两股浪叠加，做出不死板的长浪与退潮）
-    ph_l = TAU * 0.125 * tt + 0.35 * lfo_noise(n, 0.08, rng)
-    ph_r = ph_l - 0.55 + 0.25 * lfo_noise(n, 0.09, rng_r)
-    crest_l = (0.5 + 0.5 * np.sin(ph_l)) ** 2.4
-    crest_r = (0.5 + 0.5 * np.sin(ph_r)) ** 2.4
-    retreat_l = (0.5 + 0.5 * np.sin(ph_l - 0.95)) ** 1.8
-    retreat_r = (0.5 + 0.5 * np.sin(ph_r - 0.95)) ** 1.8
-
-    deep_l = hp(lp(colored(n, rng, -6.5), 185), 32) * (0.45 + 0.55 * crest_l)
-    deep_r = hp(lp(colored(n, rng_r, -6.5), 185), 32) * (0.45 + 0.55 * crest_r)
-    wash_l = bp(colored(n, rng, -3.5), 220, 1650) * (0.18 + 0.82 * crest_l)
-    wash_r = bp(colored(n, rng_r, -3.5), 220, 1650) * (0.18 + 0.82 * crest_r)
-    foam_l = peak(bp(colored(n, rng, -2.5), 1000, 4600), 3200, 0.8, -5.0) * (0.08 + 0.52 * retreat_l)
-    foam_r = peak(bp(colored(n, rng_r, -2.5), 1000, 4600), 3200, 0.8, -5.0) * (0.08 + 0.52 * retreat_r)
-    fizz_l = bursts(n, rng, 55, (0.008, 0.025), (1200, 4000), 1.6) * retreat_l * 1.4
-    fizz_r = bursts(n, rng_r, 55, (0.008, 0.025), (1200, 4000), 1.6) * retreat_r * 1.4
-
-    l = deep_l * 0.9 + wash_l * 0.85 + foam_l * 0.42 + fizz_l * 0.25
-    r = deep_r * 0.9 + wash_r * 0.85 + foam_r * 0.42 + fizz_r * 0.25
-    y = np.stack([l * 0.82 + r * 0.18, r * 0.82 + l * 0.18], axis=1)
-    y = shelf(y, 3800, -3.0)
-    return loop_xfade(y, k)
-
-
-def creek_babble():
-    """乡下小溪：浅水淌过鹅卵石的清脆咕噜声，比海河轻快明亮。"""
-    rng = rng_for("creek_babble")
-    rng_r = rng_for("creek_babble_r")
-    dur, k = 18.0, 3.0
-    n, nk = sec(dur), sec(dur + k)
-    rush_l = bp(colored(nk, rng, -2.5), 450, 2700) * (0.75 + 0.25 * lfo_noise(nk, 0.8, rng))
-    rush_r = bp(colored(nk, rng_r, -2.5), 450, 2700) * (0.75 + 0.25 * lfo_noise(nk, 0.9, rng_r))
-    body_l = hp(lp(colored(nk, rng, -4.5), 480), 130) * 0.28
-    body_r = hp(lp(colored(nk, rng_r, -4.5), 480), 130) * 0.28
-    bed = np.stack([rush_l * 0.72 + rush_r * 0.28 + body_l, rush_r * 0.72 + rush_l * 0.28 + body_r], axis=1)
-    bed = peak(bed, 3200, 0.8, -4.5)
-    bed = loop_xfade(bed, k)
-
-    ev = Mix(dur)
-    _drop_events(ev, rng, n, 11.0, 460.0, 1450.0, 0.16, d=(0.015, 0.042), pan=0.85)
-    _drop_events(ev, rng_r, n, 4.5, 340.0, 780.0, 0.12, d=(0.025, 0.055), pan=0.75)
-    ev_buf = loop_wrap(reverb(ev.buf, 0.35, 0.14, 4200, 121), n)
-    return peak(bed * 0.85 + ev_buf * 0.9, 3000, 0.9, -3.5)
-
-
-def field_breeze():
-    """田野暖风：拂过玉米叶子与旷野院落的沙沙声，阵阵推过。"""
-    rng = rng_for("field_breeze")
-    rng_r = rng_for("field_breeze_r")
-    dur, k = 20.0, 3.5
-    n = sec(dur + k)
-    g_l = 0.25 + 0.75 * (0.5 + 0.5 * lfo_noise(n, 0.14, rng)) ** 1.8
-    g_r = 0.25 + 0.75 * (0.5 + 0.5 * lfo_noise(n, 0.16, rng_r)) ** 1.8
-    open_l = hp(lp(moving_band(n, rng, 180, 920, 0.13, q=1.1), 1200), 65) * g_l
-    open_r = hp(lp(moving_band(n, rng_r, 180, 920, 0.14, q=1.1), 1200), 65) * g_r
-    stalk_l = moving_band(n, rng, 720, 2700, 0.22, q=1.8) * g_l ** 1.3 * 0.45
-    stalk_r = moving_band(n, rng_r, 720, 2700, 0.24, q=1.8) * g_r ** 1.3 * 0.45
-    leaf_l = bursts(n, rng, 90, (0.004, 0.014), (1000, 3700), 1.6) * g_l ** 1.4 * 2.2
-    leaf_r = bursts(n, rng_r, 90, (0.004, 0.014), (1000, 3700), 1.6) * g_r ** 1.4 * 2.2
-    l = open_l + stalk_l + leaf_l
-    r = open_r + stalk_r + leaf_r
-    y = np.stack([l * 0.78 + r * 0.22, r * 0.78 + l * 0.22], axis=1)
-    y = peak(lp(y, 4400), 3000, 0.8, -5.0)
-    return loop_xfade(y, k)
-
-
-def lake_lap():
-    """公园湖水：平静的湖水轻轻拍着石岸，上面飘着柳枝微风。"""
-    rng = rng_for("lake_lap")
-    rng_r = rng_for("lake_lap_r")
-    dur, k = 20.0, 3.5
-    n, nk = sec(dur), sec(dur + k)
-    surf_l = hp(bp(colored(nk, rng, -4.5), 160, 920), 60) * (0.65 + 0.35 * lfo_noise(nk, 0.14, rng))
-    surf_r = hp(bp(colored(nk, rng_r, -4.5), 160, 920), 60) * (0.65 + 0.35 * lfo_noise(nk, 0.15, rng_r))
-    willow_l = moving_band(nk, rng, 350, 1550, 0.12, q=1.5) * 0.18 * (0.4 + 0.6 * lfo_noise(nk, 0.11, rng)) ** 2
-    willow_r = moving_band(nk, rng_r, 350, 1550, 0.13, q=1.5) * 0.18 * (0.4 + 0.6 * lfo_noise(nk, 0.12, rng_r)) ** 2
-    bed = loop_xfade(np.stack([surf_l * 0.8 + surf_r * 0.2 + willow_l, surf_r * 0.8 + surf_l * 0.2 + willow_r], axis=1), k)
-
-    ev = Mix(dur)
-    t = 0.35
-    while t < dur - 0.3:
-        d = sec(rng.uniform(0.45, 0.95))
-        pan = float(rng.uniform(-0.75, 0.75))
-        lap = bp(colored(d, rng, -3.2), 240, 1400) * swell(d, 0.32, 1.4) * 0.5
-        ev.add(lap, t, float(rng.uniform(0.55, 1.0)), pan=pan)
-        for j in range(int(rng.integers(1, 3))):
-            b = _bubble(rng, float(rng.uniform(240, 560)), float(rng.uniform(0.025, 0.05)), 1.1, 0.18)
-            ev.add(b, t + 0.08 + j * float(rng.uniform(0.09, 0.22)), float(rng.uniform(0.18, 0.38)), pan=pan)
-        t += float(rng.uniform(1.35, 2.75))
-    ev_buf = loop_wrap(reverb(ev.buf, 0.45, 0.16, 3600, 123), n)
-    return bed * 0.75 + ev_buf * 0.85
-
-
-def ward_hush():
-    """安静的向阳病房：极轻柔温暖的通风底噪与室内空气感，久听不累。"""
-    rng = rng_for("ward_hush")
-    rng_r = rng_for("ward_hush_r")
-    dur, k = 18.0, 3.0
-    n = sec(dur + k)
-    tt = times(n)
-    body_l = hp(lp(colored(n, rng, -6.0), 260), 45) * (0.9 + 0.1 * lfo_noise(n, 0.08, rng))
-    body_r = hp(lp(colored(n, rng_r, -6.0), 260), 45) * (0.9 + 0.1 * lfo_noise(n, 0.09, rng_r))
-    air_l = bp(colored(n, rng, -4.5), 240, 780) * 0.18 * (0.85 + 0.15 * lfo_noise(n, 0.07, rng))
-    air_r = bp(colored(n, rng_r, -4.5), 240, 780) * 0.18 * (0.85 + 0.15 * lfo_noise(n, 0.07, rng_r))
-    # 极轻的室内温暖共振底（避免 50 Hz 刺耳电流感）
-    warm_hum = (np.sin(TAU * 100.0 * tt) * 0.025 + np.sin(TAU * 150.0 * tt + 0.7) * 0.012) * (0.85 + 0.15 * lfo_noise(n, 0.06, rng))
-    l = body_l + air_l + warm_hum
-    r = body_r + air_r + warm_hum
-    return loop_xfade(lp(np.stack([l * 0.8 + r * 0.2, r * 0.8 + l * 0.2], axis=1), 1100), k)
-
 
 def station_hum():
     """黄昏远城与车站：温暖的都市远景空气与轻柔铁道接触网低鸣。"""
@@ -654,12 +381,9 @@ def station_hum():
 
 
 LOOPS = {
-    "air_day": air_day, "air_night": air_night, "crickets": crickets, "cicada": cicada, "river": river,
-    "roof_wind": roof_wind, "sizzle": sizzle, "hallway": hallway_tone, "clock": clock,
-    "radio": radio_xiangsheng, "school_din": school_din, "traffic": traffic_modern,
-    "rain_light": lambda: rain(False), "rain_heavy": lambda: rain(True), "rain_in": rain_indoor, "snow_hush": snow_hush,
-    "sea_surf": sea_surf, "creek_babble": creek_babble, "field_breeze": field_breeze,
-    "lake_lap": lake_lap, "ward_hush": ward_hush, "station_hum": station_hum,
+    "air_day": air_day, "air_night": air_night, "crickets": crickets, "cicada": cicada,
+    "roof_wind": roof_wind, "hallway": hallway_tone, "clock": clock, "radio": radio_xiangsheng,
+    "snow_hush": snow_hush, "station_hum": station_hum, **places.LOOPS,
 }
 
 
@@ -776,47 +500,46 @@ def spatula(variant: int = 0):
     """谁家炒菜的锅铲声。隔着一道门。"""
     rng = rng_for("spatula%d" % variant)
     mx = Mix(2.6)
-    pattern = [0.0, 0.22, 0.38, 0.75, 0.9, 1.3] if variant == 0 else [0.0, 0.3, 0.45, 0.6, 1.1]
-    for t in pattern:
-        base = rng.uniform(0.9, 1.1)
-        clang = modal(sec(0.4), [820 * base, 1370 * base, 2210 * base, 3150 * base, 4480 * base],
-                      [0.11, 0.09, 0.06, 0.04, 0.03], [1.0, 0.8, 0.7, 0.5, 0.3], rng, 0.003)
-        scrape = bp(white(sec(0.12), rng), 1800, 5200) * np.hanning(sec(0.12)) * 0.5
-        mx.add(clang, t, rng.uniform(0.5, 1.0))
-        mx.add(scrape, t + 0.03, 0.6)
-    siz = hp(white(sec(2.0), rng), 2500) * swell(sec(2.0), 0.15, 1.0) * 0.12
-    mx.add(siz, 0.0, 1.0)
-    return far(mx.buf, 0.6, 1.5, 51)
+    siz = mat.frying(sec(2.4), rng)
+    mx.add(siz / np.abs(siz).max() * swell(sec(2.4), 0.2, 0.7), 0.0, 0.5)
+    for t in ([0.05, 0.27, 0.43, 0.80, 0.95, 1.35] if variant == 0 else [0.05, 0.35, 0.50, 0.65, 1.15]):
+        mx.add(mat.struck("pan", rng.uniform(360, 470), rng, rng.uniform(0.6, 0.9), 0.35), t, rng.uniform(0.5, 1.0) * 0.8)
+        mx.add(mat.scrub(rng, 0.13, 1200, 6500, 150), t + 0.03, 0.5)
+    return far(mx.buf, 0.45, 1.0, 51)
 
 
 def keys():
+    """一串钥匙，找着了，捅进去，拧一圈。"""
     rng = rng_for("keys")
-    mx = Mix(1.4)
-    for i in range(9):
-        f = rng.uniform(3800, 7800)
-        y = modal(sec(0.25), [f, f * 1.47, f * 2.09], [0.06, 0.04, 0.02], [1.0, 0.6, 0.3], rng, 0.001)
-        mx.add(y, 0.02 + abs(rng.normal(0.25, 0.18)), rng.uniform(0.3, 1.0), pan=rng.uniform(-0.2, 0.2))
+    mx = Mix(1.6)
+    mx.add(mat.clatter("glass", 2400, 5600, rng, 14, 0.55, 0.2, (0.2, 0.9)), 0.02, 0.7)
+    mx.add(mat.clatter("tin", 900, 1800, rng, 5, 0.5, 0.2), 0.02, 0.3)
+    for t, f in ((0.72, 900), (0.80, 1100), (1.02, 620), (1.06, 780)):
+        mx.add(mat.struck("tin", f, rng, 0.8, 0.08), t, 0.7)
     return far(mx.buf, 0.3, 1.4, 53)
 
 
 def door(close: bool = True, distance: float = 0.5):
+    """木门：关上是门板撞门框「嘭」、玻璃跟着抖、锁舌弹进去；打开是锁舌、合页「吱——」。"""
     rng = rng_for("door%d" % close)
     mx = Mix(1.6)
     if close:
-        thump = modal(sec(0.35), [78, 142, 233, 410], [0.09, 0.06, 0.04, 0.02], [1.0, 0.8, 0.5, 0.3], rng, 0.004)
-        mx.add(lp(thump, 900), 0.05, 1.0)
-        latch = modal(sec(0.08), [1850, 2900, 4300], [0.012, 0.008, 0.005], [1.0, 0.6, 0.4], rng, 0.001)
-        mx.add(latch, 0.075, 0.35)
+        mx.add(mat.struck("plank", 72, rng, 1.0, 0.4), 0.05, 1.0)
+        mx.add(mat.struck("plank", 128, rng, 0.8, 0.3), 0.056, 0.6)
+        mx.add(mat.struck("glass", 640, rng, 0.3, 0.15), 0.06, 0.10)
+        for t, g in ((0.075, 0.5), (0.115, 0.3)):
+            mx.add(mat.struck("tin", 760, rng, 0.8, 0.09), t, g)
     else:
-        latch = modal(sec(0.08), [1700, 2750, 4100], [0.012, 0.008, 0.005], [1.0, 0.6, 0.4], rng, 0.001)
-        mx.add(latch, 0.02, 0.4)
-        d = sec(0.55)
-        tt = times(d)
-        f = 310 + 190 * (tt / 0.55) ** 0.7 + 25 * lfo_noise(d, 20, rng)
-        ph = TAU * np.cumsum(f) / SR
-        creak = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.33 * np.sin(3 * ph) + 0.2 * np.sin(5 * ph))
-        creak *= (0.5 + 0.5 * np.sign(np.sin(TAU * np.cumsum(38 + 30 * tt) / SR))) * swell(d, 0.35, 0.8)
-        mx.add(bp(creak, 400, 3500), 0.09, 0.22)
+        mx.add(mat.struck("tin", 700, rng, 0.8, 0.09), 0.02, 0.5)
+        mx.add(mat.struck("tin", 900, rng, 0.6, 0.06), 0.09, 0.3)
+        d = sec(0.6)
+        x = np.linspace(0, 1, d)
+        # 合页：粘一下滑一下，一串不匀的小脉冲打在门板的共鸣上
+        rate = 95 + 130 * x ** 0.7 + 30 * lfo_noise(d, 14, rng)
+        ph = np.cumsum(rate) / SR
+        pulse = np.diff(np.floor(ph), prepend=0.0) * rng.uniform(0.5, 1.0, d)
+        creak = reson(pulse, 620, 6) + reson(pulse, 1480, 7) * 0.8 + reson(pulse, 2650, 7) * 0.5
+        mx.add(creak / np.abs(creak).max() * swell(d, 0.4, 0.8), 0.13, 0.3)
     return far(mx.buf, distance, 1.5, 55)
 
 
@@ -878,20 +601,6 @@ def iron_clappers():
                       [0.16, 0.12, 0.09, 0.05, 0.03], [1.0, 0.9, 0.7, 0.5, 0.3], rng, 0.002)
             mx.add(y, t0 + j * rng.uniform(0.035, 0.06), rng.uniform(0.5, 1.0))
     return far(mx.buf, 0.55, 1.1, 63)
-
-
-def popcorn_bang():
-    """爆米花，「砰」的一声，在楼和楼之间弹两下。"""
-    rng = rng_for("popcorn")
-    d = sec(0.7)
-    tt = times(d)
-    boom = np.sin(TAU * np.cumsum(55 + 90 * np.exp(-tt / 0.03)) / SR) * np.exp(-tt / 0.16)
-    crack = lp(white(d, rng), 2600) * np.exp(-tt / 0.05)
-    hiss = bp(white(sec(1.4), rng), 1500, 6000) * np.exp(-times(sec(1.4)) / 0.4) * 0.15
-    mx = Mix(2.2)
-    mx.add(boom + crack * 0.8, 0.02, 1.0)
-    mx.add(hiss, 0.06, 1.0)
-    return echo(far(mx.buf, 0.55, 1.6, 65), 0.21, 0.5, 0.35, 1500, 4)
 
 
 def school_bell(short: bool = False):
@@ -987,19 +696,6 @@ def beeper():
             y = np.sign(np.sin(TAU * 2730 * tt)) * 0.5 + np.sin(TAU * 2730 * tt)
             mx.add(fade(lp(y, 6000), 0.002, 0.004), 0.03 + i * 0.36 + j * 0.11, 0.6)
     return far(mx.buf, 0.2, 0.4, 79)
-
-
-def keyboard():
-    """网吧的键盘声。"""
-    rng = rng_for("keyboard")
-    mx = Mix(2.4)
-    t = 0.03
-    while t < 2.0:
-        f = rng.uniform(1400, 2600)
-        y = modal(sec(0.04), [f, f * 1.9, 320], [0.006, 0.004, 0.012], [1.0, 0.5, 0.7], rng, 0.001)
-        mx.add(y, t, rng.uniform(0.5, 1.0), pan=rng.uniform(-0.3, 0.3))
-        t += rng.choice([0.07, 0.09, 0.12, 0.16, 0.3], p=[0.3, 0.3, 0.2, 0.12, 0.08])
-    return far(mx.buf, 0.45, 0.6, 81)
 
 
 def pile_driver():
@@ -1192,7 +888,7 @@ def kettle_steam():
     pour += bp(white(d_pour, rng), 700, 2800) * swell(d_pour, 0.35, 1.1) * 0.18
     mx.add(pour, 1.9, 0.72, pan=0.12)
     for j in range(6):
-        b = _bubble(rng, float(rng.uniform(360 + j * 45, 580 + j * 65)), 0.032, 1.35, 0.2)
+        b = mat.bubble(rng, float(rng.uniform(360 + j * 45, 580 + j * 65)), 0.032, 1.35)
         mx.add(b, 2.05 + j * 0.21 + float(rng.uniform(0, 0.05)), 0.25, pan=0.12)
     return far(mx.buf, 0.40, 0.85, 145)
 
@@ -1225,72 +921,15 @@ def cart_wheel():
     return far(mx.buf, 0.52, 1.35, 147)
 
 
-def train_pass():
-    """新海诚式黄昏高架通勤列车：从左向右驶过，带「咯噔—咯噔」铁轨节拍与轻柔电笛嗡鸣。"""
-    rng = rng_for("train_pass")
-    dur = 9.0
-    n = sec(dur)
-    tt = times(n)
-    env = swell(n, 0.45, 1.55)
-    pan_curve = np.linspace(-0.92, 0.92, n)
-    ang = (pan_curve + 1.0) * np.pi / 4.0
-
-    # 车体风噪与钢轮滚鸣
-    rush = hp(lp(colored(n, rng, -5.0), 280), 42) * 0.85 + bp(colored(n, rng, -3.2), 280, 1450) * 0.42
-    # 轻微牵引电机谐音，带接近→远离的多普勒下滑
-    dop = cents(24.0 * (1.0 - 2.0 * np.clip(tt / dur, 0.0, 1.0)))
-    ph_t = TAU * np.cumsum(380.0 * dop) / SR
-    traction = (np.sin(ph_t) * 0.09 + np.sin(1.5 * ph_t + 0.5) * 0.04) * (env ** 1.3)
-    body = (rush * env + traction)
-    stereo = np.stack([body * np.cos(ang), body * np.sin(ang)], axis=1)
-
-    mx = Mix(dur + 0.5)
-    mx.add(stereo, 0.0, 1.0)
-    # 经典「咯噔—咯噔」双转向架过接缝节奏
-    t = 0.65
-    while t < dur - 0.85:
-        for off, scale in ((0.0, 1.0), (0.16, 0.78)):
-            ti = t + off
-            pos = float(np.clip(ti / dur, 0.0, 1.0))
-            g = float(np.sin(np.pi * pos) ** 1.25)
-            pan = -0.92 + 1.84 * pos
-            clack = modal(sec(0.11), [185, 455, 970, 1650], [0.032, 0.022, 0.014, 0.008],
-                          [1.0, 0.72, 0.42, 0.22], rng, 0.002)
-            mx.add(lp(clack, 2800), ti, g * scale * 0.68, pan=pan)
-        t += 0.78
-    return far(mx.buf, 0.40, 1.25, 149)
-
-
-def bball_bounce():
-    """操场水泥地上的篮球拍击声：节奏分明，带空旷操场空气感。"""
-    rng = rng_for("bball_bounce")
-    mx = Mix(4.8)
-    hits = [0.06, 0.56, 1.04, 1.49, 1.89, 2.26, 2.68, 3.24, 3.86]
-    for i, t0 in enumerate(hits):
-        d = sec(0.26)
-        tt = times(d)
-        f = 76.0 + 48.0 * np.exp(-tt / 0.024)
-        thump = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-tt / 0.068)
-        hollow = np.sin(TAU * 184.0 * tt + 0.4) * np.exp(-tt / 0.042) * 0.28
-        slap = bp(white(d, rng), 450, 1950) * np.exp(-tt / 0.012) * 0.48
-        y = lp(thump + hollow + slap, 2400)
-        amp = float(rng.uniform(0.76, 1.0)) * (1.0 if i < 7 else 0.82 - 0.1 * (i - 7))
-        pan = -0.24 + 0.055 * i
-        mx.add(y, t0, amp, pan=pan)
-    return echo(far(mx.buf, 0.36, 1.05, 151), 0.34, 0.22, 0.12, 1600, 1)
-
-
 SHOTS = {
-    "bell_a": lambda: far(bell("a"), 0.3, 0.8, 91), "bell_b": lambda: far(bell("b", 1.06), 0.35, 0.8, 92),
-    "bell_c": lambda: far(bell("c", 0.94), 0.3, 0.8, 93),
     "whistle_a": lambda: pigeon_whistle(0), "whistle_b": lambda: pigeon_whistle(1),
     "coo": pigeon_coo, "flap": wing_flap, "sparrow_a": lambda: sparrows(0), "sparrow_b": lambda: sparrows(1),
     "spatula_a": lambda: spatula(0), "spatula_b": lambda: spatula(1), "keys": keys,
     "door_far": lambda: door(True, 0.6), "horn": ship_horn, "plop": water_plop,
-    "kuaiban_a": lambda: kuaiban(0), "kuaiban_b": lambda: kuaiban(1), "iron": iron_clappers, "popcorn": popcorn_bang,
+    "kuaiban_a": lambda: kuaiban(0), "kuaiban_b": lambda: kuaiban(1), "iron": iron_clappers,
     "school_bell": school_bell, "pump": pump, "ratchet": ratchet, "rasp": file_rasp, "hammer": hammer_taps,
     "erhu_a": lambda: erhu_phrase(0), "erhu_b": lambda: erhu_phrase(1), "erhu_c": lambda: erhu_phrase(2),
-    "beeper": beeper, "keyboard": keyboard, "pile": pile_driver, "gust": gust,
+    "beeper": beeper, "pile": pile_driver, "gust": gust,
     "egg": egg_sizzle, "scrape": batter_scrape, "bowl": bowl_clink,
     "tea_laugh": lambda: teahouse_crowd(False), "tea_clap": lambda: teahouse_crowd(True),
     "thunder_a": lambda: thunder(0), "thunder_b": lambda: thunder(1),
@@ -1301,13 +940,24 @@ SHOTS = {
     "rooster": rooster, "windchime_yard": windchime_yard, "dog_bark": dog_bark,
     "bird_park_a": lambda: bird_park(0), "bird_park_b": lambda: bird_park(1),
     "kettle_steam": kettle_steam, "cart_wheel": cart_wheel,
-    "train_pass": train_pass, "bball_bounce": bball_bounce,
+    **places.SHOTS,
 }
 
 
+# 真有左右宽度的单发；其余都存成单声道，左右和远近由游戏里的声景来摆
+WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gust", "snow_fall_a", "snow_fall_b", "cart_wheel",
+        "tea_laugh", "tea_clap", "whistle_a", "whistle_b", "snow_step_a", "snow_step_b")
+
+
 def render_loop(name: str) -> np.ndarray:
-    return level(LOOPS[name](), LOOP_LUFS, -3.0)
+    y = LOOPS[name]()
+    if y.ndim == 2:  # 两边随机摆的东西难免一边沉：铺底的左右拉平，谁在哪边由游戏里的声像说了算
+        e = np.sqrt(np.mean(y ** 2, axis=0))
+        y = y * np.sqrt(e[0] * e[1]) / (e + 1e-12)
+        return level(y, LOOP_LUFS, -3.0)
+    return level(np.stack([y, y], axis=1), LOOP_LUFS, -3.0)[:, 0]  # 单声道的放出来是两边一样，照放出来的样子量
 
 
 def render_shot(name: str) -> np.ndarray:
-    return level(trim(to_stereo(SHOTS[name]()), -55, 0.15), None, SHOT_PEAK)
+    y = trim(to_stereo(SHOTS[name]()), -50, 0.15)
+    return level(glue(y if name in WIDE else y.mean(axis=1), 16.0, 5.0), None, SHOT_PEAK)

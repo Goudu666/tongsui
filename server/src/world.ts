@@ -787,6 +787,7 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   if (rq.hours && !worldOverlaps(rq.hours, w.slot)) return "现在不是时候";
   if (act.duty && w.slot < worldDutySlots(worldDuty(s, c, role)!)[0]) return "还没到点";
   if (act.id === "letter" && !postApart(s, c, role)) return s.persons![lifeOther(role)].alive ? "TA 就在跟前，用不着写信" : "信寄不到了";
+  if (act.id === "pair_cook" && !s.persons![lifeOther(role)].alive) return "对门空了，凑不成一锅";
   if (act.id === "letter" && postWroteToday(s, role)) return "今天写过了";
   if (!act.quick && !act.duty && !act.sleep && worldTimeLeft(c, w, a) <= 0) return worldSpent(a, w.slot) > 0 ? "这一段的时间用完了" : "路上把这一段花掉了";
   // 楼顶影戏班不能拿剩下五分钟换一场戏，时间不够不扣也不记

@@ -469,6 +469,7 @@ func show_scene(sc: Dictionary) -> void:
 		if set3d.has_method("set_season"):
 			set3d.set_season(season)
 	set3d.visible = true
+	_redress()
 	_apply_time()
 	_apply_season()
 	# 当场就把镜头、人摆到位：不然头一帧（头一回还要编译 shader，卡好一会儿）用的是上一张图/原点的镜头，
@@ -536,7 +537,22 @@ func set_season(p_season: String, p_weather: String, p_today := "") -> void:
 	season = p_season
 	weather = p_weather
 	today = p_today
+	_redress()
 	_apply_season()
+
+
+## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）
+func clothes_season() -> String:
+	return "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+
+
+## 换了季、进出屋子：衣服不对的人拆掉，_sync_actors 照新的搭一个。换季、换图都在转场里头，看不见
+func _redress() -> void:
+	for r: String in figures.keys():
+		var f: Node3D = figures[r]
+		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season()):
+			f.queue_free()
+			figures.erase(r)
 
 
 ## 积雪多厚（g_snow）：这张图上或外头今天下雪就积满，不下的冬天一层薄雪
@@ -752,7 +768,7 @@ func _sync_actors(delta: float) -> void:
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
-			f.build(r, a.stage)
+			f.build(r, a.stage, {"season": clothes_season()})
 			figures[r] = f
 		f.visible = a.visible
 		_glide(r, a, f, delta)
@@ -985,8 +1001,10 @@ const KEEP_FOLK := 9     ## 手机上最多留几个人的模型（两位主角�
 ## 快要去那张图了：那边的街坊先读着（world_view 的 _prewarm，走到出口跟前就叫）
 func warm_folks(list: Array) -> void:
 	if ease_in:
+		Figure.drop_line()
 		for n: Dictionary in list:
-			Figure.warm(str(_folk_look(n).model))
+			var lk := _folk_look(n)
+			Figure.warm(str(lk.model), str(lk.get("season", "")))
 
 
 func _exit_tree() -> void:
@@ -1015,15 +1033,17 @@ func _sync_folks() -> void:
 				var kinds: Array = street._index.get("walkers", [])
 				kind = str(kinds[n._row]) if n._row < kinds.size() else ""
 			var lk := _folk_look(n, kind)
-			if ease_in and (built or not Figure.warm(str(lk.model))):
+			if ease_in and (built or not Figure.warm(str(lk.model), str(lk.get("season", "")))):
 				continue  # 模型还在后台读，或者这一帧已经搭过一个了：晚几帧露面，别让整个画面顿一下
 			built = true
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
 			var st := str(lk.stage)
+			lk.thrift = phone()
 			f.build("folk", st, lk)
-			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
+			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
+			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
@@ -1159,13 +1179,16 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		kind = ["granny", "grandpa"][rng.randi() % 2]
 	elif kind == "":
 		kind = ["man", "woman", "man", "aunt", "worker", "woman", "uncle", "granny", "grandpa"][rng.randi() % 9]
+	var kin: Dictionary = n.look if "look" in n else {}
+	if not kin.is_empty():
+		kind = str(kin.kind)
 	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
 		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := str(row[2][rng.randi() % row[2].size()])
 	return {
 		"model": "folk_" + kind, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
-		"height": float(row[1]) * rng.randf_range(0.965, 1.035),
+		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
 		"pal": {"top": top, "trim": "#" + Color(top).darkened(0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]},
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}

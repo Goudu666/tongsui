@@ -50,7 +50,7 @@ echo "::endgroup::"
 echo "::group::引擎和显卡驱动的报错"
 grep -E '^[EWF]/(godot|Godot|libEGL|EGL|GLES|emugl|OpenGL|libc|AndroidRuntime)' "$out/logcat.txt" | sed -E 's/\( *[0-9]+\)//' | cut -c1-300 | sort | uniq -c | sort -rn | head -60
 echo "::endgroup::"
-errs="$(grep -E 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FATAL EXCEPTION|Fatal signal|JavaException|ANR in com.goudu.tongsui' "$out/logcat.txt" | sort | uniq -c | sort -rn | head -20)"
+errs="$(grep -E 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|Program linking failed|FATAL EXCEPTION|Fatal signal|JavaException|ANR in com.goudu.tongsui' "$out/logcat.txt" | sort | uniq -c | sort -rn | head -20)"
 echo; echo "内存最高 $peak MB"
 grep -q '\[tour\].*RESUMED' "$out/logcat.txt" || bad="${bad:-切到后台没回来}"
 (( peak > MAX_MB )) && bad="${bad:-内存 $peak MB，过了 $MAX_MB}"

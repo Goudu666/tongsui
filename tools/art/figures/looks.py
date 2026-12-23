@@ -5,6 +5,7 @@ shade 是头发着色器的五个颜色；pal 是衣服每一格的颜色；weav
 from functools import partial
 
 import groom as G
+import seasons as Y
 import wardrobe as W
 
 INK = dict(base="#262329", root="#131118", tip="#37333A", glow="#4A4450", shine="#8C919E")      # 小满：黑里透一点青
@@ -40,6 +41,47 @@ LOOKS = {
                           pal=dict(top="#B4324A", bottom="#B4324A", inner="#F2EDE0", accent="#C23A50", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"), weave=dict(top="wool", bottom="wool", shoes="leather")),
     "qing_childhood": dict(hair=partial(G.boy_tousled, seed=5, cut=G.trim(.86, .78, .84), nape=.84), fit=.922, side=4096, wear=W.boy_childhood, shade=INK2, legs=(.50, 1.2), child=True,
                            pal=dict(top="#EFE9DC", stripe="#3E8E80", accent="#3E8E80", bottom="#39415E", shoes="#E4DFD2", sole="#EFEBE2", socks="#EFE9DC", extra="#69724F", extra2="#7A5A3E", inner="#C24A44", metal="#C9A45C"), weave=dict(bottom="denim")),
+    # 换季的：of 是谁的身子，头发也用那个人的，只出衣服。名字是 <人>_<季节>，figure3d.gd 照名字找
+    "mei_young_summer": dict(of="mei_young", tex=1280, fit=.929, wear=Y.girl_young_summer, side=4096, legs=(.26, 1.36),
+                             pal=dict(top="#F6EEDF", bottom="#F6EEDF", inner="#FDF9F0", accent="#A8324A", extra="#7E9A78", extra2="#B8425A", stripe="#D4263C", metal="#C9A45C", shoes="#8A2A3E", sole="#2A1A20", socks="#F4EEE1"),
+                             weave=dict(top="print", bottom="print", shoes="leather", metal="leather", stripe="leather")),
+    "qing_young_summer": dict(of="qing_young", tex=1280, fit=.922, wear=Y.boy_young_summer, side=4096,
+                              pal=dict(top="#8DB7AD", trim="#6F9C92", extra2="#E6EEE6", inner="#F6F2E8", bottom="#73859E", extra="#B4C0CC", paper="#F1ECE0", metal="#B98A56", ink="#26262C", leather="#4A4146", stripe="#B8303E", shoes="#EDE8DC", sole="#F1ECE0"),
+                              weave=dict(top="pin", bottom="denim", extra="denim", metal="leather", leather="leather")),
+    "mei_middle_summer": dict(of="mei_middle", tex=1280, fit=.910, wear=Y.girl_middle_summer, side=4096, legs=(.12, 1.00),
+                              pal=dict(inner="#F3ECDD", bottom="#46516E", accent="#B03850", leather="#6A4432", metal="#C9A45C", stripe="#B8303E", shoes="#5A3630", sole="#1C1719", socks="#E8C9B4"),
+                              weave=dict(leather="leather", metal="leather", stripe="leather", shoes="leather")),
+    "qing_middle_summer": dict(of="qing_middle", tex=1280, fit=.908, wear=Y.boy_middle_summer, side=4096,
+                               pal=dict(top="#DCE4E2", trim="#DCE4E2", extra2="#7FA39C", inner="#F0EBDF", accent="#2F5E58", bottom="#4B4A55", metal="#C9B27A", paper="#F1ECE0", shoes="#2E2220", socks="#3A3840", sole="#191415"),
+                               weave=dict(top="pin", trim="pin", bottom="wool", metal="leather", shoes="leather")),
+    "mei_old_summer": dict(of="mei_old", tex=1280, fit=.927, wear=Y.girl_old_summer, side=4096,
+                           pal=dict(stripe="#B8303E", top="#E9DED2", trim="#9A3145", inner="#EFE8DA", extra="#8A9A84", extra2="#B0596A", bottom="#5A5662", shoes="#232026", sole="#E4DDCE"), weave=dict(top="print", stripe="leather", shoes="wool")),
+    "qing_old_summer": dict(of="qing_old", tex=1280, fit=.907, wear=Y.boy_old_summer, side=4096,
+                            pal=dict(top="#D5E0DC", trim="#C6D4CF", accent="#4E8A7E", inner="#F0EBDF", bottom="#77767C", shoes="#232026", sole="#E4DDCE"), weave=dict(bottom="wool", shoes="wool")),
+    "mei_young_winter": dict(of="mei_young", tex=1280, fit=.929, wear=Y.girl_young_winter, side=4096,
+                             pal=dict(top="#DCCDB2", trim="#CFBE9F", inner="#EFE8DA", accent="#A8283E", leather="#6B4430", metal="#8A5C36", bottom="#3B3F52", extra="#D8CDB6", extra2="#A8324A", ink="#1E1A20", shoes="#4A2E26", sole="#1F181A", socks="#26222B", stripe="#D4263C"),
+                             weave=dict(top="wool", trim="wool", inner="knit", accent="knit", bottom="check", shoes="leather", leather="leather", metal="leather", stripe="leather")),
+    "qing_young_winter": dict(of="qing_young", tex=1280, fit=.922, wear=Y.boy_young_winter, side=4096,
+                              pal=dict(top="#41616A", trim="#2C3F48", inner="#B9B4AA", bottom="#3C4456", extra="#7C8798", metal="#C9C2B0", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", leather="#4A4146", shoes="#EDE8DC", sole="#F1ECE0"),
+                              weave=dict(inner="knit", trim="knit", bottom="denim", extra="denim", metal="leather", leather="leather")),
+    "mei_middle_winter": dict(of="mei_middle", tex=1280, fit=.910, wear=Y.girl_middle_winter, side=4096,
+                              pal=dict(top="#7A2C40", trim="#5E2434", inner="#CFC2AE", accent="#E9DFCB", extra="#B79A78", metal="#C9A45C", stripe="#B8303E", bottom="#35313C", shoes="#3A2226", socks="#3A2C30", sole="#1C1719"),
+                              weave=dict(accent="knit", inner="knit", trim="knit", metal="leather", stripe="leather", shoes="leather")),
+    "qing_middle_winter": dict(of="qing_middle", tex=1280, fit=.908, wear=Y.boy_middle_winter, side=4096,
+                               pal=dict(top="#474852", trim="#3F404A", inner="#C9C2B4", accent="#5E9088", metal="#2A2830", bottom="#38373F", shoes="#2E2220", socks="#3A3840", sole="#191415"),
+                               weave=dict(top="wool", trim="wool", accent="knit", inner="knit", bottom="wool", metal="leather", shoes="leather")),
+    "mei_childhood_winter": dict(of="mei_childhood", tex=1280, fit=.943, wear=Y.girl_childhood_winter, side=4096, child=True,
+                                 pal=dict(top="#B4324A", trim="#8E2238", inner="#F2EDE0", accent="#C23A50", paper="#F4EEE1", extra="#E8DCC2", bottom="#39415E", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"),
+                                 weave=dict(extra="knit", bottom="cord", shoes="leather")),
+    "qing_childhood_winter": dict(of="qing_childhood", tex=1280, fit=.922, wear=Y.boy_childhood_winter, side=4096, child=True,
+                                  pal=dict(top="#69724F", trim="#5C6546", leather="#7A5A3E", accent="#3E8E80", inner="#EFE9DC", metal="#B98A46", bottom="#39415E", stripe="#3E8E80", shoes="#E4DFD2", sole="#EFEBE2", socks="#EFE9DC", paper="#F1ECE0"),
+                                  weave=dict(top="cord", trim="cord", accent="knit", bottom="cord", metal="leather")),
+    "mei_childhood_autumn": dict(of="mei_childhood", tex=1280, fit=.943, wear=Y.girl_childhood_autumn, side=4096, child=True,
+                                 pal=dict(top="#E2BE7C", trim="#D6AE68", inner="#F6F0E2", accent="#C23A50", bottom="#8E3246", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"),
+                                 weave=dict(top="knit", trim="knit", bottom="cord", shoes="leather")),
+    "qing_childhood_autumn": dict(of="qing_childhood", tex=1280, fit=.922, wear=Y.boy_childhood_autumn, side=4096, child=True,
+                                  pal=dict(top="#5C948A", trim="#39415E", inner="#EFE9DC", metal="#C9C2B0", bottom="#7A6650", stripe="#3E8E80", shoes="#E4DFD2", sole="#EFEBE2", socks="#EFE9DC", paper="#F1ECE0"),
+                                  weave=dict(trim="knit", bottom="cord")),
     # 街坊：颜色压灰一点，不抢两个主角
     "folk_man": dict(hair=partial(G.boy_tousled, seed=17, cut=G.trim(.80, .72, .80), bend=G.parted(-24, 34, .08), nape=.84), fit=.887, wear=W.boy_middle, glasses=dict(), shade=INK,
                      pal=dict(top="#5A6478", trim="#4A5468", accent="#8C8578", inner="#D9D2C4", bottom="#3B3C46", metal="#8C887E", shoes="#2A2428", sole="#1C1719"), weave=dict(top="wool", trim="wool", accent="knit", shoes="leather")),

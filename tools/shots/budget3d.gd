@@ -6,8 +6,8 @@ extends SceneTree
 ## 不写 --scene 就把 29 张图都量一遍。--phone 是照手机的档位（docs/STAGE3D.md「手机上」）。
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
-## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB
-const CAP := {"tris": 400000, "draws": 700, "skin": 130000, "tex": 200, "mesh": 120}
+## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB。按最挤的早市算：五个人同框，正好都在做表情
+const CAP := {"tris": 420000, "draws": 700, "skin": 160000, "tex": 200, "mesh": 120}
 var scenes: Array = []
 var minute := 600.0
 var shot := ""

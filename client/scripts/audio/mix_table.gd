@@ -14,7 +14,7 @@ extends RefCounted
 ##   2~6 kHz 占比高于 -6 dB 的（车铃、钢镚儿、纸、铅笔、电铃……）目标再让 2 LU：同样响，这一段最扎耳朵。
 ##   最响的那次调用算数：gain 是揭晓过线那下（-2 dB、pitch 1.5），seal 是名次章（-1 dB、pitch 1.12），
 ##   bead 按 reveal.gd 的数法一整串量（72 分，约 26 颗）。
-##   脚步不走这张表：音量在 audio_director.step()，文件响度在 sfx.py（STEP_LUFS），目标 -17（土路 -19）。
+##   脚步不走这张表：音量在 audio_director.footfall()，文件响度在 sfx.py（STEP_LUFS），目标 -17（沙沙响的地 -19，草和沙子再轻些）。
 
 const BUS_DB := {"Music": 2.0, "Ambience": 1.0, "Sfx": -1.0}
 ## 单个音效的音量微调（dB）。没列出来的是 -6
@@ -24,12 +24,21 @@ const CUE_DB := {
 	# 反馈（爽感层 ui/juice.gd、ui/reveal.gd）：算盘珠、长一点
 	"bead": -10.5, "gain": -11.5, "coin": -8.0, "cord": -8.0,
 	# 提示
-	"shake": -5.0, "bell_duet": -14.5, "error": -4.0, "door_open": -8.0, "door_close": -7.5,
+	"shake": -5.0, "bell_duet": -14.5, "error": -4.0, "door_open": -10.0, "door_close": -7.5,
 	# 结果：盖大印、够线、差一点、一个阶段过完；做选择的章、醒木
 	"pass": -4.0, "seal": -1.0, "settle": -4.0, "miss": -9.5, "stamp": 2.0, "xingmu": -6.0,
 	# 仪式
-	"birth": -5.0, "day_end": -7.5, "death": -6.5,
+	"birth": -2.5, "day_end": -6.0, "death": -6.5,
 	# 行动（audio_director.act 另外再 -4）
-	"act_eat": -10.5, "act_eat_out": -5.0, "act_fish": -7.0, "act_knock": -0.5, "act_listen": -7.5,
-	"act_perform": -6.0, "act_play_alley": -2.0, "act_play_river": 0.0, "act_play_roof": -3.0, "act_school": -13.0,
-	"act_sleep": -4.0, "act_study": -5.5, "act_wash": -9.0, "act_work": -8.0}
+	"act_abacus": -4.0, "act_ball": 1.0, "act_bath": -6.5, "act_brush": -7.5, "act_bus": -4.5, "act_cabin": -1.5,
+	"act_cards": -4.0, "act_carousel": -1.0, "act_cassette": -2.5, "act_chalk": -4.0, "act_chat": -4.0, "act_chess": 1.0,
+	"act_cinema": -5.5, "act_claps": -3.5, "act_claw": -1.5, "act_cook": -6.5, "act_craft": -6.0, "act_dance_pad": 1.0,
+	"act_dish_wash": -3.0, "act_drink": -0.5, "act_eat": -5.0, "act_eat_out": -6.0, "act_feast": -7.0, "act_feed": -5.0,
+	"act_fish": -3.0, "act_gamepad": -6.0, "act_haircut": -8.5, "act_heave": -1.0, "act_hoe": 1.5, "act_hop": 4.0,
+	"act_huqin": -9.5, "act_ignition": -2.5, "act_knock": 0.5, "act_listen": -6.0, "act_mic": -1.0, "act_munch": -3.0,
+	"act_newspaper": -5.5, "act_oh": -7.0, "act_perform": -3.0, "act_photo": -6.0, "act_piano": -4.0, "act_play_alley": 2.5,
+	"act_play_river": -5.0, "act_play_roof": -8.5, "act_radio": 3.0, "act_read": -7.0, "act_rings": -3.0, "act_row": -5.0,
+	"act_run": -1.0, "act_sand": 0.0, "act_school": -13.0, "act_shoot": -5.0, "act_shop": -7.0, "act_sing": -4.0,
+	"act_sit": -5.0, "act_skate": -4.0, "act_sleep": -9.0, "act_spoon": -7.5, "act_stamp": -6.0, "act_stroll": -4.0,
+	"act_study": -6.0, "act_sweep": -6.5, "act_swim": -6.0, "act_taiji": -5.5, "act_tv": -0.5, "act_typing": 1.5,
+	"act_wade": -4.5, "act_wash": -3.0, "act_water": -4.5, "act_work": -6.0}

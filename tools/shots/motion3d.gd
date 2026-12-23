@@ -98,7 +98,7 @@ func _person(who: String, act: String) -> Node3D:
 		f.asleep = true
 	elif act in EMOTES:
 		f.emote = act
-	elif not act in ["idle", "skit"] and not act.begins_with("fid-") and not act.begins_with("duo-"):
+	elif not act in ["idle", "skit"] and not act.begins_with("fid-") and not act.begins_with("st-") and not act.begins_with("duo-"):
 		f.loop = act
 		if act in Figure.Daily.ALL:
 			f.live = act
@@ -118,6 +118,9 @@ func _advance(f: Node3D, secs: float) -> void:
 func _fidget(f: Node3D, name: String) -> void:
 	f.animate(0.01)
 	var deck: RefCounted = f._actor().deck
+	if name.begins_with("st-"):
+		deck.stand = name.substr(3)
+		name = ""
 	deck.only(name)
 	_advance(f, 0.5 / f._actor().pace)
 
@@ -274,6 +277,8 @@ func _strip(act: String, who: String, label: String) -> void:
 		else:
 			if act.begins_with("fid-"):
 				_fidget(f, act.substr(4))
+			elif act.begins_with("st-"):
+				_fidget(f, act)          # 站法（stands3d.gd）：st-arms@qing:young
 			_advance(f, float(opt.t0) + i * float(opt.step))
 		if opt.yaw != "":
 			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw))

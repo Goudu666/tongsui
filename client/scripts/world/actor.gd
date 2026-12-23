@@ -20,6 +20,18 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const Bubble := preload("res://scripts/ui/bubble.gd")
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const WALK_SPEED := 330.0  ## 略低于服务器限速
+## 三挡：平常走、小跑、跑起来（像素每秒，130 像素 = 人自己的一米）。跟前几步走着去，远了才跑，孩子没走几步就跑。
+## far：这一趟超过多远就小跑、超过多远就跑（像素）。走着的数是照真人的舒服步速定的（world3d/walks3d.gd 的 v）
+const PACE := {
+	"childhood": {"walk": 150.0, "jog": 265.0, "run": WALK_SPEED, "far": [200.0, 420.0]},
+	"teen": {"walk": 165.0, "jog": 275.0, "run": WALK_SPEED, "far": [360.0, 760.0]},
+	"young": {"walk": 165.0, "jog": 280.0, "run": WALK_SPEED, "far": [420.0, 860.0]},
+	"middle": {"walk": 158.0, "jog": 275.0, "run": WALK_SPEED, "far": [460.0, 960.0]},
+	"old": {"walk": 122.0, "jog": 190.0, "run": 270.0, "far": [380.0, 900.0]},
+}
+const HURRY_TAP := 0.6     ## 走着的时候这么快又点了一下：催他跑起来
+const SLOW_DOWN := 90.0    ## 跑到离终点这么近就收步，走着到
+const BESIDE := 150.0      ## 那位离我这么近、同一个方向走着：我照他的步子走，不抢到前头
 var walk_k := 1.0          ## 走路快几成：「腿脚快」这个习惯（ui/habit_ui.gd 给，1.4 封顶，在服务器的限速以内）
 const RESUME_MAX := 3      ## 站住以后被服务器往回截，最多重新朝终点走几回
 const CELL := Vector2(200, 220)
@@ -135,6 +147,9 @@ var at_spot := ""                ## 在哪个点位上做
 var together := false            ## 这一次是两个人搭伴做的（长得快）
 var asleep := false
 var walking := false
+var going := 0.0                 ## 这会儿横着走多快（像素每秒，带方向，抹平过）
+var _gear := 0                   ## 第几挡：0 走 1 小跑 2 跑（_set_off 定）
+var _set_t := -9.0
 var stage := "childhood"
 var needs: Dictionary = {}       ## 我的饱腹 / 精力 / 心情 / 清洁（world_view 从 WORLD.needs 喂；闲着时冒气泡用）
 var face_to := 0                 ## 0 按走的方向；2 朝右 3 朝左（搭伴面对面、碰面招手时 world_view 设）
@@ -149,6 +164,7 @@ var label_dy := 0.0              ## 两人挨着各做各的：一个人的那�
 var walk_target := Vector2.ZERO:
 	set(v):
 		walk_target = v
+		_set_off(v)
 		_path = PackedVector2Array([v])
 		_dest = v
 		_resume = RESUME_MAX
@@ -247,6 +263,8 @@ func _sync_sheets() -> void:
 
 
 func set_path(points: PackedVector2Array) -> void:
+	if not points.is_empty():
+		_set_off(points[points.size() - 1])
 	_path = points
 	if not points.is_empty():
 		_dest = points[points.size() - 1]
@@ -267,10 +285,36 @@ func nudge(step: Vector2) -> void:
 		_path = PackedVector2Array([_dest])
 
 
+## 起步那一下定挡：这一趟多远。路上改了主意接着算；离得不远又紧跟着点一下，就是催他快点
+func _set_off(to: Vector2) -> void:
+	var gap := position.distance_to(to)
+	var far: Array = PACE[stage].far
+	var g := 2 if gap > float(far[1]) else (1 if gap > float(far[0]) else 0)
+	if not _path.is_empty() and gap > 30.0 and signf(to.x - position.x) == signf(_path[_path.size() - 1].x - position.x):
+		g = mini(2, maxi(g, _gear + 1)) if _t - _set_t < HURRY_TAP else maxi(g, _gear)
+	_gear = g
+	_set_t = _t
+
+
+## 这会儿走多快（像素每秒）
+func pace() -> float:
+	var p: Dictionary = PACE[stage]
+	var v: float = [p.walk, p.jog, p.run][_gear]
+	var left := position.distance_to(_path[_path.size() - 1]) if not _path.is_empty() else 0.0
+	if _gear > 0:
+		v = lerpf(float(p.walk), v, clampf(left / SLOW_DOWN, 0.0, 1.0))
+		if is_instance_valid(neighbor) and neighbor.visible and neighbor.walking and _t - _set_t > HURRY_TAP and left > SLOW_DOWN:
+			var gap: Vector2 = neighbor.position - position
+			var his: float = neighbor.going
+			if absf(gap.y) < 40.0 and absf(gap.x) < BESIDE and his * (_path[_path.size() - 1].x - position.x) > 0.0 and absf(his) < v:
+				v = maxf(float(p.walk), absf(his))
+	return v * walk_k
+
+
 ## 本地角色沿路径走 delta 秒（_process 每帧调；单测直接调）
 func advance(delta: float) -> void:
 	var busy := action_label != "" or asleep
-	var budget := WALK_SPEED * walk_k * delta
+	var budget := pace() * delta
 	while not busy and budget > 0.0 and not _path.is_empty():
 		var to := _path[0] - position
 		if to.length() <= budget:
@@ -297,6 +341,7 @@ func _process(delta: float) -> void:
 			position = position.lerp(net_target, 1.0 - exp(-25.0 * delta))
 	var v := (position - before) / maxf(delta, 0.001)
 	walking = absf(v.x) > 25.0
+	going = lerpf(going, v.x, 1.0 - exp(-10.0 * delta))
 	if walking:
 		_dir = 2 if v.x > 0 else 3
 		# 按走了多远翻帧：一整步 8 帧，脚底基本不打滑

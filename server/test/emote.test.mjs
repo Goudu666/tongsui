@@ -25,7 +25,7 @@ function start(partner = current) {
   return { R, greet, saved: () => record(a.lifelineId) };
 }
 
-// 投胎推门（37）：只在投胎那一段转给对门，不写进这一世
+// 投胎推门（40）：只在投胎那一段转给对门，不写进这一世
 {
   const { rpc, nk } = fakeNakama();
   const a = rpc("rpcLifelineCreate", qing.userId, { name: "小青" });

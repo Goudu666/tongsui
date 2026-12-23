@@ -34,8 +34,8 @@
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
 | `OP.PHOTO` | **`36`** | 合影：谁按了快门，把「底片」（镜头、钟点、姿势几个数）发给对方，两台机器各洗一张；存档里留一份（可选字段） | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：照 `HABIT` 的办法，WORLD 带着才发 |
-| `OP.GATE` | **`37`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
-| `OP` 预留段 | `38–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
+| `OP.GATE` | **`40`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
+| `OP` 预留段 | `37–39` | 12-24 起已有主：`37` 敲门打招呼、`38` 写信、`39` 两个人多一起玩的轻互动 | `[CLAUDE]` | `RESERVED` | 各线合入时把自己那行写全 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 

@@ -827,8 +827,9 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None):
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None, tuft_=.64):
     """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。
+    tuft_ 头顶那撮压不下去的呆毛翘多高（头半径的几成）：涂黑了、离远了，一眼也认得出是他；越小越翘，长大慢慢服帖了。
     rise 偏分的那条线（度）：沿着发际线起几束，先往上立一下再往两边倒，盖住露出来的发根。"""
     g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
@@ -849,6 +850,11 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, 
         q = 1 if a > rise else -1
         f, z = front - (1 if a in gap else 3) - .12 * abs(a - rise), abs(a - rise)
         g.lock(g.path([(a, f, .02), (a + 5 * q, f + 9, .10), (a + 20 * q, f + 9, .19), (a + 37 * q, f - 4, .20), (a + 48 * q, f - 21 - .25 * z, .16), (a + 52 * q, f - 33 - .3 * z, .13)], clear=.05), .13, thick=.36, root=.40, belly=.42, tip=.70, layer=.75, split=2, stray=1, spread=.4)
+    if tuft_:                                         # 从发旋起，先直着立起来，先往他左边倒，梢头再拐到前头（拐一下，哪个角度看都不是一根棍），梢头又往上挑一点；旁边陪一小撮短的
+        k = tuft_
+        for a, h, w, x in ((0, 1.0, .105, 1.0), (14, .58, .075, -.7)):
+            g.lock(g.path([(a, 80, .10), (.02 * x, 1.20 + .50 * k * h, -.12, 1), (.08 * x, 1.24 + .95 * k * h, 0, 1), (.40 * k * x + .08 * x, 1.26 + 1.14 * k * h, .02 + .04 * k, 1), (.74 * k * x + .10 * x, 1.24 + .96 * k * h, .08 + .36 * k, 1), (.80 * k * x + .10 * x, 1.24 + .84 * k * h, .14 + .82 * k, 1)], 17, clear=.02), w, thick=.32, root=.45, belly=.40, tip=.9, layer=.9, split=1, stray=0, spread=.2)
+            g.parts[-1]["uv2"][:, 1] *= .5            # 翘着的，不往下垂
     return g.done()
 
 
@@ -1105,7 +1111,8 @@ def girl_high(sc, seed=11):
     for sd in (1, -1):
         comb_locks(g, COMB_UP, sd)
         temple_lock(g, sd)
-    tuft(g, [(0, .66, -.86), (0, .76, -1.14), (0, .66, -1.46), (.02, .24, -1.70), (.05, -.32, -1.72), (.08, -.90, -1.60), (.10, -1.36, -1.52), (.11, -1.74, -1.60)], [.12, .20, .32, .40, .41, .36, .27, .16], n=10, flip=.10)
+    # 马尾甩到她左边肩膀外头：正面看也露着，涂黑了和别的岁数分得开
+    tuft(g, [(0, .66, -.86), (.05, .80, -1.14), (.26, .78, -1.42), (.62, .44, -1.52), (.92, -.14, -1.42), (1.10, -.78, -1.26), (1.20, -1.30, -1.14), (1.34, -1.70, -1.14)], [.12, .20, .32, .41, .43, .38, .28, .16], n=10, flip=.10)
     ridge(g, ((180, .24), (152, .24), (208, .24), (124, .22), (236, .22), (100, .18), (260, .18)), 46)
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
     return g.done()

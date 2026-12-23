@@ -56,6 +56,7 @@ static func _row(col: Container, x: Dictionary, names: Dictionary) -> void:
 	col.add_child(row)
 	var age := Kit.label(row, "%d 岁" % x.age, P.FS_BODY, P.role_color(x.role))
 	age.custom_minimum_size.x = 120.0
+	age.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # Kit.label 默认撑满，会和右边的字对半分
 	age.autowrap_mode = TextServer.AUTOWRAP_OFF
 	age.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var side := VBoxContainer.new()
@@ -79,4 +80,4 @@ static func _row(col: Container, x: Dictionary, names: Dictionary) -> void:
 
 static func _open(side: Container, x: Dictionary) -> void:
 	Kit.label(side, x.text, P.FS_BODY, P.INK)
-	Kit.label(side, x.note, P.FS_CAPTION + 4, P.INK_SOFT)
+	Kit.label(side, x.note, P.FS_LABEL, P.INK_MID)

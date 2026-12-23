@@ -13,6 +13,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Outcome := preload("res://scripts/ui/outcome.gd")
+const Tone := preload("res://scripts/ui/tone.gd")
 
 const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位", "broke": "撞上了"}
 
@@ -74,23 +75,14 @@ static func outcome_of(e: Dictionary) -> String:
 	return "res" if e.get("resonance") == true else "miss"
 
 
-## 结果卡两边的人是什么样子。grave：重场戏，过了童年就不举着胳膊乐了，站着就好
-static func pose_of(outcome: String, grave: bool) -> String:
-	if outcome == "res" and grave:
-		return "idle"
-	return {"res": "joy", "miss": "sad", "broke": "still"}.get(outcome, "idle")
-
-
 func show_result(e: Dictionary) -> void:
 	var d: Dictionary = e.duet if e.get("duet") is Dictionary else {}
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
 	if Outcome.broke(e, ev):
 		outcome = "broke"
-	var scene: Variant = m.content.get("drama")
-	var grave: bool = str(ev.get("stage", "")) != "childhood" and scene is Dictionary and scene.get("list") is Dictionary and scene.list.has(str(e.events.qing))
-	# 想到一块儿了，两个人一起乐
-	var box: VBoxContainer = m.cards.open_pair("miss" if outcome == "broke" else outcome, d.get("knew"), pose_of(outcome, grave))
+	# 想到一块儿了，两个人一起暖一下；一块儿吵翻了的不算
+	var box: VBoxContainer = m.cards.open_pair("miss" if outcome == "broke" else outcome, d.get("knew"), Tone.pair(outcome))
 	m._keep_result()
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
@@ -213,7 +205,7 @@ func show_echo(e: Dictionary) -> void:
 		m._toast(told + (HEADLINE[outcome] + "。" if mended else ""))
 		return
 	var other := "mei" if role == "qing" else "qing"
-	var box: VBoxContainer = m.cards.open_pair(outcome, null, {"res": "joy", "miss": "sad"}.get(outcome, "idle"))
+	var box: VBoxContainer = m.cards.open_pair(outcome, null, Tone.pair(outcome))
 	m._keep_result()
 	_head(box, outcome, "回话 · %s · %s" % [str(d.get("label", "")), str(ev.get("title", ""))])
 	_pick_row(box, role, m.cards.option_text(ev.get("id"), e.choices[role]))

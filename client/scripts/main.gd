@@ -1649,6 +1649,7 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+		_bring_home()
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
 	modal.set_meta("turns", false)
@@ -1710,6 +1711,15 @@ func _stand(people: Array) -> float:
 	return room
 
 
+## 结果卡收走的时候，卡片上演的高兴、难过带回街上：街上那两个人接着演，走路的样子也跟着变。
+## 卡片按「往下过」关掉、卡片接着换卡片，两头都要叫
+func _bring_home() -> void:
+	for r: String in modal_who.shown:
+		if world != null and world.actors.has(r):
+			world.actors[r].feel(modal_who.shown[r])
+	modal_who.shown = {}
+
+
 func _close_modal() -> void:
 	modal.set_meta("turns", false)
 	drama.stop()
@@ -1721,6 +1731,7 @@ func _close_modal() -> void:
 		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+		_bring_home()
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
 	if _replaying:

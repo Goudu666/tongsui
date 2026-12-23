@@ -874,6 +874,8 @@ func _sync_actors(delta: float) -> void:
 			f.emote_t = minf(f.emote_t, float(pose.get("t", 1.0)))
 		f.asleep = a.asleep
 		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
+		f.mood = a.heart()
+		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
 		var look_p := 0.0
 		if not f.walking and lp == "" and not a.asleep and a.visible:

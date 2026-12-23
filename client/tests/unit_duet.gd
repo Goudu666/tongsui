@@ -5,6 +5,7 @@ extends SceneTree
 const Op := preload("res://scripts/net/protocol.gd")
 const Resonance := preload("res://scripts/ui/resonance.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const Tone := preload("res://scripts/ui/tone.gd")
 
 
 class FakeNet extends "res://scripts/net/lifeline_client.gd":
@@ -108,7 +109,7 @@ func _run() -> void:
 	# 选得一样，可是吵翻了：不写共鸣，也不举着胳膊乐
 	main._on_log_entries({"entries": [entry("y_big_fight", "leave", "leave")]})
 	check(texts().contains("撞上了") and not texts().contains("共鸣") and seal().outcome == "miss", "吵翻了不算共鸣：\n" + texts())
-	check(DuetUI.pose_of("broke", false) == "still" and DuetUI.pose_of("res", false) == "joy" and DuetUI.pose_of("res", true) == "idle", "吵翻了不乐；过了童年的重场戏也不举着胳膊乐")
+	check(Tone.pair("broke") == "bad" and Tone.pair("res") == "warm", "吵翻了不演高兴的那出")
 	check(DuetUI.outcome_of({"resonance": false}) == "miss", "没有 duet 字段的错位")
 
 	# ---- 回话 ----

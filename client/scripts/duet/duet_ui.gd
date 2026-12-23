@@ -12,6 +12,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Outcome := preload("res://scripts/ui/outcome.gd")
 
 const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位", "broke": "撞上了"}
 
@@ -73,17 +74,6 @@ static func outcome_of(e: Dictionary) -> String:
 	return "res" if e.get("resonance") == true else "miss"
 
 
-## 选得一样，可是伤着了（吵翻了、都掉头走了）：不算想到一块儿去，不能乐
-static func broke(e: Dictionary, ev: Dictionary) -> bool:
-	if e.get("resonance") != true or not ev.get("resonance") is Dictionary or not e.get("choices") is Dictionary:
-		return false
-	var pick := str(e.choices.get("qing", ""))
-	if pick != str(e.choices.get("mei", "")):
-		return false
-	var hit: Variant = ev.resonance.get(pick)
-	return hit is Dictionary and hit.get("bond") is Dictionary and float(hit.bond.get("close", 0)) < 0.0
-
-
 ## 结果卡两边的人是什么样子。grave：重场戏，过了童年就不举着胳膊乐了，站着就好
 static func pose_of(outcome: String, grave: bool) -> String:
 	if outcome == "res" and grave:
@@ -95,7 +85,7 @@ func show_result(e: Dictionary) -> void:
 	var d: Dictionary = e.duet if e.get("duet") is Dictionary else {}
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
-	if broke(e, ev):
+	if Outcome.broke(e, ev):
 		outcome = "broke"
 	var scene: Variant = m.content.get("drama")
 	var grave: bool = str(ev.get("stage", "")) != "childhood" and scene is Dictionary and scene.get("list") is Dictionary and scene.list.has(str(e.events.qing))

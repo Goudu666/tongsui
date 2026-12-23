@@ -24,9 +24,9 @@ const BACK := 0.55               ## 还镜头用多久
 const RIM := 0.42                ## 轮廓光最多多亮。平时那么亮是给小小的人勾边的；凑近了拍，黑头发会照成一头白发
 const REST := 40.0               ## 两回之间至少隔多久（秒）。镜头多了就不值钱了；big 的不受这个管
 
-## 大事过后拍什么：[镜头, 几小节, 对着谁（me / ta，两个人的不用写）, 临时改几个数]。soft 是界面留着、不加黑边，边看边能点；big 是一辈子没几回的，不管隔没隔够
+## 大事过后拍什么：[镜头, 几小节, 对着谁（me / ta，两个人的不用写）, 临时改几个数]。hold 是两个人那一出演到第几秒停住，等镜头拍完再松手；soft 是界面留着、不加黑边，边看边能点；big 是一辈子没几回的，不管隔没隔够
 const PLANS := {
-	"pinky": {"big": true, "cuts": [["low", 1.0], ["hands", 1.0], ["tight", 1.5]]},
+	"pinky": {"big": true, "hold": 4.0, "cuts": [["low", 1.0], ["hands", 1.0], ["tight", 1.5]]},
 	"warm": {"cuts": [["two", 1.0], ["close", 1.0, "ta"]]},
 	"miss": {"cuts": [["close", 1.0, "me"], ["leave", 1.5]]},
 	"win": {"big": true, "cuts": [["hero", 2.0, "me"]]},
@@ -133,6 +133,7 @@ func note(what: String) -> bool:
 	if cuts.is_empty():
 		return false
 	_begin(what, not plan.get("soft", false))
+	stage.duet_hold = float(plan.get("hold", INF))
 	_cuts = cuts
 	_next()
 	return true
@@ -195,6 +196,7 @@ func _end() -> void:
 	_now = {}
 	_since = 0.0
 	_shut_glass()
+	stage.duet_hold = INF
 	if stage.lens == self:
 		stage.lens = null
 	_strike()

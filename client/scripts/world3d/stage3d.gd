@@ -950,6 +950,7 @@ var _duet_n := randi() % 97
 var _duet_last := ""
 var _ask := ""          ## 点了名要演的（拉钩）
 var _ask_left := 0.0
+var duet_hold := INF    ## 演到第几秒停住不往下走：镜头还对着呢，手先别松（director3d.gd）
 
 func ask_duet(name: String, secs := 20.0) -> void:
 	_ask = name
@@ -969,7 +970,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not free:
 		_duet_name = ""
 		_duet_wait = maxf(_duet_wait, 3.0) if near else 3.5
-	elif _duet_name == "":
+	elif _duet_name == "" or _ask != "" and _ask_left > 0.0:    # 点了名的不等手上那出演完，当场换
 		_duet_wait -= delta
 		var asked := _ask != "" and _ask_left > 0.0
 		if asked or _duet_wait <= 0.0:
@@ -983,7 +984,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 		# 走到位了钟才走
 		var gap: float = absf(q.position.x - m.position.x)
 		if absf(gap - _duet_gap(q, m)) < 0.06:
-			_duet_t += delta
+			_duet_t = minf(_duet_t + delta, maxf(duet_hold, _duet_t))
 		if _duet_t > float(Duo.SHOW[_duet_name].len):
 			_duet_name = ""
 	for f: Node3D in [q, m]:

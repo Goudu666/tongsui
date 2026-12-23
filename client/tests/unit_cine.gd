@@ -49,7 +49,15 @@ func _run() -> void:
 	await process_frame
 
 	# 大事过后：一套镜头走完，自己还回去
+	var st: Node = w.stage3d
+	st._duet_wait = 0.0            # 手上正演着别的一出，点了名的当场换上
+	for i in 20:
+		st._sync_actors(0.05)
+	st.ask_duet("pinky")
 	check(d.note("pinky"), "拉上钩：该拍")
+	for i in 240:
+		st._sync_actors(0.05)
+	check(st._duet_name == "pinky" and st._duet_t < 4.2, "镜头还对着，小指头不松开：%s %.1f" % [st._duet_name, st._duet_t])
 	check(d.hard and main.cinema.hiding() and w.stage3d.lens == d and w.modulate.a == 0.0, "拍着的时候界面和 2D 的牌子都收了")
 	check(not d.note("warm"), "拍着一套，不叠第二套")
 	var seen := {}
@@ -72,7 +80,8 @@ func _run() -> void:
 	ta.net_target = ta.position
 	for i in 3:
 		await process_frame
-	w.stage3d._sync_actors(9.0)
+	for i in 3:                    # 头一下先散了手上那出，再走开
+		st._sync_actors(9.0)
 	check(not d.together() and not d.note("warm") or d.shot == "close", "TA 不在跟前，不拍双人的")
 	d.stop(true)
 	Director.on = false

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // 嘴里头：牙、舌、腔，按底模贴图坐标的分区直接给颜色（左上是牙，右上是舌，下半是腔）。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 void fragment() {
 	vec3 c = mix(vec3(0.42, 0.13, 0.15), vec3(0.62, 0.22, 0.24), smoothstep(0.55, 0.95, UV.y));
@@ -14,5 +15,6 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += (LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI : skin_lamp(LIGHT_COLOR / PI) * ATTENUATION) * 0.7;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	DIFFUSE_LIGHT += (LIGHT_IS_DIRECTIONAL ? LIGHT_COLOR / PI * (1.0 - back) : skin_lamp(LIGHT_COLOR / PI) * ATTENUATION) * 0.7;
 }

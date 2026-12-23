@@ -71665,7 +71665,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": {
    "lead": {
-    "text": "你俩打头，后头跟着一溜。上了桥，铃响成一片，过桥的人都停下来看。",
+    "text": "你俩打头，后头跟着一溜。上了桥，铃响成一片，桥上的人都停下来看。",
     "memory": "打头那两辆",
     "bond": {
      "sync": 4,
@@ -71714,7 +71714,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 9,
+  "weight": 6,
   "where": "villa_garden",
   "when": [
    1080,
@@ -71825,7 +71825,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 8,
+  "weight": 5,
   "where": "villa_garden",
   "when": [
    900,
@@ -72387,7 +72387,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 9,
+  "weight": 6,
   "where": "villa_road",
   "when": [
    540,
@@ -94699,7 +94699,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 14,
+  "weight": 20,
   "where": "hotel_hall",
   "when": [
    600,
@@ -104690,7 +104690,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "fa2a4c4f911f",
+ "version": "887f3f043e8c",
  "drama": {
   "recall": {
    "letter": {
@@ -146543,7 +146543,18 @@ var CONTENT: Content = {
    "car": {
     "stops": {
      "cinema": 1150,
-     "fair": 620
+     "fair": 620,
+     "funfair": 620,
+     "store": 700,
+     "hotel": 600,
+     "hospital": 500,
+     "primary": 560,
+     "middle": 560,
+     "street": 1100,
+     "zoo": 700,
+     "library": 600,
+     "river": 2400,
+     "arcade": 480
     },
     "label": "叫车",
     "flags": [
@@ -146582,7 +146593,14 @@ var CONTENT: Content = {
    "lane": {
     "stops": {
      "cinema": 1150,
-     "fair": 620
+     "fair": 620,
+     "primary": 560,
+     "middle": 560,
+     "street": 1100,
+     "library": 600,
+     "river": 2400,
+     "market": 600,
+     "lane": 1500
     },
     "label": "抄近路",
     "flags": [

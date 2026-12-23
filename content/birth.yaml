@@ -116,14 +116,14 @@ tiers:
 #   stops 在哪儿下（那张图的横坐标）；没写就在头一个入口
 lift:
   car:
-    stops: { cinema: 1150, fair: 620 }
+    stops: { cinema: 1150, fair: 620, funfair: 620, store: 700, hotel: 600, hospital: 500, primary: 560, middle: 560, street: 1100, zoo: 700, library: 600, river: 2400, arcade: 480 }
     label: 叫车
     flags: [born_villa]
     notFlags: [fam_cut, fam_fallen]
     minAge: 5
     to: [villa, street, river, park, library, across, fair, cinema, funfair, arcade, store, zoo, hotel, station, primary, middle, building, compound, tongzi, yard, newhome, hospital]
   lane:
-    stops: { cinema: 1150, fair: 620 }
+    stops: { cinema: 1150, fair: 620, primary: 560, middle: 560, street: 1100, library: 600, river: 2400, market: 600, lane: 1500 }
     label: 抄近路
     flags: [fam_poor]
     minAge: 5

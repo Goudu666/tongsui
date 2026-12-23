@@ -2,6 +2,7 @@ extends SceneTree
 ## 捎一程走一遍（ui/lift_ui.gd、world3d/ride3d.gd）：点小签、选地方的卡、车来接、到地方。不联网，服务器那头由 Net 顶替。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --fixed-fps 24 -s ../tools/shots/ride.gd -- \
 ##     --by=car --from=villa --to=cinema --stage=teen --age=16 --minute=1080 --out=/tmp/ride [--every=3] [--ta]
+## --data=x.json：服务器那头真的快照和 WORLD（{snap, world}，server/test 的假房间导得出来），小签、HUD、卡、车都照真的来；每格都存（--every=1）就是一段片子。
 ## --ta：不是我叫的，是 TA 叫了车来接我。--every：隔几格存一张。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var opt := {"by": "car", "from": "villa", "to": "cinema", "stage": "teen", "age": "16", "minute": "1080", "out": "/tmp/ride", "every": "3", "x": "2500"}
@@ -42,6 +43,9 @@ func _run() -> void:
 	for i in 3:
 		await process_frame
 	main = current_scene
+	if opt.has("data"):
+		await _real()
+		return
 	main._start_preview()
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 	var net := Net.new()
@@ -97,3 +101,52 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_jpg("%s/f%03d.jpg" % [opt.out, i], 0.9)
 	quit()
+
+
+func _real() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(str(opt.data)))
+	var net := Net.new()
+	net.tree = self
+	main.net = net
+	main._on_snapshot(d.snap)
+	main._on_world_state(d.world)
+	for i in 40:
+		await process_frame
+		main._on_world_state(d.world)
+	await _shot("hud")
+	var n := 0
+	var L: Node = main.lifts
+	var there := {}
+	for i in 260:
+		if i == 24:
+			L.press()
+		elif i == 72:
+			main._close_modal()
+			L._go("%s:%s" % [opt.by, opt.to], str(opt.by), str(opt.to))
+		elif i == 190:                  # 过一会儿 TA 也坐上这辆车来了
+			d.world.actors.mei.x = there.x + 130.0
+			d.world.actors.mei.y = there.y
+		if net.after > 0:
+			net.after -= 1
+			if net.after == 0:
+				there = _door(net.to)
+				d.world.actors.qing.x = there.x
+				d.world.actors.qing.y = there.y
+				d.world.lift.on = {"role": "qing", "by": opt.by, "to": net.to, "ok": true}
+				main.world.me().position = Vector2(there.x, there.y)
+				main.world.me().walk_target = main.world.me().position
+		if i % 5 == 0 or i == 190:
+			main._on_world_state(d.world)
+		await process_frame
+		if i % int(opt.every) == 0:
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg("%s/r%04d.jpg" % [opt.out, n], 0.9)
+			n += 1
+	quit()
+
+
+func _door(id: String) -> Dictionary:
+	for ex in main.content.map.exits:
+		if str(ex.to) == id:
+			return {"x": float(main.content.birth.lift[opt.by].get("stops", {}).get(id, ex.arrive[0])), "y": float(ex.arrive[1])}
+	return {}

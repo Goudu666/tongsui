@@ -106,7 +106,7 @@
   where: hotel_hall
   when: [ 600, 1200 ]
   hint: 饭店门口贴了张红纸。
-  weight: 14
+  weight: 20
   requires: { minAge: 60, flags: [ p_ht_door ] }
   title: 最后一天
   text: "饭店明天翻修。那道弹簧门还在，推一下，晃半天。"

@@ -62,7 +62,7 @@
     - { id: pick, text: 先挑两辆挨着的, tags: [ gentle ], effects: { self: { mood: 10 }, other: { mood: 4 } } }
     - { id: bell, text: 按住车铃不撒手, tags: [ competitive ], effects: { self: { mood: 12 } } }
   resonance:
-    lead: { text: 你俩打头，后头跟着一溜。上了桥，铃响成一片，过桥的人都停下来看。, memory: 打头那两辆, bond: { sync: 4, close: 5 }, flags: [ p_vl_bikes ] }
+    lead: { text: 你俩打头，后头跟着一溜。上了桥，铃响成一片，桥上的人都停下来看。, memory: 打头那两辆, bond: { sync: 4, close: 5 }, flags: [ p_vl_bikes ] }
     pick: { text: 挑中的两辆，车牌号挨着，就差一个数。那天骑到天黑，谁也没下来过。, memory: 差一个数, bond: { sync: 4, close: 5 }, flags: [ p_vl_bikes ] }
     bell: { text: 十几个车铃一块儿响。整条街的窗户，一扇一扇都推开了。, memory: 整条街的窗户, bond: { sync: 4, close: 4 }, flags: [ p_vl_bikes ] }
   dissonance: { text: 一个骑出去老远，又掉头回来喊：「快点儿！」红绸子在后头飘得笔直。, bond: { close: 2 }, flags: [ p_vl_bikes ] }
@@ -73,7 +73,7 @@
   where: villa_garden
   when: [ 1080, 1380 ]
   hint: 花园里支起了一块大白布。
-  weight: 9
+  weight: 6
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 花园里的电影
   text: 花园里支了块大白布，放映机是从电影院借来的，连放映员也一块儿来了。二十把藤椅，头一排空着两把。
@@ -93,7 +93,7 @@
   where: villa_garden
   when: [ 900, 1260 ]
   hint: 六个人抬着一架琴往外走。
-  weight: 8
+  weight: 5
   requires: { minAge: 14, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 搬到草地上的琴
   text: 你说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。
@@ -193,7 +193,7 @@
   where: villa_road
   when: [ 540, 1140 ]
   hint: 擦得锃亮的老车，车门开着。
-  weight: 9
+  weight: 6
   requires: { minAge: 60, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 老车
   text: 小时候那辆黑车又开出来了。开车的是老司机的儿子，问去哪儿。

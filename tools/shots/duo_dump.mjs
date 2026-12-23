@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands / bike> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -73,6 +73,25 @@ const HANDS = {
       if ((wait -= 0.1) > 0) return;
       if (rider && b.phase === "up") { say({ foot }); foot = 1 - foot; wait = process.argv.includes("--slow") ? 0.6 : 0.3; }
       if (!rider) { say({ lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 1.6)) * 100) }); wait = 0.2; }
+    };
+  },
+  /** 青：打手电的一张一张照着念，中间往对门脸上晃一下；找座位的听够两个号就走，--blind 是不等光就走 */
+  torch() {
+    let wait = 1, k = 0, faced = false;
+    const near = (t, i) => Math.hypot(t.beam[0] - (i % 4), t.beam[1] - Math.floor(i / 4)) < 0.75;
+    return () => {
+      const t = pe.duo.torch, holder = (t.turn === 0 ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (t.phase !== "find" || t.to >= 0 || (wait -= 0.1) > 0) return;
+      const want = t.want[holder ? pal : me];
+      if (!holder) {
+        if (process.argv.includes("--blind") ? k++ < 1 : false) { say({ go: (want + 5) % 12 }); wait = 1; } else if (t.said.length >= 2 && near(t, want)) { say({ go: want }); wait = 1; }
+        return;
+      }
+      const list = [5, 2, want], to = list[Math.min(t.said.length, 2)];
+      if (!faced && t.said.length === 1) { faced = true; say({ face: 1 }); wait = 1.2; return; }
+      const dx = (to % 4) - t.beam[0], dy = Math.floor(to / 4) - t.beam[1], far = Math.hypot(dx, dy), go = Math.min(1, 0.25 / Math.max(far, 0.01));
+      if (far > 0.05) say({ beam: [Math.round((t.beam[0] + dx * go) * 100), Math.round((t.beam[1] + dy * go) * 100)] });
+      else if (!t.said.includes(to)) { say({ read: to }); wait = 0.8; }
     };
   },
 };

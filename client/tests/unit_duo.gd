@@ -7,6 +7,7 @@ const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
 const Hands := preload("res://scripts/duet/duo_hands.gd")
 const Bike := preload("res://scripts/duet/duo_bike.gd")
+const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -179,6 +180,7 @@ func _run() -> void:
 
 	await _hands()
 	await _bike()
+	await _torch()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -323,4 +325,66 @@ func _bike() -> void:
 	await process_frame
 	check(not main.duo.is_open() and main.modal_card.visible, "台子收了，接着是原来那几个选项")
 	check(not main.modal_card.find_children("*", "Button", true, false).is_empty(), "选项摆出来了")
+	main._close_modal()
+
+
+## ---- 认座位 ----
+func _torch() -> void:
+	var room := func(more := {}) -> Dictionary:
+		var f := {"scene": "torch", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "turn": 0, "phase": "find", "holder": "qing",
+			"beam": [150, -60], "on": false, "at": -1, "to": -1, "left": 0, "bump": false, "nos": {"5": "0312", "6": "0317"}, "said": [], "card": "", "cat": -1}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_torch", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "torch", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Torch, "摆出来的是「认座位」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(room.call())
+	net.sent.clear()
+	# 打手电：点一下是念，按着挪是照，晃脸那个钮不挪光
+	press(st.desk_at(5))
+	press(st.desk_at(5), false)
+	check(last() == {"beam": [100, 100], "read": 5}, "点一下桌子念出来，实际 %s" % str(last()))
+	check(st._lit(5) and not st._lit(7), "照着的是那一张")
+	press(st.desk_at(5))
+	st._t += 1.0
+	drag(st.desk_at(6))
+	st._scene_tick(0.1)
+	check(last() == {"beam": [200, 100]}, "按着挪，光跟着走，实际 %s" % str(last()))
+	press(st.desk_at(6), false)
+	check(not last().has("read"), "扫过去的不算念")
+	press(st._face_btn().get_center())
+	press(st._face_btn().get_center(), false)
+	check(last() == {"face": 1} and st.beam.distance_to(Vector2(2, 1)) < 0.05, "晃一下脸")
+	main.duo.on_msg({"read": 5, "no": "0312"})
+	check(st.said_nos == [5] and st.nos[5] == "0312", "念出来的记着")
+	main.duo.on_msg({"cat": 3})
+	main.duo.on_msg({"go": 5, "secs": 3.0, "bump": false})
+	check(st.to == 5, "对方往哪儿走看得见")
+	main.duo.on_msg({"at": 5, "no": "0312"})
+	check(st.to == -1 and st.at == 5, "走到了")
+	# 换过来：只看得见准考证和念过的号
+	main.duo.on_msg(room.call({"turn": 1, "holder": "mei", "nos": {}, "card": "0317"}))
+	net.sent.clear()
+	main.duo.on_msg({"beam": [200, 100], "on": true})
+	check(st._lit(6) and not st.nos.has(6), "照着了也只看得见有个号，看不清")
+	press(st.desk_at(6))
+	press(st.desk_at(6), false)
+	check(net.sent.size() == 1 and last() == {"go": 6}, "点一张桌子就往那儿走")
+	main.duo.on_msg({"go": 6, "secs": 3.0, "bump": false})
+	press(st.desk_at(2))
+	check(net.sent.size() == 1, "走着的时候不改主意")
+	press(st.desk_at(2), false)
+	main.duo.on_msg(room.call({"turn": 1, "holder": "mei", "phase": "sit", "at": 6, "card": "0317", "nos": {"6": "0317"}, "said": [6]}))
+	main.duo.on_msg({"over": "read"})
+	var e := {"turn": 60, "age": 17, "label": "17 岁 · 夏", "kind": "mirror", "minute": 1290, "events": {"qing": "u_torch", "mei": "u_torch"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一个照着念号，一个数着往里走。",
+		"duo": {"scene": "torch", "out": "read", "lead": "qing", "auto": [], "keep": {"bumps": 0, "dazzle": {"qing": 1, "mei": 0}, "cat": true, "no": {"qing": "0317", "mei": "0312"}}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("一个照着念号"), "台子收了，结算卡在")
 	main._close_modal()

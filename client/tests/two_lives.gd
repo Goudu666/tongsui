@@ -469,6 +469,9 @@ func _do_duo() -> void:
 	if st.has_method("_buttons"):
 		_do_bike(st)
 		return
+	if m.duo.event_id == "u_torch":
+		_do_torch(st)
+		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
 		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
@@ -517,6 +520,30 @@ func _do_bike(st) -> void:
 	elif st.phase == "down" and not st.yell[st.my_role]:
 		st._do("yell")
 		st._held = ""
+
+
+## 「认座位」：打手电的照两张念了，再往没照过的地方慢慢扫；找座位的听够两个号，自己把蛇形的号算出来，点那张桌子
+func _do_torch(st) -> void:
+	if st._busy():
+		return
+	if st._mine():
+		var i: int = rng.randi_range(0, 11)
+		var at: Vector2 = st.desk_at(i)
+		st._press(at)
+		st._release(at)
+		return
+	if st.to >= 0 or st.said_nos.size() < 2:
+		return
+	var one: int = st.said_nos[0]
+	var want := int(st.card) - int(st.nos[one]) + _torch_order(one)
+	for i in 12:
+		if _torch_order(i) == want:
+			st._press(st.desk_at(i))
+
+
+func _torch_order(i: int) -> int:
+	var row := i / 4
+	return (i % 4) * 3 + (2 - row if i % 4 % 2 == 0 else row)
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

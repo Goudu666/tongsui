@@ -15,6 +15,7 @@ const Stage := preload("res://scripts/duet/duo_stage.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
 const Hands := preload("res://scripts/duet/duo_hands.gd")
 const Bike := preload("res://scripts/duet/duo_bike.gd")
+const Torch := preload("res://scripts/duet/duo_torch.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -43,11 +44,13 @@ func _make(scene: String, ev: Dictionary) -> Stage:
 			return Hands.new(m.my_role, m.names, title, text)
 		"bike":
 			return Bike.new(m.my_role, m.names, title, text)
+		"torch":
+			return Torch.new(m.my_role, m.names, title, text)
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch"]
 
 
 func is_open() -> bool:
@@ -197,6 +200,8 @@ func show_result(e: Dictionary) -> void:
 			Note.result(box, _dict(d.get("keep")), m.names, _auto_mark(e))
 		"hands":
 			Hands.result(box, _dict(d.get("keep")), m.names)
+		"torch":
+			Torch.result(box, _dict(d.get("keep")), m.names)
 	m._label(box, str(e.text), 44, P.OVERLAP if ok else P.INK)
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:

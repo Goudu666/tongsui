@@ -159,9 +159,15 @@
 | 岁数 | 哪一场 | 两只手各干什么 | 留下来什么 |
 | --- | --- | --- | --- |
 | 8–10 | **传纸条**（`u_note`） | 一个画，一个猜，画完换手；对方也能往纸上添两笔；老师粉笔一停，手得停住 | 两张画，结算卡上并排钉着 |
+| 12 | **骑车过桥**（挂在主线「过桥」`s3_bridge*` 前头） | 一个左右换着踩，一个坐后座管平衡，也能跳下来推；桥当中换过来，下坡一个管闸，谁都能喊 | 结算卡上多一句怎么过来的 |
+| 16–17 | **认座位**（`u_torch`） | 考试前一晚停了电：一个打手电照着念桌角的号，一个拿着准考证（只有自己看得见）摸黑往里走，听两个号就算得出自己的；还能往对方脸上晃 | 两张准考证 |
 | 20–29 | **头一回牵手**（`u_hands`） | 一人管一只手，手指头按住往中间挪；走到亮的灯底下得收回来；挨住了都别动就牵上了，手指头动一动是捏 TA 一下；谁都不松就走过了头 | 牵上以后拍的那一张，和走过的那条路 |
 
 ![传纸条：开场、画、老师回头、猜着了、没收、结算卡](img/duo_note.jpg)
+
+![骑车过桥：蹬上去、下来推、换人、一块儿喊、摔了](img/duo_bike.jpg)
+
+![认座位：念号、猫、照着走、坐下、晃脸、换过来](img/duo_torch.jpg)
 
 ![头一回牵手：往中间挪、手背蹭了一下、灯一照、牵上了、捏一下、结算卡](img/duo_hands.jpg)
 
@@ -195,6 +201,10 @@
 | `client/scripts/duet/duo_note.gd`、`note_class.gd`、`note_sheet.gd` | 传纸条的台子、教室、那张纸 |
 | `server/src/duo_hands.ts` | 头一回牵手的规则：灯什么时候亮、手缩回来、蹭一下、牵上、捏一下、先松手的是谁 |
 | `client/scripts/duet/duo_hands.gd`、`hands_walk.gd`、`hands_strip.gd` | 头一回牵手的台子、河边那条夜路、结算卡上的照片和路 |
+| `server/src/duo_bike.ts` | 骑车过桥的规则：踩、踩空、歪、点地、推、换人、滑下去、摔了 |
+| `client/scripts/duet/duo_bike.gd`、`bike_ride.gd` | 骑车过桥的台子、那座铁桥和车上的两个人 |
+| `server/src/duo_torch.ts` | 认座位的规则：号怎么排、谁看得见什么、光照着没有、摸黑撞椅子、猫 |
+| `client/scripts/duet/duo_torch.gd`、`torch_class.gd` | 认座位的台子、停了电的考场和手电的光 |
 | `tools/shots/duo_dump.mjs`、`tools/shots/duo.gd` | 用真规则跑一场存成一条条消息，再照着放、拍图、录像 |
 
 状态：`PendingEvent.duo`（可选字段，存档版本不动），结算在 `LogEntry.duo {scene, out, lead, auto, keep, line}`。`WORLD`、`EVENT`、快照里只有 `{scene, alone, lead, over}`，画的是什么不从那儿漏。

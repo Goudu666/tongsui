@@ -468,6 +468,105 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   assert.equal(outs.size, 5, [...outs].join());
 }
 
+// ---------- 认座位 ----------
+{
+  const begin = (seed = 41, auto = []) => {
+    const s = life(seed), pe = put(s, "u_torch");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.torch, pe.duo.lead];
+  };
+  const spot = (i) => [(i % 4) * 100, Math.floor(i / 4) * 100];
+  // 号是蛇形排的：挨着的两号，桌子也挨着；十二张没有重的
+  {
+    const order = Array.from({ length: 12 }, (_, i) => G("torchOrder")(i));
+    assert.equal(new Set(order).size, 12);
+    const at = order.map((n, i) => [n, i % 4, Math.floor(i / 4)]).sort((a, b) => a[0] - b[0]);
+    for (let n = 1; n < 12; n++) assert.equal(Math.abs(at[n][1] - at[n - 1][1]) + Math.abs(at[n][2] - at[n - 1][2]), 1);
+    assert.equal(order[8], 0, "头一号在靠讲台那排的最左边");
+  }
+  // 各看各的：准考证只有找座位的看得见，桌角的号只有打手电的看得见
+  {
+    const [s, , t, a] = begin(), z = other(a);
+    const view = (r) => G("DUO_TORCH").full(s, C, s.world.event.duo, r);
+    assert.equal(view(a).card, "");
+    assert.equal(Object.keys(view(a).nos).length, 12);
+    assert.equal(view(z).card, G("torchNo")(t, t.want[z]));
+    near(view(z).nos, {});
+    near(send(s, a, { read: 3 }).msgs, [], "没照着的念不出来");
+    near(send(s, a, { beam: spot(3) }).msgs, [{ to: [z], body: { beam: [300, 0], on: true } }]);
+    const m = send(s, a, { read: 3 }).msgs;
+    near(m.map((x) => [x.to.length, x.body]), [[2, { read: 3, no: G("torchNo")(t, 3) }]]);
+    near(Object.keys(view(z).nos), ["3"]);
+    near(send(s, z, { beam: spot(1), read: 1, face: 1 }).msgs, [], "找座位的没有手电");
+    near(send(s, a, { go: 1 }).msgs, [], "打手电的不走");
+    for (const junk of [{ beam: "x" }, { beam: [1] }, { beam: [null, {}] }, { beam: [9e9, -9e9] }, { read: 99 }, { read: 1.5 }, { read: "1" }, { go: 99 }, { go: -1 }, { go: "1" }]) { send(s, a, junk); send(s, z, junk); }
+    assert.ok(t.beam.every((x) => Number.isFinite(x) && Math.abs(x) < 5) && t.to === -1);
+  }
+  // 往脸上晃；摸黑走撞椅子，照着走不撞；走错了听得见是几号；找着了坐下、换手
+  {
+    const [s, pe, t, a] = begin(), z = other(a);
+    t.cat = -1;
+    near(send(s, a, { face: 1 }).msgs, [], "手电还没亮");
+    send(s, a, { beam: spot(0) });
+    near(send(s, a, { face: 1 }).msgs[0].body, { face: z });
+    near(send(s, a, { face: 1 }).msgs, [], "晃不了那么快");
+    const wrong = [0, 1, 2, 3].find((i) => i !== t.want[z] && i !== 0);
+    const go = send(s, z, { go: wrong }).msgs[0].body;
+    assert.ok(go.bump && t.bumps[z] === 1);
+    near(send(s, z, { go: 0 }).msgs, [], "半道不改主意");
+    near(run(s, go.secs + 0.2).msgs.at(-1).body, { at: wrong, no: G("torchNo")(t, wrong) });
+    send(s, a, { beam: spot(t.want[z]) });
+    const lit = send(s, z, { go: t.want[z] }).msgs[0].body;
+    assert.ok(!lit.bump && t.bumps[z] === 1);
+    assert.ok(run(s, lit.secs + 0.2).msgs.some((x) => x.body.full?.phase === "sit"));
+    assert.ok(run(s, 3).msgs.some((x) => x.body.full?.turn === 1 && x.body.full.holder === z), "换过来打手电");
+    send(s, z, { beam: spot(t.want[a]) });
+    send(s, a, { go: t.want[a] });
+    const e = run(s, 12).entries[0];
+    assert.equal(e.duo.out, "read");
+    near(e.duo.keep, { bumps: 1, dazzle: { [a]: 1, [z]: 0 }, cat: false, no: { qing: G("torchNo")(t, t.want.qing), mei: G("torchNo")(t, t.want.mei) } });
+    assert.ok(e.resonance && s.memories.some((x) => x.title === "一支手电") && pe.duo.over);
+  }
+  // 猫：光扫着它才有
+  {
+    const [s, , t, a] = begin();
+    t.cat = 6;
+    assert.ok(send(s, a, { beam: spot(6) }).msgs.some((m) => m.body.cat === 6 && m.to.length === 2));
+    assert.ok(t.met && !send(s, a, { beam: spot(6) }).msgs.some((m) => "cat" in m.body), "只吓一回");
+  }
+  // 电脑对门打手电、找座位都成；真人什么都不干，影子接着也走得完；两边都没人在，掷一回
+  for (const seed of [41, 42, 43, 44, 45, 46]) {
+    const [s, pe, t, a] = begin(seed, ["mei"]);
+    let sec = 0;
+    for (; sec < 120 && !pe.duo.over; sec += 0.1) {
+      const mine = (t.turn === 0 ? a : other(a)) === "qing";
+      if (t.phase === "find" && t.to < 0) {
+        if (!mine && t.said.length >= 2 && G("torchFar")(t, t.want.qing) < 0.75) send(s, "qing", { go: t.want.qing });
+        if (mine) { const i = t.said.length < 2 ? [1, 6, 11].find((x) => !t.said.includes(x) && x !== t.want.mei) : t.want.mei; send(s, "qing", t.said.length < 2 ? { beam: spot(i), read: i } : { beam: spot(i) }); }
+      }
+      run(s, 0.1);
+    }
+    assert.ok(pe.duo.over && sec > 10 && sec < 60, `种子 ${seed}：${sec.toFixed(0)} 秒 ${pe.duo.over}`);
+    assert.equal(t.bumps.mei, 0, "有人念、有人照，电脑不瞎走");
+  }
+  {
+    const s = life(47), pe = put(s, "u_torch");
+    for (const r of ["qing", "mei"]) send(s, r, { hi: true });
+    run(s, 240, { until: () => pe.duo.over });
+    assert.ok(pe.duo.over, "两个人都放着不动，也走得完");
+    const outs = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const x = life(seed);
+      put(x, "u_torch");
+      const d = run(x, 5, { online: { qing: false, mei: false } }).entries[0];
+      assert.ok(d && !/[{}]/.test(d.text), d && d.text);
+      outs.add(d.duo.out);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+console.log("✓ 双人戏：认座位（各看各的、念号、照着走、摸黑撞椅子、晃脸、猫、换手、电脑对门）");
 console.log("✓ 双人戏：骑车过桥（换着踩、踩空、管平衡、下来推、换人、捏闸、喊、摔了、接着选、电脑对门）");
 console.log("✓ 双人戏：头一回牵手（灯照见缩手、蹭一下、牵上、捏一下、楼门口、走过了头、电脑对门）");
 console.log("✓ 双人戏：传纸条（两个人、影子、电脑对门、旧安装包、老师回头、排日子）");

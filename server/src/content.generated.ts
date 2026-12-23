@@ -103119,10 +103119,68 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "scene": "hands",
    "alone": true
   }
+ },
+ {
+  "id": "u_torch",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   1140,
+   1320
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 16,
+   "maxAge": 17,
+   "notFlags": [
+    "p_estranged"
+   ]
+  },
+  "title": "认座位",
+  "text": "明天考试，今晚停了电。考场的门没锁，手电就一支，一个照着，一个拿着准考证往里走。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "torch",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "74ca76e57b9b",
+ "version": "3b5a5c53cd0f",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -122090,6 +122148,45 @@ var CONTENT: Content = {
    "intro": {
     "title": "骑车过桥",
     "text": "车就一辆，一个蹬，一个坐后头。桥是拱起来的，先上坡，到了当中换人，再往下滑。"
+   }
+  },
+  "torch": {
+   "outs": {
+    "read": {
+     "text": "一个照着念号，一个数着往里走。两个座位都坐了一坐，凳子是凉的。",
+     "memory": "一支手电",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "bump": {
+     "text": "黑地里撞翻了{n}把椅子，哐当哐当的。扶起来，对齐了，才接着找。",
+     "memory": "撞翻的椅子",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "cat": {
+     "text": "手电扫过去，两点绿光。两个人一块儿叫出了声，猫先跑的。",
+     "memory": "考场里的猫",
+     "bond": {
+      "sync": 1,
+      "close": 3
+     },
+     "flags": []
+    },
+    "dazzle": {
+     "text": "{c}的手电老往{o}脸上晃。座位找着了，{o}眼前还飘着一块绿的。",
+     "memory": "眼前那块绿",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    }
    }
   }
  },

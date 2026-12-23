@@ -125,6 +125,8 @@ func _run() -> void:
 					main.duo.stage._msg({"ink": e.me.ink, "n": e.me.n, "r": "qing"})
 				elif e.me.has("up"):
 					main.duo.stage._msg({"up": 1, "r": "qing"})
+				elif e.me.has("beam"):  # 「认座位」：光照到哪儿
+					main.duo.stage._set_beam(e.me.beam, true)
 				elif e.me.has("foot"):  # 「骑车过桥」：踩一脚、身子往哪边歪、喊、捏闸
 					main.duo.stage._stepped(int(e.me.foot))
 				elif e.me.has("lean"):

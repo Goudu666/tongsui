@@ -567,7 +567,7 @@ func _carry_over(delta: float) -> void:
 		var far := 0.0
 		for n: String in ["hand_l", "hand_r"]:
 			far = maxf(far, (_hand_was[n] as Vector3).distance_to(_rel(j[n]).origin))
-		_debt_len = clampf(far * 0.66, 0.28, 0.80)
+		_debt_len = clampf(far * 0.80, 0.28, 0.90)
 		for n: String in ARM_CHAIN:
 			_debt[n] = (_was_arm[n] as Quaternion) * (j[n] as Node3D).quaternion.inverse()
 	elif _debt_t == 0.0:
@@ -594,7 +594,7 @@ func _no_flip(delta: float) -> void:
 	for n: String in ["sh_l", "sh_r", "el_l", "el_r", "hand_l", "hand_r"]:
 		var b: Node3D = j[n]
 		var q := b.quaternion
-		if _flip_was.has(n) and delta < 0.12 and not walking:
+		if _flip_was.has(n) and delta < 0.12 and not walking and _since < 0.9:
 			var w: Quaternion = _flip_was[n]
 			var ang := w.angle_to(q)
 			if ang > ARM_MAX * delta:

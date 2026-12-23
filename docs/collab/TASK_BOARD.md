@@ -108,6 +108,9 @@
 | `T-AUD-04` | Wave 2 新玩法 SFX 合成（挥手呼唤、拉钩约定、`did.j`「TA 来了」） | `[AG]` | `tools/audio/tongsui_audio/sfx.py`, `client/audio/sfx/**`, `client/scripts/audio/audio_director.gd` | Spec 1/2/5 | `TODO` | 遵守纸/木头/印泥材料语言，无廉价电子音 |
 | `T-AUD-05` | 配合 `#124` 结局长卷一生回放的音频过渡打磨 | `[AG]` / `[CLAUDE]` | `client/scripts/audio/**` | `#124` | `TODO` | 前置 `#124` 已合入，可随时认领评审混音曲线 |
 | `T-AUD-06` | 真人戴耳机试听与分轨响度精调 | `[HUMAN]` + `[AG]` | `client/scripts/audio/mix_table.gd`, `client/audio/soundscape.json`, `docs/AUDIO.md §9` | `T-AUD-01..04` | `TODO` | 弥补程序合成无耳缺陷，Wave 3 发行前必做 |
+| `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DOING` | 紧接着上一条 |
+| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DOING` | 只读 `motion3d.gd` 的步态相位，不改它 |
 
 ---
 

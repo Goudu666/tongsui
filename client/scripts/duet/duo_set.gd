@@ -106,6 +106,7 @@ class Person extends "res://scripts/world3d/figure3d.gd":
 	var head_to := Vector3.ZERO    ## 脖子：[低头, 往左, 歪]
 	var feel := {}                 ## 脸上：smile / open / brow_up / brow_knit……盖在动作的上头
 	var gaze: Variant = null       ## 眼睛往哪儿看（-1~1）
+	var pose_fn: Callable          ## 整个身子由台子摆（骑车、坐后座）：func(人, 姿势字典)，在原来的姿势上改
 	var hand_to: Variant = null    ## 一只手伸到世界里的哪一点；空着就照动作来
 	var hand_side := 1.0           ## 哪只手：1 左 -1 右
 	var hand_w := 0.0              ## 伸出去几成（0 照动作甩着，1 全照 hand_to）
@@ -121,6 +122,8 @@ class Person extends "res://scripts/world3d/figure3d.gd":
 		var p := super._target_pose()
 		p.yaw = 0.0
 		p.neck = (p.get("neck", Vector3.ZERO) as Vector3) + _head
+		if pose_fn.is_valid():
+			pose_fn.call(self, p)
 		for k: String in feel:
 			p[k] = feel[k]
 		if gaze is Vector2:

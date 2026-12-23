@@ -1,14 +1,14 @@
 // 双人戏的内容（content/duo.yaml）：校验、把画的样子摊成笔画、把「整件事就是一场戏」的折成引擎认的默契事件。
 // tools/build-content.mjs 在事件和主线都读完以后调它。规则见 server/src/duo.ts，玩法见 docs/DUET.md 第七节。
 
-const SCENES = ["note", "hands"]; // 和 server/src/duo.ts 的 duoScene 一样，加一场两边一起加
-const SCENE_KEYS = { note: ["words"], hands: [] };
+const SCENES = ["note", "hands", "bike"]; // 和 server/src/duo.ts 的 duoScene 一样，加一场两边一起加
+const SCENE_KEYS = { note: ["words"], hands: [], bike: [] };
 const EVENT_KEYS = ["id", "stage", "when", "requires", "title", "text", "self"];
 const OUT_KEYS = ["ok", "text", "memory", "bond", "flags"];
 /** 每场的 text 里除了 {a} {b} 还能填什么，和长度按几个字算 */
-const WORDS = { note: { x: 3, y: 3, z: 3, w: 3, t: 3, c: 2 }, hands: { c: 2, o: 2, n: 2 } };
+const WORDS = { note: { x: 3, y: 3, z: 3, w: 3, t: 3, c: 2 }, hands: { c: 2, o: 2, n: 2 }, bike: { n: 2 } };
 /** 每场怎么成的有哪几种（server/src/duo_*.ts 的返回值） */
-const OUTS = { note: ["quick", "wrong", "told", "caught"], hands: ["past", "lamps", "door", "short"] };
+const OUTS = { note: ["quick", "wrong", "told", "caught"], hands: ["past", "lamps", "door", "short"], bike: ["fly", "brake", "push", "dab", "crash"] };
 const W = 1000, H = 640;
 
 const len = (s) => [...String(s ?? "")].length;
@@ -49,9 +49,14 @@ export function buildDuo(raw, events, storyEvents, h) {
   for (const [scene, def] of Object.entries(raw ?? {})) {
     const at = `duo.yaml#${scene}`;
     if (!SCENES.includes(scene)) { errors.push(`${at}: 没有这一场（可用：${SCENES.join(" / ")}）`); continue; }
-    h.checkKeys(at, def, ["event", "story", "outs", ...SCENE_KEYS[scene]]);
+    h.checkKeys(at, def, ["event", "story", "intro", "outs", ...SCENE_KEYS[scene]]);
     if (!def.event === !def.story) errors.push(`${at}: event 和 story 写一个`);
     const one = { outs: {} };
+    if (def.intro) {
+      h.checkKeys(`${at}.intro`, def.intro, ["title", "text"]);
+      if (!def.story || !def.intro.title || !def.intro.text || len(def.intro.text) > 55) errors.push(`${at}.intro: 挂在主线上的才写；title 和 text 都要，text 55 字以内`);
+      one.intro = { title: def.intro.title, text: def.intro.text };
+    }
     for (const how of OUTS[scene]) if (!def.outs?.[how]) errors.push(`${at}.outs: 少了 ${how}`);
     for (const [how, o] of Object.entries(def.outs ?? {})) {
       const oat = `${at}.outs.${how}`;

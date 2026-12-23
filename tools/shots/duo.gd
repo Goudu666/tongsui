@@ -125,6 +125,14 @@ func _run() -> void:
 					main.duo.stage._msg({"ink": e.me.ink, "n": e.me.n, "r": "qing"})
 				elif e.me.has("up"):
 					main.duo.stage._msg({"up": 1, "r": "qing"})
+				elif e.me.has("foot"):  # 「骑车过桥」：踩一脚、身子往哪边歪、喊、捏闸
+					main.duo.stage._stepped(int(e.me.foot))
+				elif e.me.has("lean"):
+					main.duo.stage._mine_lean = float(e.me.lean) / 100.0
+				elif e.me.has("yell"):
+					main.duo.stage.yell.qing = e.me.yell
+				elif e.me.has("brake"):
+					main.duo.stage.brake = e.me.brake
 				elif e.me.has("p") or e.me.has("down"):  # 「头一回牵手」：手指头按着、伸到哪儿、松开
 					var on: bool = e.me.get("down", true)
 					main.duo.stage._down = on

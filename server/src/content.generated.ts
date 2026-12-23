@@ -103122,7 +103122,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "2abed98d0811",
+ "version": "74ca76e57b9b",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -122040,6 +122040,57 @@ var CONTENT: Content = {
      "flags": []
     }
    }
+  },
+  "bike": {
+   "outs": {
+    "fly": {
+     "text": "下桥那段谁也没捏闸。风灌了一嘴，两个人喊的是什么，谁也没听清。",
+     "memory": "没捏闸的下坡",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "brake": {
+     "text": "下桥那段，{b}一路捏着闸，闸皮吱吱地响。后座上的{a}喊了一道快点。",
+     "memory": "吱吱响的闸",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "push": {
+     "text": "上桥那段是{b}跳下来推的。推到桥当中，{a}让出车座，坐到后头去了。",
+     "memory": "推上去的桥",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "dab": {
+     "text": "歪歪扭扭过的桥，{n}回脚点了地。每回都是后座上的先笑。",
+     "memory": "歪歪扭扭的桥",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "crash": {
+     "text": "下桥冲得太快，连人带车躺在桥面上。先看车，车没事，才想起来看膝盖。",
+     "memory": "膝盖上的疤",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    }
+   },
+   "intro": {
+    "title": "骑车过桥",
+    "text": "车就一辆，一个蹬，一个坐后头。桥是拱起来的，先上坡，到了当中换人，再往下滑。"
+   }
   }
  },
  "letters": {
@@ -125959,6 +126010,10 @@ var CONTENT: Content = {
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {
@@ -126176,6 +126231,10 @@ var CONTENT: Content = {
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {
@@ -126422,6 +126481,10 @@ var CONTENT: Content = {
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {

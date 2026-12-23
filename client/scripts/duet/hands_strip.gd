@@ -5,8 +5,8 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const W := 1080.0
-const PIC := Vector2(720, 405)
-const ROAD := 150.0
+const PIC := Vector2(592, 333)
+const ROAD := 138.0
 
 var keep: Dictionary
 var names: Dictionary

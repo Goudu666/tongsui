@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -11,7 +11,7 @@ const C = G("CONTENT"), NAMES = { qing: "小满", mei: "阿蘅" }, me = "qing", 
 const s = G("lifeCreate")(seed, C);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
 const ev = C.events.find((e) => e.duo && e.duo.scene === scene) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
-s.turn = 20;
+s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
 const pe = (s.world.event = { eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] });
 const log = [];
 let t = 0;
@@ -60,6 +60,19 @@ const HANDS = {
       p = Math.min(120, p + 5);
       down = true;
       say({ p: Math.round(p) });
+    };
+  },
+  /** 青：蹬车的左右换着踩、下坡一直喊；坐后座的往回正。--slow 踩得慢，--brake 捏着闸 */
+  bike() {
+    let foot = 0, wait = 0.5, shout = false, braking = false;
+    return () => {
+      const b = pe.duo.bike, rider = (b.phase === "up" ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (b.phase === "swap" || pe.duo.clock < b.rest) return;
+      if (b.phase === "down" && !shout && b.pos > 4) { shout = true; say({ yell: true }); }
+      if (b.phase === "down" && rider && process.argv.includes("--brake") && !braking) { braking = true; say({ brake: true }); }
+      if ((wait -= 0.1) > 0) return;
+      if (rider && b.phase === "up") { say({ foot }); foot = 1 - foot; wait = process.argv.includes("--slow") ? 0.6 : 0.3; }
+      if (!rider) { say({ lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 1.6)) * 100) }); wait = 0.2; }
     };
   },
 };

@@ -6,6 +6,7 @@ const Op := preload("res://scripts/net/protocol.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
 const Hands := preload("res://scripts/duet/duo_hands.gd")
+const Bike := preload("res://scripts/duet/duo_bike.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -177,6 +178,7 @@ func _run() -> void:
 	check(not main.duo.is_open() and not main.modal.visible, "事情没了，台子和弹窗都收")
 
 	await _hands()
+	await _bike()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -246,4 +248,79 @@ func _hands() -> void:
 	await process_frame
 	await process_frame
 	check(not main.duo.is_open() and texts().contains("一路牵到楼门口"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 骑车过桥（挂在主线上：演完接着摆原来那几个选项）----
+func _bike() -> void:
+	var ride := func(more := {}) -> Dictionary:
+		var f := {"scene": "bike", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "up", "rider": "qing",
+			"s": [0, 0, 0, 0], "foot": -1, "off": false, "brake": false, "up": 20, "down": 26, "crash": false, "yell": {"qing": false, "mei": false}}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "s3_bridge", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "bike", "alone": false, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Bike and st.head == "骑车过桥", "摆出来的是「骑车过桥」，开场那张纸写自己的")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(ride.call())
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(net.sent.back()[1] == {"foot": 0} and st.foot == 0, "左脚踩一下")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"foot": 1}, "右脚踩一下")
+	main.duo.on_msg({"s": [250, 120, 40, -30]})
+	for i in 30:
+		st._scene_tick(0.05)
+	check(absf(st.v - 1.2) < 0.05 and absf(st.tilt - 0.4) < 0.05, "车多快、歪多少跟着服务器走")
+	# 坐后座：拖着往一边歪；下来推；坐回去
+	main.duo.on_msg(ride.call({"rider": "mei", "lead": "mei"}))
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	drag(mid - Vector2(st.LEAN_PX, 0))
+	st._scene_tick(0.1)
+	check(last() == {"lean": -100}, "往左歪到底，实际 %s" % str(last()))
+	press(mid, false)
+	st._scene_tick(0.1)
+	check(last() == {"lean": 0}, "松手坐正")
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(last() == {"off": true}, "下来推")
+	main.duo.on_msg({"r": "qing", "off": true})
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"push": 1}, "推一把")
+	# 换人、下坡：捏闸要按着，喊是一嗓子
+	main.duo.on_msg(ride.call({"phase": "swap", "rider": "qing", "lead": "mei"}))
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(net.sent.is_empty(), "换人的时候没有钮")
+	main.duo.on_msg(ride.call({"phase": "down", "rider": "qing", "lead": "mei"}))
+	press(st._btn("left").get_center())
+	check(last() == {"brake": true}, "捏闸")
+	press(st._btn("left").get_center(), false)
+	check(last() == {"brake": false}, "松闸")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"yell": true} and st.yell.qing, "喊")
+	st._t += 2.0
+	st._scene_tick(0.05)
+	check(last() == {"yell": false} and not st.yell.qing, "一嗓子喊完")
+	main.duo.on_msg({"crash": 1})
+	net.sent.clear()
+	press(st._btn("right").get_center())
+	check(net.sent.is_empty(), "躺在桥上就不用按了")
+	press(st._btn("right").get_center(), false)
+	# 演完：翻回那几个选项
+	main.duo.on_msg({"over": "crash"})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and main.modal_card.visible, "台子收了，接着是原来那几个选项")
+	check(not main.modal_card.find_children("*", "Button", true, false).is_empty(), "选项摆出来了")
 	main._close_modal()

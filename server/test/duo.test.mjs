@@ -385,5 +385,89 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   }
 }
 
+// ---------- 骑车过桥（挂在主线上） ----------
+{
+  const SCENES3 = ["s3_bridge", "s3_bridge_apart", "s3_bridge_villa"];
+  for (const id of SCENES3) near(G("lifeFindEvent")(C, id).duo, { scene: "bike", alone: false }, `${id} 前头有一场`);
+  assert.ok(C.duo.bike.intro.title);
+  const begin = (seed = 23, auto = []) => {
+    const s = life(seed), pe = put(s, "s3_bridge");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.bike, pe.duo.lead];
+  };
+  // 左右换着踩就走，同一只脚连踩是踩空；坐后座的踩不了
+  {
+    const [s, , b, a] = begin();
+    near(send(s, a, { foot: 0 }).msgs.map((m) => m.body), [{ r: a, foot: 0 }]);
+    const v = b.v;
+    send(s, a, { foot: 1 });
+    assert.ok(b.v > v);
+    near(send(s, a, { foot: 1 }).msgs[0].body, { r: a, foot: 1, slip: 1 });
+    assert.ok(b.slips === 1 && b.tilt !== 0);
+    near(send(s, other(a), { foot: 0 }).msgs, []);
+    for (const junk of [{ foot: 7 }, { foot: "0" }, { lean: "x" }, { lean: null }, { push: 1 }, { brake: true }, { yell: true }]) { send(s, a, junk); send(s, other(a), junk); }
+    assert.ok(Number.isFinite(b.lean) && !b.brake && !b.yell.qing && !b.yell.mei, "上坡没有闸可捏、还没到喊的时候");
+    near(send(s, other(a), { lean: -500 }).msgs[0].body, { r: other(a), lean: -100 });
+  }
+  // 两个人照着做：骑得过去；后座上不管，就歪、脚点地
+  const go = (seed, { seat = true, brake = false, push = false, yell = false, limit = 150 } = {}) => {
+    const [s, pe, b, a] = begin(seed), z = other(a);
+    let foot = 0, t = 0, over = false;
+    const msgs = [];
+    while (!pe.duo.over && t < limit) {
+      const n = Math.round(t * 10), up = b.phase === "up";
+      if (up && n % 3 === 0) { send(s, a, { foot }); foot = 1 - foot; }
+      if (push && up && !b.off && b.pos > 2) msgs.push(...send(s, z, { off: true }).msgs);
+      if (b.off && n % 4 === 0) send(s, z, { push: 1 });
+      const back = up ? z : a;
+      if (seat && b.phase !== "swap") send(s, back, { lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 2)) * 100) });
+      if (brake && b.phase === "down" && !b.brake) send(s, z, { brake: true });
+      if (yell && b.phase === "down" && !b.yell[a]) send(s, a, { yell: true });
+      msgs.push(...run(s, 0.1).msgs);
+      t += 0.1;
+    }
+    return { s, pe, b, a, z, t, msgs, how: pe.duo.over };
+  };
+  {
+    const fly = go(23, { yell: true });
+    assert.equal(fly.how, "fly");
+    assert.ok(fly.t > 18 && fly.t < 50, `一场 ${fly.t.toFixed(0)} 秒`);
+    assert.ok(fly.msgs.some((m) => m.body.full?.phase === "swap") && fly.msgs.some((m) => m.body.full?.phase === "down"));
+    assert.equal(fly.msgs.filter((m) => m.body.full?.phase === "down")[0].body.full.rider, fly.z, "过了桥当中换人蹬");
+    assert.ok(fly.pe.duo.keep.yell[fly.a] > 3);
+    // 演完接着选原来那几个选项，结算卡上多一句
+    assert.ok(fly.s.world.event, "还没结：下头还有选项");
+    const pick = G("lifeFindEvent")(C, "s3_bridge").options[0].id;
+    for (const r of ["qing", "mei"]) G("worldChoose")(fly.s, C, r, pick);
+    const e = fly.s.log.at(-1);
+    assert.equal(e.duo.out, "fly");
+    assert.ok(e.duo.line && !/[{}]/.test(e.duo.line));
+    assert.ok(fly.s.memories.some((m) => m.title === "没捏闸的下坡"));
+    assert.equal(go(23, { brake: true }).how, "brake");
+    assert.equal(go(23, { push: true }).how, "push");
+    const lazy = go(23, { seat: false });
+    assert.ok(["dab", "crash"].includes(lazy.how) && lazy.msgs.some((m) => m.body.dab || m.body.crash), "后座上的不管，就歪");
+  }
+  // 电脑坐后座、电脑蹬车都到得了对岸；两边都没人在，掷一回
+  for (const seed of [31, 32, 33, 34, 35, 36]) {
+    const [s, pe, b, a] = begin(seed, ["mei"]);
+    let foot = 0, t = 0;
+    for (; t < 120 && !pe.duo.over; t += 0.1) {
+      if (a === "qing" && b.phase === "up" && Math.round(t * 10) % 4 === 0) { send(s, "qing", { foot }); foot = 1 - foot; }
+      if (b.phase !== "swap" && (a === "qing") === (b.phase === "down")) send(s, "qing", { lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 2)) * 100) });
+      run(s, 0.1);
+    }
+    assert.ok(pe.duo.over && t < 70, `种子 ${seed}：${t.toFixed(0)} 秒 ${pe.duo.over}`);
+  }
+  const outs = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const x = life(seed), pe = put(x, "s3_bridge");
+    run(x, 0.3, { online: { qing: false, mei: false } });
+    outs.add(pe.duo.over);
+  }
+  assert.equal(outs.size, 5, [...outs].join());
+}
+
+console.log("✓ 双人戏：骑车过桥（换着踩、踩空、管平衡、下来推、换人、捏闸、喊、摔了、接着选、电脑对门）");
 console.log("✓ 双人戏：头一回牵手（灯照见缩手、蹭一下、牵上、捏一下、楼门口、走过了头、电脑对门）");
 console.log("✓ 双人戏：传纸条（两个人、影子、电脑对门、旧安装包、老师回头、排日子）");

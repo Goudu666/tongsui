@@ -14,6 +14,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Stage := preload("res://scripts/duet/duo_stage.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
 const Hands := preload("res://scripts/duet/duo_hands.gd")
+const Bike := preload("res://scripts/duet/duo_bike.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -31,16 +32,22 @@ func _init(main: Node) -> void:
 func _make(scene: String, ev: Dictionary) -> Stage:
 	var title := str(ev.get("title", ""))
 	var text := str(ev.get("text", ""))
+	var intro: Variant = _dict(_dict(m.content.get("duo")).get(scene)).get("intro")  # 挂在主线上的，开场那张纸另有几句
+	if intro is Dictionary:
+		title = str(intro.title)
+		text = str(intro.text)
 	match scene:
 		"note":
 			return Note.new(m.my_role, m.names, title, text)
 		"hands":
 			return Hands.new(m.my_role, m.names, title, text)
+		"bike":
+			return Bike.new(m.my_role, m.names, title, text)
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike"]
 
 
 func is_open() -> bool:

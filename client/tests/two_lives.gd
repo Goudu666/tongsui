@@ -466,6 +466,9 @@ func _do_duo() -> void:
 	if m.duo.event_id == "u_hands":
 		_do_hands(st)
 		return
+	if st.has_method("_buttons"):
+		_do_bike(st)
+		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
 		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
@@ -501,6 +504,19 @@ func _do_hands(st) -> void:
 		st._down = true
 		st._press(mid)
 		st._drag(mid + Vector2(st.FULL, 0))
+
+
+## 「骑车过桥」：蹬车的左右换着踩（一回踩三脚），后座上的往回正；下坡喊一嗓子
+func _do_bike(st) -> void:
+	if st.phase == "up" and st._mine():
+		for i in 3:
+			st._do("foot0" if st.foot == 1 else "foot1")
+		st._held = ""
+	elif st.phase != "swap" and not st._mine():
+		st._mine_lean = clampf(-st.tilt * 2.0, -1.0, 1.0)
+	elif st.phase == "down" and not st.yell[st.my_role]:
+		st._do("yell")
+		st._held = ""
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

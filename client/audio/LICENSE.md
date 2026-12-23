@@ -2,9 +2,16 @@
 
 旋律、编曲、声景、音效都是《同岁》原创，随仓库同一授权。下面是用到的别人的录音。
 
-## 配乐的乐器：MuseScore_General 音色库（MIT，部分 PD / CC0）
+## 自来水和洗碗：Speech Commands v0.02 的背景声（CC BY 4.0）
 
-`music/*.ogg` 里的钢琴、吉他、大提琴、单簧管、竖笛、口琴、鼓等，是用这个音色库里的录音渲染的
+`amb/{creek_babble,kitchen,bathhouse,dish_a,dish_b,dish_c}.ogg`、`sfx/act_{bath,dish_wash,feast}.ogg` 里用到了
+“Speech Commands: A public dataset for single-word speech recognition”（Pete Warden / Google，2017，v0.02）
+里的 `running_tap.wav` 和 `doing_the_dishes.wav`，许可是 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+改动：截取、滤波、调音量、和合成的声音叠在一起。原料在 `tools/audio/recordings/`。
+
+## 配乐和部分环境声的乐器：MuseScore_General 音色库（MIT，部分 PD / CC0）
+
+`music/*.ogg` 和 `amb/mus_*.ogg` 等里的钢琴、吉他、大提琴、单簧管、竖笛、口琴、鼓等，是用这个音色库里的录音渲染的
 （`tools/audio/tongsui_audio/sampler.py`，从 Ubuntu 软件源的 `musescore-general-soundfont_0.2.1-1_all.deb` 取，校验 sha256）。
 音色库本身不在仓库里。许可全文：
 

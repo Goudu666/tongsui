@@ -1,11 +1,204 @@
 {
- "child_mei": ["flute", "wind instrument"],
- "teen_qing": ["guitar"],
- "teen_mei": ["harmonica", "accordion"],
- "young_qing": ["guitar"],
- "young_mei": ["saxophone", "brass", "trumpet"],
- "middle_qing": ["piano"],
- "middle_mei": ["cello", "bowed string"],
- "old_qing": ["mallet percussion", "vibraphone", "glockenspiel"],
- "old_mei": ["clarinet"]
+ "child_mei": [
+  "flute",
+  "wind instrument"
+ ],
+ "teen_qing": [
+  "guitar"
+ ],
+ "teen_mei": [
+  "harmonica",
+  "accordion"
+ ],
+ "young_qing": [
+  "guitar"
+ ],
+ "young_mei": [
+  "saxophone",
+  "brass",
+  "trumpet"
+ ],
+ "middle_qing": [
+  "piano"
+ ],
+ "middle_mei": [
+  "cello",
+  "bowed string"
+ ],
+ "old_qing": [
+  "mallet percussion",
+  "vibraphone",
+  "glockenspiel"
+ ],
+ "old_mei": [
+  "clarinet"
+ ],
+ "rain_light": [
+  "rain"
+ ],
+ "rain_heavy": [
+  "rain"
+ ],
+ "rain_in": [
+  "rain",
+  "water"
+ ],
+ "river": [
+  "water",
+  "stream",
+  "ocean"
+ ],
+ "lake_lap": [
+  "water",
+  "ocean",
+  "waves"
+ ],
+ "sea_surf": [
+  "ocean",
+  "waves"
+ ],
+ "creek_babble": [
+  "stream",
+  "water"
+ ],
+ "crowd_street": [
+  "speech",
+  "crowd",
+  "chatter"
+ ],
+ "crowd_hall": [
+  "speech",
+  "crowd",
+  "chatter"
+ ],
+ "crowd_hush": [
+  "speech",
+  "crowd"
+ ],
+ "school_din": [
+  "child",
+  "speech"
+ ],
+ "sizzle": [
+  "sizzle",
+  "frying"
+ ],
+ "kitchen": [
+  "dishes",
+  "glass",
+  "clink"
+ ],
+ "bathhouse": [
+  "water",
+  "stream"
+ ],
+ "frogs": [
+  "frog"
+ ],
+ "traffic": [
+  "traffic",
+  "vehicle",
+  "car"
+ ],
+ "bus_run": [
+  "bus",
+  "vehicle",
+  "engine"
+ ],
+ "mus_chip": [
+  "video game",
+  "electronic",
+  "chiptune"
+ ],
+ "mus_disco": [
+  "disco",
+  "dance music",
+  "electronic"
+ ],
+ "mus_choir": [
+  "choir",
+  "opera",
+  "classical"
+ ],
+ "mus_practice": [
+  "piano"
+ ],
+ "mus_opera": [
+  "music"
+ ],
+ "horn_car": [
+  "horn"
+ ],
+ "bell": [
+  "bicycle bell",
+  "bell"
+ ],
+ "train_in": [
+  "train"
+ ],
+ "train_horn": [
+  "train"
+ ],
+ "firecracker": [
+  "firecracker",
+  "fireworks",
+  "gunshot"
+ ],
+ "applause": [
+  "applause",
+  "clapping"
+ ],
+ "phone": [
+  "telephone"
+ ],
+ "thunder": [
+  "thunder"
+ ],
+ "dog_bark": [
+  "dog"
+ ],
+ "gull": [
+  "bird",
+  "gull"
+ ],
+ "bird_park": [
+  "bird"
+ ],
+ "sparrow": [
+  "bird"
+ ],
+ "hawk": [
+  "speech",
+  "shout"
+ ],
+ "act_huqin": [
+  "violin",
+  "bowed string"
+ ],
+ "act_piano": [
+  "piano"
+ ],
+ "act_chat": [
+  "speech"
+ ],
+ "act_tv": [
+  "speech"
+ ],
+ "act_water": [
+  "rain",
+  "water"
+ ],
+ "act_ignition": [
+  "vehicle",
+  "engine",
+  "car"
+ ],
+ "act_dish_wash": [
+  "dishes",
+  "cutlery"
+ ],
+ "act_feast": [
+  "dishes",
+  "clink"
+ ]
 }

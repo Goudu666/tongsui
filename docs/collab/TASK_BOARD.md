@@ -103,14 +103,14 @@
 | 任务 ID | 任务名称 | 负责 | 精确文件范围 | 依赖 | 状态 | 备注 |
 | --- | --- | :---: | --- | --- | :---: | --- |
 | `T-AUD-01` | 电影级 OST 编曲与 DSP 质感提升（保持 D 宫五声主题与青拨梅吟结构） | `[AG]` | `tools/audio/tongsui_audio/{music,inst,dsp}.py` | 无 | `DONE` | 已随 PR **`#127`** 合入 `main`（`14c388b`）；待有 `numpy`/`scipy`/`ffmpeg` 环境重烘 `client/audio/music/*.ogg` 并跑 `analyze.py` |
-| `T-AUD-02` | Wave 1 新增 3 图空间声景补齐（`park`, `seaside`, `village`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-08..10` | `TODO` | 3 张场景已合入（`#127`）；湖水/写水字、海浪/鸥鸣、玉米地蝉鸣与夏夜蛙虫 |
-| `T-AUD-03` | Wave 2 新增 4 图空间声景补齐（`newhome`, `hospital`, `away`, `rental`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-11..14` | `TODO` | 电梯/空调、开水房/大厅回声、异乡夜市/车站、公用灶台 |
+| `T-AUD-02` | Wave 1 新增 3 图空间声景补齐（`park`, `seaside`, `village`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-08..10` | `DONE` | 3 张场景已合入（`#127`）；湖水/写水字、海浪/鸥鸣、玉米地蝉鸣与夏夜蛙虫。随 `T-AUD-08` 一起做了 |
+| `T-AUD-03` | Wave 2 新增 4 图空间声景补齐（`newhome`, `hospital`, `away`, `rental`） | `[AG]` | `tools/audio/tongsui_audio/amb.py`, `client/audio/{amb,soundscape.json}` | `T-SCN-11..14` | `DONE` | 电梯/空调、开水房/大厅回声、异乡夜市/车站、公用灶台。随 `T-AUD-08` 一起做了 |
 | `T-AUD-04` | Wave 2 新玩法 SFX 合成（挥手呼唤、拉钩约定、`did.j`「TA 来了」） | `[AG]` | `tools/audio/tongsui_audio/sfx.py`, `client/audio/sfx/**`, `client/scripts/audio/audio_director.gd` | Spec 1/2/5 | `TODO` | 遵守纸/木头/印泥材料语言，无廉价电子音 |
 | `T-AUD-05` | 配合 `#124` 结局长卷一生回放的音频过渡打磨 | `[AG]` / `[CLAUDE]` | `client/scripts/audio/**` | `#124` | `TODO` | 前置 `#124` 已合入，可随时认领评审混音曲线 |
 | `T-AUD-06` | 真人戴耳机试听与分轨响度精调 | `[HUMAN]` + `[AG]` | `client/scripts/audio/mix_table.gd`, `client/audio/soundscape.json`, `docs/AUDIO.md §9` | `T-AUD-01..04` | `TODO` | 弥补程序合成无耳缺陷，Wave 3 发行前必做 |
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
-| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DOING` | 紧接着上一条 |
-| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DOING` | 只读 `motion3d.gd` 的步态相位，不改它 |
+| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
 
 ---
 

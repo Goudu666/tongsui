@@ -457,6 +457,7 @@ func _assemble_human(m: Dictionary) -> void:
 		_fit.chest *= k
 	_hip_y = _spec.hip_y
 	var big: float = HEAD_BIG.get(stage, 1.0) if _fit.flat else 1.0
+	_spec.big = big
 	_spec.hr *= big
 	_spec.head_c = (_spec.head_c as Array).map(func(x: float) -> float: return x * big)
 	var rig := Rig.straighten(m.bones, meta.joints)

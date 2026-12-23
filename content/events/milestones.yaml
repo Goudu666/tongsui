@@ -732,7 +732,7 @@
       effects: { self: { mood: 3 }, flags: [single_life] }
   resonance:
     us:
-      text: 一个说「要不就咱俩」，另一个说「我也这么想」。两家的妈在门口听着，谁也没出声。
+      text: 两家的妈在门口听着，谁也没出声。过了一会儿，厨房里多磕了两个鸡蛋。
       memory: 就咱俩
       bond: { sync: 3, close: 2 }
       flags: [p_lovers, p_married]

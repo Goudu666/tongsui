@@ -299,7 +299,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
     if (ch.error) sendError(dispatcher, sender, ch.error);
     if (ch.entry) {
-      broadcastLog(dispatcher, [ch.entry]);
+      broadcastLog(dispatcher, dramaEntries(life, CONTENT, [ch.entry]));
     }
   } else if (op === OP.PASS) {
     var pe1 = worldPass(life, CONTENT, role);
@@ -341,7 +341,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.error) sendError(dispatcher, sender, td.error);
     for (var bi = 0; bi < td.beats.length; bi++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, td.beats[bi]);
     if (td.entry) {
-      broadcastLog(dispatcher, [td.entry]);
+      broadcastLog(dispatcher, dramaEntries(life, CONTENT, [td.entry]));
     }
   } else if (op === OP.AGAIN) {
     if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
@@ -409,7 +409,7 @@ function roomHold(state: LifelineMatch, life: LifeState, dispatcher: nkruntime.M
   state.hold = null;
   for (var k = 0; k < h.roles.length; k++) {
     var sc = worldChoose(life, CONTENT, h.roles[k], lifeShadowChoose(life, CONTENT, h.roles[k], pe.eventId), true);
-    if (sc.entry) broadcastLog(dispatcher, [sc.entry]);
+    if (sc.entry) broadcastLog(dispatcher, dramaEntries(life, CONTENT, [sc.entry]));
   }
 }
 
@@ -494,9 +494,9 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         }
       }
       var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), roomUnhurried(state));
-      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT) });
+      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
-      broadcastLog(dispatcher, t.entries);
+      broadcastLog(dispatcher, dramaEntries(life, CONTENT, t.entries));
       if (t.dayEnded) {
         save(nk, logger, state, tick);
         for (var pr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, pr as Role), [state.presences[pr as Role]!]);

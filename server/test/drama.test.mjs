@@ -1,0 +1,235 @@
+// 重场戏（docs/DRAMA.md）：弹卡之前、选完以后一句一句演的话，和先走的那个人的最后一个傍晚、剩下的人的第一个早上。
+// 钉住：关掉它一辈子逐字节不变 / 从前选了什么、老了照着说 / 自己写过字的不念兜底的信 / 每一句都有人说得出来、长短合适 /
+// 傍晚和早上什么时候来、来的是哪一件、只来一回 / 不进随机池 / 长卷和存档里不留话 / 房间里两个人各收各的。
+import assert from "node:assert/strict";
+import { G, C, NAMES, J, fakeNakama, room } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"];
+const OP = G("OP");
+const D = C.drama;
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+const other = (r) => (r === "qing" ? "mei" : "qing");
+
+function lifeAt(age, seed = 11) {
+  const s = G("lifeCreate")(seed, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  return s;
+}
+/** 往长卷里添一条从前的事 */
+function did(s, id, qing, mei, turn = 1) {
+  const e = { turn, age: 3, label: "", kind: "mirror", events: { qing: qing ? id : null, mei: mei ? id : null }, choices: { qing, mei }, shadow: [], text: "" };
+  s.log.push(e);
+  return e;
+}
+const after = (s, id, qing, mei) => { const e = did(s, id, qing, mei, s.turn); const v = G("dramaAfter")(s, C, e) || {}; s.log.pop(); return J(Object.fromEntries(Object.entries(v).map(([r, l]) => [r, l.map((x) => x.t)]))); };
+const before = (s, id, roles = ROLES) => { const v = G("dramaBefore")(s, C, { eventId: id, kind: "mirror", roles, choices: {}, shadow: [] }) || {}; return Object.fromEntries(Object.entries(v).map(([r, l]) => [r, l.map((x) => x.t)])); };
+const has = (lines, bit) => (lines || []).some((t) => t.includes(bit));
+
+/** 影子过一辈子，返回末了的局面；hook 看每一步 */
+function live(seed, met, content = C, hook = () => {}) {
+  const s = G("lifeCreate")(seed, content, undefined, undefined, met);
+  for (const r of ROLES) G("lifeConfirm")(s, content, r, NAMES);
+  let guard = 0;
+  while (s.phase !== "ended" && guard++ < 1e6) {
+    const r = G("worldAdvance")(s, content, 0.1, { qing: false, mei: false });
+    hook(s, r);
+    if (r.started) for (const role of r.started.roles) if (s.world.event) G("worldChoose")(s, content, role, G("lifeShadowChoose")(s, content, role, r.started.eventId), true);
+  }
+  return s;
+}
+
+// ---------- 1. 只管话，不管规矩：把话全拿掉，一辈子逐字节不变；长卷里不留 ----------
+{
+  const mute = { ...C, drama: { recall: {}, list: {} } };
+  const a = live(7919, false, C, (s, r) => { G("dramaEntries")(s, C, r.entries); if (r.started) G("dramaBefore")(s, C, r.started); });
+  const b = live(7919, false, mute);
+  assert.equal(JSON.stringify(a), JSON.stringify(b), "演不演，一辈子一模一样");
+  assert.ok(!JSON.stringify(a.log).includes('"drama"'), "长卷里不留话");
+  console.log("✓ 重场戏：只管话，不动一辈子的走法");
+}
+
+// ---------- 2. 三岁做的那件，八岁写进信里，六十五岁念出来，八十岁包在手绢里 ----------
+{
+  const s = lifeAt(65);
+  did(s, "s1_door", "candy", "knock");
+  did(s, "s2_capsule", "letter", "letter");
+  let v = after(s, "s7_dig", "open", "open");
+  assert.ok(has(v.mei, "三岁给你的那块糖是最后一块"), "阿蘅看见小满的信：那块糖");
+  assert.ok(has(v.qing, "往后我还敲三下，你听见了，就回我三下"), "小满看见阿蘅的信：敲三下");
+  assert.ok(has(v.qing, "你在铁皮盖上敲了三下。"), "听见了，就回三下");
+  assert.ok(has(v.mei, "你说：「我早知道是最后一块。你那天嘴里是空的。」"), "阿蘅早就知道");
+  const raw = G("dramaAfter")(s, C, { ...did(s, "s7_dig", "open", "open", s.turn) });
+  s.log.pop();
+  assert.equal(raw.mei.find((l) => l.t.includes("那块糖")).v, "qing", "信是谁写的，用谁的颜色");
+  assert.ok(raw.qing.some((l) => l.c === "knock"), "敲三下真的响");
+  assert.deepEqual(after(s, "s7_dig", "rebury", "rebury").qing, ["「老了再挖。」", "「都这么老了。」"], "都说埋回去，就不念信");
+  assert.ok(has(after(s, "s7_dig", "rebury", "open").qing, "你想埋回去。"), "一个要埋、一个撬开了");
+
+  // 两个真人小时候自己写了字：兜底的信不念，让给他自己写的那一张
+  s.persons.qing.flags.push("p_sl_box");
+  v = after(s, "s7_dig", "open", "open");
+  assert.ok(!has(v.mei, "那块糖"), "小满自己写过，兜底的那封不念");
+  assert.ok(has(v.qing, "三岁那回是我敲的"), "阿蘅没写，她那封照念");
+  s.persons.qing.flags.pop();
+
+  // 没埋过盒子的（中途才认识的老存档）：翻不出来的句子整句不说，不留空
+  const t = lifeAt(65);
+  for (const l of Object.values(after(t, "s7_dig", "open", "open")).flat()) assert.ok(!/[{}]|undefined|null/.test(l) && !l.includes("：。"), `没有空洞：${l}`);
+
+  const m = lifeAt(80);
+  did(m, "s1_door", "candy", "knock");
+  did(m, "s3_note", "keep", "read");
+  m.persons.qing.alive = false;
+  const e = { turn: m.turn, age: 80, label: "", kind: "solo", events: { qing: null, mei: "ls_morning" }, choices: { qing: null, mei: "open" }, shadow: [], text: "" };
+  const w = G("dramaAfter")(m, C, e);
+  assert.ok(w.mei.some((l) => l.t.includes("绿漆掉了大半")), "手绢里是阿蘅自己三岁敲过的那扇门");
+  assert.ok(w.mei.some((l) => l.t.includes("一直没拆")), "小满一直没拆那张纸条");
+  assert.deepEqual(J(w.qing.map((l) => l.t)), [`${NAMES.mei}把那个手绢包打开了。看了很久。`], "走了的那个在旁边看见");
+  const dead = G("dramaAfter")(m, C, { turn: m.turn, age: 80, label: "", kind: "death", gone: "qing", events: { qing: null, mei: null }, choices: { qing: null, mei: null }, shadow: [], text: "" });
+  assert.deepEqual(J(dead.qing), J(dead.mei), "讣告上那一句，两个人看的一样");
+  assert.ok(dead.mei[0].t.startsWith("三岁那年，从门缝底下推过去一块糖"), dead.mei[0].t);
+  console.log("✓ 重场戏：小时候埋下的，老了照着念");
+}
+
+// ---------- 3. 内容里的每一句：两个人把每种选法都走一遍，都说得出来，没有空洞，长短合适 ----------
+{
+  const said = new Set();
+  const mark = (view) => { for (const l of Object.values(view || {}).flat()) { said.add(l.t); assert.ok([...l.t].length <= (l.v ? 56 : 44), `太长：${l.t}`); assert.ok(!/[{}]|undefined|null/.test(l.t), l.t); } };
+  const opts = (id) => (G("lifeFindEvent")(C, id) || { options: [] }).options.map((o) => o.id);
+  // 从前的事：同一件里挑两样（两个人各一样），i 往前走，几件事的搭配错开着轮
+  const past = (name) => D.recall[name].from.flatMap((id) => opts(id).map((o, k, l) => [id, o, l[(k + 1) % l.length]]));
+  const PAST = [past("told"), past("note"), past("note_dim"), past("eve"), past("stay")];
+  const boxes = past("box_in");
+  const quiet = [];
+  for (const id of Object.keys(D.list)) {
+    const ev = id === "death" ? null : G("lifeFindEvent")(C, id);
+    let lines = 0;
+    for (let i = 0; i < 60; i++) {
+      const s = lifeAt(70, 5);
+      for (const l of PAST) did(s, ...l[i % l.length]);
+      did(s, ...(i % 3 ? [boxes[0][0], "letter", "letter"] : boxes[(i / 3) % boxes.length]));
+      s.persons.qing.flags.push("p_promise");
+      if (id === "death") { mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "death", gone: i % 2 ? "qing" : "mei", events: {}, choices: {} })); lines++; continue; }
+      const roles = ev.kind === "solo" ? ["qing"] : ROLES;
+      if (ev.kind === "solo") s.persons.mei.alive = false;
+      const pre = G("dramaBefore")(s, C, { eventId: id, kind: ev.kind, roles, choices: {}, shadow: [] });
+      mark(pre);
+      lines += pre ? 1 : 0;
+      for (const p of opts(id)) for (const q of ev.kind === "solo" ? [null] : opts(id)) {
+        const view = G("dramaAfter")(s, C, { turn: s.turn, kind: ev.kind, events: { qing: id, mei: q ? id : null }, choices: { qing: p, mei: q } });
+        mark(view);
+        lines += view ? 1 : 0;
+      }
+    }
+    if (!lines) quiet.push(id);
+  }
+  assert.deepEqual(quiet, [], "每件重场戏都有话说");
+  // recall 里的每一句也都有人说得出来（_ 是没经过那件事的兜底，另说）
+  const all = [...said].join("\n");
+  const never = Object.entries(D.recall).flatMap(([name, rc]) => Object.entries(rc.as).filter(([k, t]) => k !== "_" && t.length > 2 && !all.includes(t.split(/\{[^}]*\}/).sort((a, b) => b.length - a.length)[0])).map(([k]) => `${name}.${k}`));
+  assert.deepEqual(never, [], "没有写了却翻不出来的话");
+  console.log(`✓ 重场戏：${Object.keys(D.list).length} 件，拼出来 ${said.size} 句不一样的`);
+}
+
+// ---------- 4. 最后一个傍晚、第一个早上：什么时候来，来的是哪一件 ----------
+{
+  const FIXED = C.events.filter((e) => e.fixed);
+  assert.ok(FIXED.length >= 6);
+  for (const e of FIXED) assert.equal(G("lifeEligible")(e, G("lifeTimeAt")(turnAtAge(80)), ["p_married", "p_estranged"], {}), false, `${e.id} 不进随机池`);
+  assert.equal(G("lifeEligible")({ ...FIXED.find((e) => e.id === "ls_evening"), fixed: false }, G("lifeTimeAt")(turnAtAge(80)), [], {}), true, "拦住它的正是 fixed 这一条");
+
+  const morning = (flags, known = true) => {
+    const s = lifeAt(80);
+    for (const r of ROLES) { s.persons[r].flags = s.persons[r].flags.filter((f) => f !== "p_married").concat(flags); }
+    if (!known) { s.abode = { qing: "villa", mei: "yard" }; for (const r of ROLES) s.persons[r].flags = s.persons[r].flags.filter((f) => f !== "p_known"); }
+    s.persons.mei.alive = false;
+    s.world.actors.mei = null;
+    s.log.push({ turn: s.turn, age: 80, label: "", kind: "death", gone: "mei", events: { qing: null, mei: null }, choices: { qing: null, mei: null }, shadow: [], text: "" });
+    const out = { entries: [], started: null };
+    return [s, G("lastBegin")(s, C, out), out];
+  };
+  for (const [flags, id] of [[["p_married"], "ls_morning_wed"], [["p_estranged"], "ls_morning_shut"], [["p_estranged", "p_reunited"], "ls_morning"], [[], "ls_morning"]]) {
+    const [s, ok, out] = morning(flags);
+    assert.ok(ok && out.started.eventId === id, `${flags.join("+") || "平常"} 的早上是 ${id}，不是 ${out.started && out.started.eventId}`);
+    assert.deepEqual(J(out.started.roles), ["qing"]);
+    G("worldChoose")(s, C, "qing", "open", false);
+    assert.equal(s.world.event, null);
+    assert.equal(G("lastBegin")(s, C, { entries: [], started: null }), false, "只有这一个早上");
+  }
+  assert.equal(morning([], false)[1], false, "一辈子没碰上过的，没人递手绢包");
+
+  // 傍晚：身子过不到下一个日子的那天才来；到了傍晚才来
+  const evening = (slot, limit, flags = []) => {
+    const s = lifeAt(80);
+    for (const r of ROLES) { s.persons[r].flags = s.persons[r].flags.filter((f) => f !== "p_married").concat(flags); s.persons[r].stats.body = limit ? 0.5 : 10; s.persons[r].needs = { hunger: 90, energy: 90, mood: 90, clean: 90 }; }
+    const tight = ROLES.some((r) => G("growthLimit")(s, C, r) <= G("lifeAgeAt")(s.turn + 1));
+    s.world.slot = slot;
+    s.world.minute = G("SLOTS")[slot][0];
+    const out = { entries: [], started: null };
+    return [tight, G("lastBegin")(s, C, out), out.started && out.started.eventId];
+  };
+  assert.deepEqual(evening(1, true).slice(1), [false, null], "还没到傍晚");
+  for (const [flags, id] of [[["p_married"], "ls_evening_wed"], [["p_estranged"], "ls_evening_shut"], [[], "ls_evening"]]) {
+    const [tight, ok, got] = evening(3, true, flags);
+    assert.ok(tight && ok && got === id, `${flags} → ${got}`);
+  }
+  const well = evening(3, false);
+  assert.equal(well[1], well[0], "身子还行的，不来");
+
+  // 一辈子一辈子地过：先走的那个走了，第二天一早必有这一件；傍晚说的那句，早上用得着
+  let mornings = 0, evenings = 0, quoted = 0, deaths = 0;
+  for (let i = 1; i <= 6; i++) {
+    let dead = 0;
+    live(i * 7919, i % 2 === 0, C, (s, r) => {
+      if (r.entries.some((e) => e.kind === "death") && G("worldAliveRoles")(s).length === 1) { deaths++; dead = s.turn; }
+      if (!r.started) return;
+      const id = r.started.eventId;
+      if (id.startsWith("ls_evening")) evenings++;
+      if (!id.startsWith("ls_morning")) return;
+      mornings++;
+      assert.equal(s.turn, dead, "就在第二天一早");
+      const me = r.started.roles[0];
+      const v = G("dramaBefore")(s, C, r.started);
+      const last = s.log.filter((e) => String(e.events[me]).startsWith("ls_evening")).pop();
+      const eve = last && D.recall.eve.as[last.choices[other(me)]];
+      if (eve && v[me].some((l) => l.t.includes(eve.split("{me}").sort((x, y) => y.length - x.length)[0]))) quoted++;
+    });
+  }
+  assert.ok(mornings >= deaths - 1 && mornings > 0, `走了 ${deaths} 个，早上 ${mornings} 回`);
+  assert.ok(evenings > 0 && quoted > 0, `傍晚 ${evenings} 回，早上翻出来 ${quoted} 回`);
+  console.log(`✓ 重场戏：六世里先走的 ${deaths} 个，第二天的早上 ${mornings} 回，头天傍晚 ${evenings} 回，早上翻得出来的 ${quoted} 回`);
+}
+
+// ---------- 5. 房间：EVENT 和 LOG 各带各的，存档里没有 ----------
+{
+  const env = fakeNakama();
+  const qa = { userId: "u-qing", sessionId: "s-qing" }, ma = { userId: "u-mei", sessionId: "s-mei" };
+  const made = env.rpc("rpcLifelineCreate", qa.userId, { name: "小满" });
+  env.rpc("rpcLifelineJoin", ma.userId, { code: made.code, name: "阿蘅" });
+  const R = room(env.nk, env.rpc("rpcLifelineOpen", qa.userId, { lifelineId: made.lifelineId }).matchId);
+  R.join([qa, ma]);
+  R.loop([R.msg(qa, OP.ROLL, { confirm: true }), R.msg(ma, OP.ROLL, { confirm: true })]);
+  // 八十岁、身子不行了的那天傍晚
+  const s = R.life();
+  s.turn = turnAtAge(80);
+  G("worldStartDay")(s, C);
+  for (const r of ROLES) { s.persons[r].stats.body = 0.5; s.persons[r].needs = { hunger: 90, energy: 90, mood: 90, clean: 90 }; s.persons[r].flags.push("p_married", "p_known"); }
+  s.world.slot = 3;
+  s.world.minute = G("SLOTS")[3][0];
+  s.world.event = null;
+  R.sent.length = 0;
+  R.loop();
+  const ev = (R.sent.find((m) => m.op === OP.EVENT) || {}).data;
+  assert.equal(ev && ev.event.eventId, "ls_evening_wed", "房间里傍晚也会来");
+  assert.ok(ev.drama && ev.drama.qing.length && ev.drama.mei.length, "EVENT 带着选之前的几句，两个人各一份");
+  R.sent.length = 0;
+  R.loop([R.msg(qa, OP.CHOOSE, { optionId: "kettle" }), R.msg(ma, OP.CHOOSE, { optionId: "radio" })]);
+  const log = R.sent.filter((m) => m.op === OP.LOG).flatMap((m) => m.data.entries).find((e) => e.kind === "mirror");
+  assert.ok(log && log.drama, "LOG 带着选完的几句");
+  assert.deepEqual(log.drama.qing.map((l) => l.t), ["你把暖壶灌满了，塞子按了两回。", "阿蘅开着收音机，坐在那儿打盹。"]);
+  assert.deepEqual(log.drama.mei.map((l) => l.t), ["你把收音机拧小了一点。", "小满把明早的暖壶灌上了。"]);
+  assert.ok(!JSON.stringify(R.life()).includes('"drama"'), "存档里没有");
+  console.log("✓ 重场戏：房间里两个人各收各的，存档里不留");
+}

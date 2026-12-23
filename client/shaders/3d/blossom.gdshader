@@ -47,7 +47,7 @@ vec2 flower(vec2 q, float turn) {
 }
 
 void fragment() {
-	float rnd = COLOR.r;
+	float rnd = floor(COLOR.r * 255.0 + 0.5) / 255.0;   // 取整：插值差一丝，散列就一个像素一个样
 	vec2 hit = vec2(0.0);
 	float each = 0.5;
 	if (card > 0.5) {

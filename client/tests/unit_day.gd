@@ -10,6 +10,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const ActionText := preload("res://scripts/ui/action_text.gd")
+const ActionDock := preload("res://scripts/action_dock.gd")
 const EventCards := preload("res://scripts/ui/event_cards.gd")
 const InfoCards := preload("res://scripts/ui/info_cards.gd")
 
@@ -44,6 +45,14 @@ func _cost() -> void:
 	_check(r.has("心情好"), "不长属性的写心情：%s" % str(r))
 	var work := {"id": "work", "minutes": 120, "money": 2, "needs": {"energy": -12}, "stats": {"body": 0.15, "mind": 0.1}}
 	_check(ActionText.act_cost(work, 240.0).has("挣 2 块"), "挣钱的写挣多少")
+	# 上班那天的三种过法（服务器 shift.ts 发来的 ways）：牌子排在最前头，代价写在按钮上；老服务器只写几点
+	_check(ActionText.duty_cost({"until": 720, "money": 9.1, "energy": -8.4}) == ["到 12:00", "挣 9 块", "精力 -8"], "半天假写几点、挣多少、多累")
+	_check(ActionText.duty_cost({"until": 1110}) == ["到 18:30"], "老服务器不发钱和累，只写几点")
+	_check(ActionDock.head_off({}) and ActionDock.head_off({"id": "chess", "_late": true}) and not ActionDock.head_off({"id": "duty", "duty": true}), "头一件是上班，大按钮就写上班")
+	var plain_menu := [{"id": "duty", "duty": true}, {"id": "tutor", "_late": true}, {"id": "eat_out"}]
+	_check(ActionDock.menu_picks(plain_menu).map(func(a): return a.id) == ["tutor", "eat_out"], "上学那天牌子照旧，上学不摆")
+	var ways := [{"id": "duty", "duty": true}, {"id": "duty:push", "duty": true, "menu": true}, {"id": "duty:half", "duty": true, "menu": true}, {"id": "tutor", "_late": true}, {"id": "eat_out"}]
+	_check(ActionDock.menu_picks(ways).map(func(a): return a.id) == ["duty", "duty:push", "duty:half", "eat_out"], "上班那天三种过法排在前头，不在钟点上的让开")
 	_check(ActionText.duration_text(60) == "一个钟头" and ActionText.duration_text(120) == "两个钟头" and ActionText.duration_text(45) == "45 分钟", "时长的说法")
 	# 那行小字摆不下：不截尾巴（尾巴上是「和 TA 搭伴」「冲关口」），先拿掉精力，再拿掉心情好、要多久
 	var f := P.font()

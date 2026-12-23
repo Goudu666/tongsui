@@ -45,6 +45,8 @@ interface PalState {
   invited?: { turn: number; n: number; wish: number; act: string };
   /** 这一段已经改过一回主意 / 看过你在做什么并且决定不跟（一段只掂量一回） */
   swapKey?: string;
+  /** 你请了半天假，跟不跟着请掂量过了（哪一天） */
+  halfDay?: number;
   /** 这一段你来了、已经招呼过 */
   metKey?: string;
   /** 这一段你先到了地方等 TA，TA 已经放下手上的事往那儿走了 */
@@ -102,6 +104,9 @@ interface PalOp { op: number; body: any }
 var PAL_YIELDS: { [why: string]: "own" | "wish" | "invite" } = { grow: "own", fun: "own", variety: "own", wish: "wish", invite: "invite" };
 /** 还在路上（没定）时看见你：自己随便找的事七成让给你（2026-11 定的数，solo.test 第 7 节守着「多半过来」） */
 var PAL_YIELD_WALKING = 0.7;
+/** 你请了半天假：亲近到这么多，TA 才会跟着请；会跟的可能 */
+var PAL_HALF_CLOSE = 45;
+var PAL_HALF_CHANCE = 0.7;
 /** 还没定就拐过来找你，三回里说一回「等等我」（回回说就贫了）；定了又撤回来找你的那一回一定说 */
 var PAL_JOIN_SAYS = 0.35;
 /** 两个人的事，TA 先到了地方等你几秒（现实时间）。够从家里走过两张图；你这一段已经定了别的事就不等 */
@@ -138,6 +143,19 @@ function palSay(pal: PalState, s: LifeState, c: Content, kind: string, act?: { i
 /** 这一跳 TA 正说着的那一句（room_view.ts 的 worldView 带给客户端）；自动驾驶的座位、没开过口的没有 */
 function palSayView(pal: PalState | null | undefined): PalSay | null {
   return pal && !pal.hands && pal.say ? pal.say : null;
+}
+
+/**
+ * 你请了半天假，TA 正上着班：走得近的，多半也跟着请（一天只掂量一回）。
+ * 不走撤回重来那条路：两个人都定了，这一段已经在过了，撤不了；直接把 TA 的下班钟点改到中午（shift.ts）
+ */
+function palHalfDay(pal: PalState, s: LifeState, c: Content): void {
+  var w = s.world!, role = pal.role, a = w.actors[role];
+  if (!w.shift || w.shift[lifeOther(role)] !== "half" || pal.halfDay === s.turn || !a || a.action !== "duty") return;
+  pal.halfDay = s.turn;
+  var close = (s.bond && s.bond.close) || 0;
+  if (close < PAL_HALF_CLOSE || Math.random() >= PAL_HALF_CHANCE) return;
+  if (shiftLeaveEarly(s, c, role)) palSay(pal, s, c, "half", null);
 }
 
 function palUserId(lifelineId: string): string {
@@ -725,6 +743,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   }
   if (!pal.hands) palVow(pal, s, c, TICK, send); // 拉钩：走着、做着事都不耽误伸手
   if (!pal.hands) palHabit(pal, s, c, TICK, send); // 过了坎，自己挑个习惯
+  if (!pal.hands) palHalfDay(pal, s, c);
   if (w.playing) return out;
 
   var slotKey = s.turn + ":" + w.slot;

@@ -444,6 +444,25 @@ interface Track {
   restDuty?: Duty | null;
 }
 
+/** 上班日的一种过法（content/shifts.yaml，shift.ts） */
+interface ShiftRule {
+  /** 工钱、长进乘多少；half 不写，按钟头折 */
+  wage?: number;
+  stats?: number;
+  needs: Partial<Needs>;
+  /** 攒够 after 回打的标记 */
+  flag: string;
+  after: number;
+}
+
+interface ShiftRules {
+  ages: [number, number];
+  until: number;
+  push: ShiftRule;
+  half: ShiftRule;
+  jobs: { [group: string]: { push: string; half: string } };
+}
+
 interface Content {
   /** 内容指纹（tools/build-content.mjs 算的）。客户端拿它判断要不要从服务器下载新内容 */
   version: string;
@@ -452,6 +471,8 @@ interface Content {
   talents: Talent[];
   map: GameMap;
   tracks: Track[];
+  /** 上班日自己拿主意（shift.ts）。可选：老内容没有，那就天天照常 */
+  shifts?: ShiftRules;
   endings: Endings;
   rules: Rules;
   checks: Check[];
@@ -492,6 +513,8 @@ interface Person {
   dayStart?: Stats;
   /** 今天早上兜里多少钱：收工那一页拿它算「这一年攒下多少」（sim.ts → lifeEndDay）。老存档没有，那一天就不提钱 */
   dayMoney?: number;
+  /** 多干一阵、少干半天各有几回（shift.ts）。可选：没选过的、旧存档没有 */
+  shifts?: { push: number; half: number };
   /** 一辈子最高到过的属性（每天收工时更新；老存档没有，结局页就从日志里每天的 gains 加回去） */
   peak?: Stats;
 }
@@ -627,6 +650,8 @@ interface WorldState {
   trip?: { [R in Role]?: string };
   /** 有人从另一片回来一趟（主线在这边）：这一天挡不住亲近淡下去（growth.ts）。可选：旧存档没有 */
   back?: boolean;
+  /** 今天这个班怎么上（shift.ts）：多干一阵 / 干到中午。照常的没有。可选：旧存档没有，新的一天清掉 */
+  shift?: { [R in Role]?: "push" | "half" };
   /** 今天的日程去过了没有 */
   dutyDone: { [R in Role]?: boolean };
   actors: { [R in Role]: Actor | null };

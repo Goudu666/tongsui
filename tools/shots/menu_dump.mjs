@@ -56,5 +56,9 @@ scene("kidjob", 16, 3, "alley_rope", "alley_rope", null, (s) => { const p = s.pe
 // 「本事」那一页：二十四岁，学到手三样、会计班上了一回，手头 40 块
 scene("skills", 24, 4, "uni_night", "uni_night", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.flags.push("sk_swim", "sk_brush", "sk_cook"); p.learn = { ledger: 1 }; p.money = 40; });
 scene("drive", 24, 3, "drive_yard", "drive_yard", null, (s) => { const p = s.persons.qing; p.flags = p.flags.filter((f) => !f.startsWith("sk_")); p.money = 40; });
+// 上班日怎么上（docs/CAREER.md 第八节）：办公室的三种过法；早点铺的菜单最长，看一排摆不摆得下
+const job = (flag) => (s) => { s.world.rest = false; s.world.off = {}; s.world.dutyDone = {}; for (const r of ["qing", "mei"]) { const p = s.persons[r]; p.flags = p.flags.filter((f) => !f.startsWith("job_")); p.flags.push(flag); for (const k of ["body", "mind", "charm"]) p.stats[k] = Math.min(p.stats[k], 5.6); } };
+scene("office", 24, 1, "office_desk", "office_desk", null, job("job_desk"));
+scene("stall", 24, 0, "breakfast_stall", "breakfast_stall", null, job("job_trade"));
 writeFileSync(out, JSON.stringify(frames));
 console.log("✓", out, Object.keys(frames).join(" "));

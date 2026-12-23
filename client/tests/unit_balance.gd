@@ -58,6 +58,7 @@ func _initialize() -> void:
 			var f := Figure.new()
 			root.add_child(f)
 			f.build(role, st)
+			f._seed = 2.0  # 呼吸、晃动的起点平时取自实例号：别处多建一个对象就换一个，阿蘅青年在 63.5 到 65.7 毫米之间跟着变（十个起点平均 64.4），量之前先钉住
 			var worst_x := -INF
 			var worst_z := -INF
 			var share := 0.0

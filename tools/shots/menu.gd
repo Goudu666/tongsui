@@ -67,9 +67,9 @@ func _run() -> void:
 		main.guide._hide_tip()
 	await _wait(0.6)
 	await _snap("m_%s" % name)
-	# 点一下菜单上的第一块（换一件），大按钮跟着换
+	# 点一下菜单上的最后一块（换一件），大按钮跟着换
 	if main.menu_box.get_child_count() > 0:
-		main.menu_box.get_child(0).emit_signal("pressed")
+		main.menu_box.get_child(-1).emit_signal("pressed")
 	await _wait(0.6)
 	await _snap("m_%s_pick" % name)
 	# 菜单里的「本事」那一页（main.info.show_skills）

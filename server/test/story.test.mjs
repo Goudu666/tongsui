@@ -298,8 +298,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const NO_MONEY = ["home_own", "rich_saved"];
   // 本事（sk_，docs/SKILLS.md）也一样：要在地图上点开菜单去上课才学得到手，这里不走地图。学不学得到手由 skill.test 兜着
   // 拉钩（docs/PROMISE.md）也一样：要两个人伸手才拉得上，这里的机器人不伸手。兑上两回才有的 x_promises_kept 由 promise.test 兜着
+  // 班上得多了、假请得多了（sh_，content/shifts.yaml）也一样：要在地图上上班才攒得出来，由 shift.test 兜着
   const NO_PROMISE = ["x_promises_kept"];
-  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || NO_PROMISE.includes(f) || f.startsWith("sk_"));
+  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || NO_PROMISE.includes(f) || f.startsWith("sk_") || f.startsWith("sh_"));
   // 事情出在哪张图上，那张图得去得了：新房小区要先买上房（scene 的 unlock），这里也走不到
   const sceneHeld = (where) => {
     if (!where) return false;

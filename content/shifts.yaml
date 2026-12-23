@@ -1,0 +1,26 @@
+# 上班日自己拿主意（规则在 server/src/shift.ts，说明见 docs/CAREER.md 第八节）。
+#
+# 有事由的大人，到了上班的地方摆出三种过法：照常（路上写的那一份，数一个不动）、多干一阵、少干半天。
+# 代价和好处都写在按钮上，没有一种稳赢：
+#   push  多占一段（这一段就不是自己的了），工钱和长进多一截，更累，心情往下掉；晚睡，第二天也缓不过来（rules.yaml → daily.earlyBed）
+#   half  干到中午十二点，后头几段都是自己的；工钱、长进、累，都按干了的那几个钟头算
+#
+#   wage / stats   整份日程乘这个数（half 不写：按钟头折）
+#   needs          另外再加减的（half 的：下午是自己的，心情好一点）
+#   flag / after   同一样攒够 after 回，打上这个标记：后头有话等着（content/events/shift.yaml）
+#   jobs           每个行当叫什么（键是路的 group，没有 group 的是 id）。不在这张表上的路没有这回事（上学、退休、下了岗的）
+
+ages: [22, 59]
+until: 720        # 少干半天的，干到几点（一天里的第几分钟）
+push: { wage: 1.2, stats: 1.5, needs: { energy: -10, mood: -6 }, flag: sh_push, after: 3 }
+half: { needs: { mood: 5 }, flag: sh_half, after: 3 }
+jobs:
+  job_desk: { push: 留下来加班, half: 请半天假 }
+  job_pull: { push: 替人值班, half: 请半天假 }
+  job_teach: { push: 留下补课, half: 跟人调半天课 }
+  job_trade: { push: 晚点收摊, half: 早点收摊 }
+  job_craft: { push: 多接一单, half: 上半天工 }
+  job_labor: { push: 多顶一班, half: 上半天工 }
+  job_succeed: { push: 多顶一班, half: 倒半天班 }
+  job_odd: { push: 多揽一趟, half: 干半天 }
+  job_away: { push: 多顶一班, half: 请半天假 }

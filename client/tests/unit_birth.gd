@@ -73,6 +73,32 @@ func _page() -> void:
 			check(r.cues.count("gate_top") == int(a == 4) + int(b == 4) and r.cues.has("gate_gold") == top, "%d 对 %d：金光只给头等（%s）" % [a, b, r.cues])
 			check(float(r.t) < (24.0 if top else 18.0), "%d 对 %d：%.1f 秒走完" % [a, b, r.t])
 			r.page.free()
+	# 头等的那句曲子：灭灯那一刻叫，黑多久静多久；只叫一回；响了锣鼓往后让
+	for q in [false, true]:
+		var songs: Array = []
+		var dark := [0.0, 0.0]
+		var loud := {}
+		var rich := BirthPage.new()
+		rich.setup([{"who": "小满", "color": Color.WHITE, "home": _home(4, "甲")}, {"who": "阿蘅", "color": Color.WHITE, "home": _home(1, "乙")}], q)
+		rich.burst = func(id: String, hush: float) -> bool:
+			songs.append([id, hush])
+			dark[0] = rich._t
+			return true
+		rich.sound = func(cue: String, db: float, _pitch: float) -> void:
+			loud[cue] = db
+			if cue == "gate_gold":
+				dark[1] = rich._t
+		root.add_child(rich)
+		rich.set_process(false)
+		for i in 2000:
+			rich._me(true)
+			rich.advance(0.01)
+			if rich.settled():
+				break
+		check(songs.size() == 1 and songs[0][0] == "rich", "头等的曲子只叫一回（%s）" % [songs])
+		check(songs.size() == 1 and absf(dark[1] - dark[0] - float(songs[0][1])) < 0.03, "曲子和金光一起砸下来（静 %s 秒，黑 %.2f 秒）" % [songs, dark[1] - dark[0]])
+		check(float(loud.get("gate_gold", 0.0)) == -8.0 and float(loud.get("gate_push", 0.0)) > -8.0, "曲子响了，锣鼓让一让")
+		rich.free()
 	# 我一下没碰：自己也开得了，不会卡在这儿
 	var still := _play(1, 3, idle)
 	check(still.page.settled(), "谁都不按也走得完（%.1f 秒）" % still.t)

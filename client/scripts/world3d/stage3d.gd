@@ -117,6 +117,7 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
@@ -820,7 +821,7 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season()})
 			figures[r] = f
-		f.visible = a.visible
+		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -1255,6 +1256,20 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}
+
+
+## 站在 x（米）那儿候着的司机：黑制服，两手背着（ui/lift_ui.gd）
+func attendant(x: float) -> Node3D:
+	var lk := _folk_look({"id": "villa_driver"})
+	lk.pal = {"top": "#23222b", "trim": "#c9a45c", "bottom": "#23222b"}
+	lk.stance = "behind"
+	lk.thrift = phone()
+	var f := Figure.new()
+	root3d.add_child(f)
+	f.scale = Vector3.ONE * FIG_SCALE
+	f.build("folk", str(lk.stage), lk)
+	f.position = Vector3(x, 0.0, -0.5)
+	return f
 
 
 ## 截图、对比用：画面里有没有 3D

@@ -12,6 +12,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const LiftUi := preload("res://scripts/ui/lift_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
@@ -69,6 +70,7 @@ var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
+var lifts: LiftUi  ## 叫车、抄近路、上 TA 的车（ui/lift_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
@@ -293,6 +295,8 @@ func _build_layers() -> void:
 	snaps = DaySnap.new(self)
 	add_child(snaps)
 	hud.add_child(promises)
+	lifts = LiftUi.new(self)
+	hud.add_child(lifts)
 	habits = HabitUi.new(self)
 	hud.add_child(habits)
 	after = AfterMe.new(self)
@@ -1278,6 +1282,7 @@ func _leave_world() -> void:
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
+	lifts.reset()
 	habits.reset()
 	after.reset()
 	_gone = ""
@@ -1590,6 +1595,7 @@ func _on_world_state(data: Dictionary) -> void:
 	tandem.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
+	lifts.on_world(data)
 	habits.on_world(data)
 	if world != null:
 		world.apply_world(data)

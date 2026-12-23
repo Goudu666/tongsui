@@ -80,6 +80,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
@@ -127,7 +128,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |
 | 22 PASS | c→s | `{}` 这一段就这么过（不做正经事） |
 | 23 CANCEL | c→s | `{}` 改主意：撤回这一段定下的事（「就这么过」、行动、睡觉；前几段就开始的上学上班撤不了），进门的钱退回来 |
-| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置 |
+| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置。`car:<图>`、`lane:<图>`、`lift` 是叫车、抄近路、上 TA 那一趟（`lift.ts`，docs/BIRTH.md 第十节），不查距离，只在 `WORLD` 带着 `lift` 这一栏时才发 |
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |

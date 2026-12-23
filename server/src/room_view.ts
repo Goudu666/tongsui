@@ -297,6 +297,8 @@ function worldView(s: LifelineMatch) {
     skills: { qing: skillView(life, CONTENT, "qing"), mei: skillView(life, CONTENT, "mei") },
     // 习惯（habit.ts）：各自养成了哪些、这会儿该挑哪一道坎的。只加了可选字段，PROTOCOL_VERSION 不动
     habits: { qing: habitView(life, CONTENT, "qing"), mei: habitView(life, CONTENT, "mei") },
+    // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
+    lift: liftView(life, CONTENT),
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动

@@ -33,7 +33,9 @@ var hold := Callable()        ## 还有别的卡盖在上面（头一回的「�
 var gone := Callable()        ## 底下的投胎页已经翻走了（断线、退出）：返回 true 就跟着撤
 var sound := Callable()       ## func(cue, db, pitch)
 var tell := Callable()        ## func(on)：告诉 TA 我在推（net.gate）
-var burst := Callable()       ## func(id) -> bool：头等自己的那句曲子
+var burst := Callable()       ## func(id, 静几秒) -> bool：头等自己的那句曲子
+var _song := false            ## 那句曲子响了：锣鼓往后让 8 分贝（SOFTER）
+const SOFTER := ["gate_gold", "gate_open_top", "gate_top"]
 var gate: Gate
 var show_: Show
 
@@ -148,7 +150,7 @@ func _leave() -> void:
 
 func _cue(name: String, db := 0.0, pitch := 1.0) -> void:
 	if sound.is_valid():
-		sound.call(name, db, pitch)
+		sound.call(name, db - (8.0 if _song and name in SOFTER else 0.0), pitch)
 
 
 func _process(delta: float) -> void:
@@ -255,15 +257,17 @@ func _light(i: int, on: bool, delta: float) -> void:
 			1:
 				_cue("gate_glow", 0.0, 1.4983)
 				_pop[i] = 1.0
-			2: _cue("gate_hush", 0.0, 1.0)
+			2:
+				_cue("gate_hush", 0.0, 1.0)
+				# 那句曲子当场掐掉投胎的配乐，黑多久它静多久，和金光一起砸下来
+				if burst.is_valid() and not _song:
+					_song = burst.call("rich", (BLAZE - DARK) * (0.6 if quick else 1.0) / (1.15 if _open[1 - i] else 1.0))
 			3:
 				_cue("gate_gold", 0.0, 1.0)
 				_pop[i] = 1.0
 				gate.shake = 1.0
 				gate.flash = 0.55
 				gate.flash_col = Show.TINT[4]
-				if burst.is_valid():
-					burst.call("rich")
 				_buzz(120)
 	elif s < _step[i]:
 		_step[i] = s

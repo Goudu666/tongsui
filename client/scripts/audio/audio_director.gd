@@ -31,6 +31,10 @@ const STRIDE := {"child": 44.0, "teen": 54.0, "young": 60.0, "middle": 60.0, "ol
 const STEP_PITCH := {"child": 1.18, "teen": 1.06, "young": 1.0, "middle": 0.96, "old": 0.92}
 ## 行动 → 声音（素材在 sfx/act_*.ogg，做法在 tools/audio/tongsui_audio/foley.py）。没写在这儿的行动用自己的名字
 const ACT_ALIAS := {
+	# 头等人家的享福事、穷人家孩子的招（docs/BIRTH.md 第十节）
+	"vl_ride": "ignition", "vl_drive": "ignition", "vl_hide": "hop", "vl_sweets": "munch", "vl_morning": "feast", "vl_treat": "feast", "pr_feast": "feast",
+	"vl_film": "cinema", "pr_sneak": "cinema", "vl_night": "cabin", "vl_elephant": "munch", "vl_outfit": "shop", "vl_dance": "claps", "vl_sparks": "oh",
+	"pr_scrap": "work",
 	# 吃喝
 	"soy_milk": "drink", "soda_share": "drink", "hm_milk": "drink",
 	"dine": "feast", "dine_west": "feast", "banquet": "feast", "treat": "feast", "staff_meal": "feast", "ward_meal": "feast",

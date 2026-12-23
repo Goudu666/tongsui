@@ -66,9 +66,15 @@ func cue(name: String, db := 0.0, pitch := 1.0) -> void:
 
 
 ## 一句短曲（配乐那边的 burst）；没有这一句就返回 false，各处照放自己的音效
-func burst(id: String) -> bool:
+func burst(id: String, hush := 0.3) -> bool:
 	var a := _audio()
-	return a != null and a.has_method("burst") and bool(a.burst(id))
+	if a == null or not a.has_method("burst"):
+		return false
+	if a.get_method_argument_count("burst") > 1:
+		return bool(a.burst(id, hush))
+	# 那边还不会自己先静一下：这儿掐着点叫
+	a.get_tree().create_timer(hush).timeout.connect(func() -> void: a.burst(id))
+	return true
 
 
 func _role() -> String:

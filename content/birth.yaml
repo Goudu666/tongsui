@@ -11,6 +11,7 @@
 #   place       住处给人看的名字（≤ 8 字）
 #   line        一句话说家里什么样（≤ 24 字）。写看得见的东西，不评价
 #   shots       推开门看见的三眼（每句 ≤ 16 字），对着 client/art/keyart/birth_<图>_1~3.jpg（拍法见 tools/shots/births.json）；第四张 _0 是整间屋
+#   perks       这家有什么招，三样（name ≤ 4 字，text ≤ 18 字），推门以后写在两家底下。写了就得真有：对着 map.yaml 的行动、最底下的 lift
 #   weight      投到这一等的几率（相对数）
 #   worth       人走的时候家底到多少算这一等（规则里的数：兜里的钱加上房子），见最底下的 later
 #   wake        每天醒来时身上差多少（hunger 饱腹 / energy 精力 / mood 心情）。大杂院的孩子早上是饿着醒的
@@ -27,6 +28,10 @@ tiers:
       - 一根水管，全院排着队接
       - 你爸的三轮，后斗归你坐
       - 炉子上的水，开了一天
+    perks:
+      - { name: 抄近路, text: "翻墙钻胡同，比汽车先到" }
+      - { name: 溜后门, text: "电影院侧门没锁，后半场不花钱" }
+      - { name: 凑一桌, text: "全院一家端一个菜，十一个菜" }
     weight: 15
     worth: 0
     wake: { hunger: -14, energy: -4 }
@@ -41,6 +46,10 @@ tiers:
       - 二十户做饭，闻得出谁家炖肉
       - 上下铺，上头那层归你
       - 楼梯口下棋，谁赢了谁让座
+    perks:
+      - { name: 抄近路, text: "哪堵墙矮、哪个院通着，都知道" }
+      - { name: 捡漏, text: "旧货堆里翻得出会唱歌的收音机" }
+      - { name: 凑一桌, text: "一层楼端着碗串门，带 TA 一个" }
     weight: 24
     worth: 120
     wake: { hunger: -5 }
@@ -55,6 +64,10 @@ tiers:
       - 楼顶有鸽子，傍晚都往回飞
       - 家里有台电视，邻居搬凳子来看
       - 门对门，喊一声就出来
+    perks:
+      - { name: 近, text: "学校、茶社、早点铺，下楼就是" }
+      - { name: 楼顶, text: "鸽子棚就在头顶上" }
+      - { name: 底子, text: "爸妈替你攒着一笔钱" }
     weight: 30
     worth: 200
     wake: {}
@@ -69,6 +82,10 @@ tiers:
       - 大门口有传达室，进来要登记
       - 院里能打球，吉普停在树底下
       - 沙发、暖气、一部红电话
+    perks:
+      - { name: 学本事, text: "学琴、游泳、补习，带上 TA，钱你出" }
+      - { name: 包座, text: "茶社头一排有你家一张桌" }
+      - { name: 门路, text: "爸妈一个电话，多一条路" }
     weight: 20
     worth: 310
     wake: { mood: 2 }
@@ -83,10 +100,34 @@ tiers:
       - 黑色小汽车，司机等在门口
       - 三角钢琴，盖子支着
       - 吊灯底下，长桌子摆好了
+    perks:
+      - { name: 叫车, text: "招手就走，先去接 TA" }
+      - { name: 包场, text: "电影院、游乐场，只给你俩开" }
+      - { name: 排场, text: "请一屋子人，舞会开在自家花园" }
     weight: 11
     worth: 440
-    wake: { mood: 4, energy: 4 }
+    wake: { mood: 8, energy: 6 }
     allowance: { childhood: 1, teen: 2.5, young: 4 }
+
+# 捎一程（server/src/lift.ts，docs/BIRTH.md 第十节）：不用一张图一张图地走，直接到。一段里头随便叫，不占时候。
+#   car   富贵人家的司机：哪儿都送，认得门的人家也送
+#   lane  穷人家的孩子认得的近路：只在这几片，可比汽车先到
+#   这一段里 TA 也能跟着去同一处：车去接 TA，或者跟着你钻胡同
+#   stops 在哪儿下（那张图的横坐标）；没写就在头一个入口
+lift:
+  car:
+    stops: { cinema: 1150, fair: 620 }
+    label: 叫车
+    flags: [born_villa]
+    notFlags: [fam_cut, fam_fallen]
+    minAge: 5
+    to: [villa, street, river, park, library, across, fair, cinema, funfair, arcade, store, zoo, hotel, station, primary, middle, building, compound, tongzi, yard, newhome, hospital]
+  lane:
+    stops: { cinema: 1150, fair: 620 }
+    label: 抄近路
+    flags: [fam_poor]
+    minAge: 5
+    to: [yard, tongzi, building, street, river, market, lane, primary, middle, fair, cinema, library]
 
 # 走的时候落到哪一等：兜里的钱加上房子（assets），够得着哪一等的 worth 就是哪一等。
 # 活到 minAge 才论；写进结局那段字和一生小结。照 1200 个人的家底分布定的线，三成多的人过的还是生下来那一等的日子，

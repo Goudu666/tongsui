@@ -8,6 +8,7 @@ const LIVE := {
 	"learn_taiji": "taiji", "square_dance": "dance", "dance_pad": "dance", "skate": "skate",
 	"sand_castle": "dig", "tide_dig": "dig", "ring_toss": "toss", "feed_chicken": "feed",
 	"soy_milk": "drink", "bath_tea": "drink", "hm_milk": "drink", "soda_share": "drink", "cotton_candy": "candy", "photo_take": "photo",
+	"vl_dance": "dance", "vl_elephant": "feed", "vl_sweets": "candy", "vl_treat": "drink", "vl_sparks": "cheer", "vl_night": "cheer", "vl_ride": "cheer",
 	"opera_watch": "cheer", "stage_crawl": "cheer", "wedding_watch": "cheer", "rink_watch": "cheer", "huqin": "huqin",
 }
 const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin"]

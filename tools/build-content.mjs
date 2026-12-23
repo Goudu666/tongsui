@@ -574,7 +574,13 @@ const story = { chapters: [], events: [] };
 const load = (f) => parse(readFileSync(join(root, "content", f), "utf8"));
 // 五等人家（birth.yaml，docs/BIRTH.md）：生在几等、住哪张图，投胎那一刻定
 const birth = load("birth.yaml");
-checkKeys("birth.yaml", birth, ["tiers", "later"]);
+checkKeys("birth.yaml", birth, ["tiers", "later", "lift"]);
+for (const [k, l] of Object.entries(birth.lift ?? {})) {
+  if (!["car", "lane"].includes(k)) errors.push(`birth.lift.${k}: 只有 car / lane`);
+  checkKeys(`birth.lift.${k}`, l, ["label", "flags", "notFlags", "minAge", "to", "stops"]);
+  if (!l.label || l.label.length > 4) errors.push(`birth.lift.${k}.label: 必填，不过 4 个字`);
+  for (const f of [...(l.flags ?? []), ...(l.notFlags ?? [])]) consumed.push([`birth.lift.${k}`, f]);
+}
 checkKeys("birth.later", birth.later, ["minAge", "assets", "lines"]);
 const LATER_LINES = ["far_up", "up", "same", "down", "far_down"];
 checkKeys("birth.later.lines", birth.later.lines, LATER_LINES);
@@ -592,6 +598,7 @@ for (const k of LATER_LINES) {
   if (!(t.weight > 0)) errors.push(`${at}.weight: 要是正数`);
   for (const [k, n] of [["rank", 2], ["name", 4], ["place", 8], ["line", 24]]) if (!t[k] || t[k].length > n) errors.push(`${at}.${k}: 必填，不过 ${n} 个字`);
   if ((t.shots ?? []).length !== 3 || t.shots.some((x) => typeof x !== "string" || x.length > 16)) errors.push(`${at}.shots: 推开门看见的三眼，三句，每句不过 16 个字`);
+  if ((t.perks ?? []).length !== 3 || t.perks.some((x) => !x.name || x.name.length > 4 || !x.text || x.text.length > 18)) errors.push(`${at}.perks: 这家的三样招，name 不过 4 个字，text 不过 18 个字`);
   produced.add(`tier${t.tier}`); // server/src/birth.ts → birthMark
   produced.add(`born_${t.home}`);
 });
@@ -1130,6 +1137,10 @@ for (let i = 0; i < exits.length; i++) {
     if (a.scene === b.scene && a.at[1] === b.at[1] && Math.abs(a.at[0] - b.at[0]) < EXIT_GAP)
       errors.push(`maps/${a.scene}.yaml: 出口 ${a.id} 和 ${b.id} 只隔 ${Math.abs(a.at[0] - b.at[0])}，至少要 ${EXIT_GAP}（两个都够得着）`);
   }
+}
+for (const [k, l] of Object.entries(birth.lift ?? {})) {
+  for (const id of l.to ?? []) if (!exits.some((e) => e.to === id)) errors.push(`birth.lift.${k}.to: 没有一个出口通到 "${id}"`);
+  for (const [id, x] of Object.entries(l.stops ?? {})) if (!(l.to ?? []).includes(id) || !isNum(x)) errors.push(`birth.lift.${k}.stops.${id}: 要是 to 里有的图，配一个横坐标`);
 }
 for (const t of birth.tiers) {
   const sc = sceneById.get(t.home);

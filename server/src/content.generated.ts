@@ -43307,6 +43307,546 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "catches": []
  },
  {
+  "id": "ls_evening_wed",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "p_married"
+   ]
+  },
+  "title": "半盘白菜",
+  "text": "晚饭剩了半盘白菜，拿纱罩扣上了，说好明天热热再吃。",
+  "options": [
+   {
+    "id": "kettle",
+    "text": "把明早的暖壶灌上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "sleep",
+    "text": "说一句「早点睡」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "turn",
+    "text": "说好明早谁去买早点",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "radio",
+    "text": "开着收音机再坐会儿",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "kettle": {
+    "text": "两个人都去拿暖壶。一个灌水，一个扶着壶口，灌得太满，塞子一按，冒出来一点儿。",
+    "memory": "冒出来的水",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "sleep": {
+    "text": "「早点睡。」「早点睡。」灯关了，又都咳嗽了一声。",
+    "memory": "早点睡",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "turn": {
+    "text": "都说明早自己去。争到最后，说谁先醒谁去。",
+    "memory": "谁先醒谁去",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "radio": {
+    "text": "收音机里在唱，听着听着，两个脑袋一递一下地点。戏完了，也没人去关。",
+    "memory": "没关的收音机",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个先躺下了，一个还在外屋走动。灯是后睡的那个关的。",
+   "bond": {},
+   "flags": []
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "ls_evening_shut",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "p_estranged"
+   ],
+   "notFlags": [
+    "p_reunited"
+   ]
+  },
+  "title": "隔着几步",
+  "text": "傍晚的河边，一前一后，隔着几步。走的是一个方向。",
+  "options": [
+   {
+    "id": "name",
+    "text": "喊一声小名",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "cough",
+    "text": "咳嗽一声",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "slow",
+    "text": "走得慢一点",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pass",
+    "text": "低着头走过去",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "name": {
+    "text": "两声撞在一起，谁也没听清。都站住了，又都说：「没事，就叫一声。」",
+    "memory": "就叫一声",
+    "bond": {
+     "sync": 1,
+     "close": 2
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "cough": {
+    "text": "前头咳嗽了一声，后头也咳嗽了一声。河上的风挺大。",
+    "memory": "两声咳嗽",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "slow": {
+    "text": "前头的慢下来，后头的也慢下来，还是隔着那几步。",
+    "memory": "那几步",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "pass": {
+    "text": "都低着头。走到分手的那个路口，两双鞋都停了一下。",
+    "memory": "停了一下的鞋",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "走到路口，一个往东，一个往西。灯亮了。",
+   "bond": {},
+   "flags": []
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "ls_evening",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {},
+  "title": "回见",
+  "text": "傍晚在河边碰上，站着说了几句腿脚，几句天气。天黑了，该回了。",
+  "options": [
+   {
+    "id": "bye",
+    "text": "说一声「回见」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "walk",
+    "text": "再送一段",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "coat",
+    "text": "把外套搭过去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "look",
+    "text": "走出几步，回头看一眼",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "bye": {
+    "text": "「回见。」「回见。」说完都没动，又把天气说了一遍。",
+    "memory": "又说一遍天气",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "walk": {
+    "text": "你送过去，那边又送回来。送到第三趟，路灯都亮了。",
+    "memory": "送来送去",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "coat": {
+    "text": "两件外套换着披上了。袖子都短一截，谁也没说。",
+    "memory": "换着披的外套",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "look": {
+    "text": "走出去几步，一回头，那边也正回头。都摆了摆手：走吧，走吧。",
+    "memory": "走吧走吧",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个先走了。另一个在栏杆边上又站了一会儿，看对岸的灯。",
+   "bond": {},
+   "flags": []
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "ls_morning_wed",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "p_married"
+   ],
+   "alone": true
+  },
+  "title": "户口本",
+  "text": "去办事得带户口本。拉开抽屉，户口本底下，压着一个手绢包。",
+  "options": [
+   {
+    "id": "open",
+    "text": "打开手绢包",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "cook",
+    "text": "先把那半盘菜热了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "call",
+    "text": "冲里屋喊一声「吃饭了」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "揣上户口本，先去办事",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "ls_morning_shut",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "p_estranged"
+   ],
+   "notFlags": [
+    "p_reunited"
+   ],
+   "alone": true
+  },
+  "title": "写着给你",
+  "text": "有人在楼下等你，递来一个手绢包：「收拾出来的，写着给你。」",
+  "options": [
+   {
+    "id": "open",
+    "text": "当着人打开",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "hold",
+    "text": "攥着，先不打开",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "换件衣裳，过去送送",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "ls_morning",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "alone": true
+  },
+  "title": "手绢包",
+  "text": "门口的人递过来一个手绢包：「交代过的，这个给你。」",
+  "options": [
+   {
+    "id": "open",
+    "text": "当着人打开",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "sit",
+    "text": "「进来坐坐，喝口水」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "换件衣裳，过去送送",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "fixed": true,
+  "catches": []
+ },
+ {
   "id": "lt_dance",
   "kind": "solo",
   "stage": "middle",
@@ -53695,7 +54235,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "mt_card_old",
   "kind": "solo",
@@ -54301,9 +54843,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_3: Content["events"] = [
+ },
  {
   "id": "mt_two_elders",
   "kind": "mirror",
@@ -62781,7 +63321,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": {
    "us": {
-    "text": "一个说「要不就咱俩」，另一个说「我也这么想」。两家的妈在门口听着，谁也没出声。",
+    "text": "两家的妈在门口听着，谁也没出声。过了一会儿，厨房里多磕了两个鸡蛋。",
     "memory": "就咱俩",
     "bond": {
      "sync": 3,
@@ -84115,7 +84655,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "cr_yearend",
   "kind": "solo",
@@ -84625,9 +85167,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "cr_lao",
   "kind": "solo",
@@ -103005,7 +103545,1498 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "1a3b04b05fbf",
+ "version": "73c32411b4fa",
+ "drama": {
+  "recall": {
+   "letter": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "「老了的{ta}：三岁那回是我敲的。往后我还敲三下，你听见了，就回我三下。」",
+     "hide": "「老了的{ta}：头一回我躲着没出声，不是害怕。我想听听你还找不找我。」",
+     "candy": "「老了的{ta}：三岁给你的那块糖是最后一块。我说家里还有一罐，是骗你的。」",
+     "frog": "「老了的{ta}：三岁那回我把青蛙拧到头，是想让它自己蹦到你那边去。它没蹦到。」",
+     "paper": "「老了的{ta}：那只纸青蛙我叠了七回才叠成。我跟你说是随便叠的。」",
+     "swap": "「老了的{ta}：你换给我的那只青蛙，我没舍得玩，一直搁在枕头底下。」",
+     "s1_meet_gap.swap": "「老了的{ta}：坐过你家那辆车，我回家说我还要坐。我妈说，那是人家的。」",
+     "_": "「老了的{ta}：你长多高了？我要是比你矮，你可别笑话我。」"
+    }
+   },
+   "box_out": {
+    "from": [
+     "s2_capsule",
+     "s2_capsule_watch_coin"
+    ],
+    "as": {
+     "letter": "一封信，铅笔写的，有两个字是拼音",
+     "marble": "一颗玻璃弹球，外头裹着一张纸",
+     "watch": "一块电子表，早不走了，表带里塞着一张纸",
+     "coins": "五毛钱，折着一张纸",
+     "packet": "一个空红包，里头塞着一张纸"
+    }
+   },
+   "box_in": {
+    "from": [
+     "s2_capsule",
+     "s2_capsule_watch_coin"
+    ],
+    "as": {
+     "letter": "{me.letter}",
+     "marble": "「给老了的{ta}。这是我最好的一颗。我跟你说的是第二好的。」",
+     "watch": "「给老了的{ta}。这块走得准。到了那时候谁先到，谁就等一会儿。」",
+     "coins": "「五毛，够两根冰棍。老了咱俩一块儿去买，一人一根。」",
+     "packet": "「里头没钱，钱我妈存了。这个算我欠{ta}三根冰棍。」"
+    }
+   },
+   "answer": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "在铁皮盖上敲了三下。",
+     "hide": "说：「找了。找了一上午。」",
+     "candy": "说：「我早知道是最后一块。你那天嘴里是空的。」",
+     "frog": "拿手在草上比了一段：「就差这么远。」",
+     "paper": "说：「折得都起毛了，还随便叠的。」",
+     "swap": "说：「你那只也在。我也没舍得玩。」",
+     "s1_meet_gap.swap": "说：「我那天也不想下来。」",
+     "_": "站直了，跟写信的那个比了比。"
+    }
+   },
+   "box_do": {
+    "from": [
+     "s2_capsule",
+     "s2_capsule_watch_coin"
+    ],
+    "as": {
+     "letter": "{me.answer}",
+     "marble": "把弹球举起来，对着太阳看了半天。",
+     "watch": "把停了的表戴上了。",
+     "coins": "说：「现在两块五一根。」",
+     "packet": "说：「走，现在就去买。」"
+    }
+   },
+   "box_knock": {
+    "from": [
+     "s2_capsule",
+     "s2_capsule_watch_coin"
+    ],
+    "as": {
+     "letter": "{me.asked}"
+    }
+   },
+   "asked": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "敲三下"
+    }
+   },
+   "box_other": {
+    "from": [
+     "s2_capsule",
+     "s2_capsule_watch_coin"
+    ],
+    "as": {
+     "letter": "{me.unasked}",
+     "marble": "有",
+     "watch": "有",
+     "coins": "有",
+     "packet": "有"
+    }
+   },
+   "unasked": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "hide": "有",
+     "candy": "有",
+     "frog": "有",
+     "paper": "有",
+     "swap": "有",
+     "_": "有"
+    }
+   },
+   "note": {
+    "from": [
+     "s3_bridge",
+     "s3_bridge_apart",
+     "s3_bridge_villa"
+    ],
+    "as": {
+     "look_back": "「那天在桥上，我说在找我家的窗户。我找的是你家的。」",
+     "walk": "「那天走回来，鞋磨破了。再走一回也行。」",
+     "mall": "「扶梯一级正好站两个人。所以我老说再坐一回。」",
+     "taxi": "「那天是我让司机绕的远。」",
+     "soda": "「那瓶汽水我喝了一个钟头。喝完就得回家了。」",
+     "bus": "「那天后头还有一趟车。我跟你说没了。」",
+     "windows": "「那两扇窗户我后来又去看过。左边那扇给你。」",
+     "_": "「明天早上，等我一下。」"
+    }
+   },
+   "note_dim": {
+    "from": [
+     "s3_note",
+     "s3_note_apart",
+     "s3_note_knob"
+    ],
+    "as": {
+     "read": "收拾抽屉，翻出来那张纸条。涂掉的那行，对着灯照，还是看不清。",
+     "reply": "收拾抽屉，翻出来那张纸条。涂掉的那行，对着灯照，还是看不清。"
+    }
+   },
+   "note_shut": {
+    "from": [
+     "s3_note",
+     "s3_note_apart",
+     "s3_note_knob"
+    ],
+    "as": {
+     "keep": "抽屉最里头有张纸条，折了四折，到今天也没拆过。"
+    }
+   },
+   "stay": {
+    "from": [
+     "s4_leave",
+     "s4_leave_apart",
+     "s4_leave_far",
+     "s4_leave_army",
+     "s4_leave_gone"
+    ],
+    "as": {
+     "stay": "别走"
+    }
+   },
+   "told": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "三岁那年，隔着两扇门，敲了一上午",
+     "hide": "三岁那年，躲在门后头，一声都没出",
+     "candy": "三岁那年，从门缝底下推过去一块糖",
+     "frog": "三岁那年，抱着只铁皮青蛙，拧了一上午",
+     "paper": "三岁那年，从门缝里往外塞纸青蛙",
+     "swap": "三岁那年，隔着门要换青蛙，卡在门缝里了",
+     "s1_meet.knock": "三岁那年，钻到早点铺桌子底下敲三下",
+     "s1_meet.hide": "三岁那年，躲在别人家大人的裤腿后头",
+     "s1_meet.candy": "三岁那年，在早点铺，头一回见就递过去一块糖",
+     "s1_meet.frog": "三岁那年，铁皮青蛙蹦进了人家的醋碟",
+     "s1_meet.paper": "三岁那年，早点铺的桌上，两只纸青蛙头碰头",
+     "s1_meet_gap.knock": "三岁那年，钻到早点铺桌子底下敲三下",
+     "s1_meet_gap.hide": "三岁那年，躲在别人家大人的裤腿后头",
+     "s1_meet_gap.swap": "三岁那年，坐上人家的车，喊了好几遍都不下来",
+     "s1_meet_gap.frog": "三岁那年，铁皮青蛙蹦进了人家的醋碟",
+     "s1_meet_gap.paper": "三岁那年，攥着只纸青蛙，见谁都给按一下"
+    }
+   },
+   "kept": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "一小块木头，绿漆掉了大半。老楼拆的那年，从你家那扇门上锯下来的。",
+     "hide": "一张老相片，拍的是楼道。你家的门开着一条缝，缝里有半张脸。",
+     "candy": "一张糖纸，压得平平的。三岁那年，你从门缝底下推过去的。",
+     "frog": "一只铁皮青蛙，漆掉光了。拧一下，还能蹦半步。",
+     "paper": "一只纸青蛙，折的地方都磨毛了。按一下，没蹦起来。",
+     "swap": "一只青蛙。三岁那年，你换过去的那只。",
+     "s1_meet.knock": "一小块桌板，边上还有油。早点铺那张桌子，收摊那年要来的。",
+     "s1_meet.hide": "一张老相片，早点铺门口。大人的裤腿后头，露着你半个脑袋。",
+     "s1_meet.candy": "一张糖纸，压得平平的。三岁那年，你在桌子底下递过去的。",
+     "s1_meet_gap.knock": "一小块桌板，边上还有油。早点铺那张桌子，收摊那年要来的。",
+     "s1_meet_gap.hide": "一张老相片，早点铺门口。大人的裤腿后头，露着你半个脑袋。",
+     "s1_meet_gap.swap": "一张老相片。一辆小汽车，一辆三轮车，两个孩子换着坐的。",
+     "_": "一张两个人的相片。背面写着年份，还有你的名字。"
+    }
+   },
+   "kept_note": {
+    "from": [
+     "s3_note",
+     "s3_note_apart",
+     "s3_note_knob"
+    ],
+    "as": {
+     "read": "底下压着一张纸条，折痕都快断了。是你上初中那年写的。",
+     "reply": "底下压着一张纸条，折痕都快断了。是你上初中那年写的。",
+     "keep": "底下压着一张纸条，折了四折，一直没拆。是你上初中那年写的。"
+    }
+   },
+   "eve": {
+    "from": [
+     "ls_evening_wed",
+     "ls_evening",
+     "ls_evening_shut"
+    ],
+    "as": {
+     "kettle": "暖壶是满的。昨晚上{me}灌的，还烫手。",
+     "sleep": "昨晚上{me}说的是「早点睡」。",
+     "turn": "昨晚上说好了，今天该{me}去买早点。",
+     "radio": "收音机一宿没关，还在小声地唱。是{me}开的。",
+     "bye": "昨天傍晚，{me}说的是「回见」。",
+     "walk": "昨天傍晚，{me}多送了你一段，送到门口才走。",
+     "coat": "{me}的外套还搭在你椅背上。昨天忘了还。",
+     "look": "昨天傍晚，你走出去几步，听见{me}站住了。你没回头。",
+     "name": "昨天傍晚，{me}在后头喊了你一声小名。",
+     "cough": "昨天傍晚，{me}在后头咳嗽了一声。你听见了。",
+     "slow": "昨天傍晚，{me}走得很慢。你也走得很慢。",
+     "pass": "昨天傍晚，{me}低着头，从你身边走过去了。"
+    }
+   },
+   "plate": {
+    "from": [
+     "ls_evening_wed"
+    ],
+    "as": {
+     "*": "纱罩底下，那半盘白菜还在。"
+    }
+   }
+  },
+  "list": {
+   "s1_door": {
+    "before": [
+     {
+      "say": "三岁。大人下楼买菜，门从外头带上了。"
+     },
+     {
+      "say": "「一会儿就回来。」"
+     },
+     {
+      "say": "脚步声一级一级下去，没了。屋里一下子变得很大。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "knock": "你敲了三下。",
+       "hide": "你把耳朵贴在门上，憋着气。",
+       "candy": "你趴下去，把糖推出了门缝。",
+       "frog": "铁皮青蛙太厚，卡在门缝底下，嗡嗡地转。",
+       "paper": "纸青蛙钻出了门缝。按一下，蹦一下。",
+       "swap": "你趴下去，把青蛙往门缝底下塞。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "楼道那头，三下。",
+       "hide": "楼道那头没有声音。门缝底下的光暗了一块，有人趴在那儿看。",
+       "candy": "对面门缝底下推出来一块糖，停在楼道当中。",
+       "frog": "楼道那头，有个东西嗡嗡地转。",
+       "paper": "对面门缝底下蹦出来一只纸青蛙，歪了一下，站住了。",
+       "swap": "对面门缝底下，也有只青蛙在往外拱。"
+      }
+     },
+     {
+      "say": "两边都不哭了。"
+     }
+    ]
+   },
+   "s1_door_frogs": {
+    "before": [
+     {
+      "say": "三岁。大人下楼买菜，门从外头带上了。"
+     },
+     {
+      "say": "「一会儿就回来。」"
+     },
+     {
+      "say": "脚步声一级一级下去，没了。屋里一下子变得很大。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "knock": "你敲了三下。",
+       "hide": "你把耳朵贴在门上，憋着气。",
+       "candy": "你趴下去，把糖推出了门缝。",
+       "frog": "铁皮青蛙太厚，卡在门缝底下，嗡嗡地转。",
+       "paper": "纸青蛙钻出了门缝。按一下，蹦一下。",
+       "swap": "你趴下去，把青蛙往门缝底下塞。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "楼道那头，三下。",
+       "hide": "楼道那头没有声音。门缝底下的光暗了一块，有人趴在那儿看。",
+       "candy": "对面门缝底下推出来一块糖，停在楼道当中。",
+       "frog": "楼道那头，有个东西嗡嗡地转。",
+       "paper": "对面门缝底下蹦出来一只纸青蛙，歪了一下，站住了。",
+       "swap": "对面门缝底下，也有只青蛙在往外拱。"
+      }
+     },
+     {
+      "say": "两边都不哭了。"
+     }
+    ]
+   },
+   "s1_meet": {
+    "before": [
+     {
+      "say": "三岁。早点铺的队排到了马路上。"
+     },
+     {
+      "say": "你攥着一片衣角，队往前挪一步，你跟一步。"
+     },
+     {
+      "say": "抬头一看，攥错人了。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "knock": "你钻到桌子底下，敲了三下。",
+       "hide": "你躲到那条裤腿后头，先露出来一只眼睛。",
+       "candy": "你把兜里那块糖递了过去，攥得有点化了。",
+       "frog": "铁皮青蛙在桌面上蹦，一下，两下。",
+       "paper": "你把纸青蛙搁在桌上，按了一下。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "桌子那头，底下也有人敲，三下。",
+       "hide": "那个也躲到裤腿后头去了，露着半个脑袋。",
+       "candy": "一块糖递到你眼前，攥得有点化了。",
+       "frog": "一只铁皮青蛙蹦到你跟前，停了。",
+       "paper": "一只纸青蛙搁到你手心里，轻得没有分量。"
+      }
+     },
+     {
+      "say": "两张嘴都合上了，没哭。"
+     },
+     {
+      "say": "老板娘问几岁了。两只手都伸出来，都是三根手指头。"
+     }
+    ]
+   },
+   "s1_meet_gap": {
+    "before": [
+     {
+      "say": "三岁。早点铺门口，停着一辆小汽车、一辆三轮车。"
+     },
+     {
+      "say": "你攥着一片衣角，队往前挪一步，你跟一步。"
+     },
+     {
+      "say": "抬头一看，攥错人了。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "knock": "你钻到桌子底下，敲了三下。",
+       "hide": "你躲到那条裤腿后头，先露出来一只眼睛。",
+       "swap": "你没撒手，跟着那片衣角走了。",
+       "frog": "铁皮青蛙在桌面上蹦，一下，两下。",
+       "paper": "你把纸青蛙搁在桌上，按了一下。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "桌子那头，底下也有人敲，三下。",
+       "hide": "那个也躲到裤腿后头去了，露着半个脑袋。",
+       "swap": "那个也没撒手，跟着你家的大人走了。",
+       "frog": "一只铁皮青蛙蹦到你跟前，停了。",
+       "paper": "一只纸青蛙搁到你手心里，轻得没有分量。"
+      }
+     },
+     {
+      "say": "两张嘴都合上了，没哭。"
+     },
+     {
+      "say": "老板娘问几岁了。两只手都伸出来，都是三根手指头。"
+     }
+    ]
+   },
+   "s2_capsule": {
+    "before": [
+     {
+      "say": "「老了是多老？」"
+     },
+     {
+      "say": "「头发都白了的那种。」"
+     },
+     {
+      "say": "「那还挖得动吗？」"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "letter": "你背过身去写，写完折了又折。",
+       "marble": "你把弹球裹进一张纸里，又往纸上写了几个字。",
+       "watch": "你把表摘下来，往表带里塞了一张纸。",
+       "coins": "你把五毛钱展平，折了一张纸进去。",
+       "packet": "你往空红包里塞了一张纸。",
+       "keep": "你的手伸到坑边，又缩回来了。"
+      }
+     },
+     {
+      "ta": {
+       "letter": "{ta}拿胳膊挡着写，不让看。",
+       "marble": "{ta}放了颗弹球，拿纸裹着，不让看。",
+       "watch": "{ta}把表放了进去。表带里鼓着一块，不让看。",
+       "coins": "{ta}把五毛钱折了又折，不让看。",
+       "packet": "{ta}放了个红包，捏着口，不让看。",
+       "keep": "{ta}攥着东西，没松手。"
+      }
+     },
+     {
+      "say": "「写的什么？」",
+      "either": [
+       "letter",
+       "marble",
+       "watch",
+       "coins",
+       "packet"
+      ]
+     },
+     {
+      "say": "「老了你就知道了。」",
+      "either": [
+       "letter",
+       "marble",
+       "watch",
+       "coins",
+       "packet"
+      ]
+     }
+    ]
+   },
+   "s2_capsule_watch_coin": {
+    "before": [
+     {
+      "say": "「老了是多老？」"
+     },
+     {
+      "say": "「头发都白了的那种。」"
+     },
+     {
+      "say": "「那还挖得动吗？」"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "letter": "你背过身去写，写完折了又折。",
+       "marble": "你把弹球裹进一张纸里，又往纸上写了几个字。",
+       "watch": "你把表摘下来，往表带里塞了一张纸。",
+       "coins": "你把五毛钱展平，折了一张纸进去。",
+       "packet": "你往空红包里塞了一张纸。",
+       "keep": "你的手伸到坑边，又缩回来了。"
+      }
+     },
+     {
+      "ta": {
+       "letter": "{ta}拿胳膊挡着写，不让看。",
+       "marble": "{ta}放了颗弹球，拿纸裹着，不让看。",
+       "watch": "{ta}把表放了进去。表带里鼓着一块，不让看。",
+       "coins": "{ta}把五毛钱折了又折，不让看。",
+       "packet": "{ta}放了个红包，捏着口，不让看。",
+       "keep": "{ta}攥着东西，没松手。"
+      }
+     },
+     {
+      "say": "「写的什么？」",
+      "either": [
+       "letter",
+       "marble",
+       "watch",
+       "coins",
+       "packet"
+      ]
+     },
+     {
+      "say": "「老了你就知道了。」",
+      "either": [
+       "letter",
+       "marble",
+       "watch",
+       "coins",
+       "packet"
+      ]
+     }
+    ]
+   },
+   "s3_note": {
+    "after": [
+     {
+      "me": {
+       "read": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你对着灯照了半天，没照出来。"
+       ],
+       "reply": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你也写了一行。看了看，也涂掉了。"
+       ],
+       "keep": [
+        "你没拆。怕上头光是算术题。",
+        "又怕不是。"
+       ]
+      }
+     },
+     {
+      "ta": {
+       "read": "第二天碰上，{ta}先看了看你的脸，又去看自行车铃。",
+       "reply": "第二天碰上，{ta}说作业还没写完，先走了，走得很快。",
+       "keep": "第二天碰上，你问：「看了吗？」{ta}说：「什么？」"
+      }
+     }
+    ]
+   },
+   "s3_note_apart": {
+    "after": [
+     {
+      "me": {
+       "read": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你对着灯照了半天，没照出来。"
+       ],
+       "reply": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你也写了一行。看了看，也涂掉了。"
+       ],
+       "keep": [
+        "你没拆。怕上头光是算术题。",
+        "又怕不是。"
+       ]
+      }
+     },
+     {
+      "ta": {
+       "read": "第二天碰上，{ta}先看了看你的脸，又去看自行车铃。",
+       "reply": "第二天碰上，{ta}说作业还没写完，先走了，走得很快。",
+       "keep": "第二天碰上，你问：「看了吗？」{ta}说：「什么？」"
+      }
+     }
+    ]
+   },
+   "s3_note_knob": {
+    "after": [
+     {
+      "me": {
+       "read": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你对着灯照了半天，没照出来。"
+       ],
+       "reply": [
+        "最底下有一行，铅笔写的，又拿钢笔涂掉了。",
+        "你也写了一行。看了看，也涂掉了。"
+       ],
+       "keep": [
+        "你没拆。怕上头光是算术题。",
+        "又怕不是。"
+       ]
+      }
+     },
+     {
+      "ta": {
+       "read": "第二天碰上，{ta}先看了看你的脸，又去看自行车铃。",
+       "reply": "第二天碰上，{ta}说作业还没写完，先走了，走得很快。",
+       "keep": "第二天碰上，你问：「看了吗？」{ta}说：「什么？」"
+      }
+     }
+    ]
+   },
+   "s4_leave": {
+    "before": [
+     {
+      "say": "行李昨天就捆好了。"
+     },
+     {
+      "say": "夜里楼道的灯亮了两回，都没听见有人出来。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "stay": "「别走。」你说得很轻。",
+       "write": "「到了来信。」你说。",
+       "give": "你把东西塞过去，手没马上松开。",
+       "wave": "你举着手，摆了摆。"
+      }
+     },
+     {
+      "ta": {
+       "stay": "{ta}说了一句什么。车正打火，你没听清。",
+       "write": "「到了来信。」{ta}说了两遍。",
+       "give": "{ta}塞过来一包东西，还热着。",
+       "wave": "{ta}摆了摆手，嘴动了一下，没出声。"
+      }
+     },
+     {
+      "say": "「你说什么？」",
+      "either": [
+       "stay"
+      ]
+     },
+     {
+      "say": "「没什么。路上慢点。」",
+      "either": [
+       "stay"
+      ]
+     }
+    ]
+   },
+   "s4_leave_far": {
+    "before": [
+     {
+      "say": "行李昨天就捆好了。"
+     },
+     {
+      "say": "夜里楼道的灯亮了两回，都没听见有人出来。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "stay": "「别走。」你说得很轻。",
+       "write": "「到了来信。」你说。",
+       "give": "你把东西塞过去，手没马上松开。",
+       "wave": "你举着手，摆了摆。"
+      }
+     },
+     {
+      "ta": {
+       "stay": "{ta}说了一句什么。车正打火，你没听清。",
+       "write": "「到了来信。」{ta}说了两遍。",
+       "give": "{ta}塞过来一包东西，还热着。",
+       "wave": "{ta}摆了摆手，嘴动了一下，没出声。"
+      }
+     },
+     {
+      "say": "「你说什么？」",
+      "either": [
+       "stay"
+      ]
+     },
+     {
+      "say": "「没什么。路上慢点。」",
+      "either": [
+       "stay"
+      ]
+     }
+    ]
+   },
+   "s4_leave_army": {
+    "before": [
+     {
+      "say": "行李昨天就捆好了。"
+     },
+     {
+      "say": "夜里楼道的灯亮了两回，都没听见有人出来。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "stay": "「别走。」你说得很轻。",
+       "write": "「到了来信。」你说。",
+       "give": "你把东西塞过去，手没马上松开。",
+       "wave": "你举着手，摆了摆。"
+      }
+     },
+     {
+      "ta": {
+       "stay": "{ta}说了一句什么。车正打火，你没听清。",
+       "write": "「到了来信。」{ta}说了两遍。",
+       "give": "{ta}塞过来一包东西，还热着。",
+       "wave": "{ta}摆了摆手，嘴动了一下，没出声。"
+      }
+     },
+     {
+      "say": "「你说什么？」",
+      "either": [
+       "stay"
+      ]
+     },
+     {
+      "say": "「没什么。路上慢点。」",
+      "either": [
+       "stay"
+      ]
+     }
+    ]
+   },
+   "s4_leave_gone": {
+    "before": [
+     {
+      "say": "行李昨天就捆好了。"
+     },
+     {
+      "say": "夜里楼道的灯亮了两回，都没听见有人出来。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "stay": "「别走。」你说得很轻。",
+       "write": "「到了来信。」你说。",
+       "give": "你把东西塞过去，手没马上松开。",
+       "wave": "你举着手，摆了摆。"
+      }
+     },
+     {
+      "ta": {
+       "stay": "{ta}说了一句什么。车正打火，你没听清。",
+       "write": "「到了来信。」{ta}说了两遍。",
+       "give": "{ta}塞过来一包东西，还热着。",
+       "wave": "{ta}摆了摆手，嘴动了一下，没出声。"
+      }
+     },
+     {
+      "say": "「你说什么？」",
+      "either": [
+       "stay"
+      ]
+     },
+     {
+      "say": "「没什么。路上慢点。」",
+      "either": [
+       "stay"
+      ]
+     }
+    ]
+   },
+   "s4_leave_apart": {
+    "before": [
+     {
+      "say": "说好了不送。"
+     },
+     {
+      "say": "站牌底下，还是来了。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "stay": "「别走。」你说得很轻。",
+       "write": "「到了来信。」你说。",
+       "give": "你把东西塞过去，手没马上松开。",
+       "wave": "你举着手，摆了摆。"
+      }
+     },
+     {
+      "ta": {
+       "stay": "{ta}说了一句什么。车正打火，你没听清。",
+       "write": "「到了来信。」{ta}说了两遍。",
+       "give": "{ta}塞过来一包东西，还热着。",
+       "wave": "{ta}摆了摆手，嘴动了一下，没出声。"
+      }
+     },
+     {
+      "say": "「你说什么？」",
+      "either": [
+       "stay"
+      ]
+     },
+     {
+      "say": "「没什么。路上慢点。」",
+      "either": [
+       "stay"
+      ]
+     }
+    ]
+   },
+   "m_wed": {
+    "before": [
+     {
+      "say": "{me.note_shut}"
+     },
+     {
+      "say": "{me.note_dim}"
+     },
+     {
+      "say": "小拇指勾过的那件事，这些年谁也没再提。",
+      "flags": [
+       "p_promise"
+      ]
+     }
+    ],
+    "after": [
+     {
+      "pair": {
+       "us/us": "你说：「要不，就咱俩。」",
+       "us/other": "你说：「要不，就咱俩。」{ta}的筷子停了。",
+       "us/friend": "你说：「要不，就咱俩。」{ta}想了很久。",
+       "us/alone": "你说：「要不，就咱俩。」{ta}低头给你续上水。",
+       "other/us": "你说有对象了，正想告诉{ta}呢。",
+       "friend/us": "{ta}说：「要不，就咱俩。」你想了很久。",
+       "alone/us": "{ta}说：「要不，就咱俩。」你低头给{ta}续上水。"
+      }
+     },
+     {
+      "pair": {
+       "us/us": "{ta}说：「我也这么想。想了好些年了。」",
+       "us/other": "「我有对象了。」{ta}说，「正想告诉你呢。」",
+       "us/friend": "「咱俩这样，不是挺好。」{ta}说。",
+       "us/alone": "「我这个人，一个人过惯了。」{ta}说。",
+       "other/us": "{ta}张了张嘴，说：「那挺好。」",
+       "friend/us": "「咱俩这样，不是挺好。」你说。",
+       "alone/us": "「我这个人，一个人过惯了。」你说。"
+      }
+     },
+     {
+      "pair": {
+       "us/other": "你说：「那挺好。」说完又说了一遍。",
+       "other/us": "过了一会儿，{ta}又说了一遍：「真挺好。」",
+       "us/friend": "你说：「对，挺好。」",
+       "friend/us": "{ta}说：「对，挺好。」"
+      }
+     }
+    ]
+   },
+   "y_wedding": {
+    "before": [
+     {
+      "say": "大人喝多了，又说起从前。"
+     },
+     {
+      "say": "「{ta}呀，{ta.told}。」"
+     },
+     {
+      "say": "「{me}也一样，{me.told}。」"
+     }
+    ],
+    "after": [
+     {
+      "say": "散了席，{ta}凑过来：「送别那年，我说了一句，你没听清。」",
+      "if": "{ta.stay}"
+     },
+     {
+      "say": "「我说的是，{ta.stay}。」"
+     }
+    ]
+   },
+   "mt_wedding": {
+    "before": [
+     {
+      "say": "大人喝多了，又说起从前。"
+     },
+     {
+      "say": "「{ta}呀，{ta.told}。」"
+     },
+     {
+      "say": "「{me}也一样，{me.told}。」"
+     }
+    ],
+    "after": [
+     {
+      "say": "散了席，{ta}凑过来：「送别那年，我说了一句，你没听清。」",
+      "if": "{ta.stay}"
+     },
+     {
+      "say": "「我说的是，{ta.stay}。」"
+     }
+    ]
+   },
+   "mt_wedding_near": {
+    "before": [
+     {
+      "say": "大人喝多了，又说起从前。"
+     },
+     {
+      "say": "「{ta}呀，{ta.told}。」"
+     },
+     {
+      "say": "「{me}也一样，{me.told}。」"
+     }
+    ],
+    "after": [
+     {
+      "say": "散了席，{ta}凑过来：「送别那年，我说了一句，你没听清。」",
+      "if": "{ta.stay}"
+     },
+     {
+      "say": "「我说的是，{ta.stay}。」"
+     }
+    ]
+   },
+   "s7_dig": {
+    "before": [
+     {
+      "say": "「还挖得动吗？」"
+     },
+     {
+      "say": "「你说呢。」"
+     }
+    ],
+    "after": [
+     {
+      "pair": {
+       "rest/rest": "歇够了，盒盖才撬开。",
+       "rest/open": "歇够了，盒盖才撬开。",
+       "open/rest": "歇够了，盒盖才撬开。",
+       "rebury/open": "你想埋回去。{ta}已经撬开了。",
+       "rebury/rest": "你想埋回去。{ta}说，看一眼再埋。",
+       "open/rebury": "{ta}想埋回去。你已经撬开了。",
+       "rest/rebury": "{ta}想埋回去。你说，看一眼再埋。"
+      }
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "say": "{ta}放的那样：{ta.box_out}。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "if": "{ta.box_out}",
+      "say": "翻过来，写着你的名字。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "voice": "ta",
+      "say": "{ta.box_in}"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "say": "你{ta.box_do}"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "say": "你放的那样：{me.box_out}。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "if": "{me.box_out}",
+      "say": "翻过来，写着{ta}的名字。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "voice": "me",
+      "say": "{me.box_in}"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "deeper"
+      ],
+      "say": "{ta}{me.box_do}"
+     },
+     {
+      "same": true,
+      "mine": [
+       "rebury"
+      ],
+      "say": "「老了再挖。」"
+     },
+     {
+      "same": true,
+      "mine": [
+       "rebury"
+      ],
+      "say": "「都这么老了。」"
+     }
+    ]
+   },
+   "s7_dig_shut": {
+    "after": [
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "say": "{ta}放的那样：{ta.box_out}。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "if": "{ta.box_out}",
+      "say": "翻过来，写着你的名字。你没念出声。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "voice": "ta",
+      "say": "{ta.box_in}"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "if": "{ta.box_out}",
+      "say": "你抬头看了一眼。{ta}正低着头看你那张。"
+     }
+    ]
+   },
+   "s7_dig_cold": {
+    "after": [
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "say": "{ta}放的那样：{ta.box_out}。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "if": "{ta.box_out}",
+      "say": "翻过来，写着你的名字。你没念出声。"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "voice": "ta",
+      "say": "{ta.box_in}"
+     },
+     {
+      "either": [
+       "open",
+       "rest",
+       "dig"
+      ],
+      "if": "{ta.box_out}",
+      "say": "你抬头看了一眼。{ta}正低着头看你那张。"
+     }
+    ]
+   },
+   "s7_dig_alone": {
+    "before": [
+     {
+      "say": "五十多年前说好的，两个人来挖。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "open": "盖子锈住了，撬了好一会儿。",
+       "home": "你把盒子抱回了家，搁在桌上。天黑了才打开。",
+       "leave": "埋回去以前，你还是打开看了一眼。"
+      }
+     },
+     {
+      "say": "{ta}放的那样：{ta.box_out}。"
+     },
+     {
+      "if": "{ta.box_out}",
+      "say": "翻过来，写着你的名字。"
+     },
+     {
+      "voice": "ta",
+      "say": "{ta.box_in}"
+     },
+     {
+      "if": "{ta.box_knock}",
+      "say": "你在铁皮盖上敲了三下。",
+      "cue": "knock"
+     },
+     {
+      "if": "{ta.box_knock}",
+      "say": "你把耳朵贴上去，听了一会儿。"
+     },
+     {
+      "if": "{ta.box_other}",
+      "say": "你把那张纸又看了一遍，折回原来那么小。"
+     }
+    ]
+   },
+   "s7_bench": {
+    "after": [
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{me.note_shut}",
+      "say": "你那张，到今天才拆。"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{ta.note}",
+      "say": "钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "voice": "ta",
+      "say": "{ta.note}"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{me.note}",
+      "say": "{ta}也念了一行。是你写的。"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "voice": "me",
+      "say": "{me.note}"
+     }
+    ]
+   },
+   "s7_bench_cold": {
+    "after": [
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{me.note_shut}",
+      "say": "你那张，到今天才拆。"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{ta.note}",
+      "say": "钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "voice": "ta",
+      "say": "{ta.note}"
+     },
+     {
+      "either": [
+       "note"
+      ],
+      "if": "{ta.note}",
+      "say": "你折回四折，揣进兜里。{ta}也折好了。"
+     }
+    ]
+   },
+   "s7_bench_note_alone": {
+    "before": [
+     {
+      "say": "你兜里有张纸条，折了四折。五十多年了，没拆过。",
+      "if": "{me.note_shut}"
+     }
+    ],
+    "after": [
+     {
+      "if": "{ta.note}",
+      "say": "底下的铅笔字，一个一个认得出来。"
+     },
+     {
+      "voice": "ta",
+      "say": "{ta.note}"
+     },
+     {
+      "if": "{ta.note}",
+      "say": "你冲着长椅空的那一半，念了一遍。"
+     }
+    ]
+   },
+   "ls_evening_wed": {
+    "before": [
+     {
+      "say": "这一天没什么可记的。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "kettle": "你把暖壶灌满了，塞子按了两回。",
+       "sleep": "「早点睡。」你说。",
+       "turn": "「明早我去买。」你说。",
+       "radio": "你把收音机拧小了一点。"
+      }
+     },
+     {
+      "ta": {
+       "kettle": "{ta}把明早的暖壶灌上了。",
+       "sleep": "「早点睡。」{ta}说。",
+       "turn": "「明早我去买。」{ta}说。",
+       "radio": "{ta}开着收音机，坐在那儿打盹。"
+      }
+     }
+    ]
+   },
+   "ls_evening": {
+    "before": [
+     {
+      "say": "这一天没什么可记的。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "bye": "「回见。」你说。",
+       "walk": "你多送了一段。",
+       "coat": "你把外套搭了过去。",
+       "look": "你走出去几步，站住，回头看了一眼。"
+      }
+     },
+     {
+      "ta": {
+       "bye": "「回见。」{ta}说。",
+       "walk": "{ta}多送了你一段，送到门口才走。",
+       "coat": "{ta}把外套搭在了你身上。「明天还我。」",
+       "look": "你走出去几步，听见{ta}站住了。"
+      }
+     }
+    ]
+   },
+   "ls_evening_shut": {
+    "after": [
+     {
+      "me": {
+       "name": "你喊了一声小名。",
+       "cough": "你咳嗽了一声。",
+       "slow": "你把步子放慢了。",
+       "pass": "你低着头走过去了。"
+      }
+     },
+     {
+      "ta": {
+       "name": "{ta}在后头喊了你一声小名。",
+       "cough": "{ta}在后头咳嗽了一声。",
+       "slow": "{ta}走得很慢。",
+       "pass": "{ta}低着头，从你身边走过去了。"
+      }
+     }
+    ]
+   },
+   "death": {
+    "after": [
+     {
+      "say": "{me.told}。"
+     }
+    ]
+   },
+   "ls_morning_wed": {
+    "before": [
+     {
+      "say": "早上六点，你醒了。"
+     },
+     {
+      "say": "你轻手轻脚下了床，怕把人吵醒。"
+     },
+     {
+      "say": "走到外屋，才想起来。"
+     },
+     {
+      "say": "{ta.eve}"
+     },
+     {
+      "say": "{ta.plate}"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "open": "你坐下来，把手绢一层一层打开。",
+       "cook": [
+        "菜热了两回。头一回忘了开火。",
+        "你摆了两双筷子，坐下，又拿走一双。"
+       ],
+       "call": [
+        "「吃饭了。」",
+        "屋里的钟走了几下。",
+        "「来了。」你自己应了一声。"
+       ],
+       "go": [
+        "窗口里的人问：「什么关系？」",
+        "你想了想，说：「三岁就认识。」"
+       ]
+      }
+     },
+     {
+      "mine": [
+       "cook",
+       "call",
+       "go"
+      ],
+      "say": "到了晚上，你才把那个手绢包打开。"
+     },
+     {
+      "say": "{me.kept}"
+     },
+     {
+      "say": "{ta.kept_note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。"
+     },
+     {
+      "voice": "me",
+      "say": "{me.note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "不知道{ta}看见过没有。"
+     }
+    ],
+    "watch": {
+     "open": "{ta}坐在床沿上，把手绢一层一层打开。看了很久。",
+     "cook": "{ta}把那半盘白菜热了，摆了两双筷子，又拿走一双。",
+     "call": "{ta}冲里屋喊了一声：「吃饭了。」",
+     "go": "窗口里的人问什么关系。{ta}说：「三岁就认识。」"
+    }
+   },
+   "ls_morning": {
+    "before": [
+     {
+      "say": "早上，有人敲门。三下。",
+      "cue": "knock"
+     },
+     {
+      "say": "「来了，来了。」你把鞋都穿反了。"
+     },
+     {
+      "say": "门开了。不是{ta}。"
+     },
+     {
+      "say": "{ta.eve}"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "open": "你把手绢一层一层打开。",
+       "sit": "水倒上了，凉了，又换了一杯。人走了以后，你才打开。",
+       "hold": "你攥了一路。到了家，关上门，才打开。",
+       "go": "你换了件干净衣裳，去送了送。回来以后才打开。"
+      }
+     },
+     {
+      "say": "{me.kept}"
+     },
+     {
+      "say": "{ta.kept_note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。"
+     },
+     {
+      "voice": "me",
+      "say": "{me.note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "不知道{ta}看见过没有。"
+     }
+    ],
+    "watch": {
+     "open": "{ta}把那个手绢包打开了。看了很久。",
+     "sit": "{ta}倒了杯水，凉了，又换了一杯。",
+     "hold": "{ta}攥着那个手绢包，走得很慢。",
+     "go": "{ta}换了件干净衣裳，走了很远的路，来送了送。"
+    }
+   },
+   "ls_morning_shut": {
+    "before": [
+     {
+      "say": "楼下贴了一张白纸。"
+     },
+     {
+      "say": "你走过去了，又走回来。上头是{ta}的名字。"
+     },
+     {
+      "say": "{ta.eve}"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "open": "你把手绢一层一层打开。",
+       "sit": "水倒上了，凉了，又换了一杯。人走了以后，你才打开。",
+       "hold": "你攥了一路。到了家，关上门，才打开。",
+       "go": "你换了件干净衣裳，去送了送。回来以后才打开。"
+      }
+     },
+     {
+      "say": "{me.kept}"
+     },
+     {
+      "say": "{ta.kept_note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。"
+     },
+     {
+      "voice": "me",
+      "say": "{me.note}"
+     },
+     {
+      "if": "{me.note}",
+      "say": "不知道{ta}看见过没有。"
+     }
+    ],
+    "watch": {
+     "open": "{ta}把那个手绢包打开了。看了很久。",
+     "sit": "{ta}倒了杯水，凉了，又换了一杯。",
+     "hold": "{ta}攥着那个手绢包，走得很慢。",
+     "go": "{ta}换了件干净衣裳，走了很远的路，来送了送。"
+    }
+   }
+  }
+ },
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -122755,7 +124786,7 @@ var CONTENT: Content = {
      ]
     },
     "title": "三根手指头",
-    "text": "早点铺门口，一个从小汽车上抱下来，一个从三轮车的菜筐里抱下来。老板娘问几岁了，两只手都伸出三根手指头。",
+    "text": "一片是呢子大衣的，一片沾着菜叶子。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。",
     "options": [
      {
       "id": "knock",
@@ -122775,7 +124806,7 @@ var CONTENT: Content = {
      },
      {
       "id": "hide",
-      "text": "躲到大人腿后头",
+      "text": "躲到那条裤腿后头",
       "tags": [
        "solitude"
       ],
@@ -122791,7 +124822,7 @@ var CONTENT: Content = {
      },
      {
       "id": "swap",
-      "text": "去坐坐那一辆",
+      "text": "不撒手，去坐坐那一辆",
       "tags": [
        "gentle"
       ],
@@ -122850,7 +124881,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "knock": {
-      "text": "你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。",
+      "text": "你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。",
       "memory": "敲了三下",
       "bond": {
        "sync": 3,
@@ -122861,8 +124892,8 @@ var CONTENT: Content = {
       ]
      },
      "hide": {
-      "text": "一条笔挺的裤腿，一条沾着泥的裤腿，后头各探出半个脑袋。你探出来，那边就缩回去。",
-      "memory": "两条裤腿",
+      "text": "一条笔挺的裤腿，一条沾着泥的裤腿，后头躲着的，都不是自己家的那个。",
+      "memory": "别人家的裤腿",
       "bond": {
        "sync": 2,
        "close": 2
@@ -122908,7 +124939,7 @@ var CONTENT: Content = {
      ]
     },
     "title": "三根手指头",
-    "text": "早点铺排着队，两个大人腿边各站着一个孩子。老板娘问几岁了，两只手都伸出来，都是三根手指头。",
+    "text": "那是别人家的大人。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。",
     "options": [
      {
       "id": "knock",
@@ -122928,7 +124959,7 @@ var CONTENT: Content = {
      },
      {
       "id": "hide",
-      "text": "躲到大人腿后头",
+      "text": "躲到那条裤腿后头",
       "tags": [
        "solitude"
       ],
@@ -123003,7 +125034,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "knock": {
-      "text": "你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。",
+      "text": "你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。",
       "memory": "敲了三下",
       "bond": {
        "sync": 3,
@@ -123014,8 +125045,8 @@ var CONTENT: Content = {
       ]
      },
      "hide": {
-      "text": "这条裤腿后头探出半个脑袋，那条后头就缩回去。队往前挪一步，两边跟着挪一步。",
-      "memory": "半个脑袋",
+      "text": "两边都躲在别人家的裤腿后头。大人低头一看，这个不是，那个也不是。",
+      "memory": "别人家的裤腿",
       "bond": {
        "sync": 2,
        "close": 2
@@ -123023,7 +125054,7 @@ var CONTENT: Content = {
       "flags": []
      },
      "candy": {
-      "text": "两块糖在桌子底下换了手。让大人牵走的时候，两个腮帮子都鼓着一边。",
+      "text": "两块糖在桌子底下换了手。让大人领回去的时候，两个腮帮子都鼓着一边。",
       "memory": "鼓着一边",
       "bond": {
        "sync": 3,
@@ -123051,7 +125082,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "早点买好了，一家往东，一家往西。走出去老远，两个孩子的脖子还扭着。",
+     "text": "两家大人回过头，各领各的。走出去老远，两个孩子的脖子还扭着。",
      "bond": {
       "close": 0
      },
@@ -123080,11 +125111,11 @@ var CONTENT: Content = {
      ]
     },
     "title": "对门",
-    "text": "蜂窝煤在楼道里码得比你还高。大人在门口说话，门缝后头有个跟你一般高的人，也捧着一只青蛙。一只铁皮的，一只纸叠的。",
+    "text": "你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两边怀里都有只青蛙，一只铁的，一只纸叠的。",
     "options": [
      {
       "id": "knock",
-      "text": "过去敲三下门",
+      "text": "敲三下门",
       "tags": [
        "adventure"
       ],
@@ -123100,7 +125131,7 @@ var CONTENT: Content = {
      },
      {
       "id": "hide",
-      "text": "躲到大人腿后头",
+      "text": "躲在门后头，不出声",
       "tags": [
        "solitude"
       ],
@@ -123116,7 +125147,7 @@ var CONTENT: Content = {
      },
      {
       "id": "swap",
-      "text": "跟对门换青蛙",
+      "text": "从门缝底下换青蛙",
       "tags": [
        "gentle"
       ],
@@ -123132,7 +125163,7 @@ var CONTENT: Content = {
      },
      {
       "id": "frog",
-      "text": "给青蛙上满弦",
+      "text": "把铁皮青蛙的弦拧到头",
       "requires": {
        "flags": [
         "fam_rich"
@@ -123153,7 +125184,7 @@ var CONTENT: Content = {
      },
      {
       "id": "paper",
-      "text": "按一下纸青蛙",
+      "text": "把纸青蛙塞出门缝",
       "requires": {
        "flags": [
         "fam_poor"
@@ -123175,7 +125206,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "knock": {
-      "text": "你敲了三下，门里头也敲了三下。大人把门打开的时候，你俩还隔着门板在敲。",
+      "text": "你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。",
       "memory": "敲了三下",
       "bond": {
        "sync": 3,
@@ -123186,8 +125217,8 @@ var CONTENT: Content = {
       ]
      },
      "hide": {
-      "text": "大人腿后头，这边探出半个脑袋，那边缩回去；那边探出来，这边又缩回去。两边大人的裤腿都揪皱了。",
-      "memory": "半个脑袋",
+      "text": "两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。",
+      "memory": "门缝里的影子",
       "bond": {
        "sync": 2,
        "close": 2
@@ -123195,7 +125226,7 @@ var CONTENT: Content = {
       "flags": []
      },
      "swap": {
-      "text": "青蛙换了手。拿着铁皮的那个，按它的屁股；拿着纸叠的那个，找它的弦。",
+      "text": "纸的那只从门缝底下钻过去了。铁的太厚，卡住了，等大人开了门，才换成。",
       "memory": "换过的青蛙",
       "bond": {
        "sync": 3,
@@ -123205,7 +125236,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "两道门槛上各蹲着一只青蛙，脸冲着脸。你俩让大人抱回了屋，两扇门都没关严。",
+     "text": "大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。",
      "bond": {
       "close": 0
      },
@@ -123229,11 +125260,11 @@ var CONTENT: Content = {
     "replaces": [],
     "requires": {},
     "title": "对门",
-    "text": "蜂窝煤在楼道里码得比你还高。两扇门对着开，大人在门口说话，门缝后头有个跟你一般高的人，也在往外看。",
+    "text": "你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两扇门对着，门缝底下都有一条光。",
     "options": [
      {
       "id": "knock",
-      "text": "过去敲三下门",
+      "text": "敲三下门",
       "tags": [
        "adventure"
       ],
@@ -123249,7 +125280,7 @@ var CONTENT: Content = {
      },
      {
       "id": "hide",
-      "text": "躲到大人腿后头",
+      "text": "躲在门后头，不出声",
       "tags": [
        "solitude"
       ],
@@ -123265,7 +125296,7 @@ var CONTENT: Content = {
      },
      {
       "id": "candy",
-      "text": "递过去一块糖",
+      "text": "从门缝底下推过去一块糖",
       "tags": [
        "gentle"
       ],
@@ -123281,7 +125312,7 @@ var CONTENT: Content = {
      },
      {
       "id": "frog",
-      "text": "拿出上弦的铁皮青蛙",
+      "text": "把铁皮青蛙的弦拧到头",
       "requires": {
        "flags": [
         "fam_rich"
@@ -123302,7 +125333,7 @@ var CONTENT: Content = {
      },
      {
       "id": "paper",
-      "text": "拿出叠好的纸青蛙",
+      "text": "把纸青蛙塞出门缝",
       "requires": {
        "flags": [
         "fam_poor"
@@ -123324,7 +125355,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "knock": {
-      "text": "你敲了三下，门里头也敲了三下。大人把门打开的时候，你俩还隔着门板在敲。",
+      "text": "你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。",
       "memory": "敲了三下",
       "bond": {
        "sync": 3,
@@ -123335,8 +125366,8 @@ var CONTENT: Content = {
       ]
      },
      "hide": {
-      "text": "大人腿后头，这边探出半个脑袋，那边缩回去；那边探出来，这边又缩回去。两边大人的裤腿都揪皱了。",
-      "memory": "半个脑袋",
+      "text": "两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。",
+      "memory": "门缝里的影子",
       "bond": {
        "sync": 2,
        "close": 2
@@ -123344,8 +125375,8 @@ var CONTENT: Content = {
       "flags": []
      },
      "candy": {
-      "text": "一块水果糖递过去，一块奶糖递过来。攥到中午，糖纸都粘住了。",
-      "memory": "两块糖",
+      "text": "两块糖在楼道当中碰上了。门缝底下各伸出来一只手，都差着一截。",
+      "memory": "都够不着",
       "bond": {
        "sync": 3,
        "close": 2
@@ -123353,8 +125384,8 @@ var CONTENT: Content = {
       "flags": []
      },
      "frog": {
-      "text": "两只一模一样的铁皮青蛙从两扇门里蹦出来，到楼道当中没了劲儿。你俩蹲下去上弦，拧的都是对面那只。",
-      "memory": "对面那只",
+      "text": "两只青蛙都卡在门底下，嗡嗡地转。没劲了，两边又一齐拧上。",
+      "memory": "门底下的青蛙",
       "bond": {
        "sync": 3,
        "close": 2
@@ -123362,8 +125393,8 @@ var CONTENT: Content = {
       "flags": []
      },
      "paper": {
-      "text": "两只纸叠的青蛙在楼道当中碰了头。你按那只，对门的按这只，按到后来都扁了，还在蹦。",
-      "memory": "扁了的青蛙",
+      "text": "两只纸青蛙停在楼道当中，脸冲着脸。大人上楼看见了，抬脚绕了过去。",
+      "memory": "脸冲着脸",
       "bond": {
        "sync": 3,
        "close": 2
@@ -123372,7 +125403,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "大人说完话，两扇门都关上了。过了一会儿，这扇开条缝又合上；那扇再开条缝，楼道里只剩蜂窝煤。",
+     "text": "大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。",
      "bond": {
       "close": 0
      },
@@ -125130,7 +127161,7 @@ var CONTENT: Content = {
      "minAge": 8
     },
     "title": "铁皮盒子",
-    "text": "河边第三棵柳树底下，你俩挖了个坑。盒子是装过饼干的，铁皮的，盖上印着外国字。说好了，老了再来挖。",
+    "text": "河边第三棵柳树底下，你俩挖了个坑。铁皮盒子盖上印着外国字。说好了，老了再来挖。",
     "options": [
      {
       "id": "letter",
@@ -126020,8 +128051,8 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "read": {
-      "text": "一个走到车棚后头，一个走到操场那头，一样的四折打开了。最底下那行字，都很小。",
-      "memory": "最底下一行",
+      "text": "最底下一行，铅笔写的，又拿钢笔涂掉了。两个人都举起来对着太阳照，隔着一个操场。",
+      "memory": "涂掉的那行",
       "bond": {
        "sync": 3,
        "close": 3
@@ -126031,8 +128062,8 @@ var CONTENT: Content = {
       ]
      },
      "reply": {
-      "text": "第二天课本又换了回来。纸条上多了一行，字比上一行还小。",
-      "memory": "多了一行",
+      "text": "第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。",
+      "memory": "也涂掉了",
       "bond": {
        "sync": 3,
        "close": 3
@@ -126134,8 +128165,8 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "read": {
-      "text": "两张纸条上都抄着几道题，最底下一行小字，跟上头隔着好几行。",
-      "memory": "隔着好几行",
+      "text": "上头抄着几道题。最底下一行，铅笔写的，又拿钢笔涂掉了，涂得很密。",
+      "memory": "涂掉的那行",
       "bond": {
        "sync": 3,
        "close": 2
@@ -126145,7 +128176,7 @@ var CONTENT: Content = {
       ]
      },
      "reply": {
-      "text": "第二天，塑料袋又挂回了对门的把手上。纸条上多了一行，字比上一行还小。",
+      "text": "第二天，塑料袋又挂回了对门的把手上。最底下多了一行，也拿钢笔涂掉了。",
       "memory": "又挂了回去",
       "bond": {
        "sync": 3,
@@ -126246,8 +128277,8 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "read": {
-      "text": "两张纸条上都是数学题的答案，最底下还有一行小字。被窝里的手电筒，关了又开，开了又关。",
-      "memory": "最底下一行",
+      "text": "上头是数学题的答案。最底下一行，铅笔写的，又拿钢笔涂掉了。手电筒贴着纸照，也没照出来。",
+      "memory": "涂掉的那行",
       "bond": {
        "sync": 3,
        "close": 3
@@ -126257,8 +128288,8 @@ var CONTENT: Content = {
       ]
      },
      "reply": {
-      "text": "第二天课本又换了回来。纸条上多了一行，字比上一行还小。",
-      "memory": "多了一行",
+      "text": "第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。",
+      "memory": "也涂掉了",
       "bond": {
        "sync": 3,
        "close": 3
@@ -127144,9 +129175,34 @@ var CONTENT: Content = {
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "说一句「别走」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
+     "stay": {
+      "text": "都说了一句，都让喇叭盖过去了。车开了，两张嘴还张着。",
+      "memory": "让喇叭盖了",
+      "bond": {
+       "sync": 4,
+       "close": 4
+      },
+      "flags": []
+     },
      "write": {
       "text": "「到了来信。」「到了就写。」喇叭响了，后头那句谁也没听清，都点了头。",
       "memory": "都点了头",
@@ -127273,9 +129329,34 @@ var CONTENT: Content = {
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "说一句「别走」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
+     "stay": {
+      "text": "都说了一句，都让发动机盖过去了。车开了，两张嘴还张着。",
+      "memory": "没听清的一句",
+      "bond": {
+       "sync": 4,
+       "close": 4
+      },
+      "flags": []
+     },
      "write": {
       "text": "「到了来信。」话刚说完，车又倒了回来：那一兜，还在台阶上搁着。",
       "memory": "到了来信",
@@ -127412,9 +129493,34 @@ var CONTENT: Content = {
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "说一句「别走」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
+     "stay": {
+      "text": "都说了一句，后备箱正好扣上，咣的一声。「你说什么？」「没什么。」",
+      "memory": "咣的一声",
+      "bond": {
+       "sync": 4,
+       "close": 4
+      },
+      "flags": []
+     },
      "write": {
       "text": "「到了来信。」一封走两个礼拜，一来一回，就是一个月。",
       "memory": "一来一回",
@@ -127552,9 +129658,34 @@ var CONTENT: Content = {
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "说一句「别走」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
+     "stay": {
+      "text": "都说了一句，锣鼓正敲到响处，谁也没听见。两张嘴动了动，又合上了。",
+      "memory": "锣鼓盖过去了",
+      "bond": {
+       "sync": 4,
+       "close": 4
+      },
+      "flags": []
+     },
      "write": {
       "text": "「到了来信。」「到了来信。」带兵的在边上听见了：「信封上写信箱号。」",
       "memory": "信箱号",
@@ -127694,9 +129825,34 @@ var CONTENT: Content = {
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "stay",
+      "text": "说一句「别走」",
+      "tags": [
+       "gentle"
+      ],
+      "effects": {
+       "self": {
+        "mood": -2
+       },
+       "other": {},
+       "bond": {},
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
+     "stay": {
+      "text": "都说了一句，声音压得太低。「你说什么？」「没什么，路上慢点。」",
+      "memory": "压得太低",
+      "bond": {
+       "sync": 4,
+       "close": 4
+      },
+      "flags": []
+     },
      "write": {
       "text": "「到了来信。」「到了就写。」都压着嗓子。楼下早点铺的鏊子，响了头一声。",
       "memory": "压着嗓子",
@@ -138318,7 +140474,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "open": {
-      "text": "撬开了，东西一样不少。一样一样摆在草上，都比记得的小。",
+      "text": "盒盖撬开了，东西一样不少。都比记得的小。",
       "memory": "比记得的小",
       "bond": {
        "sync": 3,
@@ -138355,7 +140511,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "盒子在你俩当间挪过来，又挪过去，末了搁在土堆顶上，盖子朝下扣着。",
+     "text": "日头挪到了头顶。盒子又埋了回去，这回埋得浅，好找。",
      "bond": {
       "close": 0
      },
@@ -139349,8 +141505,8 @@ var CONTENT: Content = {
       "flags": []
      },
      "note": {
-      "text": "两个兜里各揣着一张，还叠着四折。捏到起身，也没掏出来。",
-      "memory": "兜里的纸条",
+      "text": "两个兜里各揣着一张，还叠着四折。都打开了，都侧过身去看。",
+      "memory": "侧过身去看",
       "bond": {
        "sync": 3,
        "close": 2
@@ -139516,8 +141672,8 @@ var CONTENT: Content = {
       "flags": []
      },
      "note": {
-      "text": "两张纸条都掏了出来，折痕磨得发白。最底下那行，都拿大拇指按着。",
-      "memory": "按着的那行",
+      "text": "两张纸条都掏了出来，折痕磨得发白。涂掉的那行，钢笔的颜色褪了，铅笔还在。",
+      "memory": "铅笔还在",
       "bond": {
        "sync": 4,
        "close": 3
@@ -139564,7 +141720,7 @@ var CONTENT: Content = {
      ]
     },
     "title": "长椅",
-    "text": "纸条展开，对着长椅空的那一半念。最底下那行，念得跟字一样小。",
+    "text": "那张纸条在兜里揣着。最底下涂掉的那行，钢笔的颜色褪了。",
     "options": [
      {
       "id": "fold",

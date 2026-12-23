@@ -423,7 +423,7 @@ func _check_song_list() -> void:
 		for f in files:
 			var a: Variant = load("%s%s.ogg" % [SongBook.DIR, f])
 			_ok(a is AudioStream and absf(a.get_length() - float(s.seconds)) < 0.0005, "新歌 %s 缺了，或者长度和歌单对不上" % f)
-		if not s.stems.is_empty():
+		if id in Director.STAGE_FILE.values():
 			_ok(SongBook.section_at(s, "chorus") > 0.0, "新歌 %s 没写副歌从哪儿起" % id)
 	for f in SongBook.shorts:
 		_ok(load("%s%s.ogg" % [SongBook.DIR, f]) is AudioStream, "新歌里短的 %s 缺了" % f)
@@ -494,6 +494,40 @@ func _check_songs(manifest: Dictionary) -> void:
 	for i in int(float(manifest.files["music/grow_young.ogg"].seconds) * 10.0) + 3:
 		m._process(0.1)
 	_ok(m.is_playing_piece() and m.stage == "young" and m._t >= 19.2, "长大：从副歌头上进来：%s %.2f" % [m.stage, m._t])
+
+	# 地方的歌：到了旱冰场换成它，走了换回来；写明地点的比写整张图的优先
+	SongBook.list["wave"] = {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base"], "place": {"zones": ["rink"], "instead_of": ["mus_disco"]}}
+	SongBook.list["film"] = {"stems": [], "place": {"scenes": ["cinema"]}}
+	_ok(SongBook.place_song("rink", "cinema") == "wave" and SongBook.place_song("cinema_door", "cinema") == "film" and SongBook.place_song("river", "river") == "", "哪个地方放哪首")
+	for k in ["drums", "base"]:
+		m._cache["songs/wave_" + k] = m._load("teen_bed", true)
+	m.set_place("wave")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._names == ["drums", "base"] and m._t < 2.0, "到了旱冰场，三秒半里换成那儿的歌，从头放：%s %.1f" % [m._names, m._t])
+	m._apply_stage("young")
+	m._state = MusicPlayer.REST
+	m.highlight("young_pass")
+	for i in int(left * 10.0) + 3:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._t < 2.0, "这首没写副歌：过线以后从头进")
+	m.set_place("")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and "qing" in m._names, "走了换回青年那首")
+	SongBook.on = false
+	_ok(SongBook.place_song("rink", "cinema") == "", "选了老歌，地方的歌也不放")
+	SongBook.on = true
+	var d := Director.new()
+	root.add_child(d)
+	d._scene_of = {"rink": "cinema", "river": "river"}
+	d._step_place("rink")
+	_ok(d.music._place == "wave" and d.scape.muted == ["mus_disco"], "导演：到了旱冰场，现场的迪斯科让给新歌")
+	d._step_place("out")
+	_ok(d.music._place == "wave", "两个地点之间的空当不换歌")
+	d._step_place("river")
+	_ok(d.music._place == "" and d.scape.muted.is_empty(), "到了河边都还回去")
+	d.queue_free()
 
 	# 投胎抽到好人家：没有 rich 就什么也不动；有的话硬切，放完再从头
 	m.set_mode("roll")

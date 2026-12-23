@@ -15,6 +15,7 @@ const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
+const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -70,6 +71,7 @@ var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
 var focus: FocusUi  ## 心思：过一道关定一回这几年图什么，日子照着它自己过（ui/focus_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
@@ -124,6 +126,7 @@ var scroll_replay: Control   ## 正盖在长卷页上放的一生回放（ui/lif
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _met := false        ## 不住一处的两个人刚认识（log 的 meet）：和年代卡一起排队弹
+var _gone_words: Array = []  ## 讣告那一页上多出来的话（服务器拼的）
 var _gone := ""         ## 刚走的是谁：离世那一页也排在这条队里
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
@@ -415,6 +418,8 @@ func _build_layers() -> void:
 	ui.add_child(modal)
 	modal_back = Backdrop.new()
 	modal.add_child(modal_back)
+	drama = DramaUi.new(self)
+	modal.add_child(drama.back())
 	modal_who = Cutin.new()
 	modal.add_child(modal_who)
 	modal_center = CenterContainer.new()
@@ -447,6 +452,7 @@ func _build_layers() -> void:
 		pad.add_theme_constant_override("margin_" + side, MODAL_PAD if side != "top" else 6)
 	modal_scroll.add_child(pad)
 	pad.add_child(modal_body)
+	modal.add_child(drama)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
 
@@ -1629,6 +1635,7 @@ func _on_world_state(data: Dictionary) -> void:
 ## width：卡片多宽。普通的 MODAL_WIDTH；选项并排或左右分栏的用 MODAL_WIDE / _options_width()
 ## browse：自己点开看的卡（下一道关、成长账、本事），返回键就合上；别的卡要按卡上的按钮
 func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
+	drama.stop()  # 正演着又有卡要弹：卡要紧，戏收掉
 	day_card = null
 	_clear(modal_body)
 	modal.set_meta("browse", browse)
@@ -1704,6 +1711,8 @@ func _stand(people: Array) -> float:
 
 
 func _close_modal() -> void:
+	modal.set_meta("turns", false)
+	drama.stop()
 	modal.visible = false
 	day_card = null
 	if modal.has_meta("waiting_event"):
@@ -1734,7 +1743,11 @@ func _keep_result() -> void:
 func _replay_held() -> bool:
 	_replaying = true
 	while not _held_logs.is_empty() and not modal.visible:
-		cards.show_result(_held_logs.pop_front())
+		var held_log: Dictionary = _held_logs.pop_front()
+		if str(held_log.get("kind", "")) == "day":
+			_show_day(held_log)
+		else:
+			cards.show_result(held_log)
 	if not modal.visible and not _held_event.is_empty():
 		var held := _held_event
 		_held_event = {}
@@ -1758,6 +1771,12 @@ func _on_log_entries(data: Dictionary) -> void:
 			_met = true
 			Near.meet(life)
 			_era_wait = maxf(_era_wait, 0.5)
+		if drama.on:
+			if drama.part == "before" and _dict(e.get("events")).get(my_role) == drama.event_id:
+				drama.stop()  # 还没演完，这件事已经结了（影子替我选了）：直接看结果
+			elif kind in ["mirror", "milestone", "solo", "day"]:
+				_held_logs.append(e)  # 演着的时候来的都排在后头。最后那个傍晚一过就是夜里，别让日结卡把话盖掉
+				continue
 		var echo: bool = kind == "solo" and e.get("duet") is Dictionary and e.duet.get("echo") == true
 		if kind in ["mirror", "milestone", "solo"] and not echo:
 			if not _held_event.is_empty() and str(_dict(_held_event.get("event")).get("eventId", "")) in _dict(e.get("events")).values():
@@ -1796,55 +1815,7 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif echo:
 			duet.show_echo(e)
 		elif kind == "day":
-			# 一天过完：撕下来的一页日历。分在外地和河畔里的时候，底下压着 TA 的信（post.ts）
-			var letters := LetterCard.mine(e, my_role)
-			var has_goal := not _dict(_dict(e.get("goal")).get(my_role)).is_empty()
-			_open_modal(MODAL_WIDE if not letters.is_empty() or has_goal or snaps.score > 0 else MODAL_WIDTH)
-			var photo: Texture2D = snaps.photo() if letters.is_empty() else null  # 来信的那天，信就占满了
-			var page: Container = modal_body
-			var desk: Container = null
-			var side: Container = null  ## 右栏：下一道关（没有信的时候）
-			var head: Container = modal_body
-			if photo != null:  # 左边是今天这张相片和一句话，右边是今天的账
-				var cols3: Array = _columns(modal_body, 1.0, 1.06, 64)
-				head = cols3[0]
-				page = cols3[1]
-				head.add_child(DayCard.Print.new(photo))
-				snaps.keep(e, guide.chapter_at(int(e.get("age", LifeTime.at(int(e.get("turn", 0))).age))))
-			Kit.chip(head, str(e.label), P.role_color(my_role))
-			_label(head, str(e.text), P.FS_H, P.INK)
-			if photo == null:
-				Kit.rule(modal_body, P.HAIR)
-			if photo != null:
-				pass
-			elif not letters.is_empty():
-				var cols: Array = _columns(modal_body, 1.0, 1.25, 56)
-				page = cols[0]
-				desk = cols[1]
-			elif has_goal:
-				var cols2: Array = _columns(modal_body, 1.15, 1.0, 56)
-				page = cols2[0]
-				side = cols2[1]
-			# 今天的时间花在哪、长了多少、朝下一道关挪了几分、照这样还要几个日子（day_card.gd）
-			DayCard.build(page, e, my_role, _other(), names, side, head if photo != null else null)
-			day_card = page
-			habits.day_block(page)
-			# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
-			var soon := info.skills_soon(1)
-			if not soon.is_empty():
-				_label(side if side != null else page, GoalPanel.soon_line(soon[0]), P.FS_CAPTION, P.INK_MID)
-			if desk != null:
-				_label(page, "早上，信到了。", 32, P.role_color(_other()))
-				for l in letters:
-					LetterCard.build(desk, l, names)
-				if e.get("crossed") is String:
-					_label(desk, str(e.crossed), 30, P.INK_SOFT)
-			# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
-			# 得往下滚才看得见（真客户端试玩二十一岁那天就卡在这儿）。放到信底下；还是出了屏幕就钉在卡片下沿
-			var go := _primary(side if side != null else (desk if desk != null else page), "下一个被记住的日子", _close_modal)
-			_gap(page, 4)
-			_pin(go)
-			modal.set_meta("turns", letters.is_empty())  # 照着心思过的时候，看够了自己翻（focus_ui.gd）
+			_show_day(e)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:
@@ -1877,7 +1848,60 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "death":
 			# 离世：整屏一页，等今天的小结合上再弹（_pump_era）
 			_gone = AfterMe.who(e, names)
+			_gone_words = DramaUi.lines_for(e, my_role)
 			_era_wait = maxf(_era_wait, 0.5)
+
+
+## 一天过完：撕下来的一页日历。分在外地和河畔里的时候，底下压着 TA 的信（post.ts）
+func _show_day(e: Dictionary) -> void:
+	var letters := LetterCard.mine(e, my_role)
+	var has_goal := not _dict(_dict(e.get("goal")).get(my_role)).is_empty()
+	_open_modal(MODAL_WIDE if not letters.is_empty() or has_goal or snaps.score > 0 else MODAL_WIDTH)
+	var photo: Texture2D = snaps.photo() if letters.is_empty() else null  # 来信的那天，信就占满了
+	var page: Container = modal_body
+	var desk: Container = null
+	var side: Container = null  ## 右栏：下一道关（没有信的时候）
+	var head: Container = modal_body
+	if photo != null:  # 左边是今天这张相片和一句话，右边是今天的账
+		var cols3: Array = _columns(modal_body, 1.0, 1.06, 64)
+		head = cols3[0]
+		page = cols3[1]
+		head.add_child(DayCard.Print.new(photo))
+		snaps.keep(e, guide.chapter_at(int(e.get("age", LifeTime.at(int(e.get("turn", 0))).age))))
+	Kit.chip(head, str(e.label), P.role_color(my_role))
+	_label(head, str(e.text), P.FS_H, P.INK)
+	if photo == null:
+		Kit.rule(modal_body, P.HAIR)
+	if photo != null:
+		pass
+	elif not letters.is_empty():
+		var cols: Array = _columns(modal_body, 1.0, 1.25, 56)
+		page = cols[0]
+		desk = cols[1]
+	elif has_goal:
+		var cols2: Array = _columns(modal_body, 1.15, 1.0, 56)
+		page = cols2[0]
+		side = cols2[1]
+	# 今天的时间花在哪、长了多少、朝下一道关挪了几分、照这样还要几个日子（day_card.gd）
+	DayCard.build(page, e, my_role, _other(), names, side, head if photo != null else null)
+	day_card = page
+	habits.day_block(page)
+	# 收工是想明天的时候：往后哪道关认哪样本事，提前说一句（只说一样）
+	var soon := info.skills_soon(1)
+	if not soon.is_empty():
+		_label(side if side != null else page, GoalPanel.soon_line(soon[0]), P.FS_CAPTION, P.INK_MID)
+	if desk != null:
+		_label(page, "早上，信到了。", 32, P.role_color(_other()))
+		for l in letters:
+			LetterCard.build(desk, l, names)
+		if e.get("crossed") is String:
+			_label(desk, str(e.crossed), 30, P.INK_SOFT)
+	# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
+	# 得往下滚才看得见（真客户端试玩二十一岁那天就卡在这儿）。放到信底下；还是出了屏幕就钉在卡片下沿
+	var go := _primary(side if side != null else (desk if desk != null else page), "下一个被记住的日子", _close_modal)
+	_gap(page, 4)
+	_pin(go)
+	modal.set_meta("turns", letters.is_empty())  # 照着心思过的时候，看够了自己翻（focus_ui.gd）
 
 
 ## 年代卡：攒着的年代大事，等弹窗（关口揭晓、收工小结、事件）都关了、别的墨卡也揭开了，再一起弹。
@@ -1902,8 +1926,9 @@ func _flush_era() -> void:
 	_met = false
 	if _gone != "":
 		var person := _dict(_dict(life.get("persons")).get(_gone))
-		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season() if world != null else ""))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season() if world != null else "", _gone_words))
 		_gone = ""
+		_gone_words = []
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):
 		pages.append(Era.specs(pg))
 	_era_queue.clear()

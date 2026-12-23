@@ -200,6 +200,7 @@ func _initialize() -> void:
 		var d = JSON.parse_string(old)
 		if d is Dictionary:
 			meta = d
+	Stage3D.Cine.steady = true
 	Stage3D.set_mode("on", false)  # 软件渲染很慢，别让自动模式退回 2D
 	_run()
 

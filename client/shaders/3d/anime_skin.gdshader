@@ -3,6 +3,7 @@ render_mode cull_back;
 // 日漫脸的皮肤（docs/CHARACTERS.md 第三套）。脸、脖子、手共用：明暗只切一刀，刀口窄窄一道渗红；脸的切法由贴图里画的偏置改，
 // 鼻影、远眼底下那块三角亮都是画的，不靠真鼻子去投。UV2 = (1 有贴图 0 平色, 1 不描线，给 figure_line 用)。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mask_tex : filter_linear_mipmap, repeat_disable; // R 偏置（光从人的左手来） G 恒暗 B 高光 A 脸红
@@ -87,7 +88,9 @@ void fragment() {
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	float nl = dot(NORMAL, LIGHT);
 	if (LIGHT_IS_DIRECTIONAL) {
 		vec3 hx = normalize((VIEW_MATRIX * vec4(head_x, 0.0)).xyz);

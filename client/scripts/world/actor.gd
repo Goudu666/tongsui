@@ -139,6 +139,7 @@ const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4]
 var role := "qing"
 var display_name := ""
 var is_local := false
+var led := false  ## 照着心思过（ui/focus_ui.gd）：自己这个人也由服务器领着走，和对门一样从插值缓冲里取位置
 var net_target := Vector2.ZERO   ## 远端：插值缓冲算出的位置（已经是平滑的）
 var snap_remote := false         ## 下一帧直接跳到 net_target（重连快照）
 var action_label := ""
@@ -329,7 +330,7 @@ func advance(delta: float) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	var before := position
-	if is_local:
+	if is_local and not led:
 		advance(delta)
 	else:
 		if snap_remote or position.distance_to(net_target) > 500.0:
@@ -644,6 +645,11 @@ func _draw_over(cv: CanvasItem) -> void:
 	elif action_label != "" and not quiet_label:
 		_doing_tag(cv, Vector2(label_dx, label_dy + head - 18 + sin(_t * 3.0) * 3.0), P.OVERLAP if together else P.INK)
 	_draw_bubbles(cv, head, c)
+
+
+## 正往哪边走（-1 左 / 1 右，站着是 0）：3D 的镜头跟着往那边让一点
+func heading() -> float:
+	return 0.0 if not walking else (1.0 if _dir == 2 else -1.0)
 
 
 ## 两人面对面时，气泡往外让。按眼前的位置算，插值、离线逛逛、两个人恰好站在同一点也管用。

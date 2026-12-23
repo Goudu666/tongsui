@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
 // 虹膜：一片贴图，UV2 是这只眼里的位置（-1..1）。眼珠比眼皮深一截，侧看时往里错开；高光是画死的，不跟灯跑。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform sampler2D iris_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float glint = 1.0;
@@ -41,7 +42,8 @@ void fragment() {
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		key = skin_lamp(key) * ATTENUATION;
 	}

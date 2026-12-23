@@ -5,7 +5,7 @@
 // 发出去两处：EVENT 带 drama（选之前），LOG 的那一条带 drama（选之后；讣告带的是那一页上多出来的一行）。都不进长卷、不进存档，旧包不认也不碍事。
 
 /** 给客户端的一句。v：这是谁写的 / 说的（信、纸条），用那个人的颜色；c：这一句响什么（audio_director 的 cue） */
-interface DramaLine { t: string; v?: Role; c?: string }
+interface DramaLine { t: string; v?: Role; /** 纸上落的款，没有就落名字 */ n?: string; c?: string }
 type DramaView = { [R in Role]?: DramaLine[] };
 
 /** 内容里的一条（build-content 把光写一句话的也整成 { say }）。条件都满足、句子里的 {…} 都填得上，才说 */
@@ -32,6 +32,8 @@ interface DramaItem {
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
   voice?: "me" | "ta";
+  /** 落款前头加几个字（小时候的阿蘅）：故事里的人写的，别像对面那个真人刚写的 */
+  by?: string;
   /** 两张纸写的一模一样（三岁选了同一样）：第二张不念了，说这一句 */
   twin?: string;
   cue?: string;
@@ -117,6 +119,7 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
     if (!t) continue;
     var line: DramaLine = { t: t };
     if (it.voice) line.v = it.voice === "me" ? role : lifeOther(role);
+    if (it.by && line.v) line.n = it.by + s.persons![line.v].name;
     if (it.cue) line.c = it.cue;
     // 句子里自己敲了三下的，不用每条都写 cue
     else if (/敲了三下|，三下。$/.test(t)) line.c = "knock";

@@ -335,11 +335,11 @@ scenes:
       - pair: { rest/rest: 歇够了，盒盖才撬开。, rest/open: 歇够了，盒盖才撬开。, open/rest: 歇够了，盒盖才撬开。, rebury/open: "你想埋回去。{ta}已经撬开了。", rebury/rest: "你想埋回去。{ta}说，看一眼再埋。", open/rebury: "{ta}想埋回去。你已经撬开了。", rest/rebury: "{ta}想埋回去。你说，看一眼再埋。" }
       - { either: [ open, rest, deeper ], say: "{ta}放的那样：{ta.box_out}。" }
       - { either: [ open, rest, deeper ], if: "{ta.box_out}", say: 翻过来，写着你的名字。 }
-      - { either: [ open, rest, deeper ], voice: ta, say: "{ta.box_in}" }
+      - { either: [ open, rest, deeper ], voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { either: [ open, rest, deeper ], say: "你{ta.box_do}" }
       - { either: [ open, rest, deeper ], say: "你放的那样：{me.box_out}。" }
       - { either: [ open, rest, deeper ], if: "{me.box_out}", say: "翻过来，写着{ta}的名字。" }
-      - { either: [ open, rest, deeper ], voice: me, say: "{me.box_in}", twin: 你写的也是这几个字，一个不差。 }
+      - { either: [ open, rest, deeper ], voice: me, by: 小时候的, say: "{me.box_in}", twin: 你写的也是这几个字，一个不差。 }
       - { either: [ open, rest, deeper ], say: "{ta}{me.box_do}" }
       - { same: true, mine: [ rebury ], say: 「老了再挖。」 }
       - { same: true, mine: [ rebury ], say: 「都这么老了。」 }
@@ -348,7 +348,7 @@ scenes:
     after:
       - { either: [ open, rest, dig ], say: "{ta}放的那样：{ta.box_out}。" }
       - { either: [ open, rest, dig ], if: "{ta.box_out}", say: 翻过来，写着你的名字。你没念出声。 }
-      - { either: [ open, rest, dig ], voice: ta, say: "{ta.box_in}" }
+      - { either: [ open, rest, dig ], voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { either: [ open, rest, dig ], if: "{ta.box_out}", say: "你抬头看了一眼。{ta}正低着头看你那张。" }
   s7_dig_cold: *dig_quiet
   # TA 已经不在了
@@ -362,7 +362,7 @@ scenes:
           leave: 埋回去以前，你还是打开看了一眼。
       - "{ta}放的那样：{ta.box_out}。"
       - { if: "{ta.box_out}", say: 翻过来，写着你的名字。 }
-      - { voice: ta, say: "{ta.box_in}" }
+      - { voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { if: "{ta.box_knock}", say: 你在铁皮盖上敲了三下。, cue: knock }
       - { if: "{ta.box_knock}", say: 你把耳朵贴上去，听了一会儿。 }
       - { if: "{ta.box_other}", say: 你把那张纸又看了一遍，折回原来那么小。 }
@@ -372,21 +372,21 @@ scenes:
     after:
       - { either: [ note ], if: "{me.note_shut}", say: 你那张，到今天才拆。 }
       - { either: [ note ], if: "{ta.note}", say: 钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。 }
-      - { either: [ note ], voice: ta, say: "{ta.note}" }
+      - { either: [ note ], voice: ta, by: 那时候的, say: "{ta.note}" }
       - { either: [ note ], if: "{me.note}", say: "{ta}也念了一行。是你写的。" }
-      - { either: [ note ], voice: me, say: "{me.note}" }
+      - { either: [ note ], voice: me, by: 那时候的, say: "{me.note}" }
   s7_bench_cold:
     after:
       - { either: [ note ], if: "{me.note_shut}", say: 你那张，到今天才拆。 }
       - { either: [ note ], if: "{ta.note}", say: 钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。 }
-      - { either: [ note ], voice: ta, say: "{ta.note}" }
+      - { either: [ note ], voice: ta, by: 那时候的, say: "{ta.note}" }
       - { either: [ note ], if: "{ta.note}", say: "你折回四折，揣进兜里。{ta}也折好了。" }
   s7_bench_note_alone:
     before:
       - { say: 你兜里有张纸条，折了四折。五十多年了，没拆过。, if: "{me.note_shut}" }
     after:
       - { if: "{ta.note}", say: 底下的铅笔字，一个一个认得出来。 }
-      - { voice: ta, say: "{ta.note}" }
+      - { voice: ta, by: 那时候的, say: "{ta.note}" }
       - { if: "{ta.note}", say: 你冲着长椅空的那一半，念了一遍。 }
 
   # ---------- 先走的那个人 ----------

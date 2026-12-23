@@ -66,6 +66,7 @@ function live(seed, met, content = C, hook = () => {}) {
   assert.deepEqual(after(s, "s7_dig", "rebury", "rebury").qing, ["「老了再挖。」", "「都这么老了。」"], "都说埋回去，就不念信");
   assert.ok(has(after(s, "s7_dig", "rebury", "open").qing, "你想埋回去。"), "一个要埋、一个撬开了");
 
+  assert.ok(G("dramaAfter")(s, C, did(s, "s7_dig", "open", "open", s.turn)).qing.some((l) => l.v === "mei" && l.n === "小时候的" + s.persons.mei.name), "落款看得出是小时候写的");
   // 两个人三岁都敲了门：两封信一样，第二封不重念
   const same = lifeAt(65);
   did(same, "s1_door", "knock", "knock");

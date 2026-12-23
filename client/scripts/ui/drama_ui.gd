@@ -295,7 +295,7 @@ func _draw() -> void:
 	if not line.has("v"):
 		_draw_shade(bar)
 	if line.has("v"):
-		_draw_paper(text, str(line.v))
+		_draw_paper(text, str(line.v), str(line.get("n", "")))
 		return
 	var y := size.y - BAR - 74.0
 	if _i > 0 and not _lines[_i - 1].has("v"):
@@ -341,7 +341,7 @@ func _draw_chars(f: Font, text: String, at: Vector2, fs: int, color: Color, show
 
 
 ## 信、纸条：一张纸，手写的字，写的人什么颜色就什么颜色
-func _draw_paper(text: String, who: String) -> void:
+func _draw_paper(text: String, who: String, sign_as := "") -> void:
 	var f: Font = load(P.FONT_PATH) if ResourceLoader.exists(P.FONT_PATH) else P.font()
 	var ink := P.role_color(who).darkened(0.18)
 	var wide := PAPER_BOTH if _both and Cutin.ok() else PAPER_W
@@ -366,7 +366,7 @@ func _draw_paper(text: String, who: String) -> void:
 	for i in rows.size():
 		_draw_chars(f, rows[i], Vector2(r.position.x + side, r.position.y + 78.0 + i * step), FS_PEN, ink, shown)
 		shown -= str(rows[i]).length()
-	var nm := str(m.names.get(who, ""))
+	var nm := sign_as if sign_as != "" else str(m.names.get(who, ""))
 	var nw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY).x
 	draw_string(f, Vector2(r.end.x - 64.0 - nw, r.end.y - 34.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY, Color(ink, 0.85 * k))
 	draw_set_transform(Vector2.ZERO)

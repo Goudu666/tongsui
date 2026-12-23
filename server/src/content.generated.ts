@@ -112500,7 +112500,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b987fe471e38",
+ "version": "5d5602a71a37",
  "drama": {
   "recall": {
    "letter": {
@@ -113473,6 +113473,7 @@ var CONTENT: Content = {
        "deeper"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -113507,6 +113508,7 @@ var CONTENT: Content = {
        "deeper"
       ],
       "voice": "me",
+      "by": "小时候的",
       "say": "{me.box_in}",
       "twin": "你写的也是这几个字，一个不差。"
      },
@@ -113560,6 +113562,7 @@ var CONTENT: Content = {
        "dig"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -113599,6 +113602,7 @@ var CONTENT: Content = {
        "dig"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -113635,6 +113639,7 @@ var CONTENT: Content = {
      },
      {
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -113673,6 +113678,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {
@@ -113687,6 +113693,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "me",
+      "by": "那时候的",
       "say": "{me.note}"
      }
     ]
@@ -113712,6 +113719,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {
@@ -113737,6 +113745,7 @@ var CONTENT: Content = {
      },
      {
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {

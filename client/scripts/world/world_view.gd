@@ -793,7 +793,7 @@ func nearest_exit() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := SPOT_RADIUS
 	for ex in map.get("exits", []):
-		if absf(float(ex.at[1]) - a.position.y) > 1.0:
+		if absf(float(ex.at[1]) - a.position.y) > 1.0 or vacant(ex):
 			continue
 		var d := absf(float(ex.at[0]) - a.position.x)
 		if d < best_d:
@@ -836,6 +836,16 @@ func nearest_spot() -> Dictionary:
 	return best
 
 
+## 通往没人住的小院（scene 的 lodge）的门：两个人都不住那儿，就当没有这扇门，街上不挂牌子也走不进去
+func vacant(ex: Dictionary) -> bool:
+	if not bool((scenes.get(str(ex.to), {}) as Dictionary).get("lodge", false)):
+		return false
+	for r in beds:
+		if str(_spot(str(beds[r])).get("scene", "")) == str(ex.to):
+			return false
+	return true
+
+
 ## 我今天该去的地方（还去得了才算）。没有返回 {}
 func my_duty() -> Dictionary:
 	var d: Variant = duties.get(my_role)
@@ -857,10 +867,12 @@ func aim() -> Dictionary:
 	if my == null or slot < SLOTS.size() - 1 or my.asleep or my.doing != "":
 		return {}
 	var here := str(scene.get("id", ""))
+	var bed := _spot(str(beds.get(my_role, "")))
+	if not bed.is_empty() and str(bed.get("scene", "")) == here:
+		return {"spot": bed, "label": "睡觉"}  # 小院里两张床，回自己那张
 	for sp in map.get("spots", []):
 		if str(sp.get("scene", "")) == here and (sp.get("actions", []) as Array).has("sleep") and spot_owner(sp) == "":
 			return {"spot": sp, "label": "睡觉"}
-	var bed := _spot(str(beds.get(my_role, "")))
 	return {} if bed.is_empty() else {"spot": bed, "label": "回家睡觉"}
 
 
@@ -1373,7 +1385,7 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 	var told := _hint_exits()
 	var seen := seen_rect()
 	for ex in map.get("exits", []):
-		if str(ex.scene) != here:
+		if str(ex.scene) != here or vacant(ex):
 			continue
 		var at := Vector2(float(ex.at[0]), float(ex.at[1]))
 		if at.x < seen.position.x or at.x > seen.end.x:

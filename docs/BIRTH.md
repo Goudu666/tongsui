@@ -113,6 +113,8 @@ TA 正好住老楼的，两个人从这天起成了真对门：`p_apart` 换成 
 
 成了一家也搬。生在两处的两个人（`p_married` 加 `p_apart`）三十岁起都在新家 `newhome` 醒来，没买房的也一样（`world.ts` 的 `worldHomeBed`，`newhome.yaml` 的 `unlock`）；一方先走了，剩下的那个还住那儿。`abode` 不动，落地那两家还在，客户端的路牌改写「回老屋」「去TA家老屋」（`near.gd` 的 `moved_out`，买了房的也这么写）。真对门的不搬。
 
+租房的也搬。三十岁安家那一关（`m_settle`）选了「在附近租一间」（`home_rent`）或「两家合住一个院」（`home_share`）的，住进车铺后头的小院 `nook`：左屋是青的床，右屋是梅的床，中间一个院子（`world.ts` 的 `worldLodged`）。成了一家的住一间，一个人租了另一个人跟着搬；后来买了房就去新家。小院在 `maps/nook.yaml` 里标 `lodge: true`：住那儿的人和 TA 的对门进得来，没人住的时候街上不挂它的牌子（`world_view.gd` 的 `vacant`）。
+
 写内容时：大杂院里的事写 `where` 或 `flags: [born_yard], notFlags: [yard_gone]`；写「搬到了 TA 对门」以后的事读 `p_moved_door`。
 
 ## 八、存档

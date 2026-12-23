@@ -1,7 +1,7 @@
 // 主线：七章，每章三件一定会发生的事（content/story.yaml，tools/build-content.mjs 校验后原样带进 CONTENT.story）。
 // 上面是类型，下面是引擎：怎么挑变体、纸带上的「下一件事」、章末强制发生（挑法和 test/mainline.test.mjs 一致）。
 
-type StoryScene = "building" | "street" | "river" | "primary" | "middle" | "across" | "away" | "newhome" | "rental" | "park" | "hospital" | "market" | "seaside" | "village" | "yard" | "tongzi" | "compound" | "villa" | "fair" | "cinema" | "funfair" | "library" | "station";
+type StoryScene = "building" | "street" | "river" | "primary" | "middle" | "across" | "away" | "newhome" | "rental" | "park" | "hospital" | "market" | "seaside" | "village" | "yard" | "tongzi" | "compound" | "villa" | "fair" | "cinema" | "funfair" | "library" | "station" | "nook";
 type StorySlot = "morning" | "am" | "pm" | "evening" | "night";
 
 interface StoryChapter {

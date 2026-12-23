@@ -7,6 +7,7 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
+const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const HOLD := 6.5        ## 一句字幕留几秒
 const FADE := 0.5
@@ -62,7 +63,7 @@ static func watching(life: Dictionary, me: String) -> bool:
 
 
 ## 离世那一页上的字（Fx.era_cards 的写法）。season 是右边那个人穿哪个季节的衣服，和街上一样
-static func page(role: String, me: String, age: int, life: Dictionary, names: Dictionary, content: Dictionary, season := "") -> Array:
+static func page(role: String, me: String, age: int, life: Dictionary, names: Dictionary, content: Dictionary, season := "", words: Array = []) -> Array:
 	var other := "mei" if me == "qing" else "qing"
 	var out: Array = [["@people", 0, [{"role": role, "stage": "old", "season": season, "pose": "wave", "side": 1, "at": 0.77, "big": 1.12}]]]
 	var born := LifeTime.born_year(life, content)
@@ -71,8 +72,11 @@ static func page(role: String, me: String, age: int, life: Dictionary, names: Di
 	out.append([str(names.get(role, "TA")), 132, P.role_color(role)])
 	out.append(["在 %d 岁那年离开了。" % age, 46, P.INK])
 	out.append(["@rule", 0, P.role_color(role)])
+	# TA 三岁那年做的那件事（content/drama.yaml 的 death）。有这一句，就不再报最后那段回忆叫什么
+	for w in words:
+		out.append([str(w.t), 40, P.INK])
 	var kept := shared(life)
-	if not kept.is_empty():
+	if words.is_empty() and not kept.is_empty():
 		out.append(["你们最后记下的一段，叫「%s」。" % kept[0], 34, P.INK_MID])
 	if role == me:
 		out.append(["%s还有几年。你在旁边看着。" % str(names.get(other, "TA")), 34, P.INK])
@@ -114,6 +118,9 @@ func say(text: String) -> void:
 
 ## 看着的时候来的长卷条目：都不弹卡，挑几样写成字幕
 func on_entry(e: Dictionary) -> void:
+	# TA 独自过的那一件，我在旁边看见的（content/drama.yaml 的 watch）：插到最前头说
+	for w in DramaUi.lines_for(e, str(m.my_role)):
+		_queue.push_front(str(w.t))
 	match str(e.get("kind", "")):
 		"day":
 			say(str(e.get("text", "")))

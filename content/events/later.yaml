@@ -18,7 +18,7 @@
   stage: middle
   where: lake_path
   when: [390, 600]
-  hint: 湖边有人放着录音机。
+  hint: 湖边有人放着曲子。
   weight: 3
   requires: { minAge: 49, maxAge: 57, notFlags: [dance_team] }
   title: 缺个人

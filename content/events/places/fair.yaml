@@ -115,7 +115,7 @@
   weight: 9
   requires: { flags: [ p_apart ] }
   title: 看车的
-  text: "庙会口上存车，一块一辆。看车的抬头，存车的低头，都认出来了。"
+  text: "庙会口存车，一辆一个牌。看车的抬头，存车的低头，都认出来了。"
   options:
     - { id: stool, text: "搬个马扎，一块儿看车", tags: [ patient ], effects: { self: { mood: 5 } } }
     - { id: tag, text: "车牌子上写名字", tags: [ gentle ], effects: { self: { charm: 0.1, mood: 4 } } }

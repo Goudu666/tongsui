@@ -28,11 +28,11 @@
   stage: teen
   weight: 3
   requires: { minAge: 13, maxAge: 15, flags: [fam_poor] }
-  title: 一人两块
-  text: 班长过生日，请半个班去他家。大伙凑钱买个文具盒，一人两块。你兜里是这礼拜看摊挣的三块。
+  title: 凑份子
+  text: 班长过生日，请半个班去他家。大伙凑钱买个文具盒，一人一份。你兜里是这礼拜看摊挣的那点钱。
   options:
     - id: pay
-      text: 交上两块
+      text: 交上自己那份
       tags: [gentle]
       cost: 2
       effects: { self: { charm: 0.5, mood: 3 }, flags: [rx_tp_came] }
@@ -290,7 +290,7 @@
   weight: 4
   requires: { minAge: 61, flags: [fam_poor, has_kid] }
   title: 一个数
-  text: 孩子寄来一张汇款单。跟你当年往家里寄的，是一个数。
+  text: 孩子寄来一笔钱。跟你当年往家里寄的，是一个数。
   options:
     - id: save
       text: 取出来存上
@@ -357,14 +357,14 @@
   weight: 3
   requires: { minAge: 13, maxAge: 15, notFlags: [fam_rich, fam_poor] }
   title: 先交一个月
-  text: 数学老师在家里开了补习班，一个月六块。你妈算了一晚上账，说先交一个月，看看成绩。
+  text: 数学老师在家里开了补习班，按月收钱。你妈算了一晚上账，说先交一个月，看看成绩。
   options:
     - id: push
       text: 这一个月拼命学
       tags: [competitive]
       effects: { self: { mind: 0.5, energy: -10 } }
     - id: more
-      text: 压岁钱出两块，再续一个月
+      text: 压岁钱添上，再续一个月
       tags: [responsible]
       cost: 1
       effects: { self: { mind: 0.8 } }

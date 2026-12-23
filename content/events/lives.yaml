@@ -313,11 +313,11 @@
   stage: middle
   weight: 3
   requires: { minAge: 36, maxAge: 48, flags: [job_succeed], notFlags: [laid_off] }
-  title: 改制
-  text: 厂里开大会，说要改制。愿意买断的，按工龄一年算一份钱。
+  title: 并厂
+  text: 厂里开大会，说要并厂。愿意走的，按工龄一年算一份钱。
   options:
     - id: buy
-      text: 买断，自己干点什么
+      text: 领了钱走，自己干点什么
       tags: [adventure]
       effects: { self: { charm: 0.1 }, flags: [laid_off, own_stall] }
     - id: stay

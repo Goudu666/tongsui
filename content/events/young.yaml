@@ -431,7 +431,7 @@
       tags: [adventure]
       effects: { self: { body: -1, energy: -20, mood: 10 }, other: { mood: 5 } }
     - id: video
-      text: 视频看家里吃年夜饭
+      text: 打电话听家里吃年夜饭
       tags: [gentle]
       effects: { self: { mood: -5 } }
     - id: table

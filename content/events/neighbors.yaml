@@ -947,8 +947,8 @@
       memory: 抱回楼上的箱子
       bond: { sync: 3, close: 4 }
     haggle:
-      text: 你一句我一句，愣让人多掏了二十块。老爷子背着手往回走，走得比来的时候快。
-      memory: 多出来的二十块
+      text: 你一句我一句，愣让人多掏了好几张。老爷子背着手往回走，走得比来的时候快。
+      memory: 多掏的那几张
       bond: { sync: 3, close: 3 }
     quiet:
       text: 老爷子站够了，自己挑出一件递过去，头也没回。你们跟在他后头上楼，三个人的脚步都很轻。
@@ -1103,8 +1103,8 @@
   stage: young
   weight: 8
   requires: { minAge: 19, flags: [fam_kite, fu_kite], local: true }
-  title: 五块钱一只
-  text: 河边的风筝换成了塑料的，五块一只。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」
+  title: 满街塑料的
+  text: 河边的风筝换成了塑料的。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」
   options:
     - id: learn
       text: 坐他边上，从劈篾子学起

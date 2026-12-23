@@ -156,7 +156,7 @@
       tags: [patient]
       effects: { self: { charm: 0.2, mood: 2 } }
     - id: cheap
-      text: 偏要便宜一毛
+      text: 偏要再便宜一点
       tags: [competitive]
       effects: { self: { charm: 0.3, mood: -3 } }
     - id: join

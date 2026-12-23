@@ -337,8 +337,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "dropout"
    ]
   },
-  "title": "一天六块",
-  "text": "同院的大哥在工地扛水泥，一天六块，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」",
+  "title": "扛水泥",
+  "text": "同院的大哥在工地扛水泥，工钱一天一结，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」",
   "options": [
    {
     "id": "go",
@@ -1377,11 +1377,11 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "腾一间",
-  "text": "隔壁空出来半间，厂里说谁先交十块归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。",
+  "text": "隔壁空出来半间，管房的说谁先交钱归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。",
   "options": [
    {
     "id": "take",
-    "text": "交十块，占上",
+    "text": "把钱交了，占上",
     "cost": 10,
     "tags": [
      "responsible"
@@ -1429,7 +1429,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "你妈把那十块钱又缝回了棉袄里。"
+    "after": "你妈把那卷钱又压回了褥子底下。"
    }
   ],
   "resonance": null,
@@ -2111,7 +2111,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "options": [
    {
     "id": "ring",
-    "text": "出门用公用电话打回去",
+    "text": "出了门，打一个回去",
     "tags": [
      "gentle"
     ],
@@ -2811,7 +2811,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
      },
      "flags": []
     },
-    "after": "点了两个菜一碗汤，找回来四毛，一人两毛。"
+    "after": "点了两个菜一碗汤，汤底都刮干净了。"
    },
    {
     "id": "driver",
@@ -3038,7 +3038,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "一张门票",
-  "text": "小洋楼改成了展馆，门票十块。铁门上那个铃，写着请勿触摸。",
+  "text": "小洋楼改成了展馆，进门先买票。铁门上那个铃，写着请勿触摸。",
   "options": [
    {
     "id": "ticket",
@@ -6732,7 +6732,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "hint": "海河边的天上挂着好几只风筝。",
   "requires": {},
   "title": "立春的风筝",
-  "text": "立春了，海河边的风还冻手。铁桥底下有人卖沙燕风筝，五块钱一只。你们俩兜里的钱凑一块儿，正好五块。",
+  "text": "立春了，海河边的风还冻手。铁桥底下有人卖沙燕风筝，一人的钱不够。你们俩兜里的凑一块儿，正好一只。",
   "options": [
    {
     "id": "buy",
@@ -6802,7 +6802,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "那五块钱还分在两个兜里，一直攥到天黑。那天天上的风筝都是别人的。",
+   "text": "那点钱还分在两个兜里，一直攥到天黑。那天天上的风筝都是别人的。",
    "bond": {
     "close": 0
    },
@@ -18757,8 +18757,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "fam_rich"
    ]
   },
-  "title": "春游的三十块",
-  "text": "学校组织去海边春游，一人交三十块，明天截止。一个人兜里有，一个人兜里没有。两个人都知道。",
+  "title": "春游的钱",
+  "text": "学校组织去海边春游，一人交一份钱，明天截止。一个人兜里有，一个人兜里没有。两个人都知道。",
   "options": [
    {
     "id": "skip",
@@ -18849,7 +18849,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
      "earn"
     ],
     "text": "一个先把钱垫上了，一个拉上TA去车铺蹲了三个下午。钱还回去那天，叠得方方正正。",
-    "memory": "叠好的三十块",
+    "memory": "叠好的春游钱",
     "bond": {
      "sync": 2,
      "close": 2
@@ -19070,7 +19070,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "你俩数了一遍，差两毛。老板娘说，算了算了。"
+    "after": "你俩数了一遍，差一个。老板娘说，算了算了。"
    },
    {
     "id": "wait",
@@ -24642,7 +24642,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    },
    {
     "id": "pay",
-    "text": "问一晚上给几块",
+    "text": "问一晚上给多少",
     "tags": [
      "responsible"
     ],
@@ -24956,7 +24956,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "招唱歌的",
-  "text": "河对岸新开了家歌厅，门口立着块牌子：招唱歌的，晚上八点到十二点，一晚上八块。",
+  "text": "河对岸新开了家馆子，里头搭了个小台。门口立着块牌子：招唱歌的，八点到十二点，唱完就结钱。",
   "options": [
    {
     "id": "try",
@@ -25068,7 +25068,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "报幕",
-  "text": "文化宫办歌咏比赛，歌厅老板替你报了名。台下坐了四五百人，下一个就是你。",
+  "text": "文化宫办歌咏比赛，馆子老板替你报了名。台下坐了四五百人，下一个就是你。",
   "options": [
    {
     "id": "own",
@@ -25090,7 +25090,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    },
    {
     "id": "duet",
-    "text": "拉上歌厅弹琴的一块儿唱",
+    "text": "拉上馆子里弹琴的一块儿唱",
     "tags": [
      "gentle"
     ],
@@ -26501,7 +26501,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "title": "订阅单",
-  "text": "楼长挨门发订阅单，一份画报一年十二块。一张单子当天就填好交了回去，一张在门框上夹了三天。",
+  "text": "楼长挨门发订阅单，一份画报订一年。一张单子当天就填好交了回去，一张在门框上夹了三天。",
   "options": [
    {
     "id": "share",
@@ -26993,8 +26993,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "rx_gp_mag"
    ]
   },
-  "title": "二十块",
-  "text": "楼长又挨门发订阅单了。那份画报从小学订到了中学，每月寄到楼下信箱。今年的单子上，一年涨到了二十。",
+  "title": "接着订不订",
+  "text": "楼长又挨门发订阅单了。那份画报从小学订到了中学，每月寄到楼下信箱。今年的单子上，价钱又涨了。",
   "options": [
    {
     "id": "renew",
@@ -27131,7 +27131,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "剪断的锁",
-  "text": "课间去车棚，一辆新山地车没了，剪断的锁扔在地上。旁边那辆二八车还在，车筐用铁丝绑着，没人要。",
+  "text": "课间去车棚，一辆锃亮的新车没了，剪断的锁扔在地上。旁边那辆二八车还在，车筐用铁丝绑着，没人要。",
   "options": [
    {
     "id": "ride",
@@ -27272,7 +27272,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    }
   },
   "title": "一支钢笔",
-  "text": "文具店的柜台里摆过两支一样的钢笔，二十八块。一支头一天就让人买走了；剩下那支，另一个人每天早上路过都看一眼。",
+  "text": "文具店的柜台里摆过两支一样的钢笔，价签朝外。一支头一天就让人买走了；剩下那支，另一个人每天早上路过都看一眼。",
   "options": [
    {
     "id": "lend",
@@ -27366,8 +27366,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "ballpoint": {
-    "text": "两个人都说圆珠笔好使。剩下那支在柜台里又摆了一学期，标价改成了二十五。",
-    "memory": "二十五块",
+    "text": "两个人都说圆珠笔好使。剩下那支在柜台里又摆了一学期，标价改低了两回。",
+    "memory": "改低的价签",
     "bond": {
      "sync": 3,
      "close": 2
@@ -29026,7 +29026,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "options": [
    {
     "id": "keep",
-    "text": "把话筒轻轻挂上",
+    "text": "把电话轻轻挂上",
     "tags": [
      "patient"
     ],
@@ -29040,7 +29040,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "cut_told"
      ]
     },
-    "after": "听筒搁回去了。走廊里有人在等着用电话。"
+    "after": "电话挂了。走廊里有人喊你去打水。"
    },
    {
     "id": "reply",
@@ -31680,7 +31680,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      ],
      "money": 1
     },
-    "after": "台灯修好了，人家硬塞下一块钱。作业写到一点。"
+    "after": "台灯修好了，人家硬塞下一把零钱。作业写到一点。"
    },
    {
     "id": "door",
@@ -31737,7 +31737,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "flags": [],
      "money": 2
     },
-    "after": "收破烂的拿秤一称，给了两块。纸箱他也带走了。"
+    "after": "收破烂的拿秤一称，给了几个钢镚儿。纸箱他也带走了。"
    }
   ],
   "resonance": null,
@@ -34965,7 +34965,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "high": {
-    "text": "学校离家三站地。你们俩算了算，一个月的车钱是二十四块。",
+    "text": "学校离家三站地。你们俩算了算，一天来回，六站地。",
     "bond": {
      "close": 1
     },
@@ -35382,7 +35382,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "二十四色",
-  "text": "文具店的玻璃柜里摆着一盒二十四色的水彩笔，九块八。大人说：「你攒一半，剩下的家里添。」",
+  "text": "文具店的玻璃柜里摆着一盒二十四色的水彩笔，摆了一个夏天。大人说：「你攒一半，剩下的家里添。」",
   "options": [
    {
     "id": "save",
@@ -36391,7 +36391,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "第十二本",
-  "text": "学校图书室处理旧书，一毛一本，摊在操场边上。最底下那本，书脊上印着「十二」。家里那套，一直缺这一本。",
+  "text": "学校图书室处理旧书，摊在操场边上，论斤卖。最底下那本，书脊上印着「十二」。家里那套，一直缺这一本。",
   "options": [
    {
     "id": "buy",
@@ -38251,7 +38251,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "一箱冰棍",
-  "text": "大人批来一箱冰棍，拿小棉被裹着，让你去河边卖。卖一根挣二分，化一根赔八分。",
+  "text": "大人批来一箱冰棍，拿小棉被裹着，让你去河边卖。卖四根挣的，化一根就赔进去。",
   "options": [
    {
     "id": "shout",
@@ -38562,7 +38562,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "罐头瓶满了",
-  "text": "床底下那个罐头瓶满了。钢镚儿压着毛票，倒在床上数了一晚上：三十七块六。",
+  "text": "床底下那个罐头瓶满了。钢镚儿压着毛票，倒在床上数了一晚上，数出来一个整数。",
   "options": [
    {
     "id": "bike",
@@ -38596,7 +38596,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "你妈数了一遍，抽出两块又塞回你手里。"
+    "after": "你妈数了一遍，抽出两张又塞回你手里。"
    },
    {
     "id": "bank",
@@ -39105,8 +39105,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "fam_rich"
    ]
   },
-  "title": "五块的票子",
-  "text": "你妈上早班，往你手里塞了张五块的：「早点自己买。」早点铺的老板娘捏着票子，在抽屉里翻了半天，找不开。",
+  "title": "大票子",
+  "text": "你妈上早班，往你手里塞了张大票子：「早点自己买。」早点铺的老板娘捏着它，在抽屉里翻了半天，找不开。",
   "options": [
    {
     "id": "treat",
@@ -43317,7 +43317,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    390,
    600
   ],
-  "hint": "湖边有人放着录音机。",
+  "hint": "湖边有人放着曲子。",
   "requires": {
    "minAge": 49,
    "maxAge": 57,
@@ -46031,12 +46031,12 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "laid_off"
    ]
   },
-  "title": "改制",
-  "text": "厂里开大会，说要改制。愿意买断的，按工龄一年算一份钱。",
+  "title": "并厂",
+  "text": "厂里开大会，说要并厂。愿意走的，按工龄一年算一份钱。",
   "options": [
    {
     "id": "buy",
-    "text": "买断，自己干点什么",
+    "text": "领了钱走，自己干点什么",
     "tags": [
      "adventure"
     ],
@@ -51348,7 +51348,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "前排和楼上",
-  "text": "电影院的票分两种：楼上雅座一块五，头一排五毛，得仰着脖子看。你俩站在窗口前头，后面的人在催。",
+  "text": "电影院的票分两种：楼上的贵，头一排便宜，得仰着脖子看。你俩站在窗口前头，后面的人在催。",
   "options": [
    {
     "id": "front",
@@ -51481,7 +51481,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "租来的鞋",
-  "text": "旱冰场租鞋，两块钱一双，押学生证。鞋都是一个样的，轮子有一个不转。进了场，谁也看不出谁是谁家的。",
+  "text": "旱冰场租鞋，押学生证。鞋都是一个样的，轮子有一个不转。进了场，谁也看不出谁是谁家的。",
   "options": [
    {
     "id": "hand",
@@ -51607,7 +51607,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    1080,
    1260
   ],
-  "hint": "公用电话空着。",
+  "hint": "小卖部的电话空着。",
   "requires": {
    "minAge": 13,
    "maxAge": 17,
@@ -51620,8 +51620,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     4
    ]
   },
-  "title": "三毛一分钟",
-  "text": "小卖部的公用电话，三毛一分钟。你拨过去，接的是阿姨：「您是哪位？什么事？」",
+  "title": "掐着表打",
+  "text": "小卖部的电话，打一分钟收一分钟的钱。你拨过去，接的是阿姨：「您是哪位？什么事？」",
   "options": [
    {
     "id": "say",
@@ -51656,7 +51656,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "老板说，没说话也得收三毛。"
+    "after": "老板说，没说话也得收钱。"
    },
    {
     "id": "teacher",
@@ -51770,7 +51770,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "rx_mt_warned"
      ]
     },
-    "after": "你妈往你书包里多装了一块钱补课费。"
+    "after": "你妈往你书包里多装了一份补课费。"
    }
   ],
   "resonance": null,
@@ -51968,7 +51968,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ]
   },
   "title": "送什么",
-  "text": "那个同岁的要过生日，班里都在凑钱买东西。你兜里有三块，是这个月的菜票。",
+  "text": "那个同岁的要过生日，班里都在凑钱买东西。你兜里就那点钱，是这个月买菜票的。",
   "options": [
    {
     "id": "wire",
@@ -51993,7 +51993,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    },
    {
     "id": "pay",
-    "text": "三块全凑进去",
+    "text": "全凑进去",
     "tags": [
      "responsible"
     ],
@@ -52354,8 +52354,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
    ],
    "minClose": 15
   },
-  "title": "差四十",
-  "text": "一家的老人摔了腰，医院等着交钱，翻遍了还差四十。从桥头绕到柳树，话绕了半天才说出口。",
+  "title": "还差一截",
+  "text": "一家的老人摔了腰，医院等着交钱，翻遍了还差一截。从桥头绕到柳树，话绕了半天才说出口。",
   "options": [
    {
     "id": "note",
@@ -52442,7 +52442,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   ],
   "resonance": {
    "note": {
-    "text": "借条写在烟盒背面。一个写「四十」，一个说别写日子，写了日子就得催。",
+    "text": "借条写在烟盒背面。一个写了数，一个说别写日子，写了日子就得催。",
     "memory": "没写日子的借条",
     "bond": {
      "sync": 4,
@@ -53143,8 +53143,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "p_estranged"
    ]
   },
-  "title": "四十块",
-  "text": "那年的四十块，装在信封里还回来了，连本带利。接信封的手没伸出来：「什么四十？」",
+  "title": "那张借条",
+  "text": "那年借的那笔，装在信封里还回来了，连本带利。接信封的手没伸出来：「借过吗？」",
   "options": [
    {
     "id": "paper",
@@ -53196,7 +53196,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   ],
   "resonance": {
    "paper": {
-    "text": "烟盒纸的折痕快断了，「四十」还看得清。撕了一半，一人揣走一半。",
+    "text": "烟盒纸的折痕快断了，上头的数还看得清。撕了一半，一人揣走一半。",
     "memory": "一人一半的条",
     "bond": {
      "sync": 4,
@@ -53205,8 +53205,8 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "spend": {
-    "text": "四十块点了一桌。吃到最后剩八毛，又推了一回。",
-    "memory": "剩下的八毛",
+    "text": "那个信封点了一桌。吃到最后剩了点零的，又推了一回。",
+    "memory": "剩下的零头",
     "bond": {
      "sync": 4,
      "close": 4
@@ -53214,7 +53214,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "elder": {
-    "text": "买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：四十。",
+    "text": "买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：没几个钱。",
     "memory": "一条护腰",
     "bond": {
      "sync": 4,
@@ -53729,7 +53729,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "摊主说一块。你给了两块，没等找。"
+    "after": "摊主报了个价。你多给了一张，没等找。"
    },
    {
     "id": "line",
@@ -55854,8 +55854,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "flags": []
    },
    "pool": {
-    "text": "凑来凑去，差五分。摊主说，得了得了，赶紧上学去。",
-    "memory": "差五分",
+    "text": "凑来凑去，差一个。摊主说，得了得了，赶紧上学去。",
+    "memory": "就差一个",
     "bond": {
      "sync": 4,
      "close": 3
@@ -57664,8 +57664,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "flags": []
    },
    "walk": {
-    "text": "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了五块。",
-    "memory": "多了五块",
+    "text": "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了一张。",
+    "memory": "多了一张",
     "bond": {
      "sync": 5,
      "close": 5
@@ -66544,8 +66544,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "flags": []
    },
    "haggle": {
-    "text": "你一句我一句，愣让人多掏了二十块。老爷子背着手往回走，走得比来的时候快。",
-    "memory": "多出来的二十块",
+    "text": "你一句我一句，愣让人多掏了好几张。老爷子背着手往回走，走得比来的时候快。",
+    "memory": "多掏的那几张",
     "bond": {
      "sync": 3,
      "close": 3
@@ -67026,8 +67026,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ],
    "local": true
   },
-  "title": "五块钱一只",
-  "text": "河边的风筝换成了塑料的，五块一只。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」",
+  "title": "满街塑料的",
+  "text": "河边的风筝换成了塑料的。你家的扎三天，挂一礼拜没人问。爷爷照旧劈篾子：「能上天，不寒碜。」",
   "options": [
    {
     "id": "learn",
@@ -72553,7 +72553,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "maxAge": 16
   },
   "title": "对不上的账",
-  "text": "月底小卖部盘货。掌柜的把一沓单子翻了三遍，钱匣子里的数和本子上的差着几毛，天快黑了。",
+  "text": "月底小卖部盘货。掌柜的把一沓单子翻了三遍，钱匣子里的数和本子上的差着一点，天快黑了。",
   "options": [
    {
     "id": "abacus",
@@ -72579,7 +72579,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "flags": [],
      "money": 2
     },
-    "after": "差了三毛。掌柜的揭开两张粘在一块儿的单子。"
+    "after": "珠子一停，还是差。掌柜的揭开两张粘在一块儿的单子。"
    },
    {
     "id": "read",
@@ -76397,7 +76397,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ]
   },
   "title": "楼下开了网吧",
-  "text": "楼下原先的粮店改成了网吧，门口挂着厚棉门帘，里面噼里啪啦全是键盘声。门口还摆了张掉漆的台球桌，一块钱一局。",
+  "text": "楼下原先的杂货铺改成了网吧，门口挂着厚棉门帘，里面噼里啪啦全是键盘声。门口还摆了张掉漆的台球桌。",
   "options": [
    {
     "id": "enter",
@@ -76506,7 +76506,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ]
   },
   "title": "门帘一掀",
-  "text": "夜里，网吧里烟雾腾腾，你兜里只剩最后两块钱。门帘一掀，冷风灌进来——进来的是你妈，手里攥着鸡毛掸子。",
+  "text": "夜里，网吧里烟雾腾腾，你兜里只剩最后几个钢镚儿。门帘一掀，冷风灌进来——进来的是你妈，手里攥着鸡毛掸子。",
   "options": [
    {
     "id": "run",
@@ -76578,7 +76578,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "minAge": 13
   },
   "title": "第一次挣钱",
-  "text": "车铺爷爷腰疼，你替他补了一下午胎。收摊，他从铁盒里数出五块钱，拍在你的黑手心里：「拿着。手艺钱，花着硬气。」",
+  "text": "车铺爷爷腰疼，你替他补了一下午胎。收摊，他从铁盒里数出几张票子，拍在你的黑手心里：「拿着。手艺钱，花着硬气。」",
   "options": [
    {
     "id": "tape",
@@ -76611,7 +76611,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "你妈把那五块钱抚平了，压在玻璃板底下。"
+    "after": "你妈把那几张票子抚平了，压在玻璃板底下。"
    },
    {
     "id": "treat",
@@ -78356,12 +78356,12 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "fam_poor"
    ]
   },
-  "title": "一人两块",
-  "text": "班长过生日，请半个班去他家。大伙凑钱买个文具盒，一人两块。你兜里是这礼拜看摊挣的三块。",
+  "title": "凑份子",
+  "text": "班长过生日，请半个班去他家。大伙凑钱买个文具盒，一人一份。你兜里是这礼拜看摊挣的那点钱。",
   "options": [
    {
     "id": "pay",
-    "text": "交上两块",
+    "text": "交上自己那份",
     "tags": [
      "gentle"
     ],
@@ -79253,7 +79253,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ]
   },
   "title": "一个数",
-  "text": "孩子寄来一张汇款单。跟你当年往家里寄的，是一个数。",
+  "text": "孩子寄来一笔钱。跟你当年往家里寄的，是一个数。",
   "options": [
    {
     "id": "save",
@@ -79303,7 +79303,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "汇款单的附言栏，你添了一行：你们留着用。"
+    "after": "附言那一栏，你添了一行：你们留着用。"
    }
   ],
   "resonance": null,
@@ -79486,7 +79486,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ]
   },
   "title": "先交一个月",
-  "text": "数学老师在家里开了补习班，一个月六块。你妈算了一晚上账，说先交一个月，看看成绩。",
+  "text": "数学老师在家里开了补习班，按月收钱。你妈算了一晚上账，说先交一个月，看看成绩。",
   "options": [
    {
     "id": "push",
@@ -79507,7 +79507,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    },
    {
     "id": "more",
-    "text": "压岁钱出两块，再续一个月",
+    "text": "压岁钱添上，再续一个月",
     "tags": [
      "responsible"
     ],
@@ -79520,7 +79520,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "你妈看着那两块钱，说，算妈借你的。"
+    "after": "你妈看着那点压岁钱，说，算妈借你的。"
    },
    {
     "id": "share",
@@ -82881,7 +82881,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    },
    {
     "id": "cheap",
-    "text": "偏要便宜一毛",
+    "text": "偏要再便宜一点",
     "tags": [
      "competitive"
     ],
@@ -83806,7 +83806,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "面还没泡开，你已经敲上了键盘。"
+    "after": "面还没泡开，你又埋下头去了。"
    },
    {
     "id": "call",
@@ -84917,7 +84917,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "flags": []
     },
-    "after": "楼下电话亭排着队。轮到你，那头响一声就接了。"
+    "after": "走廊尽头，打电话的站了一溜。你那头响一声就接了。"
    }
   ],
   "resonance": null,
@@ -86004,7 +86004,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    },
    {
     "id": "video",
-    "text": "视频看家里吃年夜饭",
+    "text": "打电话听家里吃年夜饭",
     "tags": [
      "gentle"
     ],
@@ -86016,7 +86016,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "屏幕里一桌子菜，你妈把镜头对着那盘鱼。"
+    "after": "那头杯子响了一片，你妈一样一样给你报菜名。"
    },
    {
     "id": "table",
@@ -88219,7 +88219,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    1080,
    1320
   ],
-  "hint": "网吧里泡面的味儿飘出来了。",
+  "hint": "游戏厅里飘出来一股泡面味儿。",
   "requires": {
    "minAge": 19,
    "maxAge": 27,
@@ -88227,8 +88227,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "p_apart"
    ]
   },
-  "title": "包夜五块",
-  "text": "网吧包夜，五块钱。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。",
+  "title": "包夜",
+  "text": "游戏厅里间能包夜。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。",
   "options": [
    {
     "id": "noodle",
@@ -88760,7 +88760,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "他说的地方离你家两站地。找钱的时候，多找了你一毛。"
+    "after": "他说的地方离你家两站地。算钱的时候，给你抹了个零。"
    },
    {
     "id": "listen",
@@ -91206,7 +91206,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "看车的",
-  "text": "庙会口上存车，一块一辆。看车的抬头，存车的低头，都认出来了。",
+  "text": "庙会口存车，一辆一个牌。看车的抬头，存车的低头，都认出来了。",
   "options": [
    {
     "id": "stool",
@@ -92693,7 +92693,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "弹簧门",
-  "text": "前厅办喜事，后厨刷碗，三块钱一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。",
+  "text": "前厅办喜事，后厨刷碗，干一晚结一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。",
   "options": [
    {
     "id": "wash",
@@ -92890,7 +92890,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个分去了择菜，一个留在水池边。收工领钱，一前一后，都三块。",
+   "text": "一个分去了择菜，一个留在水池边。收工领钱，一前一后，厚薄一样。",
    "bond": {
     "close": 1
    },
@@ -93631,7 +93631,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "找平",
-  "text": "学校查头发。一个花五毛坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。",
+  "text": "学校查头发。一个花钱坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。",
   "options": [
    {
     "id": "free",
@@ -93956,8 +93956,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "p_ln_photo"
    ]
   },
-  "title": "一块钱一张",
-  "text": "照相馆清底片，一块钱一张。翻着一条，两个小脑袋挨着。",
+  "title": "一筐底片",
+  "text": "照相馆清底片，论张卖。翻着一条，两个小脑袋挨着。",
   "options": [
    {
     "id": "light",
@@ -93991,7 +93991,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    },
    {
     "id": "joke",
-    "text": "问师傅怎么才卖一块",
+    "text": "问师傅怎么舍得卖",
     "tags": [
      "adventure"
     ],
@@ -95146,12 +95146,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "minAge": 16,
    "maxAge": 17
   },
-  "title": "五毛钱",
-  "text": "有人蹲下挑了半天，一斤西红柿非要便宜五毛。大人去进货了，摊上就你一个。",
+  "title": "讲价",
+  "text": "有人蹲下挑了半天，一斤西红柿非要再便宜点。大人去进货了，摊上就你一个。",
   "options": [
    {
     "id": "give",
-    "text": "让五毛，搭两根葱",
+    "text": "让一点，搭两根葱",
     "tags": [
      "gentle"
     ],
@@ -95184,7 +95184,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    },
    {
     "id": "pay",
-    "text": "让了，五毛自己补上",
+    "text": "让了，差的自己补上",
     "cost": 1,
     "tags": [
      "responsible"
@@ -95198,7 +95198,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "大人回来点钱，一分不差。你没提那五毛。"
+    "after": "大人回来点钱，一分不差。你没提这回事。"
    },
    {
     "id": "wait",
@@ -100140,8 +100140,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "requires": {
    "minAge": 23
   },
-  "title": "五块一串",
-  "text": "海街的贝壳摊还在老地方，一串涨到了五块。摆摊的问你，挂门上还是送人。",
+  "title": "又涨了",
+  "text": "海街的贝壳摊还在老地方，一串涨了好几回。摆摊的问你，挂门上还是送人。",
   "options": [
    {
     "id": "door",
@@ -100303,7 +100303,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "minAge": 6
   },
   "title": "站台票",
-  "text": "五分钱一张站台票，进来不坐车，光看。绿皮车停三分钟，车窗里有人剥鸡蛋，有人冲你俩招手。",
+  "text": "买张站台票，进来不坐车，光看。绿皮车停三分钟，车窗里有人剥鸡蛋，有人冲你俩招手。",
   "options": [
    {
     "id": "count",
@@ -100712,7 +100712,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "替人排队",
-  "text": "你替人排队买票，一张挣五块。排了一宿，轮到你，窗口里头说，没了。",
+  "text": "你替人排队买票，挣个跑腿钱。排了一宿，轮到你，窗口里头说，没了。",
   "options": [
    {
     "id": "back",
@@ -101594,7 +101594,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "新车",
-  "text": "家里给你买了辆变速山地车。楼下几个孩子围着看。旧的那辆二八靠在墙边，链子是你俩一块儿上的油。",
+  "text": "家里给你买了辆带变速的新车。楼下几个孩子围着看。旧的那辆二八靠在墙边，链子是你俩一块儿上的油。",
   "options": [
    {
     "id": "lend",
@@ -101798,7 +101798,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": {
    "sell": {
-    "text": "两摞一共三十一斤。收书的多给了两毛，说你们的书干净，没怎么翻。",
+    "text": "两摞一共三十一斤。收书的多给了一点，说你们的书干净，没怎么翻。",
     "memory": "三十一斤",
     "bond": {
      "sync": 3,
@@ -103005,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d3cd29c98c8f",
+ "version": "48faeb6da55a",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -118904,8 +118904,8 @@ var CONTENT: Content = {
    },
    {
     "id": "e_forty",
-    "title": "差四十",
-    "text": "那年一家的老人住院，差四十块，另一个给垫上了。后来谁家有事，头一个亮灯的，总是城那头那一家。",
+    "title": "还差一截",
+    "text": "那年一家的老人住院，还差一截钱，另一个给垫上了。后来谁家有事，头一个亮灯的，总是城那头那一家。",
     "requires": {
      "flags": [
       "p_mt_forty"
@@ -120112,8 +120112,8 @@ var CONTENT: Content = {
    },
    {
     "id": "l_bd_site",
-    "title": "一天六块",
-    "text": "{name} 十五六岁扛过水泥，一天六块。后来走过工地，总要站住，抬头数数盖到第几层了。",
+    "title": "扛过水泥",
+    "text": "{name} 十五六岁在工地扛过一个夏天。后来走过工地，总要站住，抬头数数盖到第几层了。",
     "requires": {
      "flags": [
       "rx_bd_site"
@@ -122430,7 +122430,7 @@ var CONTENT: Content = {
    "e_partners": "两个人合开一间铺子。",
    "e_neighbors": "拉过钩，后来也没搬远。",
    "e_moved_door": "平房拆了，搬到了对面那扇门。",
-   "e_forty": "有一年，差着四十块。",
+   "e_forty": "有一年，还差着一截。",
    "e_stood": "饭桌上替另一个回过嘴。",
    "e_favor": "托过一句话，换来一份活儿。",
    "e_bridge_ends": "家里不赞成，话也没说出口。",
@@ -128222,8 +128222,8 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "split": {
-      "text": "钱凑在一个盘子里，多出两毛。推过来推过去，出门买了两根冰棍。",
-      "memory": "多出的两毛",
+      "text": "钱凑在一个盘子里，多出来一点零的。推过来推过去，出门买了两根冰棍。",
+      "memory": "多出的零头",
       "bond": {
        "sync": 3,
        "close": 2
@@ -129829,7 +129829,7 @@ var CONTENT: Content = {
     "replaces": [],
     "requires": {},
     "title": "年三十",
-    "text": "年三十，楼道里挤着行李箱和电动车。两扇门都开着，饺子往对门端，端回来的还是饺子。",
+    "text": "年三十，楼道里挤着行李箱和自行车。两扇门都开着，饺子往对门端，端回来的还是饺子。",
     "options": [
      {
       "id": "roof",

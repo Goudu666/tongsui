@@ -929,6 +929,13 @@ func _lantern(at: Vector3) -> void:
 	bx("sign_ink", at.x - 0.08, at.x + 0.08, at.y - 0.22, at.y - 0.17, at.z - 0.08, at.z + 0.08)
 
 
+## 写着价钱的牌子：五个年代（LOOKS 的次序）各写一句，跟着 set_look 换。写死的价钱过二十年就不对了（docs/MONEY.md 第四节）
+func _tag(texts: Array, at: Vector3, px: float, col: Color) -> Label3D:
+	var l := _label(str(texts[maxi(0, LOOKS.find(look))]), at, px, col)
+	_tags.append([l, texts])
+	return l
+
+
 func _label(text: String, at: Vector3, px: float, col: Color) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
@@ -1189,9 +1196,12 @@ func set_look(p_look: String) -> void:
 		i = 0
 	for e in _era_nodes:
 		(e[0] as Node3D).visible = i >= int(e[1]) and i <= int(e[2])
+	for t in _tags:
+		(t[0] as Label3D).text = str(t[1][i])
 
 
 
+var _tags: Array = []  ## [Label3D, 五个年代各写什么]，_tag 挂的
 var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
 
 

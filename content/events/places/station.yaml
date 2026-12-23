@@ -8,7 +8,7 @@
   weight: 5
   requires: { minAge: 6 }
   title: 站台票
-  text: 五分钱一张站台票，进来不坐车，光看。绿皮车停三分钟，车窗里有人剥鸡蛋，有人冲你俩招手。
+  text: 买张站台票，进来不坐车，光看。绿皮车停三分钟，车窗里有人剥鸡蛋，有人冲你俩招手。
   options:
     - { id: count, text: 数有多少节, tags: [ patient ], effects: { self: { mind: 0.5 } } }
     - { id: wave, text: 冲每个窗户都招手, tags: [ gentle ], effects: { self: { mood: 6 } } }
@@ -84,7 +84,7 @@
   weight: 8
   requires: { minAge: 33, maxAge: 57, flags: [ fam_poor ] }
   title: 替人排队
-  text: "你替人排队买票，一张挣五块。排了一宿，轮到你，窗口里头说，没了。"
+  text: "你替人排队买票，挣个跑腿钱。排了一宿，轮到你，窗口里头说，没了。"
   options:
     - { id: back, text: "挨个把定钱退了", tags: [ responsible ], effects: { self: { mood: -2, charm: 0.3 } } }
     - { id: again, text: "接着排明天的", tags: [ patient ], effects: { self: { mood: -1, energy: -8 }, money: 3 } }

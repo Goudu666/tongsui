@@ -194,8 +194,8 @@
   hint: 贝壳摊还在老地方。
   weight: 4
   requires: { minAge: 23 }
-  title: 五块一串
-  text: 海街的贝壳摊还在老地方，一串涨到了五块。摆摊的问你，挂门上还是送人。
+  title: 又涨了
+  text: 海街的贝壳摊还在老地方，一串涨了好几回。摆摊的问你，挂门上还是送人。
   options:
     - id: door
       text: 买一串挂自家门上

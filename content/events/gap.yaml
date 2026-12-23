@@ -171,7 +171,7 @@
   weight: 2
   requires: { minAge: 7, maxAge: 11, flags: [fam_poor], either: { notFlags: [fam_rich, fam_poor] } }
   title: 订阅单
-  text: 楼长挨门发订阅单，一份画报一年十二块。一张单子当天就填好交了回去，一张在门框上夹了三天。
+  text: 楼长挨门发订阅单，一份画报订一年。一张单子当天就填好交了回去，一张在门框上夹了三天。
   options:
     - id: share
       text: 填一份，两个人看
@@ -346,8 +346,8 @@
   hint: 楼道里有人挨门递单子。
   weight: 10
   requires: { minAge: 12, maxAge: 17, flags: [rx_gp_mag] }
-  title: 二十块
-  text: 楼长又挨门发订阅单了。那份画报从小学订到了中学，每月寄到楼下信箱。今年的单子上，一年涨到了二十。
+  title: 接着订不订
+  text: 楼长又挨门发订阅单了。那份画报从小学订到了中学，每月寄到楼下信箱。今年的单子上，价钱又涨了。
   options:
     - id: renew
       text: 填上单子，接着订
@@ -394,7 +394,7 @@
   weight: 3
   requires: { minAge: 12, maxAge: 17, flags: [fam_rich, fam_poor] }
   title: 剪断的锁
-  text: 课间去车棚，一辆新山地车没了，剪断的锁扔在地上。旁边那辆二八车还在，车筐用铁丝绑着，没人要。
+  text: 课间去车棚，一辆锃亮的新车没了，剪断的锁扔在地上。旁边那辆二八车还在，车筐用铁丝绑着，没人要。
   options:
     - id: ride
       text: 放学用二八车驮回去
@@ -443,7 +443,7 @@
   weight: 3
   requires: { minAge: 12, maxAge: 17, flags: [fam_rich], either: { notFlags: [fam_rich, fam_poor] } }
   title: 一支钢笔
-  text: 文具店的柜台里摆过两支一样的钢笔，二十八块。一支头一天就让人买走了；剩下那支，另一个人每天早上路过都看一眼。
+  text: 文具店的柜台里摆过两支一样的钢笔，价签朝外。一支头一天就让人买走了；剩下那支，另一个人每天早上路过都看一眼。
   options:
     - id: lend
       text: 换着用，一人一礼拜
@@ -470,8 +470,8 @@
       memory: 两排牙印
       bond: { sync: 3, close: 3 }
     ballpoint:
-      text: 两个人都说圆珠笔好使。剩下那支在柜台里又摆了一学期，标价改成了二十五。
-      memory: 二十五块
+      text: 两个人都说圆珠笔好使。剩下那支在柜台里又摆了一学期，标价改低了两回。
+      memory: 改低的价签
       bond: { sync: 3, close: 2 }
   dissonance:
     text: 一个人的笔袋里多了一支钢笔，一个人的作业本上还是圆珠笔字，两个人的字一样难看。

@@ -65,6 +65,22 @@ var bond_close := 0.0   ## 默契里的「亲近」（main 喂）：两个人站
 var actors: Dictionary = {}  ## role -> Actor
 var hints: Array = []
 var controllable := true
+## 日子自己在过（ui/focus_ui.gd）：我这个人跟着服务器走，不报位置。收回来的那一刻从眼前站的地方接着走
+var led := false:
+	set(v):
+		if v == led:
+			return
+		led = v
+		var a := me()
+		if a == null:
+			return
+		a.led = v
+		buffers[my_role].clear()
+		a.net_target = a.position
+		a.walk_target = a.position
+		_correction = Vector2.ZERO
+		_corrected_upto = net.last_move_seq() if net != null else 0
+		_last_sent = Vector2.INF
 var camera: Camera2D
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
@@ -257,6 +273,10 @@ func _follow_floor(delta: float) -> void:
 	camera.limit_bottom = int(_cam_floor + FOOT_ROOM_3D)
 	camera.limit_top = int(_cam_floor + FOOT_ROOM_3D - high)
 	camera.position.y = _cam_floor + FOOT_ROOM_3D - high * 0.5
+
+
+func taking_photo() -> bool:
+	return _taking_photo
 
 
 ## 取景用世界里真正的镜头，3D 舞台照旧跟它对齐。只挪镜头，不碰两个人的位置。
@@ -502,7 +522,7 @@ func _process(delta: float) -> void:
 	if a == null:
 		return
 	# 本地预测的校正：每帧吃掉一部分，人不会瞬移
-	if _correction.length_squared() > 0.01:
+	if not led and _correction.length_squared() > 0.01:
 		var step := _correction * minf(1.0, delta * 10.0)
 		a.nudge(step)
 		_correction -= step
@@ -512,7 +532,7 @@ func _process(delta: float) -> void:
 		for r in actors:
 			var other: Actor = actors[r]
 			var buf = buffers[r]
-			if not other.is_local and not buf.is_empty():
+			if (not other.is_local or led) and not buf.is_empty():
 				other.net_target = buf.sample(render_t)
 	var seen := eye()
 	camera.position.x = seen.position.x
@@ -534,7 +554,7 @@ func _process(delta: float) -> void:
 	if _exiting > 0.0:
 		_exiting -= delta  # 没走成（服务器没放行）：人还在出口跟前，读好的先留着，走开了 _warm_ahead 再放
 		return
-	if _send_timer >= MOVE_SEND_INTERVAL:
+	if _send_timer >= MOVE_SEND_INTERVAL and not led:
 		_send_timer = 0.0
 		if a.position.distance_to(_last_sent) > 2.0:
 			_last_sent = a.position
@@ -542,7 +562,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not controllable or me() == null:
+	if not controllable or led or me() == null:
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -623,7 +643,7 @@ func apply_world(view: Dictionary) -> void:
 		a.action_label = "" if act == null or a.asleep else _doing_label(r, str(act))
 		a.together = bool(s.get("tg", false)) and a.action_label != ""
 		_apply_flash(r, a, act == null and not a.asleep)
-		if a.is_local:
+		if a.is_local and not led:
 			_reconcile(a, server_pos, act != null or a.asleep, int(s.get("seq", 0)))
 		else:
 			var buf = buffers[r]

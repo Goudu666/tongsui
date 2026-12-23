@@ -200,7 +200,10 @@ func press() -> void:
 	if ward != null:
 		_ward_tap()
 	elif night != null:
-		tap(SOUND[_medium()])
+		if night.done():
+			night.sleep()
+		else:
+			tap(SOUND[_medium()])
 	elif stage != null:
 		_strike()
 	elif code.is_empty() and not _gone_me():
@@ -600,6 +603,9 @@ func _process(delta: float) -> void:
 			_open_stage()
 	else:
 		_calm = 0.0
+	# 日子自己过着的（心思，ui/focus_ui.gd）没人按「睡觉」：到了晚上自己关灯。开着的时候 busy()，那边会叫服务器先别走
+	if clear and night == null and stage == null and m.world.slot == 4 and m.focus.auto():
+		before_sleep(func(): pass)
 	if night != null and (m.modal.visible or m.screen.visible or m.world == null):
 		_close_night()
 	_place_handle()

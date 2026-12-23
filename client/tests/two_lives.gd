@@ -453,8 +453,13 @@ func _do_tandem() -> void:
 		m.tandem._on_tap()
 
 
-## 定暗号：青先敲，梅照着敲回去；定下来就收
+## 定暗号：青先敲，梅照着敲回去；定下来就收。产房、最后一个傍晚关了灯：轮到自己就敲三下
 func _do_knock() -> void:
+	if m.knocks.stage == null:
+		if (m.knocks.ward == null or m.knocks.ward.step == "answer") and _now() - _knock_at > 0.3:
+			_knock_at = _now()
+			m.knocks.press()
+		return
 	var step := str(m.knocks.stage.step)
 	if step == "code":
 		_once("knock_done", m.knocks._leave_stage)

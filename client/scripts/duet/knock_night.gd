@@ -48,10 +48,12 @@ func beat(role: String, i: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		if int(_n[me]) >= 3:
-			sleep()
-		else:
-			struck.emit()
+		struck.emit()
+
+
+## 我那三下敲完了：再点一下就睡
+func done() -> bool:
+	return int(_n[me]) >= 3
 
 
 ## 睡了：慢慢收掉

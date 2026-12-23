@@ -669,6 +669,7 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	AfterCard.add_tags(m.modal_body, AfterCard.mine(e, m.my_role), m.my_role)
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）
 
 
 ## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
@@ -690,3 +691,4 @@ func _show_after(e: Dictionary) -> void:
 	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]))
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

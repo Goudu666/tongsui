@@ -1,0 +1,113 @@
+# 心思：每过一道关，定一回「这几年心思放在哪儿」。定了，日子就照着它自己往下过：吃饭、上学、上班、空下来做什么，
+# 都不用再一下一下地点；碰上事才停下来问你，你一动，那一段就归你。规则在 server/src/focus.ts，设计说明见 docs/FOCUS.md。
+#
+#   ages     到了这些岁数重新问一回（多半是刚过完一道关）。第一回在第二个日子，头一天先自己学会走路
+#   grow     照着过一天，劲头长一格：那件事多长这么多；max 是最多多几成。换了心思，劲头从头攒
+#   pact     两个人定的是同一样，劲头一天当几天攒
+#   night    晚上那一段精力还剩这么多，才接着做正经事，不然就睡
+#   keep     这段日子里照着过了几天，才算「那几年真是这么过的」（打 fd_<id> 标记，后头的事认它）
+#
+#   list     摆出来的先后就是这个先后，一回最多摆 8 样
+#     id     小写字母。定了以后身上带 fo_<id>，事件能认
+#     kind   空下来找什么事做：stat 长哪一项（stat 写哪项）/ earn 挣钱 / craft 学本事 / kid 带孩子 / you 跟着 TA / free 走到哪儿算哪儿
+#     name   名字（≤ 6 字）。各年纪叫法不一样的按阶段写，没写的用 all
+#     do     定了会怎么过（≤ 20 字）
+#     cost   换来的代价（≤ 16 字）。没有白给的
+#     up / down  卡上画的箭头：长什么、亏什么（mind / body / charm / mood / energy / money / close / skill / kid / luck）
+#     low    心情掉到多少就先去玩一会儿
+#     way    上班那天怎么上（shift.ts）：push 多干一阵 / half 请半天假；chance 是可能
+#     age    [从, 到] 岁才摆
+#     flags  身上得有的标记
+#     on     定下来那天长卷上的一句（≤ 24 字）。说事不说情，不写他 / 她
+
+ages: [3, 6, 9, 12, 15, 18, 22, 26, 30, 36, 45, 54, 60, 70]
+grow: 0.04
+max: 0.2
+pact: 2
+night: 40
+keep: 3
+
+list:
+  - id: study
+    kind: stat
+    stat: mind
+    name: { all: 坐下来念书, young: 看书长见识, middle: 琢磨点学问, old: 天天看书看报 }
+    do: 空下来就往书桌前坐
+    cost: 坐久了闷得慌
+    up: [mind]
+    down: [mood]
+    low: 25
+    on: 空下来就往书桌前一坐，叫吃饭才抬头。
+  - id: body
+    kind: stat
+    stat: body
+    name: { all: 练好身子骨, childhood: 满街疯跑, middle: 把身体捡起来, old: 天天下楼活动 }
+    do: 有空就往外头跑，跑够了回家
+    cost: 费力气，书念得少
+    up: [body, mood]
+    down: [energy]
+    low: 40
+    on: 鞋底磨得最快的，就数这一双。
+  - id: people
+    kind: stat
+    stat: charm
+    name: { all: 往人堆里扎, middle: 多认识些人, old: 跟街坊热闹 }
+    do: 哪儿人多往哪儿去，跟谁都能聊
+    cost: 静不下心来
+    up: [charm, mood]
+    down: [mind]
+    low: 40
+    on: 从街口走到街尾，一路都有人打招呼。
+  - id: you
+    kind: you
+    name: { all: "跟 TA 一块儿" }
+    do: TA 去哪儿都跟着，做什么都一起
+    cost: 长什么得看 TA
+    up: [close, mood]
+    down: [money]
+    low: 0
+    way: { kind: half, chance: 0.35 }
+    age: [3, 200]
+    on: 两个人的影子，总落在同一段路上。
+  - id: earn
+    kind: earn
+    name: { all: 多挣点钱, teen: 挣点零花 }
+    do: 上班多干一阵，歇着也找活儿干
+    cost: 天天累得倒头就睡
+    up: [money]
+    down: [energy, mood]
+    low: 20
+    way: { kind: push, chance: 1 }
+    age: [12, 64]
+    on: 兜里有了响动，走路也踏实些。
+  - id: craft
+    kind: craft
+    name: { all: 学一门手艺 }
+    do: 挑往后用得着的那门课，学到出师
+    cost: 学费自己掏，晚上不得闲
+    up: [skill]
+    down: [money, energy]
+    low: 25
+    age: [16, 55]
+    on: 书包又背上了，里头换了一本。
+  - id: home
+    kind: kid
+    name: { all: 陪着孩子长大, old: 替孩子搭把手 }
+    do: 空下来就陪孩子念书、跑步、听戏
+    cost: 自己的事先放放
+    up: [kid, mood]
+    down: [money]
+    low: 25
+    way: { kind: half, chance: 0.35 }
+    age: [22, 70]
+    flags: [has_kid]
+    on: 家门口那双小鞋，一年换一个号。
+  - id: free
+    kind: free
+    name: { all: 由着性子来 }
+    do: 河边、庙会，走到哪儿算哪儿
+    cost: 哪一样都不专心
+    up: [luck, mood]
+    down: [mind]
+    low: 0
+    on: 今天去哪儿，出了门才知道。

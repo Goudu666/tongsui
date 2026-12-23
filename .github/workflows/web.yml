@@ -58,10 +58,31 @@ jobs:
         with:
           path: build/web
 
+  open:
+    name: 网页单机版 · 真浏览器点进去
+    needs: build
+    runs-on: ubuntu-24.04 # 这台机器自带 Chrome，上面那个容器里没有
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: tongsui-web
+          path: build/web
+      - name: 标题页的两扇门都点得进去，画面还在走
+        run: node web/smoke.mjs build/web build/smoke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web-smoke
+          path: build/smoke
+
   pages:
     name: 网页单机版 · 发到 GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, open]
     runs-on: ubuntu-24.04
     continue-on-error: true # Pages 没开时别把 main 标红
     permissions:

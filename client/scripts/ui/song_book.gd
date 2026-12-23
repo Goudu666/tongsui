@@ -7,6 +7,8 @@ extends RefCounted
 ## 纯数据，不出声。放在 ui/ 下是因为目录之间只许 audio 引用 ui，不许反过来（server/test/boundary.test.mjs）。
 ##
 ## 一首歌：{seconds, bpm, beats, bars, stems: [...] 或 [], sections: [{name, bar}], hits: [秒]}
+## 地方的歌多一个 place：{scenes: [图], zones: [地点], instead_of: [顶掉哪几个现场的音乐，soundscape.json 里的名字]}。
+##   人到了那儿放它，不放本年纪的。只有 drums、base 两条分轨。
 ## 短的（揭晓、长大、乐句、抽到好人家的 rich）在 shorts 里：名字和老的那套一样，有新的就放新的。
 
 const DIR := "res://audio/songs/"
@@ -36,6 +38,20 @@ static func load_list() -> void:
 static func song(id: String) -> Dictionary:
 	load_list()
 	return list.get(id, {}) if on else {}
+
+
+## 站在这个地点（zone，它在 scene 这张图上）该放哪首地方的歌；没有是 ""。写明了地点的比写整张图的优先
+static func place_song(zone: String, scene: String) -> String:
+	load_list()
+	var by_scene := ""
+	if on:
+		for id in list:
+			var place: Dictionary = list[id].get("place", {})
+			if zone in place.get("zones", []):
+				return id
+			if scene in place.get("scenes", []):
+				by_scene = id
+	return by_scene
 
 
 ## 这一段短的该读哪个文件（给 music_player.gd 的 _load）：有新的读新的，没有读老的那套里同名的

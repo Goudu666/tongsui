@@ -309,7 +309,7 @@ func _process(delta: float) -> void:
 		btns = _buttons(m.modal_card)
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
-	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig]
+	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1)]
 	if m.after.on:
 		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
 	if m.waits.still() != _still:
@@ -329,6 +329,9 @@ func _process(delta: float) -> void:
 	if m.fx.is_busy():
 		if m.fx.has_method("dismiss"):
 			m.fx.dismiss()
+		return
+	if m.drama.on:  # 重场戏：一句一句点过去
+		m.drama.tap()
 		return
 	if m.screen.visible:
 		_do_page(btns)

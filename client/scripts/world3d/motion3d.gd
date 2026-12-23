@@ -43,6 +43,8 @@ var dir := 1               ## 1 朝右 -1 朝左
 var face_to := 0           ## 0 照走的方向；1 朝右 -1 朝左（搭伴面对面）
 var loop := ""             ## ACT_LOOP 里的名字 / sit / wave / busy；"" 没在做事
 var loop_t := 0.0
+var calm := false          ## 站着的时候不带笑，也不做小动作（送别、一个人的早上，portrait_stage.gd 的 still）
+var posed := false         ## 半身人像里站着：蹲下看蚂蚁、转圈这种会掉出画外的不做
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0
 var emote_n := 0          ## 这是 actor 那边的第几出（stage3d.gd 喂）
@@ -942,6 +944,9 @@ func _target_pose() -> Dictionary:
 		_actor().duo.play(p, duet, duet_t, face_dir)
 	elif _can_act("idle"):
 		_act(p, "idle", _since, face_dir)
+		if calm:
+			p.smile = -0.32
+			p.smirk = 0.0
 	else:
 		_pose_idle(p, face_dir)
 	if walking and is_finite(heading):
@@ -1222,6 +1227,8 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	p.smile = 0.08 if quiet else (0.42 if kid or girl else 0.25)
 	if muscles != null and role == "folk":
 		p.smile = 0.55          # 街坊的眉眼平白看着发苦，见人带三分笑
+	if calm:
+		p.smile = -0.32
 	_stance(p, _stance_kind(), w)
 	_stand(p, w, home)
 	_add(p, "neck", Vector3(0.0, -face_dir * 0.20, 0.0))

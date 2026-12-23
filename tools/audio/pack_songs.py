@@ -32,10 +32,11 @@ SINGLES = ("title", "roll", "ending")
 STEMS = ("drums", "base", "qing", "mei", "he", "night")
 QUALITY = dict(drums=2.0, base=2.0, qing=1.0, mei=1.0, he=0.0, night=0.0, mix=3.0, short=2.0)
 LOUD = dict(title=-23.0, roll=-24.0)   # 其余的 −20：和老的那套一个响度，换来换去不用重调音量。roll 压低，rich 砸下来才有落差
-SHORT_LOUD = -18.0
+SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 到 −18；一段一段各推各的，top 接 pass 就接不平了
+RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 24.0
+BUDGET_MB = 28.0
 
 
 def find(folder: Path, name: str) -> Path | None:
@@ -141,7 +142,9 @@ def main() -> None:
                 for p in sorted((args.src / sid).iterdir()):
                     if p.suffix in (".flac", ".wav"):
                         x = read_audio(p)
-                        write_ogg(OUT / (p.stem + ".ogg"), x * gain_for(two(x), SHORT_LOUD), QUALITY["short"])
+                        if not -18.5 < lufs(two(x)) < -15.0:
+                            raise SystemExit("短的 %s 是 %.1f LUFS，说好 −17（rich −16）" % (p.stem, lufs(two(x))))
+                        write_ogg(OUT / (p.stem + ".ogg"), x * 10 ** ((RICH_DB if p.stem == "rich" else SHORT_DB) / 20), QUALITY["short"])
                         book["shorts"][p.stem] = {"seconds": round(len(x) / SR, 4)}
                         print("短的 %s  %.2f 秒" % (p.stem, len(x) / SR))
                 continue

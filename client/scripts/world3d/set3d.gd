@@ -25,7 +25,7 @@ const MATS := {
 	"tuft": [0, "#ffffff", "#000000", Vector2.ONE, 0.96, 0.0, 0.0, 0.0, 0.0],
 	"mark": [0, "#ffffff", "#000000", Vector2.ONE, 0.96, 0.0, 0.0, 0.0, 0.0],
 	"boulder": [0, "#ffffff", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
-	"brick": [1, "#8e3b32", "#b3a693", Vector2(0.24, 0.065), 0.88, 1.0, 0.55, 0.16, 0.0],
+	"brick": [1, "#8b443a", "#b3a693", Vector2(0.24, 0.065), 0.88, 1.0, 0.55, 0.16, 0.0],
 	"brick_dark": [1, "#6c2c2c", "#a1958a", Vector2(0.24, 0.065), 0.9, 1.0, 0.6, 0.14, 0.0],
 	"brick_grey": [1, "#6f6a64", "#a39c90", Vector2(0.24, 0.065), 0.9, 1.0, 0.5, 0.12, 0.0],
 	"plaster": [6, "#d6c8ab", "#000000", Vector2.ONE, 0.92, 0.7, 0.6, 0.1, 0.0],
@@ -75,6 +75,9 @@ var extra_glow: Dictionary = {}
 var stage = null              ## Stage3D（build 之前塞进来）
 
 var lamps: Array = []         ## [OmniLight3D, 亮度系数]（stage3d 按钟点开关）
+var heroes: Array = []        ## 夜里的主灯在哪（Vector3，搭图的时候写）：离它们一米以内的灯照旧，别的压到三成。空着就都一样亮
+var sun_to := {}              ## 这张图自己的太阳往哪走：{"day": Vector3, "dusk": Vector3}，写哪个换哪个（不写照 look3d.sun_dir）
+var eye := {}                 ## 这张图的镜头比平时差多少（米）：{"lift": 高, "dist": 远, "side": 偏}
 var _mats: Dictionary = {}
 var _st: Dictionary = {}      ## 当前批次：材质名 → SurfaceTool
 var _era_nodes: Array = []    ## [节点, 从哪个年代起有, 到哪个年代止]
@@ -474,7 +477,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		mi.mesh = st.commit()
 		mi.material_override = _mat(key)
 		mi.name = key
-		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark"]:
+		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark", "bottle", "produce"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}
@@ -752,31 +755,145 @@ func upper_floors(key: String, x0: float, x1: float, y0: float, floors: int, z: 
 	bx("tar", x0, x1, top - 0.05, top + 0.02, back, z - 0.3)
 
 
-## 后头一排排的居民楼：五到七层，远了被雾吃掉一点；夜里一格格窗亮着
+## 后头的城：一层比一层远、一层比一层淡，中间留着缝，上头三分之一是天。
+## 近的一排是平房瓦顶，隔一条巷子是三层的红砖楼，再远是六七层的居民楼；烟囱和电视塔戳在天上，走到哪儿都看得见。
+## 高低按镜头算：人眼高、离墙不到八米，z 处看得见的最高处是 2.05 + 0.34 × (6.5 - z)，楼顶压在它的六成上下
 func _background() -> void:
-	var rows := [[-16.0, 1.0, 0.0], [-30.0, 1.25, 7.0], [-48.0, 1.6, 3.0]]
-	for row in rows:
+	for row: Array in [[-17.0, 1, 2, 2.0], [-31.0, 1, 3, 9.0], [-50.0, 2, 5, 5.0]]:
 		var bz: float = row[0]
-		var x := -24.0 + float(row[2])
-		while x < 66.0:
-			var w := _rng.randf_range(10.0, 18.0)
-			var floors := _rng.randi_range(4, 7) + (1 if bz < -20.0 else 0)
+		var x := -30.0 + float(row[3])
+		while x < 74.0:
+			var w := _rng.randf_range(8.0, 15.0)
+			var floors := _rng.randi_range(int(row[1]), int(row[2]))
 			var h := floors * 2.9
 			var key: String = ["plaster_far", "brick_grey", "plaster_far", "brick"][_rng.randi() % 4]
-			bx(key, x, x + w, 0.0, h, bz - 10.0, bz)
-			bx("concrete", x - 0.05, x + w + 0.05, h, h + 0.4, bz - 10.0, bz + 0.05)
+			bx(key, x, x + w, 0.0, h, bz - 9.0, bz)
 			# 一格格窗（不挖洞，贴一层就行，远了看不出）
 			for f in floors:
 				var wx := x + 0.7
 				while wx < x + w - 1.4:
-					bx("glass_far", wx, wx + 1.0, f * 2.9 + 0.9, f * 2.9 + 2.2, bz, bz + 0.03, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+					_pane(wx, wx + 1.0, f * 2.9 + 0.9, f * 2.9 + 2.2, bz + 0.03, Color(_rng.randf(), _rng.randf(), _rng.randf()))
 					wx += 1.75
-			# 楼顶的水箱、天线
-			if _rng.randf() < 0.6:
-				bx("concrete", x + w * 0.3, x + w * 0.3 + 2.0, h + 0.4, h + 1.8, bz - 6.0, bz - 4.0)
-			if _rng.randf() < 0.5:
-				cyl("metal", Vector3(x + w * 0.7, h + 0.4, bz - 3.0), 0.03, 0.02, 2.4, 5)
-			x += w + _rng.randf_range(0.5, 4.0)
+			if floors <= 2:
+				tile_roof(x - 0.3, x + w + 0.3, h, bz + 0.5, bz - 9.4, 1.7)
+			else:
+				bx("concrete", x - 0.05, x + w + 0.05, h, h + 0.4, bz - 9.0, bz + 0.05)
+				if _rng.randf() < 0.6:  # 楼顶的水箱、天线
+					bx("concrete", x + w * 0.3, x + w * 0.3 + 2.0, h + 0.4, h + 1.8, bz - 6.0, bz - 4.0)
+				for k in 2:
+					cyl("metal", Vector3(x + w * (0.6 + 0.2 * k), h + 0.4, bz - 3.0), 0.03, 0.02, 1.6 + k, 5)
+			x += w + _rng.randf_range(1.5, 7.0)
+
+
+## 远处楼上的一扇窗：只有朝镜头的那一面（盒子要多画五面，几百扇窗就是好几千面）
+func _pane(x0: float, x1: float, y0: float, y1: float, z: float, color: Color) -> void:
+	var st := _tool("glass_far")
+	var p := [Vector3(x0, y0, z), Vector3(x1, y0, z), Vector3(x1, y1, z), Vector3(x0, y1, z)]
+	for i: int in [0, 2, 1, 0, 3, 2]:
+		st.set_color(color)
+		st.set_normal(Vector3.BACK)
+		st.set_uv(Kit.FACE_UV[i])
+		st.add_vertex(p[i])
+
+
+## 两面坡的瓦顶：檐口高 y，前后檐在 z0、z1，屋脊再高 rise；脊上一道灰脊、两头翘一点
+func tile_roof(x0: float, x1: float, y: float, z0: float, z1: float, rise: float) -> void:
+	var half := (z0 - z1) * 0.5
+	var pitch := atan2(rise, half)
+	var run := half / cos(pitch) + 0.12
+	for side: float in [1.0, -1.0]:
+		var mid := Vector3((x0 + x1) * 0.5, y + rise * 0.5, (z0 + z1) * 0.5 + side * half * 0.5)
+		Kit.box_into(_tool("tiles"), Vector3(x1 - x0, 0.09, run), Transform3D(Basis(Vector3.RIGHT, side * pitch), mid))
+	var zm := (z0 + z1) * 0.5
+	bx("concrete", x0 + 0.1, x1 - 0.1, y + rise - 0.02, y + rise + 0.16, zm - 0.11, zm + 0.11)
+	for ex: float in [x0 + 0.1, x1 - 0.1]:
+		bx("concrete", ex - 0.1, ex + 0.1, y + rise + 0.1, y + rise + 0.34, zm - 0.12, zm + 0.12)
+
+
+## 屋脊顺着进深走的瓦顶（夹着胡同的那些平房）：檐口在 x0、x1，高 y，屋脊再高 rise，两头砌上山墙尖
+func gable_roof(x0: float, x1: float, y: float, z0: float, z1: float, rise: float, wall_key := "brick_grey") -> void:
+	var half := (x1 - x0) * 0.5
+	var pitch := atan2(rise, half)
+	var xm := (x0 + x1) * 0.5
+	for side: float in [1.0, -1.0]:
+		var mid := Vector3(xm + side * half * 0.5, y + rise * 0.5, (z0 + z1) * 0.5)
+		Kit.box_into(_tool("tiles"), Vector3(half / cos(pitch) + 0.14, 0.09, z0 - z1), Transform3D(Basis(Vector3.BACK, -side * pitch), mid))
+	bx("concrete", xm - 0.11, xm + 0.11, y + rise - 0.02, y + rise + 0.15, z1, z0)
+	for k in 6:   # 山墙尖：一层层往里收
+		var u := half * (1.0 - float(k) / 6.0) - 0.14
+		if u > 0.05:
+			bx(wall_key, xm - u, xm + u, y + rise * k / 6.0 - 0.02, y + rise * (k + 1) / 6.0 - 0.05, z1 + 0.12, z0 - 0.12)
+
+
+## 斜着穿过来的光柱：一头在 a（窗口、门洞），一头在 b（光落下的地方），宽 w 米。早晚有光的时候才亮（stage3d 每次改钟点叫 set_beams）
+const BEAM := preload("res://shaders/3d/beam.gdshader")
+var _beams: Array = []   ## [材质, 什么时候亮]："day" 白天的窗光 / "dusk" 傍晚的落日 / "lamp" 夜里的灯
+
+func beam(a: Vector3, b: Vector3, w: float, when := "day", k := 1.0, w_end := -1.0) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = BEAM
+	m.set_shader_parameter("k", k)
+	m.set_shader_parameter("seed", fposmod(a.x * 0.37 + a.z * 0.71, 1.0))
+	var we := w if w_end < 0.0 else w_end
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := Vector3.RIGHT if absf((b - a).x) < absf((b - a).y) else Vector3.UP
+	var p := [a - u * w * 0.5, a + u * w * 0.5, b + u * we * 0.5, b - u * we * 0.5]
+	var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uv[i])
+		st.add_vertex(p[i])
+	var mi := MeshInstance3D.new()
+	mi.name = "beam"
+	mi.mesh = st.commit()
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_beams.append([m, when])
+
+
+## 一团光：落日化开的那一圈、灯泡外头的晕。朝着镜头的一片板，半径 r 米
+func glow_spot(at: Vector3, r: float, when := "dusk", k := 1.0) -> void:
+	beam(at + Vector3(0, r, 0), at - Vector3(0, r, 0), r * 2.0, when, k)
+	(_beams[-1][0] as ShaderMaterial).set_shader_parameter("round_glow", true)
+
+
+## 夜里这盏灯该亮几成：标了主灯的图，别的灯都让着它
+func lamp_share(at: Vector3) -> float:
+	if heroes.is_empty():
+		return 1.0
+	for h: Vector3 in heroes:
+		if h.distance_to(at) < 1.0:
+			return 1.0
+	return 0.3
+
+
+## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成
+func set_beams(sun: Color, day: float, dusk: float, lamp: float) -> void:
+	for b: Array in _beams:
+		var k: float = {"day": day, "dusk": dusk, "lamp": lamp}[b[1]]
+		(b[0] as ShaderMaterial).set_shader_parameter("col", Color("#ffb469") if b[1] == "lamp" else sun)
+		(b[0] as ShaderMaterial).set_shader_parameter("on", k)
+
+
+## 老厂的烟囱：一道道箍，顶上三圈白
+func chimney(at: Vector3, h: float) -> void:
+	cyl("brick", at, h * 0.052, h * 0.032, h, 12)
+	for k in 3:
+		cyl("paint", at + Vector3(0, h * (0.80 + 0.06 * k), 0), h * (0.0375 - 0.0012 * k), h * (0.0365 - 0.0012 * k), h * 0.025, 12)
+	cyl("concrete", at + Vector3(0, h, 0), h * 0.036, h * 0.036, h * 0.012, 12)
+
+
+## 天津的电视塔（1991 年立在水上公园边上）：细高的一根、八成高的地方一个碟子、顶上的天线。全城哪儿都看得见
+func tv_tower(at: Vector3, h: float) -> void:
+	cyl("plaster_far", at, h * 0.040, h * 0.016, h * 0.64, 12)
+	cyl("plaster_far", at + Vector3(0, h * 0.600, 0), h * 0.020, h * 0.062, h * 0.030, 18)
+	cyl("glass_far", at + Vector3(0, h * 0.630, 0), h * 0.064, h * 0.064, h * 0.022, 18)
+	cyl("plaster_far", at + Vector3(0, h * 0.652, 0), h * 0.062, h * 0.030, h * 0.026, 18)
+	cyl("plaster_far", at + Vector3(0, h * 0.678, 0), h * 0.011, h * 0.008, h * 0.12, 8)
+	cyl("sign_red", at + Vector3(0, h * 0.798, 0), h * 0.006, h * 0.004, h * 0.10, 6)
+	cyl("paint", at + Vector3(0, h * 0.898, 0), h * 0.004, h * 0.002, h * 0.10, 6)
+	cyl("lantern", at + Vector3(0, h, 0), h * 0.006, h * 0.006, h * 0.010, 6)
 
 
 # ======================================================================
@@ -989,6 +1106,8 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
+	if at.z < -7.0:   # 远处的树：影子落在看不见的地上，不进阴影图
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
 	_foliage.append([holder, mat, kind])
 

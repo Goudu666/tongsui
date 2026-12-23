@@ -789,6 +789,11 @@ func send_habit(habit_id: String) -> void:
 	_send(Op.HABIT, {"id": habit_id})
 
 
+## 心思（服务器 focus.ts）：定一个 {id}、开关 {on}、这一段归我 {mine}、过去找 TA {join}、先别走 {hold}
+func send_focus(body: Dictionary) -> void:
+	_send(Op.FOCUS, body)
+
+
 ## 要两个人同时动手的事：攥住一头（0 / 1），-1 是松手
 func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})

@@ -275,6 +275,11 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
   const theirs = r.life().sealed.find((x) => x.from === "mei");
   assert.ok(S.kinds.box.pal.some((x) => x.text === theirs.text), "TA 写了一句");
   r.loop([r.msg(me, OP.SEALED, { k: "box", text: "等我" })]);
+  // 真人把日子交给「自己过」（focus.ts）：替他走路的是只有手的 pal，不许替他写字
+  const auto = G("palNew")("qing", 10, true), blank = J(r.life());
+  auto.auto = true;
+  blank.sealed = blank.sealed.map((x) => ({ ...x, st: "open", text: "" }));
+  for (let i = 0; i < 300; i++) assert.ok(!G("palThink")(auto, blank, C, 10).some((o) => o.op === OP.SEALED), "自己过的日子不替真人写");
   live(r.life(), "s7_dig", both("open"), 65);
   for (let i = 0; i < 200 && r.life().sealed.find((x) => x.from === "qing").st !== "read"; i++) r.loop();
   assert.equal(r.life().sealed.find((x) => x.from === "qing").st, "read", "TA 也拆了你写的");

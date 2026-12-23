@@ -175,9 +175,9 @@ func _bridgehead(x0: float, x1: float) -> void:
 	bx("metal", s0 + 0.3, s1 - 1.5, 0.42, 0.46, -0.9, -0.6)
 	bx("sign_green", s0 + 0.2, s0 + 1.6, 2.72, 2.98, -0.6, -0.56)
 	_label("桥头站", Vector3(s0 + 0.9, 2.85, -0.555), 0.006, Color("#f4eee1"))
-	cyl("metal", Vector3(4.4, 0, CURB - 0.15), 0.04, 0.04, 2.6, 8)
-	bx("metal_white", 4.1, 4.7, 1.9, 2.6, CURB - 0.19, CURB - 0.11)
-	_label("6路\n13路\n过河", Vector3(4.4, 2.25, CURB - 0.105), 0.0042, Color("#2c6b56"))
+	cyl("metal", Vector3(4.4, 0, -0.45), 0.04, 0.04, 2.6, 8)
+	bx("metal_white", 4.1, 4.7, 1.9, 2.6, -0.49, -0.41)
+	_label("6路\n13路\n过河", Vector3(4.4, 2.25, -0.405), 0.0042, Color("#2c6b56"))
 	_shop_light(Vector3((s0 + s1) / 2.0, 2.4, -0.5), 0.7)
 	_tree(Vector3(-2.2, 0, -1.2), 0.95, "huai")
 

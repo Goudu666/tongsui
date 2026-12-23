@@ -210,6 +210,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   duetRepair(s, c, notes); // 欠着没回的话（duet.ts）也记着事件和选项的 id
   legacyRepair(s, c, notes); // 攒下的老物件（legacy.ts）记着内容里的 id
   promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
+  focusRepair(s, c, notes); // 心思（focus.ts）记着内容里的 id
   habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
   sealedRepair(s, c, notes); // 封着的字（sealed.ts）记着是哪一种纸
 

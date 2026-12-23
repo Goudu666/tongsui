@@ -179,7 +179,7 @@ func _clear() -> bool:
 		return false
 	if m.screen.visible:
 		return str(m._page_id) == "ending"
-	return m.world != null and m.hud.visible and m._held_event.is_empty() and m._held_logs.is_empty() and not (m.last_world.get("event") is Dictionary) and m._era_queue.is_empty() and str(m._gone) == ""
+	return m.world != null and not m.world.taking_photo() and m.hud.visible and m._held_event.is_empty() and m._held_logs.is_empty() and not (m.last_world.get("event") is Dictionary) and m._era_queue.is_empty() and str(m._gone) == ""
 
 
 # ---------------------------------------------------------------- 小签 ----
@@ -209,11 +209,11 @@ func _tag_text(todo: Dictionary) -> String:
 	return "%s写的，还没拆" % _their_name() if str(todo.get("st", "")) == "dug" else str(WORDS[str(todo.get("k", "box"))].tag)
 
 
-## 贴在主线、拉钩、习惯那排小签后头；放不下就另起一行
+## 贴在主线、拉钩、习惯、心思那排小签后头；放不下就另起一行
 func _place() -> void:
 	var hud: Hud = m.hud
 	var anchor: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	for t in [m.promises.tag, m.habits.tag]:
+	for t in [m.promises.tag, m.habits.tag, m.focus.tag]:
 		if t.visible:
 			anchor = Rect2(t.position, t.size)
 	var w := Hud.TAG_H + P.display().get_string_size(_tag_text(_todo()), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0

@@ -1583,6 +1583,30 @@ const HABIT_FX = {
   forget: [2, 20], tie: [1.1, 2], warm: [0.1, 0.5], keep: [0.1, 0.8], lead: [0.2, 1], wage: [0.02, 0.12], mentor: [0.05, 0.4], easy: [0.1, 0.9], pull: [1, 4],
 };
 const HABIT_STATS = ["body", "mind", "charm"];
+// ---------- 上班日自己拿主意（shifts.yaml，规则在 server/src/shift.ts，说明见 docs/CAREER.md 第八节） ----------
+const SLOT_ENDS = [480, 720, 930, 1110, 1320]; // 一天五段各自的结尾（server/src/world.ts 的 SLOTS）
+const shifts = load("shifts.yaml") ?? {};
+{
+  checkKeys("shifts.yaml", shifts, ["ages", "until", "push", "half", "jobs"]);
+  if (!(Array.isArray(shifts.ages) && shifts.ages.length === 2 && shifts.ages.every(Number.isInteger) && shifts.ages[0] <= shifts.ages[1])) errors.push("shifts.yaml.ages: [从, 到] 岁");
+  if (!SLOT_ENDS.includes(shifts.until)) errors.push(`shifts.yaml.until: 要落在一段的结尾（${SLOT_ENDS.join(" / ")}）`);
+  for (const k of ["push", "half"]) {
+    const x = shifts[k] ?? {};
+    checkKeys(`shifts.yaml.${k}`, x, k === "push" ? ["wage", "stats", "needs", "flag", "after"] : ["needs", "flag", "after"]);
+    checkDeltas(`shifts.yaml.${k}.needs`, x.needs, NEED_KEYS);
+    if (k === "push") for (const m of ["wage", "stats"]) if (!(isNum(x[m]) && x[m] >= 1 && x[m] <= 2)) errors.push(`shifts.yaml.push.${m}: 乘多少（1 ~ 2）`);
+    if (typeof x.flag !== "string" || !x.flag.startsWith("sh_")) errors.push(`shifts.yaml.${k}.flag: sh_ 开头的标记`);
+    else produced.add(x.flag);
+    if (!(Number.isInteger(x.after) && x.after >= 1 && x.after <= 10)) errors.push(`shifts.yaml.${k}.after: 几回打标记（1 ~ 10）`);
+  }
+  const groups = new Set(tracks.map((t) => t.group ?? t.id));
+  for (const [g, x] of Object.entries(shifts.jobs ?? {})) {
+    checkKeys(`shifts.yaml.jobs.${g}`, x, ["push", "half"]);
+    if (!groups.has(g)) errors.push(`shifts.yaml.jobs.${g}: 没有这条路（tracks.yaml 的 group，没有 group 的写 id）`);
+    for (const k of ["push", "half"]) if (typeof x?.[k] !== "string" || x[k].length < 2 || x[k].length > 6) errors.push(`shifts.yaml.jobs.${g}.${k}: 牌子上的字，2 ~ 6 个`);
+  }
+}
+
 const habitsRaw = load("habits.yaml") ?? {};
 checkKeys("habits.yaml", habitsRaw, ["tiers", "years", "cap", "list"]);
 const habits = { tiers: habitsRaw.tiers ?? [], years: habitsRaw.years ?? [], cap: habitsRaw.cap ?? 0, list: [] };
@@ -1892,7 +1916,7 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
 }
 
 // ---------- 一个人过时对门的那个人（pal.yaml，规则在 server/src/pal.ts，说明见 docs/PAL.md） ----------
-const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "sleep", "vow_ask", "vow_yes", "vow_other"];
+const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "half", "sleep", "vow_ask", "vow_yes", "vow_other"];
 const PAL_WITH_ACT = ["invite", "invite_wish", "invite_yours", "again"];
 const palRaw = load("pal.yaml") ?? {};
 checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "vow", "lines"]);
@@ -1935,7 +1959,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, pal, birth };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

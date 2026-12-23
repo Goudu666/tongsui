@@ -32,7 +32,7 @@
 | [HOME.md](HOME.md) | `home.ts` | 家里的东西：同一年，三户人家不在同一个年代 |
 | [OUTSIDE.md](OUTSIDE.md) | `outside.ts` | 门外的世界：三档人家见到的三个地方 |
 | [CIRCLE.md](CIRCLE.md) | `circle.ts` | 人际圈子：认识谁，决定能求谁 |
-| [CAREER.md](CAREER.md) | `sim.ts`（路线和关口） | 职业：入了行以后往上走的两级台阶 |
+| [CAREER.md](CAREER.md) | `sim.ts`（路线和关口）、`shift.ts` | 职业：入了行以后往上走的两级台阶；上班日怎么上（照常、加班、请半天假） |
 | [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
 | [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
 | [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |

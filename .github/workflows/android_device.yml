@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/android_device.yml
       - tools/ci/device_tour.sh
+      - tools/ci/tour_check.py
       - client/tests/device_tour.*
       - client/scripts/world3d/heat3d.gd
       - client/shaders/3d/**

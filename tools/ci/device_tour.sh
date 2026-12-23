@@ -8,7 +8,8 @@ MAX_MB="${MAX_MB:-1600}"   # 整个进程（含模拟器里算在进程头上的
 mkdir -p "$out"
 adb wait-for-device
 adb shell wm size 720x1280
-adb logcat -G 8M; adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed   # 「正在全屏显示」的系统提示会盖住画面、抢走焦点
+adb logcat -G 16M; adb logcat -c
 adb install -r "$apk" || exit 1
 t0=$(date +%s)
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -39,15 +40,16 @@ while :; do
   if (( $(date +%s) - t0 > 40 )) && [[ -z "$(adb shell pidof "$pkg")" ]]; then bad="程序没了（闪退或被系统杀掉）"; break; fi
   if (( $(date +%s) - t0 > 900 )); then bad="十五分钟没走完"; break; fi
 done
-adb logcat -d >"$out/logcat.txt"
-# 截图缩小一份打进日志：产物的下载地址有的机器连不上，日志总看得到。取出来：tools/ci/tour_shots.py <日志文件> <目录>
-if python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages >/dev/null 2>&1; then
-  echo "::group::截图"
-  for f in "$out"/*.png; do
-    python3 -c 'import sys,io,base64;from PIL import Image;b=io.BytesIO();Image.open(sys.argv[1]).convert("RGB").resize((960,540)).save(b,"JPEG",quality=72);print("SHOTDATA",sys.argv[2],base64.b64encode(b.getvalue()).decode())' "$f" "$(basename "$f" .png)" || true
-  done
-  echo "::endgroup::"
-fi
+adb logcat -d -v brief >"$out/logcat.txt"
+# 拍屏和引擎自己那一帧各缩小一份打进日志（产物的下载地址有的机器连不上，日志总看得到），顺手查是不是真有画面。
+# 取出来：tools/ci/tour_shots.py <日志文件> <目录>
+python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages >/dev/null 2>&1
+echo "::group::截图"
+python3 tools/ci/tour_check.py "$out" || bad="${bad:-屏上没有画面，或几处拍出来一个样}"
+echo "::endgroup::"
+echo "::group::引擎和显卡驱动的报错"
+grep -E '^[EWF]/(godot|Godot|libEGL|EGL|GLES|emugl|OpenGL|libc|AndroidRuntime)' "$out/logcat.txt" | sed -E 's/\( *[0-9]+\)//' | cut -c1-300 | sort | uniq -c | sort -rn | head -60
+echo "::endgroup::"
 errs="$(grep -E 'SCRIPT ERROR|SHADER ERROR|Shader compilation failed|FATAL EXCEPTION|Fatal signal|JavaException|ANR in com.goudu.tongsui' "$out/logcat.txt" | sort | uniq -c | sort -rn | head -20)"
 echo; echo "内存最高 $peak MB"
 grep -q '\[tour\].*RESUMED' "$out/logcat.txt" || bad="${bad:-切到后台没回来}"

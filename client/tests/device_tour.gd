@@ -66,6 +66,7 @@ func _look(what: String) -> void:
 	_dt.clear()
 	await get_tree().create_timer(stay * 0.6).timeout
 	_say("SHOT " + what)
+	await _own_shot(what)
 	await get_tree().create_timer(stay * 0.4).timeout
 	var q := _dt.duplicate()
 	q.sort()
@@ -75,3 +76,20 @@ func _look(what: String) -> void:
 	var info := RenderingServer.get_rendering_info
 	_say("%s %d 帧，平均 %.0f ms，p95 %.0f，最慢 %.0f；锁 %d；第 %d 级；贴图 %d MB 网格 %d MB；绘制 %d" % [what, q.size(), sum / maxi(1, q.size()), q[int((q.size() - 1) * 0.95)] if q.size() > 0 else 0.0, q[-1] if q.size() > 0 else 0.0, Engine.max_fps, Stage3D.rung,
 		info.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, info.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576, info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+
+
+## 引擎自己看到的一帧，分段打进日志（安卓一行日志最长四千字）。外面拍屏被系统的提示框盖住、或者画了没送上屏，对着这张就分得清。
+func _own_shot(what: String) -> void:
+	await RenderingServer.frame_post_draw
+	var root := get_tree().root
+	var img := root.get_texture().get_image()
+	var info := RenderingServer.get_rendering_info
+	_say("%s 窗口 %s 根 %s 看得见 %s 画过 %d 帧 物件 %d 面 %d 图 %s" % [what, DisplayServer.window_get_size(), root.size, root.get_visible_rect().size, Engine.get_frames_drawn(),
+		info.call(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), img.get_size() if img else Vector2i.ZERO])
+	if img == null or img.is_empty():
+		return
+	img.convert(Image.FORMAT_RGB8)
+	img.resize(960, 540, Image.INTERPOLATE_BILINEAR)
+	var b := Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.7))
+	for i in range(0, b.length(), 3000):
+		print("[own] %s %d %s" % [what, i / 3000, b.substr(i, 3000)])

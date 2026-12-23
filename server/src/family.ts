@@ -246,11 +246,17 @@ function kidGateTurns(s: LifeState, c: Content, kid: Kid, ev: LifeEvent): number
  * 和别人成了家的那位（married_other）：家里看得见的人，只给客户端画（client/scripts/world/kin.gd），不进结算。
  * 离了、分开住的不在；mood 是这日子过得热不热，day 是 TA 今天看见你怎么上的班（加班 / 半天假）。
  */
-function mateView(s: LifeState, role: Role): { mood: "warm" | "cold"; day?: string } | undefined {
+/** 和别人成家的那位是谁（content/events/mate.yaml）：碰上过认出来那一步才有名姓 */
+var MATES = ["song", "ji", "shao"];
+
+function mateView(s: LifeState, role: Role): { mood: "warm" | "cold"; day?: string; who?: string } | undefined {
   var p = s.persons![role];
   if (!p.alive || !lifeHasFlag(p, "married_other") || lifeHasFlag(p, "p_married") || lifeHasFlag(p, "rx_fh_split") || lifeHasFlag(p, "rx_fh_apart")) return undefined;
   var day = s.world && s.world.shift ? s.world.shift[role] : undefined;
-  return day ? { mood: lifeHasFlag(p, "rx_fh_cold") ? "cold" : "warm", day: day } : { mood: lifeHasFlag(p, "rx_fh_cold") ? "cold" : "warm" };
+  var v: { mood: "warm" | "cold"; day?: string; who?: string } = { mood: lifeHasFlag(p, "rx_fh_cold") ? "cold" : "warm" };
+  if (day) v.day = day;
+  for (var i = 0; i < MATES.length; i++) if (lifeHasFlag(p, "rx_mate_" + MATES[i])) v.who = MATES[i];
+  return v;
 }
 
 function kidView(s: LifeState, role: Role): { name: string; age: number; stats: { body: number; mind: number; charm: number }; shared: boolean } | undefined {

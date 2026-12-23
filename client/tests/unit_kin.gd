@@ -36,6 +36,12 @@ func _init() -> void:
 	check(say.call({"mood": "warm", "day": "push"}, "morning") == said.mate.morning, "还没去上班不说加班的事")
 	check(say.call({"mood": "cold", "day": "push"}) == said.mate.cold, "冷下来以后加不加班都是那几句")
 	check(say.call({"mood": "warm"}, "night", true) == said.mate.old, "老了说老了的话")
+	# 是哪一位：认出来以后有名有姓，掺上自己的几句；冷下来了照旧是那几句
+	var ji: Dictionary = ask.call({"qing": {"mate": {"mood": "warm", "who": "ji"}}})[0]
+	check(ji.name == "小纪" and ji.lines == said.mate.night + said.mate.ji, "小纪有自己的话")
+	check(ask.call({"qing": {"mate": {"mood": "warm", "who": "ji"}}}, "night", "autumn", true)[0].name == "老纪", "老了叫老纪")
+	check(ask.call({"qing": {"mate": {"mood": "warm"}}})[0].name == "爱人", "还没认出来的照旧")
+	check(say.call({"mood": "cold", "who": "ji"}) == said.mate.cold, "冷下来了，谁都是那几句")
 
 	# 孩子：没满两岁不站着，一年年长高，十八岁搬走、冬天回来；两口子的孩子只有一个
 	var kid := func(age: int, season := "autumn", shared := false) -> Array:

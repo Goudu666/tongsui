@@ -1,0 +1,297 @@
+# 和别人成了家的那位爱人（married_other）：是个人，有姓，有自己想要的东西（docs/WANTS.md 第四节）。mt8_ 前缀。
+#
+# 三位，成家以后碰上一位，往后都是这一位；两个人不会碰上同一位（requires.ta 看着）：
+#   小宋（rx_mate_song） 厂里看织机的，想让自己画的花样织成一匹布
+#   小纪（rx_mate_ji）   开八路车的，想坐一趟不是自己开的车，去远处
+#   小邵（rx_mate_shao） 白天记账，夜里上楼顶记星星，想头一个看见一颗彗星
+#
+# 四步，各隔十来年：认出来 → 正撞上家里的事 → 成没成 → 老了。第二步那一下是你选的，后头三十年都接着它：
+#   rx_mate_go   那一回成全了（中年还有一次补的机会）
+#   rx_mate_wait 那一回没成
+# 离了（rx_fh_split）、分开住了（rx_fh_apart）的，前三步不再来，老了那一步换成从别处听说。
+# 小宋、小纪、小邵是男是女不写；四十五岁以前叫小某，老了叫老某。
+
+# ======================== 一、认出来 ========================
+
+- id: mt8_song_book
+  kind: solo
+  arc: mate.1
+  stage: middle
+  requires: { minAge: 30, maxAge: 42, flags: [ married_other ], notFlags: [ p_married, rx_fh_split, rx_fh_apart ], ta: { notFlags: [ rx_mate_song ] } }
+  title: 小宋的本子
+  text: 小宋在厂里看八台织机。今晚给你缝扣子，兜里掉出个本子，一页一页，画的全是花样。
+  options:
+    - { id: like, text: 指一张，说这个好看, tags: [ gentle ], effects: { self: { mood: 6 }, flags: [ rx_mate_song ] } }
+    - { id: paint, text: 第二天捎回一盒颜料, cost: 3, tags: [ responsible ], effects: { self: { mood: 5, charm: 0.3 }, flags: [ rx_mate_song ] } }
+    - { id: shut, text: 合上，放回兜里, tags: [ patient ], effects: { self: { mind: 0.3, mood: 1 }, flags: [ rx_mate_song ] } }
+- id: mt8_ji_bus
+  kind: solo
+  arc: mate.1
+  stage: middle
+  requires: { minAge: 30, maxAge: 42, flags: [ married_other ], notFlags: [ p_married, rx_fh_split, rx_fh_apart ], ta: { notFlags: [ rx_mate_ji ] } }
+  title: 八路末班车
+  text: 小纪开八路，一天跑九个来回。末班车上就剩你一个，小纪说：「真想坐一趟，不是我开的。」
+  options:
+    - { id: where, text: 问想去哪儿, tags: [ adventure ], effects: { self: { mood: 6 }, flags: [ rx_mate_ji ] } }
+    - { id: front, text: 挪到司机后头那个座, tags: [ gentle ], effects: { self: { mood: 5, charm: 0.3 }, flags: [ rx_mate_ji ] } }
+    - { id: tired, text: 说「开一天了，累的」, tags: [ responsible ], effects: { self: { mind: 0.3, mood: 1 }, flags: [ rx_mate_ji ] } }
+- id: mt8_shao_roof
+  kind: solo
+  arc: mate.1
+  stage: middle
+  when: [ 1110, 1320 ]
+  requires: { minAge: 30, maxAge: 42, flags: [ married_other ], notFlags: [ p_married, rx_fh_split, rx_fh_apart ], ta: { notFlags: [ rx_mate_shao ] } }
+  title: 小邵上楼顶
+  text: 小邵白天给单位记账，夜里上楼顶，给一颗星星记账：今天亮多少，明天暗多少。记了七年了。
+  options:
+    - { id: which, text: 跟上去，问是哪一颗, tags: [ adventure ], effects: { self: { mood: 6, mind: 0.3 }, flags: [ rx_mate_shao ] } }
+    - { id: coat, text: 送件棉袄上去, tags: [ gentle ], effects: { self: { mood: 5, energy: -4 }, flags: [ rx_mate_shao ] } }
+    - { id: sleep, text: 给留着门，先睡了, tags: [ patient ], effects: { self: { energy: 8, mood: 1 }, flags: [ rx_mate_shao ] } }
+
+# ======================== 二、正撞上家里的事 ========================
+
+- id: mt8_song_due
+  kind: solo
+  arc: mate.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 48, flags: [ rx_mate_song ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 礼拜天交
+  text: 厂里头一回收工人画的花样，礼拜天交。那天老人做寿，一桌子菜，都等着小宋。
+  options:
+    - { id: cook, text: 菜你来做, tags: [ responsible ], effects: { self: { energy: -16, mood: 4 }, flags: [ rx_mate_go ] } }
+    - { id: out, text: 去馆子订一桌, cost: 8, tags: [ adventure ], effects: { self: { mood: 2 }, flags: [ rx_mate_go ] } }
+    - { id: next, text: 说「下回再交」, tags: [ patient ], effects: { self: { mood: -3, hunger: 10 }, flags: [ rx_mate_wait ] } }
+- id: mt8_ji_leave
+  kind: solo
+  arc: mate.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 48, flags: [ rx_mate_ji ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 九天假
+  text: 小纪攒了九天假，车次都抄好了，往南，两天两夜。纸条搁在你跟前，问你去不去。
+  options:
+    - { id: go, text: 请假，一块儿去, cost: 12, tags: [ adventure ], effects: { self: { mood: 12, energy: -8 }, flags: [ rx_mate_go ] } }
+    - { id: alone, text: 说「你去，家里有我」, tags: [ responsible ], effects: { self: { mood: 1, energy: -12 }, flags: [ rx_mate_go ] } }
+    - { id: busy, text: 说这阵子走不开, tags: [ patient ], effects: { self: { mood: -3 }, money: 4, flags: [ rx_mate_wait ] } }
+- id: mt8_shao_call
+  kind: solo
+  arc: mate.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 48, flags: [ rx_mate_shao ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 就现在
+  text: 小邵在楼顶喊你，快上来，就现在。锅里油刚热，菜下了一半。
+  options:
+    - { id: up, text: 关了火，往上跑, tags: [ adventure ], effects: { self: { mood: 12, energy: -6 }, flags: [ rx_mate_go ] } }
+    - { id: down, text: 喊「先下来吃饭」, tags: [ responsible ], effects: { self: { hunger: 12, mood: -1 }, flags: [ rx_mate_wait ] } }
+    - { id: last, text: 炒完这个再上去, tags: [ patient ], effects: { self: { hunger: 8, mood: -3 }, flags: [ rx_mate_wait ] } }
+
+# ======================== 三、成没成 ========================
+
+- id: mt8_song_street
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ rx_mate_song, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 半条街
+  text: 前头有个人，身上那件褂子，是小宋画的花样。小宋站住了，又跟着人家走了半条街。
+  options:
+    - { id: ask, text: 上去问在哪儿买的, tags: [ adventure ], effects: { self: { charm: 0.5, mood: 8 } } }
+    - { id: follow, text: 跟着小宋一块儿走, tags: [ gentle ], effects: { self: { mood: 10 } } }
+    - { id: buy, text: 转天去扯一块, cost: 4, tags: [ responsible ], effects: { self: { mood: 8 } } }
+- id: mt8_song_pot
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ rx_mate_song, rx_mate_wait ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 垫锅的本子
+  text: 刷锅的时候看见，锅底下垫的是小宋那个本子。烫了个圆印，正烫在一朵花上。
+  options:
+    - { id: page, text: 把那页裁下来，压平, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: new, text: 买个新的，搁在针线筐里, cost: 3, tags: [ responsible ], effects: { self: { mood: 5 }, flags: [ rx_mate_go ] } }
+    - { id: back, text: 把锅放回去, tags: [ patient ], effects: { self: { mood: -7, mind: 0.3 } } }
+- id: mt8_ji_last
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 48, maxAge: 57, flags: [ rx_mate_ji, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 最后一趟
+  text: 小纪明天就不开车了。今儿末班，你从头站上去，坐靠窗那个座，一站也没下。
+  options:
+    - { id: again, text: 到了终点，不下车, tags: [ adventure ], effects: { self: { mood: 10 } } }
+    - { id: call, text: 替小纪报站, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 8 } } }
+    - { id: wipe, text: 帮着把车擦了, tags: [ responsible ], effects: { self: { mood: 7, energy: -6 } } }
+- id: mt8_ji_note
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ rx_mate_ji, rx_mate_wait ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 一张条子
+  text: 桌上压着张条子：「我去了。锅里有饭。」小纪的工作服叠好了，搁在椅子上。
+  options:
+    - { id: chase, text: 往火车站跑, tags: [ adventure ], effects: { self: { mood: 4, energy: -14 }, flags: [ rx_mate_go ] } }
+    - { id: wait, text: 把饭吃了，等着, tags: [ patient ], effects: { self: { hunger: 12, mood: -8 } } }
+    - { id: ask, text: 去调度室打听, tags: [ responsible ], effects: { self: { mood: -5, charm: 0.3 } } }
+- id: mt8_shao_letter
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ rx_mate_shao, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 邵老师
+  text: 天文台来了封信，说小邵寄去的那些数，全用上了。信封上写的是「邵老师收」。
+  options:
+    - { id: read, text: 站在楼梯口念一遍, tags: [ adventure ], effects: { self: { charm: 0.5, mood: 9 } } }
+    - { id: call, text: 开饭喊「邵老师」, tags: [ gentle ], effects: { self: { mood: 10 } } }
+    - { id: keep, text: 信封留下，夹进本子, tags: [ patient ], effects: { self: { mood: 7, mind: 0.3 } } }
+- id: mt8_shao_paper
+  kind: solo
+  arc: mate.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ rx_mate_shao, rx_mate_wait ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 外地一个人
+  text: 报上登了颗彗星，用外地一个人的名字叫的。头一回看见的日子，就是喊你上楼那天。
+  options:
+    - { id: say, text: 说「那天是我喊你下来的」, tags: [ responsible ], effects: { self: { mood: -3 }, flags: [ rx_mate_go ] } }
+    - { id: glass, text: 给换个像样的望远镜, cost: 14, tags: [ gentle ], effects: { self: { mood: 4 }, flags: [ rx_mate_go ] } }
+    - { id: fold, text: 把报纸收起来, tags: [ patient ], effects: { self: { mood: -8, mind: 0.3 } } }
+
+# ======================== 四、老了 ========================
+
+- id: mt8_song_old
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_song, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 布边上
+  text: 换窗帘。老宋指给你看布边，织进去两个小字，是你的名字。
+  options:
+    - { id: when, text: 问是哪年织的, tags: [ gentle ], effects: { self: { mood: 10, charm: 0.1 } } }
+    - { id: keep, text: 旧的不扔了，叠好, tags: [ patient ], effects: { self: { mood: 9 } } }
+- id: mt8_song_old_wait
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_song ], notFlags: [ rx_mate_go, rx_fh_split, rx_fh_apart ] }
+  title: 花被面
+  text: 老宋走着走着站住了。人家院里晒着床花被面，看了一会儿。
+  options:
+    - { id: stay, text: 陪着一块儿看, tags: [ patient ], effects: { self: { mood: 5, body: 0.1 } } }
+    - { id: ask, text: 问「比你画的呢」, tags: [ gentle ], effects: { self: { mood: 7 } } }
+- id: mt8_ji_old
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_ji, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 靠窗的座
+  text: 坐车去看病，老纪靠着窗户睡着了。这趟车，不是老纪开的。
+  options:
+    - { id: past, text: 过了站也没叫, tags: [ patient ], effects: { self: { mood: 9, body: 0.1 } } }
+    - { id: scarf, text: 给把围脖掖好, tags: [ gentle ], effects: { self: { mood: 8 } } }
+- id: mt8_ji_old_wait
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_ji ], notFlags: [ rx_mate_go, rx_fh_split, rx_fh_apart ] }
+  title: 踩空
+  text: 半夜，老纪在被窝里猛蹬了一脚。又梦见踩刹车了。
+  options:
+    - { id: stop, text: 说「靠站了」, tags: [ gentle ], effects: { self: { mood: 7, charm: 0.1 } } }
+    - { id: lamp, text: 把灯拉着, tags: [ responsible ], effects: { self: { mood: 4, energy: -2 } } }
+- id: mt8_shao_old
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  when: [ 1110, 1320 ]
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_shao, rx_mate_go ], notFlags: [ rx_fh_split, rx_fh_apart ] }
+  title: 替着看
+  text: 老邵眼睛不行了。夜里你上楼顶替着看，下来报：亮多少。
+  options:
+    - { id: tell, text: 看见多少报多少, tags: [ responsible ], effects: { self: { mood: 8, mind: 0.1 } } }
+    - { id: same, text: 说「跟昨儿一样」, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: up, text: 搀着一块儿上去, tags: [ gentle ], effects: { self: { mood: 10, energy: -4 } } }
+- id: mt8_shao_old_wait
+  kind: solo
+  arc: mate.4
+  stage: old
+  weight: 2
+  when: [ 1110, 1320 ]
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_shao ], notFlags: [ rx_mate_go, rx_fh_split, rx_fh_apart ] }
+  title: 还差三页
+  text: 老邵的本子还差三页写满。楼顶风大，圆珠笔冻住了。
+  options:
+    - { id: warm, text: 把笔揣怀里焐着, tags: [ gentle ], effects: { self: { mood: 8, mind: 0.1 } } }
+    - { id: down, text: 说「回吧，明儿再写」, tags: [ patient ], effects: { self: { mood: 3 } } }
+
+# 离了、分开住的：从别处听说（上头那几件够条件的先来，weight 大）
+- id: mt8_song_gone
+  kind: solo
+  arc: mate.4
+  stage: old
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_song ] }
+  title: 一匹布
+  text: 布店里有匹布，花样你认得。布边上织着一个「宋」字。
+  options:
+    - { id: cut, text: 扯一尺，没说做什么, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: ask, text: 问是哪年的货, tags: [ patient ], effects: { self: { mood: 2, mind: 0.1 } } }
+- id: mt8_ji_gone
+  kind: solo
+  arc: mate.4
+  stage: old
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_ji ] }
+  title: 八路的新司机
+  text: 坐了趟八路。开车的是个小年轻，你问，从前那位纪师傅呢。
+  options:
+    - { id: end, text: 听完，坐到了终点, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: off, text: 听完，下一站下了车, tags: [ solitude ], effects: { self: { mood: 1, body: 0.1 } } }
+- id: mt8_shao_gone
+  kind: solo
+  arc: mate.4
+  stage: old
+  when: [ 1110, 1320 ]
+  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_shao ] }
+  title: 记账的星
+  text: 停电，满天都是星。有一颗，从前有人天天给它记账。
+  options:
+    - { id: find, text: 找了找是哪颗, tags: [ adventure ], effects: { self: { mood: 5, mind: 0.1 } } }
+    - { id: note, text: 找张纸，记下今天的, tags: [ patient ], effects: { self: { mood: 6 } } }
+
+# ======================== 爱人和 TA ========================
+# 你的爱人去找 TA，打听你小时候爱吃什么。TA 那头先选，你这头几年以后才在桌上看见
+
+- id: mt8_ta_ask
+  kind: solo
+  arc: mate_ta.1
+  stage: middle
+  requires: { minAge: 36, maxAge: 48, flags: [ p_known ], notFlags: [ p_married, p_estranged ], ta: { flags: [ married_other ], notFlags: [ rx_fh_split, rx_fh_apart ] }, alone: false }
+  title: 来打听的
+  text: TA 的爱人找到你这儿，拿着个小本：「小时候爱吃什么？快过生日了，想做一桌。」
+  options:
+    - { id: all, text: 一样一样都说了, tags: [ gentle ], effects: { self: { mood: 5 }, flags: [ rx_mate_told ] } }
+    - { id: one, text: 就说了一样：糖饼, tags: [ patient ], effects: { self: { mood: 3 }, flags: [ rx_mate_told ] } }
+    - { id: none, text: 说「TA 不挑」, tags: [ solitude ], effects: { self: { mood: -7 }, flags: [ rx_mate_shut ] } }
+
+- id: mt8_cake
+  kind: solo
+  arc: mate_ta.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 54, flags: [ married_other ], notFlags: [ p_married, p_estranged, rx_fh_split, rx_fh_apart ], ta: { flags: [ rx_mate_told ] }, alone: false }
+  title: 糖饼
+  text: 过生日，爱人端上来一盘糖饼。小时候的那种，糖往下淌。你从没在家里提过。
+  options:
+    - { id: who, text: 问是谁说的, tags: [ adventure ], effects: { self: { mood: 8 }, bond: { close: 2 }, flags: [ rx_mate_who ] } }
+    - { id: send, text: 包上两张，给 TA 送去, tags: [ gentle ], effects: { self: { mood: 7 }, other: { mood: 6 }, bond: { close: 4 }, flags: [ rx_mate_who ] } }
+    - { id: eat, text: 低头吃，没问, tags: [ patient ], effects: { self: { mood: 6, hunger: 14 } } }
+- id: mt8_plain
+  kind: solo
+  arc: mate_ta.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 54, flags: [ married_other ], notFlags: [ p_married, p_estranged, rx_fh_split, rx_fh_apart ], ta: { flags: [ rx_mate_shut ] }, alone: false }
+  title: 八个菜
+  text: 过生日，爱人做了八个菜，做完坐在对面，问：「你到底爱吃什么？」
+  options:
+    - { id: cake, text: 说「糖饼」, tags: [ gentle ], effects: { self: { mood: 8 } } }
+    - { id: these, text: 说「就爱吃这些」, tags: [ patient ], effects: { self: { mood: 3, hunger: 14 } } }
+    - { id: guess, text: 让爱人猜, tags: [ adventure ], effects: { self: { mood: 6, charm: 0.3 } } }

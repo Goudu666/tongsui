@@ -603,6 +603,20 @@ lives:
     text: "{name} 家的买卖是在 {name} 人到中年那几年倒的。后来的日子跟楼里别家一样过，早点铺排队，菜市场还价。"
     requires: { flags: [fam_fallen] }
 
+  # ---- 和别人成了家：那位爱人想要的那一样，成了（content/events/mate.yaml） ----
+  - id: l_mate_song
+    title: 布边上的字
+    text: "{name} 家的窗帘是老宋自己画的花样。布边上织着两个小字，外人看不见，洗衣裳的时候才摸得着。"
+    requires: { flags: [rx_mate_song, rx_mate_go], notFlags: [rx_fh_split, rx_fh_apart] }
+  - id: l_mate_ji
+    title: 靠窗的两个座
+    text: "{name} 跟开八路车的小纪过了一辈子。退了休，两个人什么车都坐，坐到终点再坐回来，谁也不抢着看路。"
+    requires: { flags: [rx_mate_ji, rx_mate_go], notFlags: [rx_fh_split, rx_fh_apart] }
+  - id: l_mate_shao
+    title: 替着记的账
+    text: "{name} 家的楼顶上有一本账，记的是一颗星星。前头的字是老邵的，后来的字，是 {name} 的。"
+    requires: { flags: [rx_mate_shao, rx_mate_go], notFlags: [rx_fh_split, rx_fh_apart] }
+
   # ---- 成家和下一代（docs/FAMILY.md）：孩子的关口走到了哪儿。比「当了爹妈」具体，排在它前面 ----
   - id: l_kids_tongsui
     title: 两家的孩子
@@ -707,6 +721,27 @@ lives:
     title: 开心果
     text: "{name} 走到哪儿，哪儿就热闹。告别那天来了很多人，大家想起 {name}，都先笑了。"
     requires: { stats: { charm: 9.5 } }
+  # ---- 从小想要的那一样，老了认出来了（content/events/wants.yaml） ----
+  - id: l_wt_yard
+    title: 欠着的本子
+    text: "{name} 有个本子，欠谁的都记着，还了就划掉。最后那几行没划，欠着，也就欠着了。"
+    requires: { flags: [rx_wt_yard_end] }
+  - id: l_wt_tongzi
+    title: 睡到自然醒
+    text: "{name} 起了大半辈子的早。老了有一天，大白天睡了一觉，醒来屋里好好的，什么也没塌。"
+    requires: { flags: [rx_wt_tz_end] }
+  - id: l_wt_building
+    title: 一户一户的灯
+    text: "{name} 从小爱数楼道里亮灯的门，少一户都睡不着。后来门口的包，是 {name} 自己递过去的。"
+    requires: { flags: [rx_wt_bd_end] }
+  - id: l_wt_compound
+    title: 空着的一栏
+    text: "{name} 填了一辈子表，头一栏总写着父亲是谁。最后那张没写，交上去，人家也收了。"
+    requires: { flags: [rx_wt_cp_end] }
+  - id: l_wt_villa
+    title: 两碗面
+    text: "{name} 七岁那年过生日，来了四十个孩子。后来一年比一年少，少到桌上两碗面，正好。"
+    requires: { flags: [rx_wt_vl_end] }
   # ---- 什么都没轮上的一辈子，看生在哪一处（老楼的归「守着河畔里」和「普通的一生」） ----
   - id: l_bd_yard
     title: 院里的水龙头

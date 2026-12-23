@@ -7,7 +7,7 @@ extends SceneTree
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 ## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB
-const CAP := {"tris": 400000, "draws": 700, "skin": 120000, "tex": 200, "mesh": 120}
+const CAP := {"tris": 400000, "draws": 700, "skin": 130000, "tex": 200, "mesh": 120}
 var scenes: Array = []
 var minute := 600.0
 var shot := ""

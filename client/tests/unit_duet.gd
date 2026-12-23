@@ -105,6 +105,10 @@ func _run() -> void:
 	# 老服务器的日志没有 duet：按 resonance 画
 	main._on_log_entries({"entries": [entry("d_kite_tree", "hold", "hold")]})
 	check(texts().contains("共鸣") and seal().outcome == "res", "没有 duet 字段也能画")
+	# 选得一样，可是吵翻了：不写共鸣，也不举着胳膊乐
+	main._on_log_entries({"entries": [entry("y_big_fight", "leave", "leave")]})
+	check(texts().contains("撞上了") and not texts().contains("共鸣") and seal().outcome == "miss", "吵翻了不算共鸣：\n" + texts())
+	check(DuetUI.pose_of("broke", false) == "still" and DuetUI.pose_of("res", false) == "joy" and DuetUI.pose_of("res", true) == "idle", "吵翻了不乐；过了童年的重场戏也不举着胳膊乐")
 	check(DuetUI.outcome_of({"resonance": false}) == "miss", "没有 duet 字段的错位")
 
 	# ---- 回话 ----

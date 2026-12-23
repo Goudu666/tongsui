@@ -13,7 +13,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 
-const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位"}
+const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位", "broke": "撞上了"}
 
 var m: Node  ## main.gd
 ## 「先不说」：这一天不再问，下一个日子再说
@@ -57,7 +57,7 @@ func _head(box: Container, outcome: String, when: String) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
-	Kit.chip(head, HEADLINE[outcome], P.INK_SOFT if outcome == "miss" else P.OVERLAP)
+	Kit.chip(head, HEADLINE[outcome], P.INK_SOFT if outcome in ["miss", "broke"] else P.OVERLAP)
 	var l: Label = m._label(head, when, 30, P.INK_SOFT)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -73,12 +73,34 @@ static func outcome_of(e: Dictionary) -> String:
 	return "res" if e.get("resonance") == true else "miss"
 
 
+## 选得一样，可是伤着了（吵翻了、都掉头走了）：不算想到一块儿去，不能乐
+static func broke(e: Dictionary, ev: Dictionary) -> bool:
+	if e.get("resonance") != true or not ev.get("resonance") is Dictionary or not e.get("choices") is Dictionary:
+		return false
+	var pick := str(e.choices.get("qing", ""))
+	if pick != str(e.choices.get("mei", "")):
+		return false
+	var hit: Variant = ev.resonance.get(pick)
+	return hit is Dictionary and hit.get("bond") is Dictionary and float(hit.bond.get("close", 0)) < 0.0
+
+
+## 结果卡两边的人是什么样子。grave：重场戏，过了童年就不举着胳膊乐了，站着就好
+static func pose_of(outcome: String, grave: bool) -> String:
+	if outcome == "res" and grave:
+		return "idle"
+	return {"res": "joy", "miss": "sad", "broke": "still"}.get(outcome, "idle")
+
+
 func show_result(e: Dictionary) -> void:
 	var d: Dictionary = e.duet if e.get("duet") is Dictionary else {}
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
+	if broke(e, ev):
+		outcome = "broke"
+	var scene: Variant = m.content.get("drama")
+	var grave: bool = str(ev.get("stage", "")) != "childhood" and scene is Dictionary and scene.get("list") is Dictionary and scene.list.has(str(e.events.qing))
 	# 想到一块儿了，两个人一起乐
-	var box: VBoxContainer = m.cards.open_pair(outcome, d.get("knew"), {"res": "joy", "miss": "sad"}.get(outcome, "idle"))
+	var box: VBoxContainer = m.cards.open_pair("miss" if outcome == "broke" else outcome, d.get("knew"), pose_of(outcome, grave))
 	m._keep_result()
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
@@ -89,7 +111,7 @@ func show_result(e: Dictionary) -> void:
 		if checks.get(r) is Dictionary:
 			m._label(box, "%s　%s" % [m.cards.check_verdict(checks[r]), str(checks[r].get("text", ""))], 30, P.INK_SOFT)
 	Kit.rule(box, Color(P.INK, 0.25))
-	m._label(box, str(e.text), 44, P.INK if outcome == "miss" else P.OVERLAP)
+	m._label(box, str(e.text), 44, P.INK if outcome in ["miss", "broke"] else P.OVERLAP)
 	var notes := []
 	if d.get("line") is String:
 		notes.append(str(d.line))

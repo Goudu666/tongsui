@@ -339,7 +339,7 @@ scenes:
       - { either: [ open, rest, deeper ], say: "你{ta.box_do}" }
       - { either: [ open, rest, deeper ], say: "你放的那样：{me.box_out}。" }
       - { either: [ open, rest, deeper ], if: "{me.box_out}", say: "翻过来，写着{ta}的名字。" }
-      - { either: [ open, rest, deeper ], voice: me, say: "{me.box_in}" }
+      - { either: [ open, rest, deeper ], voice: me, say: "{me.box_in}", twin: 你写的也是这几个字，一个不差。 }
       - { either: [ open, rest, deeper ], say: "{ta}{me.box_do}" }
       - { same: true, mine: [ rebury ], say: 「老了再挖。」 }
       - { same: true, mine: [ rebury ], say: 「都这么老了。」 }

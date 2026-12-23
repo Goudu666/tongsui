@@ -595,7 +595,7 @@ const story = { chapters: [], events: [] };
 // ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
-const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "if", "voice", "cue"];
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "if", "voice", "twin", "cue"];
 const drama = { recall: {}, list: {} };
 {
   let raw = {};
@@ -639,6 +639,7 @@ const drama = { recall: {}, list: {} };
     const opt = (o, where) => { if (!opts || !opts.has(o)) errors.push(`${where}: 没有选项 ${o}`); };
     const out = { ...it };
     if (it.say !== undefined) text(`${at}.say`, it.say, DRAMA_MAX.line);
+    if (it.twin !== undefined) { text(`${at}.twin`, it.twin, DRAMA_MAX.line); if (!it.voice) errors.push(`${at}.twin: 只跟着 voice 写`); }
     if (it.if !== undefined) text(`${at}.if`, it.if, DRAMA_MAX.line);
     if (it.any) out.any = it.any.map((x, i) => item(`${at}.any[${i}]`, x, opts));
     for (const k of ["me", "ta", "pair"]) for (const [o, v] of Object.entries(it[k] ?? {})) {

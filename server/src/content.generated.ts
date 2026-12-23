@@ -112500,7 +112500,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "e0eba17f7c1d",
+ "version": "c6133912853e",
  "drama": {
   "recall": {
    "letter": {
@@ -113507,7 +113507,8 @@ var CONTENT: Content = {
        "deeper"
       ],
       "voice": "me",
-      "say": "{me.box_in}"
+      "say": "{me.box_in}",
+      "twin": "你写的也是这几个字，一个不差。"
      },
      {
       "either": [

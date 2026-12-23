@@ -32,6 +32,8 @@ interface DramaItem {
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
   voice?: "me" | "ta";
+  /** 两张纸写的一模一样（三岁选了同一样）：第二张不念了，说这一句 */
+  twin?: string;
   cue?: string;
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
@@ -125,7 +127,13 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
 
 function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
   var out: DramaLine[] = [];
-  for (var i = 0; i < (items || []).length; i++) out = out.concat(dramaItem(s, c, items![i], role, picks));
+  // 纸上写的什么，不算名字
+  var bare = function (l: DramaLine): string { return l.t.split(s.persons!.qing.name).join("").split(s.persons!.mei.name).join(""); };
+  for (var i = 0; i < (items || []).length; i++) {
+    var got = dramaItem(s, c, items![i], role, picks), twin = items![i].twin;
+    if (twin && got.length === 1 && out.some(function (l) { return !!l.v && bare(l) === bare(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
+    out = out.concat(got);
+  }
   return out;
 }
 

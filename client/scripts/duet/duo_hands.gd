@@ -289,9 +289,9 @@ func _draw_glow() -> void:
 		_edge(Color(NIGHT, 0.6 * dark), 0.42)
 	if phase == "walk" and lamp > 0.0:  # 头顶那盏灯罩下来的一锥光
 		var top := Vector2(size.x * 0.5, -80.0)
-		for i in 3:
-			var w := size.x * (0.20 + 0.09 * i)
-			var warm := Color(WARM, 0.10 * lamp)
+		for i in 7:
+			var w := size.x * (0.16 + 0.055 * i)
+			var warm := Color(WARM, 0.034 * lamp)
 			draw_polygon(PackedVector2Array([top - Vector2(60, 0), top + Vector2(60, 0), Vector2(top.x + w, size.y), Vector2(top.x - w, size.y)]), PackedColorArray([warm, warm, Color(WARM, 0.0), Color(WARM, 0.0)]))
 	if near > 0.35 and ending == "":
 		_edge(Color(P.MEI, (near - 0.35) * (0.22 + 0.30 * thump)), 0.22)

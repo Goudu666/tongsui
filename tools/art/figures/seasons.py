@@ -160,6 +160,26 @@ def girl_old_summer(body):
     return W.girl_old(body, thin=True)
 
 
+def aunt_summer(body):
+    """摆摊的大姨夏天：碎花短袖衫，小翻领，底下两只大兜好装零钱，深色薄裤，布鞋。"""
+    def more(s, C, K, SL, SR):
+        k = s.H / 1.60
+        c = Cloth(C, False)
+        out = buttons(c, .010 * k, np.array([.12, .29, .46, .63, .80]) * c.down[-1], k)
+        for j, sd in enumerate((.112, -.112)):
+            out.append(piece("placket_pocket%d" % j, W.patch(c, sd * k, .72 * c.down[-1], .108 * k, .110 * k, .0032, round_=.12), False, "trim", (2, 2), flip=False, relief=W.flap_relief))
+        return out + [sleeve_hem(S, n) for n, S in (("l", SL), ("r", SR))]
+    return W._suit(body, True, dict(W.TROUSERS, shoes="cloth"), dict(hem=.05, dip=.040, show=.20, ease=lerp([0, 1], [.004, .008])),
+                   dict(stuff="crepe", hem=-.030, open=.3, lip=True, short=SHORT + .02, cap=.62, relief=lambda s, r, W_, H: seam(s - W_ * .27) + seam(s - W_ * .73) + stitch(H - r - .012, s), arm=arm_relief,
+                        ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .021, .026, .028, .032]), sleeve=AIRY),
+                   dict(low=.05, neck=12, lapel=False), dict(wide=.02, stand=.018, fall=.036, tip=.048, gorge=.97, notch=.003, soft=True), ("inner",), more)
+
+
+def granny_summer(body):
+    """街坊老太太夏天：斜襟短袖布衫，和老年阿蘅一个裁法，素一档，不插红簪子。"""
+    return W.girl_old(body, thin=True, stick=False)
+
+
 # —————————————————————————— 冬天
 
 def hood(s, C, slot="top", big=1.0, trim=None):
@@ -307,7 +327,7 @@ def boy_young_winter(body):
                    None, None, ("inner",), more, {})
 
 
-def girl_middle_winter(body):
+def girl_middle_winter(body, stick=True):
     """中年阿蘅的冬天：酒红长羽绒服到大腿，帽口一圈毛边，米白围巾，深色长裤，短靴样子的皮鞋。"""
     pitch = .088
     def more(s, C, K, SL, SR):
@@ -318,7 +338,7 @@ def girl_middle_winter(body):
             out.append(piece("zip_btn%d" % i, W.stud(c, .002, y, .0072 * k, .0100, "rivet"), True, "metal", (1, 1), flat=True))
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .945, 1.0, .0040), .8, axis=0), True, "trim", (3, 4), relief=lambda s_, r_, W_, H_: .0012 * W.bump((s_ / .0060) % 1 - .5, .5)))
-        return out + hood(s, C, trim="extra") + W.scarf(s, C) + W.hairstick(s, -.30)
+        return out + hood(s, C, trim="extra") + W.scarf(s, C) + (W.hairstick(s, -.30) if stick else [])
     return W._suit(body, True, dict(W.TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .006, .010, .014, .017, .018])),
                    dict(hem=.09, dip=.020, roll=.050, show=.25, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
                    dict(stuff="wool", hem=-.170, open=.3, lip=True, cap=.24, puff=(pitch, .010), relief=down_relief(pitch), arm=down_relief(pitch), gravity=.6, hold=.4, nip=.50, slack=1.0, limp=lerp([0, 1], [1, 1.02]),

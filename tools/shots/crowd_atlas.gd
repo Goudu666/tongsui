@@ -1,7 +1,7 @@
 extends SceneTree
 ## 远处站着的人（place3d.bystander）用的一张图：把九个街坊的模型各摆几个姿势拍下来，抠掉背景，8×4 格，一格 256×512。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/crowd_atlas.gd -- --humans
-## 街坊的模型、衣服改了就重拍一遍；只补后头几格：再加 --from=24（前头的留着旧图）。写到 client/art3d/crowd/crowd.png，每格里人的脚在底边往上 8 像素，头顶到格子高的 KIDS / 1 倍。
+## 街坊的模型、衣服改了就重拍一遍；只补后头几格：再加 --from=24（前头的留着旧图）。写到 client/art3d/crowd/crowd.png（--season=summer、winter 是夏天冬天的，写到 crowd_summer.png、crowd_winter.png，三张都要拍），每格里人的脚在底边往上 8 像素，头顶到格子高的 KIDS / 1 倍。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const CELL := Vector2i(256, 512)
 const COLS := 8
@@ -56,19 +56,25 @@ func _run() -> void:
 	var rows := int(ceil(WHO.size() / float(COLS)))
 	var sheet := Image.create(CELL.x * COLS, CELL.y * rows, false, Image.FORMAT_RGBA8)
 	var from := 0
+	var season := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--from="):
 			from = int(a.trim_prefix("--from="))
+		if a.begins_with("--season="):
+			season = a.trim_prefix("--season=")
+	var path := "res://art3d/crowd/crowd%s.png" % ("_" + season if season != "" else "")
 	if from > 0:
-		var old := Image.load_from_file("res://art3d/crowd/crowd.png")
+		var old := Image.load_from_file(path)
 		old.convert(Image.FORMAT_RGBA8)
 		sheet.blit_rect(old, Rect2i(Vector2i.ZERO, old.get_size()), Vector2i.ZERO)
 	for i in range(from, WHO.size()):
-		var w: Array = WHO[i]
+		var w: Array = WHO[i].duplicate()
+		if w[0] == "folk_uncle" and season != "summer":
+			w[0] = "folk_grandpa"  # 背心短裤只在夏天穿，和街坊一样（stage3d.gd 的 _folk_look）
 		var f := Figure.new()
 		vp.add_child(f)
 		var girl: bool = str(w[0]) in ["folk_woman", "folk_girl", "folk_granny", "folk_aunt"]
-		f.build("folk", w[1], {"model": w[0], "girl": girl})
+		f.build("folk", w[1], {"model": w[0], "girl": girl, "season": season})
 		f.set_process(false)
 		f.dir = 1
 		if w[2] != "":
@@ -98,8 +104,8 @@ func _run() -> void:
 		print(i, " ", w[0])
 		f.queue_free()
 		await process_frame
-	sheet.save_png("res://art3d/crowd/crowd.png")
-	print("saved crowd.png")
+	sheet.save_png(path)
+	print("saved ", path)
 	quit()
 
 

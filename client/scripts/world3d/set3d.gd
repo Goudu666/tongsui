@@ -119,7 +119,7 @@ func _mat(key: String) -> Material:
 	if key == "crowdcard":  # 远处站着的人：贴片（place3d.bystander）
 		var cm := ShaderMaterial.new()
 		cm.shader = load("res://shaders/3d/crowd.gdshader")
-		cm.set_shader_parameter("sheet", load("res://art3d/crowd/crowd.png"))
+		cm.set_shader_parameter("sheet", load("res://art3d/crowd/crowd.png"))  # 换季见 set_season
 		_mats[key] = cm
 		return cm
 	var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
@@ -1198,6 +1198,8 @@ var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
 func set_season(season: String) -> void:
 	for g: Array in _by_season:
 		(g[0] as Node3D).visible = season in (g[1] as Array)
+	if _mats.has("crowdcard"):  # 远处的人也换季：夏天、冬天各有一张（tools/shots/crowd_atlas.gd）
+		(_mats.crowdcard as ShaderMaterial).set_shader_parameter("sheet", load("res://art3d/crowd/crowd%s.png" % ("_" + season if season in ["summer", "winter"] else "")))
 	# 场景比人低一档饱和：叶子的暗面靠墨绿，亮面是一块平的
 	var cols := {
 		"spring": [Color("#3f6b58"), Color("#9db368")],

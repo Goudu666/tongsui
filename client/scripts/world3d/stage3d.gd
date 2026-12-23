@@ -502,6 +502,11 @@ func _redress() -> void:
 		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season()):
 			f.queue_free()
 			figures.erase(r)
+	for n in folk_figs.keys():
+		var f: Node3D = folk_figs[n]
+		if f.wearing != Figure.outfit(f.wearing.trim_suffix("_" + f.wearing.get_slice("_", 2)), clothes_season()):
+			f.queue_free()
+			folk_figs.erase(n)
 
 
 ## 积雪多厚（g_snow）：这张图上或外头今天下雪就积满，不下的冬天一层薄雪
@@ -1108,11 +1113,22 @@ func _folk_look(n: Node, walker := "") -> Dictionary:
 	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
 		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
-	var top := str(row[2][rng.randi() % row[2].size()])
+	var top := Color(str(row[2][rng.randi() % row[2].size()]))
+	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind
+	if thin:
+		top = top.lerp(Color("#F4EEE1"), 0.62)  # 夏天的薄衣裳洗得发白，还认得出是谁爱穿的那个颜色
+	var pal := {"top": "#" + top.to_html(false), "trim": "#" + top.darkened(0.08 if thin else 0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]}
+	if kind == "granny":
+		pal.erase("trim")  # 斜襟的滚边一直是深的
+	elif kind == "woman" and wear != "winter":
+		pal.inner = pal.top  # 平常那身是格子衫配裙子，衫子的颜色在 inner 那一格
+	elif kind == "girl" and wear != "winter":
+		pal.top = pal.bottom  # 背带裙上下是一块布
 	return {
-		"model": "folk_" + kind, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
+		"model": "folk_" + kind, "season": wear, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
 		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
-		"pal": {"top": top, "trim": "#" + Color(top).darkened(0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]},
+		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}
 

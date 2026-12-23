@@ -15,6 +15,7 @@ extends Node
 ## 新写的歌（song_book.gd，res://audio/songs/）换的是「放什么」，上面这些规矩不变：
 ##   分轨是 drums 鼓 / base 和弦贝斯 / qing、mei 主旋律一人一句 / he 同框才有的和声 / night 入夜、下雨顶上鼓的那一层。
 ##   一段就是整首歌放一遍。同一首轮着三种放法（SONG_ROTATION）：整的、不带鼓的（soft）、不带主旋律的（bed）。
+##   有的地方有自己的歌（海边、旱冰场……）：人到了就换成它，走了再换回本年纪的（set_place）。
 ##   考试过线、长大：配乐先收干净，高光一放开就从副歌头上进来（_drop）。
 ## 新歌里没有的年纪照旧放老的那套。
 ## 老的那套由 tools/audio/build_audio.py 生成在 res://audio/music/。哪个阶段缺了哪条分轨，就跳过它（老素材也能放）。
@@ -57,6 +58,7 @@ var _names: Array = []     ## 这个阶段真有的分轨（_sync 里的顺序�
 var _cur := {}             ## 分轨名 -> 现在的音量
 var _target := {}          ## 声部名（VOICES）-> 目标音量
 var _song := {}            ## 这个阶段放的是新歌的话，是哪首（song_book.gd）；空的就是老的那套
+var _place := ""           ## 人在一个有自己的歌的地方：那首歌的 id
 var _drop := -1.0          ## 还有几秒从副歌头上进来；负数是没有
 var _burst := 0.0          ## 这一段（burst）还剩几秒，放完单曲再回来
 var _state := OFF
@@ -206,6 +208,23 @@ func set_stage(s: String) -> void:
 		_stop_piece()
 
 
+## 到了一个有自己的歌的地方（id 是歌单里的那首，"" 是没有）：正放着的收掉，隔两秒换。走开了一样换回本年纪的
+func set_place(id: String) -> void:
+	if id == _place:
+		return
+	_place = id
+	if stage == "":
+		return
+	if _state == PLAY:
+		if _pending_stage == "":
+			_pending_stage = stage
+		_stop_piece()
+	else:
+		_apply_stage(_pending_stage if _pending_stage != "" else stage)
+		if id != "" and _hush_rest <= 0.0:
+			_rest = minf(_rest, 2.0)
+
+
 ## 每帧喂一次混音参数。
 ##   near 0~1：两人离得多近；partner_live：对方真人在线（否则是影子）；
 ##   sync：默契值 0~100；minute：游戏里几点；weather：rain / snow / catkin / leaf / ""（屋里没有天气）
@@ -330,6 +349,7 @@ func _plan_drop(left: float, kind: String) -> void:
 	_drop = maxf(left - (GROW_TAIL if kind == "grow" else HL_RELEASE), 0.05)
 	if kind != "grow":
 		_stop_piece()  # 先收干净，副歌进来才有分量
+		_hold = maxf(_hold, _drop + 0.3)  # 正歇着的也别抢在副歌前头自己起来
 
 
 ## 长大：放 grow_<新阶段>，这一段收掉，放完从新阶段开始。没有长大的文件也照样换阶段
@@ -405,16 +425,22 @@ func _stage_stems(s: String) -> Array:
 func _apply_stage(s: String) -> void:
 	stage = s
 	_pending_stage = ""
-	_song = SongBook.song(s)
+	var id := s
+	_song = SongBook.song(_place) if _place != "" else {}
+	if _song.is_empty():
+		_song = SongBook.song(s)
+	else:
+		id = _place
 	_names = _song.get("stems", []) if not _song.is_empty() else _stage_stems(s)
 	if _names.is_empty():
 		_song = {}
+		id = s
 		_names = _stage_stems(s)
 	var dir := "songs/" if not _song.is_empty() else ""
 	_sync = AudioStreamSynchronized.new()
 	_sync.stream_count = _names.size()
 	for i in _names.size():
-		_sync.set_sync_stream(i, _load("%s%s_%s" % [dir, s, _names[i]], true))
+		_sync.set_sync_stream(i, _load("%s%s_%s" % [dir, id, _names[i]], true))
 		_sync.set_sync_stream_volume(i, SILENT)
 	for k in STEMS + SONG_STEMS:
 		_cur[k] = SILENT
@@ -604,7 +630,9 @@ func _process(delta: float) -> void:
 			if _pending_stage != "":
 				_apply_stage(_pending_stage)
 			var at := SongBook.section_at(_song, "chorus")
-			if at > 0.0 and mode == "life" and _yield_db > -6.0:
+			if at < 0.0 and not _song.is_empty():
+				at = 0.0  # 没写副歌的（有的地方的歌）就从头进
+			if at >= 0.0 and mode == "life" and _yield_db > -6.0:
 				_hold = 0.0
 				_start_piece(at)
 

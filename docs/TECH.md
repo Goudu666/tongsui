@@ -384,11 +384,11 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | 模块 | 管什么 | 不管什么 |
 | --- | --- | --- |
 | 纸 `ui/life_scroll.gd` | 怎么画。回放时只多认 `pen`（笔尖的 x）、`now`（钟）、`clock`（x → 第几秒）、`tail_at`（卷尾各段第几秒印）、`window`（屏幕上露着哪一段）：笔尖没到的不画，刚到的那一下怎么弹。`pen < 0` 就是平时那张印好的纸，存图走的也是这条路 | 不知道音乐，不知道镜头 |
-| 时间表 `ui/life_replay_timeline.gd` | 第几秒笔尖在哪儿。照结局曲的五段（`SECTION_BARS`）和半拍排结点，中间用保单调的三次插值；卷尾的字、镜头拉远各在第几秒。纯计算，不碰节点 | 不画，不放 |
+| 时间表 `ui/life_replay_timeline.gd` | 第几秒笔尖在哪儿。照结局曲的五段（歌单 `ui/song_book.gd` 里写的，换曲子跟着换）和半拍排结点，中间用保单调的三次插值；卷尾的字、镜头拉远各在第几秒。纯计算，不碰节点 | 不画，不放 |
 | 放映 `ui/life_replay.gd` | 拿着钟，推镜头，画纸外面黑边上的字和片尾。盖在长卷页上面，放完或点掉发 `closed(at)`，下面那张能拖的长卷停在 `at` | 不知道声音系统 |
 
 - **钟跟着曲子走，不是曲子跟着钟。** `audio/main_observer.gd` 每帧把结局曲放到第几秒写进回放的 `music_pos`（回放要从头放就把 `music_serial` 加一，观察者看见了把曲子从头起）。回放的钟只往 `music_pos` 上靠：差得不多慢慢靠，差远了（切后台回来）直接对上；没有声音（静音、单测、出图）就自己走。两边互相不引用，依赖列在观察者的 `REPLAY_PROPS` 里，`unit_audio.gd` 对着源码查。
-- **曲子改了要跟着改的数** 都在时间表文件头上：`BPM`、`SECTION_BARS`、`CODA`、`LENGTH`，对应 `tools/audio/tongsui_audio/music.py` 的 `ending()`。`unit_replay.gd` 拿 `audio/manifest.json` 里曲子的长度对 `LENGTH`，曲子重新合成变了长度，单测会红。
+- **曲子改了要跟着改的数**：新歌写在歌单 `audio/songs/songs.json` 里（速度、六段各从第几小节起、`hits`、总长），时间表照着排，代码不用动；老的那首在时间表文件头上的 `OLD`，对应 `tools/audio/tongsui_audio/music.py` 的 `ending()`。`unit_replay.gd` 拿曲子的实际长度对这些数，对不上会红。
 - **每帧只画露着的那一段。** 两条线的点在头一回画的时候取好（`_traced()`），回放时每帧切一段；屏幕外的站、字不画。镜头拉远以后纸上不再变：整张画一遍，之后只改位置和缩放，不重画。
 - **检查手段**：`unit_replay.gd`（时间表、纸的显隐、钟和收尾）；`tools/shots/replay.gd` 走真的结局流程定格截图；`tools/shots/replay_reel.sh` 逐帧录成带音乐的视频，对拍子用（把录下来的声音和 `ending.ogg` 做互相关找到曲子起点，再看第 4、8、12、14、16 小节头上那一帧是不是正好到站）。
 

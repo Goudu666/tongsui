@@ -85,7 +85,7 @@ func _run() -> void:
 	await _snap("m04_world_menu")
 	print("菜单开着：每帧绘制调用 ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	# 拖一下音量：音乐拉到一半、动静关掉
-	var sliders: Array = main.sysmenu._body.get_children().filter(func(c): return c is Menu.InkSlider)
+	var sliders: Array = main.sysmenu._body.find_children("*", "", true, false).filter(func(c): return c is Menu.InkSlider)
 	if sliders.size() == 3:
 		var t: Rect2 = sliders[0]._track()
 		sliders[0]._set_from(t.position.x + t.size.x * 0.55, false)

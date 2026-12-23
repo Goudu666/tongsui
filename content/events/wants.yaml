@@ -1,0 +1,653 @@
+# 每个人一辈子想要一样东西，也怕一样东西（docs/WANTS.md）。wt_ 前缀。
+#
+# 生在哪一处，就有哪一条线。童年起头，青年加码，中年来一回，老了用一个动作认出来，不写道理：
+#
+#   born_yard      想要：谁都不欠            怕：让人可怜              本子 → 缴费单 → 交款人 → 橘子
+#   born_tongzi    想要：让家里喘口气        怕：一歇下来就没用了      糊饭 → 睡过站 → 第四个礼拜天 / 名单 → 睡一觉
+#   born_building  想要：谁都别走            怕：变                    十一户 → 那个电话 → 那张纸 → 「去吧」
+#   born_compound  想要：凭自己              怕：离了爸什么都不是      哪能不给呢 →（名额，born.yaml）→ 第四名 → 空着的一栏
+#   born_villa     想要：有人真跟自己好      怕：是冲着那栋楼来的      四十份礼 → 后排的话 → 借钱 → 一句瞎话 → 两碗面
+#
+# 青年那一下都落在 TA 身上，而且 TA 那一头也有一件（arc 写 <线>_ta.<步>）：两个真人各看各的，谁选了什么对方不知道。
+# 瞒着的那几样登记在 content/secrets.yaml：TA 当时只看见「有件事没跟你说」，走完了两个人一起看。
+#
+# arc 同名的是同一步的几个版本，碰上一个别的就不来了；requires.ta 看的是对方的标记（server/src/arc.ts、sim.ts → lifeEligible）。
+# 富贵那条先让人把好日子过够（四十个孩子、三层蛋糕），再有心事。
+
+# ======================== 大杂院：谁都不欠 ========================
+
+- id: wt_yard_shoes
+  kind: solo
+  arc: yard.1
+  stage: childhood
+  seasons: [ winter ]
+  requires: { minAge: 7, maxAge: 10, flags: [ born_yard ] }
+  title: 一双棉鞋
+  text: 老师当着全班，把一双棉鞋递给你，说是同学家里捐的。九成新。后排有人小声说：「那是我的。」
+  options:
+    - { id: wear, text: 穿上，说声谢谢, tags: [ gentle ], effects: { self: { charm: 0.5, mood: -5 } } }
+    - { id: back, text: 放回讲台上, tags: [ competitive ], effects: { self: { body: -0.3, mood: 1 } } }
+    - { id: mark, text: 抱回家，记一笔, tags: [ responsible ], effects: { self: { mind: 0.5, mood: -3 } } }
+
+# TA 那一头：看见了，怎么办
+- id: wt_yard_pay
+  kind: solo
+  arc: yard_ta.2
+  stage: young
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ p_known ], notFlags: [ p_estranged, left_city ], ta: { flags: [ born_yard ], notFlags: [ left_city ] }, alone: false }
+  title: 缴费的窗口
+  text: TA 家老人住院。缴费窗口外头，TA 攥着单子数钱，数了三遍，还差一截。没看见你。
+  options:
+    - { id: pay, text: 等 TA 走开，替 TA 交上, cost: 12, tags: [ gentle ], effects: { self: { mood: -1 }, flags: [ rx_wt_yard_paid ] } }
+    - { id: lend, text: 走过去，把钱递给 TA, cost: 12, tags: [ responsible ], effects: { self: { mood: -2 }, bond: { close: -2 }, flags: [ rx_wt_yard_lent ] } }
+    - { id: sit, text: 挨着 TA 坐下，不提钱, tags: [ patient ], effects: { self: { energy: -8 }, bond: { close: 2 }, flags: [ rx_wt_yard_sat ] } }
+    - { id: leave, text: 从后门走了, tags: [ solitude ], effects: { self: { mood: -8 }, flags: [ rx_wt_yard_left ] } }
+
+- id: wt_yard_paid
+  kind: solo
+  arc: yard.2
+  stage: young
+  requires: { minAge: 24, maxAge: 29, flags: [ born_yard ], ta: { flags: [ rx_wt_yard_paid ] } }
+  title: 收讫
+  text: 老人住院，钱差一截。第二天再去窗口，单子上盖了章：收讫。里头说，有人交了，不让说是谁。
+  options:
+    - { id: ask, text: 一家一家去问, tags: [ adventure ], effects: { self: { charm: 0.5, energy: -14 } } }
+    - { id: book, text: 记在本子上，名字空着, tags: [ patient ], effects: { self: { mind: 0.5, mood: -4 } } }
+    - { id: vow, text: 跟窗口说，一定还上, tags: [ competitive ], effects: { self: { mood: -2, energy: -6 } } }
+- id: wt_yard_lent
+  kind: solo
+  arc: yard.2
+  stage: young
+  requires: { near: true, minAge: 24, maxAge: 29, flags: [ born_yard ], ta: { flags: [ rx_wt_yard_lent ] } }
+  title: 递过来的钱
+  text: 老人住院，钱差一截。走廊里，TA 把一沓钱递到你跟前。后头排队的人都看着。
+  options:
+    - { id: take, text: 接过来，当场写借条, tags: [ responsible ], effects: { self: { mood: -4 }, bond: { close: -2 }, money: 12, flags: [ rx_wt_yard_iou ] } }
+    - { id: push, text: 推回去, tags: [ competitive ], effects: { self: { body: 0.3, mood: -4, energy: -20 }, bond: { close: -6 } } }
+    - { id: turn, text: 说「老人睡了，你回吧」, tags: [ solitude ], effects: { self: { mood: -8 }, bond: { close: -1 }, money: 12, flags: [ rx_wt_yard_iou ] } }
+- id: wt_yard_umbrella
+  kind: solo
+  arc: yard.2
+  stage: young
+  requires: { minAge: 24, maxAge: 29, flags: [ born_yard ], ta: { flags: [ rx_wt_yard_left ] } }
+  title: 一把伞
+  text: 老人住院，钱差一截。走廊长椅上靠着一把伞，伞把磕掉一块漆，你认得是谁的。人没在。
+  options:
+    - { id: return, text: 送回去，说「你的伞」, tags: [ adventure ], effects: { self: { mood: -3 }, bond: { close: -5 }, flags: [ rx_wt_yard_umb, rx_wt_yard_back ] } }
+    - { id: keep, text: 收在门后头，没提, tags: [ patient ], effects: { self: { mood: -7 }, flags: [ rx_wt_yard_umb ] } }
+    - { id: leave, text: 让它靠在那儿, tags: [ solitude ], effects: { self: { body: 0.3, mood: -4, energy: -16 }, flags: [ rx_wt_yard_umb ] } }
+- id: wt_yard_haul
+  kind: solo
+  arc: yard.2
+  stage: young
+  requires: { minAge: 28, maxAge: 29, flags: [ born_yard ], ta: { notFlags: [ rx_wt_yard_paid, rx_wt_yard_lent, rx_wt_yard_left, rx_wt_yard_sat ] } }
+  title: 卸车
+  text: 老人住院，钱差一截。货场夜里卸车，一车一结。你去了，排在前头的比你爸还大。
+  options:
+    - { id: haul, text: 卸满九宿, tags: [ responsible ], effects: { self: { body: 0.5, energy: -20 } } }
+    - { id: borrow, text: 开口跟人借一回, tags: [ gentle ], effects: { self: { charm: 0.5, mood: -8 } } }
+    - { id: bike, text: 把自己的车卖了, tags: [ patient ], effects: { self: { body: 0.3, mood: -4 } } }
+- id: wt_yard_haul_sat
+  kind: solo
+  arc: yard.2
+  stage: young
+  requires: { minAge: 24, maxAge: 29, flags: [ born_yard ], ta: { flags: [ rx_wt_yard_sat ] } }
+  title: 卸车
+  text: 老人住院，钱差一截。TA 陪你坐到半夜，一句没提。天没亮，你去了货场，那儿卸车一车一结。
+  options:
+    - { id: haul, text: 卸满九宿, tags: [ responsible ], effects: { self: { body: 0.5, energy: -20 } } }
+    - { id: borrow, text: 开口跟人借一回, tags: [ gentle ], effects: { self: { charm: 0.5, mood: -8 } } }
+    - { id: bike, text: 把自己的车卖了, tags: [ patient ], effects: { self: { body: 0.3, mood: -4 } } }
+
+# 中年：认出来那个字是谁的
+- id: wt_yard_receipt
+  kind: solo
+  arc: yard.3
+  stage: middle
+  weight: 2
+  requires: { minAge: 39, maxAge: 54, flags: [ born_yard ], notFlags: [ p_married, p_estranged ], ta: { flags: [ rx_wt_yard_paid ] }, alone: false }
+  title: 交款人
+  text: 收拾老人的抽屉，翻出当年那张缴费单。交款人那一栏签着字，是 TA 的笔迹。
+  options:
+    - { id: repay, text: 连本带利送过去, cost: 14, tags: [ competitive ], effects: { self: { mood: 2 }, bond: { close: -4 }, flags: [ rx_wt_yard_knew ] } }
+    - { id: sit, text: 去 TA 家坐一晚，没提, tags: [ gentle ], effects: { self: { mood: 4 }, bond: { close: 5 }, flags: [ rx_wt_yard_knew ] } }
+    - { id: fill, text: 在本子上把名字填上, tags: [ patient ], effects: { self: { mind: 0.3, mood: 3 }, bond: { close: 2 }, flags: [ rx_wt_yard_knew ] } }
+- id: wt_yard_receipt_wed
+  kind: solo
+  arc: yard.3
+  stage: middle
+  weight: 2
+  requires: { minAge: 39, maxAge: 54, flags: [ born_yard, p_married ], ta: { flags: [ rx_wt_yard_paid ] }, alone: false }
+  title: 交款人
+  text: 收拾抽屉，翻出当年那张缴费单。交款人签的是 TA 的名字。TA 在里屋，睡着了。
+  options:
+    - { id: ask, text: 推醒，问怎么不早说, tags: [ adventure ], effects: { self: { mood: 5 }, bond: { close: 4 }, flags: [ rx_wt_yard_knew ] } }
+    - { id: tuck, text: 给 TA 掖了掖被子, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 3 }, flags: [ rx_wt_yard_knew ] } }
+    - { id: fill, text: 在本子上把名字填上, tags: [ patient ], effects: { self: { mind: 0.3, mood: 3 }, bond: { close: 2 }, flags: [ rx_wt_yard_knew ] } }
+- id: wt_yard_iou
+  kind: solo
+  arc: yard.3
+  stage: middle
+  weight: 2
+  requires: { near: true, minAge: 36, maxAge: 54, flags: [ born_yard, rx_wt_yard_iou ], notFlags: [ p_estranged ], alone: false }
+  title: 夹着的借条
+  text: 当年的钱早还清了。TA 说借条找不着了。今天你翻 TA 的相册，它就在里头夹着。
+  options:
+    - { id: tear, text: 抽出来，撕了, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -3 } } }
+    - { id: shut, text: 合上相册, tags: [ patient ], effects: { self: { mood: 2 }, bond: { close: 3 } } }
+    - { id: ask, text: 问怎么还留着, tags: [ gentle ], effects: { self: { mood: 5 }, bond: { close: 4 } } }
+
+# 没有欠着谁的：轮到自己站在后头看见
+- id: wt_yard_turn
+  kind: solo
+  arc: yard.3
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ born_yard ] }
+  title: 数了三遍
+  text: 来医院拿药。缴费窗口外头，一个年轻人攥着单子数钱，数了三遍，还差一截。
+  options:
+    - { id: pay, text: 等人走开，替着交上, cost: 10, tags: [ gentle ], effects: { self: { mood: 8 } } }
+    - { id: tell, text: 过去说货场夜里要人, tags: [ responsible ], effects: { self: { mood: 2, charm: 0.3 } } }
+    - { id: go, text: 拿了药，从后门走了, tags: [ solitude ], effects: { self: { mood: -6 } } }
+
+# 从后门走的那个人
+- id: wt_yard_guilt
+  kind: solo
+  arc: yard_ta.3
+  stage: middle
+  requires: { near: true, minAge: 36, maxAge: 54, flags: [ rx_wt_yard_left ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_yard_umb ], notFlags: [ rx_wt_yard_back ] }, alone: false }
+  title: 后门
+  text: TA 说起当年在货场卸车，说得挺热闹。那天你看见了，从后门走的。
+  options:
+    - { id: say, text: 说「那天我看见你了」, tags: [ responsible ], effects: { self: { mood: 8 }, bond: { close: -3 }, flags: [ rx_wt_yard_said ] } }
+    - { id: pour, text: 给 TA 把茶续上, tags: [ patient ], effects: { self: { mood: -6 }, bond: { close: 1 } } }
+    - { id: why, text: 问「那会儿怎么不找我」, tags: [ adventure ], effects: { self: { mood: -9 }, bond: { close: -2 } } }
+
+# 老了：头一回收下，没马上还。下午来，赶在「门口的包」（晚上）前头，两件落在同一天也接得上
+- id: wt_yard_orange
+  kind: solo
+  arc: yard.4
+  stage: old
+  when: [ 720, 930 ]
+  requires: { near: true, minAge: 63, flags: [ born_yard ], notFlags: [ p_estranged ], ta: { notFlags: [ fam_poor ] }, alone: false }
+  title: 一兜橘子
+  text: TA 拎来一兜橘子。你去柜子里找回礼，找到一半，手停了。
+  options:
+    - { id: eat, text: 剥一个，当面吃了, tags: [ gentle ], effects: { self: { mood: 10 }, bond: { close: 4 }, flags: [ rx_wt_yard_end ] } }
+    - { id: book, text: 把那个本子拿给 TA 看, tags: [ adventure ], effects: { self: { mood: 7 }, bond: { close: 5 }, flags: [ rx_wt_yard_end ] } }
+    - { id: apple, text: 还是回了两个苹果, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 1 } } }
+- id: wt_yard_orange_poor
+  kind: solo
+  arc: yard.4
+  stage: old
+  when: [ 720, 930 ]
+  requires: { near: true, minAge: 63, flags: [ born_yard ], notFlags: [ p_estranged ], ta: { flags: [ fam_poor ] }, alone: false }
+  title: 一兜橘子
+  text: TA 拎来一兜橘子。你去柜子里找回礼，找到一半，手停了。
+  options:
+    - { id: eat, text: 剥一个，当面吃了, tags: [ gentle ], effects: { self: { mood: 10 }, bond: { close: 4 }, flags: [ rx_wt_yard_end ] } }
+    - { id: book, text: 把那个本子拿给 TA 看, tags: [ adventure ], effects: { self: { mood: 7 }, bond: { close: 5 }, flags: [ rx_wt_yard_end ] } }
+    - { id: apple, text: 还是回了两个苹果, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 1 } } }
+- id: wt_yard_orange_alone
+  kind: solo
+  arc: yard.4
+  stage: old
+  requires: { minAge: 63, flags: [ born_yard ], alone: true }
+  title: 一个橘子
+  text: 楼下的孩子塞给你一个橘子，扭头就跑。你手里没东西能还。
+  options:
+    - { id: eat, text: 站在原地剥了吃, tags: [ gentle ], effects: { self: { mood: 8 }, flags: [ rx_wt_yard_end ] } }
+    - { id: book, text: 在本子上记一笔, tags: [ patient ], effects: { self: { mood: 5, mind: 0.1 }, flags: [ rx_wt_yard_end ] } }
+
+# ======================== 筒子楼：让家里喘口气 ========================
+
+- id: wt_tz_crust
+  kind: solo
+  arc: tongzi.1
+  stage: childhood
+  requires: { minAge: 8, maxAge: 10, flags: [ born_tongzi ] }
+  title: 糊了一层
+  text: 爸妈下夜班倒头就睡。你踩着板凳把饭做了，底下糊了一层。你爸吃了两碗，说：「这个家，离了你不行。」
+  options:
+    - { id: again, text: 第二天又做了, tags: [ responsible ], effects: { self: { body: 0.5, mood: 4, energy: -8 } } }
+    - { id: crust, text: 糊的那层自己吃了, tags: [ gentle ], effects: { self: { mood: 2, hunger: 8 } } }
+    - { id: sleep, text: 吃完也去睡一觉, tags: [ solitude ], effects: { self: { mood: 1, energy: 12 } } }
+
+- id: wt_tz_stop
+  kind: solo
+  arc: tongzi_ta.2
+  stage: young
+  when: [ 390, 480 ]
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ p_known ], notFlags: [ p_estranged, left_city ], ta: { flags: [ born_tongzi ], notFlags: [ left_city, no_job ] }, alone: false }
+  title: 站着睡
+  text: 头班车上碰见 TA，站着就睡着了，脑袋一下一下磕在扶手上。下一站，TA 该下车了。
+  options:
+    - { id: wake, text: 拽 TA 一把, tags: [ responsible ], effects: { self: { mood: 2 }, bond: { close: 1 } } }
+    - { id: let, text: 没叫，拿肩膀给 TA 垫着, tags: [ gentle ], effects: { self: { energy: -8, mood: 3 }, flags: [ rx_wt_tz_let ] } }
+    - { id: seat, text: 跟人讨个座，按 TA 坐下, tags: [ adventure ], effects: { self: { charm: 0.5 }, other: { energy: 5 } } }
+
+- id: wt_tz_last
+  kind: solo
+  arc: tongzi.2
+  stage: young
+  when: [ 480, 720 ]
+  requires: { near: true, minAge: 24, maxAge: 29, flags: [ born_tongzi ], ta: { flags: [ rx_wt_tz_let ] } }
+  title: 终点站
+  text: 一睁眼，终点站，太阳老高了。TA 在边上看着窗户外头，说：「看你睡得香，没叫。」
+  options:
+    - { id: snap, text: 冲 TA 急了, tags: [ competitive ], effects: { self: { mood: -5, energy: 8 }, bond: { close: -6 }, flags: [ rx_wt_tz_late ] } }
+    - { id: back, text: 没说话，坐了回去, tags: [ patient ], effects: { self: { mood: -2, energy: 10 }, bond: { close: 1 }, flags: [ rx_wt_tz_late ] } }
+    - { id: eat, text: 说「那就先吃早点」, tags: [ gentle ], effects: { self: { mood: 8, energy: 10 }, bond: { close: 4 }, flags: [ rx_wt_tz_late ] } }
+- id: wt_tz_night
+  kind: solo
+  arc: tongzi.2
+  stage: young
+  when: [ 390, 480 ]
+  requires: { minAge: 28, maxAge: 29, flags: [ born_tongzi ], notFlags: [ no_job ], ta: { notFlags: [ rx_wt_tz_let ] } }
+  title: 两份工
+  text: 白天一份工，晚上一份工，头班车上站着睡。睁眼的工夫你算了算，这个月家里能多添一样什么。
+  options:
+    - { id: fan, text: 添台电扇, cost: 4, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: more, text: 再应下一个夜班, tags: [ responsible ], effects: { self: { body: -0.3, energy: -20 }, money: 8 } }
+    - { id: nap, text: 不算了，接着睡, tags: [ patient ], effects: { self: { energy: 6 } } }
+
+# 睡过站的那一回，十几年后找上门来。TA 不知道
+- id: wt_tz_list
+  kind: solo
+  arc: tongzi.3
+  stage: middle
+  weight: 2
+  requires: { minAge: 36, maxAge: 51, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [ own_shop, own_stall, no_job, laid_off, job_trade, job_odd ] }
+  title: 理由一栏
+  text: 单位要减人，名单上末一个是你，先回家等信儿。理由那一栏写着：迟到过一回。
+  options:
+    - { id: beg, text: 去找领导，把名字划掉, tags: [ adventure ], effects: { self: { charm: 0.3, mood: -9 } } }
+    - { id: river, text: 照常出门，在河边坐到点, tags: [ solitude ], effects: { self: { mood: -12, energy: 4 } } }
+    - { id: tell, text: 回家直说, tags: [ responsible ], effects: { self: { mood: -3, body: 0.3 } } }
+- id: wt_tz_sunday
+  kind: solo
+  arc: tongzi.3
+  stage: middle
+  when: [ 480, 720 ]
+  requires: { near: true, minAge: 39, maxAge: 51, flags: [ born_tongzi ], notFlags: [ p_married, p_estranged, no_job, laid_off ], alone: false }
+  title: 第四个礼拜天
+  text: TA 问你礼拜天得不得空。这是第四个礼拜天了。加班的钱，你已经算进这个月的账里了。
+  options:
+    - { id: go, text: 去，班不加了, cost: 4, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 5 } } }
+    - { id: next, text: 说「下回吧」, tags: [ competitive ], effects: { self: { mood: -4, energy: -10 }, other: { mood: -5 }, bond: { close: -6 }, money: 6 } }
+    - { id: why, text: 问 TA 出什么事了, tags: [ responsible ], effects: { self: { mood: -2 }, bond: { close: 1 } } }
+- id: wt_tz_sunday_wed
+  kind: solo
+  arc: tongzi.3
+  stage: middle
+  when: [ 390, 480 ]
+  requires: { minAge: 39, maxAge: 51, flags: [ born_tongzi, p_married ], notFlags: [ no_job, laid_off ], alone: false }
+  title: 第四个礼拜天
+  text: 礼拜天，TA 把早点热了三回。你说加完这个班就歇。这是第四个礼拜天了。
+  options:
+    - { id: sit, text: 坐下，把鞋脱了, cost: 4, tags: [ gentle ], effects: { self: { mood: 6, energy: 6 }, bond: { close: 5 } } }
+    - { id: go, text: 说「晚上一定早回」, tags: [ competitive ], effects: { self: { mood: -4, energy: -10 }, other: { mood: -5 }, bond: { close: -6 }, money: 6 } }
+    - { id: take, text: 揣上一个，边走边吃, tags: [ responsible ], effects: { self: { hunger: 8, mood: -2 }, bond: { close: -2 }, money: 4 } }
+
+- id: wt_tz_sun
+  kind: solo
+  arc: tongzi.4
+  stage: old
+  when: [ 720, 930 ]
+  requires: { near: true, minAge: 63, flags: [ born_tongzi ], notFlags: [ rx_wt_tz_late, p_estranged ], alone: false }
+  title: 大白天
+  text: 晒着太阳睡着了。睁眼天都黑了，TA 还在边上坐着，没叫你。
+  options:
+    - { id: again, text: 把眼又闭上了, tags: [ patient ], effects: { self: { mood: 10, energy: 10 }, bond: { close: 4 }, flags: [ rx_wt_tz_end ] } }
+    - { id: ask, text: 问怎么不叫一声, tags: [ gentle ], effects: { self: { mood: 7, energy: 6 }, bond: { close: 3 }, flags: [ rx_wt_tz_end ] } }
+    - { id: up, text: 起来，说该做饭了, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 1 } } }
+- id: wt_tz_sun_late
+  kind: solo
+  arc: tongzi.4
+  stage: old
+  when: [ 720, 930 ]
+  requires: { near: true, minAge: 63, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [ p_estranged ], alone: false }
+  title: 大白天
+  text: 晒着太阳睡着了。睁眼天都黑了，TA 还在边上坐着，没叫你。
+  options:
+    - { id: again, text: 把眼又闭上了, tags: [ patient ], effects: { self: { mood: 10, energy: 10 }, bond: { close: 4 }, flags: [ rx_wt_tz_end ] } }
+    - { id: ask, text: 问怎么不叫一声, tags: [ gentle ], effects: { self: { mood: 8, energy: 6 }, bond: { close: 5 }, flags: [ rx_wt_tz_end ] } }
+    - { id: tell, text: 说起那回迟到，后来的事, tags: [ responsible ], effects: { self: { mood: 5 }, bond: { close: 3 }, flags: [ rx_wt_tz_end, rx_wt_tz_told ] } }
+- id: wt_tz_sun_alone
+  kind: solo
+  arc: tongzi.4
+  stage: old
+  requires: { minAge: 63, flags: [ born_tongzi ], alone: true }
+  title: 停了的闹钟
+  text: 大白天睡了一觉。醒来闹钟停着，是你昨晚忘了上弦。
+  options:
+    - { id: let, text: 让它停着, tags: [ patient ], effects: { self: { mood: 9, energy: 8 }, flags: [ rx_wt_tz_end ] } }
+    - { id: wind, text: 坐起来，把弦上满, tags: [ responsible ], effects: { self: { mood: 3, body: 0.1 } } }
+
+# ======================== 老楼：谁都别走 ========================
+
+- id: wt_bd_doors
+  kind: solo
+  arc: building.1
+  stage: childhood
+  requires: { minAge: 7, maxAge: 9, flags: [ born_building ] }
+  title: 十一户
+  text: 四楼搬走了，卡车拐过路口就看不见了。你回来数楼道里的门。十二扇，晚上亮灯的剩十一户。
+  options:
+    - { id: count, text: 天天数一遍, tags: [ patient ], effects: { self: { mind: 0.5, mood: -2 } } }
+    - { id: lamp, text: 上四楼，把灯拉着, tags: [ gentle ], effects: { self: { mood: 4, energy: -4 } } }
+    - { id: chase, text: 跑到路口再看看, tags: [ adventure ], effects: { self: { body: 0.5, mood: -4 } } }
+
+- id: wt_bd_call
+  kind: solo
+  arc: building.2
+  stage: young
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ born_building, p_known ], notFlags: [ left_city, p_estranged ], ta: { notFlags: [ left_city, came_back, stayed, uni_abroad, army, own_shop, own_stall, p_married ] }, alone: false }
+  title: 礼拜五以前
+  text: 外地一个单位找 TA，电话打到你这儿来了：位子留到礼拜五，让 TA 回个话。TA 还不知道。
+  options:
+    - { id: tell, text: 当天就告诉 TA, tags: [ responsible ], effects: { self: { mood: -6 }, bond: { close: 2 }, flags: [ rx_wt_call_told ] } }
+    - { id: late, text: 拖到礼拜六才说, tags: [ patient ], effects: { self: { mood: -7 }, flags: [ rx_wt_call_kept ] } }
+    - { id: hide, text: 应下来，没告诉 TA, tags: [ solitude ], effects: { self: { mood: -9 }, flags: [ rx_wt_call_kept, rx_wt_call_hid ] } }
+
+- id: wt_bd_seat
+  kind: solo
+  arc: building_ta.2
+  stage: young
+  requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, stayed, own_shop, own_stall, p_married ], ta: { flags: [ rx_wt_call_told ] } }
+  title: 一个位子
+  text: 外地给你留了个位子，还有一笔安家费，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。
+  options:
+    - { id: go, text: 回话说去, tags: [ adventure ], effects: { self: { charm: 0.5, mood: -4 }, bond: { distance: 2 }, money: 40, flags: [ left_city ] } }
+    - { id: stay, text: 回话说不去了, tags: [ gentle ], effects: { self: { mood: 2 }, bond: { close: 4 }, flags: [ stayed ] } }
+    - { id: pass, text: 拖过了礼拜五, tags: [ patient ], effects: { self: { mood: -5 }, flags: [ stayed ] } }
+
+# 十几年后，TA 碰见了当年打电话的人
+- id: wt_bd_met
+  kind: solo
+  arc: building_ta.3
+  stage: middle
+  requires: { minAge: 36, maxAge: 51, notFlags: [ p_estranged ], ta: { flags: [ rx_wt_call_hid ], notFlags: [ rx_wt_call_said ] }, alone: false }
+  title: 留过的位子
+  text: 酒席上有个外地来的，认出了你：「当年给你留过位子。接电话的说，准告诉你。」
+  options:
+    - { id: ask, text: 回去问 TA, tags: [ competitive ], effects: { self: { mood: -4 }, bond: { close: -8 }, flags: [ rx_wt_call_knew ] } }
+    - { id: keep, text: 敬那人一杯，没往下问, tags: [ solitude ], effects: { self: { mood: -8 }, bond: { close: -3 }, flags: [ rx_wt_call_knew ] } }
+    - { id: glad, text: 说「幸亏没去」, tags: [ gentle ], effects: { self: { mood: 4 }, bond: { close: 4 }, flags: [ rx_wt_call_knew ] } }
+
+# 只拖了三天的那种：TA 当年听到过电话，不知道的是哪天打来的
+- id: wt_bd_met_late
+  kind: solo
+  arc: building_ta.3
+  stage: middle
+  requires: { minAge: 36, maxAge: 51, notFlags: [ p_estranged ], ta: { flags: [ rx_wt_call_kept ], notFlags: [ rx_wt_call_hid, rx_wt_call_said ] }, alone: false }
+  title: 留过的位子
+  text: 酒席上有个外地来的，认出了你：「当年礼拜三就打过去了，等到礼拜五，没等着你。」
+  options:
+    - { id: ask, text: 回去问 TA, tags: [ competitive ], effects: { self: { mood: -3 }, bond: { close: -5 }, flags: [ rx_wt_call_knew ] } }
+    - { id: keep, text: 敬那人一杯，没往下问, tags: [ solitude ], effects: { self: { mood: -6 }, bond: { close: -2 }, flags: [ rx_wt_call_knew ] } }
+    - { id: glad, text: 说「幸亏没去」, tags: [ gentle ], effects: { self: { mood: 4 }, bond: { close: 4 }, flags: [ rx_wt_call_knew ] } }
+
+- id: wt_bd_paper
+  kind: solo
+  arc: building.3
+  stage: middle
+  requires: { minAge: 39, maxAge: 54, flags: [ born_building, rx_wt_call_kept ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_wt_call_knew ] }, alone: false }
+  title: 记着号码的纸
+  text: 翻出当年记电话的那张纸，字是你的。TA 在外头喊你吃饭。
+  options:
+    - { id: burn, text: 点着了，扔进水池, tags: [ solitude ], effects: { self: { mood: -7 } } }
+    - { id: give, text: 搁在 TA 的碗底下, tags: [ responsible ], effects: { self: { mood: 6 }, bond: { close: -5 }, flags: [ rx_wt_call_said ] } }
+    - { id: fold, text: 折好，放回书里, tags: [ patient ], effects: { self: { mood: -3 } } }
+
+# 老了：头一回是自己先说「去吧」。瞒过电话、还没说破的，多一条
+- id: wt_bd_go
+  kind: solo
+  arc: building.4
+  stage: old
+  when: [ 1110, 1320 ]
+  requires: { minAge: 63, flags: [ born_building ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_wt_call_knew ] }, alone: false }
+  title: 门口的包
+  text: TA 要去外地住一阵，站在门口没动。包在你手里拎着。
+  options:
+    - { id: go, text: 递过去，说「去吧」, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 5 }, flags: [ rx_wt_bd_end ] } }
+    - { id: eat, text: 说「吃了再走」, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 3 } } }
+    - { id: say, text: 说「有过一个电话」, tags: [ responsible ], requires: { flags: [ rx_wt_call_kept ], notFlags: [ rx_wt_call_said ] }, effects: { self: { mood: 9 }, bond: { close: 4 }, flags: [ rx_wt_bd_end, rx_wt_call_said ] } }
+- id: wt_bd_go_knew
+  kind: solo
+  arc: building.4
+  stage: old
+  when: [ 1110, 1320 ]
+  requires: { minAge: 63, flags: [ born_building ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_call_knew ] }, alone: false }
+  title: 门口的包
+  text: TA 要去外地住一阵，站在门口没动。包在你手里拎着。
+  options:
+    - { id: go, text: 递过去，说「去吧」, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 5 }, flags: [ rx_wt_bd_end ] } }
+    - { id: eat, text: 说「吃了再走」, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 3 } } }
+    - { id: say, text: 说「有过一个电话」, tags: [ responsible ], effects: { self: { mood: 9 }, bond: { close: 6 }, flags: [ rx_wt_bd_end, rx_wt_call_said ] } }
+- id: wt_bd_doors_alone
+  kind: solo
+  arc: building.4
+  stage: old
+  requires: { minAge: 63, flags: [ born_building ], alone: true }
+  title: 十二户
+  text: 睡不着，你在心里数门。十二户，一户一户，都叫得出姓。
+  options:
+    - { id: count, text: 数到四楼那户, tags: [ patient ], effects: { self: { mood: 7 }, flags: [ rx_wt_bd_end ] } }
+    - { id: lamp, text: 起来，把门口的灯拉着, tags: [ gentle ], effects: { self: { mood: 5, energy: -2 } } }
+
+# ======================== 单位大院：凭自己 ========================
+# 青年那一下是名额（born.yaml 的 bd_c_quota 和它的变体）
+
+- id: wt_cp_prize
+  kind: solo
+  arc: compound.1
+  stage: childhood
+  requires: { minAge: 8, maxAge: 10, flags: [ born_compound ] }
+  title: 头一名
+  text: 朗诵比赛你得了头一名。奖状还没卷上，听见评委握着你爸的手说：「您的孩子，哪能不给呢。」
+  options:
+    - { id: wall, text: 贴在墙上, tags: [ patient ], effects: { self: { charm: 0.3, mood: 2 } } }
+    - { id: under, text: 塞到床底下, tags: [ solitude ], effects: { self: { mind: 0.3, mood: -5 } } }
+    - { id: again, text: 下回换个名字去报, tags: [ adventure ], effects: { self: { charm: 0.5, mood: 3 }, flags: [ rx_wt_cp_name ] } }
+
+- id: wt_cp_fourth
+  kind: solo
+  arc: compound.3
+  stage: middle
+  requires: { minAge: 39, maxAge: 51, flags: [ born_compound ], notFlags: [ own_shop, own_stall, no_job, laid_off, job_trade, job_odd, parent_gone ] }
+  title: 第四名
+  text: 单位里竞聘。你爸退了，头一回没人打招呼。红榜贴出来，取三个，你排第四。
+  options:
+    - { id: show, text: 抄下来，拿回家给你爸看, tags: [ gentle ], effects: { self: { mood: 7 } } }
+    - { id: phone, text: 让你爸打个电话, tags: [ competitive ], effects: { self: { mood: -7, charm: -0.3 } } }
+    - { id: ask, text: 去问差在哪儿, tags: [ responsible ], effects: { self: { mind: 0.5, energy: -6 } } }
+
+- id: wt_cp_blank
+  kind: solo
+  arc: compound.4
+  stage: old
+  requires: { minAge: 63, flags: [ born_compound ], notFlags: [ rx_wt_cp_name ] }
+  title: 职务一栏
+  text: 领一张表，有一栏「原职务」。笔停在那儿，停了一会儿。
+  options:
+    - { id: blank, text: 空着，交上去, tags: [ adventure ], effects: { self: { mood: 10 }, flags: [ rx_wt_cp_end ] } }
+    - { id: poem, text: 写上「会念诗」, tags: [ gentle ], effects: { self: { mood: 8, charm: 0.2 }, flags: [ rx_wt_cp_end ] } }
+    - { id: dad, text: 照实填, tags: [ patient ], effects: { self: { mood: 1 } } }
+- id: wt_cp_blank_name
+  kind: solo
+  arc: compound.4
+  stage: old
+  requires: { minAge: 63, flags: [ born_compound, rx_wt_cp_name ] }
+  title: 职务一栏
+  text: 领一张表，有一栏「原职务」。笔停在那儿，停了一会儿。
+  options:
+    - { id: blank, text: 空着，交上去, tags: [ adventure ], effects: { self: { mood: 10 }, flags: [ rx_wt_cp_end ] } }
+    - { id: poem, text: 写上「朗诵，第四」, tags: [ gentle ], effects: { self: { mood: 9, charm: 0.2 }, flags: [ rx_wt_cp_end ] } }
+    - { id: dad, text: 照实填, tags: [ patient ], effects: { self: { mood: 1 } } }
+
+# ======================== 小洋楼：有人真跟自己好 ========================
+
+- id: wt_vl_forty
+  kind: solo
+  arc: villa.1
+  stage: childhood
+  requires: { minAge: 7, maxAge: 9, flags: [ born_villa ] }
+  title: 四十份礼
+  text: 生日来了四十个孩子，蛋糕三层高，院里请了变戏法的。天黑散了，有一个没走，蹲在草地上捡气球皮。
+  options:
+    - { id: pick, text: 蹲下一块儿捡, tags: [ gentle ], effects: { self: { mood: 12, charm: 0.3 } } }
+    - { id: cake, text: 再切一大块端过去, tags: [ adventure ], effects: { self: { mood: 12, hunger: 8 } } }
+    - { id: gift, text: 挑一份礼塞过去, tags: [ responsible ], effects: { self: { mood: 8, charm: 0.5 } } }
+
+- id: wt_vl_row
+  kind: solo
+  arc: villa.2
+  stage: teen
+  requires: { minAge: 13, maxAge: 16, flags: [ born_villa ], notFlags: [ fam_cut ] }
+  title: 后排的话
+  text: 你包了一场电影，请了半个班。中间出去买汽水，回来听见后排说：「谁冲人啊，冲的是那栋楼。」
+  options:
+    - { id: in, text: 把汽水一瓶一瓶发下去, tags: [ patient ], effects: { self: { charm: 0.5, mood: -7 } } }
+    - { id: out, text: 在门外站到散场, tags: [ solitude ], effects: { self: { mind: 0.3, mood: -10 } } }
+    - { id: again, text: 下礼拜照样请, tags: [ competitive ], effects: { self: { mood: 3, energy: -4 } } }
+
+# TA 急用钱。找不找你，TA 自己定
+- id: wt_vl_short
+  kind: solo
+  arc: villa_ta.3
+  stage: young
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ p_known ], notFlags: [ fam_rich, p_estranged, left_city ], ta: { flags: [ born_villa ], notFlags: [ fam_cut, left_city ] }, alone: false }
+  title: 差一截
+  text: 家里出了事，急用钱，差一截。你想起来的头一个人，是 TA。
+  options:
+    - { id: ask, text: 去找 TA 开口, tags: [ adventure ], effects: { self: { mood: -7 }, money: 12, flags: [ rx_wt_vl_asked ] } }
+    - { id: carry, text: 自己想办法, tags: [ responsible ], effects: { self: { body: -0.3, energy: -18, mood: -2 }, flags: [ rx_wt_vl_proud ] } }
+    - { id: other, text: 找别人借, tags: [ patient ], effects: { self: { charm: 0.3, mood: -4 }, money: 8, flags: [ rx_wt_vl_proud ] } }
+
+- id: wt_vl_lend
+  kind: solo
+  arc: villa.3
+  stage: young
+  requires: { near: true, minAge: 24, maxAge: 29, flags: [ born_villa ], ta: { flags: [ rx_wt_vl_asked ] } }
+  title: 茶续了三回
+  text: TA 来坐了半个钟头，说天气，说早点铺，茶续了三回，末了才说到钱。
+  options:
+    - { id: open, text: 给了，没问还不还, cost: 12, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 6 } } }
+    - { id: note, text: 给了，让 TA 写张借条, cost: 12, tags: [ responsible ], effects: { self: { mood: -1 }, bond: { close: -2 } } }
+    - { id: sharp, text: 问「你就为这个来的？」, tags: [ competitive ], effects: { self: { mood: -9 }, bond: { close: -10 } } }
+    - { id: home, text: 说回头让人送过去, tags: [ solitude ], effects: { self: { mood: -3 }, bond: { close: -4 } } }
+- id: wt_vl_heard
+  kind: solo
+  arc: villa.3
+  stage: young
+  requires: { minAge: 24, maxAge: 29, flags: [ born_villa ], ta: { flags: [ rx_wt_vl_proud ] }, alone: false }
+  title: 当了的表
+  text: 听人说 TA 家前阵子出了事，借遍了人，把表都当了。就是没来找你。
+  options:
+    - { id: ask, text: 去问怎么不找你, tags: [ adventure ], effects: { self: { mood: 3 }, bond: { close: 5 }, flags: [ rx_wt_vl_heard ] } }
+    - { id: watch, text: 悄悄把那块表赎回来, cost: 8, tags: [ gentle ], effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 2 }, flags: [ rx_wt_vl_heard ] } }
+    - { id: hush, text: 见了面，没提, tags: [ solitude ], effects: { self: { mood: -8 }, flags: [ rx_wt_vl_heard ] } }
+- id: wt_vl_photo
+  kind: solo
+  arc: villa.3
+  stage: young
+  requires: { minAge: 28, maxAge: 29, flags: [ born_villa ], ta: { notFlags: [ rx_wt_vl_asked, rx_wt_vl_proud ] } }
+  title: 生日的合影
+  text: 来了个小学同学，带着你七岁生日的合影，找了半天没找着自己。后来说，想求你办件事。
+  options:
+    - { id: help, text: 给办了, tags: [ gentle ], effects: { self: { charm: 0.5, energy: -8 } } }
+    - { id: no, text: 说办不了, tags: [ solitude ], effects: { self: { mood: -6 } } }
+    - { id: eat, text: 留下吃饭，先不说事, tags: [ patient ], effects: { self: { mood: 5, hunger: 8 } } }
+
+# 一句瞎话：引人做一个坏决定，看它怎么回来
+- id: wt_vl_lie
+  kind: solo
+  arc: villa.4
+  stage: middle
+  requires: { near: true, minAge: 33, maxAge: 42, flags: [ born_villa ], notFlags: [ p_married, p_estranged, fam_cut, rx_bd_sign ], alone: false }
+  title: 一句瞎话
+  text: 过生日，又是一屋子人。你端着杯子，忽然想说一句：家里的钱，全赔光了。
+  options:
+    - { id: lie, text: 真就这么说了, tags: [ adventure ], effects: { self: { mood: -5 }, flags: [ rx_wt_vl_lie ] } }
+    - { id: one, text: 只跟 TA 一个人说, tags: [ solitude ], effects: { self: { mood: -2 }, flags: [ rx_wt_vl_lie ] } }
+    - { id: no, text: 没说，把蜡烛吹了, tags: [ patient ], effects: { self: { mood: 3 } } }
+
+- id: wt_vl_window
+  kind: solo
+  arc: villa_ta.5
+  stage: middle
+  requires: { near: true, minAge: 36, maxAge: 48, notFlags: [ p_estranged ], ta: { flags: [ rx_wt_vl_lie ] }, alone: false }
+  title: 亮着一间
+  text: 听说 TA 家赔光了。你走到那栋楼底下，一整栋，就亮着一间。
+  options:
+    - { id: money, text: 把存折取了一半送去, cost: 16, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 4 }, flags: [ rx_wt_vl_money ] } }
+    - { id: soup, text: 拎两碗馄饨上去, cost: 1, tags: [ gentle ], effects: { self: { mood: 5, hunger: 8 }, bond: { close: 5 }, flags: [ rx_wt_vl_soup ] } }
+    - { id: stand, text: 站到灯灭了，没上去, tags: [ solitude ], effects: { self: { mood: -9 }, flags: [ rx_wt_vl_stood ] } }
+    - { id: walk, text: 绕着楼走了两圈，回了家, tags: [ patient ], effects: { self: { mood: -7, energy: -4 }, flags: [ rx_wt_vl_stood ] } }
+
+- id: wt_vl_env
+  kind: solo
+  arc: villa.5
+  stage: middle
+  requires: { minAge: 39, maxAge: 57, flags: [ born_villa, rx_wt_vl_lie ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_vl_money ] }, alone: false }
+  title: 半本存折
+  text: TA 送来的信封你一直没数。今天数了，是 TA 半本存折。你家其实没垮。
+  options:
+    - { id: tell, text: 送回去，说了实话, tags: [ responsible ], effects: { self: { mood: 6 }, bond: { close: -4 }, flags: [ rx_wt_vl_true ] } }
+    - { id: keep, text: 收进抽屉，没说, tags: [ solitude ], effects: { self: { mood: -10 } } }
+    - { id: more, text: 添上一倍，说是还 TA 的, cost: 20, tags: [ gentle ], effects: { self: { mood: 1 }, bond: { close: 1 } } }
+- id: wt_vl_soup
+  kind: solo
+  arc: villa.5
+  stage: middle
+  requires: { near: true, minAge: 39, maxAge: 57, flags: [ born_villa, rx_wt_vl_lie ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_vl_soup ] }, alone: false }
+  title: 又是馄饨
+  text: TA 隔几天就拎着馄饨来。你家其实没垮，这话一天比一天难开口。
+  options:
+    - { id: tell, text: 说了实话, tags: [ responsible ], effects: { self: { mood: 8 }, bond: { close: 3 }, flags: [ rx_wt_vl_true ] } }
+    - { id: wait, text: 再吃一个礼拜, tags: [ patient ], effects: { self: { mood: 5, hunger: 8 } } }
+    - { id: cook, text: 说下回你来煮, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 4 } } }
+- id: wt_vl_quiet
+  kind: solo
+  arc: villa.5
+  stage: middle
+  requires: { minAge: 42, maxAge: 57, flags: [ born_villa, rx_wt_vl_lie ], notFlags: [ p_estranged ], ta: { flags: [ rx_wt_vl_stood ] }, alone: false }
+  title: 一本电话簿
+  text: 说完那句瞎话，电话静了一个月。你把电话簿从头翻到尾，翻到了 TA 那一页。
+  options:
+    - { id: call, text: 打过去，说了实话, tags: [ responsible ], effects: { self: { mood: 5 }, bond: { close: 3 }, flags: [ rx_wt_vl_true, rx_wt_vl_down ] } }
+    - { id: tear, text: 撕掉半本，这页留着, tags: [ competitive ], effects: { self: { mood: -6, mind: 0.3 } } }
+    - { id: shut, text: 合上，去把灯开着, tags: [ patient ], effects: { self: { mood: -4 } } }
+
+- id: wt_vl_noodle
+  kind: solo
+  arc: villa.6
+  stage: old
+  requires: { near: true, minAge: 63, flags: [ born_villa ], notFlags: [ p_married, p_estranged ], alone: false }
+  title: 两碗面
+  text: 过生日，没摆蛋糕。TA 空着手来的，坐下就要碗面。
+  options:
+    - { id: bowl, text: 再下一碗, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ rx_wt_vl_end ] } }
+    - { id: joke, text: 问「礼呢」, tags: [ adventure ], effects: { self: { mood: 10 }, bond: { close: 5 }, flags: [ rx_wt_vl_end ] } }
+    - { id: count, text: 数数今年来了几个, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 1 }, flags: [ rx_wt_vl_end ] } }
+- id: wt_vl_noodle_wed
+  kind: solo
+  arc: villa.6
+  stage: old
+  requires: { minAge: 63, flags: [ born_villa, p_married ], alone: false }
+  title: 两碗面
+  text: 过生日，没请人。TA 下了两碗面，坐下来，先尝了尝你那碗。
+  options:
+    - { id: bowl, text: 换过来吃, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ rx_wt_vl_end ] } }
+    - { id: joke, text: 问「礼呢」, tags: [ adventure ], effects: { self: { mood: 10 }, bond: { close: 5 }, flags: [ rx_wt_vl_end ] } }
+- id: wt_vl_noodle_alone
+  kind: solo
+  arc: villa.6
+  stage: old
+  requires: { minAge: 63, flags: [ born_villa ], alone: true }
+  title: 两碗面
+  text: 过生日，你下了两碗面，摆在桌子两头。
+  options:
+    - { id: eat, text: 吃完这头，吃那头, tags: [ patient ], effects: { self: { mood: 6, hunger: 20 }, flags: [ rx_wt_vl_end ] } }
+    - { id: call, text: 喊楼上的孩子下来吃, tags: [ gentle ], effects: { self: { mood: 9, charm: 0.1 }, flags: [ rx_wt_vl_end ] } }

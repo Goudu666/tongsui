@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 // 睫毛：细弯片，近看是一根根的，远了靠多重采样自己糊成一线。
+#include "backlight.gdshaderinc"
+
 uniform vec3 col = vec3(0.075, 0.05, 0.05);
 void fragment() {
 	ALBEDO = col * (0.8 + 0.5 * UV.x);
@@ -8,5 +10,5 @@ void fragment() {
 	SPECULAR = 0.0;
 }
 void light() {
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * 0.6 * ATTENUATION;
+	DIFFUSE_LIGHT += LIGHT_COLOR / PI * 0.6 * ATTENUATION * (1.0 - backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz));
 }

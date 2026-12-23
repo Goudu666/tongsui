@@ -208,7 +208,7 @@ func show_entry(e: Dictionary) -> void:
 	var h := Card.find(m.content, str(i.get("id", "")))
 	var my_c := P.role_color(str(m.my_role))
 	m._open_modal(m.cards.REVEAL_W)
-	m._stand([[m.my_role, "joy"]])
+	m._stand([[m.my_role, "yes"]])
 	m._keep_result()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
@@ -233,6 +233,7 @@ func show_entry(e: Dictionary) -> void:
 	if does.size() == 3:
 		Kit.label(m.modal_body, "养满十年到 %s，三十年到 %s。" % [Card.amount(str(does[1])), Card.amount(str(does[2]))], P.FS_LABEL, P.INK_MID)
 	m._primary(m.modal_body, "记住了", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）
 	m._gap(m.modal_body, 4)
 	# 章从大往小砸下来
 	seal.scale = Vector2.ONE * 2.2

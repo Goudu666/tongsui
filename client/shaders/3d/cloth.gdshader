@@ -9,6 +9,7 @@ uniform vec3 pal[16];
 uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布 11 粗花呢 12 缎子 13 补丁走针 14 洗旧的斜纹布 15 大花布 16 接过一截的裙子 17 毛皮，次序见 figure3d.gd 的 WEAVES
 
 #include "hem.gdshaderinc"
+#include "backlight.gdshaderinc"
 varying flat int slot;
 varying float drop; // 离吊着它的那条边多远（COLOR.b）
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
@@ -228,7 +229,9 @@ void fragment() {
 }
 
 void light() {
-	vec3 lc = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.6);
+	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	}

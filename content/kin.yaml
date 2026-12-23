@@ -2,6 +2,7 @@
 # 谁在家由 server/src/family.ts 的 mateView / kidView 说，站在哪、长多高由 client/scripts/world/kin.gd 摆。说明见 docs/FAMILY.md。
 #
 # mate 爱人：先看今天（push 加了班、half 请了半天假），再看日子（cold 冷下来了、old 老了），都没有就按时辰（morning / evening / night）
+#   song / ji / shao 是哪一位（content/events/mate.yaml）：认出来以后，牌子上写「小宋」（老了「老宋」），平常的话里掺上自己的几句
 # kid  孩子：small 2~5 岁、child 6~12、teen 13~17；grown 十八岁以后搬出去了，冬天才回来
 # 每句 16 字以内，不写爱人和孩子是男是女
 
@@ -32,6 +33,18 @@ mate:
     - 药吃了没有？水在手边。
     - 慢点起，扶着桌子。
     - 你那副花镜又搁冰箱上了。
+  song:
+    - 别动，这个扣子松了。
+    - 你看这片叶子，像不像？
+    - 今天织坏了一匹，红的。
+  ji:
+    - 坐好，我说的是椅子。
+    - 今天九趟，没堵。
+    - 往里走，后头有座。
+  shao:
+    - 今晚没云，我上去一会儿。
+    - 比昨天暗了一点。
+    - 账对上了，差一颗星。
 
 kid:
   small:

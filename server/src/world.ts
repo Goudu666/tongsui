@@ -1831,7 +1831,9 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
   for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {
     var arole = roles[ar];
     var aid = w.fate.arc[arole];
-    if (!aid || w.done.indexOf(aid) >= 0 || !arcStill(s, c, arole, aid) || !worldIdle(w.actors[arole])) continue;
+    if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole])) continue;
+    var aev = lifeFindEvent(c, aid);
+    if (!arcNow(aev, w.slot) || !arcStill(s, arole, aev)) continue;
     w.event = { eventId: aid, kind: "solo", roles: [arole], choices: {}, shadow: [] };
     out.started = w.event;
     return true;

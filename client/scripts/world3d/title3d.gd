@@ -108,6 +108,14 @@ func _ready() -> void:
 	resized.connect(_resize)
 
 
+## 还没进树之前先问一声：这一页的人都在后台读好了没有。没好就接着放静帧，别把点按钮的手指卡住
+func warm() -> bool:
+	var ok := true
+	for fd: Dictionary in shot.get("figs", []):
+		ok = Stage3D.Figure.warm("%s_%s" % [fd.role, fd.stage]) and ok
+	return ok
+
+
 func _build_viewports(mobile: bool) -> void:
 	soft_vp = SubViewport.new()
 	soft_vp.disable_3d = true

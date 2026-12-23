@@ -194,6 +194,9 @@ static func of(id: String, stage: String, role := "") -> Dictionary:
 	return face
 
 
+static var _kept := {}      ## 算过的脸：每帧都要，别每帧重算
+
+
 ## 把几张脸按分量掺在一起：[[脸, 几分], …]，返回 {face, look, head, k}
 static func blend(parts: Array, stage: String, role := "") -> Dictionary:
 	var out := {"face": {}, "look": Vector2.ZERO, "head": Vector3.ZERO}
@@ -203,7 +206,10 @@ static func blend(parts: Array, stage: String, role := "") -> Dictionary:
 		var w := float(q[1])
 		if w <= 0.0:
 			continue
-		var one := of(q[0], stage, role)
+		var key := "%s|%s|%s" % [q[0], stage, role]
+		if not _kept.has(key):
+			_kept[key] = of(q[0], stage, role)
+		var one: Dictionary = _kept[key]
 		for k: String in one:
 			out.face[k] = float(out.face.get(k, 0.0)) + float(one[k]) * w
 		out.look += (BOOK[q[0]].get("look", Vector2.ZERO) as Vector2) * w

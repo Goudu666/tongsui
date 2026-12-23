@@ -140,6 +140,9 @@ function snapshot(s: LifelineMatch, role: Role) {
   delete view.eras;
   // 还欠着话的那几天，日志里的猜测也先摘掉，等回完话再揭晓
   view.log = duetLogView(life, role, life.phase === "ended" ? life.log : life.log.slice(-SNAPSHOT_LOG_TAIL));
+  // 瞒着这一边的事遮成一句；走完了就摊开，两个人一起看（secret.ts）
+  view.log = view.log.map(function (e: LogEntry) { return secretMask(life, CONTENT, role, e); });
+  if (life.phase === "ended") view.secrets = secretList(life, CONTENT);
   view.logTotal = life.log.length;
   var w = life.world;
   if (w) {

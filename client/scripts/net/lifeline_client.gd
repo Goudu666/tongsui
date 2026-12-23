@@ -728,6 +728,11 @@ func send_promise(promise_id := "") -> void:
 	_send(Op.PROMISE, {"id": promise_id if promise_id != "" else null})
 
 
+## 过了一道坎，挑一个习惯（服务器 habit.ts）。摆着（WORLD 的 habits.offer）的时候才发
+func send_habit(habit_id: String) -> void:
+	_send(Op.HABIT, {"id": habit_id})
+
+
 ## 要两个人同时动手的事：攥住一头（0 / 1），-1 是松手
 func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})

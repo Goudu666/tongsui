@@ -204,6 +204,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   duetRepair(s, c, notes); // 欠着没回的话（duet.ts）也记着事件和选项的 id
   legacyRepair(s, c, notes); // 攒下的老物件（legacy.ts）记着内容里的 id
   promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
+  habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
 
   if (s.contentVersion !== c.version) {
     if (notes.length === 0 && s.contentVersion) notes.push("内容 " + s.contentVersion + " → " + c.version + "，存档不用改");

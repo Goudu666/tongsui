@@ -42,7 +42,7 @@ function circleWalk(c: Content, p: Person, act: Action, times: number): { tie?: 
   if (lifeHasFlag(p, t.flag)) return null; // 已经认下了：再走动也不多一样
   var def = circleTie(c, t.flag);
   if (!p.ties) p.ties = {};
-  var n = Math.round(((p.ties[t.flag] || 0) + times) * 100) / 100;
+  var n = Math.round(((p.ties[t.flag] || 0) + times * (habitVal(c, p, "tie") || 1)) * 100) / 100;
   if (n >= t.times - 1e-6) {
     delete p.ties[t.flag];
     lifeAddFlags(p, [t.flag]);

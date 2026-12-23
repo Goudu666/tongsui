@@ -21,6 +21,7 @@ extends CanvasLayer
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Report := preload("res://scripts/ui/stage_report.gd")
+const Habit := preload("res://scripts/ui/habit_card.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const KEYS := ["body", "mind", "charm"]
 const STAGE_OF_AGE := [[3, "childhood"], [12, "teen"], [18, "young"], [30, "middle"], [60, "old"]]
@@ -303,7 +304,7 @@ func _burst(stats: Dictionary, money: float, bond: Dictionary, fresh_did: bool, 
 	if fresh_did:
 		# 门路等分数那几张飞走了再出来，占人头上同一块地方
 		var after := delay + (mini(items.size(), 5) * 0.14 + 0.8 if not items.is_empty() else 0.0)
-		_pop_circle(me, circle_tags(did), after)
+		_pop_circle(me, circle_tags(did) + Habit.did_tags(_dict(main.get("content")), did), after)
 	# TA 的：小一号，在 TA 头上冒一下，不飞
 	var other := _other()
 	var orow: Dictionary = _dict(stats.get(other))
@@ -347,7 +348,7 @@ func _pop_circle(role: String, tags: Array, delay: float) -> void:
 		var tag := Tag.new()
 		tag.text_small = str(it[0])
 		tag.text_big = str(it[1])
-		tag.color = P.INK if tie else P.INK_MID
+		tag.color = P.INK if tie else (P.role_color(role) if str(it[2]) == "hb" else P.INK_MID)  # hb：哪个习惯帮上了忙
 		tag.small = not tie
 		tag.tie = tie
 		tag.linger = 1.1 if tie else 0.3

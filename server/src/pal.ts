@@ -53,6 +53,8 @@ interface PalState {
   tripKey?: string;
   /** 拉钩（promise.ts）：这个阶段摆着钩的那些日子里 TA 掂量到哪儿了。每回整条换掉 */
   vow?: PalVow;
+  /** 习惯（habit.ts）：摆着的是哪道坎的、还琢磨几跳。每回整条换掉 */
+  habit?: { k: string; wait: number };
 }
 
 interface PalSay { n: number; k: string; t: string }
@@ -351,6 +353,31 @@ function palVow(pal: PalState, s: LifeState, c: Content, TICK: number, send: (op
   var first = like(null);
   if (first) { send(OP.PROMISE, { id: first }); palSay(pal, s, c, "vow_ask", null); }
   pal.vow = { stage: v.stage, day: v.day, will: false, wait: 0, seen: null, countered: false };
+}
+
+/** 习惯摆出来以后，TA 琢磨这么久再挑（秒） */
+var PAL_HABIT_LOOK = 6;
+
+/**
+ * 挑习惯（habit.ts）：TA 自己过了坎也挑。挑哪个按 TA 这辈子的性子定（同一个种子是同一个），
+ * 可你已经有了的那一个 TA 不挑：两个人各有各的长处，搭伴才有意思
+ */
+function palHabit(pal: PalState, s: LifeState, c: Content, TICK: number, send: (op: number, body: any) => void): void {
+  var due = habitDue(s, c, pal.role);
+  var key = due ? due.stat + due.tier : "";
+  if (!due) { if (pal.habit) pal.habit = undefined; return; }
+  if (!pal.habit || pal.habit.k !== key) { pal.habit = { k: key, wait: Math.round((PAL_HABIT_LOOK + Math.random() * 4) * TICK) }; return; }
+  if (pal.habit.wait > 0) { pal.habit = { k: key, wait: pal.habit.wait - 1 }; return; }
+  var yours = s.persons![lifeOther(pal.role)].habits || [];
+  var best: string | null = null, bo = 0;
+  var list = habitChoices(c, due);
+  for (var i = 0; i < list.length; i++) {
+    var id = list[i].id;
+    if (yours.some(function (h) { return h.id === id; })) continue;
+    var o = wishOrder(s.seed, pal.role, id);
+    if (best === null || o < bo) { best = id; bo = o; }
+  }
+  if (best) send(OP.HABIT, { id: best });
 }
 
 function palPick<T>(list: T[]): T {
@@ -697,6 +724,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     return out;
   }
   if (!pal.hands) palVow(pal, s, c, TICK, send); // 拉钩：走着、做着事都不耽误伸手
+  if (!pal.hands) palHabit(pal, s, c, TICK, send); // 过了坎，自己挑个习惯
   if (w.playing) return out;
 
   var slotKey = s.turn + ":" + w.slot;

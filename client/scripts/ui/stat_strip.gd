@@ -10,6 +10,7 @@ extends Control
 signal pressed
 
 const P := preload("res://scripts/ui/palette.gd")
+const Habit := preload("res://scripts/ui/habit_card.gd")
 const KEYS := ["body", "mind", "charm"]
 const SIZE := Vector2(352, 60)  ## 和 hud.gd 的 ME_W × STATS_H 一样：框是 HUD 那张「我」的牌画的，这里只画字
 
@@ -22,6 +23,8 @@ var _shown: Dictionary = {}     ## 正在显示的分（慢慢追上 stats×10�
 var _hold: Dictionary = {}      ## key -> 到这个时刻以前别追（飘字还在路上）
 var _flash: Dictionary = {}     ## key -> 闪到多久
 var _delta: Dictionary = {}     ## key -> 刚落下来的那一截（+3），在格子上方挂一会儿
+var tiers: Dictionary = {}      ## key -> 三道坎各到哪一步（habit_card.gd slots 的 state）：格子顶上三个小格
+var _due := false               ## 有一道坎等着挑习惯：那个小格一明一暗
 var _t := 0.0
 var _sig: Array = []
 var _was_moving := false
@@ -40,6 +43,20 @@ func _gui_input(event: InputEvent) -> void:
 	if tap:
 		accept_event()
 		pressed.emit()
+
+
+## 三道坎的小格：养成了的涂实，等着挑的亮灯黄，过了还没轮到的描边
+func set_habits(content: Dictionary, view: Dictionary) -> void:
+	var out := {}
+	var due := false
+	if not view.is_empty():
+		for s in Habit.slots(content, view, fine, 0):
+			if not out.has(s.stat):
+				out[s.stat] = []
+			out[s.stat].append(str(s.state))
+			due = due or str(s.state) == "due"
+	tiers = out
+	_due = due
 
 
 static func points(v: Variant) -> int:
@@ -125,7 +142,7 @@ func _process(delta: float) -> void:
 	for k in _delta:
 		if _t < float(_delta[k][1]):
 			moving = true
-	var sig := [stats.hash(), fine.hash(), color, size]
+	var sig := [stats.hash(), fine.hash(), tiers.hash(), color, size, int(_t * 6.0) if _due else 0]
 	# 动画刚停的那一帧再画一回：不然「+3」、闪光停在最后一帧，属性名一直回不来
 	if moving or _was_moving or sig != _sig:
 		_sig = sig
@@ -164,6 +181,18 @@ func _draw() -> void:
 		var nf := P.num()
 		var nw := nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 		draw_string(nf, cell.position + Vector2(w - nw - 14, mid + 12), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
+		var steps: Array = tiers.get(k, [])
+		for j in steps.size():
+			var pip := Rect2(cell.position + Vector2(14.0 + j * 15.0, 5.0), Vector2(12.0, 6.0))
+			match str(steps[j]):
+				"got":
+					draw_rect(pip, color)
+				"due":
+					draw_rect(pip.grow(1.0), Color(P.LAMP, 0.55 + 0.45 * absf(sin(_t * 3.0))))
+				"wait":
+					draw_rect(pip, color, false, 1.6)
+				_:
+					draw_rect(pip, P.HAIR)
 		# 攒着的那零点几分：贴着格子底边一道细条
 		var bw := (w - 24.0) * float(_bit.get(k, 0.0))
 		var bf := clampf((float(_bit_flash.get(k, 0.0)) - _t) / 0.7, 0.0, 1.0)

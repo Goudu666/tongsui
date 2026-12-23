@@ -1,0 +1,89 @@
+# 班上得多了、假请得多了以后的事（sh_ 前缀）。标记从 content/shifts.yaml 来：多干一阵攒够三回打 sh_push，少干半天攒够三回打 sh_half。
+# 说事不说情，不评价哪种过法好。字数：青年 50、中年 45。
+# 抽样测试（story.test）不走地图、不上班，拿不到这两个标记；碰不碰得上由 server/test/shift.test.mjs 兜着。
+
+- id: sh_list
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 23, maxAge: 29, flags: [sh_push], notFlags: [own_shop, own_stall, no_job, laid_off] }
+  title: 头一个想到你
+  text: 又有一摊活没人接。管事的在屋里转了一圈，最后停在你跟前：还是你吧，你靠得住。
+  options:
+    - id: take
+      text: 接过来
+      tags: [responsible]
+      effects: { self: { mind: 0.3, energy: -10 }, money: 6 }
+    - id: turns
+      text: 说往后大伙轮着来
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 2 } }
+    - id: teach
+      text: 带上新来的一块儿干
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mind: 0.1, energy: -5 } }
+
+- id: sh_bowl
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 30, maxAge: 59, flags: [sh_push, p_married], alone: false }
+  title: 扣着的碗
+  text: 快十点才进门。桌上一只碗扣着另一只碗，底下压了张条：汤在炉子上。
+  options:
+    - id: eat
+      text: 热透了，坐下吃完
+      tags: [gentle]
+      effects: { self: { hunger: 20, mood: 4 }, bond: { close: 2 } }
+    - id: note
+      text: 在条子背面回一句
+      tags: [patient]
+      effects: { self: { mood: 2 }, bond: { close: 3 } }
+    - id: bed
+      text: 太累了，先去躺下
+      tags: [solitude]
+      effects: { self: { energy: 8 }, bond: { close: -1 } }
+
+- id: sh_sheet
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 23, maxAge: 29, flags: [sh_half], notFlags: [own_shop, own_stall, no_job, laid_off] }
+  title: 三个半天
+  text: 月底对出勤，你名字后头画了三个半圈。旁边的人凑过来看：这几个下午，上哪儿去了？
+  options:
+    - id: river
+      text: 说去河边坐着了
+      tags: [solitude]
+      effects: { self: { mood: 6 } }
+    - id: makeup
+      text: 把落下的活补上
+      tags: [responsible]
+      effects: { self: { mind: 0.3, energy: -10 } }
+    - id: treat
+      text: 买汽水谢替班的人
+      tags: [gentle]
+      cost: 2
+      effects: { self: { charm: 0.3 } }
+
+- id: sh_weekday
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 30, maxAge: 59, flags: [sh_half] }
+  title: 礼拜三下午
+  text: 上班的钟点，街上净是老人和孩子。修鞋的抬头看看你：今儿不上班？
+  options:
+    - id: sole
+      text: 坐下，把鞋底钉了
+      tags: [patient]
+      cost: 1
+      effects: { self: { mood: 5 } }
+    - id: walk
+      text: 说出来走走
+      tags: [adventure]
+      effects: { self: { mood: 3, body: 0.2 } }
+    - id: back
+      text: 看看表，又回去了
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: -2 } }

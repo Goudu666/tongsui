@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import os
 import sys
 import time
@@ -120,7 +121,8 @@ def main():
         jobs = [j for j in jobs if j[1] in want]
     manifest_path = OUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"files": {}, "stages": {}}
-    with ProcessPoolExecutor(args.jobs) as ex:
+    # 每样活一个新进程：音色库的合成器从头起，前面渲染过什么不影响后面，两次生成逐字节相同
+    with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as ex:
         for files, stages, line in ex.map(run, jobs):
             manifest["files"].update(files)
             manifest["stages"].update(stages)

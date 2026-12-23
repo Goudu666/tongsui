@@ -108,6 +108,9 @@
 | `T-AUD-04` | Wave 2 新玩法 SFX 合成（挥手呼唤、拉钩约定、`did.j`「TA 来了」） | `[AG]` | `tools/audio/tongsui_audio/sfx.py`, `client/audio/sfx/**`, `client/scripts/audio/audio_director.gd` | Spec 1/2/5 | `TODO` | 遵守纸/木头/印泥材料语言，无廉价电子音 |
 | `T-AUD-05` | 配合 `#124` 结局长卷一生回放的音频过渡打磨 | `[AG]` / `[CLAUDE]` | `client/scripts/audio/**` | `#124` | `TODO` | 前置 `#124` 已合入，可随时认领评审混音曲线 |
 | `T-AUD-06` | 真人戴耳机试听与分轨响度精调 | `[HUMAN]` + `[AG]` | `client/scripts/audio/mix_table.gd`, `client/audio/soundscape.json`, `docs/AUDIO.md §9` | `T-AUD-01..04` | `TODO` | 弥补程序合成无耳缺陷，Wave 3 发行前必做 |
+| `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DOING` | 紧接着上一条 |
+| `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DOING` | 只读 `motion3d.gd` 的步态相位，不改它 |
 
 ---
 
@@ -120,7 +123,7 @@
 | `T-GP-03` | 结局长卷一生回放 | `[CLAUDE]` | 音频、`client/scripts/main.gd`, `client/scripts/ui/life_scroll.gd`, 回放 UI | 无 | `DONE` | 已随 PR **`#124`** 合入 `main`（`17b4db2`） |
 | `T-GP-04` | `did.j`「TA 来了」独立爽感印章与反馈（Spec 5） | `[CLAUDE]` | `client/scripts/ui/juice.gd`, `docs/JUICE.md` | `#124` | `PR_OPEN` | 对门赶到时单独盖印，见 #132、#128 |
 | `T-GP-05` | 关口纸带本事「提前预告」（18 岁起提前露一回，Spec 5） | `[CLAUDE]` | `client/scripts/ui/goal_panel.gd`, `client/scripts/main.gd`（接线） | `#119` | `DONE` | 点开纸带的「往后用得着」和收工页的「往后」一行；只动客户端，用的是服务器已有的 `skills.use`，没加 `soon` 字段。见 `docs/SKILLS.md` 第五节 |
-| `T-GP-06` | 成年期节奏优化评估与调参（45 岁前空日子过稀，Spec 5） | `[CODEX]` + `[CLAUDE]` | `content/rules.yaml` 或 `server/src/story.ts` + `tools/sprint.mjs` | `T-ENG-03` | `TODO` | 需先稳定 `sprint.mjs` 随机复现性再做 A/B。12-20 `[CLAUDE]` 先落了一小步，没动时间表：`daily.earlyBed`（22 岁起，累狠了但晚上八点前睡下的第二天精力 82，不是 65），见 `docs/GDD.md`；坐办公室的人上班日精力见底、没得选的毛病还在，等这一条一起看 |
+| `T-GP-06` | 成年期节奏优化评估与调参（45 岁前空日子过稀，Spec 5） | `[CODEX]` + `[CLAUDE]` | `content/rules.yaml` 或 `server/src/story.ts` + `tools/sprint.mjs` | `T-ENG-03` | `TODO` | 需先稳定 `sprint.mjs` 随机复现性再做 A/B。12-20 `[CLAUDE]` 先落了一小步，没动时间表：`daily.earlyBed`（22 岁起，累狠了但晚上八点前睡下的第二天精力 82，不是 65），见 `docs/GDD.md`；12-23 `[CLAUDE]` 补上了上班日没得选的那一半：照常 / 加班 / 请半天假（`content/shifts.yaml`、`server/src/shift.ts`，见 [`CAREER.md`](../CAREER.md) 第八节），时间表没动。剩下的是空日子过稀这一半 |
 | `T-GP-07` | 需求圆表满格轻闪与整段 `worldFinish` 学成飘字 | `[CLAUDE]` | `client/scripts/ui/{hud,juice}.gd`, `server/src/world.ts` | `#119` | `TODO` | 见 `docs/JUICE.md §以后` 与 `docs/SKILLS.md §八` |
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |
 | `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `DONE` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |

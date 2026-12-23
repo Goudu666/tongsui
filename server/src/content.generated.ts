@@ -70809,6 +70809,325 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ]
  },
  {
+  "id": "sh_list",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 9,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 23,
+   "maxAge": 29,
+   "flags": [
+    "sh_push"
+   ],
+   "notFlags": [
+    "own_shop",
+    "own_stall",
+    "no_job",
+    "laid_off"
+   ]
+  },
+  "title": "头一个想到你",
+  "text": "又有一摊活没人接。管事的在屋里转了一圈，最后停在你跟前：还是你吧，你靠得住。",
+  "options": [
+   {
+    "id": "take",
+    "text": "接过来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [],
+     "money": 6
+    },
+    "after": "干到楼里只剩你这一盏灯。钱是月底一块儿给的。"
+   },
+   {
+    "id": "turns",
+    "text": "说往后大伙轮着来",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "屋里静了一下。有人说行，拿笔在墙上画了张表。"
+   },
+   {
+    "id": "teach",
+    "text": "带上新来的一块儿干",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mind": 0.1,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新来的记了三页纸，头一页写的是你的名字。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "sh_bowl",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "sh_push",
+    "p_married"
+   ],
+   "alone": false
+  },
+  "title": "扣着的碗",
+  "text": "快十点才进门。桌上一只碗扣着另一只碗，底下压了张条：汤在炉子上。",
+  "options": [
+   {
+    "id": "eat",
+    "text": "热透了，坐下吃完",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "hunger": 20,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "汤底下卧着个鸡蛋。你把碗洗了，照原样扣好。"
+   },
+   {
+    "id": "note",
+    "text": "在条子背面回一句",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "第二天早上，条子没了，锅里多了一个人的粥。"
+   },
+   {
+    "id": "bed",
+    "text": "太累了，先去躺下",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 8
+     },
+     "other": {},
+     "bond": {
+      "close": -1
+     },
+     "flags": []
+    },
+    "after": "早上起来，碗已经收走了，条子还在桌上。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "sh_sheet",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 9,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 23,
+   "maxAge": 29,
+   "flags": [
+    "sh_half"
+   ],
+   "notFlags": [
+    "own_shop",
+    "own_stall",
+    "no_job",
+    "laid_off"
+   ]
+  },
+  "title": "三个半天",
+  "text": "月底对出勤，你名字后头画了三个半圈。旁边的人凑过来看：这几个下午，上哪儿去了？",
+  "options": [
+   {
+    "id": "river",
+    "text": "说去河边坐着了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人想了想，说下回也叫上他。"
+   },
+   {
+    "id": "makeup",
+    "text": "把落下的活补上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "补到第三天，桌上那摞活见了底。"
+   },
+   {
+    "id": "treat",
+    "text": "买汽水谢替班的人",
+    "tags": [
+     "gentle"
+    ],
+    "cost": 2,
+    "effects": {
+     "self": {
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "汽水瓶在窗台上排了一溜，都是空的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "sh_weekday",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "sh_half"
+   ]
+  },
+  "title": "礼拜三下午",
+  "text": "上班的钟点，街上净是老人和孩子。修鞋的抬头看看你：今儿不上班？",
+  "options": [
+   {
+    "id": "sole",
+    "text": "坐下，把鞋底钉了",
+    "tags": [
+     "patient"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "钉子敲了十二下。他说，这双还能穿五年。"
+   },
+   {
+    "id": "walk",
+    "text": "说出来走走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "body": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "从街头走到街尾，太阳一直晒在后背上。"
+   },
+   {
+    "id": "back",
+    "text": "看看表，又回去了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "门口的人问你落下什么了。你说，没有。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
   "id": "sv_river_ball",
   "kind": "solo",
   "stage": "teen",
@@ -84306,7 +84625,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "cr_lao",
   "kind": "solo",
@@ -84602,9 +84923,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "y_retake",
   "kind": "solo",
@@ -102686,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "af093afe6756",
+ "version": "c8f9d205dc06",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -141837,6 +142156,68 @@ var CONTENT: Content = {
    }
   ]
  },
+ "shifts": {
+  "ages": [
+   22,
+   59
+  ],
+  "until": 720,
+  "push": {
+   "wage": 1.2,
+   "stats": 1.5,
+   "needs": {
+    "energy": -10,
+    "mood": -6
+   },
+   "flag": "sh_push",
+   "after": 3
+  },
+  "half": {
+   "needs": {
+    "mood": 5
+   },
+   "flag": "sh_half",
+   "after": 3
+  },
+  "jobs": {
+   "job_desk": {
+    "push": "留下来加班",
+    "half": "请半天假"
+   },
+   "job_pull": {
+    "push": "替人值班",
+    "half": "请半天假"
+   },
+   "job_teach": {
+    "push": "留下补课",
+    "half": "跟人调半天课"
+   },
+   "job_trade": {
+    "push": "晚点收摊",
+    "half": "早点收摊"
+   },
+   "job_craft": {
+    "push": "多接一单",
+    "half": "上半天工"
+   },
+   "job_labor": {
+    "push": "多顶一班",
+    "half": "上半天工"
+   },
+   "job_succeed": {
+    "push": "多顶一班",
+    "half": "倒半天班"
+   },
+   "job_odd": {
+    "push": "多揽一趟",
+    "half": "干半天"
+   },
+   "job_away": {
+    "push": "多顶一班",
+    "half": "请半天假"
+   }
+  }
+ },
  "pal": {
   "invite": {
    "perDay": 1,
@@ -141895,6 +142276,11 @@ var CONTENT: Content = {
    "duty": [
     "到点了，我先走了。",
     "走了，回头见。"
+   ],
+   "half": [
+    "你下午没事？那我也请半天。",
+    "等我，中午我也走。",
+    "我也跟人说了，干到十二点。"
    ],
    "sleep": [
     "困了，我先睡了。",

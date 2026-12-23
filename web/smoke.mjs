@@ -71,17 +71,23 @@ try {
       for (let i = 0; i < down; i++) await press("ArrowDown", 40);
       await press("Enter", 13);
       await sleep(8000);
+      // 卡死是一帧都不走；没有显卡的机器头几秒慢得很，所以数够三帧就算活着，最多等一分钟
       const before = await frames();
-      await sleep(5000);
-      const moved = (await frames()) - before;
+      const since = Date.now();
+      let moved = 0;
+      while (moved < 3 && Date.now() - since < 60000) {
+        await sleep(1000);
+        moved = (await frames()) - before;
+      }
+      const took = Math.round((Date.now() - since) / 1000);
       const inside = (await send("Page.captureScreenshot", { format: "png" })).data;
       if (shots) {
         fs.mkdirSync(shots, { recursive: true });
         fs.writeFileSync(path.join(shots, `${down}.png`), Buffer.from(inside, "base64"));
       }
-      if (moved < 3) throw new Error(`五秒只走了 ${moved} 帧`);
+      if (moved < 3) throw new Error(`一分钟只走了 ${moved} 帧`);
       if (title === inside) throw new Error("按了没反应，还停在标题页");
-      console.log(`✓ ${name}：进去了，五秒走了 ${moved} 帧`);
+      console.log(`✓ ${name}：进去了，${took} 秒走了 ${moved} 帧`);
     } catch (e) {
       bad++;
       console.error(`✗ ${name}：${e.message}`);

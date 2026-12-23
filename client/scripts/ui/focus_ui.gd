@@ -13,7 +13,6 @@ const Seals := preload("res://scripts/ui/habit_sheet.gd")
 const TAG_GAP := 12.0
 const LEAD := 1.6      ## 一天开头等这么久再递卡（先看清醒在哪儿）
 const BOX := "FocusPick"
-const BAR := "FocusBar"
 
 var m: Node
 var tag: BaseButton
@@ -27,6 +26,7 @@ var _sent := false
 var _mine_until := 0   ## 刚要回来：路上那几份旧 WORLD 还写着「照着过」，不听（毫秒）
 var _asked := -1
 var _turn_card: Object = null  ## 正数着自己翻的那张卡（modal_body 的头一个孩子，换了卡就重数）
+var _bar: Control = null
 var _turn_left := -1.0
 var _turn_all := 1.0
 
@@ -181,7 +181,7 @@ func _process(delta: float) -> void:
 
 # ---------- 自己翻页 ----------
 
-## 正开着的这张卡能不能自己翻：收工页（来信的那天不翻，信要慢慢看）、平常事和两个人那些事的结果。关口揭晓、心愿、习惯不翻
+## 正开着的这张卡能不能自己翻：收工页（来信的那天不翻，信要慢慢看）、平常事和两个人那些事的结果。关口揭晓、心愿、拉钩不翻
 func _turns() -> bool:
 	return bool(_view.get("on", false)) and m.modal.visible and bool(m.modal.get_meta("turns", false)) and not after_on()
 
@@ -200,16 +200,19 @@ func _turn_page(delta: float) -> void:
 		_turn_card = first
 		_turn_all = Card.turn_secs(m.day_card != null, _chars(m.modal_body))
 		_turn_left = _turn_all
-		var bar := Sheet.Bar.new(_color())
-		bar.name = BAR
-		m.modal_body.add_child(bar)
+		_bar = Sheet.Bar.new(_color())
+		m.modal_body.add_child(_bar)
 	if _turn_left < 0.0:
 		return  # 碰过一下，停住了
 	_turn_left -= delta
-	var b: Control = m.modal_body.get_node_or_null(BAR)
-	if b != null:
-		b.k = 1.0 - _turn_left / _turn_all
-		b.queue_redraw()
+	if is_instance_valid(_bar):
+		# 卡比一屏长，按钮钉在底下（main._pin_down）：线跟着按钮走，不留在滚动区最底下看不见
+		if m.modal_foot.visible and _bar.get_parent() != m.modal_foot:
+			_bar.reparent(m.modal_foot, false)
+			_bar.lift = 16.0
+			_bar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		_bar.k = 1.0 - _turn_left / _turn_all
+		_bar.queue_redraw()
 	if _turn_left < 0.0:
 		m._close_modal()
 
@@ -219,9 +222,8 @@ func _input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and _turn_left >= 0.0 and _turns():
 		_turn_left = -1.0
-		var b: Control = m.modal_body.get_node_or_null(BAR)
-		if b != null:
-			b.modulate.a = 0.0
+		if is_instance_valid(_bar):
+			_bar.modulate.a = 0.0
 
 
 static func _chars(n: Node) -> int:

@@ -8,7 +8,7 @@ const MARK := {"study": "书", "body": "跑", "people": "人", "you": "伴", "ea
 ## 卡上那几个箭头的叫法（focus.yaml 的 up / down）
 const MARK_NAME := {"mind": "心智", "body": "体魄", "charm": "魅力", "luck": "新鲜事", "mood": "心情", "energy": "精力", "money": "钱", "close": "亲近", "skill": "本事", "kid": "孩子"}
 ## 自己翻页等多久（秒）：收工页看一眼就够；结果卡按字数，看得慢的人碰一下就停住
-const DAY_SECS := 5.0
+const DAY_SECS := 6.0
 const RESULT_SECS := 3.5
 const CHAR_SECS := 0.09
 const RESULT_MAX := 14.0

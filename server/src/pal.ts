@@ -552,7 +552,10 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
     if (near.length) return go(palNearest(fresh(near), far)!, "grow");
   }
   if (!near.length) return go(palPick(palClose(free, far)), "variety");
-  var top = palClose(near, far).sort(function (x, y) { return gain(y) - gain(x); });
+  // 今天做过的先放一放：同样长进的、跟前没有就走远点儿，不在一张桌子前坐一天。差太多的（不到最好那件的四成）不为了新鲜去做
+  var best = near.reduce(function (m, x) { return Math.max(m, gain(x)); }, 0);
+  var other = near.filter(function (x) { return done.indexOf(x.act.id) < 0 && gain(x) >= best * 0.4; });
+  var top = palClose(other.length ? other : near, far).sort(function (x, y) { return gain(y) - gain(x); });
   // 多半做最长进的那几件里近的，隔三差五换一件：天天坐在同一张桌子前，看的人先闷了
   return go(Math.random() < 0.7 ? palNearest(fresh(top.slice(0, 4)), far)! : palPick(fresh(top)), "focus");
 }

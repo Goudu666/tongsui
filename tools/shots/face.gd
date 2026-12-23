@@ -508,7 +508,10 @@ func _focus() -> void:
 	v.auto = true
 	ui.on_world(main.last_world)
 	main._on_log_entries({"entries": [{"kind": "day", "label": "9 岁 · 立夏", "age": 9, "turn": 24, "text": "这一天过去了。", "gains": {"qing": {"mind": 0.4, "body": 0.1}, "mei": {"charm": 0.3}}, "money": {"qing": 1.2, "mei": 0},
-		"spent": {"qing": [{"f": 480, "t": 930, "l": "上学"}, {"f": 960, "t": 1080, "l": "写作业"}], "mei": [{"f": 480, "t": 930, "l": "上学"}]}}]})
+		"spent": {"qing": [{"f": 480, "t": 930, "l": "上学"}, {"f": 960, "t": 1080, "l": "写作业"}], "mei": [{"f": 480, "t": 930, "l": "上学"}]},
+		"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "unit": "分", "have0": 62, "have": 65, "need": 74, "ok": false, "pace": 3, "crossed": []}}}]})
+	main.modal_body.add_child(Label.new())
+	main.modal_body.get_child(-1).custom_minimum_size.y = 420  # 撑长：看按钮钉在底下的时候那条线跟不跟
 	await _wait(2.4)
 	await _snap("focus_day")
 	main._close_modal()

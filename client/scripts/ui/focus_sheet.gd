@@ -85,6 +85,7 @@ class Ticket extends BaseButton:
 
 class Bar extends Control:
 	var k := 0.0
+	var lift := 0.0  ## 画高多少：和钉在底下的按钮叠在一个格子里时，抬到按钮上头
 	var color := P.QING
 
 	func _init(c: Color) -> void:
@@ -94,5 +95,5 @@ class Bar extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, 2, size.x, 4), P.HAIR)
-		draw_rect(Rect2(0, 1, size.x * clampf(k, 0.0, 1.0), 6), color)
+		draw_rect(Rect2(0, 2 - lift, size.x, 4), P.HAIR)
+		draw_rect(Rect2(0, 1 - lift, size.x * clampf(k, 0.0, 1.0), 6), color)

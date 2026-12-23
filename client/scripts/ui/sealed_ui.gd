@@ -99,8 +99,17 @@ func _their_name() -> String:
 func on_snapshot(p_life: Dictionary) -> void:
 	var list: Variant = p_life.get("sealed")
 	on_state({"list": list if list is Array else [], "pen": []})
+	unsent()  # 封到一半断的线，又没封上：字还在，再按一下就是
 	if mode == "write" or mode == "read":
 		_hold(true)  # 断线回来，纸还摊在眼前
+
+
+## 发出去了没收下（断线、服务器说不行）：把笔还给他
+func unsent() -> void:
+	if mode == "write" and _sent:
+		_sent = false
+		_mine.caret = true
+		_go.disabled = _mine.text.strip_edges() == ""
 
 
 func on_state(data: Dictionary) -> void:

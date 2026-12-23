@@ -1050,6 +1050,7 @@ func _make_net() -> void:
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
 		net.sealed_state.connect(sealed.on_state)
+		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
 		net.emote_received.connect(gestures.receive)
 

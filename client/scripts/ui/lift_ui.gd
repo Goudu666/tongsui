@@ -161,12 +161,14 @@ func _process(delta: float) -> void:
 		_drop_here()
 
 
-## 贴在主线小签、拉钩小签的右边；右边没地方了就另起一行
+## 贴在主线小签和拉钩、习惯、心思那排小签的右边；右边没地方了就另起一行
 func _fit() -> void:
 	var hud: Hud = m.hud
-	var hook: Control = m.promises.tag
 	var base: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	var last := hook.get_rect() if hook.visible else base
+	var last := base
+	for t: Control in [m.promises.tag, m.habits.tag, m.focus.tag]:
+		if t.visible:
+			last = t.get_rect()
 	var w := Hud.TAG_H + P.font().get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
 	tag.size = Vector2(w, Hud.TAG_H)
 	var x := last.end.x + GAP

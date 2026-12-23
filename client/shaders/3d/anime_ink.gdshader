@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
 // 眼线、睫毛、眉：一人一张笔触图，三个通道各管一样（pick 选），只画了半边，另一半镜像着用。边按屏幕像素收紧，凑近了也是利落的一笔。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform sampler2D ink_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pick = vec3(1.0, 0.0, 0.0);
@@ -24,7 +25,8 @@ void fragment() {
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		key = skin_lamp(key) * ATTENUATION;
 	}

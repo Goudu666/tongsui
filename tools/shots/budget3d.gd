@@ -25,6 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Stage3D.Cine.steady = true
 	Stage3D.set_mode("on", false)
 	change_scene_to_file("res://scenes/main.tscn")
 	for i in 3:

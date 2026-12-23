@@ -1,0 +1,140 @@
+extends RefCounted
+## 成片的调色（post3d.gdshader）：一天里每个时段一套数，中间线性过渡。游戏里（stage3d）和标题页（title3d）共用。
+##
+## 写法照电影调色那一套（docs/STAGE3D.md「调色」）：
+##   冷暖对着来（split toning）：暗处往影色偏、亮处往光色偏，早晚偏得多，正午偏得少；
+##   透光（bloom）：灯、窗、晚霞漫一圈；白天只留一点，傍晚和夜里才放开；
+##   一头来的光（light wash）：太阳那一角染上一层。人就在光里头了，不是光照在一张画上。
+
+const GLOW := preload("res://shaders/3d/glow_far.gdshader")
+
+## [几点, 透光, 透光的颜色, 染色, 染多浓, 暗处偏, 亮处偏, 反差, 浓淡, 亮度, 四角]
+const DAY := [
+	[360.0, 0.55, "#ffd9b0", "#ffb98c", 0.34, "#7a7a9e", "#8c8074", 0.16, 1.06, 1.05, 0.22],
+	[470.0, 0.42, "#fff0cf", "#ffe0a6", 0.32, "#7a7e98", "#88827a", 0.18, 1.08, 1.10, 0.18],
+	[660.0, 0.30, "#ffffff", "#fff6df", 0.20, "#7c8092", "#84827c", 0.18, 1.12, 1.14, 0.14],
+	[840.0, 0.32, "#fff4da", "#fff0c8", 0.22, "#7c7e94", "#868178", 0.18, 1.10, 1.12, 0.16],
+	[990.0, 0.50, "#ffdb9c", "#ffc27a", 0.34, "#7a7898", "#8e826f", 0.18, 1.06, 1.12, 0.20],
+	[1090.0, 0.72, "#ffbf80", "#ff9a5c", 0.46, "#78729c", "#92806c", 0.20, 1.04, 1.12, 0.22],
+	[1150.0, 0.80, "#ffb48c", "#e8688a", 0.34, "#746f9c", "#8c7c74", 0.20, 1.04, 1.12, 0.24],
+]
+const NIGHT := [0.0, 0.95, "#ffc98a", "#5a64b8", 0.16, "#747a9e", "#8a7f70", 0.22, 1.10, 1.12, 0.28]
+const RAIN := [0.0, 0.55, "#d8e4f0", "#a9bccb", 0.14, "#747e92", "#7c8086", 0.12, 0.96, 1.06, 0.22]
+
+
+## 主次光比（key ratio）：太阳照到的那面比背光那面亮几倍（按线性亮度算）。[白天, 傍晚]
+## 屋子大小、窗户多少、日子好坏先在光里分出来：窗大的亮堂，窗小的屋里一道亮、其余沉下去
+const RATIO := {
+	"newhome": [3.0, 5.0], "villa": [3.0, 5.0], "hotel": [3.2, 5.5], "store": [3.0, 4.5], "library": [3.4, 6.0],
+	"building": [3.8, 6.0], "compound": [3.8, 6.0], "rental": [4.2, 6.5],
+	"yard": [4.8, 7.0], "tongzi": [4.8, 7.0], "nook": [4.8, 7.0],
+	"hospital": [2.7, 5.5], "primary": [3.8, 6.0], "middle": [3.8, 6.0],
+}
+const RATIO_OUT := [4.2, 6.5]   ## 没写的：外头的街、早市、公园……
+## 看得见天的地方：傍晚太阳落到人身后，人是暗的、边上一圈亮（逆光）
+const OPEN := ["river", "seaside", "park", "village"]
+
+
+## 傍晚走到几成：下午三点四十起，六点十分到头
+static func dusk(minute: float) -> float:
+	return smoothstep(940.0, 1090.0, minute)
+
+
+## 照光比把影色调亮或压暗：颜色还是那个颜色。阴天没有主次，夜里归夜里的那一套
+static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0) -> Color:
+	var r: Array = RATIO.get(id, RATIO_OUT)
+	var ratio := lerpf(lerpf(float(r[0]), float(r[1]), dusk(minute)), 1.8, wet)
+	if forced > 0.0:
+		ratio = forced
+	var want := key.get_luminance() / pow(ratio, 1.0 / 2.2)
+	var lum := maxf(shade.get_luminance(), 0.01)
+	var out := shade.lightened((want - lum) / (1.0 - lum)) if want > lum else shade.darkened(1.0 - want / lum)
+	return out.lerp(shade, night)
+
+
+## 太阳光往哪儿走。早上从左边来、傍晚从右边来，中午抬高；一头一尾压低，贴着墙扫过去，影子拖成一大块斜的
+static func sun_dir(id: String, minute: float, inside: bool, school: bool) -> Vector3:
+	var d := dusk(minute)
+	var early := 1.0 - smoothstep(400.0, 560.0, minute)
+	if inside:   # 光得从（看不见的）前墙窗户进来，落得到后墙：只换左右和高低
+		return Vector3(0.56, -0.15, -0.62).slerp(Vector3(-0.60, -0.11, -0.56), _over(minute)).normalized()
+	if school:   # 操场上影子拖长一点，教室里照得到课桌和黑板
+		return Vector3(0.60, -0.20, -0.62).slerp(Vector3(-0.66, -0.16, -0.54), _over(minute)).normalized()
+	var noon := Vector3(0.62, -0.80, -0.62) if id != "market" else Vector3(0.58, -0.25, -0.62)
+	var from := noon.lerp(Vector3(0.90, -0.30, -0.34), early)
+	if d <= 0.0:
+		return from.normalized()
+	var to := Vector3(-0.25, -0.30, 0.92) if id in OPEN else Vector3(-0.90, -0.28, -0.36)
+	return from.normalized().slerp(to.normalized(), d).normalized()
+
+
+## 屋里的窗光下午换到另一边：三点到五点之间转过去
+static func _over(minute: float) -> float:
+	return smoothstep(900.0, 1020.0, minute)
+
+
+## 轮廓光（rim）：从人身后、太阳那一侧来，只照人。[往哪儿照, 颜色, 多亮]
+static func rim(sun: Vector3, key: Color, minute: float, night: float, wet: float) -> Array:
+	var dir := Vector3(signf(sun.x) * 0.66, -0.42, 0.62).normalized()
+	var col := key.lerp(Color("#ffc98a"), 0.35 * dusk(minute)).lerp(Color("#93a8f0"), night)
+	return [dir, col, lerpf(lerpf(0.55, 1.05, dusk(minute)) * (1.0 - 0.6 * wet), 0.75, night)]
+
+
+static func at(minute: float, night: float, wet: float) -> Array:
+	var i := 0
+	while i < DAY.size() - 2 and minute > float(DAY[i + 1][0]):
+		i += 1
+	var u := clampf((minute - float(DAY[i][0])) / (float(DAY[i + 1][0]) - float(DAY[i][0])), 0.0, 1.0)
+	return _mix(_mix(_mix(DAY[i], DAY[i + 1], u), RAIN, wet * (1.0 - night)), NIGHT, night)
+
+
+static func _mix(a: Array, b: Array, u: float) -> Array:
+	var out: Array = []
+	for k in a.size():
+		if k in [2, 3, 5, 6]:
+			out.append(_col(a[k]).lerp(_col(b[k]), u))
+		else:
+			out.append(lerpf(float(a[k]), float(b[k]), u))
+	return out
+
+
+static func _col(v: Variant) -> Color:
+	return v if v is Color else Color(str(v))
+
+
+## inside：大半是屋里。光从窗户来，不从屏幕那一角整片染
+static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false) -> void:
+	var g := at(minute, night, wet)
+	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0))
+	post.set_shader_parameter("glow_col", g[2])
+	post.set_shader_parameter("wash_col", g[3])
+	post.set_shader_parameter("wash", float(g[4]) * (0.55 if inside else 1.0))
+	post.set_shader_parameter("cool", g[5])
+	post.set_shader_parameter("warm", g[6])
+	post.set_shader_parameter("punch", g[7])
+	post.set_shader_parameter("vivid", g[8])
+	post.set_shader_parameter("gain", g[9])
+	post.set_shader_parameter("corner_soft", g[10])
+
+
+## 透光用的小图：挂在 soft（四分之一糊图）外头，子视口先画，这一帧就用得上。返回新的外层视口，调用的人把它加进树里
+static func glow_view(soft: SubViewport) -> SubViewport:
+	var v := SubViewport.new()
+	v.disable_3d = true
+	v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	v.add_child(soft)
+	var r := TextureRect.new()
+	r.texture = soft.get_texture()
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := ShaderMaterial.new()
+	m.shader = GLOW
+	m.set_shader_parameter("src", soft.get_texture())
+	r.material = m
+	v.add_child(r)
+	return v
+
+
+static func size_glow(v: SubViewport, full: Vector2i) -> void:
+	v.size = Vector2i(maxi(4, full.x / 16), maxi(4, full.y / 16))
+	((v.get_child(1) as TextureRect).material as ShaderMaterial).set_shader_parameter("px", Vector2(1.0 / v.size.x, 1.0 / v.size.y))

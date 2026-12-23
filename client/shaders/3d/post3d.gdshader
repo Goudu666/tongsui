@@ -1,10 +1,14 @@
 shader_type canvas_item;
-// 实时 3D 的成片：只做三件事——人身后老远的地方稍稍虚一点、四角压一点墨、纸的一丝颗粒。
-// 不调色、不发光：颜色是场景里写进去的那几个，纸要是纸，墨要是墨（docs/ART_DIRECTION.md 第 5 节）。
-// sharp 原画，soft 四分之一大小糊过的那张；focus_y 人站的那条线在屏幕上的高度（0 顶 1 底）
+// 实时 3D 的成片。料子的颜色在场景里写死，这里管的是「一眼看过去什么感觉」（docs/ART_DIRECTION.md 第 5 节、docs/STAGE3D.md「调色」）：
+//   透光：灯、窗、晚霞往外漫一圈（glow，十六分之一的糊图）；
+//   一头来的光：太阳那一角整片染上一层（wash）；
+//   冷暖：暗处往影色偏、亮处往光色偏，中间调拉一点反差（cool / warm / punch / vivid）；
+//   四角收一点（corner_soft），眼睛留在中间。
+// 每个时段一套数，在 look3d.gd。sharp 原画，soft 四分之一糊图；focus_y 人站的那条线在屏幕上的高度（0 顶 1 底）
 #include "../3d/ink.gdshaderinc"
 uniform sampler2D sharp : filter_linear;
 uniform sampler2D soft : filter_linear;
+uniform sampler2D far_glow : filter_linear, hint_default_black;
 uniform vec2 soft_px = vec2(0.0021, 0.0037);
 uniform float focus_y = 0.6;
 uniform float focus_band = 0.34;   // 清楚的那条有多宽（半宽）
@@ -14,6 +18,18 @@ uniform float halo = 0.0;          // 夜里灯边上的一圈光
 uniform float grain = 0.010;
 uniform float fade = 0.0;          // 换图时压黑一下
 uniform float dot_px = 5.0;
+uniform float glow = 0.0;          // 透光多强
+uniform vec3 glow_col : source_color = vec3(1.0, 0.88, 0.72);
+uniform vec3 wash_col : source_color = vec3(1.0, 0.7, 0.4);
+uniform float wash = 0.0;          // 太阳那一角染多浓
+uniform vec2 wash_at = vec2(0.1, 0.05);
+uniform float wash_r = 1.1;        // 染多大一片（屏高的几倍）
+uniform vec3 cool : source_color = vec3(0.5);   // 暗处往哪偏（0.5 不偏）
+uniform vec3 warm : source_color = vec3(0.5);   // 亮处往哪偏
+uniform float punch = 0.0;         // 反差
+uniform float vivid = 1.0;         // 颜色多浓
+uniform float gain = 1.0;          // 整体亮多少
+uniform float corner_soft = 0.0;   // 四角暗多少
 
 float hash_fast(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -31,7 +47,20 @@ void fragment() {
 		vec3 hi = max(b - vec3(0.62), vec3(0.0));
 		c = max(c, c + hi * halo * vec3(1.0, 0.78, 0.42));
 	}
+	float wide = soft_px.y / soft_px.x;   // 屏幕宽是高的几倍
+	c *= gain;
+	// 透光、染色都用「滤色」叠：亮的地方不冲成死白
+	vec3 add = texture(far_glow, uv).rgb * glow * glow_col;
+	float near = clamp(1.0 - length((uv - wash_at) * vec2(wide, 1.0)) / wash_r, 0.0, 1.0);
+	add += wash_col * (near * near * wash);
+	c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - clamp(add, 0.0, 1.0));
+	float l = dot(c, vec3(0.30, 0.56, 0.14));
+	c = mix(vec3(l), c, vivid);
+	c += (cool - 0.5) * (1.0 - smoothstep(0.0, 0.55, l)) + (warm - 0.5) * smoothstep(0.35, 0.95, l);
+	c = clamp(c, 0.0, 1.0);
+	c = mix(c, c * c * (3.0 - 2.0 * c), punch);
 	vec2 v = abs(uv - 0.5) * 2.0;
+	c *= 1.0 - corner_soft * smoothstep(0.55, 1.75, dot(v, v));
 	float t = smoothstep(1.28, 1.95, v.x + v.y) * corner;
 	c = mix(c, INK, ink_dots(FRAGCOORD.xy, dot_px * 1.4, t) * 0.9);
 	c += (hash_fast(floor(FRAGCOORD.xy) + 0.5) - 0.5) * grain;

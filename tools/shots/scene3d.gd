@@ -166,6 +166,7 @@ func _settle(st: Node, secs: float) -> void:
 
 
 func _run() -> void:
+	Stage3D.Cine.steady = film == 0   # 录片子的时候才让镜头自己动
 	Stage3D.set_mode("off" if flat else "on", false)  # 出图：软件渲染很慢，别让自动模式退回 2D
 	change_scene_to_file("res://scenes/main.tscn")
 	await _frames(3)

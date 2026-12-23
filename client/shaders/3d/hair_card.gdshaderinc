@@ -3,6 +3,8 @@
 // COLOR = (AO, 顺着发丝 0 根 ~ 1 梢, 第几层, 是头发 1 还是头皮 0)，UV2 = (这一片的号, 离根多远；负数是底子透了几成)，TANGENT = 发丝走向。
 // 高光是 Kajiya-Kay：看的是光和发丝的夹角，不是和面的夹角，所以亮带会横着绕头走、顺着丝断开。
 
+#include "res://shaders/3d/backlight.gdshaderinc"
+
 uniform sampler2D cards : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 base = vec3(0.16, 0.13, 0.13);   // 发色
 uniform vec3 root = vec3(0.09, 0.07, 0.08);   // 发根、压在底下的
@@ -100,7 +102,9 @@ float strand_spec(vec3 T, vec3 H, float power) {
 }
 
 void light() {
-	vec3 lc = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, round_n, VIEW, LIGHT, ATTENUATION, back, 0.7);
+	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	float ndl = dot(NORMAL, LIGHT);
 	float att = ATTENUATION;
 	if (!LIGHT_IS_DIRECTIONAL) {

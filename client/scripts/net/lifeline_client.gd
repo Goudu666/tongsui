@@ -31,6 +31,7 @@ signal event_started(data: Dictionary)
 signal log_entries(data: Dictionary)
 signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
+signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
@@ -785,6 +786,11 @@ func hold_line(on: bool) -> void:
 	_send(Op.SEALED, {"hold": on})
 
 
+## 投胎推门：我按着、松手了（快照的 home.gate 为真才发）
+func send_gate(on: bool) -> void:
+	_send(Op.GATE, {"on": on})
+
+
 ## 过了一道坎，挑一个习惯（服务器 habit.ts）。摆着（WORLD 的 habits.offer）的时候才发
 func send_habit(habit_id: String) -> void:
 	_send(Op.HABIT, {"id": habit_id})
@@ -904,6 +910,8 @@ func _on_message(op: int, text: String) -> void:
 		again_state.emit(data)
 	elif op == Op.EMOTE:
 		emote_received.emit(data)
+	elif op == Op.GATE:
+		gate_pushed.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
 	elif op == Op.SEALED:

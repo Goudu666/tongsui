@@ -597,6 +597,7 @@ function worldExit(s: LifeState, c: Content, role: Role, exitId: string): string
   if (w.playing) return "这一段正在过";
   if (w.event && w.event.roles.indexOf(role) >= 0) return "先做完眼前的选择";
   if (!worldIdle(a)) return a.asleep ? "已经睡下了" : "这一段已经定了";
+  if (liftIs(exitId)) return liftGo(s, c, role, exitId); // 叫车、抄近路（lift.ts）
   var ex: Exit;
   try { ex = lifeFind(c.map.exits, exitId); } catch (e) { return "没有这个出口"; }
   if (Math.abs(ex.at[0] - a.x) > SPOT_RADIUS || Math.abs(ex.at[1] - a.y) > 1) return "走近一点";

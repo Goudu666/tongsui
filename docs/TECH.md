@@ -80,6 +80,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
@@ -129,7 +130,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |
 | 22 PASS | c→s | `{}` 这一段就这么过（不做正经事） |
 | 23 CANCEL | c→s | `{}` 改主意：撤回这一段定下的事（「就这么过」、行动、睡觉；前几段就开始的上学上班撤不了），进门的钱退回来 |
-| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置 |
+| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置。`car:<图>`、`lane:<图>`、`lift` 是叫车、抄近路、上 TA 那一趟（`lift.ts`，docs/BIRTH.md 第十节），不查距离，只在 `WORLD` 带着 `lift` 这一栏时才发 |
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
@@ -138,6 +139,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
 | 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
+| 41 GATE | 双向 | 投胎推门。上行 `{on}`（按着门 / 松手），下行 `{role,on}` 只转给另一个人；只在投胎那一段收，不进存档，不改家境。`rolls[role].home.gate` 为真安装包才发，没有抬协议 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。

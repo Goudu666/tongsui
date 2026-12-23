@@ -30,7 +30,7 @@ spots:
   - { id: veg_stall, at: 900, area: veg_row, actions: [ duty, stall_sell ] }
   - { id: market_walk, at: 1300, area: veg_row, actions: [ market_walk, buy_veg ] }
   - { id: haul_dock, at: 1900, area: wholesale, actions: [ haul_crate ] }
-  - { id: scrap_scale, at: 2700, area: scrap, actions: [ scrap_sell ] }
+  - { id: scrap_scale, at: 2700, area: scrap, actions: [ scrap_sell, pr_scrap ] }
 
 npcs:
   - id: soy_seller
@@ -38,6 +38,10 @@ npcs:
     at: 260
     slots: [ morning, am ]
     lines:
+      rich:
+        - 给您单盛一碗，用新碗。
+      poor:
+        - 锅底还有一勺，倒给你，不算钱。
       childhood:
         - 碗烫，两只手端。
         - 喝完了把碗搁这儿，别拿走。

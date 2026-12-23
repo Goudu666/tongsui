@@ -85,9 +85,10 @@ var OP = {
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
   DUO: 39, // 双人戏（duo.ts）。c→s { hi: true } 台子摆好了，回一整份；其余一场一个样（传纸条：{ pick } | { ink, n } | { up } | { guess } | { tell }）。s→c { full } 换幕时的整份 | { over, keep } 演完了 | 对方的每一下。没有抬协议：事件里带着 duo 的服务器才认，说过 hi 的安装包才收
+  GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.SEALED, OP.FOCUS, OP.DUO];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE];
 
 interface LifelineRecord {
   id: string;

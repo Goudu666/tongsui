@@ -16,7 +16,7 @@ exits:
 
 spots:
   - { id: hotel_steps, at: 820, area: hotel_door, actions: [ wedding_watch, chat ] }
-  - { id: hotel_table_a, at: 1240, area: hotel_hall, actions: [ feast ] }
+  - { id: hotel_table_a, at: 1240, area: hotel_hall, actions: [ feast, vl_treat ] }
   - { id: hotel_table_b, at: 2140, area: hotel_hall, actions: [ feast, chat ] }
   - { id: hotel_sink, at: 3140, area: hotel_kitchen, actions: [ dish_wash ] }
   - { id: hotel_corner, at: 3415, area: hotel_kitchen, actions: [ staff_meal, chat ] }
@@ -27,6 +27,11 @@ npcs:
     at: 560
     slots: [ am, pm, evening ]
     lines:
+      rich:
+        - 您来了，里边请。车我给您看着。
+        - 还是靠窗那桌？早给您擦好了。
+      poor:
+        - 里头暖和，进来站会儿，大堂不要钱。
       childhood:
         - 喜糖一人两块，拿着，别挤。
       teen:

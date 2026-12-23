@@ -467,6 +467,9 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
       // 走之前路上发出去的 MOVE 还会陆续到：那是上一张图里的横坐标，不能拿来挪这边的人
       var xs = Number(body.seq) || 0;
       if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;
+      // 一个人过：叫了车、抄了近路，电脑陪着的那个跟着一块儿去
+      var ride = state.record.solo;
+      if (ride && ride !== role && liftIs(String(body.exit)) && body.exit !== "lift") worldExit(life, CONTENT, ride, "lift");
     }
   } else if (op === OP.ECHO) {
     var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
@@ -474,6 +477,9 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (echo.entry) broadcastLog(dispatcher, state, [echo.entry]);
   } else if (op === OP.EMOTE) {
     emoteSend(dispatcher, state, role, body.kind, sender);
+  } else if (op === OP.GATE) {
+    var mate = state.presences[lifeOther(role)];
+    if (life.phase === "roll" && mate) send(dispatcher, OP.GATE, { role: role, on: body.on === true }, [mate]);
   } else if (op === OP.PROMISE) {
     if (life.phase !== "life") { sendError(dispatcher, sender, "这会儿没有钩可拉"); return; }
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);

@@ -121,6 +121,12 @@ func _run() -> void:
 	ui._shut()
 	check(ui._edit == null and ui._mine == null and not ui.tag.visible, "封完手上不留字，也没有签了")
 	check(ui._card("box", "mei", 1).get("text") == null, "TA 那张只知道封着")
+	_state([_card("qing", "sealed"), _card("mei", "open", {"can": true})], ["mei"])
+	check(ui.tag.visible and ui._tag_text({}) == "阿蘅在写字，等一下", "我写完了 TA 还在写：说一声日子为什么停着")
+	ui.open()
+	check(ui.mode == "", "那枚签点了不出纸")
+	_state([_card("qing", "sealed"), _card("mei", "sealed")])
+	check(not ui.tag.visible, "TA 也封上了，签收起来")
 
 	# ---- 拆 ----
 	_state([_card("qing", "dug", {"wrote": 8}), _card("mei", "dug", {"wrote": 8})])

@@ -201,6 +201,7 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
   assert.deepEqual(last(Q).pen, ["mei"], "对门看得见 TA 正写着");
   const runs = () => G("roomRuns")(r.state, r.life());
   assert.equal(runs(), false);
+  assert.equal(G("worldView")(r.state).still, false, "人在写字，不是不在");
   const SECRET_Q = "密语甲甲甲", SECRET_M = "密语乙乙乙";
   r.loop([r.msg(Q, OP.SEALED, { k: "box", text: SECRET_Q }), r.msg(M, OP.SEALED, { k: "box", text: SECRET_M })]);
   r.loop([r.msg(M, OP.SEALED, { hold: false })]);

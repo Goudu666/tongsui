@@ -157,14 +157,14 @@ func _process(delta: float) -> void:
 	if mode != "":
 		_animate(delta)
 		return
-	var todo := _todo()
-	if todo.is_empty():
-		return
 	if tag.visible:
 		_place()
 		if _pulse > 0.0:
 			_pulse = maxf(0.0, _pulse - delta)
 			tag.queue_redraw()
+	var todo := _todo()
+	if todo.is_empty():
+		return
 	if _snoozed.has(_key(todo)) or not _clear():
 		_wait = LEAD
 		return
@@ -186,16 +186,26 @@ func _clear() -> bool:
 
 func _refresh_tag() -> void:
 	var todo := _todo()
-	tag.visible = not todo.is_empty()
+	tag.visible = not todo.is_empty() or _they_hold()
 	if tag.visible:
 		tag.accessibility_name = _tag_text(todo)
 		_place()
 		tag.queue_redraw()
 	if is_instance_valid(_end_button):
-		_end_button.visible = tag.visible
+		_end_button.visible = not todo.is_empty()
+
+
+## TA 正对着纸，我这边没事了：日子停着，得说一声为什么
+func _they_hold() -> bool:
+	return pens.has(_other()) and str(m.life.get("phase", "")) == "life"
 
 
 func _tag_text(todo: Dictionary) -> String:
+	if todo.is_empty():
+		for c in cards:
+			if str(c.get("st", "")) == "dug" and str(c.get("from", "")) == str(m.my_role):
+				return "%s在拆你写的那张" % _their_name()
+		return "%s在写字，等一下" % _their_name()
 	return "%s写的，还没拆" % _their_name() if str(todo.get("st", "")) == "dug" else str(WORDS[str(todo.get("k", "box"))].tag)
 
 
@@ -216,7 +226,7 @@ func _draw_tag() -> void:
 	tag.draw_set_transform(Vector2(0, -6.0 * absf(sin(_pulse * TAU * 1.5)) if _pulse > 0.0 else 0.0))
 	Kit.draw_sheet(tag, Rect2(Vector2.ZERO, tag.size), Color(0, 0, 0, 0), 4.0, P.PAPER_HI if not tag.is_hovered() else Color.WHITE, 2.0)
 	var h := Hud.TAG_H
-	var c := P.role_color(str(_todo().get("from", "qing")))
+	var c := P.role_color(str(_todo().get("from", _other())))
 	var r := Rect2(9, 11, h - 14, h - 22)
 	tag.draw_rect(r, Color(c, 0.18))
 	tag.draw_rect(r, c, false, 2.2)

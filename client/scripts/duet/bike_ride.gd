@@ -62,6 +62,13 @@ func _build_set() -> void:
 	set3d._begin()
 	set3d.prop("bicycle", Vector3.ZERO, 0.0, S)
 	set3d._commit(_bike)
+	var lamp := OmniLight3D.new()   # 桥灯只点到画边上那几盏，再往前是黑的：跟着车走的一盏
+	lamp.light_color = Color("#FFD2A0")
+	lamp.omni_range = 7.0
+	lamp.omni_attenuation = 0.8
+	lamp.light_energy = 1.3
+	lamp.position = Vector3(1.0, 3.0, 0.9)
+	_rig.add_child(lamp)
 	for x: float in [-0.52, 0.52]:
 		_wheels.append(_spokes(Vector3(x, 0.34, 0.0) * S))
 	for n: String in ["me", "ta"]:
@@ -255,8 +262,8 @@ func _place_camera(_u: float) -> void:
 		look = at + Vector3(-0.15, 0.12, 0.0)
 		bank = -SLOPE
 	elif phase == "swap":
-		from = at + Vector3(0.4, 0.45, 5.0)
-		look = at + Vector3(-0.1, 0.1, 0.0)
+		from = at + Vector3(0.4, 0.6, 5.4)
+		look = at + Vector3(-0.1, 0.42, 0.0)
 	else:
 		# 车前头，低一点：两张脸、后头一溜桥灯
 		var fast := clampf(speed / 3.4, 0.0, 1.0)

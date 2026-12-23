@@ -113,7 +113,8 @@ float strand_spec(vec3 T, vec3 H, float power) {
 
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
-	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, round_n, VIEW, LIGHT, ATTENUATION, back, 0.7);
+	// 逆光的亮边：一窄条，跟着一束束的鼓断开。照整颗球算、又宽，黑头发会亮出一大块，像染了一片黄
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.05) * mix(0.55, 0.9, hair_k.z);
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	float ndl = dot(NORMAL, LIGHT);
 	float att = ATTENUATION * mix(0.28, 1.0, smoothstep(0.2, 0.4, SPECULAR_AMOUNT)); // 夜里给脸补的那盏（stage3d.gd 的 fill，高光 0.2）头发只吃三成，不然黑头发照成灰的

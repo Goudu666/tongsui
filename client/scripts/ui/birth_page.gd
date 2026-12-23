@@ -6,7 +6,7 @@ extends Control
 ## 推开了镜头冲进去，看这家三眼、退出来看整间、盖章（birth_show.gd）；最后两家并排。
 ##
 ## 家境是服务器定死的，这一屏只是演出来：推多快推多慢都是那一家，没有快停在头等又滑下去的假动作。
-## TA 在线就看得见 TA 真的在推（消息 36）；TA 没动静、或者是电脑，过一会儿替 TA 推。
+## TA 在线就看得见 TA 真的在推（消息 37）；TA 没动静、或者是电脑，过一会儿替 TA 推。
 ## 只读快照 rolls[role].home。每一世只放一回；旧服务器不发 home 就不放。
 
 signal closed
@@ -96,7 +96,7 @@ func settled() -> bool:
 	return phase == "both" and _pt > 0.9
 
 
-## TA 那边按住了、松开了（消息 36）
+## TA 那边按住了、松开了（消息 37）
 func ta_push(on: bool) -> void:
 	_ta_real = _t
 	_held[1] = on

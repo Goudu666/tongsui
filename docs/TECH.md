@@ -81,6 +81,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
+| `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
 | `pal.ts` | 「一个人过」时电脑陪着的对门。走的是和真人一样的消息，不进存档；它是规则文件里唯一用 `Math.random` 的 | 本文 |
@@ -133,6 +134,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
+| 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -319,6 +321,7 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
 | `wishes.yaml` | 心愿：六十岁以后心里搁着的几桩事。每桩写它从这辈子哪件事来（`any` 标记）、去做哪几样事算数（`acts`）、要几回、了了和没了各一句。见 [WISH.md](WISH.md) |
 | `promises.yaml` | 拉钩：每个阶段从几岁起摆几个日子（`stages`）和十二个钩。每个钩写拉钩时说的那句、怎么算兑上（`keep`，只读存档里现成的标记、住处、亲近、搭伴回数）、到几岁看（`due`，`when: by / at`）、兑上和没兑上各一句。见 [PROMISE.md](PROMISE.md) |
+| `sealed.yaml` | 封着的一行字：几岁写、哪件事过完拆、现成的几句、电脑对门写的几句。规则在 `server/src/sealed.ts`，说明见 [SEALED.md](SEALED.md) |
 | `pal.yaml` | 一个人过时对门那个人说的话（八类，`{act}` 换成行动的名字）和约你、过来找你的几个可能。规则在 `server/src/pal.ts`，说明见 `docs/PAL.md` |
 | `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
 | `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |

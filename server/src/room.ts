@@ -110,6 +110,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.moveSeq[role];
     delete state.lastMoveTick[role];
     delete state.leftAt[role];
+    if (state.pen) delete state.pen[role];
     // 影子正替他做事的话，停下来把身体还给他
     if (state.record.life) worldReclaim(state.record.life, role);
     // TA 不在房间里：发一条通知，TA 在大厅也能知道「对门上线了」
@@ -330,6 +331,20 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var hp = habitPick(life, CONTENT, role, String(body.id));
     if (hp.error) sendError(dispatcher, sender, hp.error);
     if (hp.entry) broadcastLog(dispatcher, [hp.entry]);
+  } else if (op === OP.SEALED) {
+    if (body.hold !== undefined) {
+      var pen = state.pen || (state.pen = {});
+      if (body.hold !== true) delete pen[role];
+      else if (pen[role] === undefined && sealedBusy(life, CONTENT, role)) pen[role] = tick;
+    } else if (body.read) {
+      var sr = sealedRead(life, CONTENT, role, body.k, body.n);
+      if (sr.error) sendError(dispatcher, sender, sr.error);
+      if (sr.entry) broadcastLog(dispatcher, [sr.entry]);
+    } else {
+      var sw = sealedWrite(life, CONTENT, role, body.k, body.text);
+      if (sw) sendError(dispatcher, sender, sw);
+      else save(nk, logger, state, tick); // 真人打的字，掉了就没有第二份：当场存
+    }
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;
@@ -375,8 +390,26 @@ function roomHurry(state: LifelineMatch, life: LifeState, pal: Role): boolean {
   return life.persons[pal].alive && !you.alive && lifeAgeAt(life.turn) - (you.diedAtAge || 0) >= GONE_WATCH_YEARS;
 }
 
-/** 这一跳日子走不走（wait.ts 的 waitRuns） */
+/** 对着一张纸最多停这么久（秒）：写完、合上就接着走；手机放桌上了也不能一直停着 */
+var SEALED_HOLD = 120;
+/** 正对着纸的人。不在场、过了时候的不算 */
+function roomPens(state: LifelineMatch): Role[] {
+  return ROLES.filter(function (r) { return !!state.presences[r] && !!state.pen && state.pen[r] !== undefined && state.tick - state.pen[r]! < SEALED_HOLD * TICK_RATE; });
+}
+
+/** 几张纸到哪一步了：变了就告诉两边。封着的字不在里头（sealedView） */
+function sealedPush(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
+  var life = state.record.life!;
+  var list = life.sealed && life.sealed.length ? sealedView(life, CONTENT) : null;
+  var now = list ? JSON.stringify({ list: list, pen: roomPens(state) }) : "";
+  if (now === (state.sealedSent || "")) return;
+  state.sealedSent = now;
+  send(d, OP.SEALED, { list: list || [], pen: roomPens(state) });
+}
+
+/** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他） */
 function roomRuns(state: LifelineMatch, life: LifeState): boolean {
+  if (roomPens(state).length) return false;
   var here = online(state);
   var gone = 0;
   if ((here.qing || here.mei) && life.persons) {
@@ -504,6 +537,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     }
     if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) worldDelta.send(dispatcher, state, worldView(state));
   }
+
+  sealedPush(dispatcher, state);
 
   if (tick - state.lastSaveTick >= SAVE_EVERY_SECONDS * TICK_RATE) save(nk, logger, state, tick);
 

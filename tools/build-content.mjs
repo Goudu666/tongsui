@@ -1665,6 +1665,52 @@ const habits = { tiers: habitsRaw.tiers ?? [], years: habitsRaw.years ?? [], cap
   }
 }
 
+// ---------- 封着的一行字（sealed.yaml，规则在 server/src/sealed.ts，说明见 docs/SEALED.md） ----------
+const sealedRaw = load("sealed.yaml") ?? {};
+checkKeys("sealed.yaml", sealedRaw, ["max", "mood", "moodAlone", "close", "past", "pastStay", "pastBoost", "kinds"]);
+const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.moodAlone, close: sealedRaw.close, past: sealedRaw.past ?? [], pastStay: sealedRaw.pastStay ?? [], pastBoost: sealedRaw.pastBoost, kinds: {} };
+{
+  const S = "sealed.yaml";
+  if (!(Number.isInteger(sealed.max) && sealed.max >= 10 && sealed.max <= 20)) errors.push(`${S}.max: 一行最多几个字（10 ~ 20：信纸上画的是两排田字格，一排十个）`);
+  for (const [k, hi] of [["mood", 20], ["moodAlone", 20], ["close", 5]]) if (!(isNum(sealed[k]) && sealed[k] >= 0 && sealed[k] <= hi)) errors.push(`${S}.${k}: 0 ~ ${hi}`);
+  if (!(isNum(sealed.pastBoost) && sealed.pastBoost >= 1 && sealed.pastBoost <= 50)) errors.push(`${S}.pastBoost: 权重乘几（1 ~ 50）`);
+  for (const id of sealed.past) {
+    const ev = events.find((e) => e.id === id);
+    if (!ev || ev.kind !== "mirror") errors.push(`${S}.past: "${id}" 要是一件两个人的事`);
+    else for (const o of sealed.pastStay) if (!ev.options.some((x) => x.id === o)) errors.push(`${S}.pastStay: ${id} 没有选项 "${o}"`);
+  }
+  for (const k of ["box", "note"]) if (!sealedRaw.kinds?.[k]) errors.push(`${S}.kinds: 少了 ${k}（客户端给这两种各画了一张纸）`);
+  for (const [k, r] of Object.entries(sealedRaw.kinds ?? {})) {
+    const at = `${S}.kinds.${k}`;
+    checkKeys(at, r, ["flag", "wrote", "from", "until", "dig", "stay", "memory", "mine", "pal"]);
+    checkKeys(`${at}.dig`, r.dig ?? {}, ["chapter", "beat", "events"]);
+    if (!produced.has(r.flag)) errors.push(`${at}.flag: 没有任何事会打上 "${r.flag}"，这张纸永远摆不出来`);
+    if (!/^p_sl_/.test(r.wrote ?? "")) errors.push(`${at}.wrote: 写了字的人身上的标记，p_sl_ 开头`);
+    produced.add(r.wrote); // 规则打的（sealed.ts 的 sealedWrite），内容里可以读
+    if (!(Number.isInteger(r.from) && Number.isInteger(r.until) && r.from < r.until)) errors.push(`${at}: from、until 是岁数，from 在前`);
+    const dig = story.events.filter((e) => e.chapter === r.dig?.chapter && e.beat === r.dig?.beat).map((e) => e.id);
+    if (!dig.length) errors.push(`${at}.dig: 主线没有第 ${r.dig?.chapter} 章第 ${r.dig?.beat} 件`);
+    for (const p of r.dig?.events ?? []) for (const e of [...story.events, ...events]) if (e.id.startsWith(p) && !dig.includes(e.id)) dig.push(e.id);
+    for (const o of r.stay ?? []) if (!story.events.some((e) => dig.includes(e.id) && e.options.some((x) => x.id === o))) errors.push(`${at}.stay: 拆信的那几件里没有选项 "${o}"`);
+    const line = (w, t) => {
+      if (typeof t !== "string" || !t.trim()) return errors.push(`${w}: 要是一句话`);
+      if ([...t].length > sealed.max) errors.push(`${w}: ${[...t].length} 字，超过 ${sealed.max} 字（${t}）`);
+      if (/[他她]/.test(t)) errors.push(`${w}: 不写他 / 她（${t}）`);
+    };
+    if ((r.mine ?? []).length < 6 || r.mine.length % 3) errors.push(`${at}.mine: 现成的句子至少六句，三句一摆，个数是三的倍数`);
+    (r.mine ?? []).forEach((t, i) => line(`${at}.mine[${i}]`, t));
+    if ((r.pal ?? []).filter((x) => !(x.flags ?? []).length).length < 3) errors.push(`${at}.pal: 不挑人家的至少三句`);
+    const pals = (r.pal ?? []).map((x, i) => {
+      checkKeys(`${at}.pal[${i}]`, x, ["text", "flags"]);
+      line(`${at}.pal[${i}]`, x.text);
+      for (const f of x.flags ?? []) consumed.push([`${at}.pal[${i}]`, f]);
+      return { text: x.text, flags: x.flags ?? [] };
+    });
+    if ([...(r.memory ?? "")].length < 2 || [...r.memory].length > 8) errors.push(`${at}.memory: 2 ~ 8 字`);
+    sealed.kinds[k] = { flag: r.flag, wrote: r.wrote, from: r.from, until: r.until, dig, stay: r.stay ?? [], memory: r.memory, mine: r.mine ?? [], pal: pals };
+  }
+}
+
 // ---------- 传承：留给下一世的痕迹、能解开天赋的事 ----------
 // 规则自己会打的标记，内容里不能发（发了分不清是谁打的）
 for (const f of produced) {
@@ -1962,7 +2008,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, shifts, pal, birth };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

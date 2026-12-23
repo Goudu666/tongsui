@@ -103005,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "48faeb6da55a",
+ "version": "1d2977ce4ce1",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -142354,6 +142354,159 @@ var CONTENT: Content = {
     "thirty": "受过帮衬的人，逢年过节都来坐坐。"
    }
   ]
+ },
+ "sealed": {
+  "max": 20,
+  "mood": 10,
+  "moodAlone": 4,
+  "close": 2,
+  "past": [
+   "l_capsule_found"
+  ],
+  "pastStay": [
+   "bury",
+   "add"
+  ],
+  "pastBoost": 12,
+  "kinds": {
+   "box": {
+    "flag": "p_capsule",
+    "wrote": "p_sl_box",
+    "from": 8,
+    "until": 12,
+    "dig": [
+     "s7_dig_shut",
+     "s7_dig_cold",
+     "s7_dig",
+     "s7_dig_none",
+     "s7_dig_alone",
+     "s7_dig_none_alone"
+    ],
+    "stay": [
+     "rebury",
+     "leave"
+    ],
+    "memory": "盒子里的一行字",
+    "mine": [
+     "你老了也得跟我玩",
+     "弹球是我拿的，不是丢的",
+     "你要是先拆的，就等等我",
+     "等你老了，还坐我旁边",
+     "那天是我先哭的，你别说出去",
+     "你还欠我半块橡皮",
+     "最亮的那张画片，留给你了",
+     "你掉的那颗牙，我替你埋了",
+     "我长大了挣钱，给你买冰棍"
+    ],
+    "pal": [
+     {
+      "text": "我数到一百了，你怎么还没来",
+      "flags": []
+     },
+     {
+      "text": "你一笑，我就忘了写作业",
+      "flags": []
+     },
+     {
+      "text": "跑步那回，我让着你的",
+      "flags": []
+     },
+     {
+      "text": "冰棍我舔过一口才给你的",
+      "flags": []
+     },
+     {
+      "text": "老了你走不动，我背你",
+      "flags": []
+     },
+     {
+      "text": "我妈说人会老，我不信，你信吗",
+      "flags": []
+     },
+     {
+      "text": "下回还埋第三棵，你别找错了",
+      "flags": []
+     },
+     {
+      "text": "我怕你搬走，没敢跟你说",
+      "flags": []
+     },
+     {
+      "text": "我想住你们家那样的，就一天",
+      "flags": [
+       "born_yard"
+      ]
+     },
+     {
+      "text": "我家玩具多，可没人跟我玩",
+      "flags": [
+       "born_villa"
+      ]
+     }
+    ]
+   },
+   "note": {
+    "flag": "p_note",
+    "wrote": "p_sl_note",
+    "from": 12,
+    "until": 18,
+    "dig": [
+     "s7_bench_apart_far",
+     "s7_bench_apart_knock_alone",
+     "s7_bench_shut",
+     "s7_bench_far",
+     "s7_bench_cold",
+     "s7_bench",
+     "s7_bench_note_alone",
+     "s7_bench_knock_alone",
+     "s7_bench_willow_alone",
+     "s7_bench_alone"
+    ],
+    "stay": [],
+    "memory": "纸条最底下那行",
+    "mine": [
+     "你考哪儿，我就考哪儿",
+     "上课我看的不是黑板",
+     "那把伞，我是特意带的",
+     "第三题我是故意写错的",
+     "要是考不上，你还理我吗",
+     "借书是假的",
+     "你换了座位，我脖子疼",
+     "往后你跟别人好，先告诉我",
+     "我怕毕业"
+    ],
+    "pal": [
+     {
+      "text": "答案是抄的，这句不是",
+      "flags": []
+     },
+     {
+      "text": "你手冷那回，我差点握住",
+      "flags": []
+     },
+     {
+      "text": "我数过，你这学期笑了四十一回",
+      "flags": []
+     },
+     {
+      "text": "你走以后，我坐过你那把椅子",
+      "flags": []
+     },
+     {
+      "text": "你要走远，先告诉我，别让我猜",
+      "flags": []
+     },
+     {
+      "text": "我不想光当同学了",
+      "flags": []
+     },
+     {
+      "text": "等老了，我再告诉你一遍",
+      "flags": []
+     }
+    ]
+   }
+  }
  },
  "shifts": {
   "ages": [

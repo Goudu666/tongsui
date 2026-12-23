@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–35` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT`（后两个只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `38` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT`（后两个只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -33,6 +33,7 @@
 | `OP.EMOTE` | **`33`** | 同上（c→s `{kind}` / s→c `{role, kind, map, x, tick}`） | `[CODEX]` | `PR_OPEN` | 需同步写入 `main.ts`（`OP` + `CLIENT_OPS` + `EMOTE_SINCE_PROTOCOL = 11`）与 `protocol.gd`（`EMOTE := 33` + `EMOTE_SINCE := 11`） |
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
+| `OP.SEALED` | **`38`** | 封着的一行字（[`SEALED.md`](../SEALED.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.sealed` 是可选字段；快照里没有这一栏，客户端就不发 38 |
 | `OP` 预留段 | `36–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
@@ -131,6 +132,7 @@
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |
 | `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `DONE` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |
 | `T-GP-11` | 习惯：属性过 60 / 75 / 88 三道坎各挑一个，养十年、三十年长一档 | `[CLAUDE]` | `content/habits.yaml`, `server/src/{habit,world,growth,sim,skill,circle,pull,pal,save,room,room_view}.ts`, `client/scripts/ui/{habit_ui,habit_card,stat_strip,juice}.gd`, `tools/habits.mjs` | `OP.HABIT=35` | `DONE` | 设计见 [`HABIT.md`](../HABIT.md)。`worldEfficiency` / `worldBoost` / `worldPayFee` 的签名多了 `c` |
+| `T-GP-14` | 封着的一行字：八岁埋盒子、十四岁写纸条，两个真人各写一行，老了才拆 | `[CLAUDE]` | `content/sealed.yaml`, `server/src/{sealed,world,save,sim,legacy,main,room,room_view,pal}.ts`, `client/scripts/ui/{sealed_ui,sealed_paper,sealed_desk,life_scroll,ending_pages,after_me}.gd`, `docs/SEALED.md` | 无 | `DONE` | 规则见 [`SEALED.md`](../SEALED.md)；没拆的字不出服务器 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 
 ---

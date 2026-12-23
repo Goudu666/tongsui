@@ -123,6 +123,11 @@ func on_entry(e: Dictionary) -> void:
 				say("%s了了一桩心愿：%s。" % [_their_name(), str(w.get("title", ""))])
 		"era":
 			say(str(e.get("text", "")))
+		"sealed":
+			# 小时候写给 TA 的那张，TA 一个人拆开了
+			var x: Variant = e.get("sealed")
+			if x is Dictionary and str(x.get("from", "")) == str(m.my_role) and str(x.get("text", "")) != "":
+				say("%s拆开了你写的那张：「%s」" % [_their_name(), str(x.text)])
 
 
 func _their_name() -> String:

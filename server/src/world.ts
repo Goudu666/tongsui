@@ -349,7 +349,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
-      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts）；没有钩乘的是 1
+      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
   for (var j = 0; j < ROLES.length; j++) {
@@ -1855,6 +1855,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   w.done.push(pe.eventId);
   w.event = null;
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
+  sealedAfterEvent(s, c, pe); // 埋了盒子、夹了纸条：摆出纸来写；挖出来了：拆（sealed.ts）
   storyAfter(s, c, pe.eventId); // 过完一件主线，同一天后面的段还能接着排下一件
   return entry;
 }

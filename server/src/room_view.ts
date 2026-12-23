@@ -125,14 +125,16 @@ function snapshot(s: LifelineMatch, role: Role) {
   var life = s.record.life!;
   var view: any = {};
   for (var k in life) {
+    // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet") continue;
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed") continue;
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
+  view.sealed = sealedView(life, CONTENT);
   // 出生年代和现在是哪个年代（era.ts）：给人看的名字，不给年份
   var ev0 = eraView(life, CONTENT);
   view.cohort = ev0.cohort;

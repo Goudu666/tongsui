@@ -13,6 +13,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
+const SealedUi := preload("res://scripts/ui/sealed_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
@@ -69,6 +70,7 @@ var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
+var sealed: SealedUi  ## 封着的一行字：小时候写、老了拆（ui/sealed_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
@@ -295,6 +297,8 @@ func _build_layers() -> void:
 	hud.add_child(promises)
 	habits = HabitUi.new(self)
 	hud.add_child(habits)
+	sealed = SealedUi.new(self)
+	hud.add_child(sealed)
 	after = AfterMe.new(self)
 	hud.add_child(after)
 	goal_panel = GoalPanel.new()
@@ -442,6 +446,8 @@ func _build_layers() -> void:
 	pad.add_child(modal_body)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
+
+	ui.add_child(sealed.stage)  # 盖在弹窗上头：写字、拆信的时候整屏就这一张纸
 
 	# 提示条：一张贴歪的小纸条
 	toast = Kit.card(Kit.accent, 26.0, false, 6.0)
@@ -876,7 +882,7 @@ func _process(delta: float) -> void:
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and sealed.mode == ""
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
@@ -1043,6 +1049,7 @@ func _make_net() -> void:
 		net.log_entries.connect(_on_log_entries)
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
+		net.sealed_state.connect(sealed.on_state)
 		net.tandem_beat.connect(tandem.on_beat)
 		net.emote_received.connect(gestures.receive)
 
@@ -1153,10 +1160,12 @@ func _on_snapshot(data: Dictionary) -> void:
 			_refresh_hud()
 			if AfterMe.watching(life, my_role):
 				return
+			sealed.on_snapshot(life)
 			waits.on_snapshot(data)  # 我不在的时候过了什么，先说一遍
 			duet.on_snapshot()  # 影子替我选过的，现在问我
 		"ended":
 			after.reset()
+			sealed.on_snapshot(life)
 			_gone = ""  # 两个人都走了：直接放一生，离世那一页不再单独弹
 			ending.show_ending()
 
@@ -1279,6 +1288,7 @@ func _leave_world() -> void:
 	gestures.reset()
 	promises.reset()
 	habits.reset()
+	sealed.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}

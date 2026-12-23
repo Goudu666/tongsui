@@ -33,6 +33,7 @@ signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
+signal sealed_state(data: Dictionary)  ## 封着的一行字：几张纸各到哪一步、谁正对着纸（拆开了才有字）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
 
 const Config := preload("res://scripts/net/config.gd")
@@ -768,6 +769,21 @@ func send_promise(promise_id := "") -> void:
 	_send(Op.PROMISE, {"id": promise_id if promise_id != "" else null})
 
 
+## 封着的一行字（服务器 sealed.ts）：写上，封死
+func seal_line(kind: String, text: String) -> void:
+	_send(Op.SEALED, {"k": kind, "text": text})
+
+
+## 拆开对方写的那张；n 是哪一世写的
+func read_line(kind: String, n: int) -> void:
+	_send(Op.SEALED, {"k": kind, "n": n, "read": true})
+
+
+## 有张纸摊在眼前（写字、拆信）：日子停着等
+func hold_line(on: bool) -> void:
+	_send(Op.SEALED, {"hold": on})
+
+
 ## 过了一道坎，挑一个习惯（服务器 habit.ts）。摆着（WORLD 的 habits.offer）的时候才发
 func send_habit(habit_id: String) -> void:
 	_send(Op.HABIT, {"id": habit_id})
@@ -879,5 +895,7 @@ func _on_message(op: int, text: String) -> void:
 		emote_received.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
+	elif op == Op.SEALED:
+		sealed_state.emit(data)
 	elif op == Op.ERROR:
 		failed.emit(str(data.get("message", "")))

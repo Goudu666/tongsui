@@ -58,6 +58,8 @@ interface PalState {
   vow?: PalVow;
   /** 习惯（habit.ts）：摆着的是哪道坎的、还琢磨几跳。每回整条换掉 */
   habit?: { k: string; wait: number };
+  /** 封着的一行字（sealed.ts）：眼前是哪张纸、还琢磨几跳。每回整条换掉 */
+  slip?: { k: string; wait: number };
 }
 
 interface PalSay { n: number; k: string; t: string }
@@ -399,6 +401,23 @@ function palHabit(pal: PalState, s: LifeState, c: Content, TICK: number, send: (
   if (best) send(OP.HABIT, { id: best });
 }
 
+/** 写字、拆信之前 TA 琢磨这么久（秒） */
+var PAL_SEALED_LOOK = 7;
+
+/** 封着的一行字（sealed.ts）：摆着纸 TA 也写一句；挖出来了，TA 也拆你写的那张。走完一世以后还会把没拆的拆了 */
+function palSealed(pal: PalState, s: LifeState, c: Content, TICK: number, send: (op: number, body: any) => void): void {
+  var todo: SealedSlip | null = null;
+  var list = sealedList(s);
+  for (var i = 0; i < list.length && !todo; i++) if (sealedMayRead(s, list[i], pal.role) || (list[i].from === pal.role && sealedCan(s, c, list[i]))) todo = list[i];
+  if (!todo) { if (pal.slip) pal.slip = undefined; return; }
+  var key = todo.k + todo.n + todo.st;
+  if (!pal.slip || pal.slip.k !== key) { pal.slip = { k: key, wait: Math.round((PAL_SEALED_LOOK + Math.random() * 5) * TICK) }; return; }
+  if (pal.slip.wait > 0) { pal.slip = { k: key, wait: pal.slip.wait - 1 }; return; }
+  if (todo.st === "dug") send(OP.SEALED, { k: todo.k, n: todo.n, read: true });
+  else send(OP.SEALED, { k: todo.k, text: sealedPalLine(s, c, pal.role, todo.k) });
+  pal.slip = undefined;
+}
+
 function palPick<T>(list: T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -670,6 +689,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   pal.rollAt = -1;
   if (s.phase === "ended") {
     if (pal.hands) return out;
+    palSealed(pal, s, c, TICK, send);
     var other0 = lifeOther(role);
     // 你点了「再来一世」，TA 也点；你收回，TA 的票还在（等你再点）
     if (s.again && s.again[other0] && !s.again[role] && !pal.againSent) { send(OP.AGAIN, { yes: true }); pal.againSent = true; }
@@ -679,6 +699,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   var w = s.world;
   var person = s.persons[role];
   if (!person || !person.alive) return out;
+  if (!pal.hands) palSealed(pal, s, c, TICK, send); // 封着的一行字：写自己那张，拆你那张。下一件事已经摆上来了也不耽误
 
   // 事件：看完字再选；默契事件里，默契越高越可能和你想到一块儿去
   if (w.event) {

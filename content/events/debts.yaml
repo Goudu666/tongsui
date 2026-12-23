@@ -22,7 +22,7 @@
   kind: solo
   arc: compound.2
   stage: young
-  requires: { minAge: 23, maxAge: 27, flags: [ born_compound, p_known ], notFlags: [ fam_cut, left_city, no_job, own_shop, own_stall, p_estranged, p_married, rx_bd_quota, rx_bd_went ], gap: [ 2, 4 ], minClose: 20, ta: { notFlags: [ left_city, no_job, own_shop, own_stall ] }, alone: false }
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ born_compound, p_known ], notFlags: [ fam_cut, left_city, no_job, own_shop, own_stall, p_estranged, p_married, rx_bd_quota, rx_bd_went ], gap: [ 2, 4 ], minClose: 20, ta: { notFlags: [ left_city, no_job, own_shop, own_stall ] }, alone: false }
   title: 头一个
   text: 进修名额就一个，几家单位一块儿考。头一名是 TA，你第三。你爸放下电话：「名单上，你在头一个。」
   options:
@@ -46,7 +46,7 @@
   kind: solo
   arc: compound_ta.2
   stage: young
-  requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, p_estranged ], ta: { flags: [ rx_quota_told ] }, alone: false }
+  requires: { near: true, minAge: 23, maxAge: 29, notFlags: [ left_city, p_estranged ], ta: { flags: [ rx_quota_told ] }, alone: false }
   title: 站在门口的人
   text: TA 站在门口，说去进修的定了，是自己。说完没走。考头一名的是谁，你俩都知道。
   options:
@@ -70,7 +70,7 @@
   kind: solo
   arc: quota_ta.4
   stage: middle
-  requires: { minAge: 36, maxAge: 57, notFlags: [ p_estranged ], ta: { flags: [ rx_quota_back ] }, alone: false }
+  requires: { near: true, minAge: 36, maxAge: 57, notFlags: [ p_estranged ], ta: { flags: [ rx_quota_back ] }, alone: false }
   title: 改回去的名次
   text: 老领导喝多了，拉着你：「那年名单上本来不是你。有个孩子跑来，非让我把名次改回去。」
   options:
@@ -107,7 +107,7 @@
   kind: solo
   arc: paper_ta.2
   stage: middle
-  requires: { minAge: 33, maxAge: 54, notFlags: [ p_estranged ], ta: { flags: [ rx_paper_no ] }, alone: false }
+  requires: { near: true, minAge: 33, maxAge: 54, notFlags: [ p_estranged ], ta: { flags: [ rx_paper_no ] }, alone: false }
   title: 老同学
   text: 老同学聚会，说起那份押题卷：「TA 头一个礼拜就做完了，还给我讲过。」TA 坐在你边上。
   options:
@@ -131,7 +131,7 @@
   kind: solo
   arc: paper.3
   stage: old
-  requires: { minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_paper_knew ] }, alone: false }
+  requires: { near: true, minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_paper_knew ] }, alone: false }
   title: 第八页
   text: 抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。
   options:
@@ -143,7 +143,7 @@
   kind: solo
   arc: paper.3
   stage: old
-  requires: { minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { flags: [ rx_paper_knew ] }, alone: false }
+  requires: { near: true, minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { flags: [ rx_paper_knew ] }, alone: false }
   title: 第八页
   text: 抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。
   options:
@@ -167,7 +167,7 @@
   kind: solo
   stage: middle
   weight: 24
-  requires: { minAge: 36, maxAge: 45, flags: [ p_known ], notFlags: [ p_estranged, p_married, left_city, no_job, laid_off, own_shop, own_stall, job_trade, job_odd ], minClose: 25, ta: { notFlags: [ left_city, rx_sat_missed, rx_sat_carried ] }, alone: false }
+  requires: { near: true, minAge: 36, maxAge: 45, flags: [ p_known ], notFlags: [ p_estranged, p_married, left_city, no_job, laid_off, own_shop, own_stall, job_trade, job_odd ], minClose: 25, ta: { notFlags: [ left_city, rx_sat_missed, rx_sat_carried ] }, alone: false }
   title: 礼拜六上午
   text: 职称答辩改在礼拜六上午，三年就这一回。那天上午，TA 家老太太出殡，你应了去抬。
   options:
@@ -179,7 +179,7 @@
   kind: solo
   arc: saturday.2
   stage: middle
-  requires: { minAge: 39, flags: [ rx_sat_missed, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
+  requires: { near: true, minAge: 39, flags: [ rx_sat_missed, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
   title: 头一个到的
   text: 办完老人的事，你挨家去谢。那天头一个到的是 TA，自己带了副手套。那个礼拜六，TA 没提。
   options:
@@ -191,7 +191,7 @@
   kind: solo
   arc: saturday.2
   stage: middle
-  requires: { minAge: 39, flags: [ rx_sat_carried, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
+  requires: { near: true, minAge: 39, flags: [ rx_sat_carried, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
   title: 右前头
   text: 办完老人的事，你挨家去谢。那天 TA 来了就往右前头一站。最沉的一头，你那年抬的也是那儿。
   options:
@@ -204,7 +204,7 @@
   kind: solo
   stage: middle
   weight: 20
-  requires: { minAge: 42, maxAge: 57, flags: [ p_known ], notFlags: [ parent_gone, p_estranged, p_married, left_city ], ta: { notFlags: [ parent_gone, left_city, rx_num_mine, rx_num_gave, rx_num_wait ] }, alone: false }
+  requires: { near: true, minAge: 42, maxAge: 57, flags: [ p_known ], notFlags: [ parent_gone, p_estranged, p_married, left_city ], ta: { notFlags: [ parent_gone, left_city, rx_num_mine, rx_num_gave, rx_num_wait ] }, alone: false }
   title: 就一个号
   text: 专家号就剩一个，排了一宿，在你手里。走廊那头，TA 扶着自家老人，也是来挂这个号的。
   options:
@@ -216,7 +216,7 @@
   kind: solo
   arc: number.2
   stage: old
-  requires: { minAge: 60, notFlags: [ p_estranged ], ta: { flags: [ rx_num_gave ] }, alone: false }
+  requires: { near: true, minAge: 60, notFlags: [ p_estranged ], ta: { flags: [ rx_num_gave ] }, alone: false }
   title: 还是这条走廊
   text: 今天 TA 来复查。天没亮，你先来排上了，号攥在手里。
   options:
@@ -228,7 +228,7 @@
   kind: solo
   arc: number.2
   stage: old
-  requires: { minAge: 60, flags: [ rx_num_mine ], notFlags: [ p_estranged ], alone: false }
+  requires: { near: true, minAge: 60, flags: [ rx_num_mine ], notFlags: [ p_estranged ], alone: false }
   title: 三号和四十一号
   text: 号是机器吐的。你三号，TA 四十一号，就坐在你边上。
   options:

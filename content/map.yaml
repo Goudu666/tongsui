@@ -974,6 +974,30 @@ actions:
     needs: { mood: 6, energy: -8 }
     stats: { body: 0.12 }
     together: { needs: { mood: 5 }, bond: { close: 2 }, text: 一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。 }
+  # 花堤（blossom.yaml）：看花、荡秋千不要钱
+  - id: lane_stroll
+    label: 往林荫道里走走
+    minutes: 40
+    needs: { mood: 11 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 走到亭子就往回返，返到一半又想去亭子。来回走了三趟，谁也没说累。 }
+  - id: bloom_look
+    label: 蹲下看花
+    quick: true
+    minutes: 20
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: TA 替你把落在肩上的花瓣拿下来，拿完没扔，搁进兜里了。 }
+  - id: swing_sit
+    label: 荡秋千
+    minutes: 30
+    needs: { mood: 12 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 脚一齐蹬，一齐收。荡到高处 TA 抓住的不是绳子，是你的手。 }
+  - id: wreath_buy
+    label: 买一个花环
+    quick: true
+    minutes: 15
+    money: -3
+    needs: { mood: 9 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 就买了一个，轮着戴。TA 戴着歪，你伸手去扶，越扶越歪。 }
   # 百货大楼（store.yaml）：橱窗外头不要钱
   - id: window_train
     label: 趴橱窗上看小火车

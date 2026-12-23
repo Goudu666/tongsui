@@ -1,0 +1,45 @@
+# 花堤：从放灯的河湾再往下走一刻钟。一条往里去的林荫道，一垄一垄的花，大树底下一架双人秋千，一方荷塘。
+# 四季换花：春天满树粉的，夏天向日葵和荷花，秋天一树金黄，冬天雪里开红梅。看花、荡秋千不要钱。写法见 building.yaml 文件头。
+
+id: blossom
+name: 花堤
+width: 3200
+unlock: { minAge: 5 }
+
+areas:
+  - { id: bloom_lane, name: 林荫道口, span: [ 0, 1230 ], floor: 0 }
+  - { id: bloom_field, name: 花田和秋千, span: [ 1230, 2540 ], floor: 0 }
+  - { id: bloom_pond, name: 荷塘边, span: [ 2540, 3200 ], floor: 0 }
+
+exits:
+  - { id: to_lantern, at: 120, to: lantern, arrive: 2960, label: 走回河湾, ride: 15 }
+
+spots:
+  - { id: bloom_cart, at: 390, area: bloom_lane, actions: [ wreath_buy ] }
+  - { id: bloom_path, at: 760, area: bloom_lane, actions: [ lane_stroll, bloom_look ] }
+  - { id: bloom_bench, at: 1160, area: bloom_lane, actions: [ wait_sit, chat ] }
+  - { id: bloom_rows, at: 1580, area: bloom_field, actions: [ bloom_look ] }
+  - { id: bloom_swing, at: 2270, area: bloom_field, actions: [ swing_sit ] }
+  - { id: bloom_deck, at: 2900, area: bloom_pond, actions: [ bloom_look, wait_sit ] }
+
+npcs:
+  - id: bloom_florist
+    name: 编花环的
+    at: 520
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 低头，给你比比大小。
+      default:
+        - 都是今儿早上剪的，还带着水。
+  - id: bloom_painter
+    name: 写生的
+    at: 1860
+    slots: [ morning, am, pm ]
+    lines:
+      default:
+        - 别动，再站一会儿，正画到你们俩。
+
+art: |
+  两排树往里去，枝子在头顶上搭成一个拱，尽头一座红柱子的亭子。白木栅后头一垄一种颜色的花，铺到远处的矮坡。
+  大树横出来的枝上吊着一架双人秋千，绳子上缠着花。右边一方塘，木台子伸到水上，对岸一排树倒映在水里。

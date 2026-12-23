@@ -18,7 +18,7 @@ var _clouds: Array = []        ## 云海的料
 var parked := false:
 	set(v):
 		parked = v
-		for n in ["hills", "clouds", "far", "far_in_water", "boat_in_water", "lamps", "lamps_in_water", "lamps_glow"]:
+		for n in ["hills", "clouds", "far", "far_in_water", "grove_pond", "grove_pond_in_water", "drift", "boat_in_water", "lamps", "lamps_in_water", "lamps_glow"]:
 			var far := get_node_or_null(n)
 			if far != null:
 				(far as Node3D).visible = not v

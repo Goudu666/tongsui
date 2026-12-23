@@ -13,6 +13,7 @@ areas:
 
 exits:
   - { id: to_river, at: 100, to: river, arrive: 3320, label: 沿河走回去, ride: 20 }
+  - { id: to_blossom, at: 2960, to: blossom, arrive: 120, label: 再往下走到花堤, ride: 15 }
 
 spots:
   - { id: bay_stall, at: 430, area: bay_willow, actions: [ chat ] }

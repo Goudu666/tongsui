@@ -1,5 +1,5 @@
 {
- "version": "bf8ea4fa0901",
+ "version": "6b2863ffc9e6",
  "drama": {
   "recall": {
    "letter": {
@@ -109603,6 +109603,106 @@
     "menu": false
    },
    {
+    "id": "lane_stroll",
+    "label": "往林荫道里走走",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "走到亭子就往回返，返到一半又想去亭子。来回走了三趟，谁也没说累。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bloom_look",
+    "label": "蹲下看花",
+    "minutes": 20,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "TA 替你把落在肩上的花瓣拿下来，拿完没扔，搁进兜里了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "swing_sit",
+    "label": "荡秋千",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脚一齐蹬，一齐收。荡到高处 TA 抓住的不是绳子，是你的手。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wreath_buy",
+    "label": "买一个花环",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "就买了一个，轮着戴。TA 戴着歪，你伸手去扶，越扶越歪。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -112667,6 +112767,20 @@
      "minAge": 8
     },
     "far": false
+   },
+   {
+    "id": "blossom",
+    "name": "花堤",
+    "index": 33,
+    "top": 66000,
+    "width": 3200,
+    "floors": [
+     66760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -112923,6 +113037,54 @@
      3400,
      12360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "bloom_lane",
+    "name": "林荫道口",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     66360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "bloom_field",
+    "name": "花田和秋千",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     1230,
+     2540
+    ],
+    "rect": [
+     1230,
+     66360,
+     1310,
+     420
+    ]
+   },
+   {
+    "id": "bloom_pond",
+    "name": "荷塘边",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     2540,
+     3200
+    ],
+    "rect": [
+     2540,
+     66360,
+     660,
      420
     ]
    },
@@ -114877,6 +115039,87 @@
      "letter"
     ],
     "action": "letter"
+   },
+   {
+    "id": "bloom_cart",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     390,
+     66760
+    ],
+    "actions": [
+     "wreath_buy"
+    ],
+    "action": "wreath_buy"
+   },
+   {
+    "id": "bloom_path",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     760,
+     66760
+    ],
+    "actions": [
+     "lane_stroll",
+     "bloom_look"
+    ],
+    "action": "lane_stroll"
+   },
+   {
+    "id": "bloom_bench",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     1160,
+     66760
+    ],
+    "actions": [
+     "wait_sit",
+     "chat"
+    ],
+    "action": "wait_sit"
+   },
+   {
+    "id": "bloom_rows",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     1580,
+     66760
+    ],
+    "actions": [
+     "bloom_look"
+    ],
+    "action": "bloom_look"
+   },
+   {
+    "id": "bloom_swing",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     2270,
+     66760
+    ],
+    "actions": [
+     "swing_sit"
+    ],
+    "action": "swing_sit"
+   },
+   {
+    "id": "bloom_deck",
+    "zone": "bloom_pond",
+    "scene": "blossom",
+    "at": [
+     2900,
+     66760
+    ],
+    "actions": [
+     "bloom_look",
+     "wait_sit"
+    ],
+    "action": "bloom_look"
    },
    {
     "id": "bed_qing",
@@ -118182,6 +118425,21 @@
     "ride": 0
    },
    {
+    "id": "blossom.to_lantern",
+    "scene": "blossom",
+    "at": [
+     120,
+     66760
+    ],
+    "to": "lantern",
+    "arrive": [
+     2960,
+     62760
+    ],
+    "label": "走回河湾",
+    "ride": 15
+   },
+   {
     "id": "building.hall_down",
     "scene": "building",
     "at": [
@@ -118510,6 +118768,21 @@
     ],
     "label": "沿河走回去",
     "ride": 20
+   },
+   {
+    "id": "lantern.to_blossom",
+    "scene": "lantern",
+    "at": [
+     2960,
+     62760
+    ],
+    "to": "blossom",
+    "arrive": [
+     120,
+     66760
+    ],
+    "label": "再往下走到花堤",
+    "ride": 15
    },
    {
     "id": "library.to_street",
@@ -119160,7 +119433,7 @@
   "stride": 2000,
   "size": [
    5600,
-   66000
+   68000
   ],
   "spawn": {
    "qing": [

@@ -34,6 +34,16 @@ const PLACES := {
 		],
 		"walls": [], "trees": 1500, "tree": "pine", "bare": [[-2.0, -46.0, 36.0]],
 	},
+	# 花堤：平平的一片，远处几道矮坡，坡上一团团的树跟着季节开花、变黄
+	"blossom": {
+		"x": [-150.0, 180.0], "z": [-13.0, -190.0], "cols": 110, "rows": 60, "floor": -3.0, "slope": 0.17, "round": 0.12, "rough": 0.22,
+		"valley": [-26.0, 0.035],
+		"ridges": [
+			[[-120, -80, 7.0], [-60, -92, 9.5], [-14, -86, 5.0]], [[20, -92, 5.6], [70, -84, 9.0], [140, -96, 11.0]],
+			[[-140, -140, 15.0], [-50, -150, 13.0], [10, -146, 17.0], [80, -152, 13.5], [170, -140, 18.0]],
+		],
+		"walls": [], "trees": 620, "bare": [[-10.0, -58.0, 60.0]],
+	},
 }
 var fbm := FastNoiseLite.new()
 var only := ""
@@ -65,7 +75,7 @@ func _height(p: Dictionary, x: float, z: float) -> float:
 			var top := lerpf(r[i][2], r[i + 1][2], t)
 			# 近脊陡、远了缓：山是尖的，谷是圆的
 			var e := minf(d, 60.0)
-			best = maxf(best, top - p.slope * d * (1.0 + 4.0 / (d + 6.0)) + 0.0048 * e * e)
+			best = maxf(best, top - p.slope * d * (1.0 + 4.0 / (d + 6.0)) + 0.0048 * float(p.get("round", 1.0)) * e * e)
 	var far := clampf(-z / 160.0, 0.0, 1.0)
 	var rib := 1.0 - absf(fbm.get_noise_2d(x * 1.6 + 40.0, z * 1.6))   # 一道道的山筋
 	var h := maxf(best, p.floor)

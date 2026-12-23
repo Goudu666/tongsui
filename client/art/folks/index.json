@@ -27,6 +27,10 @@
    "coworker",
    "postal"
   ],
+  "blossom": [
+   "bloom_florist",
+   "bloom_painter"
+  ],
   "building": [
    "er_nainai",
    "coal",
@@ -279,6 +283,24 @@
    "sit": true,
    "bubbles": [
     "dots"
+   ]
+  },
+  "bloom_florist": {
+   "scene": "blossom",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "bloom_painter": {
+   "scene": "blossom",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "note"
    ]
   },
   "er_nainai": {

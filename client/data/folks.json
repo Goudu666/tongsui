@@ -259,6 +259,45 @@
    }
   }
  ],
+ "blossom": [
+  {
+   "id": "bloom_florist",
+   "name": "编花环的",
+   "at": 520,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "低头，给你比比大小。"
+    ],
+    "default": [
+     "都是今儿早上剪的，还带着水。"
+    ]
+   }
+  },
+  {
+   "id": "bloom_painter",
+   "name": "写生的",
+   "at": 1860,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "default": [
+     "别动，再站一会儿，正画到你们俩。"
+    ]
+   }
+  }
+ ],
  "building": [
   {
    "id": "er_nainai",

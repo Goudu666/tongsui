@@ -3,7 +3,7 @@
 > 主线从三岁到七十岁一直写着「敲了三下」，可玩的人从没真敲过。这里把它交到手上。
 
 规则在 [`server/src/knock.ts`](../server/src/knock.ts)（纯函数）和 [`room_knock.ts`](../server/src/room_knock.ts)（房间里怎么转、电脑那一位怎么应），
-界面在 [`knock_ui.gd`](../client/scripts/duet/knock_ui.gd)（按钮、响、最后一回）、[`knock_stage.gd`](../client/scripts/duet/knock_stage.gd)（定暗号）、
+界面在 [`knock_ui.gd`](../client/scripts/duet/knock_ui.gd)（按钮、响、最后一回）、[`knock_stage.gd`](../client/scripts/duet/knock_stage.gd)（定暗号）、[`knock_night.gd`](../client/scripts/duet/knock_night.gd)（最后一个傍晚关灯以后）、
 [`birth_ward.gd`](../client/scripts/ui/birth_ward.gd)（产房），测试是 `server/test/knock.test.mjs` 和 `client/tests/unit_knock.gd`，出图用 `tools/shots/knock.gd`。
 
 ---
@@ -26,7 +26,7 @@
 - 峰终定律在游戏里不是回回灵：Gutwin 等人在 CHI 2016 拿三款小游戏试，结尾调好了，只有消消乐那款明显让人觉得更好玩
   （[论文](https://www.cs.mcgill.ca/~jeromew/data/COMP766/CHI2016/p5608-gutwin.pdf)）。所以它是挑法，不是保票，得真人玩过才算数。
 
-## 2. 一辈子里的五处
+## 2. 一辈子里的六处
 
 | 什么时候 | 发生什么 |
 | --- | --- |
@@ -34,9 +34,10 @@
 | **定暗号**，三岁头一回碰上以后 | 一块门板，一人一面。一个人敲三下，快慢随意，另一个照着敲回去。对上了，两行点叠印成一行，那就是暗号 |
 | **平时** | 对门那张牌底下一颗小按钮（电脑上是 Q），随时能敲。TA 的手机照着那个节奏响、照着那个节奏震 |
 | **主线里 21 处「敲三下」** | 选下去就自己敲，按选项的那一下算头一下，敲完才算选了 |
+| **最后一个傍晚** | 重场戏落了幕（[`DRAMA.md`](DRAMA.md)），灯关了，只剩三个点：敲三下，那边也敲三下。不说这是最后一回，第二天早上才知道 |
 | **最后一回** | 先走的那个人还能敲一回，什么时候敲自己定。活着的那边先静下来，再响三下。敲回去，不再有人应 |
 
-产房换掉了原来开头那四张说明卡：网页版里掐过表，那四张要翻三十五秒，手上一件事都没有。行话叫教学前置（front-loaded tutorial），
+产房换掉了原来开头那四张说明卡：四张都是字，要一张一张翻完，手上一件事都没有。行话叫教学前置（front-loaded tutorial），
 是头一个掉人的地方。规矩现在在头几天用到的时候一句一句说（`ui/guide.gd` 的 `TIPS`），整套还在菜单「怎么玩」里。
 
 隔着什么敲，就是什么声（`knock_ui.gd` 的 `medium()`）：
@@ -56,6 +57,7 @@
 - 定下暗号：默契、亲近各加 2，留一段共同回忆「三下暗号」，两个人都有标记 `p_code`（写剧情的人可以拿它当条件）。
 - 平时：一天里头一回有敲有应，两个人心情各加 3；分在两地的那天，亲近少淡一半。一天只算一回，多敲不多给，用不着刷。
 - 最后一回只有一回。活着的那边心情加 12，长卷上记一笔。
+- 定过暗号以后，重场戏里写着「敲了三下」的那几句，响的也是两个人自己的快慢（`KnockUi.beats()`）。
 - 影子和机器人从不敲：没敲过的人生和以前一步不差，不吃随机数，不动属性、钱、关口的线和寿命。
 - 记在 `LifeState.knock`，可选字段；暗号随这一世收进 `PastLife.knock`，下一世产房里用。
 

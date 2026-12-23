@@ -17,6 +17,7 @@ const Mark := preload("res://scripts/duet/knock_mark.gd")
 const Stage := preload("res://scripts/duet/knock_stage.gd")
 const Pad := preload("res://scripts/duet/knock_pad.gd")
 const Ward := preload("res://scripts/ui/birth_ward.gd")
+const Night := preload("res://scripts/duet/knock_night.gd")
 
 signal knocked(i: int)  ## 我敲了第几下（0 到 2）
 
@@ -28,6 +29,7 @@ const CALM := 0.7        ## 街上安静了这么多秒才摆定暗号的那一�
 const HANDLE := Vector2(240.0, 60.0)
 const LAST_SIZE := Vector2(296.0, 112.0)
 ## 最后一回：先静下来，再响三下，再留一会儿
+const EVENING := "ls_evening"  ## 最后一个傍晚那几件（content/events/last.yaml）
 const HUSH := 2.6
 const LINGER := 5.0
 const FADE := 1.4
@@ -47,6 +49,7 @@ var m: Node
 var handle: BaseButton
 var stage: Stage = null
 var ward: Ward = null
+var night: Night = null      ## 最后一个傍晚，关灯以后
 var haptics := true
 
 var supported := false       ## 服务器认不认（WORLD 带 knock 那一栏）
@@ -69,6 +72,7 @@ var _hush_words := ""
 var _ward_theirs: Array = []  ## 隔壁小床敲的那段
 var _ward_life := 0          ## 哪一世的产房摆过了
 var _nobody := false         ## 「没有人应」只说一遍
+var _night_turn := -1        ## 哪一天的傍晚落了幕，等屏幕空出来就关灯
 
 
 func _init(main: Node) -> void:
@@ -100,13 +104,15 @@ func reset() -> void:
 	_nobody = false
 	_ward_life = 0
 	handle.visible = false
+	_night_turn = -1
 	_close_stage()
 	_close_ward()
+	_close_night()
 
 
 ## 定暗号的那一场、产房开着：人先别走动，别的都让开
 func busy() -> bool:
-	return ward != null or stage != null and stage.visible
+	return ward != null or night != null or stage != null and stage.visible
 
 
 func _name() -> String:
@@ -177,6 +183,8 @@ func tap(sound: String, send := true) -> int:
 		stage.beat(m.my_role, i, now - int(_mine[0]))
 	if ward != null:
 		ward.beat(m.my_role, i)
+	if night != null:
+		night.beat(m.my_role, i)
 	if i == 2:
 		_mine = []
 		_shut = now + REST
@@ -188,6 +196,8 @@ func tap(sound: String, send := true) -> int:
 func press() -> void:
 	if ward != null:
 		_ward_tap()
+	elif night != null:
+		tap(SOUND[_medium()])
 	elif stage != null:
 		_strike()
 	elif code.is_empty() and not _gone_me():
@@ -213,6 +223,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif ward != null and event.keycode in [KEY_SPACE, KEY_ENTER]:
 		_ward_tap()
+		get_viewport().set_input_as_handled()
+	elif night != null and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+		if event.keycode == KEY_ESCAPE:
+			night.sleep()
+		else:
+			press()
 		get_viewport().set_input_as_handled()
 	elif stage != null and busy() and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 		if event.keycode == KEY_ESCAPE or stage.step == "code":
@@ -329,7 +345,9 @@ func _on_done(role: String, d: Dictionary) -> void:
 		"hi":
 			if not mine:
 				var said: String = ("%s敲回来了。" if d.get("answer") == true else HEARD[_medium()]) % _name()
-				_after_sound(func(): m._toast(said))
+				_after_sound(func():
+					if night == null:  # 关了灯那一屏自己写着
+						m._toast(said))
 		"alone":
 			if mine and not _nobody:
 				_nobody = true
@@ -471,6 +489,40 @@ func _close_stage() -> void:
 
 
 # ----------------------------------------------------------------------
+# 最后一个傍晚，关灯以后
+# ----------------------------------------------------------------------
+
+## 重场戏演完了一段（ui/drama_ui.gd 的 ended）
+func on_drama(event_id: String, part: String) -> void:
+	if part == "after" and event_id.begins_with(EVENING) and supported and not code.is_empty():
+		_night_turn = int(m.life.get("turn", 0))
+
+
+func _open_night() -> void:
+	_night_turn = -1
+	_mine = []
+	night = Night.new(m.my_role, _name(), code.gaps)
+	night.struck.connect(press)
+	night.closed.connect(_close_night)
+	add_child(night)
+	var audio: Node = m.get_node_or_null("Audio")
+	if audio != null and audio.has_method("still"):
+		audio.still(9.0)
+
+
+func _close_night() -> void:
+	if night != null:
+		night.queue_free()
+		night = null
+
+
+## 主线里写着敲了三下的那几句，响的也是两个人自己的节奏：三下各在第几秒
+func beats() -> Array:
+	var g: Array = code.get("gaps", [])
+	return [0.0, float(g[0]) / 1000.0, (float(g[0]) + float(g[1])) / 1000.0] if g.size() == 2 else [0.0, 0.2, 0.4]
+
+
+# ----------------------------------------------------------------------
 
 func on_world(data: Dictionary) -> void:
 	supported = data.has("knock")
@@ -518,6 +570,12 @@ func _process(delta: float) -> void:
 			_open_stage()
 	else:
 		_calm = 0.0
+	if _night_turn >= 0 and _night_turn != int(m.life.get("turn", 0)):
+		_night_turn = -1  # 天都亮了，不补
+	elif _night_turn >= 0 and clear and night == null and stage == null:
+		_open_night()
+	if night != null and (m.modal.visible or m.screen.visible or m.world == null):
+		_close_night()
 	_place_handle()
 	if hushed() and (now - _hush_at) / 1000.0 > _hush_length() + FADE:
 		_hush_at = 0
@@ -532,6 +590,8 @@ func _sound_one(q: Array) -> void:
 		stage.beat(m._other(), int(q[1]), float(q[2]))
 	if ward != null:
 		ward.beat(m._other(), int(q[1]))
+	if night != null:
+		night.beat(m._other(), int(q[1]))
 
 
 func _place_handle() -> void:
@@ -582,7 +642,7 @@ func _draw() -> void:
 		_draw_hush()
 		return
 	# TA 在哪儿敲的：屏幕边那个圆（或者人在画面里就是人身上）荡开一圈
-	if _lit.role != m._other() or stage != null or ward != null or m.world == null or not m.hud.visible:
+	if _lit.role != m._other() or stage != null or ward != null or night != null or m.world == null or not m.hud.visible:
 		return
 	var k := (_now() - int(_lit.at)) / 700.0
 	if k >= 1.0:

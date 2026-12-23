@@ -145,6 +145,31 @@ func _run() -> void:
 	check(net.sent.any(func(x): return x[0] == Op.CHOOSE and x[1].values().has("knock")), "敲完才送出去：%s" % [net.sent])
 	main._close_modal()
 
+	# ---- 最后一个傍晚，关灯以后 ----
+	await process_frame
+	check(ui.beats() == [0.0, float(RHYTHM[0]) / 1000.0, float(RHYTHM[0] + RHYTHM[1]) / 1000.0], "重场戏里敲的也是自己的节奏：%s" % [ui.beats()])
+	ui.on_drama("m_wed", "after")
+	ui.on_drama("ls_evening", "before")
+	await wait(200)
+	check(ui.night == null, "别的戏、还没选的时候不关灯")
+	ui.on_drama("ls_evening_wed", "after")
+	await wait(200)
+	check(ui.night != null and ui.busy(), "傍晚那场落了幕，灯关了")
+	net.sent.clear()
+	await wait(800)
+	await three(ui.press)
+	check(knocks_sent().size() == 3 and ui.night.words() == "", "关着灯敲三下，那边收得到")
+	for i in 3:
+		ui.on_knock({"role": "mei", "i": i, "o": [0, RHYTHM[0], RHYTHM[0] + RHYTHM[1]][i]})
+	await wait(1400)
+	check(ui.night.words().ends_with("也敲了三下。"), "那边也敲了：%s" % ui.night.words())
+	await wait(4200)
+	check(ui.night == null, "自己会睡着")
+	ui.on_drama("ls_evening", "after")
+	main.life["turn"] = int(main.life.get("turn", 0)) + 1
+	await wait(100)
+	check(ui.night == null, "天亮了就不补")
+
 	# ---- 最后一回 ----
 	await process_frame
 	ui.on_knock({"role": "mei", "done": true, "what": "last", "gaps": RHYTHM, "same": true})

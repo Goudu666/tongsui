@@ -95,9 +95,8 @@ func _run() -> void:
 		if i > 0:
 			await _wait(RHYTHM[i - 1] / 1000.0)
 		ui._ward_tap()
-		if i == 1:
-			await _wait(0.12)
-			await _snap("k00d_tap")
+	await _wait(0.12)
+	await _snap("k00d_tap")
 	await _wait(2.4)
 	await _snap("k00e_light")
 	ui._close_ward()
@@ -133,7 +132,19 @@ func _run() -> void:
 	ui.on_knock({"role": "mei", "done": true, "what": "hi", "gaps": RHYTHM, "same": true})
 	await _wait(1.0)
 	await _snap("k06_heard")
-	# 5. TA 走了以后的那三下
+	# 5. 最后一个傍晚，关灯以后
+	ui.on_drama("ls_evening", "after")
+	await _wait(3.6)
+	for i in 3:
+		if i > 0:
+			await _wait(RHYTHM[i - 1] / 1000.0)
+		ui.press()
+	await _wait(0.6)
+	await _theirs()
+	await _wait(0.5)
+	await _snap("k06b_night")
+	ui._close_night()
+	# 6. TA 走了以后的那三下
 	ui.on_knock({"role": "mei", "done": true, "what": "last", "gaps": RHYTHM, "same": true})
 	await _wait(3.5)
 	await _snap("k07_last")

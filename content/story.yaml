@@ -94,7 +94,7 @@ events:
         - fam_rich
         - fam_poor
     title: 三根手指头
-    text: 早点铺门口，一个从小汽车上抱下来，一个从三轮车的菜筐里抱下来。老板娘问几岁了，两只手都伸出三根手指头。
+    text: 一片是呢子大衣的，一片沾着菜叶子。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。
     options:
       - id: knock
         text: 钻到桌子底下敲三下
@@ -104,14 +104,14 @@ events:
           self:
             mood: 5
       - id: hide
-        text: 躲到大人腿后头
+        text: 躲到那条裤腿后头
         tags:
           - solitude
         effects:
           self:
             mood: 2
       - id: swap
-        text: 去坐坐那一辆
+        text: 不撒手，去坐坐那一辆
         tags:
           - gentle
         effects:
@@ -141,7 +141,7 @@ events:
             mind: 1
     resonance:
       knock:
-        text: 你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。
+        text: 你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。
         memory: 敲了三下
         bond:
           sync: 3
@@ -149,8 +149,8 @@ events:
         flags:
           - p_knock
       hide:
-        text: 一条笔挺的裤腿，一条沾着泥的裤腿，后头各探出半个脑袋。你探出来，那边就缩回去。
-        memory: 两条裤腿
+        text: 一条笔挺的裤腿，一条沾着泥的裤腿，后头躲着的，都不是自己家的那个。
+        memory: 别人家的裤腿
         bond:
           sync: 2
           close: 2
@@ -175,7 +175,7 @@ events:
       flags:
         - p_apart
     title: 三根手指头
-    text: 早点铺排着队，两个大人腿边各站着一个孩子。老板娘问几岁了，两只手都伸出来，都是三根手指头。
+    text: 那是别人家的大人。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。
     options:
       - id: knock
         text: 钻到桌子底下敲三下
@@ -185,7 +185,7 @@ events:
           self:
             mood: 5
       - id: hide
-        text: 躲到大人腿后头
+        text: 躲到那条裤腿后头
         tags:
           - solitude
         effects:
@@ -222,7 +222,7 @@ events:
             mind: 1
     resonance:
       knock:
-        text: 你在桌子底下敲了三下，那头也敲了三下。大人弯腰找人的时候，你俩还隔着桌腿在敲。
+        text: 你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。
         memory: 敲了三下
         bond:
           sync: 3
@@ -230,13 +230,13 @@ events:
         flags:
           - p_knock
       hide:
-        text: 这条裤腿后头探出半个脑袋，那条后头就缩回去。队往前挪一步，两边跟着挪一步。
-        memory: 半个脑袋
+        text: 两边都躲在别人家的裤腿后头。大人低头一看，这个不是，那个也不是。
+        memory: 别人家的裤腿
         bond:
           sync: 2
           close: 2
       candy:
-        text: 两块糖在桌子底下换了手。让大人牵走的时候，两个腮帮子都鼓着一边。
+        text: 两块糖在桌子底下换了手。让大人领回去的时候，两个腮帮子都鼓着一边。
         memory: 鼓着一边
         bond:
           sync: 3
@@ -254,7 +254,7 @@ events:
           sync: 3
           close: 2
     dissonance:
-      text: 早点买好了，一家往东，一家往西。走出去老远，两个孩子的脖子还扭着。
+      text: 两家大人回过头，各领各的。走出去老远，两个孩子的脖子还扭着。
       bond:
         close: 0
   # ---- 完 ----
@@ -272,31 +272,31 @@ events:
         - fam_rich
         - fam_poor
     title: 对门
-    text: 蜂窝煤在楼道里码得比你还高。大人在门口说话，门缝后头有个跟你一般高的人，也捧着一只青蛙。一只铁皮的，一只纸叠的。
+    text: 你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两边怀里都有只青蛙，一只铁的，一只纸叠的。
     options:
       - id: knock
-        text: 过去敲三下门
+        text: 敲三下门
         tags:
           - adventure
         effects:
           self:
             mood: 5
       - id: hide
-        text: 躲到大人腿后头
+        text: 躲在门后头，不出声
         tags:
           - solitude
         effects:
           self:
             mood: 2
       - id: swap
-        text: 跟对门换青蛙
+        text: 从门缝底下换青蛙
         tags:
           - gentle
         effects:
           self:
             mood: 3
       - id: frog
-        text: 给青蛙上满弦
+        text: 把铁皮青蛙的弦拧到头
         requires:
           flags:
             - fam_rich
@@ -307,7 +307,7 @@ events:
             mood: 5
             charm: 1
       - id: paper
-        text: 按一下纸青蛙
+        text: 把纸青蛙塞出门缝
         requires:
           flags:
             - fam_poor
@@ -319,7 +319,7 @@ events:
             mind: 1
     resonance:
       knock:
-        text: 你敲了三下，门里头也敲了三下。大人把门打开的时候，你俩还隔着门板在敲。
+        text: 你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。
         memory: 敲了三下
         bond:
           sync: 3
@@ -327,19 +327,19 @@ events:
         flags:
           - p_knock
       hide:
-        text: 大人腿后头，这边探出半个脑袋，那边缩回去；那边探出来，这边又缩回去。两边大人的裤腿都揪皱了。
-        memory: 半个脑袋
+        text: 两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。
+        memory: 门缝里的影子
         bond:
           sync: 2
           close: 2
       swap:
-        text: 青蛙换了手。拿着铁皮的那个，按它的屁股；拿着纸叠的那个，找它的弦。
+        text: 纸的那只从门缝底下钻过去了。铁的太厚，卡住了，等大人开了门，才换成。
         memory: 换过的青蛙
         bond:
           sync: 3
           close: 2
     dissonance:
-      text: 两道门槛上各蹲着一只青蛙，脸冲着脸。你俩让大人抱回了屋，两扇门都没关严。
+      text: 大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。
       bond:
         close: 0
   - id: s1_door
@@ -350,31 +350,31 @@ events:
     slot: am
     next: 上午，楼道里
     title: 对门
-    text: 蜂窝煤在楼道里码得比你还高。两扇门对着开，大人在门口说话，门缝后头有个跟你一般高的人，也在往外看。
+    text: 你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两扇门对着，门缝底下都有一条光。
     options:
       - id: knock
-        text: 过去敲三下门
+        text: 敲三下门
         tags:
           - adventure
         effects:
           self:
             mood: 5
       - id: hide
-        text: 躲到大人腿后头
+        text: 躲在门后头，不出声
         tags:
           - solitude
         effects:
           self:
             mood: 2
       - id: candy
-        text: 递过去一块糖
+        text: 从门缝底下推过去一块糖
         tags:
           - gentle
         effects:
           self:
             mood: 3
       - id: frog
-        text: 拿出上弦的铁皮青蛙
+        text: 把铁皮青蛙的弦拧到头
         requires:
           flags:
             - fam_rich
@@ -385,7 +385,7 @@ events:
             mood: 5
             charm: 1
       - id: paper
-        text: 拿出叠好的纸青蛙
+        text: 把纸青蛙塞出门缝
         requires:
           flags:
             - fam_poor
@@ -397,7 +397,7 @@ events:
             mind: 1
     resonance:
       knock:
-        text: 你敲了三下，门里头也敲了三下。大人把门打开的时候，你俩还隔着门板在敲。
+        text: 你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。
         memory: 敲了三下
         bond:
           sync: 3
@@ -405,31 +405,31 @@ events:
         flags:
           - p_knock
       hide:
-        text: 大人腿后头，这边探出半个脑袋，那边缩回去；那边探出来，这边又缩回去。两边大人的裤腿都揪皱了。
-        memory: 半个脑袋
+        text: 两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。
+        memory: 门缝里的影子
         bond:
           sync: 2
           close: 2
       candy:
-        text: 一块水果糖递过去，一块奶糖递过来。攥到中午，糖纸都粘住了。
-        memory: 两块糖
+        text: 两块糖在楼道当中碰上了。门缝底下各伸出来一只手，都差着一截。
+        memory: 都够不着
         bond:
           sync: 3
           close: 2
       frog:
-        text: 两只一模一样的铁皮青蛙从两扇门里蹦出来，到楼道当中没了劲儿。你俩蹲下去上弦，拧的都是对面那只。
-        memory: 对面那只
+        text: 两只青蛙都卡在门底下，嗡嗡地转。没劲了，两边又一齐拧上。
+        memory: 门底下的青蛙
         bond:
           sync: 3
           close: 2
       paper:
-        text: 两只纸叠的青蛙在楼道当中碰了头。你按那只，对门的按这只，按到后来都扁了，还在蹦。
-        memory: 扁了的青蛙
+        text: 两只纸青蛙停在楼道当中，脸冲着脸。大人上楼看见了，抬脚绕了过去。
+        memory: 脸冲着脸
         bond:
           sync: 3
           close: 2
     dissonance:
-      text: 大人说完话，两扇门都关上了。过了一会儿，这扇开条缝又合上；那扇再开条缝，楼道里只剩蜂窝煤。
+      text: 大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。
       bond:
         close: 0
   # ---- 不住一处的 ----
@@ -1385,7 +1385,7 @@ events:
     replaces:
       - c_capsule
     title: 铁皮盒子
-    text: 河边第三棵柳树底下，你俩挖了个坑。盒子是装过饼干的，铁皮的，盖上印着外国字。说好了，老了再来挖。
+    text: 河边第三棵柳树底下，你俩挖了个坑。铁皮盒子盖上印着外国字。说好了，老了再来挖。
     options:
       - id: letter
         text: 写封信给老了的自己
@@ -1893,16 +1893,16 @@ events:
             mood: 3
     resonance:
       read:
-        text: 一个走到车棚后头，一个走到操场那头，一样的四折打开了。最底下那行字，都很小。
-        memory: 最底下一行
+        text: 最底下一行，铅笔写的，又拿钢笔涂掉了。两个人都举起来对着太阳照，隔着一个操场。
+        memory: 涂掉的那行
         bond:
           sync: 3
           close: 3
         flags:
           - p_note
       reply:
-        text: 第二天课本又换了回来。纸条上多了一行，字比上一行还小。
-        memory: 多了一行
+        text: 第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。
+        memory: 也涂掉了
         bond:
           sync: 3
           close: 3
@@ -1957,15 +1957,15 @@ events:
             mind: 1
     resonance:
       read:
-        text: 两张纸条上都抄着几道题，最底下一行小字，跟上头隔着好几行。
-        memory: 隔着好几行
+        text: 上头抄着几道题。最底下一行，铅笔写的，又拿钢笔涂掉了，涂得很密。
+        memory: 涂掉的那行
         bond:
           sync: 3
           close: 2
         flags:
           - p_note
       reply:
-        text: 第二天，塑料袋又挂回了对门的把手上。纸条上多了一行，字比上一行还小。
+        text: 第二天，塑料袋又挂回了对门的把手上。最底下多了一行，也拿钢笔涂掉了。
         memory: 又挂了回去
         bond:
           sync: 3
@@ -2018,16 +2018,16 @@ events:
             mind: 1
     resonance:
       read:
-        text: 两张纸条上都是数学题的答案，最底下还有一行小字。被窝里的手电筒，关了又开，开了又关。
-        memory: 最底下一行
+        text: 上头是数学题的答案。最底下一行，铅笔写的，又拿钢笔涂掉了。手电筒贴着纸照，也没照出来。
+        memory: 涂掉的那行
         bond:
           sync: 3
           close: 3
         flags:
           - p_note
       reply:
-        text: 第二天课本又换了回来。纸条上多了一行，字比上一行还小。
-        memory: 多了一行
+        text: 第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。
+        memory: 也涂掉了
         bond:
           sync: 3
           close: 3
@@ -2510,7 +2510,20 @@ events:
         effects:
           self:
             mood: 2
+      - id: stay
+        text: 说一句「别走」
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: -2
     resonance:
+      stay:
+        text: 都说了一句，都让喇叭盖过去了。车开了，两张嘴还张着。
+        memory: 让喇叭盖了
+        bond:
+          sync: 4
+          close: 4
       write:
         text: 「到了来信。」「到了就写。」喇叭响了，后头那句谁也没听清，都点了头。
         memory: 都点了头
@@ -2579,7 +2592,20 @@ events:
         effects:
           self:
             mood: 3
+      - id: stay
+        text: 说一句「别走」
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: -2
     resonance:
+      stay:
+        text: 都说了一句，都让发动机盖过去了。车开了，两张嘴还张着。
+        memory: 没听清的一句
+        bond:
+          sync: 4
+          close: 4
       write:
         text: 「到了来信。」话刚说完，车又倒了回来：那一兜，还在台阶上搁着。
         memory: 到了来信
@@ -2653,7 +2679,20 @@ events:
         effects:
           self:
             mood: 3
+      - id: stay
+        text: 说一句「别走」
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: -2
     resonance:
+      stay:
+        text: 都说了一句，后备箱正好扣上，咣的一声。「你说什么？」「没什么。」
+        memory: 咣的一声
+        bond:
+          sync: 4
+          close: 4
       write:
         text: 「到了来信。」一封走两个礼拜，一来一回，就是一个月。
         memory: 一来一回
@@ -2728,7 +2767,20 @@ events:
         effects:
           self:
             mood: 4
+      - id: stay
+        text: 说一句「别走」
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: -2
     resonance:
+      stay:
+        text: 都说了一句，锣鼓正敲到响处，谁也没听见。两张嘴动了动，又合上了。
+        memory: 锣鼓盖过去了
+        bond:
+          sync: 4
+          close: 4
       write:
         text: 「到了来信。」「到了来信。」带兵的在边上听见了：「信封上写信箱号。」
         memory: 信箱号
@@ -2805,7 +2857,20 @@ events:
           self:
             mood: 3
             energy: -10
+      - id: stay
+        text: 说一句「别走」
+        tags:
+          - gentle
+        effects:
+          self:
+            mood: -2
     resonance:
+      stay:
+        text: 都说了一句，声音压得太低。「你说什么？」「没什么，路上慢点。」
+        memory: 压得太低
+        bond:
+          sync: 4
+          close: 4
       write:
         text: 「到了来信。」「到了就写。」都压着嗓子。楼下早点铺的鏊子，响了头一声。
         memory: 压着嗓子
@@ -8391,7 +8456,7 @@ events:
             mood: 5
     resonance:
       open:
-        text: 撬开了，东西一样不少。一样一样摆在草上，都比记得的小。
+        text: 盒盖撬开了，东西一样不少。都比记得的小。
         memory: 比记得的小
         bond:
           sync: 3
@@ -8415,7 +8480,7 @@ events:
           sync: 3
           close: 3
     dissonance:
-      text: 盒子在你俩当间挪过来，又挪过去，末了搁在土堆顶上，盖子朝下扣着。
+      text: 日头挪到了头顶。盒子又埋了回去，这回埋得浅，好找。
       bond:
         close: 0
   - id: s7_dig_none
@@ -8905,8 +8970,8 @@ events:
           sync: 3
           close: 2
       note:
-        text: 两个兜里各揣着一张，还叠着四折。捏到起身，也没掏出来。
-        memory: 兜里的纸条
+        text: 两个兜里各揣着一张，还叠着四折。都打开了，都侧过身去看。
+        memory: 侧过身去看
         bond:
           sync: 3
           close: 2
@@ -8994,8 +9059,8 @@ events:
           sync: 4
           close: 3
       note:
-        text: 两张纸条都掏了出来，折痕磨得发白。最底下那行，都拿大拇指按着。
-        memory: 按着的那行
+        text: 两张纸条都掏了出来，折痕磨得发白。涂掉的那行，钢笔的颜色褪了，铅笔还在。
+        memory: 铅笔还在
         bond:
           sync: 4
           close: 3
@@ -9021,7 +9086,7 @@ events:
       flags:
         - p_note
     title: 长椅
-    text: 纸条展开，对着长椅空的那一半念。最底下那行，念得跟字一样小。
+    text: 那张纸条在兜里揣着。最底下涂掉的那行，钢笔的颜色褪了。
     options:
       - id: fold
         text: 折回四折，揣进兜里

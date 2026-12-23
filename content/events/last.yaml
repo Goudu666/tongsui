@@ -1,0 +1,100 @@
+# 先走的那个人（docs/DRAMA.md 第三节）：最后一个傍晚，和剩下的那个人的第一个早上。
+# fixed: true 的不进随机池，什么时候发生由 server/src/last.ts 定：
+#   mirror  照现在的身子过不到下一个日子的那天傍晚，两个人碰一回面
+#   solo    对门昨天夜里走了，今天一早
+# 同一类按文件里的顺序，谁先满足 requires 就是谁，最后一件不带条件兜底。
+# 傍晚那几件不许露出「最后」：玩的人和里头的人一样，第二天早上才知道。选的那句话由 content/drama.yaml 收回来。
+# 选项几乎不给数值：这里给了，照身子估出来的大限就跟着变。
+
+- id: ls_evening_wed
+  kind: mirror
+  fixed: true
+  stage: old
+  requires: { flags: [ p_married ] }
+  title: 半盘白菜
+  text: 晚饭剩了半盘白菜，拿纱罩扣上了，说好明天热热再吃。
+  options:
+    - { id: kettle, text: 把明早的暖壶灌上, tags: [ responsible ], effects: {} }
+    - { id: sleep, text: 说一句「早点睡」, tags: [ gentle ], effects: {} }
+    - { id: turn, text: 说好明早谁去买早点, tags: [ responsible ], effects: {} }
+    - { id: radio, text: 开着收音机再坐会儿, tags: [ solitude ], effects: {} }
+  resonance:
+    kettle: { text: 两个人都去拿暖壶。一个灌水，一个扶着壶口，灌得太满，塞子一按，冒出来一点儿。, memory: 冒出来的水, bond: { sync: 1 } }
+    sleep: { text: 「早点睡。」「早点睡。」灯关了，又都咳嗽了一声。, memory: 早点睡, bond: { sync: 1 } }
+    turn: { text: 都说明早自己去。争到最后，说谁先醒谁去。, memory: 谁先醒谁去, bond: { sync: 1 } }
+    radio: { text: 收音机里在唱，听着听着，两个脑袋一递一下地点。戏完了，也没人去关。, memory: 没关的收音机, bond: { sync: 1 } }
+  dissonance: { text: 一个先躺下了，一个还在外屋走动。灯是后睡的那个关的。, bond: {} }
+
+- id: ls_evening_shut
+  kind: mirror
+  fixed: true
+  stage: old
+  requires: { flags: [ p_estranged ], notFlags: [ p_reunited ] }
+  title: 隔着几步
+  text: 傍晚的河边，一前一后，隔着几步。走的是一个方向。
+  options:
+    - { id: name, text: 喊一声小名, tags: [ gentle ], effects: {} }
+    - { id: cough, text: 咳嗽一声, tags: [ gentle ], effects: {} }
+    - { id: slow, text: 走得慢一点, tags: [ gentle ], effects: {} }
+    - { id: pass, text: 低着头走过去, tags: [ solitude ], effects: {} }
+  resonance:
+    name: { text: 两声撞在一起，谁也没听清。都站住了，又都说：「没事，就叫一声。」, memory: 就叫一声, bond: { sync: 1, close: 2 }, flags: [ p_reunited ] }
+    cough: { text: 前头咳嗽了一声，后头也咳嗽了一声。河上的风挺大。, memory: 两声咳嗽, bond: { sync: 1 } }
+    slow: { text: 前头的慢下来，后头的也慢下来，还是隔着那几步。, memory: 那几步, bond: { sync: 1 } }
+    pass: { text: 都低着头。走到分手的那个路口，两双鞋都停了一下。, memory: 停了一下的鞋, bond: { sync: 1 } }
+  dissonance: { text: 走到路口，一个往东，一个往西。灯亮了。, bond: {} }
+
+- id: ls_evening
+  kind: mirror
+  fixed: true
+  stage: old
+  title: 回见
+  text: 傍晚在河边碰上，站着说了几句腿脚，几句天气。天黑了，该回了。
+  options:
+    - { id: bye, text: 说一声「回见」, tags: [ gentle ], effects: {} }
+    - { id: walk, text: 再送一段, tags: [ responsible ], effects: {} }
+    - { id: coat, text: 把外套搭过去, tags: [ gentle ], effects: {} }
+    - { id: look, text: 走出几步，回头看一眼, tags: [ gentle ], effects: {} }
+  resonance:
+    bye: { text: 「回见。」「回见。」说完都没动，又把天气说了一遍。, memory: 又说一遍天气, bond: { sync: 1 } }
+    walk: { text: 你送过去，那边又送回来。送到第三趟，路灯都亮了。, memory: 送来送去, bond: { sync: 1 } }
+    coat: { text: 两件外套换着披上了。袖子都短一截，谁也没说。, memory: 换着披的外套, bond: { sync: 1 } }
+    look: { text: 走出去几步，一回头，那边也正回头。都摆了摆手：走吧，走吧。, memory: 走吧走吧, bond: { sync: 1 } }
+  dissonance: { text: 一个先走了。另一个在栏杆边上又站了一会儿，看对岸的灯。, bond: {} }
+
+- id: ls_morning_wed
+  kind: solo
+  fixed: true
+  stage: old
+  requires: { flags: [ p_married ], alone: true }
+  title: 户口本
+  text: 去办事得带户口本。拉开抽屉，户口本底下，压着一个手绢包。
+  options:
+    - { id: open, text: 打开手绢包, tags: [ gentle ], effects: {} }
+    - { id: cook, text: 先把那半盘菜热了, tags: [ responsible ], effects: {} }
+    - { id: call, text: 冲里屋喊一声「吃饭了」, tags: [ gentle ], effects: {} }
+    - { id: go, text: 揣上户口本，先去办事, tags: [ responsible ], effects: {} }
+
+- id: ls_morning_shut
+  kind: solo
+  fixed: true
+  stage: old
+  requires: { flags: [ p_estranged ], notFlags: [ p_reunited ], alone: true }
+  title: 写着给你
+  text: 有人在楼下等你，递来一个手绢包：「收拾出来的，写着给你。」
+  options:
+    - { id: open, text: 当着人打开, tags: [ gentle ], effects: {} }
+    - { id: hold, text: 攥着，先不打开, tags: [ solitude ], effects: {} }
+    - { id: go, text: 换件衣裳，过去送送, tags: [ gentle ], effects: {} }
+
+- id: ls_morning
+  kind: solo
+  fixed: true
+  stage: old
+  requires: { alone: true }
+  title: 手绢包
+  text: 门口的人递过来一个手绢包：「交代过的，这个给你。」
+  options:
+    - { id: open, text: 当着人打开, tags: [ gentle ], effects: {} }
+    - { id: sit, text: 「进来坐坐，喝口水」, tags: [ gentle ], effects: {} }
+    - { id: go, text: 换件衣裳，过去送送, tags: [ responsible ], effects: {} }

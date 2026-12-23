@@ -1,0 +1,96 @@
+extends SceneTree
+## 拿拍照的镜头（photo_rig3d.gd）拍：给一份底片，洗一张照片。挑角度、定每张图能转多少、做宣传图都用它。
+##   xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 -s ../tools/shots/photo3d.gd -- \
+##     --out=/tmp/p --shots=photos.json [--only=a,b]
+## photos.json：[{"name":"p1", "scene":"park", "x":900, "gap":90, "minute":1080, "stage":"young", "season":"autumn", "weather":"", "turn":0,
+##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "pose":{"duet":"hands","t":3.2}}]
+##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。
+const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Rig := preload("res://scripts/world3d/photo_rig3d.gd")
+const Light := preload("res://scripts/world/print_light.gd")
+var out := "/tmp/p"
+var path := ""
+var only: Array = []
+var shot_n := 0
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="): out = a.trim_prefix("--out=")
+		elif a.begins_with("--shots="): path = a.trim_prefix("--shots=")
+		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
+	DirAccess.make_dir_recursive_absolute(out)
+	_run()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	Stage3D.set_mode("on", false)
+	change_scene_to_file("res://scenes/main.tscn")
+	await _frames(3)
+	var main: Node = current_scene
+	main._start_preview()
+	var w: Node = main.world
+	await _frames(2)
+	var st: Node = w.stage3d
+	st.layer = 100
+	main.hud.visible = false
+	var rig := Rig.new(st)
+	st.add_child(rig)
+	for s: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(path)):
+		if not only.is_empty() and not str(s.name) in only:
+			continue
+		var sc: Dictionary = w.scenes[str(s.scene)]
+		var y := float(sc.floors[int(s.get("floor", sc.floors.size() - 1))])
+		var me: Node2D = w.me()
+		var other: Node2D = w.actors.mei
+		me.position = Vector2(float(s.x), y)
+		me.walk_target = me.position
+		me.visible = not bool(s.get("alone", false))
+		var gap: Variant = s.get("gap", 90)
+		other.visible = gap != null
+		other.position = Vector2(float(s.x) + (float(gap) if gap != null else 4000.0), y)
+		other.net_target = other.position
+		other.walk_target = other.position
+		w._enter_scene(sc)
+		w.set_stage(str(s.get("stage", "young")))
+		w.set_season(str(s.get("season", "spring")), int(s.get("turn", 0)))
+		var m := float(s.get("minute", 600))
+		main._preview_minute = clampf(m, 390.0, 1320.0)
+		st.lens = null
+		w._frame_camera(sc)
+		w.camera.reset_smoothing()
+		st.borrow_air({})
+		await _frames(3)
+		st.borrow_air({"minute": m, "night": st.night_at(m), "weather": str(s.get("weather", ""))})
+		var p: Dictionary = (s.get("pose", {}) as Dictionary).duplicate()
+		var turn: Array = s.get("turn_to", [0, 0])
+		p.turn = {"qing": deg_to_rad(float(turn[0])), "mei": deg_to_rad(float(turn[1]))}
+		shot_n += 1
+		p.n = shot_n
+		st.pose = p
+		st.hush = not bool(s.get("folks", false))
+		var q: Node3D = st.figures.qing
+		var a: Node3D = st.figures.mei
+		for i in int((float(p.get("t", 1.0)) + 1.4) * 20.0):
+			st._sync_actors(0.05)
+			for f: Node3D in [q, a]:
+				f.animate(0.05)
+		rig.subjects = [q, a]
+		var mid: Vector3 = (q.position + a.position) * 0.5 if gap != null else q.position
+		rig.mark = mid + Vector3(0, float(s.get("up", 1.15)), 0)
+		if s.has("aim"):
+			rig.mark = Vector3(float(s.aim[0]), float(s.aim[1]), float(s.aim[2]))
+		rig.load_frame(s.get("frame", {}))
+		st.lens = rig
+		for i in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s.png" % [out, s.name])
+		var info := RenderingServer.get_rendering_info
+		print("%s：%d 面，%d 次绘制" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	quit()

@@ -129,6 +129,13 @@ var _ball: MeshInstance3D       ## 两人对踢的那个球
 var _render_scale := 1.0
 var _lamps: Array = []          ## [OmniLight3D, 在不在镜头附近]
 var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
+var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
+var _borrowed := {}             ## 拍照时借来的钟点和天气：{minute, night, weather}；真的那份记在 _real 里，还的时候放回去
+var _real := {}
+## 拍照时摆的姿势（photo_finder.gd 给，空的就是没摆）：duet / emote / loop 三样里挑一样，t 停在第几秒，turn {qing, mei} 各转多少弧度，n 第几回。
+## 只摆 3D 小人，2D 那边的站位、在做的事都不动，不走服务器
+var pose := {}
+var hush := false               ## 拍照时请街坊路人让一让：站在人后头、从镜头跟前走过去的都先不画
 
 
 func _init() -> void:
@@ -537,8 +544,37 @@ func set_season(p_season: String, p_weather: String, p_today := "") -> void:
 	season = p_season
 	weather = p_weather
 	today = p_today
+	if not _borrowed.is_empty():
+		_real.weather = p_weather
+		_real.today = p_today
+		weather = _borrowed.weather
+		today = weather
 	_redress()
 	_apply_season()
+
+
+## 天黑几成（0 白天，1 夜里）：拍照时能把钟拨到天亮以前，游戏里的一天从六点半才开始（print_light.gd）
+static func night_at(m: float) -> float:
+	return maxf(1.0 - smoothstep(300.0, 372.0, m), smoothstep(1090.0, 1200.0, m))
+
+
+## 拍照时把钟点、天气借来用：只改画面，游戏里的钟照走。what = {minute, night, weather}；空的就是还回去
+func borrow_air(what: Dictionary) -> void:
+	if _borrowed.is_empty():
+		if what.is_empty():
+			return
+		_real = {"minute": minute, "night": night, "weather": weather, "today": today}
+	_borrowed = what
+	var use := _real if what.is_empty() else what
+	minute = float(use.minute)
+	night = float(use.night)
+	var was := weather
+	weather = str(use.weather)
+	today = str(use.get("today", weather))
+	if weather != was:
+		_apply_season()
+	else:
+		_apply_time()
 
 
 ## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）
@@ -575,6 +611,10 @@ func _apply_season() -> void:
 
 ## 时钟：太阳从左边（东）升起、右边落下；傍晚暖、夜里月光冷，路灯、亮窗、店里的灯一盏盏亮
 func set_time(p_minute: float, p_night: float) -> void:
+	if not _borrowed.is_empty():
+		_real.minute = p_minute
+		_real.night = p_night
+		return
 	minute = p_minute
 	night = p_night
 	_apply_time()
@@ -622,7 +662,7 @@ func _apply_time() -> void:
 	var elev := sin(t * PI)
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
-	var overcast := maxf(rain * 0.9, snow * 0.6)
+	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
 	var pal := palette_at(minute, night, overcast)
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
@@ -685,6 +725,8 @@ func _apply_time() -> void:
 	_apply_lamps()
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
+	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
+		set3d.air(self)
 	if post != null:
 		post.set_shader_parameter("halo", (0.0 if scene_id in SLANT_SETS else 0.3) * night)
 
@@ -718,6 +760,13 @@ func _apply_lamps() -> void:
 
 ## 2D 镜头看到的世界矩形 → 3D 相机（Z = 0 的面上逐像素重合）
 func _sync_camera() -> void:
+	if lens != null:
+		lens.aim(cam)
+		return
+	if cam.projection != Camera3D.PROJECTION_FRUSTUM:  # 刚从别人手里接回来
+		cam.projection = Camera3D.PROJECTION_FRUSTUM
+		cam.near = NEAR
+		cam.far = 260.0
 	var c2: Camera2D = world.camera
 	if c2 == null:
 		return
@@ -783,15 +832,26 @@ func _sync_actors(delta: float) -> void:
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
 		var lp: String = a._loop
+		var em: String = a._emote
+		var em_n: int = a.emote_n
+		var posed: bool = not pose.is_empty() and not a.walking and not a.asleep
+		if posed:
+			lp = str(pose.get("loop", ""))
+			em = str(pose.get("emote", ""))
+			em_n = -1 - int(pose.get("n", 0))
+			f.face_to = 0
+		f.rotation.y = float((pose.get("turn", {}) as Dictionary).get(r, 0.0)) if posed and not pose.has("duet") and lp == "" else 0.0
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
 		f.live = str(Figure.Daily.LIVE.get(a.doing, "")) if lp != "" and lp != "pass" else ""
-		if f.emote != a._emote or f.emote_n != a.emote_n:
+		if f.emote != em or f.emote_n != em_n:
 			f.emote_t = 0.0
 			f.restage()
-		f.emote_n = a.emote_n
-		f.emote = a._emote
+		f.emote_n = em_n
+		f.emote = em
+		if posed and em != "":
+			f.emote_t = minf(f.emote_t, float(pose.get("t", 1.0)))
 		f.asleep = a.asleep
 		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
 		_take_seat(r, a, f, delta)
@@ -812,7 +872,7 @@ func _sync_actors(delta: float) -> void:
 	if q != null and m != null:
 		q.partner = m
 		m.partner = q
-		var near := q.visible and m.visible and q.position.distance_to(m.position) < 2.2
+		var near := q.visible and m.visible and q.position.distance_to(m.position) < (2.2 if pose.is_empty() else 5.0)
 		q.mate = m.position if near else Vector3.INF
 		m.mate = q.position if near else Vector3.INF
 		var both: bool = near and q.loop != "" and m.loop != "" and not (q.walking or m.walking or q.asleep or m.asleep)
@@ -841,6 +901,9 @@ func ask_duet(name: String, secs := 20.0) -> void:
 
 func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	_ask_left -= delta
+	if not pose.is_empty():
+		_hold_duet(q, m, near, delta)
+		return
 	var free := near and absf(q.position.y - m.position.y) < 0.1
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
@@ -868,6 +931,23 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 			_duet_name = ""
 	for f: Node3D in [q, m]:
 		f.duet = _duet_name if _duet_t > 0.0 else ""
+		f.duet_t = _duet_t
+		f.duet_n = _duet_n
+
+
+## 拍照：点了哪一出就演哪一出，演到那一秒停住；没点的时候两个人都别自己演起来
+func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
+	var want := str(pose.get("duet", "")) if near and q.stage == m.stage else ""
+	if want != _duet_name or int(pose.get("n", 0)) != _duet_n:
+		_duet_t = 0.0
+	_duet_name = want
+	_duet_n = int(pose.get("n", 0))
+	_duet_wait = 3.5
+	if want != "" and absf(absf(q.position.x - m.position.x) - _duet_gap(q, m)) < 0.06:
+		var stop := float(pose.get("t", 2.0))
+		_duet_t = stop if _duet_t > stop else minf(_duet_t + delta, stop)
+	for f: Node3D in [q, m]:
+		f.duet = want if _duet_t > 0.0 else ""
 		f.duet_t = _duet_t
 		f.duet_n = _duet_n
 
@@ -946,7 +1026,7 @@ func _stow_shared() -> void:
 
 
 func _sync_umbrella(delta: float) -> void:
-	if weather != "rain" or set3d == null:
+	if weather != "rain" or set3d == null or pose.has("duet") or pose.has("emote") or pose.has("loop"):
 		_stow_umbrella()
 		return
 	var q: Node3D = figures.get("qing")
@@ -1081,7 +1161,7 @@ func _sync_folks() -> void:
 		f.loop = want
 		if "seated" in n:
 			n.seated = f.props.has("own_stool") and (f.props.own_stool as Node3D).visible
-		_folk_cull(f, n.visible, shadow)
+		_folk_cull(f, n.visible and not hush, shadow)
 	for n in folk_figs.keys():
 		if not live.has(n):
 			folk_figs[n].queue_free()
@@ -1113,6 +1193,8 @@ func _folk_cull(f: Node3D, shown: bool, shadow: Vector2) -> void:
 
 ## 镜头框在 Z = z 那个面上的左右边（世界 x，米）
 func _frame_x(z: float) -> Vector2:
+	if lens != null:
+		return Vector2(-INF, INF)
 	var aspect := float(vp.size.x) / maxf(1.0, float(vp.size.y))
 	var half := cam.size * 0.5 * aspect * maxf(cam.position.z - z, NEAR) / NEAR
 	return Vector2(cam.position.x - half, cam.position.x + half)

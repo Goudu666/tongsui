@@ -25,6 +25,7 @@ var _menu_pick: Dictionary = {}  ## spot id -> 菜单上点中的那件事的 id
 var _menu_sig := ""          ## 现在摆着的那排牌子是哪个点位、哪几件、点中哪件：一样就不重摆
 var _menu_slot := -1
 var _action_dim: Variant = null  ## 行动按钮上的字现在是不是灰的（null：还没设过）
+const MENU_WITH_WAYS := 6   ## 摆着怎么上班的那排，连别的事一共最多摆几块（早点铺的菜单长，再多就出屏）
 const SLEEP_EARLY_BEFORE := 3  ## 傍晚以前睡下算「早」：要按两下
 var _sleep_armed_at := -1
 
@@ -117,7 +118,7 @@ func show_spot_action() -> void:
 			if not bool(a.get("duty", false)) and (m.world.partner_doing(spot, a) or _partner_did_here(spot, a)):
 				want = str(a.id)
 				break
-	if want == "" and bool(m.world.action_of(spot).get("_late", true)):
+	if want == "" and head_off(m.world.action_of(spot)):
 		# 原来那几件这会儿都不在钟点上：先摆菜单上现在就能做的那件
 		for a in menu:
 			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)):
@@ -133,7 +134,7 @@ func show_spot_action() -> void:
 		# 一睁眼就站在床边：大按钮写着「睡觉」，头一回玩的人一按，这一天就没了。天还亮着就说清楚，按两下才睡
 		cost.append("睡到明天" if m.world.slot >= SLEEP_EARLY_BEFORE else ("再按一下，今天就过完了" if _sleep_armed() else "天还亮着，今天就过完了"))
 	elif bool(act.get("duty", false)):
-		cost.append("到 %s" % P.clock(float(act.get("until", 930))))
+		cost = ActionText.duty_cost(act)
 	elif bool(act.get("quick", false)):
 		cost.append("顺手的事")
 	else:
@@ -247,13 +248,27 @@ func _menu_act(b: Button) -> String:
 	return "" if id == str(b.get_meta("first", "")) else id
 
 
-## 一排小牌子：这个点位能做的几件事。只有一件就不摆；摆着的和上一帧一样就不重摆
-func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
+## 头一件这会儿做不了（没有，或者不在钟点上）。没写 _late 就是现在能做：
+## 原来拿 true 兜底，头一件是「出摊」的人站在早点铺跟前，大按钮写的是「买套煎饼果子」，班上不成
+static func head_off(head: Dictionary) -> bool:
+	return head.is_empty() or bool(head.get("_late", false))
+
+
+## 牌子上摆哪几件。睡觉、上学不摆（大按钮自己写着）；上班那天能挑怎么上的（duty 带着另外两种过法），
+## 照常和那两种排在最前头，不在钟点上的让开，免得一排摆不下
+static func menu_picks(menu: Array) -> Array:
+	var ways := menu.any(func(a): return bool(a.get("duty", false)) and bool(a.get("menu", false)))
 	var picks: Array = []
 	for a in menu:
-		if bool(a.get("duty", false)) or bool(a.get("sleep", false)):
+		if bool(a.get("sleep", false)) or (bool(a.get("duty", false)) and not ways) or (ways and bool(a.get("_late", false))):
 			continue
 		picks.append(a)
+	return picks.slice(0, MENU_WITH_WAYS) if ways else picks
+
+
+## 一排小牌子：这个点位能做的几件事。只有一件就不摆；摆着的和上一帧一样就不重摆
+func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
+	var picks := menu_picks(menu)
 	if picks.size() < 2:
 		m.menu_box.visible = false
 		return

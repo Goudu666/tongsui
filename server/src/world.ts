@@ -574,7 +574,10 @@ function worldDuty(s: LifeState, c: Content, role: Role): Duty | null {
   var tr = lifeTrack(c, s.persons![role], lifeAgeAt(s.turn));
   var d = s.world!.rest ? tr.restDuty || null : tr.duty;
   // 带着 rules.daily.flagDuty 里的标记（家里有人住院的少年）：上学拖到傍晚，歇着的日子在医院（outside.ts，返回副本）
-  return outsideFlagDuty(s, c, role, d, !!s.world!.rest);
+  var today = outsideFlagDuty(s, c, role, d, !!s.world!.rest);
+  // 今天这个班挑了别的过法（shift.ts）：几点下班、挣多少、累多少都按那一份
+  var way = s.world!.shift && s.world!.shift[role];
+  return way && today ? shiftDuty(c, s.persons![role], lifeAgeAt(s.turn), today, way) || today : today;
 }
 
 /** 这一天的工钱：路上写的数，乘上关口挣来的那一级、家境的那一截（rules.yaml → daily.wageFlags，wageFlagsFrom 岁起才乘） */
@@ -665,6 +668,13 @@ function worldPickAction(s: LifeState, c: Content, role: Role, sp: Spot, want?: 
   var slot = s.world!.slot;
   var why = "这儿现在没什么可做的";
   var late: Action | null = null;
+  // 上班的另外两种过法（「duty:push」「duty:half」，shift.ts）：做的还是日程这一件
+  var way = shiftOfWant(want);
+  if (way) {
+    var od = worldDutyOpen(s, c, role);
+    if (!od || od.spot !== sp.id || !shiftHas(s, c, role, way)) return { act: null, why: "今天不行" };
+    want = "duty";
+  }
   if (want && sp.actions.indexOf(want) < 0) return { act: null, why: "这儿没有这件事" };
   for (var i = 0; i < sp.actions.length; i++) {
     if (want && sp.actions[i] !== want) continue;
@@ -1099,6 +1109,7 @@ function worldAct(s: LifeState, c: Content, role: Role, spotId: string, once?: b
     a.until = null;
     a.bed = worldClock(w, a); // 几点睡下的：早睡的人第二天缓得过来（sim.ts → lifeEndDay）
   } else if (act.duty) {
+    shiftSet(w, role, shiftOfWant(want));
     a.until = SLOTS[worldDutySlots(worldDuty(s, c, role)!)[1]][1];
     w.dutyDone[role] = true;
   } else {
@@ -1159,7 +1170,7 @@ function worldCancel(s: LifeState, c: Content, role: Role): string | null {
   if (!a.action) return "这一段还没定";
   if (a.from !== undefined && a.from < w.slot) return "已经在" + worldFindAction(c, a.action).label + "了";
   var act = worldFindAction(c, a.action);
-  if (act.duty) w.dutyDone[role] = false;
+  if (act.duty) { w.dutyDone[role] = false; shiftSet(w, role, null); }
   if (!act.duty && !act.sleep && a.fee) { // 进门的钱退回来（被带的退给对门）
     var payer = a.guest ? lifeOther(role) : role;
     s.persons![payer].money += a.fee;
@@ -1271,6 +1282,7 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   // 心愿（wish.ts）：整段押上的这一段记一回。搭伴的口径和上面记时间条的一样
   var wishTg = !!a.together || (a.until !== null && a.until !== undefined && (a.tgMin || 0) * 2 >= a.until - learnFrom && (a.tgMin || 0) > 0);
   var wished = !duty && !act.duty ? wishStep(s, c, role, act, wishTg) : null;
+  if (duty) shiftTally(s, c, role);
   worldClearAction(a);
   var tie = (learned && learned.tie) || (wished && wished.tie) || null;
   var tp = (learned && learned.tp) || (wished && wished.tp) || null;

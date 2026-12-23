@@ -92,6 +92,29 @@ function live(seed, met, content = C, hook = () => {}) {
   console.log("✓ 重场戏：小时候埋下的，老了照着念");
 }
 
+// ---------- 2 之二. 一个人知道、另一个不知道的：两块屏幕上各说各的；各自的事，TA 那头只看见一句 ----------
+{
+  const s = lifeAt(27);
+  s.persons.qing.flags.push("rx_quota_hid", "rx_quota_took");
+  s.persons.mei.flags.push("rx_quota_knew", "rx_quota_paper");
+  const pre = G("dramaBefore")(s, C, { eventId: "y_fight_quota", kind: "mirror", roles: ROLES, choices: {}, shadow: [] });
+  const text = (v) => v.map((l) => l.t).join("\n");
+  assert.ok(/名单，折了四折，就在你兜里/.test(text(pre.mei)), "揣着名单的那个，自己知道兜里有什么");
+  assert.ok(!/名单|兜里/.test(text(pre.qing)), `瞒着的那个还不知道 TA 看见过：${text(pre.qing)}`);
+  const v = after(s, "y_fight_quota", "why", "why");
+  assert.ok(v.qing.some((l) => l.includes(`${NAMES.mei}掏出一张红纸`)), "掏出来，才看见");
+
+  const solo = (id, pick) => G("dramaAfter")(s, C, { turn: s.turn, kind: "solo", events: { qing: id, mei: null }, choices: { qing: pick, mei: null } });
+  assert.deepEqual(J(solo("dq_saturday", "exam").mei.map((l) => l.t)), ["八个人抬，来了七个。临时喊了楼下修车的。"], "没去抬的，那头看见的是少一个人");
+  assert.equal(solo("dq_name", "hide").mei, undefined, "瞒着的事，那头什么也看不见");
+  // 瞒着的事登记过的，发给 TA 的那份连这几句也一块儿遮了
+  const e = { turn: s.turn, age: 27, label: "", minute: 0, kind: "solo", events: { qing: "dq_paper", mei: null }, choices: { qing: "skip", mei: null }, shadow: [], text: "" };
+  const sent = G("secretMask")(s, C, "mei", G("dramaEntries")(s, C, [e])[0]);
+  assert.equal(sent.kind, "hush");
+  assert.equal(sent.drama, undefined);
+  console.log("✓ 重场戏：各看各的，谁知道什么就说什么");
+}
+
 // ---------- 3. 内容里的每一句：两个人把每种选法都走一遍，都说得出来，没有空洞，长短合适 ----------
 {
   const said = new Set();
@@ -112,7 +135,10 @@ function live(seed, met, content = C, hook = () => {}) {
       s.persons.qing.flags.push("p_promise");
       if (id === "death") { mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "death", gone: i % 2 ? "qing" : "mei", events: {}, choices: {} })); lines++; continue; }
       const roles = ev.kind === "solo" ? ["qing"] : ROLES;
-      if (ev.kind === "solo") s.persons.mei.alive = false;
+      if (ev.kind === "solo" && i % 2) s.persons.mei.alive = false; // 一半是走了的在旁边看着，一半是 TA 在另一头
+      // 只有一个人知道的那几句：标记这回在这边，下回在那边
+      const known = [...new Set((D.list[id].before || []).concat(D.list[id].after || []).flatMap((x) => (x.meHas || []).concat(x.taHas || [])))];
+      known.forEach((f, k) => s.persons[ROLES[(i + k) % 2]].flags.push(f));
       const pre = G("dramaBefore")(s, C, { eventId: id, kind: ev.kind, roles, choices: {}, shadow: [] });
       mark(pre);
       lines += pre ? 1 : 0;

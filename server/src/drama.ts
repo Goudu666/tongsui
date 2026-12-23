@@ -26,6 +26,9 @@ interface DramaItem {
   /** 两个人标记的并集 */
   flags?: string[];
   notFlags?: string[];
+  /** 只看我身上 / 只看 TA 身上：一个人知道、另一个不知道的事，两块屏幕上各说各的 */
+  meHas?: string[];
+  taHas?: string[];
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
   voice?: "me" | "ta";
@@ -33,7 +36,8 @@ interface DramaItem {
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
 interface DramaRecall { from: string[]; as: { [pick: string]: string } }
-interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string } }
+interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string };
+  /** 各自的事（solo）：TA 那边不知道是什么事，只看见这一句（提示条，不演） */ other?: { [option: string]: string } }
 interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
 interface Content { drama?: DramaContent }
 interface LogEntry { /** 选完以后的几句（只在发给客户端的那一份上，不进长卷） */ drama?: DramaView }
@@ -90,6 +94,7 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
     var both = s.persons!.qing.flags.concat(s.persons!.mei.flags);
     if (!lifeHasAll(both, it.flags) || !lifeHasNone(both, it.notFlags)) return [];
   }
+  if (!lifeHasAll(s.persons![role].flags, it.meHas) || !lifeHasAll(s.persons![lifeOther(role)].flags, it.taHas)) return [];
   if (it.same !== undefined && (!mine || !theirs || (mine === theirs) !== it.same)) return [];
   if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
   if (it.mine && it.mine.indexOf(mine) < 0) return [];
@@ -153,6 +158,7 @@ function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
       if (!sc) continue;
       if (e.events[r]) lines = dramaLines(s, c, sc.after, r, e.choices);
       else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, e.choices);
+      else if (s.persons[r].alive && sc.other) lines = dramaLines(s, c, [{ ta: sc.other }], r, e.choices);
     }
     if (lines.length) { out[r] = lines; any = true; }
   }

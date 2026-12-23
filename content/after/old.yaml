@@ -365,3 +365,22 @@ pl_ln_family:
   sit: 相片里就你没笑。孩子说，像个当家的。
   hands: 师傅说手别攥着。松开了，又攥上了。
   small: 抱着孩子，就知道手往哪儿搁了。
+dq_page:
+  give: TA 拿铅笔，在第三题边上画了个圈。
+  fold: 纸是铜版的，沉得慢。
+  keep: 夹层里还有半截铅笔，也没动。
+dq_page_knew:
+  give: 订书钉换了新的，咔的一声。
+  fold: TA 箱底那份，还是从七跳到九。
+  keep: 夹层里还有半截铅笔，也没动。
+dq_page_alone:
+  solve: 第三题。那年 TA 也没做对。
+  burn: 灰飘起来，往河那边去了。
+dq_number_back:
+  hand: 出来的时候，TA 把号还给你，说留着。
+  just: 看完了，两个人去喝了碗馄饨。
+  seat: 叫到号，TA 站起来，把外套留在了座上。
+dq_number_mine:
+  swap: TA 进去以后，你数了数，前头还有三十七个。
+  wait: 肩膀麻了半边，你没动。
+  go: 公共汽车来了，你没上，又往回走。

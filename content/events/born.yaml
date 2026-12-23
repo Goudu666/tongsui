@@ -299,13 +299,13 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 23, maxAge: 29, flags: [ born_compound ], notFlags: [ fam_cut, left_city, no_job ] }
+  requires: { minAge: 25, maxAge: 29, flags: [ born_compound ], notFlags: [ fam_cut, left_city, no_job, rx_quota_took, rx_quota_back ] }
   title: 一个名额
   text: 单位有一个进修的名额，考试你排第三。晚上你爸放下电话，说：「名单上，你在头一个。」
   options:
-    - { id: take, text: 去，把书念好, tags: [ competitive ], effects: { self: { mind: 1, mood: -2 }, money: 8 } }
+    - { id: take, text: 去，把书念好, tags: [ competitive ], effects: { self: { mind: 1, mood: -2 }, money: 8, flags: [ rx_bd_went ] } }
     - { id: give, text: 找领导，让第一名去, tags: [ responsible ], effects: { self: { charm: 1, mood: 1 }, flags: [ rx_bd_quota ] } }
-    - { id: ask, text: 问你爸欠了谁的情, tags: [ patient ], effects: { self: { mind: 0.5, mood: -4 } } }
+    - { id: ask, text: 问你爸欠了谁的情, tags: [ patient ], effects: { self: { mind: 0.5, mood: -4 }, flags: [ rx_bd_went ] } }
 - id: bd_c_dance
   kind: solo
   stage: young

@@ -12,7 +12,7 @@ extends Node
 
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
-const DuetUi := preload("res://scripts/duet/duet_ui.gd")
+const Outcome := preload("res://scripts/ui/outcome.gd")
 
 ## 从主场景（scripts/main.gd）读的属性
 const READS := ["world", "net", "life", "last_world", "my_role", "content", "events_by_id", "ui", "screen",
@@ -229,7 +229,7 @@ func _on_log_entries(data: Dictionary) -> void:
 			"mirror":
 				var evs: Variant = main.get("events_by_id")
 				var ev: Variant = evs.get(e.events.get("qing")) if evs is Dictionary and e.get("events") is Dictionary else null
-				var well: bool = e.get("resonance") == true and not (ev is Dictionary and DuetUi.broke(e, ev))  # 一块儿吵翻了，不放那句圆满的
+				var well: bool = e.get("resonance") == true and not (ev is Dictionary and Outcome.broke(e, ev))  # 一块儿吵翻了，不放那句圆满的
 				audio.sting("resonance" if well else "mismatch", 0.0)
 			"milestone":  # 关口揭晓：同路是合上的那一句；分开走，只剩我这半句，没人接
 				# 我这把尺子要是数起来了，揭晓的高光（rise / pass / miss）就接管了，这句不再叠。

@@ -49,6 +49,7 @@ python3 pack_songs.py /tmp/songs/deliver young   # 压进 client/audio/songs/
 | --- | --- |
 | `engine.py` | 合成器（锯齿、FM、人声共振峰）、鼓、混响、压缩、限幅、音色库播放、`Song`（时间线和混音） |
 | `theme.py` | 共用的旋律、和弦指法 |
+| `real.py` | 按真乐器发声的道理现算的拨弦（尼龙吉他、爵士吉他、低音提琴）、电钢、长笛、真鼓单发 |
 | `palette.py` | 五个年纪各自的主奏乐器，贝斯、电钢这些大家都用的伴奏 |
 | `build.py`、`deliver.py`、`shorts.py` | 试听、交货、短的 |
 | `check.py`、`clash.py` | 没有耳朵时的两种检查 |
@@ -59,6 +60,7 @@ python3 pack_songs.py /tmp/songs/deliver young   # 压进 client/audio/songs/
 
 - 接歌的播放器在过线那段剩 1.5 秒、长大那段剩 0.2 秒时让副歌进来（`music_player.gd` 的 `HL_RELEASE`、`GROW_TAIL`）。`shorts.py` 的长短照这两个数算，改了要重出。
 - 音色库里的合唱、弦乐有几件偏音十几到三十音分，`engine._tune` 会自动校。
+- 慢歌里音色库一听就像电子琴，因为同一个键每次都是同一段录音。`real.py` 的弦和电钢每个音都现算，再和音色库叠：贝斯、尼龙吉他、长笛两层都要，爵士吉他和电钢以算的为主。改一件先单独量再放回去，单独好听的放进歌里不一定好。
 - 手机外放没有低音：贝斯一定要有 250~1500 Hz 的失真层（`palette.bass`）。
 - 副歌光变响不够，还要变宽变亮：`Song.bloom`。
 

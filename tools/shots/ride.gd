@@ -123,7 +123,7 @@ func _real() -> void:
 		elif i == 72:
 			main._close_modal()
 			L._go("%s:%s" % [opt.by, opt.to], str(opt.by), str(opt.to))
-		elif i == 190:                  # 过一会儿 TA 也坐上这辆车来了
+		elif i == 180:                  # 过一会儿 TA 也坐上这辆车来了
 			d.world.actors.mei.x = there.x + 130.0
 			d.world.actors.mei.y = there.y
 		if net.after > 0:
@@ -135,7 +135,7 @@ func _real() -> void:
 				d.world.lift.on = {"role": "qing", "by": opt.by, "to": net.to, "ok": true}
 				main.world.me().position = Vector2(there.x, there.y)
 				main.world.me().walk_target = main.world.me().position
-		if i % 5 == 0 or i == 190:
+		if i % 5 == 0 or i == 180:
 			main._on_world_state(d.world)
 		await process_frame
 		if i % int(opt.every) == 0:

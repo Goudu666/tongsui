@@ -342,6 +342,7 @@ func _prewarm(ex: Dictionary) -> void:
 	var paths: Array = []
 	if Stage3D.supports(id):
 		paths.append(Stage3D.BUILDERS[id])
+		stage3d.warm_folks(street.who_at(id))
 	else:
 		paths = SceneArt.slice_paths(id)
 		paths.append_array(street.sheet_paths(id))

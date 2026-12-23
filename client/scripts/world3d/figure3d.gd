@@ -110,9 +110,60 @@ func _layers(n: Node) -> void:
 
 ## 读一份模型（读过的记着）。glb 里：body 蒙皮，face、hair、tail* 是头这一节上的硬块。
 static func _model(id: String) -> Dictionary:
-	var home := HUMANS if humans and dir_path.begins_with("res://") and ResourceLoader.exists(HUMANS + id + ".glb") else dir_path
-	if _models.has(home + id):
-		return _models[home + id]
+	var key := _home(id) + id
+	if _busy.has(key):
+		_land(key)  # 后台正读着：等它读完，别再读一份
+	if not _models.has(key):
+		_models[key] = _read(id)
+	_used.erase(key)
+	_used.append(key)
+	return _models[key]
+
+
+static func _home(id: String) -> String:
+	return HUMANS if humans and dir_path.begins_with("res://") and ResourceLoader.exists(HUMANS + id + ".glb") else dir_path
+
+
+static var _busy := {}   ## 名字 → [后台任务, 装结果的盒子]
+static var _used := []   ## 用过的模型，最近用的在后头（trim 从头上放）
+
+
+## 先在后台线程上读着。读好了（能马上搭人）回 true；没读好回 false，下一帧再来问。
+## 一个人要读六十到一百毫秒（电脑上），手机翻几倍：放在主线程上，走进早市头一帧要愣一两秒，路人走进镜头也要顿一下
+static func warm(id: String) -> bool:
+	var key := _home(id) + id
+	if _models.has(key):
+		return true
+	if not _busy.has(key):
+		var box := []
+		_busy[key] = [WorkerThreadPool.add_task(func(): box.append(_read(id)), false, "人物 " + id), box]
+		return false
+	if not WorkerThreadPool.is_task_completed(_busy[key][0]):
+		return false
+	_land(key)
+	return true
+
+
+static func _land(key: String) -> void:
+	WorkerThreadPool.wait_for_task_completion(_busy[key][0])
+	_models[key] = _busy[key][1][0]
+	_busy.erase(key)
+
+
+## 关游戏、拆舞台之前把后台读着的收个尾
+static func settle() -> void:
+	for key: String in _busy.keys():
+		_land(key)
+
+
+## 只留最近用过的 keep 个，别的放掉（身上还穿着的不受影响，网格是引用计数的）：一辈子遇上的人全攥着，手机内存吃不消
+static func trim(keep: int) -> void:
+	while _used.size() > keep:
+		_models.erase(_used.pop_front())
+
+
+static func _read(id: String) -> Dictionary:
+	var home := _home(id)
 	var scene: Node
 	var from_res := home.begins_with("res://")
 	if from_res:
@@ -155,12 +206,10 @@ static func _model(id: String) -> Dictionary:
 						q[1] = _cut(q[1], JSON.parse_string(FileAccess.get_file_as_string(hide)))
 			m.parts.append(["cloth", m.cloth.mesh, m.cloth.skin])
 		scene.free()
-		_models[home + id] = m
 		return m
 	var png := home.path_join(id + "_fringe.png")
 	m.fringe = load(png) if from_res else ImageTexture.create_from_image(Image.load_from_file(png))
 	scene.free()
-	_models[home + id] = m
 	return m
 
 

@@ -62,9 +62,11 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		var peopled := (Time.get_ticks_usec() - t1) / 1000.0
-		for i in 4:
+		for i in 40:  # 手机档的街坊是后台读好了一帧露一个：等人到齐
 			main._preview_minute = minute
 			await process_frame
+			if i > 4 and w.stage3d.folk_figs.size() >= w.street._people.size() + w.street._walkers.size():
+				break
 		# 脚本这一帧花多久：从一帧开头到交给渲染之前
 		var script_ms := 0.0
 		var st: Node = w.stage3d

@@ -459,6 +459,8 @@ func show_scene(sc: Dictionary) -> void:
 			if _sets.has(old) and is_instance_valid(_sets[old]):
 				(_sets[old] as Node).queue_free()
 			_sets.erase(old)
+		if ease_in:
+			Figure.trim(KEEP_FOLK)
 		_lamps = set3d.lamps if "lamps" in set3d else []
 		# 藏着的时候年代、季节可能变过：拿出来先对一遍
 		if set3d.has_method("set_look"):
@@ -974,6 +976,22 @@ func _sync_ball() -> void:
 	_ball.rotation.z = -(p.x - from.x) / r
 
 
+## 街坊的模型放到后台读、一帧最多搭一个（手机上）。电脑上一口气搭好，截图、单测头一帧就要看见人
+var ease_in := phone()
+const KEEP_FOLK := 9     ## 手机上最多留几个人的模型（两位主角加眼前这张图和上一张图的街坊）
+
+
+## 快要去那张图了：那边的街坊先读着（world_view 的 _prewarm，走到出口跟前就叫）
+func warm_folks(list: Array) -> void:
+	if ease_in:
+		for n: Dictionary in list:
+			Figure.warm(str(_folk_look(n).model))
+
+
+func _exit_tree() -> void:
+	Figure.settle()
+
+
 ## 街坊、路人：2D 那边照旧管谁在、干活还是歇着、往哪边让；这里只换成 3D 小人
 func _sync_folks() -> void:
 	var street = world.street
@@ -984,20 +1002,24 @@ func _sync_folks() -> void:
 	var nodes: Array = []
 	nodes.append_array(street._people)
 	nodes.append_array(street._walkers)
+	var built := false
 	for n in nodes:
 		if not is_instance_valid(n):
 			continue
 		live[n] = true
 		var f: Node3D = folk_figs.get(n)
 		if f == null:
-			f = Figure.new()
-			root3d.add_child(f)
-			f.scale = Vector3.ONE * FIG_SCALE
 			var kind := ""
 			if "speed" in n:
 				var kinds: Array = street._index.get("walkers", [])
 				kind = str(kinds[n._row]) if n._row < kinds.size() else ""
 			var lk := _folk_look(n, kind)
+			if ease_in and (built or not Figure.warm(str(lk.model))):
+				continue  # 模型还在后台读，或者这一帧已经搭过一个了：晚几帧露面，别让整个画面顿一下
+			built = true
+			f = Figure.new()
+			root3d.add_child(f)
+			f.scale = Vector3.ONE * FIG_SCALE
 			var st := str(lk.stage)
 			f.build("folk", st, lk)
 			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
@@ -1125,7 +1147,7 @@ const VEST_ALL_YEAR := ["bath_uncle"]
 
 
 ## 街坊长什么样：按 id 挑身段和一套颜色；同一个人每回来都一样
-func _folk_look(n: Node, walker := "") -> Dictionary:
+func _folk_look(n: Variant, walker := "") -> Dictionary:
 	var id := str(n.get("id")) if "id" in n else str(n.get_instance_id())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id)

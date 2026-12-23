@@ -52,6 +52,7 @@
 | `T-VIS-05` | `post3d.gdshader` 1/4 模糊与灯晕性能优化（无 mipmap） | `[AG]` | `client/shaders/3d/{blur_down,post3d}.gdshader` | `T-VIS-03` | `TODO` | 守住 Android GLES3 帧时间预算（≤ 33ms 目标） |
 | `T-VIS-06` | 显影管线 | `[CLAUDE]` | 独立新文件（三遍可分离 XDoG + 青梅挂网套印） | 无 | `DONE` | #122 已合入，#128 使用于街景留影 |
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 已接入街景留影，长卷回忆卡待接 |
+| `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
 
 ---
 

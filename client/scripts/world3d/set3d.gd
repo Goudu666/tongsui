@@ -1287,7 +1287,12 @@ func _boulder(at: Vector3, size: Vector3, col: Color, top: Color, foot: Color, s
 			_tri(hull, at + a * fat, at + b * fat, at + c * fat, n, Color.WHITE)
 
 
+## 人前头那一溜矮花池：[左, 右, z, 顶多高]。剧情镜头压低了拍，得从它上头看过去（shots3d.gd）
+var fences: Array = []
+
 func _hedge(at: Vector3, w: float, h: float) -> void:
+	if at.z > 0.5:
+		fences.append([at.x - w * 0.5 - 0.3, at.x + w * 0.5 + 0.3, at.z, at.y + h])
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("sway", 0.2)

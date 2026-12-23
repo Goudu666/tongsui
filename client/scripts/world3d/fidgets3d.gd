@@ -176,7 +176,9 @@ func home() -> String:
 
 ## 这会儿怎么站着：心里难受的时候换一副站相，过去了再换回来
 func base() -> String:
-	return "@glum" if glum else home()
+	if glum:
+		return "@glum"
+	return "@still" if _calm and _girl() else home()
 
 
 func key(name: String) -> Dictionary:
@@ -232,6 +234,12 @@ func _glum() -> Dictionary:
 	return _of({"hips": Vector3(-0.03, 0.06, -0.07), "spine": Vector3(0.02, 0.0, 0.06), "chest": Vector3(0.30, -0.06, 0.06), "neck": Vector3(0.12, -0.04, 0.0), "head": Vector3(0.12, -0.06, 0.06), "x": -0.012,
 		"ft_l": [0.72, 0.0, 0.020, 0.0, 0.16], "cl_l": Vector3(0, -0.22, 0.0), "cl_r": Vector3(0, -0.22, 0.04),
 		"face": {"smile": -0.40, "smirk": 0.0, "ache": 0.6, "brow_up": 0.4, "blink": 0.14}, "look": Vector2(0.05, -0.55)})
+
+
+## 静静站着（送别、一个人的早上）：不叉腰、不歪胯，一只手搭着另一条胳膊。平时那副俏皮的站相，这时候看着像不当回事
+func _still() -> Dictionary:
+	return _of({"hips": Vector3(0.0, 0.03, -0.03), "spine": Vector3(0.0, 0.0, 0.025), "chest": Vector3(0.04, -0.04, 0.02), "head": Vector3(0.02, -0.04, 0.03), "x": -0.006,
+		"arm_l": _hang(Vector3(0.0, 0.10, 0.07), Vector3(-0.14, 0, 0)), "arm_r": a.show._to_arm()})
 
 
 func _on_glum(change: Dictionary) -> Dictionary:

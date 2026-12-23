@@ -1,0 +1,108 @@
+extends RefCounted
+## 重场戏的分镜：content/drama.yaml 里的每一句，对着谁、用哪个镜头。话一个字不改，只管怎么拍。
+## 一出戏（PLAYS 里的一条，按事件 id 的开头认）：
+##   set     在哪儿拍：{scene, x（米）, minute, gap（米）, loop（坐着、挖着）}。scene 写 "home" 是自己家，"" 是人现在站的地方
+##   stand   两个人平时什么神气 {me, ta}：drama3d.gd 的那几出，"" 是平常站着不带笑
+##   before / after  从上往下找头一条对得上的：[认什么, 镜头, 对着谁, 临时改几个数, 换什么神气]
+##       认什么："#0" 第几句，"#-1" 末一句，"me" / "ta" 说的是谁，"v:me" / "v:ta" 谁写的信，"knock" 敲三下，"*" 都行，别的就是句子里有这几个字
+##       镜头写 "" 是不切，接着上一个拍。神气是 {me: …, ta: …}
+##   up      选完以后站起来了，不再挖
+##   tail    演完了再留一个镜头：[镜头, 几小节, 对着谁, 临时改几个数]
+## 没写的照 USUAL。为什么这么切，见 docs/CINEMA.md
+
+const HOME := "home"
+## 平时怎么切：先交代两个人站在哪，说到谁就看谁；念信停在听的人脸上，写信的人只给肩膀；敲三下，镜头别动，让声音响完
+const USUAL := {
+	"before": [["knock", ""], ["#0", "two"], ["v:me", "over", "ta"], ["v:ta", "over", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two_far"]],
+	"after": [["knock", ""], ["v:me", "over", "ta"], ["v:ta", "over", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["#0", "two"], ["*", "tight"]],
+}
+## 第三棵柳树底下：埋盒子、挖盒子是同一个机位，隔了五十年一格不差
+const WILLOW := {"scene": "river", "x": 15.35, "gap": 1.0, "minute": 620.0, "loop": "dig"}
+const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta", "over", "me", {}, {"me": "warm"}],
+	["翻过来", ""], ["放的那样", "tight", "", {}, {"me": "hear", "ta": "hear"}], ["老了再挖", "willow"], ["都这么老了", ""], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two"]]
+const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me"], ["才打开", "close", "me"], ["最底下", ""], ["不知道", "empty", "me"], ["底下压着", ""], ["#-1", "empty", "me"], ["*", "hold_it", "me"]]
+
+const PLAYS := {
+	# 三岁，隔着两扇门。全程在孩子眼睛那么高，屋子大，人小
+	"s1_door": {"set": {"scene": HOME, "minute": 560.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "kid_room", "me"], ["#1", ""], ["#2", "kid_far", "me", {}, {"me": "worry"}]],
+		"after": [["me", "face", "me", {}, {"me": "hear"}], ["ta", "close", "me", {}, {"me": "hear"}], ["*", "kid_room", "me", {}, {"me": "good"}]]},
+	"s1_meet": {"set": {"scene": "street", "x": 5.4, "minute": 470.0, "gap": 0.8}, "folks": true, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "wide", "", {"head": 56, "put": [-0.10, -0.30]}], ["#1", "two"], ["#2", "face", "me", {}, {"me": "bad", "ta": "bad"}]],
+		"after": [["me", "close", "me"], ["ta", "close", "ta", {}, {"me": "glad", "ta": "glad"}], ["老板娘", "low", "", {}, {"me": "good", "ta": "good"}], ["*", "tight"]]},
+	"s2_capsule": {"set": WILLOW, "stand": {},
+		"before": [["#0", "willow"], ["*", ""]],
+		"after": [["写的什么", "willow"], ["老了你就", ""], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
+	"s3_note": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}, "hide_ta": ["碰上"],
+		"after": [["碰上", "two", "", {}, {"ta": "worry"}], ["#0", "close", "me", {}, {"me": "hear"}], ["又怕", ""], ["*", "empty", "me"]]},
+	# 送别：谁说了「别走」，就看着谁等回话。最后车开了，人不动
+	"s4_leave_apart": {"set": {"scene": "station", "x": 24.0, "minute": 1050.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "wide"], ["*", "two"]], "after": "s4_leave", "tail": ["leave", 1.5]},
+	"s4_leave": {"set": {"scene": "street", "x": 21.4, "minute": 500.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "wide"], ["*", "leave", "", {"push": -0.03}]],
+		"after": [["「别走。」", "face", "me", {}, {"me": "so"}], ["你说什么", "over", "me"], ["路上慢点", "over", "ta"], ["me", "over", "me"], ["ta", "over", "ta"]],
+		"tail": ["leave", 1.5]},
+	"m_wed": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "close", "me", {}, {"me": "hear"}], ["*", ""]],
+		"after": [["me", "over", "me"], ["ta", "over", "ta"], ["*", "two"]], "tail": ["two_far", 1.0]},
+	"y_wedding": {"set": {"scene": ""}, "stand": {"me": "glad", "ta": "glad"}, "before": [["#0", "wide", "", {"head": 60}], ["*", "tight"]], "after": [["凑过来", "tight", "", {}, {"ta": "warm"}], ["我说的是", "face", "me", {}, {"me": "warm"}]], "tail": ["low", 1.5]},
+	"mt_wedding": "y_wedding",
+	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},
+		"before": [["*", "willow"]],
+		"after": [["knock", ""], ["v:ta", "close", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},
+	"s7_dig": {"set": WILLOW, "up": true, "stand": {}, "before": [["#0", "willow"], ["*", ""]], "after": DIG},
+	"s7_bench_note_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
+		"before": [["*", "empty", "me"]], "after": [["v:ta", "close", "me", {}, {"me": "grief"}], ["空的那一半", "empty", "me"], ["*", "hold_it", "me"]], "tail": ["empty", 1.5, "me"]},
+	"s7_bench": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "gap": 0.76, "loop": "gaze"}, "stand": {},
+		"after": [["v:me", "close", "ta"], ["v:ta", "close", "me"], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
+	# 最后一个傍晚：一个平平常常的全景，不推、不切。玩的人不该察觉这是最后一回
+	"ls_evening_wed": {"set": {"scene": HOME, "minute": 1170.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
+	"ls_evening": {"set": {"scene": "river", "x": 9.8, "minute": 1100.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
+	# 第一个早上：头几句还是昨天那种镜头。「不是 TA」那句看开门的人，不看门口
+	"ls_morning_wed": {"set": {"scene": HOME, "minute": 400.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "plain", "me"], ["#1", ""], ["才想起来", "close", "me"], ["#-1", "empty", "me"], ["*", ""]], "after": PARCEL, "tail": ["empty", 1.5, "me"]},
+	"ls_morning_shut": {"set": {"scene": "street", "x": 21.4, "minute": 430.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "plain", "me"], ["#1", "close", "me", {}, {"me": "grief"}], ["*", ""]], "after": PARCEL, "tail": ["empty", 1.5, "me"]},
+	"ls_morning": {"set": {"scene": HOME, "minute": 400.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "plain", "me"], ["#1", ""], ["门开了", "close", "me"], ["*", ""]], "after": PARCEL, "tail": ["empty", 1.5, "me"]},
+}
+
+
+## 这件事怎么拍；没有专门写的，照 USUAL 就地拍
+static func play_of(id: String) -> Dictionary:
+	var best := ""
+	for k: String in PLAYS:
+		if id.begins_with(k) and k.length() > best.length():
+			best = k
+	if best == "":
+		return {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}}
+	var p: Variant = PLAYS[best]
+	if p is String:
+		p = PLAYS[p]
+	return p
+
+
+## 这一句用哪个镜头：[镜头, 对着谁, 临时改几个数, 换什么神气]。镜头是 "" 就是不切
+static func pick(play: Dictionary, part: String, i: int, n: int, line: Dictionary, who: String) -> Array:
+	var rows: Variant = play.get(part, [])
+	if rows is String:
+		rows = PLAYS[rows][part]
+	for row: Array in (rows as Array) + (USUAL[part] as Array):
+		if _hit(str(row[0]), i, n, line, who):
+			return [row[1], row[2] if row.size() > 2 else "", row[3] if row.size() > 3 else {}, row[4] if row.size() > 4 else {}]
+	return ["two", "", {}, {}]
+
+
+static func _hit(rule: String, i: int, n: int, line: Dictionary, who: String) -> bool:
+	if rule == "*":
+		return true
+	if rule.begins_with("#"):
+		var k := int(rule.substr(1))
+		return i == (k if k >= 0 else n + k)
+	if rule == "knock":
+		return str(line.get("c", "")) == "knock" and i > 0
+	if rule.begins_with("v:"):
+		return line.has("v") and who == rule.substr(2)
+	if rule in ["me", "ta"]:
+		return not line.has("v") and who == rule
+	return str(line.get("t", "")).contains(rule)

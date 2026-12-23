@@ -138,10 +138,10 @@ func _draw() -> void:
 	var k := maxf(size.x / tex.x, size.y / tex.y) * (1.0 + 0.035 * clampf(_t / 24.0, 0.0, 1.0))  # 一直慢慢往里推
 	var full := tex * k
 	var at := (size - full) / 2.0
+	var glow := clampf(1.0 - (_t - maxf(_hit.qing, _hit.mei)) / GLOW, 0.0, 1.0)  # 谁敲都是满屋亮一下：两半张亮得不一样，当中就是一道缝
 	for role in Mark.ROLES:
 		var off := 0.0 if role == "qing" else 0.5
 		var since: float = _t - float(_hit[role])
-		var glow := clampf(1.0 - since / GLOW, 0.0, 1.0)
 		var up: bool = since < BUMP or (step == "light" and (role == me or has_other))
 		var l := clampf(_level + 0.34 * glow * glow, 0.0, 1.0) * fade
 		draw_texture_rect_region(PICS[role] if up else PICS.rest, Rect2(at + Vector2(full.x * off, 0), full * Vector2(0.5, 1.0)),

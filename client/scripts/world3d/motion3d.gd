@@ -842,6 +842,8 @@ func _weep(delta: float, wet: float) -> void:
 	skin_mat.set_shader_parameter("drip", _drip)
 	if eye_mat != null:
 		eye_mat.set_shader_parameter("tear", _wet)
+		if eye_mat.next_pass is ShaderMaterial:      # 透过刘海又画的那一层
+			(eye_mat.next_pass as ShaderMaterial).set_shader_parameter("tear", _wet)
 
 
 # ======================================================================

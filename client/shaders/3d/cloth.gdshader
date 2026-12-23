@@ -176,8 +176,11 @@ void light() {
 	}
 	float ndl = dot(NORMAL, LIGHT);
 	// 三档明暗：交界收紧一截，脸是一刀明暗，布太软会像两个画风；褶子里的过渡还留着
-	float lit = mix(smoothstep(-0.18, 0.92, ndl), 0.55 * smoothstep(-0.02, 0.10, ndl) + 0.45 * smoothstep(0.42, 0.62, ndl), 0.55);
+	float lit = mix(smoothstep(-0.18, 0.92, ndl), 0.55 * smoothstep(-0.02, 0.10, ndl) + 0.45 * smoothstep(0.42, 0.62, ndl), 0.78);
 	DIFFUSE_LIGHT += lc * lit * ATTENUATION;
+	// 明暗交界往红里偏一点（脸上的 seep 也是这个意思），影子边上不发灰
+	float edge = smoothstep(-0.16, 0.02, ndl) * (1.0 - smoothstep(0.04, 0.24, ndl));
+	DIFFUSE_LIGHT += lc * edge * ATTENUATION * vec3(0.05, -0.02, -0.01);
 	float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 2.5);
 	vec3 H = normalize(LIGHT + VIEW);
 	SPECULAR_LIGHT += lc * ATTENUATION * (fuzz * rim * smoothstep(-0.3, 0.6, ndl) + gloss * pow(max(0.0, dot(NORMAL, H)), 40.0));

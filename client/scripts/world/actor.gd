@@ -583,6 +583,11 @@ func _draw_over(cv: CanvasItem) -> void:
 	_draw_bubbles(cv, head, c)
 
 
+## 正往哪边走（-1 左 / 1 右，站着是 0）：3D 的镜头跟着往那边让一点
+func heading() -> float:
+	return 0.0 if not walking else (1.0 if _dir == 2 else -1.0)
+
+
 ## 两人面对面时，气泡往外让。按眼前的位置算，插值、离线逛逛、两个人恰好站在同一点也管用。
 func bubble_side() -> float:
 	if is_instance_valid(neighbor) and neighbor.visible and absf(position.y - neighbor.position.y) < 120.0 and absf(position.x - neighbor.position.x) < scale.x * 138.0:

@@ -6,6 +6,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 //   薄的地方（耳朵、鼻翼）背光时透红。
 // 光的约定见 ink.gdshaderinc：环境光 = 影色，LIGHT_COLOR / PI = 主光色 - 影色；颜色都是 sRGB 原值。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -80,7 +81,9 @@ float ggx(float nh, float a) {
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		key = skin_lamp(key);
 	}
@@ -106,8 +109,8 @@ void light() {
 		DIFFUSE_LIGHT += fill * (1.0 - pow(d, vec3(1.3)) * att) * (1.0 - 0.7 * g_night);
 	}
 	// 透光
-	float back = clamp(dot(-geo_n, LIGHT) * 0.7 + 0.35, 0.0, 1.0) * v_thin * v_thin;
-	DIFFUSE_LIGHT += key * vec3(0.85, 0.20, 0.10) * back * (LIGHT_IS_DIRECTIONAL ? 0.55 : 0.10);  // 灯照不透人，夜里透红只剩耳朵尖一点
+	float thru = clamp(dot(-geo_n, LIGHT) * 0.7 + 0.35, 0.0, 1.0) * v_thin * v_thin;
+	DIFFUSE_LIGHT += key * vec3(0.85, 0.20, 0.10) * thru * (LIGHT_IS_DIRECTIONAL ? 0.55 : 0.10);  // 灯照不透人，夜里透红只剩耳朵尖一点
 	// 两层高光
 	vec3 H = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, H), 0.0, 1.0), nv = clamp(dot(NORMAL, VIEW), 0.02, 1.0), vh = clamp(dot(VIEW, H), 0.0, 1.0);

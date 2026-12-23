@@ -96,7 +96,7 @@ static func forget_slow() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mobile := OS.has_feature("mobile") or OS.has_feature("web")
+	var mobile := Stage3D.phone() or OS.has_feature("web")
 	_render_scale = 1.0 if quality == "keyart" else (0.8 if mobile else 1.0)
 	_build_viewports(mobile)
 	_build_world(mobile)
@@ -106,6 +106,14 @@ func _ready() -> void:
 	_watching = quality != "keyart" and Stage3D.mode == "auto"
 	_resize()
 	resized.connect(_resize)
+
+
+## 还没进树之前先问一声：这一页的人都在后台读好了没有。没好就接着放静帧，别把点按钮的手指卡住
+func warm() -> bool:
+	var ok := true
+	for fd: Dictionary in shot.get("figs", []):
+		ok = Stage3D.Figure.warm("%s_%s" % [fd.role, fd.stage]) and ok
+	return ok
 
 
 func _build_viewports(mobile: bool) -> void:

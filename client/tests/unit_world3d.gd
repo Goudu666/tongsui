@@ -355,70 +355,57 @@ func _initialize() -> void:
 	stc.show_scene({"id": "street", "width": 4000, "floors": [760]})
 	check(stc._sets.is_empty() and stc.set3d == null, "换成 2D 该全拆")
 	stc.queue_free()
-	# 画面设置：自动模式量开头几秒，太卡就退回 2D、记下来；菜单里再选一次就重试；选 2D 就不开
+	# 画面设置：自动模式一直量着，吃力先降画质，降到底还是太卡才退回 2D、记下来；菜单里再选一次就重试；选 2D 就不开。怎么判见 unit_pace
 	Stage3D.set_mode("auto", false)
 	check(Stage3D.supports("street"), "自动模式默认开 3D")
 	var st4 := Stage3D.new()
 	var fell := [false]
 	st4.fell_back.connect(func(): fell[0] = true)
-	for i in 120:
+	var fine: Array = [st4._render_scale, st4.vp.mesh_lod_threshold]
+	for i in 600:
 		st4._watch(0.016)
-	check(not fell[0] and not Stage3D.auto_off, "60 帧不该退回 2D")
-	var st5 := Stage3D.new()
-	st5.fell_back.connect(func(): fell[0] = true)
-	var fine: Array = [st5._render_scale, st5.vp.mesh_lod_threshold]
-	for i in 80:
-		st5._watch(0.08)
-	check(not fell[0] and Stage3D.light and st5._render_scale < fine[0] and st5.vp.mesh_lod_threshold > fine[1], "12 帧该先降一档画质，不急着退回 2D")
-	for i in 80:
-		st5._watch(0.08)
-	check(fell[0] and Stage3D.auto_off and not Stage3D.supports("street"), "降了一档还是 12 帧，该退回 2D")
+	check(not fell[0] and Stage3D.rung == 0, "60 帧不该动画质")
+	for i in 100:
+		st4._watch(0.08)
+	check(not fell[0] and Stage3D.rung > 0 and st4._render_scale < fine[0], "12 帧该先降画质，不急着退回 2D")
+	for i in 600:
+		st4._watch(0.08)
+	check(fell[0] and Stage3D.auto_off and not Stage3D.supports("street"), "画质降到底还是 12 帧，该退回 2D")
+	check(st4.vp.mesh_lod_threshold > fine[1], "降到底该连减面阈值一起放宽")
 	Stage3D.set_mode("auto", false)
-	check(Stage3D.supports("street") and not Stage3D.auto_off and not Stage3D.light, "再选一次自动该重试 3D，画质也回到头一档")
-	# 25 帧的手机：降一档就停在那儿，不退回 2D
+	check(Stage3D.supports("street") and not Stage3D.auto_off and Stage3D.rung == 0, "再选一次自动该重试 3D，画质也回到头一级")
+	st4._watch(0.016)
+	check(st4._render_scale == fine[0] and st4.pace.rung == 0, "台上的画质也该跟着回去")
+	# 25 帧的手机：降了画质留在 3D，不退回 2D
 	fell[0] = false
-	var st7 := Stage3D.new()
-	st7.fell_back.connect(func(): fell[0] = true)
-	for i in 160:
-		st7._watch(0.04)
-	check(not fell[0] and Stage3D.light and not Stage3D.auto_off and Stage3D.supports("street"), "25 帧的手机该降一档留在 3D")
-	st7.free()
-	Stage3D.set_mode("auto", false)
+	for i in 2000:
+		st4._watch(0.04)
+	check(not fell[0] and Stage3D.rung > 0 and Stage3D.supports("street"), "25 帧的手机该留在 3D")
 	Stage3D.set_mode("off", false)
 	check(not Stage3D.supports("street"), "选了 2D 就不开 3D")
-	# 搭新图、编 shader 偶尔卡一两帧几百毫秒：一帧最多算 WATCH_CAP，不该就此退回 2D
 	Stage3D.set_mode("auto", false)
-	fell[0] = false
+	# 搭了一张新图：跳过头一秒半再量，不把搭图那几帧算进去
 	var stw := Stage3D.new()
 	root.add_child(stw)
-	stw.fell_back.connect(func(): fell[0] = true)
-	# 一台 33 帧的手机：窗口里卡一下 1.5 秒（不夹的话平均 47 ms，过线）
-	for i in 260:
-		stw._watch(1.5 if i == 80 else 0.03)
-	check(not fell[0] and not Stage3D.auto_off, "33 帧的手机测速时卡一下 1.5 秒不该退回 2D")
-	# 量完以后菜单里再选一次「自动」：从头再量（以前这次运行就不量了）
-	check(stw._watched, "量完该记下量过了")
-	Stage3D.set_mode("auto", false)
 	stw._watch(0.016)
-	check(not stw._watched and stw._watch_n == 0, "再选一次自动该从头量")
-	# 还没量完就搭了一张新图（出生在楼里、一开局下楼）：从头量（跳过头一秒半），不把搭图那几帧算进去
-	stw._watch_t = 3.0
-	stw._watch_n = 50
+	stw.pace._skip = 0.0
+	stw.pace._t = 2.0
 	stw.show_scene({"id": "street", "width": 4000, "floors": [760]})
-	check(stw._watch_t == 0.0 and stw._watch_n == 0, "搭了新图该从头量")
-	stw._watch_t = 3.0
+	check(stw.pace._t == 0.0 and stw.pace._skip > 1.0, "搭了新图该从头量")
+	stw.pace._t = 2.0
 	stw.show_scene({"id": "__nonexistent", "width": 2800, "floors": [760]})
 	stw.show_scene({"id": "street", "width": 4000, "floors": [760]})
-	check(stw._watch_t == 3.0, "回到留着的图不重搭，也不用重量")
+	check(stw.pace._t == 2.0, "回到留着的图不重搭，也不用重量")
+	stw.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(stw.pace._t == 0.0 and stw._last_us == 0, "切回前台该从头量")
 	stw.free()
 	Stage3D.set_mode("on", false)
 	var st6 := Stage3D.new()
-	for i in 120:
+	for i in 800:
 		st6._watch(0.2)
-	check(Stage3D.supports("street"), "选了实时 3D 再卡也不退")
+	check(Stage3D.supports("street") and Stage3D.rung == 0, "电脑上选了实时 3D 再卡也不动")
 	Stage3D.set_mode("auto")  # 退回 2D 时写进了设置，这里写回默认
 	st4.free()
-	st5.free()
 	st6.free()
 	if fails == 0:
 		print("✓ unit_world3d：两个人五个岁数、二十四套动作、全部 14 张图（街道/楼里/海河边/小学/中学/河对岸/早市/公园/海边/乡下/新家/医院/外地/出租屋）3D、年代季节、相机对齐、远处街坊换低模、画面设置和太卡退回 2D")

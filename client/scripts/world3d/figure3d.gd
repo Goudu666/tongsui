@@ -117,9 +117,88 @@ func _layers(n: Node) -> void:
 
 ## 读一份模型（读过的记着）。glb 里：body 蒙皮，face、hair、tail* 是头这一节上的硬块。
 static func _model(id: String) -> Dictionary:
-	var home := HUMANS if humans and dir_path.begins_with("res://") and ResourceLoader.exists(HUMANS + id + ".glb") else dir_path
-	if _models.has(home + id):
-		return _models[home + id]
+	var key := _home(id) + id
+	if _reading == key:
+		_land()  # 后台正读着：等它读完，别再读一份
+	if not _models.has(key):
+		_line = _line.filter(func(q: Array) -> bool: return q[0] != key)
+		_keep(key, _read(id))
+	_used.erase(key)
+	_used.append(key)
+	return _models[key]
+
+
+static func _home(id: String) -> String:
+	return HUMANS if humans and dir_path.begins_with("res://") and ResourceLoader.exists(HUMANS + id + ".glb") else dir_path
+
+
+static var _line := []          ## 排着队等后台读的：[键, 名字, 季节]
+static var _reader: Thread      ## 正在读的那条线程，一回只读一个
+static var _reading := ""       ## 它在读谁（键）
+static var _used := []          ## 用过的模型，最近用的在后头（trim 从头上放）
+
+
+## 先在后台线程上读着。读好了（能马上搭人）回 true；没读好回 false，下一帧再来问。带上季节，那一季的衣服也一起读好。
+## 一个人要读六十到一百毫秒（电脑上），手机翻几倍：放在主线程上，走进早市头一帧要愣一两秒，路人走进镜头也要顿一下。
+## 自己开线程，不交给 WorkerThreadPool：在池子里再 load() 会占着位子等池子，几个人一起读就互相等死，退出时还会崩
+static func warm(id: String, season := "") -> bool:
+	var key := _home(id) + id
+	if _reading != "" and not _reader.is_alive():
+		_land()
+	if _models.has(key):
+		return true
+	if key != _reading and not _line.any(func(q: Array) -> bool: return q[0] == key):
+		_line.append([key, id, season])
+	if _reading == "" and not _line.is_empty():
+		var q: Array = _line.pop_front()
+		_reading = q[0]
+		_reader = Thread.new()
+		_reader.start(_read.bind(q[1], q[2]))
+	return false
+
+
+## 等手上这个读完，记下来。后台那边问网格要数据得靠主线程搭手（渲染命令排在主线程上），干等会互相等死，所以边等边清
+static func _land() -> void:
+	while _reader.is_alive():
+		RenderingServer.force_sync()
+		OS.delay_usec(500)
+	_keep(_reading, _reader.wait_to_finish())
+	_reading = ""
+
+
+## 换图了：还没轮到的不读了，先读眼前这张图上的
+static func drop_line() -> void:
+	_line.clear()
+
+
+## 关游戏、拆舞台之前把后台读着的收个尾，还没轮到的不读了
+static func settle() -> void:
+	_line.clear()
+	if _reading != "":
+		_land()
+
+
+## 读好的记下来。只在主线程上：_read 在后台跑，那边不碰静态变量
+static func _keep(key: String, m: Dictionary) -> void:
+	if m.has("worn"):
+		_outfits[key] = m.worn
+		m.erase("worn")
+	_models[key] = m
+	_used.erase(key)     # 读了还没用上的也记一笔，不然永远放不掉
+	_used.append(key)
+
+
+## 只留最近用过的 keep 个，别的放掉（身上还穿着的不受影响，网格是引用计数的）：一辈子遇上的人全攥着，手机内存吃不消
+static func trim(keep: int) -> void:
+	while _used.size() > keep:
+		var key: String = _used.pop_front()
+		_models.erase(key)
+		_outfits.erase(key)
+
+
+## 从文件读一个人，身上那一身放在 worn 里。可能在后台线程上跑，这里不许写静态变量
+static func _read(id: String, season := "") -> Dictionary:
+	var home := _home(id)
 	var scene: Node
 	var from_res := home.begins_with("res://")
 	if from_res:
@@ -157,14 +236,16 @@ static func _model(id: String) -> Dictionary:
 		if m.get("packs", {}).has("cloth"):
 			packs.cloth = m.packs.cloth
 			m.packs.erase("cloth")
-		_outfits[home + id] = _fitted(m, home, id, wear, packs)
+		var one := outfit(id, season)
+		if one != id:                                  # 平常那身的头发要，衣服就不留了
+			packs = {}
+			wear = _wear_of(home, one, from_res, meta.joints, {"packs": packs})
+		m.worn = _fitted(m, home, one, wear, packs)
 		scene.free()
-		_models[home + id] = m
 		return m
 	var png := home.path_join(id + "_fringe.png")
 	m.fringe = load(png) if from_res else ImageTexture.create_from_image(Image.load_from_file(png))
 	scene.free()
-	_models[home + id] = m
 	return m
 
 
@@ -396,6 +477,8 @@ func _assemble_human(m: Dictionary) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
 			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
+		elif str(q[0]) == "cloth" and bool(look.get("thrift", false)):
+			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来。主角不省：大衣扣子会没
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):

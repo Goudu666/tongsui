@@ -22,6 +22,7 @@ const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
+const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
@@ -170,6 +171,7 @@ func _ready() -> void:
 	dock = ActionDock.new(self)
 	cards = EventCards.new(self)
 	info = InfoCards.new(self)
+	Stage3D.apply_cap()
 	_load_content()
 	_build_layers()
 	sysmenu = SystemMenu.new()
@@ -1156,9 +1158,12 @@ func _resume_event(pe: Variant) -> void:
 		if modal.has_meta("waiting_event"):
 			_close_modal()
 		return
-	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
-		return
 	var mine: Variant = pe.get("mine")
+	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
+		if mine == null and str(modal.get_meta("chosen", "")) != "":
+			net.choose(str(modal.get_meta("chosen")))
+		return
 	if mine == null:
 		cards.on_event_started({"event": pe})
 	else:
@@ -1608,6 +1613,8 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	modal_scroll.scroll_vertical = 0
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
+	if modal.has_meta("chosen"):
+		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
 	if modal.has_meta("gate_only"):
@@ -1675,6 +1682,8 @@ func _close_modal() -> void:
 	day_card = null
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
+	if modal.has_meta("chosen"):
+		modal.remove_meta("chosen")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
 	if modal.has_meta("gate_only"):

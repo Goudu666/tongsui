@@ -33,6 +33,7 @@ var _inset := Vector2.ZERO
 var _tex: Texture2D
 var _motes: Array = []
 var live: Control = null  ## 活的 3D（title3d.gd）；null = 只有静帧
+var _next: Control = null  ## 等着人在后台读好的那一个（还没进树）
 var _live_a := 0.0       ## 3D 盖住静帧几成（0 只有静帧 → 1 只有 3D）
 var _live_frames := 0
 var _live_gone := false  ## 眼下这份 3D 要退场（量出来太卡、菜单里改成 2D）：化回静帧再拆
@@ -61,12 +62,24 @@ func _ready() -> void:
 func _start_live() -> void:
 	if not is_inside_tree() or not is_visible_in_tree() or live != null:
 		return
+	if _next == null:
+		_next = Title3D.new()
+	if not _next.warm():
+		return
 	_drift = 0.0
-	live = Title3D.new()
+	live = _next
+	_next = null
 	live.show_behind_parent = true  # 画在这一层的 _draw（静帧、纸、标志、字）底下
 	live.visible = false            # 头几帧（编译 shader）先藏在静帧后面画着，画顺了静帧再化开
 	add_child(live)
 	live.gave_up.connect(_on_live_gave_up)
+
+
+func _exit_tree() -> void:
+	if _next != null:
+		_next.free()
+		_next = null
+	Stage3D.Figure.settle()
 
 
 ## 手机扛不住：3D 化回静帧、拆掉（Title3D 已经记下来了，这一页也不再搭）

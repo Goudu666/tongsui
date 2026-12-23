@@ -6,8 +6,8 @@ extends SceneTree
 ## 不写 --scene 就把 29 张图都量一遍。--phone 是照手机的档位（docs/STAGE3D.md「手机上」）。
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
-## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB
-const CAP := {"tris": 400000, "draws": 700, "skin": 130000, "tex": 200, "mesh": 120}
+## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB。按最挤的早市算：五个人同框，正好都在做表情
+const CAP := {"tris": 420000, "draws": 700, "skin": 160000, "tex": 200, "mesh": 120}
 var scenes: Array = []
 var minute := 600.0
 var shot := ""
@@ -62,9 +62,11 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		var peopled := (Time.get_ticks_usec() - t1) / 1000.0
-		for i in 4:
+		for i in 40:  # 手机档的街坊是后台读好了一帧露一个：等人到齐
 			main._preview_minute = minute
 			await process_frame
+			if i > 4 and w.stage3d.folk_figs.size() >= w.street._people.size() + w.street._walkers.size():
+				break
 		# 脚本这一帧花多久：从一帧开头到交给渲染之前
 		var script_ms := 0.0
 		var st: Node = w.stage3d

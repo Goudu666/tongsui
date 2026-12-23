@@ -74,28 +74,28 @@ const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
 static var enabled := true
-## 玩家在菜单里选的画面：auto 自动（开头几秒测帧时间，太卡就退回 2D）/ on 实时 3D / off 2D；"" 还没读设置
+## 玩家在菜单里选的画面：auto 自动（吃力就自己降，实在带不动才退回 2D）/ on 实时 3D（手机上照样会降画质，但不退 2D）/ off 2D；"" 还没读设置
 static var mode := ""
-## 自动模式下测出来太卡、退回了 2D；记在设置里，下次打开也是 2D，菜单里再选一次「自动」或「实时 3D」就重试
+## 自动模式下画质降到底还是太卡、退回了 2D；记在设置里，换了新版本或菜单里再选一次就重试
 static var auto_off := false
-## 自动模式下测出来吃力：先降一档（少画些像素、远一点就换省面的），还是太卡才退回 2D。也记在设置里
-static var light := false
+## 稳帧（pace3d.gd）这会儿定的：锁帧第几挡（0 是快的那一挡）、画质第几级（0 最好）。也记在设置里，下回开机接着用
+static var gear := 0
+static var rung := 0
 const VIDEO_CFG := "user://video.cfg"
-const HEAVY_MS := 36.0      ## 平均一帧超过这么久（不到 28 帧）算吃力，先降一档画质
-const SLOW_MS := 45.0       ## 平均一帧超过这么久（不到 22 帧）算太卡
-const WATCH_SKIP := 1.5     ## 刚搭好的头一秒半不算（编译 shader、建阴影图会卡一下）
-const WATCH_LEN := 4.0      ## 量多久
-const WATCH_CAP := 0.25     ## 一帧最多算这么久：搭一张新图、编 shader 偶尔卡一下，不该一帧就把平均拉过线（真慢的机器每帧都慢，照样退）
-## 菜单里每选一次画面就加一：自动模式该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
+const TUNE := 2             ## 画质怎么分级改过就加一：以前量出来的不作数，重新量
+## 画质一级一级怎么降：[少画多少像素, 减面阈值放大几倍, 影子贴图几成]。先省像素，人站得近，减面留到后头
+const RUNGS := [[1.0, 1.0, 1.0], [0.85, 1.0, 1.0], [0.72, 1.3, 0.5], [0.6, 1.6, 0.5]]
+const Pace := preload("res://scripts/world3d/pace3d.gd")
+const Heat := preload("res://scripts/world3d/heat3d.gd")
+## 菜单里每选一次画面就加一：该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
 static var _watch_gen := 0
 
-signal fell_back            ## 自动模式测出太卡，刚退回 2D（world_view 换回 2D、提示一句）
+signal fell_back            ## 画质降到底还是太卡，刚退回 2D（world_view 换回 2D、提示一句）
 
-var _watch_t := 0.0
-var _watch_sum := 0.0
-var _watch_n := 0
-var _watched := false
+var pace := Pace.new()
 var _seen_gen := 0
+var _last_us := 0               ## 上一帧是什么时候（微秒）：引擎给的 delta 抹平过，量不准
+var _heat_t := 5.0
 
 var world: Node = null          ## world_view
 var vp: SubViewport             ## 实时 3D
@@ -136,9 +136,12 @@ func _init() -> void:
 	# 等相机、人（Camera2D、Actor）这一帧都挪完了再对 3D：不然 3D 拖一帧，走路时出口牌、名字、点位圈
 	# 跟 3D 里的东西错开十几像素，一停下又弹回去
 	process_priority = 100
+	want_3d()  # 读一下设置
+	pace.gears = gears()
+	_take_pace()
 	_build_viewports()
-	_fit()
 	_build_world()
+	_fit()
 	visible = false
 	set_process(false)
 
@@ -188,8 +191,9 @@ func _build_viewports() -> void:
 ## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
 ## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
 func _fit() -> void:
-	_render_scale = (0.8 if phone() else 1.0) * (0.75 if light else 1.0)
+	_render_scale = (0.8 if phone() else 1.0) * float(RUNGS[rung][0])
 	vp.mesh_lod_threshold = lod_px()
+	RenderingServer.directional_shadow_atlas_set_size(int((2048 if phone() else 4096) * float(RUNGS[rung][2])), true)
 
 
 ## 是不是照手机的档位画。电脑上加 -- --phone 也算，好在电脑上看手机的画面、量手机的账
@@ -198,7 +202,7 @@ static func phone() -> bool:
 
 
 static func lod_px() -> float:
-	return (4.0 if phone() else 2.0) * (1.5 if light else 1.0)
+	return (4.0 if phone() else 2.0) * float(RUNGS[rung][1])
 
 
 func _resize() -> void:
@@ -271,7 +275,6 @@ func _build_world() -> void:
 	_ball.material_override = Kit.mat(Color("#F6F3EC"), 0.35)
 	_ball.visible = false
 	root3d.add_child(_ball)
-	RenderingServer.directional_shadow_atlas_set_size(2048 if phone() else 4096, true)
 
 
 ## 这张图的搭法脚本（set3d.gd 的子类）。读过的记在 _builders 里：图拆掉以后脚本也不放，回来不用再解析一遍
@@ -299,8 +302,10 @@ static func _load_mode() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(VIDEO_CFG) == OK:
 		mode = str(cf.get_value("video", "mode", "auto"))
-		auto_off = bool(cf.get_value("video", "auto_off", false))
-		light = bool(cf.get_value("video", "light", false))
+		if int(cf.get_value("video", "tune", 0)) == TUNE:
+			gear = clampi(int(cf.get_value("video", "gear", 0)), 0, 1)
+			rung = clampi(int(cf.get_value("video", "rung", 0)), 0, RUNGS.size() - 1)
+			auto_off = bool(cf.get_value("video", "auto_off", false)) and str(cf.get_value("video", "ver", "")) == _version()
 	if not mode in ["auto", "on", "off"]:
 		mode = "auto"
 
@@ -310,7 +315,8 @@ static func set_mode(m: String, save := true) -> void:
 	_load_mode()
 	mode = m if m in ["auto", "on", "off"] else "auto"
 	auto_off = false
-	light = false
+	gear = 0
+	rung = 0
 	_watch_gen += 1
 	if save:
 		_save_mode()
@@ -320,49 +326,93 @@ static func _save_mode() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("video", "mode", mode)
 	cf.set_value("video", "auto_off", auto_off)
-	cf.set_value("video", "light", light)
+	cf.set_value("video", "gear", gear)
+	cf.set_value("video", "rung", rung)
+	cf.set_value("video", "tune", TUNE)
+	cf.set_value("video", "ver", _version())
 	cf.save(VIDEO_CFG)
 
 
-## 自动模式：3D 开着的头几秒量平均帧时间。吃力就降一档再量一回，降了还是太卡就退回 2D，都记下来
-## （一次运行只走一遍；菜单里再选一次就从头来）
+static func _version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", ""))
+
+
+## 这台机器上能锁的几挡帧数。电脑、网页不锁，照 30 帧算撑不撑得住
+static func gears() -> Array:
+	return Pace.gears_for(DisplayServer.screen_get_refresh_rate()) if OS.has_feature("mobile") else [30.0]
+
+
+## 把锁帧交给引擎。只锁手机；开机时也叫一回（main.gd），标题页、菜单跟着省电
+static func apply_cap() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	want_3d()
+	var g := gears()
+	Engine.max_fps = Pace.cap_for(float(g[mini(gear, g.size() - 1)]))
+
+
+## 稳帧：3D 开着就一直量（pace3d.gd）。先锁帧，再降画质，降到底还是太卡才退回 2D；缓过来了自己往回试。
+## 选了「实时 3D」：手机上一样管，只是不退 2D；电脑上不管（出图、录像要的就是最好那一级）
 func _watch(delta: float) -> void:
 	if _seen_gen != _watch_gen:
 		_seen_gen = _watch_gen
-		_watched = false
+		_take_pace()
 		_fit()
 		_resize()
-		_restart_watch()
-	if _watched or mode != "auto" or auto_off:
+	if auto_off or mode == "off" or (mode == "on" and not OS.has_feature("mobile")):
 		return
-	_watch_t += delta
-	if _watch_t < WATCH_SKIP:
+	pace.can_flat = mode == "auto"
+	var what := pace.step(delta)
+	if what == "":
 		return
-	_watch_sum += minf(delta, WATCH_CAP)
-	_watch_n += 1
-	if _watch_t < WATCH_SKIP + WATCH_LEN:
-		return
-	_watched = true
-	var avg := _watch_sum / maxf(1.0, float(_watch_n)) * 1000.0
-	print("[3d] 开头 %.1f 秒平均一帧 %.1f ms" % [WATCH_LEN, avg])
-	if avg > HEAVY_MS and not light:
-		light = true
-		_save_mode()
-		_fit()
-		_resize()
-		_watched = false
-		_restart_watch()
-	elif avg > SLOW_MS:
+	gear = pace.gear
+	rung = pace.rung
+	print("[3d] 稳帧：%s，锁 %d 帧，画质第 %d 级（上一段平均 %.1f ms，最慢百分之一 %.1f ms，掉帧 %d%%）" % [what, pace.gears[gear], rung, pace.stats.get("avg", 0.0), pace.stats.get("low", 0.0), int(pace.stats.get("miss", 0.0) * 100.0)])
+	if what == "flat":
 		auto_off = true
 		_save_mode()
 		fell_back.emit()
+		return
+	_save_mode()
+	if what == "gear":
+		apply_cap()
+	else:
+		_fit()
+		_resize()
 
 
-## 从头量：跳过头一秒半再量四秒
-func _restart_watch() -> void:
-	_watch_t = 0.0
-	_watch_sum = 0.0
-	_watch_n = 0
+## 照记下来的挡位接着量
+func _take_pace() -> void:
+	var fresh := Pace.new()
+	fresh.gears = pace.gears
+	fresh.last_rung = RUNGS.size() - 1
+	gear = mini(gear, fresh.gears.size() - 1)
+	fresh.gear = gear
+	fresh.rung = rung
+	fresh.heat = pace.heat
+	fresh.saver = pace.saver
+	pace = fresh
+	apply_cap()
+
+
+## 隔一阵问一回手机烫不烫
+func _feel_heat(delta: float) -> void:
+	_heat_t -= delta
+	if _heat_t > 0.0 or not OS.has_feature("mobile"):
+		return
+	_heat_t = Heat.EVERY
+	var h := Heat.read()
+	if h.level != pace.heat or h.saver != pace.saver:
+		print("[3d] 手机%s，余量 %.2f%s" % [["不烫", "温了", "烫了", "很烫"][h.level], h.room, "，开着省电" if h.saver else ""])
+	pace.heat = h.level
+	pace.saver = h.saver
+
+
+## 切到后台再回来：头一帧隔了几分钟，头一秒多还在重新读东西，都不算
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_last_us = 0
+		pace.restart()
 
 
 ## 换图：有 3D 的搭起来，没有的整层藏起来、2D 接手。
@@ -402,8 +452,7 @@ func show_scene(sc: Dictionary) -> void:
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
-			if not _watched:
-				_restart_watch()
+			pace.restart()
 		_recent.erase(id)
 		_recent.append(id)
 		while _recent.size() > KEEP_SETS:
@@ -411,6 +460,8 @@ func show_scene(sc: Dictionary) -> void:
 			if _sets.has(old) and is_instance_valid(_sets[old]):
 				(_sets[old] as Node).queue_free()
 			_sets.erase(old)
+		if ease_in:
+			Figure.trim(KEEP_FOLK)
 		_lamps = set3d.lamps if "lamps" in set3d else []
 		# 藏着的时候年代、季节可能变过：拿出来先对一遍
 		if set3d.has_method("set_look"):
@@ -638,7 +689,10 @@ func _apply_time() -> void:
 func _process(delta: float) -> void:
 	if world == null or set3d == null:
 		return
-	_watch(delta)
+	var now := Time.get_ticks_usec()
+	_watch((now - _last_us) / 1000000.0 if _last_us > 0 else delta)
+	_last_us = now
+	_feel_heat(delta)
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
 	_sync_camera()
@@ -944,6 +998,24 @@ func _sync_ball() -> void:
 	_ball.rotation.z = -(p.x - from.x) / r
 
 
+## 街坊的模型放到后台读、一帧最多搭一个（手机上）。电脑上一口气搭好，截图、单测头一帧就要看见人
+var ease_in := phone()
+const KEEP_FOLK := 9     ## 手机上最多留几个人的模型（两位主角加眼前这张图和上一张图的街坊）
+
+
+## 快要去那张图了：那边的街坊先读着（world_view 的 _prewarm，走到出口跟前就叫）
+func warm_folks(list: Array) -> void:
+	if ease_in:
+		Figure.drop_line()
+		for n: Dictionary in list:
+			var lk := _folk_look(n)
+			Figure.warm(str(lk.model), str(lk.get("season", "")))
+
+
+func _exit_tree() -> void:
+	Figure.settle()
+
+
 ## 街坊、路人：2D 那边照旧管谁在、干活还是歇着、往哪边让；这里只换成 3D 小人
 func _sync_folks() -> void:
 	var street = world.street
@@ -954,21 +1026,26 @@ func _sync_folks() -> void:
 	var nodes: Array = []
 	nodes.append_array(street._people)
 	nodes.append_array(street._walkers)
+	var built := false
 	for n in nodes:
 		if not is_instance_valid(n):
 			continue
 		live[n] = true
 		var f: Node3D = folk_figs.get(n)
 		if f == null:
-			f = Figure.new()
-			root3d.add_child(f)
-			f.scale = Vector3.ONE * FIG_SCALE
 			var kind := ""
 			if "speed" in n:
 				var kinds: Array = street._index.get("walkers", [])
 				kind = str(kinds[n._row]) if n._row < kinds.size() else ""
 			var lk := _folk_look(n, kind)
+			if ease_in and (built or not Figure.warm(str(lk.model), str(lk.get("season", "")))):
+				continue  # 模型还在后台读，或者这一帧已经搭过一个了：晚几帧露面，别让整个画面顿一下
+			built = true
+			f = Figure.new()
+			root3d.add_child(f)
+			f.scale = Vector3.ONE * FIG_SCALE
 			var st := str(lk.stage)
+			lk.thrift = phone()
 			f.build("folk", st, lk)
 			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
 			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
@@ -1096,7 +1173,7 @@ const VEST_ALL_YEAR := ["bath_uncle"]
 
 
 ## 街坊长什么样：按 id 挑身段和一套颜色；同一个人每回来都一样
-func _folk_look(n: Node, walker := "") -> Dictionary:
+func _folk_look(n: Variant, walker := "") -> Dictionary:
 	var id := str(n.get("id")) if "id" in n else str(n.get_instance_id())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id)

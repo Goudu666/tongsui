@@ -39,6 +39,11 @@ func _ready() -> void:
 	add_child(_quad)
 
 
+## 锁在 30 帧的手机本来就只有 30 帧，不算低
+static func low_fps() -> float:
+	return minf(LOW_FPS, Engine.max_fps * 0.8) if Engine.max_fps > 0 else LOW_FPS
+
+
 func set_scene(sc: Dictionary) -> void:
 	_indoor = 1.0 if str(sc.get("id", "")) in INDOOR else 0.0
 	var floors: Array = sc.get("floors", [760])
@@ -49,10 +54,10 @@ func set_scene(sc: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	if auto_off and enabled and _quad.visible:
-		_low_t = _low_t + delta if Engine.get_frames_per_second() < LOW_FPS else 0.0
+		_low_t = _low_t + delta if Engine.get_frames_per_second() < low_fps() else 0.0
 		if _low_t > LOW_SECS:
 			enabled = false
-			print("[atmos] 帧率低于 %d，光与空气这层收起来" % int(LOW_FPS))
+			print("[atmos] 帧率低于 %d，光与空气这层收起来" % int(low_fps()))
 	var cam := get_viewport().get_camera_2d()
 	_quad.visible = enabled and cam != null and art != null and art.has_art
 	if not _quad.visible:

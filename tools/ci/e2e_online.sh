@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # 端到端联机测试：真 PostgreSQL + 真 Nakama（加载 server/build/index.js）+ 两个真 Godot 客户端进程。
-# 两段，共用一台 Nakama：
+# 三段，共用一台 Nakama：
 #   1. 走一遍玩家会走的路：开人生线 → 对方输配对码加入 → 都进房间 → 重抽 → 确认投胎 → 收到实时世界（client/tests/e2e_online.gd）
 #   2. 断网重连：两个人同框各走到一个地方，其中一个中途把 socket 硬断、靠自动重连回来，
 #      两边都走到了、互相看到对方停在对的位置（client/tests/net_e2e.gd；本地单跑用 tools/net_e2e.sh）
+#   3. 信号不好：中间夹一条会使坏的网线，掉进黑洞、进房没回音、掐断、切后台，一种来一遍，都要自己回到人生里
+#      （client/tests/weak_net.gd + tools/flaky_proxy.mjs；本地单跑用 tools/weak_net.sh）
 #
 #   npm run server:build && bash tools/fetch_addons.sh --no-font   # 先准备好模块和插件
 #   bash tools/ci/e2e_online.sh
@@ -21,7 +23,7 @@ chmod 777 "$DIR"
 [[ -d client/addons/com.heroiclabs.nakama ]] || { echo "缺 nakama-godot 插件，先 bash tools/fetch_addons.sh --no-font" >&2; exit 1; }
 
 cleanup() {
-  docker rm -f "$NET-host" "$NET-join" "$NET-qing" "$NET-mei" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
+  docker rm -f "$NET-host" "$NET-join" "$NET-qing" "$NET-mei" "$NET-weak" "$NET-proxy" "$NET-nakama" "$NET-pg" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -76,5 +78,15 @@ run_pair "开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时
 run_pair "同框走动 → 一方硬断 socket → 自动重连 → 两边位置对得上" \
   qing "res://tests/net_e2e.tscn -- --device=net-e2e-qing-$$ --bot=qing --codefile=/e2e/net-code" \
   mei  "res://tests/net_e2e.tscn -- --device=net-e2e-mei-$$ --bot=mei --codefile=/e2e/net-code"
+
+echo "▶ 信号不好 → 自己连回来"
+docker run -d --name "$NET-proxy" --network "$NET" -v "$ROOT/tools:/t:ro" node:22-alpine \
+  node /t/flaky_proxy.mjs --bind=0.0.0.0 --listen=7360 --to="$NET-nakama:7350" --control=7361 >/dev/null
+sleep 1
+docker run -d --name "$NET-weak" --network "$NET" -v "$ROOT:/w" -w /w "$GODOT_IMAGE" \
+  sh -c "timeout 130 godot --headless --path client res://tests/weak_net.tscn -- --server=http://$NET-proxy:7360 --control=$NET-proxy:7361 --device=weak-$$-ci" >/dev/null
+code="$(docker wait "$NET-weak")"
+docker logs "$NET-weak" 2>&1 | grep -E '^\[|SCRIPT ERROR' || true
+if [[ "$code" != 0 ]] || docker logs "$NET-weak" 2>&1 | grep -q 'SCRIPT ERROR'; then echo "✗ 信号不好：失败" >&2; exit 1; fi
 
 echo "✓ 端到端联机测试通过"

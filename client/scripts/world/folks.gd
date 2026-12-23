@@ -109,6 +109,14 @@ func set_body_3d(v: bool) -> void:
 	_sync_sheets()
 
 
+## 这个年代、这会儿那张图上站着谁（还没走过去，先打听一下）
+func who_at(scene_id: String) -> Array:
+	return _folks.get(scene_id, []).filter(func(n: Dictionary) -> bool:
+		var eras: Array = n.get("eras", [])
+		var slots: Array = n.get("slots", [])
+		return (eras.is_empty() or stage in eras) and (slots.is_empty() or SLOT_IDS[clampi(_slot, 0, 4)] in slots))
+
+
 ## 一张图上要用的图集在哪：这张图的街坊、路人（没画的不算）
 func sheet_paths(scene_id: String) -> Array:
 	var out: Array = []

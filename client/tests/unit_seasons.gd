@@ -86,6 +86,25 @@ func _initialize() -> void:
 	_need(Figure._outfits.keys().filter(func(k: String) -> bool: return k.ends_with("mei_young")).size() == 1, "四季的衣服一起留着，显存要翻倍")
 	_need(Figure.outfit("mei_childhood", "spring") == Figure.outfit("mei_childhood", "autumn"), "春秋该是同一身")
 	_need(Figure.outfit("mei_old", "autumn") == "mei_old", "没有那一身的，该穿平常的")
+	# 手机上后台读：带着季节读，衣服一起备好，主线程上不用再读一遍
+	Figure._models.clear()
+	Figure._outfits.clear()
+	while not Figure.warm("qing_young", "winter"):
+		await process_frame
+	var kept: String = Figure._outfits.keys()[0]
+	_need(Figure._outfits.size() == 1 and Figure._outfits[kept].name == "qing_young_winter", "后台读好的该是冬天那身：%s" % str(Figure._outfits.keys()))
+	_need(not Figure._models[kept].has("worn"), "衣服不该再挂在底模上多留一份")
+	Figure.trim(0)
+	_need(Figure._models.is_empty() and Figure._outfits.is_empty(), "放掉一个人，衣服也得跟着放")
+	# 正在后台读着、排着队的，主线程这时候要用：不许互相等死，也不许读两遍
+	for id: String in ["mei_young", "folk_man", "folk_aunt"]:
+		Figure.warm(id, "winter")
+	Figure._model("folk_aunt")
+	Figure._model("mei_young")
+	_need(Figure._line.size() == 1 and Figure._reading == "", "读好的还留在队里：%s" % str(Figure._line))
+	Figure.warm("folk_man")
+	Figure.settle()
+	_need(Figure._models.size() == 3 and Figure._line.is_empty() and Figure._reading == "", "收尾没收干净")
 	# 舞台：外头冬天穿大衣，进了楼脱掉
 	var st := Stage3D.new()
 	st.season = "winter"

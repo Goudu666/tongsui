@@ -12,6 +12,7 @@ extends CanvasLayer
 ##   4. 过完一件主线，提示条写下一件在哪儿。
 ## main.gd 只挂两处：_build_layers 里 new 一个，_enter_world 里 enter()。
 
+const SafeFile := preload("res://scripts/net/safe_file.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -156,7 +157,7 @@ func intro(force := false) -> void:
 		var cfg := ConfigFile.new()
 		cfg.load(SAVE)
 		cfg.set_value("tips", "intro", true)
-		cfg.save(SAVE)
+		SafeFile.save(cfg, SAVE)
 	main.fx.era_cards(intro_pages())
 
 
@@ -487,7 +488,7 @@ func _remember(id: String) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE)
 	cfg.set_value("tips", id, true)
-	cfg.save(SAVE)
+	SafeFile.save(cfg, SAVE)
 
 
 ## 头一道关口卡上要不要带一句怎么看这张卡（ui/event_cards.gd 摆卡时来问）。头一世、这台手机上没讲过才有；

@@ -399,7 +399,7 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。
 - 话匣子里的相声没有任何真实的词句和人声。
 - 同一份代码生成的文件逐字节相同，所以没改的声音不会在 git 里显示为改动。
-- 体积：401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
+- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 24 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
 - 音量：三条总线和每个音效的 dB 都在 `client/scripts/audio/mix_table.gd`，口径写在表的注释里（点按最轻；反馈清楚；结果类最重但不超过配乐 +2 LU）。
   `python3 tools/audio/analyze.py client/audio/sfx --out /tmp/an --game` 按这张表算每个声音在游戏里多响。
 - 响度：配乐四轨全开 −20 LUFS，循环环境音 −28 LUFS 再按声景表各自加减，游戏里实录整体约 −18~−21 LUFS；关掉配乐，29 张图静听在 −26（庙会、动物园）到 −39 LUFS（各家屋里）之间，左右差大多在 1 dB 上下。

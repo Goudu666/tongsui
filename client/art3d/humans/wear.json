@@ -1210,5 +1210,311 @@
    "ink": "twill",
    "metal": "leather"
   }
+ },
+ "mei_childhood_rich": {
+  "pal": {
+   "top": "#A81C2E",
+   "bottom": "#A81C2E",
+   "trim": "#8E1626",
+   "inner": "#FFFCF4",
+   "accent": "#D4263C",
+   "paper": "#FFFDF6",
+   "metal": "#E2B24A",
+   "stripe": "#D4263C",
+   "shoes": "#B3202F",
+   "sole": "#2A1A20",
+   "socks": "#FBF6EC",
+   "ink": "#5A1220"
+  },
+  "weave": {
+   "top": "satin",
+   "bottom": "satin",
+   "inner": "satin",
+   "accent": "satin",
+   "shoes": "leather"
+  }
+ },
+ "mei_childhood_rich_summer": {
+  "pal": {
+   "top": "#FFFAF0",
+   "bottom": "#FFFAF0",
+   "inner": "#FFFDF8",
+   "accent": "#D4263C",
+   "paper": "#F6EBCB",
+   "metal": "#E2B24A",
+   "stripe": "#D4263C",
+   "shoes": "#C3202F",
+   "sole": "#2A1A20",
+   "socks": "#FFFDF8",
+   "ink": "#5A1220"
+  },
+  "weave": {
+   "top": "satin",
+   "bottom": "satin",
+   "accent": "satin",
+   "shoes": "leather"
+  }
+ },
+ "qing_childhood_rich": {
+  "pal": {
+   "top": "#2C3654",
+   "trim": "#232C46",
+   "inner": "#FBF8F0",
+   "accent": "#1F9A8C",
+   "metal": "#E2B24A",
+   "bottom": "#B9B4AA",
+   "shoes": "#1A161A",
+   "socks": "#F4F0E6",
+   "sole": "#121014",
+   "ink": "#17151A",
+   "stripe": "#1F9A8C",
+   "paper": "#FBF8F0"
+  },
+  "weave": {
+   "top": "wool",
+   "trim": "wool",
+   "inner": "satin",
+   "accent": "satin",
+   "bottom": "wool",
+   "shoes": "leather",
+   "metal": "leather"
+  }
+ },
+ "qing_childhood_rich_summer": {
+  "pal": {
+   "top": "#FBF8F0",
+   "inner": "#FFFDF6",
+   "accent": "#1F9A8C",
+   "trim": "#2C3654",
+   "metal": "#E2B24A",
+   "bottom": "#2C3654",
+   "stripe": "#1F9A8C",
+   "shoes": "#6A3B24",
+   "sole": "#2A1A14",
+   "socks": "#FBF8F0",
+   "ink": "#17151A"
+  },
+  "weave": {
+   "top": "satin",
+   "accent": "satin",
+   "bottom": "wool",
+   "trim": "wool",
+   "shoes": "leather",
+   "metal": "leather"
+  }
+ },
+ "mei_childhood_rich_winter": {
+  "pal": {
+   "top": "#FAF5EA",
+   "trim": "#EDE5D6",
+   "inner": "#FFFDF8",
+   "accent": "#C3202F",
+   "extra": "#FFFCF4",
+   "metal": "#E2B24A",
+   "bottom": "#B81E30",
+   "ink": "#5A1220",
+   "shoes": "#A81A2A",
+   "sole": "#1A0E12",
+   "socks": "#F4EEE2",
+   "stripe": "#D4263C",
+   "paper": "#FFFDF6"
+  },
+  "weave": {
+   "top": "wool",
+   "trim": "wool",
+   "accent": "wool",
+   "extra": "fur",
+   "bottom": "satin",
+   "shoes": "leather"
+  }
+ },
+ "qing_childhood_rich_winter": {
+  "pal": {
+   "top": "#C3A078",
+   "trim": "#B7926A",
+   "inner": "#F4EDDF",
+   "accent": "#1F9A8C",
+   "extra": "#4A3228",
+   "metal": "#E2B24A",
+   "bottom": "#3A3C48",
+   "shoes": "#1A161A",
+   "socks": "#1C1B22",
+   "sole": "#121014",
+   "ink": "#17151A",
+   "stripe": "#1F9A8C",
+   "paper": "#FBF8F0"
+  },
+  "weave": {
+   "top": "wool",
+   "trim": "wool",
+   "inner": "knit",
+   "accent": "knit",
+   "extra": "fur",
+   "bottom": "wool",
+   "shoes": "leather",
+   "metal": "leather"
+  }
+ },
+ "mei_childhood_poor": {
+  "pal": {
+   "top": "#6F86A2",
+   "trim": "#5E7590",
+   "inner": "#F3EDDF",
+   "accent": "#D4263C",
+   "paper": "#EFE8D6",
+   "extra": "#4A5F7C",
+   "leather": "#EDE3D6",
+   "extra2": "#C4485A",
+   "bottom": "#94404A",
+   "ink": "#6E3038",
+   "metal": "#8A6A4A",
+   "stripe": "#D4263C",
+   "shoes": "#26222A",
+   "sole": "#EDE6D4",
+   "socks": "#E4DCCB"
+  },
+  "weave": {
+   "top": "denim",
+   "trim": "denim",
+   "extra": "sashiko",
+   "leather": "print",
+   "bottom": "cord",
+   "ink": "cord",
+   "stripe": "knit",
+   "accent": "knit",
+   "shoes": "wool"
+  }
+ },
+ "qing_childhood_poor": {
+  "pal": {
+   "top": "#8C9294",
+   "trim": "#5A6272",
+   "paper": "#E6DEC8",
+   "accent": "#2F8478",
+   "extra": "#A08A66",
+   "metal": "#B09A6A",
+   "inner": "#E9E4D6",
+   "leather": "#4A5F7C",
+   "bottom": "#7C8468",
+   "ink": "#5A6248",
+   "shoes": "#66704A",
+   "sole": "#D8D2BE",
+   "stripe": "#4F5838",
+   "socks": "#8C887E"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "paper": "knit",
+   "accent": "knit",
+   "metal": "knit",
+   "leather": "sashiko",
+   "extra": "sashiko",
+   "bottom": "twill",
+   "ink": "twill"
+  }
+ },
+ "mei_childhood_poor_summer": {
+  "pal": {
+   "top": "#EDE3D6",
+   "trim": "#D9D2C2",
+   "inner": "#F6F1E4",
+   "extra": "#8CA088",
+   "extra2": "#C4687A",
+   "bottom": "#7489A2",
+   "leather": "#56708E",
+   "paper": "#F4EEDF",
+   "accent": "#D4263C",
+   "metal": "#6A7F98",
+   "stripe": "#D4263C",
+   "shoes": "#26222A",
+   "sole": "#EDE6D4",
+   "socks": "#F1EBDD"
+  },
+  "weave": {
+   "top": "print",
+   "bottom": "pieced",
+   "metal": "twill",
+   "accent": "knit",
+   "shoes": "wool"
+  }
+ },
+ "qing_childhood_poor_summer": {
+  "pal": {
+   "top": "#EFEADB",
+   "accent": "#3A8E82",
+   "inner": "#EFEADB",
+   "leather": "#7C93AC",
+   "extra": "#A08A66",
+   "trim": "#5A6272",
+   "metal": "#6E765A",
+   "bottom": "#7C8468",
+   "shoes": "#66704A",
+   "sole": "#D8D2BE",
+   "stripe": "#4F5838",
+   "socks": "#D9D2C2",
+   "ink": "#2A2A2C",
+   "paper": "#EFE8D6"
+  },
+  "weave": {
+   "leather": "sashiko",
+   "bottom": "twill"
+  }
+ },
+ "mei_childhood_poor_winter": {
+  "pal": {
+   "top": "#B02434",
+   "trim": "#2B3A56",
+   "inner": "#EFE8DA",
+   "accent": "#D4323E",
+   "extra": "#4E7A54",
+   "extra2": "#F2B8BE",
+   "leather": "#4E6484",
+   "bottom": "#465470",
+   "stripe": "#D4263C",
+   "shoes": "#26222A",
+   "sole": "#EDE6D4",
+   "socks": "#E4DCCB",
+   "ink": "#343E56",
+   "paper": "#EFE8D6"
+  },
+  "weave": {
+   "top": "peony",
+   "accent": "knit",
+   "leather": "twill",
+   "bottom": "twill",
+   "ink": "twill",
+   "shoes": "wool"
+  }
+ },
+ "qing_childhood_poor_winter": {
+  "pal": {
+   "top": "#66704A",
+   "trim": "#5C6642",
+   "inner": "#C9C2B2",
+   "accent": "#2F8478",
+   "extra": "#5E4030",
+   "leather": "#7C8458",
+   "metal": "#B8924A",
+   "bottom": "#46546C",
+   "ink": "#323E54",
+   "shoes": "#66704A",
+   "sole": "#D8D2BE",
+   "stripe": "#C8303A",
+   "socks": "#8C887E",
+   "paper": "#EDE6D4"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "twill",
+   "extra": "fur",
+   "paper": "fur",
+   "accent": "knit",
+   "inner": "knit",
+   "leather": "sashiko",
+   "bottom": "twill",
+   "ink": "twill",
+   "metal": "leather"
+  }
  }
 }

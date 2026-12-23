@@ -916,9 +916,12 @@ def _skirted(s, K, C, pants, over):
         if "keep" in pants:  # 大腿面上那截往里收：坐下时裙子就搭在腿面上，不收就顶穿了
             t = np.clip((P[..., 1:2] - S[-1, :, 1].mean() - .03 * k) / (.05 * k), 0, 1)
             P = P + (P.mean(1, keepdims=True) - P) * t * [.38, 0, .38]
+        if s.H < 1.35:  # 孩子的小腿粗，靴口那截裤袜收一收，不然从靴帮里鼓出来
+            t = np.clip((.285 * k - P[..., 1:2]) / (.045 * k), 0, 1)
+            P = P + (P.mean(1, keepdims=True) - P) * t * [.26, 0, .26]
         y = P[:, :-1 if P.shape[1] % 2 else None, 1]
-        out.append(piece("leg_" + n, P[:, :-1] if P.shape[1] % 2 else P, True, "socks", (6, 6), drop=(y > S[-1, :, 1].mean() + .16 * k) | (y < .130 * k), relief=lambda s_, r_, W_, H_: .0004 * bump((s_ / .0036) % 1 - .5, .5)))
-    return out, [boot(s, n, .190 * k, snug=.001) for n in "lr"]
+        out.append(piece("leg_" + n, P[:, :-1] if P.shape[1] % 2 else P, True, "socks", (6, 6), drop=(y > S[-1, :, 1].mean() + .16 * k) | (y < (.222 if s.H < 1.35 else .130) * k), relief=lambda s_, r_, W_, H_: .0004 * bump((s_ / .0036) % 1 - .5, .5)))
+    return out, [boot(s, n, (.235 if s.H < 1.35 else .190) * k, snug=.001) for n in "lr"]
 
 
 def _high_shoes(s, kind, foot):
@@ -1184,6 +1187,10 @@ def flap_relief(s, r, W, H):
 def boot(s, n, top, toe=.0, snug=0.0, nu=72, nv=110):
     """高帮鞋、短靴：从鞋口往下绕过脚腕，再往前到鞋头，一张格子。前头那条边是鞋口、脚背、鞋面，后头那条是后帮、后跟、鞋底。
     top 鞋帮多高（米），toe 鞋头往前多出来多少。u=.5 是正前。"""
+    if s.H < 1.35:  # 孩子的脚：下面的数都是照大人的脚写的，先放大了做，做好再缩回去
+        from types import SimpleNamespace
+        g = 1.62 / s.H
+        return boot(SimpleNamespace(H=s.H * g, J={a: b * g for a, b in s.J.items()}, skin=(s.skin[0] * g,)), n, top * g, toe, snug, nu, nv) / g
     J, sg = s.J, 1 if n == "l" else -1
     v = s.skin[0]
     an = J["an_" + n]

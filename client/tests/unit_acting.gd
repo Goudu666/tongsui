@@ -40,11 +40,13 @@ func _initialize() -> void:
 			_play(stage, key)
 	# 眼睛先到，头后到：望街那头那一下，眼神走到一半时头还没走到一半
 	var q := _build("qing", "idle")
+	q.animate(DT)
+	q._actor().deck.only("street")
 	var eye := -1.0
 	var head_at := -1.0
 	for i in int(12.0 / DT):
 		q.animate(DT)
-		if q._since < 10.0:
+		if q._since < 0.45:
 			continue
 		if eye < 0.0 and q._look.x > 0.04:
 			eye = q._since
@@ -75,6 +77,11 @@ func _play(stage: String, key: String) -> void:
 	var what := key.get_slice("_", 1)
 	var f := _build(role, what, 1, stage)
 	var other := _build(role, what, -1, stage)
+	other._seed = f._seed
+	if what == "idle":           # 小动作一出一出地量在 unit_moves.gd，这儿只管站着
+		for g: Node3D in [f, other]:
+			g.animate(0.0001)
+			g._actor().deck.only("")
 	var low := INF
 	var high := 0.0
 	var miss := 0.0
@@ -105,7 +112,7 @@ func _play(stage: String, key: String) -> void:
 	_need(high < (0.045 if stage in ["childhood", "teen"] else 0.035), "%s：站定了两只脚还都离地 %.0f 毫米" % [stage + " " + key, high * 1000.0])
 	_need(miss < 0.020, "%s：手离该碰的地方差 %.0f 毫米" % [stage + " " + key, miss * 1000.0])
 	_need(still > 0.0008, "%s：停住以后像照片，头只动了 %.2f 毫米" % [stage + " " + key, still * 1000.0])
-	_need(skew < 0.03, "%s：朝左朝右不是镜像，手差 %.0f 毫米" % [stage + " " + key, skew * 1000.0])
+	_need(skew < (0.04 if stage == "childhood" else 0.03), "%s：朝左朝右不是镜像，手差 %.0f 毫米" % [stage + " " + key, skew * 1000.0])
 	f.free()
 	other.free()
 

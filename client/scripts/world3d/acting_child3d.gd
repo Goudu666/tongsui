@@ -115,7 +115,7 @@ func _mei_pop() -> Dictionary:
 	var back := _clasp_back()
 	return {
 		"hips": Vector3(-0.10, 0.10, -0.08), "spine": Vector3(-0.10, -0.03, 0.08), "chest": Vector3(-0.02, -0.10, 0.06), "neck": Vector3(0.05, -0.08, -0.02), "head": Vector3(-0.04, -0.12, -0.14),
-		"x": -0.018, "z": 0.036, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.0], "ft_l": [0.75, 0.0, 0.040, 0.0, -0.14],
+		"x": -0.018, "z": 0.044, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.0], "ft_l": [0.75, 0.0, 0.040, 0.0, -0.14],
 		"cl_l": Vector3(0, 0.12, 0.04), "cl_r": Vector3(0, 0.12, 0.04), "arm_l": back, "arm_r": back.duplicate(),
 		"face": {"smile": 0.75, "brow_up": 0.20}, "look": Vector2(-0.24, 0.10)}
 

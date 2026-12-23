@@ -140,6 +140,7 @@ var neighbor: Node2D  ## 对门也在跟前时，头顶两个气泡往两边让
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
 var tag_k := 1.0                 ## 名字牌缩到几成（world_view.gd 按镜头远近给，屏幕上总是一般大小）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
+var fig_dx := 0.0                ## 3D 小人比这个节点落后多少（世界像素，stage3d 的 _glide 给）：名字牌、气泡跟着人
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
 var label_dy := 0.0              ## 两人挨着各做各的：一个人的那行字抬高一行，不叠在一起
 ## 兼容旧接口：直接设目标 = 走直线过去
@@ -312,6 +313,7 @@ func _process(delta: float) -> void:
 	_update_frame()
 	queue_redraw()
 	if _over != null:
+		_over.position.x = fig_dx / maxf(scale.x, 0.01) if body_3d else 0.0
 		_over.queue_redraw()
 	# 球那层：对着踢时每帧重画；刚解对那一帧也再画一次，把上一帧留下的球擦掉
 	var ball_on := pass_lead and _loop == "pass"

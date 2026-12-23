@@ -1344,6 +1344,7 @@ func _refresh_hud() -> void:
 	stat_strip.color = P.role_color(my_role)
 	stat_strip.visible = not my_stats.is_empty() and hud.visible
 	hud.bond = last_world.get("bond", life.get("bond", {}))
+	world.bond_close = float(hud.bond.get("close", 0.0))
 	var st: Dictionary = _dict(last_world.get("story"))
 	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
 	hud.kid = _kid_of(my_role)

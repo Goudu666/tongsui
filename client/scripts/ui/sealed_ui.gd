@@ -237,7 +237,7 @@ func open() -> void:
 	stage.add_child(_box)
 	if kind == "box":
 		_lid = Desk.new("lid", aged)
-		_lid.z_index = 2
+		_lid.z_index = 2 if aged > 0.0 else 0  # 挖出来的时候盖子合着，压在纸上头
 		stage.add_child(_lid)
 	_over = Control.new()
 	_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -497,6 +497,7 @@ func _put_away(tw: Tween) -> void:
 		tw.tween_callback(func(): m.juice.cue("page", -8.0, 0.8))
 		tw.tween_property(_mine, "scale", Vector2(0.62, 0.62), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(_mine, "rotation", -0.13, 0.35)
+		tw.tween_callback(func(): _lid.z_index = 2)
 		_glide(tw, _lid, mid + Vector2(3, -5), -0.035, 0.6)
 		tw.tween_callback(func(): m.juice.cue("door_close", -4.0, 1.5))
 	else:

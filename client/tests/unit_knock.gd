@@ -1,0 +1,165 @@
+extends SceneTree
+## 「敲三下」界面的单测（不需要服务器）：godot --headless --path client -s res://tests/unit_knock.gd
+## 真的主场景 + 一个只记账的假联机层：定暗号、随时敲、对门敲过来、主线里自己动手的那一项、最后一回。
+## 规则在服务端（server/test/knock.test.mjs），这里只查界面发了什么、摆了什么。
+
+const Op := preload("res://scripts/net/protocol.gd")
+const KnockUi := preload("res://scripts/duet/knock_ui.gd")
+const Mark := preload("res://scripts/duet/knock_mark.gd")
+const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
+const RHYTHM := [230, 560]
+
+
+class FakeNet extends "res://scripts/net/lifeline_client.gd":
+	var sent := []
+	func _send(op: int, body: Dictionary) -> void:
+		sent.append([op, body])
+
+
+var fails := 0
+var main: Node
+var net: FakeNet
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+		print("✗ ", what)
+
+
+func _init() -> void:
+	_run()
+
+
+func wait(ms: int) -> void:
+	var until := Time.get_ticks_msec() + ms
+	while Time.get_ticks_msec() < until:
+		await process_frame
+
+
+func world(knock: Variant) -> void:
+	var data := {"tick": 1, "minute": 600, "slot": 1, "ready": {}, "actors": {}, "needs": {}, "money": {}, "event": null}
+	if knock != null:
+		data["knock"] = knock
+	main.knocks.on_world(data)
+
+
+func knocks_sent() -> Array:
+	return net.sent.filter(func(x): return x[0] == Op.KNOCK and x[1].has("i"))
+
+
+func three(strike: Callable) -> void:
+	for i in 3:
+		if i > 0:
+			await wait(RHYTHM[i - 1])
+		strike.call()
+
+
+func _run() -> void:
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	main._start_preview()
+	net = FakeNet.new()
+	main.net = net
+	main.offline_preview = false
+	main.guide.process_mode = Node.PROCESS_MODE_DISABLED
+	main.life = {"phase": "life", "turn": 4, "log": [], "memories": [], "persons": {"qing": {"alive": true, "flags": []}, "mei": {"alive": true, "flags": []}}}
+	main.my_role = "qing"
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	while main.fx.is_busy():
+		await process_frame
+	var ui: KnockUi = main.knocks
+	ui.haptics = false
+
+	# ---- 隔着什么敲，就是什么声 ----
+	check(KnockUi.medium(true, false, 30, 2008) == "here", "在一块儿：敲手边的木头")
+	check(KnockUi.medium(false, true, 6, 1986) == "wood" and KnockUi.medium(false, true, 15, 1995) == "pipe", "对门：小时候敲门板，大了敲暖气管")
+	check(KnockUi.medium(false, false, 9, 1999) == "bell" and KnockUi.medium(false, false, 20, 1990) == "bell", "没有电话的时候：车铃")
+	check(KnockUi.medium(false, false, 25, 1999) == "ring" and KnockUi.medium(false, false, 40, 2012) == "buzz" and KnockUi.medium(false, false, 25, 0) == "ring", "电话响三声，再后来手机震三下")
+	for k in KnockUi.HEARD:
+		check(KnockUi.SOUND.has(k) and ResourceLoader.exists("res://audio/sfx/%s.ogg" % KnockUi.SOUND[k]) and str(KnockUi.HEARD[k]).count("%s") == 1, "%s 有声音、有话" % k)
+	check(Op.KNOCK == 37, "协议号")
+
+	# ---- 旧服务器：没有 knock 那一栏，什么都不摆 ----
+	world(null)
+	await wait(900)
+	check(not ui.handle.visible and not ui.busy(), "旧服务器不摆按钮")
+
+	# ---- 头一回碰上：台子自己摆出来，我起头，对门照着敲 ----
+	world({"ask": "door", "lead": null, "code": null, "last": null})
+	await wait(1100)
+	check(ui.busy() and ui.stage.headline().contains("阿蘅"), "定暗号的那一场自己摆出来")
+	check(net.sent.any(func(x): return x[0] == Op.KNOCK and x[1].get("ready") == true), "告诉对门台子摆好了")
+	await three(ui._strike)
+	var sent := knocks_sent()
+	check(sent.size() == 3 and int(sent[0][1].o) == 0 and absi(int(sent[1][1].o) - 230) < 60 and absi(int(sent[2][1].o) - 790) < 90, "三下带着离头一下多少毫秒：%s" % [sent])
+	check(ui.tap("knock_wood") == -1, "敲完歇一口气，连点不算")
+	ui.on_knock({"role": "qing", "done": true, "what": "lead", "gaps": RHYTHM})
+	await wait(400)
+	check(ui.stage.step == "mine", "等 TA")
+	# 三条消息挤在一起到，也照着毫秒数一下一下响
+	var heard := []
+	for i in 3:
+		ui.on_knock({"role": "mei", "i": i, "o": [0, 230, 790][i]})
+	ui.on_knock({"role": "mei", "done": true, "what": "code", "gaps": RHYTHM, "same": true, "code": {"by": "qing", "gaps": RHYTHM, "turn": 4, "age": 4}})
+	check(ui.stage.step == "mine", "没响完不翻篇")
+	for n in 90:
+		await process_frame
+		if ui.stage._marks.mei.size() > heard.size():
+			heard.append(Time.get_ticks_msec())
+		if heard.size() == 3:
+			break
+		await wait(8)
+	check(heard.size() == 3 and absi(int(heard[1]) - int(heard[0]) - 230) < 70 and absi(int(heard[2]) - int(heard[1]) - 560) < 70, "挤着到的三下，照节奏响：%s" % [heard])
+	await wait(500)
+	check(ui.stage.step == "code" and ui.stage.headline() == "三下暗号", "定下来了")
+	ui._leave_stage()
+	await process_frame
+
+	# ---- 平时：按钮、Q ----
+	world({"ask": null, "lead": null, "code": {"by": "qing", "gaps": RHYTHM}, "last": null})
+	await wait(800)
+	check(ui.handle.visible and not ui.busy(), "有了暗号就只剩一颗按钮")
+	net.sent.clear()
+	await three(ui.press)
+	check(knocks_sent().size() == 3, "按钮敲三下就发三下")
+
+	# ---- 主线里的那一项：选了要自己敲完 ----
+	var ids: Array = main.events_by_id.keys().filter(func(id): return ui.by_hand(id, "knock") and main.events_by_id[id].options.any(func(o): return o.id == "knock"))
+	check(ids.size() >= 15, "主线里有十几处「敲三下」：%d" % ids.size())
+	await wait(800)
+	net.sent.clear()
+	main._open_modal(main.MODAL_WIDE)
+	main.modal.set_meta("waiting_event", ids[0])
+	main.cards.pick("knock", "敲三下", true)
+	check(not net.sent.any(func(x): return x[0] == Op.CHOOSE), "没敲完不算选")
+	var pad = main.modal_body.find_children("*", "Control", true, false).filter(func(c): return c is KnockUi.Pad)[0]
+	check(pad.n == 1, "按选项的那一下算头一下")
+	for i in 2:
+		await wait(300)
+		pad.struck.emit()
+	check(pad.n == 3, "三下齐了")
+	await wait(800)
+	check(net.sent.any(func(x): return x[0] == Op.CHOOSE and x[1].values().has("knock")), "敲完才送出去：%s" % [net.sent])
+	main._close_modal()
+
+	# ---- 最后一回 ----
+	await process_frame
+	ui.on_knock({"role": "mei", "done": true, "what": "last", "gaps": RHYTHM, "same": true})
+	check(ui.hushed() and ui.last == "mei", "四下里静下来")
+	await process_frame
+	await process_frame
+	check(not main.sysmenu.button.visible and not ui.handle.visible, "别的都让开")
+
+	# ---- 长卷上印着 ----
+	var model: Dictionary = LifeScroll.build({"turn": 40, "log": [
+		{"turn": 1, "kind": "knock", "text": "", "knock": {"what": "code", "by": "mei", "gaps": RHYTHM}},
+		{"turn": 38, "kind": "knock", "text": "", "knock": {"what": "last", "by": "qing", "gaps": RHYTHM}}]}, main.content)
+	check(model.knocks.size() == 2 and model.knocks[1].last and not model.knocks[0].last, "定下来那天、最后一回那天各印一处")
+	var xs := Mark.places([90.0, 1600.0])
+	check(xs[1] >= 0.2 and Mark.places([]) == [0.0, 0.5, 1.0], "三个点不叠在一起")
+
+	print("✓ unit_knock" if fails == 0 else "✗ unit_knock：%d 处" % fails)
+	quit(1 if fails > 0 else 0)

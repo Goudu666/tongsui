@@ -2073,6 +2073,42 @@
    "peak": -4.0,
    "bytes": 16851
   },
+  "sfx/knock_bell.ogg": {
+   "seconds": 1.861,
+   "lufs": -14.8,
+   "peak": -4.0,
+   "bytes": 14705
+  },
+  "sfx/knock_buzz.ogg": {
+   "seconds": 0.554,
+   "lufs": -16.7,
+   "peak": -4.0,
+   "bytes": 9842
+  },
+  "sfx/knock_crib.ogg": {
+   "seconds": 0.764,
+   "lufs": -25.5,
+   "peak": -4.0,
+   "bytes": 13956
+  },
+  "sfx/knock_pipe.ogg": {
+   "seconds": 2.311,
+   "lufs": -19.0,
+   "peak": -4.0,
+   "bytes": 30454
+  },
+  "sfx/knock_ring.ogg": {
+   "seconds": 1.159,
+   "lufs": -13.9,
+   "peak": -4.0,
+   "bytes": 16747
+  },
+  "sfx/knock_wood.ogg": {
+   "seconds": 0.568,
+   "lufs": -22.5,
+   "peak": -4.0,
+   "bytes": 10638
+  },
   "sfx/miss.ogg": {
    "seconds": 2.029,
    "lufs": -12.9,

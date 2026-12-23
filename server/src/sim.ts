@@ -991,6 +991,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       }
     }
   }
+  if (pe.kind === "mirror") knockMeet(s, ev); // 头一回碰上：往后能定暗号了（knock.ts）
   if (pe.kind === "milestone" && pe.roles.length === 2) pullReunion(s, c, ev, entry); // 上一道关走散了，这一道又走到一块儿
   s.log.push(entry);
   kidSync(s, c); // 拿到 has_kid 的人：生一个孩子（family.ts）

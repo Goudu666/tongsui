@@ -14,6 +14,7 @@ const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
+const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -69,6 +70,7 @@ var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
@@ -456,6 +458,8 @@ func _build_layers() -> void:
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.modulate.a = 0.0
 	ui.add_child(toast)
+	knocks = KnockUi.new(self)
+	ui.add_child(knocks)
 	toast_label = Kit.label(toast, "", 34, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# 断线提示：左下角一条（顶上是 HUD，右下是行动按钮）
@@ -879,7 +883,7 @@ func _process(delta: float) -> void:
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy()
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
@@ -1048,6 +1052,7 @@ func _make_net() -> void:
 		net.again_state.connect(legacy.on_again)
 		net.tandem_beat.connect(tandem.on_beat)
 		net.emote_received.connect(gestures.receive)
+		net.knock_heard.connect(knocks.on_knock)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1282,6 +1287,7 @@ func _leave_world() -> void:
 	gestures.reset()
 	promises.reset()
 	habits.reset()
+	knocks.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}
@@ -1594,6 +1600,7 @@ func _on_world_state(data: Dictionary) -> void:
 	waits.on_world(data)
 	promises.on_world(data)
 	habits.on_world(data)
+	knocks.on_world(data)
 	if world != null:
 		world.apply_world(data)
 		_check_did(data)

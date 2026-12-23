@@ -46,6 +46,7 @@ var _busy_fault := false
 var _resumed := false
 var _still := false
 var _done := false
+var _knock_at := 0.0
 var _tap_at := 0.0
 var _taps := 0
 var _shot_n := 0
@@ -210,6 +211,8 @@ func _where_am_i(btns: Array) -> String:
 		return "card"
 	if m.after.on:
 		return "after"
+	if m.knocks.busy():
+		return "knock"
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
@@ -287,6 +290,8 @@ func _process(delta: float) -> void:
 	_hook()
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
+	if m.knocks.busy() and not _busy_fault:
+		_do_knock()
 	_tick += delta
 	if _tick < LOOK:
 		return
@@ -443,6 +448,17 @@ func _do_tandem() -> void:
 			m.tandem._on_grip(0 if bot == "qing" else 1)
 	else:
 		m.tandem._on_tap()
+
+
+## 定暗号：青先敲，梅照着敲回去；定下来就收
+func _do_knock() -> void:
+	var step := str(m.knocks.stage.step)
+	if step == "code":
+		_once("knock_done", m.knocks._leave_stage)
+	elif (step == "open" and bot == "qing") or (step == "learn" and m.knocks._queue.is_empty()):
+		if _now() - _knock_at > (0.28 if m.knocks._mine.size() == 1 else 0.6):
+			_knock_at = _now()
+			m.knocks._strike()
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

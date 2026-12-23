@@ -14,6 +14,7 @@ extends Control
 ## 回放（ui/life_replay.gd）用的也是这张纸：它只管告诉纸「笔尖走到哪儿了」（pen / now / clock），
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
+const KnockMark := preload("res://scripts/duet/knock_mark.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
@@ -70,7 +71,7 @@ static func _dict(v: Variant) -> Dictionary:
 
 
 ## 把 life 整理成长卷要画的东西（纯数据，单测用）。
-## 返回 { last, close, stations, stitches, memories, deaths, pair, lives, counts, eras, homes, promises }
+## 返回 { last, close, stations, stitches, memories, deaths, pair, lives, counts, eras, homes, promises, knocks }
 static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var events := {}
 	for ev in _list(content.get("events")):
@@ -89,6 +90,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var eras: Array = []
 	var homes: Array = []  # 家里添了样东西（kind "home"，content/home.yaml）：纸的下沿掐一道小记号
 	var promises: Array = []  # 拉过的钩（kind "promise"，服务器 promise.ts）：{ id, made 拉钩那天, turn 了结那天（还开着是 -1）, state, title, note }
+	var knocks: Array = []  # 三下暗号（kind "knock"，服务器 knock.ts）：定下来那天一处，走了的人敲最后一回那天一处
 	var counts := {"days": 0, "together": 0, "same": 0, "apart": 0, "memories": _list(life.get("memories")).size()}
 	var last := 0
 	for e in _list(life.get("log")):
@@ -128,6 +130,10 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 							promises[k].state = "kept" if str(pi.get("state", "")) == "kept" else "missed"
 							promises[k].note = str(e.get("text", ""))
 							break
+			"knock":
+				var kn := _dict(e.get("knock"))
+				if KnockMark.gaps_of(kn).size() == 2:
+					knocks.append({"turn": turn, "by": str(kn.get("by", "qing")), "gaps": KnockMark.gaps_of(kn), "last": str(kn.get("what", "")) == "last"})
 			"day":
 				counts.days += 1
 				last = maxi(last, turn)
@@ -190,7 +196,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": name_in(str(it.text), nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "knocks": knocks, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
 
 
 ## 内容里的 {name}（后头习惯空一格）换成名字：名字末尾是字母数字才留那一格（server/src/sim.ts 的 nameIn）
@@ -547,6 +553,7 @@ func _draw() -> void:
 	_draw_eras(f)
 	_draw_homes()
 	_draw_promises(f)
+	_draw_knocks(f)
 	for i in model.stations.size():
 		_draw_station(f, i)
 	_draw_ends(f)
@@ -949,6 +956,21 @@ func _draw_promises(f: Font) -> void:
 		if str(it.note) != "":
 			var a := fade(age1, 0.4, 0.25)
 			draw_string(f, Vector2(x1 + PROMISE_SEAL * 0.5 + 10.0, y + 7.0), str(it.note), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS, Color(P.OVERLAP if st == "kept" else P.INK_SOFT, a * (0.85 if st == "kept" else 1.0)))
+
+
+## 两个人的三下暗号：定下来那天印在两条线上头；走了的人敲最后一回的那天，同样三个点再印一次，外头荡着一圈
+func _draw_knocks(f: Font) -> void:
+	for it in model.get("knocks", []):
+		var x := x_of(float(it.turn) + 0.5)
+		var age := since(x)
+		if age < 0.0 or not _seen(x, 90.0):
+			continue
+		var a := fade(age, 0.3)
+		var at := Vector2(x, minf(_lane("qing", x), _lane("mei", x)) - 38.0)
+		if it.last:
+			draw_arc(at, 40.0, 0, TAU, 48, Color(P.OVERLAP, 0.35 * a), 2.0, true)
+		KnockMark.draw(self, at, 46.0 * pop(age), 6.5, it.gaps, KnockMark.colors(str(it.by)), a)
+		_text(f, at + Vector2(0, -18), "响了三下" if it.last else "三下暗号", 20, Color(P.OVERLAP, a))
 
 
 func _score_text(road: Dictionary) -> String:

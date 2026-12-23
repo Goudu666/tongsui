@@ -27,6 +27,8 @@ const CUE_DB := {
 	"shake": -5.0, "bell_duet": -14.5, "error": -4.0, "door_open": -10.0, "door_close": -7.5,
 	# 结果：盖大印、够线、差一点、一个阶段过完；做选择的章、醒木
 	"pass": -4.0, "seal": -1.0, "settle": -4.0, "miss": -9.5, "stamp": 2.0, "xingmu": -6.0,
+	# 敲三下（docs/KNOCK.md）：一下一声，对门那边传来的比自己手底下的响
+	"knock_crib": -7.0, "knock_wood": -2.0, "knock_pipe": -6.0, "knock_bell": -12.0, "knock_ring": -12.0, "knock_buzz": -6.0,
 	# 仪式
 	"birth": -2.5, "day_end": -6.0, "death": -6.5,
 	# 行动（audio_director.act 另外再 -4）

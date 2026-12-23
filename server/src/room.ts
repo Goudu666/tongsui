@@ -333,6 +333,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
     if (pr.error) sendError(dispatcher, sender, pr.error);
     if (pr.entry) broadcastLog(dispatcher, state, [pr.entry]);
+  } else if (op === OP.KNOCK) {
+    knockHear(dispatcher, state, role, body, sender);
   } else if (op === OP.HABIT) {
     var hp = habitPick(life, CONTENT, role, String(body.id));
     if (hp.error) sendError(dispatcher, sender, hp.error);
@@ -453,6 +455,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   }
 
   if (state.emoteReply) emoteAnswer(dispatcher, state);
+  knockTick(dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals) {

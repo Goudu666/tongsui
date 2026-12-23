@@ -121,8 +121,9 @@ func show_roll() -> void:
 		m._scroll_into_view(last)
 	else:
 		m._scroll_back(m.body, keep)
-	# 这台手机上头一回投胎：先翻几张墨卡说说这辈子怎么过（ui/guide.gd 的 INTRO；看过就不再放，菜单里「怎么玩」能再看）
-	if int(m.life.get("life", 1)) <= 1 and not bool(mine.confirmed):
+	# 每一世的头一屏是产房（ui/birth_ward.gd）：黑里有人敲了三下，你敲回去。旧服务器没有这一场，头一世还是翻那几张墨卡；
+	# 有产房的，墨卡收在菜单「怎么玩」里，规矩在头几天用到的时候一句一句说（ui/guide.gd 的 TIPS）
+	if not bool(mine.confirmed) and not m.knocks.open_ward() and not m.life.has("knock") and int(m.life.get("life", 1)) <= 1:
 		m.guide.intro()
 	if not homes.is_empty() and not bool(mine.confirmed):
 		_show_birth(homes)
@@ -138,7 +139,7 @@ func _show_birth(homes: Array) -> void:
 		birth.queue_free()
 	birth = BirthPage.new()
 	birth.setup(homes)
-	birth.hold = m.fx.is_busy
+	birth.hold = func() -> bool: return m.fx.is_busy() or m.knocks.ward != null
 	birth.gone = func() -> bool: return m._page_id != "roll" or not m.screen.visible
 	birth.sound = m.juice.cue
 	m.screen.add_sibling(birth)  # 盖住这一页，压在弹窗和提示条底下

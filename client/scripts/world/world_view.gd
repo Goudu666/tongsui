@@ -262,6 +262,8 @@ func _follow_floor(delta: float) -> void:
 ## 取景用世界里真正的镜头，3D 舞台照旧跟它对齐。只挪镜头，不碰两个人的位置。
 func set_photo_mode(on: bool) -> void:
 	_taking_photo = on
+	if stage3d != null:
+		stage3d.cine.still = on   # 取景的时候镜头端稳
 	camera.position_smoothing_enabled = not on
 	camera.limit_enabled = not on
 	if on:

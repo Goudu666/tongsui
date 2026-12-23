@@ -80,6 +80,8 @@ func on_event_started(data: Dictionary) -> void:
 		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
+	if (pe.kind == "milestone" or ev.has("chapter")) and m.world != null and m.world.stage3d != null:
+		m.world.stage3d.cine.beat()   # 主线、人生关口：卡后头的街和天慢慢压过来
 	if pe.kind == "milestone":
 		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))))
 		return

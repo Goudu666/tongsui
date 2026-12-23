@@ -10,7 +10,7 @@ extends SceneTree
 
 const Menu := preload("res://scripts/ui/system_menu.gd")
 const Mix := preload("res://scripts/audio/mix_table.gd")
-const SongBook := preload("res://scripts/audio/song_book.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 const Director := preload("res://scripts/audio/audio_director.gd")
 
 var _failed := 0

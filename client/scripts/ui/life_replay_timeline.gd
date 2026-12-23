@@ -1,7 +1,7 @@
 extends RefCounted
 ## 一生回放的时间表：笔尖第几秒走到长卷的哪儿。纯计算，不碰节点（单测 tests/unit_replay.gd）。
 ##
-## 回放和正放着的结局曲一样长，也照着它分段。放哪首、几拍一分钟、五段各从第几小节起，问歌单（audio/song_book.gd）：
+## 回放和正放着的结局曲一样长，也照着它分段。放哪首、几拍一分钟、五段各从第几小节起，问歌单（ui/song_book.gd）：
 ##   - 新歌的 ending 在 songs.json 里写着 child / teen / young / middle / old / close 六段各从第几小节起，
 ##     和收住以后哪几下（hits）要对着画面。follow() 照它把下面这些数换掉，所以换一首结局曲不用改这里。
 ##   - 没有新歌就是老的那首（OLD，audio/music/ending.ogg，music.py 的 ending()）：每分钟 74 拍、四拍一小节，
@@ -14,7 +14,7 @@ extends RefCounted
 
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 
-const SongBook := preload("res://scripts/audio/song_book.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 const PARTS := ["child", "teen", "young", "middle", "old", "close"]
 ## 老的那首结局曲
 const OLD := {"seconds": 61.14, "bpm": 74.0, "beats": 4, "sections": [

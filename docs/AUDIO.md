@@ -303,9 +303,10 @@ Wave 3 起，`pass`/`top`/`miss`/`grow` 统一经轻微 `hall_reverb`（`wet=0.1
 client/scripts/audio/
   audio_director.gd   声音导演：总线、屋子的回声、设置、音效池、脚步。对外只有几个接口
   music_player.gd     配乐：分轨同步、按距离/默契/时间混音、一段一歇、换阶段、默契乐句
-  song_book.gd        歌单：新歌有哪几首、怎么分段；放新歌还是老歌
   soundscape.gd       环境音：读声景表，算地点权重，调循环音量，撒单发声，摆左右远近
   main_observer.gd    观察者：看主场景的状态和联机信号，翻译成导演的接口
+client/scripts/ui/
+  song_book.gd        歌单：新歌有哪几首、怎么分段；放新歌还是老歌
 client/audio/
   music/ amb/ sfx/    生成的 .ogg（勿手改）
   songs/              新写的歌和歌单 songs.json（tools/audio/pack_songs.py 压进来的，勿手改）

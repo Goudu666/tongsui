@@ -4,6 +4,7 @@ extends RefCounted
 ## 游戏里有两套配乐：新歌，和早先那套（res://audio/music/）。菜单里能换，记在 user://audio.cfg 的 audio/songs。
 ## 按首算：新歌里没有的那几个年纪、场合，先放老的；两套都在 D 上，混着放不跑调。
 ## 配乐播放器（music_player.gd）和一生回放的时间表（ui/life_replay_timeline.gd）都从这里问，所以两边认的是同一首。
+## 纯数据，不出声。放在 ui/ 下是因为目录之间只许 audio 引用 ui，不许反过来（server/test/boundary.test.mjs）。
 ##
 ## 一首歌：{seconds, bpm, beats, bars, stems: [...] 或 [], sections: [{name, bar}], hits: [秒]}
 ## 短的（揭晓、长大、乐句、抽到好人家的 rich）在 shorts 里：名字和老的那套一样，有新的就放新的。

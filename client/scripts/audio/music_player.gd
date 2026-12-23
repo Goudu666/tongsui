@@ -38,7 +38,7 @@ const HL_DB := 0.0        ## 高光文件本身是 -18 LUFS，比配乐全开（
 const RISE_FADE := 0.12   ## pass / top / miss 来了，rise 用多久淡掉
 const GROW_TAIL := 0.2    ## 长大那段还剩这么多秒时，新阶段的第一段就起
 
-const SongBook := preload("res://scripts/audio/song_book.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 
 enum { OFF, REST, PLAY }
 

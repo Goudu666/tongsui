@@ -16,7 +16,7 @@ extends SceneTree
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Director := preload("res://scripts/audio/audio_director.gd")
-const SongBook := preload("res://scripts/audio/song_book.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 const Observer := preload("res://scripts/audio/main_observer.gd")
 
 var _failures := 0

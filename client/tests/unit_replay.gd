@@ -6,7 +6,7 @@ extends SceneTree
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const LifeReplay := preload("res://scripts/ui/life_replay.gd")
 const Timeline := preload("res://scripts/ui/life_replay_timeline.gd")
-const SongBook := preload("res://scripts/audio/song_book.gd")
+const SongBook := preload("res://scripts/ui/song_book.gd")
 
 var fails := 0
 

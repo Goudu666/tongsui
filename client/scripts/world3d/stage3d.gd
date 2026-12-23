@@ -949,7 +949,8 @@ func _sync_folks() -> void:
 			var lk := _folk_look(n, kind)
 			var st := str(lk.stage)
 			f.build("folk", st, lk)
-			f.set_meta("work", str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
+			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
+			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
@@ -1085,13 +1086,16 @@ func _folk_look(n: Node, walker := "") -> Dictionary:
 		kind = ["granny", "grandpa"][rng.randi() % 2]
 	elif kind == "":
 		kind = ["man", "woman", "man", "aunt", "worker", "woman", "uncle", "granny", "grandpa"][rng.randi() % 9]
+	var kin: Dictionary = n.look if "look" in n else {}
+	if not kin.is_empty():
+		kind = str(kin.kind)
 	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
 		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := str(row[2][rng.randi() % row[2].size()])
 	return {
 		"model": "folk_" + kind, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
-		"height": float(row[1]) * rng.randf_range(0.965, 1.035),
+		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
 		"pal": {"top": top, "trim": "#" + Color(top).darkened(0.26).to_html(false), "bottom": row[3][rng.randi() % row[3].size()]},
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}

@@ -49,7 +49,7 @@ const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点
 const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
-const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2 };
+const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40 };
 
 const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
@@ -380,6 +380,9 @@ function playLife(seed) {
         }
         const len = (ev.text || "").length + (ev.options || []).reduce((n, o) => n + (o.text || "").length, 0);
         for (const r of pe.roles) players[r].wait = Math.round((pe.kind === "milestone" ? THINK.milestone : THINK.event + len * THINK.perChar) * TICK);
+        // 两个人动手的（一二三、双人戏）：机器人不会画也不会数，照真人演一场的工夫等着，再把手交给服务器
+        if (ev.duo) for (const r of pe.roles) players[r].wait += THINK.duo * TICK;
+        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem);
       }
       for (const r of pe.roles) {
         const P = players[r];

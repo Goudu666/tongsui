@@ -74564,7 +74564,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 5,
+  "weight": 14,
   "where": "roof",
   "when": null,
   "hint": "楼顶过了一群鸽子。",
@@ -93014,7 +93014,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 14,
+  "weight": 40,
   "where": "hotel_hall",
   "when": [
    600,
@@ -94781,7 +94781,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 9,
+  "weight": 36,
   "where": "lib_steps",
   "when": [
    540,
@@ -103060,7 +103060,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "fdb22c74edf5",
+ "version": "9e7da30950f2",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {

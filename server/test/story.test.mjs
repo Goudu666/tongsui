@@ -130,9 +130,9 @@ const steadyChoice = (s, role, ev) => G("lifeShadowChoose")(s, C, role, ev.id);
     assert.ok(own.length >= 1, `${t.name} 没有专属剧情`);
   }
   for (const ev of C.events) {
-    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格；要两个人同时动手的事（tandem）不是选出来的，on / off 是引擎折的
-    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1) || ev.tandem, `${ev.id}.${o.id} 没有性格标签，影子不会学`);
-    if (ev.kind === "mirror") assert.ok(Object.keys(ev.resonance).length >= 1, `${ev.id} 没有任何共鸣`);
+    // 关口里只有一条路的（上小学、退休）不用选，也就不用标性格；要两个人同时动手的事（tandem、duo）不是选出来的，on / off 是引擎折的
+    for (const o of ev.options) assert.ok(o.tags.length > 0 || (ev.kind === "milestone" && ev.options.length === 1) || ev.tandem || ev.duo, `${ev.id}.${o.id} 没有性格标签，影子不会学`);
+    if (ev.kind === "mirror" && !ev.duo) assert.ok(Object.keys(ev.resonance).length >= 1, `${ev.id} 没有任何共鸣`);
   }
   console.log(`✓ 规模：${C.events.length} 个事件 / 每季都有默契事件 / 七个地点都有 / ${C.families.length} 户人家各有专属线 / ${C.talents.length - 1} 种天赋各有专属剧情`);
 }

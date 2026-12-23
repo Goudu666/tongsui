@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–35` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT`（后两个只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `39` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 39 = DUO`（34、35只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -33,7 +33,8 @@
 | `OP.EMOTE` | **`33`** | 同上（c→s `{kind}` / s→c `{role, kind, map, x, tick}`） | `[CODEX]` | `PR_OPEN` | 需同步写入 `main.ts`（`OP` + `CLIENT_OPS` + `EMOTE_SINCE_PROTOCOL = 11`）与 `protocol.gd`（`EMOTE := 33` + `EMOTE_SINCE := 11`） |
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
-| `OP` 预留段 | `36–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
+| `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `PR_OPEN` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
+| `OP` 预留段 | `36–38` | 已约给：36 养成、37 敲门暗号、38 写信。后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 

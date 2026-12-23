@@ -272,7 +272,7 @@ function playLife(seed) {
 
   const rep = {
     seed, persona: PERSONA, ticks: 0, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
-    firstHour: null, gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
+    firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
@@ -363,6 +363,8 @@ function playLife(seed) {
       const peKey = pe.eventId + "@" + s.turn + ":" + w.slot + ":" + pe.roles.join(",");
       if (curEvent !== peKey) {
         curEvent = peKey; eventSince = seconds();
+        // 两个人一起经历的事占几成，照着这张单子数（tools/together.mjs）
+        rep.beats.push({ id: pe.eventId, kind: pe.kind, story: !!storyOf(pe.eventId), roles: [...pe.roles], alive: ["qing", "mei"].filter((r) => s.persons[r].alive).length, turn: s.turn, age: t.age, at: Math.round(seconds()), sec: 0 });
         const ev = evOf(pe.eventId);
         const st = storyOf(pe.eventId);
         const kind = pe.kind === "milestone" ? "milestone" : st ? "story" : pe.kind;
@@ -410,6 +412,7 @@ function playLife(seed) {
       if (seconds() - eventSince > 120 && !rep.stalls.some((x) => x.event === pe.eventId && x.turn === s.turn)) {
         rep.stalls.push({ turn: s.turn, age: t.age, slot: w.slot, event: pe.eventId, roles: pe.roles, choices: { ...pe.choices }, why: "event stuck" });
       }
+      rep.beats[rep.beats.length - 1].sec += 1 / TICK;
       step(msgs);
       continue;
     }
@@ -489,6 +492,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎

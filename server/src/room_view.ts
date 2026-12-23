@@ -156,6 +156,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         costs: lifeMilestoneCosts(life, CONTENT),
         hooks: promiseWarns(life, CONTENT),
         tandem: tandemView(CONTENT, w.event),
+        duo: duoView(life, CONTENT, w.event),
       };
     }
     view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
@@ -166,11 +167,13 @@ function snapshot(s: LifelineMatch, role: Role) {
   return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick, solo: !!s.record.solo };
 }
 
-/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算 */
-function eventView(pe: PendingEvent): any {
-  if (!pe.tandem) return pe;
+/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算。双人戏（duo.ts）只说有一场什么戏 */
+function eventView(life: LifeState, pe: PendingEvent): any {
+  var duo = duoView(life, CONTENT, pe);
+  if (!pe.tandem && !duo) return pe;
   var out: any = {};
-  for (var k in pe) out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  for (var k in pe) if (k !== "duo") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  if (duo) out.duo = duo;
   return out;
 }
 
@@ -280,7 +283,7 @@ function worldView(s: LifelineMatch) {
     hints.push(hv);
   }
   // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
-  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event) } : null;
+  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event), duo: duoView(life, CONTENT, w.event) } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
   // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
   return {

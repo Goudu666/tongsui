@@ -697,6 +697,11 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       if (!(pe.tandem && pe.tandem.auto[role])) send(OP.CHOOSE, { optionId: "on" });
       return out;
     }
+    // 双人戏（duo.ts）：一样把手交出去，服务器替 TA 演（画、猜、扶车把）。演完了还有选项的，往下照常自己选
+    if (duoOn(c, pe)) {
+      if (!(pe.duo && pe.duo.auto[role])) send(OP.DUO, { auto: true });
+      return out;
+    }
     if (pal.wait-- > 0) return out;
     var ev = palEvent(c, pe.eventId);
     if (!ev || !ev.options || !ev.options.length) return out;

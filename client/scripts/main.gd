@@ -26,6 +26,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
@@ -133,6 +134,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
@@ -166,6 +168,7 @@ const TOAST_ANCHOR := 0.72  ## 整页上提示条在屏高这么多的地方（�
 func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
+	duo = DuoUI.new(self)
 	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
@@ -1044,6 +1047,7 @@ func _make_net() -> void:
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
 		net.tandem_beat.connect(tandem.on_beat)
+		net.duo_beat.connect(duo.on_msg)
 		net.emote_received.connect(gestures.receive)
 
 
@@ -1170,6 +1174,7 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		duo.resume(pe)  # 双人戏：断着的那会儿对方动了什么，要一整份回来
 		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
 		if mine == null and str(modal.get_meta("chosen", "")) != "":
 			net.choose(str(modal.get_meta("chosen")))
@@ -1588,6 +1593,7 @@ func _on_world_state(data: Dictionary) -> void:
 			_held_event = {}
 	juice.on_world(data)
 	tandem.on_world(data)
+	duo.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
 	habits.on_world(data)

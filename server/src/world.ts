@@ -345,13 +345,15 @@ function worldStartDay(s: LifeState, c: Content) {
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
       fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts）；没有钩乘的是 1
     }
   }
+  // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有主线和关口，就是今天
+  if (!story.mirror && !msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || fate.mirror;
   for (var j = 0; j < ROLES.length; j++) {
     var role = ROLES[j];
     if (!persons[role].alive) continue;
@@ -1654,7 +1656,9 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var w = s.world!;
   if (w.event) {
     // 有人在做选择时，什么都停住。要两个人同时动手的事（tandem.ts）自己有个钟，在这儿走
-    tandemAdvance(s, c, dtSec, online, unhurried, out);
+    // 双人戏（duo.ts）也是：戏演完了才轮到选
+    if (duoOn(c, w.event)) duoAdvance(s, c, dtSec, online, unhurried, out);
+    else tandemAdvance(s, c, dtSec, online, unhurried, out);
     return out;
   }
   if (w.playing) return worldPlay(s, c, dtSec, out);
@@ -1828,6 +1832,11 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   var opt = lifeFindOption(ev, optionId);
   // 要两个人同时动手的事不是选出来的：发 CHOOSE 的是不会数的座位（电脑对门、旧安装包、没人在场时的影子），交给服务器跟着数
   if (tandemIs(c, w.event)) return tandemChoose(s, c, role, fromShadow);
+  // 双人戏还没演完就来选的，也是不会演的座位：把手交给服务器。整件事就是一场戏的到此为止；挂在主线上的，这一选先记着
+  if (duoOn(c, w.event)) {
+    var acted = duoChoose(s, c, role, fromShadow);
+    if (acted || ev.duo!.alone) return { error: null, entry: acted };
+  }
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);
@@ -1839,7 +1848,7 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   if (fromShadow && w.event.shadow.indexOf(role) < 0) w.event.shadow.push(role);
   var pe = w.event;
   var missing = pe.roles.filter(function (r) { return !pe.choices[r]; });
-  if (missing.length > 0) return { error: null, entry: null };
+  if (missing.length > 0 || duoOn(c, pe)) return { error: null, entry: null };
   return { error: null, entry: worldSettle(s, c, pe) };
 }
 
@@ -1849,6 +1858,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  duoAfter(s, c, pe, entry); // 挂在主线上的那场戏是怎么成的（duo.ts）
   tandemWaited(s, c, pe, entry); // 先到的那个人等了多久（tandem.ts）
   // 长卷是宿主数组（store.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有
   if (s.log.length > li0) s.log[li0] = entry;

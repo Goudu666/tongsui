@@ -4,6 +4,7 @@
 //   server/src/content.generated.ts  服务端结算（Nakama JS 运行时不方便读文件，直接内联）
 // 另有 after/*.yaml：自己那件事选了以后的下文，挂到选项的 after 上（docs/AFTER.md）；
 // duet.yaml：两个人之间一抛一接的内容（搭上了 / 回话），挂到事件的 catches 和 content.duet 上；
+// duo.yaml：双人戏（一辈子各演一回、四只手都得动的几场），折成默契事件或挂到主线上（tools/duo-content.mjs）；
 // letters.yaml：分在两张图上的两个人写的信（content.letters，规则在 server/src/post.ts）
 // 包含：events/*.yaml 剧情事件、families.yaml 家庭、talents.yaml 天赋、map.yaml 地图与行动、endings.yaml 结局
 // 传承（server/src/legacy.ts）：heirlooms.yaml 老物件、remembered.yaml 街坊记住的事、events/legacy.yaml 隔世的事
@@ -17,6 +18,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { buildDuo } from "./duo-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -1901,6 +1903,9 @@ const street = load("street.yaml");
   }
 }
 
+// ---------- 双人戏（duo.yaml）：一辈子各演一回的几场（tools/duo-content.mjs） ----------
+const duo = buildDuo(load("duo.yaml"), events, story.events, { errors, checkKeys, checkRequires, checkDeltas, checkPairFlags, REQ_KEYS, SELF_KEYS, BOND_KEYS, STAGES });
+
 if (errors.length) {
   console.error(`内容校验失败（${errors.length} 处）：\n  - ` + errors.join("\n  - "));
   process.exit(1);
@@ -1962,7 +1967,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

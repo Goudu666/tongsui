@@ -233,6 +233,7 @@ func show_entry(e: Dictionary) -> void:
 	if does.size() == 3:
 		Kit.label(m.modal_body, "养满十年到 %s，三十年到 %s。" % [Card.amount(str(does[1])), Card.amount(str(does[2]))], P.FS_LABEL, P.INK_MID)
 	m._primary(m.modal_body, "记住了", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）
 	m._gap(m.modal_body, 4)
 	# 章从大往小砸下来
 	seal.scale = Vector2.ONE * 2.2

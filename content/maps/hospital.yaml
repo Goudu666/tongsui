@@ -18,7 +18,7 @@ areas:
 
 exits:
   - { id: to_park, at: 60, to: park, arrive: 500, label: 出门 }
-  - { id: to_street, at: 320, to: street, arrive: 3150, label: 坐车回家, ride: 30 }
+  - { id: to_street, at: 320, to: street, arrive: 3200, label: 坐车回家, ride: 30 }
 
 spots:
   # 排队看病：谁都能来，天不亮就排

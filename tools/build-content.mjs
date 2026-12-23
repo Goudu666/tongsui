@@ -87,8 +87,9 @@ const TALENT_KEYS = ["id", "name", "weight", "desc", "bonus", "flags", "unlock"]
 const ENDING_KEYS = ["id", "title", "text", "requires", "apart"];
 const MAP_KEYS = ["actions"];
 // content/maps/<图>.yaml：一张图一个文件，横着的一条剖面 / 街景，人只左右走
+// lodge：租来的住处（小院），住在里头的人和 TA 的对门进得来，没人住的时候别的图上不挂它的牌子（server/src/world.ts → worldLodged）
 // trip：出门才到得了的图（海边、乡下），别的图的出口不许指进来，只有事件的 goto 送得来；seen：来过的人打上的标记（server/src/outside.ts）
-const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "home", "areas", "exits", "spots", "npcs", "props", "art"];
+const SCENE_KEYS = ["id", "name", "width", "floors", "unlock", "far", "trip", "seen", "home", "lodge", "areas", "exits", "spots", "npcs", "props", "art"];
 const AREA_KEYS = ["id", "name", "span", "floor", "owner"];
 const EXIT_KEYS = ["id", "at", "floor", "to", "arrive", "arriveFloor", "label", "ride"];
 const SPOT_KEYS = ["id", "area", "at", "action", "actions", "owner"];
@@ -101,7 +102,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus", "arcade"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus", "arcade", "nook"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
@@ -1043,11 +1044,12 @@ for (const sc of rawScenes) {
     return top + floors[n];
   };
   const unlock = sc.unlock && Object.keys(sc.unlock).length ? sc.unlock : null;
+  if (sc.lodge !== undefined && sc.lodge !== true) errors.push(`${at}.lodge: 只能写 true`);
   if (sc.trip !== undefined && sc.trip !== true) errors.push(`${at}.trip: 只能写 true`);
   if (sc.home !== undefined && (sc.home !== true || sc.unlock)) errors.push(`${at}.home: 只能写 true，也不写 unlock（谁进得去由 server/src/birth.ts 判）`);
   if (sc.seen !== undefined && !(typeof sc.seen === "string" && /^[a-z][a-z0-9_]*$/.test(sc.seen))) errors.push(`${at}.seen: 是一个标记名（小写字母、数字、下划线）`);
   if (sc.seen) produced.add(sc.seen); // 引擎打：来过这张图（server/src/outside.ts → outsideSeen）
-  scenes.push({ id: sc.id, name: sc.name ?? sc.id, index, top, width: sc.width, floors: floors.map((y) => top + y), unlock, far: !!sc.far, ...(sc.trip ? { trip: true } : {}), ...(sc.home ? { home: true } : {}), ...(sc.seen ? { seen: sc.seen } : {}) });
+  scenes.push({ id: sc.id, name: sc.name ?? sc.id, index, top, width: sc.width, floors: floors.map((y) => top + y), unlock, far: !!sc.far, ...(sc.trip ? { trip: true } : {}), ...(sc.home ? { home: true } : {}), ...(sc.lodge ? { lodge: true } : {}), ...(sc.seen ? { seen: sc.seen } : {}) });
   const mine = [];
   for (const ar of sc.areas ?? []) {
     const w = `${at}.areas#${ar.id}`;

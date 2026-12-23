@@ -21,9 +21,11 @@ exits:
   - { id: to_away, at: 330, to: away, arrive: 200, label: 坐车去外地, ride: 240 }
   # 另外两处住家的门（tongzi.yaml、compound.yaml）
   - { id: to_tongzi, at: 1140, to: tongzi, arrive: 1960, label: 去筒子楼 }
-  - { id: to_compound, at: 2790, to: compound, arrive: 3010, label: 去单位大院 }
+  - { id: to_compound, at: 2760, to: compound, arrive: 3010, label: 去单位大院 }
   # 往火车站走的岔口（station.yaml）
   - { id: to_station, at: 620, to: station, arrive: 100, label: 去火车站 }
+  # 车铺后头的小院：租房、两家合住的人住这儿（nook.yaml）；没人住的时候不挂牌子
+  - { id: to_nook, at: 2980, to: nook, arrive: 1280, label: 回小院 }
   - { id: to_middle, at: 2540, to: middle, arrive: 60, label: 去中学 }
   # 早点铺边上的窄胡同：进去是大杂院（yard.yaml）
   - { id: to_yard, at: 900, to: yard, arrive: 2060, label: 进胡同 }
@@ -34,7 +36,7 @@ exits:
   - { id: to_library, at: 1930, to: library, arrive: 100, label: 去图书馆 }
   - { id: to_park, at: 2300, to: park, arrive: 60, label: 去公园 }
   # 茶社门口的公交站：坐车去医院（家里有人住院的少年送饭、小孩看完病坐回来，hospital.yaml 的 to_street）
-  - { id: to_hospital, at: 3150, to: hospital, arrive: 320, label: 坐车去医院, ride: 30 }
+  - { id: to_hospital, at: 3200, to: hospital, arrive: 320, label: 坐车去医院, ride: 30 }
   # 茶社门口：小汽车停这儿，回小洋楼（villa.yaml）
   - { id: to_villa, at: 3440, to: villa, arrive: 2960, label: 去小洋楼 }
   # 茶社边上：一年到头有庙会的那片空地（fair.yaml）

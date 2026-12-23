@@ -1,0 +1,46 @@
+# 小院：三十岁安家那一关选了「在附近租一间」「两家合住一个院」的人，住进车铺后头这个小院。
+# 院子不大，左右两间屋，门对着门；中间一个水龙头、一个灶，晾衣绳从这家窗台拴到那家窗台。
+# 左屋是青的床，右屋是梅的床；只有一个人搬进来的时候，另一间是房东留着待客的。写法见 building.yaml 文件头。
+# 谁进得来由引擎判（lodge: true，world.ts 的 worldSceneLock）：住这儿的随时，住这儿的人的对门能来串门；没人住的时候街上不挂牌子。
+
+id: nook
+name: 小院
+width: 2560
+lodge: true
+
+areas:
+  - { id: nook_left, name: 左屋, span: [ 0, 800 ], floor: 0 }
+  - { id: nook_court, name: 小院, span: [ 800, 1760 ], floor: 0 }
+  - { id: nook_right, name: 右屋, span: [ 1760, 2560 ], floor: 0 }
+
+exits:
+  - { id: to_street, at: 1280, to: street, arrive: 2980, label: 出院门 }
+
+spots:
+  - { id: nook_bed_qing, at: 150, area: nook_left, actions: [ sleep ] }
+  - { id: nook_desk_qing, at: 380, area: nook_left, actions: [ read, kid_homework ] }
+  - { id: nook_table_qing, at: 620, area: nook_left, actions: [ eat ] }
+  - { id: nook_tap, at: 1000, area: nook_court, actions: [ wash, chat ] }
+  - { id: nook_stove, at: 1540, area: nook_court, actions: [ cook, learn_cook ] }
+  - { id: nook_table_mei, at: 1940, area: nook_right, actions: [ eat ] }
+  - { id: nook_desk_mei, at: 2180, area: nook_right, actions: [ read, kid_homework ] }
+  - { id: nook_bed_mei, at: 2410, area: nook_right, actions: [ sleep ] }
+
+npcs:
+  - id: nook_landlord
+    name: 房东大娘
+    at: 1130
+    eras: [ middle, old ]
+    slots: [ morning, evening ]
+    lines:
+      middle:
+        - 水费一家一半，电各看各的表。
+        - 那根绳子谁都能晾，别挡着窗户就行。
+        - 租金不涨，你把院子扫扫。
+      old:
+        - 住了这些年，这院子早就算你们的了。
+        - 我那把钥匙，你也拿一把。
+
+art: |
+  砖铺的小院，两间平房夹着，一间的门正对着另一间的门。院里一个水龙头、一个灶台，墙根一溜花盆。
+  晾衣绳从左边窗台拴到右边窗台，两家的衣裳挂在一根绳上。后墙外头是车铺的屋顶和一棵伸进来的老槐树。

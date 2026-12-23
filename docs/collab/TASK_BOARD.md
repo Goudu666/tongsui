@@ -95,6 +95,7 @@
 | `T-SCN-25` | `bus`（8 路公交车：两节车厢、折棚圆盘，窗外的街一直往后走，到站停、开门），火车站和动物园之间坐这趟 | `[CLAUDE]` | `client/scripts/world3d/bus3d.gd`, `content/maps/bus.yaml`，`station.yaml`、`zoo.yaml` 的出口 | `T-SCN-24` | `DONE` | 随登记这一行的 PR 合入。窗外流动的那层只用没花纹的料：花纹按世界坐标贴，一动就爬 |
 | `T-SCN-26` | `arcade`（游戏厅：街机、抓娃娃机、跳舞机，里头连着网吧），从旱冰场边上进来 | `[CLAUDE]` | `client/scripts/world3d/arcade3d.gd`, `content/maps/arcade.yaml`，`cinema.yaml` 的出口 | `T-SCN-25` | `DONE` | 随登记这一行的 PR 合入。屏幕里的方块是活的（`_sprites`），站后头看不要钱；上网要满 18 |
 | `T-SCN-27` | 29 张图做到配得上新人物：八层细纹、落地的影、热气、人群图（没有脸的纸片路人全换掉）、路沿和剖面、招牌检查 | `[CLAUDE]` | `client/shaders/3d/{surface,indoor,foliage,vapor,contact,crowd}.gdshader`, `client/scripts/world3d/{set3d,place3d}.gd` 与各图, `tools/art/build_grain.py`, `tools/shots/{crowd_atlas,sign_check}.gd` | `T-SCN-17` | `DONE` | 随登记这一行的 PR 合入。做法见 [`docs/STAGE3D.md`](../STAGE3D.md)「细纹」「远处的人」「招牌」 |
+| `T-SCN-28` | 小院 `nook`：三十岁租房、两家合住的人住的地方。两间屋门对着门，中间水龙头、灶和一根晾衣绳；谁进得来由 `lodge` 判 | `[CLAUDE]` | `client/scripts/world3d/nook3d.gd`, `content/maps/{nook,street}.yaml`, `server/src/world.ts` | `T-SCN-27` | `DONE` | 规则见 `docs/BIRTH.md` 第七节末尾；`away.test` 断言醒在哪张床 |
 
 ---
 

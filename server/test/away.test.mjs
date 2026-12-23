@@ -51,6 +51,26 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
     assert.deepEqual(wed(29, far, "p_apart"), ["tongzi", "villa"], "三十岁以前还没安家");
     assert.deepEqual(wed(33, near, "p_door"), ["building", "building"], "真对门的不用搬");
   }
+  {
+    // 三十岁安家那一关：租了房、两家合住的住进小院（nook.yaml），一人一间；成了一家的住一间；买了房的不去
+    const bed = (st, r) => G("worldHomeBed")(st, C, r).id;
+    let st = life(33, { qing: ["home_rent"] });
+    assert.deepEqual([bed(st, "qing"), bed(st, "mei")], ["nook_bed_qing", "bed_mei"], "谁租的谁搬");
+    assert.equal(sceneOf(st, "qing"), "nook", "早上在小院醒来");
+    const nook = C.map.scenes.find((x) => x.id === "nook"), lock = (x, r) => G("worldSceneLock")(x, C, nook, r);
+    assert.equal(lock(st, "mei"), null, "对门能来串门");
+    assert.ok(lock(life(33), "qing"), "没人住就进不去");
+    assert.ok(lock(life(29, { qing: ["home_rent"] }), "qing"), "三十岁以前还没搬");
+    st = life(33, { qing: ["home_share"], mei: ["home_share"] });
+    assert.deepEqual([bed(st, "qing"), bed(st, "mei")], ["nook_bed_qing", "nook_bed_mei"], "两家合住，门对着门");
+    st = life(33, { qing: ["p_married", "home_rent"], mei: ["p_married", "home_old"] });
+    assert.deepEqual([bed(st, "qing"), bed(st, "mei")], ["nook_bed_qing", "nook_bed_qing"], "成了一家的跟着搬");
+    assert.equal(bed(life(33, { qing: ["home_rent", "home_own"] }), "qing"), "new_bed", "后来买了房就住新家");
+    assert.equal(bed(life(33, { qing: ["home_rent", "left_city"] }), "qing"), "rent_bed", "人在外地的还在外地");
+    // 住得下日子：吃、洗、睡、做饭都有地方
+    const acts = C.map.spots.filter((p) => p.scene === "nook").flatMap((p) => p.actions);
+    for (const a of ["eat", "wash", "sleep", "cook", "chat", "kid_homework"]) assert.ok(acts.includes(a), `小院缺 ${a}`);
+  }
   // 客户端晚上照 WORLD 的 tracks[r].bed 指回家的路：和醒来的那张床是同一张
   const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
   assert.deepEqual(beds(life(8)), ["bed_qing", "bed_mei"], "小时候各回各家");

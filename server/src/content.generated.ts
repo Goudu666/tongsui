@@ -103005,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c8f9d205dc06",
+ "version": "d3cd29c98c8f",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -110326,6 +110326,19 @@ var CONTENT: Content = {
      "minAge": 6
     },
     "far": false
+   },
+   {
+    "id": "nook",
+    "name": "小院",
+    "index": 29,
+    "top": 58000,
+    "width": 2560,
+    "floors": [
+     58760
+    ],
+    "unlock": null,
+    "far": false,
+    "lodge": true
    }
   ],
   "zones": [
@@ -111226,6 +111239,54 @@ var CONTENT: Content = {
      1680,
      16360,
      1120,
+     420
+    ]
+   },
+   {
+    "id": "nook_left",
+    "name": "左屋",
+    "scene": "nook",
+    "floor": 0,
+    "span": [
+     0,
+     800
+    ],
+    "rect": [
+     0,
+     58360,
+     800,
+     420
+    ]
+   },
+   {
+    "id": "nook_court",
+    "name": "小院",
+    "scene": "nook",
+    "floor": 0,
+    "span": [
+     800,
+     1760
+    ],
+    "rect": [
+     800,
+     58360,
+     960,
+     420
+    ]
+   },
+   {
+    "id": "nook_right",
+    "name": "右屋",
+    "scene": "nook",
+    "floor": 0,
+    "span": [
+     1760,
+     2560
+    ],
+    "rect": [
+     1760,
+     58360,
+     800,
      420
     ]
    },
@@ -113605,6 +113666,114 @@ var CONTENT: Content = {
     "action": "kid_run"
    },
    {
+    "id": "nook_bed_qing",
+    "zone": "nook_left",
+    "scene": "nook",
+    "at": [
+     150,
+     58760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
+    "id": "nook_desk_qing",
+    "zone": "nook_left",
+    "scene": "nook",
+    "at": [
+     380,
+     58760
+    ],
+    "actions": [
+     "read",
+     "kid_homework"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "nook_table_qing",
+    "zone": "nook_left",
+    "scene": "nook",
+    "at": [
+     620,
+     58760
+    ],
+    "actions": [
+     "eat"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "nook_tap",
+    "zone": "nook_court",
+    "scene": "nook",
+    "at": [
+     1000,
+     58760
+    ],
+    "actions": [
+     "wash",
+     "chat"
+    ],
+    "action": "wash"
+   },
+   {
+    "id": "nook_stove",
+    "zone": "nook_court",
+    "scene": "nook",
+    "at": [
+     1540,
+     58760
+    ],
+    "actions": [
+     "cook",
+     "learn_cook"
+    ],
+    "action": "cook"
+   },
+   {
+    "id": "nook_table_mei",
+    "zone": "nook_right",
+    "scene": "nook",
+    "at": [
+     1940,
+     58760
+    ],
+    "actions": [
+     "eat"
+    ],
+    "action": "eat"
+   },
+   {
+    "id": "nook_desk_mei",
+    "zone": "nook_right",
+    "scene": "nook",
+    "at": [
+     2180,
+     58760
+    ],
+    "actions": [
+     "read",
+     "kid_homework"
+    ],
+    "action": "read"
+   },
+   {
+    "id": "nook_bed_mei",
+    "zone": "nook_right",
+    "scene": "nook",
+    "at": [
+     2410,
+     58760
+    ],
+    "actions": [
+     "sleep"
+    ],
+    "action": "sleep"
+   },
+   {
     "id": "lake_walk",
     "zone": "lake_path",
     "scene": "park",
@@ -115492,7 +115661,7 @@ var CONTENT: Content = {
     ],
     "to": "street",
     "arrive": [
-     2790,
+     2760,
      2760
     ],
     "label": "出大门",
@@ -115582,7 +115751,7 @@ var CONTENT: Content = {
     ],
     "to": "street",
     "arrive": [
-     3150,
+     3200,
      2760
     ],
     "label": "坐车回家",
@@ -115706,6 +115875,21 @@ var CONTENT: Content = {
      10760
     ],
     "label": "出小区",
+    "ride": 0
+   },
+   {
+    "id": "nook.to_street",
+    "scene": "nook",
+    "at": [
+     1280,
+     58760
+    ],
+    "to": "street",
+    "arrive": [
+     2980,
+     2760
+    ],
+    "label": "出院门",
     "ride": 0
    },
    {
@@ -115937,7 +116121,7 @@ var CONTENT: Content = {
     "id": "street.to_compound",
     "scene": "street",
     "at": [
-     2790,
+     2760,
      2760
     ],
     "to": "compound",
@@ -115961,6 +116145,21 @@ var CONTENT: Content = {
      44760
     ],
     "label": "去火车站",
+    "ride": 0
+   },
+   {
+    "id": "street.to_nook",
+    "scene": "street",
+    "at": [
+     2980,
+     2760
+    ],
+    "to": "nook",
+    "arrive": [
+     1280,
+     58760
+    ],
+    "label": "回小院",
     "ride": 0
    },
    {
@@ -116057,7 +116256,7 @@ var CONTENT: Content = {
     "id": "street.to_hospital",
     "scene": "street",
     "at": [
-     3150,
+     3200,
      2760
     ],
     "to": "hospital",
@@ -116207,7 +116406,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   58000
+   60000
   ],
   "spawn": {
    "qing": [

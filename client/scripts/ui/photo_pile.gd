@@ -78,6 +78,19 @@ func _draw() -> void:
 		_photo(i, org + (SPOTS[i][0] as Vector2) * k, SPOTS[i][1], SMALL, k)
 
 
+## 点着的是第几张（只有整屏相册用），没点着是 -1
+func hit(at: Vector2) -> int:
+	if photos.is_empty() or not wide:
+		return -1
+	var k := minf((size.x - Kit.safe_sides(self).y - left) / WIDE.x, size.y / WIDE.y)
+	var org := Vector2((left + size.x - Kit.safe_sides(self).y - WIDE.x * k) / 2.0, (size.y - WIDE.y * k) / 2.0)
+	var spots: Array = WIDE_SPOTS[mini(photos.size(), WIDE_SPOTS.size()) - 1]
+	for i in range(spots.size() - 1, -1, -1):
+		if Rect2(org + ((spots[i][0] as Vector2) - (spots[i][2] as Vector2) * 0.5) * k, (spots[i][2] as Vector2) * k).has_point(at):
+			return i
+	return -1
+
+
 func _photo(i: int, at: Vector2, tilt: float, pic: Vector2, k: float) -> void:
 	var on := clampf((_t - GAP * i) / DROP, 0.0, 1.0)
 	if on <= 0.0:

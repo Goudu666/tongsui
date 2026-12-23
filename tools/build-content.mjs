@@ -31,7 +31,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "ta"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -144,6 +144,8 @@ function checkRequires(where, rq, allowed) {
       else if (k === "flags") for (const f of v) consumed.push([where, f]);
     } else if (k === "alone") {
       if (typeof v !== "boolean") errors.push(`${where}.requires.alone: 必须是 true / false`);
+    } else if (k === "near") {
+      if (v !== true) errors.push(`${where}.requires.near: 只能写 true`);
     } else if (k === "local") {
       if (typeof v !== "boolean") errors.push(`${where}.requires.local: 必须是 true / false`);
     } else if (k === "kidAge") {
@@ -281,6 +283,7 @@ for (const file of eventFiles) {
     }
     checkRequires(at, ev.requires, REQ_KEYS);
     if (ev.requires?.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
+    if (ev.requires?.near && ev.kind !== "solo") errors.push(`${at}: requires.near 只能用于 solo（mirror 本来就要两个人到场）`);
     if (ev.requires?.ta && ev.kind !== "solo") errors.push(`${at}: requires.ta 看的是对方的标记，只能用于 solo（mirror 的 flags 本来就是两个人合起来看）`);
     // arc：一辈子的线上的一步（server/src/arc.ts）。不抢随机池，够条件的那天傍晚一定来
     if (ev.arc !== undefined) {
@@ -1777,6 +1780,54 @@ const habits = { tiers: habitsRaw.tiers ?? [], years: habitsRaw.years ?? [], cap
   }
 }
 
+// ---------- 心思（focus.yaml，规则在 server/src/focus.ts，说明见 docs/FOCUS.md） ----------
+const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
+const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
+const focusRaw = load("focus.yaml") ?? {};
+checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "list"]);
+const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, list: [] };
+{
+  const text = (at, v, max) => {
+    if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
+    if ([...v].length > max) errors.push(`${at}: ${[...v].length} 字，超过 ${max} 字（${v}）`);
+    if (/[他她]/.test(v)) errors.push(`${at}: 不写他 / 她（${v}）`);
+  };
+  if (!focus.ages.length || !focus.ages.every((a, i) => Number.isInteger(a) && a >= 3 && a > (focus.ages[i - 1] ?? 0))) errors.push("focus.yaml.ages: 整数，一个比一个大");
+  if (!(isNum(focus.grow) && focus.grow > 0 && isNum(focus.max) && focus.max >= focus.grow && focus.max <= 0.3)) errors.push("focus.yaml.grow / max: 一天一格，最多三成（再多就只剩一条路可选了）");
+  if (!(Number.isInteger(focus.pact) && focus.pact >= 1 && focus.pact <= 3)) errors.push("focus.yaml.pact: 1 ~ 3 的整数");
+  if (!(isNum(focus.night) && focus.night >= 15 && focus.night <= 90)) errors.push("focus.yaml.night: 15 ~ 90");
+  if (!(Number.isInteger(focus.keep) && focus.keep > 0)) errors.push("focus.yaml.keep: 正整数");
+  for (const [i, f] of (focusRaw.list ?? []).entries()) {
+    const at = `focus#${f.id ?? i}`;
+    checkKeys(at, f, ["id", "kind", "stat", "name", "do", "cost", "up", "down", "low", "way", "age", "flags", "on"]);
+    if (!/^[a-z]+$/.test(f.id ?? "")) errors.push(`${at}: id 只用小写字母`);
+    if (!FOCUS_KINDS.includes(f.kind)) errors.push(`${at}.kind: 引擎不认识 "${f.kind}"（${FOCUS_KINDS.join(" / ")}）`);
+    if ((f.kind === "stat") !== HABIT_STATS.includes(f.stat)) errors.push(`${at}.stat: kind 是 stat 的才写，写 ${HABIT_STATS.join(" / ")}`);
+    text(`${at}.name.all`, f.name?.all, 8);
+    for (const [k, v] of Object.entries(f.name ?? {})) {
+      if (k !== "all" && !STAGES.includes(k)) errors.push(`${at}.name: 不认识的年纪 "${k}"`);
+      text(`${at}.name.${k}`, v, 8);
+    }
+    text(`${at}.do`, f.do, 20);
+    text(`${at}.cost`, f.cost, 16);
+    text(`${at}.on`, f.on, 24);
+    for (const k of ["up", "down"]) if (!Array.isArray(f[k]) || !f[k].length || !f[k].every((x) => FOCUS_MARKS.includes(x))) errors.push(`${at}.${k}: 至少一样，只有 ${FOCUS_MARKS.join(" / ")}（没有白给的）`);
+    if (!(isNum(f.low) && f.low >= 0 && f.low < 100)) errors.push(`${at}.low: 0 ~ 100`);
+    if (f.way && !(["push", "half"].includes(f.way.kind) && isNum(f.way.chance) && f.way.chance > 0 && f.way.chance <= 1)) errors.push(`${at}.way: { kind: push | half, chance: 0~1 }`);
+    if (f.age && !(f.age.length === 2 && f.age.every(Number.isInteger) && f.age[0] <= f.age[1])) errors.push(`${at}.age: [从, 到]`);
+    for (const fl of f.flags ?? []) consumed.push([at, fl]);
+    produced.add(`fo_${f.id}`);
+    produced.add(`fd_${f.id}`);
+    focus.list.push(f);
+  }
+  if (new Set(focus.list.map((f) => f.id)).size !== focus.list.length) errors.push("focus.yaml: id 重复");
+  // 哪个岁数都得有得选：至少三样摆得出来（学手艺、陪孩子要看人，不数）
+  for (const age of focus.ages) {
+    const n = focus.list.filter((f) => !f.flags && f.kind !== "craft" && (!f.age || (age >= f.age[0] && age <= f.age[1]))).length;
+    if (n < 3) errors.push(`focus.yaml: ${age} 岁只摆得出 ${n} 样，至少三样`);
+  }
+}
+
 // ---------- 传承：留给下一世的痕迹、能解开天赋的事 ----------
 // 规则自己会打的标记，内容里不能发（发了分不清是谁打的）
 for (const f of produced) {
@@ -2074,7 +2125,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, shifts, pal, birth, secrets };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, focus, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
@@ -2112,7 +2163,7 @@ writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street
     if (list.length) folks[sc.id] = list;
   }
   // 家里人（爱人、孩子）说的话：哪几档固定，client/scripts/world/kin.gd 按档取
-  const KIN = { mate: ["morning", "evening", "night", "push", "half", "cold", "old"], kid: ["small", "child", "teen", "grown"] };
+  const KIN = { mate: ["morning", "evening", "night", "push", "half", "cold", "old", "song", "ji", "shao"], kid: ["small", "child", "teen", "grown"] };
   const kin = load("kin.yaml") ?? {};
   for (const who of Object.keys(kin)) if (!KIN[who]) errors.push(`kin.yaml: 不认识的 "${who}"（${Object.keys(KIN).join(" / ")}）`);
   for (const [who, keys] of Object.entries(KIN)) {
@@ -2133,4 +2184,4 @@ console.log(`✓ ${events.length} 个事件  ` + STAGES.map((s) => `${s}:${by(s)
   `  |  主线 ${story.chapters.length} 章 ${new Set(story.events.map((e) => e.chapter + "." + e.beat)).size} 件（${story.events.length} 个变体）` +
   `  |  结局 ${endings.pair.length} 种 · 一生 ${endings.lives.length} 种  |  检定 ${checks.length} 处  |  搭上了 ${catchCount} 组` +
   `  |  下文 ${STAGES.map((st) => `${st}:${afterCover[st].have}/${afterCover[st].need}`).join(" ")}` +
-  `  |  习惯 ${habits.list.length} 个  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);
+  `  |  心思 ${focus.list.length} 样  习惯 ${habits.list.length} 个  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);

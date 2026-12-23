@@ -162,6 +162,8 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
   2. 锁了还撑不住，画质一级一级降（`Stage3D.RUNGS`，先少画像素，再放宽减面、影子）。
   3. 降到底平均一帧还要 70 毫秒，才退回 2D。装了新版本或菜单里重选一次就重试。
   4. 稳了一分钟往回试一级，不成就退回去、下回等的时间翻倍，不来回跳。
+- **人物模型在后台读**：手机上进一张图先把那儿的街坊交给后台线程（`Figure3D.warm`，名单从 `folks.gd` 的 `who_at` 来），读好一个落一个，主线程不等；标题页同样先读好再搭。最近用过的人留九个（`KEEP_FOLK`），再多就放掉。读模型的那段（`figure3d.gd` 的 `_read`）跑在后台，里头不许写静态变量。
+- **安卓模拟器走一圈**（`.github/workflows/android_device.yml`，碰了 3D 着色器或这几个文件的 PR 会跑，平时手动点）：真装安装包，走六张图，切后台二十秒再回来，看有没有脚本和着色器报错、内存最高多少。截图也打进日志一份，`python3 tools/ci/tour_shots.py 日志 输出目录` 取出来看。模拟器没有真显卡，那里的帧率不作数。
 - **发热和省电**（`heat3d.gd`）：每 11 秒问一次安卓的热余量（`PowerManager.getThermalHeadroom`，安卓 11 起），烫了锁慢挡，很烫隔半分钟降一级画质，凉下来才往回试。系统开了省电也锁慢挡。
 - 定下来的挡位记在 `user://video.cfg`，下回开机接着用；改了分级把 `Stage3D.TUNE` 加一，老记录作废重量。只有手机锁帧，电脑和网页不锁。
 - **界面的纸和牌子一次画完**：`paper.gd` 把一张纸的影子、纸面、墨线合成一个网格（`Cut`），一样大小的只算一回。引擎的 `draw_polygon`、`draw_polyline` 是一条命令一次绘制，原来一张纸六次。自己画东西尽量走 `Paper`。镜头外头的点位和门牌不画（`world_view.gd` 的 `seen_rect`）。

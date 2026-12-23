@@ -214,6 +214,19 @@ func _initialize() -> void:
 	rm.free()
 	check(Report.has_stage([[0, 3, "childhood", 1, 1, 1, 1, 1, 1]], "childhood") and not Report.has_stage([], "teen"), "成长账里有没有这一段")
 
+	# 需求格子：一口气补上一截才亮，一点点挪、往下掉、头一回拿到都不亮；亮完自己灭
+	var gauges: Control = load("res://scripts/ui/hud.gd").new()
+	gauges.needs = {"hunger": 30.0, "energy": 80.0, "mood": 50.0}
+	gauges._process(0.1)
+	check(gauges._need_lit.is_empty(), "头一回拿到数不亮")
+	gauges.needs = {"hunger": 96.0, "energy": 60.0, "mood": 53.0}
+	gauges._process(0.1)
+	check(gauges._need_lit.keys() == ["hunger"] and is_equal_approx(gauges._need_lit.hunger[1], 30.0), "吃了顿饭，只有「饱」那格从三十亮起：%s" % str(gauges._need_lit))
+	for i in 12:
+		gauges._process(0.1)
+	check(gauges._need_lit.is_empty() and gauges._shown.hunger > 90.0, "亮完灭掉，数也追上了")
+	gauges.free()
+
 	if fails == 0:
-		print("✓ 爽感层：百分制取整 / 不到 1 分不飘、做完一件才飘零点几分 / 开着弹窗不飘 / 成长账一天一点、换一世从头记 / 成绩单讲刚过完的那段 / 门路 tie·tp / 搭伴和关口计数 / 数等飘字落下才拨 / 过线判定")
+		print("✓ 爽感层：百分制取整 / 不到 1 分不飘、做完一件才飘零点几分 / 开着弹窗不飘 / 成长账一天一点、换一世从头记 / 成绩单讲刚过完的那段 / 门路 tie·tp / 搭伴和关口计数 / 数等飘字落下才拨 / 过线判定 / 补上一截的那格亮一下")
 	quit(1 if fails > 0 else 0)

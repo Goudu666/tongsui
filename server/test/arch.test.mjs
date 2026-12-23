@@ -3,9 +3,10 @@
 // 5) 规则出错时回滚到上一次存档  6) 一条人生线只有一个房间能写存档  7) 客户端和服务端手抄的常量没有走样
 // 8) 内容的索引和从头扫一遍是同一个结果，Nakama 把全局对象冻住以后也建得起来
 // 9) WORLD 的增量：新安装包并出来的和旧安装包收的整份一模一样
+// 10) 2D 的图都带着导入设置，按有损 WebP 存（漏交的会悄悄按无损进安装包）
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import { G, C, J, NAMES, SYSTEM_USER, fakeNakama, room, logger } from "./harness.mjs";
 
@@ -564,4 +565,17 @@ for (const k of Reflect.ownKeys(globalThis)) {
   const plain = R2.sent.filter((x) => x.op === OP.WORLD);
   assert.ok(plain.length >= 15 && plain.every((x) => x.to === null && !("dl" in x.data)), "旧安装包的房间：WORLD 照旧不分人、回回整份");
   console.log(`✓ WORLD 增量：${toA.length} 条里 ${deltas.length} 条只带变了的几栏，并出来和整份逐条一样；流量是整份的 ${(ratio * 100).toFixed(0)}%；重连、换新包头一条整份；旧包的房间照旧`);
+}
+
+// ---------- 10) 2D 的图带着导入设置 ----------
+{
+  const art = new URL("../../client/art/", import.meta.url);
+  const pics = readdirSync(art, { recursive: true }).map(String).filter((f) => /\.(png|jpe?g|webp)$/.test(f));
+  const bad = pics.filter((f) => {
+    const at = new URL(f + ".import", art);
+    return !existsSync(at) || !/^compress\/mode=1$/m.test(readFileSync(at, "utf8"));
+  });
+  assert.ok(pics.length > 200, "client/art 里的图应该找得到");
+  assert.deepEqual(bad, [], "这些图没带 .import，或者没写 compress/mode=1（见 docs/STAGE3D.md「贴图」）");
+  console.log(`✓ 2D 的 ${pics.length} 张图都带着导入设置，按有损 WebP 存`);
 }

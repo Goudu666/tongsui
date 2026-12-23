@@ -277,6 +277,9 @@ func _world() -> void:
 	if _wants("hud"):
 		await _wait(1.6)
 		await _snap("hud")
+		main.hud.needs = {"hunger": 100.0, "energy": 60.0, "mood": 90.0}  # 吃了顿饭：补上的那一截亮一下
+		await _wait(0.45)
+		await _snap("hud_refill")
 		main._toast("同框 · 「俩鸡蛋，多放葱花。」你们说的是同一句。")
 		main.toast.visible = true
 		await _wait(0.6)

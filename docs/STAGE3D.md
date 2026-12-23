@@ -159,7 +159,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
 - **自动减面**：导入时每张网格都带几级省面的，`Stage3D.lod_px()` 管什么时候换：轮廓最多挪几个像素（电脑 2，手机 4）。放大了比，人和景都看不出来。脸上的零件另加 `lod_bias`，不跟着省。
 - **先降一档，再退 2D**：自动模式开头几秒量平均帧时间。超过 36 毫秒先降一档（少画四成多像素，省面的早一点换），再量一回，还超过 45 毫秒才退回 2D。结果记在设置里，菜单里重选一次「3D」就从头量。
 - **界面的纸和牌子一次画完**：`paper.gd` 把一张纸的影子、纸面、墨线合成一个网格（`Cut`），一样大小的只算一回。引擎的 `draw_polygon`、`draw_polyline` 是一条命令一次绘制，原来一张纸六次。自己画东西尽量走 `Paper`。镜头外头的点位和门牌不画（`world_view.gd` 的 `seen_rect`）。
-- **贴图**：人物的衣服、皮肤、明暗、眼线用 Basis Universal 存（导入设置 `compress/mode=4`）：包里只放一份小的，到机器上再转成显卡认得的格式（电脑 BPTC，手机 ASTC）。直接存显存格式的话安装包里压不动，光这几样就要 150 MB。虹膜最大 512。2D 的图用有损 WebP（`compress/mode=1`，质量 0.8），放大两倍对着看不出差别。一张图的场景自己控制在 40 万面、60 MB 贴图以内。
+- **贴图**：人物的衣服、皮肤、明暗、眼线用 Basis Universal 存（导入设置 `compress/mode=4`）：包里只放一份小的，到机器上再转成显卡认得的格式（电脑 BPTC，手机 ASTC）。直接存显存格式的话安装包里压不动，光这几样就要 150 MB。虹膜最大 512。2D 的图用有损 WebP（`compress/mode=1`，质量 0.8），放大两倍对着看不出差别；新图第一次导入 Godot 默认写成无损，要改成这两个数再连 `.import` 一起交，`server/test/arch.test.mjs` 第 10 条会查。一张图的场景自己控制在 40 万面、60 MB 贴图以内。
 - 数哪些贴图最大：`tools/shots/scene3d.gd -- --scene=street --lod=4 --tex`。
 
 ## 会动的小东西

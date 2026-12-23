@@ -23,6 +23,7 @@ const PageBack := preload("res://scripts/ui/page_back.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const DayAlbum := preload("res://scripts/ui/day_album.gd")
+const SnapAlbum := preload("res://scripts/ui/snap_album.gd")
 const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 
 const HEIGHT := 880.0
@@ -696,6 +697,14 @@ func _arrange(content: Dictionary) -> void:
 	var story := _dict(content.get("story"))
 	var chapters := _list(story.get("chapters"))
 	var shots := DayAlbum.list(model.life)
+	# 自己按快门拍的先贴，一章最多两张（近的那两张），剩下的地方才轮到收工那几张
+	var left := {}
+	var own := SnapAlbum.of_life(DayAlbum.line, int(model.life.get("life", 1)))
+	for i in range(own.size() - 1, -1, -1):
+		var ch := int(own[i].get("ch", 0))
+		if int(left.get(ch, 2)) > 0:
+			left[ch] = int(left.get(ch, 2)) - 1
+			shots.append({"ch": ch, "turn": int(own[i].get("turn", 0)), "worth": 100, "label": own[i].get("label", ""), "snap": own[i]})
 	shots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.worth) > int(b.worth))
 	for i in chapters.size():
 		var from := x_of(float(_turn_of_age(int(_list(chapters[i].get("ages"))[0]), int(model.last))))
@@ -706,7 +715,7 @@ func _arrange(content: Dictionary) -> void:
 			var x := _slot(taken, x_of(float(p.turn) + 0.5) - PIC.x * 0.5, from + 20.0, to)
 			if x < 0.0:
 				continue
-			_pics.append({"ch": i + 1, "title": str(p.get("label", "")), "r": Rect2(Vector2(x, PIC_Y), PIC), "tex": DayAlbum.texture(model.life, p)})
+			_pics.append({"ch": i + 1, "title": str(p.get("label", "")), "r": Rect2(Vector2(x, PIC_Y), PIC), "tex": SnapAlbum.texture(p.snap) if p.has("snap") else DayAlbum.texture(model.life, p)})
 			taken.append(Vector2(x - 14.0, x + PIC.x + 14.0))
 			stuck += 1
 		# 一张也没有：贴这一章的画。第一章的贴在卷首，最后一章的贴在卷尾

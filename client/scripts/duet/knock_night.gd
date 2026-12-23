@@ -83,8 +83,8 @@ func words() -> String:
 	if int(_n[Mark.other(me)]) >= 3:
 		if int(_n[me]) < 3:
 			return "%s敲了三下。" % them
-		return "你也敲了三下。" if _first == Mark.other(me) else "%s也敲了三下。" % them
-	return "关了灯。敲三下，那边就知道你还没睡。" if int(_n[me]) == 0 else ""
+		return "你也回了三下。" if _first == Mark.other(me) else "听了一会儿。%s回了三下。" % them
+	return "灯关了。敲三下，就算道过晚安了。" if int(_n[me]) == 0 else ""
 
 
 func _draw() -> void:

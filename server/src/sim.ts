@@ -1088,6 +1088,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   s.log.push(summary);
 
   s.turn += 1;
+  knockDawn(s);
   // 朝下一道关挪了多少（「再过一天」的钩子：照这样还要几个日子）
   for (var gi = 0; gi < ROLES.length; gi++) {
     if (!persons[ROLES[gi]].alive || !w.goal0) continue;

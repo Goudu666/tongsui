@@ -34,6 +34,8 @@ interface KnockState {
   day?: number;
   /** 只剩一个人以后头一回敲是哪一天 */
   alone?: number;
+  /** 最后一个傍晚那天夜里敲过：哪一天。谁敲过，谁身上有 KNOCK_LAST_FLAG，隔天早上的话照着说，再过一天就摘掉 */
+  eve?: number;
   /** 先走的那个人敲的最后一回 */
   last?: { by: Role; gaps: KnockGaps; turn: number };
 }
@@ -69,6 +71,8 @@ var KNOCK_TRIES = 3;
 /** 一天里头一回有敲有应：心情；分在两地的亲近少淡这么多成 */
 var KNOCK_MOOD = 3;
 var KNOCK_KEEP = 0.5;
+/** 最后一个傍晚那天夜里敲过的人（content/drama.yaml 第二天早上的话认它） */
+var KNOCK_LAST_FLAG = "rx_kn_last";
 
 function knockOf(s: LifeState): KnockState {
   return s.knock || { count: { qing: 0, mei: 0 }, both: 0 };
@@ -158,6 +162,10 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
   }
   if (!k.code) return knockLearn(s, c, role, gaps);
 
+  if (knockEvening(s)) {
+    lifeAddFlags(persons[role], [KNOCK_LAST_FLAG]);
+    knockSet(s, { eve: s.turn });
+  }
   if (answering) {
     knockSet(s, { both: k.both + 1 });
     if (k.day !== s.turn) {
@@ -166,6 +174,23 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
     }
   }
   return { what: "hi", gaps: gaps, answer: answering, same: knockSame(gaps, k.code.gaps) };
+}
+
+/** 今天傍晚是不是那一件（last.ts 排的 ls_evening*），而且已经过完了 */
+function knockEvening(s: LifeState): boolean {
+  for (var i = s.log.length - 1; i >= 0 && s.log[i].turn === s.turn; i--) {
+    var ids = s.log[i].events;
+    if (ids && ids.qing && ids.qing.indexOf("ls_evening") === 0) return true;
+  }
+  return false;
+}
+
+/** 日子翻过一天（sim.ts 的 lifeEndDay，turn 加过了）：昨天夜里的留着给今天早上说，再早的摘掉 */
+function knockDawn(s: LifeState) {
+  var k = s.knock;
+  if (!k || k.eve === undefined || k.eve >= s.turn - 1) return;
+  for (var i = 0; i < ROLES.length; i++) lifeDropFlags(s.persons![ROLES[i]], [KNOCK_LAST_FLAG]);
+  knockSet(s, { eve: undefined });
 }
 
 /** 还没有暗号：头一个敲的人起头，另一个照着敲回去。自己又敲一遍就是换个节奏 */
@@ -180,7 +205,7 @@ function knockLearn(s: LifeState, c: Content, role: Role, gaps: KnockGaps): Knoc
     knockSet(s, { lead: { role: lead.role, gaps: lead.gaps, miss: lead.miss + 1 } });
     return { what: "miss", gaps: gaps };
   }
-  var entry = lifeEntry(s, "knock", like ? "敲过去三下，敲回来三下，一模一样。这是你们俩的暗号，谁也没告诉。" : "敲过去三下，敲回来三下，不大一样。那也算数，往后就这么敲。");
+  var entry = lifeEntry(s, "knock", like ? "敲过去三下，敲回来三下，一模一样。这是你们俩的暗号，没跟第三个人说过。" : "敲过去三下，敲回来三下，不大一样。那也算数，往后就这么敲。");
   entry.knock = { what: "code", by: lead.role, gaps: lead.gaps };
   var ask = knockOf(s).ask;
   knockSet(s, { code: { by: lead.role, gaps: lead.gaps, turn: s.turn, age: entry.age }, lead: undefined, ask: undefined });
@@ -199,7 +224,7 @@ function knockLast(s: LifeState, role: Role, gaps: KnockGaps): KnockOut {
   knockSet(s, { last: { by: role, gaps: gaps, turn: s.turn } });
   var other = s.persons![lifeOther(role)];
   lifeApplySelf(other, { mood: 12 });
-  var entry = lifeEntry(s, "knock", "边上没有别人。有什么东西，响了三下。");
+  var entry = lifeEntry(s, "knock", "边上没有别人。哪儿响了三下。");
   entry.knock = { what: "last", by: role, gaps: gaps };
   s.log.push(entry);
   return { what: "last", gaps: gaps, same: !!code && knockSame(gaps, code.gaps), entry: entry };

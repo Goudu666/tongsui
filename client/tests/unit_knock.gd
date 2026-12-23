@@ -164,7 +164,7 @@ func _run() -> void:
 	for i in 3:
 		ui.on_knock({"role": "mei", "i": i, "o": [0, RHYTHM[0], RHYTHM[0] + RHYTHM[1]][i]})
 	await wait(1400)
-	check(ui.night.words().ends_with("也敲了三下。"), "那边也敲了：%s" % ui.night.words())
+	check(ui.night.words().ends_with("回了三下。"), "那边也敲了：%s" % ui.night.words())
 	await wait(4200)
 	check(ui.night == null and slept[0] == 1, "收了就真去睡")
 	check(not ui.before_sleep(func(): pass), "一晚上只有一回")

@@ -75,6 +75,23 @@ assert.deepEqual(J(G("knockGaps")(200.4, 300.6)), [200, 301]);
   assert.ok(Array.from({ length: 60 }, () => pick(false)).some((id) => id !== "knock"), "没在产房敲过的，TA 照自己的性子选");
 }
 
+// ---------- 最后一个傍晚那天夜里敲过没有，留到第二天早上 ----------
+{
+  const s = life(12);
+  s.knock = { count: { qing: 1, mei: 1 }, both: 1, code: { by: "qing", gaps: [200, 500], turn: 0, age: 3 } };
+  phrase(s, "qing", [200, 500]);
+  assert.ok(!s.persons.qing.flags.includes("rx_kn_last"), "平常的夜里不打");
+  const e = G("lifeEntry")(s, "mirror", "");
+  e.events = { qing: "ls_evening_wed", mei: "ls_evening_wed" };
+  s.log.push(e);
+  phrase(s, "mei", [200, 500]);
+  assert.ok(s.persons.mei.flags.includes("rx_kn_last") && !s.persons.qing.flags.includes("rx_kn_last"), "谁敲的打在谁身上");
+  s.turn += 1; G("knockDawn")(s);
+  assert.ok(s.persons.mei.flags.includes("rx_kn_last"), "第二天早上还在");
+  s.turn += 1; G("knockDawn")(s);
+  assert.ok(!s.persons.mei.flags.includes("rx_kn_last") && s.knock.eve === undefined, "都没走，再过一天就摘掉");
+}
+
 // ---------- 平时：一天只暖一回，淡得慢一半 ----------
 const coded = () => { const s = life(); phrase(s, "qing", [200, 500]); phrase(s, "mei", [200, 500]); return s; };
 {

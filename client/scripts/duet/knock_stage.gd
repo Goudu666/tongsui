@@ -170,7 +170,7 @@ func note() -> String:
 		"code":
 			if again:
 				return "这段，好像在哪儿敲过。"
-			return "谁也没告诉。往后不管隔着什么，听见这三下，就知道是 TA。" if same else "敲得不大一样，那也算数。往后听见这三下，就知道是 TA。"
+			return "没跟第三个人说过。往后隔着门，隔着墙，这么敲的，就是 TA。" if same else "敲得不大一样，也算。往后隔着门，隔着墙，这么敲的，就是 TA。"
 		"learn":
 			return "照着 TA 的快慢，敲回去。点哪儿都行。"
 		"mine":

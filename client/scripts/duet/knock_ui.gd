@@ -360,7 +360,7 @@ func _on_done(role: String, d: Dictionary) -> void:
 		"last":
 			last = role
 			if not mine:
-				_begin_hush(gaps, "有什么东西，响了三下。")
+				_begin_hush(gaps, "哪儿响了三下。你站起来，又坐下了。")
 			else:
 				m._toast("%s听见了。" % _name())
 

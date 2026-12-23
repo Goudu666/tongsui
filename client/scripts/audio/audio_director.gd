@@ -324,8 +324,8 @@ func _step_place(zone: String) -> void:
 	if not _scene_of.has(zone):
 		return
 	var id := SongBook.place_song(zone, _scene_of[zone])
-	music.set_place(id)
 	scape.muted = SongBook.list[id].place.get("instead_of", []) if id != "" else []
+	music.set_place(id, not scape.muted.is_empty())
 
 
 ## 没进河畔里的时候（菜单页）也要每帧调一次，让环境音淡出去
@@ -374,9 +374,9 @@ func sting(kind: String, db := 0.0) -> void:
 	music.sting(kind, db)
 
 
-## 单放一段音乐，正放着的硬切让开（投胎抽到上两等人家放 "rich"）。没有这一段返回 false，原来的声音照放
-func burst(name: String) -> bool:
-	return music.burst(name)
+## 单放一段音乐，正放着的硬切让开（投胎抽到上两等人家放 "rich"）：先静 gap 秒再砸下来。没有这一段返回 false，原来的声音照放
+func burst(name: String, gap := 0.3) -> bool:
+	return music.burst(name, gap)
 
 
 ## 菜单里换新歌 / 老歌

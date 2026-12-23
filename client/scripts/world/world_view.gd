@@ -1051,8 +1051,15 @@ func actions_of(spot: Dictionary) -> Array:
 			if not d.is_empty() and str(d.get("spot", "")) == str(spot.id):
 				var mine := act.duplicate()
 				mine["label"] = str(d.get("label", act.get("label", "")))
-				mine["until"] = d.get("until")
+				for k in ["until", "money", "energy"]:
+					mine[k] = d.get(k)
 				out.append(mine)
+				# 今天这个班还能怎么上（服务器 shift.ts）：多干一阵、少干半天。算 menu 的事，不点就是照常
+				for way in (d.get("ways", []) as Array):
+					var alt := act.duplicate()
+					alt.merge(way as Dictionary, true)
+					alt["menu"] = true
+					out.append(alt)
 			continue
 		var rq: Dictionary = act.get("requires", {})
 		if rq.has("minAge") and age < int(rq.minAge):

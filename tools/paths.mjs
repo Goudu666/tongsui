@@ -53,13 +53,17 @@ function options(s, role, visit, menu) {
  * 过日子的部分所有活法都一样：饿了吃、脏了洗（顺手的事，做完这一段还接着定）、累垮了睡、该去的去。
  * 一天五段：返回 true 表示这一回合动过了（吃了一口、定了这一段），下一回合接着看
  */
-function upkeep(s, role) {
+function upkeep(s, role, shift) {
   const p = s.persons[role], w = s.world;
   const pick = (id) => options(s, role).find((o) => o.act.id === id);
   if (p.needs.hunger < 40) { const o = pick("eat"); if (o && go(s, role, o.spot)) return true; }
   if (p.needs.energy < 20) { const o = pick("sleep"); if (o && go(s, role, o.spot)) return true; }
   const d = G("worldDutyOpen")(s, C, role);
-  if (d && w.slot >= G("worldDutySlots")(d)[0] && go(s, role, d.spot)) return true;
+  if (d && w.slot >= G("worldDutySlots")(d)[0]) {
+    const kind = shift && shift(s, role); // 上班日怎么上（tools/shifts.mjs）：摆不出那一种的日子照常
+    if (kind && go(s, role, d.spot, "duty:" + kind)) return true;
+    if (go(s, role, d.spot)) return true;
+  }
   return false;
 }
 
@@ -189,7 +193,7 @@ export function live(seed, way, untilAge, pickOption, setup) {
     for (const r of ROLES) {
       const a = w.actors[r];
       if (!a || w.playing || G("worldReady")(s, r) || !s.persons[r].alive || !online[r]) continue;
-      if (upkeep(s, r)) continue;
+      if (upkeep(s, r, way.shift)) continue;
       const want = way.each(s, r);
       if (way.together && r === "mei") {
         // 梅跟着青：青这一段定了一件事就去同一个点搭伴，青还没定就等

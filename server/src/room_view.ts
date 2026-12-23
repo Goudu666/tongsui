@@ -181,6 +181,22 @@ function worldReadyView(life: LifeState): { [R in Role]: boolean } {
 /** 今天命运准备的事，露给客户端的那一点：在哪一片、一句提示。发生以前不说是什么事 */
 interface HintView { zone: string; text: string; role?: Role; when?: [number, number] }
 
+/**
+ * 今天的日程。open：现在还去不去得了。money / energy：照常上一天挣多少、累多少；
+ * ways：还能怎么上（shift.ts），牌子上的字、点了发回来的 id、代价都在里头。都是可选字段，PROTOCOL_VERSION 不动
+ */
+function worldDutyView(life: LifeState, r: Role, d: Duty, p: Person, age: number) {
+  var face = shiftFace(CONTENT, p, d, age);
+  var ways = shiftWays(life, CONTENT, r).map(function (x) {
+    var f = shiftFace(CONTENT, p, x.duty, age);
+    return { id: SHIFT_WANT + x.kind, label: x.label, until: f.until, money: f.money, energy: f.energy };
+  });
+  return {
+    label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d),
+    done: !!life.world!.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r), money: face.money, energy: face.energy, ways: ways,
+  };
+}
+
 function worldView(s: LifelineMatch) {
   var life = s.record.life!;
   var w = life.world;
@@ -229,7 +245,7 @@ function worldView(s: LifelineMatch) {
     }
     unlocks = unlocks.concat(meansGuestUnlocks(life, CONTENT, r)); // 对门正在做、带得了你的（学琴、厂里的澡堂）
     // bed：今晚回哪张床（worldHomeBed：自己家、新家、外地的出租屋）。客户端晚上照它指回家的路。只加了可选字段，PROTOCOL_VERSION 不动
-    tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, bed: worldHomeBed(life, CONTENT, r).id, duty: d ? { label: d.label, spot: d.spot, arrive: d.arrive, until: d.until, slots: worldDutySlots(d), done: !!w.dutyDone[r], open: !!worldDutyOpen(life, CONTENT, r) } : null };
+    tracks[r] = { id: track.id, label: track.label, unlocks: unlocks, bed: worldHomeBed(life, CONTENT, r).id, duty: d ? worldDutyView(life, r, d, p, age) : null };
   }
   // 今天命运的「提示」：画在地图上，走近了才知道是什么事
   // role：只轮得到谁（两个人的事不写）；when：碰得上的钟点。客户端拿这两样在出口的门牌底下替他指路（world_view.gd 的 _hint_exits），只加了可选字段

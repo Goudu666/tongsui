@@ -95,6 +95,17 @@ static func act_cost(act: Dictionary, left: float, needs_factor := 1.0) -> Array
 	return out
 
 
+## 上学、上班的按钮小字：「到 18:00 · 一年挣 7200 块 · 精力 −22」。钱和累是服务器算好的（老服务器不发，只写几点）
+static func duty_cost(act: Dictionary) -> Array:
+	var out: Array = ["到 %s" % P.clock(float(act.get("until", 930)))]
+	if float(act.get("money", 0.0) if act.get("money") != null else 0.0) > 0.0:
+		out.append(Money.earn(float(act.money)))
+	var en := float(act.get("energy") if act.get("energy") != null else 0.0)
+	if en <= -1.0:
+		out.append("精力 %d" % int(round(en)))
+	return out
+
+
 ## 分钟写成人话：一个钟头 / 一个半钟头 / 两个钟头 / 四十分钟
 static func duration_text(mins: float) -> String:
 	var m := int(round(mins))

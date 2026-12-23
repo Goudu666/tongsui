@@ -1,2 +1,3 @@
 numpy>=1.24
 scipy>=1.10
+pyfluidsynth>=1.3  # 另外要系统里有 libfluidsynth（apt install libfluidsynth3，或 brew install fluid-synth）

@@ -1,4 +1,8 @@
-"""《同岁》的乐器。全部是合成的，没有采样。
+"""《同岁》的乐器。
+
+先是合成的那一套，文件最后（「真乐器」）把其中大半换成录下来的（sampler.py，MIT 许可的音色库）。
+合成的那套留着：有几件没有录音可换（青年的电子铃、响指、泛音垫），其余的拿来定音量，
+也能用 TONGSUI_SYNTH=1 整套退回去对比。
 
 两个家族，对应两位玩家：
   拨（青）：八音盒 → 木吉他 → 电吉他 → 钢琴 → 颤音琴      一下一下的，有头没尾
@@ -10,6 +14,7 @@
 """
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 import numpy as np
@@ -650,3 +655,86 @@ def rhodes_trem(y: np.ndarray, rate: float, depth: float = 0.35) -> np.ndarray:
     l = 1.0 - depth * (0.5 + 0.5 * np.sin(TAU * rate * tt))
     r = 1.0 - depth * (0.5 - 0.5 * np.sin(TAU * rate * tt))
     return np.stack([y * l, y * r], axis=1)
+
+
+# ============================================================ 真乐器（12-23） ====
+# 上面合成的钢琴、吉他、大提琴，拿听音模型（ear.py）一听，认成了铜管、汽笛、特雷门琴。
+# 这里把同名的函数换成录下来的那件：参数、返回值不变，音量在参考音上和合成的对齐，谱子和混音表都不用动。
+
+def _use_real() -> None:
+    from . import sampler as sp
+    g = globals()
+    syn = {k: g[k] for k in ("music_box", "kalimba", "guitar", "egtr", "piano", "epiano", "vibes", "bass", "rbass", "glock",
+                             "harmonic", "celesta", "sustained_line", "kick", "rim", "hat", "shaker", "triangle",
+                             "rnb_kick", "rnb_snare", "rnb_hat")}
+
+    def pluck(name, m, dur, vel, old, **kw):
+        ref = sp.PLUCK[name][4]
+        return sp._pluck(name, m, dur, vel, lambda: old(ref), **kw)
+
+    def one(name, dur=1.0):
+        old = syn[name]
+        def play(m, d=dur, vel=0.7, *_a):
+            return pluck(name, m, d, vel, lambda r: old(r, dur, 0.7))
+        return play
+
+    for name in ("music_box", "kalimba", "egtr", "epiano", "vibes", "piano", "bass"):
+        g[name] = one(name)
+
+    def guitar(m, dur, vel=0.8, nylon=False):
+        return pluck("nylon" if nylon else "guitar", m, dur, vel, lambda r: syn["guitar"](r, 1.0, 0.7, nylon))
+
+    def rbass(m, dur, vel=0.7, slide_from=0.0):
+        return pluck("rbass", m, dur, vel, lambda r: syn["rbass"](r, 1.0, 0.7), slide=float(slide_from))
+    g["guitar"], g["rbass"] = guitar, rbass
+
+    def bell(name, dur):  # 早上那层的几件：参数是 (音高, 力度)，让它自己响完
+        return lambda m, vel=0.6: pluck(name, m, dur, vel, lambda r: syn[name](r, 0.7))
+    g["glock"], g["harmonic"], g["celesta"] = bell("glock", 0.4), bell("harmonic", 1.2), bell("celesta", 0.5)
+
+    def sustained_line(notes, total, model, seed=1, level=0.5, glide_scale=1.0):
+        if model not in sp.LINE:
+            return syn["sustained_line"](notes, total, model, seed, level, glide_scale)
+        ref = sp.ref_line(model)
+        k = sp._match("line_" + model, lambda: sp.line(ref, 2.0, model, 0.5),
+                      lambda: syn["sustained_line"](ref, 2.0, model, 1, 0.5))
+        return sp.line(notes, total, model, level) * k
+
+    def harmonica_line(notes, total, seed=1, level=0.5):
+        return sustained_line(notes, total, "harmonica", seed, level)  # 录的就是复音的，不用再叠一把
+
+    def ensemble_line(notes, total, model, seed=1, level=0.5, voices=3, spread=9.0):
+        if model not in sp.LINE:
+            return syn_ensemble(notes, total, model, seed, level, voices, spread)
+        k = max(1.0, np.sqrt(voices) * 0.9)  # 原来几把叠起来有多响
+        if model == "vox":  # 伴唱：两个人，差一丝丝
+            return (sustained_line([(a, d, m - 0.05, v) for a, d, m, v in notes], total, model, seed, level)
+                    + sustained_line([(a + 0.012, d, m + 0.05, v) for a, d, m, v in notes], total, model, seed, level)) * 0.6 * k
+        return sustained_line(notes, total, model, seed, level) * k  # 弦乐本来就是一组人拉的
+    syn_ensemble = g["ensemble_line"]
+    g.update(sustained_line=sustained_line, harmonica_line=harmonica_line, ensemble_line=ensemble_line)
+
+    # 鼓：刷子鼓组的底鼓和军鼓，军鼓上叠一下真的拍手；镲用爵士鼓组的，收得短
+    def rnb_kick(vel=0.8, long=False):
+        if long:
+            return sp.hit("kick808", vel, lambda: syn["rnb_kick"](0.7, True))
+        return sp.hit("kick", vel, lambda: syn["rnb_kick"](0.7))
+
+    def rnb_snare(vel=0.7, seed=0):
+        a = sp.hit("snare", vel, lambda: syn["rnb_snare"](0.7, 0)) * 0.6
+        b = sp.hit("clap", vel, lambda: syn["rnb_snare"](0.7, 0)) * 0.55
+        out = np.zeros(max(len(a), len(b)))
+        out[:len(a)] += a
+        out[:len(b)] += b
+        return out
+    g.update(rnb_kick=rnb_kick, rnb_snare=rnb_snare,
+             rnb_hat=lambda vel=0.4, seed=0: sp.hit("hat", vel, lambda: syn["rnb_hat"](0.7, 0)),
+             kick=lambda vel=0.8: sp.hit("kick", vel, lambda: syn["kick"](0.7)),
+             rim=lambda vel=0.6, seed=0: sp.hit("rim", vel, lambda: syn["rim"](0.7, 0)),
+             hat=lambda vel=0.4, seed=0, open_=False: sp.hit("hat", vel, lambda: syn["hat"](0.7, 0)),
+             shaker=lambda vel=0.4, seed=0: sp.hit("shaker", vel, lambda: syn["shaker"](0.7, 0)),
+             triangle=lambda vel=0.4: sp.hit("triangle", vel, lambda: syn["triangle"](0.7)))
+
+
+if os.environ.get("TONGSUI_SYNTH") != "1":
+    _use_real()

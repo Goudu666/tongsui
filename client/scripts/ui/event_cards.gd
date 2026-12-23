@@ -321,11 +321,13 @@ static func path_have(have: float, swing: float, need: float, locked: bool) -> f
 
 ## 关口上选路。waiting：对门也过这一关，选完要等 TA
 func _pick_path(option_id: String, option_text: String, waiting: bool) -> void:
+	m.modal.set_meta("chosen", option_id)  # 断线的时候选的，连回来再送一遍（main.gd → _resume_event）
 	m.net.choose(option_id)
 	pick_shown(option_id, option_text, waiting)
 
 
 func pick(option_id: String, option_text: String, mirror: bool) -> void:
+	m.modal.set_meta("chosen", option_id)  # 断线的时候选的，连回来再送一遍（main.gd → _resume_event）
 	m.net.choose(option_id)
 	pick_shown(option_id, option_text, mirror)
 

@@ -39,6 +39,7 @@ const Config := preload("res://scripts/net/config.gd")
 const Op := preload("res://scripts/net/protocol.gd")
 const ServerClock := preload("res://scripts/net/server_clock.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
+const SafeFile := preload("res://scripts/net/safe_file.gd")
 
 const SESSION_PATH := "user://session.cfg"
 const RECOVERY_PATH := "user://recovery.cfg"
@@ -50,7 +51,10 @@ const LAST_PATH := "user://lifeline.cfg"
 const PING_INTERVAL := 2.0
 const WATCHDOG_SECONDS := 8.0     ## 在房间里这么久没收到任何消息（WORLD 是 5Hz），认为连接已死
 const RESUME_STALE_SECONDS := 3.0 ## 从后台回来时，超过这么久没消息就直接重连
+const JOIN_SECONDS := 8.0         ## 进房发出去这么久没回音，当这条连接死了
+const CONNECT_SECONDS := 8        ## 建连接最多等多久。插件默认 3 秒，信号差的地方光握手就要两三秒，回回都差一口气
 const BACKOFF := [1.0, 2.0, 4.0, 8.0, 10.0]
+const JITTER := 0.2               ## 每回等的时间上下差两成：服务器重启时大家别踩着同一个点一起涌回来
 const WAIT_POLL_SECONDS := 5.0    ## 等 TA 输配对码时，通知万一丢了，也定时问一下服务器
 
 var client
@@ -71,6 +75,9 @@ var _reconnect_said := ""  # 这一轮重连已经说过的那句错
 const RECONNECT_REFUSED_SAY := 4  # 连上了却打不开几回以后说一句「先回大厅」
 var _opening := false  ## 正在等 socket.connect_async：这时候来的切回前台不另起炉灶
 var _last_rx := 0.0
+var _joining := 0.0      ## 进房的请求是什么时候发出去的（local_now），0 是没在等
+var _hurry := false      ## 切回前台了：别等退避，马上试
+var _slept_at := 0.0     ## 什么时候切到后台的（墙上的钟：手机睡着以后 local_now 不走）
 var _world: Dictionary = {}  ## 手里那份完整的 WORLD：服务器只发变了的那几栏（带 dl）时并在它上面
 var _ping_timer := 0.0
 var _wait_timer := 0.0
@@ -130,9 +137,7 @@ func _device_id() -> String:
 	# 安卓上 get_unique_id 是 ANDROID_ID：卸载重装也不变，人生线不会丢
 	var uid := "" if OS.has_feature("web") else OS.get_unique_id()  # 网页上没有设备号，调了会报错
 	var id := ("tongsui-" + uid) if uid.length() >= 4 else "tongsui-%d-%d" % [Time.get_unix_time_from_system(), randi()]
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(id)
+	SafeFile.store(path, id)
 	return id
 
 
@@ -163,7 +168,7 @@ func _save_session() -> void:
 	f.load(SESSION_PATH)
 	f.set_value(_session_key(), "token", session.token)
 	f.set_value(_session_key(), "refresh", session.refresh_token)
-	f.save(SESSION_PATH)
+	SafeFile.save(f, SESSION_PATH)
 
 
 ## 保证手里有一个还能用一会儿的会话：先用存下来的，快过期就刷新，刷新不了就重新设备登录
@@ -238,7 +243,7 @@ func _save_recovery(code: String) -> void:
 	var f := ConfigFile.new()
 	f.load(RECOVERY_PATH)
 	f.set_value(_recovery_section(), "code", code)
-	f.save(RECOVERY_PATH)
+	SafeFile.save(f, RECOVERY_PATH)
 
 
 static func _new_code() -> String:
@@ -314,7 +319,7 @@ func _open_socket() -> bool:
 	socket.closed.connect(_on_socket_closed)
 	var mine = socket
 	_opening = true
-	var conn = await socket.connect_async(session)
+	var conn = await socket.connect_async(session, false, CONNECT_SECONDS)
 	_opening = false
 	if socket != mine:
 		return connected  # 等的这会儿已经换了一条新连接（切后台回来、重连），以那条为准
@@ -337,6 +342,7 @@ func _drop_socket() -> void:
 		local.leaveMatch()
 	connected = false
 	match_id = ""
+	_joining = 0.0
 	if socket == null:
 		return
 	var old = socket
@@ -345,6 +351,10 @@ func _drop_socket() -> void:
 		if old.is_connected(pair[0], pair[1]):
 			old.disconnect(pair[0], pair[1])
 	old.close()
+	# 还在等这条连接回话的（进房、发消息）当场放掉。不放的话，网断得没声没响时回话永远不来，
+	# 重连就停在「等进房」那一步，牌子上一直写着正在重连，再也回不去
+	if old.has_method("_clear_requests"):
+		old._clear_requests()
 
 
 func _on_socket_closed() -> void:
@@ -366,13 +376,19 @@ func _reconnect() -> void:
 		return
 	_reconnecting = true
 	_reconnect_said = ""
+	_hurry = false
 	connection_changed.emit(false)
 	var attempt := 0
 	var refused := 0
 	while _want_online:
 		var wait: float = BACKOFF[mini(attempt, BACKOFF.size() - 1)]
 		attempt += 1
-		await get_tree().create_timer(wait).timeout
+		var until := ServerClock.local_now() + wait * randf_range(1.0 - JITTER, 1.0 + JITTER)
+		while _want_online and not _hurry and ServerClock.local_now() < until:
+			await get_tree().process_frame
+		if _hurry:  # 刚切回前台：马上试，试不成再从头一档等起
+			_hurry = false
+			attempt = 0
 		if not _want_online:
 			break
 		if await _open_socket():
@@ -399,6 +415,12 @@ func go_offline() -> void:
 
 
 func _process(delta: float) -> void:
+	if _joining > 0.0 and ServerClock.local_now() - _joining > JOIN_SECONDS:
+		# 连接看着还开着，进房却没有回音（刚连上又没信号了）：这条不要了，重来
+		_joining = 0.0
+		_drop_socket()
+		_reconnect()
+		return
 	if not _want_online or _reconnecting:
 		return
 	if local != null:
@@ -422,10 +444,20 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_slept_at = Time.get_unix_time_from_system()
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		var slept := Time.get_unix_time_from_system() - _slept_at if _slept_at > 0.0 else 0.0
+		_slept_at = 0.0
+		if _reconnecting and slept > RESUME_STALE_SECONDS:
+			_hurry = true
+			if _joining > 0.0:
+				_drop_socket()  # 睡前发出去的那一回，回话多半丢了
+			return
 		if not _want_online or _reconnecting or _opening or socket == null:
 			return  # 刚开窗口 / 刚装好那一下常会连着来一个 FOCUS_IN，正在连就别把它掐了重来
-		var stale := match_id != "" and ServerClock.local_now() - _last_rx > RESUME_STALE_SECONDS
+		# 睡着的时候钟不走，光看「多久没收到消息」会以为刚收到过：拿墙上的钟再对一遍
+		var stale := match_id != "" and maxf(slept, ServerClock.local_now() - _last_rx) > RESUME_STALE_SECONDS
 		if stale or not socket.is_connected_to_host():
 			_drop_socket()
 			_reconnect()
@@ -537,7 +569,12 @@ func open_lifeline(id: String, quiet := false) -> bool:
 			failed.emit("进入房间失败")
 			return false
 		return true
+	var mine = socket
+	_joining = ServerClock.local_now()
 	var m = await socket.join_match_async(r.matchId, {"protocol": str(Op.VERSION)})
+	if socket != mine:
+		return false  # 等的这会儿这条连接已经不要了，谁换的谁接着进房
+	_joining = 0.0
 	if m.is_exception():
 		match_id = ""
 		failed.emit("进入房间失败：%s" % _err_text(m.get_exception()))
@@ -608,7 +645,7 @@ func _remember(id: String) -> void:
 	var f := ConfigFile.new()
 	f.load(LAST_PATH)
 	f.set_value(_session_key(), "last", id)
-	f.save(LAST_PATH)
+	SafeFile.save(f, LAST_PATH)
 
 
 ## 上次玩的人生线（大厅里放在最上面）

@@ -15,6 +15,7 @@ extends Node
 ##
 ## 设计说明见 docs/AUDIO.md；素材由 tools/audio/build_audio.py 生成。
 
+const SafeFile := preload("res://scripts/net/safe_file.gd")
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const Observer := preload("res://scripts/audio/main_observer.gd")
@@ -190,7 +191,7 @@ func set_volume(bus: String, v: float, save := true) -> void:
 			cfg.set_value("audio", b.to_lower(), volume[b])
 		if cfg.has_section_key("audio", "level"):
 			cfg.erase_section_key("audio", "level")
-		cfg.save(SETTINGS)
+		SafeFile.save(cfg, SETTINGS)
 
 
 ## 拖到底就是关掉（静音），不然按耳朵的感觉换成分贝：上半截变化细，下半截一下子小下去

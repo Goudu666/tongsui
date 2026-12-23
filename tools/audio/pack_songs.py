@@ -4,8 +4,8 @@
     python3 tools/audio/pack_songs.py <交歌的目录> [id ...]     # 目录里一首一个子目录
     python3 tools/audio/pack_songs.py --check                   # 只查已经在仓库里的歌单
 
-一首歌的目录里：song.json，和 mix.flac（title / roll / ending）或者
-drums / base / qing / mei / he / night.flac（五个年纪）。短的放 shorts/<名字>.flac（名字和老的那套一样：
+一首歌的目录里：song.json，和 mix.flac（title / roll / ending）、
+drums / base / qing / mei / he / night.flac（五个年纪）或者 drums / base.flac（地方的歌，别的名字都算，song.json 里要写 place）。短的放 shorts/<名字>.flac（名字和老的那套一样：
 young_pass、grow_teen……，还有投胎抽到上两等人家的 rich）。wav 也行。
 
 做的事：查分轨一样长、整数小节、段落在小节里、全开的响度；整首一起推到 −20 LUFS（分轨之间的比例不动）；
@@ -35,7 +35,7 @@ LOUD = dict(title=-23.0, roll=-22.0)   # 其余的 −20：和老的那套一个
 SHORT_LOUD = -18.0
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 16.0
+BUDGET_MB = 24.0
 
 
 def find(folder: Path, name: str) -> Path | None:
@@ -67,6 +67,8 @@ def problems(sid: str, s: dict) -> list[str]:
     if at != sorted(at) or (at and not (0 <= at[0] and at[-1] < s["bars"] + 0.01)):
         bad.append("段落要从前到后、落在曲子里面：%s" % at)
     names = [x["name"] for x in s.get("sections", [])]
+    if sid not in STAGES + SINGLES:
+        bad += place_problems(s.get("place", {}))
     if sid in STAGES and "chorus" not in names:
         bad.append("没有写副歌（chorus）从第几小节起，过线和长大时进不来")
     if sid == "ending":
@@ -82,24 +84,37 @@ def problems(sid: str, s: dict) -> list[str]:
     return bad
 
 
+def place_problems(place: dict) -> list[str]:
+    """地方的歌：图、地点、要顶掉的现场音乐都得真有。"""
+    world = json.loads((ROOT / "client/data/content.json").read_text())["map"]
+    scape = json.loads((ROOT / "client/audio/soundscape.json").read_text())
+    known = dict(scenes={z["scene"] for z in world["zones"]}, zones={z["id"] for z in world["zones"]},
+                 instead_of={b["file"] for b in scape["beds"] if b.get("music")})
+    bad = ["place 的 %s 里没有这个：%s" % (k, x) for k in known for x in place.get(k, []) if x not in known[k]]
+    if not place.get("scenes") and not place.get("zones"):
+        bad.append("没写 place：在哪张图（scenes）或者哪个地点（zones）放")
+    return bad
+
+
 def pack(folder: Path, sid: str) -> tuple[dict, dict[str, tuple[np.ndarray, float]]]:
     meta = json.loads((folder / "song.json").read_text())
-    names = STEMS if sid in STAGES else ("mix",)
+    single = sid in SINGLES
+    names = ("mix",) if single else STEMS
     parts = {}
     for n in names:
         p = find(folder, n)
         if p is not None:
             parts[n] = read_audio(p)
-    need = {"base", "qing", "mei"} if sid in STAGES else {"mix"}
+    need = {"mix"} if single else {"base", "qing", "mei"} if sid in STAGES else {"base", "drums"}
     if need - set(parts):
         raise SystemExit("%s 缺文件：%s" % (sid, sorted(need - set(parts))))
     lens = {n: len(x) for n, x in parts.items()}
     if len(set(lens.values())) != 1:
         raise SystemExit("%s 的分轨不一样长（采样数）：%s" % (sid, lens))
     g = gain_for(sum(two(x) for x in parts.values()), LOUD.get(sid, -20.0))
-    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "credits") if k in meta}
+    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "place", "credits") if k in meta}
     song["seconds"] = round(next(iter(lens.values())) / SR, 4)
-    song["stems"] = list(parts) if sid in STAGES else []
+    song["stems"] = [] if single else list(parts)
     bad = problems(sid, song)
     if bad:
         raise SystemExit("%s：\n  %s" % (sid, "\n  ".join(bad)))
@@ -108,7 +123,7 @@ def pack(folder: Path, sid: str) -> tuple[dict, dict[str, tuple[np.ndarray, floa
         y = x * g
         if n in meta.get("mono", []) and y.ndim == 2:
             y = y.mean(axis=1)
-        files["%s_%s" % (sid, n) if sid in STAGES else sid] = (y, QUALITY[n])
+        files[sid if single else "%s_%s" % (sid, n)] = (y, QUALITY[n])
     return song, files
 
 
@@ -120,7 +135,7 @@ def main() -> None:
     args = ap.parse_args()
     book = json.loads(LIST.read_text()) if LIST.exists() else {"songs": {}, "shorts": {}}
     if args.src and not args.check:
-        ids = args.ids or [i for i in STAGES + SINGLES + ("shorts",) if (args.src / i).is_dir()]
+        ids = args.ids or sorted(p.name for p in args.src.iterdir() if p.is_dir())
         for sid in ids:
             if sid == "shorts":
                 for p in sorted((args.src / sid).iterdir()):

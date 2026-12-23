@@ -364,11 +364,11 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	out.browInnerUp = lerpf(out.browInnerUp, 0.62 + calm, _wide * (1.0 - _ache))
 	out.browInnerUp = lerpf(out.browInnerUp, brow_top, _ache)
 	out.browInnerUp *= 1.0 + 0.25 * dist * _ache
-	out.jawOpen = clampf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.0, 1.0)
+	out.jawOpen = clampf(maxf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.80 * wail), 0.0, 1.0)      # 哭、喊用张嘴，不用咧嘴那个键：那个键嘴角朝上，喊出来像在乐
 	out.mouthTri = clampf(_said.z * talk * 0.9, 0.0, 1.0)
 	out.mouthFunnel = clampf(_said.y * open * 1.2 * talk, 0.0, 1.0)
 	out.mouthPucker = clampf(_said.y * (1.0 - open) * talk, 0.0, 1.0)
-	out.mouthGrin = clampf(maxf(laugh, wail) * (0.55 + 0.45 * open), 0.0, 1.0)
+	out.mouthGrin = clampf(maxf(laugh, (0.0 if purse else 0.30) * wail) * (0.55 + 0.45 * open), 0.0, 1.0)
 	out.mouthHe = 0.0 if purse else pout * (1.0 + 0.7 * dist)
 	var tug := 0.42 * _shake * _quiver.x
 	out.mouthLeft = clampf(0.45 * maxf(0.0, _smirk) * (1.0 - laugh) + maxf(0.0, tug), 0.0, 1.0)
@@ -398,6 +398,6 @@ func _write_flat(look: Vector2, blink: float) -> void:
 		var corner := joy * g * (1.0 - (0.45 - hoist) * laugh) + 0.35 * shut + 0.22 * _shake * _quiver.y * side * maxf(joy, 0.4)
 		out["mouthSmile" + s] = clampf(corner * loud + 0.5 * maxf(0.0, -_smirk) * float(side < 0.0) + 0.05, 0.0, 1.0 + 0.8 * (loud - 1.0)) * (1.0 - pout * (1.0 - 0.8 * joy))
 		out["mouthSmile" + s] = minf(out["mouthSmile" + s], lerpf(1.8, 0.35, smoothstep(0.0, 0.35, laugh)))      # 大嘴张开了嘴角就别再往上拽，拽过头嘴角裂开，露出一块红
-		out["mouthFrown" + s] = maxf(clampf(sad * g, 0.0, 1.0) * (1.0 - pout), wail)
+		out["mouthFrown" + s] = maxf(clampf(sad * g, 0.0, 1.0) * (1.0 - pout), (0.9 if purse else 1.4) * wail)
 		if purse:
 			out["mouthFrown" + s] = maxf(out["mouthFrown" + s], clampf(pout * g, 0.0, 1.0)) * (1.0 + 0.6 * dist)

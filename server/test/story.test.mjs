@@ -231,6 +231,20 @@ if (APART) {
 }
 // 两家孩子同岁、上中学那几年在早点铺排队（kd_queue）：和 kd_door 一样，各成各的家、同一年要孩子
 focused.push(seek("kd_queue", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) => saw(r, "kd_queue")));
+// 大院的和小洋楼的老了以后一块儿捐书（pl_lb_donate）：得一个生在大院、一个生在小洋楼，又都活过七十五，一千来条里才一回，抽样也会是 0。
+// 先只投胎看住处（不用过完一辈子），对得上的才往下走：六十来条碰上一回，给到 600 条
+if (APART) {
+  const homes = (seed) => { const s = lifeCreate(seed, C, undefined, G("eraPickCohort")(C, seed), true); return ["qing", "mei"].map((r) => G("birthHomeOf")(s, r)).sort().join(); };
+  let run = null, tried = 0;
+  for (let seed = 1; !run && tried < 600; seed++) {
+    if (homes(seed) !== "compound,villa") continue;
+    tried++;
+    const r = story(seed, randomChoice, 0, 0.95, undefined, 0, true);
+    if (saw(r, "pl_lb_donate")) run = r;
+  }
+  assert.ok(run, `大院配小洋楼的走了 ${tried} 条，没有一条老了一块儿捐书`);
+  focused.push(run);
+}
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 

@@ -73,6 +73,7 @@ var _ward_theirs: Array = []  ## 隔壁小床敲的那段
 var _ward_life := 0          ## 哪一世的产房摆过了
 var _nobody := false         ## 「没有人应」只说一遍
 var _night_turn := -1        ## 哪一天的傍晚落了幕，那天我去睡的时候关灯
+var _night_done := -1        ## 哪一天关过灯了，一晚上只有一回
 var _then := Callable()      ## 关灯那一屏收了以后接着办的（真去睡）
 
 
@@ -106,6 +107,7 @@ func reset() -> void:
 	_ward_life = 0
 	handle.visible = false
 	_night_turn = -1
+	_night_done = -1
 	_close_stage()
 	_close_ward()
 	_close_night()
@@ -501,15 +503,29 @@ func on_drama(event_id: String, part: String) -> void:
 
 ## 我要去睡了（action_dock.gd 按了「睡觉」，或者最后一段「就这么过」）。今晚要关灯敲三下的，先摆那一屏，收了再睡：返回 true
 func before_sleep(then: Callable) -> bool:
-	if _night_turn < 0 or _night_turn != int(m.life.get("turn", 0)) or night != null:
+	var turn := int(m.life.get("turn", 0))
+	if night != null or _night_done == turn or not supported or code.is_empty() or _gone_me() or not (_night_turn == turn or _evening_logged(turn)):
 		return false
+	_night_done = turn
 	_open_night()
 	_then = then
 	return true
 
 
+## 傍晚那场是今天的，可这一趟没看见它演（断线重连、关了又打开）：长卷上记着
+func _evening_logged(turn: int) -> bool:
+	var log: Variant = m.life.get("log")
+	if log is Array:
+		for i in range(log.size() - 1, -1, -1):
+			var e: Variant = log[i]
+			if not e is Dictionary or int(e.get("turn", -1)) != turn:
+				break
+			if e.get("events") is Dictionary and str(e.events.get(m.my_role, "")).begins_with(EVENING):
+				return true
+	return false
+
+
 func _open_night() -> void:
-	_night_turn = -1
 	_mine = []
 	night = Night.new(m.my_role, _name(), code.gaps)
 	night.struck.connect(press)
@@ -584,8 +600,6 @@ func _process(delta: float) -> void:
 			_open_stage()
 	else:
 		_calm = 0.0
-	if _night_turn >= 0 and _night_turn != int(m.life.get("turn", 0)):
-		_night_turn = -1  # 天都亮了，不补
 	if night != null and (m.modal.visible or m.screen.visible or m.world == null):
 		_close_night()
 	_place_handle()

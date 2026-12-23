@@ -172,6 +172,10 @@ func _run() -> void:
 	main.life["turn"] = int(main.life.get("turn", 0)) + 1
 	await wait(100)
 	check(not ui.before_sleep(func(): pass) and ui.night == null, "天亮了就不补")
+	main.life["log"] = [{"turn": main.life.turn, "kind": "mirror", "events": {"qing": "ls_evening", "mei": "ls_evening"}}]
+	check(ui.before_sleep(func(): pass) and ui.night != null, "断线重连回来，照长卷上记着的补上")
+	ui._close_night()
+	main.life["log"] = []
 
 	# ---- 最后一回 ----
 	await process_frame

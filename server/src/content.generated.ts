@@ -94359,7 +94359,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 16,
+  "weight": 20,
   "where": "hotel_kitchen",
   "when": [
    660,
@@ -94469,7 +94469,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "bond": {
     "close": 1
    },
-   "flags": []
+   "flags": [
+    "p_ht_door"
+   ]
   },
   "catches": []
  },
@@ -94699,7 +94701,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 20,
+  "weight": 45,
   "where": "hotel_hall",
   "when": [
    600,
@@ -104690,7 +104692,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "24c7fef9c066",
+ "version": "b0547ce0b314",
  "drama": {
   "recall": {
    "letter": {

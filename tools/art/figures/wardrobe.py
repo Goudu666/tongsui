@@ -900,7 +900,8 @@ def _rim(C):
 
 
 def _skirted(s, K, C, pants, over):
-    """裙子、连裤袜：裙子不落布，褶是一道道压出来的；毛衣掖进裙腰，裙腰藏在大衣底下。"""
+    """裙子、连裤袜：裙子不落布，褶是一道道压出来的；毛衣掖进裙腰，裙腰藏在大衣底下。
+    pants["keep"] 大衣盖住的裙子留多高：长大衣坐下会往两边滑，留少了就露出大腿。"""
     k = s.H / 1.66
     S = skirt(s, pants["rise"] * k, s.J["kn_l"][1] * pants["hem"], pants["flare"], pants["pleats"], pants["deep"] * k, nu=pants["pleats"] * 12, nv=72, start=C[-1, :, 1].mean() + .03)
     hem = C[-1, :, 1].mean()
@@ -909,9 +910,12 @@ def _skirted(s, K, C, pants, over):
     w = np.clip((S[0, :, 1].min() + .004 - K[..., 1:2]) / .012, 0, 1)
     s.knit = K + w * (D.tuck(K, True, D.Hull([shell(S, True)]), .006) - K)
     waist = s.J["hips"][1] + .04
-    out = [piece("skirt", S, True, "bottom", (6, 2), drop=S[..., 1] > np.interp(np.arctan2(S[..., 0], S[..., 2]), *_rim(C)) + .035, relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_), hang=lambda x: waist - x[:, 1])]
+    out = [piece("skirt", S, True, "bottom", (6, 2), drop=S[..., 1] > np.interp(np.arctan2(S[..., 0], S[..., 2]), *_rim(C)) + pants.get("keep", .035), relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_), hang=lambda x: waist - x[:, 1])]
     for n in "lr":
         P, _ = s.leg(n, lambda v: .0018, rise=.02, hem=-.02, hold=.97)
+        if "keep" in pants:  # 大腿面上那截往里收：坐下时裙子就搭在腿面上，不收就顶穿了
+            t = np.clip((P[..., 1:2] - S[-1, :, 1].mean() - .03 * k) / (.05 * k), 0, 1)
+            P = P + (P.mean(1, keepdims=True) - P) * t * [.38, 0, .38]
         y = P[:, :-1 if P.shape[1] % 2 else None, 1]
         out.append(piece("leg_" + n, P[:, :-1] if P.shape[1] % 2 else P, True, "socks", (6, 6), drop=(y > S[-1, :, 1].mean() + .16 * k) | (y < .130 * k), relief=lambda s_, r_, W_, H_: .0004 * bump((s_ / .0036) % 1 - .5, .5)))
     return out, [boot(s, n, .190 * k, snug=.001) for n in "lr"]
@@ -1603,8 +1607,8 @@ def boy_old(body, wrap=True):
                  dict(low=.03, neck=9, lapel=False), dict(wide=.02, stand=.026, fall=.040, tip=.052, gorge=.97, notch=.003, soft=True), ("inner",), more)
 
 
-def scarf(s, C):
-    """围巾：绕脖子一圈半，前头搭下来一截。"""
+def scarf(s, C, up=0.0):
+    """围巾：绕脖子一圈半，前头搭下来一截。up 离衣服再高多少：深色大衣从浅围巾里冒出来一个点都看得见。"""
     J, k = s.J, s.H / 1.7
     nk = J["neck"] * .72 + J["head"] * .28 + np.array([0, -.012, .006])
     n, m = 150, 26
@@ -1612,7 +1616,7 @@ def scarf(s, C):
     r = np.stack([np.sin(a) * .078 * k, -.030 * np.cos(a) * k, np.cos(a) * .088 * k + .004], 1)  # 前头低后头高
     out = unit(r * [1, 0, 1])
     b = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    w = .021 * k * (1 + .16 * np.sin(a * 3 + .6) + .10 * np.sin(a * 7))
+    w = (.021 * k + up * .4) * (1 + .16 * np.sin(a * 3 + .6) + .10 * np.sin(a * 7))
     X = np.zeros((m, n, 3))
     for i, t in enumerate(b):
         fold = 1 + .20 * np.sin(3 * t + a * 1.5) + .10 * np.sin(5 * t - a * 2)
@@ -1628,7 +1632,7 @@ def scarf(s, C):
         half = .078 * k * (.55 + .45 * min(1, t * 4))
         y = np.stack([c[0] + .012 * t * k + u * half, np.full(M, c[1] - .30 * k * t), np.full(M, c[2] + .02)], 1)
         p, nn = hull.near(y)
-        y = y - nn * (((y - p) * nn).sum(1) - .012 - .007 * np.sin(u * 13 + 1.1) * (1 - .3 * t) - .012 * max(0, 1 - t * 6))[:, None]
+        y = y - nn * (((y - p) * nn).sum(1) - .012 - up - .007 * np.sin(u * 13 + 1.1) * (1 - .3 * t) - .012 * max(0, 1 - t * 6))[:, None]
         Y[i] = y
     for q in range(3):
         Y[..., q] = gaussian_filter(Y[..., q], (2.5, 1.0), mode="nearest")

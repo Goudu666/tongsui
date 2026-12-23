@@ -121,6 +121,7 @@ var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
 var season := "spring"
+var means := {}
 var weather := ""
 var today := ""                   ## 外头今天下的（只管积雪，不管天阴不阴）
 var look := "childhood"
@@ -573,16 +574,26 @@ func borrow_air(what: Dictionary) -> void:
 		_apply_time()
 
 
-## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）
-func clothes_season() -> String:
-	return "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）。给了 role 就把 TA 的家境带在前头（rich_winter）
+func clothes_season(role := "") -> String:
+	var s := "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+	var m := str(means.get(role, ""))
+	return s if m == "" else m + "_" + s
+
+
+## 两个人现在穿得起哪身（means3d.gd）：{ qing, mei }，"rich"、"poor" 或者 ""
+func set_means(p_means: Dictionary) -> void:
+	if means == p_means:
+		return
+	means = p_means
+	_redress()
 
 
 ## 换了季、进出屋子：衣服不对的人拆掉，_sync_actors 照新的搭一个。换季、换图都在转场里头，看不见
 func _redress() -> void:
 	for r: String in figures.keys():
 		var f: Node3D = figures[r]
-		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season()):
+		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season(r)):
 			f.queue_free()
 			figures.erase(r)
 	for n in folk_figs.keys():
@@ -818,7 +829,7 @@ func _sync_actors(delta: float) -> void:
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
-			f.build(r, a.stage, {"season": clothes_season()})
+			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
 		f.visible = a.visible
 		_glide(r, a, f, delta)

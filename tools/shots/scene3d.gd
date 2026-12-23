@@ -6,6 +6,7 @@ extends SceneTree
 ##               "gap":120, "other_floor":1, "me":"study", "other":"", "wealth":[1,2], "items":["tv","books"], "decade":"八十年代"}]
 ##   "clean": true 只要屋子：没有人、没有字和点位（投胎页「落在哪家」那五张相片 client/art/keyart/home_*.jpg 就是这么拍的，名单在 tools/shots/homes.json）。
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
+##   "means": {"qing":"rich", "mei":"poor"} 两个人身上穿哪家的衣服（world3d/means3d.gd），不写就是平常那身。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
 ##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}]
@@ -204,6 +205,7 @@ func _run() -> void:
 		other.walk_target = other.position
 		w._enter_scene(sc)
 		w.set_stage(str(s.get("stage", "childhood")))
+		w.stage3d.set_means(s.get("means", {}))
 		w.set_season(str(s.get("season", "spring")), int(s.get("turn", 0)))
 		if s.has("wealth") or s.has("items") or s.has("decade"):
 			var wl: Array = s.get("wealth", [1, 1])

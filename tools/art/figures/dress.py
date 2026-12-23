@@ -147,6 +147,8 @@ def bind(m, pieces, b, names):
             free = w[:, lower].sum(1)
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
+        elif n.startswith("wrist"):  # 手表：只认自己那只胳膊
+            w = near(x, limb)
         elif n.startswith("hairpin"):
             w = np.zeros((len(x), len(names)), np.float32)
             w[:, names.index("head")] = 1

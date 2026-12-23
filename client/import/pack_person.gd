@@ -113,7 +113,7 @@ static func _thin(arrays: Array, blends: Array[Array], keys: Array[String], lods
 	for d: float in sorted:
 		if d < start:
 			continue
-		var idx: PackedInt32Array = lods[d]
+		var idx: PackedInt32Array = lods[d].duplicate()      # 不复制就是改在原数组上，近看那份的减面跟着错号，手和脖子之间拉出一片皮
 		for k in idx.size():
 			if not to.has(idx[k]):
 				to[idx[k]] = used.size()

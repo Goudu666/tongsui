@@ -158,8 +158,15 @@ function sendError(dispatcher: nkruntime.MatchDispatcher, to: nkruntime.Presence
   send(dispatcher, OP.ERROR, { message: msg }, [to]);
 }
 
-function broadcastLog(dispatcher: nkruntime.MatchDispatcher, entries: LogEntry[]) {
-  if (entries.length > 0) send(dispatcher, OP.LOG, { entries: entries });
+/** 日志发给两边。有瞒着 TA 的事（secret.ts）就各发各的：被瞒的那一边只收到一句「有件事没跟你说」 */
+function broadcastLog(dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, entries: LogEntry[]) {
+  if (entries.length === 0) return;
+  var life = state.record.life!;
+  if (!secretAny(life, CONTENT, entries)) { send(dispatcher, OP.LOG, { entries: entries }); return; }
+  ROLES.forEach(function (r) {
+    var p = state.presences[r];
+    if (p) send(dispatcher, OP.LOG, { entries: entries.map(function (e) { return secretMask(life, CONTENT, r, e); }) }, [p]);
+  });
 }
 
 /**
@@ -293,13 +300,13 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     // once：做一回当场结算（协议 7）；旧包不带，整段做到点。action：点位菜单上点的那一件（协议 8）；不带就是菜单头一件
     var res = worldAct(life, CONTENT, role, String(body.spot), body.once === true, typeof body.action === "string" && body.action ? body.action : undefined);
     if (res.error) sendError(dispatcher, sender, res.error);
-    if (res.together) broadcastLog(dispatcher, [res.together]);
-    if (res.logs && res.logs.length) broadcastLog(dispatcher, res.logs); // 攒钱买回来的东西（home.ts）
+    if (res.together) broadcastLog(dispatcher, state, [res.together]);
+    if (res.logs && res.logs.length) broadcastLog(dispatcher, state, res.logs); // 攒钱买回来的东西（home.ts）
   } else if (op === OP.CHOOSE) {
     var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
     if (ch.error) sendError(dispatcher, sender, ch.error);
     if (ch.entry) {
-      broadcastLog(dispatcher, [ch.entry]);
+      broadcastLog(dispatcher, state, [ch.entry]);
     }
   } else if (op === OP.PASS) {
     var pe1 = worldPass(life, CONTENT, role);
@@ -318,7 +325,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
   } else if (op === OP.ECHO) {
     var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
     if (echo.error) sendError(dispatcher, sender, echo.error);
-    if (echo.entry) broadcastLog(dispatcher, [echo.entry]);
+    if (echo.entry) broadcastLog(dispatcher, state, [echo.entry]);
   } else if (op === OP.EMOTE) {
     emoteSend(dispatcher, state, role, body.kind, sender);
   } else if (op === OP.GATE) {
@@ -328,11 +335,11 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (life.phase !== "life") { sendError(dispatcher, sender, "这会儿没有钩可拉"); return; }
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
     if (pr.error) sendError(dispatcher, sender, pr.error);
-    if (pr.entry) broadcastLog(dispatcher, [pr.entry]);
+    if (pr.entry) broadcastLog(dispatcher, state, [pr.entry]);
   } else if (op === OP.HABIT) {
     var hp = habitPick(life, CONTENT, role, String(body.id));
     if (hp.error) sendError(dispatcher, sender, hp.error);
-    if (hp.entry) broadcastLog(dispatcher, [hp.entry]);
+    if (hp.entry) broadcastLog(dispatcher, state, [hp.entry]);
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;
@@ -344,7 +351,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.error) sendError(dispatcher, sender, td.error);
     for (var bi = 0; bi < td.beats.length; bi++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, td.beats[bi]);
     if (td.entry) {
-      broadcastLog(dispatcher, [td.entry]);
+      broadcastLog(dispatcher, state, [td.entry]);
     }
   } else if (op === OP.AGAIN) {
     if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
@@ -412,7 +419,7 @@ function roomHold(state: LifelineMatch, life: LifeState, dispatcher: nkruntime.M
   state.hold = null;
   for (var k = 0; k < h.roles.length; k++) {
     var sc = worldChoose(life, CONTENT, h.roles[k], lifeShadowChoose(life, CONTENT, h.roles[k], pe.eventId), true);
-    if (sc.entry) broadcastLog(dispatcher, [sc.entry]);
+    if (sc.entry) broadcastLog(dispatcher, state, [sc.entry]);
   }
 }
 
@@ -499,7 +506,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), roomUnhurried(state));
       if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT) });
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
-      broadcastLog(dispatcher, t.entries);
+      broadcastLog(dispatcher, state, t.entries);
       if (t.dayEnded) {
         save(nk, logger, state, tick);
         for (var pr in state.presences) send(dispatcher, OP.SNAPSHOT, snapshot(state, pr as Role), [state.presences[pr as Role]!]);

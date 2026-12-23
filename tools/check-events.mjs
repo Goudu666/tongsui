@@ -49,14 +49,16 @@ function walk(node, at, inReq) {
   const here = typeof node.id === "string" && !("effects" in node) ? node.id : at;
   for (const [k, v] of Object.entries(node)) {
     if (inReq && (k === "flags" || k === "notFlags") && Array.isArray(v)) { for (const f of v) addReader(f, here); continue; }
-    if (k === "requires" || k === "either" || k === "unlock" || k === "any") { walk(v, here, true); continue; }
+    if (k === "requires" || k === "ta" || k === "either" || k === "unlock" || k === "any") { walk(v, here, true); continue; }
     if (k === "flagsIf" && Array.isArray(v)) { for (const x of v) for (const f of [...(x.flags || []), ...(x.notFlags || [])]) addReader(f, here); continue; }
     walk(v, here, inReq);
   }
 }
 const readYaml = (p) => { try { return parse(readFileSync(p, "utf8")) ?? []; } catch (e) { return { __error: e.message }; } };
+const secrets = readYaml(join(root, "content", "secrets.yaml"));
+for (const x of Array.isArray(secrets) ? secrets : []) for (const f of [x.knew, x.told]) if (f) addReader(f, `secrets#${x.id}`); // 说破了没有，也是读
 for (const p of new Set([...allFiles, ...targets])) { const y = readYaml(p); if (!y.__error) walk(y, p, false); }
-for (const f of ["endings.yaml", "remembered.yaml", "atlas.yaml", "story.yaml", "tracks.yaml", "map.yaml", "heirlooms.yaml", "letters.yaml", "duet.yaml"]) {
+for (const f of ["endings.yaml", "remembered.yaml", "atlas.yaml", "story.yaml", "tracks.yaml", "map.yaml", "heirlooms.yaml", "letters.yaml", "duet.yaml", "secrets.yaml"]) {
   const p = join(root, "content", f);
   if (existsSync(p)) walk(readYaml(p), f, false);
 }

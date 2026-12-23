@@ -121,7 +121,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，带 `bed`（今晚回哪张床的点位 id，客户端晚上照它指回家的路，可选字段），`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。`hold: {role, sec, away, slot}` 是这会儿在等谁、还有几秒影子替他定（没在等是 `null`），`still` 是日子停着（只剩走了的那个人在看），都是可选字段。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
 | 8 EVENT | s→c | `{event, locks, pulls, costs}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的；有要掏钱的路还带 `costs: {role: {optionId: 钱}}`（没有就是 `null`，旧服务器不带），走得了的路票上写「要花 …」（[MONEY.md](MONEY.md) 第一节）。快照里 `world.event` 带同样的三项 |
 | 9 ERROR | s→c | `{message}` |
-| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?, paid?, left?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路；`paid` 是这一关掏出去的钱、`left` 是掏完兜里还剩多少，没花钱就没有），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住） |
+| 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?, paid?, left?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路；`paid` 是这一关掏出去的钱、`left` 是掏完兜里还剩多少，没花钱就没有），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住）。TA 瞒着的事，发给对方的那条是 `kind: "hush"`，不带是哪件、选了什么（[WANTS.md](WANTS.md) 第三节），快照里的长卷一样；走完了快照带 `secrets: [{role, age, text, knew, knewAge?, told?}]` |
 | 11 PRESENCE | s→c | `{online, protocols}` |
 | 12 PING | c→s | `{t}` 每 2 秒，测延迟 |
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |
@@ -339,8 +339,10 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
   # requires 还可以写：minClose/maxClose 亲近、minSync/maxSync 默契、minDistance/maxDistance 距离、
   #   alone: true（只在对方已经离开以后，仅 solo）/ false（只在两人都在世时）、
   #   either: { flags, notFlags }（两个人里至少一个人自己满足，不看并集；mirror 按家境分开用，见 server/src/outside.ts）
+  #   ta: { flags, notFlags }（仅 solo：看对方的标记，见 docs/WANTS.md 第二节）、
   #   local: true / false（solo：这个人这会儿住在河畔里 / 住在外地才发生，在外地念书、上班、当兵的碰不上楼道里的事。
   #     带 where 的 solo 不用写：那张图和人得在同一片，早上排事时就筛掉了。mirror 不看这一条，见 server/src/outside.ts 的 outsideLocal）
+  # arc: yard.2         # 仅 solo：一辈子的线的第几步，不进随机池，够条件的傍晚一定来（docs/WANTS.md 第一节）
   title: 楼顶的夏夜
   text: 夏天晚上，楼顶比屋里凉快……
   options:
@@ -385,11 +387,11 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | 模块 | 管什么 | 不管什么 |
 | --- | --- | --- |
 | 纸 `ui/life_scroll.gd` | 怎么画。回放时只多认 `pen`（笔尖的 x）、`now`（钟）、`clock`（x → 第几秒）、`tail_at`（卷尾各段第几秒印）、`window`（屏幕上露着哪一段）：笔尖没到的不画，刚到的那一下怎么弹。`pen < 0` 就是平时那张印好的纸，存图走的也是这条路 | 不知道音乐，不知道镜头 |
-| 时间表 `ui/life_replay_timeline.gd` | 第几秒笔尖在哪儿。照结局曲的五段（`SECTION_BARS`）和半拍排结点，中间用保单调的三次插值；卷尾的字、镜头拉远各在第几秒。纯计算，不碰节点 | 不画，不放 |
+| 时间表 `ui/life_replay_timeline.gd` | 第几秒笔尖在哪儿。照结局曲的五段（歌单 `ui/song_book.gd` 里写的，换曲子跟着换）和半拍排结点，中间用保单调的三次插值；卷尾的字、镜头拉远各在第几秒。纯计算，不碰节点 | 不画，不放 |
 | 放映 `ui/life_replay.gd` | 拿着钟，推镜头，画纸外面黑边上的字和片尾。盖在长卷页上面，放完或点掉发 `closed(at)`，下面那张能拖的长卷停在 `at` | 不知道声音系统 |
 
 - **钟跟着曲子走，不是曲子跟着钟。** `audio/main_observer.gd` 每帧把结局曲放到第几秒写进回放的 `music_pos`（回放要从头放就把 `music_serial` 加一，观察者看见了把曲子从头起）。回放的钟只往 `music_pos` 上靠：差得不多慢慢靠，差远了（切后台回来）直接对上；没有声音（静音、单测、出图）就自己走。两边互相不引用，依赖列在观察者的 `REPLAY_PROPS` 里，`unit_audio.gd` 对着源码查。
-- **曲子改了要跟着改的数** 都在时间表文件头上：`BPM`、`SECTION_BARS`、`CODA`、`LENGTH`，对应 `tools/audio/tongsui_audio/music.py` 的 `ending()`。`unit_replay.gd` 拿 `audio/manifest.json` 里曲子的长度对 `LENGTH`，曲子重新合成变了长度，单测会红。
+- **曲子改了要跟着改的数**：新歌写在歌单 `audio/songs/songs.json` 里（速度、六段各从第几小节起、`hits`、总长），时间表照着排，代码不用动；老的那首在时间表文件头上的 `OLD`，对应 `tools/audio/tongsui_audio/music.py` 的 `ending()`。`unit_replay.gd` 拿曲子的实际长度对这些数，对不上会红。
 - **每帧只画露着的那一段。** 两条线的点在头一回画的时候取好（`_traced()`），回放时每帧切一段；屏幕外的站、字不画。镜头拉远以后纸上不再变：整张画一遍，之后只改位置和缩放，不重画。
 - **检查手段**：`unit_replay.gd`（时间表、纸的显隐、钟和收尾）；`tools/shots/replay.gd` 走真的结局流程定格截图；`tools/shots/replay_reel.sh` 逐帧录成带音乐的视频，对拍子用（把录下来的声音和 `ending.ogg` 做互相关找到曲子起点，再看第 4、8、12、14、16 小节头上那一帧是不是正好到站）。
 

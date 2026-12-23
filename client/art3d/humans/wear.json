@@ -322,15 +322,19 @@
    "shine": "#D0CDCC"
   },
   "pal": {
-   "top": "#F3EEE3",
+   "top": "#7E8468",
+   "trim": "#6A7056",
    "accent": "#F3EEE3",
-   "bottom": "#5C7452",
+   "inner": "#F3EEE3",
+   "bottom": "#4A4C58",
+   "metal": "#8C887E",
    "shoes": "#4A3A30",
-   "sole": "#D8D0C0",
-   "socks": "#8C887E"
+   "sole": "#1C1719"
   },
   "weave": {
-   "bottom": "wool"
+   "accent": "knit",
+   "bottom": "wool",
+   "shoes": "leather"
   }
  },
  "folk_grandpa": {
@@ -909,6 +913,19 @@
    "accent": "knit",
    "bottom": "cord",
    "metal": "leather"
+  }
+ },
+ "folk_uncle_summer": {
+  "pal": {
+   "top": "#F3EEE3",
+   "accent": "#F3EEE3",
+   "bottom": "#617452",
+   "shoes": "#4A3A30",
+   "sole": "#D8D0C0",
+   "socks": "#8C887E"
+  },
+  "weave": {
+   "bottom": "wool"
   }
  }
 }

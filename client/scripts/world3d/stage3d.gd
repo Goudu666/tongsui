@@ -1245,7 +1245,7 @@ const FOLK_WORK := {
 const FOLK_LOOK := {
 	"man": ["middle", 1.70, ["#52688A", "#7C604B", "#4C6A58", "#8E7850", "#5A4A76"], ["#56504E", "#4A4440", "#34405A"]],
 	"worker": ["middle", 1.70, ["#587A9E", "#56704A", "#6A6E7C"], ["#3A4A66", "#3D4A38", "#3B3C46"]],
-	"uncle": ["old", 1.66, ["#F3EEE3", "#E4D9C0"], ["#5C7452", "#4A5C86", "#86603E"]],
+	"uncle": ["old", 1.66, ["#7E8468", "#6A7C92", "#93785A"], ["#5C7452", "#4A5C86", "#86603E"]],
 	"woman": ["young", 1.60, ["#E2C480", "#8CA8C8", "#E0B0A0", "#A89A58", "#9A86B8"], ["#4C4A74", "#3B3C46", "#6A4A40"]],
 	"aunt": ["middle", 1.58, ["#9371A0", "#6B8AA8", "#B07C5C", "#74905A"], ["#3E3B48", "#3A3A3E"]],
 	"granny": ["old", 1.50, ["#6F4F70", "#6E6438", "#44587A"], ["#34323C", "#3A3630"]],
@@ -1272,11 +1272,11 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 	var kin: Dictionary = n.look if "look" in n else {}
 	if not kin.is_empty():
 		kind = str(kin.kind)
-	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
-		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
 	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if id in VEST_ALL_YEAR:
+		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind
 	if thin:
 		top = top.lerp(Color("#F4EEE1"), 0.62)  # 夏天的薄衣裳洗得发白，还认得出是谁爱穿的那个颜色

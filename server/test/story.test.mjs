@@ -451,6 +451,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `带着 ${flag} 的人，一生小结是它`);
     sampledRare.add(id);
   }
+  // 「姥姥家的晒场」（l_threshing）、「天不亮的早市」（l_dawn_market）：小时候坐车去过一回的兜底小结，后头别的什么都没轮上才归它。
+  // 去过的人一百个里不到两个，成了家、本事、想要的那样东西又都排在前头：960 世里 41 个人去过，归它的只有 1 个。
+  // 双人戏、富贵、写信、爱人四条合到一起，1500 条里落到 0。不靠抽样：标记真有人带着走完过一世，只带着它的人一生小结就是它
+  for (const [id, flag] of [["l_threshing", "saw_village"], ["l_dawn_market", "saw_market"]]) {
+    assert.ok((flagsSeen.get(flag) ?? 0) > 0, `${flag} 有人带着走完过一世`);
+    const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `只带着 ${flag} 的人，一生小结是它`);
+    sampledRare.add(id);
+  }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {
     const after = C.events.find((e) => e.id === "fh_split_after");

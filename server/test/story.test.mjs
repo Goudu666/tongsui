@@ -245,6 +245,9 @@ if (APART) {
   assert.ok(run, `大院配小洋楼的走了 ${tried} 条，没有一条老了一块儿捐书`);
   focused.push(run);
 }
+// 「十点的灯」（e_night_school）：排队时撞上夜大招生、报了名、又念了下来，才有这一盏灯。随机选的一千来条里三到七回，抽样会是 0。照着报名、念完去找
+const nightChoice = (s, role, ev) => ({ fh_road_quota: "try", fh_quota_night: "keep" })[ev.id] ?? focusedChoice(s, role, ev);
+focused.push(seek("e_night_school", 1, (seed) => story(seed, nightChoice), (r) => r.s.ending.pair === "e_night_school"));
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 
@@ -447,6 +450,16 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_again", "rx_fh_split_on"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_again", "离过一回又成家的人，一生小结是「又走了一步」");
     sampledRare.add("l_fh_split_again");
+  }
+  // 生在哪一处的兜底小结（l_bd_yard / tongzi / compound / villa）：什么都没轮上的人才归它。各处「想要的那样东西」（content/events/wants.yaml）
+  // 走到头有自己的小结（l_wt_*），剩给兜底的就少了：生在小洋楼的两千六百多人里 6 个，1500 条里会是 0。
+  // 按标记钉着：只带着出身、线没走完的人是兜底那张；走完了的是 l_wt_ 那张
+  for (const place of ["yard", "tongzi", "compound", "villa"]) {
+    const of = (flags) => C.endings.lives.find((e) => G("lifeLifeEndingOk")({ flags, stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 }, e)).id;
+    const done = C.endings.lives.find((e) => e.id === `l_wt_${place}`).requires.flags;
+    assert.equal(of([`born_${place}`]), `l_bd_${place}`, "只带着出身的人，一生小结看生在哪一处");
+    assert.equal(of([`born_${place}`, ...done]), `l_wt_${place}`, "想要的那条线走完了的人，一生小结是那条线的");
+    sampledRare.add(`l_bd_${place}`);
   }
   const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);

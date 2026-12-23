@@ -37,6 +37,7 @@ TONGSUI_AUDIO_OUT=/tmp/try python3 tools/audio/build_audio.py music --only old  
 | `tongsui_audio/amb.py` | 环境音的总表（`LOOPS` / `SHOTS`，并进 `places.py` 的）、早先的几样、响度 |
 | `tongsui_audio/foley.py` | 拟音：六十多种行动音、十二种地面的脚步 |
 | `tongsui_audio/sfx.py` | 界面音、仪式的声音，行动音和脚步的登记和响度 |
+| `songs/` | 12-24 起新写的流行配乐：十五首歌、44 段短乐句，自己的合成器，单独一份说明见 [songs/README.md](songs/README.md) |
 | `analyze.py` | 量响度、真峰、刺耳带、音高、画频谱图；`--game` 按 mix_table.gd 算游戏里多响 |
 | `ear.py` | 机器耳朵：让听音模型说这个声音像什么（`pip install ai-edge-litert`） |
 | `pack_songs.py` | 把写好的歌（无损分轨 + `song.json`）压进 `client/audio/songs/`，写歌单；`--check` 只查 |

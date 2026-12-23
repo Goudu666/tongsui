@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–35` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT`（后两个只有 c→s，`WORLD.promise` / `WORLD.habits` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `40` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 40 = FOCUS`（后三个只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.focus` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -34,7 +34,8 @@
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
 | `OP.PHOTO` | **`36`** | 合影：谁按了快门，把「底片」（镜头、钟点、姿势几个数）发给对方，两台机器各洗一张；存档里留一份（可选字段） | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：照 `HABIT` 的办法，WORLD 带着才发 |
-| `OP` 预留段 | `37–39` | 后续实时社交/轻互动预留 | 公共 | `FREE` | 申请前登记 |
+| `OP` 预留段 | `37–39` | 12-24 起已有主：`37` 敲门打招呼、`38` 写信、`39` 两个人多一起玩的轻互动 | `[CLAUDE]` | `RESERVED` | 各线合入时把自己那行写全 |
+| `OP.FOCUS` | **`40`** | 定心思、日子自己过（[`FOCUS.md`](../FOCUS.md)，c→s `{id｜on｜mine｜join｜hold}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.focus`、`Person.focus / focused` 都是可选字段 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -67,6 +68,8 @@
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |
 | `T-MOD-08` | 第二套人物：半写实的人体底模、软皮肤、发片头发、布料模拟的衣服，主角五个岁数都有了 | `[CC]` | `tools/art/human/**`、`client/art3d/humans/**`、`client/shaders/3d/{human_*,hair_card*,cloth,hem}.*`、`client/scripts/world3d/{figure3d,muscles3d,hem3d,hair3d}.gd` | `T-MOD-07` | `DONE` | 身子、骨架、衣服料子给 T-MOD-09 用，脸已换成日漫的。做法见 [`HUMANS.md`](../HUMANS.md) |
 | `T-MOD-09` | 第三套人物：日漫脸的美少年、美少女接在第二套的身子上，成束的头发，讲究细节的衣服，表情和性格动作 | `[CC]` | `tools/art/anime/**`、`client/art3d/humans/**`、`client/shaders/3d/{anime_*,hair_card*,cloth,hem,figure_line}.*`、`client/scripts/world3d/{figure3d,muscles3d,motion3d,acting3d}.gd` | `T-MOD-08` | `DONE` | 12-23 起游戏里默认用这套，安装包和网页版都带；`-- --figures=old` 切回旧的。手机上卡了先降一档再退 2D，真机帧率还没量。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
+| `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `DONE` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
+| `T-MOD-11` | 动作第二批：关键时刻的表演、心情写在身上、收手和脚滑，随后是走跑分档和更多站姿 | `[CC]` | `client/scripts/world3d/{drama3d,motion3d,fidgets3d,acting3d,portrait_stage}.gd`、`client/scripts/ui/{tone,cutin}.gd`、`client/tests/unit_acts.gd` | `T-MOD-10` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-MOD-11` | 人物第二轮打磨：街坊九个人各有各的脸、头发、体型；眉眼透过刘海；头放大一成；夜里脸光；头发三档明暗 | `[CC]` | `tools/art/{anime,figures,human}/**`、`client/art3d/{humans,crowd}/**`、`client/shaders/3d/{anime_*,hair_card*,cloth}.*`、`client/scripts/world3d/{figure3d,stage3d}.gd` | `T-MOD-09` | `PR_OPEN` | 诊断见 12-24 的人物读书笔记。接下来是中年、老年两位主角的发型和裤型 |
 | `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
@@ -102,6 +105,7 @@
 | `T-SCN-29` | 家里看得见人：和别人成了家的那位爱人、孩子，早上和傍晚以后在家里站着，走近了说一句 | `[CLAUDE]` | `content/kin.yaml`, `client/scripts/world/{kin,folks}.gd`, `server/src/family.ts` | `T-SCN-28` | `DONE` | 只是画面，不进结算；`WORLD.actors[role].mate` 是可选字段，协议版本不动。规则见 `docs/FAMILY.md` 第二节 |
 | `T-SCN-30` | 拍照的镜头：真透视、能绕着人转、换焦段、真景深；借钟点和天气；观景点；照片进相册 | `[CLAUDE]` | `client/scripts/world3d/photo_rig3d.gd`, `client/shaders/3d/photo_*.gdshader`, `client/scripts/ui/{photo_studio,album_page,day_album}.gd`, `stage3d.gd`（`lens`、`borrow_air`、`air` 三个口子）, `tools/shots/photo3d.gd` | `T-SCN-27` | `IN_PROGRESS` | 别的线要接管镜头，也走 `stage3d.lens`（有 `aim(cam)` 就行） |
 | `T-SCN-31` | 专门跑去看的风景：山上的长城（云海日出）、河灯、雪乡、花堤 | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新） | `T-SCN-30` | `IN_PROGRESS` | 一张图一条 PR |
+| `T-SCN-32` | 镜头和光重做一遍：镜头放低拉近、太阳会走、每张图一个光比、轮廓光、成片调色、光柱、剧情镜头；街上改成平房瓦顶加一条拱门深胡同；主角站住时街坊让开 | `[CLAUDE]` | `client/scripts/world3d/{look3d,cine3d,stage3d,set3d,street3d,building3d}.gd`, `client/scripts/world/folks.gd`, `client/shaders/3d/{post3d,glow_far,beam,surface,backlight}*` 与人物着色器的 `light()` | `T-SCN-27` | `IN_PROGRESS` | 协议和存档不变。做法见 [`docs/STAGE3D.md`](../STAGE3D.md)「光」「镜头」；接着按音画对照表给每首歌配颜色和光 |
 
 ---
 
@@ -136,6 +140,7 @@
 | `T-GP-08` | 一二三：两个人同时动手的默契事（`OP.TANDEM = 32`） | `[CLAUDE]` | `server/src/{tandem,duet,main,pal,sim,world,content.generated}.ts`, `client/scripts/net/protocol.gd`, 客户端 UI | 无 | `DONE` | 已随 PR **`#125`** 合入 `main`（`911c77f`）；占 `PROTOCOL_VERSION = 10` / `OP.TANDEM = 32` / `TANDEM_SINCE = 10` |
 | `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `DONE` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |
 | `T-GP-11` | 习惯：属性过 60 / 75 / 88 三道坎各挑一个，养十年、三十年长一档 | `[CLAUDE]` | `content/habits.yaml`, `server/src/{habit,world,growth,sim,skill,circle,pull,pal,save,room,room_view}.ts`, `client/scripts/ui/{habit_ui,habit_card,stat_strip,juice}.gd`, `tools/habits.mjs` | `OP.HABIT=35` | `DONE` | 设计见 [`HABIT.md`](../HABIT.md)。`worldEfficiency` / `worldBoost` / `worldPayFee` 的签名多了 `c` |
+| `T-GP-12` | 养成不用一直点：过一道关定一回心思，日子自己过，碰上事才停 | `[CLAUDE]` | `content/focus.yaml`, `server/src/{focus,pal,room,room_view,world,sim,save,main}.ts`, `client/scripts/ui/{focus_ui,focus_card,focus_sheet,guide,event_cards}.gd`, `client/scripts/{main,action_dock}.gd`, `client/scripts/world/{actor,world_view}.gd`, `tools/{taps,focus,playthrough}.mjs` | `OP.FOCUS=40` | `DONE` | 设计和前后对比见 [`FOCUS.md`](../FOCUS.md) |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 
 ---

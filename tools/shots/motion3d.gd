@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --out=/tmp/mo \
 ##     --jobs="walk@qing:young;chess@mei:teen;idle@folk_uncle:old" [--cols=8] [--step=0.25] [--t0=1.0] [--close] [--yaw=度] [--dir=刚捏好的目录]
 ## 走路按一整步均分，--pace= 走多快（米每秒，2.54 是游戏里赶路的速度，会跑起来；1.3 是走）；别的动作从 t0 起每格隔 step 秒。--film=24：每个 job 存 --secs 秒的连续帧（jpg），文件夹名就是动作名，
-## 走路时人真的往前走。一个 job 里用逗号隔开几个人就一起拍。
+## 走路时人真的往前走。岁数后头再跟一个数是心情：walk@mei:young:-1 难过着走，:1 高兴着走。一个 job 里用逗号隔开几个人就一起拍。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const EMOTES := ["joy", "sad", "five", "shy", "wave", "laugh", "mad"]
@@ -85,6 +85,9 @@ func _person(who: String, act: String) -> Node3D:
 		f.build("folk", w[1] if w.size() > 1 else "middle", {"model": w[0], "girl": girl, "stance": w[2] if w.size() > 2 else "", "season": str(opt.get("season", ""))})
 	else:
 		f.build(w[0], w[1], {"season": str(opt.get("season", ""))})
+		if w.size() > 2:
+			f.mood = float(w[2])
+			f.felt = f.mood
 	f.set_process(false)
 	Mannequin.dress(f)
 	seed(7)

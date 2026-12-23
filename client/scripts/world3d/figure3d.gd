@@ -106,10 +106,15 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		if role == "qing":
-			muscles.calm = {"childhood": 0.2, "middle": 0.0, "old": 0.0}.get(stage, 0.5)      # 中年往后眉是平的，再松就成了愁眉
-			muscles.bow = {"childhood": 0.25, "teen": 0.5, "young": 0.8, "middle": 0.25}.get(stage, 0.0)
-			muscles.perk = 0.35 if stage == "old" else 0.0
-			muscles.hoist = 0.2
+			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
+			muscles.bow = {"childhood": 0.12, "middle": 0.12, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
+			muscles.perk = {"childhood": 0.15, "middle": 0.2, "old": 0.35}.get(stage, 0.0)      # 小孩、中年笑开了眉梢也得抬着，不然远看像在哭
+			muscles.hoist = 0.7      # 张嘴大笑时嘴角跟着吊起来，不然远看是在哭
+			muscles.brow_top = 1.9
+			muscles.stare = 1.5
+			muscles.gape = 0.0 if stage == "old" else 1.0
+		elif role == "mei":
+			muscles.purse = true
 		muscles.narrow = 0.45 if stage in ["middle", "old"] else 1.0
 
 
@@ -617,6 +622,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	limb.next_pass = skin.next_pass
 	mats.bare = limb
 	skin_mat = skin
+	eye_mat = mats.iris
 	_dress(m, mats)
 	return mats
 

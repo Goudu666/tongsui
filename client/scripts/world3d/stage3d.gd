@@ -2,12 +2,12 @@ extends CanvasLayer
 ## 实时 3D 的舞台：把一张横版图换成真的 3D 场景，人换成 3D 小人，其余（互动点、名字牌、气泡、HUD、雨雪）还是 2D 画在上头。
 ##
 ## 怎么和 2D 对上：2D 的世界坐标 1 像素 = 1 厘米。3D 里 X = x / 100，Y = (这张图最下一层地面 − y) / 100，人走的那条线是 Z = 0。
-## 镜头是「移轴镜头」：相机抬高 LIFT 米、镜头平着朝 -Z 看，再把取景框往下平移（frustum_offset），
+## 镜头是「移轴镜头」：相机比取景框中心高 LIFT 米、镜头平着朝 -Z 看，再把取景框往下平移（frustum_offset），
 ## 于是 Z = 0 这个面上的东西和 2D 镜头（Camera2D）看到的世界矩形逐像素重合——2D 的点位、名字牌、气泡照旧对得上人；
 ## 同时人眼比街面高，看得见人行道的进深、桌面、地上的影子，前面的东西大、后面的楼小，是真透视。
 ##
 ## 画面：SubViewport 里实时渲染（真阴影、天光、雾、夜里路灯和亮窗），再缩一张四分之一的糊图，
-## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、灯晕、调色、暗角、颗粒。
+## 最后 post3d.gdshader 合成：移轴虚化（只有人站的那一条清楚）、透光、冷暖调色、暗角、颗粒（数在 look3d.gd）。
 ## 兼容渲染器（手机上最稳的那个）没有景深，所以虚化是自己做的；这也是为什么装在 CanvasLayer -1：在世界 2D 层底下。
 ##
 ## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
@@ -19,6 +19,8 @@ const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
+const Look := preload("res://scripts/world3d/look3d.gd")
+const Cine := preload("res://scripts/world3d/cine3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -68,8 +70,8 @@ const SET_TINT := {
 const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
-const DIST := 10.0    ## 相机离人走的那条线多远（米）
-const LIFT := 1.55    ## 相机比取景框中心高多少（米）：看得见地面的进深
+const DIST := 6.5    ## 相机离人走的那条线多远（米）
+const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
@@ -97,9 +99,12 @@ var _seen_gen := 0
 var _last_us := 0               ## 上一帧是什么时候（微秒）：引擎给的 delta 抹平过，量不准
 var _heat_t := 5.0
 
+var cine := Cine.new()           ## 镜头自己的动作：开场、推背景、跟走
+
 var world: Node = null          ## world_view
 var vp: SubViewport             ## 实时 3D
 var soft_vp: SubViewport        ## 四分之一糊图
+var glow_vp: SubViewport        ## 十六分之一：亮处透出来的光（look3d.gd）
 var out: TextureRect            ## 合成到屏幕
 var post: ShaderMaterial
 var root3d: Node3D
@@ -129,6 +134,9 @@ var _ball: MeshInstance3D       ## 两人对踢的那个球
 var _render_scale := 1.0
 var _lamps: Array = []          ## [OmniLight3D, 在不在镜头附近]
 var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
+## 这一刻的光（剧情镜头用）：空着就照钟点来。能写的有 key 主光色、sun 太阳往哪走（Vector3）、rim [往哪照, 颜色, 多亮]、
+## lamp 灯开几成、ratio 光比。写完叫一声 _apply_time()，演完清空再叫一声
+var moment := {}
 var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
 var _borrowed := {}             ## 拍照时借来的钟点和天气：{minute, night, weather}；真的那份记在 _real 里，还的时候放回去
 var _real := {}
@@ -163,7 +171,8 @@ func _build_viewports() -> void:
 	soft_vp.disable_3d = true
 	soft_vp.transparent_bg = false
 	soft_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(soft_vp)
+	glow_vp = Look.glow_view(soft_vp)
+	add_child(glow_vp)
 	# 3D 的那个挂在糊图下面：子视口先画，糊图这一帧就拿得到新画面（不会拖一帧的影）
 	vp = SubViewport.new()
 	vp.own_world_3d = true
@@ -191,6 +200,7 @@ func _build_viewports() -> void:
 	post.shader = POST
 	post.set_shader_parameter("sharp", vp.get_texture())
 	post.set_shader_parameter("soft", soft_vp.get_texture())
+	post.set_shader_parameter("far_glow", glow_vp.get_texture())
 	out.material = post
 	add_child(out)
 
@@ -219,6 +229,7 @@ func _resize() -> void:
 	var size := Vector2i((px * _render_scale).round())
 	vp.size = size
 	soft_vp.size = Vector2i(maxi(4, size.x / 4), maxi(4, size.y / 4))
+	Look.size_glow(glow_vp, size)
 	var bm: ShaderMaterial = (soft_vp.get_child(1) as TextureRect).material
 	bm.set_shader_parameter("src_px", Vector2(1.0 / size.x, 1.0 / size.y))
 	sky.set_shader_parameter("dot_px", size.y / 1080.0 * 5.0)
@@ -438,12 +449,14 @@ func show_scene(sc: Dictionary) -> void:
 		root3d.process_mode = Node.PROCESS_MODE_DISABLED  # 看不见的时候人偶也别每帧摆姿势
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		soft_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		glow_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	visible = true
 	set_process(true)
 	root3d.process_mode = Node.PROCESS_MODE_INHERIT
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	soft_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	glow_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var floors: Array = sc.get("floors", [760])
 	ground_y = float(floors[-1])
 	if id != scene_id or set3d == null:
@@ -479,6 +492,8 @@ func show_scene(sc: Dictionary) -> void:
 	_redress()
 	_apply_time()
 	_apply_season()
+	cine.enter(id)
+	cine.tick(0.0, 0.0)
 	# 当场就把镜头、人摆到位：不然头一帧（头一回还要编译 shader，卡好一会儿）用的是上一张图/原点的镜头，
 	# 满屏灰地、看不见人，出口牌悬在半空
 	if world != null:
@@ -664,6 +679,7 @@ func _apply_time() -> void:
 	var snow := 1.0 if weather == "snow" else 0.0
 	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
 	var pal := palette_at(minute, night, overcast)
+	pal[0] = moment.get("key", pal[0])
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
 	# 每张图一个主色：影子往它那边偏（夜里都是墨，偏得少）
@@ -671,39 +687,34 @@ func _apply_time() -> void:
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
 		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.62, 0.35, night))
-	var lift := 0.17  # 白天的影子别压成黑块，看得清里头的东西
-	if scene_id == "building":
-		lift = 0.30  # 旧家的墙本来就旧、偏灰，再暗就脏了
-	elif scene_id in SLANT_SETS:
-		lift = 0.35
-	elif scene_id in CLASS_SETS:
-		lift = 0.20
-	shade = shade.lightened(lift * (1.0 - night))  # 屋里的墙互相照亮，暗的那块再浅一档
-	# 主光总从画面左上斜着下来：影子要拖得出一大块斜的形状。早晚放低、中午抬高，夜里的月光也走这一路
-	var day_dir := Vector3(lerpf(0.95, 0.62, elev), -lerpf(0.42, 0.80, elev), -0.62).normalized()
-	if scene_id in SLANT_SETS:
-		day_dir = Vector3(0.56, -0.15, -0.62).normalized()  # 屋里：窗光要斜斜地够到后墙，还得照满大半面
-	elif scene_id in CLASS_SETS:
-		day_dir = Vector3(0.60, -0.20, -0.62).normalized()  # 学校：操场上影子拖长一点，教室里照得到课桌和黑板
-	elif scene_id == "market":
-		day_dir = Vector3(0.58, -0.25, -0.62).normalized()  # 早市：一溜棚子，太阳低一点才照得到摊上
+	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)))
+	var day_dir := Look.sun_dir(scene_id, minute, scene_id in SLANT_SETS, scene_id in CLASS_SETS)
+	if set3d != null and "sun_to" in set3d and not set3d.sun_to.is_empty():
+		var by_day: Vector3 = set3d.sun_to.get("day", day_dir)
+		day_dir = by_day.normalized().slerp((set3d.sun_to.get("dusk", day_dir) as Vector3).normalized(), Look.dusk(minute))
+	day_dir = moment.get("sun", day_dir)
 	var moon_dir := Vector3(0.62, -0.80, -0.50).normalized()
-	var dir := day_dir.lerp(moon_dir, night).normalized()
+	var dir := day_dir.slerp(moon_dir, night).normalized()
 	sun.look_at_from_position(Vector3.ZERO, dir, Vector3.UP)
 	# 太阳光 = 主光色 - 影色：叠上环境光正好是主光色（颜色是 sRGB 原值，GL Compatibility 直接相加）
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
 	# 灯和太阳是加起来的：灯先亮的那一阵太阳收三成多，不然窗光照到的墙冲成柠檬黄
 	var early := _early(minute) * (1.0 - night)
-	sun.light_energy = 1.0 - (0.5 if minute < 720.0 else 0.36) * early  # 早上的主光更亮，多让一点
+	sun.light_energy = 1.0 - (0.5 if minute < 720.0 else 0.22) * early  # 早上的主光更亮，多让一点
 	if scene_id in SLANT_SETS:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
-	# 夜里、屋里给人单独补一盏（角色专用光）：脸得是画面里最亮的那一块，不能比身后的墙还暗。只照 FIG_LAYER，场景不跟着变
-	fill.visible = night > 0.05
-	fill.light_color = Color(1.0, 0.86, 0.74)
-	fill.light_energy = 0.42 * night
-	rim.visible = false
+	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人（FIG_LAYER）。夜里脸得是画面里最亮的那一块，不能比身后的墙还暗
+	var behind := clampf(dir.z * 1.4, 0.0, 1.0) * (1.0 - night)
+	fill.visible = behind + night > 0.01
+	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
+	fill.light_energy = 0.42 * behind + 0.42 * night
+	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast))
+	rim.visible = true
+	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
+	rim.light_color = edge[1]
+	rim.light_energy = edge[2]
 	sky.set_shader_parameter("zenith", pal[2])
 	sky.set_shader_parameter("mid", pal[3])
 	sky.set_shader_parameter("horizon", pal[4])
@@ -722,13 +733,16 @@ func _apply_time() -> void:
 	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
+	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
+		var clear := (1.0 - overcast) * (1.0 - night)
+		set3d.set_beams(sun.light_color, clear * lerpf(1.0, 0.45, elev), clear * smoothstep(930.0, 1080.0, minute), _lamp_on)
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
 	if post != null:
-		post.set_shader_parameter("halo", (0.0 if scene_id in SLANT_SETS else 0.3) * night)
+		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS)
 
 
 func _process(delta: float) -> void:
@@ -740,6 +754,8 @@ func _process(delta: float) -> void:
 	_feel_heat(delta)
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
+	var who = world.me() if world.has_method("me") else null
+	cine.tick(delta, who.heading() if who != null else 0.0)
 	_sync_camera()
 	_sync_actors(delta)
 	_sync_folks()
@@ -753,7 +769,7 @@ func _apply_lamps() -> void:
 		if not is_instance_valid(l[0]):
 			continue
 		var light: Light3D = l[0]
-		var on := _lamp_on * float(l[1])  # 白天不点：屋里靠窗光，灯一开就分不出亮暗
+		var on: float = _lamp_on * float(l[1]) * (set3d.lamp_share(light.position) if set3d != null and set3d.has_method("lamp_share") else 1.0)  # 白天不点：屋里靠窗光，灯一开就分不出亮暗
 		light.visible = on > 0.02
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
@@ -775,10 +791,14 @@ func _sync_camera() -> void:
 	var h := view.y / 100.0
 	var cx := center.x / 100.0
 	var cy := (ground_y - center.y) / 100.0
-	cam.position = Vector3(cx, cy + LIFT, DIST)
+	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
+	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0))
+	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0))
+	var side: float = cine.side + float(own.get("side", 0.0))
+	cam.position = Vector3(cx + side, cy + lift, dist)
 	cam.rotation = Vector3.ZERO
-	cam.size = h * NEAR / DIST
-	cam.frustum_offset = Vector2(0.0, -LIFT * NEAR / DIST)
+	cam.size = h * NEAR / dist
+	cam.frustum_offset = Vector2(-side, -lift) * NEAR / dist
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
 	var me = world.me() if world.has_method("me") else null
 	var feet_y: float = me.position.y if me != null else ground_y
@@ -854,6 +874,8 @@ func _sync_actors(delta: float) -> void:
 			f.emote_t = minf(f.emote_t, float(pose.get("t", 1.0)))
 		f.asleep = a.asleep
 		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
+		f.mood = a.heart()
+		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
 		var look_p := 0.0
 		if not f.walking and lp == "" and not a.asleep and a.visible:
@@ -879,6 +901,7 @@ func _sync_actors(delta: float) -> void:
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
+		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
 
@@ -886,6 +909,8 @@ func _sync_actors(delta: float) -> void:
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
 ## 只在自己这台上演着看，不走服务器
 const Duo := preload("res://scripts/world3d/duo3d.gd")
+const Regard := preload("res://scripts/world3d/regard3d.gd")
+var _faces := Regard.new()      ## 两个人的脸怎么互相接
 var _duet_name := ""
 var _duet_t := 0.0
 var _duet_wait := 3.5

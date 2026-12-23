@@ -13,6 +13,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
 const LifeReplay := preload("res://scripts/ui/life_replay.gd")
 const LifeSummary := preload("res://scripts/ui/life_summary.gd")
+const SecretCard := preload("res://scripts/ui/secret_card.gd")
 
 var m: Node  ## main.gd
 var _scroll_saving := false  ## 长卷 / 一生那张纸正在存图，再点不重来
@@ -166,6 +167,8 @@ func show_ending_page() -> void:
 	var save: Button = m._quiet(tools, "存成一张图", func(): save_picture(paper, "一生", "ending"))
 	save.size_flags_horizontal = Control.SIZE_SHRINK_END
 	save.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# 两个人各瞒过什么：不印在能存成图的那张纸上，只在这一页看
+	SecretCard.add(m.body, m.life, m.names, m.my_role)
 	# 纸底下：左边是再来一世（街坊记住的事、头一回走到、差一点、两个圆），右边是各自留给河畔里的老物件。
 	# 共同回忆已经串在纸上了（ui/life_summary.gd 的页脚），这里不再列一遍
 	var cols: Array = m._columns(m.body, 1.0, 1.1)

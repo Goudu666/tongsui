@@ -103545,7 +103545,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b726acb2de56",
+ "version": "61dbad1250a1",
  "drama": {
   "recall": {
    "letter": {
@@ -144751,5 +144751,6 @@ var CONTENT: Content = {
     "far_down": "生在{place}，家底散了，老了只剩{now}。"
    }
   }
- }
+ },
+ "secrets": []
 };

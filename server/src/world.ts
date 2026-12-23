@@ -356,7 +356,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var role = ROLES[j];
     if (!persons[role].alive) continue;
     var flags = persons[role].flags;
-    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive };
+    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive, ta: persons[lifeOther(role)].flags };
     var myKid = kidAgeFor(s, role);
     if (myKid !== null) ctx.kidAge = myKid;
     // solo 按人算：对门遇到过的事，你也可能遇到（但同一天两人不会是同一件）
@@ -365,11 +365,15 @@ function worldStartDay(s: LifeState, c: Content) {
     // 各自的事要对得上人在哪儿：住在外地的人碰不上老楼楼道里的事，命运也不往隔着一趟车的那一片给他排事（outside.ts → outsideLocal）。
     // 两个人的事（mirror）不管：「留下的那个领着回来的那个沿河走」这种，本来就是一个人从外地回来
     var far = outsideFar(s, c, role);
-    var solos = c.events.filter(function (e) { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); });
+    var mayMeet = function (e: LifeEvent): boolean { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); };
+    var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
     if (solos.length > 0 && lifeRand(s) < 0.7) {
       var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
       fate[role] = pick.id;
     }
+    // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来
+    var step = arcToday(s, c, role, mayMeet);
+    if (step) { if (!fate.arc) fate.arc = {}; fate.arc[role] = step; }
   }
 
   // 主线今天在另一片上（在外地念书的人，过年那天的楼里、临走那天的楼下）：这一天就在那一片醒来——放假回来了、要走的那天还在家。
@@ -1818,6 +1822,15 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
       out.started = w.event;
       return true;
     }
+  }
+  // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
+  for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {
+    var arole = roles[ar];
+    var aid = w.fate.arc[arole];
+    if (!aid || w.done.indexOf(aid) >= 0 || !arcStill(s, c, arole, aid) || !worldIdle(w.actors[arole])) continue;
+    w.event = { eventId: aid, kind: "solo", roles: [arole], choices: {}, shadow: [] };
+    out.started = w.event;
+    return true;
   }
   return false;
 }

@@ -152,6 +152,7 @@
 | `T-CNT-06` | `promises`（拉钩约定）文本池编写与文风校验 | `[CLAUDE]` | `content/promises.yaml`（新）或 `content/duet.yaml` | `T-GP-02` | `DONE` | `content/promises.yaml` 十二个钩，随 `T-GP-02` 一起合入；`npm run content` 查字数和称呼 |
 | `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `DONE` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；前四批随 #179 合入；拆迁后成对门、百货大楼、动物园、老街、河口饭店、公交车、游戏厅、成了一家以后、按出身来的心愿随 #183 |
 | `T-CNT-08` | 年代错位排查：写死的钱数、物件、说法按五个出生年代对一遍，写成检查 | `[CLAUDE]` | `content/period.yaml`, `tools/period.mjs`, `server/test/period.test.mjs`, `content/events/**`, `client/scripts/world3d/{set3d,store3d,funfair3d,fair3d,lane3d,arcade3d,bus3d}.gd`（只动价目牌） | 无 | `DONE` | 只改字，不动数值，见 [`MONEY.md`](../MONEY.md) 第四节。没做：2D 底图是照小时候烘的，牌子上还是那时候的价 |
+| `T-CNT-09` | 重写主线里最重的几场戏（相遇、埋盒子、纸条、送别、成家、挖盒子、长椅），加上先走的那个人的最后一个傍晚和第一个早上；弹卡之前、选完以后一句一句演 | `[CLAUDE]` | `content/{drama,story}.yaml`, `content/events/last.yaml`, `server/src/{drama,last}.ts`, `client/scripts/ui/{drama_ui,cutin,event_cards,after_me}.gd`, `client/scripts/main.gd`, `tools/drama.mjs`, `tools/shots/drama*` | 无 | `DONE` | 写法在 `docs/DRAMA.md`。旧事件 id、选项 id 都没换，协议、存档、数值没动 |
 
 ---
 

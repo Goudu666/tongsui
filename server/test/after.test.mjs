@@ -82,6 +82,7 @@ for (const e of C.events) {
   const c = (cover[e.stage] ??= { have: 0, need: 0, missing: [] });
   for (const o of e.options) {
     if (checked.has(`${e.id}.${o.id}`)) continue;
+    if (e.fixed && C.drama.list[e.id]?.after?.length) continue; // 选完的话写在重场戏里（content/drama.yaml），drama.test 钉着
     c.need++;
     if (o.after) { c.have++; assert.ok([...o.after].length <= 30, `${e.id}.${o.id}: 下文超过 30 个字`); assert.notEqual(o.after, o.text); }
     else c.missing.push(`${e.id}.${o.id}`);

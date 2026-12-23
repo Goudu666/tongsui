@@ -31,7 +31,7 @@ STAGES = ("child", "teen", "young", "middle", "old")
 SINGLES = ("title", "roll", "ending")
 STEMS = ("drums", "base", "qing", "mei", "he", "night")
 QUALITY = dict(drums=2.0, base=2.0, qing=1.0, mei=1.0, he=0.0, night=0.0, mix=3.0, short=2.0)
-LOUD = dict(title=-23.0, roll=-22.0)   # 其余的 −20：和老的那套一个响度，换来换去不用重调音量
+LOUD = dict(title=-23.0, roll=-24.0)   # 其余的 −20：和老的那套一个响度，换来换去不用重调音量。roll 压低，rich 砸下来才有落差
 SHORT_LOUD = -18.0
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")

@@ -670,7 +670,7 @@ func _toast_place(drop: float) -> void:
 func _toast_fit() -> void:
 	_toast_at = "top" if modal.visible else ("corner" if hud.visible and not screen.visible else "mid")
 	var over := _toast_at == "top"
-	var most := 860.0
+	var most := 1320.0 if over else 860.0  # 卡上头只有窄窄一条地方：宁可长，不折成两行压着卡
 	if _toast_at == "corner":
 		most = clampf(ui.size.x + action_btn.offset_left - FILL_SIZE.x - SLOT_SIZE.x - DOCK_GAP * 3.0 - banner.offset_left - 64.0, 420.0, 860.0)
 	var text := toast_label.text

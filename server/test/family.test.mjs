@@ -412,3 +412,26 @@ function pass(s) {
   }
   console.log(`✓ 成了家才问要不要孩子：wed 跟着 p_married / married_other 当场打上，只打一回 / 没成家虎头鞋不来、三十三岁起走告示 / ${gives.length} 件给孩子的事都写清了是哪一种人`);
 }
+
+// ---------- 家里看得见的人（WORLD 的 actors[role].mate，客户端 world/kin.gd 摆） ----------
+{
+  const s = G("lifeCreate")(41, C);
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  const p = s.persons.qing, view = () => J(G("mateView")(s, "qing") ?? null);
+  assert.equal(view(), null, "没成家的不发");
+  p.flags.push("married_other");
+  assert.deepEqual(view(), { mood: "warm" }, "和别人成了家，家里多一个人");
+  s.world = { shift: { qing: "push" } };
+  assert.equal(view().day, "push", "今天加了班，TA 看得出来");
+  p.flags.push("rx_fh_cold");
+  assert.equal(view().mood, "cold", "冷下来了");
+  for (const f of ["rx_fh_split", "rx_fh_apart", "p_married"]) {
+    const keep = p.flags.slice();
+    p.flags.push(f);
+    assert.equal(view(), null, `${f}：不在一个屋里了`);
+    p.flags = keep;
+  }
+  p.alive = false;
+  assert.equal(view(), null);
+  console.log("✓ 家里看得见的人：和别人成了家才有 / 加班看得出来 / 冷下来看得出来 / 离了、分开住、和对门成了家都没有");
+}

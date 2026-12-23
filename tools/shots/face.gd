@@ -464,6 +464,7 @@ func _fake_album(on := "shots") -> void:
 func _many() -> void:
 	var ev: Dictionary = main.events_by_id.get("m_job", {})
 	var locks := {}
+	var hooks := {}  # 走了会破掉拉过的钩
 	var lines := []
 	var k := 0
 	for o in ev.get("options", []):
@@ -474,9 +475,15 @@ func _many() -> void:
 			if have - 2 < need:
 				locks[o.id] = "心智 %d 分，线是 %d 分" % [have - 2, need]
 			k += 1
+		if hooks.is_empty() and o.has("min") and not locks.has(o.id):
+			hooks[o.id] = "住得近一点"
 	var g := {"id": "m_job", "title": ev.get("title", ""), "turns": 0, "lines": lines}
 	main.last_world.goals = {"qing": g, "mei": g}
-	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_job", "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}}, "locks": {"qing": locks, "mei": {}}})
+	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": "m_job", "kind": "milestone", "choices": {}, "swing": {"qing": -0.2, "mei": 0.1}}, "locks": {"qing": locks, "mei": {}}, "hooks": {"qing": hooks, "mei": {}}})
 	await _wait(1.0)
 	await _snap("gate_many")
+	main._toast("纸带上的事先放一放：对面楼的灯亮到半夜，你俩隔着窗户比了个手势，谁也没看懂谁的。")
+	main.toast.visible = true
+	await _wait(0.5)
+	await _snap("gate_many_toast")
 	main._close_modal()

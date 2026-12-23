@@ -19,6 +19,7 @@ const Weather := preload("res://scripts/world/weather.gd")
 const Folks := preload("res://scripts/world/folks.gd")
 const Atmos := preload("res://scripts/world/atmos.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const Kin := preload("res://scripts/world/kin.gd")
 const HomeLife := preload("res://scripts/world/home_life.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const SPOT_RADIUS := 100.0  ## 比服务器的 110 小一点，避免边缘抖动
@@ -40,6 +41,7 @@ var map: Dictionary = {}
 var actions: Dictionary = {}
 var my_role := "qing"
 var age := 3                 ## 现在几岁（main 喂）：一个点位上挂着几件事，按年纪取第一件合适的
+var family: Dictionary = {}  ## role -> { mate, kid }（WORLD 的 actors）：家里看得见的人
 var kid_age := -1  ## 我孩子几岁（WORLD actors[我].kid.age）；没孩子 -1。带孩子的事 requires.kidAge 看它
 var goal_keys: Array = []    ## 纸带上正盯着的那条线看哪几项（main 喂）：能长这几项的点位，标签上写「长魅力」、用自己的颜色
 var _route: Array = []     ## 今天该去的地方下一步走哪几个出口（route_exits 的结果，按 _route_key 记着，不每帧重算）
@@ -196,6 +198,7 @@ func _enter_scene(sc: Dictionary) -> void:
 		weather.set_scene(str(sc.id))
 	if street != null:
 		street.show_scene(sc, three)
+		_sync_kin()
 	if atmos != null:
 		atmos.set_scene(sc)
 	if home != null:
@@ -617,6 +620,10 @@ func apply_world(view: Dictionary) -> void:
 				buf.push(t, server_pos)
 	if street != null:
 		street.set_busy(busy)
+	for r in ["qing", "mei"]:
+		var row: Variant = view.actors.get(r)
+		family[r] = {"mate": row.get("mate"), "kid": row.get("kid")} if row is Dictionary else {}
+	_sync_kin()
 	var needs: Variant = view.get("needs")
 	if needs is Dictionary:
 		for r in actors:
@@ -785,6 +792,12 @@ func place_name(pos: Vector2, role: String) -> String:
 
 
 ## 跟前的出口（门、楼梯、街口）。没有返回 {}
+## 家里人（爱人、孩子）该在眼前这张图上的摆出来
+func _sync_kin() -> void:
+	if street != null:
+		street.set_kin(Kin.rows(family, beds, map, str(scene.get("id", "")), street.SLOT_IDS[street._slot_of(minute)], _season, street.stage == "old"))
+
+
 func nearest_exit() -> Dictionary:
 	var a := me()
 	if a == null or not a.visible or a.action_label != "" or a.asleep or _exiting > 0.0:

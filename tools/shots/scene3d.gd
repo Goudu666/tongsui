@@ -210,6 +210,11 @@ func _run() -> void:
 			var items: Array = s.get("items", [])
 			w.home.set_look({"qing": int(wl[0]), "mei": int(wl[1])}, str(s.get("decade", "")), w.scene_look())
 			w.home.set_items({"qing": items, "mei": items})
+		if s.has("family"):  # 家里人：{"qing": {"mate": {"mood": "warm"}, "kid": {"name": "小宝", "age": 9}}}，beds 说各人回哪张床
+			w.family = s.family
+			w.beds = s.get("beds", {})
+			w.set_minute(float(s.get("minute", 600)))
+			w._sync_kin()
 		main._preview_minute = float(s.get("minute", 600))
 		var a_me := str(s.get("me", ""))
 		var a_ot := str(s.get("other", ""))

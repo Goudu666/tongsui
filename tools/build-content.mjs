@@ -10,6 +10,7 @@
 //   client/data/street.json          街景（street.yaml：街坊、车，随年代更替；只给客户端，不进结算也不进内容版本）
 //   client/data/folks.json           横版每张图上的街坊（maps/*.yaml 的 npcs：在哪、哪个年纪在、几段在、搭腔说什么；
 //                                    只给客户端，长相和营生动作在 tools/art/folks.py，不进结算也不进内容版本）
+//   client/data/kin.json             家里人（爱人、孩子）走近了说的话（kin.yaml），同上只给客户端
 // 同时做基础校验，写剧情时出错能第一时间看到。
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -1998,7 +1999,20 @@ writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street
     }
     if (list.length) folks[sc.id] = list;
   }
+  // 家里人（爱人、孩子）说的话：哪几档固定，client/scripts/world/kin.gd 按档取
+  const KIN = { mate: ["morning", "evening", "night", "push", "half", "cold", "old"], kid: ["small", "child", "teen", "grown"] };
+  const kin = load("kin.yaml") ?? {};
+  for (const who of Object.keys(kin)) if (!KIN[who]) errors.push(`kin.yaml: 不认识的 "${who}"（${Object.keys(KIN).join(" / ")}）`);
+  for (const [who, keys] of Object.entries(KIN)) {
+    for (const k of Object.keys(kin[who] ?? {})) if (!keys.includes(k)) errors.push(`kin.yaml.${who}: 不认识的 "${k}"（${keys.join(" / ")}）`);
+    for (const k of keys) {
+      const list = kin[who]?.[k];
+      if (!Array.isArray(list) || !list.length) { errors.push(`kin.yaml.${who}.${k}: 至少写一句`); continue; }
+      for (const line of list) if (typeof line !== "string" || [...line].length > 16) errors.push(`kin.yaml.${who}.${k}: 一句 16 字以内："${line}"`);
+    }
+  }
   if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+  writeFileSync(join(root, "client", "data", "kin.json"), JSON.stringify(kin, null, 1) + "\n");
   writeFileSync(join(root, "client", "data", "folks.json"), JSON.stringify(folks, null, 1) + "\n");
 }
 const by = (k) => events.filter((e) => e.stage === k).length;

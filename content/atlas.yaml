@@ -152,6 +152,14 @@ riddles:
   l_bd_tongzi: 生在筒子楼，平平常常。
   l_bd_compound: 生在单位大院，平平常常。
   l_bd_villa: 生在小洋楼，平平常常。
+  l_mate_song: 跟画花样的那一位，过到了老。
+  l_mate_ji: 跟开八路车的那一位，过到了老。
+  l_mate_shao: 跟记星星的那一位，过到了老。
+  l_wt_yard: 生在大杂院，头一回没急着还。
+  l_wt_tongzi: 生在筒子楼，大白天睡了一觉。
+  l_wt_building: 生在老楼，头一回先说「去吧」。
+  l_wt_compound: 生在单位大院，有一栏没填。
+  l_wt_villa: 生在小洋楼，生日就剩两碗面。
   l_stayer: 一辈子没离开过天津。
   l_ordinary: 过了普通的一生。
 

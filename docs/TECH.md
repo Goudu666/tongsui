@@ -341,6 +341,7 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
   #   alone: true（只在对方已经离开以后，仅 solo）/ false（只在两人都在世时）、
   #   either: { flags, notFlags }（两个人里至少一个人自己满足，不看并集；mirror 按家境分开用，见 server/src/outside.ts）
   #   ta: { flags, notFlags }（仅 solo：看对方的标记，见 docs/WANTS.md 第二节）、
+  #   near: true（仅 solo：两个人这会儿都住在河畔里，抬脚碰得上才来）、
   #   local: true / false（solo：这个人这会儿住在河畔里 / 住在外地才发生，在外地念书、上班、当兵的碰不上楼道里的事。
   #     带 where 的 solo 不用写：那张图和人得在同一片，早上排事时就筛掉了。mirror 不看这一条，见 server/src/outside.ts 的 outsideLocal）
   # arc: yard.2         # 仅 solo：一辈子的线的第几步，不进随机池，够条件的傍晚一定来（docs/WANTS.md 第一节）

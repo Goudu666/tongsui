@@ -34,7 +34,7 @@ def furry(X, close, tall=.007, seed=3, part=(0, 1)):
     return X + N * (tall * w * e)[..., None] - np.array([0, .35, 0]) * (tall * w * e)[..., None]
 
 
-def plush(line, r, n=130, m=26, seed=4):
+def plush(line, r, n=110, m=20, seed=4):
     """蓬松的毛围脖：一条粗管子，面上是细细的毛尖，两头收圆。"""
     q = np.random.default_rng(seed)
     line = np.asarray(line, float)
@@ -366,7 +366,7 @@ def girl_young_rich_winter(body):
         p = p + o * (.012 + .012 * f)[:, None] * k + np.array([0, 1.0, 0]) * ((-.012 + .020 * f) * k)[:, None]
         out.append(piece("collar_fur", plush(gaussian_filter1d(p, 2, axis=0, mode="nearest"), .033 * k), True, "extra", (1, 1)))
         return out + beret(s)
-    return W._suit(body, True, dict(kind="skirt", stuff="crepe", rise=.105, hem=1.06, flare=.30, pleats=22, deep=.023, keep=.20, shoes="boot"),
+    return W._suit(body, True, dict(kind="skirt", stuff="crepe", rise=.105, hem=1.06, flare=.30, pleats=22, deep=.023, keep=.16, shoes="boot"),
                    dict(hem=.06, dip=.020, roll=.050, show=.25, ease=lerp([0, .3, .6, .95, 1], [.005, .006, .007, .010, .008])),
                    dict(stuff="wool", hem=-.175, open=.3, shut=1, meet=True, nip=.50, hold=.60, slack=1.0, gravity=.6, cap=.18, lip=True, limp=LONG, broad=lerp([0, .62, 1], [1, 1.0, 1.08]), relief=W.peacoat_relief(.066, .04), arm=lambda s, r, W_, H: seam(s - W_ * .02) + seam(s - W_ * .30),
                         ease=lerp([0, .10, .22, .36, .46, .51, .60, .80, 1], [.005, .007, .010, .010, .005, .002, .014, .058, .100]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.0005, .002, .006, .009, .010, .011])),

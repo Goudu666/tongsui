@@ -294,7 +294,7 @@ def girl_young_winter(body):
         out += hood(s, C) + W.scarf(s, C)
         return out + [piece("hairpin_%d" % i, q, True, "stripe", (1, 1), flat=True) for i, q in enumerate(W.hairpins(s, [(47, 30, 72, 14), (50, 13, 69, 31)]))]
     return W._suit(body, True,
-                   dict(kind="skirt", stuff="crepe", rise=.105, hem=1.14, flare=.25, pleats=22, deep=.021, keep=.20, shoes="boot"),
+                   dict(kind="skirt", stuff="crepe", rise=.105, hem=1.14, flare=.25, pleats=22, deep=.021, keep=.16, shoes="boot"),
                    dict(hem=.06, dip=.020, roll=.050, show=.25, ease=lerp([0, .3, .6, .95, 1], [.005, .006, .007, .010, .008])),
                    dict(stuff="wool", hem=-.130, open=.3, shut=1, nip=W.WAIST - .06, hold=.35, slack=1.0, gravity=.6, cap=.18, lip=True, broad=lerp([0, .62, 1], [1, 1.0, 1.04]), relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .27) + seam(s - W_ * .73) + seam(r - .118 - .012 * np.cos(s / W_ * 2 * np.pi)) + stitch(r - .124 - .012 * np.cos(s / W_ * 2 * np.pi), s) + stitch(H - r - .014, s) + stitch(np.minimum(s, W_ - s) - .010, r),
                         limp=lerp([0, .15, .42, .56, .75, 1], [1, 1.0, 1.03, 1.03, 1.01, 1.0]), arm=lambda s, r, W_, H: seam(s - W_ * .02) + seam(s - W_ * .30),

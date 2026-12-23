@@ -73,6 +73,19 @@ func _initialize() -> void:
 	st.set_means({"qing": "poor", "mei": ""})
 	_need(not st.figures.has("mei"), "家境变了，身上还是原来那身")
 	st.free()
+
+	# main 怎么喂：WORLD 没来先照投的胎，一季里花钱不换，标记变了、换季了再算
+	var main: Node = load("res://scripts/main.gd").new()
+	main.content = {"birth": birth}
+	main.life = {"turn": 120, "persons": {"qing": {"flags": ["tier4"]}, "mei": {"flags": ["tier0"]}}}
+	_need(main._means() == {"qing": "rich", "mei": "poor"}, "WORLD 没来，该照投的胎穿：%s" % main._means())
+	main.last_world = {"money": {"qing": 300.0, "mei": 250.0}}
+	_need(main._means() == {"qing": "rich", "mei": ""}, "知道钱以后没重算：%s" % main._means())
+	main.last_world = {"money": {"qing": 20.0, "mei": 20.0}}
+	_need(main._means() == {"qing": "rich", "mei": ""}, "花着花着当街换衣服了：%s" % main._means())
+	main.life.persons.mei.flags = ["tier0", "wear_rich"]
+	_need(main._means() == {"qing": "", "mei": "rich"}, "收到衣服没换上：%s" % main._means())
+	main.free()
 	if bad == 0:
 		print("✓ 家境穿在身上：该穿哪身算得对，挑得到，换得下来")
 	quit(1 if bad else 0)

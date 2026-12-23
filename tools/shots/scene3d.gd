@@ -112,6 +112,7 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 		if c.has("emote"):
 			if on:
 				a._emote = str(c.emote)
+				a.emote_n += int(just)
 			elif t >= at + secs and t - 1.0 / film < at + secs:
 				a._emote = ""
 		if c.has("face") and just:
@@ -131,8 +132,12 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 			if c.arc == "quiet":
 				st._faces._wait = 1e6
 				st._duet_wait = 1e6
+				for o: Node2D in w.actors.values():
+					o._emote = ""                # 一进图会互相招手，收了
 			else:
 				st._faces.ask(str(c.arc), str(c.who))
+		if c.has("mood") and just:           # 这会儿心情（0 到 100），身子和脸都照它
+			a.needs["mood"] = float(c.mood)
 		if c.has("fid") and just:            # 站着的小动作（fidgets3d.gd）
 			var f: Node3D = st.figures[c.who]
 			f._actor().deck.only(str(c.fid), f._since * f._actor().pace)

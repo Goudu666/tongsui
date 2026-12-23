@@ -72,7 +72,7 @@ func on_event_started(data: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
 	if pe.kind == "milestone":
-		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))))
+		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))))
 		return
 	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
 	if TandemUI.handles(pe, ev):
@@ -147,7 +147,7 @@ static func milestone_options(ev: Dictionary, locks: Dictionary) -> Array:
 ## 人生关口：够不着的路是灰的，写着差多少；够得着的路上写着对门走不走得了。
 ## 这是整个游戏里最重的一次选择：分数是平时一天天攒的，路是自己挑的，可以为了对门走低的那条。
 ## costs：每条路要掏多少钱（服务器 lifeMilestoneCosts，旧服务器没有）。走得了的路上写一行「要花 …」
-func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}, costs: Dictionary = {}) -> void:
+func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}, costs: Dictionary = {}, hooks: Dictionary = {}) -> void:
 	m._flush_era()  # 同一天来的年代大事先弹，盖在关口上面：先知道线为什么挪了，再选路
 	var both: bool = pe.roles.has(m._other())
 	var opts: Array = milestone_options(ev, _dict(locks.get(m.my_role)))
@@ -183,6 +183,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	var my_pulls: Dictionary = _dict(pulls.get(m.my_role))
 	var their_pulls: Dictionary = _dict(pulls.get(m._other()))
 	var my_costs: Dictionary = _dict(costs.get(m.my_role))
+	var my_hooks: Dictionary = _dict(hooks.get(m.my_role))
 	var their_name := str(m.names.get(m._other(), "TA"))
 	# 拉一把（server/src/pull.ts）：差几分的路，对门有富余就拉得过去，要两个人都走这条
 	if not my_pulls.is_empty() or not their_pulls.is_empty():
@@ -213,7 +214,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 			b = m._option(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
 			b.disabled = true
 		else:
-			var note := cost_line(float(my_costs.get(oid, 0.0)))
+			var note := cost_line(float(my_costs.get(oid, 0.0))) + hook_line(str(my_hooks.get(oid, "")))
 			if their_pulls.has(oid):
 				note += "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
 			elif both and gated:
@@ -237,6 +238,11 @@ func _paid_row(box: Container, res: Dictionary, role: String, late: Array) -> vo
 ## 路票上要花的钱那一行（走得了的路才写；锁着的路锁上那句自己带数）。不花钱是空的
 static func cost_line(cost: float) -> String:
 	return "\n要花 %s" % Money.text(cost) if cost >= 0.5 else ""
+
+
+## 走这条路会破掉一个拉过的钩（服务器 promiseWarns）：提一句，不拦
+static func hook_line(title: String) -> String:
+	return "\n破了拉过的钩：%s" % title if title != "" else ""
 
 
 ## 揭晓卡上自己那条路底下：这一关掏了多少、掏完还剩多少。没花钱是空的；by_year 成年以后按年写（Money.grown）

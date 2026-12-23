@@ -154,6 +154,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         locks: lifeMilestoneLocks(life, CONTENT),
         pulls: lifeMilestonePulls(life, CONTENT),
         costs: lifeMilestoneCosts(life, CONTENT),
+        hooks: promiseWarns(life, CONTENT),
         tandem: tandemView(CONTENT, w.event),
       };
     }

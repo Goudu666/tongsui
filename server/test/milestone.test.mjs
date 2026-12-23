@@ -379,6 +379,17 @@ function sleep(s, r) {
     assert.deepEqual([res.qing.score, res.qing.scored], [0, false], "分数照旧是数字（旧安装包拿它当数字用），画不画看 scored");
     assert.deepEqual([res.mei.score, res.mei.scored, res.mei.unit], [90, true, "分"]);
   }
+  // 成家那一关：亲近是能不能走到一起的线，不是卷子。走了不看线的路（和别人成家、一个人过），揭晓不拿亲近数分
+  {
+    const s = lifeAt(5, 28, C, 9);
+    s.bond.close = 60;
+    s.world.event = { eventId: "m_wed", kind: "milestone", roles: ["qing", "mei"], choices: {}, shadow: [] };
+    assert.equal(G("worldChoose")(s, C, "qing", "other", false).error, null);
+    assert.equal(G("worldChoose")(s, C, "mei", "us", false).error, null);
+    const res = s.log.filter((e) => e.kind === "milestone").at(-1).results;
+    assert.equal(res.qing.scored, false, "和别人成家：不数分");
+    assert.deepEqual([res.mei.scored, res.mei.score], [true, 60], "跟对门过：照旧数到线");
+  }
   console.log("✓ 关口接得上日子：小干部还是同班 / 小组只给进了的人、只在放学后、毕业就散 / 位子多五成工钱 / 搭伙看亲近、对门空了就没有 / 走过的路折成寿数 / 三岁起眼前就有一道关、纸带带一位小数 / 头一个早上不弹随机的事 / 不看分的路不记 0 分");
 }
 

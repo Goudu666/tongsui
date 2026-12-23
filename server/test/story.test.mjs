@@ -420,7 +420,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 「借来的泳裤」（l_took_sea）、「看过一上午摊」（l_took_market）：小时候叫对门家带去过一回，一辈子只有千分之几的人（content/endings.yaml 里也写着）。
   // 12-24 多了双人戏和重场戏，随机数往后一挪，前一张落到 0。照上面的办法按链条钉着：标记有人发得出，被带去的那一个一生小结就是它
   for (const [id, flag] of [["l_took_sea", "p_took_sea"], ["l_took_market", "p_took_market"]]) {
-    assert.ok(C.events.some((e) => (e.resonance?.flags ?? []).includes(flag) || Object.values(e.resonance ?? {}).some((r) => (r?.flags ?? []).includes(flag)) || e.options.some((o) => (o.effects?.flags ?? []).includes(flag))), `${flag} 有事发得出`);
+    assert.ok(C.events.some((e) => (e.catches ?? []).some((x) => (x.flags ?? []).includes(flag))), `${flag} 有一件「搭上了」发得出（content/duet.yaml）`);
     const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `带着 ${flag} 的人，一生小结是它`);
     sampledRare.add(id);

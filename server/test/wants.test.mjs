@@ -110,7 +110,34 @@ const choose = (s, c, role, id) => {
   console.log("✓ 瞒着的事：TA 只收到一句，知道了或者走完了才摊开");
 }
 
-// ---------- 4. 仓库里登记的那几件都对得上 ----------
+// ---------- 4. 房间里发出去的：两边各收各的 ----------
+if (C.secrets.length) {
+  const x = C.secrets[0], id = x.events[0];
+  const s = lifeAt(C, 23);
+  const e = { ...J(G("lifeEntry")(s, "solo", "")), events: { qing: id, mei: null }, choices: { qing: x.options[0], mei: null } };
+  s.log.push(e);
+  const sent = [];
+  const dispatcher = { broadcastMessage: (op, data, to) => sent.push([JSON.parse(data).entries, to?.map((p) => p.sessionId)]) };
+  G("broadcastLog")(dispatcher, { record: { life: s }, presences: { qing: { sessionId: "q" }, mei: { sessionId: "m" } } }, [e]);
+  assert.deepEqual(sent.map(([es, to]) => [to[0], es[0].kind]), [["q", "solo"], ["m", "hush"]], "自己收到原样的，TA 收到一句");
+  const snap = J(G("secretMask")(s, C, "mei", s.log[s.log.length - 1]));
+  assert.equal(snap.kind, "hush", "重连拿到的长卷里也遮着");
+  console.log("✓ 房间：同一条日志，两边各收各的");
+}
+
+// ---------- 5. requires.near：两个人都住在河畔里才来 ----------
+{
+  const c = withEvents([solo("t_near", { arc: "t.5", stage: "young", requires: { minAge: 20, maxAge: 24, near: true }, options: [opt("x"), opt("y")] })]);
+  const s = lifeAt(c, 20);
+  assert.ok(s.world.fate.arc?.qing, "都在家就来");
+  s.persons.mei.flags.push("uni_away");
+  G("worldStartDay")(s, c);
+  if (G("outsideFar")(s, c, "mei")) assert.equal(s.world.fate.arc, undefined, "TA 在外地念书，抬脚碰不上，先不来");
+  else assert.fail("在外地念书的人该算在外地");
+  console.log("✓ requires.near：抬脚碰得上才来");
+}
+
+// ---------- 6. 仓库里登记的那几件都对得上 ----------
 {
   for (const x of C.secrets) {
     assert.ok(x.line.includes("{name}"), `${x.id} 写明是谁`);

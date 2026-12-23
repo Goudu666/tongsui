@@ -912,6 +912,31 @@ actions:
     minutes: 30
     needs: { mood: 6 }
     together: { needs: { mood: 4 }, bond: { close: 1 }, text: 它吃了一根，又吃了一根。说好看完这根就走，说了四回。 }
+  # 长城（greatwall.yaml）：来一趟要坐火车，到了以后看云、喊山都不要钱
+  - id: cloud_watch
+    label: 看云海
+    minutes: 40
+    needs: { mood: 12 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 云漫上来，对面的山只剩个尖儿。谁也没说话，袖子挨着袖子。 }
+  - id: valley_shout
+    label: 冲山谷喊一嗓子
+    quick: true
+    minutes: 15
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 你喊 TA 的名字，TA 喊你的。山把两个名字搅在一块儿，还了回来。 }
+  - id: wall_climb
+    label: 往高处再爬一段
+    minutes: 40
+    needs: { mood: 9, energy: -8 }
+    stats: { body: 0.12 }
+    together: { needs: { mood: 6 }, bond: { close: 2 }, text: 台阶高得要用手撑。TA 先上去，回过身，把手伸下来。 }
+  - id: badge_buy
+    label: 买一枚纪念章
+    quick: true
+    minutes: 15
+    money: -2
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。 }
   # 百货大楼（store.yaml）：橱窗外头不要钱
   - id: window_train
     label: 趴橱窗上看小火车

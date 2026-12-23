@@ -54,6 +54,10 @@
    "funfair_ticket",
    "funfair_operator"
   ],
+  "greatwall": [
+   "wall_badge",
+   "wall_photo"
+  ],
   "hospital": [
    "nurse",
    "porter",
@@ -395,6 +399,24 @@
    "sit": false,
    "bubbles": [
     "dots"
+   ]
+  },
+  "wall_badge": {
+   "scene": "greatwall",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "heart"
+   ]
+  },
+  "wall_photo": {
+   "scene": "greatwall",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
    ]
   },
   "nurse": {

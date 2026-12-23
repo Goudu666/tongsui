@@ -14,6 +14,7 @@ exits:
   - { id: to_street, at: 100, to: street, arrive: 620, label: 回河畔里 }
   - { id: to_bus, at: 1780, to: bus, arrive: 560, label: 坐 8 路公交车 }
   - { id: to_hotel, at: 1080, to: hotel, arrive: 300, label: 过马路去河口饭店 }
+  - { id: to_greatwall, at: 3300, to: greatwall, arrive: 120, label: 坐火车去爬长城, ride: 120 }
 
 spots:
   - { id: station_bench, at: 330, area: station_hall, actions: [ wait_sit, chat ] }

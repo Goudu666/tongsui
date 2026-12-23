@@ -103005,7 +103005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d8a4ca8d599c",
+ "version": "89bff0475c94",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -107317,6 +107317,109 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "cloud_watch",
+    "label": "看云海",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "云漫上来，对面的山只剩个尖儿。谁也没说话，袖子挨着袖子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "valley_shout",
+    "label": "冲山谷喊一嗓子",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你喊 TA 的名字，TA 喊你的。山把两个名字搅在一块儿，还了回来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wall_climb",
+    "label": "往高处再爬一段",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "台阶高得要用手撑。TA 先上去，回过身，把手伸下来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "badge_buy",
+    "label": "买一枚纪念章",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -110339,6 +110442,20 @@ var CONTENT: Content = {
     "unlock": null,
     "far": false,
     "lodge": true
+   },
+   {
+    "id": "greatwall",
+    "name": "长城",
+    "index": 30,
+    "top": 60000,
+    "width": 3400,
+    "floors": [
+     60760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -110871,6 +110988,54 @@ var CONTENT: Content = {
      1200,
      40360,
      2200,
+     420
+    ]
+   },
+   {
+    "id": "wall_foot",
+    "name": "城墙上",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     60360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "wall_tower",
+    "name": "敌楼",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     1230,
+     2070
+    ],
+    "rect": [
+     1230,
+     60360,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "wall_high",
+    "name": "石碑那头",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     2070,
+     3400
+    ],
+    "rect": [
+     2070,
+     60360,
+     1330,
      420
     ]
    },
@@ -113212,6 +113377,75 @@ var CONTENT: Content = {
      "balloon_shoot"
     ],
     "action": "balloon_shoot"
+   },
+   {
+    "id": "wall_stand",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     400,
+     60760
+    ],
+    "actions": [
+     "badge_buy"
+    ],
+    "action": "badge_buy"
+   },
+   {
+    "id": "wall_scope",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     940,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "valley_shout"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_window",
+    "zone": "wall_tower",
+    "scene": "greatwall",
+    "at": [
+     1650,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "wait_sit"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_stele",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2460,
+     60760
+    ],
+    "actions": [
+     "wall_climb",
+     "valley_shout"
+    ],
+    "action": "wall_climb"
+   },
+   {
+    "id": "wall_bench",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2820,
+     60760
+    ],
+    "actions": [
+     "wait_sit",
+     "cloud_watch"
+    ],
+    "action": "wait_sit"
    },
    {
     "id": "hosp_queue",
@@ -115728,6 +115962,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "greatwall.to_station",
+    "scene": "greatwall",
+    "at": [
+     120,
+     60760
+    ],
+    "to": "station",
+    "arrive": [
+     3300,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
+   },
+   {
     "id": "hospital.to_park",
     "scene": "hospital",
     "at": [
@@ -116041,6 +116290,21 @@ var CONTENT: Content = {
     ],
     "label": "过马路去河口饭店",
     "ride": 0
+   },
+   {
+    "id": "station.to_greatwall",
+    "scene": "station",
+    "at": [
+     3300,
+     44760
+    ],
+    "to": "greatwall",
+    "arrive": [
+     120,
+     60760
+    ],
+    "label": "坐火车去爬长城",
+    "ride": 120
    },
    {
     "id": "store.to_cinema",
@@ -116406,7 +116670,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   60000
+   62000
   ],
   "spawn": {
    "qing": [

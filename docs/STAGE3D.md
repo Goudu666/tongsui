@@ -127,6 +127,14 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。夜里那张沿着整条街走一遍，人站到哪儿都得看得见脸：两盏灯之间黑成一团的，补一根 `_pole_bulb(…, HIGH_LAMP)` 或 `_street_lamp`。
 6. 改了着色器，推之前跑 `node tools/check-shaders.mjs`（`smoothstep` 的两头不许写反）和 `bash tools/ci/shader_check.sh`。
 
+### 远处是真山的图
+
+墙外、窗外要看得很远的图（长城 `greatwall3d.gd`，后头还有雪乡），底子是 `vista3d.gd`：
+
+- `hills("<名字>")` 读一片烘好的山。山脊、城墙、树写在 `tools/art/build_vista.gd` 的 `PLACES`，改了重烘：`godot --headless --path client -s ../tools/art/build_vista.gd -- --only=<名字>`，一片山七万面、一兆，画一次。平时的镜头抬头只看得到地平线上头 0.12 的坡，所以山不用高，要往远了铺。
+- `cloud_sea(高, 左, 右, 近, 远, 列, 行)` 铺一层云海：顶点照噪声鼓成一团团，按深度化进山里。
+- 山和云不吃灯、不收影子，颜色在 `air()` 里从天上抄：换钟点、换天气、拍照借天光都跟着变。四季的山色在 `HILLS`。
+
 ## 标题页、雨天、剖开的屋子
 
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。

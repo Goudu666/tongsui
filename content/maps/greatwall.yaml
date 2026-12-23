@@ -1,0 +1,50 @@
+# 长城（黄崖关那一段）：专门坐火车跑来看的地方。站在墙顶上，墙外是云海，一层一层的山，城墙自己盘到天边。
+# 左边是上来的那段，摊子和望远镜；当中一座敌楼，三个箭窗对着云；右边一块石碑，再往高处走。看云、喊山都不要钱。写法见 building.yaml 文件头。
+
+id: greatwall
+name: 长城
+width: 3400
+unlock: { minAge: 8 }
+
+areas:
+  - { id: wall_foot, name: 城墙上, span: [ 0, 1230 ], floor: 0 }
+  - { id: wall_tower, name: 敌楼, span: [ 1230, 2070 ], floor: 0 }
+  - { id: wall_high, name: 石碑那头, span: [ 2070, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 3300, label: 坐火车回家, ride: 120 }
+
+spots:
+  - { id: wall_stand, at: 400, area: wall_foot, actions: [ badge_buy ] }
+  - { id: wall_scope, at: 940, area: wall_foot, actions: [ cloud_watch, valley_shout ] }
+  - { id: wall_window, at: 1650, area: wall_tower, actions: [ cloud_watch, wait_sit ] }
+  - { id: wall_stele, at: 2460, area: wall_high, actions: [ wall_climb, valley_shout ] }
+  - { id: wall_bench, at: 2820, area: wall_high, actions: [ wait_sit, cloud_watch ] }
+
+npcs:
+  - id: wall_badge
+    name: 卖纪念章的
+    at: 590
+    slots: [ morning, am, pm ]
+    lines:
+      childhood:
+        - 扶着墙走，砖让人踩滑了。
+      teen:
+        - 一口气爬上来的？喝口水再看。
+      default:
+        - 天亮以前来的，才看得见云。
+  - id: wall_photo
+    name: 照相的
+    at: 2210
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 站碑前头，手别挡着字。
+      old:
+        - 您二位慢点儿，我等着，不急。
+      default:
+        - 往边上让半步，把后头的山让出来。
+
+art: |
+  青砖的城墙顶，垛口一个挨一个，墙外是漫上来的云，远山一层比一层淡，城墙顺着山脊盘过去，隔一段一座烽火台。
+  一把红伞底下卖纪念章，一架投币望远镜；敌楼里三个拱窗，窗底下一条石头坐得下两个人。碑上三个红字，两棵松树斜着探出来。

@@ -626,6 +626,55 @@
    }
   }
  ],
+ "greatwall": [
+  {
+   "id": "wall_badge",
+   "name": "卖纪念章的",
+   "at": 590,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "扶着墙走，砖让人踩滑了。"
+    ],
+    "teen": [
+     "一口气爬上来的？喝口水再看。"
+    ],
+    "default": [
+     "天亮以前来的，才看得见云。"
+    ]
+   }
+  },
+  {
+   "id": "wall_photo",
+   "name": "照相的",
+   "at": 2210,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "站碑前头，手别挡着字。"
+    ],
+    "old": [
+     "您二位慢点儿，我等着，不急。"
+    ],
+    "default": [
+     "往边上让半步，把后头的山让出来。"
+    ]
+   }
+  }
+ ],
  "hospital": [
   {
    "id": "nurse",

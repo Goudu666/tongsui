@@ -1,0 +1,88 @@
+extends RefCounted
+## 歌单：新写的歌（res://audio/songs/）有哪几首、怎么分段。清单 songs.json 由 tools/audio/pack_songs.py 生成。
+##
+## 游戏里有两套配乐：新歌，和早先那套（res://audio/music/）。菜单里能换，记在 user://audio.cfg 的 audio/songs。
+## 按首算：新歌里没有的那几个年纪、场合，先放老的；两套都在 D 上，混着放不跑调。
+## 配乐播放器（music_player.gd）和一生回放的时间表（ui/life_replay_timeline.gd）都从这里问，所以两边认的是同一首。
+## 纯数据，不出声。放在 ui/ 下是因为目录之间只许 audio 引用 ui，不许反过来（server/test/boundary.test.mjs）。
+##
+## 一首歌：{seconds, bpm, beats, bars, stems: [...] 或 [], sections: [{name, bar}], hits: [秒]}
+## 地方的歌多一个 place：{scenes: [图], zones: [地点], instead_of: [顶掉哪几个现场的音乐，soundscape.json 里的名字]}。
+##   人到了那儿放它，不放本年纪的。只有 drums、base 两条分轨。
+## 短的（揭晓、长大、乐句、抽到好人家的 rich）在 shorts 里：名字和老的那套一样，有新的就放新的。
+
+const DIR := "res://audio/songs/"
+const LIST := "res://audio/songs/songs.json"
+const SETTINGS := "user://audio.cfg"
+
+static var list: Dictionary = {}   ## id → 一首歌
+static var shorts: Dictionary = {} ## 短的：名字 → {seconds}
+static var on := true              ## 放新歌；false 就全放老的
+static var _loaded := false
+
+
+static func load_list() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIST)) if FileAccess.file_exists(LIST) else null
+	if parsed is Dictionary and parsed.get("songs") is Dictionary:
+		list = parsed.songs
+		shorts = parsed.get("shorts", {})
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) == OK:
+		on = bool(cfg.get_value("audio", "songs", true))
+
+
+## 这个年纪 / 场合现在该放的新歌；没有（或者选了老的）是空的
+static func song(id: String) -> Dictionary:
+	load_list()
+	return list.get(id, {}) if on else {}
+
+
+## 站在这个地点（zone，它在 scene 这张图上）该放哪首地方的歌；没有是 ""。写明了地点的比写整张图的优先
+static func place_song(zone: String, scene: String) -> String:
+	load_list()
+	var by_scene := ""
+	if on:
+		for id in list:
+			var place: Dictionary = list[id].get("place", {})
+			if zone in place.get("zones", []):
+				return id
+			if scene in place.get("scenes", []):
+				by_scene = id
+	return by_scene
+
+
+## 这一段短的该读哪个文件（给 music_player.gd 的 _load）：有新的读新的，没有读老的那套里同名的
+static func short_file(name: String) -> String:
+	load_list()
+	return "songs/" + name if on and shorts.has(name) else name
+
+
+## 有没有新歌可换（没有的话菜单里不摆那颗按钮）
+static func any() -> bool:
+	load_list()
+	return not list.is_empty()
+
+
+static func choose(new_songs: bool) -> void:
+	load_list()
+	on = new_songs
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("audio", "songs", on)
+	cfg.save(SETTINGS)
+
+
+## 一小节几秒
+static func bar_len(s: Dictionary) -> float:
+	return 60.0 / float(s.get("bpm", 100.0)) * float(s.get("beats", 4))
+
+
+## 某一段从第几秒起；没有这一段是 -1
+static func section_at(s: Dictionary, section: String) -> float:
+	for sec in s.get("sections", []):
+		if str(sec.get("name", "")) == section:
+			return float(sec.get("bar", 0)) * bar_len(s)
+	return -1.0

@@ -118,6 +118,7 @@
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
+| `T-AUD-10` | 现代流行的新配乐：八首歌 + 投胎抽到富贵那一段。先接好两套配乐和换歌，歌写好一首进一首 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DOING` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」 |
 
 ---
 

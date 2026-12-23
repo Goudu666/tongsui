@@ -31,13 +31,18 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_street_end(38.2, 48.0)
 	_poles()
 	_background()
+	chimney(Vector3(-9.0, 0, -62.0), 21.0)
+	chimney(Vector3(-4.5, 0, -66.0), 18.0)
+	vapor(Vector3(-9.0, 21.0, -62.0), 7.0, 7.0, Color(0.93, 0.91, 0.90), 0.55, 0.5)
+	for k in 9:
+		prop("poplar", Vector3(-3.0 + k * 6.1 + 1.7 * sin(k * 2.1), 0, -15.2 - 1.2 * (k % 3)), k * 1.3, 0.8 + 0.12 * (k % 4))
 	_props()
 	_commit(self)
 	_era_bits()
 	_seasonal()
 	set_look(look)
-	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(19.2, 0, -0.95), 0.0, 1.1]])
-	_props_in(["winter"], [["pots_winter", Vector3(19.2, 0, -0.95), 0.0, 1.1], ["snow_heap", Vector3(24.2, 0, -0.95), 0.0, 0.85], ["snow_bank", Vector3(12.9, 0, -0.95), 0.0, 0.8], ["coal_stack", Vector3(29.9, 0, -0.95), 0.0, 0.95], ["snowman", Vector3(-1.2, 0, -0.9), -0.1, 0.9]], [[2.0, 12.4, 0.95], [30.0, 19.0, 1.05]])
+	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(15.0, 0, -1.0), 0.0, 0.9]])
+	_props_in(["winter"], [["pots_winter", Vector3(15.0, 0, -1.0), 0.0, 0.9], ["snow_heap", Vector3(22.7, 0, -0.95), 0.0, 0.85], ["snow_bank", Vector3(12.9, 0, -0.95), 0.0, 0.8], ["coal_stack", Vector3(29.9, 0, -0.95), 0.0, 0.95], ["snowman", Vector3(-1.2, 0, -0.9), -0.1, 0.9]], [[2.0, 12.4, 0.95], [30.0, 19.0, 1.05]])
 	set_season(season)
 
 
@@ -50,7 +55,6 @@ func _props() -> void:
 	prop("bicycle", Vector3(-1.6, 0, -0.75))
 	prop("cat_sit", Vector3(9.0, 0, -0.7), 0.3)
 	prop("crates", Vector3(12.6, 0, -0.85), 0.0, 0.9)
-	prop("aircon_out", Vector3(22.4, 2.55, -1.05))
 	prop("scooter", Vector3(39.2, 0, -0.8), 3.14)
 	prop("trash_bins", Vector3(31.0, 0, -0.8), 0.0, 0.95)
 	prop("bird_cage", Vector3(33.0, 2.35, -0.7))
@@ -111,10 +115,24 @@ func _corner(x0: float, x1: float) -> void:
 	_tree(Vector3(-1.0, 0, -1.6), 1.0, "huai")
 
 
+## 临街的平房：檐口一溜木椽头，瓦顶，屋顶上一根烟筒
+func _low_house(x0: float, x1: float) -> void:
+	bx("brick_grey", x0, x1, 2.7, FLOOR_H, FZ - 4.6, FZ - 0.3)
+	tile_roof(x0 - 0.12, x1 + 0.12, FLOOR_H + 0.02, FZ + 0.34, FZ - 4.8, 1.15)
+	bx("wood", x0 - 0.12, x1 + 0.12, FLOOR_H - 0.06, FLOOR_H + 0.03, FZ + 0.22, FZ + 0.32)
+	var x := x0 + 0.1
+	while x < x1:
+		bx("wood", x, x + 0.07, FLOOR_H - 0.13, FLOOR_H - 0.05, FZ, FZ + 0.30)
+		x += 0.34
+	var cx := x1 - 1.1
+	bx("brick_grey", cx, cx + 0.42, FLOOR_H + 0.4, FLOOR_H + 1.75, FZ - 1.5, FZ - 1.1)
+	bx("concrete", cx - 0.05, cx + 0.47, FLOOR_H + 1.75, FLOOR_H + 1.83, FZ - 1.55, FZ - 1.05)
+
+
 func _breakfast(x0: float, x1: float) -> void:
 	var z := FZ
-	# 楼：一层抹灰刷绿墙裙，二层红砖
-	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.9, 0.55, FLOOR_H)
+	# 平房：抹灰刷绿墙裙，两面坡的瓦顶。压得低，后头的树、楼、天都露得出来
+	_low_house(x0, x1)
 	# 一层：整面敞开的铺面，里头是后厨
 	var open0 := x0 + 0.35
 	var open1 := x1 - 0.35
@@ -183,8 +201,10 @@ func _breakfast(x0: float, x1: float) -> void:
 	Kit.box_into(_tool("awning"), Vector3(x1 - x0 - 0.2, 0.03, 1.6), aw)
 	bx("awning", x0 + 0.1, x1 - 0.1, 2.28, 2.5, z + 1.53, z + 1.56)
 	# 招牌：红底白字
-	bx("sign_red", x0 + 1.8, x0 + 4.6, 2.85, 3.05 + 0.4, z + 0.01, z + 0.08)
-	_label("早点", Vector3(x0 + 3.2, 3.15, z + 0.085), 0.012, Color("#f8f1e2"))
+	bx("sign_red", x0 + 1.8, x0 + 4.4, 3.16, 3.76, z + 0.36, z + 0.42)
+	for px: float in [x0 + 2.2, x0 + 4.0]:
+		bx("metal", px - 0.02, px + 0.02, 3.1, 3.6, z + 0.30, z + 0.36)
+	_label("早点", Vector3(x0 + 3.1, 3.46, z + 0.425), 0.0105, Color("#f8f1e2"))
 	# 汽车站牌（坐车去外地）：路边一根杆、一块牌
 	cyl("metal", Vector3(3.3, 0, -1.02), 0.04, 0.04, 2.5, 8)
 	bx("metal_white", 3.0, 3.6, 1.9, 2.5, -1.06, -0.98)
@@ -194,7 +214,7 @@ func _breakfast(x0: float, x1: float) -> void:
 
 func _shop(x0: float, x1: float) -> void:
 	var z := FZ
-	upper_floors("brick", x0, x1, FLOOR_H, 1, z, z - 9.0, 1.1, 1.75, 0.55, FLOOR_H)
+	_low_house(x0, x1)
 	# 一层：两边大橱窗、中间门
 	var door0 := 9.9
 	var door1 := 10.95
@@ -261,7 +281,7 @@ func _alley(x0: float, x1: float) -> void:
 	var lane0 := 13.45
 	var lane1 := 14.65
 	var b0 := lane1
-	var b1 := 22.3
+	var b1 := 20.0
 	# 胡同口左边那一小段（接小卖部）
 	upper_floors("brick_dark", x0, lane0, 0.0, 2, z, z - 9.0, 0.0, 9.0)
 	# 胡同：两边是墙，地上铺砖，往里走一盏灯
@@ -281,8 +301,9 @@ func _alley(x0: float, x1: float) -> void:
 		bx("goods", lane0 + 0.2 + k * 0.35, lane0 + 0.45 + k * 0.35, 1.7, 2.25, -14.02, -13.98, [Color("#d9485f"), Color("#e8e2d4"), Color("#4a6aa0")][k])
 	# 3 号楼：三层红砖，一层也是住家的窗，中间单元门
 	upper_floors("brick", b0, b1, 0.0, 3, z, z - 11.0, 1.15, 1.85)
+	_lane(b1, 22.9)
 	# 单元门：门洞、门头雨搭、台阶、门牌
-	var dx := 16.64    # 第一扇窗的轴线，门框遮严窗洞
+	var dx := 16.4    # 第一扇窗的轴线，门框遮严窗洞
 	bx("concrete", dx - 0.72, dx + 0.72, 0.0, 2.45, z, z + 0.11)
 	bx("metal", dx - 0.63, dx + 0.63, 0.0, 2.35, z + 0.11, z + 0.13)
 	for side in [-1.0, 1.0]:
@@ -299,9 +320,6 @@ func _alley(x0: float, x1: float) -> void:
 	bx("concrete", dx - 0.8, dx + 0.8, 0.0, 0.14, z, z + 0.35)
 	bx("sign_green", dx + 0.75, dx + 1.25, 1.7, 2.05, z + 0.01, z + 0.05)
 	_label("3号楼", Vector3(dx + 1.0, 1.875, z + 0.055), 0.0034, Color("#f4eee1"))
-	# 竖着的地名牌「河畔里」
-	bx("sign_green", 21.9, 22.25, 1.2, 2.6, z + 0.01, z + 0.06)
-	_label("河\n畔\n里", Vector3(22.075, 1.9, z + 0.065), 0.0055, Color("#f4eee1"))
 	# 告示栏：两条腿、一块板、贴着几张纸
 	var nx := 15.3
 	for lx in [nx - 0.62, nx + 0.62]:
@@ -328,29 +346,126 @@ func _alley(x0: float, x1: float) -> void:
 	for sx in [cx - 0.7, cx + 0.7]:
 		cyl("stone", Vector3(sx, 0, -0.65), 0.17, 0.15, 0.4, 12)
 	# 夜市的小摊（灯下一张桌子、一筐水果）
-	_folding_table(Vector3(22.75, 0, -0.85), false)
-	cyl("bamboo", Vector3(22.75, 0.72, -0.85), 0.22, 0.26, 0.16, 12)
+	_folding_table(Vector3(24.0, 0, -0.85), false)
+	cyl("bamboo", Vector3(24.0, 0.72, -0.85), 0.22, 0.26, 0.16, 12)
 	for k in 7:
-		var fx := 22.62 + (k % 4) * 0.08
+		var fx := 23.87 + (k % 4) * 0.08
 		Kit.box_into(_tool("goods"), Vector3(0.07, 0.07, 0.07), Transform3D(Basis(), Vector3(fx, 0.9, -0.9 + (k / 4) * 0.08)), Color("#e07a2f"))
-	_lamp_post(Vector3(23.0, 0, -0.95), 2.0, 0.8)
+	_lamp_post(Vector3(24.24, 0, -0.95), 2.0, 0.8)
 	# 门前的大槐树
 	_tree(Vector3(18.65, 0, -0.95), 0.95, "huai")
-	# 去公园的口子：两栋楼中间，后头一片绿
-	bx("pavers", b1, x1, -0.2, 0.0, -18.0, FZ - 0.4)
-	bx("brick_grey", b1 + 0.2, b1 + 0.45, 0.0, 1.9, -1.0, -0.9)
-	bx("brick_grey", x1 - 0.45, x1 - 0.2, 0.0, 1.9, -1.0, -0.9)
-	bx("metal_green", b1 + 0.45, x1 - 0.45, 1.65, 1.9, -0.99, -0.92)
-	_label("河畔公园", Vector3((b1 + x1) / 2.0, 1.775, -0.915), 0.0042, Color("#f4eee1"))
+	# 去公园的口子：里弄边上一道矮门，后头一片绿
+	var g0 := 23.2
+	bx("pavers", g0, x1, -0.2, 0.0, -18.0, FZ - 0.4)
+	for px: float in [g0 + 0.02, x1 - 0.22]:
+		bx("brick_grey", px, px + 0.2, 0.0, 1.9, -1.4, -1.2)
+	bx("metal_green", g0 + 0.2, x1 - 0.2, 1.65, 1.92, -1.36, -1.26)
+	_label("公园", Vector3((g0 + x1) / 2.0, 1.785, -1.255), 0.0040, Color("#f4eee1"))
 	for k in 4:
-		_tree(Vector3(b1 + 0.4 + k * 0.6, 0, -6.0 - k * 2.7), 0.8 + _rng.randf() * 0.4, "huai")
-	_hedge(Vector3((b1 + x1) / 2.0, 0.0, -3.0), x1 - b1 - 0.4, 0.6)
+		_tree(Vector3(g0 + 0.5 + k * 0.5, 0, -6.0 - k * 2.7), 0.8 + _rng.randf() * 0.4, "huai")
+	_hedge(Vector3((g0 + x1) / 2.0, 0.0, -3.0), x1 - g0 - 0.2, 0.6)
+
+
+## 河畔里：从楼边上往里去的一条里弄，这条街的主画面。口上一道青砖拱门，门里两边的平房一间间往远处缩，
+## 电线、晾的衣裳横在头顶，尽头没有墙，是天，傍晚太阳正好落在那儿（镜头的灭点总在人身后，走到门前就对上了）
+func _lane(x0: float, x1: float) -> void:
+	var z := FZ
+	var cx := (x0 + x1) / 2.0
+	bx("pavers", x0, x1, -0.2, 0.0, -46.0, FZ - 0.4)
+	bx("stone", cx - 0.16, cx + 0.16, 0.0, 0.012, -46.0, FZ - 0.4)      # 当中一溜长条石
+	# 拱门：两边门垛、一圈立砖、门额上刻着地名、瓦顶
+	var half := 1.12
+	var spring := 1.75
+	for sx: float in [-1.0, 1.0]:
+		var e := cx + sx * half
+		var far := x0 if sx < 0.0 else x1
+		bx("brick_grey", minf(e, far), maxf(e, far), 0.0, spring, z - 0.42, z + 0.02)
+		bx("stone", minf(e, e + sx * 0.36), maxf(e, e + sx * 0.36), 0.0, 0.42, z - 0.46, z + 0.06)
+	var n := 13
+	for i in n:   # 拱：一块块立着的砖，外头填满到门额
+		var a := PI * (float(i) + 0.5) / n
+		var d := Vector3(cos(a), sin(a), 0.0)
+		Kit.box_into(_tool("brick"), Vector3(0.26, half * PI / n * 1.12, 0.50), Transform3D(Basis(Vector3.BACK, a), Vector3(cx, spring, z - 0.20) + d * (half + 0.12)))
+	var m := 14
+	for i in m:   # 拱肩：一条条竖着填
+		var u0 := -half - 0.38 + (half * 2.0 + 0.76) * i / m
+		var u1 := -half - 0.38 + (half * 2.0 + 0.76) * (i + 1) / m
+		var um := minf(absf(u0), absf(u1))
+		var y := spring + sqrt(maxf(0.0, pow(half + 0.20, 2.0) - um * um))
+		bx("brick_grey", maxf(cx + u0, x0), minf(cx + u1, x1), y - 0.02, 3.62, z - 0.40, z)
+	bx("paint", cx - 0.86, cx + 0.86, 3.08, 3.50, z, z + 0.05)
+	bx("concrete", cx - 0.92, cx + 0.92, 3.50, 3.55, z, z + 0.08)
+	bx("concrete", cx - 0.92, cx + 0.92, 3.03, 3.08, z, z + 0.08)
+	_label("河 畔 里", Vector3(cx, 3.29, z + 0.055), 0.0085, Color("#b3261e"))
+	bx("concrete", x0, x1 + 0.1, 3.62, 3.74, z - 0.50, z + 0.12)
+	tile_roof(x0, x1 + 0.12, 3.74, z + 0.30, z - 0.72, 0.42)
+	bx("brick_grey", x1, x1 + 0.3, 0.0, 3.62, z - 0.42, z + 0.02)
+	# 两边：一间间平房，进深、高矮错开；朝里弄开着门窗
+	var doors := [Color("#8a3a30"), Color("#3f6c5b"), Color("#5b4a7a"), Color("#8a3a30"), Color("#46606a")]
+	for sx: float in [-1.0, 1.0]:
+		var face := x0 if sx < 0.0 else x1
+		var za := -12.4 if sx < 0.0 else -2.0
+		var k := 0
+		while za > -44.0:
+			var len := 5.2 + fmod(k * 2.7 + (1.3 if sx > 0.0 else 0.0), 2.6)
+			var zb := za - len
+			var set_in := 0.10 * float((k * 7) % 4)
+			var f := face + sx * set_in
+			var h := 2.45 + 0.28 * float((k * 5 + (1 if sx > 0.0 else 0)) % 3)
+			var key: String = ["brick_grey", "plaster", "brick", "brick_grey"][(k + (2 if sx > 0.0 else 0)) % 4]
+			bx(key, minf(f, f + sx * 3.5), maxf(f, f + sx * 3.5), 0.0, h, zb, za - 0.02)
+			# 坡顶朝着里弄，檐子伸出来一截
+			gable_roof(minf(f - sx * 0.32, f + sx * 3.7), maxf(f - sx * 0.32, f + sx * 3.7), h, za, zb, 1.05, key)
+			var dz := za - 1.5
+			var dc: Color = doors[(k * 3 + (1 if sx > 0.0 else 0)) % doors.size()]
+			var o := f - sx * 0.03
+			bx("goods", minf(o, f), maxf(o, f), 0.12, 2.05, dz - 0.46, dz + 0.46, dc)
+			bx("stone", minf(f - sx * 0.3, f), maxf(f - sx * 0.3, f), 0.0, 0.13, dz - 0.6, dz + 0.6)
+			for q: float in [-0.62, 0.62]:   # 春联
+				bx("sign_red", minf(o, f), maxf(o, f), 0.7, 1.95, dz + q - 0.09, dz + q + 0.09)
+			var wz := zb + 1.5
+			bx("glass", minf(o, f), maxf(o, f), 1.0, 2.0, wz - 0.55, wz + 0.55, Color(0.9 if k % 3 != 2 else 0.2, fmod(k * 0.37, 1.0), 0.3))
+			bx("paint", minf(o - sx * 0.03, f), maxf(o - sx * 0.03, f), 0.92, 1.0, wz - 0.62, wz + 0.62)
+			za = zb
+			k += 1
+	# 墙根的零碎：自行车、花盆、煤球、水缸
+	prop("bicycle", Vector3(x0 + 0.42, 0, -5.4), PI * 0.5)
+	prop("pots_row", Vector3(x1 - 0.34, 0, -4.4), -PI * 0.5, 0.9)
+	prop("stool", Vector3(x1 - 0.5, 0, -7.6), 0.4)
+	prop("crates", Vector3(x0 + 0.42, 0, -9.0), PI * 0.5, 0.8)
+	prop("cat_sleep", Vector3(x1 - 0.55, 0.0, -3.1), 0.5)
+	# 头顶：晾的衣裳、横着的电线
+	var cloth := [Color("#d9485f"), Color("#efe7d6"), Color("#4a6aa0"), Color("#e3b04b"), Color("#efe7d6"), Color("#2f8f80")]
+	for row: Array in [[-6.4, 3.62, 5], [-19.0, 3.75, 5]]:
+		var wz: float = row[0]
+		var y: float = row[1]
+		_wire(Vector3(x0, y, wz), Vector3(x1, y - 0.1, wz), 0.10)
+		for k in int(row[2]):
+			if k == 2:   # 当中空着，露出胡同尽头的天
+				continue
+			var hx := x0 + 0.35 + k * 0.46
+			var drop := 0.34 + 0.16 * float((k * 3 + int(-wz)) % 3)
+			bx("goods", hx, hx + 0.36, y - 0.16 - drop, y - 0.12, wz - 0.012, wz + 0.012, cloth[(k + int(-wz)) % cloth.size()])
+	for k in 6:
+		var wz := -4.0 - k * 6.0
+		_wire(Vector3(x0 - 0.1, 4.7 - 0.12 * k, wz), Vector3(x1 + 0.6, 4.2, wz - 1.8), 0.22)
+	for wz: float in [-4.6, -13.5, -24.0]:
+		_lamp_wall(Vector3(x0 + 0.12, 2.75, wz))
+	# 尽头：横着的一条矮墙，后头就是天。傍晚落日从那头照进来，一道光顺着地铺到门口
+	bx("brick_grey", x0 - 3.0, x1 + 3.0, 0.0, 1.0, -47.4, -47.0)
+	glow_spot(Vector3(cx, 2.3, -46.0), 9.0, "dusk", 1.5)
+	glow_spot(Vector3(cx, 2.0, -20.0), 2.6, "dusk", 0.8)
+	beam(Vector3(cx, 3.6, -26.0), Vector3(cx, 0.0, -8.0), 2.9, "dusk", 1.3)
+	beam(Vector3(cx + 0.1, 2.9, -10.0), Vector3(cx - 0.2, 0.0, -1.9), 2.2, "dusk", 0.9)
+	glow_spot(Vector3(x0 + 0.3, 2.55, -4.5), 0.9, "lamp", 0.9)
+	glow_spot(Vector3(x0 + 0.3, 2.55, -13.4), 0.9, "lamp", 0.7)
 
 
 func _bikeshop(x0: float, x1: float) -> void:
 	var z := FZ
 	# 后面一栋两层的楼（往后退一点），前面是铁皮棚
-	upper_floors("brick_grey", x0, x1, 0.0, 2, z - 3.2, z - 12.0, 1.1, 1.9)
+	bx("plaster", x0 + 2.4, x1, 0.0, 2.9, z - 9.0, z - 3.4)
+	tile_roof(x0 + 2.2, x1 + 0.2, 2.9, z - 3.0, z - 9.4, 1.5)
 	# 去中学的路口：棚子左边一条窄路
 	bx("asphalt", x0, x0 + 1.9, -0.2, -0.01, -30.0, FZ - 0.4)
 	var s0 := x0 + 1.9
@@ -499,7 +614,7 @@ func _street_end(x0: float, x1: float) -> void:
 func _poles() -> void:
 	# 电线杆退到玩家身后，不遮挡过路人和交互提示。
 	var pole_z := -0.4
-	var xs := [-3.0, 8.38, 21.45, 33.2, 45.0]
+	var xs := [-3.0, 8.38, 23.05, 33.2, 45.0]
 	for px in xs:
 		cyl("concrete", Vector3(px, 0, pole_z), 0.11, 0.075, 7.6, 10)
 		for y in [0.16, 0.44, 1.81, 3.53]:
@@ -518,8 +633,8 @@ func _poles() -> void:
 			_wire(a, b, 0.55 + k * 0.08)
 		_wire(Vector3(float(xs[i]), 5.8, pole_z), Vector3(float(xs[i + 1]), 5.8, pole_z), 0.4)
 	# 从杆子上往楼里拉的入户线
-	for px in [8.38, 21.45]:
-		_wire(Vector3(px, 5.8, pole_z), Vector3(px - 1.5, 5.2, FZ), 0.15)
+	_wire(Vector3(8.38, 5.8, pole_z), Vector3(9.9, 3.9, FZ - 1.4), 0.15)
+	_wire(Vector3(23.05, 5.8, pole_z), Vector3(19.9, 5.4, FZ), 0.25)
 	# 路灯：弯臂伸到人行道上头
 	for lx in [2.06, 14.58, 28.2, 37.0]:
 		_street_lamp(Vector3(lx, 0, pole_z))
@@ -532,8 +647,14 @@ func _poles() -> void:
 func _era_bits() -> void:
 	var z := FZ
 	_begin()
-	for wx in [3.1, 5.0, 15.3, 17.15, 19.0, 20.85]:
-		var y := FLOOR_H + 0.9 if wx < 10.0 else FLOOR_H * 2.0 + 0.9
+	tv_tower(Vector3(27.0, 0, -92.0), 33.0)   # 1991 年才有：小时候天上是空的
+	var tower := Node3D.new()
+	add_child(tower)
+	_commit(tower, false)
+	_era_nodes.append([tower, 1, 4])
+	_begin()
+	for wx in [15.89, 17.74]:
+		var y := FLOOR_H + 0.9
 		var w := 1.25
 		var d := 0.42
 		for k in 7:
@@ -546,7 +667,7 @@ func _era_bits() -> void:
 	_commit(cages)
 	_era_nodes.append([cages, 1, 4])
 	_begin()
-	for p in [[6.4, FLOOR_H + 0.45], [12.0, FLOOR_H + 0.5], [18.2, FLOOR_H * 2.0 + 0.4], [21.0, FLOOR_H + 0.4], [16.1, 0.45 + FLOOR_H * 2.0]]:
+	for p in [[19.1, FLOOR_H + 0.45], [17.0, FLOOR_H + 0.1], [16.9, FLOOR_H * 2.0 + 0.4]]:
 		var ax: float = p[0]
 		var ay: float = p[1]
 		prop("aircon_out", Vector3(ax + 0.4, ay, z + 0.02))
@@ -623,7 +744,7 @@ func _seasonal() -> void:
 	su.name = "season_summer"
 	add_child(su)
 	var cart := Node3D.new()
-	cart.position = Vector3(17.72, 0.0, 0.72)
+	cart.position = Vector3(17.86, 0.0, -0.62)
 	cart.rotation = Vector3(0.0, 0.08, 0.0)
 	su.add_child(cart)
 	_begin()
@@ -634,7 +755,7 @@ func _seasonal() -> void:
 	# 躺椅摆在人后头、棋摊两边：不挡下棋的人
 	var chair_specs: Array = [
 		[Vector3(18.72, 0.0, -0.42), -0.2],
-		[Vector3(21.78, 0.0, -0.45), -0.4],
+		[Vector3(22.5, 0.0, -0.6), -0.4],
 	]
 	for cs: Array in chair_specs:
 		var ch := Node3D.new()
@@ -650,7 +771,7 @@ func _seasonal() -> void:
 	au.name = "season_autumn"
 	add_child(au)
 	var bc_nd := Node3D.new()
-	bc_nd.position = Vector3(18.45, 0.0, 0.68)
+	bc_nd.position = Vector3(18.35, 0.0, -0.62)
 	bc_nd.rotation = Vector3(0.0, -0.10, 0.0)
 	au.add_child(bc_nd)
 	_begin()

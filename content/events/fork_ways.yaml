@@ -17,7 +17,7 @@
   hint: 河对岸传来一阵鼓点。
   requires: { minAge: 19, maxAge: 22, notFlags: [uni_away, uni_abroad, army, left_city] }
   title: 招唱歌的
-  text: 河对岸新开了家歌厅，门口立着块牌子：招唱歌的，晚上八点到十二点，一晚上八块。
+  text: 河对岸新开了家馆子，里头搭了个小台。门口立着块牌子：招唱歌的，八点到十二点，唱完就结钱。
   options:
     - id: try
       text: 晚上去试一嗓子
@@ -45,14 +45,14 @@
   hint: 后台一股发胶味儿。
   requires: { minAge: 21, maxAge: 29, flags: [rx_fw_sing] }
   title: 报幕
-  text: 文化宫办歌咏比赛，歌厅老板替你报了名。台下坐了四五百人，下一个就是你。
+  text: 文化宫办歌咏比赛，馆子老板替你报了名。台下坐了四五百人，下一个就是你。
   options:
     - id: own
       text: 唱自己练的那首
       tags: [competitive]
       effects: { self: { charm: 0.3, energy: -8 }, flags: [rx_fw_sing_out] }
     - id: duet
-      text: 拉上歌厅弹琴的一块儿唱
+      text: 拉上馆子里弹琴的一块儿唱
       tags: [gentle]
       effects: { self: { charm: 0.2, mood: 3 }, flags: [rx_fw_sing_out] }
     - id: quit

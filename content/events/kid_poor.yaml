@@ -475,7 +475,7 @@
   weight: 2
   requires: { minAge: 7, maxAge: 11, flags: [fam_poor] }
   title: 一箱冰棍
-  text: 大人批来一箱冰棍，拿小棉被裹着，让你去河边卖。卖一根挣二分，化一根赔八分。
+  text: 大人批来一箱冰棍，拿小棉被裹着，让你去河边卖。卖四根挣的，化一根就赔进去。
   options:
     - id: shout
       text: 一路吆喝着卖完
@@ -563,7 +563,7 @@
   weight: 10
   requires: { minAge: 13, maxAge: 17, flags: [rx_kp_jar] }
   title: 罐头瓶满了
-  text: 床底下那个罐头瓶满了。钢镚儿压着毛票，倒在床上数了一晚上：三十七块六。
+  text: 床底下那个罐头瓶满了。钢镚儿压着毛票，倒在床上数了一晚上，数出来一个整数。
   options:
     - id: bike
       text: 去车铺挑辆旧车

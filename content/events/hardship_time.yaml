@@ -141,7 +141,7 @@
   text: 这个月家里的生活费没寄来。电话打回去，你爸只说了一句：「路给你铺了你不走，往后自己走吧。」
   options:
     - id: keep
-      text: 把话筒轻轻挂上
+      text: 把电话轻轻挂上
       tags: [patient]
       effects: { self: { mood: -6 }, flags: [cut_told] }
     - id: reply

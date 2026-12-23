@@ -463,7 +463,7 @@ func tick(delta: float, cam_x: float) -> void:
 func set_look(p_look: String) -> void:
 	super.set_look(p_look)
 	if _labels.has("fare"):
-		(_labels.fare as Label3D).text = {"childhood": "票价 五角", "teen": "票价 五角"}.get(p_look, "票价 一元")
+		(_labels.fare as Label3D).text = {"childhood": "票价 五角", "teen": "票价 五角", "middle": "票价 两元", "old": "上车刷卡"}.get(p_look, "票价 一元")
 
 
 func _lights() -> void:

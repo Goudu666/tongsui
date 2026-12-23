@@ -114,7 +114,7 @@
   requires: { minAge: 12, maxAge: 15, flags: [fam_rich] }
   title: 新车
   hint: 楼门口停着辆新车。
-  text: 家里给你买了辆变速山地车。楼下几个孩子围着看。旧的那辆二八靠在墙边，链子是你俩一块儿上的油。
+  text: 家里给你买了辆带变速的新车。楼下几个孩子围着看。旧的那辆二八靠在墙边，链子是你俩一块儿上的油。
   options:
     - id: lend
       text: 让对门先骑一圈
@@ -189,7 +189,7 @@
       effects: { self: { charm: 1 } }
   resonance:
     sell:
-      text: 两摞一共三十一斤。收书的多给了两毛，说你们的书干净，没怎么翻。
+      text: 两摞一共三十一斤。收书的多给了一点，说你们的书干净，没怎么翻。
       memory: 三十一斤
       bond: { sync: 3, close: 2 }
     keep:

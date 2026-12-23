@@ -10,7 +10,7 @@
 #   rx_mt_card   借书卡上写了名字 → 老年 mt_card_old
 #   rx_mt_warned 家里大人说少来往（mt_warn_rich / mt_warn_poor）→ 青年 mt_warn_back
 #   rx_mt_stood  挨说那回顶了嘴 → 中年 mt_stood_back
-#   p_mt_forty   差四十那回说开了（mt_forty）→ 中年 mt_repay
+#   p_mt_forty   差一截那回说开了（mt_forty）→ 中年 mt_repay
 #   rx_mt_favor  托那家的门路进的单位（mt_favor）→ 中年 mt_favor_back
 #   rx_mt_bag    拎着东西上过门（mt_first_visit_poor / _rich）→ 中年 mt_bag_back
 
@@ -262,7 +262,7 @@
   weight: 6
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart ] }
   title: 前排和楼上
-  text: 电影院的票分两种：楼上雅座一块五，头一排五毛，得仰着脖子看。你俩站在窗口前头，后面的人在催。
+  text: 电影院的票分两种：楼上的贵，头一排便宜，得仰着脖子看。你俩站在窗口前头，后面的人在催。
   options:
     - { id: front, text: 要两张头一排, cost: 1, tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: up, text: 要两张楼上的, cost: 2, tags: [ gentle ], effects: { self: { mood: 6 } } }
@@ -284,7 +284,7 @@
   weight: 6
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart ] }
   title: 租来的鞋
-  text: 旱冰场租鞋，两块钱一双，押学生证。鞋都是一个样的，轮子有一个不转。进了场，谁也看不出谁是谁家的。
+  text: 旱冰场租鞋，押学生证。鞋都是一个样的，轮子有一个不转。进了场，谁也看不出谁是谁家的。
   options:
     - { id: hand, text: 拉着手转一圈, cost: 2, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: fast, text: 往最快的那一圈里钻, cost: 2, tags: [ adventure ], effects: { self: { body: 1, mood: 5 } } }
@@ -302,11 +302,11 @@
   stage: teen
   where: shop
   when: [ 1080, 1260 ]
-  hint: 公用电话空着。
+  hint: 小卖部的电话空着。
   weight: 5
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_poor ], gap: [ 3, 4 ] }
-  title: 三毛一分钟
-  text: 小卖部的公用电话，三毛一分钟。你拨过去，接的是阿姨：「您是哪位？什么事？」
+  title: 掐着表打
+  text: 小卖部的电话，打一分钟收一分钟的钱。你拨过去，接的是阿姨：「您是哪位？什么事？」
   options:
     - { id: say, text: 报上名字，说同学, tags: [ gentle ], effects: { self: { charm: 1, mood: 1 }, bond: { close: 1 } } }
     - { id: hang, text: 把听筒搁回去, tags: [ solitude ], effects: { self: { mood: -4 } } }
@@ -352,10 +352,10 @@
   weight: 5
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart, fam_poor ], gap: [ 2, 4 ] }
   title: 送什么
-  text: 那个同岁的要过生日，班里都在凑钱买东西。你兜里有三块，是这个月的菜票。
+  text: 那个同岁的要过生日，班里都在凑钱买东西。你兜里就那点钱，是这个月买菜票的。
   options:
     - { id: wire, text: 拿铁丝弯一样东西, tags: [ patient ], effects: { self: { mind: 0.5, mood: 3 }, other: { mood: 4 }, bond: { close: 2 } } }
-    - { id: pay, text: 三块全凑进去, tags: [ responsible ], effects: { self: { mood: -3, hunger: -10 }, other: { mood: 2 } } }
+    - { id: pay, text: 全凑进去, tags: [ responsible ], effects: { self: { mood: -3, hunger: -10 }, other: { mood: 2 } } }
     - { id: skip, text: 那天说肚子疼, tags: [ solitude ], effects: { self: { mood: -4 }, bond: { close: -1 } } }
 
 # ======================== 青年：钱摆上了桌 ========================
@@ -411,15 +411,15 @@
   hint: 河边有人来回走了三趟。
   weight: 6
   requires: { minAge: 22, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ], notFlags: [ fam_cut, p_estranged ], minClose: 15 }
-  title: 差四十
-  text: 一家的老人摔了腰，医院等着交钱，翻遍了还差四十。从桥头绕到柳树，话绕了半天才说出口。
+  title: 还差一截
+  text: 一家的老人摔了腰，医院等着交钱，翻遍了还差一截。从桥头绕到柳树，话绕了半天才说出口。
   options:
     - { id: note, text: 说「写张借条」, tags: [ responsible ], effects: { self: { mood: 1 } } }
     - { id: sit, text: 先不提钱，坐一会儿, tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: stuff, text: 把钱塞进那只包里, requires: { flags: [ fam_rich ], notFlags: [ fam_cut ] }, cost: 10, tags: [ gentle ], effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 3 } } }
     - { id: enough, text: 改口说「凑够了」, requires: { flags: [ fam_poor ] }, tags: [ solitude ], effects: { self: { body: -1, energy: -15, mood: -5 }, bond: { close: -1 } } }
   resonance:
-    note: { text: 借条写在烟盒背面。一个写「四十」，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty ] }
+    note: { text: 借条写在烟盒背面。一个写了数，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty ] }
     sit: { text: 坐到船都靠了岸。临走，那只包里多了一个信封，谁也没低头看。, memory: 包里的信封, bond: { sync: 3, close: 5 }, flags: [ p_mt_forty ] }
   dissonance: { text: 一个说了一半，一个听了一半。第二天，医院的窗口上，那笔钱已经有人交了。, bond: { close: 1 } }
 
@@ -530,16 +530,16 @@
   hint: 河边有人掏出个信封。
   weight: 40
   requires: { minAge: 30, flags: [ p_mt_forty ], notFlags: [ p_estranged ] }
-  title: 四十块
-  text: 那年的四十块，装在信封里还回来了，连本带利。接信封的手没伸出来：「什么四十？」
+  title: 那张借条
+  text: 那年借的那笔，装在信封里还回来了，连本带利。接信封的手没伸出来：「借过吗？」
   options:
     - { id: paper, text: 掏出那张烟盒纸, tags: [ patient ], effects: { self: { mood: 7 } } }
     - { id: spend, text: 把它吃了, tags: [ adventure ], effects: { self: { mood: 6, hunger: 14 } } }
     - { id: elder, text: 拿去给那位老人买东西, tags: [ responsible ], effects: { self: { mood: 5, charm: 0.3 } } }
   resonance:
-    paper: { text: 烟盒纸的折痕快断了，「四十」还看得清。撕了一半，一人揣走一半。, memory: 一人一半的条, bond: { sync: 4, close: 5 } }
-    spend: { text: 四十块点了一桌。吃到最后剩八毛，又推了一回。, memory: 剩下的八毛, bond: { sync: 4, close: 4 } }
-    elder: { text: 买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：四十。, memory: 一条护腰, bond: { sync: 4, close: 5 } }
+    paper: { text: 烟盒纸的折痕快断了，上头的数还看得清。撕了一半，一人揣走一半。, memory: 一人一半的条, bond: { sync: 4, close: 5 } }
+    spend: { text: 那个信封点了一桌。吃到最后剩了点零的，又推了一回。, memory: 剩下的零头, bond: { sync: 4, close: 4 } }
+    elder: { text: 买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：没几个钱。, memory: 一条护腰, bond: { sync: 4, close: 5 } }
   dissonance: { text: 信封推过来，推过去，末了落在长椅上。走出去老远，两个人又一块儿跑回来拿。, bond: { close: 1 } }
 
 - id: mt_favor_back
@@ -1013,7 +1013,7 @@
     - { id: half, text: 就买一个，掰两半, tags: [ gentle ], effects: { self: { mood: 4, hunger: 8 } } }
   resonance:
     pay: { text: "两只手一块儿拍在案子上，拍下的都是两份的钱。", memory: 案子上的钢镚, bond: { sync: 4, close: 4 } }
-    pool: { text: "凑来凑去，差五分。摊主说，得了得了，赶紧上学去。", memory: 差五分, bond: { sync: 4, close: 3 } }
+    pool: { text: "凑来凑去，差一个。摊主说，得了得了，赶紧上学去。", memory: 就差一个, bond: { sync: 4, close: 3 } }
     half: { text: "掰开，鸡蛋全在一边。推了两个来回，谁也没先咬。", memory: 没掰匀的煎饼, bond: { sync: 4, close: 4 } }
   dissonance: { text: 一个跑去换零钱，跑回来，那个已经走到路口了，手里举着两份。, bond: { close: 1 } }
 
@@ -1340,7 +1340,7 @@
   resonance:
     drawer: { text: "抽屉不上锁，谁用谁拿，拿了记个数。本子记满了，也没人翻过。", memory: 不上锁的抽屉, bond: { sync: 4, close: 6 } }
     tell: { text: "一家说够花，别寄了；一家说那就再添点。两头都撂了电话，两头都没说真话。", memory: 两头的电话, bond: { sync: 5, close: 5 } }
-    walk: { text: "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了五块。", memory: 多了五块, bond: { sync: 5, close: 5 } }
+    walk: { text: "在这家放下一个信封，在那家又让塞回来一个。回来一数，倒多了一张。", memory: 多了一张, bond: { sync: 5, close: 5 } }
   dissonance: { text: "一个说「我来寄」，一个说「我来说」。信封在桌上又搁了一个礼拜。", bond: { close: 1 } }
 
 - id: mt_mr_school

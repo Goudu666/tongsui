@@ -49,7 +49,7 @@
   weight: 9
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart ], gap: [ 2, 4 ] }
   title: 弹簧门
-  text: "前厅办喜事，后厨刷碗，三块钱一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。"
+  text: "前厅办喜事，后厨刷碗，干一晚结一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。"
   options:
     - { id: wash, text: "一块儿把那摞碗刷了", tags: [ responsible ], effects: { self: { body: 0.3, mood: 3, energy: -5 } } }
     - { id: soup, text: "蹲在后门口喝碗汤", tags: [ gentle ], effects: { self: { mood: 5, hunger: 10 } } }
@@ -78,7 +78,7 @@
     one: { text: "戴手套的那只手洗，光着的那只手递。干到半夜，倒成了最快的一对。", memory: 一人一只手套, bond: { sync: 5, close: 5 } }
     turn: { text: "数到十八就有人喊二十。喊的是没戴手套的那个，谁也没戳穿。", memory: 十八当二十, bond: { sync: 4, close: 5 } }
     race: { text: "两个人四只手，通红。领钱的时候，票子都捏不住。", memory: 通红的手, bond: { sync: 4, close: 4 } }
-  dissonance: { text: "一个分去了择菜，一个留在水池边。收工领钱，一前一后，都三块。", bond: { close: 1 } }
+  dissonance: { text: "一个分去了择菜，一个留在水池边。收工领钱，一前一后，厚薄一样。", bond: { close: 1 } }
 
 - id: pl_ht_fish
   kind: mirror

@@ -162,7 +162,7 @@
       tags: [patient]
       effects: { self: { mind: 0.5, mood: -1 } }
     - id: pay
-      text: 问一晚上给几块
+      text: 问一晚上给多少
       tags: [responsible]
       requires: { flags: [fam_poor] }
       effects: { self: { energy: -8 }, money: 3, flags: [rx_fy_cook] }

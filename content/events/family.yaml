@@ -905,8 +905,8 @@
   hint: 班里在收春游的钱。
   weight: 2
   requires: { minAge: 12, maxAge: 15, flags: [fam_poor, fam_rich] }
-  title: 春游的三十块
-  text: 学校组织去海边春游，一人交三十块，明天截止。一个人兜里有，一个人兜里没有。两个人都知道。
+  title: 春游的钱
+  text: 学校组织去海边春游，一人交一份钱，明天截止。一个人兜里有，一个人兜里没有。两个人都知道。
   options:
     - id: skip
       text: 说自己不想去

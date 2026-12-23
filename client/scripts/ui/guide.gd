@@ -274,7 +274,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and (main.modal.visible or main.after.on)
+		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy())
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -412,7 +412,7 @@ static func _route(map: Dictionary, from: Vector2, scene_id: String, shut: Dicti
 # ---------- 第一次 ----------
 
 func _first_times(world, w: Dictionary) -> void:
-	if not _first_life or main.fx.is_busy():
+	if not _first_life or main.fx.is_busy() or main.knocks.busy():
 		return
 	if main.modal.visible:  # 头一道关口那句话在关口卡里头（gate_note）
 		return

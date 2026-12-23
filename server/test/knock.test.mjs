@@ -57,6 +57,24 @@ assert.deepEqual(J(G("knockGaps")(200.4, 300.6)), [200, 301]);
   assert.equal(got.same, false);
 }
 
+// ---------- 产房里敲过的，头一回碰上也在桌子底下敲 ----------
+{
+  const meet = G("palEvent")(C, "s1_meet");
+  const pick = (warded) => {
+    const s = life(9);
+    if (warded) s.knock = { count: { qing: 0, mei: 0 }, both: 0, ward: { qing: [200, 400], mei: [260, 640] } };
+    s.world.event = { eventId: "s1_meet", kind: meet.kind, roles: ["qing", "mei"], choices: { qing: "knock" }, shadow: [] };
+    const pal = G("palNew")("mei", 10);
+    for (let i = 0; i < 600; i++) {
+      const got = G("palThink")(pal, s, C, 10).find((o) => o.op === OP.CHOOSE);
+      if (got) return got.body.optionId;
+    }
+    return null;
+  };
+  for (let i = 0; i < 20; i++) assert.equal(pick(true), "knock");
+  assert.ok(Array.from({ length: 60 }, () => pick(false)).some((id) => id !== "knock"), "没在产房敲过的，TA 照自己的性子选");
+}
+
 // ---------- 平时：一天只暖一回，淡得慢一半 ----------
 const coded = () => { const s = life(); phrase(s, "qing", [200, 500]); phrase(s, "mei", [200, 500]); return s; };
 {

@@ -41,6 +41,7 @@ var _since := 0.0        ## 这一步过了多久
 var _marks := {"qing": [], "mei": []}  ## 各人这一回敲在哪几毫秒上
 var _hit := {"qing": -9.0, "mei": -9.0}
 var _miss := false
+var _off: Array = []       ## 没敲像的那一回：淡淡地留着，看得见差在哪一下
 var _shade := GradientTexture2D.new()  ## 底下那行点后头垫的暗
 var _buttons: HBoxContainer
 var _again_btn: Button
@@ -111,6 +112,7 @@ func set_lead(role: String, p_gaps: Array) -> void:
 func set_miss(role: String) -> void:
 	_miss = true
 	_since = 0.0
+	_off = _marks[role]
 	_marks[role] = []
 
 
@@ -248,5 +250,8 @@ func _lanes(at: Vector2, a: float) -> void:
 		if marks.is_empty() and role == by and gaps.size() == 2:
 			for ms in [0.0, gaps[0], gaps[0] + gaps[1]]:  # 起头的那段一直留着，照着敲的时候看得见
 				draw_arc(Vector2(at.x + _x(ms), y), 17.0, 0, TAU, 40, Color(P.hot(role), 0.75 * a), 4.0, true)
+		if marks.is_empty() and role != by and _miss:
+			for ms in _off:
+				draw_circle(Vector2(at.x + _x(float(ms)), y), 15.0, Color(P.hot(role), 0.38 * a), true, -1.0, true)
 		for ms in marks:
 			draw_circle(Vector2(at.x + _x(float(ms)), y), 19.0, Color(P.hot(role), a), true, -1.0, true)

@@ -112,6 +112,12 @@ function knockCan(s: LifeState, role: Role): boolean {
   return s.persons[lifeOther(role)].alive && !knockOf(s).last;
 }
 
+/** 这一件是不是头一回碰上，而且两个人在产房里都敲过 */
+function knockAgain(s: LifeState, ev: LifeEvent): boolean {
+  var ward = knockOf(s).ward, st = ev as StoryEvent;
+  return !!ward && !!ward.qing && !!ward.mei && st.chapter === 1 && st.beat === 1;
+}
+
 /** 上一世那段暗号；头一世、上一世没定过就没有 */
 function knockPast(s: LifeState): KnockGaps | undefined {
   var past = s.legacy ? s.legacy.past : [];

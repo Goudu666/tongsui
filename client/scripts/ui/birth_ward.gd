@@ -21,7 +21,7 @@ signal closed
 const FIRST := 2.4       ## 黑多久才听见头一下
 const GLOW := 0.7        ## 敲一下，那半边亮一下
 const BUMP := 0.22       ## 小拳头举多久
-const LEVELS := [0.05, 0.3, 0.6, 1.0]  ## 我敲了几下，屋里多亮
+const LEVELS := [0.17, 0.36, 0.62, 1.0]  ## 我敲了几下，屋里多亮
 const IDLE_HINT := 7.0
 const GIVE_UP := 40.0    ## 一直不敲（手机放下了）：自己亮起来往下走
 const LOOK := 5.2        ## 灯亮了看多久
@@ -125,7 +125,7 @@ func words() -> Array:
 				return ["隔壁那张小床，还没动静。", "你先敲三下，TA 一来就听见。"]
 			if mine > 0:
 				return ["", ""]
-			return ["隔壁小床，有人敲了三下。" if not echo else "隔壁敲了三下。这段，好像在哪儿敲过。", "点哪儿都行，敲三下。" if _since > IDLE_HINT else "你也敲。"]
+			return ["隔壁小床，有人敲了三下。" if not echo else "隔壁敲了三下。这段，好像在哪儿敲过。", "点哪儿都行，敲三下。" if _since > IDLE_HINT else "你也敲三下。"]
 		"light":
 			return ["同一座城，同一年，同一间产房。", "你们俩头一回说话，就是这三下。"]
 	return ["", ""]

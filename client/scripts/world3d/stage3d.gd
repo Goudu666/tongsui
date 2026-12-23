@@ -71,6 +71,7 @@ const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
+const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
@@ -122,6 +123,7 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
 var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
@@ -793,8 +795,8 @@ func _sync_camera() -> void:
 	var cx := center.x / 100.0
 	var cy := (ground_y - center.y) / 100.0
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0))
-	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0))
+	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back
+	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back
 	var side: float = cine.side + float(own.get("side", 0.0))
 	cam.position = Vector3(cx + side, cy + lift, dist)
 	cam.rotation = Vector3.ZERO

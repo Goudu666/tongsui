@@ -4,6 +4,7 @@
 #   都是两个人的事。爽的时候 TA 在场，不是一个在玩一个在看。
 #   不带愧疚，不拿来教训人；错开了也是高兴的。代价在 born.yaml 的 bd_v_*（少年起），不写在这儿。
 #   家里不管了（fam_cut）、败了（fam_fallen）就没有。
+#   weight 比别的事重得多：照 400 世量过，长大以后默契事抽得少，分量不够一辈子碰不上一件。只有头等人家抽得到，别家不受挤。
 #   p_vl_zoo / p_vl_candy / p_vl_bikes 三个标记留给后头封条那场：有过的才疼。
 # 头三件的底稿是剧情线写的（/mnt/project-files/study/rich-joy-demo.yaml）。
 
@@ -13,7 +14,7 @@
   where: elephant_yard
   when: [ 900, 1290 ]
   hint: 关门铃响过了，看门的还在招手。
-  weight: 14
+  weight: 18
   requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 关了门以后
   text: 动物园的铃响过了，人都往外走。大铁门留了条缝，看门的冲你俩招手：「打过招呼了，里头就你们两个。」
@@ -33,7 +34,7 @@
   where: villa_garden
   when: [ 720, 1260 ]
   hint: 阿姨站在台阶上，拎着一串钥匙。
-  weight: 14
+  weight: 18
   requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 一柜子糖
   text: 小洋楼二楼，柜门一拉开，从上到下全是糖，玻璃纸的，印外国字的。阿姨说：「今儿不数，吃多少拿多少。」
@@ -53,7 +54,7 @@
   where: villa_road
   when: [ 720, 1200 ]
   hint: 门口停着一溜系红绸子的新车。
-  weight: 14
+  weight: 18
   requires: { minAge: 7, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 一人一辆
   text: 小洋楼里过生日。铁门一开，门口停着一溜新自行车，车把上都系着红绸子。来的孩子，一人一辆。
@@ -73,7 +74,7 @@
   where: villa_garden
   when: [ 1080, 1380 ]
   hint: 花园里支起了一块大白布。
-  weight: 6
+  weight: 64
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 花园里的电影
   text: 花园里支了块大白布，放映机是从电影院借来的，连放映员也一块儿来了。二十把藤椅，头一排空着两把。
@@ -93,7 +94,7 @@
   where: villa_garden
   when: [ 900, 1260 ]
   hint: 六个人抬着一架琴往外走。
-  weight: 5
+  weight: 58
   requires: { minAge: 14, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 搬到草地上的琴
   text: 你说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。
@@ -113,7 +114,7 @@
   where: villa_road
   when: [ 540, 1260 ]
   hint: 门口停着一辆没上牌子的新车。
-  weight: 9
+  weight: 40
   requires: { minAge: 21, maxAge: 28, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 新车钥匙
   text: 新车停在梧桐树底下，座位上的塑料布还没撕。钥匙从二楼窗户扔下来，正好落在两个人中间。
@@ -133,7 +134,7 @@
   where: hotel_hall
   when: [ 1020, 1320 ]
   hint: 饭店前厅清了场，乐队坐好了。
-  weight: 8
+  weight: 40
   requires: { minAge: 22, maxAge: 29, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 就两位客人
   text: 河口饭店的前厅清了场，八个人的乐队，十二张桌子。领班翻开本子念：「今儿晚上，就两位客人。」
@@ -153,7 +154,7 @@
   where: river
   when: [ 960, 1290 ]
   hint: 河边靠着一条挂满灯的船。
-  weight: 8
+  weight: 54
   requires: { minAge: 32, maxAge: 57, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 一条船
   text: 游船今儿不卖票，让人整条包下来了。船头到船尾挂着灯，船老大站在跳板边上，伸手扶你俩上船。
@@ -173,7 +174,7 @@
   where: alley
   when: [ 600, 1200 ]
   hint: 街上摆开了一长溜圆桌。
-  weight: 7
+  weight: 48
   requires: { minAge: 36, maxAge: 57, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 十六桌
   text: 河畔里摆了十六桌，饭店的大师傅在街心支灶。不是谁结婚，就是你说了句「想跟大伙儿吃顿饭」。
@@ -193,7 +194,7 @@
   where: villa_road
   when: [ 540, 1140 ]
   hint: 擦得锃亮的老车，车门开着。
-  weight: 6
+  weight: 130
   requires: { minAge: 60, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 老车
   text: 小时候那辆黑车又开出来了。开车的是老司机的儿子，问去哪儿。

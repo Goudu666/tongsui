@@ -71353,7 +71353,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 18,
   "where": "elephant_yard",
   "when": [
    900,
@@ -71473,7 +71473,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 18,
   "where": "villa_garden",
   "when": [
    720,
@@ -71593,7 +71593,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 18,
   "where": "villa_road",
   "when": [
    720,
@@ -71714,7 +71714,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 6,
+  "weight": 64,
   "where": "villa_garden",
   "when": [
    1080,
@@ -71825,7 +71825,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 5,
+  "weight": 58,
   "where": "villa_garden",
   "when": [
    900,
@@ -71936,7 +71936,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 40,
   "where": "villa_road",
   "when": [
    540,
@@ -72049,7 +72049,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "young",
   "seasons": [],
-  "weight": 8,
+  "weight": 40,
   "where": "hotel_hall",
   "when": [
    1020,
@@ -72162,7 +72162,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "middle",
   "seasons": [],
-  "weight": 8,
+  "weight": 54,
   "where": "river",
   "when": [
    960,
@@ -72274,7 +72274,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "middle",
   "seasons": [],
-  "weight": 7,
+  "weight": 48,
   "where": "alley",
   "when": [
    600,
@@ -72387,7 +72387,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 6,
+  "weight": 130,
   "where": "villa_road",
   "when": [
    540,
@@ -94359,7 +94359,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 9,
+  "weight": 16,
   "where": "hotel_kitchen",
   "when": [
    660,
@@ -104690,7 +104690,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "887f3f043e8c",
+ "version": "24c7fef9c066",
  "drama": {
   "recall": {
    "letter": {

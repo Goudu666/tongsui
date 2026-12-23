@@ -13,7 +13,13 @@ const WALL := 0.42        ## 墙闪过去的一半
 const LACQUER := Color("#1b1b22")
 
 var car: Node3D
+var riders: Node3D
 var wall_seg: Node3D
+var back := 0.0:          ## 镜头往后让了多少（0 到 1，stage3d.gd 的 stand_back）
+	set(v):
+		back = v
+		if stage != null:
+			stage.stand_back = v
 var _tw: Tween
 
 
@@ -27,6 +33,10 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_begin()
 	_car()
 	car = part("car")
+	_begin()
+	_seats()
+	riders = part("riders")
+	riders.reparent(car, false)
 	_begin()
 	_lane_wall()
 	wall_seg = part("wall")
@@ -45,11 +55,8 @@ func _car() -> void:
 		for p in w:
 			pts.append(Vector2(p[0], p[1]))
 		prism(pts, z, z + 0.004, Color("#c9a469"), Transform3D.IDENTITY, "glass")
-	# 后座两个人头、前座司机（戴大檐帽）：贴在玻璃上的剪影
+	# 前座司机（戴大檐帽）：贴在玻璃上的剪影
 	var ink := Color("#2b2230")
-	for h in [[-0.98, 1.2, 0.1], [-0.62, 1.22, 0.105]]:
-		ell(Vector3(h[0], h[1], z + 0.006), Vector3(h[2], h[2] * 1.18, 0.006), ink, 14, 8, "flat")
-		prism(arc(h[0], 1.03, 0.17, 0.1, 10, PI, 0.0), z + 0.004, z + 0.01, ink, Transform3D.IDENTITY, "flat")
 	ell(Vector3(0.24, 1.21, z + 0.006), Vector3(0.095, 0.115, 0.006), ink, 14, 8, "flat")
 	prism(arc(0.24, 1.03, 0.16, 0.09, 10, PI, 0.0), z + 0.004, z + 0.01, ink, Transform3D.IDENTITY, "flat")
 	prism([Vector2(0.12, 1.27), Vector2(0.1, 1.35), Vector2(0.37, 1.37), Vector2(0.35, 1.28), Vector2(0.42, 1.255)], z + 0.004, z + 0.012, ink, Transform3D.IDENTITY, "flat")
@@ -66,6 +73,15 @@ func _car() -> void:
 	ell(Vector3(2.2, 1.07, 0), Vector3.ONE * 0.035, BRASS, 8, 6)
 	ell(Vector3(2.36, 0.7, 0.66), Vector3(0.05, 0.11, 0.11), Color("#fff3d0"), 12, 8, "glow")
 	ell(Vector3(-2.4, 0.71, 0.68), Vector3(0.03, 0.08, 0.1), Color("#ff5a4a"), 10, 6, "ember")
+
+
+## 后座两个人头：上了车才有，下了车就空
+func _seats() -> void:
+	var z := 0.735
+	var ink := Color("#2b2230")
+	for h in [[-0.98, 1.2, 0.1], [-0.62, 1.22, 0.105]]:
+		ell(Vector3(h[0], h[1], z + 0.006), Vector3(h[2], h[2] * 1.18, 0.006), ink, 14, 8, "flat")
+		prism(arc(h[0], 1.03, 0.17, 0.1, 10, PI, 0.0), z + 0.004, z + 0.01, ink, Transform3D.IDENTITY, "flat")
 
 
 func _lane_wall() -> void:
@@ -108,8 +124,12 @@ func _fresh(by: String) -> Node3D:
 ## 来接人：到人跟前停住（墙是遮到人跟前），遮住了叫一声 covered
 func fetch(by: String, x: float, covered: Callable) -> void:
 	var n := _fresh(by)
+	riders.visible = false
 	n.position = Vector3(x - FAR, ROAD_Y, ROAD_Z)
+	_tw.tween_property(self, "back", 1.0, PULL if by == "car" else WALL).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tw.parallel()
 	_tw.tween_property(n, "position:x", x, PULL if by == "car" else WALL).set_trans(Tween.TRANS_CUBIC if by == "car" else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tw.tween_callback(func() -> void: riders.visible = true)
 	_tw.tween_callback(covered)
 	if by == "car":  # 停下时车身往前一点头
 		_tw.tween_property(n, "rotation:z", -0.012, 0.08)
@@ -119,20 +139,25 @@ func fetch(by: String, x: float, covered: Callable) -> void:
 ## 到了：先遮着，out 秒以后让开（让开的那一下叫 seen，人就露出来）
 func drop(by: String, x: float, seen: Callable, stay := 0.35) -> void:
 	var n := _fresh(by)
+	riders.visible = true
+	back = 1.0
 	if by == "car":
 		n.position = Vector3(x - 1.6, ROAD_Y, ROAD_Z)
 		_tw.tween_property(n, "position:x", x, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_tw.tween_interval(stay)
 	else:
 		n.position = Vector3(x, ROAD_Y, ROAD_Z)
+	_tw.tween_callback(func() -> void: riders.visible = false)
 	_tw.tween_callback(seen)
 	_tw.tween_property(n, "position:x", x + FAR, LEAVE if by == "car" else WALL).set_trans(Tween.TRANS_CUBIC if by == "car" else Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tw.tween_callback(func() -> void: n.visible = false)
+	_tw.parallel().tween_property(self, "back", 0.0, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func clear() -> void:
 	if _tw != null:
 		_tw.kill()
 		_tw = null
+	back = 0.0
 	car.visible = false
 	wall_seg.visible = false

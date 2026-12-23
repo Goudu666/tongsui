@@ -9,6 +9,7 @@ import seasons as Y
 import wardrobe as W
 import wealth as R
 import wealth_kids as Q
+import wealth_teen as T
 
 INK = dict(base="#262329", root="#131118", tip="#37333A", glow="#4A4450", shine="#8C919E")      # 小满：黑里透一点青
 BROWN = dict(base="#4A2A24", root="#25151A", tip="#683C2D", glow="#8A4B39", shine="#DDBBA8")    # 阿蘅：深栗，比二十来岁深一档
@@ -121,6 +122,19 @@ LOOKS = {
     "mei_young_poor_winter": dict(of="mei_young", tex=1024, fit=.929, wear=R.girl_young_poor_winter, side=4096,
                                   pal=dict(top="#B02434", trim="#2B3A56", inner="#EFE8DA", accent="#D4323E", extra="#4E7A54", extra2="#F2B8BE", leather="#4E6484", bottom="#465470", stripe="#D4263C", shoes="#26222A", sole="#EDE6D4", socks="#E4DCCB", ink="#26222A"),
                                   weave=dict(top="peony", accent="knit", leather="twill", bottom="twill", stripe="knit", shoes="wool")),
+    # 少年的家境（只有春秋两季），做法在 wealth_teen.py
+    "qing_teen_rich": dict(of="qing_teen", tex=896, fit=.954, side=2048, wear=T.boy_rich,
+                           pal=dict(top="#F6EEDD", trim="#EEE4CF", inner="#FFFDF6", accent="#1F8E82", metal="#E2B24A", bottom="#2A3450", shoes="#4A2A1E", socks="#2A3450", sole="#17110F", ink="#17151A", stripe="#1F8E82", paper="#FFFDF6"),
+                           weave=dict(top="twill", trim="twill", inner="satin", accent="satin", bottom="wool", shoes="leather", metal="leather")),
+    "mei_teen_rich": dict(of="mei_teen", tex=896, fit=.979, side=2048, wear=T.girl_rich,
+                          pal=dict(top="#F6EEDD", trim="#EEE4CF", inner="#FFFDF6", accent="#C0202F", metal="#E2B24A", bottom="#A5222F", shoes="#1E181C", socks="#2A2430", sole="#120E12", ink="#3A0E16", stripe="#D4263C", paper="#F3E2C4"),
+                          weave=dict(top="twill", trim="twill", inner="satin", accent="satin", bottom="check", shoes="leather", metal="leather")),
+    "qing_teen_poor": dict(of="qing_teen", tex=896, fit=.954, side=2048, wear=T.boy_poor,
+                           pal=dict(top="#5E6A88", trim="#4E5976", inner="#EFE9DC", paper="#DDD8CB", accent="#4E9C8E", bottom="#5E6A88", metal="#A8A49A", leather="#3E5272", extra="#A08A66", ink="#3C4664", shoes="#66704A", sole="#D8D2BE", stripe="#4F5838", socks="#8E95A6"),
+                           weave=dict(top="twill", trim="knit", bottom="twill", ink="twill", leather="sashiko", extra="sashiko")),
+    "mei_teen_poor": dict(of="mei_teen", tex=896, fit=.979, side=2048, wear=T.girl_poor,
+                          pal=dict(top="#5E6A88", trim="#4E5976", inner="#C22C3C", paper="#DDD8CB", accent="#C8505C", bottom="#5E6A88", metal="#A8A49A", leather="#EDE0D4", extra2="#C4485A", extra="#A08A66", ink="#3C4664", shoes="#26222A", sole="#EDE6D4", stripe="#D4263C", socks="#8E95A6"),
+                          weave=dict(top="twill", trim="knit", inner="knit", bottom="twill", ink="twill", leather="print", stripe="knit", shoes="wool")),
     # 孩子的家境，做法在 wealth_kids.py
     "qing_childhood_rich": dict(of="qing_childhood", tex=768, fit=.922, side=2048, child=True, wear=Q.boy_rich,
                                 pal=dict(top="#2C3654", trim="#232C46", inner="#FBF8F0", accent="#1F9A8C", metal="#E2B24A", bottom="#B9B4AA", shoes="#1A161A", socks="#F4F0E6", sole="#121014", ink="#17151A", stripe="#1F9A8C", paper="#FBF8F0"),

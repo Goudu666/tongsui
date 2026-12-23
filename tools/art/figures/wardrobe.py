@@ -1187,7 +1187,7 @@ def flap_relief(s, r, W, H):
 def boot(s, n, top, toe=.0, snug=0.0, nu=72, nv=110):
     """高帮鞋、短靴：从鞋口往下绕过脚腕，再往前到鞋头，一张格子。前头那条边是鞋口、脚背、鞋面，后头那条是后帮、后跟、鞋底。
     top 鞋帮多高（米），toe 鞋头往前多出来多少。u=.5 是正前。"""
-    if s.H < 1.35:  # 孩子的脚：下面的数都是照大人的脚写的，先放大了做，做好再缩回去
+    if s.H < 1.60:  # 孩子、少年的脚：下面的数都是照大人的脚写的，先放大了做，做好再缩回去
         from types import SimpleNamespace
         g = 1.62 / s.H
         return boot(SimpleNamespace(H=s.H * g, J={a: b * g for a, b in s.J.items()}, skin=(s.skin[0] * g,)), n, top * g, toe, snug, nu, nv) / g
@@ -1196,7 +1196,7 @@ def boot(s, n, top, toe=.0, snug=0.0, nu=72, nv=110):
     an = J["an_" + n]
     f = v[(v[:, 1] < an[1] + .01) & (v[:, 0] * sg > 0)]
     z0, z1 = f[:, 2].min() - .004, f[:, 2].max() + .007 + toe
-    leg = v[(np.abs(v[:, 1] - top) < .025) & (v[:, 0] * sg > 0)]
+    leg = next(q for q in (v[(np.abs(v[:, 1] - top) < d) & (v[:, 0] * sg > 0)] for d in (.025, .04, .06, .12)) if len(q) > 7)  # 腿上那一圈的点疏，够八个才量得准
     c0 = (leg.min(0) + leg.max(0)) / 2
     dz, dx = np.ptp(leg[:, 2]) / 2 + .007 - snug, np.ptp(leg[:, 0]) / 2 + .007 - snug
     az = f[np.abs(f[:, 1] - .085) < .012]

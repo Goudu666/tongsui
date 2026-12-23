@@ -279,6 +279,7 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
   const auto = G("palNew")("qing", 10, true), blank = J(r.life());
   auto.auto = true;
   blank.sealed = blank.sealed.map((x) => ({ ...x, st: "open", text: "" }));
+  blank.persons.qing.focus = { id: C.focus.list[0].id, age: 8, turn: blank.turn, on: true, st: {}, money: 0, close: 0, n: 0, k: 0, tg: 0, acts: {} };
   for (let i = 0; i < 300; i++) assert.ok(!G("palThink")(auto, blank, C, 10).some((o) => o.op === OP.SEALED), "自己过的日子不替真人写");
   live(r.life(), "s7_dig", both("open"), 65);
   for (let i = 0; i < 200 && r.life().sealed.find((x) => x.from === "qing").st !== "read"; i++) r.loop();

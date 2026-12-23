@@ -24,6 +24,7 @@ const AfterCard := preload("res://scripts/ui/after_card.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
+const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const REVEAL_W := 860.0      ## 两边站着人的揭晓卡多宽
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
@@ -70,6 +71,13 @@ func on_event_started(data: Dictionary) -> void:
 	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
 	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")):
 		m._held_event = data
+		return
+	# 重场戏先演几句，演完再回到这儿摆卡（ui/drama_ui.gd）
+	var lines := DramaUi.lines_for(data, m.my_role)
+	if not lines.is_empty():
+		var rest := data.duplicate()
+		rest.erase("drama")
+		m.drama.play(str(pe.eventId), "before", lines, pe.roles, on_event_started.bind(rest))
 		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
@@ -395,6 +403,13 @@ static func learn_note(notes: Variant) -> String:
 
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func show_result(e: Dictionary) -> void:
+	# 重场戏：选完再演几句，演完才是结果卡
+	var lines := DramaUi.lines_for(e, m.my_role)
+	if not lines.is_empty() and e.events.get(m.my_role) != null:
+		var rest := e.duplicate()
+		rest.erase("drama")
+		m.drama.play(str(e.events[m.my_role]), "after", lines, ["qing", "mei"].filter(func(r): return e.events.get(r) != null), show_result.bind(rest))
+		return
 	match str(e.kind):
 		"wish":
 			show_wish(e)

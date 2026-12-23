@@ -119,7 +119,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 5 ACT | c→s | `{spot}` 在某个点开始行动（距离、年龄、时间、家、钱都会校验） |
 | 6 CHOOSE | c→s | `{optionId}` 事件里的选择，结算前可以改。「猜 TA」2026-11 砍了，旧安装包带的 `guess` 服务器不再认（见 [DUET.md](DUET.md)）。要两个人动手的事（带 `tandem`）上发 `CHOOSE` 不是选，是把这一头交给服务器替我数（旧安装包、电脑对门走的就是这条） |
 | 7 WORLD | s→c | 5 Hz：`{tick, minute, slot, ready, playing, wait, rest, actors{x,y,act,spot,sleep,seq,tg,fr}, needs, money, event, bond, hints, stats, eff, goals, tracks}`；`actors[r].seq` 是服务器处理到的最后一条 MOVE，`tg` 是这次行动在搭伴，`fr` 是这件事从第几段开始（比现在早就撤不回）；`slot` 是一天五段里的第几段，`ready` 是两人这一段定了没有，`playing` 是这一段正在过；`goals[r]` 是下一个关口和每条线离得多远，`tracks[r]` 是现在走的路和今天的日程，带 `bed`（今晚回哪张床的点位 id，客户端晚上照它指回家的路，可选字段），`eff[r]` 是现在做事的效率。协议 9 起，报了 9 的安装包只收和上一回不一样的那几栏（带 `dl: 1`，`tick` 回回都带，并到手里那份上）；进房头一回、收的人换了、每 25 回（5 秒）是不带 `dl` 的整份。`hold: {role, sec, away, slot}` 是这会儿在等谁、还有几秒影子替他定（没在等是 `null`），`still` 是日子停着（只剩走了的那个人在看），都是可选字段。旧安装包照旧回回整份（`room_view.ts` 的 `worldDelta`，`lifeline_client.gd` 的 `_world_whole`） |
-| 8 EVENT | s→c | `{event, locks, pulls, costs}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的；有要掏钱的路还带 `costs: {role: {optionId: 钱}}`（没有就是 `null`，旧服务器不带），走得了的路票上写「要花 …」（[MONEY.md](MONEY.md) 第一节）。快照里 `world.event` 带同样的三项 |
+| 8 EVENT | s→c | `{event, locks, pulls, costs}` 有事件开始了（只告诉谁参与、是否已选，不告诉选了什么）。关口（`kind: milestone`）带 `locks: {role: {optionId: 原因}}`，够不着的路客户端画成灰的；有要掏钱的路还带 `costs: {role: {optionId: 钱}}`（没有就是 `null`，旧服务器不带），走得了的路票上写「要花 …」（[MONEY.md](MONEY.md) 第一节）。快照里 `world.event` 带同样的三项。重场戏还带 `drama: {role: [{t, v?, c?}]}`，弹卡之前先演的几句（[DRAMA.md](DRAMA.md)）；`LOG` 的条目也可能带一份，是选完以后的几句，只在发出去的那份上，不进长卷 |
 | 9 ERROR | s→c | `{message}` |
 | 10 LOG | s→c | `{entries}` 事件结算、搭伴、一天结束、死亡、终局。关口的结算带 `results: {role: {score, unit, grade, option, track, was?, paid?, left?}}`（`was` 是过关之前走的路，和 `track` 一样就是这一关没换路；`paid` 是这一关掏出去的钱、`left` 是掏完兜里还剩多少，没花钱就没有），一天结束带 `gains`（每人今天长了多少）、`money`（每人兜里净多了多少，没动的不写，只发客户端不进长卷）；谁走的路和上回记下的不一样，一天结束还带 `track: {role: trackId}`（结局页「一生」的一路按它画，关口以外换的路只有这里记得住）。TA 瞒着的事，发给对方的那条是 `kind: "hush"`，不带是哪件、选了什么（[WANTS.md](WANTS.md) 第三节），快照里的长卷一样；走完了快照带 `secrets: [{role, age, text, knew, knewAge?, told?}]` |
 | 11 PRESENCE | s→c | `{online, protocols}` |
@@ -272,9 +272,9 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
-| `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+| `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |
 
-目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）、`info_cards.gd`（自己点开看的三张：「下一道关」「成长账」「本事」）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 

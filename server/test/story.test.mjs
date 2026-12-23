@@ -331,7 +331,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
     assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
   }
-  let never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -415,6 +416,14 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_apart", "rx_fh_apart_sun"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
     sampledRare.add("l_fh_apart");
+  }
+  // 「借来的泳裤」（l_took_sea）、「看过一上午摊」（l_took_market）：小时候叫对门家带去过一回，一辈子只有千分之几的人（content/endings.yaml 里也写着）。
+  // 12-24 多了双人戏和重场戏，随机数往后一挪，前一张落到 0。照上面的办法按链条钉着：标记有人发得出，被带去的那一个一生小结就是它
+  for (const [id, flag] of [["l_took_sea", "p_took_sea"], ["l_took_market", "p_took_market"]]) {
+    assert.ok(C.events.some((e) => (e.resonance?.flags ?? []).includes(flag) || Object.values(e.resonance ?? {}).some((r) => (r?.flags ?? []).includes(flag)) || e.options.some((o) => (o.effects?.flags ?? []).includes(flag))), `${flag} 有事发得出`);
+    const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `带着 ${flag} 的人，一生小结是它`);
+    sampledRare.add(id);
   }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {

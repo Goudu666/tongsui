@@ -863,6 +863,7 @@ func _sync_actors(delta: float) -> void:
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
+		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
 
@@ -870,6 +871,8 @@ func _sync_actors(delta: float) -> void:
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
 ## 只在自己这台上演着看，不走服务器
 const Duo := preload("res://scripts/world3d/duo3d.gd")
+const Regard := preload("res://scripts/world3d/regard3d.gd")
+var _faces := Regard.new()      ## 两个人的脸怎么互相接
 var _duet_name := ""
 var _duet_t := 0.0
 var _duet_wait := 3.5

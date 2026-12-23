@@ -66,6 +66,7 @@ var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌�
 var partner: Node3D = null ## 对门那个小人；两个人要碰到对方身上时找他的胸口、胳膊在哪
 var live := ""             ## 做的这件事单有一出演法（daily3d.gd），stage3d 按行动 id 给；"" 就照 loop 演
 var duet := ""             ## 两个人站着没事时正在演的那一出（duo3d.gd），stage3d 定
+var regard := {}           ## 这会儿脸上走着的那一段（regard3d.gd 每帧给）：{mix, w, dir, body, eyes, turn}
 var duet_t := 0.0          ## 演到第几秒，两边同一个数
 var duet_n := 0            ## 第几回了：谁先动手、猜拳谁赢，按它定
 var air := {}              ## 这会儿的光景：季节、天气、夜里、在不在屋里、饿不饿累不累。待机小动作照它挑
@@ -119,6 +120,7 @@ var skin_mat: ShaderMaterial = null   ## 日漫脸的皮肤：脸红、头朝哪
 var eye_mat: ShaderMaterial = null    ## 虹膜，含着泪时喂给它
 var _flush := 0.0
 var _wet := 0.0                ## 眼眶湿了几分
+var _pale := 0.0
 var _drip := Vector2.ZERO      ## 两只眼那滴泪淌到哪了
 var _near_t := 0.0
 var muscles: RefCounted = null   ## 带表情形态键的模型才有；没有的脸还是画在贴图上的
@@ -227,6 +229,7 @@ func animate(delta: float) -> void:
 		_upright = null
 	var p := _target_pose()
 	_feeling(p)
+	_regard(p)
 	if umbrella_side != 0 and not asleep:
 		_pose_umbrella(p)
 	elif _use_umbrella():
@@ -240,10 +243,11 @@ func animate(delta: float) -> void:
 		p.umb_on = true
 	if absf(look_partner) > 0.02 and duet == "" and not asleep and not walking and loop == "" and emote == "":
 		# 空闲站立时，眼睛先看过去，头跟过去一半，肩膀再带一点
-		var lp := clampf(look_partner, -1.0, 1.0)
+		var own := float(regard.get("w", 0.0))      # 脸上正演着一段，眼睛归那一段
+		var lp := clampf(look_partner, -1.0, 1.0) * (1.0 - own)
 		_add(p, "neck", Vector3(0.0, lp * 0.30, -lp * 0.05))
 		_add(p, "chest", Vector3(0.0, lp * 0.07, 0.0))
-		p.look = Vector2(lp * 0.72, 0.04)
+		p.look = Vector2(lp * 0.72, 0.04).lerp(p.get("look", Vector2.ZERO), own)
 	_momentum(p)
 	# 转身：头先转过去，身子随后
 	var want := float(p.get("yaw", 0.0))
@@ -770,6 +774,9 @@ func _face(delta: float, p: Dictionary) -> void:
 		if skin_mat != null:
 			_flush = lerpf(_flush, clampf(float(p.get("flush", 0.0)) + 0.2 * smoothstep(0.55, 0.85, float(p.get("smile", 0.0))), 0.0, 1.0), 1.0 - exp(-delta / 0.35))   # 脸红是慢慢漫上来的
 			skin_mat.set_shader_parameter("flush", _flush)
+			_pale = lerpf(_pale, clampf(float(p.get("pale", 0.0)), 0.0, 1.0), 1.0 - exp(-delta / 0.12))     # 脸色唰地就下来了
+			skin_mat.set_shader_parameter("pale", _pale)
+			skin_mat.set_shader_parameter("bold", lerpf(1.0, 2.2, muscles.far()))
 			_weep(delta, clampf(float(p.get("tear", 0.0)), 0.0, 1.0))
 			skin_mat.set_shader_parameter("head_x", ((j.head as Node3D).global_basis if is_inside_tree() else _fig_xf(j.head).basis).x.normalized())
 		_near_t -= delta
@@ -865,6 +872,16 @@ func _feeling(p: Dictionary) -> void:
 	p.blink = maxf(float(p.get("blink", 0.0)), 0.14 * low + 0.24 * clampf(tired, 0.0, 1.0) * k)
 	var eye: Vector2 = p.get("look", Vector2.ZERO)
 	p.look = Vector2(eye.x * (1.0 - 0.6 * low), eye.y - 0.40 * low)
+
+
+## 脸上走着的那一段盖上来。眼睛先到，头跟着转过去一截（弹簧自己会慢半拍）
+func _regard(p: Dictionary) -> void:
+	if regard.is_empty() or asleep or emote != "" or muscles == null:
+		return
+	Acting.Faces.put(p, regard.mix, regard.w, regard.dir, regard.body, regard.eyes)
+	var to := float((regard.mix.look as Vector2).x) * float(regard.dir) * float(regard.turn) * float(regard.w) * float(regard.body)
+	_add(p, "neck", Vector3(0.0, to * 0.55, 0.0))
+	_add(p, "head", Vector3(0.0, to * 0.45, 0.0))
 
 
 ## 每个岁数平常怎么挺着：小孩挺肚子，少年含胸，青年直，中年往后坐，老人背弯、下巴往前送

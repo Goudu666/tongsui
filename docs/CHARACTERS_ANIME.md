@@ -41,6 +41,11 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **眼透**（目透け） | 刘海盖住眼睛，也照样画得出眉眼：眼白先画，在模板缓冲里记下「眼睛睁开、没被眼皮挡住的地方」；头发画完以后，眉眼再画一遍，深度往镜头挪六厘米半，只露六成。闭着眼不会透出眼珠，头转过去就淡掉 | `anime_over.gdshaderinc`、`anime_*_over.gdshader`，先后在 `figure3d.gd` 的 `_anime_mats()` |
 | **角色专用光** | 夜里、屋里给人单独补一盏，脸得比身后的墙亮；头发只吃三成，不然黑发照成灰的 | `stage3d.gd` 的 `fill`、`hair_card.gdshaderinc` 的 `light()` |
 | **头身比** | 头在屏幕上只有六七十个像素，大人的头放大一成多（七头二变六头半）。放的是头那根骨头，头发跟着，衣服不用重做 | `figure3d.gd` 的 `HEAD_BIG` |
+| **法线传递**（normal transfer） | 头发的明暗、高光照「整颗头当一个球」的法线算，一束束自己的鼓只留四成。各束各算，亮块就碎成一格一格 | `hair_card.gdshaderinc` 的 `round_n` |
+| **天使环**（angel ring） | 高光照球上从头顶往下的走向走，绕头连成一圈，上下沿照每根丝错开 | 同上，`round_t` |
+| **四分之三侧的外轮廓** | 眉尾鼓、眼窝凹、颧骨再鼓、到腮收，起伏两毫米上下；不捏的话远的那边是一条直线，脸就是个蛋。孩子只用一半（`contour`） | `head.py` |
+| **锥形裤**（tapered leg） | 布是照腿往外撑的，小腿多粗裤子就多粗，正面看是两根柱子。落完布再往中线收：膝盖收到 .87，裤脚收到 .74，碰着鞋就停 | `tools/art/figures/taper.py`，`looks.py` 的 `taper` |
+| **剪影**（silhouette） | 小满头顶一撮呆毛（`tuft_`，越小越翘，中年起服帖了）；少年阿蘅马尾甩到一边；中年阿蘅后颈低髻；小满中年起往后梳 | `groom.py` 的 `boy_tousled girl_high low_chignon swept_side` |
 
 读过的资料：[《真·女神转生 V》的角色](https://cgworld.jp/article/unique-characters-and-demons-aimed-at-reproducing-the-original-illustrations-shin-megami-tensei-v.html)（法线修过再烘、头发高光从球面法线来）、[《灵魂骇客 2》的技术站](https://sites.google.com/view/soulhackers2techfeature/home)（明暗图、描边粗细）、[眼形怎么分性格](https://tips.clip-studio.com/zh-tw/articles/6515?org=1)。
 
@@ -79,6 +84,11 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 大红和青绿是两个主角的记号，街坊不用。
 
 ## 5. 坑
+
+- 张大嘴时下牙只剩两头的尖，从嘴角戳出来像獠牙：`anime_mouth.gdshader` 里整排下牙不画。
+- 立领开口低的（老年阿蘅），歪头时领子里露空：`cast.py` 的 `nape` 多留几圈脖子的皮。
+- `taper.py` 直接改做好的 `*_wear.glb`，**同一个文件只跑一次**，跑两次会收两遍；用 `dress.py` 新做的已经收过。
+- 上了岁数的人，眉头高低、法令纹、眼睑一起往下，凑起来就是苦相：老了也留一个朝上的嘴角，`frown` 归零。
 
 - **眼透靠画的先后**：脸、眼白、头发按 `render_priority` 画。引擎的深度预画（`rendering/driver/depth_prepass`）会先把头发的深度写好，眼白就记不上号，所以在 `project.godot` 里关了；手机显卡本来就不走那一遍。
 

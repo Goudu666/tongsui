@@ -37,10 +37,13 @@ function arcToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => bo
   return top.length === 1 ? top[0].id : lifePickWeighted(s, top, function (x) { return x.weight; })!.id;
 }
 
-/** 早上排好的这一步，这一段来不来。看对方的那几条再看一遍：对方今天先走了一步，这一版可能就不对了，明天重排 */
-function arcStill(s: LifeState, c: Content, role: Role, id: string): boolean {
-  var ev = lifeFindEvent(c, id);
-  if (!(ev.when ? storyNow(ev, s.world!.slot) : s.world!.slot >= ARC_SLOT)) return false;
+/** 这一段来不来 */
+function arcNow(ev: LifeEvent, slot: number): boolean {
+  return ev.when ? storyNow(ev, slot) : slot >= ARC_SLOT;
+}
+
+/** 早上排好的这一步还对不对：对方今天先走了一步，看对方标记的这一版可能就不对了，明天重排 */
+function arcStill(s: LifeState, role: Role, ev: LifeEvent): boolean {
   var ta = ev.requires.ta, flags = s.persons![lifeOther(role)].flags;
   return !ta || (lifeHasAll(flags, ta.flags) && lifeHasNone(flags, ta.notFlags));
 }

@@ -7,6 +7,7 @@ const PATH := "res://data/kin.json"
 const HOME_SLOTS := ["morning", "evening", "night"]  ## 白天上班上学去了
 const GAP := 78.0        ## 两个人至少隔这么远
 const BESIDE := 105.0    ## 爱人站在饭桌外手多远
+const MATES := {"song": "宋", "ji": "纪", "shao": "邵"}  ## 是哪一位（server/src/family.ts 的 MATES）
 
 static var _said := {}
 
@@ -81,8 +82,13 @@ static func _mate(role: String, mate: Dictionary, slot: String, old: bool) -> Di
 	elif old:
 		key = "old"
 	var wife := role == "qing"
+	# 是哪一位（events/mate.yaml）：认出来以后有名有姓，平常的话里掺上自己的几句
+	var who := str(mate.get("who", ""))
+	var talk: Array = lines.get(key, [])
+	if MATES.has(who) and key in ["morning", "evening", "night", "old"]:
+		talk = talk + (lines.get(who, []) as Array)
 	return {
-		"id": ("kin_wife" if wife else "kin_husband") + ("_old" if old else ""), "owner": role, "name": "爱人", "lines": lines.get(key, []),
+		"id": ("kin_wife" if wife else "kin_husband") + ("_old" if old else ""), "owner": role, "name": ("老" if old else "小") + str(MATES[who]) if MATES.has(who) else "爱人", "lines": talk,
 		"kind": ("granny" if wife else "grandpa") if old else ("woman" if wife else "man"),
 		"height": 0.0, "work": "gaze" if key == "cold" else ("cook" if slot == "evening" and not old else "talk"),
 	}

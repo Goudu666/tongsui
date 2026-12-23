@@ -77,6 +77,7 @@
 - **`hits.move` / `hits.door`**：搬家，见 [`BIRTH.md`](BIRTH.md) 第七节。两样一起写。
 - **`hits`**：落到个人头上的。每个人从上往下取第一条 `requires` 满足的，可以一条都不中。生之前的不吃。
 - 每件大事至少要动一样：`lines`、`wages`、`hits`，或者有别的内容（行动、关口选项、事件、路线的 `requires`）读它的标记。纯新闻 build-content 不收。
+- 正文里的钱数、物件、说法要对得上五个年代，对不上的 `tools/period.mjs` 会拦（`content/period.yaml`，规矩在 [`MONEY.md`](MONEY.md) 第四节）。
 - 内容里读年代一律用 `requires.flags` / `notFlags` 读 `era_*`。关口选项可以要年代标记（`m_settle.unit` 要 `era_fenfang`，`m_settle.quota` 要 `era_huiluo`），但每道关仍要有一个无门槛的兜底。只在某个年代出现的普通事件放在 `content/events/eras.yaml`（现在七件：停薪留职、分房榜、厂门口、排队、课间、占座、头一趟）。
 
 ## 判线只走两个入口

@@ -45,11 +45,11 @@
   stage: young
   where: arcade_net
   when: [ 1080, 1320 ]
-  hint: 网吧里泡面的味儿飘出来了。
+  hint: 游戏厅里飘出来一股泡面味儿。
   weight: 8
   requires: { minAge: 19, maxAge: 27, flags: [ p_apart ] }
-  title: 包夜五块
-  text: "网吧包夜，五块钱。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。"
+  title: 包夜
+  text: "游戏厅里间能包夜。一个是赶着交东西，一个是没地方睡。后半夜，隔着一排显示器，看见了对方的头顶。"
   options:
     - { id: noodle, text: "泡一碗面，两把叉子", cost: 0.3, tags: [ gentle ], effects: { self: { mood: 5, hunger: 10 } } }
     - { id: type, text: "帮着打字", tags: [ responsible ], effects: { self: { mind: 0.2, mood: 3, energy: -5 } } }

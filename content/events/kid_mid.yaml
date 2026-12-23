@@ -89,7 +89,7 @@
   weight: 3
   requires: { minAge: 5, maxAge: 10, notFlags: [fam_rich, fam_poor] }
   title: 二十四色
-  text: 文具店的玻璃柜里摆着一盒二十四色的水彩笔，九块八。大人说：「你攒一半，剩下的家里添。」
+  text: 文具店的玻璃柜里摆着一盒二十四色的水彩笔，摆了一个夏天。大人说：「你攒一半，剩下的家里添。」
   options:
     - id: save
       text: 一毛一毛攒够一半
@@ -369,7 +369,7 @@
   weight: 8
   requires: { minAge: 13, maxAge: 17, flags: [rx_km_set], notFlags: [fam_rich, fam_poor] }
   title: 第十二本
-  text: 学校图书室处理旧书，一毛一本，摊在操场边上。最底下那本，书脊上印着「十二」。家里那套，一直缺这一本。
+  text: 学校图书室处理旧书，摊在操场边上，论斤卖。最底下那本，书脊上印着「十二」。家里那套，一直缺这一本。
   options:
     - id: buy
       text: 买回去插上

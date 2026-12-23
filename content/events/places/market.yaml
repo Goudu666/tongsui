@@ -89,11 +89,11 @@
   hint: 有人蹲在摊前挑了半天。
   weight: 3
   requires: { minAge: 16, maxAge: 17 }
-  title: 五毛钱
-  text: 有人蹲下挑了半天，一斤西红柿非要便宜五毛。大人去进货了，摊上就你一个。
+  title: 讲价
+  text: 有人蹲下挑了半天，一斤西红柿非要再便宜点。大人去进货了，摊上就你一个。
   options:
     - id: give
-      text: 让五毛，搭两根葱
+      text: 让一点，搭两根葱
       tags: [gentle]
       effects: { self: { charm: 1 } }
     - id: hold
@@ -101,7 +101,7 @@
       tags: [competitive]
       effects: { self: { mind: 1, mood: -2 } }
     - id: pay
-      text: 让了，五毛自己补上
+      text: 让了，差的自己补上
       cost: 1
       tags: [responsible]
       effects: { self: { charm: 1, mood: 3 } }

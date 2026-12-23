@@ -131,11 +131,11 @@ catches:
       text: 一个讲今天的题，一个说病房里的事。讲完了，说完了，两个人谁也没起身。
       memory: 谁也没起身
       bond: { sync: 3, close: 2 }
-  # 春游的三十块（content/events/family.yaml）：兜里有的先垫上，兜里没有的拉着去车铺挣回来还
+  # 春游的钱（content/events/family.yaml）：兜里有的先垫上，兜里没有的拉着去车铺挣回来还
   f_trip_money:
     - pair: [pay, earn]
       text: 一个先把钱垫上了，一个拉上TA去车铺蹲了三个下午。钱还回去那天，叠得方方正正。
-      memory: 叠好的三十块
+      memory: 叠好的春游钱
       bond: { sync: 2, close: 2 }
 
 # ---------------------------------------------------------------------------

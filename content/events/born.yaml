@@ -66,8 +66,8 @@
   stage: teen
   weight: 9
   requires: { minAge: 15, maxAge: 17, flags: [ born_yard ], notFlags: [ yard_gone, dropout ] }
-  title: 一天六块
-  text: 同院的大哥在工地扛水泥，一天六块，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」
+  title: 扛水泥
+  text: 同院的大哥在工地扛水泥，工钱一天一结，晚上还管一顿肉。他拍拍你的肩：「放了假，跟我去？」
   options:
     - { id: go, text: 去，把整个暑假干满, tags: [ responsible ], effects: { self: { body: 1.5, mind: -0.5, energy: -20 }, money: 14, flags: [ rx_bd_site ] } }
     - { id: half, text: 干半个月，留半个月念书, tags: [ patient ], effects: { self: { body: 0.5, mind: 0.5, energy: -12 }, money: 6, flags: [ rx_bd_site ] } }
@@ -222,9 +222,9 @@
   weight: 6
   requires: { minAge: 23, maxAge: 29, flags: [ born_tongzi ], notFlags: [ parent_gone ] }
   title: 腾一间
-  text: 隔壁空出来半间，厂里说谁先交十块归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。
+  text: 隔壁空出来半间，管房的说谁先交钱归谁。你爸妈让你要，往后成家用。那半间朝北，终年不见太阳。
   options:
-    - { id: take, text: 交十块，占上, cost: 10, tags: [ responsible ], effects: { self: { mood: 3, energy: 4 } } }
+    - { id: take, text: 把钱交了，占上, cost: 10, tags: [ responsible ], effects: { self: { mood: 3, energy: 4 } } }
     - { id: give, text: 让给走廊那头五口人的, tags: [ gentle ], effects: { self: { charm: 1, mood: 2 } } }
     - { id: leave, text: 说不想一辈子住这儿, tags: [ adventure ], effects: { self: { mind: 0.5, mood: -3 } } }
 - id: bd_t_salt_back
@@ -335,7 +335,7 @@
   title: 不响的电话
   text: 你爸退下来头一个月，家里的电话一天没响过。他拿起听筒听了听，有声，又搁回去了。
   options:
-    - { id: ring, text: 出门用公用电话打回去, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: ring, text: 出了门，打一个回去, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: chess, text: 领他去河边看下棋, tags: [ patient ], effects: { self: { mood: 3, energy: -4, charm: 0.3 } } }
     - { id: busy, text: 说线路可能有毛病, tags: [ solitude ], effects: { self: { mood: -2 } } }
 - id: bd_c_sign
@@ -470,7 +470,7 @@
   weight: 8
   requires: { flags: [ born_villa ] }
   title: 一张门票
-  text: 小洋楼改成了展馆，门票十块。铁门上那个铃，写着请勿触摸。
+  text: 小洋楼改成了展馆，进门先买票。铁门上那个铃，写着请勿触摸。
   options:
     - { id: ticket, text: 买张票，进去看看, cost: 2, tags: [ patient ], effects: { self: { mood: 6 } } }
     - { id: bell, text: 按一下那个铃, tags: [ adventure ], effects: { self: { mood: 7 } } }

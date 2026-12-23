@@ -29,7 +29,7 @@
   weight: 7
   requires: { minAge: 12, maxAge: 17, flags: [ p_apart ], gap: [ 1, 4 ] }
   title: 找平
-  text: "学校查头发。一个花五毛坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。"
+  text: "学校查头发。一个花钱坐在椅子上，一个是家里拿推子推的，后脑勺一道沟，来问找个平要多少钱。"
   options:
     - { id: free, text: "让师傅一块儿找平", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: mirror, text: "两面镜子对着照那道沟", tags: [ adventure ], effects: { self: { mood: 6 } } }
@@ -88,12 +88,12 @@
   hint: 照相馆门口摆着一筐底片。
   weight: 14
   requires: { minAge: 60, flags: [ p_ln_photo ] }
-  title: 一块钱一张
-  text: "照相馆清底片，一块钱一张。翻着一条，两个小脑袋挨着。"
+  title: 一筐底片
+  text: "照相馆清底片，论张卖。翻着一条，两个小脑袋挨着。"
   options:
     - { id: light, text: "举起来对着太阳看", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: cut, text: "剪开，一人一张", tags: [ patient ], effects: { self: { mood: 4 } } }
-    - { id: joke, text: "问师傅怎么才卖一块", tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: joke, text: "问师傅怎么舍得卖", tags: [ adventure ], effects: { self: { mood: 5 } } }
   resonance:
     light: { text: "底片上头发是白的。跟现在一样。", memory: 白头发的底片, bond: { sync: 5, close: 6 } }
     cut: { text: "剪子到了跟前，又收起来了。轮着放，一家一个月。", memory: 没剪开的底片, bond: { sync: 5, close: 6 } }

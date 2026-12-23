@@ -245,7 +245,7 @@ func _counter() -> void:
 	b(x - 0.7, x + 0.75, 0.0, 1.0, -3.4, -2.75, Color("#6b4a5a"))
 	b(x - 0.76, x + 0.81, 1.0, 1.07, -3.46, -2.68, CREAM)
 	f(x - 0.55, x + 0.6, 0.28, 0.8, -2.748, BLACK)
-	_labels["coin"] = _label("一块 四个币", Vector3(x + 0.02, 0.54, -2.73), 0.0054, YEL)
+	_labels["coin"] = _tag(["一块 四个币", "一块 三个币", "一块 一个币", "扫码 换币", "换  币"], Vector3(x + 0.02, 0.54, -2.73), 0.0054, YEL)
 	for i in 5:
 		cyl("c", Vector3(x - 0.5 + i * 0.1, 1.07, -2.95), 0.036, 0.036, 0.05 + 0.03 * ((i * 3) % 4), 9, YEL)
 	for i in 4:
@@ -287,7 +287,7 @@ func _net() -> void:
 		neon([pts[i], pts[i + 1]], "neon_a", Color("#7fe0cc"), 0.01)
 	for i in 13:
 		ell(pts[i], Vector3.ONE * (0.045 + 0.02 * (i % 3)), YEL if i % 4 == 0 else Color("#ff9ab8"), 8, 6, "glow" if i % 4 == 0 else "neon_b")
-	_labels["net"] = _label("上 网 两 块 一 小 时", Vector3(25.5, 3.83, ZB + 0.03), 0.0066, Color("#ffd98a"))
+	_labels["net"] = _tag(["上 网 五 块 一 小 时", "上 网 两 块 一 小 时", "上 网 四 块 一 小 时", "上 网 请 到 前 台", "老 机 器 寄 存"], Vector3(25.5, 3.83, ZB + 0.03), 0.0066, Color("#ffd98a"))
 	# 泡面、烟灰缸、可乐罐
 	for e in [[22.7, "#d9503f"], [25.3, "#3f7fb0"], [27.9, "#d9503f"]]:
 		lathe(Vector3(e[0], 0.84, -3.72), [[0.06, 0.0], [0.085, 0.13], [0.09, 0.14], [0.0, 0.135]], Color(str(e[1])), 10)

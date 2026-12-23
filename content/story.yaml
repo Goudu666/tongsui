@@ -3099,8 +3099,8 @@ events:
             mood: 3
     resonance:
       split:
-        text: 钱凑在一个盘子里，多出两毛。推过来推过去，出门买了两根冰棍。
-        memory: 多出的两毛
+        text: 钱凑在一个盘子里，多出来一点零的。推过来推过去，出门买了两根冰棍。
+        memory: 多出的零头
         bond:
           sync: 3
           close: 2
@@ -3943,7 +3943,7 @@ events:
     slot: night
     next: 年三十晚上，楼里
     title: 年三十
-    text: 年三十，楼道里挤着行李箱和电动车。两扇门都开着，饺子往对门端，端回来的还是饺子。
+    text: 年三十，楼道里挤着行李箱和自行车。两扇门都开着，饺子往对门端，端回来的还是饺子。
     options:
       - id: roof
         text: 上楼顶放挂炮

@@ -1,0 +1,75 @@
+name: android-device
+
+# 真的装进安卓跑一圈：x86_64 的包 + 模拟器（KVM）。看启动、切后台回来、内存、着色器在安卓的 GLES 上编不编得过。
+# 模拟器没有真显卡，帧率不作数。慢（半小时上下），只在碰了相关文件的 PR 上跑，平时手动点。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/android_device.yml
+      - tools/ci/device_tour.sh
+      - client/tests/device_tour.*
+      - client/scripts/world3d/heat3d.gd
+      - client/shaders/3d/**
+
+concurrency:
+  group: android-device-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: 安卓模拟器 · 出包
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - uses: actions/checkout@v7
+      - name: 换成模拟器用的架构，主场景换成走一圈
+        run: |
+          sed -i -E 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|^exclude_filter="tests/\*, |exclude_filter="|' client/export_presets.cfg
+          sed -i -E 's|^run/main_scene=.*|run/main_scene="res://tests/device_tour.tscn"|' client/project.godot
+      - name: 打包
+        env:
+          OUT_DIR: /tmp/apk
+        run: bash tools/ci/build_apk.sh && mv /tmp/apk/*.apk /tmp/apk/tour.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tour-apk
+          path: /tmp/apk/tour.apk
+          compression-level: 0
+          retention-days: 3
+
+  tour:
+    name: 安卓模拟器 · 走一圈
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tour-apk
+          path: apk
+      - name: 打开 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/ci/device_tour.sh apk/tour.apk tour
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tour
+          path: tour
+          if-no-files-found: ignore

@@ -141,7 +141,7 @@ func _changed(what: String) -> String:
 
 ## 屏幕刷新率能整除出来的两挡：快的不超过六十来帧，慢的三十上下。除不尽的帧数会一长一短，看着一顿一顿的。
 static func gears_for(hz: float) -> Array:
-	if hz < 40.0:
+	if is_nan(hz) or hz < 40.0:  # 问不到
 		hz = 60.0
 	var fast := 0.0
 	var slow := 0.0

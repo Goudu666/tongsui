@@ -44,7 +44,7 @@ func _initialize() -> void:
 	check(Pace.gears_for(60.0) == [60.0, 30.0], "60 Hz 该是 60 / 30")
 	check(Pace.gears_for(90.0) == [45.0, 30.0], "90 Hz 该是 45 / 30，现在 %s" % [Pace.gears_for(90.0)])
 	check(Pace.gears_for(120.0) == [60.0, 40.0], "120 Hz 该是 60 / 40")
-	check(Pace.gears_for(-1.0) == [60.0, 30.0], "问不到刷新率当 60 Hz")
+	check(Pace.gears_for(-1.0) == [60.0, 30.0] and Pace.gears_for(NAN) == [60.0, 30.0], "问不到刷新率当 60 Hz")
 	check(Pace.cap_for(30.0) > 30 and Pace.cap_for(30.0) < 34, "锁帧的数要比那一挡略快一点点")
 
 	var fast := Phone.new(11.0)

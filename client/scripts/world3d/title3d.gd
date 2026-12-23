@@ -96,7 +96,7 @@ static func forget_slow() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mobile := OS.has_feature("mobile") or OS.has_feature("web")
+	var mobile := Stage3D.phone() or OS.has_feature("web")
 	_render_scale = 1.0 if quality == "keyart" else (0.8 if mobile else 1.0)
 	_build_viewports(mobile)
 	_build_world(mobile)

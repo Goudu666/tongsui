@@ -1,5 +1,5 @@
 extends Control
-## 标题页的实时 3D：3 号楼的楼顶，夏末秋初的傍晚。两个刚上中学的孩子并排坐在女儿墙上晃着腿说话，
+## 标题页的实时 3D：3 号楼的楼顶，夏末秋初，天快亮了。两个刚上中学的孩子并排坐在女儿墙上晃着腿说话，
 ## 背后是一片高高低低的屋顶、海河、铁桥，对岸的楼一格一格亮起灯来。镜头很慢地推近、又退回去；
 ## 风从河上吹过来：晾的床单一鼓一鼓、槐树叶子晃着往下掉、天上一群鸽子绕圈。
 ##
@@ -16,6 +16,7 @@ const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Kit3 := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
+const Look := preload("res://scripts/world3d/look3d.gd")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 
@@ -27,7 +28,7 @@ const CFG := "user://title3d.cfg"
 ## 标题页这一镜：搭哪张景、几点、什么季节；两个人多大、在哪、干什么；镜头从哪推到哪
 const TITLE := {
 	"set": "res://scripts/world3d/roof3d.gd",
-	"look": "teen", "season": "autumn", "minute": 985.0, "night": 0.0,
+	"look": "teen", "season": "autumn", "minute": 985.0, "night": 0.0, "dawn": true,
 	"figs": [
 		{"role": "qing", "stage": "teen", "at": Vector3(2.05, 0.0, 0.2), "yaw": -0.14, "pose": "perch_q"},
 		{"role": "mei", "stage": "teen", "at": Vector3(2.98, 0.0, 0.2), "yaw": -0.10, "pose": "perch_m"},
@@ -44,12 +45,26 @@ const TITLE := {
 	"leaves": true,
 }
 
+## 天亮（《同岁》，dawn 写了 true 的镜头）：歌一起，天还没亮，粉青；第八小节合成器一掀，太阳正好出来，一小节里全亮。
+## [主光, 影, 天顶, 半空, 天边, 云亮, 云影]，前一行天亮前，后一行天亮了
+const DAWN := [
+	["#9fb4e4", "#4a5896", "#1f3f86", "#5aa6cc", "#f6b6b4", "#f2bccb", "#4c5c9e"],
+	["#ffe0a0", "#8276b4", "#3288c8", "#8cd2d8", "#ffd896", "#fff0c8", "#c890b2"],
+]
+const RISE_AT := 24.0        ## 没有歌的时候（静音、放老歌），也是这一秒太阳出来
+
 signal gave_up                ## 自动模式量出来太卡
 
 static var settings_gen := 0  ## 菜单里改一次画面加一（title_art 看到变了就照新设置来：改成 2D 就拆、选了实时 3D 就不量）
 
 var shot: Dictionary = TITLE
 var quality := "auto"         ## auto 跟着设备 / keyart 出图（满分辨率、8x 抗锯齿、没有颗粒）
+var rise := 0.0               ## 天亮到几成（只有 dawn 的镜头用）
+var _rise_drawn := -1.0
+var _flash := 0.0             ## 太阳出来那一下，光多漫出来一口
+var _heard := -1.0            ## 标题曲放到第几秒（audio/main_observer.gd 写）；没在放是 -1
+var glow_vp: SubViewport
+var rim: DirectionalLight3D
 var hold := -1.0              ## 0~1：镜头定在半路（出图用）；< 0 一来一回地推
 var vp: SubViewport
 var soft_vp: SubViewport
@@ -96,15 +111,16 @@ static func forget_slow() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("hears_title")
 	var mobile := Stage3D.phone() or OS.has_feature("web")
 	_render_scale = 1.0 if quality == "keyart" else (0.8 if mobile else 1.0)
 	_build_viewports(mobile)
 	_build_world(mobile)
 	_build_set()
-	_apply_light()
 	_place_camera(0.0)
 	_watching = quality != "keyart" and Stage3D.mode == "auto"
 	_resize()
+	_apply_light()   # 要先知道镜头朝哪、画面多大：光从太阳在画面上的那一点漫开
 	resized.connect(_resize)
 
 
@@ -120,7 +136,9 @@ func _build_viewports(mobile: bool) -> void:
 	soft_vp = SubViewport.new()
 	soft_vp.disable_3d = true
 	soft_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(soft_vp)
+	glow_vp = Look.glow_view(soft_vp)
+	glow_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(glow_vp)
 	vp = SubViewport.new()
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_8X if quality == "keyart" else (Viewport.MSAA_2X if mobile else Viewport.MSAA_4X)
@@ -148,6 +166,7 @@ func _build_viewports(mobile: bool) -> void:
 	post.shader = POST
 	post.set_shader_parameter("sharp", vp.get_texture())
 	post.set_shader_parameter("soft", soft_vp.get_texture())
+	post.set_shader_parameter("far_glow", glow_vp.get_texture())
 	out.material = post
 	add_child(out)
 
@@ -157,6 +176,7 @@ func _resize() -> void:
 	var s := Vector2i((px * _render_scale).round())
 	vp.size = s
 	soft_vp.size = Vector2i(maxi(4, s.x / 4), maxi(4, s.y / 4))
+	Look.size_glow(glow_vp, s)
 	var bm: ShaderMaterial = (soft_vp.get_child(1) as TextureRect).material
 	bm.set_shader_parameter("src_px", Vector2(1.0 / s.x, 1.0 / s.y))
 	sky.set_shader_parameter("dot_px", s.y / 1080.0 * 5.0)
@@ -190,6 +210,12 @@ func _build_world(mobile: bool) -> void:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
 	root3d.add_child(sun)
+	rim = DirectionalLight3D.new()   # 轮廓光：太阳在两个人身后，边上勾一道亮的，只照人
+	rim.shadow_enabled = false
+	rim.light_cull_mask = Stage3D.FIG_LAYER
+	rim.light_specular = 0.35
+	rim.visible = false
+	root3d.add_child(rim)
 	cam = Camera3D.new()
 	cam.near = 0.2
 	cam.far = 900.0
@@ -216,6 +242,8 @@ func _build_set() -> void:
 		root3d.add_child(f)
 		f.scale = Vector3.ONE * float(shot.get("fig_scale", 1.12))
 		f.build(str(fd.role), str(fd.stage))
+		for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
+			g.layers |= Stage3D.FIG_LAYER
 		f.position = fd.at
 		f.rotation.y = float(fd.get("yaw", 0.0))
 		f.pose = str(fd.get("pose", ""))
@@ -275,13 +303,19 @@ func _apply_light() -> void:
 	var weather := str(shot.get("weather", ""))
 	var overcast := 0.9 if weather == "rain" else (0.6 if weather == "snow" else 0.0)
 	var pal: Array = Stage3D.palette_at(float(shot.get("minute", 985.0)), night, overcast)
+	var dawn := bool(shot.get("dawn", false))
+	if dawn:
+		for k in 7:
+			pal[k] = Color(str(DAWN[0][k])).lerp(Color(str(DAWN[1][k])), rise)
 	var key: Color = pal[0]
 	var shade: Color = (pal[1] as Color).lightened(float(shot.get("lift", 0.1)) * (1.0 - night))
 	sun.look_at_from_position(Vector3.ZERO, (shot.get("key", Vector3(0.74, -0.34, -0.58)) as Vector3).normalized(), Vector3.UP)
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
-	sun.light_energy = 1.0
+	sun.light_energy = lerpf(0.45, 1.0, rise) if dawn else 1.0
 	env.ambient_light_color = shade
 	var disc: Vector3 = (shot.get("sun", Vector3(0.3, 0.1, -1.0)) as Vector3).normalized()
+	if dawn:
+		disc = (disc + Vector3(0.0, -0.13 * pow(1.0 - rise, 1.5), 0.0)).normalized()   # 从对岸楼顶底下升上来
 	for kv in [["zenith", pal[2]], ["mid", pal[3]], ["horizon", pal[4]], ["cloud_col", pal[5]], ["cloud_shadow", pal[6]],
 			["disc_col", Color("#ffe9a8").lerp(Color("#f6f1e6"), night).lerp(pal[3], overcast)], ["night_k", night * (1.0 - overcast)],
 			["cloud_amt", 0.36 + overcast * 0.4], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
@@ -290,7 +324,7 @@ func _apply_light() -> void:
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)
 	RenderingServer.global_shader_parameter_set("g_snow", 1.0 if weather == "snow" else (0.35 if str(shot.get("season", "")) == "winter" else 0.0))
 	# windows：天还亮着，近处几户先开了灯
-	var lit := clampf(maxf(night * 1.15, float(shot.get("windows", 0.0))) + overcast * 0.2, 0.0, 1.0)
+	var lit := clampf(maxf(night * 1.15, float(shot.get("windows", 0.0)) * (lerpf(1.3, 0.35, rise) if dawn else 1.0)) + overcast * 0.2, 0.0, 1.0)
 	RenderingServer.global_shader_parameter_set("g_night", lit)
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
@@ -300,6 +334,34 @@ func _apply_light() -> void:
 	post.set_shader_parameter("halo", 0.3 * night)
 	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.0)))
 	post.set_shader_parameter("grain", 0.006 if quality == "keyart" else 0.010)
+	var at := cam.unproject_position(cam.global_position + disc * 50.0) / Vector2(vp.size) if cam.is_inside_tree() and vp.size.x > 8 else Vector2(0.56, 0.42)
+	_grade(pal, rise if dawn else 1.0, night, overcast, at)
+
+
+## 成片那一层：光从太阳那儿漫开，暗处偏影色、亮处偏主光（look3d.gd）
+func _grade(pal: Array, up: float, night: float, overcast: float, at: Vector2) -> void:
+	Look.dress(post, float(shot.get("minute", 985.0)), night, overcast, false, 1.04, [pal[0], pal[1]])
+	var clear := (1.0 - overcast) * (1.0 - night)
+	post.set_shader_parameter("glow", lerpf(0.5, 0.7, up) + 0.5 * _flash)
+	post.set_shader_parameter("wash_at", at)
+	post.set_shader_parameter("wash_r", lerpf(0.7, 1.0, up))
+	post.set_shader_parameter("wash_col", pal[4])
+	post.set_shader_parameter("wash", clear * (lerpf(0.10, 0.20, up) + 0.28 * _flash))
+	post.set_shader_parameter("gain", lerpf(1.02, 1.08, up))
+	rim.visible = clear > 0.05
+	rim.look_at_from_position(Vector3.ZERO, Vector3(-0.42, -0.06, 0.90), Vector3.UP)
+	rim.light_color = (pal[4] as Color).lerp(Color("#fff0c8"), 0.35)
+	rim.light_energy = clear * (lerpf(0.45, 0.95, up) + 0.4 * _flash)
+
+
+## 标题曲放到第几秒。歌放完一遍会从头来，天亮了就不再黑回去
+func hear(sec: float) -> void:
+	_heard = sec
+
+
+## 天亮多少：前二十四秒慢慢透一点亮，掀开那一小节（三秒）里太阳出来
+static func rise_at(sec: float) -> float:
+	return 0.30 * smoothstep(2.0, RISE_AT, sec) + 0.70 * smoothstep(RISE_AT, RISE_AT + 3.0, sec)
 
 
 func _apply_lamps(on: float) -> void:
@@ -326,6 +388,13 @@ func _place_camera(u: float) -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	if bool(shot.get("dawn", false)) and hold < 0.0:
+		var sec := _heard if _heard >= 0.0 else t
+		rise = maxf(rise, rise_at(sec))
+		_flash = exp(-maxf(sec - RISE_AT, 0.0) * 0.9) * smoothstep(RISE_AT, RISE_AT + 0.4, sec) if rise < 1.0 or _flash > 0.01 else 0.0
+		if absf(rise + _flash - _rise_drawn) > 0.002:
+			_rise_drawn = rise + _flash
+			_apply_light()
 	var u := hold
 	if u < 0.0:
 		var per := float(shot.get("period", 48.0))

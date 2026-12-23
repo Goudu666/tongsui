@@ -181,6 +181,13 @@ func swell() -> float:
 	return SongBook.swell(_song, _t) * (1.0 if _variant == "a" else 0.5)  # 没有鼓、没有主旋律的那两遍，画面也轻一点
 
 
+## 标题曲放到第几秒（标题页等第八小节太阳出来）。没在放、放的是老歌，是 -1
+func title_time() -> float:
+	if _single_now != "title" or not _single.playing or SongBook.song("title").is_empty():
+		return -1.0
+	return maxf(0.0, _single.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+
+
 ## 结局曲从头再放（一生回放「再放一遍」）。还没轮到它（上一首正在淡出）就不用管，它自己会从头起
 func restart_ending() -> void:
 	if _single_now == "ending" and _single.stream != null:

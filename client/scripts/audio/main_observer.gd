@@ -280,6 +280,8 @@ func _process(delta: float) -> void:
 	_watch_toast()
 
 	if not in_world:
+		if scene == "title":  # 标题页的天跟着标题曲亮（world3d/title3d.gd）
+			get_tree().call_group("hears_title", "hear", audio.music.title_time())
 		audio.idle()
 		return
 	var me := _role()

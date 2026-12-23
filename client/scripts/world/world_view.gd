@@ -66,6 +66,7 @@ var actors: Dictionary = {}  ## role -> Actor
 var hints: Array = []
 var controllable := true
 var camera: Camera2D
+var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
 var photo_close := true
 var art: SceneArt
@@ -223,7 +224,7 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.limit_right = int(sc.width)
 	camera.limit_top = int(top)
 	camera.limit_bottom = int(bottom)
-	camera.position = Vector2(me().position.x if me() != null else 0.0, (top + bottom) / 2.0)
+	camera.position = Vector2(eye().position.x if eye() != null else 0.0, (top + bottom) / 2.0)
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
 
@@ -234,7 +235,7 @@ const FLOOR_FOLLOW := 5.0  ## 换层时镜头追得多快
 
 func _floor_of(sc: Dictionary) -> float:
 	var floors: Array = sc.floors
-	var y := me().position.y if me() != null else float(floors[-1])
+	var y := eye().position.y if eye() != null else float(floors[-1])
 	var best := float(floors[-1])
 	for f in floors:
 		if absf(float(f) - y) < absf(best - y):
@@ -423,6 +424,11 @@ func me() -> Actor:
 	return actors.get(my_role)
 
 
+## 镜头跟着谁：平时是我
+func eye() -> Actor:
+	return actors.get(watching if watching != "" else my_role)
+
+
 ## 人生阶段变了（长大了），换外观
 func set_stage(stage: String) -> void:
 	_stage_now = stage
@@ -506,10 +512,11 @@ func _process(delta: float) -> void:
 			var buf = buffers[r]
 			if not other.is_local and not buf.is_empty():
 				other.net_target = buf.sample(render_t)
-	camera.position.x = a.position.x
+	var seen := eye()
+	camera.position.x = seen.position.x
 	if not _taking_photo:
 		_follow_floor(delta)
-	_enter_scene(scene_at(a.position.y))
+	_enter_scene(scene_at(seen.position.y))
 	if _taking_photo:
 		_photo_camera()
 	_tap_t += delta
@@ -517,6 +524,9 @@ func _process(delta: float) -> void:
 	if _marks_t >= MARKS_EVERY:
 		_marks_t = 0.0
 		_marks.queue_redraw()
+	if watching != "":
+		seen.visible = true
+		return
 	_send_timer += delta
 	_warm_ahead(delta)
 	if _exiting > 0.0:
@@ -990,7 +1000,15 @@ func walk_to_aim() -> bool:
 	var my := me()
 	if mark.is_empty() or my == null or not controllable:
 		return false
-	var target := Vector2(clampf(float(mark.x), 0.0, float(scene.get("width", map.size[0]))), my.position.y)
+	return walk_to_x(float(mark.x))
+
+
+## 顺着脚下这层地面走到这个横坐标
+func walk_to_x(x: float) -> bool:
+	var my := me()
+	if my == null or not controllable:
+		return false
+	var target := Vector2(clampf(x, 0.0, float(scene.get("width", map.size[0]))), my.position.y)
 	my.walk_target = target
 	_tap_fx = target
 	_tap_t = 0.0
@@ -1187,7 +1205,7 @@ func partner_doing(spot: Dictionary, act: Dictionary) -> bool:
 # ======================================================================
 
 func draw_marks(c: CanvasItem) -> void:
-	if map.is_empty():
+	if map.is_empty() or watching != "":
 		return
 	var f := P.display()
 	var near := nearest_spot()

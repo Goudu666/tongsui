@@ -256,6 +256,7 @@ const sum = (st) => st.body + st.mind + st.charm + st.luck;
       t.world.warm = true;
       const prev = lifeTimeAt(t.turn).age;
       const out = G("lifeEndDay")(t, C);
+      for (const e of out) if (e.kind === "death") assert.ok(e.gone && e.text.startsWith(t.persons[e.gone].name + "在 "), "讣告写明走的是谁、名字后头不空格：" + e.text);
       for (const e of out) if (e.kind === "death") assert.ok(e.age >= prev && e.age <= lifeTimeAt(t.turn).age, `走的岁数 ${e.age} 不在 ${prev}~${lifeTimeAt(t.turn).age}`);
       assert.ok(++guard < 200);
     }

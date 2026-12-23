@@ -35,6 +35,12 @@ const RULES := [
 	[NOT + "对门(家|妈|爸|屋|那屋)", "TA$1"],
 	[NOT + "对门两家", "你们两家"],
 	[NOT + "(?<!门)对门", "TA"],
+	# 两个人不住一栋楼：「叫 TA 下楼」走不通
+	["(叫|喊|约|拉)(了?)TA下楼", "$1$2TA出来"],
+	# 「TA」和汉字之间空一格，和界面上别处的写法一样（「和 TA 一起」）
+	["(?<=[\\x{4e00}-\\x{9fff}])TA(?=[\\x{4e00}-\\x{9fff}])", " TA "],
+	["(?<=[\\x{4e00}-\\x{9fff}])TA", " TA"],
+	["TA(?=[\\x{4e00}-\\x{9fff}])", "TA "],
 ]
 ## 住大杂院的没有楼：没写在哪儿发生的、各自的事，里头的「楼道」「下楼」换成院子里的说法
 const YARD := "yard"
@@ -262,7 +268,7 @@ static func _fit_map(map: Dictionary, abode: Variant, me := "", away := []) -> D
 		if (who as Array)[0] == me:
 			sign.label = "回老屋" if left else "回家"
 		else:
-			sign.label = "去TA家老屋" if left else "去TA家"
+			sign.label = "去 TA 家老屋" if left else "去 TA 家"
 		return sign)
 	var spawn: Dictionary = map.get("spawn", {}).duplicate()
 	for r in spawn:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,wish,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,wish,gone,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -125,7 +125,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "wish", "photo"]:
+	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "wish", "gone", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -277,6 +277,9 @@ func _world() -> void:
 	if _wants("hud"):
 		await _wait(1.6)
 		await _snap("hud")
+		main.hud.needs = {"hunger": 100.0, "energy": 60.0, "mood": 90.0}  # 吃了顿饭：补上的那一截亮一下
+		await _wait(0.45)
+		await _snap("hud_refill")
 		main._toast("同框 · 「俩鸡蛋，多放葱花。」你们说的是同一句。")
 		main.toast.visible = true
 		await _wait(0.6)
@@ -405,6 +408,18 @@ func _world() -> void:
 			await _wait(1.0)
 			await _snap("promise_" + st)
 			main._close_modal()
+	if _wants("gone"):
+		# 离世那一页：上头站着走的那个人
+		var AfterMe: GDScript = load("res://scripts/ui/after_me.gd")
+		var last: Dictionary = main.life.duplicate(true)
+		last["memories"] = [{"title": "柳树底下", "turn": 72, "age": 70, "vivid": 3}]
+		for who in ["qing", "mei"]:
+			main.fx.era_cards([AfterMe.page(who, "qing", 75, last, main.names, main.content)])
+			await _wait(1.6)
+			await _snap("gone_" + who)
+			main.fx._era_tap_at = 0.0
+			main.fx.dismiss()
+			await _wait(0.8)
 	if _wants("habit"):
 		main.last_world.habits = {"qing": {"got": [["legs", 1, 8], ["sweet", 0, 14]], "offer": {"stat": "mind", "tier": 1}}, "mei": {"got": [["fresh", 0, 7], ["laugh", 0, 9]], "offer": null}}
 		main.last_world.fine = {"qing": {"body": 78.4, "mind": 61.2, "charm": 63.0}, "mei": {"body": 50.0, "mind": 70.0, "charm": 60.0}}

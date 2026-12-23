@@ -172,7 +172,8 @@ func show_spot_action() -> void:
 		cost = ["时间不够，下一段再来"]
 	if m.offline_preview:
 		cost = ["回标题，开始一生后能做"]
-	set_action("act", str(act.get("label", "")), ActionText.fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), m.offline_preview or spent or bool(act.get("_late", false)))
+	set_action("act", str(act.get("label", "")), ActionText.fit_parts(P.font(), cost, P.FS_CAPTION, _action_sub_room()), m.offline_preview or spent or bool(act.get("_late", false)),
+		bool(act.get("sleep", false)) and m.world.slot < SLEEP_EARLY_BEFORE and not _sleep_armed())  # 天还亮着的「睡觉」灰着摆（照样能按）：一睁眼满屏最亮的一块不该是它
 	# 剩的时间够做不止一回：旁边给一个「做到点」
 	if plain and not act.has("puppet") and not spent and not m.offline_preview and left > float(act.get("minutes", 60)) + 5.0:
 		m.fill_title.text = "做到 %s" % P.clock(float(WorldView.SLOTS[m.world.slot][1]))

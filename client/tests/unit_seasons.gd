@@ -6,7 +6,8 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 ## 夏天短打、冬天厚衣服，这几身一定要有；别的岁数平常那身就合适
 const MUST := ["mei_young_summer", "qing_young_summer", "mei_middle_summer", "qing_middle_summer", "mei_old_summer", "qing_old_summer",
-	"mei_childhood_autumn", "qing_childhood_autumn", "mei_childhood_winter", "qing_childhood_winter", "mei_young_winter", "qing_young_winter", "mei_middle_winter", "qing_middle_winter"]
+	"mei_childhood_autumn", "qing_childhood_autumn", "mei_childhood_winter", "qing_childhood_winter", "mei_young_winter", "qing_young_winter", "mei_middle_winter", "qing_middle_winter",
+	"folk_man_summer", "folk_worker_summer", "folk_grandpa_summer", "folk_aunt_summer", "folk_granny_summer", "folk_woman_winter", "folk_boy_winter", "folk_girl_winter"]
 var bad := 0
 
 
@@ -70,9 +71,10 @@ func _initialize() -> void:
 				f.sharpen(near)
 				plain.sharpen(near)
 				_need(_faces(f, "skin") < _faces(plain, "skin"), "%s 盖住的皮没去掉（近看 %s）" % [one, near])
-		f.sharpen(true)
-		_need(_faces(f, "cloth") > 20000, "%s 近看不是细的那份" % one)
-		f.sharpen(false)
+		if not id.begins_with("folk"):  # 街坊只有台上那份
+			f.sharpen(true)
+			_need(_faces(f, "cloth") > 20000, "%s 近看不是细的那份" % one)
+			f.sharpen(false)
 		_need(_faces(f, "cloth") < 20000, "%s 台上还穿着细的那份" % one)
 		for loop: String in ["", "sit", "read"]:
 			f.loop = loop
@@ -112,6 +114,17 @@ func _initialize() -> void:
 	_need(st.clothes_season() == "autumn", "冬天进了屋该脱大衣")
 	st.season = "summer"
 	_need(st.clothes_season() == "summer", "夏天在屋里还穿夏装")
+	# 街坊：一个模子的几个人颜色不一样，夏天的薄衣裳比平常的浅
+	var tones_seen := {}
+	for i in 12:
+		var n := Node.new()
+		var look: Dictionary = st._folk_look(n)
+		tones_seen[look.pal.top] = true
+		_need(look.season == "summer", "街坊没按季节穿")
+		n.free()
+	_need(tones_seen.size() > 3, "十二个街坊只有 %d 种衣服颜色" % tones_seen.size())
+	for path: String in ["crowd", "crowd_summer", "crowd_winter"]:
+		_need(ResourceLoader.exists("res://art3d/crowd/%s.png" % path), "远处的人缺一张：%s" % path)
 	st.free()
 	if bad == 0:
 		print("✓ 四季换装：%d 身季节衣服都穿得上、动得起来，换季只留身上这一身" % tones.keys().filter(func(k: String) -> bool: return k.count("_") == 2).size())

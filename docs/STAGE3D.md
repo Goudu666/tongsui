@@ -53,7 +53,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 
 ## 远处的人
 
-`place3d.gd` 的 `person(哪种人, 脚底, 身高, 衣服颜色, 从多高往上露, 朝哪边)`、`bystander()`、`crowd()` 都是贴片，图是 `client/art3d/crowd/crowd.png`：九个街坊的新模型拍的 32 格，站着、背影、坐着吃饭看书、侧着坐车。一个人两个三角形，吃场景的光，也投影子。街坊的模型或衣服改了就重拍：`tools/shots/crowd_atlas.gd`，命令在文件开头。别再拿盒子和球搭没有脸的人。
+`place3d.gd` 的 `person(哪种人, 脚底, 身高, 衣服颜色, 从多高往上露, 朝哪边)`、`bystander()`、`crowd()` 都是贴片，图是 `client/art3d/crowd/crowd.png`（夏天、冬天另有 `crowd_summer.png`、`crowd_winter.png`，换季时换）：九个街坊的新模型拍的 32 格，站着、背影、坐着吃饭看书、侧着坐车。一个人两个三角形，吃场景的光，也投影子。街坊的模型或衣服改了就重拍：`tools/shots/crowd_atlas.gd`，命令在文件开头。别再拿盒子和球搭没有脸的人。
 
 ## 招牌
 
@@ -169,7 +169,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
 - **发热和省电**（`heat3d.gd`）：每 11 秒问一次安卓的热余量（`PowerManager.getThermalHeadroom`，安卓 11 起），烫了锁慢挡，很烫隔半分钟降一级画质，凉下来才往回试。系统开了省电也锁慢挡。
 - 定下来的挡位记在 `user://video.cfg`，下回开机接着用；改了分级把 `Stage3D.TUNE` 加一，老记录作废重量。只有手机锁帧，电脑和网页不锁。
 - **界面的纸和牌子一次画完**：`paper.gd` 把一张纸的影子、纸面、墨线合成一个网格（`Cut`），一样大小的只算一回。引擎的 `draw_polygon`、`draw_polyline` 是一条命令一次绘制，原来一张纸六次。自己画东西尽量走 `Paper`。镜头外头的点位和门牌不画（`world_view.gd` 的 `seen_rect`）。
-- **贴图**：人物的衣服、皮肤、明暗、眼线用 Basis Universal 存（导入设置 `compress/mode=4`）：包里只放一份小的，到机器上再转成显卡认得的格式（电脑 BPTC，手机 ASTC）。直接存显存格式的话安装包里压不动，光这几样就要 150 MB。虹膜最大 512。2D 的图用有损 WebP（`compress/mode=1`，质量 0.8），放大两倍对着看不出差别。一张图的场景自己控制在 40 万面、60 MB 贴图以内。
+- **贴图**：人物的衣服、皮肤、明暗、眼线用 Basis Universal 存（导入设置 `compress/mode=4`）：包里只放一份小的，到机器上再转成显卡认得的格式（电脑 BPTC，手机 ASTC）。直接存显存格式的话安装包里压不动，光这几样就要 150 MB。虹膜最大 512。2D 的图用有损 WebP（`compress/mode=1`，质量 0.8），放大两倍对着看不出差别；新图第一次导入 Godot 默认写成无损，要改成这两个数再连 `.import` 一起交，`server/test/arch.test.mjs` 第 10 条会查。一张图的场景自己控制在 40 万面、60 MB 贴图以内。
 - 数哪些贴图最大：`tools/shots/scene3d.gd -- --scene=street --lod=4 --tex`。
 
 ## 会动的小东西

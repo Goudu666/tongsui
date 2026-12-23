@@ -115,7 +115,7 @@ function wishPick(s: LifeState, c: Content, role: Role, n: number, first: boolea
   var own: WishDef[] = [], open: WishDef[] = [];
   for (var j = 0; j < W.list.length; j++) {
     var d = W.list[j];
-    if (have[d.id]) continue;
+    if (have[d.id] || (d.pair && !s.persons[lifeOther(role)].alive)) continue; // 对门走了：不再冒出要两个人做的
     if (!d.any.length) open.push(d);
     else if (d.any.some(function (f) { return p.flags.indexOf(f) >= 0; })) own.push(d);
   }

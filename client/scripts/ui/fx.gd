@@ -276,6 +276,7 @@ func _enter_card() -> void:
 	_card.modulate.a = 1.0
 	if not _scene.is_empty():
 		var people: Array = people_hook.call() if people_hook.is_valid() and str(_scene.look) == "scene" else []
+		people = _scene.get("people", people)
 		_back.play(str(_scene.look), str(_scene.word), people, _scene.get("photos", []))
 	var rows: Array = []
 	for c in _card.get_children():
@@ -354,6 +355,8 @@ func _deal_era() -> void:
 	for spec in _era_now:
 		if str(spec[0]) == "@photos":
 			_scene = {"look": "album", "word": "", "photos": spec[2]}
+		elif str(spec[0]) == "@people":  # 这张卡上站谁，自己带来（离世那一页）
+			_scene["people"] = spec[2]
 
 
 func _close_era() -> void:
@@ -390,8 +393,13 @@ static func _on_paper(c: Color) -> Color:
 	return c.darkened(0.15) if c.v > 0.7 and c.s < 0.75 else c
 
 
+## 传来的是青或梅（这一页说的是谁）就用它，不然照旧
+static func _own(c: Variant, usual: Color) -> Color:
+	return c if c is Color and (c == P.QING or c == P.MEI) else usual
+
+
 ## 年代卡上的一栏字（Era.specs 排好的 [[字, 字号, 颜色], …]，"@rule" 是两件大事中间的一道细线，
-## "@photos" 是右边那一页相片，_deal_era 拿走了，这儿跳过）。
+## "@photos" 是右边那一页相片、"@people" 是右边站着谁，_deal_era 拿走了，这儿跳过；"@cap" 换掉最底下「点一下接着过」那行）。
 ## more：后面还有几张，底下的小字说一声
 static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	var f := P.display()
@@ -401,21 +409,25 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.custom_minimum_size.x = width
+	var say := "点一下，还有 %d 张" % more if more > 0 else "点一下接着过"
 	for spec in specs:
-		if str(spec[0]) == "@photos":
+		if str(spec[0]) == "@cap":
+			say = str(spec[2])
+			continue
+		if str(spec[0]) in ["@photos", "@people"]:
 			continue
 		if str(spec[0]) == "@rule":
 			var holder := HBoxContainer.new()
 			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var bar := ColorRect.new()
-			bar.color = P.QING if col.get_child_count() < 3 else P.MEI
+			bar.color = _own(spec[2], P.QING if col.get_child_count() < 3 else P.MEI)
 			bar.custom_minimum_size = Vector2(150, 12)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			holder.add_child(bar)
 			col.add_child(holder)
 			continue
 		if int(spec[1]) >= 88:  # 一件大事：大标题
-			var big := Paper.Headline.new(str(spec[0]), int(spec[1]), P.MEI)
+			var big := Paper.Headline.new(str(spec[0]), int(spec[1]), _own(spec[2], P.MEI))
 			big.custom_minimum_size.x = width
 			col.add_child(big)
 			continue
@@ -430,7 +442,7 @@ static func era_column(specs: Array, width: float, more := 0) -> VBoxContainer:
 		l.add_theme_constant_override("line_spacing", int(int(spec[1]) * 0.3))
 		col.add_child(l)
 	var cap := Label.new()
-	cap.text = "点一下，还有 %d 张" % more if more > 0 else "点一下接着过"
+	cap.text = say
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cap.add_theme_font_override("font", f)
 	cap.add_theme_font_size_override("font_size", 32)

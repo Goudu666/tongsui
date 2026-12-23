@@ -72,6 +72,9 @@ func _show_scroll(replay := false) -> void:
 		m._quiet(bar, "翻相册", m.sysmenu.open_album)
 	m._quiet(bar, "再放一遍", func(): _play_scroll(view))
 	m._quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
+	for b in bar.get_children():
+		if b is Button:
+			b.autowrap_mode = TextServer.AUTOWRAP_OFF  # 「存成一张图」折成两行就比旁边的高一头
 	m._primary(bar, "往下看", show_ending_page)
 	if replay:
 		_play_scroll(view)

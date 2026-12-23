@@ -1,0 +1,149 @@
+# 两头都疼的：课桌上的名字、后天的票、喊错的那一声。
+#
+# 接着 debts.yaml 往下写，规矩一样（docs/DRAMA.md 第六节）：选哪头都有人疼，谁也不当坏人；
+# 一头选了，另一头过几十年自己碰上。
+#
+# 线索
+#   课桌    dk_who（小时候，两个人同时开口）→ 指了人的那个：dk_teacher；老了一块儿：dk_desk
+#   票      tk_ticket → 悄悄退了的，TA：tk_stub；说了的，TA：tk_slept
+#                     → 走了的，TA：tk_hall；自己：tk_form
+#   喊错    ww_mom → 应了那一声的，TA：ww_woke
+
+# ===================== 课桌上的名字 =====================
+- id: dk_who
+  kind: mirror
+  stage: childhood
+  where: school
+  when: [ 480, 1020 ]
+  hint: 老师拿尺子敲了敲课桌。
+  weight: 7
+  requires: { minAge: 8, minClose: 15 }
+  title: 谁起的头
+  text: 新课桌上刻了两个名字，一人刻的一个，挨着。老师拿尺子敲敲桌面：「谁起的头？没人说，全班都别放学。」
+  options:
+    - { id: me, text: 站起来说「是我」, tags: [ responsible ], effects: { self: { mood: -2, charm: 0.5 }, flags: [ rx_dk_me ] } }
+    - { id: ta, text: 说是 TA, tags: [ competitive ], effects: { self: { mood: -3 }, flags: [ rx_dk_told ] } }
+    - { id: hush, text: 低着头，不吭声, tags: [ patient ], effects: { self: { mood: -2 }, flags: [ rx_dk_hush ] } }
+  resonance:
+    me: { text: 两把椅子一块儿响。「是我。」「是我。」老师看看这个，看看那个，把尺子搁下了。, memory: 两把椅子, bond: { sync: 4, close: 6 }, flags: [ p_dk ] }
+    ta: { text: 两根手指头，对着指。全班都笑了。放学各走马路一边，到了楼下，谁也不先上楼。, memory: 对着指, bond: { sync: 1, close: -3 }, flags: [ p_dk ] }
+    hush: { text: 天擦黑才放学。四十个人，没有一个说的。走到半路，你捅我一下，我捅你一下。, memory: 没一个说的, bond: { sync: 3, close: 3 }, flags: [ p_dk ] }
+  dissonance: { text: 一个开了口，一个没有。后来在黑板边上站了一节课的，就一个人。, bond: { close: -2 }, flags: [ p_dk ] }
+
+- id: dk_teacher
+  kind: solo
+  arc: desk.2
+  stage: middle
+  requires: { near: true, minAge: 42, maxAge: 57, flags: [ rx_dk_told ], notFlags: [ p_estranged, left_city ], ta: { flags: [ rx_dk_me ] }, alone: false }
+  title: 站了一节课
+  text: 老师退休，摆了一桌。老师指着 TA 笑：「这孩子刻桌子，站了一节课，一句没辩。」
+  options:
+    - { id: say, text: 站起来说「是我指的」, tags: [ responsible ], effects: { self: { mood: 5 }, bond: { close: 7 } } }
+    - { id: pour, text: 给 TA 把杯子满上, tags: [ gentle ], effects: { self: { mood: -2 }, bond: { close: 4 } } }
+    - { id: laugh, text: 跟着大伙儿笑, tags: [ patient ], effects: { self: { mood: -7 } } }
+
+- id: dk_desk
+  kind: mirror
+  stage: old
+  where: school
+  when: [ 540, 1020 ]
+  hint: 操场上堆着旧桌椅。
+  weight: 16
+  requires: { minAge: 60, flags: [ p_dk ], notFlags: [ p_estranged ] }
+  title: 第三排靠窗
+  text: 老学校处理旧桌椅，堆了一操场。翻到底下那张，两个名字还在。
+  options:
+    - { id: carry, text: 抬回家去, tags: [ adventure ], effects: { self: { mood: 6, energy: -8 } } }
+    - { id: sit, text: 找两把椅子，坐下, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: ask, text: 问「到底谁起的头」, tags: [ competitive ], effects: { self: { mood: 5 } } }
+  resonance:
+    carry: { text: 一人抬一头，三站地歇了五回。如今搁在阳台上，码白菜。, memory: 码白菜的课桌, bond: { sync: 3, close: 5 } }
+    sit: { text: 椅子太矮，膝盖顶着桌肚。两只胳膊肘一左一右，还是老地方。, memory: 还是老地方, bond: { sync: 4, close: 5 } }
+    ask: { text: 「你。」「你。」手指头对着指。看操场的老头说，要拉走就快点。, memory: 到老没说清, bond: { sync: 4, close: 5 } }
+  dissonance: { text: 收旧货的车来了。两个人都伸手，把那张按住了。, bond: { close: 3 } }
+
+# ===================== 后天的票 =====================
+- id: tk_ticket
+  kind: solo
+  stage: young
+  weight: 14
+  requires: { near: true, minAge: 22, maxAge: 27, flags: [ p_known ], notFlags: [ left_city, stayed, own_shop, own_stall, p_estranged, p_married ], minClose: 25, ta: { notFlags: [ left_city, parent_gone, rx_tk_went, rx_tk_quiet, rx_tk_told ] }, alone: false }
+  title: 后天的票
+  text: 去外地上班的票买好了，后天的。夜里，救护车停在楼下，抬走了 TA 家老人。TA 家能跑腿的，就 TA 一个。
+  options:
+    - { id: go, text: 后天，照旧走, tags: [ adventure ], effects: { self: { charm: 1, mood: -9 }, bond: { distance: 2, close: -5 }, flags: [ left_city, rx_tk_went ] } }
+    - { id: quiet, text: 退了票，没跟 TA 说, tags: [ gentle ], effects: { self: { mood: -7 }, bond: { close: 5 }, flags: [ stayed, rx_tk_quiet ] } }
+    - { id: tell, text: 退了票，告诉 TA, tags: [ responsible ], effects: { self: { mood: -5 }, bond: { close: 3 }, flags: [ stayed, rx_tk_told ] } }
+
+- id: tk_hall
+  kind: solo
+  arc: ticket_ta.2
+  stage: young
+  requires: { minAge: 22, maxAge: 29, notFlags: [ p_estranged ], ta: { flags: [ rx_tk_went ] }, alone: false }
+  title: 头班车
+  text: 走廊尽头有扇窗户，看得见铁道。五点四十，头班车开过去了。TA 在上头。
+  options:
+    - { id: count, text: 数了数，十六节, tags: [ patient ], effects: { self: { mood: -6 } } }
+    - { id: wave, text: 隔着玻璃，挥了挥手, tags: [ gentle ], effects: { self: { mood: -3 }, bond: { close: 3 } } }
+    - { id: back, text: 转过身，去打开水, tags: [ responsible ], effects: { self: { mood: -5, energy: -4 }, bond: { close: -3 } } }
+
+- id: tk_form
+  kind: solo
+  arc: ticket.3
+  stage: middle
+  requires: { minAge: 33, maxAge: 57, flags: [ left_city, rx_tk_went ], notFlags: [ p_estranged, came_back, p_married, married_other ], alone: false }
+  title: 联系人
+  text: 在外地住了一回院。单子上有一栏：家里来的人，填谁。就你一个。
+  options:
+    - { id: ta, text: 填 TA 的名字和电话, tags: [ gentle ], effects: { self: { mood: 2 }, bond: { close: 7 } } }
+    - { id: work, text: 填单位的电话, tags: [ responsible ], effects: { self: { mood: -5 } } }
+    - { id: blank, text: 空着，交上去, tags: [ solitude ], effects: { self: { mood: -8 } } }
+
+- id: tk_stub
+  kind: solo
+  arc: ticket_ta.3
+  stage: middle
+  requires: { near: true, minAge: 33, maxAge: 57, notFlags: [ p_estranged ], ta: { flags: [ rx_tk_quiet ] }, alone: false }
+  title: 夹在书里的
+  text: 从 TA 那儿借来的书里，掉出一张退票的条子。日子，是你家老人住院的第二天。
+  options:
+    - { id: ask, text: 问「那年你要去哪」, tags: [ competitive ], effects: { self: { mood: -3 }, bond: { close: 5 }, flags: [ rx_tk_knew ] } }
+    - { id: back, text: 夹回原来那一页, tags: [ patient ], effects: { self: { mood: -5 }, bond: { close: 4 }, flags: [ rx_tk_knew ] } }
+    - { id: buy, text: 买两张那趟车的票, tags: [ adventure ], cost: 6, effects: { self: { mood: 7 }, bond: { close: 8 }, flags: [ rx_tk_knew ] } }
+
+- id: tk_slept
+  kind: solo
+  arc: ticket_ta.3
+  stage: middle
+  requires: { near: true, minAge: 33, maxAge: 57, notFlags: [ p_estranged ], ta: { flags: [ rx_tk_told ] }, alone: false }
+  title: 睡过头了
+  text: 桌上有人问 TA：当年票都买了，怎么没走？TA 说：「睡过头了。」
+  options:
+    - { id: say, text: 说「是因为我家」, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 6 } } }
+    - { id: rice, text: 给 TA 添了一勺饭, tags: [ gentle ], effects: { self: { mood: 1 }, bond: { close: 4 } } }
+    - { id: hush, text: 低头挑鱼刺, tags: [ solitude ], effects: { self: { mood: -6 } } }
+
+# ===================== 喊错的那一声 =====================
+- id: ww_mom
+  kind: solo
+  stage: old
+  weight: 18
+  requires: { near: true, minAge: 74, notFlags: [ p_estranged ], minClose: 25, ta: { flags: [ parent_gone ], notFlags: [ rx_ww_yes, rx_ww_name, rx_ww_hold ] }, alone: false }
+  title: 喊错的那一声
+  text: TA 打盹醒了，拉住你的手：「妈，我回来了。」
+  options:
+    - { id: "yes", text: 说「洗手，吃饭」, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 6 }, flags: [ rx_ww_yes ] } }
+    - { id: name, text: 说「是我」, tags: [ responsible ], effects: { self: { mood: -3 }, bond: { close: 3 }, flags: [ rx_ww_name ] } }
+    - { id: hold, text: 不吭声，让 TA 攥着, tags: [ patient ], effects: { self: { mood: 1 }, bond: { close: 5 }, flags: [ rx_ww_hold ] } }
+
+- id: ww_woke
+  kind: solo
+  arc: mom_ta.2
+  stage: old
+  requires: { near: true, minAge: 74, notFlags: [ p_estranged ], ta: { flags: [ rx_ww_yes ] }, alone: false }
+  title: 答应的那个人
+  text: 那天你喊的是妈。答应你的是谁，你后来想起来了。
+  options:
+    - { id: thank, text: 说「那天，谢谢你」, tags: [ gentle ], effects: { self: { mood: 5 }, bond: { close: 5 } } }
+    - { id: wash, text: 吃饭前，先去洗了手, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 5 } } }
+    - { id: keep, text: 没提, tags: [ solitude ], effects: { self: { mood: 1 }, bond: { close: 1 } } }

@@ -28,8 +28,10 @@ func _wait(sec: float) -> void:
 
 ## 软件渲染一秒画不了几张：街景画过一张就停住（最后那张留着），等的都按帧数算，人才站得稳
 func _frames(n: int) -> void:
+	var t := Time.get_ticks_msec()
 	for i in n:
 		await process_frame
+	print("  %d 帧 %d 毫秒" % [n, Time.get_ticks_msec() - t])
 
 
 func _freeze() -> void:
@@ -48,7 +50,7 @@ func _drama(tag: String) -> void:
 	while main.drama.on:
 		main.drama._open = 9.0
 		main.drama._t = 9.0
-		await _frames(30 if i == 0 else 8)
+		await _frames(9 if i == 0 else 2)
 		await _snap("%s_%02d" % [tag, i])
 		main.drama._t = 9.0
 		main.drama.tap()
@@ -60,6 +62,7 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/main.tscn")
 	await _wait(1.5)
 	main = current_scene
+	print("开机 %d 秒" % (Time.get_ticks_msec() / 1000))
 	for id in frames:
 		if not only.is_empty() and not only.any(func(o): return str(id).begins_with(o)):
 			continue
@@ -67,20 +70,25 @@ func _run() -> void:
 		main.my_role = f.me
 		main._on_snapshot(f.snapshot)
 		main._on_world_state(f.world.duplicate(true))
-		await _wait(2.0)
+		await _frames(2)
 		while main.fx.is_busy():
 			main.fx.dismiss()
 			await _wait(0.3)
 		main._close_modal()
 		_freeze()
+		print("%s 摆好 %d 秒" % [id, Time.get_ticks_msec() / 1000])
 		if f.has("event"):
 			main.cards.on_event_started(f.event)
 			await _drama(str(id) + "_a")
-			await _frames(20)
+			await _frames(4)
 			await _snap(str(id) + "_b_card")
 		main._on_log_entries({"entries": [f.entry]})
 		await _drama(str(id) + "_c")
-		await _frames(24)
+		await _frames(6)
+		for i in 40:  # 讣告是整屏一页，等它撕开铺平
+			if str(id) != "death" or main.fx.is_busy() and i > 25:
+				break
+			await _frames(1)
 		await _snap(str(id) + "_d_result")
 		while main.fx.is_busy():
 			main.fx.dismiss()

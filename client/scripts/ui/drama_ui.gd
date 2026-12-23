@@ -21,7 +21,10 @@ const GUARD := 0.14       ## 连着点太快的不算，别一下跳两句
 const KNOCKS := [0.0, 0.2, 0.4]  ## act_knock.ogg 里三下各在第几秒
 
 ## 站着是什么样子：事件 id 的开头 → [选之前, 选之后]。没写的是平常站着
-const POSES := {"s1_": ["sad", "idle"], "s4_leave": ["idle", "wave"], "m_wed": ["idle", "shy"]}
+const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
+	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"]}
+## 选之前的末一句，人忽然变个样子（门关上了，屋里一下子变得很大）
+const TURNS := {"s1_door": "sad"}
 ## 选之前屏幕上只有我一个人的（还没碰上 TA）
 const ALONE := ["s1_"]
 
@@ -41,6 +44,7 @@ var _back: Control
 var _hit: Button
 var _skip: Button
 var _hint: Label
+var _both := true      ## 屏幕上两个人。只有一个人的时候，信摆到空着的那一边，别盖住脸
 var _knock := 99.0     ## 敲过去多久了
 
 
@@ -122,14 +126,26 @@ func play(id: String, which: String, lines: Array, roles: Array, then: Callable)
 			pose = POSES[k][0 if which == "before" else 1]
 	var alone := which == "before" and ALONE.any(func(k): return id.begins_with(k))
 	_stand(pose, roles.size() > 1 and not alone)
-	m.hud.modulate.a = 0.0  # 数字、牌子都收走，只剩人和话
+	_hush(true)
 	_next()
 	_hit.grab_focus.call_deferred()
 
 
+## 数字、牌子、路牌、飘着的小条都收走，只剩人和话
+func _hush(quiet: bool) -> void:
+	m.hud.modulate.a = 0.0 if quiet else 1.0
+	m.juice.visible = not quiet
+	if m.world != null and m.world.stage3d.visible:  # 平面画的时候街景就是它，不能收
+		m.world.modulate.a = 0.0 if quiet else 1.0
+	elif m.world != null:
+		m.world.modulate.a = 1.0
+
+
 ## 人站哪儿：两个人一左一右，中间让给话；一个人偏左站着，右边空着
 func _stand(pose: String, both: bool) -> void:
+	_both = both
 	if m.world == null or not Cutin.ok():
+		_both = true
 		return
 	var out: Array = []
 	for role in ([m.my_role, m._other()] if both else [m.my_role]):
@@ -137,7 +153,7 @@ func _stand(pose: String, both: bool) -> void:
 		if a == null:
 			continue
 		var mine: bool = role == m.my_role
-		out.append({"role": role, "stage": str(a.stage), "season": m.world.stage3d.clothes_season(), "pose": pose, "side": -1 if mine else 1, "at": (0.2 if both else 0.27) if mine else 0.8, "big": 0.98, "wide": 1.5})
+		out.append({"role": role, "stage": str(a.stage), "season": m.world.stage3d.clothes_season(), "pose": pose, "side": -1 if mine else 1, "at": (0.2 if both else 0.27) if mine else 0.8, "big": 0.98, "wide": 1.25})
 	m.modal_who.play(out)
 
 
@@ -152,7 +168,7 @@ func stop() -> void:
 	_lines = []
 	m.modal_center.visible = true
 	m.modal_back.visible = true
-	m.hud.modulate.a = 1.0
+	_hush(false)
 	m.modal_who.light("")
 
 
@@ -199,6 +215,10 @@ func _next() -> void:
 	elif line.has("v"):
 		m.juice.cue("page")
 	m.modal_who.light(_who(line, text))
+	if part == "before" and _i == _lines.size() - 1:
+		for k in TURNS:
+			if event_id.begins_with(k):
+				m.modal_who.react(str(m.my_role), str(TURNS[k]))
 	queue_redraw()
 
 
@@ -312,7 +332,7 @@ func _draw_paper(text: String, who: String) -> void:
 	var step := FS_PEN * 1.62
 	var h := rows.size() * step + 150.0
 	var k := 1.0 - pow(1.0 - clampf(_t / 0.35, 0.0, 1.0), 3.0)
-	var mid := Vector2(size.x / 2.0, (size.y - 40.0) / 2.0 + (1.0 - k) * 70.0)
+	var mid := Vector2(size.x * (0.5 if _both else 0.66), (size.y - 40.0) / 2.0 + (1.0 - k) * 70.0)
 	draw_set_transform(mid, deg_to_rad(-1.4 if who == "qing" else 1.2), Vector2.ONE)
 	var r := Rect2(-PAPER_W / 2.0, -h / 2.0, PAPER_W, h)
 	draw_rect(Rect2(r.position + Vector2(10, 14), r.size), Color(0, 0, 0, 0.35 * k))

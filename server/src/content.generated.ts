@@ -43669,9 +43669,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43684,9 +43682,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "responsible"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43699,9 +43695,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43714,9 +43708,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "responsible"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43756,9 +43748,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43771,9 +43761,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "solitude"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43786,9 +43774,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43822,9 +43808,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43837,9 +43821,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "gentle"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -43852,9 +43834,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "responsible"
     ],
     "effects": {
-     "self": {
-      "mood": 2
-     },
+     "self": {},
      "other": {},
      "bond": {},
      "flags": []
@@ -103565,7 +103545,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "14db42d8067f",
+ "version": "b726acb2de56",
  "drama": {
   "recall": {
    "letter": {

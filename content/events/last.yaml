@@ -70,10 +70,10 @@
   title: 户口本
   text: 去办事得带户口本。拉开抽屉，户口本底下，压着一个手绢包。
   options:
-    - { id: open, text: 打开手绢包, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: cook, text: 先把那半盘菜热了, tags: [ responsible ], effects: { self: { mood: 2 } } }
-    - { id: call, text: 冲里屋喊一声「吃饭了」, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: go, text: 揣上户口本，先去办事, tags: [ responsible ], effects: { self: { mood: 2 } } }
+    - { id: open, text: 打开手绢包, tags: [ gentle ], effects: {} }
+    - { id: cook, text: 先把那半盘菜热了, tags: [ responsible ], effects: {} }
+    - { id: call, text: 冲里屋喊一声「吃饭了」, tags: [ gentle ], effects: {} }
+    - { id: go, text: 揣上户口本，先去办事, tags: [ responsible ], effects: {} }
 
 - id: ls_morning_shut
   kind: solo
@@ -83,9 +83,9 @@
   title: 写着给你
   text: 有人在楼下等你，递来一个手绢包：「收拾出来的，写着给你。」
   options:
-    - { id: open, text: 当着人打开, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: hold, text: 攥着，先不打开, tags: [ solitude ], effects: { self: { mood: 2 } } }
-    - { id: go, text: 换件衣裳，过去送送, tags: [ gentle ], effects: { self: { mood: 2 } } }
+    - { id: open, text: 当着人打开, tags: [ gentle ], effects: {} }
+    - { id: hold, text: 攥着，先不打开, tags: [ solitude ], effects: {} }
+    - { id: go, text: 换件衣裳，过去送送, tags: [ gentle ], effects: {} }
 
 - id: ls_morning
   kind: solo
@@ -95,6 +95,6 @@
   title: 手绢包
   text: 门口的人递过来一个手绢包：「交代过的，这个给你。」
   options:
-    - { id: open, text: 当着人打开, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: sit, text: 「进来坐坐，喝口水」, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: go, text: 换件衣裳，过去送送, tags: [ responsible ], effects: { self: { mood: 2 } } }
+    - { id: open, text: 当着人打开, tags: [ gentle ], effects: {} }
+    - { id: sit, text: 「进来坐坐，喝口水」, tags: [ gentle ], effects: {} }
+    - { id: go, text: 换件衣裳，过去送送, tags: [ responsible ], effects: {} }

@@ -4,7 +4,7 @@ extends Control
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
-const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "sad", "eat", "exercise"]
+const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "sad", "eat", "exercise", "still"]
 
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
@@ -111,12 +111,13 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 		_props.scale = Vector3.ONE * _person.height
 	if changed or pose != _pose:
 		_pose = pose if pose in POSES else "idle"
-		_angle = deg_to_rad({"idle": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
+		_angle = deg_to_rad({"idle": 28, "still": 28, "kite": -9, "wave": 38, "walk": 36}.get(_pose, 15))
+		_person.calm = _pose == "still"  # 和平常站着一样，只是脸上不带笑
 		_person.walking = _pose == "walk"
 		_person.phase = 0.15
 		_person.emote = _pose if _pose in ["wave", "shy", "joy", "sad"] else ""
 		_person.emote_t = 0.0
-		_person.loop = _pose if _person.emote == "" and _pose not in ["idle", "walk"] else ""
+		_person.loop = _pose if _person.emote == "" and _pose not in ["idle", "walk", "still"] else ""
 		_person.loop_t = 2.4 if _pose == "sing" else 0.0
 		if changed:
 			# 第一次亮相就摆好姿势，避免首帧伸直关节。
@@ -188,7 +189,7 @@ func _process(delta: float) -> void:
 
 ## 目光停留在镜头附近。转到侧后方时自然看向前方，读书和追风筝时保留原动作的视线。
 func _meet_camera(dt: float) -> void:
-	if _pose not in ["idle", "wave"] or _person.face_mat == null:
+	if _pose not in ["idle", "wave", "still"] or _person.face_mat == null:
 		return
 	var fwd: Vector3 = _person.j.head.global_basis.z.normalized()
 	var contact := smoothstep(0.19, 0.84, fwd.z)

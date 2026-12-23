@@ -1,5 +1,5 @@
 {
- "version": "14db42d8067f",
+ "version": "b726acb2de56",
  "drama": {
   "recall": {
    "letter": {
@@ -45159,9 +45159,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45174,9 +45172,7 @@
       "responsible"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45189,9 +45185,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45204,9 +45198,7 @@
       "responsible"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45246,9 +45238,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45261,9 +45251,7 @@
       "solitude"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45276,9 +45264,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45312,9 +45298,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45327,9 +45311,7 @@
       "gentle"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []
@@ -45342,9 +45324,7 @@
       "responsible"
      ],
      "effects": {
-      "self": {
-       "mood": 2
-      },
+      "self": {},
       "other": {},
       "bond": {},
       "flags": []

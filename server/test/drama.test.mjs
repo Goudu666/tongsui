@@ -24,7 +24,6 @@ function did(s, id, qing, mei, turn = 1) {
   return e;
 }
 const after = (s, id, qing, mei) => { const e = did(s, id, qing, mei, s.turn); const v = G("dramaAfter")(s, C, e) || {}; s.log.pop(); return J(Object.fromEntries(Object.entries(v).map(([r, l]) => [r, l.map((x) => x.t)]))); };
-const before = (s, id, roles = ROLES) => { const v = G("dramaBefore")(s, C, { eventId: id, kind: "mirror", roles, choices: {}, shadow: [] }) || {}; return Object.fromEntries(Object.entries(v).map(([r, l]) => [r, l.map((x) => x.t)])); };
 const has = (lines, bit) => (lines || []).some((t) => t.includes(bit));
 
 /** 影子过一辈子，返回末了的局面；hook 看每一步 */

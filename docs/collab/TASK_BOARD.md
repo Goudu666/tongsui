@@ -121,7 +121,7 @@
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
-| `T-AUD-10` | 现代流行的新配乐：八首歌 + 投胎抽到富贵那一段。先接好两套配乐和换歌，歌写好一首进一首 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DOING` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」 |
+| `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
 
 ---
 
@@ -157,6 +157,7 @@
 | `T-CNT-07` | 不同家境的人生和相遇：不住一处的主线、在外头碰上、四种住处各自的一辈子；旧事件里默认门挨门的话改掉 | `[CLAUDE]` | `content/story.yaml`, `content/events/{meet,born}.yaml`, `content/events/**`, `content/after/**`, `docs/MEET.md` | `T-GP-10` | `DONE` | 要 `p_apart` / `born_*` / `gap`（T-GP-10）；前四批随 #179 合入；拆迁后成对门、百货大楼、动物园、老街、河口饭店、公交车、游戏厅、成了一家以后、按出身来的心愿随 #183 |
 | `T-CNT-08` | 年代错位排查：写死的钱数、物件、说法按五个出生年代对一遍，写成检查 | `[CLAUDE]` | `content/period.yaml`, `tools/period.mjs`, `server/test/period.test.mjs`, `content/events/**`, `client/scripts/world3d/{set3d,store3d,funfair3d,fair3d,lane3d,arcade3d,bus3d}.gd`（只动价目牌） | 无 | `DONE` | 只改字，不动数值，见 [`MONEY.md`](../MONEY.md) 第四节。没做：2D 底图是照小时候烘的，牌子上还是那时候的价 |
 | `T-CNT-09` | 重写主线里最重的几场戏（相遇、埋盒子、纸条、送别、成家、挖盒子、长椅），加上先走的那个人的最后一个傍晚和第一个早上；弹卡之前、选完以后一句一句演 | `[CLAUDE]` | `content/{drama,story}.yaml`, `content/events/last.yaml`, `server/src/{drama,last}.ts`, `client/scripts/ui/{drama_ui,cutin,event_cards,after_me}.gd`, `client/scripts/main.gd`, `tools/drama.mjs`, `tools/shots/drama*` | 无 | `DONE` | 写法在 `docs/DRAMA.md`。旧事件 id、选项 id 都没换，协议、存档、数值没动 |
+| `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---
 

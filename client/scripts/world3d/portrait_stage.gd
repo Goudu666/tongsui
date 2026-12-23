@@ -93,15 +93,16 @@ func _resize() -> void:
 	_view.size = Vector2i(px.round()).maxi(2)
 
 
-func show_model(role: String, stage: String, pose: String, close: bool) -> void:
+## season 是身上该穿哪个季节的衣服，空的穿平常那身（见 figure3d.gd 的 outfit）
+func show_model(role: String, stage: String, pose: String, close: bool, season := "") -> void:
 	_close = close
-	var changed := _person == null or role != _person.role or stage != _person.stage
+	var changed := _person == null or role != _person.role or stage != _person.stage or _person.wearing != Figure.outfit("%s_%s" % [role, stage], season)
 	if changed:
 		if _person != null:
 			_person.free()
 		_person = Figure.new()
 		_view.add_child(_person)
-		_person.build(role, stage)
+		_person.build(role, stage, {"season": season})
 		_gaze = Vector2.ZERO
 		# 这里要先走一步，再按动画的朝向修正转台。关掉 Figure 自己的那次更新。
 		_person.set_process(false)

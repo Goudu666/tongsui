@@ -20,12 +20,14 @@ static var dir_path := "res://art3d/figures/"
 static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and bool(ProjectSettings.get_setting("tongsui/figures/humans", true))
 const HUMANS := "res://art3d/humans/"
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
+var wearing := ""  ## 身上这一身的名字，见 outfit()
+static var _outfits := {}  ## 名字 → {name, cloth, parts}：这个人身上现在这一身（_dressed）
 
 ## 身高（米）：和 actor.gd 的 HEIGHT 一样（世界像素 ÷ 100），梅矮 6 厘米
 const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70, "old": 1.60}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
-const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt"]  ## 料子，次序和 figure.gdshader 的 weave 对上
+const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin"]  ## 料子，次序和 figure.gdshader 的 weave 对上
 const SLOTS := ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
 const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
 
@@ -71,7 +73,12 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_tail_v = 0.0
 	_tail_a = 0.0
 	_tail_py = 0.0
-	var model := _model(str(look.get("model", "%s_%s" % [role, stage])))
+	var id := str(look.get("model", "%s_%s" % [role, stage]))
+	wearing = id
+	var model := _model(id)
+	if bool(model.meta.get("human", false)):
+		wearing = outfit(id, str(look.get("season", "")))
+		model = _dressed(model, id, wearing)
 	_twist = {}
 	_fit = {}
 	_upright = null
@@ -138,14 +145,7 @@ static func _model(id: String) -> Dictionary:
 		m.lut = load("res://art3d/figures/skin_lut.png")
 		var wear := _wear_of(home, id, from_res, meta.joints)
 		m.hair = wear.hair
-		m.cloth = wear.cloth
-		var hide := home.path_join(id + "_hide.json")
-		if not m.cloth.is_empty():
-			if FileAccess.file_exists(hide):
-				for q: Array in m.parts:
-					if q[0] == "skin":
-						q[1] = _cut(q[1], JSON.parse_string(FileAccess.get_file_as_string(hide)))
-			m.parts.append(["cloth", m.cloth.mesh, m.cloth.skin])
+		_outfits[home + id] = _fitted(m, home, id, wear)
 		scene.free()
 		_models[home + id] = m
 		return m
@@ -156,9 +156,45 @@ static func _model(id: String) -> Dictionary:
 	return m
 
 
+## 这个人这个季节穿哪一身：有 <名字>_<季节>_wear.glb 就穿那身，没有就还是平常那身（返回名字本身）。春秋同一身，都叫 autumn
+static func outfit(id: String, season: String) -> String:
+	if season == "" or not humans:
+		return id
+	var one := "%s_%s" % [id, "autumn" if season == "spring" else season]
+	var home := HUMANS if dir_path.begins_with("res://") else dir_path
+	var path := home.path_join(one + "_wear.glb")
+	return one if (ResourceLoader.exists(path) if home.begins_with("res://") else FileAccess.file_exists(path)) else id
+
+
+## 给读好的身子穿上这个季节的衣服。衣服按人记着，一个人只留身上这一身：四季都留着，走完一年显存就翻倍了。
+## 底模进游戏时剪掉了平常那身盖住的皮。季节衣服多盖住的在它的 _hide.json 里，多露出来的在它的 bare 网格里
+static func _dressed(body: Dictionary, id: String, one: String) -> Dictionary:
+	var home: String = HUMANS if dir_path.begins_with("res://") else dir_path
+	if _outfits.get(home + id, {}).get("name", "") != one:
+		_outfits[home + id] = _fitted(body, home, one, _wear_of(home, one, home.begins_with("res://"), body.meta.joints))
+	var worn: Dictionary = _outfits[home + id]
+	var m := body.duplicate()
+	m.cloth = worn.cloth
+	m.parts = worn.parts
+	return m
+
+
+static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionary) -> Dictionary:
+	if wear.cloth.is_empty():
+		return {"name": one, "cloth": {}, "parts": body.parts}
+	var parts := []
+	var hide := home.path_join(one + "_hide.json")
+	for q: Array in body.parts:
+		parts.append([q[0], _cut(q[1], JSON.parse_string(FileAccess.get_file_as_string(hide))), q[2]] if q[0] == "skin" and FileAccess.file_exists(hide) else q)
+	parts.append(["cloth", wear.cloth.mesh, wear.cloth.skin])
+	if wear.has("bare"):
+		parts.append(["bare", wear.bare[0], wear.bare[1]])
+	return {"name": one, "cloth": wear.cloth, "parts": parts}
+
+
 ## 新底模的头发和衣服另有一个文件（<名字>_wear.glb，两块网格 hair、cloth），颜色料子在 wear.json。
 ## 头发不蒙皮，以头骨为原点直接挂在头上：蒙了皮 Godot 的兼容渲染器会把切线弄丢，顺着发丝走的高光就没了。
-## 衣服蒙在同名的骨架上。返回 {hair: {...}, cloth: {...}}，没有的那样是空的
+## 衣服蒙在同名的骨架上。bare 是季节衣服多露出来的那几块皮。返回 {hair: {...}, cloth: {...}, bare: [网格, 蒙皮]}，没有的那样是空的
 static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionary) -> Dictionary:
 	var out := {"hair": {}, "cloth": {}}
 	var path := home.path_join(id + "_wear.glb")
@@ -173,14 +209,16 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 	if scene == null:
 		return out
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(home.path_join("wear.json")))[id]
+	var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		match _own_name(str(mi.name), []):
 			"hair":
 				out.hair = {"mesh": mi.mesh, "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
-				var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
 				out.cloth = {"mesh": mi.mesh, "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave,
 					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
+			"bare":
+				out.bare = [mi.mesh, _skin_by_name(mi.skin, sk, joints)]
 	scene.free()
 	return out
 
@@ -218,7 +256,7 @@ static func _own_name(n: String, known: Variant) -> String:
 	if n in known:
 		return n
 	var bare := n.rstrip("0123456789").trim_suffix("_")
-	return bare if bare in known or bare in ["head", "skin", "eyes", "lash", "mouth", "teeth", "hair", "cloth", "iris", "white", "line", "brow", "locks"] else n
+	return bare if bare in known or bare in ["head", "skin", "eyes", "lash", "mouth", "teeth", "hair", "cloth", "iris", "white", "line", "brow", "locks", "bare"] else n
 
 
 ## 蒙皮是按骨头名字认的：把引擎添的尾巴也从那份名单里去掉，不然整颗头没有骨头管，掉在地上
@@ -279,7 +317,7 @@ func _assemble_human(m: Dictionary) -> void:
 		mi.skeleton = NodePath("..")
 		mi.material_override = mats.get(q[0])
 		mi.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.6, 1.8))
-		if not str(q[0]) in ["head", "skin", "hair", "cloth"]:
+		if not str(q[0]) in ["head", "skin", "bare", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):
@@ -356,6 +394,7 @@ func _human_mats(m: Dictionary) -> Dictionary:
 	skin.next_pass = _line_mat(false, 0.26, Color("#7E5246"))
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.012)
 	mats.skin.next_pass = skin.next_pass
+	mats.bare = mats.skin
 	lash.next_pass = _line_mat(false, 0.30, Color("#1C1214"))
 	(lash.next_pass as ShaderMaterial).next_pass = null
 	_dress(m, mats)
@@ -388,6 +427,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.010)
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("cut", 1.0)
 	limb.next_pass = skin.next_pass
+	mats.bare = limb
 	skin_mat = skin
 	_dress(m, mats)
 	return mats

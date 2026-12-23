@@ -6,7 +6,7 @@ render_mode cull_disabled, diffuse_lambert;
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
-uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 花布 7 毛衣，次序见 figure3d.gd 的 WEAVES
+uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布，次序见 figure3d.gd 的 WEAVES
 
 #include "hem.gdshaderinc"
 varying flat int slot;
@@ -131,6 +131,15 @@ void fragment() {
 		silk = f.x;
 		c = mix(c, c * 1.30 + 0.075, 0.60 * f.x);
 		c = mix(c, c * 0.62, 0.75 * f.y);
+	}
+	if (kind == 9) { // 印花布：浅底上撒小花，花是第 15 格的颜色，蕊和瓣缝用第 14 格的，像叶子压在底下
+		vec2 f = plum_field(UV2 * 1.7, max(px * 1.1, 0.00016));
+		c = mix(c, pal[15], 0.92 * f.x);
+		c = mix(c, pal[14], 0.80 * f.y);
+	}
+	if (kind == 10) { // 细条布：竖着一道道，远了融成一个颜色
+		float d = abs(fract(UV2.x / 0.0095) - 0.5) * 0.0095;
+		c = mix(c, pal[15], mix(0.18, 0.62 * (1.0 - smoothstep(0.0007, 0.0007 + max(px, 0.0002), d)), 1.0 - smoothstep(0.0020, 0.0045, px)));
 	}
 	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
 	float worn = kind == 2 ? 0.34 : 0.10;

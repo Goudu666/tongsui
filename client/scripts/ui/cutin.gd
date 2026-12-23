@@ -25,7 +25,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## people：[{ role, stage, pose, side }]，side -1 站左边、1 站右边。
+## people：[{ role, stage, pose, side }]，side -1 站左边、1 站右边。season 是身上穿哪个季节的（不给就穿平常那身）。
 ## 整页版面（page_back.gd）上还可以给 at（立像中线在屏宽的几分之几）和 big（放大几倍），不给就贴边站
 func play(people: Array, again := true) -> void:
 	for r in _stages:
@@ -53,7 +53,7 @@ func play(people: Array, again := true) -> void:
 		var side := float(who.get("side", -1))
 		st.size = BOX * float(who.get("big", 1.0))
 		st.visible = true
-		st.show_model(role, str(who.get("stage", "childhood")), str(who.get("pose", "idle")), true)
+		st.show_model(role, str(who.get("stage", "childhood")), str(who.get("pose", "idle")), true, str(who.get("season", "")))
 		var turn := deg_to_rad(26.0) * -side
 		st.rotate_by(turn - st._angle)
 		var home := _home(who)
@@ -72,7 +72,7 @@ func react(role: String, pose: String) -> void:
 		if str(who.role) == role and _stages.has(role):
 			var st: Control = _stages[role]
 			var turn: float = st._angle
-			st.show_model(role, str(who.get("stage", "childhood")), pose, true)
+			st.show_model(role, str(who.get("stage", "childhood")), pose, true, str(who.get("season", "")))
 			st.rotate_by(turn - st._angle)
 
 

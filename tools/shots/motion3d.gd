@@ -82,9 +82,9 @@ func _person(who: String, act: String) -> Node3D:
 	vp.add_child(f)
 	if w[0].begins_with("folk"):
 		var girl: bool = w[0].contains("woman") or w[0].contains("girl") or w[0].contains("granny") or w[0].contains("aunt")
-		f.build("folk", w[1] if w.size() > 1 else "middle", {"model": w[0], "girl": girl, "stance": w[2] if w.size() > 2 else ""})
+		f.build("folk", w[1] if w.size() > 1 else "middle", {"model": w[0], "girl": girl, "stance": w[2] if w.size() > 2 else "", "season": str(opt.get("season", ""))})
 	else:
-		f.build(w[0], w[1])
+		f.build(w[0], w[1], {"season": str(opt.get("season", ""))})
 	f.set_process(false)
 	Mannequin.dress(f)
 	seed(7)

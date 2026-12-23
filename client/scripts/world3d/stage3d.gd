@@ -412,6 +412,7 @@ func show_scene(sc: Dictionary) -> void:
 		if set3d.has_method("set_season"):
 			set3d.set_season(season)
 	set3d.visible = true
+	_redress()
 	_apply_time()
 	_apply_season()
 	# 当场就把镜头、人摆到位：不然头一帧（头一回还要编译 shader，卡好一会儿）用的是上一张图/原点的镜头，
@@ -479,7 +480,22 @@ func set_season(p_season: String, p_weather: String, p_today := "") -> void:
 	season = p_season
 	weather = p_weather
 	today = p_today
+	_redress()
 	_apply_season()
+
+
+## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）
+func clothes_season() -> String:
+	return "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+
+
+## 换了季、进出屋子：衣服不对的人拆掉，_sync_actors 照新的搭一个。换季、换图都在转场里头，看不见
+func _redress() -> void:
+	for r: String in figures.keys():
+		var f: Node3D = figures[r]
+		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season()):
+			f.queue_free()
+			figures.erase(r)
 
 
 ## 积雪多厚（g_snow）：这张图上或外头今天下雪就积满，不下的冬天一层薄雪
@@ -692,7 +708,7 @@ func _sync_actors(delta: float) -> void:
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
-			f.build(r, a.stage)
+			f.build(r, a.stage, {"season": clothes_season()})
 			figures[r] = f
 		f.visible = a.visible
 		_glide(r, a, f, delta)

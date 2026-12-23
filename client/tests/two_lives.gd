@@ -52,6 +52,7 @@ var _shot_n := 0
 var _again := false
 var _voted := false
 var _sealed_step := ""
+var _sealed_shot := ""
 var _sealed_at := 0.0
 var _lobby_at := -99.0
 
@@ -469,8 +470,10 @@ func _do_sealed() -> void:
 			if not ui._touched:
 				ui._unfold()
 			elif ui._opened and ui._go != null:
-				if _now() - _sealed_at > think + 12.0:
+				if _now() - _sealed_at > think + 12.0 and _sealed_shot != key:
+					_sealed_shot = key
 					_shot("sealed_both_" + ui.kind)
+				if _now() - _sealed_at > think + 14.0:
 					_press(ui._go)
 			elif ui.kind == "note":
 				var at: Vector2 = ui._mine.position + Vector2(60.0 + fmod(_now() * 900.0, 900.0), 276.0)

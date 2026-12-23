@@ -36,6 +36,7 @@ const DayCard := preload("res://scripts/ui/day_card.gd")
 const DaySnap := preload("res://scripts/ui/day_snap.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
+const SecretCard := preload("res://scripts/ui/secret_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
 const StatStrip := preload("res://scripts/ui/stat_strip.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
@@ -1779,6 +1780,10 @@ func _on_log_entries(data: Dictionary) -> void:
 			promises.on_entry(e)
 		elif kind == "habit":
 			habits.on_entry(e)
+		elif kind == "hush":
+			# TA 瞒着我的事（服务器 secret.ts）：只知道有这么一件。还不认识的人，连这一句也没有
+			if Near.known(life):
+				_toast(SecretCard.hush_line(str(names.get(_other(), "TA"))))
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:

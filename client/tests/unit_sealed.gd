@@ -125,6 +125,8 @@ func _run() -> void:
 	check(ui.tag.visible and ui._tag_text({}) == "阿蘅在写字，等一下", "我写完了 TA 还在写：说一声日子为什么停着")
 	ui.open()
 	check(ui.mode == "", "那枚签点了不出纸")
+	_state([_card("qing", "read", {"wrote": 8, "opened": 65, "text": "x"})], ["mei"])
+	check(ui._tag_text({}) == "阿蘅还捧着那张纸", "TA 在看信，不说成写字")
 	_state([_card("qing", "sealed"), _card("mei", "sealed")])
 	check(not ui.tag.visible, "TA 也封上了，签收起来")
 

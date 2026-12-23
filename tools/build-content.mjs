@@ -31,7 +31,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "ta"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -57,7 +57,7 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "arc"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -151,6 +151,15 @@ function checkRequires(where, rq, allowed) {
     } else if (k === "tier" || k === "gap") {
       // 几等人家、两个人差几等（server/src/birth.ts）
       if (!(Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 4) && v[0] <= v[1])) errors.push(`${where}.requires.${k}: 应为 [最小, 最大]，0~4 的整数，起不大于止`);
+    } else if (k === "ta") {
+      // 对方身上的标记（各自的事才写）：{ flags?, notFlags? }
+      if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.ta: 应为 { flags?, notFlags? }`); continue; }
+      for (const [tk, tv] of Object.entries(v)) {
+        if (tk !== "flags" && tk !== "notFlags") errors.push(`${where}.requires.ta: 未知条件 "${tk}"（可用：flags, notFlags）`);
+        else if (!(Array.isArray(tv) && tv.length && tv.every((f) => typeof f === "string"))) errors.push(`${where}.requires.ta.${tk}: 必须是标记列表`);
+        else if (tk === "flags") for (const f of tv) consumed.push([`${where}.requires.ta`, f]);
+      }
+      if (!Object.keys(v).length) errors.push(`${where}.requires.ta: 要写 flags 或 notFlags`);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
       for (const ek of Object.keys(v)) if (ek !== "flags" && ek !== "notFlags") errors.push(`${where}.requires.either: 未知条件 "${ek}"（可用：flags, notFlags）`);
@@ -271,6 +280,13 @@ for (const file of eventFiles) {
     }
     checkRequires(at, ev.requires, REQ_KEYS);
     if (ev.requires?.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
+    if (ev.requires?.ta && ev.kind !== "solo") errors.push(`${at}: requires.ta 看的是对方的标记，只能用于 solo（mirror 的 flags 本来就是两个人合起来看）`);
+    // arc：一辈子的线上的一步（server/src/arc.ts）。不抢随机池，够条件的那天傍晚一定来
+    if (ev.arc !== undefined) {
+      if (typeof ev.arc !== "string" || !/^[a-z_]+\.\d+$/.test(ev.arc)) errors.push(`${at}.arc: 写 <线>.<第几步>，比如 yard.2`);
+      if (ev.kind !== "solo") errors.push(`${at}.arc: 只有各自的事（solo）写得了`);
+      if (ev.where || ev.hint) errors.push(`${at}.arc: 不写 where / hint（人在哪儿都来，不用找）`);
+    }
     if (ev.seasons?.length && ev.stage !== "childhood") errors.push(`${at}: 只有童年有季节，${ev.stage} 不要写 seasons`);
     const optionIds = new Set();
     for (const o of ev.options ?? []) {
@@ -400,6 +416,7 @@ for (const file of eventFiles) {
       requires: ev.requires ?? {}, title: ev.title, text: ev.text, options: ev.options,
       resonance: ev.resonance ?? null, dissonance: ev.dissonance ?? null,
       ...(tandem ? { tandem } : {}),
+      ...(ev.arc ? { arc: ev.arc } : {}),
       ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }
@@ -840,6 +857,23 @@ const afterCover = Object.fromEntries(STAGES.map((st) => [st, { have: 0, need: 0
     }
   }
 }
+
+// ---------- 没告诉 TA 的事（secrets.yaml，server/src/secret.ts）----------
+const secrets = (load("secrets.yaml") ?? []).map((x) => {
+  const at = `secrets#${x.id ?? "?"}`;
+  checkKeys(at, x, ["id", "events", "options", "line", "knew", "told"]);
+  if (!x.id || !Array.isArray(x.events) || !x.events.length || !Array.isArray(x.options) || !x.options.length) errors.push(`${at}: 需要 id / events / options`);
+  for (const eid of x.events ?? []) {
+    const ev = events.find((e) => e.id === eid);
+    if (!ev || ev.kind !== "solo") { errors.push(`${at}: 没有叫「${eid}」的各自的事（solo）`); continue; }
+    if (!ev.options.some((y) => x.options?.includes(y.id))) errors.push(`${at}: ${eid} 里没有要瞒的那几项`);
+  }
+  for (const o of x.options ?? []) if (!events.some((e) => x.events?.includes(e.id) && e.options.some((y) => y.id === o))) errors.push(`${at}: 这几件事都没有选项「${o}」`);
+  if (typeof x.line !== "string" || !x.line.includes("{name}") || [...x.line].length > 44) errors.push(`${at}.line: 一句话，写上 {name}（瞒着的那个人），不超过 44 个字`);
+  for (const k of ["knew", "told"]) if (x[k] !== undefined) consumed.push([`${at}.${k}`, x[k]]);
+  return { id: x.id, events: x.events ?? [], options: x.options ?? [], line: x.line ?? "", ...(x.knew ? { knew: x.knew } : {}), ...(x.told ? { told: x.told } : {}) };
+});
+if (new Set(secrets.map((x) => x.id)).size !== secrets.length) errors.push("secrets.yaml: id 重复");
 
 // ---------- 传承：老物件 ----------
 const heirlooms = (load("heirlooms.yaml") ?? []).map((h) => {
@@ -2008,7 +2042,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, shifts, pal, birth };
+const body = { events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

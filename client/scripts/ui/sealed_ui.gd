@@ -203,9 +203,9 @@ func _they_hold() -> bool:
 func _tag_text(todo: Dictionary) -> String:
 	if todo.is_empty():
 		for c in cards:
-			if str(c.get("st", "")) == "dug" and str(c.get("from", "")) == str(m.my_role):
-				return "%s在拆你写的那张" % _their_name()
-		return "%s在写字，等一下" % _their_name()
+			if c.get("can") == true and str(c.get("from", "")) == _other():
+				return "%s在写字，等一下" % _their_name()
+		return "%s还捧着那张纸" % _their_name()
 	return "%s写的，还没拆" % _their_name() if str(todo.get("st", "")) == "dug" else str(WORDS[str(todo.get("k", "box"))].tag)
 
 

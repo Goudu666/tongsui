@@ -101,6 +101,7 @@
 | `T-SCN-29` | 家里看得见人：和别人成了家的那位爱人、孩子，早上和傍晚以后在家里站着，走近了说一句 | `[CLAUDE]` | `content/kin.yaml`, `client/scripts/world/{kin,folks}.gd`, `server/src/family.ts` | `T-SCN-28` | `DONE` | 只是画面，不进结算；`WORLD.actors[role].mate` 是可选字段，协议版本不动。规则见 `docs/FAMILY.md` 第二节 |
 | `T-SCN-30` | 拍照的镜头：真透视、能绕着人转、换焦段、真景深；借钟点和天气；观景点；照片进相册 | `[CLAUDE]` | `client/scripts/world3d/photo_rig3d.gd`, `client/shaders/3d/photo_*.gdshader`, `client/scripts/ui/{photo_studio,album_page,day_album}.gd`, `stage3d.gd`（`lens`、`borrow_air`、`air` 三个口子）, `tools/shots/photo3d.gd` | `T-SCN-27` | `IN_PROGRESS` | 别的线要接管镜头，也走 `stage3d.lens`（有 `aim(cam)` 就行） |
 | `T-SCN-31` | 专门跑去看的风景：山上的长城（云海日出）、河灯、雪乡、花堤 | `[CLAUDE]` | `client/scripts/world3d/*3d.gd`（新）, `content/maps/*.yaml`（新） | `T-SCN-30` | `IN_PROGRESS` | 一张图一条 PR |
+| `T-SCN-32` | 镜头和光重做一遍：镜头放低拉近、太阳会走、每张图一个光比、轮廓光、成片调色、光柱、剧情镜头；街上改成平房瓦顶加一条拱门深胡同；主角站住时街坊让开 | `[CLAUDE]` | `client/scripts/world3d/{look3d,cine3d,stage3d,set3d,street3d,building3d}.gd`, `client/scripts/world/folks.gd`, `client/shaders/3d/{post3d,glow_far,beam,surface,backlight}*` 与人物着色器的 `light()` | `T-SCN-27` | `IN_PROGRESS` | 协议和存档不变。做法见 [`docs/STAGE3D.md`](../STAGE3D.md)「光」「镜头」；接着按音画对照表给每首歌配颜色和光 |
 
 ---
 

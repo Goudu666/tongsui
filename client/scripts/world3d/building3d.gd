@@ -39,6 +39,7 @@ var _heirloom_boxes: Dictionary = {} ## role -> 老物件木盒节点（随屋�
 var _mem_t := 0.0
 var _mem_sig := ""
 var _theatre: PuppetShow
+var _brow: Node3D   ## 三楼的正面：人在楼顶的时候才有，挡住底下剖开的屋子
 
 
 ## 三楼的专用花色。地板革只跟着 floor_rich 铺，走廊、普通人家各露自己的地面。
@@ -119,6 +120,11 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_puppet_booth()
 	_commit(_part("roof"))
 	_begin()
+	_front()
+	_brow = _part("front")
+	_commit(_brow)
+	_brow.visible = false
+	_begin()
 	_bg()
 	_tree(Vector3(5.6, DOWN, -10.0), 2.35, "huai")
 	_tree(Vector3(27.0, DOWN, -11.0), 2.2, "huai")
@@ -128,6 +134,9 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_hall_doors()
 	_hall_era()
 	_roof_era()
+	# 前墙（看不见的那面）窗户里斜进来的光，早上看得最清：一家两道，楼道一道
+	for x: float in [3.4, 7.1, 14.6, W - 8.4, W - 4.7]:
+		beam(Vector3(x - 1.5, 4.3, -0.2), Vector3(x + 1.3, 0.1, -2.3), 1.7, "day", 0.62, 2.3)
 	_memory_props()
 	_seasonal()
 	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(26.7, -0.82, ZF + 0.12)], ["pot_flower", Vector3(10.32, ROOF, -2.15), 0.0, 1.1], ["pots_row", Vector3(21.35, ROOF, -2.2), 0.0, 1.1]])
@@ -286,6 +295,20 @@ func _shell() -> void:
 
 
 ## 二楼：只露出上半截。红砖外墙、窗户上沿、水泥腰线；楼梯那一段剖开
+## 三楼的正面外墙：站在楼顶往下看，画面底边露出来的是檐口和红砖，不是剖开的屋子
+func _front() -> void:
+	bx("concrete", -0.42, W + 0.42, CEIL - 0.12, ROOF + 0.02, ZF - 0.02, ZF + 0.22)
+	bx("concrete", -0.42, W + 0.42, CEIL - 0.34, CEIL - 0.12, ZF, ZF + 0.12)
+	bx("brick", -0.36, W + 0.36, CEIL - 3.2, CEIL - 0.34, ZF, ZF + 0.08)
+	var x := 1.6
+	while x < W - 2.0:   # 窗户上头那道水泥过梁
+		bx("concrete", x, x + 2.4, CEIL - 1.02, CEIL - 0.8, ZF + 0.08, ZF + 0.16)
+		bx("glass_far", x + 0.2, x + 2.2, CEIL - 2.6, CEIL - 1.02, ZF + 0.06, ZF + 0.09, Color(0.9 if int(x) % 3 != 0 else 0.1, fmod(x * 0.37, 1.0), 0.4))
+		x += 4.4
+	for px: float in [0.8, 12.0, 20.0, W - 0.8]:   # 落水管
+		cyl("iron", Vector3(px, CEIL - 3.2, ZF + 0.2), 0.06, 0.06, 3.1, 8)
+
+
 func _downstairs() -> void:
 	var cut0 := 14.55
 	var cut1 := 17.45
@@ -2337,6 +2360,8 @@ func _fill(at: Vector3, col: Color, rng: float, energy: float) -> void:
 
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
+	if stage != null and "cam" in stage and stage.cam != null:
+		_brow.visible = (stage.cam as Camera3D).position.y > ROOF + 1.6
 	var nt := 0.0
 	var oc := 0.0
 	if stage != null and "night" in stage:

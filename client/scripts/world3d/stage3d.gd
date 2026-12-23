@@ -659,7 +659,10 @@ func _apply_time() -> void:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
-	fill.visible = false
+	# 夜里、屋里给人单独补一盏（角色专用光）：脸得是画面里最亮的那一块，不能比身后的墙还暗。只照 FIG_LAYER，场景不跟着变
+	fill.visible = night > 0.05
+	fill.light_color = Color(1.0, 0.86, 0.74)
+	fill.light_energy = 0.42 * night
 	rim.visible = false
 	sky.set_shader_parameter("zenith", pal[2])
 	sky.set_shader_parameter("mid", pal[3])
@@ -1158,15 +1161,15 @@ const FOLK_WORK := {
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {
-	"man": ["middle", 1.70, ["#5A6478", "#6B5A4C", "#4E5B55", "#746C5E", "#4A4657"], ["#3B3C46", "#4A4440", "#34405A"]],
-	"worker": ["middle", 1.70, ["#3F5876", "#4F5B4A", "#5B5F69"], ["#38465C", "#3D4438", "#3B3C46"]],
-	"uncle": ["old", 1.66, ["#EFE9DC", "#D8D3C6"], ["#4F5B52", "#46506A", "#6B5A4C"]],
-	"woman": ["young", 1.60, ["#B9A78C", "#8C9AA8", "#C7B7B0", "#94876F", "#7E7390"], ["#4A4356", "#3B3C46", "#5A4A44"]],
-	"aunt": ["middle", 1.58, ["#7C6A84", "#6E7F8E", "#8E6E5E", "#6C7A66"], ["#3E3B48", "#3A3A3E"]],
-	"granny": ["old", 1.50, ["#5E4C5E", "#5A5648", "#46505E"], ["#34323C", "#3A3630"]],
-	"grandpa": ["old", 1.60, ["#75684F", "#5B6470", "#5E5550"], ["#3C3D46", "#43403C"]],
-	"boy": ["childhood", 1.15, ["#C9A15A", "#7F93A6", "#A9805E"], ["#4B5666", "#5A5248"]],
-	"girl": ["childhood", 1.12, ["#D8CDB6", "#B7A3B0", "#C9A15A"], ["#6E7F8E", "#7A6A5E"]],
+	"man": ["middle", 1.70, ["#52688A", "#7C604B", "#4C6A58", "#8E7850", "#5A4A76"], ["#56504E", "#4A4440", "#34405A"]],
+	"worker": ["middle", 1.70, ["#587A9E", "#56704A", "#6A6E7C"], ["#3A4A66", "#3D4A38", "#3B3C46"]],
+	"uncle": ["old", 1.66, ["#F3EEE3", "#E4D9C0"], ["#5C7452", "#4A5C86", "#86603E"]],
+	"woman": ["young", 1.60, ["#E2C480", "#8CA8C8", "#E0B0A0", "#A89A58", "#9A86B8"], ["#4C4A74", "#3B3C46", "#6A4A40"]],
+	"aunt": ["middle", 1.58, ["#9371A0", "#6B8AA8", "#B07C5C", "#74905A"], ["#3E3B48", "#3A3A3E"]],
+	"granny": ["old", 1.50, ["#6F4F70", "#6E6438", "#44587A"], ["#34323C", "#3A3630"]],
+	"grandpa": ["old", 1.60, ["#A98255", "#5E7488", "#786252"], ["#494A5A", "#43403C"]],
+	"boy": ["childhood", 1.15, ["#EDBB67", "#74A0C4", "#C07A4A"], ["#4C6A92", "#6A5A48"]],
+	"girl": ["childhood", 1.12, ["#F3E9D2", "#D8B0C4", "#EDBB67"], ["#6E91B8", "#8A6A5A"]],
 }
 ## 屋里热，一年到头穿背心短裤的
 const VEST_ALL_YEAR := ["bath_uncle"]

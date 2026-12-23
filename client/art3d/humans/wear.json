@@ -275,11 +275,11 @@
    "shine": "#8C919E"
   },
   "pal": {
-   "top": "#5A6478",
-   "trim": "#4A5468",
-   "accent": "#8C8578",
-   "inner": "#D9D2C4",
-   "bottom": "#3B3C46",
+   "top": "#52688A",
+   "trim": "#415372",
+   "accent": "#B98C48",
+   "inner": "#EFE8DA",
+   "bottom": "#56504E",
    "metal": "#8C887E",
    "shoes": "#2A2428",
    "sole": "#1C1719"
@@ -300,11 +300,11 @@
    "shine": "#8C919E"
   },
   "pal": {
-   "top": "#4A6280",
-   "trim": "#435A76",
-   "inner": "#D9D2C4",
-   "bottom": "#3C4A60",
-   "shoes": "#5C6448",
+   "top": "#587A9E",
+   "trim": "#4A6788",
+   "inner": "#EFE8DA",
+   "bottom": "#3A4A66",
+   "shoes": "#66704A",
    "sole": "#C9C2B0"
   },
   "weave": {
@@ -322,9 +322,9 @@
    "shine": "#D0CDCC"
   },
   "pal": {
-   "top": "#E9E3D6",
-   "accent": "#E9E3D6",
-   "bottom": "#5A675D",
+   "top": "#F3EEE3",
+   "accent": "#F3EEE3",
+   "bottom": "#5C7452",
    "shoes": "#4A3A30",
    "sole": "#D8D0C0",
    "socks": "#8C887E"
@@ -342,10 +342,10 @@
    "shine": "#F6F4F2"
   },
   "pal": {
-   "top": "#7C6E56",
-   "trim": "#6A5D48",
-   "inner": "#D9D2C4",
-   "bottom": "#3C3D46",
+   "top": "#A98255",
+   "trim": "#8A6842",
+   "inner": "#EFE8DA",
+   "bottom": "#494A5A",
    "shoes": "#232026",
    "sole": "#E4DDCE"
   },
@@ -365,8 +365,8 @@
    "shine": "#A0989A"
   },
   "pal": {
-   "inner": "#B9A78C",
-   "bottom": "#4A4356",
+   "inner": "#E2C480",
+   "bottom": "#4C4A74",
    "shoes": "#3A2C2C",
    "sole": "#1C1719",
    "socks": "#C9B8A6"
@@ -379,17 +379,17 @@
  },
  "folk_aunt": {
   "hair": {
-   "base": "#33262A",
-   "root": "#1A1216",
-   "tip": "#4A3A3C",
-   "glow": "#5E4A48",
-   "shine": "#A0989A"
+   "base": "#4A2F28",
+   "root": "#2A1A18",
+   "tip": "#64423A",
+   "glow": "#6A4438",
+   "shine": "#8A6A5C"
   },
   "pal": {
-   "top": "#7C6A84",
-   "trim": "#6E5D76",
-   "inner": "#E4DDCE",
-   "extra": "#6C7A66",
+   "top": "#9371A0",
+   "trim": "#7A598A",
+   "inner": "#EFE8DA",
+   "extra": "#7C9668",
    "bottom": "#3E3B48",
    "shoes": "#26222A",
    "sole": "#E4DDCE"
@@ -410,9 +410,9 @@
    "shine": "#EEECEA"
   },
   "pal": {
-   "top": "#5E4C5E",
-   "trim": "#2E2730",
-   "inner": "#8C95A0",
+   "top": "#6F4F70",
+   "trim": "#2E2232",
+   "inner": "#9FB6CE",
    "bottom": "#34323C",
    "shoes": "#232026",
    "sole": "#E4DDCE"
@@ -431,10 +431,10 @@
    "shine": "#8C919E"
   },
   "pal": {
-   "top": "#D9B878",
-   "stripe": "#8E6E38",
-   "accent": "#8E6E38",
-   "bottom": "#4B5666",
+   "top": "#EDBB67",
+   "stripe": "#9A5E22",
+   "accent": "#9A5E22",
+   "bottom": "#4C6A92",
    "shoes": "#6A5A50",
    "sole": "#E9E2D2",
    "socks": "#E9E2D2"
@@ -452,10 +452,10 @@
    "shine": "#A0989A"
   },
   "pal": {
-   "top": "#6E7F8E",
-   "bottom": "#6E7F8E",
-   "inner": "#E4DCC8",
-   "accent": "#8496A6",
+   "top": "#6E91B8",
+   "bottom": "#6E91B8",
+   "inner": "#F3E9D2",
+   "accent": "#89AACC",
    "shoes": "#4A3436",
    "sole": "#1C1719",
    "socks": "#E9E2D2"

@@ -187,9 +187,16 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 		for it in table.get("lives", []):
 			if ending.get("lives") is Dictionary and str(it.id) == str(ending.lives.get(r, "")):
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
-				lives[r] = {"title": str(it.title), "text": str(it.text).replace("{name}", nm)}
+				lives[r] = {"title": str(it.title), "text": name_in(str(it.text), nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
 	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
+
+
+## 内容里的 {name}（后头习惯空一格）换成名字：名字末尾是字母数字才留那一格（server/src/sim.ts 的 nameIn）
+static func name_in(text: String, nm: String) -> String:
+	var tail := nm.right(1)
+	var gap := " " if tail != "" and tail.unicode_at(0) < 128 else ""
+	return text.replace("{name} ", nm + gap).replace("{name}", nm)
 
 
 ## 两个人各生在几等人家（不住一处才写）：{ qing: {place, name}, mei: … }；真对门是 {}

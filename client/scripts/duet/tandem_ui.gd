@@ -13,6 +13,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Stage := preload("res://scripts/duet/tandem_stage.gd")
+const Near := preload("res://scripts/ui/near.gd")
 
 const HEADLINE := {"tight": "分毫不差", "together": "齐了", "again": "齐了", "apart": "没齐"}
 ## 自己两下之间最少隔这么久（和服务器的 TANDEM_MIN_GAP 一个数：连点、手抖的那一下不发）
@@ -128,7 +129,9 @@ func _say() -> void:
 		lines.append("等%s的第三下……" % other)
 	else:
 		lines.append("没人替你们喊。自己数：一、二、三，第三下一块儿%s。点哪儿都行。" % call)
-		if away:
+		if away and m.solo_line:
+			lines.append("%s跟着你的拍子起手。数稳一点，TA 才跟得上。" % other)
+		elif away:
 			lines.append("%s不在，影子跟着你的拍子。数稳一点，它才跟得上。" % other)
 		else:
 			lines.append("%s每点一下，你这边震一下。在一块儿就数出声。" % other)
@@ -320,8 +323,8 @@ func early_text(early: Dictionary) -> String:
 	var at := str(early.get("at", ""))
 	var t := clock_text(int(early.get("sec", 0)))
 	if who == m.my_role:
-		return "你在%s等%s · %s" % [at, _name(_other()), t]
-	return "%s在%s等你 · %s" % [_name(who), at, t]
+		return "你在%s等%s · %s" % [at, _name(_other()), t] if Near.known(m.life) else "%s好像有人要来 · %s" % [at, t]
+	return "%s在%s等你 · %s" % [_name(who) if Near.known(m.life) else "一个同岁的孩子", at, t]  # 还没认识：名字不能先漏出来
 
 
 func _show_early(early: Variant) -> void:

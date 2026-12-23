@@ -266,6 +266,7 @@ class DayStrip extends Control:
 		var top := 34.0
 		var h := 58.0
 		Kit.trough(self, Rect2(0, top, size.x, h))
+		var words: Array = []  ## 横条上的字最后写：一整天「上学」正好压在段与段的竖线上，先写就被划一道
 		var i := 0
 		for s in mine:
 			var k := clampf((_t - 0.1 - i * 0.05) / 0.12, 0.0, 1.0)
@@ -280,10 +281,15 @@ class DayStrip extends Control:
 			var label := str(s.get("l", ""))
 			var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 			if w + 16.0 < r.size.x:
-				draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, top + h / 2.0 + 10.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, P.PAPER_HI)
+				words.append([Vector2(r.position.x + (r.size.x - w) / 2.0, top + h / 2.0 + 10.0), label, w])
 		for e in SLOT_EDGES:
 			var x := _x(e)
-			draw_line(Vector2(x, top + 2.0), Vector2(x, top + h - 2.0), P.INK, 2.0)
+			var cut := words.any(func(wd): return x > wd[0].x - 8.0 and x < wd[0].x + wd[2] + 8.0)
+			draw_line(Vector2(x, top + 2.0), Vector2(x, top + (12.0 if cut else h - 2.0)), P.INK, 2.0)
+			if cut:
+				draw_line(Vector2(x, top + h - 12.0), Vector2(x, top + h - 2.0), P.INK, 2.0)
+		for wd in words:
+			draw_string(f, wd[0], wd[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, P.PAPER_HI)
 		Kit.trough_edge(self, Rect2(0, top, size.x, h))
 		# 段名写在每一段的中间，上面一行
 		var edges: Array = [DAY_FROM] + SLOT_EDGES + [DAY_TO]

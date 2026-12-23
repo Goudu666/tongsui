@@ -500,6 +500,14 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
     } else if (!pick || (pick.ok && l.need > pick.need)) pick = l;
   }
   if (!pick) return null;
+  // 冲的那条照今天这样来不及、别的也没有来得及的：说离得最近的那条（纸带上盯着的就是它，goal_panel.gd 的 target_line）。
+  // 不然纸带写「领唱还差 4 分」，收工卡写「翻跟头还差 13 分」，头一道关就让人看不懂
+  if (!g.wish && !pick.ok && worldDayShort(pick) > gain(pick) * g.turns && !worldDayAlt(g, pick, gain, gain(pick))) {
+    for (var ni = 0; ni < g.lines.length; ni++) {
+      var nl = g.lines[ni];
+      if (!nl.ok && worldDayShort(nl) / Math.max(1, nl.need) < worldDayShort(pick) / Math.max(1, pick.need)) pick = nl;
+    }
+  }
   var have0 = goal0.have[pick.id] === undefined ? pick.have : goal0.have[pick.id];
   var out: DayGoal = { title: g.title, turns: g.turns, line: pick.text, unit: pick.unit, have0: have0, have: pick.have, need: pick.need, ok: pick.ok };
   if (g.wish) out.wish = true; // 心愿（wish.ts）：没有「还剩几个日子」，收工页换一种说法
@@ -521,6 +529,10 @@ function worldDayGoal(s: LifeState, c: Content, role: Role, goal0: { id: string;
     if (alt) out.alt = { line: alt.text, unit: alt.unit, have: alt.have, need: alt.need, ok: alt.ok };
   }
   return out;
+}
+
+function worldDayShort(l: GoalLine): number {
+  return l.need - l.have;
 }
 
 /**

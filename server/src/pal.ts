@@ -15,7 +15,8 @@
 //   有自己的心愿（wish.ts）——一个人就能了的自己去做；要两个人的来约你；你心里那桩要两个人的，TA 也替你想着。
 //   你先定了，TA 不磨蹭。
 
-var PAL_NAME = "阿蘅";
+/** 两个座位上的人没起名字就叫这个：你当青，对门是阿蘅；你当梅，对门是小满 */
+var PAL_NAMES: { [R in Role]: string } = { qing: "小满", mei: "阿蘅" };
 /** 电脑对门在存档里的「用户 id」：不是 Nakama 的真用户，进不了房间，也收不到通知 */
 var PAL_USER_PREFIX = "pal:";
 var PAL_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];

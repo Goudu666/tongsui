@@ -382,3 +382,18 @@ console.log("✓ 纸带：关口在前头挂在关口上，过完了摆心愿，
   assert.equal(plan.act.id, "chess");
 }
 console.log("✓ 电脑对门：你做那桩要两个人的事，TA 一定来");
+
+// 对门走了：了了一桩再冒出来的，不会是要两个人做的
+{
+  const pairs = W.list.filter((d) => d.pair).map((d) => d.id);
+  let withTa = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = dayAt(80, 1, seed);
+    s.persons.qing.wishes = [];
+    withTa += G("wishPick")(s, C, "qing", 3, false).filter((d) => pairs.includes(d.id)).length;
+    s.persons.mei.alive = false;
+    assert.ok(G("wishPick")(s, C, "qing", 3, false).every((d) => !pairs.includes(d.id)), "种子 " + seed);
+  }
+  assert.ok(withTa > 0, "TA 还在的时候照样有要两个人的（对照）");
+}
+console.log("✓ 心愿：对门走了，不再冒出要两个人做的");

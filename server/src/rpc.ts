@@ -23,37 +23,42 @@ function cleanName(v: any, fallback: string): string {
   return s.length > 0 ? s.substring(0, 12) : fallback;
 }
 
-/** 青：创建一条人生线，拿到 6 位配对码发给 TA */
 /** 服务器开了调试（--runtime.env TONGSUI_DEBUG=1）：认自动驾驶和快进。线上不开 */
 function debugOn(ctx: nkruntime.Context): boolean {
   return !!(ctx && ctx.env && ctx.env["TONGSUI_DEBUG"] === "1");
 }
 
 /**
- * 一个人过：青是你，对门的梅由电脑陪着（pal.ts）。不用配对码，人生线一开就投胎。
+ * 一个人过：你挑当青还是当梅（role，不写是青），另一个由电脑陪着（pal.ts）。不用配对码，人生线一开就投胎。
  * pilot（只在调试服务器上认）：你那个座位也由电脑走路做事，界面只管看和点事件（真机自动试玩用）
  */
 function lifelineCreateSolo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, p: { [k: string]: any }): string {
   var id = nk.uuidv4();
   var seed = Math.floor(Math.random() * 0x7fffffff);
+  var me: Role = p.role === "mei" ? "mei" : "qing";
+  var pal = lifeOther(me);
   var rec: LifelineRecord = {
     id: id,
     code: "",
-    members: { qing: ctx.userId!, mei: palUserId(id) },
-    names: { qing: cleanName(p.name, "小满"), mei: cleanName(p.partner, PAL_NAME) },
+    members: { qing: palUserId(id), mei: palUserId(id) },
+    names: { qing: PAL_NAMES.qing, mei: PAL_NAMES.mei },
     matchId: null,
     life: lifeCreate(seed, CONTENT, undefined, eraPickCohort(CONTENT, seed), true),
-    solo: "mei",
+    solo: pal,
   };
+  rec.members[me] = ctx.userId!;
+  rec.names[me] = cleanName(p.name, PAL_NAMES[me]);
+  rec.names[pal] = cleanName(p.partner, PAL_NAMES[pal]);
   if (p.pilot === true && debugOn(ctx)) rec.pilot = true;
   saveLifeline(nk, rec);
   nk.storageWrite([
-    { collection: COL_MINE, key: rec.id, userId: ctx.userId!, value: { role: "qing", code: "", solo: true }, permissionRead: 1, permissionWrite: 0 },
+    { collection: COL_MINE, key: rec.id, userId: ctx.userId!, value: { role: me, code: "", solo: true }, permissionRead: 1, permissionWrite: 0 },
   ]);
   logger.info("lifeline created %s solo%s", rec.id, rec.pilot ? " (pilot)" : "");
-  return JSON.stringify({ lifelineId: rec.id, code: "", role: "qing", solo: true });
+  return JSON.stringify({ lifelineId: rec.id, code: "", role: me, solo: true });
 }
 
+/** 青：创建一条人生线，拿到 6 位配对码发给 TA */
 var rpcLifelineCreate: nkruntime.RpcFunction = function (ctx, logger, nk, payload) {
   if (!ctx.userId) throw new Error("需要登录");
   var p = parsePayload(payload);

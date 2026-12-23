@@ -13,6 +13,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
+const AfterMe := preload("res://scripts/ui/after_me.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -65,6 +66,7 @@ var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
@@ -102,6 +104,8 @@ var modal_center: CenterContainer
 var modal_card: PanelContainer
 var modal_scroll: ScrollContainer  ## 弹窗比屏幕高时，卡片里面滚
 var modal_body: VBoxContainer
+var modal_foot: MarginContainer    ## 卡片比屏幕高时，要按的那个钮挪到这儿：里头怎么滚它都在眼前（_pin）
+var _pinned: Button = null         ## 这张卡要按的那个钮
 var toast: PanelContainer
 var toast_label: Label
 var _toast_tween: Tween
@@ -114,6 +118,7 @@ var scroll_replay: Control   ## 正盖在长卷页上放的一生回放（ui/lif
 var _stage_shown := ""   ## 河畔里现在显示的人生阶段
 var _era_queue: Array = []  ## 新的一天开头来的年代大事（log kind "era"），等弹窗都关了再弹年代卡（ui/era.gd）
 var _met := false        ## 不住一处的两个人刚认识（log 的 meet）：和年代卡一起排队弹
+var _gone := ""         ## 刚走的是谁：离世那一页也排在这条队里
 var _era_wait := 0.0     ## 条件都齐了以后再等这么久：几条连着来的、长大的墨卡，先让它们到齐
 var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
@@ -285,6 +290,8 @@ func _build_layers() -> void:
 	hud.add_child(promises)
 	habits = HabitUi.new(self)
 	hud.add_child(habits)
+	after = AfterMe.new(self)
+	hud.add_child(after)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -409,7 +416,15 @@ func _build_layers() -> void:
 	# 横屏只有 1080 高：内容比屏幕高的时候，卡片不再长，里面滚
 	modal_scroll = ScrollContainer.new()
 	modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	modal_card.add_child(modal_scroll)
+	var modal_col := VBoxContainer.new()
+	modal_col.add_theme_constant_override("separation", 0)
+	modal_card.add_child(modal_col)
+	modal_col.add_child(modal_scroll)
+	modal_foot = MarginContainer.new()
+	modal_foot.visible = false
+	for side in ["left", "right", "bottom", "top"]:
+		modal_foot.add_theme_constant_override("margin_" + side, MODAL_PAD if side != "bottom" else 6)
+	modal_col.add_child(modal_foot)
 	modal_body = VBoxContainer.new()
 	modal_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	modal_body.add_theme_constant_override("separation", 22)
@@ -602,10 +617,34 @@ func _fit_modal() -> void:
 	if modal_scroll == null:
 		return
 	var room := ui.size.y - 64.0 - 104.0  # 上下各留 32，再去掉卡片自己的留白
-	modal_scroll.custom_minimum_size.y = minf(modal_body.get_combined_minimum_size().y + MODAL_PAD + 6, room)
+	var tall := modal_body.get_combined_minimum_size().y + MODAL_PAD + 6
+	if tall > room and is_instance_valid(_pinned) and _pinned.get_parent() != modal_foot:
+		_pin_down.call_deferred(_pinned)
+	if modal_foot.visible:
+		room -= modal_foot.get_combined_minimum_size().y
+	modal_scroll.custom_minimum_size.y = minf(tall, room)
+
+
+## 这张卡要按的那个钮（「往下过」「下一个被记住的日子」）。卡片放得下就待在原处，放不下就挪到滚动区外头：
+## 原来它在折叠线底下，卡上只看得见半截字，得先知道能往下拖才过得去（实机 12-23：七十岁那道关、来信那天）
+func _pin(b: Button) -> void:
+	_pinned = b
+	_fit_modal()
+
+
+func _pin_down(b: Button) -> void:
+	if not is_instance_valid(b) or b != _pinned or b.get_parent() == modal_foot or b.is_queued_for_deletion():
+		return
+	b.reparent(modal_foot, false)
+	modal_foot.visible = true
+	_fit_modal()
 
 
 func _clear(box: Container) -> void:
+	if box == modal_body and modal_foot != null:
+		_pinned = null
+		modal_foot.visible = false
+		_clear(modal_foot)
 	for c in box.get_children():
 		box.remove_child(c)  # 立刻移除，避免与新节点重名
 		c.queue_free()
@@ -699,6 +738,9 @@ func _toast_fit() -> void:
 
 
 func _toast(text: String) -> void:
+	if after != null and after.on:
+		after.say(text)  # 看着 TA 过的那几年：底下就一条字幕，不再叠一张小纸条
+		return
 	toast_label.text = text
 	_toast_fit()
 	if _toast_tween:
@@ -828,11 +870,12 @@ func _process(delta: float) -> void:
 		_preview_minute = fmod(_preview_minute + delta * 4.0 - 390.0, 930.0) + 390.0
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open()
+	world.watching = _other() if after.on else ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
-	if modal.visible:
+	if modal.visible or after.on:
 		action_btn.visible = false
 		slot_btn.visible = false
 		fill_btn.visible = false
@@ -875,7 +918,7 @@ func _shown_minute() -> float:
 	var m := float(last_world.get("minute", 390))
 	if _clock_to >= 0.0:
 		return lerpf(_clock_from, _clock_to, ease(clampf(_clock_t / CLOCK_SWEEP, 0.0, 1.0), -2.0))
-	var me: Dictionary = _dict(_dict(last_world.get("actors")).get(my_role))
+	var me: Dictionary = _dict(_dict(last_world.get("actors")).get(_other() if after.on else my_role))
 	return maxf(m, float(me.get("pm", m)))
 
 
@@ -1096,9 +1139,13 @@ func _on_snapshot(data: Dictionary) -> void:
 				if w.has("slot"):
 					last_world["slot"] = w.get("slot")  # 街上的钟夹在这一段里（_world_minute），别等第一条 WORLD
 				_resume_event(w.get("event"))
+			if AfterMe.watching(life, my_role):
+				after.begin()
 			_refresh_hud()
 			duet.on_snapshot()  # 我不在的时候影子替我选过的，现在问我
 		"ended":
+			after.reset()
+			_gone = ""  # 两个人都走了：直接放一生，离世那一页不再单独弹
 			ending.show_ending()
 
 
@@ -1217,6 +1264,8 @@ func _leave_world() -> void:
 	gestures.reset()
 	promises.reset()
 	habits.reset()
+	after.reset()
+	_gone = ""
 	hud.partner = {}
 	hud.pointer = {}
 	_era_queue.clear()
@@ -1330,6 +1379,18 @@ func _refresh_hud() -> void:
 	hud.minute = _shown_minute()
 	if world != null and not offline_preview:
 		world.set_minute(_world_minute(hud.minute))
+	if after.on:
+		# 我不在了：日历牌留着（TA 的岁数、几点了），我的四根条、钱、纸带、成长账都收起来
+		hud.tag = ""
+		hud.needs = {}
+		hud.bond = last_world.get("bond", life.get("bond", {}))
+		hud.money = -1
+		hud.note = ""
+		hud.story = {}
+		hud.kid = {}
+		goal_panel.visible = false
+		stat_strip.visible = false
+		return
 	hud.slot_name = str(WorldView.SLOTS[world.slot][2]) if world != null else ""
 	hud.playing = bool(last_world.get("playing", false))
 	# 日历牌色条上的那个词：今天要去哪（上学 / 上班 / 出摊），不用去就是休息
@@ -1549,6 +1610,8 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 		modal.remove_meta("waiting_event")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+	if modal.has_meta("gate_only"):
+		modal.remove_meta("gate_only")
 	modal.visible = true
 	action_btn.visible = false
 	slot_btn.visible = false
@@ -1614,9 +1677,11 @@ func _close_modal() -> void:
 		modal.remove_meta("waiting_event")
 	if modal.has_meta("result"):
 		modal.remove_meta("result")
+	if modal.has_meta("gate_only"):
+		modal.remove_meta("gate_only")
 	if _replaying:
 		return
-	if _replay_held():
+	if _replay_held() or after.on:
 		return
 	duet.check_owed()  # 还有欠着的话就接着问
 
@@ -1643,9 +1708,15 @@ func _replay_held() -> bool:
 
 func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
-	juice.on_log(data.entries)
+	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, names) == my_role)
+	if not mine_gone:
+		juice.on_log(data.entries)
 	for e in data.entries:
 		var kind := str(e.kind)
+		if mine_gone and kind != "death":
+			if after.on:
+				after.on_entry(e)  # 我不在了：自己的小结、心愿、习惯都不再弹，挑几样写成底下的字幕
+			continue
 		if e.get("meet") == true and world != null and not offline_preview:
 			_met = true
 			Near.meet(life)
@@ -1654,8 +1725,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		if kind in ["mirror", "milestone", "solo"] and not echo:
 			if not _held_event.is_empty() and str(_dict(_held_event.get("event")).get("eventId", "")) in _dict(e.get("events")).values():
 				_held_event = {}  # 压着的那件结了
-			if day_card != null and modal.visible:
-				_held_logs.append(e)  # 一天的小结还在看：揭晓排在后面，别把这张卡盖掉
+			if modal.visible and (day_card != null or modal.has_meta("gate_only")):
+				_held_logs.append(e)  # 一天的小结还在看、只剩一条路的那道关还没按：揭晓排在后面，别把这张卡盖掉
 				continue
 		if e.get("puppet") is Dictionary:
 			_puppet_recent.append(e)
@@ -1726,10 +1797,10 @@ func _on_log_entries(data: Dictionary) -> void:
 				if e.get("crossed") is String:
 					_label(desk, str(e.crossed), 30, P.INK_SOFT)
 			# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
-			# 得往下滚才看得见（真客户端试玩二十一岁那天就卡在这儿）。放到信底下；还是出了屏幕就滚到它
+			# 得往下滚才看得见（真客户端试玩二十一岁那天就卡在这儿）。放到信底下；还是出了屏幕就钉在卡片下沿
 			var go := _primary(side if side != null else (desk if desk != null else page), "下一个被记住的日子", _close_modal)
 			_gap(page, 4)
-			_scroll_into_view(go)
+			_pin(go)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:
@@ -1760,17 +1831,15 @@ func _on_log_entries(data: Dictionary) -> void:
 			else:
 				_toast("%s学到手了：%s" % [str(names.get(_other(), "TA")), what])
 		elif kind == "death":
-			_open_modal()
-			_keep_result()
-			_label(modal_body, str(e.text), 52, P.OVERLAP)
-			_button(modal_body, "……", _close_modal)
-			_gap(modal_body, 4)
+			# 离世：整屏一页，等今天的小结合上再弹（_pump_era）
+			_gone = AfterMe.who(e, names)
+			_era_wait = maxf(_era_wait, 0.5)
 
 
 ## 年代卡：攒着的年代大事，等弹窗（关口揭晓、收工小结、事件）都关了、别的墨卡也揭开了，再一起弹。
 ## 几条连着来的排在一张卡里（Era.PER_CARD 一张），多了下一张
 func _pump_era(delta: float) -> void:
-	if _era_queue.is_empty() and not _met:
+	if _era_queue.is_empty() and not _met and _gone == "":
 		return
 	if modal.visible or screen.visible or fx.is_busy():
 		_era_wait = maxf(_era_wait, 0.35)
@@ -1783,10 +1852,14 @@ func _pump_era(delta: float) -> void:
 
 ## 攒着的年代卡现在就弹（fx 那一层盖在弹窗上面）。关口当天先看年代卡：这一年的大事刚挪了今天这道关的线
 func _flush_era() -> void:
-	if _era_queue.is_empty() and not _met:
+	if _era_queue.is_empty() and not _met and _gone == "":
 		return
 	var pages: Array = [Near.met_card(content, Near.born_in(life), names)] if _met else []
 	_met = false
+	if _gone != "":
+		var person := _dict(_dict(life.get("persons")).get(_gone))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season() if world != null else ""))
+		_gone = ""
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):
 		pages.append(Era.specs(pg))
 	_era_queue.clear()

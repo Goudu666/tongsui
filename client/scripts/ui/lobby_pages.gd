@@ -19,11 +19,18 @@ const DayAlbum := preload("res://scripts/ui/day_album.gd")
 var m: Node  ## main.gd
 var lobby_list: VBoxContainer  ## 大厅里「接着过」的人生线列表
 var _lobby_solo := false       ## 这一页列的是一个人过的线（不是就列两个人的）
+var _solo_role := "qing"       ## 一个人过那页挑的是谁：青（小满）还是梅（阿蘅）
+var _solo_items: Array = []    ## 上一回列出来的「接着过」：换个人只是重摆这一页，不用再问一遍服务器
 var _online_gen := 0            ## 第几回进联机页：慢网下来回点，旧的那回连上了就别再动页面
 
 
 ## 整页右边站着谁（page_back.gd）
 const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]
+## 一个人过那页：挑了谁，右边站着的就是谁。word 是墨点里那个字，name 是没起名字时叫什么
+const WHO := {
+	"qing": {"word": "青", "name": "小满", "people": ME_ALONE},
+	"mei": {"word": "梅", "name": "阿蘅", "people": [{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]},
+}
 const US := [
 	{"role": "qing", "stage": "teen", "pose": "read", "side": -1, "at": 0.68, "big": 0.87},
 	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
@@ -34,10 +41,13 @@ func _init(main: Node) -> void:
 
 
 func _solo_page() -> VBoxContainer:
-	return m.stage_page("solo", "一个人过", "scene", "青", ME_ALONE)
+	m._set_role(_solo_role)
+	m.page_back.tone = P.role_color(_solo_role)
+	return m.stage_page("solo", "一个人过", "scene", str(WHO[_solo_role].word), WHO[_solo_role].people)
 
 
 func _online_page() -> VBoxContainer:
+	m.page_back.tone = P.QING
 	return m.stage_page("online", "联机", "scene", "", US)
 
 
@@ -94,18 +104,49 @@ func show_solo() -> void:
 			m._primary(m.body, "重试", show_solo)
 			_back(m.body, m._show_title)
 			return
-	var col := _solo_page()
-	m._label(col, "你是青，投到哪户人家看命。同一年出生的那个人由电脑陪着：TA 有自己的日子，会来约你；你在做事，TA 多半过来一起。日子停着等你，不催。", 34)
 	_lobby_solo = true
+	_solo_items = []
+	_fill_solo("", "")
+	m.net.list_lifelines()
+
+
+## 一个人过那一页。挑另一个人时整页按 TA 的颜色重摆，已经填的名字带过来
+func _fill_solo(my_name: String, their_name: String) -> void:
+	var local := NetClient.local_available()
+	var me: Dictionary = WHO[_solo_role]
+	var other: Dictionary = WHO["mei" if _solo_role == "qing" else "qing"]
+	var col := _solo_page()
+	m._label(col, "投到哪户人家看命。同一年生的另一个由电脑陪着，TA 有自己的日子，也会来约你。日子停着等你，不催。", 34)
 	_list_slot(col)
-	var name_edit := _field(col, "你的名字（空着就叫小满）", 12)
+	if not _solo_items.is_empty():
+		on_lifelines(_solo_items)
+	# 先挑当谁：两块并排，挑中的那块是 TA 自己的颜色
+	var pick := _row(col)
+	var edits: Array[LineEdit] = []  # 底下那两格，摆出来以后才填进来（闭包按值带走变量，直接写变量名拿到的是空的）
+	for role in ["qing", "mei"]:
+		var r: String = role
+		var b: Button = m._button(pick, "当%s" % WHO[r].name, func():
+			if r != _solo_role:
+				_solo_role = r
+				_fill_solo(edits[0].text, edits[1].text if edits.size() > 1 else ""))
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if r == _solo_role:
+			Kit.make_primary(b)
+			b.add_theme_font_size_override("font_size", P.FS_BODY + 2)
+		Kit.tint(b, P.role_color(r))
+	var name_edit := _field(col, "你的名字（空着就叫%s）" % me.name, 12)
+	name_edit.text = my_name
+	edits.append(name_edit)
 	var partner_edit: LineEdit = null
 	if not local:
-		partner_edit = _field(col, "TA 叫什么（空着就叫阿蘅）", 12)
-	Kit.tint(m._primary(col, "从三岁开始（我是青）", func():
+		partner_edit = _field(col, "TA 叫什么（空着就叫%s）" % other.name, 12)
+		partner_edit.text = their_name
+		edits.append(partner_edit)
+	Kit.tint(m._primary(col, "从三岁开始", func():
 		var nm := name_edit.text.strip_edges()
 		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
-		m.net.create_lifeline(nm if nm != "" else "小满", true, pn)), P.QING)
+		m.net.create_lifeline(nm if nm != "" else str(me.name), true, pn, _solo_role)), P.role_color(_solo_role))
 	m._status(col)
 	m._label(col, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_back(col, m._show_title)
@@ -116,7 +157,6 @@ func _list_slot(parent: Container) -> void:
 	lobby_list = VBoxContainer.new()
 	lobby_list.add_theme_constant_override("separation", 18)
 	parent.add_child(lobby_list)
-	m.net.list_lifelines()
 
 
 func _row(parent: Container) -> HBoxContainer:
@@ -148,6 +188,7 @@ func _show_lobby() -> void:
 	m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
 	_lobby_solo = false
 	_list_slot(col)
+	m.net.list_lifelines()
 	# 一行一件事：左头填，右头按
 	var fresh := _row(col)
 	var name_edit := _field(fresh, "你的名字", 12)
@@ -223,6 +264,8 @@ func on_lifelines(items: Array) -> void:
 	if lobby_list == null or not is_instance_valid(lobby_list):
 		return
 	m._clear(lobby_list)
+	if _lobby_solo:
+		_solo_items = items
 	if items.is_empty():
 		return
 	# 一个人过那页只列一个人过的线，联机大厅只列两个人的（网页版全是电脑陪着的，都列）

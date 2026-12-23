@@ -38,7 +38,7 @@ func _init(p_def: Dictionary, p_role: String, p_names: Dictionary) -> void:
 	def = p_def
 	my_role = p_role
 	names = p_names
-	custom_minimum_size = Vector2(0, 470)
+	custom_minimum_size = Vector2(0, 436)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL

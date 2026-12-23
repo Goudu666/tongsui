@@ -17,6 +17,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const RisoBox := preload("res://scripts/ui/riso_box.gd")
 const Op := preload("res://scripts/net/protocol.gd")
+const Near := preload("res://scripts/ui/near.gd")
 const Ledger := preload("res://scripts/ui/ledger_ui.gd")
 
 var m: Node  ## main.gd
@@ -121,7 +122,7 @@ func past_near() -> String:
 	var near: Variant = lg.past[-1].get("near") if lg.past[-1] is Dictionary else null
 	if not near is Array or near.is_empty():
 		return ""
-	return str(near[0])
+	return Near.plain(str(near[0]))  # 上一世住没住对门，小传里没记：都写 TA
 
 
 ## 出生证里多的一行：这户人家的营生之前有人接下过
@@ -378,7 +379,7 @@ func _fill_again() -> bool:
 		if theirs:
 			m._label(_again_box, "%s 想再来一世。" % _name(other), 36, P.role_color(other), HORIZONTAL_ALIGNMENT_CENTER)
 		else:
-			m._label(_again_box, "两个人都点头，就在河畔里重新投胎。留下的东西，下一世可以各带一件。", 32, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
+			m._label(_again_box, ("再投一回胎" if m.solo_line else "两个人都点头，就在河畔里重新投胎") + "。留下的东西，下一世可以各带一件。", 32, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
 		m._primary(_again_box, "再来一世", func(): m.net.again(true))
 	ledger_button(_again_box)
 	return true
@@ -468,7 +469,7 @@ func near_card(box: Container) -> void:
 	for n in rows:
 		var who: Variant = n.get("role")
 		var color: Color = P.role_color(str(who)) if who is String and n.get("kind") == "milestone" else P.INK
-		m._label(col, str(n.text), 34, color)
+		m._label(col, Near.say(str(n.text), m.life.get("abode")), 34, color)
 
 
 ## 这条人生线上走完过至少一世，才有住户本可翻

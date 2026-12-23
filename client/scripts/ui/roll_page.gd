@@ -53,6 +53,7 @@ func show_roll() -> void:
 			keep = was.scroll_vertical
 	m.stage_page("roll", "", "split", "", [], m.PAGE_WIDTH)
 	m.body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	m.body.add_theme_constant_override("separation", 12)  # 1080 高的屏上从年代到「出生吧」正好一屏，头尾都不切
 	var mine: Dictionary = m.life.rolls[m.my_role]
 	var theirs: Dictionary = m.life.rolls[m._other()]
 	# 顶上通栏：户口簿，两家的家境（定死的）；底下才是能重抽的
@@ -65,7 +66,7 @@ func show_roll() -> void:
 	var cols: Array = m._columns(m.body, 1.25, 1.0)
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
-	left.add_theme_constant_override("separation", 20)
+	left.add_theme_constant_override("separation", 16)
 	right.add_theme_constant_override("separation", 20)
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
@@ -106,11 +107,12 @@ func show_roll() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 30)
 		foot.add_child(row)
-		var b: Button = m._button(row, "重新投胎 · 剩 %d 次" % int(mine.rerollsLeft), func(): m.net.reroll())
+		var b: Button = m._button(row, "重抽本事 · 剩 %d 次" % int(mine.rerollsLeft), func(): m.net.reroll())
 		b.disabled = int(mine.rerollsLeft) <= 0
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		m._primary(row, "就这样，出生吧", func(): m.net.confirm_roll())
-		last = row
+		m._gap(foot, 10)  # 按钮底下的影子也要露出来，别让屏幕底边切着
+		last = foot.get_child(foot.get_child_count() - 1)
 	# 横屏界面高 1080（几乎所有手机），这页装不下：「就这样，出生吧」掉在折叠线下面，
 	# 每重抽一次、点完出生整页重画又滚回顶上。我这张变了（头一回画、我重抽、我定下来）就把最底下这一行滚进来
 	var sig := var_to_str(mine)

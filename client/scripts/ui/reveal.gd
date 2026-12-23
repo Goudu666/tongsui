@@ -141,9 +141,12 @@ func _draw() -> void:
 	var v := _value() if _t >= 0.0 else _lo
 	var since := _t - _end  # 数完（连对门那截）多久了
 	# 名字
+	var lent := ""  # 对门垫了 / 拉了多少，那一句
+	var clear := 0.0  # 名牌占到哪儿：「差 3 分」写在它右边，线靠左的时候别压到名字上
 	if who != "":
 		var nw := P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		Paper.slab(get_canvas_item(), Rect2(0, 2, nw + 32, 44), color)
+		clear = nw + 32.0 + 12.0
 		draw_string(P.display(), Vector2(16, 36), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, P.PAPER_HI)
 	# 尺子
 	var ci := get_canvas_item()
@@ -161,6 +164,9 @@ func _draw() -> void:
 			var px := _x(float(score) + float(pull) * pk, ruler)
 			Paper.slab(ci, Rect2(head, ruler.position.y - 12.0, maxf(1.0, px - head), 24.0), pull_color)
 			var ptxt := "%s%s %s" % [pull_who, "垫了" if unit == "块" else "拉了", Money.amount(pull, unit)]
+			lent = ptxt
+			if since > 0.1 and miss_tail(miss, unit) != "":
+				ptxt = ""  # 数完了底下还要写一句，两句并成一行
 			var pw := f.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			draw_string(f, Vector2(clampf((head + px) / 2.0 - pw / 2.0, 0.0, ruler.size.x - pw), ruler.position.y + 38), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(pull_color, clampf(pk * 2.0, 0.0, 1.0)))
 	Kit.trough_edge(self, frame)
@@ -174,7 +180,7 @@ func _draw() -> void:
 			var txt := "差 %s" % Money.amount(gap, unit)
 			var a := clampf(since / 0.25, 0.0, 1.0)
 			var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-			draw_string(f, Vector2(clampf(mx - tw / 2.0, 0.0, ruler.size.x - tw), ruler.position.y - 34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(P.MEI, a))
+			draw_string(f, Vector2(clampf(mx - tw / 2.0, minf(clear, ruler.size.x - tw), ruler.size.x - tw), ruler.position.y - 34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(P.MEI, a))
 	# 走的这条路的线：墨旗，数过去的那一下翻成自己的颜色
 	if line >= 0:
 		var lx := _x(float(line), ruler)
@@ -184,8 +190,10 @@ func _draw() -> void:
 		# 钱按 ui/money.gd 的写法（成年以后按年算：200 → 6 万），分照旧
 		var shown: Array = Money.parts(floor(v + 0.001)) if unit == "块" else [str(int(floor(v + 0.001))), unit]
 		var num := str(shown[0])
-		var big := 104 if num.length() <= 3 else 72
 		var nf := P.num()
+		var big := 104 if num.length() <= 3 else 72
+		while big > 48 and nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > 122.0:
+			big -= 4  # 「15.27」这么长的缩一缩，别压到尺子上
 		var nw := nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 		var ux := w - 170.0
 		var pop := 1.0 + 0.18 * clampf(1.0 - since / 0.25, 0.0, 1.0) if since > 0.0 else 1.0
@@ -193,11 +201,13 @@ func _draw() -> void:
 		draw_string(nf, Vector2(-nw / 2.0, 0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, big, P.INK)
 		draw_set_transform(Vector2.ZERO)
 		draw_string(f, Vector2(ux + 6, 92), str(shown[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, P.INK_SOFT)
-		if pull > 0 and _t > _dur:
+		if pull > 0 and _t > _dur and unit != "块":  # 钱数太长，印盖上来会遮掉半截；「小满垫了 9600 块」底下写着
 			draw_string(f, Vector2(ux + 6, 58), Money.signed_text(pull) if unit == "块" else "+%d" % pull, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(pull_color, clampf((_t - _dur) / 0.3, 0.0, 1.0)))
 	# 底下一行：发挥和托底
 	if since > 0.1:
 		var parts: Array = []
+		if lent != "" and miss_tail(miss, unit) != "":
+			parts.append(lent)
 		if luck != 0:
 			parts.append("临场 %s%d" % ["+" if luck > 0 else "−", absi(luck)])
 		if steady > 0:

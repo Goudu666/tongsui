@@ -103177,10 +103177,68 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "scene": "torch",
    "alone": true
   }
+ },
+ {
+  "id": "u_rain",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   1020,
+   1260
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 38,
+   "notFlags": [
+    "p_estranged"
+   ]
+  },
+  "title": "共一把伞",
+  "text": "下班赶上大雨，两个人就一把伞。这条街不长，水坑可不少。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "rain",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "3b5a5c53cd0f",
+ "version": "2ddd5d6431ab",
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4),
  "families": [
   {
@@ -122183,6 +122241,45 @@ var CONTENT: Content = {
      "text": "{c}的手电老往{o}脸上晃。座位找着了，{o}眼前还飘着一块绿的。",
      "memory": "眼前那块绿",
      "bond": {
+      "close": 3
+     },
+     "flags": []
+    }
+   }
+  },
+  "rain": {
+   "outs": {
+    "tilt": {
+     "text": "到了檐下一看，{d}身上是干的，{w}湿了大半边。问起来，{w}说是风大。",
+     "memory": "湿了的半边",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "half": {
+     "text": "一人湿了一边肩膀。挨着的那两边，都是干的。",
+     "memory": "干的那一边",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "splash": {
+     "text": "水坑一个没落下。鞋里灌满了，走一步响一声，响了一路。",
+     "memory": "两双湿鞋",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "run": {
+     "text": "伞一收，跑了。到了檐下，两个人都往下滴水，谁也没说后悔。",
+     "memory": "收起来的伞",
+     "bond": {
+      "sync": 2,
       "close": 3
      },
      "flags": []

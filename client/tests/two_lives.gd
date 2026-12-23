@@ -472,6 +472,9 @@ func _do_duo() -> void:
 	if m.duo.event_id == "u_torch":
 		_do_torch(st)
 		return
+	if m.duo.event_id == "u_rain":
+		_do_rain(st)
+		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
 		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
@@ -539,6 +542,24 @@ func _do_torch(st) -> void:
 	for i in 12:
 		if _torch_order(i) == want:
 			st._press(st.desk_at(i))
+
+
+## 「共一把伞」：举伞的往对方那边偏，来车了挡一下；看路的躲水坑
+func _do_rain(st) -> void:
+	if st.phase != "walk":
+		return
+	var i: int = st._next()
+	var near: bool = i >= 0 and float(st.way[i].x) / 100.0 - st.pos < 2.0
+	if st._mine():
+		var to: float = -0.8 if near and st.way[i].get("car") == true else st._side(st.other()) * 0.6
+		var at := Vector2(st._pair_x() + to * st.size.x * 0.22, st.size.y * 0.6)
+		st._press(at)
+		st._release(at)
+	elif near and st._in_way(st.way[i]):
+		var dry := [0, 1, 2].filter(func(l: int) -> bool: return not (st.way[i].at as Array).any(func(x: Variant) -> bool: return int(x) == l))
+		var at: Vector2 = st._btn("left" if int(dry[0]) > st.lane else "right").get_center()
+		st._press(at)
+		st._release(at)
 
 
 func _torch_order(i: int) -> int:

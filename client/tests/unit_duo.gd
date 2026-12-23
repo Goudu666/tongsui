@@ -8,6 +8,7 @@ const Note := preload("res://scripts/duet/duo_note.gd")
 const Hands := preload("res://scripts/duet/duo_hands.gd")
 const Bike := preload("res://scripts/duet/duo_bike.gd")
 const Torch := preload("res://scripts/duet/duo_torch.gd")
+const Rain := preload("res://scripts/duet/duo_rain.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -181,6 +182,7 @@ func _run() -> void:
 	await _hands()
 	await _bike()
 	await _torch()
+	await _rain()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -387,4 +389,78 @@ func _torch() -> void:
 	await process_frame
 	await process_frame
 	check(not main.duo.is_open() and texts().contains("一个照着念号"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 共一把伞 ----
+func _rain() -> void:
+	var road := func(more := {}) -> Dictionary:
+		var f := {"scene": "rain", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "walk", "turn": 0, "holder": "qing", "s": [0, 0, 0],
+			"lane": 1, "tilt": 0, "leg": 14, "pace": 0.82, "way": [{"x": 300, "at": [1]}, {"x": 700, "car": true}], "run": {"qing": false, "mei": false}, "ran": false, "wet": null}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_rain", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "rain", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Rain, "摆出来的是「共一把伞」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(road.call())
+	net.sent.clear()
+	# 举伞：往右（阿蘅、铺子那边）挪，伞就偏过去
+	var mid := Vector2(st._pair_x(), st.size.y * 0.6)
+	press(mid)
+	drag(mid + Vector2(st.size.x * 0.11, 0))
+	st._scene_tick(0.1)
+	check(last() == {"tilt": 50}, "往右挪，伞偏给阿蘅，实际 %s" % str(last()))
+	press(mid, false)
+	net.sent.clear()
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	st._scene_tick(0.1)
+	check(not str(net.sent).contains("run"), "头几步还没有「不打了」")
+	main.duo.on_msg({"s": [450, 50, 12]})
+	check(is_equal_approx(st.wet, 0.12) and is_equal_approx(st.pos, 4.5), "走到哪儿、自己湿了多少听服务器的")
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	check(last() == {"run": true}, "不打了")
+	main.duo.on_msg({"r": "qing", "run": true})
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	check(last() == {"run": false}, "点了还能反悔")
+	main.duo.on_msg({"r": "mei", "nudge": 1})
+	main.duo.on_msg({"gust": -1})
+	main.duo.on_msg({"puddle": 0})
+	main.duo.on_msg({"car": 1, "hit": true})
+	st.queue_redraw()
+	await process_frame
+	# 换手：看路，左右各让一步，推一把
+	main.duo.on_msg(road.call({"turn": 1, "holder": "mei", "s": [1450, 0, 20]}))
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(last() == {"step": 1}, "左边是马路那边")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"step": -1}, "右边是铺子那边")
+	st._t += 5.0
+	press(st._btn("push").get_center())
+	press(st._btn("push").get_center(), false)
+	check(last() == {"nudge": 1}, "把伞推回去")
+	for a: Array in [["left", "right"], ["left", "push"], ["right", "push"]]:
+		check(not st._btn(a[0]).intersects(st._btn(a[1])), "三个钮不叠着")
+	main.duo.on_msg(road.call({"turn": 1, "holder": "mei", "phase": "door", "wet": {"qing": 80, "mei": 10}, "s": [2800, 0, 80]}))
+	check(st.both_wet.mei == 10, "到了檐下才知道对方湿成什么样")
+	st._phase_t = 2.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.on_msg({"over": "tilt"})
+	var e := {"turn": 90, "age": 33, "label": "33 岁 · 秋", "kind": "mirror", "minute": 1110, "events": {"qing": "u_rain", "mei": "u_rain"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "到了檐下一看，阿蘅身上是干的。",
+		"duo": {"scene": "rain", "out": "tilt", "lead": "qing", "auto": [], "keep": {"wet": {"qing": 80, "mei": 10}, "splash": 1, "nudges": 1, "ran": false}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("身上是干的"), "台子收了，结算卡在")
 	main._close_modal()

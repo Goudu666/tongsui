@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -92,6 +92,21 @@ const HANDS = {
       const dx = (to % 4) - t.beam[0], dy = Math.floor(to / 4) - t.beam[1], far = Math.hypot(dx, dy), go = Math.min(1, 0.25 / Math.max(far, 0.01));
       if (far > 0.05) say({ beam: [Math.round((t.beam[0] + dx * go) * 100), Math.round((t.beam[1] + dy * go) * 100)] });
       else if (!t.said.includes(to)) { say({ read: to }); wait = 0.8; }
+    };
+  },
+  /** 青：举伞的往对门那边偏，车来了挡一下；看路的绕水坑。--run 走一截就不打了，--wade 不绕 */
+  rain() {
+    let n = 0;
+    return () => {
+      const r = pe.duo.rain, holder = (r.turn === 0 ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (r.phase !== "walk") return;
+      if (process.argv.includes("--run") && r.pos > 9 && !r.run[me]) say({ run: true });
+      const next = r.way.find((w) => !w.done), near = next && next.x - r.pos < 1.8 ? next : null;
+      if (n++ % 2) return;
+      if (holder) { const want = near && near.car ? -80 : 60, now = r.tilt * 100; if (Math.abs(want - now) > 4) say({ tilt: Math.round(now + Math.max(-16, Math.min(16, want - now))) }); return; }
+      if (near && near.at && !process.argv.includes("--wade") && near.at.includes(r.lane)) { const free = [0, 1, 2].filter((l) => !near.at.includes(l)).sort((a, b) => Math.abs(a - r.lane) - Math.abs(b - r.lane))[0]; if (pe.duo.clock - r.stepAt > 0.4) say({ step: free > r.lane ? 1 : -1 }); }
+      const lean = Math.max(-1, Math.min(1, r.tilt + r.nudge + r.gust));
+      if (lean < -0.45 && n % 120 === 1) say({ nudge: 1 });
     };
   },
 };

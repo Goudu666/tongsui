@@ -31,18 +31,18 @@ fi
 if [[ " $* " != *" --no-font "* ]]; then
   echo "→ 霞鹜文楷 ${WENKAI_TAG}（约 25 MB，正式打包前建议用 pyftsubset 裁成常用字）"
   mkdir -p fonts
-  curl -fL --progress-bar -o fonts/LXGWWenKai-Regular.ttf \
+  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o fonts/LXGWWenKai-Regular.ttf \
     "https://github.com/lxgw/LxgwWenKai/releases/download/${WENKAI_TAG}/LXGWWenKai-Regular.ttf"
   echo "→ 寒蝉全圆体 3.000（约 6 MB，界面字）"
   tmp="$(mktemp -d)"
-  curl -fL --progress-bar -o "$tmp/chill.tgz" "$CHILL_ROUND_TGZ"
+  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/chill.tgz" "$CHILL_ROUND_TGZ"
   echo "${CHILL_ROUND_SHA256}  $tmp/chill.tgz" | sha256sum -c --quiet -
   tar -xzf "$tmp/chill.tgz" -C "$tmp" package/ChillRoundF.ttf
   mv "$tmp/package/ChillRoundF.ttf" fonts/ChillRoundF.ttf
   echo "→ 思源黑体、思源宋体、Anton（约 43 MB，裁完 9 MB 左右）"
-  curl -fL --progress-bar -o "$tmp/noto.ttf" "$GF/notosanssc/NotoSansSC%5Bwght%5D.ttf"
-  curl -fL --progress-bar -o "$tmp/serif.ttf" "$GF/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
-  curl -fL --progress-bar -o "$tmp/anton.ttf" "$GF/anton/Anton-Regular.ttf"
+  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/noto.ttf" "$GF/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/serif.ttf" "$GF/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
+  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/anton.ttf" "$GF/anton/Anton-Regular.ttf"
   printf '%s  %s\n' "$SERIF_SHA256" "$tmp/serif.ttf" "$NOTO_SHA256" "$tmp/noto.ttf" "$ANTON_SHA256" "$tmp/anton.ttf" | sha256sum -c --quiet -
   mv "$tmp/anton.ttf" fonts/Anton-Regular.ttf
   # 可变字体不进 client/（会被整个打进包里）：subset_font.py 从这儿切出 SansSC-Semi / SansSC-Black / SerifSC-Black

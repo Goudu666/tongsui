@@ -8,6 +8,7 @@ extends "res://scripts/world3d/set3d.gd"
 ##   - garden (16.8..28.0)：整齐小区方砖花园、新栽细树干小树、园路灯与长椅（garden_path 21.9, kid_garden 24.5）、
 ##     小区铁艺大门（to_across 27.4）；路砖底下悄悄嵌着一块暗红老厂红砖（不点破，画出来就行）。
 
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const WATER := preload("res://shaders/3d/river_water.gdshader")
 
 const W := 28.0
@@ -70,6 +71,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_river_view()
 	_opposite_bank_eras()
 	_add_lamps()
+	_night_glow()
 	_quiet_shadows(self)
 	_update_legacy_vis()
 	set_look(look)
@@ -341,8 +343,8 @@ func _balcony_curtain() -> void:
 	add_child(gmi)
 	# 白纱帘
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.97, 0.96, 0.93, 0.72)
-	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.albedo_color = Color(0.88, 0.87, 0.82, 0.66)
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH   # 网点透，算不透明的料：普通的透明排在浅景深后头画，虚墙上会亮一条硬边
 	cm.roughness = 0.9
 	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
@@ -620,6 +622,33 @@ func _opposite_bank_eras() -> void:
 		mi += 1
 	_commit(mod_grp, false)
 	_era_nodes.append([mod_grp, 4, 4])
+
+
+## 夜里一间屋一处主光：餐桌的吊灯、书桌的台灯；床头那盏、阳台那盏让着，压到三成（set3d.lamp_share）。
+## 灯真亮：灯下暖、屏幕和窗外冷。对岸天黑了有一排虚掉的灯，水里拖着倒影
+func _night_glow() -> void:
+	heroes = [Vector3(5.2, 2.4, -0.5), Vector3(8.2, 2.4, -0.5), Vector3(14.6, 2.6, -0.4), Vector3(20.1, 2.38, -1.25), Vector3(23.0, 2.38, -1.25), Vector3(26.82, 2.65, -1.3)]
+	var amber := Color(1.0, 0.70, 0.36)
+	var cold := Color(0.34, 0.50, 0.92)
+	var g := Glow.new()
+	g.soft(Vector3(2.91, 0.72, -2.2), 0.5, amber, 0.8)            # 床头灯
+	g.wash(Vector3(2.7, 1.2, -2.5), 1.6, amber, 0.32)
+	g.beam(Vector3(5.1, 2.2, -1.3), 0.24, 1.45, 0.95, amber, 0.42)   # 餐桌吊灯
+	g.soft(Vector3(5.1, 2.18, -1.25), 0.5, amber, 0.8)
+	g.wash(Vector3(5.1, 1.5, -2.4), 1.7, amber, 0.26)
+	g.soft(Vector3(7.72, 1.14, -2.05), 0.4, amber, 0.95)          # 台灯
+	g.wash(Vector3(7.6, 1.35, -2.5), 1.6, amber, 0.40)
+	g.panel(6.92, 7.46, 0.96, 1.30, -2.20, Color(0.42, 0.66, 1.0), 0.55)   # 屏幕没关
+	g.panel(6.6, 8.0, 1.60, 1.72, ZB + 0.02, amber, 0.55)         # 书架底下一条灯带
+	g.panel(6.6, 8.0, 2.18, 2.28, ZB + 0.02, amber, 0.45)
+	g.pool(Vector3(11.0, 0.045, 0.0), 1.0, ZB + 0.1, 0.2, cold, 0.36)   # 阳台地上的夜色
+	for i in 26:   # 对岸的灯
+		var x := -9.0 + i * 1.75 + sin(i * 2.3) * 0.6
+		var y := WY + 1.5 + absf(sin(i * 1.7)) * 1.9
+		var col: Color = [amber, Color(1.0, 0.86, 0.60), Color(1.0, 0.46, 0.34), Color(0.52, 0.78, 1.0)][(i * 7) % 4]
+		g.disc(Vector3(x, y, -36.0), 0.30 + 0.16 * absf(sin(i * 3.1)), col, 0.62)
+		g.beam(Vector3(x, WY + 0.55, -35.5), 0.16, 2.6, 0.24, col, 0.30)
+	add_child(g.mesh())
 
 
 func _add_lamps() -> void:

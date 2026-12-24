@@ -179,8 +179,8 @@ func _home(role: String) -> void:
 	# 门框：木门往外开着，门楣上贴一张福
 	b(ROOM - 0.02, ROOM + 0.2, 0.0, EAVE, ZB - 0.2, -1.15, CREAM.darkened(0.08))
 	b(ROOM - 0.03, ROOM + 0.21, 0.0, 2.2, -1.15, -1.03, WOOD)
-	bx("white", ROOM, ROOM + 0.2, 2.2, EAVE, -1.15, ZF)
-	b(ROOM - 0.03, ROOM + 0.21, 2.12, 2.22, -1.15, ZF, WOOD)
+	bx("white", ROOM, ROOM + 0.2, 2.2, EAVE, -1.15, -0.7)   # 过梁只到人身后：再往前，剖开的那一头就横在人头顶上
+	b(ROOM - 0.03, ROOM + 0.21, 2.12, 2.22, -1.15, -0.68, WOOD)
 	bx("redbrick", ROOM + 0.2, ROOM + 0.24, 0.0, EAVE, -3.2, -1.15)
 	_roof(-0.45, ROOM + 0.45)
 	bulb(5.2, 2.12, EAVE - 0.05, -1.1, acc)

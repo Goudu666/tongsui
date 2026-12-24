@@ -65,6 +65,6 @@ void light() {
 		float lit = shadow_edge(ATTENUATION, FRAGCOORD.xy, px) * ink_step(-0.28, fold);
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * lit;
 	} else {
-		DIFFUSE_LIGHT += lamp_lit(LIGHT_COLOR / PI, abs(dot(NORMAL, LIGHT)), ATTENUATION, FRAGCOORD.xy, px);
+		DIFFUSE_LIGHT += lamp_lit(LIGHT_COLOR / PI, abs(dot(NORMAL, LIGHT)), ATTENUATION, FRAGCOORD.xy, px, 0.0);
 	}
 }

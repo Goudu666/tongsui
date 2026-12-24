@@ -8,7 +8,7 @@ const OUT_KEYS = ["ok", "text", "memory", "bond", "flags"];
 /** 每场的 text 里除了 {a} {b} 还能填什么，和长度按几个字算 */
 const WORDS = { note: { x: 3, y: 3, z: 3, w: 3, t: 3, c: 2 }, hands: { c: 2, o: 2, n: 2 }, bike: { n: 2 }, torch: { n: 2, c: 2, o: 2 }, rain: { w: 2, d: 2 }, ward: { s: 2, w: 2, n: 2 }, stairs: { n: 1, m: 6 }, alibi: {} };
 /** 每场怎么成的有哪几种（server/src/duo_*.ts 的返回值） */
-const OUTS = { note: ["quick", "wrong", "told", "caught"], hands: ["past", "lamps", "door", "short"], bike: ["fly", "brake", "push", "dab", "crash"], torch: ["read", "bump", "cat", "dazzle"], rain: ["tilt", "half", "splash", "run"], ward: ["both", "lean", "turns", "blanket"], stairs: ["one", "rest", "fast", "wall"], alibi: ["all", "two", "one", "none"] };
+const OUTS = { note: ["quick", "wrong", "told", "caught", "same"], hands: ["past", "lamps", "door", "short", "dark"], bike: ["fly", "brake", "push", "dab", "crash", "hop"], torch: ["read", "bump", "cat", "dazzle", "guide"], rain: ["tilt", "half", "splash", "run", "patch"], ward: ["both", "lean", "turns", "blanket", "owed"], stairs: ["one", "rest", "fast", "wall", "swap"], alibi: ["all", "two", "one", "none"] };
 /** 串供：老了那场的题从这一世里现取，只认这几样（server/src/duo_alibi.ts 的 alibiRecall） */
 const CASE_KEYS = ["event", "who", "room", "hear", "even", "sus", "odd", "asks", "recall", "outs"];
 const ROOMS = ["parlor", "office", "kitchen", "ward", "clinic"]; // 和 client/scripts/duet/alibi_room.gd 的 ROOMS 一样
@@ -137,9 +137,10 @@ export function buildDuo(raw, events, storyEvents, h) {
   for (const [scene, def] of Object.entries(raw ?? {})) {
     const at = `duo.yaml#${scene}`;
     if (!SCENES.includes(scene)) { errors.push(`${at}: 没有这一场（可用：${SCENES.join(" / ")}）`); continue; }
-    h.checkKeys(at, def, ["event", "story", "intro", "outs", ...SCENE_KEYS[scene]]);
+    h.checkKeys(at, def, ["event", "story", "intro", "again", "outs", ...SCENE_KEYS[scene]]);
     if (scene !== "alibi" && !def.event === !def.story) errors.push(`${at}: event 和 story 写一个`);
-    const one = { outs: {} };
+    const one = { outs: {}, again: def.again };
+    if (!def.again || len(def.again) > 30) errors.push(`${at}.again: 上一世演过的，开场多的那一句：要写，30 字以内`);
     if (def.intro) {
       h.checkKeys(`${at}.intro`, def.intro, ["title", "text"]);
       if (!def.story || !def.intro.title || !def.intro.text || len(def.intro.text) > 55) errors.push(`${at}.intro: 挂在主线上的才写；title 和 text 都要，text 55 字以内`);

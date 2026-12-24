@@ -4,6 +4,8 @@
 // 按着往对方那边划一下：TA 醒着，是递一杯热水（TA 能少困一会儿）；TA 睡着了，是把衣服给 TA 盖上。自己的困，自己解不了。
 // 后半夜护士出来一趟，说里头稳住了。谁醒着谁听得见；睡着的那个，得等醒着的告诉 TA。两个人都睡着了，天亮时身上多一条毯子。
 //
+// 上一世守过的（d.again）：上回守着的那个，这回先困、困得快；上回睡了的那个，这回撑得住。
+//
 // 没有要赢的。谁也没合眼、一个睡一个守、轮着来、都睡过去了，各有一句话。
 //
 // 服务器替着守（auto）的时候：看你困了递水，你睡着了给你盖上、硬撑着；你醒着，它自己困了就靠过来睡一会儿。
@@ -16,6 +18,8 @@ var WARD_TIRE = 1 / 17;
 var WARD_REST = 1 / 7;
 var WARD_CUP = 0.36;
 var WARD_START = 0.3;
+/** 第二世：上回守着的那个起头多困几分、困得快几倍；另一个困得慢 */
+var WARD_OWED = [0.2, 1.5, 0.65];
 /** 松开手多久算合上眼了；睡过去以后多久才叫得醒 */
 var WARD_NOD = 0.8;
 var WARD_DEEP = 1.2;
@@ -53,6 +57,8 @@ interface WardState {
   blanket: boolean;
   /** 替着守的那个：什么时候递水、盖衣服 */
   auto: number;
+  /** 上一世守着的那个，这回先困 */
+  owed?: Role;
   tick: number;
 }
 interface DuoState { ward?: WardState }
@@ -67,6 +73,8 @@ var DUO_WARD: DuoScene = {
       phase: "night", since: 0, qing: wardOne(WARD_START + 0.15 * lifeRand(s)), mei: wardOne(WARD_START + 0.15 * lifeRand(s)),
       nurse: WARD_NIGHT * (WARD_NURSE[0] + (WARD_NURSE[1] - WARD_NURSE[0]) * lifeRand(s)), heard: [], came: false, blanket: false, auto: 3, tick: 0,
     };
+    var past = againDuo(s, "ward");
+    if (past) { var owed = past.kept || past.lead; d.ward.owed = owed; d.ward[owed].tired += WARD_OWED[0]; }
   },
 
   input: function (s, c, d, role, body, out) {
@@ -91,7 +99,7 @@ var DUO_WARD: DuoScene = {
         one.tired = Math.max(0, one.tired - WARD_REST * dt);
         continue;
       }
-      one.tired = Math.min(1, one.tired + WARD_TIRE * dt);
+      one.tired = Math.min(1, one.tired + WARD_TIRE * (w.owed ? WARD_OWED[w.owed === r ? 1 : 2] : 1) * dt);
       if (one.loose > 0) one.loose += dt;
       if (one.loose > WARD_NOD || one.tired >= 1) {
         one.asleep = true;
@@ -117,6 +125,7 @@ var DUO_WARD: DuoScene = {
       // 睡着的时候叫人盖上的，醒了才看见
       coat: { qing: w.qing.coat, mei: w.mei.coat }, came: w.came, heard: w.heard.indexOf(role) >= 0,
       cups: { qing: w.qing.cups, mei: w.mei.cups }, blanket: w.phase === "dawn" && w.blanket,
+      owed: w.owed || "",
       naps: w.phase === "dawn" ? { qing: w.qing.naps, mei: w.mei.naps } : null,
     };
   },
@@ -125,7 +134,9 @@ var DUO_WARD: DuoScene = {
   owes: function () { return 0; },
 
   dice: function (s, c, d) {
-    var w = d.ward!, x = lifeRand(s), a: Role = lifeRand(s) < 0.5 ? "qing" : "mei", b = lifeOther(a);
+    var w = d.ward!, x = lifeRand(s), a: Role = lifeRand(s) < 0.5 ? "qing" : "mei";
+    if (w.owed) { a = w.owed; x = x < 0.25 ? x : 0.25 + (x - 0.25) * 0.8; } // 多半是上回守着的那个先睡过去
+    var b = lifeOther(a);
     w.phase = "dawn";
     if (x < 0.25) { w.qing.cups = 2 + Math.floor(lifeRand(s) * 2); w.mei.cups = 2; w.heard = ["qing", "mei"]; }
     else if (x < 0.55) wardPretend(w[a], 14, 34);
@@ -138,7 +149,7 @@ var DUO_WARD: DuoScene = {
   keep: function (s, c, d) {
     var w = d.ward!, a: Role = w.mei.slept > w.qing.slept ? "mei" : "qing", cups = w.qing.cups + w.mei.cups;
     return {
-      keep: { night: WARD_NIGHT, naps: { qing: w.qing.naps, mei: w.mei.naps }, coat: { qing: w.qing.coat, mei: w.mei.coat }, cups: { qing: w.qing.cups, mei: w.mei.cups }, nurse: Math.round(w.nurse * 10), heard: w.heard, blanket: w.blanket },
+      keep: { night: WARD_NIGHT, naps: { qing: w.qing.naps, mei: w.mei.naps }, coat: { qing: w.qing.coat, mei: w.mei.coat }, cups: { qing: w.qing.cups, mei: w.mei.cups }, nurse: Math.round(w.nurse * 10), heard: w.heard, blanket: w.blanket, owed: w.owed || "" },
       words: { s: s.persons![a].name, w: s.persons![lifeOther(a)].name, n: WARD_COUNT[Math.min(cups, WARD_COUNT.length - 1)] },
     };
   },
@@ -146,12 +157,13 @@ var DUO_WARD: DuoScene = {
 
 var WARD_COUNT = ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十来"];
 
-/** 怎么守过来的 */
+/** 怎么守过来的。owed：上回守着的睡了一宿，上回睡了的守着（第二世才有） */
 function wardHow(w: WardState): string {
   if (w.blanket) return "blanket";
   var a = w.qing.slept, b = w.mei.slept;
   if (a < WARD_WINK && b < WARD_WINK) return "both";
-  return Math.max(a, b) >= WARD_SLEPT && Math.min(a, b) < WARD_WINK ? "lean" : "turns";
+  if (Math.max(a, b) < WARD_SLEPT || Math.min(a, b) >= WARD_WINK) return "turns";
+  return w.owed && w[w.owed].slept >= WARD_SLEPT ? "owed" : "lean";
 }
 
 /** 几成夜了、自己困成什么样、对方困成什么样（百分之一）：对方犯困，边上的人看得出来 */

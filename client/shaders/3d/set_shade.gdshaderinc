@@ -43,7 +43,7 @@ void light() {
 		DIFFUSE_LIGHT += lc * lit;
 	} else {
 		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, smoothstep(0.4, 1.4, -wpos.z)));
 	}
 	// 湿地上灯的倒影：竖着拉长的一条，硬边，横着断成几截（水面在动）。水洼里亮，光是湿的地面只有淡淡一层。
 	// 走 SPECULAR_LIGHT：不乘底色，墨黑的水洼里照样映得出来

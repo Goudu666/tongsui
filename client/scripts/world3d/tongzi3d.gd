@@ -2,6 +2,7 @@ extends "res://scripts/world3d/place3d.gd"
 ## 筒子楼（content/maps/tongzi.yaml，宽 34 米）：清贫的那一档。一条楼道串着十几户，一家一间。
 ##   0..8.4 青家（一间十二平：上下铺、折叠桌、绿墙裙）、8.4..25.6 楼道（家家门口一只炉子，当中是水房和楼梯口）、25.6..34 梅家（翻过来）。
 
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const W := 34.0
 const ROOM := 8.4
 const ZB := -2.5
@@ -163,8 +164,8 @@ func _home(role: String) -> void:
 	# 隔墙：门开在前头，半截花布帘
 	bx(ns("lime"), ROOM, ROOM + 0.2, 0.0, CEIL, ZB, -0.95)
 	b(ROOM - 0.015, ROOM, 0.0, 0.98, ZB, -0.95, DADO)
-	bx(ns("lime"), ROOM, ROOM + 0.2, 2.15, CEIL, -0.95, ZF)
-	b(ROOM - 0.03, ROOM + 0.23, 2.08, 2.16, -0.98, ZF, DADO.darkened(0.2))
+	bx(ns("lime"), ROOM, ROOM + 0.2, 2.15, CEIL, -0.95, -0.7)   # 过梁只到人身后，别横在人头顶上
+	b(ROOM - 0.03, ROOM + 0.23, 2.08, 2.16, -0.98, -0.68, DADO.darkened(0.2))
 	b(ROOM - 0.03, ROOM + 0.23, 0.0, 2.1, -1.0, -0.92, DADO.darkened(0.2))
 	part_in(root, "room")
 	_begin()
@@ -372,11 +373,34 @@ func _far() -> void:
 	cyl("brick_dark", Vector3(30.0, -2.0, -30.0), 1.0, 0.7, 16.0, 14)
 
 
+## 灯真亮：台灯罩底下一团暖光落在桌上，窗外的夜色在窗上、地上铺一道蓝，灯管边上一圈青白
+func _night_glow() -> void:
+	var amber := Color(1.0, 0.70, 0.36)
+	var cold := Color(0.34, 0.50, 0.92)
+	var g := Glow.new()
+	for flip: bool in [false, true]:
+		var at := func(x: float) -> float: return W - x if flip else x
+		g.soft(Vector3(at.call(3.95), 1.0, -1.98), 0.36, amber, 0.9)
+		g.wash(Vector3(at.call(3.9), 1.25, -2.3), 1.7, amber, 0.36)
+		g.pool(Vector3(at.call(3.9), 0.014, 0.0), 1.0, -1.7, -0.1, amber, 0.22)
+		g.panel(minf(at.call(3.1), at.call(5.0)), maxf(at.call(3.1), at.call(5.0)), 1.0, 2.35, ZB - 0.04, cold, 0.16)
+		g.wash(Vector3(at.call(4.3), CEIL - 0.2, -1.2), 0.9, Color(0.66, 0.86, 1.0), 0.22)
+	add_child(g.mesh())
+
+
 func _lights() -> void:
-	for x in [4.3, W - 4.3]:
-		_flood(Vector3(x, CEIL - 0.35, -0.9), Color(0.95, 0.98, 0.9), 9.5, 1.5, 0.3)
+	# 夜里屋里一盏主灯：书桌上的台灯。日光灯管照旧亮着，青白的，让着它；楼道里的灯都照旧
+	for x in [4.0, W - 4.0]:
+		_flood(Vector3(x, 2.0, -0.8), Color(1.0, 0.80, 0.54), 7.4, 1.6, 0.3)
+		heroes.append(Vector3(x, 2.0, -0.8))
 	for x in [1.4, 7.1, W - 1.4, W - 7.1]:
-		_flood(Vector3(x, CEIL - 0.6, -0.9), Color(0.95, 0.98, 0.9), 6.6, 0.9, 0.2)
+		_flood(Vector3(x, CEIL - 0.6, -0.9), Color(0.74, 0.88, 0.95), 6.6, 1.5, 0.12)
+	for x in [10.9, 14.6, 19.9, 23.4]:
+		heroes.append(Vector3(x, 2.3, -1.2))
+	for x in [12.8, 17.3, 21.7]:
+		heroes.append(Vector3(x, 2.7, 0.3))
+	heroes.append_array([Vector3(15.7, 2.3, -5.0), Vector3(19.2, 2.4, -4.6)])
+	_night_glow()
 	for x in [10.9, 14.6, 19.9, 23.4]:
 		_add_lamp(Vector3(x, 2.3, -1.2), Color(1.0, 0.78, 0.48), 3.8, 1.4, 0.45)
 	for x in [12.8, 17.3, 21.7]:  # 楼道里的声控灯，管两盏灯当中那截黑

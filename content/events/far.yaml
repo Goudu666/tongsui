@@ -107,7 +107,7 @@
     zip: { text: 「够了。」「够了。」拉链拉上了。那半个包瘪着，晃荡了一路。, memory: 瘪着的半个包, bond: { sync: 1, close: 5 } }
   anyone:
     zip: { text: 拉链拉到了头。手里那包点心没处搁，又拎了回去。, memory: 没处搁的点心, bond: { close: 0 } }
-  dissonance: { text: 塞进去，拿出来，又塞进去。包还是那么大，天快亮了。, bond: { close: 2 } }
+  dissonance: { text: 塞进去，拿出来，又塞进去，末了说不带了。到了那头一打开，就压在最底下。, bond: { close: 2 } }
 
 - id: fr_two
   kind: mirror

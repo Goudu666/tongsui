@@ -2493,7 +2493,9 @@ func _crouch(p: Dictionary, depth := 1.0, kneel := false) -> void:
 		p.y = 0.0
 		_plant(p, [[1.0, Vector3(hh * 0.85, 0, 0.15 * height), 0.0, 0.12], [-1.0, Vector3(-hh * 0.75, 0, -0.17 * height), 1.15, 0.05]], 0.99, L * 0.43)
 	else:
-		_plant(p, [[1.0, Vector3(hh * 1.05, 0, 0.05 * height), 0.0, 0.30], [-1.0, Vector3(-hh * 1.05, 0, -0.035 * height), 0.75 * depth, 0.30]], 0.99, L * 0.52 * depth)
+		# 一只脚踩平在前，一只脚跟踮着在后，膝盖朝前收，屁股往脚后跟上坐；老人蹲不了那么低
+		var old := stage == "old"
+		_plant(p, [[1.0, Vector3(hh * 0.80, 0, 0.065 * height), 0.0, 0.16], [-1.0, Vector3(-hh * 0.72, 0, -0.080 * height), (0.70 if old else 0.95) * depth, 0.14]], 0.99, L * (0.54 if old else 0.62) * depth)
 
 
 # ----------------------------------------------------------------------

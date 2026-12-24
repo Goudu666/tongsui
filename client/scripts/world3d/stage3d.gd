@@ -1176,6 +1176,7 @@ static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
 var _back: MeshInstance3D
 var _tone_vp: SubViewport
 var _tone_n := 0                       ## 量了几帧：头几帧当场换，后头慢慢跟
+var _back_on := 0.0                    ## 这会儿真开着几成（没在画就是 0）
 var _back_k := -1.0                    ## 这会儿开几成（-1 还没开过：头一帧不渐变）
 
 func _sync_back(delta: float) -> void:
@@ -1213,6 +1214,7 @@ func _sync_back(delta: float) -> void:
 	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
 	var on := smoothstep(0.0, 1.0, _back_k) * back_open(closeness())
 	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and on > 0.0
+	_back_on = on if _back.visible else 0.0
 	_tone_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _back.visible else SubViewport.UPDATE_DISABLED
 	if not _back.visible:
 		_tone_n = 0
@@ -1253,6 +1255,7 @@ static func back_soft(sc: Dictionary, pos: Vector2, doing: String) -> bool:
 ## 一整片跟着两个人走，宽到看不出边；颜色是这会儿的天光，读起来是空气，不是打在身后的一盏灯
 const VEIL := preload("res://shaders/3d/veil.gdshader")
 const VEIL_BACK := 0.55                ## 立在人后头多远（米）
+const VEIL_WITH_LENS := 0.35           ## 浅景深开着的时候只留这几成：那一层已经照衣服深浅让过了，两样叠着像蒙了雾
 const VEIL_SIZE := Vector2(9.0, 2.6)   ## 宽几米，高是大人身高的几倍
 var _veil: MeshInstance3D
 var veil_col := Color.WHITE
@@ -1279,7 +1282,7 @@ func _sync_veil() -> void:
 	_veil.scale = Vector3(VEIL_SIZE.x, tall * VEIL_SIZE.y * 0.62, 1.0)
 	var m := _veil.material_override as ShaderMaterial
 	m.set_shader_parameter("col", veil_col)
-	m.set_shader_parameter("on", veil_on)
+	m.set_shader_parameter("on", veil_on * lerpf(1.0, VEIL_WITH_LENS, _back_on))
 
 
 ## 两个人朝一个方向挨着走：不排成一条线，横着隔开三四十厘米（放在景深上，侧面看才分得出两个人）；

@@ -170,6 +170,9 @@ func open() -> void:
 		return
 	var ids: Array = view.get("draws", [])
 	var draws: Array = _dict(_dict(m.content.get("prank")).get("back")).get("draws", []).filter(func(d: Dictionary) -> bool: return str(d.id) in ids)
+	var past := _dict(view.get("past"))
+	if past.get("ink") is Array:  # 上辈子画的那张还在手里：摆头一个，现成的让出一格
+		draws = [{"id": Page.PAST, "text": "上辈子没送到" if bool(past.get("lost", false)) else "上辈子那张", "ink": past.ink}] + draws.slice(0, 5)
 	page = Page.new(str(m.my_role), str(m.names.get(m._other(), "TA")), _where(str(view.get("put", "背上"))), int(view.get("points", 480)), draws, draft, bool(view.get("free", false)))
 	page.stick.connect(_send)
 	page.closed.connect(_fold)

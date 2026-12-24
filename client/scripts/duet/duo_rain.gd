@@ -14,7 +14,8 @@ const WARN := 3.2              ## 前头还有几米就提醒
 const SPLASH := 0.75
 const NIGHT := Color("#252A4A")
 const WATER := Color("#BFD2F2")
-const SEALS := {"tilt": "说是风大", "half": "一人湿一边", "splash": "一个没落下", "run": "不打了！"}
+const TURN_REST := 0.8         ## 转一回伞隔多久（和服务器一样）
+const SEALS := {"patch": "漏了一路", "tilt": "说是风大", "half": "一人湿一边", "splash": "一个没落下", "run": "不打了！"}
 
 var phase := "walk"
 var turn := 0
@@ -29,6 +30,10 @@ var wet := 0.0                 ## 自己湿了多少
 var both_wet := {}             ## 到了檐下才有
 var way: Array = []
 var run := {"qing": false, "mei": false}
+
+var leak := ""                 ## 上一世打过的那把旧伞：补丁这会儿漏在谁肩上（空的是不漏）
+var _turn_t := -9.0
+var _turned := false           ## 我转过了，不用再教
 
 var _pos_shown := 0.0
 var _since := 0.0
@@ -105,6 +110,7 @@ func _full(f: Dictionary) -> void:
 	lane = int(f.get("lane", 1))
 	tilt = float(f.get("tilt", 0)) / 100.0
 	way = f.get("way", [])
+	leak = str(f.get("leak", ""))
 	for r in ["qing", "mei"]:
 		run[r] = bool(_dict(f.get("run")).get(r, false))
 	_nums(f.get("s"))
@@ -147,6 +153,16 @@ func _msg(d: Dictionary) -> void:
 		lane = int(d.lane)
 		_step_n += 1
 		cue.emit("tap", -9.0, 0.6)
+	elif d.has("leak"):
+		leak = str(d.leak)
+		_turn_t = _t
+		cue.emit("page", -4.0, 1.4)
+		if leak == str(d.r):   # 转到自己这边来的，对面说一句
+			_say["mei" if leak == "qing" else "qing"] = [["又转回去干嘛", "你那边漏了"][_step_n % 2], _t]
+		if leak == my_role:
+			buzz.emit(60)
+		if back != null:
+			(back as Street).spin(1.0 if leak == "mei" else -1.0)
 	elif d.has("nudge"):
 		_nudge_t = _t
 		_say[str(d.r)] = [["你淋着呢", "往你那边点", "我这儿够了"][_step_n % 3], _t]
@@ -214,6 +230,12 @@ func _press(p: Vector2) -> void:
 		return
 	if _can_run() and _run_btn().grow(12.0).has_point(p):
 		said.emit({"run": not run[my_role]})
+		return
+	if _mine() and leak != "" and _btn("push").grow(12.0).has_point(p):
+		if _t - _turn_t > TURN_REST:
+			_turn_t = _t
+			_turned = true
+			said.emit({"turn": 1})
 		return
 	if _mine():
 		_dragged = true
@@ -295,16 +317,40 @@ func _scene_draw() -> void:
 	if phase == "door":
 		_draw_marks()
 		return
+	if phase == "walk" and leak != "":
+		_draw_leak()
 	if phase == "walk":
 		_draw_wet()
 		if _mine():
 			_draw_grip()
+			if leak != "":
+				_big_btn(_btn("push"), "转一转", _t - _turn_t > TURN_REST, P.OVERLAP if leak != my_role else P.INK, 50)
 		else:
 			_draw_steps()
 		if _can_run():
 			_draw_run()
 	_draw_says()
 	_draw_words()
+
+
+## 伞上那块补丁，水顺着往下滴，滴在谁肩上
+func _draw_leak() -> void:
+	var s := _side(leak)
+	var top := _head_at(leak) + Vector2(s * 84.0, -76.0)
+	var shoulder := _head_at(leak) + Vector2(s * 78.0, 128.0)
+	draw_set_transform(top, 0.14 * s)
+	draw_rect(Rect2(-24, -20, 48, 40), P.MEI)
+	draw_rect(Rect2(-24, -20, 48, 40), P.INK, false, 4.0)
+	for i in 4:   # 针脚
+		draw_line(Vector2(-17 + i * 11.0, -26), Vector2(-17 + i * 11.0, -15), P.PAPER_HI, 4.0)
+	draw_set_transform(Vector2.ZERO)
+	for i in 5:
+		var u := fmod(_t * 1.7 + i * 0.2, 1.0)
+		var at := top.lerp(shoulder, u * u) + Vector2(0, 18)
+		draw_line(at, at + Vector2(0, 16.0 + 22.0 * u), Color(WATER, 0.95), 7.0, true)
+	var k := fmod(_t * 1.7, 1.0)
+	for a: float in [-2.5, -1.9, -1.2, -0.6]:
+		draw_line(shoulder + Vector2.from_angle(a) * (12.0 + 30.0 * k), shoulder + Vector2.from_angle(a) * (22.0 + 44.0 * k), Color(WATER, 1.0 - k), 6.0, true)
 
 
 ## 满屏的雨脚；风来了一齐斜过去
@@ -537,6 +583,10 @@ func _draw_words() -> void:
 		_banner("来车了，伞往马路那边挡" if _mine() else "来车了！", P.MEI, y)
 	elif near and not _mine() and _in_way(way[i]):
 		_banner("前头有水坑", P.INK, y)
+	elif leak != "" and _mine() and not _turned and _phase_t > 1.2:
+		_banner("补丁漏在你这边，%s淋不着" % who(other()) if leak == my_role else "补丁漏在%s肩上。伞转一转，漏到自己这边" % who(leak), P.OVERLAP, y)
+	elif leak == my_role and not _mine() and _phase_t < 6.0:
+		_banner("补丁漏在你肩上，叫%s转一转" % who(holder), P.OVERLAP, y)
 	elif _phase_t < 4.5:
 		_banner("你举伞：手指头左右挪" if _mine() else "你看路：带着两个人躲水坑", P.INK, y)
 

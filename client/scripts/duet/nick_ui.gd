@@ -153,7 +153,10 @@ func ask(what: String) -> void:
 	body.add_child(edit)
 	body.add_child(grid)
 	if str(view.get("past", "")) != "":
-		Kit.label(body, "上辈子，你叫 TA「%s」。" % str(view.past), P.FS_LABEL, P.INK_SOFT)
+		m._button(body, "上辈子叫 TA「%s」，还这么叫" % str(view.past), func() -> void:
+			edit.text = str(view.past)
+			edit.text_changed.emit(edit.text)
+			edit.text_submitted.emit(edit.text))
 	var still := what == "still"  # 问还叫不叫的那回：没动就是还这么叫，写了新的才是换
 	var go: Button = m._primary(body, "还这么叫" if still else "就叫这个", func() -> void:
 		var n := edit.text.strip_edges()

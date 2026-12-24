@@ -30,6 +30,8 @@ interface DuoState {
   /** 开演以来的秒。两个人都看着了（hi）才开始走；held 是等人看完开场的字等了多久 */
   clock: number;
   held: number;
+  /** 上一世演过这一场：这回多一处头一世没有的小岔（again.ts），各场自己认 */
+  again?: boolean;
   /** 谁拿头一样家什（谁先画、谁蹬车、谁打手电） */
   lead: Role;
   /** 谁的安装包说过「我看着呢」 */
@@ -52,6 +54,8 @@ interface DuoSceneContent {
   outs: { [out: string]: DuoOut };
   /** 挂在主线上的：开场那张纸上写什么（不写就用那件事自己的标题和字） */
   intro?: { title: string; text: string };
+  /** 上一世演过的：开场那张纸底下多的一句 */
+  again?: string;
 }
 interface DuoContent { [scene: string]: DuoSceneContent }
 
@@ -64,7 +68,7 @@ interface PendingEvent { duo?: DuoState }
 interface WorldTick { duo?: DuoMsg[] }
 interface LogEntry {
   /** 双人戏是怎么成的。line：挂在主线上的那种，结算卡上多的一句（整件事就是戏的，那句在 text 里） */
-  duo?: { scene: string; out: string; lead: Role; auto: Role[]; line?: string; keep?: any };
+  duo?: { scene: string; out: string; lead: Role; auto: Role[]; again?: boolean; line?: string; keep?: any };
 }
 
 /** 一场戏要会的几样。d 里自己那一格（d.note……）由 open 建 */
@@ -113,11 +117,13 @@ function duoOn(c: Content, pe: PendingEvent | null | undefined): boolean {
   return !!duoDef(c, pe) && !(pe!.duo && pe!.duo.over);
 }
 
-/** 这场戏的状态：没有就现开。谁拿头一样家什看这是第几天，换着来 */
+/** 这场戏的状态：没有就现开。谁拿头一样家什看这是第几天，换着来；上一世演过的，换另一个人先来 */
 function duoOf(s: LifeState, c: Content, pe: PendingEvent): DuoState {
   if (!pe.duo) {
     var def = duoDef(c, pe)!;
-    var d: DuoState = { scene: def.scene, event: pe.eventId, clock: 0, held: 0, lead: (s.turn + s.seed) % 2 === 0 ? "qing" : "mei", hi: {}, auto: {}, moved: { qing: 0, mei: 0 } };
+    var past = againDuo(s, def.scene, pe.eventId);
+    var d: DuoState = { scene: def.scene, event: pe.eventId, clock: 0, held: 0, lead: past ? lifeOther(past.lead) : (s.turn + s.seed) % 2 === 0 ? "qing" : "mei", hi: {}, auto: {}, moved: { qing: 0, mei: 0 } };
+    if (past) d.again = true;
     pe.duo = d;
     duoScene(def.scene)!.open(s, c, d);
   }
@@ -139,6 +145,7 @@ function duoFull(s: LifeState, c: Content, d: DuoState, role: Role): any {
   var f = duoScene(d.scene)!.full(s, c, d, role);
   f.scene = d.scene;
   f.lead = d.lead;
+  if (d.again) f.again = true;
   f.ready = { qing: !!d.hi.qing || !!d.auto.qing, mei: !!d.hi.mei || !!d.auto.mei };
   f.auto = { qing: !!d.auto.qing, mei: !!d.auto.mei };
   return f;
@@ -259,6 +266,7 @@ function duoApply(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry): 
   if (o.memory) s.memories.push({ title: o.memory, eventId: pe.eventId, turn: s.turn, age: entry.age, vivid: 3 });
   var auto = ROLES.filter(function (r) { return !!d.auto[r]; });
   entry.duo = { scene: d.scene, out: d.over!, lead: d.lead, auto: auto };
+  if (d.again) entry.duo.again = true;
   if (d.keep) entry.duo.keep = d.keep;
   return duoSay(s, d, o.text, duoScene(d.scene)!.keep(s, c, d).words);
 }
@@ -292,7 +300,9 @@ function duoAfter(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry) {
 function duoView(s: LifeState, c: Content, pe: PendingEvent | null): any {
   if (!pe || !duoDef(c, pe)) return null;
   var d = duoOf(s, c, pe);
-  return { scene: d.scene, alone: duoDef(c, pe)!.alone, lead: d.lead, over: d.over || null };
+  var v: any = { scene: d.scene, alone: duoDef(c, pe)!.alone, lead: d.lead, over: d.over || null };
+  if (d.again) v.again = true;
+  return v;
 }
 
 // ---------- 排日子 ----------

@@ -18,13 +18,14 @@
 // 打出来的报告：每章用了多少现实分钟、每天几段是空转的、主线每件在哪一天、是走过去碰上的还是章末躲不过的，
 // 第一个钟头里过到了几岁、遇到了几件事。
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { G, C, J, fakeNakama, room, logger } from "../server/test/harness.mjs";
 
 const args = process.argv.slice(2);
 const LIVES = Number(args.find((a) => /^\d+$/.test(a)) || 3);
 const SEED0 = Number((args.find((a) => a.startsWith("--seed=")) || "--seed=1").slice(7));
 const LIFE_OUT = (args.find((a) => a.startsWith("--life=")) || "").slice(7); // 走到结局的那份 life，给 tools/shots/scroll.gd 画长卷
+const FROM = (args.find((a) => a.startsWith("--from=")) || "").slice(7); // 接着上一世投胎：--life 存下来的那一份（tools/twice.mjs 用它连着走两世）
 const JSON_OUT = (args.find((a) => a.startsWith("--json=")) || "").slice(7);
 const QUIET = args.includes("--quiet");
 const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、主线没走完、再来一世进不了投胎，就退出码 1
@@ -310,6 +311,7 @@ function playLife(seed) {
   const open = env.rpc("rpcLifelineOpen", qa.userId, { lifelineId: made.lifelineId });
   const R = room(env.nk, open.matchId);
   R.join([qa, ma]);
+  if (FROM) R.state.record.life = G("legacyRebirth")(JSON.parse(readFileSync(FROM, "utf8")), C);
   R.state.record.life.rng = seed >>> 0 || 1; // 每一世不同的种子，可复现
   const players = { qing: makePlayer("qing", qa), mei: makePlayer("mei", ma) };
 

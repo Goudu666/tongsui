@@ -21,7 +21,7 @@ interface BackDraw { id: string; text: string; from: number; until: number; ink:
 interface BackContent {
   from: number; gap: number; reach: number; points: number; mood: number;
   pal: { gap: number; chance: number };
-  places: BackPlace[]; gone: string; lost: string; folks: string[]; draws: BackDraw[];
+  places: BackPlace[]; gone: string; lost: string; past: string; folks: string[]; draws: BackDraw[];
 }
 
 type BackHow = "felt" | "noon" | "day" | "gone" | "lost";
@@ -35,6 +35,8 @@ interface BackNote {
   place: string;
   /** 还的那一张 */
   rev?: boolean;
+  /** 上一世画的那张，又贴出去了（again.ts） */
+  past?: boolean;
   /** 带着它的真人不在线：不揭，等 TA 回来 */
   hold?: boolean;
 }
@@ -51,10 +53,10 @@ interface BackState {
 }
 
 /** 发给一个人看的。on 是我贴在 TA 身上、还没揭的那张；ready 是这会儿使不使得了坏（离得近不近客户端自己看） */
-interface BackView { ready: boolean; free: boolean; place: string; put: string; reach: number; points: number; on: { ink: string[]; put: string } | null; draws: string[] }
+interface BackView { ready: boolean; free: boolean; place: string; put: string; reach: number; points: number; on: { ink: string[]; put: string } | null; draws: string[]; /** 上一世画的那张 */ past?: PastBack }
 
 /** 长卷上的一条（kind "back"）：揭下来了 */
-interface BackLogInfo { by: Role; who: Role; ink: string[]; place: string; put: string; how: BackHow; age: number; rev?: boolean }
+interface BackLogInfo { by: Role; who: Role; ink: string[]; place: string; put: string; how: BackHow; age: number; rev?: boolean; past?: boolean }
 
 interface PrankContent { back: BackContent }
 interface LifeState { back?: BackState }
@@ -138,6 +140,8 @@ function backStick(s: LifeState, c: Content, giver: Role, raw: unknown): string 
   if (!ink.length) return "纸上还什么都没有";
   var age = lifeAgeAt(s.turn), who = lifeOther(giver);
   var note: BackNote = { ink: ink, turn: s.turn, age: age, minute: Math.floor(s.world!.minute), place: backPlace(c, age).id };
+  var old = againBack(s, giver);
+  if (old && old.ink.join() === ink.join()) note.past = true;
   if (s.back && s.back.free && s.back.free[giver]) { note.rev = true; backSet(s, "free", giver, null); }
   else backSet(s, "last", giver, age);
   backSet(s, "on", who, note);
@@ -155,9 +159,10 @@ function backOff(s: LifeState, c: Content, who: Role, how: BackHow): LogEntry | 
   if (!x) return null;
   var B = c.prank!.back, by = lifeOther(who), pl = backPlaceOf(c, x.place);
   backSet(s, how === "lost" ? "lost" : "on", who, null);
-  var e = lifeEntry(s, "back", backFill(s, how === "lost" ? B.lost : how === "gone" ? B.gone : how === "day" ? pl.day : pl.felt, who, pl.put));
+  var e = lifeEntry(s, "back", backFill(s, how === "lost" ? B.lost : how === "gone" ? B.gone : how === "day" ? pl.day : pl.felt, who, pl.put) + (x.past ? B.past : ""));
   e.back = { by: by, who: who, ink: x.ink, place: pl.id, put: pl.put, how: how, age: x.age };
   if (x.rev) e.back.rev = true;
+  if (x.past) e.back.past = true;
   s.log.push(e);
   if (how === "lost") return e;
   for (var i = 0; i < ROLES.length; i++) if (s.persons![ROLES[i]].alive) lifeApplySelf(s.persons![ROLES[i]], { mood: B.mood });
@@ -219,12 +224,14 @@ function backHold(s: LifeState, who: Role, away: boolean): void {
 
 function backView(s: LifeState, c: Content, role: Role): BackView | null {
   if (!c.prank || s.phase !== "life" || !s.persons) return null;
-  var B = c.prank.back, age = lifeAgeAt(s.turn), pl = backPlace(c, age), mine = backOn(s, lifeOther(role));
-  return {
+  var B = c.prank.back, age = lifeAgeAt(s.turn), pl = backPlace(c, age), mine = backOn(s, lifeOther(role)), old = againBack(s, role);
+  var out: BackView = {
     ready: !backSoft(s, c, role), free: !!(s.back && s.back.free && s.back.free[role]), place: pl.id, put: pl.put, reach: B.reach, points: B.points,
     on: mine ? { ink: mine.ink, put: backPlaceOf(c, mine.place).put } : null,
     draws: B.draws.filter(function (d) { return age >= d.from && age < d.until; }).map(function (d) { return d.id; }),
   };
+  if (old) out.past = old;
+  return out;
 }
 
 /** 内容修复（save.ts）：贴的地方没了，当没贴过 */

@@ -133,6 +133,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
+  if (life.legacy) view.legacy = againSight(life.legacy); // 上一世怎么演的、没让对方看着的那张画，不带出去（again.ts）
   view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
   view.said = natureView(life, role); // 性子（nature.ts）：TA 说了我什么，两个人都说了才给
   view.tell = tellView(s.record.life!, CONTENT, role); // 亲口告诉 TA（tell.ts）：有这一栏的服务器才认 TELL，没有正在说的是 null

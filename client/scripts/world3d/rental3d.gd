@@ -84,9 +84,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _materials() -> void:
 	extra_mats = {
 		"rent_wall": [6, "#e8e0cf", "#000000", Vector2.ONE, 0.94, 0.45, 0.38, 0.06, 0.0],
-		"hall_wall": [6, "#d4cec0", "#000000", Vector2.ONE, 0.95, 0.52, 0.52, 0.07, 0.0],
+		"hall_wall": [6, "#e2d5b6", "#000000", Vector2.ONE, 0.95, 0.52, 0.52, 0.07, 0.0],
 		"rent_floor": [10, "#9f7f5a", "#785c3c", Vector2(0.12, 1.1), 0.72, 0.75, 0.28, 0.12, 0.0],
-		"hall_floor": [2, "#8f8b83", "#6d6961", Vector2(0.42, 0.42), 0.85, 0.65, 0.45, 0.09, 0.0],
+		"hall_floor": [2, "#cbbf9f", "#a89a7a", Vector2(0.42, 0.42), 0.85, 0.65, 0.45, 0.09, 0.0],
 		"kitchen_tile": [2, "#e0dcd0", "#a69e90", Vector2(0.2, 0.2), 0.42, 0.5, 0.42, 0.08, 0.0],
 		"opp_wall": [2, "#aaa398", "#888278", Vector2(0.32, 0.18), 0.9, 0.6, 0.5, 0.08, 0.0],
 		"mirror_glass": [0, "#b8c6cc", "#000000", Vector2.ONE, 0.06, 0.0, 0.0, 0.0, 0.82],
@@ -117,6 +117,8 @@ func _materials() -> void:
 		# 合批目标白底材质
 		"matte": [0, "#ffffff", "#000000", Vector2.ONE, 0.82, 0.0, 0.0, 0.0, 0.0],
 		"shiny": [0, "#ffffff", "#000000", Vector2.ONE, 0.28, 0.0, 0.0, 0.0, 0.78],
+		# 颜色写在顶点上的零碎。不能直接用 matte：合批的时候（_merge_batches）会被整份盖掉
+		"dyed": [0, "#ffffff", "#000000", Vector2.ONE, 0.86, 0.35, 0.2, 0.08, 0.0],
 	}
 	extra_glow = {
 		"bulb_rent": [4.2, "#ffd186"],
@@ -141,7 +143,7 @@ func _shell() -> void:
 	bx("hall_wall", W, W + 0.22, 0.0, CEIL, ZB - 0.25, ZF - 0.05)
 	# 隔墙（rent_room | rent_hall）：保留前侧通道敞口，贴「402」小号牌
 	bx("rent_wall", 9.88, 10.08, 0.0, CEIL, ZB - 0.25, -1.78)
-	bx("rent_wall", 9.88, 10.08, 2.48, CEIL, -1.78, ZF - 0.05)
+	bx("rent_wall", 9.88, 10.08, 2.48, CEIL, -1.78, -0.7)   # 过梁只到人身后，别横在人头顶上
 	bx("wood", 9.86, 10.1, 0.0, 2.48, -1.82, -1.74)
 	bx("sticker_w", 10.08, 10.34, 2.02, 2.2, ZB + 0.01, ZB + 0.03)
 	_label("402", Vector3(10.21, 2.11, ZB + 0.04), 0.0038, Color("#2f3430"))
@@ -236,8 +238,8 @@ func _rent_room() -> void:
 
 func _room_curtain() -> void:
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.95, 0.91, 0.82, 0.76)
-	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.albedo_color = Color(0.88, 0.83, 0.72, 0.70)
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH   # 网点透，算不透明的料：普通的透明排在浅景深后头画，虚墙上会亮一条硬边
 	cm.roughness = 0.92
 	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
@@ -275,6 +277,8 @@ func _opposite_building() -> void:
 
 func _rent_hall() -> void:
 	bx("hall_floor", 10.0, W, -0.02, 0.008, ZB, ZF)
+	_hall_tiles()
+	_hall_colour()
 	# 水池上头一扇真窗：合租的走廊是一筒灰，得有个地方透亮、看得见外头
 	wall("hall_wall", 10.0, W, 1.18, CEIL, ZB, 0.22, [Rect2(HALL_WIN.position, HALL_WIN.size)])
 	var wx0: float = HALL_WIN.position.x
@@ -354,6 +358,44 @@ func _rent_hall() -> void:
 	bx("hook_metal", 18.36, 18.42, 1.02, 1.08, ZB + 0.08, ZB + 0.13)
 	bx("sign_green", 18.15, 19.06, 2.52, 2.8, ZB + 0.05, ZB + 0.09)
 	_label("出门 →", Vector3(18.6, 2.66, ZB + 0.11), 0.0046, Color("#f4f6f0"))
+
+
+## 一块上了色的板：不描边（花砖、褶子一道一道都描上就成了格子纸）
+func _dab(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color) -> void:
+	Kit.box_into(_tool("dyed"), Vector3(x1 - x0, y1 - y0, z1 - z0), Transform3D(Basis(), Vector3(x0 + x1, y0 + y1, z0 + z1) * 0.5), col)
+
+
+## 老公寓走廊的花砖地：米黄底，隔一块一块墨绿，靠墙一圈砖红的边。一地灰水泥的时候这儿没有一样可看的
+func _hall_tiles() -> void:
+	var s := 0.42
+	var nx := int((W - 10.0) / s)
+	for i in nx:
+		for j in 8:
+			var z := ZB + 0.16 + j * s
+			if (i + j) % 2 == 0:
+				_dab(10.0 + i * s, 10.0 + (i + 1) * s, 0.0, 0.011, z, minf(z + s, ZF), Color("#7a9784") if (i * 5 + j * 3) % 7 else Color("#88a28f"))
+	_dab(10.0, W, 0.0, 0.012, ZB, ZB + 0.16, Color("#a4563f"))
+
+
+## 四户合用的灶台底下，一家挂一块自己的布帘子；管子上晾着辣椒和蒜，油烟机顶上养着绿萝
+func _hall_colour() -> void:
+	var cloth: Array = [[Color("#c9584a"), Color("#efe2c8")], [Color("#d9a63e"), Color("#e9c878")], [Color("#4f86a8"), Color("#dfe6e2")], [Color("#5b9180"), Color("#a9c9b4")]]
+	for h in 4:
+		var x0 := 13.87 + h * 0.69
+		for k in 8:   # 一道一道的褶子
+			var z := -1.765 + (0.022 if k % 2 == 0 else 0.0)
+			_dab(x0 + k * 0.0835, x0 + (k + 1) * 0.0835, 0.05, 0.74, -1.79, z, (cloth[h][0] as Color) if k % 2 == 0 else (cloth[h][1] as Color))
+	bx("hook_metal", 13.84, 16.66, 0.745, 0.765, -1.77, -1.745)
+	for x: float in [14.05, 14.3]:
+		for k in 7:
+			var a := float(k) * 2.4
+			cyl("dyed", Vector3(x + 0.035 * cos(a), 3.10 - k * 0.075, -2.5 + 0.035 * sin(a)), 0.012, 0.024, 0.12, 5, Color("#c8322b"))
+	for k in 6:
+		cyl("dyed", Vector3(14.55 + (0.03 if k % 2 == 0 else -0.03), 3.12 - k * 0.075, -2.5), 0.036, 0.02, 0.07, 7, Color("#f1e8d6"))
+	prop("pothos", Vector3(14.18, 2.26, -2.2), 0.0, 0.9)
+	prop("pothos", Vector3(16.2, 2.26, -2.2), 0.0, 1.0)
+	prop("pothos", Vector3(12.95, 3.14, ZB + 0.12), 0.0, 0.8)
+	bx("wood", 12.72, 13.18, 3.1, 3.14, ZB, ZB + 0.26)
 
 
 func _hall_hooks_era() -> void:
@@ -709,12 +751,12 @@ func _night_glow() -> void:
 	for i in 10:
 		var t := float(i) / 9.0
 		g.soft(Vector3(1.42 + 2.06 * t, 2.66 - 0.10 * sin(t * PI * 3.0) * sin(t * PI * 3.0), ZB + 0.12), 0.17, amber, 0.95)
-	g.soft(Vector3(2.45, 2.3, ZB + 0.2), 1.7, amber, 0.26)
+	g.wash(Vector3(2.45, 2.3, ZB + 0.2), 1.7, amber, 0.26)
 	g.soft(Vector3(6.95, 1.16, -1.95), 0.42, amber, 0.9)          # 台灯
-	g.soft(Vector3(6.95, 1.3, -2.3), 1.5, amber, 0.34)
+	g.wash(Vector3(6.95, 1.3, -2.3), 1.5, amber, 0.34)
 	g.panel(3.92, 5.74, 1.09, 2.43, ZB - 0.02, cold, 0.20)        # 窗
 	g.pool(Vector3(4.83, 0.014, 0.0), 0.8, ZB + 0.1, -0.2, cold, 0.34)
-	g.soft(Vector3(15.25, 1.75, -1.9), 1.5, Color(1.0, 0.86, 0.62), 0.22)   # 灶台上头的灯
+	g.wash(Vector3(15.25, 1.75, -1.9), 1.5, Color(1.0, 0.86, 0.62), 0.22)   # 灶台上头的灯
 	add_child(g.mesh())
 
 

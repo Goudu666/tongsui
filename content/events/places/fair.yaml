@@ -15,7 +15,7 @@
     - { id: give, text: 把圈让给TA扔, tags: [ gentle ], effects: { self: { mood: 3 }, other: { mood: 4 } } }
   resonance:
     rabbit: { text: 两个圈在兔子头顶上撞了一下，都掉了。摊主拿起来一看，耳朵磕掉一块：「归你俩了。」, memory: 半空撞上的圈, bond: { sync: 3, close: 3 } }
-    near: { text: 一人套着一个泥娃娃，一个缺鼻子，一个缺耳朵。摆在一块儿，正好凑一张整脸。, memory: 凑一张整脸, bond: { sync: 3, close: 3 } }
+    near: { text: 一人套着一个泥娃娃，举起来一碰杯，一个掉了鼻子，一个掉了耳朵。摆在一块儿，正好凑一张整脸。, memory: 凑一张整脸, bond: { sync: 3, close: 3 } }
     give: { text: 让来让去，圈掉在地上，骨碌骨碌滚过去，自己套住了一块糖。, memory: 自己滚去的圈, bond: { sync: 4, close: 3 } }
   dissonance: { text: 一个扔近了，一个扔远了。摊主拿长杆把圈一个一个勾回来，挂在胳膊上。, bond: { close: 1 } }
 
@@ -33,7 +33,7 @@
     - { id: peek, text: 从缝里看戏, tags: [ patient ], effects: { self: { mood: 4, charm: 0.3 } } }
     - { id: bead, text: 找掉下来的珠子, tags: [ responsible ], effects: { self: { mood: 5 } } }
   resonance:
-    stamp: { text: 头顶上跑一步，底下跺一步。台上的愣了一下，多跑了半圈。, memory: 多跑的半圈, bond: { sync: 4, close: 3 } }
+    stamp: { text: 跺着跺着，头顶上停了。一张大花脸从缝里倒着伸进来：「我说怎么多了两双脚。」, memory: 倒着的花脸, bond: { sync: 4, close: 3 } }
     peek: { text: 从缝里只看得见鞋。红的是好人，黑的是坏人。散了戏才知道，是一个人换着穿的。, memory: 看鞋认人, bond: { sync: 3, close: 3 } }
     bead: { text: 找着三颗，绿的。一人一颗，剩下那颗又塞回了缝里，说好明年来拿。, memory: 缝里那颗珠子, bond: { sync: 3, close: 4 } }
   dissonance: { text: 大人在外头喊名字，一个从左边钻出去，一个从右边钻出去，都是一头的灰。, bond: { close: 1 } }

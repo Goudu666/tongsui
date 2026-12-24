@@ -82,6 +82,9 @@ func show(pe: Dictionary, ev: Dictionary) -> void:
 	m.hush_toast()
 	stage = _make(str(pe.duo.scene), ev)
 	stage.solo = bool(m.solo_line)
+	stage.again = bool(pe.duo.get("again", false))
+	if stage.again:
+		stage.hint = str(_dict(_dict(m.content.get("duo")).get(str(pe.duo.scene))).get("again", ""))
 	if m.world != null:
 		stage.season = m.world.stage3d.clothes_season()
 	stage.said.connect(func(body: Dictionary): m.net.duo(body))

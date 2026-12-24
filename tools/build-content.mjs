@@ -2447,7 +2447,7 @@ checkKeys("prank.yaml", prankRaw, ["back", "nick"]);
 const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
 {
   const B = prank.back, N = prank.nick, len = (t) => [...String(t ?? "")].length;
-  checkKeys("prank.yaml.back", B, ["from", "gap", "reach", "points", "mood", "pal", "places", "gone", "lost", "folks", "draws"]);
+  checkKeys("prank.yaml.back", B, ["from", "gap", "reach", "points", "mood", "pal", "places", "gone", "lost", "past", "folks", "draws"]);
   checkKeys("prank.yaml.nick", N, ["ages", "late", "max", "grown", "kid", "adult"]);
   for (const [k, lo, hi] of [["from", 4, 12], ["gap", 1, 20], ["reach", 80, 320], ["points", 100, 700], ["mood", 0, 10]]) if (!(isNum(B[k]) && B[k] >= lo && B[k] <= hi)) errors.push(`prank.yaml.back.${k}: ${lo} ~ ${hi}`);
   if (!(B.pal && isNum(B.pal.gap) && isNum(B.pal.chance))) errors.push("prank.yaml.back.pal: { gap, chance }");
@@ -2470,6 +2470,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   if (!B.places?.length || until < 120) errors.push("prank.yaml.back.places: 最后一样要管到 120 岁往后");
   said("prank.yaml.back.gone", B.gone, 40, ["w", "g"]);
   said("prank.yaml.back.lost", B.lost, 40, ["w", "g", "put"]);
+  said("prank.yaml.back.past", B.past, 20, []);
   if (!(B.folks?.length >= 4)) errors.push("prank.yaml.back.folks: 至少四句");
   for (const [i, t] of (B.folks ?? []).entries()) { said(`prank.yaml.back.folks[${i}]`, t, 16, []); if (/背|贴|纸|条/.test(t)) errors.push(`prank.yaml.back.folks[${i}]: 点破了（${t}）`); }
   B.draws = (B.draws ?? []).map((d, i) => {

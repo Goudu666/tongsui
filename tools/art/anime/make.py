@@ -299,6 +299,8 @@ def publish(name, out, wear, side=2048):
         p = os.path.join(out, "%s_%s.png" % (name, q))
         Image.open(p).save(p[:-3] + "webp", exact=True, method=4, **(dict(lossless=True) if q in ("mask", "ink") else dict(quality=95)))
         os.remove(p)
+    if not name.startswith("folk"):                                        # 主角一辈子一双眼睛，五个岁数用同一张，别存五份
+        os.replace(os.path.join(out, name + "_iris.webp"), os.path.join(out, name.split("_")[0] + "_iris.webp"))
     im = Image.open(os.path.join(wear, name + "_cloth.png"))
     if im.width > side:
         im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])   # 四个通道各管一样，不能按透明度混着缩

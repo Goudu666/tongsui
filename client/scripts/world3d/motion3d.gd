@@ -81,6 +81,8 @@ var tired := 0.0          ## 累了几分（0 到 1）
 var felt := 0.0           ## 心情慢慢变过来的那个数：姿势、步子、脸都照它
 var push := 0.0            ## 往前加速（正）还是在刹（负），米每秒方：起步身子先探出去，刹车往后坐
 var _runs := false         ## 这会儿是走还是跑（_gear 定）
+var _off := 9.0            ## 迈开步多久了：起步先把胯挪到吃重的那条腿上，脚才离地
+var _off_left := false     ## 起步那一下左脚踩着没有
 var _settle := 9.0         ## 站住多久了：最后那半步怎么收
 var _lead := 1.0           ## 站住时哪只脚落在后头，先收它：1 左 -1 右
 
@@ -214,6 +216,7 @@ func animate(delta: float) -> void:
 	_gear()
 	var state := "zzz" if asleep else (("run" if _runs else "walk") if walking else ("do:" + loop + live if loop != "" else ("em:" + emote if emote != "" or duet == "" else "duo:" + duet)))
 	_settle += delta
+	_off += delta
 	if state != _state:
 		if _state in ["walk", "run"] and not walking and not asleep:
 			_settle = 0.0
@@ -1288,6 +1291,16 @@ func _tipsy(a: float) -> float:
 	return 0.10 * sin(a - 0.6) + 0.20 * sin(_t * 1.7 + _seed) * _beat(fmod(_t + _seed, 4.6), 1.6, 2.1, 2.9, 3.5)
 
 
+## 起步那一下（预备姿势调整 APA）：0.1 秒里胯挪到支撑腿上、身子沉一点往前探，另一只脚才离地；一步走完就没了。
+## 返回 [胯往左挪多少（身高的几分之几）, 左脚还踩着几成, 右脚还踩着几成, 这一下有多重]
+func _set_off() -> Array:
+	if _off > 0.45:
+		return [0.0, 0.0, 0.0, 0.0]
+	var e := smoothstep(0.0, 0.10, _off) * (1.0 - smoothstep(0.14, 0.42, _off))
+	var stay := 1.0 - smoothstep(0.03, 0.12, _off)
+	return [(0.016 if _off_left else -0.016) * e, 0.0 if _off_left else stay, stay if _off_left else 0.0, e]
+
+
 ## 走路。contact：脚跟着地，两腿撑到最开；down：膝盖接住，身子最低；passing：一条腿撑直，另一条折着过去；up：前脚掌蹬起，身子最高。
 ## 胯和肩反着拧；胳膊慢半拍，手腕再慢半拍；头稳着。
 func _pose_walk(p: Dictionary, face_dir: int) -> void:
@@ -1300,7 +1313,8 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	var C := _stride_len() / (1.0 if is_finite(heading) else sin(absf(float(p.yaw))))
 	var a := phase * TAU
 	var sway := sin(a - TAU * 0.05)
-	p.x = float(g.sway) * height * sway
+	var off := _set_off()
+	p.x = (float(g.sway) * sway + float(off[0])) * height
 	p.z = float(g.ahead) * height   # 身子走在脚前头：后腿蹬得出去，大腿才往后伸得开；不然像坐着走
 	var roll := float(g.roll) * sway
 	var yw := -float(g.pyaw) * cos(a)
@@ -1313,7 +1327,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	for i in 2:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
-		var f := _foot_track(u, C, g)
+		var f := _foot_track(u, C, g) * Vector3(1.0, 1.0 - float(off[1 + i]), 1.0 - float(off[1 + i]))
 		var fx: float = _leg_at(sg).x * float(g.width)
 		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		var dx: float = fx - jt.x
@@ -1333,13 +1347,13 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	# 腿一直绷到底的话，身子会照圆弧上下颠七八厘米；真人在最高的地方膝盖松一点，把它削平到五厘米上下
 	var low := _walk_low(C, g, reach)
 	h = low + (h - low) * float(g.bounce)
-	h -= dip * float(g.dip) * L
+	h -= (dip * float(g.dip) + 0.012 * float(off[3])) * L
 	p.y = h - L
 	for i in 2:
 		var f: Vector4 = feet[i]
 		_leg_ik(p, "l" if i == 0 else "r", 1.0 if i == 0 else -1.0, Vector3(f.x, s.ankle + f.z, f.y), f.w, float(g.toe_out))
 	# 上身：胸反着胯拧、反着歪；落地那一下胸往前沉一点、慢一拍
-	var lean := float(g.lean)
+	var lean := float(g.lean) + 0.09 * float(off[3])
 	var tw := (float(g.shoulder) + float(g.pyaw)) * cos(a - TAU * 0.02)
 	_add(p, "spine", Vector3(lean * 0.5 - float(g.tuck), tw * 0.35, -roll * 0.65))
 	_add(p, "chest", Vector3(lean * 0.5 + 0.022 * cos(2.0 * a - 1.0), tw * 0.65, -roll * 0.75))
@@ -2012,7 +2026,11 @@ func follow(at: Vector3, delta: float, moving: bool, snap := false) -> Vector3:
 	speed = absf(_go_v) / sc
 	var on := not snap and (moving or speed > 0.22 and walking)
 	if on and not walking:
-		phase = 0.30 if phase > 0.5 else 0.80   # 起步：没吃重的那只脚先提
+		# 起步：没吃重的那只脚先提。胯偏在哪边，哪条腿就吃着重；差不多居中就照上回停下来的脚
+		var on_l := float(_pose.get("x", 0.0))
+		_off_left = on_l > 0.0 if absf(on_l) > 0.006 * height else phase > 0.5
+		phase = (0.17 if _runs else 0.20) + (0.0 if _off_left else 0.5)
+		_off = 0.0
 	walking = on
 	if delta > 0.0:
 		push = lerpf(push, (_go_v - was) / delta * dir / sc, 1.0 - exp(-delta * 24.0))
@@ -2083,7 +2101,8 @@ func _pose_run(p: Dictionary, face_dir: int) -> void:
 	var a := phase * TAU
 	var mid := TAU * duty * 0.5   # 左脚踩实的那一刻
 	var sway := cos(a - mid)      # +1 身子压在左脚上
-	p.x = 0.007 * height * sway
+	var off := _set_off()
+	p.x = (0.007 * sway + float(off[0])) * height
 	p.z = 0.030 * height
 	var yw := -float(g.pyaw) * cos(a)
 	var roll := float(g.roll) * sway * (1.5 if girl else 1.0)
@@ -2095,7 +2114,7 @@ func _pose_run(p: Dictionary, face_dir: int) -> void:
 	for i in 2:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
-		var f := _run_track(u, C, duty, kick, knee)
+		var f := _run_track(u, C, duty, kick, knee) * Vector3(1.0, 1.0 - float(off[1 + i]), 1.0 - float(off[1 + i]))
 		var fx: float = _leg_at(sg).x * float(g.width) * (0.5 if girl else 1.0)
 		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		if u < duty:

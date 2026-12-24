@@ -1351,7 +1351,7 @@
   where: river
   when: [ 480, 1080 ]
   hint: 河边有人掰着手指头算年头。
-  weight: 28
+  weight: 60
   requires: { flags: [ p_moved_door ] }
   title: 后搬来的
   text: 一个说，你们家是后搬来的。说了几十年了。

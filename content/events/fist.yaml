@@ -1,0 +1,224 @@
+# 猜拳定：没有选项，就一件谁也不想去的小事。两个人各攥一个，输了的去（规则在 server/src/talk.ts，说明见 docs/DUET.md 第十节）。
+#
+# 不看地方，不进随机池：两个人碰在一处、手上都没事就来，一个年纪排几件写在 talk.ts 的 TALK_QUOTA。
+#   go    输了的去干什么（8 个字以内，卡上写「输了的：___」）
+#   lose  分出来以后：{a} 赢了的，{b} 输了的。写输了的那个去干了什么，末了最好是赢的那个也没闲着
+#   tie   连着三把出得一样，一块儿去
+# 输赢只动心情，不动别的：赌气的才算钱。
+
+# ---------- 小时候 ----------
+
+- id: fs_ball
+  kind: mirror
+  stage: childhood
+  talk: fist
+  requires: { minAge: 5 }
+  title: 楼梯底下
+  text: 皮球滚进楼梯底下了。里头黑，还有一股白菜味儿。谁钻进去？
+  fist:
+    go: 钻进去捡
+    lose: "{b}趴下钻进去，出来一脑袋灰。{a}伸手给掸了掸，越掸越花。"
+    tie: 手拉着手一块儿钻进去了。出来的时候，两个人一样黑。
+
+- id: fs_bite
+  kind: mirror
+  stage: childhood
+  talk: fist
+  requires: { minAge: 6 }
+  title: 最后一口
+  text: 一根冰棍，一人一口，就剩棍儿上最后那点儿了。再不定就化了。
+  fist:
+    go: 看着对方吃
+    lose: "{a}把最后那点儿吃了，棍儿归{b}。{b}嗦了半天，说还有味儿。"
+    tie: 还没分出来，化了，滴在两个人的鞋上，一人一滴。
+    memory: 冰棍的棍儿
+
+- id: fs_door
+  kind: mirror
+  stage: childhood
+  talk: fist
+  requires: { minAge: 7 }
+  title: 谁去敲门
+  text: 毽子踢进一楼奶奶家窗户里了。得有一个去敲门。
+  fist:
+    go: 去敲门
+    lose: "{b}进去半天没出来。出来的时候，手里攥着毽子，嘴里含着块糖。{a}张着嘴等。"
+    tie: 一块儿去的。奶奶说：「一人一块，下回往那边踢。」
+
+- id: fs_dark
+  kind: mirror
+  stage: childhood
+  talk: fist
+  requires: { minAge: 8 }
+  title: 谁走前头
+  text: 停电了，楼道里伸手看不见手指头。家在三楼。谁走前头？
+  fist:
+    go: 走前头
+    lose: "{b}走前头，一步一咳嗽。{a}在后头揪着衣裳，踩掉了{b}一只鞋。"
+    tie: 并排走的，把楼梯占满了。三层楼数了五十四级。
+
+# ---------- 十几岁 ----------
+
+- id: fs_board
+  kind: mirror
+  stage: teen
+  talk: fist
+  requires: { minAge: 12 }
+  title: 谁去倒土
+  text: 你俩值日。土簸箕得端到操场最里头去倒，外头正刮风。
+  fist:
+    go: 端着土去倒
+    lose: "{b}端着一簸箕土，顶着风走。回来的时候，眉毛是白的。{a}把黑板都擦完了。"
+    tie: 一人端一边，走到半道，土都刮没了。
+
+- id: fs_kettle
+  kind: mirror
+  stage: teen
+  talk: fist
+  requires: { minAge: 14 }
+  title: 一壶开水
+  text: 晚自习前得打一壶开水。水房在楼下，三层。谁去？
+  fist:
+    go: 去打开水
+    lose: "{b}拎着壶上来，喘着说：「下回三局两胜。」{a}把头一杯推了过去。"
+    tie: 一块儿去的，一人拎一边把手，洒了一路。
+
+- id: fs_ask
+  kind: mirror
+  stage: teen
+  talk: fist
+  requires: { minAge: 15 }
+  title: 谁去问
+  text: 有道题两个人都不会。老师在办公室，脸色不太好。
+  fist:
+    go: 进去问老师
+    lose: "{b}进去了。{a}扒着门缝听，听见老师说：「外头那个，也进来。」"
+    tie: 一块儿进去的。老师把题讲了两遍，说：「一人一遍。」
+
+# ---------- 青年 ----------
+
+- id: fs_bill
+  kind: mirror
+  stage: young
+  talk: fist
+  requires: { minAge: 20 }
+  title: 这顿谁请
+  text: 面吃完了，单子压在醋瓶底下。两个人都看见了，都没伸手。
+  fist:
+    go: 去把账结了
+    lose: "{b}去结的账。{a}在后头跟着说：「下回还猜。」"
+    tie: 老板等得不耐烦了，说：「得了，一人一碗，各结各的。」
+
+- id: fs_stairs
+  kind: mirror
+  stage: young
+  talk: fist
+  requires: { minAge: 24 }
+  title: 谁倒着走
+  text: 旧沙发要抬下楼，得有一个倒着下楼梯。四层。
+  fist:
+    go: 倒着下楼
+    lose: "{b}倒着下的，一步一问：「还有几级？」{a}回回都少说一级。"
+    tie: 横过来，两个人都侧着走，蹭了两边一身的墙灰。
+    memory: 还有几级
+
+- id: fs_rain
+  kind: mirror
+  stage: young
+  talk: fist
+  requires: { minAge: 27 }
+  title: 门口那袋垃圾
+  text: 外头下着雨，门口那袋垃圾搁了两天了。谁下去？
+  fist:
+    go: 冒雨下楼
+    lose: "{b}顶着个塑料袋跑下去的。回来一身水，{a}举着毛巾在门口等着。"
+    tie: 打着一把伞一块儿下去的。扔完了，绕着楼又走了一圈。
+
+# ---------- 中年 ----------
+
+- id: fs_dishes
+  kind: mirror
+  stage: middle
+  talk: fist
+  requires: { minAge: 31 }
+  title: 一池子碗
+  text: 客人都走了，剩一池子碗。两个人坐着，都没往那边看。
+  fist:
+    go: 去刷碗
+    lose: "{b}刷的。刷到一半，{a}进来了，拿块干布，站在边上擦。"
+    tie: 一个刷，一个擦。比猜拳快。
+
+- id: fs_night
+  kind: mirror
+  stage: middle
+  talk: fist
+  requires: { minAge: 35 }
+  title: 谁开夜车
+  text: 从外头往回赶，还有四十里地。两个人都困了。
+  fist:
+    go: 接着往回开
+    lose: "{b}开的。{a}说好了陪着说话，没过桥就睡着了。"
+    tie: 谁也没开。停在路边，放倒了座椅，听了半宿虫子叫。
+
+- id: fs_upstairs
+  kind: mirror
+  stage: middle
+  talk: fist
+  requires: { minAge: 40 }
+  title: 楼上漏水
+  text: 天花板上洇了一块，越来越大。得有一个上楼去说。
+  fist:
+    go: 上楼去说
+    lose: "{b}上去的。下来的时候端着一碗饺子，漏水的事忘了说。{a}看着那块印子笑。"
+    tie: 一块儿上去的。人家搬了两把椅子，坐下聊了一晚上。
+    memory: 一碗饺子
+
+- id: fs_tell
+  kind: mirror
+  stage: middle
+  talk: fist
+  requires: { minAge: 46 }
+  title: 谁去说
+  text: 老人不能再一个人住了。这话得有一个人去说。
+  fist:
+    go: 去跟老人说
+    lose: "{b}去说的，说得磕磕绊绊。老人听完，说：「早知道了，就看你俩谁来说。」"
+    tie: 一块儿去的。都没说出口，陪着吃了顿饭。老人自己说了。
+
+# ---------- 老了 ----------
+
+- id: fs_seat
+  kind: mirror
+  stage: old
+  talk: fist
+  requires: { minAge: 61 }
+  title: 一个座
+  text: 车上空出来一个座。你让我，我让你，让了两站地。
+  fist:
+    go: 坐下
+    lose: "{b}坐下了，一路嘟囔：「赢了的才该坐。」{a}扶着杆子，站得笔直。"
+    tie: 还没分出来，到站了。
+
+- id: fs_stool
+  kind: mirror
+  stage: old
+  talk: fist
+  requires: { minAge: 64 }
+  title: 谁收马扎
+  text: 太阳落下去了，马扎还支着。两个人都不想头一个站起来。
+  fist:
+    go: 起来收马扎
+    lose: "{b}收的，一手一只。走了两步，回头等{a}。"
+    tie: 都没起来。又坐了一会儿，看着路灯一盏一盏亮了。
+
+- id: fs_paper
+  kind: mirror
+  stage: old
+  talk: fist
+  requires: { minAge: 69 }
+  title: 三层楼
+  text: 报纸到了，在楼下信箱里。三层楼。谁下去？
+  fist:
+    go: 下楼拿报纸
+    lose: "{b}下去的。走到二楼歇了歇，抬头一看，{a}也跟下来了。"
+    tie: 都没下去。让楼上放学的孩子捎上来的，给了一块糖。

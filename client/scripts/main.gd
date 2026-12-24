@@ -38,6 +38,7 @@ const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const TalkUI := preload("res://scripts/duet/talk_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
@@ -164,6 +165,7 @@ var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
+var talk: TalkUI  ## 商量着来、一人半句、猜拳定（见 docs/DUET.md 第十节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
@@ -204,6 +206,7 @@ func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
 	duo = DuoUI.new(self)
+	talk = TalkUI.new(self)
 	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
@@ -1168,6 +1171,7 @@ func _make_net() -> void:
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
 		net.aside_beat.connect(aside.on_beat)
+		net.talk_state.connect(talk.on_talk)
 		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
@@ -1248,6 +1252,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	names = data.names
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
+	talk.again()
 	life = data.life
 	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
 	if _fit_key() != _fitted_for:
@@ -1307,6 +1312,7 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		talk.resume(pe)
 		duo.resume(pe)  # 双人戏：断着的那会儿对方动了什么，要一整份回来
 		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
 		if mine == null and str(modal.get_meta("chosen", "")) != "":
@@ -1763,6 +1769,7 @@ func _on_world_state(data: Dictionary) -> void:
 	tandem.on_world(data)
 	duo.on_world(data)
 	aside.on_world(data)
+	talk.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
 	photo_call.on_world(data)

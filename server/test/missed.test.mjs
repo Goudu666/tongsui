@@ -75,7 +75,8 @@ const view = (s, drop = 2.4) => { const v = G("missedView")(s, C, drop); return 
     return { s, said, days, twice };
   };
   let n = 0, kinds = 0, twice = 0;
-  for (const seed of [7919, 15838, 23757, 101, 1078, 2055, 3032, 4009, 4986]) { // 三世才说三十几回，撞上两三回就过线：多过几世再算
+  // 三辈子只说得出三四十句，碰巧重两回就过了 5%（12-24 日子里多排了两个人的事，随机数一挪就是）。二十辈子才量得准，平常不到 1%
+  for (const seed of Array.from({ length: 20 }, (_, i) => 7919 * (i + 1))) {
     const a = live(seed, C), b = live(seed, mute);
     assert.equal(JSON.stringify(a.s), JSON.stringify(b.s), "说不说，一辈子一模一样");
     assert.ok(!JSON.stringify(a.s.log).includes('"missed"'), "长卷里不留");
@@ -85,5 +86,5 @@ const view = (s, drop = 2.4) => { const v = G("missedView")(s, C, drop); return 
   }
   assert.ok(twice <= n * 0.05, `连着两回说同一句：${n} 回里 ${twice} 回`);
   assert.ok(n > 0 && kinds / n >= 0.6, `${n} 回里有 ${kinds} 句不一样的`);
-  console.log(`✓ 没碰上：九世里说了 ${n} 回，${kinds} 句不重样；不动走法，不进长卷`);
+  console.log(`✓ 没碰上：二十世里说了 ${n} 回，${kinds} 句不重样；不动走法，不进长卷`);
 }

@@ -131,8 +131,8 @@ function duetAfterEvent(s: LifeState, c: Content, pe: PendingEvent, entry: LogEn
   var d = duetOf(s);
   var info: any = entry.duet || (entry.duet = { outcome: entry.resonance ? "res" : "miss" });
   // 影子替选的：这句话先悬着，等本人回来接（两个人都是影子就算了，没人在场）。
-  // 要动手的事（tandem.ts、duo.ts 里整件事就是一场戏的）不欠：那一下是数出来的，回来没法补答
-  if (pe.shadow.length === 1 && !entry.tandem && !entry.duo) {
+  // 要动手的事（tandem.ts、duo.ts 里整件事就是一场戏的）不欠：那一下是数出来的，回来没法补答；商量着定的（talk.ts）也不欠，影子是跟着你的
+  if (pe.shadow.length === 1 && !entry.tandem && !entry.duo && !entry.talk) {
     var sr = pe.shadow[0], other = lifeOther(sr);
     // 整条换掉、不在原地 push / shift：真 Nakama 上存档是 Goja 宿主对象，原地改长短会留下空位（见 duetOwedOf）
     var grown = duetOwedOf(d, sr).concat([{
@@ -266,7 +266,7 @@ function duetEpitaph(s: LifeState, c: Content): string[] {
     var r = ROLES[i];
     if (d.like[r][1] > 0) out.push(duetFill(E.shadow, { a: s.persons![r].name, x: d.like[r][1], y: d.like[r][0] }));
   }
-  out = out.concat(asideEpitaph(s, c));
+  out = out.concat(talkEpitaph(s, c), asideEpitaph(s, c));
   var st = lifeStats(s);
   if (st.mirrors > 0) {
     for (var m = 0; m < E.last.length; m++) if (st.rate >= E.last[m].minRate) { out.push(E.last[m].text); break; }

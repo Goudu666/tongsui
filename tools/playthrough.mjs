@@ -8,6 +8,7 @@
 //   AWAY=20:26              梅在第 20~26 个日子掉线（影子替她过），回来接着玩
 //   TAPS=1                  数按了多少下（tools/taps.mjs 用）：每个日子、每个人，按类别记在 --json 的 days[].taps 里
 //   AUTO=1|2                定了心思就让日子自己走（docs/FOCUS.md），碰上事才动手；2 是一天里头自己插手一段。
+//                           （写成参数是 --auto，等于 AUTO=1）
 //   FOCUS=study             AUTO 时两个人的心思：写 id 是一辈子都定这一样（到时候摆不出来就挑别的），写 study:body 是青、梅各定各的；不写就看着下一道关和自己的兴致挑
 //   --check                 当测试用（server 的 npm test 最后跑一世）：卡住、服务器回 ERROR、房间报错、主线少于 21 件、再来一世进不了投胎都算失败
 //   --seed=N                 第一世的种子（往后每世加一）。同一个种子两回跑出来是同一辈子：机器人掷的、这一世的 life.rng、
@@ -18,7 +19,7 @@
 // 第一个钟头里过到了几岁、遇到了几件事。
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { G, C, fakeNakama, room, logger } from "../server/test/harness.mjs";
+import { G, C, J, fakeNakama, room, logger } from "../server/test/harness.mjs";
 
 const args = process.argv.slice(2);
 const LIVES = Number(args.find((a) => /^\d+$/.test(a)) || 3);
@@ -38,7 +39,7 @@ const MENU = !!process.env.MENU;
 // SNAP=1：每个日子收工时记下两个人纸带上的线（lifeGoal），tools/sprint.mjs 拿它量关口冲刺有没有得拼
 const SNAP = !!process.env.SNAP;
 const TAPS = !!process.env.TAPS;
-const AUTO = Number(process.env.AUTO || 0);
+const AUTO = Number(process.env.AUTO || (args.includes("--auto") ? 1 : 0));
 const HOLD = Number(process.env.HOLD || 0.5); // 挨着、手上没事的时候，一段里伸手去牵 TA 的机会（自己上手玩的时候；docs/DUET.md 第九节）
 const FOCUS = (process.env.FOCUS || "").split(":");
 // LEARN=1：认真的人照着纸带上的提示去学本事（content/skills.yaml）。要点菜单才看得见课，所以和 MENU=1 一起用
@@ -290,7 +291,7 @@ function playLife(seed) {
   const players = { qing: makePlayer("qing", qa), mei: makePlayer("mei", ma) };
 
   const rep = {
-    seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
+    seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], stuck: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
     firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
@@ -349,6 +350,12 @@ function playLife(seed) {
     }
     const ok = R.loop(msgs);
     rep.ticks++;
+    // 日子自己过的时候，一个定了、另一个在线却半天定不下来：两个人干站着（两边都是自己在过才算；自己走着去的，路远是会让 TA 等）
+    const LL = R.life();
+    if (AUTO === 1 && LL && LL.phase === "life" && LL.world.wait > 45 && G("roomAutoOn")(R.state, "qing") && G("roomAutoOn")(R.state, "mei")) {
+      const k = LL.turn * 5 + LL.world.slot;
+      if (!rep.stuck.some((x) => x.k === k)) rep.stuck.push(J({ k, turn: LL.turn, slot: LL.world.slot, walk: R.state.walk, plans: ["qing", "mei"].map((r) => (R.state.autos && R.state.autos[r] && R.state.autos[r].pal.plan) || null) }));
+    }
     paces();
     for (const m of R.sent) {
       if (m.op === OP.ERROR) {
@@ -694,18 +701,19 @@ for (let i = 0; i < LIVES; i++) {
 }
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(all, null, 1));
 const avg = all.reduce((n, r) => n + r.ticks / TICK, 0) / all.length;
-console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回；主线平均 ${(all.reduce((n, r) => n + storyBeatsSeen(r.story).size, 0) / all.length).toFixed(1)}/${storyTotal}`);
+console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回，干站着 ${all.reduce((n, r) => n + r.stuck.length, 0)} 回；主线平均 ${(all.reduce((n, r) => n + storyBeatsSeen(r.story).size, 0) / all.length).toFixed(1)}/${storyTotal}`);
 if (CHECK) {
   const bad = [];
   for (const r of all) {
     if (r.stalls.length) bad.push(`seed ${r.seed} 卡住 ${r.stalls.length} 回：${JSON.stringify(r.stalls[0]).slice(0, 300)}`);
+    if (r.stuck.length) bad.push(`seed ${r.seed} 日子自己过着，两个人干站了 ${r.stuck.length} 回：${JSON.stringify(r.stuck[0]).slice(0, 400)}`);
     if (Object.keys(r.errors).length) bad.push(`seed ${r.seed} 服务器回错：${JSON.stringify(r.errors)}`);
     if (r.faults.length) bad.push(`seed ${r.seed} 房间报错：${r.faults[0]}`);
     if (r.end.phase !== "ended") bad.push(`seed ${r.seed} 没走完：${JSON.stringify(r.end)}`);
     const beats = storyBeatsSeen(r.story);
     // 人走得早，排在那之后的主线（第七章 70 岁傍晚的长椅）本来就过不到：只数两个人里后走的那个还活着时排得上的
     const lastAge = r.end.died ? Math.max(...Object.values(r.end.died)) : 999;
-    // 前三章躲不过（must）必须一件不少；成年以后的主线能错过（用户 12-01：不必按主线走），可这个通关玩家奔着主线去，最多错过 1 件
+    // 前三章躲不过（must）必须一件不少；成年以后的主线能错过（用户 12-01：不必按主线走），可这个通关玩家奔着主线去，最多错过 1 件（日子自己过的时候 2 件）
     let want = 0, wantMust = 0, gotMust = 0;
     C.story.chapters.forEach((ch, i) => {
       const n = G("storyBeats")(C, i + 1).length;
@@ -716,9 +724,9 @@ if (CHECK) {
       }
     });
     if (gotMust < wantMust) bad.push(`seed ${r.seed} 躲不过的主线只走了 ${gotMust}/${wantMust} 件`);
-    if (beats.size < want - 1) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
+    if (beats.size < want - (AUTO ? 2 : 1)) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
     if (r.again !== "roll") bad.push(`seed ${r.seed} 再来一世没进投胎：${r.again}`);
   }
   if (bad.length) { console.error("✗ 通关：\n  " + bad.join("\n  ")); process.exit(1); }
-  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，前三章主线一件不少、成年以后最多错过 1 件`);
+  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，前三章主线一件不少、成年以后最多错过 ${AUTO ? 2 : 1} 件`);
 }

@@ -1005,6 +1005,9 @@
       tags: [solitude]
       effects: { self: { mind: 1 } }
   resonance:
+    watch:
+      text: 两个人蹲在圈外头看，看着看着，肩膀顶上了肩膀，一块儿坐进了土里。
+      bond: { sync: 2, close: 1 }
     learn:
       text: 你绊我，我绊你，一块儿倒了，滚了一身土。伯伯让你们拉了手，才许出圈。
       memory: 一身土
@@ -1086,6 +1089,9 @@
       tags: [responsible]
       effects: { self: { mind: 1 } }
   resonance:
+    back:
+      text: 爷爷点完了，把笔倒过来，在两个人手心里各点了一个黑点。三天没舍得洗手。
+      bond: { sync: 2, close: 1 }
     take:
       text: 两只手攥着一支笔点了下去：一只眼大，一只眼小。爷爷端详半天：「行。像是冲人挤眼睛。」
       memory: 挤眼睛的燕子

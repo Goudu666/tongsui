@@ -412,7 +412,13 @@ for (const file of eventFiles) {
         r.bond = r.bond ?? {};
         r.flags = checkPairFlags(`${at}.resonance.${oid}`, r.flags);
       }
-      if (!ms && !ev.dissonance?.text) errors.push(`${at}: mirror 事件需要 dissonance.text`);
+      if (!ev.dissonance?.text) errors.push(`${at}: 两个人一块儿过的事需要 dissonance.text（选得不一样，结果卡上写什么）`);
+      // 选得一样，结果卡上写什么：漏了的那条，关口是一片空白，别的事只剩一句「你们选了同一个答案。」。
+      // 别的事里挂着门槛的选项（哪家的孩子才有的那几样）多半只有一个人选得上，不逼着写；关口的 joins 看它并到的那条路
+      if (!tandem) for (const o of ev.options ?? []) {
+        if (ev.resonance?.[o.joins ?? o.id]?.text) continue;
+        if (ms || !(o.requires?.flags?.length || o.requires?.notFlags?.length)) errors.push(`${at}.${o.id}: 两个人都选这一样，要有 resonance.${o.joins ?? o.id}.text`);
+      }
       checkKeys(`${at}.dissonance`, ev.dissonance, DISSONANCE_KEYS);
       checkDeltas(`${at}.dissonance.bond`, ev.dissonance?.bond, BOND_KEYS);
       ev.resonance = ev.resonance ?? {};
@@ -607,7 +613,7 @@ const story = { chapters: [], events: [] };
 // ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
-const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue"];
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "both", "same", "near", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue"];
 const drama = { recall: {}, list: {} };
 {
   let raw = {};
@@ -650,6 +656,7 @@ const drama = { recall: {}, list: {} };
     if (["say", "any", "me", "ta", "pair"].filter((k) => it[k] !== undefined).length !== 1) errors.push(`${at}: say / any / me / ta / pair 正好写一样`);
     const opt = (o, where) => { if (!opts || !opts.has(o)) errors.push(`${where}: 没有选项 ${o}`); };
     const out = { ...it };
+    for (const k of ["both", "same", "near"]) if (it[k] !== undefined && typeof it[k] !== "boolean") errors.push(`${at}.${k}: 只能是 true / false`);
     if (it.say !== undefined) text(`${at}.say`, it.say, DRAMA_MAX.line);
     if (it.by !== undefined) { text(`${at}.by`, it.by, 6); if (!it.voice) errors.push(`${at}.by: 只跟着 voice 写`); }
     if (it.twin !== undefined) { text(`${at}.twin`, it.twin, DRAMA_MAX.line); if (!it.voice) errors.push(`${at}.twin: 只跟着 voice 写`); }

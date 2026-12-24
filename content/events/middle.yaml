@@ -18,6 +18,9 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
   resonance:
+    let_go:
+      text: 谁也没去拍。搬走那天下楼，你俩在三楼的墙上各扶了一下，扶的是一个地方。
+      bond: { sync: 2 }
     dig:
       text: 隔了多少年，同一个礼拜天，三楼楼道里撞上了。墙上俩名字还在，刻得真矮，得蹲下才拍得着。
       memory: 拆迁前的周末
@@ -182,6 +185,9 @@
       tags: [patient]
       effects: { self: { hunger: 15 } }
   resonance:
+    wait:
+      text: 谁也没吭声，等了二十分钟。咬了头一口，两个人对看一眼，又都低头接着吃。
+      bond: { sync: 2 }
     teach:
       text: 你们一左一右在摊子边比划，说的全是他爷爷当年的话。年轻人憋红了脸，摊出来一张，滚圆。
       memory: 滚圆的一张

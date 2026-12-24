@@ -98,15 +98,19 @@ func _run() -> void:
 	})]})
 	check(main.modal.visible and texts().contains("搭上了") and texts().contains("一个上树"), "搭上了的卡：\n" + texts())
 	check(seal() != null and seal().outcome == "catch", "印：扣在一起")
+	press("嗯")  # 看完一张才轮到下一张（main.reading）
 	main._on_log_entries({"entries": [entry("d_kite_tree", "wait", "wait", {"duet": {"outcome": "res", "knew": {"qing": null, "mei": null}, "line": null}})]})
 	check(texts().contains("共鸣") and seal().outcome == "res", "共鸣的卡")
+	press("嗯")
 	main._on_log_entries({"entries": [entry("d_kite_tree", "climb", "wait", {"shadow": ["mei"], "duet": {"outcome": "miss", "owed": "mei", "line": null}})]})
 	check(texts().contains("错位") and seal().outcome == "miss" and texts().contains("（影子）"), "错位的卡")
 	check(texts().contains("等本人回来接"), "影子替 TA 选的：告诉我话先悬着")
 	# 老服务器的日志没有 duet：按 resonance 画
+	press("嗯")
 	main._on_log_entries({"entries": [entry("d_kite_tree", "hold", "hold")]})
 	check(texts().contains("共鸣") and seal().outcome == "res", "没有 duet 字段也能画")
 	# 选得一样，可是吵翻了：不写共鸣，也不举着胳膊乐
+	press("嗯")
 	main._on_log_entries({"entries": [entry("y_big_fight", "leave", "leave")]})
 	check(texts().contains("撞上了") and not texts().contains("共鸣") and seal().outcome == "miss", "吵翻了不算共鸣：\n" + texts())
 	check(Tone.pair("broke") == "bad" and Tone.pair("res") == "warm", "吵翻了不演高兴的那出")

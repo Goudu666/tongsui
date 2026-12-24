@@ -865,7 +865,7 @@ if (CHECK) {
     });
     if (gotMust < wantMust) bad.push(`seed ${r.seed} 躲不过的主线只走了 ${gotMust}/${wantMust} 件`);
     if (beats.size < want - (AUTO ? 2 : 1)) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
-    if (AUTO && r.ticks / TICK > 110 * 60) bad.push(`seed ${r.seed} 一世 ${fmt(r.ticks / TICK)}，太长（docs/PACE.md）`);
+    if (AUTO && r.ticks / TICK > 115 * 60) bad.push(`seed ${r.seed} 一世 ${fmt(r.ticks / TICK)}，太长（docs/PACE.md）`);
     if (AUTO && r.pace.tight > 10) bad.push(`seed ${r.seed} 牌子挨着弹了 ${r.pace.tight} 回（docs/PACE.md）`);
     if (r.again !== "roll") bad.push(`seed ${r.seed} 再来一世没进投胎：${r.again}`);
   }

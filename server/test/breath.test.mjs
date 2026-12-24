@@ -76,6 +76,10 @@ const half = C.events.find((e) => e.talk === "half").id;
   const leads = C.events.find((e) => e.id === "y_kid");
   assert.ok(G("breathLeads")(leads), "要不要孩子有下文");
   const share = (fate, ev, ms = false) => { let k = 0; for (let i = 0; i < 400; i++) if (G("breathKeep")(s, none, ms, fate, "qing", ev)) k++; return k / 400; };
+  const kid = share(quiet, idle);
+  assert.ok(kid > 0.25 && kid < 0.45, `小时候日子多，每天都当已经排了一样：${kid}`);
+  s.turn = 40; // 十来岁以后
+  assert.notEqual(G("lifeTimeAt")(s.turn).stage, "childhood");
   assert.equal(share(quiet, idle), 1, "什么都没排的日子照旧");
   const one = share({ ...quiet, mirror: "x" }, idle);
   assert.ok(one > 0.25 && one < 0.45, `排了一样，三成半留下：${one}`);

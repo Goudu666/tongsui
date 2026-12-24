@@ -25,7 +25,7 @@ var _blanket: Node3D
 var _sunup: SpotLight3D
 var _gap_light: OmniLight3D
 var _dawn := 0.0
-const FACE_FILL := 0.36         ## 夜里补在两个人脸上的那一道
+const FACE_FILL := 0.52         ## 夜里补在两个人脸上的那一道
 var _face: DirectionalLight3D
 var _ambient := Color.BLACK
 var _day := 1.0
@@ -162,7 +162,7 @@ func _apply_light() -> void:
 		root3d.add_child(o)
 	# 皮肤只吃平行光才白得回来（anime_skin 里灯泡那一份偏黄、还收着亮）：脸上单给一道，只照人，走廊照样黑着
 	_face = DirectionalLight3D.new()
-	_face.light_color = Color("#DDE8DC")
+	_face.light_color = Color("#EAEFE0")
 	_face.light_energy = FACE_FILL
 	_face.light_cull_mask = Stage3D.FIG_LAYER
 	_face.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY

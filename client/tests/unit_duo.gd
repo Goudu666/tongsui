@@ -265,6 +265,14 @@ func _hands() -> void:
 	check(not main.duo.is_open() and texts().contains("一路牵到楼门口"), "台子收了，结算卡在")
 	main._close_modal()
 	check(str(main.modal.get_meta("waiting_event", "")) == str(next.id), "看完了才是下一件：\n" + texts())
+	# 兜底：不管怎么弄丢的，服务器还等着我、屏上没有卡，过五秒再摆出来
+	main._close_modal()
+	var live := {"event": {"eventId": next.id, "kind": "solo", "roles": ["qing"], "chosen": {"qing": false, "mei": false}}, "actors": {}}
+	main._on_world_state(live)
+	check(not main.modal.visible, "刚没的时候不急着摆")
+	main.cards._lost_at -= main.cards.LOST_MS + 100
+	main._on_world_state(live)
+	check(str(main.modal.get_meta("waiting_event", "")) == str(next.id), "丢了的事又摆回来了")
 	main._on_world_state({"event": null, "actors": {}})
 	main._close_modal()
 

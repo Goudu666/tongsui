@@ -62,7 +62,9 @@ static func gate_track_line(kid_gate: bool, track_label: String, same := false) 
 	return "" if kid_gate or same or track_label == "" else "从今天起：%s。" % track_label
 
 
+const LOST_MS := 5000
 var _dealt: Dictionary = {}   ## 眼前这张卡是照哪份摆的，服务器没认我选的那项时照它重摆
+var _lost_at := 0         ## 从什么时候起屏上没有这张卡了（on_world）
 
 
 ## 服务器回了一句「不行」。卡上要是正写着「你选了……」，可它那边我还空着，就是没认我选的那项：把选项摆回来。
@@ -77,6 +79,22 @@ func on_refused() -> void:
 	if not m.modal.visible or str(m.modal.get_meta("chosen", "")) != picked or str(m.modal.get_meta("waiting_event", "")) != id:
 		return
 	if now is Dictionary and str(now.get("eventId", "")) == id and not bool(_dict(now.get("chosen")).get(m.my_role, false)):
+		on_event_started(_dealt)
+
+
+## 兜底：服务器说这件事还等着我，屏上却什么也没有（卡被别的顶掉了），过几秒把它再摆一回。
+## 正常走不到这儿；走到了，也不能让两个人就这么卡在一天里
+func on_world(ev: Variant) -> void:
+	if not ev is Dictionary or not ev.roles.has(m.my_role) or bool(ev.chosen.get(m.my_role, false)) \
+			or str(_dict(_dealt.get("event")).get("eventId", "")) != str(ev.eventId) \
+			or m.modal.visible or m.screen.visible or not m._held_event.is_empty() or m.drama.on or m.keeps.busy() or m.knocks.busy() or m.sealed.mode != "":
+		_lost_at = 0
+		return
+	var now := Time.get_ticks_msec()
+	if _lost_at == 0:
+		_lost_at = now
+	elif now - _lost_at > LOST_MS:
+		_lost_at = 0
 		on_event_started(_dealt)
 
 

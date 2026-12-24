@@ -277,6 +277,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
 - 定下来的挡位记在 `user://video.cfg`，下回开机接着用；改了分级把 `Stage3D.TUNE` 加一，老记录作废重量。只有手机锁帧，电脑和网页不锁。
 - **界面的纸和牌子一次画完**：`paper.gd` 把一张纸的影子、纸面、墨线合成一个网格（`Cut`），一样大小的只算一回。引擎的 `draw_polygon`、`draw_polyline` 是一条命令一次绘制，原来一张纸六次。自己画东西尽量走 `Paper`。镜头外头的点位和门牌不画（`world_view.gd` 的 `seen_rect`）。
 - **贴图**：人物的衣服、皮肤、明暗、眼线用 Basis Universal 存（导入设置 `compress/mode=4`）：包里只放一份小的，到机器上再转成显卡认得的格式（电脑 BPTC，手机 ASTC）。直接存显存格式的话安装包里压不动，光这几样就要 150 MB。虹膜最大 512。2D 的图用有损 WebP（`compress/mode=1`，质量 0.8），放大两倍对着看不出差别；新图第一次导入 Godot 默认写成无损，要改成这两个数再连 `.import` 一起交，`server/test/arch.test.mjs` 第 10 条会查。一张图的场景自己控制在 40 万面、60 MB 贴图以内。
+- `res://art/` 里整屏的图不许 `const X := preload(...)`：脚本一载入就占着显存，整局不放。产房和门板那六张就这么白占了近五十兆（12-24 改成进场才 `load`，`arch.test.mjs` 看着）。
 - 数哪些贴图最大：`tools/shots/scene3d.gd -- --scene=street --lod=4 --tex`。
 
 ## 会动的小东西

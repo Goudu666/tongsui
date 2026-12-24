@@ -1728,6 +1728,7 @@ func _on_world_state(data: Dictionary) -> void:
 			if bill != null:
 				bill.refresh(self, _puppet_recent)
 	var ev: Variant = data.get("event")
+	cards.on_world(ev)
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):
 		var s := modal_body.get_node_or_null("Status") as Label
 		if s != null and ev.roles.has(_other()):

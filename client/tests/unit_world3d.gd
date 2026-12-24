@@ -78,7 +78,7 @@ func _check_human(f: Figure) -> void:
 		if mi == null:
 			continue
 		var box := mi.mesh.get_aabb()
-		check(box.position.y > -0.03 and box.end.y < f.height + 0.12 and box.size.x < f.height, "%s 的 %s 有飞出去的顶点：%s" % [label, part, box])
+		check(box.position.y > -0.03 and box.end.y < f.height - float(f._spec.get("grown", 0.0)) + 0.12 and box.size.x < f.height, "%s 的 %s 有飞出去的顶点：%s" % [label, part, box])
 	check(f._skel.get_bone_count() == f._bones.size() and f._bones.size() >= 19, label + " 骨头和关节对不上")
 	check(f.muscles != null, label + " 脸上没有肌肉，做不了表情")
 	if label == "mei young":
@@ -124,7 +124,9 @@ func _check_people(old_set: bool) -> void:
 			for jn in ["root", "hips", "spine", "neck", "head", "sh_l", "el_l", "hand_r", "th_l", "kn_r", "an_l"]:
 				check(f.j.has(jn), "%s %s 少了关节 %s" % [r, st, jn])
 			var want: float = Actor.HEIGHT[st] / 100.0 - (0.06 if r == "mei" else 0.0)
-			check(absf(f.height - want) < (0.001 if old_set else 0.061), "%s %s 身高 %.2f ≠ %.2f" % [r, st, f.height, want])
+			var grown := float(f._spec.get("grown", 0.0))      # 体型（build3d.gd）把腿拉长、收短的那一截
+			check(absf(f.height - grown - want) < (0.001 if old_set else 0.061), "%s %s 身高 %.2f ≠ %.2f" % [r, st, f.height - grown, want])
+			check(absf(grown) < 0.10, "%s %s 的腿改得太多：%.2f 米" % [r, st, grown])
 			# 每套动作演一会儿：关节角度都是有限数，不会转飞
 			var loops: Array = Actor.ACT_LOOP.duplicate()
 			loops.append_array(["sit", "wave", "busy"])

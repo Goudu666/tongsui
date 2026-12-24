@@ -6,6 +6,7 @@ extends SceneTree
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Bags := preload("res://scripts/world3d/bags3d.gd")
+const Build := preload("res://scripts/world3d/build3d.gd")
 const OUT := "res://art3d/props/bags.res"
 const ARMS := ["sh_", "sb_", "el_", "eb_", "tw_", "hand_", "thumb", "index", "middle", "ring", "pinky"]
 
@@ -17,6 +18,7 @@ var idx := PackedInt32Array()
 
 
 func _initialize() -> void:
+	Build.plain = true
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):

@@ -201,6 +201,12 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!lines) quiet.push(id);
   }
+  // 年三十夜里翻的旧账（rf_night）只说头一笔翻得出来的：一笔一笔单拿出来看；和好那天说「不算」的，得先有那一夜
+  const night = (s) => mark(G("dramaBefore")(s, C, { eventId: "rf_night", kind: "mirror", roles: ROLES, choices: {}, shadow: [] }));
+  for (const name of Object.keys(D.recall).filter((n) => n.startsWith("sore_"))) for (const l of past(name)) { const s = lifeAt(24, 5); did(s, ...l); night(s); }
+  const mended = lifeAt(27, 5);
+  did(mended, "rf_night", "sharp", "sharp");
+  mark(G("dramaAfter")(mended, C, { turn: mended.turn, kind: "mirror", events: { qing: "rf_door", mei: "rf_door" }, choices: { qing: "knock", mei: "open" } }));
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
   // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
   for (const [mine, theirs, line] of [[true, true, "你回了三下。"], [false, true, "你想着，明天再回。"], [true, false, "那边没应。"], [false, false, ""]]) {

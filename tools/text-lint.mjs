@@ -112,6 +112,7 @@ function collect(C) {
       if (r.memory) fs.push({ f: `resonance.${oid}.memory`, role: "memory", text: r.memory });
     }
     if (e.dissonance?.text) fs.push({ f: "dissonance", role: "dissonance", text: e.dissonance.text });
+    for (const [o, r] of Object.entries(e.anyone ?? {})) fs.push({ f: `anyone.${o}`, role: "dissonance", text: r.text });
     for (const [gi, g] of (e.grades ?? []).entries()) if (g.label) fs.push({ f: `grades[${gi}]`, role: "grade", text: g.label });
     return fs;
   };

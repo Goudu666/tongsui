@@ -66,6 +66,21 @@ const PLAYS := {
 	"y_fight_quota": {"set": {"scene": "", "gap": 0.8}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two_far"], ["兜里", "close", "me", {}, {"me": "worry"}], ["今晚话少", "close", "ta", {}, {"ta": "so"}], ["风筝", "over", "ta"]],
 		"after": [["洒在桌上", "tight"], ["没喝", "tight"], ["me", "over", "ta", {}, {"ta": "so"}], ["ta", "over", "me", {}, {"me": "so"}], ["磨白了", "close", "me", {}, {"me": "hear"}]], "tail": ["two_far", 1.0]},
+	# 年三十夜里翻旧账：谁挨了说就看着谁。翻到三岁那句退开，两个人在满地红纸当中站着；那句实话出了口，看听的那个人
+	"rf_night": {"set": {"scene": "", "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two_far"], ["三岁那天", "two_far"], ["ta", "over", "me", {}, {"me": "hear", "ta": "so"}], ["me", "over", "ta", {}, {"ta": "hear", "me": "so"}]],
+		"after": [["放炮", "two_far"], ["咽回去", "close", "me", {}, {"me": "worry"}], ["闭上了", "close", "ta", {}, {"ta": "worry"}], ["掉头走了", "two_far"], ["me", "face", "ta", {}, {"ta": "bad"}], ["ta", "face", "me", {}, {"me": "bad"}]], "tail": ["two_far", 1.5]},
+	# 又是那条队：起手和三岁那天是同一个机位
+	"rf_queue": {"set": {"scene": "street", "x": 5.4, "minute": 470.0, "gap": 0.8}, "folks": true, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two_far"], ["#1", "wide", "", {"head": 56, "put": [-0.10, -0.30]}]],
+		"after": [["没攥错", "tight", "", {}, {"me": "warm", "ta": "warm"}], ["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["low", 1.5]},
+	# 停电：跟三岁那天一样，镜头只在自己这一边
+	"rf_door": {"set": {"scene": HOME, "minute": 1290.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "plain", "me"], ["#1", "close", "me", {}, {"me": "hear"}]],
+		"after": [["knock", ""], ["灭了", "empty", "me"], ["不算", "face", "me", {}, {"me": "good"}], ["me", "close", "me"], ["*", "face", "me", {}, {"me": "hear"}]], "tail": ["plain", 1.0, "me"]},
+	"rf_last": {"set": {"scene": "street", "x": 11.5, "minute": 1040.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two"], ["#1", "close", "me", {}, {"me": "hear"}]],
+		"after": [["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["two_far", 1.0]},
 	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],

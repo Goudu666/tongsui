@@ -244,7 +244,7 @@
   when: [ 1080, 1320 ]
   hint: 路灯底下两个马扎，一瓶酒。
   weight: 240
-  requires: { minAge: 24, maxAge: 29, flags: [ rx_quota_hid, rx_quota_knew ], notFlags: [ rx_quota_asked, p_estranged, p_married ] }
+  requires: { minAge: 24, maxAge: 29, flags: [ rx_quota_hid, rx_quota_knew ], notFlags: [ rx_quota_asked, p_estranged, p_reunited, p_married ] }
   title: 那年的头一名
   text: 初二晚上，酒喝到一半，一个忽然问：「那年考头一名的是谁？」炮仗响了一阵，没人答话。
   options:
@@ -264,7 +264,7 @@
   when: [ 1080, 1320 ]
   hint: 楼门口站着两个人，都没系扣子。
   weight: 120
-  requires: { minAge: 23, maxAge: 29, flags: [ p_mt_owe ], notFlags: [ p_estranged, p_married ] }
+  requires: { minAge: 23, maxAge: 29, flags: [ p_mt_owe ], notFlags: [ p_estranged, p_reunited, p_married ] }
   title: 真不急
   text: 年根底下，一家的大人当着一屋子人笑着说：「那笔钱不急，真不急。」送到楼下，谁也没走。
   options:
@@ -284,7 +284,7 @@
   when: [ 1080, 1320 ]
   hint: 喜酒散了，存车处剩两辆车。
   weight: 14
-  requires: { minAge: 22, maxAge: 29, flags: [ p_deflect ], notFlags: [ p_estranged, p_married, p_lovers ] }
+  requires: { minAge: 22, maxAge: 29, flags: [ p_deflect ], notFlags: [ p_estranged, p_reunited, p_married, p_lovers ] }
   title: 存车处
   text: 喝完喜酒散了席，存车处就剩两辆车，挨着。一个蹲下开锁，开了半天：「那天那句，你听见了吧。」
   options:

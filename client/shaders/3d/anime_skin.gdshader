@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode cull_back;
-stencil_mode write, compare_always, 1;  // 盖掉头发记的号，见 anime_over.gdshaderinc
 // 日漫脸的皮肤（docs/CHARACTERS.md 第三套）。脸、脖子、手共用：明暗只切一刀，刀口窄窄一道渗红；脸的切法由贴图里画的偏置改，
 // 鼻影、远眼底下那块三角亮都是画的，不靠真鼻子去投。UV2 = (1 有贴图 0 平色, 1 不描线，给 figure_line 用)。
 #include "ink.gdshaderinc"
@@ -18,6 +17,8 @@ uniform float bold = 1.0;            // 离得远，泪痕画粗几倍，不然�
 uniform float edge = 0.46;            // 半兰伯特过了这个数算亮
 uniform float blur = 0.055;
 uniform vec3 seep = vec3(0.30, 0.02, -0.03);   // 交界那一道往红里偏多少
+uniform vec3 sun_skin = vec3(0.92, 0.48, 0.60);     // 太阳那份光收几成，stage3d.gd 照这张图、这个钟点的影色算好喂进来
+uniform vec3 sun_shade = vec3(0.607, 0.331, 0.184);  // 暗面也留几成主光：影色发灰发紫，不留就没有血色
 uniform vec3 head_x = vec3(1.0, 0.0, 0.0);
 global uniform float g_night;
 
@@ -96,11 +97,10 @@ void fragment() {
 	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g * (own > 0.5 ? 1.0 : 0.35) + col * vec3(0.14, 0.10, 0.08) * g_night + vec3(0.62, 0.68, 0.74) * wet.y);
 }
 
-const vec3 SUN_SKIN = vec3(0.92, 0.48, 0.60);
-
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
-	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3);
+	// 脸上的亮边带着肤色、别顶满：鬓角缝里露出来的那一小块脸，亮成纯白就是一块斑
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3) * ALBEDO * vec3(0.62, 0.50, 0.46);
 	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	float nl = dot(NORMAL, LIGHT);
 	if (LIGHT_IS_DIRECTIONAL) {
@@ -111,9 +111,9 @@ void light() {
 		float lit = smoothstep(edge - blur, edge + blur, h) * k.g;
 		lit *= mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), 0.55);
 		float band = lit * (1.0 - lit) * 4.0;
-		vec3 c = mix(SKIN_SHADE * 0.92, vec3(1.0), lit) + seep * band * 0.35;
-		// 太阳是黄的，肤色本来就浅，乘完红绿两格一起顶满，脸就成了一张淡黄的纸：绿和蓝收一点，留住血色。傍晚的光已经是橙的，不用再收
-		DIFFUSE_LIGHT += key * c * mix(vec3(1.0), SUN_SKIN, lit * smoothstep(0.62, 0.95, key.g / max(key.r, 0.001)));
+		vec3 c = mix(sun_shade, sun_skin, lit) + seep * band * 0.35;
+		// 太阳是黄的，肤色本来就浅，乘完红绿两格一起顶满，脸就成了一张淡黄的纸：绿和蓝收一点，留住血色
+		DIFFUSE_LIGHT += key * c;
 		SPECULAR_LIGHT += key * k.b * lit * 0.42;
 	} else {
 		// 灯是橙的，脸跟着暖三四成就够；几盏叠上来收着亮。屋里的环境光偏紫，灯这一份多给点红，脸才有血色

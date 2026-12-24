@@ -1415,12 +1415,13 @@ const BOUGHS := {
 }
 
 var _front_boughs: Array = []
+var _bare: Array = []        ## 前景枝子的木头：冬天叶子没了，剩一根棍儿飘在天上，也收起来
 
 
 ## 镜头被别人接管的时候（拍照、剧情）收起来：机位一往前，这几枝就怼在脸上。树影留着
 func show_boughs(on: bool) -> void:
 	for n: Node3D in _front_boughs:
-		n.visible = on
+		n.visible = on and not (_season_now == "winter" and n in _bare)
 
 
 func boughs(id: String) -> void:
@@ -1429,7 +1430,7 @@ func boughs(id: String) -> void:
 
 
 ## 镜头跟前探进来的一枝（前景）：从画面顶上垂下来一截，暗的，压住最近的那一层，后头就显得深。
-## 只占顶上一成多，不挡人；冬天剩光杆。shade 是头顶上看不见的那棵：只投影子，树影落在墙上地上
+## 只占顶上一成多，不挡人；冬天不要（只剩一根棍儿）。shade 是头顶上看不见的那棵：只投影子，树影落在墙上地上
 func bough(x: float, side := 1.0, shade := true, z := 3.1) -> void:
 	var holder := Node3D.new()
 	holder.name = "bough"
@@ -1452,6 +1453,7 @@ func bough(x: float, side := 1.0, shade := true, z := 3.1) -> void:
 	var front := _leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	holder.add_child(front)
 	_front_boughs.append_array([stem, front])
+	_bare.append(stem)
 	if shade:
 		st = SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -41,6 +41,26 @@ static func dusk(minute: float) -> float:
 	return smoothstep(940.0, 1090.0, minute)
 
 
+## 脸上的亮面、暗面各该照成什么光：影色加上太阳，凑成这一份，肤色才有血色。每张图的影色不一样（公园发青，街上发紫），
+## 太阳收几成得跟着算，不能写死一份，不然公园里的脸是一张淡黄的纸。暗面红多绿少，不然亮面粉、暗面黄，像两个人的脸
+const FACE_LIT := Vector3(1.0, 0.715, 0.715)
+const FACE_LIT_DUSK := Vector3(1.0, 0.58, 0.50)
+const FACE_SHADE := Vector3(0.80, 0.53, 0.55)
+const FACE_NIGHT := [Vector3(0.92, 0.48, 0.60), Vector3(0.607, 0.331, 0.184)]    # 夜里照的是月光和补的那盏，另有一套
+
+## 太阳那份光照在皮肤上收几成：[亮面, 暗面]
+static func sun_skin(sun: Color, shade: Color, key: Color, minute: float, night: float) -> Array:
+	var lum := key.get_luminance() / 0.92
+	var want := [FACE_LIT.lerp(FACE_LIT_DUSK, dusk(minute + 60.0)) * lum, FACE_SHADE * lum]
+	var out := []
+	for k in 2:
+		var v := Vector3.ZERO
+		for i in 3:
+			v[i] = clampf((want[k][i] - shade[i]) / maxf(sun[i], 0.04), 0.0, 1.0)
+		out.append(v.lerp(FACE_NIGHT[k], night))
+	return out
+
+
 ## 照光比把影色调亮或压暗：颜色还是那个颜色。阴天没有主次，夜里归夜里的那一套
 static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0, times := 1.0, dull := 1.8) -> Color:
 	var r: Array = RATIO.get(id, RATIO_OUT)

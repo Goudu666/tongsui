@@ -156,7 +156,7 @@ void fragment() {
 	bn = normalize(bn + mat3(MODEL_MATRIX) * (tu * nn.x + tv * nn.y));
 	c *= 1.0 + 0.40 * clamp(bn.y - wnrm.y, -0.6, 0.6);
 	bump = normalize((VIEW_MATRIX * vec4(bn, 0.0)).xyz);
-	ALBEDO = c;
+	ALBEDO = grouped(c, wpos);
 	ROUGHNESS = rough;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 	in_room = 1.0;

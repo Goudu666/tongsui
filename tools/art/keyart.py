@@ -164,11 +164,13 @@ def band(im: Image.Image, m: dict, aspect: float, zoom=1.0, foot=CH_FOOT, cx=Non
 def build_game(src):
     os.makedirs(OUT, exist_ok=True)
     meta = load_meta(src)
-    t = Image.open(os.path.join(src, "title.png")).convert("RGB")
-    t.save(os.path.join(OUT, "title.jpg"), quality=88, optimize=True)
-    for k in range(1, 8):
-        n = f"ch{k}"
+    # 只拍了几张（keyart3d.gd --only=…）就只换那几张，没拍的留着原来的
+    have = [n for n in ["title"] + [f"ch{k}" for k in range(1, 8)] if os.path.exists(os.path.join(src, n + ".png"))]
+    for n in have:
         im = Image.open(os.path.join(src, n + ".png")).convert("RGB")
+        if n == "title":
+            im.save(os.path.join(OUT, "title.jpg"), quality=88, optimize=True)
+            continue
         strip = band(im, meta.get(n, {}), CH_SIZE[0] / CH_SIZE[1], CH_ZOOM.get(n, 1.0))
         strip.resize(CH_SIZE, Image.LANCZOS).save(os.path.join(OUT, n + ".jpg"), quality=88, optimize=True)
     print("✓", OUT)

@@ -344,6 +344,22 @@ func _initialize() -> void:
 		var now: float = View.ahead_of(-1.0, float(g), 960.0)
 		check(absf(now - last) < 20.0, "对门走远时镜头跳了：隔 %d 像素" % g)
 		last = now
+	# 墙缝不摆在画面当中：往人站的那间屋里挪，人还在画面里；离得远的、没有墙缝的不挪
+	for side: float in [1.0, -1.0]:
+		var stood: float = 1000.0 + side * View.SEAM
+		var go: float = View.seam_shift(stood, stood, [1000.0], 960.0)
+		check(signf(go) == side and absf(stood + go - 1000.0) > 960.0 * 0.27, "站在墙缝旁边，镜头没往屋里挪：%.0f" % go)
+		check(absf(go) < 960.0 * 0.3, "为了让墙缝，把人挤到画面边上了：%.0f" % go)
+	check(View.seam_shift(1600.0, 1600.0, [1000.0], 960.0) == 0.0 and View.seam_shift(500.0, 500.0, [], 960.0) == 0.0, "离墙缝老远也挪")
+	# 天边没有楼的那几张，名字得是真有的图
+	for id: String in Stage3D.WILD:
+		check(Stage3D.BUILDERS.has(id), "WILD 里写了一张没有的图：%s" % id)
+	# 推近：走着是整幅；站定一会儿才推；挨着的两个人都站定才推到双人那么近；牵着走一直是双人景
+	check(View.push_for(100.0, false, 0.0, 9.0) == 1.0 and View.push_for(INF, false, 0.5, 0.0) == 1.0, "还在走，镜头就推近了")
+	check(View.push_for(100.0, false, 9.0, 9.0) == View.PUSH_PAIR and View.push_for(INF, false, 9.0, 0.0) == View.PUSH_ALONE, "站定了没推近")
+	check(View.push_for(100.0, false, 9.0, 0.0) == 1.0, "对门还在走，就推近了")
+	check(View.still_for(5.0, 0.2, 0.02) == 5.0 and View.still_for(5.0, 0.5, 0.02) == 0.0 and View.still_for(1.0, 0.0, 0.5) == 1.5, "挪一小步镜头就退，或者走远了还不退")
+	check(View.push_for(60.0, true, 0.0, 0.0) == View.PUSH_HAND, "牵着走不是双人景")
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
 	check(fl > 0.5 and fl < ground_on_screen and ground_on_screen - fl < 0.2, "移轴焦线 %.2f 没落在人身上（地面 %.2f）" % [fl, ground_on_screen])

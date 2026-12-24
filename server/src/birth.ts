@@ -201,13 +201,17 @@ function birthMorning(s: LifeState, c: Content, role: Role) {
   if (give && !lifeHasFlag(p, "fam_cut")) p.money = Math.round((p.money + give) * 10) / 10;
 }
 
-/** 走的时候落到哪一等：兜里的钱加上房子，够得着哪一等的 worth 就是哪一等。走得早的不论 */
-function birthLater(c: Content, p: Person): number | null {
+/** 手头够得上哪一等：兜里的钱加上房子，够得着哪一等的 worth 就是哪一等 */
+function birthWorthTier(c: Content, p: Person): number {
   var l = c.birth.later, worth = p.money, t = 0;
-  if (p.diedAtAge === null || p.diedAtAge < l.minAge) return null;
   for (var f in l.assets) if (lifeHasFlag(p, f)) worth += l.assets[f];
   for (var i = 0; i < c.birth.tiers.length; i++) if (worth >= c.birth.tiers[i].worth) t = c.birth.tiers[i].tier;
   return t;
+}
+
+/** 走的时候落到哪一等。走得早的不论 */
+function birthLater(c: Content, p: Person): number | null {
+  return p.diedAtAge === null || p.diedAtAge < c.birth.later.minAge ? null : birthWorthTier(c, p);
 }
 
 /** 结局那段字里的一句：生在哪儿，走到了哪一等 */

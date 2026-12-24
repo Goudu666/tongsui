@@ -15,6 +15,7 @@ extends SceneTree
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
 ## --dir=：人物模型从这个目录读（刚捏好、还没进仓库的）。
+## --as-played：照玩的时候的样子拍。站位落在墙缝上的停到旁边，镜头像站定了一会儿那样推近；不写就是整幅（走着的时候那样）。
 ## --lod=：减面阈值（像素），和游戏里的比着看。--tex：列出舞台上的贴图各占多少显存。
 ## --perf：每张多量 60 帧，3D 和 2D 各一遍，打 PERF 行（llvmpipe 只看相对值、draw call）。--2d：拍 2D 版对照。
 var out := "/tmp/s3d"
@@ -27,6 +28,7 @@ var perf := false
 var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
 var masks := false  ## 录片子时头一格多存一张 mask.png：两个人原样，其余全是品红，拿来量轮廓分不分得开（tools/shots/edges.py）
+var played := false ## 照玩的时候的样子拍：点到墙缝上的停在旁边，镜头像站定了一会儿那样推近、让开墙缝
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var main: Node
@@ -39,6 +41,7 @@ func _initialize() -> void:
 		elif a.begins_with("--shots="): shots_path = a.trim_prefix("--shots=")
 		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
 		elif a == "--hud": hud = true
+		elif a == "--as-played": played = true
 		elif a.begins_with("--lod="): lod = float(a.trim_prefix("--lod="))
 		elif a == "--perf": perf = true
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
@@ -246,6 +249,11 @@ func _run() -> void:
 		other.net_target = other.position
 		other.walk_target = other.position
 		w._enter_scene(sc)
+		if played:   # 随手抽的站位：点到墙缝上的，游戏里会停在旁边（world_view.off_seam），照着停
+			for a: Node2D in [me, other]:
+				a.position.x = w.off_seam(a.position.x)
+				a.walk_target = a.position
+			other.net_target = other.position
 		w.set_stage(str(s.get("stage", "childhood")))
 		w.stage3d.set_means(s.get("means", {}))
 		w.set_season(str(s.get("season", "spring")), int(s.get("turn", 0)))
@@ -289,6 +297,9 @@ func _run() -> void:
 		if w.stage3d != null:
 			w.stage3d.layer = 100 if clean or bool(s.get("bare", false)) else -1  # 3D 那层提到最上面，盖住 2D 的字
 		w._frame_camera(sc)  # 楼里换了层，镜头当场就位
+		w.push_on = played
+		if played:
+			w.settle_camera()
 		w.camera.reset_smoothing()
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编
 		await _frames(10 if s == shots[0] else 5)

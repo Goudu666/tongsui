@@ -169,6 +169,12 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("fate.treat " + w.fate.treat + " 已不存在，作废");
       delete w.fate.treat;
     }
+    if (w.ferry) for (var fe = 0; fe < ROLES.length; fe++) {
+      var fsc = w.ferry[ROLES[fe]];
+      if (!fsc || c.map.scenes.some(function (x) { return x.id === fsc; })) continue;
+      notes.push("ferry." + ROLES[fe] + " " + fsc + " 已不存在，作废");
+      delete w.ferry[ROLES[fe]];
+    }
     if (w.fate.force) w.fate.force = w.fate.force.filter(function (id) { return lifeHasEvent(c, id); });
     if (w.event) {
       if (!lifeHasEvent(c, w.event.eventId)) {

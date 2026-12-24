@@ -62,6 +62,12 @@ static func gate_track_line(kid_gate: bool, track_label: String, same := false) 
 	return "" if kid_gate or same or track_label == "" else "从今天起：%s。" % track_label
 
 
+## 卡上的正文。家里安排的那几件两个人各看各的（server/src/treat.ts）：头等人家的看 text（你打了一个电话），另一个看 textTa（TA 打了一个电话）
+static func body_text(ev: Dictionary, flags: Variant) -> String:
+	var rich: bool = (flags is Array or flags is Dictionary) and "born_villa" in flags
+	return str(ev.get("text", "")) if rich or not ev.has("textTa") else str(ev.textTa)
+
+
 const LOST_MS := 5000
 var _dealt: Dictionary = {}   ## 眼前这张卡是照哪份摆的，服务器没认我选的那项时照它重摆
 var _lost_at := 0         ## 从什么时候起屏上没有这张卡了（on_world）
@@ -158,7 +164,7 @@ func on_event_started(data: Dictionary) -> void:
 		Kit.chip(head, "默契时刻 · 不要商量", P.role_color(m.my_role))
 	head_when(head)
 	Kit.title(m.modal_body, str(ev.get("title", "")), TITLE_FS)
-	m._label(m.modal_body, str(ev.get("text", "")), P.FS_BODY + 2, P.INK)
+	m._label(m.modal_body, body_text(ev, _dict(_dict(m.life.get("persons")).get(m.my_role)).get("flags")), P.FS_BODY + 2, P.INK)
 	m._gap(m.modal_body, 4)
 	# 选项：四条以内一级级往下错开，再多就并排
 	var grid: Container = m._option_stairs(m.modal_body) if stairs else m._options(m.modal_body, opts.size())

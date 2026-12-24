@@ -71,7 +71,7 @@ void fragment() {
 	// 叶子两面都按团的朝向受光，不按叶片自己的朝向
 	NORMAL = normalize((VIEW_MATRIX * vec4(wnrm, 0.0)).xyz);
 	// 底色分两档：上头、外头的浅，芯里、底下的深
-	float up = wnrm.y * 0.7 + (rnd - 0.5) * 0.9 + (noise(wpos * 1.1) - 0.5) * 0.7;
+	float up = wnrm.y * 0.9 + (rnd - 0.5) * 0.35 + (noise(wpos * 1.1) - 0.5) * 0.8;   // 深浅成片：不是一片叶子一个色
 	vec3 c = mix(leaf, leaf2, step(0.18, up) * (card > 0.5 || distant ? 1.0 : 0.6));
 	if (card < 0.5) {
 		c = mix(c, leaf * 0.72, distant ? 0.2 : 0.75);
@@ -87,8 +87,8 @@ void fragment() {
 				vec2 f = fract(g) - 0.5;
 				vec4 s = sprig(vec2(f.x * cos(a) - f.y * sin(a), f.x * sin(a) + f.y * cos(a)) * 1.02);
 				if (s.x > 0.5) {
-					vec3 tone = k == 0 ? leaf * 0.92 : mix(leaf, leaf2, 0.35 + 0.65 * step(0.45, h + up * 0.4));
-					c = tone * mix(0.82, 1.10, s.y) * (1.0 - 0.20 * (1.0 - smoothstep(0.05, 0.18, s.z)));
+					vec3 tone = k == 0 ? leaf * 0.92 : mix(leaf, leaf2, 0.18 + 0.30 * step(0.45, h + up * 0.4));
+					c = tone * mix(0.90, 1.06, s.y) * (1.0 - 0.08 * (1.0 - smoothstep(0.05, 0.18, s.z)));
 				}
 			}
 		}
@@ -96,8 +96,9 @@ void fragment() {
 	if (card > 0.5) {
 		// 一片叶子不是一块色：叶柄那头深、叶尖透亮，中间一道叶脉，两片之间差一点；大片里再有深有浅
 		float each = fract(lf.w * 0.37 + rnd * 5.3);
-		c *= mix(0.80, 1.14, lf.y) * mix(0.90, 1.10, each);
-		c *= 1.0 - 0.20 * (1.0 - smoothstep(0.05, 0.16, lf.z)) * step(lf.y, 0.86);
+		// 一树的叶子片片都清楚，树冠就成了一团麻：一片片的花收着点，靠大块的亮暗说话
+		c *= mix(0.90, 1.07, lf.y) * mix(0.95, 1.05, each);
+		c *= 1.0 - 0.08 * (1.0 - smoothstep(0.05, 0.16, lf.z)) * step(lf.y, 0.86);
 		c += leaf2 * 0.10 * smoothstep(0.55, 1.0, lf.y) * smoothstep(-0.2, 0.6, wnrm.y);
 	}
 	c *= mix(0.84, 1.08, noise(wpos * 0.8 + 4.0));

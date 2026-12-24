@@ -44,6 +44,8 @@ const BUILDERS := {
 	"blossom": "res://scripts/world3d/blossom3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
+## 天边没有楼的地方。别的图镜头转到边上、看过了搭的景，天边有一排远楼接着（ink_sky 的 town）
+const WILD := ["village", "seaside", "park", "zoo", "greatwall", "lantern", "snowtown", "blossom", "river"]
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
 const SET_TINT := {
 	"building": "#6e6476",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
@@ -816,6 +818,7 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("sun_dir", disc.lerp(Vector3(0.16, 0.13, -1.0), night).normalized())
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
+	sky.set_shader_parameter("town", 0.0 if scene_id in WILD else 1.0)
 	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
 	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
@@ -1209,7 +1212,7 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 
 
 func _duet_gap(q: Node3D, m: Node3D) -> float:
-	return float(Duo.SHOW[_duet_name].gap) * (q.height + m.height) * 0.5 * FIG_SCALE
+	return Duo.gap(_duet_name, q.stage) * (q.height + m.height) * 0.5 * FIG_SCALE
 
 
 ## 3D 小人跟着 2D 的位置走（motion3d 的 follow）。落后的那一截告诉 2D，名字牌、气泡跟着人走

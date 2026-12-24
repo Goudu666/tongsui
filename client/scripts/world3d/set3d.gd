@@ -329,6 +329,9 @@ func _hull_tool() -> SurfaceTool:
 
 
 func _hull_box(key: String, size: Vector3, xf: Transform3D) -> void:
+	# 贴着地的平板（路面、沙地、矮台阶）是地，不是物件：描了就是地上横着几道黑杠
+	if size.z > 1.0 and xf.origin.y + size.y * 0.5 < 0.06:
+		return
 	if _hull_ok(key, xf.origin.z + size.z * 0.5, size):
 		Kit.box_into(_hull_tool(), size + Vector3.ONE * HULL_W * 2.0, xf)
 
@@ -344,6 +347,7 @@ func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> MeshInstance3D:
 	if _hull_mat == null:
 		_hull_mat = ShaderMaterial.new()
 		_hull_mat.shader = HULL
+		_hull_mat.render_priority = -8   # 墨是半透的：先画它，玻璃、光柱、薄气再盖上来
 	var mi := MeshInstance3D.new()
 	mi.name = n
 	mi.mesh = st.commit()

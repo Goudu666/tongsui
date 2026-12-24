@@ -658,6 +658,8 @@ interface WorldState {
   off?: { [R in Role]?: boolean };
   /** 今天事件的 goto 把这个人送到了哪张图（server/src/outside.ts）：这张图今天对他开着。可选：旧存档没有，新的一天清掉 */
   trip?: { [R in Role]?: string };
+  /** 家里安排的那件事把这个人接到了哪张远的图上（treat.ts）：下一段车送回自己的床边。可选：没有的、旧存档没有 */
+  ferry?: { [R in Role]?: string };
   /** 有人从另一片回来一趟（主线在这边）：这一天挡不住亲近淡下去（growth.ts）。可选：旧存档没有 */
   back?: boolean;
   /** 今天这个班怎么上（shift.ts）：多干一阵 / 干到中午。照常的没有。可选：旧存档没有，新的一天清掉 */

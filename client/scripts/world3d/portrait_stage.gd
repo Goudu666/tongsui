@@ -46,6 +46,7 @@ var _kite: MeshInstance3D
 var _reel: MeshInstance3D
 var _line: MeshInstance3D
 var _lead: MeshInstance3D
+var _woke := 0   ## 哪一帧亮出来的
 
 
 func _init() -> void:
@@ -105,6 +106,9 @@ func _refresh() -> void:
 	set_process(is_visible_in_tree() and _person != null)
 	if is_visible_in_tree():
 		_resize()
+		# 「看得见才画」是照上一帧算的：藏着的刚亮出来，头一帧还是上回那张旧像（立冬了还闪一下毛衣）。先叫它画，下一帧再放手
+		_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_woke = Engine.get_process_frames()
 
 
 func _resize() -> void:
@@ -233,6 +237,8 @@ func _frame() -> void:
 
 
 func _process(delta: float) -> void:
+	if _view.render_target_update_mode == SubViewport.UPDATE_ALWAYS and Engine.get_process_frames() > _woke + 1:
+		_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	var dt := minf(delta, 0.06)
 	if _person.walking:
 		_person.phase = fmod(_person.phase + dt * (0.84 if _person.stage == "old" else 1.05), 1.0)

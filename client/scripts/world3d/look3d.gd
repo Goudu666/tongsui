@@ -75,10 +75,16 @@ static func _over(minute: float) -> float:
 
 
 ## 轮廓光（rim）：从人身后、太阳那一侧来，只照人。[往哪儿照, 颜色, 多亮]
-static func rim(sun: Vector3, key: Color, minute: float, night: float, wet: float) -> Array:
+static func rim(sun: Vector3, key: Color, minute: float, night: float, wet: float, duo := 0.0) -> Array:
 	var dir := Vector3(signf(sun.x) * 0.66, -0.42, 0.62).normalized()
-	var col := key.lerp(Color("#ffc98a"), 0.35 * dusk(minute)).lerp(Color("#93a8f0"), night)
-	return [dir, col, lerpf(lerpf(0.55, 1.05, dusk(minute)) * (1.0 - 0.6 * wet), 0.75, night)]
+	var col := key.lerp(Color("#ffc98a"), 0.35 * dusk(minute)).lerp(Color("#93a8f0"), night).lerp(Color("#ff6fb0"), duo)
+	return [dir, col, lerpf(lerpf(lerpf(0.55, 1.05, dusk(minute)) * (1.0 - 0.6 * wet), 1.15, night), 1.5, duo)]
+
+
+## 夜里从另一边再勾一道。只勾一边，深色的头发、裤子贴着黑墙还是糊的。平常一冷一暖（月光和灯）；
+## duo（游戏厅、旱冰场，Mood 的 neon 那一套）一粉一青，白天屋里也是黑的，照样开
+static func rim_b(first: Vector3, night: float, duo: float) -> Array:
+	return [Vector3(-first.x, first.y, first.z), Color("#ffca94").lerp(Color("#5fe6ff"), duo), maxf(0.95 * night, 1.4 * duo)]
 
 
 static func at(minute: float, night: float, wet: float) -> Array:

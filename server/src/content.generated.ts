@@ -115575,10 +115575,68 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "scene": "rain",
    "alone": true
   }
+ },
+ {
+  "id": "u_stairs",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   540,
+   1080
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 68,
+   "maxAge": 84,
+   "notFlags": [
+    "p_estranged"
+   ]
+  },
+  "title": "下楼",
+  "text": "外头太阳好，说好下去坐坐。三层楼梯，灯一会儿一灭。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "stairs",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "54a163a7a517",
+ "version": "b145a8c15eab",
  "drama": {
   "recall": {
    "letter": {
@@ -139587,6 +139645,42 @@ var CONTENT: Content = {
     }
    ]
   },
+  "walk": {
+   "folks": {
+    "childhood": [
+     "慢点儿跑，后头那个跟不上了。",
+     "两个人就剩两只手闲着，冰棍怎么拿？",
+     "手拉手，过马路也别松开。",
+     "又是你们俩。谁的作业写完了？",
+     "跑什么？前头又没有发糖的。"
+    ],
+    "teen": [
+     "还牵着呢？你们班主任刚打这儿过去。",
+     "看见我脸红什么，我又不告诉你们妈。",
+     "这条路就这么长，你们俩能走一个钟头。",
+     "书包都歪到后背去了，光顾着说话。"
+    ],
+    "young": [
+     "走路看道，别光看人。",
+     "路这么宽，你们俩非得踩一块砖。",
+     "有人牵着，手套都省了一副。",
+     "刚才喊你们俩三声，一个都没听见。"
+    ],
+    "middle": [
+     "这岁数还牵着。我们家那位过马路都不等我。",
+     "买把葱还得两个人来？",
+     "年轻的都没你们俩黏糊。",
+     "慢慢走，楼又不会跑。"
+    ],
+    "old": [
+     "你们俩，到底是谁搀着谁呢？",
+     "不着急，我给你们看着车。",
+     "从前你们俩打这儿跑过去，一阵风似的。",
+     "走了一辈子的路，还没走够？",
+     "慢点儿好，慢点儿能多走会儿。"
+    ]
+   }
+  },
   "aside": {
    "bond": {
     "heed": {
@@ -140170,6 +140264,45 @@ var CONTENT: Content = {
    "intro": {
     "title": "后半夜",
     "text": "里头刚睡安稳，两个人出来，坐在走廊的长椅上。灯隔一盏亮一盏，开水房还有热水。"
+   }
+  },
+  "stairs": {
+   "outs": {
+    "one": {
+     "text": "一口气下来的。到了门口才松开手，{a}的袖子上攥出一把褶子。",
+     "memory": "袖子上的褶子",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "rest": {
+     "text": "歇了{n}回才到楼下。{b}说起从前的事，{a}说记得，其实记岔了。",
+     "memory": "缓台上那一会儿",
+     "bond": {
+      "sync": 1,
+      "close": 3
+     },
+     "flags": []
+    },
+    "fast": {
+     "text": "{a}走着走着就快了，一回头，{b}还在上头。又上去接。",
+     "memory": "回头那两级",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "wall": {
+     "text": "{b}说不用扶，摸着墙自己下。最后几级，手还是搭上来了。",
+     "memory": "最后几级",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    }
    }
   }
  },

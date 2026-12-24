@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward / stairs> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -12,6 +12,7 @@ const s = G("lifeCreate")(seed, C);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
 const ev = C.events.find((e) => e.duo && e.duo.scene === scene) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
 s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
+if (scene === "stairs") { s.persons.qing.stats.body = process.argv.includes("--lean") ? 10 : 40; s.persons.mei.stats.body = 25; }
 const pe = (s.world.event = { eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] });
 const log = [];
 let t = 0;
@@ -120,6 +121,26 @@ const HANDS = {
       if (mine.asleep) { if (pe.duo.clock - mine.since > 6) { on = null; press(true); } return; }
       press(true);
       if ((wait -= 0.1) <= 0 && (ta.asleep ? !ta.coat && pe.duo.clock - ta.since > 2 : ta.tired > 0.6)) { say({ give: 1 }); wait = 4; }
+    };
+  },
+  /** 青：扶着的一级一级先下、等着、捶腿；靠着的跟、拍手亮灯、疼了坐下。--lean 青靠着，--fast 走快，--wall 不搭胳膊 */
+  stairs() {
+    const w = pe.duo.stairs, flag = (f) => process.argv.includes(f);
+    let wait = 1.2, on = false;
+    s.memories.push({ title: "湿了的半边", eventId: "u_rain", turn: 1, age: 42, vivid: 3 }, { title: "桌角的号", eventId: "u_torch", turn: 1, age: 16, vivid: 3 });
+    return () => {
+      if (w.phase !== "down" || (wait -= 0.1) > 0) return;
+      const mine = w.arm === me, dark = pe.duo.clock > w.light;
+      if (!on && !flag("--wall")) { on = true; say({ on: true }); wait = 0.3; return; }
+      if (mine) {
+        if (w.sit) { say({ tap: 1 }); wait = 0.7; return; }
+        if (dark || w.n[me] - w.n[pal] >= (flag("--fast") ? 2 : 1)) return;
+        say({ step: 1 }); wait = flag("--fast") ? 0.6 : 1; return;
+      }
+      if (dark) { say({ tap: 1 }); wait = 0.5; return; }
+      if (w.sit) { if (w.knee < 0.1) { say({ step: 1 }); wait = 1; } return; }
+      if (w.n[me] === w.n[pal] && w.knee > 0.4 && w.n[me] % 6 === 0 && w.n[me] % 18 && !(w.rests.at(-1)?.at === w.n[me])) { say({ rest: 1 }); wait = 2; return; }
+      if (w.n[pal] > w.n[me]) { say({ step: 1 }); wait = 0.9; }
     };
   },
 };

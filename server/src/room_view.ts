@@ -324,6 +324,7 @@ function worldView(s: LifelineMatch) {
     photo: photoView(s.photo),
     // 敲三下（knock.ts）：该不该定暗号、谁起的头、定下来的节奏。有这一栏的服务器才认 KNOCK。只加了可选字段，PROTOCOL_VERSION 不动
     knock: knockView(life),
+    walk: walkView(s),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
     still: !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）

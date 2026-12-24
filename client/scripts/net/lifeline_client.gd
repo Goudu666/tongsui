@@ -35,6 +35,7 @@ signal photo_film(data: Dictionary)      ## 合影：对门按了快门，底片
 signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal aside_beat(data: Dictionary)  ## 插一手：对方正看着、指了一项、抢了话
+signal walk_beat(data: Dictionary)   ## 牵上了、被拉去做什么、松开了（duet/walk_ui.gd）
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
@@ -816,6 +817,13 @@ func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})
 
 
+## 两个人一起走（duet/walk_ui.gd）。WORLD 里有 walk 的时候才发
+func walk(body: Dictionary) -> void:
+	if body.has("go"):
+		body["seq"] = last_move_seq()   # 走之前路上那几条 MOVE 别把人又拽回来（同出口）
+	_send(Op.WALK, body)
+
+
 ## 插一手（duet/aside_ui.gd）。事件里带着 aside 的时候才发
 func aside(body: Dictionary) -> void:
 	_send(Op.ASIDE, body)
@@ -963,5 +971,7 @@ func _on_message(op: int, text: String) -> void:
 		duo_beat.emit(data)
 	elif op == Op.ASIDE:
 		aside_beat.emit(data)
+	elif op == Op.WALK:
+		walk_beat.emit(data)
 	elif op == Op.ERROR:
 		failed.emit(str(data.get("message", "")))

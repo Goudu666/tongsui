@@ -303,20 +303,21 @@ function pair(age = 8) {
   const { r, qa, ma, world, loop } = pair();
   r.life().bond.close = 100;
   loop([r.msg(qa, OP.FOCUS, { id: "study" }), r.msg(ma, OP.FOCUS, { id: "body" })]);
-  let sought = 0, met = 0, last = null, shown = false;
+  let sought = 0, met = 0, last = null, shown = false, told = 0, held = 0;
   for (let day = 0; day < 6; day++) {
     const turn = r.life().turn;
     r.life().bond.close = 100;
     for (let n = 0; r.life().turn === turn && n < 400 * TICK; n++) {
       loop();
       const seek = G("roomSeek")(r.state);
-      if (seek && (!last || seek.n !== last.n)) { sought++; last = seek; shown = false; }
+      if (seek && (!last || seek.n !== last.n)) { sought++; last = seek; shown = false; held = 0; }
       if (!seek || shown) continue;
+      assert.ok(++held <= 3, "叫人的那一声送到了两边"); // 一叫就碰上了的（两个人本来挨着）来不及发，不算
       const heard = world(ma).focus.mei.seek; // WORLD 一秒五回，晚一两跳才到
-      if (heard && heard.n === seek.n) { shown = true; assert.deepEqual(J(heard), J(world(qa).focus.qing.seek), "两边都看得见是谁来叫谁"); }
+      if (heard && heard.n === seek.n) { shown = true; told++; assert.deepEqual(J(heard), J(world(qa).focus.qing.seek), "两边都看得见是谁来叫谁"); }
     }
   }
-  assert.ok(shown, "叫人的那一声送到了两边");
+  assert.ok(told >= 5, "叫人的那一声送到了两边：" + told);
   met = r.life().log.filter((e) => e.kind === "together").length;
   assert.ok(sought >= 4 && met >= 4, `六天里去找了 ${sought} 回，搭伴 ${met} 回`);
   assert.ok(sought <= 6 * 2 * F.seek.perDay, "一天就那么几回");

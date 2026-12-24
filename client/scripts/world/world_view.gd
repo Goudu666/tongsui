@@ -243,6 +243,8 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.limit_top = int(top)
 	camera.limit_bottom = int(bottom)
 	camera.position = Vector2(eye().position.x if eye() != null else 0.0, (top + bottom) / 2.0)
+	_zoom0 = camera.zoom.x
+	_two_shot(0.0)
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
 
@@ -275,6 +277,31 @@ func _follow_floor(delta: float) -> void:
 	camera.limit_bottom = int(_cam_floor + FOOT_ROOM_3D)
 	camera.limit_top = int(_cam_floor + FOOT_ROOM_3D - high)
 	camera.position.y = _cam_floor + FOOT_ROOM_3D - high * 0.5
+
+
+## 双人景：两个人牵着，镜头推近一截，框住的是两个人，不是我一个（电影里两个人同框的那种中景）。脚底下那条线不动，头顶上收掉一条
+const TWO_ZOOM := 1.24
+const TWO_IN := 1.6     ## 推进去要几秒、退出来要几秒
+const TWO_OUT := 1.1
+const LEAD_ROOM := 0.32 ## 往前走的那边多留一点：走多快就多看出去几成
+var paired := false     ## 正牵着（duet/walk_ui.gd）
+var _two := 0.0
+var _zoom0 := 1.0
+
+func _two_shot(delta: float) -> void:
+	var a := me()
+	var b: Actor = actors.get("mei" if my_role == "qing" else "qing")
+	var on: bool = paired and watching == "" and stage3d != null and stage3d.active() and a != null and b != null and b.visible and absf(a.position.y - b.position.y) < 1.0
+	if a == null or _two <= 0.0 and not on:
+		return
+	_two = move_toward(_two, 1.0 if on else 0.0, delta / (TWO_IN if on else TWO_OUT))
+	var k := smoothstep(0.0, 1.0, _two)
+	camera.zoom = Vector2.ONE * _zoom0 * lerpf(1.0, TWO_ZOOM, k)
+	var high := get_viewport_rect().size.y / camera.zoom.y
+	camera.limit_top = int(camera.limit_bottom - high)
+	camera.position.y = camera.limit_bottom - high * 0.5
+	if b != null and b.visible:
+		camera.position.x = lerpf(camera.position.x, (a.position.x + b.position.x) * 0.5 + a.going * LEAD_ROOM, k)
 
 
 func taking_photo() -> bool:
@@ -543,6 +570,7 @@ func _process(delta: float) -> void:
 	camera.position.x = seen.position.x
 	if not _taking_photo:
 		_follow_floor(delta)
+		_two_shot(delta)
 	_enter_scene(scene_at(seen.position.y))
 	if _taking_photo:
 		_photo_camera()

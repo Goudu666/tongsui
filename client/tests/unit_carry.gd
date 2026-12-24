@@ -15,10 +15,14 @@ func _initialize() -> void:
 	say = "--say" in OS.get_cmdline_user_args()
 	await process_frame
 	for who: String in Carry.OF:
-		_check(who)
+		if Carry.OF[who].kind == "worn":
+			_worn(who)
+		else:
+			_check(who)
 	for who: String in STILL:
 		_alive(who)
-	_need(_make("qing_young").bag == null, "青年小满不该有随身的东西")
+	_need(_make("qing_childhood").bag == null, "童年小满夏天那身自己就带着书包，不再挂一只")
+	_nape()
 	print("✓ 随身的东西" if bad == 0 else "✗ 随身的东西：%d 处不对" % bad)
 	quit(1 if bad > 0 else 0)
 
@@ -31,10 +35,10 @@ func _need(ok: bool, what: String) -> void:
 		print("  ", what)
 
 
-func _make(who: String) -> Node3D:
+func _make(who: String, season := "") -> Node3D:
 	var f: Node3D = Figure.new()
 	root.add_child(f)
-	f.build(who.get_slice("_", 0), who.get_slice("_", 1))
+	f.build(who.get_slice("_", 0), who.get_slice("_", 1), {"season": season})
 	f.set_process(false)
 	return f
 
@@ -81,6 +85,61 @@ func _check(who: String) -> void:
 	f.loop = "read"
 	_run(f, 0.2)
 	_need(not bag.node.visible, who + " 手上有活：不带")
+	f.free()
+
+
+## 挎着、背着的：在外头带着；演对手戏搁在脚边，完了又背上；进屋、手上有活就不带
+func _worn(who: String) -> void:
+	var f := _make(who, "winter" if who != "mei_teen" else "")
+	_run(f, 1.0)
+	var bag: RefCounted = f.bag
+	_need(bag != null and bag.node != null and bag.node.visible, who + " 在外头站着：挎着")
+	if bag == null or bag.node == null:
+		f.free()
+		return
+	var up: float = bag.node.position.y
+	f.duet = "hug"
+	_run(f, 0.8)
+	var low: float = (bag.node.transform * bag.node.mesh.get_aabb()).position.y
+	_need(absf(low) < 0.03 and not bag._worn.strap.visible, who + " 抱一下：搁在脚边，离地 %.0f 毫米" % (low * 1000.0))
+	f.duet = ""
+	_run(f, 1.5)
+	for sg: float in [-1.0, 1.0]:
+		var other := _make(who)
+		other.position.x = 0.4 * sg
+		f.partner = other
+		f.duet = "clap"
+		_run(f, 0.8)
+		var mid: float = (bag.node.transform * bag.node.mesh.get_aabb()).get_center().x
+		_need(mid * sg < -0.1, who + " 对方在%s：东西放另一边，偏 %.2f 米" % ["左" if sg > 0.0 else "右", mid])
+		f.partner = null
+		other.free()
+		f.duet = ""
+		_run(f, 1.5)
+	_need(absf(bag.node.position.y - up) < 0.12 and bag._worn.strap.visible, who + " 抱完：又背上")
+	f.air = {"inside": true}
+	_run(f, 0.2)
+	_need(not bag.node.visible and not bag._worn.strap.visible, who + " 进了屋：放下了")
+	f.air = {}
+	f.loop = "read"
+	_run(f, 0.2)
+	_need(not bag.node.visible, who + " 手上有活：不带")
+	f.free()
+
+
+## 背着琴不抱后脑勺（走着、站着都不），进了屋就可以
+func _nape() -> void:
+	var f := _make("qing_young")
+	_run(f, 0.5)
+	_need(f.bag.clashes("nape") and not f.bag.clashes("watch"), "青年小满背着琴：不抱后脑勺")
+	for i in 12:
+		f.walking = true
+		_run(f, 0.1)
+		_need(f._carry != "nape", "青年小满背着琴走：第 %d 趟抱了后脑勺" % i)
+		f.walking = false
+		_run(f, 0.1)
+	f.air = {"inside": true}
+	_need(not f.bag.clashes("nape"), "青年小满在屋里：可以抱后脑勺")
 	f.free()
 
 

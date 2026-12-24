@@ -5,7 +5,7 @@ extends SceneTree
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Walks := preload("res://scripts/world3d/walks3d.gd")
 const Stands := preload("res://scripts/world3d/stands3d.gd")
-const HUG := 0.045  ## 抱着自己的时候，两条小臂至少隔身高的这么多（大人七厘多，刚好一条袖子）
+const HUG := 0.055  ## 抱着自己的时候，两条小臂至少隔身高的这么多（大人九厘多，一条冬天的袖子）
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
 const Actor := preload("res://scripts/world/actor.gd")
 const DT := 1.0 / 60.0
@@ -29,6 +29,8 @@ func _initialize() -> void:
 		root.add_child(f)
 		f.build(who.get_slice("_", 0), who.get_slice("_", 1))
 		f.set_process(false)
+		# 动作的起点平时按对象编号取，多建一个东西就换一处；49 处里有 1 处，转身时少年正好瞟了一眼别处，头就不算先到。钉住
+		f._seed = 0.1 + float(f.role.length()) * 1.3 + float(f.stage.length()) * 0.7
 		_cycle(f, who)
 		_carries(f, who)
 		_turn(f, who)
@@ -127,6 +129,7 @@ func _carries(f: Node3D, who: String) -> void:
 	for k in list.size():
 		var goal: Vector3 = f.position
 		f._trip = k
+		f.air = {"inside": true} if f.bag != null and f.bag.clashes(list[k]) else {}     # 背着琴不抱后脑勺，那一种在屋里量
 		f.heading = PI * 0.5
 		var off := 0.0
 		var low := {"l": INF, "r": INF}
@@ -202,10 +205,10 @@ func _hug(f: Node3D, who: String) -> void:
 	deck.stand = ""
 	deck.only("stamp", f._since * f._actor().pace)
 	var near := 9.0
-	for i in 80:
+	for i in 115:
 		f.animate(DT)
-		if i < 40:
-			continue
+		if i < 58:
+			continue     # 胳膊正抬上来，两只手从对方跟前掠过去那一下不算；等抱住了再量
 		var s := []
 		for n: String in ["l", "r"]:
 			s.append(f._rel(f.j["el_" + n]).origin)

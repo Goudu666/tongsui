@@ -3,6 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --fixed-fps 24 -s ../tools/shots/ride.gd -- \
 ##     --by=car --from=villa --to=cinema --stage=teen --age=16 --minute=1080 --out=/tmp/ride [--every=3] [--ta]
 ## --data=x.json：服务器那头真的快照和 WORLD（{snap, world}，server/test 的假房间导得出来），小签、HUD、卡、车都照真的来；每格都存（--every=1）就是一段片子。
+## --treat=rj_vl_coins：家里的车来接两个人那一下（server/src/treat.ts），到了以后摆卡。要配 --data=。
 ## --ta：不是我叫的，是 TA 叫了车来接我。--every：隔几格存一张。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var opt := {"by": "car", "from": "villa", "to": "cinema", "stage": "teen", "age": "16", "minute": "1080", "out": "/tmp/ride", "every": "3", "x": "2500"}
@@ -118,7 +119,22 @@ func _real() -> void:
 	var L: Node = main.lifts
 	var there := {}
 	for i in 260:
-		if i == 24:
+		if opt.has("treat"):
+			if i == 24:
+				main._close_modal()
+				var z: String = main.events_by_id[str(opt.treat)].where
+				for sp in main.content.map.spots:
+					if str(sp.zone) == z:
+						there = {"x": float(sp.at[0]), "y": float(sp.at[1])}
+						break
+				d.world.event = {"eventId": str(opt.treat), "kind": "mirror", "roles": ["qing", "mei"], "chosen": {"qing": false, "mei": false}, "ride": true}
+				for r in ["qing", "mei"]:
+					d.world.actors[r].x = there.x + (60.0 if r == "mei" else 0.0)
+					d.world.actors[r].y = there.y
+				main.cards.on_event_started({"event": d.world.event})
+			elif i == 170:
+				break
+		elif i == 24:
 			L.press()
 		elif i == 72:
 			main._close_modal()

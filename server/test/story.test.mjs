@@ -88,6 +88,12 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
     }
+    // 头等人家安排的（treat.ts）：主线过完了，车把两个人接过去
+    if (fate.treat && alive.length === 2 && !w.done.includes(fate.treat)) {
+      const ev = byId.get(fate.treat);
+      settle({ eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: { qing: choose(s, "qing", ev), mei: choose(s, "mei", ev) }, shadow: [] });
+      seen.push("pair:" + ev.id);
+    }
     // 一辈子的线（arc.ts）：照 worldFate 的样子排在当天那几件后头；早上排好了、对方今天先走了一步的，这一版不来
     for (const r of alive) {
       const id = fate.arc && fate.arc[r];

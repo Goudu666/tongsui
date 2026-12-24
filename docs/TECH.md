@@ -80,7 +80,9 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
+| `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
@@ -128,13 +130,16 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 13 PONG | s→c | `{t, tick}` 只回给发的人 |
 | 22 PASS | c→s | `{}` 这一段就这么过（不做正经事） |
 | 23 CANCEL | c→s | `{}` 改主意：撤回这一段定下的事（「就这么过」、行动、睡觉；前几段就开始的上学上班撤不了），进门的钱退回来 |
-| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置 |
+| 24 EXIT | c→s | `{exit, seq}` 从出口换图或换楼层（`exit` 是 `<图>.<出口>`，比如 `street.to_river`）。服务器查距离、这张图解没解锁、眼前有没有没做完的选择；不花时间。`seq` 让服务器把这次瞬移当成最新的位置。`car:<图>`、`lane:<图>`、`lift` 是叫车、抄近路、上 TA 那一趟（`lift.ts`，docs/BIRTH.md 第十节），不查距离，只在 `WORLD` 带着 `lift` 这一栏时才发 |
 | 30 ECHO | c→s | `{turn, optionId}` 回话：补答影子替我选过的默契事件（`turn` 是那天的序号，`optionId` 为 null 是「不提了」）。结算作为一条 LOG 发给两个人 |
 | 31 AGAIN | 双向 | c→s `{yes}` 一世走完以后点「再来一世」（`false` 是收回），票记在存档里；s→c `{again: {qing, mei}}` 谁点了，只发给协议 3 以上的连接。两人都点了，服务器把这一世归档、换成新的一世，改发 SNAPSHOT（见 docs/LEGACY.md） |
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
+| 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
+| 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
+| 41 GATE | 双向 | 投胎推门。上行 `{on}`（按着门 / 松手），下行 `{role,on}` 只转给另一个人；只在投胎那一段收，不进存档，不改家境。`rolls[role].home.gate` 为真安装包才发，没有抬协议 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -273,9 +278,9 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
-| `duet/` | 接话和拉一把的界面文字 | `duet_ui.gd` |
+| `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |
 
-目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/`、`duet/` 只引用 `ui/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）、`info_cards.gd`（自己点开看的三张：「下一道关」「成长账」「本事」）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 
@@ -321,6 +326,7 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 | `checks.yaml` | 检定：挂在已有事件的选项上，成不成看属性和运气 |
 | `wishes.yaml` | 心愿：六十岁以后心里搁着的几桩事。每桩写它从这辈子哪件事来（`any` 标记）、去做哪几样事算数（`acts`）、要几回、了了和没了各一句。见 [WISH.md](WISH.md) |
 | `promises.yaml` | 拉钩：每个阶段从几岁起摆几个日子（`stages`）和十二个钩。每个钩写拉钩时说的那句、怎么算兑上（`keep`，只读存档里现成的标记、住处、亲近、搭伴回数）、到几岁看（`due`，`when: by / at`）、兑上和没兑上各一句。见 [PROMISE.md](PROMISE.md) |
+| `sealed.yaml` | 封着的一行字：几岁写、哪件事过完拆、现成的几句、电脑对门写的几句。规则在 `server/src/sealed.ts`，说明见 [SEALED.md](SEALED.md) |
 | `pal.yaml` | 一个人过时对门那个人说的话（八类，`{act}` 换成行动的名字）和约你、过来找你的几个可能。规则在 `server/src/pal.ts`，说明见 `docs/PAL.md` |
 | `after/<阶段>.yaml` | 下文：各自的事（solo）选了以后发生了什么，一句话，按事件 id、选项 id 挂上去，编进选项的 `after`。结算时写进日志的 `text`，和这一下长了掉了什么（`got`）一起发给客户端。见 [AFTER.md](AFTER.md) |
 | `duet.yaml` | 接话：「搭上了」（按事件 id 挂上去的互补选项组合）和回话的旁白；`tandem`（一二三的判定线和旁白）、`wait`（等的三档）。格式见文件头和 [DUET.md](DUET.md)。要动手的那几件事写在 `events/tandem.yaml` |

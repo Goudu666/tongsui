@@ -236,6 +236,14 @@ class Figure:
             nip = c["waist"] * np.exp(-((v[:, 1] - y0) / (.075 * tall)) ** 2) * (1 - s.arm)
             v[:, 0] -= v[:, 0] * nip
             v[:, 2] -= (v[:, 2] - J["spine"][2]) * nip * .6
+        if c.get("belly"):                            # 肚子：肚脐上下往前鼓一个圆，两边也带宽一点；占身高的几分之几
+            y0 = J["hips"][1] * .45 + J["spine"][1] * .55
+            z0 = J["spine"][2]
+            up = v[:, 1] - y0
+            o = np.exp(-(up / np.where(up > 0, .105 * tall, .080 * tall)) ** 2) * (1 - s.arm)
+            f = soft(-.02, .09, v[:, 2] - z0)
+            v[:, 2] += c["belly"] * tall * o * f * np.clip(1 - (v[:, 0] / (.17 * tall)) ** 2, 0, 1) ** .5
+            v[:, 0] += v[:, 0] * c["belly"] * 1.6 * o
         if c.get("legs"):                             # 胯以下往下拉，胯以上整块挪；胳膊跟着上身走
             hip, d = J["th_l"][1], .02 * tall
             low = hip - d * np.logaddexp(0, (hip - v[:, 1]) / d)
@@ -254,8 +262,8 @@ class Figure:
         return v + (v - J["head"]) * (h * s.head)[:, None]
 
 
-def drop_arms(v, w):
-    """底模胳膊是张开的：蒙皮转到垂手直腿，手心朝腿，手指放松地顺下去。返回新顶点、新关节、每节的旋转。"""
+def drop_arms(v, w, slope=0.0):
+    """底模胳膊是张开的：蒙皮转到垂手直腿，手心朝腿，手指放松地顺下去。slope 是锁骨再往下放几度：底模端着肩，穿上衣服像挂在衣架上。返回新顶点、新关节、每节的旋转。"""
     J = joints(v)
     R = {k: np.eye(3) for k in ORDER}
     P = {"root": np.zeros(3)}
@@ -267,6 +275,9 @@ def drop_arms(v, w):
         aim["hand" + s] = ("middle1" + s, np.array([-0.02 * x, -1, 0.10]))
         aim["th" + s] = ("kn" + s, np.array([-0.015 * x, -1, 0.01]))
         aim["kn" + s] = ("an" + s, np.array([-0.005 * x, -1, -0.03]))
+        if slope:
+            d, a = J["sh" + s] - J["cl" + s], np.radians(-slope * x)
+            aim["cl" + s] = ("sh" + s, np.array([d[0] * np.cos(a) - d[1] * np.sin(a), d[0] * np.sin(a) + d[1] * np.cos(a), d[2]]))
     for k in ORDER[1:]:
         p = PARENT[k]
         base = R[p]

@@ -79,6 +79,13 @@ def paint(name, c, parts, g, out, size):
     tip = v0[np.argmax(v0[:, 2])]
     n = np.exp(-((x / (9 * mm)) ** 2 + ((y - tip[1]) / (9 * mm)) ** 2)) * fr
     col = lay(col, rgb("#EFA294"), n * .28)
+    if c["face"].get("nose_w", 1) > 1.1:              # 蒜头鼻：两边鼻翼各勾一笔，鼻头圆圆一团血色，正面才看得出鼻子大
+        w = c["face"]["nose_w"]
+        a = np.hypot((ax - 7.2 * w * mm) / (4.2 * mm), (y - tip[1] + 1.0 * mm) / (5.0 * mm))
+        wing = soft(.34, .10, np.abs(a - 1)) * soft(-.1, .5, (ax - 7.2 * w * mm) / (4.2 * mm)) * soft(1.1, .6, (y - tip[1] + 1.0 * mm) / (5.0 * mm))
+        col = lay(col, deep, wing * .62 * np.clip((w - 1.0) * 2.4, 0, 1) * fr)
+        ball = np.exp(-(((x / (9.0 * w * mm)) ** 2 + ((y - tip[1] - .5 * mm) / (8.0 * mm)) ** 2) ** 2))
+        col = lay(col, rgb("#E58A78"), ball * (.16 + .5 * c.get("nose_red", 0)) * fr)
     # 嘴
     m = f.v[g["lips"]]
     m = m[np.argsort(m[:, 0])]
@@ -87,7 +94,7 @@ def paint(name, c, parts, g, out, size):
     u = np.clip(ax / mw, 0, 1.3)
     dy = (y - my) / mm
     girl = c["base"] == "girl"
-    k = 1 if girl else c.get("lips", .40)
+    k = c.get("lip_k", 1) if girl else c.get("lips", .40)
     # 上唇一线深、下唇一团亮：上唇薄、有丘比特弓，下唇厚，往两头收没
     peak = 2.5 - .8 * np.exp(-(u / .16) ** 2) - 1.9 * u ** 1.6
     up = soft(peak + .7, peak - .5, dy) * soft(-.3, .2, dy) * soft(1.0, .82, u)
@@ -112,11 +119,22 @@ def paint(name, c, parts, g, out, size):
     col = lay(col, deep * np.array([.40, .26, .28]), ln * fr)
     col = lay(col, deep, np.exp(-((ax - mw - .8 * mm) / (1.5 * mm)) ** 2 - (dy / 1.5) ** 2) * .38 * fr)          # 嘴角窝
     col = lay(col, deep, np.exp(-(((x / ((6.5 if girl else 8) * mm)) ** 2) + ((dy + (8.2 if girl else 8.8)) / 1.4) ** 2)) * .42 * fr)
+    if c.get("plaster"):                              # 创可贴：斜着一条，中间一块纱布
+        px, py, turn = c["plaster"]
+        t_ = np.radians(turn)
+        u_, v_ = x / mm - px, (y - ec[1]) / mm - py
+        u_, v_ = u_ * np.cos(t_) + v_ * np.sin(t_), v_ * np.cos(t_) - u_ * np.sin(t_)
+        box = lambda a, b, r: np.hypot(np.maximum(np.abs(u_) - a + r, 0), np.maximum(np.abs(v_) - b + r, 0)) - r
+        col = lay(col, deep, soft(.9, .0, box(10.5, 4.0, 3.4)) * .55 * fr)
+        col = lay(col, rgb("#E9B88C"), soft(.2, -.2, box(10, 3.6, 3.2)) * fr)
+        col = lay(col, rgb("#F6DDBE"), soft(.2, -.2, box(3.6, 3.0, .6)) * fr)
+        dots = np.hypot((np.abs(u_) - 5.2) % 2.2 - 1.1, (v_ + 10) % 2.2 - 1.1)
+        col = lay(col, rgb("#B97E58"), soft(.45, .25, dots) * (np.abs(u_) > 4.6) * soft(.0, -.8, box(9, 3.0, 2.6)) * fr)
     if c.get("mole"):
         d = np.hypot(x - c["mole"][0] * mm, y - ec[1] - c["mole"][1] * mm) / mm
         col = lay(col, rgb("#5A2E2C"), soft(1.35, .85, d) * fr)
     old = np.zeros((size, size))
-    for q, wid, a in creases(c.get("lines", {}), ec / mm, ew / mm, eh / mm, tip / mm, mw / mm, np.interp(mw, m[:, 0], m[:, 1]) / mm):
+    for q, wid, a in creases(dict(c.get("lines", {}), nose=c["face"].get("nose_w", 1)), ec / mm, ew / mm, eh / mm, tip / mm, mw / mm, np.interp(mw, m[:, 0], m[:, 1]) / mm):
         dist, l_ = polyline(ax / mm, y / mm, q)
         old = np.maximum(old, soft(.5, -.2, dist - wid * np.sin(np.pi * np.clip(l_, .02, .98)) ** .7) * a)
     col = lay(col, deep * np.array([.80, .66, .66]), old * fr)
@@ -190,7 +208,7 @@ def creases(c, ec, ew, eh, tip, mw, my):
     """岁数画在哪几条线上（毫米，只算一边）：法令、眼袋、鱼尾、抬头纹、腮边。动画里的大人就靠这几笔，不铺皱纹。返回 [折线, 半宽, 多重]。"""
     out = []
     if c.get("laugh"):
-        a, b = np.array([10.5, tip[1] - 1.5]), np.array([mw + 7.5, my - 1.5])
+        a, b = np.array([10.5 + 9 * max(c.get("nose", 1) - 1, 0), tip[1] - 1.5]), np.array([mw + 7.5, my - 1.5])   # 鼻子宽的，法令让开鼻翼
         n = c.get("laugh_long", 1)
         out.append(([a + (b - a) * t * n + [2.2 * np.sin(np.pi * t), 0] for t in np.linspace(.05, 1, 9)], .42, c["laugh"]))
     if c.get("bag"):

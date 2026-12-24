@@ -37,6 +37,8 @@ const YIELD_DB := -34.0     ## 走到现场的音乐（转马、戏台）跟前�
 const REVEAL_DUCK := -12.0  ## 揭晓的高光响着，配乐压这么多
 const HL_RELEASE := 1.5     ## 高光还剩这么多秒（都是余音了）配乐就开始放开
 const HL_DB := 0.0        ## 高光文件本身是 -18 LUFS，比配乐全开（-20）响一点，不再加减
+const PLACE_IN := 8.0      ## 到了有自己的歌的地方，站够这么多秒才换：只是路过的不打断正放着的
+const PLACE_OUT := 12.0    ## 走开这么多秒才换回来
 const PLACE_AGAIN := 480.0  ## 地方的歌放过以后，隔这么多秒再来才又放
 const RISE_FADE := 0.12   ## pass / top / miss 来了，rise 用多久淡掉
 const GROW_TAIL := 0.2    ## 长大那段还剩这么多秒时，新阶段的第一段就起
@@ -62,6 +64,9 @@ var _target := {}          ## 声部名（VOICES）-> 目标音量
 var _song := {}            ## 这个阶段放的是新歌的话，是哪首（song_book.gd）；空的就是老的那套
 var _place := ""           ## 人在一个有自己的歌的地方：那首歌的 id
 var _place_keep := false   ## 这首顶掉了现场的音乐：人在就一直是它，不管放过没有
+var _place_want := ""      ## 人这会儿在的地方；站够了才当真（_place）
+var _place_want_keep := false
+var _place_wait := 0.0
 var _place_now := ""       ## 装着的是哪首地方的歌；"" 是本年纪的
 var _heard := {}           ## 地方的歌 → 上回起头是 _clock 的第几秒
 var _plays := {}           ## 歌 / 年纪 → 放过几段（轮着放用）
@@ -231,9 +236,20 @@ func set_stage(s: String) -> void:
 		_stop_piece()
 
 
-## 到了一个有自己的歌的地方（id 是歌单里的那首，"" 是没有）：正放着的收掉，隔两秒换。走开了一样换回本年纪的。
-## keep：它顶掉了现场的音乐，人在就一直放它
+## 到了一个有自己的歌的地方（id 是歌单里的那首，"" 是没有）。正放着别的就先等等：一天里几个地方来回跑，
+## 一到就换的话，一半的歌放不到二十秒就断（12-24 四局量的）。keep：它顶掉了现场的音乐，马上换，人在就一直放它
 func set_place(id: String, keep := false) -> void:
+	if id == _place_want:
+		return
+	_place_want = id
+	_place_want_keep = keep
+	_place_wait = 0.0 if keep or _place_keep or _state != PLAY else (PLACE_IN if id != "" else PLACE_OUT)
+	if _place_wait <= 0.0:
+		_go_place(id, keep)
+
+
+## 换歌：正放着的收掉，隔两秒起。走开了一样换回本年纪的
+func _go_place(id: String, keep: bool) -> void:
 	if id == _place:
 		return
 	_place = id
@@ -636,6 +652,10 @@ func _apply_fx() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_step_fx(delta)
+	if _place_want != _place:
+		_place_wait -= delta
+		if _place_wait <= 0.0 or _state != PLAY:
+			_go_place(_place_want, _place_want_keep)
 	if _hold > 0.0:
 		_hold -= delta
 

@@ -130,6 +130,8 @@ func _process(delta: float) -> void:
 	var b := big()
 	if b == ["page:roll", "knock"]:
 		b = []  # 产房本来就开在投胎页前头
+	if b == ["page:keeps", "keep"]:
+		b = []  # 最后一章的相片就是在相片墙前头挑的
 	for i in b.size():
 		for j in range(i + 1, b.size()):
 			on["%s+%s" % [b[i], b[j]]] = "big"

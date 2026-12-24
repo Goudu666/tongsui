@@ -576,7 +576,8 @@ func _do_knock() -> void:
 	var step := str(m.knocks.stage.step)
 	if step == "code":
 		_once("knock_done", m.knocks._leave_stage)
-	elif (step == "open" and bot == "qing") or (step == "learn" and m.knocks._queue.is_empty()):
+	# 机器太慢，三下拉得太长，服务器没认：过一会儿再敲，跟真人一样
+	elif (step == "open" and bot == "qing") or (step == "learn" and m.knocks._queue.is_empty()) or (step == "mine" and _now() - _knock_at > 25.0) or not m.knocks._mine.is_empty():
 		if _now() - _knock_at > (0.28 if m.knocks._mine.size() == 1 else 0.6):
 			_knock_at = _now()
 			m.knocks._strike()

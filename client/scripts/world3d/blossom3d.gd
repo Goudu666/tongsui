@@ -176,7 +176,7 @@ func _tree_kit(salt: int, full: float) -> Dictionary:
 	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for p: Array in puffs:
 		var rr: float = p[1] * _rng.randf_range(0.92, 1.12)
-		_crown(crown, p[0], Vector3(rr * 1.12, rr * 0.78, rr), int(24 * full), 0.60)
+		_crown(crown, p[0], Vector3(rr * 1.12, rr * 0.78, rr), int(24 * full), 0.60, null, full < 0.8)
 	# 冬天的梅：一朵一片，顺着小枝子长
 	var plum := SurfaceTool.new()
 	plum.begin(Mesh.PRIMITIVE_TRIANGLES)

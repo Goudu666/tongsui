@@ -54,6 +54,9 @@
       tags: [solitude]
       effects: { self: { mood: 2 } }
   resonance:
+    follow:
+      text: 都跑回家去问。两家大人在楼道里商量了半天，商量到九点，车不等人了。
+      bond: { sync: 2, close: 1 }
     invite:
       text: 两个人同时敲开对方的门，话都没说完。两家定的是同一片海，同一个招待所。
       memory: 同一个招待所
@@ -110,6 +113,9 @@
       tags: [patient]
       effects: { self: { mood: 2 } }
   resonance:
+    follow:
+      text: 两边都去问了。大人说「等会儿」，两个人就坐在楼梯上等。喇叭响了三声，车走了。
+      bond: { sync: 2, close: 1 }
     invite:
       text: 两家的车前后脚到了楼下。司机说，你们俩坐一辆，大人坐另一辆。
       memory: 坐一辆车
@@ -289,6 +295,9 @@
       tags: [solitude]
       effects: { self: { mood: 1 } }
   resonance:
+    follow:
+      text: 都跑回家去问。回来一看，三轮车走了，地上掉着一根捆筐的绳，两个人拿它跳了一上午。
+      bond: { sync: 2, close: 1 }
     invite:
       text: 两家的三轮车一前一后出了胡同。到了早市，两个摊挨着，两个孩子背对背坐。
       memory: 背对背
@@ -345,6 +354,9 @@
       tags: [responsible]
       effects: { self: { body: 1, energy: -4 } }
   resonance:
+    follow:
+      text: 两家大人都说先写作业。两个人趴在窗台上，看着三轮车拐出了街口。
+      bond: { sync: 2, close: 1 }
     invite:
       text: 两个摊隔着一条过道。两个人吆喝的是同一句，一个高一个低，谁也没改。
       memory: 同一句吆喝
@@ -530,6 +542,9 @@
       tags: [solitude]
       effects: { self: { energy: 3 } }
   resonance:
+    copy:
+      text: 作业摊在楼梯上，一人讲一道。讲到第三道，有个人的头靠在栏杆上，睡着了。
+      bond: { sync: 2, close: 1 }
     tell:
       text: 两个人说着说着停住了：说的是同一家医院，同一层楼，开水房的同一个龙头。
       memory: 同一个龙头

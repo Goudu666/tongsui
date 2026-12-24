@@ -53,6 +53,9 @@
       tags: [solitude]
       effects: { self: { mood: -5 }, flags: [chen_rust] }
   resonance:
+    sell:
+      text: 老太太点了点头，推着车走了。走到街口，又推回来了：「先搁你们这儿吧。」
+      bond: { sync: 2, close: 1 }
     strip:
       text: 修到车铺关门，链条终于转了一整圈。老太太按了按车铃，叮——她别过脸去。
       memory: 叮的一声

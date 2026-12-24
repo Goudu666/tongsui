@@ -34,6 +34,9 @@
       tags: [solitude]
       effects: { self: { mood: -3 } }
   resonance:
+    leave:
+      text: 谁也没碰。走出去几步，又一块儿回来，把滑到边上的那串往里推了推。
+      bond: { sync: 2, close: 1 }
     roof:
       text: 小铁门吱呀一声开了。楼顶只有你们俩和一院子床单，风把床单鼓得像船帆。钥匙后来原样搁回了暖气片。
       memory: 「顶」字钥匙
@@ -117,6 +120,9 @@
       tags: [patient]
       effects: { self: { mind: 1 } }
   resonance:
+    wait:
+      text: 爷爷想了半天：「那就叫老三十八。」两个人互相看看，背着他，叫的都是小灰。
+      bond: { sync: 2, close: 1 }
     hui:
       text: 你们同时喊出了「小灰」。爷爷乐了：「得，俩人起的名儿，那就是俩人的鸽子。」
       memory: 小灰
@@ -203,6 +209,9 @@
       tags: [responsible]
       effects: { self: { energy: 10 } }
   resonance:
+    nope:
+      text: 车开走了。两个人趴在窗台上数，过铁桥的车，哪一辆顶上亮着「空车」。
+      bond: { sync: 2, close: 1 }
     back:
       text: 后座的海绵垫漏了个洞，你们一人一边抠着。车过铁桥，对岸的灯一盏盏往后跑，你们歪着头睡着了。
       memory: 后座的海河
@@ -284,6 +293,9 @@
       tags: [patient]
       effects: { self: { mood: -3 } }
   resonance:
+    wait:
+      text: 等到大人回来，冰棍软得捏不住了。两个人一人一根，拿勺接着吃的。
+      bond: { sync: 2, close: 1 }
     take:
       text: 冰棍化得比你们吃得快，顺着手腕往下淌。大人回来了，看看两张花猫脸，往账本上画了个圈。
       memory: 两张花猫脸
@@ -487,6 +499,9 @@
       tags: [patient]
       effects: { self: { mood: 5 }, bond: { close: 1 } }
   resonance:
+    again:
+      text: 换到第九根，卖冰棍的把小棉被一盖：「今天收摊了。」两个人的舌头都木了。
+      bond: { sync: 2, close: 1 }
     give:
       text: 中奖的棍儿换到另一只手里，再吃出来的，就都是空白了。两个人看着那根空棍，笑得直不起腰。
       memory: 空白的冰棍棒
@@ -595,6 +610,9 @@
       tags: [responsible]
       effects: { self: { mind: 1 } }
   resonance:
+    ask:
+      text: 爷爷剪开线头，吹了口气。鸽子没跟他走，又落回了那个肩膀上。爷爷说，它认人。
+      bond: { sync: 2, close: 1 }
     keep:
       text: 你们拿鞋盒给它搭了窝，商量了一晚上名字，最后叫「小灰」，因为它就是灰的。
       memory: 小灰
@@ -719,6 +737,9 @@
       tags: [responsible]
       effects: { self: { mood: -3 } }
   resonance:
+    bell:
+      text: 一根一根递过去，爷爷一根一根穿。天黑了，轮子立起来转了一圈，没碰着闸皮。
+      bond: { sync: 2 }
     fix:
       text: 一个穿一个紧，爷爷在边上数。数到第三十六根，他说：齐了。扳子往你们手里一搁，没要回去。
       memory: 爷爷的扳子
@@ -802,6 +823,9 @@
       tags: [responsible]
       effects: { self: { mind: 1, energy: -5 } }
   resonance:
+    home:
+      text: 两个人往家走，走几步就回头。第二天一早都在楼下了，手里都拿着线轴。
+      bond: { sync: 2, close: 1 }
     help:
       text: 追到下游的闸口，风筝落在水上，漂远了。犟的那个蹲在岸边说：明年再扎一个。
       memory: 漂远的风筝

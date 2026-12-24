@@ -4,6 +4,8 @@
 #   say: 一句话            配 flags / notFlags（两个人标记的并集）、either（有一个人选了这几样之一）、mine（我选了）、same（选得一样 / 不一样）
 #   me / ta: { 选项: 话 }  看我 / TA 选了什么。值可以是一串，一句一屏
 #   pair: { 我的/TA的: 话 }
+#   both: true / false     两个人一块儿过的 / 只有自己在过（孩子的关口）
+#   near: true             两个人都在河畔里住着，出门碰得上
 #   if: "{ta.xx}"          翻得出这一样才说（这一句里自己用不着它）
 #   any: [ … ]             从上往下，头一条说得出来的
 #   voice: me / ta         这是谁写的（信、纸条），用那个人的颜色
@@ -178,6 +180,53 @@ recall:
   unsent:
     from: [ s4_letter_abroad, s4_letter_away, s4_letter_army, s4_letter_gone ]
     as: { unsent: 有 }
+
+  # ---------- 关口上的话：自己当年怎么过的，孩子过的时候又说起来 ----------
+  # 头一回自己上学那天怎么走的（s2_road）：孩子头一天上学，也是这么走的
+  gate:
+    from: [ s2_road, s2_road_car_key, s2_road_apart, s2_road_apart_gap ]
+    as:
+      hand: 过路口的时候，孩子自己把手伸了过来。
+      walk: 走到修车铺，孩子说：「剩下的我自己走。」
+      race: 孩子跑在前头，一巴掌拍上了铁栏杆。
+      dawdle: 路过修车铺，孩子蹲在门口不走了。
+      car: 车还没停稳，孩子问：「能不能走着去？」
+      key: 孩子把钥匙塞进领口，隔着衣裳按了一下。
+  # 中考那年，一个得六点过桥，一个不用：「那我六点也醒。」（m_senior）
+  six_far:
+    from: &senior [ m_senior ]
+    as: { far: 有, far_aid: 有, paid: 有, nest: 有, nod: 有, note: 有 }
+  six_near:
+    from: *senior
+    as: { near: 有, vocational: 有, zhongzhuan: 有 }
+  # 高考那张志愿表（m_gaokao）：孩子问「你们那年填的哪儿」，照实答
+  form:
+    from: &gaokao [ m_gaokao ]
+    as:
+      away: 「一天一夜那么远。」
+      abroad: 「没填。家里都办好了。」
+      local: 「就填了一个，本市。」
+      army: 「没填。量了双鞋就走了。」
+      retake: 「头一年是空的。」
+      retake_nest: 「头一年是空的。」
+      work: 「垫桌子腿了。」
+      _: 「我没填过这个。」
+  leg:
+    from: *gaokao
+    as: { work: 有 }
+  far_said:
+    from: *gaokao
+    as: { away: 有 }
+  # 头一回自己下楼买早点（s1_breakfast）：退休第二天，又在早点铺门口
+  bf:
+    from: [ s1_breakfast, s1_breakfast_apart ]
+    as:
+      line: "{me}规规矩矩排在队尾，跟头一回来的时候一样。"
+      egg: "{me}带了个鸡蛋，举过头顶。摊煎饼的没看懂。"
+      squeeze: "{me}往前挤了两步，挤不动，笑着退了回来。"
+      extra: "{me}多买了一套，说是给三楼的。"
+      s1_breakfast_apart.extra: "{me}多买了一套，递过来。一人两套，烫得直倒手。"
+      half: "{me}把一套掰成两半，大的那半递了过来。"
 
 scenes:
   # ---------- 相遇 ----------
@@ -1015,3 +1064,120 @@ scenes:
     after:
       - me: { turn: 你回过头。, word: 「那年……」你说。, on: 你把帽子往下拉了拉。 }
       - ta: { turn: "{ta}也站着，回过了头。", word: "「那年……」{ta}说。", on: "{ta}没有回头。" }
+
+  # ---------- 关口：年轻时候在表上写了什么，孩子写的时候又说起来 ----------
+  # 中考：六点。十五岁说的那句，孩子中考那年又说一回，退休第二天早上还醒着
+  m_senior:
+    before:
+      - { both: true, say: 两张表，两只手都捂着。 }
+      - { both: true, say: 「一二三，挪开。」 }
+    after:
+      - { mine: [ far, far_aid, paid, nest, nod, note ], either: [ near, vocational, zhongzhuan ], say: 你说：「七点打铃，六点就得过桥。」 }
+      - { mine: [ far, far_aid, paid, nest, nod, note ], either: [ near, vocational, zhongzhuan ], say: "{ta}说：「那我六点也醒。」" }
+      - { mine: [ near, vocational, zhongzhuan ], either: [ far, far_aid, paid, nest, nod, note ], say: "{ta}说：「七点打铃，六点就得过桥。」" }
+      - { mine: [ near, vocational, zhongzhuan ], either: [ far, far_aid, paid, nest, nod, note ], say: 你说：「那我六点也醒。」 }
+  m_gaokao:
+    before:
+      - { both: true, say: 交表那天碰见了，两个人都把表往身后藏。 }
+      - { both: true, say: 「你先说。」 }
+      - { both: true, say: 「你先说。」 }
+    after:
+      - both: true
+        me:
+          away: 你说：「一天一夜。坐着坐着就到了。」
+          abroad: 你说：「家里都办好了。」没说去几年。
+          local: 你说：「就填了一个，本市。」
+          army: 你说：「体检过了，鞋都量完了。」
+          retake: 你说：「空着呢。明年再填。」
+          retake_nest: 你说：「空着呢。明年再填。」
+          work: 你说：「垫桌子腿了。正好不晃。」
+      - { same: true, say: "{ta}说：「我也是。」" }
+      - same: false
+        ta:
+          away: "{ta}说：「一天一夜。坐着坐着就到了。」"
+          abroad: "{ta}说：「家里都办好了。」没说去几年。"
+          local: "{ta}说：「就填了一个，本市。」"
+          army: "{ta}说：「体检过了，鞋都量完了。」"
+          retake: "{ta}说：「空着呢。明年再填。」"
+          retake_nest: "{ta}说：「空着呢。明年再填。」"
+          work: "{ta}说：「垫桌子腿了。正好不晃。」"
+      - { mine: [ local, retake, retake_nest, work ], either: [ away, abroad, army ], say: 你问：「那边有煎饼果子吗？」 }
+      - { mine: [ away, abroad, army ], either: [ local, retake, retake_nest, work ], say: "{ta}问：「那边有煎饼果子吗？」" }
+
+  # 孩子的四道。两口子一块儿过的（both + p_married）和自己过的，话不一样
+  mk_school:
+    before:
+      - any:
+          - { both: true, flags: [ p_married ], say: 念到名字，三个人一块儿应的。 }
+          - 念到名字，你和孩子一块儿应的。
+    after:
+      - { if: "{me.gate}", say: 开学头一天。 }
+      - "{me.gate}"
+  mk_junior:
+    after:
+      - both: false
+        me:
+          key: 孩子把榜上那行字抄在了手心里。
+          near: 孩子松了口气，问中午吃什么。
+      - { same: false, flags: [ p_married ], say: 熄了灯，隔了半天，两个人一块儿开口：「听孩子的吧。」 }
+  mk_senior:
+    before:
+      - 书包没扣严，掉出来一张表。志愿那一栏是空的。
+    after:
+      - any:
+          - { same: true, mine: [ key ], say: &six_kid 孩子说：「七点打铃，六点就得出门。」 }
+          - both: false
+            me:
+              key: *six_kid
+              high: 孩子扒着窗户数站牌：「三站，站着就到了。」
+              trade: 孩子回来，手上一道黑油，洗了两遍没洗掉。
+      - { same: true, mine: [ key ], flags: [ p_married ], if: "{me.six_near}{ta.six_far}", say: 你说：「那我六点也醒。」这话你十五岁那年说过。 }
+      - { same: true, mine: [ key ], flags: [ p_married ], if: "{me.six_far}{ta.six_near}", say: "{ta}说：「那我六点也醒。」这话{ta}十五岁那年说过。" }
+      - { same: false, flags: [ p_married ], say: 第二天，饭桌上多了张纸条，孩子写的：「我想好了。」 }
+  mk_gaokao:
+    before:
+      - any:
+          - { both: true, flags: [ p_married ], say: 孩子问：「你们那年填的哪儿？」 }
+          - 孩子问：「你那年填的哪儿？」
+      - "你说：{me.form}"
+      - { both: true, flags: [ p_married ], say: "{ta}说：{ta.form}" }
+      - any:
+          - { if: "{me.leg}", say: &leg 孩子弯腰往桌子底下看了一眼。桌子早换过两张了。 }
+          - { both: true, flags: [ p_married ], if: "{ta.leg}", say: *leg }
+    after:
+      - any:
+          - same: true
+            me: &kid_says
+              top: 孩子念完那个校名，看着你，等你开口。
+              away: 孩子说：「坐着坐着就到了。」
+              uni: 孩子说：「礼拜天回来吃饭。」
+              work: 孩子说：「我想好了。」一口气说了三遍。
+          - { both: false, me: *kid_says }
+      - any:
+          - { both: false, mine: [ away ], if: "{me.far_said}", say: &far_me 那年这话是你说的。 }
+          - { same: true, mine: [ away ], if: "{me.far_said}", say: *far_me }
+          - { same: true, mine: [ away ], if: "{ta.far_said}", say: "那年这话是{ta}说的。" }
+      - { same: false, flags: [ p_married ], say: 你俩退到厨房，水倒了三杯，谁也没往外看。 }
+
+  # 退休第二天早上：六点，早点铺门口
+  m_retire:
+    after:
+      - any:
+          - { near: true, flags: [ p_estranged ], notFlags: [ p_reunited ], say: "第二天早上六点，早点铺排着队。{ta}也在，隔着三个人。" }
+          - { near: true, flags: [ p_reunited ], say: 第二天早上六点，早点铺门口，两个人都在。 }
+          - { near: true, flags: [ p_married ], say: 第二天早上六点，两个人都醒了，下楼买早点。 }
+          - { near: true, say: 第二天早上六点，早点铺门口，两个人都在。 }
+      - any:
+          - { near: true, flags: [ p_reunited ], say: &why 「不是不用起了吗？」 }
+          - { near: true, notFlags: [ p_estranged ], say: *why }
+      - any:
+          - { near: true, flags: [ p_reunited ], say: 谁也没提当中那些年。 }
+          - { near: true, notFlags: [ p_estranged ], if: "{me.six_near}{ta.six_far}", say: 你说：「六点就醒。上学那会儿落下的。」 }
+          - { near: true, notFlags: [ p_estranged ], if: "{me.six_far}{ta.six_near}", say: "{ta}说：「六点就醒。上学那会儿落下的。」" }
+          - { near: true, notFlags: [ p_estranged ], say: 「醒了。」 }
+      - any:
+          - { near: true, flags: [ p_reunited ], say: "{ta.bf}" }
+          - { near: true, notFlags: [ p_estranged ], say: "{ta.bf}" }
+      - any:
+          - { near: true, flags: [ p_reunited ], say: &nohurry 今天谁也不赶点。站着吃，吃了半个钟头。 }
+          - { near: true, notFlags: [ p_estranged ], say: *nohurry }

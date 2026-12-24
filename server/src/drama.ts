@@ -18,8 +18,12 @@ interface DramaItem {
   ta?: { [option: string]: string | string[] };
   /** 「我的/TA 的」 */
   pair?: { [picks: string]: string };
-  /** 选得一样 / 不一样才说 */
+  /** 选得一样 / 不一样才说。同一条路上的（joins：托关系上重点、交钱上重点）算一样，和结果卡一个口径 */
   same?: boolean;
+  /** 这件事是两个人一块儿过的 / 只有自己在过（孩子的关口，没成一家的各过各的；老伴儿走了的也是一个人） */
+  both?: boolean;
+  /** 两个人都在河畔里住着（一个在外地就碰不上面） */
+  near?: boolean;
   /** 两个人里有一个选了这几样之一才说；mine 是只看我 */
   either?: string[];
   mine?: string[];
@@ -95,8 +99,11 @@ function dramaFill(s: LifeState, c: Content, text: string, role: Role, depth: nu
   return lost ? null : out;
 }
 
+/** 两个人各选了什么。both：是不是两个人一块儿过的；same：走的是不是同一条路（两个人都选了才有） */
+type DramaPicks = { [R in Role]?: string | null } & { both?: boolean; same?: boolean };
+
 /** 一条内容拼成几句（多半是一句，说不出来就是空的） */
-function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
+function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: DramaPicks): DramaLine[] {
   var mine = picks[role] || "", theirs = picks[lifeOther(role)] || "";
   if (it.flags || it.notFlags) {
     var both = s.persons!.qing.flags.concat(s.persons!.mei.flags);
@@ -104,7 +111,9 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
   }
   var myFlags = s.persons![role].flags, taFlags = s.persons![lifeOther(role)].flags;
   if (!lifeHasAll(myFlags, it.meHas) || !lifeHasAll(taFlags, it.taHas) || !lifeHasNone(myFlags, it.meNot) || !lifeHasNone(taFlags, it.taNot)) return [];
-  if (it.same !== undefined && (!mine || !theirs || (mine === theirs) !== it.same)) return [];
+  if (it.both !== undefined && !!picks.both !== it.both) return [];
+  if (it.near !== undefined && ROLES.every(function (r) { return s.persons![r].alive && !outsideFar(s, c, r); }) !== it.near) return [];
+  if (it.same !== undefined && picks.same !== it.same) return [];
   if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
   if (it.mine && it.mine.indexOf(mine) < 0) return [];
   if (it.if && dramaFill(s, c, it.if, role, 0) === null) return [];
@@ -133,7 +142,7 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
   return out;
 }
 
-function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
+function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, role: Role, picks: DramaPicks): DramaLine[] {
   var out: DramaLine[] = [];
   // 纸上写的什么，不算名字
   var bare = function (l: DramaLine): string { return l.t.split(s.persons!.qing.name).join("").split(s.persons!.mei.name).join(""); };
@@ -155,7 +164,7 @@ function dramaBefore(s: LifeState, c: Content, pe: PendingEvent): DramaView | nu
   if (!sc || !sc.before || !s.persons) return null;
   var out: DramaView = {}, any = false;
   for (var i = 0; i < pe.roles.length; i++) {
-    var lines = dramaLines(s, c, sc.before, pe.roles[i], {});
+    var lines = dramaLines(s, c, sc.before, pe.roles[i], { both: pe.roles.length > 1 });
     if (lines.length) { out[pe.roles[i]] = lines; any = true; }
   }
   return any ? out : null;
@@ -165,6 +174,10 @@ function dramaBefore(s: LifeState, c: Content, pe: PendingEvent): DramaView | nu
 function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
   if (!s.persons) return null;
   var out: DramaView = {}, any = false;
+  var picks: DramaPicks = { qing: e.choices.qing, mei: e.choices.mei };
+  picks.both = !!e.events.qing && e.events.qing === e.events.mei && !!picks.qing && !!picks.mei;
+  var ev = picks.both && dramaOf(c, e.events.qing) ? lifeFindEvent(c, e.events.qing!) : null;
+  if (ev && picks.qing && picks.mei) picks.same = lifeRoad(ev, picks.qing) === lifeRoad(ev, picks.mei);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], o = lifeOther(r);
     var lines: DramaLine[] = [];
@@ -172,9 +185,9 @@ function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
     else if (e.kind === "mirror" || e.kind === "solo" || e.kind === "milestone") {
       var sc = dramaOf(c, e.events[r] || e.events[o]);
       if (!sc) continue;
-      if (e.events[r]) lines = dramaLines(s, c, sc.after, r, e.choices);
-      else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, e.choices);
-      else if (s.persons[r].alive && sc.other) lines = dramaLines(s, c, [{ ta: sc.other }], r, e.choices);
+      if (e.events[r]) lines = dramaLines(s, c, sc.after, r, picks);
+      else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, picks);
+      else if (s.persons[r].alive && sc.other) lines = dramaLines(s, c, [{ ta: sc.other }], r, picks);
     }
     if (lines.length) { out[r] = lines; any = true; }
   }

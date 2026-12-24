@@ -761,7 +761,7 @@ func _show_after(e: Dictionary) -> void:
 	m._stand([[m.my_role, Tone.after(AfterCard.mine(e, m.my_role), str(e.get("text", "")))]])
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
-	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]), m.natures.of_choice(ev, e.choices[m.my_role]))
+	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]), m.natures.of_choice(ev, e.choices[m.my_role]), str(m.names.get(m.my_role, "")))
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
 	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

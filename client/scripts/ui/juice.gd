@@ -23,6 +23,7 @@ const Money := preload("res://scripts/ui/money.gd")
 const Report := preload("res://scripts/ui/stage_report.gd")
 const Habit := preload("res://scripts/ui/habit_card.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
+const Aside := preload("res://scripts/duet/aside_ui.gd")
 const KEYS := ["body", "mind", "charm"]
 const STAGE_OF_AGE := [[3, "childhood"], [12, "teen"], [18, "young"], [30, "middle"], [60, "old"]]
 ## 五声音阶（D 宫）：连着长的几下一个比一个高
@@ -368,7 +369,8 @@ func _pop_circle(role: String, tags: Array, delay: float) -> void:
 		tag._measure()
 		var start: Vector2 = at + Vector2(0, -y)
 		y += tag.size.y + 18.0
-		start.x = clampf(start.x, tag.size.x / 2.0 + 24.0, vw.x - tag.size.x / 2.0 - 24.0)
+		# 大印靠左盖：右边那一条随时会滑出「TA 碰上事了」，盖在上头两样都看不清
+		start.x = clampf(start.x, tag.size.x / 2.0 + 24.0, vw.x - tag.size.x / 2.0 - ((Aside.WIDTH + 60.0) if tie else 24.0))
 		start.y = clampf(start.y, 420.0, vw.y - 200.0)
 		var t0 := delay + i * 0.22
 		tag.play(start, null, t0, func(): pass)

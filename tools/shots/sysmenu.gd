@@ -96,5 +96,11 @@ func _run() -> void:
 		sliders[2]._set_from(t.end.x + 20.0, true)
 	await _close()
 	await _snap("m06_closed")
+	main.sysmenu._sky_tag.pressed.emit()   # 拼一片天：TA 不在，摆的是一台上看两半的
+	await _wait(0.6)
+	while main.skies.stage.sky.mei._set_todo != null or main.skies.stage.sky.qing._set_todo != null:
+		await process_frame
+	await _wait(1.0)
+	await _snap("m07_side_preview")
 	print("done")
 	quit()

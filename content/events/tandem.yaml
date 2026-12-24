@@ -27,7 +27,7 @@
     call: 起
     self: { body: 1 }
     together:
-      text: "{a}前头，{b}后头，三层楼一步没乱。白菜码在楼道里，筐绳在两个人手心各勒了一道印。"
+      text: "{a}前头，{b}后头，三层楼一步没乱。放下一数，少了一棵。楼梯上掉了一路菜叶，又下去找。"
       memory: 手心的印
       bond: { sync: 3, close: 1 }
     again:
@@ -80,7 +80,7 @@
     call: 起
     self: { body: 1 }
     together:
-      text: "{a}左边，{b}右边，从第一排抬到最后一排，桌斗里的书一本没掉。班主任看了一眼，没说话。"
+      text: "{a}左边，{b}右边，抬到最后一排，书一本没掉。刚坐好，班主任搬了把椅子，坐到了后头。"
       memory: 最后一排
       bond: { sync: 3, close: 1 }
     apart:

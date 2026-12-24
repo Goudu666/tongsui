@@ -114651,7 +114651,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "6b8b6ecb3546",
+ "version": "0a5a90ea55e8",
  "drama": {
   "recall": {
    "letter": {
@@ -115994,6 +115994,33 @@ var CONTENT: Content = {
       "say": "走到外屋，才想起来。"
      },
      {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你回了三下。"
+     },
+     {
+      "meNot": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你想着，明天再回。"
+     },
+     {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taNot": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，你敲了三下。那边没应。"
+     },
+     {
       "say": "{ta.eve}"
      },
      {
@@ -116066,6 +116093,33 @@ var CONTENT: Content = {
       "say": "门开了。不是{ta}。"
      },
      {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你回了三下。"
+     },
+     {
+      "meNot": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你想着，明天再回。"
+     },
+     {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taNot": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，你敲了三下。那边没应。"
+     },
+     {
       "say": "{ta.eve}"
      }
     ],
@@ -116111,6 +116165,33 @@ var CONTENT: Content = {
      },
      {
       "say": "你走过去了，又走回来。上头是{ta}的名字。"
+     },
+     {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你回了三下。"
+     },
+     {
+      "meNot": [
+       "rx_kn_last"
+      ],
+      "taHas": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，{ta}敲了三下。你想着，明天再回。"
+     },
+     {
+      "meHas": [
+       "rx_kn_last"
+      ],
+      "taNot": [
+       "rx_kn_last"
+      ],
+      "say": "昨天夜里，你敲了三下。那边没应。"
      },
      {
       "say": "{ta.eve}"

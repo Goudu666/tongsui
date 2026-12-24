@@ -160,6 +160,18 @@ function live(seed, met, content = C, hook = () => {}) {
     if (!lines) quiet.push(id);
   }
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
+  // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
+  for (const [mine, theirs, line] of [[true, true, "你回了三下。"], [false, true, "你想着，明天再回。"], [true, false, "那边没应。"], [false, false, ""]]) {
+    const s = lifeAt(80);
+    s.persons.mei.alive = false;
+    if (mine) s.persons.qing.flags.push("rx_kn_last");
+    if (theirs) s.persons.mei.flags.push("rx_kn_last");
+    for (const id of ["ls_morning_wed", "ls_morning", "ls_morning_shut"]) {
+      const said = G("dramaBefore")(s, C, { eventId: id, kind: "solo", roles: ["qing"], choices: {}, shadow: [] }).qing.map((l) => l.t).filter((t) => t.startsWith("昨天夜里"));
+      assert.equal(said.length, line ? 1 : 0, `${id}：${said.join(" / ")}`);
+      if (line) assert.ok(said[0].endsWith(line), said[0]);
+    }
+  }
   // recall 里的每一句也都有人说得出来（_ 是没经过那件事的兜底，另说）
   const all = [...said].join("\n");
   const never = Object.entries(D.recall).flatMap(([name, rc]) => Object.entries(rc.as).filter(([k, t]) => k !== "_" && t.length > 2 && !all.includes(t.split(/\{[^}]*\}/).sort((a, b) => b.length - a.length)[0])).map(([k]) => `${name}.${k}`));

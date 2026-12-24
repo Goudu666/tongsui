@@ -419,6 +419,9 @@ scenes:
       - 早上六点，你醒了。
       - 你轻手轻脚下了床，怕把人吵醒。
       - 走到外屋，才想起来。
+      - &kn_both { meHas: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你回了三下。" }
+      - &kn_ta { meNot: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你想着，明天再回。" }
+      - &kn_me { meHas: [ rx_kn_last ], taNot: [ rx_kn_last ], say: 昨天夜里，你敲了三下。那边没应。 }
       - "{ta.eve}"
       - "{ta.plate}"
     after:
@@ -443,6 +446,9 @@ scenes:
       - { say: 早上，有人敲门。三下。, cue: knock }
       - 「来了，来了。」你把鞋都穿反了。
       - 门开了。不是{ta}。
+      - *kn_both
+      - *kn_ta
+      - *kn_me
       - "{ta.eve}"
     after: &parcel
       - me:
@@ -464,6 +470,9 @@ scenes:
     before:
       - 楼下贴了一张白纸。
       - 你走过去了，又走回来。上头是{ta}的名字。
+      - *kn_both
+      - *kn_ta
+      - *kn_me
       - "{ta.eve}"
     after: *parcel
     watch: *parcel_watch

@@ -36,7 +36,7 @@ const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70,
 const HEAD_BIG := {"teen": 1.06, "young": 1.10, "middle": 1.12, "old": 1.12}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
-const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin", "tweed", "satin", "sashiko", "twill", "peony", "pieced", "fur"]  ## 料子，次序和 figure.gdshader 的 weave 对上
+const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin", "tweed", "satin", "sashiko", "twill", "peony", "pieced", "fur", "brocade"]  ## 料子，次序和 figure.gdshader 的 weave 对上
 const SLOTS := ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
 const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
 

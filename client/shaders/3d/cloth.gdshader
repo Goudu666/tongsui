@@ -6,7 +6,7 @@ render_mode cull_disabled, diffuse_lambert;
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
-uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布 11 粗花呢 12 缎子 13 补丁走针 14 洗旧的斜纹布 15 大花布 16 接过一截的裙子 17 毛皮，次序见 figure3d.gd 的 WEAVES
+uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布 11 粗花呢 12 缎子 13 补丁走针 14 洗旧的斜纹布 15 大花布 16 接过一截的裙子 17 毛皮 18 织金缎，次序见 figure3d.gd 的 WEAVES
 
 #include "hem.gdshaderinc"
 #include "backlight.gdshaderinc"
@@ -55,6 +55,22 @@ vec2 plum_field(vec2 m, float soft) {
 	return plum(p, mix(0.0082, 0.0048, small), soft);
 }
 
+// 织金缎上的团花：一圈细边、一圈如意头、当中一朵八瓣的花，隔行错开，空当里点四粒小籽。返回这一点有几成金线
+float medal_field(vec2 m, float soft) {
+	vec2 cell = vec2(0.088, 0.076);
+	vec2 q = m / cell;
+	q.x += 0.5 * mod(floor(q.y), 2.0);
+	vec2 p = (fract(q) - 0.5) * cell;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float ring = 1.0 - smoothstep(0.0009, 0.0009 + soft, abs(r - 0.0275));
+	float head = 1.0 - smoothstep(0.0011, 0.0011 + soft, abs(r - 0.0205 - 0.0032 * abs(sin(a * 4.0))));
+	float petal = 1.0 - smoothstep(-soft, soft, r - 0.0060 - 0.0072 * abs(cos(a * 4.0)));
+	float vein = 1.0 - smoothstep(0.0005, 0.0005 + soft, abs(r * sin(mod(a + 0.3927, 0.7854) - 0.3927)));
+	float seed = 1.0 - smoothstep(0.0016, 0.0016 + soft, length(abs(vec2(abs(p.x) - cell.x * 0.5, p.y)) - 0.0050));
+	return clamp(ring + head + petal * (1.0 - 0.7 * vein * step(0.004, r)) + seed, 0.0, 1.0);
+}
+
 void vertex() {
 	slot = int(COLOR.r * 16.0);
 	sewn = COLOR.g;
@@ -93,7 +109,7 @@ float cloth_height(int kind, vec2 m, float fine) {
 	if (kind == 17) {
 		return noise(m * vec2(800.0, 80.0)) * 1.2;
 	}
-	if (kind == 12) {
+	if (kind == 12 || kind == 18) {
 		return 0.3;
 	}
 	if (kind == 14) { // 洗旧的斜纹布：斜纹浅，起了一点毛
@@ -199,6 +215,17 @@ void fragment() {
 		c = mix(c, mix(pal[1], pal[15], 0.45), 0.85 * big.y);
 		c = mix(c, mix(pal[15], vec3(0.96, 0.80, 0.36), 0.7), core.y * (1.0 - big.x) * (1.0 - leaf.x) * 0.8);
 	}
+	float woven = 0.0;
+	if (kind == 18) { // 织金缎：团花是第 15 格的颜色，金线比缎面亮；裙子下摆织出一道边，跟第 10 格的滚边一个颜色
+		woven = medal_field(UV2, max(px, 0.0003)) * mix(1.0, 0.55, smoothstep(0.0020, 0.0070, px));
+		c = mix(c, pal[15], 0.72 * woven);
+		if (slot == 3) {
+			float edge = drop / lap_len;
+			float band = smoothstep(0.950, 0.953, edge) * (1.0 - smoothstep(0.980, 0.983, edge));
+			c = mix(c, pal[10], band);
+			woven *= 1.0 - band;
+		}
+	}
 	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
 	float worn = kind == 2 ? 0.34 : 0.10;
 	c *= 1.0 + worn * cav;
@@ -221,7 +248,7 @@ void fragment() {
 	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 17 ? 0.55 : kind == 1 || kind == 11 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 6 ? 0.06 + 0.16 * silk : kind == 0 ? 0.05 : 0.0;
-	sleek = kind == 12 ? c * 0.85 + 0.05 : vec3(0.0);
+	sleek = kind == 12 || kind == 18 ? c * (0.85 + 0.35 * woven) + 0.05 : vec3(0.0);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = pow(1.0 - max(0.0, dot(N, VIEW)), 3.0);

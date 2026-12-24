@@ -1,6 +1,6 @@
 extends SceneTree
 ## 家境穿在身上（docs/CHARACTERS_HAIR_CLOTH.md 第 7 节）：什么时候穿富贵、清贫、平常那身；家境和季节拼在一起挑得到衣服，
-## 没做那身的岁数退得回平常的；舞台上两个人各穿各家的，家境变了当场换。
+## 没做那一季的退得回春秋那身；舞台上两个人各穿各家的，家境变了当场换。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Means := preload("res://scripts/world3d/means3d.gd")
@@ -43,7 +43,7 @@ func _initialize() -> void:
 	_need(Means.of({}, 0, 5, {}) == "" and Means.of({"flags": null}, 0, 5, {}) == "", "空的存档不许报错")
 
 	# 挑衣服
-	for id: String in ["mei_young", "qing_young", "mei_childhood", "qing_childhood"]:
+	for id: String in ["mei_young", "qing_young", "mei_childhood", "qing_childhood", "mei_middle", "qing_middle"]:
 		for m: String in ["rich", "poor"]:
 			for s: String in ["spring", "autumn"]:
 				_need(Figure.outfit(id, m + "_" + s) == "%s_%s" % [id, m], "%s %s %s 没挑到" % [id, m, s])
@@ -52,11 +52,11 @@ func _initialize() -> void:
 	for id: String in ["mei_teen", "qing_teen"]:      # 少年只有春秋两季
 		for m: String in ["rich", "poor"]:
 			_need(Figure.outfit(id, m + "_autumn") == "%s_%s" % [id, m], "%s %s 没挑到" % [id, m])
-	for id: String in ["mei_middle", "qing_old"]:
-		for s: String in ["spring", "summer", "autumn", "winter"]:
-			for m: String in ["rich", "poor"]:
-				var one := Figure.outfit(id, m + "_" + s)
-				_need(one == Figure.outfit(id, s) or one.begins_with("%s_%s" % [id, m]), "%s 没有 %s 那身，该穿平常的，挑成了 %s" % [id, m, one])
+	for id: String in ["mei_old", "qing_old"]:        # 老年絮棉花的那身冬天接着穿
+		for m: String in ["rich", "poor"]:
+			for s: String in ["spring", "autumn", "winter"]:
+				_need(Figure.outfit(id, m + "_" + s) == "%s_%s" % [id, m], "%s %s %s 没挑到，挑成了 %s" % [id, m, s, Figure.outfit(id, m + "_" + s)])
+			_need(Figure.outfit(id, m + "_summer") == "%s_%s_summer" % [id, m], "%s %s 夏天没挑到" % [id, m])
 
 	# 舞台：各穿各的，家境变了当场换
 	var st := Stage3D.new()

@@ -199,6 +199,13 @@ LONG = lerp([0, .15, .42, .56, .75, 1], [1, 1.0, 1.03, 1.03, 1.01, 1.0])  # 硬�
 SLIM = dict(W.TROUSERS, shoes="derby", relief=creased, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .006, .009, .013, .015, .016]))
 
 
+def yarn_bow(s):
+    """鬓角上红毛线扎的一个小结。"""
+    at = W.head_at(s, 58, 24, .33)
+    o = unit(at - s.b["skull"][0])
+    return [piece("hairpin_%d" % i, q, True, "stripe", (1, 1)) for i, q in enumerate(W.bow(at + o * .004, unit(np.cross([0, 1.0, 0], o)) + np.array([0, .3, 0]), (0, 1, 0), .034, tails=1.4))]
+
+
 def _sash(out):
     """裙腰只留上半截：下摆大的裙子一过腰就往外张，腰头跟着张成一圈荷叶边。"""
     return [dict(p, X=p["X"][: 2 + len(p["X"]) // 2]) if p["name"] == "waistband" else p for p in out]
@@ -211,7 +218,7 @@ def _fur_collar(out):
 
 # —————————————————————————— 青年 · 富贵
 
-def boy_young_rich(body):
+def boy_young_rich(body, hat=None):
     """小满的富贵一身：驼色双排扣长大衣敞着穿，宽驳头，金扣子，脖子上搭一条青绸长巾，米白高领，压了裤线的黑裤子，金皮带扣，擦得能照人的黑皮鞋。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.76
@@ -221,7 +228,7 @@ def boy_young_rich(body):
         for j, sd in enumerate((.158, -.158)):
             out.append(piece("placket_flap%d" % j, W.patch(c, sd * k, .655 * H, .135 * k, .048 * k, .0050, tilt=.08 * np.sign(sd), round_=.10), False, "trim", (1, 1), relief=W.flap_relief, flip=False))
         out += silk(s, K, k)
-        return out + cuff_buttons(SL, SR, k)
+        return out + cuff_buttons(SL, SR, k) + (hat(s) if hat else [])
     out = W._suit(body, False, SLIM, dict(hem=.02, dip=.030, roll=.056, ease=lerp([0, .3, .6, .95, 1], [.006, .008, .010, .012, .010])),
                    dict(stuff="wool", hem=-.270, open=15.0, lip=True, cap=.20, slack=1.0, gravity=.7, limp=LONG, broad=lerp([0, .62, 1], [1, 1.0, 1.03]), relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .27) + seam(s - W_ * .73) + stitch(np.minimum(s, W_ - s) - .009, r) + stitch(H - r - .014, s), arm=lambda s, r, W_, H: seam(s - W_ * .02) + seam(s - W_ * .30),
                         ease=lerp([0, .10, .25, .42, .53, .68, .85, 1], [.005, .009, .018, .017, .014, .024, .040, .054]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .002, .008, .011, .012, .013])),
@@ -286,7 +293,7 @@ def girl_young_rich(body):
                    None, None, ("inner",), more)
 
 
-def boy_young_rich_summer(body):
+def boy_young_rich_summer(body, hat=None):
     """小满夏天的富贵一身：孔雀青的真丝短袖衬衫，领口敞着，珍珠贝扣子，奶白的亚麻长裤压着裤线，细皮带金扣，乐福鞋，腕上一块金表。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.76
@@ -299,14 +306,14 @@ def boy_young_rich_summer(body):
             out.append(piece("placket_pipe%d" % i, W.ribbon(C, False, [(u, .20), (u, .985)], .0055, .0030, n=60, m=5), False, "paper", (3, 1), flip=False))
         chain = necklace(K, True, .012, .050 * k, .0036)
         out.append(piece("strap_chain", pearls(chain, .0026 * k, 46), True, "metal", (1, 1), flat=True))
-        return out + watch(s)
+        return out + watch(s) + (hat(s) if hat else [])
     return W._suit(body, False, dict(SLIM, shoes="loafer", hem=-.028, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .009, .014, .018, .018, .016])),
                    dict(hem=.010, dip=.060, ease=lerp([0, .3, .6, .95, 1], [.004, .006, .008, .012, .012]), relief=lambda s, r, W_, H: 0 * s * r),
                    dict(stuff="crepe", hem=-.045, open=7.0, lip=True, short=Y.SHORT, cap=.62, relief=Y.shirt_relief(.030), arm=Y.arm_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.005, .008, .020, .027, .032, .038]), sleeve=Y.AIRY),
                    dict(low=.24, neck=54, lapel=False), dict(wide=.03, stand=.022, fall=.050, tip=.084, gorge=.97, notch=.004, soft=True), ("inner",), more)
 
 
-def girl_young_rich_summer(body):
+def girl_young_rich_summer(body, hat=sunhat):
     """阿蘅夏天的富贵一身：象牙白缎子长裙，灯笼袖，腰上一条正红的缎带，三圈珍珠，宽檐草帽系着红带子，白袜子红皮鞋。"""
     def more(s, K, C, SL, SR):
         k = s.H / 1.70
@@ -319,7 +326,7 @@ def girl_young_rich_summer(body):
         out += [piece("strap_pearl%d" % i, pearls(necklace(np.roll(K, 0, axis=1), True, .020 + .004 * i, d * k, .0062), .0040 * k, m), True, "paper", (1, 1), flat=True) for i, (d, m) in enumerate(((.085, 40), (.125, 48)))]
         b = s.skirt[3, 0] * [0, 1, 1] + np.array([0, .010, -.026]) * k
         out += [piece("waistbow_%d" % i, p, True, "accent", (1, 1)) for i, p in enumerate(W.bow(b, (1, 0, 0), (0, 1, .32), .125 * k, tails=2.6))]
-        return out + sunhat(s)
+        return out + hat(s)
     out = W._young(body, True, dict(slot="top", hem=.045, neck=.006, dip=.020, ease=lerp([0, .3, .6, 1], [.004, .007, .007, .005])),
                     dict(ease=lerp([0, .06, .14, .24, .32, .37, 1], [.002, .014, .040, .052, .030, .012, .012]), short=.37),
                     dict(kind="skirt", rise=.140, even=True, flare=.33, pleats=18, deep=.022, long=.70, snug=.011, band_off=.0040, under=1.10, true=True, slot="bottom", band="accent", sock=.26, shoes="mary"), None, more)
@@ -345,7 +352,7 @@ def boy_young_rich_winter(body):
     return _fur_collar(out)
 
 
-def girl_young_rich_winter(body):
+def girl_young_rich_winter(body, hat=beret):
     """阿蘅冬天的富贵一身：雪白的收腰大衣，下摆散开，一圈蓬松的毛领、毛袖口，双排金扣，正红的贝雷帽、裙子、皮靴。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.66
@@ -365,7 +372,7 @@ def girl_young_rich_winter(body):
         f = np.clip(np.minimum(t, 1 - t) / .22, 0, 1)
         p = p + o * (.012 + .012 * f)[:, None] * k + np.array([0, 1.0, 0]) * ((-.012 + .020 * f) * k)[:, None]
         out.append(piece("collar_fur", plush(gaussian_filter1d(p, 2, axis=0, mode="nearest"), .033 * k), True, "extra", (1, 1)))
-        return out + beret(s)
+        return out + hat(s)
     return W._suit(body, True, dict(kind="skirt", stuff="crepe", rise=.105, hem=1.06, flare=.30, pleats=22, deep=.023, keep=.16, shoes="boot"),
                    dict(hem=.06, dip=.020, roll=.050, show=.25, ease=lerp([0, .3, .6, .95, 1], [.005, .006, .007, .010, .008])),
                    dict(stuff="wool", hem=-.175, open=.3, shut=1, meet=True, nip=.50, hold=.60, slack=1.0, gravity=.6, cap=.18, lip=True, limp=LONG, broad=lerp([0, .62, 1], [1, 1.0, 1.08]), relief=W.peacoat_relief(.066, .04), arm=lambda s, r, W_, H: seam(s - W_ * .02) + seam(s - W_ * .30),
@@ -400,7 +407,7 @@ def boy_young_poor(body):
                    dict(low=.13, neck=50, lapel=False), dict(wide=.03, stand=.024, fall=.046, tip=.074, gorge=.97, notch=.004, soft=True), ("inner",), more, dict(knit=bands, neckband=[("accent", .4, .75, 0, 1)], **let_down()))
 
 
-def girl_young_poor(body):
+def girl_young_poor(body, hair=yarn_bow):
     """阿蘅的穷人家一身：拆了旧毛线重织的毛衣，一道一个颜色，碎花套袖，领口翻出洗薄了的白衬衫领；裤子膝盖补着一块花布，裤脚放过一回；黑布鞋，头上一根红毛线扎的结。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.66
@@ -418,10 +425,7 @@ def girl_young_poor(body):
             puff = .0085 * np.clip(np.minimum(t, 1 - t) / .16, 0, 1) ** .6 + .0016 * np.sin(a * 17) * np.exp(-np.minimum(t, 1 - t) / .10)
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(q + N * puff[..., None], .8, axis=0), True, "leather", (2, 3), relief=lambda s_, r_, W_, H_: .0012 * W.bump(np.minimum(r_, H_ - r_) - .010, .0025) + stitch(np.minimum(r_, H_ - r_) - .016, s_)))
         out += [knee(s, "l", .100, .120, "leather", .050, .06), dict(knee(s, "r", .078, .072, "extra", .015, -.05), name="legpatch2_r")]
-        at = W.head_at(s, 58, 24, .33)
-        o = unit(at - s.b["skull"][0])
-        x = unit(np.cross([0, 1.0, 0], o))
-        return out + [piece("hairpin_%d" % i, q, True, "stripe", (1, 1)) for i, q in enumerate(W.bow(at + o * .004, x + np.array([0, .3, 0]), (0, 1, 0), .034, tails=1.4))]
+        return out + hair(s)
     rows = [("trim", .10, .155), ("paper", .155, .185), ("extra", .30, .375), ("trim", .375, .395), ("accent", .50, .565), ("paper", .565, .59), ("extra", .70, .755), ("trim", .755, .80)]
     zone = [(c, a, b, 0, 1) for c, a, b in rows]
     arm = [(c, a, b, 0, 1) for c, a, b in (("trim", .16, .21), ("paper", .21, .235), ("extra", .30, .36), ("accent", .42, .48))]
@@ -452,7 +456,7 @@ def boy_young_poor_summer(body):
                    dict(low=.20, neck=52, lapel=False), dict(wide=.03, stand=.022, fall=.048, tip=.072, gorge=.97, notch=.004, soft=True), ("inner",), more, dict(knit=bands, neckband=[("accent", .4, .75, 0, 1)], **let_down()))
 
 
-def girl_young_poor_summer(body):
+def girl_young_poor_summer(body, hair=yarn_bow):
     """阿蘅夏天的穷人家一身：洗淡了的碎花短袖衫，蓝布裙子长个子接过一截，接的是同一块花布；黑布鞋，红毛线结。"""
     def more(s, K, C, SL, SR):
         k = s.H / 1.70
@@ -466,9 +470,7 @@ def girl_young_poor_summer(body):
         for i, (y, t) in enumerate(zip(np.linspace(.060 * k, waist - .030 * k, 5), ("paper", "paper", "accent", "paper", "paper"))):
             out.append(piece("zip_btn%d" % i, W.stud(q, mid(y), y, .0062 * k, .0040), True, t, (1, 1), flat=True))
         out += [Y.sleeve_hem(S, n, "top", .13, .0032) for n, S in (("l", SL), ("r", SR))]
-        at = W.head_at(s, 58, 24, .33)
-        o = unit(at - s.b["skull"][0])
-        return out + [piece("hairpin_%d" % i, p, True, "stripe", (1, 1)) for i, p in enumerate(W.bow(at + o * .004, unit(np.cross([0, 1.0, 0], o)) + np.array([0, .3, 0]), (0, 1, 0), .034, tails=1.4))]
+        return out + hair(s)
     out = W._young(body, True, dict(slot="top", hem=.045, neck=.006, dip=.022, ease=lerp([0, .3, .6, 1], [.005, .010, .011, .008])),
                     dict(ease=lerp([0, .06, .14, .26, .36, .43, 1], [.002, .007, .018, .025, .026, .026, .026]), short=.42),
                     dict(kind="skirt", rise=.140, even=True, flare=.17, pleats=14, deep=.016, long=.80, snug=.011, band_off=.0040, under=1.10, true=True, slot="bottom", band="metal", sock=.26, shoes="cloth"), None, more)
@@ -498,7 +500,7 @@ def boy_young_poor_winter(body):
     return _fur_collar(out)
 
 
-def girl_young_poor_winter(body):
+def girl_young_poor_winter(body, hair=yarn_bow):
     """阿蘅冬天的穷人家一身：大红大花的棉袄，立领盘扣，姥姥絮的棉花，蓝布套袖，红毛线围巾，厚棉裤膝盖上补着花布，黑棉鞋。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.66
@@ -526,9 +528,7 @@ def girl_young_poor_winter(body):
             N = N * np.sign(((q_ - q_.mean(1, keepdims=True)) * N).sum())
             puff = .0075 * np.clip(np.minimum(t, 1 - t) / .16, 0, 1) ** .6
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(q_ + N * puff[..., None], .8, axis=0), True, "leather", (2, 4), relief=lambda s_, r_, W_, H_: .0012 * W.bump(np.minimum(r_, H_ - r_) - .010, .0025) + stitch(np.minimum(r_, H_ - r_) - .016, s_)))
-        at = W.head_at(s, 58, 24, .33)
-        o = unit(at - s.b["skull"][0])
-        return out + W.scarf(s, C, .007) + [dict(knee(s, "l", .105, .125, "top", .050, .06))] + [piece("hairpin_%d" % i, p, True, "stripe", (1, 1)) for i, p in enumerate(W.bow(at + o * .004, unit(np.cross([0, 1.0, 0], o)) + np.array([0, .3, 0]), (0, 1, 0), .034, tails=1.4))]
+        return out + W.scarf(s, C, .007) + [dict(knee(s, "l", .105, .125, "top", .050, .06))] + hair(s)
     return W._suit(body, True, dict(W.TROUSERS, shoes="cloth", hem=-.020, relief=W.jean_relief, ease=lerp([0, .15, .3, .55, .8, 1], [.006, .014, .021, .027, .029, .027])), dict(hem=.05, dip=.040, show=.20, ease=lerp([0, 1], [.004, .008])),
                    dict(stuff="wool", hem=-.055, open=.3, lip=True, cap=.24, relief=W.quilt_relief, arm=W.quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .012, .025, .030, .037, .044]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .006, .016, .020, .020, .018])),
                    None, None, ("inner",), more)

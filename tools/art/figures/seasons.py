@@ -114,7 +114,7 @@ def boy_middle_summer(body):
                    dict(low=.055, neck=14, lapel=False), dict(wide=.02, stand=.026, fall=.042, tip=.068, gorge=.97, notch=.004, soft=True), ("inner",), more)
 
 
-def boy_old_summer(body):
+def boy_old_summer(body, also=None, paint=None):
     """老年小满的夏天：月白的短袖褂子，两只胸兜，立领换成小翻领，浅灰长裤，布鞋。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.70
@@ -124,10 +124,10 @@ def boy_old_summer(body):
             out.append(piece("placket_pocket%d" % j, W.patch(c, sd * k, .170 * k, .096 * k, .106 * k, .0032, tilt=.04 * np.sign(sd), round_=.10), False, "top", (1, 1), flip=False, relief=W.flap_relief))
             out.append(piece("placket_flap%d" % j, W.patch(c, sd * k, .164 * k, .102 * k, .036 * k, .0070, tilt=.04 * np.sign(sd), point=.010 * k, round_=.06), False, "trim", (1, 1), flip=False, relief=W.flap_relief))
             out.append(piece("zip_flap%d" % j, W.stud(c, sd * k, .195 * k, .0056 * k, .0105), True, "accent", (1, 1), flat=True))
-        return out + [sleeve_hem(S, n) for n, S in (("l", SL), ("r", SR))]
+        return out + [sleeve_hem(S, n) for n, S in (("l", SL), ("r", SR))] + (also(s, C, K, SL, SR) if also else [])
     return W._suit(body, False, dict(W.TROUSERS, shoes="cloth"), dict(hem=.02, dip=.045, show=.22, ease=lerp([0, 1], [.004, .007]), relief=lambda s, r, W_, H: 0 * s * r),
                    dict(stuff="crepe", hem=-.060, open=.3, lip=True, short=SHORT + .02, cap=.62, relief=shirt_relief(.020), arm=arm_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .010, .026, .036, .040, .044]), sleeve=AIRY),
-                   dict(low=.05, neck=13, lapel=False), dict(wide=.02, stand=.024, fall=.040, tip=.058, gorge=.97, notch=.004, soft=True), ("inner",), more)
+                   dict(low=.05, neck=13, lapel=False), dict(wide=.02, stand=.024, fall=.040, tip=.058, gorge=.97, notch=.004, soft=True), ("inner",), more, paint)
 
 
 def girl_middle_summer(body):

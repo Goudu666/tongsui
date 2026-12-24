@@ -43,9 +43,9 @@ const PLAYS := {
 		# 头一眼是那个五十年后还要再来的机位；说到「头发都白了」就凑到跟前，从底下看两张低着的脸
 		"before": [["#0", "willow"], ["#1", "two", "", LOOK_UP], ["*", "tight", "", LOOK_UP]],
 		"after": [["写的什么", "tight", "", LOOK_UP], ["老了你就", "willow"], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
-	# 十二岁，桥头。风大，喊的那一声要连桥一块儿看见
-	"s3_bridge": {"set": {"scene": "across", "x": 2.6, "minute": 1120.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
-		"before": [["*", "wide", "", {"head": 56}, {"me": "good", "ta": "good"}]]},
+	# 十二岁，站在桥当中。风大，喊的那一声要连桥一块儿看见
+	"s3_bridge": {"set": {"scene": "river", "x": 30.6, "minute": 1130.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "two_far", "", {}, {"me": "good", "ta": "good"}]]},
 	"s3_note": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}, "hide_ta": ["碰上"],
 		"after": [["碰上", "two", "", {}, {"ta": "worry"}], ["#0", "close", "me", {}, {"me": "hear"}], ["又怕", ""], ["*", "empty", "me"]]},
 	# 送别：谁说了「别走」，就看着谁等回话。最后车开了，人不动

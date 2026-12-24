@@ -331,6 +331,7 @@ func _dress(place: Dictionary, both: bool) -> void:
 		stage.lens = self
 	if want.has("minute"):
 		_aired = true
+		stage.moment = want.get("light", {})
 		var m := float(want.minute)
 		stage.borrow_air({"minute": m, "night": stage.night_at(m), "weather": "" if want.has("x") else stage.weather})
 	stage.hush = not _play.get("folks", false)
@@ -383,6 +384,7 @@ func _strike() -> void:
 		stage.cast = {}
 		stage.hush = false
 	if _aired:
+		stage.moment = {}
 		stage.borrow_air({})
 	elif stage.set3d != null:
 		stage._apply_time()          # 轮廓光还回去

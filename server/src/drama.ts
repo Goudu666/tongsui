@@ -47,7 +47,8 @@ interface DramaItem {
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
 interface DramaRecall { from: string[]; as: { [pick: string]: string } }
-interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string };
+interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string | string[] };
+  /** TA 不在了，头一个早上：选完照旧等 TA 选，等不来，说这一句（只有客户端用，ui/event_cards.gd） */ wait?: string;
   /** 各自的事（solo）：TA 那边不知道是什么事，只看见这一句（提示条，不演） */ other?: { [option: string]: string } }
 interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
 interface Content { drama?: DramaContent }
@@ -148,7 +149,9 @@ function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, ro
   var bare = function (l: DramaLine): string { return l.t.split(s.persons!.qing.name).join("").split(s.persons!.mei.name).join(""); };
   for (var i = 0; i < (items || []).length; i++) {
     var got = dramaItem(s, c, items![i], role, picks), twin = items![i].twin;
-    if (twin && got.length === 1 && out.some(function (l) { return !!l.v && bare(l) === bare(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
+    // 不是纸上写的、是嘴里说的：比引号里那句
+    var quote = function (l: DramaLine): string { return l.v ? bare(l) : (/「.*」/.exec(l.t) || [""])[0]; };
+    if (twin && got.length === 1 && quote(got[0]) && out.some(function (l) { return !!l.v === !!got[0].v && quote(l) === quote(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
     out = out.concat(got);
   }
   return out;

@@ -20,7 +20,7 @@ function lastPick(s: LifeState, c: Content, kind: "mirror" | "solo", role: Role 
   var flags = role ? s.persons![role].flags : s.persons!.qing.flags.concat(s.persons!.mei.flags);
   for (var i = 0; i < c.events.length; i++) {
     var e = c.events[i];
-    if (!e.fixed || e.kind !== kind) continue;
+    if (!e.fixed || e.kind !== kind || e.stage !== "old") continue; // 年轻时候那几件是 rift.ts 的
     var rq = e.requires || {};
     if (lifeHasAll(flags, rq.flags) && lifeHasNone(flags, rq.notFlags)) return e;
   }
@@ -29,7 +29,7 @@ function lastPick(s: LifeState, c: Content, kind: "mirror" | "solo", role: Role 
 
 function lastSeen(s: LifeState, c: Content, kind: "mirror" | "solo", role: Role): boolean {
   var seen = lifeSeenIds(s, role);
-  return c.events.some(function (e) { return !!e.fixed && e.kind === kind && !!seen[e.id]; });
+  return c.events.some(function (e) { return !!e.fixed && e.stage === "old" && e.kind === kind && !!seen[e.id]; });
 }
 
 /** 对门是不是昨天夜里走的 */

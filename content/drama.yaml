@@ -228,6 +228,53 @@ recall:
       s1_breakfast_apart.extra: "{me}多买了一套，递过来。一人两套，烫得直倒手。"
       half: "{me}把一套掰成两半，大的那半递了过来。"
 
+  # ---------- 年三十夜里翻的旧账（rf_night）：说的是「这个人」做过的事，说话的是另一个人，所以里头的「你」就是这个人 ----------
+  sore_letter:
+    from: [ s4_letter_away, s4_letter_army, s4_letter_abroad, s4_letter_gone ]
+    as: { unsent: 「天天下楼看信箱。你一封也没有。」, card: 「就一张贺卡，印好的字，签个名。」 }
+  sore_leave:
+    from: [ s4_leave, s4_leave_apart, s4_leave_far, s4_leave_army, s4_leave_gone ]
+    as: { wave: 「走的那天，你就摆摆手，一句话没有。」 }
+  sore_split:
+    from: [ s4_stay, s4_stay_apart ]
+    as: { split: 「到了路口，你头也没回。」 }
+  sore_note:
+    from: *note
+    as: { keep: 「给你的那张纸条，拆没拆，你一句话没有。」 }
+  sore_menu:
+    from: [ s4_menu, s4_menu_gap ]
+    as: { split: 「头一回下馆子，你非要各付各的。」 }
+  sore_gao:
+    from: [ m_gaokao ]
+    as: { away: 「填那么远，你问都没问我一句。」, abroad: 「走那么远，你问都没问我一句。」, army: 「说当兵就当兵，你跟谁商量了。」 }
+  # 一直翻到三岁
+  sore_door:
+    from: *first
+    as:
+      knock: 「三岁你就这样，敲三下，也不说你是谁。」
+      hide: 「三岁那回你就躲着，一声不出。」
+      candy: 「三岁那块糖，化得粘手。我也没说你。」
+      frog: 「三岁那只青蛙，你就给我看了一眼。」
+      paper: 「三岁那只纸青蛙，蹦一下就塌了。」
+      swap: 「三岁换走的那只青蛙，你到今天没还。」
+      s1_meet_gap.swap: 「三岁你上了我家的车，还不肯下来。」
+  # 最难听的那句实话：自己三岁那天做了什么，这会儿怎么说
+  blunt:
+    from: *first
+    as:
+      knock: 「三岁是我先敲的，到今天还是我先。不敲了。」
+      hide: 「三岁那回我不敢出声，在你跟前就没敢过。」
+      candy: 「打三岁起，好的都紧着你。你给过我什么。」
+      frog: 「打三岁起，都是我哄着你。我哄累了。」
+      paper: 「打三岁起，都是我哄着你。我哄累了。」
+      swap: 「那只青蛙你还我。往后谁也不欠谁。」
+      s1_meet_gap.swap: 「坐过你家一回车，我矮了你二十年。」
+      _: 「认识二十年，没有一回是你先来找我。」
+  # 和好那天，说过那句的人先开口
+  unsay:
+    from: [ rf_night ]
+    as: { sharp: 「那天那句，不算。」 }
+
 scenes:
   # ---------- 相遇 ----------
   s1_door: &door
@@ -724,11 +771,12 @@ scenes:
       - { if: "{me.note}", say: 最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。 }
       - { voice: me, say: "{me.note}" }
       - { if: "{me.note}", say: "不知道{ta}看见过没有。" }
+    wait: 不用等了。
     watch:
-      open: "{ta}坐在床沿上，把手绢一层一层打开。看了很久。"
-      cook: "{ta}把那半盘白菜热了，摆了两双筷子，又拿走一双。"
-      call: "{ta}冲里屋喊了一声：「吃饭了。」"
-      go: "窗口里的人问什么关系。{ta}说：「三岁就认识。」"
+      open: [ "{ta}选完了，还在等你选。", "{ta}坐在床沿上，把手绢一层一层打开。看了很久。" ]
+      cook: [ "{ta}选完了，还在等你选。", "{ta}把那半盘白菜热了，摆了两双筷子，又拿走一双。" ]
+      call: [ "{ta}选完了，还在等你选。", "{ta}冲里屋喊了一声：「吃饭了。」" ]
+      go: [ "{ta}选完了，还在等你选。", "窗口里的人问什么关系。{ta}说：「三岁就认识。」" ]
   ls_morning:
     before:
       - { say: 早上，有人敲门。三下。, cue: knock }
@@ -751,11 +799,11 @@ scenes:
       - { if: "{me.note}", say: 最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。 }
       - { voice: me, say: "{me.note}" }
       - { if: "{me.note}", say: "不知道{ta}看见过没有。" }
-    watch: &parcel_watch
-      open: "{ta}把那个手绢包打开了。看了很久。"
-      sit: "{ta}倒了杯水，凉了，又换了一杯。"
-      hold: "{ta}攥着那个手绢包，走得很慢。"
-      go: "{ta}换了件干净衣裳，走了很远的路，来送了送。"
+    wait: 不用等了。
+    watch:
+      open: [ "{ta}选完了，还在等你选。", "{ta}把那个手绢包打开了。看了很久。" ]
+      sit: [ "{ta}选完了，还在等你选。", "{ta}倒了杯水，凉了，又换了一杯。" ]
+      go: [ "{ta}选完了，还在等你选。", "{ta}换了件干净衣裳，走了很远的路，来送了送。" ]
   ls_morning_shut:
     before:
       - 楼下贴了一张白纸。
@@ -765,7 +813,10 @@ scenes:
       - *kn_me
       - "{ta.eve}"
     after: *parcel
-    watch: *parcel_watch
+    watch:
+      open: "{ta}把那个手绢包打开了。看了很久。"
+      hold: "{ta}攥着那个手绢包，走得很慢。"
+      go: "{ta}换了件干净衣裳，走了很远的路，来送了送。"
 
   # ---------- 欠着的（events/debts.yaml） ----------
   # other：TA 那边看见的一句。瞒着的事（secrets.yaml）不写
@@ -1064,6 +1115,49 @@ scenes:
     after:
       - me: { turn: 你回过头。, word: 「那年……」你说。, on: 你把帽子往下拉了拉。 }
       - ta: { turn: "{ta}也站着，回过了头。", word: "「那年……」{ta}说。", on: "{ta}没有回头。" }
+
+  # ---------- 真闹翻一回，再和好（events/rift.yaml） ----------
+  rf_night:
+    before:
+      - 末一挂炮也响完了，满地都是红纸。
+      - &sore_me { any: [ "{ta}说：{me.sore_letter}", "{ta}说：{me.sore_leave}", "{ta}说：{me.sore_note}", "{ta}说：{me.sore_split}", "{ta}说：{me.sore_menu}", "{ta}说：{me.sore_gao}", "{ta}说：「你这人，有话从来不直说。」" ] }
+      - &sore_ta { any: [ "你说：{ta.sore_letter}", "你说：{ta.sore_leave}", "你说：{ta.sore_note}", "你说：{ta.sore_split}", "你说：{ta.sore_menu}", "你说：{ta.sore_gao}", 你说：「你这人，有话从来不直说。」 ], twin: 你说：「你不也一样。」 }
+      - 越翻越早，一直翻到三岁那天。
+      - "{ta}说：{me.sore_door}"
+      - { say: "你说：{ta.sore_door}", twin: 你说：「你还说我。」 }
+    after:
+      - me: { sharp: "你说：{me.blunt}", swallow: 话到嘴边，你咽回去了。, sorry: 「对不住。」你说。, up: 你掉头走了。脚底下全是红纸。 }
+      - ta: { sharp: "{ta}说：{ta.blunt}", swallow: "{ta}张了张嘴，又闭上了。", sorry: "「对不住。」{ta}说。", up: "{ta}掉头走了，走得很快。" }
+      - { either: [ sharp ], say: 对岸还有人在放炮。响一声，亮一下。 }
+  rf_queue:
+    before:
+      - { near: true, say: 好些日子了。远远看见，都换条路走。 }
+      - { near: false, say: 有一个在外地，回来待两天。没跟对方说。 }
+      - 三岁那年，也是这条队。
+    after:
+      - me: { tug: [ 你伸出手，攥住一片衣角。, "「这回没攥错。」你说。" ], buy: "「两套。」你说。递过去一套，烫手。", call: 你喊了一声。喊的是小名。, back: 你从队里退了出来。 }
+      - ta: { tug: [ 有人攥住了你的衣角。, "「这回没攥错。」{ta}说。" ], buy: "{ta}递过来一套煎饼。多放了葱花。", call: "{ta}喊了一声。喊的是小名。", back: "再一抬头，{ta}不在队里了。" }
+      - ta: { tug: &unsay_ta "{ta}说：{ta.unsay}", buy: *unsay_ta, call: *unsay_ta }
+      - me: { tug: &unsay_me "你说：{me.unsay}", buy: *unsay_me, call: *unsay_me }
+  rf_door:
+    before:
+      - { near: true, say: 好些日子了。听见那边的脚步，就晚一会儿出门。 }
+      - { near: false, say: 有一个在外地，回来待两天。没跟对方说。 }
+      - 三岁那年，也是隔着这两扇门。
+    after:
+      - me: { knock: 你敲了三下。, candy: 你趴下去，把糖推出了门缝。, open: 你把门打开了。, back: 你吹了蜡。 }
+      - ta: { knock: 对面，三下。, candy: 对面门缝底下，推出来一块糖。, open: 对面的门开了。, back: 对面那条光灭了。 }
+      - ta: { knock: *unsay_ta, candy: *unsay_ta, open: *unsay_ta }
+      - me: { knock: *unsay_me, candy: *unsay_me, open: *unsay_me }
+  rf_last:
+    before:
+      - 小时候一人一块的那种。如今不好找了。
+      - 那只手，你不用抬头也认得。
+    after:
+      - me: { half: 「掰开。」你说。, give: 「你拿着。」你说。, name: 你喊了一声。喊的是小名。, back: 你把手缩了回来。 }
+      - ta: { half: "「掰开。」{ta}说。", give: "「你拿着。」{ta}说。", name: "{ta}喊了一声。喊的是小名。", back: "{ta}把手缩了回去。" }
+      - ta: { half: *unsay_ta, give: *unsay_ta, name: *unsay_ta }
+      - me: { half: *unsay_me, give: *unsay_me, name: *unsay_me }
 
   # ---------- 关口：年轻时候在表上写了什么，孩子写的时候又说起来 ----------
   # 中考：六点。十五岁说的那句，孩子中考那年又说一回，退休第二天早上还醒着

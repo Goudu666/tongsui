@@ -124,6 +124,7 @@ var cam: Camera3D
 var sun: DirectionalLight3D
 var fill: DirectionalLight3D    ## 只照人的补光（从镜头这边来，不投影）：夜里、逆光时脸不黑
 var rim: DirectionalLight3D     ## 只照人的轮廓光（从人背后斜上方来，不投影）：头发、肩膀描一道亮边，手办一样从背景里「跳」出来
+var rim_b: DirectionalLight3D   ## 夜里从另一边再勾一道：深色头发、深色裤子贴着黑墙，只勾一边还是糊的。游戏厅、旱冰场一粉一青
 const FIG_LAYER := 2            ## 人身上多一层渲染层，补光只照这一层
 var env: Environment
 var sky: ShaderMaterial
@@ -309,6 +310,12 @@ func _build_world() -> void:
 	rim.light_cull_mask = FIG_LAYER
 	rim.light_specular = 0.35
 	root3d.add_child(rim)
+	rim_b = DirectionalLight3D.new()
+	rim_b.shadow_enabled = false
+	rim_b.light_cull_mask = FIG_LAYER
+	rim_b.light_specular = 0.35
+	rim_b.visible = false
+	root3d.add_child(rim_b)
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.near = NEAR
@@ -799,11 +806,18 @@ func _apply_time() -> void:
 	fill.visible = behind + night > 0.01
 	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
 	fill.light_energy = 0.42 * behind + 0.42 * night
-	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast))
+	var duo: float = _tone.duo * (1.0 if scene_id == "arcade" else night)   # 旱冰场白天是敞亮的，等天黑
+	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast, duo))
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
 	rim.light_color = edge[1]
 	rim.light_energy = float(edge[2]) * (1.0 + 0.4 * _swell)
+	var other: Array = Look.rim_b(edge[0], night, duo)
+	rim_b.visible = not moment.has("rim") and float(other[2]) > 0.01
+	if rim_b.visible:
+		rim_b.look_at_from_position(Vector3.ZERO, other[0], Vector3.UP)
+		rim_b.light_color = other[1]
+		rim_b.light_energy = float(other[2]) * (1.0 + 0.4 * _swell)
 	sky.set_shader_parameter("zenith", pal[2])
 	sky.set_shader_parameter("mid", pal[3])
 	sky.set_shader_parameter("horizon", pal[4])
@@ -826,6 +840,8 @@ func _apply_time() -> void:
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4), early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
+	if set3d != null and set3d.has_method("dim_bulbs"):
+		set3d.dim_bulbs(float(moment.get("lamp", 1.0)))
 	if set3d != null and "neon_lift" in set3d:
 		set3d.neon_lift = 0.85 + 0.55 * _swell
 	if set3d != null and set3d.has_method("set_sky_tint"):
@@ -835,7 +851,7 @@ func _apply_time() -> void:
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
 	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
-	veil_on = 0.12 if age == "childhood" else 0.27   # 小孩的衣服亮，后头垫亮了反而糊在一起
+	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
 		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell)
 
@@ -847,6 +863,9 @@ func _process(delta: float) -> void:
 	_watch((now - _last_us) / 1000000.0 if _last_us > 0 else delta)
 	_last_us = now
 	_feel_heat(delta)
+	if lens != null:   # 凑近了拍，勾边的光得收着：平时那么亮是给小小的人看的，近了黑头发会照成白头发
+		rim.light_energy = minf(rim.light_energy, 0.75)
+		rim_b.light_energy = minf(rim_b.light_energy, 0.5)
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
 	var who = world.me() if world.has_method("me") else null

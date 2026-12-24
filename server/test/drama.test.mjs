@@ -94,7 +94,8 @@ function live(seed, met, content = C, hook = () => {}) {
   const w = G("dramaAfter")(m, C, e);
   assert.ok(w.mei.some((l) => l.t.includes("绿漆掉了大半")), "手绢里是阿蘅自己三岁敲过的那扇门");
   assert.ok(w.mei.some((l) => l.t.includes("一直没拆")), "小满一直没拆那张纸条");
-  assert.deepEqual(J(w.qing.map((l) => l.t)), [`${NAMES.mei}把那个手绢包打开了。看了很久。`], "走了的那个在旁边看见");
+  assert.deepEqual(J(w.qing.map((l) => l.t)), [`${NAMES.mei}选完了，还在等你选。`, `${NAMES.mei}把那个手绢包打开了。看了很久。`], "走了的那个在旁边看见");
+  for (const [id, d] of Object.entries(D.list)) if (d.wait) assert.equal(C.events.find((x) => x.id === id).requires.alone, true, `${id}：只有 TA 不在了才等得空`);
   const dead = G("dramaAfter")(m, C, { turn: m.turn, age: 80, label: "", kind: "death", gone: "qing", events: { qing: null, mei: null }, choices: { qing: null, mei: null }, shadow: [], text: "" });
   assert.deepEqual(J(dead.qing), J(dead.mei), "讣告上那一句，两个人看的一样");
   assert.ok(dead.mei[0].t.startsWith("三岁那年，从门缝底下推过去一块糖"), dead.mei[0].t);
@@ -200,6 +201,12 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!lines) quiet.push(id);
   }
+  // 年三十夜里翻的旧账（rf_night）只说头一笔翻得出来的：一笔一笔单拿出来看；和好那天说「不算」的，得先有那一夜
+  const night = (s) => mark(G("dramaBefore")(s, C, { eventId: "rf_night", kind: "mirror", roles: ROLES, choices: {}, shadow: [] }));
+  for (const name of Object.keys(D.recall).filter((n) => n.startsWith("sore_"))) for (const l of past(name)) { const s = lifeAt(24, 5); did(s, ...l); night(s); }
+  const mended = lifeAt(27, 5);
+  did(mended, "rf_night", "sharp", "sharp");
+  mark(G("dramaAfter")(mended, C, { turn: mended.turn, kind: "mirror", events: { qing: "rf_door", mei: "rf_door" }, choices: { qing: "knock", mei: "open" } }));
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
   // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
   for (const [mine, theirs, line] of [[true, true, "你回了三下。"], [false, true, "你想着，明天再回。"], [true, false, "那边没应。"], [false, false, ""]]) {

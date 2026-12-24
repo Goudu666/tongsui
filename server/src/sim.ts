@@ -681,7 +681,12 @@ function lifeHasAll(flags: string[], need: string[] | undefined): boolean {
 
 function lifeHasNone(flags: string[], banned: string[] | undefined): boolean {
   if (!banned) return true;
-  for (var i = 0; i < banned.length; i++) if (flags.indexOf(banned[i]) >= 0) return false;
+  for (var i = 0; i < banned.length; i++) {
+    if (flags.indexOf(banned[i]) < 0) continue;
+    // 「没吵翻」：吵翻过、后来和好了的也算。两个标记都留着（街坊记得），可往后的事照旧轮得到他们俩，二十八岁也还能跟对门过
+    if (banned[i] === "p_estranged" && flags.indexOf("p_reunited") >= 0) continue;
+    return false;
+  }
   return true;
 }
 
@@ -702,7 +707,7 @@ function lifeInRange(v: number, lo: number | undefined, hi: number | undefined):
 }
 
 function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: string]: boolean }, ctx?: EligibleCtx): boolean {
-  if (ev.fixed) return false; // 什么时候发生由代码定（last.ts）
+  if (ev.fixed) return false; // 什么时候发生由代码定（last.ts、rift.ts）
   if (ev.stage !== t.stage) return false;
   if (seen[ev.id]) return false;
   if (ev.seasons.length > 0 && (t.season === null || ev.seasons.indexOf(t.season) < 0)) return false;
@@ -820,6 +825,7 @@ function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string)
     // 关口：走不了的路影子也不能替他选。够得着的路里，影子偏向线最高的那条（人往高处走），再看性格
     if (gated && lifeOptionLock(ev, o, me, swing, lifePairBond(s, role))) continue;
     if (outsideShadowStays(o, open)) continue;
+    if (ev.anyone && ev.anyone[o.id]) continue; // 一个人选了就收不回来的那样，影子不替人选（rift.ts）
     if (ev.kind === "milestone" && (lifeShadowSkips(o, me) || (keepFace && lifeExpectMissed(ev, o, me)))) continue;
     var score = ev.kind === "milestone" ? (o.min || 0) * 0.01 : 0;
     for (var j = 0; j < o.tags.length; j++) score += tags[o.tags[j]] || 0;
@@ -985,12 +991,15 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       }
     } else {
       entry.resonance = false;
-      if (ev.dissonance) {
-        lifeApplyBond(s, c, ev.dissonance.bond);
-        lifeAddFlags(s.persons!.qing, ev.dissonance.flags);
-        lifeAddFlags(s.persons!.mei, ev.dissonance.flags);
-        entry.text = ev.dissonance.text;
+      var one = riftAnyone(ev, pe.choices); // 有一个人选了就算数的那样（rift.ts）
+      var apart = one || ev.dissonance;
+      if (apart) {
+        lifeApplyBond(s, c, apart.bond);
+        lifeAddFlags(s.persons!.qing, apart.flags);
+        lifeAddFlags(s.persons!.mei, apart.flags);
+        entry.text = apart.text;
       }
+      if (one && one.memory) s.memories.push({ title: one.memory, eventId: ev.id, turn: s.turn, age: entry.age, vivid: 3 });
     }
   }
   if (pe.kind === "mirror") knockMeet(s, ev); // 头一回碰上：往后能定暗号了（knock.ts）

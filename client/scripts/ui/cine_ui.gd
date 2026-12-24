@@ -78,9 +78,15 @@ func on_entry(e: Dictionary) -> void:
 		return
 	var ev: Dictionary = m.events_by_id.get(str(ids.get(m.my_role)), {})
 	var end: Variant = ev.get("resonance" if e.get("resonance") == true else "dissonance")
+	var picks: Variant = e.get("choices")
+	# 有一个人选了就算数的那样（content/events/rift.yaml 的 anyone）
+	if e.get("resonance") == false and ev.get("anyone") is Dictionary and picks is Dictionary:
+		for o: String in ev.anyone:
+			if picks.values().has(o):
+				end = ev.anyone[o]
+				break
 	if end is Dictionary and e.get("kind") == "mirror":
 		flags.append_array(end.get("flags", []))
-	var picks: Variant = e.get("choices")
 	if picks is Dictionary:
 		for o: Dictionary in ev.get("options", []):
 			if o.id == picks.get(m.my_role):

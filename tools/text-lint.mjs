@@ -112,6 +112,7 @@ function collect(C) {
       if (r.memory) fs.push({ f: `resonance.${oid}.memory`, role: "memory", text: r.memory });
     }
     if (e.dissonance?.text) fs.push({ f: "dissonance", role: "dissonance", text: e.dissonance.text });
+    for (const [o, r] of Object.entries(e.anyone ?? {})) fs.push({ f: `anyone.${o}`, role: "dissonance", text: r.text });
     for (const [gi, g] of (e.grades ?? []).entries()) if (g.label) fs.push({ f: `grades[${gi}]`, role: "grade", text: g.label });
     return fs;
   };
@@ -131,7 +132,7 @@ function collect(C) {
   };
   for (const [id, d] of Object.entries(C.drama?.list ?? {})) add("drama", id, { kind: "drama" }, [
     ...["before", "after"].flatMap((k) => (d[k] ?? []).flatMap((it, i) => dramaText(it, `${k}[${i}]`))),
-    ...["watch", "other"].flatMap((k) => Object.entries(d[k] ?? {}).map(([o, t]) => ({ f: `${k}.${o}`, role: "drama", text: t })))]);
+    ...["watch", "other"].flatMap((k) => Object.entries(d[k] ?? {}).flatMap(([o, v]) => [].concat(v).map((t) => ({ f: `${k}.${o}`, role: "drama", text: t })))), ...(d.wait ? [{ f: "wait", role: "drama", text: d.wait }] : [])]);
   (C.drama?.missed ?? []).forEach((l, i) => add("missed", String(i), { kind: "drama" }, ["late", "wait", "both"].filter((x) => l[x]).map((x) => ({ f: x, role: "drama", text: l[x] }))));
   for (const [name, r] of Object.entries(C.drama?.recall ?? {})) add("recall", name, { kind: "drama" }, Object.entries(r.as).map(([o, t]) => ({ f: o, role: "drama", text: t })));
   for (const r of C.remembered ?? []) add("remembered", r.id, { kind: "remembered", shared: r.who === "pair" }, [{ f: "title", role: "memory", text: r.title }, { f: "desc", role: "prose", text: r.desc }]);

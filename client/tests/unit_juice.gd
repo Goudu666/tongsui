@@ -76,7 +76,11 @@ func _initialize() -> void:
 	var before := _tags(j)
 	j.on_world(_world({"qing": {"body": 4.5, "mind": 5.35, "charm": 3.0}, "mei": {"body": 4.0, "mind": 4.0, "charm": 4.0}}, 18, 42))
 	check(_tags(j) == before, "开着弹窗不飘（关口、当天小结里另有交代）")
+	j._process(0.016)
+	check(j.get_children().all(func(c): return not c is CanvasItem or not c.visible), "已经飘出来的，弹窗一开就藏起来，不盖着卡上的字")
 	m.modal.visible = false
+	j._process(0.016)
+	check(j.get_children().all(func(c): return not c is CanvasItem or c.visible), "弹窗关了接着飞")
 	j.on_world(_world({"qing": {"body": 4.5, "mind": 5.35, "charm": 3.0}, "mei": {"body": 4.0, "mind": 4.0, "charm": 4.0}}, 18, 42))
 	check(_tags(j) == before, "弹窗关了也不补飘（底数跟着走了）")
 

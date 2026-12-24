@@ -531,7 +531,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.ok((flagsSeen.get(f) ?? 0) > 0, `故事线索 ${f} 从来没被打上`);
   }
   // 隔世：每一种痕迹都有人带着出生过；藏着的天赋出过事以后抽得到；街坊记住的事每条都有人被记住过
-  for (const f of ["leg_any", "leg_house", ...C.legacy.traces.map((t) => "leg_" + t)].filter((f) => !held([f]))) assert.ok((flagsSeen.get(f) ?? 0) > 0, `痕迹 ${f} 从来没人带着出生`);
+  // 孩子考大学想到一起的（leg_p_kid_uni）1500 世里一两回，挪一下就是 0。定向回放里那一对（parents → notice）上一世真考上了、
+  // 这一世带着它出生：回放里有人带着的也算
+  const carried = (f) => focused.some(({ s }) => ["qing", "mei"].some((r) => s.persons[r].flags.includes(f)));
+  for (const f of ["leg_any", "leg_house", ...C.legacy.traces.map((t) => "leg_" + t)].filter((f) => !held([f]))) assert.ok((flagsSeen.get(f) ?? 0) > 0 || carried(f), `痕迹 ${f} 从来没人带着出生`);
   for (const t of C.talents.filter((t) => t.unlock)) assert.ok((talentSeen.get(t.id) ?? 0) > 0, `藏着的天赋 ${t.name} 出过事以后也没人抽到`);
   // 活过九十要一辈子吃好睡好，这里不模拟过日子（同上面高寿的小结）
   const slow = new Set(C.remembered.filter((a) => (a.requires.minDiedAge ?? 0) >= 85).map((a) => a.id));

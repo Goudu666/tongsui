@@ -78,10 +78,12 @@
     - { id: knock, text: 弯腰敲敲那块板, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: feet, text: 看台上的鞋, tags: [ patient ], effects: { self: { mood: 5 } } }
     - { id: leave, text: 看一半，去吃碗面茶, tags: [ adventure ], effects: { self: { mood: 5, hunger: 12 } } }
+    - { id: noise, text: 嫌吵，自己先回了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     knock: { text: 敲了三下。里头咚咚地跑出来个孩子，一头的灰，瞪着你俩看。, memory: 一头灰的孩子, bond: { sync: 5, close: 4 } }
     feet: { text: 都低着头。旁边的人问，你们看什么呢。都说：看好人。, memory: 看好人, bond: { sync: 5, close: 4 } }
     leave: { text: 两碗面茶，转着圈喝。戏散了，碗底还剩一口，都没舍得。, memory: 碗底那一口, bond: { sync: 4, close: 4 } }
+    noise: { text: 都嫌吵，都走了。走到门口，又一块儿站住了，听完了那一段。, memory: 听完那一段, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个说这出听过，一个说没有。等唱完了才想起来，是一块儿听的。, bond: { close: 1 } }
 
 # ---- 中年以后、同等人家 ----

@@ -178,3 +178,15 @@ static func near(id: String, x: float, floor_n: int, ground: int) -> Dictionary:
 		if (int(v.floor) if int(v.floor) >= 0 else ground) == floor_n and absf(x - float(v.x)) < NEAR:
 			return v
 	return {}
+
+
+## 同上，直接给场景和人站的地方（楼里有几层的，自己认出在哪一层）
+static func at(sc: Dictionary, pos: Vector2) -> Dictionary:
+	var fl: Array = sc.get("floors", [])
+	if fl.is_empty():
+		return {}
+	var i := 0
+	for k in fl.size():
+		if absf(float(fl[k]) - pos.y) < absf(float(fl[i]) - pos.y):
+			i = k
+	return near(str(sc.id), pos.x, i, fl.size() - 1)

@@ -1464,11 +1464,11 @@ func _walk_age(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 	p.look = Vector2(face_dir * lerpf(0.08, -0.50, eye), -0.03)
 
 
-## 手插兜：手腕收进兜口，肘往后外撇，肩膀就松了
+## 手插兜：手腕收进兜口，肘往后外撇，肩膀就松了。兜里的手是攥着的，指头伸着会从前襟里露出来
 func _pocket(p: Dictionary, sg: float) -> void:
 	var s := _spec
 	var hip: float = s.hip_half
-	_hand(p, sg, _on_hips(Vector3(sg * hip * 0.84, 0.012 * height, hip * 0.34)), Vector3(-sg * 0.45, -1.0, 0.05), Vector3(-sg, 0.0, -0.1), Vector3(sg * 0.75, -0.1, -1.0), "wrist", "drape")
+	_hand(p, sg, _on_hips(Vector3(sg * hip * 0.88, 0.012 * height, hip * 0.24)), Vector3(-sg * 0.28, -1.0, -0.02), Vector3(-sg, 0.0, -0.1), Vector3(sg * 0.75, -0.1, -1.0), "wrist", "hold")
 
 
 ## 背着手：一只手攥着另一只的手腕，搁在后腰

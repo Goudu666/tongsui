@@ -75,6 +75,17 @@ func _skew(a: Node3D, b: Node3D) -> float:
 	return worst
 
 
+## 有没有手挡在脸前头：手掌中间落在脸的宽窄、高低里头，又在脸的前面
+func _masks(f: Node3D) -> bool:
+	var r: float = f._spec.hr
+	var head: Transform3D = f._rel(f.j.head)
+	for n: String in ["l", "r"]:
+		var at: Vector3 = head.affine_inverse() * (f._rel(f.j["hand_" + n]) * Vector3(0, -0.58 * float(f._spec.hand), 0))
+		if absf(at.x) < r * 0.6 and at.z > 0.0 and absf(at.y - float(f._spec.head_c[1])) < r * 0.8:
+			return true
+	return false
+
+
 ## 哪几个岁数归这一份量。动作多了，一份跑完快要两分钟，后两个岁数分给 unit_moves_late.gd
 func _part() -> Array:
 	return ["childhood", "teen", "young"]
@@ -120,8 +131,11 @@ func _fidgets(pair: Array, role: String, stage: String) -> void:
 				f.animate(DT)
 			if i * DT * float(pair[0]._actor().pace) < 0.4 + float(d.len):       # 往回收的那一下不量手
 				_watch(m, pair[0], i * DT)
+			if name == "stretch" and _masks(pair[0]):
+				m.mask = float(m.get("mask", 0.0)) + DT
 			if i == int(secs * 0.45 / DT):
 				m.skew = _skew(pair[0], pair[1])
+		_need(float(m.get("mask", 0.0)) == 0.0, "%s %s %s：手从脸前头划过去，挡了 %.2f 秒" % [stage, role, name, m.get("mask", 0.0)])
 		_judge(m, "%s %s %s" % [stage, role, name], name in HOPS, 0.060 if name == "skirt" else 0.030)      # 理裙摆是顺着往下抹，不是按住一点
 
 

@@ -454,6 +454,9 @@ func _build_layers() -> void:
 	# 横屏只有 1080 高：内容比屏幕高的时候，卡片不再长，里面滚
 	modal_scroll = ScrollContainer.new()
 	modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# 滚动条的位置一直留着：卡片的高跟着字走，滚动条一露一藏让卡片差出 8 像素宽，有句话正好卡在这 8 像素上多折一行，
+	# 版面就来回翻个没完，消息队列撑爆闪退（两个真客户端 12-24，「三根手指头」那张卡）
+	modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	var modal_col := VBoxContainer.new()
 	modal_col.add_theme_constant_override("separation", 0)
 	modal_card.add_child(modal_col)

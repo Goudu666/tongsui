@@ -72,7 +72,7 @@ void sky() {
 		vec3 c = mix(vec3(0.115, 0.165, 0.40), vec3(0.030, 0.050, 0.165), smoothstep(2.0, 40.0, h));
 		c = mix(c, vec3(0.42, 0.25, 0.36), 0.62 * exp(-max(h, 0.0) / 5.5));
 		// 漫开的边：毛一点，不是圆规画的
-		float rough = (vn(u * 0.11) - 0.5) * 16.0;
+		float rough = (vn(u * 0.11) - 0.5) * 6.0 + (vn(u * 0.42) - 0.5) * 2.4;
 		float r = length(u - open_at) + rough;
 		float on = 1.0 - smoothstep(open_r - 16.0, open_r, r);
 		float side = smoothstep(-46.0, 46.0, u.x + (vn(u * 0.06 + 9.0) - 0.5) * 34.0);
@@ -110,8 +110,9 @@ void sky() {
 		vec3 few = stars(u, 8.3, 50.0, 0.40, 1.9) * 0.75 + stars(u, 3.1, 20.0, 0.10, 1.0) * 0.6;
 		c += mix(few, st * (1.0 + 0.5 * party), on) * room;
 		// 漫开的那道光边
-		float edge = exp(-pow((r - open_r + 7.0) / 5.0, 2.0)) * step(-10.0, open_r);
-		c += mix(LAMP, PAPER, 0.4) * edge * 0.55 * (1.0 - smoothstep(90.0, 230.0, open_r));
+		float inside = open_r - r;               // 前沿一道细亮线，后头拖一层淡下去的光
+		float edge = smoothstep(-0.7, 0.3, inside) * (0.62 * exp(-max(inside, 0.0) / 1.1) + 0.30 * exp(-max(inside, 0.0) / 9.0));
+		c += mix(LAMP, tint, 0.45) * edge * (1.0 - smoothstep(90.0, 230.0, open_r));
 		COLOR = c;
 	}
 }

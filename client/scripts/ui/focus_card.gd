@@ -121,4 +121,4 @@ static func auto_sub(content: Dictionary, view: Dictionary, stage: String) -> St
 	if f.is_empty():
 		return ""
 	var x := int(view.get("x", 0))
-	return "心思在：" + name_of(f, stage) + (" · 劲头 +%d%%" % x if x > 0 else "")
+	return "心思：" + name_of(f, stage) + (" +%d%%" % x if x > 0 else "")

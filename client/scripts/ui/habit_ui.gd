@@ -9,7 +9,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Card := preload("res://scripts/ui/habit_card.gd")
 const Sheet := preload("res://scripts/ui/habit_sheet.gd")
-const TAG_GAP := 12.0
+const TagRow := preload("res://scripts/ui/tag_row.gd")
 const LEAD := 3.4      ## 过坎以后等这么久再递卡（飘字、印先落完）
 const TEXT := "挑个习惯"
 const BOX := "HabitOffer"
@@ -117,17 +117,13 @@ func _process(delta: float) -> void:
 		open()
 
 
-## 贴在拉钩、主线那排小签的右边；放不下就另起一行
+## 字写全了多宽（怎么排在 ui/tag_row.gd）
+func tag_w() -> float:
+	return Hud.TAG_H + P.display().get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
+
+
 func _place() -> void:
-	var hud: Hud = m.hud
-	var anchor: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	var hook: Control = m.promises.tag
-	if hook.visible:
-		anchor = Rect2(hook.position, hook.size)
-	var w := Hud.TAG_H + P.display().get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
-	tag.size = Vector2(w, Hud.TAG_H)
-	var x := anchor.end.x + TAG_GAP
-	tag.position = Vector2(x, anchor.position.y) if x + w <= hud.strip_rect().end.x else Vector2(hud.strip_rect().position.x, anchor.end.y + TAG_GAP)
+	TagRow.lay(m)
 
 
 func _draw_tag() -> void:
@@ -137,7 +133,8 @@ func _draw_tag() -> void:
 	var h := Hud.TAG_H
 	Sheet.draw_seal(tag, Vector2(h / 2.0 + 4.0, h / 2.0 + hop), 16.0, "习", P.role_color(str(m.my_role)))
 	tag.draw_set_transform(Vector2(0, hop))
-	Kit.text(tag, Vector2(h + 12.0, 31), TEXT, P.FS_CAPTION, P.INK, false, -1.0, P.display())
+	if not TagRow.tiny(tag):
+		Kit.text(tag, Vector2(h + 12.0, 31), TEXT, P.FS_CAPTION, P.INK, false, -1.0, P.display())
 
 
 ## 挑习惯的那张卡

@@ -4,7 +4,7 @@ extends Control
 ##   左边色条：关口的名字和还剩几个日子
 ##   靠左是我：我的分 / 线，还差多少，和今天的状态（心情、饿、困折出来的效率）
 ##   中间一把尺：缺口是那条线，实心点是我，空心点是 TA
-##   靠右是对门：TA 在同一条线上的分，还差多少；TA 过的是另一关就写那一关
+##   靠右是对门：TA 在同一条线上的分，还差多少；TA 另有一关就写那一关
 ## 点一下展开全部的线（ui/info_cards.gd → show_goal_detail）。数据来自服务器 WORLD 里的 goals / stats / eff / tracks。
 
 signal pressed
@@ -27,6 +27,7 @@ var their_name := "TA"
 var eff := 1.0                  ## 现在做事的效率（1.0 上下）
 var track := ""                 ## 现在走在哪条路上（上小学 / 机关上班）
 var stats: Dictionary = {}      ## 我的属性（0~10），没有关口时显示
+var slim := false               ## 收着的样子（hud.gd 的 slim）：只剩关口的名字、差多少、一把尺
 var _sig: Array = []
 ## 「还差几分」跟着动（爽感层，ui/juice.gd）：我的分涨了，先等飘字飞到（LAND 秒），再一格一格拨上去，
 ## 分数后面挂一个「+3」，那一截纸带闪一下；拨过线的那一下写「够着了」
@@ -78,7 +79,7 @@ func _process(delta: float) -> void:
 			_gain = 0.0
 			_have = real
 			queue_redraw()  # 「+0.9」那一帧拿掉
-	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size, alone, hush]
+	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size, alone, hush, slim]
 	if animating or sig != _sig:
 		_sig = sig
 		queue_redraw()
@@ -293,6 +294,9 @@ const SIDE := 196.0    ## 两头各留给一个人的数
 func _draw() -> void:
 	var f := P.font()
 	var r := Rect2(Vector2.ZERO, size)
+	if slim:
+		_draw_slim()
+		return
 	# 一张通知单：左头是关口的名字，竖着一道自己的颜色
 	var band := BAND_W
 	var ci := get_canvas_item()
@@ -315,7 +319,7 @@ func _draw() -> void:
 		return
 	# 孩子的关口标题长一点（「孩子小升初」）：放不下就小一号，最小到 FS_LABEL，别截掉
 	var tfs := P.FS_H + 6
-	while tfs > P.FS_LABEL and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
+	while tfs > P.FS_CAPTION and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
 		tfs -= 2
 	Kit.text(self, Vector2(28, top), str(goal.title), tfs, P.INK, false, band - 34, P.serif())
 	# 心愿（服务器 wish.ts）：没有「还有几个日子」，写了了几桩
@@ -400,7 +404,7 @@ func _draw() -> void:
 			Kit.text(self, Vector2(tx, low), their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
 		elif their_goal is Dictionary and not _same_gate():
 			Kit.text(self, Vector2(tx + 28.0, top), str(their_goal.title), P.FS_LABEL, P.INK, false, side - 34.0)
-			Kit.text(self, Vector2(tx, low), "%s 过的是另一关" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
+			Kit.text(self, Vector2(tx, low), "%s 另有一关" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
 		else:
 			Kit.text(self, Vector2(tx + 28.0, top), "不走这条", P.FS_LABEL, P.INK_MID, false, side - 34.0)
 			Kit.text(self, Vector2(tx, low), their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
@@ -433,6 +437,32 @@ func _draw() -> void:
 		draw_ruler(self, Vector2(rx + 6, low - 6.0), rw - 12.0, shown_line, their_have(their_goal if not hush else null, str(line.id)), my_color, their_color)
 	# 可以点开
 	Icons.draw(self, "chevron", Vector2(size.x - 22.0, size.y / 2.0), 22.0, Color(0, 0, 0, 0), P.INK_MID)
+
+
+## 收着：关口的名字、还差多少、一把小尺，一行写完。涨了分照样跳一下
+func _draw_slim() -> void:
+	var ci := get_canvas_item()
+	Paper.sheet(ci, Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.0)
+	Paper.slab(ci, Rect2(8, 12, 7, size.y - 24.0), my_color, 3.0)
+	var line := target_line(goal)
+	var base := size.y / 2.0 + 12.0
+	if line.is_empty():
+		var tw := Kit.text(self, Vector2(28, base), track if track != "" else "日子", 34, P.INK, false, 220.0, P.serif())
+		Kit.text(self, Vector2(28 + tw + 18.0, base - 2.0), "照常过", P.FS_CAPTION, P.INK_MID)
+		return
+	var x := 28.0 + Kit.text(self, Vector2(28, base), str(goal.title), 34, P.INK, false, 210.0, P.serif()) + 20.0
+	var have := _have if _line_id == str(line.id) and _have >= 0.0 else line_have(line)
+	var gap := float(line.need) - have
+	var word := "够着了" if gap <= 0.001 else ("有一条够着了" if has_kept(goal) and not bool(goal.get("wish", false)) else "差 %s" % Money.amount(ceil(gap), str(line.get("unit", "分"))))
+	var landed := _gain != 0.0 and _t >= _roll_at and _t < _roll_at + 1.8
+	if landed:
+		word = ("+%.1f" % _gain) if _gain < 0.95 else ("+%d" % int(round(_gain)))
+	x += Kit.text(self, Vector2(x, base - 1.0), word, P.FS_LABEL, my_color.darkened(0.2) if landed or gap > 0.001 else P.INK, false, -1.0, P.display()) + 26.0
+	if size.x - 60.0 - x > 90.0:
+		var shown_line := line.duplicate()
+		shown_line["have"] = have
+		draw_ruler(self, Vector2(x, size.y / 2.0 + 6.0), size.x - 60.0 - x, shown_line, their_have(their_goal if not hush else null, str(line.id)), my_color, their_color)
+	Icons.draw(self, "chevron", Vector2(size.x - 22.0, size.y / 2.0), 20.0, Color(0, 0, 0, 0), P.INK_MID)
 
 
 ## 两个人过的是不是同一关

@@ -1240,7 +1240,7 @@ func _core(st: SurfaceTool, r: Vector3, xf: Transform3D, seg: int, rings: int) -
 ## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
 ## shade：另记一份给阴影图，叶片照抄，芯粗一档
 func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, shade: SurfaceTool = null, far := false) -> void:
-	_core(st, r * 0.86, Transform3D(Basis(), c), 6 if far else 10, 4 if far else 7)
+	_core(st, r * 0.86, Transform3D(Basis(), c), 6 if far else 8, 4 if far else 6)      # 芯子外头插满了叶片，边又被着色器啃成毛的，八棱看不出来
 	var into := [st] if shade == null else [st, shade]
 	if shade != null:
 		_core(shade, r * 0.86, Transform3D(Basis(), c), 6, 4)
@@ -1261,6 +1261,10 @@ func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, sh
 		var tint := Color(_rng.randf(), 0, 0)
 		var q := [at - right * h - up * h, at + right * h - up * h, at + right * h + up * h, at - right * h + up * h]
 		var uv := [Vector2(2, 0), Vector2(3, 0), Vector2(3, 1), Vector2(2, 1)]
+		if shade != null and i % 2 == 1:      # 影子里只要叶片的一半：芯是实的，叶片只管把影子的边弄毛
+			into = [st]
+		elif shade != null:
+			into = [st, shade]
 		for k in [0, 2, 1, 0, 3, 2]:
 			for t: SurfaceTool in into:
 				t.set_color(tint)

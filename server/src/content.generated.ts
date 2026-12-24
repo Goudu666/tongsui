@@ -121210,7 +121210,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "13afb7fc1ce8",
+ "version": "23a1264b3645",
  "drama": {
   "recall": {
    "letter": {
@@ -171746,8 +171746,8 @@ var CONTENT: Content = {
    "hug": "一把抱住",
    "jump": "跟着一块儿蹦",
    "knew": "「我早知道。」",
-   "sit": "腿软了，先坐下",
-   "beside": "挨着坐下",
+   "sit": "腿软了，先靠一会儿",
+   "beside": "挨着站会儿",
    "soda": "递一瓶汽水",
    "quiet": "什么也不问",
    "go": "拉起来就走",
@@ -171788,10 +171788,10 @@ var CONTENT: Content = {
     "text": "{b}说早知道，一点也不稀奇。纸拿倒了，半天没发现。"
    },
    "run.ok.teen.sit": {
-    "text": "{b}先坐下了，说腿软。{a}说：「考的是我。」"
+    "text": "{b}先靠到墙上，说腿软。{a}说：「考的是我。」"
    },
    "run.ok.young.sit": {
-    "text": "{b}一屁股坐在台阶上。{a}也坐下，两个人对着一张纸乐。"
+    "text": "{b}往墙上一靠，腿软。{a}也靠过去，两个人对着一张纸乐。"
    },
    "run.ok.far.loud": {
     "text": "两头一块儿喊，谁也没听清谁。楼道里有人出来看。"
@@ -171806,12 +171806,12 @@ var CONTENT: Content = {
     "text": "那头半天没声。{a}喂了两声，{b}说：「在呢，我站起来了。」"
    },
    "plain.bad.teen.beside": {
-    "text": "{b}挨着坐下，没说话。路灯亮了，{a}才把小方块打开。",
-    "memory": "坐到路灯亮"
+    "text": "{b}挨着站住，没说话。路灯亮了，{a}才把小方块打开。",
+    "memory": "站到路灯亮"
    },
    "plain.bad.young.beside": {
-    "text": "{b}挨着坐下。坐到路灯都亮了，{a}把纸递过去：「你看吧。」",
-    "memory": "坐到路灯亮"
+    "text": "{b}站到边上。站到路灯都亮了，{a}把纸递过去：「你看吧。」",
+    "memory": "站到路灯亮"
    },
    "plain.bad.teen.soda": {
     "text": "汽水递过来，瓶盖已经起开了。{a}喝得太急，打了个嗝，两个人都笑了。",
@@ -171860,10 +171860,10 @@ var CONTENT: Content = {
     "text": "{b}看了一会儿，说：「过了。」{a}摸摸自己的脸，问是哪儿露的。"
    },
    "straight.ok.teen.beside": {
-    "text": "{b}刚挨着坐下，要说没事，{a}把纸翻过来了。白坐了。"
+    "text": "{b}刚站到边上，要说没事，{a}把纸翻过来了。白担心了。"
    },
    "straight.ok.young.beside": {
-    "text": "{b}挨着坐下，想好了三句宽心话，一句也没用上。"
+    "text": "{b}挨着站住，想好了三句宽心话，一句也没用上。"
    },
    "straight.ok.teen.soda": {
     "text": "{a}接过汽水，喝得见了底，才说过了。{b}说：「你把瓶子还我。」"
@@ -171898,7 +171898,7 @@ var CONTENT: Content = {
     "memory": "让出来的半个座"
    },
    "straight.bad.teen.beside": {
-    "text": "{b}挨着坐下。{a}绷了一会儿，没绷住，把脸埋进胳膊里。{b}没动。",
+    "text": "{b}站到边上。{a}绷了一会儿，没绷住，把脸埋进胳膊里。{b}没动。",
     "memory": "没绷住的那会儿"
    },
    "straight.bad.young.beside": {
@@ -171914,7 +171914,7 @@ var CONTENT: Content = {
     "memory": "太凉的汽水"
    },
    "straight.bad.teen.knew": {
-    "text": "{b}说：「装，接着装。」{a}没笑。{b}愣了一下，赶紧挨着坐下了。",
+    "text": "{b}说：「装，接着装。」{a}没笑。{b}愣了一下，赶紧站到边上了。",
     "memory": "说到一半的话"
    },
    "straight.bad.young.knew": {

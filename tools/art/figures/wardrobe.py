@@ -1707,7 +1707,7 @@ def girl_middle(body):
         out.append(piece("belttail", tail, False, "leather", (2, 1), flip=False, relief=edge_relief))
         for n_, S in (("l", SL), ("r", SR)):  # 袖口一道襻
             out.append(piece("sleevecuff_" + n_, gaussian_filter1d(cuff(S, .84, .90, .0045), .8, axis=0), True, "trim", (2, 5), relief=lambda s_, r_, W_, H_: stitch(np.minimum(r_, H_ - r_) - .004, s_)))
-        return out + hairstick(s, -.30)
+        return out + hairstick(s, "side")
     return _suit(body, True, dict(TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .008, .016, .024, .030, .034])),
                  dict(hem=.09, dip=.020, roll=.076, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
                  dict(stuff="crepe", hem=-.200, open=6.0, lip=True, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
@@ -1745,7 +1745,7 @@ def girl_old(body, arms="top", stick=True, thin=False):
             out.append(piece("frog_%d_k" % i, w[0] + n[0] * .010 + e * .0062, True, "trim", (1, 1)))  # 中间的疙瘩
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(cuff(S, .90 if thin else .93, 1.0, .004), .8, axis=0), True, "trim", (3, 8)))
-        return out + (hairstick(s, -.16) if stick else [])
+        return out + (hairstick(s, "top") if stick else [])
     puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, cap=.26 if arms == "top" else .12, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
     if thin:
         puff.update(stuff="crepe", hem=-.030, short=.45, cap=.62, relief=lambda s, r, W, H: seam(s - W * .27) + seam(s - W * .73), arm=lambda s, r, W, H: seam(s - W * .02),
@@ -1910,10 +1910,15 @@ def piping(line, r, n=8):
     return p[:, None] + (x[:, None] * np.cos(a) + y[:, None] * np.sin(a)) * r
 
 
-def hairstick(s, low):
-    """髻上横着插的一根红簪子，一头一粒珠。小时候的红头绳、二十来岁的红发卡，到老都在头上留一点红。"""
+STICK = dict(low=((-.60, .22, -1.20), (.62, .00, -1.22)),       # 横穿后颈上头的髻
+             top=((-.68, 1.60, -.84), (.68, 1.36, -.90)),        # 横穿头顶的髻，正面看两头都露着
+             side=((-.46, -.10, -1.24), (.10, -.66, -1.26)))     # 别在侧马尾的根上
+
+
+def hairstick(s, where="low"):
+    """髻上横着插的一根红簪子，一头一粒珠。小时候的红头绳、二十来岁的红发卡，到老都在头上留一点红。发型换了，簪子跟着换地方。"""
     c, R = s.b["skull"]
-    a, b = np.array([-.60, low + .24, -1.20]), np.array([.62, low + .02, -1.22])
+    a, b = np.array(STICK[where])
     t = np.linspace(0, 1, 14)[:, None]
     u, v = np.linspace(-np.pi, np.pi, 14, endpoint=False), np.linspace(.05, np.pi - .05, 8)[:, None]
     e = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v) + 0 * u], -1)

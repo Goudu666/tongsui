@@ -86,6 +86,23 @@ def collar(m, J, y0, front, back):
     return v.astype(np.float32)
 
 
+def repin(m, J, c, R, new):
+    """换了发型，簪子挪到新地方：做好的衣服不重做，只把那根红簪子转过去。c、R 是头心和半径，new 是新的两头（头半径为一）。"""
+    v = m["v"].astype(float).copy()
+    q = np.flatnonzero((np.floor(m["col"][:, 0] * 16).astype(int) == SLOTS.index("stripe")) & (v[:, 1] > J["head"][1] + .02))
+    x = v[q]
+    d = np.linalg.svd(x - x.mean(0), full_matrices=False)[2][0]
+    d = d * np.sign(d[0])
+    s = (x - x.mean(0)) @ d
+    a, b = c + np.array(new) * R
+    e = (b - a) / np.linalg.norm(b - a)
+    k = np.cross(d, e)                                        # 转过去，粗细不变，长短按新的两头
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    side = (x - x.mean(0) - np.outer(s, d)) @ (np.eye(3) + K + K @ K / (1 + d @ e)).T
+    v[q] = (a + b) / 2 + side + np.outer(s * np.linalg.norm(b - a) / np.ptp(s), e)
+    return v.astype(np.float32)
+
+
 def patch(path, how, *k):
     """改做好的 glb：只动位置那一段，别的字节原样。"""
     d = bytearray(open(path, "rb").read())
@@ -121,6 +138,11 @@ if __name__ == "__main__":
     if sys.argv[1] == "--collar":                           # taper.py --collar 从多高起（米） 前头几成 后头几成 文件...
         for f in sys.argv[5:]:
             patch(f, collar, *map(float, sys.argv[2:5]))
+    elif sys.argv[1] == "--repin":                          # taper.py --repin side|top 头心x 头心y 头心z 头半径 文件...（头心、半径是 dress.py 打出来的那行）
+        from wardrobe import STICK
+        x = list(map(float, sys.argv[3:7]))
+        for f in sys.argv[7:]:
+            patch(f, repin, np.array(x[:3]), x[3], STICK[sys.argv[2]])
     else:
         *files, mid, low = sys.argv[1:]
         for f in files:

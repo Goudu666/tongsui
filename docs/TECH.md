@@ -75,6 +75,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `room_walk.ts` | 壳：两个人一起走，谁领着谁、一块儿过门、去找 TA 直接到（不进存档） | [DUET.md](DUET.md) 第九节 |
 | `room_keep.ts` | 壳：留一天在房间里的那一半，变了就把各人看得见的那一份发给各人、电脑那一位什么时候留 | [KEEP.md](KEEP.md) |
 | `room_nature.ts` | 壳：性子在房间里的那一半，电脑那一位怎么说你 | [NATURE.md](NATURE.md) |
+| `room_side.ts` | 壳：拼一片天（样机），把一边的话原样转给另一边，两个人都在就让日子停着 | [SIDE.md](SIDE.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
@@ -154,6 +155,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 41 GATE | 双向 | 投胎推门。上行 `{on}`（按着门 / 松手），下行 `{role,on}` 只转给另一个人；只在投胎那一段收，不进存档，不改家境。`rolls[role].home.gate` 为真安装包才发，没有抬协议 |
 | 42 ASIDE | 双向 | 插一手（`aside.ts`，设计见 docs/DUET.md 第八节）。上行 `{look}`（正看着 TA 那张卡 / 收起来）、`{say: 选项}`（指一项）、`{grab: 选项}`（替 TA 说了），下行 `{event, by, kind: look/say/grab, id/on}` 两边都收。`EVENT` 和快照的 `event` 带着 `aside: {by, grab, kind?, id?}` 才发，没有抬协议 |
 | 44 WALK | 双向 | 两个人一起走（`room_walk.ts`，[DUET.md](DUET.md) 第九节）。c→s `{ready}` 我这台会牵手 / `{hold}` 按住 TA / `{take}` 换我领着 / `{off}` 松手 / `{go: "mate" 或点位 id 或 "zone:<地方>" 或 "scene:<图>", seq}` 一个人赶路，直接到；s→c `{kind: hold / drift / pull / off, by, act, why}`，只发给说过 `ready` 的。`WORLD.walk` 是 `{lead, n, led}`，没牵着是空的，有这一栏的服务器才认，没有抬协议 |
+| 50 SIDE | 双向 | 拼一片天，样机（`room_side.ts`，[SIDE.md](SIDE.md)）。c→s `{hi}` 点开了、`{bye}` 走了，别的原样转给对门；s→c 对门的原话，或服务器自己的 `{srv: wait｜none｜busy｜call｜off}`。不进存档，没有抬协议：旧服务器不认，安装包等四秒就换成一台上看的 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。

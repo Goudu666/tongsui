@@ -4,6 +4,7 @@ extends Node
 ## 布景只有朝镜头这一面，所以不许绕到人背后去：左右转多少、多近多远，每张图在 LIMITS 里有数，没写的用 FREE。
 ## 摆好的一整套（frame()）就是一张照片的「底片」：几个数，发给对方、记进存档，哪台机器上都洗得出同一张。
 
+const ABOARD := ["bus"]   ## 镜头自己也在屋里（车上）的图：剖面跟前也算屋里，雨和落叶一片都不撒
 const Looks := preload("res://scripts/ui/photo_looks.gd")
 const Air := preload("res://scripts/world3d/photo_air3d.gd")
 const COC := preload("res://shaders/3d/photo_coc.gdshader")
@@ -195,7 +196,7 @@ func aim(cam: Camera3D) -> void:
 	_coc.set_shader_parameter("power", power_at(d) / tall if blur > 0.01 else 0.0)
 	Looks.pour(_dof, look, look_k)
 	stage.post.set_shader_parameter("halo", (0.0 if stage.scene_id in stage.SLANT_SETS else 0.3) * stage.night + Looks.halo(look, look_k))
-	air.fall(Air.kind_of(stage.season, stage.weather, stage.scene_id in stage.INDOOR_SETS))
+	air.fall(Air.kind_of(stage.season, stage.weather, stage.scene_id in stage.INDOOR_SETS or stage.scene_id in ABOARD))
 	air.follow(cam, not stage.weather_mask().is_empty(), stage.night)
 
 

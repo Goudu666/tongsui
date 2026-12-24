@@ -375,10 +375,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
   // 补到 MORE 条还出不来的才算真出不来；平常一件都不落空，这一段不花时间。
   const MORE = 3000;
-  const late = [], lateIds = new Set();
+  const late = [];
   for (let seed = LIVES + 1; never.length > 0 && seed <= LIVES + MORE; seed++) {
     const ids = new Set(oneLife(seed).seen.map((k) => k.split(":")[1]));
-    for (const id of never.filter((x) => ids.has(x))) { late.push(`${id}（第 ${seed} 条）`); lateIds.add(id); }
+    for (const id of never.filter((x) => ids.has(x))) late.push(`${id}（第 ${seed} 条）`);
     never = never.filter((x) => !ids.has(x));
   }
   if (late.length) console.log(`  补抽：${late.join("、")}`);
@@ -531,9 +531,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.ok((flagsSeen.get(f) ?? 0) > 0, `故事线索 ${f} 从来没被打上`);
   }
   // 隔世：每一种痕迹都有人带着出生过；藏着的天赋出过事以后抽得到；街坊记住的事每条都有人被记住过
-  // 孩子考大学想到一起的（leg_p_kid_uni）1500 世里一两回，挪一下就是 0：补抽的那几世里碰上了要它的那件事，也算有人带着出生过
-  const bornLate = (f) => [...lateIds].some((id) => (byId.get(id).requires?.flags ?? []).includes(f));
-  for (const f of ["leg_any", "leg_house", ...C.legacy.traces.map((t) => "leg_" + t)].filter((f) => !held([f]))) assert.ok((flagsSeen.get(f) ?? 0) > 0 || bornLate(f), `痕迹 ${f} 从来没人带着出生`);
+  // 孩子考大学想到一起的（leg_p_kid_uni）1500 世里一两回，挪一下就是 0。定向回放里那一对（parents → notice）上一世真考上了、
+  // 这一世带着它出生：回放里有人带着的也算
+  const carried = (f) => focused.some(({ s }) => ["qing", "mei"].some((r) => s.persons[r].flags.includes(f)));
+  for (const f of ["leg_any", "leg_house", ...C.legacy.traces.map((t) => "leg_" + t)].filter((f) => !held([f]))) assert.ok((flagsSeen.get(f) ?? 0) > 0 || carried(f), `痕迹 ${f} 从来没人带着出生`);
   for (const t of C.talents.filter((t) => t.unlock)) assert.ok((talentSeen.get(t.id) ?? 0) > 0, `藏着的天赋 ${t.name} 出过事以后也没人抽到`);
   // 活过九十要一辈子吃好睡好，这里不模拟过日子（同上面高寿的小结）
   const slow = new Set(C.remembered.filter((a) => (a.requires.minDiedAge ?? 0) >= 85).map((a) => a.id));

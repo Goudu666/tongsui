@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 给 tools/shots/drama.gd 准备重场戏：影子过几辈子，每件重场戏头一回碰上的时候，把当时的局面、EVENT、LOG 原样记下来。
 // 用法：npm run content && npm run server:build && node tools/shots/drama_dump.mjs <输出.json> [几世，默认 6] [--only=s7_dig,ls_] [--force=y_fight_quota:27:why/why:rx_quota_hid/rx_quota_knew+rx_quota_paper]
-//   --force 影子自己走不到一块儿去的（吵翻、和好）：到了这个岁数直接摆上。逗号隔开几件，每件是 事件:岁数:小满选的/阿蘅选的:小满身上的标记/阿蘅身上的
+//   --force 影子自己走不到一块儿去的（吵翻、和好）：到了这个岁数直接摆上。逗号隔开几件，每件是 事件:岁数:小满选的/阿蘅选的:小满身上的标记/阿蘅身上的:哪张图@第几段（可以不写）
 import { writeFileSync } from "node:fs";
 import { G, C, fakeNakama, room } from "../../server/test/harness.mjs";
 
@@ -44,7 +44,7 @@ for (let i = 0; i < lives; i++) {
   }
 }
 for (const f of ((process.argv.find((a) => a.startsWith("--force=")) || "").slice(8).split(",")).filter(Boolean)) {
-  const [id, age, picks, flags] = f.split(":");
+  const [id, age, picks, flags, place] = f.split(":");
   const s = G("lifeCreate")(7919, C, undefined, undefined, true);
   for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, { qing: "小满", mei: "阿蘅" });
   R.state.record.life = s;
@@ -58,6 +58,11 @@ for (const f of ((process.argv.find((a) => a.startsWith("--force=")) || "").slic
   const ev = G("lifeFindEvent")(C, id);
   const roles = ev.kind === "solo" ? ["qing"] : who;
   const pe = { eventId: id, kind: ev.kind, roles, choices: {}, shadow: [] };
+  if (place) {
+    const [scene, slot] = place.split("@");
+    who.forEach((r, i) => { const sp = C.map.spots.find((x) => x.scene === scene && (r === "qing" || !x.id.endsWith("_qing"))); Object.assign(s.world.actors[r], { x: sp.at[0] + i * 70, y: sp.at[1], action: null }); });
+    s.world.slot = Number(slot); s.world.minute = G("SLOTS")[slot][0];
+  }
   s.world.event = pe;
   const shot = { id, event: plain({ event: G("eventView")(s, pe), locks: {}, pulls: {}, costs: {}, hooks: {}, drama: G("dramaBefore")(s, C, pe) || undefined }), snapshot: plain(G("snapshot")(R.state, "qing")), world: plain(G("worldView")(R.state)), me: "qing", age: G("lifeAgeAt")(s.turn) };
   let entry = null;

@@ -1,5 +1,5 @@
 {
- "version": "1bc2b5e4469f",
+ "version": "15fddbd89ae4",
  "drama": {
   "recall": {
    "letter": {
@@ -376,6 +376,111 @@
      "extra": "{me}多买了一套，说是给三楼的。",
      "s1_breakfast_apart.extra": "{me}多买了一套，递过来。一人两套，烫得直倒手。",
      "half": "{me}把一套掰成两半，大的那半递了过来。"
+    }
+   },
+   "sore_letter": {
+    "from": [
+     "s4_letter_away",
+     "s4_letter_army",
+     "s4_letter_abroad",
+     "s4_letter_gone"
+    ],
+    "as": {
+     "unsent": "「天天下楼看信箱。你一封也没有。」",
+     "card": "「就一张贺卡，印好的字，签个名。」"
+    }
+   },
+   "sore_leave": {
+    "from": [
+     "s4_leave",
+     "s4_leave_apart",
+     "s4_leave_far",
+     "s4_leave_army",
+     "s4_leave_gone"
+    ],
+    "as": {
+     "wave": "「走的那天，你就摆摆手，一句话没有。」"
+    }
+   },
+   "sore_split": {
+    "from": [
+     "s4_stay",
+     "s4_stay_apart"
+    ],
+    "as": {
+     "split": "「到了路口，你头也没回。」"
+    }
+   },
+   "sore_note": {
+    "from": [
+     "s3_note",
+     "s3_note_apart",
+     "s3_note_knob"
+    ],
+    "as": {
+     "keep": "「给你的那张纸条，拆没拆，你一句话没有。」"
+    }
+   },
+   "sore_menu": {
+    "from": [
+     "s4_menu",
+     "s4_menu_gap"
+    ],
+    "as": {
+     "split": "「头一回下馆子，你非要各付各的。」"
+    }
+   },
+   "sore_gao": {
+    "from": [
+     "m_gaokao"
+    ],
+    "as": {
+     "away": "「填那么远，你问都没问我一句。」",
+     "abroad": "「走那么远，你问都没问我一句。」",
+     "army": "「说当兵就当兵，你跟谁商量了。」"
+    }
+   },
+   "sore_door": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "「三岁你就这样，敲三下，也不说你是谁。」",
+     "hide": "「三岁那回你就躲着，一声不出。」",
+     "candy": "「三岁那块糖，化得粘手。我也没说你。」",
+     "frog": "「三岁那只青蛙，你就给我看了一眼。」",
+     "paper": "「三岁那只纸青蛙，蹦一下就塌了。」",
+     "swap": "「三岁换走的那只青蛙，你到今天没还。」",
+     "s1_meet_gap.swap": "「三岁你上了我家的车，还不肯下来。」"
+    }
+   },
+   "blunt": {
+    "from": [
+     "s1_door",
+     "s1_door_frogs",
+     "s1_meet",
+     "s1_meet_gap"
+    ],
+    "as": {
+     "knock": "「三岁是我先敲的，到今天还是我先。不敲了。」",
+     "hide": "「三岁那回我不敢出声，在你跟前就没敢过。」",
+     "candy": "「打三岁起，好的都紧着你。你给过我什么。」",
+     "frog": "「打三岁起，都是我哄着你。我哄累了。」",
+     "paper": "「打三岁起，都是我哄着你。我哄累了。」",
+     "swap": "「那只青蛙你还我。往后谁也不欠谁。」",
+     "s1_meet_gap.swap": "「坐过你家一回车，我矮了你二十年。」",
+     "_": "「认识二十年，没有一回是你先来找我。」"
+    }
+   },
+   "unsay": {
+    "from": [
+     "rf_night"
+    ],
+    "as": {
+     "sharp": "「那天那句，不算。」"
     }
    }
   },
@@ -3923,6 +4028,240 @@
        "turn": "{ta}也站着，回过了头。",
        "word": "「那年……」{ta}说。",
        "on": "{ta}没有回头。"
+      }
+     }
+    ]
+   },
+   "rf_night": {
+    "before": [
+     {
+      "say": "末一挂炮也响完了，满地都是红纸。"
+     },
+     {
+      "any": [
+       {
+        "say": "{ta}说：{me.sore_letter}"
+       },
+       {
+        "say": "{ta}说：{me.sore_leave}"
+       },
+       {
+        "say": "{ta}说：{me.sore_note}"
+       },
+       {
+        "say": "{ta}说：{me.sore_split}"
+       },
+       {
+        "say": "{ta}说：{me.sore_menu}"
+       },
+       {
+        "say": "{ta}说：{me.sore_gao}"
+       },
+       {
+        "say": "{ta}说：「你这人，有话从来不直说。」"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "say": "你说：{ta.sore_letter}"
+       },
+       {
+        "say": "你说：{ta.sore_leave}"
+       },
+       {
+        "say": "你说：{ta.sore_note}"
+       },
+       {
+        "say": "你说：{ta.sore_split}"
+       },
+       {
+        "say": "你说：{ta.sore_menu}"
+       },
+       {
+        "say": "你说：{ta.sore_gao}"
+       },
+       {
+        "say": "你说：「你这人，有话从来不直说。」"
+       }
+      ],
+      "twin": "你说：「你不也一样。」"
+     },
+     {
+      "say": "越翻越早，一直翻到三岁那天。"
+     },
+     {
+      "say": "{ta}说：{me.sore_door}"
+     },
+     {
+      "say": "你说：{ta.sore_door}",
+      "twin": "你说：「你还说我。」"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "sharp": "你说：{me.blunt}",
+       "swallow": "话到嘴边，你咽回去了。",
+       "sorry": "「对不住。」你说。",
+       "up": "你掉头走了。脚底下全是红纸。"
+      }
+     },
+     {
+      "ta": {
+       "sharp": "{ta}说：{ta.blunt}",
+       "swallow": "{ta}张了张嘴，又闭上了。",
+       "sorry": "「对不住。」{ta}说。",
+       "up": "{ta}掉头走了，走得很快。"
+      }
+     },
+     {
+      "either": [
+       "sharp"
+      ],
+      "say": "对岸还有人在放炮。响一声，亮一下。"
+     }
+    ]
+   },
+   "rf_queue": {
+    "before": [
+     {
+      "near": true,
+      "say": "好些日子了。远远看见，都换条路走。"
+     },
+     {
+      "near": false,
+      "say": "有一个在外地，回来待两天。没跟对方说。"
+     },
+     {
+      "say": "三岁那年，也是这条队。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "tug": [
+        "你伸出手，攥住一片衣角。",
+        "「这回没攥错。」你说。"
+       ],
+       "buy": "「两套。」你说。递过去一套，烫手。",
+       "call": "你喊了一声。喊的是小名。",
+       "back": "你从队里退了出来。"
+      }
+     },
+     {
+      "ta": {
+       "tug": [
+        "有人攥住了你的衣角。",
+        "「这回没攥错。」{ta}说。"
+       ],
+       "buy": "{ta}递过来一套煎饼。多放了葱花。",
+       "call": "{ta}喊了一声。喊的是小名。",
+       "back": "再一抬头，{ta}不在队里了。"
+      }
+     },
+     {
+      "ta": {
+       "tug": "{ta}说：{ta.unsay}",
+       "buy": "{ta}说：{ta.unsay}",
+       "call": "{ta}说：{ta.unsay}"
+      }
+     },
+     {
+      "me": {
+       "tug": "你说：{me.unsay}",
+       "buy": "你说：{me.unsay}",
+       "call": "你说：{me.unsay}"
+      }
+     }
+    ]
+   },
+   "rf_door": {
+    "before": [
+     {
+      "near": true,
+      "say": "好些日子了。听见那边的脚步，就晚一会儿出门。"
+     },
+     {
+      "near": false,
+      "say": "有一个在外地，回来待两天。没跟对方说。"
+     },
+     {
+      "say": "三岁那年，也是隔着这两扇门。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "knock": "你敲了三下。",
+       "candy": "你趴下去，把糖推出了门缝。",
+       "open": "你把门打开了。",
+       "back": "你吹了蜡。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "对面，三下。",
+       "candy": "对面门缝底下，推出来一块糖。",
+       "open": "对面的门开了。",
+       "back": "对面那条光灭了。"
+      }
+     },
+     {
+      "ta": {
+       "knock": "{ta}说：{ta.unsay}",
+       "candy": "{ta}说：{ta.unsay}",
+       "open": "{ta}说：{ta.unsay}"
+      }
+     },
+     {
+      "me": {
+       "knock": "你说：{me.unsay}",
+       "candy": "你说：{me.unsay}",
+       "open": "你说：{me.unsay}"
+      }
+     }
+    ]
+   },
+   "rf_last": {
+    "before": [
+     {
+      "say": "小时候一人一块的那种。如今不好找了。"
+     },
+     {
+      "say": "那只手，你不用抬头也认得。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "half": "「掰开。」你说。",
+       "give": "「你拿着。」你说。",
+       "name": "你喊了一声。喊的是小名。",
+       "back": "你把手缩了回来。"
+      }
+     },
+     {
+      "ta": {
+       "half": "「掰开。」{ta}说。",
+       "give": "「你拿着。」{ta}说。",
+       "name": "{ta}喊了一声。喊的是小名。",
+       "back": "{ta}把手缩了回去。"
+      }
+     },
+     {
+      "ta": {
+       "half": "{ta}说：{ta.unsay}",
+       "give": "{ta}说：{ta.unsay}",
+       "name": "{ta}说：{ta.unsay}"
+      }
+     },
+     {
+      "me": {
+       "half": "你说：{me.unsay}",
+       "give": "你说：{me.unsay}",
+       "name": "你说：{me.unsay}"
       }
      }
     ]
@@ -17919,6 +18258,7 @@
     "notFlags": [
      "rx_quota_asked",
      "p_estranged",
+     "p_reunited",
      "p_married"
     ]
    },
@@ -18035,6 +18375,7 @@
     ],
     "notFlags": [
      "p_estranged",
+     "p_reunited",
      "p_married"
     ]
    },
@@ -18154,6 +18495,7 @@
     ],
     "notFlags": [
      "p_estranged",
+     "p_reunited",
      "p_married",
      "p_lovers"
     ]
@@ -84426,6 +84768,595 @@
    "catches": []
   },
   {
+   "id": "rf_night",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "notFlags": [
+     "p_estranged",
+     "p_married"
+    ]
+   },
+   "title": "话赶话",
+   "text": "炮放完了，人都散了。本来是说笑，说着说着，话赶话，把旧账都翻了出来。",
+   "options": [
+    {
+     "id": "sorry",
+     "text": "先说「对不住」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "swallow",
+     "text": "把那句咽回去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sharp",
+     "text": "把最难听的实话说了",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "up",
+     "text": "掉头就走",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "sharp": {
+     "text": "两句话一块儿出的口，都是实话。说完了，都愣在那儿。往后见着，都绕着走。",
+     "memory": "都是实话",
+     "bond": {
+      "sync": 1,
+      "close": -12
+     },
+     "flags": [
+      "p_estranged",
+      "p_fight_night"
+     ]
+    },
+    "swallow": {
+     "text": "都张了张嘴，都没说。站了一会儿，一个说「回吧」，一个说「嗯」。",
+     "memory": "没说的那句",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
+    "sorry": {
+     "text": "「对不住。」「对不住。」撞在一块儿了。风把地上的炮仗皮刮起来，落了两个人一头。",
+     "memory": "一头炮仗皮",
+     "bond": {
+      "sync": 4,
+      "close": 6
+     },
+     "flags": []
+    },
+    "up": {
+     "text": "一个往东，一个往西，都等着后头那个喊一声。走到头了，谁也没喊。往后见着，都绕着走。",
+     "memory": "谁也没喊",
+     "bond": {
+      "sync": 1,
+      "close": -10
+     },
+     "flags": [
+      "p_estranged",
+      "p_fight_night"
+     ]
+    }
+   },
+   "dissonance": {
+    "text": "话没说完就散了。走出去老远，都回了一下头，没对上。",
+    "bond": {
+     "close": -3
+    },
+    "flags": []
+   },
+   "anyone": {
+    "sharp": {
+     "text": "那句话出了口，就收不回来了。另一个站了一会儿，点点头，走了。往后见着，都绕着走。",
+     "memory": "收不回来的话",
+     "bond": {
+      "close": -12
+     },
+     "flags": [
+      "p_estranged",
+      "p_fight_night"
+     ]
+    }
+   },
+   "fixed": true,
+   "catches": []
+  },
+  {
+   "id": "rf_queue",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "p_estranged",
+     "p_apart"
+    ],
+    "notFlags": [
+     "p_reunited"
+    ]
+   },
+   "title": "还是那条队",
+   "text": "早点铺的队排到了马路上。隔着一个人，站着那个同岁的。头发剪短了，也认得。",
+   "options": [
+    {
+     "id": "tug",
+     "text": "伸手拽一下衣角",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "buy",
+     "text": "多买一套，递过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "call",
+     "text": "喊一声小名",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "back",
+     "text": "换一家去买",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "tug": {
+     "text": "两只手都伸了出来，攥了个正着。后头的人喊：「走不走啊？」",
+     "memory": "没攥错",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "buy": {
+     "text": "都多买了一套。四套煎饼，两个人，站在马路边上吃，吃到凉了也没吃完。",
+     "memory": "四套煎饼",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "call": {
+     "text": "两个小名一块儿喊出了口。一条队的人都回头看，看那两个人笑得直不起腰。",
+     "memory": "一条队都回头",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "back": {
+     "text": "都换了一家，又在那一家碰上了。谁也没说话，煎饼的味儿也不对。",
+     "memory": "味儿不对",
+     "bond": {
+      "sync": 1,
+      "close": -1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "队往前挪了一步，谁也没跟上。后头的人绕过去了，那两个人还站着说话。",
+    "bond": {
+     "close": 12
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "anyone": {
+    "back": {
+     "text": "一个出了队，往街那头去了。轮到另一个，要了两套，又改口说一套。",
+     "memory": "改口说一套",
+     "bond": {
+      "close": -2
+     },
+     "flags": []
+    }
+   },
+   "fixed": true,
+   "catches": []
+  },
+  {
+   "id": "rf_door",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "p_estranged"
+    ],
+    "notFlags": [
+     "p_reunited",
+     "p_apart"
+    ]
+   },
+   "title": "停电",
+   "text": "停电了，两家都点上了蜡。门缝底下一条光，对着一条光，都停在门口，没动。",
+   "options": [
+    {
+     "id": "knock",
+     "text": "在门上敲三下",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "candy",
+     "text": "从门缝推过去一块糖",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "open",
+     "text": "把门打开",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "back",
+     "text": "吹了蜡，回屋",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "knock": {
+     "text": "两边敲在一块儿了，数不清是几下。两扇门一块儿开的。",
+     "memory": "停电那晚",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "candy": {
+     "text": "两块糖顶在楼道当中，谁也过不去谁。门开了，两个人蹲在地上，举着蜡笑。",
+     "memory": "顶住的两块糖",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "open": {
+     "text": "两扇门一块儿开的，两根蜡一块儿让风吹灭了。黑着，谁也没关门。",
+     "memory": "吹灭的蜡",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "back": {
+     "text": "两条光，一前一后灭了。",
+     "memory": "灭了的光",
+     "bond": {
+      "sync": 1,
+      "close": -1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "门开了条缝，又开大了一点。蜡油滴了一手，谁也没觉出来。",
+    "bond": {
+     "close": 12
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "anyone": {
+    "back": {
+     "text": "一条光灭了。另一条又亮了好一会儿，也灭了。",
+     "memory": "又亮了一会儿",
+     "bond": {
+      "close": -2
+     },
+     "flags": []
+    }
+   },
+   "fixed": true,
+   "catches": []
+  },
+  {
+   "id": "rf_last",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "p_estranged"
+    ],
+    "notFlags": [
+     "p_reunited"
+    ]
+   },
+   "title": "最后一块",
+   "text": "小卖部的糖罐子见了底，就剩末了那块。两只手一块儿伸进去，碰上了。",
+   "options": [
+    {
+     "id": "half",
+     "text": "掰成两半",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "give",
+     "text": "说「你拿着」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "name",
+     "text": "喊一声小名",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "back",
+     "text": "缩回手，走了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "half": {
+     "text": "一块糖硌在柜台沿上，两个人一人按着一头。磕开了，一大一小，都去拿小的。",
+     "memory": "都拿小的",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "give": {
+     "text": "「你拿着。」「你拿着。」让到老板把罐子盖上了：「拿走拿走，不要钱。」",
+     "memory": "不要钱的糖",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "name": {
+     "text": "两个小名一块儿喊了出来。这把岁数了，老板抬头看了看，没见着小孩。",
+     "memory": "没见着小孩",
+     "bond": {
+      "sync": 5,
+      "close": 14
+     },
+     "flags": [
+      "p_reunited"
+     ]
+    },
+    "back": {
+     "text": "两只手都缩了回去。那块糖在罐子底下，又搁了一个夏天。",
+     "memory": "罐子底下的糖",
+     "bond": {
+      "sync": 1,
+      "close": -1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个要让，一个不接。推来推去，糖掉在地上，两个人都蹲下去找。",
+    "bond": {
+     "close": 12
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "anyone": {
+    "back": {
+     "text": "一个走了。另一个买下那块糖，在门口站到化了。",
+     "memory": "化了的糖",
+     "bond": {
+      "close": -2
+     },
+     "flags": []
+    }
+   },
+   "fixed": true,
+   "catches": []
+  },
+  {
    "id": "sh_list",
    "kind": "solo",
    "stage": "young",
@@ -104467,6 +105398,7 @@
     "minAge": 22,
     "notFlags": [
      "p_estranged",
+     "p_reunited",
      "p_married"
     ]
    },

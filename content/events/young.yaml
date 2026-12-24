@@ -508,7 +508,7 @@
   when: [1080, 1320]
   hint: 楼下的路灯坏了一盏。
   weight: 2
-  requires: { minAge: 22, notFlags: [p_estranged, p_married] }
+  requires: { minAge: 22, notFlags: [p_estranged, p_reunited, p_married] }
   title: 你变了
   text: 初二晚上，两个人在楼下喝了点酒。不知谁先说了句「你变了」，话就收不住了，一直翻到小时候那只风筝。
   options:

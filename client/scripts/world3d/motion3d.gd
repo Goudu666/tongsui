@@ -225,6 +225,8 @@ func animate(delta: float) -> void:
 			_gait_now = {}
 			if state == "walk" and Walks.BASE.has(role + "_" + stage):
 				_carry = Walks.carry(role + "_" + stage, _trip, felt, air)
+				if bag != null and bag.clashes(_carry):
+					_carry = "pockets"
 				_trip += 1
 		_state = state
 		_since = 0.0
@@ -287,12 +289,12 @@ func animate(delta: float) -> void:
 	if hem != null:
 		_swing_hem(delta)
 	_place_props(p)
-	if bag != null:
-		bag.place(delta, _face_dir())
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
 		_shadow.position.z = float(_pose.get("z", 0.0)) * 0.6
 	_pose_bones()
+	if bag != null:
+		bag.place(delta, _face_dir())      # 骨头摆好了再放：挎着的那几样跟的是骨架，早一步就慢一帧
 
 
 ## 日漫脸别把下巴亮给镜头：仰过头就只剩下颌底下那一片，鼻子眼睛全压扁了。

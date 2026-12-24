@@ -164,7 +164,7 @@ func pick() -> String:
 		var d: Dictionary = DECK[k]
 		if not f.stage in d.at or d.get("who", f.role) != f.role or k in _last or (f.posed and k in BIG) or not _when(str(d.get("when", ""))):
 			continue
-		if f.felt < -0.25 and k in PLAYFUL or k == _partner_now() or not _hand_free(d):
+		if f.felt < -0.25 and k in PLAYFUL or k == _partner_now() or not _hand_free(d) or f.bag != null and f.bag.clashes(k):
 			continue
 		sum += float(d.w)
 		pool.append([k, sum])

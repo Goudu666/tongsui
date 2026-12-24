@@ -50,7 +50,7 @@ static func line(got: Variant) -> String:
 
 
 ## 往 parent 里摆：页眉（哪一天 · 哪件事）、选的那一项、下文、变了什么
-static func build(parent: Container, e: Dictionary, me: String, title: String, option_text: String, nature := "") -> void:
+static func build(parent: Container, e: Dictionary, me: String, title: String, option_text: String, nature := "", my_name := "") -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	parent.add_child(head)
@@ -62,7 +62,10 @@ static func build(parent: Container, e: Dictionary, me: String, title: String, o
 	Kit.rule(parent, Color(P.INK, 0.25))
 	Kit.label(parent, str(e.get("text", "")), 44, P.INK)
 	if e.get("aside") is Dictionary:  # 对方插过手：听没听（duet/aside_ui.gd）
-		Kit.label(parent, str(e.aside.get("line", "")), P.FS_BODY, P.role_color(str(e.aside.get("by", me))))
+		var said := str(e.aside.get("line", ""))
+		if my_name != "":  # 长卷上两个人都写名字；自己这张卡上，自己是「你」
+			said = said.replace(my_name, "你")
+		Kit.label(parent, said, P.FS_BODY, P.role_color(str(e.aside.get("by", me))))
 	add_tags(parent, mine(e, me), me, nature)
 
 

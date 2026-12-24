@@ -131,6 +131,6 @@ func _run() -> void:
 	e.choices = {"qing": ids[1], "mei": null}
 	e.aside = {"by": "mei", "kind": "say", "id": ids[2], "heed": false, "line": "阿蘅指的是另一项，小满没听。"}
 	main.cards._show_after(e)
-	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text == e.aside.line), "结果卡上那一句")
+	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text == "阿蘅指的是另一项，你没听。"), "结果卡上那一句，自己是「你」")
 	print("✓ unit_aside" if fails == 0 else "✗ unit_aside：%d 处" % fails)
 	quit(1 if fails > 0 else 0)

@@ -102,6 +102,7 @@ function knockPalHeard(s: LifelineMatch, life: LifeState, human: Role, out: Knoc
   var k = knockOf(life), pal = lifeOther(human);
   if (out.what === "ward") { if (!out.answer) knockPalPlan(s, "answer", knockPalCopy(life, out.gaps), 1.1); return; }
   if (out.what === "lead") { knockPalPlan(s, "answer", knockPalCopy(life, out.gaps), 1.4); return; }
+  if (out.shut) return; // 吵翻了：听得见，不敲回去
   if (out.what === "hi" && !out.answer) { knockPalPlan(s, "answer", k.code ? k.code.gaps : knockPalCopy(life, out.gaps), 1.6 + knockDice(life, k.count[human], 20) / 10); return; }
   // 人走了：头一天敲，没有人应。往后哪天再敲，隔了很久，响了三下
   if (out.what === "alone" && !life.persons![pal].alive && !k.last && k.alone !== undefined && life.turn > k.alone) {
@@ -139,7 +140,7 @@ function knockPalNight(s: LifelineMatch, life: LifeState, pal: Role) {
   var k = life.knock, w = life.world;
   if (!k || !k.code || !w || w.event || w.slot < SLOTS.length - 1 || s.knockPalDay === life.turn) return;
   s.knockPalDay = life.turn;
-  if (!life.persons![pal].alive) return;
+  if (!life.persons![pal].alive || knockShut(life)) return;
   if (life.turn !== k.code.turn && knockDice(life, 5, 10) >= 4) return;
   knockPalPlan(s, "night", k.code.gaps, 3 + knockDice(life, 7, 6));
 }

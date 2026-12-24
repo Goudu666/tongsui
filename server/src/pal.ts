@@ -57,6 +57,8 @@ interface PalState {
   ask?: { n: number; turn: number; times: number; label: string; left: number; yes: boolean };
   /** 今天空下来做过的那几件：换着花样来 */
   did?: { turn: number; acts: string[] };
+  /** 腻不腻：近来各样事做过几回，过一天淡掉三成。自己挑事的时候先挑不腻的（palTired） */
+  worn?: { turn: number; n: { [act: string]: number } };
   /** 定心思（focus.ts）：为哪一天的掂量、还琢磨几跳。每回整条换掉 */
   aim?: { k: string; wait: number };
   /** 上回写信是哪一天（分在两片的那几年：收到信隔天回一封，好些天没写也写一封） */
@@ -512,12 +514,43 @@ var AUTO_SPEND = 0.05;
  * 照着心思过（focus.ts）：空下来的这一段做什么。吃饭、洗澡、上学上班、去看今天的热闹，palDecide 前头几步已经管了。
  * 花钱的事不替人做主：只有学手艺的交学费；别的一回不超过兜里的 AUTO_SPEND。买家里的东西、挣脸面的菜单，一概不碰
  */
+/** 做一回记一笔；从上回记到今天，每过一天淡掉三成 */
+var PAL_WEAR_KEEP = 0.7;
+/** 近来每多做一回，这件事在心里减几分（长进最多值 0.6 分，远近最多扣 0.4 分） */
+var PAL_WEAR_COST = 0.45;
+function palWear(pal: PalState, turn: number, act: string): { turn: number; n: { [act: string]: number } } {
+  var n: { [act: string]: number } = {}, was = pal.worn;
+  if (was) {
+    var keep = Math.pow(PAL_WEAR_KEEP, Math.max(0, turn - was.turn));
+    for (var k in was.n) if (was.n[k] * keep > 0.1) n[k] = was.n[k] * keep;
+  }
+  n[act] = (n[act] || 0) + 1;
+  return { turn: turn, n: n };
+}
+
+/** 这件事近来做了多少回（0 是新鲜的） */
+function palTired(pal: PalState, turn: number, act: string): number {
+  var w = pal.worn;
+  return w && w.n[act] ? w.n[act] * Math.pow(PAL_WEAR_KEEP, Math.max(0, turn - w.turn)) : 0;
+}
+
+/** 几样差不多的里头挑近来做得最少的，一样少就碰运气 */
+function palLeastTired<T extends { act: Action }>(pal: PalState, turn: number, list: T[]): T {
+  var best = list[0], low = Infinity;
+  for (var i = 0; i < list.length; i++) {
+    var v = palTired(pal, turn, list[i].act.id) + Math.random() * 0.8;
+    if (v < low) { low = v; best = list[i]; }
+  }
+  return best;
+}
+
 function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: number) => number): PalPlan {
   var role = pal.role, w = s.world!, p = s.persons![role], you = lifeOther(role);
   var f = focusOf(c, p)!;
   var go = function (o: { spot: Spot; act: Action; want?: string }, why: string, find?: boolean): PalPlan {
     var had = pal.did && pal.did.turn === s.turn ? pal.did.acts : [];
     pal.did = { turn: s.turn, acts: had.concat([o.act.id]) };
+    pal.worn = palWear(pal, s.turn, o.act.id);
     return { spot: o.spot, act: o.act, why: why, want: o.want, find: find };
   };
   // 累了就睡；晚上那一段还有精神，接着做正经事（不然上班的人一天到晚没有自己的工夫）
@@ -565,12 +598,12 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   var fresh = function (list: { spot: Spot; act: Action }[]) { var l = list.filter(function (x) { return done.indexOf(x.act.id) < 0; }); return l.length ? l : list; };
   // 心里搁着的那桩，一个人就能了的，隔三差五去做
   var mine = free.filter(function (x) { return wishWants(s, c, role, x.act.id) && (alone || !wishWants(s, c, role, x.act.id, true)); });
-  if (mine.length && Math.random() < 0.3) return go(palNearest(mine, far)!, "wish");
+  if (mine.length && Math.random() < (alone ? 0.75 : 0.3)) return go(palNearest(mine, far)!, "wish"); // 一个人的日子，心里那几桩就是要紧事
 
   if (f.kind === "you" || f.kind === "free") {
     var pool = f.kind === "you" ? free.filter(function (x) { return !!x.act.together && (x.act.needs.mood || 0) >= 6 && palBoth(s, c, you, x); }) : free.filter(function (x) { return x.act.money <= 0; });
     if (!pool.length) pool = free;
-    return go(palPick(fresh(f.kind === "free" && Math.random() < 0.4 ? pool : palClose(pool, far))), "focus");
+    return go(palLeastTired(pal, s.turn, fresh(f.kind === "free" && Math.random() < 0.4 ? pool : palClose(pool, far))), "focus");
   }
   if (f.kind === "craft") {
     // 上过几回的先上完；都没上过的挑往后最早用得着的那样（skillView 的 use 按关口远近排）
@@ -602,8 +635,12 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   var best = near.reduce(function (m, x) { return Math.max(m, gain(x)); }, 0);
   var other = near.filter(function (x) { return done.indexOf(x.act.id) < 0 && gain(x) >= best * 0.4; });
   var top = palClose(other.length ? other : near, far).sort(function (x, y) { return gain(y) - gain(x); });
-  // 多半做最长进的那几件里近的，隔三差五换一件：天天坐在同一张桌子前，看的人先闷了
-  return go(Math.random() < 0.7 ? palNearest(fresh(top.slice(0, 4)), far)! : palPick(fresh(top)), "focus");
+  // 长进、远近、腻不腻一块儿掂量：最长进又近的那件天天做就腻了，隔几天自己换一样（docs/FOCUS.md「隔几天换换花样」）
+  var worth = function (x: { spot: Spot; act: Action }): number {
+    return (gain(x) / best) * 0.6 - Math.min(1, far(x.spot.at[0], x.spot.at[1]) / PAL_STROLL) * 0.4 - palTired(pal, s.turn, x.act.id) * PAL_WEAR_COST + Math.random() * 0.1;
+  };
+  var ranked = fresh(top).map(function (x) { return { x: x, v: worth(x) }; }).sort(function (m, n2) { return n2.v - m.v; });
+  return go(ranked[0].x, "focus");
 }
 
 /** 对门正来叫我（去做 actId 这件事；不写就是随便哪件） */
@@ -639,7 +676,7 @@ function palSeek(pal: PalState, s: LifeState, c: Content, f: FocusDef, free: { s
   var ya = w.actors[you]!;
   var best = palClose(pool.filter(function (x) { return score(x) === top; }), palReach(s, c, you, ya));
   pal.sought = { turn: s.turn, n: n + 1 };
-  var pick = palPick(best);
+  var pick = palLeastTired(pal, s.turn, best);
   return { spot: pick.spot, act: pick.act, why: "seek", find: true };
 }
 

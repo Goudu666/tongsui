@@ -375,8 +375,11 @@ function worldStartDay(s: LifeState, c: Content) {
     var far = outsideFar(s, c, role);
     var mayMeet = function (e: LifeEvent): boolean { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); };
     var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
-    if (solos.length > 0 && lifeRand(s) < focusSolo(c, persons[role])) {
-      var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
+    // 六十岁以后五年才一个日子：两个人都在的那两三天，关口、主线已经够满，各自的小事让一让；对门走了以后的日子，每天必有一件，先说那几件跟 TA 有关的
+    var lone = t.stage === "old" && ctx.alone;
+    var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
+    if (solos.length > 0 && lifeRand(s) < chance) {
+      var pick = lifePickWeighted(s, solos, function (e) { return lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight; })!;
       fate[role] = pick.id;
     }
     // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来
@@ -864,6 +867,24 @@ function worldTrace(s: LifeState, actId: string, age: number) {
   all[actId] = ages;
 }
 
+/** 搭伴那一句：头一回说 map.yaml 里那句，往后挑这个岁数能说的里头说得最少的（content/together.yaml） */
+function worldTogetherLine(s: LifeState, act: Action): string {
+  var tg = act.together!, first = tg.text || "你们一起" + act.label + "。";
+  if (!tg.more) return first;
+  var age = lifeAgeAt(s.turn), said: { [text: string]: number } = {};
+  for (var i = 0; i < s.log.length; i++) {
+    var e = s.log[i];
+    if (e.kind === "together" && e.act === act.id) said[e.text] = (said[e.text] || 0) + 1;
+  }
+  var best = first;
+  for (var j = 0; j < tg.more.length; j++) {
+    var l = tg.more[j];
+    if (age < (l.from || 0) || age > (l.to || 999)) continue;
+    if ((said[l.text] || 0) < (said[best] || 0)) best = l.text;
+  }
+  return best;
+}
+
 /** 搭伴的心情、亲近和那一句话：每种每天只给一次（成长的倍率每次都有）。给了返回日志 */
 function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: boolean): LogEntry | null {
   var w = s.world!;
@@ -891,7 +912,7 @@ function worldTogetherBonus(s: LifeState, c: Content, act: Action, deferLog?: bo
   var cw = c.rules.bond.closeWeight ? c.rules.bond.closeWeight[lifeTimeAt(s.turn).stage] : 1; // 老了，凑一块儿的一段顶好几年
   for (var bk in act.together.bond) tb[bk] = bk === "close" || bk === "sync" ? (act.together.bond as any)[bk] * tk * (bk === "close" ? cw * (1 + warm) : 1) : (act.together.bond as any)[bk];
   lifeApplyBond(s, c, tb);
-  var entry = lifeEntry(s, "together", act.together.text || "你们一起" + act.label + "。");
+  var entry = lifeEntry(s, "together", worldTogetherLine(s, act));
   entry.act = act.id;
   worldTrace(s, act.id, entry.age);
   birthMeet(s, entry); // 头一回搭伴也算认识了（birth.ts）

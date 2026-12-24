@@ -273,6 +273,25 @@ function decide(s, P, partnerPlan) {
 
 // ---------- 一世 ----------
 
+/** 自己支配的工夫都花在哪几样事上 */
+function countActs(into, ch, segs) {
+  for (const r of ["qing", "mei"]) for (const g of segs[r] || []) {
+    const act = C.map.actions.find((a) => a.id === g.a);
+    if (!act || act.duty || act.sleep || act.quick) continue;
+    const of = ((into[ch] = into[ch] || { qing: {}, mei: {} })[r]);
+    of[g.l] = (of[g.l] || 0) + g.t - g.f;
+  }
+}
+
+/** 花样：做得最多的那一样占几成（高了就是天天干同一件事） */
+function actsLine(by) {
+  if (!by) return "";
+  return "；最常做的 " + ["qing", "mei"].map((r) => {
+    const list = Object.entries(by[r]).sort((a, b) => b[1] - a[1]), sum = list.reduce((n, x) => n + x[1], 0);
+    return sum ? `${list[0][0]} ${Math.round((list[0][1] / sum) * 100)}%（共 ${list.length} 样）` : "—";
+  }).join("，");
+}
+
 function playLife(seed) {
   rngState = seed * 7919 + 13;
   // 服务器里还有几处直接掷 Math.random（生在哪个年代、哪户人家的那颗种子，rpc.ts rpcLifelineJoin）：
@@ -297,6 +316,7 @@ function playLife(seed) {
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
   rep.marks = {};
+  rep.acts = {}; // 花样：{ 章: { qing: { 事: 分钟 }, mei } }，不算上学上班、睡觉
   rep.time = {};
   // 手上按了几下。消息是客户端一下一下按出来的，照着消息数；关卡片、翻收工页不发消息，单记
   const newTaps = () => ({ qing: {}, mei: {} });
@@ -409,6 +429,7 @@ function playLife(seed) {
 
   let lastTurn = -1, dayStart = 0, daySlots = [], lastSlot = -1, slotStart = 0, lastEventAt = 0;
   let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
+  let lastSegs = {}; // 这一天各自做过的事（world.ts 的 segs，翻日子就清）
   let aside = null; // 没轮到的那个人打算说的一句
   const MAX_TICKS = 6 * 3600 * TICK; // 六个钟头还没完就算卡住了
   while (rep.ticks < MAX_TICKS) {
@@ -416,6 +437,7 @@ function playLife(seed) {
     if (s.phase === "ended") break;
     const w = s.world;
     const t = G("lifeTimeAt")(s.turn);
+    if (s.turn === lastTurn && w.segs) lastSegs = w.segs;
     // 新的一天
     if (s.turn !== lastTurn) {
       if (lastTurn >= 0 && lastSlot >= 0) daySlots.push(curSlotRec());
@@ -429,6 +451,8 @@ function playLife(seed) {
         const p = s.persons[r];
         return [r, { mind: p.stats.mind, body: p.stats.body, charm: p.stats.charm, money: p.money, close: s.bond.close, mood: p.needs.mood, energy: p.needs.energy, skills: p.flags.filter((f) => f.startsWith("sk_")).length }];
       }));
+      if (lastTurn >= 0) countActs(rep.acts, G("storyChapterAt")(C, G("lifeTimeAt")(lastTurn).age), lastSegs);
+      lastSegs = {};
       lastTurn = s.turn; dayStart = seconds(); daySlots = []; lastSlot = -1;
       for (const P of Object.values(players)) { P.wait = THINK.dayEnd * TICK; P.plan = null; P.tried.clear(); P.card = THINK.dayEnd * TICK; P.steer = AUTO === 2 ? Math.floor(rand() * 5) : -1; }
       const ch = G("storyChapterAt")(C, t.age);
@@ -653,7 +677,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
-  rep.log = (s.log || []).map((e) => ({ kind: e.kind, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited }));
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎
@@ -682,7 +706,7 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件${rep.noWay.size ? `，住处够不着的 ${[...rep.noWay].join("、")}` : ""}）`);
   console.log(`  随机碰上的：${Object.entries(rep.meets || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join("、")}`);
   if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
-  for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）`);
+  for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）${actsLine(rep.acts[ch])}`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});
   console.log(`  两件事之间最久 ${fmt(rep.gapMax.sec)}（${rep.gapMax.age} 岁）；超过三分钟没事的 ${rep.gaps.length} 回 ${rep.gaps.slice(0, 8).map((g) => g.age + "岁" + fmt(g.sec)).join(" ")}`);
   const lens = rep.days.map((d) => d.slots.length);

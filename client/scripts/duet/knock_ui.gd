@@ -366,7 +366,14 @@ func _on_done(role: String, d: Dictionary) -> void:
 				m.juice.cue("seal", -3.0)
 				buzz(120))
 		"hi":
-			if not mine:
+			if d.get("shut") == true:  # 吵翻了：两边都听得见，谁也没开门
+				if d.get("answer") == true:
+					_after_sound(func(): m._toast("敲回来了。门没开。" if not mine else "敲回去了。门没开。"))
+				elif mine:
+					_later.append([_now() + 3600, func(): m._toast("那边的动静停了一下。没有敲回来。")])
+				else:
+					_after_sound(func(): m._toast("%s敲了三下，等了一会儿。" % _name()))
+			elif not mine:
 				var said: String = ("%s敲回来了。" if d.get("answer") == true else HEARD[_medium()]) % _name()
 				_after_sound(func():
 					if night == null:  # 关了灯那一屏自己写着

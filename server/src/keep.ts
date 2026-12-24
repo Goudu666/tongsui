@@ -41,7 +41,7 @@ function keepWorth(s: LifeState, e: LogEntry): number {
   return (remembered ? 4 : 0) + (e.resonance ? 2 : 0) + (e.kind === "mirror" ? 1 : 0);
 }
 
-/** 一路上学、一路上班那句：天天都有，不算哪一天 */
+/** 一路上学、一路上班那句：天天都有，不算哪一天。旧存档里没记是哪件事（act），认这一句 */
 function keepCommute(c: Content): string {
   for (var i = 0; i < c.map.actions.length; i++) if (c.map.actions[i].id === "duty") return (c.map.actions[i].together || { text: "" }).text || "";
   return "";
@@ -53,7 +53,7 @@ function keepDays(s: LifeState, c: Content, ch: number): KeepDay[] {
   for (var i = 0; i < s.log.length; i++) {
     var e = s.log[i];
     if (!e.text || keepChapterAt(c, e.age) !== ch) continue;
-    if (e.kind === "together") { if (e.text === commute) continue; plain.push(e); times[e.text] = (times[e.text] || 0) + 1; }
+    if (e.kind === "together") { if (e.act === "duty" || e.text === commute) continue; plain.push(e); times[e.text] = (times[e.text] || 0) + 1; }
     else if ((e.kind === "mirror" || e.kind === "milestone") && e.events.qing && e.events.qing === e.events.mei) events.push({ e: e, w: keepWorth(s, e) });
   }
   // 一样重的，先发生的在前（Array.sort 在 goja 里不保证稳定，自己比到底）

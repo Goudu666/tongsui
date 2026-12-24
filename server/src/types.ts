@@ -405,7 +405,8 @@ interface Action {
   /** 带孩子：长的是孩子不是自己（docs/FAMILY.md）。只有 body / mind / charm */
   kid?: Partial<Stats>;
   money: number;
-  together: { needs: Partial<Needs>; bond: Partial<Bond>; text: string } | null;
+  /** more：往后几回说的句子（content/together.yaml），from / to 是岁数 */
+  together: { needs: Partial<Needs>; bond: Partial<Bond>; text: string; more?: { text: string; from?: number; to?: number }[] } | null;
   /** 带上对门：标记够的人正在做，对门走过去也能跟着做，两份钱都由带的人出（means.ts） */
   bring: boolean;
   /** 只在菜单上点到才做（ACT 带 action，协议 8）。不带 action 的永远轮不到它 */

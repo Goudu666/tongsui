@@ -75,6 +75,23 @@ assert.deepEqual(J(G("knockGaps")(200.4, 300.6)), [200, 301]);
   assert.ok(Array.from({ length: 60 }, () => pick(false)).some((id) => id !== "knock"), "没在产房敲过的，TA 照自己的性子选");
 }
 
+// ---------- 吵翻了没和好：听得见，暖不回来 ----------
+{
+  const s = life(30);
+  s.knock = { count: { qing: 1, mei: 1 }, both: 1, code: { by: "qing", gaps: [200, 500], turn: 0, age: 3 } };
+  G("lifeAddFlags")(s.persons.mei, ["p_estranged"]);
+  const mood = s.persons.qing.needs.mood;
+  assert.equal(phrase(s, "qing", [200, 500]).shut, true, "打在谁身上都算");
+  assert.equal(G("knockPhrase")(s, C, "mei", [200, 500], true).shut, true, "真人敲回去也算敲了，门不开");
+  assert.equal(s.knock.both, 1);
+  assert.equal(s.persons.qing.needs.mood, mood);
+  assert.equal(s.knock.day, undefined, "亲近照常淡");
+  G("lifeAddFlags")(s.persons.qing, ["p_reunited"]);
+  const got = G("knockPhrase")(s, C, "mei", [200, 500], true);
+  assert.equal(got.shut, undefined);
+  assert.equal(s.knock.both, 2, "和好了就和从前一样");
+}
+
 // ---------- 最后一个傍晚那天夜里敲过没有，留到第二天早上 ----------
 {
   const s = life(12);

@@ -282,13 +282,18 @@ func _look_ahead(delta: float, who: Actor) -> void:
 
 
 func _ahead_want(who: Actor) -> float:
-	var wide := get_viewport_rect().size.x / camera.zoom.x
 	var other: Actor = actors.get("mei" if who == actors.get("qing") else "qing")
-	if other != null and other.visible and absf(other.position.y - who.position.y) < 60.0:
-		var gap := other.position.x - who.position.x
-		var near := 1.0 - smoothstep(AHEAD_PAIR * 0.75, AHEAD_PAIR, absf(gap))
-		return lerpf(_ahead_dir * AHEAD * wide, gap * 0.5 + _ahead_dir * AHEAD_NEAR * wide, near)
-	return _ahead_dir * AHEAD * wide
+	var beside := other != null and other.visible and absf(other.position.y - who.position.y) < 60.0
+	return ahead_of(_ahead_dir, other.position.x - who.position.x if beside else INF, get_viewport_rect().size.x / camera.zoom.x)
+
+
+## 镜头中心比人偏出去多少（世界像素）。dir 朝哪边走，gap 对门在哪边、隔多远（不在跟前是 INF），wide 画面多宽
+static func ahead_of(dir: float, gap: float, wide: float) -> float:
+	var alone := dir * AHEAD * wide
+	if is_inf(gap):
+		return alone
+	var near := 1.0 - smoothstep(AHEAD_PAIR * 0.75, AHEAD_PAIR, absf(gap))
+	return lerpf(alone, gap * 0.5 + dir * AHEAD_NEAR * wide, near)
 
 
 ## 楼里上下楼：镜头的上下边一帧帧挪过去

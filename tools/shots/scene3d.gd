@@ -26,6 +26,7 @@ var lod := 0.0  ## 减面阈值，0 是照游戏的
 var perf := false
 var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
+var masks := false  ## 录片子时头一格多存一张 mask.png：两个人原样，其余全是品红，拿来量轮廓分不分得开（tools/shots/edges.py）
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var main: Node
@@ -42,6 +43,7 @@ func _initialize() -> void:
 		elif a == "--perf": perf = true
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
 		elif a == "--2d": flat = true
+		elif a == "--masks": masks = true
 		elif a.begins_with("--dir="): Figure.dir_path = a.trim_prefix("--dir=").path_join("")
 	DirAccess.make_dir_recursive_absolute(out)
 	_run()
@@ -88,10 +90,33 @@ func _film(st: Node, s: Dictionary) -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, i], 0.92)
+		if masks and i == 0:
+			await _mask(st, dir + "/mask.png")
 	for n: Node in [st, st.world] + st.figures.values() + st.folk_figs.values():
 		n.set_process(true)
 	for a: Node in st.world.actors.values() if staged else []:
 		a.set_process(true)
+
+
+## 同一个姿势，只留两个人，后头全是品红
+func _mask(st: Node, path: String) -> void:
+	var hid: Array = []
+	for n in st.root3d.get_children():
+		if n is Node3D and not n is Light3D and not n is Camera3D and n.visible and not st.figures.values().has(n):
+			n.visible = false
+			hid.append(n)
+	var bg: int = st.env.background_mode
+	st.env.background_mode = Environment.BG_COLOR
+	st.env.background_color = Color(1.0, 0.0, 1.0)
+	var post: Material = st.out.material
+	st.out.material = null
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+	st.out.material = post
+	st.env.background_mode = bg
+	for n: Node3D in hid:
+		n.visible = true
 
 
 ## 排好的戏走到第 t 秒：谁在走、谁在演哪一出

@@ -827,6 +827,8 @@ func _apply_time() -> void:
 		set3d.set_beams(sun.light_color, clear * lerpf(1.0, 0.45, elev), clear * smoothstep(930.0, 1080.0, minute), _lamp_on)
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
+	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
+	veil_on = 0.12 if age == "childhood" else 0.27   # 小孩的衣服亮，后头垫亮了反而糊在一起
 	if post != null:
 		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell)
 
@@ -1037,6 +1039,39 @@ func _sync_actors(delta: float) -> void:
 		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
+	_sync_veil()
+
+
+## 人背后垫一层薄气（veil.gdshader，空气透视）：人和背后的墙差不多深浅的时候，边认得出来。
+## 一整片跟着两个人走，宽到看不出边；颜色是这会儿的天光，读起来是空气，不是打在身后的一盏灯
+const VEIL := preload("res://shaders/3d/veil.gdshader")
+const VEIL_BACK := 0.55                ## 立在人后头多远（米）
+const VEIL_SIZE := Vector2(9.0, 2.6)   ## 宽几米，高是大人身高的几倍
+var _veil: MeshInstance3D
+var veil_col := Color.WHITE
+var veil_on := 0.0
+
+func _sync_veil() -> void:
+	var f: Node3D = figures.get(world.my_role)
+	if _veil == null:
+		_veil = MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		_veil.mesh = quad
+		_veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = VEIL
+		_veil.material_override = m
+		root3d.add_child(_veil)
+	_veil.visible = f != null and f.visible and lens == null and veil_on > 0.01   # 镜头绕到侧面去拍，板就露馅了
+	if not _veil.visible:
+		return
+	var tall := 1.7 * FIG_SCALE
+	_veil.position = Vector3(_between() / 100.0, f.position.y + tall * 0.62, f.position.z - VEIL_BACK)
+	_veil.scale = Vector3(VEIL_SIZE.x, tall * VEIL_SIZE.y * 0.62, 1.0)
+	var m := _veil.material_override as ShaderMaterial
+	m.set_shader_parameter("col", veil_col)
+	m.set_shader_parameter("on", veil_on)
 
 
 ## 两个人朝一个方向挨着走：不排成一条线，横着隔开三四十厘米（放在景深上，侧面看才分得出两个人）；

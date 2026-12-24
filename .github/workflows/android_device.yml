@@ -34,6 +34,8 @@ jobs:
         run: |
           sed -i -E 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|^exclude_filter="tests/\*, |exclude_filter="|' client/export_presets.cfg
           sed -i -E 's|^run/main_scene=.*|run/main_scene="res://tests/device_tour.tscn"|' client/project.godot
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
       - name: 打包
         env:
           OUT_DIR: /tmp/apk

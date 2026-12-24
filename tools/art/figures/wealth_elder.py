@@ -129,7 +129,7 @@ def girl_middle_rich(body):
 
 def boy_middle_rich_summer(body):
     """中年小满夏天的富贵一身：月白真丝衬衫敞着领，金链子金表，驼色西裤压着裤线，乐福鞋，奶白的礼帽系一道青缎。"""
-    return R.boy_young_rich_summer(body, hat=lambda s: fedora(s, "ink", "accent"))
+    return R.boy_young_rich_summer(body, hat=lambda s: fedora(s, "ink", "accent", 1.07))
 
 
 def girl_middle_rich_summer(body):
@@ -139,7 +139,7 @@ def girl_middle_rich_summer(body):
 
 def boy_middle_rich_winter(body):
     """中年小满冬天的富贵一身：黑呢子长大衣敞着，青绸长巾搭在里头，黑礼帽。往街口一站，像老电影里走出来的。"""
-    return R.boy_young_rich(body, hat=lambda s: fedora(s, "ink", "trim"))
+    return R.boy_young_rich(body, hat=lambda s: fedora(s, "ink", "trim", 1.07))
 
 
 def girl_middle_rich_winter(body):

@@ -41,6 +41,11 @@ func enter(id: String) -> void:
 	_lead = 0.0
 
 
+## 这张图来过没有
+func been(id: String) -> bool:
+	return _been.has(id)
+
+
 ## 人生大事：身后的世界压过来
 func beat() -> void:
 	_beat = 0.0

@@ -130,7 +130,7 @@
       effects: { self: { mood: 2 } }
   resonance:
     up:
-      text: 一直坐到五楼。什么也没买，又坐着下来，又上去了一回。
+      text: 坐到五楼，又下来，又上去了一回。出来天黑了，末班车没赶上，是走着过的桥。
       memory: 上上下下
       bond: { sync: 3, close: 2 }
     down:

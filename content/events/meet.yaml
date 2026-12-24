@@ -653,6 +653,9 @@
     - { id: free, text: 养好了就放它走, tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: skip, text: 家里不让养, tags: [ solitude ], effects: { self: { mood: -3 } } }
   resonance:
+    skip:
+      text: 两家都不让养。爷爷托着纸箱往回走，两个人一左一右跟着，跟到了桥头。
+      bond: { sync: 2, close: 1 }
     turns: { text: 礼拜天在桥头交接，连纸箱带小米。它在这家瘦一点，到那家又胖回来。名字就叫小灰。, memory: 桥头交接, bond: { sync: 3, close: 4 }, flags: [ p_pigeon ] }
     free: { text: 二十天后，一人托着一边往天上一送。它绕着河飞了三圈，又落回脚边。那就叫它小灰吧。, memory: 绕了三圈, bond: { sync: 3, close: 3 }, flags: [ p_pigeon ] }
   dissonance: { text: 蹲在纸箱两边，说不到一块儿，又都不肯走。爷爷等了一会儿，往箱子里撒了把小米。, bond: { close: -1 } }
@@ -811,6 +814,9 @@
     - { id: go, text: 想去就去, tags: [ adventure ], effects: { self: { mood: 5 } } }
     - { id: no, text: 海有什么好看的, tags: [ solitude ], effects: { self: { mood: -1 } } }
   resonance:
+    no:
+      text: 都说海有什么好看的。老板娘过来翻挂历，两个人一齐说：「先别翻。」
+      bond: { sync: 2 }
     save: { text: 两个空咸菜瓶搁在老板娘的柜台底下，一人一个，吃一回早点往里扔一回。, memory: 两个咸菜瓶, bond: { sync: 3, close: 3 } }
     go: { text: 都说想去就去。说完又都说，等退了休。, memory: 等退了休, bond: { sync: 2, close: 2 } }
   dissonance: { text: 话没接上，都低头喝豆浆。走的时候，又都抬头看了一眼那张挂历。, bond: { close: 0 } }

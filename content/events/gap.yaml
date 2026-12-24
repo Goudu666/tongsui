@@ -191,6 +191,9 @@
       tags: [solitude]
       effects: { self: { body: 1, mood: 2 } }
   resonance:
+    skip:
+      text: 下楼玩了一下午。画报来的那天，你俩凑过去看封面，看完都说：没意思。
+      bond: { sync: 2, close: 1 }
     share:
       text: 单子上写了两个名字。楼长看了一眼，收走了。往后每月头一个礼拜，两个人一块儿下楼等。
       memory: 两个名字
@@ -549,6 +552,9 @@
       tags: [solitude]
       effects: { self: { mood: -3 }, bond: { distance: 1 } }
   resonance:
+    toss:
+      text: 两箱旧东西都搁到了楼下。半夜楼道灯亮了一回，早上箱子还在，画没了。
+      bond: { sync: 2 }
     split:
       text: 一个掰，一个接。两半截都没小指甲盖大，各自揣进了上衣兜。
       memory: 两半截

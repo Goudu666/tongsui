@@ -98,6 +98,16 @@ func auto() -> bool:
 	return bool(_view.get("auto", false)) and Time.get_ticks_msec() >= _mine_until
 
 
+## 正等着定心思
+func due() -> bool:
+	return _due
+
+
+## 今天那张卡已经递过、又合上了（先不定）
+func asked() -> bool:
+	return _shown_turn == _turn_no() and not m.modal.visible
+
+
 ## 定了心思、开着，可这一段是人自己在过：按钮上写「接着照过」
 func lent() -> bool:
 	return bool(_view.get("on", false)) and not auto() and not _due and _view.get("id") != null

@@ -366,7 +366,7 @@ class Folk extends Node2D:
 		# 你走近了：转过脸来，说一句
 		var me: Variant = host.me_pos() if host != null else null
 		var now := Time.get_ticks_msec() / 1000.0
-		if me != null and _cool <= 0.0 and now > float(host.talk_until) and absf((me as Vector2).y - position.y) < 60.0 and absf((me as Vector2).x - position.x) < TALK_DIST:
+		if me != null and not host.world.hush and _cool <= 0.0 and now > float(host.talk_until) and absf((me as Vector2).y - position.y) < 60.0 and absf((me as Vector2).x - position.x) < TALK_DIST:
 			var said := _pick_line()
 			if said != "":
 				_say = said

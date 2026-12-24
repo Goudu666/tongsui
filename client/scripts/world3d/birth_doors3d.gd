@@ -17,6 +17,8 @@ const STONE := Color("#9a948b")
 const STONE_L := Color("#b9b2a6")
 
 var leaves: Array = []   ## 每扇门 [左扇, 右扇]
+const FACE_LAMP := 0.45  ## 门里那盏灯就在人背后，照足了脸晒成一片黄，五官都没了
+
 var glows: Array = []    ## 门后头那盏灯（OmniLight3D，带影子）
 var backs: Array = []    ## 门后头那面亮的（MeshInstance3D，自己发光，颜色跟着等级走）
 var slits: Array = []    ## 门缝里那条亮线
@@ -227,6 +229,7 @@ func dress(i: int, tier: int) -> void:
 					ell(at + Vector3(0, 0.15, 0), Vector3(0.032, 0.06, 0.032), Color("#ffe9ae"), 7, 5, "glow")
 					ell(at - Vector3(0, 0.08, 0), Vector3(0.022, 0.05, 0.022), Color("#e8f3f4"), 6, 4, "flat")
 	part("who%d" % i, false)
+	(_mats.crowdcard as ShaderMaterial).set_shader_parameter("lamp_k", FACE_LAMP)
 
 
 func _clutter() -> void:

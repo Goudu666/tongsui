@@ -38,10 +38,12 @@ function lifeAt(age, seed = 11) {
 // ---------- 1. 什么时候定、摆哪几样 ----------
 {
   const s = lifeAt(3);
-  assert.equal(due(s), false, "头一天先自己走走");
-  assert.match(pick(s, "study").error, /头一天/);
-  s.turn = 1;
-  assert.equal(due(s), true, "第二个日子问头一回");
+  s.world.fate.mirror = "s1_meet";
+  assert.equal(due(s), false, "头一回见面还没演，先不问");
+  assert.match(pick(s, "study").error, /见着人/);
+  assert.equal(G("skimDay")(s, C), false, "见面那一场不剪");
+  s.world.done.push("s1_meet");
+  assert.equal(due(s), true, "认识了就问头一回");
   assert.deepEqual(can(s), ["study", "body", "people", "you", "free"], "三岁：挣钱、手艺、孩子都不摆");
   assert.match(pick(s, "earn").error, /定不了/);
   s.world.fate.milestone = "m_x";

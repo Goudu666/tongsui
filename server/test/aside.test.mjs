@@ -29,6 +29,10 @@ const [A, B, D] = plain.options.map((o) => o.id);
   const s = lifeAt(8);
   put(s);
   assert.equal(who(s), "mei");
+  const flags = s.persons.qing.flags;
+  s.persons.qing.flags = flags.filter((f) => f !== "p_known");
+  assert.equal(who(s), null, "还没见过面，指不了");
+  s.persons.qing.flags = flags;
   put(s, plain.id, "mei");
   assert.equal(who(s), "qing");
   put(s, C.events.find((e) => e.kind === "mirror" && !e.duo && !e.tandem).id, "", "mirror");
@@ -106,6 +110,7 @@ const [A, B, D] = plain.options.map((o) => o.id);
   const r = room(env.nk, env.rpc("rpcLifelineOpen", qa.userId, { lifelineId: made.lifelineId }).matchId);
   r.join([qa, ma]);
   r.loop([r.msg(qa, OP.ROLL, { confirm: true }), r.msg(ma, OP.ROLL, { confirm: true })]);
+  for (const p of ["qing", "mei"]) if (!r.life().persons[p].flags.includes("p_known")) r.life().persons[p].flags.push("p_known"); // 认识了才指得了
   put(r.life());
   assert.deepEqual(J(G("eventView")(r.life(), r.life().world.event)).aside, { by: "mei", grab: true });
   r.loop([r.msg(ma, OP.ASIDE, { look: true })]);
@@ -131,6 +136,7 @@ const [A, B, D] = plain.options.map((o) => o.id);
   for (let i = 0; i < 12 * TICK; i++) r.loop();
   r.loop([r.msg(me, OP.ROLL, { confirm: true })]);
   const pal = r.state.record.solo, mine = G("lifeOther")(pal);
+  for (const p of ["qing", "mei"]) if (!r.life().persons[p].flags.includes("p_known")) r.life().persons[p].flags.push("p_known");
   let said = 0, grabbed = 0, early = 0, heed = 0, N = 60;
   const fresh = (role) => { const s = r.life(); s.turn++; s.world.playing = false; s.world.done = []; s.world.fate = { mirror: null, qing: null, mei: null }; put(s, plain.id, role); if (s.duet) delete s.duet.aside; };
   for (let k = 0; k < N; k++) {

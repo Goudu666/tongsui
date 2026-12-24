@@ -271,7 +271,7 @@ func hand_over(option_text: String, then: Callable) -> void:
 func _pad_tap(pad: Pad) -> void:
 	var i := tap("knock_wood", supported and not code.is_empty())
 	if i >= 0:
-		pad.beat(i + 1)
+		pad.beat(pad.n + 1)  # 隔得久了，暗号那边从头数；卡片上说了「快慢随你」，已经敲下的不收回去
 
 
 # ----------------------------------------------------------------------
@@ -581,7 +581,7 @@ func _handle_shown() -> bool:
 		return false
 	if _gone_me():
 		return last == ""
-	return m.hud.visible and not m.gestures.tray.visible and Near.known(m.life)
+	return m.hud.visible and not m.gestures.tray.visible and not m.aside.showing() and Near.known(m.life)  # TA 碰上事的那张纸（ui/aside_ui.gd）就摊在这底下
 
 
 func _process(delta: float) -> void:

@@ -111,9 +111,14 @@ function focusCan(s: LifeState, c: Content, role: Role): FocusDef[] {
   });
 }
 
-/** 该重新定了：头一回在第二个日子；往后每过一道关。今天的关口还没过完先不问 */
+/** 头一回见面还没演的那一会儿：先不问，也定不了 */
+function focusEarly(s: LifeState, c: Content): boolean {
+  return s.turn < 1 && !!worldOpeningEvent(s, c);
+}
+
+/** 该重新定了：头一回在认识了 TA 之后；往后每过一道关。今天的关口还没过完先不问 */
 function focusDue(s: LifeState, c: Content, role: Role): boolean {
-  if (!c.focus || s.phase !== "life" || !s.persons || !s.world || !s.persons[role].alive || s.turn < 1) return false;
+  if (!c.focus || s.phase !== "life" || !s.persons || !s.world || !s.persons[role].alive || focusEarly(s, c)) return false;
   if (worldMilestoneDue(s)) return false;
   var f = s.persons[role].focus;
   if (!f) return true;
@@ -140,7 +145,7 @@ function focusClose(s: LifeState, f: FocusEntry, p: Person): FocusPast {
 function focusPick(s: LifeState, c: Content, role: Role, id: string): { error?: string; entry?: LogEntry } {
   var def = focusFind(c, id);
   if (!def || !focusCan(s, c, role).some(function (f) { return f.id === id; })) return { error: "这会儿定不了这个" };
-  if (s.turn < 1) return { error: "头一天，先到处走走" };
+  if (focusEarly(s, c)) return { error: "先见着人再说" };
   var p = s.persons![role], was = p.focus;
   if (was && was.id === id && !focusDue(s, c, role)) {
     p.focus = focusWith(was, { on: true });
@@ -301,7 +306,7 @@ function focusView(s: LifeState, c: Content, role: Role, auto: boolean, ask?: { 
   var p = s.persons[role], f = p.focus || null, can = focusCan(s, c, role), due = focusDue(s, c, role);
   var v: FocusView = {
     id: f ? f.id : null, on: !!f && f.on, auto: auto, n: f ? f.n : 0, x: Math.round(focusBonus(c, p) * 100), pact: focusPact(s),
-    can: s.turn < 1 ? [] : can.map(function (d) { return d.id; }), due: due,
+    can: focusEarly(s, c) ? [] : can.map(function (d) { return d.id; }), due: due,
   };
   if (ask) v.ask = ask;
   if (seek) v.seek = seek;

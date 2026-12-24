@@ -1698,6 +1698,8 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
   if (lastBegin(s, c, out)) return out;
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
+  // 一世的开头：推开家门，头一眼看见的就是 TA
+  if (worldOpening(s, c, out)) return out;
   // 主线到了章末还没碰上：一早就发生，不等人走过去
   if (worldStoryForce(s, c, out)) return out;
 
@@ -1773,30 +1775,58 @@ function worldStoryForce(s: LifeState, c: Content, out: WorldTick): boolean {
       continue;
     }
     if (roles.length === 0 || (ev.kind === "mirror" && roles.length < 2)) { w.done.push(id); continue; }
-    var spot0: Spot | null = null;
-    // 硬塞：有人被叫醒、手上的事被撤下来、或者被挪到那张图上。人本来就在那张图上、闲着，就是照常碰上的，不算
-    var pulled = sleeping;
-    for (var k = 0; k < roles.length; k++) {
-      var a = w.actors[roles[k]]!;
-      var at = worldSceneAt(c, a.y);
-      if (a.action || a.asleep || !at || at.id !== ev.scene) pulled = true;
-      if (a.action && a.from !== undefined && a.from < w.slot) worldFinish(s, c, roles[k]);
-      else if (a.action) { delete w.ready[roles[k]]; worldCancel(s, c, roles[k]); }
-      worldClearAction(a);
-      delete w.ready[roles[k]];
-      // 不在那张图上的，放过去（两个人挨着站）
-      var here = worldSceneAt(c, a.y);
-      if (!here || here.id !== ev.scene) {
-        var sp: Spot | null = spot0 || storyPlace(s, c, ev.scene, roles[k]);
-        if (sp) { a.x = sp.at[0] + (spot0 ? 50 : 0); a.y = sp.at[1]; spot0 = spot0 || sp; }
-      }
-    }
-    w.event = { eventId: id, kind: ev.kind, roles: roles, choices: {}, shadow: [] };
-    if (pulled) w.event.forced = true;
-    out.started = w.event;
+    worldStoryStage(s, c, ev, roles, sleeping, out);
     return true;
   }
   return false;
+}
+
+/** 把轮得到的人放到这件主线的那张图上，开始。sleeping：人都是从床上叫起来的 */
+function worldStoryStage(s: LifeState, c: Content, ev: StoryEvent, roles: Role[], sleeping: boolean, out: WorldTick): void {
+  var w = s.world!;
+  var spot0: Spot | null = null;
+  // 硬塞：有人被叫醒、手上的事被撤下来、或者被挪到那张图上。人本来就在那张图上、闲着，就是照常碰上的，不算
+  var pulled = sleeping;
+  for (var k = 0; k < roles.length; k++) {
+    var a = w.actors[roles[k]]!;
+    var at = worldSceneAt(c, a.y);
+    if (a.action || a.asleep || !at || at.id !== ev.scene) pulled = true;
+    if (a.action && a.from !== undefined && a.from < w.slot) worldFinish(s, c, roles[k]);
+    else if (a.action) { delete w.ready[roles[k]]; worldCancel(s, c, roles[k]); }
+    worldClearAction(a);
+    delete w.ready[roles[k]];
+    // 不在那张图上的，放过去（两个人挨着站）
+    var here = worldSceneAt(c, a.y);
+    if (!here || here.id !== ev.scene) {
+      var sp: Spot | null = spot0 || storyPlace(s, c, ev.scene, roles[k]);
+      if (sp) { a.x = sp.at[0] + (spot0 ? 50 : 0); a.y = sp.at[1]; spot0 = spot0 || sp; }
+    }
+  }
+  w.event = { eventId: ev.id, kind: ev.kind, roles: roles, choices: {}, shadow: [] };
+  if (pulled) w.event.forced = true;
+  out.started = w.event;
+}
+
+/** 一世头一天、头一回见面还没演（null 就是演过了，或者今天没排上） */
+function worldOpeningEvent(s: LifeState, c: Content): StoryEvent | null {
+  var w = s.world;
+  if (s.turn !== 0 || !w || !w.fate.mirror || w.done.indexOf(w.fate.mirror) >= 0) return null;
+  return storyFindEvent(c, w.fate.mirror);
+}
+
+/**
+ * 一世的开头：头一天不从床边醒来，钟直接拨到头一回见面的那一段，两个人已经在那儿了（docs/FOCUS.md 第 8 节）。
+ * 原来是人先在街上闲逛半天，常常先撞上一件不相干的小事，还没认识的人就来插手了。
+ */
+function worldOpening(s: LifeState, c: Content, out: WorldTick): boolean {
+  var w = s.world!, ev = worldOpeningEvent(s, c), roles = worldAliveRoles(s);
+  if (!ev || w.slot !== 0 || roles.length < 2 || roles.some(function (r) { return !worldIdle(w.actors[r]) || worldReady(s, r); })) return false;
+  w.slot = storySlotIndex(ev);
+  w.minute = SLOTS[w.slot][0];
+  worldSlotReset(w);
+  worldStoryStage(s, c, ev, roles, false, out);
+  delete w.event!.forced; // 不是硬拽来的，本来就从这儿开始
+  return true;
 }
 
 /**

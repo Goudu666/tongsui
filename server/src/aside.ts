@@ -36,6 +36,7 @@ function asideTally(s: LifeState, role: Role): AsideTally {
 function asideWho(s: LifeState, c: Content, pe: PendingEvent | null | undefined): Role | null {
   if (!pe || pe.kind !== "solo" || pe.roles.length !== 1 || !c.duet.aside || !s.persons) return null;
   var by = lifeOther(pe.roles[0]);
+  if (!lifeHasFlag(s.persons.qing, "p_known")) return null; // 还没见过面，指什么指
   if (!s.persons.qing.alive || !s.persons.mei.alive) return null;
   if ((c.secrets || []).some(function (x) { return x.events.indexOf(pe.eventId) >= 0; })) return null;
   return by;

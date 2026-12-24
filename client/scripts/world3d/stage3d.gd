@@ -1186,6 +1186,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	for f: Node3D in [q, m]:
 		f.duet = _duet_name if _duet_t > 0.0 else ""
 		f.duet_t = _duet_t
+		f.tidy = false
 		f.duet_n = _duet_n
 
 
@@ -1203,6 +1204,7 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	for f: Node3D in [q, m]:
 		f.duet = want if _duet_t > 0.0 else ""
 		f.duet_t = _duet_t
+		f.tidy = true
 		f.duet_n = _duet_n
 
 

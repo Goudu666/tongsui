@@ -102,6 +102,12 @@ func _worn(who: String) -> void:
 	_run(f, 0.8)
 	var low: float = (bag.node.transform * bag.node.mesh.get_aabb()).position.y
 	_need(absf(low) < 0.03 and not bag._worn.strap.visible, who + " 抱一下：搁在脚边，离地 %.0f 毫米" % (low * 1000.0))
+	f.tidy = true
+	_run(f, 0.1)
+	_need(not bag.node.visible, who + " 拍照的时候抱一下：收到画面外头")
+	f.tidy = false
+	_run(f, 0.1)
+	_need(bag.node.visible, who + " 拍完：又看得见了")
 	f.duet = ""
 	_run(f, 1.5)
 	for sg: float in [-1.0, 1.0]:

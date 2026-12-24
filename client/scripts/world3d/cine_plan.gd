@@ -144,7 +144,7 @@ const PLAYS := {
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],
 		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
-	# 守夜：两张床当间。就地拍会拍进墙里去，一片黑
+	# 守夜：两张床当间，背后是窗外的河
 	"s6_ward": {"set": {"scene": "hospital", "x": 23.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
 		"before": [["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
 	"s6_ward_apart_gap": {"set": {"scene": "hospital", "x": 12.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},

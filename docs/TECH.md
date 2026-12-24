@@ -60,7 +60,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 
 ### 规则只写一份（服务器为准）
 
-`server/src/` 里只有五个壳文件碰 Nakama（`nkruntime`）：`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room.ts`（2026-12-20 从一千一百多行的 `main.ts` 拆出来，只搬家没改逻辑）。
+`server/src/` 里只有六个壳文件碰 Nakama（`nkruntime`）：`main.ts`、`store.ts`、`rpc.ts`、`room_view.ts`、`room_knock.ts`、`room.ts`（2026-12-20 从一千一百多行的 `main.ts` 拆出来，只搬家没改逻辑）。
 其余文件都是纯函数规则，不依赖 Nakama，Node 里可以直接单测。Nakama 的 JS 运行时不支持 ES Module，
 所以所有文件都是全局脚本，由 `tsc` 按 `outFile` 拼成一个 `build/index.js`（类型都在 `types.ts`）。
 
@@ -71,6 +71,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `rpc.ts` | 壳：配对和大厅的 RPC（`lifeline_create / join / open / list / past`、`content_get`、`server_info`） | 本文 |
 | `room_view.ts` | 壳：房间往外发的。`snapshot`、`worldView`、`worldDelta`、谁在线、`sendSince` | 本文「房间协议」 |
 | `room.ts` | 壳：七个房间回调、收消息（`roomHandle`）、每一跳（`lifelineLoop`）、街上打招呼（`emoteSend`）、存档、出错回滚（`faultClose`） | 本文 |
+| `room_knock.ts` | 壳：敲三下在房间里的那一半，一下一下转给对门、电脑那一位怎么应 | [KNOCK.md](KNOCK.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
@@ -79,6 +80,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `era.ts` | 年代大事：出生年代、挪关口线、乘工钱 | [ERAS.md](ERAS.md) |
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
+| `knock.ts` | 敲三下：定暗号、像不像、平时敲、最后一回 | [KNOCK.md](KNOCK.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
 | `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
@@ -136,6 +138,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 32 TANDEM | 双向 | 要两个人动手的默契事（一二三，`tandem.ts`，设计见 docs/DUET.md 第六节）。c→s `{grip: 0｜1｜null}` 攥住一头 / 松手，`{tap: true, t}` 点一下（`t` 是安装包估的房间钟，秒，服务器按它折成多少秒以前）。s→c 马上转给两个人，只发给协议 10 以上的连接：`{role, grip}`、`{bump: role, grip}`（那头被对门先攥了）、`{round}`（两头都有人了，开始数）、`{role, tap: n}`、`{miss: 毫秒, round}`（这一回没齐，-1 是有人没数完）。结算是一条 LOG，带 `tandem` 和可选的 `waited` |
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
+| 37 KNOCK | 双向 | 敲三下（`knock.ts`，设计见 docs/KNOCK.md）。c→s `{i, o}` 第几下、离头一下多少毫秒，`{ready: true}`；s→c `{role, i, o}` 只给对门，`{role, done: true, what, gaps, …}` 两边都给。没有抬协议：`WORLD.knock` 和快照的 `life.knock` 在才发 |
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
 | 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |

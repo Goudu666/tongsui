@@ -413,6 +413,7 @@ UI = {
     "tap": tap, "page": page, "toast": toast, "error": error, "type": key_tick, "shake": shake, "xingmu": xingmu,
     "stamp": stamp, "cord": cord, "coin": coin, "birth": birth, "day_end": day_end, "death": death,
     "door_open": door_open, "door_close": door_close, "bell_duet": amb.bell_duet,
+    **foley.KNOCKS,
 }
 # 行动（act_<名字>）和脚步在 foley.py；睡觉是拉灯，上学是电铃
 ACTIONS = {**foley.ACTIONS, "sleep": cord, "school": lambda: amb.school_bell(True)}

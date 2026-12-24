@@ -54,10 +54,12 @@
     - { id: round, text: "坐到头，再坐回来", tags: [ adventure ], effects: { self: { mood: 6, energy: -4 } } }
     - { id: glass, text: "在哈气上写字", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: quiet, text: "就这么坐着", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: off, text: 说「到了」，跳下车, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     round: { text: "售票员数完了钱，回头看看，又给撕了两张票，没要钱。", memory: 白撕的两张票, bond: { sync: 5, close: 6 } }
     glass: { text: "一个写，一个猜。猜着的那个字，拿袖子擦了，谁也没念出来。", memory: 擦掉的字, bond: { sync: 5, close: 6 } }
     quiet: { text: "路灯一盏一盏从两张脸上过去。到了终点，车熄了火，还坐着。", memory: 过去的路灯, bond: { sync: 6, close: 5 } }
+    off: { text: 都说「到了」，都下了车。走出去几步，又都站住了，谁也没往家拐。, memory: 都下了车, bond: { sync: 5, close: 9 } }
   dissonance: { text: "「下不下？」售票员问。一个下了，一个没赶上说话，门折上了。", bond: { close: 1 } }
 
 - id: pl_bs_strap

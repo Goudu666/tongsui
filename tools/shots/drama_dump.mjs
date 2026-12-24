@@ -29,7 +29,7 @@ for (let i = 0; i < lives; i++) {
     const pe = r.started;
     const id = pe && pe.eventId;
     if (pe && want(id)) {
-      open = { id, event: plain({ event: G("eventView")(pe), locks: G("lifeMilestoneLocks")(s, C), pulls: {}, costs: {}, hooks: {}, drama: G("dramaBefore")(s, C, pe) || undefined }),
+      open = { id, event: plain({ event: G("eventView")(s, pe), locks: G("lifeMilestoneLocks")(s, C), pulls: {}, costs: {}, hooks: {}, drama: G("dramaBefore")(s, C, pe) || undefined }),
         snapshot: plain(G("snapshot")(R.state, pe.roles[0])), world: plain(G("worldView")(R.state)), me: pe.roles[0], age: G("lifeAgeAt")(s.turn) };
     }
     if (pe) for (const role of pe.roles) if (s.world.event) {
@@ -59,7 +59,7 @@ for (const f of ((process.argv.find((a) => a.startsWith("--force=")) || "").slic
   const roles = ev.kind === "solo" ? ["qing"] : who;
   const pe = { eventId: id, kind: ev.kind, roles, choices: {}, shadow: [] };
   s.world.event = pe;
-  const shot = { id, event: plain({ event: G("eventView")(pe), locks: {}, pulls: {}, costs: {}, hooks: {}, drama: G("dramaBefore")(s, C, pe) || undefined }), snapshot: plain(G("snapshot")(R.state, "qing")), world: plain(G("worldView")(R.state)), me: "qing", age: G("lifeAgeAt")(s.turn) };
+  const shot = { id, event: plain({ event: G("eventView")(s, pe), locks: {}, pulls: {}, costs: {}, hooks: {}, drama: G("dramaBefore")(s, C, pe) || undefined }), snapshot: plain(G("snapshot")(R.state, "qing")), world: plain(G("worldView")(R.state)), me: "qing", age: G("lifeAgeAt")(s.turn) };
   let entry = null;
   roles.forEach((r, i) => { const c = G("worldChoose")(s, C, r, split(picks)[i], true); if (c.entry) entry = c.entry; });
   scenes[id] = { ...shot, entry: plain(G("dramaEntries")(s, C, [entry])[0]) };

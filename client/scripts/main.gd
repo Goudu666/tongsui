@@ -1850,7 +1850,10 @@ func _stand(people: Array) -> float:
 	modal_who.play(out)
 	var both := out.size() > 1
 	var room := ui.size.x - (960.0 if both else 640.0)
-	modal_center.offset_left = 0.0 if both else 560.0
+	# 一个人站着，卡片往另一边让
+	var left := not both and int(out[0].side) < 0
+	modal_center.offset_left = 560.0 if left else 0.0
+	modal_center.offset_right = 0.0 if both or left else -560.0
 	modal_card.custom_minimum_size.x = minf(modal_card.custom_minimum_size.x, room)
 	return room
 

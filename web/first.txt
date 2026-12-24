@@ -514,8 +514,8 @@ art3d/humans/qing_teen_skin.webp.import
 .godot/imported/qing_teen_skin.webp.ctex
 art3d/humans/qing_teen_mask.webp.import
 .godot/imported/qing_teen_mask.webp.ctex
-art3d/humans/qing_teen_iris.webp.import
-.godot/imported/qing_teen_iris.webp.ctex
+art3d/humans/qing_iris.webp.import
+.godot/imported/qing_iris.webp.ctex
 art3d/humans/qing_teen_ink.webp.import
 .godot/imported/qing_teen_ink.webp.ctex
 art3d/figures/skin_lut.png.import
@@ -534,8 +534,8 @@ art3d/humans/mei_teen_skin.webp.import
 .godot/imported/mei_teen_skin.webp.ctex
 art3d/humans/mei_teen_mask.webp.import
 .godot/imported/mei_teen_mask.webp.ctex
-art3d/humans/mei_teen_iris.webp.import
-.godot/imported/mei_teen_iris.webp.ctex
+art3d/humans/mei_iris.webp.import
+.godot/imported/mei_iris.webp.ctex
 art3d/humans/mei_teen_ink.webp.import
 .godot/imported/mei_teen_ink.webp.ctex
 art3d/humans/mei_teen_wear.glb.import

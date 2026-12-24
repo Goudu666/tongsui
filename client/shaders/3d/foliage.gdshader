@@ -116,6 +116,6 @@ void light() {
 		// 树冠自己的影子碎，不认；只按团的朝向分亮暗两块
 		DIFFUSE_LIGHT += lc * ink_step(0.10, ndl);
 	} else {
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px) * 0.6);
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.6);
 	}
 }

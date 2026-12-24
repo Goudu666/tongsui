@@ -29,6 +29,7 @@ var door_t := 0.0
 var _z := LANES[1] as float
 var _lean := 0.0
 var _um: Node3D
+var _spin := 0.0               ## 转伞：还差多少转到位
 var _car: Node3D
 var _car_t := -1.0
 var _lamp: OmniLight3D
@@ -220,7 +221,13 @@ func middle() -> Vector3:
 	return Vector3(X0 + pos + (DOOR_X if phase == "door" else 0.0), 0.0, _z)
 
 
+## 举伞的把伞转了半圈
+func spin(to: float) -> void:
+	_spin += PI * to
+
+
 func _process(delta: float) -> void:
+	_spin = lerpf(_spin, 0.0, 1.0 - exp(-7.0 * delta))
 	blink = maxf(0.0, blink - delta * 3.0)
 	pushed = maxf(0.0, pushed - delta * 2.2)
 	hop = maxf(0.0, hop - delta * 2.4)
@@ -269,7 +276,7 @@ func _place_umbrella() -> void:
 	var sway := 0.02 * sin(t * 3.1)
 	var top := middle() + Vector3(0.10, HEAD - 0.05 * absf(_lean), -_lean * 0.50 + sway)
 	_um.crown.position = top
-	_um.crown.rotation = Vector3(-_lean * 0.30 + sway, 0.0, -0.10)
+	_um.crown.basis = (Basis.from_euler(Vector3(-_lean * 0.30 + sway, 0.0, -0.10)) * Basis(Vector3.UP, _spin)).scaled_local(Vector3(CANOPY, 0.9, CANOPY))
 	var palm := _grip()
 	var axis := top - palm
 	_um.shaft.transform = Transform3D(Basis(Quaternion(Vector3.UP, axis.normalized())).scaled_local(Vector3(1, axis.length(), 1)), palm)

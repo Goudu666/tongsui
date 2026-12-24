@@ -581,5 +581,15 @@ for (const k of Reflect.ownKeys(globalThis)) {
   const gd = new URL("../../client/scripts/", import.meta.url);
   const held = readdirSync(gd, { recursive: true }).map(String).filter((f) => f.endsWith(".gd") && /preload\("res:\/\/art\//.test(readFileSync(new URL(f, gd), "utf8")));
   assert.deepEqual(held, [], "这些脚本把 client/art 里的图写成了 preload：用到再 load");
-  console.log(`✓ 2D 的 ${pics.length} 张图都带着导入设置，按有损 WebP 存`);
+  // 一模一样的图存两份，安装包就白大一份（主角五个岁数的虹膜这么存过五份）
+  const home = new URL("../../client/", import.meta.url);
+  const seen = new Map();
+  for (const dir of ["art/", "art3d/humans/", "art3d/crowd/"]) {
+    for (const f of readdirSync(new URL(dir, home), { recursive: true }).map(String).filter((f) => /\.(png|jpe?g|webp|glb)$/.test(f))) {
+      const sum = createHash("sha1").update(readFileSync(new URL(dir + f, home))).digest("hex");
+      seen.set(sum, [...(seen.get(sum) ?? []), dir + f]);
+    }
+  }
+  assert.deepEqual([...seen.values()].filter((v) => v.length > 1), [], "这几份一模一样，留一份（虹膜叫 mei_iris、qing_iris、folk_iris，figure3d.gd 自己会找）");
+  console.log(`✓ 2D 的 ${pics.length} 张图都带着导入设置，按有损 WebP 存；没有哪张图、哪个模型存了两份`);
 }

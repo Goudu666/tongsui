@@ -23,8 +23,40 @@ func _levels(m: ArrayMesh) -> Array:
 	return out
 
 
-func _initialize() -> void:
+## 压进去再摊开要一个字节都不差：一段的、挨着放的（颜色加两套坐标）、几份接着放的（形态键），带小数的、不带的
+func _round_trip() -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
 	var bad := 0
+	for n: int in [1, 7, 3000]:
+		var numbers := func(many: int) -> PackedByteArray:
+			var f := PackedFloat32Array()
+			for i in many:
+				f.append(rng.randi_range(-9000, 16000) / 8192.0)
+			return f.to_byte_array()
+		var bytes := func(many: int) -> PackedByteArray:
+			var b := PackedByteArray()
+			for i in many:
+				b.append(rng.randi() & 255)
+			return b
+		var at: PackedByteArray = numbers.call(n * 3 * 2)
+		var turn: PackedByteArray = bytes.call(n * 8 * 2)
+		var tint: PackedByteArray = bytes.call(n * 4)
+		var uv: PackedByteArray = numbers.call(n * 2)
+		var stacked := at.slice(0, n * 12) + turn.slice(0, n * 8) + at.slice(n * 12) + turn.slice(n * 8)
+		var beside := PackedByteArray()
+		for i in n:
+			beside.append_array(tint.slice(i * 4, i * 4 + 4) + uv.slice(i * 8, i * 8 + 8))
+		if Pack._unsheet(Pack._sheet([[turn, 2, 1, 0]])) != turn \
+				or Pack._unsheet(Pack._sheet([[at.duplicate(), 12, 2, 3], [turn, 8, 2, 0]])) != stacked \
+				or Pack._unsheet(Pack._sheet([[tint, 4, 1, 0], [uv.duplicate(), 8, 1, 2]], true)) != beside:
+			bad += 1
+			printerr("✗ %d 个点压进去再摊开，不一样了" % n)
+	return bad
+
+
+func _initialize() -> void:
+	var bad := _round_trip()
 	var seen := 0
 	for file: String in ResourceLoader.list_directory(HOME):
 		if not file.ends_with(".glb") or file.ends_with("_wear.glb"):
@@ -54,5 +86,5 @@ func _initialize() -> void:
 		bad += 1
 		printerr("✗ 一张皮都没读到")
 	if bad == 0:
-		print("✓ 人物网格的包：%d 张皮每一级减面都没扯坏" % seen)
+		print("✓ 人物网格的包：%d 张皮每一级减面都没扯坏，压进去摊开一字不差" % seen)
 	quit(1 if bad else 0)

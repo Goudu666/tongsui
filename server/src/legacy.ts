@@ -426,7 +426,8 @@ function legacyAbsorb(s: LifeState, c: Content) {
   if (s.knock && s.knock.code) page.knock = s.knock.code.gaps; // 这一世的暗号：下一世产房里，隔壁小床敲的就是它（knock.ts）
   var called = nickKeep(s); // 这一世叫过什么外号（nick.ts）
   if (called) page.nick = called;
-  var past = lg.past.concat([page]);
+  againKeep(s, c, page); // 上回怎么演的：双人戏、使坏的画（again.ts）
+  var past = lg.past.map(againFade).concat([page]);
   lg.past = past.slice(Math.max(0, past.length - c.rules.legacy.pastKept));
   s.left = left;
   legacyNote(s, c); // 痕迹、出过的事、街坊记住的事
@@ -600,5 +601,6 @@ function legacyRepair(s: LifeState, c: Content, notes: string[]) {
     }
     if (s.left && s.left[role] && !legacyFindHeirloom(c, s.left[role])) s.left[role] = null;
   }
+  againRepair(s, c, notes); // 上回怎么演的
   atlasRepair(s, c, notes); // 图鉴和差一点
 }

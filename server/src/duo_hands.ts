@@ -6,6 +6,8 @@
 //          谁都能伸过当中去够对方，也能等着对方来。
 // 牵着     两根手指头都按着，就是牵着。没有要做的事；手指头动一动是捏 TA 一下，TA 手里震一下。走到楼门口也没人叫松。谁先抬手，戏就在那儿完；谁都不抬，就走过了头。
 //
+// 上一世牵过的（d.again）：亮的那盏一闪一闪的，要坏不坏。走到底下，两只手都没缩，它就灭了，接着就是一段黑路。
+//
 // 服务器替着动（auto）的时候：趁黑一点一点往前伸，见亮就收，偶尔收慢了；你伸过来它就迎上来，牵上以后不先松。
 
 /** 黑的一段走多久（从、到）、亮的一段走多久 */
@@ -13,6 +15,8 @@ var HANDS_DARK = [5, 8];
 var HANDS_LIT = 2.6;
 /** 走到亮处以后这么一会儿还不算（手还没来得及收，网络也要走一趟） */
 var HANDS_MERCY = 0.7;
+/** 第二世：走到要坏的那盏底下，等多久看两只手都在不在 */
+var HANDS_FLICKER = 1.5;
 /** 手伸到哪儿以内，灯底下也看不出来 */
 var HANDS_SAFE = 0.45;
 /** 手最远伸到哪儿（1 是两个人正当中） */
@@ -64,6 +68,8 @@ interface HandsState {
   squeeze: { [R in Role]: number };
   squeezed: { [R in Role]: number };
   back: number;
+  /** 走过去就灭了的灯有几盏（第二世才有） */
+  blown?: number;
 }
 interface DuoState { hands?: HandsState }
 
@@ -140,6 +146,7 @@ var DUO_HANDS: DuoScene = {
       h.held = x < 0.4 ? HANDS_DOOR + HANDS_PAST : HANDS_DOOR + 1 + Math.floor(lifeRand(s) * 6);
       h.door = true;
       h.loose[lifeRand(s) < 0.5 ? "qing" : "mei"] = HANDS_SLIP;
+      if (d.again && lifeRand(s) < 0.6) h.blown = 1;
     }
     return handsHow(h);
   },
@@ -148,7 +155,7 @@ var DUO_HANDS: DuoScene = {
     var h = d.hands!, lamps = h.shy.qing + h.shy.mei;
     var let_go: Role = h.loose.mei > h.loose.qing ? "mei" : "qing";
     return {
-      keep: { secs: Math.round(h.held), first: h.first, squeeze: { qing: h.squeeze.qing, mei: h.squeeze.mei }, shy: { qing: h.shy.qing, mei: h.shy.mei }, past: h.held >= HANDS_DOOR + HANDS_PAST },
+      keep: { secs: Math.round(h.held), first: h.first, squeeze: { qing: h.squeeze.qing, mei: h.squeeze.mei }, shy: { qing: h.shy.qing, mei: h.shy.mei }, blown: h.blown || 0, past: h.held >= HANDS_DOOR + HANDS_PAST },
       words: { c: s.persons![let_go].name, o: s.persons![lifeOther(let_go)].name, n: HANDS_COUNT[Math.min(lamps, HANDS_COUNT.length - 1)] },
     };
   },
@@ -156,8 +163,9 @@ var DUO_HANDS: DuoScene = {
 
 var HANDS_COUNT = ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十来"];
 
-/** 怎么成的：走过了头的先算；没走过头、一路叫灯照回去好几回的是一种；再看松手的时候到没到楼门口 */
+/** 怎么成的：走到灯底下谁也没缩、灯自己灭了的先算（第二世才有）；再是走过了头的；没走过头、一路叫灯照回去好几回的是一种；再看松手的时候到没到楼门口 */
 function handsHow(h: HandsState): string {
+  if (h.blown) return "dark";
   if (h.held >= HANDS_DOOR + HANDS_PAST) return "past";
   if (h.shy.qing + h.shy.mei >= 3) return "lamps";
   return h.door ? "door" : "short";
@@ -179,7 +187,16 @@ function handsWalk(s: LifeState, c: Content, d: DuoState, h: HandsState, dt: num
   }
   if (h.lit) {
     h.near = 0;
-    if (d.clock - h.turned < HANDS_MERCY) return;
+    if (d.clock - h.turned < (d.again ? HANDS_FLICKER : HANDS_MERCY)) return;
+    if (d.again && h.at.qing > HANDS_SAFE && h.at.mei > HANDS_SAFE) { // 谁也没缩：灯先撑不住了
+      h.lit = false;
+      h.touched = true;
+      h.blown = (h.blown || 0) + 1;
+      h.turned = d.clock;
+      h.next = d.clock + HANDS_DARK[1];
+      duoTell(d, null, { lit: 0, blown: h.blown, next: handsNext(d, h) }, out);
+      return;
+    }
     for (i = 0; i < ROLES.length; i++) {
       r = ROLES[i];
       if (h.at[r] <= HANDS_SAFE) continue;
@@ -235,6 +252,7 @@ function handsAuto(d: DuoState, h: HandsState, r: Role, dt: number, out: DuoMsg[
   var goal = h.lit ? 0.2 : Math.min(0.72, 0.1 + dark * 0.14); // 越走越往外伸一点，停在差一拳的地方
   if (!h.lit && h.at[o] >= 0.75) goal = Math.min(HANDS_REACH, HANDS_MEET + 0.03 - h.at[o]); // 你伸过来了，迎上去
   if (h.lit && h.slow) goal = was;
+  if (h.lit && d.again && h.at[o] > HANDS_SAFE) goal = Math.max(was, 0.7); // 你没缩，它也不缩
   var step = (goal < was ? HANDS_AUTO_IN : HANDS_AUTO_OUT) * dt;
   h.at[r] = was + lifeClamp(goal - was, -step, step);
   if (Math.round(was * 100) !== Math.round(h.at[r] * 100)) duoTell(d, null, { r: r, p: Math.round(h.at[r] * 100), down: true }, out);

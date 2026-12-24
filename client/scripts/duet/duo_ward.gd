@@ -11,7 +11,7 @@ const SAY := 2.6
 const FROM_H := 1.0            ## 从夜里一点守到五点半
 const TO_H := 5.5
 const DARK := Color("#0D0E1A")
-const SEALS := {"both": "天亮了", "lean": "胳膊麻了", "turns": "轮着守的", "blanket": "谁盖的？"}
+const SEALS := {"owed": "换过来守", "both": "天亮了", "lean": "胳膊麻了", "turns": "轮着守的", "blanket": "谁盖的？"}
 
 var phase := "night"
 var night := 0.0               ## 过了几成
@@ -24,6 +24,7 @@ var heard := false
 var came := false
 var blanket := false
 var naps := {}
+var owed := ""                 ## 上一世守了一宿的那个：这回先困
 
 var _on := false               ## 我按着
 var _from := Vector2.ZERO
@@ -82,6 +83,7 @@ func _full(f: Dictionary) -> void:
 	came = bool(f.get("came", false))
 	blanket = bool(f.get("blanket", false))
 	naps = _dict(f.get("naps"))
+	owed = str(f.get("owed", ""))
 	if phase != was:
 		_phase_t = 0.0
 		_say.clear()
@@ -329,6 +331,8 @@ func _head_at(r: String) -> Vector2:
 func _draw_words() -> void:
 	var y := 0.90
 	var ta := who(other())
+	if owed != "" and _phase_t < 7.0 and not asleep[other()]:
+		_banner("上辈子是你守的。困了就睡，这回有%s" % ta if owed == my_role else "上辈子%s守了一宿。这回你来守" % ta, P.OVERLAP, 0.10)
 	if not _on:
 		_banner("手指头按着，就是醒着", P.INK, y)
 	elif asleep[other()] and not coat[other()]:

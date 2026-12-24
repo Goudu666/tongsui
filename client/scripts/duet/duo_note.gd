@@ -26,9 +26,11 @@ var word := ""
 var tiles: Array = []
 var wrong: Array = []
 var how := ""
+var mark := -1                 ## 上一世演过：三个词里哪一个是上回头一张画的（只有画的人知道）
 var look := 0                 ## 老师：0 背对着、1 粉笔停了、2 转过来了
 var caught := ""              ## 叫老师看见的是谁
 
+var _old: Array = []          ## 纸背面透出来的、上一世那张的印子
 var _ink: Array = []          ## [{ r, pts: PackedVector2Array（纸上的格子） }]
 var _pen := {"qing": -1, "mei": -1}
 var _todo: Array = []         ## 对方的点先排着，匀着画出来：[{ r, p, n }]
@@ -124,6 +126,8 @@ func _full(f: Dictionary) -> void:
 	turn = int(f.get("turn", 0))
 	by = str(f.get("by", by))
 	picks = f.get("picks", [])
+	mark = int(f.get("mark", -1))
+	_old = (f.get("old", []) as Array).map(func(x: Variant) -> Dictionary: return Sheet.line_of(str(x)))
 	word = str(f.get("word", ""))
 	tiles = f.get("tiles", [])
 	wrong = (f.get("wrong", []) as Array).map(func(x): return int(x))
@@ -139,8 +143,7 @@ func _full(f: Dictionary) -> void:
 	_todo = []
 	_pen = {"qing": -1, "mei": -1}
 	for s in f.get("ink", []):
-		var line := str(s)
-		_ink.append({"r": "qing" if line.begins_with("q") else "mei", "pts": Sheet.decode(line.substr(1))})
+		_ink.append(Sheet.line_of(str(s)))
 	if phase == "show":
 		cue.emit("stamp" if how == "got" else "act_chat", -2.0, 1.0)
 		buzz.emit(120)
@@ -497,6 +500,7 @@ func _draw_page(ci: RID) -> void:
 		var y := r.position.y + i * r.size.y / 16.0
 		draw_line(Vector2(r.position.x + 5, y), Vector2(r.end.x - 5, y), Color(P.QING, 0.2), 2.0)
 	draw_line(Vector2(r.position.x + 74 * k, r.position.y + 5), Vector2(r.position.x + 74 * k, r.end.y - 5), Color(P.MEI, 0.32), 2.5)
+	_draw_old(r)
 	Sheet.draw_ink(self, _ink, r)
 	if phase == "draw":
 		for role in [other(), my_role]:
@@ -509,6 +513,14 @@ func _draw_page(ci: RID) -> void:
 		var got_it := how == "got"
 		_seal(r.position + Vector2(r.size.x * 0.5, r.size.y - 74.0), word, P.role_color(by), _phase_t - 0.1, 88, -0.05)
 		_seal(r.position + Vector2(r.size.x - 116.0, 86.0), "猜着了" if got_it else "说漏了", P.OVERLAP if got_it else P.INK_MID, _phase_t - 0.45, 54, 0.12)
+
+
+## 纸背面透出来的印子：淡，比笔道粗，画的时候一呼一吸地显一显
+func _draw_old(r: Rect2) -> void:
+	if _old.is_empty():
+		return
+	var a := 0.20 + 0.05 * sin(_t * 1.7) if phase == "draw" else 0.28
+	Sheet.draw_ghost(self, _old, r, Color(P.OVERLAP, a * clampf(_phase_t / 0.8, 0.0, 1.0)))
 
 
 func _pencil(tip: Vector2, color: Color, on: bool) -> void:
@@ -542,6 +554,10 @@ func _draw_picks(r: Rect2) -> void:
 		var on := i == _hover
 		pr.position.y += sin(_t * 1.6 + i * 1.3) * 5.0 - (8.0 if on else 0.0)
 		_slip(pr, str(picks[i]), 52, P.role_color(my_role) if on else P.PAPER_HI, P.PAPER_HI if on else P.INK, P.role_color(my_role))
+		if i == mark:
+			var s := "上辈子画的这个"
+			var w3 := f2.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
+			draw_string(f2, Vector2(pr.get_center().x - w3 / 2.0, pr.end.y + 48.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.OVERLAP)
 
 
 ## 一张小纸片，字居中；放不下就缩一档

@@ -405,8 +405,8 @@ func _ward_curtains() -> void:
 		add_child(pmi)
 	# 朝河大窗两侧微微随风摆动的白纱帘
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.98, 0.98, 0.96, 0.68)
-	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.albedo_color = Color(0.88, 0.90, 0.88, 0.62)
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH   # 网点透，算不透明的料：普通的透明排在浅景深后头画，虚墙上会亮一条硬边
 	cm.roughness = 0.9
 	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var specs: Array = [[20.08, -2.58, 0.2], [26.92, -2.58, 1.5]]

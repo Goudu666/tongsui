@@ -28,6 +28,7 @@ var _rear: Node3D                        ## 镜头这边的那堵墙：平时看
 var _cat: Node3D
 var _cat_from := Vector3.ZERO
 var _cat_t := -1.0
+var _cat_to := -1              ## 认得他们的那回：跳到哪张桌子上蹲着
 var _chairs: Array = []                  ## 撞翻的椅子：[节点, 倒了多久, 往哪边倒]
 var _at := Vector3(11.6, TOP, -0.4)      ## 光这会儿落在世界里哪一点（跟着 beam 滑过去）
 var _face_cut := false
@@ -300,14 +301,30 @@ func flash(cut_in: bool) -> void:
 		blink = 0.5
 
 
-func cat(i: int) -> void:
+## 照见猫了。to 是上一世来过的那回：它不跑，跳到那张桌子上去
+func cat(i: int, p_to := -1) -> void:
+	_cat_to = p_to
 	_cat_from = desk(i) + Vector3(0.1, 0.0, 0.0)
 	_cat.position = _cat_from
 	_cat.rotation.y = 0.2
 	_cat.visible = true
 	_cat_t = 0.0
+	if p_to >= 0:
+		if p_to == i:   # 它先到了，不用跳
+			cat_at(i)
+		return
 	scare = 1.6
 	shake = 0.8
+
+
+## 猫已经蹲在那张桌子上了（断线回来、换了手）；-1 是没有
+func cat_at(i: int) -> void:
+	_cat_t = -1.0
+	_cat_to = i
+	_cat.visible = i >= 0
+	if i >= 0:
+		_cat.position = desk(i) + Vector3(0.1, 0.0, 0.0)
+		_cat.rotation.y = 0.2
 
 
 func _process(delta: float) -> void:
@@ -375,6 +392,15 @@ func _cat_run(delta: float) -> void:
 	if _cat_t < 0.0:
 		return
 	_cat_t += delta
+	if _cat_to >= 0:   # 先瞅他们一眼，再蹿过去，落下来接着蹲
+		var to := desk(_cat_to) + Vector3(0.1, 0.0, 0.0)
+		var k := clampf((_cat_t - 0.7) / 0.55, 0.0, 1.0)
+		_cat.position = _cat_from.lerp(to, k) + Vector3(0, 0.8 * sin(PI * k), 0)
+		if k > 0.0 and k < 1.0:
+			_cat.rotation.y = atan2(to.x - _cat_from.x, to.z - _cat_from.z)
+		if k >= 1.0:
+			cat_at(_cat_to)
+		return
 	var u := clampf((_cat_t - 0.55) / 0.7, 0.0, 1.0)   # 愣半秒，蹿下桌子往门口跑
 	_cat.position = _cat_from.lerp(Vector3(7.4, 0.0, 0.6), u) + Vector3(0, sin(PI * minf(1.0, u * 2.0)) * 0.45, 0)
 	if u > 0.0:

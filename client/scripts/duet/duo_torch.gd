@@ -14,8 +14,9 @@ const SAY := 1.7               ## 喊出来的那句挂多久
 const CARD := Vector2(470, 172)
 const CUTS := 2                ## 头几回晃脸切过去看，往后不切了（别拦着人走路）
 const NIGHT := Color("#14132A")
+const EYES := Color("#B9F58C")
 const BEAM := Color("#FFE9B0")
-const SEALS := {"read": "坐下试了试", "bump": "哐当", "cat": "喵——", "dazzle": "别晃了！"}
+const SEALS := {"guide": "跟着猫走", "read": "坐下试了试", "bump": "哐当", "cat": "喵——", "dazzle": "别晃了！"}
 
 var phase := "find"
 var turn := 0
@@ -38,6 +39,7 @@ var _face_t := -9.0
 var _faces := 0
 var _cat_t := -9.0
 var _cat_i := -1
+var _cat_to := -1              ## 上一世来过的：猫不跑，领着去的那张桌子
 var _bump_t := -9.0
 var _bump := false
 var _phase_t := 0.0
@@ -56,6 +58,8 @@ func _set_up() -> void:
 	w.beam = beam
 	w.on = on
 	w.put(at)
+	if _cat_to >= 0:
+		w.cat_at(_cat_to)
 	if phase == "sit":
 		w.sit(at)
 
@@ -91,6 +95,9 @@ func _full(f: Dictionary) -> void:
 		nos[int(k)] = str(got_nos[k])
 	said_nos = (f.get("said", []) as Array).map(func(x: Variant) -> int: return int(x))
 	card = str(f.get("card", ""))
+	_cat_to = int(f.get("cat", -1)) if again else -1
+	if back != null and again and phase == "find":
+		(back as Room).cat_at(_cat_to)
 	_arrive = float(f.get("left", 0.0))
 	if was != [phase, turn]:
 		_phase_t = 0.0
@@ -158,6 +165,16 @@ func _msg(d: Dictionary) -> void:
 		_hear(at, str(d.no))
 		_say[_walker()] = ["%s，不是这张" % str(d.no), _t]
 		cue.emit("miss", -4.0, 1.0)
+	elif d.has("to"):   # 认得他们：看了一眼，跳到该坐的那张桌子上去了
+		_cat_i = int(d.cat)
+		_cat_to = int(d.to)
+		_cat_t = _t
+		_say[holder] = ["是你呀", _t]
+		_say[_walker()] = ["又是它！", _t]
+		cue.emit("act_chat", 0.0, 1.6)
+		buzz.emit(60)
+		if back != null:
+			(back as Room).cat(_cat_i, _cat_to)
 	elif d.has("cat"):
 		_cat_i = int(d.cat)
 		_cat_t = _t
@@ -296,8 +313,22 @@ func _scene_draw() -> void:
 		_draw_card(Vector2(size.x / 2.0, size.y - 128.0), 1.0)
 		if _phase_t > 0.35:
 			_seal(Vector2(size.x / 2.0 + 330.0, size.y - 128.0), "是这张", P.MEI, _phase_t - 0.35, 72)
+	if _cat_to >= 0 and phase == "find" and ending == "" and not _busy() and _t - _cat_t > 1.0:
+		_draw_cat_mark()
 	_draw_says()
 	_draw_words()
+
+
+## 猫蹲在哪张桌子上：黑地里两点绿光，一圈一圈的
+func _draw_cat_mark() -> void:
+	var c := desk_at(_cat_to) + Vector2(0, -64.0)
+	var k := fmod(_t * 0.7, 1.0)
+	draw_arc(c, 34.0 + 54.0 * k, 0.0, TAU, 48, Color(EYES, 0.8 * (1.0 - k)), 5.0, true)
+	if back != null:
+		return
+	Paper.fill(get_canvas_item(), PackedVector2Array([c + Vector2(-30, 34), c + Vector2(-30, -14), c + Vector2(-22, -40), c + Vector2(-8, -22), c + Vector2(8, -22), c + Vector2(22, -40), c + Vector2(30, -14), c + Vector2(30, 34)]), P.INK)
+	for x: float in [-12.0, 12.0]:
+		draw_circle(c + Vector2(x, -4), 6.0, EYES, true, -1.0, true)
 
 
 ## 桌角的号。打手电的照着哪张就看得清哪张；找座位的只看得见有个号，看不清
@@ -396,8 +427,12 @@ func _draw_words() -> void:
 	var y := 0.085
 	if _phase_t < 2.6 and turn == 1:
 		_banner("换过来，%s打手电" % ("你" if _mine() else who(holder)), P.OVERLAP, y)
+	elif _cat_to >= 0 and to < 0:
+		_banner("猫蹲在哪张上，就照哪张" if _mine() else "跟着猫走，点它蹲的那张", P.OVERLAP, y)
 	elif _mine():
-		if _read_n == 0:
+		if _cat_to >= 0:
+			_banner("给%s照着路" % who(other()), P.INK, y)
+		elif _read_n == 0:
 			_banner("点一张桌子，照着念给%s听" % who(other()), P.INK, y)
 		elif _read_n == 1:
 			_banner("再念一张", P.INK, y)

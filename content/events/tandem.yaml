@@ -1,7 +1,8 @@
 # 「一二三」：要两个人同时动手的默契事。一人攥一头，自己数一、二、三，第三下落在一起才算齐。
 #
 # 格式和别的事件文件一样（见 docs/TECH.md「内容格式」），只是不写 options / resonance / dissonance，写 tandem：
-#   thing     两个人中间那样东西，客户端按它画：basket / sheet / desk / bike / box / pot
+#   thing     两个人中间那样东西，客户端按它画：basket / sheet / desk / bike / box / pot /
+#             rope / bucket / swing / cart / banner / mat / twist / car / tree / round / hands
 #   ends      两头叫什么（各 4 个字以内）
 #   call      第三下喊的那个字
 #   self      数齐了以后两个人各自长的
@@ -9,7 +10,7 @@
 #   again     数了不止一回才齐（可以不写，不写就用 together 的）
 #   apart     几回都没齐：text、bond
 # 文案里 {a} 是攥着头一头的那个人，{b} 是攥着另一头的。玩法说明见 docs/DUET.md 第六节。
-# 一辈子就这么几件，所以权重给得高：每个阶段都该碰上一回。
+# 一个年纪排几件在 server/src/talk.ts 的 TALK_QUOTA，排满了剩下的留给下一世。库里至少备够排的两倍，连着两世才不重样。
 
 - id: t_cabbage
   kind: mirror
@@ -189,4 +190,292 @@
       bond: { sync: 2, close: 1 }
     apart:
       text: 数到三，一个起了，一个腰没跟上。花盆没动。过路的小伙子一只手就端进去了。
+      bond: { close: 1 }
+
+# ---------- 第二批：一个年纪多备几件，排满了的留给下一世（server/src/talk.ts 的 tandemFull） ----------
+
+- id: t_rope
+  kind: mirror
+  stage: childhood
+  where: yard
+  hint: 操场上画了一道白线。
+  weight: 8
+  requires: { minAge: 7 }
+  title: 拔河
+  text: 拔河还缺两个人，你俩被推了上去。绳子扎手。老师说别各使各的劲，数着，一块儿往后坐。
+  tandem:
+    thing: rope
+    ends: [后头, 前头]
+    call: 拽
+    self: { body: 1 }
+    together:
+      text: "{a}在后头，{b}在前头，一坐，红布条过了线。一队人全坐在地上，起来先看手心。"
+      memory: 过了线的红布
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头两下各拽各的，红布条来回晃。重数一遍才动，赢了半步。鞋底在地上磨出两道白印。
+      memory: 赢的那半步
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个往后坐，一个还在喘气。红布条一下子过去了，一队人往前栽，笑得起不来。
+      bond: { close: 1 }
+
+- id: t_water
+  kind: mirror
+  stage: childhood
+  where: classroom
+  hint: 水房门口放着一桶水。
+  weight: 8
+  requires: { minAge: 8 }
+  title: 一桶水
+  text: 轮到你俩值日。水房到教室一百来步，一根棍子穿过桶梁，一人一头。水接得太满，平着桶沿。
+  tandem:
+    thing: bucket
+    ends: [前头, 后头]
+    call: 起
+    self: { body: 1 }
+    together:
+      text: "{a}走前头，{b}走后头，步子迈得一样大。到教室放下，桶沿那一圈水还在晃，没洒。"
+      memory: 没洒的一桶水
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下桶往后滑，湿了一只鞋。重数一遍才走稳。到了教室，鞋脱下来晾在窗台上。
+      memory: 窗台上的鞋
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个起早了，桶顺着棍子滑下去，水房门口漫了一片。两个人拿笤帚扫了一个课间。
+      bond: { close: 1 }
+
+- id: t_swing
+  kind: mirror
+  stage: childhood
+  where: alley
+  hint: 楼前有人在摇大绳。
+  weight: 8
+  requires: { minAge: 7 }
+  title: 摇大绳
+  text: 摇绳的两个人站得最远，各摇各的，绳子就打架。跳的人排成一队等着，头一个已经踮起了脚。
+  tandem:
+    thing: swing
+    ends: [这头, 那头]
+    call: 摇
+    self: { mood: 4 }
+    together:
+      text: "{a}在这头，{b}在那头，绳子抡圆了，一队人挨个儿跳进去。天黑了没人喊停，胳膊酸了两天。"
+      memory: 抡圆的大绳
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头两下绳子拧成了麻花。重数一遍才抡起来，头一个跳进去，鞋带开了，没敢停。
+      memory: 没敢停的鞋带
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个往左一个往右，绳子抽在地上，起了一溜土。后来改成跳皮筋，你俩当柱子。
+      bond: { close: 1 }
+
+- id: t_cart
+  kind: mirror
+  stage: childhood
+  where: river
+  hint: 坡底下停着一辆三轮。
+  weight: 8
+  requires: { minAge: 6 }
+  title: 上不去的坡
+  text: 收废品的三轮停在坡底下，纸壳码得比人高，他一个人蹬不上去。你俩放下书包，绕到了车后头。
+  tandem:
+    thing: cart
+    ends: [左边, 右边]
+    call: 推
+    self: { body: 1 }
+    together:
+      text: "{a}推左边，{b}推右边，轱辘转起来，一口气上了坡。他回头喊谢谢，车已经下坡了。"
+      memory: 坡那头的谢谢
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下车往回退了半步。重数一遍才推上去，两个人一手的灰，全抹在了对方脸上。
+      memory: 抹在脸上的灰
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个使劲早了，一个还没站稳，车一歪，纸壳散了半坡。三个人一块儿重新码的。
+      bond: { close: 1 }
+
+- id: t_banner
+  kind: mirror
+  stage: teen
+  where: middle_field
+  hint: 看台底下铺着一条红布。
+  weight: 8
+  requires: { minAge: 13 }
+  title: 挂横幅
+  text: 运动会的横幅要挂到看台上头。一人踩一把椅子，一人一根绳，得一块儿拉，不然准歪。
+  tandem:
+    thing: banner
+    ends: [左边, 右边]
+    call: 拉
+    self: { mood: 4 }
+    together:
+      text: "{a}拉左边，{b}拉右边，布一下子绷直了。跑到对面去看，是平的。有个字写错了，谁也没说。"
+      memory: 写错的那个字
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下左边高出一截。放下来重数一遍才拉平。风一来，红布响了一上午。
+      memory: 响了一上午
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个拉了，一个绳子脱了手，红布盖在体育老师头上。后来是他一个人挂的，也歪。
+      bond: { close: 1 }
+
+- id: t_mat
+  kind: mirror
+  stage: teen
+  where: middle_field
+  hint: 器材室的门开着。
+  weight: 8
+  requires: { minAge: 12 }
+  title: 跳高的垫子
+  text: 体育课下了，跳高的大垫子要抬回器材室。又厚又软，没处下手，只能连抱带抠。
+  tandem:
+    thing: mat
+    ends: [前头, 后头]
+    call: 起
+    self: { body: 1 }
+    together:
+      text: "{a}前头，{b}后头，垫子当中塌着，谁也看不见谁。进门往地上一扔，一块儿躺了上去。"
+      memory: 器材室的垫子
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下只起来半边，人让垫子压在底下。重数一遍才抬走，一路上笑得没劲儿。
+      memory: 压在垫子底下
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个起了，一个没抓住，垫子立起来，慢慢倒向另一边。上课铃响了，它还躺在跑道上。
+      bond: { close: 1 }
+
+- id: t_quilt
+  kind: mirror
+  stage: young
+  where: hallway
+  hint: 楼道里拖出一道水印。
+  weight: 6
+  requires: { minAge: 21 }
+  title: 拧被罩
+  text: 停电了，洗衣机停在一半。被罩捞出来淌着水，一个人拧不动。一人一头，往两边拧。
+  tandem:
+    thing: twist
+    ends: [这头, 那头]
+    call: 拧
+    self: { mood: 4 }
+    together:
+      text: "{a}往左，{b}往右，被罩拧成一根麻花，水哗啦一下。晾上去没滴几滴，第二天一早就干了。"
+      memory: 拧干的被罩
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下两个人往一边拧，白转了一圈。重数一遍才拧出水来，四只拖鞋全湿了。
+      memory: 四只湿拖鞋
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个拧了，一个松了手，被罩甩开，一人一身水。来电了，洗衣机在屋里自己转起来了。
+      bond: { close: 1 }
+
+- id: t_car
+  kind: mirror
+  stage: young
+  where: alley
+  hint: 路口有辆车打不着火。
+  weight: 6
+  requires: { minAge: 20 }
+  title: 打不着火
+  text: 一辆面包车趴在路口，司机拧了三回钥匙，只听见哼哼。你俩把包往车顶上一搁，绕到后头。
+  tandem:
+    thing: car
+    ends: [左边, 右边]
+    call: 推
+    self: { body: 1 }
+    together:
+      text: "{a}左边，{b}右边，推出去十来步，着了。司机一踩油门走了。包在车顶上，两个人追了半条街。"
+      memory: 车顶上的包
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下车没动，人往前滑了一步。重数一遍才推着。司机下来，塞给你俩两根冰棍。
+      memory: 两根冰棍
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个推了，一个还在放包，车晃了晃没走。后头按喇叭的那位下来了，三个人一推就走。
+      bond: { close: 1 }
+
+- id: t_tree
+  kind: mirror
+  stage: middle
+  where: alley
+  hint: 路当中横着一截树。
+  weight: 8
+  requires: { minAge: 37 }
+  title: 倒下来的树杈
+  text: 刮了一夜大风，楼前的槐树断了根大杈，横在路当中。上班的车都堵着，你俩过去搭了手。
+  tandem:
+    thing: tree
+    ends: [粗头, 细头]
+    call: 起
+    self: { body: 1 }
+    together:
+      text: "{a}粗头，{b}细头，挪到了墙根。叶子里掉出一只羽毛球，不知道是哪年打上去的。"
+      memory: 树上的羽毛球
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下只动了细的那头。喘口气重数一遍，挪开了。头一辆车过去，按了一声喇叭。
+      memory: 谢谢的那声喇叭
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个起了，一个没起，树杈转了半圈，堵得更严实了。后来是七八个人一块儿抬走的。
+      bond: { close: 1 }
+
+- id: t_table
+  kind: mirror
+  stage: middle
+  where: hallway
+  hint: 楼道里靠着一张大桌面。
+  weight: 8
+  requires: { minAge: 36 }
+  title: 圆桌面
+  text: 楼里一家请客，借来一张坐十个人的圆桌面。楼道窄，得两个人斜着往上抬。
+  tandem:
+    thing: round
+    ends: [这边, 那边]
+    call: 起
+    self: { body: 1 }
+    together:
+      text: "{a}这边，{b}那边，拐弯的时候谁也没说话，过去了。主家留两个人吃饭，坐的就是这张桌子。"
+      memory: 坐十个人的桌
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下桌边磕在墙上，缺了一小块。重数一遍才抬上去。吃饭时一转，缺口停在你俩跟前。
+      memory: 桌边的缺口
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个起了，一个没起，桌面自己滚下去半层楼，靠在墙上不动了。两个人先看桌子，再看墙。
+      bond: { close: 1 }
+
+- id: t_low
+  kind: mirror
+  stage: old
+  where: river
+  hint: 河边有两个矮石墩。
+  weight: 5
+  requires: { minAge: 63 }
+  title: 坐矮了
+  text: 河边的石墩子太矮，坐下去容易，起来难。天凉了，该回了。
+  tandem:
+    thing: hands
+    ends: [左手, 右手]
+    call: 起
+    self: { mood: 4 }
+    together:
+      text: "{a}拽着{b}，{b}拽着{a}，一使劲，都站直了。站直了也没松手，先试试腿还听不听话。"
+      memory: 站直了没松手
+      bond: { sync: 3, close: 1 }
+    again:
+      text: 头一下又一块儿坐了回去，笑得更起不来了。重数一遍才站直，裤子后头一人一片土。
+      memory: 一块儿坐回去
+      bond: { sync: 2, close: 1 }
+    apart:
+      text: 一个起了，又让另一个拽了回去。歇了一会儿，扶着树，一个一个起来的。
       bond: { close: 1 }

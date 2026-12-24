@@ -7,6 +7,7 @@ const Op := preload("res://scripts/net/protocol.gd")
 const Resonance := preload("res://scripts/ui/resonance.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const Stage := preload("res://scripts/duet/tandem_stage.gd")
+const Things := preload("res://scripts/duet/tandem_things.gd")
 
 
 class FakeNet extends "res://scripts/net/lifeline_client.gd":
@@ -94,11 +95,12 @@ func _run() -> void:
 	var ui: TandemUI = main.tandem
 	ui.haptics = false
 
-	# ---- 内容：七件事，每件都带东西、两头、喊的那个字；规则的数在 duet.tandem ----
+	# ---- 内容：十八件事，每件都带东西、两头、喊的那个字；规则的数在 duet.tandem ----
 	var things: Array = main.content.events.filter(func(e): return e.get("tandem") is Dictionary)
-	check(things.size() >= 7, "内容里有七件要动手的事：%d" % things.size())
+	check(things.size() >= 18, "内容里有十八件要动手的事：%d" % things.size())
 	for e in things:
 		check(e.kind == "mirror" and e.tandem.ends.size() == 2 and str(e.tandem.call) != "" and str(e.tandem.thing) != "", "%s 的 tandem 齐全" % e.id)
+		check(Things.has(str(e.tandem.thing)) or str(e.tandem.thing) in ["basket", "sheet", "desk", "bike", "box", "pot"], "%s 的东西有人画：%s" % [e.id, e.tandem.thing])
 	check(main.content.duet.tandem.tries >= 1 and main.content.duet.wait.secs.size() == 3, "规则的数在内容里")
 	check(Op.VERSION >= Op.TANDEM_SINCE and Op.TANDEM == 32, "协议号")
 

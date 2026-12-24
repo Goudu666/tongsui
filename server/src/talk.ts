@@ -637,6 +637,12 @@ function tandemToday(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]
   return talkDue(s, c, t, seen, "tandem", (TALK_QUOTA[t.stage] || { tandem: 0 }).tandem, function (e) { return !!e.tandem; }, ok);
 }
 
+/** 这个年纪的「一二三」排满了：随机池里也不再来，剩下的留给下一世。老年不保底，也就没有满 */
+function tandemFull(c: Content, t: TimeInfo, seen: { [id: string]: boolean }): boolean {
+  var quota = (TALK_QUOTA[t.stage] || { tandem: 0 }).tandem;
+  return quota > 0 && c.events.filter(function (e) { return e.stage === t.stage && !!e.tandem && seen[e.id]; }).length >= quota;
+}
+
 /** 多出来的那一件：一人半句、猜拳定。不看地方，两个人碰在一处、手上都没事就来（talkNow） */
 function talkToday(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: boolean }, ok: (e: LifeEvent) => boolean): string | null {
   var q = TALK_QUOTA[t.stage];

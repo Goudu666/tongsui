@@ -285,7 +285,7 @@ const [A, B, D] = plain.options.map((o) => o.id);
       for (const id of [side, m && m.tandem ? m.id : null]) if (id) {
         const e = evOf(id), k = e.talk || "tandem", key = e.stage + k;
         got[key] = (got[key] || 0) + 1; met[k]++;
-        assert.ok(got[key] <= G("TALK_QUOTA")[e.stage][k] + (k === "tandem" ? 1 : 0), `${key} 排多了`);
+        assert.ok(got[key] <= G("TALK_QUOTA")[e.stage][k] + (k === "tandem" && e.stage === "old" ? 9 : 0), `${key} 排多了`); // 老年不保底，随机碰
         s.log.push({ turn, age: 0, label: "", kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "go", mei: "go" }, shadow: [], resonance: true, text: "" });
       }
       if (side) assert.ok(["half", "fist"].includes(evOf(side).talk));

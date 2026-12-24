@@ -353,7 +353,8 @@ function worldStartDay(s: LifeState, c: Content) {
     // 家里安排的（treat.ts）：和下面抽的那件各走各的。自己过关口的那天不排；孩子的关口是早上的事，傍晚照样来
     var treat = msDue ? null : treatToday(s, c, t, seen, suits, open);
     if (treat) fate.treat = treat;
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && (!e.talk || e.talk === "agree") && meetBoth!(e); });
+    var full = tandemFull(c, t, seen);
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && !(full && e.tandem) && (!e.talk || e.talk === "agree") && meetBoth!(e); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {

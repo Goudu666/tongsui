@@ -36,7 +36,7 @@
     - { id: hold, text: 抓住扶手，别往下看, tags: [ gentle ], effects: { self: { mood: 3 } } }
   resonance:
     point: { text: 两根手指头按在玻璃上，隔着一拃。从这儿看，走过去用不了两步。, memory: 隔着一拃, bond: { sync: 4, close: 5 } }
-    shake: { text: 底下的人喊别晃。都不晃了，憋着笑，箱子自己还在晃。, memory: 自己晃的箱子, bond: { sync: 4, close: 4 } }
+    shake: { text: 底下的人喊别晃。都不晃了，箱子自己还在晃。这回笑不出来了，都抓紧了扶手。, memory: 自己晃的箱子, bond: { sync: 4, close: 4 } }
     hold: { text: 扶手就那么长，四只手，抓着抓着就叠在一块儿了。落了地，还抓着。, memory: 落地还抓着, bond: { sync: 4, close: 5 } }
   dissonance: { text: 一个往外看，一个闭着眼。箱子又动了，慢慢往下落，谁也没说话。, bond: { close: 1 } }
 

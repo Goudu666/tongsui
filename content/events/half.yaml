@@ -218,7 +218,7 @@
     - { id: five_four, text: 五号楼四门 }
   ways:
     - halves: [{ text: 是三号楼, fits: [three_two, three_four] }, { text: 是四门, fits: [three_four, five_four] }]
-      text: 门一开，满屋子的人一块儿喊：「就等你俩了！」
+      text: 门一开，满屋子的人一块儿喊：「就等你俩了！」一摸兜，红包也忘在家里了。
     - halves: [{ text: 是五号楼, fits: [five_two, five_four] }, { text: 是二门, fits: [three_two, five_two] }]
       text: 楼梯上就听见碰杯了。坐下才想起来，红包也忘在家里，跟请帖搁在一块儿呢。
   wrong: 敲开了，也在办喜事。坐下吃了两口才发现，新郎不认识。

@@ -8111,7 +8111,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "persimmon": {
-    "text": "冻柿子泡在凉水盆里，外头慢慢结了一层冰壳。你们守着盆等了半个钟头，一人嘬了一个。",
+    "text": "冻柿子泡在凉水里，慢慢结了一层冰壳。一人嘬了一个，舌头都木了，白薯什么味儿没尝出来。",
     "memory": "冰壳柿子",
     "bond": {
      "sync": 3,
@@ -21674,7 +21674,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "out": {
-    "text": "两个听筒都伸到了窗外头。一头是河，一头是火车，谁也没听见谁。",
+    "text": "两个听筒都伸到了窗外头，一头是河，一头是火车。贴回耳朵上再听，线早断了。",
     "memory": "伸出去的听筒",
     "bond": {
      "sync": 4,
@@ -21683,7 +21683,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "ask": {
-    "text": "「冷不冷？」「冷不冷？」撞在一块儿了。问完都笑，谁也没答。",
+    "text": "「冷不冷？」「冷不冷？」撞在一块儿了，都说不冷。过了一礼拜，两头各收着一件毛衣。",
     "memory": "冷不冷",
     "bond": {
      "sync": 4,
@@ -21692,7 +21692,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "hold": {
-    "text": "听了一刻钟的风。线断了，两只耳朵都是热的。",
+    "text": "听了一刻钟的风。末了有一头「哎」了一声，线断了。谁哎的，都说是对方。",
     "memory": "一刻钟的风",
     "bond": {
      "sync": 5,
@@ -21711,7 +21711,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "说了几句天气，几句吃的。「挂吧」说了三遍，才挂。",
+   "text": "说了几句天气，几句吃的，挂了。挂了才想起来，要说的那件没说。",
    "bond": {
     "close": 2
    },
@@ -21821,8 +21821,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "both": {
-    "text": "那头叮叮当当，这头噼里啪啦。说了半个钟头，一句要紧的也没有。",
-    "memory": "半个钟头",
+    "text": "那头叮叮当当，这头噼里啪啦。说到九点一看，两头的活儿都干砸了，得从头来。",
+    "memory": "都干砸了",
     "bond": {
      "sync": 4,
      "close": 4
@@ -21849,7 +21849,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "八点过五分才通。谁也没提那五分钟。",
+   "text": "八点过五分才通。往后说好的钟点改成了八点十分，再没误过。",
    "bond": {
     "close": 2
    },
@@ -21950,7 +21950,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "old": {
-    "text": "说的是同一件，细处全对不上。争了半个钟头，谁也不让。",
+    "text": "说的是同一件，细处全对不上。争完了去问老邻居，人家说：哪有这么回事。",
     "memory": "对不上的细处",
     "bond": {
      "sync": 5,
@@ -21968,8 +21968,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "again": {
-    "text": "两边一礼拜的天气都说了。哪天下的雨，往后好些年都记得。",
-    "memory": "哪天下雨",
+    "text": "天气说了两遍，没词了。「楼下那家面还开着吗？」「早关了。」又说了半宿。",
+    "memory": "早关了的面馆",
     "bond": {
      "sync": 4,
      "close": 4
@@ -21987,7 +21987,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个说从前，一个说眼下，各说各的，说到了半夜。",
+   "text": "一个说从前，一个说眼下。说到半夜才听明白，说的是同一个人。",
    "bond": {
     "close": 2
    },
@@ -22099,7 +22099,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "keep": {
-    "text": "两个旧号码都没销。一年到头不响，响了，准是那头。",
+    "text": "旧号码都没销。有一年停了机，隔天自己又通了。谁去交的钱，都说不是自己。",
     "memory": "不销的号码",
     "bond": {
      "sync": 5,
@@ -22108,8 +22108,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "copy": {
-    "text": "都抄在了原来那一页。一页上两种字，一种是六岁的。",
-    "memory": "六岁的字",
+    "text": "都照着描了一遍，描得太像。过了两年翻开，又拨了旧的那个，不通才想起来。",
+    "memory": "描得太像",
     "bond": {
      "sync": 4,
      "close": 4
@@ -22127,7 +22127,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "新号码写在了旧的底下。旧的那行，谁也没划掉。",
+   "text": "新号码抄在手心里，没等到家，让汗化了。又打旧的去问，亏得旧的还没停。",
    "bond": {
     "close": 2
    },
@@ -22228,7 +22228,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "fill": {
-    "text": "塞到拉链拉不上，拿绳子捆了三道。到那头一解开，全压扁了。",
+    "text": "塞得拉链都拉不上，拿绳子捆了三道。到检票的时候才想起来，车票也捆在里头了。",
     "memory": "捆了三道",
     "bond": {
      "sync": 5,
@@ -22369,7 +22369,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "skip": {
-    "text": "都推了。推完才想起来，没想好上哪儿。就在楼底下坐到路灯亮。",
+    "text": "都推了，在楼底下坐到路灯亮。这才说漏了：推掉的头一件，是去敲对方家的门。",
     "memory": "坐到路灯亮",
     "bond": {
      "sync": 5,
@@ -22378,7 +22378,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "stand": {
-    "text": "说好十分钟。手里那兜鱼化了冻，水滴了一地。",
+    "text": "说好十分钟，那兜冻鱼化了，送不出去了。拎上楼，两个人炖着吃了。",
     "memory": "化了冻的鱼",
     "bond": {
      "sync": 5,
@@ -22406,7 +22406,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "说了五分钟，手里的东西倒了三回手。也算见着了。",
+   "text": "一个看表，一个掏本子对日子。对上了一天。到了那天，又都没来成。",
    "bond": {
     "close": 2
    },
@@ -22526,7 +22526,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "lift": {
-    "text": "行李举上去了，谁也没松手。车都动了，才撒开。",
+    "text": "行李举上去了，谁也没松手。车一动，撒得太急，包上去了，人差点没上去。",
     "memory": "没松的手",
     "bond": {
      "sync": 5,
@@ -22646,8 +22646,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "day": {
-    "text": "一块儿说的，说的不是同一天。那就两天都来。",
-    "memory": "两天都来",
+    "text": "一块儿说的，说的不是同一天，就都记下了。头一个日子下大雪，没车。亏得还有一个。",
+    "memory": "亏得还有一个",
     "bond": {
      "sync": 5,
      "close": 4
@@ -22655,7 +22655,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "bridge": {
-    "text": "桥走了三个来回。桥头修鞋的收了摊，问：「丢东西了？」",
+    "text": "桥走了三个来回，谁也没答上。桥头修鞋的收着摊，撂下一句：「不就过年嘛。」",
     "memory": "三个来回",
     "bond": {
      "sync": 5,
@@ -22664,7 +22664,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "you": {
-    "text": "「你说呢？」「你说呢？」推了一路，推到楼底下也没定。",
+    "text": "「你说呢？」「你说呢？」推到楼底下也没定。上楼一看，两本挂历，圈的是同一天。",
     "memory": "你说呢",
     "bond": {
      "sync": 4,
@@ -22683,7 +22683,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "日子说了，又改了两回。写在手心里，洗手的时候没敢搓。",
+   "text": "日子说了，又改了两回。到了那天，一个照头一回的来，一个照末一回的等。",
    "bond": {
     "close": 2
    },
@@ -22786,8 +22786,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "give": {
-    "text": "「你带走。」「你带走。」推到天亮，相片的角都磨毛了。",
-    "memory": "磨毛的相片",
+    "text": "「你带走。」「你带走。」推到天亮，推得找不着了。过年扫房，从褥子底下扫了出来。",
+    "memory": "扫出来的相片",
     "bond": {
      "sync": 5,
      "close": 4
@@ -22795,8 +22795,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "copy": {
-    "text": "照相馆明早才开门。在门口坐着，把上头的人挨个认了一遍。",
-    "memory": "挨个认了一遍",
+    "text": "在照相馆门口坐到天亮。门一开，师傅翻了翻柜子：「底片还在，要多少有多少。」",
+    "memory": "底片还在",
     "bond": {
      "sync": 5,
      "close": 4
@@ -22804,8 +22804,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "back": {
-    "text": "夹回去了。隔了一会儿又翻开，再看了一眼。",
-    "memory": "再看一眼",
+    "text": "夹回去的时候才看见，底下还压着一张，照糊了的，也是两个人。",
+    "memory": "照糊的那张",
     "bond": {
      "sync": 4,
      "close": 4
@@ -22923,7 +22923,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "learn": {
-    "text": "学得四不像。往后电话一通，头一句都拿它打招呼。",
+    "text": "学得四不像，笑了一晚上。到了那边一张嘴，那边的人问：「您是哪儿的？」",
     "memory": "四不像",
     "bond": {
      "sync": 5,
@@ -22932,7 +22932,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "fix": {
-    "text": "一句一句往回改，改到十点，楼道的灯灭了，还在改。",
+    "text": "一句一句往回改，改到十点，改对了。下楼一说，如今楼里也没人这么说话了。",
     "memory": "往回改",
     "bond": {
      "sync": 4,
@@ -22941,8 +22941,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "pass": {
-    "text": "都当没听见，接着说。那天说得比哪回都多。",
-    "memory": "比哪回都多",
+    "text": "都当没听见，接着说。说到半夜，另一个也冒出来一句，一模一样的。",
+    "memory": "一模一样的一句",
     "bond": {
      "sync": 4,
      "close": 3
@@ -22960,7 +22960,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个学，一个改。那句话来回倒了五遍，成了第三种话。",
+   "text": "一个学，一个改。倒了五遍，学的那个学会了，改的那个倒想不起来原来怎么说了。",
    "bond": {
     "close": 2
    },
@@ -23064,7 +23064,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "pour": {
-    "text": "两杯都倒得太满，端过来洒了一路。谁也没去拿抹布。",
+    "text": "两杯都倒得太满，洒了一路。喝了一口才知道，暖壶里的水，是好几天前的。",
     "memory": "太满的水",
     "bond": {
      "sync": 5,
@@ -23073,7 +23073,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "walk": {
-    "text": "哪儿挪了，哪儿没挪，一样一样说过去，说到了半夜。",
+    "text": "哪儿挪了，哪儿没挪，一样一样说过去。到了末一间，灯不亮：坏了大半年了，没提过。",
     "memory": "挨屋看一遍",
     "bond": {
      "sync": 5,
@@ -23101,7 +23101,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "水凉了，又续上。说的都是柴米油盐，说到了十二点。",
+   "text": "一个收拾行李，一个说别收拾了。收拾到十二点，明早要带的那样，不知道收哪儿去了。",
    "bond": {
     "close": 2
    },
@@ -23205,8 +23205,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "floor": {
-    "text": "两床褥子并排铺的。说到后半夜，有一个不应声了。另一个又小声说了一句，才睡。",
-    "memory": "不应声了",
+    "text": "两床褥子并排铺的，说到后半夜。末了有一个说了句「别走了」，没人应，另一个早睡着了。",
+    "memory": "没人应的那句",
     "bond": {
      "sync": 4,
      "close": 3
@@ -23214,8 +23214,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "quilt": {
-    "text": "两床被子在楼道里碰上了。一床晒过，一床没晒，抢着盖没晒的那床。",
-    "memory": "没晒的那床",
+    "text": "两床被子在楼道里碰上了，都往对方屋里送。送完躺下一摸，自己床上没被子了。",
+    "memory": "送出去的被子",
     "bond": {
      "sync": 4,
      "close": 3
@@ -23343,7 +23343,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "clean": {
-    "text": "盘子都见了底。夜里撑得睡不着，在楼底下碰上了，绕着楼走了八圈。",
+    "text": "盘子都见了底。夜里撑得睡不着，在楼底下碰上了，绕着楼走了八圈，又走饿了。",
     "memory": "绕楼八圈",
     "bond": {
      "sync": 4,
@@ -23380,7 +23380,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个说淡了，一个说正好。吃到末了，盐罐子搁在了桌子当中。",
+   "text": "一个说淡了，一个说正好。都趁对方盛汤，又添了一回盐。末了那盘，谁也没吃下去。",
    "bond": {
     "close": 1
    },
@@ -23492,8 +23492,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "same": {
-    "text": "「一点没变。」「一点没变。」都没说实话，谁也没戳破。",
-    "memory": "一点没变",
+    "text": "「一点没变。」「一点没变。」走到门洞的灯底下，都改了口：「瘦了。」",
+    "memory": "都改了口",
     "bond": {
      "sync": 4,
      "close": 3
@@ -23520,7 +23520,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个往亮处拽，一个往黑处躲。看清楚了，也没说好看不好看。",
+   "text": "一个往亮处拽，一个往黑处躲。拽到灯底下才说了实话：头发是让人剪坏的。",
    "bond": {
     "close": 1
    },
@@ -23798,7 +23798,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个说还能骑，一个说骑不动了。捏了一下闸，倒是铃铛响了。",
+   "text": "一个说还能骑，一个说骑不动了。捏了一下闸，闸线断了，这回都不争了。",
    "bond": {
     "close": 1
    },
@@ -23902,8 +23902,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "say": {
-    "text": "一块儿说的，谁也没听清。再说一遍，两头都慢了半拍。",
-    "memory": "慢了半拍",
+    "text": "一块儿说的，谁也没听清。再说一遍，两头都把「想好了」说成了「差不多吧」。",
+    "memory": "差不多吧",
     "bond": {
      "sync": 4,
      "close": 3
@@ -23920,8 +23920,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "round": {
-    "text": "说到十一点，一句没提。挂之前两头都「哎」了一声，又都说，没事。",
-    "memory": "又都说没事",
+    "text": "说到十一点，一句没提。挂之前都说没事。第二天，两头的信都寄出去了。",
+    "memory": "第二天的信",
     "bond": {
      "sync": 4,
      "close": 3
@@ -23939,7 +23939,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个绕了半天，一个等了半天。末了说出口的是：天凉了，多穿点。",
+   "text": "一个绕了半天，一个等了半天，都没说出口。过了几天，是从老邻居嘴里听说的。",
    "bond": {
     "close": 1
    },
@@ -24061,7 +24061,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "door": {
-    "text": "念了两遍，那头也念两遍，都记在了手心里。谁也没问，什么时候来。",
+    "text": "念了两遍，那头也念两遍，都记在了手心里。头一回找上门，是好些年以后，门牌早换了。",
     "memory": "手心的门牌",
     "bond": {
      "sync": 4,
@@ -24080,7 +24080,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个问几楼，一个说没电梯。说好了来认认门，没说是哪天。",
+   "text": "一个问几楼，一个说没电梯。后来真爬上来了，喘了半天，敲的是对面那扇门。",
    "bond": {
     "close": 1
    },
@@ -24184,8 +24184,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "ask": {
-    "text": "「定了？」「定了？」问完都等着。等到楼道灯灭了，一块儿跺了一脚。",
-    "memory": "一块儿跺一脚",
+    "text": "「定了？」「定了？」问完都等着。等到楼道灯灭了，黑着，才都说了实话。",
+    "memory": "黑着说的实话",
     "bond": {
      "sync": 4,
      "close": 3
@@ -24221,7 +24221,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个说了一半，家里喊吃饭。剩下那一半，是隔着三层楼喊完的。",
+   "text": "一个说了一半，家里喊吃饭。剩下那一半，隔着三层楼喊的，第二天全楼都知道了。",
    "bond": {
     "close": 1
    },
@@ -24322,7 +24322,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "hear": {
-    "text": "都等着听，谁也没说。电话没挂，搁在枕头边上，通到了天亮。",
+    "text": "都等着听，谁也没说，电话通到了天亮。早上问：「昨晚什么事来着？」「没事了。」",
     "memory": "通到天亮",
     "bond": {
      "sync": 4,
@@ -24331,8 +24331,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "ticket": {
-    "text": "「我明早就过去。」「我明早就过去。」差一点，就是对着开的两趟车。",
-    "memory": "对开的两趟车",
+    "text": "「我明早就过去。」「我明早就过去。」说完，两头都没那么急了。第二天，谁也没去。",
+    "memory": "明早就过去",
     "bond": {
      "sync": 4,
      "close": 5
@@ -24459,8 +24459,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "ask": {
-    "text": "两个大人一块儿问的。孩子看看左边，看看右边：「你俩先商量好。」",
-    "memory": "你俩先商量",
+    "text": "两个大人一块儿问的。孩子踢着石子儿：「早想好了。看你俩说得热闹，没敢吱声。」",
+    "memory": "早想好了",
     "bond": {
      "sync": 4,
      "close": 3
@@ -24468,8 +24468,8 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "old": {
-    "text": "说的是同一年，说成了两样。孩子听完问：「那你们到底谁听谁的？」",
-    "memory": "谁听谁的",
+    "text": "说的是同一年，说成了两样，越说越像吹牛。孩子抬起头：「原来你俩也怕过。」",
+    "memory": "你俩也怕过",
     "bond": {
      "sync": 4,
      "close": 3
@@ -24477,7 +24477,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    },
    "pen": {
-    "text": "两支钢笔都给了，都没水。孩子别在兜上，别了一排。",
+    "text": "两支钢笔都给了。孩子拧开一写，都干了。第二天上学，兜里别的还是圆珠笔。",
     "memory": "别了一排",
     "bond": {
      "sync": 4,
@@ -24496,7 +24496,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个说东，一个说西。孩子说了声冷，两件外套一块儿脱了下来。",
+   "text": "一个说东，一个说西。说完一回头，石子儿还在，孩子早上楼睡了。",
    "bond": {
     "close": 1
    },
@@ -24771,7 +24771,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个撂下了，一个还在拨，正好接上。头一句说的是：「吃了吗？」",
+   "text": "一个撂下了，一个还在拨，正好接上。「吃了吗？」说到挂，孩子的事一个字没提。",
    "bond": {
     "close": 1
    },
@@ -25015,7 +25015,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": {
    "shout": {
-    "text": "两头一块儿喊。半条街都听见了，就电话那头的那一个，没听清。",
+    "text": "两头一块儿喊，谁也没听清。第二天一下楼，半条街都来问，都听清了。",
     "memory": "半条街都听见",
     "bond": {
      "sync": 4,
@@ -25052,7 +25052,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "一个喊，一个听。来回喊了几遍，听清的就一句：「都好，都好。」",
+   "text": "一个喊，一个听。挂了才琢磨过来，那句「都好」，原来是问的，不是说的。",
    "bond": {
     "close": 1
    },
@@ -27861,7 +27861,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}拎着壶上来，喘着说：「下回三局两胜。」{a}把头一杯推了过去。",
+   "text": "{b}拎着壶上来，塞子没盖紧，洒得就剩半壶。{a}把头一杯推了过去。",
    "bond": {},
    "flags": []
   },
@@ -28049,7 +28049,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}倒着下的，一步一问：「还有几级？」{a}回回都少说一级。",
+   "text": "{b}倒着下的，一步一问：「还有几级？」{a}说没了。还有一级。",
    "bond": {},
    "flags": []
   },
@@ -28173,7 +28173,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}刷的。刷到一半，{a}进来了，拿块干布，站在边上擦。",
+   "text": "{b}刷的。刷完出来，桌子擦了，地也扫了。{a}坐在那儿，说没动过。",
    "bond": {},
    "flags": []
   },
@@ -28487,7 +28487,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}收的，一手一只。走了两步，回头等{a}。",
+   "text": "{b}站起来，腿麻了，又坐下了。末了是{a}一手一只拎回去的。",
    "bond": {},
    "flags": []
   },
@@ -36377,7 +36377,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "three_four": {
-    "text": "门一开，满屋子的人一块儿喊：「就等你俩了！」",
+    "text": "门一开，满屋子的人一块儿喊：「就等你俩了！」一摸兜，红包也忘在家里了。",
     "memory": "就等你俩了",
     "bond": {},
     "flags": []
@@ -36420,7 +36420,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      }
     ],
     "key": "three_four",
-    "text": "门一开，满屋子的人一块儿喊：「就等你俩了！」"
+    "text": "门一开，满屋子的人一块儿喊：「就等你俩了！」一摸兜，红包也忘在家里了。"
    },
    {
     "halves": [
@@ -66184,7 +66184,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": {
    "small": {
-    "text": "胳膊碰胳膊地包了二百个。大桌子那边送来一箱虾，压在了白菜底下。",
+    "text": "胳膊碰胳膊地包了二百个。到了八点，大桌子那边的人端着虾，全挤过来了。",
     "memory": "二百个饺子",
     "bond": {
      "sync": 3,
@@ -70499,7 +70499,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": {
    "taste": {
-    "text": "从东头尝到西头，家里还没盛饭，两个人先都饱了。",
+    "text": "从东头尝到西头，两个人都饱了。回家一掀锅盖，是给客人现包的饺子。",
     "memory": "东头到西头",
     "bond": {
      "sync": 3,
@@ -113453,7 +113453,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "flags": []
    },
    "bead": {
-    "text": "找着三颗，绿的。一人一颗，剩下那颗又塞回了缝里，说好明年来拿。",
+    "text": "找着三颗，绿的。一人一颗，剩下那颗塞回缝里，说好明年来拿。到了明年，戏台搭在了街那头。",
     "memory": "缝里那颗珠子",
     "bond": {
      "sync": 3,
@@ -114192,7 +114192,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "flags": []
    },
    "shake": {
-    "text": "底下的人喊别晃。都不晃了，憋着笑，箱子自己还在晃。",
+    "text": "底下的人喊别晃。都不晃了，箱子自己还在晃。这回笑不出来了，都抓紧了扶手。",
     "memory": "自己晃的箱子",
     "bond": {
      "sync": 4,
@@ -126887,7 +126887,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "29ed3133d603",
+ "version": "5a166c1a2da1",
  "drama": {
   "recall": {
    "letter": {
@@ -159564,7 +159564,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "hook": {
-      "text": "「长大了去那边住，住对门。」两根小拇指勾在栏杆上。两边大人喊了三遍回家，还勾着。",
+      "text": "「长大了去那边住，住对门。」两根小拇指勾在栏杆上。两边大人喊了三遍，末了是抱走的，才松开。",
       "memory": "勾在栏杆上",
       "bond": {
        "sync": 3,
@@ -160009,7 +160009,7 @@ var CONTENT: Content = {
       "flags": []
      },
      "dawdle": {
-      "text": "补胎的水盆里冒了一串泡，你俩一人伸一根手指头去堵。堵上了，学校那边的铃也响了。",
+      "text": "补胎的水盆里冒了一串泡，一人伸一根手指头去堵。堵上了。跑到学校，大门正好关上。",
       "memory": "堵上的窟窿",
       "bond": {
        "sync": 3,
@@ -168703,7 +168703,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "photo": {
-      "text": "照片里是一张桌面。边上多照进来两只手，指着两头。",
+      "text": "照片洗出来，两只手指着两头。当中那个空，正好让手指头挡上了，看着像写过字。",
       "memory": "照进来的手",
       "bond": {
        "sync": 3,

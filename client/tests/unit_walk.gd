@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path client -s res://tests/unit_walk.gd [-- --say]
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Walks := preload("res://scripts/world3d/walks3d.gd")
+const Carry := preload("res://scripts/world3d/carry3d.gd")
 const Stands := preload("res://scripts/world3d/stands3d.gd")
 const HUG := 0.055  ## 抱着自己的时候，两条小臂至少隔身高的这么多（大人九厘多，一条冬天的袖子）
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
@@ -184,7 +185,9 @@ func _turn(f: Node3D, who: String) -> void:
 
 
 func _stands(f: Node3D, who: String) -> void:
-	for name: String in Stands.OF[who]:
+	var names: Array = Stands.OF[who].duplicate()
+	names.append_array(Carry.OF[who].get("stands", []))      # 拎着包才有的那几种
+	for name: String in names:
 		var deck: RefCounted = f._actor().deck
 		deck.stand = name
 		deck.only("", f._since * f._actor().pace)

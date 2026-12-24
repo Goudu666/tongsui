@@ -189,7 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 有东西盖着街面：卡、菜单、过场、相机
 func _covered() -> bool:
-	return m.modal.visible or m.sealed.mode != "" or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.knocks.busy() or m.keeps.busy() or (m.world != null and m.world.taking_photo())
+	return m.modal.visible or m.sealed.mode != "" or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.knocks.busy() or m.keeps.busy() or m.backs.busy() or (m.world != null and m.world.taking_photo())
 
 
 func _process(delta: float) -> void:

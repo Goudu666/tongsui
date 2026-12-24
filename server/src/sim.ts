@@ -1106,6 +1106,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   // 长卷是宿主数组（见 store.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
   var si0 = s.log.length;
   s.log.push(summary);
+  backNight(s, c, out); // 夜里脱了衣服，才看见背上那张纸（back.ts）
 
   s.turn += 1;
   knockDawn(s);
@@ -1163,6 +1164,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
+    backLast(s, c, out); // 贴在身上、到最后也没看着的那张（back.ts）
     sealedLast(s, c); // 小时候封着、到这会儿也没挖着的那几行字，翻出来
     var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + sealedEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);

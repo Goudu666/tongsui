@@ -120094,7 +120094,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d58fb49c40af",
+ "version": "8f0608c2ef5d",
  "drama": {
   "recall": {
    "letter": {
@@ -169574,6 +169574,180 @@ var CONTENT: Content = {
     "did": "一个人待着了"
    }
   ]
+ },
+ "prank": {
+  "back": {
+   "from": 6,
+   "gap": 5,
+   "reach": 300,
+   "points": 480,
+   "mood": 5,
+   "pal": {
+    "gap": 7,
+    "chance": 22
+   },
+   "places": [
+    {
+     "id": "back",
+     "until": 28,
+     "put": "背上",
+     "felt": "{w}反手一摸，从背上揭下来一张纸。{g}在边上憋得脸都红了。",
+     "day": "晚上脱衣服，{w}才看见背上贴着一张纸。就这么走了一天。"
+    },
+    {
+     "id": "coat",
+     "until": 44,
+     "put": "大衣兜里",
+     "felt": "{w}伸手掏兜，掏出来一张纸。{g}看着别处，肩膀直抖。",
+     "day": "晚上挂大衣，兜里掉出来一张纸。{w}看了一眼就知道是谁塞的。"
+    },
+    {
+     "id": "lunch",
+     "until": 60,
+     "put": "饭盒盖底下",
+     "noon": true,
+     "felt": "{w}掀开饭盒盖，底下粘着一张纸。一桌子的人都凑过来看。",
+     "day": "晚上刷饭盒，盖子底下粘着一张纸。{w}拿着看了半天，水一直流着。"
+    },
+    {
+     "id": "pills",
+     "until": 200,
+     "put": "药盒最底下一格",
+     "stay": 2,
+     "felt": "{w}把药盒翻过来，最底下一格掉出来一张纸。不是说明书。",
+     "day": "药吃到最底下那一格，垫着一张纸。{w}找来老花镜，看了两遍。"
+    }
+   ],
+   "gone": "药吃到最底下那一格，垫着一张纸。是{g}放的，放的时候人还在。",
+   "lost": "{g}放在{put}的那张纸，{w}到最后也没看着。",
+   "folks": [
+    "哟，今儿这身……挺好，挺好。",
+    "走你的走你的，别回头。",
+    "没事没事，我想起个笑话。",
+    "你等会儿……算了，没事。",
+    "看什么看，我又没笑你。",
+    "今天照镜子了吗？随便问问。",
+    "你先走，我在后头看会儿。",
+    "我可什么都没看见啊。"
+   ],
+   "draws": [
+    {
+     "id": "turtle",
+     "text": "王八",
+     "from": 6,
+     "until": 60,
+     "ink": [
+      "q8m9q8o978u8o95869j7pa17aam6wb96lbz6dcq67di64ea64f267ft6dgj6lh66whr7ai97pin86iy8oj497j69q",
+      "q8m9q9b9qa19qaq9qbf9qc59qcu9qdj9qe99qey9qfn9qgd9qh29qhr9qih9qj69q",
+      "qb49qbc92bj8fbr7rby73cl6sd96hdw66ej6hf76sfu73g27rg98fgh92go9q",
+      "qby73cq73di73ea73f273fu73",
+      "ql47alu7fme7tmp8dmo8zmb9ilq9ul09ykb9rjs9cji8sjl86jz7okm7clc7a",
+      "qlk81lq86lq8flk8jle8ele85ll81",
+      "qkk9blc9ily96",
+      "qaa9sa3af9xb19qboafbob4bob9b1beafbj9s",
+      "qge9sghafglb1gobohdboi2bohxb1hsafhn9s",
+      "q8m9q7ya47aai7tac8ca6"
+     ]
+    },
+    {
+     "id": "pig",
+     "text": "猪鼻子",
+     "from": 6,
+     "until": 60,
+     "ink": [
+      "qdw3wel3xf941fx48gk4hh64thp56i75min64j06njb77jj7tjo8fjq91jp9ojlaajfawj5bhitc1iecjhxczhedegtdqg7e1fje8evede6egdhegctedc4e7bhdzavdoaadc9scx9bcg8xbx8lbd8cas86a6839k828x858b8a7p8j748u6j98619o5ja654aq4qbc4fbz47cn40db3xe03wep3y",
+      "qdw8keo8nfd8wfw9bg89sgcacg6awftbdf8bqeibydqc0cybvcablbsb6bianbga4bo9kc394cq8sdg8le88l",
+      "qd09mdc9ydcanczaycnakcp9wd29m",
+      "qes9mf49yf4anerayefakeh9weu9m",
+      "qbo6ybz76by7lbn7sbd7jbe74bq6y",
+      "qg46ygf76ge7lg37sft7jfu74g66y",
+      "q9g5p9e519b4e993q96329t3daf3pb240bo4b",
+      "qic5pif51ih4eik3qim32i03dhd3pgr40g44b",
+      "qc8cxd2d9dwdkeqd9fkcx"
+     ]
+    },
+    {
+     "id": "face",
+     "text": "TA 的脸",
+     "from": 6,
+     "until": 200,
+     "ink": [
+      "qdw3rei3tf43yfp46g94hgs4vh85chn5vhz6hi974ig7sil8him96ik9wigali9b9hzbwhnchh8d0grdhg8dvfoe6f3efehejdveld9ejcneec2e6bidub0dgajcza5cg9sbv9jb89caj979u9695988f9c7q9j729t6fa65ual5bb24ubk4gc445cp3xdb3sdx3rek3t",
+      "q8v7k8u6z8y6e965u9i5b9x4taf4eb141bo3qce3id53edw3cen3efe3ig43qgr41hd4ehv4tia5bim5uiu6eiy6zix7k",
+      "qc08fcb8pcb98bz9hbo96bq8nc28f",
+      "qfs8fg38pg398fr9hfg96fi8nfu8f",
+      "qbe7xc17tcn7o",
+      "qf57ofs7tge7x",
+      "qbybocic2d2cgdwcgeqcgfac2fubo",
+      "qazacbmajblawaxb2abauaeahb3ac",
+      "qgtachgajhfawgrb2g5aug8ahgxac"
+     ]
+    },
+    {
+     "id": "kick",
+     "text": "快来踢我",
+     "from": 6,
+     "until": 28,
+     "ink": [
+      "qdw3cdw41dw4rdw5gdw66dw6vdw7ldw8adw90dw9pdwafdwb4",
+      "qbo8wc49eck9wd0aedgawdwbeecawesaef89wfo9eg48w",
+      "q9gd2a7d2axd2bod2cfd2d5d2dwd2end2fdd2g4d2gvd2hld2icd2",
+      "qakegbbegc1egcsegdjege9egf0egfregghegh8eg",
+      "q8c508t5h995x9q6e",
+      "qjg50iz5hij5xi26e"
+     ]
+    },
+    {
+     "id": "flower",
+     "text": "一朵花",
+     "from": 6,
+     "until": 200,
+     "ink": [
+      "qdw58ej5fez5yf16meq77e57jdh7hcy73cq6gcw5sde5ce258",
+      "qdw2kej2qf036f83sf44feq4ye457dh56cx4tcm49cl3lcw30df2ne32k",
+      "qga4dgx4jhe4zhm5lhi68h46rgi70fv6zfb6mf062ez5efa4tft4ggh4d",
+      "qfd75g07bgh7rgp8dgl90g79jfl9sey9ree9ee38ue286ed7lew78fk75",
+      "qcf75d27bdj7rdr8ddn90d99jcn9sc09rbg9eb58ub486bf7lby78cm75",
+      "qbi4dc54jcm4zcu5lcq68cc6rbq70b36zaj6ma862a75eai4tb14gbp4d",
+      "qdw9vdxaldzbce0c2e1csdydgdve4dsesdpfgdmg4",
+      "qdudceccxeucifcc3fubogjbyh8c8gocpg4d5fkdmepdrdudw"
+     ]
+    },
+    {
+     "id": "heart",
+     "text": "一颗心",
+     "from": 14,
+     "until": 200,
+     "ink": [
+      "qdwf0dcejcse1c8dkbod2b4clakc3a0bm9gb492ai8o9w8a9a7w8o7i827n7d7s6o7x5z825a8t4x9j4jaa46b14gbr4qci50cv5kd764dk6odw78e96oel64ey5kfa50g14qgr4ghi46i94jiz4xjq5ajv5zk06ok57dka82jw8oji9aj49wiqaiicb4hsbmh8c3goclg4d2fkdkf0e1egejdwf0"
+     ]
+    }
+   ]
+  },
+  "nick": {
+   "ages": [
+    6,
+    26
+   ],
+   "max": 4,
+   "grown": 18,
+   "kid": [
+    "小豆包",
+    "大个儿",
+    "慢半拍",
+    "门牙",
+    "糖罐儿",
+    "三分钟"
+   ],
+   "adult": [
+    "夜猫子",
+    "慢半拍",
+    "大忙人",
+    "糖罐儿",
+    "三分钟",
+    "老实人"
+   ]
+  }
  },
  "shifts": {
   "ages": [

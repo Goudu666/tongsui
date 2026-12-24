@@ -110,6 +110,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.moveSeq[role];
     delete state.lastMoveTick[role];
     delete state.leftAt[role];
+    if (state.prankTold) delete state.prankTold[role]; // 换了连接的手里没有上一份
     if (state.pen) delete state.pen[role];
     if (state.walk) { state.walk.pair = null; delete state.walk.ready[role]; }
     if (state.autos) delete state.autos[role]; // 新进门的：照着过的从头来，那张没关的卡也不算数了
@@ -400,6 +401,7 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState, enter: number)
 /** 今天剪着过（skim.ts）：日子得是两边都在自己过。有一个人想自己走，就照常的快慢 */
 function roomSkims(state: LifelineMatch, life: LifeState): boolean {
   if (!skimDay(life, CONTENT)) return false;
+  if (backOn(life, "qing") || backOn(life, "mei")) return false; // 有人背着一张纸：这一天慢慢过，好让人看
   for (var i = 0; i < ROLES.length; i++) if (state.record.solo !== ROLES[i] && !roomAutoOn(state, ROLES[i])) return false;
   return true;
 }
@@ -598,6 +600,10 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     knockHear(dispatcher, state, role, body, sender);
   } else if (op === OP.NATURE) {
     natureHear(dispatcher, state, role, body, sender);
+  } else if (op === OP.NICK) {
+    nickHear(nk, logger, dispatcher, state, role, body, sender);
+  } else if (op === OP.BACK) {
+    backHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.KEEP) {
     keepHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
@@ -768,6 +774,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   knockTick(dispatcher, state);
   keepTick(nk, logger, dispatcher, state);
   natureTick(dispatcher, state);
+  prankTick(nk, logger, dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals) {

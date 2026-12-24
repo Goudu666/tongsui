@@ -126,8 +126,9 @@ function snapshot(s: LifelineMatch, role: Role) {
   var view: any = {};
   for (var k in life) {
     // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
+    // 背后贴的条（back.ts）、起的外号（nick.ts）：各人看得见的那一份走 OP.BACK、OP.NICK（room_prank.ts），这儿一个字不带
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed") continue;
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick") continue;
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段

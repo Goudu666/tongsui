@@ -83,11 +83,16 @@ function dramaRecall(s: LifeState, c: Content, name: string, role: Role, depth: 
   return raw ? dramaFill(s, c, raw, role, depth + 1) : null;
 }
 
-/** 填 {me} {ta} {me.xx} {ta.xx}：都从 role 这个人看。有一处填不上，这句就不说 */
+/** 填 {me} {ta} {me.xx} {ta.xx}：都从 role 这个人看。{me.nick} 是对门给我起的外号。有一处填不上，这句就不说 */
 function dramaFill(s: LifeState, c: Content, text: string, role: Role, depth: number): string | null {
   var lost = false;
   var out = text.replace(/\{(me|ta)(?:\.([a-z_]+))?\}/g, function (_all: string, who: string, name: string | undefined, at: number) {
     var r = who === "me" ? role : lifeOther(role);
+    if (name === "nick") { // 外号（nick.ts）：没起过的，这句不说
+      var nk = nickName(s, r);
+      if (!nk) lost = true;
+      return nk;
+    }
     if (name) {
       var v = dramaRecall(s, c, name, r, depth);
       if (v === null) lost = true;

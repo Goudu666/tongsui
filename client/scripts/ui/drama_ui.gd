@@ -254,7 +254,7 @@ func _who(line: Dictionary, text: String) -> String:
 	if text.begins_with("你"):
 		return str(m.my_role)
 	var other: String = m._other()
-	return other if text.begins_with(str(m.names.get(other, "？"))) else ""
+	return other if text.begins_with(str(m.real_names.get(other, "？"))) else ""
 
 
 func _strike() -> void:
@@ -398,7 +398,7 @@ func _draw_paper(text: String, who: String, sign_as := "") -> void:
 	for i in rows.size():
 		_draw_chars(f, rows[i], Vector2(r.position.x + side, r.position.y + 78.0 + i * step), FS_PEN, ink, shown)
 		shown -= str(rows[i]).length()
-	var nm := sign_as if sign_as != "" else str(m.names.get(who, ""))
+	var nm := sign_as if sign_as != "" else str(m.real_names.get(who, ""))
 	var nw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY).x
 	draw_string(f, Vector2(r.end.x - 64.0 - nw, r.end.y - 34.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY, Color(ink, 0.85 * k))
 	draw_set_transform(Vector2.ZERO)

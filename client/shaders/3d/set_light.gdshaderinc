@@ -9,6 +9,14 @@ float haze_at(vec3 world) {
 	return 0.66 * smoothstep(7.0, 60.0, -world.z);
 }
 
+// 明度分组：人身后那一层自己的深浅收拢，往一个中间的灰靠，颜色不变。背景归成一档，人才在另一档跳得出来
+const float GROUP = 0.46;
+vec3 grouped(vec3 col, vec3 world) {
+	float l = max(dot(col, vec3(0.30, 0.56, 0.14)), 0.02);
+	float back = smoothstep(0.7, 2.8, -world.z);
+	return col * clamp(mix(l, 0.46, GROUP * back) / l, 0.6, 3.0);
+}
+
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成
 float shadow_edge(float a, vec2 frag, float px) {
 	float tone = 1.0 - smoothstep(0.08, 0.82, a);

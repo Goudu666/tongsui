@@ -315,6 +315,8 @@ func _apply_light() -> void:
 	sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
 	sun.light_energy = lerpf(0.45, 1.0, rise) if dawn else 1.0
 	env.ambient_light_color = shade
+	for f in figs:
+		f.sunlit(Look.sun_skin(sun.light_color, shade, key, float(shot.get("minute", 985.0)), night))
 	var disc: Vector3 = (shot.get("sun", Vector3(0.3, 0.1, -1.0)) as Vector3).normalized()
 	if dawn:
 		disc = (disc + Vector3(0.0, -0.13 * pow(1.0 - rise, 1.5), 0.0)).normalized()   # 从对岸楼顶底下升上来

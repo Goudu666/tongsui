@@ -65,6 +65,7 @@ func _run() -> void:
 		w._enter_scene(sc)
 		var built := (Time.get_ticks_usec() - t0) / 1000.0
 		w._frame_camera(sc)
+		w.settle_camera()   # 走着的时候那么近
 		w.camera.reset_smoothing()
 		var t1 := Time.get_ticks_usec()
 		await process_frame

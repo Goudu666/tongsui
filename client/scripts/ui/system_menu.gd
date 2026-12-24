@@ -275,7 +275,9 @@ func _process(_delta: float) -> void:
 			or main.get("skies") != null and main.skies.is_open()
 	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
 			and not (main.get("sealed") != null and main.sealed.mode != "")
-	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
+	var top := BUTTON_TOP_MENU
+	if _in_world() and main.get("offline_preview") != true:
+		top = main.hud.right_slot_top() if main.get("hud") != null else BUTTON_TOP_WORLD
 	var edge := -32.0 - Kit.safe_sides(button).y  # 刘海在右边时让开（和 HUD 的 SIDE 对齐）
 	button.offset_left = edge - BUTTON_SIZE.x
 	button.offset_right = edge

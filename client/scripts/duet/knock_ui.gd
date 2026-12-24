@@ -27,7 +27,7 @@ const SLOW := 1500       ## 产房和定暗号的时候敲得慢的：当中那�
 const LAG := 180         ## 对门头一下到了先等这么久再响
 const REST := 700        ## 敲完三下歇一口气，连点不算下一回
 const CALM := 0.7        ## 街上安静了这么多秒才摆定暗号的那一场
-const HANDLE := Vector2(240.0, 60.0)
+const HANDLE := Vector2(136.0, 60.0)
 const LAST_SIZE := Vector2(296.0, 112.0)
 ## 最后一回：先静下来，再响三下，再留一会儿
 const EVENING := "ls_evening"  ## 最后一个傍晚那几件（content/events/last.yaml）
@@ -661,7 +661,8 @@ func _place_handle() -> void:
 		handle.position = Vector2(size.x - side.y - P.SP_M - LAST_SIZE.x, size.y - m.after.BOTTOM - LAST_SIZE.y)
 	else:
 		handle.size = HANDLE
-		handle.position = Vector2(m.hud.right() - Hud.THEM_W, m.hud.right_slot_top() + Menu.BUTTON_SIZE.y + P.SP_S)
+		# 和打招呼、相机、菜单一排（12-24 以前自己占一行，右上角摞成三层）
+		handle.position = Vector2(m.hud.right() - 2.0 * (Menu.BUTTON_SIZE.x + P.SP_S) - HANDLE.x, m.hud.right_slot_top())
 	handle.queue_redraw()
 
 
@@ -673,20 +674,20 @@ func _draw_handle() -> void:
 	var r := Rect2(Vector2.ONE * (3.0 if down else 0.0), handle.size)
 	Kit.draw_sheet(handle, r, Kit.accent, 3 if down else 6, Color.WHITE if handle.is_hovered() else P.PAPER_HI)
 	var gaps: Array = code.get("gaps", [])
-	var at := Vector2(r.position.x + r.size.x - 62.0, r.get_center().y)
-	var wide := 72.0
+	var at := Vector2(r.position.x + r.size.x - 47.0, r.get_center().y)
+	var wide := 52.0
 	if big:
 		Kit.text(handle, r.position + Vector2(24, 50), "敲三下", P.FS_H, P.INK)
 		Kit.text(handle, r.position + Vector2(24, 88), "只有这一回", P.FS_CAPTION, P.INK_MID)
-		at.y -= 14.0
+		at -= Vector2(15.0, 14.0)
 		wide = 78.0
 	else:
-		Kit.text(handle, Vector2(r.position.x + 20, r.get_center().y + 11), "敲三下", P.FS_LABEL, P.INK)
+		Kit.text(handle, Vector2(r.position.x + 16, r.get_center().y + 11), "敲", P.FS_LABEL, P.INK, false, -1.0, P.display())
 	var tones: Array = Mark.colors(str(code.by)) if not code.is_empty() else [P.HAIR, P.HAIR, P.HAIR]
 	if fresh:
 		for i in 3:
 			tones[i] = P.role_color(str(_lit.role)) if i < int(_lit.n) else P.HAIR
-	Mark.draw(handle, at, wide, 9.0, gaps, tones)
+	Mark.draw(handle, at, wide, 9.0 if big else 7.5, gaps, tones)
 	if fresh and int(_lit.n) > 0:
 		var k := (_now() - int(_lit.at)) / 420.0
 		if k < 1.0:

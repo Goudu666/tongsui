@@ -487,6 +487,11 @@ func _home_grow() -> void:
 	hb.stage = fst
 	root.add_child(hb)
 	hb.build({"id": "building", "width": 3200, "floors": [260, 720]}, "childhood", "spring")
+	var halos: Array = hb.get_children().filter(func(n: Node) -> bool: return n.has_meta("gain"))
+	hb.dim_bulbs(0.0)
+	check(halos.size() >= 2 and halos.all(func(n: MeshInstance3D) -> bool: return n.material_override.get_shader_parameter("gain") == 0.0), "停电了，灯边上的晕也得灭")
+	hb.dim_bulbs(1.0)
+	check(halos.all(func(n: MeshInstance3D) -> bool: return n.material_override.get_shader_parameter("gain") == n.get_meta("gain")), "来电了，晕照旧亮回来")
 	var grew := func() -> Array:
 		hb.tick(0.31, 6.0)
 		var names: Array = []

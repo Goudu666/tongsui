@@ -1282,11 +1282,11 @@ func _draw_flat() -> void:
 		var u := i / 24.0
 		draw_rect(Rect2(0.0, size.y * u, size.x, size.y / 24.0 + 1.0), Color("#080D2A").lerp(Color("#33336B"), pow(u, 1.6)))
 	var open := pour()
-	for i in 46:
-		var x := -180.0 + i * 8.0
-		var p := Vector2(x, 43.0 + x * 0.115 + sin(x * 0.05) * 3.0)
+	for i in 120:
+		var x := -180.0 + i * 3.0
+		var p := Vector2(x, 43.0 + x * 0.115 + sin(x * 0.05) * 3.0 + sin(i * 2.4) * 4.5)
 		var on := 0.16 + 0.84 * (1.0 - smoothstep(open - 16.0, maxf(open, -15.9), p.distance_to(Vector2(0.0, 33.0))))
-		_glow(self, _px(p), g * (19.0 + 5.0 * sin(i * 1.7)), Color(tint_at(x), 0.34 * on))
+		_glow(self, _px(p), g * (17.0 + 9.0 * sin(i * 1.7)), Color(tint_at(x), 0.20 * on))
 	for i in _strewn.size():
 		var big := i % 9 == 0
 		var a := 0.55 + 0.45 * sin(now() * (0.7 + fmod(i * 0.37, 1.3)) + i)
@@ -1309,9 +1309,35 @@ func _draw_flat() -> void:
 		if _pan > 0.5 and (n == "left") != (table.side < 0):
 			continue
 		var role := left_role if n == "left" else ("mei" if left_role == "qing" else "qing")
-		var col: Color = P.role_color(role).darkened(0.35)
-		draw_circle(_px(Vector2(sg * 9.0, 11.0)), g * 5.6, P.INK, true, -1.0, true)
-		draw_line(_px(Vector2(sg * 15.0, 9.5)), _px(Vector2(sg * 40.0, 9.0)), col, g * 9.0, true)
-		draw_line(_px(Vector2(sg * 40.0, 9.0)), _px(Vector2(sg * 52.0, 20.0)), P.INK, g * 5.0, true)
-		draw_line(_px(Vector2(sg * 52.0, 20.0)), _px(Vector2(sg * 62.0, 7.0)), P.INK, g * 4.4, true)
-		draw_line(_px(Vector2(sg * 18.0, 11.0)), _px(hand_of(n)), col, g * 2.6, true)
+		_draw_lying(sg, role, hand_of(n))
+
+
+## 躺着的一个人，剪影：头在缝这一头，一条腿支着（小满）、裙子铺着（阿蘅），一只手举着
+func _draw_lying(sg: float, role: String, hand_at: Vector2) -> void:
+	var g := table.ppu
+	var cloth: Color = P.role_color(role).lerp(NIGHT, 0.45)
+	var skin := Color("#C98F86").lerp(NIGHT, 0.25)
+	var hair := Color("#0A0B1C")
+	var limb := func(pts: Array, w: float, col: Color) -> void:      # 圆头圆关节的一条
+		for i in pts.size():
+			draw_circle(_px(Vector2(sg * pts[i].x, pts[i].y)), g * w * 0.5, col, true, -1.0, true)
+			if i > 0:
+				draw_line(_px(Vector2(sg * pts[i - 1].x, pts[i - 1].y)), _px(Vector2(sg * pts[i].x, pts[i].y)), col, g * w, true)
+	if role == "qing":
+		limb.call([Vector2(38, 10), Vector2(51, 21), Vector2(60, 7.5)], 4.6, skin.darkened(0.2))
+		limb.call([Vector2(38, 10), Vector2(49, 22), Vector2(64, 20.5)], 4.6, skin)
+		limb.call([Vector2(37, 10), Vector2(47, 20)], 7.0, hair.lightened(0.08))
+	else:
+		limb.call([Vector2(44, 9), Vector2(66, 8.5)], 4.2, skin)
+		var hem := PackedVector2Array()
+		for q: Vector2 in [Vector2(32, 13.5), Vector2(54, 15), Vector2(56, 5.4), Vector2(32, 5.4)]:
+			hem.append(_px(Vector2(sg * q.x, q.y)))
+		draw_colored_polygon(hem, cloth.darkened(0.25))
+	limb.call([Vector2(21, 10), Vector2(36, 9.6)], 8.6, cloth)
+	limb.call([Vector2(21, 12), Vector2(sg * hand_at.x, hand_at.y)], 2.5, skin)
+	limb.call([Vector2(21, 12), Vector2(20, 16)], 3.4, cloth)
+	limb.call([Vector2(9.5, 10.6), Vector2(11, 10.8)], 11.0, hair)
+	limb.call([Vector2(12.4, 12.0), Vector2(12.8, 11.4)], 7.0, skin)
+	limb.call([Vector2(14.6, 14.0)], 1.7, skin)
+	if role == "mei":
+		limb.call([Vector2(5.2, 13.5), Vector2(6.4, 15.4)], 2.6, P.role_color(role))

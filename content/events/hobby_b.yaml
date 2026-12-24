@@ -120,6 +120,9 @@
       tags: [responsible]
       effects: { self: { charm: 0.3, mood: 1 } }
   resonance:
+    ask:
+      text: 楼长说，扔出来就是不要了，又说：「修好了，给楼道里使。」两个人抱着又下来了。
+      bond: { sync: 2, close: 1 }
     open:
       text: 两个人一人拆一半，装回去插上电，灯亮了。开关装反了，往上是关。
       memory: 往上是关
@@ -307,6 +310,9 @@
       tags: [responsible]
       effects: { self: { charm: 0.3, mood: 2 } }
   resonance:
+    call:
+      text: 两个人一齐喊，把河边的人全喊过来了。鱼也听见了，浮漂再没动过。
+      bond: { sync: 2, close: 1 }
     lift:
       text: 两个人一块儿攥住竿往上一提，钩子是空的，蚯蚓也没了。钓鱼的在边上说：「早了。」
       memory: 空钩子
@@ -498,6 +504,9 @@
       tags: [solitude]
       effects: { self: { mood: 3 } }
   resonance:
+    sneeze:
+      text: 两个人一块儿打了个喷嚏。画上那条胳膊拐到了纸外头，谁看了都说像。
+      bond: { sync: 2, close: 1 }
     still:
       text: 一个坐着不动，一个画着不抬头。画完站起来，两个人的腿都麻了。
       memory: 腿都麻了

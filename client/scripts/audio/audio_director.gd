@@ -57,12 +57,12 @@ const ACT_ALIAS := {
 	"factory_bath": "bath",
 	"bath_soak": "wash", "accompany": "wash",
 	"swim_class": "swim", "learn_swim": "swim", "sea_swim": "swim",
-	"creek_fish": "wade", "tide_dig": "wade",
+	"creek_fish": "wade", "tide_dig": "wade", "lamp_float": "wade",
 	"boat": "row",
 	# 跑跑跳跳、玩
 	"hopscotch": "hop",
 	"run_dawn": "run", "river_run": "run", "laps": "run", "club_sport": "run", "learn_run": "run", "kid_run": "run", "mind_kids": "run",
-	"walk_river": "stroll", "morning_walk": "stroll", "grandkid_park": "stroll", "gk_pickup": "stroll", "market_walk": "stroll", "fair_walk": "stroll", "visit_kin": "stroll",
+	"walk_river": "stroll", "morning_walk": "stroll", "grandkid_park": "stroll", "gk_pickup": "stroll", "market_walk": "stroll", "fair_walk": "stroll", "visit_kin": "stroll", "wall_climb": "stroll",
 	"teach_chess": "chess",
 	"hm_console": "gamepad", "arcade_play": "gamepad", "arcade_watch": "gamepad",
 	"claw_try": "claw",
@@ -81,12 +81,12 @@ const ACT_ALIAS := {
 	"hm_piece": "craft", "puppet_cut": "craft",
 	"flowers": "water",
 	"photo_take": "photo",
-	"mall_clerk": "shop", "night_market": "shop", "stall_sell": "shop", "buy_veg": "shop", "scrap_sell": "shop", "shell_buy": "shop", "cotton_candy": "shop", "candy_weigh": "shop", "cloth_look": "shop", "toy_look": "shop", "toy_buy": "shop", "buy_console": "shop", "buy_tape": "shop", "buy_pc": "shop",
+	"mall_clerk": "shop", "night_market": "shop", "stall_sell": "shop", "buy_veg": "shop", "scrap_sell": "shop", "shell_buy": "shop", "cotton_candy": "shop", "candy_weigh": "shop", "cloth_look": "shop", "toy_look": "shop", "toy_buy": "shop", "badge_buy": "shop", "buy_console": "shop", "buy_tape": "shop", "buy_pc": "shop",
 	# 坐着看着、说话
 	"puppet_free": "chat", "puppet_teach": "chat",
-	"rail_talk": "sit", "balcony": "sit", "ship_watch": "sit", "train_watch": "sit", "step_sit": "sit", "wait_sit": "sit", "star_night": "sit", "photo_window": "sit", "panda_watch": "sit", "rink_watch": "sit",
+	"rail_talk": "sit", "balcony": "sit", "ship_watch": "sit", "train_watch": "sit", "step_sit": "sit", "wait_sit": "sit", "star_night": "sit", "cloud_watch": "sit", "lamp_watch": "sit", "lane_stroll": "stroll", "bloom_look": "sit", "swing_sit": "sit", "wreath_buy": "shop", "snow_gaze": "sit", "fire_warm": "sit", "pear_bite": "munch", "wood_split": "heave", "photo_window": "sit", "panda_watch": "sit", "rink_watch": "sit",
 	"bus_look": "bus", "bus_disc": "bus", "seat_yield": "bus", "bus_round": "bus",
-	"fence_watch": "oh", "monkey_watch": "oh", "wedding_watch": "oh", "stage_crawl": "oh",
+	"fence_watch": "oh", "monkey_watch": "oh", "wedding_watch": "oh", "stage_crawl": "oh", "valley_shout": "oh",
 	"elephant_feed": "munch",
 	"hm_tv": "tv",
 	"hm_radio": "radio",
@@ -126,6 +126,9 @@ var _look := "child"  ## 声景按哪个年代（STAGE_FILE 的值）：era.look
 var _map: Dictionary = {}
 var _scene_of := {}               ## 地点 → 在哪张图上（找地方的歌用）
 var _focus := 0.0
+const STILL_DB := 42.0   ## 静下来时环境声沉多少
+var _still := 0.0
+var _still_left := 0.0
 var _reveal_at := -100.0  ## 上一下揭晓的声音是什么时候（秒）
 var _rose := false        ## 这一回揭晓的 rise 起过了
 var _took_over_at := -100.0  ## 上一回揭晓的高光真响起来是什么时候
@@ -269,7 +272,7 @@ func _apply_volume() -> void:
 		if i < 0:
 			continue
 		AudioServer.set_bus_mute(i, float(volume[bus]) <= 0.01)
-		AudioServer.set_bus_volume_db(i, float(Mix.BUS_DB[bus]) + _user_db(bus) - (6.0 * _focus if bus == "Ambience" else 0.0))
+		AudioServer.set_bus_volume_db(i, float(Mix.BUS_DB[bus]) + _user_db(bus) - (6.0 * _focus if bus == "Ambience" else 0.0) - (STILL_DB * _still if bus in ["Ambience", "Music"] else 0.0))
 
 
 # ---------------------------------------------------------------- 接口 ----
@@ -311,7 +314,8 @@ func set_life(map: Dictionary, my_role: String, me_pos: Vector2, other_pos: Vari
 	scape.update(get_process_delta_time(), me_pos, minute, _look, season, school_day, weather)
 	# 弹窗（事件、一天结束）出来的时候，把环境音让一让
 	_focus = move_toward(_focus, 1.0 if focus else 0.0, get_process_delta_time() * 2.0)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience") - 6.0 * _focus)
+	_step_still(get_process_delta_time())
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience") - 6.0 * _focus - STILL_DB * _still)
 	_weather = weather
 	_here = me_pos
 	_step_space(get_process_delta_time(), scape.space_at(me_pos))
@@ -338,7 +342,21 @@ func idle() -> void:
 		scape.update(get_process_delta_time(), Vector2.ZERO, 720.0, _look, "spring", false)
 	music.give_way(0.0)
 	_step_space(get_process_delta_time(), {})
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience"))
+	_step_still(get_process_delta_time())
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), Mix.BUS_DB.Ambience + _user_db("Ambience") - STILL_DB * _still)
+
+
+## 四下里静下来这么多秒（「敲三下」的产房和最后一回，docs/KNOCK.md）：配乐和街上的声音都沉到听不见，到时候自己回来
+func still(seconds: float) -> void:
+	_still_left = seconds
+
+
+func _step_still(delta: float) -> void:
+	_still_left = maxf(0.0, _still_left - delta)
+	var was := _still
+	_still = move_toward(_still, 1.0 if _still_left > 0.0 else 0.0, delta * (1.4 if _still_left > 0.0 else 0.4))
+	if _still != was:  # 环境声每帧都在别处写，这里只管配乐
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), float(Mix.BUS_DB.Music) + _user_db("Music") - STILL_DB * _still)
 
 
 func cue(cue_name: String, db := 0.0, pitch := 1.0, bus := "Sfx") -> void:

@@ -12,8 +12,7 @@ const PhotoStory := preload("res://scripts/ui/photo_story.gd")
 const Develop := preload("res://scripts/ui/develop.gd")
 const Finder := preload("res://scripts/ui/photo_finder.gd")
 const SnapAlbum := preload("res://scripts/ui/snap_album.gd")
-const DayAlbum := preload("res://scripts/ui/day_album.gd")
-const LifeTime := preload("res://scripts/ui/life_time.gd")
+const PhotoCall := preload("res://scripts/ui/photo_call.gd")
 
 signal closed
 
@@ -274,7 +273,7 @@ func _take() -> void:
 func _take_3d() -> void:
 	main.juice.cue("act_photo")
 	_meta = _description()
-	var note := _note()
+	var note := PhotoCall.note(main, finder.film(), _meta)
 	_full = await finder.shoot()
 	_busy = false
 	if not is_inside_tree() or is_queued_for_deletion():
@@ -283,6 +282,7 @@ func _take_3d() -> void:
 		main._toast("没能拍下来，再试一次吧。")
 		return
 	_kept = SnapAlbum.keep(_full, note)
+	var both: bool = main.photo_call.send_film(note.film)
 	var small: Image = _full.duplicate()
 	small.resize(int(Postcard.WINDOW.size.x), int(Postcard.WINDOW.size.y), Image.INTERPOLATE_LANCZOS)
 	_raw = ImageTexture.create_from_image(small)
@@ -290,23 +290,11 @@ func _take_3d() -> void:
 	finder.hide()
 	_tray.show()
 	_toss.visible = not _kept.is_empty()
-	_notice.text = "放进相册了" if not _kept.is_empty() else ""
+	_notice.text = "你俩一人一张" if both else ("放进相册了" if not _kept.is_empty() else "")
 	_show_paper(_raw)
 	_preview.pivot_offset = _preview.size * 0.5
 	_preview.scale = Vector2(0.94, 0.94)
 	create_tween().tween_property(_preview, "scale", Vector2.ONE, P.T_BASE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-
-
-## 相册里那条记录：哪一世、第几章、哪儿、什么季节，连底片
-func _note() -> Dictionary:
-	var world = main.world
-	var turn := int(main.life.get("turn", 0))
-	var out := {"map": str(world.scene.id), "place": _meta.get("place", ""), "season": world.stage3d.season, "minute": finder.minute, "weather": finder.weather, "stage": str(world.me().stage),
-		"cap": str(_meta.get("caption", "")), "label": "随手留影", "film": finder.film()}
-	if not main.offline_preview:
-		var t := LifeTime.at(turn)
-		out.merge({"line": DayAlbum.line, "life": int(main.life.get("life", 1)), "turn": turn, "ch": main.guide.chapter_at(int(t.age)), "label": "%d 岁 · %s" % [int(t.age), str(_meta.get("place", ""))]}, true)
-	return out
 
 
 func _drop() -> void:

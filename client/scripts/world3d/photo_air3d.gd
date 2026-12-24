@@ -41,6 +41,9 @@ func fall(what: String) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.disable_receive_shadows = true
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA   # 贴着镜头的那几片会糊成一大团白，挡住脸
+	m.distance_fade_min_distance = 0.7
+	m.distance_fade_max_distance = 2.4
 	var q := QuadMesh.new()
 	match kind:
 		"rain":

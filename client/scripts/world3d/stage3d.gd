@@ -37,7 +37,10 @@ const BUILDERS := {
 	"zoo": "res://scripts/world3d/zoo3d.gd", "store": "res://scripts/world3d/store3d.gd",
 	"lane": "res://scripts/world3d/lane3d.gd", "hotel": "res://scripts/world3d/hotel3d.gd",
 	"bus": "res://scripts/world3d/bus3d.gd", "arcade": "res://scripts/world3d/arcade3d.gd",
-	"nook": "res://scripts/world3d/nook3d.gd",
+	"nook": "res://scripts/world3d/nook3d.gd", "greatwall": "res://scripts/world3d/greatwall3d.gd",
+	"lantern": "res://scripts/world3d/lantern3d.gd",
+	"snowtown": "res://scripts/world3d/snowtown3d.gd",
+	"blossom": "res://scripts/world3d/blossom3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
@@ -66,6 +69,10 @@ const SET_TINT := {
 	"hotel": "#8c4a3a",      # 饭店：红毯和铜
 	"bus": "#6f7a78",        # 公交车：车帮的灰绿
 	"nook": "#76706a",       # 小院：白墙和红砖中间的暖灰
+	"blossom": "#c97f92",    # 花堤：花影里的粉
+	"snowtown": "#5a6fa0",   # 雪乡：雪地里的蓝
+	"lantern": "#4a4f86",    # 河湾：水面的靛蓝
+	"greatwall": "#5a6a96",  # 长城：山影的蓝
 	"arcade": "#4a4468",     # 游戏厅：暗紫，屏幕的光
 }
 const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
@@ -1284,7 +1291,7 @@ const FOLK_KIND := {
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
 	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt", "nook_landlord": "granny",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
-	"lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy",
+	"lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy", "wall_badge": "aunt", "wall_photo": "man", "bloom_florist": "granny", "bloom_painter": "man", "snow_pear_seller": "granny", "snow_sledder": "grandpa", "bay_lamp_seller": "granny", "bay_boatman": "grandpa",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -1299,7 +1306,7 @@ const FOLK_WORK := {
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
 	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry", "nook_landlord": "sweep",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
-	"lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze",
+	"lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze", "wall_badge": "call", "wall_photo": "camera", "bloom_florist": "knit", "bloom_painter": "write", "snow_pear_seller": "call", "snow_sledder": "gaze", "bay_lamp_seller": "knit", "bay_boatman": "gaze",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

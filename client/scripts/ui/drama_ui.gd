@@ -17,12 +17,14 @@ const CPS := 26.0         ## 一秒出几个字
 const PEN_CPS := 15.0     ## 信上的字是写出来的，慢一点
 const SOFT := 5.0         ## 出字的边上有几个字是半透明的
 const PAPER_W := 860.0
+const PAPER_BOTH := 660.0  ## 两边都站着人的时候窄一点，摆在两张脸当中
 const GUARD := 0.14       ## 连着点太快的不算，别一下跳两句
-const KNOCKS := [0.0, 0.2, 0.4]  ## act_knock.ogg 里三下各在第几秒
 
-## 站着是什么样子：事件 id 的开头 → [选之前, 选之后]。没写的是平常站着
+## 站着是什么样子：事件 id 的开头 → [选之前, 选之后]。没写的是平常站着；对得上好几条的，写在后头的算
 const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
-	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"]}
+	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"],
+	"dq_": ["still", "still"], "tk_": ["still", "still"], "ww_": ["still", "idle"], "dk_teacher": ["still", "still"], "dk_desk": ["idle", "idle"], "dq_paper_lent": ["idle", "idle"], "dq_page_knew": ["still", "idle"], "dq_number_back": ["idle", "idle"],
+	"y_fight_": ["still", "still"], "m_reunion_": ["still", "idle"]}
 ## 选之前的末一句，人忽然变个样子（门关上了，屋里一下子变得很大）
 const TURNS := {"s1_door": "sad"}
 ## 选之前屏幕上只有我一个人的（还没碰上 TA）
@@ -46,6 +48,7 @@ var _skip: Button
 var _hint: Label
 var _both := true      ## 屏幕上两个人。只有一个人的时候，信摆到空着的那一边，别盖住脸
 var _knock := 99.0     ## 敲过去多久了
+var _beats: Array = []  ## 三下各在第几秒：定过暗号的，是两个人自己的节奏（duet/knock_ui.gd）
 
 
 ## 人像后头那层暗
@@ -210,8 +213,8 @@ func _next() -> void:
 	var text := str(line.get("t", ""))
 	if str(line.get("c", "")) == "knock":
 		_knock = 0.0
-		m.juice.cue("act_knock", 4.0)
-		_buzz()
+		_beats = m.knocks.beats()
+		_strike()
 	elif line.has("v"):
 		m.juice.cue("page")
 	m.modal_who.light(_who(line, text))
@@ -232,10 +235,13 @@ func _who(line: Dictionary, text: String) -> String:
 	return other if text.begins_with(str(m.names.get(other, "？"))) else ""
 
 
-func _buzz() -> void:
-	for i in KNOCKS.size():
+func _strike() -> void:
+	for i in _beats.size():
 		if i > 0:
-			await get_tree().create_timer(KNOCKS[i] - KNOCKS[i - 1]).timeout
+			await get_tree().create_timer(float(_beats[i]) - float(_beats[i - 1])).timeout
+			if not on:
+				return
+		m.juice.cue("knock_wood", 2.0)
 		m.tandem.buzz(28)
 
 
@@ -274,7 +280,7 @@ func _process(delta: float) -> void:
 
 ## 敲门：字跟着顿三下
 func _kick() -> float:
-	for at in KNOCKS:
+	for at in _beats:
 		var d: float = _knock - at
 		if d >= 0.0 and d < 0.16:
 			return sin(d / 0.16 * PI) * 9.0
@@ -292,7 +298,7 @@ func _draw() -> void:
 	if not line.has("v"):
 		_draw_shade(bar)
 	if line.has("v"):
-		_draw_paper(text, str(line.v))
+		_draw_paper(text, str(line.v), str(line.get("n", "")))
 		return
 	var y := size.y - BAR - 74.0
 	if _i > 0 and not _lines[_i - 1].has("v"):
@@ -338,30 +344,32 @@ func _draw_chars(f: Font, text: String, at: Vector2, fs: int, color: Color, show
 
 
 ## 信、纸条：一张纸，手写的字，写的人什么颜色就什么颜色
-func _draw_paper(text: String, who: String) -> void:
+func _draw_paper(text: String, who: String, sign_as := "") -> void:
 	var f: Font = load(P.FONT_PATH) if ResourceLoader.exists(P.FONT_PATH) else P.font()
 	var ink := P.role_color(who).darkened(0.18)
-	var rows := letter_rows(text, f, FS_PEN, PAPER_W - 150.0)
+	var wide := PAPER_BOTH if _both and Cutin.ok() else PAPER_W
+	var side := 75.0 if wide == PAPER_W else 54.0
+	var rows := letter_rows(text, f, FS_PEN, wide - side * 2.0)
 	var step := FS_PEN * 1.62
 	var h := rows.size() * step + 150.0
 	var k := 1.0 - pow(1.0 - clampf(_t / 0.35, 0.0, 1.0), 3.0)
 	var mid := Vector2(size.x * (0.5 if _both else 0.66), (size.y - 40.0) / 2.0 + (1.0 - k) * 70.0)
 	draw_set_transform(mid, deg_to_rad(-1.4 if who == "qing" else 1.2), Vector2.ONE)
-	var r := Rect2(-PAPER_W / 2.0, -h / 2.0, PAPER_W, h)
+	var r := Rect2(-wide / 2.0, -h / 2.0, wide, h)
 	draw_rect(Rect2(r.position + Vector2(10, 14), r.size), Color(0, 0, 0, 0.35 * k))
 	draw_rect(r, Color(P.PAPER_HI, k))
 	# 作业本的格线
 	for i in rows.size():
 		var gy := r.position.y + 78.0 + i * step + 16.0
-		draw_line(Vector2(r.position.x + 56.0, gy), Vector2(r.end.x - 56.0, gy), Color(P.role_color(who), 0.22 * k), 1.5)
+		draw_line(Vector2(r.position.x + side - 19.0, gy), Vector2(r.end.x - side + 19.0, gy), Color(P.role_color(who), 0.22 * k), 1.5)
 	# 折过的印子
 	draw_line(Vector2(0, r.position.y), Vector2(0, r.end.y), Color(P.INK, 0.07 * k), 2.0)
 	draw_line(Vector2(r.position.x, 0), Vector2(r.end.x, 0), Color(P.INK, 0.07 * k), 2.0)
 	var shown := (_t - 0.35) * PEN_CPS
 	for i in rows.size():
-		_draw_chars(f, rows[i], Vector2(r.position.x + 75.0, r.position.y + 78.0 + i * step), FS_PEN, ink, shown)
+		_draw_chars(f, rows[i], Vector2(r.position.x + side, r.position.y + 78.0 + i * step), FS_PEN, ink, shown)
 		shown -= str(rows[i]).length()
-	var nm := str(m.names.get(who, ""))
+	var nm := sign_as if sign_as != "" else str(m.names.get(who, ""))
 	var nw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY).x
 	draw_string(f, Vector2(r.end.x - 64.0 - nw, r.end.y - 34.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY, Color(ink, 0.85 * k))
 	draw_set_transform(Vector2.ZERO)

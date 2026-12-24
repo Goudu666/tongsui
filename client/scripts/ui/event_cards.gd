@@ -368,6 +368,13 @@ func _pick_only(option_text: String, waiting: bool) -> void:
 
 
 func pick(option_id: String, option_text: String, mirror: bool) -> void:
+	if m.knocks.by_hand(str(m.modal.get_meta("waiting_event", "")), option_id):
+		m.knocks.hand_over(option_text, _send_pick.bind(option_id, option_text, mirror))
+	else:
+		_send_pick(option_id, option_text, mirror)
+
+
+func _send_pick(option_id: String, option_text: String, mirror: bool) -> void:
 	m.modal.set_meta("chosen", option_id)  # 断线的时候选的，连回来再送一遍（main.gd → _resume_event）
 	m.net.choose(option_id)
 	pick_shown(option_id, option_text, mirror)
@@ -444,6 +451,8 @@ func show_result(e: Dictionary) -> void:
 						line = changed if line == "" else line + "　" + changed
 				if line != "":
 					m._toast(line)
+			elif not lines.is_empty():  # 我这头看见的那一句（content/drama.yaml 的 other）
+				m._toast(str(lines[0].t))
 			elif Near.known(m.life):  # 还不认识的人遇到了什么，不知道
 				var other: String = m._other()
 				var ev: Dictionary = m.events_by_id.get(e.events[other], {})

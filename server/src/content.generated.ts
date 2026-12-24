@@ -1877,7 +1877,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 23,
+   "minAge": 25,
    "maxAge": 29,
    "flags": [
     "born_compound"
@@ -1885,7 +1885,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
    "notFlags": [
     "fam_cut",
     "left_city",
-    "no_job"
+    "no_job",
+    "rx_quota_took",
+    "rx_quota_back"
    ]
   },
   "title": "一个名额",
@@ -1904,7 +1906,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": [],
+     "flags": [
+      "rx_bd_went"
+     ],
      "money": 8
     },
     "after": "报到那天，名单贴在门口。你没往第二行看。"
@@ -1941,7 +1945,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": []
+     "flags": [
+      "rx_bd_went"
+     ]
     },
     "after": "你爸说了一个名字，又说，你别管。"
    }
@@ -11418,6 +11424,2511 @@ var CONTENT_EVENTS_1: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dq_name",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 23,
+   "maxAge": 27,
+   "flags": [
+    "born_compound",
+    "p_known"
+   ],
+   "notFlags": [
+    "fam_cut",
+    "left_city",
+    "no_job",
+    "own_shop",
+    "own_stall",
+    "p_estranged",
+    "p_married",
+    "rx_bd_quota",
+    "rx_bd_went"
+   ],
+   "gap": [
+    2,
+    4
+   ],
+   "minClose": 20,
+   "ta": {
+    "notFlags": [
+     "left_city",
+     "no_job",
+     "own_shop",
+     "own_stall"
+    ]
+   },
+   "alone": false
+  },
+  "title": "头一个",
+  "text": "进修名额就一个，几家单位一块儿考。头一名是 TA，你第三。你爸放下电话：「名单上，你在头一个。」",
+  "options": [
+   {
+    "id": "hide",
+    "text": "去，先不告诉 TA",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 1,
+      "mood": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_quota_hid",
+      "rx_quota_took"
+     ],
+     "money": 8
+    },
+    "after": "报到那天，名单贴在门口。你没敢从底下过，绕的后门。"
+   },
+   {
+    "id": "tell",
+    "text": "去，今晚就告诉 TA",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 1,
+      "mood": -6
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": [
+      "rx_quota_told",
+      "rx_quota_took"
+     ],
+     "money": 8
+    },
+    "after": "报到那天，书包里装的是两个人合着抄的那本。"
+   },
+   {
+    "id": "back",
+    "text": "找领导，把名次改回来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3,
+      "charm": 0.5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_quota_back"
+     ]
+    },
+    "after": "名次改回来了。你爸三个月没跟你同桌吃饭。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "compound.2",
+  "catches": []
+ },
+ {
+  "id": "dq_list",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 23,
+   "maxAge": 29,
+   "notFlags": [
+    "left_city",
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_quota_hid"
+    ]
+   },
+   "alone": false
+  },
+  "title": "第二行",
+  "text": "进修的名单贴在单位门口。考了头一名的是你，上头没有你。最上头那个名字，你认得。",
+  "options": [
+   {
+    "id": "wait",
+    "text": "等 TA 自己来说",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_quota_knew"
+     ]
+    },
+    "after": "礼拜天见着了。TA 说了半天天气，又说了半天风筝。"
+   },
+   {
+    "id": "ask",
+    "text": "当晚就去问 TA",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": -6
+     },
+     "flags": [
+      "rx_quota_knew",
+      "rx_quota_asked"
+     ]
+    },
+    "after": "「我爸打的电话。」TA 说完，嘴里那口饭才咽下去。"
+   },
+   {
+    "id": "peel",
+    "text": "把那张纸揭下来",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_quota_knew",
+      "rx_quota_paper"
+     ]
+    },
+    "after": "第二天，那块墙上贴了张新的，一个字没改。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "compound_ta.2",
+  "catches": []
+ },
+ {
+  "id": "dq_told",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 23,
+   "maxAge": 29,
+   "notFlags": [
+    "left_city",
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_quota_told"
+    ]
+   },
+   "alone": false
+  },
+  "title": "站在门口的人",
+  "text": "TA 站在门口，说去进修的定了，是自己。说完没走。考头一名的是谁，你俩都知道。",
+  "options": [
+   {
+    "id": "good",
+    "text": "说「那你好好念」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "楼道的灯灭了，两个人还站着。"
+   },
+   {
+    "id": "book",
+    "text": "把复习的本子递过去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": []
+    },
+    "after": "本子后来还回来了，包了书皮。"
+   },
+   {
+    "id": "shut",
+    "text": "说「知道了」，关上门",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {
+      "close": -6
+     },
+     "flags": []
+    },
+    "after": "第二天门口搁着一兜苹果，没写谁给的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "compound_ta.2",
+  "catches": []
+ },
+ {
+  "id": "dq_late",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 57,
+   "flags": [
+    "rx_quota_took"
+   ],
+   "notFlags": [
+    "no_job",
+    "laid_off",
+    "own_shop",
+    "own_stall",
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "归你写",
+  "text": "今年进修的名单归你写，就一个。头一名是个不认识的孩子。第三名的爸，昨晚来过电话。",
+  "options": [
+   {
+    "id": "first",
+    "text": "写头一名",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那孩子来谢你，你说，谢什么，你考的。"
+   },
+   {
+    "id": "third",
+    "text": "写第三名",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -10,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [],
+     "money": 6
+    },
+    "after": "那天回家，走到楼下，你又往河边绕了一圈。"
+   },
+   {
+    "id": "call",
+    "text": "先给 TA 打个电话",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_quota_said"
+     ]
+    },
+    "after": "名单贴出去那天，你往家里打了个电话，说晚点回。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "quota.4",
+  "catches": []
+ },
+ {
+  "id": "dq_quit",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 36,
+   "maxAge": 57,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_quota_back"
+    ]
+   },
+   "alone": false
+  },
+  "title": "改回去的名次",
+  "text": "老领导喝多了，拉着你：「那年名单上本来不是你。有个孩子跑来，非让我把名次改回去。」",
+  "options": [
+   {
+    "id": "knock",
+    "text": "去敲 TA 的门",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": [
+      "rx_quota_heard"
+     ]
+    },
+    "after": "坐到十点，喝了三杯水。走的时候 TA 说，你今天有点怪。"
+   },
+   {
+    "id": "fish",
+    "text": "拎两条鱼过去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_quota_heard"
+     ]
+    },
+    "after": "鱼炖了一锅。TA 给你舀了一碗，鱼头朝着你。"
+   },
+   {
+    "id": "years",
+    "text": "坐着算了算年头",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "mind": 0.3
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_quota_heard"
+     ]
+    },
+    "after": "你想起来，那年冬天，TA 总在外头吃饭。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "quota_ta.4",
+  "catches": []
+ },
+ {
+  "id": "dq_paper",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 16,
+   "maxAge": 17,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "dropout",
+    "vocational"
+   ],
+   "minClose": 25,
+   "ta": {
+    "notFlags": [
+     "dropout",
+     "vocational",
+     "rx_paper_lent",
+     "rx_paper_skip",
+     "rx_paper_no"
+    ]
+   },
+   "alone": false
+  },
+  "title": "就一份",
+  "text": "大考前，你托人弄来一份押题卷，就这一份。TA 来借。上回模考，TA 比你低两分。",
+  "options": [
+   {
+    "id": "lend",
+    "text": "借，写满字的那份",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mind": 0.5
+     },
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_paper_lent"
+     ]
+    },
+    "after": "还回来的时候，边上多了两行 TA 的字。"
+   },
+   {
+    "id": "skip",
+    "text": "借，抽掉一张",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6,
+      "mind": 0.3
+     },
+     "other": {
+      "mind": 0.3
+     },
+     "bond": {},
+     "flags": [
+      "rx_paper_skip"
+     ]
+    },
+    "after": "抽下来的是第八页。你夹进抽屉最里头，再没拿出来。"
+   },
+   {
+    "id": "no",
+    "text": "说「还没做完」",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4,
+      "mind": 0.5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_paper_no"
+     ]
+    },
+    "after": "TA 说没事，下楼去了。脚步声一级一级的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dq_paper_skip",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 54,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_paper_skip"
+    ]
+   },
+   "alone": false
+  },
+  "title": "从七到九",
+  "text": "翻箱底，翻出当年跟 TA 借的那份押题卷。订书钉锈了，页码从七跳到了九。",
+  "options": [
+   {
+    "id": "call",
+    "text": "给 TA 打个电话",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "电话挂了，那份卷子还摊在膝盖上，翻在第九页。"
+   },
+   {
+    "id": "under",
+    "text": "放回箱子最底下",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "上头压了两床被子。"
+   },
+   {
+    "id": "show",
+    "text": "拿去搁在 TA 桌上",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "走的时候，TA 送你到楼下，一路没说话。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dq_paper_done",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 33,
+   "maxAge": 54,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_paper_no"
+    ]
+   },
+   "alone": false
+  },
+  "title": "老同学",
+  "text": "老同学聚会，说起那份押题卷：「TA 头一个礼拜就做完了，还给我讲过。」TA 坐在你边上。",
+  "options": [
+   {
+    "id": "fish",
+    "text": "给 TA 夹了块鱼",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "散了席，TA 跟你走了一站地，说，那年我怕。"
+   },
+   {
+    "id": "cup",
+    "text": "端起杯子，没接话",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "那顿饭，你俩之间的那盘菜没人动。"
+   },
+   {
+    "id": "joke",
+    "text": "说「就防着我呢」",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_paper_knew"
+     ]
+    },
+    "after": "出门的时候，TA 抢着去付的钱。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper_ta.2",
+  "catches": []
+ },
+ {
+  "id": "dq_paper_lent",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 54,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_paper_lent"
+    ]
+   },
+   "alone": false
+  },
+  "title": "看三遍",
+  "text": "翻箱底，翻出当年跟 TA 借的押题卷。空白的地方全是 TA 的字：「这道你准错，看三遍。」",
+  "options": [
+   {
+    "id": "three",
+    "text": "坐下，看了三遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "边上那行字，比题看得明白。"
+   },
+   {
+    "id": "back",
+    "text": "拿去还给 TA",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "TA 翻了翻，在底下又写了一行：还是错。"
+   },
+   {
+    "id": "album",
+    "text": "夹进相册",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "后来有人翻相册，问这是谁写的，字这么横。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper_ta.2",
+  "catches": []
+ },
+ {
+  "id": "dq_page",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 60,
+   "flags": [
+    "rx_paper_skip"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "notFlags": [
+     "rx_paper_knew"
+    ]
+   },
+   "alone": false
+  },
+  "title": "第八页",
+  "text": "抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。",
+  "options": [
+   {
+    "id": "give",
+    "text": "拿去给 TA",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_paper_said"
+     ]
+    },
+    "after": "TA 拿铅笔，在第三题边上画了个圈。"
+   },
+   {
+    "id": "fold",
+    "text": "折了只船，放河里",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "纸是铜版的，沉得慢。"
+   },
+   {
+    "id": "keep",
+    "text": "放回夹层",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "夹层里还有半截铅笔，也没动。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper.3",
+  "catches": []
+ },
+ {
+  "id": "dq_page_knew",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 60,
+   "flags": [
+    "rx_paper_skip"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_paper_knew"
+    ]
+   },
+   "alone": false
+  },
+  "title": "第八页",
+  "text": "抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。",
+  "options": [
+   {
+    "id": "give",
+    "text": "拿去给 TA",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {
+      "close": 7
+     },
+     "flags": [
+      "rx_paper_said"
+     ]
+    },
+    "after": "订书钉换了新的，咔的一声。"
+   },
+   {
+    "id": "fold",
+    "text": "折了只船，放河里",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "TA 箱底那份，还是从七跳到九。"
+   },
+   {
+    "id": "keep",
+    "text": "放回夹层",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "夹层里还有半截铅笔，也没动。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper.3",
+  "catches": []
+ },
+ {
+  "id": "dq_page_alone",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "rx_paper_skip"
+   ],
+   "alone": true
+  },
+  "title": "第八页",
+  "text": "抽屉夹层里有一张卷子，第八页。借走另外那几页的人，不在了。",
+  "options": [
+   {
+    "id": "solve",
+    "text": "找支铅笔，做一道",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "mind": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第三题。那年 TA 也没做对。"
+   },
+   {
+    "id": "burn",
+    "text": "过节烧纸，添了进去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灰飘起来，往河那边去了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper.3",
+  "catches": []
+ },
+ {
+  "id": "dq_saturday",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 24,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 36,
+   "maxAge": 45,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "p_married",
+    "left_city",
+    "no_job",
+    "laid_off",
+    "own_shop",
+    "own_stall",
+    "job_trade",
+    "job_odd"
+   ],
+   "minClose": 25,
+   "ta": {
+    "notFlags": [
+     "left_city",
+     "rx_sat_missed",
+     "rx_sat_carried"
+    ]
+   },
+   "alone": false
+  },
+  "title": "礼拜六上午",
+  "text": "职称答辩改在礼拜六上午，三年就这一回。那天上午，TA 家老太太出殡，你应了去抬。",
+  "options": [
+   {
+    "id": "exam",
+    "text": "去答辩",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {
+      "close": -8
+     },
+     "flags": [
+      "rx_sat_missed"
+     ],
+     "money": 12
+    },
+    "after": "答辩过了。那双没穿出去的黑布鞋，你收回了柜顶。"
+   },
+   {
+    "id": "carry",
+    "text": "去抬",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4,
+      "body": -0.3
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_sat_carried"
+     ]
+    },
+    "after": "三年以后的通知贴出来，你看了一眼，年纪过了。"
+   },
+   {
+    "id": "both",
+    "text": "答辩完再赶过去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6,
+      "energy": -14
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": [
+      "rx_sat_missed"
+     ],
+     "money": 6
+    },
+    "after": "你把两把椅子扛回去，挨着墙摆好了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dq_thanks",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 39,
+   "flags": [
+    "rx_sat_missed",
+    "parent_gone"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "p_married"
+   ],
+   "alone": false
+  },
+  "title": "头一个到的",
+  "text": "办完老人的事，你挨家去谢。那天头一个到的是 TA，自己带了副手套。那个礼拜六，TA 没提。",
+  "options": [
+   {
+    "id": "say",
+    "text": "说「那回我该去的」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 7
+     },
+     "flags": []
+    },
+    "after": "你在楼下站了站。那盏灯，过了很久才灭。"
+   },
+   {
+    "id": "gloves",
+    "text": "把手套洗净了还回去",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "手套后来搁在 TA 家窗台上，晒了一礼拜。"
+   },
+   {
+    "id": "leave",
+    "text": "放下东西就走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那副手套，你还没还。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "saturday.2",
+  "catches": []
+ },
+ {
+  "id": "dq_thanks_same",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 39,
+   "flags": [
+    "rx_sat_carried",
+    "parent_gone"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "p_married"
+   ],
+   "alone": false
+  },
+  "title": "右前头",
+  "text": "办完老人的事，你挨家去谢。那天 TA 来了就往右前头一站。最沉的一头，你那年抬的也是那儿。",
+  "options": [
+   {
+    "id": "oil",
+    "text": "递过去一瓶红花油",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "TA 抹了，说这个味儿冲，一闻就想起来那天。"
+   },
+   {
+    "id": "tea",
+    "text": "坐下，喝了碗茶",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "茶叶沉底了，两个人才站起来。"
+   },
+   {
+    "id": "thank",
+    "text": "说「谢谢」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "说完，都不知道手往哪儿放。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "saturday.2",
+  "catches": []
+ },
+ {
+  "id": "dq_number",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 20,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 42,
+   "maxAge": 57,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "parent_gone",
+    "p_estranged",
+    "p_married",
+    "left_city"
+   ],
+   "ta": {
+    "notFlags": [
+     "parent_gone",
+     "left_city",
+     "rx_num_mine",
+     "rx_num_gave",
+     "rx_num_wait"
+    ]
+   },
+   "alone": false
+  },
+  "title": "就一个号",
+  "text": "专家号就剩一个，排了一宿，在你手里。走廊那头，TA 扶着自家老人，也是来挂这个号的。",
+  "options": [
+   {
+    "id": "mine",
+    "text": "扶自家老人进去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": [
+      "rx_num_mine"
+     ]
+    },
+    "after": "药拿了三包。TA 家住哪路车，你其实知道。"
+   },
+   {
+    "id": "give",
+    "text": "把号塞给 TA",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": [
+      "rx_num_gave"
+     ]
+    },
+    "after": "第二宿又排上了，前头还是那些人。"
+   },
+   {
+    "id": "wait",
+    "text": "两家一块儿等退号",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2,
+      "energy": -18
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_num_wait"
+     ]
+    },
+    "after": "坐晚班车回来，两位老人在前排，都睡着了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dq_number_back",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 60,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_num_gave"
+    ]
+   },
+   "alone": false
+  },
+  "title": "还是这条走廊",
+  "text": "今天 TA 来复查。天没亮，你先来排上了，号攥在手里。",
+  "options": [
+   {
+    "id": "hand",
+    "text": "塞到 TA 手里",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": []
+    },
+    "after": "出来的时候，TA 把号还给你，说留着。"
+   },
+   {
+    "id": "just",
+    "text": "说「我也刚到」",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "看完了，两个人去喝了碗馄饨。"
+   },
+   {
+    "id": "seat",
+    "text": "占着座，冲 TA 招手",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "叫到号，TA 站起来，把外套留在了座上。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "number.2",
+  "catches": []
+ },
+ {
+  "id": "dq_number_mine",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 60,
+   "flags": [
+    "rx_num_mine"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "三号和四十一号",
+  "text": "号是机器吐的。你三号，TA 四十一号，就坐在你边上。",
+  "options": [
+   {
+    "id": "swap",
+    "text": "跟 TA 换一换",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": []
+    },
+    "after": "TA 进去以后，你数了数，前头还有三十七个。"
+   },
+   {
+    "id": "wait",
+    "text": "看完了，陪 TA 等",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "肩膀麻了半边，你没动。"
+   },
+   {
+    "id": "go",
+    "text": "看完，先走了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": -2
+     },
+     "flags": []
+    },
+    "after": "公共汽车来了，你没上，又往回走。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "number.2",
+  "catches": []
+ },
+ {
+  "id": "y_fight_quota",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 240,
+  "where": "alley",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": "路灯底下两个马扎，一瓶酒。",
+  "requires": {
+   "minAge": 24,
+   "maxAge": 29,
+   "flags": [
+    "rx_quota_hid",
+    "rx_quota_knew"
+   ],
+   "notFlags": [
+    "rx_quota_asked",
+    "p_estranged",
+    "p_married"
+   ]
+  },
+  "title": "那年的头一名",
+  "text": "初二晚上，酒喝到一半，一个忽然问：「那年考头一名的是谁？」炮仗响了一阵，没人答话。",
+  "options": [
+   {
+    "id": "sorry",
+    "text": "先说「对不住」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "why",
+    "text": "问「怎么不早说」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pour",
+    "text": "把酒倒上，不接话",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "sorry": {
+    "text": "「对不住。」两个人一块儿说的。一个说的是那个名额，一个说的是憋到今天才问。",
+    "memory": "憋到今天",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "why": {
+    "text": "「你怎么不早说。」「你怎么不早问。」二楼的灯亮了。往后好些年，两个人没再说过一句整话。",
+    "memory": "最后一句整话",
+    "bond": {
+     "sync": 1,
+     "close": -8
+    },
+    "flags": [
+     "p_estranged",
+     "p_fight_quota"
+    ]
+   },
+   "pour": {
+    "text": "酒倒满了，洒出来一点，谁也没擦。散的时候，一个说了句「走了」，另一个没应。",
+    "memory": "没应的那句",
+    "bond": {
+     "sync": 1,
+     "close": -4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个要认，一个要问，话撞在一处，都没听见对方那句。楼下剩了两个空酒瓶。",
+   "bond": {
+    "close": -6
+   },
+   "flags": [
+    "p_estranged",
+    "p_fight_quota"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "y_fight_money",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 120,
+  "where": "alley",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": "楼门口站着两个人，都没系扣子。",
+  "requires": {
+   "minAge": 23,
+   "maxAge": 29,
+   "flags": [
+    "p_mt_owe"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "p_married"
+   ]
+  },
+  "title": "真不急",
+  "text": "年根底下，一家的大人当着一屋子人笑着说：「那笔钱不急，真不急。」送到楼下，谁也没走。",
+  "options": [
+   {
+    "id": "count",
+    "text": "掏出本子，对对账",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "candy",
+    "text": "问「吃糖吗」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "系上扣子就走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "count": {
+    "text": "一笔一笔对下来，都对，一分不差。对完了，本子合上，两个人忽然没话了。",
+    "memory": "一分不差",
+    "bond": {
+     "sync": 1,
+     "close": -8
+    },
+    "flags": [
+     "p_estranged",
+     "p_fight_money"
+    ]
+   },
+   "candy": {
+    "text": "「吃糖吗？」「吃。」两只手都从兜里掏出来一把，是刚才屋里那盘的，一样的糖纸。",
+    "memory": "一样的糖纸",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "go": {
+    "text": "各走各的。雪地上两行脚印，越岔越开。",
+    "memory": "两行脚印",
+    "bond": {
+     "sync": 1,
+     "close": -8
+    },
+    "flags": [
+     "p_estranged",
+     "p_fight_money"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "「你怕我还不上？」「我说了吗？」声音都不大。楼上有人推开窗户，又轻轻关上了。",
+   "bond": {
+    "close": -6
+   },
+   "flags": [
+    "p_estranged",
+    "p_fight_money"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "y_fight_words",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 14,
+  "where": "alley",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": "喜酒散了，存车处剩两辆车。",
+  "requires": {
+   "minAge": 22,
+   "maxAge": 29,
+   "flags": [
+    "p_deflect"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "p_married",
+    "p_lovers"
+   ]
+  },
+  "title": "存车处",
+  "text": "喝完喜酒散了席，存车处就剩两辆车，挨着。一个蹲下开锁，开了半天：「那天那句，你听见了吧。」",
+  "options": [
+   {
+    "id": "heard",
+    "text": "说「听见了」",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "drunk",
+    "text": "说「喝多了」",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "推上车就走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "heard": {
+    "text": "「听见了。」「我知道你听见了。」锁开了，又锁上。两个人站到看车的来撵。",
+    "memory": "站到来撵",
+    "bond": {
+     "sync": 3,
+     "close": 6
+    },
+    "flags": [
+     "p_words_out"
+    ]
+   },
+   "drunk": {
+    "text": "「喝多了。」「我也喝多了。」两辆车一前一后骑出去，到路口，一个往左，一个往右。",
+    "memory": "路口",
+    "bond": {
+     "sync": 1,
+     "close": -3
+    },
+    "flags": []
+   },
+   "go": {
+    "text": "两辆车的脚蹬子别在一块儿，拽了半天才拽开。拽开了，各骑各的。",
+    "memory": "别住的脚蹬子",
+    "bond": {
+     "sync": 1,
+     "close": -8
+    },
+    "flags": [
+     "p_estranged",
+     "p_fight_words"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "一个话还没说完，一个已经把车推出去了。车铃响了一下，不知道是谁碰的。",
+   "bond": {
+    "close": -6
+   },
+   "flags": [
+    "p_estranged",
+    "p_fight_words"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "m_reunion_quota",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 80,
+  "where": "breakfast",
+  "when": [
+   390,
+   600
+  ],
+  "hint": "早点铺里就剩一张空桌。",
+  "requires": {
+   "flags": [
+    "p_estranged",
+    "p_fight_quota"
+   ],
+   "notFlags": [
+    "p_reunited"
+   ]
+  },
+  "title": "一张空桌",
+  "text": "早点铺就剩一张空桌，两头各放下一碗浆子。抬头看了一眼，谁也没端起来走。",
+  "options": [
+   {
+    "id": "egg",
+    "text": "推过去一个鸡蛋",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "say",
+    "text": "先提那年的名单",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "eat",
+    "text": "低头喝完就走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "egg": {
+    "text": "两个鸡蛋推到桌当中，碰了一下，都磕出一道纹。「葱花还多放？」「多放。」",
+    "memory": "磕出一道纹",
+    "bond": {
+     "sync": 4,
+     "close": 8
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "say": {
+    "text": "「那年头一名是你。」「我知道。浆子凉了。」又要了两碗热的，坐到老板来收桌子。",
+    "memory": "两碗热的",
+    "bond": {
+     "sync": 4,
+     "close": 9
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "eat": {
+    "text": "喝得一个比一个快。钱压在碗底下，两份，每份都够两个人的。",
+    "memory": "碗底下的钱",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个刚张嘴，一个已经站起来了。凳子碰倒了，两个人一块儿弯腰去扶。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "m_reunion_money",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 45,
+  "where": "river",
+  "when": [
+   1020,
+   1320
+  ],
+  "hint": "柳树底下的石凳上，压着半块砖。",
+  "requires": {
+   "flags": [
+    "p_estranged",
+    "p_fight_money"
+   ],
+   "notFlags": [
+    "p_reunited"
+   ]
+  },
+  "title": "半块砖",
+  "text": "每年腊月二十三，石凳上都有一个信封，拿半块砖压着。今年，撞上了放信封的那只手。",
+  "options": [
+   {
+    "id": "count",
+    "text": "坐下，当面数一遍",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "push",
+    "text": "按住那块砖",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "leave",
+    "text": "装没看见，走了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "count": {
+    "text": "一张一张数完，一分不差。「清了？」「清了。」「那走吧，喝碗馄饨。」",
+    "memory": "清了",
+    "bond": {
+     "sync": 4,
+     "close": 9
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "push": {
+    "text": "两只手都按在砖上，冻得通红。「你还压上瘾了。」信封后来谁也没拿，请看河的老头喝了酒。",
+    "memory": "按在砖上",
+    "bond": {
+     "sync": 4,
+     "close": 8
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "leave": {
+    "text": "第二天石凳上只剩半块砖。往后年年还有一个信封，年年都没再撞上。",
+    "memory": "没再撞上",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "信封推过来推过去，掉进了河边的雪里。一个蹲下去捡，一个已经走到桥上了。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "m_reunion_words",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 45,
+  "where": "bridge",
+  "when": [
+   1020,
+   1320
+  ],
+  "hint": "铁桥上风大，迎面来了个人。",
+  "requires": {
+   "flags": [
+    "p_estranged",
+    "p_fight_words"
+   ],
+   "notFlags": [
+    "p_reunited"
+   ]
+  },
+  "title": "过去三步",
+  "text": "桥上风大。迎面来的那个人，帽子压得很低。擦着肩走过去三步，两个人的脚步都停了。",
+  "options": [
+   {
+    "id": "turn",
+    "text": "回过头",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "word",
+    "text": "提起那年那句话",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "on",
+    "text": "接着往前走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "turn": {
+    "text": "一块儿回的头，都等着对方先说。桥底下过去了两条船。「吃了吗？」「吃了。」",
+    "memory": "两条船",
+    "bond": {
+     "sync": 4,
+     "close": 8
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "word": {
+    "text": "「那年那句……」「听见了。那年就听见了。」栏杆冰手，谁也没把手拿开。",
+    "memory": "栏杆冰手",
+    "bond": {
+     "sync": 4,
+     "close": 9
+    },
+    "flags": [
+     "p_reunited"
+    ]
+   },
+   "on": {
+    "text": "脚步又响起来，一头一个。走到桥头，两边都停了。",
+    "memory": "站在桥头",
+    "bond": {
+     "close": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个回了头，看见的是背影。那背影一步是一步，不像是赶路。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "m_bridge_said",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 12,
+  "where": "river",
+  "when": [
+   1020,
+   1260
+  ],
+  "hint": "铁桥上的灯亮了，有人靠着栏杆。",
+  "requires": {
+   "flags": [
+    "p_deflect"
+   ],
+   "notFlags": [
+    "p_words_out",
+    "p_estranged",
+    "married_other",
+    "p_married"
+   ]
+  },
+  "title": "还是那些灯",
+  "text": "当年那句话，一个说了，一个没接。今晚又走到这儿，灯还是那些灯。",
+  "options": [
+   {
+    "id": "again",
+    "text": "把那句再提一回",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "crab",
+    "text": "说今年河蟹不肥",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "again": {
+    "text": "「那年……」「我听见了。」「那你说风大。」「风是大。」说完，都看着河。",
+    "memory": "风是大",
+    "bond": {
+     "sync": 4,
+     "close": 6
+    },
+    "flags": [
+     "p_words_out"
+    ]
+   },
+   "crab": {
+    "text": "说河蟹，说到灯灭了一半。往回走的时候，步子一个比一个慢。",
+    "memory": "灯灭了一半",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个又提了一回。「风大，没听清。」「没什么。说今年的河蟹不肥。」",
+   "bond": {
+    "close": 0
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "m_bridge_home",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 12,
+  "where": "river",
+  "when": [
+   1020,
+   1260
+  ],
+  "hint": "桥上的灯亮了，有人没走。",
+  "requires": {
+   "flags": [
+    "p_missed",
+    "married_other"
+   ],
+   "notFlags": [
+    "p_words_out",
+    "p_estranged",
+    "p_married"
+   ]
+  },
+  "title": "扣在锅里的饭",
+  "text": "铁桥上的灯亮了。那句话又到了嘴边。家里的灯也亮着，饭扣在锅里。",
+  "options": [
+   {
+    "id": "say",
+    "text": "说出来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "not",
+    "text": "不说了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "home",
+    "text": "说「该回了」",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "say": {
+    "text": "一块儿张的嘴，又一块儿停住。「你先说。」「……几点开饭？」说完都往桥头走了。",
+    "memory": "几点开饭",
+    "bond": {
+     "sync": 3,
+     "close": 2
+    },
+    "flags": []
+   },
+   "not": {
+    "text": "说了一会儿孩子，说了一会儿菜。下桥的时候，一个走得快，一个没追。",
+    "memory": "走得快",
+    "bond": {
+     "sync": 2,
+     "close": 0
+    },
+    "flags": []
+   },
+   "home": {
+    "text": "「该回了。」「回吧。」锅里的饭还温着，筷子也摆好了。坐下吃了两口，才想起来没摘帽子。",
+    "memory": "没摘的帽子",
+    "bond": {
+     "sync": 3,
+     "close": 1
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说了。另一个听完，点了点头，把领子竖起来：「天凉，早点回去吧。」",
+   "bond": {
+    "close": -1
+   },
+   "flags": []
+  },
   "catches": []
  },
  {
@@ -24274,7 +26785,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_2: Content["events"] = [
  {
   "id": "fy_sport_club",
   "kind": "solo",
@@ -25672,7 +28185,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 4,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": "玻璃柜里一排表在走。",
@@ -25807,7 +28320,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 20,
   "where": null,
   "when": null,
   "hint": "镊子夹着一根游丝。",
@@ -26862,9 +29375,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_2: Content["events"] = [
+ },
  {
   "id": "gp_answer",
   "kind": "mirror",
@@ -33219,6 +35730,955 @@ var CONTENT_EVENTS_2: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "dk_who",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 2,
+  "where": "school",
+  "when": [
+   480,
+   1020
+  ],
+  "hint": "老师拿尺子敲了敲课桌。",
+  "requires": {
+   "minAge": 8,
+   "minClose": 15
+  },
+  "title": "谁起的头",
+  "text": "新课桌上刻了两个名字，一人刻的一个，挨着。老师拿尺子敲敲桌面：「谁起的头？没人说，全班都别放学。」",
+  "options": [
+   {
+    "id": "me",
+    "text": "站起来说「是我」",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2,
+      "charm": 0.5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_dk_me"
+     ]
+    }
+   },
+   {
+    "id": "ta",
+    "text": "说是 TA",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_dk_told"
+     ]
+    }
+   },
+   {
+    "id": "hush",
+    "text": "低着头，不吭声",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_dk_hush"
+     ]
+    }
+   }
+  ],
+  "resonance": {
+   "me": {
+    "text": "两把椅子一块儿响。「是我。」「是我。」老师看看这个，看看那个，把尺子搁下了。",
+    "memory": "两把椅子",
+    "bond": {
+     "sync": 4,
+     "close": 6
+    },
+    "flags": [
+     "p_dk"
+    ]
+   },
+   "ta": {
+    "text": "两根手指头，对着指。全班都笑了。放学各走马路一边，到了楼下，谁也不先上楼。",
+    "memory": "对着指",
+    "bond": {
+     "sync": 1,
+     "close": -3
+    },
+    "flags": [
+     "p_dk"
+    ]
+   },
+   "hush": {
+    "text": "天擦黑才放学。四十个人，没有一个说的。走到半路，你捅我一下，我捅你一下。",
+    "memory": "没一个说的",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": [
+     "p_dk"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "在黑板边上站了一节课的，就一个人。坐着的那个，那节课一个字也没听进去。",
+   "bond": {
+    "close": -2
+   },
+   "flags": [
+    "p_dk"
+   ]
+  },
+  "catches": [
+   {
+    "pair": [
+     "me",
+     "hush"
+    ],
+    "text": "一个站起来了，一个没有。放学路上，没站的那个，把攒的烟盒纸全掏出来了。",
+    "memory": "一沓烟盒纸",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   }
+  ]
+ },
+ {
+  "id": "dk_teacher",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 42,
+   "maxAge": 57,
+   "flags": [
+    "rx_dk_told"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "left_city"
+   ],
+   "ta": {
+    "flags": [
+     "rx_dk_me"
+    ]
+   },
+   "alone": false
+  },
+  "title": "站了一节课",
+  "text": "老师退休，摆了一桌。老师指着 TA 笑：「这孩子刻桌子，站了一节课，一句没辩。」",
+  "options": [
+   {
+    "id": "say",
+    "text": "站起来说「是我指的」",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 7
+     },
+     "flags": []
+    },
+    "after": "散席，老师拉住你，说，那两个名字，你刻得浅。"
+   },
+   {
+    "id": "pour",
+    "text": "给 TA 把杯子满上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "散席的时候，那杯酒，TA 喝干了。"
+   },
+   {
+    "id": "laugh",
+    "text": "跟着大伙儿笑",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那只虾，你吃了。凉的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "desk.2",
+  "catches": []
+ },
+ {
+  "id": "dk_desk",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 60,
+   "flags": [
+    "p_dk"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "notFlags": [
+     "rx_dk_desk"
+    ]
+   },
+   "alone": false
+  },
+  "title": "第三排靠窗",
+  "text": "老学校处理旧桌椅。翻到底下那张，你和 TA 的名字还在。",
+  "options": [
+   {
+    "id": "carry",
+    "text": "喊 TA 来，一块儿抬",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "入冬，桌面上码了一层白菜，那两个字露在外头。"
+   },
+   {
+    "id": "sit",
+    "text": "坐下，只占半边",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "收旧货的来了，你拿手按着，说这张不卖。"
+   },
+   {
+    "id": "ask",
+    "text": "打电话问「谁起的头」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_dk_desk"
+     ]
+    },
+    "after": "电话打了四十分钟，也没说清是谁。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "desk.3",
+  "catches": []
+ },
+ {
+  "id": "tk_ticket",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 3,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 22,
+   "maxAge": 27,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "left_city",
+    "stayed",
+    "own_shop",
+    "own_stall",
+    "p_estranged",
+    "p_married"
+   ],
+   "minClose": 25,
+   "ta": {
+    "notFlags": [
+     "left_city",
+     "parent_gone",
+     "rx_tk_went",
+     "rx_tk_quiet",
+     "rx_tk_told"
+    ]
+   },
+   "alone": false
+  },
+  "title": "后天的票",
+  "text": "去外地上班的票，是后天的。夜里，救护车开到楼下，抬走了 TA 家老人。能跑腿的，就 TA 一个。",
+  "options": [
+   {
+    "id": "go",
+    "text": "后天，照旧走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 1,
+      "mood": -9
+     },
+     "other": {},
+     "bond": {
+      "distance": 2,
+      "close": -5
+     },
+     "flags": [
+      "left_city",
+      "rx_tk_went"
+     ]
+    },
+    "after": "到了地方，下雨。你头一件事是找电话，拨到一半，挂了。"
+   },
+   {
+    "id": "quiet",
+    "text": "退了票，没跟 TA 说",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -7
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "stayed",
+      "rx_tk_quiet"
+     ]
+    },
+    "after": "后来那趟车每天都从桥上过。你听得出来是哪一趟。"
+   },
+   {
+    "id": "tell",
+    "text": "退了票，告诉 TA",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "stayed",
+      "rx_tk_told"
+     ]
+    },
+    "after": "往后好些年，TA 家做了好吃的，头一碗先端过来。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "tk_hall",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 22,
+   "maxAge": 29,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_tk_went"
+    ]
+   },
+   "alone": false
+  },
+  "title": "十六节",
+  "text": "走廊尽头有扇窗户，看得见铁道。五点四十，头班车开过去了。TA 在上头。",
+  "options": [
+   {
+    "id": "count",
+    "text": "数了数，十六节",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天大亮了，早点铺支起了锅。你站着喝了一碗浆子。"
+   },
+   {
+    "id": "wave",
+    "text": "隔着玻璃，挥了挥手",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "护士擦玻璃，擦到那个手印，绕过去了。"
+   },
+   {
+    "id": "back",
+    "text": "转过身，去打开水",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    },
+    "after": "水打回来，老人醒了，问你，外头什么响。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "ticket_ta.2",
+  "catches": []
+ },
+ {
+  "id": "tk_form",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 57,
+   "flags": [
+    "left_city",
+    "rx_tk_went"
+   ],
+   "notFlags": [
+    "p_estranged",
+    "came_back",
+    "p_married",
+    "married_other"
+   ],
+   "alone": false
+  },
+  "title": "联系人",
+  "text": "在外地住了一回院。单子上有一栏：家里来的人，填谁。就你一个。",
+  "options": [
+   {
+    "id": "ta",
+    "text": "填 TA 的名字和电话",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": 7
+     },
+     "flags": []
+    },
+    "after": "出院那天，单子上那一栏，墨水洇开了一点。"
+   },
+   {
+    "id": "work",
+    "text": "填单位的电话",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "单位来了个人，放下一袋苹果，看了看表。"
+   },
+   {
+    "id": "blank",
+    "text": "空着，交上去",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "隔壁床的家里人，给你也打了一份饭。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "ticket.3",
+  "catches": []
+ },
+ {
+  "id": "tk_stub",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 33,
+   "maxAge": 57,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_tk_quiet"
+    ]
+   },
+   "alone": false
+  },
+  "title": "夹在书里的",
+  "text": "从 TA 那儿借来的书里，掉出一张退票的条子。日子，是你家老人上手术台的头一天。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问「那年你要去哪」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_tk_knew"
+     ]
+    },
+    "after": "走的时候，TA 送你到楼梯口，说，书不着急还。"
+   },
+   {
+    "id": "back",
+    "text": "夹回原来那一页",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -5
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": [
+      "rx_tk_knew"
+     ]
+    },
+    "after": "那本书后来你又借了一回。条子还在。"
+   },
+   {
+    "id": "buy",
+    "text": "买两张那趟车的票",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 6,
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {
+      "close": 8
+     },
+     "flags": [
+      "rx_tk_knew"
+     ]
+    },
+    "after": "那张相片，TA 摆在了电视机上头。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "ticket_ta.3",
+  "catches": []
+ },
+ {
+  "id": "tk_slept",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 33,
+   "maxAge": 57,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_tk_told"
+    ]
+   },
+   "alone": false
+  },
+  "title": "睡过头了",
+  "text": "桌上有人问 TA：当年票都买了，怎么没走？TA 说：「睡过头了。」",
+  "options": [
+   {
+    "id": "say",
+    "text": "说「是因为我家」",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": []
+    },
+    "after": "散席，TA 走在前头，走着走着，慢下来等你。"
+   },
+   {
+    "id": "rice",
+    "text": "给 TA 添了一勺饭",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "出门的时候，TA 说，你那勺子，手真重。"
+   },
+   {
+    "id": "hush",
+    "text": "低头挑鱼刺",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那天的碗，是你抢着洗的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "ticket_ta.3",
+  "catches": []
+ },
+ {
+  "id": "ww_mom",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 60,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 74,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "minClose": 25,
+   "ta": {
+    "flags": [
+     "parent_gone"
+    ],
+    "notFlags": [
+     "rx_ww_yes",
+     "rx_ww_name",
+     "rx_ww_hold"
+    ]
+   },
+   "alone": false
+  },
+  "title": "喊错的那一声",
+  "text": "TA 打盹醒了，拉住你的手：「妈，我回来了。」",
+  "options": [
+   {
+    "id": "yes",
+    "text": "说「洗手，吃饭」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 6
+     },
+     "flags": [
+      "rx_ww_yes"
+     ]
+    },
+    "after": "晚饭吃得挺香。TA 把碗底也刮净了。"
+   },
+   {
+    "id": "name",
+    "text": "说「是我」",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_ww_name"
+     ]
+    },
+    "after": "晚饭的时候，TA 问，我刚才喊你什么了？"
+   },
+   {
+    "id": "hold",
+    "text": "不吭声，让 TA 攥着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": [
+      "rx_ww_hold"
+     ]
+    },
+    "after": "天黑了，你才去拉灯。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "ww_woke",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "minAge": 74,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "rx_ww_yes"
+    ]
+   },
+   "alone": false
+  },
+  "title": "答应的那个人",
+  "text": "那天你喊的是妈。答应你的是谁，你后来想起来了。",
+  "options": [
+   {
+    "id": "thank",
+    "text": "说「那天，谢谢你」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "晚上，TA 过来坐了一会儿，什么也没说。"
+   },
+   {
+    "id": "wash",
+    "text": "吃饭前，先去洗了手",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
+    "after": "往后吃饭前，你俩都先洗手，谁也没说为什么。"
+   },
+   {
+    "id": "keep",
+    "text": "没提",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "那碗饭，TA 吃完了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "mom_ta.2",
   "catches": []
  },
  {
@@ -50271,7 +53731,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "dissonance": null,
   "arc": "mate.3",
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "mt8_shao_paper",
   "kind": "solo",
@@ -53554,9 +57016,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_3: Content["events"] = [
+ },
  {
   "id": "mt_no_seat",
   "kind": "solo",
@@ -54756,7 +58216,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "young",
   "seasons": [],
-  "weight": 6,
+  "weight": 30,
   "where": "river",
   "when": [
    930,
@@ -54765,7 +58225,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "hint": "河边有人来回走了三趟。",
   "requires": {
    "minAge": 22,
-   "maxAge": 29,
+   "maxAge": 27,
    "flags": [
     "p_apart",
     "fam_rich",
@@ -54872,7 +58332,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "close": 5
     },
     "flags": [
-     "p_mt_forty"
+     "p_mt_forty",
+     "p_mt_owe"
     ]
    },
    "sit": {
@@ -54883,7 +58344,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "close": 5
     },
     "flags": [
-     "p_mt_forty"
+     "p_mt_forty",
+     "p_mt_owe"
     ]
    }
   },
@@ -54892,7 +58354,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "bond": {
     "close": 1
    },
-   "flags": []
+   "flags": [
+    "p_mt_owe"
+   ]
   },
   "catches": []
  },
@@ -56720,7 +60184,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "close": -1
    },
    "flags": [
-    "p_missed"
+    "p_missed",
+    "p_deflect"
    ]
   },
   "catches": []
@@ -60749,7 +64214,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "p_estranged"
    ],
    "notFlags": [
-    "p_reunited"
+    "p_reunited",
+    "p_fight_quota",
+    "p_fight_money",
+    "p_fight_words"
    ]
   },
   "title": "黑着的楼道",
@@ -61169,6 +64637,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "requires": {
    "flags": [
     "p_missed"
+   ],
+   "notFlags": [
+    "p_deflect",
+    "married_other"
    ]
   },
   "title": "铁桥上",
@@ -81689,7 +85161,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "t_ball_game",
   "kind": "solo",
@@ -84791,9 +88265,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "tr_covered",
   "kind": "solo",
@@ -94121,7 +97593,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "close": -1
    },
    "flags": [
-    "p_missed"
+    "p_missed",
+    "p_deflect"
    ]
   },
   "catches": []
@@ -107996,7 +111469,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_rv_runner",
   "kind": "solo",
@@ -111282,9 +114757,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_vil_ground_back",
   "kind": "mirror",
@@ -111636,7 +115109,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "24e7d3a4b766",
+ "version": "ffd48ca01a5c",
  "drama": {
   "recall": {
    "letter": {
@@ -112609,6 +116082,7 @@ var CONTENT: Content = {
        "deeper"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -112643,7 +116117,9 @@ var CONTENT: Content = {
        "deeper"
       ],
       "voice": "me",
-      "say": "{me.box_in}"
+      "by": "小时候的",
+      "say": "{me.box_in}",
+      "twin": "你写的也是这几个字，一个不差。"
      },
      {
       "either": [
@@ -112695,6 +116171,7 @@ var CONTENT: Content = {
        "dig"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -112734,6 +116211,7 @@ var CONTENT: Content = {
        "dig"
       ],
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -112770,6 +116248,7 @@ var CONTENT: Content = {
      },
      {
       "voice": "ta",
+      "by": "小时候的",
       "say": "{ta.box_in}"
      },
      {
@@ -112808,6 +116287,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {
@@ -112822,6 +116302,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "me",
+      "by": "那时候的",
       "say": "{me.note}"
      }
     ]
@@ -112847,6 +116328,7 @@ var CONTENT: Content = {
        "note"
       ],
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {
@@ -112872,6 +116354,7 @@ var CONTENT: Content = {
      },
      {
       "voice": "ta",
+      "by": "那时候的",
       "say": "{ta.note}"
      },
      {
@@ -113125,6 +116608,1036 @@ var CONTENT: Content = {
      "hold": "{ta}攥着那个手绢包，走得很慢。",
      "go": "{ta}换了件干净衣裳，走了很远的路，来送了送。"
     }
+   },
+   "dq_name": {
+    "before": [
+     {
+      "say": "你爸接电话，背过身去接的。"
+     },
+     {
+      "say": "「哎，哎。费心了。」"
+     },
+     {
+      "say": "听筒搁好了。你爸坐下，拿起筷子。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "hide": [
+        "你把复习的本子收进抽屉。",
+        "头一页的字是{ta}的。你俩合着抄的。"
+       ],
+       "tell": [
+        "你走到{ta}楼下，灯亮着。",
+        "你在底下站到灯灭了，才上楼。"
+       ],
+       "back": [
+        "「我考第三。」你说。",
+        "你爸把筷子放下了。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "tell": "天黑了，{ta}还站在你楼底下。"
+    }
+   },
+   "dq_list": {
+    "before": [
+     {
+      "say": "纸是红的。浆糊还没干。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "wait": "你把车支好，又看了一遍。一个字也没变。",
+       "ask": [
+        "{ta}开的门，嘴里还嚼着饭。",
+        "「那个名单，是你？」",
+        "{ta}低下头，看自己的鞋。"
+       ],
+       "peel": "浆糊没干透，揭下来是整的。你折了四折，揣进兜里。"
+      }
+     }
+    ],
+    "other": {
+     "ask": "{ta}看见名单了。"
+    }
+   },
+   "dq_told": {
+    "after": [
+     {
+      "me": {
+       "good": "「哎。」{ta}说。还是没走。",
+       "book": [
+        "「后头几页你没抄全。」",
+        "{ta}接过去，两只手拿着。"
+       ],
+       "shut": "你隔着门听。过了好半天，才有下楼的脚步。"
+      }
+     }
+    ],
+    "other": {
+     "good": "「那你好好念。」",
+     "book": "{ta}复习的本子到了你手里。考过的那几道，都画了圈。",
+     "shut": "你在门外头站了一会儿。"
+    }
+   },
+   "dq_late": {
+    "after": [
+     {
+      "me": {
+       "first": "你写完，又描了一遍。电话响了，你没接。",
+       "third": "你写得很快。写完，把笔帽拧上，又拧开。",
+       "call": [
+        "「有张名单，归我写。」",
+        "那头半天没出声。",
+        "「写头一名啊。」"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "call": "电话里，{ta}问你一张名单该怎么写。"
+    }
+   },
+   "dq_quit": {
+    "after": [
+     {
+      "me": {
+       "knock": [
+        "{ta}开了门，手上还沾着面。「怎么了？」",
+        "「没怎么。路过。」"
+       ],
+       "fish": [
+        "「今天什么日子？」",
+        "「没什么日子。鱼新鲜。」"
+       ],
+       "years": "那么些年，{ta}一个字也没提过。"
+      }
+     }
+    ],
+    "other": {
+     "knock": "{ta}敲开门，站了一会儿，说是路过。",
+     "fish": "{ta}拎来两条鱼，说鱼新鲜。"
+    }
+   },
+   "dq_paper": {
+    "before": [
+     {
+      "say": "「就看一晚上。」"
+     },
+     {
+      "say": "{ta}站在门口，手里连本子都带来了。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "lend": "你翻开，在「必考」边上又写了一行：看三遍。",
+       "skip": "你转过身去找。订书钉起开一头，抽出来一张，又摁了回去。",
+       "no": [
+        "「还没做完呢。」",
+        "卷子就在你身后的桌上，扣着。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "lend": "{ta}借给你一份押题卷，空白的地方写满了字。",
+     "skip": "{ta}借给你一份押题卷。"
+    }
+   },
+   "dq_paper_skip": {
+    "after": [
+     {
+      "me": {
+       "call": [
+        "说了半天孩子，说了半天天气。",
+        "「没别的事？」",
+        "「没别的事。」"
+       ],
+       "under": "箱子合上，又打开。你把它压到了最底下。",
+       "show": [
+        "{ta}数到七，翻过去，是九。",
+        "{ta}没说话，把茶杯挪开了一点。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "call": "{ta}打来电话，说了半天天气。",
+     "show": "{ta}把一份旧卷子搁在你桌上，订书钉都锈了。"
+    }
+   },
+   "dq_paper_done": {
+    "after": [
+     {
+      "me": {
+       "fish": "{ta}看着碗里那块鱼，看了半天，吃了。",
+       "cup": "桌上静了一下。有人说，喝酒喝酒。",
+       "joke": "一桌子都笑了。{ta}也笑，耳朵红到根上。"
+      }
+     }
+    ],
+    "other": {
+     "fish": "{ta}给你夹了块鱼。刺都挑过了。",
+     "cup": "{ta}端着杯子，没看你。",
+     "joke": "「就防着我呢。」{ta}说。一桌子都笑了。"
+    }
+   },
+   "dq_paper_lent": {
+    "after": [
+     {
+      "me": {
+       "three": "看了三遍，还是没做对。",
+       "back": [
+        "「你还留着呢？」",
+        "「你说让我看三遍。」"
+       ],
+       "album": "前一页是毕业照，后一页空着。你把它夹在了当中。"
+      }
+     }
+    ],
+    "other": {
+     "back": "{ta}来还一份卷子。借了好些年的。"
+    }
+   },
+   "dk_who": {
+    "before": [
+     {
+      "say": "尺子又敲了一下。教室里没一点声音。"
+     },
+     {
+      "say": "你看了{ta}一眼。{ta}也在看你。"
+     }
+    ],
+    "after": [
+     {
+      "pair": {
+       "me/hush": "你站着，看了{ta}一眼。{ta}低着头。",
+       "hush/me": "{ta}站起来了。你没站。",
+       "ta/hush": "你的手指头还指着。{ta}没抬头。",
+       "hush/ta": "{ta}的手指头指着你。你没抬头。"
+      }
+     },
+     {
+      "pair": {
+       "me/ta": "「是我。」你站起来了。旁边那个声音，说的也是你。",
+       "ta/me": "「是{ta}。」你说。{ta}已经自己站起来了。"
+      }
+     },
+     {
+      "pair": {
+       "me/ta": "你在黑板边上站了一节课，没往{ta}那边看。",
+       "ta/me": "{ta}在黑板边上站了一节课，没往你这边看。"
+      }
+     }
+    ]
+   },
+   "dk_teacher": {
+    "before": [
+     {
+      "say": "老师的头发全白了。"
+     },
+     {
+      "say": "{ta}坐在你边上，剥着一只虾。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "say": [
+        "「老师，那回是我指的{ta}。」",
+        "「我知道。」老师说。",
+        "「哪有自己站起来，还让人指着的。」"
+       ],
+       "pour": [
+        "杯子满得端不起来。",
+        "{ta}低下头，凑上去喝了一口，没看你。"
+       ],
+       "laugh": [
+        "{ta}也笑。",
+        "笑完，把剥好的那只虾，搁在你碗里了。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "say": "{ta}站起来：「那回是我指的。」满桌都静了。",
+     "pour": "{ta}给你倒酒，倒得端不起来。",
+     "laugh": "老师说你一句没辩。你剥了只虾，没说什么。"
+    }
+   },
+   "dk_desk": {
+    "before": [
+     {
+      "say": "老师早不在了。那把尺子也不知道哪儿去了。"
+     },
+     {
+      "say": "刻得真深。五十来年，没磨平。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "carry": [
+        "一人抬一头，三站地歇了五回。",
+        "搁在阳台上，{ta}看了看，说：「码白菜正好。」"
+       ],
+       "sit": [
+        "椅子太矮，膝盖顶着桌肚。",
+        "看操场的老头来赶人，看了看那两个名字，又走开了。"
+       ],
+       "ask": [
+        "「谁起的头？」",
+        "「你。」{ta}想都没想。",
+        "「是你。」"
+       ]
+      }
+     },
+     {
+      "mine": [
+       "carry",
+       "ask"
+      ],
+      "meHas": [
+       "rx_dk_told"
+      ],
+      "taHas": [
+       "rx_dk_me"
+      ],
+      "say": "「那年站一节课，腿酸不酸？」你问。"
+     },
+     {
+      "mine": [
+       "carry",
+       "ask"
+      ],
+      "meHas": [
+       "rx_dk_told"
+      ],
+      "taHas": [
+       "rx_dk_me"
+      ],
+      "say": "「酸。」"
+     },
+     {
+      "mine": [
+       "carry",
+       "ask"
+      ],
+      "meHas": [
+       "rx_dk_me"
+      ],
+      "taHas": [
+       "rx_dk_told"
+      ],
+      "say": "「那年站一节课，」{ta}说，「腿酸不酸？」"
+     },
+     {
+      "mine": [
+       "carry",
+       "ask"
+      ],
+      "meHas": [
+       "rx_dk_me"
+      ],
+      "taHas": [
+       "rx_dk_told"
+      ],
+      "say": "「酸。」你说。"
+     }
+    ],
+    "other": {
+     "carry": "{ta}喊你去抬一张课桌。你的名字还在上头。",
+     "sit": "{ta}说在学校操场上坐了一下午，坐的是你俩那张课桌。",
+     "ask": "{ta}打电话来，头一句是：「谁起的头？」你说：「你。」"
+    }
+   },
+   "tk_ticket": {
+    "before": [
+     {
+      "say": "车票压在台灯底下。硬座，靠窗。"
+     },
+     {
+      "say": "楼下的灯一转一转，{ta}跟着上了车，鞋都没提上。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "go": [
+        "出门那会儿，天还没亮。",
+        "你在{ta}家门口站了站。里头没人。"
+       ],
+       "quiet": [
+        "窗口里问：「不走了？」",
+        "「不走了。」",
+        "退回来的钱，买了两瓶黄桃罐头，提到医院去了。"
+       ],
+       "tell": [
+        "「票我退了。」你说。",
+        "{ta}看着你，半天，说：「你傻啊。」"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "go": "天亮的时候，楼道里少了一家的脚步声。{ta}走了。",
+     "tell": "「票我退了。」{ta}说。你想说谢谢，说出来的是：「你傻啊。」"
+    }
+   },
+   "tk_hall": {
+    "after": [
+     {
+      "me": {
+       "count": "最后一节拐过弯，就看不见了。",
+       "wave": "车上的人看不见。玻璃上留了一个手印。",
+       "back": "暖壶灌满了，塞子怎么也按不紧。"
+      }
+     },
+     {
+      "say": "护士问：「家里还有谁？」"
+     },
+     {
+      "say": "「就我。」你说。"
+     }
+    ],
+    "other": {
+     "count": "车过医院后头那段，你把脸贴在玻璃上。哪扇窗户都亮着。",
+     "wave": "车过医院后头那段，你看见一扇窗户里，像是有人挥手。",
+     "back": "车过医院后头那段，你把脸贴在玻璃上。哪扇窗户都亮着。"
+    }
+   },
+   "tk_form": {
+    "before": [
+     {
+      "say": "护士把笔递过来：「家里人的电话，写一个。」"
+     },
+     {
+      "say": "你坐头班车那天，也有人在医院走廊里，一个人。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "ta": [
+        "你写完，又描了一遍，怕人家看不清。",
+        "护士问：「这是你什么人？」",
+        "你想了半天，说：「家里人。」"
+       ],
+       "work": "护士看了看：「单位不算。」你说：「就这个吧。」",
+       "blank": "护士把单子翻过来，又翻过去，没再问。"
+      }
+     },
+     {
+      "mine": [
+       "ta"
+      ],
+      "say": "第三天晚上，{ta}推门进来了，提着两瓶黄桃罐头。"
+     }
+    ],
+    "other": {
+     "ta": "外地医院来了个电话，问你是{ta}什么人。你说：「家里人。」"
+    }
+   },
+   "tk_stub": {
+    "before": [
+     {
+      "say": "书翻到一百多页，掉出来一张小纸条。"
+     },
+     {
+      "say": "退票。硬座，靠窗，一张。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "ask": [
+        "「哪儿也不去。」",
+        "条子上印着那个地方，三个字，清清楚楚。{ta}也看见了。"
+       ],
+       "back": [
+        "过两天，你把书还了。",
+        "「看完了？」",
+        "「看完了。」"
+       ],
+       "buy": [
+        "{ta}看看票，看看你。",
+        "「那地方早不要人了。」",
+        "「看看去。」你说。",
+        "到了地方，{ta}在厂门口照了张相，笑得有点僵。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "ask": "「那年你要去哪？」{ta}问。你说：「哪儿也不去。」",
+     "back": "书还回来了。那张条子还在，换了一页夹着。",
+     "buy": "{ta}搁下两张票，硬座，靠窗。是那年那趟车。"
+    }
+   },
+   "tk_slept": {
+    "after": [
+     {
+      "me": {
+       "say": [
+        "「不是。是因为我家。」",
+        "桌上静了一会儿。",
+        "「都多少年了。」{ta}说，「吃菜。」"
+       ],
+       "rice": [
+        "「我够了。」{ta}说。",
+        "说完，都吃了。"
+       ],
+       "hush": "那条鱼，你挑了半天，一口没吃。"
+      }
+     }
+    ],
+    "other": {
+     "say": "{ta}放下筷子：「不是睡过头。是因为我家。」",
+     "rice": "你说睡过头了。{ta}没说话，给你添了一勺饭。",
+     "hush": "你说睡过头了。{ta}低着头，在挑一根鱼刺。"
+    }
+   },
+   "ww_mom": {
+    "before": [
+     {
+      "say": "下午四点，太阳斜到床沿上。"
+     },
+     {
+      "say": "{ta}睁开眼睛，看了你好一会儿。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "yes": [
+        "「哎。」{ta}说。",
+        "{ta}坐起来，找着鞋，真去把手洗了。",
+        "水龙头响了很久。"
+       ],
+       "name": [
+        "{ta}又看了一会儿。",
+        "「……哦。你啊。」",
+        "手没松开。"
+       ],
+       "hold": [
+        "{ta}又睡着了。",
+        "太阳从床沿挪到了地上。你的手麻了，没抽出来。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "yes": "你睡醒，妈坐在床边，说：「洗手，吃饭。」",
+     "name": "你看见妈了。一眨眼，是{ta}。",
+     "hold": "你睡醒，妈坐在床边，手是热的。"
+    }
+   },
+   "ww_woke": {
+    "after": [
+     {
+      "me": {
+       "thank": [
+        "「谢什么？」",
+        "{ta}想了想，把头转过去了。"
+       ],
+       "wash": [
+        "你把手伸过去，给{ta}看。",
+        "「洗了。」",
+        "{ta}说：「吃饭。」"
+       ],
+       "keep": "你多盛了一碗，搁在对面。"
+      }
+     }
+    ],
+    "other": {
+     "thank": "「那天，谢谢你。」{ta}说。你说，谢什么。",
+     "wash": "吃饭前，{ta}去洗了手，伸过来给你看。",
+     "keep": "{ta}今天多盛了一碗饭，搁在你跟前。"
+    }
+   },
+   "dq_page": {
+    "after": [
+     {
+      "me": {
+       "give": [
+        "你把那张纸推到{ta}跟前。",
+        "「大考那年的。我抽下来的。」"
+       ],
+       "fold": "船晃了两晃，过了桥，看不见了。",
+       "keep": "抽屉推到一半，卡住了。你又使了使劲。"
+      }
+     },
+     {
+      "mine": [
+       "give"
+      ],
+      "say": "{ta}戴上花镜，看了好半天。"
+     },
+     {
+      "mine": [
+       "give"
+      ],
+      "say": "「第三题，你也做错了。」"
+     }
+    ],
+    "other": {
+     "give": "{ta}拿来一张卷子，第八页。大考那年抽下来的。"
+    }
+   },
+   "dq_page_knew": {
+    "after": [
+     {
+      "me": {
+       "give": [
+        "你把那张纸推到{ta}跟前。",
+        "{ta}没接，起身去翻箱底。"
+       ],
+       "fold": "船晃了两晃，过了桥，看不见了。",
+       "keep": "抽屉推到一半，卡住了。你又使了使劲。"
+      }
+     },
+     {
+      "mine": [
+       "give"
+      ],
+      "say": "翻出来的那份，页码从七跳到九。{ta}把第八页插了进去。"
+     },
+     {
+      "mine": [
+       "give"
+      ],
+      "say": "「齐了。」"
+     }
+    ],
+    "other": {
+     "give": "{ta}送来一张第八页。你把箱底那份翻出来，插了进去。"
+    }
+   },
+   "dq_page_alone": {
+    "after": [
+     {
+      "me": {
+       "solve": "做到一半，铅笔断了。你把那半道也留着。",
+       "burn": "火苗舔到页码，那个八字亮了一下。"
+      }
+     }
+    ]
+   },
+   "dq_saturday": {
+    "before": [
+     {
+      "say": "礼拜一贴的通知：答辩，礼拜六上午。"
+     },
+     {
+      "say": "礼拜二{ta}来过，说礼拜六上午，八个人抬，算你一个。"
+     },
+     {
+      "say": "「行。」你说的。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "exam": [
+        "答完出来，十一点。",
+        "你往那边走了两站地，又折回来了。"
+       ],
+       "carry": [
+        "肩膀硌青了一块。",
+        "礼拜一，评上的那张红纸贴出来，你从底下走过去了。"
+       ],
+       "both": [
+        "你是跑着去的。",
+        "人都散了。门口剩两把没收的椅子。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "exam": "八个人抬，来了七个。临时喊了楼下修车的。",
+     "carry": "{ta}抬的是右前头，一路没换肩。",
+     "both": "人都散了，{ta}才跑来，领带还没摘。"
+    }
+   },
+   "dq_thanks": {
+    "after": [
+     {
+      "me": {
+       "say": [
+        "「没事。」",
+        "你下楼，{ta}把楼道的灯拉着了。"
+       ],
+       "gloves": [
+        "手指头缝里的泥都洗净了。",
+        "「还洗它干什么。」"
+       ],
+       "leave": "走到楼下，听见上头开了窗户。没人说话。"
+      }
+     }
+    ],
+    "other": {
+     "say": "「那回我该去的。」{ta}说。",
+     "gloves": "{ta}把手套洗净了还给你，叠得四四方方。",
+     "leave": "{ta}来谢过了，放下东西就走。"
+    }
+   },
+   "dq_thanks_same": {
+    "after": [
+     {
+      "me": {
+       "oil": [
+        "「你那年抹的什么？」{ta}问。",
+        "「也是这个。」"
+       ],
+       "tea": "茶续了两回。说的都是别的。",
+       "thank": [
+        "「谢谢。」",
+        "{ta}看了你一眼：「你谢谁呢。」"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "oil": "{ta}递过来一瓶红花油，用过半瓶的。",
+     "tea": "{ta}坐下喝了碗茶，说的都是别的。",
+     "thank": "「谢谢。」{ta}说。这辈子头一回。"
+    }
+   },
+   "dq_number": {
+    "before": [
+     {
+      "say": "你攥着那张号。纸让手汗浸软了。"
+     },
+     {
+      "say": "{ta}先看见的你。"
+     },
+     {
+      "say": "「你也来了。」"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "mine": [
+        "你扶着老人往里走，没回头。",
+        "关门的时候，看见{ta}给老人把扣子系上，往回走。"
+       ],
+       "give": [
+        "「我排着玩的。」",
+        "{ta}攥着那张号，攥得比你还紧。"
+       ],
+       "wait": [
+        "两家四口，一条长椅。",
+        "等到下午三点，等来一个退号。"
+       ]
+      }
+     }
+    ],
+    "other": {
+     "mine": "最后一个号，在{ta}手里。你扶着老人，又坐车回去了。",
+     "give": "{ta}把号塞给你，纸是软的，还热着。",
+     "wait": "等到下午三点，等来一个退号。{ta}让你家老人先看。"
+    }
+   },
+   "dq_number_back": {
+    "after": [
+     {
+      "me": {
+       "hand": [
+        "{ta}低头看那张号，纸让手汗浸软了。",
+        "「你排着玩的？」",
+        "「排着玩的。」"
+       ],
+       "just": "{ta}看看你，看看墙上的钟，没说破。",
+       "seat": "{ta}坐下，椅子是热的。"
+      }
+     }
+    ],
+    "other": {
+     "hand": "{ta}把号塞给你，纸是软的，还热着。",
+     "just": "「我也刚到。」{ta}说。椅子底下，早点的纸袋都凉透了。",
+     "seat": "{ta}占着座冲你招手。你坐下，椅子是热的。"
+    }
+   },
+   "dq_number_mine": {
+    "after": [
+     {
+      "me": {
+       "swap": [
+        "「四十一号，还早呢。」",
+        "「早就早。我没事。」"
+       ],
+       "wait": "叫到四十，{ta}睡着了，头靠在你肩上。",
+       "go": "走到门口，听见里头在喊：四号。"
+      }
+     }
+    ],
+    "other": {
+     "swap": "{ta}把三号给了你，自己揣着四十一号。",
+     "wait": "叫到四十一，{ta}还没走。",
+     "go": "{ta}看完，先走了。"
+    }
+   },
+   "y_fight_quota": {
+    "before": [
+     {
+      "say": "初二晚上。酒是烫过的。"
+     },
+     {
+      "meHas": [
+       "rx_quota_hid"
+      ],
+      "say": "{ta}今晚话少，酒倒是没停。"
+     },
+     {
+      "meHas": [
+       "rx_quota_paper"
+      ],
+      "say": "那张名单，折了四折，就在你兜里。"
+     },
+     {
+      "meHas": [
+       "rx_quota_knew"
+      ],
+      "say": "你等着{ta}说。{ta}说了半天风筝。"
+     }
+    ],
+    "after": [
+     {
+      "meHas": [
+       "rx_quota_hid"
+      ],
+      "me": {
+       "sorry": "「那通电话，是我爸打的。」你说。",
+       "why": "「你早就知道？」你说。",
+       "pour": "你把酒倒满了。手不稳，洒在桌上。"
+      }
+     },
+     {
+      "meHas": [
+       "rx_quota_knew"
+      ],
+      "me": {
+       "sorry": "「我看见名单了。早看见了。」你说。",
+       "why": "「这么些天，你就等着我问？」你说。",
+       "pour": "你端着杯子，等了一会儿，没喝。"
+      }
+     },
+     {
+      "taHas": [
+       "rx_quota_hid"
+      ],
+      "ta": {
+       "sorry": "「那通电话，是我爸打的。」{ta}说。",
+       "why": "「你早就知道？」{ta}抬起头。",
+       "pour": "{ta}不说话，把你的酒倒满了，洒在桌上。"
+      }
+     },
+     {
+      "taHas": [
+       "rx_quota_knew"
+      ],
+      "ta": {
+       "sorry": "「我看见名单了。早看见了。」{ta}说。",
+       "why": "「这么些天，」{ta}说，「你就等着我问？」",
+       "pour": "{ta}端着杯子，等了一会儿，没喝。"
+      }
+     },
+     {
+      "either": [
+       "why"
+      ],
+      "meHas": [
+       "rx_quota_paper"
+      ],
+      "say": "你把那张纸掏出来，摊在桌上。折的地方都磨白了。"
+     },
+     {
+      "either": [
+       "why"
+      ],
+      "taHas": [
+       "rx_quota_paper"
+      ],
+      "say": "{ta}掏出一张红纸，摊在桌上。折的地方都磨白了。"
+     }
+    ]
+   },
+   "y_fight_money": {
+    "before": [
+     {
+      "meHas": [
+       "fam_poor"
+      ],
+      "say": "你碗里又添了一块肉。你没动筷子。"
+     },
+     {
+      "meHas": [
+       "fam_rich"
+      ],
+      "say": "一屋子人都笑。{ta}没笑。"
+     },
+     {
+      "say": "下楼的时候，一个在前，一个在后。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "count": "本子翻到那一页，你递了过去。",
+       "candy": "「吃糖吗？」你说。",
+       "go": "你系上扣子，走了。"
+      }
+     },
+     {
+      "ta": {
+       "count": "{ta}掏出个小本子，翻到那一页。",
+       "candy": "「吃糖吗？」{ta}说。",
+       "go": "{ta}系上扣子，走了。"
+      }
+     },
+     {
+      "either": [
+       "count"
+      ],
+      "meHas": [
+       "fam_poor"
+      ],
+      "say": "哪天借的，哪天还了多少，你一笔也没落下。"
+     },
+     {
+      "either": [
+       "count"
+      ],
+      "taHas": [
+       "fam_poor"
+      ],
+      "say": "哪天借的，哪天还了多少，{ta}一笔也没落下。"
+     }
+    ]
+   },
+   "y_fight_words": {
+    "before": [
+     {
+      "say": "新人敬到你们这桌，说：「下回喝你们的。」"
+     },
+     {
+      "say": "一桌子人都笑。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "heard": "「听见了。」你说。",
+       "drunk": "「喝多了。」你说。",
+       "go": "你踢开车梯子。"
+      }
+     },
+     {
+      "ta": {
+       "heard": "「听见了。」{ta}说。",
+       "drunk": "「喝多了。」{ta}说。",
+       "go": "{ta}踢开了车梯子。"
+      }
+     }
+    ]
+   },
+   "m_reunion_quota": {
+    "before": [
+     {
+      "say": "你先看见的是那只手，端碗的样子没变。"
+     },
+     {
+      "say": "是{ta}。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "egg": "你把鸡蛋推了过去。",
+       "say": "「那年的名单……」你说。",
+       "eat": "你低着头喝，烫着了。"
+      }
+     },
+     {
+      "ta": {
+       "egg": "{ta}把鸡蛋推了过来。",
+       "say": "「那年的名单……」{ta}说。",
+       "eat": "{ta}低着头，喝得很快。"
+      }
+     },
+     {
+      "either": [
+       "egg",
+       "say"
+      ],
+      "notFlags": [
+       "rx_quota_asked"
+      ],
+      "meHas": [
+       "rx_quota_paper"
+      ],
+      "say": "那张红纸还在你钱夹里。今天没掏出来。"
+     }
+    ]
+   },
+   "m_reunion_money": {
+    "before": [
+     {
+      "say": "你认得那种信封。"
+     },
+     {
+      "say": "手冻得通红。是{ta}的手。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "count": "你坐下，把信封拆开。",
+       "push": "你按住了那块砖。",
+       "leave": "你把头扭过去，看河。"
+      }
+     },
+     {
+      "ta": {
+       "count": "{ta}坐下，把信封拆开。",
+       "push": "{ta}按住了那块砖。",
+       "leave": "{ta}把头扭过去，看河。"
+      }
+     }
+    ]
+   },
+   "m_reunion_words": {
+    "before": [
+     {
+      "say": "一步。两步。"
+     },
+     {
+      "say": "第三步，脚底下没声了。"
+     }
+    ],
+    "after": [
+     {
+      "me": {
+       "turn": "你回过头。",
+       "word": "「那年……」你说。",
+       "on": "你把帽子往下拉了拉。"
+      }
+     },
+     {
+      "ta": {
+       "turn": "{ta}也站着，回过了头。",
+       "word": "「那年……」{ta}说。",
+       "on": "{ta}没有回头。"
+      }
+     }
+    ]
    }
   }
  },
@@ -117983,6 +122496,369 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "cloud_watch",
+    "label": "看云海",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "云漫上来，对面的山只剩个尖儿。谁也没说话，袖子挨着袖子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "valley_shout",
+    "label": "冲山谷喊一嗓子",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你喊 TA 的名字，TA 喊你的。山把两个名字搅在一块儿，还了回来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wall_climb",
+    "label": "往高处再爬一段",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "台阶高得要用手撑。TA 先上去，回过身，把手伸下来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "badge_buy",
+    "label": "买一枚纪念章",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lamp_float",
+    "label": "放一盏河灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1080,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 13
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "两盏灯挨着下的水，漂出去老远还挨着。谁先认不出来的，都不肯说。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lamp_watch",
+    "label": "看水里的影子",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "桥在水里也有半个，合起来是个圆。一阵风来，圆的碎了，又慢慢长好。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "fire_warm",
+    "label": "围着火堆坐会儿",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脸烤得发烫，后背还是凉的。TA 挪过来，你们背靠着背，换着烤。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "snow_gaze",
+    "label": "看谷底那些灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 10
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你说要是住那间，TA 说那间烟囱歪。挑了半天，挑中同一间。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "pear_bite",
+    "label": "买两个冻梨",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "hunger": 4
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "凉得一块儿捂腮帮子。TA 说不吃了，过一会儿又来要一口。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wood_split",
+    "label": "帮着码柴火",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lane_stroll",
+    "label": "往林荫道里走走",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "走到亭子就往回返，返到一半又想去亭子。来回走了三趟，谁也没说累。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bloom_look",
+    "label": "蹲下看花",
+    "minutes": 20,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "TA 替你把落在肩上的花瓣拿下来，拿完没扔，搁进兜里了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "swing_sit",
+    "label": "荡秋千",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脚一齐蹬，一齐收。荡到高处 TA 抓住的不是绳子，是你的手。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wreath_buy",
+    "label": "买一个花环",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "就买了一个，轮着戴。TA 戴着歪，你伸手去扶，越扶越歪。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -121005,6 +125881,62 @@ var CONTENT: Content = {
     "unlock": null,
     "far": false,
     "lodge": true
+   },
+   {
+    "id": "greatwall",
+    "name": "长城",
+    "index": 30,
+    "top": 60000,
+    "width": 3400,
+    "floors": [
+     60760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "lantern",
+    "name": "放灯的河湾",
+    "index": 31,
+    "top": 62000,
+    "width": 3000,
+    "floors": [
+     62760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
+   },
+   {
+    "id": "snowtown",
+    "name": "雪乡",
+    "index": 32,
+    "top": 64000,
+    "width": 3200,
+    "floors": [
+     64760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "blossom",
+    "name": "花堤",
+    "index": 33,
+    "top": 66000,
+    "width": 3200,
+    "floors": [
+     66760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -121261,6 +126193,54 @@ var CONTENT: Content = {
      3400,
      12360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "bloom_lane",
+    "name": "林荫道口",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     66360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "bloom_field",
+    "name": "花田和秋千",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     1230,
+     2540
+    ],
+    "rect": [
+     1230,
+     66360,
+     1310,
+     420
+    ]
+   },
+   {
+    "id": "bloom_pond",
+    "name": "荷塘边",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     2540,
+     3200
+    ],
+    "rect": [
+     2540,
+     66360,
+     660,
      420
     ]
    },
@@ -121541,6 +126521,54 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "wall_foot",
+    "name": "城墙上",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     60360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "wall_tower",
+    "name": "敌楼",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     1230,
+     2070
+    ],
+    "rect": [
+     1230,
+     60360,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "wall_high",
+    "name": "石碑那头",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     2070,
+     3400
+    ],
+    "rect": [
+     2070,
+     60360,
+     1330,
+     420
+    ]
+   },
+   {
     "id": "lobby",
     "name": "挂号大厅",
     "scene": "hospital",
@@ -121681,6 +126709,54 @@ var CONTENT: Content = {
      2200,
      50360,
      1200,
+     420
+    ]
+   },
+   {
+    "id": "bay_willow",
+    "name": "河湾柳树下",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     0,
+     1050
+    ],
+    "rect": [
+     0,
+     62360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "bay_steps",
+    "name": "下水的石阶",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1050,
+     1950
+    ],
+    "rect": [
+     1050,
+     62360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "bay_boat",
+    "name": "泊船的地方",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1950,
+     3000
+    ],
+    "rect": [
+     1950,
+     62360,
+     1050,
      420
     ]
    },
@@ -122209,6 +127285,54 @@ var CONTENT: Content = {
      3200,
      24360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "snow_door",
+    "name": "头一户门前",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     0,
+     1110
+    ],
+    "rect": [
+     0,
+     64360,
+     1110,
+     420
+    ]
+   },
+   {
+    "id": "snow_yard",
+    "name": "场院的火堆",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1110,
+     1840
+    ],
+    "rect": [
+     1110,
+     64360,
+     730,
+     420
+    ]
+   },
+   {
+    "id": "snow_sled",
+    "name": "停爬犁的地方",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1840,
+     3200
+    ],
+    "rect": [
+     1840,
+     64360,
+     1360,
      420
     ]
    },
@@ -123073,6 +128197,87 @@ var CONTENT: Content = {
     "action": "letter"
    },
    {
+    "id": "bloom_cart",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     390,
+     66760
+    ],
+    "actions": [
+     "wreath_buy"
+    ],
+    "action": "wreath_buy"
+   },
+   {
+    "id": "bloom_path",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     760,
+     66760
+    ],
+    "actions": [
+     "lane_stroll",
+     "bloom_look"
+    ],
+    "action": "lane_stroll"
+   },
+   {
+    "id": "bloom_bench",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     1160,
+     66760
+    ],
+    "actions": [
+     "wait_sit",
+     "chat"
+    ],
+    "action": "wait_sit"
+   },
+   {
+    "id": "bloom_rows",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     1580,
+     66760
+    ],
+    "actions": [
+     "bloom_look"
+    ],
+    "action": "bloom_look"
+   },
+   {
+    "id": "bloom_swing",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     2270,
+     66760
+    ],
+    "actions": [
+     "swing_sit"
+    ],
+    "action": "swing_sit"
+   },
+   {
+    "id": "bloom_deck",
+    "zone": "bloom_pond",
+    "scene": "blossom",
+    "at": [
+     2900,
+     66760
+    ],
+    "actions": [
+     "bloom_look",
+     "wait_sit"
+    ],
+    "action": "bloom_look"
+   },
+   {
     "id": "bed_qing",
     "zone": "home_qing",
     "scene": "building",
@@ -123883,6 +129088,75 @@ var CONTENT: Content = {
     "action": "balloon_shoot"
    },
    {
+    "id": "wall_stand",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     400,
+     60760
+    ],
+    "actions": [
+     "badge_buy"
+    ],
+    "action": "badge_buy"
+   },
+   {
+    "id": "wall_scope",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     940,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "valley_shout"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_window",
+    "zone": "wall_tower",
+    "scene": "greatwall",
+    "at": [
+     1650,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "wait_sit"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_stele",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2460,
+     60760
+    ],
+    "actions": [
+     "wall_climb",
+     "valley_shout"
+    ],
+    "action": "wall_climb"
+   },
+   {
+    "id": "wall_bench",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2820,
+     60760
+    ],
+    "actions": [
+     "wait_sit",
+     "cloud_watch"
+    ],
+    "action": "wait_sit"
+   },
+   {
     "id": "hosp_queue",
     "zone": "lobby",
     "scene": "hospital",
@@ -124046,6 +129320,61 @@ var CONTENT: Content = {
      "bath_tea"
     ],
     "action": "bath_soak"
+   },
+   {
+    "id": "bay_stall",
+    "zone": "bay_willow",
+    "scene": "lantern",
+    "at": [
+     430,
+     62760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "bay_steps",
+    "zone": "bay_steps",
+    "scene": "lantern",
+    "at": [
+     1500,
+     62760
+    ],
+    "actions": [
+     "lamp_float",
+     "lamp_watch"
+    ],
+    "action": "lamp_float"
+   },
+   {
+    "id": "bay_boat",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2300,
+     62760
+    ],
+    "actions": [
+     "lamp_watch",
+     "walk_river"
+    ],
+    "action": "lamp_watch"
+   },
+   {
+    "id": "bay_bench",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2760,
+     62760
+    ],
+    "actions": [
+     "wait_sit",
+     "lamp_watch"
+    ],
+    "action": "wait_sit"
    },
    {
     "id": "lib_step",
@@ -124835,6 +130164,74 @@ var CONTENT: Content = {
      "sleep"
     ],
     "action": "sleep"
+   },
+   {
+    "id": "snow_stand",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     330,
+     64760
+    ],
+    "actions": [
+     "pear_bite"
+    ],
+    "action": "pear_bite"
+   },
+   {
+    "id": "snow_eave",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     760,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "chat"
+    ],
+    "action": "snow_gaze"
+   },
+   {
+    "id": "snow_fire",
+    "zone": "snow_yard",
+    "scene": "snowtown",
+    "at": [
+     1470,
+     64760
+    ],
+    "actions": [
+     "fire_warm",
+     "snow_gaze"
+    ],
+    "action": "fire_warm"
+   },
+   {
+    "id": "snow_wood",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2060,
+     64760
+    ],
+    "actions": [
+     "wood_split"
+    ],
+    "action": "wood_split"
+   },
+   {
+    "id": "snow_sleigh",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2820,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "wait_sit"
+    ],
+    "action": "snow_gaze"
    },
    {
     "id": "station_bench",
@@ -126202,6 +131599,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "blossom.to_lantern",
+    "scene": "blossom",
+    "at": [
+     120,
+     66760
+    ],
+    "to": "lantern",
+    "arrive": [
+     2960,
+     62760
+    ],
+    "label": "走回河湾",
+    "ride": 15
+   },
+   {
     "id": "building.hall_down",
     "scene": "building",
     "at": [
@@ -126412,6 +131824,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "greatwall.to_station",
+    "scene": "greatwall",
+    "at": [
+     120,
+     60760
+    ],
+    "to": "station",
+    "arrive": [
+     3300,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
+   },
+   {
     "id": "hospital.to_park",
     "scene": "hospital",
     "at": [
@@ -126500,6 +131927,36 @@ var CONTENT: Content = {
     ],
     "label": "去河口饭店",
     "ride": 0
+   },
+   {
+    "id": "lantern.to_river",
+    "scene": "lantern",
+    "at": [
+     100,
+     62760
+    ],
+    "to": "river",
+    "arrive": [
+     3320,
+     4760
+    ],
+    "label": "沿河走回去",
+    "ride": 20
+   },
+   {
+    "id": "lantern.to_blossom",
+    "scene": "lantern",
+    "at": [
+     2960,
+     62760
+    ],
+    "to": "blossom",
+    "arrive": [
+     120,
+     66760
+    ],
+    "label": "再往下走到花堤",
+    "ride": 15
    },
    {
     "id": "library.to_street",
@@ -126667,6 +132124,21 @@ var CONTENT: Content = {
     "ride": 60
    },
    {
+    "id": "river.to_lantern",
+    "scene": "river",
+    "at": [
+     3320,
+     4760
+    ],
+    "to": "lantern",
+    "arrive": [
+     100,
+     62760
+    ],
+    "label": "沿河走到河湾",
+    "ride": 20
+   },
+   {
     "id": "seaside.to_home",
     "scene": "seaside",
     "at": [
@@ -126680,6 +132152,21 @@ var CONTENT: Content = {
     ],
     "label": "坐车回家",
     "ride": 240
+   },
+   {
+    "id": "snowtown.to_station",
+    "scene": "snowtown",
+    "at": [
+     120,
+     64760
+    ],
+    "to": "station",
+    "arrive": [
+     2560,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
    },
    {
     "id": "station.to_street",
@@ -126725,6 +132212,36 @@ var CONTENT: Content = {
     ],
     "label": "过马路去河口饭店",
     "ride": 0
+   },
+   {
+    "id": "station.to_greatwall",
+    "scene": "station",
+    "at": [
+     3300,
+     44760
+    ],
+    "to": "greatwall",
+    "arrive": [
+     120,
+     60760
+    ],
+    "label": "坐火车去爬长城",
+    "ride": 120
+   },
+   {
+    "id": "station.to_snowtown",
+    "scene": "station",
+    "at": [
+     2600,
+     44760
+    ],
+    "to": "snowtown",
+    "arrive": [
+     160,
+     64760
+    ],
+    "label": "坐火车进山看雪",
+    "ride": 120
    },
    {
     "id": "store.to_cinema",
@@ -127090,7 +132607,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   60000
+   68000
   ],
   "spawn": {
    "qing": [
@@ -137283,7 +142800,22 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "read",
+       "reply"
+      ],
+      "text": "纸条又回来了，还是在被窝里打开。手电筒的光从门缝底下漏出来一条，那边也有一条。",
+      "memory": "两条光",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s3_note",
@@ -137395,7 +142927,22 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "read",
+       "reply"
+      ],
+      "text": "纸条又回来了，还是在被窝里打开。手电筒的光从门缝底下漏出来一条，那边也有一条。",
+      "memory": "两条光",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s3_eve_apart_homes",
@@ -138316,7 +143863,35 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "write",
+       "give"
+      ],
+      "text": "「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。",
+      "memory": "贴好的邮票",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "give",
+       "stay"
+      ],
+      "text": "包从窗户塞进去一半，那句话也说了一半。车一动，两样都接住了。",
+      "memory": "接住一半",
+      "bond": {
+       "sync": 1,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s4_leave",
@@ -138479,7 +144054,48 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "write",
+       "give"
+      ],
+      "text": "「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。",
+      "memory": "贴好的邮票",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "give",
+       "stay"
+      ],
+      "text": "一个把包塞过去，一个攥住了包带。车按了两回喇叭，两只手才松开。",
+      "memory": "攥着的包带",
+      "bond": {
+       "sync": 1,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "lid",
+       "give"
+      ],
+      "text": "一个坐在后备箱上往下压，一个还在往里塞。盖不上，又都使了把劲。",
+      "memory": "盖不上",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s4_leave_far",
@@ -138643,7 +144259,35 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "write",
+       "give"
+      ],
+      "text": "「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。",
+      "memory": "贴好的邮票",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "noodles",
+       "give"
+      ],
+      "text": "一个把挂面塞回去，一个又添了一包。秤砣往外挪了一格，又挪了一格。",
+      "memory": "又挪了一格",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s4_leave_army",
@@ -138975,7 +144619,22 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "carry",
+       "give"
+      ],
+      "text": "一人一头抬着包，走到半道，又塞进去一样。包沉了，两个人都没说。",
+      "memory": "包沉了",
+      "bond": {
+       "sync": 2,
+       "close": 1
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s4_stay",
@@ -140611,7 +146270,35 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "roof",
+       "dumplings"
+      ],
+      "text": "两挂炮接成一挂，够响一会儿的。饺子趁着这一会儿吃完了，谁也没嫌凉。",
+      "memory": "凉饺子",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "watch",
+       "gloves"
+      ],
+      "text": "一个掏出块新手表，一个掏出副手套。戴上手套，就看不着表了，又摘下来一只。",
+      "memory": "摘下来一只",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s4_new_year_shut",
@@ -141212,7 +146899,35 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "roof",
+       "dumplings"
+      ],
+      "text": "楼顶的炮一响，底下饺子正好下锅。端上去的时候，碗边落了一层红纸屑。",
+      "memory": "碗边的红纸屑",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "stairs",
+       "dumplings"
+      ],
+      "text": "坐在楼梯上说话，说到一半，有人端出来一碗。一个碗，两双筷子。",
+      "memory": "两双筷子",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s5_apart_wed",
@@ -144519,7 +150234,35 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "touch",
+       "knock"
+      ],
+      "text": "那边敲了三下，这边手还贴在名字上。门板和墙一块儿震，手心麻了一下。",
+      "memory": "手心麻了一下",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "photo",
+       "carve"
+      ],
+      "text": "一个举着相机，一个拿钥匙往墙上刻。洗出来一看，当中那个字正刻到一半。",
+      "memory": "刻到一半",
+      "bond": {
+       "sync": 2,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s5_empty",
@@ -150608,7 +156351,22 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "hook",
+       "move"
+      ],
+      "text": "一根小拇指搁在长椅上。那头往当中挪了挪，又挪了挪，够着了。",
+      "memory": "够着了",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s7_bench",
@@ -150775,7 +156533,48 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
-    }
+    },
+    "catches": [
+     {
+      "pair": [
+       "hook",
+       "count"
+      ],
+      "text": "一根小拇指在长椅上搁了一会儿。数灯的那个数到九十七，低头看见了，没数完。",
+      "memory": "九十七盏",
+      "bond": {
+       "sync": 3,
+       "close": 3
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "note",
+       "count"
+      ],
+      "text": "纸条摊开在膝盖上，字太小。数灯的不数了，挪过来，借着灯，一个字一个字地念。",
+      "memory": "借着灯念",
+      "bond": {
+       "sync": 2,
+       "close": 3
+      },
+      "flags": []
+     },
+     {
+      "pair": [
+       "knock",
+       "sit"
+      ],
+      "text": "椅背上响了三下。看河的那个没回头，手背到后头，也敲了三下。",
+      "memory": "没回头",
+      "bond": {
+       "sync": 3,
+       "close": 2
+      },
+      "flags": []
+     }
+    ]
    },
    {
     "id": "s7_bench_note_alone",
@@ -154101,6 +159900,11 @@ var CONTENT: Content = {
    "vow_other": [
     "换一个，拉这个行不行？",
     "那个悬。拉这个吧。"
+   ],
+   "photo_yes": [
+    "来，我站这儿行吗？",
+    "等等，我理一下头发。",
+    "拍吧，我不动。"
    ]
   }
  },
@@ -154379,6 +160183,63 @@ var CONTENT: Content = {
   }
  },
  "secrets": [
+  {
+   "id": "quota_took",
+   "events": [
+    "dq_name"
+   ],
+   "options": [
+    "hide"
+   ],
+   "line": "进修的名额，{name}去的，没说自己顶了谁。那场考试，头一名是{ta}。",
+   "knew": "rx_quota_knew",
+   "told": "rx_quota_said"
+  },
+  {
+   "id": "quota_back",
+   "events": [
+    "dq_name"
+   ],
+   "options": [
+    "back"
+   ],
+   "line": "名单上本来是{name}。{name}找了领导，把头一名还给了{ta}。",
+   "knew": "rx_quota_heard"
+  },
+  {
+   "id": "paper_skip",
+   "events": [
+    "dq_paper"
+   ],
+   "options": [
+    "skip"
+   ],
+   "line": "借给{ta}的那份押题卷，{name}抽掉了一张，第八页。",
+   "knew": "rx_paper_knew",
+   "told": "rx_paper_said"
+  },
+  {
+   "id": "paper_no",
+   "events": [
+    "dq_paper"
+   ],
+   "options": [
+    "no"
+   ],
+   "line": "{ta}来借押题卷，{name}说还没做完。头一个礼拜就做完了。",
+   "knew": "rx_paper_knew"
+  },
+  {
+   "id": "ticket",
+   "events": [
+    "tk_ticket"
+   ],
+   "options": [
+    "quiet"
+   ],
+   "line": "{ta}家老人住院那年，{name}退了一张去外地的票。没跟{ta}说。",
+   "knew": "rx_tk_knew"
+  },
   {
    "id": "yard_paid",
    "events": [

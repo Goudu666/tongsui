@@ -46,6 +46,7 @@ var _busy_fault := false
 var _resumed := false
 var _still := false
 var _done := false
+var _knock_at := 0.0
 var _duo_at := 0.0
 var _tap_at := 0.0
 var _taps := 0
@@ -221,6 +222,8 @@ func _where_am_i(btns: Array) -> String:
 		return "card"
 	if m.after.on:
 		return "after"
+	if m.knocks.busy():
+		return "knock"
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
@@ -300,6 +303,8 @@ func _process(delta: float) -> void:
 	_hook()
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
+	if m.knocks.busy() and not _busy_fault:
+		_do_knock()
 	if m.sealed.mode != "" and not _busy_fault:
 		_do_sealed()
 	if m.duo.is_open() and not _busy_fault:
@@ -507,6 +512,22 @@ func _do_tandem() -> void:
 			m.tandem._on_grip(0 if bot == "qing" else 1)
 	else:
 		m.tandem._on_tap()
+
+
+## 定暗号：青先敲，梅照着敲回去；定下来就收。产房、最后一个傍晚关了灯：轮到自己就敲三下
+func _do_knock() -> void:
+	if m.knocks.stage == null:
+		if (m.knocks.ward == null or m.knocks.ward.step == "answer") and _now() - _knock_at > 0.3:
+			_knock_at = _now()
+			m.knocks.press()
+		return
+	var step := str(m.knocks.stage.step)
+	if step == "code":
+		_once("knock_done", m.knocks._leave_stage)
+	elif (step == "open" and bot == "qing") or (step == "learn" and m.knocks._queue.is_empty()):
+		if _now() - _knock_at > (0.28 if m.knocks._mine.size() == 1 else 0.6):
+			_knock_at = _now()
+			m.knocks._strike()
 
 
 ## 双人戏：点掉开场那张纸，轮到画就画两笔，轮到猜就挨个猜（真的走台子上的手指头）

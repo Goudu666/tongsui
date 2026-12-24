@@ -132,6 +132,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
+  view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
   view.sealed = sealedView(life, CONTENT);
@@ -315,6 +316,8 @@ function worldView(s: LifelineMatch) {
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动
     promise: promiseView(life, CONTENT),
+    // 敲三下（knock.ts）：该不该定暗号、谁起的头、定下来的节奏。有这一栏的服务器才认 KNOCK。只加了可选字段，PROTOCOL_VERSION 不动
+    knock: knockView(life),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
     still: !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）

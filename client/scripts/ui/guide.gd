@@ -34,6 +34,7 @@ const TIPS := {
 	"together": ["和 TA 在一块儿做同一件事就是搭伴：长得快一半，两个人也更近。", "act"],
 	"need": ["圆表红了：饿了回家吃饭，累了就早点睡，闷了出门走走。不管它，做什么都事倍功半。", "top"],
 	"night": ["晚上了。回家上床睡下，这一天就到头了。", "act"],
+	"knock": ["睡前敲三下，TA 那边听得见。以后隔着一座城，也听得见。", "partner"],
 	"day": ["这一天过去了。这辈子只过被记住的日子：小时候一年四天，上了中学一年两天，长大了一年一天，再往后三年一天，老了五年一天。", "top"],
 	"goal": ["最上面那条是下一道关口：还有几个日子、分数线在哪。平时做的事都在往上攒。", "goal"],
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
@@ -274,7 +275,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and (main.modal.visible or main.after.on or main.sealed.mode != "")
+		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy() or main.sealed.mode != "")
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -412,7 +413,7 @@ static func _route(map: Dictionary, from: Vector2, scene_id: String, shut: Dicti
 # ---------- 第一次 ----------
 
 func _first_times(world, w: Dictionary) -> void:
-	if not _first_life or main.fx.is_busy():
+	if not _first_life or main.fx.is_busy() or main.knocks.busy():
 		return
 	if main.modal.visible:  # 头一道关口那句话在关口卡里头（gate_note）
 		return
@@ -433,6 +434,8 @@ func _first_times(world, w: Dictionary) -> void:
 			want("slot")
 		if int(w.get("slot", 0)) == 4:
 			want("night")
+			if _done.has("night") and main.knocks.handle.visible and not main.knocks.code.is_empty():
+				want("knock")
 		var needs: Dictionary = (w.get("needs", {}) as Dictionary).get(main.my_role, {}) if w.get("needs") is Dictionary else {}
 		for k in ["hunger", "energy", "mood"]:  # 老存档里还带着冻住的 clean，表上已经没有它了
 			if float(needs.get(k, 100.0)) < 30.0:
@@ -548,7 +551,8 @@ func _place_tip() -> void:
 			var r: Rect2 = main.hud.story_rect
 			at = Vector2(clampf(r.position.x, 40.0, view.x - sz.x - 40.0), r.end.y + 26.0)
 		"partner":
-			at = Vector2(view.x - sz.x - 40.0 - main.hud.inset.y, 300.0)
+			# 「敲三下」那颗按钮也在 TA 的牌底下（duet/knock_ui.gd），纸条让到它下面
+			at = Vector2(view.x - sz.x - 40.0 - main.hud.inset.y, main.knocks.handle.get_rect().end.y + 20.0 if main.knocks.handle.visible else 300.0)
 		"goal":
 			var g: Rect2 = main.hud.strip_rect()
 			at = Vector2(clampf(g.get_center().x - sz.x / 2.0, 40.0, view.x - sz.x - 40.0), g.end.y + 80.0)

@@ -81,6 +81,7 @@ var OP = {
   TANDEM: 32, // c→s { grip: 0 | 1 | null } 攥住一头 / 松手，或 { tap: true, t } 点一下（t 是安装包估的房间时刻，秒）  s→c { role, grip } | { role, tap, round } | { miss, round } | { bump, grip } 马上转给两边（tandem.ts）
   EMOTE: 33, // c→s { kind }，s→c { role, kind, map, x, tick } 街上打招呼（room.ts 的 emoteSend）
   PROMISE: 34, // c→s { id } 伸手拉钩（promise.ts）：id 是伸哪一个，null 是把手收回去。拉上了走 LOG；摆着的钩和各伸了哪个在 WORLD 的 promise 里。旧服务器的 WORLD 没有这一栏，安装包就不发
+  KNOCK: 37, // c→s { i: 0|1|2, o } 敲一下（i 第几下，o 离头一下多少毫秒）或 { ready: true } 蹲下来等着定暗号；s→c { role, i, o } 那一下马上转给对门，{ role, done: true, what, gaps, … } 三下敲完了算什么（knock.ts 的 KnockOut）。没有抬协议：快照的 life.knock 有才发，旧安装包不认这个号，听不见而已
   SEALED: 38, // c→s { k, text } 写上封死 | { k, n, read: true } 拆对方那张 | { hold: 有纸摊在眼前没有 }；s→c { list, pen } 几张纸各到哪一步、谁正对着纸（sealed.ts）。没有抬协议：快照里带 life.sealed 的服务器才认，旧安装包收到不认识的消息号不理
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
@@ -89,7 +90,7 @@ var OP = {
   GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.ASIDE];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.KNOCK, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.ASIDE];
 
 interface LifelineRecord {
   id: string;

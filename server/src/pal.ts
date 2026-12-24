@@ -998,6 +998,10 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 这是「跟你」的那一份；不跟时 TA 按自己的性子选（影子的选法），本来就可能和你一样
     var follow = pe.kind === "milestone" ? Math.min(0.45, 0.25 + sync / 200) : Math.min(0.45, 0.15 + sync / 150);
     var mine: EventOption | null = null;
+    // 产房里隔着小床敲过的那个人，三岁头一回碰上：你钻到桌子底下敲，那头一定也敲（docs/KNOCK.md 第三节）
+    if (yourPick === "knock" && knockAgain(s, ev)) {
+      for (var ki = 0; ki < ok.length; ki++) if (ok[ki].id === "knock") mine = ok[ki];
+    }
     if (yourPick) {
       // 你选的那一项，正是 TA 某一项等着的（「你叫了我就跟去」）：多半跟着去
       var closeNow = (s.bond && s.bond.close) || 0;

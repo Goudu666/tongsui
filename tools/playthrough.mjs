@@ -356,7 +356,7 @@ function playLife(seed) {
   let luck = (seed * 48271) % 2147483647 || 1;
   const dice = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
   const mood = { qing: {}, mei: {} };
-  rep.prank = { can: { qing: [], mei: [] }, heard: 0, called: 0 };
+  rep.prank = { can: { qing: [], mei: [] }, heard: 0, called: [] };
   const pranks = (L) => {
     const out = [];
     if (!C.prank || !L || L.phase !== "life" || !L.world || rep.ticks % 5) return out;
@@ -379,7 +379,12 @@ function playLife(seed) {
   const prankHear = (m) => {
     if (m.op === OP.BACK && m.data.say !== undefined && m.to) { const P = Object.values(players).find((x) => m.to.includes(x.presence.sessionId)); if (P && P.role === m.data.who) { mood[P.role].feel = true; rep.prank.heard++; } }
     const L = R.life();
-    if (L && L.nick && (m.op === OP.EVENT || m.op === OP.LOG)) for (const e of m.op === OP.EVENT ? [m.data] : m.data.entries || []) for (const r of ["qing", "mei"]) for (const l of (e.drama && e.drama[r]) || []) if (["qing", "mei"].some((x) => G("nickName")(L, x) && l.t.includes(G("nickName")(L, x)))) rep.prank.called++;
+    // 重场戏里喊外号：一件事记一回（两块屏幕各听各的，只记一句），哪件事、几岁
+    if (L && L.nick && (m.op === OP.EVENT || m.op === OP.LOG)) for (const e of m.op === OP.EVENT ? [m.data] : m.data.entries || []) {
+      const l = ["qing", "mei"].flatMap((r) => (e.drama && e.drama[r]) || []).find((x) => ["qing", "mei"].some((r) => G("nickName")(L, r) && x.t.includes(G("nickName")(L, r))));
+      const id = l && (m.op === OP.EVENT ? L.world.event && L.world.event.eventId : e.events.qing || e.events.mei);
+      if (l && !rep.prank.called.some((x) => x.id === id && x.turn === L.turn)) rep.prank.called.push({ id, turn: L.turn, age: G("lifeAgeAt")(L.turn), t: l.t });
+    }
   };
   const step = (msgs = []) => {
     const L = R.state.record.life;

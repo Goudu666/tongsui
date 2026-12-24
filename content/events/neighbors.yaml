@@ -210,6 +210,7 @@
       text: 挣开了就跑
       tags: [adventure]
       effects: { self: { body: 1, mood: 5 } }
+    - { id: you, text: 说「先剃 TA」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     sit:
       text: 布单子一掀，两个一模一样的茶壶盖。你们指着对方笑，笑着笑着，都去摸自己的。
@@ -223,6 +224,7 @@
       text: 一个往东，一个往西。最后是在早点铺门口一块儿被逮住的，都剃了一半。
       memory: 剃了一半
       bond: { sync: 3, close: 3 }
+    you: { text: 两根手指头对着指。老师傅把推子一磕：「那就一人一下，轮着来。」, memory: 一人一下, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 天黑前，两个茶壶盖都剃成了。在胡同口碰上，都没笑，伸手去摸对方的后脑勺。
     bond: { close: 0 }
@@ -588,6 +590,7 @@
       text: 脸一红，盘子差点扣了
       tags: [gentle]
       effects: { self: { mood: 3 } }
+    - { id: never, text: 说「谁看得上 TA 啊」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -5 } } }
   resonance:
     retort:
       text: 两个人说的是同一句，连口气都一样。满院子笑得拍桌子。大娘真掏出个红包：「备好了。」
@@ -601,6 +604,7 @@
       text: 两张脸一块儿红，比新娘子的盖头还红。大娘看看这个，看看那个，光笑，不说话。
       memory: 比盖头还红
       bond: { sync: 3, close: 3 }
+    never: { text: 一个字不差，一块儿说的。大娘乐了：「我当年也是这么说的。」, memory: 当年也这么说, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 大娘接过盘子，没再往下问。下一盘菜出锅，两只手一齐去接，碰了一下，又都缩了回去。
     bond: { close: -2 }
@@ -708,6 +712,7 @@
       text: 「早着呢。」合上相册
       tags: [patient]
       effects: { self: { mood: 3 } }
+    - { id: same, text: 说「哪张都一样老」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     silly:
       text: 挑出来的是同一张：楼顶照的，两个脑袋，都缺着门牙。「人家要单人的。」「那就铰开。」没舍得铰。
@@ -721,6 +726,7 @@
       text: 相册合上了，你们说了一下午别的。谁心里都有数：那张早挑好了，只是不告诉你。
       memory: 合上的相册
       bond: { sync: 3, close: 2 }
+    same: { text: 都这么说。翻到三岁那张，都不说话了。, memory: 三岁那张, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 天快黑了。相册搁在两个人中间，有张相片抽出来一半。谁也没起身开灯。
     bond: { close: 0 }

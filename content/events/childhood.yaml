@@ -527,7 +527,7 @@
     - id: blame
       text: 「是不是你喂多了」
       tags: [competitive]
-      effects: { self: { mood: -5 }, other: { mood: -10 } }
+      effects: { bond: { close: -4 }, self: { mood: -5 }, other: { mood: -10 } }
   resonance:
     bury:
       text: 你们拿冰棍棍给它立了块碑，写着「金鱼之墓」。「墓」字少写了一笔，谁也没发现。
@@ -540,7 +540,7 @@
     blame:
       text: 两个人同时说「都怪你」，然后同时哭了。哭完了，蹲在一块儿把罐头瓶刷得锃亮。
       memory: 都怪你
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 9 }
   dissonance:
     text: 罐头瓶空了，还搁在老槐树底下。一边蹲着一个人，谁也没先起来。
     bond: { close: -1 }

@@ -540,7 +540,7 @@ func _build() -> void:
 		vnote = "这台设备跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
 	elif Stage3D.phone() and Stage3D.mode != "off":
 		var told: String = Stage3D.Heat.words()
-		vnote = ("一直画满帧，手机会热一些" if Stage3D.smooth else "没人动的时候少画几帧，手机凉快") + ("。" + told if told != "" else "")
+		vnote = told if told != "" else ("一直画满帧，手机会热一些" if Stage3D.smooth else "没人动的时候少画几帧，手机凉快")
 	var nrow := HBoxContainer.new()
 	nrow.add_theme_constant_override("separation", P.SP_S)
 	_body.add_child(nrow)

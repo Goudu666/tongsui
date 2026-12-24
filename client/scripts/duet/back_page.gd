@@ -10,6 +10,7 @@ const PAGE := Ink.PAGE
 const STEP := 9.0          ## 走开这么远才记一个点
 const THUMB := Vector2(196, 126)
 const IN := 0.2
+const PAST := "past"        ## 样子里头一张要是上辈子画的那张，叫这个
 
 signal stick
 signal closed
@@ -45,7 +46,7 @@ func _init(p_me: String, p_them: String, p_put: String, p_points: int, p_draws: 
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for d: Dictionary in draws:
-		var b := Thumb.new(d.ink, me)
+		var b := Thumb.new(d.ink, me, str(d.get("text", "")) if str(d.get("id", "")) == PAST else "")
 		b.pressed.connect(_take.bind(d))
 		add_child(b)
 		_thumbs.append(b)
@@ -202,7 +203,10 @@ class Thumb extends Button:
 	const Ink := preload("res://scripts/ui/ink_line.gd")
 	var _lines: Array = []
 
-	func _init(raw: Array, by: String) -> void:
+	var _note := ""
+
+	func _init(raw: Array, by: String, note := "") -> void:
+		_note = note
 		flat = true
 		focus_mode = Control.FOCUS_NONE
 		_lines = raw.map(func(s: Variant) -> Dictionary: return {"r": by, "pts": Ink.decode(str(s).substr(1))})
@@ -213,3 +217,6 @@ class Thumb extends Button:
 		var r := Rect2(Vector2(4, 4) if button_pressed else Vector2.ZERO, size)
 		Kit.draw_sheet(self, r, Color(0, 0, 0, 0) if button_pressed else P.SHADE, 5.0, Color.WHITE if is_hovered() else P.PAPER)
 		Ink.draw_ink(self, _lines, r.grow(-4), 18.0)
+		if _note != "":
+			draw_rect(Rect2(r.position + Vector2(3, r.size.y - 37.0), Vector2(r.size.x - 6.0, 34.0)), P.OVERLAP)
+			draw_string(P.font(), r.position + Vector2(0, r.size.y - 11.0), _note, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, P.FS_CAPTION, P.PAPER_HI)

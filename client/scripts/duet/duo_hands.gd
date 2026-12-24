@@ -38,6 +38,7 @@ var _beat := 0.0
 var _shy := ""
 var _shy_t := -9.0
 var _touch_t := -9.0
+var _blown_t := -9.0           ## 上一世牵过的：走到底下谁也没缩，那盏灯自己灭了
 var _hold_t := -9.0
 var _door_t := -9.0
 var _sq := {"qing": -9.0, "mei": -9.0}
@@ -95,7 +96,15 @@ func _msg(d: Dictionary) -> void:
 		next_in = float(d.next)
 	if d.has("lit"):
 		lit = int(d.lit) == 1
-		cue.emit("tap", -8.0, 1.4 if lit else 0.8)
+		if d.has("blown"):
+			touched = true
+			_blown_t = _t
+			cue.emit("miss", -1.0, 0.7)
+			buzz.emit(60)
+			if back != null:
+				(back as Walk).pop()
+		else:
+			cue.emit("tap", -8.0, 1.4 if lit else 0.8)
 		if back != null and not lit:
 			(back as Walk).mood("walk")
 	elif d.has("shy"):
@@ -236,6 +245,7 @@ func _push() -> void:
 	w.reach.me = at[my_role]
 	w.reach.ta = at[other()]
 	w.lit = lit
+	w.dying = again and phase == "walk"
 
 
 ## 拍一张：结算卡上贴着
@@ -318,8 +328,10 @@ func _draw_road() -> void:
 	var lamp := cx + (next_in * px if not lit else -(2.6 - next_in) * 18.0)
 	if lamp < cx + w:
 		var on := 1.0 if lit else 0.55
+		if again:   # 要坏的灯：一闪一闪的
+			on *= Walk.flicker(_t)
 		if lit:
-			draw_circle(Vector2(lamp, y - 40.0), 74.0 + 5.0 * sin(_t * 9.0), Color(WARM, 0.25), true, -1.0, true)
+			draw_circle(Vector2(lamp, y - 40.0), 74.0 + 5.0 * sin(_t * 9.0), Color(WARM, 0.25 * on), true, -1.0, true)
 		draw_line(Vector2(lamp, y), Vector2(lamp, y - 52.0), P.PAPER_HI, 6.0)
 		draw_circle(Vector2(lamp, y - 58.0), 17.0, Color(WARM, on), true, -1.0, true)
 	for r in ["qing", "mei"]:
@@ -330,7 +342,7 @@ func _draw_road() -> void:
 
 ## 自己那只手上一个圈：没按着的时候一呼一吸，告诉你从这儿按
 func _draw_finger() -> void:
-	if back == null or _grip or auto[my_role] or lit:
+	if back == null or _grip or auto[my_role] or lit and not again:
 		return
 	var hand: Vector2 = back.on_screen(((back as Walk)._me.hand_to if (back as Walk)._me.hand_to != null else (back as Walk).meet()) as Vector3)
 	var k := fmod(_t * 0.8, 1.0)
@@ -373,12 +385,16 @@ func _draw_words() -> void:
 		_banner("灯一照，%s的手缩回去了" % ("你" if _shy == my_role else who(_shy)), P.OVERLAP, y)
 	elif _t - _touch_t < 1.6:
 		_banner("手背蹭了一下", P.MEI, y)
+	elif _t - _blown_t < 1.6 and not lit:
+		_banner("灯灭了", P.MEI, y)
+	elif lit and again:
+		_banner("灯要灭了，都别缩手", P.MEI, y)
 	elif lit:
 		_banner("走到亮处了，手收着", P.OVERLAP, y)
 	elif touched and float(at.qing) + float(at.mei) >= MEET:
 		_banner("挨着了，别动", P.MEI, y)
 	elif float(at[my_role]) > SAFE and next_in < 1.4:
-		_banner("前头那盏是亮的", P.OVERLAP, y)
+		_banner("前头那盏一闪一闪的" if again else "前头那盏是亮的", P.OVERLAP, y)
 	elif not _grip:
 		_banner("按住，往%s那边挪" % who(other()), P.INK, y)
 
@@ -395,7 +411,7 @@ func _draw_flat() -> void:
 		draw_line(Vector2(x, ground), Vector2(x, ground - 420.0), NIGHT.lightened(0.22), 12.0)
 	var mid := size.x / 2.0
 	if lit or phase == "hold":
-		draw_circle(Vector2(mid, ground - 180.0), 460.0, Color(WARM, 0.16), true, -1.0, true)
+		draw_circle(Vector2(mid, ground - 180.0), 460.0, Color(WARM, 0.16 * (Walk.flicker(_t) if again and phase == "walk" else 1.0)), true, -1.0, true)
 	var bob := sin(_t * 5.0) * 6.0
 	var meet := Vector2(mid, ground - 40.0 + bob)
 	for r in ["qing", "mei"]:

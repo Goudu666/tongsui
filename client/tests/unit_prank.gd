@@ -224,7 +224,8 @@ func _nicks() -> void:
 	main.fx._busy_card = false
 	ui.on_msg({"view": nick_view({"ask": "new", "past": "慢半拍"})})
 	ui._process(9.0)
-	check(main.modal.visible and "给阿蘅起个外号" in texts(main.modal_body) and "上辈子，你叫 TA「慢半拍」。" in texts(main.modal_body), "六岁：起一个。" + texts(main.modal_body))
+	check(main.modal.visible and "给阿蘅起个外号" in texts(main.modal_body) , "六岁：起一个。" + texts(main.modal_body))
+	check(main.modal_body.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "上辈子叫 TA「慢半拍」，还这么叫"), "上辈子叫什么，一点就叫")
 	check(main.modal_body.find_child("Nicks", true, false).get_child_count() == 6, "六个现成的")
 	check(not press(main.modal_body, "就叫这个"), "空着不让按")
 	press(main.modal_body, "糖罐儿")

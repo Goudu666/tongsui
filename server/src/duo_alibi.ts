@@ -8,6 +8,8 @@
 //   对口供          各翻各的那张。对上了盖印，没对上大人念出来
 // 没有要赢的：一句没对上的那种写得最好笑，亲近也给得最多。
 //
+// 上一世问过的（d.again）：先抽没问过的题；谁也没听见的那第三道，门缝里塞着一张旧纸条，先蹲下的那个捡着了，得说给 TA 听。
+//
 // 存的是「说了哪一张」，不是字：青说「我踢的」和梅说「小满踢的」是同一张（纸片的 of），两块屏幕上先后一样，咳几声两边数得到一块儿。
 // 两边答的只在自己翻开以后才发给对方（alibiFull、{ row }），不从别处漏。
 //
@@ -105,6 +107,17 @@ function alibiDraw<T>(s: LifeState, from: T[]): T {
   return from.splice(Math.floor(lifeRand(s) * from.length), 1)[0];
 }
 
+/** 抽 n 道：上几世没问过的先来；都问过了，挑隔得最久的 */
+function alibiFresh<T extends { id: string }>(s: LifeState, asked: { [ask: string]: number }, list: T[], n: number): T[] {
+  var pool = list.slice(), out: T[] = [], late = function (a: T) { return asked[a.id] ? 1 / asked[a.id] : 0; };
+  while (out.length < n && pool.length) {
+    var best = Math.min.apply(null, pool.map(late)), x = alibiDraw(s, pool.filter(function (a) { return late(a) === best; }));
+    out.push(x);
+    pool = pool.filter(function (a) { return a !== x; });
+  }
+  return out;
+}
+
 /** 三个里头有一个是真的，别的凑数；按 order 里的先后摆，不露哪个是真的 */
 function alibiAmong(s: LifeState, truth: string, order: string[]): string[] {
   var rest = order.filter(function (x) { return x !== truth; });
@@ -113,7 +126,7 @@ function alibiAmong(s: LifeState, truth: string, order: string[]): string[] {
 }
 
 /** 老了那场的题：这一世真过过的才问 */
-function alibiRecall(s: LifeState, c: Content, k: AlibiCase): AlibiAsk[] {
+function alibiRecall(s: LifeState, c: Content, k: AlibiCase, asked: { [ask: string]: number }): AlibiAsk[] {
   var asks: AlibiAsk[] = [], last: AlibiAsk | null = null;
   var first: LogEntry | null = null as LogEntry | null, played: { [scene: string]: boolean } = {}, kicked: { [id: string]: LogEntry } = {};
   for (var i = 0; i < s.log.length; i++) {
@@ -143,8 +156,8 @@ function alibiRecall(s: LifeState, c: Content, k: AlibiCase): AlibiAsk[] {
       }
     }
   }
-  var out: AlibiAsk[] = [];
-  while (out.length < ALIBI_ASKS - (last ? 1 : 0) && asks.length) out.push(alibiDraw(s, asks));
+  if (last && asked.kick === 1) last = null; // 上一世刚问过这一道
+  var out = alibiFresh(s, asked, asks, ALIBI_ASKS - (last ? 1 : 0));
   if (last) out.push(last);
   // 长卷里翻不出三件的（老存档）：拿头一场题库里不说谁的那几道凑
   var spare = c.duo!.alibi.cases![Object.keys(c.duo!.alibi.cases!)[0]].asks.filter(function (x) { return !x.mine; });
@@ -152,12 +165,11 @@ function alibiRecall(s: LifeState, c: Content, k: AlibiCase): AlibiAsk[] {
   return out;
 }
 
-/** 这一场问哪三道：非问不可的那道，别的抽。摆在第几道不一定 */
-function alibiPick(s: LifeState, c: Content, k: AlibiCase): AlibiAsk[] {
-  if (k.recall.length) return alibiRecall(s, c, k);
-  var must = k.asks.filter(function (a) { return a.must; }), rest = k.asks.filter(function (a) { return !a.must; });
-  var out = must.slice();
-  while (out.length < ALIBI_ASKS) out.push(alibiDraw(s, rest));
+/** 这一场问哪三道：非问不可的那道，别的抽；上一世问过的都让开。摆在第几道不一定 */
+function alibiPick(s: LifeState, c: Content, k: AlibiCase, asked: { [ask: string]: number }): AlibiAsk[] {
+  if (k.recall.length) return alibiRecall(s, c, k, asked);
+  var must = k.asks.filter(function (a) { return a.must && !asked[a.id]; }), rest = k.asks.filter(function (a) { return must.indexOf(a) < 0; });
+  var out = must.concat(alibiFresh(s, asked, rest, ALIBI_ASKS - must.length));
   var mixed: AlibiAsk[] = [];
   while (out.length) mixed.push(alibiDraw(s, out));
   return mixed;
@@ -167,7 +179,7 @@ var DUO_ALIBI: DuoScene = {
   open: function (s, c, d) {
     var none = function (): AlibiCough { return { n: 0, at: -9, q: -1, used: 0, all: 0 }; };
     d.alibi = {
-      phase: "huddle", since: 0, asks: alibiPick(s, c, alibiCase(c, d)), n: 0,
+      phase: "huddle", since: 0, asks: alibiPick(s, c, alibiCase(c, d), againAsked(s, d.event!)), n: 0,
       heard: { qing: d.lead === "qing" ? 0 : 1, mei: d.lead === "mei" ? 0 : 1 }, told: {}, go: {},
       ans: { qing: [], mei: [] }, ansAt: { qing: 0, mei: 0 }, cough: { qing: none(), mei: none() }, flip: { qing: 0, mei: 0 }, hits: 0, plan: {},
     };
@@ -211,6 +223,7 @@ var DUO_ALIBI: DuoScene = {
     if (w.phase === "huddle") {
       f.hear = k.hear;
       f.heard = w.asks[w.heard[role]].q;
+      if (d.again && role === d.lead) f.found = w.asks[2].q; // 旧纸条上写着的
       // 对面是替着动的，没法开口跟它说：自己听见的那道，就说哪张，点给它看；它也说一声它听见的
       if (d.auto[o]) { f.plan = slips(w.heard[role]); f.told = w.told[role] === undefined ? -1 : w.told[role]; f.says = alibiPalSays(s, w, o); }
     }

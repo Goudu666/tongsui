@@ -8,7 +8,7 @@ const Well := preload("res://scripts/duet/stairs_well.gd")
 
 const SWIPE := 100.0           ## 往下（往上）划这么远算一下
 const TAP := 0.28              ## 这么快就抬起来、没怎么动，算点一下
-const SEALS := {"one": "一口气", "rest": "到楼下了", "fast": "走慢点", "wall": "搭上了"}
+const SEALS := {"swap": "换过来走的", "one": "一口气", "rest": "到楼下了", "fast": "走慢点", "wall": "搭上了"}
 
 var phase := "down"
 var arm := "qing"
@@ -20,6 +20,8 @@ var all := 18
 var rests: Array = []
 var light := 1.0               ## 灯还亮几成
 var ache := 0.12               ## 靠着的：膝盖真有多疼；扶着的：皱眉头的几档
+
+var swapped := false           ## 上一世下过的：最后一层换过来扶了
 
 var _from := Vector2.ZERO
 var _press_t := -9.0
@@ -35,6 +37,7 @@ var _sore_t := -9.0
 var _step_t := -9.0
 var _stepped := 0              ## 我下了几级：头几级才教
 var _asked := false
+var _swap_t := -9.0
 
 
 func _make_set() -> DuoSet:
@@ -76,6 +79,8 @@ func _full(f: Dictionary) -> void:
 	var was := phase
 	phase = str(f.get("phase", "down"))
 	arm = str(f.get("arm", lead))
+	var turned: bool = bool(f.get("swapped", false)) and not swapped
+	swapped = bool(f.get("swapped", false))
 	flight = int(f.get("flight", flight))
 	all = int(f.get("all", all))
 	sit = bool(f.get("sit", false))
@@ -91,6 +96,12 @@ func _full(f: Dictionary) -> void:
 		_phase_t = 0.0
 		_say.clear()
 		cue.emit("page", -5.0, 1.1)
+	if turned and got and int(n.qing) == flight * 2:
+		_say = ["来，换我扶你", _t, arm]
+		_swap_t = _t
+		_stepped = 0
+		cue.emit("pass", 0.0, 1.1)
+		buzz.emit(120)
 	if back != null:
 		_feed()
 
@@ -159,6 +170,9 @@ func _msg(d: Dictionary) -> void:
 func _press(p: Vector2) -> void:
 	if phase != "down":
 		return
+	if _can_swap() and _swap_rect().grow(14.0).has_point(p):
+		said.emit({"swap": 1})
+		return
 	_from = p
 	_press_t = _t
 	_moved = false
@@ -205,6 +219,20 @@ func _can_rest() -> bool:
 	return landing() and not sit and (rests.is_empty() or int((rests[-1] as Dictionary).get("at", 0)) != int(n.qing))
 
 
+## 上一世下过的，第二个缓台上：能换过来了（还没换过）
+func _may_swap() -> bool:
+	return again and not swapped and landing() and int(n.qing) == flight * 2
+
+
+## 靠着的那个坐着的时候，摆「换我扶你」
+func _can_swap() -> bool:
+	return sit and not mine() and _may_swap() and phase == "down" and ending == ""
+
+
+func _swap_rect() -> Rect2:
+	return Rect2(Vector2(size.x - Kit.safe_sides(self).y - 480.0, size.y * 0.60), Vector2(400, 150))
+
+
 func _scene_tick(delta: float) -> void:
 	_phase_t += delta
 	if phase == "down" and both_ready():
@@ -233,8 +261,19 @@ func _scene_draw() -> void:
 	_draw_clap()
 	if sit:
 		_draw_memory()
+	if _can_swap():
+		_draw_swap()
 	_draw_say()
 	_draw_words()
+
+
+func _draw_swap() -> void:
+	var r := _swap_rect()
+	r.position.y -= 6.0 * absf(sin(_t * 3.0))
+	Paper.sheet(get_canvas_item(), r, P.role_color(my_role), P.PAPER_HI, Color(P.INK, 0.5), Vector2(6, 9), 4.0)
+	var f := P.display()
+	var w := f.get_string_size("换我扶你", HORIZONTAL_ALIGNMENT_LEFT, -1, 62).x
+	draw_string(f, r.get_center() + Vector2(-w / 2.0, 22.0), "换我扶你", HORIZONTAL_ALIGNMENT_LEFT, -1, 62, P.PAPER_HI)
 
 
 ## 左边一道小楼梯：三跑，两个人各走到第几级
@@ -350,13 +389,17 @@ func _line(s: String, y: float, k: float, fs: int) -> void:
 func words() -> Array:
 	var ta := who(other())
 	var dark := light <= 0.0
+	if _t - _swap_t < 2.6:
+		return ["最后六级，换%s扶%s" % (["你", ta] if mine() else [ta, "你"]), P.OVERLAP, 0]
+	if sit and _may_swap() and not mine():
+		return ["歇好了就站起来，换你扶%s" % ta, P.OVERLAP, 0]
 	if sit:
 		if mine():
 			return ["点一下，给%s捶捶腿" % ta, P.OVERLAP, 0]
 		return ["缓过来了就往下划，起身" if ache < 0.2 else "坐着，膝盖慢慢就不疼了", P.OVERLAP if ache < 0.2 else P.INK, 1 if ache < 0.2 else 0]
 	if dark:
 		return ["灯灭了，等%s拍一下手" % ta, P.INK, 0] if mine() else ["灯灭了。点一下，拍拍手", P.MEI, 0]
-	if _can_rest() and (ache > 0.45 if not mine() else ache >= 0.5):
+	if _can_rest() and (_may_swap() or (ache > 0.45 if not mine() else ache >= 0.5)):
 		return ["往上划，让%s坐会儿" % ta if mine() else "往上划，坐下歇会儿", P.OVERLAP, -1]
 	if not on[my_role]:
 		return ["按住，把胳膊伸给%s" % ta if mine() else "按住，搭着%s的胳膊" % ta, P.role_color(my_role), 0]
@@ -416,6 +459,8 @@ static func result(box: Container, keep: Dictionary, p_names: Dictionary) -> voi
 			c.draw_circle(at + Vector2(37, -14), 10.0, P.role_color(r_arm), true, -1.0, true)
 			Kit.text(c, at + Vector2(58, -7), "%d 岁 · %s" % [int(m.get("age", 0)), title] if title != "" else "坐了会儿", P.FS_LABEL, P.INK)
 		var bits: Array = ["%s扶着%s" % [p_names.get(r_arm, ""), p_names.get(r_b, "")]]
+		if bool(keep.get("swap", false)):
+			bits.append("最后六级换过来")
 		if int(keep.get("rubs", 0)) > 0:
 			bits.append("捶了 %d 下腿" % int(keep.rubs))
 		if int(keep.get("claps", 0)) > 0:

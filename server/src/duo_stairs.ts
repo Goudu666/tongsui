@@ -7,6 +7,8 @@
 // 楼道的灯一会儿就灭：靠着的空着一只手，拍一下就亮。灯灭着往下迈，看不见台阶。
 // 到了缓台，谁往上划一下都能歇：靠着的坐下，说起从前的一件事（真是这一世里记住的）；扶着的点一下，是给 TA 捶捶腿。
 //
+// 上一世下过的（d.again）：第二个缓台上坐着的时候，靠着的那个能说「换我扶你」。最后六级换过来走。
+//
 // 没有要赢的，也不倒计时。一趟没歇、歇了几回、走快了又回去接、扶着墙自己下的，各有一句话。
 
 /** 三跑楼梯，一跑几级 */
@@ -24,6 +26,9 @@ var STAIRS_LIGHT = 9;
 var STAIRS_PACE = 0.55;
 /** 出了楼门，在太阳底下站多久 */
 var STAIRS_OUT = 5;
+/** 腿脚差多少以内，上一世谁扶的，这一世换另一个；换过来以后，新靠着的那个膝盖有几分疼 */
+var STAIRS_CLOSE = 8;
+var STAIRS_SWAP_KNEE = 0.3;
 /** 走快了几回、扶着墙几级，才算那么一种走法 */
 var STAIRS_MANY_JERK = 3;
 var STAIRS_MANY_WALL = 5;
@@ -32,6 +37,8 @@ interface StairsRest { at: number; title: string; age: number }
 interface StairsState {
   phase: "down" | "out";
   since: number;
+  /** 最后一层换过来扶了（第二世才有） */
+  swapped?: boolean;
   /** 扶着的那个是谁：腿脚好的 */
   arm: Role;
   /** 各自下了几级；上一级是什么时候下的 */
@@ -56,9 +63,9 @@ interface DuoState { stairs?: StairsState }
 
 var DUO_STAIRS: DuoScene = {
   open: function (s, c, d) {
-    // 谁扶谁不掷骰子：看腿脚。一样的，照这一天轮到谁拿头一样家什
+    // 谁扶谁不掷骰子：看腿脚。一样的，照这一天轮到谁拿头一样家什；上一世下过的，差不离就换个人扶
     var q = s.persons!.qing.stats.body, m = s.persons!.mei.stats.body;
-    if (Math.abs(q - m) >= 1) d.lead = q > m ? "qing" : "mei";
+    if (Math.abs(q - m) >= (d.again ? STAIRS_CLOSE : 1)) d.lead = q > m ? "qing" : "mei";
     d.stairs = {
       phase: "down", since: 0, arm: d.lead, n: { qing: 0, mei: 0 }, at: { qing: -9, mei: -9 }, on: { qing: false, mei: false },
       knee: 0.12, light: STAIRS_LIGHT, sit: false, rests: [], jerks: 0, walls: 0, claps: 0, rubs: 0, auto: 1.5, tick: 0,
@@ -75,13 +82,14 @@ var DUO_STAIRS: DuoScene = {
     if (body.step) stairsStep(s, d, w, role, out);
     if (body.tap) stairsTap(d, w, role, out);
     if (body.rest) stairsRest(s, d, w, role, out);
+    if (body.swap) stairsSwap(s, c, d, w, role, out);
   },
 
   step: function (s, c, d, dt, out) {
     var w = d.stairs!;
     if (w.phase === "out") return d.clock - w.since < STAIRS_OUT ? null : stairsHow(w);
     w.knee = Math.max(0, w.knee - (w.sit ? STAIRS_SIT : STAIRS_EASE) * dt);
-    for (var i = 0; i < ROLES.length; i++) if (d.auto[ROLES[i]]) stairsAuto(s, d, w, ROLES[i], out);
+    for (var i = 0; i < ROLES.length; i++) if (d.auto[ROLES[i]]) stairsAuto(s, c, d, w, ROLES[i], out);
     if (w.tick++ % 3 === 0) for (var j = 0; j < ROLES.length; j++) duoTell(d, ROLES[j], { s: stairsNums(d, w, ROLES[j]) }, out);
     if (w.n.qing < STAIRS_ALL || w.n.mei < STAIRS_ALL || d.clock - Math.max(w.at.qing, w.at.mei) < 1.2) return null;
     w.phase = "out";
@@ -92,7 +100,7 @@ var DUO_STAIRS: DuoScene = {
 
   full: function (s, c, d, role) {
     var w = d.stairs!;
-    return { phase: w.phase, arm: w.arm, n: w.n, on: w.on, sit: w.sit, flight: STAIRS_FLIGHT, all: STAIRS_ALL, rests: w.rests, s: stairsNums(d, w, role) };
+    return { phase: w.phase, arm: w.arm, n: w.n, on: w.on, sit: w.sit, flight: STAIRS_FLIGHT, all: STAIRS_ALL, rests: w.rests, again: !!d.again, swapped: !!w.swapped, s: stairsNums(d, w, role) };
   },
 
   /** 扶着的先下，靠着的后下；坐着歇的时候等靠着的起身 */
@@ -108,6 +116,7 @@ var DUO_STAIRS: DuoScene = {
     w.phase = "out";
     w.n = { qing: STAIRS_ALL, mei: STAIRS_ALL };
     w.sit = false;
+    if (d.again && x < 0.5) { stairsRemember(s, w, STAIRS_FLIGHT * 2); w.swapped = true; return stairsHow(w); }
     if (x < 0.55) { stairsRemember(s, w, STAIRS_FLIGHT); if (x < 0.3) stairsRemember(s, w, STAIRS_FLIGHT * 2); }
     else if (x < 0.75) w.jerks = STAIRS_MANY_JERK;
     else if (x < 0.9) w.walls = STAIRS_MANY_WALL;
@@ -117,7 +126,7 @@ var DUO_STAIRS: DuoScene = {
   keep: function (s, c, d) {
     var w = d.stairs!, last = w.rests[w.rests.length - 1];
     return {
-      keep: { arm: w.arm, all: STAIRS_ALL, flight: STAIRS_FLIGHT, rests: w.rests, jerks: w.jerks, walls: w.walls, claps: w.claps, rubs: w.rubs },
+      keep: { arm: d.lead, swap: !!w.swapped, all: STAIRS_ALL, flight: STAIRS_FLIGHT, rests: w.rests, jerks: w.jerks, walls: w.walls, claps: w.claps, rubs: w.rubs },
       words: { n: STAIRS_COUNT[Math.min(w.rests.length, 2)], m: last ? last.title : "" },
     };
   },
@@ -125,8 +134,9 @@ var DUO_STAIRS: DuoScene = {
 
 var STAIRS_COUNT = ["零", "一", "两"];
 
-/** 怎么下来的。扶着墙的、走快了的要攒够了才算；别的看歇没歇 */
+/** 怎么下来的。最后一层换过来扶的先算；扶着墙的、走快了的要攒够了才算；别的看歇没歇 */
 function stairsHow(w: StairsState): string {
+  if (w.swapped) return "swap";
   if (w.walls >= STAIRS_MANY_WALL) return "wall";
   if (w.jerks >= STAIRS_MANY_JERK) return "fast";
   return w.rests.length ? "rest" : "one";
@@ -201,6 +211,24 @@ function stairsRest(s: LifeState, d: DuoState, w: StairsState, r: Role, out: Duo
   duoTell(d, null, { rest: w.rests[w.rests.length - 1], by: r }, out);
 }
 
+/** 第二世，第二个缓台上，还没换过 */
+function stairsMaySwap(d: DuoState, w: StairsState): boolean {
+  return !!d.again && !w.swapped && w.n.qing === STAIRS_FLIGHT * 2 && w.n.mei === w.n.qing;
+}
+
+/** 坐着的时候，靠着的说「换我扶你」：从这儿起换过来 */
+function stairsSwap(s: LifeState, c: Content, d: DuoState, w: StairsState, r: Role, out: DuoMsg[]) {
+  if (!w.sit || r === w.arm || !stairsMaySwap(d, w)) return;
+  w.swapped = true;
+  w.arm = r;
+  w.sit = false;
+  w.knee = STAIRS_SWAP_KNEE;
+  w.on = { qing: false, mei: false };
+  w.at = { qing: d.clock, mei: d.clock };
+  w.light = d.clock + STAIRS_LIGHT;
+  duoTellFull(s, c, d, out);
+}
+
 /** 坐下来说起的那件事：这一世里记住的，挑记得牢的、早的，不重样。没有记住的就不说 */
 function stairsRemember(s: LifeState, w: StairsState, n: number) {
   var told = w.rests.map(function (x) { return x.title; });
@@ -212,7 +240,7 @@ function stairsRemember(s: LifeState, w: StairsState, n: number) {
 }
 
 /** 替着动的那个 */
-function stairsAuto(s: LifeState, d: DuoState, w: StairsState, r: Role, out: DuoMsg[]) {
+function stairsAuto(s: LifeState, c: Content, d: DuoState, w: StairsState, r: Role, out: DuoMsg[]) {
   var a = w.arm, b = lifeOther(a);
   if (!w.on[r]) { w.on[r] = true; duoTell(d, lifeOther(r), { r: r, on: true }, out); }
   if (d.clock < w.auto) return;
@@ -221,7 +249,7 @@ function stairsAuto(s: LifeState, d: DuoState, w: StairsState, r: Role, out: Duo
     if (w.sit) { if (d.clock - w.at[b] > 1 && w.knee > 0.1) stairsTap(d, w, a, out); wait(0.9); return; }
     // 灯灭着不往下迈；TA 皱眉头了，到缓台就让 TA 坐下
     if (w.n[a] === w.n[b] && d.clock - w.at[b] > 0.8) {
-      var tired = w.knee > 0.5 && stairsLanding(w.n[a]) && !stairsRested(w);
+      var tired = (w.knee > 0.5 || stairsMaySwap(d, w)) && stairsLanding(w.n[a]) && !stairsRested(w);
       if (tired) stairsRest(s, d, w, a, out);
       else if (d.clock <= w.light) stairsStep(s, d, w, a, out);
       wait(0.7);
@@ -229,9 +257,10 @@ function stairsAuto(s: LifeState, d: DuoState, w: StairsState, r: Role, out: Duo
     return;
   }
   if (d.clock > w.light - 1) { stairsTap(d, w, b, out); wait(0.5); return; }
+  if (w.sit && stairsMaySwap(d, w)) { if (w.knee < 0.3) { stairsSwap(s, c, d, w, b, out); wait(1.2); } return; } // 歇好了，换我扶你
   if (w.sit) { if (w.knee < 0.08) { stairsStep(s, d, w, b, out); wait(0.8); } return; }
   if (w.n[a] > w.n[b]) { if (d.clock - w.at[a] > 0.8) { stairsStep(s, d, w, b, out); wait(0.7); } return; }
-  if (w.knee > 0.55 && stairsLanding(w.n[b]) && !stairsRested(w)) { stairsRest(s, d, w, b, out); wait(3); }
+  if ((w.knee > 0.55 || stairsMaySwap(d, w)) && stairsLanding(w.n[b]) && !stairsRested(w)) { stairsRest(s, d, w, b, out); wait(3); }
 }
 
 function stairsRested(w: StairsState): boolean {

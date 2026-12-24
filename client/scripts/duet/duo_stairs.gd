@@ -386,7 +386,7 @@ func _draw_words() -> void:
 ## 结算卡上头：三层楼梯，在哪一层歇的、说起了哪一件
 static func result(box: Container, keep: Dictionary, p_names: Dictionary) -> void:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(980, 270)
+	c.custom_minimum_size = Vector2(980, 136)   # 压得矮：上头还有选的和正文，「嗯」得留在一屏里
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func() -> void:
@@ -397,12 +397,12 @@ static func result(box: Container, keep: Dictionary, p_names: Dictionary) -> voi
 		var fl := int(keep.get("flight", 6))
 		var pts := PackedVector2Array()
 		var x := 60.0
-		var y := 46.0
+		var y := 30.0
 		var lands := {}
 		pts.append(Vector2(10, y))
 		pts.append(Vector2(x, y))
 		for i in steps:
-			y += 11.0
+			y += 4.8
 			pts.append(Vector2(x, y))
 			x += 20.0 if (i + 1) % fl != 0 else 190.0
 			pts.append(Vector2(x, y))
@@ -412,20 +412,16 @@ static func result(box: Container, keep: Dictionary, p_names: Dictionary) -> voi
 		for m: Dictionary in keep.get("rests", []):
 			var at: Vector2 = lands.get(int(m.get("at", 0)), Vector2.ZERO)
 			var title := str(m.get("title", ""))
-			c.draw_circle(at + Vector2(14, -14), 11.0, P.role_color(r_b), true, -1.0, true)
-			c.draw_circle(at + Vector2(38, -14), 11.0, P.role_color(r_arm), true, -1.0, true)
-			if title != "":
-				Kit.text(c, at + Vector2(62, -10), title, P.FS_LABEL, P.INK)
-				Kit.text(c, at + Vector2(62, -46), "%d 岁那年" % int(m.get("age", 0)), P.FS_CAPTION, P.INK_SOFT)
-			else:
-				Kit.text(c, at + Vector2(62, -10), "坐了会儿", P.FS_LABEL, P.INK)
+			c.draw_circle(at + Vector2(14, -14), 10.0, P.role_color(r_b), true, -1.0, true)
+			c.draw_circle(at + Vector2(37, -14), 10.0, P.role_color(r_arm), true, -1.0, true)
+			Kit.text(c, at + Vector2(58, -7), "%d 岁 · %s" % [int(m.get("age", 0)), title] if title != "" else "坐了会儿", P.FS_LABEL, P.INK)
 		var bits: Array = ["%s扶着%s" % [p_names.get(r_arm, ""), p_names.get(r_b, "")]]
 		if int(keep.get("rubs", 0)) > 0:
 			bits.append("捶了 %d 下腿" % int(keep.rubs))
 		if int(keep.get("claps", 0)) > 0:
 			bits.append("拍亮了 %d 回灯" % int(keep.claps))
 		var s := " · ".join(bits)
-		c.draw_string(f, Vector2(10, 262), s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK_MID))
+		c.draw_string(f, Vector2(10, 130), s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK_MID))
 	box.add_child(c)
 
 

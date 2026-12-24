@@ -42,6 +42,8 @@ void vertex() {
 		vec2 out_dir = normalize(VERTEX.xz + vec2(0.0001));
 		float inward = min(0.0, dot(off.xz, out_dir));
 		off.xz -= out_dir * inward * 0.85;
+		// 歪着头，耳朵前头那绺会横着荡到脸上：盖住眼睛，中段埋进腮帮子，只剩发梢戳出一小块三角。脸前头的只许左右挪两成半
+		off.x *= mix(1.0, 0.25, smoothstep(-0.03, 0.03, VERTEX.z));
 		VERTEX += off;
 	}
 	vec3 ball = VERTEX - vec3(0.0, 0.09, 0.0);

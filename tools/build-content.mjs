@@ -662,7 +662,7 @@ const drama = { recall: {}, list: {} };
     checkKeys(at, sc, ["before", "after", "watch", "other"]);
     if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
     // 几个变体共用一份的：选项写在哪个变体上都算数
-    const shared = Object.entries(raw.scenes).filter(([, o]) => (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
+    const shared = Object.entries(raw.scenes).filter(([, o]) => o === sc || (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
     const opts = new Set(shared.flatMap((k) => [...picks(k)]));
     const out = {};
     for (const part of ["before", "after"]) {

@@ -114651,7 +114651,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "f1f664064c2a",
+ "version": "fcfb8627f90b",
  "drama": {
   "recall": {
    "letter": {
@@ -114917,6 +114917,25 @@ var CONTENT: Content = {
     "as": {
      "*": "纱罩底下，那半盘白菜还在。"
     }
+   },
+   "line": {
+    "from": [
+     "s2_names_apart"
+    ],
+    "as": {
+     "line": "有"
+    }
+   },
+   "unsent": {
+    "from": [
+     "s4_letter_abroad",
+     "s4_letter_away",
+     "s4_letter_army",
+     "s4_letter_gone"
+    ],
+    "as": {
+     "unsent": "有"
+    }
    }
   },
   "list": {
@@ -115108,6 +115127,18 @@ var CONTENT: Content = {
       }
      },
      {
+      "same": false,
+      "me": {
+       "keep": "「说好了的。」{ta}说。你没抬头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "keep": "「说好了的。」你说。{ta}没抬头。"
+      }
+     },
+     {
       "say": "「写的什么？」",
       "either": [
        "letter",
@@ -115160,6 +115191,18 @@ var CONTENT: Content = {
        "coins": "{ta}把五毛钱折了又折，不让看。",
        "packet": "{ta}放了个红包，捏着口，不让看。",
        "keep": "{ta}攥着东西，没松手。"
+      }
+     },
+     {
+      "same": false,
+      "me": {
+       "keep": "「说好了的。」{ta}说。你没抬头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "keep": "「说好了的。」你说。{ta}没抬头。"
       }
      },
      {
@@ -115811,6 +115854,22 @@ var CONTENT: Content = {
    "s7_bench": {
     "after": [
      {
+      "if": "{ta.line}",
+      "say": "你往当中挪了挪。「过线了。」{ta}说。"
+     },
+     {
+      "if": "{ta.line}",
+      "say": "你又挪过去一点。"
+     },
+     {
+      "if": "{me.line}",
+      "say": "{ta}往当中挪了挪。「过线了。」你说。"
+     },
+     {
+      "if": "{me.line}",
+      "say": "{ta}又挪过来一点。"
+     },
+     {
       "either": [
        "note"
       ],
@@ -115851,6 +115910,18 @@ var CONTENT: Content = {
    },
    "s7_bench_cold": {
     "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你站起来走了。走到路口，灯才亮齐。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}站起来走了。灯亮齐了，就你一个人看。"
+      }
+     },
      {
       "either": [
        "note"
@@ -115902,6 +115973,846 @@ var CONTENT: Content = {
      {
       "if": "{ta.note}",
       "say": "你冲着长椅空的那一半，念了一遍。"
+     }
+    ]
+   },
+   "s2_road": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "car": "车门关上了。{ta}站在楼门口，书包都背好了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "car": "{ta}从后窗里看着你。车拐了弯，看不见了。"
+      }
+     }
+    ]
+   },
+   "s2_road_car_key": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "car": "车门关上了。{ta}站在楼门口，书包都背好了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "car": "{ta}从后窗里看着你。车拐了弯，看不见了。"
+      }
+     }
+    ]
+   },
+   "s2_names_apart": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "line": [
+        "你在当中划了一道线，划得很直。",
+        "{ta}的胳膊肘过来一点。「过线了。」你说。"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "line": [
+        "{ta}在当中划了一道线，划得很直。",
+        "你的胳膊肘过去一点。「过线了。」{ta}说。"
+       ]
+      }
+     }
+    ]
+   },
+   "s4_stay": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "split": "绿灯一亮，你先骑过去了，没回头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "split": "绿灯一亮，{ta}先骑过去了。你的话刚起了个头。"
+      }
+     }
+    ]
+   },
+   "s4_stay_apart": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "split": "「走了。」你说。{ta}碗里还有半碗。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "split": "「走了。」{ta}说。你碗里还有半碗。"
+      }
+     }
+    ]
+   },
+   "s4_menu": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "split": [
+        "你数出一半钱，搁在盘子里，一分不差。",
+        "「算这么清。」{ta}说。"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "split": [
+        "{ta}数出一半钱，搁在盘子里，一分不差。",
+        "「算这么清。」你说。"
+       ]
+      }
+     }
+    ]
+   },
+   "s4_menu_gap": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "split": [
+        "你数出一半钱，搁在盘子里，一分不差。",
+        "「算这么清。」{ta}说。"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "split": [
+        "{ta}数出一半钱，搁在盘子里，一分不差。",
+        "「算这么清。」你说。"
+       ]
+      }
+     }
+    ]
+   },
+   "s4_letter_abroad": {
+    "after": [
+     {
+      "me": {
+       "unsent": "信封都糊好了。你把它夹进一本书里，搁到架子顶上。",
+       "card": "贺卡上的字是印好的。你在底下签了个名。"
+      }
+     }
+    ],
+    "other": {
+     "unsent": "那个月，信箱一直是空的。",
+     "card": "信箱里一张贺卡。翻过来看，就签了个名。"
+    }
+   },
+   "s4_letter_away": {
+    "after": [
+     {
+      "me": {
+       "unsent": "信封都糊好了。你把它夹进一本书里，搁到架子顶上。",
+       "card": "贺卡上的字是印好的。你在底下签了个名。"
+      }
+     }
+    ],
+    "other": {
+     "unsent": "那个月，信箱一直是空的。",
+     "card": "信箱里一张贺卡。翻过来看，就签了个名。"
+    }
+   },
+   "s4_letter_army": {
+    "after": [
+     {
+      "me": {
+       "unsent": "信封都糊好了。你把它夹进一本书里，搁到架子顶上。",
+       "card": "贺卡上的字是印好的。你在底下签了个名。"
+      }
+     }
+    ],
+    "other": {
+     "unsent": "那个月，信箱一直是空的。",
+     "card": "信箱里一张贺卡。翻过来看，就签了个名。"
+    }
+   },
+   "s4_letter_gone": {
+    "after": [
+     {
+      "me": {
+       "unsent": "信封都糊好了。你把它夹进一本书里，搁到架子顶上。",
+       "card": "贺卡上的字是印好的。你在底下签了个名。"
+      }
+     }
+    ],
+    "other": {
+     "unsent": "那个月，信箱一直是空的。",
+     "card": "信箱里一张贺卡。翻过来看，就签了个名。"
+    }
+   },
+   "s4_letter_card": {
+    "after": [
+     {
+      "me": {
+       "sill": "贺卡立在窗台上。到开春，让太阳晒褪了色。"
+      }
+     }
+    ],
+    "other": {
+     "card": "回了一张贺卡，也就签了个名。",
+     "long": "回信到了，厚厚一封，超重补了邮票。",
+     "sill": "贺卡寄出去，没有回音。"
+    }
+   },
+   "s4_new_year_apart_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你拎着没点的那挂炮，掉头走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "烟散开一点，{ta}已经掉头走了，手里那挂炮没点。"
+      }
+     }
+    ]
+   },
+   "s4_new_year_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "wait": "你贴着门板听。门外头有人站了一会儿。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "wait": "对门门缝底下，有两只脚的影子。门没开。"
+      }
+     }
+    ]
+   },
+   "s4_new_year_cold": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "tv": "有人在门外咳嗽了一声。你把晚会拧大了一格。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "tv": "对门的晚会，声音又大了一格。"
+      }
+     }
+    ]
+   },
+   "s5_apart_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你端起碗，上外头站着吃去了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}端起碗出去了。空凳子变成了两张。"
+      }
+     }
+    ]
+   },
+   "s5_apart_pass": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "「改天。」你说。{ta}的凳子刚拉开一半。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "「改天。」{ta}说。你的凳子刚拉开一半。"
+      }
+     }
+    ]
+   },
+   "s5_supper_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "first": "你上到三楼，带上了门。底下的人还没迈步。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "first": "楼上的门响了一声。你这才抬脚。"
+      }
+     }
+    ]
+   },
+   "s5_hello": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你上到二楼，往下看了一眼。底下的人还站着。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "你刚张嘴，{ta}已经上了二楼。"
+      }
+     }
+    ]
+   },
+   "s5_back_to_back": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "in": "门带上的时候，{ta}刚叫出你名字头一个字。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "in": "你刚叫出头一个字，对门的门带上了。"
+      }
+     }
+    ]
+   },
+   "s5_two_doors": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "nod": "你点了个头，上去了。没说{ta}叫什么。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "nod": "{ta}点了个头，上去了。没说你叫什么。"
+      }
+     }
+    ]
+   },
+   "s5_no_door": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "home": "「回了。」你说。{ta}往旁边让了让。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "home": "「回了。」{ta}说。你往旁边让了让。"
+      }
+     }
+    ]
+   },
+   "s5_notice": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "work": "你看了一眼表，走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "work": "你扭头想说句话，{ta}已经走到路口了。"
+      }
+     }
+    ]
+   },
+   "s5_notice_apart": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "work": "你看了一眼表，走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "work": "你扭头想说句话，{ta}已经走到路口了。"
+      }
+     }
+    ]
+   },
+   "s5_notice_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "work": "你看了一眼表，走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "work": "人堆里少了一个。{ta}已经走到路口了。"
+      }
+     }
+    ]
+   },
+   "s5_notice_cold": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "work": "你看了一眼表，走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "work": "人堆那头少了一个。{ta}已经走到路口了。"
+      }
+     }
+    ]
+   },
+   "s5_empty": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "close": "你把门带上了。「走吧。」你说。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "close": "「走吧。」{ta}说，人已经下到二楼了。"
+      }
+     }
+    ]
+   },
+   "s5_empty_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "close": "你把门带上，下楼了。对面的门还开着。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "close": "对面的门带上了。脚步声一级一级下去，没停。"
+      }
+     }
+    ]
+   },
+   "s6_ward": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "single": [
+        "当晚，你家老人的床推去了单间。",
+        "后半夜老人醒了，问你：「那屋的人呢？」"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "single": [
+        "当晚，靠窗那张床推走了，被子也没留下。",
+        "后半夜你家老人醒了，看着那块空地：「人呢？」"
+       ]
+      }
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「那年我写过一封信，没寄。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「写的什么？」{ta}问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「忘了。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「那年我写过一封信，没寄。」{ta}说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「写的什么？」你问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「忘了。」{ta}说。"
+     }
+    ]
+   },
+   "s6_ward_means": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "single": [
+        "当晚，你家老人的床推去了单间。",
+        "后半夜老人醒了，问你：「那屋的人呢？」"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "single": [
+        "当晚，靠窗那张床推走了，被子也没留下。",
+        "后半夜你家老人醒了，看着那块空地：「人呢？」"
+       ]
+      }
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「那年我写过一封信，没寄。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「写的什么？」{ta}问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「忘了。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「那年我写过一封信，没寄。」{ta}说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「写的什么？」你问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「忘了。」{ta}说。"
+     }
+    ]
+   },
+   "s6_ward_far": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "single": [
+        "当晚，你家老人的床推去了单间。",
+        "后半夜老人醒了，问你：「那屋的人呢？」"
+       ]
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "single": [
+        "当晚，靠窗那张床推走了，被子也没留下。",
+        "后半夜你家老人醒了，看着那块空地：「人呢？」"
+       ]
+      }
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「那年我写过一封信，没寄。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「写的什么？」{ta}问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{me.unsent}",
+      "say": "「忘了。」你说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「那年我写过一封信，没寄。」{ta}说。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「写的什么？」你问。"
+     },
+     {
+      "either": [
+       "talk"
+      ],
+      "if": "{ta.unsent}",
+      "say": "「忘了。」{ta}说。"
+     }
+    ]
+   },
+   "s6_ward_gone_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "out": "你去了走廊。门没关严，漏出来一条光。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "out": "{ta}去了走廊。床那边的凳子空着。"
+      }
+     }
+    ]
+   },
+   "s6_cabbage_cold": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "hold": "{ta}撒了手。白菜归你了，叶子上两道印。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "hold": "你撒了手。{ta}没看你，把白菜搁上了秤。"
+      }
+     }
+    ]
+   },
+   "s6_cabbage_thin": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "nod": "你挪到了摊子那头，挑了半天，没挑。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "nod": "你的话说了一半，{ta}挪到摊子那头去了。"
+      }
+     }
+    ]
+   },
+   "s6_site": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你看了一眼就走了。栏杆那头的人还扶着。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "你往上指了指，再一回头，{ta}已经走远了。"
+      }
+     }
+    ]
+   },
+   "s6_site_apart": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你看了一眼就走了。栏杆那头的人还扶着。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "你往上指了指，再一回头，{ta}已经走远了。"
+      }
+     }
+    ]
+   },
+   "s6_site_thin": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你看了一眼就走了。栏杆那头的人还扶着。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "你往上指了指，再一回头，{ta}已经走远了。"
+      }
+     }
+    ]
+   },
+   "s6_site_cold": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你看了一眼就走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "{ta}走了。栏杆上留着两个手印，一会儿就干了。"
+      }
+     }
+    ]
+   },
+   "s6_site_apart_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你看了一眼就走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "{ta}走了。栏杆上留着两个手印，一会儿就干了。"
+      }
+     }
+    ]
+   },
+   "s7_park_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "faster": "你走快了几步。再往湖那边找，找不着人了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "faster": "湖那边那个走快了。你慢了下来。"
+      }
+     }
+    ]
+   },
+   "s7_bench_shut": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你站起来走了。走到路口，灯才亮齐。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}站起来走了。灯亮齐了，就你一个人看。"
+      }
+     }
+    ]
+   },
+   "s7_bench_far": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你站起来走了。走到路口，灯才亮齐。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}站起来走了。灯亮齐了，就你一个人看。"
+      }
+     }
+    ]
+   },
+   "s7_bench_apart_far": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你站起来走了。走到路口，灯才亮齐。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}站起来走了。灯亮齐了，就你一个人看。"
+      }
      }
     ]
    },
@@ -140722,7 +141633,9 @@ var CONTENT: Content = {
         "energy": 10
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       }
      },
@@ -140869,7 +141782,9 @@ var CONTENT: Content = {
         "energy": 10
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       }
      },
@@ -140927,7 +141842,7 @@ var CONTENT: Content = {
       "memory": "头一个路口",
       "bond": {
        "sync": 2,
-       "close": 2
+       "close": 8
       },
       "flags": []
      },
@@ -141000,7 +141915,9 @@ var CONTENT: Content = {
         "mood": 3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -141039,7 +141956,7 @@ var CONTENT: Content = {
       "memory": "差着半寸",
       "bond": {
        "sync": 3,
-       "close": 2
+       "close": 6
       },
       "flags": []
      },
@@ -141270,7 +142187,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -141344,7 +142263,7 @@ var CONTENT: Content = {
       "memory": "空着的盒子",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      }
@@ -141425,7 +142344,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -141519,7 +142440,7 @@ var CONTENT: Content = {
       "memory": "空着的盒子",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -142262,7 +143183,9 @@ var CONTENT: Content = {
         "mood": 3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -142296,7 +143219,7 @@ var CONTENT: Content = {
       "memory": "没拆的纸条",
       "bond": {
        "sync": 3,
-       "close": 2
+       "close": 8
       },
       "flags": [
        "p_note"
@@ -142376,7 +143299,9 @@ var CONTENT: Content = {
         "mind": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -142410,7 +143335,7 @@ var CONTENT: Content = {
       "memory": "叠好的塑料袋",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": [
        "p_note"
@@ -142503,7 +143428,9 @@ var CONTENT: Content = {
         "mind": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -142537,7 +143464,7 @@ var CONTENT: Content = {
       "memory": "没拆的纸条",
       "bond": {
        "sync": 3,
-       "close": 2
+       "close": 8
       },
       "flags": [
        "p_note"
@@ -143307,7 +144234,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -143337,7 +144266,7 @@ var CONTENT: Content = {
       "memory": "揣着的半套",
       "bond": {
        "sync": 2,
-       "close": 2
+       "close": 8
       },
       "flags": []
      }
@@ -144329,7 +145258,9 @@ var CONTENT: Content = {
         "mind": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -144441,7 +145372,7 @@ var CONTENT: Content = {
       "memory": "晚上见",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -144532,7 +145463,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -144625,7 +145558,7 @@ var CONTENT: Content = {
       "memory": "半张账单",
       "bond": {
        "sync": 3,
-       "close": 2
+       "close": 6
       },
       "flags": []
      },
@@ -144696,7 +145629,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -144743,7 +145678,7 @@ var CONTENT: Content = {
       "memory": "多出的零头",
       "bond": {
        "sync": 3,
-       "close": 2
+       "close": 6
       },
       "flags": []
      },
@@ -144982,6 +145917,7 @@ var CONTENT: Content = {
        },
        "other": {},
        "bond": {
+        "close": -4,
         "distance": 1
        },
        "flags": []
@@ -144999,7 +145935,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -145127,6 +146065,7 @@ var CONTENT: Content = {
        },
        "other": {},
        "bond": {
+        "close": -4,
         "distance": 1
        },
        "flags": []
@@ -145144,7 +146083,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -145288,6 +146229,7 @@ var CONTENT: Content = {
        },
        "other": {},
        "bond": {
+        "close": -4,
         "distance": 1
        },
        "flags": []
@@ -145305,7 +146247,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -145386,6 +146330,7 @@ var CONTENT: Content = {
        },
        "other": {},
        "bond": {
+        "close": -4,
         "distance": 1
        },
        "flags": []
@@ -145403,7 +146348,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -145531,7 +146478,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -145695,7 +146644,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -145725,7 +146676,7 @@ var CONTENT: Content = {
       "memory": "都放慢了",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      }
@@ -145976,7 +146927,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -146013,7 +146966,7 @@ var CONTENT: Content = {
       "memory": "一道缝",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -146083,7 +147036,9 @@ var CONTENT: Content = {
         "mood": 2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -146163,7 +147118,7 @@ var CONTENT: Content = {
       "memory": "差半拍",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -146736,7 +147691,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -146766,7 +147723,7 @@ var CONTENT: Content = {
       "memory": "洒了的汤",
       "bond": {
        "sync": 2,
-       "close": 3
+       "close": 9
       },
       "flags": []
      }
@@ -146848,7 +147805,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -146878,7 +147837,7 @@ var CONTENT: Content = {
       "memory": "改天",
       "bond": {
        "sync": 2,
-       "close": 2
+       "close": 8
       },
       "flags": []
      }
@@ -147144,7 +148103,9 @@ var CONTENT: Content = {
         "mood": -3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -147188,7 +148149,7 @@ var CONTENT: Content = {
       "memory": "关得很轻",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -147291,7 +148252,9 @@ var CONTENT: Content = {
         "energy": 3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -147321,7 +148284,7 @@ var CONTENT: Content = {
       "memory": "隔了两秒",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      }
@@ -147382,7 +148345,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -147439,7 +148404,7 @@ var CONTENT: Content = {
       "memory": "猫眼",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -147523,7 +148488,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -147580,7 +148547,7 @@ var CONTENT: Content = {
       "memory": "探出的脑袋",
       "bond": {
        "sync": 2,
-       "close": 0
+       "close": 6
       },
       "flags": []
      },
@@ -147678,7 +148645,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -147728,7 +148697,7 @@ var CONTENT: Content = {
       "memory": "响了两声",
       "bond": {
        "sync": 2,
-       "close": 0
+       "close": 4
       },
       "flags": []
      },
@@ -148029,7 +148998,9 @@ var CONTENT: Content = {
         "mood": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -148104,7 +149075,7 @@ var CONTENT: Content = {
       "memory": "没上的车",
       "bond": {
        "sync": 2,
-       "close": 2
+       "close": 6
       },
       "flags": []
      },
@@ -148257,7 +149228,9 @@ var CONTENT: Content = {
         "mood": -3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -148335,7 +149308,7 @@ var CONTENT: Content = {
       "memory": "前门后门",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -148439,7 +149412,9 @@ var CONTENT: Content = {
         "mood": -3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -148596,7 +149571,7 @@ var CONTENT: Content = {
       "memory": "点了两回头",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -148711,7 +149686,9 @@ var CONTENT: Content = {
         "mood": -3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -148907,7 +149884,7 @@ var CONTENT: Content = {
       "memory": "也划进去了",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -149633,7 +150610,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -149690,7 +150669,7 @@ var CONTENT: Content = {
       "memory": "隔着一口气",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -149953,7 +150932,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -150005,7 +150986,7 @@ var CONTENT: Content = {
       "memory": "咔的一声",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -150465,7 +151446,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -150603,7 +151586,7 @@ var CONTENT: Content = {
       "memory": "当中那截",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -151517,6 +152500,32 @@ var CONTENT: Content = {
       }
      },
      {
+      "id": "single",
+      "text": "托人换个单间",
+      "requires": {
+       "flags": [
+        "fam_rich"
+       ],
+       "notFlags": [
+        "fam_cut"
+       ]
+      },
+      "cost": 20,
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "mood": 3
+       },
+       "other": {},
+       "bond": {
+        "close": -6
+       },
+       "flags": []
+      }
+     },
+     {
       "id": "porridge",
       "text": "回去熬粥，多熬一碗",
       "requires": {
@@ -151876,7 +152885,9 @@ var CONTENT: Content = {
         "mood": 3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -6
+       },
        "flags": []
       }
      },
@@ -152019,7 +153030,7 @@ var CONTENT: Content = {
       "memory": "隔着一道墙",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 13
       },
       "flags": []
      },
@@ -152070,7 +153081,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "那一宿，两个小板凳挪过好几回地方，没有一回挪到一处。",
+     "text": "那一宿，两个小板凳各在各的地方，到天亮也没挪到一处。",
      "bond": {
       "close": 0
      },
@@ -152472,7 +153483,9 @@ var CONTENT: Content = {
         "mood": -3
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -152506,7 +153519,7 @@ var CONTENT: Content = {
       "memory": "还有一筐",
       "bond": {
        "sync": 3,
-       "close": 3
+       "close": 9
       },
       "flags": [
        "p_reunited"
@@ -152678,7 +153691,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -152715,7 +153730,7 @@ var CONTENT: Content = {
       "memory": "一起的",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -152998,7 +154013,9 @@ var CONTENT: Content = {
         "mood": -1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -153030,7 +154047,7 @@ var CONTENT: Content = {
       "memory": "一样慢",
       "bond": {
        "sync": 1,
-       "close": 1
+       "close": 5
       },
       "flags": []
      }
@@ -153145,7 +154162,9 @@ var CONTENT: Content = {
         "mood": 0
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -153193,7 +154212,7 @@ var CONTENT: Content = {
       "memory": "两条街外",
       "bond": {
        "sync": 3,
-       "close": 3
+       "close": 9
       },
       "flags": []
      }
@@ -153353,7 +154372,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -153423,7 +154444,7 @@ var CONTENT: Content = {
       "memory": "栏杆上的露水",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -153522,7 +154543,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -153592,7 +154615,7 @@ var CONTENT: Content = {
       "memory": "一个方向",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -153685,7 +154708,9 @@ var CONTENT: Content = {
         "mood": -2
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -153735,7 +154760,7 @@ var CONTENT: Content = {
       "memory": "排在最后头",
       "bond": {
        "sync": 2,
-       "close": 2
+       "close": 8
       },
       "flags": []
      },
@@ -154106,7 +155131,9 @@ var CONTENT: Content = {
         "body": 1
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -2
+       },
        "flags": []
       },
       "requires": {}
@@ -154151,7 +155178,7 @@ var CONTENT: Content = {
       "memory": "隔着一个湖",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 5
       },
       "flags": []
      },
@@ -155296,7 +156323,9 @@ var CONTENT: Content = {
         "energy": 5
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -155346,7 +156375,7 @@ var CONTENT: Content = {
       "memory": "回了一下头",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -155538,7 +156567,9 @@ var CONTENT: Content = {
         "energy": 5
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -155608,7 +156639,7 @@ var CONTENT: Content = {
       "memory": "一只鸽子",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -155710,7 +156741,9 @@ var CONTENT: Content = {
         "energy": 5
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -155760,7 +156793,7 @@ var CONTENT: Content = {
       "memory": "回了一下头",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },
@@ -155846,7 +156879,9 @@ var CONTENT: Content = {
         "energy": 5
        },
        "other": {},
-       "bond": {},
+       "bond": {
+        "close": -3
+       },
        "flags": []
       },
       "requires": {}
@@ -155936,7 +156971,7 @@ var CONTENT: Content = {
       "memory": "等那头先走",
       "bond": {
        "sync": 2,
-       "close": 1
+       "close": 7
       },
       "flags": []
      },

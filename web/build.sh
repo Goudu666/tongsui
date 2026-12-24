@@ -30,5 +30,7 @@ echo "▶ 单机服务器"
 node web/build.mjs "$out"
 # 正常托管不分块：parts.js 留空（发到单文件有上限的地方时，web/split.mjs 会改写它）
 echo "window.TONGSUI_PARTS = null;" > "$out/parts.js"
+echo "▶ 切块：开门要用的先下，剩下的边玩边下"
+node web/stream.mjs "$out"
 du -sh "$out"/* | sort -h | tail -6
 echo "✓ $out"

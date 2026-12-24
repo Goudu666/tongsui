@@ -644,7 +644,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	var ink: Texture2D = m.tex_ink
 	var dark := _vec(Color(str(look_.hair)).darkened(0.45))
 	var line := {"ink_tex": ink, "col": dark}
-	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris, "lid": m.get("lid", 0.9)}, 3),
+	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris, "lid": m.get("lid", 0.9), "ripe": {"middle": 0.3, "old": 0.8}.get(stage, 0.0)}, 3),
 		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 4), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 5),
 		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 5),
 		"mouth": make.call("anime_mouth", {})}

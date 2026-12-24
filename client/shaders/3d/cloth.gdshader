@@ -3,6 +3,7 @@ shader_type spatial;
 // baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
 // 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
 render_mode cull_disabled, diffuse_lambert;
+stencil_mode write, compare_always, 1;  // 帽檐盖掉头发记的号，见 anime_over.gdshaderinc
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
@@ -257,7 +258,7 @@ void fragment() {
 
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
-	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.25);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.10);
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));

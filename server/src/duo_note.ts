@@ -32,6 +32,8 @@ var NOTE_AUTO_THINK = 1.8;
 /** 替着猜的那一位：看见第一笔以后多久才开口、猜错以后多久再开口 */
 var NOTE_AUTO_FIRST = 6;
 var NOTE_AUTO_AGAIN = 4.5;
+/** 一张画了这么久还没停手：不等 TA 歇笔了，照猜。不然一直涂下去，这一场收不了 */
+var NOTE_AUTO_LONG = 40;
 /** 粉笔停了、替着画的那一位没听见的机会 */
 var NOTE_AUTO_DEAF = 0.16;
 /** 两团点平均差多少（纸的一格是 1）以内，算「看着就是它」 */
@@ -328,7 +330,7 @@ function noteAutoGuess(s: LifeState, c: Content, d: DuoState, role: Role, out: D
     n.pen[role] = -1;
     return;
   }
-  if (like[1] > NOTE_SURE && !resting) return;
+  if (like[1] > NOTE_SURE && !resting && d.clock - n.since < NOTE_AUTO_LONG) return;
   noteGuess(s, c, d, like[0], out);
 }
 

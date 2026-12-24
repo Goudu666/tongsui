@@ -93,6 +93,20 @@ const led = (r) => J(G("walkView")(r.state));
   assert.ok(!JSON.stringify(r.life()).includes('"walk"'), "眼前的事，不进存档");
 }
 
+// ---------- 2b. 领着的已经定了这一段：跟着的自己走得开，不拽回来（拽过，两个人拔河站满九十秒） ----------
+{
+  const { r, qa, ma, say } = pair();
+  say(qa, { hold: true });
+  r.loop();
+  r.loop([r.msg(qa, OP.PASS, {})]);
+  assert.ok(G("worldReady")(r.life(), "qing") && led(r).lead === "qing" && !led(r).led, "定了还牵着，跟着的自己拿主意");
+  const from = at(r, "mei").x;
+  for (let i = 1; i <= 12; i++) r.loop([r.msg(ma, OP.MOVE, { x: at(r, "mei").x + 30, y: Y, seq: i })]);
+  assert.ok(at(r, "mei").x > from + 300, `走得开（${from} 到 ${at(r, "mei").x}）`);
+  assert.deepEqual(led(r), {}, "走开了就算松了手");
+  assert.notEqual(r.state.walk.quiet, r.life().turn, "不算今天松过手，下一段还能再牵");
+}
+
 // ---------- 3. 一个动手，另一个跟着做；床各是各的；天黑翻篇就松开 ----------
 {
   const { r, qa, say, told, ma } = pair();

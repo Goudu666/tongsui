@@ -259,6 +259,45 @@
    }
   }
  ],
+ "blossom": [
+  {
+   "id": "bloom_florist",
+   "name": "编花环的",
+   "at": 520,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "低头，给你比比大小。"
+    ],
+    "default": [
+     "都是今儿早上剪的，还带着水。"
+    ]
+   }
+  },
+  {
+   "id": "bloom_painter",
+   "name": "写生的",
+   "at": 1860,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "default": [
+     "别动，再站一会儿，正画到你们俩。"
+    ]
+   }
+  }
+ ],
  "building": [
   {
    "id": "er_nainai",
@@ -646,6 +685,55 @@
    }
   }
  ],
+ "greatwall": [
+  {
+   "id": "wall_badge",
+   "name": "卖纪念章的",
+   "at": 590,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "扶着墙走，砖让人踩滑了。"
+    ],
+    "teen": [
+     "一口气爬上来的？喝口水再看。"
+    ],
+    "default": [
+     "天亮以前来的，才看得见云。"
+    ]
+   }
+  },
+  {
+   "id": "wall_photo",
+   "name": "照相的",
+   "at": 2210,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "站碑前头，手别挡着字。"
+    ],
+    "old": [
+     "您二位慢点儿，我等着，不急。"
+    ],
+    "default": [
+     "往边上让半步，把后头的山让出来。"
+    ]
+   }
+  }
+ ],
  "hospital": [
   {
    "id": "nurse",
@@ -833,6 +921,48 @@
     ],
     "default": [
      "进了这个门都一样，谁也看不出谁是干什么的。"
+    ]
+   }
+  }
+ ],
+ "lantern": [
+  {
+   "id": "bay_lamp_seller",
+   "name": "扎灯的",
+   "at": 660,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "蹲稳了再撒手，灯跑不了。"
+    ],
+    "young": [
+     "写上名字也行，不写它也认得路。"
+    ],
+    "default": [
+     "挡着点儿风，点着了再放。"
+    ]
+   }
+  },
+  {
+   "id": "bay_boatman",
+   "name": "看船的",
+   "at": 2080,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "default": [
+     "明儿一早我划到下头，把灯都捞回来。"
     ]
    }
   }
@@ -1521,6 +1651,52 @@
      "热水十点就停，要洗赶紧。",
      "沙子在门口跺干净再进屋。",
      "明天退潮早，五点多就退了。"
+    ]
+   }
+  }
+ ],
+ "snowtown": [
+  {
+   "id": "snow_pear_seller",
+   "name": "卖冻梨的",
+   "at": 200,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "先拿凉水缓着，别上牙就咬。"
+    ],
+    "default": [
+     "黑的甜，别嫌它不好看。"
+    ]
+   }
+  },
+  {
+   "id": "snow_sledder",
+   "name": "赶爬犁的",
+   "at": 2560,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "坐当中，把脚收进来。"
+    ],
+    "old": [
+     "毯子盖上腿，山里的风硬。"
+    ],
+    "default": [
+     "夜里再出来看一眼，灯都亮着。"
     ]
    }
   }

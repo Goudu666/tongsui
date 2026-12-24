@@ -316,6 +316,8 @@ function worldView(s: LifelineMatch) {
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动
     promise: promiseView(life, CONTENT),
+    // 合影（photo.ts）：谁叫了谁、点头了没有；没人叫是 {}。只加了可选字段，PROTOCOL_VERSION 不动
+    photo: photoView(s.photo),
     // 敲三下（knock.ts）：该不该定暗号、谁起的头、定下来的节奏。有这一栏的服务器才认 KNOCK。只加了可选字段，PROTOCOL_VERSION 不动
     knock: knockView(life),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动

@@ -1,0 +1,149 @@
+"""裤腿往裤脚收（锥形裤 tapered leg）：python3 tools/art/figures/taper.py 做好的_wear.glb 膝盖几成 裤脚几成 [...]
+
+落布是照腿往外撑的，小腿肚多粗裤子就多粗，正面看是两根柱子。这里不重新落布，只把裤子那一件横着往腿的中线收：
+短裤、裙子不动。大腿根不动，膝盖收到 mid，裤脚收到 low；碰着鞋的地方停下，脚跟不会顶出来。dress.py 做新衣服的时候顺手就收（looks.py 的 taper）。
+"""
+import json
+import struct
+import sys
+
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+
+from bake import SLOTS
+
+FEET = [SLOTS.index(k) for k in ("shoes", "sole", "socks")]
+
+
+def leg_of(m):
+    """哪些点是裤子：连成一片、大半是裤子料的（裤线、贴的条颜色不同，但和裤子连着）。"""
+    slot = np.floor(m["col"][:, 0] * 16).astype(int)
+    _, w = np.unique(np.round(m["v"] * 2e4).astype(np.int64), axis=0, return_inverse=True)
+    w = w.ravel()
+    t = w[m["t"]]
+    n = w.max() + 1
+    e = np.vstack([t[:, :2], t[:, 1:]])
+    c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False)[1][w]
+    size = np.bincount(c)
+    share = np.bincount(c, slot == SLOTS.index("bottom")) / np.maximum(size, 1)
+    return (share[c] > .4) & (size[c] > 200), np.isin(slot, FEET)
+
+
+def taper(m, J, mid=.90, low=.78):
+    """m 是衣服的网格（v、t、col），J 是关节位置。返回收过的点。"""
+    v = m["v"].astype(float).copy()
+    pants, feet = leg_of(m)
+    if (pants & (np.abs(v[:, 0]) < .004) & (v[:, 1] < J["kn_l"][1] * .5 + J["th_l"][1] * .5)).any():
+        return v.astype(np.float32)                         # 膝盖上头中间还有布：是裙子，不收
+    for n, sg in ("l", 1), ("r", -1):
+        th, kn, an = J["th_" + n], J["kn_" + n], J["an_" + n]
+        q = np.flatnonzero(pants & (v[:, 0] * sg > .004) & (v[:, 1] < th[1]))
+        if not len(q):
+            continue
+        y = v[q, 1]
+        hem = y.min()
+        if hem > kn[1] * .5:
+            continue                                        # 短裤，裤口本来就该敞着
+        k = np.interp(y, [hem, hem + (kn[1] - hem) * .45, kn[1], th[1] - .02], [low, (low + mid) / 2 - .01, mid, 1.0])
+        ax = np.stack([np.interp(y, [an[1], kn[1], th[1]], [an[i], kn[i], th[i]]) for i in (0, 2)], 1)
+        # 轴用裤腿自己每一圈的中心，前后不偏（小腿往后鼓，照骨头收会把裤脚拽到前头）
+        bins = np.linspace(hem, th[1], 40)
+        b = np.clip(np.digitize(y, bins) - 1, 0, 38)
+        for i, c in (0, 0), (1, 2):
+            lo, hi = [np.array([f(v[q[b == j], c]) if (b == j).any() else np.nan for j in range(39)]) for f in (np.min, np.max)]
+            mc = (lo + hi) / 2
+            ok = ~np.isnan(mc)
+            ax[:, i] = np.interp(y, (bins[:-1] + bins[1:])[ok] / 2, np.convolve(np.pad(mc[ok], 2, mode="edge"), np.ones(5) / 5, "valid"))
+        d = v[q][:, [0, 2]] - ax
+        r = np.linalg.norm(d, axis=1)
+        want = r * k
+        s = v[feet & (v[:, 0] * sg > 0)]
+        s = s[s[:, 1] < hem + .16]
+        if len(s):  # 鞋面、鞋帮在哪儿：同一个高度、同一个方向上最靠外的那点，再留四毫米
+            a = np.arctan2(d[:, 0], d[:, 1])
+            sax = np.stack([np.interp(s[:, 1], np.sort(y), ax[np.argsort(y), i]) for i in (0, 1)], 1)
+            sd = s[:, [0, 2]] - sax
+            sr, sa = np.linalg.norm(sd, axis=1), np.arctan2(sd[:, 0], sd[:, 1])
+            tree = cKDTree(np.stack([np.sin(sa) * .05, np.cos(sa) * .05, s[:, 1]], 1))
+            near = tree.query_ball_point(np.stack([np.sin(a) * .05, np.cos(a) * .05, y], 1), .012)
+            need = np.array([sr[i].max() + .004 if len(i) else 0 for i in near])
+            want = np.minimum(np.maximum(want, need), np.maximum(r, want))
+        v[q[:, None], [0, 2]] = ax + d * (want / np.maximum(r, 1e-6))[:, None]
+    return v.astype(np.float32)
+
+
+def collar(m, J, y0, front, back):
+    """高领往下压：y0 以上、贴着脖子的那圈，前头压到原来的 front 成，后头压到 back 成。头放大以后下巴会从高领里戳出来。"""
+    v = m["v"].astype(float).copy()
+    nk = J["neck"]
+    r = np.hypot(v[:, 0] - nk[0], v[:, 2] - nk[2])
+    top = np.isin(np.floor(m["col"][:, 0] * 16).astype(int), [SLOTS.index(k) for k in ("inner", "accent")])
+    q = top & (v[:, 1] > y0) & (r < .12)
+    f = np.clip((v[:, 2] - nk[2]) / .05, 0, 1)
+    v[q, 1] = y0 + (v[q, 1] - y0) * (back + (front - back) * f[q])
+    return v.astype(np.float32)
+
+
+def repin(m, J, c, R, new):
+    """换了发型，簪子挪到新地方：做好的衣服不重做，只把那根红簪子转过去。c、R 是头心和半径，new 是新的两头（头半径为一）。"""
+    v = m["v"].astype(float).copy()
+    q = np.flatnonzero((np.floor(m["col"][:, 0] * 16).astype(int) == SLOTS.index("stripe")) & (v[:, 1] > J["head"][1] + .02))
+    x = v[q]
+    d = np.linalg.svd(x - x.mean(0), full_matrices=False)[2][0]
+    d = d * np.sign(d[0])
+    s = (x - x.mean(0)) @ d
+    a, b = c + np.array(new) * R
+    e = (b - a) / np.linalg.norm(b - a)
+    k = np.cross(d, e)                                        # 转过去，粗细不变，长短按新的两头
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    side = (x - x.mean(0) - np.outer(s, d)) @ (np.eye(3) + K + K @ K / (1 + d @ e)).T
+    v[q] = (a + b) / 2 + side + np.outer(s * np.linalg.norm(b - a) / np.ptp(s), e)
+    return v.astype(np.float32)
+
+
+def patch(path, how, *k):
+    """改做好的 glb：只动位置那一段，别的字节原样。"""
+    d = bytearray(open(path, "rb").read())
+    n = struct.unpack("<I", d[12:16])[0]
+    j = json.loads(d[20:20 + n])
+    at = 28 + n
+    kind = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
+
+    def acc(i):
+        a = j["accessors"][i]
+        c = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
+        o = at + j["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0)
+        return np.frombuffer(d, kind[a["componentType"]], a["count"] * c, o).reshape(-1, c), o
+    p = next(m for m in j["meshes"] if m["name"] == "cloth")["primitives"][0]
+    s = j["skins"][0]
+    J = {j["nodes"][i]["name"]: np.linalg.inv(b.reshape(4, 4).T)[:3, 3] for i, b in zip(s["joints"], acc(s["inverseBindMatrices"])[0])}
+    v, o = acc(p["attributes"]["POSITION"])
+    col = acc(p["attributes"]["COLOR_0"])[0]
+    m = dict(v=v.copy(), t=acc(p["indices"])[0].reshape(-1, 3).astype(int), col=col / 255 if col.dtype == np.uint8 else col)
+    w = how(m, J, *k)
+    del v
+    a = j["accessors"][p["attributes"]["POSITION"]]
+    a["min"], a["max"] = [float(x) for x in w.min(0)], [float(x) for x in w.max(0)]
+    head = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode()
+    head += b" " * (-len(head) % 4)
+    d[o:o + w.nbytes] = w.astype("<f4").tobytes()
+    body = bytes(d[at - 8:])
+    open(path, "wb").write(b"glTF" + struct.pack("<II", 2, 20 + len(head) + len(body)) + struct.pack("<I", len(head)) + b"JSON" + head + body)
+    print("%s 动了 %d 个点，最多 %.1f 厘米" % (path.split("/")[-1], (np.abs(w - m["v"]).max(1) > 1e-4).sum(), np.abs(w - m["v"]).max() * 100))
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--collar":                           # taper.py --collar 从多高起（米） 前头几成 后头几成 文件...
+        for f in sys.argv[5:]:
+            patch(f, collar, *map(float, sys.argv[2:5]))
+    elif sys.argv[1] == "--repin":                          # taper.py --repin side|top 头心x 头心y 头心z 头半径 文件...（头心、半径是 dress.py 打出来的那行）
+        from wardrobe import STICK
+        x = list(map(float, sys.argv[3:7]))
+        for f in sys.argv[7:]:
+            patch(f, repin, np.array(x[:3]), x[3], STICK[sys.argv[2]])
+    else:
+        *files, mid, low = sys.argv[1:]
+        for f in files:
+            patch(f, taper, float(mid), float(low))

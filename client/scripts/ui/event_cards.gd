@@ -449,6 +449,8 @@ func show_result(e: Dictionary) -> void:
 						line = changed if line == "" else line + "　" + changed
 				if line != "":
 					m._toast(line)
+			elif not lines.is_empty():  # 我这头看见的那一句（content/drama.yaml 的 other）
+				m._toast(str(lines[0].t))
 			elif Near.known(m.life):  # 还不认识的人遇到了什么，不知道
 				var other: String = m._other()
 				var ev: Dictionary = m.events_by_id.get(e.events[other], {})

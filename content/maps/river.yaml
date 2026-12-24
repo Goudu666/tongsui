@@ -13,6 +13,7 @@ areas:
 exits:
   - { id: to_street, at: 60, to: street, arrive: 3940, label: 回楼下 }
   - { id: to_across, at: 3560, to: across, arrive: 60, label: 过桥, ride: 60 }
+  - { id: to_lantern, at: 3320, to: lantern, arrive: 100, label: 沿河走到河湾, ride: 20 }
 
 spots:
   - { id: river_dawn, at: 300, area: river, actions: [ run_dawn ] }

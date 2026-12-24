@@ -464,7 +464,8 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   // 20 世（40 个人）：14 世的时候一格只有 28 个人，有房的比例上下差十几个点，「一档隔开一截」碰运气
   // 40 世（80 个人）：随机事件加了三档童年以后（PR 随机事件那一笔），20 世一挪种子就在 15 个点上下翻：60 世量的是
   // 有房 18% / 40% / 86%、坐办公室 32% / 78% / 90%，20 世抽出过 20% / 30% / 93% 和 43% / 80% / 78%
-  const N = 40;
+  // 80 世（160 个人）：小康那一格真值是四成一到四成三（各量 800 个人），40 世抽出过 35%，和清贫那格就隔不开 15 个点了
+  const N = 80;
   const HOMES = ["home_own", "home_share", "home_fixed"];
   const homeOf = (o) => (o.effects.flags.includes("home_own") ? 2 : HOMES.some((h) => o.effects.flags.includes(h)) ? 1 : 0);
   const settleFirst = (s, r, e, open) => {
@@ -487,7 +488,8 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   const solo = T.map((_, i) => cell("一个人念书", i)), lazy = T.map((_, i) => cell("不上心", i));
   const P = (x) => Math.round(x * 100) + "%";
   // 三档拉开：同样一个人念书，三十岁自己的房 清贫 < 小康 < 殷实，一档隔开一截
-  assert.ok(solo[0].own + 0.15 <= solo[1].own && solo[1].own + 0.15 <= solo[2].own, `一个人念书三十岁有房 ${solo.map((c) => P(c.own)).join(" / ")}：三档没拉开`);
+  // 清贫和小康真值差二十个点上下，160 个人一抽上下差得出十个点（抽出过 21% / 36%），所以头一档只要求隔开 10 个点
+  assert.ok(solo[0].own + 0.1 <= solo[1].own && solo[1].own + 0.15 <= solo[2].own, `一个人念书三十岁有房 ${solo.map((c) => P(c.own)).join(" / ")}：三档没拉开`);
   assert.ok(solo[0].med < solo[1].med && solo[1].med < solo[2].med, `三十岁的积蓄 ${solo.map((c) => c.med).join(" / ")}：三档没拉开`);
   // 二十二岁坐办公室：考的是同一条线，可头一年要自己垫一笔（殷实人家家里出），清贫人家二十二岁手里那点钱多半不够
   assert.ok(solo[0].desk + 0.2 <= solo[1].desk && solo[1].desk + 0.1 <= solo[2].desk, `一个人念书二十二岁坐办公室 ${solo.map((c) => P(c.desk)).join(" / ")}：三档没拉开`);

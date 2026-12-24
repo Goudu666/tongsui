@@ -77,7 +77,7 @@
   when: [1020, 1320]
   hint: 楼道黑着，有人在掏钥匙。
   weight: 3
-  requires: { flags: [p_estranged], notFlags: [p_reunited] }
+  requires: { flags: [p_estranged], notFlags: [p_reunited, p_fight_quota, p_fight_money, p_fight_words] }   # 有由头的，和好认的是那一桩（debts.yaml）
   title: 黑着的楼道
   text: 楼道的声控灯坏了。黑地里有人在对门掏钥匙，半天没掏出来。那串钥匙的响声，你还认得。
   options:
@@ -243,7 +243,7 @@
   when: [1020, 1260]
   hint: 铁桥上的灯亮了。
   weight: 8   # p_missed 的回收
-  requires: { flags: [p_missed] }
+  requires: { flags: [p_missed], notFlags: [p_deflect, married_other] }   # 说了没接的、各自成了家的，另有两版（debts.yaml）
   title: 铁桥上
   text: 铁桥上的灯亮了。你们靠着栏杆，跟当年一样站着。当年没说出口的那句话，就在嘴边。
   options:

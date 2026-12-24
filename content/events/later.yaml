@@ -124,7 +124,7 @@
     - id: own
       text: 各吃各的，清净
       tags: [solitude]
-      effects: {}
+      effects: { bond: { close: -3 }, }
 
 - id: lt_gk_class
   kind: solo
@@ -190,7 +190,7 @@
     - id: call
       text: 给TA孩子打电话
       tags: [patient]
-      effects: { self: { mood: -2 } }
+      effects: { bond: { close: -3 }, self: { mood: -2 } }
 
 - id: lt_ward
   kind: solo

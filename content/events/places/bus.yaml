@@ -96,8 +96,10 @@
     - { id: share, text: "坐一个座，一人一半", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: stand, text: "都说不坐，站得住", tags: [ competitive ], effects: { self: { mood: 4, body: 0.1 } } }
     - { id: loop, text: "坐到头，不下车", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: sit, text: 自己先坐下了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     share: { text: "一人悬着半边。拐弯的时候，谁也没敢松手。", memory: 一人半个座, bond: { sync: 5, close: 5 } }
     stand: { text: "站了一站地，一块儿坐下了。", memory: 站了一站地, bond: { sync: 5, close: 4 } }
     loop: { text: "哪一站都有个说头。说到终点，还差两站没说完。", memory: 没说完的站, bond: { sync: 5, close: 5 } }
+    sit: { text: 一块儿坐下去的，卡住了。一车的人帮着往起拽。, memory: 卡住了, bond: { sync: 2, close: 5 } }
   dissonance: { text: "一个让人扶到前头，一个让人扶到后头，隔着一车人点了点头。", bond: { close: 1 } }

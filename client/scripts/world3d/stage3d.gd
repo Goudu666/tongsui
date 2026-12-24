@@ -20,6 +20,7 @@ const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 const Look := preload("res://scripts/world3d/look3d.gd")
+const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
 
@@ -130,6 +131,7 @@ var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
 var season := "spring"
+var means := {}
 var weather := ""
 var today := ""                   ## 外头今天下的（只管积雪，不管天阴不阴）
 var look := "childhood"
@@ -141,6 +143,13 @@ var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
 ## 这一刻的光（剧情镜头用）：空着就照钟点来。能写的有 key 主光色、sun 太阳往哪走（Vector3）、rim [往哪照, 颜色, 多亮]、
 ## lamp 灯开几成、ratio 光比。写完叫一声 _apply_time()，演完清空再叫一声
 var moment := {}
+var swell := 0.0             ## 副歌涨到几成（audio/main_observer.gd 每帧写）：人的边光、灯晕、霓虹跟着亮一点
+var _swell := 0.0
+var age := ""               ## 几岁了（五个阶段键）。和 look（街上是哪个年代）不是一回事
+var _mood := "child"         ## 这会儿跟着哪首歌的颜色（mood3d.gd）
+var _tone: Dictionary = Mood.tone("child")
+var _tone_from := {}
+var _tone_t := 1.0
 var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
 var _borrowed := {}             ## 拍照时借来的钟点和天气：{minute, night, weather}；真的那份记在 _real 里，还的时候放回去
 var _real := {}
@@ -210,7 +219,7 @@ func _build_viewports() -> void:
 
 
 ## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
-## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
+## 电脑上 2、手机上 6：相机从 10 米挪到 6.5 米以后，手机上原来的 4 省得不够，早市一屏回到了 47 万面（docs/STAGE3D.md「手机上」）
 func _fit() -> void:
 	_render_scale = (0.8 if phone() else 1.0) * float(RUNGS[rung][0])
 	vp.mesh_lod_threshold = lod_px()
@@ -223,7 +232,7 @@ static func phone() -> bool:
 
 
 static func lod_px() -> float:
-	return (4.0 if phone() else 2.0) * float(RUNGS[rung][1])
+	return (6.0 if phone() else 2.0) * float(RUNGS[rung][1])
 
 
 func _resize() -> void:
@@ -472,6 +481,8 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.stage = self
 			root3d.add_child(set3d)
 			set3d.build(sc, look, season)
+			if set3d.has_method("boughs"):
+				set3d.boughs(id)
 			set3d.harden()
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
@@ -494,6 +505,7 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.set_season(season)
 	set3d.visible = true
 	_redress()
+	_retone(true)
 	_apply_time()
 	_apply_season()
 	recall()
@@ -564,6 +576,30 @@ func set_look(p_look: String) -> void:
 		set3d.set_look(look)
 
 
+## 几岁了（五个阶段）：颜色跟着这个年纪的歌走，长大那一下慢慢换
+func set_age(p_age: String) -> void:
+	if p_age == age:
+		return
+	var first := age == ""
+	age = p_age
+	_retone(first or Cine.steady)
+	_apply_time()
+
+
+## 该用哪一套颜色（mood3d.gd）。换图当场换，长大走 Mood.FADE 秒
+func _retone(at_once: bool) -> void:
+	var want: String = Mood.pick(scene_id, age)
+	if want != _mood:
+		_mood = want
+		_tone_from = {} if at_once else _tone
+		_tone_t = 1.0 if at_once else 0.0
+	elif at_once:
+		_tone_t = 1.0
+	_tone = Mood.mix(_tone_from, Mood.tone(_mood), smoothstep(0.0, 1.0, _tone_t))
+	if set3d != null and set3d.has_method("set_tone"):
+		set3d.set_tone(_tone)
+
+
 ## p_weather：这张图上正下着的（屋里的图是 ""，天不阴）；p_today：外头今天下的（楼里那张图下雪天楼顶、楼下照样积满）
 func set_season(p_season: String, p_weather: String, p_today := "") -> void:
 	if (p_season == "summer") != (season == "summer"):
@@ -604,16 +640,26 @@ func borrow_air(what: Dictionary) -> void:
 		_apply_time()
 
 
-## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）
-func clothes_season() -> String:
-	return "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）。给了 role 就把 TA 的家境带在前头（rich_winter）
+func clothes_season(role := "") -> String:
+	var s := "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
+	var m := str(means.get(role, ""))
+	return s if m == "" else m + "_" + s
+
+
+## 两个人现在穿得起哪身（means3d.gd）：{ qing, mei }，"rich"、"poor" 或者 ""
+func set_means(p_means: Dictionary) -> void:
+	if means == p_means:
+		return
+	means = p_means
+	_redress()
 
 
 ## 换了季、进出屋子：衣服不对的人拆掉，_sync_actors 照新的搭一个。换季、换图都在转场里头，看不见
 func _redress() -> void:
 	for r: String in figures.keys():
 		var f: Node3D = figures[r]
-		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season()):
+		if f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season(r)):
 			f.queue_free()
 			figures.erase(r)
 	for n in folk_figs.keys():
@@ -690,7 +736,7 @@ func _apply_time() -> void:
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
 	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
-	var pal := palette_at(minute, night, overcast)
+	var pal := Mood.tint(palette_at(minute, night, overcast), _tone, Look.dusk(minute), night, overcast)
 	pal[0] = moment.get("key", pal[0])
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
@@ -698,8 +744,8 @@ func _apply_time() -> void:
 	if SET_TINT.has(scene_id):
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
-		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.62, 0.35, night))
-	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)))
+		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.36, 0.22, night))
+	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio, 2.5 if scene_id in SLANT_SETS else 1.8)
 	var day_dir := Look.sun_dir(scene_id, minute, scene_id in SLANT_SETS, scene_id in CLASS_SETS)
 	if set3d != null and "sun_to" in set3d and not set3d.sun_to.is_empty():
 		var by_day: Vector3 = set3d.sun_to.get("day", day_dir)
@@ -726,7 +772,7 @@ func _apply_time() -> void:
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
 	rim.light_color = edge[1]
-	rim.light_energy = edge[2]
+	rim.light_energy = float(edge[2]) * (1.0 + 0.4 * _swell)
 	sky.set_shader_parameter("zenith", pal[2])
 	sky.set_shader_parameter("mid", pal[3])
 	sky.set_shader_parameter("horizon", pal[4])
@@ -744,9 +790,12 @@ func _apply_time() -> void:
 	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
 	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
-	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
+	# 阴天、下雨下雪的白天：屋里早早开了灯，灯是暖的、窗外是冷的，不然一屋子一个灰
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4), early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
+	if set3d != null and "neon_lift" in set3d:
+		set3d.neon_lift = 0.85 + 0.55 * _swell
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 		var clear := (1.0 - overcast) * (1.0 - night)
@@ -754,7 +803,7 @@ func _apply_time() -> void:
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
 	if post != null:
-		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS)
+		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell)
 
 
 func _process(delta: float) -> void:
@@ -767,6 +816,13 @@ func _process(delta: float) -> void:
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
 	var who = world.me() if world.has_method("me") else null
+	if _tone_t < 1.0:
+		_tone_t = minf(1.0, _tone_t + delta / Mood.FADE)
+		_retone(false)
+		_apply_time()
+	if absf(swell - _swell) > 0.004:   # 副歌进来、出去的那一小节才重算
+		_swell = move_toward(_swell, swell, delta * 1.6)
+		_apply_time()
 	cine.tick(delta, who.heading() if who != null else 0.0)
 	_sync_camera()
 	_sync_actors(delta)
@@ -777,17 +833,41 @@ func _process(delta: float) -> void:
 
 
 func _apply_lamps() -> void:
+	# 夜里一个画面一盏主灯：人跟前那盏照旧，离得越远越让着它，黑的地方才有得看。
+	# 屋里（pool 不到 1 的那几首歌）更狠：只留最近的一盏，走到两盏当中慢慢交接
+	var single: bool = scene_id in SLANT_SETS and float(_tone.pool) < 1.0
+	var near := INF
+	if single and night > 0.0:
+		for l in _lamps:
+			if is_instance_valid(l[0]) and float(l[1]) > 0.0:
+				near = minf(near, _off_centre(l[0]))
 	for l in _lamps:
 		if not is_instance_valid(l[0]):
 			continue
 		var light: Light3D = l[0]
 		var on: float = _lamp_on * float(l[1]) * (set3d.lamp_share(light.position) if set3d != null and set3d.has_method("lamp_share") else 1.0)  # 白天不点：屋里靠窗光，灯一开就分不出亮暗
+		if night > 0.0:
+			var far := smoothstep(0.3, 1.8, _off_centre(light) - near) if single else smoothstep(3.0, 7.5, absf(light.position.x - cam.position.x))
+			on *= lerpf(1.0, lerpf(1.0, float(_tone.lone), far), night)
+		if light.has_meta("neon"):
+			on *= 1.0 + 0.25 * _swell * float(_tone.neon)
+		if light is OmniLight3D and scene_id in SLANT_SETS:  # 屋里的灯照得到多大一圈：中年的家、租的屋子只照亮跟前
+			var full: float = light.get_meta("range", light.omni_range)
+			light.set_meta("range", full)
+			light.omni_range = full * lerpf(1.0, float(_tone.pool), night)
 		light.visible = on > 0.02
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
+## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
+func _off_centre(light: Light3D) -> float:
+	return Vector2(light.position.x - cam.position.x, light.position.y - cam.position.y).length()
+
+
 ## 2D 镜头看到的世界矩形 → 3D 相机（Z = 0 的面上逐像素重合）
 func _sync_camera() -> void:
+	if set3d != null and set3d.has_method("show_boughs"):
+		set3d.show_boughs(lens == null)
 	if lens != null:
 		lens.aim(cam)
 		return
@@ -857,7 +937,7 @@ func _sync_actors(delta: float) -> void:
 			f = Figure.new()
 			root3d.add_child(f)
 			f.scale = Vector3.ONE * FIG_SCALE
-			f.build(r, a.stage, {"season": clothes_season()})
+			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
 		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)

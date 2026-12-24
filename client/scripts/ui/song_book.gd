@@ -80,6 +80,22 @@ static func bar_len(s: Dictionary) -> float:
 	return 60.0 / float(s.get("bpm", 100.0)) * float(s.get("beats", 4))
 
 
+## 放到第 t 秒，副歌涨到几成（0 平时，1 副歌里）：踩着副歌头一拍起，半小节涨满；出了副歌一小节落回去。
+## 画面照它亮一点（world3d/stage3d.gd 的 swell）。按写好的段落算，不看音量，不然画面会抖
+static func swell(s: Dictionary, t: float) -> float:
+	var bar := bar_len(s)
+	var out := 0.0
+	var parts: Array = s.get("sections", [])
+	for i in parts.size():
+		var name := str(parts[i].get("name", ""))
+		if not (name.begins_with("chorus") or name == "drop"):
+			continue
+		var from := float(parts[i].get("bar", 0)) * bar
+		var to := float(parts[i + 1].get("bar", 0)) * bar if i + 1 < parts.size() else float(s.get("seconds", from + 8.0 * bar))
+		out = maxf(out, smoothstep(from, from + bar * 0.5, t) * (1.0 - smoothstep(to, to + bar, t)))
+	return out
+
+
 ## 某一段从第几秒起；没有这一段是 -1
 static func section_at(s: Dictionary, section: String) -> float:
 	for sec in s.get("sections", []):

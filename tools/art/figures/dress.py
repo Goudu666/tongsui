@@ -147,6 +147,8 @@ def bind(m, pieces, b, names):
             free = w[:, lower].sum(1)
             w[:, lower] *= (1 - stay)[:, None]
             w[:, names.index("hips")] += free * stay
+        elif n.startswith("wrist"):  # 手表：只认自己那只胳膊
+            w = near(x, limb)
         elif n.startswith("hairpin"):
             w = np.zeros((len(x), len(names)), np.float32)
             w[:, names.index("head")] = 1
@@ -343,6 +345,8 @@ def main():
                 parts["bare"] = bare
             print("%s 多盖住 %d 面皮，补上 %d 面" % (who, len(hid), len(bare["t"]) if bare else 0))
             hid = spots(game["skin"], hid)
+        if own != who and hid and len(hid["in"]) < 12:  # 只多盖住几个点：台上那份减过面，一片也对不上，不如不剪
+            hid = {}
         json.dump(hid if own != who else [int(x) for x in hid], open(at("_hide.json"), "w"), separators=(",", ":"))
         # 长头发要落在衣服外头：领子、肩膀留一份给梳头的用
         s = [W.shell(p["X"], p["close"]) for p in pieces if p["name"].startswith(("coat", "collar", "sleeve", "shirt", "knit"))]

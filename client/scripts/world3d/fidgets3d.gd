@@ -791,7 +791,7 @@ func _nudge(p: Dictionary, n: String, v: Vector3) -> void:
 
 ## 空着的那只手：拎着包就换另一只来做。"r" 是靠镜头那只
 func _spare() -> String:
-	return "l" if f.bag != null and f.bag.holding() and f.bag.arm() == "r" else "r"
+	return "l" if f.bag != null and f.bag.arm() == "r" else "r"
 
 
 func _near(dir: int) -> String:

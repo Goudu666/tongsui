@@ -49,6 +49,7 @@ var resting := true        ## 待机这一轮还稳稳站着，小动作没开�
 var _slip := 0.0           ## 待机的钟停过多久
 var _was_t := 0.0
 var _keys: Dictionary = {}
+var _ways: Dictionary = {}  ## 哪只手从哪个姿势到哪个，要给多久
 
 const Faces := preload("res://scripts/world3d/faces3d.gd")
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
@@ -165,12 +166,14 @@ func _pick_spot(i: float) -> Vector2:
 ## 照一张时间表摆到第 t 秒
 func perform(p: Dictionary, play_: Array, t: float, dir: int) -> void:
 	var used: Array = []
+	var from: Array = []
 	for row: Array in play_:
 		# 更早的姿势早就走完了，从最近还没走完的那一个接着算
 		if row[0] <= t + 0.1 and t - float(row[0]) - float(row[1]) > 2.6:
-			used = used.slice(-1)      # 前一个还留着：身子是从它那儿飘过来的，扔了就少飘的那一截
-		used.append([row[0], row[1], _key(row[2]), row[3]])
-	_mid(p, used, t, dir)
+			from = used.slice(-1)      # 前一个给身子留着：脊柱是从它那儿飘过来的，扔了就少飘的那一截
+			used.clear()
+		used.append([row[0], row[1], _key(row[2]), row[3], row[2]])
+	_mid(p, from + used, t, dir)
 	_feet(p, used, t, dir)
 	for n: String in ["l", "r"]:
 		_arm(p, used, t, dir, n)
@@ -296,22 +299,28 @@ static func _side(n: String, dir: int) -> String:
 
 ## 手走得远就走得久（Fitts 定律的意思）：时间表上写的是身子多快到，胳膊要抡大半圈的那几下，照它走就太急
 func _by_reach(used: Array, a: String) -> Array:
+	if used.size() < 2:
+		return used
 	var out := [used[0]]
 	for i in range(1, used.size()):
 		var row: Array = used[i]
 		if row[3] != "in":
-			var was: Dictionary = _arm_of(used[i - 1][2], a)
-			var to: Dictionary = _arm_of(row[2], a)
-			var far := 0.0
-			if was.has("at") != to.has("at") or was.get("on", "") != to.get("on", ""):
-				far = 2.0
-			elif to.has("at"):
-				far = (was.at as Vector3).distance_to(to.at) * (1.0 if to.on == "head" else 3.0 / f.height)
-			else:
-				far = (was.get("sh", HANG.sh) as Vector3).distance_to(to.get("sh", HANG.sh))
-			row = [row[0], maxf(row[1], 0.10 + 0.15 * minf(far, 2.4)), row[2], row[3]]
+			var way: String = used[i - 1][4] + ">" + row[4] + a
+			if not _ways.has(way):
+				_ways[way] = 0.10 + 0.15 * minf(_way(_arm_of(used[i - 1][2], a), _arm_of(row[2], a)), 2.4)
+			if _ways[way] > row[1]:
+				row = [row[0], _ways[way], row[2], row[3]]
 		out.append(row)
 	return out
+
+
+## 这只手从一个姿势到另一个要抡多远，折成弧度上下的一个数
+func _way(was: Dictionary, to: Dictionary) -> float:
+	if was.has("at") != to.has("at") or was.get("on", "") != to.get("on", ""):
+		return 2.0
+	if to.has("at"):
+		return (was.at as Vector3).distance_to(to.at) * (1.0 if to.on == "head" else 3.0 / f.height)
+	return (was.get("sh", HANG.sh) as Vector3).distance_to(to.get("sh", HANG.sh))
 
 
 func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:

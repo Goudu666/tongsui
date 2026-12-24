@@ -388,9 +388,9 @@ function worldStartDay(s: LifeState, c: Content) {
     var lone = t.stage === "old" && ctx.alone;
     var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
     if (solos.length > 0 && lifeRand(s) < chance) {
-      var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * (lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight); })!;
+      var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * (lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight) * (breathBacks(c, e) ? BREATH_BACK : 1); })!; // 收从前那一笔的先来（breath.ts）
       // 满的日子，抽到的不一定留（breath.ts）。六十岁以后不减：五年才一个日子，减了那几件就一辈子轮不到
-      if (t.stage === "old" || breathKeep(s, story, msDue, fate, role, pick)) fate[role] = pick.id;
+      if (t.stage === "old" || breathKeep(s, c, story, msDue, fate, role, pick)) fate[role] = pick.id;
     }
   }
 

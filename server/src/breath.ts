@@ -11,7 +11,12 @@ var BREATH_SEC = 12;
 /** 两个人一起的那几样先来：只歇这么多秒。一个人的小事让着它们 */
 var BREATH_BOTH = 6;
 /** 一天里已经排了几样，没有下文的小事留下来的机会：排得越满留得越少。什么都没排的日子照旧 */
-var BREATH_CROWD = [1, 0.35, 0.15, 0.1];
+var BREATH_CROWD = [1, 0.3, 0.12, 0.08];
+
+/** 平常小事里抽一件：收得回从前那一笔的，分量乘这么多。占的是平常小事的位子，一世不多来几件 */
+var BREATH_BACK = 2;
+/** 一个标记底下挂的事超过这么多件，说的就是过的什么日子，不是从前那一笔 */
+var BREATH_BACK_MANY = 8;
 
 interface WorldState {
   /** 还要歇几秒。可选：不用歇的、旧存档没有 */
@@ -38,13 +43,14 @@ function breathStep(w: WorldState, dtSec: number): void {
 /**
  * 今天排得满不满：主线、关口、两个人的事、家里安排的、另加的一件、一辈子的线，一样算一样。满的日子，抽到的那件小事不一定留（worldStartDay）。
  * 有下文的一定留（breathLeads）：少来一回，后头几十年的线和结局就断了。
+ * 收从前那一笔的也一定留（breathBacks）：小时候选的那一下，等了几十年才轮到它有下文。
  * 只有他这样的人才碰得上的（这户人家的、这一行的、从前选出来的）减一半：全按谁都碰得上的减，窗口窄的那几件一辈子也轮不到
  */
-function breathKeep(s: LifeState, story: { mirror: string | null; qing?: string | null; mei?: string | null }, msDue: boolean, fate: WorldState["fate"], role: Role, ev: LifeEvent): boolean {
+function breathKeep(s: LifeState, c: Content, story: { mirror: string | null; qing?: string | null; mei?: string | null }, msDue: boolean, fate: WorldState["fate"], role: Role, ev: LifeEvent): boolean {
   // 十二岁以前三个月就是一个日子，一世一半的日子在这儿：每天都当已经排了一样
   var n = (lifeTimeAt(s.turn).stage === "childhood" ? 1 : 0) + (msDue ? 1 : 0) + (story.mirror || fate.mirror ? 1 : 0) + (story[role] ? 1 : 0) + (fate.side ? 1 : 0) + (fate.treat ? 1 : 0) + (fate.arc && fate.arc[role] ? 1 : 0);
   var keep = BREATH_CROWD[Math.min(n, BREATH_CROWD.length - 1)];
-  if (keep >= 1 || breathLeads(ev)) return true;
+  if (keep >= 1 || breathLeads(ev) || breathBacks(c, ev)) return true;
   if ((ev.requires.flags || []).length > 0) keep = (1 + keep) / 2;
   return lifeRand(s) < keep;
 }
@@ -55,6 +61,56 @@ function breathLeads(ev: LifeEvent): boolean {
     var e = o.effects;
     return e.flags.length > 0 || !!(e.drop && e.drop.length) || !!(e.flagsIf && e.flagsIf.length);
   });
+}
+
+/**
+ * 这件事收不收得回从前的一笔：它要的标记里，有一个是别的随机事里选出来的。
+ * 关口、主线也给的（成家、上哪儿上班），底下挂着一大串事的（有了孩子、断了来往），那是「他过的什么日子」，不算伏笔
+ */
+function breathBacks(c: Content, ev: LifeEvent): boolean {
+  if (breathBackOf !== c) { breathBackIds = breathBackMake(c); breathBackOf = c; }
+  return breathBackIds[ev.id] === true;
+}
+
+/** 算一遍记下来：排一天的事要问几百回。整条重新赋值，不往全局对象上加键（docs/SKILLS.md 第 6.5 节） */
+var breathBackIds: { [id: string]: boolean } = {};
+var breathBackOf: Content | null = null;
+
+function breathBackMake(c: Content): { [id: string]: boolean } {
+  var by: { [flag: string]: { [id: string]: boolean } } = {}; // 标记 -> 哪几件随机事选得出来
+  var born: { [flag: string]: boolean } = {}; // 关口、主线也给的
+  var add = function (flags: string[] | undefined, id: string | null): void {
+    for (var i = 0; flags && i < flags.length; i++) {
+      if (id === null) { born[flags[i]] = true; continue; }
+      if (!by[flags[i]]) by[flags[i]] = {};
+      by[flags[i]][id] = true;
+    }
+  };
+  var scan = function (ev: LifeEvent, id: string | null): void {
+    ev.options.forEach(function (o) {
+      add(o.effects.flags, id);
+      (o.effects.flagsIf || []).forEach(function (x) { add(x.add, id); });
+    });
+    var same = ev.resonance || {};
+    Object.keys(same).forEach(function (k) { add((same[k] as { flags?: string[] }).flags, id); });
+    if (ev.dissonance) add((ev.dissonance as { flags?: string[] }).flags, id);
+  };
+  c.events.forEach(function (e) { scan(e, e.kind === "mirror" || e.kind === "solo" ? e.id : null); });
+  if (c.story) c.story.events.forEach(function (e) { scan(e, null); });
+  var needs = function (e: LifeEvent): string[] {
+    var rq = e.requires || {};
+    return (rq.flags || []).concat((rq.either && rq.either.flags) || []);
+  };
+  var small = c.events.filter(function (e) { return e.kind === "mirror" || e.kind === "solo"; });
+  var hung: { [flag: string]: number } = {}; // 标记底下挂着几件
+  small.forEach(function (e) { needs(e).forEach(function (f) { hung[f] = (hung[f] || 0) + 1; }); });
+  var out: { [id: string]: boolean } = {};
+  small.forEach(function (e) {
+    needs(e).forEach(function (f) {
+      if (!born[f] && hung[f] <= BREATH_BACK_MANY && by[f] && Object.keys(by[f]).some(function (id) { return id !== e.id; })) out[e.id] = true;
+    });
+  });
+  return out;
 }
 
 /** 两个人的事也还得再等等：离上一件太近 */

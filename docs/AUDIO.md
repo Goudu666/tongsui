@@ -343,6 +343,7 @@ audio.ending_restart()                  # 结局曲从头再放
 ### 两套配乐
 
 `client/audio/songs/` 是后来写的歌，`client/audio/music/` 是早先那套（上面第 2、3 节说的）。菜单「音乐」那条旁边能换，记在 `user://audio.cfg`。
+安装包和网页包只带新歌（`export_presets.cfg` 不收 `audio/music/*`，省 14 MB），那颗换歌的按钮也就不摆；编辑器里两套都在。`unit_audio.gd` 看着：老的有的，新歌一首都不能少。
 **按首算**：歌单里没有的年纪、场合照放老的，所以新歌可以一首一首进来。两套都在 D 大调 / B 小调 / D 宫上，混着放、和街上的二胡碰上都不跑调。
 
 | | 老的那套 | 新歌 |

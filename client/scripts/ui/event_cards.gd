@@ -62,6 +62,24 @@ static func gate_track_line(kid_gate: bool, track_label: String, same := false) 
 	return "" if kid_gate or same or track_label == "" else "从今天起：%s。" % track_label
 
 
+var _dealt: Dictionary = {}   ## 眼前这张卡是照哪份摆的，服务器没认我选的那项时照它重摆
+
+
+## 服务器回了一句「不行」。卡上要是正写着「你选了……」，可它那边我还空着，就是没认我选的那项：把选项摆回来。
+## 不摆回来就两头都等着，谁也动不了（一个人过没有影子替你定，会一直停在这儿）。等一秒：回话和这句「不行」前后脚到
+func on_refused() -> void:
+	var picked := str(m.modal.get_meta("chosen", ""))
+	var id := str(m.modal.get_meta("waiting_event", ""))
+	if not m.modal.visible or picked == "" or id == "" or str(_dict(_dealt.get("event")).get("eventId", "")) != id:
+		return
+	await m.get_tree().create_timer(1.0).timeout
+	var now: Variant = m.last_world.get("event")
+	if not m.modal.visible or str(m.modal.get_meta("chosen", "")) != picked or str(m.modal.get_meta("waiting_event", "")) != id:
+		return
+	if now is Dictionary and str(now.get("eventId", "")) == id and not bool(_dict(now.get("chosen")).get(m.my_role, false)):
+		on_event_started(_dealt)
+
+
 func on_event_started(data: Dictionary) -> void:
 	var pe: Dictionary = data.event
 	if not pe.roles.has(m.my_role):
@@ -69,8 +87,9 @@ func on_event_started(data: Dictionary) -> void:
 		if not m.aside.offer(data) and not m.modal.visible:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
-	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
-	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")) or m.keeps.busy():
+	# 手上还看着一张（收工页、结果、挑习惯……）：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
+	# 只剩一条路的关口也一样：TA 选完就揭晓了，我这张还摆着没按（揭晓在后头压着），新来的事得排在揭晓后面
+	if m.reading() or m.keeps.busy() or (m.modal.visible and m.modal.has_meta("gate_only") and str(m.modal.get_meta("waiting_event", "")) != str(pe.eventId)):
 		m._held_event = data
 		return
 	# 家里的车把两个人接过来的（server/src/treat.ts）：车先到，再摆卡
@@ -87,6 +106,7 @@ func on_event_started(data: Dictionary) -> void:
 	var mirror: bool = pe.kind == "mirror"
 	if (pe.kind == "milestone" or ev.has("chapter")) and m.world != null and m.world.stage3d != null:
 		m.world.stage3d.cine.beat()   # 主线、人生关口：卡后头的街和天慢慢压过来
+	_dealt = data
 	if pe.kind == "milestone":
 		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))))
 		return
@@ -96,7 +116,9 @@ func on_event_started(data: Dictionary) -> void:
 		return
 	# 双人戏：满屏的一场，演完了再说选什么
 	if DuoUI.handles(pe):
-		m.duo.show(pe, ev)
+		var stage_pe := pe.duplicate()
+		stage_pe.locks = data.get("locks", pe.get("locks"))
+		m.duo.show(stage_pe, ev)
 		return
 	# 主线的选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
 	var my_locks: Dictionary = _dict(_dict(data.get("locks", pe.get("locks"))).get(m.my_role))

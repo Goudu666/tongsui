@@ -138,6 +138,12 @@ function walkTick(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
     p.y = -1;
     return;
   }
+  // 领着的已经定了（就这么过），跟着的还没：不拽着 TA，让 TA 自己走去做事。拽着的话 TA 走一步退一步，要站满九十秒（SLOT_PATIENCE）
+  // 走开了就算松了手，下一段挨着了还能再牵
+  if (worldReady(life, p.lead) && !worldReady(life, you)) {
+    if (a.y !== b.y || Math.abs(a.x - b.x) > WALK_GAP_KID * 2) walkDrop(d, state, "act");
+    return;
+  }
   var slot = w.slot, age = lifeAgeAt(life.turn), gap = age < 12 ? WALK_GAP_KID : age >= WALK_OLD_AGE ? WALK_GAP_OLD : WALK_GAP;
   if (a.y !== b.y) {
     if (b.y !== p.y) { walkDrop(d, state, "far"); return; } // 不是一块儿走散的（刚各忙完各的）：不硬拽

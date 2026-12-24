@@ -21,6 +21,7 @@ const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
+const CineUi := preload("res://scripts/ui/cine_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
 const TitleArt := preload("res://scripts/ui/title_art.gd")
@@ -84,6 +85,7 @@ var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
+var cinema: CineUi ## 剧情镜头（ui/cine_ui.gd，world3d/director3d.gd）：大事过后切几个镜头
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
@@ -445,6 +447,9 @@ func _build_layers() -> void:
 	ui.add_child(modal)
 	modal_back = Backdrop.new()
 	modal.add_child(modal_back)
+	cinema = CineUi.new(self)
+	ui.add_child(cinema)
+	ui.move_child(cinema, modal.get_index())   # 黑边在按钮上头、卡片底下
 	drama = DramaUi.new(self)
 	modal.add_child(drama.back())
 	modal_who = Cutin.new()
@@ -932,7 +937,7 @@ func _process(delta: float) -> void:
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
-	if modal.visible or after.on or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
+	if modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
 		fill_btn.visible = false
@@ -1328,6 +1333,7 @@ func _build_world() -> void:
 	Money.set_age(int(t.age))
 	world.set_home_look(_home_wealth(), Era.decade(_era_now()))
 	world.net = null if offline_preview else net
+	cinema.attach(world)
 	world.move_report.connect(_on_move_report)
 	world.note.connect(_toast)
 
@@ -1609,6 +1615,8 @@ func _refresh_partner() -> void:
 			# 人在画面里：纸条冒在头顶上（让开做事时头上那个小气泡）
 			var lift := 84.0 if other.action_label != "" else 50.0  # 正做着事的，头上还有「……中」那行字和小气泡
 			var head: Vector2 = world.get_canvas_transform() * (other.global_position - Vector2(0, other._height() + lift))
+			if cinema.rolling():
+				head = cinema.over_head(_other())
 			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
 	var box_top := maxf(hud.stats_top() + StatStrip.SIZE.y, hud.kid_rect().end.y) + 24.0  # 让开左上的成长账、孩子的小牌
@@ -1798,6 +1806,7 @@ func _bring_home() -> void:
 	for r: String in modal_who.shown:
 		if world != null and world.actors.has(r):
 			world.actors[r].feel(modal_who.shown[r])
+	cinema.on_mood(str(modal_who.shown.get(my_role, "")))
 	modal_who.shown = {}
 
 
@@ -1911,6 +1920,7 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "together":
 			_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
+			cinema.on_entry(e)
 			cards.show_result(e)
 		elif echo:
 			duet.show_echo(e)

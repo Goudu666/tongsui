@@ -51,10 +51,17 @@ float puffs(vec2 p, float seed) {
 	return best;
 }
 
+// 横着看到天的哪一段。正前方是 x / -z；转过三十四度以后接着匀匀地往外走，不然侧着拍（过肩镜头）云会拉成一条条竖道
+float across(vec3 d) {
+	float yaw = atan(d.x, -d.z);
+	float k = clamp(yaw, -0.6, 0.6);
+	return tan(k) + (yaw - k) * 1.468;
+}
+
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = d.y / max(sky_height, 0.01);
-	float az = d.x / max(-d.z, 0.05);
+	float az = across(d);
 	vec3 sd = normalize(sun_dir);
 	if (AT_CUBEMAP_PASS) {
 		COLOR = mix(horizon, mid, step(0.3, h));

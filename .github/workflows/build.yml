@@ -109,6 +109,8 @@ jobs:
           path: server/build
       - name: 拉 nakama-godot 插件
         run: bash tools/fetch_addons.sh --no-font
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
       - name: 开线 → 配对 → 进房间 → 重抽 → 投胎 → 收到实时世界；再来一遍同框走动，一方硬断 socket 自动重连
         run: bash tools/ci/e2e_online.sh
 
@@ -119,6 +121,8 @@ jobs:
       image: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v7
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
       - name: 插值缓冲 / 服务器时钟 / 地址解析 / 内容仓库
         run: bash tools/ci/client_unit.sh
 
@@ -152,6 +156,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then name="${GITHUB_REF_NAME#v}"; else name="0.1.${GITHUB_RUN_NUMBER}"; fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
       - name: 打包（插件 / 字体 / 服务器地址 / 冒烟测试 / 签名）
         id: apk
         env:

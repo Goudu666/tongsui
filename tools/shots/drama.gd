@@ -7,6 +7,7 @@ extends SceneTree
 var out_dir := "user://shots"
 var frames: Dictionary = {}
 var only: Array = []
+var cuts := false      ## --cuts：只看重场戏的分镜（world3d/cine_plan.gd），卡片不拍，快一半
 var main: Node
 
 
@@ -18,6 +19,8 @@ func _initialize() -> void:
 			frames = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("--frames=")))
 		if a.begins_with("--only="):
 			only = Array(a.trim_prefix("--only=").split(","))
+		if a == "--cuts":
+			cuts = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	_run()
 
@@ -50,7 +53,7 @@ func _drama(tag: String) -> void:
 	while main.drama.on:
 		main.drama._open = 9.0
 		main.drama._t = 9.0
-		await _frames(9 if i == 0 else 2)
+		await _frames(3 if main.cinema.rolling() else 9 if i == 0 else 2)
 		await _snap("%s_%02d" % [tag, i])
 		main.drama._t = 9.0
 		main.drama.tap()
@@ -75,15 +78,22 @@ func _run() -> void:
 			main.fx.dismiss()
 			await _wait(0.3)
 		main._close_modal()
-		_freeze()
+		if not cuts:
+			_freeze()
 		print("%s 摆好 %d 秒" % [id, Time.get_ticks_msec() / 1000])
 		if f.has("event"):
 			main.cards.on_event_started(f.event)
 			await _drama(str(id) + "_a")
-			await _frames(4)
-			await _snap(str(id) + "_b_card")
+			if not cuts:
+				await _frames(4)
+				await _snap(str(id) + "_b_card")
 		main._on_log_entries({"entries": [f.entry]})
 		await _drama(str(id) + "_c")
+		if cuts:
+			main._held_logs.clear()
+			main._held_event = {}
+			main._close_modal()
+			continue
 		await _frames(6)
 		for i in 40:  # 讣告是整屏一页，等它撕开铺平
 			if str(id) != "death" or main.fx.is_busy() and i > 25:

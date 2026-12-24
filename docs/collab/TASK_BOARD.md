@@ -57,6 +57,7 @@
 | `T-VIS-05` | `post3d.gdshader` 1/4 模糊与灯晕性能优化（无 mipmap） | `[AG]` | `client/shaders/3d/{blur_down,post3d}.gdshader` | `T-VIS-03` | `TODO` | 守住 Android GLES3 帧时间预算（≤ 33ms 目标） |
 | `T-VIS-06` | 显影管线 | `[CLAUDE]` | 独立新文件（三遍可分离 XDoG + 青梅挂网套印） | 无 | `DONE` | #122 已合入，#128 使用于街景留影 |
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 已接入街景留影，长卷回忆卡待接 |
+| `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
 
 ---
 
@@ -68,7 +69,7 @@
 | `T-MOD-02` | 挥手/呼唤/拉钩约定/追赶（`did.j`）3D 动作与表情姿态扩展 | `[AG]` | `client/scripts/world3d/figure3d.gd`, `client/scripts/world/actor.gd` | Spec 1/2 定稿 | `PR_OPEN` | #128 挥手和呼唤已接入；拉钩动作见 T-MOD-10 |
 | `T-MOD-03` | 雨天共伞 3D 道具与双人靠近撑伞视觉 | `[AG]` | `client/scripts/world3d/{figure3d,stage3d}.gd` | Spec 1 | `PR_OPEN` | #128、#129 单人打伞与双人共伞一起验证 |
 | `T-MOD-04` | 四季换装：两位主角夏装、冬装、孩子的春秋装，冬天进屋脱大衣 | `[CC]` | `tools/art/figures/seasons.py`、`client/scripts/world3d/{figure3d,stage3d}.gd`、`client/art3d/humans/*_{summer,autumn,winter}_*` | `T-MOD-01` | `DONE` | 主角十四身、街坊八身、远处人群三张，做法见 `CHARACTERS_HAIR_CLOTH.md` 第 6 节 |
-| `T-MOD-14` | 家境穿在身上：两位主角富贵、清贫各一套，五个岁数都有 | `[CC]` | `tools/art/figures/{wealth,wealth_kids,wealth_teen,wealth_elder}.py`、`client/scripts/world3d/means3d.gd`、`client/art3d/humans/*_{rich,poor}*` | `T-MOD-04` | `PR_OPEN` | 只读快照里已有的家境和钱，协议和存档不变；做法见 `CHARACTERS_HAIR_CLOTH.md` 第 7 节 |
+| `T-MOD-14` | 家境穿在身上：两位主角富贵、清贫各一套，五个岁数都有 | `[CC]` | `tools/art/figures/{wealth,wealth_kids,wealth_teen,wealth_elder}.py`、`client/scripts/world3d/means3d.gd`、`client/art3d/humans/*_{rich,poor}*` | `T-MOD-04` | `DONE` | 只读快照里已有的家境和钱，协议和存档不变；做法见 `CHARACTERS_HAIR_CLOTH.md` 第 7 节 |
 | `T-MOD-05` | 主角头部雕塑、发片、衣装与四肢重建 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,wardrobe,portrait_stage,hairdressing}.gd`、角色着色器及角色测试 | `T-MOD-01` | `DONE` | `codex/character-sculpt`，十套年龄造型和材质，转台、握持与侧颜回归测试，协议和存档不变 |
 | `T-MOD-06` | 青梅面部、发型与人物册美术升级 | `[CODEX]` | `client/scripts/world3d/{kit3d,figure3d,portrait_stage,hairdressing}.gd`、面部与头发着色器、`client/scripts/ui/portrait_book.gd`、角色测试 | `T-MOD-05` | `DONE` | `codex/face-art-direction`，按年龄重绘眉眼与鼻唇、调整头部曲面和头发投影、更新人物册构图，协议和存档不变 |
 | `T-MOD-07` | 人物整套重做：Blender 管线捏模、脸和眼睛、头发、日常衣服、新着色器 | `[CC]` | `tools/art/figures/**`、`client/art3d/figures/**`、`client/scripts/world3d/{figure3d,portrait_stage}.gd`、`client/shaders/3d/{figure*,ink}.*` | `T-MOD-06` | `PR_OPEN` | 取代 T-MOD-01、05、06 的建模和着色器（`hairdressing.gd`、`wardrobe.gd`、`face_anime`、`hair_anime`、`toon` 已删）。做法见 [`CHARACTERS.md`](../CHARACTERS.md)。`.glb` 由脚本生成，别手改，几条分支别同时提交 |

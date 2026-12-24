@@ -11,7 +11,7 @@ var BREATH_SEC = 12;
 /** 两个人一起的那几样先来：只歇这么多秒。一个人的小事让着它们 */
 var BREATH_BOTH = 6;
 /** 一天里已经排了几样，没有下文的小事留下来的机会：排得越满留得越少。什么都没排的日子照旧 */
-var BREATH_CROWD = [1, 0.4, 0.15, 0];
+var BREATH_CROWD = [1, 0.35, 0.15, 0.1];
 
 interface WorldState {
   /** 还要歇几秒。可选：不用歇的、旧存档没有 */
@@ -23,6 +23,11 @@ function breathTake(w: WorldState): void {
   w.breath = BREATH_SEC;
 }
 
+/** 起外号、说说 TA、留一天、挑习惯、定心思：不算事件，也是一张牌。答完了一样歇口气（room.ts） */
+function breathPage(w: WorldState, op: number, body: any): void {
+  if (op === OP.NICK || op === OP.NATURE || op === OP.KEEP || op === OP.HABIT || (op === OP.FOCUS && typeof body.id === "string")) breathTake(w);
+}
+
 /** 每一跳往下减（没有事摆着的时候才走） */
 function breathStep(w: WorldState, dtSec: number): void {
   if (w.breath === undefined) return;
@@ -31,20 +36,23 @@ function breathStep(w: WorldState, dtSec: number): void {
 }
 
 /**
- * 今天排得满不满：主线、关口、两个人的事、家里安排的、另加的一件，一样算一样。满的日子，抽到的那件小事不一定留（worldStartDay）。
- * 有下文的一定留：选了会留下标记的（成家、要孩子、拜师、开铺子），少来一回，后头几十年的线和结局就断了
+ * 今天排得满不满：主线、关口、两个人的事、家里安排的、另加的一件、一辈子的线，一样算一样。满的日子，抽到的那件小事不一定留（worldStartDay）。
+ * 有下文的一定留（breathLeads）：少来一回，后头几十年的线和结局就断了。
+ * 只有他这样的人才碰得上的（这户人家的、这一行的、从前选出来的）减一半：全按谁都碰得上的减，窗口窄的那几件一辈子也轮不到
  */
 function breathKeep(s: LifeState, story: { mirror: string | null; qing?: string | null; mei?: string | null }, msDue: boolean, fate: WorldState["fate"], role: Role, ev: LifeEvent): boolean {
-  var n = (msDue ? 1 : 0) + (story.mirror || fate.mirror ? 1 : 0) + (story[role] ? 1 : 0) + (fate.side ? 1 : 0) + (fate.treat ? 1 : 0);
+  var n = (msDue ? 1 : 0) + (story.mirror || fate.mirror ? 1 : 0) + (story[role] ? 1 : 0) + (fate.side ? 1 : 0) + (fate.treat ? 1 : 0) + (fate.arc && fate.arc[role] ? 1 : 0);
   var keep = BREATH_CROWD[Math.min(n, BREATH_CROWD.length - 1)];
-  return keep >= 1 || breathLeads(ev) || lifeRand(s) < keep;
+  if (keep >= 1 || breathLeads(ev)) return true;
+  if ((ev.requires.flags || []).length > 0) keep = (1 + keep) / 2;
+  return lifeRand(s) < keep;
 }
 
-/** 这件事有没有下文 */
+/** 这件事有没有下文：选了会留下标记（成家、要孩子、拜师、开铺子） */
 function breathLeads(ev: LifeEvent): boolean {
   return ev.options.some(function (o) {
     var e = o.effects;
-    return e.flags.length > 0 || !!(e.flagsIf && e.flagsIf.length) || !!(e.drop && e.drop.length);
+    return e.flags.length > 0 || !!(e.drop && e.drop.length) || !!(e.flagsIf && e.flagsIf.length);
   });
 }
 
@@ -65,4 +73,10 @@ function breathHold(s: LifeState, c: Content, both: boolean): boolean {
     if (ev && storyNow(ev, w.slot)) return true;
   }
   return false;
+}
+
+/** 一辈子的线今晚轮到他、只是还差这口气：先别急着去睡（pal.ts） */
+function breathArcSoon(w: WorldState, role: Role): boolean {
+  var id = w.fate.arc && w.fate.arc[role];
+  return w.slot >= ARC_SLOT && breathShort(w) && !!id && w.done.indexOf(id) < 0;
 }

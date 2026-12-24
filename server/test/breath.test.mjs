@@ -71,14 +71,18 @@ const half = C.events.find((e) => e.talk === "half").id;
 {
   const s = noon();
   const none = { mirror: null }, quiet = { mirror: null, qing: null, mei: null }, busy = { mirror: "x", qing: null, mei: null, side: "y", treat: "z" };
-  const idle = C.events.find((e) => anywhere(e) && !G("breathLeads")(e));
+  const idle = C.events.find((e) => anywhere(e) && !(e.requires.flags || []).length && !G("breathLeads")(e));
+  const own = C.events.find((e) => e.id === "ec_sea_money");
   const leads = C.events.find((e) => e.id === "y_kid");
   assert.ok(G("breathLeads")(leads), "要不要孩子有下文");
   const share = (fate, ev, ms = false) => { let k = 0; for (let i = 0; i < 400; i++) if (G("breathKeep")(s, none, ms, fate, "qing", ev)) k++; return k / 400; };
   assert.equal(share(quiet, idle), 1, "什么都没排的日子照旧");
   const one = share({ ...quiet, mirror: "x" }, idle);
-  assert.ok(one > 0.25 && one < 0.55, `排了一样，四成留下：${one}`);
-  assert.equal(share(busy, idle), 0, "排了三样，不再塞");
+  assert.ok(one > 0.25 && one < 0.45, `排了一样，三成半留下：${one}`);
+  const three = share(busy, idle);
+  assert.ok(three < 0.2, `排了三样，几乎不再塞：${three}`);
+  const his = share(busy, own);
+  assert.ok(his > 0.45 && his < 0.65, `从前选出来的那件减一半：${his}`);
   assert.equal(share(busy, leads, true), 1, "有下文的再满也留着");
-  console.log(`✓ 满的日子：排了一样留 ${Math.round(one * 100)}%，三样不留，有下文的一件不减`);
+  console.log(`✓ 满的日子：排了一样留 ${Math.round(one * 100)}%，三样留 ${Math.round(three * 100)}%，有下文的一件不减`);
 }

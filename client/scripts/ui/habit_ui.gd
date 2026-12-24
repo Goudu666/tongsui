@@ -11,6 +11,7 @@ const Card := preload("res://scripts/ui/habit_card.gd")
 const Sheet := preload("res://scripts/ui/habit_sheet.gd")
 const TagRow := preload("res://scripts/ui/tag_row.gd")
 const LEAD := 3.4      ## 过坎以后等这么久再递卡（飘字、印先落完）
+const REST := 6.0      ## 刚关上一张牌：静这么久再递，别关一张又来一张（docs/PACE.md）
 const TEXT := "挑个习惯"
 const BOX := "HabitOffer"
 const DAY_BOX := "HabitDay"
@@ -110,7 +111,7 @@ func _process(delta: float) -> void:
 	if m.world == null or m.offline_preview or not m.hud.visible:
 		return
 	if m.focus._covered() or not m._held_event.is_empty() or m.last_world.get("event") is Dictionary:
-		_wait = maxf(_wait, 0.8)
+		_wait = maxf(_wait, REST)
 		return
 	_wait -= delta
 	if _wait < 0.0:

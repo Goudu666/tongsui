@@ -379,17 +379,18 @@ function worldStartDay(s: LifeState, c: Content) {
     // 两个人的事（mirror）不管：「留下的那个领着回来的那个沿河走」这种，本来就是一个人从外地回来
     var far = outsideFar(s, c, role);
     var mayMeet = function (e: LifeEvent): boolean { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); };
+    // 一辈子的线（arc.ts）：和下面抽的那件各走各的，傍晚来。先排它：今天有它，小事就算多排了一样
+    var step = arcToday(s, c, role, mayMeet);
+    if (step) { if (!fate.arc) fate.arc = {}; fate.arc[role] = step; }
     var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
     // 六十岁以后五年才一个日子：两个人都在的那两三天，关口、主线已经够满，各自的小事让一让；对门走了以后的日子，每天必有一件，先说那几件跟 TA 有关的
     var lone = t.stage === "old" && ctx.alone;
     var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
     if (solos.length > 0 && lifeRand(s) < chance) {
       var pick = lifePickWeighted(s, solos, function (e) { return lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight; })!;
-      if (lone || breathKeep(s, story, msDue, fate, role, pick)) fate[role] = pick.id;
+      // 满的日子，抽到的不一定留（breath.ts）。六十岁以后不减：五年才一个日子，减了那几件就一辈子轮不到
+      if (t.stage === "old" || breathKeep(s, story, msDue, fate, role, pick)) fate[role] = pick.id;
     }
-    // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来
-    var step = arcToday(s, c, role, mayMeet);
-    if (step) { if (!fate.arc) fate.arc = {}; fate.arc[role] = step; }
   }
 
   // 主线今天在另一片上（在外地念书的人，过年那天的楼里、临走那天的楼下）：这一天就在那一片醒来——放假回来了、要走的那天还在家。

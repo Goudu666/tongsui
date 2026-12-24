@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../client"
 
+# get 存到哪 网址：合得勤的时候 GitHub 会限流（429），断了也有，都隔一会儿再来，前后最多等五分钟
+get() { curl -fL --progress-bar --retry 6 --retry-all-errors --retry-max-time 300 --connect-timeout 20 -o "$1" "$2"; }
+
 NAKAMA_GODOT_TAG="v3.4.0"
 WENKAI_TAG="v1.522"
 # 寒蝉全圆体 v3.000（OFL 1.1，github.com/Warren2060/ChillRound）：取 npm 上原样打包的那份（只有一个 ttf），校验和钉死
@@ -31,18 +34,18 @@ fi
 if [[ " $* " != *" --no-font "* ]]; then
   echo "→ 霞鹜文楷 ${WENKAI_TAG}（约 25 MB，正式打包前建议用 pyftsubset 裁成常用字）"
   mkdir -p fonts
-  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o fonts/LXGWWenKai-Regular.ttf \
+  get fonts/LXGWWenKai-Regular.ttf \
     "https://github.com/lxgw/LxgwWenKai/releases/download/${WENKAI_TAG}/LXGWWenKai-Regular.ttf"
   echo "→ 寒蝉全圆体 3.000（约 6 MB，界面字）"
   tmp="$(mktemp -d)"
-  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/chill.tgz" "$CHILL_ROUND_TGZ"
+  get "$tmp/chill.tgz" "$CHILL_ROUND_TGZ"
   echo "${CHILL_ROUND_SHA256}  $tmp/chill.tgz" | sha256sum -c --quiet -
   tar -xzf "$tmp/chill.tgz" -C "$tmp" package/ChillRoundF.ttf
   mv "$tmp/package/ChillRoundF.ttf" fonts/ChillRoundF.ttf
   echo "→ 思源黑体、思源宋体、Anton（约 43 MB，裁完 9 MB 左右）"
-  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/noto.ttf" "$GF/notosanssc/NotoSansSC%5Bwght%5D.ttf"
-  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/serif.ttf" "$GF/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
-  curl -fL --retry 6 --retry-all-errors --retry-delay 5 --progress-bar -o "$tmp/anton.ttf" "$GF/anton/Anton-Regular.ttf"
+  get "$tmp/noto.ttf" "$GF/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+  get "$tmp/serif.ttf" "$GF/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
+  get "$tmp/anton.ttf" "$GF/anton/Anton-Regular.ttf"
   printf '%s  %s\n' "$SERIF_SHA256" "$tmp/serif.ttf" "$NOTO_SHA256" "$tmp/noto.ttf" "$ANTON_SHA256" "$tmp/anton.ttf" | sha256sum -c --quiet -
   mv "$tmp/anton.ttf" fonts/Anton-Regular.ttf
   # 可变字体不进 client/（会被整个打进包里）：subset_font.py 从这儿切出 SansSC-Semi / SansSC-Black / SerifSC-Black

@@ -47,7 +47,7 @@ func _watch(m: Dictionary, f: Node3D, t: float) -> void:
 	m.up = float(m.get("up", 0.0)) + DT if lo > 0.03 else 0.0
 	m.hung = maxf(m.get("hung", 0.0), m.up)
 	for n: String in ["l", "r"]:
-		if float(f._pose.get("w_" + n, 0.0)) > 0.98 and absf(f._vel.get("y", 0.0)) < 0.05 and (f._vel.get("ik_at_" + n, Vector3.ZERO) as Vector3).length() < 0.05:
+		if float(f._pose.get("w_" + n, 0.0)) > 0.98 and f.speed_of("y") < 0.05 and f.speed_of("ik_at_" + n) < 0.05:
 			var got: Vector3 = f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)
 			var e := got.distance_to(f._pose["ik_at_" + n])
 			if e > float(m.get("miss", 0.0)):

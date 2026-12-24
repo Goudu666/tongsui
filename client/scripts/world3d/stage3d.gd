@@ -16,7 +16,6 @@ const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
-const Clear3D := preload("res://scripts/world3d/clear3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
@@ -922,29 +921,6 @@ func usual_eye() -> Dictionary:
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
 	return {"at": at, "eye": at + Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back,
 		DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back)}
-
-
-## 镜头对着 at（世界坐标，像素）、站着 who 这几个人的时候，再横挪多少像素，头上才不长东西（clear3d.gd）
-func step_aside(at: Vector2, who: Array, allowed: Callable) -> float:
-	if set3d == null or not "behind" in set3d or lens != null:
-		return 0.0
-	return set3d.behind.step_aside(_eye_at(at), who.map(_head_at), func(go: float) -> bool: return allowed.call(go * 100.0)) * 100.0
-
-
-## 镜头对着 at 的时候，我头上撞着几条边（tools/shots/tangents.gd 用它一站一站地查）
-func head_hits(at: Vector2) -> float:
-	return set3d.behind.hits(_eye_at(at), [_head_at(world.me())])
-
-
-func _eye_at(at: Vector2) -> Vector3:
-	var from := usual_eye()
-	return to3d(at) + from.eye - from.at
-
-
-## 头在哪、多大：x、y（米）和半径
-func _head_at(a: Node2D) -> Vector3:
-	var p := to3d(a.position)
-	return Vector3(p.x, p.y + Figure.HEIGHT.get(a.stage, 1.7) * FIG_SCALE - Clear3D.HEAD_R * 0.95, Clear3D.HEAD_R)
 
 
 ## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）

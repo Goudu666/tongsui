@@ -14,9 +14,6 @@ const SURF := preload("res://shaders/3d/surface.gdshader")
 const GRAIN := preload("res://art3d/grain/grain.png")  ## 八层细纹（tools/art/build_grain.py）
 const FOLIAGE := preload("res://shaders/3d/foliage.gdshader")
 const HULL := preload("res://shaders/3d/hull.gdshader")
-const Clear := preload("res://scripts/world3d/clear3d.gd")
-var behind := Clear.new()      ## 哪儿有竖线、挂件：站定的时候镜头让一让，别从头上过
-var _walling := false
 const HULL_GROW := preload("res://shaders/3d/hull_grow.gdshader")
 const P := preload("res://scripts/ui/palette.gd")
 
@@ -402,8 +399,6 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	if lump and not far:
 		var whole := m.get_aabb()
 		Kit.box_into(_span_tool(_prop_box, k), whole.size * Vector3(0.94, 0.55, 0.94), xf * Transform3D(Basis(), whole.position + whole.size * Vector3(0.5, 0.275, 0.5)))
-	var around: AABB = xf * m.get_aabb()
-	behind.put(around.position.x, around.end.x, around.position.y, around.end.y, around.end.z)
 	for f: AABB in _soles(n, m):
 		var box := xf * f
 		_foot("props", box.position, box.end, true)
@@ -695,7 +690,6 @@ func bx(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: 
 	Kit.box_into(_tool(key), size, xf, color)
 	_hull_box(key, size, xf)
 	_foot(key, xf.origin - size * 0.5, xf.origin + size * 0.5)
-	behind.put(minf(x0, x1), maxf(x0, x1), minf(y0, y1), maxf(y0, y1), maxf(z0, z1), _walling or size.x > 3.0)
 
 
 ## 盒子：按中心、大小，可绕 Y 转、绕 X 斜
@@ -713,24 +707,12 @@ func cyl(key: String, base: Vector3, r0: float, r1: float, h: float, seg := 10, 
 	if _hull_ok(key, base.z + r0, Vector3(r0 * 2.0, h, r0 * 2.0)):
 		Kit.cyl_into(_hull_tool(), base - Vector3(0, HULL_W, 0), r0 + HULL_W, r1 + HULL_W, h + HULL_W * 2.0, seg)
 		_foot(key, base - Vector3(r0, 0.0, r0) * 0.8, base + Vector3(r0 * 0.8, h, r0 * 0.8))
-	var fat := maxf(r0, r1)
-	behind.put(base.x - fat, base.x + fat, base.y, base.y + h, base.z + fat)
 
 
 func tube(key: String, pts: PackedVector3Array, r: float, seg := 6, r_end := -1.0) -> void:
 	Kit.tube_into(_tool(key), pts, r, seg, r_end)
 	if r > 0.011 and pts.size() > 1 and _hull_ok(key, pts[0].z + r, Vector3(r * 2.0, r * 2.0, 0.5)):
 		Kit.tube_into(_hull_tool(), pts, r + HULL_W * 0.8, seg, -1.0 if r_end < 0.0 else r_end + HULL_W * 0.8)
-	_clear_tube(pts, r)
-
-
-## 管子只记竖着的那几段（灯杆、柱子、晾衣竿的腿），横着的电线从头上过不算顶着东西
-func _clear_tube(pts: PackedVector3Array, r: float) -> void:
-	for i in pts.size() - 1:
-		var a := pts[i]
-		var b := pts[i + 1]
-		if absf(b.y - a.y) > absf(b.x - a.x) * 2.0:
-			behind.put(minf(a.x, b.x) - r, maxf(a.x, b.x) + r, minf(a.y, b.y), maxf(a.y, b.y), maxf(a.z, b.z) + r)
 
 
 ## 一堵有窗洞的墙：墙面在 z（前脸），往里厚 thick；holes 是 Rect2(x, y, w, h)。
@@ -742,10 +724,8 @@ func wall(key: String, x0: float, x1: float, y0: float, y1: float, z: float, thi
 		var r: Rect2 = h
 		xs.append_array([clampf(r.position.x, x0, x1), clampf(r.end.x, x0, x1)])
 		ys.append_array([clampf(r.position.y, y0, y1), clampf(r.end.y, y0, y1)])
-		behind.put(r.position.x, r.end.x, r.position.y, r.end.y, z)   # 窗洞的边是看得见的；墙是几块拼的，拼缝看不见
 	xs.sort()
 	ys.sort()
-	_walling = true
 	for yi in ys.size() - 1:
 		var ya: float = ys[yi]
 		var yb: float = ys[yi + 1]
@@ -771,7 +751,6 @@ func wall(key: String, x0: float, x1: float, y0: float, y1: float, z: float, thi
 				run_start = xa
 		if run_start >= 0.0:
 			bx(key, run_start, x1, ya, yb, z - thick, z)
-	_walling = false
 
 
 ## 一扇窗：玻璃缩进去、白漆窗框十字棂、水泥窗台凸出来。lit 夜里亮不亮的随机数

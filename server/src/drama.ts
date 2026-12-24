@@ -29,6 +29,9 @@ interface DramaItem {
   /** 只看我身上 / 只看 TA 身上：一个人知道、另一个不知道的事，两块屏幕上各说各的 */
   meHas?: string[];
   taHas?: string[];
+  /** 我身上 / TA 身上没有的才说 */
+  meNot?: string[];
+  taNot?: string[];
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
   voice?: "me" | "ta";
@@ -99,7 +102,8 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: {
     var both = s.persons!.qing.flags.concat(s.persons!.mei.flags);
     if (!lifeHasAll(both, it.flags) || !lifeHasNone(both, it.notFlags)) return [];
   }
-  if (!lifeHasAll(s.persons![role].flags, it.meHas) || !lifeHasAll(s.persons![lifeOther(role)].flags, it.taHas)) return [];
+  var myFlags = s.persons![role].flags, taFlags = s.persons![lifeOther(role)].flags;
+  if (!lifeHasAll(myFlags, it.meHas) || !lifeHasAll(taFlags, it.taHas) || !lifeHasNone(myFlags, it.meNot) || !lifeHasNone(taFlags, it.taNot)) return [];
   if (it.same !== undefined && (!mine || !theirs || (mine === theirs) !== it.same)) return [];
   if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
   if (it.mine && it.mine.indexOf(mine) < 0) return [];

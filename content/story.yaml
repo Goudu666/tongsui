@@ -19,6 +19,9 @@
 #   这是故意的：家底不一样的两个人，在这些地方本来就走不到一块儿。
 #   主线事件只读路线标记（uni_away、home_own……），不发。路线标记由关口发。
 #
+# 选了会伤人的（docs/DRAMA.md 第七节）：转身走、划清界线、说了没做到的，写 bond: { close: 负数 }，再到 content/drama.yaml 给两边各写一句。
+#   两个人都这么选，谁也没撇下谁：那一项的 resonance 把两份扣掉的补回来。
+#
 # 主线发的共同标记：p_knock（三岁隔着门敲了三下）、p_promise（楼顶拉钩）、p_wall_names（刻名字）、
 #   p_capsule（埋盒子）、p_note（课本里的纸条）、p_bridge（自己过过桥，选什么都打上；河对岸那张图读它）。前后几章和传承读它们。
 #
@@ -1028,6 +1031,8 @@ events:
         effects:
           self:
             energy: 10
+          bond:
+            close: -3
       - id: key
         text: 把钥匙塞进领口
         requires:
@@ -1104,6 +1109,8 @@ events:
         effects:
           self:
             energy: 10
+          bond:
+            close: -3
       - id: key
         text: 把钥匙塞进领口
         requires:
@@ -1138,7 +1145,7 @@ events:
         memory: 头一个路口
         bond:
           sync: 2
-          close: 2
+          close: 8
       key:
         text: 钥匙掖进了领口，贴着肉，凉的。每过一个路口，你俩都隔着衣裳按一下。
         memory: 领口里的钥匙
@@ -1178,6 +1185,8 @@ events:
         effects:
           self:
             mood: 3
+          bond:
+            close: -2
       - id: hand_in
         text: 把小刀交给老师
         tags:
@@ -1199,7 +1208,7 @@ events:
         memory: 差着半寸
         bond:
           sync: 3
-          close: 2
+          close: 6
       hand_in:
         text: 老师收了两把小刀，低头在桌面上找了一阵，指着一个名字：「这是你们校长。」
         memory: 校长的名字
@@ -1324,6 +1333,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -3
       - id: watch
         text: 放进一块电子表
         requires:
@@ -1366,7 +1377,7 @@ events:
         memory: 空着的盒子
         bond:
           sync: 2
-          close: 1
+          close: 7
     dissonance:
       text: 里头的东西不成对，盒子还是埋下去了。土是四只手拍实的。
       bond:
@@ -1408,6 +1419,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -3
       - id: watch
         text: 放进一块电子表
         requires:
@@ -1460,7 +1473,7 @@ events:
         memory: 空着的盒子
         bond:
           sync: 2
-          close: 1
+          close: 7
       watch:
         text: 两块电子表放进去，差着一分钟。盖上之前，你俩趴在坑边按着小钮，对齐了。
         memory: 对齐的表
@@ -1891,6 +1904,8 @@ events:
         effects:
           self:
             mood: 3
+          bond:
+            close: -3
     resonance:
       read:
         text: 最底下一行，铅笔写的，又拿钢笔涂掉了。两个人都举起来对着太阳照，隔着一个操场。
@@ -1913,7 +1928,7 @@ events:
         memory: 没拆的纸条
         bond:
           sync: 3
-          close: 2
+          close: 8
         flags:
           - p_note
     dissonance:
@@ -1955,6 +1970,8 @@ events:
         effects:
           self:
             mind: 1
+          bond:
+            close: -3
     resonance:
       read:
         text: 上头抄着几道题。最底下一行，铅笔写的，又拿钢笔涂掉了，涂得很密。
@@ -1977,7 +1994,7 @@ events:
         memory: 叠好的塑料袋
         bond:
           sync: 2
-          close: 1
+          close: 7
         flags:
           - p_note
     dissonance:
@@ -2016,6 +2033,8 @@ events:
         effects:
           self:
             mind: 1
+          bond:
+            close: -3
     resonance:
       read:
         text: 上头是数学题的答案。最底下一行，铅笔写的，又拿钢笔涂掉了。手电筒贴着纸照，也没照出来。
@@ -2038,7 +2057,7 @@ events:
         memory: 没拆的纸条
         bond:
           sync: 3
-          close: 2
+          close: 8
         flags:
           - p_note
     dissonance:
@@ -2449,6 +2468,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -3
     resonance:
       weekend:
         text: 礼拜天，先来的占了座。老板娘端上来两套，问都没问是不是等人。
@@ -2467,7 +2488,7 @@ events:
         memory: 揣着的半套
         bond:
           sync: 2
-          close: 2
+          close: 8
     dissonance:
       text: 一个走到路口才想起话没说完，回头一看，桌子已经收了，碗摞在一块儿。
       bond:
@@ -2937,6 +2958,8 @@ events:
         effects:
           self:
             mind: 1
+          bond:
+            close: -3
       - id: school
         text: 骑四站地去学校
         requires:
@@ -2997,7 +3020,7 @@ events:
         memory: 晚上见
         bond:
           sync: 2
-          close: 1
+          close: 7
       school:
         text: 骑了四站地，到岔口，两声车铃，一声长一声短。
         memory: 两声车铃
@@ -3054,6 +3077,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -2
       - id: noodles
         text: 要两碗面就行
         tags:
@@ -3103,7 +3128,7 @@ events:
         memory: 半张账单
         bond:
           sync: 3
-          close: 2
+          close: 6
       noodles:
         text: 两碗面端上来，服务员把菜单收走了。汤都喝见了底，一个说淡，一个说正好。
         memory: 见了底的汤
@@ -3145,6 +3170,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -2
       - id: noodles
         text: 要两碗面就行
         tags:
@@ -3168,7 +3195,7 @@ events:
         memory: 多出的零头
         bond:
           sync: 3
-          close: 2
+          close: 6
       noodles:
         text: 两碗面，一碟花生。花生吃到剩一颗，搁在盘子当中，搁到打烊。
         memory: 剩下的那颗
@@ -3298,6 +3325,7 @@ events:
           self:
             mood: -3
           bond:
+            close: -4
             distance: 1
       - id: card
         text: 买张贺卡，签个名
@@ -3306,6 +3334,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
       - id: call
         text: 信先搁着，往对门打个长途
         requires:
@@ -3372,6 +3402,7 @@ events:
           self:
             mood: -3
           bond:
+            close: -4
             distance: 1
       - id: card
         text: 买张贺卡，签个名
@@ -3380,6 +3411,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
       - id: remit
         text: 夹两张钱，托对门大人捎过去
         requires:
@@ -3454,6 +3487,7 @@ events:
           self:
             mood: -3
           bond:
+            close: -4
             distance: 1
       - id: card
         text: 买张贺卡，签个名
@@ -3462,6 +3496,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
   - id: s4_letter_gone
     kind: solo
     chapter: 4
@@ -3502,6 +3538,7 @@ events:
           self:
             mood: -3
           bond:
+            close: -4
             distance: 1
       - id: card
         text: 买张贺卡，签个名
@@ -3510,6 +3547,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
       - id: remark
         text: 附言栏里写「问对门好」
         requires:
@@ -3577,6 +3616,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
   - id: s4_letter_home
     kind: solo
     chapter: 4
@@ -3659,6 +3700,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -3
     resonance:
       light:
         text: 两挂炮前后脚响了。响完，河堤上静了一会儿，都没先迈步。
@@ -3677,7 +3720,7 @@ events:
         memory: 都放慢了
         bond:
           sync: 2
-          close: 1
+          close: 7
     dissonance:
       text: 烟散了，河堤那头空了。栏杆上搁着一挂没拆的炮，不知道是留给谁的。
       bond:
@@ -3797,6 +3840,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: roof
         text: 上楼顶放挂炮
         tags:
@@ -3816,7 +3861,7 @@ events:
         memory: 一道缝
         bond:
           sync: 2
-          close: 1
+          close: 5
       roof:
         text: 楼顶两个角各放了一挂。放完了都没走，隔着晾衣绳，站到烟散了。
         memory: 晾衣绳两边
@@ -3853,6 +3898,8 @@ events:
         effects:
           self:
             mood: 2
+          bond:
+            close: -2
       - id: roof
         text: 上楼顶放挂炮
         tags:
@@ -3895,7 +3942,7 @@ events:
         memory: 差半拍
         bond:
           sync: 2
-          close: 1
+          close: 5
       roof:
         text: 楼顶上碰见了，手里各有一挂。一个点完先下了楼，走到楼梯上，身后那挂才响。
         memory: 身后那挂
@@ -4190,6 +4237,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -3
     resonance:
       eat:
         text: 两碗馄饨吃得都很慢。老板娘收碗的时候，把那张空凳子也擦了擦。
@@ -4208,7 +4257,7 @@ events:
         memory: 洒了的汤
         bond:
           sync: 2
-          close: 3
+          close: 9
     dissonance:
       text: 一碗吃完了，一碗凉透了。凳子当中那截，一直没人坐。
       bond:
@@ -4250,6 +4299,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -3
     resonance:
       sit:
         text: 馄饨端上来，先说老人，再说工作，说到碗凉了，才问对方睡得好不好。
@@ -4268,7 +4319,7 @@ events:
         memory: 改天
         bond:
           sync: 2
-          close: 2
+          close: 8
     dissonance:
       text: 一个站住了想说话，一个看了看表。药袋子在两只手里晃了晃，往两头去了。
       bond:
@@ -4406,6 +4457,8 @@ events:
         effects:
           self:
             mood: -3
+          bond:
+            close: -2
       - id: wait
         text: 站着，等对门的先上
         tags:
@@ -4426,7 +4479,7 @@ events:
         memory: 关得很轻
         bond:
           sync: 2
-          close: 1
+          close: 5
       wait:
         text: 楼梯口杵着两个人。楼上下来个人，侧着身子从你俩中间挤了过去。
         memory: 侧身过去
@@ -4468,7 +4521,7 @@ events:
       - id: go
         text: 笑笑，各自上楼
         tags: [solitude]
-        effects: { self: { energy: 3 } }
+        effects: { self: { energy: 3 }, bond: { close: -3 } }
     resonance:
       talk:
         text: 说的是楼里谁搬走了、谁家添了孩子。说完了，才想起没问对方过得怎么样。
@@ -4481,7 +4534,7 @@ events:
       go:
         text: 笑了笑，进了楼道，各开各的门。门关上的两声，隔了两秒。
         memory: 隔了两秒
-        bond: { sync: 2, close: 1 }
+        bond: { sync: 2, close: 7 }
     dissonance:
       text: 楼道灯亮了又灭。台阶上落着一张小票，谁回头看，都已经上到了三楼。
       bond: { close: 0 }
@@ -4511,6 +4564,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: elders
         text: 问一句对门老人
         tags:
@@ -4540,7 +4595,7 @@ events:
         memory: 猫眼
         bond:
           sync: 2
-          close: 1
+          close: 5
       elders:
         text: 一个问腰，一个问腿，问的都是对门老人的老毛病。正说着，两扇门从里头开了。
         memory: 腰和腿
@@ -4586,6 +4641,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -3
       - id: old_times
         text: 说一件小时候的事
         tags:
@@ -4615,7 +4672,7 @@ events:
         memory: 探出的脑袋
         bond:
           sync: 2
-          close: 0
+          close: 6
       old_times:
         text: 一个说起楼顶，一个接上河边，说的是同一个夏天。跟来的人听着，笑了。
         memory: 楼顶接河边
@@ -4667,6 +4724,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: bills
         text: 把老人的药费单子揣走
         requires:
@@ -4695,7 +4754,7 @@ events:
         memory: 响了两声
         bond:
           sync: 2
-          close: 0
+          close: 4
       bills:
         text: 第二天一早，医院交费的窗口才开，排头的两个就是你俩。
         memory: 排头的两个
@@ -4841,6 +4900,8 @@ events:
         effects:
           self:
             mood: 1
+          bond:
+            close: -2
       - id: buy
         text: 打听新楼多少钱一平
         requires:
@@ -4883,7 +4944,7 @@ events:
         memory: 没上的车
         bond:
           sync: 2
-          close: 2
+          close: 6
       help:
         text: 墙上的二胡、门后的打气筒，一样一样抬上车。修车爷爷说，那只小板凳你俩拿走。
         memory: 小板凳
@@ -4961,6 +5022,8 @@ events:
         effects:
           self:
             mood: -3
+          bond:
+            close: -2
       - id: wait
         text: 等人散了再走
         tags:
@@ -5001,7 +5064,7 @@ events:
         memory: 前门后门
         bond:
           sync: 2
-          close: 1
+          close: 5
       wait:
         text: 等人散了，告示底下还剩两个人。楼长把红纸角上的糨子按了按，先走了。
         memory: 按了按的红纸
@@ -5057,6 +5120,8 @@ events:
         effects:
           self:
             mood: -3
+          bond:
+            close: -2
       - id: parents
         text: 把爸妈接去新楼
         requires:
@@ -5141,7 +5206,7 @@ events:
         memory: 点了两回头
         bond:
           sync: 2
-          close: 1
+          close: 5
       parents:
         text: 两家老人都接过了河，住进两个小区，隔着三站地。
         memory: 隔着三站地
@@ -5208,6 +5273,8 @@ events:
         effects:
           self:
             mood: -3
+          bond:
+            close: -2
       - id: parents
         text: 把爸妈接去新楼
         requires:
@@ -5312,7 +5379,7 @@ events:
         memory: 也划进去了
         bond:
           sync: 2
-          close: 1
+          close: 5
       parents:
         text: 两家老人都让接走了。楼长送到楼门口，说房子空着，他给看着。
         memory: 他给看着
@@ -5692,6 +5759,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: sill
         text: 在门槛上坐会儿
         tags:
@@ -5721,7 +5790,7 @@ events:
         memory: 隔着一口气
         bond:
           sync: 2
-          close: 1
+          close: 5
       sill:
         text: 两道门槛上各坐着一个人。楼长上来锁门，把那串钥匙摇得哗哗响。
         memory: 两道门槛
@@ -5845,6 +5914,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -3
       - id: knock
         text: 隔着门板敲三下
         requires:
@@ -5875,7 +5946,7 @@ events:
         memory: 咔的一声
         bond:
           sync: 2
-          close: 1
+          close: 7
       knock:
         text: 一个进了空屋，把门带上；一个在外头敲了三下。门里头也敲了三下，响得比那年大。
         memory: 响得比那年大
@@ -6109,6 +6180,8 @@ events:
           self:
             energy: -10
             mood: -2
+          bond:
+            close: -2
       - id: carer
         text: 请个护工替一宿
         requires:
@@ -6184,7 +6257,7 @@ events:
         memory: 当中那截
         bond:
           sync: 2
-          close: 1
+          close: 5
       porridge:
         text: 床头柜上搁着两个保温桶，一个空了，一个还烫手。
         memory: 一空一烫
@@ -6681,6 +6754,21 @@ events:
             energy: 10
           other:
             energy: 10
+      - id: single
+        text: 托人换个单间
+        requires:
+          flags:
+            - fam_rich
+          notFlags:
+            - fam_cut
+        cost: 20
+        tags:
+          - competitive
+        effects:
+          self:
+            mood: 3
+          bond:
+            close: -6
       - id: porridge
         text: 回去熬粥，多熬一碗
         requires:
@@ -6877,6 +6965,8 @@ events:
         effects:
           self:
             mood: 3
+          bond:
+            close: -6
       - id: porridge
         text: 天亮前回去熬锅粥
         requires:
@@ -6956,7 +7046,7 @@ events:
         memory: 隔着一道墙
         bond:
           sync: 2
-          close: 1
+          close: 13
       porridge:
         text: 天亮前，窗台上并排搁了两个保温桶，一个稠，一个稀。两张床换着喝。
         memory: 一稠一稀
@@ -6988,7 +7078,7 @@ events:
           sync: 3
           close: 2
     dissonance:
-      text: 那一宿，两个小板凳挪过好几回地方，没有一回挪到一处。
+      text: 那一宿，两个小板凳各在各的地方，到天亮也没挪到一处。
       bond:
         close: 0
   - id: s6_ward_alone_wed
@@ -7190,6 +7280,8 @@ events:
         effects:
           self:
             mood: -3
+          bond:
+            close: -3
     resonance:
       let_go:
         text: 都撒了手，白菜滚回摊上。卖菜的看看这个，看看那个，一刀劈成了两半。
@@ -7212,7 +7304,7 @@ events:
         memory: 还有一筐
         bond:
           sync: 3
-          close: 3
+          close: 9
         flags:
           - p_reunited
     dissonance:
@@ -7302,6 +7394,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: breakfast
         text: 约着明早吃早点
         tags:
@@ -7321,7 +7415,7 @@ events:
         memory: 一起的
         bond:
           sync: 2
-          close: 1
+          close: 5
       breakfast:
         text: 约是约了。第二天早点铺一张小桌，吃得很快。吃完了没起身，又各要了一碗豆浆。
         memory: 又一碗豆浆
@@ -7466,6 +7560,8 @@ events:
         effects:
           self:
             mood: -1
+          bond:
+            close: -2
     resonance:
       nod:
         text: 点过头，又都扭回去看楼。河堤上跑着个孩子，手里举着半根果子。
@@ -7486,7 +7582,7 @@ events:
         memory: 一样慢
         bond:
           sync: 1
-          close: 1
+          close: 5
     dissonance:
       text: 这边扭过脸来，那边正看着河。等那边转过脸，这边又看楼去了。
       bond:
@@ -7542,6 +7638,8 @@ events:
         effects:
           self:
             mood: 0
+          bond:
+            close: -3
     resonance:
       shop:
         text: 顺着树找，数到第三棵，往左五步。一站上去，都说，是这儿，还烫脚。
@@ -7572,7 +7670,7 @@ events:
         memory: 两条街外
         bond:
           sync: 3
-          close: 3
+          close: 9
     dissonance:
       text: 说起早点铺原先在哪儿，两根手指头指的不是一处。各指了一会儿，又都放下了。
       bond:
@@ -7651,6 +7749,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: bridge
         text: 走到桥当中往回看
         requires:
@@ -7689,7 +7789,7 @@ events:
         memory: 栏杆上的露水
         bond:
           sync: 2
-          close: 1
+          close: 5
       bridge:
         text: 走到桥当中，隔着两根灯杆往回看。那片新楼，没有一扇窗户是认识的。
         memory: 两根灯杆
@@ -7742,6 +7842,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -2
       - id: bridge
         text: 走到桥当中往回看
         requires:
@@ -7780,7 +7882,7 @@ events:
         memory: 一个方向
         bond:
           sync: 2
-          close: 1
+          close: 5
       bridge:
         text: 站到桥当中，隔着几步。往回看，新楼的窗户一扇也不认识。
         memory: 隔着几步
@@ -7828,6 +7930,8 @@ events:
         effects:
           self:
             mood: -2
+          bond:
+            close: -3
       - id: bridge
         text: 走到桥当中往回看
         requires:
@@ -7856,7 +7960,7 @@ events:
         memory: 排在最后头
         bond:
           sync: 2
-          close: 2
+          close: 8
       bridge:
         text: 走到桥当中往回看，那片新楼没有一扇窗户是认识的。桥上风大，你俩都攥紧了领口。
         memory: 攥紧的领口
@@ -7991,6 +8095,16 @@ events:
           self:
             hunger: 15
             mood: 2
+      - id: ahead
+        text: 自己先走，到门口等
+        tags:
+          - competitive
+        effects:
+          self:
+            body: 1
+            mood: 2
+          bond:
+            close: -3
     resonance:
       together:
         text: 这回等上来了，没再往前赶。后半圈，一回也没站住。
@@ -8016,6 +8130,12 @@ events:
         bond:
           sync: 3
           close: 2
+      ahead:
+        text: 都说自己先走，一个往左，一个往右。绕到湖那头，又碰上了。
+        memory: 湖那头碰上
+        bond:
+          sync: 3
+          close: 8
     dissonance:
       text: 前头的站住回头等，后头的蹲下系鞋带。鞋带系好，一抬头，人已经走回来了。
       bond:
@@ -8042,6 +8162,8 @@ events:
         effects:
           self:
             body: 1
+          bond:
+            close: -2
       - id: bench
         text: 坐下歇会儿
         tags:
@@ -8063,7 +8185,7 @@ events:
         memory: 隔着一个湖
         bond:
           sync: 2
-          close: 1
+          close: 5
       bench:
         text: 湖两边都坐下歇脚。隔着一湖水，几只野鸭子游到当中，又掉头游回去了。
         memory: 掉头的野鸭
@@ -8650,6 +8772,8 @@ events:
         effects:
           self:
             energy: 5
+          bond:
+            close: -3
       - id: knock
         text: 在椅子底下敲三下
         requires:
@@ -8678,7 +8802,7 @@ events:
         memory: 回了一下头
         bond:
           sync: 2
-          close: 1
+          close: 7
       knock:
         text: 你敲了三下。那头愣了愣，弯下腰，也敲了三下。
         memory: 愣了愣
@@ -8775,6 +8899,8 @@ events:
         effects:
           self:
             energy: 5
+          bond:
+            close: -3
       - id: knock
         text: 在椅背上敲三下
         requires:
@@ -8813,7 +8939,7 @@ events:
         memory: 一只鸽子
         bond:
           sync: 2
-          close: 1
+          close: 7
       knock:
         text: 三下敲完，河上正过船。船过去了，那边的三下才听见。
         memory: 船过去以后
@@ -8855,7 +8981,7 @@ events:
       - id: leave
         text: 起身回家
         tags: [solitude]
-        effects: { self: { energy: 5 } }
+        effects: { self: { energy: 5 }, bond: { close: -3 } }
       - id: knock
         text: 在椅背上敲三下
         requires: { flags: [p_knock] }
@@ -8873,7 +8999,7 @@ events:
       leave:
         text: 走出去几步，两头都回了一下头。
         memory: 回了一下头
-        bond: { sync: 2, close: 1 }
+        bond: { sync: 2, close: 7 }
       knock:
         text: 你敲了三下。那头愣了愣，也敲了三下。
         memory: 愣了愣
@@ -8914,6 +9040,8 @@ events:
         effects:
           self:
             energy: 5
+          bond:
+            close: -3
       - id: knock
         text: 在椅背上敲三下
         requires:
@@ -8962,7 +9090,7 @@ events:
         memory: 等那头先走
         bond:
           sync: 2
-          close: 1
+          close: 7
       knock:
         text: 你敲了三下。椅背那头隔了好一会儿，也敲了三下。
         memory: 隔了一会儿

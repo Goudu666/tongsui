@@ -120,6 +120,8 @@ const ENGINE_FLAGS = ["tal_sunny", "tal_memory", "tal_foodie", "tal_owl", "tal_p
 // wed 也是引擎打的：成过家的人（p_married 或 married_other 有一个就算）
 const FAMILY_ENGINE_FLAGS = ["has_kid"];
 const FAMILY_DERIVED_FLAGS = ["kids_same_age", "wed"];
+/** 引擎自己打上的：最后一个傍晚那天夜里敲过三下（server/src/knock.ts 的 KNOCK_LAST_FLAG） */
+const KNOCK_DERIVED_FLAGS = ["rx_kn_last"];
 // 错过的主线（server/src/story.ts 的 storyMarkMissed）：sm_<章>_<件> 每件一个，错过 4 件 sm_drift、8 件 sm_far
 const STORY_MISSED_FLAGS = ["sm_drift", "sm_far"];
 
@@ -605,7 +607,7 @@ const story = { chapters: [], events: [] };
 // ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
-const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "if", "voice", "by", "twin", "cue"];
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue"];
 const drama = { recall: {}, list: {} };
 {
   let raw = {};
@@ -658,7 +660,7 @@ const drama = { recall: {}, list: {} };
       for (const line of [].concat(v)) text(`${at}.${k}.${o}`, line, DRAMA_MAX.line);
     }
     for (const k of ["either", "mine"]) for (const o of it[k] ?? []) opt(o, `${at}.${k}`);
-    for (const f of [...(it.flags ?? []), ...(it.notFlags ?? []), ...(it.meHas ?? []), ...(it.taHas ?? [])]) consumed.push([at, f]);
+    for (const f of [...(it.flags ?? []), ...(it.notFlags ?? []), ...(it.meHas ?? []), ...(it.taHas ?? []), ...(it.meNot ?? []), ...(it.taNot ?? [])]) consumed.push([at, f]);
     if (it.voice !== undefined && !["me", "ta"].includes(it.voice)) errors.push(`${at}.voice: 只能是 me / ta`);
     return out;
   };
@@ -667,7 +669,7 @@ const drama = { recall: {}, list: {} };
     checkKeys(at, sc, ["before", "after", "watch", "other"]);
     if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
     // 几个变体共用一份的：选项写在哪个变体上都算数
-    const shared = Object.entries(raw.scenes).filter(([, o]) => (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
+    const shared = Object.entries(raw.scenes).filter(([, o]) => o === sc || (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
     const opts = new Set(shared.flatMap((k) => [...picks(k)]));
     const out = {};
     for (const part of ["before", "after"]) {
@@ -1034,7 +1036,7 @@ if (remembered.length > REMEMBERED_MAX) errors.push(`remembered.yaml: ${remember
 
 // ---------- 地图 ----------
 for (const f of PENDING_FLAGS) produced.add(f);
-for (const f of FAMILY_DERIVED_FLAGS) produced.add(f);
+for (const f of FAMILY_DERIVED_FLAGS.concat(KNOCK_DERIVED_FLAGS)) produced.add(f);
 for (const f of STORY_MISSED_FLAGS) produced.add(f);
 for (const ch of story.chapters) if (!ch.must) for (const e of story.events) if (e.chapter === story.chapters.indexOf(ch) + 1) produced.add(`sm_${e.chapter}_${e.beat}`);
 // ---------- 家里的东西（home.yaml）：一样东西哪一年进这户人家的门（规则在 server/src/home.ts，说明见 docs/HOME.md） ----------

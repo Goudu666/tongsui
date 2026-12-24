@@ -47,10 +47,12 @@
     - { id: bag, text: 一人扛一个袋子, tags: [ responsible ], effects: { self: { body: 0.5, energy: -6, mood: 3 } } }
     - { id: flip, text: 把牌子翻过来写名字, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: wait, text: 陪着等那位客人, tags: [ patient ], effects: { self: { mood: 2, charm: 0.3 } } }
+    - { id: down, text: 当着外人，低头走过去, tags: [ solitude ], effects: { self: { charm: 0.3 }, bond: { close: -4 } } }
   resonance:
     bag: { text: "袋子里是老家的红薯。出了站，两个人的肩膀上都是土。", memory: 两袋红薯, bond: { sync: 4, close: 4 } }
     flip: { text: "背面写的是对方的名字。举得高高的，举给一个已经站在跟前的人看。", memory: 牌子背面, bond: { sync: 5, close: 4 } }
     wait: { text: "人走光了，客人也没来。两个人坐在编织袋上，看下一趟车进站。", memory: 坐在编织袋上, bond: { sync: 4, close: 4 } }
+    down: { text: 都低着头，在出站口撞上了。编织袋倒了，红薯滚了一地，都蹲下去捡。, memory: 滚了一地, bond: { sync: 4, close: 12 } }
   dissonance: { text: 客人到了，牌子收了。编织袋已经上了天桥，走一步，歇一步。, bond: { close: 1 } }
 
 # ---- 中年以后、同等人家 ----

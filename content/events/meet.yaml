@@ -594,10 +594,12 @@
     - { id: chat, text: 站着说会儿话, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: seat, text: 轮着去坐一会儿, tags: [ patient ], effects: { self: { energy: 6 } } }
     - { id: read, text: 帮着念说明书, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 3 } } }
+    - { id: side, text: 取了药，从侧门先走, tags: [ solitude ], effects: { self: { energy: 8 }, bond: { close: -2 } } }
   resonance:
     chat: { text: 说到谁先到的早点铺，窗口喊了两遍名字，都没听见。, memory: 没听见的名字, bond: { sync: 3, close: 3 } }
     seat: { text: 一把椅子，一个坐五分钟。表是一块，看的是两个人。, memory: 五分钟一换, bond: { sync: 3, close: 3 } }
     read: { text: 一日三次，一次两片。念完一对，两袋药，是一样的。, memory: 一样的两袋, bond: { sync: 3, close: 3 } }
+    side: { text: 都从侧门出来，在台阶上撞上了。「你怎么走这边？」「你呢？」, memory: 侧门, bond: { sync: 3, close: 6 } }
   dissonance: { text: 一个取了药在门口等，一个从侧门出去了。, bond: { close: 0 } }
 
 - id: mt_first_where

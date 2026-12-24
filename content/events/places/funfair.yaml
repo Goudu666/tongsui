@@ -13,10 +13,12 @@
     - { id: sugar, text: 棉花糖从栏杆缝里过, tags: [ gentle ], effects: { self: { mood: 5, hunger: 3 } } }
     - { id: wheel, text: 一块儿数摩天轮转几圈, tags: [ patient ], effects: { self: { mood: 4 } } }
     - { id: gate, text: 都到门口去, tags: [ adventure ], effects: { self: { mood: 5, energy: -3 } } }
+    - { id: turn, text: 转过身，装没看见, tags: [ solitude ], effects: { self: { mood: 1 }, bond: { close: -3 } } }
   resonance:
     sugar: { text: 缝太窄，棉花糖挤成了一根棍儿。里头咬一口，外头咬一口，栏杆上黏了好些天。, memory: 黏糊的栏杆, bond: { sync: 4, close: 4 } }
     wheel: { text: 里头数的是十二圈，外头数的也是十二圈。最上头那个箱子，两边看着一样高。, memory: 十二圈, bond: { sync: 5, close: 3 } }
     gate: { text: 一个出来了，一个还没进去。检票的看看这个，看看那个，把脸扭过去看天。, memory: 检票的看天, bond: { sync: 4, close: 5 } }
+    turn: { text: 两个后背，隔着一道栏杆。数到十，一块儿回的头。, memory: 数到十, bond: { sync: 3, close: 8 } }
   dissonance: { text: 里头的让大人拉走了。外头的把手从栏杆里抽出来，手心里沾着一丝糖。, bond: { close: 0 } }
 
 - id: pl_ff_wheel

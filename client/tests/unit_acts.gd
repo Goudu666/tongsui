@@ -127,7 +127,7 @@ func _mood(f: Node3D, who: String) -> void:
 		f.mood = m
 		f.felt = m
 		f.emote = ""
-		f._actor().deck.rows = []        # 重新发一轮，站相照这会儿的心情挑
+		f._actor().deck.only("", f._since * f._actor().pace)        # 只站着，站相照这会儿的心情挑：发到「看蚂蚁」头本来就低
 		_still(f, 1.6)
 		head[m] = f._rel(f.j.head).basis.z.y      # 脸朝上朝下
 		f.walking = true

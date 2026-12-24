@@ -264,6 +264,7 @@
       text: 记下每个人的电话
       tags: [patient]
       effects: { self: { mind: 1 } }
+    - { id: tell, text: 讲一件TA出丑的事, tags: [ competitive ], effects: { self: { charm: 2 }, bond: { close: -3 } } }
   resonance:
     speak:
       text: 一个刚起了个头，另一个就接上了。说的是同一件事，班长说三十年了还对得上词。
@@ -281,6 +282,7 @@
       text: 散场时对了对，两张单子记的是同一串人，连顺序都一样。
       memory: 同一串人
       bond: { sync: 3, close: 2 }
+    tell: { text: 你揭一件，那边揭一件。揭到第四件，班长笑得趴在了桌上。, memory: 第四件, bond: { sync: 3, close: 8 } }
   dissonance:
     text: 聚会散了，两个人赶上了同一趟车，一个从前门上，一个从后门上，都往车厢中间挤。
     bond: { close: 0 }

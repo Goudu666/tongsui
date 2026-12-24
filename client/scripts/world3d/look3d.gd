@@ -118,6 +118,15 @@ static func dress(post: ShaderMaterial, minute: float, night: float, wet: float,
 	post.set_shader_parameter("vivid", float(g[8]) * vivid)
 	post.set_shader_parameter("gain", g[9])
 	post.set_shader_parameter("corner_soft", g[10])
+	post.set_shader_parameter("pool", pool_for(minute, night, inside))
+
+
+## 光往人身上收几成：白天的屋里收得最多（窗光把一面墙照得一样亮，得有个地方是主角）；
+## 傍晚的斜阳、夜里的灯自己就有明暗，少收；屋外有天有远处，只收一点
+static func pool_for(minute: float, night: float, inside: bool) -> float:
+	if not inside:
+		return 0.22 * (1.0 - night)
+	return lerpf(lerpf(0.85, 0.42, dusk(minute)), 0.25, night)
 
 
 ## 透光用的小图：挂在 soft（四分之一糊图）外头，子视口先画，这一帧就用得上。返回新的外层视口，调用的人把它加进树里

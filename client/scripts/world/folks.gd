@@ -409,13 +409,16 @@ class Folk extends Node2D:
 		_sink = move_toward(_sink, 58.0 if seated and lift <= 0.0 else 0.0, delta * 400.0)
 		_settle = _settle + delta if occupied else 0.0
 		_away = 0.0 if occupied else _away + delta
-		if occupied and _settle > GIVE_WAIT and _give_side == 0.0:
+		var fresh := _t < 0.6 and _give_side == 0.0   # 一进这张图人就站在跟前：一开始就让好了的，不当着面挪
+		if occupied and (_settle > GIVE_WAIT or fresh) and _give_side == 0.0:
 			# 人在我左边（或正当中）就往右让，反之往左
 			_give_side = 1.0 if occ_x <= position.x else -1.0
 			if _room(-_give_side) + 20.0 < _room(_give_side):  # 那边还站着另一位：往近的、空的那头让
 				_give_side = -_give_side
 			_give_to = _give_side * _room(_give_side)
 		var target := _give_to if (occupied or _away < BACK_WAIT) else 0.0
+		if fresh and _give_side != 0.0:
+			_sprite.position.x = _give_to
 		var before := _sprite.position.x
 		_sprite.position.x = move_toward(before, target, GIVE_SPEED * delta)
 		var moving := absf(_sprite.position.x - before) > 0.01

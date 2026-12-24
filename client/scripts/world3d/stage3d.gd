@@ -922,6 +922,19 @@ func _sync_camera() -> void:
 	var me = world.me() if world.has_method("me") else null
 	var feet_y: float = me.position.y if me != null else ground_y
 	post.set_shader_parameter("focus_y", focus_line(feet_y, center.y, view.y))
+	post.set_shader_parameter("pool_x", clampf((_between() - center.x) / view.x + 0.5, 0.25, 0.75))
+
+
+## 光往哪儿收：对门就在旁边（四米以内）取两个人当中，不然只跟着自己
+func _between() -> float:
+	var me = world.me() if world.has_method("me") else null
+	if me == null:
+		return world.camera.get_screen_center_position().x
+	var x: float = me.position.x
+	for a in world.actors.values():
+		if a != me and a.visible and absf(a.position.y - me.position.y) < 60.0:
+			x += (a.position.x - me.position.x) * 0.5 * (1.0 - smoothstep(240.0, 400.0, absf(a.position.x - me.position.x)))
+	return x
 
 
 ## 移轴对准的那条线在屏幕上的高度（0 顶 1 底）：人身子的正中（地面往上半个大人），人比身后的墙清楚

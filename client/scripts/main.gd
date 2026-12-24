@@ -28,6 +28,7 @@ const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
@@ -1178,6 +1179,7 @@ func _on_snapshot(data: Dictionary) -> void:
 				_enter_world()
 			else:
 				_grow_up(LifeTime.at(int(life.get("turn", 0))))
+				world.stage3d.recall()
 			var w: Variant = life.get("world")
 			if w is Dictionary:
 				world.apply_snapshot_actors(w.get("actors"))
@@ -1801,6 +1803,8 @@ func _replay_held() -> bool:
 
 func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
+	if Traces.note(life, data.entries) and world != null:
+		world.stage3d.recall()
 	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, names) == my_role)
 	if not mine_gone:
 		juice.on_log(data.entries)

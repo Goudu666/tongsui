@@ -104,7 +104,7 @@ void fragment() {
 	c *= mix(0.84, 1.08, noise(wpos * 0.8 + 4.0));
 	float snow = step(0.36, g_snow * (wnrm.y * 0.6 + rnd * 0.5));
 	c = mix(c, vec3(0.93, 0.95, 0.98), snow * step(0.3, g_snow));
-	ALBEDO = mix(c, HAZE, haze_at(wpos));
+	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos));
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 }

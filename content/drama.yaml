@@ -335,11 +335,11 @@ scenes:
       - pair: { rest/rest: 歇够了，盒盖才撬开。, rest/open: 歇够了，盒盖才撬开。, open/rest: 歇够了，盒盖才撬开。, rebury/open: "你想埋回去。{ta}已经撬开了。", rebury/rest: "你想埋回去。{ta}说，看一眼再埋。", open/rebury: "{ta}想埋回去。你已经撬开了。", rest/rebury: "{ta}想埋回去。你说，看一眼再埋。" }
       - { either: [ open, rest, deeper ], say: "{ta}放的那样：{ta.box_out}。" }
       - { either: [ open, rest, deeper ], if: "{ta.box_out}", say: 翻过来，写着你的名字。 }
-      - { either: [ open, rest, deeper ], voice: ta, say: "{ta.box_in}" }
+      - { either: [ open, rest, deeper ], voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { either: [ open, rest, deeper ], say: "你{ta.box_do}" }
       - { either: [ open, rest, deeper ], say: "你放的那样：{me.box_out}。" }
       - { either: [ open, rest, deeper ], if: "{me.box_out}", say: "翻过来，写着{ta}的名字。" }
-      - { either: [ open, rest, deeper ], voice: me, say: "{me.box_in}" }
+      - { either: [ open, rest, deeper ], voice: me, by: 小时候的, say: "{me.box_in}", twin: 你写的也是这几个字，一个不差。 }
       - { either: [ open, rest, deeper ], say: "{ta}{me.box_do}" }
       - { same: true, mine: [ rebury ], say: 「老了再挖。」 }
       - { same: true, mine: [ rebury ], say: 「都这么老了。」 }
@@ -348,7 +348,7 @@ scenes:
     after:
       - { either: [ open, rest, dig ], say: "{ta}放的那样：{ta.box_out}。" }
       - { either: [ open, rest, dig ], if: "{ta.box_out}", say: 翻过来，写着你的名字。你没念出声。 }
-      - { either: [ open, rest, dig ], voice: ta, say: "{ta.box_in}" }
+      - { either: [ open, rest, dig ], voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { either: [ open, rest, dig ], if: "{ta.box_out}", say: "你抬头看了一眼。{ta}正低着头看你那张。" }
   s7_dig_cold: *dig_quiet
   # TA 已经不在了
@@ -362,7 +362,7 @@ scenes:
           leave: 埋回去以前，你还是打开看了一眼。
       - "{ta}放的那样：{ta.box_out}。"
       - { if: "{ta.box_out}", say: 翻过来，写着你的名字。 }
-      - { voice: ta, say: "{ta.box_in}" }
+      - { voice: ta, by: 小时候的, say: "{ta.box_in}" }
       - { if: "{ta.box_knock}", say: 你在铁皮盖上敲了三下。, cue: knock }
       - { if: "{ta.box_knock}", say: 你把耳朵贴上去，听了一会儿。 }
       - { if: "{ta.box_other}", say: 你把那张纸又看了一遍，折回原来那么小。 }
@@ -372,21 +372,21 @@ scenes:
     after:
       - { either: [ note ], if: "{me.note_shut}", say: 你那张，到今天才拆。 }
       - { either: [ note ], if: "{ta.note}", say: 钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。 }
-      - { either: [ note ], voice: ta, say: "{ta.note}" }
+      - { either: [ note ], voice: ta, by: 那时候的, say: "{ta.note}" }
       - { either: [ note ], if: "{me.note}", say: "{ta}也念了一行。是你写的。" }
-      - { either: [ note ], voice: me, say: "{me.note}" }
+      - { either: [ note ], voice: me, by: 那时候的, say: "{me.note}" }
   s7_bench_cold:
     after:
       - { either: [ note ], if: "{me.note_shut}", say: 你那张，到今天才拆。 }
       - { either: [ note ], if: "{ta.note}", say: 钢笔的颜色褪了，底下的铅笔字，一个一个认得出来。 }
-      - { either: [ note ], voice: ta, say: "{ta.note}" }
+      - { either: [ note ], voice: ta, by: 那时候的, say: "{ta.note}" }
       - { either: [ note ], if: "{ta.note}", say: "你折回四折，揣进兜里。{ta}也折好了。" }
   s7_bench_note_alone:
     before:
       - { say: 你兜里有张纸条，折了四折。五十多年了，没拆过。, if: "{me.note_shut}" }
     after:
       - { if: "{ta.note}", say: 底下的铅笔字，一个一个认得出来。 }
-      - { voice: ta, say: "{ta.note}" }
+      - { voice: ta, by: 那时候的, say: "{ta.note}" }
       - { if: "{ta.note}", say: 你冲着长椅空的那一半，念了一遍。 }
 
   # ---------- 先走的那个人 ----------
@@ -467,3 +467,301 @@ scenes:
       - "{ta.eve}"
     after: *parcel
     watch: *parcel_watch
+
+  # ---------- 欠着的（events/debts.yaml） ----------
+  # other：TA 那边看见的一句。瞒着的事（secrets.yaml）不写
+  dq_name:
+    before:
+      - 你爸接电话，背过身去接的。
+      - 「哎，哎。费心了。」
+      - 听筒搁好了。你爸坐下，拿起筷子。
+    after:
+      - me: { hide: [ 你把复习的本子收进抽屉。, "头一页的字是{ta}的。你俩合着抄的。" ], tell: [ "你走到{ta}楼下，灯亮着。", 你在底下站到灯灭了，才上楼。 ], back: [ 「我考第三。」你说。, 你爸把筷子放下了。 ] }
+    other:
+      tell: "天黑了，{ta}还站在你楼底下。"
+  dq_list:
+    before:
+      - 纸是红的。浆糊还没干。
+    after:
+      - me: { wait: 你把车支好，又看了一遍。一个字也没变。, ask: [ "{ta}开的门，嘴里还嚼着饭。", 「那个名单，是你？」, "{ta}低下头，看自己的鞋。" ], peel: 浆糊没干透，揭下来是整的。你折了四折，揣进兜里。 }
+    other:
+      ask: "{ta}看见名单了。"
+  dq_told:
+    after:
+      - me: { good: "「哎。」{ta}说。还是没走。", book: [ 「后头几页你没抄全。」, "{ta}接过去，两只手拿着。" ], shut: 你隔着门听。过了好半天，才有下楼的脚步。 }
+    other:
+      good: 「那你好好念。」
+      book: "{ta}复习的本子到了你手里。考过的那几道，都画了圈。"
+      shut: 你在门外头站了一会儿。
+  dq_late:
+    after:
+      - me: { first: 你写完，又描了一遍。电话响了，你没接。, third: 你写得很快。写完，把笔帽拧上，又拧开。, call: [ 「有张名单，归我写。」, 那头半天没出声。, 「写头一名啊。」 ] }
+    other:
+      call: "电话里，{ta}问你一张名单该怎么写。"
+  dq_quit:
+    after:
+      - me: { knock: [ "{ta}开了门，手上还沾着面。「怎么了？」", 「没怎么。路过。」 ], fish: [ 「今天什么日子？」, 「没什么日子。鱼新鲜。」 ], years: "那么些年，{ta}一个字也没提过。" }
+    other:
+      knock: "{ta}敲开门，站了一会儿，说是路过。"
+      fish: "{ta}拎来两条鱼，说鱼新鲜。"
+
+  dq_paper:
+    before:
+      - 「就看一晚上。」
+      - "{ta}站在门口，手里连本子都带来了。"
+    after:
+      - me: { lend: "你翻开，在「必考」边上又写了一行：看三遍。", skip: 你转过身去找。订书钉起开一头，抽出来一张，又摁了回去。, no: [ 「还没做完呢。」, 卷子就在你身后的桌上，扣着。 ] }
+    other:
+      lend: "{ta}借给你一份押题卷，空白的地方写满了字。"
+      skip: "{ta}借给你一份押题卷。"
+  dq_paper_skip:
+    after:
+      - me: { call: [ 说了半天孩子，说了半天天气。, 「没别的事？」, 「没别的事。」 ], under: 箱子合上，又打开。你把它压到了最底下。, show: [ "{ta}数到七，翻过去，是九。", "{ta}没说话，把茶杯挪开了一点。" ] }
+    other:
+      call: "{ta}打来电话，说了半天天气。"
+      show: "{ta}把一份旧卷子搁在你桌上，订书钉都锈了。"
+  dq_paper_done:
+    after:
+      - me: { fish: "{ta}看着碗里那块鱼，看了半天，吃了。", cup: 桌上静了一下。有人说，喝酒喝酒。, joke: "一桌子都笑了。{ta}也笑，耳朵红到根上。" }
+    other:
+      fish: "{ta}给你夹了块鱼。刺都挑过了。"
+      cup: "{ta}端着杯子，没看你。"
+      joke: "「就防着我呢。」{ta}说。一桌子都笑了。"
+  dq_paper_lent:
+    after:
+      - me: { three: 看了三遍，还是没做对。, back: [ 「你还留着呢？」, 「你说让我看三遍。」 ], album: 前一页是毕业照，后一页空着。你把它夹在了当中。 }
+    other:
+      back: "{ta}来还一份卷子。借了好些年的。"
+  # ---------- 课桌上的名字（events/holds.yaml） ----------
+  dk_who:
+    before:
+      - 尺子又敲了一下。教室里没一点声音。
+      - "你看了{ta}一眼。{ta}也在看你。"
+    after:
+      - { pair: { me/hush: "你站着，看了{ta}一眼。{ta}低着头。", hush/me: "{ta}站起来了。你没站。", ta/hush: "你的手指头还指着。{ta}没抬头。", hush/ta: "{ta}的手指头指着你。你没抬头。" } }
+      - pair:
+          me/ta: 「是我。」你站起来了。旁边那个声音，说的也是你。
+          ta/me: "「是{ta}。」你说。{ta}已经自己站起来了。"
+      - { pair: { me/ta: "你在黑板边上站了一节课，没往{ta}那边看。", ta/me: "{ta}在黑板边上站了一节课，没往你这边看。" } }
+  dk_teacher:
+    before:
+      - 老师的头发全白了。
+      - "{ta}坐在你边上，剥着一只虾。"
+    after:
+      - me: { say: [ "「老师，那回是我指的{ta}。」", 「我知道。」老师说。, 「哪有自己站起来，还让人指着的。」 ], pour: [ 杯子满得端不起来。, "{ta}低下头，凑上去喝了一口，没看你。" ], laugh: [ "{ta}也笑。", 笑完，把剥好的那只虾，搁在你碗里了。 ] }
+    other:
+      say: "{ta}站起来：「那回是我指的。」满桌都静了。"
+      pour: "{ta}给你倒酒，倒得端不起来。"
+      laugh: 老师说你一句没辩。你剥了只虾，没说什么。
+  dk_desk:
+    before:
+      - 老师早不在了。那把尺子也不知道哪儿去了。
+      - 刻得真深。五十来年，没磨平。
+    after:
+      - me: { carry: [ 一人抬一头，三站地歇了五回。, "搁在阳台上，{ta}看了看，说：「码白菜正好。」" ], sit: [ 椅子太矮，膝盖顶着桌肚。, 看操场的老头来赶人，看了看那两个名字，又走开了。 ], ask: [ 「谁起的头？」, "「你。」{ta}想都没想。", 「是你。」 ] }
+      - { mine: [ carry, ask ], meHas: [ rx_dk_told ], taHas: [ rx_dk_me ], say: 「那年站一节课，腿酸不酸？」你问。 }
+      - { mine: [ carry, ask ], meHas: [ rx_dk_told ], taHas: [ rx_dk_me ], say: 「酸。」 }
+      - { mine: [ carry, ask ], meHas: [ rx_dk_me ], taHas: [ rx_dk_told ], say: "「那年站一节课，」{ta}说，「腿酸不酸？」" }
+      - { mine: [ carry, ask ], meHas: [ rx_dk_me ], taHas: [ rx_dk_told ], say: 「酸。」你说。 }
+    other:
+      carry: "{ta}喊你去抬一张课桌。你的名字还在上头。"
+      sit: "{ta}说在学校操场上坐了一下午，坐的是你俩那张课桌。"
+      ask: "{ta}打电话来，头一句是：「谁起的头？」你说：「你。」"
+
+  # ---------- 后天的票 ----------
+  tk_ticket:
+    before:
+      - 车票压在台灯底下。硬座，靠窗。
+      - "楼下的灯一转一转，{ta}跟着上了车，鞋都没提上。"
+    after:
+      - me:
+          go: [ 出门那会儿，天还没亮。, "你在{ta}家门口站了站。里头没人。" ]
+          quiet: [ 窗口里问：「不走了？」, 「不走了。」, 退回来的钱，买了两瓶黄桃罐头，提到医院去了。 ]
+          tell: [ "「票我退了。」你说。", "{ta}看着你，半天，说：「你傻啊。」" ]
+    other:
+      go: "天亮的时候，楼道里少了一家的脚步声。{ta}走了。"
+      tell: "「票我退了。」{ta}说。你想说谢谢，说出来的是：「你傻啊。」"
+  tk_hall:
+    after:
+      - me: { count: 最后一节拐过弯，就看不见了。, wave: 车上的人看不见。玻璃上留了一个手印。, back: 暖壶灌满了，塞子怎么也按不紧。 }
+      - 护士问：「家里还有谁？」
+      - 「就我。」你说。
+    other:
+      count: 车过医院后头那段，你把脸贴在玻璃上。哪扇窗户都亮着。
+      wave: 车过医院后头那段，你看见一扇窗户里，像是有人挥手。
+      back: 车过医院后头那段，你把脸贴在玻璃上。哪扇窗户都亮着。
+  tk_form:
+    before:
+      - 护士把笔递过来：「家里人的电话，写一个。」
+      - 你坐头班车那天，也有人在医院走廊里，一个人。
+    after:
+      - me: { ta: [ 你写完，又描了一遍，怕人家看不清。, 护士问：「这是你什么人？」, 你想了半天，说：「家里人。」 ], work: 护士看了看：「单位不算。」你说：「就这个吧。」, blank: 护士把单子翻过来，又翻过去，没再问。 }
+      - { mine: [ ta ], say: "第三天晚上，{ta}推门进来了，提着两瓶黄桃罐头。" }
+    other:
+      ta: "外地医院来了个电话，问你是{ta}什么人。你说：「家里人。」"
+  tk_stub:
+    before:
+      - 书翻到一百多页，掉出来一张小纸条。
+      - 退票。硬座，靠窗，一张。
+    after:
+      - me:
+          ask: [ 「哪儿也不去。」, "条子上印着那个地方，三个字，清清楚楚。{ta}也看见了。" ]
+          back: [ "过两天，你把书还了。", 「看完了？」, 「看完了。」 ]
+          buy: [ "{ta}看看票，看看你。", 「那地方早不要人了。」, 「看看去。」你说。, "到了地方，{ta}在厂门口照了张相，笑得有点僵。" ]
+    other:
+      ask: "「那年你要去哪？」{ta}问。你说：「哪儿也不去。」"
+      back: 书还回来了。那张条子还在，换了一页夹着。
+      buy: "{ta}搁下两张票，硬座，靠窗。是那年那趟车。"
+  tk_slept:
+    after:
+      - me: { say: [ "「不是。是因为我家。」", 桌上静了一会儿。, "「都多少年了。」{ta}说，「吃菜。」" ], rice: [ "「我够了。」{ta}说。", 说完，都吃了。 ], hush: 那条鱼，你挑了半天，一口没吃。 }
+    other:
+      say: "{ta}放下筷子：「不是睡过头。是因为我家。」"
+      rice: "你说睡过头了。{ta}没说话，给你添了一勺饭。"
+      hush: "你说睡过头了。{ta}低着头，在挑一根鱼刺。"
+
+  # ---------- 喊错的那一声 ----------
+  ww_mom:
+    before:
+      - 下午四点，太阳斜到床沿上。
+      - "{ta}睁开眼睛，看了你好一会儿。"
+    after:
+      - me:
+          "yes": [ "「哎。」{ta}说。", "{ta}坐起来，找着鞋，真去把手洗了。", 水龙头响了很久。 ]
+          name: [ "{ta}又看了一会儿。", 「……哦。你啊。」, 手没松开。 ]
+          hold: [ "{ta}又睡着了。", 太阳从床沿挪到了地上。你的手麻了，没抽出来。 ]
+    other:
+      "yes": 你睡醒，妈坐在床边，说：「洗手，吃饭。」
+      name: "你看见妈了。一眨眼，是{ta}。"
+      hold: 你睡醒，妈坐在床边，手是热的。
+  ww_woke:
+    after:
+      - me: { thank: [ 「谢什么？」, "{ta}想了想，把头转过去了。" ], wash: [ "你把手伸过去，给{ta}看。", 「洗了。」, "{ta}说：「吃饭。」" ], keep: 你多盛了一碗，搁在对面。 }
+    other:
+      thank: "「那天，谢谢你。」{ta}说。你说，谢什么。"
+      wash: "吃饭前，{ta}去洗了手，伸过来给你看。"
+      keep: "{ta}今天多盛了一碗饭，搁在你跟前。"
+
+  dq_page: &page
+    after:
+      - me: { give: ["你把那张纸推到{ta}跟前。", 「大考那年的。我抽下来的。」], fold: 船晃了两晃，过了桥，看不见了。, keep: 抽屉推到一半，卡住了。你又使了使劲。 }
+      - { mine: [ give ], say: "{ta}戴上花镜，看了好半天。" }
+      - { mine: [ give ], say: 「第三题，你也做错了。」 }
+    other:
+      give: "{ta}拿来一张卷子，第八页。大考那年抽下来的。"
+  dq_page_knew:
+    after:
+      - me: { give: ["你把那张纸推到{ta}跟前。", "{ta}没接，起身去翻箱底。"], fold: 船晃了两晃，过了桥，看不见了。, keep: 抽屉推到一半，卡住了。你又使了使劲。 }
+      - { mine: [ give ], say: "翻出来的那份，页码从七跳到九。{ta}把第八页插了进去。" }
+      - { mine: [ give ], say: 「齐了。」 }
+    other:
+      give: "{ta}送来一张第八页。你把箱底那份翻出来，插了进去。"
+  dq_page_alone:
+    after:
+      - me: { solve: 做到一半，铅笔断了。你把那半道也留着。, burn: 火苗舔到页码，那个八字亮了一下。 }
+
+  dq_saturday:
+    before:
+      - 礼拜一贴的通知：答辩，礼拜六上午。
+      - "礼拜二{ta}来过，说礼拜六上午，八个人抬，算你一个。"
+      - 「行。」你说的。
+    after:
+      - me: { exam: [ 答完出来，十一点。, 你往那边走了两站地，又折回来了。 ], carry: [ 肩膀硌青了一块。, 礼拜一，评上的那张红纸贴出来，你从底下走过去了。 ], both: [ 你是跑着去的。, 人都散了。门口剩两把没收的椅子。 ] }
+    other:
+      exam: 八个人抬，来了七个。临时喊了楼下修车的。
+      carry: "{ta}抬的是右前头，一路没换肩。"
+      both: "人都散了，{ta}才跑来，领带还没摘。"
+  dq_thanks:
+    after:
+      - me: { say: [ 「没事。」, "你下楼，{ta}把楼道的灯拉着了。" ], gloves: [ 手指头缝里的泥都洗净了。, 「还洗它干什么。」 ], leave: 走到楼下，听见上头开了窗户。没人说话。 }
+    other:
+      say: "「那回我该去的。」{ta}说。"
+      gloves: "{ta}把手套洗净了还给你，叠得四四方方。"
+      leave: "{ta}来谢过了，放下东西就走。"
+  dq_thanks_same:
+    after:
+      - me: { oil: [ "「你那年抹的什么？」{ta}问。", 「也是这个。」 ], tea: 茶续了两回。说的都是别的。, thank: [ 「谢谢。」, "{ta}看了你一眼：「你谢谁呢。」" ] }
+    other:
+      oil: "{ta}递过来一瓶红花油，用过半瓶的。"
+      tea: "{ta}坐下喝了碗茶，说的都是别的。"
+      thank: "「谢谢。」{ta}说。这辈子头一回。"
+
+  dq_number:
+    before:
+      - 你攥着那张号。纸让手汗浸软了。
+      - "{ta}先看见的你。"
+      - 「你也来了。」
+    after:
+      - me: { mine: [ 你扶着老人往里走，没回头。, "关门的时候，看见{ta}给老人把扣子系上，往回走。" ], give: [ 「我排着玩的。」, "{ta}攥着那张号，攥得比你还紧。" ], wait: [ 两家四口，一条长椅。, 等到下午三点，等来一个退号。 ] }
+    other:
+      mine: "最后一个号，在{ta}手里。你扶着老人，又坐车回去了。"
+      give: "{ta}把号塞给你，纸是软的，还热着。"
+      wait: "等到下午三点，等来一个退号。{ta}让你家老人先看。"
+  dq_number_back:
+    after:
+      - me: { hand: [ "{ta}低头看那张号，纸让手汗浸软了。", 「你排着玩的？」, 「排着玩的。」 ], just: "{ta}看看你，看看墙上的钟，没说破。", seat: "{ta}坐下，椅子是热的。" }
+    other:
+      hand: "{ta}把号塞给你，纸是软的，还热着。"
+      just: "「我也刚到。」{ta}说。椅子底下，早点的纸袋都凉透了。"
+      seat: "{ta}占着座冲你招手。你坐下，椅子是热的。"
+  dq_number_mine:
+    after:
+      - me: { swap: [ 「四十一号，还早呢。」, 「早就早。我没事。」 ], wait: "叫到四十，{ta}睡着了，头靠在你肩上。", go: 走到门口，听见里头在喊：四号。 }
+    other:
+      swap: "{ta}把三号给了你，自己揣着四十一号。"
+      wait: "叫到四十一，{ta}还没走。"
+      go: "{ta}看完，先走了。"
+
+  y_fight_quota:
+    before:
+      - 初二晚上。酒是烫过的。
+      - { meHas: [ rx_quota_hid ], say: "{ta}今晚话少，酒倒是没停。" }
+      - { meHas: [ rx_quota_paper ], say: 那张名单，折了四折，就在你兜里。 }
+      - { meHas: [ rx_quota_knew ], say: "你等着{ta}说。{ta}说了半天风筝。" }
+    after:
+      - { meHas: [ rx_quota_hid ], me: { sorry: 「那通电话，是我爸打的。」你说。, why: 「你早就知道？」你说。, pour: 你把酒倒满了。手不稳，洒在桌上。 } }
+      - { meHas: [ rx_quota_knew ], me: { sorry: 「我看见名单了。早看见了。」你说。, why: 「这么些天，你就等着我问？」你说。, pour: 你端着杯子，等了一会儿，没喝。 } }
+      - { taHas: [ rx_quota_hid ], ta: { sorry: "「那通电话，是我爸打的。」{ta}说。", why: "「你早就知道？」{ta}抬起头。", pour: "{ta}不说话，把你的酒倒满了，洒在桌上。" } }
+      - { taHas: [ rx_quota_knew ], ta: { sorry: "「我看见名单了。早看见了。」{ta}说。", why: "「这么些天，」{ta}说，「你就等着我问？」", pour: "{ta}端着杯子，等了一会儿，没喝。" } }
+      - { either: [ why ], meHas: [ rx_quota_paper ], say: 你把那张纸掏出来，摊在桌上。折的地方都磨白了。 }
+      - { either: [ why ], taHas: [ rx_quota_paper ], say: "{ta}掏出一张红纸，摊在桌上。折的地方都磨白了。" }
+  y_fight_money:
+    before:
+      - { meHas: [ fam_poor ], say: 你碗里又添了一块肉。你没动筷子。 }
+      - { meHas: [ fam_rich ], say: "一屋子人都笑。{ta}没笑。" }
+      - 下楼的时候，一个在前，一个在后。
+    after:
+      - me: { count: 本子翻到那一页，你递了过去。, candy: 「吃糖吗？」你说。, go: 你系上扣子，走了。 }
+      - ta: { count: "{ta}掏出个小本子，翻到那一页。", candy: "「吃糖吗？」{ta}说。", go: "{ta}系上扣子，走了。" }
+      - { either: [ count ], meHas: [ fam_poor ], say: 哪天借的，哪天还了多少，你一笔也没落下。 }
+      - { either: [ count ], taHas: [ fam_poor ], say: "哪天借的，哪天还了多少，{ta}一笔也没落下。" }
+  y_fight_words:
+    before:
+      - 新人敬到你们这桌，说：「下回喝你们的。」
+      - 一桌子人都笑。
+    after:
+      - me: { heard: 「听见了。」你说。, drunk: 「喝多了。」你说。, go: 你踢开车梯子。 }
+      - ta: { heard: "「听见了。」{ta}说。", drunk: "「喝多了。」{ta}说。", go: "{ta}踢开了车梯子。" }
+
+  m_reunion_quota:
+    before:
+      - 你先看见的是那只手，端碗的样子没变。
+      - "是{ta}。"
+    after:
+      - me: { egg: 你把鸡蛋推了过去。, say: 「那年的名单……」你说。, eat: 你低着头喝，烫着了。 }
+      - ta: { egg: "{ta}把鸡蛋推了过来。", say: "「那年的名单……」{ta}说。", eat: "{ta}低着头，喝得很快。" }
+      - { either: [ egg, say ], notFlags: [ rx_quota_asked ], meHas: [ rx_quota_paper ], say: 那张红纸还在你钱夹里。今天没掏出来。 }
+  m_reunion_money:
+    before:
+      - 你认得那种信封。
+      - "手冻得通红。是{ta}的手。"
+    after:
+      - me: { count: 你坐下，把信封拆开。, push: 你按住了那块砖。, leave: 你把头扭过去，看河。 }
+      - ta: { count: "{ta}坐下，把信封拆开。", push: "{ta}按住了那块砖。", leave: "{ta}把头扭过去，看河。" }
+  m_reunion_words:
+    before:
+      - 一步。两步。
+      - 第三步，脚底下没声了。
+    after:
+      - me: { turn: 你回过头。, word: 「那年……」你说。, on: 你把帽子往下拉了拉。 }
+      - ta: { turn: "{ta}也站着，回过了头。", word: "「那年……」{ta}说。", on: "{ta}没有回头。" }

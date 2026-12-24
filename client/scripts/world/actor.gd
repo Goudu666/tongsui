@@ -88,7 +88,7 @@ const ACTION_LOOP := {
 	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
-	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店、公交车、游戏厅（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus,arcade}.yaml）
+	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店、公交车、游戏厅、长城、河湾、雪乡、花堤（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus,arcade,greatwall,lantern,snowtown,blossom}.yaml）
 	"fair_walk": "gaze", "sugar_draw": "brush", "ring_toss": "kick", "stage_crawl": "gaze", "opera_watch": "gaze",
 	"poster_look": "gaze", "film": "gaze", "skate": "exercise", "rink_watch": "gaze", "step_sit": "talk",
 	"borrow_book": "read", "lib_read": "read", "paper_read": "read",
@@ -98,6 +98,10 @@ const ACTION_LOOP := {
 	"window_train": "gaze", "cloth_look": "gaze", "toy_look": "gaze", "toy_buy": "carry", "candy_weigh": "eat", "ice_cream": "eat", "soda_share": "eat",
 	"photo_window": "gaze", "photo_take": "gaze", "haircut": "gaze", "bath_soak": "gaze", "bath_tea": "eat",
 	"arcade_watch": "gaze", "arcade_play": "type", "claw_try": "gaze", "dance_pad": "hop", "net_surf": "type",
+	"lane_stroll": "gaze", "bloom_look": "gaze", "swing_sit": "talk", "wreath_buy": "carry",
+	"fire_warm": "talk", "snow_gaze": "gaze", "pear_bite": "eat", "wood_split": "carry",
+	"lamp_float": "brush", "lamp_watch": "gaze",
+	"cloud_watch": "gaze", "wall_climb": "exercise", "badge_buy": "carry",
 	"bus_look": "gaze", "bus_disc": "gaze", "seat_yield": "gaze", "bus_round": "gaze",
 	"wedding_watch": "gaze", "feast": "eat", "dish_wash": "wash", "staff_meal": "eat",
 	# 家里的东西（content/home.yaml）：看电视、听广播是望着；游戏机、电脑是手上忙；糊纸盒是刷浆糊；攒钱买的是搬回家
@@ -124,7 +128,7 @@ const DUTY_LOOP := {
 	"veg_stall": "talk",  # 清贫人家的孩子歇着的日子在早市帮家里看摊（tracks.yaml 的 restDuty）
 }
 const SIT_ACTIONS := ["listen", "accompany", "tea_box"]
-const WAVE_ACTIONS := ["knock"]
+const WAVE_ACTIONS := ["knock", "valley_shout"]
 ## 两个人一起做这几样时面对面（world_view 把两人错开得远一点）
 const FACE_LOOPS := ["talk", "chess", "eat", "gaze"]
 ## 做事时头顶冒什么（第一个先冒，之后随机）

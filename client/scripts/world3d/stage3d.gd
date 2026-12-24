@@ -23,6 +23,7 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Weld := preload("res://scripts/world3d/weld3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -84,6 +85,7 @@ static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
 const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
+const WHOLE_MID := 1.545  ## 整幅的时候，画面正中离地多高（米；world_view 的 VIEW_3D 一半减去 FOOT_ROOM_3D）
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
@@ -508,6 +510,7 @@ func show_scene(sc: Dictionary) -> void:
 			if set3d.has_method("boughs"):
 				set3d.boughs(id)
 			set3d.harden()
+			Weld.weld(set3d, set3d._hard)
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
@@ -918,13 +921,19 @@ func _apply_lamps() -> void:
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
-## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它
+## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它。
+## 推近是人往前走，不是拧变焦：取景框小几成，相机就近几成，张角不变。人大了，远处的楼和天在画面里还是原来那么大，只裁掉贴着人的那一圈
 func usual_eye() -> Dictionary:
 	var center: Vector2 = (world.camera as Camera2D).get_screen_center_position()
 	var at := to3d(center)
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	return {"at": at, "eye": at + Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back,
-		DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back)}
+	var off := Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)), DIST + cine.dist + float(own.get("dist", 0.0)))
+	return {"at": at, "eye": at + off / closeness() + Vector3(0.0, BACK.y, BACK.x) * stand_back}
+
+
+## 镜头比整幅近几倍（world_view 的 _push）
+func closeness() -> float:
+	return world.closeness() if world != null and world.has_method("closeness") else 1.0
 
 
 ## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
@@ -948,12 +957,12 @@ func _sync_camera() -> void:
 		return
 	var center: Vector2 = c2.get_screen_center_position()
 	var view: Vector2 = world.get_viewport_rect().size / c2.zoom
-	var whole = world.get("_zoom0")
-	_near = c2.zoom.x / whole if whole is float and whole > 0.0 else 1.0
 	var from := usual_eye()
 	var off: Vector3 = from.eye - from.at
 	cam.position = from.eye
 	cam.rotation = Vector3.ZERO
+	if set3d != null and set3d.has_method("ride_boughs"):
+		set3d.ride_boughs(from.eye, Vector3(from.eye.x, WHOLE_MID + LIFT, DIST), closeness())
 	cam.size = view.y / 100.0 * NEAR / off.z
 	cam.frustum_offset = Vector2(-off.x, -off.y) * NEAR / off.z
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
@@ -1113,20 +1122,20 @@ func _sync_actors(delta: float) -> void:
 
 
 ## 人身后虚一层（back_lens.gdshader，浅景深、明暗归拢）：后景糊成大块，人和脚底下的地不动。
-## 镜头越近越虚，和真镜头一样；整幅的时候只虚一点点，风景还看得清。别人接管镜头（拍照、剧情）时歇着，他们有自己的虚实。
+## 镜头越近越虚，和真镜头一样；退到整幅（刚到一个地方那一眼、歇久了看风景）就全清楚。别人接管镜头（拍照、剧情）时歇着，他们有自己的虚实。
 ## 游戏得经得起逛风景截图：海边、河边和四处新风景（SCENIC）、走到取景点跟前（vistas.gd）、人站着看什么（gaze）的时候收掉，背景全清楚。
 ## 多读一次画面、多铺一屏，所以手机上少取几个点，画质降到最后两级就不要了。拍图、量画面要关掉它：命令行加 --no-back-lens
 const BACK_LENS := preload("res://shaders/3d/back_lens.gdshader")
 const BACK_AT := 0.6                   ## 立在人后头多远（米）
-const BACK_PX := Vector2(2.4, 4.8)     ## 虚的圆半径（1080 高的像素）：整幅、推到 BACK_NEAR 倍
+const BACK_PX := Vector2(3.6, 5.2)     ## 虚的圆半径（1080 高的像素）：镜头近到 BACK_RUN 倍、BACK_NEAR 倍的时候
 const BACK_GATHER := 0.35
-const BACK_NEAR := 1.5
+const BACK_RUN := 1.3
+const BACK_NEAR := 1.84                ## 小孩那么近
 const BACK_FADE := 1.2                 ## 收掉、回来各走几秒
 const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom"]
 static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
 var _back: MeshInstance3D
 var _back_k := -1.0                    ## 这会儿开几成（-1 还没开过：头一帧不渐变）
-var _near := 1.0                       ## 镜头比整幅近几倍（_sync_camera 量的）
 
 func _sync_back(delta: float) -> void:
 	var f: Node3D = figures.get(world.my_role)
@@ -1147,13 +1156,19 @@ func _sync_back(delta: float) -> void:
 	var me = world.me() if world.has_method("me") else null
 	var want := 1.0 if me != null and back_soft(world.scene, me.position, me.loop_name()) else 0.0
 	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
-	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and _back_k > 0.0
+	var on := smoothstep(0.0, 1.0, _back_k) * back_open(closeness())
+	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and on > 0.0
 	if not _back.visible:
 		return
 	_back.position = Vector3(_between() / 100.0, f.position.y, f.position.z - BACK_AT)
 	var m := _back.material_override as ShaderMaterial
-	m.set_shader_parameter("px", remap(clampf(_near, 1.0, BACK_NEAR), 1.0, BACK_NEAR, BACK_PX.x, BACK_PX.y))
-	m.set_shader_parameter("on", smoothstep(0.0, 1.0, _back_k))
+	m.set_shader_parameter("px", clampf(remap(closeness(), BACK_RUN, BACK_NEAR, BACK_PX.x, BACK_PX.y), BACK_PX.x, BACK_PX.y))
+	m.set_shader_parameter("on", on)
+
+
+## 照镜头远近开几成：退到 1.17 倍以内（world_view 的 PUSH_REST 是 1.15）全收掉，跑着的那么近就开足
+static func back_open(near: float) -> float:
+	return smoothstep(1.17, BACK_RUN, near)
 
 
 ## 身后该不该虚：看风景的地方、看风景的时候不虚
@@ -1485,7 +1500,8 @@ func _sync_folks() -> void:
 			f.phase = fmod(float(n._phase) / 8.0, 1.0)
 			# 后道、前道都走在人跟前那一溜空地上（z 0.4~1.1）：人身后 -1.15~-0.23 摆满了摊子、桌凳、冰柜、
 			# 邮筒、树，原来后道放在 -0.75 正好从这些东西里头穿过去；再往前是路灯杆（1.14 起）
-			z = 0.6 if n.position.y < ground_y else 0.92
+			# 镜头走近了，前头这两道也往里收，不然路过的人比主角大出一圈
+			z = (0.6 if n.position.y < ground_y else 0.92) / closeness()
 			# 两道只隔三十来厘米：后道的人偶小一号（和 2D 里一样），迎面对穿时肩膀不打架，也读得出前后
 			f.scale = Vector3.ONE * FIG_SCALE * (0.9 if n.position.y < ground_y else 1.0)
 		elif "_flip" in n:

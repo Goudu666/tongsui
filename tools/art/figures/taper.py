@@ -74,7 +74,19 @@ def taper(m, J, mid=.90, low=.78):
     return v.astype(np.float32)
 
 
-def patch(path, mid, low):
+def collar(m, J, y0, front, back):
+    """高领往下压：y0 以上、贴着脖子的那圈，前头压到原来的 front 成，后头压到 back 成。头放大以后下巴会从高领里戳出来。"""
+    v = m["v"].astype(float).copy()
+    nk = J["neck"]
+    r = np.hypot(v[:, 0] - nk[0], v[:, 2] - nk[2])
+    top = np.isin(np.floor(m["col"][:, 0] * 16).astype(int), [SLOTS.index(k) for k in ("inner", "accent")])
+    q = top & (v[:, 1] > y0) & (r < .12)
+    f = np.clip((v[:, 2] - nk[2]) / .05, 0, 1)
+    v[q, 1] = y0 + (v[q, 1] - y0) * (back + (front - back) * f[q])
+    return v.astype(np.float32)
+
+
+def patch(path, how, *k):
     """改做好的 glb：只动位置那一段，别的字节原样。"""
     d = bytearray(open(path, "rb").read())
     n = struct.unpack("<I", d[12:16])[0]
@@ -93,7 +105,7 @@ def patch(path, mid, low):
     v, o = acc(p["attributes"]["POSITION"])
     col = acc(p["attributes"]["COLOR_0"])[0]
     m = dict(v=v.copy(), t=acc(p["indices"])[0].reshape(-1, 3).astype(int), col=col / 255 if col.dtype == np.uint8 else col)
-    w = taper(m, J, mid, low)
+    w = how(m, J, *k)
     del v
     a = j["accessors"][p["attributes"]["POSITION"]]
     a["min"], a["max"] = [float(x) for x in w.min(0)], [float(x) for x in w.max(0)]
@@ -106,6 +118,10 @@ def patch(path, mid, low):
 
 
 if __name__ == "__main__":
-    *files, mid, low = sys.argv[1:]
-    for f in files:
-        patch(f, float(mid), float(low))
+    if sys.argv[1] == "--collar":                           # taper.py --collar 从多高起（米） 前头几成 后头几成 文件...
+        for f in sys.argv[5:]:
+            patch(f, collar, *map(float, sys.argv[2:5]))
+    else:
+        *files, mid, low = sys.argv[1:]
+        for f in files:
+            patch(f, taper, float(mid), float(low))

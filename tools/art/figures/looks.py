@@ -22,7 +22,7 @@ LOOKS = {
     "qing_young": dict(hair=G.boy_tousled, fit=.922, wear=W.boy_new, shade=INK2, side=4096,
                        pal=dict(top="#566E8E", trim="#516885", accent="#6A8A82", inner="#F0EADC", bottom="#574A42", extra="#7A6A60", metal="#B98A56", ink="#26262C", paper="#F1ECE0", stripe="#B8303E", leather="#4A4146", shoes="#EDE8DC", sole="#F1ECE0"),
                        weave=dict(top="denim", trim="denim", accent="knit", bottom="cord", extra="cord", metal="leather", leather="leather", ink="plain")),
-    "mei_middle": dict(hair=partial(G.low_chignon, seed=5), fit=.910, side=4096, wear=W.girl_middle, shade=dict(base="#402523", root="#201318", tip="#59342B", glow="#784236", shine="#CDAF9E"),
+    "mei_middle": dict(collar=(1.36, .80, .97), hair=partial(G.low_chignon, seed=5), fit=.910, side=4096, wear=W.girl_middle, shade=dict(base="#402523", root="#201318", tip="#59342B", glow="#784236", shine="#CDAF9E"),
                        pal=dict(stripe="#B8303E", top="#BC9566", trim="#AD875A", leather="#54342A", metal="#C9A45C", accent="#A8324A", bottom="#35313C", shoes="#3A2226", socks="#3A2C30", sole="#1C1719"),
                        weave=dict(stripe="leather", top="wool", trim="wool", leather="leather", metal="leather", accent="knit", shoes="leather")),
     "qing_middle": dict(hair=partial(G.swept_side, seed=7, long=1.45), fit=.908, side=4096, wear=W.boy_middle, shade=dict(base="#303039", root="#17161F", tip="#474754", glow="#5A5B70", shine="#B4BBCA"),

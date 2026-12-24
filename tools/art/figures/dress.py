@@ -336,6 +336,8 @@ def main():
         m.pop("part")
         if look.get("taper"):
             m["v"] = taper.taper(m, J, *look["taper"])
+        if look.get("collar"):
+            m["v"] = taper.collar(m, J, *look["collar"])
         parts["cloth"] = m
         hid = cover(pieces, M["skin"], b, look, names)
         if own != who:

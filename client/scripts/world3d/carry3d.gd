@@ -67,9 +67,13 @@ func holding() -> bool:
 	return _own.has("arm") and out() and f.emote == "" and not aside()
 
 
-## 该搁在脚边了：演对手戏，或者坐下歇着
+## 该搁在脚边了：演对手戏，坐下歇着，或者背着琴蹲下去（琴比人还高，背着蹲会横着杵出来）
 func aside() -> bool:
-	return f.duet != "" or f.resting and not f.walking
+	return f.duet != "" or f.resting and not f.walking or _long() and not f.walking and float(f._pose.get("squat", 0.0)) > 0.25
+
+
+func _long() -> bool:
+	return _own.kind == "worn" and Bags.OF.get("%s_%s" % [f.role, f.stage], "") == "guitar"
 
 
 ## 占着的是演员的哪只手
@@ -79,7 +83,7 @@ func arm() -> String:
 
 ## 背着大件的时候演不了的：抱后脑勺，左手正撞在琴头上
 func clashes(what: String) -> bool:
-	return what == "nape" and _own.kind == "worn" and out() and Bags.OF.get("%s_%s" % [f.role, f.stage], "") == "guitar"
+	return what == "nape" and out() and _long()
 
 
 func stands() -> Array:

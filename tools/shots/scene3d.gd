@@ -8,7 +8,7 @@ extends SceneTree
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
-##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}]
+##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}, {"t":9, "who":"mei", "arc":"caught"}]
 ##   walk 走多少像素（负的往左），emote 演哪一出，face 朝哪边（1 右 -1 左，0 不管），loop 做着什么（"" 停下）。
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
@@ -112,6 +112,7 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 		if c.has("emote"):
 			if on:
 				a._emote = str(c.emote)
+				a.emote_n += int(just)
 			elif t >= at + secs and t - 1.0 / film < at + secs:
 				a._emote = ""
 		if c.has("face") and just:
@@ -127,6 +128,16 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 			st.ask_duet(str(c.duet))
 			st._duet_wait = 0.0
 			st._duet_n = int(c.get("turn", st._duet_n))
+		if c.has("arc") and just:            # 两个人互相变脸，who 起头（regard3d.gd）；"quiet" 就是谁也别演
+			if c.arc == "quiet":
+				st._faces._wait = 1e6
+				st._duet_wait = 1e6
+				for o: Node2D in w.actors.values():
+					o._emote = ""                # 一进图会互相招手，收了
+			else:
+				st._faces.ask(str(c.arc), str(c.who))
+		if c.has("mood") and just:           # 这会儿心情（0 到 100），身子和脸都照它
+			a.needs["mood"] = float(c.mood)
 		if c.has("fid") and just:            # 站着的小动作（fidgets3d.gd）
 			var f: Node3D = st.figures[c.who]
 			f._actor().deck.only(str(c.fid), f._since * f._actor().pace)
@@ -150,7 +161,9 @@ func _dolly(st: Node, s: Dictionary, t: float) -> void:
 	if s.get("follow", false):           # 跟拍：dolly 里的 x 当成「比两个人中间偏多少」
 		k = k.duplicate()
 		k[2] = float(k[2]) + (st.figures.qing.position.x + st.figures.mei.position.x) * 50.0
-	cam.position = Vector3(float(k[2]) / 100.0, float(k[3]) + st.LIFT, cam.position.z)
+	# 移轴镜头：相机偏在取景框外头多少，每张图不一样，从 frustum_offset 倒着算
+	var off: Vector2 = cam.frustum_offset * cam.position.z / st.NEAR
+	cam.position = Vector3(float(k[2]) / 100.0 - off.x, float(k[3]) - off.y, cam.position.z)
 	cam.size /= float(k[1])
 
 

@@ -62,6 +62,8 @@ func _run() -> void:
 	for i in 30:
 		main._preview_minute = float(play.minute)
 		await process_frame
+	w._still = 0.0
+	w._still_ta = 0.0
 	var cues: Array = play.get("cues", [])
 	for i in int(float(play.secs) * FPS):
 		var t := float(i) / FPS
@@ -72,10 +74,13 @@ func _run() -> void:
 				a.walk_target = Vector2(float(c.to), y)
 				a.far_k = 1.0
 		main._preview_minute = float(play.minute)
+		RenderingServer.render_loop_enabled = i >= from - 2 and i < to   # 别的进程录的那几段，不用画
 		await process_frame
 		if i >= from and i < to:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [out, i], 0.92)
 		if i % FPS == 0:
 			print("%.0f 秒：近 %.2f 倍，隔 %.0f，镜头 %.0f" % [t, w.closeness(), absf(ta.position.x - me.position.x), w.camera.get_screen_center_position().x])
+		if i >= to:
+			break
 	quit()

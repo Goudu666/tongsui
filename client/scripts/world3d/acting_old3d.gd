@@ -17,7 +17,7 @@ func _qing_slouch() -> Dictionary:
 	var back := _clasp_back()
 	return {
 		"hips": Vector3(0.08, 0.05, -0.04), "spine": Vector3(0.11, -0.02, 0.03), "chest": Vector3(0.13, -0.06, 0.03), "neck": Vector3(-0.10, -0.08, 0.0), "head": Vector3(-0.13, -0.10, -0.04),
-		"x": -0.006, "z": 0.004, "drop": 0.035, "ft_r": [1.05, 0.0, -0.008, 0.0, 0.42], "ft_l": [1.30, 0.0, 0.022, 0.0, 0.52],
+		"x": -0.006, "z": 0.004, "drop": 0.035, "ft_r": [0.62, 0.0, -0.006, 0.0, 0.30], "ft_l": [0.66, 0.0, 0.010, 0.0, 0.34],
 		"cl_l": Vector3(0, 0.12, 0.02), "cl_r": Vector3(0, 0.12, 0.02), "arm_l": back, "arm_r": back.duplicate(),
 		"face": {"smile": 0.45, "brow_up": 0.25, "squint": 0.15}, "look": Vector2(-0.22, 0.04)}
 

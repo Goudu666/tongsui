@@ -109,6 +109,7 @@ func _real() -> void:
 	var net := Net.new()
 	net.tree = self
 	main.net = net
+	d.world.erase("tick")  # 这儿没有服务器的钟，TA 的位置别等插值，直接到
 	main._on_snapshot(d.snap)
 	main._on_world_state(d.world)
 	for i in 40:

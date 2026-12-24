@@ -687,7 +687,8 @@ func _draw_bubbles(cv: CanvasItem, head: float, c: Color) -> void:
 
 
 func _doing_text() -> String:
-	return ("一起" if together else "") + action_label + "中…"
+	var tail := "…" if action_label.contains("，") else "中…"  # 「上学，回来帮家里收摊」这种半句话后头接不了「中」
+	return ("一起" if together else "") + action_label + tail
 
 
 const NAME_FS := 26

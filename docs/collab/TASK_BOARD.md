@@ -96,7 +96,8 @@
 | `T-MOD-22` | 眼睛有神、头发亮块化开、每张图的脸都有血色；几个岁数的体型拉开 | `[CC]` | `client/scripts/world3d/{build3d,figure3d,look3d,stage3d,portrait_stage,title3d}.gd`、`client/shaders/3d/{anime_eye.gdshaderinc,anime_skin.gdshader,hair_card.gdshaderinc}`、`tools/art/bags.gd`、`client/tests/unit_world3d.gd` | `T-MOD-21` | `DONE` | 协议和存档都没动 |
 | `T-MOD-23` | 童年两个人的衣服一深一浅，不再化进墙里 | `[CC]` | `client/art3d/humans/wear.json`、`tools/art/figures/looks.py` | `T-MOD-22` | `DONE` | 只改色号，模型没动 |
 | `T-MOD-24` | 少年小满的双肩包重做，中老年的眼睛压深 | `[CC]` | `client/scripts/world3d/{carry3d,figure3d}.gd`、`client/shaders/3d/anime_eye.gdshaderinc` | `T-MOD-23` | `DONE` | 协议和存档都没动 |
-| `T-MOD-25` | 歪头时头发不盖脸，抬胳膊时腋下的亮边不碎 | `[CC]` | `client/shaders/3d/{hair_card.gdshaderinc,cloth.gdshader}` | `T-MOD-24` | `PR_OPEN` | 只动着色器 |
+| `T-MOD-25` | 歪头时头发不盖脸，抬胳膊时腋下的亮边不碎 | `[CC]` | `client/shaders/3d/{hair_card.gdshaderinc,cloth.gdshader}` | `T-MOD-24` | `DONE` | 只动着色器 |
+| `T-MOD-26` | 少年两个人一浅一深，童年小满的条纹衫反过来印 | `[CC]` | `client/art3d/humans/wear.json`、`tools/art/figures/looks.py` | `T-MOD-25` | `PR_OPEN` | 只换色号，模型没重做 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 

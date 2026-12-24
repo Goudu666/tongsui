@@ -73,6 +73,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `room.ts` | 壳：七个房间回调、收消息（`roomHandle`）、每一跳（`lifelineLoop`）、街上打招呼（`emoteSend`）、存档、出错回滚（`faultClose`） | 本文 |
 | `room_knock.ts` | 壳：敲三下在房间里的那一半，一下一下转给对门、电脑那一位怎么应 | [KNOCK.md](KNOCK.md) |
 | `room_keep.ts` | 壳：留一天在房间里的那一半，变了就把各人看得见的那一份发给各人、电脑那一位什么时候留 | [KEEP.md](KEEP.md) |
+| `room_nature.ts` | 壳：性子在房间里的那一半，电脑那一位怎么说你 | [NATURE.md](NATURE.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |

@@ -18,7 +18,6 @@ const PEN_CPS := 15.0     ## 信上的字是写出来的，慢一点
 const SOFT := 5.0         ## 出字的边上有几个字是半透明的
 const PAPER_W := 860.0
 const GUARD := 0.14       ## 连着点太快的不算，别一下跳两句
-const KNOCKS := [0.0, 0.2, 0.4]  ## act_knock.ogg 里三下各在第几秒
 
 ## 站着是什么样子：事件 id 的开头 → [选之前, 选之后]。没写的是平常站着
 const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
@@ -46,6 +45,7 @@ var _skip: Button
 var _hint: Label
 var _both := true      ## 屏幕上两个人。只有一个人的时候，信摆到空着的那一边，别盖住脸
 var _knock := 99.0     ## 敲过去多久了
+var _beats: Array = []  ## 三下各在第几秒：定过暗号的，是两个人自己的节奏（duet/knock_ui.gd）
 
 
 ## 人像后头那层暗
@@ -210,8 +210,8 @@ func _next() -> void:
 	var text := str(line.get("t", ""))
 	if str(line.get("c", "")) == "knock":
 		_knock = 0.0
-		m.juice.cue("act_knock", 4.0)
-		_buzz()
+		_beats = m.knocks.beats()
+		_strike()
 	elif line.has("v"):
 		m.juice.cue("page")
 	m.modal_who.light(_who(line, text))
@@ -232,10 +232,13 @@ func _who(line: Dictionary, text: String) -> String:
 	return other if text.begins_with(str(m.names.get(other, "？"))) else ""
 
 
-func _buzz() -> void:
-	for i in KNOCKS.size():
+func _strike() -> void:
+	for i in _beats.size():
 		if i > 0:
-			await get_tree().create_timer(KNOCKS[i] - KNOCKS[i - 1]).timeout
+			await get_tree().create_timer(float(_beats[i]) - float(_beats[i - 1])).timeout
+			if not on:
+				return
+		m.juice.cue("knock_wood", 2.0)
 		m.tandem.buzz(28)
 
 
@@ -274,7 +277,7 @@ func _process(delta: float) -> void:
 
 ## 敲门：字跟着顿三下
 func _kick() -> float:
-	for at in KNOCKS:
+	for at in _beats:
 		var d: float = _knock - at
 		if d >= 0.0 and d < 0.16:
 			return sin(d / 0.16 * PI) * 9.0

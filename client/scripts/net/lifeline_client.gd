@@ -35,6 +35,7 @@ signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
+signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
 signal sealed_state(data: Dictionary)  ## 封着的一行字：几张纸各到哪一步、谁正对着纸（拆开了才有字）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
 
@@ -819,6 +820,16 @@ func tandem_tap() -> void:
 	_send(Op.TANDEM, body)
 
 
+## 敲三下（服务器 knock.ts）：第几下（0 到 2）、离头一下多少毫秒。节奏由手机量，路上慢一点不走样
+func knock(i: int, offset_ms: int) -> void:
+	_send(Op.KNOCK, {"i": i, "o": offset_ms})
+
+
+## 定暗号的台子摆出来了：告诉对门，也让电脑那一位知道该 TA 听着了
+func knock_ready() -> void:
+	_send(Op.KNOCK, {"ready": true})
+
+
 ## 住户本：读这条人生线上走完的某一世（服务器挑过的那几样）。
 ## 读不到就发 null，不弹错：老服务器没有这个接口，界面照着快照里的小传画就行
 func fetch_past(life_no: int) -> void:
@@ -914,6 +925,8 @@ func _on_message(op: int, text: String) -> void:
 		gate_pushed.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
+	elif op == Op.KNOCK:
+		knock_heard.emit(data)
 	elif op == Op.SEALED:
 		sealed_state.emit(data)
 	elif op == Op.DUO:

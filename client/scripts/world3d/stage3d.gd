@@ -21,6 +21,7 @@ const POST := preload("res://shaders/3d/post3d.gdshader")
 const SKY := preload("res://shaders/3d/ink_sky.gdshader")
 const Look := preload("res://scripts/world3d/look3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
+const Traces := preload("res://scripts/world3d/traces3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -496,6 +497,7 @@ func show_scene(sc: Dictionary) -> void:
 	_redress()
 	_apply_time()
 	_apply_season()
+	recall()
 	cine.enter(id)
 	cine.tick(0.0, 0.0)
 	# 当场就把镜头、人摆到位：不然头一帧（头一回还要编译 shader，卡好一会儿）用的是上一张图/原点的镜头，
@@ -503,6 +505,13 @@ func show_scene(sc: Dictionary) -> void:
 	if world != null:
 		_sync_camera()
 		_sync_actors(0.0)
+
+
+## 地方记得他们（traces3d.gd）：照手上这份人生，把两个人一起做过的事留下的痕迹摆到现在这张图上。账没变就不动
+func recall() -> void:
+	var main: Node = world.get_parent() if world != null else null
+	if main != null and "life" in main:
+		Traces.put(set3d, scene_id, main.life, season)
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。

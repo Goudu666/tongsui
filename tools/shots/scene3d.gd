@@ -243,6 +243,9 @@ func _run() -> void:
 			a.together = act != "" and a_me == a_ot
 		w._pair_faces(a_me != "" and a_me == a_ot)
 		# 每张都按这张的设：上一张睡着了，这张不该还睡着
+		if s.has("life"):  # 这份人生里记着什么（{"traces": {"film": [19, 20]}}）：看地方留的痕迹（traces3d.gd）
+			main.life.merge(s.life, true)
+			w.stage3d.recall()
 		var asleep := bool(s.get("asleep", false))
 		me.asleep = asleep
 		other.asleep = asleep

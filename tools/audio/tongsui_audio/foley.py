@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import mat, places, tape
-from .dsp import SR, TAU, Mix, bp, colored, fade, hp, lfo_noise, lp, reson, reverb, rng_for, sec, swell, times, white
+from .dsp import SR, TAU, Mix, bp, colored, fade, hp, lfo_noise, lp, modal, reson, reverb, rng_for, sec, swell, times, white
 from .places import key_click, mono, norm, pencil
 from .sampler import _note as note
 from .sampler import line as sung
@@ -800,6 +800,63 @@ def knock() -> np.ndarray:
         mx.add(mat.struck("plank", 165, rng, 0.9, 0.2), t, g), mx.add(mat.struck("wood", 420, rng, 0.8, 0.07), t, g * 0.5)
     return mx.mono()
 
+
+# 「敲三下」的每一下（docs/KNOCK.md）：一个文件只有一声，节奏是玩家自己敲的。
+# 同一段暗号，小时候敲在床栏上，后来敲在门上、暖气管上、车铃上，再后来是电话响三声、手机震三下
+def knock_crib() -> np.ndarray:
+    """小铁床的床栏：小拳头碰一下，空心铁管短短地响。"""
+    rng = rng_for("knock_crib")
+    mx = Mix(1.0)
+    mx.add(mat.struck("tin", 610, rng, 0.75, 0.5), 0.0, 0.55), mx.add(mat.struck("wood", 230, rng, 0.7, 0.09), 0.0, 0.7)
+    return reverb(mx.buf, 0.9, 0.2, 3800, 31)
+
+
+def knock_wood() -> np.ndarray:
+    """指节敲木门。"""
+    rng = rng_for("knock_wood")
+    mx = Mix(0.6)
+    mx.add(mat.struck("plank", 165, rng, 0.9, 0.2), 0.0, 0.9), mx.add(mat.struck("wood", 420, rng, 0.8, 0.07), 0.0, 0.5)
+    return reverb(mx.buf, 0.5, 0.12, 3200, 33)
+
+
+def knock_pipe() -> np.ndarray:
+    """敲暖气管：一头敲，整栋楼的铁管子跟着嗡一声。"""
+    rng = rng_for("knock_pipe")
+    n = sec(1.8)
+    ring = modal(n, (311, 846, 1610, 2590), (0.55, 0.34, 0.2, 0.11), (0.8, 0.6, 0.35, 0.2), rng, 0.003)
+    mx = Mix(1.8)
+    mx.add(ring, 0.0, 0.6), mx.add(mat.struck("stone", 520, rng, 0.8, 0.06), 0.0, 0.5)
+    return reverb(mx.buf, 1.5, 0.24, 3600, 35)
+
+
+def knock_bell() -> np.ndarray:
+    """自行车铃拨一下：叮。"""
+    rng = rng_for("knock_bell")
+    n = sec(1.5)
+    ding = modal(n, (2093, 2110, 4390, 6920), (0.5, 0.46, 0.22, 0.1), (0.7, 0.55, 0.3, 0.12), rng, 0.002)
+    return reverb(lp(ding, 7500), 0.7, 0.12, 5200, 37)
+
+
+def knock_ring() -> np.ndarray:
+    """老电话机响半声：两个铃碗中间一根小锤来回打。"""
+    rng = rng_for("knock_ring")
+    mx = Mix(1.2)
+    for i in range(11):
+        f = 1180 if i % 2 else 1490
+        mx.add(modal(sec(0.5), (f, f * 2.41, f * 3.9), (0.2, 0.1, 0.05), (0.7, 0.3, 0.12), rng, 0.001), i * 0.026, 0.4)
+    return reverb(lp(mx.buf, 6500), 0.6, 0.14, 4200, 39)
+
+
+def knock_buzz() -> np.ndarray:
+    """手机扣在桌上震一下。"""
+    rng = rng_for("knock_buzz")
+    n = sec(0.17)
+    y = mat.motor(n, rng, 158, 10, 0.8, 0.25) * np.clip(np.minimum(np.arange(n) / sec(0.018), (n - np.arange(n)) / sec(0.03)), 0, 1)
+    return reverb(bp(y, 110, 2400) + 0.12 * bp(white(n, rng), 900, 3000) * np.abs(y), 0.3, 0.08, 2600, 41)
+
+
+KNOCKS = {"knock_crib": knock_crib, "knock_wood": knock_wood, "knock_pipe": knock_pipe, "knock_bell": knock_bell,
+          "knock_ring": knock_ring, "knock_buzz": knock_buzz}
 
 ACTIONS = {
     "eat": eat, "feast": feast, "drink": drink, "eat_out": pancake, "cook": cook, "spoon": spoon,

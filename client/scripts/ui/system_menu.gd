@@ -232,7 +232,11 @@ func _process(_delta: float) -> void:
 	# 弹窗（事件、结算）出来的时候让开；人生长卷那一页整屏都是那张纸，也让开；菜单开着就不用它了
 	if studio != null and not _can_shoot():
 		close_studio()
-	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not (main.get("sealed") != null and main.sealed.mode != "")
+	# 定暗号、最后一回（duet/knock_ui.gd）整屏都是那一件事，也让开
+	var knocks: Variant = main.get("knocks")
+	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed())
+	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
+			and not (main.get("sealed") != null and main.sealed.mode != "")
 	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
 	var edge := -32.0 - Kit.safe_sides(button).y  # 刘海在右边时让开（和 HUD 的 SIDE 对齐）
 	button.offset_left = edge - BUTTON_SIZE.x

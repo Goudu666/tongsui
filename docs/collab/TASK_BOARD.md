@@ -43,7 +43,7 @@
 | `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 46 起，先登记 |
 | `OP.WALK` | **`44`** | 两个人一起走（[`DUET.md`](../DUET.md) 第九节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不进存档：`WORLD.walk` 在才用 |
 | `OP.NATURE` | **`45`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
-| `OP.TALK` | **`46`** | 商量着来、一人半句、猜拳（[`DUET.md`](../DUET.md) 第十节，双向） | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.talk` 在才发 `ready`，两边都 `ready` 才开；`PendingEvent.talk`、`WorldState.fate.side`、`DuetState.talk`、`LogEntry.talk` 都是可选字段 |
+| `OP.TALK` | **`46`** | 商量着来、一人半句、猜拳（[`DUET.md`](../DUET.md) 第十节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.talk` 在才发 `ready`，两边都 `ready` 才开；`PendingEvent.talk`、`WorldState.fate.side`、`DuetState.talk`、`LogEntry.talk` 都是可选字段 |
 | `OP.NICK` | **`47`** | 互相起外号（[`PRANK.md`](../PRANK.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.nick`、`PastLife.nick` 都是可选字段 |
 | `OP.BACK` | **`48`** | 背后贴条（[`PRANK.md`](../PRANK.md)，双向；纸只告诉贴的人） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.back` 是可选字段，发给背着纸的那边之前摘掉 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |

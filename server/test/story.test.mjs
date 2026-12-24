@@ -396,6 +396,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 几千世里一两回的事有几十件，光抽总有几件轮空，跟着谁改了一句内容就变红；走得到就是走得到，走不到的才是真坏了
   const gives = new Map();
   for (const e of C.events) for (const o of e.options) for (const f of o.effects.flags) gives.set(f, [...(gives.get(f) ?? []), [e, o.id]]);
+  for (const e of [...C.events, ...C.story.events]) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
   const toward = (id) => {
     const want = new Set(byId.get(id).requires.flags ?? []), picks = {}, not = new Set(byId.get(id).requires.notFlags ?? []);
     for (const f of want) for (const [e, o] of gives.get(f) ?? []) { (picks[e.id] ??= new Set()).add(o); for (const g of e.requires.flags ?? []) want.add(g); }
@@ -403,7 +404,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return (s, role, ev) => {
       const o = ev.options.find((x) => picks[ev.id]?.has(x.id)) ?? null;
       if (o) return o.id;
-      const back = base(s, role, ev);
+      const near = byId.get(id).requires.maxDistance === undefined ? null : ev.options.filter((x) => !((x.effects.bond?.distance ?? 0) > 0)); // 要住得近的，不挑搬远的
+      const back0 = base(s, role, ev), back = near?.length && !near.some((x) => x.id === back0) ? near[0].id : back0;
       return ev.options.find((x) => x.id === back).effects.flags.some((f) => not.has(f)) ? (ev.options.find((x) => !x.effects.flags.some((f) => not.has(f))) ?? { id: back }).id : back;
     };
   };

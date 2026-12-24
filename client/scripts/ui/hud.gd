@@ -378,6 +378,8 @@ func _me(_f: Font, r: Rect2) -> void:
 	var bfs := P.FS_CAPTION + 2
 	while bfs > 18 and P.display().get_string_size(band, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x > room:
 		bfs -= 1
+	while band.contains(" · ") and P.display().get_string_size(band, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x > room:
+		band = band.substr(0, band.rfind(" · "))  # 缩到最小还放不下：整截拿掉，别剩半个词
 	Kit.text(self, Vector2(at.x + 18.0, at.y + 34.0), band, bfs, P.PAPER_HI, false, room, P.display())
 	# 年纪："34 岁那几年" 拆成大数字和后头的字
 	var parts := time_label.split(" · ")

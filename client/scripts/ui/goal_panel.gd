@@ -4,7 +4,7 @@ extends Control
 ##   左边色条：关口的名字和还剩几个日子
 ##   靠左是我：我的分 / 线，还差多少，和今天的状态（心情、饿、困折出来的效率）
 ##   中间一把尺：缺口是那条线，实心点是我，空心点是 TA
-##   靠右是对门：TA 在同一条线上的分，还差多少；TA 过的是另一关就写那一关
+##   靠右是对门：TA 在同一条线上的分，还差多少；TA 另有一关就写那一关
 ## 点一下展开全部的线（ui/info_cards.gd → show_goal_detail）。数据来自服务器 WORLD 里的 goals / stats / eff / tracks。
 
 signal pressed
@@ -318,7 +318,7 @@ func _draw() -> void:
 		return
 	# 孩子的关口标题长一点（「孩子小升初」）：放不下就小一号，最小到 FS_LABEL，别截掉
 	var tfs := P.FS_H + 6
-	while tfs > P.FS_LABEL and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
+	while tfs > P.FS_CAPTION and P.serif().get_string_size(str(goal.title), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > band - 34:
 		tfs -= 2
 	Kit.text(self, Vector2(28, top), str(goal.title), tfs, P.INK, false, band - 34, P.serif())
 	# 心愿（服务器 wish.ts）：没有「还有几个日子」，写了了几桩
@@ -400,7 +400,7 @@ func _draw() -> void:
 			Kit.text(self, Vector2(tx, low), their_sub, P.FS_CAPTION, their_color.darkened(0.3) if tp is Dictionary and gap > 0 else P.INK_MID, false, side - 6.0)
 		elif their_goal is Dictionary and not _same_gate():
 			Kit.text(self, Vector2(tx + 28.0, top), str(their_goal.title), P.FS_LABEL, P.INK, false, side - 34.0)
-			Kit.text(self, Vector2(tx, low), "%s 过的是另一关" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
+			Kit.text(self, Vector2(tx, low), "%s 另有一关" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
 		else:
 			Kit.text(self, Vector2(tx + 28.0, top), "不走这条", P.FS_LABEL, P.INK_MID, false, side - 34.0)
 			Kit.text(self, Vector2(tx, low), their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)

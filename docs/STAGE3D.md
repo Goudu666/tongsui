@@ -233,7 +233,7 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 
 ## 标题页、雨天、剖开的屋子
 
-- 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。天色跟着《同岁》走：开头是天没亮，第 24 秒掀开的那一下太阳出来（`RISE_AT`、`hear`）。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
+- 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。天色跟着《同岁》走：开头是天没亮，第 24 秒掀开的那一下太阳出来（`RISE_AT`、`hear`）。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再跑 `python3 tools/art/keyart.py <目录>`（拍了哪几张就只换哪几张）。换了人物、发型、随身的东西，标题页和七章小画都要重拍；每张里两个人是什么脸写在 `SHOTS` 的 `face`，不写是浅笑。
 - 雨天的水洼在 `surface.gdshader`：只长在露天、朝上的平地，映 `sky_tint`。夜里灯在湿地上拖一条断断续续的倒影（`set_shade.gdshaderinc`，走 `SPECULAR_LIGHT`，不乘底色）。阴天的七个颜色在 `Stage3D.OVERCAST`。阴天、下雨下雪的白天，屋里（`SLANT_SETS`）早早开了灯：灯暖、窗外冷，光比也留到 2.5，不然一屋子一个灰。
 - 两间剖开的屋子中间有一道墙的切面：点到那儿，人停在旁边（`world_view.off_seam`）。
 - 剖开一面的屋子（教室、广播站），楼板、二层外墙、左山墙要用 `ns()` 的料，不然太阳全挡在外头，屋里一天到晚是影子。

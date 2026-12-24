@@ -14705,7 +14705,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "alley",
   "when": null,
   "hint": "楼门口的太阳正好。",
@@ -58148,7 +58148,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 30,
   "where": null,
   "when": null,
   "hint": null,
@@ -79801,7 +79801,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "hallway",
   "when": [
    600,
@@ -79927,7 +79927,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "alley",
   "when": [
    600,
@@ -81460,7 +81460,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 4,
+  "weight": 6,
   "where": "river",
   "when": [
    420,
@@ -81588,7 +81588,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "breakfast",
   "when": [
    390,
@@ -93555,7 +93555,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 5,
   "where": "alley",
   "when": null,
   "hint": "楼门口摆着盆花。",
@@ -94402,7 +94402,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 5,
   "where": "river",
   "when": null,
   "hint": "河边有两个矮石墩。",
@@ -111241,7 +111241,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "factory",
   "when": [
    480,
@@ -115952,7 +115952,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 26,
+  "weight": 18,
   "where": "ward_hall",
   "when": [
    540,
@@ -119955,7 +119955,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "middle_front",
   "when": [
    480,
@@ -120917,7 +120917,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "square",
   "when": [
    390,
@@ -120994,7 +120994,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "pavilion",
   "when": [
    480,
@@ -121323,7 +121323,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "lake_path",
   "when": [
    390,
@@ -121468,7 +121468,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "lake_path",
   "when": [
    540,
@@ -123412,7 +123412,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "river",
   "when": [
    390,
@@ -125832,7 +125832,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 6,
   "where": "shop",
   "when": [
    780,
@@ -127734,7 +127734,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c086cd51bfea",
+ "version": "412ca267c0b9",
  "drama": {
   "recall": {
    "letter": {

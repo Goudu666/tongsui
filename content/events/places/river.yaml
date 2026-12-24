@@ -109,7 +109,7 @@
   where: river
   when: [390, 720]
   hint: 河边的栏杆刷了新漆。
-  weight: 2
+  weight: 6
   title: 新漆
   text: 河边栏杆刷了新漆，挂着「别碰」。你们隔着一步站着。
   options:

@@ -7,7 +7,7 @@
   where: square
   when: [390, 720]
   hint: 地上有人拿水写字。
-  weight: 2
+  weight: 6
   title: 水写的字
   text: 空地上有人拿大笔蘸水写字。写完一行，头一个字已经干了。
   options:
@@ -38,7 +38,7 @@
   where: pavilion
   when: [480, 720]
   hint: 亭子里有人在起调。
-  weight: 2
+  weight: 6
   title: 起调
   text: 亭子里的合唱队缺两个人。指挥冲你们招手：「会唱的都来。」
   options:
@@ -159,7 +159,7 @@
   where: lake_path
   when: [390, 1110]
   hint: 长椅背上钉着块铜牌。
-  weight: 2
+  weight: 6
   title: 铜牌
   text: 长椅背上钉着一小块铜牌，刻着两个名字。漆是新刷的。
   options:
@@ -213,7 +213,7 @@
   where: lake_path
   when: [540, 1020]
   hint: 租船的冲这边招手。
-  weight: 2
+  weight: 6
   title: 救生衣
   text: 租船的说，两位加起来一百多岁了，上船得穿救生衣。
   options:

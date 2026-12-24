@@ -251,7 +251,7 @@
   where: middle_front
   when: [480, 930]
   hint: 文具店的门还开着。
-  weight: 2
+  weight: 6
   title: 两毛钱
   text: 校门口的文具店还开着。老板眯眼看你俩：「欠我两毛那俩。」
   options:

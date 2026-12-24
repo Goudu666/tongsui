@@ -696,7 +696,7 @@
   where: hallway
   when: [600, 1200]
   hint: 楼道里有人在翻相册。
-  weight: 2
+  weight: 6
   title: 那张相片
   text: 到了岁数，那张相片得自己先挑好。你俩搬出相册，挑的是对方的。
   options:
@@ -737,7 +737,7 @@
   where: alley
   when: [600, 1080]
   hint: 树底下摆了一圈马扎。
-  weight: 2
+  weight: 6
   title: 树底下的马扎
   text: 开春头一个暖和天，树底下的马扎少了两个。没人提。
   options:

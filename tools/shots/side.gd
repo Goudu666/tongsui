@@ -164,9 +164,9 @@ func _run() -> void:
 	pair.left_one = "mei" if swap else "qing"
 	pair.skews = {"qing": 0.0, "mei": 37.413}     # 两台机器的钟差着半分多钟
 	pair.sharp = sharp
-	pair.set_process(false)
 	pair.cue.connect(func(n, db, pitch): cues.append([snappedf(t, 0.001), n, db, pitch]))
 	root.add_child(pair)
+	pair.set_process(false)        # 进树以后再关：钟只由下头一格一格拨
 	var tipc := Tips.new()
 	tipc.of = self
 	tipc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

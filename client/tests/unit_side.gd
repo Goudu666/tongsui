@@ -185,6 +185,7 @@ func _join(p: Pair) -> void:
 	var q: SkyUI = p.sky.qing
 	var m: SkyUI = p.sky.mei
 	check(q.phase == "seam" and m.phase == "seam", "两边都进来了")
+	check(not q.is_processing() and not m.is_processing(), "一台上看两半：钟只走一遍")
 	q.press(0, Vector2(q.size.x - 3.0, 500.0))
 	_run_for(p, 0.4)
 	check(m.theirs.e == 1, "看得见 TA 按着")

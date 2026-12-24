@@ -61,8 +61,8 @@ func _ready() -> void:
 	resized.connect(_lay)
 	_lay()
 	for r: String in sky:
-		sky[r].set_process(false)
 		_views[r].add_child(sky[r])
+		sky[r].set_process(false)      # 由这儿一起走钟。要放在进树以后：进树的时候引擎会把它又打开，一秒就走成两秒
 
 
 func _right() -> String:

@@ -541,7 +541,13 @@ func _ward() -> void:
 	await process_frame
 	await process_frame
 	check(texts().contains("轮着来的"), "结算卡上多一句怎么守过来的")
+	check(over_by() <= 0.0, "「嗯」一屏里看得见，不用往下划：多出 %.0f" % over_by())
 	main._close_modal()
+
+
+## 结算卡比能摆下的高出多少
+func over_by() -> float:
+	return (main.modal_scroll.get_child(0) as Control).get_combined_minimum_size().y - main.modal_scroll.size.y
 
 
 ## ---- 下楼 ----
@@ -635,4 +641,5 @@ func _stairs() -> void:
 	await process_frame
 	await process_frame
 	check(texts().contains("歇了两回"), "结算卡上多一句怎么下来的")
+	check(over_by() <= 0.0, "「嗯」一屏里看得见，不用往下划：多出 %.0f" % over_by())
 	main._close_modal()

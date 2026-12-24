@@ -51,6 +51,8 @@ jobs:
           bash web/build.sh build/web
       - name: 单机服务器冒烟（投胎、电脑替两个人过二十五分钟、存档接着过）
         run: node web/local.test.mjs build/web/tongsui-local.js
+      - name: 边玩边下（包重新排队、切块、现取）
+        run: node web/stream.test.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: tongsui-web

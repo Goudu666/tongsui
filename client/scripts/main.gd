@@ -42,6 +42,7 @@ const TalkUI := preload("res://scripts/duet/talk_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
+const SideUI := preload("res://scripts/duet/side_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
@@ -157,6 +158,7 @@ var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
+var paper: ColorRect       ## 最底下那张带颗粒的纸
 var net: NetClient
 var names: Dictionary = {"qing": "青", "mei": "梅"}
 var my_role := "qing"
@@ -167,6 +169,7 @@ var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.
 var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
 var talk: TalkUI  ## 商量着来、一人半句、猜拳定（见 docs/DUET.md 第十节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
+var skies: SideUI  ## 拼一片天（样机，docs/SIDE.md）：菜单里点开，两台手机挨着放成一片夜空
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
@@ -221,6 +224,8 @@ func _ready() -> void:
 	sysmenu = SystemMenu.new()
 	sysmenu.main = self
 	add_child(sysmenu)
+	skies = SideUI.new(self)
+	add_child(skies)
 	photo_call = PhotoCall.new(self)
 	sysmenu.add_child(photo_call)  # 跟取景框一层：正拿着相机也看得见 TA 在叫
 	_show_title()
@@ -281,11 +286,16 @@ func _other() -> String:
 # 层级与小部件
 # ======================================================================
 
+## 3D 的街景铺满全屏、不透明，底下这张纸一点看不见，显卡却整屏照算一遍：铺满的时候收起来
+func _tuck_paper() -> void:
+	paper.visible = world == null or not world.stage3d.visible
+
+
 func _build_layers() -> void:
 	var bg := CanvasLayer.new()
 	bg.layer = -10
 	add_child(bg)
-	var paper := ColorRect.new()
+	paper = ColorRect.new()
 	paper.color = P.PAPER
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -981,7 +991,7 @@ func _process(delta: float) -> void:
 		_toast_late = ""
 		_toast(late)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)
 	_hud_mood(delta)
 	_refresh_partner()
@@ -1170,6 +1180,8 @@ func _make_net() -> void:
 		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
+		net.side_heard.connect(skies.on_msg)
+		net.connection_changed.connect(skies.on_line)
 		net.aside_beat.connect(aside.on_beat)
 		net.talk_state.connect(talk.on_talk)
 		net.walk_beat.connect(walk.on_beat)
@@ -1395,6 +1407,8 @@ func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
 	world.setup(content, my_role, names)
+	world.stage3d.visibility_changed.connect(_tuck_paper)
+	_tuck_paper()
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	_stage_shown = str(t.stage)
 	world.set_stage(_stage_shown)
@@ -1422,6 +1436,7 @@ func _leave_world() -> void:
 	if world != null:
 		world.queue_free()
 		world = null
+	_tuck_paper()
 	hud.visible = false
 	gestures.reset()
 	promises.reset()

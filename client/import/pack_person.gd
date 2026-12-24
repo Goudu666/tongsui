@@ -34,22 +34,27 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 			uv[i] = uv[i].snapped(Vector2.ONE * GRID)
 		arrays[k] = uv
 	var keys: Array[String] = []
+	var reach := PackedFloat32Array()        # 每个键推满了，这张网格上挪得最远的点挪几米
 	var blends: Array[Array] = []
 	var all := mesh.surface_get_blend_shape_arrays(0)
 	for i in mesh.get_blend_shape_count():
 		var key := str(mesh.get_blend_shape_name(i))
 		var b: Array = all[i]
-		if key in IDLE_KEYS or not _moves(arrays[Mesh.ARRAY_VERTEX], b[Mesh.ARRAY_VERTEX]):
+		if key in IDLE_KEYS:
+			continue
+		var far := _reach(arrays[Mesh.ARRAY_VERTEX], b[Mesh.ARRAY_VERTEX])
+		if far <= STILL:
 			continue
 		for k in b.size():
 			if k != Mesh.ARRAY_VERTEX and k != Mesh.ARRAY_NORMAL:
 				b[k] = null
 		b[Mesh.ARRAY_VERTEX] = _snap(b[Mesh.ARRAY_VERTEX])
 		keys.append(key)
+		reach.append(far)
 		blends.append(b)
 	var lods := ThinHair.levels(arrays) if kind == "hair" else _lods(mesh)
 	var wide := mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-	var out := {"keys": keys}
+	var out := {"keys": keys, "reach": reach}
 	var from := float(FAR.get(kind, FAR[""]))
 	var start := -1.0
 	for d: float in lods:
@@ -74,11 +79,11 @@ static func _snap(v: PackedVector3Array) -> PackedVector3Array:
 	return v
 
 
-static func _moves(a: PackedVector3Array, b: PackedVector3Array) -> bool:
+static func _reach(a: PackedVector3Array, b: PackedVector3Array) -> float:
+	var far := 0.0
 	for i in a.size():
-		if a[i].distance_squared_to(b[i]) > STILL * STILL:
-			return true
-	return false
+		far = maxf(far, a[i].distance_squared_to(b[i]))
+	return sqrt(far)
 
 
 ## 引擎导入时算好的几级减面：{挪多远: 三角的号}

@@ -101,6 +101,8 @@ func _initialize() -> void:
 				check(p.ok, p.what)
 		set3d.free()
 	_who_sits_where()
+	_idle_seats()
+	_rests_and_rises()
 	_lands()
 	_trades()
 	if failed == 0:
@@ -118,6 +120,85 @@ func _who_sits_where() -> void:
 	check(absf(w.at.x - d.at.x) > 0.4, "一个写作业一个看书，用同一张桌子也不能叠在一起")
 	check(Contacts.at("street", "wave", 20.1).is_empty(), "招手不用坐下")
 	check(not Contacts.at("village", "chess", 5.0, 6.0, "chess").is_empty(), "没有棋桌的地方也该有箱子当桌子")
+
+
+## 站久了自己过去歇着的地方：两个人一人一个座，谁先坐下都不抢 TA 的；一个人在也坐得下
+func _idle_seats() -> void:
+	var n := 0
+	for id: String in Contacts.SPOTS:
+		for s: Dictionary in Contacts.SPOTS[id]:
+			if not Contacts.restable(s):
+				continue
+			n += 1
+			var x := float(s.x)
+			var l := Contacts.rest(id, x - 0.3, x + 0.3)
+			check(not l.is_empty(), "%s x=%.1f 站在跟前却坐不下" % [id, x])
+			if l.is_empty():
+				continue
+			var r := Contacts.rest(id, x + 0.3, x - 0.3, l.at)
+			check(not r.is_empty() and (l.at as Vector3).distance_to(r.at) > 0.40, "%s x=%.1f 两个人坐到一处去了" % [id, x])
+			var late := Contacts.rest(id, x - 0.6, x + 0.3, l.at)      # 换到 TA 左边来，也是坐空着的那个
+			check(late.is_empty() or (l.at as Vector3).distance_to(late.at) > 0.40, "%s x=%.1f 后来的坐到 TA 腿上了" % [id, x])
+	check(n >= 15, "能歇脚的地方只剩 %d 处" % n)
+	check(Contacts.rest("street", 20.1).is_empty(), "下棋的石墩不是歇脚的")
+	print("能歇脚的地方 %d 处" % n)
+
+
+class Someone extends Node2D:
+	var stage := "young"
+	var walking := false
+	var asleep := false
+	var face_to := 0
+	var _loop := ""
+	var _emote := ""
+
+
+class Place extends Node2D:
+	var actors := {}
+	var paired := false
+	var my_role := "qing"
+
+
+## 站够了就去坐；TA 起身招手我接着坐；一迈步就起来；下雨不坐；点了名要抱一下先起来
+func _rests_and_rises() -> void:
+	var st := Stage3D.new()
+	var w := Place.new()
+	st.world = w
+	st.scene_id = "park"
+	var figs := {}
+	for r: String in ["qing", "mei"]:
+		w.actors[r] = Someone.new()
+		(w.actors[r] as Node2D).position = Vector2(720 if r == "qing" else 850, 760)
+		figs[r] = Figure.new()
+		root.add_child(figs[r])
+		figs[r].build(r, "young")
+		figs[r].position = Vector3(7.2 if r == "qing" else 8.5, 0, 0)
+	var go := func(secs: float) -> Array:
+		var got := []
+		for i in ceili(secs / 0.1):
+			got = ["qing", "mei"].map(func(r: String) -> bool: return st._rests(r, w.actors[r], figs[r], 0.1, true))
+		return got
+	check(go.call(4.0) == [false, false], "才站四秒就坐下了")
+	check(go.call(4.0) == [true, true], "站了八秒，长椅就在跟前，两个人都该坐下（阿蘅站得远一点，跟着小满过去）")
+	w.actors.qing._emote = "wave"
+	check(go.call(0.3) == [false, true], "小满起身招手，阿蘅该接着坐")
+	check(st._up.has("qing"), "招手就站在长椅跟前，不先走回路上")
+	w.actors.qing._emote = ""
+	w.actors.mei.walking = true
+	check(go.call(0.3) == [false, false], "一迈步就该起来")
+	w.actors.mei.walking = false
+	st.weather = "rain"
+	check(go.call(9.0) == [false, false], "下着雨不坐湿椅子")
+	st.weather = "clear"
+	check(go.call(9.0) == [true, true], "雨停了再坐")
+	st._ask = "hug"
+	st._ask_left = 2.0
+	check(go.call(0.1) == [false, false], "点了名要抱一下，得先起来")
+	for r: String in figs:
+		figs[r].free()
+		w.actors[r].free()
+	w.free()
+	st.free()
 
 
 ## 坐在石墩上下棋：胯落在坐面上，走子那只手的指头够到棋盘

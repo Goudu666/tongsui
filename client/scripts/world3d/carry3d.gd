@@ -59,12 +59,17 @@ func _init(figure: Node3D) -> void:
 
 ## 这会儿带不带着
 func out() -> bool:
-	return not f.asleep and f.loop == "" and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
+	return not f.asleep and (f.loop == "" or f.resting and kind != "pack") and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
 
 
 ## 手里真拎着（书包背在背上，不占手）
 func holding() -> bool:
-	return _own.has("arm") and out() and f.emote == "" and f.duet == ""
+	return _own.has("arm") and out() and f.emote == "" and not aside()
+
+
+## 该搁在脚边了：演对手戏，或者坐下歇着
+func aside() -> bool:
+	return f.duet != "" or f.resting and not f.walking
 
 
 ## 占着的是演员的哪只手
@@ -108,11 +113,11 @@ func place(delta: float, dir: int) -> void:
 		if _worn == null and on:
 			_worn = Bags.wear(f, f._line_mat(false, 0.7))
 			node = _worn.body
-			_down = 0.0 if f.duet == "" else 1.0
+			_down = 1.0 if aside() else 0.0
 		if _worn != null:
 			_worn.shown = on
 			# 演对手戏（抱一下、拉手转圈）的时候搁在脚边，不然对方的胳膊穿进琴包里
-			_down = move_toward(_down, 0.0 if f.duet == "" else 1.0, delta / DOWN_T)
+			_down = move_toward(_down, 1.0 if aside() else 0.0, delta / DOWN_T)
 			_worn.step(delta, smoothstep(0.0, 1.0, _down))
 			_worn.body.visible = on and not (f.tidy and _down > 0.0)
 		return
@@ -137,7 +142,7 @@ func place(delta: float, dir: int) -> void:
 	var at: Vector3 = _hold(-1.0).lerp(_hold(1.0), u)
 	at.z += 4.0 * u * (1.0 - u) * 0.10 * f.height          # 倒手从身前过
 	var lay := smoothstep(0.0, 1.0, _down)
-	var spot := Vector3(want * (float(f._spec.hip_half) * 2.4 + 0.05 * f.height), float(node.get_meta("tall")), 0.03 * f.height)
+	var spot := Vector3(want * (float(f._spec.hip_half) * 2.4 + 0.05 * f.height), float(node.get_meta("tall")), (0.25 if f.resting else 0.03) * f.height)
 	at = at.lerp(spot, lay)
 	# 荡：手往哪边走，包就往后拖着
 	if _was != Vector3.INF and delta > 0.0:

@@ -2039,6 +2039,52 @@ const nature = { ages: natureRaw.ages ?? [], least: natureRaw.least, right: natu
   for (const t of used) if (!nature.list.some((d) => d.id === t)) errors.push(`nature.yaml: 选项里写着的性子 ${t} 没有登记`);
 }
 
+// ---------- 亲口告诉 TA（tell.yaml，规则在 server/src/tell.ts，说明见 docs/TELL.md） ----------
+
+const tellRaw = load("tell.yaml") ?? {};
+checkKeys("tell.yaml", tellRaw, ["gates", "gain", "hows", "takes", "says", "alone"]);
+const tell = { gates: tellRaw.gates ?? [], gain: tellRaw.gain, hows: [], takes: tellRaw.takes ?? {}, says: {}, alone: tellRaw.alone };
+{
+  const line = (at, t, most) => {
+    if (!(typeof t === "string" && t)) return errors.push(`${at}: 缺一句`);
+    const bare = t.replace(/\{[ab]\}/g, "某某");
+    if (/[{}]/.test(bare)) errors.push(`${at}: 只认 {a}（说的人）和 {b}（接的人）`);
+    if ([...bare].length > most) errors.push(`${at}: 太长了（${[...bare].length} 字，最多 ${most}）`);
+    if (/[他她]/.test(t)) errors.push(`${at}: 不写他 / 她`);
+  };
+  for (const id of tell.gates) if (!events.some((e) => e.id === id && e.kind === "milestone")) errors.push(`tell.yaml.gates: 没有 ${id} 这道关`);
+  const g = tell.gain ?? {};
+  if (!(isNum(g.close) && [g.ok, g.bad].every((x) => x && isNum(x.from) && isNum(x.to)))) errors.push("tell.yaml.gain: { close, ok: { from, to }, bad: { from, to } }");
+  for (const [id, t] of Object.entries(tell.takes)) line(`tell.takes.${id}`, t, 10);
+  line("tell.alone", tell.alone, 48);
+  for (const h of tellRaw.hows ?? []) {
+    const at = `tell.hows#${h.id}`;
+    checkKeys(at, h, ["id", "when", "text", "far", "takes", "farTakes", "see", "again"]);
+    if (!["ok", "bad", "any"].includes(h.when)) errors.push(`${at}.when: ok / bad / any`);
+    line(`${at}.text`, h.text, 14);
+    line(`${at}.far`, h.far, 14);
+    for (const p of ["teen", "young", "far"]) line(`${at}.see.${p}`, h.see?.[p], 30);
+    if (h.again) for (const k of ["ok", "bad"]) line(`${at}.again.${k}`, h.again[k], 24);
+    // 接法按怎么说给，不按结果给：两边是同一张单子，漏不了底
+    for (const k of ["takes", "farTakes"]) if (!(Array.isArray(h[k]) && h[k].length === 4 && h[k].every((x) => tell.takes[x]))) errors.push(`${at}.${k}: 四样，都在 takes 里`);
+    tell.hows.push({ id: h.id, when: h.when, text: h.text, far: h.far, takes: h.takes ?? [], farTakes: h.farTakes ?? [], see: h.see ?? {}, ...(h.again ? { again: h.again } : {}) });
+    const src = (tellRaw.says ?? []).find((x) => x.how === h.id) ?? {};
+    checkKeys(`tell.says.${h.id}`, src, ["how", "ok", "bad", "far", "farOk", "farBad"]);
+    for (const res of h.when === "any" ? ["ok", "bad"] : [h.when]) {
+      const say = (place, take, text, memory) => {
+        const key = `${h.id}.${res}.${place}.${take}`;
+        line(`tell.says.${key}`, text, 48);
+        if (memory !== undefined && !(res === "bad" && [...memory].length >= 2 && [...memory].length <= 8)) errors.push(`tell.says.${key}.memory: 没过的才写，2 ~ 8 字`);
+        if (res === "bad" && memory === undefined) errors.push(`tell.says.${key}: 没过线、接住了的那回要留一段回忆（memory）`);
+        tell.says[key] = { text, ...(memory ? { memory } : {}) };
+      };
+      for (const t of h.takes ?? []) for (const place of ["teen", "young"]) say(place, t, src[res]?.[t]?.[place], src[res]?.[t]?.memory);
+      const far = src[h.when === "any" ? (res === "ok" ? "farOk" : "farBad") : "far"] ?? {};
+      for (const t of h.farTakes ?? []) say("far", t, far[t]?.text ?? far[t], far[t]?.memory);
+    }
+  }
+}
+
 // ---------- 心思（focus.yaml，规则在 server/src/focus.ts，说明见 docs/FOCUS.md） ----------
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
@@ -2438,7 +2484,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, shifts, pal, birth, secrets };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

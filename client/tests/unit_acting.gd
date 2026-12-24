@@ -97,7 +97,7 @@ func _play(stage: String, key: String) -> void:
 		if t > 1.2:
 			high = maxf(high, minf(_sole(f, "l"), _sole(f, "r")))
 		for n: String in ["l", "r"]:
-			if float(f._pose.get("w_" + n, 0.0)) > 0.98 and (f._vel.get("ik_at_" + n, Vector3.ZERO) as Vector3).length() < 0.05:
+			if float(f._pose.get("w_" + n, 0.0)) > 0.98 and f.speed_of("ik_at_" + n) < 0.05:
 				var got: Vector3 = f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)
 				miss = maxf(miss, got.distance_to(f._pose["ik_at_" + n]))
 		var head: Vector3 = f._rel(f.j.head) * Vector3(0, 0.1, 0.1)

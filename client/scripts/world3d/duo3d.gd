@@ -14,6 +14,7 @@ const SHOW := {
 	"hands": {"at": ["young", "middle", "old"], "gap": 0.36, "look": "side", "len": 7.5, "w": 0.9, "close": 60},
 	"arm": {"at": ["young", "middle", "old"], "gap": {"young": 0.158, "middle": 0.205, "old": 0.215}, "look": "side", "len": 7.5, "w": 1.2, "close": 55},
 	"pinky": {"at": [], "gap": {"childhood": 0.40, "old": 0.47, "middle": 0.42, "teen": 0.38, "young": 0.38}, "look": "face", "len": 5.0, "w": 0.0},   # 只在真拉上钩的时候演
+	"hug": {"at": [], "gap": {"childhood": 0.19, "teen": 0.165, "young": 0.155, "middle": 0.19, "old": 0.20}, "look": "face", "len": 7.0, "w": 0.0},   # 只在亲口告诉 TA、一把抱住的时候演（duet/tell_ui.gd）
 }
 
 var a: RefCounted
@@ -359,6 +360,33 @@ func _collar(p: Dictionary, t: float, dir: int) -> void:
 	p.flush = (0.9 if f.stage == "young" else 0.35) * on
 	p.brow_up = maxf(float(p.brow_up), (0.9 if f.stage == "young" else 0.4) * on * (1.0 - 0.5 * peek))
 	p.smile = lerpf(0.05, 0.65, peek)
+
+
+# ======================================================================
+# 抱住：小满的胳膊从上头圈过去，下巴搁在她肩上；阿蘅的胳膊从底下绕到他背后，脸埋进去。抱实了左右晃一下
+# ======================================================================
+
+func _hug(p: Dictionary, t: float, dir: int) -> void:
+	var on := smoothstep(0.0, 0.42, t) * (1.0 - smoothstep(6.3, 6.9, t))
+	var tight := smoothstep(0.35, 0.80, t)
+	var girl: bool = f.role == "mei"
+	_side(p, dir, 74.0)
+	_body(p, [], t, dir)
+	var torso: float = f.partner._spec.torso
+	var sway := sin(t * 1.9) * 0.022 * tight
+	for sg: float in [1.0, -1.0]:
+		# 两只手在背后错开一点，一上一下；抱紧的那一下往里收
+		var up := (0.02 if girl else 0.27) + (0.10 if sg > 0.0 else 0.0)
+		var at: Vector3 = f._on_mate("chest", Vector3(sg * lerpf(0.10, 0.045, tight), torso * up, -lerpf(0.17, 0.118, tight)))
+		f._hand(p, sg, at, Vector3(-sg * 0.92, 0.30 if girl else -0.12, 0.05), Vector3(0.0, 0.0, -1.0), Vector3(sg, -0.55 if girl else 0.10, 0.10), "palm", "flat", on)
+	f._add(p, "spine", Vector3(0.07 * on, 0.0, sway * dir))
+	f._add(p, "chest", Vector3(0.05 * on, 0.0, 0.0))
+	f._add(p, "neck", Vector3((0.16 if girl else 0.10) * on, 0.10 * dir * on, 0.0))
+	f._add(p, "head", Vector3((0.10 if girl else -0.06) * on, 0.0, (0.16 if girl else -0.12) * dir * on))
+	p.look = (p.get("look", Vector2.ZERO) as Vector2).lerp(Vector2(0.2 * dir, 0.35), on)
+	p.happy = maxf(float(p.get("happy", 0.0)), 0.95 * tight * on)
+	p.smile = lerpf(float(p.get("smile", 0.0)), 0.55, on)
+	p.flush = 0.5 * tight * on
 
 
 # ======================================================================

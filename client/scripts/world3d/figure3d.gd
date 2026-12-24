@@ -71,8 +71,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		c.queue_free()
 	j.clear()
 	props.clear()
-	_pose.clear()
-	_vel.clear()
+	_clear_springs()
 	_seed = 0.0
 	_state = ""
 	_set_bones = false

@@ -67,6 +67,9 @@ const PLAYS := {
 	"m_gaokao": {"set": {"scene": "street", "x": 21.4, "minute": 1060.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two"], ["#1", ""], ["*", "tight"]],
 		"after": [["煎饼果子", "leave", "", {}, {"me": "so", "ta": "so"}], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]], "tail": ["leave", 1.5]},
+	# 放榜那天亲口告诉 TA（duet/tell_ui.gd）：楼门口，天快黑了。一句一个镜头由那边叫，这里只定在哪儿、站多近
+	"tell": {"set": {"scene": "street", "x": 21.4, "minute": 1040.0, "gap": 0.72}, "stand": {"me": "", "ta": ""}},
+	"tell_far": {"set": {"scene": HOME, "minute": 1230.0}, "alone": true, "stand": {"me": ""}},
 	# 老师拿尺子问是谁：站在黑板跟前，谁站起来了、谁低着头，看脸
 	"dk_who": {"set": {"scene": "primary", "x": 10.9, "minute": 620.0, "gap": 0.85}, "both": true, "stand": {"me": "worry", "ta": "worry"},
 		"before": [["#0", "two"], ["*", "tight"]],
@@ -141,6 +144,11 @@ const PLAYS := {
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],
 		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
+	# 守夜：两张床当间。就地拍会拍进墙里去，一片黑
+	"s6_ward": {"set": {"scene": "hospital", "x": 23.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
+	"s6_ward_apart_gap": {"set": {"scene": "hospital", "x": 12.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
 	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},
 		"before": [["*", "willow"]],
 		"after": [["knock", ""], ["v:ta", "read", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},

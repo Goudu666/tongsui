@@ -165,14 +165,14 @@ function sendError(dispatcher: nkruntime.MatchDispatcher, to: nkruntime.Presence
   send(dispatcher, OP.ERROR, { message: msg }, [to]);
 }
 
-/** 日志发给两边。有瞒着 TA 的事（secret.ts）就各发各的：被瞒的那一边只收到一句「有件事没跟你说」 */
+/** 日志发给两边。有瞒着 TA 的事（secret.ts）、有结果还没亲口说的（tell.ts）就各发各的：被瞒的那一边只收到一句「有件事没跟你说」 */
 function broadcastLog(dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, entries: LogEntry[]) {
   if (entries.length === 0) return;
   var life = state.record.life!;
-  if (!secretAny(life, CONTENT, entries)) { send(dispatcher, OP.LOG, { entries: entries }); return; }
+  if (!life.tell && !secretAny(life, CONTENT, entries)) { send(dispatcher, OP.LOG, { entries: entries }); return; }
   ROLES.forEach(function (r) {
     var p = state.presences[r];
-    if (p) send(dispatcher, OP.LOG, { entries: entries.map(function (e) { return secretMask(life, CONTENT, r, e); }) }, [p]);
+    if (p) send(dispatcher, OP.LOG, { entries: entries.map(function (e) { return tellMask(life, r, secretMask(life, CONTENT, r, e)); }) }, [p]);
   });
 }
 
@@ -448,7 +448,7 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   var life = state.record.life!;
   if (!roomAutoOn(state, role)) return;
   var a = roomAutoOf(state, role), w = life.world!;
-  if (a.hold || w.event || photoStill(state) || walkHeld(state, role)) return;
+  if (a.hold || w.event || life.tell || photoStill(state) || walkHeld(state, role)) return;
   // 两个人定的是同一样，对门又真的坐在那儿（照着过的、或者电脑）：等 TA 先挑，好凑成搭伴
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
   a.pal.mate = roomMate(state, role);
@@ -552,6 +552,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     state.lastMoveTick[role] = tick;
     if (seq > 0) state.moveSeq[role] = seq;
     worldMove(life, CONTENT, role, Number(body.x), Number(body.y), dt);
+  } else if (life.tell && (op === OP.ACT || op === OP.EXIT || op === OP.PASS || op === OP.CANCEL)) {
+    sendError(dispatcher, sender, "先把那张纸的事说完");
   } else if (op === OP.ACT) {
     // once：做一回当场结算（协议 7）；旧包不带，整段做到点。action：点位菜单上点的那一件（协议 8）；不带就是菜单头一件
     var res = worldAct(life, CONTENT, role, String(body.spot), body.once === true, typeof body.action === "string" && body.action ? body.action : undefined);
@@ -560,9 +562,11 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (res.logs && res.logs.length) broadcastLog(dispatcher, state, res.logs); // 攒钱买回来的东西（home.ts）
     if (!res.error) walkAct(nk, logger, dispatcher, state, role, body); // 牵着手的：另一个跟着做
   } else if (op === OP.CHOOSE) {
+    var peek = tellBefore(state);
     var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
     if (ch.error) sendError(dispatcher, sender, ch.error);
     if (ch.entry) {
+      tellCatch(state, [ch.entry], peek);
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [ch.entry]));
     }
   } else if (op === OP.PASS) {
@@ -607,6 +611,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     nickHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.BACK) {
     backHear(nk, logger, dispatcher, state, role, body, sender);
+  } else if (op === OP.TELL) {
+    tellHear(dispatcher, state, role, body, sender);
   } else if (op === OP.KEEP) {
     keepHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
@@ -706,7 +712,7 @@ function sealedPush(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
 
 /** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他；两个人都在楼顶看天，也停着） */
 function roomRuns(state: LifelineMatch, life: LifeState): boolean {
-  if (roomPens(state).length || sideStill(state)) return false;
+  if (roomPens(state).length || sideStill(state) || life.tell) return false; // 正等着人亲口说（tell.ts），也停着
   var here = online(state);
   var gone = 0;
   if ((here.qing || here.mei) && life.persons) {
@@ -782,6 +788,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   keepTick(nk, logger, dispatcher, state);
   natureTick(dispatcher, state);
   prankTick(nk, logger, dispatcher, state);
+  tellTick(nk, logger, dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals) {
@@ -790,7 +797,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var pal = state.pals[palRole]!;
       var human = state.record.solo ? lifeOther(state.record.solo) : palRole;
       if (!state.presences[human]) continue;
-      if (photoStill(state) || walkHeld(state, palRole)) continue;
+      if (life.tell || photoStill(state) || walkHeld(state, palRole)) continue;
       if (roomHurry(state, life, palRole)) {
         if (!worldReady(life, palRole)) worldPass(life, CONTENT, palRole);
         continue;
@@ -836,9 +843,11 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         }
       }
       // 有事摆着的时候不快进：双人戏、一二三的钟得和真人的手一样快
+      var peek = tellBefore(state); // 只剩一条路的关口不摆卡，当场就结
       var t = worldAdvance(life, CONTENT, (w.event ? 1 : roomSpeed(state, life)) / TICK_RATE, steering(state), roomUnhurried(state));
+      tellCatch(state, t.entries, peek);
       if (t.started) talkBegin(state, t.started);
-      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
+      if (t.started && !tellCard(dispatcher, state, t.started)) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
       if (t.duo) roomDuo(dispatcher, state, t.duo);
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, t.entries));

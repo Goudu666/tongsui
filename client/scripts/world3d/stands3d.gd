@@ -27,7 +27,8 @@ func key(name: String) -> Dictionary:
 
 ## 下一种：和刚才的不一样。冷了多半抱着胳膊
 func next(was: String, rng: RandomNumberGenerator) -> String:
-	var list: Array = OF.get(f.role + "_" + f.stage, []).duplicate()
+	var held: bool = f.bag != null and f.bag.holding()
+	var list: Array = (f.bag.stands() if held else OF.get(f.role + "_" + f.stage, [])).duplicate()
 	list.append("")
 	list.erase(was)
 	if list.is_empty():
@@ -122,6 +123,11 @@ func _line() -> Dictionary:
 ## 稍息：一只脚往斜前头伸出去半只脚，上身不动
 func _ease() -> Dictionary:
 	return _with(_far_leg(0.6), {"ft_r": [0.95 if not _girl() else 0.60, 0.0, 0.085, 0.0, 0.42], "arm_l": _loose(), "arm_r": _loose(), "cl_l": Vector3(0, 0.0, 0.0), "cl_r": Vector3(0, 0.0, 0.0), "look": Vector2(0.15, 0.06)})
+
+
+## 同一个稍息，包在近处那只手的人用：重心压在挎包那边，另一条腿伸出去
+func _ease_l() -> Dictionary:
+	return _of({"x": -0.030, "ft_r": [0.30, 0.0, -0.030, 0.0, 0.14], "ft_l": [0.70, 0.0, 0.115, 0.0, 0.20], "head": Vector3(0.03, -0.18, -0.02), "look": Vector2(-0.10, 0.06)})
 
 
 ## 两只手在身前搭着

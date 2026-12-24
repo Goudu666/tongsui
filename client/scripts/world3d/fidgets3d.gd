@@ -69,6 +69,7 @@ var span := 0.0
 var stand := ""     ## 这会儿用哪种站法（stands3d.gd）；"" 是平常那一种
 var stands: RefCounted
 var glum := false   ## 这一轮是不是耷拉着站
+var left := INF     ## 还有几秒开始演下一出；负的是已经在演了
 var _t0 := 0.0
 var _last: Array = []
 var _calm := false
@@ -94,7 +95,17 @@ func tick(t: float) -> float:
 	while t - _t0 >= span:
 		_t0 += span
 		_deal(false)
+	left = start - (t - _t0)
 	return t - _t0
+
+
+## 旁边那位正好也要在这一下动手：让他先，自己晚一点。两个人一起动像提线木偶
+func _give_way(hold: float) -> float:
+	var o: Node3D = f.partner if is_instance_valid(f.partner) else null
+	if o == null or o.muscles == null or not f.mate.is_finite():
+		return 0.0
+	var gap: float = hold - float(o._actor().deck.left)
+	return 0.9 - gap if absf(gap) < 0.9 else 0.0
 
 
 func _deal(first: bool) -> void:
@@ -102,14 +113,14 @@ func _deal(first: bool) -> void:
 	if not first:
 		stand = "" if glum or _calm else stands.next(stand, _rng)
 	now = pick()
-	if first and f.winded > 2.5 and f.stage != "old":
+	if first and f.winded > 2.5 and f.stage != "old" and _hand_free(DECK.pant):
 		now = "pant"
 		f.winded = 0.0
 	_last.append(now)
 	if _last.size() > 4:
 		_last.pop_front()
 	var home := base()
-	var hold := _rng.randf_range(1.4, 2.2) if first else _rng.randf_range(2.0, 3.4)
+	var hold := _rng.randf_range(1.4, 2.2) if first else _rng.randf_range(1.6, 2.8)
 	rows = [[0.0, 0.0 if first else 0.7, home, "ease"]]
 	if not first and stand == "" and _rng.randf() < 0.35:
 		rows.append([hold, 0.65, "@glum_shift" if glum else "@shift", "ease"])     # 重心倒到另一条腿上，歇一会儿再倒回来
@@ -118,6 +129,8 @@ func _deal(first: bool) -> void:
 		hold += 1.0
 	if now == "pant":
 		hold = 0.35
+	elif not first:
+		hold += _give_way(hold)
 	start = hold
 	if _calm:  # 只站着，倒倒重心
 		span = hold
@@ -151,7 +164,7 @@ func pick() -> String:
 		var d: Dictionary = DECK[k]
 		if not f.stage in d.at or d.get("who", f.role) != f.role or k in _last or (f.posed and k in BIG) or not _when(str(d.get("when", ""))):
 			continue
-		if f.felt < -0.25 and k in PLAYFUL or k == _partner_now():
+		if f.felt < -0.25 and k in PLAYFUL or k == _partner_now() or not _hand_free(d):
 			continue
 		sum += float(d.w)
 		pool.append([k, sum])
@@ -160,6 +173,18 @@ func pick() -> String:
 		if x <= q[1]:
 			return q[0]
 	return "fringe" if f.role == "qing" else "tuck"
+
+
+## 手里拎着包的时候，要用到那只手的不演
+func _hand_free(d: Dictionary) -> bool:
+	if f.bag == null or not f.bag.holding():
+		return true
+	var n: String = "arm_" + f.bag.arm()
+	var own: Dictionary = a._key(home())[n]
+	for r: Array in d.rows:
+		if a._key(r[2])[n] != own:
+			return false
+	return true
 
 
 ## 旁边那位正在演的那一出：自己不跟着演同一出，不然像两个人对着照镜子
@@ -629,7 +654,7 @@ func _stamp() -> Dictionary:
 	var hip: float = f._spec.hip_half
 	var tor: float = f._spec.torso
 	var out := _arm("chest", Vector3(-hip * 0.86, tor * 0.20, hip * 1.02), Vector3(-0.72, 0.30, -0.62), Vector3(-0.55, 0.0, -0.83), Vector3(1.0, -0.6, 0.35), "palm", "drape")
-	var inner := _arm("chest", Vector3(-hip * 0.80, -tor * 0.13, hip * 0.55), Vector3(-0.80, 0.10, -0.60), Vector3(-0.45, 0.0, -0.88), Vector3(1.0, -1.0, 0.15), "palm", "drape")
+	var inner := _arm("chest", Vector3(-hip * 0.80, -tor * 0.17, hip * 0.55), Vector3(-0.80, 0.10, -0.60), Vector3(-0.45, 0.0, -0.88), Vector3(1.0, -1.0, 0.15), "palm", "drape")
 	return _of({"drop": 0.012, "hips": Vector3(0.0, 0.05, 0.0), "spine": Vector3(0.05, 0, 0), "chest": Vector3(0.16, -0.08, 0), "neck": Vector3(0.06, -0.06, 0), "head": Vector3(0.0, -0.08, 0.04), "x": 0.0, "z": 0.030, "cl_l": Vector3(0, -0.12, 0.24), "cl_r": Vector3(0, -0.12, 0.24), "arm_l": inner, "arm_r": out,
 		"ft_r": [0.50, 0.0, 0.0, 0.0, 0.10], "ft_l": [0.50, 0.0, 0.0, 0.0, 0.10], "face": {"smile": 0.0, "squint": 0.45, "brow_up": 0.35, "round": 0.4, "open": 0.10, "flush": 0.35}, "look": Vector2(0.10, 0.0)})
 

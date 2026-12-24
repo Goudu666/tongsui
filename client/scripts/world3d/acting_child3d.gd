@@ -21,11 +21,14 @@ func _plays(key: String) -> Array:
 # 小满：肚子挺在前头，两脚撇着，一只手拽着书包带
 # ======================================================================
 
+## 小满：两条腿叉得开开的，肚子往前顶，一手揪着书包带，一手叉在腰上。涂黑了是个「大」字
 func _qing_slouch() -> Dictionary:
+	var hip: float = f._spec.hip_half
 	return {
-		"hips": Vector3(-0.14, 0.08, -0.05), "spine": Vector3(-0.10, -0.02, 0.05), "chest": Vector3(0.04, -0.08, 0.04), "neck": Vector3(0.04, -0.08, 0.0), "head": Vector3(-0.04, -0.12, -0.08),
-		"x": -0.012, "z": 0.040, "ft_r": [0.85, 0.0, -0.010, 0.0, 0.34], "ft_l": [1.10, 0.0, 0.030, 0.0, 0.46],
-		"cl_l": Vector3(0, -0.06, 0.08), "cl_r": Vector3(0, 0.0, 0.02), "arm_l": _strap(), "arm_r": {"sh": Vector3(0.10, 0.10, 0.26), "el": Vector3(-0.40, 0, -0.05), "hand": Vector3(-0.10, -0.25, -0.05), "grip": "relax"},
+		"hips": Vector3(-0.16, 0.08, 0.05), "spine": Vector3(-0.12, -0.02, -0.03), "chest": Vector3(0.02, -0.08, -0.03), "neck": Vector3(0.04, -0.08, 0.0), "head": Vector3(-0.04, -0.12, -0.10),
+		"x": 0.008, "z": 0.040, "ft_r": [1.75, 0.0, 0.020, 0.0, 0.50], "ft_l": [1.35, 0.0, -0.010, 0.0, 0.36],
+		"cl_l": Vector3(0, -0.06, 0.08), "cl_r": Vector3(0, 0.0, 0.08), "arm_l": _strap(),
+		"arm_r": {"on": "hips", "at": Vector3(hip * 1.06 + 0.004, 0.075 * f.height, hip * 0.10), "fd": Vector3(-0.35, -0.42, 0.85), "pn": Vector3(-1, -0.25, -0.2), "pl": Vector3(1.0, 0.0, -0.45), "point": "palm", "grip": "drape"},
 		"face": {"smile": 0.55, "brow_up": 0.15}, "look": Vector2(-0.24, 0.10)}
 
 
@@ -111,12 +114,13 @@ func _qing_sad() -> Dictionary:
 # 阿蘅：背着手，肚子往前送，身子左一下右一下地晃
 # ======================================================================
 
+## 阿蘅：两只手往外翘着像个小企鹅，脚尖往里扣，头歪着，肚子往前挺
 func _mei_pop() -> Dictionary:
-	var back := _clasp_back()
+	var wing := {"sh": Vector3(0.10, 0.10, 0.62), "el": Vector3(-0.16, 0, -0.04), "hand": Vector3(-0.10, -0.30, 0.95), "grip": "flat"}
 	return {
-		"hips": Vector3(-0.10, 0.10, -0.08), "spine": Vector3(-0.10, -0.03, 0.08), "chest": Vector3(-0.02, -0.10, 0.06), "neck": Vector3(0.05, -0.08, -0.02), "head": Vector3(-0.04, -0.12, -0.14),
-		"x": -0.018, "z": 0.044, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.0], "ft_l": [0.75, 0.0, 0.040, 0.0, -0.14],
-		"cl_l": Vector3(0, 0.12, 0.04), "cl_r": Vector3(0, 0.12, 0.04), "arm_l": back, "arm_r": back.duplicate(),
+		"hips": Vector3(-0.10, 0.10, -0.08), "spine": Vector3(-0.10, -0.03, 0.08), "chest": Vector3(-0.02, -0.10, 0.06), "neck": Vector3(0.05, -0.08, -0.02), "head": Vector3(-0.04, -0.12, -0.16),
+		"x": -0.018, "z": 0.044, "ft_r": [0.55, 0.0, 0.0, 0.0, -0.06], "ft_l": [0.75, 0.0, 0.040, 0.0, -0.20],
+		"cl_l": Vector3(0, 0.04, 0.08), "cl_r": Vector3(0, 0.04, 0.12), "arm_l": wing, "arm_r": wing.duplicate(),
 		"face": {"smile": 0.75, "brow_up": 0.20}, "look": Vector2(-0.24, 0.10)}
 
 

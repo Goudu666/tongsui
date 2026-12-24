@@ -69,8 +69,6 @@ func _run() -> void:
 		sheet.blit_rect(old, Rect2i(Vector2i.ZERO, old.get_size()), Vector2i.ZERO)
 	for i in range(from, WHO.size()):
 		var w: Array = WHO[i].duplicate()
-		if w[0] == "folk_uncle" and season != "summer":
-			w[0] = "folk_grandpa"  # 背心短裤只在夏天穿，和街坊一样（stage3d.gd 的 _folk_look）
 		var f := Figure.new()
 		vp.add_child(f)
 		var girl: bool = str(w[0]) in ["folk_woman", "folk_girl", "folk_granny", "folk_aunt"]
@@ -99,7 +97,7 @@ func _run() -> void:
 		var im := vp.get_texture().get_image()
 		im.convert(Image.FORMAT_RGBA8)
 		im.resize(CELL.x, CELL.y, Image.INTERPOLATE_LANCZOS)
-		_bleed(im)
+		im.fix_alpha_edges()   # 边上一圈透明的像素补上旁边的颜色：缩小、取样的时候不渗黑边
 		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, CELL), Vector2i(i % COLS, i / COLS) * CELL)
 		print(i, " ", w[0])
 		f.queue_free()
@@ -108,24 +106,3 @@ func _run() -> void:
 	print("saved ", path)
 	quit()
 
-
-## 边上一圈透明的像素补上旁边的颜色：缩小、取样的时候不渗黑边
-func _bleed(im: Image) -> void:
-	for pass_i in 3:
-		var src := im.duplicate() as Image
-		for y in im.get_height():
-			for x in im.get_width():
-				if src.get_pixel(x, y).a > 0.02:
-					continue
-				var sum := Vector3.ZERO
-				var n := 0
-				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var p := Vector2i(x, y) + o
-					if p.x < 0 or p.y < 0 or p.x >= im.get_width() or p.y >= im.get_height():
-						continue
-					var c := src.get_pixelv(p)
-					if c.a > 0.02 or (pass_i > 0 and c.r + c.g + c.b > 0.0):
-						sum += Vector3(c.r, c.g, c.b)
-						n += 1
-				if n > 0:
-					im.set_pixel(x, y, Color(sum.x / n, sum.y / n, sum.z / n, 0.0))

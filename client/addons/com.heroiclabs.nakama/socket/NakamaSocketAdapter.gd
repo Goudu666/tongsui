@@ -48,7 +48,9 @@ func connect_to_host(p_uri : String, p_timeout : int):
 		logger.debug("Error connecting to host %s" % p_uri)
 		call_deferred("emit_signal", "received_error", err)
 		return
-	_ws_last_state = WebSocketPeer.STATE_CLOSED
+	# 同岁：原来这里记的是 CLOSED。刚发起连接就切了后台，回来头一回 poll 直接就是「断了」，和记着的一样，
+	# 于是谁也不通知，connect_async 永远不回话，重连从此停住。记成 CONNECTING，断了就一定会说一声。
+	_ws_last_state = WebSocketPeer.STATE_CONNECTING
 
 # Send data to the server with an asynchronous operation.
 # @param p_buffer - The buffer with the message to send.

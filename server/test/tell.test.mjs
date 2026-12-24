@@ -278,15 +278,56 @@ for (let k = 0; k < 6; k++) {
   assert.ok(ROLES.every((r) => e.told[r] && e.told[r].take), "两边都有人接");
 }
 
-// ---------- 说到一半服务器重开：不压着了，长卷那一条是全的 ----------
+// ---------- 说到一半两个人都走了、房间散了：回来接着说；内容对不上的才放开，长卷那一条是全的 ----------
+/** 都走了，房间关了，再开一间 */
+function reopen(R) {
+  R.leave(R.who);
+  for (let i = 0; i < 3000 && R.loop(); i++);
+  const id = R.env.rpc("rpcLifelineOpen", qing.userId, { lifelineId: R.id }).matchId;
+  const N = room(R.env.nk, id);
+  return Object.assign(N, { env: R.env, id: R.id, who: R.who, me: R.me, p: R.p });
+}
+{
+  const R = open();
+  gate(R, "m_senior"); choose(R); say(R, "qing", "plain");
+  const s = J(R.life());
+  assert.ok(s.tell);
+  assert.deepEqual(J(G("lifeRepair")(J(s), C)).filter((n) => n.includes("tell")), []);
+  for (const bad of [(x) => { x.tell.line[0].how = "没有"; }, (x) => { x.tell.at = 999; }, (x) => { x.tell.event = "m_x"; }]) {
+    const x = J(s); bad(x);
+    const notes = G("lifeRepair")(x, C);
+    assert.ok(!x.tell && x.log.at(-1).results.qing && x.log.at(-1).results.mei && JSON.stringify(notes).includes("tell"));
+  }
+
+  const N = reopen(R);
+  N.join(N.who);
+  const snap = N.to(N.p.mei, OP.SNAPSHOT).at(-1).data;
+  assert.ok(snap.life.tell.ta && !snap.away, "进门就看见 TA 还站在跟前，不说「你不在的时候」");
+  assert.equal(snap.life.log.at(-1).results.qing, undefined, "还没说，照旧不漏");
+  N.loop(ROLES.map((r) => N.msg(N.p[r], OP.TELL, { hi: true })));
+  take(N, "mei", snap.life.tell.ta.takes[0].id);
+  say(N, "mei", "guess"); take(N, "qing", tellOf(N, "qing").tell.ta.takes[0].id);
+  assert.ok(!N.life().tell && ROLES.every((r) => N.life().log.at(-1).told[r].take), "接着说完了");
+}
 {
   const R = open();
   gate(R, "m_senior"); choose(R);
-  const s = J(R.life());
-  assert.ok(s.tell);
-  const notes = G("lifeRepair")(s, C);
-  assert.ok(!s.tell && s.log.at(-1).results.qing && s.log.at(-1).results.mei);
-  assert.ok(JSON.stringify(notes).includes("tell"));
+  const N = reopen(R);
+  N.join(N.who); // 两边都不说 hi：旧安装包
+  for (let i = 0; i < 200 && N.life().tell; i++) N.loop();
+  assert.ok(!N.life().tell, "没人懂这一套，也不把日子停在这儿");
+}
+// ---------- TA 走开了，纸自己打开；TA 回来看得见这一条 ----------
+{
+  const R = open();
+  gate(R, "m_senior"); choose(R);
+  const at = R.life().tell.at;
+  say(R, "qing", "plain");
+  R.leave([R.p.mei]);
+  for (let i = 0; i < 3000 && R.life().tell; i++) R.loop();
+  assert.ok(!R.life().tell && R.life().log[at].told.qing.take === null);
+  R.join([R.p.mei]);
+  assert.ok(R.to(R.p.mei, OP.SNAPSHOT).at(-1).data.away.log <= at, "没听见的那条算在「你不在的时候」里");
 }
 
 assert.deepEqual(logger.lines.filter((l) => l[0] === "error"), [], "房间里没有吞掉的错");

@@ -26,7 +26,11 @@ function talkHear(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, bo
     return;
   }
   var got = talkInput(s.record.life!, CONTENT, role, body);
-  if (got.error) sendError(d, sender, got.error);
+  if (got.error) {
+    sendError(d, sender, got.error);
+    // 手快的那一下，自己屏幕上已经盖了印：把真的那份再给他一回。不给的话，两个人都点了走不了的那项，就都以为在等对方
+    if (s.talkTold) delete s.talkTold[role];
+  }
   if (got.entry) broadcastLog(d, s, dramaEntries(s.record.life!, CONTENT, [got.entry]));
 }
 

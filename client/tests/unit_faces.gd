@@ -56,6 +56,8 @@ func _book() -> void:
 	var tears := Faces.of("hold_tears", "young", "mei")
 	_want(laugh.smile > 0.7 and laugh.press > 0.5 and laugh.shake > 0.5, "憋笑得是笑着抿、抿着抖")
 	_want(tears.ache > 0.6 and tears.press > 0.5 and tears.shake > 0.5 and tears.tear < 0.62, "忍泪得是抿着、抖着，眼泪还没掉")
+	for pose: String in Faces.POSE_OWN.qing:
+		_want(Faces.POSE.has(pose) and Faces.BOOK.has(Faces.POSE_OWN.qing[pose]), "小满单换的姿势 %s 不对" % pose)
 	for pose: String in Faces.POSE:
 		_want(Faces.BOOK.has(Faces.POSE[pose]), "姿势 %s 要的脸 %s 没有" % [pose, Faces.POSE[pose]])
 

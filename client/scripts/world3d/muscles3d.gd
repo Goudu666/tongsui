@@ -361,7 +361,9 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	beam = maxf(beam, 0.75 * smoothstep(0.15, 0.55, joy) * (1.0 - absf(_smirk)) * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) * (1.0 - _ache))      # 没张嘴的笑也得把眉头松开，不然是坏笑
 	out.browInnerUp = lerpf(out.browInnerUp, lift + bow, beam)
 	# 惊：眉头眉梢一样高，抬成一道拱。眉头高过眉梢就成了发愁，不是吓一跳
-	out.browInnerUp = lerpf(out.browInnerUp, 0.62 + calm, _wide * (1.0 - _ache))
+	# 高兴得睁大眼：眉梢得飞在眉头上头，还照吓一跳那样抬眉头，配上红脸就成了犯愁
+	var gleam := smoothstep(0.35, 0.70, joy)
+	out.browInnerUp = lerpf(out.browInnerUp, lerpf(0.62, 0.15, gleam) + calm, _wide * (1.0 - _ache))
 	out.browInnerUp = lerpf(out.browInnerUp, brow_top, _ache)
 	out.browInnerUp *= 1.0 + 0.25 * dist * _ache
 	out.jawOpen = clampf(maxf(open * talk * (1.0 - 0.7 * float(_said.z > 0.0)), 0.80 * wail), 0.0, 1.0)      # 哭、喊用张嘴，不用咧嘴那个键：那个键嘴角朝上，喊出来像在乐
@@ -382,7 +384,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 		var cross := maxf(0.0, -_smirk * side)                                   # 嘴挑左边，眉抬右边
 		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g * (1.0 - 0.45 * clampf(joy, 0.0, 1.0)) + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
 		out["browOuterUp" + s] = lerpf(out["browOuterUp" + s], clampf((lift + 0.16 + perk) * g + 0.4 * cross, 0.0, 1.0), beam)
-		out["browOuterUp" + s] = lerpf(out["browOuterUp" + s], 0.95, _wide * (1.0 - _ache)) * (1.0 - _ache)
+		out["browOuterUp" + s] = lerpf(out["browOuterUp" + s], lerpf(0.95, 1.25, gleam), _wide * (1.0 - _ache)) * (1.0 - _ache)
 		out["browDown" + s] = (1.0 - maxf(_ache, 0.8 * _wide)) * clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy) * (1.0 - 0.8 * down), 0.0, 1.0)      # 笑着压眉、只挑眉梢，都成了反派
 		# 真笑下眼皮得跟着往上推（杜兴的笑），光动嘴角是客气
 		var tight := clampf(float(a.au7) * 0.8 + 0.35 * float(a.au6) + 0.30 * smoothstep(0.55, 0.85, joy), 0.0, 1.0) * (1.0 - blink)

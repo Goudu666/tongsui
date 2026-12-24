@@ -41,6 +41,8 @@ func _initialize() -> void:
 		_stand(row[0], row[1])
 	for who: String in ["qing:young", "mei:young", "mei:teen", "mei:old"]:
 		_leave(who)
+	for stage: String in ["childhood", "teen", "young", "middle", "old"]:
+		_side_by_side(stage)
 	print("✓ 停得稳、站得活" if bad == 0 else "✗ 停得稳、站得活：%d 处" % bad)
 	quit(1 if bad else 0)
 
@@ -73,6 +75,40 @@ func _stand(who: String, most: float) -> void:
 	_need(top.hand < HAND, "%s 站着，手一格闪过去，每秒 %.1f 米" % [who, top.hand])
 	_need(top.head < HEAD, "%s 站着，头一格闪过去，每秒 %.1f 米" % [who, top.head])
 	f.free()
+
+
+## 两个人挨着站十分钟：一个换站法的时候让开另一个，不许站得像照镜子。先各站各的数一遍，好知道本来会撞多少
+func _side_by_side(stage: String) -> void:
+	var a := _figure("qing:" + stage)
+	var b := _figure("mei:" + stage)
+	var part := [0.0, 0.0]
+	var kinds := {}
+	for near in 2:
+		if near:
+			a.partner = b
+			b.partner = a
+			a.mate = b.position + Vector3.UP
+			b.mate = a.position + Vector3.UP
+		for f: Node3D in [a, b]:
+			f.animate(DT)
+			f._actor().deck.rows = []
+			f._actor().deck.stand = ""
+		var stands: RefCounted = a._actor().deck.stands
+		for i in 3000:
+			for f: Node3D in [a, b]:
+				f._actor().deck.tick(i * 0.2)
+			var mine: String = a._actor().deck.stand
+			var theirs: String = b._actor().deck.stand
+			part[near] += float(stands.alike(mine, theirs)) / 3000.0
+			if near:
+				kinds["小满 " + mine] = true
+				kinds["阿蘅 " + theirs] = true
+	if say:
+		print("%-10s 并排站着像照镜子：各站各的 %.0f%%，互相让着 %.0f%%；换过 %d 种" % [stage, part[0] * 100.0, part[1] * 100.0, kinds.size()])
+	_need(part[1] == 0.0, "%s 两个人并排，%.0f%% 的时间站得像照镜子" % [stage, part[1] * 100.0])
+	_need(kinds.size() >= 5, "%s 两个人让来让去，只剩 %d 种站法" % [stage, kinds.size()])
+	a.free()
+	b.free()
 
 
 ## 走、停、招手、笑、没笑完就走、难过、没难过完又走

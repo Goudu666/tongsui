@@ -10,9 +10,9 @@ const Bags := preload("res://scripts/world3d/bags3d.gd")
 ## 谁带什么。arm 是演员的哪只手（按脸朝右写，和 acting3d.gd 一样）；at 拎在手里还是挎在臂弯；stands 是带着它的时候会换的站法
 const OF := {
 	"qing_teen": {"kind": "pack"},
-	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "ease_l"]},
-	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l"]},
-	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["ease"]},
+	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "ease_l", "prop"]},
+	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l", "prop"]},
+	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["ease", "rest"]},
 	"qing_childhood": {"kind": "worn"},
 	"mei_childhood": {"kind": "worn"},
 	"mei_teen": {"kind": "worn"},

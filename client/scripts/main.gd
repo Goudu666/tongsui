@@ -1235,7 +1235,9 @@ func _resume_event(pe: Variant) -> void:
 			net.choose(str(modal.get_meta("chosen")))
 		return
 	if mine == null:
-		cards.on_event_started({"event": pe})
+		var again: Dictionary = pe.duplicate()
+		again.erase("ride")  # 车早到了，别再演一遍
+		cards.on_event_started({"event": again})
 	else:
 		_open_modal()
 		modal.set_meta("waiting_event", pe.eventId)

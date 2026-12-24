@@ -135,7 +135,7 @@ function outsideMirrorThere(s: LifeState, c: Content, sc: Scene) {
   var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges };
   var both = persons.qing.flags.concat(persons.mei.flags);
   var here = c.events.filter(function (e) {
-    return e.kind === "mirror" && !!e.where && lifeAt(lifeMapIndex(c).zones, e.where).scene === sc.id
+    return e.kind === "mirror" && !e.treat && !!e.where && lifeAt(lifeMapIndex(c).zones, e.where).scene === sc.id
       && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]);
   });
   if (!here.length) return;

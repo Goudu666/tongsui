@@ -44,7 +44,8 @@ docker logs "$NET-nakama" 2>&1 | grep -o '同岁 server module loaded[^"]*' || {
 
 echo "▶ 导入客户端资源"
 docker run --rm -v "$ROOT:/w" -w /w "$GODOT_IMAGE" \
-  sh -c 'timeout 900 godot --headless --editor --quit --path client >/dev/null 2>&1 || true'
+  sh -c 'timeout 1500 godot --headless --editor --quit --path client >/dev/null 2>&1; [ $? -ne 124 ]' \
+  || { echo "✗ 导入资源 25 分钟没走完"; exit 1; }
 
 # 起两个客户端容器，等它们退出，把各自的日志（只留测试自己打的行和报错）打出来；有一个退出码非零就算失败
 #   run_pair <段名> <容器甲> <甲的 godot 参数> <容器乙> <乙的 godot 参数>

@@ -22,6 +22,34 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## 家里的车来接（事件带着 ride）：先演车，演完用不带 ride 的那份摆卡；平面画面不接手
+func _fetched(c: Dictionary) -> void:
+	change_scene_to_file("res://scenes/main.tscn")
+	for i in 3:
+		await process_frame
+	var main: Node = current_scene
+	main._start_preview()
+	var ev := {"eventId": "rj_vl_coins", "kind": "mirror", "roles": ["qing", "mei"], "ride": true}
+	check(c.events.any(func(e: Dictionary) -> bool: return e.id == ev.eventId and bool(e.get("treat", false))), "内容里有这件")
+	var dealt: Array = []
+	var card := func(d: Dictionary) -> void: dealt.append(d)
+	var plain := ev.duplicate()
+	plain.erase("ride")
+	check(not main.lifts.fetched({"event": plain}, card), "没带 ride 的不接手")
+	if main.lifts._stage() == null:
+		check(not main.lifts.fetched({"event": ev}, card), "平面画面演不了车，直接摆卡")
+		return
+	main.last_world["event"] = ev
+	check(main.lifts.fetched({"event": ev}, card) and dealt.is_empty(), "先演车，卡等着")
+	main.lifts._deal()
+	check(dealt.size() == 1 and not dealt[0].event.has("ride") and ev.has("ride"), "演完摆卡，不会再演一遍")
+	check(main.lifts._stage().riding.is_empty(), "两个人都下来了")
+	check(main.lifts.fetched({"event": ev}, card), "下一回照样接")
+	main.last_world["event"] = null
+	main.lifts._deal()
+	check(dealt.size() == 1, "车还没停稳那件事就结了：不摆了")
+
+
 func _run() -> void:
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
 	for by in c.birth.lift:
@@ -65,5 +93,6 @@ func _run() -> void:
 				ride._tw.custom_step(0.05)
 		check(seen[0] and not n.visible, "%s：让开了，人露出来，自己收起来" % by)
 	ride.free()
+	await _fetched(c)
 	print("unit_lift: ok" if fails == 0 else "unit_lift: %d 处不对" % fails)
 	quit(0 if fails == 0 else 1)

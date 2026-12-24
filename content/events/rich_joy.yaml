@@ -3,8 +3,9 @@
 # 规矩：
 #   都是两个人的事。爽的时候 TA 在场，不是一个在玩一个在看。
 #   不带愧疚，不拿来教训人；错开了也是高兴的。代价在 born.yaml 的 bd_v_*（少年起），不写在这儿。
-#   家里不管了（fam_cut）、败了（fam_fallen）就没有。
-#   weight 比别的事重得多：照 400 世量过，长大以后默契事抽得少，分量不够一辈子碰不上一件。只有头等人家抽得到，别家不受挤。
+#   家里不管了（fam_cut）、败了（fam_fallen）就没有。只有老了那辆车例外：开车来的是老司机的儿子，不是家里派的。
+#   treat: true：不进随机池，另排一格，傍晚家里的车把两个人一块儿接过去（server/src/treat.ts）。每个年纪排几件写在那边。
+#   原来靠 weight 抽，十三岁以后主线把日子排满了，一辈子平均只碰上两件；别改回去。
 #   p_vl_zoo / p_vl_candy / p_vl_bikes 三个标记留给后头封条那场：有过的才疼。
 # 头三件的底稿是剧情线写的（/mnt/project-files/study/rich-joy-demo.yaml）。
 
@@ -13,8 +14,7 @@
   stage: childhood
   where: elephant_yard
   when: [ 900, 1290 ]
-  hint: 关门铃响过了，看门的还在招手。
-  weight: 18
+  treat: true
   requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 关了门以后
   text: 动物园的铃响过了，人都往外走。大铁门留了条缝，看门的冲你俩招手：「打过招呼了，里头就你们两个。」
@@ -23,9 +23,9 @@
     - { id: feed, text: 抱一筐叶子喂长颈鹿, tags: [ gentle ], effects: { self: { mood: 11, charm: 0.3 } } }
     - { id: shout, text: 冲着狮子喊一嗓子, tags: [ competitive ], effects: { self: { mood: 12, charm: 0.3 } } }
   resonance:
-    train: { text: 转了九圈。开车的问还转不转，两个人一块儿喊：「转！」, memory: 第十圈, bond: { sync: 4, close: 5 }, flags: [ p_vl_zoo ] }
-    feed: { text: 长颈鹿低下头，舌头是紫的，卷走一片，又卷走一片。一筐叶子，全是你俩喂的。, memory: 紫舌头, bond: { sync: 4, close: 5 }, flags: [ p_vl_zoo ] }
-    shout: { text: 喊一嗓子，狮子回一声。再喊，再回。满院的灯，是给你俩开着的。, memory: 狮子回了一声, bond: { sync: 4, close: 5 }, flags: [ p_vl_zoo ] }
+    train: { text: 转了九圈。开车的问还转不转，两个人一块儿喊：「转！」, memory: 第十圈, bond: { sync: 2, close: 3 }, flags: [ p_vl_zoo ] }
+    feed: { text: 长颈鹿低下头，舌头是紫的，卷走一片，又卷走一片。一筐叶子，全是你俩喂的。, memory: 紫舌头, bond: { sync: 2, close: 3 }, flags: [ p_vl_zoo ] }
+    shout: { text: 喊一嗓子，狮子回一声。再喊，再回。满院的灯，是给你俩开着的。, memory: 狮子回了一声, bond: { sync: 2, close: 3 }, flags: [ p_vl_zoo ] }
   dissonance: { text: 一个往东跑，一个往西跑，隔着三排笼子喊对方来看。没有别人，使劲喊。, bond: { close: 2 }, flags: [ p_vl_zoo ] }
 
 - id: rj_vl_candy
@@ -33,8 +33,7 @@
   stage: childhood
   where: villa_garden
   when: [ 720, 1260 ]
-  hint: 阿姨站在台阶上，拎着一串钥匙。
-  weight: 18
+  treat: true
   requires: { minAge: 6, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 一柜子糖
   text: 小洋楼二楼，柜门一拉开，从上到下全是糖，玻璃纸的，印外国字的。阿姨说：「今儿不数，吃多少拿多少。」
@@ -43,9 +42,9 @@
     - { id: roll, text: 倒在地毯上，躺上去, tags: [ adventure ], effects: { self: { mood: 12 } } }
     - { id: fill, text: 装满兜，上街去发, tags: [ gentle ], effects: { self: { mood: 10, charm: 0.5 } } }
   resonance:
-    taste: { text: 尝到第二十三样，舌头都蓝了。对着大镜子伸出来，比谁的更蓝。, memory: 蓝舌头, bond: { sync: 4, close: 4 }, flags: [ p_vl_candy ] }
-    roll: { text: 地毯上铺了厚厚一层，躺上去哗啦啦响。爬起来，头发里还往下掉糖。, memory: 哗啦啦响, bond: { sync: 4, close: 5 }, flags: [ p_vl_candy ] }
-    fill: { text: 四个裤兜，两顶帽子，全满了。走一步掉一颗，后头跟了一条街的孩子。, memory: 一条街的孩子, bond: { sync: 4, close: 5 }, flags: [ p_vl_candy ] }
+    taste: { text: 尝到第二十三样，舌头都蓝了。对着大镜子伸出来，比谁的更蓝。, memory: 蓝舌头, bond: { sync: 2, close: 3 }, flags: [ p_vl_candy ] }
+    roll: { text: 地毯上铺了厚厚一层，躺上去哗啦啦响。爬起来，头发里还往下掉糖。, memory: 哗啦啦响, bond: { sync: 2, close: 3 }, flags: [ p_vl_candy ] }
+    fill: { text: 四个裤兜，两顶帽子，全满了。走一步掉一颗，后头跟了一条街的孩子。, memory: 一条街的孩子, bond: { sync: 2, close: 3 }, flags: [ p_vl_candy ] }
   dissonance: { text: 一个还在挑，一个已经抱了满怀。回头看看柜子，一点没见少。, bond: { close: 2 }, flags: [ p_vl_candy ] }
 
 - id: rj_vl_bikes
@@ -53,8 +52,7 @@
   stage: childhood
   where: villa_road
   when: [ 720, 1200 ]
-  hint: 门口停着一溜系红绸子的新车。
-  weight: 18
+  treat: true
   requires: { minAge: 7, maxAge: 11, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 一人一辆
   text: 小洋楼里过生日。铁门一开，门口停着一溜新自行车，车把上都系着红绸子。来的孩子，一人一辆。
@@ -63,9 +61,9 @@
     - { id: pick, text: 先挑两辆挨着的, tags: [ gentle ], effects: { self: { mood: 10 }, other: { mood: 4 } } }
     - { id: bell, text: 按住车铃不撒手, tags: [ competitive ], effects: { self: { mood: 12 } } }
   resonance:
-    lead: { text: 你俩打头，后头跟着一溜。上了桥，铃响成一片，桥上的人都停下来看。, memory: 打头那两辆, bond: { sync: 4, close: 5 }, flags: [ p_vl_bikes ] }
-    pick: { text: 挑中的两辆，车牌号挨着，就差一个数。那天骑到天黑，谁也没下来过。, memory: 差一个数, bond: { sync: 4, close: 5 }, flags: [ p_vl_bikes ] }
-    bell: { text: 十几个车铃一块儿响。整条街的窗户，一扇一扇都推开了。, memory: 整条街的窗户, bond: { sync: 4, close: 4 }, flags: [ p_vl_bikes ] }
+    lead: { text: 你俩打头，后头跟着一溜。上了桥，铃响成一片，桥上的人都停下来看。, memory: 打头那两辆, bond: { sync: 2, close: 3 }, flags: [ p_vl_bikes ] }
+    pick: { text: 挑中的两辆，车牌号挨着，就差一个数。那天骑到天黑，谁也没下来过。, memory: 差一个数, bond: { sync: 2, close: 3 }, flags: [ p_vl_bikes ] }
+    bell: { text: 十几个车铃一块儿响。整条街的窗户，一扇一扇都推开了。, memory: 整条街的窗户, bond: { sync: 2, close: 3 }, flags: [ p_vl_bikes ] }
   dissonance: { text: 一个骑出去老远，又掉头回来喊：「快点儿！」红绸子在后头飘得笔直。, bond: { close: 2 }, flags: [ p_vl_bikes ] }
 
 - id: rj_vl_screen
@@ -73,8 +71,7 @@
   stage: teen
   where: villa_garden
   when: [ 1080, 1380 ]
-  hint: 花园里支起了一块大白布。
-  weight: 64
+  treat: true
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 花园里的电影
   text: 花园里支了块大白布，放映机是从电影院借来的，连放映员也一块儿来了。二十把藤椅，头一排空着两把。
@@ -83,9 +80,9 @@
     - { id: back, text: 绕到白布后头看反的, tags: [ adventure ], effects: { self: { mood: 12 } } }
     - { id: voice, text: 把声音关了，自己配音, tags: [ competitive ], effects: { self: { mood: 12, charm: 0.3 } } }
   resonance:
-    front: { text: 片子放完，天上全是星星。放映员收机器收得很慢，谁也没催。, memory: 头一排的藤椅, bond: { sync: 4, close: 5 } }
-    back: { text: 从后头看，人都是左手吃饭，字全是反的。你俩看完了一整场，一个字也没认错。, memory: 白布后头, bond: { sync: 5, close: 5 } }
-    voice: { text: 将军让你配成了卖冰棍的，公主让 TA 配成了查票的。二十把藤椅笑倒了一半。, memory: 卖冰棍的将军, bond: { sync: 5, close: 4 } }
+    front: { text: 片子放完，天上全是星星。放映员收机器收得很慢，谁也没催。, memory: 头一排的藤椅, bond: { sync: 2, close: 3 } }
+    back: { text: 从后头看，人都是左手吃饭，字全是反的。你俩看完了一整场，一个字也没认错。, memory: 白布后头, bond: { sync: 3, close: 3 } }
+    voice: { text: 将军让你配成了卖冰棍的，公主让 TA 配成了查票的。二十把藤椅笑倒了一半。, memory: 卖冰棍的将军, bond: { sync: 3, close: 3 } }
   dissonance: { text: 一个坐着看，一个钻到白布后头去了。中间隔着一层光，两个影子叠在一块儿。, bond: { close: 2 } }
 
 - id: rj_vl_piano
@@ -93,8 +90,7 @@
   stage: teen
   where: villa_garden
   when: [ 900, 1260 ]
-  hint: 六个人抬着一架琴往外走。
-  weight: 58
+  treat: true
   requires: { minAge: 14, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 搬到草地上的琴
   text: 你说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。
@@ -103,18 +99,36 @@
     - { id: loud, text: 专挑最响的弹, tags: [ competitive ], effects: { self: { mood: 12 } } }
     - { id: under, text: 躺到琴底下听, tags: [ solitude ], effects: { self: { mood: 11 } } }
   resonance:
-    four: { text: 弹错了七处，错在一块儿，听着跟对的一样。墙外头有人鼓掌。, memory: 错在一块儿, bond: { sync: 5, close: 4 } }
-    loud: { text: 半条马路的狗都叫起来了。弹到最后一个音，两个人的手都麻了。, memory: 半条马路的狗, bond: { sync: 4, close: 4 } }
-    under: { text: 修琴的师傅试了一个音，声音是从草里长出来的，后背都跟着响。, memory: 琴底下的草, bond: { sync: 4, close: 5 } }
+    four: { text: 弹错了七处，错在一块儿，听着跟对的一样。墙外头有人鼓掌。, memory: 错在一块儿, bond: { sync: 3, close: 3 } }
+    loud: { text: 半条马路的狗都叫起来了。弹到最后一个音，两个人的手都麻了。, memory: 半条马路的狗, bond: { sync: 2, close: 3 } }
+    under: { text: 修琴的师傅试了一个音，声音是从草里长出来的，后背都跟着响。, memory: 琴底下的草, bond: { sync: 2, close: 3 } }
   dissonance: { text: 一个在上头弹，一个在底下拿脚打拍子。拍子对不上，谁也不改。, bond: { close: 2 } }
+
+- id: rj_vl_coins
+  kind: mirror
+  stage: teen
+  where: arcade_hall
+  when: [ 930, 1320 ]
+  treat: true
+  requires: { minAge: 13, maxAge: 17, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
+  title: 一脸盆游戏币
+  text: 游戏厅今儿不让别人进。四十台机器全亮着，老板端来一个脸盆，里头是满满一盆币：「造吧，不够还有。」
+  options:
+    - { id: duel, text: 面对面坐下，打到手抽筋, tags: [ competitive ], effects: { self: { mood: 12 } } }
+    - { id: every, text: 四十台，一台投一个, tags: [ adventure ], effects: { self: { mood: 12, energy: -3 } } }
+    - { id: claw, text: 把娃娃机抓空, tags: [ patient ], effects: { self: { mood: 11, charm: 0.3 } } }
+  resonance:
+    duel: { text: 打了六十一盘，三十比三十。最后一盘，两个人同时把对方打趴下了。, memory: 第六十一盘, bond: { sync: 2, close: 3 } }
+    every: { text: 四十台一块儿响。你俩站在正当中，喊什么都听不见，光看见对方在笑。, memory: 四十台一块儿响, bond: { sync: 2, close: 3 } }
+    claw: { text: 娃娃机抓空了，抱不下，往衣服里塞。出门的时候，两个人都胖了三圈。, memory: 胖了三圈, bond: { sync: 2, close: 3 } }
+  dissonance: { text: 一个在这头打，一个在那头抓。脸盆放在过道当中，谁的币没了就跑来抓一把。, bond: { close: 2 } }
 
 - id: rj_vl_key
   kind: mirror
   stage: young
   where: villa_road
   when: [ 540, 1260 ]
-  hint: 门口停着一辆没上牌子的新车。
-  weight: 40
+  treat: true
   requires: { minAge: 21, maxAge: 28, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 新车钥匙
   text: 新车停在梧桐树底下，座位上的塑料布还没撕。钥匙从二楼窗户扔下来，正好落在两个人中间。
@@ -123,9 +137,9 @@
     - { id: give, text: 把钥匙递过去，让 TA 先开, tags: [ gentle ], effects: { self: { mood: 10 }, other: { mood: 6 } } }
     - { id: loop, text: 绕着全城开三圈, tags: [ competitive ], effects: { self: { mood: 13 } } }
   resonance:
-    sea: { text: 开到半夜才看见海。车灯照着浪，座位上的塑料布还是没舍得撕。, memory: 塑料布没撕, bond: { sync: 4, close: 6 } }
-    give: { text: 钥匙推过来推过去，谁都说让对方先。最后一人握一半方向盘，在院里挪了三米。, memory: 三米, bond: { sync: 5, close: 5 } }
-    loop: { text: 早点铺、学校、茶社，挨个按了一声喇叭。第三圈，全街都出来冲车招手。, memory: 第三圈, bond: { sync: 4, close: 5 } }
+    sea: { text: 开到半夜才看见海。车灯照着浪，座位上的塑料布还是没舍得撕。, memory: 塑料布没撕, bond: { sync: 2, close: 4 } }
+    give: { text: 钥匙推过来推过去，谁都说让对方先。最后一人握一半方向盘，在院里挪了三米。, memory: 三米, bond: { sync: 3, close: 3 } }
+    loop: { text: 早点铺、学校、茶社，挨个按了一声喇叭。第三圈，全街都出来冲车招手。, memory: 第三圈, bond: { sync: 2, close: 3 } }
   dissonance: { text: 一个说往东，一个说往西。车在路口停了一会儿，去吃了碗馄饨。, bond: { close: 2 } }
 
 - id: rj_vl_band
@@ -133,8 +147,7 @@
   stage: young
   where: hotel_hall
   when: [ 1020, 1320 ]
-  hint: 饭店前厅清了场，乐队坐好了。
-  weight: 40
+  treat: true
   requires: { minAge: 22, maxAge: 29, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
   title: 就两位客人
   text: 河口饭店的前厅清了场，八个人的乐队，十二张桌子。领班翻开本子念：「今儿晚上，就两位客人。」
@@ -143,18 +156,36 @@
     - { id: all, text: 菜单从头点到尾, tags: [ adventure ], effects: { self: { mood: 12, hunger: 30 } } }
     - { id: stage, text: 上台去跟乐队唱, tags: [ competitive ], effects: { self: { mood: 14, energy: -4 } } }
   resonance:
-    dance: { text: 十二张桌子都空着，地方大得很，两个人还是只用了一块地砖那么大。, memory: 一块地砖, bond: { sync: 5, close: 6 } }
-    all: { text: 四十一道菜，一道尝一口。吃到第三十道，都把腰带松了一个扣。, memory: 第三十道, bond: { sync: 4, close: 5 } }
-    stage: { text: 唱跑了调，乐队跟着一块儿跑。拉琴的老头笑得弓都拿不住。, memory: 跟着跑调, bond: { sync: 5, close: 5 } }
+    dance: { text: 十二张桌子都空着，地方大得很，两个人还是只用了一块地砖那么大。, memory: 一块地砖, bond: { sync: 3, close: 4 } }
+    all: { text: 四十一道菜，一道尝一口。吃到第三十道，都把腰带松了一个扣。, memory: 第三十道, bond: { sync: 2, close: 3 } }
+    stage: { text: 唱跑了调，乐队跟着一块儿跑。拉琴的老头笑得弓都拿不住。, memory: 跟着跑调, bond: { sync: 3, close: 3 } }
   dissonance: { text: 一个在台上唱，一个在底下吃。唱完一首，底下敲着碗喊再来一个。, bond: { close: 2 } }
+
+- id: rj_vl_sky
+  kind: mirror
+  stage: young
+  where: river
+  when: [ 1110, 1320 ]
+  treat: true
+  requires: { minAge: 20, maxAge: 29, flags: [ p_apart, born_villa ], notFlags: [ fam_cut ] }
+  title: 一船烟火
+  text: 河当中停着一条船，装了一船的烟火。放炮的师傅拿喇叭冲岸上喊：「先放哪个？你俩说了算！」
+  options:
+    - { id: big, text: 先放最大的, tags: [ adventure ], effects: { self: { mood: 14 } } }
+    - { id: slow, text: 一个一个放，放到半夜, tags: [ patient ], effects: { self: { mood: 12 } } }
+    - { id: light, text: 划过去，自己点, tags: [ competitive ], effects: { self: { mood: 14, energy: -4 } } }
+  resonance:
+    big: { text: 半边天都亮了，桥上的车全停下来。河里还有一个天，也是亮的。, memory: 河里那个天, bond: { sync: 2, close: 4 } }
+    slow: { text: 放一个，猜下一个是什么颜色。猜了一百多个，两岸的窗户都没关灯。, memory: 猜颜色, bond: { sync: 3, close: 3 } }
+    light: { text: 一人点一根捻子，点完就往回划。桨打架，船在原地转圈，头顶上全开了。, memory: 船在原地转圈, bond: { sync: 3, close: 4 } }
+  dissonance: { text: 一个喊红的，一个喊绿的。师傅说这好办，一块儿放。, bond: { close: 2 } }
 
 - id: rj_vl_boat
   kind: mirror
   stage: middle
   where: river
   when: [ 960, 1290 ]
-  hint: 河边靠着一条挂满灯的船。
-  weight: 54
+  treat: true
   requires: { minAge: 32, maxAge: 57, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 一条船
   text: 游船今儿不卖票，让人整条包下来了。船头到船尾挂着灯，船老大站在跳板边上，伸手扶你俩上船。
@@ -163,9 +194,9 @@
     - { id: wheel, text: 跟船老大讨舵把一把, tags: [ competitive ], effects: { self: { mood: 13, energy: -3 } } }
     - { id: slow, text: 叫他开慢点，再慢点, tags: [ gentle ], effects: { self: { mood: 11 } } }
   resonance:
-    roof: { text: 过铁桥的时候得低头。两个人一块儿趴下，桥从后背上过去了。, memory: 桥从背上过, bond: { sync: 5, close: 5 } }
-    wheel: { text: 一人把一边，船在河当中画了个圈。岸上钓鱼的都站起来看。, memory: 河当中的圈, bond: { sync: 5, close: 4 } }
-    slow: { text: 慢到水草都跟得上。从头一座桥到末一座桥，走了一个晚上。, memory: 走了一个晚上, bond: { sync: 4, close: 6 } }
+    roof: { text: 过铁桥的时候得低头。两个人一块儿趴下，桥从后背上过去了。, memory: 桥从背上过, bond: { sync: 3, close: 3 } }
+    wheel: { text: 一人把一边，船在河当中画了个圈。岸上钓鱼的都站起来看。, memory: 河当中的圈, bond: { sync: 3, close: 3 } }
+    slow: { text: 慢到水草都跟得上。从头一座桥到末一座桥，走了一个晚上。, memory: 走了一个晚上, bond: { sync: 2, close: 4 } }
   dissonance: { text: 一个在船头，一个在船尾，隔着一船的灯，喊话靠船老大往返传。, bond: { close: 2 } }
 
 - id: rj_vl_street
@@ -173,8 +204,7 @@
   stage: middle
   where: alley
   when: [ 600, 1200 ]
-  hint: 街上摆开了一长溜圆桌。
-  weight: 48
+  treat: true
   requires: { minAge: 36, maxAge: 57, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
   title: 十六桌
   text: 河畔里摆了十六桌，饭店的大师傅在街心支灶。不是谁结婚，就是你说了句「想跟大伙儿吃顿饭」。
@@ -183,19 +213,37 @@
     - { id: kids, text: 坐到小孩那桌去, tags: [ gentle ], effects: { self: { mood: 12, hunger: 25 } } }
     - { id: ladle, text: 抢过大勺炒一个菜, tags: [ adventure ], effects: { self: { mood: 12 } } }
   resonance:
-    round: { text: 敬到第九桌，杯子里早换成了白水。你俩谁也没说破，接着碰。, memory: 第九桌的白水, bond: { sync: 5, close: 4 } }
-    kids: { text: 两个大人挤在小板凳上，跟一桌孩子划拳。输了的钻桌子，你俩都钻了。, memory: 都钻了桌子, bond: { sync: 4, close: 5 } }
-    ladle: { text: 一个颠勺，一个放盐，盐放了两回。十六桌都说好，喝了一晚上的水。, memory: 放了两回盐, bond: { sync: 5, close: 5 } }
+    round: { text: 敬到第九桌，杯子里早换成了白水。你俩谁也没说破，接着碰。, memory: 第九桌的白水, bond: { sync: 3, close: 3 } }
+    kids: { text: 两个大人挤在小板凳上，跟一桌孩子划拳。输了的钻桌子，你俩都钻了。, memory: 都钻了桌子, bond: { sync: 2, close: 3 } }
+    ladle: { text: 一个颠勺，一个放盐，盐放了两回。十六桌都说好，喝了一晚上的水。, memory: 放了两回盐, bond: { sync: 3, close: 3 } }
   dissonance: { text: 一个在街这头敬酒，一个在那头陪老人说话。隔着十六桌，举了一下杯。, bond: { close: 2 } }
+
+- id: rj_vl_store
+  kind: mirror
+  stage: middle
+  where: store_hall
+  when: [ 1080, 1320 ]
+  treat: true
+  requires: { minAge: 33, maxAge: 57, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
+  title: 大楼关了门
+  text: 百货大楼关了门，又把灯全打开了。经理站在门里头鞠躬：「今儿晚上，整栋楼就您二位。」
+  options:
+    - { id: hats, text: 把帽子柜台试个遍, tags: [ gentle ], effects: { self: { mood: 12, charm: 0.3 } } }
+    - { id: toys, text: 上玩具柜台，坐地上玩, tags: [ adventure ], effects: { self: { mood: 13 } } }
+    - { id: race, text: 推着货车在过道里赛跑, tags: [ competitive ], effects: { self: { mood: 13, energy: -4 } } }
+  resonance:
+    hats: { text: 八十七顶帽子，一人试一遍。最后戴走的，是最难看的那两顶。, memory: 最难看的两顶, bond: { sync: 2, close: 3 } }
+    toys: { text: 小火车从这个柜台铺到那个柜台。两个大人趴在地上，给它让道。, memory: 给小火车让道, bond: { sync: 2, close: 4 } }
+    race: { text: 冲过布料柜台的时候，一匹红绸子挂在了车上，拖了整整一层楼。, memory: 一层楼的红绸子, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个在一楼喊，一个在三楼应。电梯上上下下跑了一晚上，专门接这两个人。, bond: { close: 2 } }
 
 - id: rj_vl_ride_old
   kind: mirror
   stage: old
   where: villa_road
   when: [ 540, 1140 ]
-  hint: 擦得锃亮的老车，车门开着。
-  weight: 130
-  requires: { minAge: 60, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
+  treat: true
+  requires: { minAge: 60, flags: [ p_apart, born_villa ] }
   title: 老车
   text: 小时候那辆黑车又开出来了。开车的是老司机的儿子，问去哪儿。
   options:
@@ -203,7 +251,26 @@
     - { id: round, text: 哪儿也不去，就转, tags: [ solitude ], effects: { self: { mood: 10, energy: 6 } } }
     - { id: fast, text: 开快点，窗户摇下来, tags: [ adventure ], effects: { self: { mood: 12 } } }
   resonance:
-    school: { text: 铃响了，孩子涌出来。你俩数了数，没一个认识的。, memory: 等了一回放学, bond: { sync: 4, close: 5 } }
-    round: { text: 转到第三圈，两个人都睡着了。司机没叫醒，接着转。, memory: 第三圈睡着了, bond: { sync: 5, close: 5 } }
-    fast: { text: 风把两顶帽子都吹跑了。司机要去捡，两个人一起喊：「开！」, memory: 两顶帽子, bond: { sync: 5, close: 5 } }
+    school: { text: 铃响了，孩子涌出来。你俩数了数，没一个认识的。, memory: 等了一回放学, bond: { sync: 2, close: 3 } }
+    round: { text: 转到第三圈，两个人都睡着了。司机没叫醒，接着转。, memory: 第三圈睡着了, bond: { sync: 3, close: 3 } }
+    fast: { text: 风把两顶帽子都吹跑了。司机要去捡，两个人一起喊：「开！」, memory: 两顶帽子, bond: { sync: 3, close: 3 } }
   dissonance: { text: 一个指东，一个指西。司机笑了，说跟我爸讲的一样。, bond: { close: 2 } }
+
+- id: rj_vl_train_old
+  kind: mirror
+  stage: old
+  where: villa_garden
+  when: [ 540, 1140 ]
+  treat: true
+  requires: { minAge: 60, flags: [ p_apart, born_villa ], notFlags: [ fam_cut, fam_fallen ] }
+  title: 花园里的小火车
+  text: 动物园不要的小火车，让人买回来了，铁轨铺了一花园。
+  options:
+    - { id: drive, text: 抢着坐车头, tags: [ competitive ], effects: { self: { mood: 13 } } }
+    - { id: ride, text: 坐最后一节，倒着看, tags: [ gentle ], effects: { self: { mood: 12, energy: 4 } } }
+    - { id: kids, text: 开门，叫一街的孩子来坐, tags: [ responsible ], effects: { self: { mood: 12, charm: 0.3 } } }
+  resonance:
+    drive: { text: 一人拉一下汽笛。膝盖顶着下巴，谁也不下来。, memory: 膝盖顶着下巴, bond: { sync: 2, close: 3 } }
+    ride: { text: 转了一圈又一圈，那棵梧桐过去了，又来了。, memory: 又来了的梧桐, bond: { sync: 2, close: 4 } }
+    kids: { text: 孩子排到了马路上。两个老的也排着，排在最后。, memory: 排在最后, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个开，一个在站台上挥手。转回来，换人。, bond: { close: 2 } }

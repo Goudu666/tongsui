@@ -345,7 +345,11 @@ function worldStartDay(s: LifeState, c: Content) {
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
+    var meetBoth = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); };
+    // 家里安排的（treat.ts）：和下面抽的那件各走各的。自己过关口的那天不排；孩子的关口是早上的事，傍晚照样来
+    var treat = msDue ? null : treatToday(s, c, t, seen, meetBoth);
+    if (treat) fate.treat = treat;
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && meetBoth(e); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
@@ -1848,6 +1852,13 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
       out.started = w.event;
       return true;
     }
+  }
+  // 家里安排的（treat.ts）：主线过完了、两个人都闲着，车就来
+  var treat = storyOnly || calm ? null : treatNow(s, c, online);
+  if (treat) {
+    w.event = treat;
+    out.started = w.event;
+    return true;
   }
   // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
   for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {

@@ -59,7 +59,7 @@
     - id: no
       text: 海有什么好看的
       tags: [solitude]
-      effects: {}
+      effects: { bond: { close: -3 }, }
   resonance:
     no:
       text: 两个人都说，海有什么好看的，一汪水。说完谁也没走，又说了半个钟头的海。
@@ -67,7 +67,7 @@
     save:
       text: 两个人各在褥子底下压了一沓钱。谁也不说存了多少，楼道里碰见，只问一句：够了没？
       memory: 褥子底下的钱
-      bond: { close: 3, sync: 2 }
+      bond: { close: 9, sync: 2 }
     go:
       text: 你们俩都说想去就去。说完又都说，等退了休。
       bond: { close: 2 }

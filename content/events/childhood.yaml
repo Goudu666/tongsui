@@ -485,6 +485,7 @@
       text: 「我先来的！」
       tags: [competitive]
       effects: { self: { hunger: 20, mood: 5 }, other: { mood: -5 } }
+    - { id: bite, text: 抢过来先咬一口, tags: [ competitive ], effects: { self: { mood: 5, hunger: 8 }, bond: { close: -3 } } }
   resonance:
     give:
       text: 你们同时说「你吃吧」，又同时往后退了一步。摊主乐了，把那套切成两半，多搁了一个鸡蛋。
@@ -498,6 +499,7 @@
       text: 你们同时喊「我先来的！」摊主一人瞪了一眼，谁也没给，自己蹲在鏊子边上吃了。
       memory: 谁也没吃上
       bond: { sync: 2, close: 1 }
+    bite: { text: 两张嘴一块儿咬下去，一人咬着一头。摊主说：「慢点，烫。」, memory: 一人咬着一头, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 最后一套落到了一个人手里，热乎乎的。另一个站在旁边，悄悄咽了一下口水。
     bond: { close: 0 }
@@ -597,6 +599,7 @@
       text: 故意拍偏一点
       tags: [gentle]
       effects: { self: { mood: 3 }, other: { mood: 5 } }
+    - { id: deny, text: 拿手捂住，说「不算」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -3 } } }
   resonance:
     hard:
       text: 两个人都拍红了手，两张画片谁也没翻过来。天黑了，算平局，明儿接着拍。
@@ -606,6 +609,7 @@
       text: 两个人都故意拍偏，拍了一下午，两张画片原地没动。这事后来谁都不好意思提。
       memory: 没翻过来的画片
       bond: { sync: 4, close: 3 }
+    deny: { text: 一人捂住一张，都说不算。捂到天黑，两张画片都捂潮了。, memory: 捂潮的画片, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 「啪」的一声，画片翻了过来。赢的人愣了一下，才看出来，对门是让着自己的。
     bond: { close: 1 }

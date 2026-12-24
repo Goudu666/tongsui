@@ -95,7 +95,7 @@
     - id: in
       text: 赶紧进门
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -3 }, self: { mood: -5 } }
   resonance:
     speak:
       text: 「是我。」「我知道。」当年吵翻的到底是什么事，两个人站在黑地里，谁也想不太起来了。
@@ -110,7 +110,7 @@
     in:
       text: 两扇门同时关上了。隔着一条楼道，两个人都在门后站了很久。
       memory: 门后
-      bond: { sync: 2, close: -1 }
+      bond: { sync: 2, close: 5 }
   dissonance:
     text: 第二天，楼道的声控灯修好了。两家门口的垃圾袋里，各露着一个新灯泡的纸盒。
     bond: { close: -1 }
@@ -225,6 +225,7 @@
       text: 改卖别的
       tags: [adventure]
       effects: { self: { mind: 1, energy: -10 } }
+    - { id: blame, text: 说「当初就不该盘」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -5 } } }
   resonance:
     hold:
       text: 你们同时说了句「再撑一年」。后来又撑了一年，又一年。
@@ -238,6 +239,7 @@
       text: 卖什么还没想好，两个人已经趴在柜台上画起了新招牌。
       memory: 新招牌
       bond: { sync: 3, close: 3 }
+    blame: { text: 都说当初不该。说完了，谁也没去锁门。, memory: 没锁的门, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 账本合上了。那天晚上关门，卷帘门一人拉一边，拉到一半，都停了一下。
     bond: { close: -2 }
@@ -361,7 +363,7 @@
     - id: close
       text: 关上门，挺清净
       tags: [solitude]
-      effects: { self: { mood: 5 } }
+      effects: { bond: { close: -3 }, self: { mood: 5 } }
     - id: swap
       text: 托楼长换到九楼
       tags: [competitive]

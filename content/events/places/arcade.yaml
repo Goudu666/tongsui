@@ -34,10 +34,12 @@
     - { id: tenth, text: "第十回让对方投", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: press, text: "一个看前头，一个看侧面", tags: [ patient ], effects: { self: { mood: 5, mind: 0.1 } } }
     - { id: walk, text: "不抓了，走", tags: [ responsible ], effects: { self: { mood: 3 } } }
+    - { id: sneak, text: 不吭声，第十回抢着投, tags: [ competitive ], effects: { self: { mood: 6 }, bond: { close: -4 } } }
   resonance:
     tenth: { text: "抓上来了，是只缺了眼睛的熊。轮着养，一家一个礼拜。", memory: 轮着养的熊, bond: { sync: 5, close: 6 } }
     press: { text: "「往左。再往左。放！」爪子下去，两个熊一块儿滚到了洞口，卡住了。", memory: 卡在洞口的熊, bond: { sync: 6, close: 4 } }
     walk: { text: "走到门口，后头哐当一声，欢呼起来。谁也没回头，都憋着笑。", memory: 第十回的响声, bond: { sync: 5, close: 4 } }
+    sneak: { text: 两个币一块儿塞进去，卡住了。老板拿改锥撬了一刻钟。, memory: 卡住的币, bond: { sync: 2, close: 6 } }
   dissonance: { text: "第十回让一个小孩儿抢先投了。抱着娃娃的跑出去，两个人还盯着那只爪子。", bond: { close: 1 } }
 
 - id: pl_gm_night
@@ -54,10 +56,12 @@
     - { id: noodle, text: "泡一碗面，两把叉子", cost: 0.3, tags: [ gentle ], effects: { self: { mood: 5, hunger: 10 } } }
     - { id: type, text: "帮着打字", tags: [ responsible ], effects: { self: { mind: 0.2, mood: 3, energy: -5 } } }
     - { id: dawn, text: "熬到天亮出去吃早点", tags: [ adventure ], effects: { self: { mood: 6, energy: -6 } } }
+    - { id: duck, text: 低下头，装没看见, tags: [ solitude ], effects: { self: { energy: 5 }, bond: { close: -3 } } }
   resonance:
     noodle: { text: "一把叉子断了齿。断齿的那把，两个人抢着使。", memory: 断齿的叉子, bond: { sync: 5, close: 6 } }
     type: { text: "一个念，一个敲。念着念着没声了，敲的那个把声音关小了。", memory: 关小的声音, bond: { sync: 5, close: 6 } }
     dawn: { text: "掀开门帘，天是灰的。两个人眯着眼，像刚从地底下上来。", memory: 掀门帘的天, bond: { sync: 5, close: 5 } }
+    duck: { text: 都把头低下去了，低到天亮。结账的时候，一前一后排着。, memory: 低到天亮, bond: { sync: 2, close: 5 } }
   dissonance: { text: "一个戴上耳机，一个趴下睡了。天亮的时候，睡着的那个身上多了件外套。", bond: { close: 1 } }
 
 - id: pl_gm_two

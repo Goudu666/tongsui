@@ -320,6 +320,7 @@
       text: 在老铁桥上站会儿
       tags: [patient]
       effects: { self: { mood: 5, energy: 5 } }
+    - { id: raze, text: 说「旧的早该拆了」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     walk:
       text: 新楼底下的广场上有人放风筝，线拽得老高。你们仰着脖子，谁也认不出这儿原来是哪儿。
@@ -329,6 +330,7 @@
       text: 铁桥的漆刷新了，栏杆上那道小时候拿钥匙划的印子还在。
       memory: 铁桥上的印子
       bond: { sync: 3, close: 3 }
+    raze: { text: 都说早该拆了。说完，在从前车铺那块空地上站了二十分钟。, memory: 车铺那块空地, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 一个人往新楼那边走，一个人停在了桥上。回头的时候，中间隔着整整一座桥。
     bond: { close: -1 }
@@ -482,7 +484,7 @@
     - id: pass
       text: 算了，各过各的
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -3 }, self: { mood: -5 } }
   resonance:
     take:
       text: 当天就把钱拍在了柜台上。招牌写什么吵了一宿，最后谁的名字都没写，就叫「同岁」。
@@ -496,7 +498,7 @@
     pass:
       text: 谁也没提。路过的时候都多看了两眼那只玻璃罐，像看小时候的自己。
       memory: 半罐酸梅粉
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 7 }
   dissonance:
     text: 两个人在柜台前说了半天，说的不是一回事，嗓门都压得低低的。那半罐酸梅粉一动没动。
     bond: { close: -1 }
@@ -519,7 +521,7 @@
     - id: leave
       text: 转身就走
       tags: [competitive]
-      effects: { self: { mood: -10 } }
+      effects: { bond: { close: -4 }, self: { mood: -10 } }
     - id: sit
       text: 不吭声，坐着
       tags: [patient]
@@ -532,7 +534,7 @@
     leave:
       text: 两个人朝相反的方向走了。那天晚上，两家的门关得都特别响。
       memory: 关得很响的门
-      bond: { sync: 2, close: -3 }
+      bond: { sync: 2, close: 5 }
       flags: [p_estranged]
     sit:
       text: 坐到坏的那盏路灯忽闪着又亮了，谁也没再开口。散的时候，一件外套搭在了另一个人肩上。

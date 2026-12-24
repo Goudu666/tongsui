@@ -155,7 +155,7 @@
     - id: bill
       text: 把单子拍到桌上
       tags: [competitive]
-      effects: { self: { mood: -3 } }
+      effects: { bond: { close: -3 }, self: { mood: -3 } }
     - id: walk
       text: 下楼转一圈
       tags: [solitude]
@@ -168,7 +168,7 @@
     bill:
       text: 两张单子一块儿拍到桌上，都交了。多交的那份，够用到明年开春。
       memory: 交了两回
-      bond: { sync: 3, close: 2 }
+      bond: { sync: 3, close: 8 }
     walk:
       text: 一个往桥那边走，一个往路口走。绕了一圈，在楼门口碰上，一块儿上的楼。
       memory: 楼门口碰上
@@ -200,6 +200,7 @@
       text: 一人一天，轮着来
       tags: [gentle]
       effects: { self: { mood: 2 } }
+    - { id: earn, text: 说「我挣钱，不分」, tags: [ competitive ], effects: { self: { energy: 6 }, bond: { close: -5 } } }
   resonance:
     dish:
       text: 两个人都要洗碗。后来一个洗一个擦，水池前头站两个人，正好。
@@ -213,6 +214,7 @@
       text: 纸上画了一张表，一人一天。过了半年，表还在，谁也没照着来过。
       memory: 没照着来
       bond: { sync: 3, close: 2 }
+    earn: { text: 「我挣钱。」「我也挣钱。」那天的碗，泡到了第二天晚上。, memory: 泡着的碗, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 那天屋里两个人忙得团团转，撞了好几回肩膀。垃圾谁都没倒，第二天楼道里一股味儿。
     bond: { close: 0 }

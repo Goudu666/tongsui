@@ -32,7 +32,7 @@ function missedLate(s: LifeState): Role | null {
 /** drop 是今天淡掉的亲近。要赶在日子翻过去之前问（world.segs 还是今天的） */
 function missedView(s: LifeState, c: Content, drop: number): { [R in Role]?: MissedView } | null {
   var list = c.drama && c.drama.missed;
-  if (!list || drop < MISSED_MIN || !s.persons || !s.world || s.world.warm) return null; // 回来了一趟、见过面的那天不说「没碰上」
+  if (!list || drop < MISSED_MIN || !s.persons || !s.world || s.world.warm || farToday(s)) return null; // 回来了一趟、见过面的那天不说「没碰上」
   var stage = lifeTimeAt(s.turn).stage;
   var both = s.persons.qing.flags.concat(s.persons.mei.flags);
   var late = missedLate(s);

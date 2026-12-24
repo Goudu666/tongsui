@@ -1,0 +1,236 @@
+# 有一个在外地（docs/DRAMA.md 第十一节）。什么时候发生由 server/src/farther.ts 定（fixed: true，不进随机池）：
+#   fr_wind / fr_eight / fr_topic / fr_number   两个人隔着两片地方的那天晚上，通电话
+#   fr_bag / fr_see / fr_two / fr_last / fr_photo / fr_accent / fr_home   外地的那个回来一趟，当天晚上，明早又要走
+# 演过一场的那天，亲近还是会淡，只淡四成（farDrift）：远的那几年，疏远大半是自己选出来的。
+# 撇下人的那一样：字面上就看得出来，自己那头落点好处；影子不替人选（anyone）。写两个人都说得通的话，别分谁在外地。
+
+- id: fr_wind
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { minAge: 19, maxAge: 32 }
+  title: 听筒
+  text: 电话通了，两头都等着对方先开口。光听见那边的风。
+  options:
+    - { id: out, text: 把听筒伸到窗外头, tags: [ adventure ], effects: { self: { mood: 3 } } }
+    - { id: ask, text: 问「你那边冷不冷」, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: hold, text: 不说话，也不挂, tags: [ patient ], effects: { self: { mood: 1 } } }
+    - { id: wrong, text: 说「打错了」，挂了, tags: [ solitude ], effects: { self: { mood: 3 }, bond: { close: -4 } } }
+  resonance:
+    out: { text: 两个听筒都伸到了窗外头。一头是河，一头是火车，谁也没听见谁。, memory: 伸出去的听筒, bond: { sync: 4, close: 4 } }
+    ask: { text: 「冷不冷？」「冷不冷？」撞在一块儿了。问完都笑，谁也没答。, memory: 冷不冷, bond: { sync: 4, close: 4 } }
+    hold: { text: 听了一刻钟的风。线断了，两只耳朵都是热的。, memory: 一刻钟的风, bond: { sync: 5, close: 4 } }
+    wrong: { text: 「打错了。」「打错了。」两头都挂了，都知道没打错。, memory: 都说打错了, bond: { sync: 2, close: 5 } }
+  anyone:
+    wrong: { text: 一头说打错了。另一头拿着听筒，听它嘟嘟响，好一会儿才搁下。, memory: 没打错, bond: { close: 0 } }
+  dissonance: { text: 说了几句天气，几句吃的。「挂吧」说了三遍，才挂。, bond: { close: 2 } }
+
+- id: fr_eight
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { minAge: 22, maxAge: 32 }
+  title: 八点整
+  text: 说好了晚上八点通电话。差五分八点，手上的活儿正到要紧处。
+  options:
+    - { id: drop, text: 撂下活儿，拨过去, tags: [ gentle ], effects: { self: { mood: 3, energy: -2 } } }
+    - { id: both, text: 一边干，一边说, tags: [ competitive ], effects: { self: { energy: -4 } } }
+    - { id: word, text: 打过去，说今天不行, tags: [ patient ], effects: { self: { mood: -1 } } }
+    - { id: ring, text: 活儿要紧，让电话响着, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -5 } } }
+  resonance:
+    drop: { text: 两头一块儿拨的，都占线。拨到八点一刻，谁也没打通，谁也没停。, memory: 都占线, bond: { sync: 5, close: 4 } }
+    both: { text: 那头叮叮当当，这头噼里啪啦。说了半个钟头，一句要紧的也没有。, memory: 半个钟头, bond: { sync: 4, close: 4 } }
+    word: { text: 「今天不行。」「我也不行。」说完了不行，又说了四十分钟。, memory: 今天不行, bond: { sync: 4, close: 4 } }
+    ring: { text: 八点过了，两头都没打。礼拜二碰上再说，都讲那天的活儿真多。, memory: 都没打, bond: { sync: 1, close: 5 } }
+  anyone:
+    ring: { text: 响到自己断了，没人接。隔了一会儿又响，又断了。那天的活儿干得挺好。, memory: 响到断, bond: { close: 0 } }
+  dissonance: { text: 八点过五分才通。谁也没提那五分钟。, bond: { close: 2 } }
+
+- id: fr_topic
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59 }
+  title: 还有事吗
+  text: 电话通了。天气说完了，老人说完了。静了一会儿，都没挂。
+  options:
+    - { id: old, text: 提一件小时候的事, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: tell, text: 说一件没跟人说过的, tags: [ adventure ], effects: { self: { mood: 2 } } }
+    - { id: again, text: 把天气再说一遍, tags: [ patient ], effects: { self: { mood: 1 } } }
+    - { id: none, text: 「没事了吧？挂了」, tags: [ solitude ], effects: { self: { mood: 3, energy: 4 }, bond: { close: -5 } } }
+  resonance:
+    old: { text: 说的是同一件，细处全对不上。争了半个钟头，谁也不让。, memory: 对不上的细处, bond: { sync: 5, close: 4 } }
+    tell: { text: 都是压了好几年的。说完了，两头都长出一口气。, memory: 压着的那件, bond: { sync: 5, close: 5 } }
+    again: { text: 两边一礼拜的天气都说了。哪天下的雨，往后好些年都记得。, memory: 哪天下雨, bond: { sync: 4, close: 4 } }
+    none: { text: 「挂了。」「挂了。」都等着对方先挂，等出一声笑来。, memory: 都没先挂, bond: { sync: 2, close: 7 } }
+  anyone:
+    none: { text: 一头挂得快。另一头的半句话还在嘴里，对着忙音说完了。, memory: 对着忙音, bond: { close: 0 } }
+  dissonance: { text: 一个说从前，一个说眼下，各说各的，说到了半夜。, bond: { close: 2 } }
+
+- id: fr_number
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59, notFlags: [ p_married ] }
+  title: 旧本子
+  text: 这年两头都换了号码。旧本子翻到那一页，上头的字还是小时候写的。
+  options:
+    - { id: first, text: 头一个就告诉 TA, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: keep, text: 旧号码不销，留着, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: copy, text: 照小时候的字抄一遍, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: later, text: 图个清静，先不告诉, tags: [ solitude ], effects: { self: { mood: 5 }, bond: { close: -5 } } }
+  resonance:
+    first: { text: 两头都抢着打，打的都是旧号码。都不通，都笑自己傻。, memory: 抢着打的, bond: { sync: 5, close: 4 } }
+    keep: { text: 两个旧号码都没销。一年到头不响，响了，准是那头。, memory: 不销的号码, bond: { sync: 5, close: 5 } }
+    copy: { text: 都抄在了原来那一页。一页上两种字，一种是六岁的。, memory: 六岁的字, bond: { sync: 4, close: 4 } }
+    later: { text: 都没说。过了一年，两头都想起来，都打了旧的，都不通。, memory: 都不通, bond: { sync: 1, close: 6 } }
+  anyone:
+    later: { text: 打过去，是个生人接的：「你打错了。」隔了半年，才打听着新的。, memory: 生人接的, bond: { close: 0 } }
+  dissonance: { text: 新号码写在了旧的底下。旧的那行，谁也没划掉。, bond: { close: 2 } }
+
+- id: fr_bag
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { minAge: 19, maxAge: 32 }
+  title: 半个包
+  text: 明天一早的车。行李收好了，还空着半个包。两个人都看着那半个包。
+  options:
+    - { id: fill, text: 往里塞吃的, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: mine, text: 塞一件自己的东西, tags: [ adventure ], effects: { self: { mood: 3 } } }
+    - { id: sit, text: 坐在包上，不让拉, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: zip, text: 说「够了，沉」，拉上, tags: [ solitude ], effects: { self: { energy: 4, mood: 2 }, bond: { close: -4 } } }
+  resonance:
+    fill: { text: 塞到拉链拉不上，拿绳子捆了三道。到那头一解开，全压扁了。, memory: 捆了三道, bond: { sync: 5, close: 4 } }
+    mine: { text: 都趁对方没看见塞了一样。车上一摸，多了一件；家里一找，少了一件。, memory: 多出来的一件, bond: { sync: 5, close: 5 } }
+    sit: { text: 并排坐在包上，坐到后半夜。里头的鸡蛋，没剩一个囫囵的。, memory: 坐碎的鸡蛋, bond: { sync: 5, close: 4 } }
+    zip: { text: 「够了。」「够了。」拉链拉上了。那半个包瘪着，晃荡了一路。, memory: 瘪着的半个包, bond: { sync: 1, close: 5 } }
+  anyone:
+    zip: { text: 拉链拉到了头。手里那包点心没处搁，又拎了回去。, memory: 没处搁的点心, bond: { close: 0 } }
+  dissonance: { text: 塞进去，拿出来，又塞进去。包还是那么大，天快亮了。, bond: { close: 2 } }
+
+- id: fr_two
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59, notFlags: [ p_married ] }
+  title: 就待两天
+  text: 就待两天，头一天排满了。在楼底下碰上，都拎着东西，都赶时间。
+  options:
+    - { id: skip, text: 把后头的事推了, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: stand, text: 站着，说十分钟, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: along, text: 跟着走一段，边走边说, tags: [ gentle ], effects: { self: { mood: 3, energy: -3 } } }
+    - { id: after, text: 说「改天」，先走了, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -5 } } }
+  resonance:
+    skip: { text: 都推了。推完才想起来，没想好上哪儿。就在楼底下坐到路灯亮。, memory: 坐到路灯亮, bond: { sync: 5, close: 5 } }
+    stand: { text: 说好十分钟。手里那兜鱼化了冻，水滴了一地。, memory: 化了冻的鱼, bond: { sync: 5, close: 4 } }
+    along: { text: 你送我，我送你，一条街走了六个来回。谁的事也没办成。, memory: 六个来回, bond: { sync: 5, close: 4 } }
+    after: { text: 「改天。」「改天。」走出两步，都站住了：改天是哪天？, memory: 改天是哪天, bond: { sync: 2, close: 7 } }
+  anyone:
+    after: { text: 「改天。」那个改天，是两年以后。, memory: 那个改天, bond: { close: 0 } }
+  dissonance: { text: 说了五分钟，手里的东西倒了三回手。也算见着了。, bond: { close: 2 } }
+
+- id: fr_last
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 36, maxAge: 59 }
+  title: 末班车
+  text: 末班车还有五分钟。站台上，一句话刚说了一半。
+  options:
+    - { id: rest, text: 把那半句说完, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: miss, text: 让这趟车开走, tags: [ adventure ], effects: { self: { mood: 4, energy: -4 } } }
+    - { id: lift, text: 不说了，搭手抬行李, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: go, text: 「下回再说」，转身走, tags: [ solitude ], effects: { self: { energy: 5, mood: 1 }, bond: { close: -5 } } }
+  resonance:
+    rest: { text: 一块儿说的，撞上了，都没听清。车开了，隔着玻璃又说了一遍。, memory: 隔着玻璃, bond: { sync: 5, close: 5 } }
+    miss: { text: 车开走了。坐在长椅上才想起来，那句话早说完了。, memory: 开走的那趟, bond: { sync: 5, close: 5 } }
+    lift: { text: 行李举上去了，谁也没松手。车都动了，才撒开。, memory: 没松的手, bond: { sync: 5, close: 4 } }
+    go: { text: 都转了身。车开出去，那半句话还搁在站台上。, memory: 站台上的半句, bond: { sync: 1, close: 5 } }
+  anyone:
+    go: { text: 车窗里那张脸张着嘴，说了什么，听不见。车开了。, memory: 听不见的半句, bond: { close: 0 } }
+  dissonance: { text: 车门关了一半，又开了。司机看了看这两个人，多等了一分钟。, bond: { close: 2 } }
+
+- id: fr_see
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { minAge: 19, maxAge: 32 }
+  title: 下回
+  text: 走之前一晚，沿着河走。一个问：「下回什么时候？」两个人都站住了。
+  options:
+    - { id: day, text: 说一个准日子, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: bridge, text: 不答，再走一趟桥, tags: [ adventure ], effects: { self: { mood: 3, energy: -2 } } }
+    - { id: you, text: 问「你说呢」, tags: [ patient ], effects: { self: { mood: 1 } } }
+    - { id: maybe, text: 「看情况吧」，不应准, tags: [ solitude ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
+  resonance:
+    day: { text: 一块儿说的，说的不是同一天。那就两天都来。, memory: 两天都来, bond: { sync: 5, close: 4 } }
+    bridge: { text: 桥走了三个来回。桥头修鞋的收了摊，问：「丢东西了？」, memory: 三个来回, bond: { sync: 5, close: 4 } }
+    you: { text: 「你说呢？」「你说呢？」推了一路，推到楼底下也没定。, memory: 你说呢, bond: { sync: 4, close: 3 } }
+    maybe: { text: 都说看情况。说完了，谁也没往回走。, memory: 都说看情况, bond: { sync: 1, close: 5 } }
+  anyone:
+    maybe: { text: 「看情况吧。」往后每到过年，那头都问一声：情况怎么样了？, memory: 情况怎么样, bond: { close: 0 } }
+  dissonance: { text: 日子说了，又改了两回。写在手心里，洗手的时候没敢搓。, bond: { close: 2 } }
+
+- id: fr_photo
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59, notFlags: [ p_married ] }
+  title: 就一张
+  text: 翻出一张旧相片，两个人都在上头，就这一张。明早又要走了。
+  options:
+    - { id: give, text: 说「你带走」, tags: [ gentle ], effects: { self: { mood: 2 } } }
+    - { id: copy, text: 拿去再洗一张, tags: [ responsible ], effects: { self: { mood: 3 } } }
+    - { id: back, text: 夹回原来那一页, tags: [ patient ], effects: { self: { mood: 1 } } }
+    - { id: keep, text: 说「归我」，揣起来, tags: [ competitive ], effects: { self: { mood: 6 }, bond: { close: -4 } } }
+  resonance:
+    give: { text: 「你带走。」「你带走。」推到天亮，相片的角都磨毛了。, memory: 磨毛的相片, bond: { sync: 5, close: 4 } }
+    copy: { text: 照相馆明早才开门。在门口坐着，把上头的人挨个认了一遍。, memory: 挨个认了一遍, bond: { sync: 5, close: 4 } }
+    back: { text: 夹回去了。隔了一会儿又翻开，再看了一眼。, memory: 再看一眼, bond: { sync: 4, close: 4 } }
+    keep: { text: 都伸了手，一人捏着一头。谁也没敢使劲。, memory: 一人捏着一头, bond: { sync: 2, close: 6 } }
+  anyone:
+    keep: { text: 揣进兜里带走了。本子上那一页，剩下四个角的印子。, memory: 四个角的印子, bond: { close: 0 } }
+  dissonance: { text: 相片在桌上搁了一宿。早上车开了，才想起来谁也没拿。, bond: { close: 2 } }
+
+- id: fr_accent
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59 }
+  title: 一句外地话
+  text: 说得正热闹，有一个冒出来一句外地话。两个人都愣了一下。
+  options:
+    - { id: learn, text: 跟着学一遍, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: fix, text: 照老楼的说法改回来, tags: [ responsible ], effects: { self: { mood: 2 } } }
+    - { id: pass, text: 接着说刚才的, tags: [ patient ], effects: { self: { mood: 1 } } }
+    - { id: guest, text: 说「都成外地人了」, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -5 } } }
+  resonance:
+    learn: { text: 学得四不像。往后电话一通，头一句都拿它打招呼。, memory: 四不像, bond: { sync: 5, close: 5 } }
+    fix: { text: 一句一句往回改，改到十点，楼道的灯灭了，还在改。, memory: 往回改, bond: { sync: 4, close: 4 } }
+    pass: { text: 都当没听见，接着说。那天说得比哪回都多。, memory: 比哪回都多, bond: { sync: 4, close: 3 } }
+    guest: { text: 「都成外地人了。」一块儿说的。说完看了看窗户外头，都没笑。, memory: 都没笑, bond: { sync: 1, close: 5 } }
+  anyone:
+    guest: { text: 「都成外地人了。」是句玩笑。那句外地话，往后再没听见过。, memory: 是句玩笑, bond: { close: 0 } }
+  dissonance: { text: 一个学，一个改。那句话来回倒了五遍，成了第三种话。, bond: { close: 2 } }
+
+- id: fr_home
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { minAge: 33, maxAge: 59, flags: [ p_married ] }
+  title: 没动的拖鞋
+  text: 门口那双拖鞋没挪过地方。进了屋，找个杯子，开了三个柜门。
+  options:
+    - { id: pour, text: 倒两杯水，坐下, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: walk, text: 挨屋看一遍, tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: tap, text: 去修滴水的龙头, tags: [ responsible ], effects: { self: { mood: 2, energy: -3 } } }
+    - { id: sleep, text: 一句没说，先睡了, tags: [ solitude ], effects: { self: { energy: 8 }, bond: { close: -5 } } }
+  resonance:
+    pour: { text: 两杯都倒得太满，端过来洒了一路。谁也没去拿抹布。, memory: 太满的水, bond: { sync: 5, close: 5 } }
+    walk: { text: 哪儿挪了，哪儿没挪，一样一样说过去，说到了半夜。, memory: 挨屋看一遍, bond: { sync: 5, close: 4 } }
+    tap: { text: 挤在水池底下修到半夜。不滴了，静得都不习惯。, memory: 不滴的龙头, bond: { sync: 5, close: 4 } }
+    sleep: { text: 背对着背，都没睡着。天亮的时候，都知道。, memory: 都没睡着, bond: { sync: 2, close: 6 } }
+  anyone:
+    sleep: { text: 一个沾枕头就睡着了。一个听着隔壁的表，听到了五点。, memory: 听到五点, bond: { close: 0 } }
+  dissonance: { text: 水凉了，又续上。说的都是柴米油盐，说到了十二点。, bond: { close: 2 } }

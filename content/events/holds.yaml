@@ -40,7 +40,7 @@
   options:
     - { id: say, text: 站起来说「是我指的」, tags: [ responsible ], effects: { self: { mood: 5 }, bond: { close: 7 } } }
     - { id: pour, text: 给 TA 把杯子满上, tags: [ gentle ], effects: { self: { mood: -2 }, bond: { close: 4 } } }
-    - { id: laugh, text: 跟着大伙儿笑, tags: [ patient ], effects: { self: { mood: -7 } } }
+    - { id: laugh, text: 跟着大伙儿笑, tags: [ patient ], effects: { bond: { close: -4 }, self: { mood: -7 } } }
 
 - id: dk_desk
   kind: solo
@@ -113,7 +113,7 @@
   options:
     - { id: say, text: 说「是因为我家」, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 6 } } }
     - { id: rice, text: 给 TA 添了一勺饭, tags: [ gentle ], effects: { self: { mood: 1 }, bond: { close: 4 } } }
-    - { id: hush, text: 低头挑鱼刺, tags: [ solitude ], effects: { self: { mood: -6 } } }
+    - { id: hush, text: 低头挑鱼刺, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -6 } } }
 
 # ===================== 喊错的那一声 =====================
 - id: ww_mom

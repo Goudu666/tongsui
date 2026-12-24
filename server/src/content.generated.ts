@@ -7360,6 +7360,24 @@ var CONTENT_EVENTS_1: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "bite",
+    "text": "抢过来先咬一口",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 8
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -7387,6 +7405,15 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "bond": {
      "sync": 2,
      "close": 1
+    },
+    "flags": []
+   },
+   "bite": {
+    "text": "两张嘴一块儿咬下去，一人咬着一头。摊主说：「慢点，烫。」",
+    "memory": "一人咬着一头",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -7636,6 +7663,23 @@ var CONTENT_EVENTS_1: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "deny",
+    "text": "拿手捂住，说「不算」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -7654,6 +7698,15 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "deny": {
+    "text": "一人捂住一张，都说不算。捂到天黑，两张画片都捂潮了。",
+    "memory": "捂潮的画片",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -13315,7 +13368,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -13347,7 +13402,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "两行脚印",
     "bond": {
      "sync": 1,
-     "close": -8
+     "close": -2
     },
     "flags": [
      "p_estranged",
@@ -13436,7 +13491,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -13467,7 +13524,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "别住的脚蹬子",
     "bond": {
      "sync": 1,
-     "close": -8
+     "close": -2
     },
     "flags": [
      "p_estranged",
@@ -13552,7 +13609,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -13584,7 +13643,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "text": "喝得一个比一个快。钱压在碗底下，两份，每份都够两个人的。",
     "memory": "碗底下的钱",
     "bond": {
-     "close": 1
+     "close": 7
     },
     "flags": []
    }
@@ -13663,7 +13722,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -13695,7 +13756,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "text": "第二天石凳上只剩半块砖。往后年年还有一个信封，年年都没再撞上。",
     "memory": "没再撞上",
     "bond": {
-     "close": 1
+     "close": 7
     },
     "flags": []
    }
@@ -13774,7 +13835,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -13806,7 +13869,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "text": "脚步又响起来，一头一个。走到桥头，两边都停了。",
     "memory": "站在桥头",
     "bond": {
-     "close": 1
+     "close": 7
     },
     "flags": []
    }
@@ -19959,7 +20022,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -2
+     },
      "flags": [
       "su_cloth"
      ]
@@ -19990,7 +20055,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "挂了一冬",
     "bond": {
      "sync": 2,
-     "close": 1
+     "close": 5
     },
     "flags": []
    }
@@ -21463,6 +21528,1533 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "flags": []
    }
   ]
+ },
+ {
+  "id": "fr_wind",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 32
+  },
+  "title": "听筒",
+  "text": "电话通了，两头都等着对方先开口。光听见那边的风。",
+  "options": [
+   {
+    "id": "out",
+    "text": "把听筒伸到窗外头",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "ask",
+    "text": "问「你那边冷不冷」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "hold",
+    "text": "不说话，也不挂",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "wrong",
+    "text": "说「打错了」，挂了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "out": {
+    "text": "两个听筒都伸到了窗外头。一头是河，一头是火车，谁也没听见谁。",
+    "memory": "伸出去的听筒",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "ask": {
+    "text": "「冷不冷？」「冷不冷？」撞在一块儿了。问完都笑，谁也没答。",
+    "memory": "冷不冷",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "hold": {
+    "text": "听了一刻钟的风。线断了，两只耳朵都是热的。",
+    "memory": "一刻钟的风",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "wrong": {
+    "text": "「打错了。」「打错了。」两头都挂了，都知道没打错。",
+    "memory": "都说打错了",
+    "bond": {
+     "sync": 2,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "说了几句天气，几句吃的。「挂吧」说了三遍，才挂。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "wrong": {
+    "text": "一头说打错了。另一头拿着听筒，听它嘟嘟响，好一会儿才搁下。",
+    "memory": "没打错",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_eight",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 22,
+   "maxAge": 32
+  },
+  "title": "八点整",
+  "text": "说好了晚上八点通电话。差五分八点，手上的活儿正到要紧处。",
+  "options": [
+   {
+    "id": "drop",
+    "text": "撂下活儿，拨过去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "both",
+    "text": "一边干，一边说",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "word",
+    "text": "打过去，说今天不行",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "ring",
+    "text": "活儿要紧，让电话响着",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "drop": {
+    "text": "两头一块儿拨的，都占线。拨到八点一刻，谁也没打通，谁也没停。",
+    "memory": "都占线",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "both": {
+    "text": "那头叮叮当当，这头噼里啪啦。说了半个钟头，一句要紧的也没有。",
+    "memory": "半个钟头",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "word": {
+    "text": "「今天不行。」「我也不行。」说完了不行，又说了四十分钟。",
+    "memory": "今天不行",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "ring": {
+    "text": "八点过了，两头都没打。礼拜二碰上再说，都讲那天的活儿真多。",
+    "memory": "都没打",
+    "bond": {
+     "sync": 1,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "八点过五分才通。谁也没提那五分钟。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "ring": {
+    "text": "响到自己断了，没人接。隔了一会儿又响，又断了。那天的活儿干得挺好。",
+    "memory": "响到断",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_topic",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59
+  },
+  "title": "还有事吗",
+  "text": "电话通了。天气说完了，老人说完了。静了一会儿，都没挂。",
+  "options": [
+   {
+    "id": "old",
+    "text": "提一件小时候的事",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "tell",
+    "text": "说一件没跟人说过的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "again",
+    "text": "把天气再说一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "none",
+    "text": "「没事了吧？挂了」",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "old": {
+    "text": "说的是同一件，细处全对不上。争了半个钟头，谁也不让。",
+    "memory": "对不上的细处",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "tell": {
+    "text": "都是压了好几年的。说完了，两头都长出一口气。",
+    "memory": "压着的那件",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "again": {
+    "text": "两边一礼拜的天气都说了。哪天下的雨，往后好些年都记得。",
+    "memory": "哪天下雨",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "none": {
+    "text": "「挂了。」「挂了。」都等着对方先挂，等出一声笑来。",
+    "memory": "都没先挂",
+    "bond": {
+     "sync": 2,
+     "close": 7
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说从前，一个说眼下，各说各的，说到了半夜。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "none": {
+    "text": "一头挂得快。另一头的半句话还在嘴里，对着忙音说完了。",
+    "memory": "对着忙音",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_number",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59,
+   "notFlags": [
+    "p_married"
+   ]
+  },
+  "title": "旧本子",
+  "text": "这年两头都换了号码。旧本子翻到那一页，上头的字还是小时候写的。",
+  "options": [
+   {
+    "id": "first",
+    "text": "头一个就告诉 TA",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "keep",
+    "text": "旧号码不销，留着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "copy",
+    "text": "照小时候的字抄一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "later",
+    "text": "图个清静，先不告诉",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "first": {
+    "text": "两头都抢着打，打的都是旧号码。都不通，都笑自己傻。",
+    "memory": "抢着打的",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "keep": {
+    "text": "两个旧号码都没销。一年到头不响，响了，准是那头。",
+    "memory": "不销的号码",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "copy": {
+    "text": "都抄在了原来那一页。一页上两种字，一种是六岁的。",
+    "memory": "六岁的字",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "later": {
+    "text": "都没说。过了一年，两头都想起来，都打了旧的，都不通。",
+    "memory": "都不通",
+    "bond": {
+     "sync": 1,
+     "close": 6
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "新号码写在了旧的底下。旧的那行，谁也没划掉。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "later": {
+    "text": "打过去，是个生人接的：「你打错了。」隔了半年，才打听着新的。",
+    "memory": "生人接的",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_bag",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 32
+  },
+  "title": "半个包",
+  "text": "明天一早的车。行李收好了，还空着半个包。两个人都看着那半个包。",
+  "options": [
+   {
+    "id": "fill",
+    "text": "往里塞吃的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "mine",
+    "text": "塞一件自己的东西",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "sit",
+    "text": "坐在包上，不让拉",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "zip",
+    "text": "说「够了，沉」，拉上",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 4,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "fill": {
+    "text": "塞到拉链拉不上，拿绳子捆了三道。到那头一解开，全压扁了。",
+    "memory": "捆了三道",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "mine": {
+    "text": "都趁对方没看见塞了一样。车上一摸，多了一件；家里一找，少了一件。",
+    "memory": "多出来的一件",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "sit": {
+    "text": "并排坐在包上，坐到后半夜。里头的鸡蛋，没剩一个囫囵的。",
+    "memory": "坐碎的鸡蛋",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "zip": {
+    "text": "「够了。」「够了。」拉链拉上了。那半个包瘪着，晃荡了一路。",
+    "memory": "瘪着的半个包",
+    "bond": {
+     "sync": 1,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "塞进去，拿出来，又塞进去。包还是那么大，天快亮了。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "zip": {
+    "text": "拉链拉到了头。手里那包点心没处搁，又拎了回去。",
+    "memory": "没处搁的点心",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_two",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59,
+   "notFlags": [
+    "p_married"
+   ]
+  },
+  "title": "就待两天",
+  "text": "就待两天，头一天排满了。在楼底下碰上，都拎着东西，都赶时间。",
+  "options": [
+   {
+    "id": "skip",
+    "text": "把后头的事推了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stand",
+    "text": "站着，说十分钟",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "along",
+    "text": "跟着走一段，边走边说",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "after",
+    "text": "说「改天」，先走了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "skip": {
+    "text": "都推了。推完才想起来，没想好上哪儿。就在楼底下坐到路灯亮。",
+    "memory": "坐到路灯亮",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "stand": {
+    "text": "说好十分钟。手里那兜鱼化了冻，水滴了一地。",
+    "memory": "化了冻的鱼",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "along": {
+    "text": "你送我，我送你，一条街走了六个来回。谁的事也没办成。",
+    "memory": "六个来回",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "after": {
+    "text": "「改天。」「改天。」走出两步，都站住了：改天是哪天？",
+    "memory": "改天是哪天",
+    "bond": {
+     "sync": 2,
+     "close": 7
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "说了五分钟，手里的东西倒了三回手。也算见着了。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "after": {
+    "text": "「改天。」那个改天，是两年以后。",
+    "memory": "那个改天",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_last",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 59
+  },
+  "title": "末班车",
+  "text": "末班车还有五分钟。站台上，一句话刚说了一半。",
+  "options": [
+   {
+    "id": "rest",
+    "text": "把那半句说完",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "miss",
+    "text": "让这趟车开走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "lift",
+    "text": "不说了，搭手抬行李",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "go",
+    "text": "「下回再说」，转身走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 5,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "rest": {
+    "text": "一块儿说的，撞上了，都没听清。车开了，隔着玻璃又说了一遍。",
+    "memory": "隔着玻璃",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "miss": {
+    "text": "车开走了。坐在长椅上才想起来，那句话早说完了。",
+    "memory": "开走的那趟",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "lift": {
+    "text": "行李举上去了，谁也没松手。车都动了，才撒开。",
+    "memory": "没松的手",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "go": {
+    "text": "都转了身。车开出去，那半句话还搁在站台上。",
+    "memory": "站台上的半句",
+    "bond": {
+     "sync": 1,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "车门关了一半，又开了。司机看了看这两个人，多等了一分钟。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "go": {
+    "text": "车窗里那张脸张着嘴，说了什么，听不见。车开了。",
+    "memory": "听不见的半句",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_see",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 32
+  },
+  "title": "下回",
+  "text": "走之前一晚，沿着河走。一个问：「下回什么时候？」两个人都站住了。",
+  "options": [
+   {
+    "id": "day",
+    "text": "说一个准日子",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "bridge",
+    "text": "不答，再走一趟桥",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "you",
+    "text": "问「你说呢」",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "maybe",
+    "text": "「看情况吧」，不应准",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "day": {
+    "text": "一块儿说的，说的不是同一天。那就两天都来。",
+    "memory": "两天都来",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "bridge": {
+    "text": "桥走了三个来回。桥头修鞋的收了摊，问：「丢东西了？」",
+    "memory": "三个来回",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "you": {
+    "text": "「你说呢？」「你说呢？」推了一路，推到楼底下也没定。",
+    "memory": "你说呢",
+    "bond": {
+     "sync": 4,
+     "close": 3
+    },
+    "flags": []
+   },
+   "maybe": {
+    "text": "都说看情况。说完了，谁也没往回走。",
+    "memory": "都说看情况",
+    "bond": {
+     "sync": 1,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "日子说了，又改了两回。写在手心里，洗手的时候没敢搓。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "maybe": {
+    "text": "「看情况吧。」往后每到过年，那头都问一声：情况怎么样了？",
+    "memory": "情况怎么样",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_photo",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59,
+   "notFlags": [
+    "p_married"
+   ]
+  },
+  "title": "就一张",
+  "text": "翻出一张旧相片，两个人都在上头，就这一张。明早又要走了。",
+  "options": [
+   {
+    "id": "give",
+    "text": "说「你带走」",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "copy",
+    "text": "拿去再洗一张",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "back",
+    "text": "夹回原来那一页",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "keep",
+    "text": "说「归我」，揣起来",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "give": {
+    "text": "「你带走。」「你带走。」推到天亮，相片的角都磨毛了。",
+    "memory": "磨毛的相片",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "copy": {
+    "text": "照相馆明早才开门。在门口坐着，把上头的人挨个认了一遍。",
+    "memory": "挨个认了一遍",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "back": {
+    "text": "夹回去了。隔了一会儿又翻开，再看了一眼。",
+    "memory": "再看一眼",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "keep": {
+    "text": "都伸了手，一人捏着一头。谁也没敢使劲。",
+    "memory": "一人捏着一头",
+    "bond": {
+     "sync": 2,
+     "close": 6
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "相片在桌上搁了一宿。早上车开了，才想起来谁也没拿。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "keep": {
+    "text": "揣进兜里带走了。本子上那一页，剩下四个角的印子。",
+    "memory": "四个角的印子",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_accent",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59
+  },
+  "title": "一句外地话",
+  "text": "说得正热闹，有一个冒出来一句外地话。两个人都愣了一下。",
+  "options": [
+   {
+    "id": "learn",
+    "text": "跟着学一遍",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "fix",
+    "text": "照老楼的说法改回来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pass",
+    "text": "接着说刚才的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "guest",
+    "text": "说「都成外地人了」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "learn": {
+    "text": "学得四不像。往后电话一通，头一句都拿它打招呼。",
+    "memory": "四不像",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "fix": {
+    "text": "一句一句往回改，改到十点，楼道的灯灭了，还在改。",
+    "memory": "往回改",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "pass": {
+    "text": "都当没听见，接着说。那天说得比哪回都多。",
+    "memory": "比哪回都多",
+    "bond": {
+     "sync": 4,
+     "close": 3
+    },
+    "flags": []
+   },
+   "guest": {
+    "text": "「都成外地人了。」一块儿说的。说完看了看窗户外头，都没笑。",
+    "memory": "都没笑",
+    "bond": {
+     "sync": 1,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个学，一个改。那句话来回倒了五遍，成了第三种话。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "guest": {
+    "text": "「都成外地人了。」是句玩笑。那句外地话，往后再没听见过。",
+    "memory": "是句玩笑",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
+ },
+ {
+  "id": "fr_home",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 59,
+   "flags": [
+    "p_married"
+   ]
+  },
+  "title": "没动的拖鞋",
+  "text": "门口那双拖鞋没挪过地方。进了屋，找个杯子，开了三个柜门。",
+  "options": [
+   {
+    "id": "pour",
+    "text": "倒两杯水，坐下",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "walk",
+    "text": "挨屋看一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "tap",
+    "text": "去修滴水的龙头",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "sleep",
+    "text": "一句没说，先睡了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 8
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "pour": {
+    "text": "两杯都倒得太满，端过来洒了一路。谁也没去拿抹布。",
+    "memory": "太满的水",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "walk": {
+    "text": "哪儿挪了，哪儿没挪，一样一样说过去，说到了半夜。",
+    "memory": "挨屋看一遍",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "tap": {
+    "text": "挤在水池底下修到半夜。不滴了，静得都不习惯。",
+    "memory": "不滴的龙头",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "sleep": {
+    "text": "背对着背，都没睡着。天亮的时候，都知道。",
+    "memory": "都没睡着",
+    "bond": {
+     "sync": 2,
+     "close": 6
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "水凉了，又续上。说的都是柴米油盐，说到了十二点。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "anyone": {
+   "sleep": {
+    "text": "一个沾枕头就睡着了。一个听着隔壁的表，听到了五点。",
+    "memory": "听到五点",
+    "bond": {
+     "close": 0
+    },
+    "flags": []
+   }
+  },
+  "fixed": true,
+  "catches": []
  },
  {
   "id": "ft_treat_short",
@@ -26032,7 +27624,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_2: Content["events"] = [
  {
   "id": "fh_late_paper",
   "kind": "solo",
@@ -26880,9 +28474,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_2: Content["events"] = [
+ },
  {
   "id": "fy_sport_club",
   "kind": "solo",
@@ -28756,6 +30348,24 @@ var CONTENT_EVENTS_2: Content["events"] = [
      },
      "flags": []
     }
+   },
+   {
+    "id": "lid",
+    "text": "竖起盒盖，挡着吃",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "hunger": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -28783,6 +30393,15 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "lid": {
+    "text": "两个盒盖都竖起来了。谁也看不见谁，光听见两边都在嚼。",
+    "memory": "竖着的盒盖",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -29043,6 +30662,23 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "rx_gp_gold"
      ]
     }
+   },
+   {
+    "id": "arm",
+    "text": "拿胳膊挡住，不让看",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -29070,6 +30706,15 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "arm": {
+    "text": "两条胳膊都挡着。交上去一看，两张画的是同一盏灯笼。",
+    "memory": "同一盏灯笼",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -36075,7 +37720,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -7
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": []
     },
     "after": "那只虾，你吃了。凉的。"
@@ -36623,7 +38270,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     },
     "after": "那天的碗，是你抢着洗的。"
@@ -43772,7 +45421,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -3
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     },
     "after": "来的人都穿得很整齐。蛋糕剩下一大半。"
@@ -46051,7 +47702,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -3
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    },
@@ -46105,7 +47758,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "memory": "扑哧一声",
     "bond": {
      "sync": 3,
-     "close": 3
+     "close": 9
     },
     "flags": []
    },
@@ -46316,6 +47969,23 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "avoid",
+    "text": "说「少跟那家玩」",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -46345,6 +48015,15 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "avoid": {
+    "text": "一块儿说的。前头两个孩子听见了，倒先拉上了手。",
+    "memory": "先拉上的手",
+    "bond": {
+     "sync": 2,
+     "close": 7
     },
     "flags": []
    }
@@ -46409,7 +48088,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": 1
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -2
+     },
      "flags": []
     }
    },
@@ -46445,7 +48126,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "memory": "踮了一下脚",
     "bond": {
      "sync": 3,
-     "close": 1
+     "close": 5
     },
     "flags": []
    },
@@ -47576,7 +49257,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "effects": {
      "self": {},
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -47593,7 +49276,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "text": "两个人各在褥子底下压了一沓钱。谁也不说存了多少，楼道里碰见，只问一句：够了没？",
     "memory": "褥子底下的钱",
     "bond": {
-     "close": 3,
+     "close": 9,
      "sync": 2
     },
     "flags": []
@@ -48489,7 +50172,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -3
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -48525,7 +50210,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "dissonance": {
    "text": "老爷子摆摆手不说了，低头落了一子。楼道里静下来，你俩的耳朵根都是红的。",
    "bond": {
-    "close": 0
+    "close": 6
    },
    "flags": []
   },
@@ -51853,7 +53538,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
       "mood": -3
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    },
@@ -51888,7 +53575,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "memory": "交了两回",
     "bond": {
      "sync": 3,
-     "close": 2
+     "close": 8
     },
     "flags": []
    },
@@ -51977,6 +53664,23 @@ var CONTENT_EVENTS_2: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "earn",
+    "text": "说「我挣钱，不分」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "energy": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -52004,6 +53708,15 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "earn": {
+    "text": "「我挣钱。」「我也挣钱。」那天的碗，泡到了第二天晚上。",
+    "memory": "泡着的碗",
+    "bond": {
+     "sync": 2,
+     "close": 7
     },
     "flags": []
    }
@@ -52930,7 +54643,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "mt8_song_book",
   "kind": "solo",
@@ -53872,9 +55587,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "dissonance": null,
   "arc": "mate.3",
   "catches": []
- }
-];
-var CONTENT_EVENTS_3: Content["events"] = [
+ },
  {
   "id": "mt8_shao_paper",
   "kind": "solo",
@@ -54618,7 +56331,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": -7
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "rx_mate_shut"
      ]
@@ -55377,7 +57092,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
      },
      "other": {},
      "bond": {
-      "distance": 1
+      "distance": 1,
+      "close": -3
      },
      "flags": []
     }
@@ -55403,7 +57119,8 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "no": {
     "text": "里头的说不认识，外头的也说不认识。老师把窗户关上了。回家的路，一前一后。",
     "bond": {
-     "sync": 1
+     "sync": 1,
+     "close": 4
     },
     "flags": []
    },
@@ -55487,7 +57204,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mind": 0.5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     },
     "after": "大学生讲得快。你记了半本，对门那屋灯也亮着。"
@@ -56327,6 +58046,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      },
      "flags": []
     }
+   },
+   {
+    "id": "dash",
+    "text": "雨小一点，自己先跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -56354,6 +58090,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "dash": {
+    "text": "一块儿冲出去的，一个往左，一个往右。都是跑到家才湿透的。",
+    "memory": "一左一右",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -56439,6 +58184,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "junk",
+    "text": "说「你那个是破烂」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -56466,6 +58228,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 3
+    },
+    "flags": []
+   },
+   "junk": {
+    "text": "「破烂。」「破烂。」说完了，都又往对方手里看了一眼。",
+    "memory": "都说是破烂",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -57319,6 +59090,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "leave",
+    "text": "写完了，自己先走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -57345,6 +59133,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "回声",
     "bond": {
      "sync": 3,
+     "close": 5
+    },
+    "flags": []
+   },
+   "leave": {
+    "text": "都收拾好了，走到楼下才想起来：一个没处写，一个没人说话。",
+    "memory": "又上了楼",
+    "bond": {
+     "sync": 2,
      "close": 5
     },
     "flags": []
@@ -57443,6 +59240,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "alone",
+    "text": "买张楼上的，自己看",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -57479,6 +59293,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "alone": {
+    "text": "一人买了一张楼上的，隔着三排。散了场，在楼梯上碰见了。",
+    "memory": "隔着三排",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -58131,7 +59954,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "energy": 4
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -2
+     },
      "flags": []
     }
    },
@@ -58207,7 +60032,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "出站口",
     "bond": {
      "sync": 3,
-     "close": 2
+     "close": 6
     },
     "flags": []
    }
@@ -58319,6 +60144,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      },
      "flags": []
     }
+   },
+   {
+    "id": "again",
+    "text": "说「又得我付啊」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -58346,6 +60188,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "again": {
+    "text": "「又得我付啊。」「又得我付啊。」说完了一对，都记错了。",
+    "memory": "都记错了",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -58993,6 +60844,24 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "own",
+    "text": "各回各的，不争了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -59029,6 +60898,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 3
+    },
+    "flags": []
+   },
+   "own": {
+    "text": "各回了各的。初二一早在半道上碰见了，手里都拎着饺子。",
+    "memory": "半道上的饺子",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -59117,6 +60995,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "today",
+    "text": "说「你也有今天」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -6
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -59144,6 +61039,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 5
+    },
+    "flags": []
+   },
+   "today": {
+    "text": "「你也有今天。」一个说的是骑车来，一个说的是起得早。都乐了。",
+    "memory": "你也有今天",
+    "bond": {
+     "sync": 2,
+     "close": 8
     },
     "flags": []
    }
@@ -59227,6 +61131,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "thrice",
+    "text": "当面数了三遍",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -59254,6 +61175,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 5
+    },
+    "flags": []
+   },
+   "thrice": {
+    "text": "一块儿数的，数出来两个数。又从头数，数到了晌午。",
+    "memory": "两个数",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -60016,6 +61946,24 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "rake",
+    "text": "抢着把大块的都耙走",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "energy": 2
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -60043,6 +61991,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 4
+    },
+    "flags": []
+   },
+   "rake": {
+    "text": "两把耙子别在了一块儿，拽了半天。旁边的人把大块的都捡走了。",
+    "memory": "别住的耙子",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -60800,7 +62757,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": -1
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -60818,7 +62777,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "两个咸菜瓶",
     "bond": {
      "sync": 3,
-     "close": 3
+     "close": 9
     },
     "flags": []
    },
@@ -61139,6 +63098,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "yank",
+    "text": "使劲一拽，先付了钱",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -61166,6 +63142,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 5,
      "close": 3
+    },
+    "flags": []
+   },
+   "yank": {
+    "text": "都没松手。袖子拽开了线，摊主拎着那只袖子看着你俩。",
+    "memory": "开了线的袖子",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -61804,6 +63789,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "read",
+    "text": "把 TA 的名次念出来",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -61831,6 +63833,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "read": {
+    "text": "一人念一个，念得都挺响。榜底下的人，两个名次全记住了。",
+    "memory": "念出来的名次",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -62029,6 +64040,24 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "yank",
+    "text": "使劲一拽，先骑走",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "energy": 4,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -62056,6 +64085,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 5,
      "close": 3
+    },
+    "flags": []
+   },
+   "yank": {
+    "text": "一块儿使的劲。两辆车都倒了，铃盖滚出去老远，都去追。",
+    "memory": "滚远的铃盖",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -62337,7 +64375,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    },
@@ -62381,7 +64421,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "您贵姓",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 9
     },
     "flags": []
    },
@@ -62484,6 +64524,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "still",
+    "text": "说「还吃这个呢」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -62511,6 +64568,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "still": {
+    "text": "一块儿说的。说完了，一人又添了一碗。",
+    "memory": "又添一碗",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -62601,6 +64667,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "lift",
+    "text": "装不认识，先上电梯",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -62628,6 +64711,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 5,
      "close": 4
+    },
+    "flags": []
+   },
+   "lift": {
+    "text": "都装不认识。电梯里就这两个人，从一楼憋到了九楼。",
+    "memory": "憋到九楼",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -62716,6 +64808,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "little",
+    "text": "说「就这么点东西啊」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -62743,6 +64852,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 4
+    },
+    "flags": []
+   },
+   "little": {
+    "text": "一块儿说的。一个说的是三轮车，一个说的是那辆空车。",
+    "memory": "就这么点东西",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -62829,6 +64947,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "away",
+    "text": "说「咱别在这儿待着」",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -62856,6 +64991,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "away": {
+    "text": "都这么说。说完谁也没动：旁边那口锅刚揭开，炸的是丸子。",
+    "memory": "刚揭开的锅",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -63054,6 +65198,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "front",
+    "text": "自己挤到前头去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -63081,6 +65242,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 3
+    },
+    "flags": []
+   },
+   "front": {
+    "text": "都往前头挤。看门的手电一照，一块儿给请了出来。",
+    "memory": "手电一照",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -64458,7 +66628,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -64493,7 +66665,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "门后",
     "bond": {
      "sync": 2,
-     "close": -1
+     "close": 5
     },
     "flags": []
    }
@@ -64785,6 +66957,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "blame",
+    "text": "说「当初就不该盘」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -64812,6 +67001,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 3
+    },
+    "flags": []
+   },
+   "blame": {
+    "text": "都说当初不该。说完了，谁也没去锁门。",
+    "memory": "没锁的门",
+    "bond": {
+     "sync": 2,
+     "close": 7
     },
     "flags": []
    }
@@ -65211,7 +67409,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     },
     "after": "十四楼听不见楼下的动静，只有风声。"
@@ -71427,6 +73627,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "stranger",
+    "text": "说「不认识」，走开",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -5
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -71454,6 +73671,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "stranger": {
+    "text": "「不认识。」「不认识。」领头的乐了：「俩人穿着一样的校服。」",
+    "memory": "一样的校服",
+    "bond": {
+     "sync": 2,
+     "close": 7
     },
     "flags": []
    }
@@ -84964,7 +87190,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
    }
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "t_desk",
   "kind": "mirror",
@@ -85504,6 +87732,23 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "never",
+    "text": "站起来说「谁跟 TA」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -85531,6 +87776,15 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "never": {
+    "text": "一块儿站起来，一块儿说的，一个字不差。全班笑了一早自习。",
+    "memory": "一个字不差",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -85644,7 +87898,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": []
     }
    },
@@ -85687,7 +87943,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "没问的那一页",
     "bond": {
      "sync": 3,
-     "close": 2
+     "close": 10
     },
     "flags": []
    },
@@ -85884,9 +88140,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "t_netcafe_door",
   "kind": "mirror",
@@ -86879,7 +89133,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mind": 1
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -2
+     },
      "flags": []
     }
    }
@@ -86908,7 +89164,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "又撞上了",
     "bond": {
      "sync": 2,
-     "close": 2
+     "close": 6
     },
     "flags": []
    }
@@ -87132,7 +89388,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "energy": 5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -87161,7 +89419,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "隔着门",
     "bond": {
      "sync": 2,
-     "close": 1
+     "close": 7
     },
     "flags": []
    }
@@ -87732,7 +89990,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": []
     }
    }
@@ -87761,7 +90021,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "两个背影",
     "bond": {
      "sync": 2,
-     "close": 1
+     "close": 9
     },
     "flags": []
    }
@@ -92028,7 +94288,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": -8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": [
       "rx_wt_yard_left"
      ]
@@ -95965,7 +98227,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": -10
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -5
+     },
      "flags": []
     },
     "after": "信封换了三个抽屉。哪个都嫌浅。"
@@ -99741,6 +102005,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "raze",
+    "text": "说「旧的早该拆了」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -99759,6 +102040,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 3
+    },
+    "flags": []
+   },
+   "raze": {
+    "text": "都说早该拆了。说完，在从前车铺那块空地上站了二十分钟。",
+    "memory": "车铺那块空地",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -100235,7 +102525,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": -5
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": []
     }
    }
@@ -100266,7 +102558,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "半罐酸梅粉",
     "bond": {
      "sync": 2,
-     "close": 1
+     "close": 7
     },
     "flags": []
    }
@@ -100331,7 +102623,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": -10
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": []
     }
    },
@@ -100367,7 +102661,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "关得很响的门",
     "bond": {
      "sync": 2,
-     "close": -3
+     "close": 5
     },
     "flags": [
      "p_estranged"
@@ -102251,6 +104545,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "sneak",
+    "text": "不吭声，第十回抢着投",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -102278,6 +104589,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 5,
      "close": 4
+    },
+    "flags": []
+   },
+   "sneak": {
+    "text": "两个币一块儿塞进去，卡住了。老板拿改锥撬了一刻钟。",
+    "memory": "卡住的币",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -102362,6 +104682,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "duck",
+    "text": "低下头，装没看见",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -102388,6 +104725,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "掀门帘的天",
     "bond": {
      "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "duck": {
+    "text": "都把头低下去了，低到天亮。结账的时候，一前一后排着。",
+    "memory": "低到天亮",
+    "bond": {
+     "sync": 2,
      "close": 5
     },
     "flags": []
@@ -105257,6 +107603,24 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "bolt",
+    "text": "哨子一响，自己先跑",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2,
+      "energy": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -105284,6 +107648,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 4
+    },
+    "flags": []
+   },
+   "bolt": {
+    "text": "都抱起来先跑了。跑过两条街，在一条死胡同里撞上了。",
+    "memory": "死胡同",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -105707,6 +108080,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "apart",
+    "text": "说「各玩各的吧」",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 5
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -105733,6 +108123,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "底下招手的",
     "bond": {
      "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "apart": {
+    "text": "都这么说。一回头，两个孩子已经坐上了同一匹木马。",
+    "memory": "同一匹木马",
+    "bond": {
+     "sync": 2,
      "close": 5
     },
     "flags": []
@@ -106659,6 +109058,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "snatch",
+    "text": "使劲一拽，归自己",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -106686,6 +109102,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 4
+    },
+    "flags": []
+   },
+   "snatch": {
+    "text": "都使劲一拽。糖飞出去了，让第三个孩子捡走了。",
+    "memory": "飞出去的糖",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -107025,6 +109450,24 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "hog",
+    "text": "先戴上，不摘了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -107052,6 +109495,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 4
+    },
+    "flags": []
+   },
+   "hog": {
+    "text": "一人拽着一头，扯成了两半。一人半副，都漏水。",
+    "memory": "半副手套",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -107539,6 +109991,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "regret",
+    "text": "说「早知道不来了」",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -107566,6 +110035,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 5,
      "close": 4
+    },
+    "flags": []
+   },
+   "regret": {
+    "text": "一块儿说的。两家大人的筷子，都停在了半空。",
+    "memory": "停住的筷子",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -107648,6 +110126,24 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "weigh",
+    "text": "低头过秤，没相认",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2,
+      "energy": 3
+     },
+     "other": {},
+     "bond": {
+      "close": -4
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -107675,6 +110171,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 4,
      "close": 5
+    },
+    "flags": []
+   },
+   "weigh": {
+    "text": "都低着头。一捆芹菜递过来，递过去，递了三回。",
+    "memory": "递了三回的芹菜",
+    "bond": {
+     "sync": 2,
+     "close": 6
     },
     "flags": []
    }
@@ -109606,6 +112111,23 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     }
+   },
+   {
+    "id": "good",
+    "text": "骑上好的那辆，走了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "energy": 6
+     },
+     "other": {},
+     "bond": {
+      "close": -3
+     },
+     "flags": []
+    }
    }
   ],
   "resonance": {
@@ -109633,6 +112155,15 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "bond": {
      "sync": 3,
      "close": 2
+    },
+    "flags": []
+   },
+   "good": {
+    "text": "两只手都按在好的那辆的车把上。最后把两辆都推回去了。",
+    "memory": "按着车把的手",
+    "bond": {
+     "sync": 2,
+     "close": 5
     },
     "flags": []
    }
@@ -111609,7 +114140,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_pk_kite",
   "kind": "solo",
@@ -112566,9 +115099,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_rt_window",
   "kind": "solo",
@@ -117563,7 +120094,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d4345f644750",
+ "version": "0a2490727f5e",
  "drama": {
   "recall": {
    "letter": {
@@ -118019,6 +120550,30 @@ var CONTENT: Content = {
      "paper": "「三岁那只纸青蛙，蹦一下就塌了。」",
      "swap": "「三岁换走的那只青蛙，你到今天没还。」",
      "s1_meet_gap.swap": "「三岁你上了我家的车，还不肯下来。」"
+    }
+   },
+   "half": {
+    "from": [
+     "fr_last"
+    ],
+    "as": {
+     "go": "「那年站台上那半句，是说你鞋带开了。」"
+    }
+   },
+   "unasked_call": {
+    "from": [
+     "fr_eight"
+    ],
+    "as": {
+     "ring": "那年八点的电话，你没顾上。本来要说什么，你没问过。"
+    }
+   },
+   "unasked_day": {
+    "from": [
+     "fr_two"
+    ],
+    "as": {
+     "after": "那年在楼底下，你说的是「改天」。"
     }
    },
    "blunt": {
@@ -118963,6 +121518,13 @@ var CONTENT: Content = {
    },
    "s7_bench": {
     "after": [
+     {
+      "say": "{ta}说：{me.half}"
+     },
+     {
+      "say": "你说：{ta.half}",
+      "twin": "你说：「你的也开了。」"
+     },
      {
       "if": "{ta.line}",
       "say": "你往当中挪了挪。「过线了。」{ta}说。"
@@ -120313,6 +122875,16 @@ var CONTENT: Content = {
       "say": "昨天夜里，你敲了三下。那边没应。"
      },
      {
+      "any": [
+       {
+        "say": "{me.unasked_call}"
+       },
+       {
+        "say": "{me.unasked_day}"
+       }
+      ]
+     },
+     {
       "say": "{ta.eve}"
      },
      {
@@ -120432,6 +123004,16 @@ var CONTENT: Content = {
       "say": "昨天夜里，你敲了三下。那边没应。"
      },
      {
+      "any": [
+       {
+        "say": "{me.unasked_call}"
+       },
+       {
+        "say": "{me.unasked_day}"
+       }
+      ]
+     },
+     {
       "say": "{ta.eve}"
      }
     ],
@@ -120520,6 +123102,16 @@ var CONTENT: Content = {
        "rx_kn_last"
       ],
       "say": "昨天夜里，你敲了三下。那边没应。"
+     },
+     {
+      "any": [
+       {
+        "say": "{me.unasked_call}"
+       },
+       {
+        "say": "{me.unasked_day}"
+       }
+      ]
      },
      {
       "say": "{ta.eve}"
@@ -121788,6 +124380,1146 @@ var CONTENT: Content = {
      }
     ]
    },
+   "mt_forty": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "enough": "「凑够了。」你说。那半截话又咽回去了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "enough": "「凑够了。」{ta}说。说完看了一眼河。"
+      }
+     }
+    ]
+   },
+   "g_piano_window": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "no": "「不认识。」你说。窗户关上了，琴又响起来。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "no": "「不认识。」{ta}说。窗户关上了，琴又响起来。"
+      }
+     }
+    ]
+   },
+   "c_last_jianbing": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "bite": "你咬了一大口。{ta}咽了口唾沫。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "bite": "{ta}咬了一大口。酱滴在了你的鞋上。"
+      }
+     }
+    ]
+   },
+   "gp_lunchbox": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "lid": "你把盒盖竖起来了，嚼得很快。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "lid": "{ta}把盒盖竖起来了。后头有嚼东西的声音。"
+      }
+     }
+    ]
+   },
+   "gp_crayon": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "arm": "你拿胳膊挡着画，画完才抬头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "arm": "{ta}拿胳膊挡住了。你的灯笼涂了一半。"
+      }
+     }
+    ]
+   },
+   "mt_cinder": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "rake": "大块的都进了你的篮子。跑起来直响。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "rake": "大块的都让{ta}耙走了。你篮子里剩碎的。"
+      }
+     }
+    ]
+   },
+   "pl_ht_candy": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "snatch": "糖攥在你手心里，糖纸都皱了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "snatch": "糖让{ta}拽走了。你手里剩半张糖纸。"
+      }
+     }
+    ]
+   },
+   "mt_visit_tongzi": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "away": "「咱别在这儿待着。」你说。炉子边上的人抬了抬头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "away": "「咱别在这儿待着。」{ta}说。你刚要说哪家的菜最香。"
+      }
+     }
+    ]
+   },
+   "mt_river_ditch": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "junk": "「破烂。」你说。说完又看了一眼。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "junk": "「破烂。」{ta}说。你手里那个停住了。"
+      }
+     }
+    ]
+   },
+   "mt_rain_eaves": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "dash": "你冲出去了。跑到街口才想起来没打招呼。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "dash": "雨小了一点，{ta}先跑了。檐底下剩你一个。"
+      }
+     }
+    ]
+   },
+   "c_paper_cards": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "deny": "「不算。」你一把捂住，没让{ta}看。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "deny": "「不算。」{ta}一把捂住了。你看见翻过来了。"
+      }
+     }
+    ]
+   },
+   "mt_red_list": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "read": "你把{ta}的名次念了出来，念得挺响。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "read": "{ta}把你的名次念了出来。前头的人都回了头。"
+      }
+     }
+    ]
+   },
+   "mt_lamp_seat": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你先走了。到楼下回头看，还亮着一盏灯。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}收拾书包走了。教室里剩你这盏灯。"
+      }
+     }
+    ]
+   },
+   "mt_ticket_row": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "alone": "楼上看得真清楚。演到一半，你往下找了找。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "alone": "{ta}上楼去了。这场电影你是仰着脖子看完的。"
+      }
+     }
+    ]
+   },
+   "mt_two_bikes": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "yank": "你使劲一拽，骑走了。后头哐当一声。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "yank": "{ta}一拽，骑走了。你的车倒在地上。"
+      }
+     }
+    ]
+   },
+   "pl_gm_claw": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "sneak": "爪子一合，娃娃归了你。你没说为什么。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "sneak": "第十回，{ta}抢着投了。娃娃出来了。"
+      }
+     }
+    ]
+   },
+   "pl_ht_gloves": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "hog": "手套一直在你手上。水凉不凉，你没问。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "hog": "{ta}没摘手套。你的手泡了一下午。"
+      }
+     }
+    ]
+   },
+   "pl_md_tire": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "good": "你骑上好的那辆走了，链子响了一路。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "good": "{ta}骑上好的那辆走了。你打了三百下气。"
+      }
+     }
+    ]
+   },
+   "j_bachuang": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "stranger": "「不认识。」你说。出了胡同，你才跑起来。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "stranger": "「不认识。」{ta}说完就走了。几个人都看着你。"
+      }
+     }
+    ]
+   },
+   "t_blackboard": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "never": "「谁跟{ta}啊。」你说。这回没人笑了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "never": "「谁跟谁啊。」{ta}站起来说。你手里的书翻了一页。"
+      }
+     }
+    ]
+   },
+   "mt_screen_back": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "front": "你挤到了前头。幕布上的字是正的。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "front": "{ta}挤到前头去了。你这边，字是反的。"
+      }
+     }
+    ]
+   },
+   "mt_bill": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "again": "「又得我付啊。」你说。说完笑了笑。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "again": "「又得我付啊。」{ta}笑着说。你把筷子搁下了。"
+      }
+     }
+    ]
+   },
+   "mt_same_building": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "lift": "门关上的时候，你看着那排楼层号。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "lift": "电梯门关上了。{ta}在里头，看着楼层号。"
+      }
+     }
+    ]
+   },
+   "mt_moving": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "little": "「就这么点东西啊。」你说。那头没接话。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "little": "「就这么点东西啊。」{ta}说。你又勒了勒绳子。"
+      }
+     }
+    ]
+   },
+   "pl_fr_two_stalls": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "bolt": "你抱起来就跑。跑过两条街才回头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "bolt": "哨子一响，{ta}没影了。你的布还没卷上。"
+      }
+     }
+    ]
+   },
+   "pl_gm_night": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "duck": "你把头低下去了。屏幕上的字，看了三遍。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "duck": "那个头顶低下去了。你手里的面搁凉了。"
+      }
+     }
+    ]
+   },
+   "pl_ht_match": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "regret": "「早知道不来了。」你说。桌上静了一会儿。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "regret": "「早知道不来了。」{ta}说。你夹的鱼搁回了盘里。"
+      }
+     }
+    ]
+   },
+   "mt_wonton": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "still": "「还吃这个呢。」你说。汤挺烫。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "still": "「还吃这个呢。」{ta}说。你低头喝汤。"
+      }
+     }
+    ]
+   },
+   "y_tower": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "raze": "「早该拆了。」你说。风把后半句刮跑了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "raze": "「早该拆了。」{ta}说。你正指着从前的车铺。"
+      }
+     }
+    ]
+   },
+   "mt_turned": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "today": "「你也有今天。」你说。说完看着鏊子。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "today": "「你也有今天。」{ta}说。你手里的零钱数乱了。"
+      }
+     }
+    ]
+   },
+   "mt_repay": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "thrice": "你当面数了三遍。一张不少。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "thrice": "{ta}当面数了三遍。你看着墙上的钟。"
+      }
+     }
+    ]
+   },
+   "mt_coat": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "yank": "棉袄穿在你身上，挺暖和。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "yank": "袖子从你手里抽走了。{ta}已经在掏钱。"
+      }
+     }
+    ]
+   },
+   "mw_chores": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "earn": "「我挣钱，不分。」你说。碗还在池子里。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "earn": "「我挣钱，不分。」{ta}说。你把那张纸揭了下来。"
+      }
+     }
+    ]
+   },
+   "kd_queue": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "avoid": "「少跟那家玩。」你说得不响。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "avoid": "「少跟那家玩。」{ta}说得不响。你听见了。"
+      }
+     }
+    ]
+   },
+   "m_partners_shop": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "blame": "「当初就不该盘。」你说。账本合上了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "blame": "「当初就不该盘。」{ta}说。你正擦着那块招牌。"
+      }
+     }
+    ]
+   },
+   "pl_ht_greens": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "weigh": "你低着头写秤单。一个数写了两遍。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "weigh": "{ta}低着头写秤单。字还是从前那个写法。"
+      }
+     }
+    ]
+   },
+   "pl_ff_kids": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "apart": "「各玩各的吧。」你说。拉着孩子走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "apart": "「各玩各的吧。」{ta}说。你家孩子回头看了三回。"
+      }
+     }
+    ]
+   },
+   "mt_two_new_years": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "own": "你回了那边。桌上多摆了一副碗筷，又收走了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "own": "{ta}回了那边。馅剁多了，冻了一盆。"
+      }
+     }
+    ]
+   },
+   "kr_birthday": {
+    "other": {
+     "list": "楼道里有奶油味儿。唱生日歌的，隔着门听得见。"
+    }
+   },
+   "t_diary": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "peek": "头一行就有你的名字。你又往下看了一行。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "peek": "锁扣上了。折起来的那个角，换了一页。"
+      }
+     }
+    ]
+   },
+   "t_gate_dropout": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "pretend": "你低头拨了拨车铃。再抬头，栅栏那边没人了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "pretend": "{ta}低着头拨车铃。那个铃是好的。"
+      }
+     }
+    ]
+   },
+   "t_near_morning": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "alone": "你先走了。煎饼在手里还烫。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "alone": "老板娘说：「那套拿走了，刚走。」"
+      }
+     }
+    ]
+   },
+   "t_far_weekend": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "nod": "你点了个头，进了屋。门关得很轻。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "nod": "{ta}点了个头，进屋了。你的话刚到嘴边。"
+      }
+     }
+    ]
+   },
+   "mn_rich_tutor": {
+    "other": {
+     "alone": "礼拜三、礼拜六，隔着门听得见有人讲题，听不清。"
+    }
+   },
+   "f_su_same_cloth": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "no": "「一样的，才不穿。」你把褂子搭在椅背上。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "no": "「一样的，才不穿。」{ta}说。你刚系好扣子。"
+      }
+     }
+    ]
+   },
+   "l_same_doors": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "deny": "「别瞎说。」你把门关上了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "deny": "「别瞎说。」{ta}把门关上了。老爷子又低头看棋。"
+      }
+     }
+    ]
+   },
+   "mt_unload": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "act": "你签了字，没抬头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "act": "{ta}签了字，没抬头。写字还是歪着脑袋。"
+      }
+     }
+    ]
+   },
+   "y_big_fight": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "leave": "你转身就走。风筝那句，还没说完。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "leave": "{ta}转身就走。酒瓶子倒了，滚到你脚边。"
+      }
+     }
+    ]
+   },
+   "y_partners": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "pass": "「算了，各过各的。」你说。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "pass": "「算了，各过各的。」{ta}说。你把存折揣了回去。"
+      }
+     }
+    ]
+   },
+   "mt_train_cars": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "own": "你躺下，睡了一路。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "own": "餐车里，你坐了一会儿，又回去了。"
+      }
+     }
+    ]
+   },
+   "wt_yard_pay": {
+    "other": {
+     "leave": "缴费窗口外头，有个背影从后门出去了，挺像一个人。"
+    }
+   },
+   "wt_vl_env": {
+    "other": {
+     "keep": "信封送出去一个礼拜，没有回话。"
+    }
+   },
+   "m_reunion_estranged": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "in": "你进了门，没开灯，站了一会儿。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "in": "对门的门响了一声。钥匙不响了。"
+      }
+     }
+    ]
+   },
+   "m_new_building": {
+    "other": {
+     "close": "十四楼的灯亮了，又灭了。电梯没往下来。"
+    }
+   },
+   "mt8_ta_ask": {
+    "other": {
+     "none": "生日摆了一桌菜，没有糖饼。"
+    }
+   },
+   "mt_sea": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "no": "「海有什么好看的。」你说。挂历又翻过去一张。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "no": "「海有什么好看的。」{ta}说。你把挂历翻了回去。"
+      }
+     }
+    ]
+   },
+   "lt_sea": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "no": "「海有什么好看的。」你说。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "no": "「海有什么好看的。」{ta}说。你接着笑了两声。"
+      }
+     }
+    ]
+   },
+   "mw_quarrel": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "bill": "你把单子拍在桌上，筷子跳了一下。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "bill": "{ta}把单子拍在桌上。日期那行，拿红笔圈了。"
+      }
+     }
+    ]
+   },
+   "kd_fight": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "home": "你把孩子拽回了家。楼道那头，门也响了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "home": "{ta}拽着孩子走了，没往这边看。"
+      }
+     }
+    ]
+   },
+   "kd_exam_gate": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "own": "你站在树底下。水瓶上的字看了一上午。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "own": "{ta}站到那边树底下去了。两瓶水都晒热了。"
+      }
+     }
+    ]
+   },
+   "fr_wind": {
+    "before": [
+     {
+      "flags": [
+       "p_code"
+      ],
+      "say": "说好的，到了就响三下，是平安。"
+     },
+     {
+      "flags": [
+       "p_code"
+      ],
+      "say": "今晚没挂，响到了第四下。"
+     },
+     {
+      "notFlags": [
+       "p_code"
+      ],
+      "say": "礼拜天晚上，说好了的。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "wrong": "「打错了。」你说。手没离开电话。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "wrong": "「打错了。」是{ta}的声音。挂了。"
+      }
+     }
+    ]
+   },
+   "fr_eight": {
+    "before": [
+     {
+      "say": "桌上的表，走一格响一声。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "ring": "电话响了七下。你手上没停。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "ring": "响了七下，没人接。你又拨了一回。"
+      }
+     }
+    ]
+   },
+   "fr_topic": {
+    "before": [
+     {
+      "say": "从前一说就是半宿。如今说到老人，就到头了。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "none": "你挂了。屋里挺静。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "none": "「其实我……」那头已经挂了。"
+      }
+     }
+    ]
+   },
+   "fr_number": {
+    "before": [
+     {
+      "say": "那一页，铅笔写的，有两个数字还写反了。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "later": "你把本子合上了。往后电话少了一半。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "later": "「你打错了。」你又拨了一遍，还是那个人。"
+      }
+     }
+    ]
+   },
+   "fr_bag": {
+    "before": [
+     {
+      "say": "屋里就一盏灯。表搁在枕头边上，拨到了五点。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "zip": "「够了，沉。」你说。拉链拉到了头。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "zip": "「够了，沉。」{ta}说。你手里还拎着一包点心。"
+      }
+     }
+    ]
+   },
+   "fr_see": {
+    "before": [
+     {
+      "say": "对岸的灯，一盏一盏数得过来。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "maybe": "「看情况吧。」你说。往前走了两步。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "maybe": "「看情况吧。」{ta}说。你掏出来的笔又揣回去了。"
+      }
+     }
+    ]
+   },
+   "fr_photo": {
+    "before": [
+     {
+      "say": "相片后头写着年份。字让水洇过，认得出一半。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "keep": "「归我。」你说。揣进了里怀的兜。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "keep": "「归我。」{ta}说。你的手还搁在那一页上。"
+      }
+     }
+    ]
+   },
+   "fr_accent": {
+    "before": [
+     {
+      "say": "茶续了三回，还是热的。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "guest": "「都成外地人了。」你说。说完自己先笑了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "guest": "「都成外地人了。」{ta}笑着说。你端起了茶碗。"
+      }
+     }
+    ]
+   },
+   "fr_home": {
+    "before": [
+     {
+      "say": "屋里的东西，有几样换了地方。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "sleep": "你躺下就睡着了。灯是谁关的，不知道。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "sleep": "{ta}躺下就睡着了。你把灯关了，坐了一会儿。"
+      }
+     }
+    ]
+   },
+   "fr_two": {
+    "before": [
+     {
+      "say": "上回也是在这儿，也是拎着东西。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "after": "「改天。」你说。{ta}把手里的东西换了个手。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "after": "「改天。」{ta}说。你刚把东西搁在地上。"
+      }
+     }
+    ]
+   },
+   "fr_last": {
+    "before": [
+     {
+      "say": "站台上的灯，隔一盏亮一盏。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "「下回再说。」你没回头。走得快，省得堵车。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "「下回再说。」{ta}转了身。你那半句还没说完。"
+      }
+     }
+    ]
+   },
    "rf_last": {
     "before": [
      {
@@ -122531,6 +126263,17 @@ var CONTENT: Content = {
      "p_married"
     ],
     "both": "有人捎话，说{ta}问你好。你说：「挺好。」"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "拨了号，响了一声，又挂了。不是什么要紧事。"
    },
    {
     "when": "same",

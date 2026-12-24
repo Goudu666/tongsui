@@ -544,6 +544,7 @@
       text: 扭头回楼里喊人
       tags: [responsible]
       effects: { self: { mind: 1 } }
+    - { id: stranger, text: 说「不认识」，走开, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -5 } } }
   resonance:
     front:
       text: 都想把对方挡在身后，结果肩膀撞肩膀，谁也没挡住谁。领头的乐了：「你俩先打一架吧。」
@@ -557,6 +558,7 @@
       text: 喊下来的是修车爷爷，拎着扳手，叼着半根果子。对面散了：都在他那儿赊过车胎。
       memory: 赊过的车胎
       bond: { sync: 3, close: 2 }
+    stranger: { text: 「不认识。」「不认识。」领头的乐了：「俩人穿着一样的校服。」, memory: 一样的校服, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 人散了，胡同口留着一道车辙。两个人隔着那道车辙，先把对方从头到脚看了一遍。
     bond: { close: -2 }

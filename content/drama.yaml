@@ -258,6 +258,18 @@ recall:
       paper: 「三岁那只纸青蛙，蹦一下就塌了。」
       swap: 「三岁换走的那只青蛙，你到今天没还。」
       s1_meet_gap.swap: 「三岁你上了我家的车，还不肯下来。」
+  # ---------- 在外地那些年撇下的（events/far.yaml），老了收 ----------
+  # 末班车跟前没听完的半句：到了长椅上才说。先走的那个是「你」，说话的是另一个人
+  half:
+    from: [ fr_last ]
+    as: { go: 「那年站台上那半句，是说你鞋带开了。」 }
+  # 没机会问了的：TA 走后头一个早上才想起来，一辈子只想起一样
+  unasked_call:
+    from: [ fr_eight ]
+    as: { ring: 那年八点的电话，你没顾上。本来要说什么，你没问过。 }
+  unasked_day:
+    from: [ fr_two ]
+    as: { after: 那年在楼底下，你说的是「改天」。 }
   # 最难听的那句实话：自己三岁那天做了什么，这会儿怎么说
   blunt:
     from: *first
@@ -482,6 +494,8 @@ scenes:
   # ---------- 长椅（七十岁） ----------
   s7_bench: &bench
     after:
+      - "{ta}说：{me.half}"
+      - { say: "你说：{ta.half}", twin: 你说：「你的也开了。」 }
       # 小学那张课桌当中的线
       - { if: "{ta.line}", say: "你往当中挪了挪。「过线了。」{ta}说。" }
       - { if: "{ta.line}", say: 你又挪过去一点。 }
@@ -755,6 +769,7 @@ scenes:
       - &kn_both { meHas: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你回了三下。" }
       - &kn_ta { meNot: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你想着，明天再回。" }
       - &kn_me { meHas: [ rx_kn_last ], taNot: [ rx_kn_last ], say: 昨天夜里，你敲了三下。那边没应。 }
+      - &left_unasked { any: [ "{me.unasked_call}", "{me.unasked_day}" ] }
       - "{ta.eve}"
       - "{ta.plate}"
     after:
@@ -785,6 +800,7 @@ scenes:
       - *kn_both
       - *kn_ta
       - *kn_me
+      - *left_unasked
       - "{ta.eve}"
     after: &parcel
       - me:
@@ -811,6 +827,7 @@ scenes:
       - *kn_both
       - *kn_ta
       - *kn_me
+      - *left_unasked
       - "{ta.eve}"
     after: *parcel
     watch:
@@ -1149,6 +1166,305 @@ scenes:
       - ta: { knock: 对面，三下。, candy: 对面门缝底下，推出来一块糖。, open: 对面的门开了。, back: 对面那条光灭了。 }
       - ta: { knock: *unsay_ta, candy: *unsay_ta, open: *unsay_ta }
       - me: { knock: *unsay_me, candy: *unsay_me, open: *unsay_me }
+  # 第九批：从头读了一遍两个人的小事，字面上本来就把人撇下的，两块屏幕上都看得见
+  mt_forty:
+    after:
+      - { same: false, me: { enough: 「凑够了。」你说。那半截话又咽回去了。 } }
+      - { same: false, ta: { enough: "「凑够了。」{ta}说。说完看了一眼河。" } }
+  g_piano_window:
+    after:
+      - { same: false, me: { no: 「不认识。」你说。窗户关上了，琴又响起来。 } }
+      - { same: false, ta: { no: "「不认识。」{ta}说。窗户关上了，琴又响起来。" } }
+  c_last_jianbing:
+    after:
+      - { same: false, me: { bite: "你咬了一大口。{ta}咽了口唾沫。" } }
+      - { same: false, ta: { bite: "{ta}咬了一大口。酱滴在了你的鞋上。" } }
+  gp_lunchbox:
+    after:
+      - { same: false, me: { lid: 你把盒盖竖起来了，嚼得很快。 } }
+      - { same: false, ta: { lid: "{ta}把盒盖竖起来了。后头有嚼东西的声音。" } }
+  gp_crayon:
+    after:
+      - { same: false, me: { arm: 你拿胳膊挡着画，画完才抬头。 } }
+      - { same: false, ta: { arm: "{ta}拿胳膊挡住了。你的灯笼涂了一半。" } }
+  mt_cinder:
+    after:
+      - { same: false, me: { rake: 大块的都进了你的篮子。跑起来直响。 } }
+      - { same: false, ta: { rake: "大块的都让{ta}耙走了。你篮子里剩碎的。" } }
+  pl_ht_candy:
+    after:
+      - { same: false, me: { snatch: 糖攥在你手心里，糖纸都皱了。 } }
+      - { same: false, ta: { snatch: "糖让{ta}拽走了。你手里剩半张糖纸。" } }
+  mt_visit_tongzi:
+    after:
+      - { same: false, me: { away: 「咱别在这儿待着。」你说。炉子边上的人抬了抬头。 } }
+      - { same: false, ta: { away: "「咱别在这儿待着。」{ta}说。你刚要说哪家的菜最香。" } }
+  mt_river_ditch:
+    after:
+      - { same: false, me: { junk: 「破烂。」你说。说完又看了一眼。 } }
+      - { same: false, ta: { junk: "「破烂。」{ta}说。你手里那个停住了。" } }
+  mt_rain_eaves:
+    after:
+      - { same: false, me: { dash: 你冲出去了。跑到街口才想起来没打招呼。 } }
+      - { same: false, ta: { dash: "雨小了一点，{ta}先跑了。檐底下剩你一个。" } }
+  c_paper_cards:
+    after:
+      - { same: false, me: { deny: "「不算。」你一把捂住，没让{ta}看。" } }
+      - { same: false, ta: { deny: "「不算。」{ta}一把捂住了。你看见翻过来了。" } }
+  mt_red_list:
+    after:
+      - { same: false, me: { read: "你把{ta}的名次念了出来，念得挺响。" } }
+      - { same: false, ta: { read: "{ta}把你的名次念了出来。前头的人都回了头。" } }
+  mt_lamp_seat:
+    after:
+      - { same: false, me: { leave: 你先走了。到楼下回头看，还亮着一盏灯。 } }
+      - { same: false, ta: { leave: "{ta}收拾书包走了。教室里剩你这盏灯。" } }
+  mt_ticket_row:
+    after:
+      - { same: false, me: { alone: 楼上看得真清楚。演到一半，你往下找了找。 } }
+      - { same: false, ta: { alone: "{ta}上楼去了。这场电影你是仰着脖子看完的。" } }
+  mt_two_bikes:
+    after:
+      - { same: false, me: { yank: 你使劲一拽，骑走了。后头哐当一声。 } }
+      - { same: false, ta: { yank: "{ta}一拽，骑走了。你的车倒在地上。" } }
+  pl_gm_claw:
+    after:
+      - { same: false, me: { sneak: 爪子一合，娃娃归了你。你没说为什么。 } }
+      - { same: false, ta: { sneak: "第十回，{ta}抢着投了。娃娃出来了。" } }
+  pl_ht_gloves:
+    after:
+      - { same: false, me: { hog: 手套一直在你手上。水凉不凉，你没问。 } }
+      - { same: false, ta: { hog: "{ta}没摘手套。你的手泡了一下午。" } }
+  pl_md_tire:
+    after:
+      - { same: false, me: { good: 你骑上好的那辆走了，链子响了一路。 } }
+      - { same: false, ta: { good: "{ta}骑上好的那辆走了。你打了三百下气。" } }
+  j_bachuang:
+    after:
+      - { same: false, me: { stranger: 「不认识。」你说。出了胡同，你才跑起来。 } }
+      - { same: false, ta: { stranger: "「不认识。」{ta}说完就走了。几个人都看着你。" } }
+  t_blackboard:
+    after:
+      - { same: false, me: { never: "「谁跟{ta}啊。」你说。这回没人笑了。" } }
+      - { same: false, ta: { never: "「谁跟谁啊。」{ta}站起来说。你手里的书翻了一页。" } }
+  mt_screen_back:
+    after:
+      - { same: false, me: { front: 你挤到了前头。幕布上的字是正的。 } }
+      - { same: false, ta: { front: "{ta}挤到前头去了。你这边，字是反的。" } }
+  mt_bill:
+    after:
+      - { same: false, me: { again: 「又得我付啊。」你说。说完笑了笑。 } }
+      - { same: false, ta: { again: "「又得我付啊。」{ta}笑着说。你把筷子搁下了。" } }
+  mt_same_building:
+    after:
+      - { same: false, me: { lift: 门关上的时候，你看着那排楼层号。 } }
+      - { same: false, ta: { lift: "电梯门关上了。{ta}在里头，看着楼层号。" } }
+  mt_moving:
+    after:
+      - { same: false, me: { little: 「就这么点东西啊。」你说。那头没接话。 } }
+      - { same: false, ta: { little: "「就这么点东西啊。」{ta}说。你又勒了勒绳子。" } }
+  pl_fr_two_stalls:
+    after:
+      - { same: false, me: { bolt: 你抱起来就跑。跑过两条街才回头。 } }
+      - { same: false, ta: { bolt: "哨子一响，{ta}没影了。你的布还没卷上。" } }
+  pl_gm_night:
+    after:
+      - { same: false, me: { duck: 你把头低下去了。屏幕上的字，看了三遍。 } }
+      - { same: false, ta: { duck: 那个头顶低下去了。你手里的面搁凉了。 } }
+  pl_ht_match:
+    after:
+      - { same: false, me: { regret: 「早知道不来了。」你说。桌上静了一会儿。 } }
+      - { same: false, ta: { regret: "「早知道不来了。」{ta}说。你夹的鱼搁回了盘里。" } }
+  mt_wonton:
+    after:
+      - { same: false, me: { still: 「还吃这个呢。」你说。汤挺烫。 } }
+      - { same: false, ta: { still: "「还吃这个呢。」{ta}说。你低头喝汤。" } }
+  y_tower:
+    after:
+      - { same: false, me: { raze: 「早该拆了。」你说。风把后半句刮跑了。 } }
+      - { same: false, ta: { raze: "「早该拆了。」{ta}说。你正指着从前的车铺。" } }
+  mt_turned:
+    after:
+      - { same: false, me: { today: 「你也有今天。」你说。说完看着鏊子。 } }
+      - { same: false, ta: { today: "「你也有今天。」{ta}说。你手里的零钱数乱了。" } }
+  mt_repay:
+    after:
+      - { same: false, me: { thrice: 你当面数了三遍。一张不少。 } }
+      - { same: false, ta: { thrice: "{ta}当面数了三遍。你看着墙上的钟。" } }
+  mt_coat:
+    after:
+      - { same: false, me: { yank: 棉袄穿在你身上，挺暖和。 } }
+      - { same: false, ta: { yank: "袖子从你手里抽走了。{ta}已经在掏钱。" } }
+  mw_chores:
+    after:
+      - { same: false, me: { earn: 「我挣钱，不分。」你说。碗还在池子里。 } }
+      - { same: false, ta: { earn: "「我挣钱，不分。」{ta}说。你把那张纸揭了下来。" } }
+  kd_queue:
+    after:
+      - { same: false, me: { avoid: 「少跟那家玩。」你说得不响。 } }
+      - { same: false, ta: { avoid: "「少跟那家玩。」{ta}说得不响。你听见了。" } }
+  m_partners_shop:
+    after:
+      - { same: false, me: { blame: 「当初就不该盘。」你说。账本合上了。 } }
+      - { same: false, ta: { blame: "「当初就不该盘。」{ta}说。你正擦着那块招牌。" } }
+  pl_ht_greens:
+    after:
+      - { same: false, me: { weigh: 你低着头写秤单。一个数写了两遍。 } }
+      - { same: false, ta: { weigh: "{ta}低着头写秤单。字还是从前那个写法。" } }
+  pl_ff_kids:
+    after:
+      - { same: false, me: { apart: 「各玩各的吧。」你说。拉着孩子走了。 } }
+      - { same: false, ta: { apart: "「各玩各的吧。」{ta}说。你家孩子回头看了三回。" } }
+  mt_two_new_years:
+    after:
+      - { same: false, me: { own: 你回了那边。桌上多摆了一副碗筷，又收走了。 } }
+      - { same: false, ta: { own: "{ta}回了那边。馅剁多了，冻了一盆。" } }
+  kr_birthday:
+    other: { list: 楼道里有奶油味儿。唱生日歌的，隔着门听得见。 }
+  t_diary:
+    after:
+      - { same: false, me: { peek: 头一行就有你的名字。你又往下看了一行。 } }
+      - { same: false, ta: { peek: 锁扣上了。折起来的那个角，换了一页。 } }
+  t_gate_dropout:
+    after:
+      - { same: false, me: { pretend: 你低头拨了拨车铃。再抬头，栅栏那边没人了。 } }
+      - { same: false, ta: { pretend: "{ta}低着头拨车铃。那个铃是好的。" } }
+  t_near_morning:
+    after:
+      - { same: false, me: { alone: 你先走了。煎饼在手里还烫。 } }
+      - { same: false, ta: { alone: 老板娘说：「那套拿走了，刚走。」 } }
+  t_far_weekend:
+    after:
+      - { same: false, me: { nod: 你点了个头，进了屋。门关得很轻。 } }
+      - { same: false, ta: { nod: "{ta}点了个头，进屋了。你的话刚到嘴边。" } }
+  mn_rich_tutor:
+    other: { alone: 礼拜三、礼拜六，隔着门听得见有人讲题，听不清。 }
+  f_su_same_cloth:
+    after:
+      - { same: false, me: { no: 「一样的，才不穿。」你把褂子搭在椅背上。 } }
+      - { same: false, ta: { no: "「一样的，才不穿。」{ta}说。你刚系好扣子。" } }
+  l_same_doors:
+    after:
+      - { same: false, me: { deny: 「别瞎说。」你把门关上了。 } }
+      - { same: false, ta: { deny: "「别瞎说。」{ta}把门关上了。老爷子又低头看棋。" } }
+  mt_unload:
+    after:
+      - { same: false, me: { act: 你签了字，没抬头。 } }
+      - { same: false, ta: { act: "{ta}签了字，没抬头。写字还是歪着脑袋。" } }
+  y_big_fight:
+    after:
+      - { same: false, me: { leave: 你转身就走。风筝那句，还没说完。 } }
+      - { same: false, ta: { leave: "{ta}转身就走。酒瓶子倒了，滚到你脚边。" } }
+  y_partners:
+    after:
+      - { same: false, me: { pass: 「算了，各过各的。」你说。 } }
+      - { same: false, ta: { pass: "「算了，各过各的。」{ta}说。你把存折揣了回去。" } }
+  mt_train_cars:
+    after:
+      - { same: false, me: { own: 你躺下，睡了一路。 } }
+      - { same: false, ta: { own: 餐车里，你坐了一会儿，又回去了。 } }
+  wt_yard_pay:
+    other: { leave: 缴费窗口外头，有个背影从后门出去了，挺像一个人。 }
+  wt_vl_env:
+    other: { keep: 信封送出去一个礼拜，没有回话。 }
+  m_reunion_estranged:
+    after:
+      - { same: false, me: { in: 你进了门，没开灯，站了一会儿。 } }
+      - { same: false, ta: { in: 对门的门响了一声。钥匙不响了。 } }
+  m_new_building:
+    other: { close: 十四楼的灯亮了，又灭了。电梯没往下来。 }
+  mt8_ta_ask:
+    other: { none: 生日摆了一桌菜，没有糖饼。 }
+  mt_sea:
+    after:
+      - { same: false, me: { no: 「海有什么好看的。」你说。挂历又翻过去一张。 } }
+      - { same: false, ta: { no: "「海有什么好看的。」{ta}说。你把挂历翻了回去。" } }
+  lt_sea:
+    after:
+      - { same: false, me: { no: 「海有什么好看的。」你说。 } }
+      - { same: false, ta: { no: "「海有什么好看的。」{ta}说。你接着笑了两声。" } }
+  mw_quarrel:
+    after:
+      - { same: false, me: { bill: 你把单子拍在桌上，筷子跳了一下。 } }
+      - { same: false, ta: { bill: "{ta}把单子拍在桌上。日期那行，拿红笔圈了。" } }
+  kd_fight:
+    after:
+      - { same: false, me: { home: 你把孩子拽回了家。楼道那头，门也响了。 } }
+      - { same: false, ta: { home: "{ta}拽着孩子走了，没往这边看。" } }
+  kd_exam_gate:
+    after:
+      - { same: false, me: { own: 你站在树底下。水瓶上的字看了一上午。 } }
+      - { same: false, ta: { own: "{ta}站到那边树底下去了。两瓶水都晒热了。" } }
+
+  # ---------- 有一个在外地：电话，和明早又要走 ----------
+  fr_wind:
+    before:
+      - { flags: [ p_code ], say: 说好的，到了就响三下，是平安。 }
+      - { flags: [ p_code ], say: 今晚没挂，响到了第四下。 }
+      - { notFlags: [ p_code ], say: 礼拜天晚上，说好了的。 }
+    after:
+      - { same: false, me: { wrong: 「打错了。」你说。手没离开电话。 } }
+      - { same: false, ta: { wrong: "「打错了。」是{ta}的声音。挂了。" } }
+  fr_eight:
+    before:
+      - 桌上的表，走一格响一声。
+    after:
+      - { same: false, me: { ring: 电话响了七下。你手上没停。 } }
+      - { same: false, ta: { ring: 响了七下，没人接。你又拨了一回。 } }
+  fr_topic:
+    before:
+      - 从前一说就是半宿。如今说到老人，就到头了。
+    after:
+      - { same: false, me: { none: 你挂了。屋里挺静。 } }
+      - { same: false, ta: { none: 「其实我……」那头已经挂了。 } }
+  fr_number:
+    before:
+      - 那一页，铅笔写的，有两个数字还写反了。
+    after:
+      - { same: false, me: { later: 你把本子合上了。往后电话少了一半。 } }
+      - { same: false, ta: { later: 「你打错了。」你又拨了一遍，还是那个人。 } }
+  fr_bag:
+    before:
+      - 屋里就一盏灯。表搁在枕头边上，拨到了五点。
+    after:
+      - { same: false, me: { zip: 「够了，沉。」你说。拉链拉到了头。 } }
+      - { same: false, ta: { zip: "「够了，沉。」{ta}说。你手里还拎着一包点心。" } }
+  fr_see:
+    before:
+      - 对岸的灯，一盏一盏数得过来。
+    after:
+      - { same: false, me: { maybe: 「看情况吧。」你说。往前走了两步。 } }
+      - { same: false, ta: { maybe: "「看情况吧。」{ta}说。你掏出来的笔又揣回去了。" } }
+  fr_photo:
+    before:
+      - 相片后头写着年份。字让水洇过，认得出一半。
+    after:
+      - { same: false, me: { keep: 「归我。」你说。揣进了里怀的兜。 } }
+      - { same: false, ta: { keep: "「归我。」{ta}说。你的手还搁在那一页上。" } }
+  fr_accent:
+    before:
+      - 茶续了三回，还是热的。
+    after:
+      - { same: false, me: { guest: 「都成外地人了。」你说。说完自己先笑了。 } }
+      - { same: false, ta: { guest: "「都成外地人了。」{ta}笑着说。你端起了茶碗。" } }
+  fr_home:
+    before:
+      - 屋里的东西，有几样换了地方。
+    after:
+      - { same: false, me: { sleep: 你躺下就睡着了。灯是谁关的，不知道。 } }
+      - { same: false, ta: { sleep: "{ta}躺下就睡着了。你把灯关了，坐了一会儿。" } }
+  fr_two:
+    before:
+      - 上回也是在这儿，也是拎着东西。
+    after:
+      - { same: false, me: { after: "「改天。」你说。{ta}把手里的东西换了个手。" } }
+      - { same: false, ta: { after: "「改天。」{ta}说。你刚把东西搁在地上。" } }
+  fr_last:
+    before:
+      - 站台上的灯，隔一盏亮一盏。
+    after:
+      - { same: false, me: { go: 「下回再说。」你没回头。走得快，省得堵车。 } }
+      - { same: false, ta: { go: "「下回再说。」{ta}转了身。你那半句还没说完。" } }
   rf_last:
     before:
       - 小时候一人一块的那种。如今不好找了。
@@ -1304,6 +1620,7 @@ missed:
   - { when: same, stage: [ young, middle, old ], notFlags: [ p_married ], both: 都在家，都以为对方不在。 }
   - { when: same, stage: [ young, middle ], notFlags: [ p_married ], both: "看见{ta}屋里亮着灯，想着明天再去。" }
   - { when: same, stage: [ young, middle, old ], notFlags: [ p_married ], both: "有人捎话，说{ta}问你好。你说：「挺好。」" }
+  - { when: same, stage: [ young, middle ], notFlags: [ p_married ], both: 拨了号，响了一声，又挂了。不是什么要紧事。 }
   - { when: same, stage: [ middle ], notFlags: [ p_apart, p_married ], both: 一个拎着菜上楼，一个拎着垃圾下楼。「忙呢？」「忙。」 }
   - { when: same, stage: [ middle, old ], both: "想起件事要跟{ta}说。忙到晚上，忘了是什么事。" }
   - { when: same, flags: [ p_married ], both: 一张桌子吃的饭，说的都是水电费。 }

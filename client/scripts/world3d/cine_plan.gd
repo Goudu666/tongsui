@@ -47,6 +47,14 @@ const PLAYS := {
 		"after": [["me", "over", "me"], ["ta", "over", "ta"], ["*", "two"]], "tail": ["two_far", 1.0]},
 	"y_wedding": {"set": {"scene": ""}, "stand": {"me": "glad", "ta": "glad"}, "before": [["#0", "wide", "", {"head": 60}], ["*", "tight"]], "after": [["凑过来", "tight", "", {}, {"ta": "warm"}], ["我说的是", "face", "me", {}, {"me": "warm"}]], "tail": ["low", 1.5]},
 	"mt_wedding": "y_wedding",
+	# 酒桌上那一问：谁开了口，就看着听的那个人怎么接。酒洒了、纸摊开了，镜头不躲
+	"y_fight_quota": {"set": {"scene": "", "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two_far"], ["兜里", "close", "me", {}, {"me": "worry"}], ["今晚话少", "close", "ta", {}, {"ta": "so"}], ["风筝", "over", "ta"]],
+		"after": [["洒在桌上", "tight"], ["没喝", "tight"], ["me", "over", "ta", {}, {"ta": "so"}], ["ta", "over", "me", {}, {"me": "so"}], ["磨白了", "close", "me", {}, {"me": "hear"}]], "tail": ["two_far", 1.0]},
+	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边
+	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],
+		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
 	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},
 		"before": [["*", "willow"]],
 		"after": [["knock", ""], ["v:ta", "close", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},

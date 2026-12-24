@@ -52,6 +52,9 @@ var _taps := 0
 var _shot_n := 0
 var _again := false
 var _voted := false
+var _sealed_step := ""
+var _sealed_shot := ""
+var _sealed_at := 0.0
 var _lobby_at := -99.0
 
 
@@ -130,6 +133,7 @@ func _hook() -> void:
 	m.net.event_started.connect(func(d: Dictionary): _say("event", {"id": str(d.event.eventId), "roles": d.event.roles, "ek": str(d.event.kind)}))
 	m.net.failed.connect(func(t: String): _say("failed", {"text": t}))
 	m.net.connection_changed.connect(func(on: bool): _say("conn", {"on": on}))
+	m.net.sealed_state.connect(_on_sealed)
 	m.net.presence.connect(func(d: Dictionary): _say("presence", {"online": d.online}))
 
 
@@ -176,6 +180,8 @@ func _bare(e: Dictionary) -> Dictionary:
 			out[key] = e[key]
 	if e.get("tandem") is Dictionary:
 		out["tandem"] = e.tandem.get("out")
+	if e.get("sealed") is Dictionary:
+		out["sealed"] = e.sealed
 	if e.get("duo") is Dictionary:
 		out["duo"] = [e.duo.get("scene"), e.duo.get("out"), e.duo.get("keep")]
 	for key in ["wish", "promise", "habit", "skill", "home"]:
@@ -209,6 +215,8 @@ func _where_am_i(btns: Array) -> String:
 		return "wait_page_" + str(m._page_id) if btns.is_empty() else "page"
 	if m.world == null:
 		return "none"
+	if m.sealed.mode != "":
+		return "sealed"
 	if m.fx.is_busy():
 		return "card"
 	if m.after.on:
@@ -292,6 +300,8 @@ func _process(delta: float) -> void:
 	_hook()
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
+	if m.sealed.mode != "" and not _busy_fault:
+		_do_sealed()
 	if m.duo.is_open() and not _busy_fault:
 		_do_duo()
 	_tick += delta
@@ -306,7 +316,7 @@ func _process(delta: float) -> void:
 		btns = _buttons(m.modal_card)
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
-	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig]
+	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1)]
 	if m.after.on:
 		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
 	if m.waits.still() != _still:
@@ -321,11 +331,14 @@ func _process(delta: float) -> void:
 		_say("stuck", {"state": _state, "text": _modal_text() if m.modal.visible else "", "world": JSON.stringify(m.last_world.get("event")), "ready": m.last_world.get("ready")})
 		_finish(false, "卡死：%s 停了 %d 秒 %s" % [_state, int(STUCK), _modal_text() if m.modal.visible else ""])
 		return
-	if _busy_fault:
+	if _busy_fault or m.sealed.mode != "":
 		return
 	if m.fx.is_busy():
 		if m.fx.has_method("dismiss"):
 			m.fx.dismiss()
+		return
+	if m.drama.on:  # 重场戏：一句一句点过去
+		m.drama.tap()
 		return
 	if m.screen.visible:
 		_do_page(btns)
@@ -348,10 +361,13 @@ func _do_page(btns: Array) -> void:
 	if _now() - float(_pressed.at) < maxf(think, 0.5):
 		return
 	if page == "roll" and is_instance_valid(m.roll.birth) and not m.roll.birth.is_queued_for_deletion():
-		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，点一下过去
+		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，按住推门，推开了点一下过去
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = true
 		m.roll.birth._gui_input(tap)
+		if m.roll.birth.phase != "push":  # 推着门就按住不放，看着、摆着的时候一下一下点
+			tap.pressed = false
+			m.roll.birth._gui_input(tap)
 		return
 	match page:
 		"title":
@@ -436,6 +452,47 @@ func _do_card(btns: Array) -> void:
 	_press(b)
 
 
+## 封着的纸：只记到哪一步。还没拆的那张要是带了字，就是漏了
+func _on_sealed(d: Dictionary) -> void:
+	for c in d.list:
+		if str(c.st) != "read" and c.has("text"):
+			_say("leak", {"text": "封着的字漏出来了：%s" % str(c)})
+	_say("sealed", {"list": d.list, "pen": d.pen})
+
+
+## 写一行（自己编一句，看得出是谁哪天写的），封上；老了拆开，抹掉墨，看完收好
+func _do_sealed() -> void:
+	var ui: Node = m.sealed
+	var key := "%s_%s" % [ui.mode, ui.kind]
+	if _sealed_step != key:
+		_sealed_step = key
+		_sealed_at = _now()
+		_shot("sealed_" + key)
+		return
+	if ui._moving or _now() - _sealed_at < maxf(think, 0.5):
+		return
+	match str(ui.mode):
+		"write":
+			if not ui._sent:
+				ui._edit.text = "%s第%d天写的" % [bot, _turn]
+				ui._on_typed(ui._edit.text)
+				_press(ui._go)
+		"sealed":
+			_press(ui._go)
+		"read":
+			if not ui._touched:
+				ui._unfold()
+			elif ui._opened and ui._go != null:
+				if _now() - _sealed_at > think + 12.0 and _sealed_shot != key:
+					_sealed_shot = key
+					_shot("sealed_both_" + ui.kind)
+				if _now() - _sealed_at > think + 14.0:
+					_press(ui._go)
+			elif ui.kind == "note":
+				var at: Vector2 = ui._mine.position + Vector2(60.0 + fmod(_now() * 900.0, 900.0), 276.0)
+				ui._rub(at, at + Vector2(40, 0))
+
+
 func _do_tandem() -> void:
 	var st = m.tandem.stage
 	if st == null or st.result != "":
@@ -471,6 +528,9 @@ func _do_duo() -> void:
 		return
 	if m.duo.event_id == "u_torch":
 		_do_torch(st)
+		return
+	if m.duo.event_id.begins_with("s6_ward"):
+		_do_ward(st)
 		return
 	if m.duo.event_id == "u_rain":
 		_do_rain(st)
@@ -542,6 +602,18 @@ func _do_torch(st) -> void:
 	for i in 12:
 		if _torch_order(i) == want:
 			st._press(st.desk_at(i))
+
+
+## 「后半夜」：按着守着，TA 困了递水、睡着了盖上；睡过去了缓一会儿再按醒
+func _do_ward(st) -> void:
+	if st.phase != "night" or st.asleep[st.my_role] and st._t - float(st._sleep_t[st.my_role]) < 6.0:
+		return
+	var mid: Vector2 = st.size / 2.0
+	if not st._on:
+		st._down = true
+		st._press(mid)
+	elif st._can_give() and (st.asleep[st.other()] or st.tired[st.other()] > 0.6):
+		st._drag(st._from + Vector2(st._toward() * (st.SWIPE + 20.0), 0))
 
 
 ## 「共一把伞」：举伞的往对方那边偏，来车了挡一下；看路的躲水坑

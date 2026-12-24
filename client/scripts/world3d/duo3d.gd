@@ -334,7 +334,9 @@ func _collar(p: Dictionary, t: float, dir: int) -> void:
 				at += Vector3(0, 0, -0.030 * f.height) * pat * (absf(sin((t - 2.9) * 8.0)) if t < 3.7 else 0.0)
 			else:
 				at = at.lerp(f._on_chest(Vector3(sg * 0.10, -0.02, 0.16)), pat)
-			f._hand(p, sg, at, Vector3(-sg * 0.30, lerpf(0.75, 0.92, pat), 0.55), Vector3(-sg * 0.35, 0.0, 0.9).lerp(Vector3(0, 0, 1), pat), Vector3(sg, -1.0, 0.0), "tips" if pat < 0.5 else "palm", "pinch" if pat < 0.5 else "flat", on)
+			# 靠自己这边的那只手离肩膀只有一拃，胳膊折得紧：手指朝里、朝上，手腕才折得过去
+			var tight := 1.0 if sg * dir > 0.0 else 0.0
+			f._hand(p, sg, at, Vector3(-sg * lerpf(0.30, 0.45, tight * (1.0 - pat)), lerpf(0.75, 0.92, pat), lerpf(0.55, -0.35, tight * (1.0 - pat))), Vector3(-sg * 0.35, 0.0, 0.9).lerp(Vector3(0, 0, 1), pat), Vector3(sg, -1.0, 0.0), "tips" if pat < 0.5 else "palm", "pinch" if pat < 0.5 else "flat", on)
 		f._add(p, "spine", Vector3(0.05, 0, 0) * on)
 		f._add(p, "head", Vector3(-0.10 * pat, 0, 0.05 * dir * tug))
 		p.look = Vector2(0.10 * dir, lerpf(0.05, 0.35, pat))

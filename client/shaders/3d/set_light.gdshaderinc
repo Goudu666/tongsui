@@ -6,7 +6,7 @@
 // 空气：越远的楼和树越往天色里化，前后就拉开了。掺在底色里，夜里、傍晚照旧跟着那个时段的光走
 const vec3 HAZE = vec3(0.70, 0.76, 0.80);
 float haze_at(vec3 world) {
-	return 0.58 * smoothstep(9.0, 44.0, -world.z);
+	return 0.66 * smoothstep(7.0, 60.0, -world.z);
 }
 
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成

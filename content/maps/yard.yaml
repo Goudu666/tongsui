@@ -31,7 +31,7 @@ spots:
   - { id: yard_basin_mei, at: 2505, area: yard_mei, actions: [ wash ], owner: mei }
   - { id: yard_knock, at: 900, area: yard_court, actions: [ knock ] }
   # 公用的水龙头边上：排着队接水，聊两句；小桌子上写作业
-  - { id: yard_tap, at: 1120, area: yard_court, actions: [ chat, coal ] }
+  - { id: yard_tap, at: 1120, area: yard_court, actions: [ chat, coal, pr_feast ] }
   - { id: yard_step, at: 1450, area: yard_court, actions: [ study, read, chat, learn_brush ] }
   - { id: yard_rope, at: 1840, area: yard_lane, actions: [ play_alley, chat ] }
   - { id: yard_knock_mei, at: 2320, area: yard_lane, actions: [ knock ] }
@@ -42,6 +42,9 @@ npcs:
     at: 1190
     slots: [ morning, am, evening ]
     lines:
+      poor:
+        - 饭够不够？不够上我那屋端一碗。
+        - 你家盆我收了，要下雨。
       childhood:
         - 排着，排着，都有份儿。
         - 桶放这儿，回头我帮你看着。

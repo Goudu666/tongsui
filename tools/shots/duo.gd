@@ -129,6 +129,8 @@ func _run() -> void:
 					main.duo.stage._set_beam(e.me.beam, true)
 				elif e.me.has("tilt"):  # 「共一把伞」：伞往谁那边偏；看路的几下（躲、推、跑）等服务器回
 					main.duo.stage.tilt = float(e.me.tilt) / 100.0
+				elif e.me.has("on"):  # 「后半夜」：手指头按着没有
+					main.duo.stage._on = e.me.on
 				elif e.me.has("foot"):  # 「骑车过桥」：踩一脚、身子往哪边歪、喊、捏闸
 					main.duo.stage._stepped(int(e.me.foot))
 				elif e.me.has("lean"):

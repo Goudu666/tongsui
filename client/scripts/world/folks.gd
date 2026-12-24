@@ -22,15 +22,17 @@ const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
 const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade", "nook"]
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
-## 给主角让地方：只在主角停下来做事、站得跟街坊几乎叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）
-const GIVE_NEAR := 70.0   ## 叠得多近才算挡着
-const GIVE_WAIT := 0.6    ## 停下来做事多久之后才挪（刚到跟前不动）
-const GIVE_STEP := 78.0   ## 挪一步多远
+## 给主角让地方：主角停下来（做事，或者站住看看）、和街坊叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）
+const GIVE_NEAR := 92.0   ## 叠得多近才算挡着
+const GIVE_WAIT := 0.8    ## 停下来多久之后才挪（刚到跟前不动）
+const GIVE_ROOM := 112.0  ## 挪到离主角这么远：两个人的轮廓分得开，截图里不会头后面长出个人
+const GIVE_MAX := 190.0   ## 最多挪这么远：摊主还在自己摊子跟前
 const GIVE_SPEED := 70.0  ## 慢慢踱过去（像迈了一步），不是滑
 const BACK_WAIT := 1.2    ## 人走了等一下再踱回原处
 
 var world: Node = null        ## world_view（拿主角的位置）
 var stage := "childhood"
+var standing := ""  ## 我是富贵人家的（rich）、穷人家的（poor）还是都不是：街坊搭的话不一样（ui/lift_ui.gd 照服务器说的填）
 var minute := 480.0
 var night := 0.0
 var scene: Dictionary = {}
@@ -327,6 +329,7 @@ class Folk extends Node2D:
 	var _cool := 0.0
 	var _flip := false
 	var _give_side := 0.0  ## 往哪边让（-1 左 / 1 右 / 0 没让）：定下来就不变，不会人一过中线就从这边滑到那边
+	var _give_to := 0.0    ## 挪到哪儿（离自己的位置多远，带方向）
 	var _settle := 0.0     ## 主角在跟前停了多久
 	var _away := 99.0      ## 主角走开多久了
 	var _step := 0.0
@@ -389,10 +392,10 @@ class Folk extends Node2D:
 			for a in host.world.actors.values():
 				if not a.visible or absf(a.position.y - position.y) >= 60.0:
 					continue
-				var settled: bool = not a.walking and (str(a.action_label) != "" or a.asleep)
-				if settled and absf(a.position.x - position.x) < GIVE_NEAR:
+				if not a.walking and absf(a.position.x - position.x) < GIVE_NEAR:
+					if not occupied or absf(a.position.x - position.x) < absf(occ_x - position.x):
+						occ_x = a.position.x
 					occupied = true
-					occ_x = a.position.x
 				if absf(a.position.x - position.x) < 320.0:
 					# 搭话的尖儿离地 186。3D 小人的脸高一截，头顶还有招呼气泡。
 					var head: float = a._height() * (a.BODY_3D_K if host.body_3d else 1.0)
@@ -409,7 +412,10 @@ class Folk extends Node2D:
 		if occupied and _settle > GIVE_WAIT and _give_side == 0.0:
 			# 人在我左边（或正当中）就往右让，反之往左
 			_give_side = 1.0 if occ_x <= position.x else -1.0
-		var target := _give_side * GIVE_STEP if (occupied or _away < BACK_WAIT) else 0.0
+			if _room(-_give_side) + 20.0 < _room(_give_side):  # 那边还站着另一位：往近的、空的那头让
+				_give_side = -_give_side
+			_give_to = _give_side * _room(_give_side)
+		var target := _give_to if (occupied or _away < BACK_WAIT) else 0.0
 		var before := _sprite.position.x
 		_sprite.position.x = move_toward(before, target, GIVE_SPEED * delta)
 		var moving := absf(_sprite.position.x - before) > 0.01
@@ -432,9 +438,22 @@ class Folk extends Node2D:
 		queue_redraw()
 		_over.queue_redraw()
 
+	## 往这一边要挪多远，才离两位主角都够开
+	func _room(side: float) -> float:
+		var need := 0.0
+		for i in 2:   # 躲开一位又撞上另一位：再走一段
+			for a in host.world.actors.values():
+				if a.visible and not a.walking and absf(a.position.y - position.y) < 60.0 and absf(a.position.x - position.x - side * need) < GIVE_ROOM:
+					need = maxf(need, (a.position.x - position.x) * side + GIVE_ROOM)
+		return minf(need, GIVE_MAX)
+
 	func _pick_line() -> String:
 		var host_stage: String = host.stage if host != null else "childhood"
 		var pool: Variant = lines.get(host_stage, lines.get("default", []))
+		# 看人下菜碟：富贵人家的、穷人家的，两回里有一回说专给他们的那句（maps/*.yaml 的 lines.rich / poor）
+		var own: Variant = lines.get(host.standing, []) if host != null and host.standing != "" else []
+		if own is Array and not (own as Array).is_empty() and randf() < 0.5:
+			pool = own
 		if not pool is Array or (pool as Array).is_empty():
 			return ""
 		return str(pool[randi() % pool.size()])

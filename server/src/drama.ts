@@ -1,0 +1,174 @@
+// 重场戏：一件事弹卡之前先演几句、选完以后再演几句（content/drama.yaml，写法见 docs/DRAMA.md）。
+// 只管话，不管规矩：这里不改局面，关掉它一辈子的走法逐字节不变。
+// 话在服务器上拼好再发：句子要翻从前选过什么，客户端手里的长卷只有最近一截（room_view.ts 的 logTotal）。
+// 两个人各拼一份：「你」是看的那个人，{ta} 是另一个。
+// 发出去两处：EVENT 带 drama（选之前），LOG 的那一条带 drama（选之后；讣告带的是那一页上多出来的一行）。都不进长卷、不进存档，旧包不认也不碍事。
+
+/** 给客户端的一句。v：这是谁写的 / 说的（信、纸条），用那个人的颜色；c：这一句响什么（audio_director 的 cue） */
+interface DramaLine { t: string; v?: Role; c?: string }
+type DramaView = { [R in Role]?: DramaLine[] };
+
+/** 内容里的一条（build-content 把光写一句话的也整成 { say }）。条件都满足、句子里的 {…} 都填得上，才说 */
+interface DramaItem {
+  say?: string;
+  /** 从上往下，头一条说得出来的 */
+  any?: DramaItem[];
+  /** 看我选了什么 / TA 选了什么 */
+  me?: { [option: string]: string | string[] };
+  ta?: { [option: string]: string | string[] };
+  /** 「我的/TA 的」 */
+  pair?: { [picks: string]: string };
+  /** 选得一样 / 不一样才说 */
+  same?: boolean;
+  /** 两个人里有一个选了这几样之一才说；mine 是只看我 */
+  either?: string[];
+  mine?: string[];
+  /** 两个人标记的并集 */
+  flags?: string[];
+  notFlags?: string[];
+  /** 这里头的 {…} 翻得出来才说 */
+  if?: string;
+  voice?: "me" | "ta";
+  cue?: string;
+}
+/** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
+interface DramaRecall { from: string[]; as: { [pick: string]: string } }
+interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string } }
+interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
+interface Content { drama?: DramaContent }
+interface LogEntry { /** 选完以后的几句（只在发给客户端的那一份上，不进长卷） */ drama?: DramaView }
+
+/** 讣告那一页上多出来的话写在这个名字底下 */
+var DRAMA_DEATH = "death";
+/** 哪几样话让给玩的人自己写的字：recall 的名字 → 写了字的人身上的标记 */
+var DRAMA_SEALED: { [name: string]: string } = { box_in: "p_sl_box", box_do: "p_sl_box", box_knock: "p_sl_box", box_other: "p_sl_box", note: "p_sl_note" };
+/** 从前的话里还能套从前的话（盒子里的信又看三岁那年选了什么），最多套几层 */
+var DRAMA_DEPTH = 4;
+
+/** 这个人在这几件事里头一回碰上的那件、选了哪一样 */
+function dramaPicked(s: LifeState, role: Role, from: string[]): { id: string; pick: string } | null {
+  for (var i = 0; i < s.log.length; i++) {
+    var e = s.log[i], id = e.events[role];
+    if (!id || from.indexOf(id) < 0) continue;
+    var pick = e.choices[role] || (e.results && e.results[role] ? e.results[role]!.option : null);
+    if (pick) return { id: id, pick: pick };
+  }
+  return null;
+}
+
+function dramaRecall(s: LifeState, c: Content, name: string, role: Role, depth: number): string | null {
+  var rc = c.drama!.recall[name];
+  if (!rc || depth > DRAMA_DEPTH) return null;
+  // 小时候真写了字的（sealed.ts）：兜底的信不念，让给他自己写的。只有一个人写了，两张也都让开：
+  // 没写的那张拆开是白纸，前头要是刚念过一封他的信，就对不上了
+  if (DRAMA_SEALED[name] && ROLES.some(function (r) { return lifeHasFlag(s.persons![r], DRAMA_SEALED[name]); })) return null;
+  var got = dramaPicked(s, role, rc.from);
+  var raw = got ? rc.as[got.id + "." + got.pick] || rc.as[got.pick] || rc.as["*"] : rc.as._;
+  return raw ? dramaFill(s, c, raw, role, depth + 1) : null;
+}
+
+/** 填 {me} {ta} {me.xx} {ta.xx}：都从 role 这个人看。有一处填不上，这句就不说 */
+function dramaFill(s: LifeState, c: Content, text: string, role: Role, depth: number): string | null {
+  var lost = false;
+  var out = text.replace(/\{(me|ta)(?:\.([a-z_]+))?\}/g, function (_all: string, who: string, name: string | undefined, at: number) {
+    var r = who === "me" ? role : lifeOther(role);
+    if (name) {
+      var v = dramaRecall(s, c, name, r, depth);
+      if (v === null) lost = true;
+      return v || "";
+    }
+    var nm = s.persons![r].name;
+    var next = text.charAt(at + _all.length);
+    return /[\u4e00-\u9fff]/.test(next) ? nameThen(nm) : nm;
+  });
+  return lost ? null : out;
+}
+
+/** 一条内容拼成几句（多半是一句，说不出来就是空的） */
+function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
+  var mine = picks[role] || "", theirs = picks[lifeOther(role)] || "";
+  if (it.flags || it.notFlags) {
+    var both = s.persons!.qing.flags.concat(s.persons!.mei.flags);
+    if (!lifeHasAll(both, it.flags) || !lifeHasNone(both, it.notFlags)) return [];
+  }
+  if (it.same !== undefined && (!mine || !theirs || (mine === theirs) !== it.same)) return [];
+  if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
+  if (it.mine && it.mine.indexOf(mine) < 0) return [];
+  if (it.if && dramaFill(s, c, it.if, role, 0) === null) return [];
+  if (it.any) {
+    for (var i = 0; i < it.any.length; i++) {
+      var got = dramaItem(s, c, it.any[i], role, picks);
+      if (got.length) return got;
+    }
+    return [];
+  }
+  var raw = it.me ? it.me[mine] : it.ta ? it.ta[theirs] : it.pair ? it.pair[mine + "/" + theirs] : it.say;
+  if (!raw) return [];
+  var out: DramaLine[] = [];
+  var list = typeof raw === "string" ? [raw] : raw;
+  for (var j = 0; j < list.length; j++) {
+    var t = dramaFill(s, c, list[j], role, 0);
+    if (!t) continue;
+    var line: DramaLine = { t: t };
+    if (it.voice) line.v = it.voice === "me" ? role : lifeOther(role);
+    if (it.cue) line.c = it.cue;
+    // 句子里自己敲了三下的，不用每条都写 cue
+    else if (/敲了三下|，三下。$/.test(t)) line.c = "knock";
+    out.push(line);
+  }
+  return out;
+}
+
+function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, role: Role, picks: { [R in Role]?: string | null }): DramaLine[] {
+  var out: DramaLine[] = [];
+  for (var i = 0; i < (items || []).length; i++) out = out.concat(dramaItem(s, c, items![i], role, picks));
+  return out;
+}
+
+function dramaOf(c: Content, id: string | null): Drama | null {
+  return (id && c.drama && c.drama.list[id]) || null;
+}
+
+/** 一件事刚开始：弹卡之前各人要看的几句。没有就是 null */
+function dramaBefore(s: LifeState, c: Content, pe: PendingEvent): DramaView | null {
+  var sc = dramaOf(c, pe.eventId);
+  if (!sc || !sc.before || !s.persons) return null;
+  var out: DramaView = {}, any = false;
+  for (var i = 0; i < pe.roles.length; i++) {
+    var lines = dramaLines(s, c, sc.before, pe.roles[i], {});
+    if (lines.length) { out[pe.roles[i]] = lines; any = true; }
+  }
+  return any ? out : null;
+}
+
+/** 一件事定了：各人选完以后看的几句。一个人已经走了的，看见的是 watch 里的那一句 */
+function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
+  if (!s.persons) return null;
+  var out: DramaView = {}, any = false;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], o = lifeOther(r);
+    var lines: DramaLine[] = [];
+    if (e.kind === "death") lines = dramaLines(s, c, (dramaOf(c, DRAMA_DEATH) || {}).after, e.gone || r, {}); // 两个人看的是同一句，都从走了的那个人说
+    else if (e.kind === "mirror" || e.kind === "solo" || e.kind === "milestone") {
+      var sc = dramaOf(c, e.events[r] || e.events[o]);
+      if (!sc) continue;
+      if (e.events[r]) lines = dramaLines(s, c, sc.after, r, e.choices);
+      else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, e.choices);
+    }
+    if (lines.length) { out[r] = lines; any = true; }
+  }
+  return any ? out : null;
+}
+
+/** 发出去的那几条日志：是重场戏的挂上 drama（另抄一份，长卷里那一份不动） */
+function dramaEntries(s: LifeState | null, c: Content, entries: LogEntry[]): LogEntry[] {
+  if (!s || !c.drama) return entries;
+  return entries.map(function (e) {
+    var v = dramaAfter(s, c, e);
+    if (!v) return e;
+    var copy: any = {};
+    for (var k in e) copy[k] = (e as any)[k];
+    copy.drama = v;
+    return copy as LogEntry;
+  });
+}

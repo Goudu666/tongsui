@@ -15,6 +15,8 @@ extends Node
 ## 新写的歌（song_book.gd，res://audio/songs/）换的是「放什么」，上面这些规矩不变：
 ##   分轨是 drums 鼓 / base 和弦贝斯 / qing、mei 主旋律一人一句 / he 同框才有的和声 / night 入夜、下雨顶上鼓的那一层。
 ##   一段就是整首歌放一遍。同一首轮着三种放法（SONG_ROTATION）：整的、不带鼓的（soft）、不带主旋律的（bed）。
+##   有的地方有自己的歌（海边、旱冰场、大杂院……）：人到了就换成它，走了再换回本年纪的（set_place）。
+##   一首放过一遍，八分钟里再来就不放了（PLACE_AGAIN）：家也算地方，天天回，不能天天一进门就是那一首。
 ##   考试过线、长大：配乐先收干净，高光一放开就从副歌头上进来（_drop）。
 ## 新歌里没有的年纪照旧放老的那套。
 ## 老的那套由 tools/audio/build_audio.py 生成在 res://audio/music/。哪个阶段缺了哪条分轨，就跳过它（老素材也能放）。
@@ -35,6 +37,7 @@ const YIELD_DB := -34.0     ## 走到现场的音乐（转马、戏台）跟前�
 const REVEAL_DUCK := -12.0  ## 揭晓的高光响着，配乐压这么多
 const HL_RELEASE := 1.5     ## 高光还剩这么多秒（都是余音了）配乐就开始放开
 const HL_DB := 0.0        ## 高光文件本身是 -18 LUFS，比配乐全开（-20）响一点，不再加减
+const PLACE_AGAIN := 480.0  ## 地方的歌放过以后，隔这么多秒再来才又放
 const RISE_FADE := 0.12   ## pass / top / miss 来了，rise 用多久淡掉
 const GROW_TAIL := 0.2    ## 长大那段还剩这么多秒时，新阶段的第一段就起
 
@@ -57,15 +60,22 @@ var _names: Array = []     ## 这个阶段真有的分轨（_sync 里的顺序�
 var _cur := {}             ## 分轨名 -> 现在的音量
 var _target := {}          ## 声部名（VOICES）-> 目标音量
 var _song := {}            ## 这个阶段放的是新歌的话，是哪首（song_book.gd）；空的就是老的那套
+var _place := ""           ## 人在一个有自己的歌的地方：那首歌的 id
+var _place_keep := false   ## 这首顶掉了现场的音乐：人在就一直是它，不管放过没有
+var _place_now := ""       ## 装着的是哪首地方的歌；"" 是本年纪的
+var _heard := {}           ## 地方的歌 → 上回起头是 _clock 的第几秒
+var _plays := {}           ## 歌 / 年纪 → 放过几段（轮着放用）
+var _clock := 0.0
 var _drop := -1.0          ## 还有几秒从副歌头上进来；负数是没有
 var _burst := 0.0          ## 这一段（burst）还剩几秒，放完单曲再回来
+var _burst_name := ""
+var _burst_in := 0.0       ## 还有几秒砸下来
 var _state := OFF
 var _t := 0.0
 var _len := 0.0
 var _rest := 0.0
 var _piece_db := 0.0       ## 这一段整体的淡入淡出
 var _piece_target := 0.0
-var _piece_n := 0          ## 这个阶段放到第几段了（ROTATION）
 var _variant := "a"
 var _duck := 0.0           ## 默契乐句响的时候把配乐压下去
 var _duck_left := 0.0
@@ -158,6 +168,7 @@ func set_mode(m: String) -> void:
 		_stop_piece()
 		_drop = -1.0
 		_burst = 0.0
+		_burst_name = ""
 		fade_highlights([], 0.3)  # 高光是河畔里的事，别拖着尾巴叠在标题曲、结局曲上
 		# 天气只在河畔里有：下着雨走完一生，结局、大厅、标题不该还是闷的
 		_cut_target = 20000.0
@@ -204,6 +215,32 @@ func set_stage(s: String) -> void:
 	else:
 		_pending_stage = s
 		_stop_piece()
+
+
+## 到了一个有自己的歌的地方（id 是歌单里的那首，"" 是没有）：正放着的收掉，隔两秒换。走开了一样换回本年纪的。
+## keep：它顶掉了现场的音乐，人在就一直放它
+func set_place(id: String, keep := false) -> void:
+	if id == _place:
+		return
+	_place = id
+	_place_keep = keep
+	if stage == "" or _place_due() == _place_now:
+		return
+	if _state == PLAY:
+		if _pending_stage == "":
+			_pending_stage = stage
+		_stop_piece()
+	else:
+		_apply_stage(_pending_stage if _pending_stage != "" else stage)
+		if id != "" and _hush_rest <= 0.0:
+			_rest = minf(_rest, 2.0)
+
+
+## 下一段该放哪首地方的歌；不该放（没有、刚放过）是 ""
+func _place_due() -> String:
+	if _place == "" or SongBook.song(_place).is_empty():
+		return ""
+	return _place if _place_keep or _clock - float(_heard.get(_place, -PLACE_AGAIN)) >= PLACE_AGAIN else ""
 
 
 ## 每帧喂一次混音参数。
@@ -312,13 +349,29 @@ func highlight(hl_name: String, db := 0.0) -> bool:
 	return true
 
 
-## 单放一段，正放着的单曲硬切让开，放完单曲从头回来（投胎抽到上两等人家的 rich）。没有这一段就返回 false
-func burst(name: String) -> bool:
-	if _single_want == "" or not highlight(name):
+## 单放一段，放完正放着的单曲从头回来（投胎抽到上两等人家的 rich）。没有这一段就返回 false。
+## 单曲当场硬切，静 gap 秒，再砸下来：空的这半拍画面跟着全黑，亮的时候一起亮
+func burst(name: String, gap := 0.3) -> bool:
+	var s := _load(SongBook.short_file(name))
+	if _single_want == "" or s == null:
 		return false
-	_burst = _load(SongBook.short_file(name)).get_length()
+	_burst = gap + s.get_length()
+	_burst_name = name
+	_burst_in = gap
 	_single.stop()
+	if gap <= 0.0:
+		_step_burst(0.0)
 	return true
+
+
+func _step_burst(delta: float) -> void:
+	_burst = maxf(_burst - delta, 0.0)
+	if _burst_name == "":
+		return
+	_burst_in -= delta
+	if _burst_in <= 0.0:
+		highlight(_burst_name)
+		_burst_name = ""
 
 
 ## 过线、名次、长大之后，新歌从副歌头上进来。揭晓的余音刚放开（长大是放完）的那一刻起
@@ -330,6 +383,7 @@ func _plan_drop(left: float, kind: String) -> void:
 	_drop = maxf(left - (GROW_TAIL if kind == "grow" else HL_RELEASE), 0.05)
 	if kind != "grow":
 		_stop_piece()  # 先收干净，副歌进来才有分量
+		_hold = maxf(_hold, _drop + 0.3)  # 正歇着的也别抢在副歌前头自己起来
 
 
 ## 长大：放 grow_<新阶段>，这一段收掉，放完从新阶段开始。没有长大的文件也照样换阶段
@@ -405,23 +459,25 @@ func _stage_stems(s: String) -> Array:
 func _apply_stage(s: String) -> void:
 	stage = s
 	_pending_stage = ""
-	_song = SongBook.song(s)
+	_place_now = _place_due()
+	var id := _place_now if _place_now != "" else s
+	_song = SongBook.song(id)
 	_names = _song.get("stems", []) if not _song.is_empty() else _stage_stems(s)
 	if _names.is_empty():
 		_song = {}
+		id = s
 		_names = _stage_stems(s)
 	var dir := "songs/" if not _song.is_empty() else ""
 	_sync = AudioStreamSynchronized.new()
 	_sync.stream_count = _names.size()
 	for i in _names.size():
-		_sync.set_sync_stream(i, _load("%s%s_%s" % [dir, s, _names[i]], true))
+		_sync.set_sync_stream(i, _load("%s%s_%s" % [dir, id, _names[i]], true))
 		_sync.set_sync_stream_volume(i, SILENT)
 	for k in STEMS + SONG_STEMS:
 		_cur[k] = SILENT
 	_stems.stop()
 	_stems.stream = _sync
 	_len = float(_song.seconds if not _song.is_empty() else manifest.get("stages", {}).get(s, {}).get("seconds", 40.0))
-	_piece_n = 0
 
 
 ## 一条分轨现在该多响：A 曲的时候 B 曲那两条不出声，反过来也一样；只放伴奏的那一段两条旋律都不出声
@@ -448,12 +504,15 @@ func _start_piece(from := 0.0) -> void:
 	if stage == "" or _sync == null:
 		return
 	var order: Array = ROTATION if _song.is_empty() else SONG_ROTATION
-	_variant = order[_piece_n % order.size()]
+	var key := _place_now if _place_now != "" else stage
+	_variant = order[int(_plays.get(key, 0)) % order.size()]
+	_plays[key] = int(_plays.get(key, 0)) + 1
+	if _place_now != "":
+		_heard[_place_now] = _clock
 	if from > 0.0:
 		_variant = "a"  # 副歌进来要带主旋律
 	if _variant == "b" and not ("qing_b" in _names and "mei_b" in _names):
 		_variant = "a"  # 老素材没有 B 曲
-	_piece_n += 1
 	for k in _names:  # 开头不做淡入：第一小节就是一个起音
 		_cur[k] = _stem_db(k)
 	_push_volumes()
@@ -548,6 +607,7 @@ func _apply_fx() -> void:
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	_step_fx(delta)
 	if _hold > 0.0:
 		_hold -= delta
@@ -576,7 +636,7 @@ func _process(delta: float) -> void:
 	_duck_db = move_toward(_duck_db, duck_want, (80.0 if duck_want < _duck_db else 24.0) * delta)  # 高光一完就放开，别留一个坑
 
 	# 单曲（标题 / 投胎 / 一生）：先把上一首淡掉，再换下一首
-	_burst = maxf(_burst - delta, 0.0)
+	_step_burst(delta)
 	if _single_now != _single_want:
 		_single.volume_db = move_toward(_single.volume_db, SILENT, 50.0 * delta)
 		if _single.volume_db <= SILENT + 0.5 or not _single.playing:
@@ -604,7 +664,9 @@ func _process(delta: float) -> void:
 			if _pending_stage != "":
 				_apply_stage(_pending_stage)
 			var at := SongBook.section_at(_song, "chorus")
-			if at > 0.0 and mode == "life" and _yield_db > -6.0:
+			if at < 0.0 and not _song.is_empty():
+				at = 0.0  # 没写副歌的（有的地方的歌）就从头进
+			if at >= 0.0 and mode == "life" and _yield_db > -6.0:
 				_hold = 0.0
 				_start_piece(at)
 
@@ -619,6 +681,8 @@ func _process(delta: float) -> void:
 			if _rest <= 0.0 and _hold <= 0.0 and mode == "life":
 				if _pending_stage != "":
 					_apply_stage(_pending_stage)
+				elif _place_due() != _place_now:
+					_apply_stage(stage)  # 地方的歌放过一遍了，换回本年纪的；或者又轮到它了
 				_start_piece()
 		PLAY:
 			_t += delta

@@ -46,7 +46,7 @@
   where: hotel_kitchen
   when: [ 660, 1260 ]
   hint: 后厨的弹簧门来回晃。
-  weight: 9
+  weight: 20
   requires: { minAge: 13, maxAge: 17, flags: [ p_apart ], gap: [ 2, 4 ] }
   title: 弹簧门
   text: "前厅办喜事，后厨刷碗，干一晚结一晚。弹簧门一开，一个围着围裙，一个穿着新衬衫，手里端着一摞空盘。"
@@ -58,7 +58,7 @@
     wash: { text: "新衬衫的袖子卷到了胳膊肘。刷到第八十只，前头的酒散了。", memory: 第八十只碗, bond: { sync: 4, close: 5 }, flags: [ p_ht_door ] }
     soup: { text: "丸子汤是掌勺的给的。一个碗，两把勺，前头正喊着敬酒。", memory: 后门口的汤, bond: { sync: 4, close: 5 }, flags: [ p_ht_door ] }
     window: { text: "一个比了个圈，一个比了个三。比的是什么，后来谁也没说对过。", memory: 小窗上的手势, bond: { sync: 5, close: 3 }, flags: [ p_ht_door ] }
-  dissonance: { text: "门晃了两下，合上了。一个回去坐下，菜凉了；一个把水龙头拧大了。", bond: { close: 1 } }
+  dissonance: { text: "门晃了两下，合上了。一个回去坐下，菜凉了；一个把水龙头拧大了。", bond: { close: 1 }, flags: [ p_ht_door ] }
 
 - id: pl_ht_gloves
   kind: mirror
@@ -106,7 +106,7 @@
   where: hotel_hall
   when: [ 600, 1200 ]
   hint: 饭店门口贴了张红纸。
-  weight: 40   # 要的标记少见，轻了几千条人生里也会一次碰不上
+  weight: 45   # 要的标记少见，轻了几千条人生里也会一次碰不上
   requires: { minAge: 60, flags: [ p_ht_door ] }
   title: 最后一天
   text: "饭店明天翻修。那道弹簧门还在，推一下，晃半天。"

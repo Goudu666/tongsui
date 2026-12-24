@@ -37,6 +37,7 @@
 | `career-means.mjs` | 同一种活法放进殷实、小康人家各过一遍 | 改了家境相关的线 | `docs/MEANS.md` |
 | `origin.mjs` | 三档人家同一种活法各走到哪 | 改了家境 | `docs/MEANS.md` 第八节 |
 | `eras.mjs` | 五个出生年代的对比；`--check` 断言默认年代和 `paths.mjs` 一致 | 改了年代内容 | `docs/ERAS.md` |
+| `drama.mjs` | 把重场戏照玩的人看见的顺序读出来；`--stat` 数每一场出现几回 | 改了 `content/drama.yaml` | `docs/DRAMA.md` |
 | `variety.mjs` | 一局一局有多不一样：重复率、伏笔回收、没得选的事 | 加了一批随机事件 | `docs/EVENTS.md` |
 
 ## 手动跑的检查和联机测试
@@ -60,6 +61,7 @@
 - `run.sh <目录>`：各个界面的定点截图。`RES=2400x1080` 看长屏，`NOTCH=110` 假装两边有刘海。
 - `tour.sh`、`side_reel.sh`、`reel.sh`、`life_reel.sh`：走一圈的截图和录屏。
 - `*3d.gd`、`perf3d.gd`、`perf_enter.gd`：实时 3D 的截图和性能探针。
+- `drama_dump.mjs` 加 `drama.gd`：重场戏一句一张。
 - `*_dump.mjs`：从真规则里导出一份数据给截图脚本用。
 
 ## 一次性的

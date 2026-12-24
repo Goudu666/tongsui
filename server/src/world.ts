@@ -349,7 +349,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
-      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts）；没有钩乘的是 1
+      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
   // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有主线和关口，就是今天
@@ -369,7 +369,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var far = outsideFar(s, c, role);
     var mayMeet = function (e: LifeEvent): boolean { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); };
     var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
-    if (solos.length > 0 && lifeRand(s) < 0.7) {
+    if (solos.length > 0 && lifeRand(s) < focusSolo(c, persons[role])) {
       var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
       fate[role] = pick.id;
     }
@@ -598,6 +598,7 @@ function worldExit(s: LifeState, c: Content, role: Role, exitId: string): string
   if (w.playing) return "这一段正在过";
   if (w.event && w.event.roles.indexOf(role) >= 0) return "先做完眼前的选择";
   if (!worldIdle(a)) return a.asleep ? "已经睡下了" : "这一段已经定了";
+  if (liftIs(exitId)) return liftGo(s, c, role, exitId); // 叫车、抄近路（lift.ts）
   var ex: Exit;
   try { ex = lifeFind(c.map.exits, exitId); } catch (e) { return "没有这个出口"; }
   if (Math.abs(ex.at[0] - a.x) > SPOT_RADIUS || Math.abs(ex.at[1] - a.y) > 1) return "走近一点";
@@ -1034,11 +1035,12 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   var mineRuns = (w.runs && w.runs[role]) || [];
   var again = mineRuns.length > 0 && mineRuns[mineRuns.length - 1].a === act.id;
   var hb = habitGrow(s, c, role, false, w.slot, times, again ? times : 0, worldDidToday(w, role, act.id) ? 0 : times);
+  var fx = focusGrow(c, p, act); // 心思的劲头（focus.ts）：没定过心思是 1
   var raw: SelfDelta = {};
   var boosted: SelfDelta = {};
   var bmax = 0;
   for (var k in act.stats) {
-    var v = ((act.stats as any)[k] as number) * eff * times * hb.x;
+    var v = ((act.stats as any)[k] as number) * eff * times * hb.x * fx;
     if (k === "mind" && lifeHasFlag(p, "tal_memory")) v *= MEMORY_BOOST; // 过目不忘：自己坐下来念的时候快一倍
     (raw as any)[k] = v;
     var m = together ? worldBoost(c, p, other, k) : 1;
@@ -1268,9 +1270,10 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
   // 习惯（habit.ts）：整段押上的，头一遍算今天头一回，后头几遍算接着做
   var hslot = a.from !== undefined && a.from >= 0 ? a.from : s.world!.slot;
   var hb = habitGrow(s, c, role, act.duty, hslot, times, Math.max(0, times - 1), worldDidToday(s.world!, role, act.id) ? 0 : Math.min(1, times));
+  var fx = focusGrow(c, p, act); // 心思的劲头（focus.ts）：没定过心思是 1
   var stats: SelfDelta = {};
   for (var k in gains) {
-    var v = ((gains as any)[k] as number) * eff * times * hb.x;
+    var v = ((gains as any)[k] as number) * eff * times * hb.x * fx;
     if (a.together) {
       v *= worldBoost(c, p, other, k);
     } else if (a.tgMin && !act.duty && a.start !== undefined && a.until !== null) {
@@ -1384,6 +1387,8 @@ function worldShadowFind(s: LifeState, c: Content, role: Role, want: (act: Actio
 
 /** 下一个关口最缺的那项属性（没有关口了返回 null） */
 function worldShadowNeed(s: LifeState, c: Content, role: Role): string | null {
+  var own = focusOf(c, s.persons![role]);
+  if (own && own.kind === "stat") return own.stat!; // 定了心思的人，不在的时候影子也照着它过（focus.ts）
   var goal = lifeGoal(s, c, role);
   if (!goal) return null;
   var ev = lifeFindEvent(c, goal.id);
@@ -1670,6 +1675,8 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var roles = worldAliveRoles(s);
 
   // 关口躲不掉：一天一开头，轮得到的人放下手里的事（睡着的叫起来）一起面对
+  // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
+  if (lastBegin(s, c, out)) return out;
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
   // 主线到了章末还没碰上：一早就发生，不等人走过去
   if (worldStoryForce(s, c, out)) return out;
@@ -1830,7 +1837,9 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
   for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {
     var arole = roles[ar];
     var aid = w.fate.arc[arole];
-    if (!aid || w.done.indexOf(aid) >= 0 || !arcStill(s, c, arole, aid) || !worldIdle(w.actors[arole])) continue;
+    if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole])) continue;
+    var aev = lifeFindEvent(c, aid);
+    if (!arcNow(aev, w.slot) || !arcStill(s, arole, aev)) continue;
     w.event = { eventId: aid, kind: "solo", roles: [arole], choices: {}, shadow: [] };
     out.started = w.event;
     return true;
@@ -1879,6 +1888,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   w.done.push(pe.eventId);
   w.event = null;
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
+  sealedAfterEvent(s, c, pe); // 埋了盒子、夹了纸条：摆出纸来写；挖出来了：拆（sealed.ts）
   storyAfter(s, c, pe.eventId); // 过完一件主线，同一天后面的段还能接着排下一件
   return entry;
 }

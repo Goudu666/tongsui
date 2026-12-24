@@ -188,7 +188,9 @@ func _run() -> void:
 			scape.update(0.25, Vector2(randf() * 2400.0, randf() * 1600.0), minute, stage, ["spring", "summer", "autumn", "winter"][int(minute) % 4], true)
 			minute += 7.0
 
-	# 配乐播放器
+	# 配乐播放器。先量老的那套（没有新歌的时候、菜单里选了老歌的时候放的就是它），新歌在 _check_songs
+	SongBook.load_list()
+	SongBook.on = false
 	var music := MusicPlayer.new()
 	music.manifest = manifest
 	root.add_child(music)
@@ -423,7 +425,7 @@ func _check_song_list() -> void:
 		for f in files:
 			var a: Variant = load("%s%s.ogg" % [SongBook.DIR, f])
 			_ok(a is AudioStream and absf(a.get_length() - float(s.seconds)) < 0.0005, "新歌 %s 缺了，或者长度和歌单对不上" % f)
-		if not s.stems.is_empty():
+		if id in Director.STAGE_FILE.values():
 			_ok(SongBook.section_at(s, "chorus") > 0.0, "新歌 %s 没写副歌从哪儿起" % id)
 	for f in SongBook.shorts:
 		_ok(load("%s%s.ogg" % [SongBook.DIR, f]) is AudioStream, "新歌里短的 %s 缺了" % f)
@@ -495,6 +497,65 @@ func _check_songs(manifest: Dictionary) -> void:
 		m._process(0.1)
 	_ok(m.is_playing_piece() and m.stage == "young" and m._t >= 19.2, "长大：从副歌头上进来：%s %.2f" % [m.stage, m._t])
 
+	# 地方的歌：到了旱冰场换成它，走了换回来；写明地点的比写整张图的优先
+	SongBook.list["wave"] = {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base"], "place": {"zones": ["rink"], "instead_of": ["mus_disco"]}}
+	SongBook.list["film"] = {"stems": [], "place": {"scenes": ["cinema"]}}
+	_ok(SongBook.place_song("rink", "cinema") == "wave" and SongBook.place_song("cinema_door", "cinema") == "film" and SongBook.place_song("river", "river") == "", "哪个地方放哪首")
+	for k in ["drums", "base"]:
+		m._cache["songs/wave_" + k] = m._load("teen_bed", true)
+	m.set_place("wave", true)
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._names == ["drums", "base"] and m._t < 2.0, "到了旱冰场，三秒半里换成那儿的歌，从头放：%s %.1f" % [m._names, m._t])
+	m._apply_stage("young")
+	m._state = MusicPlayer.REST
+	m.highlight("young_pass")
+	for i in int(left * 10.0) + 3:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._t < 2.0, "这首没写副歌：过线以后从头进")
+	m.set_place("")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and "qing" in m._names, "走了换回青年那首")
+	# 没顶掉现场音乐的（家、海边）：放一遍就换回本年纪的，八分钟里再来不打断
+	SongBook.list["yard"] = {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base"], "place": {"scenes": ["yard"]}}
+	for k in ["drums", "base"]:
+		m._cache["songs/yard_" + k] = m._load("teen_bed", true)
+	m.set_place("yard")
+	for i in 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._place_now == "yard", "头一回进大杂院：放那儿的歌")
+	m._t = m._len
+	m._process(0.1)
+	m._rest = 0.1
+	for i in 5:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._place_now == "" and "qing" in m._names, "放过一遍，人还在院里，下一段是青年那首")
+	m.set_place("")
+	m.set_place("yard")
+	m._process(0.1)
+	_ok(m.is_playing_piece() and m._piece_target > MusicPlayer.SILENT, "刚放过又回来：正放着的不打断")
+	m.set_place("")
+	m._clock += MusicPlayer.PLACE_AGAIN
+	m.set_place("yard")
+	for i in 35:
+		m._process(0.1)
+	_ok(m._place_now == "yard", "隔久了再来，又放那儿的歌")
+	m.set_place("")
+	SongBook.on = false
+	_ok(SongBook.place_song("rink", "cinema") == "", "选了老歌，地方的歌也不放")
+	SongBook.on = true
+	var d := Director.new()
+	root.add_child(d)
+	d._scene_of = {"rink": "cinema", "river": "river"}
+	d._step_place("rink")
+	_ok(d.music._place == "wave" and d.scape.muted == ["mus_disco"], "导演：到了旱冰场，现场的迪斯科让给新歌")
+	d._step_place("out")
+	_ok(d.music._place == "wave", "两个地点之间的空当不换歌")
+	d._step_place("river")
+	_ok(d.music._place == "" and d.scape.muted.is_empty(), "到了河边都还回去")
+	d.queue_free()
+
 	# 投胎抽到好人家：没有 rich 就什么也不动；有的话硬切，放完再从头
 	m.set_mode("roll")
 	for i in 30:
@@ -503,7 +564,9 @@ func _check_songs(manifest: Dictionary) -> void:
 	_ok(not m.burst("no_such") and m._single.playing, "没有这一段：返回 false，投胎的曲子照放")
 	SongBook.shorts = {"rich": {}}
 	m._cache["songs/rich"] = m._load("young_pass")
-	_ok(m.burst("rich") and not m._single.playing and m.highlight_playing("rich"), "rich 硬切进来")
+	_ok(m.burst("rich") and not m._single.playing and not m.highlight_playing("rich"), "投胎的曲子当场停，先空半拍")
+	m._process(0.35)
+	_ok(m.highlight_playing("rich"), "空半拍以后 rich 砸下来")
 	m._process(0.5)
 	_ok(not m._single.playing, "rich 放着的时候投胎的曲子不响")
 	for i in 60:

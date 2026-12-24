@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -107,6 +107,19 @@ const HANDS = {
       if (near && near.at && !process.argv.includes("--wade") && near.at.includes(r.lane)) { const free = [0, 1, 2].filter((l) => !near.at.includes(l)).sort((a, b) => Math.abs(a - r.lane) - Math.abs(b - r.lane))[0]; if (pe.duo.clock - r.stepAt > 0.4) say({ step: free > r.lane ? 1 : -1 }); }
       const lean = Math.max(-1, Math.min(1, r.tilt + r.nudge + r.gust));
       if (lean < -0.45 && n % 120 === 1) say({ nudge: 1 });
+    };
+  },
+  /** 青：按着守着，看对门困了递一杯水，睡着了给盖上；--doze 自己先睡，--both 都睡过去 */
+  ward() {
+    let on = null, wait = 2;
+    const press = (v) => { if (on !== v) { on = v; say({ on: v }); } };
+    return () => {
+      const w = pe.duo.ward, mine = w[me], ta = w[pal];
+      if (w.phase !== "night") return;
+      if (process.argv.includes("--both") ? pe.duo.clock > 14 : process.argv.includes("--doze") && pe.duo.clock > 9 && pe.duo.clock < 30) { press(false); return; }
+      if (mine.asleep) { if (pe.duo.clock - mine.since > 6) { on = null; press(true); } return; }
+      press(true);
+      if ((wait -= 0.1) <= 0 && (ta.asleep ? !ta.coat && pe.duo.clock - ta.since > 2 : ta.tired > 0.6)) { say({ give: 1 }); wait = 4; }
     };
   },
 };

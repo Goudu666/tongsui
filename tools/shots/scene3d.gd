@@ -5,6 +5,7 @@ extends SceneTree
 ## shots.json：[{"name":"b01", "x":520, "floor":1, "minute":480, "stage":"childhood", "season":"spring", "turn":0,
 ##               "gap":120, "other_floor":1, "me":"study", "other":"", "wealth":[1,2], "items":["tv","books"], "decade":"八十年代"}]
 ##   "clean": true 只要屋子：没有人、没有字和点位（投胎页「落在哪家」那五张相片 client/art/keyart/home_*.jpg 就是这么拍的，名单在 tools/shots/homes.json）。
+##   "nobody": true 主角不在（街坊和路人还在）：投胎「推门」进去看见的那几张（client/art/keyart/birth_*.jpg，名单在 tools/shots/births.json）。
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
@@ -165,6 +166,7 @@ func _settle(st: Node, secs: float) -> void:
 
 
 func _run() -> void:
+	Stage3D.Cine.steady = film == 0   # 录片子的时候才让镜头自己动
 	Stage3D.set_mode("off" if flat else "on", false)  # 出图：软件渲染很慢，别让自动模式退回 2D
 	change_scene_to_file("res://scenes/main.tscn")
 	await _frames(3)
@@ -236,7 +238,7 @@ func _run() -> void:
 				if c is CanvasItem:
 					c.visible = false
 		var clean := bool(s.get("clean", false))
-		me.visible = not clean
+		me.visible = not clean and not bool(s.get("nobody", false))
 		if w.stage3d != null and lod > 0.0:
 			w.stage3d.vp.mesh_lod_threshold = lod
 		if w.stage3d != null:
@@ -250,6 +252,9 @@ func _run() -> void:
 			await _film(w.stage3d, s)
 			continue
 		_settle(w.stage3d, float(s.get("wait", 2.6)))
+		if (s.has("zoom") or s.has("dolly")) and w.stage3d.active():  # 推近了拍：舞台自己每帧要把镜头摆回去，先停下
+			w.stage3d.set_process(false)
+			_dolly(w.stage3d, s, 0.0)
 		await _frames(2)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
@@ -258,6 +263,7 @@ func _run() -> void:
 		print("%s：%d 面，%d 次绘制，贴图 %d MB" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576])
 		if "--tex" in OS.get_cmdline_user_args():  # 贴图账：谁最占显存
 			_ledger(w.stage3d)
+		w.stage3d.set_process(true)
 		print("shot ", s.name, " 3d=", w.stage3d.active())
 		if perf:
 			for on in [true, false]:

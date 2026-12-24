@@ -137,6 +137,8 @@ interface EventRequires {
   /** true：这个人这会儿住在河畔里才发生（早上在楼里、新家醒来）；在外地念书、上班、当兵的碰不上楼道里的事。
    *  false：住在外地才发生。只管各自的事（solo），两个人的事不看（server/src/outside.ts → outsideLocal） */
   local?: boolean;
+  /** true：两个人这会儿都住在河畔里，抬脚就碰得上（谁在外地念书、当兵、上班就不来） */
+  near?: boolean;
   /** 对方身上有没有这些标记（只给各自的事用：TA 替你交了钱、TA 接过那个电话）。对方走了也照看 TA 生前的 */
   ta?: { flags?: string[]; notFlags?: string[] };
 }
@@ -685,7 +687,7 @@ interface LogEntry {
   turn: number;
   age: number;
   label: string;
-  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit" | "hush";
+  kind: "mirror" | "solo" | "milestone" | "together" | "day" | "death" | "end" | "era" | "home" | "skill" | "puppet" | "wish" | "promise" | "habit" | "sealed" | "focus" | "hush";
   minute: number | null;
   events: { [R in Role]: string | null };
   choices: { [R in Role]: string | null };

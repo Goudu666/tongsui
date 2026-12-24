@@ -88,6 +88,13 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
     }
+    // 一辈子的线（arc.ts）：照 worldFate 的样子排在当天那几件后头；早上排好了、对方今天先走了一步的，这一版不来
+    for (const r of alive) {
+      const id = fate.arc && fate.arc[r];
+      if (!id || w.done.includes(id) || !G("arcStill")(s, r, byId.get(id))) continue;
+      settle({ eventId: id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, byId.get(id)) }, shadow: [] });
+      seen.push(r + ":" + id);
+    }
     // 日子不只是事件：每人每天还会上学、写作业、玩、干活里挑两样（长属性，也让岁数大了不至于荒废）
     for (const r of alive) for (let i = 0; i < 2; i++) lifeApplySelf(s.persons[r], DAILY[Math.floor(lifeRand(s) * DAILY.length)].stats, growthCtx(s, C, "action"));
     if (alive.length === 2 && lifeRand(s) < near) {
@@ -224,6 +231,23 @@ if (APART) {
 }
 // 两家孩子同岁、上中学那几年在早点铺排队（kd_queue）：和 kd_door 一样，各成各的家、同一年要孩子
 focused.push(seek("kd_queue", 1, (seed) => story(seed, kidChoice, 0, 0.95), (r) => saw(r, "kd_queue")));
+// 大院的和小洋楼的老了以后一块儿捐书（pl_lb_donate）：得一个生在大院、一个生在小洋楼，又都活过七十五，一千来条里才一回，抽样也会是 0。
+// 先只投胎看住处（不用过完一辈子），对得上的才往下走：六十来条碰上一回，给到 600 条
+if (APART) {
+  const homes = (seed) => { const s = lifeCreate(seed, C, undefined, G("eraPickCohort")(C, seed), true); return ["qing", "mei"].map((r) => G("birthHomeOf")(s, r)).sort().join(); };
+  let run = null, tried = 0;
+  for (let seed = 1; !run && tried < 600; seed++) {
+    if (homes(seed) !== "compound,villa") continue;
+    tried++;
+    const r = story(seed, randomChoice, 0, 0.95, undefined, 0, true);
+    if (saw(r, "pl_lb_donate")) run = r;
+  }
+  assert.ok(run, `大院配小洋楼的走了 ${tried} 条，没有一条老了一块儿捐书`);
+  focused.push(run);
+}
+// 「十点的灯」（e_night_school）：排队时撞上夜大招生、报了名、又念了下来，才有这一盏灯。随机选的一千来条里三到七回，抽样会是 0。照着报名、念完去找
+const nightChoice = (s, role, ev) => ({ fh_road_quota: "try", fh_quota_night: "keep" })[ev.id] ?? focusedChoice(s, role, ev);
+focused.push(seek("e_night_school", 1, (seed) => story(seed, nightChoice), (r) => r.s.ending.pair === "e_night_school"));
 const focusedEvents = new Set(focused.flatMap(({ seen }) => seen.map((key) => key.split(":")[1])));
 const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 
@@ -331,7 +355,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const [id, to] of [["out_sea_back", "seaside"], ["out_village_back", "village"]]) {
     assert.ok(byId.get(id).options.some((o) => o.effects?.goto === to), `${id} 送得到 ${to}`);
   }
-  let never = [...hit].filter(([id, n]) => n === 0 && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags)).map(([id]) => id);
+  // 离了、分开住以后从别处听说那位爱人（mate.yaml 的 mt8_*_gone）：三位里碰上哪一位再乘上离婚，同样不靠抽样，钉住那位认得出来
+  const mateGone = (id) => /^mt8_\w+_gone$/.test(id) && C.events.some((e) => e.arc === "mate.1" && e.options.every((o) => byId.get(id).requires.flags.every((f) => o.effects.flags.includes(f))));
+  // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -416,6 +443,23 @@ for (let seed = 1; seed <= LIVES; seed++) {
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_apart", "分开住、礼拜天回去吃饭的人，一生小结是「礼拜天的饭」");
     sampledRare.add("l_fh_apart");
   }
+  // 「借来的泳裤」（l_took_sea）、「看过一上午摊」（l_took_market）：小时候叫对门家带去过一回，一辈子只有千分之几的人（content/endings.yaml 里也写着）。
+  // 12-24 多了双人戏和重场戏，随机数往后一挪，前一张落到 0。照上面的办法按链条钉着：标记有人发得出，被带去的那一个一生小结就是它
+  for (const [id, flag] of [["l_took_sea", "p_took_sea"], ["l_took_market", "p_took_market"]]) {
+    assert.ok(C.events.some((e) => (e.catches ?? []).some((x) => (x.flags ?? []).includes(flag))), `${flag} 有一件「搭上了」发得出（content/duet.yaml）`);
+    const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `带着 ${flag} 的人，一生小结是它`);
+    sampledRare.add(id);
+  }
+  // 「姥姥家的晒场」（l_threshing）、「天不亮的早市」（l_dawn_market）：小时候坐车去过一回的兜底小结，后头别的什么都没轮上才归它。
+  // 去过的人一百个里不到两个，成了家、本事、想要的那样东西又都排在前头：960 世里 41 个人去过，归它的只有 1 个。
+  // 双人戏、富贵、写信、爱人四条合到一起，1500 条里落到 0。不靠抽样：标记真有人带着走完过一世，只带着它的人一生小结就是它
+  for (const [id, flag] of [["l_threshing", "saw_village"], ["l_dawn_market", "saw_market"]]) {
+    assert.ok((flagsSeen.get(flag) ?? 0) > 0, `${flag} 有人带着走完过一世`);
+    const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `只带着 ${flag} 的人，一生小结是它`);
+    sampledRare.add(id);
+  }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {
     const after = C.events.find((e) => e.id === "fh_split_after");
@@ -424,6 +468,16 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: ["married_other", "rx_fh_cold", "rx_fh_split", "rx_fh_split_again", "rx_fh_split_on"], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_fh_split_again", "离过一回又成家的人，一生小结是「又走了一步」");
     sampledRare.add("l_fh_split_again");
+  }
+  // 生在哪一处的兜底小结（l_bd_yard / tongzi / compound / villa）：什么都没轮上的人才归它。各处「想要的那样东西」（content/events/wants.yaml）
+  // 走到头有自己的小结（l_wt_*），剩给兜底的就少了：生在小洋楼的两千六百多人里 6 个，1500 条里会是 0。
+  // 按标记钉着：只带着出身、线没走完的人是兜底那张；走完了的是 l_wt_ 那张
+  for (const place of ["yard", "tongzi", "compound", "villa"]) {
+    const of = (flags) => C.endings.lives.find((e) => G("lifeLifeEndingOk")({ flags, stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 }, e)).id;
+    const done = C.endings.lives.find((e) => e.id === `l_wt_${place}`).requires.flags;
+    assert.equal(of([`born_${place}`]), `l_bd_${place}`, "只带着出身的人，一生小结看生在哪一处");
+    assert.equal(of([`born_${place}`, ...done]), `l_wt_${place}`, "想要的那条线走完了的人，一生小结是那条线的");
+    sampledRare.add(`l_bd_${place}`);
   }
   const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);

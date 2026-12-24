@@ -35,6 +35,7 @@ func _frames(n: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	Stage3D.Cine.steady = true
 	Stage3D.set_mode("on", false)  # 出图：软件渲染很慢，别让自动模式退回 2D
 	change_scene_to_file("res://scenes/main.tscn")
 	await _frames(3)

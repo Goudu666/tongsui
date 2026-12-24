@@ -23,7 +23,9 @@ const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
 const Juice := preload("res://scripts/ui/juice.gd")
+const Tone := preload("res://scripts/ui/tone.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
+const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const REVEAL_W := 860.0      ## 两边站着人的揭晓卡多宽
 const Reveal := preload("res://scripts/ui/reveal.gd")
 const Pull := preload("res://scripts/duet/pull_text.gd")
@@ -71,8 +73,17 @@ func on_event_started(data: Dictionary) -> void:
 	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")):
 		m._held_event = data
 		return
+	# 重场戏先演几句，演完再回到这儿摆卡（ui/drama_ui.gd）
+	var lines := DramaUi.lines_for(data, m.my_role)
+	if not lines.is_empty():
+		var rest := data.duplicate()
+		rest.erase("drama")
+		m.drama.play(str(pe.eventId), "before", lines, pe.roles, on_event_started.bind(rest))
+		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
+	if (pe.kind == "milestone" or ev.has("chapter")) and m.world != null and m.world.stage3d != null:
+		m.world.stage3d.cine.beat()   # 主线、人生关口：卡后头的街和天慢慢压过来
 	if pe.kind == "milestone":
 		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))))
 		return
@@ -90,7 +101,7 @@ func on_event_started(data: Dictionary) -> void:
 	m._open_modal(m._options_width(opts.size()))
 	m.modal.set_meta("waiting_event", pe.eventId)
 	# 人像站在旁边：自己的事一个人站左边，默契的事两个人一左一右；选项一级级往下错开
-	var stand: float = m._stand([[m.my_role, "idle"], [m._other(), "idle"]] if mirror else [[m.my_role, "idle"]])
+	var stand: float = m._stand([[m.my_role, Tone.arrive(ev)], [m._other(), "hear"]] if mirror else [[m.my_role, Tone.arrive(ev)]])
 	var stairs := opts.size() <= 4
 	if stairs:
 		m.modal_card.custom_minimum_size.x = minf(1120.0, stand if stand > 0.0 else 1120.0)
@@ -362,6 +373,7 @@ func pick(option_id: String, option_text: String, mirror: bool) -> void:
 func pick_shown(_option_id: String, option_text: String, mirror: bool) -> void:
 	m._clear(m.modal_body)
 	m.modal_card.custom_minimum_size.x = m.MODAL_WIDTH
+	m.modal_who.react(m.my_role, "pick")      # 旁边那个人吸口气，点一下头
 	m._label(m.modal_body, "你选了", 32, P.INK_SOFT)
 	m._label(m.modal_body, option_text, 48, P.role_color(m.my_role))
 	if mirror:
@@ -395,6 +407,13 @@ static func learn_note(notes: Variant) -> String:
 
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func show_result(e: Dictionary) -> void:
+	# 重场戏：选完再演几句，演完才是结果卡
+	var lines := DramaUi.lines_for(e, m.my_role)
+	if not lines.is_empty() and e.events.get(m.my_role) != null:
+		var rest := e.duplicate()
+		rest.erase("drama")
+		m.drama.play(str(e.events[m.my_role]), "after", lines, ["qing", "mei"].filter(func(r): return e.events.get(r) != null), show_result.bind(rest))
+		return
 	match str(e.kind):
 		"wish":
 			show_wish(e)
@@ -473,11 +492,11 @@ func _show_milestone_result(e: Dictionary) -> void:
 	var box: VBoxContainer = m.modal_body
 	var stood := false
 	if both:
-		box = open_pair(same, null, "idle", 0.0)
+		box = open_pair(same, null, "await" if has_line else Tone.pair("res" if same else "miss"), 0.0)
 		stood = Cutin.ok()
 	else:
 		m._open_modal()
-		stood = m._stand([[m.my_role, "idle"]]) > 0.0
+		stood = m._stand([[m.my_role, "await" if has_line else "pick"]]) > 0.0
 	m._keep_result()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
@@ -533,11 +552,12 @@ func _show_milestone_result(e: Dictionary) -> void:
 			rv.custom_minimum_size.x = width
 			if audio != null:
 				rv.sound = audio.reveal_cue if r == m.my_role and audio.has_method("reveal_cue") else audio.cue
-			if stood:  # 过了线，人跟着乐一下；有线没过，肩膀塌下去；没有线的路站着不动
+			if stood:  # 数的时候攥着手等；过了线乐一下（压着线过的先松一口气），有线没过就塌下去；没有线的路笑一笑
 				var lined := rv.line >= 0
+				var gap := rv.score - rv.line if lined and rv.unit == "分" else 99
 				rv.finished.connect(func(ok: bool):
-					if (ok or lined) and is_instance_valid(m.modal_who):
-						m.modal_who.react(r, "joy" if ok else "sad"))
+					if is_instance_valid(m.modal_who):
+						m.modal_who.react(r, Tone.gate(ok, gap) if ok or lined else "good"))
 			box.add_child(rv)
 			reveals.append(rv)
 			var pick: Label = m._label(box, "→ " + pick_text, 34, P.INK)
@@ -552,6 +572,8 @@ func _show_milestone_result(e: Dictionary) -> void:
 			var pick: Label = m._label(row, pick_text, 38, P.INK)
 			pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			_paid_row(box, res, r, [])
+			if stood and has_line:
+				m.modal_who.react(r, "pick")
 			# 走的是不看分的路，也说一声离哪条最近：平时攒的分差了多少，下一道关心里有数
 			var short: Dictionary = _dict(res.get("near"))
 			if r == m.my_role and not short.is_empty() and not str(short.get("option")).begins_with("grade:"):
@@ -645,7 +667,7 @@ func check_verdict(c: Dictionary) -> String:
 ## 各自的事里挂着检定的选项：选完弹一张小卡，说成没成
 func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	m._open_modal()
-	m._stand([[m.my_role, "joy" if bool(c.get("ok", false)) else "shy"]])
+	m._stand([[m.my_role, "yes" if bool(c.get("ok", false)) else "bad"]])
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	var ok := bool(c.get("ok", false))
@@ -660,13 +682,14 @@ func _show_check_result(e: Dictionary, c: Dictionary) -> void:
 	AfterCard.add_tags(m.modal_body, AfterCard.mine(e, m.my_role), m.my_role)
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）
 
 
 ## 各自的事选完：选了什么、发生了什么、身上变了什么（ui/after_card.gd）
 ## 心愿的卡：六十岁那天早上发的那几桩，或者了了一桩（wish_card.gd）
 func show_wish(e: Dictionary) -> void:
 	m._open_modal()
-	m._stand([[m.my_role, "idle"]])
+	m._stand([[m.my_role, "yes" if WishCard.is_done(e) else "so"]])
 	m._keep_result()
 	WishCard.build(m.modal_body, e, m.my_role)
 	m._gap(m.modal_body, 4)
@@ -675,9 +698,10 @@ func show_wish(e: Dictionary) -> void:
 
 func _show_after(e: Dictionary) -> void:
 	m._open_modal()
-	m._stand([[m.my_role, "idle"]])
+	m._stand([[m.my_role, Tone.after(AfterCard.mine(e, m.my_role), str(e.get("text", "")))]])
 	m._keep_result()
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	AfterCard.build(m.modal_body, e, m.my_role, str(ev.get("title", "")), option_text(e.events[m.my_role], e.choices[m.my_role]))
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
+	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

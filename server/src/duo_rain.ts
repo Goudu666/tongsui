@@ -79,7 +79,7 @@ function rainWay(s: LifeState): RainThing[] {
     var cars = [2, 4];
     for (var i = 0; i < 5; i++) {
       var x = leg * RAIN_LEG + 3 + i * 2.35 + lifeRand(s) * 0.5;
-      var miss = lifeRand(s) < 0.15; // 替着看路的走了神
+      var miss = lifeRand(s) < 0.28; // 替着看路的走了神
       if (cars.indexOf(i) >= 0) { out.push({ x: x, car: true, miss: miss }); continue; }
       // 总有一条道是干的；多半堵着这会儿正走的那条
       var free = Math.floor(lifeRand(s) * 3);

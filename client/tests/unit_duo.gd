@@ -9,6 +9,7 @@ const Hands := preload("res://scripts/duet/duo_hands.gd")
 const Bike := preload("res://scripts/duet/duo_bike.gd")
 const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Rain := preload("res://scripts/duet/duo_rain.gd")
+const Ward := preload("res://scripts/duet/duo_ward.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -183,6 +184,7 @@ func _run() -> void:
 	await _bike()
 	await _torch()
 	await _rain()
+	await _ward()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -463,4 +465,76 @@ func _rain() -> void:
 	await process_frame
 	await process_frame
 	check(not main.duo.is_open() and texts().contains("身上是干的"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 后半夜 ----
+func _ward() -> void:
+	var hall := func(more := {}) -> Dictionary:
+		var f := {"scene": "ward", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "night", "s": [0, 30, 30], "night": 42,
+			"asleep": {"qing": false, "mei": false}, "coat": {"qing": false, "mei": false}, "came": false, "heard": false, "cups": {"qing": 0, "mei": 0}, "blanket": false, "naps": null}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "s6_ward", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "ward", "alone": false, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Ward and st.head == "后半夜", "「病房」前头先摆出来的是「后半夜」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(hall.call())
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	check(last() == {"on": true} and st._on, "按着就是醒着")
+	drag(mid - Vector2(300, 0))
+	check(net.sent.size() == 1, "往外划不算递")
+	drag(mid - Vector2(300, 0) + Vector2(st.SWIPE + 10.0, 0))
+	check(last() == {"give": 1}, "往阿蘅那边划一下，递过去")
+	drag(mid + Vector2(300, 0))
+	check(net.sent.size() == 2, "划一下只递一回")
+	main.duo.on_msg({"r": "qing", "cup": 1})
+	press(mid, false)
+	check(last() == {"on": false}, "松了手")
+	st._t += 10.0
+	main.duo.on_msg({"r": "qing", "asleep": true})
+	for i in 30:
+		st._scene_tick(0.1)
+	check(st._lid > 0.95, "睡着了，眼前是黑的")
+	main.duo.on_msg({"r": "mei", "coat": "qing"})
+	main.duo.on_msg({"hush": 1})
+	check(st._sense.size() == 2 and not st.heard, "睡着的只觉得有人说话，听不清")
+	st.queue_redraw()
+	await process_frame
+	st._t += 5.0
+	press(mid)
+	check(last() == {"on": true}, "按住就醒")
+	main.duo.on_msg({"r": "qing", "asleep": false})
+	main.duo.on_msg({"r": "mei", "asleep": true})
+	net.sent.clear()
+	drag(mid + Vector2(st.SWIPE + 10.0, 0))
+	check(last() == {"give": 1}, "TA 睡着了，划一下是盖衣服")
+	main.duo.on_msg({"r": "qing", "coat": "mei"})
+	check(st.coat.mei and not st._can_give(), "盖上了就不用再盖")
+	main.duo.on_msg({"nurse": 1})
+	st.queue_redraw()
+	await process_frame
+	var keep := {"night": 42, "naps": {"qing": [[60, 180]], "mei": [[200, 420]]}, "coat": {"qing": true, "mei": true}, "cups": {"qing": 1, "mei": 0}, "nurse": 250, "heard": ["qing"], "blanket": false}
+	main.duo.on_msg(hall.call({"phase": "dawn", "came": true, "naps": keep.naps, "coat": keep.coat, "s": [100, 40, 0]}))
+	st._phase_t = 4.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.instant = true
+	main.duo.on_msg({"over": "turns", "keep": keep})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and not main.modal_card.find_children("*", "Button", true, false).is_empty(), "天亮了，接着是原来那几个选项")
+	var opts: Array = main.events_by_id["s6_ward"].options
+	var e := {"turn": 90, "age": 51, "label": "51 岁 · 冬", "kind": "mirror", "minute": 1300, "events": {"qing": "s6_ward", "mei": "s6_ward"},
+		"choices": {"qing": opts[0].id, "mei": opts[1].id}, "shadow": [], "resonance": true, "text": "天亮的时候，两个小板凳已经挨到了一处。",
+		"duo": {"scene": "ward", "out": "turns", "lead": "qing", "auto": [], "line": "一个睡，一个守着，轮着来的。", "keep": keep}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(texts().contains("轮着来的"), "结算卡上多一句怎么守过来的")
 	main._close_modal()

@@ -702,6 +702,7 @@ function lifeInRange(v: number, lo: number | undefined, hi: number | undefined):
 }
 
 function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: string]: boolean }, ctx?: EligibleCtx): boolean {
+  if (ev.fixed) return false; // 什么时候发生由代码定（last.ts）
   if (ev.stage !== t.stage) return false;
   if (seen[ev.id]) return false;
   if (ev.seasons.length > 0 && (t.season === null || ev.seasons.indexOf(t.season) < 0)) return false;
@@ -1020,6 +1021,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var parts: string[] = [];
   // 记下今天的心气，亲近变淡，岁数不饶人（要赶在下面「心情回归日常」之前）
   growthDayEnd(s, c);
+  focusDayEnd(s, c); // 今天照着心思过没有（focus.ts）
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
   var prevAge = lifeAgeAt(s.turn);
@@ -1139,7 +1141,8 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
+    sealedLast(s, c); // 小时候封着、到这会儿也没挖着的那几行字，翻出来
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + sealedEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {

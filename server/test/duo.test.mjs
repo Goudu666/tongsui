@@ -687,6 +687,104 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   }
 }
 
+// ---------- 后半夜 ----------
+{
+  const begin = (seed = 71, auto = []) => {
+    const s = life(seed), pe = put(s, "s6_ward");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    pe.duo.ward.nurse = 25;
+    return [s, pe, pe.duo.ward];
+  };
+  const msgs = (r, k) => r.msgs.filter((m) => k in m.body).map((m) => m.body);
+  // 松手就睡，刚睡着叫不醒，过一会儿按下去就醒；睡着了缓过来
+  {
+    const [s, , w] = begin();
+    for (const r of ["qing", "mei"]) send(s, r, { on: true });
+    run(s, 4);
+    send(s, "mei", { on: false });
+    near(msgs(run(s, 1), "asleep"), [{ r: "mei", asleep: true }]);
+    near(send(s, "mei", { on: true }).msgs, [], "刚睡着，叫不醒");
+    const was = w.mei.tired;
+    run(s, 1.5);
+    assert.ok(w.mei.asleep && w.mei.tired < was);
+    near(send(s, "mei", { on: true }).msgs[0].body, { r: "mei", asleep: false });
+    assert.equal(w.mei.naps.length, 1);
+    // 手一滑，马上按回来，不算
+    send(s, "mei", { on: false });
+    run(s, 0.4);
+    send(s, "mei", { on: true });
+    run(s, 1);
+    assert.ok(!w.mei.asleep);
+  }
+  // 递水：解的是对方的困，不能连着递；睡着的是盖衣服，只盖一回；自己睡着了伸不了手
+  {
+    const [s, , w] = begin();
+    run(s, 5);
+    const was = [w.qing.tired, w.mei.tired];
+    near(send(s, "qing", { give: 1 }).msgs[0].body, { r: "qing", cup: 1 });
+    assert.ok(w.mei.tired < was[1] - 0.3 && w.qing.tired === was[0]);
+    near(send(s, "qing", { give: 1 }).msgs, []);
+    send(s, "mei", { on: false });
+    run(s, 1);
+    near(send(s, "mei", { give: 1 }).msgs, []);
+    near(send(s, "qing", { give: 1 }).msgs[0].body, { r: "qing", coat: "mei" });
+    near(send(s, "qing", { give: 1 }).msgs, []);
+    for (const junk of [{ on: "x" }, { on: 1 }, { give: 0 }, { give: null }]) send(s, "qing", junk);
+    assert.ok(!w.qing.asleep && w.qing.cups === 1);
+  }
+  // 护士说的话，睡着的那个听不见；一个睡一个守
+  {
+    const [s, pe, w] = begin();
+    run(s, 5);
+    send(s, "mei", { on: false });
+    const got = [];
+    while (!pe.duo.over && pe.duo.clock < 60) {
+      got.push(...run(s, 0.5).msgs);
+      if (w.qing.tired > 0.8 && w.phase === "night") w.qing.tired = 0.1;
+      if (w.mei.tired < 0.05) w.mei.tired = 0.5;
+    }
+    near(got.filter((m) => "nurse" in m.body || "hush" in m.body).map((m) => [m.to, m.body]), [[["qing"], { nurse: 1 }], [["mei"], { hush: 1 }]]);
+    const dawn = got.filter((m) => m.body.full?.phase === "dawn");
+    assert.ok(dawn.length === 2 && dawn.every((m) => m.body.full.naps.mei.length === 1 && m.body.full.naps.mei[0][1] === 420));
+    assert.equal(pe.duo.over, "lean");
+    near(pe.duo.keep.heard, ["qing"]);
+    send(s, "qing", { choice: "watch" });
+    assert.ok(s.world.event && !s.world.event.duo?.ward?.naps, "演完了接着是原来那几个选项");
+  }
+  // 谁都没人递水，撑不住都睡过去；毯子多出来一条
+  {
+    const [s, pe, w] = begin();
+    run(s, 60, { until: () => pe.duo.over });
+    assert.equal(pe.duo.over, "blanket");
+    assert.ok(w.blanket && w.heard.length === 0);
+  }
+  // 互相递着水，能撑一宿
+  {
+    const [s, pe] = begin();
+    for (const r of ["qing", "mei"]) send(s, r, { on: true });
+    for (let i = 0; i < 12 && !pe.duo.over; i++) { run(s, 4.1); for (const r of ["qing", "mei"]) send(s, r, { give: 1 }); }
+    run(s, 10, { until: () => pe.duo.over });
+    assert.equal(pe.duo.over, "both");
+  }
+  // 电脑对门：都走得完；没人在掷一回，四样都有
+  for (const seed of [71, 72, 73, 74]) {
+    const [s, pe] = begin(seed, ["mei"]);
+    send(s, "qing", { on: true });
+    run(s, 60, { until: () => pe.duo.over });
+    assert.ok(pe.duo.over && pe.duo.keep.cups.mei > 0, "电脑看你困了会递水");
+  }
+  {
+    const outs = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const y = life(seed), pe = put(y, "s6_ward");
+      run(y, 0.3, { online: { qing: false, mei: false } });
+      outs.add(pe.duo.over);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+console.log("✓ 双人戏：后半夜（松手就睡、递水、盖衣服、护士的话各听各的、多出来的毯子、电脑对门）");
 console.log("✓ 双人戏：共一把伞（偏给谁谁不淋、推回去、水坑、来车、换手、檐下才看见、收了伞跑、电脑对门）");
 console.log("✓ 双人戏：认座位（各看各的、念号、照着走、摸黑撞椅子、晃脸、猫、换手、电脑对门）");
 console.log("✓ 双人戏：骑车过桥（换着踩、踩空、管平衡、下来推、换人、捏闸、喊、摔了、接着选、电脑对门）");

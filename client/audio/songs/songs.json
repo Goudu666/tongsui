@@ -1,0 +1,734 @@
+{
+ "songs": {
+  "roll": {
+   "name": "等开奖",
+   "bpm": 140,
+   "beats": 4,
+   "key": "D",
+   "bars": 12,
+   "sections": [
+    {
+     "name": "loop",
+     "bar": 0
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 20.5714,
+   "stems": []
+  },
+  "title": {
+   "name": "同岁",
+   "bpm": 80,
+   "beats": 4,
+   "key": "D",
+   "bars": 20,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "build",
+     "bar": 4
+    },
+    {
+     "name": "drop",
+     "bar": 8
+    },
+    {
+     "name": "post",
+     "bar": 16
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 60.0,
+   "stems": []
+  },
+  "young": {
+   "name": "压马路",
+   "bpm": 108,
+   "beats": 4,
+   "key": "D",
+   "bars": 40,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "pre",
+     "bar": 12
+    },
+    {
+     "name": "chorus",
+     "bar": 16
+    },
+    {
+     "name": "break",
+     "bar": 24
+    },
+    {
+     "name": "chorus2",
+     "bar": 28
+    },
+    {
+     "name": "outro",
+     "bar": 36
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 88.8889,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  },
+  "child": {
+   "name": "小皮球",
+   "bpm": 116,
+   "beats": 4,
+   "key": "D",
+   "bars": 40,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "pre",
+     "bar": 12
+    },
+    {
+     "name": "chorus",
+     "bar": 16
+    },
+    {
+     "name": "break",
+     "bar": 24
+    },
+    {
+     "name": "chorus2",
+     "bar": 28
+    },
+    {
+     "name": "outro",
+     "bar": 36
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 82.7586,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  },
+  "teen": {
+   "name": "车棚后面",
+   "bpm": 132,
+   "beats": 4,
+   "key": "D",
+   "bars": 48,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "pre",
+     "bar": 12
+    },
+    {
+     "name": "chorus",
+     "bar": 16
+    },
+    {
+     "name": "break",
+     "bar": 32
+    },
+    {
+     "name": "chorus2",
+     "bar": 36
+    },
+    {
+     "name": "outro",
+     "bar": 44
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 87.2727,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  },
+  "middle": {
+   "name": "阳台灯",
+   "bpm": 84,
+   "beats": 4,
+   "key": "D",
+   "bars": 32,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "bridge",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 22
+    },
+    {
+     "name": "outro",
+     "bar": 30
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 91.4286,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  },
+  "old": {
+   "name": "慢慢走",
+   "bpm": 66,
+   "beats": 4,
+   "key": "D",
+   "bars": 24,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 2
+    },
+    {
+     "name": "chorus",
+     "bar": 10
+    },
+    {
+     "name": "interlude",
+     "bar": 18
+    },
+    {
+     "name": "outro",
+     "bar": 20
+    }
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 87.2727,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he",
+    "night"
+   ]
+  },
+  "ending": {
+   "name": "一生",
+   "bpm": 96,
+   "beats": 4,
+   "key": "D",
+   "bars": 26,
+   "sections": [
+    {
+     "name": "child",
+     "bar": 0
+    },
+    {
+     "name": "teen",
+     "bar": 4
+    },
+    {
+     "name": "young",
+     "bar": 8
+    },
+    {
+     "name": "middle",
+     "bar": 12
+    },
+    {
+     "name": "old",
+     "bar": 16
+    },
+    {
+     "name": "close",
+     "bar": 20
+    }
+   ],
+   "hits": [
+    55.0,
+    56.875,
+    58.75
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 65.0,
+   "stems": []
+  },
+  "seaside_day": {
+   "name": "海边那班车",
+   "bpm": 118,
+   "beats": 4,
+   "key": "D",
+   "bars": 32,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "outro",
+     "bar": 28
+    }
+   ],
+   "place": {
+    "scenes": [
+     "seaside",
+     "park"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 65.0847,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "neon": {
+   "name": "灯管",
+   "bpm": 104,
+   "beats": 4,
+   "key": "Bm",
+   "bars": 28,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 10
+    },
+    {
+     "name": "outro",
+     "bar": 26
+    }
+   ],
+   "place": {
+    "zones": [
+     "rink"
+    ],
+    "scenes": [
+     "arcade"
+    ],
+    "instead_of": [
+     "mus_disco",
+     "mus_chip"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 64.6154,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "lobby": {
+   "name": "旋转门",
+   "bpm": 122,
+   "beats": 4,
+   "key": "D",
+   "bars": 36,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 24
+    },
+    {
+     "name": "outro",
+     "bar": 32
+    }
+   ],
+   "place": {
+    "scenes": [
+     "store",
+     "hotel"
+    ],
+    "instead_of": [
+     "mus_store",
+     "mus_hotel"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 70.8197,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "platform": {
+   "name": "站台",
+   "bpm": 172,
+   "beats": 4,
+   "key": "Bm",
+   "bars": 48,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "chorus",
+     "bar": 8
+    },
+    {
+     "name": "break",
+     "bar": 24
+    },
+    {
+     "name": "chorus2",
+     "bar": 28
+    },
+    {
+     "name": "outro",
+     "bar": 44
+    }
+   ],
+   "place": {
+    "scenes": [
+     "station"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 66.9767,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "courtyard": {
+   "name": "葡萄架",
+   "bpm": 132,
+   "beats": 4,
+   "key": "D",
+   "bars": 36,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 20
+    },
+    {
+     "name": "outro",
+     "bar": 32
+    }
+   ],
+   "place": {
+    "scenes": [
+     "villa",
+     "nook"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 65.4545,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "tenement": {
+   "name": "一间屋",
+   "bpm": 76,
+   "beats": 4,
+   "key": "D",
+   "bars": 20,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 2
+    },
+    {
+     "name": "chorus",
+     "bar": 10
+    },
+    {
+     "name": "outro",
+     "bar": 18
+    }
+   ],
+   "place": {
+    "scenes": [
+     "rental",
+     "yard"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"
+   ],
+   "seconds": 63.1579,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  }
+ },
+ "shorts": {
+  "rich": {
+   "seconds": 20.5714
+  },
+  "child_call_mei": {
+   "seconds": 3.6207
+  },
+  "child_call_qing": {
+   "seconds": 3.6207
+  },
+  "child_mismatch": {
+   "seconds": 5.0
+  },
+  "child_miss": {
+   "seconds": 4.2
+  },
+  "child_pass": {
+   "seconds": 3.569
+  },
+  "child_resonance": {
+   "seconds": 6.0
+  },
+  "child_rise": {
+   "seconds": 2.7
+  },
+  "child_top": {
+   "seconds": 5.6379
+  },
+  "grow_middle": {
+   "seconds": 5.9143
+  },
+  "grow_old": {
+   "seconds": 7.4727
+  },
+  "grow_teen": {
+   "seconds": 5.6545
+  },
+  "grow_young": {
+   "seconds": 6.8667
+  },
+  "middle_call_mei": {
+   "seconds": 5.0
+  },
+  "middle_call_qing": {
+   "seconds": 5.0
+  },
+  "middle_mismatch": {
+   "seconds": 6.4286
+  },
+  "middle_miss": {
+   "seconds": 4.2
+  },
+  "middle_pass": {
+   "seconds": 4.3571
+  },
+  "middle_resonance": {
+   "seconds": 7.1429
+  },
+  "middle_rise": {
+   "seconds": 2.7
+  },
+  "middle_top": {
+   "seconds": 5.7857
+  },
+  "old_call_mei": {
+   "seconds": 4.7727
+  },
+  "old_call_qing": {
+   "seconds": 4.7727
+  },
+  "old_mismatch": {
+   "seconds": 5.0
+  },
+  "old_miss": {
+   "seconds": 4.2
+  },
+  "old_pass": {
+   "seconds": 4.2273
+  },
+  "old_resonance": {
+   "seconds": 6.0
+  },
+  "old_rise": {
+   "seconds": 2.7
+  },
+  "old_top": {
+   "seconds": 6.0455
+  },
+  "teen_call_mei": {
+   "seconds": 3.4
+  },
+  "teen_call_qing": {
+   "seconds": 3.4
+  },
+  "teen_mismatch": {
+   "seconds": 5.0
+  },
+  "teen_miss": {
+   "seconds": 4.2
+  },
+  "teen_pass": {
+   "seconds": 3.3182
+  },
+  "teen_resonance": {
+   "seconds": 6.0
+  },
+  "teen_rise": {
+   "seconds": 2.7
+  },
+  "teen_top": {
+   "seconds": 5.1364
+  },
+  "young_call_mei": {
+   "seconds": 3.8889
+  },
+  "young_call_qing": {
+   "seconds": 3.8889
+  },
+  "young_mismatch": {
+   "seconds": 5.0
+  },
+  "young_miss": {
+   "seconds": 4.2
+  },
+  "young_pass": {
+   "seconds": 3.7222
+  },
+  "young_resonance": {
+   "seconds": 6.0
+  },
+  "young_rise": {
+   "seconds": 2.7
+  },
+  "young_top": {
+   "seconds": 5.9444
+  }
+ }
+}

@@ -17,7 +17,7 @@ exits:
 spots:
   - { id: store_window, at: 250, area: store_front, actions: [ window_train ] }
   - { id: store_mannequin, at: 960, area: store_front, actions: [ window_shop, chat ] }
-  - { id: store_cloth, at: 1430, area: store_hall, actions: [ cloth_look ] }
+  - { id: store_cloth, at: 1430, area: store_hall, actions: [ cloth_look, vl_outfit ] }
   - { id: store_toy, at: 1860, area: store_hall, actions: [ toy_look, toy_buy ] }
   - { id: store_bench, at: 2150, area: store_hall, actions: [ chat, read ] }
   - { id: store_candy, at: 2400, area: store_hall, actions: [ candy_weigh ] }
@@ -30,6 +30,11 @@ npcs:
     at: 1990
     slots: [ am, pm, evening ]
     lines:
+      rich:
+        - 新到的都在底下柜子里，没摆出来，先给您看。
+        - 不用问价，喜欢哪个，我给您包上。
+      poor:
+        - 站这儿看吧，不碍事。我给它再上一回弦。
       childhood:
         - 看可以，别趴玻璃，刚擦的。
         - 上弦的那只青蛙？来，给你跳一回。

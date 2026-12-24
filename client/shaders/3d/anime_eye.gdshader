@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
 // 虹膜：一片贴图，UV2 是这只眼里的位置（-1..1）。眼珠比眼皮深一截，侧看时往里错开；高光是画死的，不跟灯跑。
 #include "ink.gdshaderinc"
+#include "backlight.gdshaderinc"
 
 uniform sampler2D iris_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float glint = 1.0;
@@ -26,20 +27,23 @@ void fragment() {
 	vec4 t = texture(iris_tex, vec2(q.x, -q.y) * 0.5 + 0.5);
 	float aa = fwidth(p.y) * 1.2;
 	vec3 c = t.rgb;
-	float g = pane(p, vec2(-0.30, 0.38), vec2(0.27, 0.21), 0.5, max(aa * 3.0, 0.08));
+	vec2 sway = tear * vec2(0.045 * sin(TIME * 9.0) + 0.02 * sin(TIME * 23.0), 0.035 * sin(TIME * 11.0 + 1.0));   // 含着泪：高光在水面上晃
+	p += sway;
+	float g = pane(p, vec2(-0.30, 0.38), vec2(0.27, 0.21) * (1.0 + 0.25 * tear), 0.5, max(aa * 3.0, 0.08));
 	float g2 = pane(p, vec2(0.34, -0.40), vec2(0.12, 0.10), 0.5, max(aa * 6.0, 0.15));
 	float g3 = pane(p, vec2(-0.46, 0.05), vec2(0.06, 0.055), 0.0, max(aa * 8.0, 0.2));
-	float hi = clamp(g + g2 * 0.75 + g3 * 0.7 + tear * pane(p, vec2(0.0, -0.62), vec2(0.5, 0.12), 0.0, 0.2) * 0.8, 0.0, 1.0) * glint;
+	float hi = clamp(g + g2 * 0.75 + g3 * 0.7 + tear * pane(p, vec2(0.0, -0.66), vec2(0.62, 0.17), 0.0, 0.2) * 0.9 + tear * pane(p, vec2(0.48, 0.10), vec2(0.13, 0.12), 0.3, 0.3) * 0.7, 0.0, 1.0) * glint;
 	c = mix(c, vec3(1.0, 0.99, 0.97), hi);
 	ALBEDO = c * 0.80;
 	EMISSION = own_glow(c * (0.12 + 0.45 * hi) * (1.0 - 0.35 * g_night));
-	ALPHA = 1.0 - smoothstep(1.0 - max(aa, 0.02), 1.0, length(p));
+	ALPHA = 1.0 - smoothstep(1.0 - max(aa, 0.02), 1.0, length(UV2));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
 
 void light() {
-	vec3 key = LIGHT_COLOR / PI;
+	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
+	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		key = skin_lamp(key) * ATTENUATION;
 	}

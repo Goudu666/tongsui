@@ -18,7 +18,7 @@ spots:
   - { id: zoo_bench, at: 1550, area: monkey_hill, actions: [ chat, sketch, read ] }
   - { id: zoo_wall, at: 1290, area: monkey_hill, actions: [ monkey_watch ] }
   - { id: zoo_monkey, at: 2010, area: monkey_hill, actions: [ monkey_watch, chat ] }
-  - { id: zoo_elephant, at: 2740, area: elephant_yard, actions: [ elephant_feed, sketch ] }
+  - { id: zoo_elephant, at: 2740, area: elephant_yard, actions: [ elephant_feed, sketch, vl_elephant ] }
   - { id: zoo_panda, at: 3570, area: elephant_yard, actions: [ panda_watch, sketch ] }
 
 npcs:
@@ -27,6 +27,10 @@ npcs:
     at: 860
     slots: [ am, pm ]
     lines:
+      rich:
+        - 一筐都端走吧，账记您家的。
+      poor:
+        - 头儿和缨子都给你，它更爱吃这个。
       childhood:
         - 手摊平了喂，别攥着，它不咬人。
         - 没带钱？切剩下的头儿给你一个。

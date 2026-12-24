@@ -99,15 +99,18 @@ void fragment() {
 		float bx = floor(uv.x / cell.x - mod(row + 1.0, 2.0) * 0.5);
 		float rnd = hash(vec2(bx, row) + 3.0);
 		float far_k = clamp(cell.y / (aa * 5.0), 0.0, 1.0);  // 远了一块块就不分了
-		col *= 1.0 + (g.b - 0.5) * 2.2;
-		col *= 1.0 - (0.10 + vary) * step(1.0 - vary * 0.6, rnd) * far_k;
-		col = mix(col, mix(col, col_b, 0.34), step(rnd, vary * 0.34) * far_k);
+		// 墙要让眼睛歇一歇：大片只看得出淡淡的缝，东一块西一块才露出一砖一砖的花（照着美术片背景的画法）
+		float show = smoothstep(0.52, 0.72, broad.b * 0.55 + dirt.r * 0.45);
+		float busy = mix(0.30, 1.0, show);
+		col *= 1.0 + (g.b - 0.5) * mix(0.9, 2.0, show);
+		col *= 1.0 - (0.10 + vary) * step(1.0 - vary * 0.6, rnd) * far_k * busy;
+		col = mix(col, mix(col, col_b, 0.34), step(rnd, vary * 0.34) * far_k * show);
 		col *= mix(0.86, 1.08, broad.r);
 		float sooty = smoothstep(0.45, 0.85, broad.g);
 		vec3 lime = mix(col_a * 0.60, col_b * 0.92, 0.42);
-		col = mix(col, lime * (0.8 + 0.4 * dirt.b), (1.0 - g.a) * mix(0.85, 0.30, sooty));
-		cut = (1.0 - g.a) * 0.30;
-		nn = (g.rg * 2.0 - 1.0) * 0.9;
+		col = mix(col, lime * (0.8 + 0.4 * dirt.b), (1.0 - g.a) * mix(0.85, 0.30, sooty) * mix(0.42, 1.0, show));
+		cut = (1.0 - g.a) * 0.30 * mix(0.5, 1.0, show);
+		nn = (g.rg * 2.0 - 1.0) * mix(0.4, 0.9, show);
 	} else if (pattern == 2) {
 		// 方砖：一块块深浅不同，边沿磨圆，缝里积灰长草
 		g = grain_at(uv, vec2(1.35), G_STONE);
@@ -116,8 +119,8 @@ void fragment() {
 		vec2 e = min(f, 1.0 - f) * cell;
 		vec2 id = floor(q);
 		float rnd = hash(id + 1.7);
-		col *= 1.0 + (g.b - 0.5) * 2.0;
-		col *= 1.0 + (rnd - 0.55) * vary * 1.7;
+		col *= 1.0 + (g.b - 0.5) * 1.2;
+		col *= 1.0 + (rnd - 0.55) * vary * 1.2;
 		col *= mix(0.90, 1.06, dirt.r);
 		float chip = 0.006 * step(0.80, dirt.g);
 		float d = min(e.x, e.y) - chip;
@@ -339,6 +342,11 @@ void fragment() {
 			float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));
 			snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);
 			snow_col = vec3(0.74, 0.80, 0.88);
+		}
+		else if (wnrm.y > 0.6) {
+			// 雪薄的地方不是露个黑窟窿：踩实了、化了一半，灰蓝的一层，底下的料子隐约看得见
+			float thin = g_snow * out_k * (1.0 - snow);
+			col = mix(col, vec3(0.70, 0.76, 0.85) * (0.86 + 0.22 * dirt.b), thin * 0.82);
 		}
 		col = mix(col, snow_col, snow);
 		emission *= 1.0 - snow;

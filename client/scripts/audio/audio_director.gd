@@ -16,6 +16,7 @@ extends Node
 ##
 ## 设计说明见 docs/AUDIO.md；素材由 tools/audio/build_audio.py 生成。
 
+const SongBook := preload("res://scripts/ui/song_book.gd")
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const Observer := preload("res://scripts/audio/main_observer.gd")
@@ -31,6 +32,10 @@ const STRIDE := {"child": 44.0, "teen": 54.0, "young": 60.0, "middle": 60.0, "ol
 const STEP_PITCH := {"child": 1.18, "teen": 1.06, "young": 1.0, "middle": 0.96, "old": 0.92}
 ## 行动 → 声音（素材在 sfx/act_*.ogg，做法在 tools/audio/tongsui_audio/foley.py）。没写在这儿的行动用自己的名字
 const ACT_ALIAS := {
+	# 头等人家的享福事、穷人家孩子的招（docs/BIRTH.md 第十节）
+	"vl_ride": "ignition", "vl_drive": "ignition", "vl_hide": "hop", "vl_sweets": "munch", "vl_morning": "feast", "vl_treat": "feast", "pr_feast": "feast",
+	"vl_film": "cinema", "pr_sneak": "cinema", "vl_night": "cabin", "vl_elephant": "munch", "vl_outfit": "shop", "vl_dance": "claps", "vl_sparks": "oh",
+	"pr_scrap": "work",
 	# 吃喝
 	"soy_milk": "drink", "soda_share": "drink", "hm_milk": "drink",
 	"dine": "feast", "dine_west": "feast", "banquet": "feast", "treat": "feast", "staff_meal": "feast", "ward_meal": "feast",
@@ -119,6 +124,7 @@ var _walked := {}
 var _stage := "child"
 var _look := "child"  ## 声景按哪个年代（STAGE_FILE 的值）：era.look，没有就是 _stage
 var _map: Dictionary = {}
+var _scene_of := {}               ## 地点 → 在哪张图上（找地方的歌用）
 var _focus := 0.0
 var _reveal_at := -100.0  ## 上一下揭晓的声音是什么时候（秒）
 var _rose := false        ## 这一回揭晓的 rise 起过了
@@ -290,7 +296,11 @@ func set_life(map: Dictionary, my_role: String, me_pos: Vector2, other_pos: Vari
 	if not scape.is_setup or not is_same(map, _map):  # 内容热更新后地图会换一份（比如多了茶馆）
 		_map = map
 		scape.setup(map)
+		_scene_of.clear()
+		for z in map.zones:
+			_scene_of[str(z.id)] = str(z.get("scene", ""))
 	_stage = STAGE_FILE.get(stage, "child")
+	_step_place(scape.zone_at(me_pos))
 	music.set_stage(_stage)
 	var near := 0.0
 	if other_pos is Vector2:
@@ -311,6 +321,15 @@ func set_life(map: Dictionary, my_role: String, me_pos: Vector2, other_pos: Vari
 		_theirs_cut.cutoff_hz = clampf(16000.0 * exp(-absf(dx) / 900.0), 900.0, 16000.0)
 	# 走到戏台、旱冰场跟前，那儿有现成的音乐：配乐让开
 	music.give_way(scape.music_near)
+
+
+## 走到有自己的歌的地方：配乐换成它，现场本来的音乐让给它。两个地点之间的空当算还在原来那儿
+func _step_place(zone: String) -> void:
+	if not _scene_of.has(zone):
+		return
+	var id := SongBook.place_song(zone, _scene_of[zone])
+	scape.muted = SongBook.list[id].place.get("instead_of", []) if id != "" else []
+	music.set_place(id, not scape.muted.is_empty())
 
 
 ## 没进河畔里的时候（菜单页）也要每帧调一次，让环境音淡出去
@@ -359,9 +378,9 @@ func sting(kind: String, db := 0.0) -> void:
 	music.sting(kind, db)
 
 
-## 单放一段音乐，正放着的硬切让开（投胎抽到上两等人家放 "rich"）。没有这一段返回 false，原来的声音照放
-func burst(name: String) -> bool:
-	return music.burst(name)
+## 单放一段音乐，正放着的硬切让开（投胎抽到上两等人家放 "rich"）：先静 gap 秒再砸下来。没有这一段返回 false，原来的声音照放
+func burst(name: String, gap := 0.3) -> bool:
+	return music.burst(name, gap)
 
 
 ## 菜单里换新歌 / 老歌

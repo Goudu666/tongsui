@@ -401,7 +401,7 @@ func _draw_grip() -> void:
 		var x := c.x + _side(r) * w
 		var s := "多给%s" % ("自己" if r == my_role else who(r))
 		var tw := P.font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
-		Kit.text(self, Vector2(x - tw / 2.0, c.y - 56.0), s, P.FS_LABEL, P.PAPER_HI, true)
+		Kit.text(self, Vector2(x - tw / 2.0, c.y - 56.0), s, P.FS_LABEL, P.PAPER_HI)
 		draw_circle(Vector2(x, c.y), 13.0, P.role_color(r), true, -1.0, true)
 	var at := c + Vector2(lean * w, 0)
 	draw_circle(at, 46.0, P.PAPER_HI, true, -1.0, true)

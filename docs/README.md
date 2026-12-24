@@ -38,9 +38,12 @@
 | [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |
+| [DRAMA.md](DRAMA.md) | `drama.ts`、`last.ts` | 重场戏：主线最重的几件事怎么一句一句演，小时候埋的话老了怎么收回来；先走的那个人的傍晚和早上 |
 | [WANTS.md](WANTS.md) | `arc.ts`、`secret.ts` | 一辈子的线和没告诉 TA 的事：跨几十年、隔着两个人的剧情怎么接上，瞒着的事对方看见多少 |
 | [HABIT.md](HABIT.md) | `habit.ts` | 习惯：属性过一道坎挑一个，跟一辈子，养得越久越灵 |
+| [FOCUS.md](FOCUS.md) | `focus.ts` | 心思：过一道关定一回这几年图什么，日子照着它自己过，碰上事才停 |
 | [PROMISE.md](PROMISE.md) | `promise.ts` | 拉钩：每个阶段和对门拉一回钩，到了岁数兑不兑得上都记进长卷 |
+| [SEALED.md](SEALED.md) | `sealed.ts` | 封着的一行字：小时候两个人真写的，老了才拆 |
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |
 | [LEGACY.md](LEGACY.md) | `legacy.ts`、`atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴 |
 | [EVENTS.md](EVENTS.md) | `sim.ts`（抽事件） | 随机事件：池子怎么分、怎么量「每一世不一样」 |

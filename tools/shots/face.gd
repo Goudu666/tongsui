@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,wish,gone,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,focus,wish,gone,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -125,7 +125,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "wish", "gone", "photo"]:
+	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "focus", "wish", "gone", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -196,10 +196,12 @@ func _roll(birth := false) -> void:
 	main.life = {"phase": "roll", "turn": 0}
 	var fams: Array = main.content.families
 	var tals: Array = main.content.talents
+	var poor: Dictionary = fams.filter(func(f: Dictionary) -> bool: return int(f.tier) == 0)[0]
+	var rich: Dictionary = fams.filter(func(f: Dictionary) -> bool: return int(f.tier) == 4)[0]
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
-		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
-		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
+		"qing": {"familyId": poor.id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
+		"mei": {"familyId": rich.id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
 	main.life.rolls.qing["home"] = {"tier": 0, "rank": "末等", "name": "赤贫", "place": "大杂院", "map": "yard", "line": "一间小房住一家人，下雨天拿盆接水。"}
 	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "小洋楼", "map": "villa", "line": "三层小楼带花园，做饭的阿姨先叫你吃。"}
 	main.roll.show_roll()
@@ -210,12 +212,15 @@ func _roll(birth := false) -> void:
 		await _wait(0.4)
 	var page: Variant = main.roll.birth  # 上一回那张已经放掉了，不能写死类型
 	if birth:
-		for at in [1.2, 3.4, 8.0]:  # 棋子还在跳、我落稳了、两个人都定了
-			page.set_process(false)
-			page._t = at
-			page.queue_redraw()
+		# 按住往里推，一段一段出：两扇门、金光从门缝里炸出来、门开了、「富贵」、两家并排
+		page.set_process(false)
+		var want := {"door": 1.2, "gold": 11.2, "open": 12.2, "rich": 15.6, "both": 20.5}
+		for id in want:
+			while page._t < want[id]:
+				page._me(page._t > 0.8)
+				page.advance(1.0 / 30.0)
 			await _wait(0.2)
-			await _snap("birth_%d" % roundi(at))
+			await _snap("birth_" + id)
 	if is_instance_valid(page):
 		page.queue_free()
 	await _wait(1.0)
@@ -451,6 +456,8 @@ func _world() -> void:
 		main.juice._pop_circle("mei", [["心智过了 60 ·", "开窍了", "tie"]], 0.0)
 		await _wait(0.6)
 		await _snap("habit_tags")
+	if _wants("focus"):
+		await _focus()
 	if _wants("wish"):
 		main.cards.show_wish({"label": "60 岁", "age": 60, "kind": "wish", "events": {}, "choices": {}, "text": "", "wish": {"role": "qing", "new": [
 			{"title": "再去一回海边", "from": "八岁那年拉的钩，一直没去成。"}, {"title": "把老楼的门牌找回来", "from": "拆楼那天你没赶上。"}]}})
@@ -464,6 +471,55 @@ func _world() -> void:
 		await main.sysmenu.studio._take()
 		await _wait(1.2)
 		await _snap("photo")
+
+
+## 心思：定的那张卡（小时候五样、大了七样）、照着过的街面、岔口、要回来的那一段、自己翻的收工页
+func _focus() -> void:
+	var ui: Control = main.focus
+	main.net = load((get_script() as Script).resource_path.get_base_dir().path_join("fake_net.gd")).new()
+	main.add_child(main.net)
+	var v := {"id": "body", "due": true, "on": true, "auto": false, "x": 0, "ask": null, "can": ["study", "body", "people", "you", "free"],
+		"aim": {"study": {"gate": "小升初", "line": "去重点班", "have": 58, "to": 76, "need": 74}, "people": {"gate": "小升初", "line": "文艺特长", "have": 41, "to": 55, "need": 60}},
+		"last": {"id": "body", "from": 6, "to": 9, "n": 9, "d": {"mind": 0.3, "body": 2.1, "charm": 0.4}, "close": 5, "top": "踢球", "tg": 900}}
+	main.last_world.focus = {"qing": v, "mei": {"id": "people", "due": false}}
+	main.world.age = 9
+	ui.on_world(main.last_world)
+	ui.open()
+	await _wait(1.0)
+	await _snap("focus_pick")
+	main._close_modal()
+	v.merge({"id": "earn", "can": ["study", "body", "people", "you", "earn", "craft", "home", "free"], "last": {"id": "study", "from": 22, "to": 26, "n": 4, "d": {"mind": 0.6, "body": -0.2, "charm": 0.1}, "close": 3, "top": "看书", "tg": 200},
+		"aim": {"study": {"gate": "挑大梁", "line": "熬了这些年，升了一级", "have": 78, "to": 88, "need": 86}, "earn": {"gate": "安个家", "line": "买下一间小的", "have": 42, "to": 77, "need": 90}}}, true)
+	main.last_world.focus.mei.id = "home"
+	main.world.age = 31
+	ui.on_world(main.last_world)
+	ui.open()
+	await _wait(1.0)
+	await _snap("focus_pick_grown")
+	main._close_modal()
+	main.world.age = 9
+	v.merge({"id": "study", "due": false, "auto": true, "x": 12}, true)
+	ui.on_world(main.last_world)
+	await _wait(0.8)
+	await _snap("focus_auto")
+	v.ask = {"n": 1, "act": "踢球"}
+	ui.on_world(main.last_world)
+	await _wait(0.4)
+	await _snap("focus_ask")
+	v.merge({"auto": false, "ask": null}, true)
+	ui.on_world(main.last_world)
+	await _wait(0.6)
+	await _snap("focus_mine")
+	v.auto = true
+	ui.on_world(main.last_world)
+	main._on_log_entries({"entries": [{"kind": "day", "label": "9 岁 · 立夏", "age": 9, "turn": 24, "text": "这一天过去了。", "gains": {"qing": {"mind": 0.4, "body": 0.1}, "mei": {"charm": 0.3}}, "money": {"qing": 1.2, "mei": 0},
+		"spent": {"qing": [{"f": 480, "t": 930, "l": "上学"}, {"f": 960, "t": 1080, "l": "写作业"}], "mei": [{"f": 480, "t": 930, "l": "上学"}]},
+		"goal": {"qing": {"title": "小升初", "turns": 4, "line": "去重点班", "unit": "分", "have0": 62, "have": 65, "need": 74, "ok": false, "pace": 3, "crossed": []}}}]})
+	main.modal_body.add_child(Label.new())
+	main.modal_body.get_child(-1).custom_minimum_size.y = 420  # 撑长：看按钮钉在底下的时候那条线跟不跟
+	await _wait(2.4)
+	await _snap("focus_day")
+	main._close_modal()
 
 
 ## 假装这一世留下了几张相片：拿章首的画裁几块

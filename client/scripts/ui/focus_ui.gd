@@ -10,6 +10,7 @@ const Hud := preload("res://scripts/ui/hud.gd")
 const Card := preload("res://scripts/ui/focus_card.gd")
 const Sheet := preload("res://scripts/ui/focus_sheet.gd")
 const Skim := preload("res://scripts/ui/skim_ui.gd")
+const Unveil := preload("res://scripts/ui/unveil.gd")
 const Seals := preload("res://scripts/ui/habit_sheet.gd")
 const TAG_GAP := 12.0
 const LEAD := 1.6      ## 一天开头等这么久再递卡（先看清醒在哪儿）
@@ -98,6 +99,16 @@ func auto() -> bool:
 	return bool(_view.get("auto", false)) and Time.get_ticks_msec() >= _mine_until
 
 
+## 正等着定心思
+func due() -> bool:
+	return _due
+
+
+## 今天那张卡已经递过、又合上了（先不定）
+func asked() -> bool:
+	return _shown_turn == _turn_no() and not m.modal.visible
+
+
 ## 定了心思、开着，可这一段是人自己在过：按钮上写「接着照过」
 func lent() -> bool:
 	return bool(_view.get("on", false)) and not auto() and not _due and _view.get("id") != null
@@ -113,7 +124,7 @@ func on_world(data: Dictionary) -> void:
 	_due = due
 	if m.world != null:
 		m.world.led = auto() or m.walk.following()
-	tag.visible = not _view.is_empty() and (due or _view.get("id") != null)
+	tag.visible = not _view.is_empty() and (due or _view.get("id") != null) and Unveil.of(m) == Unveil.ALL
 	if tag.visible:
 		_place()
 		tag.queue_redraw()

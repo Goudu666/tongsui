@@ -84,6 +84,7 @@ var led := false:
 ## 画面比平常再晚几秒（剪接的日子，ui/skim_ui.gd）：换场的色版盖满了，人再换地方；地上的点位牌子这时候也不画
 var lag := 0.0
 var camera: Camera2D
+var hush := false     ## 重场戏演着、一世头一天牌子还没露面：路牌、点位的钉子都不画（main.gd 每帧定）
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
 var photo_close := true
@@ -1313,7 +1314,7 @@ func partner_doing(spot: Dictionary, act: Dictionary) -> bool:
 # ======================================================================
 
 func draw_marks(c: CanvasItem) -> void:
-	if map.is_empty() or watching != "":
+	if map.is_empty() or watching != "" or hush:
 		return
 	var f := P.display()
 	var near := nearest_spot()
@@ -1532,6 +1533,10 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		var label := str(ex.label)
 		var to: Dictionary = scenes.get(str(ex.to), {})
 		var is_near: bool = not near.is_empty() and str(near.id) == str(ex.id)
+		var on_route := route.has(str(ex.id))
+		var young := not on_route and too_young(to, age)
+		if young and not is_near:
+			continue  # 照岁数还去不了的不挂牌子：城跟着人一点一点变大，长到了才冒出来（章首卡写「新去处」）
 		var far_away: bool = not to.is_empty() and to.get("far", false)
 		if far_away:
 			label += "（外地）"
@@ -1545,13 +1550,11 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 		_taken.append(box)
 		if box.grow(4.0).intersects(said):
 			continue  # 街坊正站在牌子跟前说话：这几秒让他说完，底下的大按钮上写着去哪儿
-		var on_route := route.has(str(ex.id))
 		var mine := P.role_color(my_role)
 		var ci := c.get_canvas_item()
 		if on_route:
 			var k := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
 			Paper.stroke(ci, Paper.outline(box.grow(6.0 + k * 20.0), 12.0), Color(mine, 0.9 * (1.0 - k)), 5.0, true)
-		var young := not on_route and too_young(to, age)
 		var hot := (is_near or on_route) and not young
 		c.draw_set_transform(box.position, 0.0, Vector2(tag_k, tag_k))
 		var plate := Rect2(Vector2.ZERO, box.size / tag_k)
@@ -1577,7 +1580,7 @@ func _draw_exits(c: CanvasItem, f: Font, here: String, route: Array, duty_label:
 			draw_tag(c, Rect2(Vector2(box.get_center().x - (aw / 2.0 + 13.0) * tag_k, under), Vector2(aw + 26.0, 32.0) * tag_k), strip, P.INK, 22, tag_k)
 
 
-## 那张图照岁数铁定还去不了（content/map.yaml 的 unlock）：最宽的那一条也嫌小。牌子印灰，走到跟前按钮上写一声。
+## 那张图照岁数铁定还去不了（content/map.yaml 的 unlock）：最宽的那一条也嫌小。牌子先不挂，走到跟前才印一块灰的，按钮上写一声。
 ## 别的由头（认不认识、有没有那本事）客户端说不准，今天要去报到、有人领着的又去得了，所以只是说一声，按下去还是服务器定
 static func too_young(to: Dictionary, now: int) -> bool:
 	var u: Variant = to.get("unlock")

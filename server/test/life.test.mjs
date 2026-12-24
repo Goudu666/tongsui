@@ -338,7 +338,8 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   R.loop([R.msg(pa, 23, {})]);
   assert.equal(G("worldReady")(R.life(), "qing"), false);
 
-  // 事件：快照不能泄露 TA 的选择
+  // 事件：快照不能泄露 TA 的选择（头一天只有头一回见面，随机的事从第二天起才有）
+  R.life().turn = Math.max(1, R.life().turn);
   R.life().world.fate.mirror = "c_stray_cat";
   for (const r of ["qing", "mei"]) { const at = C.map.spots.find((sp) => sp.id === "door_qing").at; R.life().world.actors[r].x = at[0]; R.life().world.actors[r].y = at[1]; }
   R.loop();

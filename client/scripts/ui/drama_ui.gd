@@ -49,6 +49,7 @@ var _hint: Label
 var _both := true      ## 屏幕上两个人。只有一个人的时候，信摆到空着的那一边，别盖住脸
 var _knock := 99.0     ## 敲过去多久了
 var _live := false     ## 真在台上演（ui/cine_ui.gd 接了镜头）；不然是两张人像
+var _figures := true   ## 两边站得出人像
 var _after := -1.0     ## 话说完了，末一个镜头还留几秒；-1 没有
 var _beats: Array = []  ## 三下各在第几秒：定过暗号的，是两个人自己的节奏（duet/knock_ui.gd）
 
@@ -66,7 +67,7 @@ class Dark extends Control:
 		var k: float = host.shut()
 		if host._live:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, 0.78 * k))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, (0.78 if host._figures else 0.42) * k))  # 跑不动 3D、没有人像的机器：别压那么黑，街景里那两个小人就是演员
 		# 底下再压深一层，字站得住
 		var top := size.y * 0.52
 		var deep := Color(P.INK, 0.9 * k)
@@ -156,7 +157,8 @@ func _hush(quiet: bool) -> void:
 ## 人站哪儿：两个人一左一右，中间让给话；一个人偏左站着，右边空着
 func _stand(pose: String, both: bool) -> void:
 	_both = both
-	if m.world == null or not Cutin.ok():
+	_figures = m.world != null and Cutin.ok()
+	if not _figures:
 		_both = true
 		return
 	var out: Array = []

@@ -82,6 +82,30 @@ func _run() -> void:
 		check(KnockUi.SOUND.has(k) and ResourceLoader.exists("res://audio/sfx/%s.ogg" % KnockUi.SOUND[k]) and str(KnockUi.HEARD[k]).count("%s") == 1, "%s 有声音、有话" % k)
 	check(Op.KNOCK == 37, "协议号")
 
+	# ---- 产房：一下一下试着敲的也算三下，停住了说一声还差几下 ----
+	main.life["knock"] = {}
+	var page: String = main._page_id
+	main._page_id = "roll"  # 产房搁在投胎页上头
+	check(ui.open_ward(), "产房摆出来了")
+	ui.ward.your_turn()
+	for i in 3:
+		ui.press()
+		check(ui.ward.mine == i + 1, "隔了两秒才敲的那一下也算：第 %d 下" % (i + 1))
+		if i < 2:
+			await wait(2100)  # 比服务器认的 1.6 秒长
+			for n in 40:
+				if str(ui.ward.words()[0]) == "":
+					await wait(100)  # 机器忙的时候画面上的钟走得慢
+			check(str(ui.ward.words()[0]) == ["还差两下。", "还差一下。"][i], "停住了说还差几下")
+	check(ui.ward.step == "light", "三下敲完，灯亮")
+	var slow := knocks_sent().slice(-3)
+	check(slow.map(func(x): return int(x[1].i)) == [0, 1, 2] and int(slow[1][1].o) == KnockUi.SLOW and int(slow[2][1].o) == KnockUi.SLOW * 2, "服务器收到的是一整回慢三下：%s" % [slow])
+	ui._close_ward()
+	main._page_id = page
+	main.life.erase("knock")
+	net.sent.clear()
+	await wait(KnockUi.REST + 100)
+
 	# ---- 旧服务器：没有 knock 那一栏，什么都不摆 ----
 	world(null)
 	await wait(900)
@@ -92,6 +116,13 @@ func _run() -> void:
 	await wait(1100)
 	check(ui.busy() and ui.stage.headline().contains("阿蘅"), "定暗号的那一场自己摆出来")
 	check(net.sent.any(func(x): return x[0] == Op.KNOCK and x[1].get("ready") == true), "告诉对门台子摆好了")
+	ui._strike()
+	await wait(2100)
+	ui._strike()
+	check(ui.stage._marks.qing.map(func(x): return int(x)) == [0, KnockUi.SLOW], "说了快慢随你：隔两秒才敲第二下，不从头数：%s" % [ui.stage._marks.qing])
+	ui._mine = []
+	ui.stage.clear("qing")
+	net.sent.clear()
 	await three(ui._strike)
 	var sent := knocks_sent()
 	check(sent.size() == 3 and int(sent[0][1].o) == 0 and absi(int(sent[1][1].o) - 230) < 60 and absi(int(sent[2][1].o) - 790) < 90, "三下带着离头一下多少毫秒：%s" % [sent])

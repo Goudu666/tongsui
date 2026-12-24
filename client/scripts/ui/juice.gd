@@ -568,6 +568,10 @@ func _process(delta: float) -> void:
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * (_shake / 0.18)
 	elif offset != Vector2.ZERO:
 		offset = Vector2.ZERO
+	var card: bool = main.modal != null and main.modal.visible
+	for c in get_children():  # 飘到一半弹出卡来：别压在卡的字上（该落的数照落）
+		if c is Tag or c is Stamp:
+			c.visible = not card
 	_save_t += delta
 	if _dirty and _save_t > 3.0:
 		_save()

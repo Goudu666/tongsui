@@ -25,6 +25,7 @@ function start(solo = false) {
   // 站到一块儿
   const w = R.life().world;
   w.event = null;
+  w.fate = { mirror: null, qing: null, mei: null }; // 只看拍照：今天什么事也没有
   w.actors.mei.y = w.actors.qing.y;
   w.actors.mei.x = w.actors.qing.x + 90;
   const say = (p, body) => assert.ok(R.loop([R.msg(p, OP.PHOTO, body)]));

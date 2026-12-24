@@ -19,7 +19,8 @@ var SKIM_ENTER = 130;
  */
 function skimEdge(s: LifeState, c: Content): boolean {
   var span = function (turn: number) { return focusSpan(c, lifeAgeAt(turn)); };
-  return s.turn < 1 || span(s.turn) !== span(s.turn - 1) || span(s.turn) !== span(s.turn + 1);
+  if (s.turn < 1) return false; // 一世的头一天，要紧的就是见面那一场；演完了、心思也定了，剩下半天剪过去
+  return span(s.turn) !== span(s.turn - 1) || span(s.turn) !== span(s.turn + 1);
 }
 
 /**

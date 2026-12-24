@@ -31,6 +31,7 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 ## 一个键在一张网格上挪不到这么多（米），这张网格就不写它。远了头不到一百来像素高，一个像素两三毫米
 const FAR_LEAST := 0.0018
 const NEAR_LEAST := 0.0002
+const STEP_FAR := 0.028    ## 远处隔多久动一回脸（秒）
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
 const NEAR := 0.42
@@ -72,6 +73,7 @@ var loud := 1.0            ## 离得远，表情往大里演几倍（motion3d.gd
 var hoist := 0.0           ## 张嘴笑时嘴角多提几分：小满的嘴宽，嘴角不提就是一个方口子
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
 var _was_fine := true
+var _owed := 0.0            ## 攒着还没走的时间
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
 var _smirk := 0.0          ## 只挑一边：正的是左边嘴角、右边眉毛（交叉着才俏皮），负的反过来
@@ -175,6 +177,13 @@ const GROUP := {"au1": "brow", "au2": "brow", "au4": "brow", "au5": "lid", "au6"
 
 ## 走一帧。look：眼睛看哪（-1..1，x 往本人左手，y 往上）；blink：眼皮合上几分；puff：这会儿正吸气还是呼气（-1..1）
 func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0) -> void:
+	# 离得远，脸一秒动三十回就够：一张脸走一帧要翻二十来个键，两个主角的脸占了一帧脚本的一成
+	if not fine:
+		_owed += delta
+		if _owed < STEP_FAR:
+			return
+		delta = _owed
+		_owed = 0.0
 	_t += delta
 	if flat and loud > 1.01:
 		p = p.duplicate()

@@ -2,6 +2,7 @@ extends RefCounted
 ## 夜里的光斑、光晕、光束：一堆朝着镜头的板并成一个网格，加在画面上，一批只画一次（shaders/3d/glow_card.gdshader）。
 ##   var g := Glow.new()
 ##   g.soft(灯在哪, 多大, 颜色)          灯边上散开的一团
+##   g.wash(墙上哪儿, 多大, 颜色)       灯照在墙上洇开的一大片，没有边
 ##   g.disc(在哪, 多大, 颜色)            远处的灯虚成一个圆
 ##   g.beam(顶上正中, 半宽, 底有多低, 底下半宽, 颜色)   一束往下的光、水里拖长的倒影
 ##   g.panel(左, 右, 底, 顶, 哪个面, 颜色)          自己亮的一块：灯箱、橱窗。底下那块板白天是什么颜色照旧
@@ -20,6 +21,10 @@ func _init() -> void:
 
 func soft(at: Vector3, r: float, col: Color, k := 1.0) -> void:
 	_quad(at + Vector3(-r, r, 0), at + Vector3(r, r, 0), at + Vector3(r, -r, 0), at + Vector3(-r, -r, 0), col, k, 0.0)
+
+
+func wash(at: Vector3, r: float, col: Color, k := 0.4) -> void:
+	_quad(at + Vector3(-r, r, 0), at + Vector3(r, r, 0), at + Vector3(r, -r, 0), at + Vector3(-r, -r, 0), col, k, 5.0)
 
 
 func disc(at: Vector3, r: float, col: Color, k := 0.6) -> void:

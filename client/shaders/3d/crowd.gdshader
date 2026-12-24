@@ -21,6 +21,6 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		DIFFUSE_LIGHT += lc * shadow_edge(ATTENUATION, FRAGCOORD.xy, dot_px);
 	} else {
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, 0.7, ATTENUATION, FRAGCOORD.xy, dot_px) * lamp_k);
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, 0.7, ATTENUATION, FRAGCOORD.xy, dot_px, 1.0) * lamp_k);
 	}
 }

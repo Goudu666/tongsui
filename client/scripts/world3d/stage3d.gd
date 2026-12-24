@@ -1162,15 +1162,20 @@ func _sync_actors(delta: float) -> void:
 ## 游戏得经得起逛风景截图：海边、河边和四处新风景（SCENIC）、走到取景点跟前（vistas.gd）、人站着看什么（gaze）的时候收掉，背景全清楚。
 ## 多读一次画面、多铺一屏，所以手机上少取几个点，画质降到最后两级就不要了。拍图、量画面要关掉它：命令行加 --no-back-lens
 const BACK_LENS := preload("res://shaders/3d/back_lens.gdshader")
+const TONE := preload("res://shaders/3d/figure_tone.gdshader")
+const TONE_AT := [0.9, 0.6, 0.4]       ## 量人身上哪几处有多深：头、上身、大腿根（人高的几成）。再往下，走路时两腿分开，取到的是后头的墙
 const BACK_AT := 0.6                   ## 立在人后头多远（米）
 const BACK_PX := Vector2(3.6, 5.2)     ## 虚的圆半径（1080 高的像素）：镜头近到 BACK_RUN 倍、BACK_NEAR 倍的时候
 const BACK_GATHER := 0.35
+const BACK_APART := 0.35               ## 照衣服深浅，背后往反的方向让多少
 const BACK_RUN := 1.3
 const BACK_NEAR := 1.84                ## 小孩那么近
 const BACK_FADE := 1.2                 ## 收掉、回来各走几秒
 const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom"]
 static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
 var _back: MeshInstance3D
+var _tone_vp: SubViewport
+var _tone_n := 0                       ## 量了几帧：头几帧当场换，后头慢慢跟
 var _back_k := -1.0                    ## 这会儿开几成（-1 还没开过：头一帧不渐变）
 
 func _sync_back(delta: float) -> void:
@@ -1185,6 +1190,20 @@ func _sync_back(delta: float) -> void:
 		m.shader = BACK_LENS
 		m.render_priority = -7   # 紧跟在描边（-8）后头：身后的线盖掉，光柱、热气、玻璃、招牌字还在它上面
 		m.set_shader_parameter("gather", BACK_GATHER)
+		_tone_vp = SubViewport.new()
+		_tone_vp.size = Vector2i(3, 2)
+		_tone_vp.disable_3d = true
+		_tone_vp.use_hdr_2d = true   # 每帧只盖上去一点点，八位的颜色存不下，会停在半路
+		_tone_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+		var dab := ColorRect.new()
+		dab.size = Vector2(3, 2)
+		var dm := ShaderMaterial.new()
+		dm.shader = TONE
+		dm.set_shader_parameter("soft", soft_vp.get_texture())
+		dab.material = dm
+		_tone_vp.add_child(dab)
+		add_child(_tone_vp)
+		m.set_shader_parameter("tones", _tone_vp.get_texture())
 		m.set_shader_parameter("taps", 6 if phone() else 10)
 		m.set_shader_parameter("soft", soft_vp.get_texture())
 		_back.material_override = m
@@ -1194,12 +1213,30 @@ func _sync_back(delta: float) -> void:
 	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
 	var on := smoothstep(0.0, 1.0, _back_k) * back_open(closeness())
 	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and on > 0.0
+	_tone_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _back.visible else SubViewport.UPDATE_DISABLED
 	if not _back.visible:
+		_tone_n = 0
 		return
 	_back.position = Vector3(_between() / 100.0, f.position.y, f.position.z - BACK_AT)
 	var m := _back.material_override as ShaderMaterial
 	m.set_shader_parameter("px", clampf(remap(closeness(), BACK_RUN, BACK_NEAR, BACK_PX.x, BACK_PX.y), BACK_PX.x, BACK_PX.y))
 	m.set_shader_parameter("on", on)
+	var who: Array[Vector4] = []
+	var at := PackedVector2Array()
+	var size := Vector2(vp.size)
+	for r: String in ["qing", "mei"]:
+		var g: Node3D = figures.get(r)
+		var tall := (1.15 if age == "childhood" else 1.7) * FIG_SCALE
+		var there := g != null and g.visible
+		who.append(Vector4(g.position.x, g.position.y + tall * 0.6, g.position.z, tall * 0.6) if there else Vector4.ZERO)
+		for y: float in TONE_AT:
+			at.append(cam.unproject_position(g.position + Vector3(0.0, tall * y, 0.0)) / size if there else Vector2(0.5, 0.5))
+	m.set_shader_parameter("who", who)
+	m.set_shader_parameter("apart", BACK_APART)
+	var tm := (_tone_vp.get_child(0) as ColorRect).material as ShaderMaterial
+	tm.set_shader_parameter("at", at)
+	tm.set_shader_parameter("keep", 1.0 if _tone_n < 4 else 1.0 - exp(-delta / 0.9))
+	_tone_n += 1
 
 
 ## 照镜头远近开几成：退到 1.17 倍以内（world_view 的 PUSH_REST 是 1.15）全收掉，跑着的那么近就开足

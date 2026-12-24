@@ -8,6 +8,9 @@ extends "res://scripts/world3d/set3d.gd"
 
 const W := 19.2
 const ZB := -2.65      ## 后墙内皮
+const Glow := preload("res://scripts/world3d/glow3d.gd")
+const DESK_LAMP := Vector3(6.6, 2.4, -0.5)
+const STOVE_LAMP := Vector3(15.4, 2.4, -0.5)
 const ZF := 1.0        ## 正面剖切线
 const CEIL := 3.68     ## 比新家矮一截的屋顶底面（更显局促温热）
 const ROOF := 3.92
@@ -72,6 +75,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_pot_steam()
 	_seasonal_props()
 	_add_lamps()
+	_night_glow()
 	_quiet_shadows(self)
 	set_look(look)
 	set_season(season)
@@ -695,13 +699,32 @@ func set_season(season: String) -> void:
 		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 
 
+## 夜里一间屋一处主光：租的屋子是书桌那盏台灯，公用厨房是灶台上头那盏；别的灯都让着，压到三成（set3d.lamp_share）。
+## 灯下暖、窗边冷：床头一串小灯各亮一点，窗外的夜色在地上铺一道蓝
+func _night_glow() -> void:
+	heroes = [DESK_LAMP, STOVE_LAMP]
+	var amber := Color(1.0, 0.70, 0.36)
+	var cold := Color(0.34, 0.50, 0.92)
+	var g := Glow.new()
+	for i in 10:
+		var t := float(i) / 9.0
+		g.soft(Vector3(1.42 + 2.06 * t, 2.66 - 0.10 * sin(t * PI * 3.0) * sin(t * PI * 3.0), ZB + 0.12), 0.17, amber, 0.95)
+	g.soft(Vector3(2.45, 2.3, ZB + 0.2), 1.7, amber, 0.26)
+	g.soft(Vector3(6.95, 1.16, -1.95), 0.42, amber, 0.9)          # 台灯
+	g.soft(Vector3(6.95, 1.3, -2.3), 1.5, amber, 0.34)
+	g.panel(3.92, 5.74, 1.09, 2.43, ZB - 0.02, cold, 0.20)        # 窗
+	g.pool(Vector3(4.83, 0.014, 0.0), 0.8, ZB + 0.1, -0.2, cold, 0.34)
+	g.soft(Vector3(15.25, 1.75, -1.9), 1.5, Color(1.0, 0.86, 0.62), 0.22)   # 灶台上头的灯
+	add_child(g.mesh())
+
+
 func _add_lamps() -> void:
-	# 共 6 盏灯（<= 8）。屋里的圈彼此接上、够得到地：一间屋一个亮度，不是台上打的追光
+	# 共 6 盏灯（<= 8）。圈彼此接上、够得到地，不是台上打的追光；夜里谁主谁从见 _night_glow
 	_add_lamp(Vector3(2.4, 2.4, -0.5), Color(1.0, 0.84, 0.60), 6.5, 1.5, 0.25)
-	_add_lamp(Vector3(6.6, 2.4, -0.5), Color(1.0, 0.82, 0.56), 6.5, 1.6, 0.35)
+	_add_lamp(DESK_LAMP, Color(1.0, 0.82, 0.56), 6.5, 1.6, 0.35)
 	_add_lamp(Vector3(9.2, 2.4, -0.7), Color(1.0, 0.84, 0.60), 5.0, 1.4, 0.35)
 	_add_lamp(Vector3(12.2, 2.5, -0.5), Color(0.98, 0.94, 0.82), 6.0, 1.4, 0.32)
-	_add_lamp(Vector3(15.4, 2.4, -0.5), Color(1.0, 0.89, 0.68), 6.0, 1.6, 0.48)
+	_add_lamp(STOVE_LAMP, Color(1.0, 0.89, 0.68), 6.0, 1.6, 0.48)
 	_add_lamp(Vector3(18.2, 2.5, -0.5), Color(1.0, 0.86, 0.62), 5.0, 1.3, 0.25)
 
 

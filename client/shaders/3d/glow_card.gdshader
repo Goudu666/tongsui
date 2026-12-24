@@ -3,6 +3,7 @@ shader_type spatial;
 // UV2.x 说是哪一种：0 灯边上散开的一团，1 镜头虚掉的一个圆光斑，2 从上往下、越走越淡的一束，
 // 3 一整块自己亮的板（灯箱、橱窗：上头亮、底下暗一点），
 // 4 躺在湿地上的一道倒影：横着断成一条一条，越近越淡。
+// 5 墙上洇开的一大片：没有档，慢慢暗下去（灯照在墙上，不是灯自己）。
 // 画风里光是有边的：光斑是平的一块、边上一圈亮；散开的那团只有三档，不是一片雾。
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -26,6 +27,9 @@ void fragment() {
 		a = 0.55 * s * s + 0.16 * smoothstep(0.30, 0.34, s) + 0.24 * smoothstep(0.62, 0.66, s);
 	} else if (UV2.x < 1.5) {
 		a = (1.0 - smoothstep(0.92, 0.98, d)) * mix(0.62, 1.0, smoothstep(0.70, 0.92, d));
+	} else if (UV2.x > 4.5) {
+		float s = max(1.0 - d, 0.0);
+		a = s * s * (3.0 - 2.0 * s);
 	} else if (UV2.x > 3.5) {
 		float side = 1.0 - smoothstep(0.35, 1.0, abs(p.x));
 		float row = floor(wpos.z * 13.0);

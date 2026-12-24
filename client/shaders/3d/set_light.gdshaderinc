@@ -29,12 +29,14 @@ float sun_lit(float ndl, float att, vec2 frag, float px) {
 }
 
 // 路灯、台灯：灯底下整块亮，外头一圈网点，再外头不亮。
+// back：离人身后多远（0 到 1）。人跟前的地上是网点；身后的墙上慢慢暗下去，不然墙上印着一个硬边的圆，像舞台追光
 // 灯开得多足只管亮度封顶，不管圈的大小（圈由 omni_range 定）
-vec3 lamp_lit(vec3 lc, float ndl, float att, vec2 frag, float px) {
+vec3 lamp_lit(vec3 lc, float ndl, float att, vec2 frag, float px, float back) {
 	float v = att * smoothstep(-0.12, 0.3, ndl);
-	float core = ink_step(0.30, v);
-	float ring = ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.20, 0.31, v) * 0.8);
+	float core = ink_step(0.34, v);
+	float ring = ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.12, 0.35, v) * 0.85);
+	float lit = mix(max(core, ring), smoothstep(0.02, 0.62, v), back);
 	vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	// 圈里不是一块死亮：灯底下最亮，往圈边上落一档
-	return c * mix(0.66, 1.0, smoothstep(0.25, 1.0, v)) * max(core, ring);
+	return c * mix(0.66, 1.0, smoothstep(0.25, 1.0, v)) * lit;
 }

@@ -3,7 +3,7 @@
 // 发的是客户端会发的消息（MOVE 一跳一步地走过去、EXIT 换图、ACT、PASS、CHOOSE），所以量出来的是「真人大概要玩多久」。
 // 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、主线断档（很久碰不上一件主线）、报错（服务器回 ERROR）。
 //
-// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--quiet]
+// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--life=life.json] [--quiet]
 //   PERSONA=careful|casual  careful：照着纸带上的「下一件事」走、能搭伴就搭伴；casual：一半时候随便逛、常常「就这么过」
 //   AWAY=20:26              梅在第 20~26 个日子掉线（影子替她过），回来接着玩
 //   TAPS=1                  数按了多少下（tools/taps.mjs 用）：每个日子、每个人，按类别记在 --json 的 days[].taps 里
@@ -24,6 +24,7 @@ import { G, C, J, fakeNakama, room, logger } from "../server/test/harness.mjs";
 const args = process.argv.slice(2);
 const LIVES = Number(args.find((a) => /^\d+$/.test(a)) || 3);
 const SEED0 = Number((args.find((a) => a.startsWith("--seed=")) || "--seed=1").slice(7));
+const LIFE_OUT = (args.find((a) => a.startsWith("--life=")) || "").slice(7); // 走到结局的那份 life，给 tools/shots/scroll.gd 画长卷
 const JSON_OUT = (args.find((a) => a.startsWith("--json=")) || "").slice(7);
 const QUIET = args.includes("--quiet");
 const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、主线没走完、再来一世进不了投胎，就退出码 1
@@ -688,6 +689,7 @@ function playLife(seed) {
   const s = R.life();
   if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), ...dayTaps(), turn: lastTurn, sec: seconds() - dayStart, slots: daySlots });
   rep.skills = s.persons ? Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].flags.filter((f) => f.startsWith("sk_"))])) : {};
+  if (LIFE_OUT) writeFileSync(LIFE_OUT, JSON.stringify(s));
   rep.end = rep.end || { phase: s.phase, died: s.persons && Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].diedAtAge])), ending: s.ending && s.ending.pair, turns: s.turn };
   // 章耗时
   for (const d of rep.days) {

@@ -121210,7 +121210,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "63e88f6b365c",
+ "version": "1aaaa643b1b2",
  "drama": {
   "recall": {
    "letter": {
@@ -126013,10 +126013,20 @@ var CONTENT: Content = {
    "t_blackboard": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "never": "「谁跟{ta}啊。」你说。这回没人笑了。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "never": "「谁跟{ta.nick}啊。」你说。这回没人笑了。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "never": "「谁跟{ta}啊。」你说。这回没人笑了。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -126651,10 +126661,20 @@ var CONTENT: Content = {
    "j_haircut": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "you": "「先剃{ta}。」你说。说完往后退了一步。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "you": "「先剃{ta.nick}。」你说。说完往后退了一步。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "you": "「先剃{ta}。」你说。说完往后退了一步。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -126859,10 +126879,20 @@ var CONTENT: Content = {
    "j_ximian": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "never": "「谁看得上{ta}啊。」你说。盘子有点烫手。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "never": "「谁看得上{ta.nick}啊。」你说。盘子有点烫手。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "never": "「谁看得上{ta}啊。」你说。盘子有点烫手。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -127243,10 +127273,20 @@ var CONTENT: Content = {
    "pl_pk_boat": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "legs": "「{ta}腿不行，不坐了。」你说。你没回头看。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "legs": "「{ta.nick}腿不行，不坐了。」你说。你没回头看。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "legs": "「{ta}腿不行，不坐了。」你说。你没回头看。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -127259,10 +127299,20 @@ var CONTENT: Content = {
    "pl_md_owed": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "them": "「是{ta}欠的。」你说。老板看了你一眼。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "them": "「是{ta.nick}欠的。」你说。老板看了你一眼。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "them": "「是{ta}欠的。」你说。老板看了你一眼。"
+        }
+       }
+      ]
      },
      {
       "same": false,

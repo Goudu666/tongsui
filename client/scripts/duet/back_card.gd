@@ -41,7 +41,7 @@ class Big extends Control:
 	func _init(x: Dictionary, by: String) -> void:
 		ink = Ink.lines(x.ink)
 		who = str(x.by)
-		foot = "%s贴的，%d 岁" % [by, int(x.age)]
+		foot = "%s，%d 岁" % [by, int(x.age)]
 		custom_minimum_size = Vector2(560, 428)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 

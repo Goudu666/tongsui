@@ -1282,7 +1282,7 @@ scenes:
       - { same: false, ta: { stranger: "「不认识。」{ta}说完就走了。几个人都看着你。" } }
   t_blackboard:
     after:
-      - { same: false, me: { never: "「谁跟{ta}啊。」你说。这回没人笑了。" } }
+      - { any: [ { same: false, me: { never: "「谁跟{ta.nick}啊。」你说。这回没人笑了。" } }, { same: false, me: { never: "「谁跟{ta}啊。」你说。这回没人笑了。" } } ] }
       - { same: false, ta: { never: "「谁跟谁啊。」{ta}站起来说。你手里的书翻了一页。" } }
   mt_screen_back:
     after:
@@ -1448,7 +1448,7 @@ scenes:
       - { same: false, ta: { tug: "伞往{ta}那边歪了。你湿了半边。" } }
   j_haircut:
     after:
-      - { same: false, me: { you: "「先剃{ta}。」你说。说完往后退了一步。" } }
+      - { any: [ { same: false, me: { you: "「先剃{ta.nick}。」你说。说完往后退了一步。" } }, { same: false, me: { you: "「先剃{ta}。」你说。说完往后退了一步。" } } ] }
       - { same: false, ta: { you: "「先剃那个。」{ta}指着你。推子就过来了。" } }
   hb_draw_sit:
     after:
@@ -1500,7 +1500,7 @@ scenes:
       - { same: false, ta: { junk: "「破烂还真不少。」{ta}说。家里大人在门里头，听见了。" } }
   j_ximian:
     after:
-      - { same: false, me: { never: "「谁看得上{ta}啊。」你说。盘子有点烫手。" } }
+      - { any: [ { same: false, me: { never: "「谁看得上{ta.nick}啊。」你说。盘子有点烫手。" } }, { same: false, me: { never: "「谁看得上{ta}啊。」你说。盘子有点烫手。" } } ] }
       - { same: false, ta: { never: "「谁看得上啊。」{ta}笑着说。你端着盘子站了一下。" } }
   pl_md_talk:
     after:
@@ -1596,11 +1596,11 @@ scenes:
       - { same: false, ta: { tune: "「你跑调，别去了。」{ta}说。你坐在底下，跟着哼。" } }
   pl_pk_boat:
     after:
-      - { same: false, me: { legs: "「{ta}腿不行，不坐了。」你说。你没回头看。" } }
+      - { any: [ { same: false, me: { legs: "「{ta.nick}腿不行，不坐了。」你说。你没回头看。" } }, { same: false, me: { legs: "「{ta}腿不行，不坐了。」你说。你没回头看。" } } ] }
       - { same: false, ta: { legs: "「腿不行，不坐了。」{ta}替你说了。你的腿今天不疼。" } }
   pl_md_owed:
     after:
-      - { same: false, me: { them: "「是{ta}欠的。」你说。老板看了你一眼。" } }
+      - { any: [ { same: false, me: { them: "「是{ta.nick}欠的。」你说。老板看了你一眼。" } }, { same: false, me: { them: "「是{ta}欠的。」你说。老板看了你一眼。" } } ] }
       - { same: false, ta: { them: "「是那一个欠的。」{ta}说。你把钱掏出来了。" } }
   c_goldfish:
     after:

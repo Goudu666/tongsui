@@ -163,7 +163,9 @@ func _run() -> void:
 	if _want("p6"):
 		nk.view = base.merged({"ask": "new", "past": "慢半拍"}, true)
 		nk.ask("new")
-		main.modal_body.find_child("NickEdit", true, false).text = "糖罐儿"
+		var edit: LineEdit = main.modal_body.find_child("NickEdit", true, false)
+		edit.text = "糖罐儿"
+		edit.text_changed.emit(edit.text)
 		await _snap("p6_name", 1.6)
 		main._close_modal()
 	if _want("p7"):

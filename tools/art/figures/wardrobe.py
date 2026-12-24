@@ -822,6 +822,11 @@ def _tucked(s, K, C, L, R, pants, over):
     L, R = [ease_in(q, D.tuck(D.tuck(q, True, under, .010), True, over, gap), C[-1, :, 1].mean()) for q in (L, R)]
     # 裤脚罩在鞋外头，后跟不从布里顶出来
     foot = [boot(s, n, .125 * s.H / 1.76) if pants.get("shoes") == "hitop" else shoe(s, n, up=LOW.get(pants.get("shoes"), {}).get("up", .052), peak=1.0 if pants.get("shoes") in LOW else 0.0) for n in "lr"]
+    if pants.get("rib"):  # 裤脚有松紧的，平平地箍在鞋口上头，不往鞋面上搭
+        body = D.Hull([s.trunk])  # 外套敞得开，胯两边看得见：往里掖过头的裤腰推回身子外头
+        low = K[-1, :, 1].mean() + .012  # 只管里衣下摆往下露出来的那一截，往上还掖着
+        L, R = [q + (D.clear(q, True, body, .002) - q) * np.clip((low - q[..., 1:2]) / .015, 0, 1) for q in (L, R)]
+        return *[gathered(D.even(q, True, .8), s.J["an_" + n], *pants["rib"]) for q, n in ((L, "l"), (R, "r"))], foot
     if pants.get("shoes") in LOW:
         L, R = [hem_on(D.even(q, True, .8), f, pants.get("fall", .030)) for q, f in zip((L, R), foot)]
         return L, R, foot
@@ -954,6 +959,40 @@ def _high_shoes(s, kind, foot):
     return out
 
 
+def flung(C, chest, hem, top=.12):
+    """敞着的外套，两襟往两边甩开：绕着身子把前头那半圈往后推，越到下摆开得越大（度，正中算起一边多少）。后背不动。"""
+    v, n = np.linspace(0, 1, len(C)), C.shape[1]
+    want = np.radians(np.interp(v, [0, top, .45, 1], [0, chest * .5, chest, hem]))[:, None]
+    mid = np.stack([np.zeros(len(C)), (C[..., 2].min(1) + C[..., 2].max(1)) / 2], 1)[:, None]
+    d = C[..., [0, 2]] - mid
+    sd = np.where(np.arange(n) < n / 2, 1, -1) * np.sign(C[:, n // 4, 0].mean())  # 哪一襟：照裁片认，垂下来搭过正中的也推回自己那边
+    a, r = np.arctan2(d[..., 0] * sd, d[..., 1]), np.linalg.norm(d, axis=-1)  # 0 是正前，往自己那边是正
+    a = np.where(a < -np.pi / 2, a + 2 * np.pi, a)
+    for h in (slice(0, n // 2), slice(n - n // 2, n)):
+        e = a[:, h][:, :1] if h.start == 0 else a[:, h][:, -1:]
+        w = np.maximum(want, e)
+        q = np.clip((a[:, h] - e) / (np.pi - e), 0, 1)
+        a[:, h] = np.where(a[:, h] > np.pi, a[:, h], w + (np.pi - w) * (q + (1 - q) ** 2 * q * (w - e) / np.pi * -.8))
+    f = np.clip(1 - np.abs(a) / np.pi, 0, 1) ** 1.6
+    r = r * (1 + .10 * f * (want / np.radians(max(hem, 1))) * np.clip((v - .4) / .6, 0, 1)[:, None])  # 甩开的那片离身子远一点
+    out = C.copy()
+    out[..., 0], out[..., 2] = mid[..., 0] + r * np.sin(a) * sd, mid[..., 1] + r * np.cos(a)
+    return out
+
+
+def gathered(L, at, start, size):
+    """裤脚有松紧：从 start 往下收到贴着脚脖子（at 是脚踝的骨头，size 半径），收口上头那一截鼓出来堆着。"""
+    v = np.linspace(0, 1, len(L))
+    t = (np.clip((v - start) / (.95 - start), 0, 1) ** 2.4)[:, None, None]
+    c = L.mean(1, keepdims=True) * (1 - t) + np.array([at[0], 0, at[2] - .004]) * t
+    d = (L - c) * [1, 0, 1]
+    r = np.linalg.norm(d, axis=-1, keepdims=True)
+    a = np.arange(L.shape[1]) / L.shape[1] * 2 * np.pi
+    pile = (np.exp(-((v - .885) / .035) ** 2)[:, None] * (.004 + .0030 * np.sin(7 * a + 1.3)))[..., None]  # 堆出来的几道褶
+    want = r * (1 - t) + np.minimum(r, size) * t + pile
+    return L + d / np.maximum(r, 1e-6) * (want - r)
+
+
 def _suit(body, girl, pants, knit, coat, lap, coll, slots, extra=None, paint=None):
     """外套加里衣加长裤，大人都是这一套裁法，尺寸不同：裤子和袖子先落，毛衣套在裤子外头，外套套在最外头。
     extra(s, C, K, SL, SR) 再往上缝别的小件；paint 哪一件的哪几块染别的颜色：(颜色格, 竖着从几成, 到几成, 横着从几成, 到几成)。"""
@@ -997,6 +1036,8 @@ def _suit(body, girl, pants, knit, coat, lap, coll, slots, extra=None, paint=Non
         k = np.clip((np.linspace(0, 1, len(C)) - .60) / .30, 0, 1)[:, None]  # 下摆放平：布搭在屁股上，身后会垂成一个弧
         print("下摆高低差 %.3f 米" % np.ptp(C[-1, :, 1]))
         C[..., 1] += (C[..., 1].mean(1, keepdims=True) - C[..., 1]) * k * k * (3 - 2 * k)
+    if coat.get("fling"):
+        C = flung(C, *coat["fling"])
     C = D.even(C, False, wide=45)
     if coat.get("puff"):  # 绗了线的羽绒、棉花：一格一格真鼓出来，剪影上看得见，不只画在法线上
         C, SL, SR = [puffed(q, cl, *coat["puff"], up) for q, cl, up in ((C, False, 0), (SL, True, 1), (SR, True, 1))]
@@ -1718,7 +1759,7 @@ def girl_middle(body):
         out.append(piece("belttail", tail, False, "leather", (2, 1), flip=False, relief=edge_relief))
         for n_, S in (("l", SL), ("r", SR)):  # 袖口一道襻
             out.append(piece("sleevecuff_" + n_, gaussian_filter1d(cuff(S, .84, .90, .0045), .8, axis=0), True, "trim", (2, 5), relief=lambda s_, r_, W_, H_: stitch(np.minimum(r_, H_ - r_) - .004, s_)))
-        return out + hairstick(s, -.30)
+        return out + hairstick(s, "side")
     return _suit(body, True, dict(TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .008, .016, .024, .030, .034])),
                  dict(hem=.09, dip=.020, roll=.076, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
                  dict(stuff="crepe", hem=-.200, open=6.0, lip=True, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
@@ -1756,7 +1797,7 @@ def girl_old(body, arms="top", stick=True, thin=False, also=None, paint=None):
             out.append(piece("frog_%d_k" % i, w[0] + n[0] * .010 + e * .0062, True, "trim", (1, 1)))  # 中间的疙瘩
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(cuff(S, .90 if thin else .93, 1.0, .004), .8, axis=0), True, "trim", (3, 8)))
-        return out + (hairstick(s, -.16) if stick else []) + (also(s, C, K, SL, SR) if also else [])
+        return out + (hairstick(s, "top") if stick else []) + (also(s, C, K, SL, SR) if also else [])
     puff = dict(stuff="wool", hem=-.045, open=.3, lip=True, cap=.26 if arms == "top" else .12, relief=quilt_relief, arm=quilt_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.007, .012, .028, .038, .046, .058]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.003, .006, .016, .022, .024, .028]))
     if thin:
         puff.update(stuff="crepe", hem=-.030, short=.45, cap=.62, relief=lambda s, r, W, H: seam(s - W * .27) + seam(s - W * .73), arm=lambda s, r, W, H: seam(s - W * .02),
@@ -1921,10 +1962,15 @@ def piping(line, r, n=8):
     return p[:, None] + (x[:, None] * np.cos(a) + y[:, None] * np.sin(a)) * r
 
 
-def hairstick(s, low):
-    """髻上横着插的一根红簪子，一头一粒珠。小时候的红头绳、二十来岁的红发卡，到老都在头上留一点红。"""
+STICK = dict(low=((-.60, .22, -1.20), (.62, .00, -1.22)),       # 横穿后颈上头的髻
+             top=((-.68, 1.60, -.84), (.68, 1.36, -.90)),        # 横穿头顶的髻，正面看两头都露着
+             side=((-.46, -.10, -1.24), (.10, -.66, -1.26)))     # 别在侧马尾的根上
+
+
+def hairstick(s, where="low"):
+    """髻上横着插的一根红簪子，一头一粒珠。小时候的红头绳、二十来岁的红发卡，到老都在头上留一点红。发型换了，簪子跟着换地方。"""
     c, R = s.b["skull"]
-    a, b = np.array([-.60, low + .24, -1.20]), np.array([.62, low + .02, -1.22])
+    a, b = np.array(STICK[where])
     t = np.linspace(0, 1, 14)[:, None]
     u, v = np.linspace(-np.pi, np.pi, 14, endpoint=False), np.linspace(.05, np.pi - .05, 8)[:, None]
     e = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v) + 0 * u], -1)
@@ -2082,28 +2128,35 @@ def head_at(s, az, el, off):
 
 
 def boy_teen(body):
-    """少年小满：藏青运动服校服，拉链拉一半，胸口、袖子、裤腿外侧一道白一道青，里头白短袖，球鞋。"""
+    """少年小满：藏青运动服校服，拉链敞着，下摆往两边甩开，胸口、袖子、裤腿外侧一道白一道青，里头白短袖，裤脚松紧收在脚脖子上头，球鞋。
+    敞着、往外甩、裤腿鼓裤脚紧：二十来岁那身短而贴，涂黑了两个人分得开。"""
     def more(s, C, K, SL, SR):
         out = []
         for i, u in enumerate((.004, .996)):
-            out.append(piece("zip_%d" % i, ribbon(C, False, [(u, .30), (u, .985)], .008, .002), False, "metal", (4, 2), flip=False, relief=lambda s, r, W, H: .0014 * bump((r / .0042) % 1 - .5, .4)))
+            out.append(piece("zip_%d" % i, ribbon(C, False, [(u, .035), (u, .985)], .008, .002), False, "metal", (4, 2), flip=False, relief=lambda s, r, W, H: .0014 * bump((r / .0042) % 1 - .5, .4)))
         c = Cloth(C, False)
         W_, H = float(np.linalg.norm(np.diff(C[len(C) // 3], axis=0), axis=-1).sum()), c.down[-1]
         out += school_badge(c, .098 * k, .190 * k, k)
         for j, sd in enumerate((.105, -.105)):  # 斜插兜，兜口一道拉链
             out.append(piece("placket_pocket%d" % j, patch(c, sd * k, .455 * k, .013 * k, .125 * k, .0034, tilt=.42 * np.sign(sd), round_=.06), False, "trim", (1, 1), flip=False, relief=lambda s_, r_, W_, H_: .0016 * bump(s_ - W_ * .5, .0022) + .0009 * bump((r_ / .0040) % 1 - .5, .4) * bump(s_ - W_ * .5, .0030)))
-        out.append(piece("zip_pull", patch(c, .002, .30 * H + .012 * k, .007 * k, .024 * k, .0075, round_=.3), False, "metal", (1, 1), flip=False))
+        out.append(piece("zip_pull", patch(c, .004 * k, .95 * H, .007 * k, .024 * k, .0075, round_=.3), False, "metal", (1, 1), flip=False))
+        ones = lambda a, b: np.ones_like(a * b)
+        for n, L in zip("lr", s.legs):  # 裤脚提上来了，露一截白袜子；袜口塞在裤脚里头
+            out.append(piece("legsock_" + n, D.tuck(sock(s, n, .27)[:, :-1], True, D.Hull([shell(L, True)]), .003), True, "socks", (4, 4), relief=lambda s_, r_, W_, H_: .0010 * bump((s_ / .0055) % 1 - .5, .5) * ones(s_, r_)))
+        for n, L in zip("lr", s.legs):  # 裤脚一圈松紧
+            q = gaussian_filter1d(cuff(gaussian_filter(L, (3, 5, 0), mode=("nearest", "wrap", "nearest")), .945, 1.0, .0030), 1.0, axis=0)
+            out.append(piece("legcuff_" + n, q, True, "trim", (3, 5), hang=lambda x: s.J["kn_l"][1] - x[:, 1], relief=lambda s_, r_, W_, H_: .0010 * bump((s_ / .0065) % 1 - .5, .5) * ones(s_, r_)))
         return out
     k = float(np.asarray(body["v"])[:, 1].max()) / 1.70
     q = lambda f: (lambda v: f(v) * k)
     side = lambda u, a, b: [("paper", a, b, u - .035, u + .035), ("accent", a, b, u + .050, u + .072)]
     track = lambda s, r, W, H: seam(s - W * .02) + .0016 * step(.030 - (H - r), .002)
-    return _suit(body, False, dict(TROUSERS, rise=.10 * k, hem=-.022, cut=.97, sink=.010, shoes="sneaker", relief=track, ease=q(lerp([0, .15, .3, .55, .8, 1], [.006, .014, .024, .036, .038, .034]))), dict(hem=.04, dip=NECK, ease=q(lerp([0, 1], [.006, .012]))),
-                 dict(stuff="wool", hem=-.045 * k, open=.3, lip=True, relief=lambda s, r, W, H: seam(s - W * .27) + seam(s - W * .73) + .0016 * step(.034 - (H - r), .002) + .0008 * (H - r < .034) * bump((s / .0065) % 1 - .5, .5), arm=lambda s, r, W, H: seam(s - W * .02) + .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .032) * bump((s / .0065) % 1 - .5, .5),
-                      ease=q(lerp([0, .12, .3, .5, .85, 1], [.006, .010, .028, .042, .050, .034])), sleeve=q(lerp([0, .09, .18, .5, .85, 1], [.002, .005, .015, .022, .024, .020]))),
-                 dict(low=.30, neck=46, lapel=False), dict(wide=.03, stand=.024, fall=.040, tip=.052, gorge=.45, notch=.004, soft=True), ("inner",), more,
+    return _suit(body, False, dict(TROUSERS, rise=.10 * k, hem=.022, floor=.084, cut=.97, sink=.0, rib=(.70, .046), shoes="sneaker", relief=track, ease=q(lerp([0, .15, .3, .55, .78, .92, 1], [.006, .016, .028, .040, .044, .030, .010]))), dict(hem=.004, dip=NECK, relief=lambda s, r, W, H: stitch(H - r - .014, s, on=np.ones_like(s * r)), ease=q(lerp([0, 1], [.006, .012]))),
+                 dict(stuff="wool", hem=-.045 * k, open=9.0, lip=True, fling=(15, 27), relief=lambda s, r, W, H: seam(s - W * .27) + seam(s - W * .73) + .0016 * step(.034 - (H - r), .002) + .0008 * (H - r < .034) * bump((s / .0065) % 1 - .5, .5), arm=lambda s, r, W, H: seam(s - W * .02) + .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .032) * bump((s / .0065) % 1 - .5, .5),
+                      ease=q(lerp([0, .12, .3, .5, .85, 1], [.006, .010, .026, .046, .074, .082])), sleeve=q(lerp([0, .09, .18, .5, .85, 1], [.002, .005, .015, .022, .024, .020]))),
+                 dict(low=.16, neck=50, lapel=False), dict(wide=.03, stand=.024, fall=.040, tip=.052, gorge=.45, notch=.004, soft=True), ("inner",), more,
                  dict(coat=[(c, a, b, u, v) for c, a, b in (("paper", .315, .425), ("accent", .435, .455)) for u, v in ((0, .172), (.318, .682), (.828, 1))],  # 腋下那面墙上不画
-                      sleeve_l=side(.75, .10, .93), sleeve_r=side(.25, .10, .93), leg_l=side(.75, .0, 1), leg_r=side(.25, .0, 1)))
+                      sleeve_l=side(.75, .10, .93), sleeve_r=side(.25, .10, .93), leg_l=side(.75, .0, 1), leg_r=side(.25, .0, 1), legsock_l=[("accent", .56, .66, 0, 1)], legsock_r=[("accent", .56, .66, 0, 1)]))
 
 
 def girl_teen(body):

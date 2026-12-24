@@ -67,7 +67,8 @@ def patch(path: str) -> None:
             struct.pack_into("<I", xml, at, struct.unpack_from("<I", xml, at)[0] | ALL)
         with zipfile.ZipFile(tmp, "w") as dst:
             for one in src.infolist():
-                dst.writestr(one, bytes(xml) if one.filename == "AndroidManifest.xml" else src.read(one.filename), one.compress_type)
+                # 压得松一点快二十秒；Godot 出包时会自己重压
+                dst.writestr(one, bytes(xml) if one.filename == "AndroidManifest.xml" else src.read(one.filename), one.compress_type, 1)
     os.replace(tmp, path)
     print(f"{path}：补上 {'、'.join(NEED.values())}")
 

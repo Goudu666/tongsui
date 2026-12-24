@@ -168,6 +168,8 @@ bash tools/make_release_keystore.sh --gh   # 装了 gh CLI：生成后直接写�
 | 部署 | `deploy/ci-smoke.sh`：一键安装（localhost 自签证书）、HTTPS、设备登录、RPC、端口只绑本机、备份恢复、更新 |
 | 安卓 | 拉插件、字体裁剪（25.6 MB → 3.4 MB）、无头冒烟测试（主界面 / 联机页 / 服务器设置 / 离线逛逛）、导出、签名校验 |
 
+**导入好的资源会留着用**（`.github/actions/godot-import`）。从头导一遍图、模型、声音要七到十分钟，所以各项检查先取回上回导好的，只重导改过的；这一项跑绿了再存一份。引擎认旧货只比源文件，导入设置（`.import`）或导入脚本（`client/import/` 连着它 `load` 的那些）改了它看不出来，会照用旧模型，所以 `tools/ci/import_cache.sh` 另记一份账，对不上的重导。疑心用了旧货：把 `action.yml` 里的 `godot-import-1` 改成 `godot-import-2`，全部从头来一遍。
+
 ## 运维
 
 以下命令都在服务器上执行，代码目录是 `/opt/tongsui`。

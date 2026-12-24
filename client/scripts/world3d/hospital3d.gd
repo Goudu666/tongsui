@@ -280,7 +280,7 @@ func _ward_hall() -> void:
 		_label(str(d[1]), Vector3(dx, 2.48, ZB + 0.075), 0.0044, Color("#f4f6f2"))
 	# 消防栓箱与圆挂钟
 	bx("red_cross", 13.72, 14.12, 0.96, 1.56, ZB, ZB + 0.08)
-	prop("wall_clock", Vector3(13.95, 2.62, ZB), 0.0, 1.15)
+	prop("wall_clock", Vector3(13.95, 3.12, ZB), 0.0, 1.15)   # 挂高：两米六正好长在大人头上
 
 	# --- 开水房（16.5..18.9，白瓷砖壁面 + 不锈钢热水箱 + 白气）---
 	bx("hosp_tile", 16.5, 18.9, 0.0, CEIL, ZB - 0.22, ZB)

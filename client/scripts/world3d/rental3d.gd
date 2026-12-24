@@ -11,6 +11,7 @@ const ZB := -2.65      ## 后墙内皮
 const ZF := 1.0        ## 正面剖切线
 const CEIL := 3.68     ## 比新家矮一截的屋顶底面（更显局促温热）
 const ROOF := 3.92
+const HALL_WIN := Rect2(10.9, 1.72, 1.9, 1.42)   ## 走廊水池上头那扇窗
 const MAX_LAMPS := 8
 
 const MERGE := {
@@ -249,7 +250,7 @@ func _room_curtain() -> void:
 func _opposite_building() -> void:
 	# 窗外紧贴的另一栋楼（距离仅 ~3.4 米），夜里亮着一格格暖灯窗
 	_begin()
-	bx("opp_wall", 0.5, 11.5, -2.5, 8.8, -8.5, -6.1)
+	bx("opp_wall", 0.5, 11.1, -2.5, 8.8, -8.5, -6.1)
 	for f: int in 4:
 		var wy: float = -1.65 + float(f) * 2.35
 		for i: int in 5:
@@ -270,7 +271,20 @@ func _opposite_building() -> void:
 
 func _rent_hall() -> void:
 	bx("hall_floor", 10.0, W, -0.02, 0.008, ZB, ZF)
-	bx("hall_wall", 10.0, W, 1.18, CEIL, ZB - 0.22, ZB)
+	# 水池上头一扇真窗：合租的走廊是一筒灰，得有个地方透亮、看得见外头
+	wall("hall_wall", 10.0, W, 1.18, CEIL, ZB, 0.22, [Rect2(HALL_WIN.position, HALL_WIN.size)])
+	var wx0: float = HALL_WIN.position.x
+	var wx1: float = HALL_WIN.end.x
+	var wy0: float = HALL_WIN.position.y
+	var wy1: float = HALL_WIN.end.y
+	for yy: float in [wy0, wy1 - 0.05]:
+		bx("door_old", wx0, wx1, yy, yy + 0.05, ZB - 0.12, ZB - 0.04)
+	for xx: float in [wx0, (wx0 + wx1) * 0.5 - 0.025, wx1 - 0.05]:
+		bx("door_old", xx, xx + 0.05, wy0, wy1, ZB - 0.12, ZB - 0.04)
+	bx("concrete", wx0 - 0.08, wx1 + 0.08, wy0 - 0.06, wy0, ZB - 0.2, ZB + 0.12)
+	prop("pot_flower", Vector3(wx1 - 0.32, wy0, ZB + 0.02), 0.0, 0.9)
+	cyl("basin_red", Vector3(wx0 + 0.3, wy0, ZB + 0.02), 0.09, 0.08, 0.3, 10)
+	beam(Vector3((wx0 + wx1) * 0.5, wy1 - 0.1, ZB + 0.12), Vector3(wx1 + 1.3, 0.06, 0.2), 1.6, "day", 0.6, 2.4)
 	bx("hall_wain", 10.0, W, 0.0, 1.18, ZB - 0.22, ZB + 0.015)
 	# 公用厨房后墙贴砖
 	bx("kitchen_tile", 13.75, 16.75, 0.8, 2.28, ZB, ZB + 0.025)
@@ -324,7 +338,7 @@ func _rent_hall() -> void:
 	# 走廊里各家的东西：洗衣机、拖把桶、煤气罐、热水器；尽头是邻居临走留下的纸箱和那盆小花
 	prop("washer", Vector3(13.2, 0.0, -2.28))
 	prop("bucket_mop", Vector3(12.52, 0.0, -2.3))
-	prop("water_heater", Vector3(11.55, 2.0, ZB))
+	prop("water_heater", Vector3(13.3, 2.16, ZB))
 	prop("gas_bottle", Vector3(16.92, 0.0, -2.2))
 	prop("boxes", Vector3(17.52, 0.008, -2.3), 0.0, 0.86)
 	prop("pot_flower", Vector3(17.4, 0.594, -2.3))

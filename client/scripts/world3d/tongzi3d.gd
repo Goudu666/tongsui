@@ -331,8 +331,8 @@ func _washroom() -> void:
 	rod([Vector3(17.8, 0.95, -5.45), Vector3(20.6, 0.95 + 0.17 * 9.3, -5.45)], 0.035, DADO.darkened(0.2), 6)
 	for i in 9:
 		rod([Vector3(17.95 + i * 0.3, 0.17 * i, -5.45), Vector3(17.95 + i * 0.3, 1.0 + 0.17 * i, -5.45)], 0.012, IRON, 4)
-	prism(arc(18.6, 2.35, 0.3, 0.3, 20, 0.0, TAU - 0.3), -6.99, -6.98, RED, Transform3D.IDENTITY, "flat")
-	_label("3", Vector3(18.6, 2.35, -6.97), 0.0125, Color("#fff3d6"))
+	prism(arc(18.6, 3.0, 0.3, 0.3, 20, 0.0, TAU - 0.3), -6.99, -6.98, RED, Transform3D.IDENTITY, "flat")
+	_label("3", Vector3(18.6, 3.0, -6.97), 0.0125, Color("#fff3d6"))
 	b(19.6, 20.5, 1.95, 2.8, -7.0, -6.98, Color("#9fc0cc"))
 	b(20.03, 20.07, 1.95, 2.8, -6.98, -6.95, DADO)
 

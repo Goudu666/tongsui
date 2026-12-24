@@ -11,6 +11,8 @@ const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Rain := preload("res://scripts/duet/duo_rain.gd")
 const Ward := preload("res://scripts/duet/duo_ward.gd")
 const Stairs := preload("res://scripts/duet/duo_stairs.gd")
+const Alibi := preload("res://scripts/duet/duo_alibi.gd")
+const AlibiRoom := preload("res://scripts/duet/alibi_room.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -187,6 +189,7 @@ func _run() -> void:
 	await _rain()
 	await _ward()
 	await _stairs()
+	await _alibi()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -659,5 +662,113 @@ func _stairs() -> void:
 	await process_frame
 	await process_frame
 	check(texts().contains("歇了两回"), "结算卡上多一句怎么下来的")
+	check(over_by() <= 0.0, "「嗯」一屏里看得见，不用往下划：多出 %.0f" % over_by())
+	main._close_modal()
+
+
+func _alibi() -> void:
+	var cases: Dictionary = main.content.duo.alibi.cases
+	for id: String in cases:
+		check(AlibiRoom.ROOMS.has(str(cases[id].room)), "%s 那间屋搭得出来" % id)
+		check(main.events_by_id.has(id), "%s 的事件在" % id)
+	var got := func(phase: String, more := {}) -> Dictionary:
+		var f := {"scene": "alibi", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": phase, "event": "u_alibi_ball",
+			"room": "parlor", "who": {"qing": "granny", "mei": "granny"}, "all": 3, "n": 0, "wet": false, "coughs": 0, "go": {"qing": false, "mei": false}}
+		f.merge(more, true)
+		return {"full": f}
+	for id: String in cases:
+		main.cards.on_event_started({"event": {"eventId": id, "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "alibi", "alone": true, "lead": "qing", "over": null}}})
+		await process_frame
+		check(main.duo.stage is Alibi and main.duo.stage.room == str(cases[id].room), "%s 摆出来的是串供" % id)
+	check(main.duo.stage.stage == "old", "问记性那场是老了")
+	main.my_role = "qing"
+	main.cards.on_event_started({"event": {"eventId": "u_alibi_ball", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "alibi", "alone": true, "lead": "qing", "over": null}}})
+	await process_frame
+	var st = main.duo.stage
+	check(st.stage == "childhood" and st.head == "窗台上的花", "七岁那场")
+	st.set_process(false)
+	st.skip_intro()
+	# 对词儿：两个真人，屏幕上只有我听见的那道，不摆说法
+	main.duo.on_msg(got.call("huddle", {"hear": "趴在门缝上：", "heard": "那会儿几点？"}))
+	st._t += 1.0
+	st._phase_t = 1.0
+	st.queue_redraw()
+	await process_frame
+	check(st.plan.is_empty() and st.heard == "那会儿几点？", "只看得见自己听见的")
+	net.sent.clear()
+	press(st._cough_rect().get_center())
+	check(last() == {"cough": 1}, "门外头也咳得")
+	press(st._note_rect().get_center())
+	check(net.sent.size() == 1, "点纸没用")
+	press(st._go_rect().get_center())
+	check(last() == {"go": 1} and st.went.qing, "走吧")
+	press(st._go_rect().get_center())
+	check(net.sent.size() == 2, "说过走吧了")
+	# 对面是电脑：说法摆出来点一样
+	main.duo.on_msg(got.call("huddle", {"hear": "趴在门缝上：", "heard": "那会儿几点？", "plan": ["刚放学", "天快黑了", "没看表"], "told": -1}))
+	press(st._plan_rect(1).get_center())
+	check(last() == {"tell": 1} and st.told == 1, "点给电脑看")
+	main.duo.on_msg({"says": {"q": "最后一脚谁踢的？", "slip": "风刮的"}})
+	st.queue_redraw()
+	await process_frame
+	# 分开问：点一张就定了；咳几声；喝上水就咳不成了
+	main.duo.on_msg(got.call("ask", {"q": "最后一脚谁踢的？", "slips": ["我踢的", "阿宁踢的", "风刮的"], "mine": -1, "done": {"qing": false, "mei": false}}))
+	st._ask_t = 1.0
+	net.sent.clear()
+	press(st._cough_rect().get_center())
+	main.duo.on_msg({"cough": 1, "r": "qing"})
+	main.duo.on_msg({"cough": 2, "r": "mei"})
+	check(int(st._cough.mei[0]) == 2 and last() == {"cough": 1}, "咳了几声都记着")
+	main.duo.on_msg({"ans": "mei"})
+	check(st.done.mei and st.mine == -1, "只知道 TA 答了")
+	st.queue_redraw()
+	await process_frame
+	press(st._slip_rect(2).get_center())
+	check(last() == {"say": 2} and st.mine == 2, "挑了第三张")
+	press(st._slip_rect(0).get_center())
+	check(last() == {"say": 2}, "收不回来")
+	main.duo.on_msg({"sus": 2, "r": "qing", "line": "「来，喝口水。」"})
+	var many: int = net.sent.size()
+	press(st._cough_rect().get_center())
+	check(st.wet and net.sent.size() == many, "喝着水，咳不成了")
+	st.queue_redraw()
+	await process_frame
+	# 对口供：点哪儿都是翻自己那张；两张都翻开才盖章
+	main.duo.on_msg(got.call("match", {"qs": ["最后一脚谁踢的？", "那会儿几点？", "还有谁看见了？"], "mine": ["风刮的", "天快黑了", "收衣服的"], "rows": [{"a": {}}, {"a": {}}, {"a": {}}]}))
+	st._phase_t = 1.0
+	press(st.size / 2.0)
+	check(last() == {"flip": 1}, "翻开")
+	main.duo.on_msg({"row": 0, "by": "qing", "now": {"a": {"qing": "风刮的"}}})
+	many = net.sent.size()
+	press(st.size / 2.0)
+	check(net.sent.size() == many, "翻过了")
+	main.duo.on_msg({"row": 0, "by": "mei", "now": {"a": {"qing": "风刮的", "mei": "小满踢的"}, "same": false, "line": "「风还会踢球？」", "then": {"qing": "我踢的", "mei": "我踢的"}}})
+	st._t += 1.0
+	st.queue_redraw()
+	await process_frame
+	check(str(st._line[0]).contains("踢球"), "大人念出来")
+	main.duo.on_msg({"next": 1})
+	check(st.n == 1 and not st._turned("qing"), "下一道")
+	# 纸片、按钮不叠、不出边
+	for r: Rect2 in [st._slip_rect(0), st._slip_rect(2), st._cough_rect(), st._go_rect(), st._card_rect("qing"), st._card_rect("mei"), st._note_rect()]:
+		check(Rect2(Vector2.ZERO, st.size).encloses(r), "摆在屏幕里头：%s" % r)
+	check(not st._slip_rect(0).intersects(st._cough_rect()) and not st._slip_rect(0).intersects(st._slip_rect(1)), "纸片和咳嗽的按钮不叠")
+	check(not st._note_rect().intersects(st._go_rect()) and not st._note_rect().intersects(st._cough_rect()), "那张纸和两边的按钮不叠")
+	var rows: Array = [{"id": "kick", "q": "最后一脚谁踢的？", "a": {"qing": "风刮的", "mei": "小满踢的"}, "same": false, "then": {"qing": "我踢的", "mei": "我踢的"}},
+		{"id": "clock", "q": "那会儿几点？", "a": {"qing": "天快黑了", "mei": "天快黑了"}, "same": true}, {"id": "seen", "q": "还有谁看见了？", "a": {"qing": "收衣服的", "mei": "收衣服的"}, "same": true}]
+	main.duo.on_msg({"how": "two"})
+	check(st.phase == "end", "收场")
+	st.rows = rows
+	st._phase_t = 2.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.instant = true
+	var e := {"turn": 9, "age": 8, "label": "8 岁", "kind": "mirror", "minute": 700, "events": {"qing": "u_alibi_ball", "mei": "u_alibi_ball"}, "choices": {}, "shadow": [], "resonance": true,
+		"text": cases.u_alibi_ball.outs.two.text, "duo": {"scene": "alibi", "out": "two", "lead": "qing", "auto": [], "keep": {"event": "u_alibi_ball", "rows": rows, "coughs": {"qing": 2, "mei": 0}}}}
+	main.duo.on_msg({"over": "two", "keep": e.duo.keep})
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("瓜子"), "结算卡上是那句话")
 	check(over_by() <= 0.0, "「嗯」一屏里看得见，不用往下划：多出 %.0f" % over_by())
 	main._close_modal()

@@ -105,7 +105,8 @@ func _cycle(f: Node3D, who: String) -> void:
 	var beat: float = v / f._stride_len() * 120.0
 	var bob := (head.y - head.x) * 1000.0
 	wide = wide / n * 100.0
-	var sw := minf(arm.l.y - arm.l.x, arm.r.y - arm.r.x)
+	var held: bool = f.bag != null and f.bag.holding()
+	var sw := minf(arm.l.y - arm.l.x, arm.r.y - arm.r.x) if not held else maxf(arm.l.y - arm.l.x, arm.r.y - arm.r.x)      # 拎着包的那只手不大甩
 	if say:
 		print("%-16s %.2f 米/秒  一分钟 %3.0f 步  头上下 %2.0f 毫米  步宽 %2.0f 厘米  摆臂 %2.0f 度" % [who, v, beat, bob, wide, sw])
 	var kid := who.ends_with("childhood")
@@ -113,7 +114,7 @@ func _cycle(f: Node3D, who: String) -> void:
 	_need(beat > 100.0 and beat < (145.0 if kid else 125.0), "%s：一分钟 %.0f 步" % [who, beat])
 	_need(bob > 22.0 and bob < 62.0, "%s：头上下 %.0f 毫米，太平像在滑，太大像在蹦" % [who, bob])
 	_need(wide < 12.0, "%s：两脚横着隔 %.0f 厘米，叉着腿走" % [who, wide])
-	_need(sw > 20.0, "%s：甩着手走的时候，两只胳膊都得甩开，%.0f 度" % [who, sw])
+	_need(sw > 20.0, "%s：甩着手走的时候，空着的胳膊都得甩开，%.0f 度" % [who, sw])
 	f.heading = INF
 	for i in 90:
 		f.position = f.follow(goal, DT, false)

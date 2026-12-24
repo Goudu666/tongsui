@@ -106,6 +106,7 @@ var _fit: Dictionary = {}     ## 新底模：胸口、头上那些点怎么折�
 const Walks := preload("res://scripts/world3d/walks3d.gd")
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Daily := preload("res://scripts/world3d/daily3d.gd")
+const Carry := preload("res://scripts/world3d/carry3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
 const ActingChild := preload("res://scripts/world3d/acting_child3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
@@ -117,6 +118,7 @@ var _crisp := false              ## 这会儿演的是定好了时间的关键�
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
 var _turn_yaw := 0.0
 var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
+var bag: RefCounted = null       ## 随身带的东西（carry3d.gd）；没有的人是 null
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var skin_mat: ShaderMaterial = null   ## 日漫脸的皮肤：脸红、头朝哪每帧喂给它
 var eye_mat: ShaderMaterial = null    ## 虹膜，含着泪时喂给它
@@ -233,6 +235,8 @@ func animate(delta: float) -> void:
 		(j.spine as Node3D).basis = _upright
 		_upright = null
 	var p := _target_pose()
+	if bag != null:
+		bag.pose(p, dir)
 	_feeling(p)
 	_regard(p)
 	if umbrella_side != 0 and not asleep:
@@ -283,6 +287,8 @@ func animate(delta: float) -> void:
 	if hem != null:
 		_swing_hem(delta)
 	_place_props(p)
+	if bag != null:
+		bag.place(delta, _face_dir())
 	if _shadow != null:
 		_shadow.position.x = float(_pose.get("x", 0.0))
 		_shadow.position.z = float(_pose.get("z", 0.0)) * 0.6
@@ -643,7 +649,8 @@ func _solve_arms() -> void:
 ## 惯性化过渡（inertialization，《战争机器 4》的办法）：一出演完换回平常的姿势，胳膊从肩到手都已经照新姿势摆好了，
 ## 再把换的那一刻「现在转到哪」和「该转到哪」差的那一截叠回去，照一条五次曲线还清：起头、收尾速度都是零。
 ## 不混两套动作，所以没有插到一半的怪姿势；手走得远就还得久，最快不过四米多一秒
-const ARM_CHAIN := ["cl_l", "sh_l", "el_l", "hand_l", "cl_r", "sh_r", "el_r", "hand_r"]
+## 腰和脖子也在里头：原来为了够着什么探出去的那一截（_lean_in），手一松也得慢慢收，不能一帧弹回来
+const ARM_CHAIN := ["spine", "neck", "cl_l", "sh_l", "el_l", "hand_l", "cl_r", "sh_r", "el_r", "hand_r"]
 var _debt: Dictionary = {}     ## 每节胳膊还欠着的那一截（四元数）
 var _debt_t := 9.0             ## 还了多久；0 = 这一帧刚换
 var _debt_len := 0.35
@@ -1150,7 +1157,7 @@ func _target_pose() -> Dictionary:
 	if _seed == 0.0:
 		_seed = 0.1 + float(role.length()) * 1.3 + float(stage.length()) * 0.7 + float(get_instance_id() % 97) * 0.05
 	var p := {}
-	var face_dir := face_to if face_to != 0 and not walking else dir
+	var face_dir := _face_dir()
 	_carriage(p)
 	p.sh_l = Vector3(0.05, 0, 0.09)
 	p.sh_r = Vector3(0.05, 0, -0.09)
@@ -1198,6 +1205,10 @@ func _target_pose() -> Dictionary:
 	if walking and is_finite(heading):
 		p.yaw = heading
 	return p
+
+
+func _face_dir() -> int:
+	return face_to if face_to != 0 and not walking else dir
 
 
 ## 这一段有没有排好的表演。只给新底模用：旧模型没有五根手指，脸也不会这么动
@@ -1534,6 +1545,9 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		_aside = 0.13 * signf(sin(_t * 0.23 + _seed * 1.7))
 		_add(p, "head", Vector3(0.0, _aside, 0.03 * signf(_aside)))
 	_fidget(p, w)
+	if muscles != null and role == "folk":      # 街坊也喘气、也漂着重心、也东张西望，和两个主角一个做法
+		_actor()._sway(p, face_dir)
+		_actor()._peer(p, -1.0, face_dir)
 
 
 func _stance(p: Dictionary, kind: String, w: float) -> void:

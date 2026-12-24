@@ -39,6 +39,8 @@ const T_RUN := LEG / V - (T_UP + T_DOWN) * 0.5
 
 var _city: Node3D
 var _halt: Node3D
+var _near: Array = []     ## 镜头这一侧的杆子和椅子：[Node3D, x, z, 离人多近算挡着（米）, 让开了几成]
+var _seen := 0.0          ## 这张图亮出来多久了
 var _leaves: Array = []   ## [Node3D, 往哪边折]
 var parked := false        ## 烘 2D 底图时停住：一片一片拍，街不能在两片当中往前走
 var _bt := T_STOP + T_UP + 2.4   ## 一进来正开着
@@ -328,18 +330,50 @@ func _near_side() -> void:
 	_begin()
 	for e in [[X0 + 0.4, float(JOINT[0]) - 0.2], [float(JOINT[1]) + 0.2, X1 - 0.4]]:
 		rod([Vector3(e[0], 3.06, 1.3), Vector3(e[1], 3.06, 1.3)], 0.026, RAIL, 7)
-	for x in [1.7, 8.7, 11.35, 18.6]:
-		pole(Vector3(x, 0.0, 1.3), 0.026, ROOF, RAIL, 0.026, 7)
-	for x in [1.2, 4.3, 8.95, 14.7, 18.3]:
-		_seat(float(x), [1.95, 2.4], WOOD)
 	_ceiling()
 	_joint_top()
-	for c in part("near", false).get_children():
-		(c as VisualInstance3D).layers = NEAR_LAYER   # 扫过去的路灯不照这一层：车顶忽明忽暗太抢
+	_near_layer(part("near", false))
+	for x: float in [1.7, 8.7, 11.35, 18.6]:
+		_begin()
+		pole(Vector3(0.0, 0.0, 1.3), 0.026, ROOF, RAIL, 0.026, 7)
+		_near.append([_near_layer(part("near_pole", false, Vector3(x, 0.0, 0.0))), x, 1.3, 0.62, 0.0])
+	for x: float in [1.2, 4.3, 8.95, 14.7, 18.3]:
+		_begin()
+		_seat(0.0, [1.95, 2.4], WOOD)
+		_near.append([_near_layer(part("near_seat", false, Vector3(x, 0.0, 0.0))), x, 2.2, 0.85, 0.0])
 	var i := 0
 	for x: float in [1.9, 3.9, 7.35, 8.55, 11.3, 13.35, 15.35, 17.85]:   # 躲开后头墙上的字
 		i += 1
 		_strap(Vector3(x, 3.04, 1.3), i * 0.7 + 0.3)
+
+
+## 扫过去的路灯不照这一层：车顶忽明忽暗太抢
+func _near_layer(n: Node3D) -> Node3D:
+	for c in n.get_children():
+		(c as VisualInstance3D).layers = NEAR_LAYER
+	return n
+
+
+## 走过去的时候杆子、椅背从人前头扫过是对的；站定了还挡着脸、挡着腿就不对。
+## 停下来的人要是正好在它后头，杆子收细收没、椅子往下沉出画，人一走再回来
+func _clear_view(delta: float, cam_x: float) -> void:
+	if stage == null or stage.world == null or stage.cam == null:
+		return
+	var dist: float = stage.cam.global_position.z
+	_seen += delta
+	for e: Array in _near:
+		var sx := cam_x + (float(e[1]) - cam_x) * dist / maxf(dist - float(e[2]), 0.5)   # 在人站的那条线上看，它落在哪儿
+		var over := false
+		for a in stage.world.actors.values():
+			over = over or (a.visible and not a.walking and absf(stage.to3d(a.position).x - sx) < float(e[3]))
+		e[4] = move_toward(float(e[4]), 1.0 if over else 0.0, 1.0 if _seen < 0.5 else delta * 3.2)   # 一上车人就在那儿：当场让好
+		var k := smoothstep(0.0, 1.0, float(e[4]))
+		var n := e[0] as Node3D
+		n.visible = k < 0.995
+		if float(e[2]) < 2.0:
+			n.scale.x = maxf(1.0 - k, 0.01)
+		else:
+			n.position.y = -1.5 * k
 
 
 # ---------------------------------------------------------------- 窗外
@@ -659,6 +693,7 @@ func air(st: Node) -> void:
 
 func tick(delta: float, cam_x: float) -> void:
 	super.tick(delta, cam_x)
+	_clear_view(delta, cam_x)
 	if _city != null and not parked:
 		_roll(delta)
 

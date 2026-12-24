@@ -155,6 +155,8 @@ var _swell := 0.0
 var age := ""               ## 几岁了（五个阶段键）。和 look（街上是哪个年代）不是一回事
 var _mood := "child"         ## 这会儿跟着哪首歌的颜色（mood3d.gd）
 var _tone: Dictionary = Mood.tone("child")
+var _zone := ""              ## 人在哪一段（只记有自己的歌的，Mood.ZONES）
+var _fade := Mood.FADE
 var _tone_from := {}
 var _tone_t := 1.0
 var lens: Object = null         ## 谁接管了镜头（拍照的 photo_rig3d.gd、剧情镜头）：不为空就叫它的 aim(cam) 摆，移轴镜头歇着
@@ -486,6 +488,7 @@ func show_scene(sc: Dictionary) -> void:
 	if id != scene_id or set3d == null:
 		_hide_set()
 		scene_id = id
+		_zone = ""
 		set3d = _sets.get(id)
 		if set3d == null or not is_instance_valid(set3d):
 			set3d = builder(id).new()
@@ -593,13 +596,28 @@ func set_age(p_age: String) -> void:
 		return
 	var first := age == ""
 	age = p_age
+	_fade = Mood.FADE
 	_retone(first or Cine.steady)
+	_apply_time()
+
+
+## 人走进、走出有自己的歌的那一段（旱冰场）：颜色跟着歌换
+func _walk_zone(x: float) -> void:
+	var at := ""
+	for z: Dictionary in (world.get("map") as Dictionary).get("zones", []) if world.get("map") is Dictionary else []:
+		if Mood.ZONES.has(str(z.id)) and str(z.get("scene", "")) == scene_id and x >= float(z.rect[0]) and x < float(z.rect[0]) + float(z.rect[2]):
+			at = str(z.id)
+	if at == _zone:
+		return
+	_zone = at
+	_fade = Mood.FADE_ZONE
+	_retone(Cine.steady)
 	_apply_time()
 
 
 ## 该用哪一套颜色（mood3d.gd）。换图当场换，长大走 Mood.FADE 秒
 func _retone(at_once: bool) -> void:
-	var want: String = Mood.pick(scene_id, age)
+	var want: String = Mood.pick(scene_id, age, _zone)
 	if want != _mood:
 		_mood = want
 		_tone_from = {} if at_once else _tone
@@ -827,8 +845,10 @@ func _process(delta: float) -> void:
 	if set3d == null:  # 刚测出太卡、退回了 2D（fell_back 里已经把 3D 拆了）
 		return
 	var who = world.me() if world.has_method("me") else null
+	if who != null:
+		_walk_zone(who.position.x)
 	if _tone_t < 1.0:
-		_tone_t = minf(1.0, _tone_t + delta / Mood.FADE)
+		_tone_t = minf(1.0, _tone_t + delta / _fade)
 		_retone(false)
 		_apply_time()
 	if absf(swell - _swell) > 0.004:   # 副歌进来、出去的那一小节才重算
@@ -910,6 +930,19 @@ func _sync_camera() -> void:
 	var me = world.me() if world.has_method("me") else null
 	var feet_y: float = me.position.y if me != null else ground_y
 	post.set_shader_parameter("focus_y", focus_line(feet_y, center.y, view.y))
+	post.set_shader_parameter("pool_x", clampf((_between() - center.x) / view.x + 0.5, 0.25, 0.75))
+
+
+## 光往哪儿收：对门就在旁边（四米以内）取两个人当中，不然只跟着自己
+func _between() -> float:
+	var me = world.me() if world.has_method("me") else null
+	if me == null:
+		return world.camera.get_screen_center_position().x
+	var x: float = me.position.x
+	for a in world.actors.values():
+		if a != me and a.visible and absf(a.position.y - me.position.y) < 60.0:
+			x += (a.position.x - me.position.x) * 0.5 * (1.0 - smoothstep(240.0, 400.0, absf(a.position.x - me.position.x)))
+	return x
 
 
 ## 移轴对准的那条线在屏幕上的高度（0 顶 1 底）：人身子的正中（地面往上半个大人），人比身后的墙清楚

@@ -96,10 +96,68 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 	_was_t = t
 	var u: float = deck.tick(t - _slip)
 	resting = u < deck.start - 0.05
+	_sway(p, dir)
 	perform(p, deck.rows, u, dir)
 	var since: float = u - deck.start
+	_peer(p, since, dir)
 	_live_idle(p, float(deck.WAS[deck.now]) + since if deck.now in deck.WAS and since > 0.0 else 0.0, dir)
 	deck.live(p, since, dir)
+
+
+## 站着的人从来没停过：重心在脚底下慢慢漂，胸往回找，头再晚一点；喘气看得出胸口和肩膀起落。
+## 两个慢的正弦叠着，拍子对不齐，看不出在循环；两个人的拍子差一成多，站一块儿也不会一起晃
+const SWAY := {"childhood": [0.0135, 1.60, 0.040], "teen": [0.0140, 1.24, 0.036], "young": [0.0140, 1.10, 0.034], "middle": [0.0130, 0.98, 0.034], "old": [0.0115, 0.84, 0.030]}   ## [漂多远（身高的几分之几）, 多快, 喘气多深]
+
+func _sway(p: Dictionary, dir: int) -> void:
+	var k: Array = SWAY[f.stage]
+	var w: float = float(k[1]) * (1.0 if f.role == "qing" else 1.13)
+	var t: float = f._t * w + f._seed * 2.0
+	var at := sin(t) + 0.55 * sin(t * 0.61 + 1.3)
+	var late := sin(t - 0.5) + 0.55 * sin((t - 0.5) * 0.61 + 1.3)
+	var fore := sin(t * 0.73 + 0.7)
+	p.x = float(p.get("x", 0.0)) + dir * float(k[0]) * f.height * at
+	p.z = float(p.get("z", 0.0)) + float(k[0]) * 0.45 * f.height * fore
+	f._add(p, "spine", Vector3(0.008 * fore, 0, dir * 0.012 * at))
+	f._add(p, "chest", Vector3(0, 0, dir * 0.014 * late))
+	f._add(p, "head", Vector3(0, dir * 0.02 * late, -dir * 0.016 * late))
+	var rate := 2.3 if f.stage == "childhood" else (1.55 if f.stage == "old" else 1.8)
+	var br := sin(f._t * rate + f._seed)
+	f._add(p, "chest", Vector3(-float(k[2]) * 0.6 * br, 0, 0))
+	f._add(p, "neck", Vector3(float(k[2]) * 0.4 * br, 0, 0))
+	var up: float = float(k[2]) * (0.5 + 0.5 * sin(f._t * rate + f._seed - 0.5))
+	f._add(p, "cl_l", Vector3(0, 0, up))
+	f._add(p, "cl_r", Vector3(0, 0, -up))
+
+
+## 站着的工夫往街上瞟两眼：眼睛先到，头跟上，肩膀带一点。要动手了、两个人正对着看，就收回来
+const GLANCE := {"childhood": 1.5, "teen": 1.9, "young": 2.1, "middle": 2.2, "old": 2.5}   ## 多久换一处看
+
+func _peer(p: Dictionary, since: float, dir: int) -> void:
+	var k := smoothstep(-0.2, 0.5, -since)
+	if k <= 0.0 or f.posed or deck.glum or bool(f.regard.get("pair", false)):
+		return
+	var every: float = GLANCE[f.stage]
+	var eye := _spot(f._t, every, 0.16)
+	var turn := _spot(f._t - 0.09, every, 0.42)
+	p.look = (p.get("look", Vector2.ZERO) as Vector2) + Vector2(eye.x * dir * 0.55, eye.y * 0.35) * k
+	f._add(p, "head", Vector3(-eye.y * 0.05, turn.x * dir * 0.20, 0) * k)
+	f._add(p, "neck", Vector3(-turn.y * 0.05, turn.x * dir * 0.12, 0) * k)
+	f._add(p, "chest", Vector3(0, _spot(f._t - 0.20, every, 0.60).x * dir * 0.07, 0) * k)
+
+
+## 第 t 秒看着哪儿：一段一处，三回里有一回回到正前头。x 往前是正
+func _spot(t: float, every: float, took: float) -> Vector2:
+	var q: float = t / every + f._seed * 3.7
+	var i: float = floorf(q)
+	return _pick_spot(i - 1.0).lerp(_pick_spot(i), smoothstep(0.0, took, (q - i) * every))
+
+
+func _pick_spot(i: float) -> Vector2:
+	var r: float = fposmod(sin(i * 12.9898 + f._seed * 78.233) * 43758.5453, 1.0)
+	if r < 0.33:
+		return Vector2.ZERO
+	var s := fposmod(r * 91.7, 1.0)
+	return Vector2((0.45 + 0.55 * s) * (1.0 if r > 0.62 else -1.0), s - 0.4)
 
 
 ## 照一张时间表摆到第 t 秒
@@ -224,7 +282,7 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 	var late: float = LAG.arm
 	var flip := Vector3(1, sg, sg)
 	for k: Array in [["sh_", "sh", late], ["el_", "el", late + 0.03], ["hand_", "hand", LAG.wrist]]:
-		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return q["arm_" + a].get(k[1], HANG[k[1]]))
+		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return _arm_of(q, a).get(k[1], HANG[k[1]]))
 		p[k[0] + n] = v * flip
 	var cl: Vector3 = _run(used, t, LAG.cl, func(q: Dictionary) -> Vector3: return q.get("cl_" + a, Vector3.ZERO))
 	f._add(p, "cl_" + n, cl * flip)
@@ -232,7 +290,7 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 	var now := {}
 	var w := 0.0
 	for i in used.size():
-		var arm: Dictionary = used[i][2]["arm_" + a]
+		var arm: Dictionary = _arm_of(used[i][2], a)
 		var since := t - late - float(used[i][0])
 		var e := 1.0 if i == 0 else _ease(used[i][3], since, used[i][1])
 		if e == 0.0:
@@ -256,8 +314,15 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 		p["w_" + n] = w
 	for i in range(used.size() - 1, -1, -1):
 		if i == 0 or _ease(used[i][3], t - float(LAG.grip) - float(used[i][0]), used[i][1]) > 0.35:
-			p["grip_" + n] = used[i][2]["arm_" + a].get("grip", "relax")
+			p["grip_" + n] = _arm_of(used[i][2], a).get("grip", "relax")
 			break
+
+
+## 这个姿势里这只胳膊怎么放。拎着包的那只手不跟着演，一直是平常那样
+func _arm_of(q: Dictionary, a: String) -> Dictionary:
+	if f.bag != null and f.bag.holding() and f.bag.arm() == a:
+		return _key(deck.home())["arm_" + a]
+	return q["arm_" + a]
 
 
 func _reach(arm: Dictionary, sg: float) -> Dictionary:
@@ -561,12 +626,12 @@ func _hip_hand() -> Dictionary:
 	return {"on": "hips", "at": Vector3(hip * 1.06 + 0.004, 0.080 * f.height, hip * 0.05), "fd": Vector3(-0.35, -0.42, 0.85), "pn": Vector3(-1, -0.25, -0.2), "pl": Vector3(1, 0.05, -0.55), "point": "palm", "grip": "drape"}
 
 
-## 小满：两手插兜，胯往前送，背松着弯，头低一点、歪一点，眼睛从刘海底下看人。一条反 C 线
+## 小满：两手插兜，胯往前送，背松着弯，头低一点、歪一点，眼睛从刘海底下看人。一条反 C 线，底下两只脚别着，前头那只脚尖点地
 func _qing_slouch() -> Dictionary:
 	return {
-		"hips": Vector3(-0.07, 0.10, -0.115), "spine": Vector3(-0.09, -0.02, 0.10), "chest": Vector3(0.17, -0.12, 0.10), "neck": Vector3(0.06, -0.10, -0.05), "head": Vector3(0.07, -0.14, -0.10),
-		"x": -0.022, "z": 0.042, "ft_r": [0.34, 0.0, -0.012, 0.0, 0.16], "ft_l": [1.30, 0.0, 0.075, 0.0, 0.52],
-		"cl_l": Vector3(0, -0.10, 0.05), "cl_r": Vector3(0, -0.10, 0.11), "arm_l": _pocket(), "arm_r": _pocket(),
+		"hips": Vector3(-0.09, 0.10, -0.16), "spine": Vector3(-0.09, -0.02, 0.13), "chest": Vector3(0.17, -0.12, 0.13), "neck": Vector3(0.06, -0.10, -0.05), "head": Vector3(0.07, -0.14, -0.13),
+		"x": -0.030, "z": 0.042, "ft_r": [0.20, 0.0, -0.012, 0.0, 0.16], "ft_l": [-0.75, 0.0, 0.085, 0.45, 0.05],
+		"cl_l": Vector3(0, -0.10, 0.14), "cl_r": Vector3(0, -0.10, 0.05), "arm_l": _pocket(), "arm_r": _pocket(),
 		"face": {"smile": 0.10, "smirk": 0.25, "brow_up": 0.05, "squint": 0.12}, "look": Vector2(-0.22, 0.12)}
 
 

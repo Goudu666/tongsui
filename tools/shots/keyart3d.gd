@@ -32,7 +32,7 @@ const SHOTS := [
 		"me": "rail_talk", "other": "rail_talk", "turn_to": {"qing": 50.0, "mei": -45.0}, "cam": Vector3(-1.0, 1.55, 4.6), "aim": Vector3(0.2, 1.05, -0.6), "fov": 32.0},
 	# 四 远近：冬天傍晚下着雪，楼下车站，一个人搬着箱子要走
 	{"name": "ch4", "scene": "street", "floor": 0, "x": 410, "gap": 130, "minute": 1150, "stage": "young", "season": "winter", "turn": 0,
-		"me": "help_out", "turn_to": {"mei": -35.0}, "cam": Vector3(0.7, 1.0, 5.0), "aim": Vector3(0.0, 1.1, 0.0), "fov": 32.0},
+		"me": "help_out", "mood": 0.0, "turn_to": {"mei": -35.0}, "cam": Vector3(0.7, 1.0, 5.0), "aim": Vector3(0.0, 1.1, 0.0), "fov": 32.0},
 	# 五 安家：楼道里，晚上，两家门口说话
 	{"name": "ch5", "scene": "building", "floor": 1, "x": 1560, "gap": 120, "minute": 1150, "stage": "middle", "season": "spring", "turn": 0,
 		"me": "chat", "other": "chat", "cam": Vector3(-0.5, 1.0, 4.6), "aim": Vector3(0.0, 1.1, 0.0), "fov": 33.0},
@@ -96,6 +96,8 @@ class Rig extends Node:
 			var f = stage.figures.get(r)
 			if f != null and "j" in f and f.j.has("root"):
 				(f.j.root as Node3D).rotation.y = deg_to_rad(float(turn[r]))
+				if f._skel != null:
+					f._pose_bones()   # 骨头也得跟着转：不然头发转走了，脸还朝原来那边，正面看是个没刘海的
 		if shot.has("exposure"):
 			stage.env.tonemap_exposure = float(shot.exposure)
 		var m := Vector3.ZERO
@@ -334,6 +336,8 @@ func _game(shots: Array) -> void:
 			for i in 50:
 				st._sync_actors(0.05)
 				for f: Node3D in st.figures.values():
+					f.mood = float(s.get("mood", 0.6))   # 章首、宣传图里的脸：平时带点笑，要走的那天不笑
+					f.felt = f.mood
 					f.animate(0.05)
 			await process_frame
 		var extra := {}

@@ -1,0 +1,238 @@
+extends RefCounted
+## 随身带的东西：少年小满的书包、中年小满的公文包、中年阿蘅臂弯里的挎包、老年阿蘅拎的布兜。
+## 涂黑了也认得出谁是谁，一半靠站姿，一半靠它们（docs/MOTION.md「涂黑了也认得出」，用 tools/shots/silhouette.gd 量）。
+## 在外头站着、走着才带；进了屋、手上有活、撑着伞就不带。做表情、演对手戏的时候搁在脚边，完了再拎起来。
+## 手里的东西跟着演员的左右镜像走：转个身，包就从身前倒到另一只手上。
+const Kit := preload("res://scripts/world3d/kit3d.gd")
+
+## 谁带什么。arm 是演员的哪只手（按脸朝右写，和 acting3d.gd 一样）；at 拎在手里还是挎在臂弯；stands 是带着它的时候会换的站法
+const OF := {
+	"qing_teen": {"kind": "pack"},
+	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "ease_l"]},
+	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l"]},
+	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["ease"]},
+}
+## 富贵、清贫各是什么颜色：[包身, 提手和扣子]
+const PAINT := {
+	"pack": {"": ["#77804F", "#434A30"], "rich": ["#33353F", "#C99A4B"], "poor": ["#6B7257", "#4C5140"]},
+	"case": {"": ["#6B4229", "#C99A4B"], "rich": ["#2E2429", "#D8B25A"], "poor": ["#4E5964", "#30363D"]},
+	"tote": {"": ["#8E3340", "#5C2029"], "rich": ["#2E2A35", "#D8B25A"], "poor": ["#B98C58", "#7D5730"]},
+	"sack": {"": ["#3F6078", "#2C4456"], "rich": ["#5A3A48", "#C99A4B"], "poor": ["#5F7480", "#43545E"]},
+}
+## 书包带让手拽着的那一点（胸口坐标，按身高算，x 往外）。acting_teen3d.gd 的 _strap 把手放在这儿
+const GRIP := Vector3(0.080, 0.046, 0.131)
+const DOWN_T := 0.32      ## 搁下、拎起要多久
+const SWAP_T := 0.42      ## 倒手要多久
+
+var f: Node3D
+var kind := ""
+var node: Node3D
+var _own: Dictionary
+var _side := 0.0          ## 在哪只手上：+1 左手，-1 右手，半道上是倒手
+var _down := 0.0          ## 搁在地上几分
+var _hang := Vector2.ZERO ## 包荡着：往前后、往左右各歪多少
+var _hang_v := Vector2.ZERO
+var _straps: Array = []   ## 书包带：一边两根 [贴着的, 拽起来的]
+var _was := Vector3.INF
+
+
+## 这个人有没有随身的东西，没有就是 null
+static func of(figure: Node3D) -> RefCounted:
+	return new(figure) if OF.has("%s_%s" % [figure.role, figure.stage]) else null
+
+
+func _init(figure: Node3D) -> void:
+	f = figure
+	_own = OF["%s_%s" % [f.role, f.stage]]
+	kind = _own.kind
+
+
+## 这会儿带不带着
+func out() -> bool:
+	return not f.asleep and f.loop == "" and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
+
+
+## 手里真拎着（书包背在背上，不占手）
+func holding() -> bool:
+	return _own.has("arm") and out() and f.emote == "" and f.duet == ""
+
+
+## 占着的是演员的哪只手
+func arm() -> String:
+	return _own.get("arm", "")
+
+
+func stands() -> Array:
+	return _own.stands
+
+
+## 走着、跑着的时候，拎包的那只手不大甩，挎包的那只小臂端着
+func pose(p: Dictionary, dir: int) -> void:
+	if not holding() or not f.walking:
+		return
+	var sg := _want(dir)
+	var n := "l" if sg > 0.0 else "r"
+	f._free_arm(p, sg)
+	var sw: float = (p["sh_" + n] as Vector3).x
+	if _own.get("at", "") == "elbow":
+		p["sh_" + n] = Vector3(-0.10 + 0.10 * clampf(sw, -1.0, 1.0), 0.0, sg * 0.20)
+		p["el_" + n] = Vector3(-2.05, 0.0, 0.0)
+		p["hand_" + n] = Vector3(0.25, -sg * 0.9, 0.0)
+		p["grip_" + n] = "hold"
+	else:
+		p["sh_" + n] = Vector3(0.02 + 0.22 * clampf(sw, -1.0, 1.0), 0.0, sg * 0.19)
+		p["el_" + n] = Vector3(-0.12, 0.0, 0.0)
+		p["hand_" + n] = Vector3(0.0, -sg * 0.25, 0.0)
+		p["grip_" + n] = "hold"
+
+
+## 人摆好了再放东西
+func place(delta: float, dir: int) -> void:
+	var on := out()
+	if node == null:
+		if not on:
+			return
+		_build()
+	node.visible = on
+	if not on:
+		_was = Vector3.INF
+		return
+	if kind == "pack":
+		_tug()
+		return
+	var want := _want(dir)
+	if _was == Vector3.INF:
+		_side = want
+		_down = 0.0 if holding() else 1.0
+	_side = move_toward(_side, want, 2.0 * delta / SWAP_T)
+	_down = move_toward(_down, 0.0 if holding() else 1.0, delta / DOWN_T)
+	var u := smoothstep(-1.0, 1.0, _side)
+	var at: Vector3 = _hold(-1.0).lerp(_hold(1.0), u)
+	at.z += 4.0 * u * (1.0 - u) * 0.10 * f.height          # 倒手从身前过
+	var lay := smoothstep(0.0, 1.0, _down)
+	var spot := Vector3(want * (float(f._spec.hip_half) * 2.4 + 0.05 * f.height), float(node.get_meta("tall")), 0.03 * f.height)
+	at = at.lerp(spot, lay)
+	# 荡：手往哪边走，包就往后拖着
+	if _was != Vector3.INF and delta > 0.0:
+		var v := (at - _was) / delta
+		var push := Vector2(-v.z, v.x) * 0.10
+		if f.walking:
+			push.x += 0.10 * sin(f.phase * TAU)
+		push = push.limit_length(0.35) * (1.0 - lay)
+		_hang_v += ((push - _hang) * 60.0 - _hang_v * 7.0) * minf(delta, 0.05)
+		_hang += _hang_v * minf(delta, 0.05)
+	_was = at
+	node.position = at
+	node.rotation = Vector3(_hang.x, 0.0, _hang.y)
+
+
+## 东西在哪一边：+1 左手。脸朝左的时候整个镜像
+func _want(dir: int) -> float:
+	return (1.0 if _own.arm == "l" else -1.0) * dir
+
+
+## 这一边攥着（挎着）的那一点，root 坐标
+func _hold(sg: float) -> Vector3:
+	var n := "l" if sg > 0.0 else "r"
+	if _own.get("at", "") == "elbow":
+		var el: Vector3 = f._rel(f.j["el_" + n]).origin
+		var wr: Vector3 = f._rel(f.j["hand_" + n]).origin
+		return el.lerp(wr, 0.30) + Vector3(0.0, float(f._spec.arm_r) * 0.9, 0.0)
+	var of: Vector3 = f.hand_at("grip")
+	return f._rel(f.j["hand_" + n]) * (Vector3(of.x * -sg, of.y, of.z) * float(f._spec.hand)) + Vector3(sg * float(node.get_meta("out", 0.0)), 0.0, 0.0)
+
+
+# ======================================================================
+# 搭东西。原点是手攥着的地方，单位是身高
+# ======================================================================
+
+func _build() -> void:
+	var means := str(f.look.get("season", "")).get_slice("_", 0)
+	var paint: Array = PAINT[kind].get(means, PAINT[kind][""])
+	var body: ShaderMaterial = f._toon(Color(paint[0]))
+	var trim: ShaderMaterial = f._toon(Color(paint[1]))
+	node = Node3D.new()
+	node.name = "carry"
+	(f.j.chest if kind == "pack" else f.j.root).add_child(node)
+	call("_build_" + kind, body, trim, f.height, means)
+	f._layers(node)
+
+
+func _rings(list: Array, H: float) -> Array:
+	return list.map(func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H])
+
+
+func _pts(list: Array, H: float) -> PackedVector3Array:
+	var out_ := PackedVector3Array()
+	for v: Vector3 in list:
+		out_.append(v * H)
+	return out_
+
+
+## 双肩包：背在背上，两根带子从肩膀前头绕下去
+func _build_pack(body: Material, trim: Material, H: float, _means: String) -> void:
+	var chest: Transform3D = f._rel(f.j.chest)
+	var sh: Vector3 = chest.affine_inverse() * f._rel(f.j.sh_l).origin
+	var x := absf(sh.x) / H
+	var y := sh.y / H
+	f._mesh(node, Kit.loft(_rings([[-0.165, 0.076, 0.036], [-0.152, 0.098, 0.054], [0.000, 0.100, 0.056], [0.050, 0.084, 0.044], [0.066, 0.046, 0.020]], H), 14, true, true), body, Vector3(0, y - 0.030, -0.128) * H)
+	f._mesh(node, Kit.loft(_rings([[-0.045, 0.062, 0.018], [0.030, 0.065, 0.020], [0.040, 0.058, 0.014]], H), 12, true, true), trim, Vector3(0, y - 0.130, -0.178) * H)
+	# 带子一边两根：贴着胸口的，和被手拽起来的。手到了才换成拽起来的那根（_tug）
+	for sg: float in [1.0, -1.0]:
+		var top := [Vector3(sg * x * 0.50, y + 0.012, -0.085), Vector3(sg * x * 0.56, y + 0.048, -0.020), Vector3(sg * x * 0.60, y + 0.026, 0.056)]
+		var tight: Array = top + [Vector3(sg * x * 0.68, y - 0.060, 0.092), Vector3(sg * x * 0.92, y - 0.130, 0.050), Vector3(sg * x * 0.70, y - 0.150, -0.080)]
+		var pulled: Array = top + [Vector3(sg * x * 0.74, y - 0.070, 0.112), Vector3(sg * GRIP.x, GRIP.y, GRIP.z), Vector3(sg * x * 0.92, y - 0.165, 0.070), Vector3(sg * x * 0.70, y - 0.160, -0.080)]
+		_straps.append([f._mesh(node, Kit.tube(_pts(tight, H), 0.0120 * H, 6), trim), f._mesh(node, Kit.tube(_pts(pulled, H), 0.0110 * H, 6), trim)])
+
+
+## 哪只手拽着带子，那一边的带子就跟着手绷起来
+func _tug() -> void:
+	var inv: Transform3D = (f._rel(f.j.chest) as Transform3D).affine_inverse()
+	for i in 2:
+		var sg := 1.0 if i == 0 else -1.0
+		var at: Vector3 = inv * _hold(sg)
+		var on: bool = at.distance_to(Vector3(sg * GRIP.x, GRIP.y, GRIP.z) * float(f.height)) < 0.030 * f.height
+		_straps[i][0].visible = not on
+		_straps[i][1].visible = on
+
+
+## 公文包
+func _build_case(body: Material, trim: Material, H: float, _means: String) -> void:
+	f._mesh(node, Kit.box(Vector3(0.042, 0.130, 0.205) * H), body, Vector3(0, -0.092, 0) * H)
+	f._mesh(node, Kit.box(Vector3(0.046, 0.048, 0.207) * H), body, Vector3(0, -0.048, 0) * H)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st, _pts([Vector3(0, -0.030, -0.038), Vector3(0, -0.004, -0.028), Vector3(0, 0.0, 0.0), Vector3(0, -0.004, 0.028), Vector3(0, -0.030, 0.038)], H), 0.0060 * H, 6)
+	for z: float in [-0.058, 0.058]:
+		Kit.box_into(st, Vector3(0.050, 0.022, 0.014) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.072, z) * H))
+	f._mesh(node, st.commit(), trim)
+	node.set_meta("tall", 0.158 * H)
+
+
+## 臂弯里的挎包；清贫的是个菜篮子
+func _build_tote(body: Material, trim: Material, H: float, means: String) -> void:
+	var basket := means == "poor"
+	f._mesh(node, Kit.loft(_rings([[-0.245, 0.036, 0.070], [-0.235, 0.046, 0.082], [-0.130, 0.050 if not basket else 0.066, 0.090 if not basket else 0.100], [-0.118, 0.030 if not basket else 0.058, 0.080 if not basket else 0.094]], H), 14, true, true), body)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x: float in ([-0.020, 0.020] if not basket else [0.0]):
+		Kit.tube_into(st, _pts([Vector3(x, -0.125, -0.062), Vector3(x, -0.045, -0.050), Vector3(x * 0.4, 0.0, 0.0), Vector3(x, -0.045, 0.050), Vector3(x, -0.125, 0.062)], H), 0.0055 * H, 6)
+	Kit.box_into(st, Vector3(0.106, 0.020, 0.022) * H if not basket else Vector3(0.136, 0.012, 0.012) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.150, 0) * H))
+	f._mesh(node, st.commit(), trim)
+	if basket:
+		f._mesh(node, Kit.ellipsoid(Vector3(0.044, 0.026, 0.066) * H, 10, 6), f._toon(Color("#5E8A4A")), Vector3(0, -0.112, 0.008) * H)
+	node.set_meta("tall", 0.245 * H)
+
+
+## 布兜，里头插着两棵大葱
+func _build_sack(body: Material, trim: Material, H: float, _means: String) -> void:
+	f._mesh(node, Kit.loft(_rings([[-0.225, 0.034, 0.044], [-0.216, 0.050, 0.064], [-0.195, 0.062, 0.079], [-0.160, 0.067, 0.085], [-0.125, 0.061, 0.079], [-0.095, 0.049, 0.069], [-0.075, 0.040, 0.063]], H), 18, true, true), body)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x: float in [-0.016, 0.016]:
+		Kit.tube_into(st, _pts([Vector3(x * 2.0, -0.085, -0.050), Vector3(x, -0.030, -0.022), Vector3(0, 0.0, 0.0), Vector3(x, -0.030, 0.022), Vector3(x * 2.0, -0.085, 0.050)], H), 0.0050 * H, 6)
+	f._mesh(node, st.commit(), trim)
+	for q: Array in [[0.010, 0.060, 0.0], [-0.012, 0.078, 0.012]]:
+		f._mesh(node, Kit.tube(_pts([Vector3(q[0], -0.110, 0.030), Vector3(q[0] * 1.5, -0.020, q[1] + 0.020), Vector3(q[0] * 2.0, 0.050 + q[2], q[1] + 0.062)], H), 0.0075 * H, 6, 0.0050 * H), f._toon(Color("#6F9A58")))
+	node.set_meta("tall", 0.225 * H)
+	node.set_meta("out", 0.018 * H)      # 兜子肚子大，往外让一点，不蹭进腿里

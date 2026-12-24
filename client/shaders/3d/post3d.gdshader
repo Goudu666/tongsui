@@ -3,7 +3,8 @@ shader_type canvas_item;
 //   透光：灯、窗、晚霞往外漫一圈（glow，十六分之一的糊图）；
 //   一头来的光：太阳那一角整片染上一层（wash）；
 //   冷暖：暗处往影色偏、亮处往光色偏，中间调拉一点反差（cool / warm / punch / vivid）；
-//   四角收一点（corner_soft），眼睛留在中间。
+//   四角收一点（corner_soft），眼睛留在中间；
+//   光落在人身上（pool）：离人越远越往暗、往冷里收。白天的屋子到处一样亮，没有它就是平的一张。
 // 每个时段一套数，在 look3d.gd。sharp 原画，soft 四分之一糊图；focus_y 人站的那条线在屏幕上的高度（0 顶 1 底）
 #include "../3d/ink.gdshaderinc"
 uniform sampler2D sharp : filter_linear;
@@ -30,6 +31,9 @@ uniform float punch = 0.0;         // 反差
 uniform float vivid = 1.0;         // 颜色多浓
 uniform float gain = 1.0;          // 整体亮多少
 uniform float corner_soft = 0.0;   // 四角暗多少
+uniform float pool = 0.0;          // 离人远的地方收多少（0 关）
+uniform float pool_x = 0.5;        // 人在屏幕上的左右位置（高低用 focus_y）
+uniform vec3 pool_col = vec3(0.44, 0.44, 0.60);  // 收到底是原来的几成：三个通道不一样，暗处就带着冷
 
 float hash_fast(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -59,6 +63,8 @@ void fragment() {
 	c += (cool - 0.5) * (1.0 - smoothstep(0.0, 0.55, l)) + (warm - 0.5) * smoothstep(0.35, 0.95, l);
 	c = clamp(c, 0.0, 1.0);
 	c = mix(c, c * c * (3.0 - 2.0 * c), punch);
+	float off = length((uv - vec2(pool_x, focus_y)) * vec2(wide * 0.62, 1.0));   // 横着宽一点的一团
+	c *= mix(vec3(1.0), pool_col, smoothstep(0.16, 0.80, off) * pool) * (1.0 + vec3(0.24, 0.13, -0.05) * pool * (1.0 - smoothstep(0.0, 0.50, off)));   // 人身边亮一点、暖一点
 	vec2 v = abs(uv - 0.5) * 2.0;
 	c *= 1.0 - corner_soft * smoothstep(0.55, 1.75, dot(v, v));
 	float t = smoothstep(1.28, 1.95, v.x + v.y) * corner;

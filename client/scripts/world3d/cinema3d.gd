@@ -272,7 +272,7 @@ func _rink() -> void:
 	_labels.rink = _label("旱 冰 场", Vector3(24.9, 3.42, z + 0.16), 0.0165, Color("#ffd3de"))
 	neon([Vector3(21.7, 3.05, z + 0.16), Vector3(28.1, 3.05, z + 0.16), Vector3(28.1, 3.8, z + 0.16), Vector3(21.7, 3.8, z + 0.16), Vector3(21.7, 3.05, z + 0.16)], "neon_b", Color("#ff9ab8"), 0.028)
 	# 棚顶：几道桁架，铁皮瓦，敞着前头
-	for x in [RINK_L + 0.1, 22.1, 27.3, RINK_R - 0.1]:
+	for x in [RINK_L + 0.1, 21.15, 28.65, RINK_R - 0.1]:   # 让开招牌（21.6..28.2）
 		pole(Vector3(x, 0.0, -1.15), 0.075, 4.3, TEAL, 0.075, 8)
 		b(x - 0.05, x + 0.05, 4.3, 4.42, RINK_B, -0.9, TEAL)
 		b(x - 0.05, x + 0.05, 3.86, 3.94, RINK_B, -0.9, TEAL)
@@ -280,9 +280,9 @@ func _rink() -> void:
 			rod([Vector3(x, 3.9, -1.1 - k * 1.0), Vector3(x, 4.36, -1.6 - k * 1.0), Vector3(x, 3.9, -2.1 - k * 1.0)], 0.022, TEAL, 5)
 	bx(ns("iron"), RINK_L - 0.4, RINK_R + 0.4, 4.42, 4.5, RINK_B - 0.4, -0.6)
 	b(RINK_L - 0.4, RINK_R + 0.4, 4.3, 4.6, -0.66, -0.58, WINE)
-	light_string(Vector3(RINK_L + 0.1, 4.2, -1.1), Vector3(22.1, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
-	light_string(Vector3(22.1, 4.2, -1.1), Vector3(27.3, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
-	light_string(Vector3(27.3, 4.2, -1.1), Vector3(RINK_R - 0.1, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
+	light_string(Vector3(RINK_L + 0.1, 4.2, -1.1), Vector3(21.15, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
+	light_string(Vector3(21.15, 4.2, -1.1), Vector3(28.65, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
+	light_string(Vector3(28.65, 4.2, -1.1), Vector3(RINK_R - 0.1, 4.2, -1.1), 0.3, 12, ["#ffd98a", "#ff9a9a", "#a8e0cc"])
 	# 栏杆：场子前沿一道，漆成梅色，扶手磨掉了漆；中间留一个口子
 	for p in [[20.5, 25.4], [26.6, RINK_R - 0.1]]:
 		b(p[0], p[1], 0.98, 1.06, -0.98, -0.88, Color("#d9d2c2"))

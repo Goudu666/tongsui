@@ -100,6 +100,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_eye_at = {}
 	hair = null
 	hem = null
+	bag = null
 	if bool(model.meta.get("human", false)):
 		_assemble_human(model)
 	else:
@@ -108,6 +109,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		muscles.seen = _seen
+		bag = Carry.of(self)
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
 			muscles.bow = {"childhood": 0.40, "middle": 0.12, "old": 0.05, "teen": 0.75, "young": 1.05}.get(stage, 0.0)

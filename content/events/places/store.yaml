@@ -54,10 +54,12 @@
     - { id: measure, text: 接着量，多放出一寸, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 3 } } }
     - { id: laugh, text: 把「劳驾」再说一遍, tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: wait, text: 等到下班一块儿走, tags: [ patient ], effects: { self: { mood: 4, energy: -4 } } }
+    - { id: stranger, text: 当着组长，说「不认识」, tags: [ solitude ], effects: { self: { charm: 0.5 }, bond: { close: -4 } } }
   resonance:
     measure: { text: "多放了一寸。找钱的时候，那头也多数出来一张。谁也没说破。", memory: 多放的一寸, bond: { sync: 4, close: 4 } }
     laugh: { text: "「劳驾。」「不劳驾。」柜台里外笑成一团，组长咳嗽了两声。", memory: 不劳驾, bond: { sync: 5, close: 4 } }
     wait: { text: "铃一响，大楼的灯一层一层灭。出来的时候，一个揉着腿，一个拎着两份饭。", memory: 一层层灭的灯, bond: { sync: 4, close: 5 } }
+    stranger: { text: 「不认识。」柜台里外一块儿说的。组长看看这个，看看那个，笑了。, memory: 一块儿说的, bond: { sync: 4, close: 11 } }
   dissonance: { text: 后头排队的催上了。布包好，绳子打了个活扣，递过去，说「慢走」。, bond: { close: 1 } }
 
 # ---- 中年以后、同等人家 ----

@@ -69,6 +69,8 @@ func _film(st: Node, s: Dictionary) -> void:
 	var dir := "%s/%s" % [out, s.name]
 	DirAccess.make_dir_recursive_absolute(dir)
 	st._off.clear()   # 从走路那条线上起步，看得见人走过去
+	st._retone(true)  # 这首歌的颜色当场到位：不然上一张的色还没褪完就拍了，同一张图跟着前一张变
+	st._apply_time()
 	_settle(st, float(s.get("lead", 0.05)))
 	st.set_process(false)
 	for n: Node in [st.world] + st.figures.values() + st.folk_figs.values():
@@ -266,6 +268,11 @@ func _run() -> void:
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编
 		await _frames(10 if s == shots[0] else 5)
 		main._preview_minute = float(s.get("minute", 600))
+		if w.street != null:   # 街坊在游戏里早就给站定的人让开了：拍之前让他们走完那几步
+			for i in 45:
+				for f in w.street.get_children():
+					if f.has_method("say_rect"):
+						f._process(0.1)
 		if film > 0:
 			await _film(w.stage3d, s)
 			continue

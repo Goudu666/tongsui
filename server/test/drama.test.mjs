@@ -248,6 +248,8 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!solo) assert.ok(ev.resonance && ev.resonance[o.id] || (o.requires && o.requires.flags), `${ev.id}.${o.id}：两个人都这么选，得有同路的那一段`);
   }
+  // 一块儿把门摔上的，补也只补到「还是远了一点」：客户端看这个数认出是吵翻了，不写「共鸣」、不放圆满的那句（outcome.gd）
+  for (const ev of C.story.events.concat(C.events)) for (const [k, r] of Object.entries(ev.resonance || {})) if ((r.flags || []).includes("p_estranged")) assert.ok((r.bond || {}).close < 0, `${ev.id}.${k}：吵翻了，不能算共鸣`);
   assert.ok(n >= 130, `会伤到人的选项有 ${n} 个`);
   console.log(`✓ 重场戏：主线和小事里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
 }

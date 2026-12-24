@@ -95,7 +95,7 @@
     - id: in
       text: 赶紧进门
       tags: [solitude]
-      effects: { bond: { close: -3 }, self: { mood: -5 } }
+      effects: { bond: { close: -2 }, self: { mood: -5 } }
   resonance:
     speak:
       text: 「是我。」「我知道。」当年吵翻的到底是什么事，两个人站在黑地里，谁也想不太起来了。
@@ -110,7 +110,7 @@
     in:
       text: 两扇门同时关上了。隔着一条楼道，两个人都在门后站了很久。
       memory: 门后
-      bond: { sync: 2, close: 5 }
+      bond: { sync: 2, close: -1 }
   dissonance:
     text: 第二天，楼道的声控灯修好了。两家门口的垃圾袋里，各露着一个新灯泡的纸盒。
     bond: { close: -1 }

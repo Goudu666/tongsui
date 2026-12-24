@@ -66629,7 +66629,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      },
      "other": {},
      "bond": {
-      "close": -3
+      "close": -2
      },
      "flags": []
     }
@@ -66665,7 +66665,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "memory": "门后",
     "bond": {
      "sync": 2,
-     "close": 5
+     "close": -1
     },
     "flags": []
    }
@@ -102624,7 +102624,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "other": {},
      "bond": {
-      "close": -4
+      "close": -2
      },
      "flags": []
     }
@@ -102661,7 +102661,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "memory": "关得很响的门",
     "bond": {
      "sync": 2,
-     "close": 5
+     "close": -1
     },
     "flags": [
      "p_estranged"
@@ -120094,7 +120094,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "0a2490727f5e",
+ "version": "d58fb49c40af",
  "drama": {
   "recall": {
    "letter": {

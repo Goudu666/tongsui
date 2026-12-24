@@ -1,5 +1,5 @@
 {
- "version": "0a2490727f5e",
+ "version": "d58fb49c40af",
  "drama": {
   "recall": {
    "letter": {
@@ -72945,7 +72945,7 @@
       },
       "other": {},
       "bond": {
-       "close": -3
+       "close": -2
       },
       "flags": []
      }
@@ -72981,7 +72981,7 @@
      "memory": "门后",
      "bond": {
       "sync": 2,
-      "close": 5
+      "close": -1
      },
      "flags": []
     }
@@ -108938,7 +108938,7 @@
       },
       "other": {},
       "bond": {
-       "close": -4
+       "close": -2
       },
       "flags": []
      }
@@ -108975,7 +108975,7 @@
      "memory": "关得很响的门",
      "bond": {
       "sync": 2,
-      "close": 5
+      "close": -1
      },
      "flags": [
       "p_estranged"

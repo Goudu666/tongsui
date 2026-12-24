@@ -521,7 +521,7 @@
     - id: leave
       text: 转身就走
       tags: [competitive]
-      effects: { bond: { close: -4 }, self: { mood: -10 } }
+      effects: { bond: { close: -2 }, self: { mood: -10 } }
     - id: sit
       text: 不吭声，坐着
       tags: [patient]
@@ -534,7 +534,7 @@
     leave:
       text: 两个人朝相反的方向走了。那天晚上，两家的门关得都特别响。
       memory: 关得很响的门
-      bond: { sync: 2, close: 5 }
+      bond: { sync: 2, close: -1 }
       flags: [p_estranged]
     sit:
       text: 坐到坏的那盏路灯忽闪着又亮了，谁也没再开口。散的时候，一件外套搭在了另一个人肩上。

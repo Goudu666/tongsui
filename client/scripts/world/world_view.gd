@@ -240,7 +240,9 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.limit_right = int(sc.width)
 	camera.limit_top = int(top)
 	camera.limit_bottom = int(bottom)
-	camera.position = Vector2(eye().position.x if eye() != null else 0.0, (top + bottom) / 2.0)
+	_ahead_t = 0.0
+	_ahead = _ahead_want(eye()) if eye() != null else 0.0
+	camera.position = Vector2(eye().position.x + _ahead if eye() != null else 0.0, (top + bottom) / 2.0)
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
 
@@ -257,6 +259,36 @@ func _floor_of(sc: Dictionary) -> float:
 		if absf(float(f) - y) < absf(best - y):
 			best = float(f)
 	return best
+
+
+## 视线余量（lead room）：往哪边走、往哪边看，哪边就多留一截空，人落在三分线上，不总在正中间。
+## 对门在跟前就取两个人当中。换了方向要走上一会儿才跟着换（软区），左右挪两步镜头不晃。
+const AHEAD := 0.12        ## 留多宽：画面宽的几成（0.17 就是三分线）
+const AHEAD_NEAR := 0.05   ## 两个人在一起时少留一点
+const AHEAD_HOLD := 0.45   ## 新方向走满这么久才算数
+const AHEAD_EASE := 1.5    ## 挪得多快
+const AHEAD_PAIR := 360.0  ## 对门离这么近算在一起
+var _ahead := 0.0
+var _ahead_dir := 0.0
+var _ahead_t := 0.0
+
+func _look_ahead(delta: float, who: Actor) -> void:
+	var dir := signf(who.going) if absf(who.going) > 40.0 else 0.0
+	_ahead_t = _ahead_t + delta if dir != 0.0 and dir != _ahead_dir else 0.0
+	if _ahead_t > AHEAD_HOLD:
+		_ahead_dir = dir
+		_ahead_t = 0.0
+	_ahead = lerpf(_ahead, _ahead_want(who), 1.0 - exp(-AHEAD_EASE * delta))
+
+
+func _ahead_want(who: Actor) -> float:
+	var wide := get_viewport_rect().size.x / camera.zoom.x
+	var other: Actor = actors.get("mei" if who == actors.get("qing") else "qing")
+	if other != null and other.visible and absf(other.position.y - who.position.y) < 60.0:
+		var gap := other.position.x - who.position.x
+		var near := 1.0 - smoothstep(AHEAD_PAIR * 0.75, AHEAD_PAIR, absf(gap))
+		return lerpf(_ahead_dir * AHEAD * wide, gap * 0.5 + _ahead_dir * AHEAD_NEAR * wide, near)
+	return _ahead_dir * AHEAD * wide
 
 
 ## 楼里上下楼：镜头的上下边一帧帧挪过去
@@ -538,7 +570,8 @@ func _process(delta: float) -> void:
 			if (not other.is_local or led) and not buf.is_empty():
 				other.net_target = buf.sample(render_t)
 	var seen := eye()
-	camera.position.x = seen.position.x
+	_look_ahead(delta, seen)
+	camera.position.x = seen.position.x + _ahead
 	if not _taking_photo:
 		_follow_floor(delta)
 	_enter_scene(scene_at(seen.position.y))

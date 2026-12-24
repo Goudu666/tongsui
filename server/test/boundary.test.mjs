@@ -24,7 +24,7 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
 // ---------- 服务端 ----------
 {
   const files = readdirSync(join(root, "server/src")).filter((f) => f.endsWith(".ts")).sort();
-  const RUNTIME = ["main.ts", "store.ts", "rpc.ts", "room_view.ts", "room_knock.ts", "room_walk.ts", "room_keep.ts", "room_nature.ts", "room_side.ts", "room_talk.ts", "room_tell.ts", "room.ts"]; // 碰 Nakama 的壳文件
+  const RUNTIME = ["main.ts", "store.ts", "rpc.ts", "room_view.ts", "room_knock.ts", "room_walk.ts", "room_keep.ts", "room_nature.ts", "room_talk.ts", "room_prank.ts", "room_side.ts", "room_tell.ts", "room.ts"]; // 碰 Nakama 的壳文件
   const IMPURE = ["store.ts", "rpc.ts", "room.ts", "pal.ts"]; // 许用系统随机数和时间的（配对码和种子、房间认领的时刻、电脑对门）
   const rules = files.filter((f) => !RUNTIME.includes(f) && f !== "content.generated.ts" && f !== "types.ts");
   assert.ok(rules.length >= 15, "规则文件应该有十几个，是不是目录挪了");

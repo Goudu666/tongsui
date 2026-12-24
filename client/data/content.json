@@ -1,5 +1,5 @@
 {
- "version": "bb101bb97b98",
+ "version": "9afa91eab6fb",
  "drama": {
   "recall": {
    "letter": {
@@ -2791,16 +2791,42 @@
    "ls_evening_shut": {
     "after": [
      {
+      "any": [
+       {
+        "me": {
+         "name": "你喊了一声「{ta.nick}」。"
+        }
+       },
+       {
+        "me": {
+         "name": "你喊了一声小名。"
+        }
+       }
+      ]
+     },
+     {
       "me": {
-       "name": "你喊了一声小名。",
        "cough": "你咳嗽了一声。",
        "slow": "你把步子放慢了。",
        "pass": "你低着头走过去了。"
       }
      },
      {
+      "any": [
+       {
+        "ta": {
+         "name": "{ta}在后头喊了你一声「{me.nick}」。"
+        }
+       },
+       {
+        "ta": {
+         "name": "{ta}在后头喊了你一声小名。"
+        }
+       }
+      ]
+     },
+     {
       "ta": {
-       "name": "{ta}在后头喊了你一声小名。",
        "cough": "{ta}在后头咳嗽了一声。",
        "slow": "{ta}走得很慢。",
        "pass": "{ta}低着头，从你身边走过去了。"
@@ -4365,7 +4391,6 @@
         "「这回没攥错。」你说。"
        ],
        "buy": "「两套。」你说。递过去一套，烫手。",
-       "call": "你喊了一声。喊的是小名。",
        "back": "你从队里退了出来。"
       }
      },
@@ -4376,9 +4401,36 @@
         "「这回没攥错。」{ta}说。"
        ],
        "buy": "{ta}递过来一套煎饼。多放了葱花。",
-       "call": "{ta}喊了一声。喊的是小名。",
        "back": "再一抬头，{ta}不在队里了。"
       }
+     },
+     {
+      "any": [
+       {
+        "me": {
+         "call": "你喊了一声。喊的是「{ta.nick}」。"
+        }
+       },
+       {
+        "me": {
+         "call": "你喊了一声。喊的是小名。"
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "ta": {
+         "call": "{ta}喊了一声。喊的是「{me.nick}」。"
+        }
+       },
+       {
+        "ta": {
+         "call": "{ta}喊了一声。喊的是小名。"
+        }
+       }
+      ]
      },
      {
       "ta": {
@@ -4750,10 +4802,20 @@
    "t_blackboard": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "never": "「谁跟{ta}啊。」你说。这回没人笑了。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "never": "「谁跟{ta.nick}啊。」你说。这回没人笑了。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "never": "「谁跟{ta}啊。」你说。这回没人笑了。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -5388,10 +5450,20 @@
    "j_haircut": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "you": "「先剃{ta}。」你说。说完往后退了一步。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "you": "「先剃{ta.nick}。」你说。说完往后退了一步。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "you": "「先剃{ta}。」你说。说完往后退了一步。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -5596,10 +5668,20 @@
    "j_ximian": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "never": "「谁看得上{ta}啊。」你说。盘子有点烫手。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "never": "「谁看得上{ta.nick}啊。」你说。盘子有点烫手。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "never": "「谁看得上{ta}啊。」你说。盘子有点烫手。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -5980,10 +6062,20 @@
    "pl_pk_boat": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "legs": "「{ta}腿不行，不坐了。」你说。你没回头看。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "legs": "「{ta.nick}腿不行，不坐了。」你说。你没回头看。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "legs": "「{ta}腿不行，不坐了。」你说。你没回头看。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -5996,10 +6088,20 @@
    "pl_md_owed": {
     "after": [
      {
-      "same": false,
-      "me": {
-       "them": "「是{ta}欠的。」你说。老板看了你一眼。"
-      }
+      "any": [
+       {
+        "same": false,
+        "me": {
+         "them": "「是{ta.nick}欠的。」你说。老板看了你一眼。"
+        }
+       },
+       {
+        "same": false,
+        "me": {
+         "them": "「是{ta}欠的。」你说。老板看了你一眼。"
+        }
+       }
+      ]
      },
      {
       "same": false,
@@ -6368,7 +6470,6 @@
       "me": {
        "half": "「掰开。」你说。",
        "give": "「你拿着。」你说。",
-       "name": "你喊了一声。喊的是小名。",
        "back": "你把手缩了回来。"
       }
      },
@@ -6376,9 +6477,36 @@
       "ta": {
        "half": "「掰开。」{ta}说。",
        "give": "「你拿着。」{ta}说。",
-       "name": "{ta}喊了一声。喊的是小名。",
        "back": "{ta}把手缩了回去。"
       }
+     },
+     {
+      "any": [
+       {
+        "me": {
+         "name": "你喊了一声。喊的是「{ta.nick}」。"
+        }
+       },
+       {
+        "me": {
+         "name": "你喊了一声。喊的是小名。"
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "ta": {
+         "name": "{ta}喊了一声。喊的是「{me.nick}」。"
+        }
+       },
+       {
+        "ta": {
+         "name": "{ta}喊了一声。喊的是小名。"
+        }
+       }
+      ]
      },
      {
       "ta": {
@@ -175873,6 +176001,190 @@
     "did": "一个人待着了"
    }
   ]
+ },
+ "prank": {
+  "back": {
+   "from": 6,
+   "gap": 5,
+   "reach": 300,
+   "points": 480,
+   "mood": 5,
+   "pal": {
+    "gap": 7,
+    "chance": 22
+   },
+   "places": [
+    {
+     "id": "back",
+     "until": 28,
+     "put": "背上",
+     "felt": "{w}反手一摸，从背上揭下来一张纸。{g}在边上憋得脸都红了。",
+     "day": "晚上脱衣服，{w}才看见背上贴着一张纸。就这么走了一天。"
+    },
+    {
+     "id": "coat",
+     "until": 44,
+     "put": "大衣兜里",
+     "felt": "{w}伸手掏兜，掏出来一张纸。{g}看着别处，肩膀直抖。",
+     "day": "晚上挂大衣，兜里掉出来一张纸。{w}看了一眼就知道是谁塞的。"
+    },
+    {
+     "id": "lunch",
+     "until": 60,
+     "put": "饭盒盖底下",
+     "noon": true,
+     "felt": "{w}掀开饭盒盖，底下粘着一张纸。一桌子的人都凑过来看。",
+     "day": "晚上刷饭盒，盖子底下粘着一张纸。{w}拿着看了半天，水一直流着。"
+    },
+    {
+     "id": "pills",
+     "until": 200,
+     "put": "药盒最底下一格",
+     "stay": 2,
+     "felt": "{w}把药盒翻过来，最底下一格掉出来一张纸。不是说明书。",
+     "day": "药吃到最底下那一格，垫着一张纸。{w}找来老花镜，看了两遍。"
+    }
+   ],
+   "gone": "药吃到最底下那一格，垫着一张纸。是{g}放的，放的时候人还在。",
+   "lost": "{g}放在{put}的那张纸，{w}到最后也没看着。",
+   "folks": [
+    "哟，今儿这身……挺好，挺好。",
+    "走你的走你的，别回头。",
+    "没事没事，我想起个笑话。",
+    "你等会儿……算了，没事。",
+    "看什么看，我又没笑你。",
+    "今天照镜子了吗？随便问问。",
+    "你先走，我在后头看会儿。",
+    "我可什么都没看见啊。"
+   ],
+   "draws": [
+    {
+     "id": "turtle",
+     "text": "王八",
+     "from": 6,
+     "until": 60,
+     "ink": [
+      "qdc50e351eu56fk5cg85mgu5yhe6chv6sia79ik7sis8ciw8wiw9gisa1ikaki9b3hvblhec1guceg8cqfjd0eud6e3dbdcdcckdbbud6b4czagcq9uce9ac08sbk8eb383ak7wa07s9g7s8v7w8b847r8f798t6r9a6b9u5xah5mb55cbv55cl51dd50e451",
+      "qdc6tdz74em7gf97rfw82fw8tfw9jfwaaf9alemaxdzb8dcbjcpb8c2axbfalasaaas9jas8tas82bf7rc27gcp74dc6t",
+      "qdc6tdc5ydc52",
+      "qfw82gj7lh573hs6m",
+      "qfwaagjarh5b9hsbq",
+      "qdcbjdccfdcda",
+      "qasaaa5ar9jb98wbq",
+      "qas82a57l9j738w6m",
+      "qkw7olm7sm883mn8jmu93mq9nmea5ltahl4aokeamjqadj99ziz9giz8vj98djs7ykf7ql67p",
+      "qlm8fls8kls8tlm8xlg8slg8jln8f",
+      "qku9sloa0ma9m",
+      "q8u668i5m86517u4h7i3w823n8m3d96349m3oa147ah4raw5a",
+      "qfs5ag84rgn47h33ohi34i23dim3nj63wiu4hii51i65mhu66",
+      "qhuc6i6criidbiudwj6egimepi2ezhif8h3epgne5g8dmfsd2",
+      "qawd2ahdma1e59mep96f88mez82ep7ieg7udw86db8icr8uc6",
+      "q7u8u788y6l925z966l9b789h7u9m"
+     ]
+    },
+    {
+     "id": "pig",
+     "text": "猪鼻子",
+     "from": 6,
+     "until": 60,
+     "ink": [
+      "qdw3wel3xf941fx48gk4hh64thp56i75min64j06njb77jj7tjo8fjq91jp9ojlaajfawj5bhitc1iecjhxczhedegtdqg7e1fje8evede6egdhegctedc4e7bhdzavdoaadc9scx9bcg8xbx8lbd8cas86a6839k828x858b8a7p8j748u6j98619o5ja654aq4qbc4fbz47cn40db3xe03wep3y",
+      "qdw8keo8nfd8wfw9bg89sgcacg6awftbdf8bqeibydqc0cybvcablbsb6bianbga4bo9kc394cq8sdg8le88l",
+      "qd09mdc9ydcanczaycnakcp9wd29m",
+      "qes9mf49yf4anerayefakeh9weu9m",
+      "qbo6ybz76by7lbn7sbd7jbe74bq6y",
+      "qg46ygf76ge7lg37sft7jfu74g66y",
+      "q9g5p9e519b4e993q96329t3daf3pb240bo4b",
+      "qic5pif51ih4eik3qim32i03dhd3pgr40g44b",
+      "qc8cxd2d9dwdkeqd9fkcx"
+     ]
+    },
+    {
+     "id": "face",
+     "text": "TA 的脸",
+     "from": 6,
+     "until": 200,
+     "ink": [
+      "qdw3rei3tf43yfp46g94hgs4vh85chn5vhz6hi974ig7sil8him96ik9wigali9b9hzbwhnchh8d0grdhg8dvfoe6f3efehejdveld9ejcneec2e6bidub0dgajcza5cg9sbv9jb89caj979u9695988f9c7q9j729t6fa65ual5bb24ubk4gc445cp3xdb3sdx3rek3t",
+      "q8v7k8u6z8y6e965u9i5b9x4taf4eb141bo3qce3id53edw3cen3efe3ig43qgr41hd4ehv4tia5bim5uiu6eiy6zix7k",
+      "qc08fcb8pcb98bz9hbo96bq8nc28f",
+      "qfs8fg38pg398fr9hfg96fi8nfu8f",
+      "qbe7xc17tcn7o",
+      "qf57ofs7tge7x",
+      "qbybocic2d2cgdwcgeqcgfac2fubo",
+      "qazacbmajblawaxb2abauaeahb3ac",
+      "qgtachgajhfawgrb2g5aug8ahgxac"
+     ]
+    },
+    {
+     "id": "kick",
+     "text": "快来踢我",
+     "from": 6,
+     "until": 28,
+     "ink": [
+      "qdw3cdw41dw4rdw5gdw66dw6vdw7ldw8adw90dw9pdwafdwb4",
+      "qbo8wc49eck9wd0aedgawdwbeecawesaef89wfo9eg48w",
+      "q9gd2a7d2axd2bod2cfd2d5d2dwd2end2fdd2g4d2gvd2hld2icd2",
+      "qakegbbegc1egcsegdjege9egf0egfregghegh8eg",
+      "q8c508t5h995x9q6e",
+      "qjg50iz5hij5xi26e"
+     ]
+    },
+    {
+     "id": "flower",
+     "text": "一朵花",
+     "from": 6,
+     "until": 200,
+     "ink": [
+      "qdw58ej5fez5yf16meq77e57jdh7hcy73cq6gcw5sde5ce258",
+      "qdw2kej2qf036f83sf44feq4ye457dh56cx4tcm49cl3lcw30df2ne32k",
+      "qga4dgx4jhe4zhm5lhi68h46rgi70fv6zfb6mf062ez5efa4tft4ggh4d",
+      "qfd75g07bgh7rgp8dgl90g79jfl9sey9ree9ee38ue286ed7lew78fk75",
+      "qcf75d27bdj7rdr8ddn90d99jcn9sc09rbg9eb58ub486bf7lby78cm75",
+      "qbi4dc54jcm4zcu5lcq68cc6rbq70b36zaj6ma862a75eai4tb14gbp4d",
+      "qdw9vdxaldzbce0c2e1csdydgdve4dsesdpfgdmg4",
+      "qdudceccxeucifcc3fubogjbyh8c8gocpg4d5fkdmepdrdudw"
+     ]
+    },
+    {
+     "id": "heart",
+     "text": "一颗心",
+     "from": 14,
+     "until": 200,
+     "ink": [
+      "qdwf0dcejcse1c8dkbod2b4clakc3a0bm9gb492ai8o9w8a9a7w8o7i827n7d7s6o7x5z825a8t4x9j4jaa46b14gbr4qci50cv5kd764dk6odw78e96oel64ey5kfa50g14qgr4ghi46i94jiz4xjq5ajv5zk06ok57dka82jw8oji9aj49wiqaiicb4hsbmh8c3goclg4d2fkdkf0e1egejdwf0"
+     ]
+    }
+   ]
+  },
+  "nick": {
+   "ages": [
+    6,
+    26
+   ],
+   "late": [
+    12,
+    18
+   ],
+   "max": 4,
+   "grown": 18,
+   "kid": [
+    "小豆包",
+    "大个儿",
+    "慢半拍",
+    "门牙",
+    "糖罐儿",
+    "三分钟"
+   ],
+   "adult": [
+    "夜猫子",
+    "慢半拍",
+    "大忙人",
+    "糖罐儿",
+    "三分钟",
+    "老实人"
+   ]
+  }
  },
  "tell": {
   "gates": [

@@ -424,6 +424,8 @@ function legacyAbsorb(s: LifeState, c: Content) {
   // 整条换掉、不在原地 shift：真 Nakama 上存档是 Goja 宿主对象，原地改长短会留下空位（见 duet.ts → duetOwedOf）
   var page: PastLife = { life: s.life || lg.lives, pair: ending.pair, close: Math.round(s.bond.close), memories: titles, persons: persons };
   if (s.knock && s.knock.code) page.knock = s.knock.code.gaps; // 这一世的暗号：下一世产房里，隔壁小床敲的就是它（knock.ts）
+  var called = nickKeep(s); // 这一世叫过什么外号（nick.ts）
+  if (called) page.nick = called;
   var past = lg.past.concat([page]);
   lg.past = past.slice(Math.max(0, past.length - c.rules.legacy.pastKept));
   s.left = left;

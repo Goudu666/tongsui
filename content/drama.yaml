@@ -782,8 +782,11 @@ scenes:
       - ta: { bye: "「回见。」{ta}说。", walk: "{ta}多送了你一段，送到门口才走。", coat: "{ta}把外套搭在了你身上。「明天还我。」", look: "你走出去几步，听见{ta}站住了。" }
   ls_evening_shut:
     after:
-      - me: { name: 你喊了一声小名。, cough: 你咳嗽了一声。, slow: 你把步子放慢了。, pass: 你低着头走过去了。 }
-      - ta: { name: "{ta}在后头喊了你一声小名。", cough: "{ta}在后头咳嗽了一声。", slow: "{ta}走得很慢。", pass: "{ta}低着头，从你身边走过去了。" }
+      # 外号（prank.yaml 的 nick）：起过的，喊的就是它；没起过的照旧喊小名
+      - { any: [ { me: { name: "你喊了一声「{ta.nick}」。" } }, { me: { name: 你喊了一声小名。 } } ] }
+      - me: { cough: 你咳嗽了一声。, slow: 你把步子放慢了。, pass: 你低着头走过去了。 }
+      - { any: [ { ta: { name: "{ta}在后头喊了你一声「{me.nick}」。" } }, { ta: { name: "{ta}在后头喊了你一声小名。" } } ] }
+      - ta: { cough: "{ta}在后头咳嗽了一声。", slow: "{ta}走得很慢。", pass: "{ta}低着头，从你身边走过去了。" }
 
   # 讣告那一页上，名字和岁数底下的一行。两个人看的是同一句，{me} 是走了的那个
   death:
@@ -1184,8 +1187,10 @@ scenes:
       - { near: false, say: 有一个在外地，回来待两天。没跟对方说。 }
       - 三岁那年，也是这条队。
     after:
-      - me: { tug: [ 你伸出手，攥住一片衣角。, "「这回没攥错。」你说。" ], buy: "「两套。」你说。递过去一套，烫手。", call: 你喊了一声。喊的是小名。, back: 你从队里退了出来。 }
-      - ta: { tug: [ 有人攥住了你的衣角。, "「这回没攥错。」{ta}说。" ], buy: "{ta}递过来一套煎饼。多放了葱花。", call: "{ta}喊了一声。喊的是小名。", back: "再一抬头，{ta}不在队里了。" }
+      - me: { tug: [ 你伸出手，攥住一片衣角。, "「这回没攥错。」你说。" ], buy: "「两套。」你说。递过去一套，烫手。", back: 你从队里退了出来。 }
+      - ta: { tug: [ 有人攥住了你的衣角。, "「这回没攥错。」{ta}说。" ], buy: "{ta}递过来一套煎饼。多放了葱花。", back: "再一抬头，{ta}不在队里了。" }
+      - { any: [ { me: { call: "你喊了一声。喊的是「{ta.nick}」。" } }, { me: { call: 你喊了一声。喊的是小名。 } } ] }
+      - { any: [ { ta: { call: "{ta}喊了一声。喊的是「{me.nick}」。" } }, { ta: { call: "{ta}喊了一声。喊的是小名。" } } ] }
       - ta: { tug: &unsay_ta "{ta}说：{ta.unsay}", buy: *unsay_ta, call: *unsay_ta }
       - me: { tug: &unsay_me "你说：{me.unsay}", buy: *unsay_me, call: *unsay_me }
   rf_door:
@@ -1277,7 +1282,7 @@ scenes:
       - { same: false, ta: { stranger: "「不认识。」{ta}说完就走了。几个人都看着你。" } }
   t_blackboard:
     after:
-      - { same: false, me: { never: "「谁跟{ta}啊。」你说。这回没人笑了。" } }
+      - { any: [ { same: false, me: { never: "「谁跟{ta.nick}啊。」你说。这回没人笑了。" } }, { same: false, me: { never: "「谁跟{ta}啊。」你说。这回没人笑了。" } } ] }
       - { same: false, ta: { never: "「谁跟谁啊。」{ta}站起来说。你手里的书翻了一页。" } }
   mt_screen_back:
     after:
@@ -1443,7 +1448,7 @@ scenes:
       - { same: false, ta: { tug: "伞往{ta}那边歪了。你湿了半边。" } }
   j_haircut:
     after:
-      - { same: false, me: { you: "「先剃{ta}。」你说。说完往后退了一步。" } }
+      - { any: [ { same: false, me: { you: "「先剃{ta.nick}。」你说。说完往后退了一步。" } }, { same: false, me: { you: "「先剃{ta}。」你说。说完往后退了一步。" } } ] }
       - { same: false, ta: { you: "「先剃那个。」{ta}指着你。推子就过来了。" } }
   hb_draw_sit:
     after:
@@ -1495,7 +1500,7 @@ scenes:
       - { same: false, ta: { junk: "「破烂还真不少。」{ta}说。家里大人在门里头，听见了。" } }
   j_ximian:
     after:
-      - { same: false, me: { never: "「谁看得上{ta}啊。」你说。盘子有点烫手。" } }
+      - { any: [ { same: false, me: { never: "「谁看得上{ta.nick}啊。」你说。盘子有点烫手。" } }, { same: false, me: { never: "「谁看得上{ta}啊。」你说。盘子有点烫手。" } } ] }
       - { same: false, ta: { never: "「谁看得上啊。」{ta}笑着说。你端着盘子站了一下。" } }
   pl_md_talk:
     after:
@@ -1591,11 +1596,11 @@ scenes:
       - { same: false, ta: { tune: "「你跑调，别去了。」{ta}说。你坐在底下，跟着哼。" } }
   pl_pk_boat:
     after:
-      - { same: false, me: { legs: "「{ta}腿不行，不坐了。」你说。你没回头看。" } }
+      - { any: [ { same: false, me: { legs: "「{ta.nick}腿不行，不坐了。」你说。你没回头看。" } }, { same: false, me: { legs: "「{ta}腿不行，不坐了。」你说。你没回头看。" } } ] }
       - { same: false, ta: { legs: "「腿不行，不坐了。」{ta}替你说了。你的腿今天不疼。" } }
   pl_md_owed:
     after:
-      - { same: false, me: { them: "「是{ta}欠的。」你说。老板看了你一眼。" } }
+      - { any: [ { same: false, me: { them: "「是{ta.nick}欠的。」你说。老板看了你一眼。" } }, { same: false, me: { them: "「是{ta}欠的。」你说。老板看了你一眼。" } } ] }
       - { same: false, ta: { them: "「是那一个欠的。」{ta}说。你把钱掏出来了。" } }
   c_goldfish:
     after:
@@ -1702,8 +1707,10 @@ scenes:
       - 小时候一人一块的那种。如今不好找了。
       - 那只手，你不用抬头也认得。
     after:
-      - me: { half: 「掰开。」你说。, give: 「你拿着。」你说。, name: 你喊了一声。喊的是小名。, back: 你把手缩了回来。 }
-      - ta: { half: "「掰开。」{ta}说。", give: "「你拿着。」{ta}说。", name: "{ta}喊了一声。喊的是小名。", back: "{ta}把手缩了回去。" }
+      - me: { half: 「掰开。」你说。, give: 「你拿着。」你说。, back: 你把手缩了回来。 }
+      - ta: { half: "「掰开。」{ta}说。", give: "「你拿着。」{ta}说。", back: "{ta}把手缩了回去。" }
+      - { any: [ { me: { name: "你喊了一声。喊的是「{ta.nick}」。" } }, { me: { name: 你喊了一声。喊的是小名。 } } ] }
+      - { any: [ { ta: { name: "{ta}喊了一声。喊的是「{me.nick}」。" } }, { ta: { name: "{ta}喊了一声。喊的是小名。" } } ] }
       - ta: { half: *unsay_ta, give: *unsay_ta, name: *unsay_ta }
       - me: { half: *unsay_me, give: *unsay_me, name: *unsay_me }
 

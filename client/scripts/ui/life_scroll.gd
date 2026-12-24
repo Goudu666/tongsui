@@ -27,6 +27,7 @@ const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
 const DayAlbum := preload("res://scripts/ui/day_album.gd")
 const SnapAlbum := preload("res://scripts/ui/snap_album.gd")
+const InkLine := preload("res://scripts/ui/ink_line.gd")
 const PromiseCard := preload("res://scripts/ui/promise_card.gd")
 
 const HEIGHT := 880.0
@@ -96,6 +97,8 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var knocks: Array = []  # 三下暗号（kind "knock"，服务器 knock.ts）：定下来那天一处，走了的人敲最后一回那天一处
 	var counts := {"days": 0, "together": 0, "same": 0, "apart": 0, "memories": _list(life.get("memories")).size()}
 	var slips: Array = []  # 拆开过的那几行字（kind "sealed"，服务器 sealed.ts）
+	var backs: Array = []  # 贴在对方身上的那几张纸（kind "back"，服务器 back.ts）：揭下来那天，一小张粘在 TA 的线上
+	var nicks := {}  # 外号（kind "nick"，服务器 nick.ts）：最后叫定的那个
 	var last := 0
 	for e in _list(life.get("log")):
 		var turn := int(e.get("turn", 0))
@@ -141,6 +144,14 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 					var said := NatureUi.word(content, str(na.get("mei" if r == "qing" else "qing", "")))
 					if not said.is_empty():
 						homes.append({"turn": turn, "role": r, "name": str(said.name)})
+			"back":
+				var bk := _dict(e.get("back"))
+				if str(bk.get("who", "")) in ROLES:
+					backs.append({"turn": turn, "who": str(bk.who), "ink": InkLine.lines(_list(bk.get("ink")))})
+			"nick":
+				var nk := _dict(e.get("nick"))
+				if str(nk.get("who", "")) in ROLES:
+					nicks[str(nk.who)] = str(nk.get("n", ""))
 			"knock":
 				var kn := _dict(e.get("knock"))
 				if KnockMark.gaps_of(kn).size() == 2:
@@ -211,7 +222,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": name_in(str(it.text), nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "knocks": knocks, "slips": slips, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "knocks": knocks, "backs": backs, "nicks": nicks, "slips": slips, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
 
 
 ## 内容里的 {name}（后头习惯空一格）换成名字：名字末尾是字母数字才留那一格（server/src/sim.ts 的 nameIn）
@@ -342,6 +353,7 @@ func save_png(path: String) -> Error:
 	copy.custom_minimum_size = full
 	copy.size = full
 	copy._lay_slips(with_words)
+	copy.nick_shown = with_words
 	vp.add_child(copy)
 	add_child(vp)
 	# 等两帧让它画完。不等 RenderingServer.frame_post_draw：没有显卡的环境里那个信号不来，会一直等下去
@@ -572,6 +584,7 @@ func _draw() -> void:
 	_draw_homes()
 	_draw_promises(f)
 	_draw_knocks(f)
+	_draw_backs()
 	for i in model.stations.size():
 		_draw_station(f, i)
 	_draw_ends(f)
@@ -978,6 +991,32 @@ func _draw_promises(f: Font) -> void:
 			draw_string(f, Vector2(x1 + PROMISE_SEAL * 0.5 + 10.0, y + 7.0), str(it.note), HORIZONTAL_ALIGNMENT_LEFT, -1, PROMISE_FS, Color(P.OVERLAP if st == "kept" else P.INK_SOFT, a * (0.85 if st == "kept" else 1.0)))
 
 
+## 贴过的纸：一小张，斜着粘在背着它的那个人的线上。挨着站的往旁边让一让
+const SCRAP := Vector2(60, 38)
+
+
+func _draw_backs() -> void:
+	var right := {"qing": -1e9, "mei": -1e9}
+	for it in model.get("backs", []):
+		var x := maxf(x_of(float(it.turn) + 0.5), float(right[it.who]) + SCRAP.x * 0.62)
+		for st in model.stations:
+			var sx := x_of(float(st.turn))
+			if absf(x - sx) < 52.0:
+				x = sx + 52.0
+		right[it.who] = x
+		var age := since(x)
+		if age < 0.0 or not _seen(x, 60.0):
+			continue
+		var s := pop(age)
+		var up := -1.0 if str(it.who) == "qing" else 1.0
+		draw_set_transform(Vector2(x, _lane(str(it.who), x) + up * 26.0), 0.12 * (1.0 if int(it.turn) % 2 == 0 else -1.0), Vector2(s, s))
+		var r := Rect2(-SCRAP / 2.0, SCRAP)
+		draw_rect(r.grow(2.0), P.INK)
+		draw_rect(r, P.PAPER_HI)
+		InkLine.draw_ink(self, it.ink, r, 30.0)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## 两个人的三下暗号：定下来那天印在两条线上头；走了的人敲最后一回的那天，同样三个点再印一次，外头荡着一圈
 func _draw_knocks(f: Font) -> void:
 	for it in model.get("knocks", []):
@@ -1108,6 +1147,10 @@ func _draw_tail(f: Font) -> void:
 		var ww := P.display().get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 24.0
 		_chip(Vector2(x + ww * 0.5, y + 20), who, 28, Color(P.role_color(r), a))
 		draw_string(P.serif(), Vector2(x + ww + 16, y + 32), str(life_end.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(P.INK, a))
+		var nick := str(_dict(model.get("nicks")).get(r, ""))
+		if nick != "" and nick_shown:
+			var by := "mei" if r == "qing" else "qing"
+			_text(P.hand(), Vector2(x + width - 8.0, y + 30), "%s叫了一辈子「%s」" % [str(names.get(by, "")), nick], 26, Color(P.role_color(by), a), 1)
 		y = _para(f, Vector2(x, y + 50), str(life_end.text), width, 24, Color(P.INK_MID, a)) + 24.0
 	var c: Dictionary = model.counts
 	var ca := _tail_alpha("counts")
@@ -1131,6 +1174,7 @@ func _draw_tail(f: Font) -> void:
 
 
 const SLIP_K := 0.55
+var nick_shown := true     ## 外号写不写在卷尾：屏上写，存成图跟着 with_words 走
 var with_words := false    ## 存图的时候把那几行字也印上（ending_pages.gd 那颗钮说了算）
 var _slips: Array[Control] = []
 

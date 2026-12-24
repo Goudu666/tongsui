@@ -720,7 +720,7 @@ func seen() -> Dictionary:
 			continue
 		var at := cam.unproject_position(head) / Vector2(stage.vp.size) * size
 		if frame_rect().has_point(at):
-			names.append(main.world.actors[r].display_name)
+			names.append(str(main.real_names.get(r, "")))
 			xs.append(at.x)
 	return {"names": names, "swap": xs.size() == 2 and xs[0] > xs[1]}
 

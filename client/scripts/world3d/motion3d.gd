@@ -44,6 +44,7 @@ var face_to := 0           ## 0 照走的方向；1 朝右 -1 朝左（搭伴面
 var loop := ""             ## ACT_LOOP 里的名字 / sit / wave / busy；"" 没在做事
 var loop_t := 0.0
 var calm := false          ## 站着的时候不带笑，也不做小动作（送别、一个人的早上，portrait_stage.gd 的 still）
+var chat := 0.0           ## 手里干着活、正和人说话：活停一停，脸抬起来（剧情镜头给，0 到 1；现在只有挖坑认它）
 var posed := false         ## 半身人像里站着：蹲下看蚂蚁、转圈这种会掉出画外的不做
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0

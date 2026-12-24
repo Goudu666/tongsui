@@ -230,7 +230,7 @@ func on_film(data: Dictionary) -> void:
 	_stand(together() and not mine())
 	if img == null or img.is_empty():
 		return
-	var meta := PhotoStory.describe(m.world.scene, m.life, m.content, [m.names.get("qing", ""), m.names.get("mei", "")], false, m.world.me().position)
+	var meta := PhotoStory.describe(m.world.scene, m.life, m.content, [m.real_names.get("qing", ""), m.real_names.get("mei", "")], false, m.world.me().position)
 	SnapAlbum.keep(img, note(m, film, meta))
 	img.resize(int(PRINT.x), int(PRINT.y), Image.INTERPOLATE_LANCZOS)
 	_drop_print(ImageTexture.create_from_image(img), str(meta.get("caption", "")))

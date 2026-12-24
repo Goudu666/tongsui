@@ -143,7 +143,7 @@ func _process(delta: float) -> void:
 		if not _been.has(id):
 			_been[id] = true
 			owe("arrive")
-	var busy: bool = m.modal.visible or m.aside.showing() or m.knocks.busy() or m.keeps.busy() or m.duo.is_open() or m.sealed.mode != "" or m.screen.visible or m.fx.is_busy() or m.sysmenu.is_open() or m.after.on or not m.hud.visible or m.world.playing
+	var busy: bool = m.modal.visible or m.aside.showing() or m.knocks.busy() or m.keeps.busy() or m.backs.busy() or m.duo.is_open() or m.sealed.mode != "" or m.screen.visible or m.fx.is_busy() or m.sysmenu.is_open() or m.after.on or not m.hud.visible or m.world.playing
 	_clear = 0.0 if busy else _clear + delta
 	if busy and rolling() and not m.drama.on:
 		cine.stop(true)            # 有卡要弹：镜头当场让开

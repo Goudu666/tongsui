@@ -3,7 +3,7 @@
 // 发的是客户端会发的消息（MOVE 一跳一步地走过去、EXIT 换图、ACT、PASS、CHOOSE），所以量出来的是「真人大概要玩多久」。
 // 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、主线断档（很久碰不上一件主线）、报错（服务器回 ERROR）。
 //
-// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--quiet]
+// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--life=life.json] [--quiet]
 //   PERSONA=careful|casual  careful：照着纸带上的「下一件事」走、能搭伴就搭伴；casual：一半时候随便逛、常常「就这么过」
 //   AWAY=20:26              梅在第 20~26 个日子掉线（影子替她过），回来接着玩
 //   TAPS=1                  数按了多少下（tools/taps.mjs 用）：每个日子、每个人，按类别记在 --json 的 days[].taps 里
@@ -24,6 +24,7 @@ import { G, C, J, fakeNakama, room, logger } from "../server/test/harness.mjs";
 const args = process.argv.slice(2);
 const LIVES = Number(args.find((a) => /^\d+$/.test(a)) || 3);
 const SEED0 = Number((args.find((a) => a.startsWith("--seed=")) || "--seed=1").slice(7));
+const LIFE_OUT = (args.find((a) => a.startsWith("--life=")) || "").slice(7); // 走到结局的那份 life，给 tools/shots/scroll.gd 画长卷
 const JSON_OUT = (args.find((a) => a.startsWith("--json=")) || "").slice(7);
 const QUIET = args.includes("--quiet");
 const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、主线没走完、再来一世进不了投胎，就退出码 1
@@ -41,6 +42,7 @@ const SNAP = !!process.env.SNAP;
 const TAPS = !!process.env.TAPS;
 const AUTO = Number(process.env.AUTO || (args.includes("--auto") ? 1 : 0));
 const HOLD = Number(process.env.HOLD || 0.5); // 挨着、手上没事的时候，一段里伸手去牵 TA 的机会（自己上手玩的时候；docs/DUET.md 第九节）
+const TEASE = Number(process.env.TEASE || 0.35); // 挨着、使得了坏的一天里，真去贴一张的机会（docs/PRANK.md）。是假设，不是真人数据
 const FOCUS = (process.env.FOCUS || "").split(":");
 // LEARN=1：认真的人照着纸带上的提示去学本事（content/skills.yaml）。要点菜单才看得见课，所以和 MENU=1 一起用
 const LEARN = !!process.env.LEARN;
@@ -347,8 +349,39 @@ function playLife(seed) {
       else if (m.opCode === OP.FOCUS && body.join) tap(role, "join");
     }
   };
+  // 使坏（server/src/room_prank.ts）：外号起一个、认一个；挨着的时候贴一张；街坊说了半句，一半时候摸摸后背。
+  // 掷的是自己的数，不搅乱上面那一串；画一张的工夫没算进时间里
+  let luck = (seed * 48271) % 2147483647 || 1;
+  const dice = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
+  const mood = { qing: {}, mei: {} };
+  rep.prank = { can: { qing: [], mei: [] }, heard: 0, called: 0 };
+  const pranks = (L) => {
+    const out = [];
+    if (!C.prank || !L || L.phase !== "life" || !L.world || rep.ticks % 5) return out;
+    for (const P of Object.values(players)) {
+      const r = P.role, st = mood[r], day = L.turn;
+      if (!P.online || !L.persons[r].alive) continue;
+      const v = G("nickView")(L, C, r), todo = v && (v.answer ? "answer" : v.ask);
+      if (!todo) st.nick = null;
+      else if (st.nick === undefined || st.nick === null) st.nick = rep.ticks + 60;
+      else if (rep.ticks >= st.nick) { st.nick = null; out.push(R.msg(P.presence, OP.NICK, v.answer ? { yes: v.theirs.last || dice() < 0.7 } : { n: todo === "still" ? null : v.list.filter((x) => !v.mine || x !== v.mine.n)[Math.floor(dice() * 5)] })); }
+      const free = !G("backRefuse")(L, C, r) && !!(L.back && L.back.free && L.back.free[r]);
+      if (!G("backRefuse")(L, C, r)) {
+        if (rep.prank.can[r].at(-1) !== day) rep.prank.can[r].push(day);
+        if (st.day !== day) { st.day = day; if (dice() < (free ? 0.8 : TEASE)) out.push(R.msg(P.presence, OP.BACK, { ink: C.prank.back.draws[0].ink })); }
+      }
+      if (st.feel) { st.feel = false; if (!L.world.event && dice() < 0.5) out.push(R.msg(P.presence, OP.BACK, { feel: true })); }
+    }
+    return out;
+  };
+  const prankHear = (m) => {
+    if (m.op === OP.BACK && m.data.say !== undefined && m.to) { const P = Object.values(players).find((x) => m.to.includes(x.presence.sessionId)); if (P && P.role === m.data.who) { mood[P.role].feel = true; rep.prank.heard++; } }
+    const L = R.life();
+    if (L && L.nick && (m.op === OP.EVENT || m.op === OP.LOG)) for (const e of m.op === OP.EVENT ? [m.data] : m.data.entries || []) for (const r of ["qing", "mei"]) for (const l of (e.drama && e.drama[r]) || []) if (["qing", "mei"].some((x) => G("nickName")(L, x) && l.t.includes(G("nickName")(L, x)))) rep.prank.called++;
+  };
   const step = (msgs = []) => {
     const L = R.state.record.life;
+    msgs = msgs.concat(pranks(L));
     if (TAPS && msgs.length && L && L.phase === "life") countTaps(msgs, L);
     if (KIDS && L && L.phase === "life" && G("lifeTimeAt")(L.turn).age >= 28 && !L.persons.qing.flags.includes("has_kid")) {
       for (const r of ["qing", "mei"]) G("lifeAddFlags")(L.persons[r], ["has_kid"]);
@@ -383,6 +416,7 @@ function playLife(seed) {
         const key = `${who ? who.role : "all"}: ${m.data.message}`;
         rep.errors[key] = (rep.errors[key] || 0) + 1;
       }
+      prankHear(m);
       if (m.op === OP.LOG) for (const e of m.data.entries || []) if (e.type === "together" || e.kind === "together") rep.together++;
     }
     return ok;
@@ -689,6 +723,7 @@ function playLife(seed) {
   const s = R.life();
   if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), ...dayTaps(), turn: lastTurn, sec: seconds() - dayStart, slots: daySlots });
   rep.skills = s.persons ? Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].flags.filter((f) => f.startsWith("sk_"))])) : {};
+  if (LIFE_OUT) writeFileSync(LIFE_OUT, JSON.stringify(s));
   rep.end = rep.end || { phase: s.phase, died: s.persons && Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].diedAtAge])), ending: s.ending && s.ending.pair, turns: s.turn };
   // 章耗时
   for (const d of rep.days) {
@@ -711,7 +746,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
-  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish }));
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish, back: e.back && { by: e.back.by, how: e.back.how, place: e.back.place, rev: e.back.rev }, nick: e.nick }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎

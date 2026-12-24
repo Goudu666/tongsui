@@ -13,6 +13,7 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Note3D := preload("res://scripts/world3d/note3d.gd")
 const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
@@ -138,6 +139,7 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
 var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
 var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
@@ -1075,6 +1077,7 @@ func _sync_actors(delta: float) -> void:
 			f.rotation.y = float(part.get("turn", 0.0))
 			f.visible = not part.get("gone", false)
 			f.calm = part.get("calm", false)
+			f.chat = move_toward(f.chat, 1.0 if part.get("chat", false) else 0.0, delta * 3.0)
 		f.resting = _rests(r, a, f, delta, lp == "" and not posed and part.is_empty())
 		if f.resting:
 			lp = "gaze"
@@ -1117,6 +1120,7 @@ func _sync_actors(delta: float) -> void:
 					if absf(dx) > 12.0 and absf(dx) < 280.0:
 						look_p = clampf(dx / 90.0, -1.0, 1.0) * (1.0 - clampf((absf(dx) - 140.0) / 160.0, 0.0, 0.6))
 		f.look_partner = look_p
+		Note3D.sync(f, notes.get(r, []))
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
 	var q: Node3D = figures.get("qing")
@@ -1141,6 +1145,7 @@ func _sync_actors(delta: float) -> void:
 		for r: String in figures:
 			figures[r].calm = false
 			figures[r].posed = false
+			figures[r].chat = 0.0
 	_was_cast = not cast.is_empty()
 	_sync_ball()
 	_sync_umbrella(delta)
@@ -1280,7 +1285,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not pose.is_empty():
 		_hold_duet(q, m, near, delta)
 		return
-	var free := near and absf(q.position.y - m.position.y) < 0.1
+	var free := near and cast.is_empty() and absf(q.position.y - m.position.y) < 0.1     # 演着重场戏，两个人别自己闹起来
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
 	for r: String in ["qing", "mei"]:

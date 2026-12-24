@@ -262,7 +262,7 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 
 func _reach(arm: Dictionary, sg: float) -> Dictionary:
 	var m := Vector3(sg, 1, 1)
-	var at: Vector3 = f.call("_on_" + str(arm.on), (arm.at as Vector3) * m)
+	var at: Vector3 = f._on_knee("l" if sg > 0.0 else "r", (arm.at as Vector3) * m) if str(arm.on) == "knee" else f.call("_on_" + str(arm.on), (arm.at as Vector3) * m)
 	var of: Vector3 = f.hand_at(arm.get("point", "palm"))
 	return {"at": at, "fd": ((arm.fd as Vector3) * m).normalized(), "pn": ((arm.pn as Vector3) * m).normalized(), "pl": ((arm.pl as Vector3) * m).normalized(),
 		"of": Vector3(of.x * -sg, of.y, of.z) * float(f._spec.hand)}

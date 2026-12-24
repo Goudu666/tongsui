@@ -42,13 +42,13 @@ var FIST_HANDS: FistHand[] = ["rock", "cut", "wrap"];
 /** 随机那一格里，要商量的比「不要商量」的容易来这么多 */
 var TALK_BOOST = 2;
 
-/** 每个年纪排几件「一人半句」、几件「猜拳定」；一二三保底几件 */
+/** 每个年纪排几件「一人半句」、几件「猜拳定」；一二三保底几件。老了不保：没有主线的日子就那么一两个，占了它别的老事就没处来了 */
 var TALK_QUOTA: { [stage: string]: { half: number; fist: number; tandem: number } } = {
   childhood: { half: 3, fist: 2, tandem: 2 },
   teen: { half: 2, fist: 1, tandem: 1 },
   young: { half: 1, fist: 1, tandem: 1 },
   middle: { half: 1, fist: 2, tandem: 1 },
-  old: { half: 1, fist: 1, tandem: 1 },
+  old: { half: 1, fist: 1, tandem: 0 },
 };
 
 /** 排日子的时候，一个年纪算到几岁为止（老了的那段只有几个日子，早点排完） */
@@ -499,7 +499,7 @@ function talkResolve(s: LifeState, c: Content, pe: PendingEvent, ev: LifeEvent, 
     var hit = ev.resonance && ev.resonance[pe.choices.qing!];
     entry.text = hit ? hit.text : "";
     both(info.how === "yield" ? rules.bond.yield : info.how === "fist" ? rules.bond.fist : rules.bond.agree, hit ? hit.flags : []);
-    if (hit) remember(hit.memory);
+    if (hit && (!t || t.first.qing === t.first.mei)) remember(hit.memory); // 头一下就指到一处的才留一段回忆；劝出来的不留，不然一世多出十来段
     if (t && t.by) info.by = t.by;
     if (info.how === "agree") line = say(L.agree, "qing");
     else if (info.how === "yield") line = say(L.yield, t!.by!);

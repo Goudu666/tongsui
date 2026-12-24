@@ -302,7 +302,7 @@ talk:
     agree: { close: 1 }
     yield: { close: 1 }
     fist: { close: 1 }
-    found: { sync: 2, close: 1 }
+    found: { sync: 2 }
   lines:
     agree: [商量好了，就这样。, 没费什么口舌。, 两个人都点了头。]
     yield: ["这回听{a}的。", "{b}说：「行，听你的。」", "{b}让了一步。"]

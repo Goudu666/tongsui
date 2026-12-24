@@ -45,6 +45,12 @@ const KID_GAP := 16.0
 const KID_H := 96.0
 const CARD := Vector2(ME_W, BAND + AGE_H)  ## 只有日历那一截（离线逛逛时就这么高）
 const CLOCK_FS := 36
+## 收着的样子（slim）：日子照着心思自己过、眼下没什么要拿主意的，三块牌子收成一行，画面让给街和人
+const SLIM_H := 72.0
+const SLIM_ME_W := 296.0
+const SLIM_STRIP_W := 560.0
+const SLIM_BOND_W := 92.0
+const SLIP := 0.18   ## 一收一放那一下多长
 const CHAPTER_NUM := ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
 
 var time_label := ""    ## LifeTime.at().label，例如 "7 岁 · 立夏"；服务器给了年代，后面再跟年代名（"7 岁 · 立夏 · 九十年代"，ui/era.gd）
@@ -55,6 +61,14 @@ var playing := false
 var tag := ""           ## 日历牌色条上额外的一个词（上学日、预览）
 var note := ""          ## 日历牌底下的一行小字（网络延迟）
 var bare := false  ## 一世头一天、头一回见面还没演：什么都不摆（ui/unveil.gd）
+var slim := false:       ## 收着没有（main.gd 的 _hud_mood 定）
+	set(v):
+		if v != slim:
+			slim = v
+			_slip = SLIP
+			queue_redraw()
+var story_brief := false ## 主线那张小签只留章名（一排放不下了，ui/tag_row.gd）
+var _slip := 0.0
 var needs: Dictionary = {}
 var _need_was: Dictionary = {}  ## 上一帧服务器说的数：看哪一样刚补上一截
 var _need_lit: Dictionary = {}  ## 需求 -> [还亮几秒, 从多少补起]
@@ -118,6 +132,9 @@ func _process(delta: float) -> void:
 	elif money >= 0 and absf(_money_shown - money) > 0.01 and _t >= _money_hold:
 		_money_shown = move_toward(_money_shown, float(money), maxf(1.0, absf(money - _money_shown) * 5.0) * delta)
 		moving = true
+	if _slip > 0.0:
+		_slip = maxf(0.0, _slip - delta)
+		moving = true
 	if _bump > 0.0:
 		_bump = maxf(0.0, _bump - delta)
 		moving = true
@@ -127,7 +144,7 @@ func _process(delta: float) -> void:
 	if not _kid_held.is_empty() and _t >= _kid_hold:
 		_kid_held = {}
 		moving = true
-	var sig := [time_label, stage, int(minute), slot_name, playing, tag, note, money, bond.hash(), partner.hash(), pointer.hash(), speech.hash(), story.hash(), kid.hash(), inset, size]
+	var sig := [time_label, stage, int(minute), slot_name, playing, tag, note, money, bond.hash(), partner.hash(), pointer.hash(), speech.hash(), story.hash(), kid.hash(), inset, size, story_brief]
 	if moving or _idle >= 0.1 or sig != _sig:
 		_sig = sig
 		_idle = 0.0
@@ -160,7 +177,7 @@ func kid_land(key: String) -> void:
 
 ## 孩子那张小牌在 HUD 里的位置（没孩子是空的；飘字「孩子 心智 +3」往这儿飞）
 func kid_rect() -> Rect2:
-	if kid.is_empty():
+	if kid.is_empty() or slim:
 		return Rect2()
 	return Rect2(left(), me_rect().end.y + KID_GAP, ME_W, KID_H)
 
@@ -187,6 +204,8 @@ func bond_rect() -> Rect2:
 	var them := them_rect()
 	if partner.is_empty():
 		return them
+	if slim:
+		return Rect2(them.position, Vector2(SLIM_BOND_W, them.size.y))
 	return Rect2(them.position + Vector2(0, BAND), Vector2(BOND_W, them.size.y - BAND))
 
 
@@ -200,6 +219,8 @@ func right() -> float:
 
 ## 左上「我」的牌整张（在河畔里有圆表、成长账的时候最高）
 func me_rect() -> Rect2:
+	if slim:
+		return Rect2(left(), TOP, SLIM_ME_W, SLIM_H)
 	var h := BAND + AGE_H
 	if not needs.is_empty():
 		h += NEEDS_H + STATS_H
@@ -209,15 +230,57 @@ func me_rect() -> Rect2:
 ## 右上「对门」的牌整张（没有对门时只剩两个圆那一截）
 func them_rect() -> Rect2:
 	var w := THEM_W if not partner.is_empty() else BOND_W
-	return Rect2(right() - w, TOP, w, THEM_H)
+	return Rect2(right() - w, TOP, w, SLIM_H if slim else THEM_H)
 
 
 ## 关口纸带该摆在哪：「我」的牌和「对门」的牌中间，居中，最宽 STRIP_MAX
 func strip_rect() -> Rect2:
+	if slim:
+		return Rect2(left() + SLIM_ME_W + GAP, TOP, SLIM_STRIP_W, SLIM_H)
 	var x := left() + ME_W + GAP
 	var end := right() - THEM_W - GAP
 	var w := clampf(end - x, 420.0, STRIP_MAX)
 	return Rect2(x + maxf(0.0, (end - x - w) / 2.0), TOP, w, STRIP_H)
+
+
+## 左边那几张牌子一共到哪儿（见底的那几格、孩子的小牌都算上）：屏幕边上的箭头、纸条从这底下开始摆
+func left_end() -> float:
+	return maxf(maxf(me_rect().end.y, kid_rect().end.y), low_rect().end.y)
+
+
+## 那排小签从哪儿开始、有多宽的地方（ui/tag_row.gd）：摊开时在关口纸带底下，收着时跟在它右边、同一行
+func tags_at() -> Vector2:
+	var strip := strip_rect()
+	return Vector2(strip.end.x + 16.0, strip.position.y + (SLIM_H - TAG_H) / 2.0) if slim else Vector2(strip.position.x, strip.end.y + 12.0)
+
+
+func tags_room() -> float:
+	return (them_rect().position.x - GAP if slim else strip_rect().end.x) - tags_at().x
+
+
+## 收着的时候，见底了的那几样需求单拿一小条摆在「我」底下；没有见底的不摆
+func low_rect() -> Rect2:
+	var n := _lows().size()
+	return Rect2(left(), TOP + SLIM_H + 12.0, 28.0 + 104.0 * n, 56.0) if slim and n > 0 else Rect2()
+
+
+func _lows() -> Array:
+	return NEED_KEYS.filter(func(k): return needs.has(k) and float(needs[k]) < LOW)
+
+
+## 小签前头那两样（零花钱、主线）占多宽，连后头的空。brief：主线只留章名
+func lead_w(brief: bool) -> float:
+	var w := 0.0
+	if money >= 0 and not slim:
+		w += _money_w() + 12.0
+	if _story_shown():
+		w += _story_w(brief) + 12.0
+	return w
+
+
+## 主线那张：收着的时候只有「今天躲不过去」的那一件还摆着
+func _story_shown() -> bool:
+	return not story.is_empty() and (not slim or bool(story.get("force", false)))
 
 
 ## 三个圆表下面那条成长账（ui/stat_strip.gd）的上沿
@@ -227,7 +290,7 @@ func stats_top() -> float:
 
 ## 右上角那张牌下面第一个空着的位置（音量按钮放这儿）
 func right_slot_top() -> float:
-	return TOP + THEM_H + 16.0
+	return TOP + (SLIM_H if slim else THEM_H) + 16.0
 
 
 func _draw() -> void:
@@ -235,24 +298,31 @@ func _draw() -> void:
 		return
 	var f := P.font()
 	_scrim()
-	_me(f, me_rect())
+	if _slip > 0.0:  # 收、放那一下：从上沿滑下来
+		draw_set_transform(Vector2(0, -26.0 * (_slip / SLIP)))
+	if slim:
+		_slim_me(me_rect())
+	else:
+		_me(f, me_rect())
 	if not kid.is_empty():
 		_kid(f, kid_rect())
-	if not needs.is_empty() or not partner.is_empty():
+	if slim and not partner.is_empty():
+		_slim_them(them_rect())
+	elif not needs.is_empty() or not partner.is_empty():
 		_them(f, them_rect())
-	var strip := strip_rect()
-	var x := strip.position.x
-	var y := strip.end.y + 12.0
+	var at := tags_at()
 	money_rect = Rect2()
-	if money >= 0:
-		x += _money(f, Vector2(x, y)) + 12.0
+	if money >= 0 and not slim:
+		at.x += _money(f, at) + 12.0
 	story_rect = Rect2()
-	if not story.is_empty():
-		x += _story(f, Vector2(x, y), strip.end.x - x) + 12.0
-	if note != "":
+	if _story_shown():
+		_story(f, at)
+	draw_set_transform(Vector2.ZERO)
+	if note != "":  # 网慢：左边牌子底下一小条
 		var nw := f.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
-		draw_rect(Rect2(x, y + 4, nw + 24, TAG_H - 8), Color(P.PAPER_HI, 0.9))
-		Kit.text(self, Vector2(x + 12, y + 30), note, P.FS_CAPTION, P.INK_MID)
+		var ny := left_end() + 14.0
+		draw_rect(Rect2(left(), ny, nw + 24, TAG_H - 8), Color(P.PAPER_HI, 0.9))
+		Kit.text(self, Vector2(left() + 12, ny + 26), note, P.FS_CAPTION, P.INK_MID)
 	if not pointer.is_empty():
 		_pointer(f)
 	if not speech.is_empty():
@@ -401,10 +471,17 @@ func _kid(f: Font, r: Rect2) -> void:
 
 
 ## 零花钱：一片白签，钢镚儿 + 几块
+func _money_text() -> String:
+	return Money.held(_money_shown if _money_shown >= 0.0 else money)  # 成年以后是折子上的数，按年写（ui/money.gd）
+
+
+func _money_w() -> float:
+	return P.display().get_string_size(_money_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL + 2).x + 72.0
+
+
 func _money(_f: Font, at: Vector2) -> float:
-	var text := Money.held(_money_shown if _money_shown >= 0.0 else money)  # 成年以后是折子上的数，按年写（ui/money.gd）
-	var w := P.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL + 2).x
-	var r := Rect2(at, Vector2(w + 72, TAG_H))
+	var text := _money_text()
+	var r := Rect2(at, Vector2(_money_w(), TAG_H))
 	money_rect = r
 	Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.8)
 	Icons.draw(self, "coin", at + Vector2(30, TAG_H / 2.0), 15.0, P.LAMP)
@@ -415,12 +492,14 @@ func _money(_f: Font, at: Vector2) -> float:
 ## 主线的小签：左边一块自己的颜色印着「第几章」，右边是章名和今天的下一件事（没排上就只写章名）。
 ## 章末躲不过去的那一件，签头换成两色叠印的那种深色（P.OVERLAP，两个人的事；梅红是梅自己的颜色），一早就写明「今天傍晚，河边的长椅 · 到点一定会去」：
 ## 到了它那一段，人在哪儿都会被叫过去。先说好，玩家有准备，不是被拽过去的（人本来就在那儿就照常发生）
-static func story_text(st: Dictionary) -> Array:
+static func story_text(st: Dictionary, brief := false) -> Array:
 	var n := int(st.get("chapter", 0))
 	var head := "第%s章" % (CHAPTER_NUM[n] if n > 0 and n < CHAPTER_NUM.size() else str(n))
 	var next: Variant = st.get("next")
 	var body := str(st.get("title", ""))
-	if next is String and next != "":
+	if brief and bool(st.get("force", false)) and next is String and next != "":
+		return [head, "今天" + next]
+	if not brief and next is String and next != "":
 		if bool(st.get("force", false)):
 			body += " · 今天%s · 到点一定会去" % next
 		else:
@@ -428,12 +507,23 @@ static func story_text(st: Dictionary) -> Array:
 	return [head, body]
 
 
-func _story(_f: Font, at: Vector2, room: float) -> float:
-	var parts := story_text(story)
+func _story_head_w(parts: Array) -> float:
+	return P.display().get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x + 36.0
+
+
+## 字再长也不许伸出这一排（收着的时候那一排窄得多）
+func _story_w(brief: bool) -> float:
+	var parts := story_text(story, brief)
+	return minf(_story_head_w(parts) + P.font().get_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 38.0,
+		maxf(280.0, tags_room() - (0.0 if money < 0 or slim else _money_w() + 12.0)))
+
+
+func _story(_f: Font, at: Vector2) -> float:
+	var parts := story_text(story, story_brief)
 	var force := bool(story.get("force", false))
-	var hw := P.display().get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x + 36.0
-	var bw := minf(P.font().get_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 38.0, maxf(160.0, room - hw))
-	var r := Rect2(at, Vector2(hw + bw, TAG_H))
+	var hw := _story_head_w(parts)
+	var r := Rect2(at, Vector2(_story_w(story_brief), TAG_H))
+	var bw := r.size.x - hw
 	story_rect = r
 	var ci := get_canvas_item()
 	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.8)
@@ -441,6 +531,61 @@ func _story(_f: Font, at: Vector2, room: float) -> float:
 	Kit.text(self, at + Vector2(18, 32), parts[0], P.FS_LABEL, P.PAPER_HI, false, -1.0, P.display())
 	Kit.text(self, at + Vector2(hw + 14, 31), parts[1], P.FS_CAPTION, P.INK, false, bw - 30.0)
 	return r.size.x
+
+
+## 收着的「我」：一小条，几岁、几点。右头一个往下的尖儿：点一下摊开（main.gd 的 hud_tap）
+func _slim_me(r: Rect2) -> void:
+	var at := r.position
+	var ci := get_canvas_item()
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.0)
+	Paper.slab(ci, Rect2(at + Vector2(8, 12), Vector2(7, r.size.y - 24.0)), Kit.accent, 3.0)
+	var age_text := time_label.get_slice(" · ", 0)
+	var digits := str(age_text.to_int()) if age_text.left(1).is_valid_int() else ""
+	var x := at.x + 28.0
+	if digits != "":
+		x += Kit.text(self, Vector2(x, at.y + 57.0), digits, 54, P.INK, false, -1.0, P.num()) + 7.0
+	Kit.text(self, Vector2(x, at.y + 55.0), "岁" if digits != "" else age_text, 32, P.INK, false, -1.0, P.serif())
+	var night := minute >= 1110.0 or minute < 360.0
+	var cw := Kit.text(self, Vector2(r.end.x - 46.0, at.y + 49.0), P.clock(minute), 34, P.INK, true, -1.0, P.num())
+	Icons.draw(self, "moon" if night else "sun", Vector2(r.end.x - 46.0 - cw - 22.0, at.y + 37.0), 12.0, Kit.accent)
+	var tip := Vector2(r.end.x - 24.0, at.y + 41.0)
+	draw_polyline(PackedVector2Array([tip + Vector2(-8, -8), tip, tip + Vector2(8, -8)]), P.INK_MID, 3.0, true)
+	var low := low_rect()
+	if low.size.x > 0.0:
+		Paper.sheet(ci, low, P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.6)
+		var keys := _lows()
+		for i in keys.size():
+			_gauge(Rect2(low.position + Vector2(16.0 + 104.0 * i, 8.0), Vector2(96.0, low.size.y - 8.0)), keys[i])
+
+
+## 收着的「对门」：两个圆、名字，后头跟着 TA 在做什么
+func _slim_them(r: Rect2) -> void:
+	var at := r.position
+	var ci := get_canvas_item()
+	var color: Color = partner.get("color", P.MEI)
+	Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.SHADE, Vector2(4, 6), 3.0)
+	var close := clampf(float(bond.get("close", 0)) / 100.0, 0.0, 1.0)
+	var squeeze := sin(clampf(_bump / 0.45, 0.0, 1.0) * PI) * 9.0
+	Kit.draw_pair(self, Vector2(at.x + SLIM_BOND_W / 2.0, at.y + r.size.y / 2.0), 19.0, lerpf(36.0, 10.0, close) - squeeze)
+	var x := at.x + SLIM_BOND_W
+	var name := str(partner.get("name", "TA"))
+	var nw := minf(P.serif().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x, 150.0)
+	Paper.marker(ci, Rect2(x, at.y + 50.0, nw, 7.0), color, 3.0)
+	Kit.text(self, Vector2(x, at.y + 48.0), name, 34, P.INK, false, 150.0, P.serif())
+	x += nw + 18.0
+	var room := r.end.x - x - 16.0
+	var word := str(partner.get("go", ""))
+	if word != "":
+		var w := P.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 22.0
+		var chip := Rect2(r.end.x - w - 12.0, at.y + 19.0, w, 34.0)
+		Paper.sheet(ci, chip, color, Color(0, 0, 0, 0), Color(0, 0, 0, 0), Vector2.ZERO, 0.0)
+		Kit.text(self, Vector2(chip.position.x + 11.0, chip.position.y + 26.0), word, P.FS_CAPTION, P.PAPER_HI, false, -1.0, P.display())
+		room -= w + 8.0
+	var big := str(partner.get("big", ""))
+	var fs := 28
+	while fs > P.FS_CAPTION and P.display().get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 2
+	Kit.text(self, Vector2(x, at.y + 46.0), big, fs, P.INK, false, room, P.display())
 
 
 ## 「对门」：左头两个圆（亲近决定叠多少），名字底下一道 TA 的颜色，大字是 TA 在做什么，小字补一句

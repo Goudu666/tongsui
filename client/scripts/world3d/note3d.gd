@@ -13,6 +13,7 @@ const H := W * 640.0 / 1000.0
 const PX := Vector2i(320, 206)
 const UNDER_HAIR := 0.022             ## 离发梢多远，按身高算
 const ARMS := ["sh_", "sb_", "el_", "eb_", "tw_", "hand_", "thumb", "index", "middle", "ring", "pinky"]
+const PACK_TOP := 0.155               ## 双肩包上，纸的上沿离胸口多高，按身高算：正好在前兜上头
 const ON_BAG := ["tube", "guitar", "stool"]  ## 背在背后的几样（bags3d.gd）：纸贴在它外头
 
 var ink: Array = []
@@ -165,10 +166,16 @@ func _bag_now() -> Array:
 		return []
 	if c.kind == "pack":
 		if not _on_bag:
-			var chest: Transform3D = _f._rel(_f.j.chest)
-			var y: float = (chest.affine_inverse() * _f._rel(_f.j.sh_l).origin).y
+			# 双肩包（carry3d.gd）是好几块搭起来的，都算上，从背后照着它贴：包改了样子也不用动这儿
+			var net := TriangleMesh.new()
+			var faces := PackedVector3Array()
+			for mi: MeshInstance3D in c.node.find_children("*", "MeshInstance3D", false, false):
+				for v in mi.mesh.get_faces():
+					faces.append(mi.transform * v)
+			net.create_from_faces(faces)
 			var tall := float(_f.height)
-			_bag = Transform3D(Basis(Vector3.RIGHT, -0.04).scaled(Vector3.ONE * float((_f._skel as Node3D).scale.y)), Vector3(0.0, y - 0.044 * tall, -0.202 * tall))
+			var at := _lay(net, Vector2(0.0, PACK_TOP * tall), tall, 0.003)
+			_bag = Transform3D(at.basis.scaled(Vector3.ONE * float((_f._skel as Node3D).scale.y)), at.origin)
 		return [c.node]
 	if c._worn == null or not c._worn.kind in ON_BAG or c._down > 0.5:
 		return []

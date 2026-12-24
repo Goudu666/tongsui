@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 在一台开着的安卓设备（CI 里是模拟器）上装包、走一圈（client/tests/device_tour.gd）：每到一处拍屏、量内存，
-# 街上那一站切到后台二十秒再回来。最后没走完、闪退、脚本或着色器报错、内存过线，都算失败。
+# 街上那一站切到后台二十秒再回来，早市那一站换系统主题色（换壁纸就会这样）、开粗体字、调大字号。最后没走完、闪退、脚本或着色器报错、内存过线，都算失败。
 #   bash tools/ci/device_tour.sh <apk> <存东西的目录>
 set -uo pipefail
 apk="$1"; out="$2"; pkg="${3:-com.goudu.tongsui}"
@@ -35,6 +35,17 @@ while :; do
         adb shell dumpsys meminfo "$pkg" >"$out/mem_background.txt"
         adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null
         sleep 4; adb exec-out screencap -p >"$out/street_back.png"
+      fi
+      if [[ "$name" == market ]]; then
+        echo "       换系统主题色、开粗体字、调大字号"
+        was="$(adb shell pidof "$pkg")"
+        adb shell "settings put secure theme_customization_overlay_packages '{\"android.theme.customization.system_palette\":\"FF5722\",\"android.theme.customization.accent_color\":\"FF5722\",\"android.theme.customization.color_source\":\"preset\"}'"
+        adb shell settings put secure font_weight_adjustment 300
+        adb shell settings put system font_scale 1.3
+        sleep 8
+        if [[ -z "$was" || "$(adb shell pidof "$pkg")" != "$was" ]] || adb logcat -d -b events | grep -q "wm_relaunch.*$pkg"; then
+          bad="程序没了：改了系统设置，游戏被拆了重建（清单里的 configChanges，见 tools/ci/android_template.py）"; break 2
+        fi
       fi
     fi
   done

@@ -9,7 +9,8 @@ const LEAN_PX := 260.0         ## 手指头拖这么远，身子歪到底
 const SEND_EVERY := 0.09
 const YELL := 1.5              ## 喊一嗓子多久
 const NIGHT := Color("#2A2140")
-const SEALS := {"fly": "一口气下来的", "brake": "吱——", "push": "推上来的", "dab": "歪歪扭扭", "crash": "哐当！"}
+const HOP := 0.75              ## 飞过那道坎，车离地多久
+const SEALS := {"hop": "飞起来了", "fly": "一口气下来的", "brake": "吱——", "push": "推上来的", "dab": "歪歪扭扭", "crash": "哐当！"}
 
 var phase := "up"
 var rider := "qing"
@@ -24,6 +25,8 @@ var yell := {"qing": false, "mei": false}
 var up_len := 20.0
 var down_len := 26.0
 
+var bump := 0.0                ## 上一世骑过的：下桥第几米有道坎（0 是没有，过去了也是 0）
+
 var _to := [0.0, 0.0, 0.0, 0.0]  ## 服务器说的：走了多远、多快、歪多少、后座使多大劲
 var _pull := false             ## 手指头正拖着（管平衡）
 var _pull_x := 0.0
@@ -37,6 +40,8 @@ var _slip_t := -9.0
 var _dab_t := -9.0
 var _dab := 0
 var _crash_t := -1.0
+var _hop_t := -9.0             ## 两个人一块儿喊着，车离了地
+var _jolt_t := -9.0            ## 没喊齐，颠了一下
 var _yell_until := -1.0
 var _pushed := false           ## 下来推过了：那句提示不用再写
 var _steps := 0
@@ -94,6 +99,7 @@ func _full(f: Dictionary) -> void:
 	brake = bool(f.get("brake", false))
 	up_len = float(f.get("up", up_len))
 	down_len = float(f.get("down", down_len))
+	bump = float(f.get("bump", 0))
 	for r in ["qing", "mei"]:
 		yell[r] = bool(_dict(f.get("yell")).get(r, false))
 	_nums(f.get("s", [0, 0, 0, 0]))
@@ -146,6 +152,8 @@ func _msg(d: Dictionary) -> void:
 			cue.emit("shake", -8.0, 1.8)
 	elif d.has("yell"):
 		yell[r] = bool(d.yell)
+	elif d.has("bump"):
+		_bumped(int(d.bump) == 1)
 	elif d.has("dab"):
 		_dab = int(d.dab)
 		_dab_t = _t
@@ -160,6 +168,26 @@ func _msg(d: Dictionary) -> void:
 		if back != null:
 			(back as Ride).down_t = 0.0
 			(back as Ride).shake = 1.0
+
+
+## 过那道坎：喊齐了，车离了地；没喊齐，哐当一下
+func _bumped(hop: bool) -> void:
+	bump = 0.0
+	if hop:
+		_hop_t = _t
+		cue.emit("pass", 0.0, 1.7)
+		buzz.emit(60)
+	else:
+		_jolt_t = _t
+		cue.emit("act_knock", 1.0, 0.7)
+		buzz.emit(200)
+	if back != null:
+		(back as Ride).bump(HOP if hop else 0.0)
+
+
+## 那道坎就在眼前了
+func _bump_near() -> bool:
+	return bump > 0.0 and phase == "down" and pos > bump - 6.0
 
 
 func _stepped(which: int) -> void:
@@ -207,7 +235,7 @@ func _do(what: String) -> void:
 			said.emit({"brake": true})
 			cue.emit("shake", -8.0, 1.8)
 		"yell":
-			_yell_until = _t + YELL
+			_yell_until = _t + (YELL * 2.0 if _bump_near() else YELL)
 			if not yell[my_role]:
 				yell[my_role] = true
 				said.emit({"yell": true})
@@ -310,7 +338,7 @@ func _scene_draw() -> void:
 	_draw_wind()
 	_draw_bridge()
 	if _crash_t < 0.0 and ending == "":
-		if phase != "swap" and not off:
+		if phase != "swap" and not off and _t - _hop_t > HOP + 0.35:
 			_draw_level()
 		_draw_buttons()
 	_draw_yells()
@@ -330,6 +358,11 @@ func _draw_bridge() -> void:
 	for i in 7:
 		var a: Vector2 = arc.call(i / 6.0)
 		draw_line(a, Vector2(a.x, o.y + 12.0), Color(P.PAPER_HI, 0.8), 4.0)
+	if bump > 0.0:   # 那道坎：两个人心里都有数
+		var b: Vector2 = arc.call(0.5 + 0.5 * bump / down_len)
+		var up := 9.0 * absf(sin(_t * 9.0)) if _bump_near() else 0.0
+		Paper.fill(get_canvas_item(), PackedVector2Array([b + Vector2(-24, 5), b + Vector2(0, -26 - up), b + Vector2(24, 5)]), P.PAPER_HI)
+		Paper.fill(get_canvas_item(), PackedVector2Array([b + Vector2(-16, 2), b + Vector2(0, -17 - up), b + Vector2(16, 2)]), P.MEI)
 	var u := 0.5 * clampf(pos / up_len, 0.0, 1.0) if phase == "up" else (0.5 if phase == "swap" else 0.5 + 0.5 * clampf(pos / down_len, 0.0, 1.0))
 	var at: Vector2 = arc.call(u) + Vector2(0, -16.0)
 	for r in ["mei" if rider == "qing" else "qing", rider]:
@@ -436,6 +469,12 @@ func _draw_words() -> void:
 		return
 	if phase == "swap":
 		_banner("到桥当中了，换%s蹬" % _next_name(), P.OVERLAP, y)
+	elif _t - _hop_t < HOP + 0.35:
+		_banner("离地了！", P.OVERLAP, 0.90, P.FS_TITLE)  # 车往上蹿，顶上那儿正是脸
+	elif _t - _jolt_t < 1.3:
+		_banner("哐当，颠了一下", P.MEI, y)
+	elif _bump_near():
+		_banner(_bump_words(), P.MEI, y)
 	elif _t - _dab_t < 1.1:
 		_banner("歪了，脚点了一下地", P.MEI, y)
 	elif _t - _slip_t < 0.8 and phase == "up":
@@ -452,6 +491,13 @@ func _draw_words() -> void:
 		_banner("不用蹬了，往下滑", P.INK, y)
 
 
+## 快到坎了：差谁没喊
+func _bump_words() -> String:
+	if yell[my_role] and yell[other()]:
+		return "一块儿喊着，别停！"
+	return "坎快到了，等%s一块儿喊" % who(other()) if yell[my_role] else "前头就是那道坎，喊！"
+
+
 ## 下一段谁蹬（换人的时候 rider 已经是下一个了）
 func _next_name() -> String:
 	return "你" if rider == my_role else who(rider)
@@ -463,6 +509,7 @@ func _draw_flat() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), NIGHT)
 	var slope := -0.09 if phase == "up" else (0.0 if phase == "swap" else 0.09)
 	var c := Vector2(size.x / 2.0, size.y * 0.66)
+	var fly := 150.0 * sin(PI * clampf((_t - _hop_t) / HOP, 0.0, 1.0)) + 26.0 * sin(PI * clampf((_t - _jolt_t) / 0.25, 0.0, 1.0))
 	draw_set_transform(c, slope)
 	draw_rect(Rect2(-size.x, 0, size.x * 2.0, size.y), NIGHT.lightened(0.14))
 	draw_line(Vector2(-size.x, 0), Vector2(size.x, 0), Color(P.PAPER_HI, 0.7), 7.0)
@@ -470,7 +517,10 @@ func _draw_flat() -> void:
 		var x := fposmod(i * 280.0 - pos * 230.0, 2520.0) - 1260.0
 		draw_line(Vector2(x, 0), Vector2(x + 140.0, -420.0), NIGHT.lightened(0.24), 16.0)
 		draw_line(Vector2(x + 140.0, -420.0), Vector2(x + 280.0, 0), NIGHT.lightened(0.24), 16.0)
-	draw_set_transform(c, slope + (1.2 if _crash_t >= 0.0 else tilt * 0.35))
+	if bump > 0.0 and phase == "down":
+		var bx := (bump - pos) * 230.0
+		Paper.fill(get_canvas_item(), PackedVector2Array([Vector2(bx - 60, 0), Vector2(bx, -26), Vector2(bx + 60, 0)]), Color(P.PAPER_HI, 0.8))
+	draw_set_transform(c - Vector2(0, fly), slope + (1.2 if _crash_t >= 0.0 else tilt * 0.35))
 	for x: float in [-120.0, 120.0]:
 		draw_arc(Vector2(x, -76.0), 72.0, 0, TAU, 48, P.PAPER_HI, 9.0, true)
 		for k in 3:

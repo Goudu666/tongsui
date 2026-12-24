@@ -23,6 +23,7 @@ var phase := "huddle"
 var n := 0                     ## 问到、翻到第几道
 var all := 3
 var hear := ""
+var found := ""                ## 上一世串过的：门缝里那张旧纸条上写着的一道（只有先蹲下的那个捡着了）
 var heard := ""
 var plan: Array = []           ## 对面是电脑：我听见的那道，三样说法里点一样给它看
 var told := -1
@@ -97,6 +98,7 @@ func _full(f: Dictionary) -> void:
 		"huddle":
 			hear = str(f.get("hear", ""))
 			heard = str(f.get("heard", ""))
+			found = str(f.get("found", ""))
 			plan = f.get("plan", [])
 			told = int(f.get("told", -1))
 			if f.get("says") is Dictionary and says.is_empty():
@@ -453,13 +455,34 @@ func _draw_huddle() -> void:
 		_button(gr, "走吧", P.role_color(my_role), P.PAPER_HI, _sink("go"), "%s说走吧" % ta if went[other()] else "")
 	if not says.is_empty():
 		_draw_pal_says()
+	if found != "":
+		_draw_found()
 	var tip := ""
 	if not plan.is_empty():
 		tip = "跟%s说好，这道怎么答" % ta if told < 0 else "说好了。还有一道，谁也没听见"
 	else:
 		tip = "%s听见的是另一道。还有一道，谁也没听见" % ta
+	if again:
+		tip = "还有一道写在旧纸条上，念给%s听" % ta if found != "" else "%s捡着一张旧纸条，问问上头写的什么" % ta
 	_banner(tip, P.INK, 0.075, P.FS_BODY)
 	_draw_coughs()
+
+
+## 门缝里塞着的旧纸条：折过，黄了，摆在自己这一头的墙边上
+func _draw_found() -> void:
+	var f := P.hand()
+	var fs := _fit(found, f, 50, 500.0)
+	var w := maxf(_text_w(found, f, fs), 250.0) + 76.0
+	var side := Kit.safe_sides(self)
+	var k := ease(clampf((_phase_t - 0.5) / 0.4, 0.0, 1.0), 0.3)
+	var at := Vector2(side.x + 56.0 if my_role == "qing" else size.x - side.y - 56.0 - w, size.y * 0.20 - 40.0 * (1.0 - k))
+	draw_set_transform(at, -0.035 if my_role == "qing" else 0.035)
+	Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, Vector2(w, 168)), Color(P.PAPER_DARK.lerp(P.LAMP, 0.18), k), Color(P.INK, k), Color(P.INK, 0.25 * k), Vector2(6, 8), 3.0)
+	for x: float in [w * 0.34, w * 0.67]:   # 折过的印
+		draw_line(Vector2(x, 6), Vector2(x, 162), Color(P.INK, 0.12 * k), 3.0)
+	draw_string(P.font(), Vector2(38, 52), "门缝里的旧纸条", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, Color(P.INK_MID, k))
+	draw_string(f, Vector2(38, 122), found, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, k))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## 对面是电脑：它听见的那道，它说怎么答

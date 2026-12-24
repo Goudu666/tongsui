@@ -5,6 +5,8 @@
 // 桥当中   换人蹬。
 // 下桥     不用踩了，越滑越快。前头那个管捏不捏闸，后头那个照样管平衡；谁都能喊。冲得太快又歪过了头，就连人带车躺下。
 //
+// 上一世骑过的（d.again）：下桥那段有一道坎，两个人心里都有数。过坎的时候两个人都喊着，车就飞过去；没喊齐，颠一下歪一下，捏着闸歪得少。
+//
 // 服务器替着动（auto）的时候：蹬的有一脚没一脚地踩，偶尔踩空；坐的慢半拍往回正；坐后座的看车快不动了就跳下来推。
 
 /** 上坡、下坡各多长；换人用多久 */
@@ -33,6 +35,10 @@ var BIKE_HURT = 2.6;
 var BIKE_AUTO_STEP = 0.36;
 var BIKE_AUTO_SLIP = 0.05;
 var BIKE_AUTO_LAG = 3.2;
+/** 第二世才有的那道坎：下桥第几米；颠一下歪多少，捏着闸的时候歪多少；飞过去快多少 */
+var BIKE_BUMP = 15;
+var BIKE_JOLT = [0.4, 0.15];
+var BIKE_HOP = 0.5;
 /** 隔几跳发一回车到了哪儿 */
 var BIKE_EVERY = 2;
 
@@ -61,6 +67,9 @@ interface BikeState {
   slips: number;
   dabs: number;
   crash: boolean;
+  /** 前头还有那道坎；两个人一块儿飞过去了 */
+  bump?: boolean;
+  hopped?: boolean;
   tick: number;
   autoStep: number;
   autoOff: boolean;
@@ -80,6 +89,7 @@ var DUO_BIKE: DuoScene = {
       phase: "up", pos: 0, v: 0, tilt: 0, lean: 0, gust: 0, gustAt: 2, foot: -1, off: false, offFor: 0, brake: false, braked: 0,
       yell: {}, yelled: { qing: 0, mei: 0 }, rest: 0, slips: 0, dabs: 0, crash: false, tick: 0, autoStep: 0.6, autoOff: lifeRand(s) < 0.25, stuck: 0,
     };
+    if (d.again) d.bike.bump = true;
   },
 
   input: function (s, c, d, role, body, out) {
@@ -137,6 +147,7 @@ var DUO_BIKE: DuoScene = {
       for (var i = 0; i < ROLES.length; i++) if (b.yell[ROLES[i]]) b.yelled[ROLES[i]] += dt;
     }
     b.pos += b.v * dt;
+    if (b.bump && b.phase === "down" && b.pos >= BIKE_BUMP) bikeBump(d, b, out);
     // 歪：慢了晃，太快了也晃；有人在后头推着就稳
     if (d.clock >= b.gustAt) {
       b.gust = (lifeRand(s) < 0.5 ? -1 : 1) * (0.4 + 0.6 * lifeRand(s)) * BIKE_GUST;
@@ -162,7 +173,7 @@ var DUO_BIKE: DuoScene = {
     var b = d.bike!;
     return {
       phase: b.phase, rider: b.phase === "up" ? d.lead : lifeOther(d.lead), s: bikeNums(b), foot: b.foot, off: b.off, brake: b.brake,
-      up: BIKE_UP, down: BIKE_DOWN, crash: b.crash, yell: { qing: !!b.yell.qing, mei: !!b.yell.mei },
+      up: BIKE_UP, down: BIKE_DOWN, crash: b.crash, bump: b.bump ? BIKE_BUMP : 0, yell: { qing: !!b.yell.qing, mei: !!b.yell.mei },
     };
   },
 
@@ -175,6 +186,7 @@ var DUO_BIKE: DuoScene = {
   dice: function (s, c, d) {
     var b = d.bike!, x = lifeRand(s), y = lifeRand(s);
     b.phase = "down";
+    b.hopped = !!b.bump && x >= 0.12 && lifeRand(s) < 0.5;
     if (x < 0.12) b.crash = true;
     else if (x < 0.4) { b.offFor = BIKE_UP; }
     else if (x < 0.6) b.braked = 9;
@@ -186,7 +198,7 @@ var DUO_BIKE: DuoScene = {
     var b = d.bike!;
     var yell = { qing: Math.round(b.yelled.qing), mei: Math.round(b.yelled.mei) };
     return {
-      keep: { dabs: b.dabs, slips: b.slips, off: Math.round(b.offFor), yell: yell, crash: b.crash },
+      keep: { dabs: b.dabs, slips: b.slips, off: Math.round(b.offFor), yell: yell, crash: b.crash, hop: !!b.hopped },
       words: { n: BIKE_COUNT[Math.min(b.dabs, BIKE_COUNT.length - 1)] },
     };
   },
@@ -194,9 +206,10 @@ var DUO_BIKE: DuoScene = {
 
 var BIKE_COUNT = ["零", "一", "两", "三", "四", "五", "六", "好几"];
 
-/** 怎么成的：摔了 / 上桥多半是推上去的 / 脚点过地 / 下桥捏着闸 / 一口气下来的 */
+/** 怎么成的：摔了 / 一块儿喊着飞过那道坎 / 上桥多半是推上去的 / 脚点过地 / 下桥捏着闸 / 一口气下来的 */
 function bikeHow(b: BikeState): string {
   if (b.crash) return "crash";
+  if (b.hopped) return "hop";
   if (b.offFor > BIKE_UP * 0.4) return "push";
   if (b.dabs > 0) return "dab";
   return b.braked > 2 ? "brake" : "fly";
@@ -225,6 +238,15 @@ function bikeOff(d: DuoState, b: BikeState, role: Role, off: boolean, out: DuoMs
   duoTell(d, null, { r: role, off: off }, out);
 }
 
+/** 过那道坎：两个人都喊着，车离了地；不然颠一下 */
+function bikeBump(d: DuoState, b: BikeState, out: DuoMsg[]) {
+  b.bump = false;
+  b.hopped = !!b.yell.qing && !!b.yell.mei;
+  if (b.hopped) { b.v = Math.min(BIKE_ROLL_FAST, b.v + BIKE_HOP); b.tilt *= 0.3; }
+  else b.tilt = lifeClamp(b.tilt + (b.tilt < 0 || b.tilt === 0 && b.gust < 0 ? -1 : 1) * BIKE_JOLT[b.brake ? 1 : 0], -0.95, 0.95);
+  duoTell(d, null, { bump: b.hopped ? 1 : 0 }, out);
+}
+
 /** 歪过了头：慢的时候脚一点地，下坡冲得快就摔了 */
 function bikeOver(d: DuoState, b: BikeState, out: DuoMsg[]) {
   var side = b.tilt > 0 ? 1 : -1;
@@ -243,6 +265,13 @@ function bikeAuto(s: LifeState, d: DuoState, b: BikeState, dt: number, out: DuoM
   if (d.auto[rider] && b.phase === "up" && d.clock >= b.autoStep) {
     b.autoStep = d.clock + BIKE_AUTO_STEP * (0.85 + 0.3 * lifeRand(s));
     bikeStep(d, b, rider, lifeRand(s) < BIKE_AUTO_SLIP ? Math.max(0, b.foot) : b.foot === 0 ? 1 : 0, out);
+  }
+  // 那道坎快到了：替着的那个也张嘴
+  if (d.again && b.phase === "down") for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], near = b.pos > BIKE_BUMP - 3.5 && b.pos < BIKE_BUMP + 1.5;
+    if (!d.auto[r] || !!b.yell[r] === near) continue;
+    b.yell[r] = near;
+    duoTell(d, lifeOther(r), { r: r, yell: near }, out);
   }
   if (!d.auto[seat]) return;
   b.stuck = b.phase === "up" && b.v < 0.55 ? b.stuck + dt : 0;

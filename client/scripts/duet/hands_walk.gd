@@ -12,6 +12,7 @@ const HAND_Y := 1.16           ## 手碰到手的高度
 var walked := 0.0
 var lit := false               ## 走在亮的灯底下
 var reach := {"me": 0.0, "ta": 0.0}
+var dying := false             ## 灯要坏不坏，一闪一闪的
 var held := false
 var held_t := 0.0
 var pulse := 0.0               ## 捏一下：两只手往里收一收
@@ -83,6 +84,19 @@ func mood(what: String, whose := "") -> void:
 				f.gaze = Vector2(to * 0.5, 0.0)
 
 
+## 要坏的灯这会儿有几成亮
+static func flicker(at: float) -> float:
+	var k := sin(at * 23.0) + sin(at * 37.0 + 1.3) + sin(at * 7.1)
+	return 0.25 if k > 1.2 else (0.6 if k > 0.55 else 1.0)
+
+
+## 灯灭了：一下子全黑，不是慢慢暗下去
+func pop() -> void:
+	lit = false
+	_lit_k = 0.0
+	mood("touch")
+
+
 ## 牵上了：切到前头
 func take() -> void:
 	held = true
@@ -107,7 +121,7 @@ func _process(delta: float) -> void:
 	if held:
 		held_t += delta
 	_lit_k = move_toward(_lit_k, 1.0 if lit or held else 0.0, delta * 2.6)
-	_pool.light_energy = 2.2 * _lit_k * (0.6 if held else 1.0)
+	_pool.light_energy = 2.2 * _lit_k * (0.6 if held else (flicker(t) if dying else 1.0))
 	_pool.position = Vector3(X0 + walked + 0.5, 3.1, Z - 0.5)
 	var m := meet()
 	for f: Person in [_me, _ta]:

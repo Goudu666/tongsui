@@ -317,6 +317,7 @@ function worldStartDay(s: LifeState, c: Content) {
   }
 
   // 命运给今天准备的事：mirror 一件（两人都在世时），每人 solo 一件。要走到对的地方才会发生。
+  var did = againDid(s); // 上一世见过的老事少来（again.ts）
   var seen = lifeSeenIds(s);
   var fate: WorldState["fate"] = { mirror: null, qing: null, mei: null };
   // 主线（story.ts）：今天排上的那一件占掉命运的那一格。先算它，不吃随机数。关口那天不排
@@ -356,7 +357,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
-      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * (e.talk ? TALK_BOOST : 1) * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
+      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * againWeight(did, e.id) * (e.talk ? TALK_BOOST : 1) * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
   // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有主线和关口，就是今天
@@ -383,7 +384,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var lone = t.stage === "old" && ctx.alone;
     var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
     if (solos.length > 0 && lifeRand(s) < chance) {
-      var pick = lifePickWeighted(s, solos, function (e) { return lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight; })!;
+      var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * (lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight); })!;
       fate[role] = pick.id;
     }
     // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来

@@ -1,5 +1,6 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
 //   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward / stairs / alibi> <输出.json> [--seed=3] [--catch]
+//   第二世那一场：--again=mei 是上一世 mei 拿的头一样家什（这一世换 qing 先来），--again=qing 反过来
 //   串供有五场：--case=ball / class / moms / teacher / memory
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,13 +10,15 @@ const [scene, out] = process.argv.slice(2);
 const seed = Number((process.argv.find((a) => a.startsWith("--seed=")) || "--seed=3").slice(7));
 const G = loadEngine(readFileSync(new URL("../../server/build/index.js", import.meta.url), "utf8"));
 const C = G("CONTENT"), NAMES = { qing: "小满", mei: "阿蘅" }, me = "qing", pal = "mei";
-const s = G("lifeCreate")(seed, C);
+const last = (process.argv.find((a) => a.startsWith("--again=")) || "").slice(8);
+const s = G("lifeCreate")(seed, C, last ? secondLife() : undefined);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
 const which = (process.argv.find((a) => a.startsWith("--case=")) || "--case=ball").slice(7);
 const ev = C.events.find((e) => e.duo && e.duo.scene === scene && (scene !== "alibi" || e.id === "u_alibi_" + which)) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
 s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
 if (scene === "stairs") { s.persons.qing.stats.body = process.argv.includes("--lean") ? 10 : 40; s.persons.mei.stats.body = 25; }
 if (scene === "alibi" && which === "memory") pastLife();
+if (last && scene === "stairs") s.persons.mei.stats.body = s.persons.qing.stats.body; // 差不多的才换着扶
 const pe = (s.world.event = { eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] });
 const log = [];
 let t = 0;
@@ -24,6 +27,14 @@ const say = (body) => { log.push({ t: +t.toFixed(2), me: body }); take(G("duoInp
 const start = JSON.parse(JSON.stringify(G("duoView")(s, C, pe)));
 G("duoHandOver")(pe, pal, false);
 say({ hi: true });
+
+/** 上一世演过这一场：传纸条画的是对方，串供问过三道 */
+function secondLife() {
+  const ink = C.duo.note.words.find((w) => w.id === "@").ink.map((x) => (last === "qing" ? "q" : "m") + x.slice(1));
+  const asks = scene === "alibi" ? C.duo.alibi.cases["u_alibi_" + (process.argv.find((a) => a.startsWith("--case=")) || "--case=ball").slice(7)].asks.slice(0, 3).map((a) => a.id) : undefined;
+  const key = scene === "alibi" ? "u_alibi_" + (process.argv.find((a) => a.startsWith("--case=")) || "--case=ball").slice(7) : scene;
+  return { ...JSON.parse(JSON.stringify(G("legacyNew")())), lives: 1, past: [{ life: 1, ending: "e_reunited", names: { qing: "小满", mei: "阿蘅" }, memories: [], duo: { [key]: { lead: last, out: "x", word: "@", ink, kept: last, asks } } }] };
+}
 
 /** 「问记性的表」问的是这一辈子演过的：先替他们过上几桩 */
 function pastLife() {
@@ -38,7 +49,7 @@ const HANDS = {
     return () => {
       const n = pe.duo.note, mine = (n.turn === 0 ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
       if ((wait -= 0.1) > 0) return;
-      if (n.phase === "pick" && mine) { say({ pick: n.picks.findIndex((x) => x[0] !== "@") }); wait = 1.2; plan = null; return; }
+      if (n.phase === "pick" && mine) { say({ pick: n.picks.findIndex((x) => (last ? x === n.old?.word : x[0] !== "@")) }); wait = 1.2; plan = null; return; }
       if (n.phase !== "draw") return;
       if (mine) {
         if (n.look > 0 && !process.argv.includes("--catch")) return;
@@ -65,6 +76,7 @@ const HANDS = {
         if (h.held > 3 && h.squeeze.qing < 1 || h.held > 7 && h.squeeze.qing < 2) say({ down: true, squeeze: 1 }); if (process.argv.includes("--drop") && h.held > 5 && down) { down = false; say({ down: false }); } return; }
       if (pe.duo.clock < h.stun[me]) { p = h.at[me] * 100; wait = 0.5; return; }
       if ((wait -= 0.1) > 0) return;
+      if (h.lit && last) { down = true; p = 60; say({ p }); return; } // 第二世：谁也别缩
       if (h.lit) { if (!process.argv.includes("--shy") && down) { down = false; p = 0; say({ down: false }); } return; }
       if (h.at.qing + h.at.mei >= 1.9) return;
       p = Math.min(120, p + 5);
@@ -97,7 +109,7 @@ const HANDS = {
         if (process.argv.includes("--blind") ? k++ < 1 : false) { say({ go: (want + 5) % 12 }); wait = 1; } else if (t.said.length >= 2 && near(t, want)) { say({ go: want }); wait = 1; }
         return;
       }
-      const list = [5, 2, want], to = list[Math.min(t.said.length, 2)];
+      const list = last ? [t.guide ? want : t.cat] : [5, 2, want], to = list[Math.min(t.said.length, list.length - 1)];
       if (!faced && t.said.length === 1) { faced = true; say({ face: 1 }); wait = 1.2; return; }
       const dx = (to % 4) - t.beam[0], dy = Math.floor(to / 4) - t.beam[1], far = Math.hypot(dx, dy), go = Math.min(1, 0.25 / Math.max(far, 0.01));
       if (far > 0.05) say({ beam: [Math.round((t.beam[0] + dx * go) * 100), Math.round((t.beam[1] + dy * go) * 100)] });
@@ -113,6 +125,7 @@ const HANDS = {
       if (process.argv.includes("--run") && r.pos > 9 && !r.run[me]) say({ run: true });
       const next = r.way.find((w) => !w.done), near = next && next.x - r.pos < 1.8 ? next : null;
       if (n++ % 2) return;
+      if (holder && r.leak === pal && pe.duo.clock - r.since > 4) { say({ turn: 1 }); return; }
       if (holder) { const want = near && near.car ? -80 : 60, now = r.tilt * 100; if (Math.abs(want - now) > 4) say({ tilt: Math.round(now + Math.max(-16, Math.min(16, want - now))) }); return; }
       if (near && near.at && !process.argv.includes("--wade") && near.at.includes(r.lane)) { const free = [0, 1, 2].filter((l) => !near.at.includes(l)).sort((a, b) => Math.abs(a - r.lane) - Math.abs(b - r.lane))[0]; if (pe.duo.clock - r.stepAt > 0.4) say({ step: free > r.lane ? 1 : -1 }); }
       const lean = Math.max(-1, Math.min(1, r.tilt + r.nudge + r.gust));
@@ -147,6 +160,7 @@ const HANDS = {
         say({ step: 1 }); wait = flag("--fast") ? 0.6 : 1; return;
       }
       if (dark) { say({ tap: 1 }); wait = 0.5; return; }
+      if (last && !w.swapped && w.n[me] === 12 && w.n[pal] === 12) { if (!w.sit) { say({ rest: 1 }); wait = 4; } else { say({ swap: 1 }); on = false; wait = 1.5; } return; }
       if (w.sit) { if (w.knee < 0.1) { say({ step: 1 }); wait = 1; } return; }
       if (w.n[me] === w.n[pal] && w.knee > 0.4 && w.n[me] % 6 === 0 && w.n[me] % 18 && !(w.rests.at(-1)?.at === w.n[me])) { say({ rest: 1 }); wait = 2; return; }
       if (w.n[pal] > w.n[me]) { say({ step: 1 }); wait = 0.9; }

@@ -548,7 +548,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
     send(s, a, { go: t.want[a] });
     const e = run(s, 12).entries[0];
     assert.equal(e.duo.out, "read");
-    near(e.duo.keep, { bumps: 1, dazzle: { [a]: 1, [z]: 0 }, cat: false, no: { qing: G("torchNo")(t, t.want.qing), mei: G("torchNo")(t, t.want.mei) } });
+    near(e.duo.keep, { bumps: 1, dazzle: { [a]: 1, [z]: 0 }, cat: false, guided: 0, no: { qing: G("torchNo")(t, t.want.qing), mei: G("torchNo")(t, t.want.mei) } });
     assert.ok(e.resonance && s.memories.some((x) => x.title === "一支手电") && pe.duo.over);
   }
   // 猫：光扫着它才有

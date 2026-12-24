@@ -234,6 +234,8 @@ func _build_fist(box: VBoxContainer, ev: Dictionary, kind: String) -> void:
 	stage = Fist.new(m.my_role, m.names, 236.0)
 	box.add_child(stage)
 	_status(box)
+	status.custom_minimum_size.y = 60.0
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_row = HBoxContainer.new()
 	_row.add_theme_constant_override("separation", 18)
 	_row.custom_minimum_size.y = 116.0   # 喊的时候这一排是空的，地方照样占着
@@ -353,6 +355,10 @@ func _apply_fist(f: Dictionary) -> void:
 	var sly := _row.get_node_or_null("Sly") as Button
 	if sly != null:
 		sly.text = "慢半拍：开" if _sly else "慢半拍…"
+	# 输赢说得大声点，别的都是小字
+	var loud := phase in ["show", "sly"]
+	status.add_theme_font_size_override("font_size", P.FS_H if loud else P.FS_LABEL)
+	status.add_theme_color_override("font_color", (P.role_color(_s(f.win)) if _s(f.get("win")) != "" else P.INK) if loud else P.INK_MID)
 	match phase:
 		"hold":
 			if _sly:

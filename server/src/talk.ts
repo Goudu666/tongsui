@@ -40,7 +40,7 @@ var FIST_HIST = 24;
 var FIST_HANDS: FistHand[] = ["rock", "cut", "wrap"];
 
 /** 随机那一格里，要商量的比「不要商量」的容易来这么多 */
-var TALK_BOOST = 1.5;
+var TALK_BOOST = 2;
 
 /** 每个年纪排几件「一人半句」、几件「猜拳定」；一二三保底几件 */
 var TALK_QUOTA: { [stage: string]: { half: number; fist: number; tandem: number } } = {

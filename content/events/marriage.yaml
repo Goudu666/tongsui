@@ -97,6 +97,7 @@
       text: 先把东西往高处搬
       tags: [patient]
       effects: { self: { energy: -10 } }
+    - { id: own, text: 先顾自己这屋, tags: [ solitude ], effects: { self: { energy: 4 }, bond: { close: -3 } } }
   resonance:
     bucket:
       text: 两只桶轮着接，一只满了另一只刚好递过来。拖完地，两个人坐在门槛上歇着。
@@ -110,6 +111,7 @@
       text: 一个搬箱子，一个抱相册。相册最底下压着一张两个人小时候的照片，谁也没提。
       memory: 压着的照片
       bond: { sync: 3, close: 3 }
+    own: { text: 各搬各的。水退了一看，两家抢出来的，都是那床旧棉被。, memory: 两床旧棉被, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 水停了，两个人的裤腿都湿到了膝盖。楼道地上，一边一串湿脚印，都朝着对方的门。
     bond: { close: 1 }
@@ -244,6 +246,7 @@
       text: 说今年不用愁花钱了
       tags: [gentle]
       effects: { self: { mood: 3 } }
+    - { id: fault, text: 说「当初就不该听你的」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -6 } } }
   resonance:
     work:
       text: 两个人同时说明天去找活。说完对着看了一眼，又同时说：你先歇两天。
@@ -257,6 +260,7 @@
       text: 一个说今年省心了，另一个接了句：明年也省。两个人笑得河边的人直回头。
       memory: 明年也省
       bond: { sync: 4, close: 3 }
+    fault: { text: 「当初就不该听你的。」都说完了，想不起来当初是听谁的。, memory: 当初听谁的, bond: { sync: 2, close: 8 } }
   dissonance:
     text: 话说岔了，就没再往下说。回去的路上，两个人走得很慢。那本存折一直揣在兜里，没掏出来。
     bond: { close: 1 }
@@ -282,7 +286,7 @@
     - id: text
       text: 只捎一句生日快乐
       tags: [solitude]
-      effects: { self: { mood: -2 } }
+      effects: { bond: { close: -3 }, self: { mood: -2 } }
 
 - id: mw_ladder
   kind: solo
@@ -299,7 +303,7 @@
     - id: stay
       text: 说完就关门
       tags: [patient]
-      effects: { self: { mood: 2 } }
+      effects: { bond: { close: -2 }, self: { mood: 2 } }
     - id: call
       text: 喊自家那位去搭把手
       tags: [gentle]

@@ -1,5 +1,5 @@
 {
- "version": "5e6e6b195ade",
+ "version": "e4f6bc13c549",
  "drama": {
   "recall": {
    "letter": {
@@ -72127,7 +72127,7 @@
    "kind": "mirror",
    "stage": "middle",
    "seasons": [],
-   "weight": 24,
+   "weight": 80,
    "where": "breakfast",
    "when": [
     390,
@@ -77038,7 +77038,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 60,
+   "weight": 240,
    "where": "river",
    "when": [
     480,

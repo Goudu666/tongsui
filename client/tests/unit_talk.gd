@@ -102,6 +102,8 @@ func _run() -> void:
 	open(ev.id, "agree")
 	ui.on_talk({"event": ev.id, "kind": "agree", "point": {"qing": null, "mei": null}, "no": [o[2]]})
 	check(main.modal.get_meta("waiting_event", "") == ev.id, "还是这一件")
+	var shut: Array = main.modal_body.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("oid") and b.disabled).map(func(b): return str(b.get_meta("oid")))
+	check(shut == [o[2]], "走不了的那项是摆好卡以后才听服务器说的：也得灰掉，不能点了才说走不了")
 
 	# ---- 猜拳
 	var f := {"phase": "hold", "round": 1, "mine": null, "held": false, "ta": null, "late": null, "win": null, "tie": false, "cry": null, "soft": null, "was": null, "sly": true, "armed": false, "book": null}

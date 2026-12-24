@@ -9,7 +9,8 @@ extends Node
 ##   --seed=<数>          选什么、往哪儿走
 ##   --again              走完以后两个人都点「再来一世」，重新投胎再停
 ##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子（写 @gone 是两个人里走了一个以后）：
-##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、背上有纸）
+##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、TA 背着我贴的纸）。
+##       一回只出一样，下回再碰上出下一样；--pile 是全堆在头一回上
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
@@ -75,6 +76,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
 
 func _arg(key: String, fallback := "") -> String:
@@ -1030,12 +1032,15 @@ func _faults() -> void:
 		return
 	var hit := -1
 	var doing := _with()
+	if doing != _hit_on and (doing != "" or _state in ["free", "playing", "wait_slot"]):
+		_hit_on = ""
 	for i in faults.size():
-		if str(faults[i].on) != "" and str(faults[i].on) == doing:
+		if str(faults[i].on) != "" and str(faults[i].on) == doing and _hit_on == "":
 			hit = i
 			break
 	if hit >= 0:
 		faults.push_front(faults.pop_at(hit))
+		_hit_on = "" if _has("pile") else doing
 	elif str(faults[0].on) != "":
 		var plain := faults.filter(func(x): return str(x.on) == "")
 		if plain.is_empty():

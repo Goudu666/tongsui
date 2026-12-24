@@ -295,6 +295,11 @@ func _apply_agree() -> void:
 	var mine := _s(pt.get(m.my_role))
 	var theirs := _s(pt.get(m._other()))
 	_stamps({m.my_role: mine, m._other(): theirs})
+	# 哪几项走不了（积蓄不够），是卡摆好以后服务器才说的：到了再灰掉
+	var no: Array = state.get("no", []) if state.get("no") is Array else []
+	for b: Button in m.modal_body.find_children("*", "Button", true, false):
+		if b.has_meta("oid"):
+			b.disabled = no.has(str(b.get_meta("oid")))
 	var split := mine != "" and theirs != "" and mine != theirs
 	_show_row(split)
 	if mine == "" and theirs == "":

@@ -58,6 +58,7 @@ var _hang: Vector3          ## 从哪儿荡起：包口正中
 var _sway := Vector2.ZERO
 var _rush := Vector2.ZERO
 var _was := Vector3.INF
+var _put := 0.0             ## 放在脚边的哪一侧（1 左，-1 右），0 是还没放
 
 
 ## 这个人这身衣服有没有挎的：有他的份、不是衣服自己带着的、带子烘过
@@ -136,8 +137,14 @@ func step(delta: float, down := 0.0) -> void:
 	_was = here
 	body.transform = on * Transform3D(Basis.IDENTITY, _hang) * Transform3D(Basis.from_euler(Vector3(-_sway.x, 0, _sway.y)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -_hang)
 	strap.visible = down < 0.02
-	if down > 0.0:
-		var side := float(WAY[kind].side)
+	if down <= 0.0:
+		_put = 0.0
+	else:
+		# 往哪边放：背着对方的那一边，不然插进 TA 两腿当中。放下的时候定，中途不换
+		if _put == 0.0:
+			var o: Node3D = _f.partner
+			_put = float(WAY[kind].side) if o == null else -signf(o.global_position.x - _f.global_position.x + 0.0001)
+		var side := _put
 		var box := body.mesh.get_aabb()
 		var k_ := _rest.basis.get_scale().x
 		var spot := Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 2.2 + box.size.x * 0.5 * k_), -box.position.y * k_, -0.02))

@@ -104,6 +104,18 @@ func _worn(who: String) -> void:
 	_need(absf(low) < 0.03 and not bag._worn.strap.visible, who + " 抱一下：搁在脚边，离地 %.0f 毫米" % (low * 1000.0))
 	f.duet = ""
 	_run(f, 1.5)
+	for sg: float in [-1.0, 1.0]:
+		var other := _make(who)
+		other.position.x = 0.4 * sg
+		f.partner = other
+		f.duet = "clap"
+		_run(f, 0.8)
+		var mid: float = (bag.node.transform * bag.node.mesh.get_aabb()).get_center().x
+		_need(mid * sg < -0.1, who + " 对方在%s：东西放另一边，偏 %.2f 米" % ["左" if sg > 0.0 else "右", mid])
+		f.partner = null
+		other.free()
+		f.duet = ""
+		_run(f, 1.5)
 	_need(absf(bag.node.position.y - up) < 0.12 and bag._worn.strap.visible, who + " 抱完：又背上")
 	f.air = {"inside": true}
 	_run(f, 0.2)

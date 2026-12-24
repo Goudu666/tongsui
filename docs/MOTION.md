@@ -294,7 +294,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 - `tools/art/bags.gd` 朝每一身衣服投射线，找出带子该贴在哪儿，再抄那块衣服的骨骼权重，写成 `client/art3d/props/bags.res`。**改了衣服、加了季节或家境的新衣服，都要重跑一遍**（不到十秒），不跑 `unit_bags` 会红。
 - 童年小满平常那身衣服自带书包（`OWN`），不再背第二个。
-- 演对手戏时放到脚边，带子收起来。背着吉他时不做手抱后脑勺的走法和小动作（`clashes`），胳膊会穿过琴盒。
+- 演对手戏时放到脚边、背着对方的那一侧，带子收起来。背着吉他时不做手抱后脑勺的走法和小动作（`clashes`），胳膊会穿过琴盒。
 
 ```bash
 godot --headless --path client -s ../tools/art/bags.gd                      # 全部重算；-- --only=qing_young 只算一个人

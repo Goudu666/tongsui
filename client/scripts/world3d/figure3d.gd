@@ -21,6 +21,7 @@ static var dir_path := "res://art3d/figures/"
 static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and bool(ProjectSettings.get_setting("tongsui/figures/humans", true))
 const HUMANS := "res://art3d/humans/"
 var sharp := false             ## 身上这会儿是不是近看的那份网格
+var _anime := false            ## 身上是日漫脸那套材质
 var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头）
 var _worn := {}                ## 网格名 -> 身上的 MeshInstance3D
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
@@ -29,6 +30,10 @@ static var _outfits := {}  ## 名字 → {name, cloth, parts}：这个人身上�
 
 ## 身高（米）：和 actor.gd 的 HEIGHT 一样（世界像素 ÷ 100），梅矮 6 厘米
 const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70, "old": 1.60}
+
+## 头放大几成。镜头离人远，一颗头在屏幕上只有六七十个像素，照原来的头身比（大人七头二）五官糊成一片、剪影也撑不起来，放大到六头半上下。
+## 小孩本来就是五头身，不动。放的是头那根骨头，脖子、头发、眼镜跟着走，衣服不用重做。
+const HEAD_BIG := {"teen": 1.06, "young": 1.10, "middle": 1.12, "old": 1.12}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
 const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin", "tweed", "satin", "sashiko", "twill", "peony", "pieced", "fur"]  ## 料子，次序和 figure.gdshader 的 weave 对上
@@ -88,6 +93,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	sharp = false
 	_twist = {}
 	_fit = {}
+	_anime = false
 	_upright = null
 	_eye_at = {}
 	hair = null
@@ -100,10 +106,15 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		if role == "qing":
-			muscles.calm = {"childhood": 0.2, "middle": 0.0, "old": 0.0}.get(stage, 0.5)      # 中年往后眉是平的，再松就成了愁眉
-			muscles.bow = {"childhood": 0.12, "middle": 0.12, "teen": 0.5, "young": 0.8}.get(stage, 0.0)
+			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
+			muscles.bow = {"childhood": 0.12, "middle": 0.12, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
 			muscles.perk = {"childhood": 0.15, "middle": 0.2, "old": 0.35}.get(stage, 0.0)      # 小孩、中年笑开了眉梢也得抬着，不然远看像在哭
 			muscles.hoist = 0.7      # 张嘴大笑时嘴角跟着吊起来，不然远看是在哭
+			muscles.brow_top = 1.9
+			muscles.stare = 1.5
+			muscles.gape = 0.0 if stage == "old" else 1.0
+		elif role == "mei":
+			muscles.purse = true
 		muscles.narrow = 0.45 if stage in ["middle", "old"] else 1.0
 
 
@@ -472,6 +483,10 @@ func _assemble_human(m: Dictionary) -> void:
 				_spec[key] *= k
 		_fit.chest *= k
 	_hip_y = _spec.hip_y
+	var big: float = HEAD_BIG.get(stage, 1.0) if _fit.flat else 1.0
+	_spec.big = big
+	_spec.hr *= big
+	_spec.head_c = (_spec.head_c as Array).map(func(x: float) -> float: return x * big)
 	var rig := Rig.straighten(m.bones, meta.joints)
 	_twist = rig.twist
 	_skel = Skeleton3D.new()
@@ -482,6 +497,8 @@ func _assemble_human(m: Dictionary) -> void:
 		var i := _skel.add_bone(b[0])
 		if up >= 0:
 			_skel.set_bone_parent(i, up)
+		if b[0] == "head":
+			_skel.set_bone_pose_scale(i, Vector3.ONE * big)
 	_shadow = Kit.blob_shadow(float(_spec.sh_half) * 2.6, float(_spec.sh_half) * 1.5, 0.55)
 	add_child(_shadow)
 	add_child(_skel)
@@ -497,14 +514,16 @@ func _assemble_human(m: Dictionary) -> void:
 		mi.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.6, 1.8))
 		if not str(q[0]) in ["head", "skin", "bare", "hair", "cloth"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
+		if str(q[0]) in ["white", "iris", "line", "brow", "mouth"]:
+			mi.lod_bias = 8.0                               # 眼睛、眉、嘴合起来才几千面，手机档一减眼睛就成了白的
+		elif _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
 			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
 		elif str(q[0]) == "cloth" and bool(look.get("thrift", false)):
 			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来。主角不省：大衣扣子会没
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):
-		_wear_hair(m.hair)
+		_wear_hair(m.hair, big)
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth
@@ -513,7 +532,7 @@ func _assemble_human(m: Dictionary) -> void:
 			hem.long = float(m.cloth.skirt)
 
 
-func _wear_hair(h: Dictionary) -> void:
+func _wear_hair(h: Dictionary, big := 1.0) -> void:
 	# 两遍：第一遍实的，写深度；第二遍补上半透明的边
 	var solid := ShaderMaterial.new()
 	solid.shader = load("res://shaders/3d/hair_card.gdshader")
@@ -528,7 +547,7 @@ func _wear_hair(h: Dictionary) -> void:
 	mi.name = "hair"
 	mi.mesh = h.mesh
 	mi.material_override = solid
-	mi.basis = (_twist.head as Basis).inverse()       # 关节是掰直的，头发按网格的朝向长
+	mi.basis = (_twist.head as Basis).inverse().scaled(Vector3.ONE * big)   # 关节是掰直的，头发按网格的朝向长
 	mi.extra_cull_margin = 0.4
 	_worn["hair"] = [mi]
 	(j.head as Node3D).add_child(mi)
@@ -586,6 +605,7 @@ func _human_mats(m: Dictionary) -> Dictionary:
 
 ## 日漫脸（docs/CHARACTERS.md 第三套）：皮肤一刀明暗，眼白、虹膜、眼线、睫毛、眉各一层
 func _anime_mats(m: Dictionary) -> Dictionary:
+	_anime = true
 	var look_: Dictionary = m.meta.look
 	var make := func(file: String, args: Dictionary, order := 0) -> ShaderMaterial:
 		var f := ShaderMaterial.new()
@@ -600,10 +620,19 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	var ink: Texture2D = m.tex_ink
 	var dark := _vec(Color(str(look_.hair)).darkened(0.45))
 	var line := {"ink_tex": ink, "col": dark}
-	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris}, 1),
-		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 2), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 3),
-		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 3),
+	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris}, 3),
+		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 4), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 5),
+		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 5),
 		"mouth": make.call("anime_mouth", {})}
+	# 画的先后：脸、眼白、头发。眼白在头发之前记下「眼睛睁开的地方」，眉眼再透过刘海画一遍（anime_over.gdshaderinc）
+	skin.render_priority = -3
+	mats.white.render_priority = -2
+	for part: String in ["white", "iris", "line", "lash", "brow"]:
+		var base: ShaderMaterial = mats[part]
+		var over := base.duplicate() as ShaderMaterial
+		over.shader = load("res://shaders/3d/%s_over.gdshader" % base.shader.resource_path.get_file().get_basename())
+		over.render_priority = {"white": 1, "iris": 2}.get(part, 6)  # 透出来的眼白、虹膜垫在本来那份底下，没被挡的地方颜色不变
+		base.next_pass = over
 	if m.has("locks"):
 		mats.locks = _hair_mat({"hair": look_.hair, "hair_dark": Color(str(look_.hair)).darkened(0.45), "shine": Color(str(look_.hair)).lightened(0.35)})
 	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))
@@ -731,7 +760,7 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 	if role != "qing" and role != "mei":
 		o.set_shader_parameter("width", 0.0045)  # 街坊的线细一档
 		o.set_shader_parameter("px", Vector2(1.2, 4.0))
-	else:
+	elif not _anime:  # 日漫脸那套不要外头那圈浅边：远看像印歪了
 		var cut := ShaderMaterial.new()
 		cut.shader = LINE
 		cut.set_shader_parameter("rim", 0.55)

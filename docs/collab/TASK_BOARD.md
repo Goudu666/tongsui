@@ -71,6 +71,7 @@
 | `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `DONE` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-MOD-11` | 动作第二批：关键时刻的表演、心情写在身上、收手和脚滑，随后是走跑分档和更多站姿 | `[CC]` | `client/scripts/world3d/{drama3d,motion3d,fidgets3d,acting3d,portrait_stage}.gd`、`client/scripts/ui/{tone,cutin}.gd`、`client/tests/unit_acts.gd` | `T-MOD-10` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-MOD-14` | 家境穿在身上：两位主角富贵、清贫各一套，先青年，再童年、少年、中年、老年 | `[CC]` | `tools/art/figures/{wealth,wealth_kids,wealth_teen}.py`、`client/scripts/world3d/means3d.gd`、`client/art3d/humans/*_{rich,poor}*` | `T-MOD-04` | `IN_PROGRESS` | 只读快照里已有的家境和钱，协议和存档不变；做法见 `CHARACTERS_HAIR_CLOTH.md` 第 7 节 |
+| `T-MOD-11` | 人物第二轮打磨：街坊九个人各有各的脸、头发、体型；眉眼透过刘海；头放大一成；夜里脸光；头发三档明暗 | `[CC]` | `tools/art/{anime,figures,human}/**`、`client/art3d/{humans,crowd}/**`、`client/shaders/3d/{anime_*,hair_card*,cloth}.*`、`client/scripts/world3d/{figure3d,stage3d}.gd` | `T-MOD-09` | `PR_OPEN` | 诊断见 12-24 的人物读书笔记。接下来是中年、老年两位主角的发型和裤型 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 
@@ -121,7 +122,7 @@
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
-| `T-AUD-10` | 现代流行的新配乐：八首歌 + 投胎抽到富贵那一段。先接好两套配乐和换歌，歌写好一首进一首 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DOING` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」 |
+| `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
 
 ---
 

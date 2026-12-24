@@ -1582,6 +1582,53 @@ def glasses(b, slot="ink", wide=.0265, tall=.0195, square=3.2, wire=.0013, drop=
     return out
 
 
+def flat_cap(b, slot="trim", rise=1.0, back=.0):
+    """前进帽：扁扁的帽身前头压着一块短檐，八片布在顶上收到一颗扣子。照头的大小裁，b["skull"] 是头心和半径。"""
+    v, eye = np.asarray(b["head"], float), np.asarray(b["eye"], float)
+    q = v[v[:, 1] > eye[1] + .012]                    # 眉毛往上的那半个脑袋：多宽、多深、多高，帽子照着它裁
+    half, deep = np.abs(q[:, 0]).max(), np.ptp(q[:, 2]) / 2
+    c = np.array([0, eye[1] + .012, (q[:, 2].max() + q[:, 2].min()) / 2])
+    R = np.array([half, (v[:, 1].max() - c[1]), deep]) * 1.03
+    n, m = 72, 17
+    az = np.linspace(-np.pi, np.pi, n + 1)
+    co, si = np.cos(az), np.sin(az)                   # 0 朝前
+    tilt = lambda x, z: .16 * z - .02                 # 前低后高的反过来：帽口前头高、后头压到后脑
+    X = []
+    for i, u in enumerate(np.linspace(0, 1, m)):      # 0 帽口 → 1 顶心
+        # 帽身先往外鼓出去，再扁扁地收到顶；前头被檐压住，往前拱
+        k = np.interp(u, [0, .10, .30, .55, .80, 1], [1.02, 1.06, 1.20, 1.10, .66, .0])
+        y = np.interp(u, [0, .10, .30, .55, .80, 1], [.36, .46, .72, .98, 1.12, 1.16]) * rise
+        lobes = 1 + .012 * np.cos(az * 8) * np.sin(np.pi * u)
+        x, z = si * k * lobes, co * k * lobes
+        z = z + .06 * np.sin(np.pi * min(u * 1.6, 1)) * np.maximum(co, 0)
+        y = y + tilt(x, z) * (1 - u) + (-.16 * np.maximum(-co, 0) ** 1.5 * (1 - u)) - .10 * np.maximum(co, 0) ** 2 * np.sin(np.pi * u) ** 1.0
+        X.append(np.stack([x, y, z], 1))
+    X = np.array(X)
+    out = [piece("hairpin_cap", c + X[::-1] * R, True, slot, (1, 2), relief=cap_relief)]
+    # 檐：贴着额头的一弯，往前往下探
+    a = np.linspace(-1.02, 1.02, 41)
+    rim = np.stack([np.interp(a, az, X[1][:, d]) for d in range(3)], 1)
+    V = []
+    for t in np.linspace(0, 1, 9):
+        w = np.sqrt(np.maximum(1 - (a / 1.02) ** 2, 0)) ** .8
+        V.append(rim * [1, 1, 1] + np.stack([.03 * a * t, -.115 * t ** 1.4 * w, .50 * t * w], 1) + [0, -.02, .0])
+    V = np.array(V)
+    low = V - [0, .028, 0]
+    edge = np.concatenate([V, low[::-1]])             # 上下两面连着，厚一点
+    out.append(piece("hairpin_peak", c + edge * R, False, slot, (2, 1), relief=edge_relief))
+    t = np.linspace(-np.pi, np.pi, 13)
+    top = X[-1].mean(0)
+    B = np.array([top + np.stack([np.sin(t) * r, 0 * t + h, np.cos(t) * r], 1) for r, h in ((.0, .035), (.05, .030), (.065, .008), (.06, -.02))])
+    out.append(piece("hairpin_knob", c + B * R, True, slot, (1, 1), flat=True))
+    return out
+
+
+def cap_relief(s, r, W, H):
+    """帽片的接缝和帽口一圈的走线。"""
+    d = np.abs(((s / W * 8 + .5) % 1) - .5) * W / 8
+    return seam(d) * .8 + stitch(np.abs(H - r - .012), s) * .5
+
+
 def cloth_shoe(s, r, W, H):
     """布鞋：鞋口一圈滚边，两边一块松紧。"""
     m, t = np.abs(s - W * .5), r / H

@@ -324,11 +324,14 @@ def main():
             return r
         W.sew = sew
         pieces = look["wear"](b)
-        if "glasses" in look:
+        if "glasses" in look or "cap" in look:
             w = M["white"]["v"]
             w = w[w[:, 0] > 0]
             b.update(eye=(w.min(0) + w.max(0)) / 2, eye_w=np.ptp(w[:, 0]) / 2, head=M["head"]["v"])
+        if "glasses" in look:
             pieces = pieces + W.glasses(b, **look["glasses"])
+        if "cap" in look:
+            pieces = pieces + W.flat_cap(b, **look["cap"])
         m = bake.bake(pieces, b, at("_cloth.png"), look.get("side", 2048))
         m["j"], m["w"] = bind(m, pieces, b, names)
         m.pop("part")

@@ -412,13 +412,13 @@ func _draw_line() -> void:
 	var born := ease(clampf(k / 0.2, 0.0, 1.0), 0.3)
 	var side := Kit.safe_sides(self)
 	var mouth := back.on_screen((back as Room).head_at("asker")) if back != null else size * Vector2(0.72, 0.36)
-	var at := Vector2(clampf(mouth.x - w * 0.36, 60.0 + side.x, size.x - side.y - 60.0 - w), clampf(mouth.y - 250.0, 200.0, size.y * 0.40) + 16.0 * (1.0 - born))
+	var at := Vector2(clampf(mouth.x - w * 0.36, 60.0 + side.x, size.x - side.y - 60.0 - w), clampf(mouth.y - 250.0, 176.0, size.y * 0.40) + 16.0 * (1.0 - born))
 	var r := Rect2(at, Vector2(w, 104.0))
 	var tip := Vector2(clampf(mouth.x + 10.0, r.position.x + 80.0, r.end.x - 60.0), r.end.y - 6.0)
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(-26, 0), tip + Vector2(26, 0), tip + Vector2(14, 44)]), Color(P.INK, born))
 	Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, Color(P.INK, 0.0), Vector2.ZERO, 4.0)
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(-20, -2), tip + Vector2(20, -2), tip + Vector2(11, 34)]), P.PAPER_HI)
-	draw_string(f, Vector2(r.position.x + 42.0, r.get_center().y + fs * 0.36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(P.INK, born))
+	draw_string(f, Vector2(r.position.x + 42.0, r.get_center().y + fs * 0.36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.INK)
 
 
 # ---- 对词儿 ----

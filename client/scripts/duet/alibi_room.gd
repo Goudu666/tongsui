@@ -5,7 +5,7 @@ extends "res://scripts/world3d/place3d.gd"
 ## 机位、谁站哪儿、窗户那块玻璃在 alibi_set.gd。
 
 const ROOMS := {
-	"parlor": {"wall": "#E9DCC0", "dado": "#B98B5E", "wood": "#7A4A2C", "floor": "#8A6444", "next": "#F3D9A4", "hall": "#D9D2C2", "hall_dado": "#5F8F7C", "door": "#8A3029"},
+	"parlor": {"wall": "#E9DCC0", "dado": "#B98B5E", "wood": "#7A4A2C", "floor": "#8A6444", "next": "#A9C2D6", "hall": "#D9D2C2", "hall_dado": "#5F8F7C", "door": "#8A3029"},
 	"office": {"wall": "#E6E4D6", "dado": "#5F8F7C", "wood": "#8B5E3A", "floor": "#A49A8A", "next": "#CFE0DC", "hall": "#E3E2D4", "hall_dado": "#4E8C79", "door": "#3F6C5B"},
 	"kitchen": {"wall": "#F0E6D0", "dado": "#9FBFB2", "wood": "#A9875F", "floor": "#B99E7C", "next": "#FFE3AE", "hall": "#F1E4C9", "hall_dado": "#C9A67A", "door": "#C9A67A"},
 	"ward": {"wall": "#E4ECE6", "dado": "#8FBBAE", "wood": "#D8DAD2", "floor": "#C3C6BE", "next": "#DCEBEE", "hall": "#E6EBE2", "hall_dado": "#8FBBAE", "door": "#D9C9A4"},
@@ -115,7 +115,7 @@ func _hall() -> void:
 	b(d0, d0 + 0.14, 1.35, 2.35, HALL_Z - 0.07, HALL_Z - 0.01, c)
 	b(e - 0.14, e, 1.35, 2.35, HALL_Z - 0.07, HALL_Z - 0.01, c)
 	b(d0, e, 2.35, top - 0.02, HALL_Z - 0.07, HALL_Z - 0.01, c)
-	bx("flat", d0 + 0.14, e - 0.14, 1.35, 2.35, HALL_Z - 0.05, HALL_Z - 0.04, (skin.next as Color).lerp(Color("#FFF0C4"), 0.5).darkened(0.16 if room in ["ward", "clinic"] else 0.0))
+	bx("flat", d0 + 0.14, e - 0.14, 1.35, 2.35, HALL_Z - 0.05, HALL_Z - 0.04, (skin.next as Color).lerp(Color("#FFF0C4"), 0.8 if room == "parlor" else 0.5).darkened(0.16 if room in ["ward", "clinic"] else 0.0))
 	b((d0 + e) / 2.0 - 0.02, (d0 + e) / 2.0 + 0.02, 1.35, 2.35, HALL_Z - 0.06, HALL_Z - 0.015, c)
 	for y: float in [0.24, 0.80]:       # 门心板
 		b(d0 + 0.16, e - 0.16, y, y + 0.42, HALL_Z - 0.012, HALL_Z + 0.004, c.lightened(0.10))

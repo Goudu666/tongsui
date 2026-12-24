@@ -1060,7 +1060,7 @@ const words = [entry.text, ...entry.duo.keep.rows.flatMap((x) => [x.q, x.a.qing,
   // 都抢着认、都往对方身上推：大人各有各的话
   {
     const row = (q, m) => {
-      const [s, pe, w] = begin("u_alibi_ball");
+      const [s, , w] = begin("u_alibi_ball");
       inside(s);
       const k = w.asks.findIndex((a) => a.id === "kick"), at = (r) => w.asks[k].slips.findIndex((x) => x.of === r);
       for (let n = 0; n < 3; n++) { send(s, "qing", { say: n === k ? at(q) : 2 }); send(s, "mei", { say: n === k ? at(m) : 2 }); run(s, 1.8); }
@@ -1097,9 +1097,9 @@ const words = [entry.text, ...entry.duo.keep.rows.flatMap((x) => [x.q, x.a.qing,
 
   // 电脑对门：自己听见的那道点给它看，它也说一声；说好的多半照着说；你咳几声它跟第几张；它咳的你数得出来
   {
-    let kept = 0, followed = 0, asked = 0, led = 0, n = 0;
+    let kept = 0, followed = 0, asked = 0, n = 0;
     for (let seed = 1; seed <= 40; seed++) for (const [me, pal] of [["qing", "mei"], ["mei", "qing"]]) {
-      const [s, pe, w] = begin(ids[seed % 4], seed, [pal]);
+      const [s, , w] = begin(ids[seed % 4], seed, [pal]);
       const f = send(s, me, { hi: true }).msgs[0].body.full;
       assert.equal(f.plan.length, 3);
       send(s, me, { tell: 2 });
@@ -1110,9 +1110,8 @@ const words = [entry.text, ...entry.duo.keep.rows.flatMap((x) => [x.q, x.a.qing,
       for (let k = 0; k < 3; k++) {
         const told = w.heard[me] === k ? w.told[me] : w.heard[pal] === k ? w.told[pal] : undefined;
         if (told === undefined) { for (let i = 0; i < 2; i++) { send(s, me, { cough: 1 }); run(s, 0.4); } asked++; }
-        const t = run(s, 6, { until: () => w.ans[pal].length > k });
+        run(s, 6, { until: () => w.ans[pal].length > k });
         if (told === undefined) { if (w.ans[pal][k] === 1) followed++; } else { n++; if (w.ans[pal][k] === told) kept++; }
-        led += t.msgs.filter((m) => m.body.cough && m.body.r === pal).length;
         send(s, me, { say: told ?? 1 });
         run(s, 2);
       }

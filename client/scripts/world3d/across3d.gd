@@ -8,6 +8,7 @@ extends "res://scripts/world3d/set3d.gd"
 ## 坐标同 street3d：X = 2D 的 x / 100，地面 Y = 0，人走的线 Z = 0，店面前脸在 FZ，马路在前头。
 ## 年代：_era_nodes 整批开关（老厂三段、写字楼两段、商场左角的竖屏）；set_look 换店招。
 
+const STALLS := [41.9, 43.1, 47.2]   ## 大学门口三辆小吃车
 const FZ := -1.6      ## 店面前脸（比河畔里的街退后一点：人行道宽）
 const CURB := 1.6
 const Glow := preload("res://scripts/world3d/glow3d.gd")
@@ -92,7 +93,7 @@ func _props() -> void:
 	prop("scooter", Vector3(37.4, 0, -1.0), 3.2)
 	prop("trash_bins", Vector3(36.2, 0, -1.2))
 	prop("boxes", Vector3(38.6, 0, -1.2))
-	prop("bicycle", Vector3(44.0, 0, -1.1))
+	prop("bicycle", Vector3(48.2, 0, -1.1))
 	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(13.6, 0.0, 0.5), 4)
@@ -569,8 +570,8 @@ func _university(x0: float, x1: float) -> void:
 		_tree(Vector3(g0 + 0.3, 0, -4.0 - k * 3.2), 1.0 + _rng.randf() * 0.2, "huai")
 		_tree(Vector3(g1 - 0.3, 0, -5.4 - k * 3.2), 1.0 + _rng.randf() * 0.2, "huai")
 	upper_floors("brick", x0 - 1.0, x1 + 1.0, 0.0, 4, -18.0, -28.0, 1.2, 2.0)
-	# 门口的小吃摊：两三辆三轮车、带个灯泡
-	var stalls := [[x0 + 0.8, "煎饼"], [x0 + 2.6, "烤串"], [x1 - 1.4, "冰糖葫芦"]]
+	# 门口的小吃摊：两三辆三轮车、带个灯泡。靠着两边的门柱，门洞里那条林荫道露出来
+	var stalls := [[STALLS[0], "煎饼"], [STALLS[1], "烤串"], [STALLS[2], "冰糖葫芦"]]
 	for st in stalls:
 		var sx: float = st[0]
 		bx("metal_white", sx - 0.5, sx + 0.5, 0.55, 1.0, -0.95, -0.45)
@@ -998,7 +999,7 @@ func _dynamic_parts() -> void:
 		var pm := Kit.mat(cv as Color, 0.85)
 		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		pen_mats.append(pm)
-	for s_x: float in [42.4, 44.2, 46.7]:
+	for s_x: float in STALLS:
 		for k: int in 4:
 			var px: float = s_x - 0.36 + float(k) * 0.24
 			var pv := Node3D.new()

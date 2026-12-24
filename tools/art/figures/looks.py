@@ -36,7 +36,7 @@ LOOKS = {
     "mei_teen": dict(hair=G.girl_high, fit=.979, side=4096, wear=W.girl_teen, shade=BROWN, legs=(1.3, 1.2),
                      pal=dict(top="#333A57", inner="#F2EDE0", accent="#B8304A", bottom="#2E3450", shoes="#2A2226", sole="#1C1719", socks="#262A40"), weave=dict(top="knit", bottom="wool", shoes="leather")),
     "qing_teen": dict(hair=partial(G.boy_tousled, seed=9, cut=G.trim(.94, .86, .88), nape=.92, tuft_=.80, crest=.7), fit=.954, side=4096, wear=W.boy_teen, shade=INK2,
-                      pal=dict(top="#333A57", trim="#2B314B", inner="#EFE9DC", paper="#EDE7DA", accent="#3E9486", bottom="#333A57", metal="#A8A49A", shoes="#E4DFD2", sole="#EFEBE2"), weave=dict(top="plain", bottom="plain")),
+                      pal=dict(top="#333A57", trim="#2B314B", inner="#EFE9DC", paper="#EDE7DA", accent="#3E9486", bottom="#333A57", metal="#A8A49A", shoes="#E4DFD2", sole="#EFEBE2", socks="#F1ECE0"), weave=dict(top="plain", bottom="plain")),
     "mei_childhood": dict(hair=G.girl_pigtails, fit=.943, side=4096, wear=W.girl_childhood, shade=BROWN, legs=(.40, 1.06), child=True,
                           pal=dict(top="#B4324A", bottom="#B4324A", inner="#F2EDE0", accent="#C23A50", shoes="#7E2234", sole="#2A1A20", socks="#EFE9DC"), weave=dict(top="wool", bottom="wool", shoes="leather")),
     "qing_childhood": dict(hair=partial(G.boy_tousled, seed=5, cut=G.trim(.86, .78, .84), nape=.84, tuft_=.90), fit=.922, side=4096, wear=W.boy_childhood, shade=INK2, legs=(.50, 1.2), child=True,
@@ -126,9 +126,9 @@ LOOKS = {
                              weave=dict(extra="knit", bottom="cord", shoes="leather")),
 }
 
-# 长裤往裤脚收（膝盖几成、裤脚几成，见 taper.py）。青年两人的裤子自己卷了边、开了阔腿，不收；裙子、短裤会自己跳过
+# 长裤往裤脚收（膝盖几成、裤脚几成，见 taper.py）。青年两人的裤子自己卷了边、开了阔腿，少年小满的裤脚有松紧，不收；裙子、短裤会自己跳过
 for _n, _l in LOOKS.items():
-    if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old") or _n == "qing_teen":
+    if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old"):
         _l["taper"] = (.87, .74)
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

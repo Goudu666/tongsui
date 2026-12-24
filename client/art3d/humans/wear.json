@@ -211,7 +211,8 @@
    "bottom": "#333A57",
    "metal": "#A8A49A",
    "shoes": "#E4DFD2",
-   "sole": "#EFEBE2"
+   "sole": "#EFEBE2",
+   "socks": "#F1ECE0"
   },
   "weave": {
    "top": "plain",

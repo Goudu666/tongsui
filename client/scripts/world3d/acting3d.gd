@@ -549,9 +549,10 @@ func _from(name: String, change: Dictionary) -> Dictionary:
 	return q
 
 
+## 手插兜。兜里的手是攥着的：指头伸着会从敞着的前襟、短外套的下摆底下露出来
 func _pocket() -> Dictionary:
 	var hip: float = f._spec.hip_half
-	return {"on": "hips", "at": Vector3(hip * 0.84, 0.012 * f.height, hip * 0.34), "fd": Vector3(-0.45, -1.0, 0.05), "pn": Vector3(-1, 0, -0.1), "pl": Vector3(0.85, -0.1, -1.0), "point": "wrist", "grip": "drape"}
+	return {"on": "hips", "at": Vector3(hip * 0.88, 0.012 * f.height, hip * 0.24), "fd": Vector3(-0.28, -1.0, -0.02), "pn": Vector3(-1, 0, -0.1), "pl": Vector3(0.85, -0.1, -1.0), "point": "wrist", "grip": "hold"}
 
 
 func _hip_hand() -> Dictionary:

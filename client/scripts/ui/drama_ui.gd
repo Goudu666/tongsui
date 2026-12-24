@@ -48,6 +48,8 @@ var _skip: Button
 var _hint: Label
 var _both := true      ## 屏幕上两个人。只有一个人的时候，信摆到空着的那一边，别盖住脸
 var _knock := 99.0     ## 敲过去多久了
+var _live := false     ## 真在台上演（ui/cine_ui.gd 接了镜头）；不然是两张人像
+var _after := -1.0     ## 话说完了，末一个镜头还留几秒；-1 没有
 var _beats: Array = []  ## 三下各在第几秒：定过暗号的，是两个人自己的节奏（duet/knock_ui.gd）
 
 
@@ -62,6 +64,8 @@ class Dark extends Control:
 
 	func _draw() -> void:
 		var k: float = host.shut()
+		if host._live:
+			return
 		draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, 0.78 * k))
 		# 底下再压深一层，字站得住
 		var top := size.y * 0.52
@@ -128,7 +132,12 @@ func play(id: String, which: String, lines: Array, roles: Array, then: Callable)
 		if id.begins_with(k):
 			pose = POSES[k][0 if which == "before" else 1]
 	var alone := which == "before" and ALONE.any(func(k): return id.begins_with(k))
-	_stand(pose, roles.size() > 1 and not alone)
+	_after = -1.0
+	_live = m.cinema.open(id, which, roles.size() > 1 and not alone)
+	if _live:
+		_both = false      # 信纸让到一边，别盖住镜头里那张脸
+	else:
+		_stand(pose, roles.size() > 1 and not alone)
 	_hush(true)
 	_next()
 	_hit.grab_focus.call_deferred()
@@ -166,6 +175,9 @@ func stop() -> void:
 		return
 	on = false
 	visible = false
+	_live = false
+	_after = -1.0
+	m.cinema.shut()
 	_back.visible = false
 	_then = Callable()
 	_lines = []
@@ -197,11 +209,16 @@ func finish() -> void:
 func tap() -> void:
 	if not on or _t < GUARD:
 		return
-	if _t < _need():
+	if _after >= 0.0:
+		finish()
+	elif _t < _need():
 		_t = _need()
 		queue_redraw()
 	elif _i + 1 >= _lines.size():
-		finish()
+		_after = m.cinema.tail() if _live else 0.0
+		_t = 0.0
+		if _after <= 0.0:
+			finish()
 	else:
 		_next()
 
@@ -217,8 +234,10 @@ func _next() -> void:
 		_strike()
 	elif line.has("v"):
 		m.juice.cue("page")
+	if _live:
+		m.cinema.line(_i, _lines.size(), line, _who(line, text))
 	m.modal_who.light(_who(line, text))
-	if part == "before" and _i == _lines.size() - 1:
+	if part == "before" and _i == _lines.size() - 1 and not _live:
 		for k in TURNS:
 			if event_id.begins_with(k):
 				m.modal_who.react(str(m.my_role), str(TURNS[k]))
@@ -266,11 +285,16 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_open += delta
+	if _after > 0.0:
+		_after -= delta
+		if _after <= 0.0:
+			finish()
+			return
 	_knock += delta
 	var sides := Kit.safe_sides(self)
 	_hint.size = Vector2(320, 40)
 	_hint.position = Vector2(size.x - sides.y - 48.0 - 320.0, size.y - BAR / 2.0 - 20.0)
-	_hint.modulate.a = 0.0 if _t < _need() else clampf((_t - _need()) * 2.0, 0.0, 1.0) * (0.75 + 0.25 * sin(_t * 3.0))
+	_hint.modulate.a = 0.0 if _t < _need() or _after >= 0.0 else clampf((_t - _need()) * 2.0, 0.0, 1.0) * (0.75 + 0.25 * sin(_t * 3.0))
 	_skip.size = Vector2(140, 72)
 	_skip.position = Vector2(size.x - sides.y - 28.0 - 140.0, (BAR - 72.0) / 2.0)
 	_skip.modulate.a = shut()
@@ -293,6 +317,8 @@ func _draw() -> void:
 	var bar := BAR * shut()
 	draw_rect(Rect2(0, 0, size.x, bar), P.INK)
 	draw_rect(Rect2(0, size.y - bar, size.x, bar), P.INK)
+	if _after >= 0.0:
+		return                 # 话说完了，光看
 	var line: Dictionary = _lines[_i]
 	var text := str(line.get("t", ""))
 	if not line.has("v"):
@@ -310,10 +336,10 @@ func _draw() -> void:
 ## 字底下那层影子，压在人像前头：衣裳是浅色的，白字也看得清
 func _draw_shade(bar: float) -> void:
 	var low := size.y - bar
-	var high := low - 250.0
-	var mid := low - 130.0
+	var high := low - (210.0 if _live else 250.0)
+	var mid := low - (70.0 if _live else 130.0)    # 真场景里人小，别把脚底下都埋了
 	var none := Color(P.INK, 0.0)
-	var deep := Color(P.INK, 0.8 * shut())
+	var deep := Color(P.INK, (0.55 if _live else 0.8) * shut())
 	draw_polygon(PackedVector2Array([Vector2(0, high), Vector2(size.x, high), Vector2(size.x, mid), Vector2(0, mid)]), PackedColorArray([none, none, deep, deep]))
 	draw_rect(Rect2(0, mid, size.x, low - mid), deep)
 
@@ -353,7 +379,7 @@ func _draw_paper(text: String, who: String, sign_as := "") -> void:
 	var step := FS_PEN * 1.62
 	var h := rows.size() * step + 150.0
 	var k := 1.0 - pow(1.0 - clampf(_t / 0.35, 0.0, 1.0), 3.0)
-	var mid := Vector2(size.x * (0.5 if _both else 0.66), (size.y - 40.0) / 2.0 + (1.0 - k) * 70.0)
+	var mid := Vector2(size.x * (0.5 if _both else (0.66 if m.cinema.free_side() > 0 else 0.34) if _live else 0.66), (size.y - 40.0) / 2.0 + (1.0 - k) * 70.0)
 	draw_set_transform(mid, deg_to_rad(-1.4 if who == "qing" else 1.2), Vector2.ONE)
 	var r := Rect2(-wide / 2.0, -h / 2.0, wide, h)
 	draw_rect(Rect2(r.position + Vector2(10, 14), r.size), Color(0, 0, 0, 0.35 * k))

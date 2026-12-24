@@ -1,4 +1,4 @@
-"""裤腿往裤脚收（锥形裤 tapered leg）：python3 tools/art/figures/taper.py 做好的_wear.glb 膝盖几成 裤脚几成 [...]
+"""裤腿往裤脚收（锥形裤 tapered leg）：python3 tools/art/figures/taper.py 做好的_wear.glb... 膝盖几成 裤脚几成 [后跟让几米]
 
 落布是照腿往外撑的，小腿肚多粗裤子就多粗，正面看是两根柱子。这里不重新落布，只把裤子那一件横着往腿的中线收：
 短裤、裙子不动。大腿根不动，膝盖收到 mid，裤脚收到 low；碰着鞋的地方停下，脚跟不会顶出来。dress.py 做新衣服的时候顺手就收（looks.py 的 taper）。
@@ -31,8 +31,24 @@ def leg_of(m):
     return (share[c] > .4) & (size[c] > 200), np.isin(slot, FEET)
 
 
-def taper(m, J, mid=.90, low=.78):
-    """m 是衣服的网格（v、t、col），J 是关节位置。返回收过的点。"""
+def patches(m, pants, low, top):
+    """缝在裤子上的补丁：不和裤子连着的小片，整片都在 low 和 top 之间（再低就是鞋带、鞋眼了）、都贴着裤子。返回这些点，和每个点跟着哪个裤子上的点走。"""
+    _, w = np.unique(np.round(m["v"] * 2e4).astype(np.int64), axis=0, return_inverse=True)
+    w = w.ravel()
+    t = w[m["t"]]
+    n = w.max() + 1
+    e = np.vstack([t[:, :2], t[:, 1:]])
+    c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False)[1][w]
+    far, near = cKDTree(m["v"][pants]).query(m["v"])
+    slot = np.floor(m["col"][:, 0] * 16).astype(int)
+    out = np.ones(c.max() + 1, bool)
+    out[c[pants | (far > .02) | (m["v"][:, 1] > top) | (m["v"][:, 1] < low) | np.isin(slot, FEET)]] = False
+    q = np.flatnonzero(out[c])
+    return q, np.flatnonzero(pants)[near[q]]
+
+
+def taper(m, J, mid=.90, low=.78, heel=.0):
+    """m 是衣服的网格（v、t、col），J 是关节位置。heel 是裤脚后头多让开鞋跟几米（弯着膝盖站，鞋跟会往裤脚里顶）。返回收过的点。"""
     v = m["v"].astype(float).copy()
     pants, feet = leg_of(m)
     if (pants & (np.abs(v[:, 0]) < .004) & (v[:, 1] < J["kn_l"][1] * .5 + J["th_l"][1] * .5)).any():
@@ -69,8 +85,11 @@ def taper(m, J, mid=.90, low=.78):
             tree = cKDTree(np.stack([np.sin(sa) * .05, np.cos(sa) * .05, s[:, 1]], 1))
             near = tree.query_ball_point(np.stack([np.sin(a) * .05, np.cos(a) * .05, y], 1), .012)
             need = np.array([sr[i].max() + .004 if len(i) else 0 for i in near])
-            want = np.minimum(np.maximum(want, need), np.maximum(r, want))
+            need += (need > 0) * heel * np.clip(-1.4 * np.cos(a), 0, 1)
+            want = np.minimum(np.maximum(want, need), np.maximum(r, want) + .008 + heel)  # 本来就透出鞋跟的，最多往外让八毫米
         v[q[:, None], [0, 2]] = ax + d * (want / np.maximum(r, 1e-6))[:, None]
+    q, at = patches(m, pants, J["kn_l"][1] * .4, J["th_l"][1] - .04)
+    v[q] += v[at] - m["v"][at]
     return v.astype(np.float32)
 
 
@@ -100,6 +119,22 @@ def repin(m, J, c, R, new):
     K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
     side = (x - x.mean(0) - np.outer(s, d)) @ (np.eye(3) + K + K @ K / (1 + d @ e)).T
     v[q] = (a + b) / 2 + side + np.outer(s * np.linalg.norm(b - a) / np.ptp(s), e)
+    return v.astype(np.float32)
+
+
+def hat(m, J, c, big):
+    """换了发型，头发从帽子里钻出来：帽子照头心 c 放大到 big 倍。整片都在头骨原点以上的那几片才算帽子。"""
+    v = m["v"].astype(float).copy()
+    _, w = np.unique(np.round(v * 2e4).astype(np.int64), axis=0, return_inverse=True)
+    w = w.ravel()
+    t = w[m["t"]]
+    n = w.max() + 1
+    e = np.vstack([t[:, :2], t[:, 1:]])
+    k = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False)[1][w]
+    low = np.full(k.max() + 1, 9.0)
+    np.minimum.at(low, k, v[:, 1])
+    q = low[k] > J["head"][1]
+    v[q] = c + (v[q] - c) * big
     return v.astype(np.float32)
 
 
@@ -143,7 +178,10 @@ if __name__ == "__main__":
         x = list(map(float, sys.argv[3:7]))
         for f in sys.argv[7:]:
             patch(f, repin, np.array(x[:3]), x[3], STICK[sys.argv[2]])
+    elif sys.argv[1] == "--hat":                            # taper.py --hat 几倍 头心x 头心y 头心z 文件...（头心同上）
+        for f in sys.argv[6:]:
+            patch(f, hat, np.array(list(map(float, sys.argv[3:6]))), float(sys.argv[2]))
     else:
-        *files, mid, low = sys.argv[1:]
+        files = [x for x in sys.argv[1:] if x.endswith(".glb")]
         for f in files:
-            patch(f, taper, float(mid), float(low))
+            patch(f, taper, *map(float, sys.argv[1 + len(files):]))

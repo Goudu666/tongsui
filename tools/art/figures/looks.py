@@ -281,6 +281,6 @@ LOOKS = {
 # 长裤往裤脚收（膝盖几成、裤脚几成，见 taper.py）。青年两人的裤子自己卷了边、开了阔腿，少年小满的裤脚有松紧，不收；裙子、短裤会自己跳过
 for _n, _l in LOOKS.items():
     if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old"):
-        _l["taper"] = (.87, .74)
+        _l["taper"] = (.87, .74, .012) if _n.startswith("qing_old_rich") else (.87, .74)  # 他弯着膝盖站，皮鞋跟会从裤脚里透出来
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

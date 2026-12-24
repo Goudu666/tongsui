@@ -200,7 +200,11 @@ func home() -> String:
 
 ## 这会儿怎么站着：心里难受的时候换一副站相，过去了再换回来
 func base() -> String:
-	return "@glum" if glum else ("@stand_" + stand if stand != "" else home())
+	if glum:
+		return "@glum"
+	if _calm:
+		return "@still" if _girl() else home()
+	return "@stand_" + stand if stand != "" else home()
 
 
 func key(name: String) -> Dictionary:
@@ -258,6 +262,12 @@ func _glum() -> Dictionary:
 		"face": {"smile": -0.40, "smirk": 0.0, "ache": 0.6, "brow_up": 0.4, "blink": 0.14}, "look": Vector2(0.05, -0.55)})
 
 
+## 静静站着（送别、一个人的早上）：不叉腰、不歪胯，一只手搭着另一条胳膊。平时那副俏皮的站相，这时候看着像不当回事
+func _still() -> Dictionary:
+	return _of({"hips": Vector3(0.0, 0.03, -0.03), "spine": Vector3(0.0, 0.0, 0.025), "chest": Vector3(0.04, -0.04, 0.02), "head": Vector3(0.02, -0.04, 0.03), "x": -0.006,
+		"arm_l": _hang(Vector3(0.0, 0.10, 0.07), Vector3(-0.14, 0, 0)), "arm_r": a.show._to_arm()})
+
+
 func _on_glum(change: Dictionary) -> Dictionary:
 	return a._from("@glum", change)
 
@@ -307,9 +317,12 @@ func _up_arm() -> Dictionary:
 	return _arm("head", Vector3(0.10, y, -0.05), Vector3(-0.70, 0.70, 0.0), Vector3(0.0, 1.0, 0.1), Vector3(1.0, 0.1, 0.25), "palm", "flat")
 
 
+## 起头：手从兜里出来，攥着松拳头提到肩膀两边，肘往外张着，脖子一缩。
+## 走两边不走身前：从身前举上去，手指头先悬在肚子前头，再整个从脸上划过去
 func _reach_in() -> Dictionary:
-	var h := _arm("chest", Vector3(0.02, 0.02, 0.20), Vector3(-0.85, 0.45, 0.1), Vector3(0.1, 0.2, -1.0), Vector3(1.0, -0.5, 0.0), "palm", "drape")
-	return _of({"drop": 0.03, "spine": Vector3(0.08, 0, 0), "chest": Vector3(0.14, 0, 0), "head": Vector3(0.08, -0.06, 0), "arm_l": h, "arm_r": h.duplicate(), "face": {"smile": 0.1, "blink": 0.5}, "look": Vector2(0, -0.2)})
+	var h := _arm("chest", Vector3(f._spec.hip_half * 1.55, float(f._spec.torso) * 0.52, 0.045 * f.height), Vector3(-0.25, 1.0, 0.15), Vector3(-0.35, 0.0, -1.0), Vector3(1.0, -0.75, -0.25), "wrist", "fist")
+	return _of({"drop": 0.03, "spine": Vector3(0.08, 0, 0), "chest": Vector3(0.10, 0, 0), "head": Vector3(0.08, -0.06, 0), "cl_l": Vector3(0, 0, 0.14), "cl_r": Vector3(0, 0, 0.14), "arm_l": h, "arm_r": h.duplicate(),
+		"face": {"smile": 0.1, "blink": 0.5}, "look": Vector2(0, -0.2)})
 
 
 func _reach() -> Dictionary:

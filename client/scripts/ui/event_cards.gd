@@ -70,7 +70,7 @@ func on_event_started(data: Dictionary) -> void:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
 	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
-	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")):
+	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")) or m.keeps.busy():
 		m._held_event = data
 		return
 	# 家里的车把两个人接过来的（server/src/treat.ts）：车先到，再摆卡
@@ -470,6 +470,7 @@ func open_pair(outcome: Variant, knew: Variant = null, pose := "idle", small := 
 	if Cutin.ok():
 		m._open_modal(REVEAL_W)
 		m._stand([[m.my_role, pose], [m._other(), pose]])
+		m.snaps.pair()
 		if small > 0.0:
 			box.add_child(Resonance.new(outcome, knew, small))
 	else:

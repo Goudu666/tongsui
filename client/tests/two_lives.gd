@@ -47,6 +47,7 @@ var _resumed := false
 var _still := false
 var _done := false
 var _knock_at := 0.0
+var _keep_at := 0.0
 var _duo_at := 0.0
 var _tap_at := 0.0
 var _taps := 0
@@ -224,6 +225,8 @@ func _where_am_i(btns: Array) -> String:
 		return "after"
 	if m.knocks.busy():
 		return "knock"
+	if m.keeps.busy():
+		return "keep"
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
@@ -305,6 +308,8 @@ func _process(delta: float) -> void:
 		_do_tandem()
 	if m.knocks.busy() and not _busy_fault:
 		_do_knock()
+	if m.keeps.page != null and not _busy_fault:
+		_do_keep()
 	if m.sealed.mode != "" and not _busy_fault:
 		_do_sealed()
 	if m.duo.is_open() and not _busy_fault:
@@ -344,6 +349,8 @@ func _process(delta: float) -> void:
 		return
 	if m.drama.on:  # 重场戏：一句一句点过去
 		m.drama.tap()
+		return
+	if m.keeps.busy():
 		return
 	if m.screen.visible:
 		_do_page(btns)
@@ -415,6 +422,12 @@ func _do_page(btns: Array) -> void:
 			for b in btns:
 				if _face(b) == "往下看":
 					_once("down", func(): _press(b))
+		"keeps":
+			if m.keeps.wall != null and is_instance_valid(m.keeps.wall) and m.keeps.wall.done():
+				_shot("keeps_all")
+				for b in btns:
+					if _face(b) == "往下看":
+						_once("keeps", func(): _press(b))
 		"ending":
 			if not _again:
 				_finish(true, "走到结局，%s" % str(m.life.get("ending", {}).get("title", "")) if m.life.get("ending") is Dictionary else "走到结局")
@@ -528,6 +541,22 @@ func _do_knock() -> void:
 		if _now() - _knock_at > (0.28 if m.knocks._mine.size() == 1 else 0.6):
 			_knock_at = _now()
 			m.knocks._strike()
+
+
+## 一章过完，各留一天：看一会儿，随手挑一张；知道是不是同一天了就收
+func _do_keep() -> void:
+	var p = m.keeps.page
+	if p.picked == null:
+		if _keep_at == 0.0:
+			_keep_at = _now()
+			_shot("keep_%d" % p.ch)
+		elif _now() - _keep_at > think + 1.6:
+			_keep_at = 0.0
+			p._choose(p.prints[rng.randi_range(0, p.prints.size() - 1)])
+			p._keep()
+	elif p.said() and p.same != null:
+		_say("keep", {"ch": p.ch, "same": p.same})
+		p._done()
 
 
 ## 双人戏：点掉开场那张纸，轮到画就画两笔，轮到猜就挨个猜（真的走台子上的手指头）

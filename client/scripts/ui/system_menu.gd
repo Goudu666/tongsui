@@ -22,6 +22,7 @@ const AlbumPage := preload("res://scripts/ui/album_page.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 
+const Director := preload("res://scripts/world3d/director3d.gd")
 const SongBook := preload("res://scripts/ui/song_book.gd")
 
 const LAYER := 8                 ## 界面（1）、开局纸条（4）、搭伴小游戏（5）上面，转场（50）下面
@@ -261,7 +262,8 @@ func _process(_delta: float) -> void:
 		close_studio()
 	# 定暗号、最后一回（duet/knock_ui.gd）整屏都是那一件事，也让开
 	var knocks: Variant = main.get("knocks")
-	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed())
+	var keeps: Variant = main.get("keeps")  # 章末挑相片（duet/keep_ui.gd）也是
+	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy()
 	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
 			and not (main.get("sealed") != null and main.sealed.mode != "")
 	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
@@ -512,7 +514,19 @@ func _build() -> void:
 	var vnote := "每处地方都是实时 3D；手机吃力会自动降画质"
 	if Stage3D.mode == "auto" and Stage3D.auto_off:
 		vnote = "这台设备跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
-	Kit.label(_body, vnote, P.FS_CAPTION, P.INK_MID)
+	var nrow := HBoxContainer.new()
+	nrow.add_theme_constant_override("separation", P.SP_S)
+	_body.add_child(nrow)
+	var note := Kit.label(nrow, vnote, P.FS_CAPTION, P.INK_MID)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# 要紧的时候切几个镜头（world3d/director3d.gd）：看着晕的人能关掉
+	if Stage3D.mode != "off":
+		var film := _quiet(nrow, "关电影镜头" if Director.enabled() else "开电影镜头", func() -> void:
+			Director.choose(not Director.enabled())
+			_build())
+		film.size_flags_horizontal = Control.SIZE_SHRINK_END
+		film.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	if mode == "online" or mode == "solo":
 		# 不另起「这一世」小标题：两个按钮自己说得清，省下的高度让底下「回大厅 / 退出」那行露出来

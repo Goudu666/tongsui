@@ -722,7 +722,9 @@ func _arrange(content: Dictionary) -> void:
 		if int(left.get(ch, 2)) > 0:
 			left[ch] = int(left.get(ch, 2)) - 1
 			shots.append({"ch": ch, "turn": int(own[i].get("turn", 0)), "worth": 100, "label": own[i].get("label", ""), "snap": own[i]})
-	shots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.worth) > int(b.worth))
+	# 自己留下的那天（duet/keep_ui.gd）最先贴
+	var worth := func(p: Dictionary) -> int: return int(p.worth) + (1000 if not p.has("snap") and DayAlbum.held.get(int(p.turn), false) else 0)
+	shots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return worth.call(a) > worth.call(b))
 	for i in chapters.size():
 		var from := x_of(float(_turn_of_age(int(_list(chapters[i].get("ages"))[0]), int(model.last))))
 		var to := x_of(float(_turn_of_age(int(_list(chapters[i + 1].get("ages"))[0]), int(model.last)))) if i < chapters.size() - 1 else x_of(float(model.last) + 1.0)

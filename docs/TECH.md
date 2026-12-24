@@ -87,6 +87,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
+| `skim.ts` | 剪接：小时候没有要紧事的日子剪着过，今天剪不剪。怎么剪在 `room.ts` 的 `roomSkims` / `roomSkip` | [FOCUS.md](FOCUS.md) 第 7 节 |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |

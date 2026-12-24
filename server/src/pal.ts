@@ -1031,12 +1031,12 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   }
   if (!pal.plan) pal.plan = palDecide(pal, s, c);
   var plan = pal.plan;
-  if (plan.why === "wait") { pal.plan = null; pal.wait = Math.round(TICK); return out; } // 等对门先动（palFocus）
+  if (plan.why === "wait") { pal.plan = null; pal.wait = Math.round(pal.ask && pal.ask.left > 0 ? tickRate : TICK); return out; } // 等对门先动、等你答「过去吗」（palFocus）：等你答的那几秒不快进
   if (plan.find) {
     // 约你：同一层上先走到你跟前再开口；不在一层、你走开了追不上，就隔着说（牌子上看得见）
     var ya = w.actors[you];
     var near = palRules(c).invite.near;
-    plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * tickRate) : plan.findLeft) - 1;
+    plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * TICK) : plan.findLeft) - 1;
     if (ya && ya.y === a.y && Math.abs(ya.x - a.x) > near && plan.findLeft > 0 && !youReady) {
       var gx = ya.x + (a.x > ya.x ? near - 20 : 20 - near);
       var st0 = palPace(gx - a.x) / tickRate;

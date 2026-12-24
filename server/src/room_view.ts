@@ -309,6 +309,8 @@ function worldView(s: LifelineMatch) {
     habits: { qing: habitView(life, CONTENT, "qing"), mei: habitView(life, CONTENT, "mei") },
     // 心思（focus.ts）：各自定的是哪样、这会儿日子是不是自己在过、该不该重新定。只加了可选字段，PROTOCOL_VERSION 不动
     focus: { qing: focusView(life, CONTENT, "qing", roomAutoOn(s, "qing"), roomAsk(s, "qing")), mei: focusView(life, CONTENT, "mei", roomAutoOn(s, "mei"), roomAsk(s, "mei")) },
+    // 剪接（skim.ts）：这会儿是不是剪着过。只加了可选字段，PROTOCOL_VERSION 不动
+    skim: roomSkims(s, life),
     // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
     lift: liftView(life, CONTENT),
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null

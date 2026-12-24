@@ -81,6 +81,8 @@ var led := false:
 		_correction = Vector2.ZERO
 		_corrected_upto = net.last_move_seq() if net != null else 0
 		_last_sent = Vector2.INF
+## 画面比平常再晚几秒（剪接的日子，ui/skim_ui.gd）：换场的色版盖满了，人再换地方；地上的点位牌子这时候也不画
+var lag := 0.0
 var camera: Camera2D
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
@@ -531,7 +533,7 @@ func _process(delta: float) -> void:
 		_correction -= step
 	# 对方：落后服务器 DELAY 秒，从插值缓冲里取位置
 	if net != null and net.clock.is_ready():
-		var render_t: float = net.clock.server_now() - SnapshotBuffer.DELAY
+		var render_t: float = net.clock.server_now() - SnapshotBuffer.DELAY - lag
 		for r in actors:
 			var other: Actor = actors[r]
 			var buf = buffers[r]
@@ -548,6 +550,7 @@ func _process(delta: float) -> void:
 	_marks_t += delta
 	if _marks_t >= MARKS_EVERY:
 		_marks_t = 0.0
+		_marks.visible = lag <= 0.0
 		_marks.queue_redraw()
 	if watching != "":
 		seen.visible = true

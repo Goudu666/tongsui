@@ -1893,7 +1893,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif echo:
 			duet.show_echo(e)
 		elif kind == "day":
-			_show_day(e)
+			if not focus.skim.take_day(e):  # 剪着过的那天不弹收工页，相片落在旁边（ui/skim_ui.gd）
+				_show_day(e)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:

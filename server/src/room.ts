@@ -341,20 +341,41 @@ var AUTO_ENTER = 1000;
  * 省略（电影里的剪接）：照着过的人出了门，中间路过的几张图不一张一张走给人看，直接到要去的那一张。
  * 规矩一条不省：每个出口照样过 worldExit（锁着的过不去、坐车过桥照样花这一段的时间）。想看路上的，自己走
  */
-function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
-  var life = state.record.life!, a = life.world!.actors[role], plan = pal.plan;
+function roomCut(state: LifelineMatch, role: Role, pal: PalState, enter?: number): void {
+  var life = state.record.life!, a = life.world!.actors[role], plan = pal.plan, near = enter || AUTO_ENTER;
   var to = plan && (plan.spot ? plan.spot.at : plan.walkTo);
   if (!a || !to) return;
   for (var n = 0; n < 16; n++) {
     var rt = palRoute(life, CONTENT, role, a.x, a.y, to[0], to[1]);
     if (!rt) return;
     if (!rt.exit) {
-      if (Math.abs(a.x - rt.x) > AUTO_ENTER) a.x = rt.x + (a.x > rt.x ? AUTO_ENTER : -AUTO_ENTER);
+      if (Math.abs(a.x - rt.x) > near) a.x = rt.x + (a.x > rt.x ? near : -near);
       return;
     }
     a.x = rt.x;
     if (worldExit(life, CONTENT, role, rt.exit.id)) return;
   }
+}
+
+/** 今天剪着过（skim.ts）：日子得是两边都在自己过。有一个人想自己走，就照常的快慢 */
+function roomSkims(state: LifelineMatch, life: LifeState): boolean {
+  if (!skimDay(life, CONTENT)) return false;
+  for (var i = 0; i < ROLES.length; i++) if (state.record.solo !== ROLES[i] && !roomAutoOn(state, ROLES[i])) return false;
+  return true;
+}
+
+/** 替座位想事的那一份快慢：剪着过的日子掂量得快，眼前摆着事的时候照常 */
+function roomPalSpeed(state: LifelineMatch, life: LifeState): number {
+  var base = roomSpeed(state, life);
+  return !life.world!.event && roomSkims(state, life) ? Math.max(base, SKIM_SPEED) : base;
+}
+
+/** 剪着过的日子，要动身就直接切到跟前。锁着过不去、去找人说话的，照常走。剪掉了返回 true */
+function roomSkip(state: LifelineMatch, life: LifeState, role: Role, pal: PalState, op: number): boolean {
+  if ((op !== OP.MOVE && op !== OP.EXIT) || !pal.plan || pal.plan.find || !roomSkims(state, life)) return false;
+  var a = life.world!.actors[role]!, x = a.x, y = a.y;
+  roomCut(state, role, pal, SKIM_ENTER);
+  return a.x !== x || a.y !== y;
 }
 
 /** 照着过的座位这一跳走一步。走的是和真人一样的规矩；走路不经过 MOVE 的序号（那是客户端自己的账） */
@@ -367,13 +388,14 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
   var ops: PalOp[] = [];
   try {
-    ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
+    ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomPalSpeed(state, life));
   } catch (e) {
     logger.warn("lifeline %s: auto %s: %s", state.lifelineId, role, String(e));
     a.pal.plan = null;
   }
   for (var i = 0; i < ops.length; i++) {
-    if (ops[i].op === OP.EXIT) {
+    if (roomSkip(state, life, role, a.pal, ops[i].op)) a.legs = 0;
+    else if (ops[i].op === OP.EXIT) {
       if (!worldExit(life, CONTENT, role, ops[i].body.exit)) roomCut(state, role, a.pal);
       a.legs = 0;
     } else if (ops[i].op === OP.MOVE) {
@@ -665,12 +687,12 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       }
       var ops: PalOp[] = [];
       try {
-        ops = palThink(pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
+        ops = palThink(pal, life, CONTENT, TICK_RATE, life.world ? roomPalSpeed(state, life) : roomSpeed(state, life));
       } catch (e) {
         logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));
         pal.plan = null;
       }
-      for (var oi = 0; oi < ops.length; oi++) roomHandle(nk, logger, dispatcher, state, palRole, ops[oi].op, ops[oi].body, null);
+      for (var oi = 0; oi < ops.length; oi++) if (!roomSkip(state, life, palRole, pal, ops[oi].op)) roomHandle(nk, logger, dispatcher, state, palRole, ops[oi].op, ops[oi].body, null);
       life = state.record.life!;
     }
   }

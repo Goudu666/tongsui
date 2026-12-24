@@ -9,6 +9,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Card := preload("res://scripts/ui/focus_card.gd")
 const Sheet := preload("res://scripts/ui/focus_sheet.gd")
+const Skim := preload("res://scripts/ui/skim_ui.gd")
 const Seals := preload("res://scripts/ui/habit_sheet.gd")
 const TAG_GAP := 12.0
 const LEAD := 1.6      ## 一天开头等这么久再递卡（先看清醒在哪儿）
@@ -17,6 +18,7 @@ const BOX := "FocusPick"
 var m: Node
 var tag: BaseButton
 var ask_btn: Button   ## 岔口：「TA 在踢球，过去吗」
+var skim: Skim         ## 剪接的日子：换场、地点牌、相片摞（铺在 HUD 底下）
 var _view: Dictionary = {}
 var _wait := -1.0
 var _due := false
@@ -46,9 +48,16 @@ func _init(main: Node) -> void:
 	Kit.make_primary(ask_btn)
 	ask_btn.autowrap_mode = TextServer.AUTOWRAP_OFF  # 一行写完，宽窄跟着字走
 	ask_btn.visible = false
+	skim = Skim.new(m)
+
+
+func _ready() -> void:
+	m.ui.add_child(skim)
+	m.ui.move_child(skim, m.hud.get_index())
 
 
 func reset() -> void:
+	skim.reset()
 	_view = {}
 	_wait = -1.0
 	_due = false
@@ -94,6 +103,7 @@ func lent() -> bool:
 
 ## 服务器发来新的 WORLD
 func on_world(data: Dictionary) -> void:
+	skim.on_world(data)
 	_view = Card.view_of(data, str(m.my_role))
 	var due := bool(_view.get("due", false)) and not Card._list(_view.get("can")).is_empty()
 	if due and not _due:

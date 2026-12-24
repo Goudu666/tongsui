@@ -1845,8 +1845,8 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
 const focusRaw = load("focus.yaml") ?? {};
-checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "list"]);
-const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, list: [] };
+checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "skim", "list"]);
+const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, skim: focusRaw.skim, list: [] };
 {
   const text = (at, v, max) => {
     if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
@@ -1858,6 +1858,7 @@ const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.ma
   if (!(Number.isInteger(focus.pact) && focus.pact >= 1 && focus.pact <= 3)) errors.push("focus.yaml.pact: 1 ~ 3 的整数");
   if (!(isNum(focus.night) && focus.night >= 15 && focus.night <= 90)) errors.push("focus.yaml.night: 15 ~ 90");
   if (!(Number.isInteger(focus.keep) && focus.keep > 0)) errors.push("focus.yaml.keep: 正整数");
+  if (!(Number.isInteger(focus.skim) && focus.skim >= 0 && focus.skim <= 18)) errors.push("focus.yaml.skim: 0 ~ 18 的整数（再大，大半辈子都剪掉了）");
   for (const [i, f] of (focusRaw.list ?? []).entries()) {
     const at = `focus#${f.id ?? i}`;
     checkKeys(at, f, ["id", "kind", "stat", "name", "do", "cost", "up", "down", "low", "way", "age", "flags", "on"]);

@@ -9,6 +9,7 @@ extends Node
 const Overlay := preload("res://scripts/ui/overlay.gd")
 const Soft := preload("res://shaders/photo_soft.gdshader")
 const DayAlbum := preload("res://scripts/ui/day_album.gd")
+const LifeTime := preload("res://scripts/ui/life_time.gd")
 
 const SIZE := Vector2i(800, 450)
 const SETTLE := 0.7       ## 动作摆开了再按
@@ -71,6 +72,18 @@ func photo() -> Texture2D:
 
 func _paper() -> SubViewport:
 	return _flat if _on_flat else _vp
+
+
+## 剪着过的那天（skim_ui.gd）不弹收工的卡：相片揭下来给它，照样存进相册，接着攒下一天的。没拍着就是 null
+func lift(e: Dictionary) -> Texture2D:
+	if score <= 0 or DisplayServer.get_name() == "headless":
+		_next_day()
+		return null
+	var img := _paper().get_texture().get_image()
+	var turn := int(e.get("turn", 0))
+	DayAlbum.keep(main.life, img, main.guide.chapter_at(int(e.get("age", LifeTime.at(turn).age))), turn, score, str(e.get("label", "")))
+	_next_day()
+	return ImageTexture.create_from_image(img)
 
 
 ## 收工的卡上贴着的这张存进相册。e 是那天的日结条目，ch 是第几章

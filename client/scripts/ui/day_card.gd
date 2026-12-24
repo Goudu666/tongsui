@@ -44,6 +44,10 @@ static func build(parent: Container, e: Dictionary, me: String, other: String, n
 		if tg > 0.0:
 			line += "，和 TA 一起 %s" % _hours(tg)
 		Kit.label(parent, line + "。", P.FS_LABEL, P.INK_MID)
+	var miss := _d(_d(e.get("missed")).get(me))
+	if not miss.is_empty():
+		Kit.label(parent, str(miss.get("t", "")), P.FS_BODY - 2, P.INK)
+		Kit.label(parent, missed_text(float(miss.get("v", 0.0))), P.FS_CAPTION, P.INK_MID)
 	var grew := gains_text(_d(_d(e.get("gains")).get(me)))
 	var g: Dictionary = _d(_d(e.get("goal")).get(me))
 	# 兜里净多了多少（服务器的 money）。下一道关正好是攒钱、今天又往上挪了，那条线上已经写着「今天 +7200 块」，这里不说第二遍
@@ -70,6 +74,11 @@ static func build(parent: Container, e: Dictionary, me: String, other: String, n
 	var tg2: Dictionary = _d(_d(e.get("goal")).get(other))
 	if not tg2.is_empty():
 		Kit.label(gp, "%s：%s" % [str(names.get(other, "TA")), goal_line(tg2)], P.FS_CAPTION, P.INK_MID)
+
+
+## 今天没碰上：亲近淡了多少（服务器的 missed，server/src/missed.ts）。不到一整点的按一点说
+static func missed_text(v: float) -> String:
+	return "没走动，亲近淡了 %d。" % maxi(1, roundi(v))
 
 
 ## 下一道关：哪条线、今天从几分挪到几分、还差几分、照这样还要几个日子

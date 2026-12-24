@@ -28,8 +28,9 @@ const PLAYS := {
 	"s1_door": {"set": {"scene": HOME, "minute": 560.0}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "kid_room", "me"], ["#1", ""], ["#2", "kid_far", "me", {}, {"me": "worry"}]],
 		"after": [["me", "face", "me", {}, {"me": "hear"}], ["ta", "close", "me", {}, {"me": "hear"}], ["*", "kid_room", "me", {}, {"me": "good"}]]},
-	"s1_meet": {"set": {"scene": "street", "x": 5.4, "minute": 470.0, "gap": 0.8}, "folks": true, "stand": {"me": "", "ta": ""},
-		"before": [["#0", "wide", "", {"head": 56, "put": [-0.10, -0.30]}], ["#1", "two"], ["#2", "face", "me", {}, {"me": "bad", "ta": "bad"}]],
+	# 三岁，排队买早点。先看一个攥着衣角缩着的；「攥错人了」那一句，头一回两个人都在画面里
+	"s1_meet": {"set": {"scene": "street", "x": 5.4, "minute": 530.0, "gap": 0.62}, "folks": true, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "wide", "", {"head": 56, "put": [-0.10, -0.30]}], ["#1", "close", "me", {}, {"me": "worry"}], ["#2", "tight", "", {}, {"me": "bad", "ta": "bad"}]],
 		"after": [["me", "close", "me"], ["ta", "close", "ta", {}, {"me": "glad", "ta": "glad"}], ["老板娘", "low", "", {}, {"me": "good", "ta": "good"}], ["*", "tight"]]},
 	"s2_capsule": {"set": WILLOW, "stand": {},
 		"before": [["#0", "willow"], ["*", ""]],

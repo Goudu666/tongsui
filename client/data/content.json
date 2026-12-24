@@ -1,5 +1,5 @@
 {
- "version": "5251622f569a",
+ "version": "ba9cc360865c",
  "drama": {
   "recall": {
    "letter": {
@@ -87344,7 +87344,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 2,
+   "weight": 4,
    "where": "river",
    "when": [
     420,
@@ -99437,7 +99437,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 5,
+   "weight": 3,
    "where": "alley",
    "when": null,
    "hint": "楼门口摆着盆花。",
@@ -100284,7 +100284,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 5,
+   "weight": 2,
    "where": "river",
    "when": null,
    "hint": "河边有两个矮石墩。",

@@ -171,7 +171,7 @@
   stage: old
   where: alley
   hint: 楼门口摆着盆花。
-  weight: 5
+  weight: 3
   requires: { minAge: 62 }
   title: 一盆君子兰
   text: 楼门口那盆君子兰该搬进屋了。年轻时一只手的事，如今得两个人。
@@ -459,7 +459,7 @@
   stage: old
   where: river
   hint: 河边有两个矮石墩。
-  weight: 5
+  weight: 2
   requires: { minAge: 63 }
   title: 坐矮了
   text: 河边的石墩子太矮，坐下去容易，起来难。天凉了，该回了。

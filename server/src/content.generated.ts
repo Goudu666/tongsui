@@ -79509,7 +79509,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 4,
   "where": "river",
   "when": [
    420,
@@ -91604,7 +91604,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 5,
+  "weight": 3,
   "where": "alley",
   "when": null,
   "hint": "楼门口摆着盆花。",
@@ -92451,7 +92451,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 5,
+  "weight": 2,
   "where": "river",
   "when": null,
   "hint": "河边有两个矮石墩。",
@@ -125783,7 +125783,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5251622f569a",
+ "version": "ba9cc360865c",
  "drama": {
   "recall": {
    "letter": {

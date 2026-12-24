@@ -82,7 +82,7 @@
   where: river
   when: [420, 720]
   hint: 河面上冒着白气。
-  weight: 2
+  weight: 4
   title: 冬泳的人
   text: 河面冒着白气，一拨老爷子光着膀子往水里跳。你俩站在栏杆边。
   options:

@@ -8095,6 +8095,16 @@ events:
           self:
             hunger: 15
             mood: 2
+      - id: ahead
+        text: 自己先走，到门口等
+        tags:
+          - competitive
+        effects:
+          self:
+            body: 1
+            mood: 2
+          bond:
+            close: -3
     resonance:
       together:
         text: 这回等上来了，没再往前赶。后半圈，一回也没站住。
@@ -8120,6 +8130,12 @@ events:
         bond:
           sync: 3
           close: 2
+      ahead:
+        text: 都说自己先走，一个往左，一个往右。绕到湖那头，又碰上了。
+        memory: 湖那头碰上
+        bond:
+          sync: 3
+          close: 8
     dissonance:
       text: 前头的站住回头等，后头的蹲下系鞋带。鞋带系好，一抬头，人已经走回来了。
       bond:

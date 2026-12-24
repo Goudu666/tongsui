@@ -60,10 +60,12 @@
     - { id: ride, text: 说「一块儿走」, tags: [ gentle ], effects: { self: { mood: 4 } } }
     - { id: walk, text: 说「我想走走」, tags: [ adventure ], effects: { self: { body: 0.5, mood: 4, energy: -6 } } }
     - { id: wait, text: 再等一会儿，不上车, tags: [ patient ], effects: { self: { mood: 3 } } }
+    - { id: split, text: 说「那就各回各的」, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     ride: { text: 车里没人说话。到了胡同口，车进不去，都下来了，一块儿跑了最后那一截。, memory: 最后那一截, bond: { sync: 3, close: 4 } }
     walk: { text: 四站地，走了一个钟头。车在后头跟着，灯照着两条影子，一会儿长，一会儿短。, memory: 车灯里的影子, bond: { sync: 4, close: 5 } }
     wait: { text: 车灯灭了，司机也不催。雨停的时候，谁也没先站起来。, memory: 灭了的车灯, bond: { sync: 4, close: 4 } }
+    split: { text: 一个上了车，一个进了雨里。车开过去，溅起来一片水，两边都看见了。, memory: 各回各的, bond: { sync: 1, close: 5 } }
   dissonance: { text: 一个拉开了车门，一个已经跑进雨里了。车从旁边过去，慢了一下，没停。, bond: { close: -1 } }
 
 - id: pl_lb_old

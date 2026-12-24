@@ -249,7 +249,7 @@
   where: ward_hall
   when: [540, 900]
   hint: 走廊里有人在叠一张单子。
-  weight: 3
+  weight: 8
   title: 两张化验单
   text: 走廊的塑料椅上，你们各攥着一张化验单，都没先开口问。
   options:
@@ -260,11 +260,11 @@
     - id: brag
       text: 说比去年强
       tags: [competitive]
-      effects: { self: { charm: 1 } }
+      effects: { self: { charm: 1 }, bond: { close: -3 } }
     - id: fold
       text: 叠起来揣进兜里
       tags: [solitude]
-      effects: { self: { mood: 1, energy: 2 } }
+      effects: { self: { mood: 1, energy: 2 }, bond: { close: -2 } }
   resonance:
     show:
       text: 两张单子换过来看，都没看懂。护士路过扫了一下，说两张都没事。
@@ -273,11 +273,11 @@
     brag:
       text: 都说自己比去年强。说完一块儿下楼吃了碗馄饨，都多搁了醋。
       memory: 多搁了醋
-      bond: { sync: 2, close: 2 }
+      bond: { sync: 2, close: 8 }
     fold:
       text: 两张单子都揣起来了。你们说起楼下那棵树，今年开没开花。
       memory: 楼下那棵树
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 5 }
   dissonance:
     text: 一张单子摊着，一张叠着。叫到号了，两个人起身都慢了半拍。
     bond: { close: 0 }

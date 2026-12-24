@@ -1,5 +1,5 @@
 {
- "version": "fcfb8627f90b",
+ "version": "9fd84eb0f6e7",
  "drama": {
   "recall": {
    "letter": {
@@ -272,6 +272,15 @@
     ],
     "as": {
      "line": "有"
+    }
+   },
+   "slip": {
+    "from": [
+     "pl_hp_slips"
+    ],
+    "as": {
+     "brag": "再底下是一张化验单。走廊里那回，说「比去年强」的那张。",
+     "fold": "再底下是一张化验单，叠得很小。走廊里那回，揣起来的那张。"
     }
    },
    "unsent": {
@@ -2164,6 +2173,277 @@
      }
     ]
    },
+   "pl_hp_slips": {
+    "before": [
+     {
+      "say": "你这张，倒数第三行后头有个箭头，朝上。"
+     },
+     {
+      "say": "{ta}那张背面朝外，看不见字。"
+     }
+    ],
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "show": "你把单子递过去。{ta}看得很慢，看到倒数第三行。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "show": "{ta}把单子递过来。倒数第三行后头，也有个箭头。"
+      }
+     },
+     {
+      "same": false,
+      "me": {
+       "brag": "「比去年强。」你说。{ta}往你手里看了一眼。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "brag": "「比去年强。」{ta}说。单子背面朝外，没翻过来。"
+      }
+     },
+     {
+      "same": false,
+      "me": {
+       "fold": "你把单子叠起来，揣进里头那个兜，扣上了扣子。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "fold": "{ta}把单子叠起来，揣进里头那个兜，扣上了扣子。"
+      }
+     },
+     {
+      "same": true,
+      "mine": [
+       "brag",
+       "fold"
+      ],
+      "say": "两张单子上，都有个箭头。谁也没提。"
+     }
+    ]
+   },
+   "o_promise": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "「听家里的吧。」你说。{ta}去看对面那扇门。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "「听家里的吧。」{ta}说。小拇指勾过的那件事，没提。"
+      }
+     }
+    ]
+   },
+   "s7_park_pair": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "ahead": "你先到了门口。等了一顿饭的工夫，才看见{ta}。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "ahead": "前头那个这回没站住。你扶着树，歇了两回。"
+      }
+     }
+    ]
+   },
+   "pl_lb_umbrella": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "split": "「那就各回各的。」你先迈下了台阶。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "split": "「那就各回各的。」{ta}先迈下了台阶。"
+      }
+     }
+    ]
+   },
+   "pl_ff_fence": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "turn": "你转过身，数到十才回头。栏杆那儿没人了。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "turn": "{ta}看见你了。{ta}转过身去了。"
+      }
+     }
+    ]
+   },
+   "pl_sr_coat": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "stranger": "「你们认识？」组长问。「不认识。」你说。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "stranger": "「你们认识？」组长问。「不认识。」{ta}说。"
+      }
+     }
+    ]
+   },
+   "pl_sn_pickup": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "down": "你低头跟着人流走。{ta}的手举到一半。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "down": "你的手举到一半。{ta}低着头，跟人流走过去了。"
+      }
+     }
+    ]
+   },
+   "pl_ht_door": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "shut": "你带上了门。小窗里，{ta}还站在那儿。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "shut": "门从那头带上了。小窗里，{ta}的后背走远了。"
+      }
+     }
+    ]
+   },
+   "pl_ht_fish": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "eyes": "「人家都看着呢。」你说。饭盒的盖子停在半空。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "eyes": "「人家都看着呢。」{ta}说。饭盒的盖子停在半空。"
+      }
+     }
+    ]
+   },
+   "pl_ac_reunion": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "tell": "你讲了{ta}二年级尿裤子那回。{ta}也跟着笑。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "tell": "{ta}讲了你二年级尿裤子那回。你也跟着笑。"
+      }
+     },
+     {
+      "same": false,
+      "either": [
+       "tell"
+      ],
+      "say": "一屋子人笑完了，就那一个没再动筷子。"
+     }
+    ]
+   },
+   "mt_same_pill": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "side": "你从侧门走了，没说一声。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "side": "你占好了椅子，回头一看，{ta}从侧门走了。"
+      }
+     }
+    ]
+   },
+   "pl_st_tab": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "go": "你接过袋子就走了。那张桌子，{ta}一个人坐。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "go": "{ta}接过袋子就走了。老板娘把对面的凳子推了回去。"
+      }
+     }
+    ]
+   },
+   "pl_ln_window": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "no": "「看人家的干什么。」你说。玻璃里头，少了一张脸。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "no": "「看人家的干什么。」{ta}说。玻璃里头，少了一张脸。"
+      }
+     }
+    ]
+   },
+   "pl_bs_last": {
+    "after": [
+     {
+      "same": false,
+      "me": {
+       "off": "你跳下了车。车开走了，后窗里有张脸，越来越小。"
+      }
+     },
+     {
+      "same": false,
+      "ta": {
+       "off": "「到了。」{ta}跳下去了。剩下的站，你一个人坐。"
+      }
+     }
+    ]
+   },
    "ls_evening_wed": {
     "before": [
      {
@@ -2320,6 +2600,13 @@
       "say": "{ta.kept_note}"
      },
      {
+      "say": "{ta.slip}"
+     },
+     {
+      "if": "{ta.slip}",
+      "say": "上头那个箭头，拿铅笔描过，又擦了。"
+     },
+     {
       "if": "{me.note}",
       "say": "最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。"
      },
@@ -2398,6 +2685,13 @@
       "say": "{ta.kept_note}"
      },
      {
+      "say": "{ta.slip}"
+     },
+     {
+      "if": "{ta.slip}",
+      "say": "上头那个箭头，拿铅笔描过，又擦了。"
+     },
+     {
       "if": "{me.note}",
       "say": "最底下涂掉的那行，钢笔的颜色褪了，铅笔还在。"
      },
@@ -2470,6 +2764,13 @@
      },
      {
       "say": "{ta.kept_note}"
+     },
+     {
+      "say": "{ta.slip}"
+     },
+     {
+      "if": "{ta.slip}",
+      "say": "上头那个箭头，拿铅笔描过，又擦了。"
      },
      {
       "if": "{me.note}",
@@ -62958,6 +63259,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "side",
+     "text": "取了药，从侧门先走",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "energy": 8
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -62985,6 +63303,15 @@
      "bond": {
       "sync": 3,
       "close": 3
+     },
+     "flags": []
+    },
+    "side": {
+     "text": "都从侧门出来，在台阶上撞上了。「你怎么走这边？」「你呢？」",
+     "memory": "侧门",
+     "bond": {
+      "sync": 3,
+      "close": 6
      },
      "flags": []
     }
@@ -76625,6 +76952,7 @@
       },
       "other": {},
       "bond": {
+       "close": -4,
        "distance": 1
       },
       "flags": []
@@ -76646,7 +76974,7 @@
      "memory": "算",
      "bond": {
       "sync": 3,
-      "close": 3
+      "close": 11
      },
      "flags": []
     }
@@ -102795,6 +103123,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "tell",
+     "text": "讲一件TA出丑的事",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 2
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -102831,6 +103176,15 @@
      "bond": {
       "sync": 3,
       "close": 2
+     },
+     "flags": []
+    },
+    "tell": {
+     "text": "你揭一件，那边揭一件。揭到第四件，班长笑得趴在了桌上。",
+     "memory": "第四件",
+     "bond": {
+      "sync": 3,
+      "close": 8
      },
      "flags": []
     }
@@ -105224,6 +105578,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "off",
+     "text": "说「到了」，跳下车",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "energy": 6
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -105251,6 +105622,15 @@
      "bond": {
       "sync": 6,
       "close": 5
+     },
+     "flags": []
+    },
+    "off": {
+     "text": "都说「到了」，都下了车。走出去几步，又都站住了，谁也没往家拐。",
+     "memory": "都下了车",
+     "bond": {
+      "sync": 5,
+      "close": 9
      },
      "flags": []
     }
@@ -106466,6 +106846,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "turn",
+     "text": "转过身，装没看见",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -106493,6 +106890,15 @@
      "bond": {
       "sync": 4,
       "close": 5
+     },
+     "flags": []
+    },
+    "turn": {
+     "text": "两个后背，隔着一道栏杆。数到十，一块儿回的头。",
+     "memory": "数到十",
+     "bond": {
+      "sync": 3,
+      "close": 8
      },
      "flags": []
     }
@@ -107462,7 +107868,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 3,
+   "weight": 8,
    "where": "ward_hall",
    "when": [
     540,
@@ -107499,7 +107905,9 @@
        "charm": 1
       },
       "other": {},
-      "bond": {},
+      "bond": {
+       "close": -3
+      },
       "flags": []
      }
     },
@@ -107515,7 +107923,9 @@
        "energy": 2
       },
       "other": {},
-      "bond": {},
+      "bond": {
+       "close": -2
+      },
       "flags": []
      }
     }
@@ -107535,7 +107945,7 @@
      "memory": "多搁了醋",
      "bond": {
       "sync": 2,
-      "close": 2
+      "close": 8
      },
      "flags": []
     },
@@ -107544,7 +107954,7 @@
      "memory": "楼下那棵树",
      "bond": {
       "sync": 2,
-      "close": 1
+      "close": 5
      },
      "flags": []
     }
@@ -107847,6 +108257,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "shut",
+     "text": "把门带上，回去忙",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "energy": 4
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -107882,6 +108309,15 @@
      "flags": [
       "p_ht_door"
      ]
+    },
+    "shut": {
+     "text": "两只手一块儿去带门，一头推，一头拉，那道门怎么也没关上。",
+     "memory": "没关上的门",
+     "bond": {
+      "sync": 4,
+      "close": 9
+     },
+     "flags": []
     }
    },
    "dissonance": {
@@ -108076,6 +108512,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "eyes",
+     "text": "说「人家都看着呢」",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -108103,6 +108556,15 @@
      "bond": {
       "sync": 4,
       "close": 5
+     },
+     "flags": []
+    },
+    "eyes": {
+     "text": "「人家都看着呢。」一块儿说的。往四下一看，一屋子就剩你俩了。",
+     "memory": "就剩你俩",
+     "bond": {
+      "sync": 4,
+      "close": 9
      },
      "flags": []
     }
@@ -109005,6 +109467,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "no",
+     "text": "说「看人家的干什么」",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -109032,6 +109511,15 @@
      "bond": {
       "sync": 5,
       "close": 6
+     },
+     "flags": []
+    },
+    "no": {
+     "text": "「看人家的干什么。」一块儿说的。说完，谁也没挪地方。",
+     "memory": "没挪地方",
+     "bond": {
+      "sync": 5,
+      "close": 9
      },
      "flags": []
     }
@@ -109641,6 +110129,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "split",
+     "text": "说「那就各回各的」",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "energy": 6
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -109668,6 +110173,15 @@
      "bond": {
       "sync": 4,
       "close": 4
+     },
+     "flags": []
+    },
+    "split": {
+     "text": "一个上了车，一个进了雨里。车开过去，溅起来一片水，两边都看见了。",
+     "memory": "各回各的",
+     "bond": {
+      "sync": 1,
+      "close": 5
      },
      "flags": []
     }
@@ -115646,6 +116160,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "down",
+     "text": "当着外人，低头走过去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {
+       "close": -4
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -115673,6 +116204,15 @@
      "bond": {
       "sync": 4,
       "close": 4
+     },
+     "flags": []
+    },
+    "down": {
+     "text": "都低着头，在出站口撞上了。编织袋倒了，红薯滚了一地，都蹲下去捡。",
+     "memory": "滚了一地",
+     "bond": {
+      "sync": 4,
+      "close": 12
      },
      "flags": []
     }
@@ -116172,6 +116712,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "stranger",
+     "text": "当着组长，说「不认识」",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5
+      },
+      "other": {},
+      "bond": {
+       "close": -4
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -116199,6 +116756,15 @@
      "bond": {
       "sync": 4,
       "close": 5
+     },
+     "flags": []
+    },
+    "stranger": {
+     "text": "「不认识。」柜台里外一块儿说的。组长看看这个，看看那个，笑了。",
+     "memory": "一块儿说的",
+     "bond": {
+      "sync": 4,
+      "close": 11
      },
      "flags": []
     }
@@ -117125,6 +117691,23 @@
       "bond": {},
       "flags": []
      }
+    },
+    {
+     "id": "go",
+     "text": "打包带走，不坐了",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "energy": 5
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": []
+     }
     }
    ],
    "resonance": {
@@ -117161,6 +117744,15 @@
      "bond": {
       "sync": 3,
       "close": 2
+     },
+     "flags": []
+    },
+    "go": {
+     "text": "都说打包。桌子让后头的坐了，你俩站在马路牙子上，吃完了才走。",
+     "memory": "马路牙子",
+     "bond": {
+      "sync": 3,
+      "close": 6
      },
      "flags": []
     }
@@ -155036,6 +155628,25 @@
        "flags": []
       },
       "requires": {}
+     },
+     {
+      "id": "ahead",
+      "text": "自己先走，到门口等",
+      "tags": [
+       "competitive"
+      ],
+      "effects": {
+       "self": {
+        "body": 1,
+        "mood": 2
+       },
+       "other": {},
+       "bond": {
+        "close": -3
+       },
+       "flags": []
+      },
+      "requires": {}
      }
     ],
     "resonance": {
@@ -155072,6 +155683,15 @@
       "bond": {
        "sync": 3,
        "close": 2
+      },
+      "flags": []
+     },
+     "ahead": {
+      "text": "都说自己先走，一个往左，一个往右。绕到湖那头，又碰上了。",
+      "memory": "湖那头碰上",
+      "bond": {
+       "sync": 3,
+       "close": 8
       },
       "flags": []
      }

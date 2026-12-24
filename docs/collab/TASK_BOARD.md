@@ -168,6 +168,7 @@
 | `T-CNT-11` | 两个人之间欠着的几笔账：名额、押题卷、礼拜六上午、专家号，三种吵翻的由头和各自的和好，说了没接 / 各自成了家的两版铁桥；主线挂上「搭上了」 | `[CLAUDE]` | `content/events/debts.yaml`, `content/{drama,duet,secrets}.yaml`, `content/after/*.yaml`, `server/src/drama.ts`, `tools/{build-content,check-events,text-lint}.mjs`, `tools/shots/drama_dump.mjs` | `T-CNT-09` | `DONE` | 写法在 `docs/DRAMA.md` 第六节。协议、存档没动 |
 | `T-CNT-12` | 两头都疼的：课桌上的名字（老师问谁起的头）、后天的票（TA 家老人让救护车拉走）、喊错的那一声（八十岁打盹醒来喊了声妈），各自后来的账 | `[CLAUDE]` | `content/events/holds.yaml`, `content/{drama,duet,secrets}.yaml`, `content/after/*.yaml` | `T-CNT-11` | `DONE` | 写法在 `docs/DRAMA.md` 第六节。协议、存档没动 |
 | `T-CNT-14` | 推开的那一下：主线里 52 个选项选了会伤人（原来一个也没有），两块屏幕上都看得见是谁做了什么；同一间病房多一条「托人换个单间」；课桌当中那道线、没寄的那封信老了说起来 | `[CLAUDE]` | `content/{story,drama}.yaml`, `server/test/drama.test.mjs`, `docs/DRAMA.md` | `T-CNT-12` | `REVIEW` | 写法在 `docs/DRAMA.md` 第七节。协议、存档没动 |
+| `T-CNT-15` | 小事里推开的那一下：柜台、弹簧门、剩菜、末班车、两张化验单等 14 件，各多一样省事、有面子、把人撇下的；没给看的化验单走了以后翻出来 | `[CLAUDE]` | `content/events/{meet,old}.yaml`, `content/events/places/*.yaml`, `content/{drama,story}.yaml` | `T-CNT-14` | `REVIEW` | 写法在 `docs/DRAMA.md` 第七节。协议、存档没动 |
 | `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---

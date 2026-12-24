@@ -131,7 +131,7 @@ function live(seed, met, content = C, hook = () => {}) {
   const opts = (id) => (G("lifeFindEvent")(C, id) || { options: [] }).options.map((o) => o.id);
   // 从前的事：同一件里挑两样（两个人各一样），i 往前走，几件事的搭配错开着轮
   const past = (name) => D.recall[name].from.flatMap((id) => opts(id).map((o, k, l) => [id, o, l[(k + 1) % l.length]]));
-  const PAST = [past("told"), past("note"), past("note_dim"), past("eve"), past("stay"), past("line"), past("unsent")];
+  const PAST = [past("told"), past("note"), past("note_dim"), past("eve"), past("stay"), past("line"), past("unsent"), past("slip")];
   const boxes = past("box_in");
   const quiet = [];
   for (const id of Object.keys(D.list)) {
@@ -181,8 +181,11 @@ function live(seed, met, content = C, hook = () => {}) {
 
 // ---------- 主线里伤人的那几样：选了，两块屏幕上都看得见是谁做了什么 ----------
 {
+  // 随机的小事里，也这么写的那几件（docs/DRAMA.md 第七节）
+  const PLACES = C.events.filter((e) => e.kind === "mirror" && D.list[e.id] && /^(pl_|mt_same_pill|o_promise)/.test(e.id));
+  assert.ok(PLACES.length >= 13);
   let n = 0;
-  for (const ev of C.story.events) for (const o of ev.options) {
+  for (const ev of C.story.events.concat(PLACES)) for (const o of ev.options) {
     if (!((o.effects.bond || {}).close < 0)) continue;
     n++;
     const solo = ev.kind === "solo", s = lifeAt(40);
@@ -193,8 +196,8 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!solo) assert.ok(ev.resonance && ev.resonance[o.id] || (o.requires && o.requires.flags), `${ev.id}.${o.id}：两个人都这么选，得有同路的那一段`);
   }
-  assert.ok(n >= 50, `主线里会伤到人的选项有 ${n} 个`);
-  console.log(`✓ 重场戏：主线里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
+  assert.ok(n >= 65, `会伤到人的选项有 ${n} 个`);
+  console.log(`✓ 重场戏：主线和小事里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
 }
 
 // ---------- 4. 最后一个傍晚、第一个早上：什么时候来，来的是哪一件 ----------

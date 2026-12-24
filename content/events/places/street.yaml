@@ -264,6 +264,7 @@
       text: 坐下，晚到一会儿
       tags: [patient]
       effects: { self: { mood: 5, energy: -2 } }
+    - { id: go, text: 打包带走，不坐了, tags: [ responsible ], effects: { self: { energy: 5 }, bond: { close: -2 } } }
   resonance:
     treat:
       text: 两个人同时把钱拍在案子上。老板娘两份都收了，给你俩各添了半碗豆浆。
@@ -281,6 +282,7 @@
       text: 两个人都迟到了一刻钟，谁也没跟谁说。
       memory: 一刻钟
       bond: { sync: 3, close: 2 }
+    go: { text: 都说打包。桌子让后头的坐了，你俩站在马路牙子上，吃完了才走。, memory: 马路牙子, bond: { sync: 3, close: 6 } }
   dissonance:
     text: 两份老样子摆上了那张桌。两个人各忙各的，却都先往对方那碗豆浆里舀了一勺糖。
     bond: { close: 0 }

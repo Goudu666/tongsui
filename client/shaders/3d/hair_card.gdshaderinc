@@ -131,7 +131,14 @@ void light() {
 	// 三档明暗，边是收紧的：和脸上那一刀合得上。交界不照网格走，顺着一束束的号错开，切出来是一缕一缕的
 	float cutline = ndl + (hair_lock * 0.20 + (hair_k.z - 0.5) * 0.22) * (1.0 - hair_far * 0.8);
 	float wrap = 0.62 * smoothstep(-0.02, 0.10, cutline) + 0.38 * smoothstep(0.44, 0.56, cutline);
-	DIFFUSE_LIGHT += lc * wrap * att;
+	float lum = wrap * att;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// 影子的颜色偏蓝，乘在白头发上就成了一头蓝黑，老人看着像中年：浅色的头发照不到太阳也留几成主光（和皮肤的 SKIN_SHADE 一个道理）
+		float pale = smoothstep(0.10, 0.28, dot(base, vec3(0.30, 0.55, 0.15)));
+		lc = mix(lc, LIGHT_COLOR / PI, pale * 0.6);
+		lum = mix(pale * 0.36, 1.0, lum);
+	}
+	DIFFUSE_LIGHT += lc * lum;
 	vec3 H = normalize(LIGHT + VIEW);
 	vec3 N = normalize(mix(NORMAL, round_n, 0.75)); // 高光那一圈照整颗头走，一束束的鼓只留一成：不然梳到后头去的头发，亮块各亮各的，碎成一格一格
 	vec3 T1 = normalize(hair_t + N * (-0.10 + hair_k.x * 0.42));

@@ -187,6 +187,7 @@ function eventView(life: LifeState, pe: PendingEvent): any {
   if (!pe.tandem && !duo && !aside && !pe.talk) return pe;
   var out: any = {};
   if (pe.talk) out.talk = { kind: pe.talk.kind }; // 要商量的（talk.ts）：只说开了，细的各人一份，走 TALK
+  if (pe.talk && pe.talk.kind === "agree") out.talk.no = talkNo(life, lifeFindEvent(CONTENT, pe.eventId)); // 走不了的那几项摆卡的时候就得知道
   for (var k in pe) if (k !== "duo" && k !== "talk") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
   if (duo) out.duo = duo;
   if (aside) out.aside = aside;

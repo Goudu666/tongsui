@@ -180,6 +180,11 @@ function talkMay(s: LifeState, ev: LifeEvent, id: unknown): boolean {
   return !lifeGated(ev) || ROLES.every(function (r) { return !lifeOptionLock(ev, opt!, s.persons![r], 0, lifePairBond(s, r), moneyGrown(s)); });
 }
 
+/** 有哪几项两个人走不了（哪一个走不了都算） */
+function talkNo(s: LifeState, ev: LifeEvent): string[] {
+  return ev.options.filter(function (o) { return !talkMay(s, ev, o.id); }).map(function (o) { return o.id; });
+}
+
 function talkTally(s: LifeState): TalkTally {
   var a = s.duet && s.duet.talk;
   return a || { agree: 0, gave: { qing: 0, mei: 0 }, fists: 0, win: { qing: 0, mei: 0 }, hist: { qing: [], mei: [] }, sly: { qing: [], mei: [] }, caught: { qing: 0, mei: 0 }, soft: { qing: 0, mei: 0 } };
@@ -555,7 +560,7 @@ function talkView(s: LifeState, c: Content, pe: PendingEvent | null | undefined,
   }
   if (t.kind === "agree") {
     out.point = { qing: t.point.qing || null, mei: t.point.mei || null };
-    out.no = ev.options.filter(function (o) { return !talkMay(s, ev!, o.id); }).map(function (o) { return o.id; });
+    out.no = talkNo(s, ev);
   }
   var f = t.fist;
   if (f) {

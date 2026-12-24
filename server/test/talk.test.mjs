@@ -322,6 +322,19 @@ function open(solo) {
   R.leave([mei]); R.join([mei]);
   R.loop([R.msg(mei, OP.TALK, { ready: true })]);
   assert.equal(last(mei).event, HALF[0].id);
+  // 走不了的那项：摆卡的时候就说；手快点了的，把真的那份再给他（不然两个人都点了它，就都以为在等对方）
+  const key = C.events.concat(C.story?.events || []).find((e) => e.id === "s2_road_apart") || G("lifeFindEvent")(C, "s2_road_apart");
+  assert.equal(key.talk, "agree");
+  const w = R.life().world;
+  w.event = { eventId: key.id, kind: "mirror", roles: ROLES.slice(), choices: {}, shadow: [] };
+  for (const r of ROLES) R.life().persons[r].flags = R.life().persons[r].flags.filter((f) => f !== "fam_poor");
+  G("talkOpen")(R.life(), C, w.event);
+  R.loop([]);
+  assert.deepEqual(J(G("eventView")(R.life(), w.event).talk), { kind: "agree", no: ["key"] });
+  const told = R.to(qing, OP.TALK).length;
+  R.loop([R.msg(qing, OP.TALK, { point: "key" })]);
+  assert.equal(R.to(qing, OP.TALK).length, told + 1, "没算数，真的那份再给一回");
+  assert.equal(last(qing).point.qing, null);
   R.loop([R.msg(mei, OP.TALK, { point: { toString: () => "x" } }), R.msg(mei, OP.TALK, { hold: 3 }), R.msg(qing, OP.TALK, {})]);
   quiet();
 }

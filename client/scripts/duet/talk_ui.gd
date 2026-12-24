@@ -92,7 +92,7 @@ func show(pe: Dictionary, ev: Dictionary) -> void:
 	if given.has("event"):
 		state = given
 	elif state.is_empty():
-		state = {"event": event_id, "kind": str(given.get("kind", "agree"))}
+		state = {"event": event_id, "kind": str(given.get("kind", "agree")), "no": given.get("no", [])}
 	_build(ev)
 
 
@@ -162,13 +162,11 @@ func _options(box: Container, ev: Dictionary) -> void:
 			g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
 	var col: VBoxContainer = m._option_stairs(box)
-	var no: Array = state.get("no", []) if state.get("no") is Array else []
 	var tight: bool = (ev.get("options", []) as Array).size() > 3
 	col.add_theme_constant_override("separation", 14 if tight else 20)
 	for o in ev.get("options", []):
 		var b: Button = m._stair(col, str(o.text), _point.bind(str(o.id)))
 		b.set_meta("oid", str(o.id))
-		b.disabled = no.has(str(o.id))
 		if tight:
 			b.custom_minimum_size.y = 80
 			b.add_theme_font_size_override("font_size", P.FS_BODY)
@@ -295,11 +293,7 @@ func _apply_agree() -> void:
 	var mine := _s(pt.get(m.my_role))
 	var theirs := _s(pt.get(m._other()))
 	_stamps({m.my_role: mine, m._other(): theirs})
-	# 哪几项走不了（积蓄不够），是卡摆好以后服务器才说的：到了再灰掉
-	var no: Array = state.get("no", []) if state.get("no") is Array else []
-	for b: Button in m.modal_body.find_children("*", "Button", true, false):
-		if b.has_meta("oid"):
-			b.disabled = no.has(str(b.get_meta("oid")))
+	_shut()
 	var split := mine != "" and theirs != "" and mine != theirs
 	_show_row(split)
 	if mine == "" and theirs == "":
@@ -313,6 +307,20 @@ func _apply_agree() -> void:
 	else:
 		status.text = "就这么定了。"
 	_step("agree:%s:%s" % [mine, theirs], "stamp" if mine != "" and mine == theirs else "tap")
+
+
+## 走不了的那几项，和别的卡一个规矩：不是给这户人家留的不摆，钱不够的灰着。
+## 早先的服务器是卡摆好以后才说的，所以每回都照着手里最新的那份重来：原来只在摆卡时看一眼，
+## 点了才说走不了，自己这边的印却盖上了；两个人都点了它，就都以为在等对方，谁也不动
+func _shut() -> void:
+	var no := {}
+	for id in (state.get("no", []) if state.get("no") is Array else []):
+		no[str(id)] = ""
+	var shown: Array = m.cards.story_options(m.events_by_id.get(event_id, {}), no).map(func(o): return str(o.id))
+	for b: Button in m.modal_body.find_children("*", "Button", true, false):
+		if b.has_meta("oid"):
+			b.disabled = no.has(str(b.get_meta("oid")))
+			b.visible = shown.has(str(b.get_meta("oid")))
 
 
 ## 底下那一排给不给按。地方一直占着：忽然冒出来，上头的选项就在手指头底下挪了位

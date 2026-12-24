@@ -132,7 +132,7 @@ void sky() {
 			}
 		}
 		// 往下看过了天边：越低越沉，不是一整块平的
-		c = mix(c, mix(horizon, cloud_shadow, 0.45) * 0.72, smoothstep(0.0, -0.9, h + brush * 0.1));
+		c = mix(c, mix(horizon, cloud_shadow, 0.45) * 0.72, 1.0 - smoothstep(-0.9, 0.0, h + brush * 0.1));
 		if (town > 0.0 && h < 0.8) {
 			for (int k = 0; k < 2; k++) {
 				float n = float(k);

@@ -6,6 +6,7 @@ extends Node
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const LEAD := 1.2      ## 手上空下来等这么久再问
+const REST := 6.0      ## 刚关上一张牌：静这么久再问，别关一张又来一张（docs/PACE.md）
 const CALL_SECS := 2.2 ## 头上那一声喊多久
 
 var m: Node
@@ -97,7 +98,7 @@ func _process(delta: float) -> void:
 		_lead = LEAD
 		return
 	if m.focus._covered() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.backs.busy():
-		_lead = maxf(_lead, 0.6)
+		_lead = maxf(_lead, REST)
 		return
 	_lead -= delta
 	if _lead > 0.0:

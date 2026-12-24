@@ -555,6 +555,7 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
     pal.worn = palWear(pal, s.turn, o.act.id);
     return { spot: o.spot, act: o.act, why: why, want: o.want, find: find };
   };
+  if (breathArcSoon(w, role)) return { why: "wait" };
   // 累了就睡；晚上那一段还有精神，接着做正经事（不然上班的人一天到晚没有自己的工夫）
   if (p.needs.energy < 15 || (w.slot === SLOTS.length - 1 && p.needs.energy < c.focus!.night)) {
     var bed = palNearest(palSpots(s, c, role, function (act) { return act.sleep; }), far);

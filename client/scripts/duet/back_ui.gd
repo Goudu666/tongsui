@@ -343,7 +343,7 @@ func reveal(e: Dictionary) -> void:
 		if a != null:
 			look = {"stage": str(a.stage), "season": m.world.stage3d.clothes_season(str(x.who))}
 	m._open_modal(1240.0 if not look.is_empty() else m.MODAL_WIDTH, false)
-	m._keep_result()
+	m._keep_result(true)
 	Card.build(m.modal_body, x, title_of(x), _name(str(x.by)), str(e.get("text", "")), look)
 	if mine and bool(view.get("free", false)):
 		m._primary(m.modal_body, "还%s一张" % str(m.names.get(m._other(), "TA")), func() -> void:

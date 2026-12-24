@@ -54,6 +54,21 @@ func _cost() -> void:
 	_check(ActionDock.menu_picks(plain_menu).map(func(a): return a.id) == ["tutor", "eat_out"], "上学那天牌子照旧，上学不摆")
 	var ways := [{"id": "duty", "duty": true}, {"id": "duty:push", "duty": true, "menu": true}, {"id": "duty:half", "duty": true, "menu": true}, {"id": "tutor", "_late": true}, {"id": "eat_out"}]
 	_check(ActionDock.menu_picks(ways).map(func(a): return a.id) == ["duty", "duty:push", "duty:half", "eat_out"], "上班那天三种过法排在前头，不在钟点上的让开")
+	# 来早了：上班那张灰着、写几点开始，三种过法先不摆；大按钮让给这会儿做得了的事
+	var early := [{"id": "duty", "duty": true, "_late": true, "_from": 480}, {"id": "duty:half", "duty": true, "menu": true, "_late": true, "_from": 480}, {"id": "eat_out"}]
+	_check(ActionDock.menu_picks(early).map(func(a): return a.id) == ["duty", "eat_out"], "没到点的上班只留一张灰的")
+	_check(ActionDock.head_off(early[0]) and ActionText.late_text(early[0]) == "还没到点，08:00 开始", "没到点按之前就写着：%s" % ActionText.late_text(early[0]))
+	var v := WorldView.new()
+	v.my_role = "qing"
+	v.actions = {"duty": {"id": "duty", "label": "上班", "duty": true}, "eat_out": {"id": "eat_out", "label": "吃一套"}}
+	v.duties = {"qing": {"open": true, "spot": "shop", "label": "看店", "slots": [2, 3], "until": 1080}}
+	var shop := {"id": "shop", "actions": ["duty", "eat_out"]}
+	v.slot = 1
+	_check(str(v.action_of(shop).id) == "eat_out" and str(v.head_of(shop).id) == "duty", "来早了：先摆做得了的，点它要说清点的是哪件（服务器头一件还是上班）")
+	_check(bool(v.actions_of(shop)[0].get("_late", false)) and str(v.action_of({"id": "shop", "actions": ["duty"]}).label) == "看店", "只有上班这一件：照样摆着，是灰的")
+	v.slot = 2
+	_check(str(v.action_of(shop).id) == "duty" and not v.actions_of(shop)[0].has("_late"), "到点了：大按钮就是上班")
+	v.free()
 	_check(ActionText.duration_text(60) == "一个钟头" and ActionText.duration_text(120) == "两个钟头" and ActionText.duration_text(45) == "45 分钟", "时长的说法")
 	# 那行小字摆不下：不截尾巴（尾巴上是「和 TA 搭伴」「冲关口」），先拿掉精力，再拿掉心情好、要多久
 	var f := P.font()

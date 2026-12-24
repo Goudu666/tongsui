@@ -124,6 +124,8 @@ static func duration_text(mins: float) -> String:
 
 ## 不在钟点上的那件：按钮上写几点开始
 static func late_text(act: Dictionary) -> String:
+	if act.has("_from"):
+		return "还没到点，%s 开始" % P.clock(float(act._from))
 	var hours: Variant = _dict(act.get("requires")).get("hours")
 	if hours is Array and hours.size() == 2:
 		return "%s–%s 才有" % [P.clock(float(hours[0])), P.clock(float(hours[1]))]
@@ -139,7 +141,7 @@ static func menu_chip(text: String, on: bool, late: bool) -> Button:
 	b.add_theme_font_override("font", P.display())
 	b.add_theme_font_size_override("font_size", 34)
 	for st in ["normal", "hover", "pressed"]:
-		var hot: bool = on or st != "normal"
+		var hot: bool = (on and not late) or st != "normal"  # 不在钟点上的，挑中了也是灰的
 		var sb := RisoBox.make(P.SHADE, 4.0, 14.0)
 		sb.fill = Kit.accent if hot else (P.PAPER_DARK if late else P.PAPER_HI)
 		sb.line = 3.0
@@ -147,7 +149,7 @@ static func menu_chip(text: String, on: bool, late: bool) -> Button:
 		sb.content_margin_right = P.SP_M
 		b.add_theme_stylebox_override(st, sb)
 	for c in ["font_color", "font_focus_color"]:
-		b.add_theme_color_override(c, P.PAPER_HI if on else (P.INK_MID if late else P.INK))
+		b.add_theme_color_override(c, (P.INK if on else P.INK_MID) if late else (P.PAPER_HI if on else P.INK))
 	for c in ["font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, P.PAPER_HI)
 	Kit.lively(b, 1.05, 0.0)

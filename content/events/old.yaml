@@ -9,7 +9,7 @@
   where: hallway
   when: [900, 1260]
   hint: 楼道里有人在说搬家。
-  weight: 20
+  weight: 60
   requires: { flags: [p_promise], maxDistance: 1 }
   title: 还住对门
   text: 家里人说，该搬去离他们近点。新楼的楼道里，两扇门还对着。
@@ -41,7 +41,7 @@
   where: alley
   when: [600, 1080]
   hint: 树荫底下摆开了棋盘。
-  weight: 2
+  weight: 8
   title: 一盘棋
   text: 楼下树荫里一盘象棋。看棋的比下棋的多，没一个闭着嘴的。
   options:

@@ -207,12 +207,16 @@ const seek = (what, from, run, ok) => {
   for (let seed = from; seed < from + TRIES; seed++) { const r = run(seed); if (ok(r)) return r; }
   assert.fail(`定向回放从第 ${from} 条起找了 ${TRIES} 条，没有走到 ${what}`);
 };
-const uniChoice = (s, role, ev) => ev.id === "mk_gaokao" && ev.options.some((o) => o.id === "uni") ? "uni" : focusedChoice(s, role, ev);
+// 成了一家、有孩子、孩子高考想到一起，三道坎连着过：随手选的一千条里才一条（主线上也是），这三处照着选，别的照旧
+const uniChoice = (s, role, ev) => {
+  const prefer = { m_wed: "us", y_kid: "yes", mk_gaokao: "uni" }[ev.id];
+  return prefer && ev.options.some((o) => o.id === prefer) ? prefer : focusedChoice(s, role, ev);
+};
 const shop = seek("lv_shop_month", 191, (seed) => story(seed, focusedChoice), (r) => saw(r, "lv_shop_month"));
 // 灰鸽子要小时候两人一起养过小灰（c_xiaohui 选到一处）、又都活到老，照这个选
 const pigeonChoice = (s, role, ev) => ev.id === "c_xiaohui" ? "raise" : focusedChoice(s, role, ev);
 const pigeon = seek("o_pigeon_roof", 370, (seed) => story(seed, pigeonChoice), (r) => saw(r, "o_pigeon_roof"));
-const parents = seek("两人替孩子报了同一个志愿（p_kid_uni）", 422, (seed) => story(seed, uniChoice), (r) => r.s.legacy.traces.includes("p_kid_uni"));
+const parents = seek("两人替孩子报了同一个志愿（p_kid_uni）", 422, (seed) => story(seed, uniChoice, 0, 0.95), (r) => r.s.legacy.traces.includes("p_kid_uni"));
 const notice = seek("l_old_notice", 1, (seed) => story(seed, focusedChoice, 0, 0.5, JSON.parse(JSON.stringify(parents.s.legacy))), (r) => saw(r, "l_old_notice"));
 // 「又一张」（e_album）：带着变过一回的合影投胎（上一世留下 h_photo_two），这一世两个人又成了一家。抽样 1500 条里 0 到 2 回（main 上 2 回），
 // 别处改一件事的条件挪了随机数就落到 0（「成了家才问要不要孩子」那一笔就是）。照样用真实选项重走：二十八岁两个人都选跟对门过，形影不离
@@ -379,8 +383,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
-  // 补到 MORE 条还出不来的才算真出不来；平常一件都不落空，这一段不花时间。
-  const MORE = 3000;
+  // 补到 MORE 条还出不来的，下面奔着它走。
+  const MORE = 1500;
   const late = [];
   for (let seed = LIVES + 1; never.length > 0 && seed <= LIVES + MORE; seed++) {
     const ids = new Set(oneLife(seed).seen.map((k) => k.split(":")[1]));
@@ -388,6 +392,31 @@ for (let seed = 1; seed <= LIVES; seed++) {
     never = never.filter((x) => !ids.has(x));
   }
   if (late.length) console.log(`  补抽：${late.join("、")}`);
+  // 再出不来的，奔着它走：它要的标记哪一件、哪一项给，就在那儿选那一项（那一件自己要的标记也一样往回找），选的都是真选项。
+  // 几千世里一两回的事有几十件，光抽总有几件轮空，跟着谁改了一句内容就变红；走得到就是走得到，走不到的才是真坏了
+  const gives = new Map();
+  for (const e of C.events) for (const o of e.options) for (const f of o.effects.flags) gives.set(f, [...(gives.get(f) ?? []), [e, o.id]]);
+  for (const e of [...C.events, ...C.story.events]) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
+  const toward = (id) => {
+    const want = new Set(byId.get(id).requires.flags ?? []), picks = {}, not = new Set(byId.get(id).requires.notFlags ?? []);
+    for (const f of want) for (const [e, o] of gives.get(f) ?? []) { (picks[e.id] ??= new Set()).add(o); for (const g of e.requires.flags ?? []) want.add(g); }
+    const base = want.has("has_kid") || want.has("wed") ? kidChoice : focusedChoice;
+    return (s, role, ev) => {
+      const o = ev.options.find((x) => picks[ev.id]?.has(x.id)) ?? null;
+      if (o) return o.id;
+      const near = byId.get(id).requires.maxDistance === undefined ? null : ev.options.filter((x) => !((x.effects.bond?.distance ?? 0) > 0)); // 要住得近的，不挑搬远的
+      const back0 = base(s, role, ev), back = near?.length && !near.some((x) => x.id === back0) ? near[0].id : back0;
+      return ev.options.find((x) => x.id === back).effects.flags.some((f) => not.has(f)) ? (ev.options.find((x) => !x.effects.flags.some((f) => not.has(f))) ?? { id: back }).id : back;
+    };
+  };
+  const aimed = [];
+  for (const id of never) for (let seed = 1; seed <= TRIES; seed++) {
+    if (!saw(story(seed, toward(id), seed % 4, NEAR[seed % NEAR.length], legacy, 0, seed % 2 === 1), id)) continue;
+    aimed.push(`${id}（第 ${seed} 条）`);
+    break;
+  }
+  never = never.filter((id) => !aimed.some((x) => x.startsWith(id + "（")));
+  if (aimed.length) console.log(`  奔着走到的：${aimed.join("、")}`);
   assert.deepEqual(never, [], `${never.length} 个事件在 ${LIVES + MORE} 条人生和定向回放里一次也没出现：${never.join(", ")}`);
   // 「又是对门」（藏着的，要上一世拉过钩 leg_p_promise）千里挑一，改之前 1500 世里 2 回，碰没碰上看随机数顺序：
   // 三扇门那次加的事挪了随机数，它落到 0 回。只放过这一个，而且它要的每个标记都得有人带着走完过一世

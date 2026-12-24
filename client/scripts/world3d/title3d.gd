@@ -254,6 +254,8 @@ func _build_set() -> void:
 		if fd.has("walking"):
 			f.walking = bool(fd.walking)
 		# 坐在墙头：胯落在压顶上（按这个人的腿长算，大人小孩一样）
+		if f.pose.begins_with("perch"):
+			f.bag = null   # 书包搁在墙根了（roof3d.gd），身上不再背一份
 		if f.pose.begins_with("perch") and "PH" in set3d:
 			f.position.y = float(set3d.PH) - f.seat_height() * f.scale.y
 		figs.append(f)

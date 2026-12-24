@@ -42,6 +42,7 @@ func _initialize() -> void:
 			f.animate(0.05)
 	var ph: float = t3.set3d.PH if t3.set3d != null else 0.0
 	for f in t3.figs:
+		check(f.bag == null and f.find_children("bag", "", true, false).is_empty(), "%s 书包搁在墙根了，身上又背了一份" % f.role)
 		var hips: Node3D = f.j.get("hips")
 		check(hips != null, "%s 少了胯" % f.role)
 		if hips != null:

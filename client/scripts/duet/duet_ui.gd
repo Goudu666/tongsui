@@ -44,12 +44,14 @@ func _name(role: String) -> String:
 	return str(m.names.get(role, P.ROLE_NAME.get(role, "TA")))
 
 
-## 一行：名字的色签 + 他选的那一项
-func _pick_row(box: Container, role: String, text: String) -> void:
+## 一行：名字的色签 + 他选的那一项（too：另一个人选的也是它）
+func _pick_row(box: Container, role: String, text: String, too := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	box.add_child(row)
 	Kit.chip(row, _name(role), P.role_color(role), 30)
+	if too != "":
+		Kit.chip(row, _name(too), P.role_color(too), 30)
 	var pick: Label = m._label(row, text, 38, P.INK)
 	pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -86,7 +88,14 @@ func show_result(e: Dictionary) -> void:
 	m._keep_result()
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
+	# 选的是同一样，底下还要摆双人戏留下来的东西：两个人写成一行，省出一行的地方
+	var keeps: bool = e.get("duo") is Dictionary and e.duo.get("keep") is Dictionary
+	var one_row: bool = keeps and checks.is_empty() and e.shadow.is_empty() and e.events.qing == e.events.mei and e.choices.qing == e.choices.mei
 	for r in ["qing", "mei"]:
+		if one_row:
+			if r == "qing":
+				_pick_row(box, r, m.cards.option_text(e.events[r], e.choices[r]), "mei")
+			continue
 		var mark := "（影子）" if e.shadow.has(r) else ""
 		_pick_row(box, r, m.cards.option_text(e.events[r], e.choices[r]) + mark)
 		# 这一项挂着检定（成长线的）：成没成，写在选择下面

@@ -82,6 +82,7 @@ func _one(s: Dictionary) -> void:
 		a.visible = a == me or far.is_empty()
 		a.display_name = main.names[a.role]
 	w.age = int(s.age)
+	main.cinema._been[str(s.scene)] = true   # 头一回到这儿的开场大全景不拍
 	w._enter_scene(sc)
 	w.set_stage(str(s.stage))
 	w.set_season(str(s.season), int(s.turn))

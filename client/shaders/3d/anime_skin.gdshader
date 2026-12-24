@@ -12,6 +12,8 @@ uniform bool body = false;            // 手和身上：没有贴图
 uniform float flush : hint_range(0.0, 1.0) = 0.0;   // 脸红：两颊到鼻梁一条红，带几道斜线；整张脸只跟着暖一点
 uniform float tear : hint_range(0.0, 1.0) = 0.0;    // 眼眶湿了几分：下眼皮红一圈
 uniform vec2 drip = vec2(0.0);        // 左眼、右眼那滴泪淌到哪了：0 还没掉，1 到下巴，过了 1 只剩一道印子慢慢干
+uniform float pale : hint_range(0.0, 1.0) = 0.0;    // 脸色发青：吓着了、窘住了，从额头往下灰下来，刷几道竖线
+uniform float bold = 1.0;            // 离得远，泪痕画粗几倍，不然只剩一根头发丝
 uniform float edge = 0.46;            // 半兰伯特过了这个数算亮
 uniform float blur = 0.055;
 uniform vec3 seep = vec3(0.30, 0.02, -0.03);   // 交界那一道往红里偏多少
@@ -36,12 +38,12 @@ void vertex() {
 vec3 streak(vec2 q, float run) {
 	const float LONG = 0.235;
 	float y = q.y / LONG;
-	float x = q.x - 0.030 * y - 0.007 * sin(y * 7.0 + 0.6);
+	float x = (q.x - 0.030 * y - 0.007 * sin(y * 7.0 + 0.6)) / bold;
 	float head = min(run, 1.0);
 	float dry = 1.0 - smoothstep(1.0, 2.2, run);
 	float w = 0.0036 + 0.0012 * sin(y * 19.0);
 	float trail = (1.0 - smoothstep(w, w + 0.0016, abs(x))) * step(0.0, y) * step(y, head) * dry;
-	vec2 b = vec2(x, (y - head) * LONG) / vec2(0.0068, 0.0098);
+	vec2 b = vec2(x, (y - head) * LONG / bold) / vec2(0.0068, 0.0098);
 	b.x *= 1.0 + 0.5 * max(0.0, -b.y);                                  // 珠子上头尖、下头圆
 	float r = length(b);
 	float bead = (1.0 - smoothstep(0.86, 1.06, r)) * step(0.001, run) * (1.0 - smoothstep(0.96, 1.04, run));
@@ -66,6 +68,12 @@ void fragment() {
 		col = mix(col, vec3(0.80, 0.26, 0.28), flush * 0.85 * smoothstep(0.62, 0.90, m.a));
 		k.r = k.r * 2.0 - 1.0;
 		flip = texture(mask_tex, vec2(1.0 - UV.x, UV.y)).r * 2.0 - 1.0;   // 光从右手来，偏置左右翻过来用
+	}
+	if (own > 0.5 && pale > 0.001) {
+		float fall = 1.0 - smoothstep(0.42, 0.74, UV.y);
+		float bars = smoothstep(0.55, 0.95, sin(UV.x * 210.0) * 0.5 + 0.5) * (1.0 - smoothstep(0.50, 0.63 + 0.03 * sin(UV.x * 97.0), UV.y));
+		col = mix(col, col * vec3(0.70, 0.76, 0.93), pale * (0.25 + 0.75 * fall));
+		col = mix(col, col * vec3(0.62, 0.66, 0.88), pale * 0.28 * bars);
 	}
 	if (own > 0.5 && tear > 0.001) {
 		vec2 q = vec2(abs(UV.x - 0.5) - 0.150, UV.y - 0.612);

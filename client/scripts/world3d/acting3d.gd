@@ -9,7 +9,7 @@ extends RefCounted
 ## 每一处比胯晚多少秒动。负的是抢在前头
 const LAG := {"look": -0.09, "face": -0.03, "head": 0.03, "neck": 0.02, "hips": 0.0, "feet": 0.0, "spine": 0.03, "chest": 0.06, "cl": 0.07, "arm": 0.08, "grip": 0.10, "wrist": 0.15}
 const CREEP := 0.07        ## 到位以后还剩这么一成不到，用一秒多慢慢送完
-const FACE := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "blink", "flush", "smirk", "puff", "ache"]
+const FACE := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "blink", "flush", "smirk", "puff", "ache", "press", "shake", "wink"]
 const MID := ["hips", "spine", "chest", "neck", "head"]
 
 ## 胳膊的常用摆法（x 往外、y 往上、z 往前）
@@ -43,8 +43,12 @@ var pace := 1.0            ## 演得多快：岁数大了，同一张时间表�
 var deck: RefCounted       ## 待机小动作
 var duo: RefCounted        ## 两个人站在一块儿时的互动
 var show: RefCounted       ## 关键时刻的表演
+var resting := true        ## 待机这一轮还稳稳站着，小动作没开始
+var _slip := 0.0           ## 待机的钟停过多久
+var _was_t := 0.0
 var _keys: Dictionary = {}
 
+const Faces := preload("res://scripts/world3d/faces3d.gd")
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
 const Duo := preload("res://scripts/world3d/duo3d.gd")
 const Drama := preload("res://scripts/world3d/drama3d.gd")
@@ -84,7 +88,14 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 
 ## 没事站着：一轮里先站稳，再来一出小动作
 func _idle(p: Dictionary, t: float, dir: int) -> void:
-	var u: float = deck.tick(t)
+	# 两个人正互相看着变脸（regard3d.gd）：手先别去捋头发、伸懒腰，这一轮的钟停一停
+	if bool(f.regard.get("pair", false)) and resting and t > _was_t:
+		_slip += t - _was_t
+	elif t < _was_t:
+		_slip = 0.0
+	_was_t = t
+	var u: float = deck.tick(t - _slip)
+	resting = u < deck.start - 0.05
 	perform(p, deck.rows, u, dir)
 	var since: float = u - deck.start
 	_live_idle(p, float(deck.WAS[deck.now]) + since if deck.now in deck.WAS and since > 0.0 else 0.0, dir)
@@ -526,6 +537,8 @@ func _key(name: String) -> Dictionary:
 			_keys[name] = show.key(name.substr(1))
 		else:
 			_keys[name] = call("_%s_%s" % [f.role, name])
+		if Faces.POSE.has(name):
+			_keys[name].face = Faces.of(Faces.POSE[name], f.stage, f.role)     # 脸照表情册来
 	return _keys[name]
 
 

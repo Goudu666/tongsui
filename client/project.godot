@@ -15,6 +15,11 @@ boot_splash/bg_color=Color(0.956863, 0.933333, 0.882353, 1)
 boot_splash/show_image=false
 config/quit_on_go_back=false
 
+[compression]
+
+; 人物网格导入时压成 zstd（import/pack_person.gd）。压得慢一点只慢在导入那一回，解开一样快，安装包小两成
+formats/zstd/compression_level=19
+
 [display]
 
 window/size/viewport_width=1920

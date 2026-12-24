@@ -53,6 +53,16 @@ func _run() -> void:
 	var code := Rig.dome_shader(st.sky.shader).code
 	ok(code.begins_with("shader_type spatial") and not code.contains("EYEDIR") and code.contains("ALBEDO ="), "天的罩子没改对")
 
+	# 公园里下雪就飘雪；公交车里镜头也在车上，一片都不落
+	st.weather = "snow"
+	rig.aim(st.cam)
+	var out := rig.air.kind
+	st.scene_id = "bus"
+	rig.aim(st.cam)
+	ok(out == "snow" and rig.air.kind == "", "车厢里下起雪来了，或者公园里没下")
+	st.scene_id = "park"
+	st.weather = ""
+
 	# 借来的钟点天气：借着的时候游戏里的钟走它的，还的时候放回最新的
 	st.borrow_air({"minute": 1230.0, "night": Stage3D.night_at(1230.0), "weather": "rain"})
 	ok(st.minute == 1230.0 and st.night == 1.0 and st.weather == "rain", "没借上")

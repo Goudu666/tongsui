@@ -19,6 +19,7 @@ const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
+const NatureUi := preload("res://scripts/duet/nature_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
@@ -80,6 +81,7 @@ var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var natures: NatureUi  ## 性子：说说 TA 是个什么样的人，翻开跟真选过的比（duet/nature_ui.gd，docs/NATURE.md）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
@@ -494,6 +496,8 @@ func _build_layers() -> void:
 	ui.add_child(knocks)
 	keeps = KeepUi.new(self)
 	ui.add_child(keeps)
+	natures = NatureUi.new(self)
+	add_child(natures)
 	toast_label = Kit.label(toast, "", 34, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# 断线提示：左下角一条（顶上是 HUD，右下是行动按钮）
@@ -1094,6 +1098,7 @@ func _make_net() -> void:
 		net.emote_received.connect(gestures.receive)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
+		net.nature_changed.connect(natures.on_nature)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1176,6 +1181,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	keeps.on_life(life)
+	natures.on_life(life)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
@@ -1336,6 +1342,7 @@ func _leave_world() -> void:
 	habits.reset()
 	knocks.reset()
 	keeps.reset()
+	natures.reset()
 	sealed.reset()
 	focus.reset()
 	after.reset()

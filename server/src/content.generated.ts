@@ -16109,7 +16109,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "effects": {
      "self": {
       "energy": -10,
-      "mood": 5
+      "mood": 8
      },
      "other": {},
      "bond": {},
@@ -111176,7 +111176,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9ebaac0743d9",
+ "version": "0217c64c7253",
  "drama": {
   "recall": {
    "letter": {
@@ -153496,6 +153496,62 @@ var CONTENT: Content = {
     ],
     "low": 0,
     "on": "今天去哪儿，出了门才知道。"
+   }
+  ]
+ },
+ "nature": {
+  "ages": [
+   10,
+   24,
+   50
+  ],
+  "least": 6,
+  "right": {
+   "close": 3,
+   "sync": 3
+  },
+  "list": [
+   {
+    "id": "adventure",
+    "name": "胆子大",
+    "line": "门锁着，就去找窗户",
+    "could": "能闯一闯的时候",
+    "did": "闯了"
+   },
+   {
+    "id": "gentle",
+    "name": "心软",
+    "line": "自己的事放一放，先顾别人",
+    "could": "能心软的时候",
+    "did": "软了"
+   },
+   {
+    "id": "responsible",
+    "name": "肯扛事",
+    "line": "出了事，先往自己身上揽",
+    "could": "有事要扛的时候",
+    "did": "扛了"
+   },
+   {
+    "id": "patient",
+    "name": "沉得住气",
+    "line": "天大的事，也一步一步来",
+    "could": "急也没用的时候",
+    "did": "沉住了气"
+   },
+   {
+    "id": "competitive",
+    "name": "不服输",
+    "line": "要做，就做得比别人好",
+    "could": "能争一争的时候",
+    "did": "争了"
+   },
+   {
+    "id": "solitude",
+    "name": "爱一个人待着",
+    "line": "自己跟自己，也有很多话",
+    "could": "能一个人待着的时候",
+    "did": "一个人待着了"
    }
   ]
  },

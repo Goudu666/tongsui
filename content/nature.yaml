@@ -1,0 +1,23 @@
+# 性子：事件里每个选项都写着一样性子（events 里的 tags）。一回一回选下来，就是这个人。规则在 server/src/nature.ts，设计说明见 docs/NATURE.md。
+#
+#   ages     到了这几个岁数，两个人各说一回对方是个什么样的人，都说了再翻开
+#   least    自己拿过这么多回主意了才说得准，不到就过一阵再问
+#   right    说准了，亲近和默契各加多少
+#
+#   list     摆出来的先后就是这个先后，六样
+#     id     和事件选项的 tags 一个写法
+#     name   一个词（≤ 5 字）
+#     line   这样的人是什么样（≤ 14 字）
+#     could / did   翻开时的那句：「能闯的时候有 8 回，闯了 5 回」
+
+ages: [10, 24, 50]
+least: 6
+right: { close: 3, sync: 3 }
+
+list:
+  - { id: adventure, name: 胆子大, line: 门锁着，就去找窗户, could: 能闯一闯的时候, did: 闯了 }
+  - { id: gentle, name: 心软, line: 自己的事放一放，先顾别人, could: 能心软的时候, did: 软了 }
+  - { id: responsible, name: 肯扛事, line: 出了事，先往自己身上揽, could: 有事要扛的时候, did: 扛了 }
+  - { id: patient, name: 沉得住气, line: 天大的事，也一步一步来, could: 急也没用的时候, did: 沉住了气 }
+  - { id: competitive, name: 不服输, line: 要做，就做得比别人好, could: 能争一争的时候, did: 争了 }
+  - { id: solitude, name: 爱一个人待着, line: 自己跟自己，也有很多话, could: 能一个人待着的时候, did: 一个人待着了 }

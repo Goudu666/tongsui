@@ -34,6 +34,7 @@ const KNOCK := 37      ## c→s {i: 0|1|2, o} 敲了第几下、离头一下多�
 const SEALED := 38     ## c→s {k, text} 写上封死 | {k, n, read: true} 拆对方那张 | {hold: 有纸摊在眼前没有}；s→c {list, pen} 几张纸各到哪一步、谁正对着纸（ui/sealed_ui.gd）。快照里带 life.sealed 这一栏的服务器才认
 const FOCUS := 40      ## c→s {id} 定心思 | {on} 日子自己过 / 自己来 | {mine} 这一段归我 / 接着照过 | {join} 岔口上过去找 TA | {hold} 正看着卡，先别走。WORLD 带着 focus 的服务器才认
 const KEEP := 42       ## c→s {ch, turn} 这一章留这天，留下不改；s→c {list: [{ch, days, mine, ta, same, theirs}]} 章末摆出来的、谁留过了（留一天，duet/keep_ui.gd）。快照的 life.keep 有的服务器才认
+const NATURE := 43     ## c→s {at, word} 说 TA 是个什么样的人；s→c {list: [{at, age, mine, ta, open}]}，都说了 open 才有（性子，duet/nature_ui.gd）。快照的 life.said 有的服务器才认
 const DUO := 39        ## 双人戏（duet/duo_ui.gd）。c→s {hi: true} 台子摆好了；其余一场一个样（传纸条：{pick} | {ink, n} | {up} | {guess} | {tell}）；s→c {full} 换幕时的整份 | {over, keep} 演完了 | 对方的每一下。事件里带着 duo 的服务器才认
 const GATE := 41       ## c→s {on}  投胎推门：我按着门、松手了；s→c {role, on} 对门的手。快照的 home 带着 gate 的服务器才认
 ## 从这个协议版本起才有传承（老物件、再来一世）。服务器或对门的安装包比它旧，就不给「再来一世」的按钮

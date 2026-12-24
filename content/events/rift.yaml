@@ -74,7 +74,7 @@
   stage: middle
   requires: { flags: [ p_estranged ], notFlags: [ p_reunited ] }
   title: 最后一块
-  text: 小卖部的糖罐子见了底，就剩一块。两只手一块儿伸进去，碰上了。
+  text: 小卖部的糖罐子见了底，就剩末了那块。两只手一块儿伸进去，碰上了。
   options:
     - { id: half, text: 掰成两半, tags: [ adventure ], effects: { self: { mood: 4 } } }
     - { id: give, text: 说「你拿着」, tags: [ gentle ], effects: { self: { mood: 3 } } }

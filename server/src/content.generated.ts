@@ -80123,7 +80123,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    ]
   },
   "title": "最后一块",
-  "text": "小卖部的糖罐子见了底，就剩一块。两只手一块儿伸进去，碰上了。",
+  "text": "小卖部的糖罐子见了底，就剩末了那块。两只手一块儿伸进去，碰上了。",
   "options": [
    {
     "id": "half",
@@ -117563,7 +117563,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "1425ef6e1233",
+ "version": "15fddbd89ae4",
  "drama": {
   "recall": {
    "letter": {

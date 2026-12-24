@@ -1938,7 +1938,7 @@ func _close_modal() -> void:
 	drama.stop()
 	tells.stop()
 	modal.visible = false
-	var dusk := day_card != null or modal.has_meta("result")  # 小时候一眨眼的日子没有收工的卡，跟着一件事的结果问
+	var dusk := day_card != null or str(modal.get_meta("result", "")) == "event"  # 小时候一眨眼的日子没有收工的卡，跟着一件事的结果问
 	day_card = null
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
@@ -1965,8 +1965,9 @@ func _next_up() -> void:
 
 ## 这张卡是给人看结果的（关口揭晓、自己那件事的下文、默契结算、心愿、拉钩、讣告）：开卡以后调一下。
 ## 没关之前新来的事先压着（ui/event_cards.gd → on_event_started），关了再弹：过完关当场就有一件自己的事等着的那天，揭晓不会被它盖掉
-func _keep_result() -> void:
-	modal.set_meta("result", true)
+## small：挑习惯、说说 TA、揭纸条这类小页子的结果，不是今天碰上的事，「留一天」不跟在它后头问
+func _keep_result(small := false) -> void:
+	modal.set_meta("result", "small" if small else "event")
 
 
 ## 正看着一张自己的卡：结果、收工页、挑习惯、定心思、说说 TA、你不在的时候、翻看的账。只有事情本身的卡（waiting_event）不算。

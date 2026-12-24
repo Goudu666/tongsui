@@ -123,7 +123,7 @@ func _said(id: String) -> void:
 func open_truth(x: Dictionary) -> void:
 	_opened[int(x.at)] = true
 	m._open_modal(m.MODAL_WIDE, false)
-	m._keep_result()
+	m._keep_result(true)
 	Page.truth(m.modal_body, m.content, str(m.my_role), str(m.names.get(m.my_role, "")), their_name(), x.open)
 	m._primary(m.modal_body, "知道了", m._close_modal)
 	var right: bool = str(x.open.you.said) == str(x.open.you.is)

@@ -207,7 +207,7 @@ func show_entry(e: Dictionary) -> void:
 	var my_c := P.role_color(str(m.my_role))
 	m._open_modal(m.cards.REVEAL_W)
 	m._stand([[m.my_role, "yes"]])
-	m._keep_result()
+	m._keep_result(true)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	m.modal_body.add_child(head)

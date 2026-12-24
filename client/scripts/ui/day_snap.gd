@@ -4,8 +4,9 @@ extends Node
 ## 一天只读回一次，在收工的卡开着、人本来就停下来的时候：存进这一世的相册（day_album.gd），老了贴回长卷。
 ## 一天里按几回，留最要紧的那张：两个人一起碰上的事 > 和 TA 一起做的 > 自己在做的 > 站着的。
 ## 两个人一起碰上的事（结果卡上一左一右站着人）是合影：当时那地方虚在后头，前头是卡片边上那两个人，表情、姿势都是那一刻的。
-## 平面画面（跑不动 3D 的）没有相片，卡片照旧。
+## 平面画面（跑不动 3D 的）照的是那张平面的图：另开一块小画布看同一个世界，镜头对准人，不带名牌和界面。
 
+const Overlay := preload("res://scripts/ui/overlay.gd")
 const Soft := preload("res://shaders/photo_soft.gdshader")
 const DayAlbum := preload("res://scripts/ui/day_album.gd")
 
@@ -21,6 +22,8 @@ var main                  ## main.gd
 var score := 0            ## 今天这张有多要紧，0 是还没拍
 var _vp: SubViewport
 var _view: TextureRect
+var _flat: SubViewport     ## 平面画面的那块画布，头一回用到才搭
+var _on_flat := false      ## 今天这张是哪块画布上的
 var _soft: ColorRect       ## 合影时盖在背景上，把街虚掉
 var _two: Array[TextureRect] = []
 var _pair_at := -1.0       ## 结果卡摆出来多久了，-1 是没有
@@ -63,7 +66,11 @@ func photo() -> Texture2D:
 	if score <= 0:
 		return null
 	_shown = true
-	return _vp.get_texture()
+	return _paper().get_texture()
+
+
+func _paper() -> SubViewport:
+	return _flat if _on_flat else _vp
 
 
 ## 收工的卡上贴着的这张存进相册。e 是那天的日结条目，ch 是第几章
@@ -73,7 +80,7 @@ func keep(e: Dictionary, ch: int) -> void:
 	var worth := score
 	await get_tree().create_timer(1.0).timeout  # 等卡站稳、相片显出来，再停那一下
 	if _shown:
-		DayAlbum.keep(main.life, _vp.get_texture().get_image(), ch, int(e.get("turn", 0)), worth, str(e.get("label", "")))
+		DayAlbum.keep(main.life, _paper().get_texture().get_image(), ch, int(e.get("turn", 0)), worth, str(e.get("label", "")))
 
 
 ## 卡关了，从头攒下一天的
@@ -90,16 +97,17 @@ func _process(delta: float) -> void:
 			_next_day()
 		return
 	var w: Node = main.world
-	if w == null or w.stage3d == null or not w.stage3d.active() or w.actors.is_empty():
+	if w == null or w.actors.is_empty():
 		return
 	if _pair_at >= 0.0:
 		_wait_pair(delta)
 	var me: Node2D = w.me()
-	if me == null or not me.visible or me.asleep:
+	# 重场戏、取景框开着的时候世界那一层是藏起来的，平面画面照不着东西
+	if me == null or not me.visible or me.asleep or not _solid() and w.modulate.a < 0.99:
 		_key = ""
 		return
 	var doing := str(me.action_label)
-	var key := "%s|%s|%s" % [w.stage3d.scene_id, doing, me.together]
+	var key := "%s|%s|%s" % [str(w.scene.get("id", "")), doing, me.together]
 	if key != _key or me.walking:
 		_key = key
 		_held = 0.0
@@ -120,7 +128,9 @@ func pair() -> void:
 
 func _wait_pair(delta: float) -> void:
 	var stood: Array = main.modal_who.pictures()
-	if stood.size() < 2 or not main.modal.visible:
+	var flat := not _solid()
+	# 平面画面没有立像：两个人正好都在跟前才算合影
+	if not main.modal.visible or flat and main.world.modulate.a < 0.99 or (_near_ta() == null if flat else stood.size() < 2):
 		_pair_at = -1.0
 		return
 	var before := _pair_at
@@ -128,7 +138,8 @@ func _wait_pair(delta: float) -> void:
 	for at: float in PAIR:
 		if before < at and _pair_at >= at:
 			snap(PAIR_WORTH)
-			_pose_pair(stood)
+			if not flat:
+				_pose_pair(stood)
 	if _pair_at > PAIR[-1]:
 		_pair_at = -1.0
 
@@ -149,6 +160,11 @@ func snap(worth: int) -> void:
 	_soft.visible = false
 	for t in _two:
 		t.visible = false
+	score = worth
+	_on_flat = not _solid()
+	if _on_flat:
+		_snap_flat()
+		return
 	var stage: Node = main.world.stage3d
 	var r := frame()
 	var full := Vector2(SIZE) / r.size
@@ -157,7 +173,50 @@ func snap(worth: int) -> void:
 	_view.size = full
 	_view.position = -r.position * full
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	score = worth
+
+
+func _solid() -> bool:
+	var stage: Node = main.world.stage3d
+	return stage != null and stage.active()
+
+
+## TA 就在跟前（框得进一张相片）才返回
+func _near_ta() -> Node2D:
+	var me: Node2D = main.world.me()
+	var ta: Node2D = main.world.actors.get("mei" if str(main.my_role) == "qing" else "qing")
+	if me != null and ta != null and ta.visible and absf(ta.position.x - me.position.x) < 420.0 and absf(ta.position.y - me.position.y) < 40.0:
+		return ta
+	return null
+
+
+func _snap_flat() -> void:
+	if _flat == null:
+		_flat = SubViewport.new()
+		_flat.size = SIZE
+		_flat.disable_3d = true
+		_flat.canvas_cull_mask &= ~Overlay.LABEL_LAYER
+		add_child(_flat)
+	_flat.world_2d = main.world.get_viewport().world_2d
+	var r := flat_frame()
+	var k := SIZE.x / r.size.x
+	_flat.canvas_transform = Transform2D(0.0, Vector2(k, k), 0.0, -r.position * k)
+	_flat.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## 平面画面的取景，图上的坐标：人占相片的六成高，两个人离得开就退远一点，不出图的边
+func flat_frame() -> Rect2:
+	var w: Node = main.world
+	var me: Node2D = w.me()
+	var box := Rect2(me.position - Vector2(me._height() * 0.25, me._height()), Vector2(me._height() * 0.5, me._height()))
+	var ta := _near_ta()
+	if ta != null:
+		box = box.merge(Rect2(ta.position - Vector2(ta._height() * 0.25, ta._height()), Vector2(ta._height() * 0.5, ta._height())))
+	var edge := Rect2(w.camera.limit_left, w.camera.limit_top, w.camera.limit_right - w.camera.limit_left, w.camera.limit_bottom - w.camera.limit_top)
+	var aspect := float(SIZE.x) / SIZE.y
+	var h := minf(maxf(box.size.y / 0.6, box.size.x * 1.25 / aspect), minf(edge.size.y, edge.size.x / aspect))
+	var size := Vector2(h * aspect, h)
+	var at := Vector2(box.get_center().x - size.x / 2.0, box.end.y + h * 0.12 - h)
+	return Rect2(at.clamp(edge.position, edge.end - size), size)
 
 
 ## 取景：我在画里，TA 要是就在旁边也一块儿框进来；框多高看人多高。返回的是占画面的几成（0~1）
@@ -167,8 +226,8 @@ func frame() -> Rect2:
 	var seen := Vector2(stage.vp.size)
 	var me: Node2D = w.me()
 	var box := _body(me, seen)
-	var ta: Node2D = w.actors.get("mei" if str(main.my_role) == "qing" else "qing")
-	if ta != null and ta.visible and absf(ta.position.x - me.position.x) < 420.0 and absf(ta.position.y - me.position.y) < 40.0:
+	var ta := _near_ta()
+	if ta != null:
 		box = box.merge(_body(ta, seen))
 	var aspect := (float(SIZE.x) / SIZE.y) * seen.y / seen.x  # 都按「占画面几成」算，宽高比要换一道
 	var h := clampf(maxf(box.size.y * 1.6, (box.size.x + 0.12) / aspect), SMALLEST, TALLEST)

@@ -38,12 +38,19 @@ class FakeActor extends Node2D:
 		return 160.0
 
 
-class FakeWorld extends Node:
+class FakeWorld extends Node2D:
 	var stage3d := FakeStage.new()
+	var scene := {"id": "hall"}
+	var camera := Camera2D.new()
 	var actors := {"qing": FakeActor.new(), "mei": FakeActor.new()}
 
 	func _init() -> void:
 		add_child(stage3d)
+		add_child(camera)
+		camera.limit_left = 0
+		camera.limit_top = 0
+		camera.limit_right = 3000
+		camera.limit_bottom = 900
 		for r in actors:
 			actors[r].position = Vector2(760, 760)
 			add_child(actors[r])
@@ -146,8 +153,18 @@ func _initialize() -> void:
 	run.call(0.1)
 	check(s.score == 0, "卡关了，下一天从头攒")
 	main.world.stage3d.on = false
+	main.world.modulate.a = 0.0
 	run.call(6.0)
-	check(s.score == 0 and s.photo() == null, "平面画面没有相片")
+	check(s.score == 0, "平面画面演重场戏时世界是藏着的，不照")
+	main.world.modulate.a = 1.0
+	run.call(6.0)
+	check(s.score == 3 and s._on_flat, "平面画面也照得出来：%d" % s.score)
+	var flat := s.flat_frame()
+	check(Rect2(0, 0, 3000, 900).grow(0.01).encloses(flat) and flat.has_point(me.position) and flat.has_point(ta.position) and absf(flat.size.aspect() - 16.0 / 9.0) < 0.01, "平面的取景：两个人都在里头，不出图的边：%s" % flat)
+	main.modal_who.on = []
+	s.pair()
+	run.call(2.0)
+	check(s.score == 4 and not s._two[0].visible, "平面画面没有立像：两个人在跟前就照这一刻")
 
 	# 相册：一章最多三张，留要紧的、散得开的；换一世换一本；最多留六世
 	var album := DaySnap.DayAlbum

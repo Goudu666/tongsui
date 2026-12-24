@@ -27,7 +27,7 @@
     - halves: [{ text: 是黑的，拿瓶子装, fits: [soy, vinegar] }, { text: 是咸的, fits: [soy, salt] }]
       text: 酱油买对了。跑到楼门口就闻见了，鱼已经出锅，拿醋烧的。
     - halves: [{ text: 是白的，一粒一粒的, fits: [salt, sugar] }, { text: 不是咸的, fits: [vinegar, sugar] }]
-      text: 白糖买对了。纸袋角上漏了一点，一路上两个人轮着拿手指头接。
+      text: 白糖买对了。纸袋漏了个角，到家剩了半袋。回头一看，一条白道，蚂蚁都排上了。
   wrong: 拎回去，家里人举着看了半天，说：「也行吧，先搁着。」又跑了一趟。
   dissonance: { text: 一人买了一样。家里人接过去，笑得直不起腰。 }
   memory: 只记得半句
@@ -46,9 +46,9 @@
     - { id: quilt, text: 被垛里头 }
   ways:
     - halves: [{ text: 放的时候踩了凳子, fits: [tin, basket] }, { text: 听见铁盖子响了, fits: [tin, jar] }]
-      text: 铁盒里压着一张纸条：「一人一块，多了没有。」两个人真就一人拿了一块。
+      text: 铁盒里没有糖，就一张纸条：「就知道是你俩。」翻过来，背面粘着两块，一人一块。
     - halves: [{ text: 放的时候没踩凳子, fits: [jar, quilt] }, { text: 一点儿响动都没有, fits: [basket, quilt] }]
-      text: 手伸进被垛，摸着了。两个人蒙在被子底下，一人含了一块，谁也没说话。
+      text: 手伸进被垛，摸着了。两个人蒙在被子底下，一人含了一块。糖纸哗啦一响，被子让人掀开了。
   wrong: 翻了个底朝天，没有。大人站在门口看着，那包糖就在手里拎着。
   dissonance: { text: 一人翻一头，翻得叮当响，把大人翻醒了。 }
   memory: 一人一块
@@ -67,7 +67,7 @@
     - { id: nine, text: 九频道 }
   ways:
     - halves: [{ text: 是个双数, fits: [two, six] }, { text: 比四大, fits: [five, six, nine] }]
-      text: 刚好唱到片头曲。两个人挤在一张马扎上，从头看到尾，谁也没眨眼。
+      text: 刚好唱到片头曲。演到一半，满屏雪花。一个举着天线，一个在底下喊：「有了！又没了！」
     - halves: [{ text: 是个单数, fits: [five, nine] }, { text: 比七小, fits: [two, five, six] }]
       text: 拧过去正唱片头曲。唱完，停电了。后头那一集，是两个人自己编着演完的。
   wrong: 拧过去，是个人在讲怎么养猪。等拧回来，已经演完了。
@@ -88,9 +88,9 @@
     - { id: cloth, text: 一块碎布 }
   ways:
     - halves: [{ text: 楼底下就捡得着, fits: [leaf, stone] }, { text: 软的，能剪开, fits: [leaf, cloth] }]
-      text: 两片叶子一样大。老师给贴在了一张纸上，底下写了两个名字。
+      text: 两片叶子贴在一张纸上，底下写了两个名字。放寒假揭下来，叶子碎没了，名字还在。
     - halves: [{ text: 得跟家里大人要, fits: [button, cloth] }, { text: 硬的，剪不动, fits: [stone, button] }]
-      text: 一颗红的，一颗蓝的，缝成了一个布老虎的两只眼睛。
+      text: 一颗红的，一颗蓝的，缝成了布老虎的两只眼睛。放学路上，两件褂子都敞着一个扣儿。
   wrong: 全班就你俩带错了。站在后头互相看了一眼，憋着没敢笑。
   dissonance: { text: 一个带对了，一个带错了。带对的那个举着手说：「我们俩合用一个。」 }
   memory: 两个名字
@@ -109,7 +109,7 @@
     - { id: chimney, text: 厂里的砖烟囱 }
   ways:
     - halves: [{ text: 往河边飞的, fits: [willow, pier] }, { text: 落在木头上了, fits: [willow, pole] }]
-      text: 就在柳树杈上，歪着头往下看。吹了声口哨，它落在两个人当中了。
+      text: 就在柳树杈上，歪着头往下看。吹了声口哨，飞下来的是两只。
     - halves: [{ text: 往厂子那边飞的, fits: [pole, chimney] }, { text: 落在砖头石头上了, fits: [pier, chimney] }]
       text: 烟囱根底下，一地它掉的灰毛。喊了两声，它从梯子上蹦下来了。
   wrong: 找到天黑也没找着。回到楼顶，它早在笼子里站着了。
@@ -132,7 +132,7 @@
     - { id: far_post, text: 桥那头的邮筒 }
   ways:
     - halves: [{ text: 在桥这头, fits: [near_stop, near_post] }, { text: 有个站牌, fits: [near_stop, far_stop] }]
-      text: 两个人从两边跑过来，差点在站牌底下撞上。
+      text: 两个人从两边跑过来，在站牌底下撞上了。一抬头，要坐的那趟车刚开走。
     - halves: [{ text: 得过了桥, fits: [far_stop, far_post] }, { text: 是个绿的邮筒, fits: [near_post, far_post] }]
       text: 绿邮筒边上，一人靠一边，都说自己刚到。
   wrong: 地方记错了，可错到了一处。站了半天，都觉得自己没错。
@@ -155,7 +155,7 @@
     - halves: [{ text: 是礼拜二, fits: [tue_math, tue_english] }, { text: 是英语, fits: [tue_english, thu_english] }]
       text: 全班就你俩背了单词。卷子发下来，老师说，今天先考默写课文。
     - halves: [{ text: 是礼拜四, fits: [thu_math, thu_english] }, { text: 是数学, fits: [tue_math, thu_math] }]
-      text: 头天晚上刚对过那道大题。卷子一翻，两个人在两排上都坐直了。
+      text: 卷子一翻，头一道就是昨晚对过的。两张都是满分，都忘了写名字，在黑板边上贴了一个礼拜。
   wrong: 一块儿复习错了。两张卷子，错得一模一样，老师看了好几眼。
   dissonance: { text: 一个复习了这门，一个复习了那门。考完对了对，一块儿叹了口气。 }
   memory: 半块黑板
@@ -174,7 +174,7 @@
     - { id: him_red, text: 红封皮，男的唱的 }
   ways:
     - halves: [{ text: 是个女的唱的, fits: [her_blue, her_red] }, { text: 封皮是蓝的, fits: [her_blue, him_blue] }]
-      text: 一副耳机一人一只，从街口听到楼底下，又从头听了一遍。
+      text: 一人一只耳机，听到楼底下，才听清唱的是什么。两个人都把耳机摘了，一个看树，一个看鞋。
     - halves: [{ text: 是个男的唱的, fits: [him_blue, him_red] }, { text: 封皮是红的, fits: [her_red, him_red] }]
       text: 就是这首。一人一只耳机，线不够长，走路只好挨着走。
   wrong: 买回来一放，是教广播体操的。听了一个暑假，都会做了。
@@ -220,7 +220,7 @@
     - halves: [{ text: 是三号楼, fits: [three_two, three_four] }, { text: 是四门, fits: [three_four, five_four] }]
       text: 门一开，满屋子的人一块儿喊：「就等你俩了！」
     - halves: [{ text: 是五号楼, fits: [five_two, five_four] }, { text: 是二门, fits: [three_two, five_two] }]
-      text: 楼梯上就听见碰杯了。推门进去，正好留着两个挨着的座。
+      text: 楼梯上就听见碰杯了。坐下才想起来，红包也忘在家里，跟请帖搁在一块儿呢。
   wrong: 敲开了，也在办喜事。坐下吃了两口才发现，新郎不认识。
   dissonance: { text: 一个上了这个门，一个上了那个门，隔着楼道窗户互相招手。 }
   memory: 就等你俩了
@@ -243,7 +243,7 @@
     - halves: [{ text: 是礼拜四, fits: [thu_am, thu_pm] }, { text: 得空着肚子去, fits: [tue_am, thu_am] }]
       text: 头一个号。出来天还早，三个人在医院门口喝了碗豆浆。
     - halves: [{ text: 是礼拜二, fits: [tue_am, tue_pm] }, { text: 吃了中午饭再去, fits: [tue_pm, thu_pm] }]
-      text: 去了正好叫到号。大夫说挺好，老人把这两个字念了一路。
+      text: 正好叫到号，大夫说挺好。出了大门，老人才说，这阵子总头晕，刚才没敢讲。三个人又进去了。
   wrong: 去错了日子。大夫说来都来了，顺手给量了个血压。
   dissonance: { text: 一个请了这天假，一个请了那天假。两天都陪着去了一趟。 }
   memory: 头一个号
@@ -264,7 +264,7 @@
     - halves: [{ text: 就在门口，没拿远, fits: [lintel, mat] }, { text: 得弯腰才够得着, fits: [mat, saddle] }]
       text: 掀开垫子，钥匙底下压着张字条，是老人的字：「又忘了吧。」
     - halves: [{ text: 不在楼上, fits: [shed_top, saddle] }, { text: 得踮起脚, fits: [lintel, shed_top] }]
-      text: 踮着脚摸了一手灰，摸着了。钥匙上还拴着当年那截红毛线。
+      text: 踮着脚摸着了，还拴着当年那截红毛线。插进去，拧不动。锁早换过了。
   wrong: 摸了一手灰，没有。两个人坐在楼梯上，等开锁的来。
   dissonance: { text: 一人翻一处，都没有。末了发现窗户没关。 }
   memory: 又忘了吧
@@ -285,9 +285,9 @@
     - { id: ma_gym, text: 教体育的老马 }
   ways:
     - halves: [{ text: 姓马, fits: [ma_watch, ma_gym] }, { text: 从前教体育的, fits: [liu_gym, ma_gym] }]
-      text: 喊了一声，那人站住了，回头就是一嗓子：「立正！」
+      text: 喊了一声，那人回头就是一嗓子：「立正！」喊完自己先晃了晃，你俩一边一个扶住了。
     - halves: [{ text: 姓刘, fits: [liu_watch, liu_gym] }, { text: 从前修表的, fits: [liu_watch, ma_watch] }]
-      text: 喊了一声，那人回过头，先看了看你俩手腕上的表。
+      text: 喊了一声，那人没认出来。低头看见你俩手腕上的表，笑了：「这两块，我修过。」
   wrong: 喊错了。那人摆摆手，也想不起来你俩叫什么。
   dissonance: { text: 一个喊这个，一个喊那个。那人左右看看，走了。 }
   memory: 喊住的那个人
@@ -306,7 +306,7 @@
     - { id: before_bed, text: 临睡前那格 }
   ways:
     - halves: [{ text: 是白天吃的, fits: [before_am, after_noon] }, { text: 得空着肚子吃, fits: [before_am, before_bed] }]
-      text: 搁回去了，一格不差。盖上盖子，又打开数了一遍。
+      text: 搁回去了，一格不差。盖上盖子，两个人对着看了看：那今天的，吃了没有？
     - halves: [{ text: 天黑了才吃, fits: [after_eve, before_bed] }, { text: 吃饱了再吃, fits: [after_noon, after_eve] }]
       text: 搁对了。一个倒水，一个数片，配合得跟药房似的。
   wrong: 说得都挺有把握。拿去药店一问，人家说不是这格。

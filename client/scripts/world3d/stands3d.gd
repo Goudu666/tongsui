@@ -9,7 +9,7 @@ const OF := {
 	"qing_teen": ["nape", "straps", "tuck"], "mei_teen": ["bow", "elbow", "band"],
 	"qing_young": ["arms", "neck", "sling"], "mei_young": ["arms", "clasp", "shoulder"],
 	"qing_middle": ["akimbo", "wide", "arms"], "mei_middle": ["clasp", "arms", "hip"],
-	"qing_old": ["akimbo", "chin", "back"], "mei_old": ["back", "waist"],
+	"qing_old": ["muff", "chin", "back"], "mei_old": ["back", "waist"],
 }
 
 ## 同岁的两个人并排，涂黑了分不清的几对：[小满的站法, 阿蘅的站法]。两张剪影重叠六成半以上算分不清（tools/shots/silhouette.gd 的线）
@@ -122,6 +122,14 @@ func _tuck() -> Dictionary:
 ## 两腿叉开，重量一边一半，胯往前懒
 func _wide() -> Dictionary:
 	return _of({"hips": Vector3(-0.12, 0.03, 0.0), "spine": Vector3(-0.07, 0.0, 0.0), "chest": Vector3(0.14, -0.05, 0.0), "head": Vector3(0.02, -0.10, 0.05), "x": 0.0, "z": 0.050, "ft_l": [0.95 if f.stage == "old" else 1.35, 0.0, 0.010, 0.0, 0.36], "ft_r": [0.95 if f.stage == "old" else 1.35, 0.0, -0.006, 0.0, 0.36], "look": Vector2(-0.10, 0.06)})
+
+
+## 揣着手：两只手对着塞进袖筒里，背更驼一点。老年小满专有的（叉着腰和老年阿蘅涂黑了是一个人，叉腰归她）
+func _muff() -> Dictionary:
+	var H: float = f.height
+	var arm := func(up: float) -> Dictionary:
+		return {"on": "hips", "at": Vector3(0.030 * H, up * H, float(f._spec.hip_half) + 0.062 * H), "fd": Vector3(-1.0, 0.08, 0.05), "pn": Vector3(0, 0, -1), "pl": Vector3(1.0, -0.6, -0.1), "point": "wrist", "grip": "fist"}
+	return _with(_far_leg(0.5), {"chest": Vector3(0.06, -0.06, -0.03), "cl_l": Vector3(0, 0.05, 0.08), "cl_r": Vector3(0, 0.05, 0.08), "arm_l": arm.call(0.121), "arm_r": arm.call(0.109), "look": Vector2(0.10, 0.02)})
 
 
 ## 两手叉腰，肚子往前挺着：小孩是神气，中年人是在想事

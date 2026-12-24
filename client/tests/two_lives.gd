@@ -40,6 +40,7 @@ var t0 := 0
 var _tick := 0.0
 var _hooked: Node = null
 var _card_sig := ""
+var _tell_tag := ""
 var _card_at := 0.0
 var _turn := -1
 var _plan := {}        ## 这一段打算做什么 { slot, turn, kind, until }
@@ -237,6 +238,8 @@ func _where_am_i(btns: Array) -> String:
 		return "sealed"
 	if m.fx.is_busy():
 		return "card"
+	if m.tells.on:
+		return "tell_" + str(m.tells.step)
 	if m.after.on:
 		return "after"
 	if m.knocks.busy():
@@ -345,7 +348,7 @@ func _process(delta: float) -> void:
 		btns = _buttons(m.modal_card)
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
-	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1)]
+	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1) + m.tells.step]
 	if m.after.on:
 		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
 	if m.waits.still() != _still:
@@ -369,6 +372,9 @@ func _process(delta: float) -> void:
 	if m.drama.on:  # 重场戏：一句一句点过去
 		m.drama.tap()
 		return
+	if m.tells.on:
+		_do_tell()
+		return
 	if m.keeps.busy():
 		return
 	if m.screen.visible:
@@ -381,6 +387,22 @@ func _process(delta: float) -> void:
 			return
 		if not m.focus.auto():  # 照着心思过的时候人不用动
 			_do_world()
+
+
+## 亲口告诉 TA：TA 走过来了就挑一样接，别的一句一句点过去
+func _do_tell() -> void:
+	var t: Control = m.tells
+	var tag := "%s_%s" % [t.view.get("id", ""), t.step]
+	if tag != _tell_tag:
+		_tell_tag = tag
+		_say("tell", {"id": str(t.view.get("id", "")), "step": t.step, "line": t._said, "told": (t.view.get("told", {}) as Dictionary).keys()})
+		_shot("tell_" + tag)
+	var can := _buttons(t._row)
+	if t.step == "come":
+		if not can.is_empty():
+			_press(can[rng.randi() % can.size()], "tell")
+		return
+	t.tap()
 
 
 func _do_page(btns: Array) -> void:

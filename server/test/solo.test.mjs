@@ -93,7 +93,8 @@ for (let i = 0; i < 30 * TICK; i++) r.loop();
 assert.equal(JSON.stringify([r.life().turn, r.life().world.minute, r.life().world.actors.mei]), frozen, "人不在，日子不走");
 assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).length, 0, "电脑没报错");
 
-// 7. 我用「做一回」做正经事（现在的客户端都这么发，不写 a.action，只在这一段的 runs 里记一条）：电脑看得见，多半过来一起，搭得上伴
+// 7. 我用「做一回」做正经事（现在的客户端都这么发，不写 a.action，只在这一段的 runs 里记一条）：电脑看得见，多半过来一起，搭得上伴。
+// 房间的种子每回不一样，段数少了偶尔会不到六成（12 段里 7 段），所以多过几天，量够三十来段
 {
   const ME2 = "user-solo-once";
   const made2 = rpc("rpcLifelineCreate", ME2, { name: "小满", solo: true });
@@ -106,7 +107,7 @@ assert.equal(logger.lines.filter((l) => l[0] === "warn" && /pal/.test(l[1])).len
   const t0 = r2.life().turn;
   let n = 0, slots = 0, joined = 0, together = 0, key = "", mine = null, same = false;
   const close = () => { if (mine) { slots++; if (same) joined++; } };
-  while (r2.life().turn < t0 + 3 && n < 40 * 60 * TICK) {
+  while (r2.life().turn < t0 + 9 && n < 120 * 60 * TICK) {
     const life = r2.life();
     const w = life.world;
     const msgs = [];

@@ -44,7 +44,11 @@ interface DuoState {
 
 /** 怎么成的：一句话、留下的一样东西、两个人之间添了什么。ok: false 是没成（只有整件事就是这场戏的才用） */
 interface DuoOut { ok?: boolean; text: string; memory: string | null; bond: Partial<Bond>; flags: string[] }
-interface DuoSceneContent { outs: { [out: string]: DuoOut } }
+interface DuoSceneContent {
+  outs: { [out: string]: DuoOut };
+  /** 挂在主线上的：开场那张纸上写什么（不写就用那件事自己的标题和字） */
+  intro?: { title: string; text: string };
+}
 interface DuoContent { [scene: string]: DuoSceneContent }
 
 interface LifeEvent {
@@ -78,6 +82,11 @@ interface DuoScene {
 
 function duoScene(id: string): DuoScene | null {
   if (id === "note") return DUO_NOTE;
+  if (id === "hands") return DUO_HANDS;
+  if (id === "bike") return DUO_BIKE;
+  if (id === "torch") return DUO_TORCH;
+  if (id === "rain") return DUO_RAIN;
+  if (id === "ward") return DUO_WARD;
   return null;
 }
 

@@ -36,6 +36,7 @@ const SEALED := 38     ## c→s {k, text} 写上封死 | {k, n, read: true} 拆�
 const FOCUS := 40      ## c→s {id} 定心思 | {on} 日子自己过 / 自己来 | {mine} 这一段归我 / 接着照过 | {join} 岔口上过去找 TA | {hold} 正看着卡，先别走。WORLD 带着 focus 的服务器才认
 const DUO := 39        ## 双人戏（duet/duo_ui.gd）。c→s {hi: true} 台子摆好了；其余一场一个样（传纸条：{pick} | {ink, n} | {up} | {guess} | {tell}）；s→c {full} 换幕时的整份 | {over, keep} 演完了 | 对方的每一下。事件里带着 duo 的服务器才认
 const GATE := 41       ## c→s {on}  投胎推门：我按着门、松手了；s→c {role, on} 对门的手。快照的 home 带着 gate 的服务器才认
+const ASIDE := 42      ## 插一手（duet/aside_ui.gd）。c→s {look} 正看着 TA 那张卡 | {say: 选项} 指一项 | {grab: 选项} 替 TA 说了；s→c {event, by, kind, id | on} 两边都收。事件里带着 aside 的服务器才认
 ## 从这个协议版本起才有传承（老物件、再来一世）。服务器或对门的安装包比它旧，就不给「再来一世」的按钮
 const LEGACY_SINCE := 3
 ## 从这个协议版本起服务器认 ACT 的 action（点位菜单）。服务器比它旧，就只给菜单头一件，不摆别的选项

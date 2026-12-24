@@ -1,5 +1,5 @@
 {
- "version": "ffd48ca01a5c",
+ "version": "ac8e841e0536",
  "drama": {
   "recall": {
    "letter": {
@@ -79073,7 +79073,7 @@
    "kind": "mirror",
    "stage": "middle",
    "seasons": [],
-   "weight": 12,
+   "weight": 30,
    "where": "hallway",
    "when": [
     390,
@@ -79082,7 +79082,7 @@
    "hint": "楼道里有人捎来一把钥匙。",
    "requires": {
     "minAge": 33,
-    "maxAge": 42,
+    "maxAge": 57,
     "either": {
      "flags": [
       "saw_village"
@@ -117630,6 +117630,184 @@
     "scene": "note",
     "alone": true
    }
+  },
+  {
+   "id": "u_hands",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    1260,
+    1380
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 20,
+    "maxAge": 29,
+    "minClose": 20,
+    "notFlags": [
+     "married_other",
+     "p_estranged",
+     "p_married",
+     "rx_fh_other"
+    ]
+   },
+   "title": "头一回牵手",
+   "text": "晚上十点，沿着河往回走。路灯隔一盏坏一盏，两只手垂在中间，差一拳。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "hands",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_torch",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    1140,
+    1320
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 16,
+    "maxAge": 17,
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "认座位",
+   "text": "明天考试，今晚停了电。考场的门没锁，手电就一支，一个照着，一个拿着准考证往里走。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "torch",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_rain",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    1020,
+    1260
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 47,
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "共一把伞",
+   "text": "下班赶上大雨，两个人就一把伞。这条街不长，水坑可不少。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "rain",
+    "alone": true
+   }
   }
  ],
  "families": [
@@ -137815,6 +137993,25 @@
     }
    ]
   },
+  "aside": {
+   "bond": {
+    "heed": {
+     "close": 0.5,
+     "sync": 0.5
+    },
+    "let": {
+     "close": 1,
+     "sync": 1
+    }
+   },
+   "lines": {
+    "heed": "{b}指的就是这一项，{a}听了。",
+    "defy": "{b}指的是「{x}」，{a}没听。",
+    "let": "这话是{b}抢着替{a}说的，{a}由着了。",
+    "bar": "{b}抢着说「{x}」，{a}没让。"
+   },
+   "epitaph": "{a}替{b}出过 {x} 回主意，{b}听了 {y} 回。"
+  },
   "gate": {
    "pull": "{b}差 {x} 分。{a}把自己那份往这边推了推，两个人一块儿过去了。",
    "money": "{b}差 {x}。{a}没吭声，把钱塞进了{b}的兜里。",
@@ -138171,6 +138368,215 @@
      ]
     }
    ]
+  },
+  "hands": {
+   "outs": {
+    "past": {
+     "text": "到了楼门口，谁也没松。两个人牵着走过了头，又折回来，从头送了一遍。",
+     "memory": "走过了头",
+     "bond": {
+      "close": 4,
+      "sync": 2
+     },
+     "flags": []
+    },
+    "door": {
+     "text": "一路牵到楼门口。{c}先松的手，松开以后那只手在兜里揣着，一直没拿出来。",
+     "memory": "揣在兜里的手",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "lamps": {
+     "text": "每走到一盏亮的底下，就有一只手缩回去。过了{n}盏，才在黑地里牵上。",
+     "memory": "坏掉的路灯",
+     "bond": {
+      "close": 3,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "short": {
+     "text": "牵上了，没走几步，{c}的手先抽了回去，装作去拢头发。{o}的手还伸在那儿。",
+     "memory": "还伸着的手",
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    }
+   }
+  },
+  "bike": {
+   "outs": {
+    "fly": {
+     "text": "下桥那段谁也没捏闸。风灌了一嘴，两个人喊的是什么，谁也没听清。",
+     "memory": "没捏闸的下坡",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "brake": {
+     "text": "下桥那段，{b}一路捏着闸，闸皮吱吱地响。后座上的{a}喊了一道快点。",
+     "memory": "吱吱响的闸",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "push": {
+     "text": "上桥那段是{b}跳下来推的。推到桥当中，{a}让出车座，坐到后头去了。",
+     "memory": "推上去的桥",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "dab": {
+     "text": "歪歪扭扭过的桥，{n}回脚点了地。每回都是后座上的先笑。",
+     "memory": "歪歪扭扭的桥",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "crash": {
+     "text": "下桥冲得太快，连人带车躺在桥面上。先看车，车没事，才想起来看膝盖。",
+     "memory": "膝盖上的疤",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    }
+   },
+   "intro": {
+    "title": "骑车过桥",
+    "text": "车就一辆，一个蹬，一个坐后头。桥是拱起来的，先上坡，到了当中换人，再往下滑。"
+   }
+  },
+  "torch": {
+   "outs": {
+    "read": {
+     "text": "一个照着念号，一个数着往里走。两个座位都坐了一坐，凳子是凉的。",
+     "memory": "一支手电",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "bump": {
+     "text": "黑地里撞翻了{n}把椅子，哐当哐当的。扶起来，对齐了，才接着找。",
+     "memory": "撞翻的椅子",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "cat": {
+     "text": "手电扫过去，两点绿光。两个人一块儿叫出了声，猫先跑的。",
+     "memory": "考场里的猫",
+     "bond": {
+      "sync": 1,
+      "close": 3
+     },
+     "flags": []
+    },
+    "dazzle": {
+     "text": "{c}的手电老往{o}脸上晃。座位找着了，{o}眼前还飘着一块绿的。",
+     "memory": "眼前那块绿",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    }
+   }
+  },
+  "rain": {
+   "outs": {
+    "tilt": {
+     "text": "到了檐下一看，{d}身上是干的，{w}湿了大半边。问起来，{w}说是风大。",
+     "memory": "湿了的半边",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "half": {
+     "text": "一人湿了一边肩膀。挨着的那两边，都是干的。",
+     "memory": "干的那一边",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "splash": {
+     "text": "水坑一个没落下。鞋里灌满了，走一步响一声，响了一路。",
+     "memory": "两双湿鞋",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    },
+    "run": {
+     "text": "伞一收，跑了。到了檐下，两个人都往下滴水，谁也没说后悔。",
+     "memory": "收起来的伞",
+     "bond": {
+      "sync": 2,
+      "close": 3
+     },
+     "flags": []
+    }
+   }
+  },
+  "ward": {
+   "outs": {
+    "both": {
+     "text": "一宿谁也没合眼。热水来回递了{n}杯，话没说几句。窗户外头白了。",
+     "memory": "递过来的热水",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "lean": {
+     "text": "{s}睡着了，靠着{w}的肩膀。天亮的时候，{w}那条胳膊抬不起来了。",
+     "memory": "不敢动的肩膀",
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "turns": {
+     "text": "一个睡，一个守着，轮着来的。天亮一对，谁也说不清自己睡了多久。",
+     "memory": "轮着守的夜",
+     "bond": {
+      "sync": 2,
+      "close": 3
+     },
+     "flags": []
+    },
+    "blanket": {
+     "text": "两个人都睡着了。天亮时身上多了一条毯子。问护士，护士说不是她盖的。",
+     "memory": "多出来的毯子",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    }
+   },
+   "intro": {
+    "title": "后半夜",
+    "text": "里头刚睡安稳，两个人出来，坐在走廊的长椅上。灯隔一盏亮一盏，开水房还有热水。"
+   }
   }
  },
  "letters": {
@@ -142098,6 +142504,10 @@
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {
@@ -142315,6 +142725,10 @@
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {
@@ -142561,6 +142975,10 @@
      "flags": [
       "p_bridge"
      ]
+    },
+    "duo": {
+     "scene": "bike",
+     "alone": false
     }
    },
    {
@@ -150758,6 +151176,10 @@
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "ward",
+     "alone": false
     }
    },
    {
@@ -151497,6 +151919,10 @@
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "ward",
+     "alone": false
     }
    },
    {
@@ -151942,6 +152368,10 @@
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "ward",
+     "alone": false
     }
    },
    {
@@ -152145,6 +152575,10 @@
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "ward",
+     "alone": false
     }
    },
    {
@@ -152442,6 +152876,10 @@
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "ward",
+     "alone": false
     }
    },
    {
@@ -159557,6 +159995,11 @@
   "pact": 2,
   "night": 40,
   "keep": 3,
+  "seek": {
+   "perDay": 2,
+   "chance": 0.2,
+   "close": 0.4
+  },
   "list": [
    {
     "id": "study",

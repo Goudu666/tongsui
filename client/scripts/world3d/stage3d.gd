@@ -851,6 +851,9 @@ func _apply_time() -> void:
 		set3d.set_beams(sun.light_color, clear * lerpf(1.0, 0.45, elev), clear * smoothstep(930.0, 1080.0, minute), _lamp_on)
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
+	_sun_skin = Look.sun_skin(sun.light_color, env.ambient_light_color, key, minute, night)
+	for f in figures.values() + folk_figs.values():
+		f.sunlit(_sun_skin)
 	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
 	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
@@ -1014,6 +1017,7 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
+			f.sunlit(_sun_skin)
 		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)
 		f.heading = INF
@@ -1164,6 +1168,7 @@ const VEIL_BACK := 0.55                ## 立在人后头多远（米）
 const VEIL_SIZE := Vector2(9.0, 2.6)   ## 宽几米，高是大人身高的几倍
 var _veil: MeshInstance3D
 var veil_col := Color.WHITE
+var _sun_skin: Array = Look.FACE_NIGHT    ## 太阳那份光照在皮肤上收几成，亮面、暗面各一份（look3d.gd 的 sun_skin）
 var veil_on := 0.0
 
 func _sync_veil() -> void:
@@ -1466,6 +1471,7 @@ func _sync_folks() -> void:
 			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
 			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
+			f.sunlit(_sun_skin)
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
 		var walking := false

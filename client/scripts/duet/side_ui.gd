@@ -23,7 +23,6 @@ var call_btn: Button           ## 「TA 在楼顶等你」
 var haptics := true            ## 测试关掉
 var _asked := -1.0
 var _t := 0.0
-var _napping := false
 
 
 func _init(main: Node) -> void:
@@ -189,14 +188,8 @@ func _keep_tall() -> void:
 
 ## 台子背后自己有实景：街上那份先停着，一台机器同一时间只画一份（同 duo_ui.gd）
 func _nap(on: bool) -> void:
-	var s3: Node = m.world.stage3d if m.world != null else null
-	if on == _napping or s3 == null or on and not s3.active():
-		return
-	_napping = on
-	var mode := SubViewport.UPDATE_DISABLED if on or not s3.active() else SubViewport.UPDATE_ALWAYS
-	s3.vp.render_target_update_mode = mode
-	s3.soft_vp.render_target_update_mode = mode
-	s3.root3d.process_mode = Node.PROCESS_MODE_DISABLED if on or not s3.active() else Node.PROCESS_MODE_INHERIT
+	if m.world != null:
+		m.world.stage3d.nap("side", on)
 
 
 func _cue(cue_name: String, db: float, pitch: float) -> void:

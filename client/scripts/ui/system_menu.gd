@@ -205,9 +205,18 @@ func open_album(wall := false) -> void:
 			studio.finder.visit(map, season))
 	album.closed.connect(func() -> void:
 		album = null
+		_nap(false)
 		_cue("back"))
 	add_child(album)
+	_nap(true)
 	_cue("page")
+
+
+## 相册是一整页纸，街景全盖住了：底下的 3D 先停着
+func _nap(on: bool) -> void:
+	var world: Variant = main.get("world")
+	if world != null and is_instance_valid(world):
+		world.stage3d.nap("album", on)
 
 
 func close_studio() -> void:
@@ -529,6 +538,9 @@ func _build() -> void:
 	var vnote := "每处地方都是实时 3D；手机吃力会自动降画质"
 	if Stage3D.mode == "auto" and Stage3D.auto_off:
 		vnote = "这台设备跑 3D 有点卡，先换成了 2D；点「实时 3D」硬开"
+	elif Stage3D.phone() and Stage3D.mode != "off":
+		var told: String = Stage3D.Heat.words()
+		vnote = told if told != "" else ("一直画满帧，手机会热一些" if Stage3D.smooth else "没人动的时候少画几帧，手机凉快")
 	var nrow := HBoxContainer.new()
 	nrow.add_theme_constant_override("separation", P.SP_S)
 	_body.add_child(nrow)
@@ -536,6 +548,12 @@ func _build() -> void:
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# 要紧的时候切几个镜头（world3d/director3d.gd）：看着晕的人能关掉
+	if Stage3D.phone() and Stage3D.mode != "off":
+		var calm := _quiet(nrow, "换省电" if Stage3D.smooth else "换更顺", func() -> void:
+			Stage3D.set_smooth(not Stage3D.smooth)
+			_build())
+		calm.size_flags_horizontal = Control.SIZE_SHRINK_END
+		calm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if Stage3D.mode != "off":
 		var film := _quiet(nrow, "关电影镜头" if Director.enabled() else "开电影镜头", func() -> void:
 			Director.choose(not Director.enabled())

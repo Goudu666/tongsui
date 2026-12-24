@@ -57,6 +57,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		_say("%s 进图 %d ms" % [id, Time.get_ticks_msec() - t0])
 		await _look(id)
+	_say("电池 %s | 一小时掉 %.3f" % [Heat.read(), Heat.drain])
 	_say("DONE")
 	await get_tree().create_timer(5.0).timeout
 	get_tree().quit()

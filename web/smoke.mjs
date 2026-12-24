@@ -48,6 +48,19 @@ try {
       break; // 页面卡死以后调试口也不回话，后面的不用试了
     }
   }
+  // 手机浏览器里开：该认出是手机，没人碰就锁在三十帧（shell.html 的 TongsuiBeat）。电脑上不锁
+  if (!bad) {
+    const pc = await page.eval("TongsuiBeat.fps");
+    await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36" });
+    await page.goto();
+    let phone = 0;
+    for (let i = 0; i < 30 && phone !== 30; i++) {
+      await sleep(2000);
+      phone = await page.eval("window.TongsuiBeat?.fps");
+    }
+    if (pc === 0 && phone === 30) console.log("✓ 手机浏览器：歇着的时候锁在 30 帧");
+    else { bad++; console.error(`✗ 锁帧不对：电脑上 ${pc}（该是 0），手机上歇着 ${phone}（该是 30）`); }
+  }
 } finally {
   page.close();
 }

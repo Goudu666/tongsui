@@ -43,7 +43,14 @@ func _initialize() -> void:
 	# 挡位：都要能整除刷新率
 	check(Pace.gears_for(60.0) == [60.0, 30.0], "60 Hz 该是 60 / 30")
 	check(Pace.gears_for(90.0) == [45.0, 30.0], "90 Hz 该是 45 / 30，现在 %s" % [Pace.gears_for(90.0)])
-	check(Pace.gears_for(120.0) == [60.0, 40.0], "120 Hz 该是 60 / 40")
+	check(Pace.gears_for(120.0) == [40.0, 30.0], "120 Hz 平时该是 40 / 30，现在 %s" % [Pace.gears_for(120.0)])
+	check(Pace.gears_for(120.0, true) == [60.0, 40.0, 30.0], "120 Hz 要更顺该是 60 / 40 / 30，现在 %s" % [Pace.gears_for(120.0, true)])
+	for hz: float in [48.0, 50.0, 60.0, 72.0, 90.0, 120.0, 144.0, 165.0, 240.0]:
+		for smooth: bool in [false, true]:
+			var g: Array = Pace.gears_for(hz, smooth)
+			for f: float in g:
+				check(is_equal_approx(hz / f, roundf(hz / f)), "%d Hz 的 %.1f 帧除不尽" % [hz, f])
+			check(g[-1] >= 23.0 and g[-1] <= 31.0 and g.size() >= 2, "%d Hz 的慢挡该在三十上下，现在 %s" % [hz, g])
 	check(Pace.gears_for(-1.0) == [60.0, 30.0] and Pace.gears_for(NAN) == [60.0, 30.0], "问不到刷新率当 60 Hz")
 	check(Pace.cap_for(30.0) > 30 and Pace.cap_for(30.0) < 34, "锁帧的数要比那一挡略快一点点")
 
@@ -89,12 +96,51 @@ func _initialize() -> void:
 	busy.run(400.0)
 	check(busy.pace.rung == 0 and busy.pace.gear == 0, "缓过来了该一级一级回到头，现在 %d 挡 %d 级" % [busy.pace.gear, busy.pace.rung])
 
+	# 歇着：只画慢挡，不算掉帧，也不算撑得住快挡
+	var idle := Phone.new(24.0)
+	idle.run(30.0)
+	idle.pace.rest = true
+	idle.log.clear()
+	idle.run(600.0)
+	check(idle.log.is_empty() and idle.pace.gear == 1, "歇着的时候不该换挡，换了 %s" % [idle.log])
+	var doze := Phone.new(11.0)
+	for i in 200:
+		doze.pace.rest = i % 2 == 0
+		doze.run(1.7)
+	check(doze.log.is_empty(), "一会儿歇一会儿动，撑得住的手机不该换挡，换了 %s" % [doze.log])
+	var hard := Phone.new(45.0)
+	hard.pace.rest = true
+	hard.run(60.0)
+	check(hard.pace.rung >= 1, "歇着都画不到三十帧，照样该降画质")
+
+	# 屏幕报 120，系统只给 60：四十帧就成了一长一短，换成 60 那一套
+	var liar := Phone.new(9.0, 60.0)
+	liar.pace.gears = Pace.gears_for(120.0)
+	var owe := 0.0
+	for i in 400:   # 每帧该等 25 毫秒，只能落在 16.7 的格子上
+		owe += 25.0
+		var beats := roundf(owe / (1000.0 / 60.0))
+		owe -= beats * 1000.0 / 60.0
+		var w: String = liar.pace.step(beats / 60.0)
+		if w != "":
+			liar.log.append(w)
+			break
+	check(liar.log == ["beat"] and liar.pace.gears == [60.0, 30.0], "该看出来屏幕其实是 60 赫兹，现在 %s %s" % [liar.log, liar.pace.gears])
+
 	# 发热：烫了锁慢挡，很烫隔半分钟降一级，凉了才回来
 	var hot := Phone.new(9.0)
 	hot.run(10.0)
-	hot.pace.heat = 2
+	hot.pace.heat = 1
 	hot.run(5.0)
-	check(hot.pace.gear == 1 and hot.pace.rung == 0, "烫了该锁 30 帧")
+	check(hot.pace.gear == 1 and hot.pace.rung == 0, "刚温就该锁 30 帧，别等烫了")
+	var keen := Phone.new(9.0)
+	keen.pace.warm_at = 2
+	keen.pace.heat = 1
+	keen.run(5.0)
+	check(keen.pace.gear == 0, "要更顺的，温着先不收")
+	keen.pace.heat = 2
+	keen.run(5.0)
+	check(keen.pace.gear == 1, "要更顺的，烫了也得收")
 	hot.pace.heat = 3
 	hot.run(40.0)
 	check(hot.pace.rung == 2, "很烫四十秒该降两级，现在 %d" % hot.pace.rung)
@@ -109,7 +155,10 @@ func _initialize() -> void:
 	check(hot.pace.gear == 1, "开了省电该锁 30 帧")
 
 	check(Heat.level(-1.0, 0) == 0 and Heat.level(0.86, 0) == 1 and Heat.level(0.5, 2) == 2 and Heat.level(1.02, 0) == 3 and Heat.level(-1.0, 4) == 3, "发热分级")
-	check(Heat.read().level == 0, "不是安卓一律不烫")
+	check(Heat.level(-1.0, 0, 37.0) == 0 and Heat.level(-1.0, 0, 39.0) == 1 and Heat.level(0.2, 0, 44.5) == 3, "不给余量的手机照电池温度算")
+	check(is_equal_approx(Heat.rate_of(-750000, 2500000, 50), 0.15) and is_equal_approx(Heat.rate_of(750, 2500000, 50), 0.15), "五千毫安时、750 毫安该是一小时掉 15%")
+	check(Heat.rate_of(0, 2500000, 50) == 0.0 and Heat.rate_of(500000, 0, 50) == 0.0 and Heat.rate_of(-2147483648, 2500000, 50) == 0.0, "系统不给的数当不知道")
+	check(Heat.read().level == 0 and Heat.words() == "", "不是安卓一律不烫")
 	if fails == 0:
 		print("✓ unit_pace：锁帧、降画质、往回试、发热、省电")
 	quit(1 if fails > 0 else 0)

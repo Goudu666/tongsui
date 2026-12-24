@@ -9,9 +9,9 @@ CLIENT="${CLIENT_DIR:-client}"  # 不想在仓库里生成 .godot/.uid，就把 
 
 # 第一次要导入资源。检查机压人物贴图慢，五分钟不够；导到一半就被掐掉的话，后面的单测会红一大片，看不出是这里的事
 rc=0
-timeout 900 "$GODOT" --headless --editor --quit --path "$CLIENT" >/dev/null 2>&1 || rc=$?
+timeout 1500 "$GODOT" --headless --editor --quit --path "$CLIENT" >/dev/null 2>&1 || rc=$?
 if [ "$rc" = 124 ]; then
-  echo "✗ 导入资源 15 分钟没走完，后面不用跑了"
+  echo "✗ 导入资源 25 分钟没走完，后面不用跑了"
   exit 1
 fi
 status=0

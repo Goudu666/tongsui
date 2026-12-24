@@ -1046,6 +1046,92 @@ actions:
     minutes: 30
     needs: { mood: 6 }
     together: { needs: { mood: 4 }, bond: { close: 1 }, text: 它吃了一根，又吃了一根。说好看完这根就走，说了四回。 }
+  # 长城（greatwall.yaml）：来一趟要坐火车，到了以后看云、喊山都不要钱
+  - id: cloud_watch
+    label: 看云海
+    minutes: 40
+    needs: { mood: 12 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 云漫上来，对面的山只剩个尖儿。谁也没说话，袖子挨着袖子。 }
+  - id: valley_shout
+    label: 冲山谷喊一嗓子
+    quick: true
+    minutes: 15
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 你喊 TA 的名字，TA 喊你的。山把两个名字搅在一块儿，还了回来。 }
+  - id: wall_climb
+    label: 往高处再爬一段
+    minutes: 40
+    needs: { mood: 9, energy: -8 }
+    stats: { body: 0.12 }
+    together: { needs: { mood: 6 }, bond: { close: 2 }, text: 台阶高得要用手撑。TA 先上去，回过身，把手伸下来。 }
+  - id: badge_buy
+    label: 买一枚纪念章
+    quick: true
+    minutes: 15
+    money: -2
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。 }
+  # 放灯的河湾（lantern.yaml）：天黑了才放灯，看灯不要钱
+  - id: lamp_float
+    label: 放一盏河灯
+    minutes: 30
+    requires: { hours: [1080, 1440] }
+    money: -2
+    needs: { mood: 13 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 两盏灯挨着下的水，漂出去老远还挨着。谁先认不出来的，都不肯说。 }
+  - id: lamp_watch
+    label: 看水里的影子
+    minutes: 30
+    needs: { mood: 9 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 桥在水里也有半个，合起来是个圆。一阵风来，圆的碎了，又慢慢长好。 }
+  # 雪乡（snowtown.yaml）：烤火、看山不要钱
+  - id: fire_warm
+    label: 围着火堆坐会儿
+    minutes: 40
+    needs: { mood: 11, energy: 5 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 脸烤得发烫，后背还是凉的。TA 挪过来，你们背靠着背，换着烤。 }
+  - id: snow_gaze
+    label: 看谷底那些灯
+    minutes: 30
+    needs: { mood: 10 }
+    together: { needs: { mood: 7 }, bond: { close: 1 }, text: 你说要是住那间，TA 说那间烟囱歪。挑了半天，挑中同一间。 }
+  - id: pear_bite
+    label: 买两个冻梨
+    quick: true
+    minutes: 15
+    money: -3
+    needs: { mood: 8, hunger: 4 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 凉得一块儿捂腮帮子。TA 说不吃了，过一会儿又来要一口。 }
+  - id: wood_split
+    label: 帮着码柴火
+    minutes: 40
+    needs: { mood: 6, energy: -8 }
+    stats: { body: 0.12 }
+    together: { needs: { mood: 5 }, bond: { close: 2 }, text: 一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。 }
+  # 花堤（blossom.yaml）：看花、荡秋千不要钱
+  - id: lane_stroll
+    label: 往林荫道里走走
+    minutes: 40
+    needs: { mood: 11 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 走到亭子就往回返，返到一半又想去亭子。来回走了三趟，谁也没说累。 }
+  - id: bloom_look
+    label: 蹲下看花
+    quick: true
+    minutes: 20
+    needs: { mood: 8 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: TA 替你把落在肩上的花瓣拿下来，拿完没扔，搁进兜里了。 }
+  - id: swing_sit
+    label: 荡秋千
+    minutes: 30
+    needs: { mood: 12 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 脚一齐蹬，一齐收。荡到高处 TA 抓住的不是绳子，是你的手。 }
+  - id: wreath_buy
+    label: 买一个花环
+    quick: true
+    minutes: 15
+    money: -3
+    needs: { mood: 9 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 就买了一个，轮着戴。TA 戴着歪，你伸手去扶，越扶越歪。 }
   # 百货大楼（store.yaml）：橱窗外头不要钱
   - id: window_train
     label: 趴橱窗上看小火车

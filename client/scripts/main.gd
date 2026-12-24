@@ -12,6 +12,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const PhotoCall := preload("res://scripts/ui/photo_call.gd")
 const LiftUi := preload("res://scripts/ui/lift_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const SealedUi := preload("res://scripts/ui/sealed_ui.gd")
@@ -79,6 +80,7 @@ var screen: Control      ## 全屏菜单页
 var body: VBoxContainer  ## screen 里的内容（标题页没有）
 var hud: Hud
 var gestures: GestureTray
+var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
@@ -202,6 +204,8 @@ func _ready() -> void:
 	sysmenu = SystemMenu.new()
 	sysmenu.main = self
 	add_child(sysmenu)
+	photo_call = PhotoCall.new(self)
+	sysmenu.add_child(photo_call)  # 跟取景框一层：正拿着相机也看得见 TA 在叫
 	_show_title()
 
 
@@ -1092,6 +1096,7 @@ func _make_net() -> void:
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
 		net.emote_received.connect(gestures.receive)
+		net.photo_film.connect(photo_call.on_film)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
 
@@ -1229,7 +1234,9 @@ func _resume_event(pe: Variant) -> void:
 			net.choose(str(modal.get_meta("chosen")))
 		return
 	if mine == null:
-		cards.on_event_started({"event": pe})
+		var again: Dictionary = pe.duplicate()
+		again.erase("ride")  # 车早到了，别再演一遍
+		cards.on_event_started({"event": again})
 	else:
 		_open_modal()
 		modal.set_meta("waiting_event", pe.eventId)
@@ -1332,6 +1339,7 @@ func _leave_world() -> void:
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
+	photo_call.reset()
 	lifts.reset()
 	habits.reset()
 	knocks.reset()
@@ -1668,6 +1676,7 @@ func _on_world_state(data: Dictionary) -> void:
 	duo.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
+	photo_call.on_world(data)
 	lifts.on_world(data)
 	habits.on_world(data)
 	knocks.on_world(data)

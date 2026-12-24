@@ -10,6 +10,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../human"))
@@ -32,6 +33,11 @@ def seg(x, y, a, b):
     d = np.array(b) - np.array(a)
     t = np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / (d @ d), 0, 1)
     return np.hypot(x - a[0] - d[0] * t, y - a[1] - d[1] * t), t
+
+
+def ear_z(f):
+    """耳朵中间在前后哪儿：再往后就只剩头发和后颈了。"""
+    return np.median(f.v[f.tag == 1][:, 2])
 
 
 def save(a, path):
@@ -142,8 +148,19 @@ def paint(name, c, parts, g, out, size):
     if ear.any():
         e0 = f.v[f.tag == 1]
         cy, cz = np.median(e0[:, 1]), np.median(e0[:, 2])
-        w = np.exp(-(((y - cy) / (14 * mm)) ** 2 + ((z - cz) / (9 * mm)) ** 2)) * ear
-        col = lay(col, deep, w * .45)
+        w = np.exp(-(((y - cy - 1 * mm) / (13 * mm)) ** 2 + ((z - cz) / (7 * mm)) ** 2))
+        w = soft(.40, .62, w) * ear                     # 一笔利落的影，不是一团红
+        col = lay(col, deep, w * .32)
+    # 头皮：头发贴着的地方涂成发根的颜色，发束之间开了缝，露出来的也是一片深的，不是一块块肉色
+    if g.get("hair"):
+        near = cKDTree(g["hair"][0]).query(np.where(hit[..., None], P, 1e3)[4::8, 4::8].reshape(-1, 3))[0].reshape(size // 8, size // 8)
+        # 往里收六毫米：发际线外头一点不碰，不然额头上描出一道黑边
+        p8 = P[4::8, 4::8]
+        step = np.median(np.linalg.norm(np.diff(p8, axis=1), axis=-1)[hit[4::8, 4::8][:, 1:] & hit[4::8, 4::8][:, :-1]])
+        near = ndimage.grey_dilation(np.minimum(near, .05), size=2 * int(np.ceil(6 * mm / step)) + 1)
+        near = ndimage.zoom(ndimage.gaussian_filter(near, .8), 8, order=1)
+        back = np.maximum(soft(ec[1] + 44 * mm, ec[1] + 54 * mm, y), (1 - soft(ear_z(f) + 2 * mm, ear_z(f) + 10 * mm, z)) * soft(ec[1] - 30 * mm, ec[1] - 20 * mm, y)) * ~ear
+        col = lay(col, rgb(c["hair"]) * .62, soft(11 * mm, 7 * mm, near) * back * .94)
     save(col, os.path.join(out, name + "_skin.png"))
     # ---- 明暗 ----
     bias = np.zeros((size, size))
@@ -159,7 +176,7 @@ def paint(name, c, parts, g, out, size):
     fixed = np.ones((size, size))
     fixed -= .8 * np.exp(-(((x / (4.6 * mm)) ** 2) + ((y - tip[1] + 5.4 * mm) / (1.5 * mm)) ** 2) ** 2) * fr         # 鼻底
     if ear.any():
-        fixed -= w * .75
+        fixed -= w * .55
     if g.get("hair"):
         fixed *= 1 - fringe(P, at[..., 3:6], hit, g["hair"], mm) * soft(tip[1] - 4 * mm, tip[1] + 8 * mm, y)   # 鬓角的发梢在腮上投的碎影不要
     shine = np.exp(-(((x - .6 * mm) / (1.5 * mm)) ** 2 + ((y - tip[1] - 1.6 * mm) / (2.0 * mm)) ** 2)) * fr

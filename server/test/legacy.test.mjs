@@ -502,7 +502,7 @@ const lifeOne = liveOut(G("lifeCreate")(20261110, C));
   assert.equal(past(2).value.life, 2);
   assert.equal(past(1).value.life, 1);
   assert.equal(env.record(id).life.legacy.past.length, 2);
-  assert.ok(JSON.stringify(env.record(id).life.legacy).length < 4000, "存档里跨世带着的东西要有界");
+  assert.ok(JSON.stringify(env.record(id).life.legacy).length < 9000, "存档里跨世带着的东西要有界"); // 上一世怎么演的、碰上过哪些老事、两张画，最多五六千字（again.ts），只留最近一世
   console.log("✓ 房间：没走完不能投 / 票进存档、重启后还在 / 两票齐了归档再换世 / 断在半路重开接着换 / 31 只发给新安装包 / 挑的东西对门看得见 / 大厅显示第几世");
 }
 
@@ -527,7 +527,7 @@ const lifeOne = liveOut(G("lifeCreate")(20261110, C));
   assert.equal(lg.past.length, kept, "小传只留最近几世");
   assert.deepEqual(lg.past.map((p) => p.life), Array.from({ length: kept }, (_, i) => lives - kept + 1 + i));
   assert.ok(lg.heirlooms.length <= C.heirlooms.length && new Set(lg.heirlooms).size === lg.heirlooms.length);
-  assert.ok(JSON.stringify(lg).length < 8000, "传承在存档里的大小要有界");
+  assert.ok(JSON.stringify(lg).length < 14000, "传承在存档里的大小要有界");
   console.log(`✓ 连着过 ${lives} 世：攒下 ${lg.heirlooms.length} 件老物件，小传留 ${kept} 世，先天属性每世最多多半点，传承 ${JSON.stringify(lg).length} 字节`);
 }
 

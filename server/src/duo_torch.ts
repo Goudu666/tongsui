@@ -4,6 +4,7 @@
 // 找座位的  手里的准考证只有他看得见。点哪张桌子就往哪儿走；那张没照着就是摸黑走，半道撞翻一把椅子，多费一会儿。
 // 号是挨着排的，一列往前、一列往后（蛇形）：听见两个号就算得出自己的在哪儿。
 // 有的晚上里头蹲着一只猫，光扫到它，两个人都吓一跳。
+// 上一世来过的（d.again）：猫一定在，而且认得他们。光扫到它，它不跑，跳到该坐的那张桌子上蹲着；换过手，它又先到了另一张上头。
 //
 // 服务器替着动（auto）的时候：打手电的先照两张念给你听，再照着你那张等你；找座位的听够两个号就往对的那张走，没人念就瞎走。
 
@@ -48,6 +49,9 @@ interface TorchState {
   readAt: number;
   cat: number;
   met: boolean;
+  /** 第二世：猫这一趟领着路呢（蹲在该坐的那张上）；领到过几回 */
+  guide?: boolean;
+  guided?: number;
   bumps: { [R in Role]: number };
   dazzle: { [R in Role]: number };
   faceAt: number;
@@ -84,6 +88,7 @@ function torchFresh(s: LifeState, d: DuoState, turn: number) {
   t.readAt = -9;
   t.beam = [1.5, -0.6];
   t.on = false;
+  if (d.again && turn === 1) { t.cat = t.want[lifeOther(torchHolder(d))]; t.guide = false; } // 猫先到了
   t.auto = { aim: d.clock + TORCH_AUTO_AIM, go: d.clock + TORCH_AUTO_LOST };
   d.moved = { qing: d.clock, mei: d.clock };
 }
@@ -98,6 +103,7 @@ var DUO_TORCH: DuoScene = {
       at: -1, to: -1, arrive: 0, bump: false, said: [], readAt: -9, cat: cat === a || cat === b ? -1 : cat, met: false,
       bumps: { qing: 0, mei: 0 }, dazzle: { qing: 0, mei: 0 }, faceAt: -9, reads: 0, auto: { aim: 0, go: 0 },
     };
+    if (d.again) while (d.torch.cat < 0) { var x = Math.floor(lifeRand(s) * n); if (x !== a && x !== b) d.torch.cat = x; }
     torchFresh(s, d, 0);
   },
 
@@ -150,7 +156,7 @@ var DUO_TORCH: DuoScene = {
       turn: t.turn, phase: t.phase, holder: holder, beam: [Math.round(t.beam[0] * 100), Math.round(t.beam[1] * 100)], on: t.on,
       at: t.at, to: t.to, left: Math.max(0, Math.round((t.arrive - d.clock) * 10) / 10), bump: t.bump, nos: nos, said: t.said,
       // 准考证只有找座位的那个看得见；坐下了就都知道了
-      card: !mine || t.phase === "sit" ? torchNo(t, t.want[lifeOther(holder)]) : "", cat: t.met ? t.cat : -1,
+      card: !mine || t.phase === "sit" ? torchNo(t, t.want[lifeOther(holder)]) : "", cat: d.again ? (t.guide ? t.cat : -1) : t.met ? t.cat : -1,
     };
   },
 
@@ -162,6 +168,7 @@ var DUO_TORCH: DuoScene = {
 
   dice: function (s, c, d) {
     var t = d.torch!, x = lifeRand(s);
+    if (d.again && x < 0.6) { t.met = true; t.guided = 2; return torchHow(t); }
     if (x < 0.25 && t.cat < 0) t.cat = 0;
     if (x < 0.25) t.met = true;
     else if (x < 0.5) t.dazzle[d.lead] = 4;
@@ -173,7 +180,7 @@ var DUO_TORCH: DuoScene = {
     var t = d.torch!, bumps = t.bumps.qing + t.bumps.mei;
     var glare: Role = t.dazzle.mei > t.dazzle.qing ? "mei" : "qing";
     return {
-      keep: { bumps: bumps, dazzle: { qing: t.dazzle.qing, mei: t.dazzle.mei }, cat: t.met, no: { qing: torchNo(t, t.want.qing), mei: torchNo(t, t.want.mei) } },
+      keep: { bumps: bumps, dazzle: { qing: t.dazzle.qing, mei: t.dazzle.mei }, cat: t.met, guided: t.guided || 0, no: { qing: torchNo(t, t.want.qing), mei: torchNo(t, t.want.mei) } },
       words: { n: TORCH_COUNT[Math.min(bumps, TORCH_COUNT.length - 1)], c: s.persons![glare].name, o: s.persons![lifeOther(glare)].name },
     };
   },
@@ -181,9 +188,10 @@ var DUO_TORCH: DuoScene = {
 
 var TORCH_COUNT = ["零", "一", "两", "三", "四", "五", "六", "好几"];
 
-/** 怎么成的：老往人脸上照 / 照着猫了 / 撞翻好几把椅子 / 一个念一个走 */
+/** 怎么成的：老往人脸上照 / 猫领着找着的 / 照着猫了 / 撞翻好几把椅子 / 一个念一个走 */
 function torchHow(t: TorchState): string {
   if (t.dazzle.qing + t.dazzle.mei >= 4) return "dazzle";
+  if (t.guided) return "guide";
   if (t.met) return "cat";
   return t.bumps.qing + t.bumps.mei >= 2 ? "bump" : "read";
 }
@@ -192,7 +200,15 @@ function torchAim(d: DuoState, t: TorchState, role: Role, x: number, y: number, 
   t.beam = [lifeClamp(x, -0.8, TORCH_COLS - 0.2), lifeClamp(y, -1.2, TORCH_ROWS)];
   t.on = on;
   duoTell(d, d.auto[role] ? null : lifeOther(role), { beam: [Math.round(t.beam[0] * 100), Math.round(t.beam[1] * 100)], on: on }, out);
-  if (t.cat < 0 || t.met || !on || torchFar(t, t.cat) > 0.45) return;
+  if (t.cat < 0 || (d.again ? t.guide : t.met) || !on || torchFar(t, t.cat) > 0.45) return;
+  if (d.again) { // 认得他们：不跑，领着去
+    var from = t.cat;
+    t.met = t.guide = true;
+    t.guided = (t.guided || 0) + 1;
+    t.cat = t.want[lifeOther(torchHolder(d))];
+    duoTell(d, null, { cat: from, to: t.cat }, out);
+    return;
+  }
   t.met = true;
   duoTell(d, null, { cat: t.cat }, out);
 }
@@ -225,7 +241,7 @@ function torchAutoAim(s: LifeState, d: DuoState, t: TorchState, role: Role, walk
     for (var i = 0; i < TORCH_COLS * TORCH_ROWS; i++) if (torchFar(t, i) < 0.3 && t.said.indexOf(i) < 0) { torchRead(d, t, i, out); return; }
   }
   var to = want;
-  if (t.said.length < 2) { do { to = Math.floor(lifeRand(s) * TORCH_COLS * TORCH_ROWS); } while (to === want || t.said.indexOf(to) >= 0); }
+  if (t.said.length < 2 && !t.guide) { do { to = Math.floor(lifeRand(s) * TORCH_COLS * TORCH_ROWS); } while (to === want || t.said.indexOf(to) >= 0); }
   torchAim(d, t, role, to % TORCH_COLS, Math.floor(to / TORCH_COLS), true, out);
 }
 
@@ -233,7 +249,7 @@ function torchAutoAim(s: LifeState, d: DuoState, t: TorchState, role: Role, walk
 function torchAutoGo(s: LifeState, d: DuoState, t: TorchState, role: Role, out: DuoMsg[]) {
   if (t.to >= 0) { t.auto.go = Math.max(t.auto.go, t.arrive + TORCH_AUTO_LOST); return; }
   var want = t.want[role];
-  var known = t.said.length >= 2 || t.said.indexOf(want) >= 0;
+  var known = t.guide || t.said.length >= 2 || t.said.indexOf(want) >= 0;
   if (known && d.clock - t.readAt > TORCH_AUTO_THINK && t.on && torchFar(t, want) < TORCH_LIT) { torchGo(d, t, role, want, out); return; }
   if (d.clock < t.auto.go) return;
   t.auto.go = d.clock + TORCH_AUTO_LOST;

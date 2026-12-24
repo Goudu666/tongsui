@@ -124936,7 +124936,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "85313b74b75f",
+ "version": "3d99ffdc5acf",
  "drama": {
   "recall": {
    "letter": {
@@ -153583,6 +153583,15 @@ var CONTENT: Content = {
  "duo": {
   "note": {
    "outs": {
+    "same": {
+     "text": "画的又是{x}。纸背面透出来的旧印子，一笔一笔都对得上。",
+     "memory": "描过的画",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
     "quick": {
      "text": "一张{x}，一张{y}，都是一眼猜着的。下课铃响了，纸条折了四折，两个人抢着往自己铅笔盒里塞。",
      "memory": "铅笔盒里的画",
@@ -153619,6 +153628,7 @@ var CONTENT: Content = {
      "flags": []
     }
    },
+   "again": "这张纸背面，透着一点旧印子。",
    "words": [
     {
      "id": "@",
@@ -153904,6 +153914,15 @@ var CONTENT: Content = {
   },
   "hands": {
    "outs": {
+    "dark": {
+     "text": "走到亮的底下，谁的手也没缩。灯闪了两下，灭了。黑地里牵上的。",
+     "memory": "灭了的那盏",
+     "bond": {
+      "close": 5,
+      "sync": 2
+     },
+     "flags": []
+    },
     "past": {
      "text": "到了楼门口，谁也没松。两个人牵着走过了头，又折回来，从头送了一遍。",
      "memory": "走过了头",
@@ -153938,10 +153957,20 @@ var CONTENT: Content = {
      },
      "flags": []
     }
-   }
+   },
+   "again": "这条路好像走过。亮着的那盏，今天一闪一闪的。"
   },
   "bike": {
    "outs": {
+    "hop": {
+     "text": "快到那道坎，两个人一块儿喊上了。车离了地，落下来，谁也没松手。",
+     "memory": "离了地的车",
+     "bond": {
+      "sync": 3,
+      "close": 3
+     },
+     "flags": []
+    },
     "fly": {
      "text": "下桥那段谁也没捏闸。风灌了一嘴，两个人喊的是什么，谁也没听清。",
      "memory": "没捏闸的下坡",
@@ -153986,6 +154015,7 @@ var CONTENT: Content = {
      "flags": []
     }
    },
+   "again": "下桥有道坎，这回早就知道。到跟前，一块儿喊。",
    "intro": {
     "title": "骑车过桥",
     "text": "车就一辆，一个蹬，一个坐后头。桥是拱起来的，先上坡，到了当中换人，再往下滑。"
@@ -153993,6 +154023,15 @@ var CONTENT: Content = {
   },
   "torch": {
    "outs": {
+    "guide": {
+     "text": "手电一照，两点绿光，没跑。猫走在前头，跳上一张桌子，蹲住。就是那张。",
+     "memory": "带路的猫",
+     "bond": {
+      "sync": 2,
+      "close": 3
+     },
+     "flags": []
+    },
     "read": {
      "text": "一个照着念号，一个数着往里走。两个座位都坐了一坐，凳子是凉的。",
      "memory": "一支手电",
@@ -154028,10 +154067,19 @@ var CONTENT: Content = {
      },
      "flags": []
     }
-   }
+   },
+   "again": "窗户底下好像蹲着什么，也不躲人。"
   },
   "rain": {
    "outs": {
+    "patch": {
+     "text": "旧伞漏水。{a}转到自己肩上，换了手，{b}又转到自己肩上。漏了一路。",
+     "memory": "伞上的补丁",
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
     "tilt": {
      "text": "到了檐下一看，{d}身上是干的，{w}湿了大半边。问起来，{w}说是风大。",
      "memory": "湿了的半边",
@@ -154067,10 +154115,19 @@ var CONTENT: Content = {
      },
      "flags": []
     }
-   }
+   },
+   "again": "伞还是那把旧伞，补丁那儿漏。转一转，换个人淋。"
   },
   "ward": {
    "outs": {
+    "owed": {
+     "text": "这回是{w}守着。{s}睡了一整宿，醒过来，身边那杯水还是热的。",
+     "memory": "换过来守",
+     "bond": {
+      "close": 5
+     },
+     "flags": []
+    },
     "both": {
      "text": "一宿谁也没合眼。热水来回递了{n}杯，话没说几句。窗户外头白了。",
      "memory": "递过来的热水",
@@ -154106,6 +154163,7 @@ var CONTENT: Content = {
      "flags": []
     }
    },
+   "again": "这条长椅好像坐过。那回守着的，今晚困得早。",
    "intro": {
     "title": "后半夜",
     "text": "里头刚睡安稳，两个人出来，坐在走廊的长椅上。灯隔一盏亮一盏，开水房还有热水。"
@@ -154113,6 +154171,15 @@ var CONTENT: Content = {
   },
   "stairs": {
    "outs": {
+    "swap": {
+     "text": "歇到第二回，{b}先站起来，把胳膊伸给{a}。最后六级，换过来走的。",
+     "memory": "换过来的六级",
+     "bond": {
+      "sync": 2,
+      "close": 4
+     },
+     "flags": []
+    },
     "one": {
      "text": "一口气下来的。到了门口才松开手，{a}的袖子上攥出一把褶子。",
      "memory": "袖子上的褶子",
@@ -154149,6 +154216,7 @@ var CONTENT: Content = {
      "flags": []
     }
    },
+   "again": "这三层楼，好像一块儿下过。歇到第二回，能换个人扶。",
    "intro": {
     "title": "下楼",
     "text": "早上是一块儿出的门。三层楼梯，灯一会儿一灭。"
@@ -154156,6 +154224,7 @@ var CONTENT: Content = {
   },
   "alibi": {
    "outs": {},
+   "again": "门缝里塞着一张旧纸条，上头也写着一道题。",
    "cases": {
     "u_alibi_ball": {
      "who": {
@@ -176739,6 +176808,7 @@ var CONTENT: Content = {
    ],
    "gone": "药吃到最底下那一格，垫着一张纸。是{g}放的，放的时候人还在。",
    "lost": "{g}放在{put}的那张纸，{w}到最后也没看着。",
+   "past": "纸都黄了，不像是今天画的。",
    "folks": [
     "哟，今儿这身……挺好，挺好。",
     "走你的走你的，别回头。",

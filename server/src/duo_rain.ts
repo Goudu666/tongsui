@@ -4,6 +4,8 @@
 // 看路的  左一步右一步绕水坑；觉得伞太往自己这边偏，能把伞把推回去。
 // 两个人都点「不打了」，把伞一收，跑回去。
 //
+// 上一世打过的（d.again）：伞还是上回那把，补丁那儿漏，漏在谁肩上谁湿。举伞的能把伞转半圈，漏的那块换到另一边。
+//
 // 湿了多少，路上只知道自己的；到了檐下才看见对方湿成什么样。小满（qing）走马路那边，阿蘅（mei）走铺子那边，两台机器上一个样。
 //
 // 服务器替着动（auto）的时候：举伞的往对方那边偏，车来了挡一下；看路的绕着水坑走，伞偏得太过就推一把。
@@ -28,6 +30,10 @@ var RAIN_NUDGE_BACK = 0.4;
 var RAIN_NUDGE_REST = 2.5;
 var RAIN_GUST = 0.7;
 var RAIN_GUST_LEN = 1.7;
+/** 第二世那把旧伞：漏的那边一秒多湿多少；转一回伞隔多久；替着举的愣多久才转 */
+var RAIN_LEAK = 0.02;
+var RAIN_TURN_REST = 0.8;
+var RAIN_AUTO_TURN = 2.5;
 /** 隔几跳报一回走到哪儿；走出多远以后才能说不打了 */
 var RAIN_EVERY = 2;
 var RAIN_RUN_FROM = 4;
@@ -56,6 +62,10 @@ interface RainState {
   stepAt: number;
   nudgeAt: number;
   auto: { step: number; nudge: number };
+  /** 旧伞漏在谁那边；上回转伞是什么时候；谁把它转到过自己这边 */
+  leak?: Role;
+  turnAt?: number;
+  took?: { [R in Role]?: boolean };
 }
 interface DuoState { rain?: RainState }
 
@@ -99,6 +109,7 @@ var DUO_RAIN: DuoScene = {
       phase: "walk", turn: 0, since: 0, pos: 0, lane: 1, tilt: 0, nudge: 0, gust: 0, gustAt: 5 + 2 * lifeRand(s), gustTo: 0, way: rainWay(s),
       wet: { qing: 0, mei: 0 }, run: {}, ran: false, splash: 0, nudges: 0, tick: 0, stepAt: -9, nudgeAt: 0, auto: { step: 0, nudge: 4 },
     };
+    if (d.again) { d.rain.leak = lifeOther(d.lead); d.rain.turnAt = 0; d.rain.took = {}; } // 起头漏在看路的那边
   },
 
   input: function (s, c, d, role, body, out) {
@@ -115,6 +126,7 @@ var DUO_RAIN: DuoScene = {
         r.tilt = lifeClamp(body.tilt / 100, -1, 1);
         duoTell(d, lifeOther(role), { tilt: Math.round(r.tilt * 100) }, out);
       }
+      if (body.turn) rainTurn(d, r, role, out);
       return;
     }
     if (body.step === 1 || body.step === -1) rainStep(d, r, body.step, out);
@@ -156,6 +168,7 @@ var DUO_RAIN: DuoScene = {
       var k = lean * rainSide(ROLES[i]); // 伞往这个人这边偏了多少
       rainSoak(r, ROLES[i], (k >= 0 ? RAIN_WET * (1 - k) : RAIN_WET + (RAIN_WET_OUT - RAIN_WET) * -k) * dt);
     }
+    if (r.leak) rainSoak(r, r.leak, RAIN_LEAK * dt);
     rainMeet(d, r, out);
     if (r.tick++ % RAIN_EVERY === 0) {
       for (var j = 0; j < ROLES.length; j++) duoTell(d, ROLES[j], { s: rainNums(r, ROLES[j]) }, out);
@@ -174,7 +187,7 @@ var DUO_RAIN: DuoScene = {
     return {
       phase: r.phase, turn: r.turn, holder: rainHolder(d), s: rainNums(r, role), lane: r.lane, tilt: Math.round(r.tilt * 100), leg: RAIN_LEG, pace: RAIN_PACE,
       way: r.way.map(function (w) { return w.car ? { x: Math.round(w.x * 100), car: true } : { x: Math.round(w.x * 100), at: w.at }; }),
-      run: { qing: !!r.run.qing, mei: !!r.run.mei }, ran: r.ran,
+      run: { qing: !!r.run.qing, mei: !!r.run.mei }, ran: r.ran, leak: r.leak || "",
       // 对方湿成什么样，到了檐下才看见
       wet: done ? { qing: Math.round(r.wet.qing * 100), mei: Math.round(r.wet.mei * 100) } : null,
     };
@@ -188,6 +201,7 @@ var DUO_RAIN: DuoScene = {
     r.phase = "door";
     r.wet = { qing: 0.3 + 0.2 * lifeRand(s), mei: 0.3 + 0.2 * lifeRand(s) };
     if (x < 0.15) { r.ran = true; r.wet = { qing: 1, mei: 1 }; }
+    else if (r.leak && x < 0.6) { r.took = { qing: true, mei: true }; r.wet[lifeOther(d.lead)] += 0.3; }
     else if (x < 0.35) r.splash = 5;
     else if (x < 0.75) { r.wet[rainHolder(d)] = 0.85; r.wet[lifeOther(rainHolder(d))] = 0.08; }
     return rainHow(r);
@@ -196,15 +210,16 @@ var DUO_RAIN: DuoScene = {
   keep: function (s, c, d) {
     var r = d.rain!, w: Role = r.wet.mei > r.wet.qing ? "mei" : "qing";
     return {
-      keep: { wet: { qing: Math.round(r.wet.qing * 100), mei: Math.round(r.wet.mei * 100) }, splash: r.splash, nudges: r.nudges, ran: r.ran },
+      keep: { wet: { qing: Math.round(r.wet.qing * 100), mei: Math.round(r.wet.mei * 100) }, splash: r.splash, nudges: r.nudges, ran: r.ran, old: !!r.leak },
       words: { w: s.persons![w].name, d: s.persons![lifeOther(w)].name },
     };
   },
 };
 
-/** 怎么成的：收了伞跑回去的 / 水坑踩了一路 / 有一个湿了大半边 / 一人湿一边 */
+/** 怎么成的：收了伞跑回去的 / 旧伞漏，两个人都往自己这边转 / 水坑踩了一路 / 有一个湿了大半边 / 一人湿一边 */
 function rainHow(r: RainState): string {
   if (r.ran) return "run";
+  if (r.took && r.took.qing && r.took.mei) return "patch";
   if (r.splash >= 4) return "splash";
   return Math.abs(r.wet.qing - r.wet.mei) >= 0.28 ? "tilt" : "half";
 }
@@ -229,6 +244,15 @@ function rainStep(d: DuoState, r: RainState, by: number, out: DuoMsg[]) {
   r.stepAt = d.clock;
   r.lane = to;
   duoTell(d, null, { lane: to }, out);
+}
+
+/** 把伞转半圈：漏的那块换到另一边 */
+function rainTurn(d: DuoState, r: RainState, role: Role, out: DuoMsg[]) {
+  if (!r.leak || d.clock - r.turnAt! < RAIN_TURN_REST) return;
+  r.turnAt = d.clock;
+  r.leak = lifeOther(r.leak);
+  if (r.leak === role) r.took![role] = true;
+  duoTell(d, null, { leak: r.leak, r: role }, out);
 }
 
 /** 把伞把往举伞的那边推一把 */
@@ -280,6 +304,7 @@ function rainAuto(s: LifeState, c: Content, d: DuoState, r: RainState, out: DuoM
   for (var i = 0; i < r.way.length && !next; i++) if (!r.way[i].done) next = r.way[i];
   var near = next && next.x - r.pos < 1.7 ? next : null;
   if (d.auto[holder]) {
+    if (r.leak === guide && !r.took![holder] && d.clock - r.since > RAIN_AUTO_TURN) rainTurn(d, r, holder, out);
     var want = rainSide(guide) * 0.55 - r.gust * 0.6;
     if (near && near.car && !near.miss) want = -0.8;
     var tilt = r.tilt + lifeClamp(want - r.tilt, -0.09, 0.09);

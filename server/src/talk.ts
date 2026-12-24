@@ -620,13 +620,14 @@ function talkSpread(s: LifeState, t: TimeInfo, key: string, lo: number, hi: numb
 
 /** 这个年纪里 pick 挑出来的那一类，今天轮到哪一件；没轮到是 null */
 function talkDue(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: boolean }, key: string, quota: number, mine: (e: LifeEvent) => boolean, ok: (e: LifeEvent) => boolean): string | null {
-  var done = 0, lo = 999, hi = TALK_UNTIL[t.stage] || 80, best: LifeEvent | null = null;
+  var done = 0, lo = 999, hi = TALK_UNTIL[t.stage] || 80, best: LifeEvent | null = null, did = againDid(s);
+  var order = function (e: LifeEvent) { return (did.indexOf(e.id) >= 0 ? 1 : 0) + treatHash(s, e.id); }; // 上一世演过的排到后头（again.ts）
   for (var i = 0; i < c.events.length; i++) {
     var e = c.events[i];
     if (e.stage !== t.stage || !mine(e)) continue;
     lo = Math.min(lo, e.requires.minAge || 0);
     if (seen[e.id]) done++;
-    else if (ok(e) && (!best || treatHash(s, e.id) < treatHash(s, best.id))) best = e;
+    else if (ok(e) && (!best || order(e) < order(best))) best = e;
   }
   return best && talkSpread(s, t, key, lo, hi, done, quota) ? best.id : null;
 }

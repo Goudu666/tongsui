@@ -133,6 +133,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
   view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
+  view.keep = keepView(life, role); // 留一天（keep.ts）：TA 留的是哪天，走完了才给
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
   view.sealed = sealedView(life, CONTENT);

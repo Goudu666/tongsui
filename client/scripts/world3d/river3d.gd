@@ -602,6 +602,7 @@ func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
 
 
 func _planter_shrubs() -> void:
+	fences.append([-5.9, B0 - 1.0, 2.41, 0.60])
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var x := -5.5

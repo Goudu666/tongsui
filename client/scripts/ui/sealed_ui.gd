@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 
 ## 眼前没有别的卡、过场、要拿主意的事
 func _clear() -> bool:
-	if m.fx.is_busy() or m.modal.visible or m.offline_preview or m.knocks.busy() or m.knocks.hushed():
+	if m.fx.is_busy() or m.modal.visible or m.offline_preview or m.knocks.busy() or m.knocks.hushed() or m.keeps.busy():
 		return false
 	if m.screen.visible:
 		return str(m._page_id) == "ending"

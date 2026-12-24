@@ -30,6 +30,7 @@ var focus := 0.0                ## 对焦在多远；0 是对在人身上
 var tall := 1.0                 ## 屏幕比相框高几倍：平板上下多出来的那截不算在焦段里
 var look := 0                   ## 哪一味胶卷（ui/photo_looks.gd 的序号）、用几成
 var look_k := 1.0
+var free := false               ## 剧情镜头（director3d.gd）用：机位是算好的，不按拍照的范围收
 var subjects: Array = []        ## 对焦、对准用的人（Node3D）
 var _film: MeshInstance3D       ## 贴在镜头上的那片板：写每个点虚多大
 var _coc: ShaderMaterial
@@ -150,6 +151,8 @@ static func fov_of(focal: float) -> float:
 
 ## 收进这张图许的范围里
 func hold() -> void:
+	if free:
+		return
 	var l := limits(stage.scene_id)
 	yaw = clampf(yaw, -float(l.yaw), float(l.yaw))
 	pitch = clampf(pitch, -float(l.up), float(l.down))
@@ -170,8 +173,9 @@ func aim(cam: Camera3D) -> void:
 	hold()
 	var at := eye_at()
 	var l := limits(stage.scene_id)
-	at.y = clampf(at.y, 0.22, float(l.high))
-	at.z = maxf(at.z, Z_MIN)
+	if not free:
+		at.y = clampf(at.y, 0.22, float(l.high))
+		at.z = maxf(at.z, Z_MIN)
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	cam.fov = rad_to_deg(2.0 * atan(SENSOR * 0.5 / mm * tall))

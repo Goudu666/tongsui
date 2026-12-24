@@ -123,6 +123,11 @@ func _light(shade: Color, lit: Color) -> void:
 	_sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
 
 
+## 现在这一帧，透明底
+func picture() -> Texture2D:
+	return _view.get_texture()
+
+
 ## 站哪一边（show_model 之前说）
 func cue(side: int) -> void:
 	_side = side

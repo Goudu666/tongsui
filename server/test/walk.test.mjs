@@ -35,7 +35,7 @@ const led = (r) => J(G("walkView")(r.state));
 
 // ---------- 1. 牵不牵得上 ----------
 {
-  assert.equal(OP.WALK, 43);
+  assert.equal(OP.WALK, 44);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(OP.WALK));
   const { r, qa, say, errs } = pair();
   stand(r, 1000, 1000 + G("WALK_REACH") + 40);

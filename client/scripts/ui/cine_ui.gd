@@ -17,6 +17,7 @@ var m: Node
 var cine: Director
 var _owe := ""
 var _left := 0.0
+var _shown := false        ## 上一帧还有镜头可拍
 var _clear := 0.0          ## 屏幕上清净了多久
 var _scene := ""
 var _been := {}            ## 这一世去过的地方（只记在这台机器这一趟里）
@@ -132,7 +133,9 @@ func free_side() -> int:
 
 func _process(delta: float) -> void:
 	if cine == null or not is_instance_valid(cine) or m.world == null:
+		_let_go()
 		return
+	_shown = true
 	_left -= delta
 	var id := str(m.world.scene.get("id", ""))
 	if id != _scene:
@@ -151,6 +154,21 @@ func _process(delta: float) -> void:
 			_owe = ""
 		else:
 			_talk()
+	if not rolling() and not m.drama.on and m.hud.modulate.a < 1.0:
+		m.hud.modulate.a = 1.0 - clampf(cine.bars, 0.0, 1.0)
+	queue_redraw()
+
+
+## 拍到一半一辈子走完了、回标题了，街也撤了：末一帧画的黑边得擦掉，牌子得还回来。
+## 原来停在那儿不重画，黑边就一直压在长卷和翻相片那几页上，把标题和「往下看」切掉半截
+func _let_go() -> void:
+	if not _shown:
+		return
+	_shown = false
+	cine = null
+	m.hud.modulate.a = 1.0
+	m.juice.visible = true
+	m.sysmenu.visible = true
 	queue_redraw()
 
 
@@ -173,7 +191,7 @@ func _hush(quiet: bool) -> void:
 	if m.drama.on:
 		return                     # 重场戏自己收、自己放（drama_ui._hush）
 	var hide := quiet and cine.hard
-	m.hud.modulate.a = 0.0 if hide else 1.0
+	m.hud.modulate.a = 0.0 if hide else 1.0 - clampf(cine.bars, 0.0, 1.0)  # 黑边还没退完就先别全亮，不然顶上那排牌子被切掉半截（_process 接着往回放）
 	m.juice.visible = not hide
 	m.sysmenu.visible = not hide
 

@@ -280,7 +280,7 @@ func _scene_tick(delta: float) -> void:
 
 func _scene_draw() -> void:
 	if back == null:
-		_draw_flat()
+		_draw_wait()
 	elif (back as Room).blink > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(NIGHT, minf(1.0, (back as Room).blink * 1.6)))
 	if not both_ready():

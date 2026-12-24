@@ -40,6 +40,7 @@ func _build_set() -> void:
 	_me = who.me
 	_ta = who.ta
 	for f: Person in [_me, _ta]:
+		f.bag = null   # 吉他、布袋正挂在两只手中间，牵没牵上都看不见：这一路不带
 		f.walking = true
 		f.heading = 0.0
 		f.speed = PACE / f.scale.x
@@ -130,9 +131,9 @@ func _place_camera(_u: float) -> void:
 		# 前头：从 TA 那边的侧面慢慢绕到正面
 		var k := smoothstep(0.0, 9.0, held_t)
 		var a := lerpf(0.72, 0.12, k)
-		var far := lerpf(2.7, 3.0, k)
+		var far := lerpf(3.1, 3.0, k)
 		from = Vector3(x + cos(a) * far, lerpf(1.25, 1.62, k), Z + sin(a) * far)
-		look = Vector3(x, lerpf(1.32, 1.62, k), Z)
+		look = Vector3(x, lerpf(1.62, 1.68, k), Z)
 		cam.fov = 36.0
 	else:
 		# 身后：手伸得越近，镜头越往两只手上凑

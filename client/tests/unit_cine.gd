@@ -104,6 +104,14 @@ func _run() -> void:
 	d.drama_line(0, 2, {"t": "「还挖得动吗？」"}, "")
 	check((d._now.eye as Vector3).is_equal_approx(kid.eye) and is_equal_approx(d._now.mm, kid.mm) and is_equal_approx(d._now.yaw, kid.yaw), "隔了五十年，同一个机位一格不差")
 	d.drama_close()
+	# 正拍着，一辈子走完了、回标题了：街撤了，黑边和收起来的牌子不能留在后面那几页上
+	d.bars = 1.0
+	d.hard = true
+	main.cinema._hush(true)
+	main.cinema._process(0.05)
+	main._leave_world()
+	main.cinema._process(0.05)
+	check(main.cinema.cine == null and main.hud.modulate.a == 1.0 and main.sysmenu.visible, "街撤了，黑边跟着撤")
 	print("✓ 剧情镜头：分镜、切换、还镜头、换景" if fails == 0 else "剧情镜头：%d 处不对" % fails)
 	quit(1 if fails > 0 else 0)
 

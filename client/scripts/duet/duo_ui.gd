@@ -75,6 +75,7 @@ func show(pe: Dictionary, ev: Dictionary) -> void:
 	m._open_modal(m.MODAL_WIDE)
 	m.modal.set_meta("waiting_event", pe.eventId)
 	m.modal_card.visible = false
+	m.hush_toast()
 	stage = _make(str(pe.duo.scene), ev)
 	stage.solo = bool(m.solo_line)
 	if m.world != null:

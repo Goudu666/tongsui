@@ -265,7 +265,7 @@ func _snap() -> void:
 
 func _scene_draw() -> void:
 	if back == null:
-		_draw_flat()
+		_draw_wait()
 	elif (back as Walk).blink > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(NIGHT, minf(1.0, (back as Walk).blink * 1.6)))
 	_draw_glow()

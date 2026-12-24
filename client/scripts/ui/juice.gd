@@ -102,6 +102,12 @@ func _quiet() -> bool:
 		return true
 	if main.fx != null and main.fx.is_busy():
 		return true
+	var keeps: Variant = main.get("keeps")  # 章末留一天（duet/keep_ui.gd）：整屏就那几张相片
+	if keeps != null and keeps.busy():
+		return true
+	var page: Variant = main.get("screen")  # 整页的（结局长卷、「一生」、翻相片）：街上飘的不跟过去
+	if page is CanvasItem and page.visible:
+		return true
 	var dc: Variant = main.get("day_card")  # 「一天行动循环」线程的当天小结（ui/day_card.gd）
 	if dc is CanvasItem and is_instance_valid(dc) and dc.visible:
 		return true
@@ -575,10 +581,6 @@ func _process(delta: float) -> void:
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * (_shake / 0.18)
 	elif offset != Vector2.ZERO:
 		offset = Vector2.ZERO
-	var card: bool = main.modal != null and main.modal.visible
-	for c in get_children():  # 飘到一半弹出卡来：别压在卡的字上（该落的数照落）
-		if c is Tag or c is Stamp:
-			c.visible = not card
 	_save_t += delta
 	if _dirty and _save_t > 3.0:
 		_save()

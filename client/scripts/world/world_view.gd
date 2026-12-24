@@ -724,6 +724,7 @@ func _process(delta: float) -> void:
 		_marks_t = 0.0
 		_marks.visible = lag <= 0.0
 		_marks.queue_redraw()
+	seen.no_tag = watching != ""
 	if watching != "":
 		seen.visible = true
 		return

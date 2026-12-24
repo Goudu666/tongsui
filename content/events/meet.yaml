@@ -75,10 +75,12 @@
     - { id: run, text: 冲进雨里跑回去, tags: [ adventure ], effects: { self: { body: 1, mood: 4, energy: -6 } } }
     - { id: ride, text: 让来接的车捎上那一个, requires: { flags: [ fam_rich ] }, tags: [ responsible ], effects: { self: { mood: 3 }, other: { energy: 6 }, bond: { close: 1 } } }
     - { id: tarp, text: 把雨布撑起来，盖住俩人, requires: { flags: [ fam_poor ] }, tags: [ responsible ], effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } } }
+    - { id: dash, text: 雨小一点，自己先跑, tags: [ adventure ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     share: { text: 雨衣大，雨布更大。换过来一披，一个像蘑菇，一个像帐篷，在檐底下转圈。, memory: 蘑菇和帐篷, bond: { sync: 3, close: 3 } }
     boat: { text: 两只纸船顺着水沟漂，一只是作业本的，一只是挂历纸的。漂到下水口，卡在了一块儿。, memory: 卡住的纸船, bond: { sync: 3, close: 2 } }
     run: { text: 雨衣没系扣，雨布拖在身后。跑到路口分开的时候，两个人湿得一样透。, memory: 一样透, bond: { sync: 4, close: 3 } }
+    dash: { text: 一块儿冲出去的，一个往左，一个往右。都是跑到家才湿透的。, memory: 一左一右, bond: { sync: 2, close: 5 } }
   dissonance: { text: 雨一会儿大一会儿小。檐底下站着的，先是两个，后来一个，后来一个也没有了。, bond: { close: 0 } }
 
 - id: mt_river_ditch
@@ -95,10 +97,12 @@
     - { id: trade, text: 换着玩一上午, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: race, text: 比比哪样跑得远, tags: [ competitive ], effects: { self: { mood: 4, body: 0.5 } } }
     - { id: open, text: 拆开看看里头, tags: [ adventure ], effects: { self: { mind: 1, mood: 2 } } }
+    - { id: junk, text: 说「你那个是破烂」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     trade: { text: 换到了晌午，谁也不提换回来。末了还是换了，一个回家要铁丝，一个回家画了张小汽车。, memory: 换了一上午, bond: { sync: 3, close: 3 } }
     race: { text: 小汽车跑到一半没电了。铁丝轱辘还在滚，滚过了柳树，滚进了草窠。, memory: 还在滚的轱辘, bond: { sync: 3, close: 2 } }
     open: { text: 零件摆了一地。装回去多出来一个小齿轮，后来安在了铁丝轱辘上。, memory: 多出的小齿轮, bond: { sync: 3, close: 3 } }
+    junk: { text: 「破烂。」「破烂。」说完了，都又往对方手里看了一眼。, memory: 都说是破烂, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一样在堤上跑，一样在堤下滚。跑一阵，停下来看看另一头，又接着跑。, bond: { close: 0 } }
 
 - id: mt_birthday_same
@@ -247,10 +251,12 @@
     - { id: near, text: 搬到一张桌上写, tags: [ gentle ], effects: { self: { mind: 1, mood: 3 } } }
     - { id: test, text: 换着出题考, tags: [ competitive ], effects: { self: { mind: 1, energy: -4 } } }
     - { id: talk, text: 合上书，说说家里, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: leave, text: 写完了，自己先走, tags: [ solitude ], effects: { self: { energy: 5 }, bond: { close: -3 } } }
   resonance:
     near: { text: 一盏灯底下，两支笔沙沙响。九点整，灯灭了，那行字还是写完了。, memory: 九点的灯, bond: { sync: 3, close: 3 } }
     test: { text: 出的题越来越偏，考到校长的自行车牌号。你俩都答上来了。, memory: 车牌号, bond: { sync: 4, close: 2 } }
     talk: { text: 一个说夜里翻身都得喊一二三，一个说在屋里喊一声，能听见回声。, memory: 回声, bond: { sync: 3, close: 5 } }
+    leave: { text: 都收拾好了，走到楼下才想起来：一个没处写，一个没人说话。, memory: 又上了楼, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个收了书包站在门口等，一个说还差两道题。灯一灭，走廊里两串脚步，一前一后。, bond: { close: 1 } }
 
 - id: mt_ticket_row
@@ -268,11 +274,13 @@
     - { id: up, text: 要两张楼上的, cost: 2, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: steps, text: 不进去，坐台阶上听, tags: [ patient ], effects: { self: { mood: 4 } } }
     - { id: slip, text: 从散场的门溜进去, tags: [ competitive ], effects: { self: { mood: 5, body: 0.5 } } }
+    - { id: alone, text: 买张楼上的，自己看, tags: [ solitude ], effects: { self: { mood: 6 }, bond: { close: -4 } } }
   resonance:
     front: { text: 人脸有一面墙那么大。散了场，两个脖子都往后仰着，一路没低下来。, memory: 仰着的脖子, bond: { sync: 3, close: 3 } }
     up: { text: 楼上软座能弹起来。坐下、站起来、又坐下，后头的人说，你俩到底看不看。, memory: 弹起来的座, bond: { sync: 3, close: 3 } }
     steps: { text: 门缝里漏出来的声音，一个猜在打仗，一个猜在下雨。散场一问，是在炒菜。, memory: 听来的电影, bond: { sync: 4, close: 3 } }
     slip: { text: 溜进去只赶上最后十分钟。往后好些年，你俩编了七八个开头。, memory: 七八个开头, bond: { sync: 4, close: 3 } }
+    alone: { text: 一人买了一张楼上的，隔着三排。散了场，在楼梯上碰见了。, memory: 隔着三排, bond: { sync: 2, close: 6 } }
   dissonance: { text: 一个进去了，一个没进去。散场的人涌出来，在台阶上把一个人和另一个人隔开了。, bond: { close: 0 } }
 
 - id: mt_rink
@@ -373,13 +381,13 @@
   options:
     - { id: dining, text: 约在餐车见, cost: 3, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: seat, text: 都挤到十一号去, tags: [ adventure ], effects: { self: { mood: 5, energy: -8 } } }
-    - { id: own, text: 各坐各的，到站见, tags: [ solitude ], effects: { self: { energy: 4 } } }
+    - { id: own, text: 各坐各的，到站见, tags: [ solitude ], effects: { bond: { close: -2 }, self: { energy: 4 } } }
     - { id: upgrade, text: 给那一张也补成卧铺, requires: { flags: [ fam_rich ] }, cost: 8, tags: [ responsible ], effects: { self: { mood: 2 }, other: { energy: 10, mood: -2 } } }
     - { id: eggs, text: 拎着煮鸡蛋穿过八节车厢, requires: { flags: [ fam_poor ] }, tags: [ gentle ], effects: { self: { mood: 5 }, other: { mood: 6, hunger: 8 } } }
   resonance:
     dining: { text: 餐车里一壶茶续了五回。列车员擦桌子，绕着你俩的胳膊擦。, memory: 续了五回的茶, bond: { sync: 3, close: 4 } }
     seat: { text: 三个人的座挤了五个。后半夜，两颗脑袋靠在了一块儿，谁先睡着的说不清。, memory: 十一号车厢, bond: { sync: 4, close: 4 } }
-    own: { text: 到站了，一个从车头那边走，一个从车尾那边走，在出站口撞了个满怀。, memory: 出站口, bond: { sync: 3, close: 2 } }
+    own: { text: 到站了，一个从车头那边走，一个从车尾那边走，在出站口撞了个满怀。, memory: 出站口, bond: { sync: 3, close: 6 } }
   dissonance: { text: 一个往前找，一个往后找，在两节车厢接头的地方错过去了，中间隔着一辆卖盒饭的小车。, bond: { close: 1 } }
 
 - id: mt_bill
@@ -397,10 +405,12 @@
     - { id: split, text: 往后都一人一半, tags: [ patient ], effects: { self: { mood: 2 } } }
     - { id: grab, text: 抢过来就付, cost: 7, tags: [ adventure ], effects: { self: { mood: 2 }, other: { mood: -1 } } }
     - { id: home, text: 说「下回上我那儿吃」, requires: { flags: [ fam_poor ] }, tags: [ gentle ], effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 2 } } }
+    - { id: again, text: 说「又得我付啊」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     speak: { text: 一个说我没当回事，一个说我知道，就是因为你没当回事。茶凉了，又续上。, memory: 凉了又续的茶, bond: { sync: 3, close: 5 } }
     split: { text: 从那天起，馆子越吃越小，见面越来越勤。, memory: 越吃越小, bond: { sync: 3, close: 4 } }
     grab: { text: 账单撕成了两半。收钱的拿透明胶粘上，说，你们商量好了再叫我。, memory: 粘上的账单, bond: { sync: 3, close: 2 } }
+    again: { text: 「又得我付啊。」「又得我付啊。」说完了一对，都记错了。, memory: 都记错了, bond: { sync: 2, close: 6 } }
   dissonance: { text: 账付了。出了门，一个走得快，一个走得慢，隔着三块地砖，一路没说话。, bond: { close: -1 } }
 
 - id: mt_forty
@@ -495,11 +505,13 @@
     - { id: big, text: 去桌子大的那边, tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: both, text: 把两边接到一处, cost: 8, tags: [ responsible ], effects: { self: { mood: 5, energy: -10 } } }
     - { id: away, text: 哪家也不去，自己过, tags: [ adventure ], effects: { self: { mood: 2 } } }
+    - { id: own, text: 各回各的，不争了, tags: [ solitude ], effects: { self: { mood: 3, energy: 3 }, bond: { close: -4 } } }
   resonance:
     small: { text: 胳膊碰胳膊地包了二百个。大桌子那边送来一箱虾，压在了白菜底下。, memory: 二百个饺子, bond: { sync: 3, close: 3 } }
     big: { text: 转盘转了一晚上。临走，兜里让人塞了一饭盒饺子，是屋子小的那边托人捎来的。, memory: 捎来的饭盒, bond: { sync: 3, close: 3 } }
     both: { text: 两位老太太抢一块案板。擀到半夜，一个说你这皮薄，一个说你这馅香。, memory: 抢着的案板, bond: { sync: 4, close: 5 } }
     away: { text: 电视开着，下了两碗方便面。十二点，两部电话一齐响了，谁也不接谁那部。, memory: 两碗面, bond: { sync: 3, close: 3 } }
+    own: { text: 各回了各的。初二一早在半道上碰见了，手里都拎着饺子。, memory: 半道上的饺子, bond: { sync: 2, close: 6 } }
   dissonance: { text: 各回了各家。两张桌上都多摆了一副碗筷，夹菜的时候，都往那边让了一筷子。, bond: { close: -1 } }
 
 - id: mt_turned
@@ -516,10 +528,12 @@
     - { id: two, text: 要两套，多加个鸡蛋, cost: 1, tags: [ gentle ], effects: { self: { mood: 4 }, other: { mood: 2 } } }
     - { id: usual, text: 跟平常一样排队, tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: ask, text: 问一句「难不难」, tags: [ responsible ], effects: { self: { mood: 1 }, other: { mood: 3 } } }
+    - { id: today, text: 说「你也有今天」, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -6 } } }
   resonance:
     two: { text: 你要了两套，那边也要了两套。四套煎饼搁在桌上，都笑了，坐下慢慢吃。, memory: 四套煎饼, bond: { sync: 4, close: 4 } }
     usual: { text: 排到了，老板娘照旧磕了两个鸡蛋。收的钱，跟三十年前一样，一人一份。, memory: 一人一份, bond: { sync: 3, close: 4 } }
     ask: { text: 「难不难？」「你那会儿难不难？」一个说还行，一个说，那就还行。, memory: 那就还行, bond: { sync: 4, close: 5 } }
+    today: { text: 「你也有今天。」一个说的是骑车来，一个说的是起得早。都乐了。, memory: 你也有今天, bond: { sync: 2, close: 8 } }
   dissonance: { text: 一个先走了，把钱压在碗底下，多出一份。后走的那个看见了，揣起来，第二天又压了回去。, bond: { close: 1 } }
 
 - id: mt_repay
@@ -536,10 +550,12 @@
     - { id: paper, text: 掏出那张烟盒纸, tags: [ patient ], effects: { self: { mood: 7 } } }
     - { id: spend, text: 把它吃了, tags: [ adventure ], effects: { self: { mood: 6, hunger: 14 } } }
     - { id: elder, text: 拿去给那位老人买东西, tags: [ responsible ], effects: { self: { mood: 5, charm: 0.3 } } }
+    - { id: thrice, text: 当面数了三遍, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     paper: { text: 烟盒纸的折痕快断了，上头的数还看得清。撕了一半，一人揣走一半。, memory: 一人一半的条, bond: { sync: 4, close: 5 } }
     spend: { text: 那个信封点了一桌。吃到最后剩了点零的，又推了一回。, memory: 剩下的零头, bond: { sync: 4, close: 4 } }
     elder: { text: 买了条护腰。老人系上，在屋里走了两圈，问花了多少，一齐说：没几个钱。, memory: 一条护腰, bond: { sync: 4, close: 5 } }
+    thrice: { text: 一块儿数的，数出来两个数。又从头数，数到了晌午。, memory: 两个数, bond: { sync: 2, close: 6 } }
   dissonance: { text: 信封推过来，推过去，末了落在长椅上。走出去老远，两个人又一块儿跑回来拿。, bond: { close: 1 } }
 
 - id: mt_favor_back
@@ -675,10 +691,12 @@
     - { id: split, text: 一人扒一边，谁也不过线, tags: [ competitive ], effects: { self: { body: 0.5, energy: -5 } } }
     - { id: pool, text: 倒在一块儿，回头对半分, tags: [ gentle ], effects: { self: { body: 0.3, mood: 4, energy: -4 } } }
     - { id: warm, text: 先蹲下烤烤手, tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: rake, text: 抢着把大块的都耙走, tags: [ competitive ], effects: { self: { mood: 4, energy: 2 }, bond: { close: -3 } } }
   resonance:
     split: { text: 线画在煤渣上，扒着扒着就没了。篮子满了，脸也黑了，分不出谁是谁。, memory: 两张黑脸, bond: { sync: 3, close: 3 } }
     pool: { text: 一块一块数着分，多出来一块，敲成了两半。, memory: 敲两半的煤, bond: { sync: 3, close: 4 } }
     warm: { text: 四只手伸在热气上头，手背是黑的，手心是红的。天快黑了，才想起篮子还空着。, memory: 四只手, bond: { sync: 4, close: 4 } }
+    rake: { text: 两把耙子别在了一块儿，拽了半天。旁边的人把大块的都捡走了。, memory: 别住的耙子, bond: { sync: 2, close: 5 } }
   dissonance: { text: 看锅炉的出来喊了一声，篮子都没顾上拿，跑的是两个方向。, bond: { close: 1 } }
 
 - id: mt_two_cars
@@ -812,12 +830,12 @@
   options:
     - { id: save, text: 那从现在攒着, tags: [ responsible ], effects: { self: { mood: 4 }, flags: [ sea_save ] } }
     - { id: go, text: 想去就去, tags: [ adventure ], effects: { self: { mood: 5 } } }
-    - { id: no, text: 海有什么好看的, tags: [ solitude ], effects: { self: { mood: -1 } } }
+    - { id: no, text: 海有什么好看的, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -1 } } }
   resonance:
     no:
       text: 都说海有什么好看的。老板娘过来翻挂历，两个人一齐说：「先别翻。」
       bond: { sync: 2 }
-    save: { text: 两个空咸菜瓶搁在老板娘的柜台底下，一人一个，吃一回早点往里扔一回。, memory: 两个咸菜瓶, bond: { sync: 3, close: 3 } }
+    save: { text: 两个空咸菜瓶搁在老板娘的柜台底下，一人一个，吃一回早点往里扔一回。, memory: 两个咸菜瓶, bond: { sync: 3, close: 9 } }
     go: { text: 都说想去就去。说完又都说，等退了休。, memory: 等退了休, bond: { sync: 2, close: 2 } }
   dissonance: { text: 话没接上，都低头喝豆浆。走的时候，又都抬头看了一眼那张挂历。, bond: { close: 0 } }
 
@@ -877,10 +895,12 @@
     - { id: let, text: 松手，让给那头, tags: [ gentle ], effects: { self: { mood: 3 } } }
     - { id: two, text: 问还有没有第二件, cost: 3, tags: [ responsible ], effects: { self: { mood: 5, body: 0.3 } } }
     - { id: haggle, text: 一块儿跟摊主砍价, tags: [ competitive ], effects: { self: { charm: 0.5, mood: 4 } } }
+    - { id: yank, text: 使劲一拽，先付了钱, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -3 } } }
   resonance:
     let: { text: 两只手一块儿松的，棉袄掉在了地上。摊主捡起来拍拍：「到底谁要？」, memory: 掉地上的棉袄, bond: { sync: 4, close: 2 } }
     two: { text: 还真有。那年冬天，城这头一件，城那头一件，扣子都是一个色的。, memory: 两件一样的棉袄, bond: { sync: 4, close: 4 } }
     haggle: { text: 一个嫌贵，一个说走，走出去三步，摊主喊住了。这套词谁也没教过谁。, memory: 走出去三步, bond: { sync: 5, close: 3 } }
+    yank: { text: 都没松手。袖子拽开了线，摊主拎着那只袖子看着你俩。, memory: 开了线的袖子, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个买走了。出了棚子一瞧，外头冷，又折回来，问那边穿多大号。, bond: { close: 1 } }
 
 - id: mt_same_bench
@@ -999,10 +1019,12 @@
     - { id: shout, text: 找着了，喊出来, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: pull, text: 把那头的人拉进来, tags: [ responsible ], effects: { self: { body: 0.2, mood: 3 } } }
     - { id: cover, text: 拿手盖住自己那行, tags: [ solitude ], effects: { self: { mood: -1, mind: 0.5 } } }
+    - { id: read, text: 把 TA 的名次念出来, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     shout: { text: "一块儿喊的，喊的都是对方的名次。前头的人回过头来看。", memory: 喊出来的名次, bond: { sync: 5, close: 4 } }
     pull: { text: "手在人堆里抓着了，一拉，两个人都挤到了最前头。", memory: 人堆里的手, bond: { sync: 4, close: 4 } }
     cover: { text: "榜上按着两只手，差了十几行。上课铃响了，都没挪开。", memory: 榜上两只手, bond: { sync: 4, close: 3 } }
+    read: { text: 一人念一个，念得都挺响。榜底下的人，两个名次全记住了。, memory: 念出来的名次, bond: { sync: 2, close: 6 } }
   dissonance: { text: 一个挤进去了，一个让人流挤了出来，站在外头等着听信儿。, bond: { close: 1 } }
 
 - id: mt_ten_note
@@ -1039,10 +1061,12 @@
     - { id: undo, text: 慢慢解开, tags: [ patient ], effects: { self: { mood: 3, mind: 0.3 } } }
     - { id: swap, text: 换着骑到桥头, tags: [ adventure ], effects: { self: { body: 0.3, mood: 6, energy: -4 } } }
     - { id: bell, text: 按一下那个新铃, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: yank, text: 使劲一拽，先骑走, tags: [ competitive ], effects: { self: { energy: 4, mood: 2 }, bond: { close: -3 } } }
   resonance:
     undo: { text: "解了一刻钟。看车棚的阿姨拎着钥匙在边上等，没催。", memory: 一刻钟的车把, bond: { sync: 4, close: 3 } }
     swap: { text: "一个说太轻，一个说真沉。到了桥头没停，又换着骑了一趟。", memory: 换着骑的车, bond: { sync: 4, close: 4 } }
     bell: { text: "一个按铃，一个拿嘴学。从车棚学到了大门口。", memory: 拿嘴学的铃, bond: { sync: 5, close: 3 } }
+    yank: { text: 一块儿使的劲。两辆车都倒了，铃盖滚出去老远，都去追。, memory: 滚远的铃盖, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一使劲，拽开了。新车上添了道印子，两个人都看见了，都没提。, bond: { close: 1 } }
 
 - id: mt_candle
@@ -1096,11 +1120,11 @@
   title: 收货人
   text: 批发棚子跟前，一个在车上卸货，一个拿着单子来提货。单子递过来，上头两个名字，都认得。
   options:
-    - { id: act, text: 装不认识，公事公办, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: act, text: 装不认识，公事公办, tags: [ adventure ], effects: { bond: { close: -3 }, self: { mood: 6 } } }
     - { id: carry, text: 脱了外套一块儿卸, tags: [ responsible ], effects: { self: { body: 0.5, energy: -8, mood: 3 } } }
     - { id: soda, text: 买两瓶汽水, cost: 1, tags: [ gentle ], effects: { self: { mood: 5 } } }
   resonance:
-    act: { text: "「您贵姓？」「免贵。」绷到第三句，单子掉进了水坑里。", memory: 您贵姓, bond: { sync: 5, close: 3 } }
+    act: { text: "「您贵姓？」「免贵。」绷到第三句，单子掉进了水坑里。", memory: 您贵姓, bond: { sync: 5, close: 9 } }
     carry: { text: "卸完了，坐在空车上晃着腿。两件衣裳，脏得一个样。", memory: 空车上晃着腿, bond: { sync: 4, close: 4 } }
     soda: { text: "汽水打开，喷了一单子。名字洇开了，两个洇成了一片。", memory: 洇开的名字, bond: { sync: 4, close: 3 } }
   dissonance: { text: 后头的车按上了喇叭。签完字，一个跳上车，一个还举着笔。, bond: { close: 1 } }
@@ -1119,10 +1143,12 @@
     - { id: oil, text: 把辣椒油递过去, tags: [ gentle ], effects: { self: { mood: 4, hunger: 6 } } }
     - { id: tell, text: 说说今天, tags: [ patient ], effects: { self: { mood: 5 } } }
     - { id: pay, text: 抢着把钱给了, cost: 1, tags: [ competitive ], effects: { self: { mood: 3 } } }
+    - { id: still, text: 说「还吃这个呢」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -4 } } }
   resonance:
     oil: { text: "都记得那头爱搁辣的。一碗红，两碗都红。", memory: 两碗都红, bond: { sync: 5, close: 3 } }
     tell: { text: "一个说腿疼，一个说胃疼。馄饨汤添了两回，摊主也听着。", memory: 添了两回的汤, bond: { sync: 4, close: 4 } }
     pay: { text: "两张票子都塞进了摊主手里。摊主说，那我再给下十个。", memory: 又下了十个, bond: { sync: 4, close: 3 } }
+    still: { text: 一块儿说的。说完了，一人又添了一碗。, memory: 又添一碗, bond: { sync: 2, close: 6 } }
   dissonance: { text: 一个吃着吃着睡着了，一个把碗往里挪了挪，没叫。, bond: { close: 1 } }
 
 - id: mt_same_building
@@ -1139,10 +1165,12 @@
     - { id: collar, text: 把领子给翻好, tags: [ gentle ], effects: { self: { charm: 0.5, mood: 3 } } }
     - { id: drill, text: 边走边问两道题, tags: [ responsible ], effects: { self: { mind: 0.5 } } }
     - { id: stairs, text: 都不坐电梯，爬上去, tags: [ adventure ], effects: { self: { body: 0.3, energy: -6, mood: 4 } } }
+    - { id: lift, text: 装不认识，先上电梯, tags: [ solitude ], effects: { self: { energy: 5 }, bond: { close: -4 } } }
   resonance:
     collar: { text: "领子翻好了，扣子又错了一颗。站在桥当中，从头系了一遍。", memory: 错了一颗扣子, bond: { sync: 4, close: 4 } }
     drill: { text: "问到楼底下，出题的那个，自己也没答上来。", memory: 没答上来的题, bond: { sync: 4, close: 3 } }
     stairs: { text: "爬到第九层，都扶着墙。一个该停了，又跟着往上爬了一层。", memory: 多爬的一层, bond: { sync: 5, close: 4 } }
+    lift: { text: 都装不认识。电梯里就这两个人，从一楼憋到了九楼。, memory: 憋到九楼, bond: { sync: 2, close: 6 } }
   dissonance: { text: 电梯门关上，一个到了，一个接着往上。, bond: { close: 1 } }
 
 - id: mt_moving
@@ -1159,10 +1187,12 @@
     - { id: quilt, text: 坐到三轮的被卷上去, tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: pot, text: 怀里抱着那口锅, tags: [ responsible ], effects: { self: { body: 0.2, mood: 3 } } }
     - { id: lamp, text: 路上给添盏台灯, cost: 3, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: little, text: 说「就这么点东西啊」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -4 } } }
   resonance:
     quilt: { text: "两个人都坐了上去。蹬车的回头说，这可是两车的价。", memory: 两车的价, bond: { sync: 4, close: 4 } }
     pot: { text: "一个抱锅，一个抱着锅盖。过坑的时候，响了一路。", memory: 锅和锅盖, bond: { sync: 5, close: 4 } }
     lamp: { text: "都买了。新屋里就一个插座，两盏灯轮着亮。", memory: 两盏台灯, bond: { sync: 4, close: 4 } }
+    little: { text: 一块儿说的。一个说的是三轮车，一个说的是那辆空车。, memory: 就这么点东西, bond: { sync: 2, close: 6 } }
   dissonance: { text: 东西搬完，天黑了。一个说请吃面，翻遍了，找不着碗。, bond: { close: 1 } }
 
 # ======================== 上门（筒子楼、大院） ========================
@@ -1181,10 +1211,12 @@
     - { id: taste, text: 一家尝一口, tags: [ gentle ], effects: { self: { mood: 5, hunger: 12 } } }
     - { id: fan, text: 蹲下帮着扇炉子, tags: [ responsible ], effects: { self: { body: 0.5, mood: 3 } } }
     - { id: blind, text: 蒙上眼，猜走到哪家了, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: away, text: 说「咱别在这儿待着」, tags: [ solitude ], effects: { self: { mood: 3 }, bond: { close: -3 } } }
   resonance:
     taste: { text: "从东头尝到西头，家里还没盛饭，两个人先都饱了。", memory: 东头到西头, bond: { sync: 3, close: 3 } }
     fan: { text: "扇出两张黑脸。端锅的大婶瞅了瞅：「哪个是咱们楼的？」", memory: 两张黑脸, bond: { sync: 4, close: 3 } }
     blind: { text: "走了个来回，就猜错一家。那家今天没开火，热的是剩菜。", memory: 蒙眼猜饭, bond: { sync: 4, close: 3 } }
+    away: { text: 都这么说。说完谁也没动：旁边那口锅刚揭开，炸的是丸子。, memory: 刚揭开的锅, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个在前头喊快点，一个让油烟挡在后头，隔着七八个炉子招手。, bond: { close: 1 } }
 
 - id: mt_visit_compound
@@ -1221,10 +1253,12 @@
     - { id: back, text: 上反面看去, tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: share, text: 俩人挤一条板凳, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: tree, text: 上树看, tags: [ competitive ], effects: { self: { body: 0.5, mood: 4 } } }
+    - { id: front, text: 自己挤到前头去, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -3 } } }
   resonance:
     back: { text: "反面就两个人。上头的人都使左手，反着的字，念得比正面的还快。", memory: 反着的字, bond: { sync: 5, close: 4 } }
     share: { text: "一条板凳坐两个。一个站起来叫好，那头就翘了。", memory: 翘起来的板凳, bond: { sync: 4, close: 3 } }
     tree: { text: "树上早有人了。往边上挪了挪，树枝又往下沉了一截。", memory: 沉下去的树枝, bond: { sync: 4, close: 3 } }
+    front: { text: 都往前头挤。看门的手电一照，一块儿给请了出来。, memory: 手电一照, bond: { sync: 2, close: 5 } }
   dissonance: { text: 散了场，灯一亮，坐着的和站着的混到了一块儿，往两个门走。, bond: { close: 1 } }
 
 # ======================== 大杂院拆了，半路搬成对门（p_moved_door） ========================

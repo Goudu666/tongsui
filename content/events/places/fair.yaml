@@ -100,10 +100,12 @@
     - { id: run, text: "听见哨子，一块儿卷", tags: [ adventure ], effects: { self: { mood: 5, energy: -4 } } }
     - { id: one, text: "两块布并成一块", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: guard, text: "轮着望风", tags: [ responsible ], effects: { self: { mood: 4 } } }
+    - { id: bolt, text: 哨子一响，自己先跑, tags: [ solitude ], effects: { self: { mood: 2, energy: 4 }, bond: { close: -4 } } }
   resonance:
     run: { text: "跑到胡同里打开一看，袜子里裹着发卡，发卡里头一只袜子，单的。", memory: 裹错的包袱, bond: { sync: 5, close: 5 } }
     one: { text: "灯照得正好。买袜子的捎走了发卡，买发卡的问有没有小号的袜子。", memory: 并成一块的布, bond: { sync: 5, close: 5 } }
     guard: { text: "一个卖，一个站口子上。那天管事的没来，望风的把半条街的人都看熟了。", memory: 轮着望风, bond: { sync: 4, close: 4 } }
+    bolt: { text: 都抱起来先跑了。跑过两条街，在一条死胡同里撞上了。, memory: 死胡同, bond: { sync: 2, close: 6 } }
   dissonance: { text: "哨子一响，一个往东，一个往西。灯还亮着，底下剩了一只袜子。", bond: { close: 1 } }
 
 - id: pl_fr_park

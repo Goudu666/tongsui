@@ -24,6 +24,7 @@
       text: 一辆车驮两个人
       tags: [adventure]
       effects: { self: { mood: 5 } }
+    - { id: good, text: 骑上好的那辆，走了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     pump:
       text: 打气筒漏气，你们轮着压了二十下，胎还是软的。阿姨看不下去，过来压了三下。
@@ -37,6 +38,7 @@
       text: 一个蹬车，一个坐后座扶着另一辆的把。歪歪扭扭到了楼下，谁也没摔。
       memory: 扶着的车把
       bond: { sync: 3, close: 2 }
+    good: { text: 两只手都按在好的那辆的车把上。最后把两辆都推回去了。, memory: 按着车把的手, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 那天到家都晚了。两辆车在楼下锁在了一块儿，瘪的那个胎还是瘪的。
     bond: { close: 0 }

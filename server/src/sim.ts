@@ -797,6 +797,12 @@ function lifeShadowSkips(o: EventOption, p: Person): boolean {
   return o.effects.flags.indexOf("retake") >= 0 && !lifeHasFlag(p, "gaokao_bad");
 }
 
+/** 选了就跟对门远一截的那种（字面上看得见，docs/DRAMA.md 第七节） */
+function lifeOptionHurts(o: EventOption): boolean {
+  var b = o.effects && o.effects.bond;
+  return !!(b && (b.close || 0) < 0);
+}
+
 function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string): string {
   var ev = lifeFindEvent(c, eventId);
   var tags = s.persons![role].tags;
@@ -820,8 +826,11 @@ function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string)
   // 影子不出门（outside.ts）：带 goto / tagAlong 的项，还有别的能选就不选
   var gated = lifeGated(ev);
   var open = ev.options.filter(function (x) { return !gated || !lifeOptionLock(ev, x, me, swing, lifePairBond(s, role)); });
+  // 伤人的话得本人说：人不在的时候，影子不替他把对门推开（只有伤人的可选才选它）。关口照旧按路选，那是一辈子的事
+  var kind = ev.kind === "milestone" ? [] : ev.options.filter(function (x) { return !lifeOptionHurts(x) && !(ev.anyone && ev.anyone[x.id]); });
   for (var i = 0; i < ev.options.length; i++) {
     var o = ev.options[i];
+    if (kind.length && kind.indexOf(o) < 0) continue;
     // 关口：走不了的路影子也不能替他选。够得着的路里，影子偏向线最高的那条（人往高处走），再看性格
     if (gated && lifeOptionLock(ev, o, me, swing, lifePairBond(s, role))) continue;
     if (outsideShadowStays(o, open)) continue;

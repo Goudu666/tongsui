@@ -207,6 +207,11 @@ function live(seed, met, content = C, hook = () => {}) {
   const mended = lifeAt(27, 5);
   did(mended, "rf_night", "sharp", "sharp");
   mark(G("dramaAfter")(mended, C, { turn: mended.turn, kind: "mirror", events: { qing: "rf_door", mei: "rf_door" }, choices: { qing: "knock", mei: "open" } }));
+  // 在外地那些年撇下的，老了才说出来（一样一样单拿）：半句话在长椅上，没接的电话在一个人的早上
+  for (const [name, id] of [["half", "s7_bench"], ["unasked_call", "ls_morning"], ["unasked_day", "ls_morning"]]) for (const l of past(name)) {
+    const s = lifeAt(72, 5); did(s, ...l);
+    mark(id === "s7_bench" ? G("dramaAfter")(s, C, { turn: s.turn, kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "note", mei: "note" } }) : G("dramaBefore")(s, C, { eventId: id, kind: "solo", roles: ["qing"], choices: {}, shadow: [] }));
+  }
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
   // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
   for (const [mine, theirs, line] of [[true, true, "你回了三下。"], [false, true, "你想着，明天再回。"], [true, false, "那边没应。"], [false, false, ""]]) {
@@ -229,11 +234,10 @@ function live(seed, met, content = C, hook = () => {}) {
 
 // ---------- 主线里伤人的那几样：选了，两块屏幕上都看得见是谁做了什么 ----------
 {
-  // 随机的小事里，也这么写的那几件（docs/DRAMA.md 第七节）
-  const PLACES = C.events.filter((e) => e.kind === "mirror" && D.list[e.id] && /^(pl_|mt_same_pill|o_promise)/.test(e.id));
-  assert.ok(PLACES.length >= 13);
+  // 随机的小事里，两个人的那些全算（docs/DRAMA.md 第七节）
+  const SMALL = C.events.filter((e) => e.kind === "mirror");
   let n = 0;
-  for (const ev of C.story.events.concat(PLACES)) for (const o of ev.options) {
+  for (const ev of C.story.events.concat(SMALL)) for (const o of ev.options) {
     if (!((o.effects.bond || {}).close < 0)) continue;
     n++;
     const solo = ev.kind === "solo", s = lifeAt(40);
@@ -244,7 +248,9 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!solo) assert.ok(ev.resonance && ev.resonance[o.id] || (o.requires && o.requires.flags), `${ev.id}.${o.id}：两个人都这么选，得有同路的那一段`);
   }
-  assert.ok(n >= 65, `会伤到人的选项有 ${n} 个`);
+  // 一块儿把门摔上的，补也只补到「还是远了一点」：客户端看这个数认出是吵翻了，不写「共鸣」、不放圆满的那句（outcome.gd）
+  for (const ev of C.story.events.concat(C.events)) for (const [k, r] of Object.entries(ev.resonance || {})) if ((r.flags || []).includes("p_estranged")) assert.ok((r.bond || {}).close < 0, `${ev.id}.${k}：吵翻了，不能算共鸣`);
+  assert.ok(n >= 130, `会伤到人的选项有 ${n} 个`);
   console.log(`✓ 重场戏：主线和小事里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
 }
 

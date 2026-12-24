@@ -429,7 +429,7 @@
     - id: list
       text: 照着单子请
       tags: [patient]
-      effects: { self: { charm: 1, mood: -3 } }
+      effects: { bond: { close: -3 }, self: { charm: 1, mood: -3 } }
     - id: add
       text: 在单子末尾添上对门
       tags: [adventure]

@@ -469,7 +469,7 @@
     - id: no
       text: 一样的，才不穿
       tags: [solitude]
-      effects: { self: { mood: -5 }, flags: [su_cloth] }
+      effects: { bond: { close: -2 }, self: { mood: -5 }, flags: [su_cloth] }
   resonance:
     wear:
       text: 两件一模一样的格子褂子走在楼下，整条街都在乐：「这是双胞胎？」
@@ -482,7 +482,7 @@
     no:
       text: 两件褂子在门上挂了一冬。开春收起来的时候，谁也没说为什么。
       memory: 挂了一冬
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 5 }
   dissonance:
     text: 那个冬天，两件格子褂子没在同一天上过身。每回开门，都先往对面那扇门上看一眼。
     bond: { close: -1 }

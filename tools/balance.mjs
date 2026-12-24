@@ -136,7 +136,7 @@ function botStep(s, role, bot, pairing, R, day) {
   // 命运：今天打算去的话，到了那一段就去那个地方等着（对门这一段已经定了别处就不等了）
   if (day.attendMirror && w.fate.mirror && !w.done.includes(w.fate.mirror) && b && !b.asleep && !worldReady(s, other)) {
     const ev = eventOf.get(w.fate.mirror);
-    if (worldOverlaps(ev.when, w.slot) && !day.waited[role + w.slot]) {
+    if (ev.where && worldOverlaps(ev.when, w.slot) && !day.waited[role + w.slot]) { // 没写在哪儿的（雨里那把伞）走到哪儿都碰得上，不用去等
       [a.x, a.y] = center(ev.where);
       day.waited[role + w.slot] = true;
       return true; // 站着等对方

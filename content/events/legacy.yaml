@@ -155,7 +155,7 @@
     - id: deny
       text: 「别瞎说」，回屋关门
       tags: [solitude]
-      effects: { self: { mood: -3 } }
+      effects: { bond: { close: -3 }, self: { mood: -3 } }
   resonance:
     laugh:
       text: 「后来？后来就一扇门了呗。」老爷子乐得棋子掉了一地。你俩谁也没捡。
@@ -171,7 +171,7 @@
       bond: { sync: 3 }
   dissonance:
     text: 老爷子摆摆手不说了，低头落了一子。楼道里静下来，你俩的耳朵根都是红的。
-    bond: { close: 0 }
+    bond: { close: 6 }
 
 - id: l_deja_vu
   kind: solo

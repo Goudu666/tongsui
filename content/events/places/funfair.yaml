@@ -56,8 +56,10 @@
     - { id: pool, text: "两个孩子的票搁一块儿数", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: coat, text: "抱着衣裳在底下等", tags: [ patient ], effects: { self: { mood: 4 } } }
     - { id: up, text: "大人也上去坐一回", cost: 1, tags: [ adventure ], effects: { self: { mood: 7 } } }
+    - { id: apart, text: 说「各玩各的吧」, tags: [ solitude ], effects: { self: { energy: 5 }, bond: { close: -3 } } }
   resonance:
     pool: { text: "数完一人一半，剩一张单的。两个孩子商量了半天，给了检票的。", memory: 剩一张单的, bond: { sync: 4, close: 5 } }
     coat: { text: "两件小棉袄，一件沉一件轻，抱反了。孩子下来，都没说。", memory: 抱反的棉袄, bond: { sync: 5, close: 4 } }
     up: { text: "到了最高的地方，两个大人先不说话了。底下，孩子冲上头招手。", memory: 底下招手的, bond: { sync: 4, close: 5 } }
+    apart: { text: 都这么说。一回头，两个孩子已经坐上了同一匹木马。, memory: 同一匹木马, bond: { sync: 2, close: 5 } }
   dissonance: { text: "一个孩子上去了，一个孩子把那张票叠了又叠，揣回了兜里。", bond: { close: 1 } }

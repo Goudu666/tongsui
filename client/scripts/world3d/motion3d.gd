@@ -166,7 +166,7 @@ func _build_solo_umbrella() -> void:
 	pass
 
 
-func sharpen(_on: bool) -> void:
+func refine(_px: float) -> void:
 	pass
 
 
@@ -1022,7 +1022,7 @@ func _face(delta: float, p: Dictionary) -> void:
 			if hair != null:
 				hair.detail(px)
 			muscles.fine = px > (90.0 if muscles.fine else 110.0)
-			sharpen(muscles.fine)
+			refine(px)
 			muscles.loud = lerpf(1.6, 1.2, smoothstep(64.0, 120.0, px)) if px < 120.0 else lerpf(1.2, 1.0, smoothstep(120.0, 220.0, px))
 		muscles.step(delta, p, _look, maxf(b, float(p.get("blink", 0.0))), sin(_t * 1.7 + _seed))
 		for n: String in ["eye_l", "eye_r"]:

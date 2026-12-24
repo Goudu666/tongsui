@@ -79,9 +79,12 @@ static func squeeze_rest(mesh: ArrayMesh, far: Array, start: float) -> Array:
 	return _press(s, shapes, int(s.vertex_count) - int(f.vertex_count))
 
 
-## which：near 近看的 / far 台上的。只有一份的就给那一份
-static func open(pack: Dictionary, which := "near") -> ArrayMesh:
+## which：near 近看的 / far 台上的。只有一份的就给那一份。
+## from：轮廓最多许挪多少米。街坊的点是从最粗的一级排起的，截到许得了的那一级为止，再细的不要（0 就是全要）
+static func open(pack: Dictionary, which := "near", from := 0.0) -> ArrayMesh:
 	var s := _unpack(pack[which] if pack.has(which) else pack.get("near", pack.get("far")))
+	if from > 0.0 and pack.has("steps"):
+		_only(s, pack.steps, from, pack.keys.size())
 	if s.has("far_from"):
 		var f := _unpack(pack.far)
 		var shapes: int = pack.keys.size()
@@ -100,6 +103,29 @@ static func open(pack: Dictionary, which := "near") -> ArrayMesh:
 		reach[pack.keys[i]] = pack.reach[i]
 	m.set_meta(REACH, reach)
 	return m
+
+
+## 从许得了的最粗那一级起头，前头那一截点够用了，后头的扔掉
+static func _only(s: Dictionary, steps: Dictionary, from: float, shapes: int) -> void:
+	var lods: Array = s.get("lods", [])
+	var at := -1
+	for i in range(0, lods.size(), 2):
+		if float(lods[i]) <= from:
+			at = i
+	if at < 0:
+		return
+	var many := int(s.vertex_count)
+	var n := many
+	for d: float in steps:                   # 引擎把这个数存成单精度，差一丁点也认
+		if is_equal_approx(d, float(lods[at])):
+			n = int(steps[d])
+	for k: String in ["vertex_data", "blend_shapes", "attribute_data", "skin_data"]:
+		if s.has(k):
+			s[k] = _head(s[k], _rows(k, s, shapes), many, n)
+	s.index_data = lods[at + 1]
+	s.index_count = (s.index_data as PackedByteArray).size() / _wide(s)
+	s.vertex_count = n
+	s.lods = lods.slice(at + 2)
 
 
 ## 摊回一整份数据，和压之前一字不差
@@ -400,6 +426,15 @@ static func _tail(all: PackedByteArray, rows: Array[int], n: int, head: int) -> 
 	var at := 0
 	for w in rows:
 		out.append_array(all.slice(at + head * w, at + n * w))
+		at += n * w
+	return out
+
+
+static func _head(all: PackedByteArray, rows: Array[int], n: int, head: int) -> PackedByteArray:
+	var out := PackedByteArray()
+	var at := 0
+	for w in rows:
+		out.append_array(all.slice(at, at + head * w))
 		at += n * w
 	return out
 

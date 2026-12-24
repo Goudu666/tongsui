@@ -2,6 +2,7 @@ extends SceneTree
 ## 人物网格的包（import/pack_person.gd）：近看、台上两份，每一级减面都不许拉出长片。
 ## 出过一回：台上那份改号时连原来的一起改了，近看那份退远一点，手和脖子之间就扯出一大片皮（拍照、相册里看得见）。
 const Pack := preload("res://scripts/world3d/person_pack.gd")
+const Figure := preload("res://scripts/world3d/figure3d.gd")
 const HOME := "res://art3d/humans/"
 const COARSE := 0.03   ## 比这还粗的几级（轮廓挪三厘米）只在人小成一个点时才用，不看
 const LONG := 0.3      ## 手到脖子有六七十厘米，正经的减面最长也就二十来厘米
@@ -55,8 +56,45 @@ func _round_trip() -> int:
 	return bad
 
 
+## 手机上街坊只摊开前头一截点（Pack.open 的 from）：画出来的三角得和整份里那一级一个不差，点得真少了
+func _lean(who: String, key: String, pack: Dictionary) -> int:
+	var from: float = Figure.LEAN.get(key, 0.0)
+	if from <= 0.0 or not pack.has("steps"):     # 冬天、夏天多露的那几块皮本来就没有更粗的一级
+		return 0
+	var all := Pack.open(pack)
+	var thin := Pack.open(pack, "far", from)
+	var s: Dictionary = (all.get("_surfaces") as Array)[0]
+	var less: Dictionary = (thin.get("_surfaces") as Array)[0]
+	var lods: Array = s.get("lods", [])
+	var at := -1
+	for i in range(0, lods.size(), 2):
+		if float(lods[i]) <= from:
+			at = i
+	var v: PackedVector3Array = all.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var w: PackedVector3Array = thin.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var good: bool = less.index_data == (s.index_data if at < 0 else lods[at + 1]) and w == v.slice(0, w.size()) \
+			and thin.get_blend_shape_count() == all.get_blend_shape_count() and thin.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() == int(less.index_count)
+	for i: int in thin.surface_get_arrays(0)[Mesh.ARRAY_INDEX]:
+		good = good and i < w.size()
+	for b in thin.get_blend_shape_count():
+		var a: PackedVector3Array = thin.surface_get_blend_shape_arrays(0)[b][Mesh.ARRAY_VERTEX]
+		good = good and a == (all.surface_get_blend_shape_arrays(0)[b][Mesh.ARRAY_VERTEX] as PackedVector3Array).slice(0, a.size())
+	good = good and thin.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS] == all.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS].slice(0, thin.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS].size())
+	if key == "cloth" and w.size() > 4000:
+		good = false
+	if not good:
+		printerr("✗ %s 的 %s 手机上摊开的那一截和整份对不上，或者没减下来（%d 个点）；模型是旧脚本导的就重新导入" % [who, key, w.size()])
+	return 0 if good else 1
+
+
 func _initialize() -> void:
 	var bad := _round_trip()
+	for file: String in ResourceLoader.list_directory(HOME):
+		if file.begins_with("folk_") and file.ends_with(".glb"):
+			var folk: Node = load(HOME + file).instantiate()
+			for mi: MeshInstance3D in folk.find_children("*", "MeshInstance3D", true, false):
+				bad += _lean(file, Figure._own_name(str(mi.name), []), mi.get_meta(Pack.KEY))
+			folk.free()
 	var seen := 0
 	for file: String in ResourceLoader.list_directory(HOME):
 		if not file.ends_with(".glb") or file.ends_with("_wear.glb"):

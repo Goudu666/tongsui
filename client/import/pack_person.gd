@@ -5,6 +5,7 @@ extends RefCounted
 ##   near  近看的（拍照、相册、定妆），点和面一个不少；用到了才摊开
 ##   far   台上用的，从自动减面的某一级起头，只留用得着的点。显卡每帧给衣服、脸蒙皮是按整张网格的点数算的，
 ##         引擎换到省面的那一级也省不掉，所以光减面不够，点也得真减
+## 街坊只存 far，点从最粗的一级排起：手机上隔着老远画的是更粗的一级，摊开时截到那一级为止（Pack.open 的 from），多的点不蒙皮。
 ## 主角两份都要：点先排好队，far 正好是 near 的开头一截，near 那份只存 far 里没有的（一个点不丢，安装包少十几 MB）。
 ## 顺手扔掉没人用的：切线（除了头发，着色器都不读）、投影子用的副本（着色器改了顶点，引擎用不上它）、
 ## 不动的表情形态键。新加的 .glb 在 .import 里写上 import_script/path="res://import/person.gd"。
@@ -63,7 +64,9 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		if d <= from:
 			start = maxf(start, d)
 	if start > 0.0 and folk:                 # 街坊不近看，只留台上那份
-		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide), kind == "hair")
+		var used := _coarse_first(lods, start)
+		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide, used[0]), kind == "hair")
+		out.steps = used[1]
 	elif start > 0.0 and kind != "hair":     # 头发不蒙皮，没用到的点本来就不算；主角的只存一份
 		_far_first(arrays, blends, lods, start)
 		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide))
@@ -156,6 +159,26 @@ static func _used(lods: Dictionary, start: float) -> PackedInt32Array:
 	return used
 
 
+## 从 start 那一级起头用到哪些点，最粗的一级用的排最前，一级一级往后添。这样要哪一级起头，点就从头截到哪儿（Pack.open 的 from）。
+## 返回 [点的先后, {挪多远: 这一级和更粗的几级一共用几个点}]
+static func _coarse_first(lods: Dictionary, start: float) -> Array:
+	var sorted := lods.keys()
+	sorted.sort()
+	sorted.reverse()
+	var seen := {}
+	var used := PackedInt32Array()
+	var steps := {}
+	for d: float in sorted:
+		if d < start:
+			break
+		for i: int in lods[d]:
+			if not seen.has(i):
+				seen[i] = true
+				used.append(i)
+		steps[d] = used.size()
+	return [used, steps]
+
+
 ## 换一套点的号。数组是传引用的，另起一份，不动原来的：动过一回，离远一点两只手之间扯出一大片皮
 static func _renumber(idx: PackedInt32Array, to: PackedInt32Array) -> PackedInt32Array:
 	var out := idx.duplicate()
@@ -165,8 +188,8 @@ static func _renumber(idx: PackedInt32Array, to: PackedInt32Array) -> PackedInt3
 
 
 ## 从 start 那一级起头，只留它用到的点；更粗的几级接着当它的减面
-static func _thin(arrays: Array, blends: Array[Array], keys: Array[String], lods: Dictionary, start: float, flags: int) -> ArrayMesh:
-	var used := _used(lods, start)
+static func _thin(arrays: Array, blends: Array[Array], keys: Array[String], lods: Dictionary, start: float, flags: int, order := PackedInt32Array()) -> ArrayMesh:
+	var used := _used(lods, start) if order.is_empty() else order
 	var to := PackedInt32Array()
 	to.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
 	for i in used.size():

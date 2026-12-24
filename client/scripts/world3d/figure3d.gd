@@ -27,7 +27,12 @@ var sharp := false             ## 身上这会儿是不是近看的那份网格
 var _limb_mat: ShaderMaterial = null   ## 日漫那套的手、脖子
 var _anime := false            ## 身上是日漫脸那套材质
 var _seen: Array[ShaderMaterial] = []  ## 眼白、虹膜透过刘海的那一遍
-var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头）
+var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头；手机上街坊的也在）
+## 手机上街坊摊开到哪一级（轮廓最多挪几米）。平常隔着这么远，引擎画的本来就是这一级，更细的点画不到，可显卡照样一帧一帧蒙皮。
+## 眼睛、眉、嘴不减。镜头真凑近了换回整份（refine）
+static var lean := false
+const LEAN := {"cloth": 0.030, "head": 0.017, "skin": 0.017, "bare": 0.017, "lash": 0.017}
+const LEAN_PX := 11.0          ## 头高过「减面许挪的像素」这么多倍，粗的那份就露馅了。平常街上是七到九
 var _worn := {}                ## 网格名 -> 身上的 MeshInstance3D
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
 var wearing := ""  ## 身上这一身的名字，见 outfit()
@@ -112,6 +117,8 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		muscles.seen = _seen
+		if bool(look.get("thrift", false)):
+			muscles.far_least = Muscles.FOLK_LEAST
 		bag = Carry.of(self)
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
@@ -335,9 +342,11 @@ static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionar
 	var hide: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	for q: Array in body.parts:
 		if q[0] == "skin" and hide != null:
-			q = [q[0], _cut(q[1], hide), q[2]]
-			if body.get("packs", {}).has("skin"):
-				packs.skin = (body.packs.skin as Dictionary).duplicate()
+			var pack: Dictionary = body.get("packs", {}).get("skin", {})
+			# 街坊的从整份剪起：剪过的皮没有几级减面，粗的那份剪了，手边上看得出来
+			q = [q[0], _cut(Pack.open(pack) if pack.has("steps") else q[1], hide), q[2]]
+			if not pack.is_empty():
+				packs.skin = pack.duplicate()
 				packs.skin.erase("near_mesh")
 				packs.skin.hide = hide
 		parts.append(q)
@@ -352,10 +361,11 @@ static func _mesh_of(mi: MeshInstance3D, key: String, model: Dictionary) -> Mesh
 	if not mi.has_meta(Pack.KEY):
 		return mi.mesh
 	var pack: Dictionary = mi.get_meta(Pack.KEY)
-	if pack.has("near") and pack.has("far"):
+	var from: float = LEAN.get(key, 0.0) if lean and pack.has("steps") else 0.0
+	if from > 0.0 or pack.has("near") and pack.has("far"):
 		model.packs = model.get("packs", {})
 		model.packs[key] = pack
-	return Pack.open(pack, "far")
+	return Pack.open(pack, "far", from)
 
 
 ## 裙子多长，不是裙子就是 0
@@ -363,6 +373,15 @@ static func _skirt(mi: MeshInstance3D) -> float:
 	if mi.has_meta(Pack.KEY):
 		return float((mi.get_meta(Pack.KEY) as Dictionary).get("skirt", 0.0))
 	return Hem.skirt_length(mi.mesh) if Hem.is_skirt(mi.mesh) else 0.0
+
+
+## 头在屏幕上 px 像素高：该不该换上细的那份。街坊的跟引擎减面用同一把尺：画面许挪几个像素，看 mesh_lod_threshold
+func refine(px: float) -> void:
+	if role != "folk":
+		sharpen(muscles.fine)
+		return
+	var slack := get_viewport().mesh_lod_threshold if is_inside_tree() else 1.0
+	sharpen(px > slack * (LEAN_PX - 1.0 if sharp else LEAN_PX))
 
 
 ## 近看（拍照、相册、定妆）换成一个点不少的网格，回到台上再换回来。两份的形态键、骨头都一样，姿势接得上
@@ -454,6 +473,27 @@ static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
 		for t in idx.size() / 3:
 			if not gone.has(t):
 				keep.append_array([idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]])
+	# 去掉的三角，点也别留着：显卡蒙皮是按整张网格的点数算的
+	var to := PackedInt32Array()
+	to.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	to.fill(-1)
+	var used := PackedInt32Array()
+	for t in keep.size():
+		var i := keep[t]
+		if to[i] < 0:
+			to[i] = used.size()
+			used.append(i)
+		keep[t] = to[i]
+	for k in a.size():
+		if a[k] == null or k == Mesh.ARRAY_INDEX:
+			continue
+		var per: int = a[k].size() / to.size()
+		var less: Variant = a[k].duplicate()
+		less.resize(used.size() * per)
+		for i in used.size():
+			for q in per:
+				less[i * per + q] = a[k][used[i] * per + q]
+		a[k] = less
 	a[Mesh.ARRAY_INDEX] = keep
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
@@ -539,7 +579,7 @@ func _assemble_human(m: Dictionary) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if str(q[0]) in ["white", "iris", "line", "brow", "mouth"]:
 			mi.lod_bias = 8.0                               # 眼睛、眉、嘴合起来才几千面，手机档一减眼睛就成了白的
-		elif _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
+		elif (_packs.get(q[0], {}) as Dictionary).has("near") and not str(q[0]) in ["skin", "cloth"]:
 			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
 		elif str(q[0]) == "cloth" and bool(look.get("thrift", false)):
 			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来

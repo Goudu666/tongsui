@@ -192,6 +192,7 @@ func _init() -> void:
 	# 跟 3D 里的东西错开十几像素，一停下又弹回去
 	process_priority = 100
 	want_3d()  # 读一下设置
+	Figure.lean = phone()
 	_take_pace()
 	_build_viewports()
 	_build_world()

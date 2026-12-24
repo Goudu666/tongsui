@@ -21,7 +21,9 @@ func _initialize() -> void:
 	for id: String in SongBook.list:
 		for scene: String in SongBook.list[id].get("place", {}).get("scenes", []):
 			check(Mood.PLACES.get(scene, "") == id, "%s 放的是《%s》，画面却用「%s」" % [scene, SongBook.list[id].get("name", id), Mood.PLACES.get(scene, "这个年纪的")])
-	for id: String in Mood.PLACES.values() + Mood.AGES.values():
+		for zone: String in SongBook.list[id].get("place", {}).get("zones", []):
+			check(Mood.ZONES.get(zone, "") == id, "%s 放的是《%s》，画面没跟着换" % [zone, SongBook.list[id].get("name", id)])
+	for id: String in Mood.PLACES.values() + Mood.ZONES.values() + Mood.AGES.values():
 		check(Mood.TONES.has(id), id + " 没有配颜色")
 
 	# 同一条河、同一个钟点，五个年纪两两看得出差别；亮度还归钟点管
@@ -50,6 +52,11 @@ func _initialize() -> void:
 	for a: String in Mood.TONES:   # 哪两套之间都走得过去（有的没写天、树叶、水）
 		for b: String in Mood.TONES:
 			Mood.tint(Stage3D.palette_at(600.0, 0.0, 0.0), Mood.mix(Mood.tone(a), Mood.tone(b), 0.4), 0.0, 0.0, 0.0)
+
+	# 收光：白天的屋里收得最多，夜里灯自己有明暗，屋外只收一点
+	check(Look.pool_for(600.0, 0.0, true) > Look.pool_for(1100.0, 0.0, true), "白天的屋里该比傍晚收得多")
+	check(Look.pool_for(1100.0, 0.0, true) > Look.pool_for(1300.0, 1.0, true), "夜里该收得最少")
+	check(Look.pool_for(600.0, 0.0, false) < Look.pool_for(600.0, 0.0, true) * 0.5, "屋外不该收得和屋里一样重")
 
 	# 副歌：踩着头一拍起，段落里是满的，出去一小节落回去；没有副歌的歌不动
 	var song := {"bpm": 120.0, "beats": 4, "seconds": 40.0, "sections": [{"name": "verse", "bar": 0}, {"name": "chorus", "bar": 8}, {"name": "outro", "bar": 16}]}

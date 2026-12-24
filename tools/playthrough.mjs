@@ -350,9 +350,9 @@ function playLife(seed) {
     }
     const ok = R.loop(msgs);
     rep.ticks++;
-    // 日子自己过的时候，一个定了、另一个在线却半天定不下来：两个人干站着（AWAY 掉线的那几天不算）
+    // 日子自己过的时候，一个定了、另一个在线却半天定不下来：两个人干站着（两边都是自己在过才算；自己走着去的，路远是会让 TA 等）
     const LL = R.life();
-    if (AUTO === 1 && LL && LL.phase === "life" && LL.world.wait > 45 && players.qing.online && players.mei.online) {
+    if (AUTO === 1 && LL && LL.phase === "life" && LL.world.wait > 45 && G("roomAutoOn")(R.state, "qing") && G("roomAutoOn")(R.state, "mei")) {
       const k = LL.turn * 5 + LL.world.slot;
       if (!rep.stuck.some((x) => x.k === k)) rep.stuck.push(J({ k, turn: LL.turn, slot: LL.world.slot, walk: R.state.walk, plans: ["qing", "mei"].map((r) => (R.state.autos && R.state.autos[r] && R.state.autos[r].pal.plan) || null) }));
     }

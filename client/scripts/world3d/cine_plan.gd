@@ -166,6 +166,11 @@ const PLAYS := {
 	# 最后一个傍晚：一个平平常常的全景，不推、不切。玩的人不该察觉这是最后一回
 	"ls_evening_wed": {"set": {"scene": HOME, "minute": 1170.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
 	"ls_evening": {"set": {"scene": "river", "x": 9.8, "minute": 1100.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
+	# 猜了一辈子拳，老了那一把：说破了，镜头留在没接话的那张脸上
+	"fs_seat": {"set": {"scene": ""}, "stand": {},
+		"after": [["#0", "two"], ["知道你还", "tight"], ["me", "face", "me", {}, {"me": "so"}], ["ta", "face", "ta", {}, {"ta": "so"}], ["*", "tight"]], "tail": ["two_far", 1.0]},
+	"fs_stool": "fs_seat",
+	"fs_paper": "fs_seat",
 	# 第一个早上：头几句还是昨天那种镜头。「不是 TA」那句看开门的人，不看门口
 	"ls_morning_wed": {"set": {"scene": HOME, "minute": 400.0}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "plain", "me"], ["#1", ""], ["才想起来", "close", "me"], ["#-1", "empty", "me"], ["*", ""]], "after": PARCEL, "tail": ["empty", 1.5, "me"]},

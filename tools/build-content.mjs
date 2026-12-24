@@ -686,12 +686,16 @@ const drama = { recall: {}, list: {} };
   const names = new Set(Object.keys(raw.recall ?? {}));
   if (names.has("nick")) errors.push("drama.recall.nick: 这个名字留给外号（server/src/nick.ts）");
   names.add("nick");
+  for (const n of ["fist_fav", "fist_lead"]) { // 一辈子猜拳数出来的（server/src/talk.ts 的 fistRecall）
+    if (names.has(n)) errors.push(`drama.recall.${n}: 这个名字留给猜拳`);
+    names.add(n);
+  }
   const fill = /\{(?:me|ta)(?:\.([a-z_]+))?\}/g;
   // 查一句话：{…} 写得对不对；字数里 {me} 按两个字算，翻出来的另算
   const text = (at, t, max) => {
     if (typeof t !== "string" || !t) return errors.push(`${at}: 缺少文字`);
     for (const m of t.matchAll(fill)) if (m[1] && !names.has(m[1])) errors.push(`${at}: 没有 recall「${m[1]}」`);
-    const bare = t.replace(fill, (_, n) => (n === "nick" ? "四个字的" : n ? "" : "某某"));
+    const bare = t.replace(fill, (_, n) => (n === "nick" ? "四个字的" : n === "fist_fav" ? "包袱" : n ? "" : "某某"));
     if (/[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 me / ta / me.名字 / ta.名字（${t}）`);
     if ([...bare].length > max) errors.push(`${at}: ${[...bare].length} 字，上限 ${max}（${t}）`);
     if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她（${t}）`);
@@ -816,7 +820,7 @@ for (const k of LATER_LINES) {
   produced.add(`born_${t.home}`);
 });
 for (let i = 0; i < (birth.tiers ?? []).length; i++) produced.add(`gap_${i}`);
-for (const f of ["p_door", "p_apart", "p_known", "p_moved_door", "p_code"]) produced.add(f);
+for (const f of ["p_door", "p_apart", "p_known", "p_moved_door", "p_code", "p_fist", "p_half", "p_tandem"]) produced.add(f);
 const TIER_WEALTH = [0, 0, 1, 2, 2]; // 几等人家对着老的三档家境（docs/MEANS.md）
 const families = load("families.yaml").map((f) => {
   if (!birth.tiers.some((t) => t.tier === f.tier)) errors.push(`families#${f.id}: tier 要是 birth.yaml 里的一等`);

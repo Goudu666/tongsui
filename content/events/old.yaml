@@ -322,6 +322,71 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
 
+# 两个人才玩得起来的那三样（猜拳、一人半句、一二三），剩一个人的时候。真玩过的才来：
+# p_fist 猜过三回拳以上，p_half 对上过一回，p_tandem 数齐过一回（talk.ts、tandem.ts 打的）
+- id: o_alone_fist
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_fist ] }
+  title: 谁下去
+  text: 报纸到了，在楼下信箱里。三层楼。没人跟你猜了。
+  options:
+    - id: hands
+      text: 左手跟右手猜一把
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -5 } }
+    - id: lose
+      text: 冲着对门，出一个
+      tags: [gentle]
+      effects: { self: { mood: 3, energy: -5 } }
+    - id: leave
+      text: 今天不看报了
+      tags: [solitude]
+      effects: { self: { mood: -4, energy: 3 } }
+
+- id: o_alone_half
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_half ] }
+  title: 剩下半句
+  text: 药掉出来一片，是天黑了吃的。饭前饭后，一直是 TA 记着。
+  options:
+    - id: ask
+      text: 照样问一声
+      tags: [gentle]
+      effects: { self: { mood: -3 } }
+    - id: shop
+      text: 拿去药店问
+      tags: [responsible]
+      effects: { self: { energy: -5, body: 0.3 } }
+    - id: lid
+      text: 找支笔，记在药盒上
+      tags: [patient]
+      effects: { self: { mood: 5, mind: 0.3 } }
+
+- id: o_alone_tandem
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_tandem ] }
+  title: 数到三
+  text: 门口那盆花该搬进屋了。你在这边蹲下，那边空着。
+  options:
+    - id: count
+      text: 一，二，三
+      tags: [adventure]
+      effects: { self: { mood: -2, energy: -8, body: 0.3 } }
+    - id: call
+      text: 喊楼上的小伙子
+      tags: [responsible]
+      effects: { self: { mood: 4 } }
+    - id: stay
+      text: 让它在外头吧
+      tags: [solitude]
+      effects: { self: { mood: -3 } }
+
 # 主线第七章 s7_dig 用 replaces 顶替它（随机池里不再出现），留着这件给 replaces 读
 - id: o_capsule
   kind: mirror

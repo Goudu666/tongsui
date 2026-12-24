@@ -499,7 +499,7 @@ events:
             hunger: 10
     resonance:
       line:
-        text: 排到了。老板娘接过鸡蛋，在鏊子边上一磕：「又是你们俩。」
+        text: 排到了。老板娘接过鸡蛋一磕，是煮熟的，笑得直不起腰：「又是你们俩。」
         memory: 又是你们俩
         bond:
           sync: 2
@@ -4952,7 +4952,7 @@ events:
           sync: 3
           close: 3
     dissonance:
-      text: 一个早上看见了，一个晚上才看见。第二天红纸让雨打湿了，字还认得清。
+      text: 一个早上看见了，没说。一个晚上才看见，站在底下问：「你早知道了吧？」
       bond:
         close: 0
   - id: s5_notice_apart_alone

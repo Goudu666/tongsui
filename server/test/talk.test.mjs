@@ -170,6 +170,33 @@ const [A, B, D] = plain.options.map((o) => o.id);
   assert.deepEqual(view(s, "qing").fist.book.fav, { hand: "rock", n: 3 });
 }
 
+// ---------- 3½. 一辈子的拳，老了有个说法 ----------
+{
+  const id = FIST.find((e) => e.stage === "old").id, s = lifeAt(70), hand = "rock";
+  const say = (r) => { const v = G("dramaAfter")(s, C, { turn: s.turn, kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "stay", mei: "go" } }); return v && v[r] ? J(v[r]).map((l) => l.t) : null; };
+  assert.equal(say("qing"), null, "没猜过几回，不说");
+  G("talkBook")(s, (a) => { a.fists = 9; a.win = { qing: 6, mei: 3 }; a.hist.qing = [...Array(6).fill(hand), "cut", "wrap"]; });
+  assert.ok(say("mei")[0].includes("锤") && say("mei")[0].endsWith("你说。"), "输得多的那个说破：" + say("mei"));
+  assert.ok(say("qing")[0].includes("锤") && say("qing")[1].endsWith("你说。"), "两块屏幕上说的是同一段：" + say("qing"));
+  G("talkBook")(s, (a) => { a.win = { qing: 5, mei: 4 }; });
+  assert.equal(say("qing"), null, "差不多的，不说谁让着谁");
+  G("talkBook")(s, (a) => { a.win = { qing: 6, mei: 3 }; a.hist.qing = ["rock", "rock", "rock", "wrap", "wrap", "wrap", "cut", "cut"]; });
+  assert.equal(say("qing"), null, "说不准爱出什么的，不说");
+
+  // 剩一个人：那三样真玩过的才想得起来
+  const lone = (flags) => { const x = lifeAt(76); x.persons.mei.alive = false; x.persons.qing.flags.push(...flags); return ["o_alone_fist", "o_alone_half", "o_alone_tandem"].filter((k) => G("lifeEligible")(evOf(k), G("lifeTimeAt")(x.turn), x.persons.qing.flags, {}, { bond: x.bond, alone: true })); };
+  assert.deepEqual(lone([]), []);
+  assert.deepEqual(lone(["p_fist"]), ["o_alone_fist"]);
+  assert.deepEqual(lone(["p_half", "p_tandem"]), ["o_alone_half", "o_alone_tandem"]);
+  // 标记是真玩出来的：猜到第三回才有
+  const p = lifeAt(8);
+  for (let i = 0; i < 3; i++) {
+    assert.ok(!p.persons.qing.flags.includes("p_fist"), `才 ${i} 回`);
+    put(p, FIST[i].id); act(p, "qing", { hold: "rock" }); act(p, "mei", { hold: "cut" }); run(p, 5);
+  }
+  assert.ok(ROLES.every((r) => p.persons[r].flags.includes("p_fist")));
+}
+
 // ---------- 4. 一人半句 ----------
 {
   const h = HALF[0], s = put(lifeAt(8), h.id), t = s.world.event.talk, w = h.ways[t.way];

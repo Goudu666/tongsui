@@ -99,6 +99,11 @@ function dramaFill(s: LifeState, c: Content, text: string, role: Role, depth: nu
       if (!nk) lost = true;
       return nk;
     }
+    if (name === "fist_fav" || name === "fist_lead") { // 猜了一辈子拳数出来的（talk.ts）；fist_lead 只当条件用，不出字
+      var fs = fistRecall(s, r);
+      if (!fs || (name === "fist_lead" && !fs.lead)) lost = true;
+      return fs && name === "fist_fav" ? fs.fav : "";
+    }
     if (name) {
       var v = dramaRecall(s, c, name, r, depth);
       if (v === null) lost = true;

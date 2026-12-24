@@ -16,9 +16,11 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 ## x = 我在 2D 图上的位置，gap = 对门离我多远（null = 只有我），floor = 第几层（图上从上往下），
 ## me / other = 两个人在做的事（map.yaml 的行动 id，决定演哪套动作）。
 const SHOTS := [
-	{"name": "title", "title": true},
+	# 标题页的静帧是天还没亮的那一刻（活的 3D 从这儿接着亮）；title_up 是太阳出来以后，商店图用
+	{"name": "title", "title": true, "rise": 0.0},
+	{"name": "title_up", "title": true, "rise": 1.0},
 	# 没人的楼顶：大厅、开场白这些整页的右边（ui/page_back.gd），人另外站在前头。出来以后转成 client/art/keyart/roof.jpg
-	{"name": "roof", "title": true, "empty": true},
+	{"name": "roof", "title": true, "empty": true, "rise": 1.0},
 	# 一 对门：三四岁，楼道里，两扇门对着；他朝对门招手
 	{"name": "ch1", "scene": "building", "floor": 1, "x": 1430, "gap": 260, "minute": 470, "stage": "childhood", "season": "spring", "turn": 0,
 		"me": "knock", "turn_to": {"qing": 35.0, "mei": -40.0}, "cam": Vector3(-0.35, 0.75, 4.4), "aim": Vector3(0.0, 0.8, 0.0), "fov": 34.0},
@@ -242,6 +244,7 @@ func _title(s: Dictionary) -> void:
 	var t3 := Title3D.new()
 	t3.quality = "keyart"
 	t3.hold = 0.0
+	t3.rise = float(s.get("rise", 1.0))
 	if s.get("empty", false):
 		t3.shot = t3.shot.duplicate()
 		t3.shot["figs"] = []

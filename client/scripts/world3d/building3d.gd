@@ -510,7 +510,9 @@ func _home(role: String) -> void:
 		bx("silver", rx - 0.52, rx + 0.5, 0.64, 0.67, ZB + 0.08, ZB + 0.16)
 	_windowsill(4.55, role == "qing")
 	_windowsill(8.57, role == "mei")
-	cyl("pane", Vector3(8.2, 1.51, ZB + 0.08), 0.057, 0.057, 0.168, 8)
+	# 罐头瓶当茶杯，铁皮盖子。用不透明的料：透明的小东西排在浅景深后头画，后景都虚了，单它一块硬边（stage3d._sync_back）
+	cyl("tint", Vector3(8.2, 1.498, ZB + 0.08), 0.052, 0.055, 0.135, 10, Color("#a8763c"))
+	cyl("silver", Vector3(8.2, 1.578, ZB + 0.08), 0.049, 0.049, 0.026, 10)
 	_bed(acc, other)
 	_desk(acc)
 	_table(other)

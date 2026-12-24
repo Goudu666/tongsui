@@ -124,8 +124,13 @@ func _outside() -> void:
 func _shell() -> void:
 	bx("parquet", IN_L, W, -0.05, 0.0, ZB, ZF)
 	slab_cut(IN_L, W + 6.0, ZF)
-	bx(ns("ashlar"), IN_L, IN_L + 0.2, 0.0, CEIL, -3.4, ZF)
-	bx(ns("cream"), IN_L + 0.2, IN_L + 0.22, 0.0, CEIL, ZB, ZF)
+	# 门边的墙、门框：人走的那一截留成门洞，上头过梁，梁只到人身后（再往前就横在人头顶上）。以前整堵墙一直砌到最前头，人从墙里穿过去，停在那儿就嵌进去半个身子
+	bx(ns("ashlar"), IN_L, IN_L + 0.2, 0.0, CEIL, -3.4, -1.0)
+	bx(ns("cream"), IN_L + 0.2, IN_L + 0.22, 0.0, CEIL, ZB, -1.0)
+	bx(ns("ashlar"), IN_L, IN_L + 0.2, 2.72, CEIL, -1.0, -0.7)
+	bx(ns("cream"), IN_L + 0.2, IN_L + 0.22, 2.72, CEIL, -1.0, -0.7)
+	b(IN_L - 0.04, IN_L + 0.26, 0.0, 2.72, -1.06, -0.94, OAK)
+	b(IN_L - 0.04, IN_L + 0.26, 2.64, 2.76, -1.06, -0.68, OAK)
 	bx(ns("cream"), W - 0.02, W, 0.0, CEIL, ZB, ZF)
 	bx(ns("ashlar"), W, W + 0.3, -0.05, CEIL + 0.6, ZB - 0.3, ZF)
 	var holes: Array = []

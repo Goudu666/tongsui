@@ -26,8 +26,13 @@ const logs = (rows) => {
 const faulty = [a, b].map((rows) => rows.some((r) => r.k === "fault" || r.k === "conn"));
 const la = logs(a), lb = logs(b);
 let same = 0;
-for (const [k, n] of la) if (lb.get(k) === n) same++; else bad.push([faulty[1], `长卷只有青看到（青 ${n} 回，梅 ${lb.get(k) || 0} 回）：${k.slice(0, 240)}`]);
-for (const [k, n] of lb) if (!la.has(k)) bad.push([faulty[0], `长卷只有梅看到（${n} 回）：${k.slice(0, 240)}`]);
+// 瞒着 TA 的那几件（server/src/secret.ts）本来就两样：当事人看到事，对门同一天只看到一句「有件事没跟你说」（kind hush）
+const hushAt = (m) => new Set([...m.keys()].map((k) => JSON.parse(k)).filter((e) => e.kind === "hush").map((e) => e.turn));
+const [ha, hb] = [hushAt(la), hushAt(lb)];
+const secret = (k, mine, theirs) => { const e = JSON.parse(k); return e.kind === "hush" ? !theirs.has(e.turn) : e.kind === "solo" && theirs.has(e.turn) && !mine.has(e.turn); };
+let kept = 0;
+for (const [k, n] of la) if (lb.get(k) === n) same++; else if (secret(k, ha, hb)) kept++; else bad.push([faulty[1], `长卷只有青看到（青 ${n} 回，梅 ${lb.get(k) || 0} 回）：${k.slice(0, 240)}`]);
+for (const [k, n] of lb) if (!la.has(k) && !secret(k, hb, ha)) bad.push([faulty[0], `长卷只有梅看到（${n} 回）：${k.slice(0, 240)}`]);
 
 // ---- 快照：同一天早上两边手里的两个人 ----
 const snaps = (rows) => new Map(rows.filter((r) => r.k === "snap").map((r) => [`${r.life}/${r.phase}/${r.tick}`, r]));
@@ -49,7 +54,7 @@ for (const [t, h] of wa) if (wb.has(t)) { if (wb.get(t) === h) worldSame++; else
 // 房间关过又开的，跳数从头数，同一个数可能不是同一刻：出过岔子的只报数
 if (worldDiff) bad.push([faulty[0] || faulty[1], `WORLD 同一跳对不上：${worldDiff} 回（对得上 ${worldSame} 回）`]);
 
-console.log(`长卷 ${same} 条两边一样；快照 ${snapSame} 份一样；WORLD ${worldSame} 回一样`);
+console.log(`长卷 ${same} 条两边一样${kept ? `，${kept} 条是瞒着对方的` : ""}；快照 ${snapSame} 份一样；WORLD ${worldSame} 回一样`);
 
 // ---- 干等 ----
 for (const [who, rows] of Object.entries(sides)) {

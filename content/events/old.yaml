@@ -21,7 +21,7 @@
     - id: go
       text: 听家里的
       tags: [responsible]
-      effects: { self: { mood: -5 }, bond: { distance: 1 } }
+      effects: { self: { mood: -5 }, bond: { close: -4, distance: 1 } }
   resonance:
     stay:
       text: 隔着楼道，你们各喊了一嗓子「不走了」。声控灯一下全亮了。
@@ -30,7 +30,7 @@
     go:
       text: 走之前那晚，两扇门都开着，灯亮到很晚。「小时候说的，还算吗？」「算。」
       memory: 算
-      bond: { sync: 3, close: 3 }
+      bond: { sync: 3, close: 11 }
   dissonance:
     text: 一个留下了，一个搬走了。对门住进一户年轻人，门上贴了新的福字。
     bond: { close: -1 }

@@ -12,5 +12,5 @@ float backlit(bool directional, vec3 light, vec3 front) {
 vec3 edge_glow(vec3 lc, vec3 normal, vec3 view, vec3 light, float att, float back, float thick) {
 	float e = 1.0 - max(dot(normal, view), 0.0);
 	float at = mix(0.66, 0.40, thick);
-	return lc * smoothstep(0.04, 0.14, dot(normal, light)) * smoothstep(at, at + 0.14, e) * mix(0.35, 1.0, att) * back;
+	return lc * smoothstep(0.12, 0.24, dot(normal, light)) * smoothstep(at, at + 0.14, e) * mix(0.35, 1.0, att) * back;
 }

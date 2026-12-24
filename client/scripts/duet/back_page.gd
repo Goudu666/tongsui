@@ -170,7 +170,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var on := clampf(_t / IN, 0.0, 1.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, 0.72 * on))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, 0.9 * on))
 	var r := sheet_rect()
 	r.position += Vector2(sin(_shake * 60.0) * 14.0 * _shake / 0.3, (1.0 - on) * 60.0)
 	draw_string(P.serif(), Vector2(r.position.x, r.position.y - 66.0), ("还%s一张" if free else "趁%s不留神") % them, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_TITLE, P.PAPER_HI)

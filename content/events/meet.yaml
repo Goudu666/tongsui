@@ -520,7 +520,7 @@
   where: breakfast
   when: [ 390, 480 ]
   hint: 早点铺多了个生面孔。
-  weight: 9
+  weight: 24
   requires: { minAge: 40, flags: [ p_apart, fam_fallen, fam_poor ], notFlags: [ p_estranged ] }
   title: 调了个儿
   text: 早点铺里碰上了。从前坐小汽车来的那个，如今骑车来，数着零钱。鏊子跟前两个人都没先说话。
@@ -1329,7 +1329,7 @@
   where: river
   when: [ 480, 1080 ]
   hint: 河边有人掰着手指头算年头。
-  weight: 12
+  weight: 28
   requires: { flags: [ p_moved_door ] }
   title: 后搬来的
   text: 一个说，你们家是后搬来的。说了几十年了。

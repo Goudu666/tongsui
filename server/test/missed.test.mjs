@@ -75,7 +75,7 @@ const view = (s, drop = 2.4) => { const v = G("missedView")(s, C, drop); return 
     return { s, said, days, twice };
   };
   let n = 0, kinds = 0, twice = 0;
-  for (const seed of [7919, 15838, 23757]) {
+  for (const seed of [7919, 15838, 23757, 101, 1078, 2055, 3032, 4009, 4986]) { // 三世才说三十几回，撞上两三回就过线：多过几世再算
     const a = live(seed, C), b = live(seed, mute);
     assert.equal(JSON.stringify(a.s), JSON.stringify(b.s), "说不说，一辈子一模一样");
     assert.ok(!JSON.stringify(a.s.log).includes('"missed"'), "长卷里不留");
@@ -85,5 +85,5 @@ const view = (s, drop = 2.4) => { const v = G("missedView")(s, C, drop); return 
   }
   assert.ok(twice <= n * 0.05, `连着两回说同一句：${n} 回里 ${twice} 回`);
   assert.ok(n > 0 && kinds / n >= 0.6, `${n} 回里有 ${kinds} 句不一样的`);
-  console.log(`✓ 没碰上：三世里说了 ${n} 回，${kinds} 句不重样；不动走法，不进长卷`);
+  console.log(`✓ 没碰上：九世里说了 ${n} 回，${kinds} 句不重样；不动走法，不进长卷`);
 }

@@ -1,5 +1,5 @@
 {
- "version": "d58fb49c40af",
+ "version": "aef1289b380f",
  "drama": {
   "recall": {
    "letter": {
@@ -67241,7 +67241,7 @@
    "kind": "mirror",
    "stage": "middle",
    "seasons": [],
-   "weight": 9,
+   "weight": 24,
    "where": "breakfast",
    "when": [
     390,
@@ -71913,7 +71913,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 12,
+   "weight": 28,
    "where": "river",
    "when": [
     480,
@@ -126403,6 +126403,296 @@
     "scene": "rain",
     "alone": true
    }
+  },
+  {
+   "id": "u_alibi_ball",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    900,
+    1200
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 9
+   },
+   "title": "窗台上的花",
+   "text": "球飞上窗台，一盆君子兰摔在地上。门里头，老太太咳嗽了一声：「一个一个进来。」",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "alibi",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_alibi_class",
+   "kind": "mirror",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    480,
+    1080
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 14,
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "晚自习",
+   "text": "昨天晚自习，全班少了两个人。教导主任把门开了条缝：「进来一个。另一个，去隔壁。」",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "alibi",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_alibi_moms",
+   "kind": "mirror",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    900,
+    1260
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 25,
+    "maxAge": 29,
+    "notFlags": [
+     "p_estranged",
+     "p_married",
+     "married_other",
+     "rx_fh_other"
+    ]
+   },
+   "title": "两家的饺子",
+   "text": "两家凑一桌包饺子。一个叫去厨房剥蒜，一个叫去阳台收衣服。问话的，是对方家的大人。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "alibi",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_alibi_teacher",
+   "kind": "mirror",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    540,
+    1140
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 54,
+    "maxAge": 59,
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "看老师",
+   "text": "小学那位老师住院了，家里人托付：别说实话。老师先支走一个去打水，拍了拍床沿。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "alibi",
+    "alone": true
+   }
+  },
+  {
+   "id": "u_alibi_memory",
+   "kind": "mirror",
+   "stage": "old",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": [
+    540,
+    1140
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 72,
+    "maxAge": 95,
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "问记性的表",
+   "text": "体检多了一张问记性的表。大夫把两个人分开叫了进去。",
+   "options": [
+    {
+     "id": "on",
+     "text": "两个人一块儿",
+     "tags": [],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "off",
+     "text": "没弄成",
+     "tags": [],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {},
+   "dissonance": {
+    "text": "",
+    "bond": {},
+    "flags": []
+   },
+   "duo": {
+    "scene": "alibi",
+    "alone": true
+   }
   }
  ],
  "families": [
@@ -147734,6 +148024,708 @@
    "intro": {
     "title": "下楼",
     "text": "早上是一块儿出的门。三层楼梯，灯一会儿一灭。"
+   }
+  },
+  "alibi": {
+   "outs": {},
+   "cases": {
+    "u_alibi_ball": {
+     "who": {
+      "qing": "granny",
+      "mei": "granny"
+     },
+     "room": "parlor",
+     "hear": "趴在门缝上，听见老太太在里头念叨：",
+     "even": [
+      "「嗯。」",
+      "「两个都这么说。」",
+      "「编得挺齐。」"
+     ],
+     "sus": [
+      "「嗓子怎么了？」",
+      "「来，喝口水。」"
+     ],
+     "asks": [
+      {
+       "id": "kick",
+       "must": true,
+       "q": "最后一脚谁踢的？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我踢的",
+         "ta": "{ta}踢的"
+        },
+        {
+         "of": "mei",
+         "me": "我踢的",
+         "ta": "{ta}踢的"
+        },
+        "风刮的"
+       ],
+       "odd": "「一个说人，一个说风。风还会踢球？」",
+       "mine": "「都抢着认。一个球，两个最后一脚？」",
+       "blame": "「不错，还知道互相揭发。」"
+      },
+      {
+       "id": "whose",
+       "q": "这球是谁的？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我的",
+         "ta": "{ta}的"
+        },
+        {
+         "of": "mei",
+         "me": "我的",
+         "ta": "{ta}的"
+        },
+        "捡的"
+       ],
+       "odd": "「捡的球，上头还写着名字。」",
+       "mine": "「一个球，两个主人。」",
+       "blame": "「都不要？那这球归我了。」"
+      },
+      {
+       "id": "before",
+       "q": "踢球以前干什么来着？",
+       "slips": [
+        "写作业",
+        "看蚂蚁搬家",
+        "等着吃饭"
+       ],
+       "odd": "「一人一个样。就是没人踢球。」"
+      },
+      {
+       "id": "clock",
+       "q": "那会儿几点？",
+       "slips": [
+        "刚放学",
+        "天快黑了",
+        "没看表"
+       ],
+       "odd": "「这一脚，踢了一下午。」"
+      },
+      {
+       "id": "saw",
+       "q": "还有谁看见了？",
+       "slips": [
+        "没别人",
+        "收衣服的",
+        "一只猫"
+       ],
+       "odd": "「行，我挨个儿叫来问问。」"
+      },
+      {
+       "id": "run",
+       "q": "谁说要跑的？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我说的",
+         "ta": "{ta}说的"
+        },
+        {
+         "of": "mei",
+         "me": "我说的",
+         "ta": "{ta}说的"
+        },
+        "没人跑"
+       ],
+       "odd": "「没人跑？那门口那只鞋是谁的？」",
+       "mine": "「头一回见抢这个的。」",
+       "blame": "「跑的时候倒是一块儿跑的。」"
+      }
+     ],
+     "recall": [],
+     "outs": {
+      "all": {
+       "text": "老太太听完两遍，一个字不差。她说：「编得挺齐。花盆钱，一人一半。」",
+       "memory": "一个字不差",
+       "bond": {
+        "sync": 3,
+        "close": 1
+       },
+       "flags": []
+      },
+      "two": {
+       "text": "三句里岔了一句。老太太没再问，抓了把瓜子，两个兜里各塞了一半。",
+       "memory": "两兜瓜子",
+       "bond": {
+        "sync": 2,
+        "close": 1
+       },
+       "flags": []
+      },
+      "one": {
+       "text": "就对上一句。老太太说：「回去商量好了，明天再来一趟。」第二天，两个人真去了。",
+       "memory": "商量好再来",
+       "bond": {
+        "close": 2
+       },
+       "flags": []
+      },
+      "none": {
+       "text": "一句也没对上，说到后来，还说出一头骆驼来。老太太笑得坐下了，花盆没让赔。",
+       "memory": "一头骆驼",
+       "bond": {
+        "close": 3
+       },
+       "flags": []
+      }
+     }
+    },
+    "u_alibi_class": {
+     "who": {
+      "qing": "uncle",
+      "mei": "uncle"
+     },
+     "room": "office",
+     "hear": "贴着办公室的门，听见主任在里头说：",
+     "even": [
+      "「嗯，写上了。」",
+      "「隔壁也这么说。」",
+      "「背得挺熟。」"
+     ],
+     "sus": [
+      "「嗓子不舒服？」",
+      "「先把这杯水喝了。」"
+     ],
+     "asks": [
+      {
+       "id": "where",
+       "q": "昨天晚上上哪儿了？",
+       "slips": [
+        "在厕所",
+        "在操场",
+        "在教室后头"
+       ],
+       "odd": "「学校就这么大，还能走散了？」"
+      },
+      {
+       "id": "idea",
+       "q": "谁的主意？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我的主意",
+         "ta": "{ta}的主意"
+        },
+        {
+         "of": "mei",
+         "me": "我的主意",
+         "ta": "{ta}的主意"
+        },
+        "没人出主意"
+       ],
+       "odd": "「没人出主意，腿自己走的？」",
+       "mine": "「都抢着当头儿。」",
+       "blame": "「出校门的时候，可是一条心。」"
+      },
+      {
+       "id": "out",
+       "q": "从哪儿出去的？",
+       "slips": [
+        "走大门",
+        "翻的墙",
+        "没出去"
+       ],
+       "odd": "「我这张纸上，就一个格。」"
+      },
+      {
+       "id": "back",
+       "q": "几点回来的？",
+       "slips": [
+        "八点",
+        "九点",
+        "没看表"
+       ],
+       "odd": "「你们俩过的不是一个晚上。」"
+      },
+      {
+       "id": "oil",
+       "q": "袖子上的油哪儿来的？",
+       "slips": [
+        "食堂蹭的",
+        "自行车链子",
+        "烤串滴的"
+       ],
+       "odd": "「一块儿出去的，蹭的还不是一样油。」"
+      },
+      {
+       "id": "gate",
+       "q": "传达室看见了几个人？",
+       "slips": [
+        "一个",
+        "两个",
+        "没看见人"
+       ],
+       "odd": "「传达室说是三个。第三个是谁？」"
+      }
+     ],
+     "recall": [],
+     "outs": {
+      "all": {
+       "text": "两张纸，一字不差。主任看了半天：「检讨也这么写。一人八百字。」",
+       "memory": "一人八百字",
+       "bond": {
+        "sync": 3,
+        "close": 1
+       },
+       "flags": []
+      },
+      "two": {
+       "text": "主任把两张纸叠起来对着光看，岔开的那句画了个圈。两个人在走廊里站了一节课。",
+       "memory": "走廊里那节课",
+       "bond": {
+        "sync": 2,
+        "close": 1
+       },
+       "flags": []
+      },
+      "one": {
+       "text": "只对上一句。主任说：「这一句，是真的吧？」两个人谁也没敢接。",
+       "memory": "对上的那句",
+       "bond": {
+        "close": 2
+       },
+       "flags": []
+      },
+      "none": {
+       "text": "一句没对上。主任憋着笑，摆摆手：「走吧，走吧。下回商量好了再跑。」",
+       "memory": "商量好了再跑",
+       "bond": {
+        "close": 3
+       },
+       "flags": []
+      }
+     }
+    },
+    "u_alibi_moms": {
+     "who": {
+      "qing": "aunt",
+      "mei": "woman"
+     },
+     "room": "kitchen",
+     "hear": "端着盖帘路过，听见两家大人在嘀咕：",
+     "even": [
+      "「哦。」",
+      "「那屋也这么说。」",
+      "「这是对过词儿了。」"
+     ],
+     "sus": [
+      "「蒜呛着了？」",
+      "「喝口饺子汤，顺一顺。」"
+     ],
+     "asks": [
+      {
+       "id": "now",
+       "must": true,
+       "q": "你俩现在算什么？",
+       "slips": [
+        "老同学",
+        "处着呢",
+        "问那屋去"
+       ],
+       "odd": "「那屋可不是这么说的。」"
+      },
+      {
+       "id": "first",
+       "q": "上回谁约的谁？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我约的",
+         "ta": "{ta}约的"
+        },
+        {
+         "of": "mei",
+         "me": "我约的",
+         "ta": "{ta}约的"
+        },
+        "碰上的"
+       ],
+       "odd": "「碰上的？一礼拜碰上五回。」",
+       "mine": "「都说是自己，也不害臊。」",
+       "blame": "「都说是对方，脸红什么？」"
+      },
+      {
+       "id": "sunday",
+       "q": "礼拜天干什么去了？",
+       "slips": [
+        "加班",
+        "看电影",
+        "在家睡觉"
+       ],
+       "odd": "「合着这礼拜有两个礼拜天。」"
+      },
+      {
+       "id": "sorry",
+       "q": "拌了嘴，谁先低头？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我",
+         "ta": "{ta}"
+        },
+        {
+         "of": "mei",
+         "me": "我",
+         "ta": "{ta}"
+        },
+        "没拌过嘴"
+       ],
+       "odd": "「没拌过？刚才在楼下的是谁？」",
+       "mine": "「都说自己低头，那还拌得起来？」",
+       "blame": "「这不，又拌上了。」"
+      },
+      {
+       "id": "good",
+       "q": "那屋那个，哪样最好？",
+       "slips": [
+        "脾气好",
+        "吃得多",
+        "没看出来"
+       ],
+       "odd": "「我可都给你们记着。」"
+      },
+      {
+       "id": "when",
+       "q": "有什么打算？",
+       "slips": [
+        "没影的事",
+        "过两年再说",
+        "先吃饺子"
+       ],
+       "odd": "「一个比一个会躲。」"
+      }
+     ],
+     "recall": [],
+     "outs": {
+      "all": {
+       "text": "两边的大人在桌上一对，一个字不差，互相看了一眼，谁也没再问。饺子多煮了一盘。",
+       "memory": "多煮的一盘",
+       "bond": {
+        "sync": 3,
+        "close": 1
+       },
+       "flags": []
+      },
+      "two": {
+       "text": "岔开的那句，大人在桌上替着圆过去了。两个人都低着头，一个劲儿蘸醋。",
+       "memory": "一个劲儿蘸醋",
+       "bond": {
+        "sync": 2,
+        "close": 1
+       },
+       "flags": []
+      },
+      "one": {
+       "text": "上了桌，大人问：「到底听谁的？」两个人同时指了指对方。",
+       "memory": "指了指对方",
+       "bond": {
+        "close": 2
+       },
+       "flags": []
+      },
+      "none": {
+       "text": "两间屋里说的，像是四个人的事。大人笑得擀面杖都拿不住，擀破了三张皮。",
+       "memory": "擀破的皮",
+       "bond": {
+        "close": 3
+       },
+       "flags": []
+      }
+     }
+    },
+    "u_alibi_teacher": {
+     "who": {
+      "qing": "grandpa",
+      "mei": "grandpa"
+     },
+     "room": "ward",
+     "hear": "站在病房门口，听见老师问护士：",
+     "even": [
+      "「哦。」",
+      "「那个也这么说。」",
+      "「背得比课文熟。」"
+     ],
+     "sus": [
+      "「着凉了？」",
+      "「我这杯水，你喝了吧。」"
+     ],
+     "asks": [
+      {
+       "id": "sheet",
+       "must": true,
+       "q": "化验单上写的什么？",
+       "slips": [
+        "小毛病",
+        "都正常",
+        "字太小没看清"
+       ],
+       "odd": "「两个人看的，不是一张单子。」"
+      },
+      {
+       "id": "doctor",
+       "q": "大夫怎么说的？",
+       "slips": [
+        "养养就好",
+        "说您底子好",
+        "没碰上大夫"
+       ],
+       "odd": "「大夫就一个，话有两样。」"
+      },
+      {
+       "id": "home",
+       "q": "什么时候能回家？",
+       "slips": [
+        "下礼拜",
+        "过了这阵儿",
+        "听大夫的"
+       ],
+       "odd": "「日子都没对好，就来了。」"
+      },
+      {
+       "id": "eyes",
+       "q": "你眼睛怎么红了？",
+       "slips": [
+        "没睡好",
+        "风吹的",
+        "切葱切的"
+       ],
+       "odd": "「一块儿来的，红得还不一样。」"
+      },
+      {
+       "id": "told",
+       "q": "谁让你们这么说的？",
+       "slips": [
+        "没人让",
+        "您闺女",
+        "没说什么呀"
+       ],
+       "odd": "「行，不为难你们。」"
+      },
+      {
+       "id": "made",
+       "q": "谁先编的？",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我编的",
+         "ta": "{ta}编的"
+        },
+        {
+         "of": "mei",
+         "me": "我编的",
+         "ta": "{ta}编的"
+        },
+        "没编"
+       ],
+       "odd": "「一个认了，一个还撑着。」",
+       "mine": "「小时候，也是这么抢着站起来。」",
+       "blame": "「小时候，也是这么指着对方。」"
+      }
+     ],
+     "recall": [],
+     "outs": {
+      "all": {
+       "text": "老师点点头，说那就好。收拾枕头的时候，底下压着那张化验单，折得整整齐齐。",
+       "memory": "枕头底下那张",
+       "bond": {
+        "sync": 3,
+        "close": 1
+       },
+       "flags": []
+      },
+      "two": {
+       "text": "岔开的那句，老师没往下问，只说：「这道题，扣一分。」",
+       "memory": "扣一分",
+       "bond": {
+        "sync": 2,
+        "close": 1
+       },
+       "flags": []
+      },
+      "one": {
+       "text": "老师听完，望了会儿窗户，说：「你们俩，从小就不会串。」",
+       "memory": "从小就不会串",
+       "bond": {
+        "close": 2
+       },
+       "flags": []
+      },
+      "none": {
+       "text": "一句也没对上。老师倒笑了，拍拍床沿：「都坐下吧。不用编了。」",
+       "memory": "不用编了",
+       "bond": {
+        "close": 3
+       },
+       "flags": []
+      }
+     }
+    },
+    "u_alibi_memory": {
+     "who": {
+      "qing": "woman",
+      "mei": "woman"
+     },
+     "room": "clinic",
+     "hear": "坐在走廊里，听见大夫问前头那位：",
+     "even": [
+      "「嗯，记上了。」",
+      "「那屋也这么说。」",
+      "「记得真清楚。」"
+     ],
+     "sus": [
+      "「嗓子不舒服？」",
+      "「先喝口水，不着急。」"
+     ],
+     "asks": [],
+     "recall": [
+      {
+       "id": "where",
+       "q": "头一回见面，在哪儿？"
+      },
+      {
+       "id": "season",
+       "q": "头一回见面，是什么天？"
+      },
+      {
+       "id": "note",
+       "q": "头一张纸条是谁画的？",
+       "scene": "note",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我画的",
+         "ta": "{ta}画的"
+        },
+        {
+         "of": "mei",
+         "me": "我画的",
+         "ta": "{ta}画的"
+        },
+        "老师画的"
+       ]
+      },
+      {
+       "id": "bike",
+       "q": "上桥那段，谁蹬的车？",
+       "scene": "bike",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我蹬的",
+         "ta": "{ta}蹬的"
+        },
+        {
+         "of": "mei",
+         "me": "我蹬的",
+         "ta": "{ta}蹬的"
+        },
+        "推上去的"
+       ]
+      },
+      {
+       "id": "torch",
+       "q": "停电那晚，谁打的手电？",
+       "scene": "torch",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我打的",
+         "ta": "{ta}打的"
+        },
+        {
+         "of": "mei",
+         "me": "我打的",
+         "ta": "{ta}打的"
+        },
+        "没有手电"
+       ]
+      },
+      {
+       "id": "hands",
+       "q": "头一回牵手，谁先松的？",
+       "scene": "hands",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我先松的",
+         "ta": "{ta}先松的"
+        },
+        {
+         "of": "mei",
+         "me": "我先松的",
+         "ta": "{ta}先松的"
+        },
+        "没松"
+       ]
+      },
+      {
+       "id": "rain",
+       "q": "下雨那天，谁湿得多？",
+       "scene": "rain",
+       "slips": [
+        {
+         "of": "qing",
+         "me": "我湿得多",
+         "ta": "{ta}湿得多"
+        },
+        {
+         "of": "mei",
+         "me": "我湿得多",
+         "ta": "{ta}湿得多"
+        },
+        "没下雨"
+       ]
+      },
+      {
+       "id": "kick",
+       "q": "小时候那盆花，谁踢的？",
+       "event": "u_alibi_ball"
+      }
+     ],
+     "odd": "「不要紧，两样都写上。」",
+     "outs": {
+      "all": {
+       "text": "三道题，两张表一个字不差。大夫问：「对过词儿吧？」两个人都说没有。",
+       "memory": "两张一样的表",
+       "bond": {
+        "sync": 3,
+        "close": 1
+       },
+       "flags": []
+      },
+      "two": {
+       "text": "岔开的那道，大夫两样都写上了。出了门，两个人还在争是哪一年。",
+       "memory": "两样都写上",
+       "bond": {
+        "sync": 1,
+        "close": 2
+       },
+       "flags": []
+      },
+      "one": {
+       "text": "岔了两道。大夫都记下了，说听着都像真的。",
+       "memory": "都像真的",
+       "bond": {
+        "close": 2
+       },
+       "flags": []
+      },
+      "none": {
+       "text": "一道也没对上。大夫问，谁是陪着来的。两个人都举了手。",
+       "memory": "都是陪着来的",
+       "bond": {
+        "close": 3
+       },
+       "flags": []
+      }
+     }
+    }
    }
   }
  },

@@ -1,0 +1,48 @@
+# 雪乡：坐一夜火车进山，谷底的一个小村子。冬天屋顶上的雪有半米厚，家家亮着灯；别的季节是绿的、黄的山谷。
+# 当中的场院里生着一堆火，谁来都给让座，烤火、看山不要钱。写法见 building.yaml 文件头。
+
+id: snowtown
+name: 雪乡
+width: 3200
+unlock: { minAge: 8 }
+
+areas:
+  - { id: snow_door, name: 头一户门前, span: [ 0, 1110 ], floor: 0 }
+  - { id: snow_yard, name: 场院的火堆, span: [ 1110, 1840 ], floor: 0 }
+  - { id: snow_sled, name: 停爬犁的地方, span: [ 1840, 3200 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 2560, label: 坐火车回家, ride: 120 }
+
+spots:
+  - { id: snow_stand, at: 330, area: snow_door, actions: [ pear_bite ] }
+  - { id: snow_eave, at: 760, area: snow_door, actions: [ snow_gaze, chat ] }
+  - { id: snow_fire, at: 1470, area: snow_yard, actions: [ fire_warm, snow_gaze ] }
+  - { id: snow_wood, at: 2060, area: snow_sled, actions: [ wood_split ] }
+  - { id: snow_sleigh, at: 2820, area: snow_sled, actions: [ snow_gaze, wait_sit ] }
+
+npcs:
+  - id: snow_pear_seller
+    name: 卖冻梨的
+    at: 200
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 先拿凉水缓着，别上牙就咬。
+      default:
+        - 黑的甜，别嫌它不好看。
+  - id: snow_sledder
+    name: 赶爬犁的
+    at: 2560
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 坐当中，把脚收进来。
+      old:
+        - 毯子盖上腿，山里的风硬。
+      default:
+        - 夜里再出来看一眼，灯都亮着。
+
+art: |
+  圆木摞成的房子，屋顶上的雪厚得探出檐外，底下挂着冰溜子；窗户贴红窗花，门两边红春联，檐下吊着苞米和辣椒。
+  场院当中一堆火，吊着大茶壶，两根剖开的圆木当凳子。后头一座座小房子顺着山谷往上排，窗户都亮着，山上全是松树。

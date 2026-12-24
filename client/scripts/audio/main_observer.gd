@@ -12,6 +12,7 @@ extends Node
 
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const Outcome := preload("res://scripts/ui/outcome.gd")
 
 ## 从主场景（scripts/main.gd）读的属性
 const READS := ["world", "net", "life", "last_world", "my_role", "content", "events_by_id", "ui", "screen",
@@ -226,7 +227,10 @@ func _on_log_entries(data: Dictionary) -> void:
 			"together":
 				audio.cue("bell_duet")
 			"mirror":
-				audio.sting("resonance" if e.get("resonance") == true else "mismatch", 0.0)
+				var evs: Variant = main.get("events_by_id")
+				var ev: Variant = evs.get(e.events.get("qing")) if evs is Dictionary and e.get("events") is Dictionary else null
+				var well: bool = e.get("resonance") == true and not (ev is Dictionary and Outcome.broke(e, ev))  # 一块儿吵翻了，不放那句圆满的
+				audio.sting("resonance" if well else "mismatch", 0.0)
 			"milestone":  # 关口揭晓：同路是合上的那一句；分开走，只剩我这半句，没人接
 				# 我这把尺子要是数起来了，揭晓的高光（rise / pass / miss）就接管了，这句不再叠。
 				# 尺子在弹窗出来 0.45 秒后才开始数，所以先等一等再定（_watch_milestone）
@@ -280,6 +284,8 @@ func _process(delta: float) -> void:
 	_watch_toast()
 
 	if not in_world:
+		if scene == "title":  # 标题页的天跟着标题曲亮（world3d/title3d.gd）
+			get_tree().call_group("hears_title", "hear", audio.music.title_time())
 		audio.idle()
 		return
 	var me := _role()
@@ -306,6 +312,11 @@ func _process(delta: float) -> void:
 	audio.set_life(_dict("content").get("map", {}), me, a.position, other_pos, _partner_live or preview, turn,
 		stage, LifeTime.season_of(turn), minute, school_day,
 		sync, modal != null and modal.visible, _weather(world), Era.look_for("", Era.era_of(last, life)))
+
+	# 副歌进来，画面跟着亮一点
+	var stage3d: Variant = world.get("stage3d")
+	if stage3d != null:
+		stage3d.swell = audio.music.swell()
 
 	_watch_acts(delta)
 

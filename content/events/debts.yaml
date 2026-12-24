@@ -1,0 +1,398 @@
+# 欠着的：两个人之间有名有姓的几笔账。名额、押题卷、礼拜六、专家号，和吵翻的由头、和好时认的那一桩。
+#
+# 写法守三条（docs/DRAMA.md 第六节）：
+#   - 两头都是自己真想要、或者真怕的，选哪头都有人疼；谁也不当坏人
+#   - 一头选了，另一头过几年自己碰上（requires.ta，docs/WANTS.md 第二节）
+#   - 吵翻有由头，和好认的就是那一桩：p_fight_quota / p_fight_money / p_fight_words。都没有的还走「你变了」（y_big_fight）
+#
+# 一桩事两个人里只轮一个（ta.notFlags）：卷子就一份，号就一个。
+# 头一步看运气（名额除外），不是每辈子都碰上；碰上了，后头那几步一定来（arc）。
+# 抽掉的那一页，TA 发没发现也看运气：没发现的，老了自己翻出来（dq_page）。
+#
+# 线索
+#   名额    dq_name（大院那家）→ TA：dq_list 看见名单 / dq_told 听你说 → y_fight_quota → m_reunion_quota
+#           → dq_late 轮到自己写名单；把名次改回去的 → TA：dq_quit
+#   押题卷  dq_paper → TA：dq_paper_skip / dq_paper_done / dq_paper_lent → 抽掉的那一张 dq_page
+#   礼拜六  dq_saturday → dq_thanks / dq_thanks_same
+#   专家号  dq_number → TA：dq_number_back；自己：dq_number_mine
+#   那句话  y_fireworks、mt_midnight 里一个说了一个没接（p_deflect）→ y_fight_words → m_reunion_words；没吵的 m_bridge_said
+
+# ===================== 名额 =====================
+- id: dq_name
+  kind: solo
+  arc: compound.2
+  stage: young
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ born_compound, p_known ], notFlags: [ fam_cut, left_city, no_job, own_shop, own_stall, p_estranged, p_married, rx_bd_quota, rx_bd_went ], gap: [ 2, 4 ], minClose: 20, ta: { notFlags: [ left_city, no_job, own_shop, own_stall ] }, alone: false }
+  title: 头一个
+  text: 进修名额就一个，几家单位一块儿考。头一名是 TA，你第三。你爸放下电话：「名单上，你在头一个。」
+  options:
+    - { id: hide, text: 去，先不告诉 TA, tags: [ competitive ], effects: { self: { mind: 1, mood: -4 }, money: 8, flags: [ rx_quota_hid, rx_quota_took ] } }
+    - { id: tell, text: 去，今晚就告诉 TA, tags: [ responsible ], effects: { self: { mind: 1, mood: -6 }, money: 8, bond: { close: -4 }, flags: [ rx_quota_told, rx_quota_took ] } }
+    - { id: back, text: 找领导，把名次改回来, tags: [ gentle ], effects: { self: { mood: -3, charm: 0.5 }, flags: [ rx_quota_back ] } }
+
+- id: dq_list
+  kind: solo
+  arc: compound_ta.2
+  stage: young
+  requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, p_estranged ], ta: { flags: [ rx_quota_hid ] }, alone: false }
+  title: 第二行
+  text: 进修的名单贴在单位门口。考了头一名的是你，上头没有你。最上头那个名字，你认得。
+  options:
+    - { id: wait, text: 等 TA 自己来说, tags: [ patient ], effects: { self: { mood: -8 }, flags: [ rx_quota_knew ] } }
+    - { id: ask, text: 当晚就去问 TA, tags: [ competitive ], effects: { self: { mood: -5 }, bond: { close: -6 }, flags: [ rx_quota_knew, rx_quota_asked ] } }
+    - { id: peel, text: 把那张纸揭下来, tags: [ solitude ], effects: { self: { mood: -7 }, flags: [ rx_quota_knew, rx_quota_paper ] } }
+
+- id: dq_told
+  kind: solo
+  arc: compound_ta.2
+  stage: young
+  requires: { near: true, minAge: 23, maxAge: 29, notFlags: [ left_city, p_estranged ], ta: { flags: [ rx_quota_told ] }, alone: false }
+  title: 站在门口的人
+  text: TA 站在门口，说去进修的定了，是自己。说完没走。考头一名的是谁，你俩都知道。
+  options:
+    - { id: good, text: 说「那你好好念」, tags: [ gentle ], effects: { self: { mood: -5 }, bond: { close: 3 } } }
+    - { id: book, text: 把复习的本子递过去, tags: [ responsible ], effects: { self: { mood: -3 }, bond: { close: 6 } } }
+    - { id: shut, text: 说「知道了」，关上门, tags: [ solitude ], effects: { self: { mood: -8 }, bond: { close: -6 } } }
+
+- id: dq_late
+  kind: solo
+  arc: quota.4
+  stage: middle
+  requires: { minAge: 42, maxAge: 57, flags: [ rx_quota_took ], notFlags: [ no_job, laid_off, own_shop, own_stall, p_estranged ], alone: false }
+  title: 归你写
+  text: 今年进修的名单归你写，就一个。头一名是个不认识的孩子。第三名的爸，昨晚来过电话。
+  options:
+    - { id: first, text: 写头一名, tags: [ responsible ], effects: { self: { mood: 6 } } }
+    - { id: third, text: 写第三名, tags: [ patient ], effects: { self: { mood: -10, charm: 0.3 }, money: 6 } }
+    - { id: call, text: 先给 TA 打个电话, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 4 }, flags: [ rx_quota_said ] } }
+
+- id: dq_quit
+  kind: solo
+  arc: quota_ta.4
+  stage: middle
+  requires: { near: true, minAge: 36, maxAge: 57, notFlags: [ p_estranged ], ta: { flags: [ rx_quota_back ] }, alone: false }
+  title: 改回去的名次
+  text: 老领导喝多了，拉着你：「那年名单上本来不是你。有个孩子跑来，非让我把名次改回去。」
+  options:
+    - { id: knock, text: 去敲 TA 的门, tags: [ adventure ], effects: { self: { mood: 6 }, bond: { close: 6 }, flags: [ rx_quota_heard ] } }
+    - { id: fish, text: 拎两条鱼过去, tags: [ gentle ], effects: { self: { mood: 5 }, bond: { close: 5 }, flags: [ rx_quota_heard ] } }
+    - { id: years, text: 坐着算了算年头, tags: [ solitude ], effects: { self: { mood: 3, mind: 0.3 }, bond: { close: 3 }, flags: [ rx_quota_heard ] } }
+
+# ===================== 押题卷 =====================
+- id: dq_paper
+  kind: solo
+  stage: teen
+  weight: 16
+  requires: { minAge: 16, maxAge: 17, flags: [ p_known ], notFlags: [ dropout, vocational ], minClose: 25, ta: { notFlags: [ dropout, vocational, rx_paper_lent, rx_paper_skip, rx_paper_no ] }, alone: false }
+  title: 就一份
+  text: 大考前，你托人弄来一份押题卷，就这一份。TA 来借。上回模考，TA 比你低两分。
+  options:
+    - { id: lend, text: 借，写满字的那份, tags: [ gentle ], effects: { self: { mood: 3 }, other: { mind: 0.5 }, bond: { close: 4 }, flags: [ rx_paper_lent ] } }
+    - { id: skip, text: 借，抽掉一张, tags: [ competitive ], effects: { self: { mood: -6, mind: 0.3 }, other: { mind: 0.3 }, flags: [ rx_paper_skip ] } }
+    - { id: no, text: 说「还没做完」, tags: [ solitude ], effects: { self: { mood: -4, mind: 0.5 }, flags: [ rx_paper_no ] } }
+
+- id: dq_paper_skip
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 33, maxAge: 54, notFlags: [ p_estranged ], ta: { flags: [ rx_paper_skip ] }, alone: false }
+  title: 从七到九
+  text: 翻箱底，翻出当年跟 TA 借的那份押题卷。订书钉锈了，页码从七跳到了九。
+  options:
+    - { id: call, text: 给 TA 打个电话, tags: [ adventure ], effects: { self: { mood: -3 }, bond: { close: 1 }, flags: [ rx_paper_knew ] } }
+    - { id: under, text: 放回箱子最底下, tags: [ patient ], effects: { self: { mood: -5 }, flags: [ rx_paper_knew ] } }
+    - { id: show, text: 拿去搁在 TA 桌上, tags: [ competitive ], effects: { self: { mood: -2 }, bond: { close: -5 }, flags: [ rx_paper_knew ] } }
+
+- id: dq_paper_done
+  kind: solo
+  arc: paper_ta.2
+  stage: middle
+  requires: { near: true, minAge: 33, maxAge: 54, notFlags: [ p_estranged ], ta: { flags: [ rx_paper_no ] }, alone: false }
+  title: 老同学
+  text: 老同学聚会，说起那份押题卷：「TA 头一个礼拜就做完了，还给我讲过。」TA 坐在你边上。
+  options:
+    - { id: fish, text: 给 TA 夹了块鱼, tags: [ gentle ], effects: { self: { mood: -2 }, bond: { close: 3 }, flags: [ rx_paper_knew ] } }
+    - { id: cup, text: 端起杯子，没接话, tags: [ solitude ], effects: { self: { mood: -6 }, bond: { close: -3 }, flags: [ rx_paper_knew ] } }
+    - { id: joke, text: 说「就防着我呢」, tags: [ adventure ], effects: { self: { mood: 4, charm: 0.3 }, bond: { close: 2 }, flags: [ rx_paper_knew ] } }
+
+- id: dq_paper_lent
+  kind: solo
+  arc: paper_ta.2
+  stage: middle
+  requires: { minAge: 33, maxAge: 54, notFlags: [ p_estranged ], ta: { flags: [ rx_paper_lent ] }, alone: false }
+  title: 看三遍
+  text: 翻箱底，翻出当年跟 TA 借的押题卷。空白的地方全是 TA 的字：「这道你准错，看三遍。」
+  options:
+    - { id: three, text: 坐下，看了三遍, tags: [ patient ], effects: { self: { mood: 9 } } }
+    - { id: back, text: 拿去还给 TA, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 5 } } }
+    - { id: album, text: 夹进相册, tags: [ responsible ], effects: { self: { mood: 7 } } }
+
+- id: dq_page
+  kind: solo
+  arc: paper.3
+  stage: old
+  requires: { near: true, minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { notFlags: [ rx_paper_knew ] }, alone: false }
+  title: 第八页
+  text: 抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。
+  options:
+    - { id: give, text: 拿去给 TA, tags: [ responsible ], effects: { self: { mood: 9 }, bond: { close: 3 }, flags: [ rx_paper_said ] } }
+    - { id: fold, text: 折了只船，放河里, tags: [ solitude ], effects: { self: { mood: -2 } } }
+    - { id: keep, text: 放回夹层, tags: [ patient ], effects: { self: { mood: -5 } } }
+
+- id: dq_page_knew
+  kind: solo
+  arc: paper.3
+  stage: old
+  requires: { near: true, minAge: 60, flags: [ rx_paper_skip ], notFlags: [ p_estranged ], ta: { flags: [ rx_paper_knew ] }, alone: false }
+  title: 第八页
+  text: 抽屉夹层里有一张卷子，第八页。上头的题，一道也不会了。
+  options:
+    - { id: give, text: 拿去给 TA, tags: [ responsible ], effects: { self: { mood: 12 }, bond: { close: 7 }, flags: [ rx_paper_said ] } }
+    - { id: fold, text: 折了只船，放河里, tags: [ solitude ], effects: { self: { mood: -2 } } }
+    - { id: keep, text: 放回夹层, tags: [ patient ], effects: { self: { mood: -5 } } }
+
+- id: dq_page_alone
+  kind: solo
+  arc: paper.3
+  stage: old
+  requires: { minAge: 60, flags: [ rx_paper_skip ], alone: true }
+  title: 第八页
+  text: 抽屉夹层里有一张卷子，第八页。借走另外那几页的人，不在了。
+  options:
+    - { id: solve, text: 找支铅笔，做一道, tags: [ patient ], effects: { self: { mood: 3, mind: 0.1 } } }
+    - { id: burn, text: 过节烧纸，添了进去, tags: [ responsible ], effects: { self: { mood: 5 } } }
+
+# ===================== 礼拜六上午 =====================
+- id: dq_saturday
+  kind: solo
+  stage: middle
+  weight: 24
+  requires: { near: true, minAge: 36, maxAge: 45, flags: [ p_known ], notFlags: [ p_estranged, p_married, left_city, no_job, laid_off, own_shop, own_stall, job_trade, job_odd ], minClose: 25, ta: { notFlags: [ left_city, rx_sat_missed, rx_sat_carried ] }, alone: false }
+  title: 礼拜六上午
+  text: 职称答辩改在礼拜六上午，三年就这一回。那天上午，TA 家老太太出殡，你应了去抬。
+  options:
+    - { id: exam, text: 去答辩, tags: [ competitive ], effects: { self: { mood: -8 }, money: 12, bond: { close: -8 }, flags: [ rx_sat_missed ] } }
+    - { id: carry, text: 去抬, tags: [ responsible ], effects: { self: { mood: -4, body: -0.3 }, bond: { close: 5 }, flags: [ rx_sat_carried ] } }
+    - { id: both, text: 答辩完再赶过去, tags: [ adventure ], effects: { self: { mood: -6, energy: -14 }, money: 6, bond: { close: -3 }, flags: [ rx_sat_missed ] } }
+
+- id: dq_thanks
+  kind: solo
+  arc: saturday.2
+  stage: middle
+  requires: { near: true, minAge: 39, flags: [ rx_sat_missed, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
+  title: 头一个到的
+  text: 办完老人的事，你挨家去谢。那天头一个到的是 TA，自己带了副手套。那个礼拜六，TA 没提。
+  options:
+    - { id: say, text: 说「那回我该去的」, tags: [ gentle ], effects: { self: { mood: -3 }, bond: { close: 7 } } }
+    - { id: gloves, text: 把手套洗净了还回去, tags: [ patient ], effects: { self: { mood: -5 }, bond: { close: 3 } } }
+    - { id: leave, text: 放下东西就走, tags: [ solitude ], effects: { self: { mood: -9 } } }
+
+- id: dq_thanks_same
+  kind: solo
+  arc: saturday.2
+  stage: middle
+  requires: { near: true, minAge: 39, flags: [ rx_sat_carried, parent_gone ], notFlags: [ p_estranged, p_married ], alone: false }
+  title: 右前头
+  text: 办完老人的事，你挨家去谢。那天 TA 来了就往右前头一站。最沉的一头，你那年抬的也是那儿。
+  options:
+    - { id: oil, text: 递过去一瓶红花油, tags: [ responsible ], effects: { self: { mood: 1 }, bond: { close: 4 } } }
+    - { id: tea, text: 坐下，喝了碗茶, tags: [ patient ], effects: { self: { mood: 4 }, bond: { close: 4 } } }
+    - { id: thank, text: 说「谢谢」, tags: [ gentle ], effects: { self: { mood: 2 }, bond: { close: 3 } } }
+
+# ===================== 专家号 =====================
+- id: dq_number
+  kind: solo
+  stage: middle
+  weight: 20
+  requires: { near: true, minAge: 42, maxAge: 57, flags: [ p_known ], notFlags: [ parent_gone, p_estranged, p_married, left_city ], ta: { notFlags: [ parent_gone, left_city, rx_num_mine, rx_num_gave, rx_num_wait ] }, alone: false }
+  title: 就一个号
+  text: 专家号就剩一个，排了一宿，在你手里。走廊那头，TA 扶着自家老人，也是来挂这个号的。
+  options:
+    - { id: mine, text: 扶自家老人进去, tags: [ responsible ], effects: { self: { mood: -6 }, bond: { close: -3 }, flags: [ rx_num_mine ] } }
+    - { id: give, text: 把号塞给 TA, tags: [ gentle ], effects: { self: { mood: -4, energy: -10 }, bond: { close: 6 }, flags: [ rx_num_gave ] } }
+    - { id: wait, text: 两家一块儿等退号, tags: [ patient ], effects: { self: { mood: -2, energy: -18 }, bond: { close: 4 }, flags: [ rx_num_wait ] } }
+
+- id: dq_number_back
+  kind: solo
+  arc: number.2
+  stage: old
+  requires: { near: true, minAge: 60, notFlags: [ p_estranged ], ta: { flags: [ rx_num_gave ] }, alone: false }
+  title: 还是这条走廊
+  text: 今天 TA 来复查。天没亮，你先来排上了，号攥在手里。
+  options:
+    - { id: hand, text: 塞到 TA 手里, tags: [ gentle ], effects: { self: { mood: 8, energy: -6 }, bond: { close: 6 } } }
+    - { id: just, text: 说「我也刚到」, tags: [ patient ], effects: { self: { mood: 7, energy: -6 }, bond: { close: 5 } } }
+    - { id: seat, text: 占着座，冲 TA 招手, tags: [ adventure ], effects: { self: { mood: 8, energy: -6 }, bond: { close: 5 } } }
+
+- id: dq_number_mine
+  kind: solo
+  arc: number.2
+  stage: old
+  requires: { near: true, minAge: 60, flags: [ rx_num_mine ], notFlags: [ p_estranged ], alone: false }
+  title: 三号和四十一号
+  text: 号是机器吐的。你三号，TA 四十一号，就坐在你边上。
+  options:
+    - { id: swap, text: 跟 TA 换一换, tags: [ gentle ], effects: { self: { mood: 6, energy: -8 }, bond: { close: 6 } } }
+    - { id: wait, text: 看完了，陪 TA 等, tags: [ patient ], effects: { self: { mood: 5, energy: -8 }, bond: { close: 5 } } }
+    - { id: go, text: 看完，先走了, tags: [ solitude ], effects: { self: { mood: -5 }, bond: { close: -2 } } }
+
+# ===================== 吵翻，都有由头 =====================
+- id: y_fight_quota
+  kind: mirror
+  stage: young
+  where: alley
+  when: [ 1080, 1320 ]
+  hint: 路灯底下两个马扎，一瓶酒。
+  weight: 240
+  requires: { minAge: 24, maxAge: 29, flags: [ rx_quota_hid, rx_quota_knew ], notFlags: [ rx_quota_asked, p_estranged, p_married ] }
+  title: 那年的头一名
+  text: 初二晚上，酒喝到一半，一个忽然问：「那年考头一名的是谁？」炮仗响了一阵，没人答话。
+  options:
+    - { id: sorry, text: 先说「对不住」, tags: [ gentle ], effects: { self: { mood: -5 } } }
+    - { id: why, text: 问「怎么不早说」, tags: [ competitive ], effects: { self: { mood: -6 } } }
+    - { id: pour, text: 把酒倒上，不接话, tags: [ patient ], effects: { self: { mood: -4 } } }
+  resonance:
+    sorry: { text: 「对不住。」两个人一块儿说的。一个说的是那个名额，一个说的是憋到今天才问。, memory: 憋到今天, bond: { sync: 4, close: 5 } }
+    why: { text: 「你怎么不早说。」「你怎么不早问。」二楼的灯亮了。往后好些年，两个人没再说过一句整话。, memory: 最后一句整话, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_quota ] }
+    pour: { text: 酒倒满了，洒出来一点，谁也没擦。散的时候，一个说了句「走了」，另一个没应。, memory: 没应的那句, bond: { sync: 1, close: -4 } }
+  dissonance: { text: 一个要认，一个要问，话撞在一处，都没听见对方那句。楼下剩了两个空酒瓶。, bond: { close: -6 }, flags: [ p_estranged, p_fight_quota ] }
+
+- id: y_fight_money
+  kind: mirror
+  stage: young
+  where: alley
+  when: [ 1080, 1320 ]
+  hint: 楼门口站着两个人，都没系扣子。
+  weight: 120
+  requires: { minAge: 23, maxAge: 29, flags: [ p_mt_owe ], notFlags: [ p_estranged, p_married ] }
+  title: 真不急
+  text: 年根底下，一家的大人当着一屋子人笑着说：「那笔钱不急，真不急。」送到楼下，谁也没走。
+  options:
+    - { id: count, text: 掏出本子，对对账, tags: [ responsible ], effects: { self: { mood: -6 } } }
+    - { id: candy, text: 问「吃糖吗」, tags: [ gentle ], effects: { self: { mood: 2 } } }
+    - { id: go, text: 系上扣子就走, tags: [ solitude ], effects: { self: { mood: -8 } } }
+  resonance:
+    count: { text: 一笔一笔对下来，都对，一分不差。对完了，本子合上，两个人忽然没话了。, memory: 一分不差, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_money ] }
+    candy: { text: 「吃糖吗？」「吃。」两只手都从兜里掏出来一把，是刚才屋里那盘的，一样的糖纸。, memory: 一样的糖纸, bond: { sync: 4, close: 5 } }
+    go: { text: 各走各的。雪地上两行脚印，越岔越开。, memory: 两行脚印, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_money ] }
+  dissonance: { text: 「你怕我还不上？」「我说了吗？」声音都不大。楼上有人推开窗户，又轻轻关上了。, bond: { close: -6 }, flags: [ p_estranged, p_fight_money ] }
+
+- id: y_fight_words
+  kind: mirror
+  stage: young
+  where: alley
+  when: [ 1080, 1320 ]
+  hint: 喜酒散了，存车处剩两辆车。
+  weight: 14
+  requires: { minAge: 22, maxAge: 29, flags: [ p_deflect ], notFlags: [ p_estranged, p_married, p_lovers ] }
+  title: 存车处
+  text: 喝完喜酒散了席，存车处就剩两辆车，挨着。一个蹲下开锁，开了半天：「那天那句，你听见了吧。」
+  options:
+    - { id: heard, text: 说「听见了」, tags: [ adventure ], effects: { self: { mood: 3 } } }
+    - { id: drunk, text: 说「喝多了」, tags: [ patient ], effects: { self: { mood: -4 } } }
+    - { id: go, text: 推上车就走, tags: [ solitude ], effects: { self: { mood: -8 } } }
+  resonance:
+    heard: { text: 「听见了。」「我知道你听见了。」锁开了，又锁上。两个人站到看车的来撵。, memory: 站到来撵, bond: { sync: 3, close: 6 }, flags: [ p_words_out ] }
+    drunk: { text: 「喝多了。」「我也喝多了。」两辆车一前一后骑出去，到路口，一个往左，一个往右。, memory: 路口, bond: { sync: 1, close: -3 } }
+    go: { text: 两辆车的脚蹬子别在一块儿，拽了半天才拽开。拽开了，各骑各的。, memory: 别住的脚蹬子, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_words ] }
+  dissonance: { text: 一个话还没说完，一个已经把车推出去了。车铃响了一下，不知道是谁碰的。, bond: { close: -6 }, flags: [ p_estranged, p_fight_words ] }
+
+# ===================== 和好，认的是那一桩 =====================
+- id: m_reunion_quota
+  kind: mirror
+  stage: middle
+  where: breakfast
+  when: [ 390, 600 ]
+  hint: 早点铺里就剩一张空桌。
+  weight: 80
+  requires: { flags: [ p_estranged, p_fight_quota ], notFlags: [ p_reunited ] }
+  title: 一张空桌
+  text: 早点铺就剩一张空桌，两头各放下一碗浆子。抬头看了一眼，谁也没端起来走。
+  options:
+    - { id: egg, text: 推过去一个鸡蛋, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: say, text: 先提那年的名单, tags: [ responsible ], effects: { self: { mood: 3 } } }
+    - { id: eat, text: 低头喝完就走, tags: [ solitude ], effects: { self: { mood: -5 } } }
+  resonance:
+    egg: { text: 两个鸡蛋推到桌当中，碰了一下，都磕出一道纹。「葱花还多放？」「多放。」, memory: 磕出一道纹, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
+    say: { text: 「那年头一名是你。」「我知道。浆子凉了。」又要了两碗热的，坐到老板来收桌子。, memory: 两碗热的, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
+    eat: { text: 喝得一个比一个快。钱压在碗底下，两份，每份都够两个人的。, memory: 碗底下的钱, bond: { close: 1 } }
+  dissonance: { text: 一个刚张嘴，一个已经站起来了。凳子碰倒了，两个人一块儿弯腰去扶。, bond: { close: 2 } }
+
+- id: m_reunion_money
+  kind: mirror
+  stage: middle
+  where: river
+  when: [ 1020, 1320 ]
+  hint: 柳树底下的石凳上，压着半块砖。
+  weight: 45
+  requires: { flags: [ p_estranged, p_fight_money ], notFlags: [ p_reunited ] }
+  title: 半块砖
+  text: 每年腊月二十三，石凳上都有一个信封，拿半块砖压着。今年，撞上了放信封的那只手。
+  options:
+    - { id: count, text: 坐下，当面数一遍, tags: [ responsible ], effects: { self: { mood: 3 } } }
+    - { id: push, text: 按住那块砖, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: leave, text: 装没看见，走了, tags: [ solitude ], effects: { self: { mood: -5 } } }
+  resonance:
+    count: { text: 一张一张数完，一分不差。「清了？」「清了。」「那走吧，喝碗馄饨。」, memory: 清了, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
+    push: { text: 两只手都按在砖上，冻得通红。「你还压上瘾了。」信封后来谁也没拿，请看河的老头喝了酒。, memory: 按在砖上, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
+    leave: { text: 第二天石凳上只剩半块砖。往后年年还有一个信封，年年都没再撞上。, memory: 没再撞上, bond: { close: 1 } }
+  dissonance: { text: 信封推过来推过去，掉进了河边的雪里。一个蹲下去捡，一个已经走到桥上了。, bond: { close: 2 } }
+
+- id: m_reunion_words
+  kind: mirror
+  stage: middle
+  where: bridge
+  when: [ 1020, 1320 ]
+  hint: 铁桥上风大，迎面来了个人。
+  weight: 45
+  requires: { flags: [ p_estranged, p_fight_words ], notFlags: [ p_reunited ] }
+  title: 过去三步
+  text: 桥上风大。迎面来的那个人，帽子压得很低。擦着肩走过去三步，两个人的脚步都停了。
+  options:
+    - { id: turn, text: 回过头, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: word, text: 提起那年那句话, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: on, text: 接着往前走, tags: [ solitude ], effects: { self: { mood: -6 } } }
+  resonance:
+    turn: { text: 一块儿回的头，都等着对方先说。桥底下过去了两条船。「吃了吗？」「吃了。」, memory: 两条船, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
+    word: { text: 「那年那句……」「听见了。那年就听见了。」栏杆冰手，谁也没把手拿开。, memory: 栏杆冰手, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
+    on: { text: 脚步又响起来，一头一个。走到桥头，两边都停了。, memory: 站在桥头, bond: { close: 1 } }
+  dissonance: { text: 一个回了头，看见的是背影。那背影一步是一步，不像是赶路。, bond: { close: 2 } }
+
+# ===================== 说了，没接 =====================
+- id: m_bridge_said
+  kind: mirror
+  stage: middle
+  where: river
+  when: [ 1020, 1260 ]
+  hint: 铁桥上的灯亮了，有人靠着栏杆。
+  weight: 12
+  requires: { flags: [ p_deflect ], notFlags: [ p_words_out, p_estranged, married_other, p_married ] }
+  title: 还是那些灯
+  text: 当年那句话，一个说了，一个没接。今晚又走到这儿，灯还是那些灯。
+  options:
+    - { id: again, text: 把那句再提一回, tags: [ adventure ], effects: { self: { mood: 5 } } }
+    - { id: crab, text: 说今年河蟹不肥, tags: [ patient ], effects: { self: { mood: -1 } } }
+  resonance:
+    again: { text: 「那年……」「我听见了。」「那你说风大。」「风是大。」说完，都看着河。, memory: 风是大, bond: { sync: 4, close: 6 }, flags: [ p_words_out ] }
+    crab: { text: 说河蟹，说到灯灭了一半。往回走的时候，步子一个比一个慢。, memory: 灯灭了一半, bond: { sync: 2, close: 2 } }
+  dissonance: { text: 一个又提了一回。「风大，没听清。」「没什么。说今年的河蟹不肥。」, bond: { close: 0 } }
+
+- id: m_bridge_home
+  kind: mirror
+  stage: middle
+  where: river
+  when: [ 1020, 1260 ]
+  hint: 桥上的灯亮了，有人没走。
+  weight: 12
+  requires: { flags: [ p_missed, married_other ], notFlags: [ p_words_out, p_estranged, p_married ] }
+  title: 扣在锅里的饭
+  text: 铁桥上的灯亮了。那句话又到了嘴边。家里的灯也亮着，饭扣在锅里。
+  options:
+    - { id: say, text: 说出来, tags: [ adventure ], effects: { self: { mood: -3 } } }
+    - { id: not, text: 不说了, tags: [ patient ], effects: { self: { mood: -2 } } }
+    - { id: home, text: 说「该回了」, tags: [ responsible ], effects: { self: { mood: 1 } } }
+  resonance:
+    say: { text: 一块儿张的嘴，又一块儿停住。「你先说。」「……几点开饭？」说完都往桥头走了。, memory: 几点开饭, bond: { sync: 3, close: 2 } }
+    not: { text: 说了一会儿孩子，说了一会儿菜。下桥的时候，一个走得快，一个没追。, memory: 走得快, bond: { sync: 2, close: 0 } }
+    home: { text: 「该回了。」「回吧。」锅里的饭还温着，筷子也摆好了。坐下吃了两口，才想起来没摘帽子。, memory: 没摘的帽子, bond: { sync: 3, close: 1 } }
+  dissonance: { text: 一个说了。另一个听完，点了点头，把领子竖起来：「天凉，早点回去吧。」, bond: { close: -1 } }

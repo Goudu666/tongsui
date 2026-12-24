@@ -82,3 +82,48 @@ static func who(world: Node) -> Array:
 		if a != null and f != null and a.visible and absf(a.position.y - me.position.y) < 60.0:
 			out.append(f)
 	return out
+
+
+## 三种站法各转多少（弧度）：看镜头、侧过去朝着对方、背对着
+static func facing(k: int, yaw: float, left: bool) -> float:
+	return deg_to_rad([yaw, yaw + (70.0 if left else -70.0), yaw + 180.0][clampi(k, 0, 2)])
+
+
+## 站在画面左边的是谁
+static func left_of(w: Array) -> String:
+	if w.size() < 2:
+		return "qing"
+	return w[0].role if w[0].position.x < w[1].position.x else w[1].role
+
+
+## 照对门发来的底片洗一张：钟点、天气、镜头都照它的，姿势由叫的人给（photo_call.pose_of）；洗完原样还回去。要几帧，叫的人自己拿东西盖一下
+static func develop(world: Node, film: Dictionary, p: Dictionary, size := Vector2i.ZERO) -> Image:
+	var stage: CanvasLayer = world.stage3d
+	if stage == null or not stage.active() or stage.lens != null:
+		return null
+	var was: Dictionary = stage.pose
+	var hush: bool = stage.hush
+	var rig := Rig.new(stage)
+	stage.add_child(rig)
+	stage.borrow_air({"minute": float(film.m), "night": stage.night_at(float(film.m)), "weather": str(film.w)})
+	rig.load_frame(film.fr)
+	# 姿势没变就接着站，不从头演一遍
+	p.n = was.get("n", 0) if was.get("name", "") == p.name else int(was.get("n", 0)) + 1
+	var left := left_of(who(world))
+	p.turn = {"qing": facing(int(film.turn[0]), rig.yaw, left == "qing"), "mei": facing(int(film.turn[1]), rig.yaw, left == "mei")}
+	stage.pose = p
+	stage.hush = int(film.h) == 1
+	for i in 40:   # 人走过去站好、演到那一刻
+		stage._sync_actors(0.1)
+		for f: Node3D in who(world):
+			f.animate(0.1)
+	rig.subjects = who(world).filter(func(f: Node3D) -> bool: return film.on.is_empty() or f.role in film.on)
+	stage.lens = rig
+	var img := await expose(stage, rig, size)
+	if is_instance_valid(rig):
+		rig.close()
+	if is_instance_valid(stage):
+		stage.borrow_air({})
+		stage.pose = was
+		stage.hush = hush
+	return img

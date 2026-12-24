@@ -276,7 +276,7 @@
   dissonance:
     text: 一个人说出了口。另一个人一直仰着头看天，过了很久才说：「真好看啊。」
     bond: { close: -1 }
-    flags: [p_missed]
+    flags: [p_missed, p_deflect]
 
 - id: y_missed_photo
   kind: solo

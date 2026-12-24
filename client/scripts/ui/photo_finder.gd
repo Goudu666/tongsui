@@ -11,6 +11,7 @@ const Looks := preload("res://scripts/ui/photo_looks.gd")
 const Rig := preload("res://scripts/world3d/photo_rig3d.gd")
 const Lab := preload("res://scripts/world3d/photo_lab.gd")
 const Stage := preload("res://scripts/world3d/stage3d.gd")
+const Vistas := preload("res://scripts/world3d/vistas.gd")
 const Duo := preload("res://scripts/world3d/duo3d.gd")
 
 signal shot
@@ -48,6 +49,8 @@ var pose := 0
 var minute := 600.0
 var weather := ""
 var thirds := false
+var duo: Node                  ## 合影那一头（photo_call.gd）：该不该先叫一声、应了没有
+var _want := 0                 ## 叫了 TA、等着点头的那个姿势
 var _n := 0                    ## 摆过几回姿势
 var _turn := {"qing": 0, "mei": 0}
 var _ui: Control
@@ -67,11 +70,13 @@ var _mark := Vector2.INF       ## 对焦框画在哪
 var _mark_t := 9.0
 var _pan := false
 var _busy := false
+var _ease: Tween              ## 镜头自己挪过去的那一下；手一碰就停
 
 
 func _init(p_main: Node) -> void:
 	main = p_main
 	stage = main.world.stage3d
+	duo = main.photo_call
 
 
 func _ready() -> void:
@@ -136,14 +141,24 @@ func _ready() -> void:
 	_curtain.mouse_filter = MOUSE_FILTER_IGNORE
 	_curtain.hide()
 	add_child(_curtain)
+	duo.answered.connect(_on_answer)
+	duo.over.connect(_on_over)
 	resized.connect(_layout)
 	_layout()
-	hint("拖着转，滚轮或两指推近，点谁对谁")
+	var here := _here()
+	if here.is_empty():
+		hint("拖着转，滚轮或两指推近，点谁对谁")
+	else:      # 正站在取景点上：镜头自己让出那个角度，钟点天气还是这会儿的
+		frame_at(here, true)
+		hint(str(here.n) + "，站这儿正好")
 
 
 ## 全还回去：镜头、姿势、钟点、天气、2D 那一层
 func shut() -> void:
 	set_process(false)
+	duo.answered.disconnect(_on_answer)
+	duo.over.disconnect(_on_over)
+	duo.leave()
 	stage.pose = {}
 	stage.hush = false
 	if is_instance_valid(rig):
@@ -204,6 +219,7 @@ func _row(chips: Array, head := "") -> void:
 
 
 func _lens_page() -> void:
+	_spot_row()
 	var chips: Array = []
 	for mm: float in Rig.LENS:
 		var c := Bits.Chip.new("%d" % int(mm), _zoom_to.bind(mm))
@@ -226,6 +242,88 @@ func _lens_page() -> void:
 	r.put(rig.roll)
 	r.moved.connect(func(v: float) -> void: rig.roll = v)
 	_box.add_child(r)
+
+
+## 这张图的取景点。平时要走过去才拍得着；逛逛的时候点一下人就过去
+func _spot_row() -> void:
+	var chips: Array = []
+	var here := _here()
+	for v: Dictionary in Vistas.of(str(main.world.scene.id)):
+		var c := Bits.Chip.new(str(v.n), take.bind(v))
+		c.on = here.get("n", "") == v.n
+		c.modulate.a = 1.0 if c.on or main.offline_preview else 0.55
+		chips.append(c)
+	if not chips.is_empty():
+		_row(chips, "取景点")
+
+
+func _floor() -> int:
+	var w: Node = main.world
+	var best := 0
+	for i in (w.scene.floors as Array).size():
+		if absf(float(w.scene.floors[i]) - w.me().position.y) < absf(float(w.scene.floors[best]) - w.me().position.y):
+			best = i
+	return best
+
+
+func _here() -> Dictionary:
+	var w: Node = main.world
+	return Vistas.near(str(w.scene.id), w.me().position.x, _floor(), (w.scene.floors as Array).size() - 1)
+
+
+## keep：季节是人自己挑的，别动。
+## 用这个取景点：人在跟前就摆镜头、借那会儿的光；离得远就说往哪边走
+func take(v: Dictionary, keep := false) -> void:
+	var w: Node = main.world
+	var fl := int(v.floor) if int(v.floor) >= 0 else (w.scene.floors as Array).size() - 1
+	if main.offline_preview:
+		_curtain.show()
+		if v.s != "" and stage.season != v.s and not keep:
+			w.set_season(v.s, 0)
+		stand(float(v.x), float(w.scene.floors[fl]))
+		await get_tree().process_frame
+		await get_tree().process_frame
+		stage._sync_actors(0.0)
+		_curtain.hide()
+	elif fl != _floor():
+		hint("在%s" % ("楼上" if fl < _floor() else "楼下"))
+		return
+	elif absf(w.me().position.x - float(v.x)) >= Vistas.NEAR:
+		hint("再往%s走走" % ("右" if float(v.x) > w.me().position.x else "左"))
+		return
+	minute = float(v.m)
+	weather = v.w if (v.w != "snow" or stage.season == "winter") and (v.w != "rain" or stage.season != "winter") else ""
+	_air()
+	if can_pose(int(v.pose), Lab.who(w)):
+		pick(int(v.pose))
+	_turn = {"qing": int(v.turn[0]), "mei": int(v.turn[1])}
+	frame_at(v, false)
+	rig.look = int(v.k)
+	fill()
+
+
+## 镜头摆成取景点那样。人站得有点偏也照他们站的地方对
+func frame_at(v: Dictionary, soft: bool) -> void:
+	var who := Lab.who(main.world)
+	rig.greet(who)
+	if who.is_empty():
+		return
+	var foot: float = (who[0] as Node3D).global_position.y
+	var to := {"a": [rig.mark.x, foot + float(v.up), rig.mark.z], "y": v.y, "p": v.p, "d": v.d, "l": v.l, "b": v.b, "r": 0.0, "f": 0.0, "k": rig.look, "s": rig.look_k}
+	if _ease != null:
+		_ease.kill()
+	if not soft:
+		rig.load_frame(to)
+		return
+	var from := rig.frame()
+	_ease = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_ease.tween_interval(0.35)
+	_ease.tween_method(func(k: float) -> void:
+		var f := to.duplicate()
+		for key: String in ["y", "p", "d", "l", "b"]:
+			f[key] = lerpf(float(from[key]), float(to[key]), k)
+		f.a = [lerpf(from.a[0], to.a[0], k), lerpf(from.a[1], to.a[1], k), lerpf(from.a[2], to.a[2], k)]
+		rig.load_frame(f), 0.0, 1.0, 1.1)
 
 
 ## 换焦段时人站着不变大：镜头跟着退或者进，变的是身后的景有多近
@@ -277,8 +375,8 @@ func _pose_page() -> void:
 	for i in POSES.size():
 		if not can_pose(i, who):
 			continue
-		var c := Bits.Chip.new(POSES[i].name, strike.bind(i))
-		c.on = pose == i
+		var c := Bits.Chip.new(POSES[i].name, pick.bind(i))
+		c.on = (_want if duo.waiting() else pose) == i
 		chips.append(c)
 	_row(chips)
 	var p: Dictionary = POSES[pose]
@@ -308,6 +406,37 @@ func can_pose(i: int, who: Array) -> bool:
 	if not p.has("duet"):
 		return true
 	return who.size() == 2 and who[0].stage == who[1].stage and absf(who[0].position.x - who[1].position.x) < 4.8 and (p.has("any") or who[0].stage in Duo.SHOW[p.duet].at)
+
+
+## 点了一个姿势。对门是个在场的人，先叫一声，TA 点头了才摆；站好了以后随便换
+func pick(i: int) -> void:
+	if i > 0 and duo.should_ask():
+		_want = i
+		if not duo.waiting() or int(duo.now.get("pose", 0)) != i:
+			duo.ask(i)
+		hint("叫%s了，等 TA 点头" % duo.their_name())
+		fill()
+		return
+	if duo.together() and duo.mine():
+		duo.ask(i)
+	strike(i)
+
+
+func _on_answer(yes: bool) -> void:
+	if yes:
+		main.juice.cue("stamp", -8)
+		hint("%s站过来了" % duo.their_name())
+		var i := _want if can_pose(_want, Lab.who(main.world)) else 0
+		strike(i)
+	else:
+		hint("%s这会儿不方便，先拍自己的" % duo.their_name())
+		fill()
+	_want = 0
+
+
+func _on_over() -> void:
+	hint("%s走开了" % duo.their_name())
+	strike(0)
 
 
 func strike(i: int) -> void:
@@ -366,7 +495,7 @@ func _place_page() -> void:
 
 
 ## 逛逛：换个地方，两个人一起过去
-func go(id: String) -> void:
+func go(id: String, keep := false) -> void:
 	var w: Node = main.world
 	var sc: Dictionary = w.scenes[id]
 	stand(float(sc.width) * 0.45)
@@ -384,8 +513,12 @@ func go(id: String) -> void:
 	_air()
 	await get_tree().process_frame
 	_settle()
-	await get_tree().process_frame
-	_curtain.hide()
+	var best: Array = Vistas.of(id)
+	if best.is_empty():
+		await get_tree().process_frame
+		_curtain.hide()
+	else:
+		await take(best[0], keep)
 
 
 ## 照片墙上点了空格：换到那个季节，去那儿
@@ -393,13 +526,15 @@ func visit(map: String, season: String) -> void:
 	main.world.set_season(season, 0)
 	if weather == ("rain" if season == "winter" else "snow"):
 		weather = ""
-	await go(map)
+	await go(map, true)
 
 
-func stand(x: float) -> void:
+func stand(x: float, y := NAN) -> void:
 	var w: Node = main.world
 	var me: Node2D = w.me()
 	me.position.x = x
+	if is_finite(y):
+		me.position.y = y
 	me.walk_target = me.position
 	for r: String in w.actors:
 		if r != w.my_role:
@@ -422,6 +557,9 @@ func _settle() -> void:
 func _gui_input(e: InputEvent) -> void:
 	if _busy:
 		return
+	if _ease != null and (e is InputEventScreenTouch or e is InputEventMouseButton):
+		_ease.kill()
+		_ease = null
 	var st := e as InputEventScreenTouch
 	if st != null:
 		if st.pressed:
@@ -529,7 +667,7 @@ func _tap(at: Vector2) -> void:
 func _process(delta: float) -> void:
 	var look := {}
 	for r: String in _turn:
-		look[r] = deg_to_rad([rig.yaw, rig.yaw + (70.0 if r == _left() else -70.0), rig.yaw + 180.0][_turn[r]])
+		look[r] = Lab.facing(_turn[r], rig.yaw, r == _left())
 	stage.pose.turn = look
 	if rig.subjects.any(func(x: Variant) -> bool: return not is_instance_valid(x)):
 		rig.subjects = Lab.who(main.world)
@@ -541,10 +679,7 @@ func _process(delta: float) -> void:
 
 ## 站在画面左边的是谁：侧过去的时候朝着对方
 func _left() -> String:
-	var w: Array = Lab.who(main.world)
-	if w.size() < 2:
-		return "qing"
-	return w[0].role if w[0].position.x < w[1].position.x else w[1].role
+	return Lab.left_of(Lab.who(main.world))
 
 
 # ---------------------------------------------------------------- 快门 ----
@@ -568,7 +703,7 @@ func film() -> Dictionary:
 	var spots := []
 	for f: Node3D in Lab.who(w):
 		spots.append([f.role, snappedf(w.actors[f.role].position.x, 1.0)])
-	return {"v": 1, "map": str(w.scene.id), "y": w.me().position.y, "m": roundf(minute), "w": weather, "se": stage.season, "st": str(w.me().stage), "who": spots, "pose": pose, "t": snappedf(float(stage.pose.get("t", 0.0)), 0.01), "turn": [_turn.qing, _turn.mei], "fr": rig.frame()}
+	return {"v": 1, "map": str(w.scene.id), "y": w.me().position.y, "m": roundf(minute), "w": weather, "se": stage.season, "st": str(w.me().stage), "who": spots, "pose": pose, "t": snappedf(float(stage.pose.get("t", 0.0)), 0.01), "turn": [_turn.qing, _turn.mei], "h": int(stage.hush), "on": rig.subjects.filter(is_instance_valid).map(func(x: Node3D) -> String: return x.role), "fr": rig.frame()}
 
 
 ## 相框里拍到了谁（名字先青后梅）、左右是不是反着的

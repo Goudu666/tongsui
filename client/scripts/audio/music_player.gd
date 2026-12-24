@@ -433,6 +433,19 @@ func is_playing_piece() -> bool:
 	return _state == PLAY
 
 
+## 音乐走到哪儿了，剧情镜头（world3d/director3d.gd）拿它对拍子：{bar: 一小节几秒, left: 离下一小节头还有几秒, chorus: 是不是副歌}。没在放、或者不知道几拍的，是空的
+func clock() -> Dictionary:
+	if _state != PLAY or _song.is_empty() or not _stems.playing:
+		return {}
+	var bar := SongBook.bar_len(_song)
+	var at := maxf(0.0, _stems.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+	var part := ""
+	for sec: Dictionary in _song.get("sections", []):
+		if at >= float(sec.get("bar", 0)) * bar:
+			part = str(sec.get("name", ""))
+	return {"bar": bar, "left": bar - fmod(at, bar), "chorus": part == "chorus"}
+
+
 ## 这一段放的是哪支：a / b / bed（只有伴奏）
 func variant() -> String:
 	return _variant

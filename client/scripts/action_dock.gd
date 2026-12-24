@@ -24,7 +24,7 @@ var m: Node  ## main.gd
 var _menu_pick: Dictionary = {}  ## spot id -> 菜单上点中的那件事的 id（这一段里记着；换了段就回到头一件）
 var _menu_sig := ""          ## 现在摆着的那排牌子是哪个点位、哪几件、点中哪件：一样就不重摆
 var _menu_slot := -1
-var _action_dim: Variant = null  ## 行动按钮上的字现在是不是灰的（null：还没设过）
+var _action_look := ""  ## 行动按钮现在是哪一身：go 主按钮、grey 灰纸、mine 白纸小一号（空：还没设过）
 const MENU_WITH_WAYS := 6   ## 摆着怎么上班的那排，连别的事一共最多摆几块（早点铺的菜单长，再多就出屏）
 const SLEEP_EARLY_BEFORE := 3  ## 傍晚以前睡下算「早」：要按两下
 var _sleep_armed_at := -1
@@ -77,15 +77,24 @@ func set_action(mode: String, title: String, sub: String, dim: bool, quiet := fa
 	m.action_btn.disabled = dim
 	# 纸和字的颜色跟着灰不灰走。只在变的时候设：同一个颜色再设一遍也会触发主题变更和重排，这里每帧都跑
 	var grey := dim or quiet
-	if _action_dim != grey:
-		_action_dim = grey
+	var look := "mine" if mode == "mine" else ("grey" if grey else "go")
+	if _action_look != look:
+		_action_look = look
 		Kit.make_primary(m.action_btn)
-		if grey:
+		if look == "mine":
+			for st in ["normal", "hover", "pressed", "hover_pressed"]:
+				m.action_btn.remove_theme_stylebox_override(st)
+		elif grey:
 			for st in ["normal", "hover", "pressed", "hover_pressed"]:
 				m.action_btn.add_theme_stylebox_override(st, m.action_btn.get_theme_stylebox("disabled"))
-		m.action_title.add_theme_color_override("font_color", P.INK_MID if grey else P.PAPER_HI)
-		m.action_sub.add_theme_color_override("font_color", P.INK_MID if grey else Color(P.PAPER_HI, 0.78))
-	m.action_glyph.set_look("pause" if dim else "play", P.INK_MID if grey else P.INK, P.HAIR if grey else P.PAPER_HI)
+		m.action_title.add_theme_color_override("font_color", P.INK if look == "mine" else (P.INK_MID if grey else P.PAPER_HI))
+		m.action_title.add_theme_font_size_override("font_size", P.FS_H - 6 if look == "mine" else P.FS_H + 2)
+		m.action_sub.add_theme_color_override("font_color", P.INK_MID if grey or look == "mine" else Color(P.PAPER_HI, 0.78))
+		m._layout_hud()  # 「我来」小一号
+	if look == "mine":
+		m.action_glyph.set_look("play", P.PAPER_HI, Kit.accent)
+	else:
+		m.action_glyph.set_look("pause" if dim else "play", P.INK_MID if grey else P.INK, P.HAIR if grey else P.PAPER_HI)
 	m.action_btn.visible = true
 
 
@@ -318,12 +327,12 @@ func on_fill_pressed() -> void:
 		m.net.act(str(m.fill_btn.get_meta("spot")), false, _menu_act(m.fill_btn))
 
 
-## 照着心思过（ui/focus_ui.gd）：人自己在走、在做，底下只留一颗「我来」。灰纸，不催人按
+## 照着心思过（ui/focus_ui.gd）：人自己在走、在做，底下只留一颗小一号的「我来」。白纸，随时能按，不催
 func show_auto(sub: String) -> void:
 	m.fill_btn.visible = false
 	m.menu_box.visible = false
 	m.slot_btn.visible = false
-	set_action("mine", "我来", sub, false, true)
+	set_action("mine", "我来", sub, false)
 
 
 ## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等

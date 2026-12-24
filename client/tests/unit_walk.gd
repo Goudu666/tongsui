@@ -37,10 +37,60 @@ func _initialize() -> void:
 		_turn(f, who)
 		_stands(f, who)
 		_hug(f, who)
+		for gear: float in [1.2] if f.stage == "old" else [1.2, 2.8]:
+			_set_off(f, who, gear)
 		f.free()
 	_apart()
 	print("✓ 站、走、跑" if bad == 0 else "✗ 站、走、跑：%d 处" % bad)
 	quit(1 if bad else 0)
+
+
+## 起步：先迈没吃重的那只脚，0.05 秒以后才离地（胯先挪过去），两只脚都不许踩进地里。每种站法各迈一回
+func _set_off(f: Node3D, who: String, pace: float) -> void:
+	var deck: RefCounted = f._actor().deck
+	var worst := [9.0, 0.0]      # 最早离地、最晚离地
+	for name: String in ([""] + Stands.OF[who]):
+		f.walking = false
+		f.follow(Vector3.ZERO, DT, false, true)
+		f.animate(DT)
+		deck.stand = name
+		deck.only("", f._since * f._actor().pace)
+		for i in 60:
+			f.animate(DT)
+		var goal := Vector3.ZERO
+		var heavy := float(f._pose.get("x", 0.0))
+		var off := ""
+		var sole := {}
+		for n: String in ["l", "r"]:
+			sole[n] = _sole(f, n)
+		var lift := -1.0
+		for i in 24:
+			goal.x += pace * DT
+			f._runs = pace > 2.0
+			f.position = f.follow(goal, DT, true)
+			f.animate(DT)
+			if off == "":
+				off = "r" if f._off_left else "l"
+				if absf(heavy) > 0.012:
+					_need(f._off_left == (heavy > 0.0), "%s 从「%s」起步：先迈了吃重的那只脚" % [who, name])
+			sole[off] = minf(sole[off], _sole(f, off))      # 站着时脚尖点地的，脚踝本来就高，先落下来再提
+			if lift < 0.0 and _sole(f, off) > sole[off] + 0.012:
+				lift = i * DT
+			for n: String in ["l", "r"]:
+				_need(_sole(f, n) > -0.030, "%s 从「%s」起步 %.1f：%s 脚踩进地里 %.0f 毫米" % [who, name, pace, n, -1000.0 * _sole(f, n)])
+		worst = [minf(worst[0], lift), maxf(worst[1], lift)]
+		f.position = Vector3.ZERO
+	deck.stand = ""
+	f.walking = false
+	f._runs = false
+	if say:
+		print("%-16s 起步 %.1f 米每秒：没吃重的那只脚 %.2f 到 %.2f 秒离地" % [who, pace, worst[0], worst[1]])
+	_need(worst[0] >= 0.05 and worst[1] <= 0.20, "%s 起步 %.1f：没吃重的那只脚 %.2f 到 %.2f 秒离地，该在 0.05 到 0.20" % [who, pace, worst[0], worst[1]])
+
+
+## 脚踝比踩平时高多少（米）
+func _sole(f: Node3D, n: String) -> float:
+	return (f._rel(f.j["an_" + n]).origin as Vector3).y - float(f._spec.ankle)
 
 
 ## 走了多久、第一秒走了多远

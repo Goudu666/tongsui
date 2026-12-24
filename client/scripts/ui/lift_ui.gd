@@ -7,12 +7,12 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
+const TagRow := preload("res://scripts/ui/tag_row.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const Card := preload("res://scripts/ui/lift_card.gd")
 const Ride := preload("res://scripts/world3d/ride3d.gd")
 const CARD_W := 1640.0
 const BOX := "LiftPlaces"
-const GAP := 12.0
 const PULSE := 1.6
 const COME := 1.6  ## 家里的车来接（fetched）：最多等这么久图换过去，换不过去也先把车演了
 const CARD := 0.55 ## 两个人下了车，站一站再摆卡
@@ -177,18 +177,13 @@ func _process(delta: float) -> void:
 		_drop_here()
 
 
-## 它来得勤、去得也勤，所以排在那一排小签的最后头（主线、拉钩、习惯、心思、信），别把前头的挤来挤去；右边没地方了就另起一行
+## 字写全了多宽。它来得勤、去得也勤，所以排在那一排小签的最后头，别把前头的挤来挤去（ui/tag_row.gd）
+func tag_w() -> float:
+	return Hud.TAG_H + P.font().get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
+
+
 func _fit() -> void:
-	var hud: Hud = m.hud
-	var base: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	var last := base
-	for t in [m.promises.tag, m.habits.tag, m.focus.tag, m.sealed.tag]:
-		if t.visible:
-			last = t.get_rect()
-	var w := Hud.TAG_H + P.font().get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
-	tag.size = Vector2(w, Hud.TAG_H)
-	var x := last.end.x + GAP
-	tag.position = Vector2(x, last.position.y) if x + w <= hud.strip_rect().end.x else Vector2(hud.strip_rect().position.x, last.end.y + GAP)
+	TagRow.lay(m)
 
 
 func _draw_tag() -> void:
@@ -210,7 +205,8 @@ func _draw_tag() -> void:
 		tag.draw_rect(Rect2(Vector2(19, 20) * u, Vector2(6, 16) * u), c)
 		tag.draw_arc(Vector2(22, 26) * u, 14.0 * u, PI * 1.02, TAU * 0.99, 14, c, 3.0)
 		tag.draw_colored_polygon(PackedVector2Array([Vector2(31, 24) * u, Vector2(41, 24) * u, Vector2(36, 31) * u]), c)
-	Kit.text(tag, Vector2(h + 15, 30), _text, P.FS_CAPTION, P.INK)
+	if not TagRow.tiny(tag):
+		Kit.text(tag, Vector2(h + 15, 30), _text, P.FS_CAPTION, P.INK)
 
 
 ## 点了小签：TA 的车在等就直接上，不然问去哪儿

@@ -36,6 +36,7 @@ signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal aside_beat(data: Dictionary)  ## 插一手：对方正看着、指了一项、抢了话
 signal walk_beat(data: Dictionary)   ## 牵上了、被拉去做什么、松开了（duet/walk_ui.gd）
+signal side_heard(data: Dictionary)  ## 拼一片天：对门的话，或服务器自己的一句（带 srv）
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
@@ -203,17 +204,26 @@ func _ensure_session() -> bool:
 	else:
 		s = await client.authenticate_device_async(_device_id())
 	if s.is_exception():
-		failed.emit("登录失败：%s" % _err_text(s.get_exception()))
+		failed.emit(_told("登录失败", s.get_exception()))
 		return false
 	session = s
 	_save_session()
 	return true
 
 
+const OFFLINE := "连不上服务器。看看网，过一会儿再试"
+
+
+## 「登录失败：……」。压根没连上的只说没连上，前头不再套一层
+func _told(what: String, ex) -> String:
+	var why := _err_text(ex)
+	return why if why == OFFLINE else "%s：%s" % [what, why]
+
+
 func _err_text(ex) -> String:
 	var msg := str(ex.message) if ex != null else ""
 	if msg.is_empty() or "connect" in msg.to_lower() or "timeout" in msg.to_lower():
-		return "连不上服务器（%s）" % Config.url()
+		return OFFLINE
 	return err_clean(msg)
 
 
@@ -272,7 +282,7 @@ func recovery_code() -> String:
 	var code := _new_code()
 	var r = await client.link_custom_async(session, RECOVERY_PREFIX + code)
 	if r.is_exception():
-		failed.emit("生成找回码失败：%s" % _err_text(r.get_exception()))
+		failed.emit(_told("生成找回码失败", r.get_exception()))
 		return ""
 	_save_recovery(code)
 	return code
@@ -289,7 +299,7 @@ func recover(code: String) -> void:
 		return
 	var s = await client.authenticate_custom_async(RECOVERY_PREFIX + c, null, false)
 	if s.is_exception():
-		recovered.emit(false, "找回码不对（%s）" % _err_text(s.get_exception()))
+		recovered.emit(false, _told("找回码不对", s.get_exception()))
 		return
 	session = s
 	_save_session()
@@ -338,7 +348,7 @@ func _open_socket() -> bool:
 			failed.emit("连接失败，再试一次")
 			_drop_socket()
 			return false
-		failed.emit("连接失败：%s" % _err_text(conn.get_exception()))
+		failed.emit(_told("连接失败", conn.get_exception()))
 		_drop_socket()
 		return false
 	connected = true
@@ -589,7 +599,7 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	_joining = 0.0
 	if m.is_exception():
 		match_id = ""
-		failed.emit("进入房间失败：%s" % _err_text(m.get_exception()))
+		failed.emit(_told("进入房间失败", m.get_exception()))
 		return false
 	return true
 
@@ -829,6 +839,11 @@ func aside(body: Dictionary) -> void:
 	_send(Op.ASIDE, body)
 
 
+## 拼一片天（duet/side_ui.gd）：点开了才发
+func side(body: Dictionary) -> void:
+	_send(Op.SIDE, body)
+
+
 ## 双人戏里手上的一下（duet/duo_ui.gd）。事件里带着 duo 的时候才发
 func duo(body: Dictionary) -> void:
 	_send(Op.DUO, body)
@@ -971,6 +986,8 @@ func _on_message(op: int, text: String) -> void:
 		duo_beat.emit(data)
 	elif op == Op.ASIDE:
 		aside_beat.emit(data)
+	elif op == Op.SIDE:
+		side_heard.emit(data)
 	elif op == Op.WALK:
 		walk_beat.emit(data)
 	elif op == Op.ERROR:

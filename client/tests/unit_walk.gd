@@ -5,6 +5,7 @@ extends SceneTree
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Walks := preload("res://scripts/world3d/walks3d.gd")
 const Stands := preload("res://scripts/world3d/stands3d.gd")
+const HUG := 0.045  ## 抱着自己的时候，两条小臂至少隔身高的这么多（大人七厘多，刚好一条袖子）
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
 const Actor := preload("res://scripts/world/actor.gd")
 const DT := 1.0 / 60.0
@@ -32,6 +33,7 @@ func _initialize() -> void:
 		_carries(f, who)
 		_turn(f, who)
 		_stands(f, who)
+		_hug(f, who)
 		f.free()
 	_apart()
 	print("✓ 站、走、跑" if bad == 0 else "✗ 站、走、跑：%d 处" % bad)
@@ -191,6 +193,26 @@ func _stands(f: Node3D, who: String) -> void:
 				var got: Vector3 = f._rel(f.j["hand_" + n]) * (f._pose["ik_of_" + n] as Vector3)
 				_need(got.distance_to(f._pose["ik_at_" + n]) < 0.035, "%s 站法 %s：%s 手差 %.0f 毫米" % [who, name, n, got.distance_to(f._pose["ik_at_" + n]) * 1000.0])
 		deck.stand = ""
+
+
+## 冷得抱着自己：两条小臂一里一外，不许对穿（量肘到腕两条线段离得最近的地方）
+func _hug(f: Node3D, who: String) -> void:
+	var deck: RefCounted = f._actor().deck
+	deck.stand = ""
+	deck.only("stamp", f._since * f._actor().pace)
+	var near := 9.0
+	for i in 80:
+		f.animate(DT)
+		if i < 40:
+			continue
+		var s := []
+		for n: String in ["l", "r"]:
+			s.append(f._rel(f.j["el_" + n]).origin)
+			s.append(f._rel(f.j["hand_" + n]).origin)
+		var q := Geometry3D.get_closest_points_between_segments(s[0], s[1], s[2], s[3])
+		near = minf(near, q[0].distance_to(q[1]))
+	_need(near > HUG * f.height, "%s 抱着自己：两条小臂只隔 %.0f 毫米，对穿了" % [who, near * 1000.0])
+	deck.only("", f._since * f._actor().pace)
 
 
 ## 挨着站的两个人，发牌的时候不发对方手上那一出

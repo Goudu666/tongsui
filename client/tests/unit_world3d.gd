@@ -333,6 +333,17 @@ func _initialize() -> void:
 	who.free()
 	stl.free()
 	# 移轴：对准人身上，不是对准墙头（地面在屏幕下半截，焦线在地面往上一点）
+	# 视线余量：往哪边走哪边多留；对门在跟前取当中；越离越远时从当中滑回来，不跳
+	var View := load("res://scripts/world/world_view.gd")
+	check(View.ahead_of(0.0, INF, 960.0) == 0.0, "没走过还没有方向，人该在正中")
+	check(View.ahead_of(1.0, INF, 960.0) > 60.0 and View.ahead_of(-1.0, INF, 960.0) < -60.0, "往哪边走，镜头该往哪边让")
+	check(View.ahead_of(1.0, INF, 960.0) < 960.0 / 6.0, "让过了三分线")
+	check(is_equal_approx(View.ahead_of(0.0, 120.0, 960.0), 60.0), "两个人在一起，镜头该对着当中")
+	var last: float = View.ahead_of(-1.0, 200.0, 960.0)
+	for g in range(200, 420, 4):
+		var now: float = View.ahead_of(-1.0, float(g), 960.0)
+		check(absf(now - last) < 20.0, "对门走远时镜头跳了：隔 %d 像素" % g)
+		last = now
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
 	check(fl > 0.5 and fl < ground_on_screen and ground_on_screen - fl < 0.2, "移轴焦线 %.2f 没落在人身上（地面 %.2f）" % [fl, ground_on_screen])

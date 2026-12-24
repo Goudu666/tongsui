@@ -38,6 +38,7 @@ const KEEP := 43       ## c→s {ch, turn} 这一章留这天，留下不改；s
 const DUO := 39        ## 双人戏（duet/duo_ui.gd）。c→s {hi: true} 台子摆好了；其余一场一个样（传纸条：{pick} | {ink, n} | {up} | {guess} | {tell}）；s→c {full} 换幕时的整份 | {over, keep} 演完了 | 对方的每一下。事件里带着 duo 的服务器才认
 const GATE := 41       ## c→s {on}  投胎推门：我按着门、松手了；s→c {role, on} 对门的手。快照的 home 带着 gate 的服务器才认
 const ASIDE := 42      ## 插一手（duet/aside_ui.gd）。c→s {look} 正看着 TA 那张卡 | {say: 选项} 指一项 | {grab: 选项} 替 TA 说了；s→c {event, by, kind, id | on} 两边都收。事件里带着 aside 的服务器才认
+const WALK := 44       ## 两个人一起走（duet/walk_ui.gd）。c→s {ready} 我这台会牵手 | {hold} 按住 TA | {take} 换我领着 | {off} 松手 | {go: "mate"|点位|"zone:…"|"scene:…", seq} 直接到；s→c {kind: hold|drift|pull|off, by, act, why}。WORLD 里有 walk 的服务器才认
 ## 从这个协议版本起才有传承（老物件、再来一世）。服务器或对门的安装包比它旧，就不给「再来一世」的按钮
 const LEGACY_SINCE := 3
 ## 从这个协议版本起服务器认 ACT 的 action（点位菜单）。服务器比它旧，就只给菜单头一件，不摆别的选项

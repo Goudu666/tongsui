@@ -412,7 +412,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   // 两个人照着做：骑得过去；后座上不管，就歪、脚点地
   const go = (seed, { seat = true, brake = false, push = false, yell = false, limit = 150 } = {}) => {
     const [s, pe, b, a] = begin(seed), z = other(a);
-    let foot = 0, t = 0, over = false;
+    let foot = 0, t = 0;
     const msgs = [];
     while (!pe.duo.over && t < limit) {
       const n = Math.round(t * 10), up = b.phase === "up";
@@ -784,6 +784,131 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   }
 }
 
+// ---------- 下楼 ----------
+{
+  const begin = (seed = 81, auto = [], body = { qing: 40, mei: 20 }) => {
+    const s = life(seed);
+    for (const r of ["qing", "mei"]) s.persons[r].stats.body = body[r];
+    s.memories.push({ title: "一只纸船", eventId: "x", turn: 1, age: 8.5, vivid: 3 }, { title: "老了的事", eventId: "x", turn: 99, age: 72, vivid: 3 });
+    const pe = put(s, "s7_park");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.stairs];
+  };
+  const down = (s, a, b) => { send(s, a, { step: 1 }); run(s, 0.6); send(s, b, { step: 1 }); run(s, 0.6); };
+  // 腿脚好的那个扶，不看种子
+  for (const seed of [1, 2, 3, 4]) {
+    assert.equal(begin(seed)[2].arm, "qing");
+    const [, pe, w] = begin(seed, [], { qing: 10, mei: 30 });
+    assert.ok(w.arm === "mei" && pe.duo.lead === "mei");
+  }
+  // 扶着的先下，靠着的跟；底下没人不往下迈；没站稳不能连着下；胳膊搭上了膝盖少疼一半
+  {
+    const [s, , w] = begin();
+    near(send(s, "mei", { step: 1 }).msgs, [], "下头没人");
+    near(send(s, "qing", { on: true }).msgs, [{ to: ["mei"], body: { r: "qing", on: true } }]);
+    send(s, "mei", { on: true });
+    near(send(s, "qing", { step: 1 }).msgs[0].body, { r: "qing", n: 1, jerk: false });
+    near(send(s, "qing", { step: 1 }).msgs, [], "没站稳");
+    let was = w.knee;
+    near(send(s, "mei", { step: 1 }).msgs[0].body, { r: "mei", n: 1, wall: false });
+    const held = w.knee - was;
+    run(s, 0.6);
+    send(s, "mei", { on: false });
+    send(s, "qing", { step: 1 });
+    was = w.knee;
+    near(send(s, "mei", { step: 1 }).msgs[0].body, { r: "mei", n: 2, wall: true });
+    assert.ok(w.knee - was > held * 1.7 && w.walls === 1);
+    for (const junk of [{ on: "x" }, { step: 0 }, { tap: null }, { rest: 0 }]) send(s, "qing", junk);
+    assert.ok(w.on.qing && w.n.qing === 2);
+  }
+  // 走快了：差出两级就拽一下，再快也只差两级
+  {
+    const [s, , w] = begin();
+    send(s, "qing", { step: 1 }); run(s, 0.6);
+    assert.equal(send(s, "qing", { step: 1 }).msgs[0].body.jerk, true);
+    run(s, 0.6);
+    near(send(s, "qing", { step: 1 }).msgs, []);
+    assert.equal(w.jerks, 1);
+  }
+  // 灯灭了往下迈，拽一下；靠着的拍一下手，灯亮；扶着的拍不了
+  {
+    const [s, pe, w] = begin();
+    run(s, 9.5);
+    assert.ok(pe.duo.clock > w.light);
+    near(send(s, "qing", { tap: 1 }).msgs, []);
+    near(send(s, "mei", { tap: 1 }).msgs.map((m) => m.body)[0], { clap: 1 });
+    assert.equal(send(s, "qing", { step: 1 }).msgs[0].body.jerk, false);
+    run(s, 9.5);
+    send(s, "mei", { step: 1 });
+    assert.equal(send(s, "qing", { step: 1 }).msgs[0].body.jerk, true);
+  }
+  // 膝盖疼只有自己知道：对方那边只有皱没皱眉头三档
+  {
+    const [s, , w] = begin();
+    w.knee = 0.72;
+    const got = run(s, 0.3).msgs.filter((m) => m.body.s);
+    assert.ok(got.find((m) => m.to[0] === "mei").body.s[1] > 65 && got.find((m) => m.to[0] === "qing").body.s[1] === 100);
+    w.knee = 1;
+    send(s, "qing", { step: 1 });
+    near(send(s, "mei", { step: 1 }).msgs, [{ to: ["mei"], body: { sore: 1 } }], "疼得迈不动，只告诉自己");
+  }
+  // 缓台上歇一会儿：说起真有的一件事；捶腿；起身听靠着的；一个缓台坐一回
+  {
+    const [s, pe, w] = begin();
+    for (const r of ["qing", "mei"]) send(s, r, { on: true });
+    near(send(s, "qing", { rest: 1 }).msgs, [], "还没到缓台");
+    for (let i = 0; i < 6; i++) down(s, "qing", "mei");
+    assert.deepEqual(J(w.n), { qing: 6, mei: 6 });
+    const m = send(s, "qing", { rest: 1 }).msgs[0].body;
+    assert.ok(m.by === "qing" && m.rest.at === 6 && s.memories.some((x) => x.title === m.rest.title && x.age < 60), JSON.stringify(m));
+    const was = w.knee;
+    send(s, "qing", { tap: 1 });
+    assert.ok(w.knee < was && w.rubs === 1);
+    near(send(s, "qing", { step: 1 }).msgs, [], "坐着呢");
+    near(send(s, "mei", { step: 1 }).msgs[0].body, { up: 1 });
+    near(send(s, "mei", { rest: 1 }).msgs, [], "一个缓台坐一回");
+    run(s, 0.6);
+    while (!pe.duo.over && pe.duo.clock < 200) { send(s, "mei", { tap: 1 }); if (w.knee > 0.8) run(s, 4); down(s, "qing", "mei"); }
+    assert.equal(pe.duo.over, "rest");
+    near(pe.duo.keep.rests.length, 1);
+    // 演完接着选公园那几个选项，结算卡上多一句
+    const pick = G("lifeFindEvent")(C, "s7_park").options[0].id;
+    for (const r of ["qing", "mei"]) G("worldChoose")(s, C, r, pick);
+    const e = s.log[s.log.length - 1];
+    assert.ok(e.duo.scene === "stairs" && e.duo.line.includes("歇了一回") && e.duo.line.includes(NAMES.mei + "说起"), e.duo.line);
+  }
+  // 扶着墙下的、走快了的
+  {
+    const [s, pe, w] = begin();
+    while (!pe.duo.over && pe.duo.clock < 300) { send(s, "mei", { tap: 1 }); if (w.knee > 0.7) run(s, 12); down(s, "qing", "mei"); }
+    assert.equal(pe.duo.over, "wall");
+  }
+  // 电脑对门：扶人、靠人都走得完，歇着的时候给捶腿；谁都不动，等一等就替上；没人在掷一回，四样都有
+  for (const [pal, me] of [["mei", "qing"], ["qing", "mei"]]) for (const seed of [81, 82, 83]) {
+    const [s, pe, w] = begin(seed, [pal]);
+    send(s, me, { on: true });
+    for (let i = 0; i < 900 && !pe.duo.over; i++) {
+      if (me === w.arm ? w.n.qing === w.n.mei && !w.sit && pe.duo.clock < w.light : w.n.qing > w.n.mei) send(s, me, { step: 1 });
+      if (me !== w.arm && pe.duo.clock > w.light) send(s, me, { tap: 1 });
+      if (me !== w.arm && w.sit && w.knee < 0.05) send(s, me, { step: 1 });
+      run(s, 0.3);
+    }
+    assert.ok(["one", "rest"].includes(pe.duo.over), pal + " " + pe.duo.over);
+    assert.ok(pe.duo.clock > 20 && pe.duo.clock < 110, "一场半分钟到一分多钟：" + pe.duo.clock);
+    if (pal === w.arm && w.rests.length) assert.ok(w.rubs > 0);
+  }
+  {
+    const outs = new Set();
+    for (let seed = 1; seed <= 60; seed++) {
+      const y = life(seed), pe = put(y, "s7_park");
+      run(y, 0.3, { online: { qing: false, mei: false } });
+      outs.add(pe.duo.over);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+console.log("✓ 双人戏：下楼（谁扶谁看腿脚、一前一后、拽了一下、灯、膝盖、歇着说起从前、捶腿、电脑对门）");
 console.log("✓ 双人戏：后半夜（松手就睡、递水、盖衣服、护士的话各听各的、多出来的毯子、电脑对门）");
 console.log("✓ 双人戏：共一把伞（偏给谁谁不淋、推回去、水坑、来车、换手、檐下才看见、收了伞跑、电脑对门）");
 console.log("✓ 双人戏：认座位（各看各的、念号、照着走、摸黑撞椅子、晃脸、猫、换手、电脑对门）");

@@ -50,3 +50,5 @@ const first = lives.map((L) => L.beats.filter((b) => b.at < 3600 && b.alive === 
 const uniq = (f) => (first.reduce((n, l) => n + l.filter(f).length, 0) / N).toFixed(1);
 console.log(`头一个钟头：过到 ${lives.map((L) => L.firstHour && L.firstHour.age).join("、")}；两个人的事 ${uniq((b) => share(b) === "both")} 件，插了手的 ${uniq((b) => share(b) === "hand")} 件，其中要动手或者较劲的 ${uniq((b) => b.play)} 件`);
 console.log(`一世平均现实 ${Math.round(lives.reduce((n, L) => n + L.ticks / 600, 0) / N)} 分钟；卡住 ${lives.reduce((n, L) => n + L.stalls.length, 0)} 回；服务器回错 ${lives.reduce((n, L) => n + Object.values(L.errors).reduce((a, b) => a + b, 0), 0)} 回`);
+const st = lives.reduce((o, L) => { for (const k in L.stroll) o[k] = (o[k] || 0) + L.stroll[k]; return o; }, {});
+console.log(`两个人都活着的时间里：在同一张图上 ${pct(st.same, st.t)}（挨着 ${pct(st.near, st.t)}）；一个人在走路 ${pct(st.solo, st.t)}（两个人平均），两个人一块儿走 ${pct(st.duo, st.t)}`);

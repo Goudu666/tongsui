@@ -33,6 +33,9 @@ const BACK_WAIT := 1.2    ## 人走了等一下再踱回原处
 var world: Node = null        ## world_view（拿主角的位置）
 var stage := "childhood"
 var standing := ""  ## 我是富贵人家的（rich）、穷人家的（poor）还是都不是：街坊搭的话不一样（ui/lift_ui.gd 照服务器说的填）
+var together := false          ## 两个人正牵着走（duet/walk_ui.gd）
+var duo_lines: Dictionary = {} ## 阶段 → 冲着两个人说的话（content/duet.yaml 的 walk.folks）
+var duo_n := randi() % 7       ## 轮着来，不挨着重样
 var minute := 480.0
 var night := 0.0
 var scene: Dictionary = {}
@@ -452,6 +455,12 @@ class Folk extends Node2D:
 
 	func _pick_line() -> String:
 		var host_stage: String = host.stage if host != null else "childhood"
+		# 两个人牵着打跟前过：多半是冲着你们俩说的
+		if host != null and host.together and randf() < 0.75:
+			var both: Array = host.duo_lines.get(host_stage, [])
+			if not both.is_empty():
+				host.duo_n += 1
+				return str(both[host.duo_n % both.size()])
 		var pool: Variant = lines.get(host_stage, lines.get("default", []))
 		# 看人下菜碟：富贵人家的、穷人家的，两回里有一回说专给他们的那句（maps/*.yaml 的 lines.rich / poor）
 		var own: Variant = lines.get(host.standing, []) if host != null and host.standing != "" else []

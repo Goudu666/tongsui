@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–43` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–44` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -40,7 +40,8 @@
 | `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
 | `OP.GATE` | **`41`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
 | `OP.KEEP` | **`43`** | 留一天（[`KEEP.md`](../KEEP.md)，c→s `{ch, turn}`，s→c `{list}`） | `[CLAUDE]` | `PR_OPEN` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.keep` 是可选字段，快照里有才发 |
-| `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 44 起，先登记 |
+| `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用 |
+| `OP.WALK` | **`44`** | 两个人一起走（[`DUET.md`](../DUET.md) 第九节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不进存档：`WORLD.walk` 在才用；要新号从 45 起，先登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -152,9 +153,10 @@
 | `T-GP-13` | 敲三下：两个人自己编的一段暗号，产房、定暗号、平时、主线里 21 处、最后一回；开头四张说明卡换成产房 | `[CLAUDE]` | `server/src/{knock,room_knock,room,room_view,growth,legacy,sim,types,main}.ts`, `client/scripts/duet/knock_*.gd`, `client/scripts/ui/{birth_ward,roll_page,event_cards,life_scroll,guide,system_menu}.gd`, `client/scripts/audio/**`, `tools/art/{ward,knock}.gd` | `OP.KNOCK=37` | `DONE` | 设计见 [`KNOCK.md`](../KNOCK.md)。两台真手机还没试过 |
 | `T-GP-12` | 养成不用一直点：过一道关定一回心思，日子自己过，碰上事才停 | `[CLAUDE]` | `content/focus.yaml`, `server/src/{focus,pal,room,room_view,world,sim,save,main}.ts`, `client/scripts/ui/{focus_ui,focus_card,focus_sheet,guide,event_cards}.gd`, `client/scripts/{main,action_dock}.gd`, `client/scripts/world/{actor,world_view}.gd`, `tools/{taps,focus,playthrough}.mjs` | `OP.FOCUS=40` | `DONE` | 设计和前后对比见 [`FOCUS.md`](../FOCUS.md) |
 | `T-GP-14` | 封着的一行字：八岁埋盒子、十四岁写纸条，两个真人各写一行，老了才拆 | `[CLAUDE]` | `content/sealed.yaml`, `server/src/{sealed,world,save,sim,legacy,main,room,room_view,pal}.ts`, `client/scripts/ui/{sealed_ui,sealed_paper,sealed_desk,life_scroll,ending_pages,after_me}.gd`, `docs/SEALED.md` | 无 | `DONE` | 规则见 [`SEALED.md`](../SEALED.md)；没拆的字不出服务器 |
-| `T-GP-15` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后两排相片一张张翻开 | `[CLAUDE]` | `server/src/{keep,room_keep,room,room_view,sim,main}.ts`, `client/scripts/duet/keep_*.gd`, `client/scripts/ui/{ending_pages,day_album,album_page,life_scroll}.gd`, `client/scripts/main.gd` | `OP.KEEP=41` | `PR_OPEN` | 设计见 [`KEEP.md`](../KEEP.md)。`main._close_modal` 后半截拆成了 `_next_up`；相册正过着的一章先都留着 |
+| `T-GP-15` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后两排相片一张张翻开 | `[CLAUDE]` | `server/src/{keep,room_keep,room,room_view,sim,main}.ts`, `client/scripts/duet/keep_*.gd`, `client/scripts/ui/{ending_pages,day_album,album_page,life_scroll}.gd`, `client/scripts/main.gd` | `OP.KEEP=43` | `PR_OPEN` | 设计见 [`KEEP.md`](../KEEP.md)。`main._close_modal` 后半截拆成了 `_next_up`；相册正过着的一章先都留着 |
+| `T-GP-16` | 两个人一起走：按住 TA 牵上，一块儿过门、一块儿做事；去找 TA 直接到；镜头推近成双人景 | `[CLAUDE]` | `server/src/{room_walk,room,room_view,pal,main}.ts`, `content/duet.yaml`, `client/scripts/duet/walk_ui.gd`, `client/scripts/world/{world_view,actor,folks}.gd`, `client/scripts/world3d/{stage3d,motion3d}.gd`, `docs/DUET.md` | `OP.WALK=44` | `DONE` | 规则见 [`DUET.md`](../DUET.md) 第九节；不进存档 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
-| `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
+| `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
 
 ---
 

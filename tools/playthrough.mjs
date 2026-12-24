@@ -39,6 +39,7 @@ const MENU = !!process.env.MENU;
 const SNAP = !!process.env.SNAP;
 const TAPS = !!process.env.TAPS;
 const AUTO = Number(process.env.AUTO || 0);
+const HOLD = Number(process.env.HOLD || 0.5); // 挨着、手上没事的时候，一段里伸手去牵 TA 的机会（自己上手玩的时候；docs/DUET.md 第九节）
 const FOCUS = (process.env.FOCUS || "").split(":");
 // LEARN=1：认真的人照着纸带上的提示去学本事（content/skills.yaml）。要点菜单才看得见课，所以和 MENU=1 一起用
 const LEARN = !!process.env.LEARN;
@@ -289,7 +290,7 @@ function playLife(seed) {
   const players = { qing: makePlayer("qing", qa), mei: makePlayer("mei", ma) };
 
   const rep = {
-    seed, persona: PERSONA, ticks: 0, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
+    seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
     firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
@@ -309,6 +310,7 @@ function playLife(seed) {
         // 摇杆推一回、地上点一下算一下：站住了再走、换了图再走是新的一下
         if (!lastWalk[role] || rep.ticks - lastWalk[role] > 5) tap(role, "walk");
         lastWalk[role] = rep.ticks;
+      } else if (m.opCode === OP.WALK) { if (!body.ready) tap(role, body.go ? "exit" : "hold"); lastWalk[role] = 0;
       } else if (m.opCode === OP.EXIT) { tap(role, "exit"); lastWalk[role] = 0; }
       else if (m.opCode === OP.PASS) tap(role, "pass");
       // 日子自己走的时候，平常事的结果卡和收工页看够了自己翻，不用按；关口揭晓还是自己合上
@@ -347,6 +349,7 @@ function playLife(seed) {
     }
     const ok = R.loop(msgs);
     rep.ticks++;
+    paces();
     for (const m of R.sent) {
       if (m.op === OP.ERROR) {
         const who = m.to ? Object.values(players).find((P) => m.to.includes(P.presence.sessionId)) : null;
@@ -357,6 +360,28 @@ function playLife(seed) {
     }
     return ok;
   };
+
+  // 两个人离得多近、谁在走路（together.mjs 的下半张表）：只数两个人都活着、日子在过的时候
+  const was = { qing: null, mei: null };
+  function paces() {
+    const L = R.life(), w = L && L.phase === "life" && L.world, st = rep.stroll;
+    if (!w || !w.actors.qing || !w.actors.mei || !L.persons.qing.alive || !L.persons.mei.alive) return;
+    const p = {};
+    for (const r of ["qing", "mei"]) {
+      const a = w.actors[r], b = was[r];
+      if (b && (a.x !== b.x || a.y !== b.y) && !a.action) b.at = rep.ticks;
+      p[r] = { x: a.x, y: a.y, at: b ? b.at : -99 };
+      was[r] = p[r];
+    }
+    const same = Math.floor(p.qing.y / C.map.stride) === Math.floor(p.mei.y / C.map.stride);
+    const near = p.qing.y === p.mei.y && Math.abs(p.qing.x - p.mei.x) <= 260;
+    const go = ["qing", "mei"].map((r) => rep.ticks - p[r].at < 5); // 走一步停一步的也算在走
+    st.t++;
+    if (same) st.same++;
+    if (near) st.near++;
+    if (near && go[0] && go[1]) st.duo++;
+    else st.solo += (go[0] + go[1]) / 2;
+  }
 
   const dayTaps = () => {
     if (!TAPS) return {};
@@ -531,6 +556,15 @@ function playLife(seed) {
         }
       }
       if (G("worldReady")(s, r)) continue;
+      // 一起走（room_walk.ts）：牵着的时候跟着的那个不用推；挨着、手上又没事，一段里有 HOLD 这么大的机会伸手去牵
+      if (OP.WALK) {
+        const wk = G("walkView")(R.state);
+        if (!P.walks) { P.walks = true; msgs.push(R.msg(P.presence, OP.WALK, { ready: true })); }
+        if (wk.led === r) { P.plan = null; P.did = "牵着走"; continue; }
+        const key = s.turn + ":" + w.slot;
+        if (!wk.lead && P.held1 !== key && !msgs.length && !G("walkRefuse")(R.state)) { // msgs 空着：TA 这一拍没动，别伸手扑个空
+          P.held1 = key; if (rand() < HOLD) { msgs.push(R.msg(P.presence, OP.WALK, { hold: true })); P.wait = 3; continue; } }
+      }
       if (P.wait > 0) { P.wait--; continue; }
       if (!P.plan) {
         const other = players[r === "qing" ? "mei" : "qing"];
@@ -542,6 +576,17 @@ function playLife(seed) {
       const target = plan.spot ? plan.spot.at : plan.walkTo;
       if (target) {
         const rt = route(s, r, a.x, a.y, target[0], target[1]);
+        // 一个人赶路：TA 跟前（点牌子）、该去的地方（班上、主线、提示、床）在界面上点得到，点一下就到；自己溜达着找事做的照样走着去
+        if (OP.WALK && rt && rt.exit && !plan.went && !G("walkView")(R.state).lead && ["duty", "story", "hint", "sleep", "together"].includes(plan.why)) {
+          // 点 TA 的牌子：认识了、TA 那儿进得去才点（TA 在自己家里，我没钥匙的进不去），不然直接去要做事的地方
+          const b = w.actors[r === "qing" ? "mei" : "qing"];
+          const reach = plan.why === "together" && s.persons[r].flags.includes("p_known") && b && route(s, r, a.x, a.y, b.x, b.y);
+          const zone = reach ? "mate" : plan.walkTo && plan.linger ? "zone:" + plan.scene : plan.walkTo ? "scene:" + plan.scene : plan.spot.id;
+          plan.went = true;
+          msgs.push(R.msg(P.presence, OP.WALK, { go: zone, seq: P.moveSeq }));
+          P.wait = 3;
+          continue;
+        }
         if (!rt) { if (process.env.DEBUG) console.log("no-route", r, t.age, w.slot, plan.why, plan.spot ? plan.spot.id : plan.scene); P.plan = { pass: true, why: "no-route:" + (plan.spot ? plan.spot.id : plan.scene) }; P.did = P.plan.why; continue; }
         if (Math.abs(a.x - rt.x) > 4) {
           const nx = a.x + Math.sign(rt.x - a.x) * Math.min(WALK / TICK, Math.abs(rt.x - a.x));

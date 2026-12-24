@@ -481,7 +481,16 @@ func _them(_f: Font, r: Rect2) -> void:
 	while fs > P.FS_LABEL and P.display().get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
 	Kit.text(self, Vector2(x, at.y + 106.0), big, fs, P.INK, false, room, P.display())
-	Kit.text(self, Vector2(x, at.y + 140.0), str(partner.get("small", "")), P.FS_CAPTION, P.INK_MID, false, room)
+	# 右下角一张 TA 颜色的小签：不在跟前写「去找」，点这张牌就到 TA 那儿；牵着写「松手」（duet/walk_ui.gd）
+	var tag := 0.0
+	var word := str(partner.get("go", ""))
+	if word != "":
+		var w := P.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 22.0
+		var chip := Rect2(r.end.x - w - 12.0, at.y + 116.0, w, 34.0)
+		Paper.sheet(ci, chip, color, Color(0, 0, 0, 0), Color(0, 0, 0, 0), Vector2.ZERO, 0.0)
+		Kit.text(self, Vector2(chip.position.x + 11.0, chip.position.y + 26.0), word, P.FS_CAPTION, P.PAPER_HI, false, -1.0, P.display())
+		tag = w + 8.0
+	Kit.text(self, Vector2(x, at.y + 140.0), str(partner.get("small", "")), P.FS_CAPTION, P.INK_MID, false, room - tag)
 
 
 ## 对门不在画面里：贴着屏幕边一个 TA 颜色的圆，尖儿朝着 TA 的方向

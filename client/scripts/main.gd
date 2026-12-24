@@ -1867,6 +1867,12 @@ func reading() -> bool:
 	return modal.visible and not modal.has_meta("waiting_event")
 
 
+## 台子上那件事已经结了，只是还在演最后那一下、结算卡还没翻：从这会儿起就算看着结果。
+## 不说这一声，这一两秒里来的下一件事会当场弹出来，紧跟着又被翻出来的结算卡盖掉：那件事没地方选，卡死
+func settled() -> void:
+	modal.remove_meta("waiting_event")
+
+
 ## 日结卡、结果卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。
 ## 那件事要是在压着的时候已经结了（TA 先选完、我掉线影子替我选了），就不弹了，不然弹出来的「等 TA」永远关不掉
 func _replay_held() -> bool:

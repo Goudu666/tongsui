@@ -252,10 +252,28 @@ func _hands() -> void:
 	var e := {"turn": 90, "age": 22, "label": "22 岁 · 秋", "kind": "mirror", "minute": 1320, "events": {"qing": "u_hands", "mei": "u_hands"},
 		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一路牵到楼门口。",
 		"duo": {"scene": "hands", "out": "door", "lead": "qing", "auto": [], "keep": {"secs": 17, "first": "qing", "squeeze": {"qing": 1, "mei": 1}, "shy": {"qing": 1, "mei": 0}, "past": false}}}
+	# 台子上还停着那一下，下一件事就来了：等结算卡看完再弹。当场弹出来的话，紧跟着被结算卡盖掉，那件事没地方选，卡死
+	var next: Dictionary = main.content.events.filter(func(x): return x.kind == "solo" and x.get("options", []).size() >= 2 and not x.has("tandem"))[0]
+	main.duo.instant = false
 	main._on_log_entries({"entries": [e]})
+	main.cards.on_event_started({"event": {"eventId": next.id, "kind": "solo", "roles": ["qing"]}})
+	main._on_world_state({"event": {"eventId": next.id, "kind": "solo", "roles": ["qing"], "chosen": {"qing": false, "mei": false}}, "actors": {}})
 	await process_frame
-	await process_frame
+	check(main.duo.is_open() and not main._held_event.is_empty(), "台子还没收，下一件事排着")
+	await create_timer(1.4).timeout
+	main.duo.instant = true
 	check(not main.duo.is_open() and texts().contains("一路牵到楼门口"), "台子收了，结算卡在")
+	main._close_modal()
+	check(str(main.modal.get_meta("waiting_event", "")) == str(next.id), "看完了才是下一件：\n" + texts())
+	# 兜底：不管怎么弄丢的，服务器还等着我、屏上没有卡，过五秒再摆出来
+	main._close_modal()
+	var live := {"event": {"eventId": next.id, "kind": "solo", "roles": ["qing"], "chosen": {"qing": false, "mei": false}}, "actors": {}}
+	main._on_world_state(live)
+	check(not main.modal.visible, "刚没的时候不急着摆")
+	main.cards._lost_at -= main.cards.LOST_MS + 100
+	main._on_world_state(live)
+	check(str(main.modal.get_meta("waiting_event", "")) == str(next.id), "丢了的事又摆回来了")
+	main._on_world_state({"event": null, "actors": {}})
 	main._close_modal()
 
 

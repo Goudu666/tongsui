@@ -3,7 +3,7 @@
 // 5) 规则出错时回滚到上一次存档  6) 一条人生线只有一个房间能写存档  7) 客户端和服务端手抄的常量没有走样
 // 8) 内容的索引和从头扫一遍是同一个结果，Nakama 把全局对象冻住以后也建得起来
 // 9) WORLD 的增量：新安装包并出来的和旧安装包收的整份一模一样
-// 10) 2D 的图都带着导入设置，按有损 WebP 存（漏交的会悄悄按无损进安装包）
+// 10) 2D 的图都带着导入设置，按有损 WebP 存（漏交的会悄悄按无损进安装包），也不 preload（那样一直占着显存）
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -577,5 +577,9 @@ for (const k of Reflect.ownKeys(globalThis)) {
   });
   assert.ok(pics.length > 200, "client/art 里的图应该找得到");
   assert.deepEqual(bad, [], "这些图没带 .import，或者没写 compress/mode=1（见 docs/STAGE3D.md「贴图」）");
+  // 整屏的图写成 preload，脚本一读进来就占着显存，到关游戏才还（产房、门板六张占过近五十兆）
+  const gd = new URL("../../client/scripts/", import.meta.url);
+  const held = readdirSync(gd, { recursive: true }).map(String).filter((f) => f.endsWith(".gd") && /preload\("res:\/\/art\//.test(readFileSync(new URL(f, gd), "utf8")));
+  assert.deepEqual(held, [], "这些脚本把 client/art 里的图写成了 preload：用到再 load");
   console.log(`✓ 2D 的 ${pics.length} 张图都带着导入设置，按有损 WebP 存`);
 }

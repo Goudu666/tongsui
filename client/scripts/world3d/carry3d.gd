@@ -114,12 +114,13 @@ func place(delta: float, dir: int) -> void:
 			# 演对手戏（抱一下、拉手转圈）的时候搁在脚边，不然对方的胳膊穿进琴包里
 			_down = move_toward(_down, 0.0 if f.duet == "" else 1.0, delta / DOWN_T)
 			_worn.step(delta, smoothstep(0.0, 1.0, _down))
+			_worn.body.visible = on and not (f.tidy and _down > 0.0)
 		return
 	if node == null:
 		if not on:
 			return
 		_build()
-	node.visible = on
+	node.visible = on and not (f.tidy and f.duet != "")
 	if not on:
 		_was = Vector3.INF
 		return

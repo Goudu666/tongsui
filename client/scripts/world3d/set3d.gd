@@ -1223,8 +1223,8 @@ func _core(st: SurfaceTool, r: Vector3, xf: Transform3D, seg: int, rings: int) -
 
 ## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
 ## shade：另记一份给阴影图，叶片照抄，芯粗一档
-func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, shade: SurfaceTool = null) -> void:
-	_core(st, r * 0.86, Transform3D(Basis(), c), 10, 7)
+func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, shade: SurfaceTool = null, far := false) -> void:
+	_core(st, r * 0.86, Transform3D(Basis(), c), 6 if far else 10, 4 if far else 7)
 	var into := [st] if shade == null else [st, shade]
 	if shade != null:
 		_core(shade, r * 0.86, Transform3D(Basis(), c), 6, 4)

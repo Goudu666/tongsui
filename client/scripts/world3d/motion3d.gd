@@ -71,6 +71,7 @@ var duet := ""             ## 两个人站着没事时正在演的那一出（du
 var regard := {}           ## 这会儿脸上走着的那一段（regard3d.gd 每帧给）：{mix, w, dir, body, eyes, turn}
 var duet_t := 0.0          ## 演到第几秒，两边同一个数
 var duet_n := 0            ## 第几回了：谁先动手、猜拳谁赢，按它定
+var tidy := false          ## 拍照（stage3d.pose）：腾不出手的那只包不搁在脚边，收到画面外头去
 var air := {}              ## 这会儿的光景：季节、天气、夜里、在不在屋里、饿不饿累不累。待机小动作照它挑
 var duo_t := -1.0             ## 两个人挨着、手上都有活，已经多久了；两边同一个钟，对得上眼（stage3d 喂）。负数 = 没在一块儿
 

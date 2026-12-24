@@ -237,6 +237,7 @@ func finish(e: Dictionary, then: Callable) -> void:
 		buzz(70)
 		_cue("shake", -2.0)
 	var held := stage
+	m.settled()
 	await m.get_tree().create_timer(FINISH_HOLD).timeout
 	# 这一秒多里要是别的卡顶上来了（断线重连、日结），就不再翻
 	if stage == held and is_open():

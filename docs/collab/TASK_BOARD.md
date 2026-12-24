@@ -43,6 +43,7 @@
 | `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 46 起，先登记 |
 | `OP.WALK` | **`44`** | 两个人一起走（[`DUET.md`](../DUET.md) 第九节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不进存档：`WORLD.walk` 在才用 |
 | `OP.NATURE` | **`45`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
+| `OP.SIDE` | **`50`** | 两台手机拼一片天（样机，`docs/SIDE.md`，双向）：指尖在缝上碰一下、对时、流星、连线。只转给对门，记在房间上，不进存档 | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：服务器回了 `hi` 才算认得，旧服务器不回，入口就说一声「服务器还不会」。46 到 49 留给「商量着来」「起外号」「背后贴条」「亲口告诉 TA」（建议号，动手的线自己来登记） |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -169,6 +170,7 @@
 | `T-GP-16` | 两个人一起走：按住 TA 牵上，一块儿过门、一块儿做事；去找 TA 直接到；镜头推近成双人景 | `[CLAUDE]` | `server/src/{room_walk,room,room_view,pal,main}.ts`, `content/duet.yaml`, `client/scripts/duet/walk_ui.gd`, `client/scripts/world/{world_view,actor,folks}.gd`, `client/scripts/world3d/{stage3d,motion3d}.gd`, `docs/DUET.md` | `OP.WALK=44` | `DONE` | 规则见 [`DUET.md`](../DUET.md) 第九节；不进存档 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
+| `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`tools/shots/side.gd`（新） | 无 | `IN_PROGRESS` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
 
 ---
 

@@ -5,6 +5,11 @@ extends SceneTree
 const Op := preload("res://scripts/net/protocol.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
+const Hands := preload("res://scripts/duet/duo_hands.gd")
+const Bike := preload("res://scripts/duet/duo_bike.gd")
+const Torch := preload("res://scripts/duet/duo_torch.gd")
+const Rain := preload("res://scripts/duet/duo_rain.gd")
+const Ward := preload("res://scripts/duet/duo_ward.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -175,5 +180,361 @@ func _run() -> void:
 	await process_frame
 	check(not main.duo.is_open() and not main.modal.visible, "事情没了，台子和弹窗都收")
 
+	await _hands()
+	await _bike()
+	await _torch()
+	await _rain()
+	await _ward()
+
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
+
+
+## ---- 头一回牵手 ----
+func _hands() -> void:
+	var walk := func(more := {}) -> Dictionary:
+		var f := {"scene": "hands", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "walk",
+			"at": {"qing": 0, "mei": 0}, "down": {"qing": false, "mei": false}, "lit": false, "next": 6.0, "touched": false, "held": 0, "door": false}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_hands", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "hands", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Hands, "摆出来的是「头一回牵手」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(walk.call())
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	drag(mid + Vector2(st.FULL * 0.5, 0))
+	st._scene_tick(0.1)
+	check(last() == {"p": 50}, "手伸到一半，实际 %s" % str(last()))
+	drag(mid + Vector2(st.FULL * 9.0, 0))
+	st._scene_tick(0.1)
+	check(last() == {"p": 160}, "再远也只伸得到这儿")
+	# 对方的手一格一格来，匀着走过去；松开以后自己收回去
+	main.duo.on_msg({"r": "mei", "p": 60, "down": true})
+	for i in 20:
+		st._scene_tick(0.05)
+	check(absf(st.at.mei - 0.6) < 0.02, "对方的手伸到了")
+	main.duo.on_msg({"r": "mei", "down": false})
+	for i in 40:
+		st._scene_tick(0.05)
+	check(st.at.mei < 0.05, "对方松开，手收回去了")
+	# 灯一照：手缩回来，得重新按
+	main.duo.on_msg({"lit": 1, "next": 2.6})
+	main.duo.on_msg({"shy": "qing"})
+	net.sent.clear()
+	drag(mid + Vector2(st.FULL, 0))
+	st._scene_tick(0.1)
+	check(st.at.qing == 0.0 and net.sent.is_empty(), "缩回来以后手指头得重新按")
+	press(mid, false)
+	check(last() == {"down": false}, "松开说一声")
+	# 牵上的那一下手指头没按着：说实话，再按回来
+	net.sent.clear()
+	main.duo.on_msg(walk.call({"phase": "hold", "at": {"qing": 100, "mei": 95}, "down": {"qing": true, "mei": true}}))
+	check(last() == {"down": false}, "牵上了可是没按着，告诉服务器")
+	press(mid)
+	check(last() == {"down": true}, "按回来")
+	st._t += 2.0
+	drag(mid + Vector2(60, 0))
+	check(last() == {"down": true, "squeeze": 1}, "手指头动一动是捏一下，实际 %s" % str(last()))
+	net.sent.clear()
+	drag(mid + Vector2(160, 0))
+	check(net.sent.is_empty(), "捏不了那么快")
+	main.duo.on_msg({"squeeze": "mei"})
+	main.duo.on_msg({"door": 1})
+	main.duo.on_msg({"over": "door"})
+	var e := {"turn": 90, "age": 22, "label": "22 岁 · 秋", "kind": "mirror", "minute": 1320, "events": {"qing": "u_hands", "mei": "u_hands"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一路牵到楼门口。",
+		"duo": {"scene": "hands", "out": "door", "lead": "qing", "auto": [], "keep": {"secs": 17, "first": "qing", "squeeze": {"qing": 1, "mei": 1}, "shy": {"qing": 1, "mei": 0}, "past": false}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("一路牵到楼门口"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 骑车过桥（挂在主线上：演完接着摆原来那几个选项）----
+func _bike() -> void:
+	var ride := func(more := {}) -> Dictionary:
+		var f := {"scene": "bike", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "up", "rider": "qing",
+			"s": [0, 0, 0, 0], "foot": -1, "off": false, "brake": false, "up": 20, "down": 26, "crash": false, "yell": {"qing": false, "mei": false}}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "s3_bridge", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "bike", "alone": false, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Bike and st.head == "骑车过桥", "摆出来的是「骑车过桥」，开场那张纸写自己的")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(ride.call())
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(net.sent.back()[1] == {"foot": 0} and st.foot == 0, "左脚踩一下")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"foot": 1}, "右脚踩一下")
+	main.duo.on_msg({"s": [250, 120, 40, -30]})
+	for i in 30:
+		st._scene_tick(0.05)
+	check(absf(st.v - 1.2) < 0.05 and absf(st.tilt - 0.4) < 0.05, "车多快、歪多少跟着服务器走")
+	# 坐后座：拖着往一边歪；下来推；坐回去
+	main.duo.on_msg(ride.call({"rider": "mei", "lead": "mei"}))
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	drag(mid - Vector2(st.LEAN_PX, 0))
+	st._scene_tick(0.1)
+	check(last() == {"lean": -100}, "往左歪到底，实际 %s" % str(last()))
+	press(mid, false)
+	st._scene_tick(0.1)
+	check(last() == {"lean": 0}, "松手坐正")
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(last() == {"off": true}, "下来推")
+	main.duo.on_msg({"r": "qing", "off": true})
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"push": 1}, "推一把")
+	# 换人、下坡：捏闸要按着，喊是一嗓子
+	main.duo.on_msg(ride.call({"phase": "swap", "rider": "qing", "lead": "mei"}))
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(net.sent.is_empty(), "换人的时候没有钮")
+	main.duo.on_msg(ride.call({"phase": "down", "rider": "qing", "lead": "mei"}))
+	press(st._btn("left").get_center())
+	check(last() == {"brake": true}, "捏闸")
+	press(st._btn("left").get_center(), false)
+	check(last() == {"brake": false}, "松闸")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"yell": true} and st.yell.qing, "喊")
+	st._t += 2.0
+	st._scene_tick(0.05)
+	check(last() == {"yell": false} and not st.yell.qing, "一嗓子喊完")
+	main.duo.on_msg({"crash": 1})
+	net.sent.clear()
+	press(st._btn("right").get_center())
+	check(net.sent.is_empty(), "躺在桥上就不用按了")
+	press(st._btn("right").get_center(), false)
+	# 演完：翻回那几个选项
+	main.duo.on_msg({"over": "crash"})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and main.modal_card.visible, "台子收了，接着是原来那几个选项")
+	check(not main.modal_card.find_children("*", "Button", true, false).is_empty(), "选项摆出来了")
+	main._close_modal()
+
+
+## ---- 认座位 ----
+func _torch() -> void:
+	var room := func(more := {}) -> Dictionary:
+		var f := {"scene": "torch", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "turn": 0, "phase": "find", "holder": "qing",
+			"beam": [150, -60], "on": false, "at": -1, "to": -1, "left": 0, "bump": false, "nos": {"5": "0312", "6": "0317"}, "said": [], "card": "", "cat": -1}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_torch", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "torch", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Torch, "摆出来的是「认座位」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(room.call())
+	net.sent.clear()
+	# 打手电：点一下是念，按着挪是照，晃脸那个钮不挪光
+	press(st.desk_at(5))
+	press(st.desk_at(5), false)
+	check(last() == {"beam": [100, 100], "read": 5}, "点一下桌子念出来，实际 %s" % str(last()))
+	check(st._lit(5) and not st._lit(7), "照着的是那一张")
+	press(st.desk_at(5))
+	st._t += 1.0
+	drag(st.desk_at(6))
+	st._scene_tick(0.1)
+	check(last() == {"beam": [200, 100]}, "按着挪，光跟着走，实际 %s" % str(last()))
+	press(st.desk_at(6), false)
+	check(not last().has("read"), "扫过去的不算念")
+	press(st._face_btn().get_center())
+	press(st._face_btn().get_center(), false)
+	check(last() == {"face": 1} and st.beam.distance_to(Vector2(2, 1)) < 0.05, "晃一下脸")
+	main.duo.on_msg({"read": 5, "no": "0312"})
+	check(st.said_nos == [5] and st.nos[5] == "0312", "念出来的记着")
+	main.duo.on_msg({"cat": 3})
+	main.duo.on_msg({"go": 5, "secs": 3.0, "bump": false})
+	check(st.to == 5, "对方往哪儿走看得见")
+	main.duo.on_msg({"at": 5, "no": "0312"})
+	check(st.to == -1 and st.at == 5, "走到了")
+	# 换过来：只看得见准考证和念过的号
+	main.duo.on_msg(room.call({"turn": 1, "holder": "mei", "nos": {}, "card": "0317"}))
+	net.sent.clear()
+	main.duo.on_msg({"beam": [200, 100], "on": true})
+	check(st._lit(6) and not st.nos.has(6), "照着了也只看得见有个号，看不清")
+	press(st.desk_at(6))
+	press(st.desk_at(6), false)
+	check(net.sent.size() == 1 and last() == {"go": 6}, "点一张桌子就往那儿走")
+	main.duo.on_msg({"go": 6, "secs": 3.0, "bump": false})
+	press(st.desk_at(2))
+	check(net.sent.size() == 1, "走着的时候不改主意")
+	press(st.desk_at(2), false)
+	main.duo.on_msg(room.call({"turn": 1, "holder": "mei", "phase": "sit", "at": 6, "card": "0317", "nos": {"6": "0317"}, "said": [6]}))
+	main.duo.on_msg({"over": "read"})
+	var e := {"turn": 60, "age": 17, "label": "17 岁 · 夏", "kind": "mirror", "minute": 1290, "events": {"qing": "u_torch", "mei": "u_torch"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一个照着念号，一个数着往里走。",
+		"duo": {"scene": "torch", "out": "read", "lead": "qing", "auto": [], "keep": {"bumps": 0, "dazzle": {"qing": 1, "mei": 0}, "cat": true, "no": {"qing": "0317", "mei": "0312"}}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("一个照着念号"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 共一把伞 ----
+func _rain() -> void:
+	var road := func(more := {}) -> Dictionary:
+		var f := {"scene": "rain", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "walk", "turn": 0, "holder": "qing", "s": [0, 0, 0],
+			"lane": 1, "tilt": 0, "leg": 14, "pace": 0.82, "way": [{"x": 300, "at": [1]}, {"x": 700, "car": true}], "run": {"qing": false, "mei": false}, "ran": false, "wet": null}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "u_rain", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "rain", "alone": true, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Rain, "摆出来的是「共一把伞」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(road.call())
+	net.sent.clear()
+	# 举伞：往右（阿蘅、铺子那边）挪，伞就偏过去
+	var mid := Vector2(st._pair_x(), st.size.y * 0.6)
+	press(mid)
+	drag(mid + Vector2(st.size.x * 0.11, 0))
+	st._scene_tick(0.1)
+	check(last() == {"tilt": 50}, "往右挪，伞偏给阿蘅，实际 %s" % str(last()))
+	press(mid, false)
+	net.sent.clear()
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	st._scene_tick(0.1)
+	check(not str(net.sent).contains("run"), "头几步还没有「不打了」")
+	main.duo.on_msg({"s": [450, 50, 12]})
+	check(is_equal_approx(st.wet, 0.12) and is_equal_approx(st.pos, 4.5), "走到哪儿、自己湿了多少听服务器的")
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	check(last() == {"run": true}, "不打了")
+	main.duo.on_msg({"r": "qing", "run": true})
+	press(st._run_btn().get_center())
+	press(st._run_btn().get_center(), false)
+	check(last() == {"run": false}, "点了还能反悔")
+	main.duo.on_msg({"r": "mei", "nudge": 1})
+	main.duo.on_msg({"gust": -1})
+	main.duo.on_msg({"puddle": 0})
+	main.duo.on_msg({"car": 1, "hit": true})
+	st.queue_redraw()
+	await process_frame
+	# 换手：看路，左右各让一步，推一把
+	main.duo.on_msg(road.call({"turn": 1, "holder": "mei", "s": [1450, 0, 20]}))
+	net.sent.clear()
+	press(st._btn("left").get_center())
+	press(st._btn("left").get_center(), false)
+	check(last() == {"step": 1}, "左边是马路那边")
+	press(st._btn("right").get_center())
+	press(st._btn("right").get_center(), false)
+	check(last() == {"step": -1}, "右边是铺子那边")
+	st._t += 5.0
+	press(st._btn("push").get_center())
+	press(st._btn("push").get_center(), false)
+	check(last() == {"nudge": 1}, "把伞推回去")
+	for a: Array in [["left", "right"], ["left", "push"], ["right", "push"]]:
+		check(not st._btn(a[0]).intersects(st._btn(a[1])), "三个钮不叠着")
+	main.duo.on_msg(road.call({"turn": 1, "holder": "mei", "phase": "door", "wet": {"qing": 80, "mei": 10}, "s": [2800, 0, 80]}))
+	check(st.both_wet.mei == 10, "到了檐下才知道对方湿成什么样")
+	st._phase_t = 2.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.on_msg({"over": "tilt"})
+	var e := {"turn": 90, "age": 33, "label": "33 岁 · 秋", "kind": "mirror", "minute": 1110, "events": {"qing": "u_rain", "mei": "u_rain"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "到了檐下一看，阿蘅身上是干的。",
+		"duo": {"scene": "rain", "out": "tilt", "lead": "qing", "auto": [], "keep": {"wet": {"qing": 80, "mei": 10}, "splash": 1, "nudges": 1, "ran": false}}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and texts().contains("身上是干的"), "台子收了，结算卡在")
+	main._close_modal()
+
+
+## ---- 后半夜 ----
+func _ward() -> void:
+	var hall := func(more := {}) -> Dictionary:
+		var f := {"scene": "ward", "lead": "qing", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "night", "s": [0, 30, 30], "night": 42,
+			"asleep": {"qing": false, "mei": false}, "coat": {"qing": false, "mei": false}, "came": false, "heard": false, "cups": {"qing": 0, "mei": 0}, "blanket": false, "naps": null}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "s6_ward", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "ward", "alone": false, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Ward and st.head == "后半夜", "「病房」前头先摆出来的是「后半夜」")
+	st.set_process(false)
+	st.skip_intro()
+	main.duo.on_msg(hall.call())
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	press(mid)
+	check(last() == {"on": true} and st._on, "按着就是醒着")
+	drag(mid - Vector2(300, 0))
+	check(net.sent.size() == 1, "往外划不算递")
+	drag(mid - Vector2(300, 0) + Vector2(st.SWIPE + 10.0, 0))
+	check(last() == {"give": 1}, "往阿蘅那边划一下，递过去")
+	drag(mid + Vector2(300, 0))
+	check(net.sent.size() == 2, "划一下只递一回")
+	main.duo.on_msg({"r": "qing", "cup": 1})
+	press(mid, false)
+	check(last() == {"on": false}, "松了手")
+	st._t += 10.0
+	main.duo.on_msg({"r": "qing", "asleep": true})
+	for i in 30:
+		st._scene_tick(0.1)
+	check(st._lid > 0.95, "睡着了，眼前是黑的")
+	main.duo.on_msg({"r": "mei", "coat": "qing"})
+	main.duo.on_msg({"hush": 1})
+	check(st._sense.size() == 2 and not st.heard, "睡着的只觉得有人说话，听不清")
+	st.queue_redraw()
+	await process_frame
+	st._t += 5.0
+	press(mid)
+	check(last() == {"on": true}, "按住就醒")
+	main.duo.on_msg({"r": "qing", "asleep": false})
+	main.duo.on_msg({"r": "mei", "asleep": true})
+	net.sent.clear()
+	drag(mid + Vector2(st.SWIPE + 10.0, 0))
+	check(last() == {"give": 1}, "TA 睡着了，划一下是盖衣服")
+	main.duo.on_msg({"r": "qing", "coat": "mei"})
+	check(st.coat.mei and not st._can_give(), "盖上了就不用再盖")
+	main.duo.on_msg({"nurse": 1})
+	st.queue_redraw()
+	await process_frame
+	var keep := {"night": 42, "naps": {"qing": [[60, 180]], "mei": [[200, 420]]}, "coat": {"qing": true, "mei": true}, "cups": {"qing": 1, "mei": 0}, "nurse": 250, "heard": ["qing"], "blanket": false}
+	main.duo.on_msg(hall.call({"phase": "dawn", "came": true, "naps": keep.naps, "coat": keep.coat, "s": [100, 40, 0]}))
+	st._phase_t = 4.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.instant = true
+	main.duo.on_msg({"over": "turns", "keep": keep})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and not main.modal_card.find_children("*", "Button", true, false).is_empty(), "天亮了，接着是原来那几个选项")
+	var opts: Array = main.events_by_id["s6_ward"].options
+	var e := {"turn": 90, "age": 51, "label": "51 岁 · 冬", "kind": "mirror", "minute": 1300, "events": {"qing": "s6_ward", "mei": "s6_ward"},
+		"choices": {"qing": opts[0].id, "mei": opts[1].id}, "shadow": [], "resonance": true, "text": "天亮的时候，两个小板凳已经挨到了一处。",
+		"duo": {"scene": "ward", "out": "turns", "lead": "qing", "auto": [], "line": "一个睡，一个守着，轮着来的。", "keep": keep}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(texts().contains("轮着来的"), "结算卡上多一句怎么守过来的")
+	main._close_modal()

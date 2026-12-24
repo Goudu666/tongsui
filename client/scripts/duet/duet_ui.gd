@@ -109,6 +109,8 @@ func show_result(e: Dictionary) -> void:
 		notes.append(str(waited.line))
 	if not notes.is_empty():
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
+	if e.get("duo") is Dictionary:
+		m.duo.keepsake(box, e.duo)
 	m._gap(box, 4)
 	m._primary(box, "嗯", m._close_modal)
 	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

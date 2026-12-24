@@ -738,8 +738,8 @@
   where: hallway
   when: [390, 600]
   hint: 楼道里有人捎来一把钥匙。
-  weight: 12
-  requires: { minAge: 33, maxAge: 42, either: { flags: [saw_village] } }
+  weight: 30
+  requires: { minAge: 33, maxAge: 57, either: { flags: [saw_village] } }
   title: 老院的钥匙
   text: 乡下捎来一把钥匙。有一家的老院子空了两年，开春要翻盖，翻之前回去看一眼。
   options:

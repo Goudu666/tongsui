@@ -142,6 +142,9 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   }
 
   // 住的那张图没了：搬回老楼
+  // 房间散了，没说完的结果不再压着：长卷上那一条本来就是全的（tell.ts）
+  if (s.tell) { notes.push("tell " + s.tell.event + " 没说完，放开"); delete s.tell; }
+
   if (s.abode) for (var ab = 0; ab < ROLES.length; ab++) {
     if (lifeHasId(c.map.scenes, s.abode[ROLES[ab]])) continue;
     notes.push("abode." + ROLES[ab] + " " + s.abode[ROLES[ab]] + " 已不存在，搬回老楼");

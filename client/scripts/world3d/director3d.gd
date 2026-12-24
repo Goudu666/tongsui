@@ -297,6 +297,101 @@ func drama_close() -> void:
 		_end()
 
 
+# ---------------------------------------------------------------- 亲口告诉 TA（duet/tell_ui.gd）----
+
+const WALK_IN := 3.3             ## 从几米外走过来：画面外头刚好
+var _walker := ""
+var _walk_to := 0.0
+var _walk_mps := 0.0
+var _walk_left := 0.0           ## 最多再走几秒：小人让东西绊住了，也别让人干等
+var _slip: MeshInstance3D = null  ## 手里攥着的那张纸
+
+## who 从画外走到跟前：镜头架在两个人站定的地方不动，等人走进来。alone 是打电话，只有我一个人。拍不了返回 false
+func tell_open(who: String, alone: bool, mps: float) -> bool:
+	if not drama_open("tell_far" if alone else "tell", "before", not alone):
+		return false
+	if alone:
+		cut("plain", "me")
+		return true
+	cut("two")
+	var r := _role(who)
+	var p: Dictionary = stage.cast.get(r, {})
+	if not p.is_empty():
+		_walker = r
+		_walk_to = p.at.x
+		_walk_mps = mps
+		_walk_left = WALK_IN / mps + 1.0
+		p.walk = true
+		p.at.x -= WALK_IN * float(p.dir)
+		stage.figures[r].follow(p.at, 0.0, false, true)
+	return true
+
+
+func walking_in() -> bool:
+	return _walker != ""
+
+
+## 站定了：换神气、换镜头。kind 是 "" 就不切；duet 是两个人一块儿演的那一出（duo3d.gd），站到合适的远近
+func tell_shot(kind: String, who: String, feel: Dictionary, more := {}, duet := "") -> void:
+	if not _drama:
+		return
+	_arrive()
+	_feel(feel)
+	if duet != "" and stage.cast.size() == 2:
+		var gap: float = stage.duet_gap(duet) * 0.5
+		var mid: float = (stage.cast.qing.at.x + stage.cast.mei.at.x) * 0.5
+		_feel({"me": "", "ta": ""})
+		stage.cast.qing.at.x = mid - gap
+		stage.cast.mei.at.x = mid + gap
+		stage.ask_duet(duet)
+		stage.duet_hold = 3.2             # 抱住了就不松手，等这一场收了
+	_settle(0.4)
+	if kind != "":
+		cut(kind, who, more)
+
+
+## 手里那张纸：谁拿着；"" 是收起来
+func tell_slip(who: String, folded := false) -> void:
+	if _slip != null and is_instance_valid(_slip):
+		_slip.queue_free()
+	_slip = null
+	var f: Node3D = stage.figures.get(_role(who)) if who != "" else null
+	if f == null or not f.j.has("hand_r"):
+		return
+	_slip = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.065, 0.075) if folded else Vector2(0.15, 0.20)
+	_slip.mesh = q
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#f7f1e2")
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 1.0
+	_slip.material_override = mat
+	(f.j.hand_r as Node3D).add_child(_slip)
+	_slip.position = Vector3(0.0, -0.085 if folded else -0.11, 0.02)
+
+
+func _arrive() -> void:
+	if _walker == "":
+		return
+	var p: Dictionary = stage.cast.get(_walker, {})
+	_walker = ""
+	if not p.is_empty():
+		p.erase("walk")
+		p.at.x = _walk_to
+
+
+func _walk_on(delta: float) -> void:
+	var p: Dictionary = stage.cast.get(_walker, {})
+	if p.is_empty():
+		_walker = ""
+		return
+	p.at.x = move_toward(p.at.x, _walk_to, _walk_mps * delta)
+	_walk_left -= delta
+	if _walk_left <= 0.0 or absf(p.at.x - _walk_to) < 0.01 and absf(stage.figures[_walker].position.x - _walk_to) < 0.06:
+		_arrive()
+
+
 func _role(who: String) -> String:
 	var me: String = world.my_role
 	return {"me": me, "ta": "mei" if me == "qing" else "qing"}.get(who, who)
@@ -380,6 +475,8 @@ func _settle(secs: float) -> void:
 
 ## 收景：人、钟点、图都还回去
 func _strike() -> void:
+	_walker = ""
+	tell_slip("")
 	if not _play.is_empty() or _moved or _aired:
 		stage.cast = {}
 		stage.hush = false
@@ -503,6 +600,8 @@ func _process(delta: float) -> void:
 		return
 	stage.rim.light_energy = minf(stage.rim.light_energy, RIM)
 	_t += delta
+	if _walker != "":
+		_walk_on(delta)
 	if not _drama:
 		var me: Node2D = world.me()
 		if me.walking or me.position.distance_to(_start) > 30.0:

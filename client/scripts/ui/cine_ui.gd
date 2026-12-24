@@ -115,6 +115,16 @@ func line(i: int, n: int, l: Dictionary, who: String) -> void:
 		cine.drama_line(i, n, l, {"": "", m.my_role: "me"}.get(who, "ta"))
 
 
+## 亲口告诉 TA（duet/tell_ui.gd）：who 走到跟前。拍不了返回 false，那边用人像
+func tell_open(who: String, alone: bool, mps: float) -> bool:
+	return cine != null and is_instance_valid(cine) and cine.tell_open(who, alone, mps)
+
+
+## 台上正演着（重场戏、亲口告诉 TA）：黑边和界面归它们自己收放
+func _staged() -> bool:
+	return m.drama.on or m.tells.on
+
+
 func tail() -> float:
 	return cine.drama_tail() if rolling() else 0.0
 
@@ -145,7 +155,7 @@ func _process(delta: float) -> void:
 			owe("arrive")
 	var busy: bool = m.modal.visible or m.aside.showing() or m.knocks.busy() or m.keeps.busy() or m.duo.is_open() or m.sealed.mode != "" or m.screen.visible or m.fx.is_busy() or m.sysmenu.is_open() or m.after.on or not m.hud.visible or m.world.playing
 	_clear = 0.0 if busy else _clear + delta
-	if busy and rolling() and not m.drama.on:
+	if busy and rolling() and not _staged():
 		cine.stop(true)            # 有卡要弹：镜头当场让开
 	if _owe != "" and _left <= 0.0:
 		_owe = ""
@@ -154,7 +164,7 @@ func _process(delta: float) -> void:
 			_owe = ""
 		else:
 			_talk()
-	if not rolling() and not m.drama.on and m.hud.modulate.a < 1.0:
+	if not rolling() and not _staged() and m.hud.modulate.a < 1.0:
 		m.hud.modulate.a = 1.0 - clampf(cine.bars, 0.0, 1.0)
 	queue_redraw()
 
@@ -188,7 +198,7 @@ func over_head(role: String) -> Vector2:
 
 
 func _hush(quiet: bool) -> void:
-	if m.drama.on:
+	if _staged():
 		return                     # 重场戏自己收、自己放（drama_ui._hush）
 	var hide := quiet and cine.hard
 	m.hud.modulate.a = 0.0 if hide else 1.0 - clampf(cine.bars, 0.0, 1.0)  # 黑边还没退完就先别全亮，不然顶上那排牌子被切掉半截（_process 接着往回放）
@@ -218,7 +228,7 @@ func _home() -> Dictionary:
 
 
 func _draw() -> void:
-	if cine == null or not is_instance_valid(cine) or cine.bars <= 0.0 or m.drama.on:
+	if cine == null or not is_instance_valid(cine) or cine.bars <= 0.0 or _staged():
 		return
 	var k := 1.0 - pow(1.0 - cine.bars, 3.0)
 	var h := size.y * BAR * k

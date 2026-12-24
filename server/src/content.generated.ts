@@ -120094,7 +120094,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d58fb49c40af",
+ "version": "21332fdd4a13",
  "drama": {
   "recall": {
    "letter": {
@@ -169574,6 +169574,410 @@ var CONTENT: Content = {
     "did": "一个人待着了"
    }
   ]
+ },
+ "tell": {
+  "gates": [
+   "m_junior",
+   "m_senior",
+   "m_gaokao",
+   "m_retake",
+   "m_job",
+   "m_rise"
+  ],
+  "gain": {
+   "close": 1,
+   "ok": {
+    "from": 4,
+    "to": 4
+   },
+   "bad": {
+    "from": 9,
+    "to": 4
+   }
+  },
+  "hows": [
+   {
+    "id": "run",
+    "when": "ok",
+    "text": "举起来，跑过去",
+    "far": "接通了就喊出来",
+    "takes": [
+     "hug",
+     "jump",
+     "knew",
+     "sit"
+    ],
+    "farTakes": [
+     "loud",
+     "again",
+     "knew",
+     "breath"
+    ],
+    "see": {
+     "teen": "{a}举着一张纸跑过来，一只鞋的鞋带散着。",
+     "young": "{a}举着一张纸从街口跑过来，外套都没系上。",
+     "far": "电话响了。{a}在那头喘着气，像是跑着去打的。"
+    }
+   },
+   {
+    "id": "plain",
+    "when": "bad",
+    "text": "走过去，直接说",
+    "far": "拨过去，直接说",
+    "takes": [
+     "beside",
+     "soda",
+     "quiet",
+     "go"
+    ],
+    "farTakes": [
+     "stay",
+     "eat",
+     "quiet",
+     "come"
+    ],
+    "see": {
+     "teen": "{a}走过来，纸叠成了小方块，捏在手里。",
+     "young": "{a}走过来站住了，先看了一眼路灯。",
+     "far": "电话响了。{a}先问了一句：「吃了吗？」"
+    }
+   },
+   {
+    "id": "straight",
+    "when": "any",
+    "text": "绷着脸，先不说",
+    "far": "先说半天天气",
+    "takes": [
+     "stare",
+     "beside",
+     "soda",
+     "knew"
+    ],
+    "farTakes": [
+     "cut",
+     "hear",
+     "eat",
+     "sure"
+    ],
+    "see": {
+     "teen": "{a}走过来站住，脸上什么也看不出来。",
+     "young": "{a}走过来站住，脸绷得平平的，纸在兜里。",
+     "far": "电话响了。{a}说那边下雨了，说了三分钟的雨。"
+    },
+    "again": {
+     "ok": "上回{a}也绷着脸，其实是过了。",
+     "bad": "上回{a}也绷着脸，那回是真没过。"
+    }
+   },
+   {
+    "id": "guess",
+    "when": "any",
+    "text": "背着手，让 TA 猜",
+    "far": "让 TA 猜",
+    "takes": [
+     "pass",
+     "fail",
+     "food",
+     "grab"
+    ],
+    "farTakes": [
+     "pass",
+     "fail",
+     "wait",
+     "urge"
+    ],
+    "see": {
+     "teen": "{a}两只手背在后头，站住了：「你猜。」",
+     "young": "{a}把一张纸藏到背后：「你猜。」",
+     "far": "电话响了。{a}说：「你猜我为什么打过来。」"
+    },
+    "again": {
+     "ok": "上回{a}也让猜，其实是过了。",
+     "bad": "上回{a}也让猜，那回是真没过。"
+    }
+   }
+  ],
+  "takes": {
+   "hug": "一把抱住",
+   "jump": "跟着一块儿蹦",
+   "knew": "「我早知道。」",
+   "sit": "腿软了，先坐下",
+   "beside": "挨着坐下",
+   "soda": "递一瓶汽水",
+   "quiet": "什么也不问",
+   "go": "拉起来就走",
+   "stare": "盯着嘴角看",
+   "pass": "「过了！」",
+   "fail": "「没过也没事。」",
+   "food": "「先吃饭。」",
+   "grab": "不猜，伸手抢",
+   "loud": "跟着一块儿喊",
+   "again": "「再说一遍。」",
+   "breath": "半天没出声",
+   "stay": "不挂，就这么听着",
+   "eat": "「先吃点东西。」",
+   "come": "「我过去找你。」",
+   "cut": "「别说雨了。」",
+   "hear": "听着，不拦",
+   "sure": "「装。接着装。」",
+   "wait": "「我不猜，等你说。」",
+   "urge": "「话费贵，快说。」"
+  },
+  "says": {
+   "run.ok.teen.hug": {
+    "text": "{b}一把抱住了，那张纸夹在当中，皱了。两个人谁也没松手。"
+   },
+   "run.ok.young.hug": {
+    "text": "纸还没打开，{b}先把人抱住了。{a}说：「你倒是看一眼。」"
+   },
+   "run.ok.teen.jump": {
+    "text": "两个人在原地蹦。楼上有人推开窗户，问是不是地震了。"
+   },
+   "run.ok.young.jump": {
+    "text": "蹦到第三下，想起来都多大了，停住。又蹦了两下。"
+   },
+   "run.ok.teen.knew": {
+    "text": "{b}说：「我早知道。」说完把那张纸从头到尾看了三遍。"
+   },
+   "run.ok.young.knew": {
+    "text": "{b}说早知道，一点也不稀奇。纸拿倒了，半天没发现。"
+   },
+   "run.ok.teen.sit": {
+    "text": "{b}先坐下了，说腿软。{a}说：「考的是我。」"
+   },
+   "run.ok.young.sit": {
+    "text": "{b}一屁股坐在台阶上。{a}也坐下，两个人对着一张纸乐。"
+   },
+   "run.ok.far.loud": {
+    "text": "两头一块儿喊，谁也没听清谁。楼道里有人出来看。"
+   },
+   "run.ok.far.again": {
+    "text": "{a}又说了一遍。{b}说没听清。一共说了四遍。"
+   },
+   "run.ok.far.knew": {
+    "text": "{b}说早知道。挂了电话，把日历上那天圈了起来。"
+   },
+   "run.ok.far.breath": {
+    "text": "那头半天没声。{a}喂了两声，{b}说：「在呢，我站起来了。」"
+   },
+   "plain.bad.teen.beside": {
+    "text": "{b}挨着坐下，没说话。路灯亮了，{a}才把小方块打开。",
+    "memory": "坐到路灯亮"
+   },
+   "plain.bad.young.beside": {
+    "text": "{b}挨着坐下。坐到路灯都亮了，{a}把纸递过去：「你看吧。」",
+    "memory": "坐到路灯亮"
+   },
+   "plain.bad.teen.soda": {
+    "text": "汽水递过来，瓶盖已经起开了。{a}喝得太急，打了个嗝，两个人都笑了。",
+    "memory": "起开盖的汽水"
+   },
+   "plain.bad.young.soda": {
+    "text": "{b}买了两瓶汽水。喝完退了瓶子，拿那点钱又买了一瓶，两个人分。",
+    "memory": "起开盖的汽水"
+   },
+   "plain.bad.teen.quiet": {
+    "text": "{b}没问，说电视要开始了。走到楼门口，{a}自己说了。",
+    "memory": "没问的那句话"
+   },
+   "plain.bad.young.quiet": {
+    "text": "{b}没问，拍了拍车后座。骑出去三条街，后头才开口。",
+    "memory": "没问的那句话"
+   },
+   "plain.bad.teen.go": {
+    "text": "{b}拉起来就走，沿着河走了一大圈。那张纸揉软了，字都快看不清了。",
+    "memory": "河边那一大圈"
+   },
+   "plain.bad.young.go": {
+    "text": "{b}拉着人走到河边。风大，纸差点吹跑，两个人追出去半座桥。",
+    "memory": "河边那一大圈"
+   },
+   "plain.bad.far.stay": {
+    "text": "谁也没说话，谁也没挂。听得见那头的风扇在转。",
+    "memory": "没挂的电话"
+   },
+   "plain.bad.far.eat": {
+    "text": "{b}说先去吃点东西。{a}真去了，端着碗又打回来。",
+    "memory": "端着碗的电话"
+   },
+   "plain.bad.far.quiet": {
+    "text": "{b}没问，说起楼下的猫生了四只。说到第三只，{a}说了。",
+    "memory": "四只小猫"
+   },
+   "plain.bad.far.come": {
+    "text": "{b}说过来。{a}说四个钟头的车呢。{b}说：「我知道多远。」",
+    "memory": "我知道多远"
+   },
+   "straight.ok.teen.stare": {
+    "text": "{b}盯着看。{a}的嘴角先动了一下，这下全完了。"
+   },
+   "straight.ok.young.stare": {
+    "text": "{b}看了一会儿，说：「过了。」{a}摸摸自己的脸，问是哪儿露的。"
+   },
+   "straight.ok.teen.beside": {
+    "text": "{b}刚挨着坐下，要说没事，{a}把纸翻过来了。白坐了。"
+   },
+   "straight.ok.young.beside": {
+    "text": "{b}挨着坐下，想好了三句宽心话，一句也没用上。"
+   },
+   "straight.ok.teen.soda": {
+    "text": "{a}接过汽水，喝得见了底，才说过了。{b}说：「你把瓶子还我。」"
+   },
+   "straight.ok.young.soda": {
+    "text": "{a}先喝了一大口，才把纸拿出来。{b}伸手：「汽水还我。」"
+   },
+   "straight.ok.teen.knew": {
+    "text": "{b}说：「装，接着装。」{a}装不下去了，把纸拍在{b}脑门上。"
+   },
+   "straight.ok.young.knew": {
+    "text": "「装，接着装。」{a}蹲在地上笑。绷了一路，让一句话戳破了。"
+   },
+   "straight.ok.far.cut": {
+    "text": "{b}说别说雨了。{a}说：「雨停了，我过了。」"
+   },
+   "straight.ok.far.hear": {
+    "text": "{b}听完了雨，又听完了食堂。{a}自己憋不住，说了。"
+   },
+   "straight.ok.far.eat": {
+    "text": "{b}问吃了没有。{a}说乐得吃不下，说完才知道漏了底。"
+   },
+   "straight.ok.far.sure": {
+    "text": "「装，接着装。」那头静了两秒，笑得话筒嗡嗡响。"
+   },
+   "straight.bad.teen.stare": {
+    "text": "{b}盯了半天，没等到那一下笑。伸手把纸接过来，叠好了。",
+    "memory": "让出来的半个座"
+   },
+   "straight.bad.young.stare": {
+    "text": "{b}看出来不是装的，就不看了，往边上让出半个座。",
+    "memory": "让出来的半个座"
+   },
+   "straight.bad.teen.beside": {
+    "text": "{b}挨着坐下。{a}绷了一会儿，没绷住，把脸埋进胳膊里。{b}没动。",
+    "memory": "没绷住的那会儿"
+   },
+   "straight.bad.young.beside": {
+    "text": "{a}说本来想装成没事。{b}说看出来了，又往这边挪了挪。",
+    "memory": "没绷住的那会儿"
+   },
+   "straight.bad.teen.soda": {
+    "text": "{a}接过汽水，喝了一口，说太凉。绷着的脸松下来了。",
+    "memory": "太凉的汽水"
+   },
+   "straight.bad.young.soda": {
+    "text": "{a}接过汽水，没喝，拿瓶子贴了贴眼睛。{b}看着别处。",
+    "memory": "太凉的汽水"
+   },
+   "straight.bad.teen.knew": {
+    "text": "{b}说：「装，接着装。」{a}没笑。{b}愣了一下，赶紧挨着坐下了。",
+    "memory": "说到一半的话"
+   },
+   "straight.bad.young.knew": {
+    "text": "「接着装」说到一半，{b}看见那只手在抖，把手攥住了。",
+    "memory": "说到一半的话"
+   },
+   "straight.bad.far.cut": {
+    "text": "{b}说别说雨了。{a}停了一会儿，说：「没过。雨是真的。」",
+    "memory": "说了三分钟的雨"
+   },
+   "straight.bad.far.hear": {
+    "text": "{b}一直听着。雨说完了，风也说完了，{a}才说到自己。",
+    "memory": "说了三分钟的雨"
+   },
+   "straight.bad.far.eat": {
+    "text": "{b}问吃了没有。{a}说没有，又说：「没过。」{b}说：「先吃。」",
+    "memory": "先吃"
+   },
+   "straight.bad.far.sure": {
+    "text": "「接着装。」那头没笑。{b}把凳子拉过来坐下：「说吧，不急。」",
+    "memory": "拉过来的凳子"
+   },
+   "guess.ok.teen.pass": {
+    "text": "{b}说过了。{a}说：「你怎么一猜就中，我还没演呢。」"
+   },
+   "guess.ok.young.pass": {
+    "text": "{b}一猜就中。{a}说真没意思，笑得比谁都响。"
+   },
+   "guess.ok.teen.fail": {
+    "text": "{b}说没过也没事。{a}把纸亮出来：「你就这么看我？」追出去半条街。"
+   },
+   "guess.ok.young.fail": {
+    "text": "{b}劝了一箩筐的话。{a}都听完了，才把纸拿出来。"
+   },
+   "guess.ok.teen.food": {
+    "text": "{b}说先吃饭。吃到一半，{a}把纸垫在了{b}的碗底下。"
+   },
+   "guess.ok.young.food": {
+    "text": "{a}等着问，{b}偏不问。菜还没上齐，纸先拍在桌上了。"
+   },
+   "guess.ok.teen.grab": {
+    "text": "{b}伸手就抢，绕着车棚跑了三圈。纸撕成两半，字还认得出来。"
+   },
+   "guess.ok.young.grab": {
+    "text": "{b}抢到了，看了一眼，塞回{a}手里：「拿好，别丢了。」"
+   },
+   "guess.ok.far.pass": {
+    "text": "{b}说过了。{a}在那头拍桌子：「你让我说完行不行！」"
+   },
+   "guess.ok.far.fail": {
+    "text": "{b}说没过也没事。{a}说：「可是我过了，怎么办？」"
+   },
+   "guess.ok.far.wait": {
+    "text": "{b}说不猜。两头僵了半分钟，{a}先绷不住了。"
+   },
+   "guess.ok.far.urge": {
+    "text": "{b}催着快说。{a}一口气报完，还剩了二十秒，两个人数着过的。"
+   },
+   "guess.bad.teen.pass": {
+    "text": "{b}说：「过了！」{a}摇摇头。{b}说：「那是卷子判错了。」",
+    "memory": "就你这么想"
+   },
+   "guess.bad.young.pass": {
+    "text": "{b}说过了。{a}说：「就你这么想。」把纸递了过去。",
+    "memory": "就你这么想"
+   },
+   "guess.bad.teen.fail": {
+    "text": "{a}说：「嗯，没过。」说出口了，好像也没那么大一件事。",
+    "memory": "猜得真准"
+   },
+   "guess.bad.young.fail": {
+    "text": "{b}猜着了，声音低下去半截。{a}说：「猜得真准。」两个人都笑了。",
+    "memory": "猜得真准"
+   },
+   "guess.bad.teen.food": {
+    "text": "{a}吃了两碗，放下筷子才说没过。{b}说：「再来一碗。」",
+    "memory": "夹过来的鸡蛋"
+   },
+   "guess.bad.young.food": {
+    "text": "一碗面吃完，{a}说了。{b}把自己的鸡蛋夹了过去。",
+    "memory": "夹过来的鸡蛋"
+   },
+   "guess.bad.teen.grab": {
+    "text": "{b}抢过来看了一眼，叠好，塞回{a}兜里。谁也没再提。",
+    "memory": "替你收着"
+   },
+   "guess.bad.young.grab": {
+    "text": "{b}抢到手，看完了没还，揣进自己兜里：「我替你收着。」",
+    "memory": "替你收着"
+   },
+   "guess.bad.far.pass": {
+    "text": "{b}说过了。{a}说：「你说晚了，刚才要是你判卷子就好了。」",
+    "memory": "要是你判就好了"
+   },
+   "guess.bad.far.fail": {
+    "text": "{b}说没过也没事。{a}说：「我就想听你说这句。」",
+    "memory": "就想听这句"
+   },
+   "guess.bad.far.wait": {
+    "text": "{b}说不猜，等着。{a}说了。{b}说：「嗯，我在呢。」",
+    "memory": "我在呢"
+   },
+   "guess.bad.far.urge": {
+    "text": "{b}催着快说。{a}说：「没过。」又说：「话费我出，你别挂。」",
+    "memory": "你别挂"
+   }
+  },
+  "alone": "{a}等了一会儿，把那张纸压在了窗台上。"
  },
  "shifts": {
   "ages": [

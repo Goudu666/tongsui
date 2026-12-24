@@ -57,7 +57,9 @@ const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点
 const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
-const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40 };
+const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40,
+  // 亲口告诉 TA（docs/TELL.md）：看完自己的分再挑怎么说、走过去、挑怎么接、看纸打开
+  tellHow: 9, tellWalk: 3, tellTake: 5, tellRead: 6 };
 
 const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
@@ -311,7 +313,7 @@ function playLife(seed) {
 
   const rep = {
     seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], stuck: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
-    firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
+    firstHour: null, beats: [], tells: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
@@ -431,6 +433,10 @@ function playLife(seed) {
   let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
   let lastSegs = {}; // 这一天各自做过的事（world.ts 的 segs，翻日子就清）
   let aside = null; // 没轮到的那个人打算说的一句
+  if (OP.TELL) step(["qing", "mei"].map((r) => R.msg(players[r].presence, OP.TELL, { hi: true })));
+  let tell = null; // 正在说的这一道关：{ row, due }
+  let tellRng = seed * 31 + 7; // 自己一串随机数：别挪了别处的
+  const tellPick = (list) => { tellRng = (tellRng * 1103515245 + 12345) % 2147483648; return list[Math.floor((tellRng / 2147483648) * list.length)]; };
   const MAX_TICKS = 6 * 3600 * TICK; // 六个钟头还没完就算卡住了
   while (rep.ticks < MAX_TICKS) {
     const s = R.life();
@@ -480,6 +486,24 @@ function playLife(seed) {
     }
 
     const msgs = [];
+    // 放榜了：结果压着，各自去说（server/src/tell.ts）
+    if (s.tell) {
+      const x = s.tell, now = G("tellNow")(x);
+      if (!tell) { tell = { row: { id: x.event, turn: s.turn, age: t.age, roles: [...x.roles], far: x.place === "far", ok: { ...x.ok }, line: [], sec: 0 }, due: THINK.tellHow * TICK }; rep.tells.push(tell.row); }
+      tell.row.sec += 1 / TICK;
+      if (tell.due-- <= 0) {
+        for (const r of x.roles) if (!G("tellPicked")(x, r) && players[r].online) msgs.push(R.msg(players[r].presence, OP.TELL, { how: tellPick(G("tellHows")(C, x, r)).id }));
+        if (now && !msgs.length) {
+          const h = G("tellHowOf")(C, G("tellPicked")(x, now)), to = now === "qing" ? "mei" : "qing", take = tellPick(G("tellTakes")(x, h));
+          if (players[to].online) msgs.push(R.msg(players[to].presence, OP.TELL, { take }));
+          tell.row.line.push([now, h.id, take]);
+          tell.due = (THINK.tellRead + THINK.tellTake) * TICK;
+        } else tell.due = (THINK.tellWalk + THINK.tellTake) * TICK;
+      }
+      step(msgs);
+      if (!R.life().tell) { for (const P of Object.values(players)) P.wait = Math.max(P.wait, THINK.tellRead * TICK); tell = null; }
+      continue;
+    }
     // 事件
     if (w.event) {
       const pe = w.event;

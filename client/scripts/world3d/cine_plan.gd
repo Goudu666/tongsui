@@ -59,6 +59,9 @@ const PLAYS := {
 	"m_gaokao": {"set": {"scene": "street", "x": 21.4, "minute": 1060.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two"], ["#1", ""], ["*", "tight"]],
 		"after": [["煎饼果子", "leave", "", {}, {"me": "so", "ta": "so"}], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]], "tail": ["leave", 1.5]},
+	# 放榜那天亲口告诉 TA（duet/tell_ui.gd）：楼门口，天快黑了。一句一个镜头由那边叫，这里只定在哪儿、站多近
+	"tell": {"set": {"scene": "street", "x": 21.4, "minute": 1040.0, "gap": 0.72}, "stand": {"me": "", "ta": ""}},
+	"tell_far": {"set": {"scene": HOME, "minute": 1230.0}, "alone": true, "stand": {"me": ""}},
 	"mk_school": {"set": {"scene": "street", "x": 9.0, "minute": 450.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["*", "wide", "", {"head": 60}]], "after": [["#0", "two"], ["*", "tight", "", {}, {"me": "good", "ta": "good"}]]},
 	"mk_": {"set": {"scene": HOME, "minute": 1150.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},

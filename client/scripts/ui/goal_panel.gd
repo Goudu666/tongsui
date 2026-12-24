@@ -22,6 +22,7 @@ var their_goal: Variant = null  ## 对门的。两个人的关口可能不一样
 var alone := false  ## 对门走了：右边 TA 那一头不留了（原来还写着「不走这条 · 阿蘅」），尺子让出来给我的线
 var my_color := P.QING
 var their_color := P.MEI
+var hush := false          ## 放榜那天，TA 的分先不给看：等 TA 亲口说（duet/tell_ui.gd）
 var their_name := "TA"
 var eff := 1.0                  ## 现在做事的效率（1.0 上下）
 var track := ""                 ## 现在走在哪条路上（上小学 / 机关上班）
@@ -77,7 +78,7 @@ func _process(delta: float) -> void:
 			_gain = 0.0
 			_have = real
 			queue_redraw()  # 「+0.9」那一帧拿掉
-	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size, alone]
+	var sig := [str(goal), str(their_goal), my_color, eff, track, str(stats), their_name, size, alone, hush]
 	if animating or sig != _sig:
 		_sig = sig
 		queue_redraw()
@@ -367,7 +368,7 @@ func _draw() -> void:
 		eff_text = ""  # 放不下就只说还差多少
 	Kit.text(self, Vector2(x0 + lead, low), sub + eff_text, P.FS_CAPTION, my_color.darkened(0.25) if not reached and not kept else P.INK, false, side - 6.0 - lead)
 	# 靠右：对门。空心点 + TA 在这条线上的分
-	var theirs := their_have(their_goal if _same_gate() else null, str(line.id))
+	var theirs := their_have(their_goal if _same_gate() and not hush else null, str(line.id))
 	if both:
 		Kit.hair(self, Vector2(tx - 18, 16), Vector2(tx - 18, size.y - 16))
 		draw_circle(Vector2(tx + 10, dot_y), 9.0, P.PAPER_HI, true, -1.0, true)
@@ -394,6 +395,9 @@ func _draw() -> void:
 			if gap > 0 and tp is Dictionary:
 				their_sub = Pull.goal_theirs(tp, their_name)
 			Kit.text(self, Vector2(tx, low), their_sub, P.FS_CAPTION, their_color.darkened(0.3) if tp is Dictionary and gap > 0 else P.INK_MID, false, side - 6.0)
+		elif hush:
+			Kit.text(self, Vector2(tx + 28.0, top), "等 TA 说", P.FS_LABEL, P.INK, false, side - 34.0)
+			Kit.text(self, Vector2(tx, low), their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
 		elif their_goal is Dictionary and not _same_gate():
 			Kit.text(self, Vector2(tx + 28.0, top), str(their_goal.title), P.FS_LABEL, P.INK, false, side - 34.0)
 			Kit.text(self, Vector2(tx, low), "%s 过的是另一关" % their_name, P.FS_CAPTION, P.INK_MID, false, side - 6.0)
@@ -426,7 +430,7 @@ func _draw() -> void:
 			Kit.text(self, Vector2(rx + name_w + 12, top - 6.0), by_text, P.FS_CAPTION, P.INK_MID, false, rw - name_w - 12.0)
 		var shown_line := line.duplicate()
 		shown_line["have"] = have
-		draw_ruler(self, Vector2(rx + 6, low - 6.0), rw - 12.0, shown_line, their_have(their_goal, str(line.id)), my_color, their_color)
+		draw_ruler(self, Vector2(rx + 6, low - 6.0), rw - 12.0, shown_line, their_have(their_goal if not hush else null, str(line.id)), my_color, their_color)
 	# 可以点开
 	Icons.draw(self, "chevron", Vector2(size.x - 22.0, size.y / 2.0), 22.0, Color(0, 0, 0, 0), P.INK_MID)
 

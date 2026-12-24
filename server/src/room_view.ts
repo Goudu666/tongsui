@@ -122,18 +122,19 @@ function rollsView(life: LifeState): any {
 }
 
 function snapshot(s: LifelineMatch, role: Role) {
-  var life = s.record.life!;
+  var life = tellSight(s.record.life!, role); // 有结果还没亲口说的，照关口结之前的样子发（tell.ts）
   var view: any = {};
   for (var k in life) {
     // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed") continue;
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "tell") continue;
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
   view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
   view.said = natureView(life, role); // 性子（nature.ts）：TA 说了我什么，两个人都说了才给
+  view.tell = tellView(s.record.life!, CONTENT, role); // 亲口告诉 TA（tell.ts）：有这一栏的服务器才认 TELL，没有正在说的是 null
   view.keep = keepView(life, role); // 留一天（keep.ts）：TA 留的是哪天，走完了才给
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
@@ -153,16 +154,18 @@ function snapshot(s: LifelineMatch, role: Role) {
   if (w) {
     var ev: any = null;
     if (w.event) {
+      var hides = tellHidesCard(CONTENT, w.event) && tellReady(s);
       ev = {
         eventId: w.event.eventId,
         kind: w.event.kind,
         roles: w.event.roles,
         chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei },
         mine: w.event.choices[role] || null,
-        locks: lifeMilestoneLocks(life, CONTENT),
+        locks: hides ? tellOwn(role, lifeMilestoneLocks(life, CONTENT)) : lifeMilestoneLocks(life, CONTENT),
         pulls: lifeMilestonePulls(life, CONTENT),
-        costs: lifeMilestoneCosts(life, CONTENT),
-        hooks: promiseWarns(life, CONTENT),
+        costs: hides ? tellOwn(role, lifeMilestoneCosts(life, CONTENT)) : lifeMilestoneCosts(life, CONTENT),
+        hooks: hides ? tellOwn(role, promiseWarns(life, CONTENT)) : promiseWarns(life, CONTENT),
+        tell: hides,
         tandem: tandemView(CONTENT, w.event),
         duo: duoView(life, CONTENT, w.event),
       };
@@ -227,7 +230,7 @@ function holdView(s: LifelineMatch): HoldView | null {
 }
 
 function worldView(s: LifelineMatch) {
-  var life = s.record.life!;
+  var life = tellSight(s.record.life!);
   var w = life.world;
   if (!w) return null;
   var r1 = function (n: number) { return Math.round(n); };
@@ -327,6 +330,6 @@ function worldView(s: LifelineMatch) {
     walk: walkView(s),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
-    still: !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
+    still: !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
   };
 }

@@ -150,7 +150,7 @@ func _apply_light() -> void:
 	sun.light_energy = 0.0
 	for l: Array in set3d.lamps:
 		(l[0] as Light3D).visible = false
-	for one: Array in [[BENCH_X - 0.2, 2.9, 0.6, Color("#DDE9D6"), 4.6, 1.55], [BENCH_X + 3.7, 2.4, -0.6, Color("#FFC98A"), 4.2, 1.7], [BENCH_X - 5.2, 2.8, 0.0, Color("#CFE4E0"), 4.0, 1.2], [BENCH_X - 0.9, 1.35, 3.0, Color("#C9BFD8"), 5.2, 0.85]]:
+	for one: Array in [[BENCH_X - 0.2, 2.9, 0.6, Color("#DDE9D6"), 4.6, 1.55], [BENCH_X + 3.7, 2.4, -0.6, Color("#FFC98A"), 4.2, 1.7], [BENCH_X - 5.2, 2.8, 0.0, Color("#CFE4E0"), 4.0, 1.2], [BENCH_X - 0.9, 1.35, 3.0, Color("#DCCFE0"), 5.2, 1.5]]:
 		var o := OmniLight3D.new()
 		o.light_color = one[3]
 		o.omni_range = one[4]

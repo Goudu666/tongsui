@@ -391,7 +391,7 @@ func _trees() -> void:
 	_begin()
 	_tree(Vector3(2.9, 0.0, -2.85), 1.38, "park")
 	_tree(Vector3(-2.4, 0.0, -5.0), 1.15, "park")
-	_tree(Vector3(17.2, 0.0, -5.9), 1.12, "park")
+	_tree(Vector3(20.7, 0.0, -5.9), 1.12, "park")
 	_tree(Vector3(28.5, 0.0, -4.6), 1.08, "willow")
 	_tree(Vector3(23.9, 0.0, -6.4), 1.05, "park")
 	_tree(Vector3(37.2, 0.0, -6.0), 1.25, "park")

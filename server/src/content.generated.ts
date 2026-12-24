@@ -79744,7 +79744,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 6,
+  "weight": 60,
   "where": "roof",
   "when": [
    900,
@@ -125783,7 +125783,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "e4f6bc13c549",
+ "version": "5251622f569a",
  "drama": {
   "recall": {
    "letter": {

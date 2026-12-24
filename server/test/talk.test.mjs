@@ -282,17 +282,18 @@ const [A, B, D] = plain.options.map((o) => o.id);
       if (G("lifeTimeAt")(turn).age > 75) break;
       G("worldStartDay")(s, C);
       const w = s.world, side = w.fate.side, m = w.fate.mirror && evOf(w.fate.mirror);
+      // 那天排的都演过了：主线、双人戏没演过会一直占着，一二三就轮不上
+      for (const id of [side, w.fate.mirror]) if (id) s.log.push({ turn, age: 0, label: "", kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "go", mei: "go" }, shadow: [], resonance: true, text: "" });
       for (const id of [side, m && m.tandem ? m.id : null]) if (id) {
         const e = evOf(id), k = e.talk || "tandem", key = e.stage + k;
         got[key] = (got[key] || 0) + 1; met[k]++;
         assert.ok(got[key] <= G("TALK_QUOTA")[e.stage][k] + (k === "tandem" && e.stage === "old" ? 9 : 0), `${key} 排多了`); // 老年不保底，随机碰
-        s.log.push({ turn, age: 0, label: "", kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "go", mei: "go" }, shadow: [], resonance: true, text: "" });
       }
       if (side) assert.ok(["half", "fist"].includes(evOf(side).talk));
       assert.ok(!w.fate.mirror || !["half", "fist"].includes(evOf(w.fate.mirror).talk), "一人半句、猜拳定不抢命运那一格");
     }
   }
-  assert.ok(met.half / lives >= 7 && met.fist / lives >= 6 && met.tandem / lives >= 1.5, `一世排上 一人半句 ${met.half / lives}、猜拳 ${met.fist / lives}、一二三 ${met.tandem / lives}`);
+  assert.ok(met.half / lives >= 7 && met.fist / lives >= 6 && met.tandem / lives >= 3, `一世排上 一人半句 ${met.half / lives}、猜拳 ${met.fist / lives}、一二三 ${met.tandem / lives}`);
   // 碰在一处、都闲着才来
   const s = lifeAt(9), w = s.world;
   w.fate = { mirror: null, qing: null, mei: null, side: FIST[0].id };

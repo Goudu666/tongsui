@@ -192,7 +192,7 @@
       text: 数到三，一个起了，一个腰没跟上。花盆没动。过路的小伙子一只手就端进去了。
       bond: { close: 1 }
 
-# ---------- 第二批：一个年纪多备几件，排满了的留给下一世（server/src/talk.ts 的 tandemFull） ----------
+# ---------- 第二批：一个年纪多备几件，排满了的留给下一世（server/src/talk.ts） ----------
 
 - id: t_rope
   kind: mirror

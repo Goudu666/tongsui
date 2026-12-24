@@ -1,5 +1,5 @@
 {
- "version": "e4f6bc13c549",
+ "version": "5251622f569a",
  "drama": {
   "recall": {
    "letter": {
@@ -87579,7 +87579,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 6,
+   "weight": 60,
    "where": "roof",
    "when": [
     900,

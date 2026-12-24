@@ -243,10 +243,13 @@ func _frame_camera(sc: Dictionary) -> void:
 	camera.limit_top = int(top)
 	camera.limit_bottom = int(bottom)
 	_ahead_t = 0.0
+	_still = SEAM_STILL
 	_ahead = _ahead_want(eye()) if eye() != null else 0.0
 	camera.position = Vector2(eye().position.x + _ahead if eye() != null else 0.0, (top + bottom) / 2.0)
 	_zoom0 = camera.zoom.x
-	_two_shot(0.0)
+	_push = 1.0 if not paired else PUSH_HAND   # 到一个新地方，先看整幅
+	_push_v = 0.0
+	_show_push()
 	camera.reset_smoothing()
 	camera.force_update_scroll()  # reset_smoothing 留下的屏幕中心是平滑过一步的旧值；再算一遍，进街那一帧 3D 镜头才对得上
 
@@ -273,9 +276,14 @@ const AHEAD_HOLD := 0.45   ## 新方向走满这么久才算数
 const AHEAD_EASE := 1.5    ## 挪得多快
 const AHEAD_PAIR := 360.0  ## 对门离这么近算在一起
 const AHEAD_CATCH := 0.85  ## 镜头的平滑会落在人后头一截，走起来正好把余量抵光：补回来这几成
+const SEAM_OUT := 0.36     ## 剖开的图上，墙的切面离画面当中至少这么远（画面宽的几成）：站定了看见的是一间屋，不是一道墙缝
+const SEAM_SHIFT := 0.24   ## 为这个最多挪多少：人还得在画面里
+const SEAM_STILL := 0.35   ## 站定这么久才挪；走着的时候穿墙过去，镜头不跟着来回甩
 var _ahead := 0.0
 var _ahead_dir := 0.0
 var _ahead_t := 0.0
+var _still := 0.0   ## 站定了多久
+var _go := 0.0      ## 这一趟走了多久
 
 func _look_ahead(delta: float, who: Actor) -> void:
 	var dir := signf(who.going) if absf(who.going) > 40.0 else 0.0
@@ -283,13 +291,47 @@ func _look_ahead(delta: float, who: Actor) -> void:
 	if _ahead_t > AHEAD_HOLD:
 		_ahead_dir = dir
 		_ahead_t = 0.0
+	_go = _go + delta if absf(who.going) >= 40.0 else 0.0
+	_still = still_for(_still, _go, delta)
 	_ahead = lerpf(_ahead, _ahead_want(who), 1.0 - exp(-AHEAD_EASE * delta))
 
 
 func _ahead_want(who: Actor) -> float:
 	var other: Actor = actors.get("mei" if who == actors.get("qing") else "qing")
 	var beside := other != null and other.visible and absf(other.position.y - who.position.y) < 60.0
-	return ahead_of(_ahead_dir, other.position.x - who.position.x if beside else INF, get_viewport_rect().size.x / camera.zoom.x)
+	var wide := get_viewport_rect().size.x / camera.zoom.x
+	var want := ahead_of(_ahead_dir, other.position.x - who.position.x if beside else INF, wide)
+	return want + seam_shift(who.position.x + want, who.position.x, _seams(), wide) if _still >= SEAM_STILL else want
+
+
+## 镜头对着 at、人站在 who 的时候，要再挪多少才不把墙缝摆在画面当中：往人站的那间屋里挪
+static func seam_shift(at: float, who: float, seams: Array, wide: float) -> float:
+	var push := 0.0
+	for x: float in seams:
+		var side := 1.0 if who >= x else -1.0
+		var lack := SEAM_OUT * wide - (at + push - x) * side
+		if lack > 0.0 and absf(who - x) < SEAM_OUT * wide:
+			push += side * lack
+	return clampf(push, -SEAM_SHIFT * wide, SEAM_SHIFT * wide)
+
+
+## 这张图上墙的切面都在哪（横坐标）。只算人这一层的：楼里楼顶没有墙
+func _seams() -> Array:
+	var sid := str(scene.get("id", ""))
+	if not sid in SEAMED:
+		return []
+	var out: Array = []
+	for z in map.get("zones", []):
+		if str(z.get("scene", "")) == sid and float(z.rect[0]) > 0.0 and str(z.id) != "roof":
+			out.append(float(z.rect[0]))
+	return out
+
+
+## 站定了几秒。挪一小步不算走：走满这么久才从头数，不然脚下一动镜头就退、一停又推，像在喘
+const STEP_FREE := 0.4
+
+static func still_for(still: float, go: float, delta: float) -> float:
+	return still + delta if go <= 0.0 else (still if go < STEP_FREE else 0.0)
 
 
 ## 镜头中心比人偏出去多少（世界像素）。dir 朝哪边走，gap 对门在哪边、隔多远（不在跟前是 INF），wide 画面多宽
@@ -311,32 +353,94 @@ func _follow_floor(delta: float) -> void:
 	_cam_floor = lerpf(_cam_floor, want, 1.0 - exp(-FLOOR_FOLLOW * delta))
 	if absf(want - _cam_floor) < 0.5:
 		_cam_floor = want
-	var high := float(camera.limit_bottom - camera.limit_top)
-	camera.limit_bottom = int(_cam_floor + FOOT_ROOM_3D)
-	camera.limit_top = int(_cam_floor + FOOT_ROOM_3D - high)
-	camera.position.y = _cam_floor + FOOT_ROOM_3D - high * 0.5
+	_show_push()
 
 
-## 双人景：两个人牵着，镜头推近一截，框住的是两个人，不是我一个（电影里两个人同框的那种中景）。脚底下那条线不动，头顶上收掉一条
-const TWO_ZOOM := 1.24
-const TWO_IN := 1.6     ## 推进去要几秒、退出来要几秒
-const TWO_OUT := 1.1
+## 平时镜头的远近，只由 _push 这一个数管（1 是整幅，越大越近）。走着的时候退到整幅，看得见路；站定了慢慢推近，看得清脸；
+## 一走就退回去。推、退都是先慢后快再慢，起步那一下镜头拖半拍，不猛地跟。
+const PUSH_HAND := 1.24    ## 两个人牵着（duet/walk_ui.gd）：框住的是两个人，电影里两个人同框的那种中景。牵着走也是这么近
+const PUSH_PAIR := 1.36    ## 两个人挨着站定了
+const PUSH_ALONE := 1.16   ## 一个人站着：还得看得见往哪儿去，只近一点点
+const PUSH_WAIT := 2.2     ## 站定这么久才推
+const PUSH_NEAR := 260.0   ## 两个人离这么近算挨着
+const PUSH_IN := 1.5       ## 推进去、退出来各有多慢（秒，走完大半程的时间）
+const PUSH_OUT := 0.7
+const PUSH_FOOT := 1.9     ## 推近时脚底下那截收得比画面还快一点：路沿让出来，头顶多一点天
 var paired := false     ## 正牵着（duet/walk_ui.gd）
-var _two := 0.0
+var push_on := true     ## 拍图的工具要整幅的时候关掉
+var _push := 1.0
+var _push_v := 0.0
+var _still_ta := 0.0    ## 对门站定了多久
+var _go_ta := 0.0
 var _zoom0 := 1.0
 
-func _two_shot(delta: float) -> void:
+func _push_in(delta: float) -> void:
 	var a := me()
-	var b: Actor = actors.get("mei" if my_role == "qing" else "qing")
-	var on: bool = paired and watching == "" and stage3d != null and stage3d.active() and a != null and b != null and b.visible and absf(a.position.y - b.position.y) < 1.0
-	if a == null or _two <= 0.0 and not on:
+	if a == null:
 		return
-	_two = move_toward(_two, 1.0 if on else 0.0, delta / (TWO_IN if on else TWO_OUT))
-	var k := smoothstep(0.0, 1.0, _two)
-	camera.zoom = Vector2.ONE * _zoom0 * lerpf(1.0, TWO_ZOOM, k)
+	var b := _ta()
+	_go_ta = _go_ta + delta if b != null and absf(b.going) >= 40.0 else 0.0
+	_still_ta = still_for(_still_ta, _go_ta, delta)
+	var want := _push_want()
+	if absf(want - _push) < 0.0005 and absf(_push_v) < 0.0005:
+		return
+	# 临界阻尼：不过冲，起步和收住都是软的
+	var w := 2.0 / (PUSH_IN if want > _push else PUSH_OUT)
+	var x := w * delta
+	var k := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var gap := _push - want
+	var tmp := (_push_v + w * gap) * delta
+	_push_v = (_push_v - w * tmp) * k
+	_push = want + (gap + tmp) * k
+	_show_push()
+
+
+func _show_push() -> void:
+	if _cam_floor < 0.0:
+		return   # 2D 的图不推
+	camera.zoom = Vector2.ONE * _zoom0 * _push
 	var high := get_viewport_rect().size.y / camera.zoom.y
-	camera.limit_top = int(camera.limit_bottom - high)
-	camera.position.y = camera.limit_bottom - high * 0.5
+	var bottom := _cam_floor + FOOT_ROOM_3D * pow(_push, -PUSH_FOOT)
+	camera.position.y = bottom - high * 0.5
+	# 限位取整、留一个像素的缝：推着的时候镜头听上面那个数的，不然一像素一像素地跳
+	camera.limit_bottom = ceili(bottom) + 1
+	camera.limit_top = floori(bottom - high) - 1
+
+
+func _ta() -> Actor:
+	return actors.get("mei" if my_role == "qing" else "qing")
+
+
+func _push_want() -> float:
+	if not push_on or watching != "" or stage3d == null or not stage3d.active():
+		return 1.0
+	var a := me()
+	var b := _ta()
+	var gap := absf(b.position.x - a.position.x) if b != null and b.visible and absf(a.position.y - b.position.y) < 1.0 else INF
+	return push_for(gap, paired, _still, _still_ta)
+
+
+## 该推多近。gap 两个人隔多远（不在跟前是 INF），hand 牵着，still / still_ta 我、对门站定了几秒
+static func push_for(gap: float, hand: bool, still: float, still_ta: float) -> float:
+	var near := gap < PUSH_NEAR
+	if near and still >= PUSH_WAIT and still_ta >= PUSH_WAIT:
+		return PUSH_PAIR
+	if hand and not is_inf(gap):
+		return PUSH_HAND
+	return PUSH_ALONE if still >= PUSH_WAIT and not near else 1.0
+
+
+## 镜头当场就位，像已经站了一会儿那样（拍图用）
+func settle_camera() -> void:
+	_still = PUSH_WAIT
+	_still_ta = PUSH_WAIT
+	_push = _push_want()
+	_push_v = 0.0
+	_show_push()
+	_ahead = _ahead_want(eye())
+	camera.position.x = eye().position.x + _ahead
+	camera.reset_smoothing()
+	camera.force_update_scroll()
 
 
 func taking_photo() -> bool:
@@ -350,6 +454,9 @@ func set_photo_mode(on: bool) -> void:
 		stage3d.cine.still = on   # 取景的时候镜头端稳
 	camera.position_smoothing_enabled = not on
 	camera.limit_enabled = not on
+	_push = 1.0
+	_push_v = 0.0
+	_show_push()   # 取景从整幅算起
 	if on:
 		_photo_camera()
 	else:
@@ -606,7 +713,7 @@ func _process(delta: float) -> void:
 	camera.position.x = seen.position.x + _ahead + seen.going * AHEAD_CATCH / camera.position_smoothing_speed
 	if not _taking_photo:
 		_follow_floor(delta)
-		_two_shot(delta)
+		_push_in(delta)
 	_enter_scene(scene_at(seen.position.y))
 	if _taking_photo:
 		_photo_camera()
@@ -649,12 +756,8 @@ const SEAM := 58.0
 
 
 func off_seam(x: float) -> float:
-	var sid := str(scene.get("id", ""))
-	if not sid in SEAMED:
-		return x
-	for z in map.get("zones", []):
-		var at := float(z.rect[0])
-		if str(z.get("scene", "")) == sid and at > 0.0 and absf(x - at) < SEAM:
+	for at: float in _seams():
+		if absf(x - at) < SEAM:
 			return at + (SEAM if x >= at else -SEAM)
 	return x
 

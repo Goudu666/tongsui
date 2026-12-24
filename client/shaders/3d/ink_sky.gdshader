@@ -15,6 +15,7 @@ uniform float disc_r = 0.05;       // 日月的半径（弧度上下）
 uniform float cloud_amt = 0.45;
 uniform float night_k = 0.0;
 uniform float dot_px = 5.0;         // 网点一格多少像素，stage3d 按分辨率给
+uniform float town = 0.0;           // 天边一排远楼：城里的图是 1，海边、乡下是 0
 uniform float sky_height = 0.2;    // 画面里能看到多高的天（方向的 y），三块颜色按它铺
 
 float hash2(vec2 p) {
@@ -35,6 +36,7 @@ float puffs(vec2 p, float seed) {
 	for (int y = -1; y <= 0; y++) {
 		for (int x = -2; x <= 2; x++) {
 			vec2 c = cell + vec2(float(x), float(y));
+			if (c.y < 0.0) continue;   // 底在地平线以下的不画，不然露出来的半截被齐齐切断
 			float r = hash2(c + seed);
 			if (r > cloud_amt) continue;
 			vec2 at = c + vec2(0.5 + 0.3 * (hash2(c + seed + 3.0) - 0.5), 0.12 + 0.3 * hash2(c + seed + 5.0));
@@ -49,6 +51,17 @@ float puffs(vec2 p, float seed) {
 		}
 	}
 	return best;
+}
+
+// 天边的远楼。返回 x = 这一格楼多高，y = 这栋楼的随机数。宽窄不一，栋和栋之间留缝
+vec2 block(float u, float seed) {
+	float id = floor(u);
+	float f = fract(u);
+	float r = hash2(vec2(id, seed));
+	float tall = mix(0.35, 1.0, r * r) * step(0.12 * hash2(vec2(id, seed + 3.0)), f);
+	// 楼顶上再冒一截：水箱、楼梯间
+	tall += 0.10 * step(0.5, hash2(vec2(id, seed + 5.0))) * step(abs(f - 0.5), 0.16);
+	return vec2(tall, r);
 }
 
 // 横着看到天的哪一段。正前方是 x / -z；转过三十四度以后接着匀匀地往外走，不然侧着拍（过肩镜头）云会拉成一条条竖道
@@ -118,7 +131,25 @@ void sky() {
 				c = mix(c, cc, body);
 			}
 		}
-		if (h < 0.0) c = horizon;
+		// 往下看过了天边：越低越沉，不是一整块平的
+		c = mix(c, mix(horizon, cloud_shadow, 0.45) * 0.72, smoothstep(0.0, -0.9, h + brush * 0.1));
+		if (town > 0.0 && h < 0.8) {
+			for (int k = 0; k < 2; k++) {
+				float n = float(k);
+				float dense = mix(17.0, 11.0, n);
+				vec2 b = block(az * dense + n * 4.3, 21.0 + n * 9.0);
+				float top = b.x * mix(0.105, 0.062, n);
+				float in_b = 1.0 - smoothstep(top - aa * 0.7, top + aa * 0.7, d.y);
+				vec3 wall = mix(horizon, cloud_shadow * 0.62, mix(0.34, 0.62, n)) * mix(1.0, 0.72, night_k);
+				wall = mix(wall, horizon, 0.45 * (1.0 - smoothstep(-0.02, 0.05, d.y)) * (1.0 - n));   // 楼脚下有一层薄雾
+				// 夜里零星几扇窗
+				vec2 w = vec2(fract(az * dense + n * 4.3) * 5.0, d.y * 95.0);
+				vec2 wf = abs(fract(w) - 0.5);
+				float lit = step(0.80, hash2(floor(w) + b.y * 91.0)) * step(wf.x, 0.26) * step(wf.y, 0.28) * step(-0.05, d.y) * step(d.y, top - 0.006);
+				wall = mix(wall, vec3(0.98, 0.78, 0.46), lit * night_k * mix(0.45, 0.75, n) * clamp(0.0016 / aa, 0.0, 1.0));
+				c = mix(c, wall, in_b * town);
+			}
+		}
 		COLOR = c;
 	}
 }

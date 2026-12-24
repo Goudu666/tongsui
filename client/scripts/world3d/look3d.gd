@@ -118,6 +118,7 @@ static func dress(post: ShaderMaterial, minute: float, night: float, wet: float,
 	post.set_shader_parameter("vivid", float(g[8]) * vivid)
 	post.set_shader_parameter("gain", g[9])
 	post.set_shader_parameter("corner_soft", g[10])
+	post.set_shader_parameter("clean", (1.0 - dusk(minute)) * (1.0 - night))   # 傍晚的金、夜里的灯该染就染
 	post.set_shader_parameter("pool", pool_for(minute, night, inside))
 
 

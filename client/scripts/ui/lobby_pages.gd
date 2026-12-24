@@ -36,6 +36,7 @@ const US := [
 	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
 
 
+
 func _init(main: Node) -> void:
 	m = main
 
@@ -185,9 +186,10 @@ func _back(parent: Container, to: Callable, text := "返回") -> void:
 func _show_lobby() -> void:
 	# 连上了：上头「接着过」，下头「新开一条 / 加入 TA 的」
 	var col := _online_page()
-	m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
+	var how: Label = m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
 	_lobby_solo = false
 	_list_slot(col)
+	lobby_list.child_entered_tree.connect(func(_c: Node): how.visible = false, CONNECT_ONE_SHOT)  # 有接着过的：都会玩了，地方让给单子
 	m.net.list_lifelines()
 	# 一行一件事：左头填，右头按
 	var fresh := _row(col)
@@ -204,7 +206,6 @@ func _show_lobby() -> void:
 	_back(tools, m._show_title)
 	_back(tools, show_recovery, "换手机找回")
 	_back(tools, show_server_settings, "服务器设置")
-	m._label(col, "服务器：%s" % ServerConfig.url(), 24, P.INK_SOFT)
 
 
 func show_server_settings() -> void:
@@ -223,7 +224,7 @@ func show_server_settings() -> void:
 	sheet.add_child(panel)
 
 
-## 服务器地址 + 设置入口（大厅和连不上时都显示）
+## 服务器地址 + 设置入口（连不上时才显示：填错了地址从这儿看得出来）
 func _server_row(parent: Container) -> void:
 	m._label(parent, "服务器：%s" % ServerConfig.url(), 28, P.INK_SOFT)
 	m._button(parent, "服务器设置", show_server_settings)
@@ -274,36 +275,53 @@ func on_lifelines(items: Array) -> void:
 		if items.is_empty():
 			return
 	m._gap(lobby_list, 14)
-	m._label(lobby_list, "接着过", 40, P.INK_SOFT)
+	var head := _row(lobby_list)
+	m._label(head, "接着过", 40, P.INK_SOFT)
 	var last: String = m.net.last_lifeline()
 	# 上次玩的放最上面
 	items.sort_custom(func(a, b): return str(a.lifelineId) == last and str(b.lifelineId) != last)
-	for it in items:
-		var role := str(it.role)
-		var nm: Dictionary = it.names if it.names is Dictionary else {}
-		var me := str(nm.get(role, P.ROLE_NAME.get(role, role)))
-		var other_role := "mei" if role == "qing" else "qing"
-		var text := ""
-		if not bool(it.paired):
-			text = "%s · 等 TA 输入配对码 %s" % [me, str(it.code)]
-		else:
-			var where := "投胎中"
-			if str(it.phase) == "life":
-				where = str(it.label)
-			elif str(it.phase) == "ended":
-				where = "一生已经过完"
-			text = "%s & %s · %s%s" % [me, str(nm.get(other_role, "")), m.legacy.life_text(it), where]
-		var id := str(it.lifelineId)
-		# 色块用这条人生线里自己的颜色：一眼看出当时是青还是梅
-		var b: Button = m._button(lobby_list, text, func(): m.net.open_lifeline(id))
-		Kit.tint(b, P.role_color(role))
-		var pic := DayAlbum.latest(id, int(it.get("life", 1)))
-		if pic != null:  # 这条线最近一天的相片，别在右头
-			b.custom_minimum_size.y = 148.0
-			b.text = text.replace("%s · " % nm.get(other_role, ""), "%s\n" % nm.get(other_role, ""))  # 名字一行，过到哪天一行
-			for st in ["normal", "hover", "pressed", "hover_pressed"]:  # 名字长了折行，别钻到相片底下（tint 刚给它单独复制过）
-				b.get_theme_stylebox(st).content_margin_right = _Clip.PIC.x + 70.0
-			b.add_child(_Clip.new(pic))
+	# 还没过完的排前头。只摆最近那一条，多出来的收在标题右头「还有几条」后面：不然底下「新开」「加入」全被顶到屏幕外
+	items = items.filter(func(it): return str(it.phase) != "ended") + items.filter(func(it): return str(it.phase) == "ended")
+	_line_card(lobby_list, items[0])
+	var rest: Array = items.slice(1)
+	if not rest.is_empty():
+		var more := Button.new()
+		more.text = "还有 %d 条" % rest.size()
+		Kit.make_quiet(more)
+		head.add_child(more)
+		more.pressed.connect(func():
+			more.queue_free()
+			for it in rest:
+				_line_card(lobby_list, it))
+
+
+## 「接着过」里的一条
+func _line_card(parent: Container, it: Dictionary) -> void:
+	var role := str(it.role)
+	var nm: Dictionary = it.names if it.names is Dictionary else {}
+	var me := str(nm.get(role, P.ROLE_NAME.get(role, role)))
+	var other_role := "mei" if role == "qing" else "qing"
+	var text := ""
+	if not bool(it.paired):
+		text = "%s · 等 TA 输入配对码 %s" % [me, str(it.code)]
+	else:
+		var where := "投胎中"
+		if str(it.phase) == "life":
+			where = str(it.label)
+		elif str(it.phase) == "ended":
+			where = "一生已经过完"
+		text = "%s & %s · %s%s" % [me, str(nm.get(other_role, "")), m.legacy.life_text(it), where]
+	var id := str(it.lifelineId)
+	# 色块用这条人生线里自己的颜色：一眼看出当时是青还是梅
+	var b: Button = m._button(parent, text, func(): m.net.open_lifeline(id))
+	Kit.tint(b, P.role_color(role))
+	var pic := DayAlbum.latest(id, int(it.get("life", 1)))
+	if pic != null:  # 这条线最近一天的相片，别在右头
+		b.custom_minimum_size.y = 148.0
+		b.text = text.replace("%s · " % nm.get(other_role, ""), "%s\n" % nm.get(other_role, ""))  # 名字一行，过到哪天一行
+		for st in ["normal", "hover", "pressed", "hover_pressed"]:  # 名字长了折行，别钻到相片底下（tint 刚给它单独复制过）
+			b.get_theme_stylebox(st).content_margin_right = _Clip.PIC.x + 70.0
+		b.add_child(_Clip.new(pic))
 
 
 func on_net_created(code: String, lifeline_id: String) -> void:

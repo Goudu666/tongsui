@@ -39,12 +39,16 @@ var night_wall := 0.0          ## 夜里远处那道城墙上的灯亮几成（�
 func hills(id: String) -> void:
 	_land = ShaderMaterial.new()
 	_land.shader = LAND
-	var mi := MeshInstance3D.new()
-	mi.name = "hills"
-	mi.mesh = load("res://art3d/vista/%s.res" % id)
-	mi.material_override = _land
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	var all := Node3D.new()
+	all.name = "hills"
+	add_child(all)
+	var lib: MeshLibrary = load("res://art3d/vista/%s.res" % id)
+	for i in lib.get_item_list():      # 竖着切成几条，镜头外的不画
+		var mi := MeshInstance3D.new()
+		mi.mesh = lib.get_item_mesh(i)
+		mi.material_override = _land
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		all.add_child(mi)
 
 
 ## 云海：y 多高，铺在 x0..x1、z0（近）..z1（远）。cols × rows 格，近处密

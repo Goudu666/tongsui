@@ -15,7 +15,8 @@ extends SceneTree
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
 ## --dir=：人物模型从这个目录读（刚捏好、还没进仓库的）。
-## --as-played：照玩的时候的样子拍。站位落在墙缝上的停到旁边，镜头像站定了一会儿那样推近；不写就是整幅（走着的时候那样）。
+## 镜头有多近：不写是走着的时候那样；--as-played 是站定了一会儿那样（站位落在墙缝上的停到旁边）；--whole 是整幅（刚到一个地方那一眼，12-24 以前走着也这么远）。
+##   一张自己写 "push": 1.5 就定在那么近。
 ## --lod=：减面阈值（像素），和游戏里的比着看。--tex：列出舞台上的贴图各占多少显存。
 ## --perf：每张多量 60 帧，3D 和 2D 各一遍，打 PERF 行（llvmpipe 只看相对值、draw call）。--2d：拍 2D 版对照。
 var out := "/tmp/s3d"
@@ -29,6 +30,7 @@ var film := 0   ## 大于 0：每张录成一段连续帧，一秒这么多格
 var flat := false
 var masks := false  ## 录片子时头一格多存一张 mask.png：两个人原样，其余全是品红，拿来量轮廓分不分得开（tools/shots/edges.py）
 var played := false ## 照玩的时候的样子拍：点到墙缝上的停在旁边，镜头像站定了一会儿那样推近、让开墙缝
+var whole := false  ## 整幅
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var main: Node
@@ -42,6 +44,7 @@ func _initialize() -> void:
 		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
 		elif a == "--hud": hud = true
 		elif a == "--as-played": played = true
+		elif a == "--whole": whole = true
 		elif a.begins_with("--lod="): lod = float(a.trim_prefix("--lod="))
 		elif a == "--perf": perf = true
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
@@ -210,6 +213,8 @@ func _settle(st: Node, secs: float) -> void:
 
 
 func _run() -> void:
+	preload("res://scripts/world3d/director3d.gd").on = false   # 「头一回到」的大全景别盖过来
+	preload("res://scripts/world3d/director3d.gd")._read = true
 	Stage3D.Cine.steady = film == 0   # 录片子的时候才让镜头自己动
 	Stage3D.set_mode("off" if flat else "on", false)  # 出图：软件渲染很慢，别让自动模式退回 2D
 	change_scene_to_file("res://scenes/main.tscn")
@@ -297,9 +302,12 @@ func _run() -> void:
 		if w.stage3d != null:
 			w.stage3d.layer = 100 if clean or bool(s.get("bare", false)) else -1  # 3D 那层提到最上面，盖住 2D 的字
 		w._frame_camera(sc)  # 楼里换了层，镜头当场就位
-		w.push_on = played
-		if played:
-			w.settle_camera()
+		w.settle_camera(played)
+		if whole or s.has("push") or bool(s.get("clean", false)) or bool(s.get("nobody", false)):   # 只要屋子的那些相片，照旧拍整幅
+			w.push_lock = float(s.get("push", 1.0))
+			w._frame_camera(sc)
+			w._push = w.push_lock
+			w._show_push()
 		w.camera.reset_smoothing()
 		# 环境光是定死的影色，不用等天空的辐照度更新；头一张多等几帧，着色器现编
 		await _frames(10 if s == shots[0] else 5)
@@ -325,7 +333,7 @@ func _run() -> void:
 		if "--tex" in OS.get_cmdline_user_args():  # 贴图账：谁最占显存
 			_ledger(w.stage3d)
 		w.stage3d.set_process(true)
-		print("shot ", s.name, " 3d=", w.stage3d.active())
+		print("shot ", s.name, " 3d=", w.stage3d.active(), " 近 %.2f 倍" % w.closeness())
 		if perf:
 			for on in [true, false]:
 				Stage3D.set_mode("on" if on else "off", false)

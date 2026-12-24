@@ -12,6 +12,7 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Hud := preload("res://scripts/ui/hud.gd")
 const Stage := preload("res://scripts/duet/tandem_stage.gd")
 const Near := preload("res://scripts/ui/near.gd")
 
@@ -319,6 +320,16 @@ static func clock_text(sec: int) -> String:
 	return "%d:%02d" % [sec / 60, sec % 60]
 
 
+## 「TA 在海河边等你」那张小签摆多高：顶上那排小签底下（HUD 收着、摊开都跟着走）
+func early_top() -> float:
+	return m.hud.tags_at().y + Hud.TAG_H + 22.0
+
+
+## 那张小签的底边；没摆着是 0。引导的纸条（ui/guide.gd）让到它下面
+func early_end() -> float:
+	return _chip.get_rect().end.y if _chip != null and is_instance_valid(_chip) and _chip.visible else 0.0
+
+
 ## 一个人先到了地方：顶上一张小签。我在等，写「你在海河边等阿宁」；TA 在等，写「阿宁在海河边等你」，头一回再提一句
 func early_text(early: Dictionary) -> String:
 	var who := str(early.get("role", ""))
@@ -339,12 +350,12 @@ func _show_early(early: Variant) -> void:
 		_chip.anchor_left = 0.5
 		_chip.anchor_right = 0.5
 		_chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_chip.offset_top = 214.0
 		m.ui.move_child(_chip, m.hud.get_index() + 1)
 	var who := str(early.get("role", ""))
 	_chip.text = early_text(early)
 	(_chip.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = P.role_color(who)
 	_chip.visible = not m.modal.visible and m.hud.visible
+	_chip.offset_top = early_top()
 	# TA 先到了：提一句，震一下（一回等只提一次）
 	var key := "%s:%s:%d" % [who, str(early.get("at", "")), int(m.life.get("turn", 0))]
 	if who != m.my_role and key != _early_said and int(early.get("sec", 0)) >= 2 and not m.modal.visible:

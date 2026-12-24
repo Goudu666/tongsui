@@ -172,6 +172,7 @@ var fig_dx := 0.0                ## 3D 小人比这个节点落后多少（世�
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
 var label_dy := 0.0              ## 两人挨着各做各的：一个人的那行字抬高一行，不叠在一起
 ## 兼容旧接口：直接设目标 = 走直线过去
+var far_k := 1.0                ## 这一下点得算多远（world_view 点地的时候给镜头近了几倍）：点在画面边上就是催他跑，不管镜头近不近
 var walk_target := Vector2.ZERO:
 	set(v):
 		walk_target = v
@@ -298,7 +299,7 @@ func nudge(step: Vector2) -> void:
 
 ## 起步那一下定挡：这一趟多远。路上改了主意接着算；离得不远又紧跟着点一下，就是催他快点
 func _set_off(to: Vector2) -> void:
-	var gap := position.distance_to(to)
+	var gap := position.distance_to(to) * far_k
 	var far: Array = PACE[stage].far
 	var g := 2 if gap > float(far[1]) else (1 if gap > float(far[0]) else 0)
 	if not _path.is_empty() and gap > 30.0 and signf(to.x - position.x) == signf(_path[_path.size() - 1].x - position.x):
@@ -686,7 +687,8 @@ func _draw_bubbles(cv: CanvasItem, head: float, c: Color) -> void:
 
 
 func _doing_text() -> String:
-	return ("一起" if together else "") + action_label + "中…"
+	var tail := "…" if action_label.contains("，") else "中…"  # 「上学，回来帮家里收摊」这种半句话后头接不了「中」
+	return ("一起" if together else "") + action_label + tail
 
 
 const NAME_FS := 26

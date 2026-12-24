@@ -1205,7 +1205,7 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 		f.duet = want if _duet_t > 0.0 else ""
 		f.duet_t = _duet_t
 		f.tidy = true
-		f.duet_n = _duet_n
+		f.duet_n = 0          # 谁先动手、猜拳谁赢定死：合影时两台机器洗出来才是同一张
 
 
 func _duet_gap(q: Node3D, m: Node3D) -> float:

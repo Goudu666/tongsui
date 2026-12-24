@@ -9,6 +9,7 @@ extends Node
 ##   --seed=<数>          选什么、往哪儿走
 ##   --again              走完以后两个人都点「再来一世」，重新投胎再停
 ##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子（写 @gone 是两个人里走了一个以后）：
+##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、背上有纸）
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
@@ -71,6 +72,9 @@ var _sealed_step := ""
 var _sealed_shot := ""
 var _sealed_at := 0.0
 var _lobby_at := -99.0
+var _talk_at := 0.0
+var _talk_key := ""
+var _alibi_key := ""
 
 
 func _arg(key: String, fallback := "") -> String:
@@ -120,7 +124,7 @@ func _ready() -> void:
 	for f in _arg("faults").split(",", false):
 		var at := f.split("@")
 		var what := at[0].split(":")
-		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1])})
+		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1]), "on": "" if at[1] == "gone" or at[1].is_valid_int() else at[1]})
 	m = Main.instantiate()
 	add_child(m)
 	add_child(Probe.new(m, func(k: String, d: Dictionary):
@@ -206,6 +210,9 @@ func _bare(e: Dictionary) -> Dictionary:
 		out["tandem"] = e.tandem.get("out")
 	if e.get("sealed") is Dictionary:
 		out["sealed"] = e.sealed
+	for key in ["talk", "told", "back", "nick", "nicks"]:
+		if e.has(key):
+			out[key] = e[key]
 	if e.get("duo") is Dictionary:
 		out["duo"] = [e.duo.get("scene"), e.duo.get("out"), e.duo.get("keep")]
 	for key in ["wish", "promise", "habit", "skill", "home"]:
@@ -242,6 +249,8 @@ func _enter_state(s: String) -> void:
 		_spent[_state] = snappedf(float(_spent.get(_state, 0.0)) + dt, 0.01)
 		if dt > 3.0 and _state.begins_with("wait"):
 			_say("waited", {"what": _state, "secs": snappedf(dt, 0.1)})
+		elif dt > 40.0 and not _state in ["free", "playing", "after"] and not _state.begins_with("fault"):
+			_say("slow", {"what": _state, "secs": snappedf(dt, 0.1)})
 	_state = s
 	_state_at = _now()
 
@@ -272,7 +281,9 @@ func _where_am_i(btns: Array) -> String:
 		if m.tandem.is_open():
 			return "tandem"
 		if m.duo.is_open():
-			return "duo"
+			return "duo" if m.duo.stage.both_ready() else "wait_duo"
+		if m.talk.is_open():
+			return _talk_state()
 		if btns.is_empty():
 			return "wait_choice" if m.modal.has_meta("waiting_event") else "wait_modal"
 		return "modal"
@@ -285,6 +296,35 @@ func _where_am_i(btns: Array) -> String:
 		"decided", "full", "busy":
 			return "wait_slot"
 	return "free"
+
+
+## 商量着来：我指了、TA 还没指，就是在等 TA
+func _talk_state() -> String:
+	var st: Dictionary = m.talk.state
+	if m.talk._built == "fist":
+		var f: Variant = st.get("fist")
+		return "wait_fist" if f is Dictionary and str(f.get("phase")) == "hold" and f.get("mine") != null and f.get("held") != true else "talk_fist"
+	if m.talk._built == "half":
+		return "wait_half" if st.get("pick") != null and str(st.pick) != "" else "talk_half"
+	var pt: Dictionary = st.get("point", {}) if st.get("point") is Dictionary else {}
+	return "wait_agree" if pt.get(m.my_role) != null and pt.get(m._other()) == null else "talk_agree"
+
+
+## 眼前正玩着哪一样
+func _with() -> String:
+	if m.talk.is_open():
+		return str(m.talk._built)
+	if m.tells.on:
+		return "tell"
+	if m.duo.is_open():
+		return "alibi" if m.duo.event_id.begins_with("u_alibi") and m.duo.stage.both_ready() else "duo"
+	if m.backs.page != null:
+		return "page"
+	if m.modal.visible and m.modal_body.get_node_or_null("Nicks") != null:
+		return "nick"
+	if m.backs.view.get("on", null) != null:
+		return "back"
+	return ""
 
 
 # ---------------------------------------------------------------- 手 ----
@@ -360,6 +400,8 @@ func _process(delta: float) -> void:
 		_do_prank()
 	if m.duo.is_open() and not _busy_fault:
 		_do_duo()
+	if m.talk.is_open() and not _busy_fault:
+		_do_talk()
 	_tick += delta
 	if _tick < LOOK:
 		return
@@ -536,7 +578,7 @@ func _once(key: String, f: Callable) -> void:
 
 
 func _do_card(btns: Array) -> void:
-	if m.tandem.is_open() or m.duo.is_open():
+	if m.tandem.is_open() or m.duo.is_open() or m.talk.is_open():
 		return
 	var text := _modal_text()
 	if text != _card_sig:
@@ -707,6 +749,9 @@ func _do_duo() -> void:
 	if m.duo.event_id == "u_torch":
 		_do_torch(st)
 		return
+	if m.duo.event_id.begins_with("u_alibi"):
+		_do_alibi(st)
+		return
 	if m.duo.event_id.begins_with("s6_ward"):
 		_do_ward(st)
 		return
@@ -782,6 +827,66 @@ func _do_torch(st) -> void:
 	for i in 12:
 		if _torch_order(i) == want:
 			st._press(st.desk_at(i))
+
+
+## 「串供」：蹲着咳一声、点「走吧」；分开问的时候挑一张，有时候先咳两声；对口供翻自己那张
+func _do_alibi(st) -> void:
+	var key := "%s%d" % [st.phase, st.n]
+	if key != _alibi_key:
+		_alibi_key = key
+		_say("alibi", {"event": m.duo.event_id, "phase": st.phase, "n": st.n})
+		_shot("alibi_" + key)
+		return
+	if st.can_cough() and rng.randf() < 0.25:
+		st._press(st._cough_rect().get_center())
+	elif st.phase == "huddle" and not st.went[st.my_role]:
+		st._press(st._go_rect().get_center())
+	elif st.phase == "ask" and st.mine < 0:
+		st._press(st._slip_rect(rng.randi_range(0, 2)).get_center())
+	elif st.phase == "match" and not st._turned(st.my_role):
+		st._press(st.size / 2.0)
+
+
+## 商量着来、一人半句、猜拳：指一项；说不拢就听 TA 的、猜拳或者改主意；猜拳出手，偶尔慢半拍，看见 TA 慢了喊一声
+func _do_talk() -> void:
+	var ui: RefCounted = m.talk
+	var st: Dictionary = ui.state
+	var f: Dictionary = st.fist if st.get("fist") is Dictionary else {}
+	var key := "%s|%s|%s|%s|%s" % [ui.event_id, ui._built, st.get("point"), f.get("phase"), f.get("round")]
+	if key != _talk_key:
+		_talk_key = key
+		_talk_at = _now() + (0.4 if str(f.get("phase", "")) in ["sly", "show"] else maxf(think, 0.4) * rng.randf_range(0.7, 1.6))
+		_say("talk", {"id": ui.event_id, "kind": ui._built, "point": st.get("point"), "phase": f.get("phase"), "round": f.get("round"), "late": f.get("late")})
+		_shot("talk_" + str(ui._built))
+		return
+	if _now() < _talk_at:
+		return
+	_talk_at = _now() + maxf(1.0, think)
+	var can := _buttons(m.modal_body)
+	if can.is_empty():
+		return
+	if ui._built == "fist":
+		var hands := can.filter(func(b): return b.has_meta("hand"))
+		if hands.is_empty():
+			if rng.randf() < 0.3:
+				_press(can[0], "cry")
+		elif str(f.get("phase", "hold")) == "sly" or f.get("mine") == null or str(f.mine) == "":
+			var sly := can.filter(func(b): return b.name == "Sly")
+			if not sly.is_empty() and not ui._sly and rng.randf() < 0.3:
+				_press(sly[0], "sly")
+			_press(hands[rng.randi() % hands.size()], "fist")
+		return
+	var opts := can.filter(func(b): return b.has_meta("oid"))
+	var rest := can.filter(func(b): return not b.has_meta("oid"))
+	if ui._built == "half":
+		if (st.get("pick") == null or str(st.pick) == "") and not opts.is_empty():
+			_press(opts[rng.randi() % opts.size()], "half")
+		return
+	var pt: Dictionary = st.point if st.get("point") is Dictionary else {}
+	if not rest.is_empty() and rng.randf() < 0.7:
+		_press(rest[rng.randi() % rest.size()], "agree")
+	elif not opts.is_empty() and (pt.get(m.my_role) == null or pt.get(m._other()) != null):
+		_press(opts[rng.randi() % opts.size()], "agree")
 
 
 ## 「后半夜」：按着守着，TA 困了递水、睡着了盖上；睡过去了缓一会儿再按醒
@@ -921,17 +1026,33 @@ func _faults() -> void:
 		return
 	if _has("resume") and not _resumed:
 		_resumed = true  # 接着上回：上回那个进程里出过的岔子不再出一遍
-		faults = faults.filter(func(x): return int(x.turn) > _turn and not (int(x.turn) == GONE and _someone_gone()))
+		faults = faults.filter(func(x): return str(x.on) != "" or int(x.turn) > _turn and not (int(x.turn) == GONE and _someone_gone()))
 		return
-	if int(faults[0].turn) == GONE:
+	var hit := -1
+	var doing := _with()
+	for i in faults.size():
+		if str(faults[i].on) != "" and str(faults[i].on) == doing:
+			hit = i
+			break
+	if hit >= 0:
+		faults.push_front(faults.pop_at(hit))
+	elif str(faults[0].on) != "":
+		var plain := faults.filter(func(x): return str(x.on) == "")
+		if plain.is_empty():
+			return
+		faults.erase(plain[0])
+		faults.push_front(plain[0])
+	if hit >= 0:
+		pass
+	elif int(faults[0].turn) == GONE:
 		if not _someone_gone():
 			return
 	elif _turn < int(faults[0].turn):
 		return
 	var f: Dictionary = faults.pop_front()
 	_busy_fault = true
-	_say("fault", f)
-	_log("出岔子：%s %s" % [f.kind, f.secs])
+	_say("fault", f.merged({"doing": doing}))
+	_log("出岔子：%s %s %s" % [f.kind, f.secs, doing])
 	_enter_state("fault_" + str(f.kind))
 	match str(f.kind):
 		"drop":

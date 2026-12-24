@@ -194,6 +194,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 nakama … --runtime.env TONGSUI_DEBUG=1 --runtime.env TONGSUI_SPEED=8   # 调试快进，不然一辈子要一个多钟头
 bash tools/two_lives.sh --think=0.3 --again                            # 顺着走完，再来一世
 MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_lives.sh   # 断线、切后台、回大厅、放着不动、退出再开
+QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bash tools/two_lives.sh --auto   # 专挑正玩着这一样的时候出岔子
 ```
 
 两个进程在一台机器上，网络和手都是假的：手机真机上的切后台、发热、两只手的反应，它看不出来。

@@ -35,7 +35,8 @@ for (const [k, n] of la) if (lb.get(k) === n) same++; else if (secret(k, ha, hb)
 for (const [k, n] of lb) if (!la.has(k) && !secret(k, hb, ha)) bad.push([faulty[0], `长卷只有梅看到（${n} 回）：${k.slice(0, 240)}`]);
 
 // ---- 快照：同一天早上两边手里的两个人 ----
-const snaps = (rows) => new Map(rows.filter((r) => r.k === "snap").map((r) => [`${r.life}/${r.phase}/${r.tick}`, r]));
+// 房间关过又开的，跳数从头数：连第几天一起对，不然会拿两个房间的头一跳去比
+const snaps = (rows) => new Map(rows.filter((r) => r.k === "snap").map((r) => [`${r.life}/${r.phase}/${r.turn}/${r.tick}`, r]));
 const sa = snaps(a), sb = snaps(b);
 let snapSame = 0;
 for (const [k, r] of sa) {
@@ -47,11 +48,11 @@ for (const [k, r] of sa) {
 }
 
 // ---- WORLD：同一跳 ----
-const worlds = (rows) => new Map(rows.filter((r) => r.k === "w").map((r) => [r.tick, r.h]));
+const worlds = (rows) => new Map(rows.filter((r) => r.k === "w").map((r) => [`${r.turn}/${r.tick}`, r.h]));
 const wa = worlds(a), wb = worlds(b);
 let worldSame = 0, worldDiff = 0;
 for (const [t, h] of wa) if (wb.has(t)) { if (wb.get(t) === h) worldSame++; else worldDiff++; }
-// 房间关过又开的，跳数从头数，同一个数可能不是同一刻：出过岔子的只报数
+// 同一天里关过又开的，同一个跳数还可能不是同一刻：出过岔子的只报数
 if (worldDiff) bad.push([faulty[0] || faulty[1], `WORLD 同一跳对不上：${worldDiff} 回（对得上 ${worldSame} 回）`]);
 
 console.log(`长卷 ${same} 条两边一样${kept ? `，${kept} 条是瞒着对方的` : ""}；快照 ${snapSame} 份一样；WORLD ${worldSame} 回一样`);

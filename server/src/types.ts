@@ -678,6 +678,8 @@ interface WorldState {
     arc?: { [R in Role]?: string };
     /** 头等人家今天给两个人备下的那一件（treat.ts），也是多出来的。可选：没有的、旧存档没有 */
     treat?: string;
+    /** 今天多出来的那一件：一人半句、猜拳定（talk.ts）。可选：没有的、旧存档没有 */
+    side?: string;
   };
   /** 已经触发过的 fate */
   done: string[];

@@ -816,7 +816,7 @@
   where: school
   when: [930, 1140]
   hint: 校门口蹲着个穿工装的。
-  weight: 3
+  weight: 30
   requires: { minAge: 16, flags: [dropout] }
   title: 校门口
   text: 放学铃响了。校门口，一个背着书包，一个穿着沾了油的工装，中间隔着一道铁栅栏门，和一群往外涌的学生。

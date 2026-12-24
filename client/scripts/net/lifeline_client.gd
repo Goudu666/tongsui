@@ -35,6 +35,7 @@ signal photo_film(data: Dictionary)      ## 合影：对门按了快门，底片
 signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
 signal aside_beat(data: Dictionary)  ## 插一手：对方正看着、指了一项、抢了话
+signal talk_state(data: Dictionary)  ## 商量着来：我这一头看得见的那一份（duet/talk_ui.gd）
 signal walk_beat(data: Dictionary)   ## 牵上了、被拉去做什么、松开了（duet/walk_ui.gd）
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
@@ -840,6 +841,11 @@ func aside(body: Dictionary) -> void:
 	_send(Op.ASIDE, body)
 
 
+## 商量着来（duet/talk_ui.gd）：{ready} 我认得 | {point} 指一项 | {give} 听你的 | {fist} 猜拳 | {say} 半句话递过去 | {hold, sly} 出什么 | {cry} 赖皮。WORLD 里有 talk 才发
+func talk(body: Dictionary) -> void:
+	_send(Op.TALK, body)
+
+
 ## 双人戏里手上的一下（duet/duo_ui.gd）。事件里带着 duo 的时候才发
 func duo(body: Dictionary) -> void:
 	_send(Op.DUO, body)
@@ -996,6 +1002,8 @@ func _on_message(op: int, text: String) -> void:
 		duo_beat.emit(data)
 	elif op == Op.ASIDE:
 		aside_beat.emit(data)
+	elif op == Op.TALK:
+		talk_state.emit(data)
 	elif op == Op.WALK:
 		walk_beat.emit(data)
 	elif op == Op.ERROR:

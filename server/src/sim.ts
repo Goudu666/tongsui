@@ -976,14 +976,17 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       }
     }
     if (pe.shadow.indexOf(role) < 0) {
-      natureCount(c, ev, o, me);
-      for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;
+      var own = talkOwn(pe, ev, role, o); // 商量定的，照自己头一回指的那项记（talk.ts）
+      if (own) {
+        natureCount(c, ev, own, me);
+        for (var j = 0; j < own.tags.length; j++) me.tags[own.tags[j]] = (me.tags[own.tags[j]] || 0) + 1;
+      }
     }
   }
   // 默契事件：选得不一样、但一个抛一个接，duet.ts 按「搭上了」结算，就不走下面的共鸣 / 错位了。
   // 关口：两个人都过这一关时，走了同一条路算共鸣，分开走算错位（关口不接「搭上了」和猜 TA）
   // 要两个人同时动手的事（tandem.ts）：齐没齐在那边已经定了，这儿只管记；整件事就是一场双人戏的（duo.ts）也一样
-  if ((pe.kind === "mirror" && !tandemResolve(s, c, pe, ev, entry) && !duoResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
+  if ((pe.kind === "mirror" && !talkResolve(s, c, pe, ev, entry) && !tandemResolve(s, c, pe, ev, entry) && !duoResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
     if (lifeRoad(ev, pe.choices.qing!) === lifeRoad(ev, pe.choices.mei!)) {
       entry.resonance = true;
       if (s.world) s.world.warm = true;
@@ -1185,7 +1188,7 @@ function lifeStats(s: LifeState): { mirrors: number; hits: number; rate: number;
   var mirrors = 0, hits = 0, together = 0;
   for (var i = 0; i < s.log.length; i++) {
     var e = s.log[i];
-    if (e.kind === "mirror") { mirrors++; if (e.resonance) hits++; }
+    if (e.kind === "mirror" && !(e.talk && e.talk.kind !== "half")) { mirrors++; if (e.resonance) hits++; } // 商量出来的、猜拳定的不算默契（talk.ts）
     if (e.kind === "together") together++;
   }
   return { mirrors: mirrors, hits: hits, rate: mirrors > 0 ? Math.round((hits / mirrors) * 100) : 0, together: together };

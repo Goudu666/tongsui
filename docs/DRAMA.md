@@ -103,4 +103,5 @@ node tools/shots/drama_dump.mjs /tmp/drama.json 8   # 再出图，用法在 tool
 - 别的事也能挂重场戏：在 `scenes` 里按事件 id 加一段就行，不用动代码。
 - 两个真人小时候自己写了字的（标记 `p_sl_box`、`p_sl_note`），兜底的信不念，让给他自己写的那一张（`DRAMA_SEALED`）。
 - 演着的时候弹窗算开着（`main.modal.visible`），新来的事、揭晓、小结自己会排在后头。演完发 `drama.ended(事件 id, before / after)`，要接着做动作的从这里接。
+- 一句一个镜头，分镜在 `client/scripts/world3d/cine_plan.gd`（[CINEMA.md](CINEMA.md)）。没写分镜的也会拍，照平常的切法；改了句子，跑一遍 `unit_cine.gd` 看分镜还对不对得上。
 - 话随 `EVENT` 和 `LOG` 的 `drama` 字段发，是可选的：老包不认就直接弹卡。没有抬协议，没有动存档。

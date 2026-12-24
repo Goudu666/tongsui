@@ -163,6 +163,10 @@ var _real := {}
 ## 拍照时摆的姿势（photo_finder.gd 给，空的就是没摆）：duet / emote / loop 三样里挑一样，t 停在第几秒，turn {qing, mei} 各转多少弧度，n 第几回。
 ## 只摆 3D 小人，2D 那边的站位、在做的事都不动，不走服务器
 var pose := {}
+## 剧情镜头（director3d.gd）给两个人派的戏：角色 → {at: 站哪儿（3D，米）, dir: ±1 脸朝哪边, turn: 整个人转多少（弧度）, emote / loop / n: 演什么, gone: 不出场}。
+## 没写的照平时的来。只挪这台机器上的 3D 小人，服务器上的站位、2D 那份都不动
+var cast := {}
+var _was_cast := false
 var hush := false               ## 拍照时请街坊路人让一让：站在人后头、从镜头跟前走过去的都先不画
 
 
@@ -866,6 +870,15 @@ func _apply_lamps() -> void:
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
+## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它
+func usual_eye() -> Dictionary:
+	var center: Vector2 = (world.camera as Camera2D).get_screen_center_position()
+	var at := to3d(center)
+	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
+	return {"at": at, "eye": at + Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back,
+		DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back)}
+
+
 ## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
 func _off_centre(light: Light3D) -> float:
 	return Vector2(light.position.x - cam.position.x, light.position.y - cam.position.y).length()
@@ -887,17 +900,12 @@ func _sync_camera() -> void:
 		return
 	var center: Vector2 = c2.get_screen_center_position()
 	var view: Vector2 = world.get_viewport_rect().size / c2.zoom
-	var h := view.y / 100.0
-	var cx := center.x / 100.0
-	var cy := (ground_y - center.y) / 100.0
-	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back
-	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back
-	var side: float = cine.side + float(own.get("side", 0.0))
-	cam.position = Vector3(cx + side, cy + lift, dist)
+	var from := usual_eye()
+	var off: Vector3 = from.eye - from.at
+	cam.position = from.eye
 	cam.rotation = Vector3.ZERO
-	cam.size = h * NEAR / dist
-	cam.frustum_offset = Vector2(-side, -lift) * NEAR / dist
+	cam.size = view.y / 100.0 * NEAR / off.z
+	cam.frustum_offset = Vector2(-off.x, -off.y) * NEAR / off.z
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
 	var me = world.me() if world.has_method("me") else null
 	var feet_y: float = me.position.y if me != null else ground_y
@@ -960,10 +968,23 @@ func _sync_actors(delta: float) -> void:
 			em_n = -1 - int(pose.get("n", 0))
 			f.face_to = 0
 		f.rotation.y = float((pose.get("turn", {}) as Dictionary).get(r, 0.0)) if posed and not pose.has("duet") and lp == "" else 0.0
+		var part: Dictionary = cast.get(r, {})
+		if not part.is_empty():
+			lp = str(part.get("loop", ""))
+			em = str(part.get("emote", ""))
+			em_n = -100000 - int(part.get("n", 0))
+			f.dir = int(part.get("dir", f.dir))
+			f.face_to = 0
+			f.rotation.y = float(part.get("turn", 0.0))
+			f.visible = not part.get("gone", false)
+			f.calm = part.get("calm", false)
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
 		f.live = str(Figure.Daily.LIVE.get(a.doing, "")) if lp != "" and lp != "pass" else ""
+		if not part.is_empty():
+			f.posed = true
+			f.live = lp if lp in Figure.Daily.ALL else ""
 		if f.emote != em or f.emote_n != em_n:
 			f.emote_t = 0.0
 			f.restage()
@@ -971,11 +992,21 @@ func _sync_actors(delta: float) -> void:
 		f.emote = em
 		if posed and em != "":
 			f.emote_t = minf(f.emote_t, float(pose.get("t", 1.0)))
-		f.asleep = a.asleep
+		f.asleep = a.asleep and part.is_empty()
 		f.air = {"season": season, "weather": weather, "night": night > 0.5, "inside": scene_id in INDOOR_SETS, "energy": a.needs.get("energy", 60.0), "hunger": a.needs.get("hunger", 60.0)}
 		f.mood = a.heart()
 		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
+		if part.has("at"):
+			f.walking = false
+			f.position = part.at
+			f.place = {}
+			var mate: Dictionary = cast.get("mei" if r == "qing" else "qing", {})
+			var two: bool = mate.has("at") and not mate.get("gone", false)
+			var got := Contacts.at(scene_id, lp, f.position.x, float(mate.at.x) if two else INF, str(mate.get("loop", ""))) if lp != "" else {}
+			if not got.is_empty():
+				f.position = got.at
+				f.place = got.place
 		var look_p := 0.0
 		if not f.walking and lp == "" and not a.asleep and a.visible:
 			var other_r := "mei" if r == "qing" else "qing"
@@ -1001,7 +1032,12 @@ func _sync_actors(delta: float) -> void:
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
 		_abreast_now(q, m, near, delta)
-		_faces.tick(delta, q, m, near, _duet_name != "")
+		_faces.tick(delta, q, m, near, _duet_name != "" or not cast.is_empty())   # 演着戏，脸归戏管
+	if _was_cast and cast.is_empty():      # 戏演完了，神气还回去
+		for r: String in figures:
+			figures[r].calm = false
+			figures[r].posed = false
+	_was_cast = not cast.is_empty()
 	_sync_ball()
 	_sync_umbrella(delta)
 
@@ -1038,6 +1074,7 @@ var _duet_n := randi() % 97
 var _duet_last := ""
 var _ask := ""          ## 点了名要演的（拉钩）
 var _ask_left := 0.0
+var duet_hold := INF    ## 演到第几秒停住不往下走：镜头还对着呢，手先别松（director3d.gd）
 
 func ask_duet(name: String, secs := 20.0) -> void:
 	_ask = name
@@ -1057,7 +1094,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not free:
 		_duet_name = ""
 		_duet_wait = maxf(_duet_wait, 3.0) if near else 3.5
-	elif _duet_name == "":
+	elif _duet_name == "" or _ask != "" and _ask_left > 0.0:    # 点了名的不等手上那出演完，当场换
 		_duet_wait -= delta
 		var asked := _ask != "" and _ask_left > 0.0
 		if asked or _duet_wait <= 0.0:
@@ -1071,7 +1108,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 		# 走到位了钟才走
 		var gap: float = absf(q.position.x - m.position.x)
 		if absf(gap - _duet_gap(q, m)) < 0.06:
-			_duet_t += delta
+			_duet_t = minf(_duet_t + delta, maxf(duet_hold, _duet_t))
 		if _duet_t > float(Duo.SHOW[_duet_name].len):
 			_duet_name = ""
 	for f: Node3D in [q, m]:

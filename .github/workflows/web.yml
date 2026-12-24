@@ -42,6 +42,8 @@ jobs:
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates python3-fonttools >/dev/null
           fi
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
       - name: 构建
         run: |
           npm ci

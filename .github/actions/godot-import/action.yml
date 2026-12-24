@@ -1,0 +1,17 @@
+name: Godot 导入好的资源
+description: 把上回导入好的资源取回来，这回只导改过的；这一项跑绿了就留给下回。放在头一次开 Godot 以前。
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: bash tools/ci/import_cache.sh key | tee -a "$GITHUB_OUTPUT"
+    - uses: actions/cache@v5
+      with:
+        path: |
+          client/.godot/imported
+          .import-cache.tsv
+        key: godot-import-1-${{ steps.key.outputs.base }}-${{ steps.key.outputs.all }}
+        restore-keys: godot-import-1-${{ steps.key.outputs.base }}-
+    - shell: bash
+      run: bash tools/ci/import_cache.sh check

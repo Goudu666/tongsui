@@ -100,6 +100,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_eye_at = {}
 	hair = null
 	hem = null
+	bag = null
 	if bool(model.meta.get("human", false)):
 		_assemble_human(model)
 	else:
@@ -108,10 +109,11 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
 		muscles.seen = _seen
+		bag = Carry.of(self)
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
-			muscles.bow = {"childhood": 0.12, "middle": 0.12, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
-			muscles.perk = {"childhood": 0.15, "middle": 0.2, "old": 0.35}.get(stage, 0.0)      # 小孩、中年笑开了眉梢也得抬着，不然远看像在哭
+			muscles.bow = {"childhood": 0.40, "middle": 0.12, "old": 0.05, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
+			muscles.perk = {"childhood": 0.55, "teen": 0.15, "young": 0.15, "middle": 0.42, "old": 0.62}.get(stage, 0.0)      # 小孩、中年笑开了眉梢也得抬着，不然远看像在哭
 			muscles.hoist = 0.7      # 张嘴大笑时嘴角跟着吊起来，不然远看是在哭
 			muscles.brow_top = 1.9
 			muscles.stare = 1.5

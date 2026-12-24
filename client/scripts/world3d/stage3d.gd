@@ -1207,7 +1207,7 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 
 
 func _duet_gap(q: Node3D, m: Node3D) -> float:
-	return float(Duo.SHOW[_duet_name].gap) * (q.height + m.height) * 0.5 * FIG_SCALE
+	return Duo.gap(_duet_name, q.stage) * (q.height + m.height) * 0.5 * FIG_SCALE
 
 
 ## 3D 小人跟着 2D 的位置走（motion3d 的 follow）。落后的那一截告诉 2D，名字牌、气泡跟着人走

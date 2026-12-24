@@ -305,6 +305,10 @@ godot --headless --path client -s ../tools/art/bags.gd                      # �
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/silhouette.gd -- --out=/tmp/sil
 ```
 
+### 手碰手
+
+对手戏里手碰着的地方照对方这一刻的骨头算（`duo3d.gd` 的 `_crook`、`_to_me`），不写死在胯上、胸上：换了身板、换了站姿也搭得准。人瘦就得挨近，`gap` 可以一个岁数一个数。从胸前横着伸手，身子要先侧够（拉钩侧 64 度），不然上臂扎进胸口里，换个角度看像袖子断了。`unit_touch` 量：两根小指头的中节离得多远、她的手离他前臂多远、咬耳朵的指尖在不在眼睛底下、两颗头叠没叠上。
+
 ### 转身
 
 原地转身的次序是头、胸、胯、外侧脚、另一只脚（`PIVOT`）。原来是整个人像唱片一样转过去。
@@ -377,7 +381,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
   "dolly": [[0, 5.0, 512, 1.36], [4.5, 5.4, 512, 1.38], [4.51, 13, 490, 1.62], [13, 13.4, 490, 1.62]]}]
 ```
 
-测试：`unit_moves`（小动作、对手戏、日常一出一出演完：脚不陷不飘、手碰得到、左右镜像；跑步的步频、腾空、脚滑不滑、停下来不倒退；`--say` 打出每一出的数和最坏的那一秒，`--stage=young` 只量一个岁数）、`unit_walk`（三挡、步频步宽摆臂、转身次序、三十种站法、两人不撞动作）、`unit_carry`（随身的东西：什么时候带、搁下、倒手，书包带跟着手，站着不动的时间）、`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
+测试：`unit_moves`（小动作、对手戏、日常一出一出演完：脚不陷不飘、手碰得到、左右镜像；跑步的步频、腾空、脚滑不滑、停下来不倒退；`--say` 打出每一出的数和最坏的那一秒，`--stage=young` 只量一个岁数）、`unit_walk`（三挡、步频步宽摆臂、转身次序、三十种站法、两人不撞动作）、`unit_carry`（随身的东西：什么时候带、搁下、倒手，书包带跟着手，站着不动的时间）、`unit_touch`（拉钩、挽胳膊、咬耳朵的手碰没碰对地方）、`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 

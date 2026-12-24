@@ -18,6 +18,9 @@ const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
 }
+## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换
+const ZONES := {"rink": "neon"}
+const FADE_ZONE := 1.6   ## 走进去那几步，颜色走多久
 
 ## day / dusk / night：[主光, 影, 天顶, 半空, 天边, 云亮, 云影]，后五个可以不写（天照旧）；dusk 不写就用 day 的主光和影
 ## leaf：树叶暗面、亮面；water：水往下看的颜色；vivid：颜色浓淡乘几；ratio：光比乘几；
@@ -87,7 +90,9 @@ const TONES := {
 
 
 ## 这张图、这个年纪，该用哪一套（也是该放哪首歌）
-static func pick(scene_id: String, age: String) -> String:
+static func pick(scene_id: String, age: String, zone := "") -> String:
+	if ZONES.has(zone):
+		return ZONES[zone]
 	return PLACES.get(scene_id, AGES.get(age, "child"))
 
 

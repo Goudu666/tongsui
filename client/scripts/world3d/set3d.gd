@@ -63,12 +63,13 @@ const MATS := {
 	"rubber": [0, "#1f1f22", "#000000", Vector2.ONE, 0.7, 0.0, 0.0, 0.0, 0.0],
 	"trunk": [4, "#4b3c2f", "#2f251c", Vector2(0.05, 1.0), 0.95, 1.4, 0.0, 0.2, 0.0],
 	"props": [0, "#ffffff", "#000000", Vector2.ONE, 0.7, 0.0, 0.0, 0.0, 0.0],
+	"hearth": [0, "#2b3440", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0],  # 远处人家的窗：白天是黑的，天一暗亮成一格黄
 	"lamp": [0, "#fff2cf", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0],
 	"lantern": [0, "#c8302a", "#000000", Vector2.ONE, 0.6, 0.0, 0.0, 0.0, 0.0],
 	"water": [0, "#4a5f63", "#000000", Vector2.ONE, 0.05, 0.0, 0.0, 0.0, 0.3],
 }
 ## 夜里自己发光的几样：[材质名, 强度, 颜色]
-const GLOW := {"lamp": [4.0, "#ffd9a0"], "lantern": [1.6, "#ff6a40"]}
+const GLOW := {"hearth": [4.0, "#ffb95a"], "lamp": [4.0, "#ffd9a0"], "lantern": [1.6, "#ff6a40"]}
 ## 派生的图自己加的材质、发光（格式同 MATS / GLOW），build() 开头填
 var extra_mats: Dictionary = {}
 var extra_glow: Dictionary = {}
@@ -396,6 +397,9 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	for f: AABB in _soles(n, m):
 		var box := xf * f
 		_foot("props", box.position, box.end, true)
+	if n == "far_house":
+		for w: Vector2 in [Vector2(-1.46, 0.42), Vector2(-0.94, 0.42), Vector2(1.65, 0.62)]:
+			Kit.box_into(_tool("hearth"), Vector3(w.y, 0.82, 0.02), xf * Transform3D(Basis(), Vector3(w.x, 1.5, 1.56)))
 	if m.get_surface_count() > 1 and at.z > HULL_BACK:
 		_span_tool(_prop_line, k).append_from(m, 1, xf)
 
@@ -860,6 +864,7 @@ const BEAM := preload("res://shaders/3d/beam.gdshader")
 var _tube_lights: Array = []   ## 霓虹灯管和字
 var neon_lift := 1.0       ## 副歌来了霓虹的晕涨一点（stage3d.swell）
 var _tubes_on := 0.0       ## 霓虹开几成
+var _tube_lamp := 0.0      ## 这会儿灯开了几成：白天霓虹整根不在，不然大太阳底下拱门上一道亮黄
 var _beams: Array = []   ## [材质, 什么时候亮]："day" 白天的窗光 / "dusk" 傍晚的落日 / "lamp" 夜里的灯
 
 func beam(a: Vector3, b: Vector3, w: float, when := "day", k := 1.0, w_end := -1.0) -> void:
@@ -903,6 +908,8 @@ func lamp_share(at: Vector3) -> float:
 
 ## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成
 func set_beams(sun: Color, day: float, dusk: float, lamp: float) -> void:
+	_tube_lamp = lamp
+	_show_tubes()
 	for b: Array in _beams:
 		var k: float = {"day": day, "dusk": dusk, "lamp": lamp, "neon": lamp * _tubes_on * neon_lift}[b[1]]
 		if b[1] != "neon":  # 霓虹自己的颜色，定下来就不变
@@ -937,6 +944,11 @@ func tube_text(text: String, at: Vector3, px: float, col: Color) -> void:
 	l.shaded = false
 	l.visible = false
 	_tube_lights.append(l)
+
+
+func _show_tubes() -> void:
+	for n: Node3D in _tube_lights:
+		n.visible = _tubes_on > 0.5 and _tube_lamp > 0.05
 
 
 func tube_glow(at: Vector3, r: float, col: Color, k := 0.8) -> void:
@@ -1529,8 +1541,7 @@ func _tint_leaves() -> void:
 func set_tone(t: Dictionary) -> void:
 	_tone = t
 	_tubes_on = float(t.neon)
-	for n: Node3D in _tube_lights:
-		n.visible = _tubes_on > 0.5
+	_show_tubes()
 	for l: Array in lamps:
 		if (l[0] as Node).has_meta("neon"):
 			(l[0] as Light3D).light_color = (l[0].get_meta("plain") as Color).lerp(l[0].get_meta("neon"), _tubes_on)

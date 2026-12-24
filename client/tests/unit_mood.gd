@@ -21,7 +21,9 @@ func _initialize() -> void:
 	for id: String in SongBook.list:
 		for scene: String in SongBook.list[id].get("place", {}).get("scenes", []):
 			check(Mood.PLACES.get(scene, "") == id, "%s 放的是《%s》，画面却用「%s」" % [scene, SongBook.list[id].get("name", id), Mood.PLACES.get(scene, "这个年纪的")])
-	for id: String in Mood.PLACES.values() + Mood.AGES.values():
+		for zone: String in SongBook.list[id].get("place", {}).get("zones", []):
+			check(Mood.ZONES.get(zone, "") == id, "%s 放的是《%s》，画面没跟着换" % [zone, SongBook.list[id].get("name", id)])
+	for id: String in Mood.PLACES.values() + Mood.ZONES.values() + Mood.AGES.values():
 		check(Mood.TONES.has(id), id + " 没有配颜色")
 
 	# 同一条河、同一个钟点，五个年纪两两看得出差别；亮度还归钟点管

@@ -170,8 +170,15 @@ const POSE := {
 	"@tiptoe": "wonder", "@circle": "shy", "@pant_up": "relief",
 	"%grief": "cry", "%grief_up": "hold_tears", "%stun": "stun", "%tense": "afraid", "%thanks": "smile_tears",
 }
+## 同一个姿势，两个人的脸不一样：小满乐起来先把眼睛笑弯了，睁大眼乐在他脸上像着急
+const POSE_OWN := {"qing": {"%bright": "laugh"}}
 ## 演到最后停多久再从头来（出片、试看用）
 const REST := 1.2
+
+
+## 这个人摆这个姿势配哪张脸，没说过就是空的（脸照姿势自己写的来）
+static func pose(name: String, role: String) -> String:
+	return POSE_OWN.get(role, {}).get(name, POSE.get(name, ""))
 
 
 static func has(id: String) -> bool:

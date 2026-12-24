@@ -1389,6 +1389,8 @@ func _boulder(at: Vector3, size: Vector3, col: Color, top: Color, foot: Color, s
 			_tri(hull, at + a * fat, at + b * fat, at + c * fat, n, Color.WHITE)
 
 
+## 人前头那一溜矮花池：[左, 右, z, 顶多高]。剧情镜头压低了拍，得从它上头看过去（shots3d.gd）
+var fences: Array = []
 ## 哪张图、哪几处有前景的枝子：露天、边上真有树的地方（米；负的是从右往左探）。隔开放，走几步露一枝
 const BOUGHS := {
 	"street": [4.6, -15.8, 24.2, -35.6], "park": [3.4, -12.6, 21.8, -29.0], "zoo": [5.4, -15.0, 24.0, -34.6],
@@ -1453,6 +1455,8 @@ func _leaf_mesh(st: SurfaceTool, mat: Material, casts: int) -> MeshInstance3D:
 
 
 func _hedge(at: Vector3, w: float, h: float) -> void:
+	if at.z > 0.5:
+		fences.append([at.x - w * 0.5 - 0.3, at.x + w * 0.5 + 0.3, at.z, at.y + h])
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("sway", 0.2)

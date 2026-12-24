@@ -45,6 +45,10 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"mall_wine": [0, "#7a2230", "#000000", Vector2.ONE, 0.6, 0.1, 0.0, 0.0, 0.0],
 		"mall_green": [0, "#2f5a4c", "#000000", Vector2.ONE, 0.6, 0.2, 0.05, 0.0, 0.0],
 		"mall_lamp": [0, "#fff0cf", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
+		"palace": [6, "#f0c878", "#000000", Vector2.ONE, 0.9, 0.5, 0.3, 0.06, 0.0],
+		"palace_trim": [0, "#fff6e2", "#000000", Vector2.ONE, 0.85, 0.15, 0.0, 0.0, 0.0],
+		"aqua_tile": [2, "#9fd6dc", "#d8f0f0", Vector2(0.24, 0.12), 0.5, 0.3, 0.1, 0.02, 0.0],
+		"mural": [0, "#ffffff", "#000000", Vector2.ONE, 0.8, 0.0, 0.0, 0.0, 0.0],
 		"pool": [0, "#6fb3c8", "#000000", Vector2.ONE, 0.1, 0.0, 0.0, 0.0, 0.0],
 	}
 	extra_glow = {"screen": [0.7, "#5f8fd0"], "mall_lamp": [0.8, "#ffd9a0"], "mall_wall": [0.46, "#e08a48"], "mall_in": [0.36, "#c8783c"], "mall_floor": [0.30, "#b86a34"]}
@@ -196,23 +200,20 @@ func _youth_palace(x0: float, x1: float) -> void:
 	var z := FZ - 1.2
 	var pool0 := x1 - 2.4
 	# 主楼：奶黄抹灰，二三层窗
-	upper_floors("plaster_cream", x0, pool0, FLOOR_H, 2, z, z - 10.0, 1.0, 1.55, 0.55, FLOOR_H)
-	# 一层：廊子（前头一排柱子，后墙开门窗）
-	bx("plaster_cream", x0, pool0, 0.0, FLOOR_H, z - 3.0, z - 2.7)
-	bx("plaster_cream", x0, pool0, FLOOR_H - 0.35, FLOOR_H, z - 2.7, z)
+	upper_floors("palace", x0, pool0, FLOOR_H, 2, z, z - 10.0, 1.0, 1.55, 0.55, FLOOR_H)
+	# 一层：廊子。柱子只留四根，后墙露得出来：一头开门，剩下一整面马赛克壁画，这一段就看它
+	bx("palace", x0, pool0, 0.0, FLOOR_H, z - 3.0, z - 2.7)
+	bx("palace", x0, pool0, FLOOR_H - 0.35, FLOOR_H, z - 2.7, z)
 	bx("granite", x0, pool0, -0.02, 0.18, z - 2.7, z + 0.1)
-	var n := 6
+	var n := 3
 	for i in n + 1:
 		var px := x0 + 0.2 + i * (pool0 - x0 - 0.4) / n
-		bx("plaster_cream", px - 0.18, px + 0.18, 0.18, FLOOR_H - 0.35, z - 0.25, z + 0.05)
-		bx("granite", px - 0.24, px + 0.24, 0.18, 0.4, z - 0.3, z + 0.1)
+		bx("palace_trim", px - 0.16, px + 0.16, 0.18, FLOOR_H - 0.35, z - 0.25, z + 0.05)
+		bx("granite", px - 0.22, px + 0.22, 0.18, 0.4, z - 0.3, z + 0.1)
 	_dry(Vector3(x0, -0.05, z - 2.9), Vector3(pool0, FLOOR_H - 0.36, z + 0.1))
-	for i in n:
-		var wx := x0 + 0.55 + i * (pool0 - x0 - 0.4) / n
-		if wx + 1.2 > pool0 - 0.1:
-			continue
-		bx("wood_red", wx, wx + 0.55, 0.18, 2.3, z - 2.72, z - 2.68)
-		window(wx + 0.65, 1.0, 0.55, 1.1, z - 2.7)
+	for wx: float in [x0 + 0.5, x0 + 1.02]:
+		bx("wood_red", wx, wx + 0.49, 0.18, 2.3, z - 2.72, z - 2.66)
+	_mural(x0 + 1.75, pool0 - 0.12, 0.3, FLOOR_H - 0.42, z - 2.69)
 	# 长椅（等孩子下课的大人坐的）
 	for bxp in [x0 + 1.2, x0 + 3.6]:
 		bx("wood", bxp, bxp + 1.3, 0.62, 0.66, z - 2.55, z - 2.25)
@@ -220,17 +221,17 @@ func _youth_palace(x0: float, x1: float) -> void:
 			bx("metal", lx - 0.02, lx + 0.02, 0.18, 0.62, z - 2.5, z - 2.3)
 	# 楼顶正中一块山花、红五星
 	var mid := (x0 + pool0) / 2.0
-	bx("plaster_cream", mid - 1.6, mid + 1.6, FLOOR_H * 3.0 + 0.55, FLOOR_H * 3.0 + 1.5, z - 0.3, z + 0.02)
+	bx("palace", mid - 1.6, mid + 1.6, FLOOR_H * 3.0 + 0.55, FLOOR_H * 3.0 + 1.5, z - 0.3, z + 0.02)
 	bx("sign_red", mid - 0.25, mid + 0.25, FLOOR_H * 3.0 + 0.8, FLOOR_H * 3.0 + 1.3, z + 0.02, z + 0.06)
 	bx("sign_red", mid - 2.2, mid + 2.2, FLOOR_H - 0.3, FLOOR_H + 0.12, z + 0.06, z + 0.12)
 	_label("少 年 宫", Vector3(mid, FLOOR_H - 0.09, z + 0.125), 0.0085, Color("#f3d98a"))
 	# 游泳馆：矮一点，整面大玻璃，里头一池水
-	bx("plaster_grey", pool0, x1, 0.0, 0.5, z, z + 0.05)
-	wall("plaster_grey", pool0, x1, 0.0, 4.6, z, 0.3, [Rect2(pool0 + 0.25, 0.5, x1 - pool0 - 0.5, 3.4)])
+	bx("palace_trim", pool0, x1, 0.0, 0.5, z, z + 0.05)
+	wall("palace_trim", pool0, x1, 0.0, 4.6, z, 0.3, [Rect2(pool0 + 0.25, 0.5, x1 - pool0 - 0.5, 3.4)])
 	bx("vitrine", pool0 + 0.25, x1 - 0.25, 0.5, 3.9, z - 0.2, z - 0.19)
-	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "tile_white", "tile_white")
+	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "aqua_tile", "aqua_tile")
 	bx("pool", pool0 + 0.4, x1 - 0.4, 0.0, 0.03, z - 5.6, z - 1.0)
-	bx("plaster_grey", pool0, x1, 4.6, 5.0, z - 6.2, z + 0.05)
+	bx("palace_trim", pool0, x1, 4.6, 5.0, z - 6.2, z + 0.05)
 	# 玻璃分格；池子里两道浮标、墙上一条蓝腰线、救生圈、扶梯
 	bx("metal_white", (pool0 + x1) / 2.0 - 0.025, (pool0 + x1) / 2.0 + 0.025, 0.5, 3.9, z - 0.22, z - 0.16)
 	bx("metal_white", pool0 + 0.25, x1 - 0.25, 2.55, 2.6, z - 0.22, z - 0.16)
@@ -247,6 +248,44 @@ func _youth_palace(x0: float, x1: float) -> void:
 	_add_lamp(Vector3((pool0 + x1) / 2.0, 3.0, z - 2.6), Color(0.86, 0.95, 1.0), 7.0, 2.2, 0.35)
 	_lamp_wall(Vector3(mid, FLOOR_H - 0.45, z - 1.4))
 	_tree(Vector3(x0 + 0.4, 0, -0.9), 1.05, "huai")
+
+
+## 少年宫廊子里的壁画：天上一轮大太阳、一枚火箭、两只鸽子，底下几道山和河
+func _mural(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
+	var w := x1 - x0
+	var h := y1 - y0
+	bx("palace_trim", x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, z, z + 0.03)
+	bx("mural", x0, x1, y0, y1, z + 0.03, z + 0.05, Color("#58b4d8"))
+	bx("mural", x0, x1, y0, y0 + h * 0.62, z + 0.05, z + 0.055, Color("#8fd0e2"))
+	var st := _tool("mural")
+	var disc := func(cx: float, cy: float, rx: float, ry: float, dz: float, col: Color, a0 := 0.0, a1 := TAU) -> void:
+		var c := Vector3(x0 + w * cx, y0 + h * cy, z + dz)
+		for i in 28:
+			var p := lerpf(a0, a1, i / 28.0)
+			var q := lerpf(a0, a1, (i + 1) / 28.0)
+			_tri(st, c, c + Vector3(cos(q) * rx, sin(q) * ry, 0), c + Vector3(cos(p) * rx, sin(p) * ry, 0), Vector3.BACK, col)
+	disc.call(0.40, 0.60, h * 0.36, h * 0.36, 0.060, Color("#ffd878"))
+	disc.call(0.40, 0.60, h * 0.27, h * 0.27, 0.064, Color("#f58a3c"))
+	disc.call(0.16, 0.0, w * 0.30, h * 0.40, 0.068, Color("#4f9e6a"), 0.0, PI)
+	disc.call(0.78, 0.0, w * 0.22, h * 0.34, 0.070, Color("#2f7f6c"), 0.0, PI)
+	disc.call(0.48, 0.0, w * 0.26, h * 0.20, 0.074, Color("#f2c14e"), 0.0, PI)
+	# 火箭：红头、白身，斜着往上去
+	var r := func(pts: Array, col: Color) -> void:
+		for i in range(1, pts.size() - 1):
+			_tri(st, pts[0], pts[i + 1], pts[i], Vector3.BACK, col)
+	var at := func(u: float, v: float) -> Vector3:
+		var q := Vector2(u, v).rotated(-0.42) * h
+		return Vector3(x0 + w * 0.80 + q.x, y0 + h * 0.66 + q.y, z + 0.078)
+	r.call([at.call(-0.07, -0.20), at.call(0.07, -0.20), at.call(0.07, 0.12), at.call(-0.07, 0.12)], Color("#fff8ea"))
+	r.call([at.call(-0.07, 0.12), at.call(0.07, 0.12), at.call(0.0, 0.29)], Color("#d9483f"))
+	r.call([at.call(-0.07, -0.20), at.call(-0.07, -0.04), at.call(-0.15, -0.24)], Color("#d9483f"))
+	r.call([at.call(0.07, -0.20), at.call(0.15, -0.24), at.call(0.07, -0.04)], Color("#d9483f"))
+	r.call([at.call(-0.05, -0.21), at.call(0.0, -0.38), at.call(0.05, -0.21)], Color("#ffb03c"))
+	for d: Array in [[0.12, 0.80, 1.0], [0.24, 0.90, 0.7]]:   # 鸽子
+		var c := Vector3(x0 + w * d[0], y0 + h * d[1], z + 0.078)
+		var k: float = d[2] * h * 0.10
+		r.call([c + Vector3(-1.2, 0.0, 0) * k, c + Vector3(-0.1, -0.35, 0) * k, c + Vector3(1.1, 0.1, 0) * k], Color("#ffffff"))
+		r.call([c + Vector3(-0.3, -0.1, 0) * k, c + Vector3(0.4, -0.1, 0) * k, c + Vector3(-0.2, 1.1, 0) * k], Color("#ffffff"))
 
 
 ## 市重点：大门（两根方柱、伸缩门、门卫室），往后是教学楼（白瓷砖、一排排窗），门柱上竖的校名牌

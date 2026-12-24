@@ -24,7 +24,7 @@ const FADE_ZONE := 1.6   ## 走进去那几步，颜色走多久
 
 ## day / dusk / night：[主光, 影, 天顶, 半空, 天边, 云亮, 云影]，后五个可以不写（天照旧）；dusk 不写就用 day 的主光和影
 ## leaf：树叶暗面、亮面；water：水往下看的颜色；vivid：颜色浓淡乘几；ratio：光比乘几；
-## lone：夜里离人远的灯剩几成（stage3d._apply_lamps，越小越像只点着一盏）；pool：夜里屋里的灯照得到的那一圈缩到几成；neon：街上的霓虹亮不亮
+## lone：夜里离人远的灯剩几成（stage3d._apply_lamps，越小越像只点着一盏）；pool：夜里屋里的灯照得到的那一圈缩到几成；neon：街上的霓虹亮不亮；duo：人身上勾边的光是不是一粉一青
 const TONES := {
 	# 《小皮球》：蜜糖黄配藕荷，记忆里的颜色
 	"child": {
@@ -70,7 +70,7 @@ const TONES := {
 	# 《灯管》：品红和青对着打，中间黑
 	"neon": {
 		"day": ["#5a4a94", "#241a4c"], "night": ["#4a3c84", "#1f1546"],
-		"vivid": 1.12, "ratio": 1.0},
+		"vivid": 1.12, "ratio": 1.0, "duo": 1.0},
 	# 《旋转门》：吊灯的金、地毯的棕红
 	"lobby": {
 		"day": ["#ffe0ac", "#6a4444"], "dusk": ["#ffcc88", "#5c3a3a"], "night": ["#7c5c68", "#3a2234"],
@@ -99,7 +99,7 @@ static func pick(scene_id: String, age: String, zone := "") -> String:
 ## 变成好混的样子：[day, dusk, night 七个颜色（没写的是 null）, leaf, water, vivid, ratio]
 static func tone(id: String) -> Dictionary:
 	var t: Dictionary = TONES.get(id, TONES.child)
-	var out := {"vivid": float(t.vivid), "ratio": float(t.ratio), "neon": float(t.get("neon", 0.0)), "lone": float(t.get("lone", 0.45)), "pool": float(t.get("pool", 1.0))}
+	var out := {"vivid": float(t.vivid), "ratio": float(t.ratio), "neon": float(t.get("neon", 0.0)), "lone": float(t.get("lone", 0.45)), "pool": float(t.get("pool", 1.0)), "duo": float(t.get("duo", 0.0))}
 	var day: Array = t.day
 	for part: String in ["day", "dusk", "night"]:
 		var from: Array = t.get(part, day)
@@ -116,7 +116,7 @@ static func tone(id: String) -> Dictionary:
 static func mix(a: Dictionary, b: Dictionary, u: float) -> Dictionary:
 	if a.is_empty() or u >= 1.0:
 		return b
-	var out := {"vivid": lerpf(a.vivid, b.vivid, u), "ratio": lerpf(a.ratio, b.ratio, u), "neon": lerpf(a.neon, b.neon, u), "lone": lerpf(a.lone, b.lone, u), "pool": lerpf(a.pool, b.pool, u)}
+	var out := {"vivid": lerpf(a.vivid, b.vivid, u), "ratio": lerpf(a.ratio, b.ratio, u), "neon": lerpf(a.neon, b.neon, u), "lone": lerpf(a.lone, b.lone, u), "pool": lerpf(a.pool, b.pool, u), "duo": lerpf(a.duo, b.duo, u)}
 	for part: String in ["day", "dusk", "night"]:
 		var row: Array = []
 		for k in 7:

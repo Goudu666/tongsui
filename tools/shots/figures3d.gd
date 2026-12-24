@@ -8,6 +8,7 @@ extends SceneTree
 ## --season=summer：穿哪个季节的衣服，没有那一身的还穿平常的。
 ## --plain：纯绿底、没有地，拿来抠剪影。
 ## --folk：街坊（who 写模型名，folk_xxx）。
+## --lod=6：省面放宽到几个像素，手机档是 6（配 --size=1536x864 就是手机上看到的）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
 
@@ -27,6 +28,7 @@ func _run() -> void:
 	var sz := str(opt.size).split("x")
 	vp.size = Vector2i(int(sz[0]), int(sz[1]))
 	vp.msaa_3d = Viewport.MSAA_4X
+	vp.mesh_lod_threshold = float(opt.get("lod", 1.0))
 	vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(vp)

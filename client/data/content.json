@@ -1,5 +1,5 @@
 {
- "version": "34cea7beed0a",
+ "version": "4a34a92141ab",
  "drama": {
   "recall": {
    "letter": {
@@ -112793,8 +112793,8 @@
    ],
    "hint": null,
    "requires": {
-    "minAge": 30,
-    "maxAge": 38,
+    "minAge": 36,
+    "maxAge": 47,
     "notFlags": [
      "p_estranged"
     ]

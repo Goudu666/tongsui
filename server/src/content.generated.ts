@@ -111309,8 +111309,8 @@ var CONTENT_EVENTS_5: Content["events"] = [
   ],
   "hint": null,
   "requires": {
-   "minAge": 30,
-   "maxAge": 38,
+   "minAge": 36,
+   "maxAge": 47,
    "notFlags": [
     "p_estranged"
    ]
@@ -111356,7 +111356,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "34cea7beed0a",
+ "version": "4a34a92141ab",
  "drama": {
   "recall": {
    "letter": {

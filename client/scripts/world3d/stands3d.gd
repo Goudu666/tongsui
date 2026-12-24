@@ -9,8 +9,11 @@ const OF := {
 	"qing_teen": ["arms", "ease", "tuck"], "mei_teen": ["clasp", "elbow", "ease"],
 	"qing_young": ["arms", "tuck", "wide"], "mei_young": ["arms", "clasp", "elbow"],
 	"qing_middle": ["akimbo", "wide", "arms"], "mei_middle": ["clasp", "arms", "hip"],
-	"qing_old": ["waist", "akimbo", "wide"], "mei_old": ["back", "waist"],
+	"qing_old": ["waist", "akimbo", "wide", "back"], "mei_old": ["back", "waist"],
 }
+
+## 同岁的两个人并排，涂黑了分不清的几对：[小满的站法, 阿蘅的站法]。两张剪影重叠六成半以上算分不清（tools/shots/silhouette.gd 的线）
+const ALIKE := {"childhood": [["line", "clasp"]], "young": [["", "clasp"]], "middle": [["ease_l", "prop"]], "old": [["waist", "ease"]]}
 
 var a: RefCounted   ## 演员（acting3d.gd 或它的子类）
 var f: Node3D
@@ -31,13 +34,31 @@ func next(was: String, rng: RandomNumberGenerator) -> String:
 	var list: Array = (f.bag.stands() if held else OF.get(f.role + "_" + f.stage, [])).duplicate()
 	list.append("")
 	list.erase(was)
+	var other: Variant = _other()
+	if other != null:
+		list = list.filter(func(n: String) -> bool: return not alike(n, other))
 	if list.is_empty():
 		return ""
 	if "arms" in list and str(f.air.get("season", "")) == "winter" and not bool(f.air.get("inside", false)) and rng.randf() < 0.5:
 		return "arms"
-	if was != "" and rng.randf() < 0.30:
+	if was != "" and "" in list and rng.randf() < 0.30:
 		return ""        # 平常那一种还是最常见
 	return list[rng.randi() % list.size()]
+
+
+## 旁边那位这会儿怎么站着；没人在旁边是 null
+func _other() -> Variant:
+	var o: Node3D = f.partner if is_instance_valid(f.partner) else null
+	if o == null or o.muscles == null or not f.mate.is_finite() or o._actor() == null:
+		return null
+	return o._actor().deck.stand
+
+
+## 自己换成 mine，和旁边那位的 theirs 像不像一个人照镜子
+func alike(mine: String, theirs: String) -> bool:
+	if mine == theirs:
+		return mine != ""        # 平常那一种是各人自己的，本来就不一样
+	return ([mine, theirs] if f.role == "qing" else [theirs, mine]) in ALIKE.get(f.stage, [])
 
 
 func _girl() -> bool:
@@ -112,6 +133,22 @@ func _akimbo() -> Dictionary:
 ## 一只手叉腰，重心在远处那条腿，近处的手垂着
 func _hip() -> Dictionary:
 	return _with(_far_leg(), {"cl_l": Vector3(0, 0.02, 0.10), "arm_l": _on_hip(), "arm_r": _loose(), "look": Vector2(0.10, 0.04)})
+
+
+## 一只手拎着包，空着的那只叉腰。腿还是平常那样站：两脚一收拢，涂黑了就是一根柱子
+func _prop() -> Dictionary:
+	var n := _spare()
+	return _of({"cl_" + n: Vector3(0, 0.02, 0.12), "arm_" + n: _on_hip(), "chest": Vector3(-0.02, -0.10, -0.06), "head": Vector3(0.0, -0.14, 0.07), "look": Vector2(0.10, 0.04)})
+
+
+## 一只手拎着包，空着的那只搭在身前
+func _rest() -> Dictionary:
+	var n := _spare()
+	return _of({"cl_" + n: Vector3(0, -0.06, 0.03), "arm_" + n: _fold(0.050, -0.006), "head": Vector3(0.05, -0.08, 0.04), "look": Vector2(0.10, 0.02)})
+
+
+func _spare() -> String:
+	return "l" if f.bag != null and f.bag.arm() == "r" else "r"
 
 
 ## 立正：两脚并着，手贴着裤缝。绷不了多久，过一会儿肩膀就塌下来（_do_line）

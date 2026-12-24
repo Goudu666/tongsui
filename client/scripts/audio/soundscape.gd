@@ -277,9 +277,18 @@ func _weight(cfg: Dictionary, pos: Vector2, minute: float, stage_i: int, season:
 	return f * best
 
 
+const EVERY := 0.06     ## 隔这么久才算一回（秒）：几十条声音各该多响，每帧重算听不出差别，手机上白白费电
+var _owed := EVERY
+
+
 ## 每帧调用。pos：听的人在哪儿；minute：游戏时间；stage：人生阶段；season：spring/summer/autumn/winter；
 ## weather：rain / snow / catkin / leaf / ""（屋里的图没有天气）
 func update(delta: float, pos: Vector2, minute: float, stage: String, season: String, school_day: bool, weather := "") -> void:
+	_owed += delta
+	if _owed < EVERY:
+		return
+	delta = _owed
+	_owed = 0.0
 	var stage_i := maxi(0, STAGES.find(stage))
 	_weather = weather
 	var prev := _minute

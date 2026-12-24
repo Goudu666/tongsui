@@ -5,15 +5,15 @@ extends RefCounted
 
 ## 谁会哪几种（平常那一种不列，永远在里头）
 const OF := {
-	"qing_childhood": ["akimbo", "line", "wide"], "mei_childhood": ["clasp", "toes", "line"],
-	"qing_teen": ["arms", "ease", "tuck"], "mei_teen": ["clasp", "elbow", "ease"],
-	"qing_young": ["arms", "tuck", "wide"], "mei_young": ["arms", "clasp", "elbow"],
+	"qing_childhood": ["akimbo", "nape", "wide"], "mei_childhood": ["clasp", "toes", "hem"],
+	"qing_teen": ["nape", "straps", "tuck"], "mei_teen": ["bow", "elbow", "band"],
+	"qing_young": ["arms", "neck", "sling"], "mei_young": ["arms", "clasp", "shoulder"],
 	"qing_middle": ["akimbo", "wide", "arms"], "mei_middle": ["clasp", "arms", "hip"],
-	"qing_old": ["waist", "akimbo", "wide", "back"], "mei_old": ["back", "waist"],
+	"qing_old": ["akimbo", "chin", "back"], "mei_old": ["back", "waist"],
 }
 
 ## 同岁的两个人并排，涂黑了分不清的几对：[小满的站法, 阿蘅的站法]。两张剪影重叠六成半以上算分不清（tools/shots/silhouette.gd 的线）
-const ALIKE := {"childhood": [["line", "clasp"]], "young": [["", "clasp"]], "middle": [["ease_l", "prop"]], "old": [["waist", "ease"]]}
+const ALIKE := {"young": [["", "clasp"]]}
 
 var a: RefCounted   ## 演员（acting3d.gd 或它的子类）
 var f: Node3D
@@ -138,7 +138,7 @@ func _hip() -> Dictionary:
 ## 一只手拎着包，空着的那只叉腰。腿还是平常那样站：两脚一收拢，涂黑了就是一根柱子
 func _prop() -> Dictionary:
 	var n := _spare()
-	return _of({"cl_" + n: Vector3(0, 0.02, 0.12), "arm_" + n: _on_hip(), "chest": Vector3(-0.02, -0.10, -0.06), "head": Vector3(0.0, -0.14, 0.07), "look": Vector2(0.10, 0.04)})
+	return _of({"hips": Vector3(-0.05, -0.10, 0.15), "spine": Vector3(-0.06, 0.02, -0.11), "chest": Vector3(-0.02, 0.10, -0.10), "head": Vector3(0.0, -0.20, 0.07), "x": 0.030, "cl_" + n: Vector3(0, 0.02, 0.14), "arm_" + n: _on_hip(), "look": Vector2(0.10, 0.04)})
 
 
 ## 一只手拎着包，空着的那只搭在身前
@@ -151,10 +151,80 @@ func _spare() -> String:
 	return "l" if f.bag != null and f.bag.arm() == "r" else "r"
 
 
-## 立正：两脚并着，手贴着裤缝。绷不了多久，过一会儿肩膀就塌下来（_do_line）
-func _line() -> Dictionary:
-	return _of({"hips": Vector3(-0.02, 0.0, 0.0), "spine": Vector3(-0.08, 0.0, 0.0), "chest": Vector3(-0.08, -0.03, 0.0), "neck": Vector3(0.02, -0.05, 0.0), "head": Vector3(-0.02, -0.06, 0.0), "x": 0.0, "z": 0.028, "ft_l": [0.42, 0.0, 0.0, 0.0, 0.24], "ft_r": [0.42, 0.0, 0.0, 0.0, 0.24],
-		"cl_l": Vector3(0, 0.05, -0.02), "cl_r": Vector3(0, 0.05, -0.02), "arm_l": _loose(0.09), "arm_r": _loose(0.09), "look": Vector2(-0.05, 0.08)})
+## 两只手抱着后脑勺，胳膊肘张开
+func _nape() -> Dictionary:
+	return a.deck._nape()
+
+
+## 两只手拎着裙边往外扯，低头看脚尖
+func _hem() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	var h := {"on": "hips", "at": Vector3(hip * 2.05, -0.070 * f.height, hip * 0.35), "fd": Vector3(0.55, -0.82, 0.10), "pn": Vector3(-0.75, -0.45, -0.3), "pl": Vector3(0.9, 0.1, -0.7), "point": "palm", "grip": "pinch"}
+	return _of({"hips": Vector3(0.0, 0.10, 0.06), "spine": Vector3(-0.03, -0.04, -0.05), "head": Vector3(0.10, -0.10, 0.09), "x": 0.010, "arm_l": h, "arm_r": h.duplicate(), "ft_r": [0.55, 0.0, 0.050, 0.20, 0.20], "ft_l": [0.35, 0.0, 0.0, 0.0, 0.14], "look": Vector2(0.05, -0.25)})
+
+
+## 两只手一边一根攥着书包带，胳膊肘往外支着。书包没在身上就是稍息
+func _straps() -> Dictionary:
+	if f.bag == null or not f.bag.out():
+		return _ease()
+	var hip: float = f._spec.hip_half
+	var h := {"on": "chest", "at": Vector3(hip * 0.84, float(f._spec.torso) * 0.05, hip * 1.00), "fd": Vector3(-0.80, 0.58, 0.15), "pn": Vector3(-0.45, 0.0, -0.90), "pl": Vector3(1.0, -0.45, -0.25), "point": "grip", "grip": "fist"}
+	return _with(_far_leg(0.7), {"spine": Vector3(-0.10, -0.02, -0.06), "cl_l": Vector3(0, 0.02, 0.16), "cl_r": Vector3(0, 0.02, 0.16), "arm_l": h, "arm_r": h.duplicate(), "ft_r": [1.05, 0.0, 0.080, 0.0, 0.42], "look": Vector2(0.12, 0.08)})
+
+
+## 一只手攥着胸前的琴包带子，胳膊肘支出去，胯往另一边送
+func _sling() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return _of({"hips": Vector3(-0.08, -0.06, 0.13), "spine": Vector3(-0.08, 0.02, -0.10), "chest": Vector3(0.0, -0.02, -0.09), "head": Vector3(0.0, -0.16, 0.10), "x": 0.030, "ft_l": [0.35, 0.0, -0.010, 0.0, 0.20], "ft_r": [1.45, 0.0, 0.050, 0.0, 0.50], "cl_r": Vector3(0, 0.0, 0.14),
+		"arm_r": {"on": "chest", "at": Vector3(hip * 0.30, float(f._spec.torso) * 0.10, hip * 1.02), "fd": Vector3(-0.60, 0.78, 0.05), "pn": Vector3(-0.35, -0.1, -0.92), "pl": Vector3(1.0, -0.30, -0.25), "point": "grip", "grip": "fist"}, "look": Vector2(0.14, 0.08)})
+
+
+## 一只手勾着后脖颈，另一只还插在兜里
+func _neck() -> Dictionary:
+	return _of({"hips": Vector3(-0.08, 0.04, 0.10), "spine": Vector3(-0.07, 0.0, -0.08), "chest": Vector3(0.02, -0.06, -0.08), "neck": Vector3(0.10, -0.06, -0.04), "head": Vector3(0.06, -0.10, -0.08), "x": 0.022, "ft_l": [0.40, 0.0, 0.0, 0.0, 0.22], "ft_r": [1.30, 0.0, 0.040, 0.0, 0.48],
+		"cl_r": Vector3(0, 0.10, 0.22), "arm_r": a.deck._nape_arm(0.0), "look": Vector2(0.12, -0.10)})
+
+
+## 背着手，上身往前探着瞧人，头歪着
+func _bow() -> Dictionary:
+	return _of({"hips": Vector3(0.16, 0.10, -0.10), "spine": Vector3(0.12, -0.02, 0.08), "chest": Vector3(0.08, -0.10, 0.07), "neck": Vector3(-0.16, -0.08, -0.04), "head": Vector3(-0.14, -0.12, -0.14), "x": -0.016, "z": -0.040, "ft_l": [0.55, 0.0, 0.085, 0.0, 0.10], "ft_r": [0.40, 0.0, -0.010, 0.0, 0.10],
+		"cl_l": Vector3(0, 0.12, 0.04), "cl_r": Vector3(0, 0.12, 0.04), "arm_l": _held(), "arm_r": _held(), "look": Vector2(-0.10, 0.12)})
+
+
+## 一只手背在身后，另一只捋着下巴，两脚叉开往后仰着打量
+func _chin() -> Dictionary:
+	return _of({"hips": Vector3(-0.10, 0.06, 0.07), "spine": Vector3(-0.09, -0.02, -0.05), "chest": Vector3(-0.04, -0.08, -0.04), "head": Vector3(0.02, -0.14, 0.08), "x": 0.014, "z": 0.046, "ft_l": [0.80, 0.0, 0.0, 0.0, 0.34], "ft_r": [1.45, 0.0, 0.040, 0.0, 0.50],
+		"cl_r": Vector3(0, -0.02, 0.10), "arm_l": _held(), "arm_r": {"on": "head", "at": Vector3(0.10, -1.36, 1.06), "fd": Vector3(-0.45, 0.88, 0.05), "pn": Vector3(-0.35, 0.1, -0.95), "pl": Vector3(1.0, -0.55, 0.1), "point": "tips", "grip": "cup"}, "look": Vector2(0.14, 0.06)})
+
+
+## 一只手叉腰，另一只攥着胸前斜挎的带子
+func _band() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return _of({"hips": Vector3(-0.03, 0.08, -0.10), "spine": Vector3(-0.05, -0.02, 0.08), "chest": Vector3(-0.02, -0.10, 0.07), "head": Vector3(0.0, -0.12, -0.08), "x": -0.018, "cl_l": Vector3(0, 0.0, 0.10), "arm_r": _on_hip(),
+		"arm_l": {"on": "chest", "at": Vector3(hip * 0.10, float(f._spec.torso) * 0.02, hip * 1.02), "fd": Vector3(-0.60, 0.76, 0.05), "pn": Vector3(-0.35, -0.1, -0.92), "pl": Vector3(1.0, -0.35, -0.15), "point": "grip", "grip": "fist"}, "look": Vector2(0.10, 0.06)})
+
+
+## 一只手拎着包，另一只攥着敞开的前襟
+func _lapel() -> Dictionary:
+	var n := _spare()
+	var hip: float = f._spec.hip_half
+	return _of({"hips": Vector3(-0.09, 0.02, 0.06), "spine": Vector3(-0.09, 0.0, -0.06), "head": Vector3(-0.03, -0.16, 0.04), "cl_" + n: Vector3(0, 0.0, 0.14),
+		"arm_" + n: {"on": "chest", "at": Vector3(hip * -0.05, float(f._spec.torso) * 0.02, hip * 0.98), "fd": Vector3(-0.70, 0.66, 0.10), "pn": Vector3(-0.35, -0.1, -0.92), "pl": Vector3(1.0, -0.40, -0.25), "point": "grip", "grip": "fist"}, "look": Vector2(0.10, 0.10)})
+
+
+## 欠着身子，一只手撑着大腿，抬头瞧着前头
+func _stoop() -> Dictionary:
+	var n := _spare()
+	var hip: float = f._spec.hip_half
+	return _of({"hips": Vector3(0.20, 0.04, 0.03), "spine": Vector3(0.14, -0.02, -0.03), "chest": Vector3(0.08, -0.06, -0.02), "neck": Vector3(-0.20, -0.06, 0.0), "head": Vector3(-0.16, -0.12, 0.04), "z": -0.045, "drop": 0.022,
+		"arm_" + n: {"on": "hips", "at": Vector3(hip * 0.95, -0.125 * f.height, hip * 1.05), "fd": Vector3(-0.35, -0.75, 0.50), "pn": Vector3(-0.10, -0.50, -0.85), "pl": Vector3(1.0, 0.15, -0.35), "point": "palm", "grip": "drape"}, "look": Vector2(0.10, 0.10)})
+
+
+## 一只手叉腰，另一只勾着肩膀上的包带
+func _shoulder() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	return _of({"hips": Vector3(-0.02, 0.06, -0.11), "spine": Vector3(-0.05, -0.02, 0.09), "chest": Vector3(-0.02, -0.10, 0.08), "head": Vector3(0.0, -0.12, -0.09), "x": -0.020, "cl_l": Vector3(0, 0.0, 0.12), "arm_r": _on_hip(),
+		"arm_l": {"on": "chest", "at": Vector3(hip * 1.05, float(f._spec.torso) * 0.30, hip * 0.72), "fd": Vector3(-0.55, 0.70, -0.45), "pn": Vector3(-0.35, -0.1, -0.92), "pl": Vector3(1.0, -0.45, -0.1), "point": "grip", "grip": "fist"}, "look": Vector2(0.10, 0.06)})
 
 
 ## 稍息：一只脚往斜前头伸出去半只脚，上身不动

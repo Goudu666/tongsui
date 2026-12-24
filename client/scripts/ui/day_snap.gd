@@ -150,8 +150,8 @@ func _pose_pair(stood: Array) -> void:
 	for i in 2:
 		var t := _two[i]
 		t.texture = stood[i]
-		t.size = Vector2(SIZE.y * 0.86, SIZE.y * 1.06)
-		t.position = Vector2(SIZE.x * [0.335, 0.665][i] - t.size.x / 2.0, SIZE.y - t.size.y + 6.0)
+		t.size = Vector2(SIZE.y * 0.86, SIZE.y * 1.0)
+		t.position = Vector2(SIZE.x * [0.335, 0.665][i] - t.size.x / 2.0, 12.0)  # 头顶上留一条缝
 		t.visible = true
 
 
@@ -166,7 +166,7 @@ func snap(worth: int) -> void:
 		_snap_flat()
 		return
 	var stage: Node = main.world.stage3d
-	var r := frame()
+	var r := backdrop() if worth == PAIR_WORTH else frame()
 	var full := Vector2(SIZE) / r.size
 	_view.texture = stage.vp.get_texture()
 	_view.material = stage.post
@@ -217,6 +217,20 @@ func flat_frame() -> Rect2:
 	var size := Vector2(h * aspect, h)
 	var at := Vector2(box.get_center().x - size.x / 2.0, box.end.y + h * 0.12 - h)
 	return Rect2(at.clamp(edge.position, edge.end - size), size)
+
+
+## 合影背后那一块：还是这个地方，往旁边挪开，别把街上那两个小人也照进去
+func backdrop() -> Rect2:
+	var seen := Vector2(main.world.stage3d.vp.size)
+	var box := _body(main.world.me(), seen)
+	var ta := _near_ta()
+	if ta != null:
+		box = box.merge(_body(ta, seen))
+	var h := 0.4
+	var size := Vector2(h * (float(SIZE.x) / SIZE.y) * seen.y / seen.x, h)
+	var left := box.position.x > 1.0 - box.end.x
+	var at := Vector2(box.position.x - size.x - 0.06 if left else box.end.x + 0.06, box.end.y + h * 0.04 - h)
+	return Rect2(at.clamp(Vector2.ZERO, Vector2.ONE - size), size)
 
 
 ## 取景：我在画里，TA 要是就在旁边也一块儿框进来；框多高看人多高。返回的是占画面的几成（0~1）

@@ -207,8 +207,8 @@ def store(src, out):
     meta = load_meta(src)
     W, H = 1920, 1080
 
-    # 1 主视觉：楼顶的傍晚 + 标志（人在画面右边，左边铺纸放标志）
-    t = Image.open(os.path.join(src, "title.png")).convert("RGB")
+    # 1 主视觉：楼顶的天亮 + 标志（人在画面右边，左边铺纸放标志）
+    t = Image.open(os.path.join(src, "title_up.png")).convert("RGB")
     t = center_crop(t, W, H, cx=t.width - W / 2)
     img = fade_left(t, 0.5)
     logo(img, 330, 300, 150)

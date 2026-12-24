@@ -19,6 +19,9 @@ const Glow := preload("res://scripts/world3d/glow3d.gd")
 
 var _season_nodes: Array = []   ## [节点, 哪几个季节有]
 
+var _gate := Vector3.ZERO  ## 拱门：x、起拱多高、半径
+
+
 func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20251112
 	look = p_look
@@ -40,6 +43,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		prop("poplar", Vector3(-3.0 + k * 6.1 + 1.7 * sin(k * 2.1), 0, -15.2 - 1.2 * (k % 3)), k * 1.3, 0.8 + 0.12 * (k % 4))
 	_props()
 	_commit(self)
+	_neon_signs()
 	_era_bits()
 	_seasonal()
 	set_look(look)
@@ -236,7 +240,7 @@ func _shop(x0: float, x1: float) -> void:
 			while gx < float(row[2]) - 0.08:
 				var gw := _rng.randf_range(0.07, 0.18)
 				var gh := _rng.randf_range(0.12, 0.32)
-				bx("goods", gx, gx + gw, sy + 0.03, sy + 0.03 + gh, rz - 0.32, rz - 0.06, goods[_rng.randi() % goods.size()])
+				bx(ns("goods"), gx, gx + gw, sy + 0.03, sy + 0.03 + gh, rz - 0.32, rz - 0.06, goods[_rng.randi() % goods.size()])
 				if rz > z - 1.0:
 					bx("paper", gx + 0.01, gx + gw - 0.01, sy + 0.03 + gh * 0.45, sy + 0.03 + gh * 0.69, rz - 0.06, rz - 0.054)
 				gx += gw + 0.015
@@ -276,6 +280,7 @@ func _shop(x0: float, x1: float) -> void:
 	bx("metal", 12.38, 12.72, 0.92, 0.95, -0.32, -0.3)
 	_label("邮", Vector3(12.55, 0.65, -0.305), 0.007, Color("#f4eee1"))
 	_shop_light(Vector3((x0 + x1) / 2.0, 2.2, z - 1.5), 0.9)
+	tube_lamp(Color("#ff5c9a"))
 
 
 func _alley(x0: float, x1: float) -> void:
@@ -474,6 +479,7 @@ func _lane(x0: float, x1: float) -> void:
 	# 拱门：两边门垛、一圈立砖、门额上刻着地名、瓦顶
 	var half := 1.12
 	var spring := 1.75
+	_gate = Vector3(cx, spring, half + 0.29)
 	for sx: float in [-1.0, 1.0]:
 		var e := cx + sx * half
 		var far := x0 if sx < 0.0 else x1
@@ -599,6 +605,7 @@ func _bikeshop(x0: float, x1: float) -> void:
 	_bike(Vector3(29.95, 0, -1.05), -0.08, false, "metal")
 	_bike(Vector3(25.0, 0, -1.6), 0.0, false, "sign_red")
 	_shop_light(Vector3((s0 + x1) / 2.0, 2.3, z - 1.2), 0.8)
+	tube_lamp(Color("#38d6cf"))
 
 
 func _teahouse(x0: float, x1: float) -> void:
@@ -690,6 +697,7 @@ func _teahouse(x0: float, x1: float) -> void:
 	_label("公交\n医院方向", Vector3(31.5, 2.2, -0.975), 0.0041, Color("#b53a30"))
 	_shop_light(Vector3(x0 + 2.0, 2.3, z - 1.5), 1.0)
 	_shop_light(Vector3(x1 - 2.0, 2.3, z - 1.5), 0.9)
+	tube_lamp(Color("#ff5c9a"))
 
 
 ## 街尾：护栏、台阶下去是海河边，几棵柳树
@@ -773,6 +781,35 @@ func _era_bits() -> void:
 	add_child(acs)
 	_commit(acs)
 	_era_nodes.append([acs, 2, 4])
+
+
+## 青年那几年的夜里，街上亮起霓虹（《压马路》）：小卖部的牌子描一圈桃红、房顶立着「冷饮」、修车铺一圈青、茶社檐下两道
+func _neon_signs() -> void:
+	var pink := Color("#ff4f94")
+	var cyan := Color("#2fd8d8")
+	var amber := Color("#ffb03c")
+	var z := FZ + 0.12
+	tube_light(PackedVector3Array([Vector3(8.8, 2.58, z), Vector3(12.7, 2.58, z), Vector3(12.7, 3.09, z), Vector3(8.8, 3.09, z), Vector3(8.8, 2.58, z)]), pink)
+	tube_glow(Vector3(10.75, 2.85, z + 0.1), 2.6, pink, 0.55)
+	# 房顶上的灯箱架子，字立着
+	for x: float in [9.75, 11.25]:
+		tube_light(PackedVector3Array([Vector3(x, 3.75, FZ - 0.9), Vector3(x, 5.15, FZ - 0.9)]), cyan)
+	for y: float in [4.02, 5.12]:
+		tube_light(PackedVector3Array([Vector3(9.4, y, FZ - 0.9), Vector3(11.6, y, FZ - 0.9)]), cyan)
+	tube_text("冷 饮", Vector3(10.5, 4.57, FZ - 0.86), 0.019, pink)
+	tube_glow(Vector3(10.5, 4.57, FZ - 0.8), 2.0, cyan, 0.6)
+	var s := FZ + 0.72
+	tube_light(PackedVector3Array([Vector3(26.74, 2.56, s), Vector3(28.56, 2.56, s), Vector3(28.56, 3.09, s), Vector3(26.74, 3.09, s), Vector3(26.74, 2.56, s)]), cyan)
+	tube_glow(Vector3(27.65, 2.83, s + 0.05), 1.7, cyan, 0.6)
+	tube_light(PackedVector3Array([Vector3(30.5, 2.96, FZ + 0.98), Vector3(38.3, 2.96, FZ + 0.98)]), pink)
+	tube_light(PackedVector3Array([Vector3(30.5, 6.02, FZ + 0.98), Vector3(38.3, 6.02, FZ + 0.98)]), amber)
+	tube_glow(Vector3(34.4, 3.1, FZ + 1.0), 3.4, pink, 0.5)
+	# 拱门上沿一道细的
+	var arc := PackedVector3Array()
+	for i in 13:
+		var a := PI * float(i) / 12.0
+		arc.append(Vector3(_gate.x - cos(a) * _gate.z, _gate.y + sin(a) * _gate.z, FZ + 0.2))
+	tube_light(arc, amber, 0.7)
 
 
 func set_look(p_look: String) -> void:

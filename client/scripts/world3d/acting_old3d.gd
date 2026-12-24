@@ -12,11 +12,12 @@ func _init(figure: Node3D) -> void:
 # 小满：背着手站着，膝盖打一点弯，脸往前探着看人
 # ======================================================================
 
+## 小满：背着手，腰往前弓，下巴探出去，膝盖松着弯一点，肘往两边支
 func _qing_slouch() -> Dictionary:
 	var back := _clasp_back()
 	return {
-		"hips": Vector3(0.02, 0.05, -0.04), "spine": Vector3(0.05, -0.02, 0.03), "chest": Vector3(0.06, -0.06, 0.03), "neck": Vector3(-0.02, -0.08, 0.0), "head": Vector3(-0.05, -0.10, -0.04),
-		"x": -0.006, "z": 0.012, "drop": 0.020, "ft_r": [0.80, 0.0, -0.008, 0.0, 0.30], "ft_l": [1.05, 0.0, 0.022, 0.0, 0.40],
+		"hips": Vector3(0.08, 0.05, -0.04), "spine": Vector3(0.11, -0.02, 0.03), "chest": Vector3(0.13, -0.06, 0.03), "neck": Vector3(-0.10, -0.08, 0.0), "head": Vector3(-0.13, -0.10, -0.04),
+		"x": -0.006, "z": 0.004, "drop": 0.035, "ft_r": [1.05, 0.0, -0.008, 0.0, 0.42], "ft_l": [1.30, 0.0, 0.022, 0.0, 0.52],
 		"cl_l": Vector3(0, 0.12, 0.02), "cl_r": Vector3(0, 0.12, 0.02), "arm_l": back, "arm_r": back.duplicate(),
 		"face": {"smile": 0.45, "brow_up": 0.25, "squint": 0.15}, "look": Vector2(-0.22, 0.04)}
 
@@ -66,16 +67,15 @@ func _qing_sad() -> Dictionary:
 # 阿蘅：两只手叠在肚子上，脚并着，头微微歪着听人说话
 # ======================================================================
 
+## 阿蘅：一只手托着后腰，另一只手垂着（出门拎着布兜）；后背拱着，肚子往前送，重心压在拎东西那边，膝盖松着
 func _mei_pop() -> Dictionary:
 	var hip: float = f._spec.hip_half
-	var H: float = f.height
-	var fold := {"on": "hips", "at": Vector3(0.012 * H, 0.052 * H, hip + 0.044 * H), "fd": Vector3(-0.90, -0.30, 0.10), "pn": Vector3(-0.05, 0.1, -1.0), "pl": Vector3(1.0, -0.4, -0.45), "point": "palm", "grip": "drape"}
-	var over := fold.duplicate()
-	over.at = Vector3(0.012 * H, 0.064 * H, hip + 0.058 * H)
 	return {
-		"hips": Vector3(0.02, 0.06, -0.04), "spine": Vector3(0.03, -0.02, 0.04), "chest": Vector3(0.04, -0.06, 0.03), "neck": Vector3(-0.01, -0.08, -0.02), "head": Vector3(-0.04, -0.10, -0.08),
-		"x": -0.006, "z": 0.014, "drop": 0.018, "ft_r": [0.55, 0.0, -0.006, 0.0, 0.14], "ft_l": [0.70, 0.0, 0.020, 0.0, 0.22],
-		"cl_l": Vector3(0, -0.06, 0.04), "cl_r": Vector3(0, -0.06, 0.04), "arm_l": fold, "arm_r": over,
+		"hips": Vector3(-0.07, 0.06, 0.13), "spine": Vector3(0.06, -0.02, -0.12), "chest": Vector3(0.17, -0.06, -0.11), "neck": Vector3(-0.03, -0.08, 0.02), "head": Vector3(-0.10, -0.10, 0.04),
+		"x": 0.018, "z": 0.026, "drop": 0.028, "ft_r": [1.00, 0.0, 0.030, 0.0, 0.34], "ft_l": [0.60, 0.0, -0.010, 0.0, 0.22],
+		"cl_l": Vector3(0, -0.04, -0.02), "cl_r": Vector3(0, 0.12, 0.05),
+		"arm_l": {"sh": Vector3(-0.10, 0.10, 0.27), "el": Vector3(-0.20, 0, -0.05), "hand": Vector3(-0.10, -0.25, -0.05), "grip": "hold"},
+		"arm_r": {"on": "hips", "at": Vector3(hip * 0.78, 0.070 * f.height, -(hip * 0.92 + 0.012 * f.height)), "fd": Vector3(-0.55, -0.80, 0.0), "pn": Vector3(0.0, 0.1, 1.0), "pl": Vector3(1.0, 0.1, -0.35), "point": "palm", "grip": "flat"},
 		"face": {"smile": 0.65, "brow_up": 0.25, "happy": 0.10}, "look": Vector2(-0.24, 0.04)}
 
 

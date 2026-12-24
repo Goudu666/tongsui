@@ -74,10 +74,10 @@ func _initialize() -> void:
 				var l: Vector3 = f._rel(f.j.an_l).origin
 				var r: Vector3 = f._rel(f.j.an_r).origin
 				var half: float = float(f._spec.foot) * 0.20
-				worst_x = maxf(worst_x, maxf(c.x - (l.x + half), (r.x - half) - c.x))
+				worst_x = maxf(worst_x, maxf(c.x - (maxf(l.x, r.x) + half), (minf(l.x, r.x) - half) - c.x))      # 青年小满别着脚站，左脚在右脚外头
 				worst_z = maxf(worst_z, maxf(c.z - (maxf(l.z, r.z) + float(f._spec.foot) * 0.72), (minf(l.z, r.z) - float(f._spec.foot) * 0.24) - c.z))
 				# 站惯了的那只脚（dir = 1 时是右脚）分到几成
-				var on_r := clampf((l.x - c.x) / maxf(l.x - r.x, 0.001), 0.0, 1.0)
+				var on_r := clampf((l.x - c.x) / (l.x - r.x if absf(l.x - r.x) > 0.001 else 0.001), 0.0, 1.0)
 				share += on_r
 				ahead += c.z - lerpf(l.z, r.z, on_r)
 				n += 1

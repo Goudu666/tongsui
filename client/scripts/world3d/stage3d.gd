@@ -514,6 +514,7 @@ func show_scene(sc: Dictionary) -> void:
 			set3d.harden()
 			Weld.weld(set3d, set3d._hard)
 			_sets[id] = set3d
+			_prime_lamps()
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
 			pace.restart()
@@ -545,6 +546,24 @@ func show_scene(sc: Dictionary) -> void:
 	if world != null:
 		_sync_camera()
 		_sync_actors(0.0)
+
+
+## 引擎给「身上照着灯」和「没照着灯」的同一样材质各编一份着色器，用到才编：白天进的街，天一黑几十盏灯一起亮，正玩着就卡一下。
+## 刚搭好的头三帧挂一盏罩得住全场、暗得看不见的灯，趁着换图的工夫把有灯的那份也编了
+func _prime_lamps() -> void:
+	var l := OmniLight3D.new()
+	l.omni_range = 80.0
+	l.light_energy = 0.0001
+	l.shadow_enabled = false
+	l.position = Vector3(cam.position.x, 2.0, 2.0)
+	root3d.add_child(l)
+	if not is_inside_tree():
+		l.queue_free()
+		return
+	for i in 3:
+		await get_tree().process_frame
+	if is_instance_valid(l):
+		l.queue_free()
 
 
 ## 地方记得他们（traces3d.gd）：照手上这份人生，把两个人一起做过的事留下的痕迹摆到现在这张图上。账没变就不动
@@ -1061,6 +1080,7 @@ func _sync_actors(delta: float) -> void:
 			f.rotation.y = float(part.get("turn", 0.0))
 			f.visible = not part.get("gone", false)
 			f.calm = part.get("calm", false)
+			f.chat = move_toward(f.chat, 1.0 if part.get("chat", false) else 0.0, delta * 3.0)
 		f.resting = _rests(r, a, f, delta, lp == "" and not posed and part.is_empty())
 		if f.resting:
 			lp = "gaze"
@@ -1129,6 +1149,7 @@ func _sync_actors(delta: float) -> void:
 		for r: String in figures:
 			figures[r].calm = false
 			figures[r].posed = false
+			figures[r].chat = 0.0
 	_was_cast = not cast.is_empty()
 	_sync_ball()
 	_sync_umbrella(delta)
@@ -1268,7 +1289,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not pose.is_empty():
 		_hold_duet(q, m, near, delta)
 		return
-	var free := near and absf(q.position.y - m.position.y) < 0.1
+	var free := near and cast.is_empty() and absf(q.position.y - m.position.y) < 0.1     # 演着重场戏，两个人别自己闹起来
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
 	for r: String in ["qing", "mei"]:

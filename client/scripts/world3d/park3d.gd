@@ -59,8 +59,8 @@ func _props() -> void:
 	sparrows(Vector3(9.4, 0.0, 0.5), 5, 1.0)
 	sparrows(Vector3(24.0, 0.0, 0.5), 4)
 	dragonflies(Vector3(15.4, 0.2, -2.6), 4, 1.8)
-	butterflies(Vector3(12.6, 0.0, 1.5), 3, 1.4)
-	butterflies(Vector3(20.5, 0.0, 1.5), 2)
+	butterflies(Vector3(12.6, 0.2, -0.9), 3, 1.4)   # 在人身后：镜头近，飞到跟前就成了一只大蛾子
+	butterflies(Vector3(20.5, 0.2, -0.9), 2)
 	fireflies(Vector3(10.0, 0.0, 1.2), 9, 2.2)
 	fireflies(Vector3(23.0, 0.0, 1.2), 9, 2.2)
 

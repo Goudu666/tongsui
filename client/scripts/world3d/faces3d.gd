@@ -167,6 +167,7 @@ const POSE := {
 	"%lean_glad": "smile", "%bright": "bright", "%guard": "worry", "%guard_off": "tired", "%firm": "firm",
 	"%win": "laugh", "%wipe": "smile_tears", "%beam": "beam", "%exhale": "relief", "%soft": "smile", "%soft_small": "soft",
 	"%aside": "sad", "%cover": "cry", "%brave": "smile_tears", "%warm": "fond", "%apart": "sad", "%apart_peek": "worry",
+	"@tiptoe": "wonder", "@circle": "shy", "@pant_up": "relief",
 	"%grief": "cry", "%grief_up": "hold_tears", "%stun": "stun", "%tense": "afraid", "%thanks": "smile_tears",
 }
 ## 演到最后停多久再从头来（出片、试看用）

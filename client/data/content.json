@@ -1,5 +1,5 @@
 {
- "version": "0a5a90ea55e8",
+ "version": "f1f664064c2a",
  "drama": {
   "recall": {
    "letter": {
@@ -122109,6 +122109,369 @@
     "menu": false
    },
    {
+    "id": "cloud_watch",
+    "label": "看云海",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "云漫上来，对面的山只剩个尖儿。谁也没说话，袖子挨着袖子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "valley_shout",
+    "label": "冲山谷喊一嗓子",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你喊 TA 的名字，TA 喊你的。山把两个名字搅在一块儿，还了回来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wall_climb",
+    "label": "往高处再爬一段",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "台阶高得要用手撑。TA 先上去，回过身，把手伸下来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "badge_buy",
+    "label": "买一枚纪念章",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一样的买了两枚。互相给别上，别歪了，谁也不肯摘下来重别。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lamp_float",
+    "label": "放一盏河灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1080,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 13
+    },
+    "stats": {},
+    "money": -2,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "两盏灯挨着下的水，漂出去老远还挨着。谁先认不出来的，都不肯说。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lamp_watch",
+    "label": "看水里的影子",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "桥在水里也有半个，合起来是个圆。一阵风来，圆的碎了，又慢慢长好。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "fire_warm",
+    "label": "围着火堆坐会儿",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脸烤得发烫，后背还是凉的。TA 挪过来，你们背靠着背，换着烤。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "snow_gaze",
+    "label": "看谷底那些灯",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 10
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你说要是住那间，TA 说那间烟囱歪。挑了半天，挑中同一间。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "pear_bite",
+    "label": "买两个冻梨",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "hunger": 4
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "凉得一块儿捂腮帮子。TA 说不吃了，过一会儿又来要一口。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wood_split",
+    "label": "帮着码柴火",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6,
+     "energy": -8
+    },
+    "stats": {
+     "body": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lane_stroll",
+    "label": "往林荫道里走走",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "走到亭子就往回返，返到一半又想去亭子。来回走了三趟，谁也没说累。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "bloom_look",
+    "label": "蹲下看花",
+    "minutes": 20,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "TA 替你把落在肩上的花瓣拿下来，拿完没扔，搁进兜里了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "swing_sit",
+    "label": "荡秋千",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "脚一齐蹬，一齐收。荡到高处 TA 抓住的不是绳子，是你的手。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "wreath_buy",
+    "label": "买一个花环",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "就买了一个，轮着戴。TA 戴着歪，你伸手去扶，越扶越歪。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "window_train",
     "label": "趴橱窗上看小火车",
     "minutes": 30,
@@ -125131,6 +125494,62 @@
     "unlock": null,
     "far": false,
     "lodge": true
+   },
+   {
+    "id": "greatwall",
+    "name": "长城",
+    "index": 30,
+    "top": 60000,
+    "width": 3400,
+    "floors": [
+     60760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "lantern",
+    "name": "放灯的河湾",
+    "index": 31,
+    "top": 62000,
+    "width": 3000,
+    "floors": [
+     62760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
+   },
+   {
+    "id": "snowtown",
+    "name": "雪乡",
+    "index": 32,
+    "top": 64000,
+    "width": 3200,
+    "floors": [
+     64760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "blossom",
+    "name": "花堤",
+    "index": 33,
+    "top": 66000,
+    "width": 3200,
+    "floors": [
+     66760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -125387,6 +125806,54 @@
      3400,
      12360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "bloom_lane",
+    "name": "林荫道口",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     66360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "bloom_field",
+    "name": "花田和秋千",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     1230,
+     2540
+    ],
+    "rect": [
+     1230,
+     66360,
+     1310,
+     420
+    ]
+   },
+   {
+    "id": "bloom_pond",
+    "name": "荷塘边",
+    "scene": "blossom",
+    "floor": 0,
+    "span": [
+     2540,
+     3200
+    ],
+    "rect": [
+     2540,
+     66360,
+     660,
      420
     ]
    },
@@ -125667,6 +126134,54 @@
     ]
    },
    {
+    "id": "wall_foot",
+    "name": "城墙上",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     0,
+     1230
+    ],
+    "rect": [
+     0,
+     60360,
+     1230,
+     420
+    ]
+   },
+   {
+    "id": "wall_tower",
+    "name": "敌楼",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     1230,
+     2070
+    ],
+    "rect": [
+     1230,
+     60360,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "wall_high",
+    "name": "石碑那头",
+    "scene": "greatwall",
+    "floor": 0,
+    "span": [
+     2070,
+     3400
+    ],
+    "rect": [
+     2070,
+     60360,
+     1330,
+     420
+    ]
+   },
+   {
     "id": "lobby",
     "name": "挂号大厅",
     "scene": "hospital",
@@ -125807,6 +126322,54 @@
      2200,
      50360,
      1200,
+     420
+    ]
+   },
+   {
+    "id": "bay_willow",
+    "name": "河湾柳树下",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     0,
+     1050
+    ],
+    "rect": [
+     0,
+     62360,
+     1050,
+     420
+    ]
+   },
+   {
+    "id": "bay_steps",
+    "name": "下水的石阶",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1050,
+     1950
+    ],
+    "rect": [
+     1050,
+     62360,
+     900,
+     420
+    ]
+   },
+   {
+    "id": "bay_boat",
+    "name": "泊船的地方",
+    "scene": "lantern",
+    "floor": 0,
+    "span": [
+     1950,
+     3000
+    ],
+    "rect": [
+     1950,
+     62360,
+     1050,
      420
     ]
    },
@@ -126335,6 +126898,54 @@
      3200,
      24360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "snow_door",
+    "name": "头一户门前",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     0,
+     1110
+    ],
+    "rect": [
+     0,
+     64360,
+     1110,
+     420
+    ]
+   },
+   {
+    "id": "snow_yard",
+    "name": "场院的火堆",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1110,
+     1840
+    ],
+    "rect": [
+     1110,
+     64360,
+     730,
+     420
+    ]
+   },
+   {
+    "id": "snow_sled",
+    "name": "停爬犁的地方",
+    "scene": "snowtown",
+    "floor": 0,
+    "span": [
+     1840,
+     3200
+    ],
+    "rect": [
+     1840,
+     64360,
+     1360,
      420
     ]
    },
@@ -127199,6 +127810,87 @@
     "action": "letter"
    },
    {
+    "id": "bloom_cart",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     390,
+     66760
+    ],
+    "actions": [
+     "wreath_buy"
+    ],
+    "action": "wreath_buy"
+   },
+   {
+    "id": "bloom_path",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     760,
+     66760
+    ],
+    "actions": [
+     "lane_stroll",
+     "bloom_look"
+    ],
+    "action": "lane_stroll"
+   },
+   {
+    "id": "bloom_bench",
+    "zone": "bloom_lane",
+    "scene": "blossom",
+    "at": [
+     1160,
+     66760
+    ],
+    "actions": [
+     "wait_sit",
+     "chat"
+    ],
+    "action": "wait_sit"
+   },
+   {
+    "id": "bloom_rows",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     1580,
+     66760
+    ],
+    "actions": [
+     "bloom_look"
+    ],
+    "action": "bloom_look"
+   },
+   {
+    "id": "bloom_swing",
+    "zone": "bloom_field",
+    "scene": "blossom",
+    "at": [
+     2270,
+     66760
+    ],
+    "actions": [
+     "swing_sit"
+    ],
+    "action": "swing_sit"
+   },
+   {
+    "id": "bloom_deck",
+    "zone": "bloom_pond",
+    "scene": "blossom",
+    "at": [
+     2900,
+     66760
+    ],
+    "actions": [
+     "bloom_look",
+     "wait_sit"
+    ],
+    "action": "bloom_look"
+   },
+   {
     "id": "bed_qing",
     "zone": "home_qing",
     "scene": "building",
@@ -128009,6 +128701,75 @@
     "action": "balloon_shoot"
    },
    {
+    "id": "wall_stand",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     400,
+     60760
+    ],
+    "actions": [
+     "badge_buy"
+    ],
+    "action": "badge_buy"
+   },
+   {
+    "id": "wall_scope",
+    "zone": "wall_foot",
+    "scene": "greatwall",
+    "at": [
+     940,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "valley_shout"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_window",
+    "zone": "wall_tower",
+    "scene": "greatwall",
+    "at": [
+     1650,
+     60760
+    ],
+    "actions": [
+     "cloud_watch",
+     "wait_sit"
+    ],
+    "action": "cloud_watch"
+   },
+   {
+    "id": "wall_stele",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2460,
+     60760
+    ],
+    "actions": [
+     "wall_climb",
+     "valley_shout"
+    ],
+    "action": "wall_climb"
+   },
+   {
+    "id": "wall_bench",
+    "zone": "wall_high",
+    "scene": "greatwall",
+    "at": [
+     2820,
+     60760
+    ],
+    "actions": [
+     "wait_sit",
+     "cloud_watch"
+    ],
+    "action": "wait_sit"
+   },
+   {
     "id": "hosp_queue",
     "zone": "lobby",
     "scene": "hospital",
@@ -128172,6 +128933,61 @@
      "bath_tea"
     ],
     "action": "bath_soak"
+   },
+   {
+    "id": "bay_stall",
+    "zone": "bay_willow",
+    "scene": "lantern",
+    "at": [
+     430,
+     62760
+    ],
+    "actions": [
+     "chat"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "bay_steps",
+    "zone": "bay_steps",
+    "scene": "lantern",
+    "at": [
+     1500,
+     62760
+    ],
+    "actions": [
+     "lamp_float",
+     "lamp_watch"
+    ],
+    "action": "lamp_float"
+   },
+   {
+    "id": "bay_boat",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2300,
+     62760
+    ],
+    "actions": [
+     "lamp_watch",
+     "walk_river"
+    ],
+    "action": "lamp_watch"
+   },
+   {
+    "id": "bay_bench",
+    "zone": "bay_boat",
+    "scene": "lantern",
+    "at": [
+     2760,
+     62760
+    ],
+    "actions": [
+     "wait_sit",
+     "lamp_watch"
+    ],
+    "action": "wait_sit"
    },
    {
     "id": "lib_step",
@@ -128961,6 +129777,74 @@
      "sleep"
     ],
     "action": "sleep"
+   },
+   {
+    "id": "snow_stand",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     330,
+     64760
+    ],
+    "actions": [
+     "pear_bite"
+    ],
+    "action": "pear_bite"
+   },
+   {
+    "id": "snow_eave",
+    "zone": "snow_door",
+    "scene": "snowtown",
+    "at": [
+     760,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "chat"
+    ],
+    "action": "snow_gaze"
+   },
+   {
+    "id": "snow_fire",
+    "zone": "snow_yard",
+    "scene": "snowtown",
+    "at": [
+     1470,
+     64760
+    ],
+    "actions": [
+     "fire_warm",
+     "snow_gaze"
+    ],
+    "action": "fire_warm"
+   },
+   {
+    "id": "snow_wood",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2060,
+     64760
+    ],
+    "actions": [
+     "wood_split"
+    ],
+    "action": "wood_split"
+   },
+   {
+    "id": "snow_sleigh",
+    "zone": "snow_sled",
+    "scene": "snowtown",
+    "at": [
+     2820,
+     64760
+    ],
+    "actions": [
+     "snow_gaze",
+     "wait_sit"
+    ],
+    "action": "snow_gaze"
    },
    {
     "id": "station_bench",
@@ -130328,6 +131212,21 @@
     "ride": 0
    },
    {
+    "id": "blossom.to_lantern",
+    "scene": "blossom",
+    "at": [
+     120,
+     66760
+    ],
+    "to": "lantern",
+    "arrive": [
+     2960,
+     62760
+    ],
+    "label": "走回河湾",
+    "ride": 15
+   },
+   {
     "id": "building.hall_down",
     "scene": "building",
     "at": [
@@ -130538,6 +131437,21 @@
     "ride": 0
    },
    {
+    "id": "greatwall.to_station",
+    "scene": "greatwall",
+    "at": [
+     120,
+     60760
+    ],
+    "to": "station",
+    "arrive": [
+     3300,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
+   },
+   {
     "id": "hospital.to_park",
     "scene": "hospital",
     "at": [
@@ -130626,6 +131540,36 @@
     ],
     "label": "去河口饭店",
     "ride": 0
+   },
+   {
+    "id": "lantern.to_river",
+    "scene": "lantern",
+    "at": [
+     100,
+     62760
+    ],
+    "to": "river",
+    "arrive": [
+     3320,
+     4760
+    ],
+    "label": "沿河走回去",
+    "ride": 20
+   },
+   {
+    "id": "lantern.to_blossom",
+    "scene": "lantern",
+    "at": [
+     2960,
+     62760
+    ],
+    "to": "blossom",
+    "arrive": [
+     120,
+     66760
+    ],
+    "label": "再往下走到花堤",
+    "ride": 15
    },
    {
     "id": "library.to_street",
@@ -130793,6 +131737,21 @@
     "ride": 60
    },
    {
+    "id": "river.to_lantern",
+    "scene": "river",
+    "at": [
+     3320,
+     4760
+    ],
+    "to": "lantern",
+    "arrive": [
+     100,
+     62760
+    ],
+    "label": "沿河走到河湾",
+    "ride": 20
+   },
+   {
     "id": "seaside.to_home",
     "scene": "seaside",
     "at": [
@@ -130806,6 +131765,21 @@
     ],
     "label": "坐车回家",
     "ride": 240
+   },
+   {
+    "id": "snowtown.to_station",
+    "scene": "snowtown",
+    "at": [
+     120,
+     64760
+    ],
+    "to": "station",
+    "arrive": [
+     2560,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 120
    },
    {
     "id": "station.to_street",
@@ -130851,6 +131825,36 @@
     ],
     "label": "过马路去河口饭店",
     "ride": 0
+   },
+   {
+    "id": "station.to_greatwall",
+    "scene": "station",
+    "at": [
+     3300,
+     44760
+    ],
+    "to": "greatwall",
+    "arrive": [
+     120,
+     60760
+    ],
+    "label": "坐火车去爬长城",
+    "ride": 120
+   },
+   {
+    "id": "station.to_snowtown",
+    "scene": "station",
+    "at": [
+     2600,
+     44760
+    ],
+    "to": "snowtown",
+    "arrive": [
+     160,
+     64760
+    ],
+    "label": "坐火车进山看雪",
+    "ride": 120
    },
    {
     "id": "store.to_cinema",
@@ -131216,7 +132220,7 @@
   "stride": 2000,
   "size": [
    5600,
-   60000
+   68000
   ],
   "spawn": {
    "qing": [
@@ -158509,6 +159513,11 @@
    "vow_other": [
     "换一个，拉这个行不行？",
     "那个悬。拉这个吧。"
+   ],
+   "photo_yes": [
+    "来，我站这儿行吗？",
+    "等等，我理一下头发。",
+    "拍吧，我不动。"
    ]
   }
  },

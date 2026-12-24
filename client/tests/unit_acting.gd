@@ -77,6 +77,7 @@ func _play(stage: String, key: String) -> void:
 	var what := key.get_slice("_", 1)
 	var f := _build(role, what, 1, stage)
 	var other := _build(role, what, -1, stage)
+	f._seed = 0.3  # 晃动的起点平时取自实例号，别处多建几个对象就换一个，压线的那几条跟着跳：量之前先钉住（unit_balance.gd 同一个办法）
 	other._seed = f._seed
 	if what == "idle":           # 小动作一出一出地量在 unit_moves.gd，这儿只管站着
 		for g: Node3D in [f, other]:

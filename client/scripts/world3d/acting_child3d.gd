@@ -141,7 +141,7 @@ func _mei_sad() -> Dictionary:
 # ======================================================================
 
 func _live_idle(p: Dictionary, t: float, dir: int) -> void:
-	var s: float = dir * sin(f._t * 1.9 + f._seed)
+	var s := dir * sin(f._t * 1.9 + f._seed)   # 扭来扭去也跟着朝向翻过来
 	f._add(p, "hips", Vector3(0, 0.03 * s, 0.020 * s))
 	f._add(p, "spine", Vector3(0, 0.05 * s, -0.018 * s))
 	f._add(p, "chest", Vector3(0, 0.05 * s, 0))

@@ -15,15 +15,15 @@ extends RefCounted
 const HOME := "home"
 ## 平时怎么切：先交代两个人站在哪，说到谁就看谁；念信停在听的人脸上，写信的人只给肩膀；敲三下，镜头别动，让声音响完
 const USUAL := {
-	"before": [["knock", ""], ["#0", "two"], ["v:me", "over", "ta"], ["v:ta", "over", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two_far"]],
-	"after": [["knock", ""], ["v:me", "over", "ta"], ["v:ta", "over", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["#0", "two"], ["*", "tight"]],
+	"before": [["knock", ""], ["#0", "two"], ["v:me", "read", "ta"], ["v:ta", "read", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two_far"]],
+	"after": [["knock", ""], ["v:me", "read", "ta"], ["v:ta", "read", "me"], ["me", "close", "me"], ["ta", "close", "ta"], ["#0", "two"], ["*", "tight"]],
 }
 ## 第三棵柳树底下：埋盒子、挖盒子是同一个机位，隔了五十年一格不差
 const WILLOW := {"scene": "river", "x": 15.35, "gap": 1.0, "minute": 620.0, "loop": "dig"}
-const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta", "over", "me", {}, {"me": "warm"}],
+const DIG := [["knock", ""], ["v:me", "read", "ta", {}, {"ta": "warm"}], ["v:ta", "read", "me", {}, {"me": "warm"}],
 	["翻过来", ""], ["放的那样", "tight", "", {}, {"me": "hear", "ta": "hear"}], ["老了再挖", "willow"], ["都这么老了", ""], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two"]]
 ## 手绢包：东西画在空着的那一边（ui/keepsake.gd），镜头停在看东西的这张脸上，不切
-const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me", {}, {"me": "so"}], ["才打开", "close", "me"], ["三岁那年", "close", "me"], ["老相片", "close", "me"], ["一小块", "close", "me"], ["铁皮青蛙", "close", "me"], ["纸青蛙", "close", "me"], ["底下", ""], ["箭头", ""], ["不知道", "empty", "me"], ["还有一", ""], ["#-1", "empty", "me"], ["*", "empty", "me"]]
+const PARCEL := [["knock", ""], ["v:me", "read", "me", {}, {"me": "grief"}], ["手绢", "read", "me", {}, {"me": "so"}], ["才打开", "read", "me"], ["三岁那年", "read", "me"], ["老相片", "read", "me"], ["一小块", "read", "me"], ["铁皮青蛙", "read", "me"], ["纸青蛙", "read", "me"], ["底下", ""], ["箭头", ""], ["不知道", "empty", "me"], ["还有一", ""], ["#-1", "empty", "me"], ["*", "empty", "me"]]
 
 ## 蹲着、低着头的人：镜头放到脸底下往上看，不然只拍得到头顶
 const LOOK_UP := {"pitch": -9.0}
@@ -140,12 +140,12 @@ const PLAYS := {
 		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
 	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},
 		"before": [["*", "willow"]],
-		"after": [["knock", ""], ["v:ta", "close", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},
+		"after": [["knock", ""], ["v:ta", "read", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},
 	"s7_dig": {"set": WILLOW, "up": true, "stand": {}, "before": [["#0", "willow"], ["*", ""]], "after": DIG},
 	"s7_bench_note_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
-		"before": [["*", "empty", "me"]], "after": [["v:ta", "close", "me", {}, {"me": "grief"}], ["空的那一半", "empty", "me"], ["*", "hold_it", "me"]], "tail": ["empty", 1.5, "me"]},
+		"before": [["*", "empty", "me"]], "after": [["v:ta", "read", "me", {}, {"me": "grief"}], ["空的那一半", "empty", "me"], ["*", "hold_it", "me"]], "tail": ["empty", 1.5, "me"]},
 	"s7_bench": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "gap": 0.76, "loop": "gaze"}, "stand": {},
-		"after": [["v:me", "close", "ta"], ["v:ta", "close", "me"], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
+		"after": [["v:me", "read", "ta"], ["v:ta", "read", "me"], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
 	# 最后一个傍晚：一个平平常常的全景，不推、不切。玩的人不该察觉这是最后一回
 	"ls_evening_wed": {"set": {"scene": HOME, "minute": 1170.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
 	"ls_evening": {"set": {"scene": "river", "x": 9.8, "minute": 1100.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},

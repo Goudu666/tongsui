@@ -110,6 +110,13 @@ func _run() -> void:
 	check(w.stage3d.scene_id == here and w.stage3d.cast.is_empty() and not w.stage3d.hush and absf(w.stage3d.minute - clock) < 5.0 and w.stage3d.lens == null, "景、人、钟点、路人都还回去")
 	check(not w.stage3d.figures.qing.calm and not w.stage3d.figures.qing.posed, "神气还回去，小动作照做")
 	w.set_stage("old")
+	d.drama_open("s7_dig", "after", true)
+	d.drama_line(2, 9, {"t": "那只纸青蛙我叠了七回。", "v": "ta"}, "ta")
+	check(d.shot == "read" and w.stage3d.figures[w.my_role].visible and not w.stage3d.figures["mei" if w.my_role == "qing" else "qing"].visible, "念信：听的人靠一边，空的那边留给信纸")
+	check(absf(d.face_x()) > 0.35, "脸让开信纸")
+	d.drama_line(3, 9, {"t": "翻过来，写着你的名字。"}, "")
+	check(d.shot == "tight" and w.stage3d.figures.qing.visible and w.stage3d.figures.mei.visible, "念完，两个人都在")
+	d.drama_close()
 	d.drama_open("s7_dig", "before", true)
 	d.drama_line(0, 2, {"t": "「还挖得动吗？」"}, "")
 	check((d._now.eye as Vector3).is_equal_approx(kid.eye) and is_equal_approx(d._now.mm, kid.mm) and is_equal_approx(d._now.yaw, kid.yaw), "隔了五十年，同一个机位一格不差")
@@ -165,7 +172,7 @@ func _tables() -> void:
 	check(not Shots.TABLE.plain.has("push") and not Shots.TABLE.plain.has("turn"), "平常的全景不推、不绕")
 	# 念信停在听的人脸上
 	var dig := Plan.play_of("s7_dig")
-	check(Plan.pick(dig, "after", 3, 9, {"t": "信", "v": "mei"}, "ta").slice(0, 2) == ["over", "me"], "TA 写的信，看着我的脸")
+	check(Plan.pick(dig, "after", 3, 9, {"t": "信", "v": "mei"}, "ta").slice(0, 2) == ["read", "me"], "TA 写的信，看着我的脸")
 	# 切在小节的头一拍：不管这会儿走到哪儿，留的秒数加上去都落在小节头上
 	for bar: float in [1.82, 2.4, 3.64]:
 		for k in 10:

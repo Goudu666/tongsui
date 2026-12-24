@@ -32,7 +32,8 @@
 | `low` `hero` | 低机位仰拍 low angle | 拉钩、和好、考上了 |
 | `two` `two_far` `tight` | 双人镜头 two-shot | 说话；`tight` 两张脸都大 |
 | `close` `face` | 近景、特写 close-up | 说到谁看谁。脸朝的那边多留空（视线空间 lead room） |
-| `over` | 过肩 over-the-shoulder | 念信、和好 |
+| `over` | 过肩 over-the-shoulder | 和好、道别 |
+| `read` | 人靠一边，三分之二空着 | 念信、摊开手绢：纸摆在空着的那边，压不着脸；写信的那个先让出画面 |
 | `hands` `thing` | 插入镜头 insert | 小指头、手绢、铁皮盒 |
 | `empty` `alone` `leave` `hold_it` | 留白 negative space | 人偏在一边，旁边空着的地方就是要说的话 |
 | `kid_room` `kid_far` | 孩子眼睛高的机位 | 三岁那场：屋子大，人小 |

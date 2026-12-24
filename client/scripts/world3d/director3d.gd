@@ -73,6 +73,7 @@ var _start := Vector2.ZERO
 var _drama := false
 var _play := {}                  ## 正演的这一出（cine_plan.gd）
 var _part := ""
+var _aside := ""         ## 念信的时候让出画面的那个人（"me" / "ta"）
 var _moved := false              ## 换过景：演完要换回来
 var _aired := false              ## 借过钟点
 var _act := 0                    ## 派了几回戏：换一回神气加一，小人从头演
@@ -279,10 +280,14 @@ func drama_line(i: int, n: int, line: Dictionary, who: String) -> bool:
 	for r: String in stage.cast:
 		stage.cast[r].chat = chat
 	var kind := str(got[0])
+	# 念信：纸摊在空着的那半边，另一个人先让出画面，念完再回来
+	if kind == "" and _aside != "" and not line.has("v"):
+		kind = "tight"
+	var moved := kind != "" and _step_aside(("ta" if str(got[1]) == "me" else "me") if kind == "read" else "")
 	if kind == "" or kind == shot and _order(str(got[1])) == _roles:
 		return false
 	# 人刚换了个神气，头还没转过去：照转过去以后的样子取景，别切过去又歪
-	if not feel.is_empty() or chat:
+	if not feel.is_empty() or chat or moved:
 		_settle(0.5)
 	cut(kind, str(got[1]), got[2])
 	return true
@@ -293,6 +298,8 @@ func drama_tail() -> float:
 	var t: Array = _play.get("tail", []) if _drama and _part == "after" else []
 	if t.is_empty():
 		return 0.0
+	if _step_aside(""):
+		_settle(0.5)
 	cut(str(t[0]), str(t[2]) if t.size() > 2 else "", t[3] if t.size() > 3 else {})
 	return _hold(float(t[1]))
 
@@ -355,6 +362,7 @@ func _dress(place: Dictionary, both: bool) -> void:
 		parts[r] = {"at": Vector3(x, float(place.y), 0.0 if who == "me" else -0.08), "dir": 1 if left else -1, "loop": busy,
 			"emote": str(stand.get(who, "")), "calm": stand.get(who, "") == "", "n": _act, "gone": who == "ta" and not both}
 	stage.cast = parts
+	_aside = ""
 	_settle(1.2)
 
 
@@ -366,6 +374,18 @@ func _feel(feel: Dictionary) -> void:
 			p.emote = str(feel[who])
 			p.n = _act
 			p.calm = p.emote == ""
+
+
+## 念信的时候谁先让出画面（"" 是都回来）。本来就不在跟前的不管。返回有没有人进出
+func _step_aside(who: String) -> bool:
+	if who == _aside or _aside == "" and _is_gone(who):
+		return false
+	if _aside != "":
+		_gone(_aside, false)
+	if who != "":
+		_gone(who, true)
+	_aside = who
+	return true
 
 
 func _gone(who: String, yes: bool) -> void:

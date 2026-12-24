@@ -334,8 +334,12 @@ func _scrap(x0: float, x1: float) -> void:
 	# 从左到右：墙上的字和底下捆好的旧报纸、纸壳山、大秤（28.6，_scale_eras）、瓶子堆；互相让开，不埋秤
 	bx("brick", x0 + 0.2, x1, 0.0, 1.9, -3.4, -3.1)
 	bx("concrete", x0 + 0.1, x1, 1.9, 2.0, -3.45, -3.05)
-	bx("paint", x0 + 0.4, x0 + 2.6, 1.12, 1.78, -3.09, -3.08, Color("#efe9dc"))
-	_label("收  废  品", Vector3(x0 + 1.5, 1.45, -3.075), 0.0075, Color("#b53a30"))
+	# 招牌立在墙头上：写在墙上正好让人的头挡住，这一段就没有一样东西认得出是哪儿
+	for px: float in [x0 + 0.6, x0 + 3.0]:
+		tube("wood", PackedVector3Array([Vector3(px, 1.2, -3.06), Vector3(px, 3.02, -3.06)]), 0.03, 5)
+	bx("wood", x0 + 0.36, x0 + 3.24, 2.2, 3.04, -3.04, -3.01)
+	bx("paint", x0 + 0.42, x0 + 3.18, 2.26, 2.98, -3.01, -3.0, Color("#e9b13c"))
+	_label("收 废 品", Vector3(x0 + 1.8, 2.63, -2.985), 0.0115, Color("#8f2a22"))
 	# 绳子捆的旧报纸：墙根底下一溜
 	for k in 4:
 		bx("paper", x0 + 0.5 + k * 0.45, x0 + 0.9 + k * 0.45, 0.0, 0.3, -3.05, -2.6, Color("#d9d2c0"))
@@ -354,9 +358,9 @@ func _scrap(x0: float, x1: float) -> void:
 		var c: Color = [Color("#3f7a4a"), Color("#7a4a2a"), Color("#d8e0dc")][_rng.randi() % 3]
 		cyl("bottle", p, 0.035, 0.035, 0.24, 6, c)
 	# 墙头伸出来一个灯泡
-	tube("metal", PackedVector3Array([Vector3(x0 + 1.5, 1.95, -3.1), Vector3(x0 + 1.5, 2.15, -2.85), Vector3(x0 + 1.5, 2.06, -2.6)]), 0.012, 4)
-	cyl("lamp", Vector3(x0 + 1.5, 1.94, -2.6), 0.035, 0.04, 0.12, 8)
-	_add_lamp(Vector3(x0 + 1.5, 1.8, -2.3), Color(1.0, 0.8, 0.55), 6.0, 1.1, 0.2)
+	tube("metal", PackedVector3Array([Vector3(x0 + 1.8, 3.02, -3.02), Vector3(x0 + 1.8, 3.3, -2.8), Vector3(x0 + 1.8, 3.2, -2.55)]), 0.012, 4)
+	cyl("lamp", Vector3(x0 + 1.8, 3.08, -2.55), 0.035, 0.04, 0.12, 8)
+	_add_lamp(Vector3(x0 + 1.8, 2.9, -2.2), Color(1.0, 0.8, 0.55), 6.0, 1.1, 0.2)
 
 
 ## 大秤：童年到中年是一杆吊在三脚架上的大杆秤、秤砣比人头大；老了换成电子台秤，老秤靠在墙上

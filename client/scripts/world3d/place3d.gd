@@ -75,6 +75,7 @@ func rod(pts: Array, rad: float, col: Color, seg := 6) -> void:
 	Kit.tube_into(_tool("c"), p, rad, seg, -1.0, col)
 	if rad > 0.011 and _hull_ok("c", p[0].z + rad, Vector3(rad * 2.0, 0.5, rad * 2.0)):
 		Kit.tube_into(_hull_tool(), p, rad + HULL_W * 0.8, seg)
+	_clear_tube(p, rad)
 
 
 ## 霓虹管：key = neon_a（青）/ neon_b（梅）/ glow（暖黄）
@@ -97,6 +98,7 @@ func ell(c: Vector3, rr: Vector3, col: Color, seg := 12, rings := 8, key := "c")
 	_ell_into(_tool(key), c, rr, col, seg, rings)
 	if _hull_ok(key, c.z + rr.z, rr * 2.0):
 		_ell_into(_hull_tool(), c, rr + Vector3.ONE * HULL_W, col, seg, rings)
+	behind.put(c.x - rr.x, c.x + rr.x, c.y - rr.y, c.y + rr.y, c.z + rr.z)
 
 
 func _ell_into(st: SurfaceTool, c: Vector3, rr: Vector3, col: Color, seg: int, rings: int) -> void:
@@ -122,6 +124,13 @@ func prism(poly: Array, z0: float, z1: float, col: Color, xf := Transform3D.IDEN
 	if Geometry2D.is_polygon_clockwise(p):
 		p.reverse()
 	_prism_into(_tool(key), p, z0, z1, col, xf)
+	var lo := p[0]
+	var hi := p[0]
+	for q in p:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var box := xf * AABB(Vector3(lo.x, lo.y, minf(z0, z1)), Vector3(hi.x - lo.x, hi.y - lo.y, absf(z1 - z0)))
+	behind.put(box.position.x, box.end.x, box.position.y, box.end.y, box.end.z)
 	if _hull_ok(key, (xf * Vector3(0, 0, maxf(z0, z1))).z, Vector3(0.5, 0.5, 0.2)):
 		var big := Geometry2D.offset_polygon(p, HULL_W)
 		if not big.is_empty():

@@ -351,6 +351,19 @@ func _initialize() -> void:
 		check(signf(go) == side and absf(stood + go - 1000.0) > 960.0 * 0.27, "站在墙缝旁边，镜头没往屋里挪：%.0f" % go)
 		check(absf(go) < 960.0 * 0.3, "为了让墙缝，把人挤到画面边上了：%.0f" % go)
 	check(View.seam_shift(1600.0, 1600.0, [1000.0], 960.0) == 0.0 and View.seam_shift(500.0, 500.0, [], 960.0) == 0.0, "离墙缝老远也挪")
+	# 头上别长东西：背后立着一根杆，镜头往旁边让一步，杆从头旁边过；没东西、让前头的墙挡住了、不许挪的都不动
+	var Clear := preload("res://scripts/world3d/clear3d.gd")
+	var eye := Vector3(10.0, 2.2, 6.5)
+	var head := [Vector3(10.0, 2.0, Clear.HEAD_R)]
+	var back: RefCounted = Clear.new()
+	check(back.step_aside(eye, head) == 0.0, "背后什么都没有，镜头也挪")
+	back.put(9.84, 9.92, 0.0, 5.0, -4.0)
+	var aside: float = back.step_aside(eye, head)
+	check(aside != 0.0 and absf(aside) <= Clear.REACH + 0.001, "头后头立着杆，镜头没让，或者让过头了：%.2f" % aside)
+	check(back.hits(eye + Vector3(aside, 0, 0), head) < back.hits(eye, head) - 0.4, "让了一步，杆还在头上")
+	check(back.step_aside(eye, head, func(_go: float) -> bool: return false) == 0.0, "不许挪的地方也挪了")
+	back.put(0.0, 20.0, 0.0, 5.0, -2.0, true)
+	check(back.step_aside(eye, head) == 0.0, "杆让墙挡着，看不见，镜头也挪")
 	# 天边没有楼的那几张，名字得是真有的图
 	for id: String in Stage3D.WILD:
 		check(Stage3D.BUILDERS.has(id), "WILD 里写了一张没有的图：%s" % id)

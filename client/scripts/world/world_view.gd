@@ -302,7 +302,41 @@ func _ahead_want(who: Actor) -> float:
 	var beside := other != null and other.visible and absf(other.position.y - who.position.y) < 60.0
 	var wide := get_viewport_rect().size.x / camera.zoom.x
 	var want := ahead_of(_ahead_dir, other.position.x - who.position.x if beside else INF, wide)
-	return want + seam_shift(who.position.x + want, who.position.x, _seams(), wide) if _still >= SEAM_STILL else want
+	if _still < SEAM_STILL:
+		_clear_key = []
+		return want
+	want += seam_shift(who.position.x + want, who.position.x, _seams(), wide)
+	return want + _clear(who, other if beside else null)
+
+
+## 站定了，看一眼头后头有没有竖线、挂件，有就再横挪一点（stage3d.step_aside）。
+## 只在站定那一下、或者谁站的地方变了才算，照推近以后的取景算：推的时候镜头还要往下落，照眼前的算，推完就不准了
+const EDGE := 0.34      ## 人离画面当中最多占画面宽的几成
+var _clear_key := []
+var _clear_go := 0.0
+
+func _clear(who: Actor, other: Actor) -> float:
+	if stage3d == null or not stage3d.active() or not push_on or watching != "":
+		return 0.0
+	if other != null and (absf(other.going) >= 8.0 or absf(other.position.x - who.position.x) > PUSH_NEAR):
+		return 0.0 if _clear_key.is_empty() else _clear_go
+	var key := [stage3d.set3d, roundi(who.position.x / 12.0), roundi(other.position.x / 12.0) if other != null else -1]
+	if key != _clear_key:
+		_clear_key = key
+		var gap := other.position.x - who.position.x if other != null else INF
+		var push := push_for(absf(gap), paired, PUSH_WAIT, PUSH_WAIT)
+		var wide := get_viewport_rect().size.x / (_zoom0 * push)
+		var seams := _seams()
+		var x := who.position.x
+		var at := x + ahead_of(_ahead_dir, gap, wide)
+		at += seam_shift(at, x, seams, wide)
+		var both := [who] if other == null else [who, other]
+		# 不把墙缝挪回当中，也不把人挤到画面边上
+		var ok := func(go: float) -> bool:
+			return absf(seam_shift(at + go, x, seams, wide)) < 30.0 and both.all(func(a: Actor) -> bool:
+				return absf(a.position.x - at - go) <= maxf(EDGE * wide, absf(a.position.x - at)))
+		_clear_go = stage3d.step_aside(Vector2(at, _push_y(push)), both, ok)
+	return _clear_go
 
 
 ## 镜头对着 at、人站在 who 的时候，要再挪多少才不把墙缝摆在画面当中：往人站的那间屋里挪
@@ -401,11 +435,20 @@ func _show_push() -> void:
 		return   # 2D 的图不推
 	camera.zoom = Vector2.ONE * _zoom0 * _push
 	var high := get_viewport_rect().size.y / camera.zoom.y
-	var bottom := _cam_floor + FOOT_ROOM_3D * pow(_push, -PUSH_FOOT)
-	camera.position.y = bottom - high * 0.5
+	var bottom := _push_bottom(_push)
+	camera.position.y = _push_y(_push)
 	# 限位取整、留一个像素的缝：推着的时候镜头听上面那个数的，不然一像素一像素地跳
 	camera.limit_bottom = ceili(bottom) + 1
 	camera.limit_top = floori(bottom - high) - 1
+
+
+func _push_bottom(push: float) -> float:
+	return _cam_floor + FOOT_ROOM_3D * pow(push, -PUSH_FOOT)
+
+
+## 推到 push 的时候，画面当中在多高
+func _push_y(push: float) -> float:
+	return _push_bottom(push) - get_viewport_rect().size.y / (_zoom0 * push) * 0.5
 
 
 func _ta() -> Actor:

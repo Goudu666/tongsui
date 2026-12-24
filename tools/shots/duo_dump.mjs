@@ -1,5 +1,6 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward / stairs> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward / stairs / alibi> <输出.json> [--seed=3] [--catch]
+//   串供有五场：--case=ball / class / moms / teacher / memory
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -10,9 +11,11 @@ const G = loadEngine(readFileSync(new URL("../../server/build/index.js", import.
 const C = G("CONTENT"), NAMES = { qing: "小满", mei: "阿蘅" }, me = "qing", pal = "mei";
 const s = G("lifeCreate")(seed, C);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
-const ev = C.events.find((e) => e.duo && e.duo.scene === scene) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
+const which = (process.argv.find((a) => a.startsWith("--case=")) || "--case=ball").slice(7);
+const ev = C.events.find((e) => e.duo && e.duo.scene === scene && (scene !== "alibi" || e.id === "u_alibi_" + which)) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
 s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
 if (scene === "stairs") { s.persons.qing.stats.body = process.argv.includes("--lean") ? 10 : 40; s.persons.mei.stats.body = 25; }
+if (scene === "alibi" && which === "memory") pastLife();
 const pe = (s.world.event = { eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] });
 const log = [];
 let t = 0;
@@ -21,6 +24,12 @@ const say = (body) => { log.push({ t: +t.toFixed(2), me: body }); take(G("duoInp
 const start = JSON.parse(JSON.stringify(G("duoView")(s, C, pe)));
 G("duoHandOver")(pe, pal, false);
 say({ hi: true });
+
+/** 「问记性的表」问的是这一辈子演过的：先替他们过上几桩 */
+function pastLife() {
+  const done = (scene, id, keep) => ({ turn: 3, age: 7, label: "", kind: "mirror", text: "", events: { qing: id, mei: id }, choices: {}, resonance: true, duo: { scene, out: "x", keep } });
+  s.log.push(done("alibi", "u_alibi_ball", { rows: [{ id: "kick", q: "", a: { qing: "我踢的", mei: "我踢的" }, same: false }] }), done("bike", "u_bike"), done("torch", "u_torch"), done("rain", "u_rain"));
+}
 
 /** 青这一边怎么动：一场一个 */
 const HANDS = {
@@ -143,6 +152,24 @@ const HANDS = {
       if (w.n[pal] > w.n[me]) { say({ step: 1 }); wait = 0.9; }
     };
   },
+};
+HANDS.alibi = () => {
+  /** 青：说好自己听见的那道，没听见的咳给对门听，第三道跟着它；--mute 一声不咳；--sick 咳个没完 */
+  const w = pe.duo.alibi, flag = (f) => process.argv.includes(f);
+  let wait = 3.4, told = false, left = -1, n = -1;
+  return () => {
+    if ((wait -= 0.1) > 0) return;
+    if (w.phase === "huddle") {
+      if (!told) { told = true; say({ tell: 1 }); wait = 2; } else if (w.go.qing === undefined) say({ go: 1 });
+      return;
+    }
+    if (w.phase === "match") { if (w.flip.qing <= w.n) { say({ flip: 1 }); wait = 0.8; } return; }
+    if (w.phase !== "ask" || w.ans.qing.length > w.n) return;
+    if (n !== w.n) { n = w.n; left = w.heard.qing === n || flag("--mute") ? 0 : flag("--sick") ? 5 : 2; wait = 1.6; return; }
+    if (left > 0) { left--; say({ cough: 1 }); wait = left ? 0.45 : 1.2; if (flag("--sick") && !left && w.cough.qing.used < 3) { left = 2; wait = 2.2; } return; }
+    if (w.heard.mei === n && w.ans.mei.length <= n) return;
+    say({ say: w.heard.qing === n || flag("--mute") ? w.told.qing ?? 1 : 1 }); wait = 0.6;
+  };
 };
 const act = HANDS[scene]();
 let entry = null;

@@ -342,11 +342,11 @@ func _apply_light() -> void:
 func _grade(pal: Array, up: float, night: float, overcast: float, at: Vector2) -> void:
 	Look.dress(post, float(shot.get("minute", 985.0)), night, overcast, false, 1.04, [pal[0], pal[1]])
 	var clear := (1.0 - overcast) * (1.0 - night)
-	post.set_shader_parameter("glow", lerpf(0.5, 0.7, up) + 0.5 * _flash)
+	post.set_shader_parameter("glow", lerpf(0.5, 0.46, up) + 0.5 * _flash)
 	post.set_shader_parameter("wash_at", at)
 	post.set_shader_parameter("wash_r", lerpf(0.7, 1.0, up))
 	post.set_shader_parameter("wash_col", pal[4])
-	post.set_shader_parameter("wash", clear * (lerpf(0.10, 0.20, up) + 0.28 * _flash))
+	post.set_shader_parameter("wash", clear * (lerpf(0.10, 0.13, up) + 0.28 * _flash))
 	post.set_shader_parameter("gain", lerpf(1.02, 1.08, up))
 	rim.visible = clear > 0.05
 	rim.look_at_from_position(Vector3.ZERO, Vector3(-0.42, -0.06, 0.90), Vector3.UP)

@@ -238,7 +238,7 @@ func _shop(x0: float, x1: float) -> void:
 			while gx < float(row[2]) - 0.08:
 				var gw := _rng.randf_range(0.07, 0.18)
 				var gh := _rng.randf_range(0.12, 0.32)
-				bx("goods", gx, gx + gw, sy + 0.03, sy + 0.03 + gh, rz - 0.32, rz - 0.06, goods[_rng.randi() % goods.size()])
+				bx(ns("goods"), gx, gx + gw, sy + 0.03, sy + 0.03 + gh, rz - 0.32, rz - 0.06, goods[_rng.randi() % goods.size()])
 				if rz > z - 1.0:
 					bx("paper", gx + 0.01, gx + gw - 0.01, sy + 0.03 + gh * 0.45, sy + 0.03 + gh * 0.69, rz - 0.06, rz - 0.054)
 				gx += gw + 0.015

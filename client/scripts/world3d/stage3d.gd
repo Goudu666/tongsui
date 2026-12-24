@@ -214,7 +214,7 @@ func _build_viewports() -> void:
 
 
 ## 照机器和档位定画多细。减面阈值是「换成省面的那一级以后，轮廓最多挪几个像素」：
-## 电脑上 2 比 1 少四成面、手机上 4 少六成，截图放大了比，人和景都看不出来（docs/STAGE3D.md「手机上」）
+## 电脑上 2、手机上 6：相机从 10 米挪到 6.5 米以后，手机上原来的 4 省得不够，早市一屏回到了 47 万面（docs/STAGE3D.md「手机上」）
 func _fit() -> void:
 	_render_scale = (0.8 if phone() else 1.0) * float(RUNGS[rung][0])
 	vp.mesh_lod_threshold = lod_px()
@@ -227,7 +227,7 @@ static func phone() -> bool:
 
 
 static func lod_px() -> float:
-	return (4.0 if phone() else 2.0) * float(RUNGS[rung][1])
+	return (6.0 if phone() else 2.0) * float(RUNGS[rung][1])
 
 
 func _resize() -> void:
@@ -722,7 +722,7 @@ func _apply_time() -> void:
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
 		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.36, 0.22, night))
-	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio)
+	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio, 2.5 if scene_id in SLANT_SETS else 1.8)
 	var day_dir := Look.sun_dir(scene_id, minute, scene_id in SLANT_SETS, scene_id in CLASS_SETS)
 	if set3d != null and "sun_to" in set3d and not set3d.sun_to.is_empty():
 		var by_day: Vector3 = set3d.sun_to.get("day", day_dir)
@@ -767,7 +767,8 @@ func _apply_time() -> void:
 	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
 	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
-	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * 0.4, early * 0.4), 0.0, 1.0)
+	# 阴天、下雨下雪的白天：屋里早早开了灯，灯是暖的、窗外是冷的，不然一屋子一个灰
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4), early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
 	if set3d != null and "neon_lift" in set3d:

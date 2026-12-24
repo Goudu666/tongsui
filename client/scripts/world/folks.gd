@@ -23,10 +23,10 @@ const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "l
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
 ## 给主角让地方：主角停下来（做事，或者站住看看）、和街坊叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）
-const GIVE_NEAR := 92.0   ## 叠得多近才算挡着
-const GIVE_WAIT := 0.8    ## 停下来多久之后才挪（刚到跟前不动）
-const GIVE_ROOM := 112.0  ## 挪到离主角这么远：两个人的轮廓分得开，截图里不会头后面长出个人
-const GIVE_MAX := 190.0   ## 最多挪这么远：摊主还在自己摊子跟前
+const GIVE_NEAR := 124.0  ## 叠得多近才算挡着（3D 的人比 2D 大三成，92 的时候肩膀还蹭着）
+const GIVE_WAIT := 0.5    ## 停下来多久之后才挪（刚到跟前不动）
+const GIVE_ROOM := 150.0  ## 挪到离主角这么远：两个人的轮廓分得开，截图里不会头后面长出个人
+const GIVE_MAX := 230.0   ## 最多挪这么远：摊主还在自己摊子跟前
 const GIVE_SPEED := 70.0  ## 慢慢踱过去（像迈了一步），不是滑
 const BACK_WAIT := 1.2    ## 人走了等一下再踱回原处
 

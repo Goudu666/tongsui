@@ -481,7 +481,9 @@ func _assemble_human(m: Dictionary) -> void:
 		if _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
 			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
 		elif str(q[0]) == "cloth" and bool(look.get("thrift", false)):
-			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来。主角不省：大衣扣子会没
+			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来
+		elif str(q[0]) == "cloth":
+			mi.lod_bias = 1.5                               # 主角的衣服晚一级省：再早大衣扣子会没
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):

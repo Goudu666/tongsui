@@ -256,13 +256,15 @@ func hang(at: Vector3, phase: float, amp: float, parent: Node3D = null) -> Node3
 
 ## 搭一批东西搭到一半，插进去搭一件单独的（会动的），搭完接着原来那批
 func nested(f_build: Callable) -> void:
-	var keep := [_st, _hull, _prop_st, _prop_line]
+	var keep := [_st, _hull, _prop_st, _prop_line, _prop_lump, _prop_box]
 	_begin()
 	f_build.call()
 	_st = keep[0]
 	_hull = keep[1]
 	_prop_st = keep[2]
 	_prop_line = keep[3]
+	_prop_lump = keep[4]
+	_prop_box = keep[5]
 
 
 ## 绳上晾的一件：kind = shirt / pants / sheet / towel / sock。坐标以夹子那点为 0

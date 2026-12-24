@@ -570,10 +570,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		# 人只在脚下这层地面上左右走：点哪儿，走到那个横坐标
-		var target := Vector2(clampf(get_global_mouse_position().x, 0.0, float(scene.get("width", map.size[0]))), me().position.y)
+		var target := Vector2(off_seam(clampf(get_global_mouse_position().x, 0.0, float(scene.get("width", map.size[0])))), me().position.y)
 		me().walk_target = target
 		_tap_fx = target
 		_tap_t = 0.0
+
+
+## 剖开的图上，两间屋子中间立着一道墙的切面。点到墙上的，停在墙旁边：站在墙缝里，人像被切成两半，截图也没法看
+const SEAMED := ["building", "primary", "middle", "rental", "newhome", "hospital", "yard", "villa", "tongzi", "compound", "library", "station", "store", "lane", "hotel", "arcade", "nook", "cinema"]
+const SEAM := 58.0
+
+
+func off_seam(x: float) -> float:
+	var sid := str(scene.get("id", ""))
+	if not sid in SEAMED:
+		return x
+	for z in map.get("zones", []):
+		var at := float(z.rect[0])
+		if str(z.get("scene", "")) == sid and at > 0.0 and absf(x - at) < SEAM:
+			return at + (SEAM if x >= at else -SEAM)
+	return x
 
 
 ## 断线重连 / 进房时的快照：所有人直接放到服务器的位置

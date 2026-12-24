@@ -180,6 +180,8 @@ func _begin() -> void:
 	_hull = null
 	_prop_st = {}
 	_prop_line = {}
+	_prop_lump = {}
+	_prop_box = {}
 
 
 # ----------------------------------------------------------------------
@@ -365,6 +367,10 @@ const PROP_SPAN := 9.0
 const BLOOM_KEY := 1000  ## 地里的花（bloom_*）另记一套段号：冬天整批收起来，雪地里不开花
 var _prop_st := {}    ## 第几段 → SurfaceTool
 var _prop_line := {}  ## 同上，描边
+## 一筐一筐堆着的（一筐菜两三千面）：影子拿一只方盒子顶替，面数省一半，地上看不出来。盒子只到东西的半腰，筐里的菜不会被自己遮黑
+const LUMPS := ["tray_", "basket_", "cabbage_", "crates", "coal_stack", "skewer_top", "jianbing_top", "planter_long", "pots_row"]
+var _prop_lump := {}  ## 第几段 → 这几样东西，自己不投影
+var _prop_box := {}   ## 同上，替它们投影的盒子
 
 
 ## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
@@ -381,7 +387,12 @@ func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	var k := floori(at.x / PROP_SPAN) + (BLOOM_KEY if n.begins_with("bloom") else 0)
 	var m: Mesh = _prop_mesh[n]
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at)
-	_span_tool(_prop_st, k).append_from(m, 0, xf)
+	var lump := LUMPS.any(func(x: String) -> bool: return n.begins_with(x))
+	var far := at.z < -7.0      # 影子落在看不见的地上，和远处的树一样不投
+	_span_tool(_prop_lump if lump or far else _prop_st, k).append_from(m, 0, xf)
+	if lump and not far:
+		var whole := m.get_aabb()
+		Kit.box_into(_span_tool(_prop_box, k), whole.size * Vector3(0.94, 0.55, 0.94), xf * Transform3D(Basis(), whole.position + whole.size * Vector3(0.5, 0.275, 0.5)))
 	for f: AABB in _soles(n, m):
 		var box := xf * f
 		_foot("props", box.position, box.end, true)
@@ -408,12 +419,29 @@ func _commit_props(parent: Node3D, shadows: bool) -> void:
 		parent.add_child(mi)
 		if k > BLOOM_KEY / 2:
 			_by_season.append([mi, ["spring", "summer", "autumn"]])
+	for k: int in _prop_lump:
+		var mi := MeshInstance3D.new()
+		mi.name = "props"
+		mi.mesh = (_prop_lump[k] as SurfaceTool).commit()
+		mi.material_override = _mat("props")
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+		if k > BLOOM_KEY / 2:
+			_by_season.append([mi, ["spring", "summer", "autumn"]])
+		if shadows and _prop_box.has(k):
+			var box := MeshInstance3D.new()
+			box.name = "props_box"
+			box.mesh = (_prop_box[k] as SurfaceTool).commit()
+			box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			parent.add_child(box)
 	for k: int in _prop_line:
 		var line := _line_mi(parent, "props_line", _prop_line[k])
 		if k > BLOOM_KEY / 2:
 			_by_season.append([line, ["spring", "summer", "autumn"]])
 	_prop_st = {}
 	_prop_line = {}
+	_prop_lump = {}
+	_prop_box = {}
 
 
 ## 各张图里零散用 Kit.mat 上色的小东西（不走批次的）：换成同一套料，明暗才跟别的一样是硬边两块；够大的再加一圈描边。
@@ -1146,16 +1174,26 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	clumps.append([crown + Vector3(0, 2.7 * s, 0), 0.7])
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shade: SurfaceTool = null
+	if at.z >= -7.0:   # 远处的树：影子落在看不见的地上，不进阴影图
+		shade = SurfaceTool.new()
+		shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for c in clumps:
 		var r: float = (float(c[1]) + _rng.randf() * 0.2) * s * (0.85 if kind == "willow" else 1.0)
 		var off: Vector3 = (c[0] as Vector3) - at + (Vector3(0, -0.6 * s, 0) if kind == "willow" else Vector3.ZERO)
-		_crown(st, off, Vector3(r * 1.1, r * (1.35 if kind == "willow" else 0.82), r), 26, 0.62 * s)
+		_crown(st, off, Vector3(r * 1.1, r * (1.35 if kind == "willow" else 0.82), r), 26, 0.62 * s, shade)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
-	if at.z < -7.0:   # 远处的树：影子落在看不见的地上，不进阴影图
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
+	if shade != null:
+		var dark := MeshInstance3D.new()
+		dark.name = "crown_shade"
+		dark.mesh = shade.commit()
+		dark.material_override = mat
+		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		holder.add_child(dark)
 	_foliage.append([holder, mat, kind])
 
 
@@ -1172,8 +1210,12 @@ func _core(st: SurfaceTool, r: Vector3, xf: Transform3D, seg: int, rings: int) -
 
 
 ## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
-func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) -> void:
+## shade：另记一份给阴影图，叶片照抄，芯粗一档
+func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, shade: SurfaceTool = null) -> void:
 	_core(st, r * 0.86, Transform3D(Basis(), c), 10, 7)
+	var into := [st] if shade == null else [st, shade]
+	if shade != null:
+		_core(shade, r * 0.86, Transform3D(Basis(), c), 6, 4)
 	for i in cards:
 		# 撒在朝镜头的大半个球面上
 		var v := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.9, 1.0), _rng.randf_range(-0.25, 1.0))
@@ -1192,10 +1234,11 @@ func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) ->
 		var q := [at - right * h - up * h, at + right * h - up * h, at + right * h + up * h, at - right * h + up * h]
 		var uv := [Vector2(2, 0), Vector2(3, 0), Vector2(3, 1), Vector2(2, 1)]
 		for k in [0, 2, 1, 0, 3, 2]:
-			st.set_color(tint)
-			st.set_normal(n)
-			st.set_uv(uv[k])
-			st.add_vertex(q[k])
+			for t: SurfaceTool in into:
+				t.set_color(tint)
+				t.set_normal(n)
+				t.set_uv(uv[k])
+				t.add_vertex(q[k])
 
 
 # ----------------------------------------------------------------------

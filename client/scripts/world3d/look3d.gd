@@ -42,9 +42,9 @@ static func dusk(minute: float) -> float:
 
 
 ## 照光比把影色调亮或压暗：颜色还是那个颜色。阴天没有主次，夜里归夜里的那一套
-static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0, times := 1.0) -> Color:
+static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0, times := 1.0, dull := 1.8) -> Color:
 	var r: Array = RATIO.get(id, RATIO_OUT)
-	var ratio := lerpf(lerpf(float(r[0]), float(r[1]), dusk(minute)) * times, 1.8, wet)
+	var ratio := lerpf(lerpf(float(r[0]), float(r[1]), dusk(minute)) * times, dull, wet)
 	if forced > 0.0:
 		ratio = forced
 	var want := key.get_luminance() / pow(ratio, 1.0 / 2.2)

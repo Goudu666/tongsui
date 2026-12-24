@@ -213,6 +213,13 @@ function pair(age = 8) {
   assert.equal(G("roomAutoOn")(r.state, "qing"), true);
   r.leave([qa]);
   assert.equal(G("roomAutoOn")(r.state, "qing"), false, "人走了归影子");
+  // 两个人都照着过，刚连回来（那双手还没长出来）：头一跳就去问对门在干什么，房间不能倒（12-24）
+  r.join([qa]);
+  const both = r.life();
+  for (const k of ["qing", "mei"]) if (!both.persons[k].focus) pick(both, G("focusCan")(both, C, k)[0]);
+  delete r.state.autos;
+  assert.ok(G("roomAutoOn")(r.state, "qing") && G("roomAutoOn")(r.state, "mei"));
+  assert.equal(r.loop(), true);
 }
 
 // ---------- 7. 岔口：TA 在做别的事，问一声 ----------

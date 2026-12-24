@@ -362,7 +362,7 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
 /** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
 function roomMate(state: LifelineMatch, role: Role): PalMate {
   var you = lifeOther(role), auto = roomAutoOn(state, you);
-  var them = auto ? state.autos![you]!.pal : state.pals ? state.pals[you] : null;
+  var them = auto ? roomAutoOf(state, you).pal : state.pals ? state.pals[you] : null;
   var plan = them && them.plan;
   var call = plan && plan.act && (auto ? plan.why === "seek" : plan.why === "invite") ? plan.act.id : null;
   var pe = state.record.life!.world ? state.record.life!.world!.event : null;

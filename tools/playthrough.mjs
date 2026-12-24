@@ -677,7 +677,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
-  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited }));
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎

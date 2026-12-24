@@ -50,8 +50,8 @@ interface WishContent {
   list: WishDef[];
 }
 
-/** 一桩心愿做到哪儿了。at：上一回是哪一段记的（turn × 10 + 段），同一段里做几回只记一回；done：了了那年几岁；alone：对门不在了，一个人了的 */
-interface WishState { id: string; n: number; at?: number; done?: number; alone?: boolean }
+/** 一桩心愿做到哪儿了。at：上一回是哪一段记的（turn × 10 + 段），同一段里做几回只记一回；done：了了那年几岁；alone：对门不在了，一个人了的；of：这一桩原来是谁的（TA 先走了，留下的那个接过来的） */
+interface WishState { id: string; n: number; at?: number; done?: number; alone?: boolean; of?: Role }
 
 interface Content { wishes?: WishContent }
 
@@ -61,7 +61,7 @@ interface Person {
 }
 
 /** 长卷上的一条：new 是这一回新得的几桩；id 是了了的那桩，count 是 [了了几桩, 一共几桩] */
-interface WishLogInfo { role: Role; id?: string; title?: string; alone?: boolean; count?: [number, number]; new?: { id: string; title: string; from: string }[] }
+interface WishLogInfo { role: Role; id?: string; title?: string; alone?: boolean; count?: [number, number]; of?: Role; new?: { id: string; title: string; from: string }[] }
 
 interface LogEntry { wish?: WishLogInfo }
 
@@ -154,6 +154,10 @@ function wishSync(s: LifeState, c: Content, out: LogEntry[]): void {
   for (var i = 0; i < ROLES.length; i++) {
     var role = ROLES[i];
     var p = s.persons[role];
+    if (p.alive && p.wishes) {
+      var took = wishTake(s, c, role);
+      if (took) out.push(took);
+    }
     if (!p.alive || p.wishes) continue;
     var got = wishPick(s, c, role, W.first, true);
     p.wishes = got.map(function (d) { return { id: d.id, n: 0 }; });
@@ -163,6 +167,28 @@ function wishSync(s: LifeState, c: Content, out: LogEntry[]): void {
     s.log.push(e);
     out.push(e);
   }
+}
+
+/**
+ * TA 先走了，心里还有没了的：留下的那个人接过来一桩，只接一桩。挑做得最多的那桩（差得最少，TA 最惦记），一样多挑和自己的那桩。
+ * 接着 TA 做到的地方往下做，不从头来。原来对门一走，剩下的日子一天只有一件小事；这是给那几天的
+ */
+function wishTake(s: LifeState, c: Content, role: Role): LogEntry | null {
+  var p = s.persons![role], from = lifeOther(role), gone = s.persons![from];
+  if (!p.alive || gone.alive || !p.wishes || !gone.wishes) return null;
+  if (p.wishes.some(function (w) { return !!w.of; })) return null;
+  var best: WishState | null = null, bd: WishDef | null = null;
+  for (var i = 0; i < gone.wishes.length; i++) {
+    var st = gone.wishes[i], d = wishFind(c, st.id);
+    if (!d || st.done !== undefined || p.wishes.some(function (w) { return w.id === st.id; })) continue;
+    if (!best || st.n > best.n || (st.n === best.n && d.pair && !bd!.pair)) { best = st; bd = d; }
+  }
+  if (!best || !bd) return null;
+  p.wishes = p.wishes.concat([{ id: best.id, n: best.n, of: from }]);
+  var e = lifeEntry(s, "wish", gone.name + "心里还搁着一桩事，" + p.name + "接过来了。");
+  e.wish = { role: role, of: from, new: wishNew([bd]), count: [wishDone(p), p.wishes.length] };
+  s.log.push(e);
+  return e;
 }
 
 /**
@@ -181,7 +207,7 @@ function wishStep(s: LifeState, c: Content, role: Role, act: Action, together: b
   var out: { tie?: { f: string; l: string; k?: string }; tp?: [number, number, string]; logs: LogEntry[] } = { logs: [] };
   var hit = false;
   var waiting: [number, number, string] | null = null;
-  var finished: WishDef[] = [];
+  var finished: WishDef[] = [], owed: { [id: string]: Role } = {};
   for (var i = 0; i < p.wishes.length; i++) {
     var st = p.wishes[i];
     var d = wishFind(c, st.id);
@@ -197,10 +223,12 @@ function wishStep(s: LifeState, c: Content, role: Role, act: Action, together: b
     }
     hit = true;
     var ns: WishState = { id: st.id, n: st.n + 1, at: stamp };
+    if (st.of) ns.of = st.of;
     if (ns.n >= d.need) {
       ns.done = age;
       if (d.pair && !other.alive) ns.alone = true;
       finished.push(d);
+      if (st.of) owed[d.id] = st.of;
     } else if (!out.tp) out.tp = [ns.n, d.need, "心愿"];
     list.push(ns);
   }
@@ -216,11 +244,12 @@ function wishStep(s: LifeState, c: Content, role: Role, act: Action, together: b
       s.memories.push({ title: fd.memory, eventId: WISH_PREFIX + fd.id, turn: s.turn, age: age, vivid: 3 });
     }
     // 了了一桩，心里又冒出一桩（补到 most 桩为止）
-    var more: WishDef[] = p.wishes.length < W.most ? wishPick(s, c, role, 1, false) : [];
+    var more: WishDef[] = p.wishes.length < W.most && !owed[fd.id] ? wishPick(s, c, role, 1, false) : [];
     if (more.length) p.wishes = p.wishes.concat(more.map(function (m) { return { id: m.id, n: 0 }; }));
     var e = lifeEntry(s, "wish", alone && fd.alone ? fd.alone : fd.done);
     e.wish = { role: role, id: fd.id, title: fd.title, count: [wishDone(p), p.wishes.length] };
     if (alone) e.wish.alone = true;
+    if (owed[fd.id]) e.wish.of = owed[fd.id];
     if (more.length) e.wish.new = wishNew(more);
     s.log.push(e);
     out.logs.push(e);
@@ -286,16 +315,25 @@ function wishEndingText(s: LifeState, c: Content): string {
   for (var r = 0; r < ROLES.length; r++) {
     var p = s.persons[ROLES[r]];
     if (!p.wishes || !p.wishes.length) continue;
-    var left: string[] = [];
+    var left: string[] = [], took = "";
     var total = 0;
+    var heir = s.persons[lifeOther(ROLES[r])];
     for (var i = 0; i < p.wishes.length; i++) {
       var d = wishFind(c, p.wishes[i].id);
-      if (!d) continue;
+      if (!d || p.wishes[i].of) continue; // 接过来的那桩算在原来那个人头上
       total++;
-      if (p.wishes[i].done === undefined) left.push(d.left);
+      if (p.wishes[i].done !== undefined) continue;
+      var id = p.wishes[i].id;
+      if ((heir.wishes || []).some(function (w) { return w.id === id && !!w.of && w.done !== undefined; })) took = d.title;
+      else left.push(d.left);
     }
     if (!total) continue;
-    var done = total - left.length;
+    var done = total - left.length - (took ? 1 : 0);
+    if (took) {
+      out += p.name + "心里的" + wishCount(total) + "事，" + (done ? "了了" + wishCount(done) + "。" : "都没来得及。") + (left.length ? left.join("；") + "。" : "");
+      out += "「" + took + "」那一桩，是" + heir.name + "替着了了的。\n";
+      continue;
+    }
     if (!left.length) out += p.name + "心里的" + wishCount(total) + "事，都了了。\n";
     else if (!done) out += p.name + "心里搁着" + wishCount(total) + "事，都没来得及。" + left.join("；") + "。\n";
     else out += p.name + "心里的" + wishCount(total) + "事，了了" + wishCount(done) + "。" + left.join("；") + "。\n";

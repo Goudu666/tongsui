@@ -375,8 +375,11 @@ function worldStartDay(s: LifeState, c: Content) {
     var far = outsideFar(s, c, role);
     var mayMeet = function (e: LifeEvent): boolean { return e.kind === "solo" && birthEventHere(s, c, e, [role]) && lifeEligible(e, t, flags, mine, ctx) && outsideEither(e, [flags]) && outsideLocal(s, c, e, far, role) && reach(e, role); };
     var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
-    if (solos.length > 0 && lifeRand(s) < focusSolo(c, persons[role])) {
-      var pick = lifePickWeighted(s, solos, function (e) { return e.weight; })!;
+    // 六十岁以后五年才一个日子：两个人都在的那两三天，关口、主线已经够满，各自的小事让一让；对门走了以后的日子，每天必有一件，先说那几件跟 TA 有关的
+    var lone = t.stage === "old" && ctx.alone;
+    var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
+    if (solos.length > 0 && lifeRand(s) < chance) {
+      var pick = lifePickWeighted(s, solos, function (e) { return lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight; })!;
       fate[role] = pick.id;
     }
     // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来

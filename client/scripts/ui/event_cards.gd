@@ -751,7 +751,7 @@ func show_wish(e: Dictionary) -> void:
 	m._open_modal()
 	m._stand([[m.my_role, "yes" if WishCard.is_done(e) else "so"]])
 	m._keep_result()
-	WishCard.build(m.modal_body, e, m.my_role)
+	WishCard.build(m.modal_body, e, m.my_role, str(m.names.get(m._other(), "TA")))
 	m._gap(m.modal_body, 4)
 	m._primary(m.modal_body, "嗯", m._close_modal)
 

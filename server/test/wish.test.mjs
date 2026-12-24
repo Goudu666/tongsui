@@ -255,6 +255,31 @@ function nextSlot(s) {
   assert.ok(!g.lines.some((l) => l.by.includes("和对门")), "纸带上不再写「和对门」");
 }
 
+// ---------- 5½. TA 先走了，心里还有没了的：接过来一桩，接着往下做 ----------
+{
+  const s = dayAt(75, 2);
+  s.persons.mei.wishes = [{ id: "tea", n: 0 }, { id: "chess", n: 1 }, { id: "book", n: 3, done: 72 }];
+  s.persons.qing.wishes = [{ id: "choir", n: 2, done: 71 }];
+  const out = [];
+  G("wishSync")(s, C, out);
+  assert.equal(out.length, 0, "两个人都在，各是各的");
+  s.persons.mei.alive = false;
+  G("wishSync")(s, C, out);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].wish.of, "mei");
+  assert.equal(JSON.stringify(mine(s, "qing", "chess")), JSON.stringify({ id: "chess", n: 1, of: "mei" }), "差得最少的那桩，接着 TA 做到的地方");
+  G("wishSync")(s, C, out);
+  assert.equal(out.length, 1, "只接一桩");
+  assert.ok(G("wishEndingText")(s, C).startsWith("青心里的一桩事，都了了。"), "接过来的不算自己的");
+  const need = wish("chess").need;
+  s.persons.qing.wishes = s.persons.qing.wishes.map((w) => (w.of ? { ...w, n: need - 1 } : w));
+  at(s, "qing", "chess_table");
+  const e = doIt(s, "qing", "chess_table", "chess").logs.find((x) => x.kind === "wish");
+  assert.equal(e.wish.of, "mei");
+  assert.equal(e.wish.new, undefined, "替 TA 了的，自己心里不再冒新的");
+  assert.ok(G("wishEndingText")(s, C).includes(`「${wish("chess").title}」那一桩，是青替着了了的。`));
+}
+
 // ---------- 6. 整段押上（做到点）也记一回 ----------
 {
   const s = dayAt(65, 1);

@@ -83,7 +83,7 @@ static func summary(wishes: Variant, defs: Variant) -> Dictionary:
 			by_id[str(d.get("id", ""))] = d
 	var paired := false
 	for w in wishes:
-		if not w is Dictionary or not by_id.has(str(w.get("id", ""))):
+		if not w is Dictionary or not by_id.has(str(w.get("id", ""))) or str(w.get("of", "")) != "":  # 替 TA 接过来的那桩算在 TA 头上
 			continue
 		var d: Dictionary = by_id[str(w.id)]
 		if w.get("done") != null:
@@ -121,7 +121,7 @@ static func draw_text(age: int, n: int) -> String:
 
 
 ## 往 parent 里摆那张卡。发心愿：一桩一行（要去做的事 + 这桩是从哪儿来的）；了了一桩：那一句，后面跟着心里又冒出来的那桩
-static func build(parent: Container, e: Dictionary, me: String) -> void:
+static func build(parent: Container, e: Dictionary, me: String, their_name := "TA") -> void:
 	var w: Dictionary = e.get("wish") if e.get("wish") is Dictionary else {}
 	var color := P.role_color(me)
 	var head := HBoxContainer.new()
@@ -132,7 +132,8 @@ static func build(parent: Container, e: Dictionary, me: String) -> void:
 	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fresh: Array = w.get("new") if w.get("new") is Array else []
 	if is_done(e):
-		Kit.label(parent, "了了一桩：%s" % str(w.get("title", "")), P.FS_BODY, P.INK_MID)
+		var whose := "替%s了了一桩" % their_name if str(w.get("of", "")) != "" else "了了一桩"
+		Kit.label(parent, "%s：%s" % [whose, str(w.get("title", ""))], P.FS_BODY, P.INK_MID)
 		Kit.rule(parent, Color(P.INK, 0.25))
 		Kit.label(parent, str(e.get("text", "")), 44, P.INK)
 		var c: Variant = w.get("count")
@@ -140,6 +141,9 @@ static func build(parent: Container, e: Dictionary, me: String) -> void:
 			Kit.label(parent, "心里的事，了了 %d / %d 桩。" % [int(c[0]), int(c[1])], P.FS_LABEL, color.darkened(0.2))
 		if not fresh.is_empty():
 			Kit.label(parent, "心里又冒出一桩。", P.FS_LABEL, P.INK_MID)
+	elif str(w.get("of", "")) != "":
+		Kit.label(parent, "%s心里还搁着一桩事。你接过来了。" % their_name, 44, P.INK)
+		Kit.rule(parent, Color(P.INK, 0.25))
 	else:
 		Kit.label(parent, draw_text(int(e.get("age", 0)), fresh.size()), 44, P.INK)
 		Kit.rule(parent, Color(P.INK, 0.25))

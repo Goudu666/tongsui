@@ -598,7 +598,7 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   var fresh = function (list: { spot: Spot; act: Action }[]) { var l = list.filter(function (x) { return done.indexOf(x.act.id) < 0; }); return l.length ? l : list; };
   // 心里搁着的那桩，一个人就能了的，隔三差五去做
   var mine = free.filter(function (x) { return wishWants(s, c, role, x.act.id) && (alone || !wishWants(s, c, role, x.act.id, true)); });
-  if (mine.length && Math.random() < 0.3) return go(palNearest(mine, far)!, "wish");
+  if (mine.length && Math.random() < (alone ? 0.75 : 0.3)) return go(palNearest(mine, far)!, "wish"); // 一个人的日子，心里那几桩就是要紧事
 
   if (f.kind === "you" || f.kind === "free") {
     var pool = f.kind === "you" ? free.filter(function (x) { return !!x.act.together && (x.act.needs.mood || 0) >= 6 && palBoth(s, c, you, x); }) : free.filter(function (x) { return x.act.money <= 0; });

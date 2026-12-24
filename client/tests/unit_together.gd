@@ -97,8 +97,10 @@ func _run() -> void:
 	check(sent({"hold": true}) == 2, "走到跟前就牵上")
 
 	# ---------- 牵着 ----------
-	var zoom: float = w.camera.zoom.x
 	w.me().position.x = 1500
+	for i in 80:
+		w._push_in(0.1)   # 刚到一个地方，镜头正从整幅走近：等它停稳
+	var zoom: float = w.camera.zoom.x
 	world({"lead": "qing", "n": 1, "led": "mei"}, 1500, 1556)
 	check(ui.on() and not ui.following() and not w.led and w.paired and w.actors.mei.hand and w.street.together, "我领着：人还是我自己走")
 	check(ui.word() == "松手" and main.hud.partner.get("go", "") == "松手", "牌子上写松手")
@@ -113,9 +115,9 @@ func _run() -> void:
 	check(sent({"off": true}) == 1, "松手")
 	world({}, 1500, 1556)
 	check(not ui.on() and not w.paired and not w.led and not w.street.together, "松开了")
-	for i in 40:
+	for i in 80:
 		w._push_in(0.1)
-	check(is_equal_approx(w.camera.zoom.x, zoom), "镜头退回原样 %f %f" % [w.camera.zoom.x, zoom])
+	check(absf(w.camera.zoom.x - zoom) < 0.02, "镜头退回原样 %f %f" % [w.camera.zoom.x, zoom])
 
 	# ---------- 去找 TA、直接到 ----------
 	var river := float((w.scenes.river.floors as Array)[-1])

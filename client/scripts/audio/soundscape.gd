@@ -43,7 +43,9 @@ var _pool_i := 0
 var _cache: Dictionary = {}
 var _minute := -1.0
 var _clock := 0.0
-var _zw: Dictionary = {}        ## 这一帧里按 reach 缓存的地点分量（听的人这一帧只在一个地方）
+var _zw: Dictionary = {}        ## 按 reach 缓存的地点分量。挪动超过 STIR 才重算：每帧把所有地方过十几遍，曾占早市脚本的四分之一
+var _zw_at := Vector2.INF       ## 上回算的时候人在哪儿
+const STIR := 8.0               ## 像素，不到十厘米：音量差不出一个听得见的数，底下还有一层慢慢靠过去
 var _weather := ""
 var _weather_db: Dictionary = {}
 var _spots: Dictionary = {}     ## 点位 id -> 位置
@@ -283,7 +285,9 @@ func update(delta: float, pos: Vector2, minute: float, stage: String, season: St
 	var prev := _minute
 	_minute = minute
 	_clock += delta
-	_zw.clear()
+	if pos.distance_squared_to(_zw_at) > STIR * STIR:
+		_zw.clear()
+		_zw_at = pos
 	_here = pos
 	var near := 0.0
 	for b in _beds:

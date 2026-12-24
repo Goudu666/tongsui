@@ -33,6 +33,7 @@ h1 { margin: 0; font-size: 56px; font-weight: 400; letter-spacing: 0.4em; paddin
 #note.err { opacity: 1; color: var(--mei); }
 		</style>
 		<script src="parts.js"></script>
+		<script src="stream.js"></script>
 		<script src="tongsui-local.js"></script>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -71,10 +72,102 @@ h1 { margin: 0; font-size: 56px; font-weight: 400; letter-spacing: 0.4em; paddin
 	};
 }());
 		</script>
+		<script>
+// 边玩边下（web/stream.mjs 切的块，stream.js 写着清单）：开头几块下完就开门，剩下的在后台一块块接着下。
+// 引擎照旧当整个包都在；它读到的地方还没下来，就在这儿当场取，画面顿一下，不会缺东西。
+(function () {
+	const S = window.TONGSUI_STREAM || null;
+	if (!S) return;
+	const have = new Array(S.parts.length);
+	const coming = new Array(S.parts.length);
+	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+	const T = window.TongsuiPack = { late: 0, lost: false, reads: /[?&]trace/.test(location.search) ? [] : null, mount, ready: () => have.filter(Boolean).length / have.length };
+
+	async function part(i, low) {
+		for (let n = 0; ; n++) {
+			if (have[i]) return have[i];
+			try {
+				const r = await rawFetch(S.parts[i], low ? { priority: 'low' } : {});
+				if (!r.ok) throw new Error(r.status);
+				return (have[i] = have[i] || new Uint8Array(await r.arrayBuffer()));
+			} catch (e) {
+				if (!low && n >= 4) throw new Error('取不到 ' + S.parts[i]);
+				await wait(Math.min(30000, 1000 * 2 ** n));      // 后台的一直试：断网了等它回来
+			}
+		}
+	}
+	const get = (i, low) => (coming[i] = coming[i] || part(i, low).finally(() => { coming[i] = null; }));
+
+	// 玩到了还没下来：停在这儿取。主线程上的同步请求不给二进制，拿文本的样子取，再一个字符一个字节拆
+	function now(i) {
+		T.late++;
+		for (let n = 0; n < 5; n++) {
+			try {
+				const x = new XMLHttpRequest();
+				x.open('GET', S.parts[i], false);
+				x.overrideMimeType('text/plain; charset=x-user-defined');
+				x.send();
+				if (x.status && x.status !== 200) continue;
+				const t = x.responseText;
+				const b = new Uint8Array(t.length);
+				for (let k = 0; k < t.length; k++) b[k] = t.charCodeAt(k);
+				return (have[i] = b);
+			} catch (e) { /* 再试 */ }
+		}
+		T.lost = true;
+		return null;
+	}
+
+	const rawFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : input.url;
+		if (url.split('/').pop().split('?')[0] !== 'index.pck') return rawFetch(input, init);
+		// 开门的几块一起下，照次序交给引擎的进度条
+		const first = S.parts.slice(0, S.open).map((_, i) => get(i, false));
+		let i = 0;
+		return Promise.resolve(new Response(new ReadableStream({
+			async pull(c) {
+				if (i >= first.length) return c.close();
+				try { c.enqueue((await first[i++]).slice()); } catch (e) { c.error(e); }
+			},
+		}), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } }));
+	};
+
+	function mount(FS, path) {
+		if (path.split('/').pop() !== 'index.pck') return false;
+		FS.writeFile(path, new Uint8Array(0));
+		const node = FS.lookupPath(path).node;
+		node.usedBytes = S.size;
+		node.stream_ops = Object.assign({}, node.stream_ops, {
+			read(stream, into, offset, length, position) {
+				if (T.reads) T.reads.push(position);
+				const end = Math.min(S.size, position + length);
+				let at = position;
+				while (at < end) {
+					const i = Math.floor(at / S.chunk);
+					const bit = have[i] || now(i);
+					if (!bit) break;
+					const from = at - i * S.chunk;
+					const piece = bit.subarray(from, Math.min(bit.length, from + end - at));
+					into.set(piece, offset + at - position);
+					at += piece.length;
+				}
+				return Math.max(0, at - position);
+			},
+		});
+		// 后台接着下，两块两块来，照排好的次序
+		let next = S.open;
+		const more = async () => { while (next < S.parts.length) await get(next++, true); };
+		if (!T.reads) { more(); more(); }
+		return true;
+	}
+}());
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+if (window.TONGSUI_STREAM) GODOT_CONFIG.fileSizes['index.pck'] = Math.min(TONGSUI_STREAM.size, TONGSUI_STREAM.open * TONGSUI_STREAM.chunk);      // 进度条只算开门要下的
 const engine = new Engine(GODOT_CONFIG);
 (function () {
 	const status = document.getElementById('status');

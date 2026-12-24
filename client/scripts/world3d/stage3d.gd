@@ -948,7 +948,10 @@ func _sync_camera() -> void:
 		set3d.show_boughs(lens == null)
 	if lens != null:
 		lens.aim(cam)
+		vp.mesh_lod_threshold = lod_px()
 		return
+	# 手机上镜头推近了也还用整幅时的那一级：平常走路近一倍半，照像素算人和景一屏就多出五六万面，放大了比看不出差别；推拉的时候也不会一级一级地跳
+	vp.mesh_lod_threshold = lod_px() * (closeness() if phone() else 1.0)
 	if cam.projection != Camera3D.PROJECTION_FRUSTUM:  # 刚从别人手里接回来
 		cam.projection = Camera3D.PROJECTION_FRUSTUM
 		cam.near = NEAR

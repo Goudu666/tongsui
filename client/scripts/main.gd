@@ -157,6 +157,7 @@ var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
+var paper: ColorRect       ## 最底下那张带颗粒的纸
 var net: NetClient
 var names: Dictionary = {"qing": "青", "mei": "梅"}
 var my_role := "qing"
@@ -282,11 +283,16 @@ func _other() -> String:
 # 层级与小部件
 # ======================================================================
 
+## 3D 的街景铺满全屏、不透明，底下这张纸一点看不见，显卡却整屏照算一遍：铺满的时候收起来
+func _tuck_paper() -> void:
+	paper.visible = world == null or not world.stage3d.visible
+
+
 func _build_layers() -> void:
 	var bg := CanvasLayer.new()
 	bg.layer = -10
 	add_child(bg)
-	var paper := ColorRect.new()
+	paper = ColorRect.new()
 	paper.color = P.PAPER
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1395,6 +1401,8 @@ func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
 	world.setup(content, my_role, names)
+	world.stage3d.visibility_changed.connect(_tuck_paper)
+	_tuck_paper()
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	_stage_shown = str(t.stage)
 	world.set_stage(_stage_shown)
@@ -1422,6 +1430,7 @@ func _leave_world() -> void:
 	if world != null:
 		world.queue_free()
 		world = null
+	_tuck_paper()
 	hud.visible = false
 	gestures.reset()
 	promises.reset()

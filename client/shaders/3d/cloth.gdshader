@@ -3,7 +3,6 @@ shader_type spatial;
 // baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
 // 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
 render_mode cull_disabled, diffuse_lambert;
-stencil_mode write, compare_always, 1;  // 帽檐盖掉头发记的号，见 anime_over.gdshaderinc
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];

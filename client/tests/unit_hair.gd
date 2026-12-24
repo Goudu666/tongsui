@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path client -s res://tests/unit_hair.gd
 
 const Hair := preload("res://scripts/world3d/hair3d.gd")
+const Thin := preload("res://import/thin_hair.gd")
 const DT := 1.0 / 30.0
 var failed := 0
 
@@ -13,7 +14,56 @@ func check(ok: bool, what: String) -> void:
 		print("✗ ", what)
 
 
+## 一张发片：rows 行 3 列，bend 是中间鼓出去多少米，layer 是第几层（0.95 往上是飞丝）
+func _card(rows: int, bend: float, layer := 0.5) -> Array:
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for r in rows:
+		var t := float(r) / (rows - 1)
+		for k in 3:
+			v.append(Vector3(k * 0.01, -0.2 * t, bend * sin(t * PI)))
+			c.append(Color(0, t, layer))
+			uv.append(Vector2(k * 0.5, t))
+			if r > 0 and k > 0:
+				var q := r * 3 + k
+				idx.append_array([q - 4, q - 3, q - 1, q - 3, q, q - 1])
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_COLOR] = c
+	out[Mesh.ARRAY_TEX_UV] = uv
+	out[Mesh.ARRAY_INDEX] = idx
+	return out
+
+
+func _facing(card: Array, idx: PackedInt32Array) -> float:
+	var v: PackedVector3Array = card[Mesh.ARRAY_VERTEX]
+	return (v[idx[1]] - v[idx[0]]).cross(v[idx[2]] - v[idx[0]]).z
+
+
+## 省面的几级（import/thin_hair.gd）：直的只剩一张方片，弯的留够弯的地方，正反面不翻，飞丝整根不要
+func _thin() -> void:
+	var flat := _card(15, 0.0)
+	var bent := _card(15, 0.03)
+	var a := Thin.levels(flat)
+	var b := Thin.levels(bent)
+	check(a.size() == Thin.STEPS.size(), "省面该有 %d 级，只有 %d" % [Thin.STEPS.size(), a.size()])
+	for d: float in a:
+		check((a[d] as PackedInt32Array).size() == 6, "直直的发片该省成两个三角，还有 %d" % ((a[d] as PackedInt32Array).size() / 3))
+		check(_facing(flat, a[d]) * _facing(flat, flat[Mesh.ARRAY_INDEX]) > 0.0, "省完正反面翻了")
+	var last := 99999
+	for d: float in b:
+		var n: int = (b[d] as PackedInt32Array).size() / 3
+		check(n > 2 and n <= last, "弯的发片第 %.3f 级 %d 个三角：该比直的多，越粗越少" % [d, n])
+		last = n
+	for d: float in Thin.levels(_card(15, 0.03, 0.97)).values().map(func(i: PackedInt32Array) -> float: return i.size()):
+		check(d == 0.0, "飞丝离远了着色器不画，省面的几级里不该还在")
+
+
 func _initialize() -> void:
+	_thin()
 	var at := Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0))
 	var h := Hair.new()
 	for i in 60:

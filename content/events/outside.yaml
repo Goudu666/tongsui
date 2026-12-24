@@ -541,6 +541,7 @@
       text: 在楼梯上坐一会儿
       tags: [solitude]
       effects: { self: { energy: 3 } }
+    - { id: drop, text: 搁下东西，先回屋了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -4 } } }
   resonance:
     copy:
       text: 作业摊在楼梯上，一人讲一道。讲到第三道，有个人的头靠在栏杆上，睡着了。
@@ -557,6 +558,7 @@
       text: 两个人在楼梯上坐着，谁也没提医院。楼道灯灭了，谁也没去跺那一脚。
       memory: 没跺的那一脚
       bond: { sync: 3, close: 2 }
+    drop: { text: 都回了屋。过了一会儿，两扇门又一块儿开了。, memory: 又一块儿开的门, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 楼道灯黑了两回，一回是这个跺亮的，一回是那个。饭盒搁在水池沿上，作业搁在台阶上。
     bond: { close: 0 }

@@ -53,7 +53,7 @@
     - id: phone
       text: 认错了吧，低头数零钱
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -3 }, self: { mood: -5 } }
   resonance:
     name:
       text: 两个人同时喊出了对方的小名，排队的人全回了头。轮到你们，还是那句：「俩鸡蛋，多放葱花。」
@@ -68,7 +68,7 @@
     phone:
       text: 两个人都低着头，买完各走各的。拐进楼门的时候，才同时停了一下脚。
       memory: 楼门口那一下
-      bond: { sync: 2 }
+      bond: { close: 6, sync: 2 }
   dissonance:
     text: 队伍往前挪了一步，行李箱的轱辘咯噔一响。两个人中间隔着几个人，手心的零钱都攥出了汗。
     bond: { close: -1 }
@@ -533,7 +533,7 @@
     - id: nod
       text: 点个头，回自己屋
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -2 }, self: { mood: -5 } }
     - id: again
       text: 再喊一声
       tags: [patient]

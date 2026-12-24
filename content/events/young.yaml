@@ -293,7 +293,7 @@
     - id: delete
       text: 打了一行字，又删了
       tags: [patient, solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -3 }, self: { mood: -5 } }
     - id: call
       text: 直接打过去
       tags: [adventure]

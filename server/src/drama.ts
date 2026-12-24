@@ -27,6 +27,8 @@ interface DramaItem {
   /** 两个人里有一个选了这几样之一才说；mine 是只看我 */
   either?: string[];
   mine?: string[];
+  /** 谁也没选这几样才说 */
+  none?: string[];
   /** 两个人标记的并集 */
   flags?: string[];
   notFlags?: string[];
@@ -38,6 +40,10 @@ interface DramaItem {
   taNot?: string[];
   /** 这里头的 {…} 翻得出来才说 */
   if?: string;
+  /** 这里头有一样翻得出来，就不说 */
+  unless?: string[];
+  /** 一个人喊、另一个人听：喊的那块屏上说 me，听的那块屏上说 ta。by 是 0 / 1，几处轮着来；同一处哪个人喊，看这一世的种子 */
+  call?: { by: number; me: string | string[]; ta: string | string[] };
   voice?: "me" | "ta";
   /** 落款前头加几个字（小时候的阿蘅）：故事里的人写的，别像对面那个真人刚写的 */
   by?: string;
@@ -127,7 +133,9 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: D
   if (it.same !== undefined && picks.same !== it.same) return [];
   if (it.either && it.either.indexOf(mine) < 0 && it.either.indexOf(theirs) < 0) return [];
   if (it.mine && it.mine.indexOf(mine) < 0) return [];
+  if (it.none && (it.none.indexOf(mine) >= 0 || it.none.indexOf(theirs) >= 0)) return [];
   if (it.if && dramaFill(s, c, it.if, role, 0) === null) return [];
+  if (it.unless && it.unless.some(function (x) { return dramaFill(s, c, x, role, 0) !== null; })) return [];
   if (it.any) {
     for (var i = 0; i < it.any.length; i++) {
       var got = dramaItem(s, c, it.any[i], role, picks);
@@ -135,10 +143,12 @@ function dramaItem(s: LifeState, c: Content, it: DramaItem, role: Role, picks: D
     }
     return [];
   }
-  var raw = it.me ? it.me[mine] : it.ta ? it.ta[theirs] : it.pair ? it.pair[mine + "/" + theirs] : it.say;
+  var raw = it.call ? (ROLES[(it.call.by + s.seed) % 2] === role ? it.call.me : it.call.ta) : it.me ? it.me[mine] : it.ta ? it.ta[theirs] : it.pair ? it.pair[mine + "/" + theirs] : it.say;
   if (!raw) return [];
   var out: DramaLine[] = [];
   var list = typeof raw === "string" ? [raw] : raw;
+  // 喊了一声，底下才有人应：头一句填不上，后头的也不说
+  if (it.call && dramaFill(s, c, list[0], role, 0) === null) return [];
   for (var j = 0; j < list.length; j++) {
     var t = dramaFill(s, c, list[j], role, 0);
     if (!t) continue;

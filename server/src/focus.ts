@@ -27,7 +27,7 @@ interface FocusDef {
   on: string;
 }
 
-interface FocusContent { ages: number[]; grow: number; max: number; pact: number; night: number; keep: number; list: FocusDef[] }
+interface FocusContent { ages: number[]; grow: number; max: number; pact: number; night: number; keep: number; seek?: { perDay: number; chance: number; close: number }; list: FocusDef[] }
 
 interface Content { focus?: FocusContent }
 
@@ -56,6 +56,8 @@ interface FocusView {
   can: string[]; due: boolean; aim?: { [id: string]: FocusAim }; last?: FocusPast | null;
   /** 岔口：TA 在做的那件事（act），还等几秒 */
   ask?: { n: number; act: string; left: number };
+  /** 各忙各的时候有一个放下手里的去找另一个（room.ts 的 roomSeek）：n 换了才是新的一回 */
+  seek?: { n: number; by: Role; act: string };
 }
 
 var FOCUS_PREFIX = "fo_";
@@ -294,7 +296,7 @@ function focusAims(s: LifeState, c: Content, role: Role, can: FocusDef[]): { [id
 
 // ---------- 给人看、修存档 ----------
 
-function focusView(s: LifeState, c: Content, role: Role, auto: boolean, ask?: { n: number; act: string; left: number } | null): FocusView | null {
+function focusView(s: LifeState, c: Content, role: Role, auto: boolean, ask?: { n: number; act: string; left: number } | null, seek?: { n: number; by: Role; act: string } | null): FocusView | null {
   if (!c.focus || s.phase !== "life" || !s.persons || !s.persons[role].alive) return null;
   var p = s.persons[role], f = p.focus || null, can = focusCan(s, c, role), due = focusDue(s, c, role);
   var v: FocusView = {
@@ -302,6 +304,7 @@ function focusView(s: LifeState, c: Content, role: Role, auto: boolean, ask?: { 
     can: s.turn < 1 ? [] : can.map(function (d) { return d.id; }), due: due,
   };
   if (ask) v.ask = ask;
+  if (seek) v.seek = seek;
   if (due) {
     v.aim = focusAims(s, c, role, can);
     v.last = f && s.turn > f.turn ? focusClose(s, f, p) : null;

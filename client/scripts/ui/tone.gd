@@ -14,6 +14,8 @@ static func _count(text: String, words: Array) -> int:
 
 ## 事情来了：worry 揪着心 / glad 眼睛一亮 / hear 凑过去看
 static func arrive(ev: Dictionary) -> String:
+	if bool(ev.get("treat", false)):
+		return "glad"   # 头等人家安排的：接过来就是高兴的
 	var opts: Array = ev.get("options", []) if ev.get("options") is Array else []
 	var sum := 0.0
 	for o: Variant in opts:

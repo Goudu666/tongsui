@@ -36,8 +36,6 @@ const US := [
 	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
 
 
-const SHOWN := 2  ## 「接着过」直接摆出来几条
-
 
 func _init(main: Node) -> void:
 	m = main
@@ -188,9 +186,10 @@ func _back(parent: Container, to: Callable, text := "返回") -> void:
 func _show_lobby() -> void:
 	# 连上了：上头「接着过」，下头「新开一条 / 加入 TA 的」
 	var col := _online_page()
-	m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
+	var how: Label = m._label(col, "一个人开一条人生线，把配对码发给另一个人。", 34)
 	_lobby_solo = false
 	_list_slot(col)
+	lobby_list.child_entered_tree.connect(func(_c: Node): how.visible = false, CONNECT_ONE_SHOT)  # 有接着过的：都会玩了，地方让给单子
 	m.net.list_lifelines()
 	# 一行一件事：左头填，右头按
 	var fresh := _row(col)
@@ -276,18 +275,20 @@ func on_lifelines(items: Array) -> void:
 		if items.is_empty():
 			return
 	m._gap(lobby_list, 14)
-	m._label(lobby_list, "接着过", 40, P.INK_SOFT)
+	var head := _row(lobby_list)
+	m._label(head, "接着过", 40, P.INK_SOFT)
 	var last: String = m.net.last_lifeline()
 	# 上次玩的放最上面
 	items.sort_custom(func(a, b): return str(a.lifelineId) == last and str(b.lifelineId) != last)
-	# 先摆还没过完的；头两条直接看得见，多出来的收在「还有几条」后头：不然底下「新开」「加入」全被顶到屏幕外
+	# 还没过完的排前头。只摆最近那一条，多出来的收在标题右头「还有几条」后面：不然底下「新开」「加入」全被顶到屏幕外
 	items = items.filter(func(it): return str(it.phase) != "ended") + items.filter(func(it): return str(it.phase) == "ended")
-	var rest: Array = items.slice(SHOWN) if items.size() > SHOWN + 1 else []
-	for it in items.slice(0, items.size() - rest.size()):
-		_line_card(lobby_list, it)
+	_line_card(lobby_list, items[0])
+	var rest: Array = items.slice(1)
 	if not rest.is_empty():
-		var more: Button = m._button(lobby_list, "还有 %d 条" % rest.size(), func(): pass)
-		more.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var more := Button.new()
+		more.text = "还有 %d 条" % rest.size()
+		Kit.make_quiet(more)
+		head.add_child(more)
 		more.pressed.connect(func():
 			more.queue_free()
 			for it in rest:

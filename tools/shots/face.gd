@@ -463,6 +463,11 @@ func _world() -> void:
 			{"title": "再去一回海边", "from": "八岁那年拉的钩，一直没去成。"}, {"title": "把老楼的门牌找回来", "from": "拆楼那天你没赶上。"}]}})
 		await _wait(1.0)
 		await _snap("wish")
+		main.cards.show_wish({"label": "80 岁", "age": 80, "kind": "wish", "events": {}, "choices": {}, "text": "", "wish": {"role": "qing", "of": "mei", "new": [
+			{"id": "chess", "title": "把那盘棋下完", "from": "棋摊上那盘棋，摆了半辈子。"}]}})
+		await _snap("wish_took")
+		main.cards.show_wish({"label": "80 岁", "age": 80, "kind": "wish", "events": {}, "choices": {}, "text": "最后一个子落下去，对面那把椅子空着。", "wish": {"role": "qing", "of": "mei", "id": "chess", "title": "把那盘棋下完", "alone": true, "count": [2, 4]}})
+		await _snap("wish_paid")
 		main._close_modal()
 	if _wants("photo"):
 		main.sysmenu._open_studio()

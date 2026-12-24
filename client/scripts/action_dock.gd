@@ -284,11 +284,16 @@ static func head_off(head: Dictionary) -> bool:
 
 
 ## 牌子上摆哪几件。睡觉、上学不摆（大按钮自己写着）；上班那天能挑怎么上的（duty 带着另外两种过法），
-## 照常和那两种排在最前头，不在钟点上的让开，免得一排摆不下
+## 照常和那两种排在最前头，不在钟点上的让开，免得一排摆不下。
+## 上学上班还没到点：只留一张灰的，写着几点开始，这会儿先做别的
 static func menu_picks(menu: Array) -> Array:
-	var ways := menu.any(func(a): return bool(a.get("duty", false)) and bool(a.get("menu", false)))
+	var ways := menu.any(func(a): return bool(a.get("duty", false)) and bool(a.get("menu", false)) and not bool(a.get("_late", false)))
 	var picks: Array = []
 	for a in menu:
+		if bool(a.get("duty", false)) and bool(a.get("_late", false)):
+			if not bool(a.get("menu", false)):
+				picks.append(a)
+			continue
 		if bool(a.get("sleep", false)) or (bool(a.get("duty", false)) and not ways) or (ways and bool(a.get("_late", false))):
 			continue
 		picks.append(a)
@@ -312,7 +317,8 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 		ch.queue_free()
 	for a in picks:
 		# 上课的牌子后面跟着上到第几回（没报名的跟着学费）
-		var b := ActionText.menu_chip(str(a.label) + (WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""), str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
+		var tail := WorldView.learn_chip(a._learn) if a.get("_learn") is Array else (" " + P.clock(float(a._from)) if a.has("_from") else "")
+		var b := ActionText.menu_chip(str(a.label) + tail, str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
 		var sid := str(spot.id)
 		var aid := str(a.id)
 		b.pressed.connect(func():

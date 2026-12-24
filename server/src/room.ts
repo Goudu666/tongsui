@@ -527,6 +527,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
   var life = state.record.life!;
   var tick = state.tick;
 
+  if (life.world) breathPage(life.world, op, body);
   if (op === OP.ROLL) {
     if (body.reroll) {
       var err = lifeReroll(life, CONTENT, role);

@@ -79,7 +79,7 @@ const view = (s, drop = 2.4) => { const v = G("missedView")(s, C, drop); return 
   for (const seed of Array.from({ length: 20 }, (_, i) => 7919 * (i + 1))) {
     const a = live(seed, C), b = live(seed, mute);
     assert.equal(JSON.stringify(a.s), JSON.stringify(b.s), "说不说，一辈子一模一样");
-    assert.ok(!JSON.stringify(a.s.log).includes('"missed"'), "长卷里不留");
+    assert.ok(a.s.log.every((e) => !("missed" in e)), "长卷里不留"); // 认字段，不搜字：心愿单里有一桩的 id 就叫 missed
     assert.equal(b.said.length, 0);
     twice += a.twice;
     n += a.said.length; kinds += new Set(a.said).size;

@@ -6,6 +6,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Page := preload("res://scripts/duet/nature_page.gd")
 const LEAD := 1.4  ## 手上空下来等这么久再问，别糊脸
+const REST := 6.0      ## 刚关上一张牌：静这么久再问，别关一张又来一张（docs/PACE.md）
 
 var m: Node
 var list: Array = []      ## 服务器给我看的那一份：[{ at, age, mine, ta, open }]
@@ -86,7 +87,7 @@ func _process(delta: float) -> void:
 	if list.is_empty() or m.world == null or m.offline_preview or not m.hud.visible or m.after.on:
 		return
 	if m.focus._covered() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.keeps.busy():
-		_lead = maxf(_lead, 0.6)
+		_lead = maxf(_lead, REST) if _lead > 0.0 else 0.0  # 两个人都说了，当场翻开，不等
 		return
 	if to_open().is_empty() and owed().is_empty():
 		_lead = LEAD
@@ -122,7 +123,7 @@ func _said(id: String) -> void:
 func open_truth(x: Dictionary) -> void:
 	_opened[int(x.at)] = true
 	m._open_modal(m.MODAL_WIDE, false)
-	m._keep_result()
+	m._keep_result(true)
 	Page.truth(m.modal_body, m.content, str(m.my_role), str(m.names.get(m.my_role, "")), their_name(), x.open)
 	m._primary(m.modal_body, "知道了", m._close_modal)
 	var right: bool = str(x.open.you.said) == str(x.open.you.is)

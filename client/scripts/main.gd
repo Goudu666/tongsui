@@ -1938,6 +1938,7 @@ func _close_modal() -> void:
 	drama.stop()
 	tells.stop()
 	modal.visible = false
+	var dusk := day_card != null or modal.has_meta("result")  # 小时候一眨眼的日子没有收工的卡，跟着一件事的结果问
 	day_card = null
 	if modal.has_meta("waiting_event"):
 		modal.remove_meta("waiting_event")
@@ -1948,8 +1949,8 @@ func _close_modal() -> void:
 		_bring_home()
 	if modal.has_meta("gate_only"):
 		modal.remove_meta("gate_only")
-	if _replaying or keeps.take_turn(_next_up):
-		return  # 一章过完了：先各留一天，压着的事看完再说
+	if _replaying or ((dusk or keeps.busy()) and keeps.take_turn(_next_up)):
+		return  # 一章过完了，收工的卡、事的结果合上：先各留一天，压着的事看完再说。刚合上的是心思、习惯这些小页子就不问，别一张接一张（docs/PACE.md）
 	_next_up()
 
 

@@ -18,6 +18,7 @@ const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const SealedUi := preload("res://scripts/ui/sealed_ui.gd")
 const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
+const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
@@ -28,6 +29,7 @@ const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
@@ -76,6 +78,7 @@ var hud: Hud
 var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
 var sealed: SealedUi  ## 封着的一行字：小时候写、老了拆（ui/sealed_ui.gd）
@@ -485,6 +488,9 @@ func _build_layers() -> void:
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.modulate.a = 0.0
 	ui.add_child(toast)
+	knocks = KnockUi.new(self)
+	drama.ended.connect(knocks.on_drama)
+	ui.add_child(knocks)
 	toast_label = Kit.label(toast, "", 34, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# 断线提示：左下角一条（顶上是 HUD，右下是行动按钮）
@@ -908,7 +914,7 @@ func _process(delta: float) -> void:
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and sealed.mode == ""
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
@@ -1084,6 +1090,7 @@ func _make_net() -> void:
 		net.duo_beat.connect(duo.on_msg)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
+		net.knock_heard.connect(knocks.on_knock)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1178,6 +1185,7 @@ func _on_snapshot(data: Dictionary) -> void:
 				_enter_world()
 			else:
 				_grow_up(LifeTime.at(int(life.get("turn", 0))))
+				world.stage3d.recall()
 			var w: Variant = life.get("world")
 			if w is Dictionary:
 				world.apply_snapshot_actors(w.get("actors"))
@@ -1323,6 +1331,7 @@ func _leave_world() -> void:
 	photo_call.reset()
 	lifts.reset()
 	habits.reset()
+	knocks.reset()
 	sealed.reset()
 	focus.reset()
 	after.reset()
@@ -1545,7 +1554,7 @@ func _refresh_partner() -> void:
 		if said != "":
 			var card := hud.them_rect()
 			# 相机、菜单和打招呼都在牌子下沿，纸条再让一行
-			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0
+			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0 + (KnockUi.HANDLE.y + 8.0 if knocks.handle.visible else 0.0)  # 「敲三下」那颗按钮底下
 			if gestures.tray.visible:
 				top += gestures.tray.get_rect().end.y - SystemMenu.BUTTON_SIZE.y
 			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)
@@ -1640,6 +1649,7 @@ func _on_world_state(data: Dictionary) -> void:
 	photo_call.on_world(data)
 	lifts.on_world(data)
 	habits.on_world(data)
+	knocks.on_world(data)
 	focus.on_world(data)
 	if world != null:
 		world.apply_world(data)
@@ -1799,6 +1809,8 @@ func _replay_held() -> bool:
 
 func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
+	if Traces.note(life, data.entries) and world != null:
+		world.stage3d.recall()
 	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, names) == my_role)
 	if not mine_gone:
 		juice.on_log(data.entries)

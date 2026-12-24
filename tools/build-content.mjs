@@ -519,6 +519,7 @@ const story = { chapters: [], events: [] };
       if (!o.id || !o.text) errors.push(`${oat}: 选项缺少 id 或 text`);
       checkKeys(oat, o, STORY_OPTION_KEYS);
       tooLong(oat, "text", o.text, STORY_MAX.option);
+      if ((o.id === "knock") !== /敲三下/.test(o.text ?? "")) errors.push(`${oat}: 主线里 id 叫 knock 的选项就是「敲三下」，选了要玩家自己敲（docs/KNOCK.md），字和 id 得对上`);
       checkRequires(oat, o.requires, ["flags", "notFlags"]);
       if (o.cost !== undefined && !(o.cost > 0)) errors.push(`${oat}.cost: 必须是正数`);
       if (optionIds.has(o.id)) errors.push(`${oat}: 选项 id 重复`);

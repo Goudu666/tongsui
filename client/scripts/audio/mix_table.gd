@@ -27,6 +27,8 @@ const CUE_DB := {
 	"shake": -5.0, "bell_duet": -14.5, "error": -4.0, "door_open": -10.0, "door_close": -7.5,
 	# 结果：盖大印、够线、差一点、一个阶段过完；做选择的章、醒木
 	"pass": -4.0, "seal": -1.0, "settle": -4.0, "miss": -9.5, "stamp": 2.0, "xingmu": -6.0,
+	# 敲三下（docs/KNOCK.md）：一下一声，对门那边传来的比自己手底下的响
+	"knock_crib": -7.0, "knock_wood": -2.0, "knock_pipe": -6.0, "knock_bell": -12.0, "knock_ring": -12.0, "knock_buzz": -6.0,
 	# 投胎推门（ui/birth_page.gd）：越往上越响，头等那两下是全游戏最响的
 	"gate_push": -6.0, "gate_glow": -7.0, "gate_hush": -6.0, "gate_gold": -1.0, "gate_open_yard": -4.0, "gate_open": -3.0,
 	"gate_open_top": -2.0, "gate_rush": -8.0, "gate_beat": -3.5, "gate_top": -1.5,

@@ -126,7 +126,7 @@ const PLAYS := {
 	"fg_key": "fr_wind",
 	"fg_night": {"set": {"scene": "", "minute": 1410.0}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "plain", "me"], ["*", "close", "me", {}, {"me": "hear"}]],
-		"after": [["你说。躺下", "close", "me", {}, {"me": "tired"}], ["*", "face", "me", {}, {"me": "miss"}]], "tail": ["empty", 1.5, "me"]},
+		"after": [["你说。躺下", "close", "me", {}, {"me": "so"}], ["*", "face", "me", {}, {"me": "miss"}]], "tail": ["empty", 1.5, "me"]},
 	"fg_busy": "fr_wind",
 	"fg_rise": {"set": {"scene": "street", "x": 21.4, "minute": 1230.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two"], ["*", "tight"]],

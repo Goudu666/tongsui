@@ -9,7 +9,7 @@
   where: hallway
   when: [900, 1260]
   hint: 楼道里有人在说搬家。
-  weight: 6
+  weight: 20
   requires: { flags: [p_promise], maxDistance: 1 }
   title: 还住对门
   text: 家里人说，该搬去离他们近点。新楼的楼道里，两扇门还对着。

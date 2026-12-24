@@ -147,6 +147,7 @@ const EMOTE_CELL := {"joy": [3, 0], "sad": [3, 4], "five": [4, 0], "shy": [4, 4]
 var role := "qing"
 var display_name := ""
 var is_local := false
+var hand := false  ## 正和 TA 牵着（duet/walk_ui.gd）
 var led := false  ## 照着心思过（ui/focus_ui.gd）：自己这个人也由服务器领着走，和对门一样从插值缓冲里取位置
 var net_target := Vector2.ZERO   ## 远端：插值缓冲算出的位置（已经是平滑的）
 var snap_remote := false         ## 下一帧直接跳到 net_target（重连快照）
@@ -317,6 +318,8 @@ func pace() -> float:
 			var his: float = neighbor.going
 			if absf(gap.y) < 40.0 and absf(gap.x) < BESIDE and his * (_path[_path.size() - 1].x - position.x) > 0.0 and absf(his) < v:
 				v = maxf(float(p.walk), absf(his))
+	if hand and stage == "old":
+		v = minf(v, float(p.walk))   # 老了，搀着，谁也不赶
 	return v * walk_k
 
 

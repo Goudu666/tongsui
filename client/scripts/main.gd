@@ -37,6 +37,7 @@ const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
+const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
@@ -158,6 +159,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
@@ -335,6 +337,8 @@ func _build_layers() -> void:
 	hud.add_child(after)
 	aside = AsideUI.new(self)
 	hud.add_child(aside)
+	walk = WalkUI.new(self)   # 排在心思后头：点地面这一下先问它（牵着的时候点地面是换我领路）
+	hud.add_child(walk)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -1108,6 +1112,7 @@ func _make_net() -> void:
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
 		net.aside_beat.connect(aside.on_beat)
+		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
 		net.knock_heard.connect(knocks.on_knock)
@@ -1363,6 +1368,7 @@ func _leave_world() -> void:
 	sealed.reset()
 	focus.reset()
 	aside.reset()
+	walk.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}
@@ -1571,6 +1577,8 @@ func _refresh_partner() -> void:
 	elif other.action_label != "":
 		big = other.action_label
 		small = ("和你搭伴 · " if other.together else "") + where
+	if walk.on():
+		small = "和你牵着手 · " + where
 	if decided:
 		small = "定了 · " + small
 	var color := P.role_color(_other())
@@ -1592,7 +1600,7 @@ func _refresh_partner() -> void:
 		their_name = "还不认识"
 		big = "有个同岁的人"
 		small = "住" + Near.place_of(content, abode, _other())
-	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
+	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small, "go": walk.word()}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
 	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))
 	if elsewhere:
@@ -1700,6 +1708,7 @@ func _on_world_state(data: Dictionary) -> void:
 	lifts.on_world(data)
 	habits.on_world(data)
 	knocks.on_world(data)
+	walk.on_world(data)
 	focus.on_world(data)
 	if world != null:
 		world.apply_world(data)

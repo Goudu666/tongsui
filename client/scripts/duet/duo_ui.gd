@@ -18,6 +18,7 @@ const Bike := preload("res://scripts/duet/duo_bike.gd")
 const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Rain := preload("res://scripts/duet/duo_rain.gd")
 const Ward := preload("res://scripts/duet/duo_ward.gd")
+const Stairs := preload("res://scripts/duet/duo_stairs.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -52,11 +53,13 @@ func _make(scene: String, ev: Dictionary) -> Stage:
 			return Rain.new(m.my_role, m.names, title, text)
 		"ward":
 			return Ward.new(m.my_role, m.names, title, text)
+		"stairs":
+			return Stairs.new(m.my_role, m.names, title, text)
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch", "rain", "ward"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch", "rain", "ward", "stairs"]
 
 
 func is_open() -> bool:
@@ -218,10 +221,15 @@ func show_result(e: Dictionary) -> void:
 	m._primary(box, "嗯", m._close_modal)
 
 
-## 挂在主线上的，留下来的那样东西（结算卡最底下）：眼下只有「后半夜」有
+## 挂在主线上的，留下来的那样东西（结算卡最底下）：「后半夜」谁睡了哪几段、「下楼」在哪一层歇的
 func keepsake(box: Container, d: Dictionary) -> void:
-	if str(d.get("scene", "")) == "ward" and d.get("keep") is Dictionary:
-		Ward.result(box, d.keep, m.names)
+	if not d.get("keep") is Dictionary:
+		return
+	match str(d.get("scene", "")):
+		"ward":
+			Ward.result(box, d.keep, m.names)
+		"stairs":
+			Stairs.result(box, d.keep, m.names)
 
 
 ## 影子替谁动的手

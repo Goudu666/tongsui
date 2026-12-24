@@ -1065,7 +1065,11 @@ func _sync_actors(delta: float) -> void:
 		var both: bool = near and q.loop != "" and m.loop != "" and not (q.walking or m.walking or q.asleep or m.asleep)
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
-		_duet(q, m, near, delta)
+		# 牵着（duet/walk_ui.gd）：手牵手，老了是搀着；站着也不各演各的了
+		var held: bool = near and bool(world.get("paired")) and q.loop == "" and m.loop == "" and not (q.asleep or m.asleep) and absf(q.position.y - m.position.y) < 0.1
+		q.hand = ("arm" if q.stage == "old" else "pull" if q.stage == "childhood" else "hold") if held else ""
+		m.hand = q.hand
+		_duet(q, m, near and not held, delta)
 		_abreast_now(q, m, near, delta)
 		_faces.tick(delta, q, m, near, _duet_name != "" or not cast.is_empty())   # 演着戏，脸归戏管
 	if _was_cast and cast.is_empty():      # 戏演完了，神气还回去
@@ -1118,13 +1122,13 @@ var _abreast := 0.0
 var _step_t := 0.0
 
 func _abreast_now(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
-	var both: bool = near and q.walking and m.walking and q.dir == m.dir and absf(q.position.y - m.position.y) < 0.1
+	var both: bool = near and q.walking and m.walking and q.dir == m.dir and absf(q.position.y - m.position.y) < 0.1 or q.hand != ""
 	_abreast = move_toward(_abreast, 1.0 if both else 0.0, delta * (1.6 if both else 0.9))
-	if not both:
+	if not both or not (q.walking and m.walking):
 		_step_t = 0.0
 		return
 	_step_t += delta
-	if fmod(_step_t, 8.0) < 4.5 and absf(q.speed - m.speed) < 0.35:
+	if (q.hand != "" or fmod(_step_t, 8.0) < 4.5) and absf(q.speed - m.speed) < 0.35:
 		var gap := wrapf(m.phase + 0.5 - q.phase, -0.5, 0.5)
 		q.phase = fposmod(q.phase + clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)     # 一秒只挪百分之四步，脚看不出滑
 		m.phase = fposmod(m.phase - clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)

@@ -10,6 +10,7 @@ const Bike := preload("res://scripts/duet/duo_bike.gd")
 const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Rain := preload("res://scripts/duet/duo_rain.gd")
 const Ward := preload("res://scripts/duet/duo_ward.gd")
+const Stairs := preload("res://scripts/duet/duo_stairs.gd")
 const Sheet := preload("res://scripts/duet/note_sheet.gd")
 
 
@@ -185,6 +186,7 @@ func _run() -> void:
 	await _torch()
 	await _rain()
 	await _ward()
+	await _stairs()
 
 	print("unit_duo ", "ok" if fails == 0 else "%d 处不对" % fails)
 	quit(1 if fails else 0)
@@ -537,4 +539,98 @@ func _ward() -> void:
 	await process_frame
 	await process_frame
 	check(texts().contains("轮着来的"), "结算卡上多一句怎么守过来的")
+	main._close_modal()
+
+
+## ---- 下楼 ----
+func _stairs() -> void:
+	var well := func(more := {}) -> Dictionary:
+		var f := {"scene": "stairs", "lead": "mei", "ready": {"qing": true, "mei": true}, "auto": {"qing": false, "mei": false}, "phase": "down", "arm": "mei",
+			"n": {"qing": 0, "mei": 0}, "on": {"qing": false, "mei": false}, "sit": false, "flight": 6, "all": 18, "rests": [], "s": [100, 12]}
+		f.merge(more, true)
+		return {"full": f}
+	var pe := {"eventId": "s7_park", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "stairs", "alone": false, "lead": "mei", "over": null}}
+	main.cards.on_event_started({"event": pe})
+	await process_frame
+	var st = main.duo.stage
+	check(st is Stairs and st.head == "下楼", "摆出来的是「下楼」")
+	st.set_process(false)
+	st.skip_intro()
+	# 我靠着：按住搭上，往下划跟一级，一直往下拖只算一回，手指头抬一抬再划算下一回
+	main.duo.on_msg(well.call({"n": {"qing": 0, "mei": 1}, "on": {"qing": false, "mei": true}}))
+	net.sent.clear()
+	var mid: Vector2 = st.size / 2.0
+	check(not st.mine() and str(st.words()[0]).begins_with("按住，搭着"), str(st.words()[0]))
+	press(mid)
+	check(last() == {"on": true}, "按住就搭上")
+	drag(mid + Vector2(0, st.SWIPE + 5.0))
+	check(last() == {"step": 1}, "往下划，下一级")
+	drag(mid + Vector2(0, st.SWIPE * 3.0))
+	check(net.sent.size() == 2, "一直往下拖，只算一级")
+	drag(mid + Vector2(0, st.SWIPE * 2.0))
+	drag(mid + Vector2(0, st.SWIPE * 3.2))
+	check(net.sent.size() == 3 and last() == {"step": 1}, "抬一抬再划，又一级")
+	st._t += 1.0
+	press(mid, false)
+	check(last() == {"on": false}, "按久了松手，不算拍手")
+	# 灯灭了，点一下
+	main.duo.on_msg({"s": [0, 30]})
+	check(str(st.words()[0]).contains("拍拍手"), "灯灭了，教他拍手")
+	press(mid)
+	press(mid, false)
+	check(last() == {"tap": 1}, "点一下是拍手")
+	main.duo.on_msg({"clap": 1})
+	check(st.light == 1.0, "灯亮了")
+	# 不在缓台上，往上划没用；到了缓台，疼了，往上划坐下
+	net.sent.clear()
+	press(mid)
+	drag(mid - Vector2(0, st.SWIPE + 5.0))
+	check(net.sent.size() == 1, "半道上坐不下")
+	press(mid, false)
+	main.duo.on_msg(well.call({"n": {"qing": 6, "mei": 6}, "s": [90, 70], "on": {"qing": false, "mei": true}}))
+	check(str(st.words()[0]).contains("坐下歇会儿"), str(st.words()[0]))
+	press(mid)
+	drag(mid - Vector2(0, st.SWIPE + 5.0))
+	check(last() == {"rest": 1}, "缓台上往上划，坐下")
+	press(mid, false)
+	main.duo.on_msg({"rest": {"at": 6, "title": "湿了的半边", "age": 42}, "by": "qing"})
+	st._t += 2.0
+	check(st.sit and st.rests.size() == 1 and not st._can_rest(), "坐下了，说起从前")
+	st.queue_redraw()
+	await process_frame
+	main.duo.on_msg({"rub": 1})
+	main.duo.on_msg({"up": 1})
+	check(not st.sit, "起身")
+	main.duo.on_msg({"r": "mei", "n": 8, "jerk": true})
+	check(st._say[2] == "qing", "拽了一下，喊的是我")
+	# 换过来，我扶着：点一下不算拍手，歇着的时候是捶腿；TA 疼不疼看不见准数
+	main.duo.on_msg(well.call({"arm": "qing", "n": {"qing": 6, "mei": 6}, "sit": true, "rests": [{"at": 6, "title": "", "age": 0}]}))
+	net.sent.clear()
+	press(mid)
+	press(mid, false)
+	check(st.mine() and last() == {"tap": 1}, "歇着的时候，点一下是捶腿")
+	main.duo.on_msg({"up": 1})
+	press(mid)
+	press(mid, false)
+	check(last() == {"on": false}, "走着的时候，点一下什么也不是")
+	st.queue_redraw()
+	await process_frame
+	var keep := {"arm": "mei", "all": 18, "flight": 6, "rests": [{"at": 6, "title": "湿了的半边", "age": 42}, {"at": 12, "title": "", "age": 0}], "jerks": 1, "walls": 0, "claps": 3, "rubs": 5}
+	main.duo.on_msg(well.call({"phase": "out", "n": {"qing": 18, "mei": 18}, "rests": keep.rests}))
+	st._phase_t = 2.0
+	st.queue_redraw()
+	await process_frame
+	main.duo.instant = true
+	main.duo.on_msg({"over": "rest", "keep": keep})
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and not main.modal_card.find_children("*", "Button", true, false).is_empty(), "到了公园，接着是原来那几个选项")
+	var opts: Array = main.events_by_id["s7_park"].options
+	var e := {"turn": 110, "age": 70, "label": "70 岁", "kind": "mirror", "minute": 700, "events": {"qing": "s7_park", "mei": "s7_park"},
+		"choices": {"qing": opts[0].id, "mei": opts[1].id}, "shadow": [], "resonance": true, "text": "一圈走下来，谁也没数步数。",
+		"duo": {"scene": "stairs", "out": "rest", "lead": "mei", "auto": [], "line": "歇了两回才到楼下。", "keep": keep}}
+	main._on_log_entries({"entries": [e]})
+	await process_frame
+	await process_frame
+	check(texts().contains("歇了两回"), "结算卡上多一句怎么下来的")
 	main._close_modal()

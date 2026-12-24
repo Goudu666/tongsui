@@ -89,6 +89,7 @@ function duoScene(id: string): DuoScene | null {
   if (id === "torch") return DUO_TORCH;
   if (id === "rain") return DUO_RAIN;
   if (id === "ward") return DUO_WARD;
+  if (id === "stairs") return DUO_STAIRS;
   return null;
 }
 

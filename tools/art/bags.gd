@@ -30,7 +30,7 @@ func _initialize() -> void:
 		var kind: String = Bags.OF[who]
 		_clear()
 		call("_" + kind)
-		got.body[kind] = _mesh()
+		got.body[kind] = thinner(_mesh())
 		for season: String in _seasons(who):
 			var f: Node3D = Figure.new()
 			root.add_child(f)
@@ -45,6 +45,19 @@ func _initialize() -> void:
 	ResourceSaver.save(r, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("✓ %s %d KB" % [OUT, FileAccess.get_file_as_bytes(OUT).size() / 1024])
 	quit()
+
+
+## 配上省面的几级（琴盒五千多面，台上只有巴掌大）。轮廓挪过两厘米的不要，太粗
+static func thinner(m: ArrayMesh) -> ArrayMesh:
+	var im := ImporterMesh.from_mesh(m)
+	im.generate_lods(60.0, 25.0, [])
+	var lods := {}
+	for i in im.get_surface_lod_count(0):
+		if im.get_surface_lod_size(0, i) < 0.02:
+			lods[im.get_surface_lod_size(0, i)] = im.get_surface_lod_indices(0, i)
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(0), [], lods)
+	return out
 
 
 ## 这个人有哪几身衣服

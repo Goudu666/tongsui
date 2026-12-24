@@ -13,6 +13,8 @@ const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
 const LINE := preload("res://shaders/3d/figure_line.gdshader")
+const LINE_SOLID := preload("res://shaders/3d/figure_line_solid.gdshader")
+static var _solid := false     ## 描边这会儿用的是哪一份（solid_lines）
 
 ## 模型在哪。出图脚本可以指到别的目录（刚捏好、还没导入的）。
 static var dir_path := "res://art3d/figures/"
@@ -759,9 +761,25 @@ func _assemble(m: Dictionary) -> void:
 		_tails.append([t, signf(piv.x) if absf(piv.x) > 0.02 else 0.0])
 
 
+## 描边排在半透明那一队的最前头：不透明的都画完了就轮到它，玻璃、薄气、眼睛再盖上来
+const LINE_FIRST := -20
+
+
+## 拍照的景深要读深度，那时候描边得算不透明的，不然人的边会跟着背景虚掉（photo_rig3d.gd 开关）。under 底下的人都换
+static func solid_lines(on: bool, under: Node) -> void:
+	_solid = on
+	for mi: MeshInstance3D in under.find_children("*", "MeshInstance3D", true, false):
+		var m: Material = mi.material_override
+		while m != null:
+			if m is ShaderMaterial and (m as ShaderMaterial).shader in [LINE, LINE_SOLID]:
+				(m as ShaderMaterial).shader = LINE_SOLID if on else LINE
+			m = m.next_pass
+
+
 func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMaterial:
 	var o := ShaderMaterial.new()
-	o.shader = LINE
+	o.shader = LINE_SOLID if _solid else LINE
+	o.render_priority = LINE_FIRST
 	o.set_shader_parameter("body", 1.0 if body else 0.0)
 	o.set_shader_parameter("scale", scale)
 	o.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
@@ -770,7 +788,8 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 		o.set_shader_parameter("px", Vector2(1.2, 4.0))
 	elif not _anime:  # 日漫脸那套不要外头那圈浅边：远看像印歪了
 		var cut := ShaderMaterial.new()
-		cut.shader = LINE
+		cut.shader = o.shader
+		cut.render_priority = LINE_FIRST
 		cut.set_shader_parameter("rim", 0.55)
 		cut.set_shader_parameter("body", 1.0 if body else 0.0)
 		cut.set_shader_parameter("col", Vector3(0.62, 0.58, 0.58))

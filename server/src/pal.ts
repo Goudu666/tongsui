@@ -50,6 +50,8 @@ interface PalState {
   /** 眼前这件是你的事：TA 打算插什么手、还掂量几跳（aside.ts）；是 TA 的事、你正看着：为你多等了几跳 */
   hint?: { id: string; grab: boolean; wait: number } | null;
   held?: number;
+  /** 正跟你商量的那件事（talk.ts）：到了哪一步、还掂量几跳、坚持过一回没有 */
+  talk?: { step: string; wait: number; stood: boolean };
   /** 照着心思过的时候，今天去找过对门几回；这一段掂量过了 */
   sought?: { turn: number; n: number };
   seekKey?: string;
@@ -957,6 +959,65 @@ function palHint(pal: PalState, s: LifeState, c: Content, pe: PendingEvent, TICK
  * 每跳调一次，返回这一跳 TA 要做的事（消息号 + 消息体，和客户端发的一样）。
  * tickRate：房间一秒几跳；speed：调试快进（1 = 真人的节奏）
  */
+/** 跟电脑那一位商量：头一下等你先指几秒；说不拢，多半让你，有时坚持一回、有时猜拳 */
+var PAL_TALK = { lead: 5, think: 2.6, more: 2, give: 0.45, fist: 0.35, sly: 0.12, cry: 0.45 };
+
+/** 眼前这件要商量的事，TA 接下来做什么（talk.ts）。每一步掂量一会儿，按到了哪一步记在 pal.talk 上 */
+function palTalk(pal: PalState, s: LifeState, c: Content, pe: PendingEvent, TICK: number, send: (op: number, body: any) => void): void {
+  var t = pe.talk!, role = pal.role, you = lifeOther(role), ev = palEvent(c, pe.eventId)!, f = t.fist;
+  if (t.how) return;
+  var close = (s.bond && s.bond.close) || 0, sync = (s.bond && s.bond.sync) || 0;
+  var step = pe.eventId + "|" + (f ? f.phase + f.round : (t.point[you] || "") + ">" + (t.point[role] || "") + (t.said && t.said[role] ? "s" : "") + (t.said && t.said[you] ? "y" : ""));
+  if (!pal.talk || pal.talk.step !== step) {
+    var first = !pal.talk || pal.talk.step.split("|")[0] !== pe.eventId;
+    var secs = f ? (f.phase === "sly" ? 0.5 + Math.random() * 0.6 : 0.8 + Math.random() * 1.2) : PAL_TALK.think + Math.random() * PAL_TALK.more;
+    pal.talk = { step: step, wait: Math.round(secs * TICK) + (first ? Math.max(0, pal.wait) : 0), stood: !first && !!pal.talk && pal.talk.stood };
+  }
+  if (pal.talk.wait-- > 0) return;
+  if (f) {
+    if (f.phase === "hold" && !f.hands[role]) {
+      send(OP.TALK, { hold: palFist(s, role, you), sly: fistMaySly(s, role) && Math.random() < PAL_TALK.sly });
+    } else if (f.phase === "sly" && f.sly === role && f.hands[you]) {
+      // 看见你出的什么了：多半换个赢你的，亲近高了有时候故意输
+      var beat = FIST_HANDS.filter(function (h) { return fistBeats(h, f!.hands[you]!) === (Math.random() < close / 260 ? -1 : 1); })[0];
+      send(OP.TALK, { hold: beat || f.hands[role] });
+    } else if (f.phase === "sly" && f.sly === you && !f.cry) {
+      if (Math.random() < PAL_TALK.cry) send(OP.TALK, { cry: true });
+      pal.talk.wait = 99 * TICK; // 这一把只掂量一回
+    }
+    return;
+  }
+  if (t.kind === "half") {
+    if (!t.said![role]) { send(OP.TALK, { say: true }); return; }
+    if (t.point[role]) return;
+    // 你把那半句念给 TA 了，TA 就对得上；没念的，等你先选，跟着你，或者照自己那半句蒙一个
+    var key = ev.ways![t.way || 0].key, fits = talkHalfOf(ev, t, role).fits;
+    if (t.said![you]) send(OP.TALK, { point: Math.random() < 0.93 ? key : palPick(ev.options).id });
+    else if (t.point[you]) send(OP.TALK, { point: Math.random() < 0.5 + sync / 250 ? t.point[you] : fits[Math.floor(Math.random() * fits.length)] });
+    return;
+  }
+  var yours = t.point[you], mine = t.point[role];
+  if (!mine) {
+    if (!yours && t.clock < PAL_TALK.lead + pal.wait / TICK) return; // 等你先拿主意
+    var id = yours && Math.random() < 0.3 + sync / 250 ? yours : lifeShadowChoose(s, c, role, pe.eventId);
+    if (!talkMay(s, ev, id)) id = ev.options.filter(function (o) { return talkMay(s, ev, o.id); })[0].id;
+    send(OP.TALK, { point: id });
+    return;
+  }
+  if (!yours || yours === mine) return;
+  var x = Math.random();
+  if (x < PAL_TALK.give + close / 300) send(OP.TALK, { give: true });
+  else if (pal.talk.stood || x > 1 - PAL_TALK.fist) send(OP.TALK, { fist: true });
+  else { pal.talk.stood = true; pal.talk.wait = Math.round(3.5 * TICK); } // 就想要自己这个：再等等你
+}
+
+/** TA 出什么：一个人有一个人的毛病，爱出的那一手占四成半；你要是有爱出的，TA 猜得着的时候专克你 */
+function palFist(s: LifeState, role: Role, you: Role): FistHand {
+  var fav = fistFav(talkTally(s).hist[you]);
+  if (fav && fav.n >= 4 && Math.random() < 0.3) return FIST_HANDS.filter(function (h) { return fistBeats(h, fav!.hand) > 0; })[0];
+  return Math.random() < 0.18 ? FIST_HANDS[(s.seed + (role === "mei" ? 1 : 0)) % 3] : palPick(FIST_HANDS);
+}
+
 function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: number, speed?: number): PalOp[] {
   var out: PalOp[] = [];
   var TICK = tickRate / Math.max(1, speed || 1); // 快进时「等几秒」按快进折算
@@ -1012,6 +1073,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       if (!(pe.tandem && pe.tandem.auto[role])) send(OP.CHOOSE, { optionId: "on" });
       return out;
     }
+    if (pe.talk) { palTalk(pal, s, c, pe, TICK, send); return out; } // 要商量的（talk.ts）
     // 双人戏（duo.ts）：一样把手交出去，服务器替 TA 演（画、猜、扶车把）。演完了还有选项的，往下照常自己选
     if (duoOn(c, pe)) {
       if (!(pe.duo && pe.duo.auto[role])) send(OP.DUO, { auto: true });

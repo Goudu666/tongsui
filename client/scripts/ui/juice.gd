@@ -188,7 +188,7 @@ func on_log(entries: Array) -> void:
 			"together":
 				c["tg"] = int(c.get("tg", 0)) + 1
 			"mirror":
-				if e.get("resonance") == true:
+				if e.get("resonance") == true and str(_dict(e.get("talk")).get("kind", "half")) == "half":  # 商量好的不是默契
 					c["res"] = int(c.get("res", 0)) + 1
 			"milestone":
 				var results := _dict(e.get("results"))

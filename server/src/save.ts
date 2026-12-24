@@ -169,6 +169,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("fate.treat " + w.fate.treat + " 已不存在，作废");
       delete w.fate.treat;
     }
+    talkRepair(s, c, notes); // 商量着的那件、多排的那件（talk.ts）
     if (w.ferry) for (var fe = 0; fe < ROLES.length; fe++) {
       var fsc = w.ferry[ROLES[fe]];
       if (!fsc || c.map.scenes.some(function (x) { return x.id === fsc; })) continue;

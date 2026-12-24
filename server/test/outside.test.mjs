@@ -76,15 +76,16 @@ function happen(s, id, choices, shadow = []) {
   assert.ok(either("out_market_1", POOR, RICH) && !either("out_market_1", RICH, MID), "早市：有一家清贫的");
   assert.ok(!G("outsideEither")(ev("out_sea_1"), [[...flags(RICH), "fam_cut"], flags(MID)]), "家里不管了的殷实人家不去海边");
   // 真抽的时候（worldStartDay）：殷实配小康的夏天，命运只会排海边、乡下，排不到早市。
-  // 童年几乎天天排着一件主线 mirror，会顶掉随机抽的那件：这一段先让主线歇着，看随机池
-  const storyToday = G("storyToday");
+  // 童年几乎天天排着一件主线 mirror，会顶掉随机抽的那件；保底的「一二三」（talk.ts 的 tandemToday）没做过也一直占着：这一段先让它们歇着，看随机池
+  const storyToday = G("storyToday"), tandemToday = G("tandemToday");
+  G("tandemToday = function () { return null; }");
   G("storyToday = function () { return { mirror: null, qing: null, mei: null, force: [] }; }");
   const got = new Set();
   for (let seed = 1; seed <= 400; seed++) {
     const s = lifeAt(seed, 7, RICH, MID, { season: "summer" });
     if (s.world.fate.mirror) got.add(s.world.fate.mirror);
   }
-  G("(function (f) { storyToday = f; })")(storyToday);
+  G("(function (f, t) { storyToday = f; tandemToday = t; })")(storyToday, tandemToday);
   assert.ok(got.has("out_sea_1") && got.has("out_village_1"), `殷实配小康：海边、乡下都排得上（${[...got].filter((x) => x.startsWith("out_")).join(" ")}）`);
   assert.ok(!got.has("out_market_1") && !got.has("out_market_2"), "殷实配小康排不到早市");
   console.log("✓ either：按各人自己的标记判（殷实配小康的夏天：海边、乡下都有，没有早市）/ 断了供的不去海边");

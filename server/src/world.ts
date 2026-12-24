@@ -342,24 +342,28 @@ function worldStartDay(s: LifeState, c: Content) {
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }
   var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges };
+  var suits: ((e: LifeEvent) => boolean) | null = null, meetBoth: ((e: LifeEvent) => boolean) | null = null;
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var suits = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]); };
+    suits = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]); };
     var open = function (e: LifeEvent): boolean { return reach(e, "qing") && reach(e, "mei"); };
-    var meetBoth = function (e: LifeEvent): boolean { return suits(e) && open(e); };
+    meetBoth = function (e: LifeEvent): boolean { return suits!(e) && open(e); };
     // 家里安排的（treat.ts）：和下面抽的那件各走各的。自己过关口的那天不排；孩子的关口是早上的事，傍晚照样来
     var treat = msDue ? null : treatToday(s, c, t, seen, suits, open);
     if (treat) fate.treat = treat;
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && meetBoth(e); });
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && (!e.talk || e.talk === "agree") && meetBoth!(e); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
-      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
+      fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * (e.talk ? TALK_BOOST : 1) * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
   // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有主线和关口，就是今天
-  if (!story.mirror && !msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || fate.mirror;
+  // 「一二三」一个年纪保底一件（talk.ts），排在双人戏后头
+  if (!story.mirror && !msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || (meetBoth && tandemToday(s, c, t, seen, meetBoth)) || fate.mirror;
+  var side = suits && !msDue && !kidGate ? talkToday(s, c, t, seen, suits) : null; // 多出来的一件：一人半句、猜拳定（talk.ts）
+  if (side) fate.side = side;
   for (var j = 0; j < ROLES.length; j++) {
     var role = ROLES[j];
     if (!persons[role].alive) continue;
@@ -1712,6 +1716,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     // 有人在做选择时，什么都停住。要两个人同时动手的事（tandem.ts）自己有个钟，在这儿走
     // 双人戏（duo.ts）也是：戏演完了才轮到选
     if (duoOn(c, w.event)) duoAdvance(s, c, dtSec, online, unhurried, out);
+    else if (w.event.talk) talkAdvance(s, c, dtSec, online, unhurried, out); // 要商量的（talk.ts）
     else tandemAdvance(s, c, dtSec, online, unhurried, out);
     return out;
   }
@@ -1916,6 +1921,13 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     out.started = w.event;
     return true;
   }
+  // 一人半句、猜拳定（talk.ts）：两个人碰在一处、手上都没事
+  var side = storyOnly || calm ? null : talkNow(s, c, online);
+  if (side) {
+    w.event = side;
+    out.started = w.event;
+    return true;
+  }
   // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
   for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly && !calm; ar++) {
     var arole = roles[ar];
@@ -1943,6 +1955,7 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
     var acted = duoChoose(s, c, role, fromShadow);
     if (acted || ev.duo!.alone) return { error: null, entry: acted };
   }
+  if (w.event.talk) return talkChoose(s, c, role, optionId, fromShadow); // 要商量的：点一项只是指着（talk.ts）
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);

@@ -1,11 +1,11 @@
 extends Control
 ## 标题页的画面（横屏；按钮由 main.gd 摆在 buttons_rect() 里）：
-##   底下是活的 3D（world3d/title3d.gd）：3 号楼楼顶的傍晚，两个刚上中学的孩子坐在女儿墙上说话，
+##   底下是活的 3D（world3d/title3d.gd）：3 号楼楼顶，天快亮了（《同岁》第八小节太阳出来），两个刚上中学的孩子坐在女儿墙上说话，
 ##   背后是海河、铁桥、对岸一格格亮起来的窗；镜头慢慢推近、退回，风吹着晾的床单、落叶、鸽子。
 ##   一打开先铺静帧 res://art/keyart/title.jpg（同一个镜头拍下来的，tools/shots/keyart3d.gd），
 ##   3D 搭好、头几帧画出来以后静帧化开，画面就「活」了；手机扛不住（画面设成 2D、自动模式量出来太卡）就一直是静帧。
 ##   左边铺着一张撕下来的方格纸：上头两个圆里写着「同」「岁」，底下一条条大字（title_item.gd）；
-##   夕阳那边飘着光里的尘；右下角一块搪瓷门牌写着在哪儿。
+##   太阳那边飘着光里的尘；右下角一块搪瓷门牌写着在哪儿。
 ## 没有静帧、也没有 3D 时退回纯纸色。
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -207,7 +207,7 @@ func _draw_panel() -> void:
 		PageBack.torn_sheet(self, edge)
 
 
-## 光里的尘：夕阳那边（画的右上）慢慢往上飘，一闪一闪
+## 光里的尘：太阳那边（画的右上）慢慢往上飘，一闪一闪
 func _draw_motes(r: Rect2, a: float) -> void:
 	for m in _motes:
 		var u := fmod(m.x + _t * 0.006 * m.z, 1.0)

@@ -12,6 +12,8 @@ global uniform float g_wet;
 
 uniform vec3 deep : source_color = vec3(0.07, 0.34, 0.40);   // 近处往下看：深绿褐
 uniform vec3 murk : source_color = vec3(0.035, 0.29, 0.31);      // 浑一点的地方
+uniform vec3 tone : source_color = vec3(0.07, 0.34, 0.40);  // 这会儿放的歌的水色（mood3d.gd）
+uniform float tone_k = 0.0;
 uniform vec3 sky_hor : source_color = vec3(0.78, 0.84, 0.9);   // 天边色（stage3d 的天，每帧更新）
 uniform vec3 sky_top : source_color = vec3(0.32, 0.52, 0.82);  // 天顶色
 uniform vec3 bank_col : source_color = vec3(0.16, 0.17, 0.16); // 对岸楼群、树的倒影
@@ -63,7 +65,8 @@ void fragment() {
 	float aa = fwidth(wpos.z) * 0.7;
 	float thin = clamp(0.34 / max(aa * 2.0, 0.0001), 0.0, 1.0);   // 条子扁过一个像素就收掉
 	float night = g_night;
-	vec3 base = mix(mix(deep, sky_top, 0.42), mix(sky_top, sky_hor, 0.5), smoothstep(12.0, 70.0, dist) * 0.65);
+	vec3 under = mix(deep, tone, tone_k);
+	vec3 base = mix(mix(under, sky_top, 0.42), mix(sky_top, sky_hor, 0.5), smoothstep(12.0, 70.0, dist) * 0.65);
 	base = mix(base, mix(INK, sky_top, 0.45), night * 0.7);
 	vec3 dark = mix(base, INK, 0.42);
 	vec3 light = mix(base, sky_hor, 0.62);
@@ -72,7 +75,7 @@ void fragment() {
 	// 浑的、清的：大团的深浅，跟着水慢慢走
 	float body = noise(p * vec2(0.16, 0.34) + 3.0) * 0.65 + noise(p * vec2(0.45, 1.1)) * 0.35;
 	base *= mix(0.84, 1.13, smoothstep(0.25, 0.75, body));
-	base = mix(base, murk, 0.30 * (1.0 - smoothstep(6.0, 26.0, dist)) * (1.0 - night));
+	base = mix(base, mix(murk, tone * 0.8, tone_k), 0.30 * (1.0 - smoothstep(6.0, 26.0, dist)) * (1.0 - night));
 	vec3 c = base;
 	// 细波：一道道窄的，近看才有
 	float fine_k = clamp(0.10 / max(aa * 2.0, 0.0001), 0.0, 1.0);

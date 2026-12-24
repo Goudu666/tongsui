@@ -36,7 +36,7 @@ const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70,
 const HEAD_BIG := {"teen": 1.06, "young": 1.10, "middle": 1.12, "old": 1.12}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
-const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin"]  ## 料子，次序和 figure.gdshader 的 weave 对上
+const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin", "tweed", "satin", "sashiko", "twill", "peony", "pieced", "fur", "brocade"]  ## 料子，次序和 figure.gdshader 的 weave 对上
 const SLOTS := ["skin", "top", "inner", "bottom", "shoes", "sole", "accent", "ink", "paper", "metal", "trim", "leather", "stripe", "socks", "extra", "extra2"]
 const BASE_PAL := {"skin": "#F8D9CB", "ink": "#14121A", "paper": "#F6F1E6", "metal": "#D9B45A", "leather": "#3A2A28", "sole": "#14121A", "socks": "#F6F1E6"}
 
@@ -263,14 +263,33 @@ static func _read(id: String, season := "") -> Dictionary:
 	return m
 
 
-## 这个人这个季节穿哪一身：有 <名字>_<季节>_wear.glb 就穿那身，没有就还是平常那身（返回名字本身）。春秋同一身，都叫 autumn
+## 这个人这个季节穿哪一身：有 <名字>_<季节>_wear.glb 就穿那身，没有就还是平常那身（返回名字本身）。春秋同一身，都叫 autumn。
+## 季节前头可以带家境（means3d.gd）：rich_winter、poor_summer、rich。富贵、清贫的春秋那身不带季节，就叫 <名字>_rich；
+## 这个岁数没做那身的，先看家境的春秋那身能不能顶上（夏天不行，热），再退回平常的季节衣服
 static func outfit(id: String, season: String) -> String:
 	if season == "" or not humans:
 		return id
+	var means := season.get_slice("_", 0)
+	if means in ["rich", "poor"]:
+		season = season.trim_prefix(means).trim_prefix("_")
+		var own := "%s_%s" % [id, means]
+		if season in ["summer", "winter"]:
+			if _has_wear("%s_%s" % [own, season]):
+				return "%s_%s" % [own, season]
+			if season == "winter" and not _has_wear(id + "_winter") and _has_wear(own):
+				return own
+		elif _has_wear(own):
+			return own
+		if season == "":
+			return id
 	var one := "%s_%s" % [id, "autumn" if season == "spring" else season]
+	return one if _has_wear(one) else id
+
+
+static func _has_wear(one: String) -> bool:
 	var home := HUMANS if dir_path.begins_with("res://") else dir_path
 	var path := home.path_join(one + "_wear.glb")
-	return one if (ResourceLoader.exists(path) if home.begins_with("res://") else FileAccess.file_exists(path)) else id
+	return ResourceLoader.exists(path) if home.begins_with("res://") else FileAccess.file_exists(path)
 
 
 ## 给读好的身子穿上这个季节的衣服。衣服按人记着，一个人只留身上这一身：四季都留着，走完一年显存就翻倍了。
@@ -500,7 +519,9 @@ func _assemble_human(m: Dictionary) -> void:
 		elif _packs.has(q[0]) and not str(q[0]) in ["skin", "cloth"]:
 			mi.lod_bias = 2.5                               # 脸先别省：面本来就不多，省下去轮廓会见棱见角
 		elif str(q[0]) == "cloth" and bool(look.get("thrift", false)):
-			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来。主角不省：大衣扣子会没
+			mi.lod_bias = 0.5                               # 手机上的街坊衣服早一级省面，看不出来
+		elif str(q[0]) == "cloth":
+			mi.lod_bias = 1.5                               # 主角的衣服晚一级省：再早大衣扣子会没
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):

@@ -44,10 +44,10 @@ func _initialize() -> void:
 	for one: String in MUST:
 		_need(tones.has(one), "wear.json 里没有 %s 的颜色" % one)
 	for one: String in tones:
-		var season := one.get_slice("_", 2)
-		if season == "":
+		if one.count("_") < 2:
 			continue
-		var id := one.trim_suffix("_" + season)
+		var id := "_".join(one.split("_").slice(0, 2))
+		var season := one.trim_prefix(id + "_")  # 也可能带着家境：rich、poor_winter
 		_need(Figure.outfit(id, season) == one, "%s 的网格没进游戏" % one)
 		var f := _build(id, season)
 		_need(f.wearing == one, "%s 到了 %s 没换上，穿的是 %s" % [id, season, f.wearing])
@@ -127,5 +127,5 @@ func _initialize() -> void:
 		_need(ResourceLoader.exists("res://art3d/crowd/%s.png" % path), "远处的人缺一张：%s" % path)
 	st.free()
 	if bad == 0:
-		print("✓ 四季换装：%d 身季节衣服都穿得上、动得起来，换季只留身上这一身" % tones.keys().filter(func(k: String) -> bool: return k.count("_") == 2).size())
+		print("✓ 四季换装：%d 身季节衣服都穿得上、动得起来，换季只留身上这一身" % tones.keys().filter(func(k: String) -> bool: return k.count("_") >= 2).size())
 	quit(1 if bad else 0)

@@ -280,6 +280,8 @@ func _process(delta: float) -> void:
 	_watch_toast()
 
 	if not in_world:
+		if scene == "title":  # 标题页的天跟着标题曲亮（world3d/title3d.gd）
+			get_tree().call_group("hears_title", "hear", audio.music.title_time())
 		audio.idle()
 		return
 	var me := _role()
@@ -306,6 +308,11 @@ func _process(delta: float) -> void:
 	audio.set_life(_dict("content").get("map", {}), me, a.position, other_pos, _partner_live or preview, turn,
 		stage, LifeTime.season_of(turn), minute, school_day,
 		sync, modal != null and modal.visible, _weather(world), Era.look_for("", Era.era_of(last, life)))
+
+	# 副歌进来，画面跟着亮一点
+	var stage3d: Variant = world.get("stage3d")
+	if stage3d != null:
+		stage3d.swell = audio.music.swell()
 
 	_watch_acts(delta)
 

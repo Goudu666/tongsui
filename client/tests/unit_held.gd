@@ -104,6 +104,41 @@ func _run() -> void:
 	press("嗯")
 	check(not main.modal.visible, "关了卡不再弹一张关不掉的")
 
+	# ---- 正挑着习惯（不是结果卡）：来了一件事、一条结果、一天的小结，都排在后头 ----
+	main.habits._offer = {"stat": "mind", "tier": 0, "ids": []}
+	main._open_modal()
+	main._label(main.modal_body, "养成一个习惯", 40)
+	main._primary(main.modal_body, "先不挑", main._close_modal)
+	main.cards.on_event_started(started(solo))
+	check(texts().contains("养成一个习惯") and not main._held_event.is_empty(), "挑着习惯来了一件事：压着，别顶掉\n" + texts())
+	main._on_log_entries({"entries": [after, {"turn": 56, "age": 26, "label": "26 岁", "kind": "day", "text": "这一天过去了。"}]})
+	check(texts().contains("养成一个习惯") and main._held_logs.size() == 2, "结果和收工页也排着")
+	press("先不挑")
+	check(texts().contains("拆到两点"), "合上先看结果：\n" + texts())
+	press("嗯")
+	check(main.day_card != null, "再是收工页")
+	press("下一个被记住的日子")
+	check(texts().contains(str(solo.title)), "最后才是那件事：\n" + texts())
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
+
+	# ---- 选了一项，服务器没认：选项摆回来，不留在「你选了……」等一辈子 ----
+	main.cards.on_event_started(started(mirror, ["qing", "mei"]))
+	press(str(mirror.options[0].text))
+	check(texts().contains("你选了"), "选了：\n" + texts())
+	main._on_world_state({"event": {"eventId": mirror.id, "kind": "mirror", "roles": ["qing", "mei"], "chosen": {"qing": false, "mei": true}}, "actors": {}})
+	main._on_net_failed("这条路现在走不了")
+	await create_timer(1.3).timeout
+	check(not texts().contains("你选了") and texts().contains(str(mirror.title)), "没认：选项摆回来了\n" + texts())
+	# 认了的（那句「不行」说的是别的事）不动
+	press(str(mirror.options[0].text))
+	main._on_world_state({"event": {"eventId": mirror.id, "kind": "mirror", "roles": ["qing", "mei"], "chosen": {"qing": true, "mei": false}}, "actors": {}})
+	main._on_net_failed("走近一点")
+	await create_timer(1.3).timeout
+	check(texts().contains("你选了"), "认了的不重摆")
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
+
 	# ---- 压着的是关口：关了结果卡照样弹选路卡 ----
 	main._on_log_entries({"entries": [after]})
 	main.cards.on_event_started(started(gate, ["qing", "mei"]))
@@ -165,12 +200,17 @@ func _run() -> void:
 	check(main.modal.has_meta("gate_only") and texts().contains(str(gate.title)) and buttons().size() == gate.options.size(), "一条路也把整张选路卡摆出来：%d 张票" % buttons().size())
 	main._on_log_entries({"entries": [reveal]})
 	check(main.modal.has_meta("gate_only") and main._held_logs.size() == 1, "没按之前揭晓压着")
+	main.cards.on_event_started(started(solo))
+	check(main.modal.has_meta("gate_only") and texts().contains(str(gate.title)) and not main._held_event.is_empty(), "TA 选完就来了下一件：我这张没按，揭晓没看，先排着\n" + texts())
 	for b in buttons():
 		if not b.disabled and str(b.text).split("\n")[0] == str(main.cards.option_text(gate.id, open_path)):
 			b.pressed.emit()
 			break
 	check(main.modal.visible and texts().contains("两个人各走各的那一步"), "按了才揭晓：\n" + texts())
 	press("往下过")
+	check(texts().contains(str(solo.title)), "揭晓看完才是下一件：\n" + texts())
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
 
 	if fails == 0:
 		print("✓ 结果卡没看完，新来的事先压着：关口揭晓、自己那件事的下文 / 关了才弹 / 压着的时候结了就不弹 / 选项卡照旧让路 / 头一道关的那句在卡里 / 关口上要花的钱写在路票和揭晓卡上")

@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 	# 自己递一回：别压在别的卡、过场、正要拿主意的事上
 	if m.world == null or m.offline_preview or not m.hud.visible:
 		return
-	if m.modal.visible or m.screen.visible or m.fx.is_busy() or not m._held_event.is_empty() or m.last_world.get("event") is Dictionary:
+	if m.focus._covered() or not m._held_event.is_empty() or m.last_world.get("event") is Dictionary:
 		_wait = maxf(_wait, 0.8)
 		return
 	_wait -= delta

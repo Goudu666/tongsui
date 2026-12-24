@@ -3,6 +3,8 @@ extends RefCounted
 ##
 ## 游戏里有两套配乐：新歌，和早先那套（res://audio/music/）。菜单里能换，记在 user://audio.cfg 的 audio/songs。
 ## 按首算：新歌里没有的那几个年纪、场合，先放老的；两套都在 D 上，混着放不跑调。
+## 新歌 12-24 写齐了，安装包就不带老的那套（export_presets.cfg，省 14 MB）：包里没有老歌，不摆换歌的按钮，以前选了老歌的也放新歌。
+## 仓库里两套都在，编辑器里照样能换着听。
 ## 配乐播放器（music_player.gd）和一生回放的时间表（ui/life_replay_timeline.gd）都从这里问，所以两边认的是同一首。
 ## 纯数据，不出声。放在 ui/ 下是因为目录之间只许 audio 引用 ui，不许反过来（server/test/boundary.test.mjs）。
 ##
@@ -14,6 +16,7 @@ extends RefCounted
 const DIR := "res://audio/songs/"
 const LIST := "res://audio/songs/songs.json"
 const SETTINGS := "user://audio.cfg"
+const OLD := "res://audio/music/title.ogg"
 
 static var list: Dictionary = {}   ## id → 一首歌
 static var shorts: Dictionary = {} ## 短的：名字 → {seconds}
@@ -31,7 +34,7 @@ static func load_list() -> void:
 		shorts = parsed.get("shorts", {})
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS) == OK:
-		on = bool(cfg.get_value("audio", "songs", true))
+		on = bool(cfg.get_value("audio", "songs", true)) or not has_old()
 
 
 ## 这个年纪 / 场合现在该放的新歌；没有（或者选了老的）是空的
@@ -60,10 +63,15 @@ static func short_file(name: String) -> String:
 	return "songs/" + name if on and shorts.has(name) else name
 
 
-## 有没有新歌可换（没有的话菜单里不摆那颗按钮）
+## 有没有得换：新歌、老歌都在才有（没有的话菜单里不摆那颗按钮）
 static func any() -> bool:
 	load_list()
-	return not list.is_empty()
+	return not list.is_empty() and has_old()
+
+
+## 老的那套在不在（安装包里不带）
+static func has_old() -> bool:
+	return ResourceLoader.exists(OLD)
 
 
 static func choose(new_songs: bool) -> void:

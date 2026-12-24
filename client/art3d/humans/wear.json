@@ -155,6 +155,7 @@
    "shine": "#ECEAE8"
   },
   "pal": {
+   "stripe": "#5E5A60",
    "top": "#46506A",
    "trim": "#434C65",
    "accent": "#4E8A7E",
@@ -164,6 +165,7 @@
    "sole": "#E4DDCE"
   },
   "weave": {
+   "stripe": "wool",
    "top": "wool",
    "trim": "wool",
    "accent": "knit",

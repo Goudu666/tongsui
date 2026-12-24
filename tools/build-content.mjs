@@ -59,7 +59,7 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc", "treat"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -105,7 +105,7 @@ const PENDING_ACTIONS = [];
 const PENDING_FLAGS = [];
 // 每张图在世界坐标里占一条：第 i 张图的 y 从 i × SCENE_STRIDE 起。服务器的距离、地点判定都还是二维的，
 // 不同的图隔得远，自然够不着。顺序钉死在这张表里（存档里的坐标靠它），新图往后加，不要插队
-const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus", "arcade", "nook"];
+const SCENE_ORDER = ["building", "street", "river", "primary", "middle", "across", "away", "rental", "newhome", "park", "hospital", "market", "seaside", "village", "yard", "villa", "tongzi", "compound", "fair", "cinema", "funfair", "library", "station", "zoo", "store", "lane", "hotel", "bus", "arcade", "nook", "greatwall", "lantern", "snowtown", "blossom"];
 const SCENE_STRIDE = 2000;
 const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/world.ts 的 DAY_START / DAY_END）
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
@@ -293,6 +293,12 @@ for (const file of eventFiles) {
       if (ev.kind !== "solo") errors.push(`${at}.arc: 只有各自的事（solo）写得了`);
       if (ev.where || ev.hint) errors.push(`${at}.arc: 不写 where / hint（人在哪儿都来，不用找）`);
     }
+    // treat：头等人家安排的（server/src/treat.ts）。不抢随机池，两个人一块儿被接过去
+    if (ev.treat !== undefined) {
+      if (ev.treat !== true || ev.kind !== "mirror" || !ev.where) errors.push(`${at}.treat: 只能写 true，只有两个人的事（mirror）写得了，要写 where（车开到哪儿）`);
+      if (ev.hint || ev.weight !== undefined) errors.push(`${at}.treat: 不写 hint / weight（人不用找，也不抽）`);
+      if (!ev.requires?.minAge) errors.push(`${at}.treat: 要写 requires.minAge（按岁数摊开）`);
+    }
     if (ev.seasons?.length && ev.stage !== "childhood") errors.push(`${at}: 只有童年有季节，${ev.stage} 不要写 seasons`);
     const optionIds = new Set();
     for (const o of ev.options ?? []) {
@@ -424,6 +430,7 @@ for (const file of eventFiles) {
       ...(tandem ? { tandem } : {}),
       ...(ev.fixed ? { fixed: true } : {}),
       ...(ev.arc ? { arc: ev.arc } : {}),
+      ...(ev.treat ? { treat: true } : {}),
       ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }
@@ -598,7 +605,7 @@ const story = { chapters: [], events: [] };
 // ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
-const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "if", "voice", "cue"];
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "same", "either", "mine", "flags", "notFlags", "meHas", "taHas", "if", "voice", "by", "twin", "cue"];
 const drama = { recall: {}, list: {} };
 {
   let raw = {};
@@ -642,6 +649,8 @@ const drama = { recall: {}, list: {} };
     const opt = (o, where) => { if (!opts || !opts.has(o)) errors.push(`${where}: 没有选项 ${o}`); };
     const out = { ...it };
     if (it.say !== undefined) text(`${at}.say`, it.say, DRAMA_MAX.line);
+    if (it.by !== undefined) { text(`${at}.by`, it.by, 6); if (!it.voice) errors.push(`${at}.by: 只跟着 voice 写`); }
+    if (it.twin !== undefined) { text(`${at}.twin`, it.twin, DRAMA_MAX.line); if (!it.voice) errors.push(`${at}.twin: 只跟着 voice 写`); }
     if (it.if !== undefined) text(`${at}.if`, it.if, DRAMA_MAX.line);
     if (it.any) out.any = it.any.map((x, i) => item(`${at}.any[${i}]`, x, opts));
     for (const k of ["me", "ta", "pair"]) for (const [o, v] of Object.entries(it[k] ?? {})) {
@@ -649,13 +658,13 @@ const drama = { recall: {}, list: {} };
       for (const line of [].concat(v)) text(`${at}.${k}.${o}`, line, DRAMA_MAX.line);
     }
     for (const k of ["either", "mine"]) for (const o of it[k] ?? []) opt(o, `${at}.${k}`);
-    for (const f of [...(it.flags ?? []), ...(it.notFlags ?? [])]) consumed.push([at, f]);
+    for (const f of [...(it.flags ?? []), ...(it.notFlags ?? []), ...(it.meHas ?? []), ...(it.taHas ?? [])]) consumed.push([at, f]);
     if (it.voice !== undefined && !["me", "ta"].includes(it.voice)) errors.push(`${at}.voice: 只能是 me / ta`);
     return out;
   };
   for (const [id, sc] of Object.entries(raw.scenes ?? {})) {
     const at = `drama.${id}`;
-    checkKeys(at, sc, ["before", "after", "watch"]);
+    checkKeys(at, sc, ["before", "after", "watch", "other"]);
     if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
     // 几个变体共用一份的：选项写在哪个变体上都算数
     const shared = Object.entries(raw.scenes).filter(([, o]) => (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
@@ -667,6 +676,11 @@ const drama = { recall: {}, list: {} };
       out[part] = sc[part].map((it, i) => item(`${at}.${part}[${i}]`, it, part === "after" ? opts : null));
     }
     if (sc.watch) { for (const [o, v] of Object.entries(sc.watch)) { if (!opts.has(o)) errors.push(`${at}.watch: 没有选项 ${o}`); text(`${at}.watch.${o}`, v, DRAMA_MAX.line); } out.watch = sc.watch; }
+    if (sc.other) {
+      if (all.get(id)?.kind !== "solo") errors.push(`${at}.other: 只有各自的事（solo）才有「TA 那边看见的」`);
+      for (const [o, v] of Object.entries(sc.other)) { if (!opts.has(o)) errors.push(`${at}.other: 没有选项 ${o}`); text(`${at}.other.${o}`, v, DRAMA_MAX.line); }
+      out.other = sc.other;
+    }
     drama.list[id] = out;
   }
 }
@@ -1381,12 +1395,12 @@ const needText = (where, t, max) => {
   if (!t || typeof t !== "string") errors.push(`${where}: 缺少文字`);
   else if (len(t) > max) errors.push(`${where}: ${len(t)} 字，超过 ${max} 字（${t}）`);
 };
-checkKeys("duet.yaml", duetRaw, ["catches", "echo", "epitaph", "gate", "tandem", "wait"]);
+checkKeys("duet.yaml", duetRaw, ["aside", "catches", "echo", "epitaph", "gate", "tandem", "wait"]);
 const eventById = new Map(events.map((e) => [e.id, e]));
 for (const ev of events) ev.catches = [];
 let catchCount = 0;
-for (const [eventId, list] of Object.entries(duetRaw.catches ?? {})) {
-  const ev = eventById.get(eventId);
+for (const [eventId, list] of Object.entries(duetRaw.catches ?? {})) {  // 主线的也能挂
+  const ev = eventById.get(eventId) ?? story.events.find((e) => e.id === eventId);
   if (!ev) { errors.push(`duet.catches#${eventId}: 没有这个事件`); continue; }
   if (ev.kind !== "mirror") { errors.push(`duet.catches#${eventId}: 只有 mirror 事件才有「搭上了」`); continue; }
   const optionIds = new Set(ev.options.map((o) => o.id));
@@ -1402,7 +1416,7 @@ for (const [eventId, list] of Object.entries(duetRaw.catches ?? {})) {
     needText(`${at}.text`, c.text, 48);
     if (c.memory != null) needText(`${at}.memory`, c.memory, 8);
     checkDeltas(`${at}.bond`, c.bond, BOND_KEYS);
-    ev.catches.push({ pair: c.pair, text: c.text, memory: c.memory ?? null, bond: c.bond ?? {}, flags: checkPairFlags(at, c.flags) });
+    (ev.catches ??= []).push({ pair: c.pair, text: c.text, memory: c.memory ?? null, bond: c.bond ?? {}, flags: checkPairFlags(at, c.flags) });
     catchCount++;
   }
 }
@@ -1422,6 +1436,8 @@ const duet = {
   echo: duetTexts("echo", ["ask", "res", "catch", "miss", "like", "unlike", "knew", "kept", "told"]),
   epitaph: duetTexts("epitaph", ["know", "shadow"]),
   // 关口上的拉一把 / 没拉上 / 重逢（server/src/pull.ts）。回忆的名字和搭上了一样 8 字以内
+  // 插一手（server/src/aside.ts）
+  aside: { bond: duetRaw.aside?.bond ?? {}, lines: duetTexts2("aside.lines", duetRaw.aside?.lines, ["heed", "defy", "let", "bar"]), epitaph: duetRaw.aside?.epitaph },
   gate: duetTexts("gate", ["pull", "money", "miss", "reunion", "pullMemory", "moneyMemory", "reunionMemory"]),
 };
 for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.gate.${k}`, duet.gate[k], 8);
@@ -1443,6 +1459,9 @@ for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.g
   needText("duet.wait.memory", w.memory, 8);
   duet.wait = { secs: w.secs ?? [15, 60, 240], lines: w.lines ?? ["", "", ""], close: w.close ?? 0, memory: w.memory ?? "" };
 }
+checkKeys("duet.aside", duetRaw.aside, ["bond", "lines", "epitaph"]);
+needText("duet.aside.epitaph", duet.aside.epitaph, 40);
+for (const k of ["heed", "let"]) checkDeltas(`duet.aside.bond.${k}`, duet.aside.bond[k], BOND_KEYS);
 duet.epitaph.last = (duetRaw.epitaph?.last ?? []).map((l, i) => {
   needText(`duet.epitaph.last[${i}]`, l.text, 40);
   if (typeof l.minRate !== "number") errors.push(`duet.epitaph.last[${i}]: 需要 minRate`);
@@ -1864,8 +1883,8 @@ const nature = { ages: natureRaw.ages ?? [], least: natureRaw.least, right: natu
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
 const focusRaw = load("focus.yaml") ?? {};
-checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "skim", "list"]);
-const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, skim: focusRaw.skim, list: [] };
+checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "seek", "skim", "list"]);
+const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, seek: focusRaw.seek, skim: focusRaw.skim, list: [] };
 {
   const text = (at, v, max) => {
     if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
@@ -1877,6 +1896,8 @@ const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.ma
   if (!(Number.isInteger(focus.pact) && focus.pact >= 1 && focus.pact <= 3)) errors.push("focus.yaml.pact: 1 ~ 3 的整数");
   if (!(isNum(focus.night) && focus.night >= 15 && focus.night <= 90)) errors.push("focus.yaml.night: 15 ~ 90");
   if (!(Number.isInteger(focus.keep) && focus.keep > 0)) errors.push("focus.yaml.keep: 正整数");
+  const sk = focus.seek ?? {};
+  if (!(Number.isInteger(sk.perDay) && sk.perDay >= 0 && isNum(sk.chance) && isNum(sk.close) && sk.chance >= 0 && sk.close >= 0 && sk.chance + sk.close <= 1)) errors.push("focus.yaml.seek: perDay 整数，chance + close 不超过 1");
   if (!(Number.isInteger(focus.skim) && focus.skim >= 0 && focus.skim <= 18)) errors.push("focus.yaml.skim: 0 ~ 18 的整数（再大，大半辈子都剪掉了）");
   for (const [i, f] of (focusRaw.list ?? []).entries()) {
     const at = `focus#${f.id ?? i}`;
@@ -2166,7 +2187,7 @@ for (const e of events) for (const o of e.options) for (const f of o.effects?.fl
 }
 
 // ---------- 一个人过时对门的那个人（pal.yaml，规则在 server/src/pal.ts，说明见 docs/PAL.md） ----------
-const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "half", "sleep", "vow_ask", "vow_yes", "vow_other"];
+const PAL_LINES = ["invite", "invite_wish", "invite_yours", "again", "join", "joined", "duty", "half", "sleep", "vow_ask", "vow_yes", "vow_other", "photo_yes"];
 const PAL_WITH_ACT = ["invite", "invite_wish", "invite_yours", "again"];
 const palRaw = load("pal.yaml") ?? {};
 checkKeys("pal.yaml", palRaw, ["invite", "follow", "linger", "vow", "lines"]);

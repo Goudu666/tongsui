@@ -345,7 +345,11 @@ function worldStartDay(s: LifeState, c: Content) {
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); });
+    var meetBoth = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); };
+    // 家里安排的（treat.ts）：和下面抽的那件各走各的。自己过关口的那天不排；孩子的关口是早上的事，傍晚照样来
+    var treat = msDue ? null : treatToday(s, c, t, seen, meetBoth);
+    if (treat) fate.treat = treat;
+    var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && meetBoth(e); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
     if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
@@ -386,8 +390,9 @@ function worldStartDay(s: LifeState, c: Content) {
   // 隔着四个钟头的车，影子也叫不过来，非得有人先坐一整段的车才碰得上。考试、报到那天不接：人走不开
   var visit: string | null = null;
   if (fate.mirror && !story.mirror && !story.qing && !story.mei && !msDue && !kidGate && outsideFar(s, c, "qing") !== outsideFar(s, c, "mei")) {
-    var vw = lifeFindEvent(c, fate.mirror).where;
+    var ve = lifeFindEvent(c, fate.mirror), vw = ve.where;
     if (vw) visit = lifeAt(lifeMapIndex(c).zones, vw).scene;
+    else if (ve.duo) visit = worldHomeBed(s, c, outsideFar(s, c, "qing") ? "mei" : "qing").scene; // 双人戏没有定在哪儿：谁在河畔里，就回谁那儿
   }
   for (var hr = 0; hr < ROLES.length; hr++) {
     var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole) || visit;
@@ -1848,6 +1853,13 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
       return true;
     }
   }
+  // 家里安排的（treat.ts）：主线过完了、两个人都闲着，车就来
+  var treat = storyOnly || calm ? null : treatNow(s, c, online);
+  if (treat) {
+    w.event = treat;
+    out.started = w.event;
+    return true;
+  }
   // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
   for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {
     var arole = roles[ar];
@@ -1896,6 +1908,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  asideAfter(s, c, pe, entry); // 对方指过一项、抢过话：听没听（aside.ts）
   duoAfter(s, c, pe, entry); // 挂在主线上的那场戏是怎么成的（duo.ts）
   tandemWaited(s, c, pe, entry); // 先到的那个人等了多久（tandem.ts）
   // 长卷是宿主数组（store.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有

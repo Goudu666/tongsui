@@ -97,12 +97,21 @@ func _run() -> void:
 	check(sent({"mine": false}) == 1, "接着照过")
 	# 岔口
 	var fork := on.duplicate()
+	fork.seek = {"n": 7, "by": "mei", "act": "放风筝"}
 	fork.ask = {"n": 4, "act": "踢球"}
 	world(fork)
+	check(main.toast_label.text == "阿蘅来叫你，一块儿放风筝", main.toast_label.text)
 	check(ui.ask_btn.visible and ui.ask_btn.text == "阿蘅在踢球，过去吗", ui.ask_btn.text)
 	ui.ask_btn.pressed.emit()
 	world(fork)
 	check(sent({"join": true}) == 1 and not ui.ask_btn.visible, "点了就去，同一回不再问")
+	# 我这边那位去找 TA：同一回只报一声
+	fork.seek = {"n": 8, "by": "qing", "act": "放风筝"}
+	world(fork)
+	check(main.toast_label.text == "去叫阿蘅，一块儿放风筝", main.toast_label.text)
+	main.toast_label.text = ""
+	world(fork)
+	check(main.toast_label.text == "", "同一回不报第二声")
 	# 自己翻页：能翻的才翻，碰一下停住
 	world(on)
 	main._open_modal(main.MODAL_WIDE, true)

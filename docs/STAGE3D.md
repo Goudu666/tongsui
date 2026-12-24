@@ -193,6 +193,25 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。夜里那张沿着整条街走一遍，人站到哪儿都得看得见脸：两盏灯之间黑成一团的，补一根 `_pole_bulb(…, HIGH_LAMP)` 或 `_street_lamp`。
 6. 改了着色器，推之前跑 `node tools/check-shaders.mjs`（`smoothstep` 的两头不许写反）和 `bash tools/ci/shader_check.sh`。
 
+### 远处是真山的图
+
+墙外、窗外要看得很远的图（长城 `greatwall3d.gd`、雪乡 `snowtown3d.gd`），底子是 `vista3d.gd`：
+
+- `hills("<名字>")` 读一片烘好的山。山脊、城墙、树写在 `tools/art/build_vista.gd` 的 `PLACES`，改了重烘：`godot --headless --path client -s ../tools/art/build_vista.gd -- --only=<名字>`，一片山六七万面、一兆，画一次。村子躺在谷底的加 `valley`，不长树的地方写 `bare`，松林写 `"tree": "pine"`。平时的镜头抬头只看得到地平线上头 0.12 的坡，所以山不用高，要往远了铺。
+- `cloud_sea(高, 左, 右, 近, 远, 列, 行)` 铺一层云海：顶点照噪声鼓成一团团，按深度化进山里。
+- 山和云不吃灯、不收影子，颜色在 `air()` 里从天上抄：换钟点、换天气、拍照借天光都跟着变。四季的山色在 `HILLS`。
+- 厚雪（`snowtown3d.gd` 的 `_cap`）：一整块往外探、边上抹圆的雪，盖屋顶、柴垛、篱笆桩都是它，只在冬天挂出来。火堆是 `flame.gdshader`，三片朝着镜头的方片。
+
+### 照得出倒影的水
+
+临水的风景（放灯的河湾 `lantern3d.gd`、花堤 `blossom3d.gd`），底子是 `shore3d.gd`（接在 `vista3d.gd` 上）：
+
+- 倒影是真搭出来的：`reflect(节点)` 把岸上的东西在水面底下翻过来再摆一份，`still_water()` 那层水把屏幕上的这一份揉皱、压暗，再加月光的碎亮。要照影子的东西先归进一个节点再 `reflect`，料是共用的，只多几次绘制。
+- `float_lamps(多少盏, 左, 右, 近, 远, 大小)` 一河的灯：三个 MultiMesh（灯、倒影、水面上那圈光），在着色器里漂和晃，脚本不动。天没黑不出来。
+- `willow(位置, 大小, 往哪歪)` 垂柳，四季换叶色，冬天剩枝子。
+- 花堤的树、花、落花都是 MultiMesh：`_tree_kit` 出一棵树的四件（枝干、春花、夏秋的叶、冬梅），`_grove` 摆一丛，换季只开关哪一件；一垄垄的花是一株一张方片（`flower_field.gdshader`），颜色和种类在 `SEASONS`。
+- 拍底图时（`parked`）对岸、倒影、灯都收起来，水换成一层平色，不然一片一片对不上。
+
 ## 标题页、雨天、剖开的屋子
 
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。天色跟着《同岁》走：开头是天没亮，第 24 秒掀开的那一下太阳出来（`RISE_AT`、`hear`）。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
@@ -234,7 +253,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
   - 网页版没有线程：`Thread.start()` 起不来，`is_alive()` 却一直是真，`_land` 会原地转圈（12-23 起网页版点「一个人过」就卡死，隔了大半天才发现）。所以 `warm` 先看 `OS.has_feature("threads")`，没有就当场读完。往后哪儿要开线程都得留这条路，`web/smoke.mjs` 在 CI 里真开浏览器点进去看着。
 - **街坊的衣服早一级省面**（`look.thrift`，只在手机上）。主角晚一级省（`lod_bias` 1.5），再早大衣扣子就没了。最挤的早市五个人同框 41 万面，是眼下最重的一屏。
 - **影子也算面**：一样东西投影就要多画一遍。一筐一筐堆着的（`set3d.gd` 的 `LUMPS`）拿一只方盒子替它投，树冠用粗一档的芯替，z 在 -7 以外的不投，柜台、货架里的小件用 `ns()` 不投。
-- **安卓模拟器走一圈**（`.github/workflows/android_device.yml`，碰了 3D 着色器或这几个文件的 PR 会跑，平时手动点）：真装安装包，走六张图，切后台二十秒再回来，看有没有脚本和着色器报错、屏上是不是真有画面、内存最高多少。截图也打进日志一份，`python3 tools/ci/tour_shots.py 日志 输出目录` 取出来看。模拟器没有真显卡，那里的帧率不作数。
+- **安卓模拟器走一圈**（`.github/workflows/android_device.yml`，碰了 3D 着色器或这几个文件的 PR 会跑，平时手动点）：真装安装包，走六张图，切后台二十秒再回来，中途换系统主题色、开粗体字、调大字号，看游戏还在不在、有没有脚本和着色器报错、屏上是不是真有画面、内存最高多少。截图也打进日志一份，`python3 tools/ci/tour_shots.py 日志 输出目录` 取出来看。模拟器没有真显卡，那里的帧率不作数。
 - **发热和省电**（`heat3d.gd`）：每 11 秒问一次安卓的热余量（`PowerManager.getThermalHeadroom`，安卓 11 起），烫了锁慢挡，很烫隔半分钟降一级画质，凉下来才往回试。系统开了省电也锁慢挡。
 - 定下来的挡位记在 `user://video.cfg`，下回开机接着用；改了分级把 `Stage3D.TUNE` 加一，老记录作废重量。只有手机锁帧，电脑和网页不锁。
 - **界面的纸和牌子一次画完**：`paper.gd` 把一张纸的影子、纸面、墨线合成一个网格（`Cut`），一样大小的只算一回。引擎的 `draw_polygon`、`draw_polyline` 是一条命令一次绘制，原来一张纸六次。自己画东西尽量走 `Paper`。镜头外头的点位和门牌不画（`world_view.gd` 的 `seen_rect`）。

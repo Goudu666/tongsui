@@ -17,6 +17,7 @@ const Icons := preload("res://scripts/ui/icons.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 const PhotoStudio := preload("res://scripts/ui/photo_studio.gd")
+const Vistas := preload("res://scripts/world3d/vistas.gd")
 const AlbumPage := preload("res://scripts/ui/album_page.gd")
 ## 画面：[设置里的值, 按钮上的字]
 const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
@@ -41,6 +42,7 @@ var main: Node                   ## scripts/main.gd
 var button: Button
 var camera_button: Button
 var studio: PhotoStudio
+var _vista := ""                ## 站在哪个取景点跟前（world3d/vistas.gd），写在相机钮底下
 var album: AlbumPage             ## 翻开的相册（album_page.gd）
 var _album_tag: AlbumTag        ## 左边那张相片：这一世最近留下的一张，点开是相册。一张也没有就不摆
 var _dim: Control
@@ -147,6 +149,31 @@ func _camera_glyph() -> void:
 	c.draw_circle(p + Vector2(2, 2), 9, Kit.accent, true, -1, true)
 	c.draw_arc(p, 8, 0, TAU, 32, P.INK, 2.5, true)
 	c.draw_circle(p + Vector2(14, -7), 2.4, P.MEI, true, -1, true)
+	if _vista != "":   # 走到取景点跟前了：钮子底下挂一张小签，说这儿叫什么
+		var w := P.display().get_string_size(_vista, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 28.0
+		var r := Rect2(Vector2(c.size.x - w, c.size.y + 12.0), Vector2(w, 40.0))
+		c.draw_rect(Rect2(r.position + Vector2(3, 3), r.size), P.SHADE)
+		c.draw_rect(r, P.PAPER_HI)
+		c.draw_rect(r, P.INK, false, 2.0)
+		c.draw_string(P.display(), r.position + Vector2(14, 29), _vista, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.INK)
+
+
+## 这会儿站的地方有没有取景点
+func _sniff_vista() -> void:
+	var now := ""
+	if main != null and main.world != null and camera_button.visible and main.world.stage3d != null and main.world.stage3d.active():
+		var w: Node = main.world
+		var fl: Array = w.scene.get("floors", [])
+		var me: Node2D = w.me()
+		if me != null and not fl.is_empty():
+			var at := 0
+			for i in fl.size():
+				if absf(float(fl[i]) - me.position.y) < absf(float(fl[at]) - me.position.y):
+					at = i
+			now = str(Vistas.near(str(w.scene.id), me.position.x, at, fl.size() - 1).get("n", ""))
+	if now != _vista:
+		_vista = now
+		camera_button.queue_redraw()
 
 
 func _can_shoot() -> bool:
@@ -248,6 +275,7 @@ func _process(_delta: float) -> void:
 	if camera_button.visible:
 		camera_button.position = button.position - Vector2(BUTTON_SIZE.x + P.SP_S, 0)
 		camera_button.size = BUTTON_SIZE
+	_sniff_vista()
 	if _sheet.visible:
 		# 纸的上下边钉在屏幕上：刚建好内容那一帧，自动换行的字还不知道多宽，会把纸撑得老长，之后不会自己缩回来
 		_sheet.offset_top = SHEET_MARGIN

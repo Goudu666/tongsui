@@ -13,6 +13,11 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Stage := preload("res://scripts/duet/duo_stage.gd")
 const Note := preload("res://scripts/duet/duo_note.gd")
+const Hands := preload("res://scripts/duet/duo_hands.gd")
+const Bike := preload("res://scripts/duet/duo_bike.gd")
+const Torch := preload("res://scripts/duet/duo_torch.gd")
+const Rain := preload("res://scripts/duet/duo_rain.gd")
+const Ward := preload("res://scripts/duet/duo_ward.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -30,14 +35,28 @@ func _init(main: Node) -> void:
 func _make(scene: String, ev: Dictionary) -> Stage:
 	var title := str(ev.get("title", ""))
 	var text := str(ev.get("text", ""))
+	var intro: Variant = _dict(_dict(m.content.get("duo")).get(scene)).get("intro")  # 挂在主线上的，开场那张纸另有几句
+	if intro is Dictionary:
+		title = str(intro.title)
+		text = str(intro.text)
 	match scene:
 		"note":
 			return Note.new(m.my_role, m.names, title, text)
+		"hands":
+			return Hands.new(m.my_role, m.names, title, text)
+		"bike":
+			return Bike.new(m.my_role, m.names, title, text)
+		"torch":
+			return Torch.new(m.my_role, m.names, title, text)
+		"rain":
+			return Rain.new(m.my_role, m.names, title, text)
+		"ward":
+			return Ward.new(m.my_role, m.names, title, text)
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch", "rain", "ward"]
 
 
 func is_open() -> bool:
@@ -185,12 +204,24 @@ func show_result(e: Dictionary) -> void:
 	match str(d.get("scene", "")):
 		"note":
 			Note.result(box, _dict(d.get("keep")), m.names, _auto_mark(e))
+		"hands":
+			Hands.result(box, _dict(d.get("keep")), m.names)
+		"torch":
+			Torch.result(box, _dict(d.get("keep")), m.names)
+		"rain":
+			Rain.result(box, _dict(d.get("keep")), m.names)
 	m._label(box, str(e.text), 44, P.OVERLAP if ok else P.INK)
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:
 		m._label(box, str(waited.line), 32, P.INK_SOFT)
 	m._gap(box, 4)
 	m._primary(box, "嗯", m._close_modal)
+
+
+## 挂在主线上的，留下来的那样东西（结算卡最底下）：眼下只有「后半夜」有
+func keepsake(box: Container, d: Dictionary) -> void:
+	if str(d.get("scene", "")) == "ward" and d.get("keep") is Dictionary:
+		Ward.result(box, d.keep, m.names)
 
 
 ## 影子替谁动的手

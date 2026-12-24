@@ -409,8 +409,8 @@
   where: river
   when: [ 930, 1320 ]
   hint: 河边有人来回走了三趟。
-  weight: 6
-  requires: { minAge: 22, maxAge: 29, flags: [ p_apart, fam_rich, fam_poor ], notFlags: [ fam_cut, p_estranged ], minClose: 15 }
+  weight: 30
+  requires: { minAge: 22, maxAge: 27, flags: [ p_apart, fam_rich, fam_poor ], notFlags: [ fam_cut, p_estranged ], minClose: 15 }
   title: 还差一截
   text: 一家的老人摔了腰，医院等着交钱，翻遍了还差一截。从桥头绕到柳树，话绕了半天才说出口。
   options:
@@ -419,9 +419,9 @@
     - { id: stuff, text: 把钱塞进那只包里, requires: { flags: [ fam_rich ], notFlags: [ fam_cut ] }, cost: 10, tags: [ gentle ], effects: { self: { mood: 2 }, other: { mood: 4 }, bond: { close: 3 } } }
     - { id: enough, text: 改口说「凑够了」, requires: { flags: [ fam_poor ] }, tags: [ solitude ], effects: { self: { body: -1, energy: -15, mood: -5 }, bond: { close: -1 } } }
   resonance:
-    note: { text: 借条写在烟盒背面。一个写了数，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty ] }
-    sit: { text: 坐到船都靠了岸。临走，那只包里多了一个信封，谁也没低头看。, memory: 包里的信封, bond: { sync: 3, close: 5 }, flags: [ p_mt_forty ] }
-  dissonance: { text: 一个说了一半，一个听了一半。第二天，医院的窗口上，那笔钱已经有人交了。, bond: { close: 1 } }
+    note: { text: 借条写在烟盒背面。一个写了数，一个说别写日子，写了日子就得催。, memory: 没写日子的借条, bond: { sync: 4, close: 5 }, flags: [ p_mt_forty, p_mt_owe ] }
+    sit: { text: 坐到船都靠了岸。临走，那只包里多了一个信封，谁也没低头看。, memory: 包里的信封, bond: { sync: 3, close: 5 }, flags: [ p_mt_forty, p_mt_owe ] }
+  dissonance: { text: 一个说了一半，一个听了一半。第二天，医院的窗口上，那笔钱已经有人交了。, bond: { close: 1 }, flags: [ p_mt_owe ] }
 
 - id: mt_favor
   kind: solo
@@ -732,7 +732,7 @@
   resonance:
     say: { text: 同时开了口，又同时停住。烟花就在这时候炸开了，谁也没听清，可都听懂了。, memory: 桥上那句话, bond: { sync: 4, close: 4 }, flags: [ p_lovers ] }
     keep: { text: 烟花散了，人往两头走。走出去十几步，都回了头，都摆了摆手。, memory: 桥两头摆手, bond: { sync: 3, close: 2 } }
-  dissonance: { text: 一个说出了口。另一个扶着栏杆看河，过了很久才说：「那么远，早点回吧。」, bond: { close: -1 }, flags: [ p_missed ] }
+  dissonance: { text: 一个说出了口。另一个扶着栏杆看河，过了很久才说：「那么远，早点回吧。」, bond: { close: -1 }, flags: [ p_missed, p_deflect ] }
 
 - id: mt_two_elders
   kind: mirror

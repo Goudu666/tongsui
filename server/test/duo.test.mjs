@@ -280,4 +280,513 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   assert.ok(R.loop([R.msg(pa, OP.DUO, { hi: true })]), "戏演完了才到的一下不算错");
 }
 
+// ---------- 头一回牵手 ----------
+{
+  const begin = (seed = 23) => {
+    const s = life(seed);
+    const pe = put(s, "u_hands");
+    send(s, "qing", { hi: true });
+    const v = send(s, "mei", { hi: true }).msgs.find((m) => m.body.full).body.full;
+    assert.equal(v.phase, "walk");
+    assert.ok(v.next > 0, "前头那盏灯还有几秒，屏幕上看得见");
+    return [s, pe, pe.duo.hands];
+  };
+  const both = (s, p) => { send(s, "qing", { p }); return send(s, "mei", { p }); };
+  // 手伸到哪儿马上转给对面，乱填的不认，再远也只到那儿
+  {
+    const [s, , h] = begin();
+    near(send(s, "qing", { p: 40 }).msgs, [{ to: ["mei"], body: { r: "qing", p: 40, down: true } }]);
+    send(s, "qing", { p: 9999 });
+    assert.equal(h.at.qing, 1.6);
+    for (const p of ["x", null, NaN, {}]) send(s, "mei", { p });
+    assert.ok(h.at.mei >= 0 && h.at.mei <= 1.6);
+    near(send(s, "qing", { down: false }).msgs, [{ to: ["mei"], body: { r: "qing", down: false } }]);
+    run(s, 1);
+    assert.ok(h.at.qing < 1.3, "松开以后手自己收回去");
+  }
+  // 亮的底下手还伸着：缩回来，记一回；收好了的不算
+  {
+    const [s, , h] = begin();
+    const m = run(s, 20, { until: () => h.lit }).msgs;
+    near(m.at(-1).body, { lit: 1, next: 2.6 });
+    send(s, "qing", { p: 80 });
+    send(s, "mei", { p: 30 });
+    const shy = run(s, 1.2).msgs.filter((x) => x.body.shy);
+    near(shy.map((x) => x.body), [{ shy: "qing" }]);
+    near(h.shy, { qing: 1, mei: 0 });
+    send(s, "qing", { p: 90 });
+    assert.equal(h.at.qing, 0, "刚缩回来，这一会儿不听使唤");
+  }
+  // 头一回只蹭一下，紧跟着就走到亮处；下一段黑的再挨住、都不动才牵上。牵到楼门口、走过了头
+  const hold = (seed) => {
+    const [s, pe, h] = begin(seed);
+    both(s, 100);
+    const m = run(s, 0.2).msgs;
+    assert.ok(m.some((x) => x.body.touch) && h.touched && h.phase === "walk");
+    run(s, 3, { until: () => h.lit });
+    assert.ok(h.lit, "刚蹭着就走到了亮的底下");
+    run(s, 6, { until: () => !h.lit });
+    both(s, 100);
+    run(s, 1);
+    assert.equal(h.phase, "walk", "没挨够");
+    const full = run(s, 1).msgs.filter((x) => x.body.full);
+    assert.equal(full.length, 2);
+    assert.equal(h.phase, "hold");
+    return [s, pe, h];
+  };
+  {
+    const [s, pe, h] = hold();
+    near(send(s, "mei", { down: true, squeeze: 1 }).msgs.map((m) => m.body), [{ squeeze: "mei" }]);
+    near(send(s, "mei", { down: true, squeeze: 1 }).msgs, [], "捏不了那么快");
+    send(s, "qing", { down: false });
+    run(s, 0.8);
+    send(s, "qing", { down: true });
+    const r = run(s, 60);
+    assert.ok(r.msgs.some((m) => m.body.door), "走到楼门口说一声");
+    const e = r.entries[0];
+    assert.equal(e.duo.out, "past", "手滑一下按回来不算松；谁都不松就走过了头");
+    assert.equal(e.duo.keep.squeeze.mei, 1);
+    assert.ok(e.resonance && s.memories.some((x) => x.title === "走过了头"));
+    assert.ok(h.held > 20 && !s.world.event && pe.duo.over === "past");
+  }
+  for (const [sec, out] of [[4, "short"], [15, "door"]]) {
+    const [s] = hold(29);
+    run(s, sec);
+    send(s, "mei", { down: false });
+    const e = run(s, 5).entries[0];
+    assert.equal(e.duo.out, out);
+    assert.ok(e.text.includes(NAMES.mei), "先松手的是谁写明白");
+    assert.ok(!/[{}]/.test(e.text));
+  }
+  // 电脑对门：从头走得完，你捏它一下它捏回来；两边都没人在，掷一回
+  {
+    const s = life(31), pe = put(s, "u_hands");
+    G("duoInput")(s, C, "mei", { auto: true }, true);
+    send(s, "qing", { hi: true });
+    const h = pe.duo.hands;
+    let e = null;
+    for (let i = 0; i < 900 && !e; i++) {
+      if (h.phase === "walk" && !h.lit && pe.duo.clock >= h.stun.qing && h.at.qing + h.at.mei < 1.9) send(s, "qing", { p: Math.min(120, h.at.qing * 100 + 5) });
+      if (h.phase === "walk" && h.lit) send(s, "qing", { down: false });
+      if (h.phase === "hold" && h.held > 3 && !h.squeeze.qing) send(s, "qing", { down: true, squeeze: 1 });
+      e = run(s, 0.1).entries[0];
+    }
+    assert.equal(e.duo.out, "past", "电脑对门不先松手");
+    near(e.duo.keep.squeeze, { qing: 1, mei: 1 });
+    const outs = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const x = life(seed);
+      put(x, "u_hands");
+      const d = run(x, 5, { online: { qing: false, mei: false } }).entries[0];
+      assert.ok(d && !/[{}]/.test(d.text));
+      outs.add(d.duo.out);
+    }
+    assert.ok(outs.size >= 3, [...outs].join());
+  }
+}
+
+// ---------- 骑车过桥（挂在主线上） ----------
+{
+  const SCENES3 = ["s3_bridge", "s3_bridge_apart", "s3_bridge_villa"];
+  for (const id of SCENES3) near(G("lifeFindEvent")(C, id).duo, { scene: "bike", alone: false }, `${id} 前头有一场`);
+  assert.ok(C.duo.bike.intro.title);
+  const begin = (seed = 23, auto = []) => {
+    const s = life(seed), pe = put(s, "s3_bridge");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.bike, pe.duo.lead];
+  };
+  // 左右换着踩就走，同一只脚连踩是踩空；坐后座的踩不了
+  {
+    const [s, , b, a] = begin();
+    near(send(s, a, { foot: 0 }).msgs.map((m) => m.body), [{ r: a, foot: 0 }]);
+    const v = b.v;
+    send(s, a, { foot: 1 });
+    assert.ok(b.v > v);
+    near(send(s, a, { foot: 1 }).msgs[0].body, { r: a, foot: 1, slip: 1 });
+    assert.ok(b.slips === 1 && b.tilt !== 0);
+    near(send(s, other(a), { foot: 0 }).msgs, []);
+    for (const junk of [{ foot: 7 }, { foot: "0" }, { lean: "x" }, { lean: null }, { push: 1 }, { brake: true }, { yell: true }]) { send(s, a, junk); send(s, other(a), junk); }
+    assert.ok(Number.isFinite(b.lean) && !b.brake && !b.yell.qing && !b.yell.mei, "上坡没有闸可捏、还没到喊的时候");
+    near(send(s, other(a), { lean: -500 }).msgs[0].body, { r: other(a), lean: -100 });
+  }
+  // 两个人照着做：骑得过去；后座上不管，就歪、脚点地
+  const go = (seed, { seat = true, brake = false, push = false, yell = false, limit = 150 } = {}) => {
+    const [s, pe, b, a] = begin(seed), z = other(a);
+    let foot = 0, t = 0, over = false;
+    const msgs = [];
+    while (!pe.duo.over && t < limit) {
+      const n = Math.round(t * 10), up = b.phase === "up";
+      if (up && n % 3 === 0) { send(s, a, { foot }); foot = 1 - foot; }
+      if (push && up && !b.off && b.pos > 2) msgs.push(...send(s, z, { off: true }).msgs);
+      if (b.off && n % 4 === 0) send(s, z, { push: 1 });
+      const back = up ? z : a;
+      if (seat && b.phase !== "swap") send(s, back, { lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 2)) * 100) });
+      if (brake && b.phase === "down" && !b.brake) send(s, z, { brake: true });
+      if (yell && b.phase === "down" && !b.yell[a]) send(s, a, { yell: true });
+      msgs.push(...run(s, 0.1).msgs);
+      t += 0.1;
+    }
+    return { s, pe, b, a, z, t, msgs, how: pe.duo.over };
+  };
+  {
+    const fly = go(23, { yell: true });
+    assert.equal(fly.how, "fly");
+    assert.ok(fly.t > 18 && fly.t < 50, `一场 ${fly.t.toFixed(0)} 秒`);
+    assert.ok(fly.msgs.some((m) => m.body.full?.phase === "swap") && fly.msgs.some((m) => m.body.full?.phase === "down"));
+    assert.equal(fly.msgs.filter((m) => m.body.full?.phase === "down")[0].body.full.rider, fly.z, "过了桥当中换人蹬");
+    assert.ok(fly.pe.duo.keep.yell[fly.a] > 3);
+    // 演完接着选原来那几个选项，结算卡上多一句
+    assert.ok(fly.s.world.event, "还没结：下头还有选项");
+    const pick = G("lifeFindEvent")(C, "s3_bridge").options[0].id;
+    for (const r of ["qing", "mei"]) G("worldChoose")(fly.s, C, r, pick);
+    const e = fly.s.log.at(-1);
+    assert.equal(e.duo.out, "fly");
+    assert.ok(e.duo.line && !/[{}]/.test(e.duo.line));
+    assert.ok(fly.s.memories.some((m) => m.title === "没捏闸的下坡"));
+    assert.equal(go(23, { brake: true }).how, "brake");
+    assert.equal(go(23, { push: true }).how, "push");
+    const lazy = go(23, { seat: false });
+    assert.ok(["dab", "crash"].includes(lazy.how) && lazy.msgs.some((m) => m.body.dab || m.body.crash), "后座上的不管，就歪");
+  }
+  // 电脑坐后座、电脑蹬车都到得了对岸；两边都没人在，掷一回
+  for (const seed of [31, 32, 33, 34, 35, 36]) {
+    const [s, pe, b, a] = begin(seed, ["mei"]);
+    let foot = 0, t = 0;
+    for (; t < 120 && !pe.duo.over; t += 0.1) {
+      if (a === "qing" && b.phase === "up" && Math.round(t * 10) % 4 === 0) { send(s, "qing", { foot }); foot = 1 - foot; }
+      if (b.phase !== "swap" && (a === "qing") === (b.phase === "down")) send(s, "qing", { lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 2)) * 100) });
+      run(s, 0.1);
+    }
+    assert.ok(pe.duo.over && t < 70, `种子 ${seed}：${t.toFixed(0)} 秒 ${pe.duo.over}`);
+  }
+  const outs = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const x = life(seed), pe = put(x, "s3_bridge");
+    run(x, 0.3, { online: { qing: false, mei: false } });
+    outs.add(pe.duo.over);
+  }
+  assert.equal(outs.size, 5, [...outs].join());
+}
+
+// ---------- 认座位 ----------
+{
+  const begin = (seed = 41, auto = []) => {
+    const s = life(seed), pe = put(s, "u_torch");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.torch, pe.duo.lead];
+  };
+  const spot = (i) => [(i % 4) * 100, Math.floor(i / 4) * 100];
+  // 号是蛇形排的：挨着的两号，桌子也挨着；十二张没有重的
+  {
+    const order = Array.from({ length: 12 }, (_, i) => G("torchOrder")(i));
+    assert.equal(new Set(order).size, 12);
+    const at = order.map((n, i) => [n, i % 4, Math.floor(i / 4)]).sort((a, b) => a[0] - b[0]);
+    for (let n = 1; n < 12; n++) assert.equal(Math.abs(at[n][1] - at[n - 1][1]) + Math.abs(at[n][2] - at[n - 1][2]), 1);
+    assert.equal(order[8], 0, "头一号在靠讲台那排的最左边");
+  }
+  // 各看各的：准考证只有找座位的看得见，桌角的号只有打手电的看得见
+  {
+    const [s, , t, a] = begin(), z = other(a);
+    const view = (r) => G("DUO_TORCH").full(s, C, s.world.event.duo, r);
+    assert.equal(view(a).card, "");
+    assert.equal(Object.keys(view(a).nos).length, 12);
+    assert.equal(view(z).card, G("torchNo")(t, t.want[z]));
+    near(view(z).nos, {});
+    near(send(s, a, { read: 3 }).msgs, [], "没照着的念不出来");
+    near(send(s, a, { beam: spot(3) }).msgs, [{ to: [z], body: { beam: [300, 0], on: true } }]);
+    const m = send(s, a, { read: 3 }).msgs;
+    near(m.map((x) => [x.to.length, x.body]), [[2, { read: 3, no: G("torchNo")(t, 3) }]]);
+    near(Object.keys(view(z).nos), ["3"]);
+    near(send(s, z, { beam: spot(1), read: 1, face: 1 }).msgs, [], "找座位的没有手电");
+    near(send(s, a, { go: 1 }).msgs, [], "打手电的不走");
+    for (const junk of [{ beam: "x" }, { beam: [1] }, { beam: [null, {}] }, { beam: [9e9, -9e9] }, { read: 99 }, { read: 1.5 }, { read: "1" }, { go: 99 }, { go: -1 }, { go: "1" }]) { send(s, a, junk); send(s, z, junk); }
+    assert.ok(t.beam.every((x) => Number.isFinite(x) && Math.abs(x) < 5) && t.to === -1);
+  }
+  // 往脸上晃；摸黑走撞椅子，照着走不撞；走错了听得见是几号；找着了坐下、换手
+  {
+    const [s, pe, t, a] = begin(), z = other(a);
+    t.cat = -1;
+    near(send(s, a, { face: 1 }).msgs, [], "手电还没亮");
+    send(s, a, { beam: spot(0) });
+    near(send(s, a, { face: 1 }).msgs[0].body, { face: z });
+    near(send(s, a, { face: 1 }).msgs, [], "晃不了那么快");
+    const wrong = [0, 1, 2, 3].find((i) => i !== t.want[z] && i !== 0);
+    const go = send(s, z, { go: wrong }).msgs[0].body;
+    assert.ok(go.bump && t.bumps[z] === 1);
+    near(send(s, z, { go: 0 }).msgs, [], "半道不改主意");
+    near(run(s, go.secs + 0.2).msgs.at(-1).body, { at: wrong, no: G("torchNo")(t, wrong) });
+    send(s, a, { beam: spot(t.want[z]) });
+    const lit = send(s, z, { go: t.want[z] }).msgs[0].body;
+    assert.ok(!lit.bump && t.bumps[z] === 1);
+    assert.ok(run(s, lit.secs + 0.2).msgs.some((x) => x.body.full?.phase === "sit"));
+    assert.ok(run(s, 3).msgs.some((x) => x.body.full?.turn === 1 && x.body.full.holder === z), "换过来打手电");
+    send(s, z, { beam: spot(t.want[a]) });
+    send(s, a, { go: t.want[a] });
+    const e = run(s, 12).entries[0];
+    assert.equal(e.duo.out, "read");
+    near(e.duo.keep, { bumps: 1, dazzle: { [a]: 1, [z]: 0 }, cat: false, no: { qing: G("torchNo")(t, t.want.qing), mei: G("torchNo")(t, t.want.mei) } });
+    assert.ok(e.resonance && s.memories.some((x) => x.title === "一支手电") && pe.duo.over);
+  }
+  // 猫：光扫着它才有
+  {
+    const [s, , t, a] = begin();
+    t.cat = 6;
+    assert.ok(send(s, a, { beam: spot(6) }).msgs.some((m) => m.body.cat === 6 && m.to.length === 2));
+    assert.ok(t.met && !send(s, a, { beam: spot(6) }).msgs.some((m) => "cat" in m.body), "只吓一回");
+  }
+  // 电脑对门打手电、找座位都成；真人什么都不干，影子接着也走得完；两边都没人在，掷一回
+  for (const seed of [41, 42, 43, 44, 45, 46]) {
+    const [s, pe, t, a] = begin(seed, ["mei"]);
+    let sec = 0;
+    for (; sec < 120 && !pe.duo.over; sec += 0.1) {
+      const mine = (t.turn === 0 ? a : other(a)) === "qing";
+      if (t.phase === "find" && t.to < 0) {
+        if (!mine && t.said.length >= 2 && G("torchFar")(t, t.want.qing) < 0.75) send(s, "qing", { go: t.want.qing });
+        if (mine) { const i = t.said.length < 2 ? [1, 6, 11].find((x) => !t.said.includes(x) && x !== t.want.mei) : t.want.mei; send(s, "qing", t.said.length < 2 ? { beam: spot(i), read: i } : { beam: spot(i) }); }
+      }
+      run(s, 0.1);
+    }
+    assert.ok(pe.duo.over && sec > 10 && sec < 60, `种子 ${seed}：${sec.toFixed(0)} 秒 ${pe.duo.over}`);
+    assert.equal(t.bumps.mei, 0, "有人念、有人照，电脑不瞎走");
+  }
+  {
+    const s = life(47), pe = put(s, "u_torch");
+    for (const r of ["qing", "mei"]) send(s, r, { hi: true });
+    run(s, 240, { until: () => pe.duo.over });
+    assert.ok(pe.duo.over, "两个人都放着不动，也走得完");
+    const outs = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const x = life(seed);
+      put(x, "u_torch");
+      const d = run(x, 5, { online: { qing: false, mei: false } }).entries[0];
+      assert.ok(d && !/[{}]/.test(d.text), d && d.text);
+      outs.add(d.duo.out);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+// ---------- 共一把伞 ----------
+{
+  const begin = (seed = 61, auto = []) => {
+    const s = life(seed), pe = put(s, "u_rain");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    return [s, pe, pe.duo.rain, pe.duo.lead];
+  };
+  const calm = (r) => { r.gustAt = 1e9; r.way = []; };
+  // 伞往谁那边偏，另一个就湿得快；正着打，两个人湿得一样
+  {
+    const [s, , r, a] = begin(), z = other(a), side = G("rainSide");
+    calm(r);
+    run(s, 2);
+    assert.ok(r.wet.qing > 0 && Math.abs(r.wet.qing - r.wet.mei) < 1e-9);
+    near(send(s, a, { tilt: 100 * side(z) }).msgs, [{ to: [z], body: { tilt: 100 * side(z) } }]);
+    near(send(s, z, { tilt: 5 }).msgs, [], "看路的手上没有伞");
+    const was = { ...r.wet };
+    run(s, 3);
+    assert.ok(r.wet[z] - was[z] < 1e-9 && r.wet[a] - was[a] > 0.09, "全给了对方，自己这边全湿");
+    // 推回去：偏得少了；连着推不动
+    near(send(s, z, { nudge: 1 }).msgs[0].body, { r: z, nudge: 1 });
+    assert.ok(Math.abs(G("rainLean")(r)) < 0.5);
+    near(send(s, z, { nudge: 1 }).msgs, []);
+    near(send(s, a, { nudge: 1, step: 1 }).msgs, [], "举伞的不管看路");
+    for (const junk of [{ tilt: "x" }, { tilt: null }, { tilt: 9e9 }, { tilt: NaN }, { step: 5 }, { step: "1" }, { run: 1 }, { run: "x" }]) { send(s, a, junk); send(s, z, junk); }
+    assert.ok(Math.abs(r.tilt) <= 1 && [0, 1, 2].includes(r.lane) && !r.run.qing && !r.run.mei);
+  }
+  // 路上只知道自己湿了多少，到檐下才看见对方
+  {
+    const [s, pe, r] = begin();
+    calm(r);
+    run(s, 3);
+    const view = (x) => G("DUO_RAIN").full(s, C, pe.duo, x);
+    assert.equal(view("qing").wet, null);
+    r.wet.mei = 0.9;
+    assert.ok(view("qing").s[2] < 50 && view("mei").s[2] === 90);
+    run(s, 60, { until: () => r.phase === "door" });
+    assert.ok(view("qing").wet.mei >= 90);
+  }
+  // 水坑：躲开了不湿，踩着了两个人都湿；来车：往马路那边挡住了溅不着，走在铺子跟前也溅不着
+  {
+    const [s, , r, a] = begin(), z = other(a);
+    calm(r);
+    r.way = [{ x: 1, at: [1] }, { x: 3, at: [1] }, { x: 5, car: true }, { x: 7, car: true }, { x: 9, car: true }];
+    near(send(s, z, { step: 1 }).msgs[0].body, { lane: 2 });
+    near(send(s, z, { step: 1 }).msgs, [], "一步一步来");
+    const got = [];
+    const go = (sec) => got.push(...run(s, sec).msgs.filter((m) => "puddle" in m.body || "car" in m.body).map((m) => m.body));
+    go(1.6);
+    near(got, [], "躲开了");
+    send(s, z, { step: -1 });
+    go(2.4);
+    near(got, [{ puddle: 1 }]);
+    go(2.4);
+    send(s, a, { tilt: -60 });
+    go(2.4);
+    send(s, a, { tilt: 0 });
+    send(s, z, { step: -1 });
+    go(2.6);
+    near(got.slice(1), [{ car: 2, hit: true }, { car: 3, hit: false }, { car: 4, hit: false }]);
+    assert.equal(r.splash, 2);
+  }
+  // 走到半道换手，走完到檐下；一直偏给对方，对方是干的
+  {
+    const [s, pe, r, a] = begin(), z = other(a), side = G("rainSide");
+    calm(r);
+    r.way = [];
+    send(s, a, { tilt: 100 * side(z) });
+    assert.ok(run(s, 25, { until: () => r.turn === 1 }).msgs.some((m) => m.body.full?.phase === "swap"));
+    assert.equal(G("rainHolder")(pe.duo), z);
+    send(s, z, { tilt: 100 * side(z) });
+    const e = run(s, 40).entries[0];
+    assert.equal(e.duo.out, "tilt");
+    assert.ok(e.duo.keep.wet[z] < 15 && e.duo.keep.wet[a] > 60 && e.text.includes(s.persons[a].name));
+    assert.ok(e.resonance && s.memories.some((x) => x.title === "湿了的半边"));
+  }
+  // 不打了：得两个人都点头，点了还能反悔；头几步不让说
+  {
+    const [s, , r] = begin();
+    near(send(s, "qing", { run: true }).msgs, []);
+    run(s, 5.5);
+    near(send(s, "qing", { run: true }).msgs.at(-1).body, { r: "qing", run: true });
+    send(s, "qing", { run: false });
+    send(s, "mei", { run: true });
+    assert.equal(r.phase, "walk");
+    send(s, "qing", { run: true });
+    assert.equal(r.phase, "run");
+    const e = run(s, 12).entries[0];
+    assert.equal(e.duo.out, "run");
+    near(e.duo.keep.wet, { qing: 100, mei: 100 });
+  }
+  // 电脑对门：替着举替着看都走得完，自己说跑它也跟；两个人放着不动也走得完；没人在掷一回，四样都有
+  for (const seed of [61, 62, 63, 64, 65, 66]) {
+    const [s, pe, r] = begin(seed, ["mei"]);
+    let t = 0;
+    for (; t < 90 && !pe.duo.over; t += 0.1) run(s, 0.1);
+    assert.ok(pe.duo.over && t > 30 && t < 55, `种子 ${seed}：${t.toFixed(0)} 秒 ${pe.duo.over}`);
+    assert.ok(r.wet.qing < 1);
+  }
+  {
+    const [s, pe] = begin(67, ["mei"]);
+    run(s, 7);
+    send(s, "qing", { run: true });
+    run(s, 12);
+    assert.equal(pe.duo.over, "run");
+    const x = life(68), px = put(x, "u_rain");
+    for (const who of ["qing", "mei"]) send(x, who, { hi: true });
+    run(x, 240, { until: () => px.duo.over });
+    assert.ok(px.duo.over);
+    const outs = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const y = life(seed);
+      put(y, "u_rain");
+      const d = run(y, 5, { online: { qing: false, mei: false } }).entries[0];
+      assert.ok(d && !/[{}]/.test(d.text), d && d.text);
+      outs.add(d.duo.out);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+// ---------- 后半夜 ----------
+{
+  const begin = (seed = 71, auto = []) => {
+    const s = life(seed), pe = put(s, "s6_ward");
+    for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
+    pe.duo.ward.nurse = 25;
+    return [s, pe, pe.duo.ward];
+  };
+  const msgs = (r, k) => r.msgs.filter((m) => k in m.body).map((m) => m.body);
+  // 松手就睡，刚睡着叫不醒，过一会儿按下去就醒；睡着了缓过来
+  {
+    const [s, , w] = begin();
+    for (const r of ["qing", "mei"]) send(s, r, { on: true });
+    run(s, 4);
+    send(s, "mei", { on: false });
+    near(msgs(run(s, 1), "asleep"), [{ r: "mei", asleep: true }]);
+    near(send(s, "mei", { on: true }).msgs, [], "刚睡着，叫不醒");
+    const was = w.mei.tired;
+    run(s, 1.5);
+    assert.ok(w.mei.asleep && w.mei.tired < was);
+    near(send(s, "mei", { on: true }).msgs[0].body, { r: "mei", asleep: false });
+    assert.equal(w.mei.naps.length, 1);
+    // 手一滑，马上按回来，不算
+    send(s, "mei", { on: false });
+    run(s, 0.4);
+    send(s, "mei", { on: true });
+    run(s, 1);
+    assert.ok(!w.mei.asleep);
+  }
+  // 递水：解的是对方的困，不能连着递；睡着的是盖衣服，只盖一回；自己睡着了伸不了手
+  {
+    const [s, , w] = begin();
+    run(s, 5);
+    const was = [w.qing.tired, w.mei.tired];
+    near(send(s, "qing", { give: 1 }).msgs[0].body, { r: "qing", cup: 1 });
+    assert.ok(w.mei.tired < was[1] - 0.3 && w.qing.tired === was[0]);
+    near(send(s, "qing", { give: 1 }).msgs, []);
+    send(s, "mei", { on: false });
+    run(s, 1);
+    near(send(s, "mei", { give: 1 }).msgs, []);
+    near(send(s, "qing", { give: 1 }).msgs[0].body, { r: "qing", coat: "mei" });
+    near(send(s, "qing", { give: 1 }).msgs, []);
+    for (const junk of [{ on: "x" }, { on: 1 }, { give: 0 }, { give: null }]) send(s, "qing", junk);
+    assert.ok(!w.qing.asleep && w.qing.cups === 1);
+  }
+  // 护士说的话，睡着的那个听不见；一个睡一个守
+  {
+    const [s, pe, w] = begin();
+    run(s, 5);
+    send(s, "mei", { on: false });
+    const got = [];
+    while (!pe.duo.over && pe.duo.clock < 60) {
+      got.push(...run(s, 0.5).msgs);
+      if (w.qing.tired > 0.8 && w.phase === "night") w.qing.tired = 0.1;
+      if (w.mei.tired < 0.05) w.mei.tired = 0.5;
+    }
+    near(got.filter((m) => "nurse" in m.body || "hush" in m.body).map((m) => [m.to, m.body]), [[["qing"], { nurse: 1 }], [["mei"], { hush: 1 }]]);
+    const dawn = got.filter((m) => m.body.full?.phase === "dawn");
+    assert.ok(dawn.length === 2 && dawn.every((m) => m.body.full.naps.mei.length === 1 && m.body.full.naps.mei[0][1] === 420));
+    assert.equal(pe.duo.over, "lean");
+    near(pe.duo.keep.heard, ["qing"]);
+    send(s, "qing", { choice: "watch" });
+    assert.ok(s.world.event && !s.world.event.duo?.ward?.naps, "演完了接着是原来那几个选项");
+  }
+  // 谁都没人递水，撑不住都睡过去；毯子多出来一条
+  {
+    const [s, pe, w] = begin();
+    run(s, 60, { until: () => pe.duo.over });
+    assert.equal(pe.duo.over, "blanket");
+    assert.ok(w.blanket && w.heard.length === 0);
+  }
+  // 互相递着水，能撑一宿
+  {
+    const [s, pe] = begin();
+    for (const r of ["qing", "mei"]) send(s, r, { on: true });
+    for (let i = 0; i < 12 && !pe.duo.over; i++) { run(s, 4.1); for (const r of ["qing", "mei"]) send(s, r, { give: 1 }); }
+    run(s, 10, { until: () => pe.duo.over });
+    assert.equal(pe.duo.over, "both");
+  }
+  // 电脑对门：都走得完；没人在掷一回，四样都有
+  for (const seed of [71, 72, 73, 74]) {
+    const [s, pe] = begin(seed, ["mei"]);
+    send(s, "qing", { on: true });
+    run(s, 60, { until: () => pe.duo.over });
+    assert.ok(pe.duo.over && pe.duo.keep.cups.mei > 0, "电脑看你困了会递水");
+  }
+  {
+    const outs = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const y = life(seed), pe = put(y, "s6_ward");
+      run(y, 0.3, { online: { qing: false, mei: false } });
+      outs.add(pe.duo.over);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+}
+
+console.log("✓ 双人戏：后半夜（松手就睡、递水、盖衣服、护士的话各听各的、多出来的毯子、电脑对门）");
+console.log("✓ 双人戏：共一把伞（偏给谁谁不淋、推回去、水坑、来车、换手、檐下才看见、收了伞跑、电脑对门）");
+console.log("✓ 双人戏：认座位（各看各的、念号、照着走、摸黑撞椅子、晃脸、猫、换手、电脑对门）");
+console.log("✓ 双人戏：骑车过桥（换着踩、踩空、管平衡、下来推、换人、捏闸、喊、摔了、接着选、电脑对门）");
+console.log("✓ 双人戏：头一回牵手（灯照见缩手、蹭一下、牵上、捏一下、楼门口、走过了头、电脑对门）");
 console.log("✓ 双人戏：传纸条（两个人、影子、电脑对门、旧安装包、老师回头、排日子）");

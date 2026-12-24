@@ -13,6 +13,100 @@
 #   flags   可选，共同标记（p_ 开头），和共鸣的 flags 一样两个人都会得到
 # ---------------------------------------------------------------------------
 catches:
+  # ---- 主线 ----
+  dk_who:
+    - pair: [me, hush]
+      text: 一个站起来了，一个没有。放学路上，没站的那个，把攒的烟盒纸全掏出来了。
+      memory: 一沓烟盒纸
+      bond: { sync: 2, close: 2 }
+  s3_note: &note
+    - pair: [read, reply]
+      text: 纸条又回来了，还是在被窝里打开。手电筒的光从门缝底下漏出来一条，那边也有一条。
+      memory: 两条光
+      bond: { sync: 2, close: 2 }
+  s3_note_knob: *note
+  s4_leave: &leave
+    - pair: [write, give]
+      text: 「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。
+      memory: 贴好的邮票
+      bond: { sync: 2, close: 2 }
+    - pair: [give, stay]
+      text: 一个把包塞过去，一个攥住了包带。车按了两回喇叭，两只手才松开。
+      memory: 攥着的包带
+      bond: { sync: 1, close: 2 }
+    - pair: [lid, give]
+      text: 一个坐在后备箱上往下压，一个还在往里塞。盖不上，又都使了把劲。
+      memory: 盖不上
+      bond: { sync: 2, close: 1 }
+  s4_leave_far:
+    - pair: [write, give]
+      text: 「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。
+      memory: 贴好的邮票
+      bond: { sync: 2, close: 2 }
+    - pair: [noodles, give]
+      text: 一个把挂面塞回去，一个又添了一包。秤砣往外挪了一格，又挪了一格。
+      memory: 又挪了一格
+      bond: { sync: 2, close: 1 }
+  s4_leave_apart:
+    - pair: [write, give]
+      text: 「到了来信。」到了地方打开那包东西，头一样就是一沓信封，邮票都贴好了。
+      memory: 贴好的邮票
+      bond: { sync: 2, close: 2 }
+    - pair: [give, stay]
+      text: 包从窗户塞进去一半，那句话也说了一半。车一动，两样都接住了。
+      memory: 接住一半
+      bond: { sync: 1, close: 2 }
+  s4_leave_gone:
+    - pair: [carry, give]
+      text: 一人一头抬着包，走到半道，又塞进去一样。包沉了，两个人都没说。
+      memory: 包沉了
+      bond: { sync: 2, close: 1 }
+  s4_new_year:
+    - pair: [roof, dumplings]
+      text: 楼顶的炮一响，底下饺子正好下锅。端上去的时候，碗边落了一层红纸屑。
+      memory: 碗边的红纸屑
+      bond: { sync: 2, close: 2 }
+    - pair: [stairs, dumplings]
+      text: 坐在楼梯上说话，说到一半，有人端出来一碗。一个碗，两双筷子。
+      memory: 两双筷子
+      bond: { sync: 2, close: 2 }
+  s4_new_year_apart:
+    - pair: [roof, dumplings]
+      text: 两挂炮接成一挂，够响一会儿的。饺子趁着这一会儿吃完了，谁也没嫌凉。
+      memory: 凉饺子
+      bond: { sync: 2, close: 2 }
+    - pair: [watch, gloves]
+      text: 一个掏出块新手表，一个掏出副手套。戴上手套，就看不着表了，又摘下来一只。
+      memory: 摘下来一只
+      bond: { sync: 3, close: 2 }
+  s5_empty_names:
+    - pair: [touch, knock]
+      text: 那边敲了三下，这边手还贴在名字上。门板和墙一块儿震，手心麻了一下。
+      memory: 手心麻了一下
+      bond: { sync: 3, close: 2 }
+    - pair: [photo, carve]
+      text: 一个举着相机，一个拿钥匙往墙上刻。洗出来一看，当中那个字正刻到一半。
+      memory: 刻到一半
+      bond: { sync: 2, close: 2 }
+  s7_bench:
+    - pair: [hook, count]
+      text: 一根小拇指在长椅上搁了一会儿。数灯的那个数到九十七，低头看见了，没数完。
+      memory: 九十七盏
+      bond: { sync: 3, close: 3 }
+    - pair: [note, count]
+      text: 纸条摊开在膝盖上，字太小。数灯的不数了，挪过来，借着灯，一个字一个字地念。
+      memory: 借着灯念
+      bond: { sync: 2, close: 3 }
+    - pair: [knock, sit]
+      text: 椅背上响了三下。看河的那个没回头，手背到后头，也敲了三下。
+      memory: 没回头
+      bond: { sync: 3, close: 2 }
+  s7_bench_cold:
+    - pair: [hook, move]
+      text: 一根小拇指搁在长椅上。那头往当中挪了挪，又挪了挪，够着了。
+      memory: 够着了
+      bond: { sync: 3, close: 3 }
+  # ---- 别的 ----
   c_roof_summer:
     - pair: [stars, popsicle]
       text: 一个躺着数星星，一个举着两根冰棍上来了。数到哪儿不要紧，冰棍先吃。
@@ -209,3 +303,21 @@ wait:
     - "{a}先到的，等到腿都站酸了。{b}是跑着来的。"
   close: 1
   memory: 等来的人
+
+# ---------------------------------------------------------------------------
+# 八、插一手：TA 一个人碰上的事，你看得见，能指一项，能抢着替 TA 答（规则在 server/src/aside.ts）
+#
+# bond 是听了（heed）、由着抢话（let）各添多少；没听、没让不扣。
+# lines 是结果卡上的一句：{a} 是碰上事的那个，{b} 是插手的那个，{x} 是 {b} 指的那一项。
+# epitaph 是结局念叨的一句：{a} 出主意的，{b} 听的，{x} 几回，{y} 听了几回
+# ---------------------------------------------------------------------------
+aside:
+  bond:
+    heed: { close: 0.5, sync: 0.5 }
+    let: { close: 1, sync: 1 }
+  lines:
+    heed: "{b}指的就是这一项，{a}听了。"
+    defy: "{b}指的是「{x}」，{a}没听。"
+    let: "这话是{b}抢着替{a}说的，{a}由着了。"
+    bar: "{b}抢着说「{x}」，{a}没让。"
+  epitaph: "{a}替{b}出过 {x} 回主意，{b}听了 {y} 回。"

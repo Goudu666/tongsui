@@ -213,6 +213,13 @@ function pair(age = 8) {
   assert.equal(G("roomAutoOn")(r.state, "qing"), true);
   r.leave([qa]);
   assert.equal(G("roomAutoOn")(r.state, "qing"), false, "人走了归影子");
+  // 两个人都照着过，刚连回来（那双手还没长出来）：头一跳就去问对门在干什么，房间不能倒（12-24）
+  r.join([qa]);
+  const both = r.life();
+  for (const k of ["qing", "mei"]) if (!both.persons[k].focus) pick(both, G("focusCan")(both, C, k)[0]);
+  delete r.state.autos;
+  assert.ok(G("roomAutoOn")(r.state, "qing") && G("roomAutoOn")(r.state, "mei"));
+  assert.equal(r.loop(), true);
 }
 
 // ---------- 6b. 剪接（skim.ts）：小时候没有要紧事的日子快快过去 ----------
@@ -288,6 +295,39 @@ function pair(age = 8) {
   const go = plan();
   assert.equal(go.why, "together", "点了过去就过去");
   assert.equal(go.act.id, play.act.id);
+}
+
+// ---------- 7½. 各忙各的，也会去找对方 ----------
+{
+  // 两个人心思不一样，都照着过：有一个放下手里的去叫，另一个等着，一块儿去，算搭伴
+  const { r, qa, ma, world, loop } = pair();
+  r.life().bond.close = 100;
+  loop([r.msg(qa, OP.FOCUS, { id: "study" }), r.msg(ma, OP.FOCUS, { id: "body" })]);
+  let sought = 0, met = 0, last = null, shown = false;
+  for (let day = 0; day < 6; day++) {
+    const turn = r.life().turn;
+    r.life().bond.close = 100;
+    for (let n = 0; r.life().turn === turn && n < 400 * TICK; n++) {
+      loop();
+      const seek = G("roomSeek")(r.state);
+      if (seek && (!last || seek.n !== last.n)) { sought++; last = seek; shown = false; }
+      if (!seek || shown) continue;
+      const heard = world(ma).focus.mei.seek; // WORLD 一秒五回，晚一两跳才到
+      if (heard && heard.n === seek.n) { shown = true; assert.deepEqual(J(heard), J(world(qa).focus.qing.seek), "两边都看得见是谁来叫谁"); }
+    }
+  }
+  assert.ok(shown, "叫人的那一声送到了两边");
+  met = r.life().log.filter((e) => e.kind === "together").length;
+  assert.ok(sought >= 4 && met >= 4, `六天里去找了 ${sought} 回，搭伴 ${met} 回`);
+  assert.ok(sought <= 6 * 2 * F.seek.perDay, "一天就那么几回");
+  // TA 自己来的：照样去叫，可绝不替 TA 动
+  r.life().persons.mei.focus.on = false;
+  const x = r.life().world.actors.mei.x;
+  for (let i = 0; i < 20 * TICK; i++) loop();
+  assert.equal(r.life().world.actors.mei.x, x, "自己来的那个，谁也不替 TA 走");
+  // TA 不在：不去找影子
+  r.leave([ma]);
+  for (let i = 0; i < 60 * TICK; i++) { loop(); assert.equal(G("roomSeek")(r.state), null, "人不在，不去叫影子"); }
 }
 
 // ---------- 8. 一个人过：电脑对门也定，不抢在你前头 ----------

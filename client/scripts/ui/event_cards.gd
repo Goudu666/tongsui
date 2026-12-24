@@ -66,12 +66,15 @@ func on_event_started(data: Dictionary) -> void:
 	var pe: Dictionary = data.event
 	if not pe.roles.has(m.my_role):
 		# 开着弹窗（日结卡、自己的事件）时不说：那时提示条只能贴到顶上，正好盖住纸带；对门卡上看得见 TA 在忙
-		if not m.modal.visible:
+		if not m.aside.offer(data) and not m.modal.visible:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
 	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
 	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")) or m.keeps.busy():
 		m._held_event = data
+		return
+	# 家里的车把两个人接过来的（server/src/treat.ts）：车先到，再摆卡
+	if m.lifts.fetched(data, on_event_started):
 		return
 	# 重场戏先演几句，演完再回到这儿摆卡（ui/drama_ui.gd）
 	var lines := DramaUi.lines_for(data, m.my_role)
@@ -101,7 +104,7 @@ func on_event_started(data: Dictionary) -> void:
 	m._open_modal(m._options_width(opts.size()))
 	m.modal.set_meta("waiting_event", pe.eventId)
 	# 人像站在旁边：自己的事一个人站左边，默契的事两个人一左一右；选项一级级往下错开
-	var stand: float = m._stand([[m.my_role, Tone.arrive(ev)], [m._other(), "hear"]] if mirror else [[m.my_role, Tone.arrive(ev)]])
+	var stand: float = m._stand([[m.my_role, Tone.arrive(ev)], [m._other(), "glad" if bool(ev.get("treat", false)) else "hear"]] if mirror else [[m.my_role, Tone.arrive(ev)]])
 	var stairs := opts.size() <= 4
 	if stairs:
 		m.modal_card.custom_minimum_size.x = minf(1120.0, stand if stand > 0.0 else 1120.0)
@@ -127,8 +130,9 @@ func on_event_started(data: Dictionary) -> void:
 			var b: Button = add.call(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
 			b.disabled = true
 		else:
-			add.call(grid, otext, pick.bind(oid, otext, mirror))
+			add.call(grid, otext, pick.bind(oid, otext, mirror)).set_meta("oid", oid)
 	m._gap(m.modal_body, 4)
+	m.aside.on_mine(pe)  # TA 指过哪一项（断线重连）
 
 
 ## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的。
@@ -448,6 +452,8 @@ func show_result(e: Dictionary) -> void:
 						line = changed if line == "" else line + "　" + changed
 				if line != "":
 					m._toast(line)
+			elif not lines.is_empty():  # 我这头看见的那一句（content/drama.yaml 的 other）
+				m._toast(str(lines[0].t))
 			elif Near.known(m.life):  # 还不认识的人遇到了什么，不知道
 				var other: String = m._other()
 				var ev: Dictionary = m.events_by_id.get(e.events[other], {})

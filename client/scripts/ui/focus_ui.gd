@@ -26,6 +26,7 @@ var _shown_turn := -1  ## 哪一天已经递过一回：合上了就不再自己
 var _held := false     ## 告诉过服务器「先别走」
 var _sent := false
 var _mine_until := 0   ## 刚要回来：路上那几份旧 WORLD 还写着「照着过」，不听（毫秒）
+var _seek := -1  ## 上回报过的那一次「TA 来叫你」
 var _asked := -1
 var _turn_card: Object = null  ## 正数着自己翻的那张卡（modal_body 的头一个孩子，换了卡就重数）
 var _bar: Control = null
@@ -66,6 +67,7 @@ func reset() -> void:
 	_sent = false
 	_mine_until = 0
 	_asked = -1
+	_seek = -1
 	_turn_left = -1.0
 	tag.visible = false
 	ask_btn.visible = false
@@ -115,12 +117,24 @@ func on_world(data: Dictionary) -> void:
 	if tag.visible:
 		_place()
 		tag.queue_redraw()
+	_seen_seek(Card._dict(_view.get("seek")))
 	var ask := Card._dict(_view.get("ask"))
 	if ask.is_empty() or not auto():
 		ask_btn.visible = false
 	elif int(ask.n) != _asked:
 		ask_btn.text = "%s在%s，过去吗" % [_their_name(), str(ask.act)]
 		ask_btn.visible = true
+
+
+## 各忙各的时候，有一个放下手里的去找另一个：说一声，两边都看得见
+func _seen_seek(seek: Dictionary) -> void:
+	if seek.is_empty() or int(seek.n) == _seek:
+		return
+	_seek = int(seek.n)
+	if str(seek.by) == str(m.my_role):
+		m._toast("去叫%s，一块儿%s" % [_their_name(), str(seek.act)])
+	else:
+		m._toast("%s来叫你，一块儿%s" % [_their_name(), str(seek.act)])
 
 
 func _go_join() -> void:

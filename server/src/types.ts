@@ -673,6 +673,8 @@ interface WorldState {
     force?: string[];
     /** 今天轮到谁走一辈子的线上的哪一步（arc.ts），是在上面那几件以外多出来的。可选：没有轮到的、旧存档没有 */
     arc?: { [R in Role]?: string };
+    /** 头等人家今天给两个人备下的那一件（treat.ts），也是多出来的。可选：没有的、旧存档没有 */
+    treat?: string;
   };
   /** 已经触发过的 fate */
   done: string[];

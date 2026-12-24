@@ -12,9 +12,10 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Outcome := preload("res://scripts/ui/outcome.gd")
 const Tone := preload("res://scripts/ui/tone.gd")
 
-const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位"}
+const HEADLINE := {"res": "共鸣", "catch": "搭上了", "miss": "错位", "broke": "撞上了"}
 
 var m: Node  ## main.gd
 ## 「先不说」：这一天不再问，下一个日子再说
@@ -58,7 +59,7 @@ func _head(box: Container, outcome: String, when: String) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
-	Kit.chip(head, HEADLINE[outcome], P.INK_SOFT if outcome == "miss" else P.OVERLAP)
+	Kit.chip(head, HEADLINE[outcome], P.INK_SOFT if outcome in ["miss", "broke"] else P.OVERLAP)
 	var l: Label = m._label(head, when, 30, P.INK_SOFT)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -78,8 +79,10 @@ func show_result(e: Dictionary) -> void:
 	var d: Dictionary = e.duet if e.get("duet") is Dictionary else {}
 	var outcome := outcome_of(e)
 	var ev: Dictionary = m.events_by_id.get(e.events.qing, {})
-	# 想到一块儿了，两个人一起乐
-	var box: VBoxContainer = m.cards.open_pair(outcome, d.get("knew"), Tone.pair(outcome))
+	if Outcome.broke(e, ev):
+		outcome = "broke"
+	# 想到一块儿了，两个人一起暖一下；一块儿吵翻了的不算
+	var box: VBoxContainer = m.cards.open_pair("miss" if outcome == "broke" else outcome, d.get("knew"), Tone.pair(outcome))
 	m._keep_result()
 	_head(box, outcome, "%s · %s" % [str(e.label), str(ev.get("title", ""))])
 	var checks: Dictionary = e.checks if e.get("checks") is Dictionary else {}
@@ -90,7 +93,7 @@ func show_result(e: Dictionary) -> void:
 		if checks.get(r) is Dictionary:
 			m._label(box, "%s　%s" % [m.cards.check_verdict(checks[r]), str(checks[r].get("text", ""))], 30, P.INK_SOFT)
 	Kit.rule(box, Color(P.INK, 0.25))
-	m._label(box, str(e.text), 44, P.INK if outcome == "miss" else P.OVERLAP)
+	m._label(box, str(e.text), 44, P.INK if outcome in ["miss", "broke"] else P.OVERLAP)
 	var notes := []
 	if d.get("line") is String:
 		notes.append(str(d.line))
@@ -106,6 +109,8 @@ func show_result(e: Dictionary) -> void:
 		notes.append(str(waited.line))
 	if not notes.is_empty():
 		m._label(box, "\n".join(notes), 32, P.INK_SOFT)
+	if e.get("duo") is Dictionary:
+		m.duo.keepsake(box, e.duo)
 	m._gap(box, 4)
 	m._primary(box, "嗯", m._close_modal)
 	m.modal.set_meta("turns", true)  # 照着心思过的时候，看够了自己翻（ui/focus_ui.gd）

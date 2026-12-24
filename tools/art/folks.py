@@ -403,6 +403,18 @@ FOLKS = {
     # 游戏厅：换币的、旁边看的
     "arcade_boss": (look(M, "middle", ("ink", 0.5), belly=0.2), A.act_gaze, False, ["talk", "note"]),
     "arcade_kid": (look(M, "young", ("mei", 0.5)), A.act_gaze, False, ["note", "heart"]),
+    # 花堤：编花环的、写生的
+    "bloom_florist": (look(F, "old", ("mei", 0.35), apron=APRON), A.act_gaze, False, ["talk", "heart"]),
+    "bloom_painter": (look(M, "middle", ("qing", 0.35), hat=("cap", ("paper",))), A.act_gaze, False, ["dots", "note"]),
+    # 雪乡：卖冻梨的、赶爬犁的
+    "snow_pear_seller": (look(F, "old", ("mei", 0.6), apron=APRON), A.act_gaze, False, ["talk", "note"]),
+    "snow_sledder": (look(M, "old", ("qing", 0.6), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
+    # 放灯的河湾：扎灯的、看船的
+    "bay_lamp_seller": (look(F, "old", ("mei", 0.4), apron=APRON), A.act_gaze, False, ["talk", "heart"]),
+    "bay_boatman": (look(M, "old", ("qing", 0.45), hat=("cap", ("paper",))), A.act_gaze, False, ["dots", "talk"]),
+    # 长城：卖纪念章的、照相的
+    "wall_badge": (look(F, "middle", ("mei", 0.45), hat=("cap", ("paper",)), apron=APRON), act_flyer, False, ["talk", "heart"]),
+    "wall_photo": (look(M, "middle", ("ink", 0.45), coat=("paper",), hat=CAP), A.act_gaze, False, ["talk", "note"]),
     # 河口饭店：看门的、端菜的、掌勺的
     "hotel_doorman": (look(M, "young", ("mei", 0.7), hat=("cap", ("mei",))), A.act_gaze, False, ["talk", "heart"]),
     "hotel_waiter": (look(F, "young", WHITE, coat=("mei", 0.4)), A.act_carry, False, ["dots", "sweat"]),

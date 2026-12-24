@@ -31,6 +31,7 @@
 #   vow_ask       TA 先伸手：想跟你拉个钩（promises.yaml）
 #   vow_yes       你伸了手，TA 跟你拉上了
 #   vow_other     你伸了手，TA 想拉的是另一个
+#   photo_yes     你叫 TA 一起拍照，TA 站过来了
 # vow        拉钩（server/src/promise.ts）上的两个数
 #   ask        摆着钩的日子里你一直没伸手：TA 这一天先伸手的可能
 #   yes        你伸了手：TA 跟你拉同一个的可能（越亲近越肯，顶到九成五；不肯就伸另一个，你再坚持一回 TA 就依你）
@@ -97,3 +98,7 @@ lines:
   vow_other:
     - "换一个，拉这个行不行？"
     - "那个悬。拉这个吧。"
+  photo_yes:
+    - "来，我站这儿行吗？"
+    - "等等，我理一下头发。"
+    - "拍吧，我不动。"

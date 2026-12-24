@@ -581,6 +581,21 @@ func _do_duo() -> void:
 		return
 	if not st.both_ready() or st.ending != "":
 		return
+	if m.duo.event_id == "u_hands":
+		_do_hands(st)
+		return
+	if st.has_method("_buttons"):
+		_do_bike(st)
+		return
+	if m.duo.event_id == "u_torch":
+		_do_torch(st)
+		return
+	if m.duo.event_id.begins_with("s6_ward"):
+		_do_ward(st)
+		return
+	if m.duo.event_id == "u_rain":
+		_do_rain(st)
+		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
 		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
@@ -596,6 +611,93 @@ func _do_duo() -> void:
 	st._press(at)
 	st._drag(at + Vector2(40, 30))
 	st._release(at + Vector2(40, 30))
+
+
+## 「头一回牵手」：黑的地方往前伸，亮了收，牵上以后按着，过了楼门口再松
+func _do_hands(st) -> void:
+	var mid: Vector2 = st.size / 2.0
+	if st.phase == "hold":
+		if st.door and st._down:
+			st._down = false
+			st._release(mid)
+		elif not st.door and not st.down[st.my_role]:
+			st._down = true
+			st._press(mid)
+	elif st.lit:
+		if st._down:
+			st._down = false
+			st._release(mid)
+	elif not st._grip:
+		st._down = true
+		st._press(mid)
+		st._drag(mid + Vector2(st.FULL, 0))
+
+
+## 「骑车过桥」：蹬车的左右换着踩（一回踩三脚），后座上的往回正；下坡喊一嗓子
+func _do_bike(st) -> void:
+	if st.phase == "up" and st._mine():
+		for i in 3:
+			st._do("foot0" if st.foot == 1 else "foot1")
+		st._held = ""
+	elif st.phase != "swap" and not st._mine():
+		st._mine_lean = clampf(-st.tilt * 2.0, -1.0, 1.0)
+	elif st.phase == "down" and not st.yell[st.my_role]:
+		st._do("yell")
+		st._held = ""
+
+
+## 「认座位」：打手电的照两张念了，再往没照过的地方慢慢扫；找座位的听够两个号，自己把蛇形的号算出来，点那张桌子
+func _do_torch(st) -> void:
+	if st._busy():
+		return
+	if st._mine():
+		var i: int = rng.randi_range(0, 11)
+		var at: Vector2 = st.desk_at(i)
+		st._press(at)
+		st._release(at)
+		return
+	if st.to >= 0 or st.said_nos.size() < 2:
+		return
+	var one: int = st.said_nos[0]
+	var want := int(st.card) - int(st.nos[one]) + _torch_order(one)
+	for i in 12:
+		if _torch_order(i) == want:
+			st._press(st.desk_at(i))
+
+
+## 「后半夜」：按着守着，TA 困了递水、睡着了盖上；睡过去了缓一会儿再按醒
+func _do_ward(st) -> void:
+	if st.phase != "night" or st.asleep[st.my_role] and st._t - float(st._sleep_t[st.my_role]) < 6.0:
+		return
+	var mid: Vector2 = st.size / 2.0
+	if not st._on:
+		st._down = true
+		st._press(mid)
+	elif st._can_give() and (st.asleep[st.other()] or st.tired[st.other()] > 0.6):
+		st._drag(st._from + Vector2(st._toward() * (st.SWIPE + 20.0), 0))
+
+
+## 「共一把伞」：举伞的往对方那边偏，来车了挡一下；看路的躲水坑
+func _do_rain(st) -> void:
+	if st.phase != "walk":
+		return
+	var i: int = st._next()
+	var near: bool = i >= 0 and float(st.way[i].x) / 100.0 - st.pos < 2.0
+	if st._mine():
+		var to: float = -0.8 if near and st.way[i].get("car") == true else st._side(st.other()) * 0.6
+		var at := Vector2(st._pair_x() + to * st.size.x * 0.22, st.size.y * 0.6)
+		st._press(at)
+		st._release(at)
+	elif near and st._in_way(st.way[i]):
+		var dry := [0, 1, 2].filter(func(l: int) -> bool: return not (st.way[i].at as Array).any(func(x: Variant) -> bool: return int(x) == l))
+		var at: Vector2 = st._btn("left" if int(dry[0]) > st.lane else "right").get_center()
+		st._press(at)
+		st._release(at)
+
+
+func _torch_order(i: int) -> int:
+	var row := i / 4
+	return (i % 4) * 3 + (2 - row if i % 4 % 2 == 0 else row)
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

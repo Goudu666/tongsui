@@ -266,6 +266,7 @@ function duetEpitaph(s: LifeState, c: Content): string[] {
     var r = ROLES[i];
     if (d.like[r][1] > 0) out.push(duetFill(E.shadow, { a: s.persons![r].name, x: d.like[r][1], y: d.like[r][0] }));
   }
+  out = out.concat(asideEpitaph(s, c));
   var st = lifeStats(s);
   if (st.mirrors > 0) {
     for (var m = 0; m < E.last.length; m++) if (st.rate >= E.last[m].minRate) { out.push(E.last[m].text); break; }

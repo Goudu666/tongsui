@@ -85,6 +85,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `knock.ts` | 敲三下：定暗号、像不像、平时敲、最后一回 | [KNOCK.md](KNOCK.md) |
 | `keep.ts` | 留一天：章末摆哪几天、各留一天、是不是同一天、谁看得见什么 | [KEEP.md](KEEP.md) |
 | `duet.ts` `pull.ts` `post.ts` | 两个人之间：接话和回话、关口上拉一把、写信 | [DUET.md](DUET.md) |
+| `treat.ts` | 家里安排的：头等人家傍晚派车把两个人接去的高兴事，另排一格，不进随机池 | [BIRTH.md](BIRTH.md) 第十节 |
 | `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
@@ -144,12 +145,13 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 33 EMOTE | 双向 | 街景手势（协议 11 及以上）。上行 `{kind}`，下行 `{role,kind,map,x,tick}`。位置由服务器读取，每个座位间隔两秒。详见 `server/src/room.ts` 的 `emoteSend`。 |
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 | 37 KNOCK | 双向 | 敲三下（`knock.ts`，设计见 docs/KNOCK.md）。c→s `{i, o}` 第几下、离头一下多少毫秒，`{ready: true}`；s→c `{role, i, o}` 只给对门，`{role, done: true, what, gaps, …}` 两边都给。没有抬协议：`WORLD.knock` 和快照的 `life.knock` 在才发 |
-| 42 KEEP | 双向 | 留一天（`keep.ts`，设计见 docs/KEEP.md）。c→s `{ch, turn}` 这一章留这天，留下不改；s→c `{list}` 各人看得见的那一份（`KeepView`），谁留了就重发一回。快照的 `life.keep` 有才发，没有抬协议 |
-| 43 NATURE | 双向 | 性子（`nature.ts`，设计见 docs/NATURE.md）。c→s `{at, word}` 说对门是哪一样；s→c `{list: [{at, age, mine, ta, open}]}` 各人看得见的那一份，两个人都说了 `open` 才有。快照的 `life.said` 是可选字段 |
+| 43 KEEP | 双向 | 留一天（`keep.ts`，设计见 docs/KEEP.md）。c→s `{ch, turn}` 这一章留这天，留下不改；s→c `{list}` 各人看得见的那一份（`KeepView`），谁留了就重发一回。快照的 `life.keep` 有才发，没有抬协议 |
+| 44 NATURE | 双向 | 性子（`nature.ts`，设计见 docs/NATURE.md）。c→s `{at, word}` 说对门是哪一样；s→c `{list: [{at, age, mine, ta, open}]}` 各人看得见的那一份，两个人都说了 `open` 才有。快照的 `life.said` 是可选字段 |
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
-| 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
+| 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`；头一回牵手是 `{p}` 手伸到哪儿（0 到 160，100 是正当中）、`{down}` 按着没有、`{squeeze: 1}` 捏一下；骑车过桥是 `{foot: 0｜1}` 踩哪只脚、`{lean}` 身子往哪边歪（-100 到 100）、`{off}` 下来推 / 坐回去、`{push: 1}`、`{brake}`、`{yell}`；认座位是 `{beam: [列, 行]}` 光照哪儿（乘了 100）、`{read}` 念第几张桌子的号、`{face: 1}` 往对方脸上晃、`{go}` 往第几张走；共一把伞是 `{tilt}` 伞往哪边偏（-100 全给马路那边，100 全给铺子那边）、`{step: ±1}` 往旁边让一步（1 往马路边）、`{nudge: 1}` 把伞推回去、`{run}` 不打了 / 反悔；后半夜是 `{on}` 按着（醒着）/ 松了、`{give: 1}` 递一杯水或者盖衣服。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
 | 41 GATE | 双向 | 投胎推门。上行 `{on}`（按着门 / 松手），下行 `{role,on}` 只转给另一个人；只在投胎那一段收，不进存档，不改家境。`rolls[role].home.gate` 为真安装包才发，没有抬协议 |
+| 42 ASIDE | 双向 | 插一手（`aside.ts`，设计见 docs/DUET.md 第八节）。上行 `{look}`（正看着 TA 那张卡 / 收起来）、`{say: 选项}`（指一项）、`{grab: 选项}`（替 TA 说了），下行 `{event, by, kind: look/say/grab, id/on}` 两边都收。`EVENT` 和快照的 `event` 带着 `aside: {by, grab, kind?, id?}` 才发，没有抬协议 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -248,7 +250,7 @@ MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_liv
 - **一个人过时对门的那个人**（`server/src/pal.ts`，话和数在 `content/pal.yaml`，设计见 `docs/PAL.md`）：电脑坐在对门的座位上，在 `matchLoop` 里每跳想一回，发的是和真人一样的消息（MOVE / ACT / CHOOSE / PASS / CANCEL …）。会约你、定了也还看着你、有自己的心愿；说的话记在 `PalState.say`（不进存档），随 WORLD 的 `actors[role].say` 发出去（可选字段）。网页版（`web/local.js`）开的也是这种线，没有另一份电脑。
 - **钱的写法**（`server/src/money.ts` 和 `client/scripts/ui/money.gd` 一对，设计见 `docs/MONEY.md`）：规则里的钱一个刻度不动，十八岁起给人看的数乘 300 按年写（200 → 「6 万」）。服务器照旧发原数、单位照旧 `"块"`，只有成句的那几句（锁着的路为什么走不了、学费不够、对门垫了多少）走 `moneyText`；客户端写钱一律走 `Money`。协议和存档都不动。
 - 客户端：`scene_art.gd` 只画眼前这一张（`client/art/scenes/<图>_<k>.png`，`tools/art/scenes.py` 印的），夜版 `print_light.gd` 换图时按 `anchors.json` 重烘灯。镜头竖着装下这一张，横着跟人走。
-  - 12-22 起添的十五张图（大杂院、筒子楼、单位大院、小洋楼、庙会、电影院、游乐场、图书馆、火车站、动物园、百货大楼、老街、河口饭店、公交车、游戏厅）只写 3D 的搭法，2D 底图从 3D 烘出来：`python3 tools/art/bake2d.py <图>`（镜头和旧底图同一个斜正交，坐标不用改）。改了 `world3d/<图>3d.gd` 的样子要重烘那一张。
+  - 12-22 起添的十九张图（大杂院、筒子楼、单位大院、小洋楼、庙会、电影院、游乐场、图书馆、火车站、动物园、百货大楼、老街、河口饭店、公交车、游戏厅、长城、放灯的河湾、雪乡、花堤）只写 3D 的搭法，2D 底图从 3D 烘出来：`python3 tools/art/bake2d.py <图>`（镜头和旧底图同一个斜正交，坐标不用改）。改了 `world3d/<图>3d.gd` 的样子要重烘那一张。
 - 分层：底图的天是透明的，后面是天空着色器、远景、中景（`client/art/layers/`，按人生阶段换年代，视差 0.1 / 0.32），前面是会晃的树（按季节换）和前景条（视差 1.4）、天气粒子（`weather.gd`）、夜版。夜版用 `<图>_mask.png` 少压天空，远景中景自己管夜色和亮灯。都只是画面，不进结算。
 - 光与空气（`world/atmos.gd` + `shaders/grade.gdshader`，z 68，夜版上面、互动点下面）：画印好以后最后罩一层，管「那天的光」——暗部偏冷亮部偏暖的分色调、清早傍晚对面楼投到街这边的斜影（上沿是一排楼的剪影，楼顶还被斜阳照着）、太阳那边的光柱和光里的尘、清早雨天贴地的雾、以「我」为中心的压角、下雨时马路上的倒影（只在 `atmos.ROAD` 里的图）。灯晕是夜版旁边的 `lamp_glow.gdshader`（同一张烘好的灯光图往上加，雨雪天晕大，`print_light.wet`）。前景条在这层上面（z 69），放大 1.8 倍、虚化压暗（`fore_dof.gdshader`），远景中景按 mip 偏移柔焦。屏幕只读一次、不要 mipmap（手机上每帧生成 mipmap 太贵；llvmpipe 上整层多 17% 帧时间，和夜版一张全屏差不多）。`atmos.enabled = false` 整层收起来。只是画面，不进结算。
 - 季节和天气：`LifeTime.season_of(回合)` 给出季节，`world_view.set_season(季节, 回合)`；同一季里下不下雨雪按回合撒数（夏天约三成下雨，冬天约六成半下雪），两边客户端看到的一样。楼里、出租屋、医院不下。

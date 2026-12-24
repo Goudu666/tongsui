@@ -24,7 +24,7 @@ const GUARD := 0.14       ## 连着点太快的不算，别一下跳两句
 const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
 	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"],
 	"dq_": ["still", "still"], "tk_": ["still", "still"], "ww_": ["still", "idle"], "dk_teacher": ["still", "still"], "dk_desk": ["idle", "idle"], "dq_paper_lent": ["idle", "idle"], "dq_page_knew": ["still", "idle"], "dq_number_back": ["idle", "idle"],
-	"y_fight_": ["still", "still"], "m_reunion_": ["still", "idle"]}
+	"y_fight_": ["still", "still"], "rf_": ["still", "idle"], "rf_night": ["still", "still"], "m_reunion_": ["still", "idle"]}
 ## 选之前的末一句，人忽然变个样子（门关上了，屋里一下子变得很大）
 const TURNS := {"s1_door": "sad"}
 ## 选之前屏幕上只有我一个人的（还没碰上 TA）

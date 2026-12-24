@@ -59,7 +59,7 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc", "treat", "text_ta"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "anyone", "arc", "treat", "text_ta"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -242,7 +242,7 @@ for (const file of eventFiles) {
     if (!STAGES.includes(ev.stage)) errors.push(`${at}: stage 必须是 ${STAGES.join(" / ")}`);
     for (const s of ev.seasons ?? []) if (!SEASONS.includes(s)) errors.push(`${at}: 未知季节 ${s}`);
     if (!ev.title || !ev.text) errors.push(`${at}: 缺少 title 或 text`);
-    if (ev.fixed !== undefined && (ev.fixed !== true || ms || ev.where || ev.when || ev.weight !== undefined)) errors.push(`${at}.fixed: 只能写 true，不写 where / when / weight（什么时候发生由 server/src/last.ts 定）`);
+    if (ev.fixed !== undefined && (ev.fixed !== true || ms || ev.where || ev.when || ev.weight !== undefined)) errors.push(`${at}.fixed: 只能写 true，不写 where / when / weight（什么时候发生由 server/src/last.ts、rift.ts 定）`);
     if (ev.kind === "mirror" && !ev.where && !ev.fixed) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
     if (ev.when && !(Array.isArray(ev.when) && ev.when.length === 2)) errors.push(`${at}: when 应为 [起始分钟, 结束分钟]`);
     else if (ev.when && !(typeof ev.when[0] === "number" && typeof ev.when[1] === "number" && ev.when[0] < ev.when[1])) errors.push(`${at}: when 的起始分钟要小于结束分钟`);
@@ -430,8 +430,18 @@ for (const file of eventFiles) {
         bond: ev.dissonance?.bond ?? {},
         flags: checkPairFlags(`${at}.dissonance`, ev.dissonance?.flags),
       };
-    } else if (ev.resonance || ev.dissonance) {
-      errors.push(`${at}: solo 事件不需要 resonance / dissonance`);
+      // 有一个人选了就算数的（server/src/rift.ts）
+      for (const [oid, r] of Object.entries(ev.anyone ?? {})) {
+        if (!optionIds.has(oid)) errors.push(`${at}.anyone.${oid}: 没有这个选项`);
+        if (!r.text) errors.push(`${at}.anyone.${oid}: 缺少 text`);
+        checkKeys(`${at}.anyone.${oid}`, r, RESONANCE_KEYS);
+        checkDeltas(`${at}.anyone.${oid}.bond`, r.bond, BOND_KEYS);
+        r.bond = r.bond ?? {};
+        r.flags = checkPairFlags(`${at}.anyone.${oid}`, r.flags);
+      }
+      if (ev.anyone && (ms || tandem || Object.keys(ev.anyone).length >= (ev.options ?? []).length)) errors.push(`${at}.anyone: 只给默契事写，还得留下不算数的选项`);
+    } else if (ev.resonance || ev.dissonance || ev.anyone) {
+      errors.push(`${at}: solo 事件不需要 resonance / dissonance / anyone`);
     }
     events.push({
       id: ev.id, kind: ev.kind, stage: ev.stage, seasons: ev.seasons ?? [], weight: ev.weight ?? 1,
@@ -439,6 +449,7 @@ for (const file of eventFiles) {
       requires: ev.requires ?? {}, title: ev.title, text: ev.text, options: ev.options,
       resonance: ev.resonance ?? null, dissonance: ev.dissonance ?? null,
       ...(tandem ? { tandem } : {}),
+      ...(ev.anyone ? { anyone: ev.anyone } : {}),
       ...(ev.fixed ? { fixed: true } : {}),
       ...(ev.arc ? { arc: ev.arc } : {}),
       ...(ev.treat ? { treat: true } : {}), ...(ev.treat === "free" ? { treatFree: true } : {}), ...(ev.text_ta ? { textTa: ev.text_ta } : {}),
@@ -662,7 +673,7 @@ const drama = { recall: {}, list: {} };
     for (const k of ["both", "same", "near"]) if (it[k] !== undefined && typeof it[k] !== "boolean") errors.push(`${at}.${k}: 只能是 true / false`);
     if (it.say !== undefined) text(`${at}.say`, it.say, DRAMA_MAX.line);
     if (it.by !== undefined) { text(`${at}.by`, it.by, 6); if (!it.voice) errors.push(`${at}.by: 只跟着 voice 写`); }
-    if (it.twin !== undefined) { text(`${at}.twin`, it.twin, DRAMA_MAX.line); if (!it.voice) errors.push(`${at}.twin: 只跟着 voice 写`); }
+    if (it.twin !== undefined) { text(`${at}.twin`, it.twin, DRAMA_MAX.line); }
     if (it.if !== undefined) text(`${at}.if`, it.if, DRAMA_MAX.line);
     if (it.any) out.any = it.any.map((x, i) => item(`${at}.any[${i}]`, x, opts));
     for (const k of ["me", "ta", "pair"]) for (const [o, v] of Object.entries(it[k] ?? {})) {

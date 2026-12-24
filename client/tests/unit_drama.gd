@@ -78,9 +78,9 @@ func _vain() -> void:
 	check(not main.drama.on and main.reading(), "结果到了也先等着，这会儿来的事排在后头")
 	main._on_log_entries({"entries": [entry("day", {"text": "一天过完了。", "day": {}})]})
 	check(main._held_logs.size() == 1, "小结排着")
-	Engine.time_scale = 40.0
+	Engine.time_scale = 6.0  # 再快，机器忙的时候一帧就跨过去了，看不见中间那句
 	var said := false
-	for i in 900:
+	for i in 9000:
 		await process_frame
 		if main.drama.on:
 			break

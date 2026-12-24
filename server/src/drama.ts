@@ -149,7 +149,9 @@ function dramaLines(s: LifeState, c: Content, items: DramaItem[] | undefined, ro
   var bare = function (l: DramaLine): string { return l.t.split(s.persons!.qing.name).join("").split(s.persons!.mei.name).join(""); };
   for (var i = 0; i < (items || []).length; i++) {
     var got = dramaItem(s, c, items![i], role, picks), twin = items![i].twin;
-    if (twin && got.length === 1 && out.some(function (l) { return !!l.v && bare(l) === bare(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
+    // 不是纸上写的、是嘴里说的：比引号里那句
+    var quote = function (l: DramaLine): string { return l.v ? bare(l) : (/「.*」/.exec(l.t) || [""])[0]; };
+    if (twin && got.length === 1 && quote(got[0]) && out.some(function (l) { return !!l.v === !!got[0].v && quote(l) === quote(got[0]); })) got = [{ t: dramaFill(s, c, twin, role, 0) || twin }];
     out = out.concat(got);
   }
   return out;

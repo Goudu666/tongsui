@@ -80,6 +80,7 @@ var heroes: Array = []        ## 夜里的主灯在哪（Vector3，搭图的时�
 var sun_to := {}              ## 这张图自己的太阳往哪走：{"day": Vector3, "dusk": Vector3}，写哪个换哪个（不写照 look3d.sun_dir）
 var eye := {}                 ## 这张图的镜头比平时差多少（米）：{"lift": 高, "dist": 远, "side": 偏}
 var _mats: Dictionary = {}
+var _bulb_k := 1.0   ## 灯泡、灯罩亮几成（dim_bulbs）
 var _st: Dictionary = {}      ## 当前批次：材质名 → SurfaceTool
 var _era_nodes: Array = []    ## [节点, 从哪个年代起有, 到哪个年代止]
 var _season_now := "summer"
@@ -908,6 +909,17 @@ func lamp_share(at: Vector3) -> float:
 		if h.distance_to(at) < 1.0:
 			return 1.0
 	return 0.3
+
+
+## 灯泡、灯罩自己亮几成：平常是 1，停电（stage3d.gd 的 moment 写了 lamp）跟着灯一起暗
+func dim_bulbs(k: float) -> void:
+	if is_equal_approx(k, _bulb_k):
+		return
+	_bulb_k = k
+	for key: String in ["lamp", "bulb"]:
+		var g: Array = extra_glow.get(key, GLOW.get(key, []))
+		if _mats.has(key) and not g.is_empty():
+			(_mats[key] as ShaderMaterial).set_shader_parameter("emit", float(g[0]) * k)
 
 
 ## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成

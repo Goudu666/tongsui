@@ -1,0 +1,90 @@
+# 真闹翻一回，再和好（docs/DRAMA.md 第十节）。什么时候发生由 server/src/rift.ts 定（fixed: true，不进随机池）：
+#   rf_night            年三十放完炮，当天夜里接着就是它。翻的是两个人自己真做过的事（content/drama.yaml 的 sore_*），一直翻到三岁
+#   rf_queue / rf_door  断了以后隔两个日子。不住对门的在早点铺的队里（跟三岁头一回碰上是同一条队），住对门的隔着那两扇门
+#   rf_last             那一回没和好的，中年再碰上一回：小卖部的糖罐子里就剩一块
+# anyone：不用两个人都选。有一个人选了这一样，就是这个结果（选得一样的照旧走 resonance）。影子不替人选这一样。
+# 最难听的那句是什么，看三岁那天自己做了什么（sore 旁边的 blunt），得是句有道理的实话，不是使坏；和好那天说「不算」的，就是那一句。
+
+- id: rf_night
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { notFlags: [ p_estranged, p_married ] }
+  title: 话赶话
+  text: 炮放完了，人都散了。本来是说笑，说着说着，话赶话，把旧账都翻了出来。
+  options:
+    - { id: sorry, text: 先说「对不住」, tags: [ gentle ], effects: { self: { mood: -2 } } }
+    - { id: swallow, text: 把那句咽回去, tags: [ patient ], effects: { self: { mood: -3 } } }
+    - { id: sharp, text: 把最难听的实话说了, tags: [ competitive ], effects: { self: { mood: 5 } } }
+    - { id: up, text: 掉头就走, tags: [ solitude ], effects: { self: { mood: -5 } } }
+  resonance:
+    sharp: { text: 两句话一块儿出的口，都是实话。说完了，都愣在那儿。往后见着，都绕着走。, memory: 都是实话, bond: { sync: 1, close: -12 }, flags: [ p_estranged, p_fight_night ] }
+    swallow: { text: 都张了张嘴，都没说。站了一会儿，一个说「回吧」，一个说「嗯」。, memory: 没说的那句, bond: { sync: 3, close: 3 } }
+    sorry: { text: 「对不住。」「对不住。」撞在一块儿了。风把地上的炮仗皮刮起来，落了两个人一头。, memory: 一头炮仗皮, bond: { sync: 4, close: 6 } }
+    up: { text: 一个往东，一个往西，都等着后头那个喊一声。走到头了，谁也没喊。往后见着，都绕着走。, memory: 谁也没喊, bond: { sync: 1, close: -10 }, flags: [ p_estranged, p_fight_night ] }
+  anyone:
+    sharp: { text: 那句话出了口，就收不回来了。另一个站了一会儿，点点头，走了。往后见着，都绕着走。, memory: 收不回来的话, bond: { close: -12 }, flags: [ p_estranged, p_fight_night ] }
+  dissonance: { text: 话没说完就散了。走出去老远，都回了一下头，没对上。, bond: { close: -3 } }
+
+- id: rf_queue
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { flags: [ p_estranged, p_apart ], notFlags: [ p_reunited ] }
+  title: 还是那条队
+  text: 早点铺的队排到了马路上。隔着一个人，站着那个同岁的。头发剪短了，也认得。
+  options:
+    - { id: tug, text: 伸手拽一下衣角, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: buy, text: 多买一套，递过去, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: call, text: 喊一声小名, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 换一家去买, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    tug: { text: 两只手都伸了出来，攥了个正着。后头的人喊：「走不走啊？」, memory: 没攥错, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    buy: { text: 都多买了一套。四套煎饼，两个人，站在马路边上吃，吃到凉了也没吃完。, memory: 四套煎饼, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    call: { text: 两个小名一块儿喊出了口。一条队的人都回头看，看那两个人笑得直不起腰。, memory: 一条队都回头, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 都换了一家，又在那一家碰上了。谁也没说话，煎饼的味儿也不对。, memory: 味儿不对, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一个出了队，往街那头去了。轮到另一个，要了两套，又改口说一套。, memory: 改口说一套, bond: { close: -2 } }
+  dissonance: { text: 队往前挪了一步，谁也没跟上。后头的人绕过去了，那两个人还站着说话。, bond: { close: 12 }, flags: [ p_reunited ] }
+
+- id: rf_door
+  kind: mirror
+  fixed: true
+  stage: young
+  requires: { flags: [ p_estranged ], notFlags: [ p_reunited, p_apart ] }
+  title: 停电
+  text: 停电了，两家都点上了蜡。门缝底下一条光，对着一条光，都停在门口，没动。
+  options:
+    - { id: knock, text: 在门上敲三下, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: candy, text: 从门缝推过去一块糖, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: open, text: 把门打开, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 吹了蜡，回屋, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    knock: { text: 两边敲在一块儿了，数不清是几下。两扇门一块儿开的。, memory: 停电那晚, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    candy: { text: 两块糖顶在楼道当中，谁也过不去谁。门开了，两个人蹲在地上，举着蜡笑。, memory: 顶住的两块糖, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    open: { text: 两扇门一块儿开的，两根蜡一块儿让风吹灭了。黑着，谁也没关门。, memory: 吹灭的蜡, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 两条光，一前一后灭了。, memory: 灭了的光, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一条光灭了。另一条又亮了好一会儿，也灭了。, memory: 又亮了一会儿, bond: { close: -2 } }
+  dissonance: { text: 门开了条缝，又开大了一点。蜡油滴了一手，谁也没觉出来。, bond: { close: 12 }, flags: [ p_reunited ] }
+
+- id: rf_last
+  kind: mirror
+  fixed: true
+  stage: middle
+  requires: { flags: [ p_estranged ], notFlags: [ p_reunited ] }
+  title: 最后一块
+  text: 小卖部的糖罐子见了底，就剩末了那块。两只手一块儿伸进去，碰上了。
+  options:
+    - { id: half, text: 掰成两半, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: give, text: 说「你拿着」, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: name, text: 喊一声小名, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 缩回手，走了, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    half: { text: 一块糖硌在柜台沿上，两个人一人按着一头。磕开了，一大一小，都去拿小的。, memory: 都拿小的, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    give: { text: 「你拿着。」「你拿着。」让到老板把罐子盖上了：「拿走拿走，不要钱。」, memory: 不要钱的糖, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    name: { text: 两个小名一块儿喊了出来。这把岁数了，老板抬头看了看，没见着小孩。, memory: 没见着小孩, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 两只手都缩了回去。那块糖在罐子底下，又搁了一个夏天。, memory: 罐子底下的糖, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一个走了。另一个买下那块糖，在门口站到化了。, memory: 化了的糖, bond: { close: -2 } }
+  dissonance: { text: 一个要让，一个不接。推来推去，糖掉在地上，两个人都蹲下去找。, bond: { close: 12 }, flags: [ p_reunited ] }
